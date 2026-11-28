@@ -308,7 +308,8 @@ for (let i = 0; i < 400; i++) {
     next.lastPack.filter((id) => wallet.cards.includes(id)),
   )
   assert.deepEqual(
-    restoreProgression(JSON.parse(JSON.stringify(next)), now).lastPackDuplicates,
+    restoreProgression(JSON.parse(JSON.stringify(next)), now)
+      .lastPackDuplicates,
     next.lastPackDuplicates,
   )
   if (duplicates) sawDuplicate = true

@@ -286,23 +286,36 @@
         class="sb-reveal"
         data-testid="slime-pack-reveal"
       >
-        <p data-testid="slime-pack-result">{{ lastPackSummary(lab.progress) }}</p>
+        <p data-testid="slime-pack-result">
+          {{ lastPackSummary(lab.progress) }}
+        </p>
         <div class="sb-reveal-cards">
-          <div v-for="id in lab.progress.lastPack" :key="id" class="sb-reveal-card">
+          <div
+            v-for="id in lab.progress.lastPack"
+            :key="id"
+            class="sb-reveal-card"
+          >
             <div class="sb-pack-tags">
               <span
                 class="sb-pack-tag"
                 :class="'rarity-' + rarityOf(cardById(id))"
                 :data-testid="'slime-pack-rarity-' + id"
-              >{{ rarityOf(cardById(id)) }}</span>
+                >{{ rarityOf(cardById(id)) }}</span
+              >
               <span
                 v-if="lab.progress.lastPackDuplicates"
                 class="sb-pack-tag"
-                :class="lab.progress.lastPackDuplicates.includes(id) ? 'is-duplicate' : 'is-new'"
+                :class="
+                  lab.progress.lastPackDuplicates.includes(id)
+                    ? 'is-duplicate'
+                    : 'is-new'
+                "
                 :data-testid="'slime-pack-status-' + id"
               >
                 <template v-if="lab.progress.lastPackDuplicates.includes(id)">
-                  DUPLICATE · <SlimeCityMeatIcon class="sb-inline-meat" />+{{ PACK_DUPLICATE_REFUND }}
+                  DUPLICATE · <SlimeCityMeatIcon class="sb-inline-meat" />+{{
+                    PACK_DUPLICATE_REFUND
+                  }}
                 </template>
                 <template v-else>NEW</template>
               </span>
@@ -1259,11 +1272,21 @@ async function buyPack(): Promise<void> {
   height: 1.6rem;
   border-radius: 0.25rem;
 }
-.sb-faction-red { color: #fe6657; }
-.sb-faction-blue { color: #6fc8ff; }
-.sb-faction-purple { color: #d38cff; }
-.sb-faction-green { color: #c7fa62; }
-.sb-faction-gold { color: #f7c968; }
+.sb-faction-red {
+  color: #fe6657;
+}
+.sb-faction-blue {
+  color: #6fc8ff;
+}
+.sb-faction-purple {
+  color: #d38cff;
+}
+.sb-faction-green {
+  color: #c7fa62;
+}
+.sb-faction-gold {
+  color: #f7c968;
+}
 .sb-reveal-card:nth-child(2) {
   animation-delay: 0.12s;
 }

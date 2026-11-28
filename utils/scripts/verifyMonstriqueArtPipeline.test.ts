@@ -54,6 +54,10 @@ import {
   CHAPTER_TWO_ROOMS,
   CHAPTER_TWO_ROOM_IDS,
 } from '../monstressConvention/chapterTwo'
+import {
+  CHAPTER_THREE_ROOMS,
+  CHAPTER_THREE_ROOM_IDS,
+} from '../monstressConvention/chapterThree'
 
 const styles = Object.keys(ART_STYLES) as ArtStyleId[]
 const audiences: MonstriqueAudience[] = ['general', 'mature']
@@ -353,10 +357,11 @@ assert.match(
 // as a static general-safe file in both editions' endings and on the ending
 // card. lead-earned is the round monstrique-endings-2 repaint with the
 // canonical faces (ArtImage 281122); fifth-hexblade is 281121 from the same
-// round; Chapter Two's five-knives is 281136 (round monstrique-ch2-ending-1).
-// An ending added later keeps its brief and alt and no src until its queued
+// round; Chapter Two's five-knives is 281136 (round monstrique-ch2-ending-1);
+// Chapter Three's real-laguna is 281543 (round CH3-BRINE-BOTTOMS-R1). An
+// ending added later keeps its brief and alt and no src until its queued
 // plate is delivered, so the kit shows its image-shaped fallback.
-const PLATES_QUEUED = new Set<string>(['real-laguna'])
+const PLATES_QUEUED = new Set<string>()
 for (const spec of [MONSTRESS_CONVENTION, MONSTRIQUE_GENERAL_SPEC])
   for (const ending of spec.endings) {
     const src = ending.art?.src
@@ -375,7 +380,12 @@ for (const spec of [MONSTRESS_CONVENTION, MONSTRIQUE_GENERAL_SPEC])
     assert.ok((ending.art?.alt ?? '').length > 20, ending.id + ' alt text')
   }
 for (const spec of [MONSTRESS_CONVENTION, MONSTRIQUE_GENERAL_SPEC])
-  for (const id of ['lead-earned', 'fifth-hexblade', 'five-knives']) {
+  for (const id of [
+    'lead-earned',
+    'fifth-hexblade',
+    'five-knives',
+    'real-laguna',
+  ]) {
     const ending = spec.endings.find((entry) => entry.id === id)
     assert.equal(
       ending?.art?.src,
@@ -401,18 +411,23 @@ assert.match(
 // ArtImages 280900-280911, all general-safe) replace the vector stage art;
 // SVG survives only as the missing-art fallback. t-022: Chapter 2's six
 // rooms, Francesca, Clem and Dee Dee (round CH2-BEACH-HEX-R1, ArtImages
-// 281126-281135, all general-safe) join them.
+// 281126-281135, all general-safe) join them. t-023: Chapter 3's seven rooms
+// and four stage figures (round CH3-BRINE-BOTTOMS-R1, ArtImages
+// 281531-281542, is_mature false) follow.
 const CHAPTER_ONE_ART = { low: 280900, high: 280911 }
 const CHAPTER_TWO_ART = { low: 281126, high: 281135 }
+const CHAPTER_THREE_ART = { low: 281531, high: 281542 }
 const deliveredArt = (id: number) =>
   (id >= CHAPTER_ONE_ART.low && id <= CHAPTER_ONE_ART.high) ||
-  (id >= CHAPTER_TWO_ART.low && id <= CHAPTER_TWO_ART.high)
+  (id >= CHAPTER_TWO_ART.low && id <= CHAPTER_TWO_ART.high) ||
+  (id >= CHAPTER_THREE_ART.low && id <= CHAPTER_THREE_ART.high)
 const painted = Object.keys(ROOM_BACKDROPS) as RoomId[]
 assert.deepEqual(
   painted.sort(),
   [
     'balcony',
     ...CHAPTER_TWO_ROOM_IDS,
+    ...CHAPTER_THREE_ROOM_IDS,
     'front-office',
     'ice-alcove',
     'investigators-room',
@@ -515,6 +530,125 @@ assert.equal(
   true,
 )
 assert.match(scene, /return 'wistful'/)
+
+// Chapter Three stage art (t-023): seven rooms from round CH3-BRINE-BOTTOMS-R1,
+// the puzzle props pinned to their painted props, Laguna, Delta, Cherie and
+// Coral on marks, Laguna's expression sheet as four dialogue moods, and one
+// set of files for both editions. The brood are scenery only: no child has a
+// model sheet, a figure, a portrait or a mark.
+const chapterThreeProps: Record<string, [number, number]> = {
+  'gold-records': [46, 44],
+  'chest-freezer': [14, 40],
+  'statement-coasters': [35, 50],
+  'guitar-case': [57, 46],
+  'pawn-case': [48, 60],
+  'pawn-ledger': [65, 47],
+  'route-map': [53, 27],
+  airboat: [60, 50],
+  'bar-tv': [42, 16],
+  'tabloid-board': [25, 40],
+  'crypt-sleeve': [16, 34],
+  'mirror-wall': [76, 24],
+  'dressing-drawer': [44, 63],
+  'gill-wigs': [76, 28],
+}
+const chapterThreeArt = new Map<string, number>()
+for (const room of CHAPTER_THREE_ROOM_IDS) {
+  const art = backdropFor(room)
+  assert.ok(art, room + ' is painted')
+  assert.equal(art.src, '/monstress-convention/rooms/' + room + '.webp')
+  assert.ok(art.artImageId >= 281531 && art.artImageId <= 281537)
+  chapterThreeArt.set(room, art.artImageId)
+  for (const hotspot of CHAPTER_THREE_ROOMS[room].hotspots) {
+    const prop = chapterThreeProps[hotspot.id]
+    if (prop) assert.deepEqual([hotspot.x, hotspot.y], prop, hotspot.id)
+  }
+  const general = roomForAudience(room, 'general').hotspots.map((h) => h.id)
+  const mature = roomForAudience(room, 'mature').hotspots.map((h) => h.id)
+  assert.ok(
+    general.every((id) => mature.includes(id)),
+    room + ' editions',
+  )
+}
+assert.equal(new Set(chapterThreeArt.values()).size, 7, 'seven distinct rooms')
+assert.equal(
+  Object.keys(chapterThreeProps).length,
+  Object.keys(chapterThreeProps).filter((id) =>
+    CHAPTER_THREE_ROOM_IDS.some((room) =>
+      CHAPTER_THREE_ROOMS[room].hotspots.some((hotspot) => hotspot.id === id),
+    ),
+  ).length,
+  'every pinned prop is a Chapter Three hotspot',
+)
+const chapterThreeCast = {
+  laguna: 281538,
+  delta: 281540,
+  cherie: 281541,
+  coral: 281542,
+} as const
+for (const [id, artImageId] of Object.entries(chapterThreeCast)) {
+  const figure = figureFor(id as keyof typeof chapterThreeCast)
+  assert.ok(figure, id + ' stands on stage as a cut-out')
+  assert.equal(figure.src, '/monstress-convention/cast/' + id + '.webp')
+  assert.equal(figure.artImageId, artImageId)
+  assert.ok(STAGE_MARKS[id], id + ' has a mark')
+  assert.ok(
+    CHARACTER_MODELS[id as keyof typeof chapterThreeCast].general,
+    id + ' appears in the general edition',
+  )
+  assert.match(
+    CHARACTER_MODELS[id as keyof typeof chapterThreeCast].apparentAge,
+    /adult/,
+  )
+  assert.ok(
+    portraitFor(id as keyof typeof chapterThreeCast)?.src.endsWith(
+      id + '-neutral.webp',
+    ),
+  )
+}
+assert.deepEqual(
+  Object.keys(CAST_PORTRAITS.laguna ?? {}).sort(),
+  ['annoyed', 'laughing', 'neutral', 'weary'],
+  'Laguna’s four-head sheet is four dialogue moods',
+)
+assert.equal(
+  portraitFor('laguna', 'smirk')?.src.endsWith('laguna-laughing.webp'),
+  true,
+)
+assert.equal(
+  portraitFor('laguna', 'wistful')?.src.endsWith('laguna-weary.webp'),
+  true,
+)
+assert.equal(
+  portraitFor('laguna', 'grudge')?.src.endsWith('laguna-annoyed.webp'),
+  true,
+)
+assert.equal(
+  portraitFor('francesca', 'wistful')?.src.endsWith('francesca-rueful.webp'),
+  true,
+  'Francesca keeps her rueful look',
+)
+assert.match(scene, /return 'grudge'/)
+for (const id of Object.keys(CHARACTER_MODELS))
+  assert.doesNotMatch(
+    id,
+    /tadpole|froglet|tween|teen|kid|child|brood/,
+    'the brood never gets a model sheet',
+  )
+for (const id of Object.keys(CAST_FIGURES))
+  assert.ok(id in CHARACTER_MODELS, id + ' figure belongs to a model sheet')
+const realLaguna = MONSTRESS_CONVENTION.endings.find(
+  (ending) => ending.id === 'real-laguna',
+)
+const generalLaguna = MONSTRIQUE_GENERAL_SPEC.endings.find(
+  (ending) => ending.id === 'real-laguna',
+)
+assert.equal(
+  realLaguna?.art.src,
+  '/monstress-convention/endings/real-laguna.webp',
+)
+assert.equal(generalLaguna?.art.src, realLaguna?.art.src)
+assert.equal(generalLaguna?.art.alt, realLaguna?.art.alt)
 for (const [id, set] of Object.entries(CAST_PORTRAITS)) {
   assert.ok(set.neutral, id + ' has a neutral portrait')
   for (const portrait of Object.values(set)) {

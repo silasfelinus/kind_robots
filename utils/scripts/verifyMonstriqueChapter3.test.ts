@@ -77,6 +77,13 @@ import {
   speakerOf,
 } from '../monstrique/characterModels'
 import { monstriqueMoodFor } from '../monstrique/sound'
+import {
+  CAST_FIGURES,
+  CAST_PORTRAITS,
+  STAGE_MARKS,
+  backdropFor,
+} from '../monstrique/stageArt'
+import { castRigFor } from '../monstrique/castRigs'
 
 const editions: MonstriqueAudience[] = ['general', 'mature']
 const source = (path: string) =>
@@ -120,6 +127,48 @@ assert.ok(
   ),
   'the brood’s children are scenery: look only, never talk, ask or flirt',
 )
+
+// The art pass (round CH3-BRINE-BOTTOMS-R1): every room walks on its own
+// delivered painting, the four speaking adults stand on marks inside the
+// painted floor, three of them rigged and Coral a cut-out, and the brood have
+// no figure, portrait, mark or rig of their own.
+for (const room of CHAPTER_THREE_ROOM_IDS) {
+  const art = backdropFor(room)
+  assert.ok(art && art.artImageId >= 281531 && art.artImageId <= 281537, room)
+  assert.ok(WALK_AREAS[room].depth, room + ' perspective fitted')
+}
+for (const id of ['laguna', 'delta', 'cherie', 'coral'] as const) {
+  const room = CHAPTER_THREE_ROOM_IDS.find((entry) =>
+    HOTEL_ROOMS[entry].hotspots.some((hotspot) => hotspot.id === id),
+  )!
+  const mark = STAGE_MARKS[id]
+  assert.ok(mark, id + ' has a mark')
+  assert.ok(
+    WALK_AREAS[room].floor.some(
+      (rect) =>
+        mark.x >= rect.x &&
+        mark.x <= rect.x + rect.w &&
+        mark.y >= rect.y &&
+        mark.y <= rect.y + rect.h,
+    ),
+    id + ' stands on the painted floor of ' + room,
+  )
+  assert.ok(CAST_FIGURES[id], id + ' cut-out')
+  assert.ok(CAST_PORTRAITS[id]?.neutral, id + ' portrait')
+  assert.equal(Boolean(castRigFor(id)), id !== 'coral', id + ' rig')
+}
+for (const key of [
+  ...Object.keys(CAST_FIGURES),
+  ...Object.keys(CAST_PORTRAITS),
+  ...Object.keys(STAGE_MARKS),
+])
+  assert.doesNotMatch(key, /tadpole|froglet|tween|teen|kid|brood/, key)
+for (const spec of [MONSTRESS_CONVENTION, MONSTRIQUE_GENERAL_SPEC])
+  assert.equal(
+    spec.endings.find((ending) => ending.id === 'real-laguna')?.art.src,
+    '/monstress-convention/endings/real-laguna.webp',
+    spec.id + ' shows the Real Laguna plate',
+  )
 
 // Spoiler rule: nothing in Chapter Three names the Countess, and nothing
 // clears or convicts anyone.

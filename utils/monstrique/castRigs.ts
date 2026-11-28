@@ -1,21 +1,26 @@
 /**
- * The Chapter One cast and Francesca as cut-out rigs (conductor
- * monstress-convention/t-020 and t-022).
+ * The Chapter One cast, Francesca and the Brine sisters as cut-out rigs
+ * (conductor monstress-convention/t-020, t-022 and t-023).
  *
  * Each cast member is cut by scripts/cut_monstrique_rig_parts.py from the
  * delivered rig source art of rounds monstrique-cast-rig-1 (CH1-CAST-RIG-R1:
- * A-poses and head sheets ArtImage 281226-281237) and the Chapter Two
- * Francesca round (CH2-CAST-RIG-R1: 281435, 281436), which prints the
- * painting blocks below. NPCs stand on their marks, so their legs stay with
- * the hips and every rig shares one part set: hips, torso, head, two-piece
- * arms, a held prop where they have one, and the mouth and eye swaps. Every
- * frame fits the figure head to toe between rig y CAST_TOP and the ground, so
- * the stage can keep each NPC at the height of the cut-out it replaces.
+ * A-poses and head sheets ArtImage 281226-281237), the Chapter Two
+ * Francesca round (CH2-CAST-RIG-R1: 281435, 281436) and Chapter Three's
+ * CH3-BRINE-BOTTOMS-R1 (Laguna 281544/281545, Delta 281546/281547, Cherie
+ * 281548/281549), which prints the painting blocks below. NPCs stand on
+ * their marks, so their legs stay with the hips and every rig shares one
+ * part set: hips, torso, head, two-piece arms, a held prop where they have
+ * one, and the mouth and eye swaps. Every frame fits the figure head to toe
+ * between rig y CAST_TOP and the ground, so the stage can keep each NPC at
+ * the height of the cut-out it replaces.
  *
  * Talk flaps the head-sheet mouths while a line is being spoken; the eyes
- * blink on painted lids (Marta's sunglasses blink as a brow dip); the ghosts
- * float. Each NPC also has a signature move played when they start talking,
- * skipped under prefers-reduced-motion like every idle motion.
+ * blink on painted lids (Marta's sunglasses blink as a brow dip, and the
+ * Brine head sheets' eyes-shut cells came back open-eyed, so their blinks
+ * are painted from the A-pose lids as well); the ghosts float. Each NPC also
+ * has a signature move played when they start talking, skipped under
+ * prefers-reduced-motion like every idle motion: Laguna hoses her gills
+ * down, Delta wipes the grease off her hands and Cherie flips her hair.
  */
 import { leadRigFor, cut, image, state, swap, union } from './leadRigs'
 import type { Painting } from './leadRigs'
@@ -39,6 +44,9 @@ export const CAST_RIG_IDS = [
   'gavin',
   'cleo',
   'francesca',
+  'laguna',
+  'delta',
+  'cherie',
 ] as const
 export type CastRigId = (typeof CAST_RIG_IDS)[number]
 export const GHOST_RIGS: readonly CastRigId[] = ['odette', 'violet']
@@ -460,6 +468,135 @@ export const FRANCESCA_RIG = castRig({
   },
 })
 
+export const LAGUNA_RIG = castRig({
+  id: 'laguna',
+  name: 'Laguna Brine',
+  seed: 281544,
+  frame: { ...FRAME, w: 114 },
+  idleMs: 3900,
+  signature: 'hose-down',
+  move: signature(
+    2600,
+    0.3,
+    { armFrontUpper: -125, armFrontLower: -35, head: -7, torso: -1.5 },
+    [
+      ch(
+        'armFrontLower',
+        'rotate',
+        [0, 0],
+        [0.3, -35],
+        [0.45, -50],
+        [0.6, -30],
+        [0.75, -50],
+        [1, -35],
+      ),
+    ],
+  ),
+  painting: {
+    head: cut([202, 149], [26.05, 5.64, 51.38, 38.0], [57.8, 40.78]),
+    armBackLower: cut([130, 232], [4.64, 73.25, 33.0, 59.23], [22.48, 75.93]),
+    armBackUpper: cut([108, 139], [14.99, 42.92, 27.47, 35.32], [33.18, 51.49]),
+    armFrontLower: cut(
+      [117, 187],
+      [79.74, 75.93, 29.79, 47.63],
+      [85.45, 79.49],
+    ),
+    armFrontUpper: cut([83, 137], [67.61, 44.71, 21.05, 34.96], [73.5, 53.63]),
+    torso: cut([233, 276], [24.8, 35.43, 59.4, 70.46], [54.23, 100.01]),
+    hips: cut([287, 449], [16.95, 100.01, 73.14, 114.53], [54.23, 103.58]),
+    eyes: swap([63.51, 21.16], {
+      open: state([83, 29], [52.09, 17.59, 21.23, 7.31]),
+      blink: state([83, 29], [52.09, 17.59, 21.23, 7.31]),
+    }),
+    mouth: swap([61.73, 30.26], {
+      rest: state([94, 26], [49.78, 27.05, 24.08, 6.6]),
+      open: state([58, 31], [54.41, 26.33, 14.81, 8.03]),
+      oh: state([36, 31], [57.23, 26.33, 9.18, 8.03]),
+    }),
+  },
+})
+
+export const DELTA_RIG = castRig({
+  id: 'delta',
+  name: 'Delta Brine',
+  seed: 281546,
+  frame: { ...FRAME, w: 96 },
+  idleMs: 4200,
+  signature: 'wipe-hands',
+  move: signature(
+    2000,
+    0.3,
+    { armFrontUpper: 14, armBackUpper: -12, armBackLower: -55, head: 4 },
+    [
+      ch(
+        'armFrontLower',
+        'rotate',
+        [0, 0],
+        [0.3, 62],
+        [0.42, 74],
+        [0.54, 58],
+        [0.66, 74],
+        [0.78, 58],
+        [1, 62],
+      ),
+    ],
+  ),
+  painting: {
+    head: cut([197, 176], [20.04, 5.66, 48.95, 43.72], [46.69, 47.29]),
+    armBackLower: cut([95, 206], [3.84, 82.13, 23.69, 51.39], [21.26, 85.27]),
+    armBackUpper: cut([80, 143], [15.16, 49.21, 20.03, 35.54], [29.27, 56.0]),
+    armFrontLower: cut([97, 136], [68.12, 89.45, 24.21, 33.79], [74.22, 92.93]),
+    armFrontUpper: cut([85, 172], [57.32, 49.56, 21.25, 42.85], [62.72, 56.0]),
+    torso: cut([168, 208], [28.75, 45.72, 41.81, 51.74], [49.13, 94.32]),
+    hips: cut([240, 514], [16.38, 86.49, 59.75, 128.04], [49.13, 95.2]),
+    eyes: swap([53.66, 29.52], {
+      open: state([59, 22], [46.0, 26.91, 14.63, 5.4]),
+      blink: state([59, 22], [46.0, 26.91, 14.63, 5.4]),
+    }),
+    mouth: swap([54.36, 38.06], {
+      rest: state([30, 18], [50.7, 35.97, 7.49, 4.35]),
+      open: state([23, 26], [51.57, 34.92, 5.75, 6.45]),
+      oh: state([14, 26], [52.66, 34.92, 3.56, 6.45]),
+    }),
+  },
+})
+
+export const CHERIE_RIG = castRig({
+  id: 'cherie',
+  name: 'Cherie Brine',
+  seed: 281548,
+  frame: { ...FRAME, w: 110 },
+  idleMs: 3000,
+  signature: 'hair-flip',
+  move: signature(
+    1500,
+    0.25,
+    { armFrontUpper: -140, armFrontLower: -55, torso: 1.5 },
+    [
+      ch('head', 'rotate', [0, 0], [0.25, -9], [0.5, 10], [1, 4]),
+      ch('hips', 'x', [0, 0], [0.3, 2], [1, 2]),
+    ],
+  ),
+  painting: {
+    head: cut([241, 210], [18.03, 5.64, 61.74, 53.84], [55.18, 57.32]),
+    armBackLower: cut([120, 158], [4.39, 91.6, 30.69, 40.38], [26.64, 95.01]),
+    armBackUpper: cut([88, 149], [18.39, 56.07, 22.61, 38.23], [33.64, 61.99]),
+    armFrontLower: cut([121, 127], [74.74, 92.5, 31.05, 32.48], [80.48, 96.09]),
+    armFrontUpper: cut([89, 153], [63.79, 56.07, 22.79, 39.12], [69.54, 61.99]),
+    torso: cut([174, 195], [32.75, 54.09, 44.69, 50.07], [54.28, 100.04]),
+    hips: cut([245, 442], [22.7, 101.11, 62.81, 113.43], [54.28, 101.83]),
+    eyes: swap([58.59, 32.91], {
+      open: state([73, 26], [48.9, 29.68, 18.66, 6.64]),
+      blink: state([73, 26], [48.9, 29.68, 18.66, 6.64]),
+    }),
+    mouth: swap([58.41, 42.79], {
+      rest: state([54, 31], [51.59, 38.84, 13.82, 8.08]),
+      open: state([52, 40], [51.77, 37.76, 13.46, 10.23]),
+      oh: state([32, 40], [54.33, 37.76, 8.35, 10.23]),
+    }),
+  },
+})
+
 export const CAST_RIGS: Record<CastRigId, CutoutRig> = {
   odette: ODETTE_RIG,
   violet: VIOLET_RIG,
@@ -468,6 +605,9 @@ export const CAST_RIGS: Record<CastRigId, CutoutRig> = {
   gavin: GAVIN_RIG,
   cleo: CLEO_RIG,
   francesca: FRANCESCA_RIG,
+  laguna: LAGUNA_RIG,
+  delta: DELTA_RIG,
+  cherie: CHERIE_RIG,
 }
 
 export function isCastRig(id: string): id is CastRigId {

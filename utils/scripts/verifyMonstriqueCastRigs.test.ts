@@ -1,5 +1,6 @@
-// MONSTRIQUE cast rigs (conductor monstress-convention/t-020, t-022): the
-// Chapter One NPCs and Francesca cut from their delivered rig source art,
+// MONSTRIQUE cast rigs (conductor monstress-convention/t-020, t-022, t-023):
+// the Chapter One NPCs, Francesca and Chapter Three's Laguna, Delta and Cherie
+// cut from their delivered rig source art,
 // wired for idle, talk, blink and a signature move, staged on their marks in
 // place of the cut-outs and vector sprites, still under reduced motion, with
 // the leads' rules and the editions untouched.
@@ -83,6 +84,9 @@ const HOTSPOTS: Record<CastRigId, string> = {
   gavin: 'gavin',
   cleo: 'mummy-actress',
   francesca: 'francesca',
+  laguna: 'laguna',
+  delta: 'delta',
+  cherie: 'cherie',
 }
 const SIGNATURES: Record<CastRigId, string> = {
   odette: 'deal-flourish',
@@ -92,6 +96,9 @@ const SIGNATURES: Record<CastRigId, string> = {
   gavin: 'raise-lens',
   cleo: 'mummy-reach',
   francesca: 'eureka',
+  laguna: 'hose-down',
+  delta: 'wipe-hands',
+  cherie: 'hair-flip',
 }
 const SIGNATURE_PARTS: Record<CastRigId, string[]> = {
   odette: ['armFrontUpper', 'armFrontLower'],
@@ -101,6 +108,9 @@ const SIGNATURE_PARTS: Record<CastRigId, string[]> = {
   gavin: ['armBackUpper', 'armBackLower', 'camera'],
   cleo: ['armFrontUpper', 'armBackUpper'],
   francesca: ['armFrontUpper', 'armFrontLower'],
+  laguna: ['armFrontUpper', 'armFrontLower', 'head'],
+  delta: ['armFrontLower', 'armBackLower'],
+  cherie: ['armFrontUpper', 'head', 'hips'],
 }
 const BODY = [
   'hips',
@@ -299,6 +309,7 @@ for (const id of CAST_RIG_IDS) {
 // Every Chapter One NPC on stage is rigged, and so is Francesca; Norb and
 // Iris stay the leads' rigs.
 const chapterOne = ['odette', 'violet', 'marta', 'dolores', 'gavin', 'cleo']
+const BRINES = ['laguna', 'delta', 'cherie'] as const
 for (const id of chapterOne) assert.ok(castRigFor(id), id + ' is rigged')
 assert.ok(castRigFor('francesca'))
 assert.equal(castRigFor('iris'), null)
@@ -306,6 +317,10 @@ assert.equal(castRigFor('norb'), null)
 assert.equal(stageRigFor('iris'), LEAD_RIGS.iris)
 assert.equal(stageRigFor('norb'), LEAD_RIGS.norb)
 assert.equal(stageRigFor('clem'), null, 'Clem keeps his cut-out for now')
+for (const id of ['laguna', 'delta', 'cherie'])
+  assert.ok(castRigFor(id), id + ' is rigged')
+assert.equal(stageRigFor('coral'), null, 'Coral stays a static cut-out')
+assert.ok(figureFor('coral'), 'Coral stands on stage as her cut-out')
 assert.equal(leadRigFor('odette'), null)
 
 // Marks and scale are the cut-outs': nobody moved.
@@ -321,6 +336,9 @@ assert.deepEqual(STAGE_MARKS['violet-ghost'], { x: 84, y: 91 })
 assert.deepEqual(STAGE_MARKS.neighbor, { x: 70, y: 98 })
 assert.deepEqual(STAGE_MARKS.gavin, { x: 60, y: 82 })
 assert.deepEqual(STAGE_MARKS.francesca, { x: 62, y: 91 })
+assert.deepEqual(STAGE_MARKS.laguna, { x: 13, y: 66 })
+assert.deepEqual(STAGE_MARKS.delta, { x: 72, y: 90 })
+assert.deepEqual(STAGE_MARKS.cherie, { x: 70, y: 86 })
 
 // Talk is synced to the printed line, not the whole time it stays on screen.
 assert.equal(talkWindowMs('Marta: Ice.'), TALK_MS.min)
@@ -342,7 +360,7 @@ for (const verb of ['take', 'use', 'photograph', 'look'] as const) {
     'reach',
   )
 }
-for (const id of [...chapterOne, 'francesca'] as const)
+for (const id of [...chapterOne, 'francesca', ...BRINES] as const)
   assert.equal(
     CHARACTER_MODELS[id as CastRigId].general,
     true,

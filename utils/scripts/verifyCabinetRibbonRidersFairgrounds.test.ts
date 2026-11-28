@@ -531,6 +531,10 @@ function settle(g: Inner) {
   assert.equal(keeper.phase, 2, 'a wrapped pony breaks the ponies off')
   const ponies = g.bikes.filter((b) => b.kind === 'pony')
   assert.equal(ponies.length, 3, 'three small rivals')
+  assert.ok(
+    ponies.every((b) => b.id >= 5),
+    'summoned rivals never use the four reserved rider IDs',
+  )
   // Phase 2: wrap all three to crack the ring.
   for (const b of ponies) wrapRival(g, b)
   assert.equal(keeper.phase, 3, 'the ring cracks')
@@ -667,7 +671,7 @@ let kept: FestivalSave
 {
   const g = game({ select: true, seed: 11 })
   assert.equal(g.menu?.kind, 'title')
-  assert.deepEqual(g.titleChoices, ['new', 'midway'])
+  assert.deepEqual(g.titleChoices, ['new', 'versus', 'midway'])
   press(g, 'a')
   assert.equal(g.menu?.kind, 'board', 'NEW FESTIVAL opens the board')
   assert.equal(g.save?.fair, 0, 'saved at the first fairground')
@@ -774,7 +778,7 @@ let kept: FestivalSave
 // --- resume: continue at the fairground the save holds -------------------------------------------
 {
   const g = game({ select: true, resume: kept })
-  assert.deepEqual(g.titleChoices, ['continue', 'new', 'midway'])
+  assert.deepEqual(g.titleChoices, ['continue', 'new', 'versus', 'midway'])
   assert.deepEqual(g.save, kept, 'untouched until the rider chooses')
   press(g, 'a')
   assert.equal(g.fair, 1)

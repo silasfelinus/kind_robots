@@ -206,9 +206,10 @@ const PHASE_BONUS = 3000
 /** Tag Lap racers ride at this share of the round's pace. */
 const TAG_LAP_PACE = 0.88
 
-type Mode = 'midway' | 'festival'
-type MenuKind = 'title' | 'board' | 'shop' | 'credits'
-type TitleChoice = 'continue' | 'new' | 'midway' | 'encore' | 'spool'
+type Mode = 'midway' | 'festival' | 'versus'
+type MenuKind =
+  'title' | 'board' | 'shop' | 'credits' | 'versus' | 'versusResult'
+type TitleChoice = 'continue' | 'new' | 'midway' | 'encore' | 'spool' | 'versus'
 type Menu = { kind: MenuKind; cursor: number; ticks: number; note: string }
 type Glowbug = { x: number; y: number; vx: number; vy: number }
 
@@ -481,6 +482,14 @@ class RibbonRiders implements ArcadeGameInstance {
   private mode: Mode = 'midway'
   private menu: Menu | null = null
   private titleChoices: TitleChoice[] = []
+  private duelArena = 0
+  private duelBots = false
+  private duelWrap = false
+  private duelComets = false
+  private duelSpeed = false
+  private duelErase = true
+  private duelRound = 1
+  private duelWins = [0, 0, 0, 0]
   private fair = 0
   /** Events cleared on this fairground's board. */
   private cleared = new Set<string>()
@@ -539,7 +548,7 @@ class RibbonRiders implements ArcadeGameInstance {
   get music(): MusicLoop | null {
     if (this.demo || this.over) return null
     if (this.menu?.kind === 'title') return null
-    if (this.mode === 'midway') return MIDWAY_MUSIC
+    if (this.mode !== 'festival') return MIDWAY_MUSIC
     if (this.marshal && !this.menu) return MARSHAL_MUSIC
     return this.fairground.music
   }
@@ -552,6 +561,75 @@ class RibbonRiders implements ArcadeGameInstance {
   /** The title, the Festival Board or the Paint Shop is up. */
   get menuOpen(): boolean {
     return this.menu !== null
+  }
+
+  get scoreBoard(): string | null | undefined {
+    return this.mode === 'versus' ? null : undefined
+  }
+
+  private get duelArenas(): ArenaSpec[] {
+    const reached = this.champion
+      ? FAIRGROUNDS.length
+      : Math.min(FAIRGROUNDS.length, (this.savePoint?.fair ?? 0) + 1)
+    return [
+      ...MIDWAY,
+      ...FAIRGROUNDS.slice(0, reached).flatMap((f) =>
+        f.arenas.filter((arena) => !arena.marshal),
+      ),
+    ]
+  }
+
+  private get duelSeats(): number {
+    return this.duelBots ? 4 : Math.max(2, this.seats)
+  }
+
+  private startDuel() {
+    this.mode = 'versus'
+    this.roundClear = 0
+    this.dead = 0
+    this.duelRound = 1
+    this.duelWins = [0, 0, 0, 0]
+    this.score = 0
+    this.startDuelRound()
+  }
+
+  private startDuelRound() {
+    this.mode = 'versus'
+    this.roundClear = 0
+    this.node = null
+    this.menu = null
+    const arena = this.duelArenas[this.duelArena]!
+    this.setupArena(
+      {
+        ...arena,
+        wrap: this.duelWrap ? { x: true, y: true } : undefined,
+        ribbonLifetime: this.duelComets ? 360 : undefined,
+      },
+      this.duelSpeed ? this.duelRound * 3 : 1,
+      [],
+    )
+    for (const rider of this.riders) rider.snips = 0
+    this.banner = {
+      text: 'VERSUS',
+      sub: `ROUND ${this.duelRound}/5   ${arena.name}`,
+      lines: ['LAST RIDER ROLLING WINS'],
+      ticks: this.ready,
+    }
+  }
+
+  private finishDuelRound() {
+    const alive = this.riders.filter((r) => r.alive)
+    if (alive.length > 1 && this.roundTicks < 60 * 90) return
+    const winner = alive.length === 1 ? alive[0] : undefined
+    if (winner) this.duelWins[winner.seat] = this.duelWins[winner.seat]! + 1
+    this.roundClear = ROUND_CLEAR_TICKS
+    this.banner = {
+      text: winner ? `RIDER ${winner.seat + 1} WINS!` : 'DRAW!',
+      sub: `ROUND ${this.duelRound}/5`,
+      lines: [this.duelWins.slice(0, this.duelSeats).join('   :   ')],
+      ticks: ROUND_CLEAR_TICKS,
+    }
+    this.sound.play('level')
   }
 
   private get fairground(): Fairground {
@@ -672,7 +750,8 @@ class RibbonRiders implements ArcadeGameInstance {
     this.freeze = 0
     this.roundTicks = 0
     const old = this.riders
-    this.bikes = Array.from({ length: this.seats }, (_, seat) => {
+    const seats = this.mode === 'versus' ? this.duelSeats : this.seats
+    this.bikes = Array.from({ length: seats }, (_, seat) => {
       const rider = newBike(
         seat + 1,
         seat,
@@ -788,7 +867,13 @@ class RibbonRiders implements ArcadeGameInstance {
   }
 
   private teammate(b: Bike, owner: number): boolean {
-    return b.seat >= 0 && owner > 0 && owner < FIRST_RIVAL_ID && owner !== b.id
+    return (
+      this.mode !== 'versus' &&
+      b.seat >= 0 &&
+      owner > 0 &&
+      owner < FIRST_RIVAL_ID &&
+      owner !== b.id
+    )
   }
 
   private blocked(
@@ -1041,7 +1126,8 @@ class RibbonRiders implements ArcadeGameInstance {
         return true
       },
       spawnPonies: (spawns) => {
-        let id = Math.max(...this.bikes.map((b) => b.id)) + 1
+        let id =
+          Math.max(FIRST_RIVAL_ID - 1, ...this.bikes.map((b) => b.id)) + 1
         for (const s of spawns) {
           const pony = newBike(id++, -1, 'pony', s, RIVALS.pony.colour)
           this.bikes.push(pony)
@@ -1130,7 +1216,9 @@ class RibbonRiders implements ArcadeGameInstance {
       b.acc -= 1
       const was = b.dir
       const lead = this.partnerOf(b)
-      if (b.seat < 0) {
+      if (this.mode === 'versus' && b.seat >= this.seats) {
+        b.want = steer(this.ctx(b), b, 'roamer')
+      } else if (b.seat < 0) {
         if (lead?.alive && !b.lead) b.want = lead.dir
         else if (b.lead && lead?.alive) b.want = steerPair(this.ctx(b), b, lead)
         else b.want = steer(this.ctx(b), b, b.kind!)
@@ -1602,7 +1690,12 @@ class RibbonRiders implements ArcadeGameInstance {
       },
       forbid: (i) =>
         this.bikes.some(
-          (o) => o.seat >= 0 && o !== b && o.alive && idx(o.x, o.y) === i,
+          (o) =>
+            this.mode !== 'versus' &&
+            o.seat >= 0 &&
+            o !== b &&
+            o.alive &&
+            idx(o.x, o.y) === i,
         ),
     })
     for (const region of regions) {
@@ -1616,7 +1709,9 @@ class RibbonRiders implements ArcadeGameInstance {
     const inRegion = new Set(region)
     let caught = 0
     let kids = 0
-    for (const r of this.rivals) {
+    const opponents =
+      this.mode === 'versus' ? this.riders.filter((r) => r !== b) : this.rivals
+    for (const r of opponents) {
       if (!r.alive || !inRegion.has(idx(r.x, r.y))) continue
       r.alive = false
       r.wrapped = true
@@ -1628,7 +1723,7 @@ class RibbonRiders implements ArcadeGameInstance {
       }
       caught++
       this.wrappedCount++
-      this.marshal?.rivalWrapped(r.kind!)
+      if (r.kind) this.marshal?.rivalWrapped(r.kind)
     }
     const claimingThreads =
       this.marshal?.kind === 'loom' && this.marshal.phase === 3
@@ -1838,6 +1933,7 @@ class RibbonRiders implements ArcadeGameInstance {
     this.rings.push({ x: px, y: py, life: RING_TICKS, colour: ramp[3] })
     this.sound.play('boom')
     if (b.seat >= 0) {
+      if (this.mode === 'versus') return
       if (this.riders.some((r) => r.alive)) return
       this.lives--
       this.dead = DEATH_TICKS
@@ -1860,6 +1956,7 @@ class RibbonRiders implements ArcadeGameInstance {
 
   /** Has this round's objective been met, or lost? */
   private checkRoundOver() {
+    if (this.mode === 'versus') return this.finishDuelRound()
     if (!this.player.alive || this.dead > 0) return
     const a = this.node
     if (!a) {
@@ -2015,6 +2112,12 @@ class RibbonRiders implements ArcadeGameInstance {
   }
 
   private afterClear() {
+    if (this.mode === 'versus') {
+      if (this.duelRound >= 5 || this.duelWins.some((wins) => wins >= 3))
+        return this.openMenu('versusResult')
+      this.duelRound++
+      return this.startDuelRound()
+    }
     if (this.mode === 'midway') return this.startRound(this.level + 1)
     if (this.fair === SECRET_FAIR_INDEX) {
       if (this.node?.id === 'spool-itself') return this.finishFestival()
@@ -2087,6 +2190,7 @@ class RibbonRiders implements ArcadeGameInstance {
     if (this.champion) this.titleChoices.splice(-1, 0, 'encore')
     if (hasAllGoldenBows(this.goldenBows))
       this.titleChoices.splice(-1, 0, 'spool')
+    this.titleChoices.splice(-1, 0, 'versus')
     this.openMenu('title')
     this.banner = null
   }
@@ -2115,6 +2219,29 @@ class RibbonRiders implements ArcadeGameInstance {
       if (p.up || p.left) step(-1, size)
       if (p.down || p.right) step(1, size)
       if (go) this.chooseTitle(this.titleChoices[m.cursor]!)
+      return
+    }
+    if (m.kind === 'versusResult') {
+      if (go) this.openTitle()
+      return
+    }
+    if (m.kind === 'versus') {
+      if (p.up) step(-1, 7)
+      if (p.down) step(1, 7)
+      if (p.b) return this.openTitle()
+      const delta = p.left ? -1 : p.right || (go && m.cursor < 6) ? 1 : 0
+      if (delta) {
+        if (m.cursor === 0)
+          this.duelArena =
+            (this.duelArena + delta + this.duelArenas.length) %
+            this.duelArenas.length
+        if (m.cursor === 1) this.duelBots = !this.duelBots
+        if (m.cursor === 2) this.duelWrap = !this.duelWrap
+        if (m.cursor === 3) this.duelComets = !this.duelComets
+        if (m.cursor === 4) this.duelSpeed = !this.duelSpeed
+        if (m.cursor === 5) this.duelErase = !this.duelErase
+      }
+      if (go && m.cursor === 6) this.startDuel()
       return
     }
     if (m.kind === 'board') {
@@ -2151,7 +2278,15 @@ class RibbonRiders implements ArcadeGameInstance {
     if (choice === 'spool' && !hasAllGoldenBows(this.goldenBows)) return
     this.menu = null
     this.sound.play('start')
+    if (choice === 'versus') {
+      this.duelArena = Math.min(this.duelArena, this.duelArenas.length - 1)
+      this.openMenu('versus')
+      return
+    }
     if (choice === 'midway') {
+      this.lives = START_LIVES
+      this.score = 0
+      this.nextExtra = EXTRA_EVERY
       this.startRound(1)
       return
     }
@@ -2185,6 +2320,7 @@ class RibbonRiders implements ArcadeGameInstance {
     for (const b of this.bikes) {
       if (b.alive || b.fade <= 0) continue
       if (--b.fade === 0) {
+        if (this.mode === 'versus' && !this.duelErase) continue
         // The fallen rider's ribbon dissolves, opening the arena back up.
         for (let i = 0; i < this.cells.length; i++) {
           if (this.cells[i] === b.id && !this.fill[i]) this.cells[i] = 0
@@ -2199,7 +2335,7 @@ class RibbonRiders implements ArcadeGameInstance {
     let best: Bike | null = null
     let bestD = Infinity
     for (const r of this.bikes) {
-      if (r.seat < 0 || !r.alive) continue
+      if (r === b || r.seat < 0 || !r.alive) continue
       const d = Math.abs(r.x - b.x) + Math.abs(r.y - b.y)
       if (d < bestD) {
         bestD = d
@@ -2277,7 +2413,7 @@ class RibbonRiders implements ArcadeGameInstance {
   // --- scoring and effects ----------------------------------------------------
 
   private addScore(points: number, x?: number, y?: number) {
-    if (this.demo) return
+    if (this.demo || this.mode === 'versus') return
     this.score += points
     if (x !== undefined && y !== undefined) {
       this.floaters.push({ x, y, text: String(points), life: 40 })
@@ -3201,6 +3337,8 @@ class RibbonRiders implements ArcadeGameInstance {
     if (m.kind === 'title') return this.renderTitle(g, m)
     if (m.kind === 'board') return this.renderBoard(g, m)
     if (m.kind === 'credits') return this.renderCredits(g)
+    if (m.kind === 'versus') return this.renderDuelMenu(g, m)
+    if (m.kind === 'versusResult') return this.renderDuelResult(g)
     this.renderShop(g, m)
   }
 
@@ -3287,6 +3425,84 @@ class RibbonRiders implements ArcadeGameInstance {
     })
   }
 
+  private renderDuelMenu(g: CanvasRenderingContext2D, m: Menu) {
+    this.backdrop(g, FAIRGROUNDS[0]!.sky)
+    drawText(g, 'RIBBON DUEL', W / 2, 32, {
+      scale: 3,
+      align: 'center',
+      color: RAMPS.gold[3],
+      outline: INK,
+    })
+    const on = (value: boolean) => (value ? 'ON' : 'OFF')
+    const rows = [
+      this.duelArenas[this.duelArena]!.name,
+      `BOT FILL: ${on(this.duelBots)} (${this.duelSeats} SEATS)`,
+      `WRAP EDGES: ${on(this.duelWrap)}`,
+      `COMET TAILS: ${on(this.duelComets)}`,
+      `SPEED-UP: ${on(this.duelSpeed)}`,
+      `ERASE ON CRASH: ${on(this.duelErase)}`,
+      'START BEST OF FIVE',
+    ]
+    rows.forEach((label, i) => {
+      const y = 64 + i * 28
+      hudPanel(
+        g,
+        16,
+        y - 5,
+        W - 32,
+        24,
+        i === m.cursor ? RAMPS.gold : undefined,
+      )
+      drawText(g, label, W / 2, y + 3, {
+        align: 'center',
+        color: i === m.cursor ? '#ffffff' : RAMPS.cream[3],
+        outline: INK,
+      })
+    })
+    drawText(g, 'UP/DOWN SELECT   LEFT/RIGHT CHANGE', W / 2, H - 30, {
+      align: 'center',
+      color: RAMPS.teal[3],
+    })
+    drawText(g, 'A CONFIRM   B BACK', W / 2, H - 18, {
+      align: 'center',
+      color: RAMPS.teal[3],
+    })
+  }
+
+  private renderDuelResult(g: CanvasRenderingContext2D) {
+    this.backdrop(g, FAIRGROUNDS[0]!.sky)
+    const wins = this.duelWins.slice(0, this.duelSeats)
+    const best = Math.max(...wins)
+    const leaders = wins.flatMap((n, i) => (n === best ? [i] : []))
+    const title =
+      leaders.length === 1 ? `RIDER ${leaders[0]! + 1} WINS!` : 'MATCH DRAW!'
+    drawText(g, title, W / 2, 44, {
+      scale: 2,
+      align: 'center',
+      color: RAMPS.gold[3],
+      outline: INK,
+    })
+    wins.forEach((n, i) => {
+      const y = 92 + i * 36
+      hudPanel(g, 30, y - 7, W - 60, 29)
+      drawSprite(g, bikeArt(SEAT_COLOURS[i]!).up[1]![0]!, 48, y + 7)
+      drawText(
+        g,
+        `RIDER ${i + 1}${i >= this.seats ? ' BOT' : ''}   ${n} WINS`,
+        72,
+        y + 3,
+        {
+          color: SEAT_COLOURS[i]!,
+          outline: INK,
+        },
+      )
+    })
+    drawText(g, 'A TO RETURN', W / 2, H - 22, {
+      align: 'center',
+      color: RAMPS.teal[3],
+    })
+  }
+
   private renderTitle(g: CanvasRenderingContext2D, m: Menu) {
     this.backdrop(g, FAIRGROUNDS[0]!.sky)
     drawText(g, 'RIBBON RIDERS', W / 2, 40, {
@@ -3314,10 +3530,11 @@ class RibbonRiders implements ArcadeGameInstance {
       new: 'NEW FESTIVAL',
       encore: 'ENCORE (MIRRORED FESTIVAL)',
       midway: 'THE MIDWAY (ENDLESS)',
+      versus: 'RIBBON DUEL (VERSUS)',
       spool: 'THE RAINBOW SPOOL (SECRET)',
     }
     this.titleChoices.forEach((c, k) => {
-      const y = 122 + k * 20
+      const y = 116 + k * 18
       const on = k === m.cursor
       hudPanel(g, 30, y - 5, W - 60, 18, on ? RAMPS.gold : undefined)
       drawText(g, labels[c], W / 2, y, {
@@ -3657,7 +3874,14 @@ class RibbonRiders implements ArcadeGameInstance {
         outline: INK,
       })
     }
-    const status = this.menu ? '' : this.objectiveStatus()
+    const status = this.menu
+      ? ''
+      : this.mode === 'versus'
+        ? `DUEL ${this.duelRound}/5   ${this.duelWins
+            .slice(0, this.duelSeats)
+            .map((n, i) => `P${i + 1}:${n}`)
+            .join('  ')}`
+        : this.objectiveStatus()
     if (status) {
       g.save()
       g.globalAlpha = 0.6

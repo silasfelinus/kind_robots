@@ -335,6 +335,7 @@ export const ARCADE_GAMES: ArcadeGameMeta[] = [
     width: 288,
     height: 312,
     maxPlausibleScore: 5_000_000,
+    maxPlayers: 4,
     titleArt: '/images/arcade/games/ribbon-riders-title.webp',
     accent: '#22d3ee',
     shelf: 'growing',

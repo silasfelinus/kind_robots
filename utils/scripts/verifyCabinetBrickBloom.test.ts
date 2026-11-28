@@ -11,6 +11,7 @@
 import assert from 'node:assert/strict'
 import { mulberry32 } from '../arcade/curve'
 import brickBloom from '../arcade/games/brickBloom'
+import { createDuel, stepDuel, DUEL_Y } from '../arcade/brickBloom/duel'
 import {
   BUMBLE_TAP_TICKS,
   CASH_IN_AT,
@@ -1033,4 +1034,85 @@ console.log(
     players: 2,
   }) as unknown as CoOp
   assert.equal(demo.seats, 1)
+}
+
+// Pollen Duel reuses Thorn's wall geometry and keeps campaign state isolated.
+{
+  const d = createDuel()
+  assert.equal(d.remaining[0], d.remaining[1])
+  assert.equal(d.crates.length, 16)
+  for (const c of d.crates.filter((c) => c.owner === 0))
+    assert.ok(
+      d.crates.some(
+        (o) =>
+          o.owner === 1 &&
+          o.x === c.x &&
+          o.y === 320 - c.y - c.h &&
+          o.hp === c.hp,
+      ),
+    )
+  const left = emptyInput()
+  const right = emptyInput()
+  left.held.left = true
+  right.held.right = true
+  stepDuel(d, [left, right])
+  assert.ok(d.paddles[0] < d.paddles[1])
+  const crate = d.crates.find((c) => c.owner === 0)!
+  d.serve = 0
+  Object.assign(d.ball, {
+    x: crate.x + crate.w / 2,
+    y: crate.y - 3,
+    vx: 0,
+    vy: 3,
+    owner: 1,
+  })
+  const hp = crate.hp
+  stepDuel(d, [emptyInput(), emptyInput()])
+  assert.equal(crate.hp, hp, 'opposing colour cannot be cracked')
+  Object.assign(d.ball, {
+    x: crate.x + crate.w / 2,
+    y: crate.y - 3,
+    vx: 0,
+    vy: 3,
+    owner: 0,
+  })
+  stepDuel(d, [emptyInput(), emptyInput()])
+  assert.equal(crate.hp, hp - 1, 'own colour cracks')
+  Object.assign(d.ball, {
+    x: d.paddles[1],
+    y: DUEL_Y[1] + 9,
+    vx: 0,
+    vy: -3,
+    owner: 0,
+  })
+  stepDuel(d, [emptyInput(), emptyInput()])
+  assert.equal(d.ball.owner, 1)
+  assert.ok(d.ball.vy > 0)
+  d.ticks = 1
+  d.remaining = [2, 3]
+  stepDuel(d, [emptyInput(), emptyInput()])
+  assert.equal(d.result, 0)
+  const game = brickBloom.create({
+    rng: mulberry32(9),
+    sound: { play: () => {} },
+    demo: false,
+    hiScore: 0,
+    players: 2,
+    selectScreen: true,
+  })
+  const probe = game as unknown as {
+    tourChoices: string[]
+    startDuel(): void
+    scoreBoard?: string | null
+    menuOpen: boolean
+    save: unknown
+    score: number
+  }
+  assert.ok(probe.tourChoices.includes('duel'))
+  const saved = probe.save
+  probe.startDuel()
+  assert.equal(probe.scoreBoard, null)
+  assert.equal(probe.menuOpen, false)
+  assert.equal(probe.save, saved)
+  assert.equal(probe.score, 0)
 }

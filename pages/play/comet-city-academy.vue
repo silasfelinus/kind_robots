@@ -825,9 +825,7 @@
                   >
                     <span class="cca-case-pick-art">
                       <img
-                        :src="
-                          incidentPicture(incident.id) ?? stageScenery
-                        "
+                        :src="incidentPicture(incident.id) ?? stageScenery"
                         alt=""
                       />
                     </span>
@@ -866,9 +864,7 @@
                 >
                   <div class="cca-incident-scene">
                     <img
-                      :src="
-                        incidentPicture(incident.id) ?? stageScenery
-                      "
+                      :src="incidentPicture(incident.id) ?? stageScenery"
                       :alt="'Scene from ' + incident.site"
                     />
                     <span
@@ -2023,10 +2019,10 @@ watch(
 const stageScenery = computed(
   () =>
     (store.settings.art
-      ? academyStageArt(run.value) ??
+      ? (academyStageArt(run.value) ??
         (nightArtCaseIds.value[0]
           ? incidentPicture(nightArtCaseIds.value[0])
-          : null)
+          : null))
       : null) ?? '/comet-city-academy/academy-stage.svg',
 )
 const villainPortrait = computed(() =>

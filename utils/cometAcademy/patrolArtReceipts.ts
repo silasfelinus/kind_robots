@@ -30,12 +30,12 @@ export const PATROL_ART_RECEIPTS: Readonly<Record<string, PatrolArtReceipt>> = {
   'shadow-court': { artJobId: 51780, artImageId: 258336 },
   'ambulance-detour': { artJobId: 51781, artImageId: 258337 },
   'shield-auction': { artJobId: 51782, artImageId: 258338 },
-  'ferris': { artJobId: 50820, artImageId: 258227 },
-  'blackout': { artJobId: 50821, artImageId: 258228 },
-  'quarry': { artJobId: 50822, artImageId: 258229 },
-  'rally': { artJobId: 50823, artImageId: 258230 },
-  'refinery': { artJobId: 50824, artImageId: 258231 },
-  'vault': { artJobId: 50825, artImageId: 258232 },
+  ferris: { artJobId: 50820, artImageId: 258227 },
+  blackout: { artJobId: 50821, artImageId: 258228 },
+  quarry: { artJobId: 50822, artImageId: 258229 },
+  rally: { artJobId: 50823, artImageId: 258230 },
+  refinery: { artJobId: 50824, artImageId: 258231 },
+  vault: { artJobId: 50825, artImageId: 258232 },
 }
 
 export function patrolArtReceipt(id: string): PatrolArtReceipt | null {

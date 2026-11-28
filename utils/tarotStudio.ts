@@ -304,7 +304,7 @@ export const TAROT_DECK_SEEDS: TarotDeckSeed[] = [
     subject:
       'An expressive fantasy character with an imaginative hairstyle and beautifully dyed rainbow colors',
     figure:
-      'An expressive adult fantasy character with an imaginative hairstyle and beautifully dyed rainbow colors',
+      'A short, zaftig adult woman with a soft, full, curvy figure, wide hips, round cheeks and a warm expressive face, her hair dyed in vivid rainbow colors and styled with imagination',
     world:
       'Grown-up fantasy illustration with vivid rainbow hair color, salon artistry and richly textured pigments',
     isPublic: false,
@@ -338,11 +338,11 @@ export const TAROT_DECK_SEEDS: TarotDeckSeed[] = [
     defaultCheckpoint: null,
     defaultLoras: '',
     backPrompt:
-      'Symmetrical weathered copper filigree with twin coyote silhouettes, desert wildflowers, small bones and an amber sun, deep indigo background, vertical composition',
+      'Symmetrical weathered copper filigree around a woven straw kasa hat crossed with a single katana, desert wildflowers, small bones and an amber sun, deep indigo background, vertical composition',
     subject:
       'An expressive anthropomorphic frontier animal wearing practical weathered clothing',
     figure:
-      'An expressive anthropomorphic frontier animal wearing practical weathered clothing',
+      'zuzukoala, Zuzu the wandering koala ronin, chubby and very short with stubby legs, a small round belly and a big round head, wearing a terracotta zigzag poncho and a wide-brimmed woven straw kasa, one katana at his side',
     world:
       'A weird western fairy-tale frontier of open dusty plains and distant ruins under dramatic cinematic light',
     isPublic: false,
@@ -362,6 +362,15 @@ function seedScenePrompt(deck: TarotDeckSeed, card: TarotCatalogCard) {
   return `${deck.figure}. ${card.scene}. ${deck.world}. ${SCENE_STAGING}`
 }
 
+/** The figure lines the 2026-11-28 one-cast recipe shipped with (kind_robots#6069). */
+const FIGURES_2026_11_28: Record<string, string> = {
+  superkate:
+    'An expressive adult fantasy character with an imaginative hairstyle and beautifully dyed rainbow colors',
+  'kind-robots':
+    'A unique kindhearted robot with visible articulated mechanisms',
+  zuzu: 'An expressive anthropomorphic frontier animal wearing practical weathered clothing',
+}
+
 /** Recipes earlier seeds wrote, oldest first; matching rows count as untouched. */
 const PRIOR_SEED_RECIPES: ((
   deck: TarotDeckSeed,
@@ -373,6 +382,9 @@ const PRIOR_SEED_RECIPES: ((
   // 2026-11-27 production bootstrap (the first style samples).
   (deck, card) =>
     `${deck.subject}. ${card.scene}. ${deck.styleBible.split('.')[0]}.`,
+  // 2026-11-28 one-cast recipe, before SuperKate's shape and Zuzu's cast LoRA.
+  (deck, card) =>
+    `${FIGURES_2026_11_28[deck.slug] ?? deck.figure}. ${card.scene}. ${deck.world}. ${SCENE_STAGING}`,
 ]
 
 function findSeed(deckSlug: string, cardKey: string) {
@@ -522,19 +534,29 @@ export function tarotArtRequestKey(artId: number) {
   return `tarot-art:${artId}`
 }
 
-/** "name" or "name:0.8" per line, the format the editors use. */
-export function parseLoraLines(value: string) {
+export type TarotLoraLine =
+  { name: string; strength: number } | { resourceId: number; strength: number }
+
+/**
+ * One LoRA per line, the format the editors use: "name", "name:0.8", or a
+ * Kind Robots LoRA Resource by id as "#4593" / "#4593:0.8" (the Zuzu cast
+ * LoRAs are registered that way; enqueue resolves either form).
+ */
+export function parseLoraLines(value: string): TarotLoraLine[] {
   return value
     .split(/\r?\n/)
     .map((line) => line.trim())
     .filter(Boolean)
-    .map((line) => {
+    .map((line): TarotLoraLine | null => {
       const match = /^(.*?)(?::\s*(-?\d+(?:\.\d+)?))?$/.exec(line)
       const name = (match?.[1] ?? line).trim()
       const strength = match?.[2] ? Number(match[2]) : 1
+      if (!name) return null
+      const id = /^#(\d+)$/.exec(name)?.[1]
+      if (id) return { resourceId: Number(id), strength }
       return { name, strength }
     })
-    .filter((entry) => entry.name)
+    .filter((entry): entry is TarotLoraLine => entry !== null)
 }
 
 export function seedTarotCards(deckSlug: string) {

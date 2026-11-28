@@ -69,6 +69,17 @@ tutorial:
         Every time you play a card, your copy levels up for the match, up to
         LV 3, with stronger stats and new art. Tap a card and use the LV tabs
         to preview what it becomes.
+    - key: slime-board
+      title: The Slime Board and Meat
+      body: >-
+        Meat is the only thing Slime City pays. Signed-in CPU fights in VS,
+        JOURNEY and TOWER pay Meat for the first ten bouts each Pacific day,
+        and bounties on the Slime Board pay more. DAILY bounties reset at
+        midnight Pacific, WEEKLY bounties reset at midnight Pacific going into
+        Monday, and EVERGREEN missions never reset and pay once. Your level
+        comes from all the Meat you have ever earned, so spending Meat on
+        packs never lowers it. Older accounts kept their level when separate
+        XP was retired.
     - key: slime-city-glossary
       title: Glossary of card and combat terms
       body: Tap underlined terms on an enlarged card for their definitions.

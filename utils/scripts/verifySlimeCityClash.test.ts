@@ -186,12 +186,20 @@ assert.match(playPage, /<SlimeCityGame \/>/)
 assert.doesNotMatch(playPage, /entered/)
 const splash = readFileSync('components/slime-city-splash.vue', 'utf8')
 for (const testid of [
-  'slime-splash-crews',
   'slime-splash-battle',
   'slime-splash-journey',
+  'slime-splash-tower',
 ]) {
   assert.match(splash, new RegExp('data-testid="' + testid + '"'))
 }
+// kind_robots#6091 (Silas, 2026-11-28 PT): HOME was "kinda redundant next to
+// the vs." The title screen is the front door and main menu; crews are picked
+// where they are played, so HOME no longer carries its own crew roster.
+assert.doesNotMatch(splash, /slime-splash-crews|lab\.chooseTeam/)
+assert.match(
+  gamePage,
+  /class="sc-logo-tab"[\s\S]*?data-testid="slime-home-tab"/,
+)
 assert.match(gamePage, /console-theme="slime-city"/)
 assert.match(splash, /data-testid="slime-splash-decks"/)
 // Main-game standard (conductor slime-city t-063): the title console reaches
@@ -245,8 +253,13 @@ assert.doesNotMatch(gamePage, /slime-legacy-toggle/)
 assert.doesNotMatch(gamePage, /<SlimeCityArena|<SlimeCityAlleys/)
 assert.doesNotMatch(gamePage, /v-if="legacyOpen"/)
 assert.match(gamePage, /data-testid="slime-collection-tab"/)
-assert.match(gamePage, /data-testid="slime-gallery-tab"/)
-assert.match(gamePage, /data-testid="slime-rewards-tab"/)
+assert.match(
+  gamePage,
+  /<SlimeCitySlimeBoard v-else @inspect="inspectId = \$event" \/>/,
+)
+// The Slime Board is one top-level tab; Collection no longer repeats it.
+assert.match(gamePage, /data-testid="slime-quests-tab"/)
+assert.doesNotMatch(gamePage, /data-testid="slime-rewards-tab"/)
 assert.match(gamePage, /<SlimeCityClash v-else-if="lab\.view === 'clash'"/)
 assert.doesNotMatch(gamePage, /Clash[^\n]*user\.isAdmin/)
 assert.doesNotMatch(view, /clash-attack-boss/, 'no manual attack picking')

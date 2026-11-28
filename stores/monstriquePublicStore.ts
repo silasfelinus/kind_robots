@@ -66,8 +66,11 @@ export const useMonstriquePublicStore = defineStore('monstriquePublic', () => {
   const storageWarning = ref('')
   const activeCutscene = ref<Cutscene | null>(null)
   const matureSplash = ref<{ wide: string; tall: string } | null>(null)
+  /** Mature cutscene panel paths by shot id, from the gated route only. */
+  const matureCutscenePanels = ref<Record<string, string>>({})
   let accessRequest = 0
   let splashRequest = 0
+  let panelRequest = 0
   const accountStatus = ref<'local' | 'checking' | 'synced' | 'offline'>(
     'local',
   )
@@ -586,6 +589,39 @@ export const useMonstriquePublicStore = defineStore('monstriquePublic', () => {
     }
   }
 
+  /**
+   * The mature-edition cutscene panels. Like the splash, they come only from
+   * the server-gated route for a verified adult opt-in session, are never
+   * static files, and are cleared for anyone else.
+   */
+  async function loadCutscenePanels(): Promise<void> {
+    const sequence = ++panelRequest
+    const token = user.token
+    if (
+      !token ||
+      !user.isLoggedIn ||
+      !user.showMature ||
+      user.isMaturityRestricted
+    ) {
+      matureCutscenePanels.value = {}
+      return
+    }
+    try {
+      const result = await performFetch<{ panels: Record<string, string> }>(
+        '/api/monstrique/cutscene-panels',
+        {},
+        1,
+      )
+      if (sequence !== panelRequest || token !== user.token) return
+      matureCutscenePanels.value =
+        result.success && user.showMature && !user.isMaturityRestricted
+          ? { ...(result.data?.panels ?? {}) }
+          : {}
+    } catch {
+      if (sequence === panelRequest) matureCutscenePanels.value = {}
+    }
+  }
+
   function takeAction(action: CaseAction): void {
     commit(actionForAudience(state.value, action, audience.value))
   }
@@ -619,6 +655,8 @@ export const useMonstriquePublicStore = defineStore('monstriquePublic', () => {
     finishCutscene,
     matureSplash,
     loadSplash,
+    matureCutscenePanels,
+    loadCutscenePanels,
     initialize,
     verifyAudience,
     begin,

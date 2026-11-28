@@ -119,3 +119,24 @@ export function writeClashSpeedPreference(speed: ClashSpeed): void {
     // Storage can be disabled; the in-memory choice still works.
   }
 }
+
+const SHOW_PAID_KEY = 'kr-slime-city-show-paid-bounties-v1'
+
+/** Slime Board: paid bounties stay hidden unless this device asked for them. */
+export function readShowPaidPreference(): boolean {
+  if (typeof window === 'undefined') return false
+  try {
+    return window.localStorage.getItem(SHOW_PAID_KEY) === 'on'
+  } catch {
+    return false
+  }
+}
+
+export function writeShowPaidPreference(on: boolean): void {
+  if (typeof window === 'undefined') return
+  try {
+    window.localStorage.setItem(SHOW_PAID_KEY, on ? 'on' : 'off')
+  } catch {
+    // Storage can be disabled; the in-memory choice still works.
+  }
+}

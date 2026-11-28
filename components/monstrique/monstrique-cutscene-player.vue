@@ -11,8 +11,27 @@
         :data-shot="shot.id"
         aria-hidden="true"
       >
-        <div class="mq-rain" />
+        <div v-if="!panel" class="mq-rain" />
       </div>
+      <template v-if="panel">
+        <img
+          :key="shot.id + '-fill'"
+          :src="panel"
+          alt=""
+          aria-hidden="true"
+          class="mq-panel-fill absolute inset-0 size-full object-cover"
+        />
+        <img
+          :key="shot.id + '-art'"
+          :src="panel"
+          :alt="shot.title + ': ' + shot.action"
+          class="mq-panel-art absolute inset-0 size-full object-contain"
+          :data-move="shot.camera.move"
+          :style="{ '--mq-shot-seconds': shot.camera.seconds * 2 + 's' }"
+          data-testid="monstrique-cutscene-panel"
+          @error="failed[panel] = true"
+        />
+      </template>
       <p class="mq-slug absolute left-3 top-3 z-10">
         {{ cutscene.title }} · {{ shot.title }}
       </p>
@@ -23,7 +42,7 @@
       >
         {{ shot.sfx }}
       </p>
-      <div class="mq-stage absolute inset-x-0 bottom-0 top-8">
+      <div v-if="!panel" class="mq-stage absolute inset-x-0 bottom-0 top-8">
         <MonstriqueCharacterSprite
           v-for="slot in shot.cast"
           :key="shot.id + slot.character"
@@ -69,7 +88,12 @@
         <span class="mq-count mr-auto">
           SHOT {{ index + 1 }} / {{ cutscene.shots.length }}
         </span>
-        <button type="button" class="mq-button" @click="emit('done')">
+        <button
+          type="button"
+          class="mq-button"
+          data-testid="monstrique-cutscene-skip"
+          @click="emit('done')"
+        >
           Skip
         </button>
         <button
@@ -87,7 +111,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import {
   CHARACTER_MODELS,
   speakerOf,
@@ -97,12 +121,18 @@ import type { Cutscene } from '~/utils/monstrique/cutscenes'
 
 const props = defineProps<{
   cutscene: Cutscene
+  panels?: Record<string, string>
   director?: boolean
   endLabel?: string
 }>()
 const emit = defineEmits<{ done: [] }>()
 const index = ref(0)
 const shot = computed(() => props.cutscene.shots[index.value]!)
+const failed = reactive<Record<string, boolean>>({})
+const panel = computed(() => {
+  const src = props.panels?.[shot.value.id]
+  return src && !failed[src] ? src : null
+})
 const speaker = computed(() =>
   shot.value.line ? (speakerOf(shot.value.line)?.id ?? null) : null,
 )
@@ -163,6 +193,29 @@ function advance(): void {
 .mq-actor {
   translate: -50% 0;
 }
+.mq-panel-fill {
+  filter: blur(18px) brightness(0.55);
+  scale: 1.15;
+}
+.mq-panel-art {
+  animation: mq-kb-push var(--mq-shot-seconds, 10s) ease-out both;
+  transform-origin: 50% 45%;
+}
+.mq-panel-art[data-move='dolly-out'] {
+  animation-name: mq-kb-pull;
+}
+.mq-panel-art[data-move='crane-down'] {
+  animation-name: mq-kb-crane;
+}
+.mq-panel-art[data-move='whip-pan'] {
+  animation-name: mq-kb-pan;
+}
+.mq-panel-art[data-move='handheld'] {
+  animation-name: mq-kb-handheld;
+}
+.mq-panel-art[data-move='static'] {
+  animation-name: mq-kb-drift;
+}
 .mq-knife {
   font-size: clamp(3rem, 18cqh, 9rem);
   filter: drop-shadow(0 0 1.2rem #ffd9a0);
@@ -219,6 +272,60 @@ function advance(): void {
   background: #e3477f;
   color: #fff;
 }
+@keyframes mq-kb-push {
+  from {
+    scale: 1;
+  }
+  to {
+    scale: 1.08;
+  }
+}
+@keyframes mq-kb-pull {
+  from {
+    scale: 1.08;
+  }
+  to {
+    scale: 1;
+  }
+}
+@keyframes mq-kb-crane {
+  from {
+    scale: 1.08;
+    translate: 0 -3%;
+  }
+  to {
+    scale: 1.05;
+    translate: 0 1%;
+  }
+}
+@keyframes mq-kb-pan {
+  from {
+    scale: 1.07;
+    translate: 3% 0;
+  }
+  to {
+    scale: 1.07;
+    translate: -2% 0;
+  }
+}
+@keyframes mq-kb-handheld {
+  from {
+    scale: 1.05;
+    translate: -1% 0.5%;
+  }
+  to {
+    scale: 1.07;
+    translate: 1% -0.5%;
+  }
+}
+@keyframes mq-kb-drift {
+  from {
+    scale: 1;
+  }
+  to {
+    scale: 1.03;
+  }
+}
 @keyframes mq-rain {
   to {
     background-position: -15px 40px;
@@ -239,7 +346,8 @@ function advance(): void {
 @media (prefers-reduced-motion: reduce) {
   .mq-rain,
   .mq-knife,
-  .mq-sfx {
+  .mq-sfx,
+  .mq-panel-art {
     animation: none;
   }
 }

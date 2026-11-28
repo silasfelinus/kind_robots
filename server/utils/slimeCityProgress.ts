@@ -68,7 +68,7 @@ export async function requireSlimeCityPreviewUser(event: H3Event) {
 const toJson = (data: unknown): Prisma.InputJsonValue =>
   JSON.parse(JSON.stringify(data))
 
-/** All virtual Meat, XP, inventory and claims belong to a real User row. */
+/** All virtual Meat, inventory and claims belong to a real User row. */
 export async function getSlimeCityAccount(
   userId: number,
 ): Promise<Progression> {
@@ -251,7 +251,7 @@ export function validateSlimeCityClash(
   return result.state
 }
 
-/** A server replay is required; a client-submitted winner/XP/Meat is ignored. */
+/** A server replay is required; a client-submitted winner or Meat is ignored. */
 export function validateSlimeCityBattle(
   setup: {
     mode: string
@@ -409,7 +409,7 @@ export async function finishSlimeCityCpuMatch(
   })
 }
 
-/** Story and city progress are private and never award XP, cards or virtual Meat. */
+/** Story and city progress are private and never award cards or virtual Meat. */
 export async function getSlimeCityStory(
   userId: number,
 ): Promise<SlimeCityStory> {

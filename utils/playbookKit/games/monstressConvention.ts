@@ -129,7 +129,8 @@ export const MONSTRESS_CONVENTION: PlaybookKitSpec = {
       art: {
         brief:
           'Iris pins the last photo to a motel-room cork board while tiny gloved Norb points at a chalk outline of a fifth jewelled dagger, red string running from the shrine, bucket and fangs photos, neon noir comedy',
-        alt: 'Iris pins the last photo to a cork board of motel clues while Norb, at arm’s length with a pointer, taps a chalk outline of a fifth jewelled dagger.',
+        src: '/monstress-convention/endings/fifth-hexblade.webp',
+        alt: 'Iris pins a photo to a cork board of motel clues strung around a chalk outline of a jewelled dagger while Norb, in yellow gloves, holds a pointer at arm’s length.',
       },
     },
     {
@@ -143,7 +144,8 @@ export const MONSTRESS_CONVENTION: PlaybookKitSpec = {
       art: {
         brief:
           'A stitched scientist actress with a lightning-streaked beehive holds up an empty velvet case with five dagger-shaped hollows between two crackling Tesla coils, Iris with her camera and tiny gloved Norb peeking from behind a tin robot costume, neon noir comedy',
-        alt: 'Francesca Stein holds an empty five-slot knife case between two Tesla coils while Iris listens and Norb hides behind a tin robot costume.',
+        src: '/monstress-convention/endings/five-knives.webp',
+        alt: 'Francesca Stein holds up an empty five-slot knife case between two Tesla coils while Iris raises her camera and Norb peeks out from behind a tin robot costume.',
       },
     },
   ],

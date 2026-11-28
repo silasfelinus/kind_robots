@@ -584,6 +584,8 @@ class RibbonRiders implements ArcadeGameInstance {
 
   private startDuel() {
     this.mode = 'versus'
+    this.roundClear = 0
+    this.dead = 0
     this.duelRound = 1
     this.duelWins = [0, 0, 0, 0]
     this.score = 0
@@ -592,6 +594,7 @@ class RibbonRiders implements ArcadeGameInstance {
 
   private startDuelRound() {
     this.mode = 'versus'
+    this.roundClear = 0
     this.node = null
     this.menu = null
     const arena = this.duelArenas[this.duelArena]!
@@ -2275,6 +2278,9 @@ class RibbonRiders implements ArcadeGameInstance {
       return
     }
     if (choice === 'midway') {
+      this.lives = START_LIVES
+      this.score = 0
+      this.nextExtra = EXTRA_EVERY
       this.startRound(1)
       return
     }

@@ -63,7 +63,10 @@ type Inner = {
   cells: Uint8Array
   fill: Uint8Array
   pickups: Array<{ x: number; y: number; kind: string; life: number }>
-  arena: { terrain: Uint8Array; spec: { id: string } }
+  arena: {
+    terrain: Uint8Array
+    spec: { id: string; wrap?: { x?: boolean; y?: boolean }; ribbonLifetime?: number }
+  }
   roundTicks: number
   margin: number
   roundClear: number
@@ -82,6 +85,7 @@ type Inner = {
   duelSpeed: boolean
   duelErase: boolean
   duelBots: boolean
+  updateFades(): void
   menu: { kind: string } | null
   scoreBoard?: string | null
   wrapUp(b: Bike): void
@@ -643,6 +647,8 @@ const box =
   assert.equal(g.scoreBoard, null, 'versus is unranked')
   assert.equal(g.bikes.length, 4)
   assert.equal(g.level, 3)
+  assert.deepEqual(g.arena.spec.wrap, { x: true, y: true })
+  assert.equal(g.arena.spec.ribbonLifetime, 360)
   const first = g.bikes[0]!
   const second = g.bikes[1]!
   g.cells[idx(20, 20)] = second.id
@@ -657,6 +663,27 @@ const box =
   }
   assert.equal(g.menu?.kind, 'versusResult')
   assert.equal(g.score, 0)
+}
+{
+  const g = game(13, false, 2)
+  g.duelErase = false
+  g.startDuel()
+  assert.equal(g.bikes.length, 2)
+  assert.equal(g.arena.spec.wrap, undefined)
+  assert.equal(g.arena.spec.ribbonLifetime, undefined)
+  assert.equal(g.level, 1)
+  const loser = g.bikes[1]!
+  const cell = idx(loser.x, loser.y)
+  g.crash(loser)
+  for (let i = 0; i < 100; i++) g.updateFades()
+  assert.equal(g.cells[cell], loser.id, 'persistent trails survive a crash')
+  g.duelErase = true
+  g.startDuel()
+  const next = g.bikes[1]!
+  const nextCell = idx(next.x, next.y)
+  g.crash(next)
+  for (let i = 0; i < 100; i++) g.updateFades()
+  assert.equal(g.cells[nextCell], 0, 'erase rule clears the fallen trail')
 }
 
 console.log('ribbon riders riding, co-op and versus contracts: ok')

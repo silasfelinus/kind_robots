@@ -12,6 +12,7 @@ import {
 } from '../playbookKit/settings'
 import { restoreCase, type CaseState } from './prologue'
 import { CHAPTER_TWO_MATURE_FLAGS } from './chapterTwo'
+import { CHAPTER_THREE_MATURE_FLAGS } from './chapterThree'
 import type { MonstriqueAudience } from './edition'
 import { mergeRuns, parseRuns, type CaseRun } from './runHistory'
 
@@ -38,6 +39,7 @@ const MATURE_ONLY_FLAGS = new Set([
   'ghost-kiss',
   'bought-protection',
   ...CHAPTER_TWO_MATURE_FLAGS,
+  ...CHAPTER_THREE_MATURE_FLAGS,
 ])
 
 export function generalSafeCase(state: CaseState): boolean {

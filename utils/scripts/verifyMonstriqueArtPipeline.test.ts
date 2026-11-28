@@ -356,7 +356,7 @@ assert.match(
 // round; Chapter Two's five-knives is 281136 (round monstrique-ch2-ending-1).
 // An ending added later keeps its brief and alt and no src until its queued
 // plate is delivered, so the kit shows its image-shaped fallback.
-const PLATES_QUEUED = new Set<string>()
+const PLATES_QUEUED = new Set<string>(['real-laguna'])
 for (const spec of [MONSTRESS_CONVENTION, MONSTRIQUE_GENERAL_SPEC])
   for (const ending of spec.endings) {
     const src = ending.art?.src

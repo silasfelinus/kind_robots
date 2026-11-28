@@ -10,8 +10,9 @@ import {
   type MonstriqueAudience,
 } from '~/utils/monstressConvention/edition'
 import {
-  beginChapterTwo,
+  beginNextChapter,
   newCase,
+  newChapterThree,
   newChapterTwo,
   restoreCase,
   switchInvestigator,
@@ -43,6 +44,7 @@ import {
   type CaseRun,
 } from '~/utils/monstressConvention/runHistory'
 import { CHAPTER_TWO_OPENERS } from '~/utils/monstressConvention/chapterTwo'
+import { CHAPTER_THREE_OPENERS } from '~/utils/monstressConvention/chapterThree'
 
 export const useMonstriquePublicStore = defineStore('monstriquePublic', () => {
   const user = useUserStore()
@@ -112,6 +114,10 @@ export const useMonstriquePublicStore = defineStore('monstriquePublic', () => {
   /** A case file already holds a Chapter One lead, so Chapter Two can open. */
   const chapterTwoUnlocked = computed(() =>
     runs.value.some((run) => CHAPTER_TWO_OPENERS.includes(run.ending)),
+  )
+  /** A case file holds a filed Chapter Two, so Chapter Three can open. */
+  const chapterThreeUnlocked = computed(() =>
+    runs.value.some((run) => CHAPTER_THREE_OPENERS.includes(run.ending)),
   )
   const currentLine = computed(
     () =>
@@ -480,6 +486,12 @@ export const useMonstriquePublicStore = defineStore('monstriquePublic', () => {
       kit.unlock('moments', 'scratched-sleeve')
     if (result.state.flags.includes('chapter-two-filed'))
       kit.unlock('moments', 'francesca-confesses')
+    if (result.state.flags.includes('records-hosed'))
+      kit.unlock('moments', 'hosed-gold')
+    if (result.state.evidence.includes('pawned-hexblade'))
+      kit.unlock('moments', 'number-three')
+    if (result.state.flags.includes('chapter-three-filed'))
+      kit.unlock('moments', 'not-laguna')
     if (result.state.ending) kit.unlock('endings', result.state.ending)
     if (result.state.ending && !prev.ending)
       storeRuns(
@@ -543,15 +555,26 @@ export const useMonstriquePublicStore = defineStore('monstriquePublic', () => {
     persist()
   }
 
-  /** Files the Chapter One lead and opens Chapter Two on the same case. */
+  /** Files the chapter just finished and opens the next on the same case. */
   function continueChapter(): void {
-    commit(beginChapterTwo(state.value))
+    commit(beginNextChapter(state.value))
   }
 
   /** Starts Chapter Two fresh, for a player whose case files hold a lead. */
   function beginChapterTwoCase(): void {
     if (!chapterTwoUnlocked.value) return
     const fresh = newChapterTwo(nextCaseSeed(runs.value))
+    if (audience.value === 'mature') matureState.value = fresh
+    else generalState.value = fresh
+    feedback.value = ''
+    activeCutscene.value = null
+    persist()
+  }
+
+  /** Starts Chapter Three fresh, for a player whose case files hold Chapter Two. */
+  function beginChapterThreeCase(): void {
+    if (!chapterThreeUnlocked.value) return
+    const fresh = newChapterThree(nextCaseSeed(runs.value))
     if (audience.value === 'mature') matureState.value = fresh
     else generalState.value = fresh
     feedback.value = ''
@@ -661,8 +684,10 @@ export const useMonstriquePublicStore = defineStore('monstriquePublic', () => {
     verifyAudience,
     begin,
     chapterTwoUnlocked,
+    chapterThreeUnlocked,
     continueChapter,
     beginChapterTwoCase,
+    beginChapterThreeCase,
     forgetCase,
     takeAction,
     move,

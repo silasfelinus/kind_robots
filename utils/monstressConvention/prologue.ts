@@ -10,7 +10,8 @@
  * client. Flirting is a verb, favours earn gratitude, and gratitude never
  * gates a required clue. Story canon: conductor
  * projects/monstress-convention/STORY-BIBLE.md. Chapter Two (Beach Hex) lives
- * in chapterTwo.ts and plugs into the same engine and save. The shared
+ * in chapterTwo.ts and Chapter Three (Brine Bottoms) in chapterThree.ts; both
+ * plug into the same engine and save. The shared
  * notebook's clue comparisons, Norb's per-room deductions and the ghosts'
  * shared reactive topics live in depth.ts.
  */
@@ -35,6 +36,28 @@ import {
   isChapterTwoRoom,
   type ChapterTwoRoomId,
 } from './chapterTwo'
+import {
+  CHAPTER_THREE_ENDING,
+  CHAPTER_THREE_EVIDENCE,
+  CHAPTER_THREE_GATES,
+  CHAPTER_THREE_GRACES,
+  CHAPTER_THREE_ITEMS,
+  CHAPTER_THREE_LOCKED,
+  CHAPTER_THREE_OPENERS,
+  CHAPTER_THREE_ROOMS,
+  CHAPTER_THREE_TOPICS,
+  CHAPTER_THREE_TOPIC_TARGETS,
+  chapterThreeCanalLock,
+  chapterThreeCombine,
+  chapterThreeFlirt,
+  chapterThreeInterview,
+  chapterThreeItem,
+  chapterThreeMaxScore,
+  chapterThreeScore,
+  chapterThreeVerb,
+  isChapterThreeRoom,
+  type ChapterThreeRoomId,
+} from './chapterThree'
 import {
   COMPARE_MISSES,
   GHOSTS_AGREE,
@@ -63,6 +86,7 @@ export type RoomId =
   | 'city-map'
   | 'convention-center'
   | ChapterTwoRoomId
+  | ChapterThreeRoomId
 export type Verb =
   'walk' | 'look' | 'talk' | 'take' | 'use' | 'photograph' | 'ask' | 'flirt'
 /**
@@ -70,7 +94,8 @@ export type Verb =
  * with no way to fail or stall a run: a premature action is refused with a
  * hint and changes nothing.
  */
-export type CaseEnding = 'lead-earned' | 'fifth-hexblade' | 'five-knives'
+export type CaseEnding =
+  'lead-earned' | 'fifth-hexblade' | 'five-knives' | 'real-laguna'
 /**
  * Endings older saves and case files may still carry. `reckless` was a
  * headline filed too early; it is no longer reachable, and a save that holds
@@ -79,7 +104,7 @@ export type CaseEnding = 'lead-earned' | 'fifth-hexblade' | 'five-knives'
 export const LEGACY_ENDINGS: readonly string[] = ['reckless']
 /** Flags the retired retraction mini-case left on older saves. */
 const LEGACY_FLAGS = ['retraction', 'correction-printed']
-export type CaseChapter = 1 | 2
+export type CaseChapter = 1 | 2 | 3
 
 /**
  * The bucket trail that turns the convention lead into the full file: the
@@ -166,9 +191,11 @@ function listOf(parts: readonly string[]): string {
 export const CASE_ENDINGS: readonly CaseEnding[] = [
   ...CHAPTER_ONE_ENDINGS,
   CHAPTER_TWO_ENDING,
+  CHAPTER_THREE_ENDING,
 ]
 
 export function endingChapter(ending: CaseEnding): CaseChapter {
+  if (ending === CHAPTER_THREE_ENDING) return 3
   return ending === CHAPTER_TWO_ENDING ? 2 : 1
 }
 
@@ -505,6 +532,8 @@ export const HOTEL_ROOMS: Record<RoomId, HotelRoom> = {
       'convention-center',
       'drive-in',
       'science-cinema',
+      'brine-bottoms',
+      'velvet-crypt',
     ],
     hotspots: [
       {
@@ -562,6 +591,7 @@ export const HOTEL_ROOMS: Record<RoomId, HotelRoom> = {
     ],
   },
   ...CHAPTER_TWO_ROOMS,
+  ...CHAPTER_THREE_ROOMS,
 }
 
 export const CITY_DESTINATIONS = [
@@ -609,6 +639,7 @@ export const TOPICS: Record<string, string> = {
   'power-structures': 'Who has power over whom',
   ...REACTIVE_TOPICS,
   ...CHAPTER_TWO_TOPICS,
+  ...CHAPTER_THREE_TOPICS,
 }
 
 export const EVIDENCE: Record<string, string> = {
@@ -636,6 +667,7 @@ export const EVIDENCE: Record<string, string> = {
   'compact-shade':
     'Odette’s compact is porcelain powder; the bucket smear is old tan greasepaint',
   ...CHAPTER_TWO_EVIDENCE,
+  ...CHAPTER_THREE_EVIDENCE,
 }
 
 export const ITEMS: Record<string, string> = {
@@ -645,12 +677,14 @@ export const ITEMS: Record<string, string> = {
   'plastic-fangs': 'Violet’s rental fangs',
   'garlic-protection': 'Garlic-scented protection',
   ...CHAPTER_TWO_ITEMS,
+  ...CHAPTER_THREE_ITEMS,
 }
 
 /** Characters whose good graces can be earned in this chapter. */
 export const GRACES: Record<string, { name: string; max: number }> = {
   violet: { name: 'Violet Wisp', max: 2 },
   ...CHAPTER_TWO_GRACES,
+  ...CHAPTER_THREE_GRACES,
 }
 
 const NORB_REBUFFS = [
@@ -723,7 +757,7 @@ export function caseScore(state: CaseState): number {
 }
 
 export function chapterOf(state: Pick<CaseState, 'chapter'>): CaseChapter {
-  return state.chapter === 2 ? 2 : 1
+  return state.chapter === 3 ? 3 : state.chapter === 2 ? 2 : 1
 }
 
 /** The running score for the chapter being played. */
@@ -731,9 +765,9 @@ export function chapterScore(
   state: CaseState,
   audience: 'general' | 'mature' = 'mature',
 ): number {
-  return chapterOf(state) === 2
-    ? chapterTwoScore(state, audience)
-    : caseScore(state)
+  const chapter = chapterOf(state)
+  if (chapter === 3) return chapterThreeScore(state, audience)
+  return chapter === 2 ? chapterTwoScore(state, audience) : caseScore(state)
 }
 
 /** The most the chapter being played can score in this edition. */
@@ -741,14 +775,16 @@ export function chapterMaxScore(
   state: Pick<CaseState, 'chapter'>,
   audience: 'general' | 'mature' = 'mature',
 ): number {
-  return chapterOf(state) === 2
-    ? chapterTwoMaxScore(audience)
-    : maxScore(audience)
+  const chapter = chapterOf(state)
+  if (chapter === 3) return chapterThreeMaxScore(audience)
+  return chapter === 2 ? chapterTwoMaxScore(audience) : maxScore(audience)
 }
 
 /** "Chapter One has gone to press", in the chapter's own words. */
 function pressLine(state: CaseState): string {
-  return chapterOf(state) === 2
+  const chapter = chapterOf(state)
+  if (chapter === 3) return 'Chapter Three has gone to press.'
+  return chapter === 2
     ? 'Chapter Two has gone to press.'
     : 'Chapter One has gone to press.'
 }
@@ -910,7 +946,15 @@ export function switchInvestigator(state: CaseState): CaseResult {
  * Chapter Two rooms need Chapter Two plus their own lead.
  */
 export function roomLock(state: CaseState, room: RoomId): string | null {
+  if (isChapterThreeRoom(room)) {
+    if (chapterOf(state) !== 3) return CHAPTER_THREE_LOCKED['brine-bottoms']
+    return has(state, CHAPTER_THREE_GATES[room].flag)
+      ? null
+      : CHAPTER_THREE_LOCKED[room]
+  }
   if (isChapterTwoRoom(room)) {
+    if (chapterOf(state) === 3)
+      return 'Norb: Chapter Two is filed, Iris. The beach will keep. The bayou will not.'
     if (chapterOf(state) !== 2) return CHAPTER_TWO_LOCKED['drive-in']
     return has(state, CHAPTER_TWO_GATES[room].flag)
       ? null
@@ -934,9 +978,11 @@ export function travel(state: CaseState, destination: RoomId): CaseResult {
       'There is no direct way there from this room.',
       false,
     )
-  const lock = isChapterTwoRoom(destination)
-    ? roomLock(state, destination)
-    : null
+  const lock =
+    isChapterTwoRoom(destination) || isChapterThreeRoom(destination)
+      ? (chapterThreeCanalLock(state, state.room, destination) ??
+        roomLock(state, destination))
+      : null
   if (lock) return withLine(state, lock, false)
   if (destination === 'odette-room' && !has(state, 'crime-room-access'))
     return withLine(
@@ -1014,6 +1060,7 @@ export function topicsFor(target: string): string[] {
     ...(CHAPTER_ONE_TOPIC_TARGETS[target] ?? []),
     ...(REACTIVE_TOPIC_TARGETS[target] ?? []),
     ...(CHAPTER_TWO_TOPIC_TARGETS[target] ?? []),
+    ...(CHAPTER_THREE_TOPIC_TARGETS[target] ?? []),
   ]
 }
 
@@ -1032,6 +1079,13 @@ const CHAPTER_TWO_TARGETS = new Set(
     .flatMap((room) => room.hotspots.map((hotspot) => hotspot.id)),
 )
 
+/** Characters who live in a Chapter Three room answer in Chapter Three. */
+const CHAPTER_THREE_TARGETS = new Set(
+  Object.values(HOTEL_ROOMS)
+    .filter((room) => isChapterThreeRoom(room.id))
+    .flatMap((room) => room.hotspots.map((hotspot) => hotspot.id)),
+)
+
 /** The characters who can answer a topic in the chapter being played. */
 export function topicAnswerers(
   topic: string,
@@ -1041,11 +1095,13 @@ export function topicAnswerers(
     ...Object.keys(CHAPTER_ONE_TOPIC_TARGETS),
     ...Object.keys(REACTIVE_TOPIC_TARGETS),
     ...Object.keys(CHAPTER_TWO_TOPIC_TARGETS),
+    ...Object.keys(CHAPTER_THREE_TOPIC_TARGETS),
   ])
   return [...targets].filter(
     (target) =>
       topicsFor(target).includes(topic) &&
-      (chapter === 2 || !CHAPTER_TWO_TARGETS.has(target)),
+      (chapter === 2 || !CHAPTER_TWO_TARGETS.has(target)) &&
+      (chapter === 3 || !CHAPTER_THREE_TARGETS.has(target)),
   )
 }
 
@@ -1123,6 +1179,8 @@ function interview(
   const key = target + ':' + topic
   const chapterTwo = chapterTwoInterview(state, next, target, topic)
   if (chapterTwo) return chapterTwo
+  const chapterThree = chapterThreeInterview(state, next, target, topic)
+  if (chapterThree) return chapterThree
   const reaction = reactiveLine(next, target, topic)
   if (reaction) {
     if (reaction.flag) add(next.flags, reaction.flag)
@@ -1359,6 +1417,8 @@ function flirt(state: CaseState, target: string): CaseResult {
   add(next.flags, 'flirted-' + target)
   const chapterTwo = chapterTwoFlirt(state, next, target)
   if (chapterTwo) return chapterTwo
+  const chapterThree = chapterThreeFlirt(state, next, target)
+  if (chapterThree) return chapterThree
   if (target === 'nico') {
     const line = NORB_REBUFFS[next.rebuffs % NORB_REBUFFS.length]!
     next.rebuffs += 1
@@ -1418,6 +1478,8 @@ function useItem(state: CaseState, item: string, target: string): CaseResult {
   const next = copyState(state)
   const chapterTwo = chapterTwoItem(state, next, item, target)
   if (chapterTwo) return chapterTwo
+  const chapterThree = chapterThreeItem(state, next, item, target)
+  if (chapterThree) return chapterThree
   if (item === 'plastic-fangs' && target === 'violet-ghost') {
     drop(next.inventory, item)
     add(next.flags, 'fangs-returned')
@@ -1640,6 +1702,8 @@ function combineItems(
     )
   const chapterTwo = chapterTwoCombine(state, first, second)
   if (chapterTwo) return chapterTwo
+  const chapterThree = chapterThreeCombine(state, first, second)
+  if (chapterThree) return chapterThree
   if (
     (first === 'camera' && second === 'plastic-fangs') ||
     (first === 'plastic-fangs' && second === 'camera')
@@ -1717,6 +1781,8 @@ function performCaseAction(state: CaseState, action: CaseAction): CaseResult {
   const iris = state.actor === 'iris'
   const chapterTwo = chapterTwoVerb(state, next, verb, target)
   if (chapterTwo) return chapterTwo
+  const chapterThree = chapterThreeVerb(state, next, verb, target)
+  if (chapterThree) return chapterThree
 
   const hunch = verb === 'look' && !iris ? norbHunch(state) : null
   if (hunch && hunch.hotspot === target) {
@@ -1745,6 +1811,11 @@ function performCaseAction(state: CaseState, action: CaseAction): CaseResult {
       add(next.topics, 'knife-origin')
       if (!iris && has(next, 'knife-photo'))
         add(next.evidence, 'knife-prop-mark')
+    } else if (target === 'drive-in' && chapterOf(state) === 3) {
+      return withLine(
+        next,
+        'Iris: The Starlite, out at Hexwater Beach. Filed under Chapter Two. Norb: Tonight it is the bayou, Iris, past the city limits.',
+      )
     } else if (target === 'drive-in' && chapterOf(state) === 2) {
       return withLine(
         next,
@@ -2055,6 +2126,12 @@ function performCaseAction(state: CaseState, action: CaseAction): CaseResult {
     )
   }
   if (target === 'desk' && verb === 'use') {
+    if (chapterOf(state) === 3)
+      return withLine(
+        state,
+        'Norb: Chapters One and Two are filed. Chapter Three goes to press when Laguna Brine says it on her own porch, not before.',
+        false,
+      )
     if (chapterOf(state) === 2)
       return withLine(
         state,
@@ -2090,6 +2167,12 @@ function performCaseAction(state: CaseState, action: CaseAction): CaseResult {
     )
   }
   if (target === 'idol-poster' && verb === 'photograph') {
+    if (chapterOf(state) === 3)
+      return withLine(
+        state,
+        'Iris: Six Decades of Screams. There’s a “Laguna” on this poster, top row. Norb: There is. Keep that thought for the bayou, Iris.',
+        false,
+      )
     if (chapterOf(state) === 2)
       return withLine(
         state,
@@ -2157,7 +2240,12 @@ export function restoreCase(value: unknown): CaseState | null {
     !CASE_ENDINGS.includes(raw.ending as CaseEnding)
   )
     return null
-  if (raw.chapter !== undefined && raw.chapter !== 1 && raw.chapter !== 2)
+  if (
+    raw.chapter !== undefined &&
+    raw.chapter !== 1 &&
+    raw.chapter !== 2 &&
+    raw.chapter !== 3
+  )
     return null
   if (
     raw.filed !== undefined &&
@@ -2206,6 +2294,12 @@ const ROOM_FALLBACKS: Partial<Record<RoomId, RoomId>> = {
       gate.fallback,
     ]),
   ) as Partial<Record<RoomId, RoomId>>),
+  ...(Object.fromEntries(
+    Object.entries(CHAPTER_THREE_GATES).map(([room, gate]) => [
+      room,
+      gate.fallback,
+    ]),
+  ) as Partial<Record<RoomId, RoomId>>),
 }
 
 function unique(list: string[]): string[] {
@@ -2240,20 +2334,26 @@ function repairCase(state: CaseState): CaseState {
 }
 
 /**
- * A Chapter Two save must have filed a Chapter One lead; an ending always
- * belongs to the chapter being played. Saves from before Chapter Two carry
- * neither field and come back exactly as they were.
+ * A Chapter Two save must have filed a Chapter One lead, and a Chapter Three
+ * save must also have filed Chapter Two; an ending always belongs to the
+ * chapter being played. Saves from before Chapter Two carry neither field and
+ * come back exactly as they were.
  */
 function repairChapter(state: CaseState): void {
   const filed = unique(state.filed ?? []).filter((ending) =>
     (CASE_ENDINGS as readonly string[]).includes(ending),
   ) as CaseEnding[]
   if (
+    state.chapter === 3 &&
+    !filed.some((ending) => CHAPTER_THREE_OPENERS.includes(ending))
+  )
+    state.chapter = 2
+  if (
     state.chapter === 2 &&
     !filed.some((ending) => CHAPTER_TWO_OPENERS.includes(ending))
   )
     state.chapter = 1
-  if (state.chapter === 2) state.filed = filed
+  if (state.chapter === 2 || state.chapter === 3) state.filed = filed
   else {
     delete state.chapter
     delete state.filed
@@ -2343,6 +2443,73 @@ export function newChapterTwo(seed = 1): CaseState {
     topics: [...CHAPTER_ONE_LEAD.topics],
     ending: 'lead-earned',
   }).state
+}
+
+/** Chapter Two evidence a case needs to have earned the bayou lead. */
+const CHAPTER_TWO_FILE = {
+  flags: [
+    'beach-lead',
+    'bolt-street-lead',
+    'office-access',
+    'lab-access',
+    'chapter-two-filed',
+  ],
+  evidence: ['reel-1964', 'prop-invoice', 'sleeve-face'],
+  topics: ['hexblades', 'francesca', 'reel-1964', 'scratched-sleeve'],
+}
+
+/**
+ * Carries a case whose Chapter Two is filed (`five-knives`) into Chapter
+ * Three. Everything found so far stays in the notebook; the ending joins
+ * `filed` and the case reopens on the city map with the bayou lead.
+ */
+export function beginChapterThree(state: CaseState): CaseResult {
+  if (
+    chapterOf(state) !== 2 ||
+    !state.ending ||
+    !CHAPTER_THREE_OPENERS.includes(state.ending)
+  )
+    return withLine(
+      state,
+      'Norb: Chapter Three starts where Chapter Two is filed, Iris. Not a minute before.',
+      false,
+    )
+  const next = copyState(state)
+  next.chapter = 3
+  next.filed = [...(state.filed ?? []), state.ending]
+  next.ending = null
+  next.room = 'city-map'
+  add(next.flags, 'city-lead')
+  add(next.flags, 'bayou-lead')
+  add(next.topics, 'harker-file-three')
+  add(next.topics, 'laguna')
+  return withLine(
+    next,
+    'Norb: Five knives, and four went on the poster. Before we chase a girl nobody photographed, Iris, we account for the four everybody did. The lagoon girl on that poster, Laguna Brine, quit in 1974 and left the city in 1975. Odette’s files put her at Brine Bottoms, past the city limits. Get the car. I will sit on the towel and the life jacket.',
+  )
+}
+
+/**
+ * A fresh Chapter Three case for a player whose case files already hold a
+ * filed Chapter Two: Chapter Two's minimum evidence on top of Chapter One's.
+ */
+export function newChapterThree(seed = 1): CaseState {
+  const two = newChapterTwo(seed)
+  return beginChapterThree({
+    ...two,
+    room: 'francesca-lab',
+    flags: [...new Set([...two.flags, ...CHAPTER_TWO_FILE.flags])],
+    evidence: [...new Set([...two.evidence, ...CHAPTER_TWO_FILE.evidence])],
+    topics: [...new Set([...two.topics, ...CHAPTER_TWO_FILE.topics])],
+    ending: 'five-knives',
+  }).state
+}
+
+/** Continues a filed chapter into the next one, whichever chapter it is. */
+export function beginNextChapter(state: CaseState): CaseResult {
+  return chapterOf(state) === 2
+    ? beginChapterThree(state)
+    : beginChapterTwo(state)
 }
 
 export const monstrexxKitId = (accountId: string | number): string =>

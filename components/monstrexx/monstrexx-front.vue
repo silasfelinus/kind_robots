@@ -113,6 +113,27 @@
           </span>
         </button>
         <button
+          v-if="story.chapterThreeUnlocked"
+          type="button"
+          class="mx-choice"
+          data-testid="monstrexx-chapter-three"
+          @click="startChapterThree"
+        >
+          <span class="mx-choice-icon"
+            ><Icon name="kind-icon:map-pin" class="size-6"
+          /></span>
+          <span class="min-w-0 flex-1 text-left">
+            <strong>{{
+              confirmingChapterThree ? 'START OVER?' : 'CHAPTER THREE'
+            }}</strong>
+            <small>{{
+              confirmingChapterThree
+                ? 'Press again to replace this save'
+                : 'Brine Bottoms, from the bayou lead'
+            }}</small>
+          </span>
+        </button>
+        <button
           type="button"
           class="mx-choice"
           data-testid="monstrexx-settings"
@@ -618,6 +639,7 @@ const hasAchievementDefinitions =
   achievementsForGame('monstress-convention').length > 0
 const confirming = ref(false)
 const confirmingChapter = ref(false)
+const confirmingChapterThree = ref(false)
 const confirmingErase = ref(false)
 const eraseFeedback = ref('')
 const scrapTab = ref<'people' | 'moments' | 'albums' | 'endings' | 'cases'>(
@@ -700,17 +722,31 @@ function startNew(): void {
 function chooseContinue(): void {
   confirming.value = false
   confirmingChapter.value = false
+  confirmingChapterThree.value = false
   if (story.value.hasSavedCase) emit('continue')
 }
 
 function startChapterTwo(): void {
   confirming.value = false
+  confirmingChapterThree.value = false
   if (story.value.hasSavedCase && !confirmingChapter.value) {
     confirmingChapter.value = true
     return
   }
   confirmingChapter.value = false
   story.value.beginChapterTwoCase()
+  emit('continue')
+}
+
+function startChapterThree(): void {
+  confirming.value = false
+  confirmingChapter.value = false
+  if (story.value.hasSavedCase && !confirmingChapterThree.value) {
+    confirmingChapterThree.value = true
+    return
+  }
+  confirmingChapterThree.value = false
+  story.value.beginChapterThreeCase()
   emit('continue')
 }
 

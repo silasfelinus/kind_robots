@@ -214,12 +214,12 @@ export const MONSTRESS_CONVENTION_ACHIEVEMENTS: GameAchievementDef[] = [
     game: 'monstress-convention',
     key: 'all-endings',
     tier: 3,
-    label: 'Three Front Pages',
+    label: 'Every Front Page',
     message: 'Every front page MONSTRIQUE prints is pinned in your scrapbook.',
     tooltip:
-      'In MONSTRIQUE, reach all three endings: both Chapter One filings and Chapter Two.',
+      'In MONSTRIQUE, reach every ending: both Chapter One filings, Chapter Two and Chapter Three.',
     subtleHint:
-      'File the lead, file it in full, then follow the knife to the beach.',
+      'File the lead, file it in full, follow the knife to the beach, then out to the bayou.',
     icon: 'kind-icon:news',
     rule: { kind: 'event' },
     artPrompt: `Three newspaper front pages fanned out on a motel bedspread, one smouldering, one triumphant and one pinned with red string, a reporter in a trench coat stacking them proudly while two ghosts read over her shoulders. ${STYLE}`,
@@ -274,5 +274,59 @@ export const MONSTRESS_CONVENTION_ACHIEVEMENTS: GameAchievementDef[] = [
     icon: 'kind-icon:magnify',
     rule: { kind: 'event' },
     artPrompt: `An open walnut presentation case lined with red velvet, five empty dagger-shaped hollows numbered one to five, lit by the blue arc of a Tesla coil in a cluttered prop workshop behind a cinema screen. ${STYLE}`,
+  },
+  {
+    game: 'monstress-convention',
+    key: 'hosed-gold',
+    tier: 1,
+    label: 'Hosed Gold',
+    message:
+      'Fifty years of gator mud off the gold records, and a plaque under it.',
+    tooltip:
+      'In MONSTRIQUE, wash the gold records on Laguna’s trailer at Brine Bottoms.',
+    subtleHint: 'Out on the bayou, everything shines if you water it.',
+    icon: 'kind-icon:picture',
+    rule: { kind: 'event' },
+    artPrompt: `A row of muddy gold records nailed round the skirting of a turquoise mobile home on stilts, a green garden hose spraying one clean so it shines like a hubcap, cypress and fireflies behind. ${STYLE}`,
+  },
+  {
+    game: 'monstress-convention',
+    key: 'talent-share',
+    tier: 2,
+    label: 'Talent Share: $0.00',
+    message: 'Fifty years of fish sticks, and the star never saw a cent.',
+    tooltip:
+      'In MONSTRIQUE, find the Lagoon Lass statement: Laguna’s face on the box, nothing in her pocket.',
+    subtleHint: 'Look under the iced tea. Or read the back of the box.',
+    icon: 'kind-icon:money',
+    rule: { kind: 'event' },
+    artPrompt: `A kitchen table in a wood-panelled trailer, sweating glasses of iced tea standing on folded royalty statements used as coasters, an orange box of fish sticks with a smiling green lagoon woman on it beside them. ${STYLE}`,
+  },
+  {
+    game: 'monstress-convention',
+    key: 'number-three',
+    tier: 2,
+    label: 'Hexblade Number Three',
+    message: 'One of the four knives on the poster, accounted for.',
+    tooltip:
+      'In MONSTRIQUE, read the number on the pommel of the dagger in Delta’s pawn case.',
+    subtleHint: 'A pawned thing has a ticket, and a ticket has an owner.',
+    icon: 'kind-icon:magnify',
+    rule: { kind: 'event' },
+    artPrompt: `A jewelled 1960s stage dagger in a glass pawn case among fishing reels and a harmonica, its pommel turned out to show a small engraved number three, green fluorescent bait-shop light and bubbling minnow tanks. ${STYLE}`,
+  },
+  {
+    game: 'monstress-convention',
+    key: 'ending-real-laguna',
+    tier: 3,
+    label: 'The Real Laguna',
+    message:
+      'Chapter Three is filed. The Laguna on stage isn’t Laguna, and the real one has been on her porch since 1975.',
+    tooltip: 'In MONSTRIQUE, file Chapter Three, Brine Bottoms.',
+    subtleHint:
+      'The credit, the statement, the contract and the knife. Then ask her on her porch.',
+    icon: 'kind-icon:news',
+    rule: { kind: 'event' },
+    artPrompt: `A big green amphibian woman with feathery pink gills on the porch steps of a stilted turquoise mobile home, a guitar resting on her lap, freshly hosed gold records shining along the skirting, fireflies over the bayou. ${STYLE}`,
   },
 ]

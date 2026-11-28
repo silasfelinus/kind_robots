@@ -784,7 +784,9 @@ assert.equal(roundTrip.chapter, 2)
 assert.deepEqual(roundTrip.filed, ['lead-earned'])
 assert.equal(roundTrip.ending, 'five-knives')
 
-assert.equal(restoreCase({ ...midway, chapter: 3 }), null)
+// Chapter Three needs Chapter Two filed first, so this save stays in Two.
+assert.equal(chapterOf(restoreCase({ ...midway, chapter: 3 })!), 2)
+assert.equal(restoreCase({ ...midway, chapter: 4 }), null)
 assert.equal(restoreCase({ ...midway, filed: ['nope'] }), null)
 assert.equal(restoreCase({ ...midway, filed: 'lead-earned' }), null)
 

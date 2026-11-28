@@ -1,8 +1,9 @@
 /**
  * MONSTRIQUE stage art: painted room backgrounds, cut-out cast figures and
- * dialogue portraits delivered by rounds CH1-CAST-AND-MOTEL-R1 (Chapter One)
- * and CH2-BEACH-HEX-R1 (Chapter Two). Every file is general-safe (ArtImage
- * isMature false) and served statically, so both editions share it. Rooms or characters missing here keep the vector
+ * dialogue portraits delivered by rounds CH1-CAST-AND-MOTEL-R1 (Chapter One),
+ * CH2-BEACH-HEX-R1 (Chapter Two) and CH3-BRINE-BOTTOMS-R1 (Chapter Three).
+ * Every file is general-safe (ArtImage isMature false) and served statically,
+ * so both editions share it. Rooms or characters missing here keep the vector
  * fallback; the main-game standard keeps SVG only for missing art.
  *
  * Stage coordinates are percentages of the painting (1344x768), the same
@@ -108,6 +109,41 @@ export const ROOM_BACKDROPS: Partial<Record<RoomId, StageBackdrop>> = {
     alt: 'Francesca’s lab behind the cinema screen: a blueprint of five numbered daggers over a workbench, an open velvet case with five empty dagger-shaped hollows, a tin robot costume and two Tesla coils.',
     artImageId: 281131,
   },
+  'brine-bottoms': {
+    src: ROOMS + 'brine-bottoms.webp',
+    alt: 'Brine Bottoms at night: a turquoise single-wide on stilts with a screened porch, gold records nailed along the skirting, a coiled garden hose, a kiddie pool of tadpoles between two plastic flamingos and a steaming crawdad pot by a chalkboard of race odds.',
+    artImageId: 281531,
+  },
+  'laguna-trailer': {
+    src: ROOMS + 'laguna-trailer.webp',
+    alt: 'Inside Laguna’s single-wide: a frosty chest freezer stacked with fish-stick boxes printed with her own face, iced tea on a stack of folded statements, an open guitar case with a pawn ticket on a plaid couch, family photos and a glowing console TV.',
+    artImageId: 281532,
+  },
+  'bait-shop': {
+    src: ROOMS + 'bait-shop.webp',
+    alt: 'Delta’s bait and pawn shed: bubbling minnow tanks, a freezer of fish sticks marked gator bait, a glass pawn case holding a jewelled dagger, an open ledger by a brass till and a bayou map of airboat routes.',
+    artImageId: 281533,
+  },
+  'airboat-dock': {
+    src: ROOMS + 'airboat-dock.webp',
+    alt: 'A lantern-lit dock in the cypress swamp: an airboat with a caged propeller, an empty lawn chair by a mooring post with a HOME sign, and two alligator eyes in the black water.',
+    artImageId: 281534,
+  },
+  'gator-bait-bar': {
+    src: ROOMS + 'gator-bait-bar.webp',
+    alt: 'The Gator Bait Bar & Grill: a neon gator in sunglasses over the bar, a TV showing a green diva on stage, a corkboard of tabloid clippings, fish sticks steaming at the kitchen pass and a pool table by red booths.',
+    artImageId: 281535,
+  },
+  'velvet-crypt': {
+    src: ROOMS + 'velvet-crypt.webp',
+    alt: 'The Velvet Crypt: purple velvet and stone arches, a framed 1974 record sleeve of four sequinned silhouettes, a little gold-curtained stage with a microphone, a wall of mirror tiles, a mirror ball and a door with a gold star.',
+    artImageId: 281536,
+  },
+  'crypt-dressing-room': {
+    src: ROOMS + 'crypt-dressing-room.webp',
+    alt: 'The Velvet Crypt dressing room: a bulb-ringed vanity with pots of green body paint, a half-open drawer of papers with a gold-sealed document, wig heads under a plume of pink frills, sequinned gowns and a back door onto the canal.',
+    artImageId: 281537,
+  },
 }
 
 export const CAST_FIGURES: Partial<Record<MonstriqueCharacterId, StageFigure>> =
@@ -170,6 +206,34 @@ export const CAST_FIGURES: Partial<Record<MonstriqueCharacterId, StageFigure>> =
       width: 651,
       height: 1162,
     },
+    laguna: {
+      src: CAST + 'laguna.webp',
+      alt: 'Laguna Brine, a big pregnant lagoon woman with pink gills, in a gold-sequin robe and flip-flops, one webbed hand on her belly and a beat-up guitar in the other.',
+      artImageId: 281538,
+      width: 670,
+      height: 1160,
+    },
+    delta: {
+      src: CAST + 'delta.webp',
+      alt: 'Delta Brine in grease-stained coveralls and rubber boots, a red bandana in her hair, a big wrench over one shoulder and a bait bucket in hand.',
+      artImageId: 281540,
+      width: 523,
+      height: 1177,
+    },
+    cherie: {
+      src: CAST + 'cherie.webp',
+      alt: 'Cherie Brine in a red plaid shirt, denim cutoffs and cowboy boots, big honey-blonde hair, an order pad in one hand and a plate of fish sticks in the other.',
+      artImageId: 281541,
+      width: 787,
+      height: 1216,
+    },
+    coral: {
+      src: CAST + 'coral.webp',
+      alt: '“Laguna” on stage: a tall singer in green body paint, a platinum-green bob wig and a gold sequin gown, pink frills round her shoulders and a microphone in a green-gloved hand.',
+      artImageId: 281542,
+      width: 457,
+      height: 1171,
+    },
   }
 
 /** Feet positions for characters standing in painted rooms, by hotspot id. */
@@ -183,6 +247,10 @@ export const STAGE_MARKS: Record<string, StageMark> = {
   clem: { x: 26, y: 95 },
   deedee: { x: 57, y: 97 },
   francesca: { x: 62, y: 91 },
+  laguna: { x: 13, y: 66 },
+  delta: { x: 72, y: 90 },
+  cherie: { x: 70, y: 86 },
+  coral: { x: 46, y: 75 },
 }
 
 export const CAST_PORTRAITS: Partial<
@@ -242,6 +310,30 @@ export const CAST_PORTRAITS: Partial<
   deedee: {
     neutral: { src: PORTRAITS + 'deedee-neutral.webp', alt: 'Dee Dee' },
   },
+  laguna: {
+    neutral: { src: PORTRAITS + 'laguna-neutral.webp', alt: 'Laguna' },
+    weary: {
+      src: PORTRAITS + 'laguna-weary.webp',
+      alt: 'Laguna, sighing',
+    },
+    laughing: {
+      src: PORTRAITS + 'laguna-laughing.webp',
+      alt: 'Laguna, laughing',
+    },
+    annoyed: {
+      src: PORTRAITS + 'laguna-annoyed.webp',
+      alt: 'Laguna, glaring',
+    },
+  },
+  delta: {
+    neutral: { src: PORTRAITS + 'delta-neutral.webp', alt: 'Delta' },
+  },
+  cherie: {
+    neutral: { src: PORTRAITS + 'cherie-neutral.webp', alt: 'Cherie' },
+  },
+  coral: {
+    neutral: { src: PORTRAITS + 'coral-neutral.webp', alt: 'Coral' },
+  },
 }
 
 const EXPRESSIONS_FOR_MOOD: Record<string, string[]> = {
@@ -249,7 +341,8 @@ const EXPRESSIONS_FOR_MOOD: Record<string, string[]> = {
   smirk: ['scheming', 'laughing'],
   recoil: ['annoyed', 'deadpan'],
   deduce: ['deadpan', 'annoyed'],
-  wistful: ['rueful'],
+  wistful: ['rueful', 'weary'],
+  grudge: ['annoyed'],
 }
 
 export function backdropFor(room: RoomId): StageBackdrop | null {

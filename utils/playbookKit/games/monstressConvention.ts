@@ -165,7 +165,8 @@ export const MONSTRESS_CONVENTION: PlaybookKitSpec = {
       art: {
         brief:
           'A big heavily pregnant green-and-gold amphibian woman with feathery pink gills sits on the porch steps of a stilted turquoise trailer with a guitar on her belly and a box of fish sticks bearing her younger face, freshly hosed gold records shining on the skirting, Iris raising her camera and tiny gloved Norb in an orange life jacket on a towel, fireflies, bittersweet bayou comedy',
-        alt: 'Laguna Brine sits on her porch steps with a guitar and a box of fish sticks while Iris raises her camera and Norb stands on a towel in a life jacket.',
+        src: '/monstress-convention/endings/real-laguna.webp',
+        alt: 'Laguna Brine sits on her porch steps with a guitar on her belly and a box of fish sticks bearing her own face, freshly hosed gold records shining on the skirting, while Iris raises her camera and Norb stands well back in a life jacket and yellow gloves.',
       },
     },
   ],

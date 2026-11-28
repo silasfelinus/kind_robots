@@ -90,6 +90,9 @@ export const RIG_CLIP_IDS = [
   'raise-lens',
   'mummy-reach',
   'eureka',
+  'hose-down',
+  'wipe-hands',
+  'hair-flip',
 ] as const
 export type RigClipId = (typeof RIG_CLIP_IDS)[number]
 export type RigGesture = 'point' | 'reach' | 'recoil'

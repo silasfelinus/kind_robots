@@ -32,6 +32,10 @@ import {
   type StagePoint,
 } from '../monstressConvention/navigation'
 import { CHAPTER_TWO_ROOM_IDS } from '../monstressConvention/chapterTwo'
+import {
+  CHAPTER_THREE_ROOMS,
+  CHAPTER_THREE_ROOM_IDS,
+} from '../monstressConvention/chapterThree'
 import { ROOM_BACKDROPS, STAGE_MARKS } from '../monstrique/stageArt'
 
 const rooms = Object.keys(HOTEL_ROOMS) as RoomId[]
@@ -107,7 +111,7 @@ for (const room of Object.keys(ROOM_BACKDROPS) as RoomId[])
     WALK_AREAS[room].depth,
     room + ': perspective fitted to its painting',
   )
-for (const room of CHAPTER_TWO_ROOM_IDS)
+for (const room of [...CHAPTER_TWO_ROOM_IDS, ...CHAPTER_THREE_ROOM_IDS])
   for (const hotspot of HOTEL_ROOMS[room].hotspots) {
     const mark = STAGE_MARKS[hotspot.id]
     if (!mark) continue
@@ -120,8 +124,38 @@ for (const room of CHAPTER_TWO_ROOM_IDS)
     assert.ok(area.floor.some(within), room + '/' + hotspot.id + ' on floor')
     assert.ok(area.blocked.some(within), hotspot.id + ' is walked around')
   }
-for (const room of CHAPTER_TWO_ROOM_IDS)
+for (const room of [...CHAPTER_TWO_ROOM_IDS, ...CHAPTER_THREE_ROOM_IDS])
   assert.ok(ROOM_BACKDROPS[room], room + ' walks on its painting')
+
+// Chapter Three walks on its paintings (t-023): every witness on a mark on
+// the painted floor, each door's arrival point on the floor near that door,
+// and the stage keeps Coral above the dance floor, further away than Iris.
+const marked = CHAPTER_THREE_ROOM_IDS.flatMap((room) =>
+  CHAPTER_THREE_ROOMS[room].hotspots
+    .filter((hotspot) => STAGE_MARKS[hotspot.id])
+    .map((hotspot) => hotspot.id),
+)
+assert.deepEqual(marked.sort(), ['cherie', 'coral', 'delta', 'laguna'])
+for (const room of CHAPTER_THREE_ROOM_IDS) {
+  const depth = WALK_AREAS[room].depth
+  assert.ok(depth && depth.near > depth.far, room + ' depth fitted')
+  assert.ok(
+    WALK_AREAS[room].floor.every((rect) => rect.y >= 56),
+    room + ' floor stays on the painted ground',
+  )
+}
+assert.ok(
+  STAGE_MARKS.coral!.y < WALK_AREAS['velvet-crypt'].entry.y,
+  'Coral sings on the stage behind the dance floor',
+)
+assert.deepEqual(entryPoint('brine-bottoms', 'laguna-trailer'), {
+  x: 24,
+  y: 60,
+})
+assert.deepEqual(entryPoint('airboat-dock', 'crypt-dressing-room'), {
+  x: 62,
+  y: 82,
+})
 assert.notDeepEqual(
   entryPoint('balcony', 'odette-room'),
   entryPoint('balcony', 'front-office'),

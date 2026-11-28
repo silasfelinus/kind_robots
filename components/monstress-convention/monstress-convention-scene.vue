@@ -1116,8 +1116,11 @@ const speakerMood = computed(() => {
       ? 'recoil'
       : 'deduce'
   if (/!/.test(line)) return 'shock'
-  if (/darling|honey|sweet|cute|kiss/i.test(line)) return 'smirk'
-  if (/1964|remember|five knives|long ago/i.test(line)) return 'wistful'
+  if (/zero dollars|royalt|licens|ain’t me|harker music/i.test(line))
+    return 'grudge'
+  if (/darling|honey|sweet|cute|kiss|therapy/i.test(line)) return 'smirk'
+  if (/1964|remember|five knives|long ago|’7\d|\bearl\b|\blord\b/i.test(line))
+    return 'wistful'
   return 'neutral'
 })
 

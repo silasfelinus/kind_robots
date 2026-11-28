@@ -20,6 +20,7 @@ import {
   makerRectangle,
   makerFloodFill,
   makerCopy,
+  makerMirrorStamp,
   makerPaste,
   makerTemplate,
   resizeMakerLevel,
@@ -254,6 +255,15 @@ export const useSavePlumberMakerStore = defineStore('savePlumberMaker', () => {
         cause instanceof Error ? cause.message : 'Cannot copy region.'
       return false
     }
+  }
+
+  function mirrorClipboard(): boolean {
+    if (!clipboard.value) return false
+    clipboard.value = makerMirrorStamp(clipboard.value)
+    tool.value = 'paste'
+    message.value = 'Stamp mirrored. Tap to place.'
+    error.value = ''
+    return true
   }
 
   function pasteAt(x: number, y: number): boolean {
@@ -566,6 +576,7 @@ export const useSavePlumberMakerStore = defineStore('savePlumberMaker', () => {
     rectangle,
     flood,
     copySelection,
+    mirrorClipboard,
     pasteAt,
     loadTemplate,
     resize,

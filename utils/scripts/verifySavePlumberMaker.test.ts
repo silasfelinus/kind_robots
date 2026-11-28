@@ -19,6 +19,7 @@ import {
   makerRectangle,
   makerFloodFill,
   makerCopy,
+  makerMirrorStamp,
   makerPaste,
   makerTemplate,
   decodeMakerLevel,
@@ -322,6 +323,23 @@ const stamped = makerPaste(filled, 22, 15, stamp)
 assert.equal(stamped.rows[16]!.slice(22, 27), 'BBfBB')
 assert.equal(filled.rows[16]![22], '.')
 assert.throws(() => makerPaste(initial, 63, 23, stamp), /does not fit/)
+const directionalStamp = {
+  width: 6,
+  height: 2,
+  rows: ['/<>\\B.', 'p=o...'],
+}
+const mirrored = makerMirrorStamp(directionalStamp)
+assert.deepEqual(mirrored.rows, ['.B/<>\\', '...o=p'])
+assert.deepEqual(makerMirrorStamp(mirrored), directionalStamp)
+assert.deepEqual(directionalStamp.rows, ['/<>\\B.', 'p=o...'])
+const mirroredCourse = makerPaste(initial, 20, 15, mirrored)
+assert.equal(mirroredCourse.rows[15]!.slice(20, 26), '.B/<>\\')
+assert.equal(initial.rows[15]!.slice(20, 26), '......')
+assert.deepEqual(
+  decodeMakerLevel(encodeMakerLevel(mirroredCourse)),
+  mirroredCourse,
+)
+assert.throws(() => makerPaste(initial, 63, 15, mirrored), /does not fit/)
 const shifted = makerPaste(
   initial,
   8,
@@ -1243,6 +1261,8 @@ assert.match(makerStore, /decodeMakerLevel/)
 assert.match(makerStore, /encodeMakerLevel/)
 assert.match(makerStore, /makerTemplate/)
 assert.match(makerStore, /makerCopy/)
+assert.match(makerStore, /makerMirrorStamp/)
+assert.match(makerComponent, /maker\.mirrorClipboard\(\)/)
 assert.match(makerStore, /localStorage\.setItem\(MAKER_TIME_KEY/)
 assert.match(makerStore, /readMakerTimes/)
 assert.doesNotMatch(

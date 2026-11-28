@@ -67,6 +67,34 @@ export const validateOracle = (
       }
     }
   }
+  for (const [position, frame] of Object.entries(
+    content.positionFrames ?? {},
+  )) {
+    if (!frame || frame.split('{card}').length !== 2)
+      problems.push(`positionFrames.${position}: needs exactly one {card}`)
+    else if (BANNED.test(frame))
+      problems.push(`positionFrames.${position}: banned word`)
+  }
+  const shortTexts: [string, string][] = [
+    ...Object.entries(content.specialPairs).map(
+      ([key, text]): [string, string] => [`specialPairs.${key}`, text],
+    ),
+    ...Object.entries(content.energyPairs).map(
+      ([key, text]): [string, string] => [`energyPairs.${key}`, text],
+    ),
+    ...(['openings', 'closings'] as const).flatMap((field) =>
+      Object.entries(content[field]).flatMap(([spread, list]) =>
+        list.map((text, i): [string, string] => [
+          `${field}.${spread}[${i}]`,
+          text,
+        ]),
+      ),
+    ),
+  ]
+  for (const [where, text] of shortTexts) {
+    if (BANNED.test(text)) problems.push(`${where}: banned word`)
+    if (wordCount(text) > 50) problems.push(`${where}: over 50 words`)
+  }
   for (const key of Object.keys(content.specialPairs)) {
     const [a, b] = key.split('|')
     if (!a || !b || !ids.has(a) || !ids.has(b) || sortedPairKey(a, b) !== key)

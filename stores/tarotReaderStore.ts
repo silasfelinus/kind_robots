@@ -26,7 +26,9 @@ import { useCollectibleStore, type OpenedCard } from '~/stores/collectibleStore'
 import { useTarotSoundStore } from '~/stores/tarotSoundStore'
 import { buildReading } from '~/utils/oracle/reading'
 import { newSeed } from '~/utils/oracle/rng'
-import { ORACLE_CARD_BY_ID, ORACLE_CONTENT } from '~/utils/oracle/content'
+import { ORACLE_CARD_BY_ID } from '~/utils/oracle/content'
+import { ORACLE_READER_LIST, readerFor } from '~/utils/oracle/readers'
+import type { OracleReaderId } from '~/utils/oracle/types'
 import type {
   OracleCard,
   OracleReading,
@@ -215,13 +217,16 @@ export const useTarotReaderStore = defineStore('tarotReader', () => {
     return `${todayKey.value}:${activeProfile.value?.id ?? 'guest'}:${id}`
   }
 
+  /** The chosen tarot reader; every reading is written in its tone (t-019). */
+  const reader = computed(() => readerFor(settings.value.reader))
+
   const readings = computed<AutoReading[]>(() => {
     if (!ready.value || deckCards.value.length < 5) return []
     return AUTO_READINGS.map((entry) => ({
       ...entry,
       reading: buildReading(
         deckCards.value,
-        ORACLE_CONTENT,
+        reader.value.content,
         entry.spread,
         seeds.value[entry.id] || dailySeed(entry.id),
       ),
@@ -449,6 +454,12 @@ export const useTarotReaderStore = defineStore('tarotReader', () => {
     touch()
   }
 
+  function setReader(id: OracleReaderId) {
+    if (settings.value.reader === id) return
+    updateSettings({ reader: id })
+    playSfx('shuffle')
+  }
+
   function resetProgress() {
     const empty = emptyTarotSave()
     profiles.value = empty.profiles
@@ -643,6 +654,9 @@ export const useTarotReaderStore = defineStore('tarotReader', () => {
   }
 
   return {
+    readers: ORACLE_READER_LIST,
+    reader,
+    setReader,
     decks,
     activeDeckSlug,
     activeDeck,

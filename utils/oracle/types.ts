@@ -51,6 +51,10 @@ export type OracleDrawnCard = {
 
 export type OraclePairKind = 'echo' | 'contrast'
 
+/** The selectable tarot readers; each writes every reading in its own tone. */
+export const ORACLE_READER_IDS = ['kind', 'celestine', 'sprocket'] as const
+export type OracleReaderId = (typeof ORACLE_READER_IDS)[number]
+
 /** Everything the engine needs to assemble text; authored elsewhere, shipped as static data. */
 export type OracleContent = {
   openings: Record<OracleSpreadId, string[]>
@@ -66,6 +70,11 @@ export type OracleContent = {
   energyPairs: Record<string, string>
   /** Keyed by sortedPairKey(cardIdA, cardIdB). */
   specialPairs: Record<string, string>
+  /**
+   * A reader's own wording of each position frame ("{card}" marks the card),
+   * used when a card has no bespoke passage; falls back to the spread's frame.
+   */
+  positionFrames?: Partial<Record<OraclePositionId, string>>
 }
 
 export type OracleReading = {

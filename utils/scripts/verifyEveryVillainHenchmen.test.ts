@@ -85,10 +85,11 @@ assert.deepEqual(Object.keys(HENCHMAN_TELLS).sort(), [
   'countdown',
   'drytap',
   'hush',
+  'mistake',
   'phase',
   'windup',
 ])
-assert.equal(new Set(crests).size, 7, 'each tier has its own crest')
+assert.equal(new Set(crests).size, 8, 'each tier has its own crest')
 assert.ok(!crests.includes('✦') && !crests.includes('◆'), 'never hero/boss')
 for (const tell of Object.values(HENCHMAN_TELLS))
   assert.match(

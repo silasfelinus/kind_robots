@@ -152,6 +152,7 @@ export type StageEncounter =
   | 'hushwings'
   | 'drytap-octopi'
   | 'ninety-seconders'
+  | 'mistake-makers'
 export const STAGE_ENCOUNTERS: ReadonlyArray<{
   id: StageEncounter | null
   label: string
@@ -164,6 +165,7 @@ export const STAGE_ENCOUNTERS: ReadonlyArray<{
   { id: 'hushwings', label: 'Hushwings · vacuum corridor' },
   { id: 'drytap-octopi', label: 'Drytap Octopi · water siphon' },
   { id: 'ninety-seconders', label: 'Ninety-Seconders · double dash' },
+  { id: 'mistake-makers', label: 'Mistake Makers · error burst' },
   { id: 'quarry-lieutenant', label: 'Mags Hardpan · lieutenant' },
 ]
 

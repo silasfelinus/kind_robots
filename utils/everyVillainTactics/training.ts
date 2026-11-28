@@ -68,7 +68,8 @@ export type Unit = Fighter & {
   maxHp: number
   henchmanName?: string
   henchmanType?:
-    'burrow' | 'phase' | 'windup' | 'cinder' | 'hush' | 'drytap' | 'countdown'
+    'burrow' | 'phase' | 'windup' | 'cinder' | 'hush' | 'drytap' | 'countdown' | 'mistake'
+  errorTarget?: Cell | null
   countdownMid?: Cell | null
   countdownFinish?: Cell | null
   drytapTarget?: Cell | null
@@ -204,6 +205,11 @@ export const HENCHMAN_TELLS: Record<
     label: 'CLAIM CINDER',
     tell: 'Stamps an INSURED tile within three tiles and sight. It ignites on the next enemy turn. Leave the tile, find water, or disarm the one-hit clerk.',
   },
+  mistake: {
+    crest: '⊞',
+    label: 'MISTAKE MAKER',
+    tell: 'Marks a cross of tiles around a fixed calculation. Next enemy turn heroes inside suffer one damage. Step away, erase the calculation from on or beside its center for one AP, or disarm the drone.',
+  },
   countdown: {
     crest: '⏱',
     label: 'NINETY-SECONDER',
@@ -286,6 +292,7 @@ export function exposureAt(
         u.henchmanType !== 'hush' &&
         u.henchmanType !== 'drytap' &&
         u.henchmanType !== 'countdown' &&
+        u.henchmanType !== 'mistake' &&
         !u.lieutenantName &&
         !u.signatureBoss,
     )
@@ -464,7 +471,7 @@ const LACKEY_CREWS: Partial<
     NonNullable<StageDraft['encounter']>,
     {
       signature: SignaturePowerId
-      type: 'phase' | 'windup' | 'cinder' | 'hush' | 'drytap' | 'countdown'
+      type: 'phase' | 'windup' | 'cinder' | 'hush' | 'drytap' | 'countdown' | 'mistake'
       ranks: string[]
     }
   >
@@ -478,6 +485,11 @@ const LACKEY_CREWS: Partial<
     signature: 'accident-fire',
     type: 'cinder',
     ranks: ['Claims Adjuster', 'Policy Clerk'],
+  },
+  'mistake-makers': {
+    signature: 'accident-genius',
+    type: 'mistake',
+    ranks: ['Scratchwork Drone', 'Rounding Error'],
   },
   'ninety-seconders': {
     signature: 'accident-discipline',
@@ -523,8 +535,14 @@ function fieldLackeyCrew(state: TrainingState, stage?: StageDraft) {
     } else if (crew.type === 'countdown') {
       unit.countdownMid = null
       unit.countdownFinish = null
-    } else unit.windupRewinding = false
+    } else if (crew.type === 'mistake') unit.errorTarget = null
+    else unit.windupRewinding = false
   })
+  if (crew.type === 'mistake') {
+    state.log = species.captain + ' leads the ' + species.name + '. Erase a marked calculation for one AP or leave its error cross before the next enemy turn.'
+    state.events = [species.captain + ': Eureka cannot explain your doodles. I keep them anyway.']
+    return
+  }
   if (crew.type === 'countdown') {
     state.log =
       species.captain +
@@ -2330,6 +2348,80 @@ export function interruptCountdownBell(state: TrainingState): boolean {
   return true
 }
 
+/** The footprint is locked at warning time. Walls and off-board tiles
+ * never participate, and no extra target is chosen on the resolution turn. */
+export function errorBurstContains(state: TrainingState, center: Cell, point: Cell): boolean {
+  return inside(state.map, point) && !tileAt(state.map, point).wall &&
+    gridDistance(center, point) <= 1
+}
+
+export function mistakePlan(state: TrainingState, enemy: Unit): boolean {
+  if (enemy.henchmanType !== 'mistake') return false
+  if (enemy.hp <= 0) return true
+  const center = enemy.errorTarget
+  const heroes = state.units.filter((u) => u.team === 'squad' && u.hp > 0)
+  if (center) {
+    enemy.errorTarget = null
+    enemy.ap = 0
+    if (tileAt(state.map, center).wall) {
+      note(state, aliasFor(enemy) + ' loses the calculation under rubble.')
+      return true
+    }
+    const victims = heroes.filter((u) => errorBurstContains(state, center, u))
+    for (const victim of victims) {
+      hurtUnit(state, victim, 1)
+      recordImpact(state, enemy, victim, true)
+    }
+    note(state, aliasFor(enemy) + ' resolves the error burst. ' +
+      (victims.length ? victims.map(aliasFor).join(', ') + ' take one damage.' : 'The cross is empty.'))
+    updateOutcome(state)
+    return true
+  }
+  const reserved = state.units.filter((u) => u.hp > 0 && u.errorTarget)
+  const target = heroes
+    .filter((u) => gridDistance(enemy, u) <= 3 &&
+      lineOfSight(state.map, enemy, u) &&
+      !reserved.some((other) => errorBurstContains(state, other.errorTarget!, u)))
+    .sort((a,b) => gridDistance(enemy,a) - gridDistance(enemy,b) || a.id.localeCompare(b.id))[0]
+  if (target) {
+    enemy.errorTarget = { x: target.x, y: target.y }
+    note(state, aliasFor(enemy) + ' writes an ERROR cross. Erase its center or leave the marked tiles.')
+  } else if (heroes.length) {
+    const distance = (p: Cell) => Math.min(...heroes.map((u) => gridDistance(p,u)))
+    const move = reachableCells(state.map, state.units, enemy)
+      .filter((p) => !rivalHazardAt(state,p) && !drytapSlickAt(state,p))
+      .sort((a,b) => distance(a)-distance(b) || a.cost-b.cost || a.y-b.y || a.x-b.x)[0]
+    if (move && distance(move) < distance(enemy)) {
+      enemy.x = move.x
+      enemy.y = move.y
+      enemy.ap -= move.cost
+      enemy.moved = true
+      triggerReactions(state,enemy)
+    }
+  }
+  enemy.ap = 0
+  return true
+}
+
+export function errorCalculationTarget(state: TrainingState): Unit | undefined {
+  const ally = selectedUnit(state)
+  if (state.phase !== 'active' || !ally || ally.ap < 1) return undefined
+  return state.units.filter((u) => u.hp > 0 && u.henchmanType === 'mistake' &&
+    u.errorTarget && gridDistance(ally,u.errorTarget) <= 1 &&
+    !tileAt(state.map,u.errorTarget).wall
+  ).sort((a,b) => a.id.localeCompare(b.id))[0]
+}
+
+export function eraseErrorCalculation(state: TrainingState): boolean {
+  const enemy = errorCalculationTarget(state)
+  const ally = selectedUnit(state)
+  if (!enemy || !ally) return false
+  ally.ap--
+  enemy.errorTarget = null
+  note(state, aliasFor(ally) + ' erases the faulty calculation.')
+  return true
+}
+
 function enemyPlan(state: TrainingState, enemy: Unit) {
   if (
     signatureLieutenantPlan(state, enemy) ||
@@ -2340,7 +2432,8 @@ function enemyPlan(state: TrainingState, enemy: Unit) {
     cinderPlan(state, enemy) ||
     hushPlan(state, enemy) ||
     drytapPlan(state, enemy) ||
-    countdownPlan(state, enemy)
+    countdownPlan(state, enemy) ||
+    mistakePlan(state, enemy)
   )
     return
   if (retreatRival(state, enemy)) return

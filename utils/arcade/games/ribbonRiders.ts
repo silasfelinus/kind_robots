@@ -808,7 +808,12 @@ class RibbonRiders implements ArcadeGameInstance {
     if (!this.inside(x, y, m)) return true
     const i = idx(x, y)
     if (this.terrainSolid(i, lookahead)) return true
-    if (rider && this.bikes.some((b) => b.alive && b.x === x && b.y === y))
+    if (
+      rider &&
+      this.bikes.some(
+        (b) => b.alive && !this.harmless(b) && b.x === x && b.y === y,
+      )
+    )
       return true
     const owner = this.cells[i]!
     if (owner)

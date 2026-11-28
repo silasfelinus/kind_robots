@@ -449,7 +449,7 @@ const METRIC_UNITS: Record<
   plays: ['CARD PLAYED', 'CARDS PLAYED'],
   crews: ['CREW', 'DIFFERENT CREWS'],
   fights: ['FIGHT', 'FIGHTS'],
-  crewWins: ['CREW', 'CREWS WON WITH'],
+  crewWins: ['WINNING CREW', 'WINNING CREWS'],
   rivalWins: ['RIVAL WIN', 'RIVAL WINS'],
   towerWins: ['TOWER WIN', 'TOWER WINS'],
   topLevel: ['LEVEL', 'TOP LEVEL'],

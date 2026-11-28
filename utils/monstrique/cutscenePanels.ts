@@ -5,7 +5,9 @@
  * panel in the cutscene player instead of its vector stage. General-edition
  * panels are static files under public/monstress-convention/cutscenes/,
  * delivered by round monstrique-cutscenes-general-1 (conductor
- * art/CUTSCENES-GENERAL-R1.yaml, ArtImages 281137-281145).
+ * art/CUTSCENES-GENERAL-R1.yaml, ArtImages 281137-281145) and, for Chapter
+ * Two's coast-road drive, round monstrique-leads-blink-beach-1 (conductor
+ * art/LEADS-BLINK-AND-BEACH-R1.yaml, ArtImage 281514).
  *
  * Mature-edition panels are never static files and never named here: their
  * ArtImage ids live server-side in server/utils/monstriqueCutscenePanels.ts
@@ -15,7 +17,7 @@
  * never reads the mature map at all. Mature Cold Open shots 1, 3 and 4 differ
  * from the general ones only in caption, so they reuse the general paintings.
  *
- * A shot with no panel (Chapter Two's coast-road drive) keeps the vector stage.
+ * A shot with no panel keeps the vector stage; every general shot has one now.
  */
 import type { MonstriqueAudience } from '../monstressConvention/edition'
 
@@ -32,6 +34,7 @@ export const GENERAL_CUTSCENE_PANELS: Readonly<Record<string, string>> = {
   'elbow-1': ROOT + 'elbow-deep/elbow-1.webp',
   'elbow-2': ROOT + 'elbow-deep/elbow-2.webp',
   'car-1': ROOT + 'get-the-car/car-1.webp',
+  'beach-1': ROOT + 'beach-hex-drive/beach-1.webp',
 }
 
 /** Shots whose mature edition has its own painting, served by the gated route. */

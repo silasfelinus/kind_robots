@@ -73,3 +73,34 @@ assert.ok(
 assert.match(front, /scrapTab === 'albums'/)
 assert.match(front, /<MonstriqueAlbumArchive[\s\S]*v-else/)
 assert.match(archive, /data-testid="monstrique-album-archive"/)
+
+// Phone tray: on a narrow console the verbs and the topic chips each keep to
+// one row that scrolls sideways on its own, so no chip is ever hidden under
+// the footer; a focused chip scrolls fully into view; a long dialogue line
+// scrolls inside its bounded box instead of being cut off.
+const narrow = scene.match(
+  /@container \(max-width: 36rem\) \{[\s\S]*?\n\}/,
+)?.[0]
+assert.ok(narrow, 'the scene has a narrow-console block')
+assert.match(
+  narrow,
+  /\.mc-chip-row \{[^}]*display: flex;[^}]*flex-wrap: nowrap;[^}]*overflow-x: auto;/,
+)
+assert.match(narrow, /\.mc-chip-row > \* \{\s*flex-shrink: 0;/)
+assert.doesNotMatch(narrow, /\.mc-verbs \{[^}]*max-height/)
+assert.match(scene, /\.mc-verb-row \{\s*display: contents;/)
+assert.equal(
+  (scene.match(/class="mc-chip-row[^"]*"/g) ?? []).length,
+  2,
+  'the verb row and the topic row both scroll as chip rows',
+)
+assert.equal((scene.match(/@focusin="revealChip"/g) ?? []).length, 2)
+assert.match(
+  scene,
+  /chip\.scrollIntoView\(\{ block: 'nearest', inline: 'nearest' \}\)/,
+)
+assert.match(
+  scene,
+  /\.mc-dialogue \{[^}]*max-height: 6rem;[^}]*overflow-y: auto;/,
+)
+assert.match(scene, /\.mc-topic:focus-visible/)

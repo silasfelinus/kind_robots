@@ -67,9 +67,8 @@ const DELIVERED_GENERAL = [
   'elbow-1',
   'elbow-2',
   'car-1',
+  'beach-1',
 ]
-// Chapter Two's drive was never part of the t-021 rounds; it keeps the stage.
-const WITHOUT_PANEL = ['beach-1']
 assert.deepEqual(
   Object.keys(GENERAL_CUTSCENE_PANELS).sort(),
   [...DELIVERED_GENERAL].sort(),
@@ -103,10 +102,7 @@ for (const scene of generalScenes) {
   assert.equal(scene.matureOnly, false, scene.id + ' is general')
   for (const shot of scene.shots) {
     const panel = cutscenePanel(shot.id, 'general', null)
-    if (WITHOUT_PANEL.includes(shot.id)) {
-      assert.equal(panel, null, shot.id + ' keeps the vector stage')
-      continue
-    }
+    assert.ok(panel, shot.id + ' has a painted general panel')
     assert.equal(panel, GENERAL_CUTSCENE_PANELS[shot.id], shot.id + ' panel')
     assert.ok(shot.caption.trim().length > 0, shot.id + ' has a caption')
   }
@@ -295,11 +291,12 @@ assert.match(
 )
 
 // Round-2 talk heads: the leads' open and oh mouths are cut from the r2 head
-// sheets (Iris 281191, Norb 281192) at these sizes; the painted head itself
-// stays the A-pose's, so the neck seam and scale are unchanged.
+// sheets (Iris 281191, Norb 281192) at these sizes, except Norb's startled
+// oh, cut from his blink sheet 281513; the painted head itself stays the
+// A-pose's, so the neck seam and scale are unchanged.
 const EXPECTED_MOUTHS: Record<string, Record<string, [number, number]>> = {
   iris: { rest: [44, 23], open: [34, 29], oh: [30, 30] },
-  norb: { rest: [80, 33], open: [75, 47], oh: [46, 47] },
+  norb: { rest: [80, 33], open: [75, 47], oh: [80, 31] },
 }
 for (const [lead, shapes] of Object.entries(EXPECTED_MOUTHS)) {
   const rig = LEAD_RIGS[lead as keyof typeof LEAD_RIGS]
@@ -341,5 +338,7 @@ const cutter = read('scripts/cut_monstrique_rig_parts.py')
 assert.match(cutter, /'--heads-round', choices=\['r1', 'r2'\], default='r2'/)
 assert.match(cutter, /281191 \(r2\)/)
 assert.match(cutter, /281192 \(r2\)/)
+assert.match(cutter, /parser\.add_argument\('--oh-sheet'/)
+assert.match(cutter, /ArtImage 281513/)
 
 console.log('MONSTRIQUE cutscene panels and r2 talk heads verified.')

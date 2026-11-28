@@ -715,6 +715,21 @@ for (const rig of PAINTED_RIGS) {
   assert.equal(partOf(talking, 'mouth').source.kind, 'image')
 }
 assert.ok(NORB_RIG.frame.w > IRIS_RIG.frame.w, 'Norb is painted wider')
+// Norb's startled oh is the round oh of his blink sheet (ArtImage 281513),
+// pasted over his whole resting smile, no longer his open mouth narrowed.
+const norbMouth = NORB_RIG.parts.find((p) => p.id === 'mouth')!.art
+assert.ok(norbMouth.kind === 'swap')
+if (norbMouth.kind === 'swap') {
+  const states = norbMouth.states as Record<string, RigImageSource>
+  assert.ok(
+    states.oh!.sheet.w >= states.rest!.sheet.w * 0.9,
+    "Norb's oh covers his resting smile",
+  )
+  assert.ok(
+    states.oh!.sheet.h < states.open!.sheet.h,
+    "Norb's oh patch is shorter than his open mouth's",
+  )
+}
 assert.equal(NORB_RIG.frame.h, NORB_VECTOR_RIG.frame.h)
 assert.equal(NORB_RIG.frame.ground, NORB_VECTOR_RIG.frame.ground)
 for (const file of [...paintedFiles(IRIS_RIG), ...paintedFiles(NORB_RIG)])

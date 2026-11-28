@@ -10,6 +10,7 @@ import {
   SOLID_BELT_RIGHT,
   SOLID_LADDER,
   SOLID_LEDGE,
+  SOLID_SLOPE_UP,
   TILE,
   WILDWATER_COURSE_CODES,
 } from '../arcade/games/savePlumberLevels'
@@ -171,7 +172,7 @@ assert.equal(resumed.wildwaterActive, false)
 assert.equal(
   readPlumberFile({
     ...saved,
-    slots: [{ ...saved.slots[0], pearls: ['invalid', '1-4'] }],
+    slots: [{ ...saved.slots[0], pearls: ['invalid', 'not-a-course'] }],
   }).slots[0]?.pearls,
   undefined,
 )
@@ -449,7 +450,7 @@ assert.equal(dam.save, undefined)
 assert.deepEqual(
   readPlumberFile({
     ...saved,
-    slots: [{ ...saved.slots[0], pearls: ['1-sluice', '1-4', '1-h'] }],
+    slots: [{ ...saved.slots[0], pearls: ['1-sluice', 'invalid', '1-h'] }],
   }).slots[0]?.pearls,
   ['1-sluice', '1-h'],
 )
@@ -516,3 +517,62 @@ assert.deepEqual(
   ['1-f', '1-h'],
 )
 console.log('Save the Plumber Assembly Line: OK')
+
+const towerDef = CAMPAIGN.find((course) => course.code === '1-4')!
+const tilt = towerDef.wildwater!
+const ramp = tilt.tilt!
+const tower = new PlumberRun(options, { customLevel: towerDef })
+frame(tower)
+for (const tile of ramp.ramps)
+  assert.equal(tower.solidAt(tile.col, tile.row), 0)
+walkTo(tower, 7)
+frame(tower, [], ['down'])
+assert.ok(tower.activePipeRoom)
+walkTo(tower, tilt.tap.col)
+frame(tower, [], ['x'])
+assert.equal(tower.wildwaterActive, true)
+assert.equal(tower.music, PLUMBER_WILDWATER_MUSIC)
+for (const tile of ramp.ramps)
+  assert.equal(tower.solidAt(tile.col, tile.row), SOLID_SLOPE_UP)
+const roller = tower.foes.find(
+  (foe) => foe.homeX === ramp.roller.col * TILE + TILE / 2,
+)!
+assert.ok(roller)
+let rolled = false
+for (let i = 0; i < 400 && roller.state !== 'gone'; i++) {
+  frame(tower)
+  if (roller.vx < -2) rolled = true
+}
+assert.ok(rolled, 'the pumpbug accelerates downhill')
+assert.equal(roller.state, 'gone', 'the roller exits into the drain')
+walkTo(tower, 28)
+frame(tower, [], ['down'])
+assert.equal(tower.activePipeRoom, undefined)
+for (let i = 0; i < 8; i++) frame(tower)
+let climbed = false
+for (let i = 0; i < 120 && tower.wildwaterActive; i++) {
+  frame(tower, ['right'])
+  assert.equal(tower.mode, 'play')
+  if (
+    tower.ground &&
+    tower.hero.y + HERO_TALL < 20 * TILE &&
+    tower.hero.y + HERO_TALL > 18 * TILE
+  )
+    climbed = true
+}
+assert.ok(climbed, 'the slope carries walking input upward without jumping')
+assert.ok(tower.pearls.has('1-4'))
+assert.equal(tower.wildwaterActive, false)
+for (const tile of ramp.ramps)
+  assert.equal(tower.solidAt(tile.col, tile.row), 0)
+assert.ok(!tower.foes.includes(roller))
+assert.equal(tower.hero.y + HERO_TALL, 18 * TILE)
+assert.equal(tower.save, undefined)
+assert.deepEqual(
+  readPlumberFile({
+    ...saved,
+    slots: [{ ...saved.slots[0], pearls: ['1-4', '1-f', 'invalid'] }],
+  }).slots[0]?.pearls,
+  ['1-4', '1-f'],
+)
+console.log('Save the Plumber Tower Tilt: OK')

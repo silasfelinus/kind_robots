@@ -68,6 +68,7 @@ import {
 import {
   PLUMBER_ENDING_COPY,
   archivePlumberRun,
+  plumberRunId,
   PLUMBER_NAME_ALPHABET,
   PLUMBER_NAME_MAX,
   SLOT_COUNT,
@@ -947,7 +948,7 @@ export class PlumberRun implements ArcadeGameInstance {
         this.file.album,
         slot,
         outcome,
-        globalThis.crypto.randomUUID(),
+        plumberRunId(),
         Date.now(),
       ),
     }

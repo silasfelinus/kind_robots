@@ -1,21 +1,31 @@
 import { defineStore } from 'pinia'
 import { useArtJobStore } from '~/stores/artJobStore'
 import { useUserStore } from '~/stores/userStore'
-import { patrolArtReceipt } from '~/utils/cometAcademy/patrolArtReceipts'
+import {
+  patrolArtReceipt,
+  patrolOutcomeArtReceipt,
+} from '~/utils/cometAcademy/patrolArtReceipts'
 
 /** Load only the current night's existing private paintings for admin QA. */
 export const usePromPatrolArtStore = defineStore('promPatrolArt', () => {
   const artJobs = useArtJobStore()
   const user = useUserStore()
 
-  async function loadFor(caseIds: readonly string[]): Promise<void> {
+  async function loadFor(
+    caseIds: readonly string[],
+    outcomeKeys: readonly string[] = [],
+  ): Promise<void> {
     if (!user.isAdmin) return
-    const imageIds = new Set(
-      caseIds.flatMap((id) => {
+    const imageIds = new Set([
+      ...caseIds.flatMap((id) => {
         const receipt = patrolArtReceipt(id)
         return receipt ? [receipt.artImageId] : []
       }),
-    )
+      ...outcomeKeys.flatMap((key) => {
+        const receipt = patrolOutcomeArtReceipt(key)
+        return receipt ? [receipt.artImageId] : []
+      }),
+    ])
     await Promise.all([...imageIds].map((id) => artJobs.loadJobImage(id)))
   }
 
@@ -25,5 +35,11 @@ export const usePromPatrolArtStore = defineStore('promPatrolArt', () => {
     return receipt ? artJobs.imageSrcById[receipt.artImageId] || null : null
   }
 
-  return { loadFor, imageFor }
+  function outcomeImageFor(key: string): string | null {
+    if (!user.isAdmin) return null
+    const receipt = patrolOutcomeArtReceipt(key)
+    return receipt ? artJobs.imageSrcById[receipt.artImageId] || null : null
+  }
+
+  return { loadFor, imageFor, outcomeImageFor }
 })

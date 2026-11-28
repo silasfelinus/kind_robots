@@ -1421,6 +1421,12 @@
                   >{{ missionResult(report) }}</span
                 >
               </div>
+              <img
+                v-if="reportOutcomePicture(report)"
+                :src="reportOutcomePicture(report) ?? undefined"
+                class="cca-report-art"
+                :alt="report.title + ': ' + missionResult(report)"
+              />
               <small>{{ report.names }}</small>
               <p>{{ report.text }}</p>
             </article>
@@ -1647,6 +1653,7 @@ import {
 import { useOctoberCastArtStore } from '~/stores/octoberCastArtStore'
 import { useRecruitArtStore } from '~/stores/recruitArtStore'
 import { usePromPatrolArtStore } from '~/stores/promPatrolArtStore'
+import { patrolOutcomeArtKey } from '~/utils/cometAcademy/patrolArtReceipts'
 import { useUserStore } from '~/stores/userStore'
 import { realNightCase } from '~/utils/cometAcademy/nightCases'
 import { expandedMissionFor } from '~/utils/cometAcademy/expandedNightCases'
@@ -1713,6 +1720,7 @@ import {
   openingNightFriend,
   pendingArcBeat,
   tonightsAlignment,
+  type DispatchReport,
   type StudentId,
 } from '~/utils/cometAcademy/rules'
 import {
@@ -2008,10 +2016,31 @@ const nightArtCaseIds = computed(() => {
     return run.value.reports.map((report) => report.caseId)
   return []
 })
+const nightArtOutcomeKeys = computed(() => {
+  const current = run.value
+  if (current?.phase !== 'debrief') return []
+  return current.reports.flatMap((report) => {
+    const key = patrolOutcomeArtKey(current, report)
+    return key ? [key] : []
+  })
+})
+
+function reportOutcomePicture(report: DispatchReport): string | null {
+  const current = run.value
+  if (!store.settings.art || current?.phase !== 'debrief') return null
+  const key = patrolOutcomeArtKey(current, report)
+  return key ? promArt(key) ?? patrolArt.outcomeImageFor(key) : null
+}
+
 watch(
-  [() => userStore.isAdmin, () => store.settings.art, nightArtCaseIds],
-  ([isAdmin, artEnabled, caseIds]) => {
-    if (isAdmin && artEnabled) void patrolArt.loadFor(caseIds)
+  [
+    () => userStore.isAdmin,
+    () => store.settings.art,
+    nightArtCaseIds,
+    nightArtOutcomeKeys,
+  ],
+  ([isAdmin, artEnabled, caseIds, outcomeKeys]) => {
+    if (isAdmin && artEnabled) void patrolArt.loadFor(caseIds, outcomeKeys)
   },
   { immediate: true },
 )
@@ -2019,7 +2048,7 @@ watch(
 const stageScenery = computed(
   () =>
     (store.settings.art
-      ? (academyStageArt(run.value) ??
+      ? (academyStageArt(run.value, reportOutcomePicture) ??
         (nightArtCaseIds.value[0]
           ? incidentPicture(nightArtCaseIds.value[0])
           : null))
@@ -3804,6 +3833,17 @@ function toggleStudent(caseId: string, id: StudentId): void {
   display: flex;
   justify-content: space-between;
   gap: 0.5rem;
+}
+.cca-report-art {
+  float: right;
+  width: min(36%, 9rem);
+  aspect-ratio: 7 / 4;
+  object-fit: cover;
+  border-radius: 0.4rem;
+  margin: 0.3rem 0 0.35rem 0.5rem;
+}
+.cca-report {
+  display: flow-root;
 }
 .cca-report strong {
   font-size: 0.85rem;

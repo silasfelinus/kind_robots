@@ -29,6 +29,9 @@ import {
   hushLaneContains,
   drytapSlickAt,
   errorBurstContains,
+  jingleRelayAt,
+  jingleSilenceTarget,
+  silenceJingleRelay,
   errorCalculationTarget,
   eraseErrorCalculation,
   countdownBellTarget,
@@ -1213,6 +1216,16 @@ export const useEveryVillainTacticsStore = defineStore(
           unit.cinderTarget?.y === point.y,
       )
     }
+    function isJingleRelay(point: Cell) {
+      return jingleRelayAt(state.value, point)
+    }
+    const hasJingleCrew = computed(() => state.value.units.some((u) => u.hp > 0 && u.henchmanType === 'jingle'))
+    const canSilenceJingle = computed(() => !!jingleSilenceTarget(state.value))
+    function silenceJingle() {
+      if (sceneBlocking.value) return
+      silenceJingleRelay(state.value)
+      latch()
+    }
     function errorWarning(point: Cell) {
       const live = state.value.units.filter(
         (u) => u.hp > 0 && u.henchmanType === 'mistake' && u.errorTarget,
@@ -1311,7 +1324,9 @@ export const useEveryVillainTacticsStore = defineStore(
             ...PERSPECTIVES[perspective.value],
             headline: draft.value.objective,
             opening:
-              (draft.value.encounter === 'mistake-makers'
+              (draft.value.encounter === 'jinglejacks'
+                ? 'Sponsor Moth and another one-hit Jinglejack relay Chorus’s basic shots for two extra tiles when both singers are connected. Silence an adjacent singer for one AP or break the chain. '
+                : draft.value.encounter === 'mistake-makers'
                 ? 'Dot Matrix leads the one-hit Mistake Makers. Their ERROR cross deals one damage next enemy turn. Leave the marked cells or erase the center for one AP from on or beside it. '
                 : draft.value.encounter === 'ninety-seconders'
                   ? 'Ticky Tuesday leads the one-hit Ninety-Seconders. Block either marked landing or interrupt the bell from beside a skater for one AP. The double dash suppresses heroes beside the finish. '
@@ -1691,6 +1706,7 @@ export const useEveryVillainTacticsStore = defineStore(
         ...fieldClasses(point),
         'cinder-warning': isCinderWarning(point),
         'hush-warning': isHushWarning(point),
+        'jingle-relay': isJingleRelay(point),
         'error-warning': !!errorWarning(point),
         'countdown-warning': !!countdownWarning(point),
         'drytap-warning': isDrytapWarning(point),
@@ -1716,6 +1732,10 @@ export const useEveryVillainTacticsStore = defineStore(
       isPhaseWarning,
       isCinderWarning,
       isHushWarning,
+      isJingleRelay,
+      hasJingleCrew,
+      canSilenceJingle,
+      silenceJingle,
       errorWarning,
       hasErrorWarning,
       canEraseError,

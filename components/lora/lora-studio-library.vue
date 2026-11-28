@@ -1,5 +1,5 @@
 <template>
-  <div class="space-y-6" data-testid="lora-studio-library">
+  <div class="@container space-y-6" data-testid="lora-studio-library">
     <section v-if="store.activeTrainings.length" class="space-y-2">
       <h2 class="kr-text-eyebrow">On the render box</h2>
       <button
@@ -92,7 +92,7 @@
 
     <section v-if="store.drafts.length" class="space-y-2">
       <h2 class="kr-text-eyebrow">Drafts and stopped runs</h2>
-      <div class="grid gap-2 md:grid-cols-2">
+      <div class="grid gap-2 @3xl:grid-cols-2">
         <div
           v-for="row in store.drafts"
           :key="row.id"

@@ -7,13 +7,13 @@ import prisma from '../../../utils/prisma'
 import {
   listLoraFolders,
   loraErrorResponse,
-  requireLoraAdmin,
   serializeLoraTraining,
 } from '../../../utils/loraTraining'
+import { requireAdminApiUser } from '../../../utils/authGuard'
 
 export default defineEventHandler(async (event) => {
   try {
-    await requireLoraAdmin(event)
+    await requireAdminApiUser(event)
     setResponseHeader(event, 'Cache-Control', 'private, no-store')
 
     const [rows, folders, control] = await Promise.all([

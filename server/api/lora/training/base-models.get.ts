@@ -5,10 +5,8 @@
 // and /api/art/enqueue take); FLUX trainings take a FLUX.1 diffusion model.
 import { defineEventHandler, setResponseHeader } from 'h3'
 import prisma from '../../../utils/prisma'
-import {
-  loraErrorResponse,
-  requireLoraAdmin,
-} from '../../../utils/loraTraining'
+import { loraErrorResponse } from '../../../utils/loraTraining'
+import { requireAdminApiUser } from '../../../utils/authGuard'
 
 function familyOf(localPath: string, resourceType: string) {
   if (resourceType === 'DIFFUSION_MODEL') return 'FLUX'
@@ -19,7 +17,7 @@ function familyOf(localPath: string, resourceType: string) {
 
 export default defineEventHandler(async (event) => {
   try {
-    await requireLoraAdmin(event)
+    await requireAdminApiUser(event)
     setResponseHeader(event, 'Cache-Control', 'private, no-store')
 
     const rows = await prisma.resource.findMany({

@@ -1,5 +1,9 @@
 <template>
-  <div v-if="detail" class="space-y-4" data-testid="lora-studio-detail">
+  <div
+    v-if="detail"
+    class="@container space-y-4"
+    data-testid="lora-studio-detail"
+  >
     <section class="kr-panel flex flex-wrap items-start gap-4 p-4">
       <div class="h-28 w-28 shrink-0 overflow-hidden rounded-2xl bg-base-200">
         <img
@@ -191,7 +195,7 @@
             {{ style.label }}
           </button>
         </div>
-        <div class="grid gap-2 md:grid-cols-3">
+        <div class="grid gap-2 @xl:grid-cols-3">
           <label class="form-control">
             <span class="label-text text-xs"
               >Strength {{ plan.strength.toFixed(2) }}</span
@@ -248,7 +252,7 @@
       </div>
     </section>
 
-    <section class="grid gap-4 md:grid-cols-2">
+    <section class="grid gap-4 @3xl:grid-cols-2">
       <div class="kr-panel space-y-2 p-4">
         <h3 class="kr-text-eyebrow">Notes</h3>
         <textarea

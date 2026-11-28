@@ -4,14 +4,12 @@
 // linked to a LoRA Studio entry are marked so the picker can grey them out.
 import { defineEventHandler, getQuery, setResponseHeader } from 'h3'
 import prisma from '../../../utils/prisma'
-import {
-  loraErrorResponse,
-  requireLoraAdmin,
-} from '../../../utils/loraTraining'
+import { loraErrorResponse } from '../../../utils/loraTraining'
+import { requireAdminApiUser } from '../../../utils/authGuard'
 
 export default defineEventHandler(async (event) => {
   try {
-    await requireLoraAdmin(event)
+    await requireAdminApiUser(event)
     setResponseHeader(event, 'Cache-Control', 'private, no-store')
     const search = String(getQuery(event).search ?? '')
       .trim()

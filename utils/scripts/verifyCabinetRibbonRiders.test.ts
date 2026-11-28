@@ -72,6 +72,18 @@ type Inner = {
   demoInput(seat?: number): InputFrame
   update(input: InputFrame, players?: InputFrame[]): void
   crash(b: Bike): void
+  startDuel(): void
+  checkRoundOver(): void
+  afterClear(): void
+  duelWins: number[]
+  duelRound: number
+  duelWrap: boolean
+  duelComets: boolean
+  duelSpeed: boolean
+  duelErase: boolean
+  duelBots: boolean
+  menu: { kind: string } | null
+  scoreBoard?: string | null
   wrapUp(b: Bike): void
   blocked(x: number, y: number, lookahead?: boolean, rider?: Bike): boolean
   render(g: CanvasRenderingContext2D): void
@@ -621,4 +633,30 @@ const box =
   assert.equal(g.fill[idx(12, 12)], 1)
 }
 
-console.log('ribbon riders riding and co-op contracts: ok')
+{
+  const g = game(11, false, 2)
+  g.duelWrap = true
+  g.duelComets = true
+  g.duelSpeed = true
+  g.duelBots = true
+  g.startDuel()
+  assert.equal(g.scoreBoard, null, 'versus is unranked')
+  assert.equal(g.bikes.length, 4)
+  assert.equal(g.level, 3)
+  const first = g.bikes[0]!
+  const second = g.bikes[1]!
+  g.cells[idx(20, 20)] = second.id
+  assert.equal(g.blocked(20, 20, false, first), true)
+  for (let round = 1; round <= 3; round++) {
+    assert.equal(g.duelRound, round)
+    for (const b of g.bikes.slice(1)) g.crash(b)
+    g.checkRoundOver()
+    assert.equal(g.duelWins[0], round)
+    assert.equal(g.lives, 3)
+    g.afterClear()
+  }
+  assert.equal(g.menu?.kind, 'versusResult')
+  assert.equal(g.score, 0)
+}
+
+console.log('ribbon riders riding, co-op and versus contracts: ok')

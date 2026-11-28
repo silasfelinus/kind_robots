@@ -4272,8 +4272,7 @@ export class PlumberRun implements ArcadeGameInstance {
     if (foe.wallpaperShade) {
       const cellar = this.hushCellar!
       const inside =
-        hero.x > (cellar.first + 1) * TILE &&
-        hero.x < cellar.last * TILE
+        hero.x > (cellar.first + 1) * TILE && hero.x < cellar.last * TILE
       if (inside && this.ground && Math.abs(hero.vx) < 0.15) {
         foe.dir = hero.x < foe.x ? -1 : 1
         this.walkFoe(foe, 1.4, true)
@@ -6987,7 +6986,14 @@ export class PlumberRun implements ArcadeGameInstance {
       this.text(g, '↓ RETURN', (cellar.exit + 0.5) * TILE, y - 30, 10)
       const center = ((cellar.first + cellar.last + 1) / 2) * TILE
       this.text(g, 'THE CELLAR', center, 9 * TILE, 13)
-      this.text(g, 'SHADES MOVE WHEN YOU STOP', center, 11 * TILE, 11, '#b6f1ff')
+      this.text(
+        g,
+        'SHADES MOVE WHEN YOU STOP',
+        center,
+        11 * TILE,
+        11,
+        '#b6f1ff',
+      )
     }
     for (const room of this.mazeRooms ?? []) {
       const center = (room.col + HUSH_ROOM_WIDTH / 2) * TILE

@@ -692,17 +692,23 @@ export const PACK_POOL: readonly Card[] = CARDS.filter(
 )
 /** Meat back per duplicate: three duplicates return just under half a pack. */
 export const PACK_DUPLICATE_REFUND = Math.floor(PACK_COST / (2 * PACK_SIZE))
+function packPoolFor(progress: Progression): Card[] {
+  return progress.opened === 0
+    ? PACK_POOL.filter((card) => !progress.cards.includes(card.id))
+    : [...PACK_POOL]
+}
 export function canBuyPack(progress: Progression): boolean {
-  return progress.meat >= PACK_COST && PACK_POOL.length > 0
+  return progress.meat >= PACK_COST && packPoolFor(progress).length >= PACK_SIZE
 }
 /**
  * One rare and two non-rares from the non-starter pool, three different cards
- * per pack. A card you already own can come again; each duplicate refunds
+ * per pack. The first pack excludes all previously owned cards, including
+ * older starter grants. Later packs can repeat non-starter cards; each refunds
  * PACK_DUPLICATE_REFUND Meat.
  */
 export function buyPack(original: Progression, entropy: number): Progression {
   if (!canBuyPack(original)) return original
-  let pool = [...PACK_POOL]
+  let pool = packPoolFor(original)
   const gained: string[] = []
   for (let slot = 0; slot < PACK_SIZE && pool.length; slot++) {
     const wantRare = slot === 0

@@ -157,6 +157,7 @@ export const ModelName = {
   ArtJob: 'ArtJob',
   QueueControl: 'QueueControl',
   DownloadRequest: 'DownloadRequest',
+  LoraTraining: 'LoraTraining',
   KarmaTransaction: 'KarmaTransaction',
   Referral: 'Referral',
   UserRelation: 'UserRelation',
@@ -2270,6 +2271,45 @@ export const DownloadRequestScalarFieldEnum = {
 export type DownloadRequestScalarFieldEnum = (typeof DownloadRequestScalarFieldEnum)[keyof typeof DownloadRequestScalarFieldEnum]
 
 
+export const LoraTrainingScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  status: 'status',
+  source: 'source',
+  name: 'name',
+  trigger: 'trigger',
+  version: 'version',
+  classWord: 'classWord',
+  kind: 'kind',
+  identityTags: 'identityTags',
+  folder: 'folder',
+  architecture: 'architecture',
+  baseModel: 'baseModel',
+  settings: 'settings',
+  images: 'images',
+  samplePlan: 'samplePlan',
+  sampleJobs: 'sampleJobs',
+  progress: 'progress',
+  logTail: 'logTail',
+  error: 'error',
+  notes: 'notes',
+  isMature: 'isMature',
+  priority: 'priority',
+  attempts: 'attempts',
+  claimedAt: 'claimedAt',
+  claimedBy: 'claimedBy',
+  startedAt: 'startedAt',
+  finishedAt: 'finishedAt',
+  outputFile: 'outputFile',
+  resourceId: 'resourceId',
+  sourceTrainingId: 'sourceTrainingId',
+  userId: 'userId'
+} as const
+
+export type LoraTrainingScalarFieldEnum = (typeof LoraTrainingScalarFieldEnum)[keyof typeof LoraTrainingScalarFieldEnum]
+
+
 export const KarmaTransactionScalarFieldEnum = {
   id: 'id',
   createdAt: 'createdAt',
@@ -4348,6 +4388,32 @@ export const DownloadRequestOrderByRelevanceFieldEnum = {
 } as const
 
 export type DownloadRequestOrderByRelevanceFieldEnum = (typeof DownloadRequestOrderByRelevanceFieldEnum)[keyof typeof DownloadRequestOrderByRelevanceFieldEnum]
+
+
+export const LoraTrainingOrderByRelevanceFieldEnum = {
+  status: 'status',
+  source: 'source',
+  name: 'name',
+  trigger: 'trigger',
+  classWord: 'classWord',
+  kind: 'kind',
+  identityTags: 'identityTags',
+  folder: 'folder',
+  architecture: 'architecture',
+  baseModel: 'baseModel',
+  settings: 'settings',
+  images: 'images',
+  samplePlan: 'samplePlan',
+  sampleJobs: 'sampleJobs',
+  progress: 'progress',
+  logTail: 'logTail',
+  error: 'error',
+  notes: 'notes',
+  claimedBy: 'claimedBy',
+  outputFile: 'outputFile'
+} as const
+
+export type LoraTrainingOrderByRelevanceFieldEnum = (typeof LoraTrainingOrderByRelevanceFieldEnum)[keyof typeof LoraTrainingOrderByRelevanceFieldEnum]
 
 
 export const KarmaTransactionOrderByRelevanceFieldEnum = {

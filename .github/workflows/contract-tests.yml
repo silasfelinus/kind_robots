@@ -51,6 +51,9 @@ jobs:
       - name: First-folder project URL contract
         run: npx tsx utils/scripts/verifyFirstFolderAliases.test.ts
 
+      - name: LoRA Studio settings, captions, sample prompts and dataset privacy
+        run: npx tsx utils/scripts/verifyLoraTraining.test.ts
+
       - name: Solitaire engine contract
         run: npm run test:solitaire-engine
 

@@ -719,6 +719,7 @@ export class PlumberRun implements ArcadeGameInstance {
   private wildwaterCells = new Set<number>()
   private assemblyFoes: Foe[] | null = null
   private assemblyFloor = new Map<number, number>()
+  private tiltRoller: Foe | null = null
   private ceilingLoopComplete = false
   private liftReverseAt: number | null = null
   private liftPhaseOffset = 0
@@ -1448,6 +1449,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.wildwaterCells.clear()
     this.assemblyFoes = null
     this.assemblyFloor.clear()
+    this.tiltRoller = null
     this.liftReverseAt = null
     this.liftPhaseOffset = 0
     this.inactiveSwitchBlocks.clear()
@@ -2638,7 +2640,7 @@ export class PlumberRun implements ArcadeGameInstance {
     if (this.stage.gate !== null && !this.locked) {
       const gateX = (this.stage.gate + 1) * TILE + HALF
       if (hero.x > gateX + TILE) {
-        if (this.assemblyFoes) this.stopWildwater()
+        if (this.assemblyFoes || this.tiltRoller) this.stopWildwater()
         this.locked = true
         for (let row = 1; row < this.groundRow; row++)
           this.setSolid(this.stage.gate, row, SOLID_BLOCK)
@@ -3756,11 +3758,36 @@ export class PlumberRun implements ArcadeGameInstance {
       this.hero.vy = 0
     }
     if (wild.reverseLifts) this.liftReverseAt = this.tick
+    if (wild.tilt) {
+      for (const { col, row } of wild.tilt.ramps)
+        this.addWildwaterTile(col, row, SOLID_SLOPE_UP)
+      for (const support of wild.tilt.supports)
+        for (let col = support.from; col <= support.to; col++)
+          this.addWildwaterTile(col, support.row, SOLID_GROUND)
+      const x = wild.tilt.roller.col * TILE + TILE / 2
+      const y = wild.tilt.roller.row * TILE
+      const roller: Foe = {
+        kind: 'pumpbug',
+        x,
+        y,
+        vx: 0,
+        vy: 0,
+        dir: -1,
+        state: 'walk',
+        timer: 0,
+        fade: 0,
+        flipped: false,
+        homeX: x,
+        homeY: y,
+        carry: 0,
+        pad: null,
+      }
+      this.tiltRoller = roller
+      this.foes.push(roller)
+    }
     for (const step of wild.steps) {
       for (let col = step.from; col <= step.to; col++) {
-        if (this.solidAt(col, step.row)) continue
-        this.setSolid(col, step.row, SOLID_LEDGE)
-        this.wildwaterCells.add(step.row * this.stage.cols + col)
+        this.addWildwaterTile(col, step.row, SOLID_LEDGE)
       }
     }
     playPlumberCue(this.sound, 'portal')
@@ -3782,6 +3809,12 @@ export class PlumberRun implements ArcadeGameInstance {
     )
   }
 
+  private addWildwaterTile(col: number, row: number, solid: number) {
+    if (this.solidAt(col, row)) return
+    this.setSolid(col, row, solid)
+    this.wildwaterCells.add(row * this.stage.cols + col)
+  }
+
   private lockAssemblyCrate(): boolean {
     const crate = this.riding
     if (!this.wildwaterActive || crate?.kind !== 'assembly') return false
@@ -3800,6 +3833,10 @@ export class PlumberRun implements ArcadeGameInstance {
   }
 
   private stopWildwater() {
+    if (this.tiltRoller) {
+      this.foes = this.foes.filter((foe) => foe !== this.tiltRoller)
+      this.tiltRoller = null
+    }
     if (this.assemblyFoes) {
       this.foes.push(...this.assemblyFoes)
       this.assemblyFoes = null
@@ -4214,9 +4251,23 @@ export class PlumberRun implements ArcadeGameInstance {
       return
     }
     switch (foe.kind) {
-      case 'pumpbug':
+      case 'pumpbug': {
+        const tilt = this.wildwaterActive && this.wildwater?.tilt
+        const downhill =
+          tilt &&
+          this.rampFloor(foe.x, 9, foe.y - 1, foe.y + TILE) !== undefined
+        if (downhill) {
+          foe.dir = -1
+          this.walkFoe(foe, 3.2, false)
+        } else if (foe === this.tiltRoller && foe.x < TILE * 2) {
+          foe.state = 'gone'
+        } else {
+          this.walkFoe(foe, 0.6, true)
+        }
+        return
+      }
       case 'cork-crab':
-        this.walkFoe(foe, foe.kind === 'pumpbug' ? 0.6 : 0.8, true)
+        this.walkFoe(foe, 0.8, true)
         return
       case 'rivet-roller': {
         if (foe.state === 'idle' && Math.abs(hero.x - foe.x) < 190) {

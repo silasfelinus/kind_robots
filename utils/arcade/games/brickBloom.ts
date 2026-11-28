@@ -35,6 +35,8 @@
 // bugs, the D Duo Paddle seed, Queen Koi), with golden seeds 3-4 (crates.ts, pests.ts, art.ts).
 
 import { levelCurve } from '../curve'
+import { createDuel, stepDuel, DUEL_Y, DUEL_WIDTH } from '../brickBloom/duel'
+import type { PollenDuel } from '../brickBloom/duel'
 import {
   BALL_R,
   BUMBLE_TAP_TICKS,
@@ -997,6 +999,7 @@ class BrickBloom implements ArcadeGameInstance {
   private credits: 'normal' | 'true' | null = null
   private tourMenu = false
   private tourCursor = 0
+  private duel: PollenDuel | null = null
   /** Stages the tour took, so the classic walls start from their first after it. */
   private tourStages = 0
   /** Where the last crate cracked: that side of the screen picks the vent. */
@@ -1083,15 +1086,21 @@ class BrickBloom implements ArcadeGameInstance {
         this.tourMenu = true
     }
     this.startStage(1)
-    if (!this.offer && options.selectScreen && !this.demo)
+    if (options.selectScreen && this.seats === 2) this.tourMenu = true
+    if (!this.offer && options.selectScreen && !this.demo && !this.tourMenu)
       this.card = this.newCard('house')
   }
 
   get menuOpen(): boolean {
-    return !!(this.bench || this.offer || this.credits || this.tourMenu)
+    return !!(this.bench || this.offer || this.credits || this.tourMenu || (this.duel && this.duel.result !== null))
+  }
+
+  get scoreBoard(): string | null | undefined {
+    return this.duel ? null : undefined
   }
 
   get touchActions(): Readonly<Partial<Record<'a' | 'b', string>>> {
+    if (this.duel) return this.duel.result === null && this.duel.serve > 0 ? { a: 'Launch' } : {}
     if (
       this.offer ||
       this.bench ||
@@ -1218,16 +1227,28 @@ class BrickBloom implements ArcadeGameInstance {
     }
   }
 
-  private get tourChoices(): Array<'tour' | 'second' | 'secret'> {
-    const choices: Array<'tour' | 'second' | 'secret'> = ['tour']
+  private get tourChoices(): Array<'tour' | 'second' | 'secret' | 'continue' | 'duel'> {
+    const choices: Array<'tour' | 'second' | 'secret' | 'continue' | 'duel'> = ['tour']
+    if (this.seats === 2 && this.offer) choices.unshift('continue')
     if (this.champion) choices.push('second')
     if (hasAllGoldenSeeds([...this.golden])) choices.push('secret')
+    if (this.seats === 2) choices.push('duel')
     return choices
+  }
+
+  private startDuel() {
+    if (this.seats !== 2) return
+    this.tourMenu = false
+    this.card = null
+    this.duel = createDuel()
+    this.sound.play('start')
   }
 
   private startTour(second: boolean, secret = false) {
     if (second && !this.champion) return
     if (secret && !hasAllGoldenSeeds([...this.golden])) return
+    this.duel = null
+    this.offer = null
     this.secondBloom = second
     this.credits = null
     this.tourMenu = false
@@ -1264,6 +1285,13 @@ class BrickBloom implements ArcadeGameInstance {
       this.tourCursor = (this.tourCursor + 1) % choices.length
     if (input.pressed.a || input.pressed.start) {
       const choice = choices[this.tourCursor]
+      if (choice === 'duel') return this.startDuel()
+      if (choice === 'continue' && this.offer) {
+        this.tourMenu = false
+        const save = this.offer
+        this.offer = null
+        return this.resumeFrom(save)
+      }
       this.startTour(choice === 'second', choice === 'secret')
     }
   }
@@ -1586,6 +1614,19 @@ class BrickBloom implements ArcadeGameInstance {
     this.updateEffects()
     if (this.benchNote && --this.benchNote.ticks <= 0) this.benchNote = null
     if (this.over) return
+    if (this.duel) {
+      if (this.duel.result !== null) {
+        if (input.pressed.a || input.pressed.start || input.pressed.b) {
+          this.duel = null
+          this.tourMenu = true
+          this.tourCursor = 0
+        }
+      } else {
+        const cue = stepDuel(this.duel, [input, players?.[1] ?? emptyInput()])
+        if (cue) this.sound.play(cue)
+      }
+      return
+    }
     if (this.credits) {
       if (input.pressed.a || input.pressed.start) {
         this.credits = null
@@ -3240,6 +3281,7 @@ class BrickBloom implements ArcadeGameInstance {
   // --- render -------------------------------------------------------------------
 
   render(g: CanvasRenderingContext2D) {
+    if (this.duel) return this.renderDuel(g, this.duel)
     this.renderGarden(g)
     const boss = this.boss
     // Queen Koi swims under the water; she is drawn over it only mid-leap.
@@ -3306,8 +3348,53 @@ class BrickBloom implements ArcadeGameInstance {
     this.renderHud(g)
     if (this.card) this.renderCard(g, this.card)
     if (this.bench) this.renderBench(g, this.bench)
-    if (this.offer) this.renderOffer(g, this.offer)
+    if (this.offer && !this.tourMenu) this.renderOffer(g, this.offer)
     if (this.credits || this.tourMenu) this.renderTourEnd(g)
+  }
+
+  private renderDuel(g: CanvasRenderingContext2D, d: PollenDuel) {
+    this.renderGarden(g)
+    const colours = [RAMPS.sky, RAMPS.leaf] as const
+    for (const crate of d.crates) {
+      const ramp = colours[crate.owner]
+      g.fillStyle = INK
+      g.fillRect(crate.x, crate.y, crate.w, crate.h)
+      g.fillStyle = ramp[crate.hp > 1 ? 2 : 3]
+      g.fillRect(crate.x + 1, crate.y + 1, crate.w - 2, crate.h - 2)
+      g.fillStyle = ramp[4]
+      g.fillRect(crate.x + 2, crate.y + 2, crate.w - 4, 1)
+      if (crate.hp > 1) {
+        g.fillStyle = INK
+        g.fillRect(crate.x + crate.w / 2 - 1, crate.y + 3, 2, 4)
+      }
+    }
+    for (const seat of [0, 1] as const) {
+      const x = d.paddles[seat] - DUEL_WIDTH / 2
+      const art = seat === 0 ? PADDLE_SPRITES.normal.sky : PADDLE_SPRITES.normal.leaf
+      drawSprite(g, art[0], x - 1, DUEL_Y[seat] - 1, { anchor: 'topleft' })
+      drawText(g, seat === 0 ? 'P1 SKY' : 'P2 LEAF', d.paddles[seat], DUEL_Y[seat] + (seat === 0 ? -12 : 12), {
+        align: 'center',
+        color: colours[seat][4],
+        outline: INK,
+      })
+    }
+    glow(g, d.ball.x, d.ball.y, 9, colours[d.ball.owner][4], 0.8)
+    g.fillStyle = colours[d.ball.owner][4]
+    g.fillRect(d.ball.x - 2, d.ball.y - 2, 5, 5)
+    g.fillStyle = '#ffffff'
+    g.fillRect(d.ball.x - 1, d.ball.y - 1, 2, 2)
+    hudPanel(g, 3, 2, W - 6, 21)
+    drawText(g, `SKY ${d.remaining[0]} LEFT`, 8, 7, { color: colours[0][4], outline: INK })
+    drawText(g, `LEAF ${d.remaining[1]} LEFT`, W - 8, 7, { align: 'right', color: colours[1][4], outline: INK })
+    drawText(g, String(Math.ceil(d.ticks / 60)), W / 2, 7, { align: 'center', color: RAMPS.gold[4], outline: INK })
+    if (d.serve > 0)
+      drawText(g, `P${d.ball.owner + 1} SERVE`, W / 2, 155, { align: 'center', color: '#ffffff', outline: INK })
+    if (d.result !== null) {
+      this.panel(g)
+      drawText(g, d.result === 'draw' ? 'MATCH DRAW!' : `P${d.result + 1} WINS!`, W / 2, 105, { scale: 2, align: 'center', color: RAMPS.gold[4], outline: INK })
+      drawText(g, `SKY ${d.remaining[0]}   LEAF ${d.remaining[1]} LEFT`, W / 2, 145, { align: 'center', color: '#ffffff', outline: INK })
+      drawText(g, 'A: RETURN TO MENU', W / 2, 205, { align: 'center', color: RAMPS.teal[4], outline: INK })
+    }
   }
 
   // --- slice 2 art: bosses, shots, the golden seed, the map, the bench ------------------------
@@ -3899,11 +3986,13 @@ class BrickBloom implements ArcadeGameInstance {
       tour: 'NEW GRAND TOUR',
       second: 'SECOND BLOOM - NEW GAME+',
       secret: 'MOONFLOWER CONSERVATORY',
+      continue: 'CONTINUE GRAND TOUR',
+      duel: 'POLLEN DUEL - TWO PLAYERS',
     }
     this.tourChoices.forEach((choice, i) =>
       line(
         (this.tourCursor === i ? '> ' : '') + labels[choice],
-        112 + i * 30,
+        100 + i * 23,
         this.tourCursor === i ? '#ffffff' : RAMPS.teal[3],
       ),
     )

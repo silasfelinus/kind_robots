@@ -1,5 +1,6 @@
 // Slime City local progression and pack prototype contract.
 import { BASE_CARD_IDS } from '../slimeCity/baseCollection'
+import { allianceStarterWithMix, soloStarter } from '../slimeCity/alliance'
 import assert from 'node:assert/strict'
 import {
   createMatch,
@@ -229,6 +230,43 @@ assert.equal(capped.daily.paidBattles, DAILY_PAID_BATTLES)
 assert.ok(PACK_POOL.every((card) => !fresh.cards.includes(card.id)))
 assert.equal(PACK_POOL.length, CARDS.length - fresh.cards.length)
 assert.ok(PACK_DUPLICATE_REFUND * PACK_SIZE <= PACK_COST / 2)
+for (const team of TEAMS) {
+  assert.ok(soloStarter(team.id).every((id) => fresh.cards.includes(id)))
+  for (const ally of TEAMS.filter((candidate) => candidate.id !== team.id)) {
+    for (const mix of ['classic', 'fighter-forward', 'ally-forward'] as const) {
+      const deck = allianceStarterWithMix(team.id, ally.id, mix)
+      assert.ok(deck.cards.every((id) => fresh.cards.includes(id)))
+    }
+  }
+}
+// Existing accounts can own old grants outside today's base before buying
+// their first pack. No entropy may turn those cards into a refunded duplicate.
+const legacyFirst = restoreProgression(
+  {
+    ...fresh,
+    meat: PACK_COST,
+    cards: [...fresh.cards, ...PACK_POOL.slice(0, 30).map((card) => card.id)],
+  },
+  now,
+)
+for (let seed = 0; seed < 128; seed++) {
+  for (const state of [{ ...fresh, meat: PACK_COST }, legacyFirst]) {
+    const first = buyPack(state, seed)
+    assert.equal(first.lastPack.length, PACK_SIZE)
+    assert.equal(new Set(first.lastPack).size, PACK_SIZE)
+    assert.ok(first.lastPack.every((id) => !state.cards.includes(id)))
+    assert.equal(first.meat, 0)
+    assert.equal(first.cards.length, state.cards.length + PACK_SIZE)
+  }
+}
+assert.equal(
+  canBuyPack({ ...legacyFirst, cards: CARDS.map((card) => card.id) }),
+  false,
+)
+const packPage = readFileSync('pages/admin/slime-city.vue', 'utf8')
+assert.match(packPage, /'slime-pack-inspect-' \+ id/)
+assert.match(packPage, /@click="inspectId = id"/)
+assert.match(packPage, /<SlimeCityCardEvolutions\s+class="sc-inspect-evolutions"/)
 let wallet = { ...fresh, meat: 400 * PACK_COST }
 let refunded = 0
 let sawDuplicate = false

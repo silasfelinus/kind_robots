@@ -703,7 +703,8 @@ function validateSave(save: EvtSave, migrated: boolean): LoadResult {
         !optionalCell(unit.countdownMid, state) ||
         !optionalCell(unit.countdownFinish, state) ||
         !!unit.countdownMid !== !!unit.countdownFinish ||
-        (unit.countdownMid && unit.countdownFinish &&
+        (unit.countdownMid &&
+          unit.countdownFinish &&
           unit.countdownMid.x === unit.countdownFinish.x &&
           unit.countdownMid.y === unit.countdownFinish.y))
     )

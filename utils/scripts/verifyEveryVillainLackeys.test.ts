@@ -468,7 +468,11 @@ const clockSave = createSave({
 })
 const clockLoad = loadSave(serializeSave(clockSave))
 assert.ok(clockLoad.ok, clockLoad.ok ? '' : clockLoad.reason)
-assert.deepEqual(clockLoad.save.state.units.find((u) => u.id === clock.skater.id)?.countdownFinish, finish)
+assert.deepEqual(
+  clockLoad.save.state.units.find((u) => u.id === clock.skater.id)
+    ?.countdownFinish,
+  finish,
+)
 endTurn(clock.state)
 assert.deepEqual({ x: clock.skater.x, y: clock.skater.y }, finish)
 assert.equal(clock.skater.ap, 0)
@@ -496,7 +500,8 @@ deadClock.skater.hp = 0
 assert.ok(countdownPlan(deadClock.state, deadClock.skater))
 assert.deepEqual({ x: deadClock.skater.x, y: deadClock.skater.y }, origin)
 const forgedClock = structuredClone(clockSave)
-forgedClock.state.units.find((u) => u.id === 'backdraft')!.countdownFinish = finish
+forgedClock.state.units.find((u) => u.id === 'backdraft')!.countdownFinish =
+  finish
 const { checksum: _clock, ...forgedClockPayload } = forgedClock
 forgedClock.checksum = saveChecksum(forgedClockPayload)
 assert.equal(loadSave(serializeSave(forgedClock)).ok, false)

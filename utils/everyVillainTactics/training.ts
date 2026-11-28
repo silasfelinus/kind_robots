@@ -67,7 +67,8 @@ export type Unit = Fighter & {
   team: Team
   maxHp: number
   henchmanName?: string
-  henchmanType?: 'burrow' | 'phase' | 'windup' | 'cinder' | 'hush' | 'drytap' | 'countdown'
+  henchmanType?:
+    'burrow' | 'phase' | 'windup' | 'cinder' | 'hush' | 'drytap' | 'countdown'
   countdownMid?: Cell | null
   countdownFinish?: Cell | null
   drytapTarget?: Cell | null
@@ -525,8 +526,14 @@ function fieldLackeyCrew(state: TrainingState, stage?: StageDraft) {
     } else unit.windupRewinding = false
   })
   if (crew.type === 'countdown') {
-    state.log = species.captain + ' leads the ' + species.name + '. Block either marked landing or interrupt the bell for one AP before the double dash.'
-    state.events = [species.captain + ': Even a stopwatch deserves a lunch break.']
+    state.log =
+      species.captain +
+      ' leads the ' +
+      species.name +
+      '. Block either marked landing or interrupt the bell for one AP before the double dash.'
+    state.events = [
+      species.captain + ': Even a stopwatch deserves a lunch break.',
+    ]
     return
   }
   if (crew.type === 'drytap') {
@@ -2189,7 +2196,8 @@ export function countdownPlan(state: TrainingState, enemy: Unit): boolean {
     enemy.countdownFinish = null
     const same = (a: Cell, b: Cell) => a.x === b.x && a.y === b.y
     const landingLegal = (point: Cell) =>
-      !actorAt(state, point) && !rivalHazardAt(state, point) &&
+      !actorAt(state, point) &&
+      !rivalHazardAt(state, point) &&
       !drytapSlickAt(state, point)
     if (
       enemy.ap < 2 ||
@@ -2198,17 +2206,25 @@ export function countdownPlan(state: TrainingState, enemy: Unit): boolean {
       !countdownLegs(state, enemy).some((p) => same(p, mid))
     ) {
       enemy.ap = 0
-      note(state, aliasFor(enemy) + ' misses the countdown: a landing is blocked.')
+      note(
+        state,
+        aliasFor(enemy) + ' misses the countdown: a landing is blocked.',
+      )
       return true
     }
     const projected = { ...enemy, ...mid, ap: 1, moved: false }
     const projectedState = {
       ...state,
-      units: state.units.map((u) => u.id === enemy.id ? projected : u),
+      units: state.units.map((u) => (u.id === enemy.id ? projected : u)),
     }
-    if (!countdownLegs(projectedState, projected).some((p) => same(p, finish))) {
+    if (
+      !countdownLegs(projectedState, projected).some((p) => same(p, finish))
+    ) {
       enemy.ap = 0
-      note(state, aliasFor(enemy) + ' misses the countdown: the finish is unreachable.')
+      note(
+        state,
+        aliasFor(enemy) + ' misses the countdown: the finish is unreachable.',
+      )
       return true
     }
     for (const point of [mid, finish]) {
@@ -2223,36 +2239,65 @@ export function countdownPlan(state: TrainingState, enemy: Unit): boolean {
       (u) => u.team === 'squad' && u.hp > 0 && gridDistance(u, finish) === 1,
     )
     for (const victim of victims)
-      if (!victim.statuses.includes('suppressed')) victim.statuses.push('suppressed')
-    note(state, aliasFor(enemy) + ' completes the double dash. ' +
-      (victims.length ? victims.map(aliasFor).join(', ') + ' suppressed.' : 'Nobody is beside the finish.'))
+      if (!victim.statuses.includes('suppressed'))
+        victim.statuses.push('suppressed')
+    note(
+      state,
+      aliasFor(enemy) +
+        ' completes the double dash. ' +
+        (victims.length
+          ? victims.map(aliasFor).join(', ') + ' suppressed.'
+          : 'Nobody is beside the finish.'),
+    )
     return true
   }
   const heroes = state.units.filter((u) => u.team === 'squad' && u.hp > 0)
   if (enemy.ap >= 2 && heroes.length) {
     const reserved = state.units.filter((u) => u.hp > 0 && u.countdownFinish)
-    const reservedAt = (p: Cell) => reserved.some((u) =>
-      [u.countdownMid, u.countdownFinish].some((v) => v && gridDistance(v, p) === 0))
-    const distance = (p: Cell) => Math.min(...heroes.map((u) => gridDistance(u, p)))
+    const reservedAt = (p: Cell) =>
+      reserved.some((u) =>
+        [u.countdownMid, u.countdownFinish].some(
+          (v) => v && gridDistance(v, p) === 0,
+        ),
+      )
+    const distance = (p: Cell) =>
+      Math.min(...heroes.map((u) => gridDistance(u, p)))
     const routes = countdownLegs(state, enemy)
       .filter((p) => !reservedAt(p))
       .flatMap((first) => {
-        const projected = { ...enemy, x: first.x, y: first.y, ap: 1, moved: false }
-        const projectedState = { ...state, units: state.units.map((u) => u.id === enemy.id ? projected : u) }
+        const projected = {
+          ...enemy,
+          x: first.x,
+          y: first.y,
+          ap: 1,
+          moved: false,
+        }
+        const projectedState = {
+          ...state,
+          units: state.units.map((u) => (u.id === enemy.id ? projected : u)),
+        }
         return countdownLegs(projectedState, projected)
           .filter((p) => gridDistance(p, enemy) > 0 && !reservedAt(p))
           .map((last) => ({ first, last }))
       })
-      .sort((a, b) =>
-        distance(a.last) - distance(b.last) ||
-        distance(a.first) - distance(b.first) ||
-        a.last.y - b.last.y || a.last.x - b.last.x ||
-        a.first.y - b.first.y || a.first.x - b.first.x)
+      .sort(
+        (a, b) =>
+          distance(a.last) - distance(b.last) ||
+          distance(a.first) - distance(b.first) ||
+          a.last.y - b.last.y ||
+          a.last.x - b.last.x ||
+          a.first.y - b.first.y ||
+          a.first.x - b.first.x,
+      )
     const route = routes[0]
     if (route) {
       enemy.countdownMid = { x: route.first.x, y: route.first.y }
       enemy.countdownFinish = { x: route.last.x, y: route.last.y }
-      note(state, aliasFor(enemy) + ' rings the countdown bell. Block either marked landing.')
+      note(
+        state,
+        aliasFor(enemy) +
+          ' rings the countdown bell. Block either marked landing.',
+      )
     }
   }
   enemy.ap = 0
@@ -2262,10 +2307,16 @@ export function countdownPlan(state: TrainingState, enemy: Unit): boolean {
 export function countdownBellTarget(state: TrainingState): Unit | undefined {
   const ally = selectedUnit(state)
   if (state.phase !== 'active' || !ally || ally.ap < 1) return undefined
-  return state.units.filter((u) =>
-    u.hp > 0 && u.henchmanType === 'countdown' && u.countdownMid &&
-    u.countdownFinish && gridDistance(u, ally) === 1
-  ).sort((a,b) => a.id.localeCompare(b.id))[0]
+  return state.units
+    .filter(
+      (u) =>
+        u.hp > 0 &&
+        u.henchmanType === 'countdown' &&
+        u.countdownMid &&
+        u.countdownFinish &&
+        gridDistance(u, ally) === 1,
+    )
+    .sort((a, b) => a.id.localeCompare(b.id))[0]
 }
 
 export function interruptCountdownBell(state: TrainingState): boolean {

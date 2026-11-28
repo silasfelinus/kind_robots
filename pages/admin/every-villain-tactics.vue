@@ -193,7 +193,11 @@
                     class="evt-countdown-stamp"
                     data-testid="tactics-countdown-warning"
                     aria-hidden="true"
-                    >{{ store.countdownWarning(cell) === 'finish' ? 'FINISH 2' : 'DASH 1' }}</span
+                    >{{
+                      store.countdownWarning(cell) === 'finish'
+                        ? 'FINISH 2'
+                        : 'DASH 1'
+                    }}</span
                   >
                   <span
                     v-if="store.isDrytapWarning(cell)"
@@ -1307,8 +1311,8 @@
                 data-testid="studio-encounter"
               >
                 ONE-HIT NINETY-SECONDERS · Ticky Tuesday marks two dash
-                landings. Block either or interrupt the bell for one AP
-                beside a skater. Heroes near the finish are suppressed.
+                landings. Block either or interrupt the bell for one AP beside a
+                skater. Heroes near the finish are suppressed.
               </small>
               <small
                 v-else-if="store.draft.encounter === 'drytap-octopi'"
@@ -2612,7 +2616,15 @@ function baseCellDescription(cell: Cell) {
       (unit ? '. Occupied by ' + unitName(unit) + '.' : '.')
     )
   if (store.countdownWarning(cell))
-    return 'COUNTDOWN ' + (store.countdownWarning(cell) === 'finish' ? 'FINISH' : 'FIRST LANDING') + ', column ' + (cell.x + 1) + ', row ' + (cell.y + 1) + '. Occupy this tile to block the double dash.'
+    return (
+      'COUNTDOWN ' +
+      (store.countdownWarning(cell) === 'finish' ? 'FINISH' : 'FIRST LANDING') +
+      ', column ' +
+      (cell.x + 1) +
+      ', row ' +
+      (cell.y + 1) +
+      '. Occupy this tile to block the double dash.'
+    )
   if (store.isDrytapWarning(cell))
     return (
       'RED SHUTOFF VALVE, column ' +

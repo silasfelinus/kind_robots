@@ -265,7 +265,7 @@ export const CITY_SITES: CitySite[] = [
     x: 0.15,
     y: 0.43,
     teaser: 'A dangerous alloy order could arm a private militia',
-    neighbors: ['civic-hospital', 'media-spire', 'night-bazaar', 'media-spire'],
+    neighbors: ['civic-hospital', 'media-spire', 'night-bazaar'],
   },
   {
     id: 'skyport',
@@ -283,7 +283,7 @@ export const CITY_SITES: CitySite[] = [
     x: 0.13,
     y: 0.2,
     teaser: 'Two competing broadcasts both claim to be the truth',
-    neighbors: ['industrial-foundry', 'skyport', 'industrial-foundry'],
+    neighbors: ['industrial-foundry', 'skyport'],
   },
   {
     id: 'labor-museum',

@@ -2246,7 +2246,7 @@ function repairCase(state: CaseState): CaseState {
  */
 function repairChapter(state: CaseState): void {
   const filed = unique(state.filed ?? []).filter((ending) =>
-    CASE_ENDINGS.includes(ending),
+    (CASE_ENDINGS as readonly string[]).includes(ending),
   ) as CaseEnding[]
   if (
     state.chapter === 2 &&

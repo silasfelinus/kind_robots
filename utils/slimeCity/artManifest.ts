@@ -605,6 +605,40 @@ export const SLIME_CITY_ART = {
     'title-splash': 272640,
   } as Readonly<Record<string, number>>,
   /**
+   * Slime Board reward art (kind_robots#6091), keyed by the canonical bounty
+   * or mission id from progression.ts, plus 'meat' for the Meat currency.
+   * Meat: MEAT-ECONOMY-ROUND-1 slime-meat-currency (ArtImage 280961). Bounty
+   * icons: conductor projects/slime-city/art/SLIME-BOARD-BOUNTIES-ROUND-1.yaml
+   * (Krea2, ArtJobs 78495-78512, ArtImages 281362-281379), each fetched and
+   * contact-sheet reviewed before it is listed here.
+   * Outside SLIME_CITY_ART_COUNT, like the boss portraits.
+   */
+  rewards: {
+    meat: 280961,
+    'street-pack': 280962,
+    // SLIME-BOARD-BOUNTIES-ROUND-1 (2026-11-28 PT contact sheet): 15 kept.
+    // REDO-1 keepers (ArtJobs 78513-78515): daily-entry with its lizard fist,
+    // weekly-crews without a villain-like clown, ever-rival as a grown singer.
+    'daily-entry': 281385,
+    'weekly-crews': 281386,
+    'ever-rival': 281387,
+    'daily-victor': 281363,
+    'daily-summons': 281364,
+    'daily-faction-win': 281365,
+    'daily-alliance-win': 281366,
+    'weekly-faction-wins': 281367,
+    'weekly-alliance-wins': 281368,
+    'weekly-victories': 281369,
+    'weekly-cards': 281371,
+    'ever-first-win': 281372,
+    'ever-three-crews': 281373,
+    'ever-six-crews': 281374,
+    'ever-tower': 281376,
+    'ever-third-star': 281377,
+    'ever-collector': 281378,
+    'ever-regular': 281379,
+  } as Readonly<Record<string, number>>,
+  /**
    * Boss reaction portraits for the Clash versus console, keyed
    * '<crew>/<mood>' (ready, hit, gloat, beaten), from the same ledger.
    * Silas, 2026-11-10 PT: "we should assign some more space for the matchup

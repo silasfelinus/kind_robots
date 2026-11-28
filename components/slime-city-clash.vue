@@ -434,7 +434,7 @@
                 data-testid="clash-restart"
                 :title="
                   rewarded
-                    ? 'A new CPU match for XP and Meat'
+                    ? 'A new CPU match for Meat'
                     : 'Start a new practice match'
                 "
                 :disabled="lab.progressBusy"

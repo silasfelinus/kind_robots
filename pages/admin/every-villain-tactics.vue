@@ -193,7 +193,9 @@
                     class="evt-error-stamp"
                     data-testid="tactics-error-warning"
                     aria-hidden="true"
-                    >{{ store.errorWarning(cell) === 'center' ? 'ERASE' : 'ERROR' }}</span
+                    >{{
+                      store.errorWarning(cell) === 'center' ? 'ERASE' : 'ERROR'
+                    }}</span
                   >
                   <span
                     v-if="store.countdownWarning(cell)"
@@ -1328,9 +1330,9 @@
                 v-else-if="store.draft.encounter === 'mistake-makers'"
                 data-testid="studio-encounter"
               >
-                ONE-HIT MISTAKE MAKERS · Dot Matrix marks a fixed cross.
-                Leave its footprint or erase the center for one AP before
-                the error burst deals one damage.
+                ONE-HIT MISTAKE MAKERS · Dot Matrix marks a fixed cross. Leave
+                its footprint or erase the center for one AP before the error
+                burst deals one damage.
               </small>
               <small
                 v-else-if="store.draft.encounter === 'ninety-seconders'"
@@ -2642,7 +2644,15 @@ function baseCellDescription(cell: Cell) {
       (unit ? '. Occupied by ' + unitName(unit) + '.' : '.')
     )
   if (store.errorWarning(cell))
-    return 'ERROR ' + (store.errorWarning(cell) === 'center' ? 'CENTER' : 'BURST') + ', column ' + (cell.x + 1) + ', row ' + (cell.y + 1) + '. Leave the cross or erase its center for one AP before the next enemy turn.'
+    return (
+      'ERROR ' +
+      (store.errorWarning(cell) === 'center' ? 'CENTER' : 'BURST') +
+      ', column ' +
+      (cell.x + 1) +
+      ', row ' +
+      (cell.y + 1) +
+      '. Leave the cross or erase its center for one AP before the next enemy turn.'
+    )
   if (store.countdownWarning(cell))
     return (
       'COUNTDOWN ' +

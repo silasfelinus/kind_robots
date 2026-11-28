@@ -535,8 +535,12 @@ endTurn(calculation.state)
 assert.deepEqual(calculation.drone.errorTarget, { x: 2, y: 1 })
 assert.equal(calculation.hero.hp, beforeError)
 assert.ok(errorBurstContains(calculation.state, { x: 2, y: 1 }, { x: 2, y: 0 }))
-assert.ok(!errorBurstContains(calculation.state, { x: 2, y: 1 }, { x: 1, y: 0 }))
-assert.ok(!errorBurstContains(calculation.state, { x: 0, y: 0 }, { x: -1, y: 0 }))
+assert.ok(
+  !errorBurstContains(calculation.state, { x: 2, y: 1 }, { x: 1, y: 0 }),
+)
+assert.ok(
+  !errorBurstContains(calculation.state, { x: 0, y: 0 }, { x: -1, y: 0 }),
+)
 const errorSave = createSave({
   slot: 'slot-1',
   perspective: 'hero',
@@ -547,7 +551,11 @@ const errorSave = createSave({
 })
 const errorLoad = loadSave(serializeSave(errorSave))
 assert.ok(errorLoad.ok, errorLoad.ok ? '' : errorLoad.reason)
-assert.deepEqual(errorLoad.save.state.units.find((u) => u.id === calculation.drone.id)?.errorTarget, { x: 2, y: 1 })
+assert.deepEqual(
+  errorLoad.save.state.units.find((u) => u.id === calculation.drone.id)
+    ?.errorTarget,
+  { x: 2, y: 1 },
+)
 endTurn(calculation.state)
 assert.equal(calculation.hero.hp, beforeError - 1)
 assert.equal(calculation.drone.errorTarget, null)
@@ -572,7 +580,10 @@ deadDrone.drone.hp = 0
 assert.ok(mistakePlan(deadDrone.state, deadDrone.drone))
 assert.equal(deadDrone.hero.hp, beforeError)
 const forgedError = structuredClone(errorSave)
-forgedError.state.units.find((u) => u.id === 'backdraft')!.errorTarget = { x: 2, y: 1 }
+forgedError.state.units.find((u) => u.id === 'backdraft')!.errorTarget = {
+  x: 2,
+  y: 1,
+}
 const { checksum: _error, ...forgedErrorPayload } = forgedError
 forgedError.checksum = saveChecksum(forgedErrorPayload)
 assert.equal(loadSave(serializeSave(forgedError)).ok, false)

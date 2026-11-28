@@ -68,7 +68,14 @@ export type Unit = Fighter & {
   maxHp: number
   henchmanName?: string
   henchmanType?:
-    'burrow' | 'phase' | 'windup' | 'cinder' | 'hush' | 'drytap' | 'countdown' | 'mistake'
+    | 'burrow'
+    | 'phase'
+    | 'windup'
+    | 'cinder'
+    | 'hush'
+    | 'drytap'
+    | 'countdown'
+    | 'mistake'
   errorTarget?: Cell | null
   countdownMid?: Cell | null
   countdownFinish?: Cell | null
@@ -471,7 +478,14 @@ const LACKEY_CREWS: Partial<
     NonNullable<StageDraft['encounter']>,
     {
       signature: SignaturePowerId
-      type: 'phase' | 'windup' | 'cinder' | 'hush' | 'drytap' | 'countdown' | 'mistake'
+      type:
+        | 'phase'
+        | 'windup'
+        | 'cinder'
+        | 'hush'
+        | 'drytap'
+        | 'countdown'
+        | 'mistake'
       ranks: string[]
     }
   >
@@ -539,8 +553,15 @@ function fieldLackeyCrew(state: TrainingState, stage?: StageDraft) {
     else unit.windupRewinding = false
   })
   if (crew.type === 'mistake') {
-    state.log = species.captain + ' leads the ' + species.name + '. Erase a marked calculation for one AP or leave its error cross before the next enemy turn.'
-    state.events = [species.captain + ': Eureka cannot explain your doodles. I keep them anyway.']
+    state.log =
+      species.captain +
+      ' leads the ' +
+      species.name +
+      '. Erase a marked calculation for one AP or leave its error cross before the next enemy turn.'
+    state.events = [
+      species.captain +
+        ': Eureka cannot explain your doodles. I keep them anyway.',
+    ]
     return
   }
   if (crew.type === 'countdown') {
@@ -2350,9 +2371,16 @@ export function interruptCountdownBell(state: TrainingState): boolean {
 
 /** The footprint is locked at warning time. Walls and off-board tiles
  * never participate, and no extra target is chosen on the resolution turn. */
-export function errorBurstContains(state: TrainingState, center: Cell, point: Cell): boolean {
-  return inside(state.map, point) && !tileAt(state.map, point).wall &&
+export function errorBurstContains(
+  state: TrainingState,
+  center: Cell,
+  point: Cell,
+): boolean {
+  return (
+    inside(state.map, point) &&
+    !tileAt(state.map, point).wall &&
     gridDistance(center, point) <= 1
+  )
 }
 
 export function mistakePlan(state: TrainingState, enemy: Unit): boolean {
@@ -2372,31 +2400,57 @@ export function mistakePlan(state: TrainingState, enemy: Unit): boolean {
       hurtUnit(state, victim, 1)
       recordImpact(state, enemy, victim, true)
     }
-    note(state, aliasFor(enemy) + ' resolves the error burst. ' +
-      (victims.length ? victims.map(aliasFor).join(', ') + ' take one damage.' : 'The cross is empty.'))
+    note(
+      state,
+      aliasFor(enemy) +
+        ' resolves the error burst. ' +
+        (victims.length
+          ? victims.map(aliasFor).join(', ') + ' take one damage.'
+          : 'The cross is empty.'),
+    )
     updateOutcome(state)
     return true
   }
   const reserved = state.units.filter((u) => u.hp > 0 && u.errorTarget)
   const target = heroes
-    .filter((u) => gridDistance(enemy, u) <= 3 &&
-      lineOfSight(state.map, enemy, u) &&
-      !reserved.some((other) => errorBurstContains(state, other.errorTarget!, u)))
-    .sort((a,b) => gridDistance(enemy,a) - gridDistance(enemy,b) || a.id.localeCompare(b.id))[0]
+    .filter(
+      (u) =>
+        gridDistance(enemy, u) <= 3 &&
+        lineOfSight(state.map, enemy, u) &&
+        !reserved.some((other) =>
+          errorBurstContains(state, other.errorTarget!, u),
+        ),
+    )
+    .sort(
+      (a, b) =>
+        gridDistance(enemy, a) - gridDistance(enemy, b) ||
+        a.id.localeCompare(b.id),
+    )[0]
   if (target) {
     enemy.errorTarget = { x: target.x, y: target.y }
-    note(state, aliasFor(enemy) + ' writes an ERROR cross. Erase its center or leave the marked tiles.')
+    note(
+      state,
+      aliasFor(enemy) +
+        ' writes an ERROR cross. Erase its center or leave the marked tiles.',
+    )
   } else if (heroes.length) {
-    const distance = (p: Cell) => Math.min(...heroes.map((u) => gridDistance(p,u)))
+    const distance = (p: Cell) =>
+      Math.min(...heroes.map((u) => gridDistance(p, u)))
     const move = reachableCells(state.map, state.units, enemy)
-      .filter((p) => !rivalHazardAt(state,p) && !drytapSlickAt(state,p))
-      .sort((a,b) => distance(a)-distance(b) || a.cost-b.cost || a.y-b.y || a.x-b.x)[0]
+      .filter((p) => !rivalHazardAt(state, p) && !drytapSlickAt(state, p))
+      .sort(
+        (a, b) =>
+          distance(a) - distance(b) ||
+          a.cost - b.cost ||
+          a.y - b.y ||
+          a.x - b.x,
+      )[0]
     if (move && distance(move) < distance(enemy)) {
       enemy.x = move.x
       enemy.y = move.y
       enemy.ap -= move.cost
       enemy.moved = true
-      triggerReactions(state,enemy)
+      triggerReactions(state, enemy)
     }
   }
   enemy.ap = 0
@@ -2406,10 +2460,16 @@ export function mistakePlan(state: TrainingState, enemy: Unit): boolean {
 export function errorCalculationTarget(state: TrainingState): Unit | undefined {
   const ally = selectedUnit(state)
   if (state.phase !== 'active' || !ally || ally.ap < 1) return undefined
-  return state.units.filter((u) => u.hp > 0 && u.henchmanType === 'mistake' &&
-    u.errorTarget && gridDistance(ally,u.errorTarget) <= 1 &&
-    !tileAt(state.map,u.errorTarget).wall
-  ).sort((a,b) => a.id.localeCompare(b.id))[0]
+  return state.units
+    .filter(
+      (u) =>
+        u.hp > 0 &&
+        u.henchmanType === 'mistake' &&
+        u.errorTarget &&
+        gridDistance(ally, u.errorTarget) <= 1 &&
+        !tileAt(state.map, u.errorTarget).wall,
+    )
+    .sort((a, b) => a.id.localeCompare(b.id))[0]
 }
 
 export function eraseErrorCalculation(state: TrainingState): boolean {

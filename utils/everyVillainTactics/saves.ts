@@ -702,9 +702,11 @@ function validateSave(save: EvtSave, migrated: boolean): LoadResult {
       unit.errorTarget !== undefined &&
       (unit.henchmanType !== 'mistake' ||
         (unit.errorTarget !== null &&
-          !(Number.isInteger(unit.errorTarget.x) &&
+          !(
+            Number.isInteger(unit.errorTarget.x) &&
             Number.isInteger(unit.errorTarget.y) &&
-            inside(state.map, unit.errorTarget))))
+            inside(state.map, unit.errorTarget)
+          )))
     )
       return reject(unit.id + ' error calculation is invalid.')
     if (

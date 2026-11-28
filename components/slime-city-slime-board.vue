@@ -92,13 +92,44 @@
       role="tabpanel"
       :aria-label="activeTab.label + ' bounties'"
     >
-      <p class="sb-reset" data-testid="slime-board-reset">
+      <div class="sb-reset" data-testid="slime-board-reset">
         <span>{{ activeTab.overline }}</span>
+        <button
+          v-if="paidCount"
+          type="button"
+          class="sb-paid-toggle"
+          :aria-pressed="lab.showPaidBounties"
+          data-testid="slime-board-show-paid"
+          @click="lab.setShowPaid(!lab.showPaidBounties)"
+        >
+          {{ lab.showPaidBounties ? 'HIDE PAID' : 'SHOW PAID · ' + paidCount }}
+        </button>
         <b>{{ resetLabel }}</b>
-      </p>
-      <ul class="sb-grid" :class="'sb-grid-' + lab.boardTab">
+      </div>
+      <div
+        v-if="!visibleQuests.length"
+        class="sb-all-paid"
+        data-testid="slime-board-all-paid"
+      >
+        <SlimeCityMeatIcon class="sb-all-paid-meat" />
+        <strong>ALL PAID</strong>
+        <p>
+          {{
+            lab.boardTab === 'evergreen'
+              ? 'Every mission is done. The Pit salutes you.'
+              : 'Fresh bounties at reset.'
+          }}
+        </p>
+      </div>
+      <TransitionGroup
+        v-else
+        tag="ul"
+        name="sb-tile"
+        class="sb-grid"
+        :class="'sb-grid-' + lab.boardTab"
+      >
         <li
-          v-for="(quest, index) in activeQuests"
+          v-for="quest in visibleQuests"
           :key="quest.id"
           class="sb-tile"
           :class="{
@@ -106,7 +137,7 @@
             'is-claimed': quest.claimed,
             'is-just-claimed': justClaimed === quest.id,
           }"
-          :style="{ '--sb-hue': tileHue(index) }"
+          :style="{ '--sb-hue': tileHue(quest.id) }"
           :data-testid="'slime-bounty-' + quest.id"
           :data-state="
             quest.claimed ? 'claimed' : quest.ready ? 'ready' : 'progress'
@@ -129,12 +160,37 @@
             <div
               class="sb-progress"
               role="progressbar"
-              :aria-label="quest.title + ' progress'"
+              :aria-label="
+                quest.title +
+                ': ' +
+                Math.min(quest.value, quest.target) +
+                ' of ' +
+                quest.target +
+                ' ' +
+                bountyUnit(quest.metric, quest.target).toLowerCase()
+              "
               :aria-valuenow="Math.min(quest.value, quest.target)"
               aria-valuemin="0"
               :aria-valuemax="quest.target"
+              :data-testid="'slime-bounty-count-' + quest.id"
             >
-              <i
+              <p class="sb-count">
+                <b>{{ Math.min(quest.value, quest.target) }}</b
+                ><small>/{{ quest.target }}</small>
+                <span>{{ bountyUnit(quest.metric, quest.target) }}</span>
+              </p>
+              <span
+                v-if="quest.target <= PIP_LIMIT"
+                class="sb-pips"
+                aria-hidden="true"
+              >
+                <i
+                  v-for="pip in quest.target"
+                  :key="pip"
+                  :class="{ on: pip <= quest.value }"
+                ></i>
+              </span>
+              <i v-else class="sb-bar" aria-hidden="true"
                 ><em
                   :style="{
                     width:
@@ -144,11 +200,6 @@
                   }"
                 ></em
               ></i>
-              <span
-                >{{ Math.min(quest.value, quest.target) }}/{{
-                  quest.target
-                }}</span
-              >
             </div>
           </div>
           <button
@@ -173,7 +224,7 @@
             <SlimeCityMeatIcon class="sb-reward-meat" />{{ quest.meat }}
           </span>
         </li>
-      </ul>
+      </TransitionGroup>
     </div>
 
     <div
@@ -278,9 +329,12 @@ import { useSlimeCitySoundStore } from '~/stores/slimeCitySound'
 import { slimeArtId } from '~/utils/slimeCity/artManifest'
 import { cardById } from '~/utils/slimeCity/prototypes'
 import {
+  bountyUnit,
   msUntilReset,
   PACK_DUPLICATE_REFUND,
 } from '~/utils/slimeCity/progression'
+
+const PIP_LIMIT = 6
 
 type BoardTab = 'daily' | 'weekly' | 'evergreen' | 'packs'
 
@@ -305,6 +359,7 @@ let clock: ReturnType<typeof setInterval> | null = null
 let timers: ReturnType<typeof setTimeout>[] = []
 
 onMounted(() => {
+  lab.hydrateShowPaid()
   clock = setInterval(() => (now.value = new Date()), 30_000)
 })
 onUnmounted(() => {
@@ -374,6 +429,27 @@ const activeQuests = computed(() =>
       ? lab.evergreenList
       : daily.value,
 )
+const paidCount = computed(
+  () => activeQuests.value.filter((quest) => quest.claimed).length,
+)
+/** Claimable first, then closest to done; paid ones only when asked for. */
+const visibleQuests = computed(() =>
+  activeQuests.value
+    .filter(
+      (quest) =>
+        !quest.claimed ||
+        lab.showPaidBounties ||
+        justClaimed.value === quest.id,
+    )
+    .map((quest, order) => ({ quest, order }))
+    .sort(
+      (a, b) =>
+        Number(b.quest.ready) - Number(a.quest.ready) ||
+        Number(a.quest.claimed) - Number(b.quest.claimed) ||
+        a.order - b.order,
+    )
+    .map(({ quest }) => quest),
+)
 
 function selectTab(id: BoardTab): void {
   if (lab.boardTab !== id) sound.cue('select')
@@ -419,8 +495,10 @@ const statusLine = computed(() => {
 })
 
 const HUES = [96, 280, 190, 30, 330, 150, 220, 50]
-function tileHue(index: number): number {
-  return HUES[index % HUES.length]!
+/** Each bounty keeps its colour wherever sorting puts its tile. */
+function tileHue(id: string): number {
+  const at = activeQuests.value.findIndex((quest) => quest.id === id)
+  return HUES[Math.max(0, at) % HUES.length]!
 }
 
 async function claim(id: string, event: MouseEvent): Promise<void> {
@@ -455,7 +533,7 @@ async function claim(id: string, event: MouseEvent): Promise<void> {
     setTimeout(() => (walletBump.value = true), lab.reducedMotion ? 0 : 650),
     setTimeout(() => (walletBump.value = false), 1100),
     setTimeout(() => (burst.value = null), 1000),
-    setTimeout(() => (justClaimed.value = ''), 1400),
+    setTimeout(() => (justClaimed.value = ''), 1700),
   )
   timers = timers.slice(-8)
 }
@@ -524,7 +602,7 @@ async function buyPack(): Promise<void> {
   color: #c8ff78;
 }
 .sb-level i,
-.sb-progress i {
+.sb-bar {
   display: block;
   height: 0.45rem;
   border-radius: 999px;
@@ -532,7 +610,7 @@ async function buyPack(): Promise<void> {
   overflow: hidden;
 }
 .sb-level em,
-.sb-progress em {
+.sb-bar em {
   display: block;
   height: 100%;
   border-radius: inherit;
@@ -644,7 +722,8 @@ async function buyPack(): Promise<void> {
 .sb-reset {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
+  flex-wrap: wrap;
   gap: 0.5rem;
   margin: 0 0 0.55rem;
   font-size: 0.66rem;
@@ -653,7 +732,61 @@ async function buyPack(): Promise<void> {
   color: #a9a3c7;
 }
 .sb-reset b {
+  margin-left: auto;
   color: #ffe08a;
+}
+.sb-paid-toggle {
+  min-height: 2rem;
+  padding: 0.2rem 0.75rem;
+  border: 1px solid #ffffff33;
+  border-radius: 999px;
+  background: #00000055;
+  color: #d8d2f0;
+  font-size: 0.62rem;
+  font-weight: 950;
+  letter-spacing: 0.14em;
+}
+.sb-paid-toggle[aria-pressed='true'] {
+  border-color: #ff3b6b;
+  color: #ff9ab2;
+}
+.sb-all-paid {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.4rem;
+  min-height: 60%;
+  text-align: center;
+}
+.sb-all-paid-meat {
+  width: 5rem;
+  height: 5rem;
+  animation: sb-stamp 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+.sb-all-paid strong {
+  font-size: clamp(1.6rem, 5cqw, 3rem);
+  font-weight: 1000;
+  font-style: italic;
+  color: #c8ff78;
+  letter-spacing: -0.02em;
+}
+.sb-all-paid p {
+  margin: 0;
+  color: #cfc9e8;
+  font-size: 0.85rem;
+}
+.sb-tile-move {
+  transition: transform 0.35s ease;
+}
+.sb-tile-leave-active {
+  position: absolute;
+  transition:
+    opacity 0.35s ease,
+    transform 0.35s ease;
+}
+.sb-tile-leave-to {
+  opacity: 0;
+  transform: scale(0.85) translateY(-12px);
 }
 .sb-grid {
   display: grid;
@@ -747,18 +880,57 @@ async function buyPack(): Promise<void> {
   color: #cfc9e8;
 }
 .sb-progress {
+  display: grid;
+  gap: 0.3rem;
+}
+.sb-count {
   display: flex;
-  align-items: center;
-  gap: 0.4rem;
-}
-.sb-progress i {
-  flex: 1;
-}
-.sb-progress span {
-  font-size: 0.68rem;
-  font-weight: 900;
-  color: #e8e3ff;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 0.1rem;
+  margin: 0;
+  line-height: 1;
   font-variant-numeric: tabular-nums;
+}
+.sb-count b {
+  font-size: 1.6rem;
+  font-weight: 1000;
+  color: #fff;
+}
+.sb-count small {
+  font-size: 1rem;
+  font-weight: 900;
+  color: #a9a3c7;
+}
+.sb-count span {
+  margin-left: 0.35rem;
+  font-size: 0.62rem;
+  font-weight: 950;
+  letter-spacing: 0.12em;
+  color: hsl(var(--sb-hue) 85% 72%);
+}
+.sb-tile.is-ready .sb-count b {
+  color: #c8ff78;
+}
+.sb-pips {
+  display: flex;
+  gap: 0.25rem;
+}
+.sb-pips i {
+  flex: 1;
+  max-width: 2.4rem;
+  height: 0.55rem;
+  border-radius: 999px;
+  background: #ffffff1c;
+  box-shadow: inset 0 0 0 1px #ffffff22;
+  transition: background 0.4s;
+}
+.sb-pips i.on {
+  background: linear-gradient(90deg, #7dff3c, #e6ff6e);
+  box-shadow: 0 0 6px #7dff3c88;
+}
+.sb-tile.is-ready .sb-pips i.on {
+  background: linear-gradient(90deg, #ffe45c, #c8ff78);
 }
 .sb-reward,
 .sb-claim {
@@ -827,7 +999,7 @@ async function buyPack(): Promise<void> {
 .sb-tile.is-ready .sb-icon {
   border-color: #c8ff78;
 }
-.sb-tile.is-ready .sb-progress em {
+.sb-tile.is-ready .sb-bar em {
   background: linear-gradient(90deg, #ffe45c, #c8ff78);
 }
 .sb-tile.is-claimed {
@@ -1079,7 +1251,7 @@ async function buyPack(): Promise<void> {
   }
   .sb-icon {
     grid-row: auto;
-    width: min(100%, calc((100cqh - 2.4rem) / var(--sb-rows) - 10.5rem));
+    width: min(100%, calc((100cqh - 2.6rem) / var(--sb-rows) - 12.5rem));
     min-width: 5.5rem;
     border-radius: 1rem;
   }
@@ -1092,6 +1264,10 @@ async function buyPack(): Promise<void> {
   }
   .sb-progress {
     width: 100%;
+  }
+  .sb-count,
+  .sb-pips {
+    justify-content: center;
   }
   .sb-reward,
   .sb-claim {

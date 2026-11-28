@@ -32,6 +32,7 @@ import {
   nextLevelMeat,
   restoreEarned,
   msUntilReset,
+  bountyUnit,
   PACK_COST,
   PACK_SIZE,
   PACK_DUPLICATE_REFUND,
@@ -587,6 +588,32 @@ assert.deepEqual(
   assert.doesNotMatch(slimeBoard, /\bXP\b|\.xp\b/)
   assert.doesNotMatch(slimeBoard, /<svg/)
   assert.equal(slimeArtId('rewards', 'meat'), 280961)
+  // Silas, 2026-11-28 PT: "if we need 5 faction wins ... it should show how
+  // close they are x/5. Same for playing x different factions, playing x
+  // cards, etc." Every bounty names what it counts.
+  for (const quest of [...CHALLENGES, ...EVERGREEN_MISSIONS])
+    assert.ok(bountyUnit(quest.metric, quest.target).length > 2, quest.id)
+  assert.equal(bountyUnit('factionWins', 3), 'FACTION WINS')
+  assert.equal(bountyUnit('factionWins', 1), 'FACTION WIN')
+  assert.equal(bountyUnit('crews', 3), 'DIFFERENT CREWS')
+  assert.equal(bountyUnit('plays', 24), 'CARDS PLAYED')
+  assert.match(
+    slimeBoard,
+    /\{\{ bountyUnit\(quest\.metric, quest\.target\) \}\}/,
+  )
+  assert.match(slimeBoard, /<small>\/\{\{ quest\.target \}\}<\/small>/)
+  // "I should be able to auto hide quests that have been earned": paid
+  // bounties are hidden by default, with a SHOW PAID toggle saved per device.
+  assert.match(
+    slimeBoard,
+    /!quest\.claimed \|\|\s+lab\.showPaidBounties \|\|\s+justClaimed\.value === quest\.id/,
+  )
+  assert.match(slimeBoard, /data-testid="slime-board-show-paid"/)
+  assert.match(slimeBoard, /data-testid="slime-board-all-paid"/)
+  assert.match(slimeBoard, /v-for="quest in visibleQuests"/)
+  const store = readFileSync('stores/slimeCity.ts', 'utf8')
+  assert.match(store, /const showPaidBounties = ref\(false\)/)
+  assert.match(store, /writeShowPaidPreference\(on\)/)
   for (const quest of [...CHALLENGES, ...EVERGREEN_MISSIONS])
     assert.ok(
       slimeArtId('rewards', quest.id),

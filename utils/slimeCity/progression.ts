@@ -431,6 +431,38 @@ export function nextLevelMeat(earned: number): number {
   const level = levelFor(earned)
   return level * level * 100
 }
+/**
+ * What a bounty counts, as the Slime Board shows it: "3/5 FACTION WINS".
+ * Silas, 2026-11-28 PT: "if we need 5 faction wins, for example, it should
+ * show how close they are x/5."
+ */
+const METRIC_UNITS: Record<
+  ChallengeMetric | EvergreenMetric,
+  readonly [string, string]
+> = {
+  battles: ['MATCH', 'MATCHES'],
+  wins: ['WIN', 'WINS'],
+  blackoutWins: ['CLASH WIN', 'CLASH WINS'],
+  factionWins: ['FACTION WIN', 'FACTION WINS'],
+  allianceWins: ['ALLIANCE WIN', 'ALLIANCE WINS'],
+  creatures: ['CREATURE', 'CREATURES'],
+  plays: ['CARD PLAYED', 'CARDS PLAYED'],
+  crews: ['CREW', 'DIFFERENT CREWS'],
+  fights: ['FIGHT', 'FIGHTS'],
+  crewWins: ['CREW', 'CREWS WON WITH'],
+  rivalWins: ['RIVAL WIN', 'RIVAL WINS'],
+  towerWins: ['TOWER WIN', 'TOWER WINS'],
+  topLevel: ['LEVEL', 'TOP LEVEL'],
+  unlocked: ['CARD UNLOCKED', 'CARDS UNLOCKED'],
+}
+/** The unit under a bounty's x/target counter, e.g. "FACTION WINS". */
+export function bountyUnit(
+  metric: ChallengeMetric | EvergreenMetric,
+  target: number,
+): string {
+  const [one, many] = METRIC_UNITS[metric]
+  return target === 1 ? one : many
+}
 /** Lifetime Meat at which the current level started. */
 export function levelFloorMeat(earned: number): number {
   const level = levelFor(earned)

@@ -7,11 +7,13 @@ import {
   readHighContrastPreference,
   readLargeTextPreference,
   readReducedMotionPreference,
+  readShowPaidPreference,
   writeClashFormatPreference,
   writeClashSpeedPreference,
   writeHighContrastPreference,
   writeLargeTextPreference,
   writeReducedMotionPreference,
+  writeShowPaidPreference,
 } from './helpers/slimeCityClashPreference'
 import { BASE_CARD_IDS } from '~/utils/slimeCity/baseCollection'
 import { defineStore } from 'pinia'
@@ -393,6 +395,19 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
   const collectionPane = ref<'deck' | 'gallery'>('gallery')
   /** Which Slime Board pane is open: one bounty period, or the pack shop. */
   const boardTab = ref<'daily' | 'weekly' | 'evergreen' | 'packs'>('daily')
+  /**
+   * Silas, 2026-11-28 PT: "I should be able to auto hide quests that have
+   * been earned." Paid bounties are hidden by default; this device can opt
+   * to show them.
+   */
+  const showPaidBounties = ref(false)
+  function hydrateShowPaid(): void {
+    showPaidBounties.value = readShowPaidPreference()
+  }
+  function setShowPaid(on: boolean): void {
+    showPaidBounties.value = on
+    writeShowPaidPreference(on)
+  }
   const packAffordable = computed(
     () => progressLoaded.value && canBuyPack(progress.value),
   )
@@ -3153,6 +3168,9 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     levelFloor,
     lastClaim,
     boardTab,
+    showPaidBounties,
+    hydrateShowPaid,
+    setShowPaid,
     collectionPane,
     packAffordable,
     packPrice,

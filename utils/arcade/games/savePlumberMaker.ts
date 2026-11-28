@@ -500,7 +500,9 @@ export function makerMirrorStamp(stamp: MakerStamp): MakerStamp {
   return {
     width: stamp.width,
     height: stamp.height,
-    rows: stamp.rows.map((row) => [...row].reverse().map(mirroredTile).join('')),
+    rows: stamp.rows.map((row) =>
+      [...row].reverse().map(mirroredTile).join(''),
+    ),
   }
 }
 

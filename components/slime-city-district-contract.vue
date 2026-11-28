@@ -47,8 +47,8 @@
         {{ describeTerms(lab.campaignLegacy.echo.terms) }}
       </p>
       <small
-        >Replayable if lost. This local story fight awards no account XP, Meat,
-        or card packs.</small
+        >Replayable if lost. This local story fight awards no account Meat or
+        card packs.</small
       >
     </div>
   </article>

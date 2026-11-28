@@ -46,8 +46,14 @@ import {
   CAST_PORTRAITS,
   ROOM_BACKDROPS,
   STAGE_MARKS,
+  backdropFor,
+  figureFor,
   portraitFor,
 } from '../monstrique/stageArt'
+import {
+  CHAPTER_TWO_ROOMS,
+  CHAPTER_TWO_ROOM_IDS,
+} from '../monstressConvention/chapterTwo'
 
 const styles = Object.keys(ART_STYLES) as ArtStyleId[]
 const audiences: MonstriqueAudience[] = ['general', 'mature']
@@ -344,15 +350,13 @@ assert.match(
 )
 
 // Main-game standard item 6: every ending has its own painted plate, served
-// as a static general-safe file (ArtImages 270458 and 270459, round
-// monstrique-endings-1) in both editions' endings and on the ending card.
-// The Fifth Hexblade's plate is queued in conductor
-// projects/monstress-convention/art/ENDINGS-R2.yaml (mc-ending-fifth-hexblade);
-// until it is delivered the ending keeps its brief and alt and no src, so the
-// kit shows its image-shaped fallback and the ending card shows no picture.
-// Chapter Two's I Made Five Knives plate is queued the same way in
-// projects/monstress-convention/art/CH2-ENDING-R1.yaml (mc-ending-five-knives).
-const PLATES_QUEUED = new Set(['fifth-hexblade', 'five-knives'])
+// as a static general-safe file in both editions' endings and on the ending
+// card. lead-earned is the round monstrique-endings-2 repaint with the
+// canonical faces (ArtImage 281122); fifth-hexblade is 281121 from the same
+// round; Chapter Two's five-knives is 281136 (round monstrique-ch2-ending-1).
+// An ending added later keeps its brief and alt and no src until its queued
+// plate is delivered, so the kit shows its image-shaped fallback.
+const PLATES_QUEUED = new Set<string>(['real-laguna'])
 for (const spec of [MONSTRESS_CONVENTION, MONSTRIQUE_GENERAL_SPEC])
   for (const ending of spec.endings) {
     const src = ending.art?.src
@@ -370,6 +374,19 @@ for (const spec of [MONSTRESS_CONVENTION, MONSTRIQUE_GENERAL_SPEC])
     )
     assert.ok((ending.art?.alt ?? '').length > 20, ending.id + ' alt text')
   }
+for (const spec of [MONSTRESS_CONVENTION, MONSTRIQUE_GENERAL_SPEC])
+  for (const id of ['lead-earned', 'fifth-hexblade', 'five-knives']) {
+    const ending = spec.endings.find((entry) => entry.id === id)
+    assert.equal(
+      ending?.art?.src,
+      '/monstress-convention/endings/' + id + '.webp',
+      spec.id + '/' + id + ' shows its delivered plate',
+    )
+  }
+assert.ok(
+  !MONSTRESS_CONVENTION.endings.some((ending) => ending.id === 'reckless'),
+  'the retired reckless ending stays out of the kit',
+)
 assert.match(
   repoFile('components/monstress-convention/monstress-convention-scene.vue'),
   /data-testid="monstrique-ending-plate"[\s\S]*?:src="endingPlate\.src"/,
@@ -382,17 +399,28 @@ assert.match(
 
 // t-017: Chapter 1 painted rooms and cut-out cast (round CH1-CAST-AND-MOTEL-R1,
 // ArtImages 280900-280911, all general-safe) replace the vector stage art;
-// SVG survives only as the missing-art fallback.
+// SVG survives only as the missing-art fallback. t-022: Chapter 2's six
+// rooms, Francesca, Clem and Dee Dee (round CH2-BEACH-HEX-R1, ArtImages
+// 281126-281135, all general-safe) join them.
+const CHAPTER_ONE_ART = { low: 280900, high: 280911 }
+const CHAPTER_TWO_ART = { low: 281126, high: 281135 }
+const deliveredArt = (id: number) =>
+  (id >= CHAPTER_ONE_ART.low && id <= CHAPTER_ONE_ART.high) ||
+  (id >= CHAPTER_TWO_ART.low && id <= CHAPTER_TWO_ART.high)
 const painted = Object.keys(ROOM_BACKDROPS) as RoomId[]
-assert.deepEqual(painted.sort(), [
-  'balcony',
-  'front-office',
-  'ice-alcove',
-  'investigators-room',
-  'motel-exterior',
-  'neighbor-room',
-  'odette-room',
-])
+assert.deepEqual(
+  painted.sort(),
+  [
+    'balcony',
+    ...CHAPTER_TWO_ROOM_IDS,
+    'front-office',
+    'ice-alcove',
+    'investigators-room',
+    'motel-exterior',
+    'neighbor-room',
+    'odette-room',
+  ].sort(),
+)
 const publicFile = (src: string) =>
   existsSync(new URL('../../public' + src, import.meta.url))
 for (const room of painted) {
@@ -400,7 +428,7 @@ for (const room of painted) {
   assert.match(art.src, /^\/monstress-convention\/rooms\/[a-z0-9-]+\.webp$/)
   assert.ok(publicFile(art.src), art.src + ' is committed')
   assert.ok(art.alt.length > 40, room + ' backdrop alt text')
-  assert.ok(art.artImageId >= 280905 && art.artImageId <= 280911)
+  assert.ok(deliveredArt(art.artImageId), room + ' backdrop is delivered art')
   for (const audience of audiences)
     for (const hotspot of roomForAudience(room, audience).hotspots) {
       assert.ok(
@@ -420,7 +448,7 @@ for (const [id, figure] of Object.entries(CAST_FIGURES)) {
   assert.match(figure.src, /^\/monstress-convention\/cast\/[a-z]+\.webp$/)
   assert.ok(publicFile(figure.src), figure.src + ' is committed')
   assert.ok(figure.alt.length > 30, id + ' figure alt text')
-  assert.ok(figure.artImageId >= 280900 && figure.artImageId <= 280904)
+  assert.ok(deliveredArt(figure.artImageId), id + ' figure is delivered art')
   assert.ok(figure.width > 0 && figure.height > figure.width)
   assert.ok(
     CHARACTER_MODELS[id as keyof typeof CHARACTER_MODELS].hotspots.some(
@@ -430,6 +458,63 @@ for (const [id, figure] of Object.entries(CAST_FIGURES)) {
   )
 }
 assert.ok(!CAST_FIGURES.iris && !CAST_FIGURES.norb && !CAST_FIGURES.cleo)
+
+// Chapter Two stage art: every room painted, each prop pip on its painted
+// prop, the three witnesses standing on marks, the same files in both
+// editions (the general edition only hides hotspots, never swaps art).
+const chapterTwoProps: Record<string, [number, number]> = {
+  'reel-can': [85, 56],
+  'sleeve-case': [72, 34],
+  'invoice-spike': [36, 42],
+  'five-blueprint': [27, 22],
+  'knife-case': [37, 58],
+}
+for (const room of CHAPTER_TWO_ROOM_IDS) {
+  const art = backdropFor(room)
+  assert.ok(art, room + ' is painted')
+  assert.equal(art.src, '/monstress-convention/rooms/' + room + '.webp')
+  assert.ok(art.artImageId >= 281126 && art.artImageId <= 281131)
+  for (const hotspot of CHAPTER_TWO_ROOMS[room].hotspots) {
+    const prop = chapterTwoProps[hotspot.id]
+    if (prop) assert.deepEqual([hotspot.x, hotspot.y], prop, hotspot.id)
+  }
+  const general = roomForAudience(room, 'general').hotspots.map((h) => h.id)
+  const mature = roomForAudience(room, 'mature').hotspots.map((h) => h.id)
+  assert.ok(
+    general.every((id) => mature.includes(id)),
+    room + ' editions',
+  )
+}
+assert.ok(
+  !roomForAudience('drive-in', 'general').hotspots.some(
+    (hotspot) => hotspot.id === 'convertible',
+  ),
+  'the back-seat convertible stays mature-only',
+)
+for (const id of ['francesca', 'clem', 'deedee'] as const) {
+  const figure = figureFor(id)
+  assert.ok(figure, id + ' stands on stage as a cut-out')
+  assert.equal(figure.src, '/monstress-convention/cast/' + id + '.webp')
+  assert.ok(STAGE_MARKS[id], id + ' has a mark')
+  assert.ok(
+    CHARACTER_MODELS[id].general,
+    id + ' appears in the general edition',
+  )
+  assert.ok(portraitFor(id)?.src.endsWith(id + '-neutral.webp'))
+}
+assert.equal(
+  portraitFor('francesca', 'smirk')?.src.endsWith('francesca-laughing.webp'),
+  true,
+)
+assert.equal(
+  portraitFor('francesca', 'recoil')?.src.endsWith('francesca-annoyed.webp'),
+  true,
+)
+assert.equal(
+  portraitFor('francesca', 'wistful')?.src.endsWith('francesca-rueful.webp'),
+  true,
+)
+assert.match(scene, /return 'wistful'/)
 for (const [id, set] of Object.entries(CAST_PORTRAITS)) {
   assert.ok(set.neutral, id + ' has a neutral portrait')
   for (const portrait of Object.values(set)) {

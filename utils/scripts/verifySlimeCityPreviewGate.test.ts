@@ -54,9 +54,11 @@ assert.match(
 
 // The header shows LOCAL PLAY with neutral copy instead of SIGN IN.
 assert.match(page, /lab\.accountPreviewOnly\s+\? 'LOCAL PLAY'/)
+const slimeBoard = readFileSync('components/slime-city-slime-board.vue', 'utf8')
 assert.match(
-  page,
-  /v-if="lab\.progressNotice"\s+class="sc-progress-alert"\s+role="status"/,
+  slimeBoard,
+  /if \(lab\.progressNotice\) return lab\.progressNotice/,
 )
+assert.match(slimeBoard, /:role="lab\.progressError \? 'alert' : 'status'"/)
 
 console.log('slime city preview gate checks passed')

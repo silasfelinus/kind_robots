@@ -5,8 +5,9 @@ import { useAchievementStore } from '~/stores/achievementStore'
 import { useUserStore } from '~/stores/userStore'
 import { performFetch } from '~/stores/utils'
 import {
-  beginChapterTwo,
+  beginNextChapter,
   newCase,
+  newChapterThree,
   newChapterTwo,
   monstrexxKitId,
   performAction,
@@ -18,6 +19,7 @@ import {
   type RoomId,
 } from '~/utils/monstressConvention/prologue'
 import { travelRoute } from '~/utils/monstressConvention/navigation'
+import { sideKeepsakes } from '~/utils/monstressConvention/romance'
 import {
   achievementsFor,
   MONSTRIQUE_ENDINGS,
@@ -33,6 +35,7 @@ import {
   type CaseRun,
 } from '~/utils/monstressConvention/runHistory'
 import { CHAPTER_TWO_OPENERS } from '~/utils/monstressConvention/chapterTwo'
+import { CHAPTER_THREE_OPENERS } from '~/utils/monstressConvention/chapterThree'
 
 export const useMonstressConventionStore = defineStore(
   'monstressConvention',
@@ -58,6 +61,9 @@ export const useMonstressConventionStore = defineStore(
     )
     const chapterTwoUnlocked = computed(() =>
       runs.value.some((run) => CHAPTER_TWO_OPENERS.includes(run.ending)),
+    )
+    const chapterThreeUnlocked = computed(() =>
+      runs.value.some((run) => CHAPTER_THREE_OPENERS.includes(run.ending)),
     )
     const saveKey = computed(
       () => 'kr-monstress-case-v2-' + (user.user?.id ?? 'guest'),
@@ -172,6 +178,14 @@ export const useMonstressConventionStore = defineStore(
         kit.unlock('moments', 'scratched-sleeve')
       if (next.flags.includes('chapter-two-filed'))
         kit.unlock('moments', 'francesca-confesses')
+      if (next.flags.includes('records-hosed'))
+        kit.unlock('moments', 'hosed-gold')
+      if (next.evidence.includes('pawned-hexblade'))
+        kit.unlock('moments', 'number-three')
+      if (next.flags.includes('chapter-three-filed'))
+        kit.unlock('moments', 'not-laguna')
+      for (const keepsake of sideKeepsakes(next, 'mature'))
+        kit.unlock('moments', keepsake)
       if (next.ending) kit.unlock('endings', next.ending)
       if (next.ending && !prev.ending)
         storeRuns(
@@ -220,7 +234,7 @@ export const useMonstressConventionStore = defineStore(
 
     function continueChapter(): void {
       if (!authorized.value) return
-      const result = beginChapterTwo(state.value)
+      const result = beginNextChapter(state.value)
       if (result.changed) commit(result.state)
       else feedback.value = result.line
     }
@@ -232,13 +246,23 @@ export const useMonstressConventionStore = defineStore(
       opened.value = true
     }
 
+    function beginChapterThreeCase(): void {
+      if (!authorized.value || !chapterThreeUnlocked.value) return
+      commit(newChapterThree(nextCaseSeed(runs.value)))
+      activeCutscene.value = null
+      opened.value = true
+    }
+
     function finishCutscene(): void {
       activeCutscene.value = null
     }
 
     function takeAction(action: CaseAction): void {
       if (!authorized.value) return
-      const result = performAction(state.value, action)
+      const result = performAction(state.value, {
+        ...action,
+        romance: kit.settings.romance !== 'off',
+      })
       if (result.changed) commit(result.state)
       else feedback.value = result.line
     }
@@ -279,8 +303,10 @@ export const useMonstressConventionStore = defineStore(
       load,
       begin,
       chapterTwoUnlocked,
+      chapterThreeUnlocked,
       continueChapter,
       beginChapterTwoCase,
+      beginChapterThreeCase,
       forgetCase,
       takeAction,
       move,

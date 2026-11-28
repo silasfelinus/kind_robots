@@ -1657,7 +1657,7 @@ export const MODE_GUIDES: Record<ModeId, ModeGuide> = {
       'Local prototype: the CPU sees where fighters stand but not hidden identities or your trap.',
       'Initiative alternates (you, CPU, CPU, you …): on even rounds the CPU has already played when your turn starts.',
       'Newly summoned creatures can march at once but strike from the next round (AMBUSH strikes at once).',
-      'Nothing is saved in practice matches: only rewarded CPU battles pay XP and Meat.',
+      'Nothing is saved in practice matches: only rewarded CPU battles pay Meat.',
     ],
   },
   gridiron: {

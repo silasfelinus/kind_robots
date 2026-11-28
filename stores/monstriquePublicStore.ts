@@ -10,8 +10,9 @@ import {
   type MonstriqueAudience,
 } from '~/utils/monstressConvention/edition'
 import {
-  beginChapterTwo,
+  beginNextChapter,
   newCase,
+  newChapterThree,
   newChapterTwo,
   restoreCase,
   switchInvestigator,
@@ -21,6 +22,7 @@ import {
   type RoomId,
 } from '~/utils/monstressConvention/prologue'
 import { travelRoute } from '~/utils/monstressConvention/navigation'
+import { sideKeepsakes } from '~/utils/monstressConvention/romance'
 import {
   chooseSync,
   mergeAccountRuns,
@@ -43,6 +45,7 @@ import {
   type CaseRun,
 } from '~/utils/monstressConvention/runHistory'
 import { CHAPTER_TWO_OPENERS } from '~/utils/monstressConvention/chapterTwo'
+import { CHAPTER_THREE_OPENERS } from '~/utils/monstressConvention/chapterThree'
 
 export const useMonstriquePublicStore = defineStore('monstriquePublic', () => {
   const user = useUserStore()
@@ -66,8 +69,11 @@ export const useMonstriquePublicStore = defineStore('monstriquePublic', () => {
   const storageWarning = ref('')
   const activeCutscene = ref<Cutscene | null>(null)
   const matureSplash = ref<{ wide: string; tall: string } | null>(null)
+  /** Mature cutscene panel paths by shot id, from the gated route only. */
+  const matureCutscenePanels = ref<Record<string, string>>({})
   let accessRequest = 0
   let splashRequest = 0
+  let panelRequest = 0
   const accountStatus = ref<'local' | 'checking' | 'synced' | 'offline'>(
     'local',
   )
@@ -109,6 +115,10 @@ export const useMonstriquePublicStore = defineStore('monstriquePublic', () => {
   /** A case file already holds a Chapter One lead, so Chapter Two can open. */
   const chapterTwoUnlocked = computed(() =>
     runs.value.some((run) => CHAPTER_TWO_OPENERS.includes(run.ending)),
+  )
+  /** A case file holds a filed Chapter Two, so Chapter Three can open. */
+  const chapterThreeUnlocked = computed(() =>
+    runs.value.some((run) => CHAPTER_THREE_OPENERS.includes(run.ending)),
   )
   const currentLine = computed(
     () =>
@@ -477,6 +487,14 @@ export const useMonstriquePublicStore = defineStore('monstriquePublic', () => {
       kit.unlock('moments', 'scratched-sleeve')
     if (result.state.flags.includes('chapter-two-filed'))
       kit.unlock('moments', 'francesca-confesses')
+    if (result.state.flags.includes('records-hosed'))
+      kit.unlock('moments', 'hosed-gold')
+    if (result.state.evidence.includes('pawned-hexblade'))
+      kit.unlock('moments', 'number-three')
+    if (result.state.flags.includes('chapter-three-filed'))
+      kit.unlock('moments', 'not-laguna')
+    for (const keepsake of sideKeepsakes(result.state, audience.value))
+      kit.unlock('moments', keepsake)
     if (result.state.ending) kit.unlock('endings', result.state.ending)
     if (result.state.ending && !prev.ending)
       storeRuns(
@@ -540,15 +558,26 @@ export const useMonstriquePublicStore = defineStore('monstriquePublic', () => {
     persist()
   }
 
-  /** Files the Chapter One lead and opens Chapter Two on the same case. */
+  /** Files the chapter just finished and opens the next on the same case. */
   function continueChapter(): void {
-    commit(beginChapterTwo(state.value))
+    commit(beginNextChapter(state.value))
   }
 
   /** Starts Chapter Two fresh, for a player whose case files hold a lead. */
   function beginChapterTwoCase(): void {
     if (!chapterTwoUnlocked.value) return
     const fresh = newChapterTwo(nextCaseSeed(runs.value))
+    if (audience.value === 'mature') matureState.value = fresh
+    else generalState.value = fresh
+    feedback.value = ''
+    activeCutscene.value = null
+    persist()
+  }
+
+  /** Starts Chapter Three fresh, for a player whose case files hold Chapter Two. */
+  function beginChapterThreeCase(): void {
+    if (!chapterThreeUnlocked.value) return
+    const fresh = newChapterThree(nextCaseSeed(runs.value))
     if (audience.value === 'mature') matureState.value = fresh
     else generalState.value = fresh
     feedback.value = ''
@@ -586,8 +615,45 @@ export const useMonstriquePublicStore = defineStore('monstriquePublic', () => {
     }
   }
 
+  /**
+   * The mature-edition cutscene panels. Like the splash, they come only from
+   * the server-gated route for a verified adult opt-in session, are never
+   * static files, and are cleared for anyone else.
+   */
+  async function loadCutscenePanels(): Promise<void> {
+    const sequence = ++panelRequest
+    const token = user.token
+    if (
+      !token ||
+      !user.isLoggedIn ||
+      !user.showMature ||
+      user.isMaturityRestricted
+    ) {
+      matureCutscenePanels.value = {}
+      return
+    }
+    try {
+      const result = await performFetch<{ panels: Record<string, string> }>(
+        '/api/monstrique/cutscene-panels',
+        {},
+        1,
+      )
+      if (sequence !== panelRequest || token !== user.token) return
+      matureCutscenePanels.value =
+        result.success && user.showMature && !user.isMaturityRestricted
+          ? { ...(result.data?.panels ?? {}) }
+          : {}
+    } catch {
+      if (sequence === panelRequest) matureCutscenePanels.value = {}
+    }
+  }
+
   function takeAction(action: CaseAction): void {
-    commit(actionForAudience(state.value, action, audience.value))
+    commit(
+      actionForAudience(state.value, action, audience.value, {
+        romance: kit.settings.romance !== 'off',
+      }),
+    )
   }
 
   function move(room: RoomId): void {
@@ -619,12 +685,16 @@ export const useMonstriquePublicStore = defineStore('monstriquePublic', () => {
     finishCutscene,
     matureSplash,
     loadSplash,
+    matureCutscenePanels,
+    loadCutscenePanels,
     initialize,
     verifyAudience,
     begin,
     chapterTwoUnlocked,
+    chapterThreeUnlocked,
     continueChapter,
     beginChapterTwoCase,
+    beginChapterThreeCase,
     forgetCase,
     takeAction,
     move,

@@ -825,9 +825,7 @@
                   >
                     <span class="cca-case-pick-art">
                       <img
-                        :src="
-                          promArt(incidentArtKey(incident.id)) ?? stageScenery
-                        "
+                        :src="incidentPicture(incident.id) ?? stageScenery"
                         alt=""
                       />
                     </span>
@@ -866,9 +864,7 @@
                 >
                   <div class="cca-incident-scene">
                     <img
-                      :src="
-                        promArt(incidentArtKey(incident.id)) ?? stageScenery
-                      "
+                      :src="incidentPicture(incident.id) ?? stageScenery"
                       :alt="'Scene from ' + incident.site"
                     />
                     <span
@@ -1650,6 +1646,7 @@ import {
 } from '~/utils/cometAcademy/sound'
 import { useOctoberCastArtStore } from '~/stores/octoberCastArtStore'
 import { useRecruitArtStore } from '~/stores/recruitArtStore'
+import { usePromPatrolArtStore } from '~/stores/promPatrolArtStore'
 import { useUserStore } from '~/stores/userStore'
 import { realNightCase } from '~/utils/cometAcademy/nightCases'
 import { expandedMissionFor } from '~/utils/cometAcademy/expandedNightCases'
@@ -1745,6 +1742,7 @@ function onPromSoundVisibility(): void {
 const userStore = useUserStore()
 const octoberArt = useOctoberCastArtStore()
 const recruitArt = useRecruitArtStore()
+const patrolArt = usePromPatrolArtStore()
 const showRelationships = ref(false)
 const selectedSocialId = ref<StudentId>('mina')
 const mapView = ref<CityView>('campus')
@@ -1955,7 +1953,7 @@ function crisisChoices(caseId: string): KrHandChoice[] {
         ? `${friend.name} takes ${other.title} alone.`
         : `${friend.name} takes the other call.`,
       badge: planned && planned !== caseId ? 'Planned' : undefined,
-      image: other ? promArt(incidentArtKey(other.id)) : null,
+      image: other ? incidentPicture(other.id) : null,
       icon: '🔀',
     },
     {
@@ -1998,10 +1996,34 @@ function triadChoices(offer: TriadOffer): KrHandChoice[] {
   }))
 }
 
+function incidentPicture(caseId: string): string | null {
+  if (!store.settings.art) return null
+  return promArt(incidentArtKey(caseId)) ?? patrolArt.imageFor(caseId)
+}
+
+const nightArtCaseIds = computed(() => {
+  if (run.value?.phase === 'dispatch')
+    return store.incidents.map((incident) => incident.id)
+  if (run.value?.phase === 'debrief')
+    return run.value.reports.map((report) => report.caseId)
+  return []
+})
+watch(
+  [() => userStore.isAdmin, () => store.settings.art, nightArtCaseIds],
+  ([isAdmin, artEnabled, caseIds]) => {
+    if (isAdmin && artEnabled) void patrolArt.loadFor(caseIds)
+  },
+  { immediate: true },
+)
+
 const stageScenery = computed(
   () =>
-    (store.settings.art ? academyStageArt(run.value) : null) ??
-    '/comet-city-academy/academy-stage.svg',
+    (store.settings.art
+      ? (academyStageArt(run.value) ??
+        (nightArtCaseIds.value[0]
+          ? incidentPicture(nightArtCaseIds.value[0])
+          : null))
+      : null) ?? '/comet-city-academy/academy-stage.svg',
 )
 const villainPortrait = computed(() =>
   store.settings.art ? academyVillainArt(run.value) : null,

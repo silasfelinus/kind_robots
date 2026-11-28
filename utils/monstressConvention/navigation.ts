@@ -131,44 +131,126 @@ export const WALK_AREAS: Record<RoomId, WalkArea> = {
     entry: { x: 12, y: 90 },
   },
   'drive-in': {
-    floor: [{ x: 2, y: 66, w: 96, h: 32 }],
-    blocked: [{ x: 4, y: 66, w: 20, h: 6 }],
+    floor: [
+      { x: 4, y: 74, w: 84, h: 24 },
+      { x: 22, y: 66, w: 52, h: 10 },
+      { x: 64, y: 60, w: 12, h: 8 },
+    ],
+    blocked: [{ x: 22, y: 64, w: 14, h: 9 }],
     entry: { x: 50, y: 94 },
     entries: {
       'city-map': { x: 50, y: 94 },
-      'projection-booth': { x: 88, y: 72 },
-      'snack-bar': { x: 10, y: 80 },
-      'starlite-office': { x: 82, y: 90 },
+      'projection-booth': { x: 84, y: 86 },
+      'snack-bar': { x: 8, y: 80 },
+      'starlite-office': { x: 70, y: 63 },
     },
+    depth: { farY: 60, far: 20, nearY: 98, near: 44 },
   },
   'projection-booth': {
-    floor: [{ x: 4, y: 68, w: 92, h: 30 }],
-    blocked: [{ x: 4, y: 68, w: 18, h: 8 }],
-    entry: { x: 88, y: 92 },
+    floor: [{ x: 22, y: 82, w: 52, h: 16 }],
+    blocked: [
+      { x: 60, y: 82, w: 10, h: 8 },
+      { x: 23, y: 92, w: 6, h: 5 },
+    ],
+    entry: { x: 66, y: 95 },
+    depth: { farY: 82, far: 62, nearY: 98, near: 72 },
   },
   'snack-bar': {
-    floor: [{ x: 2, y: 68, w: 96, h: 30 }],
-    blocked: [],
-    entry: { x: 50, y: 94 },
+    floor: [
+      { x: 2, y: 88, w: 96, h: 10 },
+      { x: 68, y: 82, w: 30, h: 16 },
+    ],
+    blocked: [{ x: 54, y: 94, w: 6, h: 4 }],
+    entry: { x: 10, y: 94 },
+    depth: { farY: 82, far: 64, nearY: 98, near: 72 },
   },
   'starlite-office': {
-    floor: [{ x: 2, y: 68, w: 96, h: 30 }],
-    blocked: [{ x: 70, y: 68, w: 22, h: 7 }],
-    entry: { x: 90, y: 92 },
+    floor: [
+      { x: 44, y: 78, w: 26, h: 20 },
+      { x: 22, y: 93, w: 76, h: 5 },
+    ],
+    blocked: [],
+    entry: { x: 56, y: 94 },
+    depth: { farY: 78, far: 58, nearY: 98, near: 70 },
   },
   'science-cinema': {
-    floor: [{ x: 2, y: 68, w: 96, h: 30 }],
-    blocked: [],
-    entry: { x: 14, y: 92 },
+    floor: [
+      { x: 16, y: 78, w: 72, h: 20 },
+      { x: 10, y: 88, w: 88, h: 10 },
+    ],
+    blocked: [{ x: 84, y: 86, w: 7, h: 6 }],
+    entry: { x: 18, y: 92 },
     entries: {
-      'city-map': { x: 14, y: 92 },
-      'francesca-lab': { x: 84, y: 88 },
+      'city-map': { x: 18, y: 92 },
+      'francesca-lab': { x: 80, y: 80 },
     },
+    depth: { farY: 76, far: 52, nearY: 98, near: 68 },
   },
   'francesca-lab': {
+    floor: [{ x: 8, y: 82, w: 86, h: 9 }],
+    blocked: [{ x: 59, y: 88, w: 6, h: 3 }],
+    entry: { x: 88, y: 88 },
+    depth: { farY: 80, far: 40, nearY: 98, near: 48 },
+  },
+  // Chapter Three walks on the vector set until round
+  // monstrique-ch3-brine-bottoms-1 is painted; then refit floors, furniture
+  // and depth to each painting, as Chapter Two did.
+  'brine-bottoms': {
+    floor: [{ x: 2, y: 66, w: 96, h: 32 }],
+    blocked: [{ x: 46, y: 74, w: 12, h: 8 }],
+    entry: { x: 50, y: 94 },
+    entries: {
+      'city-map': { x: 50, y: 94 },
+      'laguna-trailer': { x: 30, y: 70 },
+      'bait-shop': { x: 90, y: 80 },
+      'gator-bait-bar': { x: 8, y: 84 },
+    },
+  },
+  'laguna-trailer': {
     floor: [{ x: 2, y: 68, w: 96, h: 30 }],
-    blocked: [{ x: 30, y: 68, w: 22, h: 6 }],
-    entry: { x: 88, y: 92 },
+    blocked: [{ x: 40, y: 68, w: 22, h: 6 }],
+    entry: { x: 90, y: 92 },
+  },
+  'bait-shop': {
+    floor: [{ x: 2, y: 68, w: 96, h: 30 }],
+    blocked: [{ x: 30, y: 68, w: 30, h: 6 }],
+    entry: { x: 10, y: 92 },
+    entries: {
+      'brine-bottoms': { x: 10, y: 92 },
+      'airboat-dock': { x: 90, y: 88 },
+    },
+  },
+  'airboat-dock': {
+    floor: [{ x: 2, y: 68, w: 70, h: 14 }],
+    blocked: [],
+    entry: { x: 10, y: 76 },
+    entries: {
+      'bait-shop': { x: 10, y: 76 },
+      'crypt-dressing-room': { x: 66, y: 74 },
+    },
+  },
+  'gator-bait-bar': {
+    floor: [{ x: 2, y: 68, w: 96, h: 30 }],
+    blocked: [{ x: 70, y: 68, w: 20, h: 8 }],
+    entry: { x: 50, y: 94 },
+  },
+  'velvet-crypt': {
+    floor: [{ x: 2, y: 70, w: 96, h: 28 }],
+    blocked: [],
+    entry: { x: 30, y: 94 },
+    entries: {
+      'city-map': { x: 30, y: 94 },
+      'crypt-dressing-room': { x: 92, y: 80 },
+    },
+  },
+  'crypt-dressing-room': {
+    floor: [{ x: 2, y: 68, w: 96, h: 30 }],
+    blocked: [{ x: 38, y: 68, w: 24, h: 6 }],
+    entry: { x: 70, y: 92 },
+    entries: {
+      'velvet-crypt': { x: 70, y: 92 },
+      'airboat-dock': { x: 10, y: 80 },
+    },
   },
 }
 

@@ -39,7 +39,6 @@ export interface Challenge {
   metric: ChallengeMetric
   target: number
   meat: number
-  xp: number
 }
 export interface ChallengeWindow {
   key: string
@@ -56,8 +55,16 @@ export interface ChallengeWindow {
 }
 export interface Progression {
   version: 1
+  /** Spendable Meat. Packs spend it; duplicate refunds return some. */
   meat: number
-  xp: number
+  /**
+   * Lifetime Meat earned from fights and bounties, never reduced by spending.
+   * Silas, 2026-11-28 PT (kind_robots#6091): "Just meat. We don't need to
+   * separately give xp. All can be earned with meat." Account level derives
+   * from this. Older saves carried separate XP; restore seeds this from the
+   * larger of their XP and Meat, so no account loses a level or spendable Meat.
+   */
+  earned: number
   wins: number
   losses: number
   draws: number
@@ -104,7 +111,6 @@ export interface EvergreenMission {
   metric: EvergreenMetric
   target: number
   meat: number
-  xp: number
 }
 export const EVERGREEN_MISSIONS: EvergreenMission[] = [
   {
@@ -114,7 +120,6 @@ export const EVERGREEN_MISSIONS: EvergreenMission[] = [
     metric: 'wins',
     target: 1,
     meat: 25,
-    xp: 25,
   },
   {
     id: 'ever-three-crews',
@@ -123,7 +128,6 @@ export const EVERGREEN_MISSIONS: EvergreenMission[] = [
     metric: 'crewWins',
     target: 3,
     meat: 50,
-    xp: 60,
   },
   {
     id: 'ever-six-crews',
@@ -132,7 +136,6 @@ export const EVERGREEN_MISSIONS: EvergreenMission[] = [
     metric: 'crewWins',
     target: TEAMS.length,
     meat: 120,
-    xp: 150,
   },
   {
     id: 'ever-rival',
@@ -141,7 +144,6 @@ export const EVERGREEN_MISSIONS: EvergreenMission[] = [
     metric: 'rivalWins',
     target: 1,
     meat: 40,
-    xp: 50,
   },
   {
     id: 'ever-tower',
@@ -150,7 +152,6 @@ export const EVERGREEN_MISSIONS: EvergreenMission[] = [
     metric: 'towerWins',
     target: 1,
     meat: 60,
-    xp: 75,
   },
   {
     id: 'ever-third-star',
@@ -159,7 +160,6 @@ export const EVERGREEN_MISSIONS: EvergreenMission[] = [
     metric: 'topLevel',
     target: 3,
     meat: 40,
-    xp: 50,
   },
   {
     id: 'ever-collector',
@@ -168,7 +168,6 @@ export const EVERGREEN_MISSIONS: EvergreenMission[] = [
     metric: 'unlocked',
     target: 12,
     meat: 75,
-    xp: 75,
   },
   {
     id: 'ever-regular',
@@ -177,7 +176,6 @@ export const EVERGREEN_MISSIONS: EvergreenMission[] = [
     metric: 'fights',
     target: 25,
     meat: 60,
-    xp: 80,
   },
 ]
 export const CHALLENGES: Challenge[] = [
@@ -189,7 +187,6 @@ export const CHALLENGES: Challenge[] = [
     metric: 'battles',
     target: 1,
     meat: 20,
-    xp: 20,
   },
   {
     id: 'daily-victor',
@@ -199,7 +196,6 @@ export const CHALLENGES: Challenge[] = [
     metric: 'blackoutWins',
     target: 1,
     meat: 35,
-    xp: 35,
   },
   {
     id: 'daily-summons',
@@ -209,7 +205,6 @@ export const CHALLENGES: Challenge[] = [
     metric: 'creatures',
     target: 3,
     meat: 25,
-    xp: 25,
   },
   {
     id: 'daily-faction-win',
@@ -219,7 +214,6 @@ export const CHALLENGES: Challenge[] = [
     metric: 'factionWins',
     target: 1,
     meat: 25,
-    xp: 25,
   },
   {
     id: 'daily-alliance-win',
@@ -229,7 +223,6 @@ export const CHALLENGES: Challenge[] = [
     metric: 'allianceWins',
     target: 1,
     meat: 25,
-    xp: 25,
   },
   {
     id: 'weekly-faction-wins',
@@ -239,7 +232,6 @@ export const CHALLENGES: Challenge[] = [
     metric: 'factionWins',
     target: 3,
     meat: 60,
-    xp: 60,
   },
   {
     id: 'weekly-alliance-wins',
@@ -249,7 +241,6 @@ export const CHALLENGES: Challenge[] = [
     metric: 'allianceWins',
     target: 3,
     meat: 60,
-    xp: 60,
   },
   {
     id: 'weekly-victories',
@@ -260,7 +251,6 @@ export const CHALLENGES: Challenge[] = [
     metric: 'wins',
     target: 5,
     meat: 125,
-    xp: 150,
   },
   {
     id: 'weekly-crews',
@@ -270,7 +260,6 @@ export const CHALLENGES: Challenge[] = [
     metric: 'crews',
     target: 3,
     meat: 85,
-    xp: 100,
   },
   {
     id: 'weekly-cards',
@@ -280,7 +269,6 @@ export const CHALLENGES: Challenge[] = [
     metric: 'plays',
     target: 24,
     meat: 110,
-    xp: 120,
   },
 ]
 const RARE_IDS = new Set([
@@ -352,6 +340,38 @@ export function pacificPeriod(date: Date, period: ChallengePeriod): string {
   }
   return day.toISOString().slice(0, 10)
 }
+/**
+ * Milliseconds until a period's next Pacific reset: midnight for daily,
+ * midnight going into Monday for weekly. Evergreen never resets (null).
+ */
+export function msUntilReset(
+  period: ChallengePeriod | 'evergreen',
+  now = new Date(),
+): number | null {
+  if (period === 'evergreen') return null
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/Los_Angeles',
+    hourCycle: 'h23',
+    weekday: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  }).formatToParts(now)
+  const val = (part: string) =>
+    parts.find((item) => item.type === part)?.value ?? '0'
+  const elapsed =
+    (Number(val('hour')) * 3600 +
+      Number(val('minute')) * 60 +
+      Number(val('second'))) *
+    1000
+  const day = 86_400_000
+  const untilMidnight = day - elapsed
+  if (period === 'daily') return untilMidnight
+  const weekday = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(
+    val('weekday'),
+  )
+  return untilMidnight + (6 - Math.max(0, weekday)) * day
+}
 function window(date: Date, period: ChallengePeriod): ChallengeWindow {
   return {
     key: pacificPeriod(date, period),
@@ -374,7 +394,7 @@ export function newProgression(now = new Date()): Progression {
   return {
     version: 1,
     meat: 0,
-    xp: 0,
+    earned: 0,
     wins: 0,
     losses: 0,
     draws: 0,
@@ -387,7 +407,7 @@ export function newProgression(now = new Date()): Progression {
     weekly: window(now, 'weekly'),
     evergreen: newEvergreen(),
     lastReward:
-      'Win CPU battles to earn virtual Meat and XP. In Slime City, Meat is money.',
+      'Win CPU battles to earn virtual Meat. In Slime City, Meat is money.',
   }
 }
 export function refreshPeriods(
@@ -405,12 +425,50 @@ export function refreshPeriods(
       progress.weekly.key === weekly ? progress.weekly : window(now, 'weekly'),
   }
 }
-export function levelFor(xp: number): number {
-  return Math.floor(Math.sqrt(Math.max(0, xp) / 100)) + 1
+export function levelFor(earned: number): number {
+  return Math.floor(Math.sqrt(Math.max(0, earned) / 100)) + 1
 }
-export function nextLevelXp(xp: number): number {
-  const level = levelFor(xp)
+/** Lifetime Meat at which the next level starts (level N at (N-1)^2 x 100). */
+export function nextLevelMeat(earned: number): number {
+  const level = levelFor(earned)
   return level * level * 100
+}
+/**
+ * What a bounty counts, as the Slime Board shows it: "3/5 FACTION WINS".
+ * Silas, 2026-11-28 PT: "if we need 5 faction wins, for example, it should
+ * show how close they are x/5."
+ */
+const METRIC_UNITS: Record<
+  ChallengeMetric | EvergreenMetric,
+  readonly [string, string]
+> = {
+  battles: ['MATCH', 'MATCHES'],
+  wins: ['WIN', 'WINS'],
+  blackoutWins: ['CLASH WIN', 'CLASH WINS'],
+  factionWins: ['FACTION WIN', 'FACTION WINS'],
+  allianceWins: ['ALLIANCE WIN', 'ALLIANCE WINS'],
+  creatures: ['CREATURE', 'CREATURES'],
+  plays: ['CARD PLAYED', 'CARDS PLAYED'],
+  crews: ['CREW', 'DIFFERENT CREWS'],
+  fights: ['FIGHT', 'FIGHTS'],
+  crewWins: ['WINNING CREW', 'WINNING CREWS'],
+  rivalWins: ['RIVAL WIN', 'RIVAL WINS'],
+  towerWins: ['TOWER WIN', 'TOWER WINS'],
+  topLevel: ['LEVEL', 'TOP LEVEL'],
+  unlocked: ['CARD UNLOCKED', 'CARDS UNLOCKED'],
+}
+/** The unit under a bounty's x/target counter, e.g. "FACTION WINS". */
+export function bountyUnit(
+  metric: ChallengeMetric | EvergreenMetric,
+  target: number,
+): string {
+  const [one, many] = METRIC_UNITS[metric]
+  return target === 1 ? one : many
+}
+/** Lifetime Meat at which the current level started. */
+export function levelFloorMeat(earned: number): number {
+  const level = levelFor(earned)
+  return (level - 1) * (level - 1) * 100
 }
 export function challengeValue(
   win: ChallengeWindow,
@@ -554,7 +612,7 @@ export function recordChallengeBattle(
   }
 }
 
-/** Pay one verified battle: base XP and Meat, bounty counters, receipts. */
+/** Pay one verified battle: base Meat, bounty counters, receipts. */
 export function awardOutcome(
   original: Progression,
   outcome: BattleOutcome,
@@ -566,7 +624,6 @@ export function awardOutcome(
   const victory = outcome.victor === 'player'
   const draw = outcome.victor === 'draw'
   const paid = state.daily.paidBattles < DAILY_PAID_BATTLES
-  const earnedXp = !paid ? 0 : victory ? 80 : draw ? 35 : 25
   const earnedMeat = !paid
     ? 0
     : (outcome.meat ?? (victory ? 45 : draw ? 15 : 10))
@@ -593,8 +650,8 @@ export function awardOutcome(
   }
   return {
     ...state,
-    xp: state.xp + earnedXp,
     meat: state.meat + earnedMeat,
+    earned: state.earned + earnedMeat,
     wins: state.wins + Number(victory),
     losses: state.losses + Number(outcome.victor === 'enemy'),
     draws: state.draws + Number(draw),
@@ -603,7 +660,7 @@ export function awardOutcome(
     weekly: updateWindow(state.weekly),
     evergreen,
     lastReward: paid
-      ? `CPU ${victory ? 'win' : draw ? 'draw' : 'loss'} · +${earnedXp} XP · your cut: +${earnedMeat} Meat`
+      ? `CPU ${victory ? 'win' : draw ? 'draw' : 'loss'} · your cut: +${earnedMeat} Meat`
       : 'Battle recorded · daily base-reward cap reached (10 bouts).',
   }
 }
@@ -621,9 +678,9 @@ export function claimChallenge(
   return {
     ...state,
     meat: state.meat + c.meat,
-    xp: state.xp + c.xp,
+    earned: state.earned + c.meat,
     [c.period]: { ...win, claimed: [...win.claimed, id] },
-    lastReward: `${c.title} claimed · +${c.xp} XP · +${c.meat} Meat`,
+    lastReward: `${c.title} claimed · +${c.meat} Meat`,
   }
 }
 /** Claimed once ever: a repeat or an unmet mission changes nothing. */
@@ -643,12 +700,12 @@ export function claimEvergreen(
   return {
     ...state,
     meat: state.meat + m.meat,
-    xp: state.xp + m.xp,
+    earned: state.earned + m.meat,
     evergreen: {
       ...state.evergreen,
       claimed: [...state.evergreen.claimed, id],
     },
-    lastReward: `${m.title} claimed for good · +${m.xp} XP · +${m.meat} Meat`,
+    lastReward: `${m.title} claimed for good · +${m.meat} Meat`,
   }
 }
 /** A missing or malformed ledger (older saves) starts empty. */
@@ -764,6 +821,25 @@ export function lastPackSummary(progress: Progression): string {
   )
 }
 
+const wholeCount = (value: unknown): number | null =>
+  typeof value === 'number' && Number.isSafeInteger(value) && value >= 0
+    ? value
+    : null
+/**
+ * Lifetime Meat for a save. Saves from before Meat-only progression carry
+ * `xp` instead of `earned`; XP and Meat were paid almost one-for-one, so the
+ * larger of the two keeps every older account at or above its old level.
+ */
+export function restoreEarned(raw: {
+  earned?: unknown
+  xp?: unknown
+  meat?: unknown
+}): number {
+  const meat = wholeCount(raw.meat) ?? 0
+  const earned = wholeCount(raw.earned)
+  if (earned !== null) return Math.max(earned, meat)
+  return Math.max(wholeCount(raw.xp) ?? 0, meat)
+}
 /** Validate database JSON snapshots; the API owns all writes. */
 export function restoreProgression(
   raw: unknown,
@@ -771,15 +847,15 @@ export function restoreProgression(
 ): Progression {
   const blank = newProgression(now)
   if (!raw || typeof raw !== 'object') return blank
-  const p = raw as Partial<Progression>
+  const p = raw as Partial<Progression> & { xp?: unknown }
   if (
     p.version !== 1 ||
     typeof p.meat !== 'number' ||
-    typeof p.xp !== 'number' ||
     !Number.isSafeInteger(p.meat) ||
-    !Number.isSafeInteger(p.xp) ||
     p.meat < 0 ||
-    p.xp < 0 ||
+    (p.earned === undefined
+      ? wholeCount(p.xp) === null
+      : wholeCount(p.earned) === null) ||
     !Array.isArray(p.cards) ||
     !Array.isArray(p.receipts) ||
     !p.daily ||
@@ -804,7 +880,8 @@ export function restoreProgression(
     : []
   const duplicates = p.lastPackDuplicates
   const lastPackDuplicates =
-    Array.isArray(duplicates) && duplicates.every((id) => lastPack.includes(id))
+    Array.isArray(duplicates) &&
+    duplicates.every((id) => lastPack.includes(id))
       ? [...new Set(duplicates)]
       : null
   const cleanWin = (
@@ -840,7 +917,7 @@ export function restoreProgression(
     {
       ...blank,
       meat: p.meat!,
-      xp: p.xp!,
+      earned: restoreEarned(p),
       cards,
       wins:
         typeof p.wins === 'number' && Number.isSafeInteger(p.wins) ? p.wins : 0,

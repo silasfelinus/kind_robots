@@ -14,9 +14,30 @@ import {
   CHAPTER_TWO_ROOMS,
   CHAPTER_TWO_TOPICS,
 } from './chapterTwo'
+import {
+  CHAPTER_THREE_MATURE_HOTSPOTS,
+  CHAPTER_THREE_ROOMS,
+  CHAPTER_THREE_TOPICS,
+} from './chapterThree'
 import { REACTIVE_TOPICS, deductionsOf } from './depth'
 
 export type MonstriqueAudience = 'general' | 'mature'
+
+/**
+ * The player's choices that shape optional content. `romance` is the
+ * Romance & flirting setting; the general edition never shows romance.
+ */
+export interface MonstriqueOptions {
+  romance?: boolean
+}
+
+/** Whether romance content can show: mature edition and the setting on. */
+export function romanceShown(
+  audience: MonstriqueAudience,
+  options: MonstriqueOptions = {},
+): boolean {
+  return audience === 'mature' && options.romance !== false
+}
 
 export const GENERAL_INTRO = [
   {
@@ -85,6 +106,14 @@ const GENERAL_HOTSPOTS: Record<RoomId, readonly string[]> = {
         ),
     ]),
   ) as unknown as Record<keyof typeof CHAPTER_TWO_ROOMS, readonly string[]>),
+  ...(Object.fromEntries(
+    Object.values(CHAPTER_THREE_ROOMS).map((room) => [
+      room.id,
+      room.hotspots
+        .map((hotspot) => hotspot.id)
+        .filter((id) => !CHAPTER_THREE_MATURE_HOTSPOTS.includes(id)),
+    ]),
+  ) as unknown as Record<keyof typeof CHAPTER_THREE_ROOMS, readonly string[]>),
 }
 
 const GENERAL_INVENTORY = new Set([
@@ -94,6 +123,8 @@ const GENERAL_INVENTORY = new Set([
   'plastic-fangs',
   'reel-can',
   'invoice-sheet',
+  'fish-stick-box',
+  'pawn-ticket',
 ])
 
 const GENERAL_TOPICS = new Set([
@@ -113,6 +144,7 @@ const GENERAL_TOPICS = new Set([
   'norb-shirt',
   ...Object.keys(REACTIVE_TOPICS),
   ...Object.keys(CHAPTER_TWO_TOPICS),
+  ...Object.keys(CHAPTER_THREE_TOPICS),
 ])
 
 /** Whether this edition can ask about a topic at all. */
@@ -131,6 +163,9 @@ const GENERAL_APPROVED_MOMENTS = new Set([
   'midnight-matinee',
   'scratched-sleeve',
   'francesca-confesses',
+  'hosed-gold',
+  'number-three',
+  'not-laguna',
 ])
 const GENERAL_APPROVED_CAST = new Set([
   'iris',
@@ -144,6 +179,7 @@ const GENERAL_APPROVED_ENDINGS = new Set([
   'lead-earned',
   'fifth-hexblade',
   'five-knives',
+  'real-laguna',
 ])
 
 function isGeneralRoom(id: string): id is RoomId {
@@ -202,9 +238,19 @@ function withGeneralLine(
 export function roomForAudience(
   id: RoomId,
   audience: MonstriqueAudience,
+  options: MonstriqueOptions = {},
 ): HotelRoom {
   const room = HOTEL_ROOMS[id]
-  if (audience === 'mature') return room
+  if (audience === 'mature')
+    return romanceShown(audience, options)
+      ? room
+      : {
+          ...room,
+          hotspots: room.hotspots.map((hotspot) => ({
+            ...hotspot,
+            verbs: hotspot.verbs.filter((verb) => verb !== 'flirt'),
+          })),
+        }
   const approved = GENERAL_HOTSPOTS[id] ?? []
   return {
     ...room,
@@ -226,11 +272,15 @@ export function roomForAudience(
 
 export function actionForAudience(
   state: CaseState,
-  action: CaseAction,
+  given: CaseAction,
   audience: MonstriqueAudience,
+  options: MonstriqueOptions = {},
 ): CaseResult {
+  const action = { ...given, romance: romanceShown(audience, options) }
   if (audience === 'mature') return performAction(state, action)
   if (action.verb === 'compare') return performAction(state, action)
+  if (action.verb === 'talk' && action.topic === 'banter')
+    return performAction(state, action)
   if (action.verb === 'combine') {
     if (
       !GENERAL_INVENTORY.has(action.item ?? '') ||
@@ -262,8 +312,8 @@ export function actionForAudience(
   if (deductionsOf(result.state).length > deductionsOf(state).length)
     return result
   const key =
-    action.verb === 'ask'
-      ? `ask:${action.target}:${action.topic ?? ''}`
+    action.verb === 'ask' || action.topic
+      ? `${action.verb}:${action.target}:${action.topic ?? ''}`
       : action.item
         ? `use:${action.target}:${action.item}`
         : `${action.verb}:${action.target}`

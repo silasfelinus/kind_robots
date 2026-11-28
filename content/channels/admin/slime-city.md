@@ -21,7 +21,7 @@ tutorial:
     with more health wins; equal health is a draw.
     This is the same Slime City that players reach at /play/slime-city: HOME,
     VS, JOURNEY, TOWER and COLLECTION, with every fight played as five-alley
-    CLASH. Signed in as an admin, your Meat, XP, packs and journey save to
+    CLASH. Signed in as an admin, your Meat, packs and journey save to
     your account; other signed-in players see LOCAL PLAY and keep their
     journey on their device. The older BLACKOUT, BLOODRUSH and TURF boards
     are legacy formats and are not part of the playtest.

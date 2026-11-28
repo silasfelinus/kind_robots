@@ -96,6 +96,7 @@ assert.deepEqual(MONSTRIQUE_ENDINGS, [
   'lead-earned',
   'fifth-hexblade',
   'five-knives',
+  'real-laguna',
 ])
 assert.ok(!catalog.has('monstress-convention-ending-reckless'), 'retired')
 const lead = with_({ ending: 'lead-earned' })
@@ -127,7 +128,7 @@ assert.deepEqual(
     'monstress-convention-all-endings',
   ],
 )
-// Three Front Pages can land on Chapter Two's ending, too.
+// Every Front Page can land on Chapter Two's ending, too.
 const fiveKnives = {
   ...fresh,
   chapter: 2 as const,

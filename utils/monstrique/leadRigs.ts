@@ -166,7 +166,9 @@ const irisEyesBlink = svg(
   line('M41 21.2 Q45 18.8 49 20.8 M54 20.4 Q58 18.4 62 20.8', IRIS_HAIR, 1.3),
 )
 
-export const IRIS_VECTOR_RIG: CutoutRig = {
+type LeadRig = CutoutRig<'iris' | 'norb'>
+
+export const IRIS_VECTOR_RIG: LeadRig = {
   id: 'iris',
   name: 'Iris Quill',
   frame: FRAME,
@@ -562,7 +564,7 @@ const norbBags = line(
   0.7,
 )
 
-export const NORB_VECTOR_RIG: CutoutRig = {
+export const NORB_VECTOR_RIG: LeadRig = {
   id: 'norb',
   name: 'Norb Vale',
   frame: FRAME,
@@ -948,31 +950,32 @@ export const NORB_VECTOR_RIG: CutoutRig = {
 
 /**
  * Painted parts cut from the delivered rig source art (round
- * monstrique-leads-rig-1: Iris A-pose ArtImage 280967 and head sheet 280968,
- * Norb A-pose 280969 and head sheet 280970) by
+ * monstrique-leads-rig-1: Iris A-pose ArtImage 280967, Norb A-pose 280969;
+ * talk mouths from round monstrique-leads-rig-2's head sheets, Iris 281191
+ * and Norb 281192, matched to the A-poses) by
  * scripts/cut_monstrique_rig_parts.py, which prints the two blocks below. A cut
  * is its webp's size in pixels, its box in rig space and the joint it turns
  * on; mouth and eye states sit over the painted face. Norb's painting is wider
  * than the vector frame, so his frame is too.
  */
-interface Cut {
+export interface Cut {
   sheet: [number, number]
   box: RigBox
   pivot: RigPoint
 }
-interface Swap {
+export interface Swap {
   pivot: RigPoint
   states: Record<string, Cut>
 }
-type Painting = Record<string, Cut | Swap | typeof MERGED>
-const cut = (
+export type Painting = Record<string, Cut | Swap | typeof MERGED>
+export const cut = (
   sheet: [number, number],
   [x = 0, y = 0, w = 0, h = 0]: number[],
   pivot: RigPoint,
 ): Cut => ({ sheet, box: { x, y, w, h }, pivot })
-const state = (sheet: [number, number], box: number[]): Cut =>
+export const state = (sheet: [number, number], box: number[]): Cut =>
   cut(sheet, box, [0, 0])
-const swap = (pivot: RigPoint, states: Record<string, Cut>): Swap => ({
+export const swap = (pivot: RigPoint, states: Record<string, Cut>): Swap => ({
   pivot,
   states,
 })
@@ -1000,8 +1003,8 @@ const IRIS_PAINTING: Painting = {
   }),
   mouth: swap([55.33, 39.94], {
     rest: state([44, 23], [50.0, 37.18, 10.84, 5.68]),
-    open: state([37, 30], [50.86, 36.32, 9.12, 7.4]),
-    oh: state([34, 29], [51.2, 36.5, 8.43, 7.05]),
+    open: state([34, 29], [51.2, 36.5, 8.43, 7.05]),
+    oh: state([30, 30], [51.72, 36.32, 7.4, 7.4]),
   }),
   hairBack: MERGED,
 }
@@ -1028,14 +1031,14 @@ const NORB_PAINTING: Painting = {
   }),
   mouth: swap([70.35, 60.36], {
     rest: state([80, 33], [60.43, 57.05, 20.01, 8.18]),
-    open: state([78, 47], [60.78, 55.31, 19.31, 11.66]),
-    oh: state([48, 47], [64.45, 55.31, 11.97, 11.66]),
+    open: state([75, 47], [61.13, 55.31, 18.62, 11.66]),
+    oh: state([46, 47], [64.67, 55.31, 11.54, 11.66]),
   }),
   glasses: MERGED,
 }
 
 /** A cut's webp placed in `box`: its own box, or a swap's shared one. */
-function image(
+export function image(
   lead: string,
   file: string,
   c: Cut,
@@ -1057,7 +1060,7 @@ function image(
   }
 }
 
-function union(boxes: RigBox[]): RigBox {
+export function union(boxes: RigBox[]): RigBox {
   const x = Math.min(...boxes.map((b) => b.x))
   const y = Math.min(...boxes.map((b) => b.y))
   const right = Math.max(...boxes.map((b) => b.x + b.w))
@@ -1066,10 +1069,10 @@ function union(boxes: RigBox[]): RigBox {
 }
 
 function painted(
-  rig: CutoutRig,
+  rig: LeadRig,
   painting: Painting,
   frame: CutoutRig['frame'],
-): CutoutRig {
+): LeadRig {
   const art: Partial<Record<string, RigPaint>> = {}
   const parts: NonNullable<RigLayout['parts']> = {}
   for (const [id, entry] of Object.entries(painting)) {
@@ -1090,10 +1093,10 @@ function painted(
   return withPaintedParts(rig, art, { frame, parts })
 }
 
-export const IRIS_RIG: CutoutRig = painted(IRIS_VECTOR_RIG, IRIS_PAINTING, {
+export const IRIS_RIG: LeadRig = painted(IRIS_VECTOR_RIG, IRIS_PAINTING, {
   ...FRAME,
 })
-export const NORB_RIG: CutoutRig = painted(NORB_VECTOR_RIG, NORB_PAINTING, {
+export const NORB_RIG: LeadRig = painted(NORB_VECTOR_RIG, NORB_PAINTING, {
   ...FRAME,
   w: 124,
 })

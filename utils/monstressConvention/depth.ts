@@ -6,13 +6,14 @@
  * react to each other's testimony in shared topics, and a topic reads as
  * spent once everyone who can answer it has.
  *
- * Deductions are unscored, so Chapter One keeps its 205 and Chapter Two its
- * 64. Every line here is written for both editions and never names the
+ * Deductions are unscored, so Chapter One keeps its 205, Chapter Two its 64
+ * and Chapter Three its 74. Every line here is written for both editions and never names the
  * killer. Like chapterTwo.ts, this module has no runtime import from
  * prologue.ts, so the engine can pull it in without an import cycle.
  */
 import type { CaseState } from './prologue'
 import { CHAPTER_TWO_EVIDENCE } from './chapterTwo'
+import { CHAPTER_THREE_EVIDENCE } from './chapterThree'
 
 export type DeductionKind = 'compare' | 'norb' | 'reactive'
 
@@ -130,6 +131,30 @@ export const CLUE_COMPARISONS: readonly ClueComparison[] = [
     label: 'Five knives made, four on the velvet',
     clues: ['shrine-photo', 'empty-case'],
     line: 'Iris: Five empty slots in Francesca’s case, four knives in the motel shrine. Norb: Five made, four on velvet, one in Room 205. The arithmetic is the only clean thing in this city.',
+  },
+  {
+    id: 'number-three',
+    label: 'Laguna’s knife is not the knife in 205',
+    clues: ['pawned-hexblade', 'pommel-five'],
+    line: 'Iris: A 3 on the pommel in Delta’s pawn case, a 5 on the pommel in Room 205. Norb: Then Hexblade number three has been in a bait shop since 1975, and it did not stab anybody. Its owner I make no promises about. Accounted for, Iris, is not acquitted.',
+  },
+  {
+    id: 'face-sold-twice',
+    label: 'Odette sold Laguna’s face twice',
+    clues: ['lagoon-lass', 'lookalike-contract'],
+    line: 'Norb: Her face on a fish-stick box in 1975, her face on a stranger in 2017. Odette sold the same face twice, Iris, and paid for it neither time. If grudges were royalties, Mrs. Brine would be a rich woman.',
+  },
+  {
+    id: 'paint-has-edges',
+    label: 'Forty years younger, in latex',
+    clues: ['tabloid-2017', 'latex-gills'],
+    line: 'Iris: LAGUNA’S AMAZING NEW LOOK, 2017. Latex gill frills, size M, property of Harker Licensing. Norb: The amazing new look comes off with cold water, Iris. Make a note of how much of this case washes off.',
+  },
+  {
+    id: 'two-erasures',
+    label: 'Scratched off in 1964, printed backwards in 1974',
+    clues: ['sleeve-face', 'reversed-credit'],
+    line: 'Iris: They scratched Francesca off the 1964 sleeve and printed Laguna backwards on the 1974 one. Norb: One erasure per album, Iris. Somebody at Monstrique treated the line-up like a pencil sketch.',
   },
 ]
 
@@ -293,7 +318,7 @@ export function reactiveLine(
 /** Every deduction the notebook can hold, with its kind and chapter. */
 export const DEDUCTIONS: Record<
   string,
-  { label: string; kind: DeductionKind; chapter: 1 | 2; room?: string }
+  { label: string; kind: DeductionKind; chapter: 1 | 2 | 3; room?: string }
 > = {
   ...Object.fromEntries(
     CLUE_COMPARISONS.map((comparison) => [
@@ -301,9 +326,11 @@ export const DEDUCTIONS: Record<
       {
         label: comparison.label,
         kind: 'compare' as const,
-        chapter: comparison.clues.some((clue) => clue in CHAPTER_TWO_EVIDENCE)
-          ? (2 as const)
-          : (1 as const),
+        chapter: comparison.clues.some((clue) => clue in CHAPTER_THREE_EVIDENCE)
+          ? (3 as const)
+          : comparison.clues.some((clue) => clue in CHAPTER_TWO_EVIDENCE)
+            ? (2 as const)
+            : (1 as const),
       },
     ]),
   ),
@@ -352,7 +379,7 @@ export function findComparison(
  * looking at its hotspot; the stage uses this to say he has a hunch.
  */
 export function norbHunch(state: CaseState): NorbDeduction | null {
-  if (state.chapter === 2) return null
+  if (state.chapter === 2 || state.chapter === 3) return null
   const deduction = NORB_DEDUCTIONS[state.room as ChapterOneRoomId]
   if (!deduction || deductionsOf(state).includes(deduction.id)) return null
   const known = (key: string) =>

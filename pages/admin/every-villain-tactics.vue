@@ -189,6 +189,17 @@
                     >INSURED</span
                   >
                   <span
+                    v-if="store.countdownWarning(cell)"
+                    class="evt-countdown-stamp"
+                    data-testid="tactics-countdown-warning"
+                    aria-hidden="true"
+                    >{{
+                      store.countdownWarning(cell) === 'finish'
+                        ? 'FINISH 2'
+                        : 'DASH 1'
+                    }}</span
+                  >
+                  <span
                     v-if="store.isDrytapWarning(cell)"
                     class="evt-drytap-stamp"
                     data-testid="tactics-drytap-warning"
@@ -800,6 +811,17 @@
             </button>
 
             <button
+              v-if="store.hasCountdownWarning"
+              type="button"
+              class="evt-rescue"
+              data-testid="tactics-countdown-counter"
+              :disabled="!store.canInterruptCountdown"
+              @click="store.silenceCountdown()"
+            >
+              INTERRUPT BELL · 1 AP
+              <span>Stand beside a charging skater.</span>
+            </button>
+            <button
               v-if="store.hasDrytapWarning"
               type="button"
               class="evt-rescue"
@@ -1283,6 +1305,14 @@
                 ONE-HIT CLAIM CLERKS · Ash Invoice stamps an INSURED tile that
                 ignites next enemy turn. Vacate the tile or disarm the clerk;
                 water prevents ignition.
+              </small>
+              <small
+                v-else-if="store.draft.encounter === 'ninety-seconders'"
+                data-testid="studio-encounter"
+              >
+                ONE-HIT NINETY-SECONDERS · Ticky Tuesday marks two dash
+                landings. Block either or interrupt the bell for one AP beside a
+                skater. Heroes near the finish are suppressed.
               </small>
               <small
                 v-else-if="store.draft.encounter === 'drytap-octopi'"
@@ -2585,6 +2615,16 @@ function baseCellDescription(cell: Cell) {
       (cell.y + 1) +
       (unit ? '. Occupied by ' + unitName(unit) + '.' : '.')
     )
+  if (store.countdownWarning(cell))
+    return (
+      'COUNTDOWN ' +
+      (store.countdownWarning(cell) === 'finish' ? 'FINISH' : 'FIRST LANDING') +
+      ', column ' +
+      (cell.x + 1) +
+      ', row ' +
+      (cell.y + 1) +
+      '. Occupy this tile to block the double dash.'
+    )
   if (store.isDrytapWarning(cell))
     return (
       'RED SHUTOFF VALVE, column ' +
@@ -2843,6 +2883,7 @@ onBeforeUnmount(() => {
     transparent 70%
   );
 }
+.evt-countdown-stamp,
 .evt-drytap-stamp,
 .evt-hush-stamp,
 .evt-cinder-stamp {
@@ -2857,6 +2898,13 @@ onBeforeUnmount(() => {
   font-weight: 900;
   text-align: center;
   pointer-events: none;
+}
+.evt-countdown-stamp {
+  background: #f3be45;
+  color: #1c1525;
+}
+.evt-tile.countdown-warning {
+  outline: 2px dashed #f3be45;
 }
 .evt-drytap-stamp {
   background: #a52230;

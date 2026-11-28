@@ -70,17 +70,21 @@ type Inner = {
   lay(b: Bike, x?: number, y?: number): void
   startRound(round: number): void
   demoInput(seat?: number): InputFrame
-  update(input: InputFrame): void
+  update(input: InputFrame, players?: InputFrame[]): void
+  crash(b: Bike): void
+  wrapUp(b: Bike): void
+  blocked(x: number, y: number, lookahead?: boolean, rider?: Bike): boolean
   render(g: CanvasRenderingContext2D): void
 }
 
 const quiet = { play: () => {} }
-function game(seed = 3, demo = false): Inner {
+function game(seed = 3, demo = false, players = 1): Inner {
   return create({
     rng: mulberry32(seed),
     sound: quiet,
     demo,
     hiScore: 0,
+    players,
   }) as unknown as Inner
 }
 const hold = (...buttons: Array<keyof InputFrame['held']>): InputFrame => {
@@ -569,4 +573,52 @@ const box =
   assert.ok(mean > 30 && mean < 60 * 10, `runs last ${mean.toFixed(0)} s`)
 }
 
-console.log('ribbon riders slice 1: ok')
+{
+  const g = game(3, false, 4)
+  const riders = g.bikes.filter((b) => b.seat >= 0)
+  assert.deepEqual(
+    riders.map((b) => b.seat),
+    [0, 1, 2, 3],
+  )
+  g.update(hold('a'), [hold('a'), hold('left', 'b'), hold('right'), hold('b')])
+  assert.equal(riders[0]!.boosting, true)
+  assert.equal(riders[1]!.want, 3)
+  assert.equal(riders[1]!.braking, true)
+  assert.equal(riders[2]!.want, 1)
+  assert.equal(riders[3]!.braking, true)
+  g.cells[idx(20, 20)] = riders[1]!.id
+  assert.equal(g.blocked(20, 20, false, riders[0]), false)
+  assert.equal(g.blocked(20, 20, false, riders[1]), true)
+  assert.equal(g.blocked(riders[1]!.x, riders[1]!.y, false, riders[0]), true)
+  g.fill[idx(20, 20)] = 1
+  assert.equal(g.blocked(20, 20, false, riders[0]), true)
+  const lives = g.lives
+  for (const rider of riders.slice(0, 3)) g.crash(rider)
+  assert.equal(g.lives, lives, 'surviving partners keep the round alive')
+  g.crash(riders[3]!)
+  assert.equal(g.lives, lives - 1, 'a team wipe costs one life')
+  assert.equal(game(3, true, 4).bikes.filter((b) => b.seat >= 0).length, 1)
+}
+
+{
+  const g = game(3, false, 2)
+  const [p, partner, rival] = g.bikes
+  g.cells.fill(0)
+  g.fill.fill(0)
+  place(g, p!, 11, 14, 3)
+  place(g, partner!, 25, 25, 0)
+  place(g, rival!, 12, 12, 0)
+  for (let x = 10; x <= 14; x++) {
+    g.cells[idx(x, 10)] = partner!.id
+    g.cells[idx(x, 14)] = p!.id
+  }
+  for (let y = 11; y < 14; y++) {
+    g.cells[idx(10, y)] = p!.id
+    g.cells[idx(14, y)] = partner!.id
+  }
+  g.wrapUp(p!)
+  assert.equal(rival!.wrapped, true, 'partners can close one loop together')
+  assert.equal(g.fill[idx(12, 12)], 1)
+}
+
+console.log('ribbon riders riding and co-op contracts: ok')

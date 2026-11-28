@@ -28,9 +28,9 @@ import { buildReading } from '~/utils/oracle/reading'
 import { newSeed } from '~/utils/oracle/rng'
 import { ORACLE_CARD_BY_ID } from '~/utils/oracle/content'
 import { ORACLE_READER_LIST, readerFor } from '~/utils/oracle/readers'
-import type { OracleReaderId } from '~/utils/oracle/types'
 import type {
   OracleCard,
+  OracleReaderId,
   OracleReading,
   OracleSpreadId,
 } from '~/utils/oracle/types'
@@ -286,7 +286,7 @@ export const useTarotReaderStore = defineStore('tarotReader', () => {
     writeStorage(PROFILES_KEY, profiles.value)
     writeStorage(ACTIVE_PROFILE_KEY, activeProfileId.value)
     writeStorage(SETTINGS_KEY, settings.value)
-    touch()
+    writeStorage(PROGRESS_KEY, { majorsStudied: majorsStudied.value })
     writeStorage(DECK_KEY, activeDeckSlug.value)
     writeStorage(SAVED_AT_KEY, savedAt.value)
   }

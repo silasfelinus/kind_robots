@@ -31,7 +31,10 @@ export type OracleReaderTone = Omit<OracleReader, 'id' | 'content'> & {
     Partial<Pick<OracleContent, 'positionText'>>
 }
 
-const fromTone = (id: OracleReaderId, tone: OracleReaderTone): OracleReader => ({
+const fromTone = (
+  id: OracleReaderId,
+  tone: OracleReaderTone,
+): OracleReader => ({
   ...tone,
   id,
   content: {

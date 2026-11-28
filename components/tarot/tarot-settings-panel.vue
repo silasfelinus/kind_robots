@@ -103,8 +103,8 @@ function reset() {
           :value="store.settings.reader"
           @change="
             store.setReader(
-              ($event.target as HTMLSelectElement).value as
-                (typeof store.readers)[number]['id'],
+              ($event.target as HTMLSelectElement)
+                .value as (typeof store.readers)[number]['id'],
             )
           "
         >

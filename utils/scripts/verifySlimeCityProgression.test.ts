@@ -266,7 +266,10 @@ assert.equal(
 const packPage = readFileSync('pages/admin/slime-city.vue', 'utf8')
 assert.match(packPage, /'slime-pack-inspect-' \+ id/)
 assert.match(packPage, /@click="inspectId = id"/)
-assert.match(packPage, /<SlimeCityCardEvolutions\s+class="sc-inspect-evolutions"/)
+assert.match(
+  packPage,
+  /<SlimeCityCardEvolutions\s+class="sc-inspect-evolutions"/,
+)
 let wallet = { ...fresh, meat: 400 * PACK_COST }
 let refunded = 0
 let sawDuplicate = false

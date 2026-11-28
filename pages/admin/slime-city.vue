@@ -1207,7 +1207,9 @@
                     type="button"
                     class="sc-clash-tile sc-pack-inspect"
                     :data-testid="'slime-pack-inspect-' + id"
-                    :aria-label="'Inspect all evolutions of ' + cardById(id).name"
+                    :aria-label="
+                      'Inspect all evolutions of ' + cardById(id).name
+                    "
                     @click="inspectId = id"
                   >
                     <SlimeCityClashCardFace :card-id="id" />

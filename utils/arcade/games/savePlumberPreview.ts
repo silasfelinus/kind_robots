@@ -718,6 +718,8 @@ export class PlumberRun implements ArcadeGameInstance {
   private wildwaterSpent = false
   private wildwater: StageDef['wildwater']
   private gearPress: StageDef['gearPress']
+  private stormPanel: StageDef['stormPanel']
+  stormPanelOpen = false
   private wildwaterCells = new Set<number>()
   private assemblyFoes: Foe[] | null = null
   private assemblyFloor = new Map<number, number>()
@@ -1518,6 +1520,8 @@ export class PlumberRun implements ArcadeGameInstance {
     this.boltsOpened = 0
     this.gear = null
     this.gearPress = def.gearPress
+    this.stormPanel = def.stormPanel
+    this.stormPanelOpen = !this.stormPanel
     this.gusts = []
     this.thrown = []
     this.carrying = false
@@ -2626,6 +2630,7 @@ export class PlumberRun implements ArcadeGameInstance {
     if (
       !this.autopilot &&
       this.secretGoal &&
+      this.stormPanelOpen &&
       keys.pressed.down &&
       this.ground &&
       Math.abs(this.secretGoal.x - hero.x) < 12 &&
@@ -4034,7 +4039,21 @@ export class PlumberRun implements ArcadeGameInstance {
       const col = Math.floor(gust.x / TILE)
       const row = Math.floor(gust.y / TILE)
       const s = this.solidAt(col, row)
-      if (s === SOLID_CRATE) {
+      const panel = this.stormPanel
+      if (
+        gust.life > 0 &&
+        panel &&
+        !this.stormPanelOpen &&
+        col === panel.col &&
+        row >= panel.top &&
+        row <= panel.bottom
+      ) {
+        for (let y = panel.top; y <= panel.bottom; y++)
+          this.setSolid(panel.col, y, 0)
+        this.stormPanelOpen = true
+        gust.life = 0
+        playPlumberCue(this.sound, 'portal')
+      } else if (s === SOLID_CRATE) {
         this.setSolid(col, row, 0)
         this.score += 70
         this.gainTokens(1)
@@ -7579,7 +7598,13 @@ export class PlumberRun implements ArcadeGameInstance {
         g.fillRect(flag.x + 2, flag.y - 30, 12, 8)
       }
     }
-    if (this.secretGoal) {
+    if (this.stormPanel && !this.stormPanelOpen) {
+      const panel = this.stormPanel
+      const x = (panel.col + 0.5) * TILE
+      const y = panel.top * TILE
+      this.text(g, 'STORM', x, y - 6, 10, '#b6f1ff')
+    }
+    if (this.secretGoal && this.stormPanelOpen) {
       const { x, y } = this.secretGoal
       drawSprite(g, PLUMBER_ART.prop('goal-valve'), x, y, 30)
       this.text(g, '↓ SECRET EXIT', x, y - 34, 10, '#ff9fd6')

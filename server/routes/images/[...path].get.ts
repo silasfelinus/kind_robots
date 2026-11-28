@@ -140,11 +140,23 @@ async function decide(
  *                         on disk -- decides. No row: not ArtImage-backed
  *                         (site art, icons), served as before.
  */
+/*
+ * LoRA Studio training sets (images/lora/<folder>/) are often photos of real
+ * people. They are never published art, so they are admin-only, the same as an
+ * orphaned art file; the render box reads them through the machine dataset
+ * route instead.
+ */
+const LORA_TRAINING_PREFIX = '/images/lora/'
+
 async function gateArtImageFile(
   event: Parameters<typeof getMediaViewerAccessContext>[0],
   fileName: string,
   servedPath: string,
 ): Promise<ArtImageFileGate> {
+  if (servedPath.startsWith(LORA_TRAINING_PREFIX)) {
+    return decide(event, null)
+  }
+
   const byId = ART_IMAGE_FILE.exec(fileName)
   if (byId) {
     const id = Number(byId?.[1] ?? Number.NaN)

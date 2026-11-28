@@ -5,7 +5,7 @@ import { CANON_STUDENT_FALLBACK, isRejectedIdentityArt } from './artQuality'
 import { campaignVillain } from './campaign'
 import { districtEncounterFor } from './districtEncounters'
 import { CITY_SITES, type SiteId } from './cityMap'
-import type { AcademyRun } from './rules'
+import type { AcademyRun, DispatchReport } from './rules'
 import { ENCOUNTERS, incidentsFor } from './rules'
 
 // Every picture Capes & Tassels shows, by asset key under public/comet-city-academy.
@@ -168,7 +168,10 @@ export function siteEncounterArtKey(siteId: SiteId): string | null {
 }
 
 /** The stage picture for an academy moment, or null to keep the drawn academy. */
-export function academyStageArt(run: AcademyRun | null): string | null {
+export function academyStageArt(
+  run: AcademyRun | null,
+  resolveOutcome: (report: DispatchReport) => string | null = () => null,
+): string | null {
   if (!run) return promArt(SPLASH_ART_KEY)
   if (run.phase === 'ending' && run.ending)
     return (
@@ -207,7 +210,10 @@ export function academyStageArt(run: AcademyRun | null): string | null {
     if (delivered) return delivered
   }
   if (run.phase === 'debrief' && run.reports[0])
-    return promArt(incidentArtKey(run.reports[0].caseId))
+    return (
+      resolveOutcome(run.reports[0]) ??
+      promArt(incidentArtKey(run.reports[0].caseId))
+    )
   if (run.phase === 'dispatch')
     return promArt(incidentArtKey(incidentsFor(run)[0]!.id))
   if (run.phase === 'campus' && run.selectedSite) {

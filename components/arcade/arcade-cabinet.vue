@@ -2046,6 +2046,7 @@ function tick() {
             rankedKey === spectrumBoardKey('classic') ? 'classic' : 'story'
         }
         qualifies =
+          rankedKey !== null &&
           (props.slug !== 'superkate-spectrum' || rankedKey != null) &&
           ARCADE_GAMES.some((entry) => entry.slug === props.slug) &&
           qualifiesForBoard(lastScore, board.value)

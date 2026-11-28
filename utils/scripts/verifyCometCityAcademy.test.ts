@@ -12,6 +12,8 @@ import assert from 'node:assert/strict'
 import {
   PATROL_ART_RECEIPTS,
   patrolArtReceipt,
+  patrolOutcomeArtKey,
+  patrolOutcomeArtReceipt,
 } from '../cometAcademy/patrolArtReceipts'
 import { PROM_ART_PROMPTS } from '../cometAcademy/artPrompts'
 import { CAST_LOOKS, TEAM_LOOKS } from '../cometAcademy/castLooks'
@@ -29,6 +31,7 @@ import {
   PROM_ENDING_ROUTES,
   SIMULATION_ENDINGS,
   ENDING_STAND_INS,
+  academyStageArt,
   endingArtKey,
   slugify,
   identityArtKey,
@@ -189,6 +192,7 @@ import {
   studentAvailable,
   tendInfirmary,
   type AcademyRun,
+  type DispatchReport,
   type StudentId,
   visitCitySite,
 } from '../cometAcademy/rules'
@@ -3994,3 +3998,90 @@ for (const id of privatePatrolIds) {
 assert.equal(patrolArtReceipt('monorail'), null)
 assert.equal(patrolArtReceipt('__proto__'), null)
 assert.equal(patrolArtReceipt('missing-case'), null)
+
+// Every real saved result maps to its dedicated ledger key. Simulation prose
+// and first-two-night training refusals must never show real casualty art.
+const resultKeys = new Set<string>()
+for (const incident of COMPLETE_NIGHT_DECK) {
+  for (const grade of [
+    'honors',
+    'pass',
+    'partial',
+    'failed',
+    'refused',
+  ] as const) {
+    const report: DispatchReport = {
+      caseId: incident.id,
+      title: incident.title,
+      grade: grade === 'refused' ? 'failed' : grade,
+      names: grade === 'refused' ? 'No team dispatched' : 'Team',
+      text: '',
+    }
+    const expected = `incidents/${incident.id}/outcomes/${grade}`
+    assert.equal(
+      patrolOutcomeArtKey({ flowVersion: 3, day: 10 }, report),
+      expected,
+    )
+    resultKeys.add(expected)
+    assert.equal(patrolOutcomeArtKey({ day: 6 }, report), null)
+    assert.equal(patrolOutcomeArtKey({ flowVersion: 2, day: 2 }, report), null)
+    assert.equal(
+      patrolOutcomeArtKey({ flowVersion: 2, day: 3 }, report),
+      expected,
+    )
+    assert.equal(
+      patrolOutcomeArtKey({ flowVersion: 3, day: 2 }, report),
+      grade === 'refused' ? null : expected,
+    )
+  }
+}
+assert.equal(resultKeys.size, 180)
+const outcomeReport: DispatchReport = {
+  caseId: 'monorail',
+  title: 'Runaway Monorail',
+  grade: 'failed',
+  names: 'No team dispatched',
+  text: '',
+}
+assert.equal(
+  patrolOutcomeArtKey(
+    { flowVersion: 3, day: 10 },
+    { ...outcomeReport, caseId: 'patrol-academy' },
+  ),
+  null,
+)
+const outcomeKey = 'incidents/monorail/outcomes/refused'
+// Synthetic receipt tests only, never exposed as production art.
+const fixtureReceipt = { artJobId: 1, artImageId: 2 }
+assert.equal(patrolOutcomeArtReceipt(outcomeKey, {}), null)
+assert.equal(patrolOutcomeArtReceipt('__proto__', {}), null)
+assert.deepEqual(
+  patrolOutcomeArtReceipt(outcomeKey, { [outcomeKey]: fixtureReceipt }),
+  fixtureReceipt,
+)
+const outcomeRun: AcademyRun = {
+  ...startFullAcademy('kinetic', 11),
+  day: 10,
+  phase: 'debrief',
+  reports: [outcomeReport],
+}
+assert.equal(
+  academyStageArt(outcomeRun, () => null),
+  promArt('incidents/monorail'),
+)
+assert.equal(
+  academyStageArt(outcomeRun, (report) =>
+    patrolOutcomeArtKey(outcomeRun, report) === outcomeKey
+      ? 'fixture-art'
+      : null,
+  ),
+  'fixture-art',
+)
+assert.ok(page.includes('patrolArt.loadFor(caseIds, outcomeKeys)'))
+assert.ok(page.includes('reportOutcomePicture(report)'))
+const patrolArtStore = readFileSync(
+  new URL('../../stores/promPatrolArtStore.ts', import.meta.url),
+  'utf8',
+)
+assert.ok(patrolArtStore.includes('if (!user.isAdmin) return null'))
+assert.ok(patrolArtStore.includes('patrolOutcomeArtReceipt(key)'))

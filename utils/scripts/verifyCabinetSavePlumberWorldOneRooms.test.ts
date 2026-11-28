@@ -168,7 +168,8 @@ function leave(run: PlumberRun, col: number, exit: number) {
     for (let i = 0; i < 150 && enemy.x - run.hero.x > 36; i++)
       frame(run, ['right'])
     frame(run, ['right'], ['x'])
-    for (let i = 0; i < 24; i++) frame(run)
+    assert.ok(enemy.fade > 0, 'wrench hits the shade')
+    for (let i = 0; i < 32 && enemy.state !== 'gone'; i++) frame(run)
     assert.equal(enemy.state, 'gone')
   }
   walkTo(run, 91)

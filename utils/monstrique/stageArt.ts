@@ -1,8 +1,8 @@
 /**
  * MONSTRIQUE stage art: painted room backgrounds, cut-out cast figures and
- * dialogue portraits delivered by round CH1-CAST-AND-MOTEL-R1. Every file is
- * general-safe (ArtImage isMature false) and served statically, so both
- * editions share it. Rooms or characters missing here keep the vector
+ * dialogue portraits delivered by rounds CH1-CAST-AND-MOTEL-R1 (Chapter One)
+ * and CH2-BEACH-HEX-R1 (Chapter Two). Every file is general-safe (ArtImage
+ * isMature false) and served statically, so both editions share it. Rooms or characters missing here keep the vector
  * fallback; the main-game standard keeps SVG only for missing art.
  *
  * Stage coordinates are percentages of the painting (1344x768), the same
@@ -78,6 +78,36 @@ export const ROOM_BACKDROPS: Partial<Record<RoomId, StageBackdrop>> = {
     alt: 'Room 204: a superfan’s den with a wall clock, signed headshots, a shelf of dolls, an old TV playing a beach movie and a floral armchair.',
     artImageId: 280911,
   },
+  'drive-in': {
+    src: ROOMS + 'drive-in.webp',
+    alt: 'The Starlite Drive-In at night: a weathered screen showing a beach-party monster picture, a shooting-star neon sign, speaker posts, a rusty convertible and the projection booth.',
+    artImageId: 281126,
+  },
+  'projection-booth': {
+    src: ROOMS + 'projection-booth.webp',
+    alt: 'The plywood projection booth: two green carbon-arc projectors, a rewind bench, a coil of film on the floor and a rack of film cans with one rusty can marked 1964.',
+    artImageId: 281127,
+  },
+  'snack-bar': {
+    src: ROOMS + 'snack-bar.webp',
+    alt: 'The drive-in snack bar: a chrome and turquoise counter, a popcorn machine, a dancing hot dog cut-out, a jukebox and a framed surf-record sleeve with one face scratched away.',
+    artImageId: 281128,
+  },
+  'starlite-office': {
+    src: ROOMS + 'starlite-office.webp',
+    alt: 'The forgotten Starlite Pictures office: a desk with a green banker’s lamp and a stack of carbon invoices, grey filing cabinets, publicity stills, an iron safe and a crate of sea-monster props.',
+    artImageId: 281129,
+  },
+  'science-cinema': {
+    src: ROOMS + 'science-cinema.webp',
+    alt: 'The Bolt Street science-cinema lobby: a brass ticket window, a candy counter with a Tesla coil in a bell jar, science-horror lobby cards and purple Midnight Show curtains.',
+    artImageId: 281130,
+  },
+  'francesca-lab': {
+    src: ROOMS + 'francesca-lab.webp',
+    alt: 'Francesca’s lab behind the cinema screen: a blueprint of five numbered daggers over a workbench, an open velvet case with five empty dagger-shaped hollows, a tin robot costume and two Tesla coils.',
+    artImageId: 281131,
+  },
 }
 
 export const CAST_FIGURES: Partial<Record<MonstriqueCharacterId, StageFigure>> =
@@ -119,6 +149,27 @@ export const CAST_FIGURES: Partial<Record<MonstriqueCharacterId, StageFigure>> =
       height: 1139,
       float: true,
     },
+    francesca: {
+      src: CAST + 'francesca.webp',
+      alt: 'Francesca Stein, pale green with a lightning-streaked beehive, in a lab coat over a purple dress, soldering iron in hand and a blueprint under her arm.',
+      artImageId: 281132,
+      width: 530,
+      height: 1186,
+    },
+    clem: {
+      src: CAST + 'clem.webp',
+      alt: 'Clem the projectionist in a film-reel bowling shirt, knitted vest and tartan slippers, hugging a silver film reel.',
+      artImageId: 281134,
+      width: 541,
+      height: 1192,
+    },
+    deedee: {
+      src: CAST + 'deedee.webp',
+      alt: 'Dee Dee the bat-woman carhop on roller skates, a tray of root-beer floats held high, a hand cupped to share some gossip.',
+      artImageId: 281135,
+      width: 651,
+      height: 1162,
+    },
   }
 
 /** Feet positions for characters standing in painted rooms, by hotspot id. */
@@ -129,6 +180,9 @@ export const STAGE_MARKS: Record<string, StageMark> = {
   nico: { x: 48, y: 86 },
   'odette-ghost': { x: 21, y: 90 },
   'violet-ghost': { x: 84, y: 91 },
+  clem: { x: 26, y: 95 },
+  deedee: { x: 57, y: 97 },
+  francesca: { x: 62, y: 91 },
 }
 
 export const CAST_PORTRAITS: Partial<
@@ -167,6 +221,27 @@ export const CAST_PORTRAITS: Partial<
   gavin: {
     neutral: { src: PORTRAITS + 'gavin-neutral.webp', alt: 'Gavin' },
   },
+  francesca: {
+    neutral: { src: PORTRAITS + 'francesca-neutral.webp', alt: 'Francesca' },
+    annoyed: {
+      src: PORTRAITS + 'francesca-annoyed.webp',
+      alt: 'Francesca, scowling',
+    },
+    laughing: {
+      src: PORTRAITS + 'francesca-laughing.webp',
+      alt: 'Francesca, grinning behind her goggles',
+    },
+    rueful: {
+      src: PORTRAITS + 'francesca-rueful.webp',
+      alt: 'Francesca, smiling ruefully',
+    },
+  },
+  clem: {
+    neutral: { src: PORTRAITS + 'clem-neutral.webp', alt: 'Clem' },
+  },
+  deedee: {
+    neutral: { src: PORTRAITS + 'deedee-neutral.webp', alt: 'Dee Dee' },
+  },
 }
 
 const EXPRESSIONS_FOR_MOOD: Record<string, string[]> = {
@@ -174,6 +249,7 @@ const EXPRESSIONS_FOR_MOOD: Record<string, string[]> = {
   smirk: ['scheming', 'laughing'],
   recoil: ['annoyed', 'deadpan'],
   deduce: ['deadpan', 'annoyed'],
+  wistful: ['rueful'],
 }
 
 export function backdropFor(room: RoomId): StageBackdrop | null {

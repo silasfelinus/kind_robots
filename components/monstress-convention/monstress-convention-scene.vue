@@ -984,6 +984,7 @@ const speakerMood = computed(() => {
       : 'deduce'
   if (/!/.test(line)) return 'shock'
   if (/darling|honey|sweet|cute|kiss/i.test(line)) return 'smirk'
+  if (/1964|remember|five knives|long ago/i.test(line)) return 'wistful'
   return 'neutral'
 })
 

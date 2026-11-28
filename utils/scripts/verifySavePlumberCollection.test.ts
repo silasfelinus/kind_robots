@@ -5,6 +5,7 @@ import {
   earnedPlumberEndings,
   mergePlumberAlbum,
   plumberFinaleEnding,
+  plumberRunId,
   readPlumberFile,
   type PlumberSlot,
 } from '../arcade/games/savePlumberSave'
@@ -182,6 +183,25 @@ assert.equal(
   'clockwork-gift',
   'the finale reads the active file: slot 1 holds every gear',
 )
+
+const runIdShape = /^[0-9a-f-]{36}$/
+for (const [label, source] of [
+  ['secure context', globalThis.crypto],
+  [
+    'plain HTTP (no randomUUID)',
+    {
+      getRandomValues: globalThis.crypto.getRandomValues.bind(
+        globalThis.crypto,
+      ),
+    },
+  ],
+  ['no Web Crypto', undefined],
+] as const) {
+  const ids = new Set(Array.from({ length: 50 }, () => plumberRunId(source)))
+  assert.equal(ids.size, 50, `${label}: run memory ids are unique`)
+  for (const id of ids)
+    assert.match(id, runIdShape, `${label}: id passes save validation`)
+}
 
 console.log(
   'Save the Plumber persistent collection and ending gallery contract passed',

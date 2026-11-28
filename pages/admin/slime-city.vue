@@ -1194,7 +1194,7 @@
             >
               <strong>YOUR LATEST PACK</strong>
               <p data-testid="slime-pack-result">
-                {{ lab.progress.lastReward }}
+                {{ lastPackSummary(lab.progress) }}
               </p>
               <p>Select a card to see all its evolutions.</p>
               <div class="sc-pack-cards">
@@ -1203,6 +1203,31 @@
                   :key="id"
                   class="sc-pack-card"
                 >
+                  <div class="sc-pack-tags">
+                    <span
+                      class="sc-pack-tag"
+                      :class="'rarity-' + rarityOf(cardById(id))"
+                      :data-testid="'slime-pack-rarity-' + id"
+                    >
+                      {{ rarityOf(cardById(id)) }}
+                    </span>
+                    <span
+                      v-if="lab.progress.lastPackDuplicates"
+                      class="sc-pack-tag"
+                      :class="
+                        lab.progress.lastPackDuplicates.includes(id)
+                          ? 'is-duplicate'
+                          : 'is-new'
+                      "
+                      :data-testid="'slime-pack-status-' + id"
+                    >
+                      {{
+                        lab.progress.lastPackDuplicates.includes(id)
+                          ? 'DUPLICATE · +' + PACK_DUPLICATE_REFUND + ' MEAT'
+                          : 'NEW'
+                      }}
+                    </span>
+                  </div>
                   <button
                     type="button"
                     class="sc-clash-tile sc-pack-inspect"
@@ -1214,12 +1239,28 @@
                   >
                     <SlimeCityClashCardFace :card-id="id" />
                   </button>
-                  <figcaption>
-                    {{
-                      cardById(id).team === 'mercenary'
-                        ? 'HIRES WITH ANY CREW'
-                        : teamName(cardById(id).team)
-                    }}
+                  <figcaption
+                    :class="'tone-' + (packFaction(id)?.color ?? 'neutral')"
+                    :data-testid="'slime-pack-faction-' + id"
+                  >
+                    <SlimeCityArtwork
+                      v-if="packFaction(id)"
+                      class="sc-pack-faction-art"
+                      :image-id="slimeArtId('crews', cardById(id).team)"
+                      :fallback="packFaction(id)?.insignia"
+                      alt=""
+                      compact
+                    />
+                    <span v-else class="sc-pack-mercenary" aria-hidden="true">
+                      ◇
+                    </span>
+                    <span>
+                      {{
+                        cardById(id).team === 'mercenary'
+                          ? 'MERCENARY · ANY CREW'
+                          : teamName(cardById(id).team)
+                      }}
+                    </span>
                   </figcaption>
                 </figure>
               </div>
@@ -1373,7 +1414,12 @@ import { CLASH_MAX_LEVEL } from '~/utils/slimeCity/clash'
 import { clashCardFlavor } from '~/utils/slimeCity/clashEvolutions'
 import { ALLIANCE_DECK_SIZE } from '~/utils/slimeCity/alliance'
 import { STREETS } from '~/utils/slimeCity/city'
-import { PACK_DUPLICATE_REFUND, PACK_POOL } from '~/utils/slimeCity/progression'
+import {
+  lastPackSummary,
+  PACK_DUPLICATE_REFUND,
+  PACK_POOL,
+  rarityOf,
+} from '~/utils/slimeCity/progression'
 import { useSlimeCityStore } from '~/stores/slimeCity'
 import { useSlimeCitySoundStore } from '~/stores/slimeCitySound'
 import { slimeMusicFor } from '~/utils/slimeCity/sound'
@@ -1472,6 +1518,9 @@ function pinSymbol(status: string): string {
       status
     ] ?? '◆'
   )
+}
+function packFaction(id: string) {
+  return lab.teams.find((team) => team.id === cardById(id).team)
 }
 function teamName(id: string): string {
   return lab.teams.find((t) => t.id === id)?.name ?? id
@@ -2784,13 +2833,64 @@ onUnmounted(() => {
   background: transparent;
   cursor: pointer;
 }
+.sc-pack-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  margin-bottom: 0.35rem;
+}
+.sc-pack-tag {
+  padding: 0.2rem 0.4rem;
+  border: 1px solid currentColor;
+  border-radius: 0.4rem;
+  font-size: 0.65rem;
+  font-weight: 900;
+  line-height: 1.2;
+  text-transform: uppercase;
+  background: #141c2b;
+  color: #e2e8f0;
+}
+.sc-pack-tag.rarity-uncommon {
+  color: #7dd3fc;
+}
+.sc-pack-tag.rarity-rare {
+  color: #ffdc79;
+}
+.sc-pack-tag.is-new {
+  background: #baff72;
+  color: #152510;
+}
+.sc-pack-tag.is-duplicate {
+  background: #ffcf91;
+  color: #482409;
+}
 .sc-pack-card figcaption {
-  margin-top: 0.3rem;
-  font-size: 0.6rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-align: center;
-  color: #c9e3dc;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.35rem;
+  padding: 0.25rem;
+  border: 1px solid var(--tone, #c9e3dc);
+  border-radius: 0.5rem;
+  font-size: 0.7rem;
+  font-weight: 900;
+  line-height: 1.2;
+  letter-spacing: 0.03em;
+  color: var(--tone, #c9e3dc);
+  background: #141c2b;
+}
+.sc-pack-faction-art,
+.sc-pack-mercenary {
+  flex: 0 0 2rem;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.3rem;
+}
+.sc-pack-mercenary {
+  display: grid;
+  place-items: center;
+  font-size: 1.5rem;
 }
 .sc-clash-tile {
   --rules-open: 1;

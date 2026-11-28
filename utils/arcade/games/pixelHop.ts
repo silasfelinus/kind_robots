@@ -1811,14 +1811,18 @@ class PixelHop implements ArcadeGameInstance {
       const belts = COG_RIM.map(
         (cell) => this.board.special[cellKey(cell.r, cell.c)],
       )
+      const rimKeys = new Set(COG_RIM.map((cell) => cellKey(cell.r, cell.c)))
+      const special = Object.fromEntries(
+        Object.entries(this.board.special).filter(([key]) => !rimKeys.has(key)),
+      )
       COG_RIM.forEach((cell, i) => {
         const from = (i + COG_RIM.length - 1) % COG_RIM.length
         const key = cellKey(cell.r, cell.c)
         this.paint[cell.r]![cell.c] = coats[from]!
         const belt = belts[from]
-        if (belt) this.board.special[key] = belt
-        else delete this.board.special[key]
+        if (belt) special[key] = belt
       })
+      this.board.special = special
       boss.timer = 180 - phase * 35
       this.banner = {
         text: 'GEAR TURN!',
@@ -3048,13 +3052,17 @@ class PixelHop implements ArcadeGameInstance {
           ? boss.sneezes
           : boss.kind === 'rattle'
             ? boss.bonks
-            : boss.cracks
+            : boss.kind === 'cog'
+              ? boss.hour
+              : boss.cracks
       const total =
         boss.kind === 'max'
           ? MAX_PHASES.length
           : boss.kind === 'rattle'
             ? RATTLE_PHASES.length
-            : GLOBE_CRACKS.length
+            : boss.kind === 'cog'
+              ? COG_HOURS
+              : GLOBE_CRACKS.length
       hudPanel(g, W - 84, H - 19, 80, 15)
       drawText(
         g,
@@ -3062,7 +3070,9 @@ class PixelHop implements ArcadeGameInstance {
           ? 'MAX'
           : boss.kind === 'rattle'
             ? 'RATTLE'
-            : 'GLOBE',
+            : boss.kind === 'cog'
+              ? 'COG'
+              : 'GLOBE',
         W - 79,
         H - 15,
         {

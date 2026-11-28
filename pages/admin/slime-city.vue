@@ -1160,8 +1160,9 @@
                 />
                 <p>
                   Three different cards from the {{ PACK_POOL.length }} cards
-                  beyond the starters: one rare, two common or uncommon. A card
-                  you already own can come again; each duplicate refunds
+                  beyond the starters: one rare, two common or uncommon. Your
+                  first pack contains only new cards. Later packs can repeat
+                  owned non-starter cards; each duplicate refunds
                   {{ PACK_DUPLICATE_REFUND }} Meat.
                 </p>
                 <p>
@@ -1195,15 +1196,22 @@
               <p data-testid="slime-pack-result">
                 {{ lab.progress.lastReward }}
               </p>
+              <p>Select a card to see all its evolutions.</p>
               <div class="sc-pack-cards">
                 <figure
                   v-for="id in lab.progress.lastPack"
                   :key="id"
                   class="sc-pack-card"
                 >
-                  <span class="sc-clash-tile">
+                  <button
+                    type="button"
+                    class="sc-clash-tile sc-pack-inspect"
+                    :data-testid="'slime-pack-inspect-' + id"
+                    :aria-label="'Inspect all evolutions of ' + cardById(id).name"
+                    @click="inspectId = id"
+                  >
                     <SlimeCityClashCardFace :card-id="id" />
-                  </span>
+                  </button>
                   <figcaption>
                     {{
                       cardById(id).team === 'mercenary'
@@ -1331,7 +1339,10 @@
           class="sc-inspect-evolutions"
           :card-id="inspectCard.id"
         />
-        <footer v-if="collectionPane === 'deck'" class="sc-inspect-foot">
+        <footer
+          v-if="lab.view === 'cards' && collectionPane === 'deck'"
+          class="sc-inspect-foot"
+        >
           <button
             type="button"
             class="sc-inspect-action"
@@ -2764,6 +2775,12 @@ onUnmounted(() => {
 .sc-pack-card {
   margin: 0;
   min-width: 0;
+}
+.sc-pack-inspect {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
 }
 .sc-pack-card figcaption {
   margin-top: 0.3rem;

@@ -219,13 +219,25 @@ for (const view of ['campus', 'town'] as const) {
         node.left >= 0 && node.left <= 100 && node.top >= 0 && node.top <= 100,
     ),
   )
+  const roads = projectedCityRoads(view)
   assert.ok(
-    projectedCityRoads(view).every((edge) =>
+    roads.every((edge) =>
       [edge.x1, edge.x2, edge.y1, edge.y2].every(Number.isFinite),
     ),
   )
+  assert.equal(
+    new Set(roads.map((edge) => edge.id)).size,
+    roads.length,
+    `Every projected road must have a unique ID in ${view}`,
+  )
 }
-for (const node of CITY_SITES)
+for (const node of CITY_SITES) {
+  assert.equal(
+    new Set(node.neighbors).size,
+    node.neighbors.length,
+    `Every neighbor must be unique: ${node.id}`,
+  )
+  assert.ok(!node.neighbors.includes(node.id), `No self-road: ${node.id}`)
   for (const neighbor of node.neighbors)
     assert.ok(
       CITY_SITES.find((item) => item.id === neighbor)?.neighbors.includes(
@@ -233,6 +245,7 @@ for (const node of CITY_SITES)
       ),
       `The geographic graph must be reciprocal: ${node.id} => ${neighbor}`,
     )
+}
 
 const projectedIds = new Set(
   (['campus', 'town'] as const).flatMap((view) =>

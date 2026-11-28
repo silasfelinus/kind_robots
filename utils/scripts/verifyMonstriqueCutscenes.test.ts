@@ -265,7 +265,11 @@ for (const path of [
   const source = read(path)
   const persist = source.match(/function persist\(\)[\s\S]*?\n {2,4}\}\n/)
   assert.ok(persist, path + ' persist')
-  assert.doesNotMatch(persist[0], /activeCutscene/, path + ' never saves it')
+  assert.doesNotMatch(
+    persist?.[0] ?? '',
+    /activeCutscene/,
+    path + ' never saves it',
+  )
   for (const [, value = ''] of source.matchAll(
     /activeCutscene\.value =\s*([^\n]+)/g,
   ))

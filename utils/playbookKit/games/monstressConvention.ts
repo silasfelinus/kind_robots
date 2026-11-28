@@ -33,6 +33,12 @@ export const MONSTRESS_CONVENTION: PlaybookKitSpec = {
       blurb:
         'Four knives went on the poster. Account for the lagoon girl’s: a backwards credit, a fish-stick statement, a look-alike’s contract and a dagger in a bayou pawn case.',
     },
+    {
+      id: 4,
+      title: 'Silver Bite',
+      blurb:
+        'Up the hill and down the Mile: a royalty barcode under a sticker, a greasepaint for people with no shade, an alibi on tape and two witnesses in a motel hot tub.',
+    },
   ],
   meters: [{ id: 'leads', label: 'Leads', min: 0, max: 10, start: 0 }],
   factions: [],
@@ -167,6 +173,20 @@ export const MONSTRESS_CONVENTION: PlaybookKitSpec = {
           'A big heavily pregnant green-and-gold amphibian woman with feathery pink gills sits on the porch steps of a stilted turquoise trailer with a guitar on her belly and a box of fish sticks bearing her younger face, freshly hosed gold records shining on the skirting, Iris raising her camera and tiny gloved Norb in an orange life jacket on a towel, fireflies, bittersweet bayou comedy',
         src: '/monstress-convention/endings/real-laguna.webp',
         alt: 'Laguna Brine sits on her porch steps with a guitar on her belly and a box of fish sticks bearing her own face, freshly hosed gold records shining on the skirting, while Iris raises her camera and Norb stands well back in a life jacket and yellow gloves.',
+      },
+    },
+    {
+      id: 'on-camera',
+      title: 'On Camera All Night',
+      tone: 'secret',
+      summary:
+        'Chapter Four: Cleo’s buried 1986 billing, Pappatra No. 0 on the knife’s hilt, the mansion tape and the hot tub’s statement. The shade is for people with no shade, and yet the vampire seems cleared.',
+      hint: 'Chapter Four. Find out where everybody else was, then ask the Countess where she was all night.',
+      about: ['iris', 'nico'],
+      art: {
+        brief:
+          'A gothic mansion’s private cinema at midnight, a boxy television on a brass cart showing an empty crimson armchair and a timecode, a young-looking vampire starlet with a black bob lounging in a velvet seat gesturing sweetly at the screen, Iris holding up her camera and a little gold makeup jar, tiny gloved Norb on a towel staring at the empty chair, puzzled detective comedy',
+        alt: 'Countess Draculina lounges in a velvet cinema seat beside a television showing an empty armchair, while Iris holds up her camera and a makeup jar and Norb stares at the screen from his towel.',
       },
     },
   ],
@@ -310,6 +330,19 @@ export const MONSTRESS_CONVENTION: PlaybookKitSpec = {
       art: {
         brief:
           'A big green amphibian woman on a trailer porch at night watching a glamorous look-alike sing on a console TV through the screen door, a guitar on her lap, bittersweet bayou comedy',
+      },
+    },
+    {
+      id: 'seems-cleared',
+      title: 'And Yet the Vampire Seems Cleared',
+      caption:
+        'The shade is for people with no shade, and yet the vampire seems cleared.',
+      kind: 'scene',
+      act: 4,
+      about: ['iris', 'nico'],
+      art: {
+        brief:
+          'A young-looking vampire starlet with a black bob and a sweet smile pats an empty velvet cinema seat beside her as Iris holds up a little gold makeup jar and Norb stands on a towel with one gloved finger raised, puzzled detective comedy',
       },
     },
   ],

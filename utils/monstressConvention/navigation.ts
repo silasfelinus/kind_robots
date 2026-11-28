@@ -283,6 +283,48 @@ export const WALK_AREAS: Record<RoomId, WalkArea> = {
     },
     depth: { farY: 76, far: 58, nearY: 98, near: 74 },
   },
+  // Chapter Four walks on the vector set until round
+  // monstrique-ch4-silver-bite-1 is painted; then refit floors, furniture
+  // and depth to each painting, as Chapters Two and Three did.
+  'couture-house': {
+    floor: [{ x: 2, y: 66, w: 96, h: 32 }],
+    blocked: [{ x: 44, y: 66, w: 16, h: 8 }],
+    entry: { x: 50, y: 94 },
+    entries: {
+      'city-map': { x: 50, y: 94 },
+      'couture-atelier': { x: 90, y: 76 },
+    },
+  },
+  'couture-atelier': {
+    floor: [{ x: 2, y: 68, w: 96, h: 30 }],
+    blocked: [{ x: 36, y: 68, w: 22, h: 6 }],
+    entry: { x: 10, y: 92 },
+  },
+  'mansion-parlour': {
+    floor: [{ x: 2, y: 66, w: 96, h: 32 }],
+    blocked: [{ x: 40, y: 66, w: 20, h: 8 }],
+    entry: { x: 50, y: 94 },
+    entries: {
+      'city-map': { x: 50, y: 94 },
+      'mansion-screening': { x: 10, y: 80 },
+      'mansion-vanity': { x: 90, y: 80 },
+    },
+  },
+  'mansion-screening': {
+    floor: [{ x: 2, y: 70, w: 96, h: 28 }],
+    blocked: [{ x: 30, y: 74, w: 30, h: 8 }],
+    entry: { x: 88, y: 92 },
+  },
+  'mansion-vanity': {
+    floor: [{ x: 2, y: 68, w: 96, h: 30 }],
+    blocked: [{ x: 40, y: 68, w: 20, h: 6 }],
+    entry: { x: 10, y: 92 },
+  },
+  'hot-tub': {
+    floor: [{ x: 2, y: 70, w: 96, h: 28 }],
+    blocked: [{ x: 30, y: 70, w: 36, h: 10 }],
+    entry: { x: 50, y: 94 },
+  },
 }
 
 /** Where Iris stands on arrival: at the door she came through, if known. */

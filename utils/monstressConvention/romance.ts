@@ -189,6 +189,40 @@ export const BANTER: readonly Banter[] = [
     room: 'crypt-dressing-room',
     line: 'Norb: Do not try on the wig. Iris: I would never. Norb: You are wearing the wig, Iris. Iris: ...It’s a good look, though. Norb: It is evidence.',
   },
+  {
+    id: 'banter-linen',
+    room: 'couture-house',
+    line: 'Iris: Boss, every gown in here costs more than the blog. Norb: Then do not breathe on them, Iris. Breath has a resale value of zero.',
+  },
+  {
+    id: 'banter-shears',
+    room: 'couture-atelier',
+    line: 'Iris: She has a greasepaint for every skin on earth. Norb: And one for none. Iris: That’s the creepiest thing you’ve said all week. Norb: It is Tuesday.',
+  },
+  {
+    id: 'banter-frames',
+    room: 'mansion-parlour',
+    line: 'Iris: No mirrors anywhere. How does she do her hair? Norb: By reputation, Iris. Everyone tells her it is perfect, and it would be unwise to say otherwise.',
+    flirty:
+      'Iris: No mirrors, boss. Nobody would see us. Norb: I would see us, Iris. I have a very good memory and a very low tolerance.',
+  },
+  {
+    id: 'banter-popcorn',
+    room: 'mansion-screening',
+    line: 'Iris: A private cinema and no popcorn. Norb: Popcorn is a communal hand-to-mouth activity conducted in the dark. It is the most dangerous food there is.',
+  },
+  {
+    id: 'banter-wardrobes',
+    room: 'mansion-vanity',
+    line: 'Iris: She kept everything. Every century. Norb: So do I, Iris. Mine are receipts.',
+  },
+  {
+    id: 'banter-towel',
+    room: 'hot-tub',
+    line: 'Iris: You’re standing on a towel next to a hot tub. That’s almost a pool party. Norb: It is the opposite of a pool party. It is a pool vigil.',
+    flirty:
+      'Iris: Water’s warm, boss. Room for one more. Norb: There is room for one more because everyone who has been in there has partially dissolved.',
+  },
 ]
 
 /** Chapter One's banter: hearing all of it is the rebuff gag's alternate. */
@@ -314,6 +348,38 @@ export const FRIENDSHIPS: readonly Friendship[] = [
     line: 'Cherie slides into the booth with two root beers and the whole family album. Cherie: That’s Mama in 1974. That’s Delta’s first gator. That’s me winning Miss Brine Bottoms. Iris: There were two contestants. Cherie: And I beat her, didn’t I?',
     again:
       'Cherie: You’ve seen the album, sugar. There’s a cover charge for the sequel.',
+  },
+  {
+    flag: 'friend-vespa',
+    target: 'vespa',
+    name: 'Dr. Vespa Vane',
+    ready: (state) => level(state, 'vespa') >= 1,
+    notYet:
+      'Vespa: Friends? Sweetie, friends look me in the eye. Everybody looks at my ear. I don’t have ears.',
+    line: 'Vespa sits on the edge of the tub and tells Iris the whole history of television in eleven minutes, with diagrams drawn in the steam. Vespa: And that, sweetie, is why every chat show has a fern. Nobody knows. I know.',
+    again:
+      'Vespa: Lecture’s over, sweetie. Next one airs Thursday at four in the morning.',
+  },
+  {
+    flag: 'friend-blobzo',
+    target: 'blobzo',
+    name: 'Blobzo',
+    ready: (state) => level(state, 'blobzo') >= 1,
+    notYet:
+      'Blobzo: Friends? Yes! Oh, but I keep running into the filter. If I could just hold still for one night...',
+    line: 'Blobzo films Iris for her cooking channel: Monster Mash, Episode 400, Motel Ice Sorbet. It is a cup of ice. It gets two million views by morning. Blobzo: You’re a natural! Norb is in the back of every shot, holding very still.',
+    again: 'Blobzo: Episode 401 isn’t written yet! Come back when it is!',
+  },
+  {
+    flag: 'friend-draculina',
+    target: 'draculina',
+    name: 'The Countess',
+    ready: (state) => level(state, 'draculina') >= 1,
+    notYet:
+      'The Countess: Friends, darling? I have three hundred years of those in the cellar. Show me something I haven’t seen. Myself, for instance.',
+    line: 'The Countess pins the photograph to the very middle of her corkboard, among forty years of empty chairs, and spends a whole minute just looking at it. The Countess: Do you know, darling, I have a perfectly sweet face. Nobody ever told me. They were all too frightened. You weren’t.',
+    again:
+      'The Countess: Once is a friendship, darling. Twice is a fan club, and I have one of those.',
   },
 ]
 
@@ -538,6 +604,58 @@ export const ROMANCE_ARCS: readonly RomanceArc[] = [
     resume: 'Cherie: You came back! ',
     waiting: 'Cherie: Well? I asked first. Yes, no, it’s all good, sugar.',
   },
+  {
+    target: 'vespa',
+    name: 'Dr. Vespa Vane',
+    ghost: false,
+    beats: [
+      {
+        id: 'tub-dip',
+        title: 'The Losers’ Lounge',
+        keepsake: 'romance-tub-dip',
+        ready: (state) => level(state, 'vespa') >= 1,
+        notYet: () =>
+          'Vespa: You’re cute, sweetie, but you keep looking at my antenna. Look me in the eye. Any of them.',
+        offer:
+          'Vespa: You held my eye. Nobody does that. The water’s perfect and Blobzo has promised to stay at her end. Get in? Yes or no, sweetie, I’ll survive either.',
+        yesLabel: 'Get in',
+        yes: 'Iris kicks off her boots and slides into the steam between a fly woman and a slime woman, which is, she will later write, the best seat in Midnight City. Vespa’s hand finds hers under the bubbles. Blobzo turns the whole tub pink and giggles. Behind them, on a towel, Norb faces the fence with great dignity until the patio lights go out.',
+        no: 'Iris: Not tonight. Vespa: Then you sit on the edge and I’ll tell you about television. That’s nearly as hot.',
+      },
+    ],
+    after:
+      'Vespa: Again, sweetie? I’m a cold-blooded woman in hot water. Give me a minute.',
+    backOff:
+      'Iris: Friends, Vespa? Vespa: Friends, sweetie. I’ll see you on channel nine at four a.m.',
+    resume: 'Vespa: Back again, sweetie? ',
+    waiting: 'Vespa: In or out, sweetie? Either is lovely.',
+  },
+  {
+    target: 'draculina',
+    name: 'The Countess',
+    ghost: false,
+    beats: [
+      {
+        id: 'countess-matinee',
+        title: 'A Private Matinee',
+        keepsake: 'romance-countess-matinee',
+        ready: (state) => level(state, 'draculina') >= 1,
+        notYet: () =>
+          'The Countess: Darling, you’re adorable, and so is a puppy. Show me something I haven’t seen in a very long time, and then we’ll talk.',
+        offer:
+          'The Countess: You took my picture, darling, and I looked lovely. Come and watch an old picture with me in the screening room. Just us, the velvet seats and 1964. You may say no. People so rarely do.',
+        yesLabel: 'Watch with her',
+        yes: 'The screening room goes dark. A 1964 surf picture flickers on the screen, and in it a beach umbrella talks in a voice Iris knows. The Countess rests her head on Iris’s shoulder, cold and weightless, and laughs at every one of her own lines. The reel runs out. Somewhere in the house, Norb is standing in a cupboard with the light on.',
+        no: 'Iris: Not tonight. The Countess: Darling, nobody has said no to me since 1890. It’s thrilling. Do it again sometime.',
+      },
+    ],
+    after:
+      'The Countess: One matinee a night, darling. I am a classic, not a marathon.',
+    backOff:
+      'Iris: Friends? The Countess: Friends, darling. I keep all my friends. Ask the cellar.',
+    resume: 'The Countess: You came back, darling. They always do. ',
+    waiting: 'The Countess: I asked you something, darling. Yes or no.',
+  },
 ]
 
 export function romanceArcFor(target: string): RomanceArc | null {
@@ -708,6 +826,14 @@ export const IDOL_ARCS: readonly IdolArc[] = [
         hint: 'Hang out with Cleo once you have said hello.',
         earned: (state) => state.flags.includes('friend-cleo'),
       },
+      {
+        id: 'idol-cleo-billing',
+        stage: 'Credit due',
+        title: 'Night Creatures, 1986',
+        text: 'A silver sticker steamed off a reissue, and under it the royalty barcode that said she sang on four tracks and designed every costume.',
+        hint: 'Chapter Four. Give Cleo back her 1986 billing.',
+        earned: (state) => state.flags.includes('billing-restored'),
+      },
     ],
   },
   {
@@ -738,6 +864,68 @@ export const IDOL_ARCS: readonly IdolArc[] = [
         text: 'Every page signed F. STEIN. “You are the first person who asked to see the drawings instead of the girls.”',
         hint: 'Chapter Two. Hang out with Francesca after the invoice.',
         earned: (state) => state.flags.includes('friend-francesca'),
+      },
+    ],
+  },
+  {
+    id: 'vespa',
+    name: 'Dr. Vespa Vane',
+    era: 'Night Creatures, 1986 · smeared out of Back From the Grave, 2006',
+    cards: [
+      {
+        id: 'idol-vespa-then',
+        stage: 'Then',
+        title: 'The New Girl, 1986',
+        text: 'Hired for the lasers and the shoulder pads, the fly woman on a silver launch decal. She did not ask whose barcode was underneath it.',
+        hint: 'Chapter Four. Meet her in the motel hot tub.',
+        earned: (state) => state.flags.includes('vespa-met'),
+      },
+      {
+        id: 'idol-vespa-credit',
+        stage: 'Credit due',
+        title: 'Tired with Every Eye',
+        text: 'One honest answer in 2006, printed without the joke and sent to every paper in town with a bow on it.',
+        hint: 'Chapter Four. Ask her about the interview.',
+        earned: (state) => state.flags.includes('vespa-heard'),
+      },
+      {
+        id: 'idol-vespa-now',
+        stage: 'Now',
+        title: 'Four in the Morning',
+        text: 'Three nights a week on channel nine, the most observant woman in television, and somebody finally held her eye.',
+        hint: 'Chapter Four. Take her portrait, looking right at her.',
+        earned: (state) => state.flags.includes('vespa-portrait'),
+      },
+    ],
+  },
+  {
+    id: 'blobzo',
+    name: 'Blobzo',
+    era: 'Silver Bite, 1994 · off the Blood Moon photocards, 2017',
+    cards: [
+      {
+        id: 'idol-blobzo-then',
+        stage: 'Then',
+        title: 'The New Girl, 1994',
+        text: 'Hired for Silver Bite, the slime star of three albums, and on every fan-made photocard the studio never printed.',
+        hint: 'Chapter Four. Meet her in the motel hot tub.',
+        earned: (state) => state.flags.includes('blobzo-met'),
+      },
+      {
+        id: 'idol-blobzo-credit',
+        stage: 'Credit due',
+        title: 'Still Marketable',
+        text: 'Two million followers, a cooking channel and a home-made photocard pinned in the middle of the losers’ lounge.',
+        hint: 'Chapter Four. Ask her what “unmarketable” means.',
+        earned: (state) => state.flags.includes('blobzo-heard'),
+      },
+      {
+        id: 'idol-blobzo-now',
+        stage: 'Now',
+        title: 'One Night Solid',
+        text: 'A scoop of motel ice and, for one whole night, elbows.',
+        hint: 'Chapter Four. Something cold might help.',
+        earned: (state) => state.flags.includes('blobzo-solid'),
       },
     ],
   },

@@ -22,6 +22,12 @@ const BAYOU_ROOMS: readonly RoomId[] = [
   'gator-bait-bar',
 ]
 const CRYPT_ROOMS: readonly RoomId[] = ['velvet-crypt', 'crypt-dressing-room']
+const COUTURE_ROOMS: readonly RoomId[] = ['couture-house', 'couture-atelier']
+const MANSION_ROOMS: readonly RoomId[] = [
+  'mansion-parlour',
+  'mansion-screening',
+  'mansion-vanity',
+]
 
 export type MonstriqueMood =
   | 'title'
@@ -34,6 +40,8 @@ export type MonstriqueMood =
   | 'lab'
   | 'bayou'
   | 'crypt'
+  | 'couture'
+  | 'mansion'
 
 export type MonstriqueCue =
   | 'evidence'
@@ -103,6 +111,8 @@ export function monstriqueMoodFor(
   if (LAB_ROOMS.includes(state.room)) return 'lab'
   if (BAYOU_ROOMS.includes(state.room)) return 'bayou'
   if (CRYPT_ROOMS.includes(state.room)) return 'crypt'
+  if (COUTURE_ROOMS.includes(state.room)) return 'couture'
+  if (MANSION_ROOMS.includes(state.room)) return 'mansion'
   return 'motel'
 }
 
@@ -321,6 +331,40 @@ export const MONSTRIQUE_THEMES: Record<MonstriqueMood, MonstriqueTheme> = {
     energy: 0.85,
     rain: 0,
     brushes: false,
+  },
+  // Cleo's couture house: a 1980s synth-pop strut slowed to a runway walk.
+  couture: {
+    bpm: 104,
+    chords: [
+      [57, 60, 64],
+      [53, 57, 60],
+      [55, 59, 62],
+      [52, 55, 59],
+    ],
+    lead: [69, R, 72, R, 76, 74, 72, R, 69, R, 67, R, 64, R, 67, R],
+    bass: [45, R, 45, R, 41, R, 41, R, 43, R, 43, R, 40, R, 40, R],
+    leadWave: 'square',
+    padWave: 'sawtooth',
+    energy: 0.6,
+    rain: 0,
+    brushes: false,
+  },
+  // Fang Heights: a slow 1990s minor waltz for a house with no mirrors.
+  mansion: {
+    bpm: 72,
+    chords: [
+      [50, 53, 57],
+      [46, 50, 53],
+      [48, 52, 55],
+      [45, 49, 52],
+    ],
+    lead: [74, R, R, 72, 70, R, 69, R, 74, R, 77, R, 76, R, 73, R],
+    bass: [38, R, R, 38, 34, R, R, 34, 36, R, R, 36, 33, R, R, 33],
+    leadWave: 'triangle',
+    padWave: 'sine',
+    energy: 0.4,
+    rain: 0.1,
+    brushes: true,
   },
 }
 

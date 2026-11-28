@@ -361,7 +361,7 @@ assert.match(
 // Chapter Three's real-laguna is 281543 (round CH3-BRINE-BOTTOMS-R1). An
 // ending added later keeps its brief and alt and no src until its queued
 // plate is delivered, so the kit shows its image-shaped fallback.
-const PLATES_QUEUED = new Set<string>()
+const PLATES_QUEUED = new Set<string>(['on-camera'])
 for (const spec of [MONSTRESS_CONVENTION, MONSTRIQUE_GENERAL_SPEC])
   for (const ending of spec.endings) {
     const src = ending.art?.src

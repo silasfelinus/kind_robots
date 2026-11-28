@@ -24,6 +24,8 @@ const FLAG_ACHIEVEMENTS: ReadonlyArray<readonly [string, string]> = [
   ['reel-running', 'monstress-convention-midnight-matinee'],
   ['invoice-returned', 'monstress-convention-credit-due'],
   ['records-hosed', 'monstress-convention-hosed-gold'],
+  ['decal-lifted', 'monstress-convention-steamed-star'],
+  ['blobzo-solid', 'monstress-convention-one-night-solid'],
 ]
 
 const EVIDENCE_ACHIEVEMENTS: ReadonlyArray<readonly [string, string]> = [
@@ -35,6 +37,7 @@ const EVIDENCE_ACHIEVEMENTS: ReadonlyArray<readonly [string, string]> = [
   ['sleeve-face', 'monstress-convention-scratched-sleeve'],
   ['lagoon-lass', 'monstress-convention-talent-share'],
   ['pawned-hexblade', 'monstress-convention-number-three'],
+  ['no-shade', 'monstress-convention-no-shade'],
 ]
 
 const ENDING_ACHIEVEMENTS: Readonly<Record<CaseEnding, string>> = {
@@ -42,12 +45,13 @@ const ENDING_ACHIEVEMENTS: Readonly<Record<CaseEnding, string>> = {
   'fifth-hexblade': 'monstress-convention-ending-hexblade',
   'five-knives': 'monstress-convention-ending-five-knives',
   'real-laguna': 'monstress-convention-ending-real-laguna',
+  'on-camera': 'monstress-convention-ending-on-camera',
 }
 
 /**
  * Every ending, all of them filed stories: "Every Front Page" asks for all of
  * them (Chapter One's convention lead and full file, Chapter Two's five
- * knives and Chapter Three's real Laguna). "Both Sides of the Story" asks for
+ * knives, Chapter Three's real Laguna and Chapter Four's empty chair). "Both Sides of the Story" asks for
  * both Chapter One filings.
  */
 export const MONSTRIQUE_ENDINGS: CaseEnding[] = [...CASE_ENDINGS]

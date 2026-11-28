@@ -334,7 +334,7 @@ const upgraded = restoreCase(legacy)
 assert.equal(upgraded?.version, 3)
 assert.deepEqual(upgraded?.gratitude, {})
 assert.equal(upgraded?.rebuffs, 0)
-assert.equal(restoreCase({ ...m, gratitude: { draculina: 9 } }), null)
+assert.equal(restoreCase({ ...m, gratitude: { marta: 9 } }), null)
 assert.equal(
   restoreCase({ ...m, gratitude: { violet: 99 } })?.gratitude.violet,
   2,

@@ -6,14 +6,16 @@
  * react to each other's testimony in shared topics, and a topic reads as
  * spent once everyone who can answer it has.
  *
- * Deductions are unscored, so Chapter One keeps its 205, Chapter Two its 64
- * and Chapter Three its 74. Every line here is written for both editions and never names the
+ * Deductions are unscored, so Chapter One keeps its 205, Chapter Two its 64,
+ * Chapter Three its 74 and Chapter Four its 94. Every line here is written
+ * for both editions and never names the
  * killer. Like chapterTwo.ts, this module has no runtime import from
  * prologue.ts, so the engine can pull it in without an import cycle.
  */
 import type { CaseState } from './prologue'
 import { CHAPTER_TWO_EVIDENCE } from './chapterTwo'
 import { CHAPTER_THREE_EVIDENCE } from './chapterThree'
+import { CHAPTER_FOUR_EVIDENCE } from './chapterFour'
 
 export type DeductionKind = 'compare' | 'norb' | 'reactive'
 
@@ -155,6 +157,24 @@ export const CLUE_COMPARISONS: readonly ClueComparison[] = [
     label: 'Scratched off in 1964, printed backwards in 1974',
     clues: ['sleeve-face', 'reversed-credit'],
     line: 'Iris: They scratched Francesca off the 1964 sleeve and printed Laguna backwards on the 1974 one. Norb: One erasure per album, Iris. Somebody at Monstrique treated the line-up like a pencil sketch.',
+  },
+  {
+    id: 'sticker-and-stamp',
+    label: 'A sticker in 1986, a stamp in 1994',
+    clues: ['billing-1986', 'tour-insert'],
+    line: 'Iris: A silver sticker over Cleo’s barcode in 1986, CANCELLED BY MANAGEMENT across every tour date in 1994. Norb: One erasure per album, Iris, and by the nineties they had stopped bothering with pencils.',
+  },
+  {
+    id: 'same-set',
+    label: 'The knife and the shade came from the same set',
+    clues: ['no-shade', 'knife-prop-mark'],
+    line: 'Norb: The knife was made for the Beach Hex set in 1964, and so was the shade on its hilt. Two things from the same soundstage, Iris, that met again sixty years later in Room 205. Somebody kept both.',
+  },
+  {
+    id: 'nobody-came-up',
+    label: 'Nobody came up, and yet the ice did',
+    clues: ['tub-statement', 'ghost-violet'],
+    line: 'Iris: Violet swears the door never opened. The hot tub swears nobody climbed the stairs. Norb: Two witnesses on the door and two on the stairs, and not one of them saw a soul come up. And yet the ice arrived. Write that down, Iris, and do not draw anything next to it.',
   },
 ]
 
@@ -318,7 +338,12 @@ export function reactiveLine(
 /** Every deduction the notebook can hold, with its kind and chapter. */
 export const DEDUCTIONS: Record<
   string,
-  { label: string; kind: DeductionKind; chapter: 1 | 2 | 3; room?: string }
+  {
+    label: string
+    kind: DeductionKind
+    chapter: 1 | 2 | 3 | 4
+    room?: string
+  }
 > = {
   ...Object.fromEntries(
     CLUE_COMPARISONS.map((comparison) => [
@@ -326,11 +351,13 @@ export const DEDUCTIONS: Record<
       {
         label: comparison.label,
         kind: 'compare' as const,
-        chapter: comparison.clues.some((clue) => clue in CHAPTER_THREE_EVIDENCE)
-          ? (3 as const)
-          : comparison.clues.some((clue) => clue in CHAPTER_TWO_EVIDENCE)
-            ? (2 as const)
-            : (1 as const),
+        chapter: comparison.clues.some((clue) => clue in CHAPTER_FOUR_EVIDENCE)
+          ? (4 as const)
+          : comparison.clues.some((clue) => clue in CHAPTER_THREE_EVIDENCE)
+            ? (3 as const)
+            : comparison.clues.some((clue) => clue in CHAPTER_TWO_EVIDENCE)
+              ? (2 as const)
+              : (1 as const),
       },
     ]),
   ),
@@ -379,7 +406,8 @@ export function findComparison(
  * looking at its hotspot; the stage uses this to say he has a hunch.
  */
 export function norbHunch(state: CaseState): NorbDeduction | null {
-  if (state.chapter === 2 || state.chapter === 3) return null
+  if (state.chapter === 2 || state.chapter === 3 || state.chapter === 4)
+    return null
   const deduction = NORB_DEDUCTIONS[state.room as ChapterOneRoomId]
   if (!deduction || deductionsOf(state).includes(deduction.id)) return null
   const known = (key: string) =>

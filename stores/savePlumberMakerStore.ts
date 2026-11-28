@@ -82,6 +82,7 @@ export const useSavePlumberMakerStore = defineStore('savePlumberMaker', () => {
   const tool = ref<'brush' | 'rectangle' | 'fill' | 'select' | 'paste'>('brush')
   const selection = ref<MakerRect | null>(null)
   const clipboard = ref<MakerStamp | null>(null)
+  const transparentPaste = ref(false)
   const selectedGroup = ref('Terrain')
   const panel = ref<'tools' | 'library' | 'settings' | 'reviews'>('tools')
   const hasChanges = computed(
@@ -266,14 +267,25 @@ export const useSavePlumberMakerStore = defineStore('savePlumberMaker', () => {
     return true
   }
 
+  function toggleTransparentPaste() {
+    if (!clipboard.value) return
+    transparentPaste.value = !transparentPaste.value
+    tool.value = 'paste'
+    message.value = transparentPaste.value
+      ? 'Overlay stamp: empty tiles leave terrain intact.'
+      : 'Solid stamp: empty tiles replace terrain.'
+    error.value = ''
+  }
+
   function pasteAt(x: number, y: number): boolean {
     if (!clipboard.value) {
       error.value = 'Select and copy a region first.'
       return false
     }
     return applyEdit(
-      (source) => makerPaste(source, x, y, clipboard.value!),
-      'Selection stamped.',
+      (source) =>
+        makerPaste(source, x, y, clipboard.value!, transparentPaste.value),
+      transparentPaste.value ? 'Selection overlaid.' : 'Selection stamped.',
     )
   }
 
@@ -559,6 +571,7 @@ export const useSavePlumberMakerStore = defineStore('savePlumberMaker', () => {
     tool,
     selection,
     clipboard,
+    transparentPaste,
     panel,
     hasChanges,
     courseId,
@@ -577,6 +590,7 @@ export const useSavePlumberMakerStore = defineStore('savePlumberMaker', () => {
     flood,
     copySelection,
     mirrorClipboard,
+    toggleTransparentPaste,
     pasteAt,
     loadTemplate,
     resize,

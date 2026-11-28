@@ -16,6 +16,8 @@ import {
 } from '../everyVillainTactics/studio'
 import {
   cinderPlan,
+  countdownPlan,
+  interruptCountdownBell,
   drytapPlan,
   drytapSlickAt,
   closeDrytapValve,
@@ -39,6 +41,7 @@ assert.deepEqual(
     'claim-cinders',
     'hushwings',
     'drytap-octopi',
+    'ninety-seconders',
     'quarry-lieutenant',
   ],
 )
@@ -429,6 +432,75 @@ const { checksum: _dry, ...falseDryPayload } = falseDry
 falseDry.checksum = saveChecksum(falseDryPayload)
 assert.equal(loadSave(serializeSave(falseDry)).ok, false)
 
+const countdownStage = clonePreset('college-quad')
+countdownStage.encounter = 'ninety-seconders'
+assert.deepEqual(stageProblems(countdownStage), [])
+function countdownBattle() {
+  const state = trainingState(31, countdownStage, { lead: 'magic-fire' })
+  const skater = state.units.find((u) => u.team === 'rival')!
+  const hero = state.units.find((u) => u.id === 'backdraft')!
+  skater.x = 3
+  skater.y = 1
+  hero.x = 2
+  hero.y = 0
+  state.selected = hero.id
+  for (const unit of state.units)
+    if (unit.team === 'rival' && unit.id !== skater.id) unit.hp = 0
+  return { state, skater, hero }
+}
+const clock = countdownBattle()
+assert.equal(clock.skater.henchmanName, 'Ticky Tuesday')
+assert.equal(clock.skater.identity, 'accident-discipline')
+assert.equal(clock.skater.hp, 1)
+const origin = { x: clock.skater.x, y: clock.skater.y }
+endTurn(clock.state)
+assert.ok(clock.skater.countdownMid)
+assert.ok(clock.skater.countdownFinish)
+assert.deepEqual({ x: clock.skater.x, y: clock.skater.y }, origin)
+const finish = { ...clock.skater.countdownFinish }
+const clockSave = createSave({
+  slot: 'slot-1',
+  perspective: 'hero',
+  leadSignature: 'magic-fire',
+  stage: countdownStage,
+  state: clock.state,
+  story: { ...createStory(), current: null },
+})
+const clockLoad = loadSave(serializeSave(clockSave))
+assert.ok(clockLoad.ok, clockLoad.ok ? '' : clockLoad.reason)
+assert.deepEqual(clockLoad.save.state.units.find((u) => u.id === clock.skater.id)?.countdownFinish, finish)
+endTurn(clock.state)
+assert.deepEqual({ x: clock.skater.x, y: clock.skater.y }, finish)
+assert.equal(clock.skater.ap, 0)
+assert.equal(clock.skater.countdownFinish, null)
+const blockedClock = countdownBattle()
+endTurn(blockedClock.state)
+assert.ok(blockedClock.skater.countdownFinish)
+blockedClock.hero.x = blockedClock.skater.countdownFinish.x
+blockedClock.hero.y = blockedClock.skater.countdownFinish.y
+endTurn(blockedClock.state)
+assert.deepEqual({ x: blockedClock.skater.x, y: blockedClock.skater.y }, origin)
+assert.equal(blockedClock.skater.countdownFinish, null)
+const bellClock = countdownBattle()
+endTurn(bellClock.state)
+bellClock.hero.x = 2
+bellClock.hero.y = 1
+const bellAp = bellClock.hero.ap
+assert.ok(interruptCountdownBell(bellClock.state))
+assert.equal(bellClock.hero.ap, bellAp - 1)
+assert.equal(interruptCountdownBell(bellClock.state), false)
+assert.equal(bellClock.skater.countdownFinish, null)
+const deadClock = countdownBattle()
+endTurn(deadClock.state)
+deadClock.skater.hp = 0
+assert.ok(countdownPlan(deadClock.state, deadClock.skater))
+assert.deepEqual({ x: deadClock.skater.x, y: deadClock.skater.y }, origin)
+const forgedClock = structuredClone(clockSave)
+forgedClock.state.units.find((u) => u.id === 'backdraft')!.countdownFinish = finish
+const { checksum: _clock, ...forgedClockPayload } = forgedClock
+forgedClock.checksum = saveChecksum(forgedClockPayload)
+assert.equal(loadSave(serializeSave(forgedClock)).ok, false)
+
 const page = readFileSync(
   new URL('../../pages/admin/every-villain-tactics.vue', import.meta.url),
   'utf8',
@@ -438,6 +510,8 @@ assert.match(page, /data-testid="tactics-cinder-warning"/)
 assert.match(page, /data-testid="tactics-hush-warning"/)
 assert.match(page, /data-testid="tactics-drytap-warning"/)
 assert.match(page, /data-testid="tactics-drytap-valve"/)
+assert.match(page, /data-testid="tactics-countdown-warning"/)
+assert.match(page, /data-testid="tactics-countdown-counter"/)
 assert.match(page, /data-testid="studio-encounter-select"/)
 console.log(
   'Every Villain lackeys: teleporting Wombat Ronin exits and jams, wind-up Licensed Legends swarm and seals, one-hit SPECIES crews, saves and studio line-ups verified.',

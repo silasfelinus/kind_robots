@@ -28,6 +28,8 @@ import {
   hunkerSelected,
   hushLaneContains,
   drytapSlickAt,
+  countdownBellTarget,
+  interruptCountdownBell,
   drytapValveTarget,
   closeDrytapValve,
   elevationAt,
@@ -1208,6 +1210,22 @@ export const useEveryVillainTacticsStore = defineStore(
           unit.cinderTarget?.y === point.y,
       )
     }
+    function countdownWarning(point: Cell) {
+      const same = (p: Cell | null | undefined) => p?.x === point.x && p?.y === point.y
+      const live = state.value.units.filter((u) => u.hp > 0 && u.henchmanType === 'countdown')
+      if (live.some((u) => same(u.countdownFinish))) return 'finish'
+      if (live.some((u) => same(u.countdownMid))) return 'mid'
+      return null
+    }
+    const hasCountdownWarning = computed(() =>
+      state.value.units.some((u) => u.hp > 0 && u.countdownFinish),
+    )
+    const canInterruptCountdown = computed(() => !!countdownBellTarget(state.value))
+    function silenceCountdown() {
+      if (sceneBlocking.value) return
+      interruptCountdownBell(state.value)
+      latch()
+    }
     function isDrytapWarning(point: Cell) {
       return state.value.units.some(
         (unit) =>
@@ -1260,7 +1278,9 @@ export const useEveryVillainTacticsStore = defineStore(
             ...PERSPECTIVES[perspective.value],
             headline: draft.value.objective,
             opening:
-              (draft.value.encounter === 'drytap-octopi'
+              (draft.value.encounter === 'ninety-seconders'
+                ? 'Ticky Tuesday leads the one-hit Ninety-Seconders. Block either marked landing or interrupt the bell from beside a skater for one AP. The double dash suppresses heroes beside the finish. '
+                : draft.value.encounter === 'drytap-octopi'
                 ? 'Deputy Plink leads the one-hit Drytap Octopi. Add wet tiles to the arena. Close a marked red valve for one AP before the siphon resolves. Slick ground costs an extra movement AP. '
                 : draft.value.encounter === 'hushwings'
                   ? 'Nell No-Air leads the one-hit Hushwings. Leave the marked VACUUM corridor before the next enemy turn or disarm the moth to avoid suppression. '
@@ -1636,6 +1656,7 @@ export const useEveryVillainTacticsStore = defineStore(
         ...fieldClasses(point),
         'cinder-warning': isCinderWarning(point),
         'hush-warning': isHushWarning(point),
+        'countdown-warning': !!countdownWarning(point),
         'drytap-warning': isDrytapWarning(point),
         'drytap-slick': isDrytapSlick(point),
         elevated: heightAt(point) > 0,
@@ -1659,6 +1680,10 @@ export const useEveryVillainTacticsStore = defineStore(
       isPhaseWarning,
       isCinderWarning,
       isHushWarning,
+      countdownWarning,
+      hasCountdownWarning,
+      canInterruptCountdown,
+      silenceCountdown,
       isDrytapWarning,
       isDrytapSlick,
       hasDrytapWarning,

@@ -67,7 +67,9 @@ export type Unit = Fighter & {
   team: Team
   maxHp: number
   henchmanName?: string
-  henchmanType?: 'burrow' | 'phase' | 'windup' | 'cinder' | 'hush' | 'drytap'
+  henchmanType?: 'burrow' | 'phase' | 'windup' | 'cinder' | 'hush' | 'drytap' | 'countdown'
+  countdownMid?: Cell | null
+  countdownFinish?: Cell | null
   drytapTarget?: Cell | null
   drytapSlick?: Cell | null
   cinderTarget?: Cell | null
@@ -201,6 +203,11 @@ export const HENCHMAN_TELLS: Record<
     label: 'CLAIM CINDER',
     tell: 'Stamps an INSURED tile within three tiles and sight. It ignites on the next enemy turn. Leave the tile, find water, or disarm the one-hit clerk.',
   },
+  countdown: {
+    crest: '⏱',
+    label: 'NINETY-SECONDER',
+    tell: 'Rings a countdown bell and marks two dash landings. Next enemy turn it spends one AP on each legal dash and suppresses heroes beside the finish. Stand on either marked landing, or interrupt the bell from beside the skater for one AP.',
+  },
   drytap: {
     crest: '⊗',
     label: 'DRYTAP OCTOPUS',
@@ -277,6 +284,7 @@ export function exposureAt(
         u.henchmanType !== 'cinder' &&
         u.henchmanType !== 'hush' &&
         u.henchmanType !== 'drytap' &&
+        u.henchmanType !== 'countdown' &&
         !u.lieutenantName &&
         !u.signatureBoss,
     )
@@ -455,7 +463,7 @@ const LACKEY_CREWS: Partial<
     NonNullable<StageDraft['encounter']>,
     {
       signature: SignaturePowerId
-      type: 'phase' | 'windup' | 'cinder' | 'hush' | 'drytap'
+      type: 'phase' | 'windup' | 'cinder' | 'hush' | 'drytap' | 'countdown'
       ranks: string[]
     }
   >
@@ -469,6 +477,11 @@ const LACKEY_CREWS: Partial<
     signature: 'accident-fire',
     type: 'cinder',
     ranks: ['Claims Adjuster', 'Policy Clerk'],
+  },
+  'ninety-seconders': {
+    signature: 'accident-discipline',
+    type: 'countdown',
+    ranks: ['Minute Runner', 'Bell Skater'],
   },
   'drytap-octopi': {
     signature: 'accident-water',
@@ -506,8 +519,16 @@ function fieldLackeyCrew(state: TrainingState, stage?: StageDraft) {
     else if (crew.type === 'drytap') {
       unit.drytapTarget = null
       unit.drytapSlick = null
+    } else if (crew.type === 'countdown') {
+      unit.countdownMid = null
+      unit.countdownFinish = null
     } else unit.windupRewinding = false
   })
+  if (crew.type === 'countdown') {
+    state.log = species.captain + ' leads the ' + species.name + '. Block either marked landing or interrupt the bell for one AP before the double dash.'
+    state.events = [species.captain + ': Even a stopwatch deserves a lunch break.']
+    return
+  }
   if (crew.type === 'drytap') {
     state.log =
       species.captain +
@@ -2150,6 +2171,114 @@ export function closeDrytapValve(state: TrainingState): boolean {
   return true
 }
 
+/** Two one-AP moves are the species' exception to the normal once-per-turn
+ * movement rule. Both landing cells are committed for a whole player phase. */
+function countdownLegs(state: TrainingState, enemy: Unit) {
+  return reachableCells(state.map, state.units, enemy).filter(
+    (p) => p.cost === 1 && !rivalHazardAt(state, p) && !drytapSlickAt(state, p),
+  )
+}
+
+export function countdownPlan(state: TrainingState, enemy: Unit): boolean {
+  if (enemy.henchmanType !== 'countdown') return false
+  if (enemy.hp <= 0) return true
+  const mid = enemy.countdownMid
+  const finish = enemy.countdownFinish
+  if (mid && finish) {
+    enemy.countdownMid = null
+    enemy.countdownFinish = null
+    const same = (a: Cell, b: Cell) => a.x === b.x && a.y === b.y
+    const landingLegal = (point: Cell) =>
+      !actorAt(state, point) && !rivalHazardAt(state, point) &&
+      !drytapSlickAt(state, point)
+    if (
+      enemy.ap < 2 ||
+      !landingLegal(mid) ||
+      !landingLegal(finish) ||
+      !countdownLegs(state, enemy).some((p) => same(p, mid))
+    ) {
+      enemy.ap = 0
+      note(state, aliasFor(enemy) + ' misses the countdown: a landing is blocked.')
+      return true
+    }
+    const projected = { ...enemy, ...mid, ap: 1, moved: false }
+    const projectedState = {
+      ...state,
+      units: state.units.map((u) => u.id === enemy.id ? projected : u),
+    }
+    if (!countdownLegs(projectedState, projected).some((p) => same(p, finish))) {
+      enemy.ap = 0
+      note(state, aliasFor(enemy) + ' misses the countdown: the finish is unreachable.')
+      return true
+    }
+    for (const point of [mid, finish]) {
+      enemy.x = point.x
+      enemy.y = point.y
+      enemy.ap--
+      enemy.moved = true
+      triggerReactions(state, enemy)
+      if (enemy.hp <= 0 || state.phase !== 'active') return true
+    }
+    const victims = state.units.filter(
+      (u) => u.team === 'squad' && u.hp > 0 && gridDistance(u, finish) === 1,
+    )
+    for (const victim of victims)
+      if (!victim.statuses.includes('suppressed')) victim.statuses.push('suppressed')
+    note(state, aliasFor(enemy) + ' completes the double dash. ' +
+      (victims.length ? victims.map(aliasFor).join(', ') + ' suppressed.' : 'Nobody is beside the finish.'))
+    return true
+  }
+  const heroes = state.units.filter((u) => u.team === 'squad' && u.hp > 0)
+  if (enemy.ap >= 2 && heroes.length) {
+    const reserved = state.units.filter((u) => u.hp > 0 && u.countdownFinish)
+    const reservedAt = (p: Cell) => reserved.some((u) =>
+      [u.countdownMid, u.countdownFinish].some((v) => v && gridDistance(v, p) === 0))
+    const distance = (p: Cell) => Math.min(...heroes.map((u) => gridDistance(u, p)))
+    const routes = countdownLegs(state, enemy)
+      .filter((p) => !reservedAt(p))
+      .flatMap((first) => {
+        const projected = { ...enemy, x: first.x, y: first.y, ap: 1, moved: false }
+        const projectedState = { ...state, units: state.units.map((u) => u.id === enemy.id ? projected : u) }
+        return countdownLegs(projectedState, projected)
+          .filter((p) => gridDistance(p, enemy) > 0 && !reservedAt(p))
+          .map((last) => ({ first, last }))
+      })
+      .sort((a, b) =>
+        distance(a.last) - distance(b.last) ||
+        distance(a.first) - distance(b.first) ||
+        a.last.y - b.last.y || a.last.x - b.last.x ||
+        a.first.y - b.first.y || a.first.x - b.first.x)
+    const route = routes[0]
+    if (route) {
+      enemy.countdownMid = { x: route.first.x, y: route.first.y }
+      enemy.countdownFinish = { x: route.last.x, y: route.last.y }
+      note(state, aliasFor(enemy) + ' rings the countdown bell. Block either marked landing.')
+    }
+  }
+  enemy.ap = 0
+  return true
+}
+
+export function countdownBellTarget(state: TrainingState): Unit | undefined {
+  const ally = selectedUnit(state)
+  if (state.phase !== 'active' || !ally || ally.ap < 1) return undefined
+  return state.units.filter((u) =>
+    u.hp > 0 && u.henchmanType === 'countdown' && u.countdownMid &&
+    u.countdownFinish && gridDistance(u, ally) === 1
+  ).sort((a,b) => a.id.localeCompare(b.id))[0]
+}
+
+export function interruptCountdownBell(state: TrainingState): boolean {
+  const enemy = countdownBellTarget(state)
+  const ally = selectedUnit(state)
+  if (!enemy || !ally) return false
+  ally.ap--
+  enemy.countdownMid = null
+  enemy.countdownFinish = null
+  note(state, aliasFor(ally) + ' silences the countdown bell.')
+  return true
+}
+
 function enemyPlan(state: TrainingState, enemy: Unit) {
   if (
     signatureLieutenantPlan(state, enemy) ||
@@ -2159,7 +2288,8 @@ function enemyPlan(state: TrainingState, enemy: Unit) {
     windupPlan(state, enemy) ||
     cinderPlan(state, enemy) ||
     hushPlan(state, enemy) ||
-    drytapPlan(state, enemy)
+    drytapPlan(state, enemy) ||
+    countdownPlan(state, enemy)
   )
     return
   if (retreatRival(state, enemy)) return

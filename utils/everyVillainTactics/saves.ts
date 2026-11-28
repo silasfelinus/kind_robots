@@ -290,6 +290,8 @@ const MUTABLE = new Set<string>([
   'burrowTarget',
   'cinderTarget',
   'hushTarget',
+  'countdownMid',
+  'countdownFinish',
   'drytapTarget',
   'drytapSlick',
   'phaseTarget',
@@ -695,6 +697,17 @@ function validateSave(save: EvtSave, migrated: boolean): LoadResult {
           )))
     )
       return reject(unit.id + ' vacuum corridor is invalid.')
+    if (
+      (unit.countdownMid !== undefined || unit.countdownFinish !== undefined) &&
+      (unit.henchmanType !== 'countdown' ||
+        !optionalCell(unit.countdownMid, state) ||
+        !optionalCell(unit.countdownFinish, state) ||
+        !!unit.countdownMid !== !!unit.countdownFinish ||
+        (unit.countdownMid && unit.countdownFinish &&
+          unit.countdownMid.x === unit.countdownFinish.x &&
+          unit.countdownMid.y === unit.countdownFinish.y))
+    )
+      return reject(unit.id + ' countdown route is invalid.')
     for (const point of [unit.drytapTarget, unit.drytapSlick]) {
       if (
         point !== undefined &&

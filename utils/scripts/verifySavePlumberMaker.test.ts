@@ -354,10 +354,7 @@ assert.equal(solidStamp.rows[15]!.slice(20, 26), '.B/<>\\')
 const emptyStamp = { width: 1, height: 1, rows: ['.'] }
 assert.equal(makerPaste(initial, 3, 20, emptyStamp, true), initial)
 assert.throws(() => makerPaste(initial, 3, 20, emptyStamp))
-assert.throws(
-  () => makerPaste(initial, 63, 15, mirrored, true),
-  /does not fit/,
-)
+assert.throws(() => makerPaste(initial, 63, 15, mirrored, true), /does not fit/)
 assert.deepEqual(decodeMakerLevel(encodeMakerLevel(overlay)), overlay)
 const shifted = makerPaste(
   initial,

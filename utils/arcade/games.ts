@@ -528,6 +528,7 @@ export const ARCADE_GAMES: ArcadeGameMeta[] = [
     shelf: 'growing',
     controls: 'Move, launch',
     touchLayout: 'paddle',
+    maxPlayers: 2,
   },
   {
     slug: 'seed-lander',

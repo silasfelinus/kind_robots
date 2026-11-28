@@ -967,3 +967,55 @@ console.log(
     'last crate on the left takes the left vent',
   )
 }
+
+// Two independent paddles share the campaign and reward alternating returns.
+{
+  type CoOp = {
+    seats: number
+    paddleX: number
+    partnerX: number
+    paddleV: number
+    partnerV: number
+    chain: number
+    bestChain: number
+    sticky: number
+    balls: Array<Ball & { lastPaddle?: 0 | 1 }>
+    movePaddle(input: InputFrame, seat?: 0 | 1): void
+    hitPaddle(ball: Ball): void
+    updateBalls(input: InputFrame, partner?: InputFrame): void
+    update(input: InputFrame, players?: InputFrame[]): void
+  }
+  const coop = brickBloom.create({ rng: mulberry32(17), sound: { play: () => {} }, demo: false, hiScore: 0, players: 2 }) as unknown as CoOp
+  const sky = coop.paddleX
+  const leaf = coop.partnerX
+  const left = emptyInput()
+  const right = emptyInput()
+  left.held.left = true
+  right.held.right = true
+  coop.update(left, [left, right])
+  assert.ok(coop.paddleX < sky && coop.partnerX > leaf, 'independent player frames')
+  const b = ball(coop.paddleX, 295, 0, 3) as Ball & { lastPaddle?: 0 | 1 }
+  coop.hitPaddle(b)
+  assert.equal(b.lastPaddle, 0)
+  coop.chain = 3
+  Object.assign(b, { x: coop.partnerX, y: 295, vy: 3 })
+  coop.hitPaddle(b)
+  assert.ok(b.vy < 0)
+  assert.equal(b.lastPaddle, 1)
+  assert.equal(coop.chain, 4, 'a pass preserves and extends the chain')
+  Object.assign(b, { x: coop.partnerX, y: 295, vy: 3 })
+  coop.hitPaddle(b)
+  assert.equal(coop.chain, 0, 'repeating the same paddle cashes in')
+  coop.sticky = 10
+  Object.assign(b, { x: coop.partnerX, y: 295, vy: 3 })
+  coop.hitPaddle(b)
+  coop.balls = [b]
+  const launch = emptyInput()
+  launch.pressed.a = true
+  coop.updateBalls(launch, emptyInput())
+  assert.notEqual(b.stuck, null, 'sky cannot launch a ball held by leaf')
+  coop.updateBalls(emptyInput(), launch)
+  assert.equal(b.stuck, null)
+  const demo = brickBloom.create({ rng: mulberry32(17), sound: { play: () => {} }, demo: true, hiScore: 0, players: 2 }) as unknown as CoOp
+  assert.equal(demo.seats, 1)
+}

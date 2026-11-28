@@ -32,6 +32,7 @@ import {
   type RoomId,
 } from '../monstressConvention/prologue'
 import { chapterTwoMaxScore } from '../monstressConvention/chapterTwo'
+import { romanceChoices } from '../monstressConvention/romance'
 import {
   CHAPTER_THREE_ENDING,
   CHAPTER_THREE_EVIDENCE,
@@ -636,9 +637,12 @@ for (const edition of editions) {
   p.act('use', 'cherie', { item: 'camera' })
   assert.equal(p.state.gratitude.cherie, 1)
   p.act('flirt', 'cherie')
+  p.act('flirt', 'cherie', { topic: 'yes' })
   assert.ok(holds(p, 'cherie-kiss'))
   meet(p, 'delta')
   p.act('flirt', 'delta')
+  assert.ok(!holds(p, 'delta-spin'), 'Delta asks first')
+  p.act('flirt', 'delta', { topic: 'yes' })
   assert.ok(holds(p, 'delta-spin'))
   meet(p, 'laguna')
   p.act('flirt', 'laguna')
@@ -795,6 +799,33 @@ function offered(state: CaseState, edition: MonstriqueAudience) {
             edition,
           ),
         )
+  // Side content the stage also offers: banter, hanging out and, in the
+  // mature edition, saying yes when someone asks.
+  steps.push(() =>
+    actionForAudience(
+      state,
+      { verb: 'talk', target: 'banter', topic: 'banter' },
+      edition,
+    ),
+  )
+  for (const hotspot of room.hotspots) {
+    steps.push(() =>
+      actionForAudience(
+        state,
+        { verb: 'talk', target: hotspot.id, topic: 'friend' },
+        edition,
+      ),
+    )
+    for (const choice of romanceChoices(state, hotspot.id, true))
+      if (choice.answer === 'yes')
+        steps.push(() =>
+          actionForAudience(
+            state,
+            { verb: 'flirt', target: hotspot.id, topic: 'yes' },
+            edition,
+          ),
+        )
+  }
   return steps
 }
 

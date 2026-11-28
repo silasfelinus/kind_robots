@@ -103,7 +103,7 @@ assert.match(adminStore, /hasSavedCase\.value = false/)
 assert.match(front, /audience\.value === 'general'/)
 assert.match(
   scene,
-  /roomForAudience\(story\.value\.state\.room, audience\.value\)/,
+  /roomForAudience\(story\.value\.state\.room, audience\.value, \{\s*romance: romanceOn\.value,?\s*\}\)/,
 )
 assert.match(scene, /audience === 'mature'/)
 assert.match(scene, /@click="walkTo"/)

@@ -406,6 +406,8 @@ export const CHAPTER_TWO_SCORE_TABLE: Array<{
   key: string
   points: number
   mature?: true
+  /** Flags that earn the same points: a romance's friendship alternate. */
+  alt?: readonly string[]
 }> = [
   { key: 'reel-1964', points: 8 },
   { key: 'prop-invoice', points: 8 },
@@ -424,7 +426,12 @@ export const CHAPTER_TWO_SCORE_TABLE: Array<{
   { key: 'invoice-returned', points: 3 },
   { key: 'chapter-two-filed', points: 5 },
   { key: 'back-seat', points: 2, mature: true },
-  { key: 'francesca-spark', points: 2, mature: true },
+  {
+    key: 'francesca-spark',
+    points: 2,
+    mature: true,
+    alt: ['friend-francesca'],
+  },
 ]
 
 export function chapterTwoMaxScore(
@@ -442,7 +449,9 @@ export function chapterTwoScore(
   return CHAPTER_TWO_SCORE_TABLE.reduce(
     (sum, row) =>
       (audience === 'mature' || !row.mature) &&
-      (state.evidence.includes(row.key) || state.flags.includes(row.key))
+      (state.evidence.includes(row.key) ||
+        state.flags.includes(row.key) ||
+        !!row.alt?.some((flag) => state.flags.includes(flag)))
         ? sum + row.points
         : sum,
     0,
@@ -1302,25 +1311,6 @@ export function chapterTwoFlirt(
   next: CaseState,
   target: string,
 ): CaseResult | null {
-  if (target === 'francesca') {
-    const level = next.gratitude.francesca ?? 0
-    if (level >= 1 && !has(next, 'francesca-spark')) {
-      add(next.flags, 'francesca-spark')
-      return done(
-        next,
-        'Francesca: You kept my invoice. Come here, then. She pulls her goggles down and kisses Iris like she is testing a circuit. Every Tesla coil in the lab arcs at once, the lights blow, and in the dark Norb says, very clearly, I am standing inside the robot costume.',
-      )
-    }
-    if (level >= 1)
-      return done(
-        next,
-        'Francesca: Again? My fuses cost money, Miss Quill. Come back after the midnight show.',
-      )
-    return done(
-      next,
-      'Francesca: I have been reassembled four times and courted by two of the Universal monsters. You will need more than eyelashes.',
-    )
-  }
   const lines: Record<string, string> = {
     clem: 'Clem: Kid, I’ve been married to that projector since 1964. She’s jealous, and she runs at three thousand degrees.',
     deedee:

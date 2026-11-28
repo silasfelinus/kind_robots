@@ -22,6 +22,7 @@ import {
   type RoomId,
 } from '~/utils/monstressConvention/prologue'
 import { travelRoute } from '~/utils/monstressConvention/navigation'
+import { sideKeepsakes } from '~/utils/monstressConvention/romance'
 import {
   chooseSync,
   mergeAccountRuns,
@@ -492,6 +493,8 @@ export const useMonstriquePublicStore = defineStore('monstriquePublic', () => {
       kit.unlock('moments', 'number-three')
     if (result.state.flags.includes('chapter-three-filed'))
       kit.unlock('moments', 'not-laguna')
+    for (const keepsake of sideKeepsakes(result.state, audience.value))
+      kit.unlock('moments', keepsake)
     if (result.state.ending) kit.unlock('endings', result.state.ending)
     if (result.state.ending && !prev.ending)
       storeRuns(
@@ -646,7 +649,11 @@ export const useMonstriquePublicStore = defineStore('monstriquePublic', () => {
   }
 
   function takeAction(action: CaseAction): void {
-    commit(actionForAudience(state.value, action, audience.value))
+    commit(
+      actionForAudience(state.value, action, audience.value, {
+        romance: kit.settings.romance !== 'off',
+      }),
+    )
   }
 
   function move(room: RoomId): void {

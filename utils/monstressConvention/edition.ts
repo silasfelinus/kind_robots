@@ -23,6 +23,22 @@ import { REACTIVE_TOPICS, deductionsOf } from './depth'
 
 export type MonstriqueAudience = 'general' | 'mature'
 
+/**
+ * The player's choices that shape optional content. `romance` is the
+ * Romance & flirting setting; the general edition never shows romance.
+ */
+export interface MonstriqueOptions {
+  romance?: boolean
+}
+
+/** Whether romance content can show: mature edition and the setting on. */
+export function romanceShown(
+  audience: MonstriqueAudience,
+  options: MonstriqueOptions = {},
+): boolean {
+  return audience === 'mature' && options.romance !== false
+}
+
 export const GENERAL_INTRO = [
   {
     title: 'Always Last Call',
@@ -222,9 +238,19 @@ function withGeneralLine(
 export function roomForAudience(
   id: RoomId,
   audience: MonstriqueAudience,
+  options: MonstriqueOptions = {},
 ): HotelRoom {
   const room = HOTEL_ROOMS[id]
-  if (audience === 'mature') return room
+  if (audience === 'mature')
+    return romanceShown(audience, options)
+      ? room
+      : {
+          ...room,
+          hotspots: room.hotspots.map((hotspot) => ({
+            ...hotspot,
+            verbs: hotspot.verbs.filter((verb) => verb !== 'flirt'),
+          })),
+        }
   const approved = GENERAL_HOTSPOTS[id] ?? []
   return {
     ...room,
@@ -246,11 +272,15 @@ export function roomForAudience(
 
 export function actionForAudience(
   state: CaseState,
-  action: CaseAction,
+  given: CaseAction,
   audience: MonstriqueAudience,
+  options: MonstriqueOptions = {},
 ): CaseResult {
+  const action = { ...given, romance: romanceShown(audience, options) }
   if (audience === 'mature') return performAction(state, action)
   if (action.verb === 'compare') return performAction(state, action)
+  if (action.verb === 'talk' && action.topic === 'banter')
+    return performAction(state, action)
   if (action.verb === 'combine') {
     if (
       !GENERAL_INVENTORY.has(action.item ?? '') ||
@@ -282,8 +312,8 @@ export function actionForAudience(
   if (deductionsOf(result.state).length > deductionsOf(state).length)
     return result
   const key =
-    action.verb === 'ask'
-      ? `ask:${action.target}:${action.topic ?? ''}`
+    action.verb === 'ask' || action.topic
+      ? `${action.verb}:${action.target}:${action.topic ?? ''}`
       : action.item
         ? `use:${action.target}:${action.item}`
         : `${action.verb}:${action.target}`

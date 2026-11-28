@@ -158,7 +158,12 @@ function moves(state: CaseState, edition: MonstriqueAudience): Move[] {
     }
     for (const item of state.inventory)
       act({ verb: 'use', target: hotspot.id, item })
+    // Side content (romance.ts): hanging out and every answer to a flirt.
+    act({ verb: 'talk', target: hotspot.id, topic: 'friend' })
+    for (const topic of ['yes', 'no', 'back-off'])
+      act({ verb: 'flirt', target: hotspot.id, topic })
   }
+  act({ verb: 'talk', target: 'banter', topic: 'banter' })
   for (const item of state.inventory)
     for (const other of state.inventory)
       if (item !== other) act({ verb: 'combine', item, target: other })

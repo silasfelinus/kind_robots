@@ -13,6 +13,7 @@ import {
   type CaseEnding,
   type CaseState,
 } from './prologue'
+import { CHAPTER_ONE_BANTER, idolArcComplete } from './romance'
 
 const FLAG_ACHIEVEMENTS: ReadonlyArray<readonly [string, string]> = [
   ['odette-hired-us', 'monstress-convention-dead-client'],
@@ -87,6 +88,15 @@ function earnedBy(state: CaseState): Set<string> {
     codes.add('monstress-convention-tag-team')
   if (state.room === 'convention-center')
     codes.add('monstress-convention-convention')
+  // Side content, all of it general-safe and earnable with romance hidden.
+  if (
+    state.flags.includes('friend-violet') &&
+    state.flags.includes('friend-odette')
+  )
+    codes.add('monstress-convention-good-company')
+  if (idolArcComplete(state)) codes.add('monstress-convention-encore')
+  if (CHAPTER_ONE_BANTER.every((id) => state.flags.includes(id)))
+    codes.add('monstress-convention-running-commentary')
   if (state.ending) {
     codes.add(ENDING_ACHIEVEMENTS[state.ending])
     if (

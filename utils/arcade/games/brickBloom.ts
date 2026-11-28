@@ -1101,7 +1101,10 @@ class BrickBloom implements ArcadeGameInstance {
   }
 
   get touchActions(): Readonly<Partial<Record<'a' | 'b', string>>> {
-    if (this.duel) return this.duel.result === null && this.duel.serve > 0 ? { a: 'Launch' } : {}
+    if (this.duel)
+      return this.duel.result === null && this.duel.serve > 0
+        ? { a: 'Launch' }
+        : {}
     if (
       this.offer ||
       this.bench ||
@@ -1228,8 +1231,12 @@ class BrickBloom implements ArcadeGameInstance {
     }
   }
 
-  private get tourChoices(): Array<'tour' | 'second' | 'secret' | 'continue' | 'duel'> {
-    const choices: Array<'tour' | 'second' | 'secret' | 'continue' | 'duel'> = ['tour']
+  private get tourChoices(): Array<
+    'tour' | 'second' | 'secret' | 'continue' | 'duel'
+  > {
+    const choices: Array<'tour' | 'second' | 'secret' | 'continue' | 'duel'> = [
+      'tour',
+    ]
     if (this.seats === 2 && this.offer) choices.unshift('continue')
     if (this.champion) choices.push('second')
     if (hasAllGoldenSeeds([...this.golden])) choices.push('secret')
@@ -3371,13 +3378,20 @@ class BrickBloom implements ArcadeGameInstance {
     }
     for (const seat of [0, 1] as const) {
       const x = d.paddles[seat] - DUEL_WIDTH / 2
-      const art = seat === 0 ? PADDLE_SPRITES.normal.sky : PADDLE_SPRITES.normal.leaf
+      const art =
+        seat === 0 ? PADDLE_SPRITES.normal.sky : PADDLE_SPRITES.normal.leaf
       drawSprite(g, art[0], x - 1, DUEL_Y[seat] - 1, { anchor: 'topleft' })
-      drawText(g, seat === 0 ? 'P1 SKY' : 'P2 LEAF', d.paddles[seat], DUEL_Y[seat] + (seat === 0 ? -12 : 12), {
-        align: 'center',
-        color: colours[seat][4],
-        outline: INK,
-      })
+      drawText(
+        g,
+        seat === 0 ? 'P1 SKY' : 'P2 LEAF',
+        d.paddles[seat],
+        DUEL_Y[seat] + (seat === 0 ? -12 : 12),
+        {
+          align: 'center',
+          color: colours[seat][4],
+          outline: INK,
+        },
+      )
     }
     glow(g, d.ball.x, d.ball.y, 9, colours[d.ball.owner][4], 0.8)
     g.fillStyle = colours[d.ball.owner][4]
@@ -3385,16 +3399,47 @@ class BrickBloom implements ArcadeGameInstance {
     g.fillStyle = '#ffffff'
     g.fillRect(d.ball.x - 1, d.ball.y - 1, 2, 2)
     hudPanel(g, 3, 2, W - 6, 21)
-    drawText(g, `SKY ${d.remaining[0]} LEFT`, 8, 7, { color: colours[0][4], outline: INK })
-    drawText(g, `LEAF ${d.remaining[1]} LEFT`, W - 8, 7, { align: 'right', color: colours[1][4], outline: INK })
-    drawText(g, String(Math.ceil(d.ticks / 60)), W / 2, 7, { align: 'center', color: RAMPS.gold[4], outline: INK })
+    drawText(g, `SKY ${d.remaining[0]} LEFT`, 8, 7, {
+      color: colours[0][4],
+      outline: INK,
+    })
+    drawText(g, `LEAF ${d.remaining[1]} LEFT`, W - 8, 7, {
+      align: 'right',
+      color: colours[1][4],
+      outline: INK,
+    })
+    drawText(g, String(Math.ceil(d.ticks / 60)), W / 2, 7, {
+      align: 'center',
+      color: RAMPS.gold[4],
+      outline: INK,
+    })
     if (d.serve > 0)
-      drawText(g, `P${d.ball.owner + 1} SERVE`, W / 2, 155, { align: 'center', color: '#ffffff', outline: INK })
+      drawText(g, `P${d.ball.owner + 1} SERVE`, W / 2, 155, {
+        align: 'center',
+        color: '#ffffff',
+        outline: INK,
+      })
     if (d.result !== null) {
       this.panel(g)
-      drawText(g, d.result === 'draw' ? 'MATCH DRAW!' : `P${d.result + 1} WINS!`, W / 2, 105, { scale: 2, align: 'center', color: RAMPS.gold[4], outline: INK })
-      drawText(g, `SKY ${d.remaining[0]}   LEAF ${d.remaining[1]} LEFT`, W / 2, 145, { align: 'center', color: '#ffffff', outline: INK })
-      drawText(g, 'A: RETURN TO MENU', W / 2, 205, { align: 'center', color: RAMPS.teal[4], outline: INK })
+      drawText(
+        g,
+        d.result === 'draw' ? 'MATCH DRAW!' : `P${d.result + 1} WINS!`,
+        W / 2,
+        105,
+        { scale: 2, align: 'center', color: RAMPS.gold[4], outline: INK },
+      )
+      drawText(
+        g,
+        `SKY ${d.remaining[0]}   LEAF ${d.remaining[1]} LEFT`,
+        W / 2,
+        145,
+        { align: 'center', color: '#ffffff', outline: INK },
+      )
+      drawText(g, 'A: RETURN TO MENU', W / 2, 205, {
+        align: 'center',
+        color: RAMPS.teal[4],
+        outline: INK,
+      })
     }
   }
 

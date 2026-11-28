@@ -155,7 +155,10 @@ export function stepDuel(
         seat === 0
           ? b.vy > 0 && oldY <= plane && b.y >= plane
           : b.vy < 0 && oldY >= plane && b.y <= plane
-      if (!crossing || Math.abs(b.x - d.paddles[seat]) > DUEL_WIDTH / 2 + BALL_R)
+      if (
+        !crossing ||
+        Math.abs(b.x - d.paddles[seat]) > DUEL_WIDTH / 2 + BALL_R
+      )
         continue
       const offset = clamp((b.x - d.paddles[seat]) / (DUEL_WIDTH / 2), -1, 1)
       const speed = Math.min(6.2, Math.hypot(b.vx, b.vy) + 0.06)

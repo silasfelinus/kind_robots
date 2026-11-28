@@ -1808,7 +1808,9 @@ class PixelHop implements ArcadeGameInstance {
       boss.phase = phase
       // Turn the outer gear one notch, carrying its paint and belts with it.
       const coats = COG_RIM.map((cell) => this.paint[cell.r]![cell.c]!)
-      const belts = COG_RIM.map((cell) => this.board.special[cellKey(cell.r, cell.c)])
+      const belts = COG_RIM.map(
+        (cell) => this.board.special[cellKey(cell.r, cell.c)],
+      )
       COG_RIM.forEach((cell, i) => {
         const from = (i + COG_RIM.length - 1) % COG_RIM.length
         const key = cellKey(cell.r, cell.c)
@@ -1818,9 +1820,17 @@ class PixelHop implements ArcadeGameInstance {
         else delete this.board.special[key]
       })
       boss.timer = 180 - phase * 35
-      this.banner = { text: 'GEAR TURN!', sub: 'THE NEXT FOUR HOURS LIGHT UP', ticks: 90 }
+      this.banner = {
+        text: 'GEAR TURN!',
+        sub: 'THE NEXT FOUR HOURS LIGHT UP',
+        ticks: 90,
+      }
     } else {
-      this.banner = { text: 'HOUR PAINTED!', sub: `${boss.hour}/12 HOURS`, ticks: 70 }
+      this.banner = {
+        text: 'HOUR PAINTED!',
+        sub: `${boss.hour}/12 HOURS`,
+        ticks: 70,
+      }
     }
     this.sound.play('pickup')
   }
@@ -2876,18 +2886,27 @@ class PixelHop implements ArcadeGameInstance {
     glow(g, x, y, 24, RAMPS.gold[3], 0.4)
     shadedOrb(g, x, y, 14, RAMPS.gold, { outline: INK })
     for (let i = 0; i < COG_HOURS; i++) {
-      const angle = i * Math.PI / 6 - Math.PI / 2
+      const angle = (i * Math.PI) / 6 - Math.PI / 2
       g.fillStyle = i < boss.hour ? RAMPS.leaf[4] : INK
-      g.fillRect(Math.round(x + Math.cos(angle) * 10), Math.round(y + Math.sin(angle) * 10), 2, 2)
+      g.fillRect(
+        Math.round(x + Math.cos(angle) * 10),
+        Math.round(y + Math.sin(angle) * 10),
+        2,
+        2,
+      )
     }
-    const angle = (boss.hour + boss.timer / 180) * Math.PI / 6 - Math.PI / 2
+    const angle = ((boss.hour + boss.timer / 180) * Math.PI) / 6 - Math.PI / 2
     g.strokeStyle = INK
     g.lineWidth = 2
     g.beginPath()
     g.moveTo(x, y)
     g.lineTo(x + Math.cos(angle) * 9, y + Math.sin(angle) * 9)
     g.stroke()
-    drawText(g, `${boss.hour}/12`, x, y + 16, { align: 'center', color: RAMPS.gold[4], outline: INK })
+    drawText(g, `${boss.hour}/12`, x, y + 16, {
+      align: 'center',
+      color: RAMPS.gold[4],
+      outline: INK,
+    })
   }
 
   /** Ringmaster Rattle: a striped spinning top in a little top hat. */

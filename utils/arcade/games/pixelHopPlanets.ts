@@ -509,7 +509,7 @@ const CLOCK_GEAR = withSpecial(ringBoard(6, 2), [
 export const COG_RIM: readonly HopCell[] = ringLoop(6)
 export const COG_HOURS = 12
 export function cogHour(step: number): HopCell {
-  const index = Math.floor(step * COG_RIM.length / COG_HOURS)
+  const index = Math.floor((step * COG_RIM.length) / COG_HOURS)
   return COG_RIM[(index + Math.floor(step / 4)) % COG_RIM.length]!
 }
 

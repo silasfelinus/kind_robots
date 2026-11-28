@@ -692,7 +692,6 @@ assert.ok(
   }
 }
 
-
 // Clockwork's clock-face picture and ordered hour boss.
 {
   const game = make(27)
@@ -701,9 +700,13 @@ assert.ok(
   const board = STAGES[22]!.board
   assert.equal(board.id, 'clock-face')
   for (const colour of [1, 2, 3]) {
-    const pot = board.cells.find((c) => board.pots?.[cellKey(c.r, c.c)] === colour)!
+    const pot = board.cells.find(
+      (c) => board.pots?.[cellKey(c.r, c.c)] === colour,
+    )!
     landOn(game, pot)
-    for (const cell of board.cells.filter((c) => board.target?.[cellKey(c.r, c.c)] === colour))
+    for (const cell of board.cells.filter(
+      (c) => board.target?.[cellKey(c.r, c.c)] === colour,
+    ))
       landOn(game, cell)
   }
   assert.ok(game.clear > 0)
@@ -730,7 +733,10 @@ assert.ok(
     assert.equal(boss.hour, i + 1)
     if (i === 3 || i === 7) {
       before[COG_RIM.findIndex((c) => c.r === hour.r && c.c === hour.c)] = 2
-      assert.deepEqual(COG_RIM.map((c) => game.paint[c.r]![c.c]), [before.at(-1), ...before.slice(0, -1)])
+      assert.deepEqual(
+        COG_RIM.map((c) => game.paint[c.r]![c.c]),
+        [before.at(-1), ...before.slice(0, -1)],
+      )
     }
   }
   assert.ok(game.clear > 0)
@@ -739,4 +745,6 @@ assert.ok(
   assert.equal((game.save as { cleared?: boolean }).cleared, true)
 }
 
-console.log('Pixel Hop Painted Planets (Candy, Rondo, Glacier and Clockwork) passed')
+console.log(
+  'Pixel Hop Painted Planets (Candy, Rondo, Glacier and Clockwork) passed',
+)

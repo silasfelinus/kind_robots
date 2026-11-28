@@ -20,7 +20,7 @@ export const MITE_CHAIN_SCORE = 300
 
 /** The Seedling House (house 0) is where mites hatch, from its second wall on. */
 export function mitesHatch(house: number, wallId: string): boolean {
-  return house === 0 && wallId !== 'seed-1'
+  return (house === 0 && wallId !== 'seed-1') || (house === 4 && wallId === 'night-3a') || (house === 5 && wallId === 'moon-2a')
 }
 
 /** Three mites in a spaced line under the roof, swaying out of step with each other. */

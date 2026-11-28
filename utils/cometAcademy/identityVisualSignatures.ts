@@ -387,7 +387,8 @@ export const IDENTITY_VISUAL_SIGNATURES = {
     anatomy:
       'Deep brown skin, neat high-top fade and small beige adhesive patch on the neck',
     signatureProp: 'A pocket notebook of names and independently agreed favors',
-    movement: 'Lucky stands with open palms and steps back to give others space',
+    movement:
+      'Lucky stands with open palms and steps back to give others space',
     transformation:
       'Subtle amber vapor curls from his collar, leaving his appearance unchanged',
     portraitDirection:
@@ -412,7 +413,8 @@ export const IDENTITY_VISUAL_SIGNATURES = {
       'Athletic runner with two carbon-fiber running blades and a close-cut training jacket',
     anatomy:
       'Dark brown skin, shaved head, trimmed beard and bilateral below-knee prosthetics',
-    signatureProp: 'A compact prosthetic adjustment wrench clipped to the waist',
+    signatureProp:
+      'A compact prosthetic adjustment wrench clipped to the waist',
     movement:
       'Marcus compresses both running blades before a precise rooftop vault',
     transformation:
@@ -421,7 +423,8 @@ export const IDENTITY_VISUAL_SIGNATURES = {
       'Marcus adjusts a running blade at the community prosthetics clinic',
   },
   'tech-birthright': {
-    silhouette: 'Tall square-jawed heir in a polished industrial rescue exosuit',
+    silhouette:
+      'Tall square-jawed heir in a polished industrial rescue exosuit',
     anatomy:
       'Pale skin, chestnut hair and tight anxious smile visible through an opened visor',
     signatureProp:
@@ -569,7 +572,8 @@ export const IDENTITY_VISUAL_SIGNATURES = {
   'psychic-discipline': {
     silhouette:
       'Small compact martial artist in a neat library work jacket and flexible trousers',
-    anatomy: 'Light skin, sleek black bob with blunt bangs and calm narrow eyes',
+    anatomy:
+      'Light skin, sleek black bob with blunt bangs and calm narrow eyes',
     signatureProp: 'A cloth-bound martial-arts notebook tucked under one arm',
     movement:
       'Mei Lin steps aside before an incoming motion reaches her, then returns to a relaxed stance',

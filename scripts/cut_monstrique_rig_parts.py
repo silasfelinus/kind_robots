@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cut a MONSTRIQUE lead's painted A-pose into cut-out rig parts.
+"""Cut a MONSTRIQUE character's painted A-pose into cut-out rig parts.
 
 Conductor monstress-convention/t-018. The leads' rig (utils/monstrique/rig.ts,
 utils/monstrique/leadRigs.ts) draws each part from its own transparent webp.
@@ -34,9 +34,29 @@ How a part is cut:
     Norb's oh is his open mouth narrowed, as neither of his sheets has a
     startled oh.
 
+The Chapter 1 cast and Francesca (conductor t-020 and t-022) are cut the same
+way from rounds monstrique-cast-rig-1 (art/CH1-CAST-RIG-R1.yaml) and
+CH2-CAST-RIG-R1:
+
+  odette     A-pose ArtImage 281226, head sheet 281227
+  violet     A-pose ArtImage 281228, head sheet 281229
+  marta      A-pose ArtImage 281230, head sheet 281231
+  dolores    A-pose ArtImage 281232, head sheet 281233
+  gavin      A-pose ArtImage 281234, head sheet 281235
+  cleo       A-pose ArtImage 281236, head sheet 281237
+  francesca  A-pose ArtImage 281435, head sheet 281436
+
+They stand on marks instead of walking, so each keeps its legs in the hips and
+shares one part set (`cast()`), fitted head to toe in a 220-high frame. Their
+head sheets are their own single round (whatever --heads-round says). None
+delivered a closed-eye cell, so blinks are painted from the A-pose lids like
+the leads', and Marta's, behind her sunglasses, is a brow dip. A sheet whose
+lipstick differs from the A-pose has it repainted in the A-pose's lip colour.
+
 Output: one <part>.webp per part (and <part>-<state>.webp for mouth and eye
-states) in --out, half the source resolution, plus the leadRigs.ts data block
-(rig-space boxes, pivots and sheet sizes) on stdout with --emit-ts.
+states) in --out, at 0.7 of the source resolution, plus the leadRigs.ts or
+castRigs.ts data block (rig-space boxes, pivots and sheet sizes; a cast
+member's frame as a comment) on stdout with --emit-ts.
 
   python3 scripts/cut_monstrique_rig_parts.py iris --apose iris-apose.webp \
     --heads iris-heads-r2.webp --out public/monstress-convention/rig/iris \
@@ -46,6 +66,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -281,6 +302,418 @@ CHARACTERS = {
 }
 
 
+# The Chapter 1 cast and Francesca (conductor t-020, t-022) stand on marks
+# rather than walk, so their legs stay with the hips and every NPC shares one
+# part set: hips (root), torso, head and two-piece arms, plus a held prop.
+CAST_PARENTS = {
+    'head': 'torso', 'torso': 'hips',
+    'armBackUpper': 'torso', 'armBackLower': 'armBackUpper',
+    'armFrontUpper': 'torso', 'armFrontLower': 'armFrontUpper',
+}
+CAST_FRAME_H = 220
+CAST_GROUND = 214
+CAST_TOP = 6
+
+
+def cast(fit, parts, face, merged=(), parents=None):
+    """A cast spec fitted head to toe between rig y CAST_TOP and the ground.
+
+    `fit` is the A-pose figure's (left, top, right, bottom) in source pixels;
+    the frame is centred on it so a figure turned to face left mirrors in
+    place.
+    """
+    left, top, right, bottom = fit
+    scale = round((CAST_GROUND - CAST_TOP) / (bottom - top), 5)
+    cx = (left + right) / 2
+    w = 2 * math.ceil((cx - left) * scale + 4)
+    return {
+        'cast': True,
+        'heads_round': 'r1',
+        'frame': {'w': w, 'h': CAST_FRAME_H, 'ground': CAST_GROUND},
+        'scale': scale,
+        'anchor': (cx, bottom),
+        'rig_anchor': (w / 2, CAST_GROUND),
+        'parts': parts,
+        'merged': list(merged),
+        'parents': {**CAST_PARENTS, **(parents or {})},
+        'face': face,
+    }
+
+
+def mouth_round(sheet, scale, sheet_skin_probe, lips=None, oh_from=None):
+    entry = {'sheet': sheet, 'sheet_scale': scale,
+             'sheet_skin_probe': sheet_skin_probe}
+    if lips:
+        entry['lips'] = lips
+    if oh_from:
+        entry['oh_from'] = oh_from
+    return {'r1': entry}
+
+
+CHARACTERS.update({
+    'odette': cast(
+        (190, 29, 665, 1192),
+        [
+            {'id': 'head', 'priority': 80, 'pivot': (410, 232),
+             'poly': poly((320, 0), (530, 0), (530, 205), (490, 224),
+                          (450, 236), (410, 240), (380, 232), (345, 218),
+                          (320, 210))},
+            {'id': 'armBackLower', 'priority': 70, 'pivot': (290, 455),
+             'poly': poly((250, 450), (335, 452), (320, 520), (300, 580),
+                          (285, 700), (180, 700), (180, 600), (232, 575),
+                          (240, 520)),
+             'bleed': 8},
+            {'id': 'armBackUpper', 'priority': 65, 'pivot': (305, 275),
+             'poly': poly((255, 248), (335, 240), (352, 280), (350, 445),
+                          (330, 462), (265, 462), (250, 400))},
+            {'id': 'armFrontLower', 'priority': 70, 'pivot': (526, 456),
+             'poly': poly((500, 452), (556, 452), (580, 520), (615, 555),
+                          (675, 610), (675, 665), (560, 665), (555, 600),
+                          (520, 545), (508, 500)),
+             'bleed': 8},
+            {'id': 'armFrontUpper', 'priority': 65, 'pivot': (520, 275),
+             'poly': poly((488, 245), (548, 250), (556, 350), (556, 455),
+                          (505, 462), (498, 350))},
+            {'id': 'torso', 'priority': 50, 'pivot': (428, 540),
+             'poly': poly((300, 236), (560, 236), (548, 300), (530, 440),
+                          (535, 560), (320, 565), (345, 440), (352, 300)),
+             'bleed': 10, 'under': ['head'], 'under_pad': 4,
+             'under_clip': poly((340, 200), (520, 200), (520, 280),
+                                (340, 280)),
+             'fill': [poly((300, 250), (352, 255), (352, 450), (330, 452),
+                           (322, 300)),
+                      poly((495, 245), (545, 255), (548, 300), (520, 450),
+                           (500, 450))]},
+            {'id': 'hips', 'priority': 40, 'pivot': (428, 560),
+             'poly': poly((305, 520), (545, 520), (540, 700), (530, 850),
+                          (530, 1216), (260, 1216), (270, 1000),
+                          (300, 800))},
+        ],
+        {
+            'eyes': {'box': (425, 134, 70, 24), 'pivot': (461, 145),
+                     'lid_probe': [(425, 180)],
+                     'eyes': [
+                         {'c': (441, 144), 'r': (11, 6)},
+                         {'c': (481, 145), 'r': (9, 6)},
+                     ]},
+            'mouth': {'box': (440, 183, 42, 20), 'pivot': (461, 193),
+                      'skin_probe': [(455, 215), (425, 180)],
+                      'rounds': mouth_round(
+                          {'open': {'c': (566, 407), 'r': (36, 31)},
+                           'oh': {'c': (1230, 406), 'r': (29, 28)}},
+                          0.5, [(545, 350), (560, 450), (210, 400)],
+                          lips={'apose': [(460, 194)],
+                                'sheet': [(240, 402)]})},
+        }),
+    'violet': cast(
+        (137, 30, 701, 1203),
+        [
+            {'id': 'head', 'priority': 80, 'pivot': (440, 265),
+             'poly': poly((280, 20), (540, 20), (530, 180), (500, 240),
+                          (470, 262), (430, 272), (395, 262), (370, 235),
+                          (330, 220), (280, 210))},
+            {'id': 'armBackLower', 'priority': 70, 'pivot': (255, 480),
+             'poly': poly((215, 470), (300, 470), (272, 560), (258, 640),
+                          (265, 735), (130, 740), (125, 650), (190, 600),
+                          (200, 520)),
+             'bleed': 8},
+            {'id': 'armBackUpper', 'priority': 65, 'pivot': (300, 330),
+             'poly': poly((255, 300), (340, 300), (345, 340), (322, 420),
+                          (298, 480), (215, 480), (238, 400))},
+            {'id': 'armFrontLower', 'priority': 70, 'pivot': (560, 505),
+             'poly': poly((532, 500), (595, 500), (640, 575), (710, 635),
+                          (710, 705), (610, 705), (598, 640), (560, 585),
+                          (535, 540)),
+             'bleed': 8},
+            {'id': 'armFrontUpper', 'priority': 65, 'pivot': (520, 330),
+             'poly': poly((490, 295), (545, 300), (566, 400), (595, 505),
+                          (535, 512), (515, 420), (498, 350))},
+            {'id': 'torso', 'priority': 50, 'pivot': (430, 470),
+             'poly': poly((240, 170), (585, 170), (580, 300), (600, 480),
+                          (230, 480), (230, 300)),
+             'bleed': 10,
+             'under': ['head', 'armBackUpper', 'armFrontUpper'],
+             'under_pad': 4,
+             'under_clips': [
+                 poly((370, 200), (520, 200), (520, 300), (370, 300)),
+                 poly((240, 290), (330, 290), (320, 480), (205, 480),
+                      (220, 400)),
+                 poly((500, 290), (560, 300), (580, 480), (530, 480))]},
+            {'id': 'hips', 'priority': 40, 'pivot': (430, 470),
+             'poly': poly((150, 460), (720, 460), (720, 1216), (150, 1216)),
+             'under': ['armBackLower', 'armFrontLower'], 'under_pad': 4,
+             'under_clips': [
+                 poly((200, 460), (320, 460), (300, 720), (185, 720),
+                      (195, 560)),
+                 poly((520, 460), (590, 460), (585, 720), (540, 720))]},
+        ],
+        {
+            'eyes': {'box': (415, 136, 80, 30), 'pivot': (456, 151),
+                     'lid_probe': [(430, 135)],
+                     'eyes': [
+                         {'c': (430, 151), 'r': (9, 10)},
+                         {'c': (481, 151), 'r': (8, 10)},
+                     ]},
+            'mouth': {'box': (425, 198, 58, 24), 'pivot': (454, 210),
+                      'skin_probe': [(455, 235), (420, 185)],
+                      'rounds': mouth_round(
+                          {'open': {'c': (562, 404), 'r': (22, 28)},
+                           'oh': {'c': (1233, 406), 'r': (18, 27)}},
+                          0.8, [(520, 390), (530, 440), (600, 380)],
+                          lips={'apose': [(450, 212)],
+                                'sheet': [(245, 400)]})},
+        }),
+    'marta': cast(
+        (136, 44, 731, 1179),
+        [
+            {'id': 'head', 'priority': 80, 'pivot': (445, 262),
+             'poly': poly((255, 30), (535, 30), (535, 260), (525, 335),
+                          (375, 335), (365, 262), (258, 252))},
+            {'id': 'armBackLower', 'priority': 70, 'pivot': (225, 455),
+             'poly': poly((165, 445), (300, 445), (268, 500), (262, 640),
+                          (240, 700), (232, 745), (125, 745), (125, 620),
+                          (150, 520)),
+             'bleed': 8},
+            {'id': 'armBackUpper', 'priority': 65, 'pivot': (250, 300),
+             'poly': poly((175, 270), (290, 265), (305, 330), (300, 455),
+                          (165, 455), (178, 350))},
+            {'id': 'armFrontLower', 'priority': 70, 'pivot': (592, 450),
+             'poly': poly((565, 440), (618, 440), (645, 480), (705, 560),
+                          (740, 650), (740, 705), (655, 705), (618, 640),
+                          (585, 560), (570, 500)),
+             'bleed': 8},
+            {'id': 'armFrontUpper', 'priority': 65, 'pivot': (585, 300),
+             'poly': poly((540, 270), (600, 280), (618, 400), (615, 450),
+                          (565, 455), (552, 380))},
+            {'id': 'torso', 'priority': 50, 'pivot': (440, 620),
+             'poly': poly((180, 240), (610, 240), (620, 460), (598, 615),
+                          (410, 640), (238, 628), (250, 460)),
+             'bleed': 10, 'under': ['head'], 'under_pad': 4,
+             'under_clip': poly((360, 240), (540, 240), (540, 345),
+                                (360, 345)),
+             'fill': [poly((240, 280), (300, 270), (305, 455), (275, 455)),
+                      poly((548, 280), (590, 285), (575, 455), (552, 455))]},
+            {'id': 'hips', 'priority': 40, 'pivot': (440, 620),
+             'poly': poly((220, 590), (600, 590), (590, 900), (570, 1216),
+                          (270, 1216), (230, 900))},
+        ],
+        {
+            'eyes': {'box': (400, 112, 110, 30), 'pivot': (455, 128),
+                     'blink': 'brow', 'lid_probe': [(447, 230)],
+                     'erase': [{'c': (481, 125), 'r': (9, 4)}],
+                     'brows': [
+                         {'line': [(404, 131), (420, 127), (440, 131)],
+                          'width': 5},
+                         {'line': [(470, 132), (482, 128), (496, 132)],
+                          'width': 5},
+                     ],
+                     'eyes': [
+                         {'c': (424, 126), 'r': (20, 6)},
+                         {'c': (483, 126), 'r': (15, 6)},
+                     ]},
+            'mouth': {'box': (430, 203, 58, 22), 'pivot': (459, 213),
+                      'skin_probe': [(447, 230), (492, 215)],
+                      'rounds': mouth_round(
+                          {'open': {'c': (580, 378), 'r': (21, 17)}},
+                          0.72, [(540, 370), (620, 380), (585, 420)],
+                          oh_from='open')},
+        }),
+    'dolores': cast(
+        (116, 27, 738, 1198),
+        [
+            {'id': 'head', 'priority': 80, 'pivot': (440, 320),
+             'poly': poly((260, 10), (580, 10), (580, 250), (520, 300),
+                          (470, 322), (420, 324), (370, 302), (320, 282),
+                          (260, 262))},
+            {'id': 'armBackLower', 'priority': 70, 'pivot': (225, 475),
+             'poly': poly((160, 470), (298, 470), (292, 600), (255, 660),
+                          (240, 795), (105, 795), (110, 620), (135, 560)),
+             'bleed': 8},
+            {'id': 'armBackUpper', 'priority': 65, 'pivot': (255, 340),
+             'poly': poly((180, 320), (290, 310), (300, 400), (298, 475),
+                          (165, 475), (175, 400))},
+            {'id': 'armFrontLower', 'priority': 70, 'pivot': (615, 490),
+             'poly': poly((585, 485), (655, 480), (690, 560), (700, 600),
+                          (750, 650), (750, 745), (630, 745), (600, 650),
+                          (590, 560)),
+             'bleed': 8},
+            {'id': 'armFrontUpper', 'priority': 65, 'pivot': (560, 350),
+             'poly': poly((515, 310), (600, 330), (640, 440), (655, 485),
+                          (588, 492), (560, 420))},
+            {'id': 'torso', 'priority': 50, 'pivot': (430, 565),
+             'poly': poly((170, 270), (690, 270), (640, 480), (600, 575),
+                          (300, 580), (270, 480)),
+             'bleed': 10, 'under': ['head'], 'under_pad': 4,
+             'under_clip': poly((340, 260), (540, 260), (540, 345),
+                                (340, 345)),
+             'fill': [poly((255, 330), (300, 320), (300, 475), (270, 475)),
+                      poly((540, 330), (580, 340), (590, 490), (560, 490))]},
+            {'id': 'hips', 'priority': 40, 'pivot': (430, 570),
+             'poly': poly((240, 540), (620, 540), (625, 1216), (215, 1216),
+                          (230, 800))},
+        ],
+        {
+            'eyes': {'box': (415, 185, 110, 28), 'pivot': (471, 199),
+                     'lid_probe': [(470, 285)],
+                     'eyes': [
+                         {'c': (437, 198), 'r': (17, 10), 'lens': True},
+                         {'c': (505, 200), 'r': (14, 10), 'lens': True},
+                     ]},
+            'mouth': {'box': (425, 243, 90, 28), 'pivot': (470, 257),
+                      'skin_probe': [(470, 285), (520, 245)],
+                      'rounds': mouth_round(
+                          {'open': {'c': (568, 396), 'r': (37, 27)}},
+                          1.0, [(520, 400), (610, 430)], oh_from='open')},
+        }),
+    'gavin': cast(
+        (148, 40, 644, 1193),
+        [
+            {'id': 'camera', 'priority': 85, 'pivot': (262, 660),
+             'poly': poly((135, 640), (312, 640), (362, 688), (362, 772),
+                          (305, 802), (240, 905), (135, 905), (135, 700))},
+            {'id': 'head', 'priority': 80, 'pivot': (465, 215),
+             'poly': poly((370, 30), (548, 30), (548, 180), (515, 215),
+                          (470, 226), (430, 216), (400, 192), (370, 182))},
+            {'id': 'armBackLower', 'priority': 70, 'pivot': (275, 455),
+             'poly': poly((220, 450), (325, 450), (320, 560), (308, 645),
+                          (225, 645), (215, 560)),
+             'bleed': 8},
+            {'id': 'armBackUpper', 'priority': 65, 'pivot': (300, 290),
+             'poly': poly((220, 270), (320, 260), (330, 350), (325, 455),
+                          (220, 455), (228, 350))},
+            {'id': 'armFrontLower', 'priority': 70, 'pivot': (565, 465),
+             'poly': poly((540, 460), (598, 460), (618, 580), (652, 640),
+                          (652, 728), (568, 728), (563, 620), (545, 560)),
+             'bleed': 8},
+            {'id': 'armFrontUpper', 'priority': 65, 'pivot': (525, 300),
+             'poly': poly((495, 270), (555, 280), (582, 400), (592, 465),
+                          (545, 470), (535, 380))},
+            {'id': 'torso', 'priority': 50, 'pivot': (420, 610),
+             'poly': poly((230, 195), (565, 195), (585, 400), (565, 600),
+                          (532, 645), (300, 645), (250, 460)),
+             'bleed': 10, 'under': ['head'], 'under_pad': 4,
+             'under_clip': poly((380, 180), (540, 180), (540, 260),
+                                (380, 260)),
+             'fill': [poly((300, 280), (330, 270), (330, 455), (305, 455)),
+                      poly((520, 290), (545, 295), (550, 470), (530, 470))]},
+            {'id': 'hips', 'priority': 40, 'pivot': (420, 620),
+             'poly': poly((290, 600), (560, 600), (575, 1216), (275, 1216)),
+             'under': ['camera'], 'under_pad': 4,
+             'under_clip': poly((303, 640), (370, 640), (370, 820),
+                                (303, 820))},
+        ],
+        {
+            'eyes': {'box': (468, 118, 66, 20), 'pivot': (502, 128),
+                     'lid_probe': [(470, 170)],
+                     'eyes': [
+                         {'c': (483, 127), 'r': (11, 5)},
+                         {'c': (521, 129), 'r': (7, 6)},
+                     ]},
+            'mouth': {'box': (478, 172, 44, 18), 'pivot': (500, 181),
+                      'skin_probe': [(500, 195), (470, 170)],
+                      'rounds': mouth_round(
+                          {'open': {'c': (555, 366), 'r': (40, 34)}},
+                          0.5, [(500, 330), (600, 330)], oh_from='open')},
+        },
+        parents={'camera': 'armBackLower'}),
+    'cleo': cast(
+        (241, 44, 635, 1183),
+        [
+            {'id': 'head', 'priority': 80, 'pivot': (440, 250),
+             'poly': poly((285, 30), (512, 30), (512, 215), (470, 240),
+                          (440, 248), (410, 245), (380, 225), (285, 215))},
+            {'id': 'armBackLower', 'priority': 70, 'pivot': (290, 480),
+             'poly': poly((245, 475), (338, 475), (311, 560), (311, 752),
+                          (228, 752), (238, 620), (243, 560)),
+             'bleed': 8},
+            {'id': 'armBackUpper', 'priority': 65, 'pivot': (305, 310),
+             'poly': poly((260, 280), (345, 280), (350, 350), (337, 480),
+                          (252, 485), (264, 400))},
+            {'id': 'armFrontLower', 'priority': 70, 'pivot': (537, 480),
+             'poly': poly((505, 475), (570, 475), (597, 560), (642, 638),
+                          (648, 722), (568, 722), (563, 640), (525, 560)),
+             'bleed': 8},
+            {'id': 'armFrontUpper', 'priority': 65, 'pivot': (515, 310),
+             'poly': poly((485, 285), (537, 290), (552, 400), (568, 480),
+                          (513, 486), (503, 400))},
+            {'id': 'torso', 'priority': 50, 'pivot': (420, 520),
+             'poly': poly((250, 240), (560, 240), (540, 400), (532, 525),
+                          (318, 525), (330, 400)),
+             'bleed': 10, 'under': ['head'], 'under_pad': 4,
+             'under_clip': poly((360, 200), (500, 200), (500, 275),
+                                (360, 275)),
+             'fill': [poly((300, 290), (345, 285), (345, 420), (320, 420)),
+                      poly((495, 290), (530, 295), (520, 420), (500, 420))]},
+            {'id': 'hips', 'priority': 40, 'pivot': (420, 525),
+             'poly': poly((300, 500), (540, 500), (530, 1216), (290, 1216))},
+        ],
+        {
+            'eyes': {'box': (418, 154, 68, 16), 'pivot': (453, 162),
+                     'lid_probe': [(455, 228), (425, 195)],
+                     'eyes': [
+                         {'c': (433, 162), 'r': (13, 5)},
+                         {'c': (473, 162), 'r': (9, 5)},
+                     ]},
+            'mouth': {'box': (432, 199, 44, 22), 'pivot': (454, 210),
+                      'skin_probe': [(455, 228), (425, 195)],
+                      'rounds': mouth_round(
+                          {'open': {'c': (580, 386), 'r': (30, 27)},
+                           'oh': {'c': (1238, 380), 'r': (27, 19)}},
+                          0.52, [(535, 350), (560, 425), (230, 380)],
+                          lips={'apose': [(454, 212)],
+                                'sheet': [(250, 375)]})},
+        }),
+    'francesca': cast(
+        (213, 12, 655, 1209),
+        [
+            {'id': 'head', 'priority': 80, 'pivot': (425, 292),
+             'poly': poly((290, 0), (540, 0), (530, 250), (490, 285),
+                          (450, 298), (420, 300), (390, 285), (350, 270),
+                          (290, 265))},
+            {'id': 'armBackLower', 'priority': 70, 'pivot': (282, 543),
+             'poly': poly((240, 535), (322, 535), (300, 600), (290, 660),
+                          (287, 762), (203, 762), (208, 660), (243, 600)),
+             'bleed': 8},
+            {'id': 'armBackUpper', 'priority': 65, 'pivot': (295, 345),
+             'poly': poly((240, 330), (330, 320), (340, 400), (335, 545),
+                          (238, 550), (245, 450))},
+            {'id': 'armFrontLower', 'priority': 70, 'pivot': (556, 543),
+             'poly': poly((522, 535), (592, 535), (617, 600), (662, 658),
+                          (667, 732), (588, 732), (583, 660), (543, 600)),
+             'bleed': 8},
+            {'id': 'armFrontUpper', 'priority': 65, 'pivot': (520, 350),
+             'poly': poly((490, 330), (550, 335), (575, 450), (590, 540),
+                          (525, 548), (510, 450))},
+            {'id': 'torso', 'priority': 50, 'pivot': (420, 520),
+             'poly': poly((230, 300), (600, 300), (562, 450), (562, 522),
+                          (280, 522), (300, 450)),
+             'bleed': 10, 'under': ['head'], 'under_pad': 4,
+             'under_clip': poly((360, 250), (500, 250), (500, 330),
+                                (360, 330)),
+             'fill': [poly((300, 330), (335, 325), (340, 500), (318, 500)),
+                      poly((505, 335), (535, 340), (540, 500), (515, 500))]},
+            {'id': 'hips', 'priority': 40, 'pivot': (420, 522),
+             'poly': poly((250, 500), (585, 500), (565, 1216), (225, 1216))},
+        ],
+        {
+            'eyes': {'box': (418, 202, 76, 18), 'pivot': (456, 211),
+                     'lid_probe': [(465, 280), (480, 240)],
+                     'eyes': [
+                         {'c': (435, 211), 'r': (13, 5)},
+                         {'c': (478, 212), 'r': (9, 5)},
+                     ]},
+            'mouth': {'box': (437, 246, 40, 24), 'pivot': (457, 258),
+                      'skin_probe': [(465, 280), (480, 240)],
+                      'rounds': mouth_round(
+                          {'open': {'c': (582, 490), 'r': (25, 33)},
+                           'oh': {'c': (1243, 487), 'r': (22, 26)}},
+                          0.5, [(545, 470), (620, 460)],
+                          lips={'apose': [(457, 262)],
+                                'sheet': [(240, 485)]})},
+        }),
+})
+
+
 def load(path: str) -> np.ndarray:
     return np.asarray(Image.open(path).convert('RGB')).astype(np.float32)
 
@@ -438,13 +871,37 @@ def mean_at(rgb, points, radius=4):
     return np.median(np.concatenate(vals), axis=0)
 
 
+def recolor_lips(raw, crop, sheet_lip, apose_lip):
+    """Repaint the sheet's lipstick in the A-pose's lip colour, keeping its shading."""
+    dist = np.abs(raw - sheet_lip).sum(axis=2, keepdims=True)
+    weight = np.clip((120 - dist) / 50, 0, 1)
+    target = apose_lip + (raw - sheet_lip) * 0.35
+    return np.clip(crop * (1 - weight) + target * weight, 0, 255)
+
+
+def brow_dip(rgb, e, ink):
+    """A blink for eyes hidden behind sunglasses: the brows dip to the rims."""
+    skin = mean_at(rgb, e['lid_probe'], 3)
+    canvas = rgb.copy()
+    for spot in e.get('erase', []):
+        region = ellipse_mask(rgb.shape[:2], spot['c'], spot['r'], 2.0)
+        canvas = canvas * (1 - region[..., None]) + skin * region[..., None]
+    img = Image.fromarray(canvas.clip(0, 255).astype(np.uint8))
+    draw = ImageDraw.Draw(img)
+    for brow in e['brows']:
+        draw.line(brow['line'], fill=tuple(int(v) for v in ink),
+                  width=brow['width'], joint='curve')
+    return np.asarray(img).astype(np.float32)
+
+
 def face_parts(rgb, alpha, spec, heads_path, heads_round, out):
     face = spec['face']
     made = {}
     shape = alpha.shape
 
     m = dict(face['mouth'])
-    m.update(m['rounds'][heads_round])
+    rounds = m['rounds']
+    m.update(rounds.get(heads_round) or rounds[spec['heads_round']])
     bx, by, bw, bh = m['box']
     cx, cy = bx + bw / 2, by + bh / 2
     rest_alpha = ellipse_mask(shape, (cx, cy), (bw / 2, bh / 2), 6)
@@ -462,7 +919,11 @@ def face_parts(rgb, alpha, spec, heads_path, heads_round, out):
             crop = sheet[sy - ry:sy + ry, sx - rx:sx + rx]
             lum = crop.mean(axis=2, keepdims=True)
             skinlike = np.clip((lum - 90) / 60, 0, 1)
+            raw = crop
             crop = np.clip(crop + shift * skinlike, 0, 255)
+            if m.get('lips'):
+                crop = recolor_lips(raw, crop, mean_at(sheet, m['lips']['sheet']),
+                                    mean_at(rgb, m['lips']['apose']))
             img = Image.fromarray(crop.astype(np.uint8))
             k = m['sheet_scale']
             img = img.resize((max(1, round(img.width * k)),
@@ -499,10 +960,16 @@ def face_parts(rgb, alpha, spec, heads_path, heads_round, out):
     made['eyes-open'] = save_part(
         rgb, open_alpha * alpha, open_alpha > 0, out, 'eyes-open')
 
-    blink = rgb.copy()
-    lid = mean_at(rgb, [(eye['c'][0], eye['c'][1] - eye['r'][1] - 6)
-                        for eye in e['eyes']], 3)
     ink = np.array([24, 16, 22], np.float32)
+    if e.get('blink') == 'brow':
+        made['eyes-blink'] = save_part(
+            brow_dip(rgb, e, ink), open_alpha * alpha, open_alpha > 0, out,
+            'eyes-blink')
+        return made
+    blink = rgb.copy()
+    lid = mean_at(rgb, e.get('lid_probe') or
+                  [(eye['c'][0], eye['c'][1] - eye['r'][1] - 6)
+                   for eye in e['eyes']], 3)
     canvas = Image.fromarray(blink.astype(np.uint8))
     draw = ImageDraw.Draw(canvas)
     for eye in e['eyes']:
@@ -546,8 +1013,13 @@ def cut(character: str, apose: str, heads: str | None, out: Path,
         hole = np.zeros_like(mask)
         if part.get('under'):
             region = polygon_mask(inside.shape, part['poly']) & inside
-            if part.get('under_clip'):
-                region &= polygon_mask(inside.shape, part['under_clip'])
+            clips = part.get('under_clips') or (
+                [part['under_clip']] if part.get('under_clip') else [])
+            if clips:
+                clip = np.zeros_like(region)
+                for shape in clips:
+                    clip |= polygon_mask(inside.shape, shape)
+                region &= clip
             covered = np.zeros_like(mask)
             for other in part['under']:
                 covered |= owner == index[other]
@@ -605,6 +1077,10 @@ def emit_ts(character: str, spec, made) -> str:
         lines.append(f"  {channel}: swap([{r2(px)}, {r2(py)}], {{ {inner} }}),")
     for merged in spec['merged']:
         lines.append(f'  {merged}: MERGED,')
+    if spec.get('cast'):
+        f = spec['frame']
+        lines.insert(0, f"// frame: {{ w: {f['w']}, h: {f['h']}, "
+                        f"ground: {f['ground']} }}")
     return '\n'.join(lines)
 
 
@@ -614,7 +1090,8 @@ def main(argv=None) -> int:
     parser.add_argument('--apose', required=True, help='A-pose source image')
     parser.add_argument('--heads', help='talk/blink head sheet image')
     parser.add_argument('--heads-round', choices=['r1', 'r2'], default='r2',
-                        help='which head sheet round --heads is (cell layout)')
+                        help='which head sheet round --heads is (cell layout);'
+                        ' the cast have only their own r1 sheets')
     parser.add_argument('--out', required=True, help='output directory')
     parser.add_argument('--emit-ts', action='store_true',
                         help='print the leadRigs.ts painted-part block')

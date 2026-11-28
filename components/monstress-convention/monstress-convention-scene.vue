@@ -274,8 +274,20 @@
             aria-hidden="true"
           >
             <template v-for="actor in stageNpcs" :key="actor.hotspot">
+              <MonstriqueRig
+                v-if="actor.rig"
+                class="mc-npc mc-cast-rig absolute"
+                :class="{ 'is-marked': actor.marked, 'is-ghost': actor.ghost }"
+                :style="castStyle(actor)"
+                :character="actor.character"
+                :talking="talkingNpc === actor.character"
+                :gesture="castGesture[actor.character] ?? null"
+                :facing="actor.x > iris.x ? 'left' : 'right'"
+                data-testid="monstrique-stage-rig"
+                @paint-failed="failedRigs = [...failedRigs, actor.character]"
+              />
               <div
-                v-if="actor.figure"
+                v-else-if="actor.figure"
                 class="mc-figure absolute"
                 :class="{
                   'is-ghost': actor.figure.float,
@@ -818,11 +830,21 @@ import { coldOpen, type Cutscene } from '~/utils/monstrique/cutscenes'
 import { cutscenePanels } from '~/utils/monstrique/cutscenePanels'
 import { LEAD_RIGS, type LeadId } from '~/utils/monstrique/leadRigs'
 import {
+  GHOST_RIGS,
+  GHOST_STATURE,
+  castRigFor,
+  castStaging,
+  isCastRig,
+  talkWindowMs,
+} from '~/utils/monstrique/castRigs'
+import {
   STAGE_ASPECT,
   STAGE_WALK_MS_PER_UNIT,
   leadGestures,
   strideUnits,
+  type CutoutRig,
   type RigGesture,
+  type StageGesture,
 } from '~/utils/monstrique/rig'
 import {
   STAGE_MARKS,
@@ -1014,12 +1036,17 @@ const worldStyle = computed(() => ({
   transitionDuration: walkMs.value + 'ms',
 }))
 
+const failedRigs = ref<string[]>([])
 const stageNpcs = computed(() =>
   room.value.hotspots.flatMap((hotspot) => {
     const model = modelForHotspot(hotspot.id)
     if (!model) return []
     const mark = backdrop.value ? STAGE_MARKS[hotspot.id] : undefined
     const figure = mark ? figureFor(model.id) : null
+    const rig = failedRigs.value.includes(model.id)
+      ? null
+      : castRigFor(model.id)
+    const ghost = GHOST_RIGS.some((id) => id === model.id)
     return [
       mark
         ? {
@@ -1032,6 +1059,8 @@ const stageNpcs = computed(() =>
               model.sprite.height,
             cut: mark.cut ?? 0,
             figure,
+            rig,
+            ghost,
             marked: true,
           }
         : {
@@ -1042,11 +1071,70 @@ const stageNpcs = computed(() =>
             height: 46 * model.sprite.height,
             cut: 0,
             figure: null,
+            rig,
+            ghost,
             marked: false,
           },
     ]
   }),
 )
+
+interface CastActor {
+  x: number
+  y: number
+  height: number
+  cut: number
+  rig: CutoutRig | null
+  ghost: boolean
+  marked: boolean
+}
+function castStyle(actor: CastActor): Record<string, string> {
+  const style: Record<string, string> = {
+    left: actor.x + '%',
+    top: actor.y + '%',
+    zIndex: String(Math.round(actor.y)),
+    height: actor.height + '%',
+  }
+  if (!actor.marked || !actor.rig) return style
+  const stature = actor.ghost ? GHOST_STATURE : 1
+  const staging = castStaging(actor.rig, actor.height * stature, actor.cut)
+  style.top = actor.y - actor.height * (1 - stature) + '%'
+  style.height = staging.height + '%'
+  style.translate = '-50% -' + staging.lift + '%'
+  if (actor.cut) style.clipPath = 'inset(-50% -50% ' + staging.clip + '% -50%)'
+  return style
+}
+
+const talkingNpc = ref<string | null>(null)
+const castGesture = ref<
+  Partial<Record<string, { id: StageGesture; key: number }>>
+>({})
+let talkTimer: ReturnType<typeof setTimeout> | null = null
+function stopTalking(): void {
+  if (talkTimer) clearTimeout(talkTimer)
+  talkTimer = null
+}
+watch(
+  () => story.value.currentLine,
+  (line) => {
+    stopTalking()
+    const who = speakerOf(line)?.id ?? null
+    talkingNpc.value = who && isCastRig(who) ? who : null
+    if (talkingNpc.value)
+      talkTimer = setTimeout(() => {
+        talkingNpc.value = null
+        talkTimer = null
+      }, talkWindowMs(line))
+  },
+)
+watch(speaker, (who, before) => {
+  if (!who || who === before || !isCastRig(who)) return
+  gestureKey += 1
+  castGesture.value = {
+    ...castGesture.value,
+    [who]: { id: 'signature', key: gestureKey },
+  }
+})
 const irisFacing = computed(() =>
   !walking.value && activeHotspot.value
     ? activeHotspot.value.x < iris.value.x
@@ -1221,6 +1309,7 @@ onMounted(() => {
 })
 onBeforeUnmount(() => {
   stopWalking()
+  stopTalking()
   clearObjectTimer()
 })
 
@@ -1391,6 +1480,17 @@ function verbIcon(verb: Verb): string {
 }
 .mc-npc.is-marked {
   translate: -50% -100%;
+}
+.mc-cast-rig {
+  filter: drop-shadow(0 0.4rem 0.5rem rgb(0 0 0 / 0.45));
+}
+.mc-cast-rig.is-ghost :deep(svg > ellipse) {
+  display: none;
+}
+.mc-cast-rig.is-ghost {
+  opacity: 0.86;
+  filter: drop-shadow(0 0 0.8rem rgb(190 210 255 / 0.75))
+    drop-shadow(0 0 0.25rem rgb(220 230 255 / 0.6));
 }
 .mc-world {
   --world-w: min(calc(100cqw / 0.5), calc(100cqh * 1.75 / 0.94));

@@ -96,27 +96,31 @@ import {
   useId,
   watch,
 } from 'vue'
+import { castRigFor } from '~/utils/monstrique/castRigs'
 import { leadRigFor } from '~/utils/monstrique/leadRigs'
 import {
+  gestureClip,
   paintedFiles,
   poseRig,
   sourcesOf,
   type CutoutRig,
-  type RigGesture,
+  type RigClipId,
   type RigImageSource,
   type RigShape,
+  type StageGesture,
 } from '~/utils/monstrique/rig'
 
 const props = defineProps<{
-  character: 'iris' | 'norb'
+  character: string
   facing?: 'left' | 'right'
   walking?: boolean
   walkSpeed?: number
   stride?: number
   talking?: boolean
-  gesture?: { id: RigGesture; key: number } | null
+  gesture?: { id: StageGesture; key: number } | null
   rig?: CutoutRig
 }>()
+const emit = defineEmits<{ 'paint-failed': [] }>()
 
 const paintFailed = ref(false)
 const rig = computed(
@@ -124,8 +128,12 @@ const rig = computed(
     props.rig ??
     leadRigFor(props.character, {
       painted: !paintFailed.value,
-    })!,
+    }) ??
+    castRigFor(props.character)!,
 )
+watch(paintFailed, (failed) => {
+  if (failed) emit('paint-failed')
+})
 const uid = 'mq-rig-' + useId()
 const clipIds = computed(() => {
   const ids = new Map<RigImageSource, string>()
@@ -147,7 +155,7 @@ function readable(shape: RigShape): string {
 const reduced = ref(false)
 const clock = shallowRef({ timeMs: 0, distance: 0 })
 const active = shallowRef<{
-  clip: CutoutRig['gestures'][RigGesture]
+  clip: RigClipId
   startedMs: number
 } | null>(null)
 let origin = 0
@@ -220,7 +228,11 @@ watch(
       active.value = null
       return
     }
-    const clip = rig.value.gestures[gesture.id]
+    const clip = gestureClip(rig.value, gesture.id)
+    if (!clip) {
+      active.value = null
+      return
+    }
     active.value = { clip, startedMs: elapsed() }
     if (reduced.value) {
       refreshStill()

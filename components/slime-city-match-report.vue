@@ -29,7 +29,6 @@
       <div class="smr-total" :class="{ pending: !settled, unpaid: !paying }">
         <b data-testid="slime-match-meat">+{{ shownMeat }}</b>
         <span>MEAT</span>
-        <small v-if="paidXp">+{{ paidXp }} XP</small>
       </div>
       <p class="smr-status" :class="{ warn: !paying }" aria-live="polite">
         {{ status }}
@@ -121,9 +120,6 @@ const paying = computed(
 )
 const shownMeat = computed(() =>
   lab.lastPayout && rewarded.value ? lab.lastPayout.meat : earned.value,
-)
-const paidXp = computed(() =>
-  rewarded.value && lab.lastPayout ? lab.lastPayout.xp : 0,
 )
 const status = computed(() => {
   if (!rewarded.value)

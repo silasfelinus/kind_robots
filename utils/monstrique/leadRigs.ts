@@ -948,8 +948,9 @@ export const NORB_VECTOR_RIG: CutoutRig = {
 
 /**
  * Painted parts cut from the delivered rig source art (round
- * monstrique-leads-rig-1: Iris A-pose ArtImage 280967 and head sheet 280968,
- * Norb A-pose 280969 and head sheet 280970) by
+ * monstrique-leads-rig-1: Iris A-pose ArtImage 280967, Norb A-pose 280969;
+ * talk mouths from round monstrique-leads-rig-2's head sheets, Iris 281191
+ * and Norb 281192, matched to the A-poses) by
  * scripts/cut_monstrique_rig_parts.py, which prints the two blocks below. A cut
  * is its webp's size in pixels, its box in rig space and the joint it turns
  * on; mouth and eye states sit over the painted face. Norb's painting is wider
@@ -1000,8 +1001,8 @@ const IRIS_PAINTING: Painting = {
   }),
   mouth: swap([55.33, 39.94], {
     rest: state([44, 23], [50.0, 37.18, 10.84, 5.68]),
-    open: state([37, 30], [50.86, 36.32, 9.12, 7.4]),
-    oh: state([34, 29], [51.2, 36.5, 8.43, 7.05]),
+    open: state([34, 29], [51.2, 36.5, 8.43, 7.05]),
+    oh: state([30, 30], [51.72, 36.32, 7.4, 7.4]),
   }),
   hairBack: MERGED,
 }
@@ -1028,8 +1029,8 @@ const NORB_PAINTING: Painting = {
   }),
   mouth: swap([70.35, 60.36], {
     rest: state([80, 33], [60.43, 57.05, 20.01, 8.18]),
-    open: state([78, 47], [60.78, 55.31, 19.31, 11.66]),
-    oh: state([48, 47], [64.45, 55.31, 11.97, 11.66]),
+    open: state([75, 47], [61.13, 55.31, 18.62, 11.66]),
+    oh: state([46, 47], [64.67, 55.31, 11.54, 11.66]),
   }),
   glasses: MERGED,
 }

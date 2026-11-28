@@ -85,6 +85,8 @@ const decisions: Record<string, RegExp> = {
     /audience: monstriqueAudienceFor\(auth\)/,
   'server/api/monstrique/splash.get.ts':
     /const mature = auth\?\.kind === 'jwt' && viewerShowsMature\(auth\?\.user\)/,
+  'server/api/monstrique/cutscene-panels.get.ts':
+    /const mature = auth\?\.kind === 'jwt' && viewerShowsMature\(auth\?\.user\)/,
 }
 for (const [route, decision] of Object.entries(decisions)) {
   const source = read(route)

@@ -9,6 +9,7 @@ import {
   type MatchState,
 } from '../slimeCity/prototypes'
 import { readFileSync } from 'node:fs'
+import { slimeArtId } from '../slimeCity/artManifest'
 import { createClash } from '../slimeCity/clash'
 import { clashOutcome } from '../slimeCity/clashRewards'
 import {
@@ -27,7 +28,11 @@ import {
   EVERGREEN_MISSIONS,
   levelFor,
   newProgression,
-  nextLevelXp,
+  levelFloorMeat,
+  nextLevelMeat,
+  restoreEarned,
+  msUntilReset,
+  bountyUnit,
   PACK_COST,
   PACK_SIZE,
   PACK_DUPLICATE_REFUND,
@@ -51,7 +56,8 @@ assert.equal(pacificPeriod(pt('2026-03-09T07:00:00Z'), 'daily'), '2026-03-09')
 assert.equal(levelFor(0), 1)
 assert.equal(levelFor(99), 1)
 assert.equal(levelFor(100), 2)
-assert.equal(nextLevelXp(100), 400)
+assert.equal(nextLevelMeat(100), 400)
+assert.equal(levelFloorMeat(450), 400)
 assert.equal(CHALLENGES.length, 10)
 // Silas, 2026-11-09 PT: "We exchange meat, for chrissakes." Meat is the
 // city's money: the quest board and the Meat Exchange say so out loud.
@@ -71,7 +77,8 @@ assert.ok(
 }
 const fresh = newProgression(now)
 assert.equal(fresh.meat, 0)
-assert.equal(fresh.xp, 0)
+assert.equal(fresh.earned, 0)
+assert.equal('xp' in fresh, false, 'no separate XP ledger')
 assert.equal(canBuyPack(fresh), false)
 // Every account starts owning the base collection (Silas, 2026-11-10 PT).
 assert.equal(fresh.cards.length, BASE_CARD_IDS.length)
@@ -104,7 +111,7 @@ function battle(
 const b = battle(100, 'player')
 const won = awardBattle(fresh, b, now)
 assert.equal(won.meat, 45)
-assert.equal(won.xp, 80)
+assert.equal(won.earned, 45, 'lifetime Meat tracks what was paid')
 assert.equal(won.daily.battles, 1)
 assert.equal(won.daily.blackoutWins, 1)
 assert.equal(won.daily.creatures, 2)
@@ -128,7 +135,7 @@ assert.equal(
 const lost = awardBattle(won, battle(101, 'enemy'), now)
 assert.equal(lost.losses, 1)
 assert.equal(lost.meat, 55)
-assert.equal(lost.xp, 105)
+assert.equal(lost.earned, 55)
 const tied = awardBattle(lost, battle(102, 'draw'), now)
 assert.equal(tied.draws, 1)
 assert.equal(tied.meat, 70)
@@ -139,7 +146,8 @@ assert.equal(daily.find((c) => c.id === 'daily-summons')?.ready, true)
 assert.equal(daily.find((c) => c.id === 'weekly-victories')?.ready, false)
 const claimed = claimChallenge(tied, 'daily-entry', now)
 assert.equal(claimed.meat, tied.meat + 20)
-assert.equal(claimed.xp, tied.xp + 20)
+assert.equal(claimed.earned, tied.earned + 20)
+assert.doesNotMatch(claimed.lastReward, /XP/)
 assert.equal(
   claimChallenge(claimed, 'daily-entry', now),
   claimed,
@@ -264,8 +272,10 @@ assert.equal(
   false,
 )
 const packPage = readFileSync('pages/admin/slime-city.vue', 'utf8')
-assert.match(packPage, /'slime-pack-inspect-' \+ id/)
-assert.match(packPage, /@click="inspectId = id"/)
+const slimeBoard = readFileSync('components/slime-city-slime-board.vue', 'utf8')
+assert.match(slimeBoard, /'slime-pack-inspect-' \+ id/)
+assert.match(slimeBoard, /@click="emit\('inspect', id\)"/)
+assert.match(packPage, /@inspect="inspectId = \$event"/)
 assert.match(
   packPage,
   /<SlimeCityCardEvolutions\s+class="sc-inspect-evolutions"/,
@@ -311,7 +321,7 @@ assert.deepEqual(restoreProgression(JSON.parse(JSON.stringify(claimed)), now), {
   ...claimed,
 })
 assert.equal(restoreProgression({ version: 1, meat: -1 }, now).meat, 0)
-assert.equal(restoreProgression('not a wallet', now).xp, 0)
+assert.equal(restoreProgression('not a wallet', now).earned, 0)
 assert.deepEqual(
   restoreProgression(JSON.parse(JSON.stringify(wallet)), now).lastPack,
   wallet.lastPack,
@@ -327,7 +337,7 @@ assert.deepEqual(
     'mission ids never collide with bounty ids',
   )
   assert.ok(
-    EVERGREEN_MISSIONS.every((m) => m.meat > 0 && m.meat <= 150 && m.xp <= 150),
+    EVERGREEN_MISSIONS.every((m) => m.meat > 0 && m.meat <= 150),
     'evergreen rewards stay modest',
   )
   assert.deepEqual(fresh.evergreen, {
@@ -429,7 +439,7 @@ assert.deepEqual(
   const towerMission = EVERGREEN_MISSIONS.find((m) => m.id === 'ever-tower')!
   const paid = claimChallenge(tower, 'ever-tower', now)
   assert.equal(paid.meat, tower.meat + towerMission.meat)
-  assert.equal(paid.xp, tower.xp + towerMission.xp)
+  assert.equal(paid.earned, tower.earned + towerMission.meat)
   assert.deepEqual(paid.evergreen.claimed, ['ever-tower'])
   assert.equal(
     claimChallenge(paid, 'ever-tower', now),
@@ -480,6 +490,141 @@ assert.deepEqual(
   assert.equal(clashOutcome('m-3', fight).bout, undefined)
 }
 
+// kind_robots#6091 (Silas, 2026-11-28 PT): "Just meat. We don't need to
+// separately give xp." Meat is the only reward; level comes from lifetime
+// Meat earned, and older XP saves keep their level and spendable Meat.
+{
+  for (const quest of [...CHALLENGES, ...EVERGREEN_MISSIONS])
+    assert.equal('xp' in quest, false, quest.id + ' pays Meat only')
+  const legacy = {
+    version: 1,
+    meat: 130,
+    xp: 900,
+    cards: [...BASE_CARD_IDS],
+    receipts: ['r-1'],
+    daily: { key: pacificPeriod(now, 'daily'), crews: [], claimed: [] },
+    weekly: { key: pacificPeriod(now, 'weekly'), crews: [], claimed: [] },
+  }
+  const restored = restoreProgression(legacy, now)
+  assert.equal(restored.meat, 130, 'spendable Meat is untouched')
+  assert.equal(restored.earned, 900, 'older XP seeds lifetime Meat')
+  assert.equal(levelFor(restored.earned), levelFor(900), 'no level lost')
+  assert.equal('xp' in restored, false, 'XP is not carried forward')
+  assert.equal(
+    restoreEarned({ xp: 20, meat: 75 }),
+    75,
+    'lifetime Meat never sits below the wallet',
+  )
+  assert.equal(restoreEarned({ earned: 500, xp: 9000, meat: 10 }), 500)
+  assert.equal(
+    restoreProgression({ ...legacy, xp: -5 }, now).meat,
+    0,
+    'a malformed older save still restores blank',
+  )
+  const roundTrip = restoreProgression(
+    JSON.parse(JSON.stringify(restored)),
+    now,
+  )
+  assert.equal(roundTrip.earned, 900)
+  const bought = buyPack({ ...restored, meat: 200 }, 77)
+  assert.equal(bought.earned, restored.earned, 'spending never lowers level')
+  const paidFight = awardOutcome(
+    restored,
+    {
+      victor: 'player',
+      receipt: 'legacy-win',
+      mode: 'clash',
+      teamId: 'catgirls',
+      plays: [],
+      meat: 60,
+    },
+    now,
+  )
+  assert.equal(paidFight.meat, 190)
+  assert.equal(paidFight.earned, 960)
+  assert.doesNotMatch(paidFight.lastReward, /XP/)
+}
+
+// Slime Board reset windows: daily at Pacific midnight, weekly into Monday.
+{
+  const hours = (ms: number | null) => (ms ?? -1) / 3_600_000
+  // Saturday 2026-11-28 12:00 PST.
+  assert.equal(
+    hours(msUntilReset('daily', new Date('2026-11-28T20:00:00Z'))),
+    12,
+  )
+  assert.equal(
+    hours(msUntilReset('weekly', new Date('2026-11-28T20:00:00Z'))),
+    36,
+  )
+  // Sunday 23:30 PST: both roll over in 30 minutes.
+  const late = new Date('2026-11-30T07:30:00Z')
+  assert.equal(hours(msUntilReset('daily', late)), 0.5)
+  assert.equal(hours(msUntilReset('weekly', late)), 0.5)
+  assert.equal(pacificPeriod(late, 'weekly'), '2026-11-23')
+  // Monday 00:30 PST: a fresh week with almost seven days to run.
+  const monday = new Date('2026-11-30T08:30:00Z')
+  assert.equal(pacificPeriod(monday, 'weekly'), '2026-11-30')
+  assert.equal(hours(msUntilReset('weekly', monday)), 167.5)
+  assert.equal(msUntilReset('evergreen', monday), null)
+}
+
+// The Slime Board (kind_robots#6091): one board at a time, art per bounty,
+// Meat only, a claim affordance only when claimable, and motion that calms.
+{
+  const slimeBoard = readFileSync(
+    'components/slime-city-slime-board.vue',
+    'utf8',
+  )
+  for (const tab of ['daily', 'weekly', 'evergreen'])
+    assert.match(slimeBoard, new RegExp(`id: '${tab}'`))
+  assert.match(slimeBoard, /role="tablist"/)
+  assert.match(slimeBoard, /v-if="lab\.boardTab !== 'packs'"/)
+  assert.match(slimeBoard, /slimeArtId\('rewards', quest\.id\)/)
+  assert.match(slimeBoard, /<button\s+v-if="quest\.ready"/)
+  assert.match(slimeBoard, /Math\.min\(quest\.value, quest\.target\)/)
+  assert.match(slimeBoard, /prefers-reduced-motion: reduce/)
+  assert.match(slimeBoard, /lab\.reducedMotion/)
+  assert.doesNotMatch(slimeBoard, /\bXP\b|\.xp\b/)
+  assert.doesNotMatch(slimeBoard, /<svg/)
+  assert.equal(slimeArtId('rewards', 'meat'), 280961)
+  // Silas, 2026-11-28 PT: "if we need 5 faction wins ... it should show how
+  // close they are x/5. Same for playing x different factions, playing x
+  // cards, etc." Every bounty names what it counts.
+  for (const quest of [...CHALLENGES, ...EVERGREEN_MISSIONS])
+    assert.ok(bountyUnit(quest.metric, quest.target).length > 2, quest.id)
+  assert.equal(bountyUnit('factionWins', 3), 'FACTION WINS')
+  assert.equal(bountyUnit('factionWins', 1), 'FACTION WIN')
+  assert.equal(bountyUnit('crews', 3), 'DIFFERENT CREWS')
+  assert.equal(bountyUnit('plays', 24), 'CARDS PLAYED')
+  assert.match(
+    slimeBoard,
+    /\{\{ bountyUnit\(quest\.metric, quest\.target\) \}\}/,
+  )
+  assert.match(slimeBoard, /<small>\/\{\{ quest\.target \}\}<\/small>/)
+  // "I should be able to auto hide quests that have been earned": paid
+  // bounties are hidden by default, with a SHOW PAID toggle saved per device.
+  assert.match(
+    slimeBoard,
+    /!quest\.claimed \|\|\s+lab\.showPaidBounties \|\|\s+justClaimed\.value === quest\.id/,
+  )
+  assert.match(slimeBoard, /data-testid="slime-board-show-paid"/)
+  assert.match(slimeBoard, /data-testid="slime-board-all-paid"/)
+  assert.match(slimeBoard, /v-for="quest in visibleQuests"/)
+  const store = readFileSync('stores/slimeCity.ts', 'utf8')
+  assert.match(store, /const showPaidBounties = ref\(false\)/)
+  assert.match(store, /writeShowPaidPreference\(on\)/)
+  for (const quest of [...CHALLENGES, ...EVERGREEN_MISSIONS])
+    assert.ok(
+      slimeArtId('rewards', quest.id),
+      quest.id + ' has its own delivered Krea2 icon',
+    )
+  const icons = [...CHALLENGES, ...EVERGREEN_MISSIONS].map((quest) =>
+    slimeArtId('rewards', quest.id),
+  )
+  assert.equal(new Set(icons).size, icons.length, 'no two bounties share art')
+}
+
 console.log(
-  'Slime City rewards: Pacific day/week resets, capped CPU XP and Meat, claims, evergreen missions, rare-led packs from the non-starter pool, duplicate Meat refunds PASS',
+  'Slime City rewards: Pacific day/week resets, capped CPU Meat, Meat-only levels with legacy XP saves, claims, evergreen missions, rare-led packs from the non-starter pool, duplicate Meat refunds PASS',
 )

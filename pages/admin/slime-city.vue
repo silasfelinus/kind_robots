@@ -21,11 +21,13 @@
           <nav class="sc-tabs" aria-label="Slime City modes">
             <button
               type="button"
+              class="sc-logo-tab"
               :class="{ active: lab.view === 'home' }"
+              aria-label="Slime City title screen"
               data-testid="slime-home-tab"
               @click="lab.view = 'home'"
             >
-              HOME
+              SLIME<span>CITY</span>
             </button>
             <button
               type="button"
@@ -67,7 +69,7 @@
               data-testid="slime-quests-tab"
               @click="lab.showRewards()"
             >
-              QUESTS &amp; PACKS
+              SLIME BOARD
             </button>
             <SlimeCitySoundToggle class="sc-tab-sound" />
           </nav>
@@ -100,12 +102,19 @@
               v-else
               type="button"
               class="sc-wallet-link"
-              aria-label="Open Meat quests and pack shop"
+              :aria-label="
+                lab.progressLoaded
+                  ? lab.progress.meat + ' Meat. Open the Slime Board'
+                  : 'Open the Slime Board'
+              "
               @click="lab.showRewards()"
             >
-              {{
+              <SlimeCityMeatIcon
+                v-if="lab.progressLoaded"
+                class="sc-wallet-meat"
+              />{{
                 lab.progressLoaded
-                  ? lab.progress.meat + ' MEAT'
+                  ? lab.progress.meat
                   : lab.accountPreviewOnly
                     ? 'LOCAL PLAY'
                     : 'SIGN IN'
@@ -434,40 +443,41 @@
           <div class="sc-collection-nav" aria-label="Collection sections">
             <button
               type="button"
-              :class="{ active: collectionPane === 'deck' }"
-              :aria-pressed="collectionPane === 'deck'"
-              data-testid="slime-collection-deck"
-              @click="collectionPane = 'deck'"
-            >
-              DECK BUILDER
-            </button>
-            <button
-              type="button"
               :class="{ active: collectionPane === 'gallery' }"
               :aria-pressed="collectionPane === 'gallery'"
               data-testid="slime-collection-gallery"
               @click="collectionPane = 'gallery'"
             >
-              CARD GALLERY
+              CARD BINDER
             </button>
             <button
               type="button"
-              data-testid="slime-rewards-tab"
-              @click="lab.showRewards()"
+              :class="{ active: collectionPane === 'deck' }"
+              :aria-pressed="collectionPane === 'deck'"
+              data-testid="slime-collection-deck"
+              @click="collectionPane = 'deck'"
             >
-              BOUNTIES &amp; REWARDS
+              BUILD A DECK
             </button>
             <button
               v-if="lab.unlockMode === 'trickle'"
               type="button"
               class="sc-pack-cta"
               data-testid="slime-collection-pack-shop"
+              :aria-label="
+                'Pack shop: ' +
+                lab.packPrice +
+                ' Meat a pack, ' +
+                lab.progress.meat +
+                ' Meat available'
+              "
               @click="openPackShop"
             >
-              <b>★ PACK SHOP · {{ lab.packPrice }} MEAT</b>
-              <small>
-                {{ lab.progress.meat }} Meat available · 3 cards · 1 rare
-              </small>
+              <b
+                >PACK · <SlimeCityMeatIcon class="sc-pack-meat" />{{
+                  lab.packPrice
+                }}</b
+              >
             </button>
             <button
               v-if="lab.deckFormat === 'solo'"
@@ -500,7 +510,7 @@
                 data-testid="slime-general-picker"
               >
                 <span class="sc-builder-label">GENERAL</span>
-                <SlimeCityCrewSelect label="Choose general" />
+                <SlimeCityCrewSelect label="Choose general" poster />
               </div>
               <div
                 class="sc-builder-pick"
@@ -508,7 +518,7 @@
                 aria-label="Solo, or choose a second faction"
                 data-testid="slime-ally-picker"
               >
-                <span class="sc-builder-label">SECOND FACTION</span>
+                <span class="sc-builder-label">+ SECOND FACTION</span>
                 <button
                   type="button"
                   class="sc-face is-solo"
@@ -521,6 +531,7 @@
                 </button>
                 <SlimeCityCrewSelect
                   label="Choose second faction"
+                  poster
                   :team-id="
                     lab.deckFormat === 'alliance'
                       ? lab.currentAlliance.ally
@@ -1046,265 +1057,7 @@
           />
         </section>
 
-        <section
-          v-else
-          class="sc-stage sc-progression"
-          aria-label="Slime City progression and card packs"
-          data-testid="slime-progression"
-        >
-          <div class="sc-collection-nav" aria-label="Collection sections">
-            <button
-              type="button"
-              data-testid="slime-gallery-tab"
-              @click="lab.showCards()"
-            >
-              YOUR CARDS
-            </button>
-            <button type="button" class="active" aria-current="page">
-              BOUNTIES &amp; REWARDS
-            </button>
-            <span>LEVEL {{ lab.level }} · {{ lab.progress.meat }} MEAT</span>
-          </div>
-          <div class="sc-progression-top">
-            <div>
-              <span class="sc-overline">YOUR COLLECTION · BOUNTIES</span>
-              <h2>THE PIT PAYS</h2>
-              <p>
-                Signed-in fights against the CPU (VS, Journey and Tower) pay XP
-                and Meat: the server replays every move before it pays, and
-                those fights and fair player duels fill your daily and weekly
-                bounties. Spend Meat on packs for cards beyond your base
-                collection.
-              </p>
-            </div>
-            <div class="sc-progress-hud">
-              <strong>LVL {{ lab.level }}</strong>
-              <span>{{ lab.progress.xp }} / {{ lab.nextLevel }} XP</span>
-              <b>{{ lab.progress.meat }} MEAT</b>
-            </div>
-          </div>
-          <div class="sc-progression-scroll kr-scroll">
-            <p v-if="lab.progressBusy" class="sc-progress-alert" role="status">
-              Syncing with your Kind Robots account…
-            </p>
-            <p
-              v-if="lab.progressNotice"
-              class="sc-progress-alert"
-              role="status"
-            >
-              {{ lab.progressNotice }}
-            </p>
-            <p
-              v-if="lab.progressError"
-              class="sc-progress-alert sc-progress-error"
-              role="alert"
-            >
-              {{ lab.progressError }}
-            </p>
-            <!-- Packs only matter in TRICKLE (Silas, 2026-11-04: "hide the pack
-                 shop in all cards mode"). -->
-            <div
-              class="sc-reward-columns"
-              :class="{ 'is-single': lab.unlockMode !== 'trickle' }"
-            >
-              <div class="sc-reward-panel">
-                <SlimeCityArtwork
-                  class="sc-bounty-art"
-                  :image-id="slimeArtId('crews', lab.activeTeam)"
-                  :alt="lab.team.name + ' bounty crew artwork'"
-                  :fallback="lab.team.insignia"
-                  compact
-                />
-                <strong>CLASH VS CPU · REWARDS</strong>
-                <p>
-                  Victory: 80 XP + 45 Meat. Draw: 35 XP + 15 Meat. Loss: 25 XP +
-                  10 Meat. Base payouts for the first 10 completed bouts per
-                  Pacific day.
-                </p>
-                <p>
-                  {{ lab.progress.wins }} W / {{ lab.progress.losses }} L /
-                  {{ lab.progress.draws }} D ·
-                  {{ lab.progress.daily.paidBattles }}/10 PAID BOUTS TODAY
-                </p>
-                <button
-                  type="button"
-                  data-testid="slime-fight-for-meat"
-                  :disabled="lab.progressBusy || !lab.progressLoaded"
-                  @click="lab.playClashFormat()"
-                >
-                  PLAY CLASH FOR REWARDS →
-                </button>
-                <small aria-live="polite">{{
-                  lab.progressError || lab.progress.lastReward
-                }}</small>
-                <small
-                  v-if="lab.unlockMode !== 'trickle'"
-                  data-testid="slime-pack-open"
-                  >Every card is open in your Armory. Switch it to TRICKLE to
-                  unlock cards from Meat packs instead.</small
-                >
-              </div>
-              <div
-                v-if="lab.unlockMode === 'trickle'"
-                ref="packShop"
-                class="sc-reward-panel sc-shop-panel"
-                data-testid="slime-pack-shop"
-              >
-                <span class="sc-overline">THE PACK SHOP</span>
-                <strong>STREET PACK</strong>
-                <SlimeCityArtwork
-                  class="sc-bounty-art"
-                  :image-id="slimeArtId('crews', 'exchange')"
-                  alt="The Meat Exchange"
-                  compact
-                />
-                <p>
-                  Three different cards from the {{ PACK_POOL.length }} cards
-                  beyond the starters: one rare, two common or uncommon. Your
-                  first pack contains only new cards. Later packs can repeat
-                  owned non-starter cards; each duplicate refunds
-                  {{ PACK_DUPLICATE_REFUND }} Meat.
-                </p>
-                <p>
-                  COLLECTION {{ lab.progress.cards.length }}/{{
-                    lab.collectionSize
-                  }}
-                  ·
-                  {{ lab.progress.opened }} PACKS OPENED
-                </p>
-                <button
-                  type="button"
-                  data-testid="slime-buy-pack"
-                  :disabled="!lab.packAffordable || lab.progressBusy"
-                  @click="buyPack"
-                >
-                  BUY PACK · {{ lab.packPrice }} MEAT
-                </button>
-                <small v-if="!lab.packAffordable"
-                  >Earn more Meat from fights and bounties.</small
-                >
-              </div>
-            </div>
-            <div
-              v-if="
-                lab.unlockMode === 'trickle' && lab.progress.lastPack.length
-              "
-              class="sc-reward-panel"
-              data-testid="slime-pack-reveal"
-            >
-              <strong>YOUR LATEST PACK</strong>
-              <p data-testid="slime-pack-result">
-                {{ lab.progress.lastReward }}
-              </p>
-              <p>Select a card to see all its evolutions.</p>
-              <div class="sc-pack-cards">
-                <figure
-                  v-for="id in lab.progress.lastPack"
-                  :key="id"
-                  class="sc-pack-card"
-                >
-                  <button
-                    type="button"
-                    class="sc-clash-tile sc-pack-inspect"
-                    :data-testid="'slime-pack-inspect-' + id"
-                    :aria-label="
-                      'Inspect all evolutions of ' + cardById(id).name
-                    "
-                    @click="inspectId = id"
-                  >
-                    <SlimeCityClashCardFace :card-id="id" />
-                  </button>
-                  <figcaption>
-                    {{
-                      cardById(id).team === 'mercenary'
-                        ? 'HIRES WITH ANY CREW'
-                        : teamName(cardById(id).team)
-                    }}
-                  </figcaption>
-                </figure>
-              </div>
-            </div>
-            <div class="sc-reward-panel">
-              <span class="sc-overline"
-                >RESET AT MIDNIGHT PACIFIC / MONDAY FOR WEEKLIES</span
-              >
-              <strong>DAILY & WEEKLY BOUNTIES</strong>
-              <div class="sc-challenge-grid">
-                <article
-                  v-for="quest in lab.challengeList"
-                  :key="quest.id"
-                  class="sc-challenge"
-                >
-                  <span
-                    >{{ quest.period.toUpperCase() }} · {{ quest.value }}/{{
-                      quest.target
-                    }}</span
-                  >
-                  <strong>{{ quest.title }}</strong>
-                  <p>{{ quest.description }}</p>
-                  <small>+{{ quest.meat }} MEAT · +{{ quest.xp }} XP</small>
-                  <button
-                    type="button"
-                    :disabled="
-                      !quest.ready || lab.progressBusy || !lab.progressLoaded
-                    "
-                    :data-testid="'slime-claim-' + quest.id"
-                    @click="lab.claimReward(quest.id)"
-                  >
-                    {{
-                      quest.claimed
-                        ? 'CLAIMED ✓'
-                        : quest.ready
-                          ? 'CLAIM REWARD'
-                          : 'IN PROGRESS'
-                    }}
-                  </button>
-                </article>
-              </div>
-            </div>
-            <div class="sc-reward-panel" data-testid="slime-evergreen">
-              <span class="sc-overline">NEVER RESET · CLAIM ONCE</span>
-              <strong>EVERGREEN MISSIONS</strong>
-              <div class="sc-challenge-grid">
-                <article
-                  v-for="mission in lab.evergreenList"
-                  :key="mission.id"
-                  class="sc-challenge"
-                  :class="{ 'is-claimed': mission.claimed }"
-                >
-                  <span
-                    >MISSION · {{ mission.value }}/{{ mission.target }}</span
-                  >
-                  <strong>{{ mission.title }}</strong>
-                  <p>{{ mission.description }}</p>
-                  <small>+{{ mission.meat }} MEAT · +{{ mission.xp }} XP</small>
-                  <button
-                    type="button"
-                    :disabled="
-                      !mission.ready || lab.progressBusy || !lab.progressLoaded
-                    "
-                    :data-testid="'slime-claim-' + mission.id"
-                    @click="lab.claimReward(mission.id)"
-                  >
-                    {{
-                      mission.claimed
-                        ? 'CLAIMED ✓'
-                        : mission.ready
-                          ? 'CLAIM REWARD'
-                          : 'IN PROGRESS'
-                    }}
-                  </button>
-                </article>
-              </div>
-            </div>
-            <small class="sc-progression-note"
-              >All XP, Meat, collection and challenge claims are account-bound
-              in Kind Robots’ database. Only server-issued CPU matches award
-              rewards. No cash, paid card packs, or trading. Public launch
-              remains gated.</small
-            >
-          </div>
-        </section>
+        <SlimeCitySlimeBoard v-else @inspect="inspectId = $event" />
       </div>
     </div>
     <div
@@ -1365,15 +1118,14 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useNavStore } from '@/stores/navStore'
-import { CARDS, cardById, type Card } from '~/utils/slimeCity/prototypes'
+import { CARDS, type Card } from '~/utils/slimeCity/prototypes'
 import { factionPower } from '~/utils/slimeCity/factionPowers'
 import { CLASH_MAX_LEVEL } from '~/utils/slimeCity/clash'
 import { clashCardFlavor } from '~/utils/slimeCity/clashEvolutions'
 import { ALLIANCE_DECK_SIZE } from '~/utils/slimeCity/alliance'
 import { STREETS } from '~/utils/slimeCity/city'
-import { PACK_DUPLICATE_REFUND, PACK_POOL } from '~/utils/slimeCity/progression'
 import { useSlimeCityStore } from '~/stores/slimeCity'
 import { useSlimeCitySoundStore } from '~/stores/slimeCitySound'
 import { slimeMusicFor } from '~/utils/slimeCity/sound'
@@ -1423,16 +1175,9 @@ watch(
   () => lab.view,
   () => sound.cue('nav'),
 )
-const packShop = ref<HTMLElement | null>(null)
-async function openPackShop(): Promise<void> {
+function openPackShop(): void {
+  lab.boardTab = 'packs'
   lab.showRewards()
-  await nextTick()
-  packShop.value?.scrollIntoView({ block: 'nearest' })
-}
-async function buyPack(): Promise<void> {
-  const opened = lab.progress.opened
-  await lab.purchasePack()
-  if (lab.progress.opened > opened) sound.cue('pack')
 }
 const art = useSlimeCityArtStore()
 
@@ -1534,7 +1279,10 @@ function setClassicOpen(id: keyof typeof classicOpen.value, event: Event) {
 const libraryEntry = computed(
   () => lab.library.find((deck) => deck.id === lab.libraryId) ?? null,
 )
-const collectionPane = ref<'deck' | 'gallery'>('deck')
+const collectionPane = computed({
+  get: () => lab.collectionPane,
+  set: (pane: 'deck' | 'gallery') => (lab.collectionPane = pane),
+})
 const activeDeckName = computed(() => {
   if (lab.deckFormat === 'solo') return lab.team.name + ' · SOLO'
   return (
@@ -1774,6 +1522,21 @@ onUnmounted(() => {
   letter-spacing: 0.12em;
   color: #afb8c5;
 }
+.sc-tabs .sc-logo-tab {
+  font-size: 0.82rem;
+  font-weight: 1000;
+  font-style: italic;
+  letter-spacing: -0.02em;
+  color: #c3ff55;
+  text-shadow: 0 2px 0 #00000088;
+}
+.sc-tabs .sc-logo-tab span {
+  margin-left: 0.2em;
+  color: #ff7ad9;
+}
+.sc-tabs .sc-logo-tab.active span {
+  color: #6b0f4c;
+}
 .sc-tabs .sc-legacy-toggle {
   opacity: 0.8;
   border: 1px solid #60727c55;
@@ -1800,36 +1563,36 @@ onUnmounted(() => {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.45rem 0.65rem;
-  border-bottom: 1px solid #44585c;
-  background: #101f29;
+  padding: 0.55rem clamp(0.6rem, 2cqw, 1.2rem);
+  background: linear-gradient(180deg, #14102a, #14102a00);
 }
 .sc-collection-nav button {
-  border: 1px solid #586e68;
-  border-radius: 0.35rem;
-  padding: 0.45rem 0.75rem;
-  background: #24383b;
+  min-height: 2.5rem;
+  border: 2px solid #ffffff22;
+  border-radius: 0.75rem;
+  padding: 0.4rem 1rem;
+  background: #00000055;
+  color: #d8d2f0;
   font-size: 0.74rem;
-  font-weight: 850;
+  font-weight: 1000;
+  letter-spacing: 0.12em;
+  transition:
+    transform 0.15s,
+    background 0.2s;
+}
+.sc-collection-nav button:hover {
+  transform: translateY(-1px);
 }
 .sc-collection-nav button.active {
   background: #c5ff59;
   border-color: #c5ff59;
   color: #0d211b;
+  box-shadow: 0 4px 0 #00000066;
 }
 .sc-collection-nav span {
   margin-left: auto;
   font-size: 0.65rem;
   color: #a9ddca;
-}
-.sc-bounty-art {
-  flex: none;
-  width: 100%;
-  height: clamp(80px, 13vh, 156px);
-  border-radius: 0.45rem;
-}
-.sc-bounty-art :deep(img) {
-  object-position: center 35%;
 }
 .sc-tabs button.active {
   background: #c5ff59;
@@ -1847,11 +1610,20 @@ onUnmounted(() => {
   white-space: nowrap;
 }
 .sc-wallet-link {
-  padding: 0.45rem 0.7rem;
-  color: #dfff93;
-  background: #19271c;
-  border: 1px solid #7ba74a77;
-  border-radius: 0.3rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.7rem 0.25rem 0.3rem;
+  color: #ffe08a;
+  font-size: 0.8rem;
+  font-weight: 950;
+  background: #2a1a10;
+  border: 2px solid #ffd25799;
+  border-radius: 999px;
+}
+.sc-wallet-meat {
+  width: 1.5rem;
+  height: 1.5rem;
 }
 .sc-story-reload {
   max-width: 11rem;
@@ -2295,7 +2067,15 @@ onUnmounted(() => {
   scroll-snap-type: x proximity;
 }
 .sc-shelf-label,
+.sc-builder-pick {
+  position: relative;
+  align-self: stretch;
+  padding-top: 1.1rem;
+}
 .sc-builder-label {
+  position: absolute;
+  top: 0;
+  left: 0.15rem;
   flex: none;
   font-size: 0.65rem;
   font-weight: 900;
@@ -2381,19 +2161,19 @@ onUnmounted(() => {
   object-position: center 35%;
 }
 .sc-collection-nav .sc-pack-cta {
-  display: grid;
-  gap: 0.1rem;
-  border-color: #e7bd75;
-  background: #342349;
-  color: #ffe1a0;
-  text-align: left;
+  border-color: #ff7ad9;
+  background: linear-gradient(180deg, #ff9be3, #e0359f);
+  color: #22041a;
+  box-shadow: 0 4px 0 #6d0d4f;
 }
-.sc-pack-cta small {
-  font-size: 0.6rem;
-  color: #f1d5ff;
+.sc-pack-cta b {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
 }
-.sc-shop-panel {
-  order: -1;
+.sc-pack-meat {
+  width: 1.2rem;
+  height: 1.2rem;
 }
 .sc-builder {
   display: flex;
@@ -2442,12 +2222,25 @@ onUnmounted(() => {
   transform: translateY(-1px);
 }
 .sc-face.is-solo {
-  font-size: 0.58rem;
-  font-weight: 950;
-  letter-spacing: 0.08em;
+  width: clamp(3.2rem, 6cqw, 4.4rem);
+  height: auto;
+  aspect-ratio: 3 / 4;
+  align-self: stretch;
+  border-radius: 0.9rem;
+  border-width: 3px;
+  background: repeating-linear-gradient(
+    135deg,
+    #1d1734 0 0.6rem,
+    #241c40 0.6rem 1.2rem
+  );
+  font-size: 0.72rem;
+  font-weight: 1000;
+  letter-spacing: 0.12em;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
 }
 .sc-builder-bar {
-  flex: 1 1 100%;
+  flex: 1 1 18rem;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -2697,7 +2490,7 @@ onUnmounted(() => {
   isolation: isolate;
   flex: none;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 10.5rem), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.25rem), 1fr));
   gap: 0.9rem 0.75rem;
   align-content: start;
   align-items: start;
@@ -2773,24 +2566,6 @@ onUnmounted(() => {
   background: #6fe7ff;
   border-color: #dff9ff;
   color: #06222b;
-}
-.sc-pack-card {
-  margin: 0;
-  min-width: 0;
-}
-.sc-pack-inspect {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-}
-.sc-pack-card figcaption {
-  margin-top: 0.3rem;
-  font-size: 0.6rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-align: center;
-  color: #c9e3dc;
 }
 .sc-clash-tile {
   --rules-open: 1;
@@ -3020,208 +2795,6 @@ onUnmounted(() => {
   .sc-district-pin {
     box-shadow: none;
   }
-}
-/*
-  CARD DETAIL LIVES IN THE SIDE COLUMN. Silas, 2026-11-02: "the slime city card
-  should appear on the right side open space, not overlaid onto the map." It
-  was an absolute overlay inside the board backdrop and hid the arena; it now
-  heads the match-controls column, which scrolls while a card is open. On a
-  phone-width console the column folds under the board, so there (and only
-  there) it floats over the stage again -- see the 600px block below.
-*/
-
-.sc-progression {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  min-height: 0;
-  background: radial-gradient(ellipse at top, #29233e, #101322 73%);
-}
-.sc-progression-top {
-  padding: clamp(0.7rem, 2cqw, 1.4rem);
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  align-items: flex-start;
-}
-.sc-progression-top h2 {
-  margin: 0.2rem 0;
-  font-size: clamp(1.4rem, 3.4cqw, 2.8rem);
-  letter-spacing: -0.025em;
-}
-.sc-progression-top p {
-  margin: 0;
-  max-width: 45rem;
-  font-size: 0.8rem;
-  color: #cfcae5;
-}
-.sc-progress-hud {
-  display: grid;
-  text-align: right;
-  flex-shrink: 0;
-  gap: 0.2rem;
-}
-.sc-progress-hud strong {
-  color: #c8ff78;
-  font-size: 1.3rem;
-}
-.sc-progress-hud span {
-  font-size: 0.66rem;
-}
-.sc-progress-hud b {
-  color: #ffd66e;
-}
-.sc-progression-scroll {
-  padding: 0 1rem 1rem;
-  min-height: 0;
-  overflow: auto;
-  display: grid;
-  align-content: start;
-  gap: 0.7rem;
-}
-.sc-reward-columns {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 0.7rem;
-}
-.sc-reward-columns.is-single {
-  grid-template-columns: minmax(0, 1fr);
-}
-.sc-reward-panel {
-  display: grid;
-  align-content: start;
-  gap: 0.5rem;
-  min-width: 0;
-  padding: 1rem;
-  border: 1px solid #8070a3;
-  border-radius: 0.7rem;
-  background: #191c30e8;
-}
-.sc-reward-panel > strong {
-  font-size: 1.2rem;
-}
-.sc-reward-panel p {
-  margin: 0;
-  font-size: 0.76rem;
-  line-height: 1.4;
-  color: #e2dfea;
-}
-.sc-reward-panel > small {
-  font-size: 0.67rem;
-  color: #cfcde3;
-}
-.sc-reward-panel > button,
-.sc-challenge button {
-  border-radius: 0.4rem;
-  border: 1px solid #c8ff78;
-  background: #c8ff78;
-  color: #19221a;
-  font-size: 0.78rem;
-  font-weight: 900;
-  padding: 0.6rem;
-}
-.sc-reward-panel button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-  background: #454a5b;
-  color: #d2d3de;
-}
-.sc-pack-art {
-  min-height: 8rem;
-  display: grid;
-  place-content: center;
-  text-align: center;
-  background: radial-gradient(circle at center, #954cbd, #36224a 72%);
-  border: 3px double #e9b6ff;
-  border-radius: 0.55rem;
-  transform: rotate(-1deg);
-}
-.sc-pack-art span {
-  font-size: 3rem;
-  line-height: 1;
-  color: #f4d27d;
-  text-shadow: 0 0 16px #ffe38d;
-}
-.sc-pack-art b {
-  font-size: 1.3rem;
-  letter-spacing: 0.12em;
-}
-.sc-pack-art small {
-  color: #ffd88b;
-  font-size: 0.65rem;
-}
-.sc-pack-cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
-  align-items: start;
-  gap: 0.9rem;
-  width: 100%;
-  max-width: 48rem;
-}
-.sc-pack-cards small {
-  color: #cfcde3;
-  font-size: 0.6rem;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  text-align: center;
-}
-.sc-challenge-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.5rem;
-}
-.sc-challenge {
-  background: #29273c;
-  border: 1px solid #65607c;
-  border-radius: 0.5rem;
-  padding: 0.6rem;
-  display: grid;
-  align-content: start;
-  gap: 0.3rem;
-}
-.sc-challenge > span,
-.sc-challenge > small {
-  color: #f5d9a5;
-  font-size: 0.65rem;
-}
-.sc-challenge strong {
-  font-size: 0.9rem;
-}
-.sc-challenge.is-claimed {
-  opacity: 0.6;
-}
-.sc-challenge p {
-  font-size: 0.7rem;
-}
-.sc-progression-note {
-  color: #a5a1b9;
-  font-size: 0.64rem;
-}
-@container (max-width: 700px) {
-  .sc-reward-columns {
-    grid-template-columns: 1fr;
-  }
-  .sc-progression-top {
-    padding: 0.65rem;
-  }
-  .sc-challenge-grid {
-    grid-template-columns: 1fr;
-  }
-  .sc-progression-scroll {
-    padding: 0 0.6rem 0.7rem;
-  }
-}
-.sc-progress-alert {
-  margin: 0;
-  padding: 0.5rem 0.75rem;
-  background: #35405a;
-  border: 1px solid #9ab7d8;
-  font-size: 0.75rem;
-  border-radius: 0.4rem;
-}
-.sc-progress-error {
-  background: #4b233a;
-  border-color: #ff8db3;
 }
 .sc-deck-pips.is-twenty {
   grid-template-columns: repeat(10, 0.42rem);

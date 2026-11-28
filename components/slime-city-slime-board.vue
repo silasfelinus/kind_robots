@@ -286,19 +286,66 @@
         class="sb-reveal"
         data-testid="slime-pack-reveal"
       >
-        <p data-testid="slime-pack-result">{{ lab.progress.lastReward }}</p>
+        <p data-testid="slime-pack-result">
+          {{ lastPackSummary(lab.progress) }}
+        </p>
         <div class="sb-reveal-cards">
-          <button
+          <div
             v-for="id in lab.progress.lastPack"
             :key="id"
-            type="button"
             class="sb-reveal-card"
-            :data-testid="'slime-pack-inspect-' + id"
-            :aria-label="'Inspect all evolutions of ' + cardById(id).name"
-            @click="emit('inspect', id)"
           >
-            <SlimeCityClashCardFace :card-id="id" />
-          </button>
+            <div class="sb-pack-tags">
+              <span
+                class="sb-pack-tag"
+                :class="'rarity-' + rarityOf(cardById(id))"
+                :data-testid="'slime-pack-rarity-' + id"
+                >{{ rarityOf(cardById(id)) }}</span
+              >
+              <span
+                v-if="lab.progress.lastPackDuplicates"
+                class="sb-pack-tag"
+                :class="
+                  lab.progress.lastPackDuplicates.includes(id)
+                    ? 'is-duplicate'
+                    : 'is-new'
+                "
+                :data-testid="'slime-pack-status-' + id"
+              >
+                <template v-if="lab.progress.lastPackDuplicates.includes(id)">
+                  DUPLICATE · <SlimeCityMeatIcon class="sb-inline-meat" />+{{
+                    PACK_DUPLICATE_REFUND
+                  }}
+                </template>
+                <template v-else>NEW</template>
+              </span>
+            </div>
+            <button
+              type="button"
+              class="sb-pack-inspect"
+              :data-testid="'slime-pack-inspect-' + id"
+              :aria-label="'Inspect all evolutions of ' + cardById(id).name"
+              @click="emit('inspect', id)"
+            >
+              <SlimeCityClashCardFace :card-id="id" />
+            </button>
+            <div
+              class="sb-pack-faction"
+              :class="'sb-faction-' + (packFaction(id)?.color ?? 'neutral')"
+              :data-testid="'slime-pack-faction-' + id"
+            >
+              <SlimeCityArtwork
+                v-if="packFaction(id)"
+                class="sb-pack-crew-art"
+                :image-id="slimeArtId('crews', cardById(id).team)"
+                :fallback="packFaction(id)?.insignia"
+                alt=""
+                compact
+              />
+              <span v-else aria-hidden="true">◇</span>
+              <span>{{ packFaction(id)?.name ?? 'MERCENARY · ANY CREW' }}</span>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -330,6 +377,8 @@ import { slimeArtId } from '~/utils/slimeCity/artManifest'
 import { cardById } from '~/utils/slimeCity/prototypes'
 import {
   bountyUnit,
+  lastPackSummary,
+  rarityOf,
   msUntilReset,
   PACK_DUPLICATE_REFUND,
 } from '~/utils/slimeCity/progression'
@@ -341,6 +390,8 @@ type BoardTab = 'daily' | 'weekly' | 'evergreen' | 'packs'
 const emit = defineEmits<{ inspect: [id: string] }>()
 const lab = useSlimeCityStore()
 const sound = useSlimeCitySoundStore()
+const packFaction = (id: string) =>
+  lab.teams.find((team) => team.id === cardById(id).team)
 
 const wallet = ref<HTMLElement | null>(null)
 const walletBump = ref(false)
@@ -1154,6 +1205,87 @@ async function buyPack(): Promise<void> {
 .sb-reveal-card {
   border-radius: 0.6rem;
   animation: sb-deal 0.4s ease-out both;
+}
+.sb-reveal-card {
+  min-width: 0;
+  display: grid;
+  gap: 0.3rem;
+  align-content: start;
+}
+.sb-pack-inspect {
+  min-width: 0;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.sb-pack-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem;
+}
+.sb-pack-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.1rem;
+  padding: 0.2rem 0.3rem;
+  border: 1px solid currentColor;
+  border-radius: 0.3rem;
+  font-size: 0.62rem;
+  font-weight: 900;
+  line-height: 1.15;
+  text-transform: uppercase;
+  color: #e2e8f0;
+  background: #141c2b;
+}
+.sb-pack-tag.rarity-uncommon {
+  color: #7dd3fc;
+}
+.sb-pack-tag.rarity-rare {
+  color: #ffdc79;
+}
+.sb-pack-tag.is-new {
+  color: #152510;
+  background: #baff72;
+}
+.sb-pack-tag.is-duplicate {
+  color: #482409;
+  background: #ffcf91;
+}
+.sb-pack-faction {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.25rem;
+  border: 1px solid currentColor;
+  border-radius: 0.4rem;
+  background: #141c2b;
+  color: #c9e3dc;
+  font-size: 0.65rem;
+  font-weight: 900;
+  line-height: 1.2;
+}
+.sb-pack-crew-art {
+  flex: 0 0 1.6rem;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 0.25rem;
+}
+.sb-faction-red {
+  color: #fe6657;
+}
+.sb-faction-blue {
+  color: #6fc8ff;
+}
+.sb-faction-purple {
+  color: #d38cff;
+}
+.sb-faction-green {
+  color: #c7fa62;
+}
+.sb-faction-gold {
+  color: #f7c968;
 }
 .sb-reveal-card:nth-child(2) {
   animation-delay: 0.12s;

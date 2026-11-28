@@ -72,6 +72,7 @@ export interface Progression {
   receipts: string[]
   opened: number
   lastPack: string[]
+  lastPackDuplicates: string[] | null
   daily: ChallengeWindow
   weekly: ChallengeWindow
   evergreen: EvergreenLedger
@@ -401,6 +402,7 @@ export function newProgression(now = new Date()): Progression {
     receipts: [],
     opened: 0,
     lastPack: [],
+    lastPackDuplicates: null,
     daily: window(now, 'daily'),
     weekly: window(now, 'weekly'),
     evergreen: newEvergreen(),
@@ -787,20 +789,38 @@ export function buyPack(original: Progression, entropy: number): Progression {
     cards: [...original.cards, ...fresh],
     opened: original.opened + 1,
     lastPack: gained,
-    lastReward:
-      'Butcher-paper pack unwrapped · ' +
-      fresh.length +
-      ' NEW' +
-      (duplicates
-        ? ' · ' +
-          duplicates +
-          (duplicates === 1 ? ' duplicate' : ' duplicates') +
-          ' refunded ' +
-          refund +
-          ' Meat.'
-        : '.'),
+    lastPackDuplicates: gained.filter((id) => original.cards.includes(id)),
+    lastReward: packRewardText(gained.length, duplicates),
   }
 }
+function packRewardText(count: number, duplicates: number): string {
+  return (
+    'Butcher-paper pack unwrapped · ' +
+    (count - duplicates) +
+    ' NEW' +
+    (duplicates
+      ? ' · ' +
+        duplicates +
+        (duplicates === 1 ? ' duplicate' : ' duplicates') +
+        ' refunded ' +
+        duplicates * PACK_DUPLICATE_REFUND +
+        ' Meat.'
+      : '.')
+  )
+}
+
+export function lastPackSummary(progress: Progression): string {
+  if (progress.lastPackDuplicates == null) {
+    return progress.lastReward.startsWith('Butcher-paper pack unwrapped')
+      ? progress.lastReward
+      : 'Earlier pack · individual results were not recorded.'
+  }
+  return packRewardText(
+    progress.lastPack.length,
+    progress.lastPackDuplicates.length,
+  )
+}
+
 const wholeCount = (value: unknown): number | null =>
   typeof value === 'number' && Number.isSafeInteger(value) && value >= 0
     ? value
@@ -853,6 +873,16 @@ export function restoreProgression(
       ),
     ]),
   ]
+  const lastPack = Array.isArray(p.lastPack)
+    ? p.lastPack.filter(
+        (id): id is string => typeof id === 'string' && cards.includes(id),
+      )
+    : []
+  const duplicates = p.lastPackDuplicates
+  const lastPackDuplicates =
+    Array.isArray(duplicates) && duplicates.every((id) => lastPack.includes(id))
+      ? [...new Set(duplicates)]
+      : null
   const cleanWin = (
     w: ChallengeWindow,
     period: ChallengePeriod,
@@ -903,11 +933,8 @@ export function restoreProgression(
         typeof p.opened === 'number' && Number.isSafeInteger(p.opened)
           ? p.opened
           : 0,
-      lastPack: Array.isArray(p.lastPack)
-        ? p.lastPack.filter(
-            (id): id is string => typeof id === 'string' && cards.includes(id),
-          )
-        : [],
+      lastPack,
+      lastPackDuplicates,
       lastReward:
         typeof p.lastReward === 'string' && p.lastReward.length < 512
           ? p.lastReward

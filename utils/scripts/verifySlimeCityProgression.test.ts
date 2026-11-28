@@ -27,6 +27,7 @@ import {
   DAILY_PAID_BATTLES,
   EVERGREEN_MISSIONS,
   levelFor,
+  lastPackSummary,
   newProgression,
   levelFloorMeat,
   nextLevelMeat,
@@ -263,6 +264,7 @@ for (let seed = 0; seed < 128; seed++) {
     assert.equal(first.lastPack.length, PACK_SIZE)
     assert.equal(new Set(first.lastPack).size, PACK_SIZE)
     assert.ok(first.lastPack.every((id) => !state.cards.includes(id)))
+    assert.deepEqual(first.lastPackDuplicates, [])
     assert.equal(first.meat, 0)
     assert.equal(first.cards.length, state.cards.length + PACK_SIZE)
   }
@@ -280,6 +282,10 @@ assert.match(
   packPage,
   /<SlimeCityCardEvolutions\s+class="sc-inspect-evolutions"/,
 )
+assert.match(slimeBoard, /'slime-pack-status-' \+ id/)
+assert.match(slimeBoard, /'slime-pack-rarity-' \+ id/)
+assert.match(slimeBoard, /'slime-pack-faction-' \+ id/)
+assert.match(slimeBoard, /rarityOf\(cardById\(id\)\)/)
 let wallet = { ...fresh, meat: 400 * PACK_COST }
 let refunded = 0
 let sawDuplicate = false
@@ -297,6 +303,15 @@ for (let i = 0; i < 400; i++) {
   const duplicates = next.lastPack.filter((id) =>
     wallet.cards.includes(id),
   ).length
+  assert.deepEqual(
+    next.lastPackDuplicates,
+    next.lastPack.filter((id) => wallet.cards.includes(id)),
+  )
+  assert.deepEqual(
+    restoreProgression(JSON.parse(JSON.stringify(next)), now)
+      .lastPackDuplicates,
+    next.lastPackDuplicates,
+  )
   if (duplicates) sawDuplicate = true
   const refund = duplicates * PACK_DUPLICATE_REFUND
   refunded += refund
@@ -306,6 +321,20 @@ for (let i = 0; i < 400; i++) {
   wallet = next
 }
 assert.ok(sawDuplicate && refunded > 0, 'duplicates come back as Meat')
+const packed = buyPack({ ...wallet, meat: PACK_COST }, 42)
+assert.equal(lastPackSummary(packed), packed.lastReward)
+assert.equal(
+  lastPackSummary({ ...packed, lastReward: 'Later battle reward' }),
+  packed.lastReward,
+)
+const oldPack = JSON.parse(JSON.stringify(packed))
+delete oldPack.lastPackDuplicates
+assert.equal(restoreProgression(oldPack, now).lastPackDuplicates, null)
+assert.equal(
+  restoreProgression({ ...oldPack, lastPackDuplicates: ['fake'] }, now)
+    .lastPackDuplicates,
+  null,
+)
 assert.equal(
   wallet.cards.length,
   CARDS.length,

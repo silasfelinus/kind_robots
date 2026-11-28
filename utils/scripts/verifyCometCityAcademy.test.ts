@@ -1639,7 +1639,8 @@ for (let seed = 1; seed <= 8; seed++) {
 const investigations = Object.values(ACCOMPLICE_VIGNETTES)
 assert.equal(investigations.length, 24)
 assert.equal(
-  new Set(investigations.flatMap((entry) => [entry.expose, entry.bargain])).size,
+  new Set(investigations.flatMap((entry) => [entry.expose, entry.bargain]))
+    .size,
   48,
 )
 assert.equal(new Set(investigations.map((entry) => entry.evidence)).size, 24)
@@ -1651,7 +1652,11 @@ for (let seed = 1; seed <= 8; seed++) {
   for (let mask = 0; mask < 8; mask++) {
     let run = startFullAcademy('kinetic', seed)
     const expected: string[] = []
-    for (const [day, index] of [[11, 0], [17, 1], [26, 2]] as const) {
+    for (const [day, index] of [
+      [11, 0],
+      [17, 1],
+      [26, 2],
+    ] as const) {
       const expose = Boolean(mask & (1 << index))
       run = chooseEncounter(
         { ...run, day, phase: 'campus' },

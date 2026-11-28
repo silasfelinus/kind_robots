@@ -80,6 +80,9 @@ type Inner = {
   update(input: InputFrame, players?: InputFrame[]): void
   crash(b: Bike): void
   startDuel(): void
+  startMarathon(): void
+  mode: string
+  save: unknown
   checkRoundOver(): void
   afterClear(): void
   duelWins: number[]
@@ -691,3 +694,38 @@ const box =
 }
 
 console.log('ribbon riders riding, co-op and versus contracts: ok')
+
+// The ranked circuit shuffles every authored Midway arena without replacement,
+// retries the same arena, then grows the crew while preserving Festival saves.
+{
+  const run = () => {
+    const g = game(31)
+    const saved = g.save
+    g.startMarathon()
+    assert.equal(g.mode, 'marathon')
+    assert.equal(g.scoreBoard, undefined)
+    assert.equal(g.score, 0)
+    const ids: string[] = []
+    for (let round = 1; round <= 16; round++) {
+      g.startRound(round)
+      const id = g.arena.spec.id
+      ids.push(id)
+      assert.equal(
+        g.bikes.filter((b) => b.seat < 0).length,
+        Math.min(6, 1 + Math.floor((round - 1) / 2)),
+      )
+      g.startRound(round)
+      assert.equal(g.arena.spec.id, id, 'retry keeps the same arena')
+    }
+    assert.equal(new Set(ids.slice(0, 8)).size, 8)
+    assert.equal(new Set(ids.slice(8, 16)).size, 8)
+    assert.notEqual(ids[7], ids[8])
+    assert.equal(g.save, saved)
+    g.afterClear()
+    assert.equal(g.mode, 'marathon')
+    assert.equal(g.level, 17)
+    return ids
+  }
+  assert.deepEqual(run(), run(), 'seeded shuffle is repeatable')
+  assert.equal(game().scoreBoard, null, 'Midway is practice')
+}

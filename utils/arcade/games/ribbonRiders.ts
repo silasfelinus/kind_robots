@@ -206,10 +206,11 @@ const PHASE_BONUS = 3000
 /** Tag Lap racers ride at this share of the round's pace. */
 const TAG_LAP_PACE = 0.88
 
-type Mode = 'midway' | 'festival' | 'versus'
+type Mode = 'midway' | 'festival' | 'versus' | 'marathon'
 type MenuKind =
   'title' | 'board' | 'shop' | 'credits' | 'versus' | 'versusResult'
-type TitleChoice = 'continue' | 'new' | 'midway' | 'encore' | 'spool' | 'versus'
+type TitleChoice =
+  'continue' | 'new' | 'midway' | 'encore' | 'spool' | 'versus' | 'marathon'
 type Menu = { kind: MenuKind; cursor: number; ticks: number; note: string }
 type Glowbug = { x: number; y: number; vx: number; vy: number }
 
@@ -480,6 +481,9 @@ class RibbonRiders implements ArcadeGameInstance {
 
   // The Festival (t-075).
   private mode: Mode = 'midway'
+  private marathonBag: ArenaSpec[] = []
+  private marathonRound = 0
+  private marathonArena: ArenaSpec | null = null
   private menu: Menu | null = null
   private titleChoices: TitleChoice[] = []
   private duelArena = 0
@@ -564,7 +568,7 @@ class RibbonRiders implements ArcadeGameInstance {
   }
 
   get scoreBoard(): string | null | undefined {
-    return this.mode === 'versus' ? null : undefined
+    return this.mode === 'marathon' ? undefined : null
   }
 
   private get duelArenas(): ArenaSpec[] {
@@ -654,21 +658,71 @@ class RibbonRiders implements ArcadeGameInstance {
 
   // --- setup -------------------------------------------------------------------
 
+  /** A seeded shuffle bag: every arena appears before any is repeated. */
+  private nextMarathonArena(round: number): ArenaSpec {
+    if (this.marathonRound === round && this.marathonArena)
+      return this.marathonArena
+    if (!this.marathonBag.length) {
+      this.marathonBag = [...MIDWAY]
+      for (let i = this.marathonBag.length - 1; i > 0; i--) {
+        const j = Math.floor(this.rng() * (i + 1))
+        const saved = this.marathonBag[i]!
+        this.marathonBag[i] = this.marathonBag[j]!
+        this.marathonBag[j] = saved
+      }
+      if (this.marathonBag.at(-1)?.id === this.marathonArena?.id) {
+        const last = this.marathonBag.length - 1
+        const saved = this.marathonBag[last]!
+        this.marathonBag[last] = this.marathonBag[0]!
+        this.marathonBag[0] = saved
+      }
+    }
+    const spec = this.marathonBag.pop()!
+    this.marathonRound = round
+    this.marathonArena = {
+      ...spec,
+      // The endless ranked circuit always closes in, even on the Pier Loop.
+      shrink: spec.shrink ?? { every: 540, max: 10 },
+    }
+    return this.marathonArena
+  }
+
+  private startMarathon() {
+    this.mode = 'marathon'
+    this.marathonRound = 0
+    this.marathonArena = null
+    this.marathonBag = []
+    this.score = 0
+    this.lives = START_LIVES
+    this.nextExtra = EXTRA_EVERY
+    this.roundClear = 0
+    this.dead = 0
+    this.seenKinds.clear()
+    this.startRound(1)
+    for (const rider of this.riders) rider.snips = 0
+  }
+
   /** A round of the Midway: the endless circuit, a lap harder each time round. */
   private startRound(round: number) {
-    this.mode = 'midway'
+    const marathon = this.mode === 'marathon'
+    if (!marathon) this.mode = 'midway'
     this.node = null
     this.menu = null
-    const spec = MIDWAY[(round - 1) % MIDWAY.length]!
+    const spec = marathon
+      ? this.nextMarathonArena(round)
+      : MIDWAY[(round - 1) % MIDWAY.length]!
     const lap = Math.floor((round - 1) / MIDWAY.length)
-    const crew = [...spec.crew]
-    for (let i = 0; i < lap && crew.length < MAX_CREW; i++)
+    const target = marathon
+      ? Math.min(MAX_CREW, 1 + Math.floor((round - 1) / 2))
+      : Math.min(MAX_CREW, spec.crew.length + lap)
+    const crew = marathon ? spec.crew.slice(0, target) : [...spec.crew]
+    for (let i = 0; crew.length < target; i++)
       crew.push(LAP_EXTRAS[i % LAP_EXTRAS.length]!)
     this.setupArena(spec, round, crew)
     const fresh = this.freshKind(crew)
     this.banner = {
       text: spec.name,
-      sub: `ROUND ${round}   ${this.crewNames(crew)}`,
+      sub: `${marathon ? 'MIDNIGHT' : 'ROUND'} ${round}   ${this.crewNames(crew)}`,
       lines: fresh
         ? [`${RIVALS[fresh].name}: ${RIVALS[fresh].tell}`, RIVALS[fresh].answer]
         : ['CLOSE A LOOP TO WRAP A RIVAL'],
@@ -2118,7 +2172,8 @@ class RibbonRiders implements ArcadeGameInstance {
       this.duelRound++
       return this.startDuelRound()
     }
-    if (this.mode === 'midway') return this.startRound(this.level + 1)
+    if (this.mode === 'midway' || this.mode === 'marathon')
+      return this.startRound(this.level + 1)
     if (this.fair === SECRET_FAIR_INDEX) {
       if (this.node?.id === 'spool-itself') return this.finishFestival()
       return this.openMenu('board')
@@ -2190,7 +2245,7 @@ class RibbonRiders implements ArcadeGameInstance {
     if (this.champion) this.titleChoices.splice(-1, 0, 'encore')
     if (hasAllGoldenBows(this.goldenBows))
       this.titleChoices.splice(-1, 0, 'spool')
-    this.titleChoices.splice(-1, 0, 'versus')
+    this.titleChoices.splice(-1, 0, 'versus', 'marathon')
     this.openMenu('title')
     this.banner = null
   }
@@ -2283,7 +2338,9 @@ class RibbonRiders implements ArcadeGameInstance {
       this.openMenu('versus')
       return
     }
+    if (choice === 'marathon') return this.startMarathon()
     if (choice === 'midway') {
+      this.mode = 'midway'
       this.lives = START_LIVES
       this.score = 0
       this.nextExtra = EXTRA_EVERY
@@ -3529,12 +3586,13 @@ class RibbonRiders implements ArcadeGameInstance {
         : 'CONTINUE',
       new: 'NEW FESTIVAL',
       encore: 'ENCORE (MIRRORED FESTIVAL)',
-      midway: 'THE MIDWAY (ENDLESS)',
+      midway: 'THE MIDWAY (PRACTICE)',
+      marathon: 'MIDNIGHT MARATHON (RANKED)',
       versus: 'RIBBON DUEL (VERSUS)',
       spool: 'THE RAINBOW SPOOL (SECRET)',
     }
     this.titleChoices.forEach((c, k) => {
-      const y = 116 + k * 18
+      const y = 108 + k * 17
       const on = k === m.cursor
       hudPanel(g, 30, y - 5, W - 60, 18, on ? RAMPS.gold : undefined)
       drawText(g, labels[c], W / 2, y, {
@@ -3868,11 +3926,17 @@ class RibbonRiders implements ArcadeGameInstance {
         outline: INK,
       })
     } else {
-      drawText(g, `ROUND ${this.level}`, 282, 12, {
-        align: 'right',
-        color: RAMPS.teal[3],
-        outline: INK,
-      })
+      drawText(
+        g,
+        `${this.mode === 'marathon' ? 'NIGHT' : 'ROUND'} ${this.level}`,
+        282,
+        12,
+        {
+          align: 'right',
+          color: RAMPS.teal[3],
+          outline: INK,
+        },
+      )
     }
     const status = this.menu
       ? ''

@@ -16,6 +16,10 @@ import {
   patrolOutcomeArtReceipt,
 } from '../cometAcademy/patrolArtReceipts'
 import { PROM_ART_PROMPTS } from '../cometAcademy/artPrompts'
+import {
+  IDENTITY_VISUAL_SIGNATURES,
+  visualSignatureFor,
+} from '../cometAcademy/identityVisualSignatures'
 import { CAST_LOOKS, TEAM_LOOKS } from '../cometAcademy/castLooks'
 import { promArt } from '../cometAcademy/artManifest'
 import {
@@ -4085,3 +4089,27 @@ const patrolArtStore = readFileSync(
 )
 assert.ok(patrolArtStore.includes('if (!user.isAdmin) return null'))
 assert.ok(patrolArtStore.includes('patrolOutcomeArtReceipt(key)'))
+
+// Every permanent person has a distinct physical contract across all three forms.
+assert.equal(Object.keys(IDENTITY_VISUAL_SIGNATURES).length, 48)
+const visualContracts = Object.values(IDENTITY_VISUAL_SIGNATURES)
+assert.equal(new Set(visualContracts.map((entry) => entry.anatomy)).size, 48)
+assert.equal(
+  new Set(visualContracts.map((entry) => entry.portraitDirection)).size,
+  48,
+)
+for (const signature of Object.keys(IDENTITY_VISUAL_SIGNATURES) as Array<
+  keyof typeof IDENTITY_VISUAL_SIGNATURES
+>) {
+  const visual = visualSignatureFor(signature)!
+  assert.equal(Object.keys(visual).length, 6)
+  assert.ok(Object.values(visual).every((entry) => entry.trim().length > 12))
+}
+assert.match(
+  IDENTITY_VISUAL_SIGNATURES['mutant-discipline'].anatomy,
+  /four hands total/,
+)
+assert.match(
+  IDENTITY_VISUAL_SIGNATURES['alien-discipline'].anatomy,
+  /round fluffy grey ears/,
+)

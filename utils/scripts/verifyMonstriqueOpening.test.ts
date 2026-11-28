@@ -9,31 +9,27 @@
 //    Dolores the superfan. Marta's answer supports the misdirect only.
 // 4. Graph search from a fresh start: the full file is reachable, with each
 //    route family blocked in turn, and no seeded random walk locks it out.
-// 5. The fail-forward mini-case: a reckless headline becomes a retraction,
-//    three facts file a correction, and the case runs on to the convention
-//    lead, Chapter Two and the full file.
+// 5. No fail states: filing early is refused with Norb naming what is
+//    missing and changes nothing; the three facts file the convention lead,
+//    and the case runs on to Chapter Two and the full file.
 // 6. Saves round-trip (version 3, optional fields only), old saves restore,
 //    nothing new is mature-only, the score stays 205 and the stage is wired.
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import {
-  CORRECTION_FLAG,
   FIFTH_HEXBLADE_CLUES,
+  FILING_FACTS,
   FIRE_ESCAPE_ENTRY,
-  RETRACTION_FACTS,
-  RETRACTION_FLAG,
   WINDOW_LATCH,
   availableTopics,
   beginChapterTwo,
-  beginRetraction,
   caseScore,
+  filingOpen,
   maxScore,
   missingFacts,
   newCase,
-  newChapterTwo,
   restoreCase,
-  retractionOpen,
   switchInvestigator,
   topicsFor,
   type CaseAction,
@@ -477,8 +473,8 @@ function random(seed: number) {
   }
 }
 
-// Seeded random walks, a reckless headline failed forward on the way: from
-// wherever a walk stops, the full file is still open.
+// Seeded random walks, trying the desk early on the way: from wherever a walk
+// stops, the full file is still open.
 for (const edition of editions) {
   for (let walk = 1; walk <= 16; walk++) {
     const roll = random(walk * 104729)
@@ -492,11 +488,7 @@ for (const edition of editions) {
       const changed = moves.filter((result) => result.changed)
       if (!changed.length) break
       const pick = changed[Math.floor(roll() * changed.length)]!.state
-      if (pick.ending === 'reckless') {
-        const reopened = beginRetraction(pick)
-        assert.equal(reopened.changed, true)
-        state = reopened.state
-      } else if (pick.ending) break
+      if (pick.ending) break
       else state = pick
     }
     if (state.ending) continue
@@ -508,7 +500,7 @@ for (const edition of editions) {
   }
 }
 
-// --- 5. The fail-forward mini-case -------------------------------------------
+// --- 5. Filing early is refused ---------------------------------------------
 
 function rush(edition: MonstriqueAudience): Player {
   const p = player(edition, newCase(21))
@@ -518,35 +510,27 @@ function rush(edition: MonstriqueAudience): Player {
   p.act('talk', 'violet-ghost')
   p.act('ask', 'violet-ghost', { topic: 'violet-witness' })
   p.go('investigators-room')
-  p.act('use', 'desk')
-  assert.equal(p.state.ending, 'reckless')
   return p
 }
 
 assert.deepEqual(
-  RETRACTION_FACTS.map((fact) => fact.key),
+  FILING_FACTS.map((fact) => fact.key),
   ['knife-photo', 'ice-timing', 'fan-exonerated'],
 )
 for (const edition of editions) {
   const p = rush(edition)
-  const reckless = p.state
-  assert.equal(beginRetraction(newCase(2)).changed, false, 'nothing to retract')
-  const opened = beginRetraction(reckless)
-  assert.equal(opened.changed, true)
-  p.state = opened.state
-  assert.equal(p.state.ending, null)
-  assert.equal(p.state.room, 'investigators-room')
-  assert.ok(retractionOpen(p.state))
-  assert.ok(p.state.flags.includes(RETRACTION_FLAG))
-  for (const topic of ['knife-origin', 'ice-clank', 'fan-alibi'])
-    assert.ok(p.state.topics.includes(topic), topic + ' on the list')
-  assert.match(opened.line, /the knife on film, the clock, Gavin’s alibi/)
-  assert.deepEqual(achievementsFor(reckless, p.state), [], 'no free badges')
-  assert.equal(caseScore(p.state), caseScore(reckless), 'no free points')
-
-  // Filing again too early is refused with what is missing, never a loop.
+  assert.ok(filingOpen(p.state), 'the notebook lists what the desk needs')
+  const before = p.state
   const refused = p.try('use', 'desk')
-  assert.match(refused.line, /the knife on film, the clock, Gavin’s alibi/)
+  assert.match(
+    refused.line,
+    /^Norb: .*We still need the knife on film, the clock and Gavin’s alibi\./,
+  )
+  assert.equal(refused.state.ending, null)
+  assert.deepEqual(achievementsFor(before, refused.state), [], 'no badges')
+  assert.equal(caseScore(refused.state), caseScore(before), 'no points')
+  // Filing again and again stays a no-op, never a loop or a lock.
+  assert.equal(p.try('use', 'desk').state, before)
 
   // The three facts, each one by a different route than the main script.
   p.go('odette-room')
@@ -558,46 +542,34 @@ for (const edition of editions) {
     ['fan-exonerated'],
   )
   p.go('investigators-room')
-  assert.match(p.try('use', 'desk').line, /Gavin’s alibi\.$/)
+  assert.match(p.try('use', 'desk').line, /We still need Gavin’s alibi\. /)
   p.go('motel-exterior')
   p.act('talk', 'gavin')
   p.act('ask', 'gavin', { topic: 'fan-alibi' })
   assert.deepEqual(missingFacts(p.state), [])
   p.go('investigators-room')
   p.act('use', 'desk')
-  assert.ok(p.state.flags.includes(CORRECTION_FLAG))
   assert.ok(p.state.flags.includes('city-lead'))
-  assert.ok(!retractionOpen(p.state))
-  assert.match(p.state.transcript.at(-1)!, /Retraction printed/)
+  assert.ok(!filingOpen(p.state))
   p.go('convention-center')
   p.act('photograph', 'idol-poster')
-  assert.equal(p.state.ending, 'lead-earned', edition + ' corrected')
-  assert.equal(beginRetraction(p.state).changed, false)
-  const runs = recordRun(
-    recordRun([], reckless, edition, '2026-11-28T09:00:00.000Z'),
-    p.state,
-    edition,
-    '2026-11-28T09:30:00.000Z',
-  )
+  assert.equal(p.state.ending, 'lead-earned', edition + ' filed')
+  const runs = recordRun([], p.state, edition, '2026-11-28T09:30:00.000Z')
   assert.deepEqual(
     runs.map((run) => run.ending),
-    ['lead-earned', 'reckless'],
-    'both case files kept',
+    ['lead-earned'],
   )
   const two = beginChapterTwo(p.state)
-  assert.equal(two.changed, true, 'Chapter Two opens after a correction')
+  assert.equal(two.changed, true, 'Chapter Two opens')
   assert.equal(two.state.chapter, 2)
-  assert.equal(beginRetraction(newChapterTwo(3)).changed, false)
 
-  // From the reopened case, nothing is locked out: the full file is open.
-  const onward = closure(opened.state, edition)
-  assert.ok(onward.endings.has('fifth-hexblade'), edition + ' after retraction')
-  assert.ok(onward.state.flags.includes(CORRECTION_FLAG))
-  assert.ok(!onward.endings.has('reckless'), 'a retraction never re-fails')
+  // From the refused filing, nothing is locked out: the full file is open.
+  const onward = closure(before, edition)
+  assert.ok(onward.endings.has('fifth-hexblade'), edition + ' after refusal')
 
   const text = p.state.transcript.join(' ')
   assert.doesNotMatch(text, SPOILER)
-  if (edition === 'general') assert.doesNotMatch(text, UNSAFE)
+  if (edition === 'general') assert.doesNotMatch(text + refused.line, UNSAFE)
 }
 
 // The fire-escape route and the superfan in the general edition stay clean.
@@ -624,7 +596,6 @@ for (const edition of editions) {
 assert.equal(maxScore('mature'), 205, 'Chapter One still scores 205')
 for (const edition of editions) {
   const p = rush(edition)
-  p.state = beginRetraction(p.state).state
   const states = [p.state, noMartaState(edition)]
   for (const state of states) {
     assert.equal(state.version, 3)
@@ -643,11 +614,21 @@ for (const edition of editions) {
     )
     assert.deepEqual(account?.case, state, edition + ' account save')
   }
-  // A reckless save from before the retraction existed reopens the same way.
-  const old = JSON.parse(JSON.stringify(rush(edition).state)) as CaseState
+  // A save that filed the retired reckless headline, or sat in the old
+  // retraction mini-case, reopens unfiled with everything it had found.
+  const old = JSON.parse(
+    JSON.stringify({
+      ...p.state,
+      ending: 'reckless',
+      flags: [...p.state.flags, 'retraction', 'correction-printed'],
+    }),
+  ) as CaseState
   const restored = restoreCase(old)!
-  assert.equal(restored.ending, 'reckless')
-  assert.equal(beginRetraction(restored).changed, true)
+  assert.ok(restored, edition + ' legacy reckless save loads')
+  assert.equal(restored.ending, null)
+  assert.deepEqual(restored.flags, p.state.flags)
+  assert.deepEqual(restored.evidence, p.state.evidence)
+  assert.equal(restored.version, 3)
 }
 
 function noMartaState(edition: MonstriqueAudience): CaseState {
@@ -677,16 +658,14 @@ function noMartaState(edition: MonstriqueAudience): CaseState {
 const scene = source(
   'components/monstress-convention/monstress-convention-scene.vue',
 )
-assert.match(scene, /data-testid="monstrique-print-retraction"/)
-assert.match(scene, /data-testid="monstrique-retraction"/)
-assert.match(scene, /story\.value\.printRetraction\(\)/)
+assert.match(scene, /data-testid="monstrique-filing"/)
+assert.doesNotMatch(scene, /etraction|reckless/)
 for (const store of [
   'stores/monstressConventionStore.ts',
   'stores/monstriquePublicStore.ts',
 ]) {
   const text = source(store)
-  assert.match(text, /beginRetraction\(state\.value\)/, store)
-  assert.match(text, /\n\s+printRetraction,\n/, store + ' exposes it')
+  assert.doesNotMatch(text, /etraction|reckless/, store)
 }
 const workflow = source('.github/workflows/contract-tests.yml')
 assert.match(
@@ -696,5 +675,5 @@ assert.match(
 )
 
 console.log(
-  'Monstrique opening: two ways into 205, five ice routes, a Norb-free knife lead, graph search without lockouts, the retraction mini-case and saves passed in both editions',
+  'Monstrique opening: two ways into 205, five ice routes, a Norb-free knife lead, graph search without lockouts, refused early filing and saves passed in both editions',
 )

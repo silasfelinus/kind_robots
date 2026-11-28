@@ -11,7 +11,6 @@ import {
 } from '~/utils/monstressConvention/edition'
 import {
   beginChapterTwo,
-  beginRetraction,
   newCase,
   newChapterTwo,
   restoreCase,
@@ -498,7 +497,7 @@ export const useMonstriquePublicStore = defineStore('monstriquePublic', () => {
   function awardAchievements(prev: CaseState, next: CaseState): void {
     const endingsSeen = MONSTRIQUE_ENDINGS.filter((id) =>
       kit.isUnlocked('endings', id),
-    ).length
+    )
     const achievements = useAchievementStore()
     for (const code of achievementsFor(prev, next, endingsSeen))
       void achievements.rewardAchievementByCode(code)
@@ -544,11 +543,6 @@ export const useMonstriquePublicStore = defineStore('monstriquePublic', () => {
   /** Files the Chapter One lead and opens Chapter Two on the same case. */
   function continueChapter(): void {
     commit(beginChapterTwo(state.value))
-  }
-
-  /** Fails a reckless headline forward into the retraction mini-case. */
-  function printRetraction(): void {
-    commit(beginRetraction(state.value))
   }
 
   /** Starts Chapter Two fresh, for a player whose case files hold a lead. */
@@ -630,7 +624,6 @@ export const useMonstriquePublicStore = defineStore('monstriquePublic', () => {
     begin,
     chapterTwoUnlocked,
     continueChapter,
-    printRetraction,
     beginChapterTwoCase,
     forgetCase,
     takeAction,

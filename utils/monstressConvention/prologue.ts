@@ -65,8 +65,20 @@ export type RoomId =
   | ChapterTwoRoomId
 export type Verb =
   'walk' | 'look' | 'talk' | 'take' | 'use' | 'photograph' | 'ask' | 'flirt'
-export type CaseEnding =
-  'lead-earned' | 'reckless' | 'fifth-hexblade' | 'five-knives'
+/**
+ * Every ending is a filed story. MONSTRIQUE is a point-and-click adventure
+ * with no way to fail or stall a run: a premature action is refused with a
+ * hint and changes nothing.
+ */
+export type CaseEnding = 'lead-earned' | 'fifth-hexblade' | 'five-knives'
+/**
+ * Endings older saves and case files may still carry. `reckless` was a
+ * headline filed too early; it is no longer reachable, and a save that holds
+ * it reopens at the desk with everything it had found.
+ */
+export const LEGACY_ENDINGS: readonly string[] = ['reckless']
+/** Flags the retired retraction mini-case left on older saves. */
+const LEGACY_FLAGS = ['retraction', 'correction-printed']
 export type CaseChapter = 1 | 2
 
 /**
@@ -83,10 +95,9 @@ export const FIFTH_HEXBLADE_CLUES = [
   'violet-scent',
 ] as const
 
-/** Chapter One's three endings. */
+/** Chapter One's two endings: the convention lead and the full file. */
 export const CHAPTER_ONE_ENDINGS: readonly CaseEnding[] = [
   'lead-earned',
-  'reckless',
   'fifth-hexblade',
 ]
 
@@ -99,14 +110,11 @@ export const WINDOW_LATCH = 'window-latch'
 export const FIRE_ESCAPE_ENTRY = 'fire-escape-entry'
 
 /**
- * The fail-forward mini-case. A headline filed too early (`reckless`) is not
- * a dead end: Norb prints a retraction, the case reopens at the desk, and
- * these three facts, each with more than one route, file a correction that
- * earns the convention lead after all.
+ * What the Room 207 desk needs before Norb will file Chapter One. Filing
+ * early is refused with the missing facts named and changes nothing; each
+ * fact has more than one route.
  */
-export const RETRACTION_FLAG = 'retraction'
-export const CORRECTION_FLAG = 'correction-printed'
-export const RETRACTION_FACTS = [
+export const FILING_FACTS = [
   {
     key: 'knife-photo',
     label: 'The knife, photographed where it fell',
@@ -127,26 +135,31 @@ export const RETRACTION_FACTS = [
   },
 ] as const
 
-export type RetractionFact = (typeof RETRACTION_FACTS)[number]
+export type FilingFact = (typeof FILING_FACTS)[number]
 
 /** The facts a desk filing still lacks, in the order Norb lists them. */
 export function missingFacts(
   state: Pick<CaseState, 'evidence' | 'flags'>,
-): RetractionFact[] {
-  return RETRACTION_FACTS.filter(
+): FilingFact[] {
+  return FILING_FACTS.filter(
     (fact) =>
       !state.evidence.includes(fact.key) && !state.flags.includes(fact.key),
   )
 }
 
-/** True while the retraction mini-case is open and not yet corrected. */
-export function retractionOpen(state: CaseState): boolean {
+/** True once Room 205 is seen and until Chapter One's story is filed. */
+export function filingOpen(state: CaseState): boolean {
   return (
     chapterOf(state) === 1 &&
     !state.ending &&
-    state.flags.includes(RETRACTION_FLAG) &&
-    !state.flags.includes(CORRECTION_FLAG)
+    !state.flags.includes('city-lead') &&
+    state.evidence.includes('double-murder')
   )
+}
+
+function listOf(parts: readonly string[]): string {
+  if (parts.length < 2) return parts.join('')
+  return parts.slice(0, -1).join(', ') + ' and ' + parts.at(-1)!
 }
 
 /** Every ending a case file can record, Chapter One's first. */
@@ -2061,30 +2074,16 @@ function performCaseAction(state: CaseState, action: CaseAction): CaseResult {
         false,
       )
     const missing = missingFacts(next)
-    if (missing.length && has(next, RETRACTION_FLAG))
+    if (missing.length)
       return withLine(
         state,
-        'Norb: A retraction that needs its own retraction? No. We still need ' +
-          missing.map((fact) => fact.need).join(', ') +
-          '.',
+        'Norb: File now and the comments section files us. I refuse to be ratioed by a man named Gavin. We still need ' +
+          listOf(missing.map((fact) => fact.need)) +
+          '. Keep digging, Iris. I will keep not touching anything.',
         false,
       )
-    if (missing.length) {
-      next.ending = 'reckless'
-      return withLine(
-        next,
-        'Norb: We named a suspect without the knife, the time or the alibi. The comments section is already on fire. So is my reputation.',
-      )
-    }
     add(next.flags, 'city-lead')
     add(next.topics, 'idol-schedule')
-    if (has(next, RETRACTION_FLAG)) {
-      add(next.flags, CORRECTION_FLAG)
-      return withLine(
-        next,
-        'Iris: Correction: the knife was in the room and on film, the double clank sets the clock, and Gavin was out front shooting the billboard. Norb: Retraction printed, apology withdrawn. The knife is a 1964 Beach Hex stage prop, so the case starts where Monstrique started. Get the car. I’ll sit in the back. On a towel.',
-      )
-    }
     return withLine(
       next,
       'Iris: The knife’s a 1964 Beach Hex stage prop, a jewelled Hexblade. Norb: Then the case starts where Monstrique started. Get the car. I’ll sit in the back. On a towel.',
@@ -2129,7 +2128,11 @@ const LIST_KEYS = [
   'transcript',
 ] as const
 
-/** Accepts version 3 saves and upgrades version 2 (pre-Monstrique) saves. */
+/**
+ * Accepts version 3 saves and upgrades version 2 (pre-Monstrique) saves. A
+ * save that filed the retired `reckless` headline reopens unfiled, with
+ * everything it had found, and the retraction flags are dropped.
+ */
 export function restoreCase(value: unknown): CaseState | null {
   if (!value || typeof value !== 'object') return null
   const raw = value as Partial<Omit<CaseState, 'version'>> & {
@@ -2147,14 +2150,22 @@ export function restoreCase(value: unknown): CaseState | null {
     if (!Array.isArray(list) || !list.every((part) => typeof part === 'string'))
       return null
   }
-  if (raw.ending !== null && !CASE_ENDINGS.includes(raw.ending as CaseEnding))
+  const legacyEnding = LEGACY_ENDINGS.includes(raw.ending as string)
+  if (
+    raw.ending !== null &&
+    !legacyEnding &&
+    !CASE_ENDINGS.includes(raw.ending as CaseEnding)
+  )
     return null
   if (raw.chapter !== undefined && raw.chapter !== 1 && raw.chapter !== 2)
     return null
   if (
     raw.filed !== undefined &&
     (!Array.isArray(raw.filed) ||
-      !raw.filed.every((ending) => CASE_ENDINGS.includes(ending)))
+      !raw.filed.every(
+        (ending) =>
+          CASE_ENDINGS.includes(ending) || LEGACY_ENDINGS.includes(ending),
+      ))
   )
     return null
   if (
@@ -2177,6 +2188,7 @@ export function restoreCase(value: unknown): CaseState | null {
   return repairCase(
     copyState({
       ...(raw as CaseState),
+      ending: legacyEnding ? null : (raw.ending as CaseEnding | null),
       version: 3,
       gratitude,
       rebuffs: raw.version === 3 ? (raw.rebuffs as number) : 0,
@@ -2211,7 +2223,9 @@ function repairCase(state: CaseState): CaseState {
   if (!state.inventory.includes('camera')) state.inventory.unshift('camera')
   state.evidence = unique(state.evidence).filter((clue) => clue in EVIDENCE)
   state.topics = unique(state.topics).filter((topic) => topic in TOPICS)
-  state.flags = unique(state.flags)
+  state.flags = unique(state.flags).filter(
+    (flag) => !LEGACY_FLAGS.includes(flag),
+  )
   state.asked = unique(state.asked)
   if (state.deductions)
     state.deductions = unique(state.deductions).filter(isDeduction)
@@ -2231,7 +2245,9 @@ function repairCase(state: CaseState): CaseState {
  * neither field and come back exactly as they were.
  */
 function repairChapter(state: CaseState): void {
-  const filed = unique(state.filed ?? []) as CaseEnding[]
+  const filed = unique(state.filed ?? []).filter((ending) =>
+    CASE_ENDINGS.includes(ending),
+  ) as CaseEnding[]
   if (
     state.chapter === 2 &&
     !filed.some((ending) => CHAPTER_TWO_OPENERS.includes(ending))
@@ -2310,36 +2326,6 @@ export function beginChapterTwo(state: CaseState): CaseResult {
     state.ending === 'fifth-hexblade'
       ? 'Norb: Four knives in the shrine, five dents in the velvet, and a stamp that says STARLITE PICTURES, BEACH HEX, 1964. The Starlite Drive-In still runs at Hexwater Beach. Chapter Two, Iris. Get the car. I will sit on the towel.'
       : 'Norb: STARLITE PICTURES, BEACH HEX, 1964. The Starlite Drive-In still runs at Hexwater Beach, and the 1964 pictures still play there. Chapter Two, Iris. Get the car. I will sit on the towel.',
-  )
-}
-
-/**
- * Fails a reckless headline forward. The `reckless` case file is already on
- * record; the case reopens at the desk as the retraction mini-case, with
- * everything found so far and the three missing facts on the topic list.
- */
-export function beginRetraction(state: CaseState): CaseResult {
-  if (chapterOf(state) !== 1 || state.ending !== 'reckless')
-    return withLine(
-      state,
-      'Norb: There is nothing to retract, Iris. Yet.',
-      false,
-    )
-  const next = copyState(state)
-  next.ending = null
-  next.room = 'investigators-room'
-  add(next.flags, RETRACTION_FLAG)
-  add(next.topics, 'knife-origin')
-  add(next.topics, 'ice-clank')
-  add(next.topics, 'fan-alibi')
-  const missing = missingFacts(next).map((fact) => fact.need)
-  return withLine(
-    next,
-    'Norb: We print a retraction by breakfast, and then we print the truth. ' +
-      (missing.length
-        ? 'Bring me ' + missing.join(', ') + ', and we'
-        : 'We have the facts, so we') +
-      ' file a correction at this desk instead of an apology.',
   )
 }
 

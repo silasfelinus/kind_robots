@@ -39,7 +39,13 @@ const REPAINT_ON_ADOPTION = new Set(['storybook-open'])
 
 // Achievements whose feature is gone. They are hidden from the catalog, but
 // their rows and everyone's earned records are kept.
-const DEACTIVATED_TRIGGER_CODES = ['butterfly-swarm', 'first-prompt'] as const
+// monstress-convention-ending-reckless: MONSTRIQUE retired its only losing
+// ending (no fail states, Silas 2026-11-28); earned records stay.
+const DEACTIVATED_TRIGGER_CODES = [
+  'butterfly-swarm',
+  'first-prompt',
+  'monstress-convention-ending-reckless',
+] as const
 
 const RETIRED_TRIGGER_CODES = [
   'pitchmaster',

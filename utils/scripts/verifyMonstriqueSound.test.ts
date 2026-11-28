@@ -42,11 +42,16 @@ assert.equal(
   'ending-lead',
 )
 assert.equal(
-  monstriqueMoodFor(at({ ending: 'reckless' }), true),
-  'ending-reckless',
+  monstriqueMoodFor(at({ ending: 'fifth-hexblade' }), true),
+  'ending-lead',
+)
+assert.equal(
+  monstriqueMoodFor(at({ ending: 'five-knives' }), true),
+  'ending-lead',
+  'every ending is a filed story: there is no losing mood',
 )
 
-assert.deepEqual(monstriqueCuesFor(base, at({ ending: 'reckless' })), [
+assert.deepEqual(monstriqueCuesFor(base, at({ ending: 'lead-earned' })), [
   'ending',
 ])
 assert.deepEqual(monstriqueCuesFor(base, at({ room: 'front-office' })), [
@@ -92,7 +97,7 @@ assert.ok(
 assert.deepEqual(monstriqueCuesFor(base, base), [])
 
 const moods = Object.keys(MONSTRIQUE_THEMES) as MonstriqueMood[]
-assert.equal(moods.length, 9)
+assert.equal(moods.length, 8)
 const leads = new Set<string>()
 for (const mood of moods) {
   const theme = MONSTRIQUE_THEMES[mood]

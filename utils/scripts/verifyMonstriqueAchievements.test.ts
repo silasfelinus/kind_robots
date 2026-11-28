@@ -90,26 +90,36 @@ assert.deepEqual(achievementsFor(pockets, combined.state), [
   'monstress-convention-combiner',
 ])
 
-// Endings, the full file, two endings and all three.
-assert.equal(MONSTRIQUE_ENDINGS.length, 3)
-assert.deepEqual(known(achievementsFor(fresh, with_({ ending: 'reckless' }))), [
-  'monstress-convention-ending-reckless',
+// Endings, the full file, both Chapter One filings and all three endings.
+// Every ending is a filed story: there is no losing ending to collect.
+assert.deepEqual(MONSTRIQUE_ENDINGS, [
+  'lead-earned',
+  'fifth-hexblade',
+  'five-knives',
 ])
+assert.ok(!catalog.has('monstress-convention-ending-reckless'), 'retired')
 const lead = with_({ ending: 'lead-earned' })
-assert.deepEqual(achievementsFor(fresh, lead, 1), [
+assert.deepEqual(achievementsFor(fresh, lead, ['lead-earned']), [
   'monstress-convention-ending-lead',
 ])
-assert.deepEqual(known(achievementsFor(fresh, lead, 2)), [
+// Two endings is not enough for Both Sides: it takes both Chapter One filings.
+assert.deepEqual(achievementsFor(fresh, lead, ['lead-earned', 'five-knives']), [
   'monstress-convention-ending-lead',
-  'monstress-convention-both-endings',
 ])
 assert.deepEqual(
+  known(achievementsFor(fresh, lead, ['lead-earned', 'fifth-hexblade'])),
+  ['monstress-convention-ending-lead', 'monstress-convention-both-endings'],
+)
+// A legacy `reckless` scrapbook stamp never counts toward either.
+assert.deepEqual(
+  achievementsFor(fresh, lead, ['lead-earned', 'reckless', 'five-knives']),
+  ['monstress-convention-ending-lead'],
+)
+assert.deepEqual(
   known(
-    achievementsFor(
-      fresh,
-      with_({ ending: 'fifth-hexblade' }),
-      MONSTRIQUE_ENDINGS.length,
-    ),
+    achievementsFor(fresh, with_({ ending: 'fifth-hexblade' }), [
+      ...MONSTRIQUE_ENDINGS,
+    ]),
   ),
   [
     'monstress-convention-ending-hexblade',
@@ -117,7 +127,24 @@ assert.deepEqual(
     'monstress-convention-all-endings',
   ],
 )
-assert.deepEqual(achievementsFor(lead, lead, MONSTRIQUE_ENDINGS.length), [])
+// Three Front Pages can land on Chapter Two's ending, too.
+const fiveKnives = {
+  ...fresh,
+  chapter: 2 as const,
+  ending: 'five-knives' as const,
+}
+assert.deepEqual(
+  known(
+    achievementsFor({ ...fiveKnives, ending: null }, fiveKnives, [
+      ...MONSTRIQUE_ENDINGS,
+    ]),
+  ),
+  [
+    'monstress-convention-ending-five-knives',
+    'monstress-convention-all-endings',
+  ],
+)
+assert.deepEqual(achievementsFor(lead, lead, [...MONSTRIQUE_ENDINGS]), [])
 
 assert.equal(GENERAL_MAX_SCORE, maxScore('general'))
 const general = SCORE_TABLE.filter((row) => !row.mature).map((row) => row.key)

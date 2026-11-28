@@ -7,6 +7,7 @@
 // the general edition can earn every one.
 
 import {
+  CASE_ENDINGS,
   CHAPTER_ONE_ENDINGS,
   SCORE_TABLE,
   type CaseEnding,
@@ -34,18 +35,18 @@ const EVIDENCE_ACHIEVEMENTS: ReadonlyArray<readonly [string, string]> = [
 
 const ENDING_ACHIEVEMENTS: Readonly<Record<CaseEnding, string>> = {
   'lead-earned': 'monstress-convention-ending-lead',
-  reckless: 'monstress-convention-ending-reckless',
   'fifth-hexblade': 'monstress-convention-ending-hexblade',
   'five-knives': 'monstress-convention-ending-five-knives',
 }
 
 /**
- * Chapter One's endings: the ones "Both Sides" and "Three Front Pages" count.
- * Chapter Two's ending has its own achievement.
+ * Every ending, all of them filed stories: "Three Front Pages" asks for all
+ * three (Chapter One's convention lead and full file, and Chapter Two's five
+ * knives). "Both Sides of the Story" asks for both Chapter One filings.
  */
-export const MONSTRIQUE_ENDINGS: CaseEnding[] = [...CHAPTER_ONE_ENDINGS]
+export const MONSTRIQUE_ENDINGS: CaseEnding[] = [...CASE_ENDINGS]
 const chapterOneEnding = (ending: CaseEnding | null): boolean =>
-  !!ending && MONSTRIQUE_ENDINGS.includes(ending)
+  !!ending && CHAPTER_ONE_ENDINGS.includes(ending)
 
 const GENERAL_ROWS = SCORE_TABLE.filter((row) => !row.mature)
 
@@ -93,20 +94,25 @@ function earnedBy(state: CaseState): Set<string> {
 }
 
 /**
- * Codes the action that turned `prev` into `next` newly earned.
- * `endingsSeen` is how many different endings this player's scrapbook holds
- * after the action.
+ * Codes the action that turned `prev` into `next` newly earned. `endingsSeen`
+ * is the endings this player's scrapbook holds after the action; endings the
+ * game has retired never count.
  */
 export function achievementsFor(
   prev: CaseState,
   next: CaseState,
-  endingsSeen = 0,
+  endingsSeen: readonly string[] = [],
 ): string[] {
   const before = earnedBy(prev)
   const earned = [...earnedBy(next)].filter((code) => !before.has(code))
-  if (chapterOneEnding(next.ending) && next.ending !== prev.ending) {
-    if (endingsSeen >= 2) earned.push('monstress-convention-both-endings')
-    if (endingsSeen >= MONSTRIQUE_ENDINGS.length)
+  if (next.ending && next.ending !== prev.ending) {
+    const seen = new Set(endingsSeen)
+    if (
+      chapterOneEnding(next.ending) &&
+      CHAPTER_ONE_ENDINGS.every((ending) => seen.has(ending))
+    )
+      earned.push('monstress-convention-both-endings')
+    if (MONSTRIQUE_ENDINGS.every((ending) => seen.has(ending)))
       earned.push('monstress-convention-all-endings')
   }
   return earned

@@ -6,7 +6,6 @@ import { useUserStore } from '~/stores/userStore'
 import { performFetch } from '~/stores/utils'
 import {
   beginChapterTwo,
-  beginRetraction,
   newCase,
   newChapterTwo,
   monstrexxKitId,
@@ -187,7 +186,7 @@ export const useMonstressConventionStore = defineStore(
     function awardAchievements(prev: CaseState, next: CaseState): void {
       const endingsSeen = MONSTRIQUE_ENDINGS.filter((id) =>
         kit.isUnlocked('endings', id),
-      ).length
+      )
       const achievements = useAchievementStore()
       for (const code of achievementsFor(prev, next, endingsSeen))
         void achievements.rewardAchievementByCode(code)
@@ -222,14 +221,6 @@ export const useMonstressConventionStore = defineStore(
     function continueChapter(): void {
       if (!authorized.value) return
       const result = beginChapterTwo(state.value)
-      if (result.changed) commit(result.state)
-      else feedback.value = result.line
-    }
-
-    /** Fails a reckless headline forward into the retraction mini-case. */
-    function printRetraction(): void {
-      if (!authorized.value) return
-      const result = beginRetraction(state.value)
       if (result.changed) commit(result.state)
       else feedback.value = result.line
     }
@@ -289,7 +280,6 @@ export const useMonstressConventionStore = defineStore(
       begin,
       chapterTwoUnlocked,
       continueChapter,
-      printRetraction,
       beginChapterTwoCase,
       forgetCase,
       takeAction,

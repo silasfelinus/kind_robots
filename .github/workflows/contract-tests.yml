@@ -598,8 +598,11 @@ jobs:
       - name: Monstrique notebook comparisons, Norb deductions and ghost topics
         run: npx tsx utils/scripts/verifyMonstriqueDepth.test.ts
 
-      - name: Monstrique opening access, ice and knife routes and retraction mini-case
+      - name: Monstrique opening access, ice and knife routes and refused early filing
         run: npx tsx utils/scripts/verifyMonstriqueOpening.test.ts
+
+      - name: Monstrique no fail states, swept across both chapters and editions
+        run: npx tsx utils/scripts/verifyMonstriqueNoFail.test.ts
 
       - name: Monstrique object states, evidence bags and interaction sync
         run: npx tsx utils/scripts/verifyMonstriqueObjects.test.ts

@@ -1104,6 +1104,7 @@ console.log(
     tourChoices: string[]
     startDuel(): void
     scoreBoard?: string | null
+    menuOpen: boolean
     save: unknown
     score: number
   }
@@ -1111,7 +1112,7 @@ console.log(
   const saved = probe.save
   probe.startDuel()
   assert.equal(probe.scoreBoard, null)
-  assert.equal(game.menuOpen, false)
+  assert.equal(probe.menuOpen, false)
   assert.equal(probe.save, saved)
   assert.equal(probe.score, 0)
 }

@@ -189,6 +189,12 @@
                     >INSURED</span
                   >
                   <span
+                    v-if="store.isJingleRelay(cell)"
+                    class="evt-jingle-stamp"
+                    data-testid="tactics-jingle-relay"
+                    aria-hidden="true"
+                  >♫ +2</span>
+                  <span
                     v-if="store.errorWarning(cell)"
                     class="evt-error-stamp"
                     data-testid="tactics-error-warning"
@@ -820,6 +826,17 @@
             </button>
 
             <button
+              v-if="store.hasJingleCrew"
+              type="button"
+              class="evt-rescue"
+              data-testid="tactics-jingle-counter"
+              :disabled="!store.canSilenceJingle"
+              @click="store.silenceJingle()"
+            >
+              SILENCE RELAY · 1 AP
+              <span>Stand beside a living singer.</span>
+            </button>
+            <button
               v-if="store.hasErrorWarning"
               type="button"
               class="evt-rescue"
@@ -1325,6 +1342,14 @@
                 ONE-HIT CLAIM CLERKS · Ash Invoice stamps an INSURED tile that
                 ignites next enemy turn. Vacate the tile or disarm the clerk;
                 water prevents ignition.
+              </small>
+              <small
+                v-else-if="store.draft.encounter === 'jinglejacks'"
+                data-testid="studio-encounter"
+              >
+                JINGLEJACKS · Sponsor Moth relays Chorus’s basic shots.
+                Two connected singers add two range tiles. Silence either
+                adjacent singer for one AP or break the chain.
               </small>
               <small
                 v-else-if="store.draft.encounter === 'mistake-makers'"
@@ -2643,6 +2668,8 @@ function baseCellDescription(cell: Cell) {
       (cell.y + 1) +
       (unit ? '. Occupied by ' + unitName(unit) + '.' : '.')
     )
+  if (store.isJingleRelay(cell))
+    return 'ACTIVE JINGLE RELAY, column ' + (cell.x + 1) + ', row ' + (cell.y + 1) + '. Chorus has two extra weapon range tiles.'
   if (store.errorWarning(cell))
     return (
       'ERROR ' +
@@ -2921,6 +2948,7 @@ onBeforeUnmount(() => {
     transparent 70%
   );
 }
+.evt-jingle-stamp,
 .evt-error-stamp,
 .evt-countdown-stamp,
 .evt-drytap-stamp,
@@ -2937,6 +2965,13 @@ onBeforeUnmount(() => {
   font-weight: 900;
   text-align: center;
   pointer-events: none;
+}
+.evt-jingle-stamp {
+  background: #137b74;
+  color: #fff;
+}
+.evt-tile.jingle-relay {
+  outline: 2px dashed #39e1c6;
 }
 .evt-error-stamp {
   background: #8735b2;

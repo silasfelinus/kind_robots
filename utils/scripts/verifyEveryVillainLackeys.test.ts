@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { chanceFrom, gridDistance, tileAt } from '../everyVillainTactics/combat'
+import { chanceFrom, gridDistance, resolveAttack, resolveOverwatch, tileAt } from '../everyVillainTactics/combat'
 import { createStory } from '../everyVillainTactics/firstBellStory'
 import { powerBlocker } from '../everyVillainTactics/powers'
 import {
@@ -607,6 +607,33 @@ Object.assign(singers[0]!, { x: 3, y: 0 })
 Object.assign(singers[1]!, { x: 4, y: 0 })
 assert.equal(jingleReachBonus(jingle, chorus), 2)
 assert.ok(jingleRelayAt(jingle, singers[1]!))
+const rangeMap = { width: 9, height: 6, tiles: {} }
+const relayShooter = {
+  ...chorus,
+  x: 0,
+  y: 0,
+  weapon: 'short' as const,
+  reach: 0,
+  ap: 2,
+  fired: false,
+  overwatch: true,
+  statuses: [],
+}
+const distantHero = {
+  ...jingle.units.find((u) => u.id === 'backdraft')!,
+  x: 5,
+  y: 0,
+  statuses: [],
+}
+const bonus = jingleReachBonus(jingle, chorus)
+assert.equal(chanceFrom(rangeMap, relayShooter, distantHero).clear, false)
+assert.equal(chanceFrom(rangeMap, relayShooter, distantHero, { reachBonus: bonus }).clear, true)
+assert.equal(resolveAttack({ seed: 1 }, rangeMap, relayShooter, distantHero), null)
+assert.ok(resolveAttack({ seed: 1 }, rangeMap, { ...relayShooter }, { ...distantHero, statuses: [] }, 2, { reachBonus: bonus }))
+assert.equal(resolveOverwatch({ seed: 1 }, rangeMap, relayShooter, distantHero), null)
+assert.ok(resolveOverwatch({ seed: 1 }, rangeMap, { ...relayShooter }, { ...distantHero, statuses: [] }, { reachBonus: bonus }))
+assert.equal(chanceFrom(rangeMap, relayShooter, { ...distantHero, x: 7 }, { reachBonus: bonus }).clear, false)
+
 singers[1]!.x = 5
 assert.equal(jingleReachBonus(jingle, chorus), 0)
 singers[1]!.x = 4

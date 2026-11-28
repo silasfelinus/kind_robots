@@ -1126,7 +1126,7 @@ class RibbonRiders implements ArcadeGameInstance {
         return true
       },
       spawnPonies: (spawns) => {
-        let id = Math.max(...this.bikes.map((b) => b.id)) + 1
+        let id = Math.max(FIRST_RIVAL_ID - 1, ...this.bikes.map((b) => b.id)) + 1
         for (const s of spawns) {
           const pony = newBike(id++, -1, 'pony', s, RIVALS.pony.colour)
           this.bikes.push(pony)
@@ -1689,7 +1689,12 @@ class RibbonRiders implements ArcadeGameInstance {
       },
       forbid: (i) =>
         this.bikes.some(
-          (o) => this.teammate(b, o.id) && o.alive && idx(o.x, o.y) === i,
+          (o) =>
+            this.mode !== 'versus' &&
+            o.seat >= 0 &&
+            o !== b &&
+            o.alive &&
+            idx(o.x, o.y) === i,
         ),
     })
     for (const region of regions) {

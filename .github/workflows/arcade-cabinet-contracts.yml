@@ -53,6 +53,8 @@ jobs:
         run: npm ci
         env:
           CYPRESS_INSTALL_BINARY: '0'
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
       - name: Save the Plumber — original gameplay cue and mixer contract
         run: npx tsx utils/scripts/verifySavePlumberAudio.test.ts
       - name: Save the Plumber — console page contract, boss taunts, reading options and name entry
@@ -66,8 +68,6 @@ jobs:
           npx tsx utils/scripts/verifyCabinetRibbonRidersFairgrounds.test.ts
           npx tsx utils/scripts/verifyCabinetRibbonRidersLate.test.ts
           npx tsx utils/scripts/verifyCabinetRibbonRidersHazards.test.ts
-      - name: Install Chromium
-        run: npx playwright install --with-deps chromium
       - name: Rescue Rally — 1-4 seats by keyboard, gamepad and touch
         run: node utils/scripts/verifyRescueRallyCabinet.browser.test.mjs
         env:

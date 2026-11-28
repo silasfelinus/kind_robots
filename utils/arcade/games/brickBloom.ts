@@ -167,6 +167,10 @@ import {
   beetleTouches,
   frogTouches,
   mirrorTouches,
+  mothBend,
+  mothTouches,
+  spawnMoth,
+  stepMoth,
   pestsOf,
   spawnBeetle,
   spawnFrog,
@@ -185,6 +189,7 @@ import type {
   Frog,
   Ghost,
   MirrorBug,
+  Moth,
   Tumbleweed,
 } from '../brickBloom/pests'
 import {
@@ -1037,6 +1042,7 @@ class BrickBloom implements ArcadeGameInstance {
   private beetle: Beetle | null = null
   private frog: Frog | null = null
   private mirror: MirrorBug | null = null
+  private moth: Moth | null = null
   /** A mirror bug's ghost balls: they crack nothing and fade. */
   private ghosts: Ghost[] = []
   /** Bubble crates' bumpers, ringing for a few seconds each. */
@@ -1261,7 +1267,10 @@ class BrickBloom implements ArcadeGameInstance {
         row: cell.row,
         hp,
         maxHp: hp,
-        bolt: cell.kind === 'bolt',
+        bolt:
+          cell.kind === 'bolt' ||
+          cell.kind === 'bolt-red' ||
+          cell.kind === 'bolt-blue',
         kind: cell.kind,
         open: false,
         flash: 0,
@@ -1292,7 +1301,10 @@ class BrickBloom implements ArcadeGameInstance {
     this.ringBrick =
       this.bricks.find(
         (b) =>
-          ringed && b.col === ringed.col && b.row === ringed.row && !b.bolt,
+          ringed &&
+          b.col === (mirrored ? COLS - 1 - ringed.col : ringed.col) &&
+          b.row === ringed.row &&
+          !b.bolt,
       ) ?? null
     if (this.ringBrick) {
       const r = this.brickRect(this.ringBrick)
@@ -1380,6 +1392,7 @@ class BrickBloom implements ArcadeGameInstance {
       ? spawnFrog(LEFT + 30 + this.rng() * (RIGHT - LEFT - 60))
       : null
     this.mirror = pests?.mirror ? spawnMirror(this.rng() * 400) : null
+    this.moth = pests?.moth ? spawnMoth() : null
   }
 
   /** The Lily Pond House's water fills the lower wall, boss pond included. */
@@ -1624,6 +1637,11 @@ class BrickBloom implements ArcadeGameInstance {
     if (this.snail) stepSnail(this.snail)
     this.updateDomePests()
     this.updatePondPests()
+    if (this.moth)
+      stepMoth(
+        this.moth,
+        this.balls.find((b) => b.stuck === null),
+      )
     for (const b of this.bumpers) stepBumper(b)
     this.bumpers = this.bumpers.filter((b) => b.ticks > 0)
     for (const b of this.bricks) if (b.flash > 0) b.flash--
@@ -1739,6 +1757,14 @@ class BrickBloom implements ArcadeGameInstance {
 
   /** A pest the ball met in the Dome or the Pond. */
   private pestBonks(ball: Ball) {
+    if (this.moth && mothTouches(this.moth, ball)) {
+      const moth = this.moth
+      this.moth = null
+      this.addScore(180 * Math.max(1, this.level), moth.x, moth.y - 10)
+      this.earn(PETALS.pest)
+      this.burst(moth.x, moth.y, 12, RAMPS.ember[3])
+      this.sound.play('pop')
+    }
     const t = this.tumble
     if (t && tumbleTouches(t, ball.x, ball.y, BALL_R)) this.bonkTumbleweed()
     const b = this.beetle
@@ -2126,7 +2152,7 @@ class BrickBloom implements ArcadeGameInstance {
     for (const d of this.droplets) {
       d.y -= DROPLET_SPEED
       const hit = this.bricks.find((b) => {
-        if (b.kind === 'hinge' && b.open) return false
+        if (b.open) return false
         const r = this.brickRect(b)
         return d.x >= r.x && d.x <= r.x + r.w && d.y <= r.y + r.h && d.y >= r.y
       })
@@ -2277,6 +2303,7 @@ class BrickBloom implements ArcadeGameInstance {
           ball.vy = steered.vy
         }
       }
+      if (this.moth) mothBend(this.moth, ball)
       // Under the Lily Pond's water the ball moves slow and floaty, nudged along by the current,
       // and Queen Koi's whirlpool spirals it toward the middle.
       const wet = this.pond && inWater(ball.y)
@@ -2637,7 +2664,7 @@ class BrickBloom implements ArcadeGameInstance {
 
   private hitBrick(ball: Ball): Brick | undefined {
     return this.bricks.find((b) => {
-      if (b.kind === 'hinge' && b.open) return false
+      if (b.open) return false
       const r = this.brickRect(b)
       return (
         ball.x + BALL_R > r.x &&
@@ -2741,6 +2768,15 @@ class BrickBloom implements ArcadeGameInstance {
     this.bestChain = Math.max(this.bestChain, this.chain)
     this.bricks = this.bricks.filter((o) => o !== b)
     this.earn(PETALS.crate)
+    if (b.kind === 'switch-red' || b.kind === 'switch-blue') {
+      const kind = b.kind === 'switch-red' ? 'bolt-red' : 'bolt-blue'
+      for (const bolt of this.bricks.filter((o) => o.kind === kind)) {
+        bolt.open = !bolt.open
+        bolt.flash = 12
+      }
+      this.float({ x: cx, y: cy - 8, text: 'BOLTS TOGGLED!', life: 50 })
+      this.sound.play('pickup')
+    }
     if (b.kind === 'glow' || b.kind === 'lantern') {
       this.litRows.set(b.row, this.tick + 240)
       this.float({ x: cx, y: cy - 8, text: 'LIGHT!', life: 40 })
@@ -2791,7 +2827,10 @@ class BrickBloom implements ArcadeGameInstance {
     // A sprout crate always drops a seed; the rest drop one by chance.
     if (
       b.kind === 'sprout' ||
-      this.rng() < levelCurve(this.level, BLOOM_CURVES.seedChance)
+      this.rng() <
+        (this.houseNow === CONSERVATORY_INDEX
+          ? 0.3
+          : levelCurve(this.level, BLOOM_CURVES.seedChance))
     ) {
       const pool = this.seedPool
       this.drops.push({
@@ -3158,6 +3197,7 @@ class BrickBloom implements ArcadeGameInstance {
     if (this.beetle) drawBeetle(g, this.beetle)
     if (this.frog) drawFrog(g, this.frog, this.tick)
     if (this.mirror) drawMirror(g, this.mirror, this.tick)
+    if (this.moth) this.renderMoth(g, this.moth)
     for (const gh of this.ghosts) drawGhost(g, gh)
     if (this.duo > 0) drawDuo(g, this.duoX, DUO_Y, DUO_W, this.tick)
     if (this.compass > 0) this.renderCompass(g)
@@ -3911,6 +3951,19 @@ class BrickBloom implements ArcadeGameInstance {
     }
   }
 
+  private renderMoth(g: CanvasRenderingContext2D, moth: Moth) {
+    const wing = 5 + Math.abs(Math.sin(this.tick / 3)) * 5
+    const colour = moth.phase === 'hover' ? RAMPS.purple[3] : RAMPS.ember[3]
+    glow(g, moth.x, moth.y, 16, colour, 0.55)
+    g.fillStyle = INK
+    g.fillRect(moth.x - wing - 1, moth.y - 5, wing * 2 + 2, 10)
+    g.fillStyle = colour
+    g.fillRect(moth.x - wing, moth.y - 4, wing - 2, 7)
+    g.fillRect(moth.x + 2, moth.y - 4, wing - 2, 7)
+    g.fillStyle = RAMPS.gold[4]
+    g.fillRect(moth.x - 1, moth.y - 3, 2, 6)
+  }
+
   private renderBrick(g: CanvasRenderingContext2D, b: Brick) {
     const r = this.brickRect(b)
     const x = Math.round(r.x) + 1
@@ -3945,6 +3998,23 @@ class BrickBloom implements ArcadeGameInstance {
     if (b.kind === 'hinge') {
       g.fillStyle = INK
       for (const px of [x, x + CRATE_W - 2]) g.fillRect(px, y + 2, 2, 4)
+    }
+    if (
+      b.kind === 'switch-red' ||
+      b.kind === 'bolt-red' ||
+      b.kind === 'switch-blue' ||
+      b.kind === 'bolt-blue'
+    ) {
+      const red = b.kind.endsWith('red')
+      g.fillStyle = red ? '#f87171' : '#60a5fa'
+      g.fillRect(x + 3, y + 2, CRATE_W - 6, 3)
+      if (!b.bolt) {
+        g.fillRect(x + CRATE_W / 2 - 1, y, 2, 7)
+      }
+      if (b.open) {
+        g.fillStyle = INK
+        g.fillRect(x + 3, y + 3, CRATE_W - 6, 1)
+      }
     }
     if (b.bolt || b.flash) return
     if (b.vault) {
@@ -4203,7 +4273,7 @@ class BrickBloom implements ArcadeGameInstance {
   /** Queen's Compass: the ball's path two bounces ahead, dotted on the glass. */
   private renderCompass(g: CanvasRenderingContext2D) {
     const solids = this.bricks
-      .filter((b) => !(b.kind === 'hinge' && b.open))
+      .filter((b) => !b.open)
       .map((b) => this.brickRect(b))
     for (const ball of this.balls) {
       if (ball.stuck !== null) continue

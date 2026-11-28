@@ -804,8 +804,7 @@ export function restoreProgression(
     : []
   const duplicates = p.lastPackDuplicates
   const lastPackDuplicates =
-    Array.isArray(duplicates) &&
-    duplicates.every((id) => lastPack.includes(id))
+    Array.isArray(duplicates) && duplicates.every((id) => lastPack.includes(id))
       ? [...new Set(duplicates)]
       : null
   const cleanWin = (

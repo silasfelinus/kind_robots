@@ -22,6 +22,10 @@ export type CrateKind =
   | 'bubble'
   | 'lantern'
   | 'glow'
+  | 'switch-red'
+  | 'switch-blue'
+  | 'bolt-red'
+  | 'bolt-blue'
 
 /** The legend: one character per crate kind; `.` is empty air. */
 export const LEGEND: Readonly<Record<string, CrateKind>> = {

@@ -24,6 +24,10 @@ export const HOUSE_LEGEND: Readonly<Record<string, CrateKind>> = {
   b: 'bubble',
   a: 'lantern',
   g: 'glow',
+  R: 'switch-red',
+  B: 'switch-blue',
+  X: 'bolt-red',
+  Y: 'bolt-blue',
 }
 
 /** What the new crates do, for the cabinet to read: hits to crack, and the quirk. */
@@ -46,6 +50,10 @@ export const HOUSE_CRATES = {
   bubble: { hits: 1, note: 'Pops into a bouncy bumper for a few seconds' },
   lantern: { hits: 1, note: 'Lights nearby crates while intact' },
   glow: { hits: 1, note: 'Lights its row for four seconds when cracked' },
+  'switch-red': { hits: 1, note: 'Toggles red bolts on cracking' },
+  'switch-blue': { hits: 1, note: 'Toggles blue bolts on cracking' },
+  'bolt-red': { hits: 0, note: 'Red switch opens or closes this bolt' },
+  'bolt-blue': { hits: 0, note: 'Blue switch opens or closes this bolt' },
 } as const
 
 export type VentWall = Wall & { vents: readonly [string, string] | 'boss' }
@@ -557,13 +565,13 @@ export const NIGHT_BLOOM: House = {
     vw(
       'night-2b',
       'Midnight Arcade',
-      ['a..####..a..', '##g####g####', '.##....##...', 'a###..###..a'],
+      ['a..XXXX..a..', '##g####g####', '.##....##...', 'aR##..##R..a'],
       ['night-3a', 'night-3b'],
     ),
     vw(
       'night-3a',
       'Moth Window',
-      ['a#.#.#.#.#.a', '.g#.#.#.#g#.', 'a#.#.#.#.#.a', '.#.#.#.#.#.#'],
+      ['a#.#.#.#.#.a', '.g#.#.#.#g#.', 'aY.Y.Y.Y.Y.a', '.B.#.#.#.#.#'],
       ['night-4a', 'night-4b'],
     ),
     vw(
@@ -581,7 +589,7 @@ export const NIGHT_BLOOM: House = {
     vw(
       'night-4a',
       'Twilight Bridge',
-      ['a##..##..##a', '.gg######gg.', '##h######h##', 'a##......##a'],
+      ['aXX..YY..XXa', '.gg######gg.', '##h######h##', 'aR#......#Ba'],
       ['night-5a', 'night-5b'],
     ),
     vw(
@@ -593,7 +601,7 @@ export const NIGHT_BLOOM: House = {
     vw(
       'night-5a',
       'Gloaming Bells',
-      ['a###....###a', '##g##..##g##', '############', '...a####a...'],
+      ['aXXX....YYYa', '##g##..##g##', '############', '...aR##Ba...'],
       'boss',
     ),
     vw(
@@ -654,7 +662,7 @@ export const CONSERVATORY: House = {
     vw(
       'moon-3b',
       'Lantern Orchard',
-      ['a..######..a', '.g#h####h#g.', '####pppp####', 'a##......##a'],
+      ['a..XXYYXX..a', '.g#h####h#g.', '####pppp####', 'aR#......#Ba'],
       ['moon-4a', 'moon-4b'],
     ),
     vw(
@@ -672,7 +680,7 @@ export const CONSERVATORY: House = {
     vw(
       'moon-5a',
       'Thorn Gate',
-      ['a##g####g##a', '##r######r##', '##p######p##', '....ssss....'],
+      ['aXXgYYYYgXXa', '##r######r##', '##p######p##', '...RssssB...'],
       'boss',
     ),
     vw(

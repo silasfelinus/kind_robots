@@ -115,7 +115,7 @@ export const HOUSE_CARDS: Readonly<
   },
   'night-bloom': {
     tagline: 'GLASSHOUSE 5 - MIDNIGHT',
-    pests: 'GLOOM PUFFS AND SHADOWS',
+    pests: 'MOTHS AND REMIXED PESTS',
     seed: 'Q QUEENS COMPASS',
   },
 }

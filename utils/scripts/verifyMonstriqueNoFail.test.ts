@@ -1,0 +1,501 @@
+// MONSTRIQUE has no fail states (Silas, 2026-11-28: "This is a point and
+// click adventure. There should be no way to fail or stall a run in
+// monsterique, just keep trying solutions until something works."). In both
+// editions, for Chapter One (prologue.ts), Chapter Two (chapterTwo.ts) and
+// the shared notebook (depth.ts):
+//
+// 1. Every ending a case can record is a filed story; the retired `reckless`
+//    headline is gone from endings, achievements, case files and the stage.
+// 2. A bounded sweep of reachable states: seeded random walks, some biased to
+//    spend items and press the desk or the final question early, try every
+//    action the stage offers (every verb on every hotspot, every topic, every
+//    item on every hotspot, every pair of items and clues, every room and the
+//    investigator swap) at every visited state. No action ends a run except
+//    with a success ending of the chapter being played, a refused action
+//    changes nothing, and from every non-ending state checked the chapter's
+//    full ending is still reachable.
+// 3. Premature actions are refused with a hint and change nothing: filing
+//    Chapter One at the desk with any of the three facts missing, and asking
+//    Francesca about the knives with any Chapter Two clue missing.
+// 4. Older saves, case files and scrapbooks holding `reckless` or the
+//    retraction flags still load, and the scores are unchanged.
+
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import {
+  CASE_ENDINGS,
+  CHAPTER_ONE_ENDINGS,
+  FILING_FACTS,
+  HOTEL_ROOMS,
+  availableTopics,
+  beginChapterTwo,
+  chapterOf,
+  maxScore,
+  newCase,
+  newChapterTwo,
+  restoreCase,
+  switchInvestigator,
+  type CaseAction,
+  type CaseEnding,
+  type CaseResult,
+  type CaseState,
+  type RoomId,
+  type Verb,
+} from '../monstressConvention/prologue'
+import {
+  CHAPTER_TWO_ENDING,
+  chapterTwoMaxScore,
+} from '../monstressConvention/chapterTwo'
+import {
+  actionForAudience,
+  roomForAudience,
+  travelForAudience,
+  type MonstriqueAudience,
+} from '../monstressConvention/edition'
+import { travelRoute } from '../monstressConvention/navigation'
+import {
+  MONSTRIQUE_ENDINGS,
+  achievementsFor,
+} from '../monstressConvention/achievements'
+import {
+  parseRuns,
+  recordRun,
+  type CaseRun,
+} from '../monstressConvention/runHistory'
+import { parseAccountSave } from '../monstressConvention/accountSave'
+import { achievementsForGame } from '../achievements/gameAchievements'
+import { MONSTRESS_CONVENTION } from '../playbookKit/games/monstressConvention'
+
+const editions: MonstriqueAudience[] = ['general', 'mature']
+const source = (path: string) =>
+  readFileSync(new URL('../../' + path, import.meta.url), 'utf8')
+
+// --- 1. Every ending is a filed story ---------------------------------------
+
+const SUCCESS: Record<1 | 2, readonly CaseEnding[]> = {
+  1: ['lead-earned', 'fifth-hexblade'],
+  2: [CHAPTER_TWO_ENDING],
+}
+const FULL: Record<1 | 2, CaseEnding> = {
+  1: 'fifth-hexblade',
+  2: CHAPTER_TWO_ENDING,
+}
+assert.deepEqual([...CHAPTER_ONE_ENDINGS], [...SUCCESS[1]])
+assert.deepEqual([...CASE_ENDINGS], [...SUCCESS[1], ...SUCCESS[2]])
+assert.deepEqual([...MONSTRIQUE_ENDINGS], [...CASE_ENDINGS])
+assert.deepEqual(
+  MONSTRESS_CONVENTION.endings.map((ending) => ending.id),
+  [...CASE_ENDINGS],
+)
+for (const entry of achievementsForGame('monstress-convention'))
+  assert.doesNotMatch(entry.code, /reckless/, 'no losing-ending badge')
+assert.match(
+  source('scripts/seed_achievements.ts'),
+  /'monstress-convention-ending-reckless',/,
+  'the retired badge row is deactivated, its earned records kept',
+)
+for (const path of [
+  'utils/monstressConvention/prologue.ts',
+  'utils/monstressConvention/chapterTwo.ts',
+  'utils/monstressConvention/depth.ts',
+  'utils/monstressConvention/edition.ts',
+  'utils/monstressConvention/achievements.ts',
+  'utils/monstrique/sound.ts',
+  'components/monstress-convention/monstress-convention-scene.vue',
+  'stores/monstressConventionStore.ts',
+  'stores/monstriquePublicStore.ts',
+]) {
+  const text = source(path)
+  assert.doesNotMatch(text, /ending = 'reckless'|beginRetraction/, path)
+}
+
+// --- 2. A bounded sweep of reachable states ---------------------------------
+
+const ROOMS = Object.keys(HOTEL_ROOMS) as RoomId[]
+const VERBS: Verb[] = [
+  'look',
+  'talk',
+  'take',
+  'use',
+  'photograph',
+  'ask',
+  'flirt',
+]
+
+type Move = { label: string; run: () => CaseResult; action?: CaseAction }
+
+/** Everything Iris or Norb can try from here, in this edition. */
+function moves(state: CaseState, edition: MonstriqueAudience): Move[] {
+  const list: Move[] = []
+  const act = (action: CaseAction) =>
+    list.push({
+      label: [action.verb, action.target, action.topic, action.item]
+        .filter(Boolean)
+        .join(' '),
+      run: () => actionForAudience(state, action, edition),
+      action,
+    })
+  for (const hotspot of roomForAudience(state.room, edition).hotspots) {
+    for (const verb of VERBS) {
+      if (verb !== 'ask') act({ verb, target: hotspot.id })
+      else
+        for (const topic of availableTopics(state, hotspot.id))
+          act({ verb, target: hotspot.id, topic })
+    }
+    for (const item of state.inventory)
+      act({ verb: 'use', target: hotspot.id, item })
+  }
+  for (const item of state.inventory)
+    for (const other of state.inventory)
+      if (item !== other) act({ verb: 'combine', item, target: other })
+  for (const first of state.evidence)
+    for (const second of state.evidence)
+      if (first < second) act({ verb: 'compare', target: first, item: second })
+  for (const room of ROOMS)
+    if (room !== state.room)
+      list.push({
+        label: 'go ' + room,
+        run: () =>
+          travelRoute(state, room, (here, there) =>
+            travelForAudience(here, there, edition),
+          ),
+      })
+  list.push({ label: 'swap', run: () => switchInvestigator(state) })
+  return list
+}
+
+const known = (state: CaseState) =>
+  state.flags.length +
+  state.evidence.length +
+  state.topics.length +
+  state.asked.length +
+  (state.deductions?.length ?? 0)
+
+/**
+ * Greedy closure: take any non-ending move that teaches the case something,
+ * until nothing does; endings are recorded, not taken.
+ */
+function closure(start: CaseState, edition: MonstriqueAudience) {
+  let state = start
+  const endings = new Set<CaseEnding>()
+  search: for (let guard = 0; guard < 3000; guard++) {
+    for (const move of moves(state, edition)) {
+      const result = move.run()
+      if (!result.changed) continue
+      if (result.state.ending) {
+        endings.add(result.state.ending)
+        continue
+      }
+      if (known(result.state) > known(state)) {
+        state = result.state
+        continue search
+      }
+    }
+    // Nothing new here: look again from every room as either investigator.
+    for (const actor of ['iris', 'nico'] as const)
+      for (const room of ROOMS) {
+        let here = state
+        if (here.room !== room) {
+          const went = travelRoute(here, room, (a, b) =>
+            travelForAudience(a, b, edition),
+          )
+          if (!went.changed) continue
+          here = went.state
+        }
+        if (here.actor !== actor) here = switchInvestigator(here).state
+        for (const move of moves(here, edition)) {
+          const result = move.run()
+          if (!result.changed) continue
+          if (result.state.ending) {
+            endings.add(result.state.ending)
+            continue
+          }
+          if (known(result.state) > known(here)) {
+            state = result.state
+            continue search
+          }
+        }
+      }
+    break
+  }
+  return { state, endings }
+}
+
+function random(seed: number) {
+  let value = seed
+  return () => {
+    value = (value * 1103515245 + 12345) % 2147483648
+    return value / 2147483648
+  }
+}
+
+let swept = 0
+let tried = 0
+
+/**
+ * Tries every move from `state`: an ending is always a success of the
+ * chapter being played, and a refusal leaves the case exactly as it was.
+ * Returns the moves that changed the case and did not end it.
+ */
+function sweep(
+  state: CaseState,
+  edition: MonstriqueAudience,
+  where: string,
+): Array<{ move: Move; result: CaseResult }> {
+  swept++
+  const chapter = chapterOf(state)
+  const snapshot = JSON.stringify(state)
+  const onward: Array<{ move: Move; result: CaseResult }> = []
+  for (const move of moves(state, edition)) {
+    tried++
+    const result = move.run()
+    if (!result.changed) {
+      assert.equal(result.state, state, `${where}: ${move.label} refused`)
+      assert.ok(result.line, `${where}: ${move.label} says why`)
+      continue
+    }
+    if (result.state.ending) {
+      assert.ok(
+        SUCCESS[chapter].includes(result.state.ending),
+        `${where}: ${move.label} ended the run as ${result.state.ending}`,
+      )
+      assert.equal(chapterOf(result.state), chapter)
+      continue
+    }
+    onward.push({ move, result })
+  }
+  assert.equal(JSON.stringify(state), snapshot, `${where}: nothing mutates`)
+  return onward
+}
+
+type Policy = 'random' | 'spend' | 'rush'
+
+/** Seeded walks that sweep every state they visit. */
+function walk(
+  start: CaseState,
+  edition: MonstriqueAudience,
+  seed: number,
+  steps: number,
+  policy: Policy,
+): CaseState[] {
+  const roll = random(seed * 7919 + 17)
+  const checkpoints: CaseState[] = []
+  let state = start
+  for (let step = 0; step < steps; step++) {
+    const where = `${edition} ch${chapterOf(start)} ${policy} walk ${seed} step ${step}`
+    const onward = sweep(state, edition, where)
+    if (!onward.length) {
+      assert.fail(`${where}: stalled with nothing left to try in ${state.room}`)
+    }
+    let pool = onward
+    if (policy === 'spend' && roll() < 0.6) {
+      const spending = onward.filter(
+        ({ result }) =>
+          result.state.inventory.length < state.inventory.length ||
+          result.state.flags.length > state.flags.length,
+      )
+      if (spending.length) pool = spending
+    }
+    if (policy === 'rush' && roll() < 0.4) {
+      const gone = onward.filter(({ move }) => move.label.startsWith('go '))
+      if (gone.length) pool = gone
+    }
+    state = pool[Math.floor(roll() * pool.length)]!.result.state
+    if (step % 15 === 14) checkpoints.push(state)
+  }
+  checkpoints.push(state)
+  return checkpoints
+}
+
+const WALKS: Record<Policy, number> = { random: 8, spend: 5, rush: 5 }
+for (const edition of editions) {
+  for (const chapter of [1, 2] as const) {
+    let seed = chapter * 100
+    for (const policy of Object.keys(WALKS) as Policy[]) {
+      for (let n = 0; n < WALKS[policy]; n++) {
+        seed++
+        const start = chapter === 1 ? newCase(seed) : newChapterTwo(seed)
+        const checkpoints = walk(start, edition, seed, 60, policy)
+        for (const state of checkpoints.slice(-2)) {
+          const rest = closure(state, edition)
+          assert.ok(
+            rest.endings.has(FULL[chapter]),
+            `${edition} ch${chapter} ${policy} walk ${seed}: ${FULL[chapter]} still reachable from ${state.room}`,
+          )
+        }
+      }
+    }
+  }
+}
+
+// Chapter One's filed endings always carry on into Chapter Two.
+for (const edition of editions) {
+  const first = closure(newCase(3), edition)
+  assert.deepEqual([...first.endings], ['fifth-hexblade'])
+  for (const ending of SUCCESS[1]) {
+    const two = beginChapterTwo({ ...first.state, ending })
+    assert.equal(two.changed, true, `${edition}: ${ending} opens Chapter Two`)
+    const rest = closure(two.state, edition)
+    assert.ok(
+      rest.endings.has(CHAPTER_TWO_ENDING),
+      `${edition} after ${ending}`,
+    )
+  }
+}
+
+// --- 3. Premature actions are refused with a hint -----------------------------
+
+function subsets<T>(items: readonly T[]): T[][] {
+  return items.reduce<T[][]>(
+    (all, item) => [...all, ...all.map((set) => [...set, item])],
+    [[]],
+  )
+}
+
+for (const edition of editions) {
+  const base: CaseState = {
+    ...newCase(9),
+    room: 'investigators-room',
+    flags: ['crime-room-access', 'odette-met', 'violet-met'],
+    evidence: ['double-murder', 'ghost-odette', 'ghost-violet'],
+  }
+  for (const found of subsets(FILING_FACTS)) {
+    const state = {
+      ...base,
+      evidence: [...base.evidence, ...found.map((fact) => fact.key)],
+    }
+    const result = actionForAudience(
+      state,
+      { verb: 'use', target: 'desk' },
+      edition,
+    )
+    if (found.length === FILING_FACTS.length) {
+      assert.equal(result.changed, true, edition + ' files with all three')
+      assert.ok(result.state.flags.includes('city-lead'))
+      continue
+    }
+    const missing = FILING_FACTS.filter((fact) => !found.includes(fact))
+    assert.equal(result.changed, false, `${edition}: early filing refused`)
+    assert.equal(result.state, state, 'nothing changes')
+    assert.match(result.line, /^Norb: /, 'Norb says it, in voice')
+    for (const fact of FILING_FACTS)
+      assert.equal(
+        result.line.includes(fact.need),
+        missing.includes(fact),
+        `${edition}: Norb names exactly what is missing (${fact.need})`,
+      )
+    assert.deepEqual(achievementsFor(state, result.state), [])
+  }
+
+  const lab: CaseState = {
+    ...newChapterTwo(9),
+    room: 'francesca-lab',
+    flags: [
+      ...newChapterTwo(9).flags,
+      'bolt-street-lead',
+      'lab-access',
+      'office-access',
+    ],
+  }
+  const clues = ['reel-1964', 'prop-invoice', 'sleeve-face'] as const
+  for (const found of subsets(clues)) {
+    const state = { ...lab, evidence: [...lab.evidence, ...found] }
+    assert.ok(availableTopics(state, 'francesca').includes('hexblades'))
+    const result = actionForAudience(
+      state,
+      { verb: 'ask', target: 'francesca', topic: 'hexblades' },
+      edition,
+    )
+    if (found.length === clues.length) {
+      assert.equal(result.state.ending, CHAPTER_TWO_ENDING, edition)
+      continue
+    }
+    assert.equal(result.changed, false, `${edition}: asked too soon`)
+    assert.equal(result.state, state, 'the question stays open')
+    assert.match(result.line, /Norb: We still need /)
+    assert.ok(availableTopics(state, 'francesca').includes('hexblades'))
+  }
+}
+
+// --- 4. Older saves, case files and scrapbooks --------------------------------
+
+assert.equal(maxScore('mature'), 205, 'Chapter One still scores 205')
+assert.equal(chapterTwoMaxScore('mature'), 64)
+assert.equal(chapterTwoMaxScore('general'), 60)
+
+for (const edition of editions) {
+  const legacy = {
+    ...newCase(4),
+    room: 'investigators-room',
+    flags: ['crime-room-access', 'odette-met', 'violet-met', 'retraction'],
+    evidence: ['double-murder', 'ghost-odette', 'ghost-violet'],
+    ending: 'reckless',
+  }
+  const restored = restoreCase(JSON.parse(JSON.stringify(legacy)))
+  assert.ok(restored, edition + ': a reckless save still loads')
+  assert.equal(restored.version, 3)
+  assert.equal(restored.ending, null, 'it reopens unfiled')
+  assert.equal(restored.room, 'investigators-room')
+  assert.deepEqual(restored.evidence, legacy.evidence)
+  assert.ok(!restored.flags.includes('retraction'))
+  assert.ok(sweep(restored, edition, edition + ' legacy').length)
+  assert.ok(closure(restored, edition).endings.has('fifth-hexblade'))
+  assert.ok(
+    parseAccountSave(
+      {
+        version: 1,
+        savedAt: '2026-11-28T06:00:00.000Z',
+        case: legacy,
+        kit: {
+          version: 1,
+          progress: { endings: { reckless: '2026-11-26T10:00:00.000Z' } },
+        },
+      },
+      edition,
+    )?.case,
+    edition + ': an account save holding it loads too',
+  )
+
+  // A Chapter Two save whose case files list the old headline keeps its lead.
+  const two = newChapterTwo(6)
+  const kept = restoreCase({ ...two, filed: ['reckless', 'lead-earned'] })!
+  assert.equal(kept.chapter, 2)
+  assert.deepEqual(kept.filed, ['lead-earned'])
+
+  // Old reckless case files are skipped; every other case file survives.
+  const filed = recordRun(
+    [],
+    { ...two, ending: CHAPTER_TWO_ENDING },
+    edition,
+    '2026-11-28T07:00:00.000Z',
+  )
+  const old: CaseRun = {
+    ...filed[0]!,
+    id: '2026-11-26T10:00:00.000Z-4-reckless',
+    ending: 'reckless' as CaseEnding,
+    finishedAt: '2026-11-26T10:00:00.000Z',
+    maxScore: maxScore(edition),
+  }
+  assert.deepEqual(
+    parseRuns(JSON.parse(JSON.stringify([old, ...filed])), edition),
+    filed,
+  )
+
+  // A scrapbook stamp for the old headline never counts toward a badge.
+  const lead = { ...newCase(2), ending: 'lead-earned' as const }
+  assert.deepEqual(
+    achievementsFor(newCase(2), lead, ['reckless', 'lead-earned']),
+    ['monstress-convention-ending-lead'],
+  )
+}
+
+const workflow = source('.github/workflows/contract-tests.yml')
+assert.match(
+  workflow,
+  /run: npx tsx utils\/scripts\/verifyMonstriqueNoFail\.test\.ts/,
+  'runs in CI',
+)
+
+console.log(
+  `Monstrique no fail states: ${swept} states swept, ${tried} actions tried in both editions and both chapters; only filed stories end a run, premature filing and questions are refused with hints, and old reckless saves load`,
+)

@@ -142,7 +142,6 @@ const GENERAL_APPROVED_CAST = new Set([
 const GENERAL_APPROVED_REVEALS = new Set(['ghost-accounts'])
 const GENERAL_APPROVED_ENDINGS = new Set([
   'lead-earned',
-  'reckless',
   'fifth-hexblade',
   'five-knives',
 ])

@@ -185,12 +185,10 @@ function runScore(
 
 /** Where each ending leaves the case, and the route it did not take. */
 export const ENDING_ROUTE_NOTES: Record<CaseEnding, string> = {
-  reckless:
-    'Filed from the desk before the knife, the clock and the alibi were in. The patient route ends across town.',
   'lead-earned':
     'Filed with the convention lead. The bucket trail back at the motel went cold.',
   'fifth-hexblade':
-    'Filed in full, bucket trail and all. One more headline exists, for the impatient.',
+    'Filed in full, bucket trail and all. Chapter Two follows the knife to the beach.',
   'five-knives':
     'Filed with the reel, the invoice and the sleeve. Francesca made five knives, and only four were ever photographed.',
 }
@@ -275,6 +273,8 @@ function parseRun(value: unknown, edition: MonstriqueAudience): CaseRun | null {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null
   const raw = value as Record<string, unknown>
   if (raw.edition !== edition) return null
+  // A case file for a retired ending (the old `reckless` headline) is
+  // skipped like any other unreadable entry; it never blocks the rest.
   if (!CASE_ENDINGS.includes(raw.ending as CaseEnding)) return null
   if (
     typeof raw.id !== 'string' ||

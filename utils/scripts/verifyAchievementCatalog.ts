@@ -40,7 +40,10 @@ const validPageHints = new Set([
 ])
 
 for (const achievement of achievementData) {
-  assert.ok(achievement.label.trim(), `Achievement ${achievement.id} needs a label.`)
+  assert.ok(
+    achievement.label.trim(),
+    `Achievement ${achievement.id} needs a label.`,
+  )
   assert.ok(
     String(achievement.tooltip || '').trim(),
     `Achievement ${achievement.id} needs an achievable goal.`,
@@ -153,7 +156,9 @@ assert.ok(
 )
 assert.ok(
   themeCreator.includes('themeStore.addTheme(nextTheme)') &&
-    themeCreator.includes('themeStore.updateTheme(themeForm.value.id, nextTheme)') &&
+    themeCreator.includes(
+      'themeStore.updateTheme(themeForm.value.id, nextTheme)',
+    ) &&
     themeCreator.includes('themeStore.setActiveTheme(nextTheme)') &&
     themeCreator.includes('themeStore.fillWithRandomTheme()'),
   'The live Theme Creator must keep create, update, preview/apply, and randomize actions wired to themeStore.',
@@ -171,9 +176,7 @@ assert.ok(
   'The global popup and subsequent route awards must stay mounted.',
 )
 
-const earnedCard = source(
-  'components/achievements/earned-achievement-card.vue',
-)
+const earnedCard = source('components/achievements/earned-achievement-card.vue')
 const unearnedCard = source(
   'components/achievements/unearned-achievement-card.vue',
 )
@@ -204,9 +207,7 @@ assert.ok(
   'Achievements must flow earned cards first, leaderboard as a peer card, then undiscovered achievements below.',
 )
 assert.ok(
-  achievementGallery.includes(
-    'container: achievement-grid / inline-size;',
-  ) &&
+  achievementGallery.includes('container: achievement-grid / inline-size;') &&
     achievementGallery.includes(
       '@container achievement-grid (min-width: 42rem)',
     ) &&
@@ -237,7 +238,7 @@ const generator = source('scripts/generate_achievement_art.ts')
 assert.ok(
   generator.includes("entityType: 'achievement'") &&
     generator.includes("field: 'imagePath'") &&
-    generator.includes("projectSlug: PROJECT_SLUG") &&
+    generator.includes('projectSlug: PROJECT_SLUG') &&
     !generator.includes('openai.images'),
   'Achievement art must use durable entity-backed ArtJobs.',
 )
@@ -258,11 +259,14 @@ assert.ok(
   'Legacy DB rows must be reconciled without losing earned records.',
 )
 assert.ok(
-  seed.includes(
-    "DEACTIVATED_TRIGGER_CODES = ['butterfly-swarm', 'first-prompt']",
+  /DEACTIVATED_TRIGGER_CODES = \[\s*'butterfly-swarm',\s*'first-prompt',/.test(
+    seed,
   ) &&
+    seed.includes("'monstress-convention-ending-reckless',") &&
     seed.includes('data: { isActive: false }') &&
-    !/RETIRED_TRIGGER_CODES = \[[^\]]*(butterfly-swarm|first-prompt)/.test(seed),
+    !/RETIRED_TRIGGER_CODES = \[[^\]]*(butterfly-swarm|first-prompt)/.test(
+      seed,
+    ),
   'Achievements for retired features are hidden, never deleted with their earned records.',
 )
 assert.ok(
@@ -292,9 +296,7 @@ assert.ok(
   'Retired alpha definitions and award records must be removed.',
 )
 
-const confirmationApi = source(
-  'server/api/achievements/records/[id].patch.ts',
-)
+const confirmationApi = source('server/api/achievements/records/[id].patch.ts')
 assert.ok(
   confirmationApi.includes('prisma.$transaction') &&
     confirmationApi.includes('awardKarma') &&
@@ -348,4 +350,6 @@ assert.ok(
   'Production image publication must not mutate the achievement catalog or queue artwork.',
 )
 
-console.log('Achievement catalog contract passed: 25 realistic goals are wired.')
+console.log(
+  'Achievement catalog contract passed: 25 realistic goals are wired.',
+)

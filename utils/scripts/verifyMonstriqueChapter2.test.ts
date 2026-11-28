@@ -474,11 +474,16 @@ for (const edition of editions) {
   )
   const before = { ...p.state, ending: null, flags: [...p.state.flags] }
   before.flags = before.flags.filter((flag) => flag !== 'chapter-two-filed')
-  const codes = achievementsFor(before, p.state, MONSTRIQUE_ENDINGS.length)
+  const codes = achievementsFor(before, p.state, ['lead-earned', 'five-knives'])
   assert.ok(codes.includes('monstress-convention-ending-five-knives'))
   assert.ok(!codes.includes('monstress-convention-all-endings'))
   assert.ok(!codes.includes('monstress-convention-both-endings'))
   assert.ok(!codes.includes('monstress-convention-full-file'))
+  // With both Chapter One filings already pinned, the beach is the third
+  // front page; Both Sides belongs to Chapter One alone.
+  const all = achievementsFor(before, p.state, [...MONSTRIQUE_ENDINGS])
+  assert.ok(all.includes('monstress-convention-all-endings'))
+  assert.ok(!all.includes('monstress-convention-both-endings'))
   assert.ok(restoreCase(JSON.parse(JSON.stringify(p.state))))
 }
 

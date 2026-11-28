@@ -22,7 +22,6 @@ export type MonstriqueMood =
   | 'city'
   | 'convention'
   | 'ending-lead'
-  | 'ending-reckless'
   | 'beach'
   | 'lab'
 
@@ -86,13 +85,7 @@ export function monstriqueMoodFor(
   onStage: boolean,
 ): MonstriqueMood {
   if (!state || !onStage) return 'title'
-  if (
-    state.ending === 'lead-earned' ||
-    state.ending === 'fifth-hexblade' ||
-    state.ending === 'five-knives'
-  )
-    return 'ending-lead'
-  if (state.ending === 'reckless') return 'ending-reckless'
+  if (state.ending) return 'ending-lead'
   if (state.room === 'odette-room') return 'crime'
   if (state.room === 'city-map') return 'city'
   if (state.room === 'convention-center') return 'convention'
@@ -252,22 +245,6 @@ export const MONSTRIQUE_THEMES: Record<MonstriqueMood, MonstriqueTheme> = {
     energy: 0.6,
     rain: 0,
     brushes: true,
-  },
-  'ending-reckless': {
-    bpm: 84,
-    chords: [
-      [52, 55, 58],
-      [51, 54, 57],
-      [50, 53, 56],
-      [49, 52, 55],
-    ],
-    lead: [67, R, 66, R, 65, R, 64, R, R, R, R, R, R, R, R, R],
-    bass: [40, R, 39, R, 38, R, 37, R, 36, R, R, R, 36, R, R, R],
-    leadWave: 'sawtooth',
-    padWave: 'triangle',
-    energy: 0.5,
-    rain: 0.3,
-    brushes: false,
   },
   beach: {
     bpm: 150,

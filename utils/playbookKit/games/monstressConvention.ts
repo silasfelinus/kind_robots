@@ -119,21 +119,6 @@ export const MONSTRESS_CONVENTION: PlaybookKitSpec = {
       },
     },
     {
-      id: 'reckless',
-      title: 'A Headline Too Early',
-      tone: 'dark',
-      summary:
-        'An unverified headline hurts people before the true case can be solved.',
-      hint: 'Both ghost accounts are essential, but neither alone proves a culprit.',
-      about: ['iris', 'nico'],
-      art: {
-        brief:
-          'A hasty tabloid blog headline on motel computer, Iris concerned, Norb recoiling in dismay, noir retro game',
-        src: '/monstress-convention/endings/reckless.webp',
-        alt: 'Norb hunches at a glowing motel computer while Iris covers her mouth and an angry crowd with flashlights gathers outside the rainy window.',
-      },
-    },
-    {
       id: 'fifth-hexblade',
       title: 'The Fifth Hexblade',
       tone: 'secret',

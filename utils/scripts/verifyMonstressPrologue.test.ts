@@ -100,8 +100,19 @@ function run(
     s = move(s, 'balcony')
   }
   s = move(s, 'investigators-room')
+  if (!careful) {
+    // Filing early is refused with what is missing and changes nothing.
+    const early = performAction(s, { verb: 'use', target: 'desk' })
+    assert.equal(early.changed, false)
+    assert.equal(early.state, s)
+    assert.match(
+      early.line,
+      /^Norb: .*We still need the clock and Gavin’s alibi\./,
+    )
+    return s
+  }
   s = act(s, 'use', 'desk')
-  if (careful) {
+  {
     assert.equal(s.ending, null)
     assert.ok(s.flags.includes('city-lead'))
     s = move(s, 'balcony')
@@ -112,8 +123,6 @@ function run(
     s = move(s, 'convention-center')
     s = act(s, 'photograph', 'idol-poster')
     assert.equal(s.ending, 'lead-earned')
-  } else {
-    assert.equal(s.ending, 'reckless')
   }
   return s
 }
@@ -137,7 +146,7 @@ for (const entrance of ['marta', 'neighbor'] as const) {
       assert.equal(restoreCase({ ...s, version: 1 }), null)
       assert.equal(restoreCase({ ...s, room: '__proto__' }), null)
       assert.equal(restoreCase({ ...s, flags: ['valid', 42] }), null)
-      assert.equal(switchInvestigator(s).changed, false)
+      assert.equal(switchInvestigator(s).changed, !careful)
     }
   }
 }

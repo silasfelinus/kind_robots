@@ -171,18 +171,6 @@ export const MONSTRESS_CONVENTION_ACHIEVEMENTS: GameAchievementDef[] = [
   },
   {
     game: 'monstress-convention',
-    key: 'ending-reckless',
-    tier: 1,
-    label: 'A Headline Too Early',
-    message: 'You went to press too soon. The ghosts are not impressed.',
-    tooltip: 'In MONSTRIQUE, publish before the evidence is in.',
-    subtleHint: 'Deadlines are tempting.',
-    icon: 'kind-icon:megaphone',
-    rule: { kind: 'event' },
-    artPrompt: `A newsboy waving a smudged early edition outside the neon motel while a reporter facepalms beside a payphone and two exasperated ghosts fold their arms in the rain. ${STYLE}`,
-  },
-  {
-    game: 'monstress-convention',
     key: 'full-file',
     tier: 3,
     label: 'Every Point',
@@ -199,9 +187,11 @@ export const MONSTRESS_CONVENTION_ACHIEVEMENTS: GameAchievementDef[] = [
     key: 'both-endings',
     tier: 3,
     label: 'Both Sides of the Story',
-    message: 'You have seen the case end two different ways.',
-    tooltip: 'In MONSTRIQUE, reach two different endings.',
-    subtleHint: 'Try the patient route and the impatient one.',
+    message:
+      'You have filed Chapter One both ways: the lead and the full file.',
+    tooltip:
+      'In MONSTRIQUE, file Chapter One both ways: the convention lead and the full file.',
+    subtleHint: 'File it fast once, then count what is missing downstairs.',
     icon: 'kind-icon:book-open',
     rule: { kind: 'event' },
     artPrompt: `Two newspaper front pages side by side on a motel desk, one triumphant and one embarrassing, a reporter between them shrugging with a coffee cup as two ghosts peer at each headline from opposite sides. ${STYLE}`,
@@ -225,9 +215,11 @@ export const MONSTRESS_CONVENTION_ACHIEVEMENTS: GameAchievementDef[] = [
     key: 'all-endings',
     tier: 3,
     label: 'Three Front Pages',
-    message: 'Every ending of Chapter One is pinned in your scrapbook.',
-    tooltip: 'In MONSTRIQUE, reach all three endings of Chapter One.',
-    subtleHint: 'Rush it once, file it once, then file it in full.',
+    message: 'Every front page MONSTRIQUE prints is pinned in your scrapbook.',
+    tooltip:
+      'In MONSTRIQUE, reach all three endings: both Chapter One filings and Chapter Two.',
+    subtleHint:
+      'File the lead, file it in full, then follow the knife to the beach.',
     icon: 'kind-icon:news',
     rule: { kind: 'event' },
     artPrompt: `Three newspaper front pages fanned out on a motel bedspread, one smouldering, one triumphant and one pinned with red string, a reporter in a trench coat stacking them proudly while two ghosts read over her shoulders. ${STYLE}`,

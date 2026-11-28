@@ -408,19 +408,17 @@
           </header>
           <div class="kr-scroll min-h-0 flex-1 overflow-y-auto p-3">
             <template v-if="drawer === 'case'">
-              <template v-if="retraction">
-                <h3 class="mc-eyebrow" data-testid="monstrique-retraction">
-                  RETRACTION · {{ retraction.done }}/{{
-                    retraction.facts.length
-                  }}
-                  · FILE AT THE DESK IN 207
+              <template v-if="filing">
+                <h3 class="mc-eyebrow" data-testid="monstrique-filing">
+                  TO FILE · {{ filing.done }}/{{ filing.facts.length }} · THE
+                  DESK IN 207
                 </h3>
                 <ul class="mc-note-list mb-4">
                   <li
-                    v-for="fact in retraction.facts"
+                    v-for="fact in filing.facts"
                     :key="fact.key"
                     :class="{ 'is-found': fact.found }"
-                    data-testid="monstrique-retraction-fact"
+                    data-testid="monstrique-filing-fact"
                   >
                     <Icon
                       :name="
@@ -748,15 +746,6 @@
             >
               CHAPTER TWO: BEACH HEX
             </button>
-            <button
-              v-if="canRetract"
-              class="mc-action-primary"
-              type="button"
-              data-testid="monstrique-print-retraction"
-              @click="printRetraction"
-            >
-              PRINT A RETRACTION
-            </button>
             <button class="mc-action-primary" type="button" @click="begin">
               NEW CASE
             </button>
@@ -807,10 +796,10 @@ import {
   GRACES,
   HOTEL_ROOMS,
   ITEMS,
-  RETRACTION_FACTS,
   TOPICS,
   missingFacts,
-  retractionOpen,
+  filingOpen,
+  FILING_FACTS,
   topicChips,
   topicExhausted,
   type CaseAction,
@@ -887,16 +876,11 @@ const canContinue = computed(
     !!story.value.state.ending &&
     CHAPTER_TWO_OPENERS.includes(story.value.state.ending),
 )
-const canRetract = computed(
-  () =>
-    chapterOf(story.value.state) === 1 &&
-    story.value.state.ending === 'reckless',
-)
-const retraction = computed(() => {
+const filing = computed(() => {
   const state = story.value.state
-  if (!retractionOpen(state)) return null
+  if (!filingOpen(state)) return null
   const missing = new Set(missingFacts(state).map((fact) => fact.key))
-  const facts = RETRACTION_FACTS.map((fact) => ({
+  const facts = FILING_FACTS.map((fact) => ({
     ...fact,
     found: !missing.has(fact.key),
   }))
@@ -1262,16 +1246,6 @@ function begin(): void {
   walkMs.value = 0
   iris.value = entryPoint(story.value.state.room)
   screen.value = 'intro'
-}
-
-function printRetraction(): void {
-  story.value.printRetraction()
-  selected.value = null
-  held.value = null
-  stopWalking()
-  walkMs.value = 0
-  iris.value = entryPoint(story.value.state.room)
-  drawer.value = 'case'
 }
 
 function continueChapter(): void {

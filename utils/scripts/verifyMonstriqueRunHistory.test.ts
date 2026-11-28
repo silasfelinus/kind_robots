@@ -20,6 +20,7 @@ import {
 } from '../monstressConvention/edition'
 import {
   CASE_ENDINGS,
+  CHAPTER_ONE_ENDINGS,
   FIFTH_HEXBLADE_CLUES,
   availableTopics,
   maxScore,
@@ -65,15 +66,13 @@ const editions: MonstriqueAudience[] = ['general', 'mature']
 
 // --- 1. The third ending ----------------------------------------------------
 
-assert.deepEqual(
-  [...CASE_ENDINGS].filter((ending) => ending !== 'five-knives').sort(),
-  [...MONSTRIQUE_ENDINGS].sort(),
-)
+assert.deepEqual([...CASE_ENDINGS].sort(), [...MONSTRIQUE_ENDINGS].sort())
+assert.ok(!(CASE_ENDINGS as readonly string[]).includes('reckless'))
 for (const spec of [MONSTRESS_CONVENTION, MONSTRIQUE_GENERAL_SPEC])
   assert.deepEqual(
     spec.endings.map((ending) => ending.id).sort(),
     [...CASE_ENDINGS].sort(),
-    spec.id + ' lists all three endings',
+    spec.id + ' lists all three endings, every one a filed story',
   )
 const hexblade = MONSTRIQUE_GENERAL_SPEC.endings.find(
   (ending) => ending.id === 'fifth-hexblade',
@@ -175,7 +174,8 @@ function followTheBucket(p: ReturnType<typeof player>): void {
 }
 
 for (const edition of editions) {
-  // The impatient route: both ghosts heard, filed without the knife.
+  // The impatient route: both ghosts heard, the desk refuses to file
+  // without the knife and changes nothing.
   const rushed = player(edition)
   rushed.go('front-office')
   rushed.act('look', 'guest-ledger')
@@ -186,8 +186,15 @@ for (const edition of editions) {
   rushed.act('talk', 'violet-ghost')
   rushed.act('ask', 'violet-ghost', { topic: 'violet-witness' })
   rushed.go('investigators-room')
-  rushed.act('use', 'desk')
-  assert.equal(rushed.state.ending, 'reckless', edition)
+  const early = actionForAudience(
+    rushed.state,
+    { verb: 'use', target: 'desk' },
+    edition,
+  )
+  assert.equal(early.changed, false, edition + ' filing early is refused')
+  assert.equal(early.state, rushed.state)
+  assert.equal(early.state.ending, null)
+  assert.match(early.line, /the knife on film/)
 
   // The convention lead without the bucket trail.
   const lead = player(edition)
@@ -396,11 +403,10 @@ for (const edition of editions) {
     )
     for (const ending of partial.endings) reached.add(ending)
   }
-  // Without the knife photo, the desk only ever publishes too early.
+  // Without the knife photo, the desk never files at all: no ending.
   visited.clear()
   const knifeless = closure(newCase(1), edition, ['knife-photo'])
-  assert.deepEqual([...knifeless.endings], ['reckless'], edition + ' no knife')
-  reached.add('reckless')
+  assert.deepEqual([...knifeless.endings], [], edition + ' no knife')
   for (let walk = 1; walk <= 24; walk++) {
     const roll = random(walk * 7919)
     let state = newCase(walk)
@@ -424,8 +430,13 @@ for (const edition of editions) {
   }
   // Chapter Two's ending has its own graph search in
   // verifyMonstriqueChapter2.test.ts.
-  for (const ending of MONSTRIQUE_ENDINGS)
+  for (const ending of CHAPTER_ONE_ENDINGS)
     assert.ok(reached.has(ending), edition + ' graph reaches ' + ending)
+  assert.deepEqual(
+    [...reached].sort(),
+    [...CHAPTER_ONE_ENDINGS].sort(),
+    edition + ': Chapter One only ever files a story',
+  )
 }
 
 // --- 2. Case files ----------------------------------------------------------

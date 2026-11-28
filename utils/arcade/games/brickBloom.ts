@@ -1092,7 +1092,8 @@ class BrickBloom implements ArcadeGameInstance {
   }
 
   get menuOpen(): boolean {
-    return !!(this.bench || this.offer || this.credits || this.tourMenu || (this.duel && this.duel.result !== null))
+    if (this.duel) return this.duel.result !== null
+    return !!(this.bench || this.offer || this.credits || this.tourMenu)
   }
 
   get scoreBoard(): string | null | undefined {

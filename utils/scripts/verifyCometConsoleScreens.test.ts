@@ -396,7 +396,10 @@ assert.ok(screens.includes('data-testid="academy-reset-confirm"'))
 assert.ok(screens.includes('store.accuse(id)'))
 assert.ok(screens.includes('store.importSave(importCode.value)'))
 assert.ok(store.includes('SETTINGS_KEY') && store.includes('DOSSIER_KEY'))
-assert.ok(page.includes('store.settings.art ? academyStageArt(run.value)'))
+assert.ok(
+  /store\.settings\.art\s*\?\s*\(?academyStageArt\(run\.value\)/.test(page),
+  'stage art stays behind the art setting',
+)
 
 // Regression: a watcher read currentSignature before its declaration, which
 // threw during setup and blanked the whole New Game screen.

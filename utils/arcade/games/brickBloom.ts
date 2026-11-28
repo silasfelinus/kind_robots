@@ -1644,7 +1644,8 @@ class BrickBloom implements ArcadeGameInstance {
     if (this.stung > 0) this.stung--
     if (this.duo > 0) this.duo--
     if (this.vent && --this.vent.ticks <= 0) this.vent = null
-    const partner = this.seats === 2 ? (players?.[1] ?? emptyInput()) : undefined
+    const partner =
+      this.seats === 2 ? (players?.[1] ?? emptyInput()) : undefined
     this.movePaddle(controls)
     if (partner) this.movePaddle(partner, 1)
     this.duoX += (this.paddleX - this.duoX) * 0.15
@@ -1733,8 +1734,7 @@ class BrickBloom implements ArcadeGameInstance {
           this.sound.play('warn')
         }
         // The paddle rolls right over it: bonk.
-        if (this.paddleAt(t.x, TUMBLE_R) !== null)
-          this.bonkTumbleweed()
+        if (this.paddleAt(t.x, TUMBLE_R) !== null) this.bonkTumbleweed()
       }
     }
     if (this.beetle) stepBeetle(this.beetle)
@@ -1777,7 +1777,12 @@ class BrickBloom implements ArcadeGameInstance {
     }
     const half = this.paddleW / 2
     this.ghosts = this.ghosts.filter((gh) =>
-      stepGhost(gh, this.paddlePosition(this.paddleAt(gh.x, 0) ?? 0), half, PADDLE_Y),
+      stepGhost(
+        gh,
+        this.paddlePosition(this.paddleAt(gh.x, 0) ?? 0),
+        half,
+        PADDLE_Y,
+      ),
     )
   }
 
@@ -1918,7 +1923,11 @@ class BrickBloom implements ArcadeGameInstance {
         continue
       }
       const seat = this.paddleAt(s.x, SHOT_R)
-      if (seat === null || s.y + SHOT_R < PADDLE_Y || s.y - SHOT_R > PADDLE_Y + PADDLE_H)
+      if (
+        seat === null ||
+        s.y + SHOT_R < PADDLE_Y ||
+        s.y - SHOT_R > PADDLE_Y + PADDLE_H
+      )
         continue
       boss.shots = boss.shots.filter((o) => o !== s)
       this.shotOnPaddle(s, seat)
@@ -1952,7 +1961,10 @@ class BrickBloom implements ArcadeGameInstance {
       this.sound.play('pickup')
       return
     }
-    if (s.kind === 'clod' && Math.abs(this.paddleVelocity(seat)) >= SWAT_SPEED) {
+    if (
+      s.kind === 'clod' &&
+      Math.abs(this.paddleVelocity(seat)) >= SWAT_SPEED
+    ) {
       this.addScore(150, s.x, PADDLE_Y - 10)
       this.float({ x: s.x, y: PADDLE_Y - 18, text: 'SWAT!', life: 30 })
       this.burst(s.x, PADDLE_Y - 4, 8, RAMPS.earth[3])
@@ -2253,7 +2265,10 @@ class BrickBloom implements ArcadeGameInstance {
     const push = this.muddy ? 0.9 : touch ? 3.8 : 2.2
     const top = this.muddy ? 2.2 : touch ? 10 : 5
     // A little momentum: quick to start, quick to stop.
-    const velocity = Math.max(-top, Math.min(top, dir ? v * 0.6 + dir * push : v * 0.4))
+    const velocity = Math.max(
+      -top,
+      Math.min(top, dir ? v * 0.6 + dir * push : v * 0.4),
+    )
     const half = this.paddleW / 2
     const position = Math.max(LEFT + half, Math.min(RIGHT - half, x + velocity))
     if (seat === 0) {
@@ -2707,14 +2722,23 @@ class BrickBloom implements ArcadeGameInstance {
     if (ball.vy <= 0) return
 
     const seat = this.paddleAt(ball.x, BALL_R)
-    if (seat === null || ball.y + BALL_R < PADDLE_Y || ball.y - BALL_R > PADDLE_Y + PADDLE_H)
+    if (
+      seat === null ||
+      ball.y + BALL_R < PADDLE_Y ||
+      ball.y - BALL_R > PADDLE_Y + PADDLE_H
+    )
       return
     const half = this.paddleW / 2
     const x = this.paddlePosition(seat)
     const velocity = this.paddleVelocity(seat)
     const offset = Math.max(-1, Math.min(1, (ball.x - x) / half))
     // A pass to the other human keeps the existing chain going; a repeat hit cashes it in.
-    if (this.seats === 2 && ball.lastPaddle !== undefined && ball.lastPaddle !== seat && this.chain > 0) {
+    if (
+      this.seats === 2 &&
+      ball.lastPaddle !== undefined &&
+      ball.lastPaddle !== seat &&
+      this.chain > 0
+    ) {
       this.chain++
       this.bestChain = Math.max(this.bestChain, this.chain)
       this.float({ x: ball.x, y: PADDLE_Y - 24, text: 'CHAIN PASS!', life: 44 })
@@ -2914,7 +2938,11 @@ class BrickBloom implements ArcadeGameInstance {
     for (const d of this.drops) {
       d.y += 1.1
       const seat = this.paddleAt(d.x, 5)
-      if (seat !== null && d.y > PADDLE_Y - 4 && d.y < PADDLE_Y + PADDLE_H + 4) {
+      if (
+        seat !== null &&
+        d.y > PADDLE_Y - 4 &&
+        d.y < PADDLE_Y + PADDLE_H + 4
+      ) {
         d.y = H + 99
         this.power(d.kind, seat)
       }
@@ -4212,10 +4240,13 @@ class BrickBloom implements ArcadeGameInstance {
     const frames = seat === 1 || this.sticky > 0 ? set.leaf : set.sky
     const blink = this.tick % 150 < 7 ? 1 : 0
     drawSprite(g, frames[blink], x - 1, PADDLE_Y - 1, { anchor: 'topleft' })
-    if (this.sticky > 0)
-      glow(g, center, PADDLE_Y, w / 2, RAMPS.leaf[3], 0.2)
+    if (this.sticky > 0) glow(g, center, PADDLE_Y, w / 2, RAMPS.leaf[3], 0.2)
     if (this.seats === 2)
-      drawText(g, seat === 0 ? 'P1' : 'P2', center, PADDLE_Y - 10, { align: 'center', color: seat === 0 ? RAMPS.sky[4] : RAMPS.leaf[4], outline: INK })
+      drawText(g, seat === 0 ? 'P1' : 'P2', center, PADDLE_Y - 10, {
+        align: 'center',
+        color: seat === 0 ? RAMPS.sky[4] : RAMPS.leaf[4],
+        outline: INK,
+      })
   }
 
   private renderBall(g: CanvasRenderingContext2D, ball: Ball) {

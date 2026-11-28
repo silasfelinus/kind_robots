@@ -985,7 +985,13 @@ console.log(
     updateBalls(input: InputFrame, partner?: InputFrame): void
     update(input: InputFrame, players?: InputFrame[]): void
   }
-  const coop = brickBloom.create({ rng: mulberry32(17), sound: { play: () => {} }, demo: false, hiScore: 0, players: 2 }) as unknown as CoOp
+  const coop = brickBloom.create({
+    rng: mulberry32(17),
+    sound: { play: () => {} },
+    demo: false,
+    hiScore: 0,
+    players: 2,
+  }) as unknown as CoOp
   const sky = coop.paddleX
   const leaf = coop.partnerX
   const left = emptyInput()
@@ -993,7 +999,10 @@ console.log(
   left.held.left = true
   right.held.right = true
   coop.update(left, [left, right])
-  assert.ok(coop.paddleX < sky && coop.partnerX > leaf, 'independent player frames')
+  assert.ok(
+    coop.paddleX < sky && coop.partnerX > leaf,
+    'independent player frames',
+  )
   const b = ball(coop.paddleX, 295, 0, 3) as Ball & { lastPaddle?: 0 | 1 }
   coop.hitPaddle(b)
   assert.equal(b.lastPaddle, 0)
@@ -1016,6 +1025,12 @@ console.log(
   assert.notEqual(b.stuck, null, 'sky cannot launch a ball held by leaf')
   coop.updateBalls(emptyInput(), launch)
   assert.equal(b.stuck, null)
-  const demo = brickBloom.create({ rng: mulberry32(17), sound: { play: () => {} }, demo: true, hiScore: 0, players: 2 }) as unknown as CoOp
+  const demo = brickBloom.create({
+    rng: mulberry32(17),
+    sound: { play: () => {} },
+    demo: true,
+    hiScore: 0,
+    players: 2,
+  }) as unknown as CoOp
   assert.equal(demo.seats, 1)
 }

@@ -9,6 +9,7 @@ import {
   type PersonalMemory,
 } from '../cometAcademy/personalQuests'
 import assert from 'node:assert/strict'
+import { PATROL_ART_RECEIPTS, patrolArtReceipt } from '../cometAcademy/patrolArtReceipts'
 import { PROM_ART_PROMPTS } from '../cometAcademy/artPrompts'
 import { CAST_LOOKS, TEAM_LOOKS } from '../cometAcademy/castLooks'
 import { promArt } from '../cometAcademy/artManifest'
@@ -3942,3 +3943,16 @@ assert.ok(page.includes('v-for="person in socialRoster"'))
 console.log(
   'Prom of Doom opening, earned personas, yearbook and thirty-day gameplay: OK',
 )
+
+ 
+// Existing verified Krea 2 plates, not public assets: all thirty later cases.
+const privatePatrolIds = ["frog-serum","mirror-court","stolen-hour","ghost-ticket","borrowed-faces","rail-heart","granny-shuttle","tomorrow-tide","pearl-pact","halo-contract","hospital-saint","lightning-election","detention-moon","promise-stairs","mascot-uprising","future-graduates","rail-orchestra","shadow-inspector","double-lighthouse","colossal-ring","cloud-zoo","shadow-court","ambulance-detour","shield-auction","ferris","blackout","quarry","rally","refinery","vault"]
+assert.equal(Object.keys(PATROL_ART_RECEIPTS).length, 30)
+assert.equal(new Set(Object.values(PATROL_ART_RECEIPTS).map((receipt) => receipt.artImageId)).size, 30)
+for (const id of privatePatrolIds) {
+  const receipt = patrolArtReceipt(id)
+  assert.ok(receipt && receipt.artJobId > 0 && receipt.artImageId > 0, id)
+}
+assert.equal(patrolArtReceipt('monorail'), null)
+assert.equal(patrolArtReceipt('__proto__'), null)
+assert.equal(patrolArtReceipt('missing-case'), null)

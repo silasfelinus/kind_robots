@@ -16,6 +16,9 @@ import {
 } from '../everyVillainTactics/studio'
 import {
   cinderPlan,
+  jingleReachBonus,
+  jingleRelayAt,
+  silenceJingleRelay,
   mistakePlan,
   errorBurstContains,
   eraseErrorCalculation,
@@ -46,6 +49,7 @@ assert.deepEqual(
     'drytap-octopi',
     'ninety-seconders',
     'mistake-makers',
+    'jinglejacks',
     'quarry-lieutenant',
   ],
 )
@@ -588,6 +592,37 @@ const { checksum: _error, ...forgedErrorPayload } = forgedError
 forgedError.checksum = saveChecksum(forgedErrorPayload)
 assert.equal(loadSave(serializeSave(forgedError)).ok, false)
 
+const jingleStage = clonePreset('college-quad')
+jingleStage.encounter = 'jinglejacks'
+assert.deepEqual(stageProblems(jingleStage), [])
+const jingle = trainingState(33, jingleStage, { lead: 'magic-fire' })
+const chorus = jingle.units.find((u) => u.team === 'rival' && !u.henchmanType)!
+const singers = jingle.units.filter((u) => u.henchmanType === 'jingle')
+assert.equal(chorus.identity, 'accident-social')
+assert.equal(singers.length, 2)
+assert.equal(singers[0]!.henchmanName, 'Sponsor Moth')
+assert.ok(singers.every((u) => u.hp === 1 && u.maxHp === 1))
+Object.assign(chorus, { x: 2, y: 0 })
+Object.assign(singers[0]!, { x: 3, y: 0 })
+Object.assign(singers[1]!, { x: 4, y: 0 })
+assert.equal(jingleReachBonus(jingle, chorus), 2)
+assert.ok(jingleRelayAt(jingle, singers[1]!))
+singers[1]!.x = 5
+assert.equal(jingleReachBonus(jingle, chorus), 0)
+singers[1]!.x = 4
+singers[1]!.hp = 0
+assert.equal(jingleReachBonus(jingle, chorus), 0)
+singers[1]!.hp = 1
+const jingleHero = jingle.units.find((u) => u.id === 'backdraft')!
+Object.assign(jingleHero, { x: 3, y: 1 })
+jingle.selected = jingleHero.id
+const jingleAp = jingleHero.ap
+assert.ok(silenceJingleRelay(jingle))
+assert.equal(jingleHero.ap, jingleAp - 1)
+assert.equal(jingleReachBonus(jingle, chorus), 0)
+assert.equal(silenceJingleRelay(jingle), false)
+jingle.turn++
+assert.equal(jingleReachBonus(jingle, chorus), 2)
 const page = readFileSync(
   new URL('../../pages/admin/every-villain-tactics.vue', import.meta.url),
   'utf8',
@@ -601,6 +636,8 @@ assert.match(page, /data-testid="tactics-countdown-warning"/)
 assert.match(page, /data-testid="tactics-countdown-counter"/)
 assert.match(page, /data-testid="tactics-error-warning"/)
 assert.match(page, /data-testid="tactics-error-counter"/)
+assert.match(page, /data-testid="tactics-jingle-relay"/)
+assert.match(page, /data-testid="tactics-jingle-counter"/)
 assert.match(page, /data-testid="studio-encounter-select"/)
 console.log(
   'Every Villain lackeys: teleporting Wombat Ronin exits and jams, wind-up Licensed Legends swarm and seals, one-hit SPECIES crews, saves and studio line-ups verified.',

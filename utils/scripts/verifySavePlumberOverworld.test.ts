@@ -491,9 +491,34 @@ press(game, 'a')
 press(game, 'a')
 useHouseDoor(game, 0, 'right')
 useHouseDoor(game, 1, 'left')
+assert.equal(game.stormPanelOpen, false)
+assert.equal(game.solidAt(63, 17), SOLID_BLOCK)
+input.held.up = true
+for (let i = 0; i < 90 && game.hero.y + 20 > 18 * TILE; i++)
+  game.update(input)
+input.held.up = false
+assert.ok(game.hero.y + 20 <= 18 * TILE, 'climb the attic ladder')
+for (let i = 0; i < 40 && game.power !== 'bottled-storm'; i++) {
+  input.held.right = true
+  game.update(input)
+}
+input.held.right = false
+assert.equal(game.power, 'bottled-storm')
+assert.equal(game.stormPanelOpen, false)
+input.pressed.x = true
+game.update(input)
+input.pressed.x = false
+for (let i = 0; i < 60 && !game.stormPanelOpen; i++) game.update(input)
+assert.equal(game.stormPanelOpen, true, 'storm opens the wallpaper panel')
+assert.equal(game.solidAt(63, 17), 0)
 const houseSecret = game.secretGoal!
-game.hero = { x: houseSecret.x, y: houseSecret.y - 20, vx: 0, vy: 0 }
-game.ground = true
+for (let i = 0; i < 120 && Math.abs(game.hero.x - houseSecret.x) > 4; i++) {
+  input.held.right = game.hero.x < houseSecret.x
+  input.held.left = game.hero.x > houseSecret.x
+  game.update(input)
+}
+input.held.left = input.held.right = false
+assert.ok(Math.abs(game.hero.x - houseSecret.x) <= 4)
 press(game, 'down')
 assert.equal(game.mode, 'clear')
 for (let i = 0; i < 200 && game.modeTimer; i++) game.update(input)

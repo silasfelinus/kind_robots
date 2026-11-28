@@ -80,6 +80,7 @@ export type StageDef = {
   name: string
   rows: string[]
   secretExit?: { col: number; row: number }
+  stormPanel?: { col: number; top: number; bottom: number }
   gurgleBarrel?: { col: number; row: number }
   gearPress?: { period: number; open: number }
   wildwater?: WildwaterDef
@@ -1311,7 +1312,8 @@ export const DRIP_PARLOUR: StageDef = {
     steps: [],
     ceilingLoop: true,
   },
-  secretExit: { col: 64, row: 17 },
+  secretExit: { col: 66, row: 17 },
+  stormPanel: { col: 63, top: 16, bottom: 17 },
   rows: Array.from({ length: 24 }, (_, row) => {
     const line: string[] = Array.from({ length: 72 }, (_, col) => {
       if (row >= HUSH_FLOOR_ROW || row === 7) return 'B'
@@ -1327,7 +1329,10 @@ export const DRIP_PARLOUR: StageDef = {
       line[36] = 'K'
     }
     if (row === HUSH_CEILING_ROW) line[16] = 'B'
-    if (row === 18) for (let col = 62; col <= 66; col++) line[col] = '='
+    if (row >= 18 && row <= 20) line[60] = '|'
+    if (row === 18) for (let col = 61; col <= 68; col++) line[col] = '='
+    if (row === 17) line[61] = '2'
+    if (row === 16 || row === 17) line[63] = 'B'
     return line.join('')
   }),
 }

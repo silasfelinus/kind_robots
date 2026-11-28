@@ -439,6 +439,7 @@ class RibbonRiders implements ArcadeGameInstance {
   private sound: ArcadeGameOptions['sound']
   private demo: boolean
   private hiScore: number
+  private seats: number
 
   private tick = 0
   /** Ticks this round has been rolling (the beat counts from here). */
@@ -519,6 +520,9 @@ class RibbonRiders implements ArcadeGameInstance {
     this.sound = options.sound
     this.demo = options.demo
     this.hiScore = options.hiScore
+    this.seats = this.demo
+      ? 1
+      : Math.max(1, Math.min(RIDER_IDS, Math.floor(options.players ?? 1)))
     const stored = this.demo ? null : readFestivalSave(options.resume)
     if (stored) {
       this.savePoint = stored
@@ -555,7 +559,7 @@ class RibbonRiders implements ArcadeGameInstance {
   }
 
   private get player(): Bike {
-    return this.bikes[0]!
+    return this.riders.find((b) => b.alive) ?? this.bikes[0]!
   }
 
   private get riders(): Bike[] {
@@ -600,7 +604,9 @@ class RibbonRiders implements ArcadeGameInstance {
     this.node = a
     if (this.encore) a = encoreArena(a)
     this.setupArena(a, a.tier, [...a.crew])
-    if (this.kit.snip) this.player.snips = Math.max(1, this.player.snips)
+    if (this.kit.snip) {
+      for (const rider of this.riders) rider.snips = Math.max(1, rider.snips)
+    }
     this.timeLeft = a.limit ?? 0
     this.escortHits = 0
     this.escortLastX = 4
@@ -665,13 +671,18 @@ class RibbonRiders implements ArcadeGameInstance {
     this.shrinkTimer = this.shrinkEvery()
     this.freeze = 0
     this.roundTicks = 0
-    const old = this.bikes[0]
-    const rider = newBike(1, 0, null, RIDER_SPAWNS[0]!, SEAT_COLOURS[0]!)
-    if (old) {
-      // A rider's kit is the rider's, not the round's: snips and chains ride on.
-      rider.snips = old.snips
-    }
-    this.bikes = [rider]
+    const old = this.riders
+    this.bikes = Array.from({ length: this.seats }, (_, seat) => {
+      const rider = newBike(
+        seat + 1,
+        seat,
+        null,
+        RIDER_SPAWNS[seat]!,
+        SEAT_COLOURS[seat]!,
+      )
+      rider.snips = old.find((b) => b.seat === seat)?.snips ?? 0
+      return rider
+    })
     const spawns = spec.rivalSpawns ?? RIVAL_SPAWNS
     let id = FIRST_RIVAL_ID
     crew.forEach((kind, i) => {
@@ -776,7 +787,16 @@ class RibbonRiders implements ArcadeGameInstance {
     return -1
   }
 
-  private blocked(x: number, y: number, lookahead = false): boolean {
+  private teammate(b: Bike, owner: number): boolean {
+    return b.seat >= 0 && owner > 0 && owner < FIRST_RIVAL_ID && owner !== b.id
+  }
+
+  private blocked(
+    x: number,
+    y: number,
+    lookahead = false,
+    rider?: Bike,
+  ): boolean {
     // Riders who can see the wall flashing keep clear of the next line in.
     const m =
       this.margin +
@@ -787,11 +807,14 @@ class RibbonRiders implements ArcadeGameInstance {
         : 0)
     if (!this.inside(x, y, m)) return true
     const i = idx(x, y)
-    return (
-      this.cells[i] !== 0 ||
-      this.terrainSolid(i, lookahead) ||
-      this.flareSourceAt(x, y) >= 0
-    )
+    if (this.terrainSolid(i, lookahead)) return true
+    if (rider && this.bikes.some((b) => b.alive && b.x === x && b.y === y))
+      return true
+    const owner = this.cells[i]!
+    if (owner)
+      return !rider || !this.teammate(rider, owner) || this.fill[i] !== 0
+    const flare = this.flareSourceAt(x, y)
+    return flare >= 0 && (!rider || !this.teammate(rider, this.cells[flare]!))
   }
 
   /** Blocked for a Snowplow: ribbons are no wall to it, but gifts, terrain and bikes are. */
@@ -866,7 +889,7 @@ class RibbonRiders implements ArcadeGameInstance {
 
   // --- update ------------------------------------------------------------------
 
-  update(input: InputFrame) {
+  update(input: InputFrame, players?: InputFrame[]) {
     this.tick++
     this.updateEffects()
     if (this.banner && --this.banner.ticks <= 0) this.banner = null
@@ -890,7 +913,13 @@ class RibbonRiders implements ArcadeGameInstance {
       }
       return
     }
-    this.steerRider(this.player, controls)
+    for (const rider of this.riders) {
+      if (!rider.alive) continue
+      this.steerRider(
+        rider,
+        rider.seat === 0 ? controls : (players?.[rider.seat] ?? blankFrame()),
+      )
+    }
     if (this.ready > 0) {
       this.ready--
       return
@@ -1122,7 +1151,9 @@ class RibbonRiders implements ArcadeGameInstance {
       }
       const [nx, ny] = n
       const plow = b.kind !== null && RIVALS[b.kind].plow === true
-      const stopped = plow ? this.plowBlocked(nx, ny) : this.blocked(nx, ny)
+      const stopped = plow
+        ? this.plowBlocked(nx, ny)
+        : this.blocked(nx, ny, false, b.seat >= 0 ? b : undefined)
       if (stopped && !this.snip(b, nx, ny)) {
         this.crash(b)
         continue
@@ -1148,7 +1179,7 @@ class RibbonRiders implements ArcadeGameInstance {
             (shift[0] === b.x && shift[1] === b.y) ||
             (plow
               ? this.plowBlocked(shift[0], shift[1])
-              : this.blocked(shift[0], shift[1]))
+              : this.blocked(shift[0], shift[1], false, b.seat >= 0 ? b : undefined))
           ) {
             this.crash(b)
             continue
@@ -1161,7 +1192,11 @@ class RibbonRiders implements ArcadeGameInstance {
       if (portal >= 0) {
         const x = portal % GRID
         const y = Math.floor(portal / GRID)
-        if (plow ? this.plowBlocked(x, y) : this.blocked(x, y)) {
+        if (
+          plow
+            ? this.plowBlocked(x, y)
+            : this.blocked(x, y, false, b.seat >= 0 ? b : undefined)
+        ) {
           this.crash(b)
           continue
         }
@@ -1533,7 +1568,7 @@ class RibbonRiders implements ArcadeGameInstance {
   }
 
   private wrapUp(b: Bike) {
-    const team = (owner: number) => owner === b.id
+    const team = (owner: number) => owner === b.id || this.teammate(b, owner)
     const normal = this.wrapLimit(b)
     // A Marshal's target may be taken by a bigger loop than anything else.
     const targets = new Set(this.marshal?.targets() ?? [])
@@ -1793,6 +1828,7 @@ class RibbonRiders implements ArcadeGameInstance {
     this.rings.push({ x: px, y: py, life: RING_TICKS, colour: ramp[3] })
     this.sound.play('boom')
     if (b.seat >= 0) {
+      if (this.riders.some((r) => r.alive)) return
       this.lives--
       this.dead = DEATH_TICKS
       this.sound.play('die')
@@ -1820,7 +1856,6 @@ class RibbonRiders implements ArcadeGameInstance {
       if (this.rivals.some((b) => b.alive && !this.harmless(b))) return
       return this.clearRound()
     }
-    const p = this.player
     switch (a.objective) {
       case 'last':
         if (this.rivals.some((b) => b.alive && !this.harmless(b))) return
@@ -1832,7 +1867,8 @@ class RibbonRiders implements ArcadeGameInstance {
         return
       case 'glowbug': {
         const target = a.glowbugs!.target
-        if (p.bugs >= target) return this.clearRound()
+        if (this.riders.reduce((sum, r) => sum + r.bugs, 0) >= target)
+          return this.clearRound()
         const winner = this.rivals.find((b) => b.bugs >= target)
         if (winner)
           this.fail(`${RIVALS[winner.kind!].name} WINS!`, 'RACE FOR THE BUGS')
@@ -1843,7 +1879,8 @@ class RibbonRiders implements ArcadeGameInstance {
         if (this.timeLeft === 0) this.fail('TIME UP!', 'TRACE THE OUTLINE')
         return
       case 'taglap': {
-        if (p.arch >= this.arches.length) return this.clearRound()
+        if (this.riders.some((r) => r.alive && r.arch >= this.arches.length))
+          return this.clearRound()
         const winner = this.rivals.find((b) => b.arch >= this.arches.length)
         if (winner)
           this.fail(`${RIVALS[winner.kind!].name} TAGS FIRST!`, 'RIDE FASTER')
@@ -1888,7 +1925,7 @@ class RibbonRiders implements ArcadeGameInstance {
 
   /** The objective is lost: it costs a rider, as a bump does. */
   private fail(text: string, sub: string) {
-    this.crash(this.player)
+    for (const rider of this.riders) this.crash(rider)
     if (this.lives > 0) this.banner = { text, sub, ticks: 90 }
   }
 
@@ -3504,7 +3541,6 @@ class RibbonRiders implements ArcadeGameInstance {
       const s = Math.ceil(t / 60)
       return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
     }
-    const p = this.player
     switch (a.objective) {
       case 'last':
         return `RIVALS ROLLING ${this.rivals.filter((b) => b.alive && !this.harmless(b)).length}`
@@ -3512,13 +3548,15 @@ class RibbonRiders implements ArcadeGameInstance {
         return `WRAPPED ${this.wrappedCount}/${this.crewSize()}   ${clock(this.timeLeft)}`
       case 'glowbug': {
         const best = Math.max(0, ...this.rivals.map((b) => b.bugs))
-        return `BUGS ${p.bugs}/${a.glowbugs!.target}   BEST RIVAL ${best}`
+        const total = this.riders.reduce((sum, r) => sum + r.bugs, 0)
+        return `BUGS ${total}/${a.glowbugs!.target}   BEST RIVAL ${best}`
       }
       case 'art':
         return `TRACED ${Math.floor(this.artShare() * 100)}%/${Math.round(a.art!.share * 100)}%   ${clock(this.timeLeft)}`
       case 'taglap': {
         const best = Math.max(0, ...this.rivals.map((b) => b.arch))
-        return `ARCH ${Math.min(p.arch + 1, this.arches.length)}/${this.arches.length}   CREW ${best}`
+        const arch = Math.max(0, ...this.riders.filter((r) => r.alive).map((r) => r.arch))
+        return `ARCH ${Math.min(arch + 1, this.arches.length)}/${this.arches.length}   CREW ${best}`
       }
       case 'escort':
         return `MOON ${this.escortColumn() - 5}/37  SAFE ${Math.max(0, a.escort!.health - this.escortHits)}/${a.escort!.health}`

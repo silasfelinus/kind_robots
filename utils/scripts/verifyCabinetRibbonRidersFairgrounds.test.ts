@@ -671,7 +671,7 @@ let kept: FestivalSave
 {
   const g = game({ select: true, seed: 11 })
   assert.equal(g.menu?.kind, 'title')
-  assert.deepEqual(g.titleChoices, ['new', 'versus', 'midway'])
+  assert.deepEqual(g.titleChoices, ['new', 'versus', 'marathon', 'midway'])
   press(g, 'a')
   assert.equal(g.menu?.kind, 'board', 'NEW FESTIVAL opens the board')
   assert.equal(g.save?.fair, 0, 'saved at the first fairground')
@@ -778,7 +778,7 @@ let kept: FestivalSave
 // --- resume: continue at the fairground the save holds -------------------------------------------
 {
   const g = game({ select: true, resume: kept })
-  assert.deepEqual(g.titleChoices, ['continue', 'new', 'versus', 'midway'])
+  assert.deepEqual(g.titleChoices, ['continue', 'new', 'versus', 'marathon', 'midway'])
   assert.deepEqual(g.save, kept, 'untouched until the rider chooses')
   press(g, 'a')
   assert.equal(g.fair, 1)

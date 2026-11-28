@@ -189,6 +189,15 @@
                     >INSURED</span
                   >
                   <span
+                    v-if="store.errorWarning(cell)"
+                    class="evt-error-stamp"
+                    data-testid="tactics-error-warning"
+                    aria-hidden="true"
+                    >{{
+                      store.errorWarning(cell) === 'center' ? 'ERASE' : 'ERROR'
+                    }}</span
+                  >
+                  <span
                     v-if="store.countdownWarning(cell)"
                     class="evt-countdown-stamp"
                     data-testid="tactics-countdown-warning"
@@ -811,6 +820,17 @@
             </button>
 
             <button
+              v-if="store.hasErrorWarning"
+              type="button"
+              class="evt-rescue"
+              data-testid="tactics-error-counter"
+              :disabled="!store.canEraseError"
+              @click="store.eraseCalculation()"
+            >
+              ERASE CALCULATION · 1 AP
+              <span>Stand on or beside the marked center.</span>
+            </button>
+            <button
               v-if="store.hasCountdownWarning"
               type="button"
               class="evt-rescue"
@@ -1305,6 +1325,14 @@
                 ONE-HIT CLAIM CLERKS · Ash Invoice stamps an INSURED tile that
                 ignites next enemy turn. Vacate the tile or disarm the clerk;
                 water prevents ignition.
+              </small>
+              <small
+                v-else-if="store.draft.encounter === 'mistake-makers'"
+                data-testid="studio-encounter"
+              >
+                ONE-HIT MISTAKE MAKERS · Dot Matrix marks a fixed cross. Leave
+                its footprint or erase the center for one AP before the error
+                burst deals one damage.
               </small>
               <small
                 v-else-if="store.draft.encounter === 'ninety-seconders'"
@@ -2615,6 +2643,16 @@ function baseCellDescription(cell: Cell) {
       (cell.y + 1) +
       (unit ? '. Occupied by ' + unitName(unit) + '.' : '.')
     )
+  if (store.errorWarning(cell))
+    return (
+      'ERROR ' +
+      (store.errorWarning(cell) === 'center' ? 'CENTER' : 'BURST') +
+      ', column ' +
+      (cell.x + 1) +
+      ', row ' +
+      (cell.y + 1) +
+      '. Leave the cross or erase its center for one AP before the next enemy turn.'
+    )
   if (store.countdownWarning(cell))
     return (
       'COUNTDOWN ' +
@@ -2883,6 +2921,7 @@ onBeforeUnmount(() => {
     transparent 70%
   );
 }
+.evt-error-stamp,
 .evt-countdown-stamp,
 .evt-drytap-stamp,
 .evt-hush-stamp,
@@ -2898,6 +2937,13 @@ onBeforeUnmount(() => {
   font-weight: 900;
   text-align: center;
   pointer-events: none;
+}
+.evt-error-stamp {
+  background: #8735b2;
+  color: #fff;
+}
+.evt-tile.error-warning {
+  outline: 2px dotted #df8dff;
 }
 .evt-countdown-stamp {
   background: #f3be45;

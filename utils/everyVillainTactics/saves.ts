@@ -290,6 +290,7 @@ const MUTABLE = new Set<string>([
   'burrowTarget',
   'cinderTarget',
   'hushTarget',
+  'errorTarget',
   'countdownMid',
   'countdownFinish',
   'drytapTarget',
@@ -697,6 +698,17 @@ function validateSave(save: EvtSave, migrated: boolean): LoadResult {
           )))
     )
       return reject(unit.id + ' vacuum corridor is invalid.')
+    if (
+      unit.errorTarget !== undefined &&
+      (unit.henchmanType !== 'mistake' ||
+        (unit.errorTarget !== null &&
+          !(
+            Number.isInteger(unit.errorTarget.x) &&
+            Number.isInteger(unit.errorTarget.y) &&
+            inside(state.map, unit.errorTarget)
+          )))
+    )
+      return reject(unit.id + ' error calculation is invalid.')
     if (
       (unit.countdownMid !== undefined || unit.countdownFinish !== undefined) &&
       (unit.henchmanType !== 'countdown' ||

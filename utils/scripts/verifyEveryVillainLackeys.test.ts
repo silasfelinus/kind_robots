@@ -16,6 +16,9 @@ import {
 } from '../everyVillainTactics/studio'
 import {
   cinderPlan,
+  mistakePlan,
+  errorBurstContains,
+  eraseErrorCalculation,
   countdownPlan,
   interruptCountdownBell,
   drytapPlan,
@@ -42,6 +45,7 @@ assert.deepEqual(
     'hushwings',
     'drytap-octopi',
     'ninety-seconders',
+    'mistake-makers',
     'quarry-lieutenant',
   ],
 )
@@ -506,6 +510,84 @@ const { checksum: _clock, ...forgedClockPayload } = forgedClock
 forgedClock.checksum = saveChecksum(forgedClockPayload)
 assert.equal(loadSave(serializeSave(forgedClock)).ok, false)
 
+const mistakeStage = clonePreset('college-quad')
+mistakeStage.encounter = 'mistake-makers'
+assert.deepEqual(stageProblems(mistakeStage), [])
+function mistakeBattle() {
+  const state = trainingState(31, mistakeStage, { lead: 'magic-fire' })
+  const drone = state.units.find((u) => u.team === 'rival')!
+  const hero = state.units.find((u) => u.id === 'backdraft')!
+  drone.x = 3
+  drone.y = 1
+  hero.x = 2
+  hero.y = 1
+  state.selected = hero.id
+  for (const unit of state.units)
+    if (unit.team === 'rival' && unit.id !== drone.id) unit.hp = 0
+  return { state, drone, hero }
+}
+const calculation = mistakeBattle()
+assert.equal(calculation.drone.henchmanName, 'Dot Matrix')
+assert.equal(calculation.drone.identity, 'accident-genius')
+assert.equal(calculation.drone.hp, 1)
+const beforeError = calculation.hero.hp
+endTurn(calculation.state)
+assert.deepEqual(calculation.drone.errorTarget, { x: 2, y: 1 })
+assert.equal(calculation.hero.hp, beforeError)
+assert.ok(errorBurstContains(calculation.state, { x: 2, y: 1 }, { x: 2, y: 0 }))
+assert.ok(
+  !errorBurstContains(calculation.state, { x: 2, y: 1 }, { x: 1, y: 0 }),
+)
+assert.ok(
+  !errorBurstContains(calculation.state, { x: 0, y: 0 }, { x: -1, y: 0 }),
+)
+const errorSave = createSave({
+  slot: 'slot-1',
+  perspective: 'hero',
+  leadSignature: 'magic-fire',
+  stage: mistakeStage,
+  state: calculation.state,
+  story: { ...createStory(), current: null },
+})
+const errorLoad = loadSave(serializeSave(errorSave))
+assert.ok(errorLoad.ok, errorLoad.ok ? '' : errorLoad.reason)
+assert.deepEqual(
+  errorLoad.save.state.units.find((u) => u.id === calculation.drone.id)
+    ?.errorTarget,
+  { x: 2, y: 1 },
+)
+endTurn(calculation.state)
+assert.equal(calculation.hero.hp, beforeError - 1)
+assert.equal(calculation.drone.errorTarget, null)
+const erased = mistakeBattle()
+endTurn(erased.state)
+const eraseAp = erased.hero.ap
+assert.ok(eraseErrorCalculation(erased.state))
+assert.equal(erased.hero.ap, eraseAp - 1)
+assert.equal(eraseErrorCalculation(erased.state), false)
+assert.equal(erased.drone.errorTarget, null)
+const dodged = mistakeBattle()
+endTurn(dodged.state)
+dodged.hero.x = 1
+dodged.hero.y = 0
+assert.equal(eraseErrorCalculation(dodged.state), false)
+const dodgeBefore = dodged.hero.hp
+endTurn(dodged.state)
+assert.equal(dodged.hero.hp, dodgeBefore)
+const deadDrone = mistakeBattle()
+endTurn(deadDrone.state)
+deadDrone.drone.hp = 0
+assert.ok(mistakePlan(deadDrone.state, deadDrone.drone))
+assert.equal(deadDrone.hero.hp, beforeError)
+const forgedError = structuredClone(errorSave)
+forgedError.state.units.find((u) => u.id === 'backdraft')!.errorTarget = {
+  x: 2,
+  y: 1,
+}
+const { checksum: _error, ...forgedErrorPayload } = forgedError
+forgedError.checksum = saveChecksum(forgedErrorPayload)
+assert.equal(loadSave(serializeSave(forgedError)).ok, false)
+
 const page = readFileSync(
   new URL('../../pages/admin/every-villain-tactics.vue', import.meta.url),
   'utf8',
@@ -517,6 +599,8 @@ assert.match(page, /data-testid="tactics-drytap-warning"/)
 assert.match(page, /data-testid="tactics-drytap-valve"/)
 assert.match(page, /data-testid="tactics-countdown-warning"/)
 assert.match(page, /data-testid="tactics-countdown-counter"/)
+assert.match(page, /data-testid="tactics-error-warning"/)
+assert.match(page, /data-testid="tactics-error-counter"/)
 assert.match(page, /data-testid="studio-encounter-select"/)
 console.log(
   'Every Villain lackeys: teleporting Wombat Ronin exits and jams, wind-up Licensed Legends swarm and seals, one-hit SPECIES crews, saves and studio line-ups verified.',

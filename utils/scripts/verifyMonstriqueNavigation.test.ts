@@ -31,6 +31,8 @@ import {
   travelRoute,
   type StagePoint,
 } from '../monstressConvention/navigation'
+import { CHAPTER_TWO_ROOM_IDS } from '../monstressConvention/chapterTwo'
+import { ROOM_BACKDROPS, STAGE_MARKS } from '../monstrique/stageArt'
 
 const rooms = Object.keys(HOTEL_ROOMS) as RoomId[]
 
@@ -100,6 +102,26 @@ for (const room of rooms) {
   )
   assert.ok(figureHeight(room, 96) > 10 && figureHeight(room, 96) <= 90)
 }
+for (const room of Object.keys(ROOM_BACKDROPS) as RoomId[])
+  assert.ok(
+    WALK_AREAS[room].depth,
+    room + ': perspective fitted to its painting',
+  )
+for (const room of CHAPTER_TWO_ROOM_IDS)
+  for (const hotspot of HOTEL_ROOMS[room].hotspots) {
+    const mark = STAGE_MARKS[hotspot.id]
+    if (!mark) continue
+    const area = WALK_AREAS[room]
+    const within = (rect: { x: number; y: number; w: number; h: number }) =>
+      mark.x >= rect.x &&
+      mark.x <= rect.x + rect.w &&
+      mark.y >= rect.y &&
+      mark.y <= rect.y + rect.h
+    assert.ok(area.floor.some(within), room + '/' + hotspot.id + ' on floor')
+    assert.ok(area.blocked.some(within), hotspot.id + ' is walked around')
+  }
+for (const room of CHAPTER_TWO_ROOM_IDS)
+  assert.ok(ROOM_BACKDROPS[room], room + ' walks on its painting')
 assert.notDeepEqual(
   entryPoint('balcony', 'odette-room'),
   entryPoint('balcony', 'front-office'),

@@ -249,3 +249,16 @@ export function wallProblems(
       problems.push(`${w.id}: crate ${c.col},${c.row} is sealed in bolts`)
   return problems
 }
+
+/** Stitch three-row chunks from authored walls, repairing sealed bolt pockets. */
+export function greenhouseWall(stage: number, rng: () => number): Wall {
+  const sources = Array.from({ length: 3 }, () => WALLS[Math.floor(rng() * WALLS.length)]!)
+  const rows = sources.flatMap((source, i) => {
+    const chunk = source.rows.slice(i * 3, i * 3 + 3)
+    return rng() < 0.5 ? chunk.map((row) => [...row].reverse().join('')) : chunk
+  })
+  const candidate = { id: `greenhouse-${stage}`, name: `Greenhouse ${stage}`, rows }
+  if (!wallProblems(candidate).length) return candidate
+  const repaired = { ...candidate, rows: rows.map((row) => row.replaceAll('=', '#')) }
+  return wallProblems(repaired).length ? wallFor(stage) : repaired
+}

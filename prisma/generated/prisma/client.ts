@@ -924,6 +924,18 @@ export type QueueControl = Prisma.QueueControlModel
  */
 export type DownloadRequest = Prisma.DownloadRequestModel
 /**
+ * Model LoraTraining
+ * A site LoRA (Admin > LoRA Studio): a training request for the render box,
+ * or an existing LoRA Resource adopted as a site LoRA (source ADOPTED). Pull
+ * queue like DownloadRequest: kr-lora-train claims PENDING rows, pauses the
+ * ArtJob queue while it holds the GPU, trains with kohya sd-scripts, registers
+ * the file through the LoRA import path, and reports the Resource id back.
+ * status, architecture, kind and source are short strings (see
+ * utils/loraTraining.ts); settings, images, samplePlan, sampleJobs and
+ * progress are serialized JSON, never native Json columns.
+ */
+export type LoraTraining = Prisma.LoraTrainingModel
+/**
  * Model KarmaTransaction
  * Economy: karma ledger — separate from mana, tracks community contribution score
  */

@@ -503,6 +503,7 @@ export const ModelName = {
   ArtJob: 'ArtJob',
   QueueControl: 'QueueControl',
   DownloadRequest: 'DownloadRequest',
+  LoraTraining: 'LoraTraining',
   KarmaTransaction: 'KarmaTransaction',
   Referral: 'Referral',
   UserRelation: 'UserRelation',
@@ -568,7 +569,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "agentProfile" | "agentProfileCredential" | "agentCheckIn" | "agentNote" | "arcadeScore" | "arcadeReview" | "arcadeGuestRating" | "archiveEntry" | "archiveActionPreset" | "artSlot" | "artCandidate" | "brainstormSession" | "brainstormCandidate" | "brainstormRiff" | "brainstormLine" | "comicSeries" | "comicEntity" | "comicSlot" | "comicAttempt" | "comicIssue" | "comicCritique" | "chatRoom" | "chatRoomMessage" | "collectibleWallet" | "collectibleOwnership" | "collectiblePull" | "collectibleArt" | "facetAlias" | "facetProfile" | "characterFacet" | "botFacet" | "rewardFacet" | "mandarinAudioAsset" | "mandarinCatalogOverride" | "mandarinCatalogChange" | "mandarinLessonProgress" | "mandarinPointEvent" | "mandarinLearnerProfile" | "mandarinRequestedCard" | "mandarinCustomSet" | "mandarinArtJobLink" | "mandarinCardProgress" | "mandarinReviewEvent" | "modelBuildRun" | "modelBuildItem" | "modelBuildArtifact" | "modelBuildRevision" | "musicVideo" | "playbookEdit" | "playbookNote" | "playbookRunReview" | "projectPageContent" | "artImage" | "artCollection" | "bot" | "character" | "chat" | "dream" | "dreamRelation" | "project" | "facet" | "dreamFacet" | "scenarioFacet" | "projectFacet" | "projectArtImage" | "projectArtCollection" | "entityArtImage" | "facetArtImage" | "facetArtCollection" | "facetRelation" | "expressionMedia" | "expressionTransition" | "log" | "achievement" | "manaTransaction" | "revenueSplit" | "socialPostDraft" | "missionRemittance" | "product" | "order" | "orderItem" | "entitlement" | "printJob" | "grant" | "pack" | "achievementRecord" | "narratorTopic" | "narratorThread" | "pitchSheet" | "prompt" | "plumberLevel" | "reaction" | "resource" | "reward" | "scenario" | "server" | "serverHealthCheck" | "sceneAnimatorPrompt" | "smartIcon" | "theme" | "user" | "stylistClient" | "stylistAppointment" | "artJob" | "queueControl" | "downloadRequest" | "karmaTransaction" | "referral" | "userRelation" | "userRole" | "todo" | "challenge" | "challengeSubmission" | "contender" | "endingDeck" | "lifeRun" | "lifeChoice" | "lifeStat" | "lifeEnding" | "lifeAchievement" | "lifeAchievementUnlock" | "lifeRunArt" | "aquarium" | "aquariumStock" | "aquariumSet" | "aquariumDecor" | "aquariumCodexEntry" | "monster" | "aquariumEvent" | "authToken" | "agentCredential" | "conversation" | "conversationParticipant" | "directMessage" | "notification" | "monstriqueBibleEntry" | "githubInstallation" | "appRepo" | "mediaEntry" | "resourcePreview" | "hybridizerFusion" | "hybridizerUpload" | "spaceCouchAlienGuide" | "spaceCouchVoyageSave" | "slimeCityAccount" | "zuzuGamebookSave" | "slimeCityMatch" | "tarotDeck" | "tarotCard" | "tarotDesign" | "tarotArt" | "arcadeCabinetSave" | "siteStatDaily" | "tzaddikCandidate" | "tzaddikCandidateTag" | "tzaddikRecheckRequest"
+    modelProps: "agentProfile" | "agentProfileCredential" | "agentCheckIn" | "agentNote" | "arcadeScore" | "arcadeReview" | "arcadeGuestRating" | "archiveEntry" | "archiveActionPreset" | "artSlot" | "artCandidate" | "brainstormSession" | "brainstormCandidate" | "brainstormRiff" | "brainstormLine" | "comicSeries" | "comicEntity" | "comicSlot" | "comicAttempt" | "comicIssue" | "comicCritique" | "chatRoom" | "chatRoomMessage" | "collectibleWallet" | "collectibleOwnership" | "collectiblePull" | "collectibleArt" | "facetAlias" | "facetProfile" | "characterFacet" | "botFacet" | "rewardFacet" | "mandarinAudioAsset" | "mandarinCatalogOverride" | "mandarinCatalogChange" | "mandarinLessonProgress" | "mandarinPointEvent" | "mandarinLearnerProfile" | "mandarinRequestedCard" | "mandarinCustomSet" | "mandarinArtJobLink" | "mandarinCardProgress" | "mandarinReviewEvent" | "modelBuildRun" | "modelBuildItem" | "modelBuildArtifact" | "modelBuildRevision" | "musicVideo" | "playbookEdit" | "playbookNote" | "playbookRunReview" | "projectPageContent" | "artImage" | "artCollection" | "bot" | "character" | "chat" | "dream" | "dreamRelation" | "project" | "facet" | "dreamFacet" | "scenarioFacet" | "projectFacet" | "projectArtImage" | "projectArtCollection" | "entityArtImage" | "facetArtImage" | "facetArtCollection" | "facetRelation" | "expressionMedia" | "expressionTransition" | "log" | "achievement" | "manaTransaction" | "revenueSplit" | "socialPostDraft" | "missionRemittance" | "product" | "order" | "orderItem" | "entitlement" | "printJob" | "grant" | "pack" | "achievementRecord" | "narratorTopic" | "narratorThread" | "pitchSheet" | "prompt" | "plumberLevel" | "reaction" | "resource" | "reward" | "scenario" | "server" | "serverHealthCheck" | "sceneAnimatorPrompt" | "smartIcon" | "theme" | "user" | "stylistClient" | "stylistAppointment" | "artJob" | "queueControl" | "downloadRequest" | "loraTraining" | "karmaTransaction" | "referral" | "userRelation" | "userRole" | "todo" | "challenge" | "challengeSubmission" | "contender" | "endingDeck" | "lifeRun" | "lifeChoice" | "lifeStat" | "lifeEnding" | "lifeAchievement" | "lifeAchievementUnlock" | "lifeRunArt" | "aquarium" | "aquariumStock" | "aquariumSet" | "aquariumDecor" | "aquariumCodexEntry" | "monster" | "aquariumEvent" | "authToken" | "agentCredential" | "conversation" | "conversationParticipant" | "directMessage" | "notification" | "monstriqueBibleEntry" | "githubInstallation" | "appRepo" | "mediaEntry" | "resourcePreview" | "hybridizerFusion" | "hybridizerUpload" | "spaceCouchAlienGuide" | "spaceCouchVoyageSave" | "slimeCityAccount" | "zuzuGamebookSave" | "slimeCityMatch" | "tarotDeck" | "tarotCard" | "tarotDesign" | "tarotArt" | "arcadeCabinetSave" | "siteStatDaily" | "tzaddikCandidate" | "tzaddikCandidateTag" | "tzaddikRecheckRequest"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -7568,6 +7569,72 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    LoraTraining: {
+      payload: Prisma.$LoraTrainingPayload<ExtArgs>
+      fields: Prisma.LoraTrainingFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.LoraTrainingFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoraTrainingPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.LoraTrainingFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoraTrainingPayload>
+        }
+        findFirst: {
+          args: Prisma.LoraTrainingFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoraTrainingPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.LoraTrainingFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoraTrainingPayload>
+        }
+        findMany: {
+          args: Prisma.LoraTrainingFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoraTrainingPayload>[]
+        }
+        create: {
+          args: Prisma.LoraTrainingCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoraTrainingPayload>
+        }
+        createMany: {
+          args: Prisma.LoraTrainingCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.LoraTrainingDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoraTrainingPayload>
+        }
+        update: {
+          args: Prisma.LoraTrainingUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoraTrainingPayload>
+        }
+        deleteMany: {
+          args: Prisma.LoraTrainingDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.LoraTrainingUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.LoraTrainingUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoraTrainingPayload>
+        }
+        aggregate: {
+          args: Prisma.LoraTrainingAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateLoraTraining>
+        }
+        groupBy: {
+          args: Prisma.LoraTrainingGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LoraTrainingGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.LoraTrainingCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LoraTrainingCountAggregateOutputType> | number
+        }
+      }
+    }
     KarmaTransaction: {
       payload: Prisma.$KarmaTransactionPayload<ExtArgs>
       fields: Prisma.KarmaTransactionFieldRefs
@@ -12952,6 +13019,45 @@ export const DownloadRequestScalarFieldEnum = {
 export type DownloadRequestScalarFieldEnum = (typeof DownloadRequestScalarFieldEnum)[keyof typeof DownloadRequestScalarFieldEnum]
 
 
+export const LoraTrainingScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  status: 'status',
+  source: 'source',
+  name: 'name',
+  trigger: 'trigger',
+  version: 'version',
+  classWord: 'classWord',
+  kind: 'kind',
+  identityTags: 'identityTags',
+  folder: 'folder',
+  architecture: 'architecture',
+  baseModel: 'baseModel',
+  settings: 'settings',
+  images: 'images',
+  samplePlan: 'samplePlan',
+  sampleJobs: 'sampleJobs',
+  progress: 'progress',
+  logTail: 'logTail',
+  error: 'error',
+  notes: 'notes',
+  isMature: 'isMature',
+  priority: 'priority',
+  attempts: 'attempts',
+  claimedAt: 'claimedAt',
+  claimedBy: 'claimedBy',
+  startedAt: 'startedAt',
+  finishedAt: 'finishedAt',
+  outputFile: 'outputFile',
+  resourceId: 'resourceId',
+  sourceTrainingId: 'sourceTrainingId',
+  userId: 'userId'
+} as const
+
+export type LoraTrainingScalarFieldEnum = (typeof LoraTrainingScalarFieldEnum)[keyof typeof LoraTrainingScalarFieldEnum]
+
+
 export const KarmaTransactionScalarFieldEnum = {
   id: 'id',
   createdAt: 'createdAt',
@@ -15032,6 +15138,32 @@ export const DownloadRequestOrderByRelevanceFieldEnum = {
 export type DownloadRequestOrderByRelevanceFieldEnum = (typeof DownloadRequestOrderByRelevanceFieldEnum)[keyof typeof DownloadRequestOrderByRelevanceFieldEnum]
 
 
+export const LoraTrainingOrderByRelevanceFieldEnum = {
+  status: 'status',
+  source: 'source',
+  name: 'name',
+  trigger: 'trigger',
+  classWord: 'classWord',
+  kind: 'kind',
+  identityTags: 'identityTags',
+  folder: 'folder',
+  architecture: 'architecture',
+  baseModel: 'baseModel',
+  settings: 'settings',
+  images: 'images',
+  samplePlan: 'samplePlan',
+  sampleJobs: 'sampleJobs',
+  progress: 'progress',
+  logTail: 'logTail',
+  error: 'error',
+  notes: 'notes',
+  claimedBy: 'claimedBy',
+  outputFile: 'outputFile'
+} as const
+
+export type LoraTrainingOrderByRelevanceFieldEnum = (typeof LoraTrainingOrderByRelevanceFieldEnum)[keyof typeof LoraTrainingOrderByRelevanceFieldEnum]
+
+
 export const KarmaTransactionOrderByRelevanceFieldEnum = {
   refId: 'refId',
   refType: 'refType',
@@ -16373,6 +16505,7 @@ export type GlobalOmitConfig = {
   artJob?: Prisma.ArtJobOmit
   queueControl?: Prisma.QueueControlOmit
   downloadRequest?: Prisma.DownloadRequestOmit
+  loraTraining?: Prisma.LoraTrainingOmit
   karmaTransaction?: Prisma.KarmaTransactionOmit
   referral?: Prisma.ReferralOmit
   userRelation?: Prisma.UserRelationOmit

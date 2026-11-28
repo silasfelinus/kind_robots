@@ -55,6 +55,7 @@
     >
       <MonstriqueCutscenePlayer
         :cutscene="openingScene"
+        :panels="panelsFor(openingScene)"
         :director="!publicEdition"
         end-label="Investigate motel"
         @done="screen = 'stage'"
@@ -704,6 +705,7 @@
       >
         <MonstriqueCutscenePlayer
           :cutscene="story.activeCutscene"
+          :panels="panelsFor(story.activeCutscene)"
           :director="!publicEdition"
           end-label="Back to the case"
           @done="story.finishCutscene()"
@@ -812,7 +814,8 @@ import {
   speakerOf,
   type MonstriqueCharacterId,
 } from '~/utils/monstrique/characterModels'
-import { coldOpen } from '~/utils/monstrique/cutscenes'
+import { coldOpen, type Cutscene } from '~/utils/monstrique/cutscenes'
+import { cutscenePanels } from '~/utils/monstrique/cutscenePanels'
 import { LEAD_RIGS, type LeadId } from '~/utils/monstrique/leadRigs'
 import {
   STAGE_ASPECT,
@@ -856,6 +859,20 @@ const screen = ref<'title' | 'intro' | 'stage'>(
   props.entry === 'continue' ? 'stage' : 'intro',
 )
 const openingScene = computed(() => coldOpen(audience.value))
+function panelsFor(scene: Cutscene): Record<string, string> {
+  return cutscenePanels(
+    scene.shots.map((shot) => shot.id),
+    audience.value,
+    audience.value === 'mature' ? publicStory.matureCutscenePanels : null,
+  )
+}
+watch(
+  audience,
+  (edition) => {
+    if (edition === 'mature') void publicStory.loadCutscenePanels()
+  },
+  { immediate: true },
+)
 const reachedEnding = computed(() =>
   MONSTRESS_CONVENTION.endings.find(
     (ending) => ending.id === story.value.state.ending,
@@ -984,6 +1001,7 @@ const speakerMood = computed(() => {
       : 'deduce'
   if (/!/.test(line)) return 'shock'
   if (/darling|honey|sweet|cute|kiss/i.test(line)) return 'smirk'
+  if (/1964|remember|five knives|long ago/i.test(line)) return 'wistful'
   return 'neutral'
 })
 

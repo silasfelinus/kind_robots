@@ -6,8 +6,13 @@ utils/monstrique/leadRigs.ts) draws each part from its own transparent webp.
 This script makes those webps from the delivered rig source art of round
 monstrique-leads-rig-1 (conductor art/CH1-LEADS-RIG-R1.yaml):
 
-  iris  A-pose ArtImage 280967, head sheet ArtImage 280968
-  norb  A-pose ArtImage 280969, head sheet ArtImage 280970
+  iris  A-pose ArtImage 280967, head sheet ArtImage 280968 (r1), 281191 (r2)
+  norb  A-pose ArtImage 280969, head sheet ArtImage 280970 (r1), 281192 (r2)
+
+The shipped mouths come from the round monstrique-leads-rig-2 head sheets
+(conductor art/CH1-LEADS-RIG-R2.yaml, --heads-round r2, the default): Iris's r2
+sheet is the pale, rosy canonical face, so her talk mouths no longer carry the
+r1 sheet's tan. `--heads-round r1` reproduces the round-1 cut byte for byte.
 
 How a part is cut:
   * The background is a flat grey, so it is flood-filled from the corners and
@@ -25,14 +30,17 @@ How a part is cut:
   * Mouth shapes come from the A-pose's own mouth (rest) and from the head
     sheet (open, oh), colour-matched to the A-pose skin. Eyes take the A-pose
     eyes (open) and a blink painted from the A-pose's own lid and liner colours,
-    because neither delivered head sheet has a closed-eye cell.
+    because no delivered head sheet (r1 or r2) has a closed-eye cell, and
+    Norb's oh is his open mouth narrowed, as neither of his sheets has a
+    startled oh.
 
 Output: one <part>.webp per part (and <part>-<state>.webp for mouth and eye
 states) in --out, half the source resolution, plus the leadRigs.ts data block
 (rig-space boxes, pivots and sheet sizes) on stdout with --emit-ts.
 
   python3 scripts/cut_monstrique_rig_parts.py iris --apose iris-apose.webp \
-    --heads iris-heads.webp --out public/monstress-convention/rig/iris --emit-ts
+    --heads iris-heads-r2.webp --out public/monstress-convention/rig/iris \
+    --emit-ts
 """
 from __future__ import annotations
 
@@ -152,13 +160,23 @@ CHARACTERS = {
                          {'c': (481, 144), 'r': (13, 13)},
                      ]},
             'mouth': {'box': (426, 181, 60, 30), 'pivot': (456, 196),
-                      'sheet': {
-                          'open': {'c': (550, 338), 'r': (32, 26)},
-                          'oh': {'c': (1204, 340), 'r': (30, 25)},
-                      },
-                      'sheet_scale': 0.8,
                       'skin_probe': [(470, 215), (420, 180), (490, 178)],
-                      'sheet_skin_probe': [(510, 300), (525, 372), (590, 300)]},
+                      'rounds': {
+                          'r1': {'sheet': {
+                                     'open': {'c': (550, 338), 'r': (32, 26)},
+                                     'oh': {'c': (1204, 340), 'r': (30, 25)},
+                                 },
+                                 'sheet_scale': 0.8,
+                                 'sheet_skin_probe': [(510, 300), (525, 372),
+                                                      (590, 300)]},
+                          'r2': {'sheet': {
+                                     'open': {'c': (550, 351), 'r': (30, 25)},
+                                     'oh': {'c': (1213, 350), 'r': (26, 26)},
+                                 },
+                                 'sheet_scale': 0.8,
+                                 'sheet_skin_probe': [(545, 280), (520, 330),
+                                                      (525, 372)]},
+                      }},
         },
     },
     'norb': {
@@ -241,13 +259,23 @@ CHARACTERS = {
                          {'c': (499, 217), 'r': (11, 15)},
                      ]},
             'mouth': {'box': (412, 284, 112, 44), 'pivot': (468, 302),
-                      'sheet': {
-                          'open': {'c': (563, 370), 'r': (50, 30)},
-                      },
-                      'oh_from': 'open',
-                      'sheet_scale': 1.1,
                       'skin_probe': [(455, 335), (400, 290), (520, 330)],
-                      'sheet_skin_probe': [(500, 320), (560, 420), (620, 380)]},
+                      'rounds': {
+                          'r1': {'sheet': {
+                                     'open': {'c': (563, 370), 'r': (50, 30)},
+                                 },
+                                 'oh_from': 'open',
+                                 'sheet_scale': 1.1,
+                                 'sheet_skin_probe': [(500, 320), (560, 420),
+                                                      (620, 380)]},
+                          'r2': {'sheet': {
+                                     'open': {'c': (550, 354), 'r': (48, 30)},
+                                 },
+                                 'oh_from': 'open',
+                                 'sheet_scale': 1.1,
+                                 'sheet_skin_probe': [(500, 320), (600, 330),
+                                                      (480, 360)]},
+                      }},
         },
     },
 }
@@ -410,12 +438,13 @@ def mean_at(rgb, points, radius=4):
     return np.median(np.concatenate(vals), axis=0)
 
 
-def face_parts(rgb, alpha, spec, heads_path, out):
+def face_parts(rgb, alpha, spec, heads_path, heads_round, out):
     face = spec['face']
     made = {}
     shape = alpha.shape
 
-    m = face['mouth']
+    m = dict(face['mouth'])
+    m.update(m['rounds'][heads_round])
     bx, by, bw, bh = m['box']
     cx, cy = bx + bw / 2, by + bh / 2
     rest_alpha = ellipse_mask(shape, (cx, cy), (bw / 2, bh / 2), 6)
@@ -496,7 +525,8 @@ def face_parts(rgb, alpha, spec, heads_path, out):
     return made
 
 
-def cut(character: str, apose: str, heads: str | None, out: Path):
+def cut(character: str, apose: str, heads: str | None, out: Path,
+        heads_round: str = 'r2'):
     spec = CHARACTERS[character]
     rgb = load(apose)
     bg = background(rgb)
@@ -534,7 +564,7 @@ def cut(character: str, apose: str, heads: str | None, out: Path):
                                            part['extend_up'])
         made[part['id']] = save_part(prgb, palpha, mask, out, part['id'])
         made[part['id']]['pivot_px'] = part['pivot']
-    made.update(face_parts(rgb, alpha, spec, heads, out))
+    made.update(face_parts(rgb, alpha, spec, heads, heads_round, out))
     made['eyes-open']['pivot_px'] = spec['face']['eyes']['pivot']
     made['mouth-rest']['pivot_px'] = spec['face']['mouth']['pivot']
     return spec, made
@@ -583,12 +613,15 @@ def main(argv=None) -> int:
     parser.add_argument('character', choices=sorted(CHARACTERS))
     parser.add_argument('--apose', required=True, help='A-pose source image')
     parser.add_argument('--heads', help='talk/blink head sheet image')
+    parser.add_argument('--heads-round', choices=['r1', 'r2'], default='r2',
+                        help='which head sheet round --heads is (cell layout)')
     parser.add_argument('--out', required=True, help='output directory')
     parser.add_argument('--emit-ts', action='store_true',
                         help='print the leadRigs.ts painted-part block')
     args = parser.parse_args(argv)
     out = Path(args.out)
-    spec, made = cut(args.character, args.apose, args.heads, out)
+    spec, made = cut(args.character, args.apose, args.heads, out,
+                     args.heads_round)
     total = sum((out / m['file']).stat().st_size for m in made.values())
     print(f'{args.character}: {len(made)} files, {total / 1024:.0f} KB',
           file=sys.stderr)

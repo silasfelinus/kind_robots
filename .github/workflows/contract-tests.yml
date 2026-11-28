@@ -607,6 +607,9 @@ jobs:
       - name: Monstrique object states, evidence bags and interaction sync
         run: npx tsx utils/scripts/verifyMonstriqueObjects.test.ts
 
+      - name: Monstrique painted cutscene panels, mature gating and r2 talk heads
+        run: npx tsx utils/scripts/verifyMonstriqueCutscenes.test.ts
+
   contract_2:
     name: Contract shard 2/4
     runs-on: ubuntu-latest

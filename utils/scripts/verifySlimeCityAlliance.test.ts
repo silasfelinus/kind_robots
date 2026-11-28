@@ -710,14 +710,19 @@ for (const id of [
   'slime-solo-workbench',
   'slime-solo-grid',
   'slime-solo-play',
-  'PLAY CLASH FOR REWARDS',
+  '<SlimeCitySlimeBoard',
   // Silas, 2026-11-08 PT: "deck display still doesn't have support for
   // evolutions." Collection and pack cards are Clash faces at LV 1-3.
   'slime-evolution-levels',
   ':level="evolutionLevel"',
-  '<SlimeCityClashCardFace :card-id="id" />',
 ])
   assert.ok(page.includes(id), id)
+assert.ok(
+  readFileSync('components/slime-city-slime-board.vue', 'utf8').includes(
+    '<SlimeCityClashCardFace :card-id="id" />',
+  ),
+  'pack reveals show Clash faces',
+)
 // The legacy <SlimeCityCard> face, not <SlimeCityCardEvolutions> and the like.
 assert.ok(!/<SlimeCityCard[\s/>]/.test(page), 'no legacy card faces left')
 for (const id of [
@@ -763,7 +768,7 @@ console.log('Slime City ALLIANCE: decks, powers, replay, balance and saves OK')
   const collection = readFileSync('pages/admin/slime-city.vue', 'utf8')
   assert.match(collection, /data-testid="slime-collection-pack-shop"/)
   assert.match(collection, /@click="openPackShop"/)
-  assert.match(collection, /packShop\.value\?\.scrollIntoView/)
+  assert.match(collection, /lab\.boardTab = 'packs'\s+lab\.showRewards\(\)/)
   assert.match(collection, /\.sc-shelf-group \{[\s\S]*?overflow-x: auto;/)
   assert.match(
     collection,

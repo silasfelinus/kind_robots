@@ -77,7 +77,7 @@
           <p class="vs-note">
             {{
               lab.cpuRewardsAvailable && lab.progressLoaded
-                ? 'CPU wins pay XP and Meat and count toward bounties.'
+                ? 'CPU wins pay Meat and count toward bounties.'
                 : 'CPU practice is free. Fair player duels pay Meat.'
             }}
           </p>

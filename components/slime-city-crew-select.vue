@@ -10,7 +10,11 @@
   second tap on the same emblem picks it.
 -->
 <template>
-  <div class="scs" :class="{ open }" data-testid="slime-crew-select">
+  <div
+    class="scs"
+    :class="{ open, 'is-poster': poster }"
+    data-testid="slime-crew-select"
+  >
     <button
       ref="trigger"
       type="button"
@@ -32,7 +36,8 @@
         <small>{{ label }}</small>
         <b>{{ currentTeam?.name ?? 'Choose crew' }}</b>
       </span>
-      <span class="scs-caret" aria-hidden="true">▾</span>
+      <span v-if="!poster" class="scs-caret" aria-hidden="true">▾</span>
+      <span v-else class="scs-swap" aria-hidden="true">CHANGE</span>
     </button>
     <dialog
       v-if="open"
@@ -146,10 +151,12 @@ const props = withDefaults(
     align?: 'left' | 'right'
     teamId?: TeamId | null
     excludeTeam?: TeamId
+    poster?: boolean
   }>(),
   {
     label: 'Crew',
     compact: false,
+    poster: false,
     align: 'left',
     teamId: undefined,
     excludeTeam: undefined,
@@ -349,6 +356,60 @@ function pick(team: TeamId): void {
 .scs-caret {
   font-size: 0.65rem;
   color: #b9f151;
+}
+.scs.is-poster {
+  height: 100%;
+}
+.scs.is-poster .scs-current {
+  position: relative;
+  display: block;
+  width: clamp(6.5rem, 14cqw, 9.5rem);
+  height: auto;
+  aspect-ratio: 3 / 4;
+  padding: 0;
+  overflow: hidden;
+  border: 3px solid #b9f151;
+  border-radius: 0.9rem;
+  box-shadow: 0 5px 0 #00000077;
+  transition: transform 0.15s;
+}
+.scs.is-poster .scs-current:hover {
+  transform: translateY(-2px) rotate(-1deg);
+}
+.scs.is-poster .scs-current :deep(.slime-art) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+}
+.scs.is-poster .scs-name {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 1.4rem 0.45rem 0.4rem;
+  background: linear-gradient(180deg, transparent, #000000e6 45%);
+}
+.scs.is-poster .scs-name small {
+  color: #c5ff59;
+  font-size: 0.55rem;
+}
+.scs.is-poster .scs-name b {
+  max-width: none;
+  white-space: normal;
+  font-size: 0.74rem;
+  line-height: 1.1;
+}
+.scs-swap {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.35rem;
+  padding: 0.1rem 0.4rem;
+  border-radius: 999px;
+  background: #000000aa;
+  color: #c5ff59;
+  font-size: 0.5rem;
+  font-weight: 900;
+  letter-spacing: 0.12em;
 }
 .scs.open .scs-current {
   border-color: #b9f151;

@@ -270,7 +270,9 @@ export function chanceFrom(
   const range = gridDistance(attacker, defender)
   const band = WEAPON_BANDS[attacker.weapon ?? 'mid']
   const aim = (attacker.aim ?? 85) + (options.aimBonus ?? 0)
-  const maxRange = options.maxRange ?? band.max + (attacker.reach ?? 0) + (options.reachBonus ?? 0)
+  const maxRange =
+    options.maxRange ??
+    band.max + (attacker.reach ?? 0) + (options.reachBonus ?? 0)
   const clear =
     range > 0 &&
     range <= maxRange &&

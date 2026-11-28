@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { chanceFrom, gridDistance, resolveAttack, resolveOverwatch, tileAt } from '../everyVillainTactics/combat'
+import {
+  chanceFrom,
+  gridDistance,
+  resolveAttack,
+  resolveOverwatch,
+  tileAt,
+} from '../everyVillainTactics/combat'
 import { createStory } from '../everyVillainTactics/firstBellStory'
 import { powerBlocker } from '../everyVillainTactics/powers'
 import {
@@ -627,12 +633,46 @@ const distantHero = {
 }
 const bonus = jingleReachBonus(jingle, chorus)
 assert.equal(chanceFrom(rangeMap, relayShooter, distantHero).clear, false)
-assert.equal(chanceFrom(rangeMap, relayShooter, distantHero, { reachBonus: bonus }).clear, true)
-assert.equal(resolveAttack({ seed: 1 }, rangeMap, relayShooter, distantHero), null)
-assert.ok(resolveAttack({ seed: 1 }, rangeMap, { ...relayShooter }, { ...distantHero, statuses: [] }, 2, { reachBonus: bonus }))
-assert.equal(resolveOverwatch({ seed: 1 }, rangeMap, relayShooter, distantHero), null)
-assert.ok(resolveOverwatch({ seed: 1 }, rangeMap, { ...relayShooter }, { ...distantHero, statuses: [] }, { reachBonus: bonus }))
-assert.equal(chanceFrom(rangeMap, relayShooter, { ...distantHero, x: 7 }, { reachBonus: bonus }).clear, false)
+assert.equal(
+  chanceFrom(rangeMap, relayShooter, distantHero, { reachBonus: bonus }).clear,
+  true,
+)
+assert.equal(
+  resolveAttack({ seed: 1 }, rangeMap, relayShooter, distantHero),
+  null,
+)
+assert.ok(
+  resolveAttack(
+    { seed: 1 },
+    rangeMap,
+    { ...relayShooter },
+    { ...distantHero, statuses: [] },
+    2,
+    { reachBonus: bonus },
+  ),
+)
+assert.equal(
+  resolveOverwatch({ seed: 1 }, rangeMap, relayShooter, distantHero),
+  null,
+)
+assert.ok(
+  resolveOverwatch(
+    { seed: 1 },
+    rangeMap,
+    { ...relayShooter },
+    { ...distantHero, statuses: [] },
+    { reachBonus: bonus },
+  ),
+)
+assert.equal(
+  chanceFrom(
+    rangeMap,
+    relayShooter,
+    { ...distantHero, x: 7 },
+    { reachBonus: bonus },
+  ).clear,
+  false,
+)
 
 singers[1]!.x = 5
 assert.equal(jingleReachBonus(jingle, chorus), 0)

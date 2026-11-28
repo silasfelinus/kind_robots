@@ -193,7 +193,8 @@
                     class="evt-jingle-stamp"
                     data-testid="tactics-jingle-relay"
                     aria-hidden="true"
-                  >♫ +2</span>
+                    >♫ +2</span
+                  >
                   <span
                     v-if="store.errorWarning(cell)"
                     class="evt-error-stamp"
@@ -1347,9 +1348,9 @@
                 v-else-if="store.draft.encounter === 'jinglejacks'"
                 data-testid="studio-encounter"
               >
-                JINGLEJACKS · Sponsor Moth relays Chorus’s basic shots.
-                Two connected singers add two range tiles. Silence either
-                adjacent singer for one AP or break the chain.
+                JINGLEJACKS · Sponsor Moth relays Chorus’s basic shots. Two
+                connected singers add two range tiles. Silence either adjacent
+                singer for one AP or break the chain.
               </small>
               <small
                 v-else-if="store.draft.encounter === 'mistake-makers'"
@@ -2669,7 +2670,13 @@ function baseCellDescription(cell: Cell) {
       (unit ? '. Occupied by ' + unitName(unit) + '.' : '.')
     )
   if (store.isJingleRelay(cell))
-    return 'ACTIVE JINGLE RELAY, column ' + (cell.x + 1) + ', row ' + (cell.y + 1) + '. Chorus has two extra weapon range tiles.'
+    return (
+      'ACTIVE JINGLE RELAY, column ' +
+      (cell.x + 1) +
+      ', row ' +
+      (cell.y + 1) +
+      '. Chorus has two extra weapon range tiles.'
+    )
   if (store.errorWarning(cell))
     return (
       'ERROR ' +

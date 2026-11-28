@@ -72,6 +72,7 @@ type Inner = {
   demoInput(seat?: number): InputFrame
   update(input: InputFrame, players?: InputFrame[]): void
   crash(b: Bike): void
+  wrapUp(b: Bike): void
   blocked(x: number, y: number, lookahead?: boolean, rider?: Bike): boolean
   render(g: CanvasRenderingContext2D): void
 }
@@ -594,6 +595,27 @@ const box =
   g.crash(riders[3]!)
   assert.equal(g.lives, lives - 1, 'a team wipe costs one life')
   assert.equal(game(3, true, 4).bikes.filter((b) => b.seat >= 0).length, 1)
+}
+
+{
+  const g = game(3, false, 2)
+  const [p, partner, rival] = g.bikes
+  g.cells.fill(0)
+  g.fill.fill(0)
+  place(g, p!, 11, 14, 3)
+  place(g, partner!, 25, 25, 0)
+  place(g, rival!, 12, 12, 0)
+  for (let x = 10; x <= 14; x++) {
+    g.cells[idx(x, 10)] = partner!.id
+    g.cells[idx(x, 14)] = p!.id
+  }
+  for (let y = 11; y < 14; y++) {
+    g.cells[idx(10, y)] = p!.id
+    g.cells[idx(14, y)] = partner!.id
+  }
+  g.wrapUp(p!)
+  assert.equal(rival!.wrapped, true, 'partners can close one loop together')
+  assert.equal(g.fill[idx(12, 12)], 1)
 }
 
 console.log('ribbon riders riding and co-op contracts: ok')

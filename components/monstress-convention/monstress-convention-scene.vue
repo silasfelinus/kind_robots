@@ -638,6 +638,25 @@
             Use {{ ITEMS[held] ?? held }}
           </button>
           <button
+            v-for="choice in romanceAnswers"
+            :key="choice.answer"
+            type="button"
+            class="mc-verb is-romance"
+            :data-answer="choice.answer"
+            data-testid="monstrique-romance-answer"
+            @click="
+              act({ verb: 'flirt', target: selected!, topic: choice.answer })
+            "
+          >
+            <Icon
+              :name="
+                choice.answer === 'yes' ? 'kind-icon:heart' : 'kind-icon:users'
+              "
+              class="size-4"
+            />
+            {{ choice.label }}
+          </button>
+          <button
             v-for="verb in activeHotspot.verbs.filter((v) => v !== 'ask')"
             :key="verb"
             type="button"
@@ -647,6 +666,16 @@
           >
             <Icon :name="verbIcon(verb)" class="size-4" />
             {{ verb }}
+          </button>
+          <button
+            v-if="friendship"
+            type="button"
+            class="mc-verb is-friend"
+            data-testid="monstrique-hang-out"
+            @click="act({ verb: 'talk', target: selected!, topic: 'friend' })"
+          >
+            <Icon name="kind-icon:users" class="size-4" />
+            Hang out
           </button>
         </div>
         <div
@@ -669,41 +698,6 @@
             <small v-if="chip.status !== 'new'" class="mc-chip-tag">{{
               chip.status === 'spent' ? 'spent' : otherActor + ' asked'
             }}</small>
-          </button>
-        </div>
-        <div
-          v-if="friendship || romanceAnswers.length"
-          class="flex flex-wrap gap-2 border-t border-white/10 pt-2"
-          data-testid="monstrique-side-chips"
-        >
-          <button
-            v-if="friendship"
-            type="button"
-            class="mc-topic is-friend"
-            data-testid="monstrique-hang-out"
-            @click="act({ verb: 'talk', target: selected!, topic: 'friend' })"
-          >
-            <Icon name="kind-icon:users" class="size-3" />
-            Hang out
-          </button>
-          <button
-            v-for="choice in romanceAnswers"
-            :key="choice.answer"
-            type="button"
-            class="mc-topic is-romance"
-            :data-answer="choice.answer"
-            data-testid="monstrique-romance-answer"
-            @click="
-              act({ verb: 'flirt', target: selected!, topic: choice.answer })
-            "
-          >
-            <Icon
-              :name="
-                choice.answer === 'yes' ? 'kind-icon:heart' : 'kind-icon:users'
-              "
-              class="size-3"
-            />
-            {{ choice.label }}
           </button>
         </div>
       </div>
@@ -1037,6 +1031,7 @@ const romanceAnswers = computed(() =>
 const friendship = computed(() => {
   const friend = selected.value ? friendshipFor(selected.value) : null
   return friend &&
+    !romanceAnswers.value.some((choice) => choice.answer === 'yes') &&
     story.value.state.actor === 'iris' &&
     !story.value.state.flags.includes(friend.flag)
     ? friend
@@ -2024,10 +2019,10 @@ function verbIcon(verb: Verb): string {
   background: #a83e71;
   border-color: #ffd0b2;
 }
-.mc-topic.is-friend {
+.mc-verb.is-friend {
   background: #2f4a45;
 }
-.mc-topic.is-romance {
+.mc-verb.is-romance {
   background: #5a2f4c;
 }
 .mc-topic.is-echo {

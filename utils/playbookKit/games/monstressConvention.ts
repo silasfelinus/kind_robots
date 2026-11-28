@@ -316,4 +316,12 @@ export const MONSTRESS_CONVENTION: PlaybookKitSpec = {
     tagline: 'Two murders, two ghosts, a franchise convention across town.',
     beats: [],
   },
+  allowances: [
+    {
+      dimension: 'acts',
+      max: 6,
+      reason:
+        'Each act is one chapter of the six-chapter case in STORY-BIBLE.md, built and filed one at a time; a case only ever plays one chapter at a time and carries its notebook forward. The kit stays at Vignette until playtests earn the next tier.',
+    },
+  ],
 }

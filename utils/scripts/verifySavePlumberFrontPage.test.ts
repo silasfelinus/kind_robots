@@ -223,6 +223,16 @@ for (const part of [
   assert.ok(page.includes(part), `console experience includes ${part}`)
 assert.match(
   page,
+  /\.plumber-footer-actions \{[^}]*flex-shrink: 0;[^}]*white-space: nowrap;/,
+  'footer actions never wrap TITLE MENU onto two lines on a phone',
+)
+assert.match(
+  page,
+  /@media \(hover: none\) and \(pointer: coarse\) \{\s*\.plumber-footer-esc \{\s*display: none;/,
+  'touch devices hide the keyboard-only ESC BACK hint',
+)
+assert.match(
+  page,
   /<ArcadeCabinet\s+slug="save-the-plumber"\s+contained\b/,
   'console experience embeds the contained Save the Plumber cabinet',
 )

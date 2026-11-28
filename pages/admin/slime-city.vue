@@ -1120,7 +1120,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useNavStore } from '@/stores/navStore'
-import { CARDS, cardById, type Card } from '~/utils/slimeCity/prototypes'
+import { CARDS, type Card } from '~/utils/slimeCity/prototypes'
 import { factionPower } from '~/utils/slimeCity/factionPowers'
 import { CLASH_MAX_LEVEL } from '~/utils/slimeCity/clash'
 import { clashCardFlavor } from '~/utils/slimeCity/clashEvolutions'

@@ -96,6 +96,7 @@ import {
   antagonistFinale,
 } from '../cometAcademy/opponents'
 import {
+  ACCOMPLICE_VIGNETTES,
   CAMPAIGN_ANCHORS,
   CAMPAIGN_VILLAINS,
   BETRAYER_CANDIDATES,
@@ -1551,8 +1552,35 @@ for (let seed = 1; seed <= 8; seed++) {
     [26, 2],
   ] as const) {
     const event = campaignPlotEvent(seed, villain.id, day, 'Mina')!
-    assert.ok(event.scene.includes(villain.accomplices![index]!.name))
-    assert.equal(event.options.length, 2)
+    const accomplice = villain.accomplices![index]!
+    const investigation = ACCOMPLICE_VIGNETTES[accomplice.id]!
+    assert.ok(event.scene.includes(accomplice.name))
+    assert.ok(event.scene.includes(accomplice.motive))
+    assert.ok(event.scene.includes(accomplice.sabotage))
+    assert.ok(event.scene.includes(investigation.evidence))
+    assert.equal(event.location, investigation.location)
+    assert.deepEqual(
+      event.options.map(({ id, text, influence, danger }) => ({
+        id,
+        text,
+        influence,
+        danger,
+      })),
+      [
+        {
+          id: `plot-a${index + 1}-expose`,
+          text: investigation.expose,
+          influence: 2,
+          danger: -1,
+        },
+        {
+          id: `plot-a${index + 1}-bargain`,
+          text: investigation.bargain,
+          influence: -1,
+          danger: 1,
+        },
+      ],
+    )
   }
   const original = startFullAcademy('kinetic', seed)
   assert.equal(original.mastermind, villain.id)
@@ -1607,6 +1635,35 @@ for (let seed = 1; seed <= 8; seed++) {
     null,
   )
 }
+// Every accomplice has a distinct authored scene and two distinct outcomes.
+const investigations = Object.values(ACCOMPLICE_VIGNETTES)
+assert.equal(investigations.length, 24)
+assert.equal(
+  new Set(investigations.flatMap((entry) => [entry.expose, entry.bargain])).size,
+  48,
+)
+assert.equal(new Set(investigations.map((entry) => entry.evidence)).size, 24)
+
+// All eight expose/bargain paths for all eight mastermind networks retain
+// only the operations actually exposed, in their original order.
+for (let seed = 1; seed <= 8; seed++) {
+  const villain = campaignVillain(seed)
+  for (let mask = 0; mask < 8; mask++) {
+    let run = startFullAcademy('kinetic', seed)
+    const expected: string[] = []
+    for (const [day, index] of [[11, 0], [17, 1], [26, 2]] as const) {
+      const expose = Boolean(mask & (1 << index))
+      run = chooseEncounter(
+        { ...run, day, phase: 'campus' },
+        `plot-a${index + 1}-${expose ? 'expose' : 'bargain'}`,
+      )
+      if (expose) expected.push(villain.accomplices![index]!.id)
+      assert.deepEqual(run.plotEvidence, expected)
+      assert.deepEqual(restoreAcademy(JSON.parse(JSON.stringify(run))), run)
+    }
+  }
+}
+
 // Earlier decisions change the actual day-24 restitution cost without
 // preventing the mandatory day-20 turn or forcing reinstatement.
 for (let seed = 1; seed <= 12; seed++) {

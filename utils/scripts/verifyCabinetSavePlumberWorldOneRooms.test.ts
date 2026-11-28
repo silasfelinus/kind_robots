@@ -9,6 +9,8 @@ import {
   type StageDef,
 } from '../arcade/games/savePlumberLevels'
 import { PlumberRun } from '../arcade/games/savePlumberPreview'
+import { readPlumberFile } from '../arcade/games/savePlumberSave'
+import { nodeGearCode, mapNode } from '../arcade/games/savePlumberOverworld'
 import { emptyInput, type ArcadeButton } from '../arcade/types'
 
 const options = {
@@ -78,6 +80,47 @@ function leave(run: PlumberRun, col: number, exit: number) {
   walkTo(run, 32, true)
   leave(run, 32, 35)
   assert.equal(run.hearts, 3)
+}
+
+{
+  const run = makeRun(RUSTBOLT_KEEP)
+  enter(run, 35, 32)
+  walkTo(run, 40, true)
+  const press = RUSTBOLT_KEEP.gearPress!
+  for (let i = 0; i < press.period && run.tick % press.period !== 0; i++)
+    frame(run)
+  assert.equal(run.gearPressOpen, false)
+  walkTo(run, 42)
+  assert.equal(run.gear?.taken, false, 'closed press protects the Gear')
+  for (let i = 0; i < press.period && !run.gear?.taken; i++) frame(run)
+  assert.equal(run.gearPressOpen, true)
+  assert.equal(run.gear?.taken, true)
+  assert.ok(run.gears.has('1-f'))
+  const score = run.score
+  for (let i = 0; i < press.period; i++) frame(run)
+  assert.equal(run.score, score, 'a second press cycle cannot farm the Gear')
+  assert.equal(nodeGearCode(mapNode('1-f')!), '1-f')
+  assert.deepEqual(
+    readPlumberFile({
+      v: 3,
+      active: 0,
+      slots: [
+        {
+          heroine: 3,
+          stage: 2,
+          node: '1-f',
+          gears: ['1-f'],
+          score: 0,
+          lives: 3,
+          tokens: 0,
+        },
+        null,
+        null,
+      ],
+    }).slots[0]?.gears,
+    ['1-f'],
+  )
+  assert.equal(run.save, undefined)
 }
 
 {

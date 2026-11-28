@@ -26,7 +26,13 @@ import {
 import { richRoute } from '../arcade/brickBloom/map'
 import brickBloom from '../arcade/games/brickBloom'
 import { emptyInput } from '../arcade/types'
-import { spawnMoth, stepMoth, mothBend, mothTouches, pestsOf } from '../arcade/brickBloom/pests'
+import {
+  spawnMoth,
+  stepMoth,
+  mothBend,
+  mothTouches,
+  pestsOf,
+} from '../arcade/brickBloom/pests'
 
 assert.deepEqual(houseProblems(NIGHT_BLOOM), [])
 assert.equal(NIGHT_BLOOM.walls.length, 9)
@@ -142,7 +148,7 @@ assert.ok(pestsOf(4, 'night-1').moth && pestsOf(5, 'moon-1').moth)
 assert.equal(pestsOf(2, 'dome-1').moth, false)
 {
   const m = spawnMoth()
-  const ball = {x: 128, y: 180, vx: 3, vy: 0}
+  const ball = { x: 128, y: 180, vx: 3, vy: 0 }
   for (let n = 0; n < 100; n++) stepMoth(m, ball)
   assert.equal(m.phase, 'lock')
   const before = ball.vy
@@ -155,28 +161,42 @@ assert.equal(pestsOf(2, 'dome-1').moth, false)
   assert.equal(mothTouches(m, m), true)
 }
 {
-  type Brick = {kind: string; hp: number; open: boolean; bolt: boolean; row: number; col: number}
-  const g = brickBloom.create({rng: mulberry32(9), sound: {play: () => {}}, demo: false, hiScore: 0}) as unknown as {
-    tour: {house: number; wall: string}
+  type Brick = {
+    kind: string
+    hp: number
+    open: boolean
+    bolt: boolean
+    row: number
+    col: number
+  }
+  const g = brickBloom.create({
+    rng: mulberry32(9),
+    sound: { play: () => {} },
+    demo: false,
+    hiScore: 0,
+  }) as unknown as {
+    tour: { house: number; wall: string }
     bricks: Brick[]
     moth: ReturnType<typeof spawnMoth> | null
     startStage(n: number): void
     crack(b: Brick): void
-    pestBonks(ball: {x: number; y: number; vx: number; vy: number}): void
+    pestBonks(ball: { x: number; y: number; vx: number; vy: number }): void
   }
-  g.tour = {house: 4, wall: 'night-4a'}
+  g.tour = { house: 4, wall: 'night-4a' }
   g.startStage(25)
-  const red = g.bricks.filter(b => b.kind === 'bolt-red')
-  const blue = g.bricks.filter(b => b.kind === 'bolt-blue')
+  const red = g.bricks.filter((b) => b.kind === 'bolt-red')
+  const blue = g.bricks.filter((b) => b.kind === 'bolt-blue')
   assert.ok(red.length && blue.length && g.moth)
-  g.crack(g.bricks.find(b => b.kind === 'switch-red')!)
-  assert.ok(red.every(b => b.open && b.bolt))
-  assert.ok(blue.every(b => !b.open && b.bolt))
-  g.crack(g.bricks.find(b => b.kind === 'switch-blue')!)
-  assert.ok(blue.every(b => b.open))
+  g.crack(g.bricks.find((b) => b.kind === 'switch-red')!)
+  assert.ok(red.every((b) => b.open && b.bolt))
+  assert.ok(blue.every((b) => !b.open && b.bolt))
+  g.crack(g.bricks.find((b) => b.kind === 'switch-blue')!)
+  assert.ok(blue.every((b) => b.open))
   const moth = g.moth!
   moth.phase = 'dive'
-  g.pestBonks({x: moth.x, y: moth.y, vx: 2, vy: 2})
+  g.pestBonks({ x: moth.x, y: moth.y, vx: 2, vy: 2 })
   assert.equal(g.moth, null)
 }
-console.log('Brick Bloom colour switch bolts, moth lock, attraction and dive: ok')
+console.log(
+  'Brick Bloom colour switch bolts, moth lock, attraction and dive: ok',
+)

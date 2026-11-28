@@ -1267,7 +1267,10 @@ class BrickBloom implements ArcadeGameInstance {
         row: cell.row,
         hp,
         maxHp: hp,
-        bolt: cell.kind === 'bolt' || cell.kind === 'bolt-red' || cell.kind === 'bolt-blue',
+        bolt:
+          cell.kind === 'bolt' ||
+          cell.kind === 'bolt-red' ||
+          cell.kind === 'bolt-blue',
         kind: cell.kind,
         open: false,
         flash: 0,
@@ -1298,7 +1301,10 @@ class BrickBloom implements ArcadeGameInstance {
     this.ringBrick =
       this.bricks.find(
         (b) =>
-          ringed && b.col === (mirrored ? COLS - 1 - ringed.col : ringed.col) && b.row === ringed.row && !b.bolt,
+          ringed &&
+          b.col === (mirrored ? COLS - 1 - ringed.col : ringed.col) &&
+          b.row === ringed.row &&
+          !b.bolt,
       ) ?? null
     if (this.ringBrick) {
       const r = this.brickRect(this.ringBrick)
@@ -1631,7 +1637,11 @@ class BrickBloom implements ArcadeGameInstance {
     if (this.snail) stepSnail(this.snail)
     this.updateDomePests()
     this.updatePondPests()
-    if (this.moth) stepMoth(this.moth, this.balls.find((b) => b.stuck === null))
+    if (this.moth)
+      stepMoth(
+        this.moth,
+        this.balls.find((b) => b.stuck === null),
+      )
     for (const b of this.bumpers) stepBumper(b)
     this.bumpers = this.bumpers.filter((b) => b.ticks > 0)
     for (const b of this.bricks) if (b.flash > 0) b.flash--
@@ -2764,7 +2774,7 @@ class BrickBloom implements ArcadeGameInstance {
         bolt.open = !bolt.open
         bolt.flash = 12
       }
-      this.float({x: cx, y: cy - 8, text: 'BOLTS TOGGLED!', life: 50})
+      this.float({ x: cx, y: cy - 8, text: 'BOLTS TOGGLED!', life: 50 })
       this.sound.play('pickup')
     }
     if (b.kind === 'glow' || b.kind === 'lantern') {
@@ -2817,7 +2827,10 @@ class BrickBloom implements ArcadeGameInstance {
     // A sprout crate always drops a seed; the rest drop one by chance.
     if (
       b.kind === 'sprout' ||
-      this.rng() < (this.houseNow === CONSERVATORY_INDEX ? 0.3 : levelCurve(this.level, BLOOM_CURVES.seedChance))
+      this.rng() <
+        (this.houseNow === CONSERVATORY_INDEX
+          ? 0.3
+          : levelCurve(this.level, BLOOM_CURVES.seedChance))
     ) {
       const pool = this.seedPool
       this.drops.push({
@@ -3986,12 +3999,22 @@ class BrickBloom implements ArcadeGameInstance {
       g.fillStyle = INK
       for (const px of [x, x + CRATE_W - 2]) g.fillRect(px, y + 2, 2, 4)
     }
-    if (b.kind === 'switch-red' || b.kind === 'bolt-red' || b.kind === 'switch-blue' || b.kind === 'bolt-blue') {
+    if (
+      b.kind === 'switch-red' ||
+      b.kind === 'bolt-red' ||
+      b.kind === 'switch-blue' ||
+      b.kind === 'bolt-blue'
+    ) {
       const red = b.kind.endsWith('red')
       g.fillStyle = red ? '#f87171' : '#60a5fa'
       g.fillRect(x + 3, y + 2, CRATE_W - 6, 3)
-      if (!b.bolt) { g.fillRect(x + CRATE_W / 2 - 1, y, 2, 7) }
-      if (b.open) { g.fillStyle = INK; g.fillRect(x + 3, y + 3, CRATE_W - 6, 1) }
+      if (!b.bolt) {
+        g.fillRect(x + CRATE_W / 2 - 1, y, 2, 7)
+      }
+      if (b.open) {
+        g.fillStyle = INK
+        g.fillRect(x + 3, y + 3, CRATE_W - 6, 1)
+      }
     }
     if (b.bolt || b.flash) return
     if (b.vault) {
@@ -4250,7 +4273,7 @@ class BrickBloom implements ArcadeGameInstance {
   /** Queen's Compass: the ball's path two bounces ahead, dotted on the glass. */
   private renderCompass(g: CanvasRenderingContext2D) {
     const solids = this.bricks
-      .filter((b) => !(b.open))
+      .filter((b) => !b.open)
       .map((b) => this.brickRect(b))
     for (const ball of this.balls) {
       if (ball.stuck !== null) continue

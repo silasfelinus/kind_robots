@@ -23,7 +23,11 @@ export const SNAIL_SCORE = 150
 
 /** Vine Hall (house 1) is where snail bots patrol, from its second wall on. */
 export function snailsPatrol(house: number, wallId: string): boolean {
-  return (house === 1 && wallId !== 'vine-1') || (house === 4 && wallId === 'night-3b') || (house === 5 && wallId === 'moon-4a')
+  return (
+    (house === 1 && wallId !== 'vine-1') ||
+    (house === 4 && wallId === 'night-3b') ||
+    (house === 5 && wallId === 'moon-4a')
+  )
 }
 
 export function spawnSnail(fromLeft: boolean): Snail {

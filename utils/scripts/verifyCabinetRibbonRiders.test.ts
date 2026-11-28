@@ -576,7 +576,10 @@ const box =
 {
   const g = game(3, false, 4)
   const riders = g.bikes.filter((b) => b.seat >= 0)
-  assert.deepEqual(riders.map((b) => b.seat), [0, 1, 2, 3])
+  assert.deepEqual(
+    riders.map((b) => b.seat),
+    [0, 1, 2, 3],
+  )
   g.update(hold('a'), [hold('a'), hold('left', 'b'), hold('right'), hold('b')])
   assert.equal(riders[0]!.boosting, true)
   assert.equal(riders[1]!.want, 3)

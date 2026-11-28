@@ -1184,7 +1184,12 @@ class RibbonRiders implements ArcadeGameInstance {
             (shift[0] === b.x && shift[1] === b.y) ||
             (plow
               ? this.plowBlocked(shift[0], shift[1])
-              : this.blocked(shift[0], shift[1], false, b.seat >= 0 ? b : undefined))
+              : this.blocked(
+                  shift[0],
+                  shift[1],
+                  false,
+                  b.seat >= 0 ? b : undefined,
+                ))
           ) {
             this.crash(b)
             continue
@@ -3560,7 +3565,10 @@ class RibbonRiders implements ArcadeGameInstance {
         return `TRACED ${Math.floor(this.artShare() * 100)}%/${Math.round(a.art!.share * 100)}%   ${clock(this.timeLeft)}`
       case 'taglap': {
         const best = Math.max(0, ...this.rivals.map((b) => b.arch))
-        const arch = Math.max(0, ...this.riders.filter((r) => r.alive).map((r) => r.arch))
+        const arch = Math.max(
+          0,
+          ...this.riders.filter((r) => r.alive).map((r) => r.arch),
+        )
         return `ARCH ${Math.min(arch + 1, this.arches.length)}/${this.arches.length}   CREW ${best}`
       }
       case 'escort':

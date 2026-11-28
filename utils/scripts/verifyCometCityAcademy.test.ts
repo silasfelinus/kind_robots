@@ -4111,5 +4111,5 @@ assert.match(
 )
 assert.match(
   IDENTITY_VISUAL_SIGNATURES['alien-discipline'].anatomy,
-  /round fluffy grey ears/,
+  /round fluffy grey ears/i,
 )

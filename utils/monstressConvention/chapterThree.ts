@@ -661,7 +661,7 @@ export function chapterThreeInterview(
       add(next.topics, 'real-laguna')
       return done(
         next,
-        'Laguna sets the guitar on the bump and looks a long time at the TV through the screen door. Laguna: That girl ain’t me. I wrote Lagoon Lullaby on this porch in ’73. Odette sold my face to the fish sticks in ’75, the same year I pawned my knife to keep the lights on, and in 2017 she sold the rest of me to a sweet girl in green paint. I been right here the whole time. Norb: Then the Laguna on stage isn’t Laguna, her contract was countersigned in Fang Heights, and Hexblade number three never left the bayou. Accounted for, not acquitted. Chapter Three is filed, Iris. Next we go up the hill.',
+        'Laguna: That girl ain’t me. She sets the guitar on the bump and looks a long time at the TV through the screen door. Laguna: I wrote Lagoon Lullaby on this porch in ’73. Odette sold my face to the fish sticks in ’75, the same year I pawned my knife to keep the lights on, and in 2017 she sold the rest of me to a sweet girl in green paint. I been right here the whole time. Norb: Then the Laguna on stage isn’t Laguna, her contract was countersigned in Fang Heights, and Hexblade number three never left the bayou. Accounted for, not acquitted. Chapter Three is filed, Iris. Next we go up the hill.',
       )
     }
     case 'laguna:lagoon-lullaby':

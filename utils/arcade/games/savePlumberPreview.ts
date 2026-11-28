@@ -716,6 +716,7 @@ export class PlumberRun implements ArcadeGameInstance {
   wildwaterActive = false
   private wildwaterSpent = false
   private wildwater: StageDef['wildwater']
+  private gearPress: StageDef['gearPress']
   private wildwaterCells = new Set<number>()
   private assemblyFoes: Foe[] | null = null
   private assemblyFloor = new Map<number, number>()
@@ -1515,6 +1516,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.heldFruit = null
     this.boltsOpened = 0
     this.gear = null
+    this.gearPress = def.gearPress
     this.gusts = []
     this.thrown = []
     this.carrying = false
@@ -3886,6 +3888,11 @@ export class PlumberRun implements ArcadeGameInstance {
     playPlumberCue(this.sound, 'gear')
   }
 
+  get gearPressOpen(): boolean {
+    const press = this.gearPress
+    return !press || this.tick % press.period >= press.period - press.open
+  }
+
   private collectPickups() {
     const hero = this.hero
     this.driftReserveDrops()
@@ -3894,6 +3901,7 @@ export class PlumberRun implements ArcadeGameInstance {
     if (
       gear &&
       !gear.taken &&
+      this.gearPressOpen &&
       Math.abs(gear.x - hero.x) < 16 &&
       gear.y > hero.y - 12 &&
       gear.y < hero.y + TALL + 10
@@ -7711,6 +7719,18 @@ export class PlumberRun implements ArcadeGameInstance {
     if (gear.taken) {
       this.drawCog(g, gear.x, gear.y + bob, 7, t / 40, true)
       return
+    }
+    if (this.gearPress) {
+      const open = this.gearPressOpen
+      const remaining = this.gearPress.period - (this.tick % this.gearPress.period)
+      if (!open) {
+        drawSprite(g, PLUMBER_ART.prop('wooden-crate'), gear.x, gear.y + 8, 20)
+        this.text(g, 'PRESS', gear.x, gear.y - 15, 9, '#ffd98a')
+        return
+      }
+      this.text(g, 'OPEN', gear.x, gear.y - 15, 9, '#76e1ad')
+      g.fillStyle = '#76e1ad'
+      g.fillRect(gear.x - 10, gear.y - 10, (20 * remaining) / this.gearPress.open, 2)
     }
     const glow = g.createRadialGradient(gear.x, gear.y, 0, gear.x, gear.y, 20)
     glow.addColorStop(0, 'rgba(255, 224, 138, 0.55)')

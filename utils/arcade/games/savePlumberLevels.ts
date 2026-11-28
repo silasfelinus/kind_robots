@@ -81,6 +81,7 @@ export type StageDef = {
   rows: string[]
   secretExit?: { col: number; row: number }
   gurgleBarrel?: { col: number; row: number }
+  gearPress?: { period: number; open: number }
   wildwater?: WildwaterDef
   /** Connected Hush House rooms; their rising drips identify the forward door. */
   mazeRooms?: readonly MazeRoom[]
@@ -1335,6 +1336,7 @@ export const DRIP_PARLOUR: StageDef = {
 export const RUSTBOLT_KEEP: StageDef = {
   code: '1-f',
   name: 'Rustbolt Keep',
+  gearPress: { period: 180, open: 60 },
   wildwater: {
     name: 'Assembly Line',
     tap: { col: 33, row: 7 },
@@ -1406,6 +1408,7 @@ export const RUSTBOLT_KEEP: StageDef = {
       }
       if (row === 6) {
         line[41] = 'o'
+        line[42] = '*'
         line[43] = 'o'
       }
     }
@@ -1518,6 +1521,7 @@ export const WILDWATER_COURSE_CODES: readonly string[] = [
 
 export const GEAR_COURSE_CODES: readonly string[] = [
   ...CAMPAIGN.map((stage) => stage.code),
+  RUSTBOLT_KEEP.code,
   SLUICEGATE_STEPS.code,
 ]
 

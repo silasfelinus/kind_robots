@@ -32,6 +32,8 @@ export function ringedCrate(
   house: number,
   wallId: string,
 ): { col: number; row: number } | null {
+  if (house === 4 && wallId === 'night-5b') return { col: 5, row: 1 }
+  if (house === 5 && wallId === 'moon-3b') return { col: 5, row: 2 }
   return house === 1 ? (RING_WALLS[wallId] ?? null) : null
 }
 

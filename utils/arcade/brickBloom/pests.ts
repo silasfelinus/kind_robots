@@ -19,10 +19,16 @@ import { WATER_TOP } from './crates'
 export function pestsOf(house: number, wallId: string) {
   const first = wallId.endsWith('-1')
   return {
-    tumbleweed: house === 2 || house === 5,
-    beetle: (house === 2 || house === 5) && !first,
-    frog: house === 3 || house === 5,
-    mirror: (house === 3 || house === 5) && !first,
+    tumbleweed:
+      house === 2 || house === 5 || (house === 4 && wallId === 'night-4a'),
+    beetle:
+      ((house === 2 || house === 5) && !first) ||
+      (house === 4 && wallId === 'night-2b'),
+    frog: house === 3 || house === 5 || (house === 4 && wallId === 'night-5a'),
+    mirror:
+      ((house === 3 || house === 5) && !first) ||
+      (house === 4 && wallId === 'night-5b'),
+    moth: house === 4 || house === 5,
   }
 }
 
@@ -281,4 +287,80 @@ export function stepGhost(
   )
     g.vy = -Math.abs(g.vy)
   return g.life > 0 && g.y < 330
+}
+
+// Night moth: hover, flash orange, then dive toward the active pollen ball.
+export type Moth = {
+  x: number
+  y: number
+  t: number
+  phase: 'hover' | 'lock' | 'dive'
+  tx: number
+  ty: number
+}
+export const MOTH_R = 8
+export function spawnMoth(): Moth {
+  return { x: (LEFT + RIGHT) / 2, y: 165, t: 0, phase: 'hover', tx: 0, ty: 0 }
+}
+export function stepMoth(m: Moth, ball: { x: number; y: number } | undefined) {
+  m.t++
+  if (m.phase === 'hover') {
+    m.x = (LEFT + RIGHT) / 2 + Math.sin(m.t / 33) * 65
+    m.y = 165 + Math.sin(m.t / 25) * 12
+    if (m.t >= 100 && ball) {
+      m.phase = 'lock'
+      m.t = 0
+      m.tx = ball.x
+      m.ty = ball.y
+    }
+  } else if (m.phase === 'lock') {
+    if (ball) {
+      m.tx = ball.x
+      m.ty = ball.y
+    }
+    if (m.t >= 40) {
+      m.phase = 'dive'
+      m.t = 0
+    }
+  } else {
+    const dx = m.tx - m.x,
+      dy = m.ty - m.y
+    const distance = Math.hypot(dx, dy)
+    if (distance > 0) {
+      const step = Math.min(2.4, distance)
+      m.x += (dx / distance) * step
+      m.y += (dy / distance) * step
+    }
+    if (m.t >= 85 || distance < 2) {
+      m.phase = 'hover'
+      m.t = 0
+    }
+  }
+  m.x = Math.max(LEFT + MOTH_R, Math.min(RIGHT - MOTH_R, m.x))
+  m.y = Math.max(TOP + MOTH_R, Math.min(265, m.y))
+}
+/** Gentle attraction, not acceleration; preserve ball speed. */
+export function mothBend(
+  m: Moth,
+  ball: { x: number; y: number; vx: number; vy: number },
+) {
+  if (m.phase === 'hover') return
+  const dx = m.x - ball.x,
+    dy = m.y - ball.y
+  const dist = Math.hypot(dx, dy),
+    speed = Math.hypot(ball.vx, ball.vy)
+  if (dist < 1 || dist > 100 || speed === 0) return
+  const vx = ball.vx + (dx / dist) * 0.09,
+    vy = ball.vy + (dy / dist) * 0.09
+  const next = Math.hypot(vx, vy)
+  if (next > 0) {
+    ball.vx = (vx / next) * speed
+    ball.vy = (vy / next) * speed
+  }
+}
+export function mothTouches(m: Moth, ball: { x: number; y: number }) {
+  return (
+    m.phase === 'dive' &&
+    Math.hypot(m.x - ball.x, m.y - ball.y) <= MOTH_R + BALL_R
+  )
 }

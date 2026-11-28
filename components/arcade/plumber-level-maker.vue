@@ -86,6 +86,14 @@
               >
                 ⧉ COPY
               </button>
+              <button
+                type="button"
+                title="Mirror copied region horizontally"
+                :disabled="!maker.clipboard"
+                @click="maker.mirrorClipboard()"
+              >
+                ⇆ FLIP
+              </button>
               <span class="maker-size-label">SIZE</span>
               <button
                 type="button"

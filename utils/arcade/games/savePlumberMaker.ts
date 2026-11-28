@@ -482,6 +482,28 @@ export function makerCopy(level: MakerLevel, area: MakerRect): MakerStamp {
   }
 }
 
+export function makerMirrorStamp(stamp: MakerStamp): MakerStamp {
+  const mirroredTile = (tile: string) => {
+    switch (tile) {
+      case '/':
+        return '\\'
+      case '\\':
+        return '/'
+      case '<':
+        return '>'
+      case '>':
+        return '<'
+      default:
+        return tile
+    }
+  }
+  return {
+    width: stamp.width,
+    height: stamp.height,
+    rows: stamp.rows.map((row) => [...row].reverse().map(mirroredTile).join('')),
+  }
+}
+
 export function makerPaste(
   level: MakerLevel,
   x: number,

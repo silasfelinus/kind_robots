@@ -494,8 +494,7 @@ useHouseDoor(game, 1, 'left')
 assert.equal(game.stormPanelOpen, false)
 assert.equal(game.solidAt(63, 17), SOLID_BLOCK)
 input.held.up = true
-for (let i = 0; i < 90 && game.hero.y + 20 > 18 * TILE; i++)
-  game.update(input)
+for (let i = 0; i < 90 && game.hero.y + 20 > 18 * TILE; i++) game.update(input)
 input.held.up = false
 assert.ok(game.hero.y + 20 <= 18 * TILE, 'climb the attic ladder')
 for (let i = 0; i < 40 && game.power !== 'bottled-storm'; i++) {

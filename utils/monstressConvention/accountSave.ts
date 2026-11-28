@@ -15,6 +15,7 @@ import { CHAPTER_TWO_MATURE_FLAGS } from './chapterTwo'
 import { CHAPTER_THREE_MATURE_FLAGS } from './chapterThree'
 import type { MonstriqueAudience } from './edition'
 import { mergeRuns, parseRuns, type CaseRun } from './runHistory'
+import { isRomanceFlag, isRomanceKeepsake } from './romance'
 
 export const ACCOUNT_SAVE_LIMIT = 512 * 1024
 
@@ -45,8 +46,25 @@ const MATURE_ONLY_FLAGS = new Set([
 export function generalSafeCase(state: CaseState): boolean {
   return (
     !state.inventory.some((item) => MATURE_ONLY_ITEMS.has(item)) &&
-    !state.flags.some((flag) => MATURE_ONLY_FLAGS.has(flag))
+    !state.flags.some(
+      (flag) => MATURE_ONLY_FLAGS.has(flag) || isRomanceFlag(flag),
+    )
   )
+}
+
+/** The general slot keeps no romance keepsakes, whatever a client sends. */
+function generalKit(kit: KitSave): KitSave {
+  return {
+    ...kit,
+    progress: {
+      ...kit.progress,
+      moments: Object.fromEntries(
+        Object.entries(kit.progress.moments).filter(
+          ([id]) => !isRomanceKeepsake(id),
+        ),
+      ),
+    },
+  }
 }
 
 function validTime(value: unknown): value is string {
@@ -79,6 +97,7 @@ export function parseAccountSave(
   if (raw.kit !== null && raw.kit !== undefined) {
     kit = decodeKitSave(JSON.stringify(raw.kit))
     if (!kit) return null
+    if (edition === 'general') kit = generalKit(kit)
   }
   return {
     version: 1,

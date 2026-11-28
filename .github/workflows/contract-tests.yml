@@ -610,6 +610,9 @@ jobs:
       - name: Monstrique no fail states, swept across both chapters and editions
         run: npx tsx utils/scripts/verifyMonstriqueNoFail.test.ts
 
+      - name: Monstrique opt-in romances, romance-off parity, banter and idol arcs
+        run: npx tsx utils/scripts/verifyMonstriqueRomance.test.ts
+
       - name: Monstrique object states, evidence bags and interaction sync
         run: npx tsx utils/scripts/verifyMonstriqueObjects.test.ts
 

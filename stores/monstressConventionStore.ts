@@ -19,6 +19,7 @@ import {
   type RoomId,
 } from '~/utils/monstressConvention/prologue'
 import { travelRoute } from '~/utils/monstressConvention/navigation'
+import { sideKeepsakes } from '~/utils/monstressConvention/romance'
 import {
   achievementsFor,
   MONSTRIQUE_ENDINGS,
@@ -183,6 +184,8 @@ export const useMonstressConventionStore = defineStore(
         kit.unlock('moments', 'number-three')
       if (next.flags.includes('chapter-three-filed'))
         kit.unlock('moments', 'not-laguna')
+      for (const keepsake of sideKeepsakes(next, 'mature'))
+        kit.unlock('moments', keepsake)
       if (next.ending) kit.unlock('endings', next.ending)
       if (next.ending && !prev.ending)
         storeRuns(
@@ -256,7 +259,10 @@ export const useMonstressConventionStore = defineStore(
 
     function takeAction(action: CaseAction): void {
       if (!authorized.value) return
-      const result = performAction(state.value, action)
+      const result = performAction(state.value, {
+        ...action,
+        romance: kit.settings.romance !== 'off',
+      })
       if (result.changed) commit(result.state)
       else feedback.value = result.line
     }

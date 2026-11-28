@@ -671,6 +671,41 @@
             }}</small>
           </button>
         </div>
+        <div
+          v-if="friendship || romanceAnswers.length"
+          class="flex flex-wrap gap-2 border-t border-white/10 pt-2"
+          data-testid="monstrique-side-chips"
+        >
+          <button
+            v-if="friendship"
+            type="button"
+            class="mc-topic is-friend"
+            data-testid="monstrique-hang-out"
+            @click="act({ verb: 'talk', target: selected!, topic: 'friend' })"
+          >
+            <Icon name="kind-icon:users" class="size-3" />
+            Hang out
+          </button>
+          <button
+            v-for="choice in romanceAnswers"
+            :key="choice.answer"
+            type="button"
+            class="mc-topic is-romance"
+            :data-answer="choice.answer"
+            data-testid="monstrique-romance-answer"
+            @click="
+              act({ verb: 'flirt', target: selected!, topic: choice.answer })
+            "
+          >
+            <Icon
+              :name="
+                choice.answer === 'yes' ? 'kind-icon:heart' : 'kind-icon:users'
+              "
+              class="size-3"
+            />
+            {{ choice.label }}
+          </button>
+        </div>
       </div>
 
       <footer
@@ -678,6 +713,17 @@
       >
         <button type="button" class="mc-verb" @click="toggleDrawer('map')">
           <Icon name="kind-icon:map" class="size-4" /> Exits
+        </button>
+        <button
+          v-if="banterReady"
+          type="button"
+          class="mc-verb"
+          title="Chat with Norb about this place"
+          data-testid="monstrique-banter"
+          @click="act({ verb: 'talk', target: 'banter', topic: 'banter' })"
+        >
+          <Icon name="kind-icon:book-open" class="size-4" />
+          <span class="hidden @md:inline">Chat</span>
         </button>
         <div
           class="mc-inventory flex min-w-0 flex-1 items-center gap-2 overflow-x-auto"
@@ -782,10 +828,16 @@ import {
 import { useMonstressConventionStore } from '~/stores/monstressConventionStore'
 import { useMonstriquePublicStore } from '~/stores/monstriquePublicStore'
 import {
+  romanceShown,
   roomForAudience,
   topicInEdition,
   travelForAudience,
 } from '~/utils/monstressConvention/edition'
+import {
+  banterWaiting,
+  friendshipFor,
+  romanceChoices,
+} from '~/utils/monstressConvention/romance'
 import {
   DEDUCTIONS,
   NORB_DEDUCTIONS,
@@ -877,6 +929,10 @@ const story = computed(() => (props.publicEdition ? publicStory : adminStory))
 const audience = computed(() =>
   props.publicEdition ? publicStory.audience : 'mature',
 )
+const kit = usePlaybookKitStore()
+const romanceOn = computed(() =>
+  romanceShown(audience.value, { romance: kit.settings.romance !== 'off' }),
+)
 const emit = defineEmits<{ menu: [] }>()
 const screen = ref<'title' | 'intro' | 'stage'>(
   props.entry === 'continue' ? 'stage' : 'intro',
@@ -957,7 +1013,9 @@ const facing = ref<'left' | 'right'>('right')
 let walkTimer: ReturnType<typeof setTimeout> | null = null
 let reducedMotion = false
 const room = computed(() => {
-  const here = roomForAudience(story.value.state.room, audience.value)
+  const here = roomForAudience(story.value.state.room, audience.value, {
+    romance: romanceOn.value,
+  })
   return { ...here, hotspots: stageHotspots(here, story.value.state) }
 })
 const activeHotspot = computed(() =>
@@ -970,6 +1028,22 @@ const activeChips = computed(() =>
         .filter((chip) => topicInEdition(chip.topic, audience.value))
         .sort((a, b) => CHIP_ORDER[a.status] - CHIP_ORDER[b.status])
     : [],
+)
+const romanceAnswers = computed(() =>
+  selected.value
+    ? romanceChoices(story.value.state, selected.value, romanceOn.value)
+    : [],
+)
+const friendship = computed(() => {
+  const friend = selected.value ? friendshipFor(selected.value) : null
+  return friend &&
+    story.value.state.actor === 'iris' &&
+    !story.value.state.flags.includes(friend.flag)
+    ? friend
+    : null
+})
+const banterReady = computed(
+  () => !story.value.state.ending && !!banterWaiting(story.value.state),
 )
 const otherActor = computed(() =>
   story.value.state.actor === 'iris' ? 'Norb' : 'Iris',
@@ -1325,7 +1399,6 @@ onBeforeUnmount(() => {
 })
 
 const sound = useMonstriqueSoundStore()
-const kit = usePlaybookKitStore()
 watch(
   () =>
     monstriqueMoodFor(
@@ -1950,6 +2023,12 @@ function verbIcon(verb: Verb): string {
 .mc-verb.is-held {
   background: #a83e71;
   border-color: #ffd0b2;
+}
+.mc-topic.is-friend {
+  background: #2f4a45;
+}
+.mc-topic.is-romance {
+  background: #5a2f4c;
 }
 .mc-topic.is-echo {
   border-style: dashed;

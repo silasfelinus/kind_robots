@@ -329,4 +329,44 @@ export const MONSTRESS_CONVENTION_ACHIEVEMENTS: GameAchievementDef[] = [
     rule: { kind: 'event' },
     artPrompt: `A big green amphibian woman with feathery pink gills on the porch steps of a stilted turquoise mobile home, a guitar resting on her lap, freshly hosed gold records shining along the skirting, fireflies over the bayou. ${STYLE}`,
   },
+  {
+    game: 'monstress-convention',
+    key: 'good-company',
+    tier: 2,
+    label: 'Good Company',
+    message:
+      'Friends with both of your witnesses. Neither of them will admit it to the other.',
+    tooltip: 'In MONSTRIQUE, hang out with Violet and with Odette in Room 205.',
+    subtleHint: 'A paid bill and an open file make friends of ghosts.',
+    icon: 'kind-icon:users',
+    rule: { kind: 'event' },
+    artPrompt: `Two translucent ghost women, one in a rented satin cape and one in a glamorous evening gown, sitting on a motel bed telling stories to a laughing photographer in a trench coat, a toothbrush glass of gin on the nightstand. ${STYLE}`,
+  },
+  {
+    game: 'monstress-convention',
+    key: 'encore',
+    tier: 2,
+    label: 'Encore',
+    message:
+      'One MONSTRIQUE idol’s whole story, then and now, in your scrapbook.',
+    tooltip: 'In MONSTRIQUE, complete one star’s idol arc in the scrapbook.',
+    subtleHint:
+      'Meet her, do right by her, and then ask what the job was like.',
+    icon: 'kind-icon:star',
+    rule: { kind: 'event' },
+    artPrompt: `A vintage scrapbook page with a faded 1960s glamour photo of a monster starlet beside a recent candid snapshot of the same star laughing, a signed autograph and a pressed ticket stub, lamplight on a motel desk. ${STYLE}`,
+  },
+  {
+    game: 'monstress-convention',
+    key: 'running-commentary',
+    tier: 1,
+    label: 'Running Commentary',
+    message:
+      'You heard every word Norb had to say about the motel. Some of them twice.',
+    tooltip: 'In MONSTRIQUE, chat with Norb in every Chapter One location.',
+    subtleHint: 'The boss has an opinion about every room.',
+    icon: 'kind-icon:book-open',
+    rule: { kind: 'event' },
+    artPrompt: `A tiny hunched man in rubber gloves lecturing a bemused photographer in a trench coat on a neon motel balcony, his finger raised at a suspicious bowl of mints, rain glittering in the light. ${STYLE}`,
+  },
 ]

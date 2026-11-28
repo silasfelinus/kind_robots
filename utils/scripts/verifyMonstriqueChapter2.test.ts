@@ -515,6 +515,8 @@ for (const edition of editions) {
   assert.ok(holds(p, 'invoice-returned'))
   assert.equal(p.state.gratitude.francesca, 1)
   p.act('flirt', 'francesca')
+  assert.ok(!holds(p, 'francesca-spark'), 'Francesca asks first')
+  p.act('flirt', 'francesca', { topic: 'yes' })
   assert.ok(holds(p, 'francesca-spark'), 'the coil kiss is mature-only')
   assert.equal(generalSafeCase(p.state), false)
 }

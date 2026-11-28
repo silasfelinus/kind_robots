@@ -73,6 +73,15 @@ import {
   reactiveLine,
   type DeductionGrants,
 } from './depth'
+import {
+  CHAPTER_ONE_BANTER,
+  ROMANCE_HIDDEN_LINE,
+  ROMANCE_HIDDEN_LINES,
+  hangOut,
+  playBanter,
+  romanceArcFor,
+  romanceFlirt,
+} from './romance'
 
 export type Investigator = 'iris' | 'nico'
 export type RoomId =
@@ -252,6 +261,12 @@ export interface CaseAction {
   topic?: string
   /** An inventory item used on the target (giving counts as using). */
   item?: string
+  /**
+   * False when romance is hidden: the general edition, or the player's
+   * Romance & flirting setting. Flirts are refused and the few lines that
+   * flirt read friendlier. Absent means shown (the mature admin preview).
+   */
+  romance?: boolean
 }
 export interface CaseResult {
   state: CaseState
@@ -698,6 +713,10 @@ const NORB_REBUFFS = [
 ]
 
 /**
+ * Romance is side content: every romance row also counts its friendship
+ * alternate, and Norb's seven rebuffs count the same as hearing all of
+ * Chapter One's banter, so a player with romance hidden can still reach 205.
+ *
  * Sierra-style points: a running score out of 205, one point per room number.
  * Derived from evidence and flags, so saves need no new field. Points marked
  * `mature` come from optional mature-edition gags and never block anything.
@@ -706,6 +725,8 @@ export const SCORE_TABLE: Array<{
   key: string
   points: number
   mature?: true
+  /** Flags that earn the same points: a romance's friendship alternate. */
+  alt?: readonly string[]
 }> = [
   { key: 'motel-photo', points: 3 },
   { key: 'guest-ledger', points: 5 },
@@ -735,7 +756,7 @@ export const SCORE_TABLE: Array<{
   { key: 'violet-paid', points: 5 },
   { key: 'city-lead', points: 10 },
   { key: 'billboard-shot', points: 2 },
-  { key: 'ghost-kiss', points: 5, mature: true },
+  { key: 'ghost-kiss', points: 5, mature: true, alt: ['friend-violet'] },
   { key: 'bought-protection', points: 3, mature: true },
   { key: 'rebuff-collector', points: 3, mature: true },
 ]
@@ -746,12 +767,19 @@ export function maxScore(audience: 'general' | 'mature' = 'mature'): number {
   ).reduce((sum, row) => sum + row.points, 0)
 }
 
-export function caseScore(state: CaseState): number {
+export function caseScore(
+  state: CaseState,
+  audience: 'general' | 'mature' = 'mature',
+): number {
   return SCORE_TABLE.reduce((sum, row) => {
+    if (audience === 'general' && row.mature) return sum
     const earned =
       row.key === 'rebuff-collector'
-        ? state.rebuffs >= NORB_REBUFFS.length
-        : state.evidence.includes(row.key) || state.flags.includes(row.key)
+        ? state.rebuffs >= NORB_REBUFFS.length ||
+          CHAPTER_ONE_BANTER.every((id) => state.flags.includes(id))
+        : state.evidence.includes(row.key) ||
+          state.flags.includes(row.key) ||
+          !!row.alt?.some((flag) => state.flags.includes(flag))
     return earned ? sum + row.points : sum
   }, 0)
 }
@@ -767,7 +795,9 @@ export function chapterScore(
 ): number {
   const chapter = chapterOf(state)
   if (chapter === 3) return chapterThreeScore(state, audience)
-  return chapter === 2 ? chapterTwoScore(state, audience) : caseScore(state)
+  return chapter === 2
+    ? chapterTwoScore(state, audience)
+    : caseScore(state, audience)
 }
 
 /** The most the chapter being played can score in this edition. */
@@ -1404,7 +1434,13 @@ function interview(
   )
 }
 
-function flirt(state: CaseState, target: string): CaseResult {
+function flirt(
+  state: CaseState,
+  target: string,
+  answer?: string,
+  romance = true,
+): CaseResult {
+  if (!romance) return withLine(state, ROMANCE_HIDDEN_LINE, false)
   if (state.actor === 'nico')
     return withLine(
       state,
@@ -1413,6 +1449,14 @@ function flirt(state: CaseState, target: string): CaseResult {
     )
   if (target === 'gavin')
     return withLine(state, 'Iris: No. Not even for the plot.', false)
+  const arc = romanceArcFor(target)
+  if (arc) return romanceFlirt(state, arc, answer)
+  if (answer)
+    return withLine(
+      state,
+      'Nobody has asked Iris anything yet. Flirt first.',
+      false,
+    )
   const next = copyState(state)
   add(next.flags, 'flirted-' + target)
   const chapterTwo = chapterTwoFlirt(state, next, target)
@@ -1425,34 +1469,7 @@ function flirt(state: CaseState, target: string): CaseResult {
     if (next.rebuffs >= 3) add(next.topics, 'workplace-conduct')
     return withLine(next, line)
   }
-  if (target === 'violet-ghost') {
-    const level = grace(next, 'violet')
-    if (level >= 2 && !has(next, 'ghost-kiss')) {
-      add(next.flags, 'ghost-kiss')
-      return withLine(
-        next,
-        'Violet: Fangs back, fee paid. Come here, you. The kiss is cold as the ice machine and twice as loud. When Iris opens her eyes her lips are numb, Odette is clapping sarcastically, and Norb is in the hallway, facing the wall.',
-      )
-    }
-    if (level >= 2)
-      return withLine(
-        next,
-        'Violet: Same time tomorrow? I’m not going anywhere. Literally.',
-      )
-    if (level === 1)
-      return withLine(
-        next,
-        'Violet: You’re sweet. Square the rest of my night, and maybe I’ll show you why I charge what I charge.',
-      )
-    return withLine(
-      next,
-      'Violet: Honey, I’m off the clock AND dead. That’s two reasons.',
-    )
-  }
   const lines: Record<string, string> = {
-    'odette-ghost': has(next, 'ghost-kiss')
-      ? 'Odette: Oh, she gets a kiss and I get a murder. Typical.'
-      : 'Odette: Darling, I represent girls like you. I don’t date them.',
     marta:
       'Marta: Honey, nobody’s looked at me in sixty years. I’d like to keep it that way.',
     neighbor:
@@ -1741,12 +1758,31 @@ export function performAction(
   state: CaseState,
   action: CaseAction,
 ): CaseResult {
-  const result = performCaseAction(state, action)
+  const result = friendlier(performCaseAction(state, action), action)
   return result.changed ? noteReactions(result) : result
+}
+
+/** With romance hidden, the few actions that flirt say something friendlier. */
+function friendlier(result: CaseResult, action: CaseAction): CaseResult {
+  const line =
+    action.romance === false && result.changed
+      ? ROMANCE_HIDDEN_LINES[action.verb + ':' + action.target]
+      : undefined
+  if (!line) return result
+  return {
+    ...result,
+    line,
+    state: {
+      ...result.state,
+      transcript: [...result.state.transcript.slice(0, -1), line],
+    },
+  }
 }
 
 function performCaseAction(state: CaseState, action: CaseAction): CaseResult {
   if (state.ending) return withLine(state, pressLine(state), false)
+  if (action.verb === 'talk' && action.topic === 'banter')
+    return playBanter(state, action.romance !== false)
   if (action.verb === 'compare')
     return compareClues(state, action.target, action.item ?? '')
   if (action.verb === 'combine')
@@ -1774,7 +1810,13 @@ function performCaseAction(state: CaseState, action: CaseAction): CaseResult {
     )
   if (action.verb === 'ask')
     return interview(state, action.target, action.topic ?? '')
-  if (action.verb === 'flirt') return flirt(state, action.target)
+  if (action.verb === 'flirt')
+    return flirt(state, action.target, action.topic, action.romance !== false)
+  if (action.verb === 'talk' && action.topic === 'friend')
+    return (
+      hangOut(state, action.target) ??
+      withLine(state, 'Iris: We’re not there yet, she and I.', false)
+    )
   const next = copyState(state)
   const target = action.target
   const verb = action.verb

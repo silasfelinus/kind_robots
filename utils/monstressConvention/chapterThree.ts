@@ -458,6 +458,8 @@ export const CHAPTER_THREE_SCORE_TABLE: Array<{
   key: string
   points: number
   mature?: true
+  /** Flags that earn the same points: a romance's friendship alternate. */
+  alt?: readonly string[]
 }> = [
   { key: 'reversed-credit', points: 8 },
   { key: 'lagoon-lass', points: 8 },
@@ -477,8 +479,8 @@ export const CHAPTER_THREE_SCORE_TABLE: Array<{
   { key: 'cherie-headshot', points: 2 },
   { key: 'ghosts-heard-brine', points: 2 },
   { key: 'chapter-three-filed', points: 6 },
-  { key: 'cherie-kiss', points: 2, mature: true },
-  { key: 'delta-spin', points: 2, mature: true },
+  { key: 'cherie-kiss', points: 2, mature: true, alt: ['friend-cherie'] },
+  { key: 'delta-spin', points: 2, mature: true, alt: ['friend-delta'] },
 ]
 
 export function chapterThreeMaxScore(
@@ -496,7 +498,9 @@ export function chapterThreeScore(
   return CHAPTER_THREE_SCORE_TABLE.reduce(
     (sum, row) =>
       (audience === 'mature' || !row.mature) &&
-      (state.evidence.includes(row.key) || state.flags.includes(row.key))
+      (state.evidence.includes(row.key) ||
+        state.flags.includes(row.key) ||
+        !!row.alt?.some((flag) => state.flags.includes(flag)))
         ? sum + row.points
         : sum,
     0,
@@ -1535,44 +1539,6 @@ export function chapterThreeFlirt(
   next: CaseState,
   target: string,
 ): CaseResult | null {
-  if (target === 'cherie') {
-    const level = next.gratitude.cherie ?? 0
-    if (level >= 1 && !has(next, 'cherie-kiss')) {
-      add(next.flags, 'cherie-kiss')
-      return done(
-        next,
-        'Cherie: You made me look like a star. C’mere. She plants a big pink kiss on Iris that leaves frosted lipstick and one gill-frill hair behind. The neon gator sign pops a tube in sympathy. Outside, Norb is sitting in the truck with the windows up.',
-      )
-    }
-    if (level >= 1)
-      return done(
-        next,
-        'Cherie: Again? Honey, I got tables. Come back at last call. It’s always last call.',
-      )
-    return done(
-      next,
-      'Cherie: Ooh, a city girl. You’re cute, but I don’t kiss anybody who hasn’t seen my good side. Take my picture sometime. Under the gator.',
-    )
-  }
-  if (target === 'delta') {
-    const level = next.gratitude.delta ?? 0
-    if (level >= 1 && !has(next, 'delta-spin')) {
-      add(next.flags, 'delta-spin')
-      return done(
-        next,
-        'Delta looks at Iris for a long, flat moment. Delta: You fed my gator. Come on. She takes Iris out on the airboat and lets her hold the stick, and they spin donuts through the cypress until the fan coughs out and they drift laughing into the reeds. From the dock, in two life jackets, Norb counts alligators out loud to give them privacy.',
-      )
-    }
-    if (level >= 1)
-      return done(
-        next,
-        'Delta: Once round the bayou is a date. Twice is a tour, and tours cost twenty dollars.',
-      )
-    return done(
-      next,
-      'Delta: You’re a lot, sugar. Boudreaux’s been sulking all week. Make him happy and I might smile. Might.',
-    )
-  }
   const lines: Record<string, string> = {
     laguna:
       'Laguna: Sugar, I’m eight months along and Earl’s out on the boat. Sit down and have a fish stick. That’s the best offer on this porch.',

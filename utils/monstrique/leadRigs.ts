@@ -166,7 +166,9 @@ const irisEyesBlink = svg(
   line('M41 21.2 Q45 18.8 49 20.8 M54 20.4 Q58 18.4 62 20.8', IRIS_HAIR, 1.3),
 )
 
-export const IRIS_VECTOR_RIG: CutoutRig = {
+type LeadRig = CutoutRig<'iris' | 'norb'>
+
+export const IRIS_VECTOR_RIG: LeadRig = {
   id: 'iris',
   name: 'Iris Quill',
   frame: FRAME,
@@ -562,7 +564,7 @@ const norbBags = line(
   0.7,
 )
 
-export const NORB_VECTOR_RIG: CutoutRig = {
+export const NORB_VECTOR_RIG: LeadRig = {
   id: 'norb',
   name: 'Norb Vale',
   frame: FRAME,
@@ -956,24 +958,24 @@ export const NORB_VECTOR_RIG: CutoutRig = {
  * on; mouth and eye states sit over the painted face. Norb's painting is wider
  * than the vector frame, so his frame is too.
  */
-interface Cut {
+export interface Cut {
   sheet: [number, number]
   box: RigBox
   pivot: RigPoint
 }
-interface Swap {
+export interface Swap {
   pivot: RigPoint
   states: Record<string, Cut>
 }
-type Painting = Record<string, Cut | Swap | typeof MERGED>
-const cut = (
+export type Painting = Record<string, Cut | Swap | typeof MERGED>
+export const cut = (
   sheet: [number, number],
   [x = 0, y = 0, w = 0, h = 0]: number[],
   pivot: RigPoint,
 ): Cut => ({ sheet, box: { x, y, w, h }, pivot })
-const state = (sheet: [number, number], box: number[]): Cut =>
+export const state = (sheet: [number, number], box: number[]): Cut =>
   cut(sheet, box, [0, 0])
-const swap = (pivot: RigPoint, states: Record<string, Cut>): Swap => ({
+export const swap = (pivot: RigPoint, states: Record<string, Cut>): Swap => ({
   pivot,
   states,
 })
@@ -1036,7 +1038,7 @@ const NORB_PAINTING: Painting = {
 }
 
 /** A cut's webp placed in `box`: its own box, or a swap's shared one. */
-function image(
+export function image(
   lead: string,
   file: string,
   c: Cut,
@@ -1058,7 +1060,7 @@ function image(
   }
 }
 
-function union(boxes: RigBox[]): RigBox {
+export function union(boxes: RigBox[]): RigBox {
   const x = Math.min(...boxes.map((b) => b.x))
   const y = Math.min(...boxes.map((b) => b.y))
   const right = Math.max(...boxes.map((b) => b.x + b.w))
@@ -1067,10 +1069,10 @@ function union(boxes: RigBox[]): RigBox {
 }
 
 function painted(
-  rig: CutoutRig,
+  rig: LeadRig,
   painting: Painting,
   frame: CutoutRig['frame'],
-): CutoutRig {
+): LeadRig {
   const art: Partial<Record<string, RigPaint>> = {}
   const parts: NonNullable<RigLayout['parts']> = {}
   for (const [id, entry] of Object.entries(painting)) {
@@ -1091,10 +1093,10 @@ function painted(
   return withPaintedParts(rig, art, { frame, parts })
 }
 
-export const IRIS_RIG: CutoutRig = painted(IRIS_VECTOR_RIG, IRIS_PAINTING, {
+export const IRIS_RIG: LeadRig = painted(IRIS_VECTOR_RIG, IRIS_PAINTING, {
   ...FRAME,
 })
-export const NORB_RIG: CutoutRig = painted(NORB_VECTOR_RIG, NORB_PAINTING, {
+export const NORB_RIG: LeadRig = painted(NORB_VECTOR_RIG, NORB_PAINTING, {
   ...FRAME,
   w: 124,
 })

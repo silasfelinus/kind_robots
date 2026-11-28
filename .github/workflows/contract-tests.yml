@@ -592,6 +592,9 @@ jobs:
       - name: Monstrique cut-out rig pivots, clip timing and motion fallbacks
         run: npx tsx utils/scripts/verifyMonstriqueRig.test.ts
 
+      - name: Monstrique cast rigs, painted parts, signature moves and stillness
+        run: npx tsx utils/scripts/verifyMonstriqueCastRigs.test.ts
+
       - name: Monstrique Chapter Two, Beach Hex clue routes, editions and saves
         run: npx tsx utils/scripts/verifyMonstriqueChapter2.test.ts
 

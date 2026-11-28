@@ -83,9 +83,18 @@ export const RIG_CLIP_IDS = [
   'reach',
   'recoil',
   'gloves-up',
+  'deal-flourish',
+  'count-exits',
+  'glove-tug',
+  'eavesdrop',
+  'raise-lens',
+  'mummy-reach',
+  'eureka',
 ] as const
 export type RigClipId = (typeof RIG_CLIP_IDS)[number]
 export type RigGesture = 'point' | 'reach' | 'recoil'
+/** A scene gesture, or a cast member's signature move (castRigs.ts). */
+export type StageGesture = RigGesture | 'signature'
 
 export interface RigClip {
   durationMs: number
@@ -98,16 +107,20 @@ export interface RigClip {
   eyes?: EyeState
   /** The phase shown, unmoving, under prefers-reduced-motion. */
   stillAt: number
+  /** Under prefers-reduced-motion the gesture is skipped and the pose stays put. */
+  skipWhenStill?: boolean
 }
 
-export interface CutoutRig {
-  id: 'iris' | 'norb'
+export interface CutoutRig<Id extends string = string> {
+  id: Id
   name: string
   frame: { w: number; h: number; ground: number }
   parts: readonly RigPart[]
   clips: Partial<Record<RigClipId, RigClip>>
   /** Which clip acts out each scene gesture. */
   gestures: Record<RigGesture, RigClipId>
+  /** A cast member's signature move, played when they start talking. */
+  signature?: RigClipId
   /** False for Norb: he never handles an item, so reach maps to a flinch. */
   handlesItems: boolean
   /** One full walk cycle (two steps) as a fraction of the figure's height. */
@@ -361,9 +374,10 @@ export function poseRig(rig: CutoutRig, play: RigPlay): RigPose {
   let gestureClip: RigClip | undefined
   if (play.gesture) {
     gestureClip = rig.clips[play.gesture.clip]
-    const phase = gestureClip
-      ? gesturePhase(gestureClip, play.gesture.startedMs, play.timeMs)
-      : null
+    const phase =
+      gestureClip && !(still && gestureClip.skipWhenStill)
+        ? gesturePhase(gestureClip, play.gesture.startedMs, play.timeMs)
+        : null
     if (gestureClip && phase !== null) {
       gesture = play.gesture.clip
       const shown = still ? gestureClip.stillAt : phase
@@ -419,6 +433,16 @@ export function poseRig(rig: CutoutRig, play: RigPlay): RigPose {
   return { parts, mouth, eyes, base, gesture }
 }
 
+/** The clip a stage gesture plays on this rig, if it has one. */
+export function gestureClip(
+  rig: CutoutRig,
+  gesture: StageGesture,
+): RigClipId | null {
+  return gesture === 'signature'
+    ? (rig.signature ?? null)
+    : (rig.gestures[gesture] ?? null)
+}
+
 export function sourceFor(
   art: RigArt,
   mouth: MouthShape,
@@ -453,11 +477,11 @@ const EMPTY: RigVectorSource = { kind: 'svg', shapes: [] }
  * parts take one source per mouth or eye state; unpainted parts and states
  * keep their vector art.
  */
-export function withPaintedParts(
-  rig: CutoutRig,
+export function withPaintedParts<Id extends string>(
+  rig: CutoutRig<Id>,
   painted: Partial<Record<string, RigPaint>>,
   layout: RigLayout = {},
-): CutoutRig {
+): CutoutRig<Id> {
   return {
     ...rig,
     frame: layout.frame ?? rig.frame,

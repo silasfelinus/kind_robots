@@ -253,6 +253,8 @@ function coverPenalty(map: TacticalMap, from: Point, to: Point) {
 export type ChanceOptions = {
   /** Signature strikes add accuracy without hiding it from the breakdown. */
   aimBonus?: number
+  /** Temporary support reach, without mutating the fighter profile. */
+  reachBonus?: number
   /** A power's own reach replaces the weapon's maximum range. */
   maxRange?: number
   /** Dimensional powers may strike without a sightline. */
@@ -268,7 +270,7 @@ export function chanceFrom(
   const range = gridDistance(attacker, defender)
   const band = WEAPON_BANDS[attacker.weapon ?? 'mid']
   const aim = (attacker.aim ?? 85) + (options.aimBonus ?? 0)
-  const maxRange = options.maxRange ?? band.max + (attacker.reach ?? 0)
+  const maxRange = options.maxRange ?? band.max + (attacker.reach ?? 0) + (options.reachBonus ?? 0)
   const clear =
     range > 0 &&
     range <= maxRange &&
@@ -347,8 +349,9 @@ export function resolveAttack(
   attacker: Fighter,
   defender: Fighter,
   damage = 2,
+  options: ChanceOptions = {},
 ): HitResult | null {
-  const chance = chanceFrom(map, attacker, defender)
+  const chance = chanceFrom(map, attacker, defender, options)
   if (
     attacker.hp <= 0 ||
     defender.hp <= 0 ||
@@ -395,6 +398,7 @@ export function resolveOverwatch(
   map: TacticalMap,
   watcher: Fighter,
   mover: Fighter,
+  options: ChanceOptions = {},
 ): HitResult | null {
   if (
     !watcher.overwatch ||
@@ -403,7 +407,7 @@ export function resolveOverwatch(
     watcher.team === mover.team
   )
     return null
-  const chance = chanceFrom(map, watcher, mover)
+  const chance = chanceFrom(map, watcher, mover, options)
   if (!chance.clear) return null
   watcher.overwatch = false
   const roll = nextRoll(state)

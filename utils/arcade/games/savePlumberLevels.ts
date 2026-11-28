@@ -81,6 +81,13 @@ export type StageDef = {
   rows: string[]
   secretExit?: { col: number; row: number }
   stormPanel?: { col: number; top: number; bottom: number }
+  hushCellar?: {
+    entrance: number
+    exit: number
+    first: number
+    last: number
+    shades: number[]
+  }
   gurgleBarrel?: { col: number; row: number }
   gearPress?: { period: number; open: number }
   wildwater?: WildwaterDef
@@ -1300,7 +1307,7 @@ const DRIP_ROOMS: readonly MazeRoom[] = [
   { name: 'Attic Passage', col: 48, drip: 'right' },
 ]
 
-/** A first playable Drip Parlour route; expanded attic/cellar art is t-021. */
+/** The looping parlour with its attic secret and sealed cellar. */
 export const DRIP_PARLOUR: StageDef = {
   code: '1-h',
   name: 'The Drip Parlour',
@@ -1314,8 +1321,15 @@ export const DRIP_PARLOUR: StageDef = {
   },
   secretExit: { col: 66, row: 17 },
   stormPanel: { col: 63, top: 16, bottom: 17 },
+  hushCellar: {
+    entrance: 40,
+    exit: 75,
+    first: 72,
+    last: 95,
+    shades: [81, 88],
+  },
   rows: Array.from({ length: 24 }, (_, row) => {
-    const line: string[] = Array.from({ length: 72 }, (_, col) => {
+    const line: string[] = Array.from({ length: 96 }, (_, col) => {
       if (row >= HUSH_FLOOR_ROW || row === 7) return 'B'
       if (
         row >= 8 &&
@@ -1327,6 +1341,13 @@ export const DRIP_PARLOUR: StageDef = {
     if (row === 20) {
       line[12] = '@'
       line[36] = 'K'
+      line[81] = 'z'
+      line[88] = 'z'
+      line[91] = '*'
+    }
+    if (row === HUSH_FLOOR_ROW) {
+      line[40] = 'D'
+      line[75] = 'E'
     }
     if (row === HUSH_CEILING_ROW) line[16] = 'B'
     if (row >= 18 && row <= 20) line[60] = '|'
@@ -1526,6 +1547,7 @@ export const WILDWATER_COURSE_CODES: readonly string[] = [
 
 export const GEAR_COURSE_CODES: readonly string[] = [
   ...CAMPAIGN.map((stage) => stage.code),
+  DRIP_PARLOUR.code,
   RUSTBOLT_KEEP.code,
   SLUICEGATE_STEPS.code,
 ]

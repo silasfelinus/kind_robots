@@ -293,6 +293,7 @@ type Foe = Body & {
   pad: Platform | null
   /** A runner glider: flies straight at her at head height; duck, swing or stomp. */
   glide?: boolean
+  wallpaperShade?: boolean
 }
 
 type BossKind =
@@ -719,6 +720,7 @@ export class PlumberRun implements ArcadeGameInstance {
   private wildwater: StageDef['wildwater']
   private gearPress: StageDef['gearPress']
   private stormPanel: StageDef['stormPanel']
+  private hushCellar: StageDef['hushCellar']
   stormPanelOpen = false
   private wildwaterCells = new Set<number>()
   private assemblyFoes: Foe[] | null = null
@@ -1522,6 +1524,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.gearPress = def.gearPress
     this.stormPanel = def.stormPanel
     this.stormPanelOpen = !this.stormPanel
+    this.hushCellar = def.hushCellar
     this.gusts = []
     this.thrown = []
     this.carrying = false
@@ -1567,6 +1570,9 @@ export class PlumberRun implements ArcadeGameInstance {
             kind: spawn.kind,
             giant: spawn.giant === true,
             giantHits: 0,
+            wallpaperShade:
+              spawn.kind === 'siphon-sprite' &&
+              this.hushCellar?.shades.includes(spawn.col) === true,
             x: cx,
             y: bottom,
             vx: 0,
@@ -4263,6 +4269,19 @@ export class PlumberRun implements ArcadeGameInstance {
 
   private moveFoe(foe: Foe) {
     const hero = this.hero
+    if (foe.wallpaperShade) {
+      const cellar = this.hushCellar!
+      const inside =
+        hero.x > (cellar.first + 1) * TILE &&
+        hero.x < cellar.last * TILE
+      if (inside && this.ground && Math.abs(hero.vx) < 0.15) {
+        foe.dir = hero.x < foe.x ? -1 : 1
+        this.walkFoe(foe, 1.4, true)
+      } else {
+        foe.vx = 0
+      }
+      return
+    }
     if (foe.glide) {
       if (foe.carry) {
         // A glider that stole tokens patrols its line from edge to edge, back
@@ -6961,6 +6980,15 @@ export class PlumberRun implements ArcadeGameInstance {
   }
 
   private renderHushDoors(g: CanvasRenderingContext2D) {
+    const cellar = this.hushCellar
+    if (cellar && !this.upsideParlour) {
+      const y = HUSH_FLOOR_ROW * TILE
+      this.text(g, '↓ CELLAR GRATE', (cellar.entrance + 0.5) * TILE, y - 30, 10)
+      this.text(g, '↓ RETURN', (cellar.exit + 0.5) * TILE, y - 30, 10)
+      const center = ((cellar.first + cellar.last + 1) / 2) * TILE
+      this.text(g, 'THE CELLAR', center, 9 * TILE, 13)
+      this.text(g, 'SHADES MOVE WHEN YOU STOP', center, 11 * TILE, 11, '#b6f1ff')
+    }
     for (const room of this.mazeRooms ?? []) {
       const center = (room.col + HUSH_ROOM_WIDTH / 2) * TILE
       this.text(g, room.name.toUpperCase(), center, 9 * TILE, 13)
@@ -7917,6 +7945,7 @@ export class PlumberRun implements ArcadeGameInstance {
 
   private foeFrame(foe: Foe): number {
     const anim = ENEMY_ANIMATIONS[FOE_ANIMATION[foe.kind]]!
+    if (foe.wallpaperShade && !foe.fade && !foe.vx) return anim.loop[0]!
     const cycle = (n = 8) =>
       anim.loop[Math.floor(this.tick / n + foe.homeX / 40) % anim.loop.length]!
     switch (foe.kind) {

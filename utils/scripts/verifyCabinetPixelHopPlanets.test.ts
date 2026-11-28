@@ -26,6 +26,9 @@ import {
   RATTLE_LOOP,
   RATTLE_PHASES,
   GLOBE_CRACKS,
+  COG_HOURS,
+  COG_RIM,
+  cogHour,
   STAGES,
   auditStages,
   coinRing,
@@ -57,6 +60,9 @@ type Probe = {
     sneezes?: number
     bonks?: number
     cracks?: number
+    hour?: number
+    timer?: number
+    sweepRow?: number
     ring?: Cell[]
     i?: number
     dir?: number
@@ -128,10 +134,10 @@ function landOn(game: Probe, cell: Cell) {
 // --- the data ---------------------------------------------------------------------------------
 
 assert.deepEqual(auditStages(), [], 'every stage board is sound')
-assert.equal(STAGES.length, 18, 'three planets of six rounds')
-assert.equal(PLANETS.length, 3)
-assert.deepEqual([...PLANET_START], [0, 6, 12])
-for (let p = 0; p < 3; p++) {
+assert.equal(STAGES.length, 24, 'four planets of six rounds')
+assert.equal(PLANETS.length, 4)
+assert.deepEqual([...PLANET_START], [0, 6, 12, 18])
+for (let p = 0; p < 4; p++) {
   const rounds = STAGES.filter((s) => s.planet === p)
   assert.deepEqual(
     rounds.map((s) => s.round),
@@ -142,7 +148,7 @@ for (let p = 0; p < 3; p++) {
 }
 assert.deepEqual(
   STAGES.filter((s) => s.boss).map((s) => s.boss),
-  ['max', 'rattle', 'globe'],
+  ['max', 'rattle', 'globe', 'cog'],
 )
 const boardIds = new Set(STAGES.map((s) => s.board.id))
 for (const id of [
@@ -153,7 +159,7 @@ for (const id of [
   'tightrope',
 ])
   assert.ok(boardIds.has(id), `the campaign plays the ${id} board`)
-assert.equal(PICTURES.length, 3, 'three picture boards')
+assert.equal(PICTURES.length, 4, 'four picture boards')
 assert.deepEqual(
   STAGES.map((_, i) => i).filter(firstOfRule),
   [0, 2, 4, 7, 15],
@@ -595,14 +601,11 @@ assert.ok(
   }
   assert.ok(game.clear > 0, 'four fractures defeat the snow globe')
   assert.ok(game.score >= before + 9000, 'boss and crack rewards are scored')
-  for (let i = 0; i < 400 && game.mode === 'planets'; i++) game.update(idle())
-  assert.equal(game.mode, 'endless', 'the glacier clear opens the encore')
-  assert.equal(game.round, 19)
-  assert.equal(game.screens[0]?.kind, 'map')
-  assert.equal(game.screens[0]?.final, true)
-  const save = game.save as { planet: number; cleared?: boolean }
-  assert.equal(save.planet, 0, 'a cleared campaign starts fresh')
-  assert.equal(save.cleared, true)
+  for (let i = 0; i < 400 && game.planet === 2; i++) game.update(idle())
+  assert.equal(game.mode, 'planets', 'Glacier leads to Clockwork Planet')
+  assert.equal(game.stage, 18)
+  assert.equal(game.planet, 3)
+  assert.equal((game.save as { planet: number }).planet, 3)
 }
 
 // --- resume at a planet, and the mode menu -----------------------------------
@@ -689,4 +692,51 @@ assert.ok(
   }
 }
 
-console.log('Pixel Hop Painted Planets (Candy, Rondo and Glacier) passed')
+
+// Clockwork's clock-face picture and ordered hour boss.
+{
+  const game = make(27)
+  game.startStage(22)
+  skipScreens(game)
+  const board = STAGES[22]!.board
+  assert.equal(board.id, 'clock-face')
+  for (const colour of [1, 2, 3]) {
+    const pot = board.cells.find((c) => board.pots?.[cellKey(c.r, c.c)] === colour)!
+    landOn(game, pot)
+    for (const cell of board.cells.filter((c) => board.target?.[cellKey(c.r, c.c)] === colour))
+      landOn(game, cell)
+  }
+  assert.ok(game.clear > 0)
+  assert.equal(game.gallery['clock-face'], 2)
+  assert.ok(game.brushes.has(3))
+}
+{
+  const game = make(29)
+  game.startStage(23)
+  skipScreens(game)
+  const boss = game.boss!
+  assert.equal(boss.kind, 'cog')
+  landOn(game, cogHour(1))
+  assert.equal(boss.hour, 0, 'out-of-order hour is not credited')
+  boss.timer = 1
+  const swept = game.board.cells.filter((c) => c.r === boss.sweepRow)
+  for (const cell of swept) game.paint[cell.r]![cell.c] = 2
+  game.update(idle())
+  assert.ok(swept.every((c) => game.paint[c.r]![c.c] === 0))
+  for (let i = 0; i < COG_HOURS; i++) {
+    const before = COG_RIM.map((c) => game.paint[c.r]![c.c])
+    const hour = cogHour(i)
+    landOn(game, hour)
+    assert.equal(boss.hour, i + 1)
+    if (i === 3 || i === 7) {
+      before[COG_RIM.findIndex((c) => c.r === hour.r && c.c === hour.c)] = 2
+      assert.deepEqual(COG_RIM.map((c) => game.paint[c.r]![c.c]), [before.at(-1), ...before.slice(0, -1)])
+    }
+  }
+  assert.ok(game.clear > 0)
+  for (let i = 0; i < 400 && game.mode === 'planets'; i++) game.update(idle())
+  assert.equal(game.mode, 'endless')
+  assert.equal((game.save as { cleared?: boolean }).cleared, true)
+}
+
+console.log('Pixel Hop Painted Planets (Candy, Rondo, Glacier and Clockwork) passed')

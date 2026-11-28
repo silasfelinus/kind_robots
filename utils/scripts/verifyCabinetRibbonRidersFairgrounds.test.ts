@@ -778,7 +778,13 @@ let kept: FestivalSave
 // --- resume: continue at the fairground the save holds -------------------------------------------
 {
   const g = game({ select: true, resume: kept })
-  assert.deepEqual(g.titleChoices, ['continue', 'new', 'versus', 'marathon', 'midway'])
+  assert.deepEqual(g.titleChoices, [
+    'continue',
+    'new',
+    'versus',
+    'marathon',
+    'midway',
+  ])
   assert.deepEqual(g.save, kept, 'untouched until the rider chooses')
   press(g, 'a')
   assert.equal(g.fair, 1)

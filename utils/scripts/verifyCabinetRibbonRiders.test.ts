@@ -710,7 +710,10 @@ console.log('ribbon riders riding, co-op and versus contracts: ok')
       g.startRound(round)
       const id = g.arena.spec.id
       ids.push(id)
-      assert.equal(g.bikes.filter((b) => b.seat < 0).length, Math.min(6, 1 + Math.floor((round - 1) / 2)))
+      assert.equal(
+        g.bikes.filter((b) => b.seat < 0).length,
+        Math.min(6, 1 + Math.floor((round - 1) / 2)),
+      )
       g.startRound(round)
       assert.equal(g.arena.spec.id, id, 'retry keeps the same arena')
     }

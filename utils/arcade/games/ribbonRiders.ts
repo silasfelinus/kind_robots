@@ -209,7 +209,8 @@ const TAG_LAP_PACE = 0.88
 type Mode = 'midway' | 'festival' | 'versus' | 'marathon'
 type MenuKind =
   'title' | 'board' | 'shop' | 'credits' | 'versus' | 'versusResult'
-type TitleChoice = 'continue' | 'new' | 'midway' | 'encore' | 'spool' | 'versus' | 'marathon'
+type TitleChoice =
+  'continue' | 'new' | 'midway' | 'encore' | 'spool' | 'versus' | 'marathon'
 type Menu = { kind: MenuKind; cursor: number; ticks: number; note: string }
 type Glowbug = { x: number; y: number; vx: number; vy: number }
 
@@ -3925,11 +3926,17 @@ class RibbonRiders implements ArcadeGameInstance {
         outline: INK,
       })
     } else {
-      drawText(g, `${this.mode === 'marathon' ? 'NIGHT' : 'ROUND'} ${this.level}`, 282, 12, {
-        align: 'right',
-        color: RAMPS.teal[3],
-        outline: INK,
-      })
+      drawText(
+        g,
+        `${this.mode === 'marathon' ? 'NIGHT' : 'ROUND'} ${this.level}`,
+        282,
+        12,
+        {
+          align: 'right',
+          color: RAMPS.teal[3],
+          outline: INK,
+        },
+      )
     }
     const status = this.menu
       ? ''

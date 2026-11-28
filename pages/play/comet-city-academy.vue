@@ -2029,7 +2029,7 @@ function reportOutcomePicture(report: DispatchReport): string | null {
   const current = run.value
   if (!store.settings.art || current?.phase !== 'debrief') return null
   const key = patrolOutcomeArtKey(current, report)
-  return key ? promArt(key) ?? patrolArt.outcomeImageFor(key) : null
+  return key ? (promArt(key) ?? patrolArt.outcomeImageFor(key)) : null
 }
 
 watch(

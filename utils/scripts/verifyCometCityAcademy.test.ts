@@ -3999,12 +3999,17 @@ assert.equal(patrolArtReceipt('monorail'), null)
 assert.equal(patrolArtReceipt('__proto__'), null)
 assert.equal(patrolArtReceipt('missing-case'), null)
 
- 
 // Every real saved result maps to its dedicated ledger key. Simulation prose
 // and first-two-night training refusals must never show real casualty art.
 const resultKeys = new Set<string>()
 for (const incident of COMPLETE_NIGHT_DECK) {
-  for (const grade of ['honors', 'pass', 'partial', 'failed', 'refused'] as const) {
+  for (const grade of [
+    'honors',
+    'pass',
+    'partial',
+    'failed',
+    'refused',
+  ] as const) {
     const report: DispatchReport = {
       caseId: incident.id,
       title: incident.title,
@@ -4013,11 +4018,17 @@ for (const incident of COMPLETE_NIGHT_DECK) {
       text: '',
     }
     const expected = `incidents/${incident.id}/outcomes/${grade}`
-    assert.equal(patrolOutcomeArtKey({ flowVersion: 3, day: 10 }, report), expected)
+    assert.equal(
+      patrolOutcomeArtKey({ flowVersion: 3, day: 10 }, report),
+      expected,
+    )
     resultKeys.add(expected)
     assert.equal(patrolOutcomeArtKey({ day: 6 }, report), null)
     assert.equal(patrolOutcomeArtKey({ flowVersion: 2, day: 2 }, report), null)
-    assert.equal(patrolOutcomeArtKey({ flowVersion: 2, day: 3 }, report), expected)
+    assert.equal(
+      patrolOutcomeArtKey({ flowVersion: 2, day: 3 }, report),
+      expected,
+    )
     assert.equal(
       patrolOutcomeArtKey({ flowVersion: 3, day: 2 }, report),
       grade === 'refused' ? null : expected,
@@ -4033,7 +4044,10 @@ const outcomeReport: DispatchReport = {
   text: '',
 }
 assert.equal(
-  patrolOutcomeArtKey({ flowVersion: 3, day: 10 }, { ...outcomeReport, caseId: 'patrol-academy' }),
+  patrolOutcomeArtKey(
+    { flowVersion: 3, day: 10 },
+    { ...outcomeReport, caseId: 'patrol-academy' },
+  ),
   null,
 )
 const outcomeKey = 'incidents/monorail/outcomes/refused'
@@ -4057,7 +4071,9 @@ assert.equal(
 )
 assert.equal(
   academyStageArt(outcomeRun, (report) =>
-    patrolOutcomeArtKey(outcomeRun, report) === outcomeKey ? 'fixture-art' : null,
+    patrolOutcomeArtKey(outcomeRun, report) === outcomeKey
+      ? 'fixture-art'
+      : null,
   ),
   'fixture-art',
 )

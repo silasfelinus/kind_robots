@@ -154,6 +154,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import {
   POWERS,
   STUDENTS,
+  RECRUIT_INTROS,
   INCIDENTS,
   NIGHT_DECK,
   FULL_NIGHT_DECK,
@@ -2040,9 +2041,50 @@ for (const person of STUDENTS) {
   assert.ok(knownContacts(gained).includes(person.id))
   assert.equal(knownContacts(gained).length, 1)
   assert.ok(gained.log.some((line) => line.includes(person.name)))
+  assert.ok(gained.scene.includes(RECRUIT_INTROS[person.id]))
+  const injured = { ...visited, injuries: { [person.id]: visited.day + 1 } }
+  assert.equal(recruitableContact(injured), null)
+  assert.deepEqual(recruitContact(injured, person.id), injured)
   assert.ok(restoreAcademy(gained))
   assert.equal(recruitableContact(gained), null)
 }
+assert.equal(Object.keys(RECRUIT_INTROS).length, STUDENTS.length)
+assert.equal(new Set(Object.values(RECRUIT_INTROS)).size, STUDENTS.length)
+
+// Emergency backup must be deployable: never charge for someone injured or
+// separated by betrayal, even if they were not previously on the roster.
+for (let seed = 1; seed <= 16; seed++) {
+  const start = startFullAcademy('kinetic', seed)
+  const betrayer = campaignBetrayer(seed)
+  for (const healthy of STUDENTS) {
+    const run: AcademyRun = {
+      ...start,
+      day: 21,
+      phase: 'dispatch',
+      contacts: [],
+      injuries: Object.fromEntries(
+        STUDENTS.filter((person) => person.id !== healthy.id).map((person) => [
+          person.id,
+          22,
+        ]),
+      ),
+      betrayal: { day: 20, person: betrayer, status: 'active' },
+    }
+    const expected = healthy.id === betrayer ? null : healthy.id
+    assert.equal(emergencyContact(run)?.id ?? null, expected)
+    const next = callEmergencyVolunteer(run)
+    if (!expected) {
+      assert.deepEqual(next, run)
+    } else {
+      assert.deepEqual(knownContacts(next), [expected])
+      assert.equal(studentAvailable(next, expected), true)
+      assert.equal(next.danger, run.danger + 1)
+      assert.equal(next.influence, run.influence - 1)
+      assert.equal(emergencyContact(next), null)
+    }
+  }
+}
+
 const newRecruits = [
   ['vesna', 'ethics-hall', 'original record', 'promise-stairs', 'imani'],
   ['bram', 'theater-wing', 'ballroom safety', 'skybridge', 'veda'],

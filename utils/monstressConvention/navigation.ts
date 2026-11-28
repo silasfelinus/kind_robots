@@ -192,6 +192,66 @@ export const WALK_AREAS: Record<RoomId, WalkArea> = {
     entry: { x: 88, y: 88 },
     depth: { farY: 80, far: 40, nearY: 98, near: 48 },
   },
+  // Chapter Three walks on the vector set until round
+  // monstrique-ch3-brine-bottoms-1 is painted; then refit floors, furniture
+  // and depth to each painting, as Chapter Two did.
+  'brine-bottoms': {
+    floor: [{ x: 2, y: 66, w: 96, h: 32 }],
+    blocked: [{ x: 46, y: 74, w: 12, h: 8 }],
+    entry: { x: 50, y: 94 },
+    entries: {
+      'city-map': { x: 50, y: 94 },
+      'laguna-trailer': { x: 30, y: 70 },
+      'bait-shop': { x: 90, y: 80 },
+      'gator-bait-bar': { x: 8, y: 84 },
+    },
+  },
+  'laguna-trailer': {
+    floor: [{ x: 2, y: 68, w: 96, h: 30 }],
+    blocked: [{ x: 40, y: 68, w: 22, h: 6 }],
+    entry: { x: 90, y: 92 },
+  },
+  'bait-shop': {
+    floor: [{ x: 2, y: 68, w: 96, h: 30 }],
+    blocked: [{ x: 30, y: 68, w: 30, h: 6 }],
+    entry: { x: 10, y: 92 },
+    entries: {
+      'brine-bottoms': { x: 10, y: 92 },
+      'airboat-dock': { x: 90, y: 88 },
+    },
+  },
+  'airboat-dock': {
+    floor: [{ x: 2, y: 68, w: 70, h: 14 }],
+    blocked: [],
+    entry: { x: 10, y: 76 },
+    entries: {
+      'bait-shop': { x: 10, y: 76 },
+      'crypt-dressing-room': { x: 66, y: 74 },
+    },
+  },
+  'gator-bait-bar': {
+    floor: [{ x: 2, y: 68, w: 96, h: 30 }],
+    blocked: [{ x: 70, y: 68, w: 20, h: 8 }],
+    entry: { x: 50, y: 94 },
+  },
+  'velvet-crypt': {
+    floor: [{ x: 2, y: 70, w: 96, h: 28 }],
+    blocked: [],
+    entry: { x: 30, y: 94 },
+    entries: {
+      'city-map': { x: 30, y: 94 },
+      'crypt-dressing-room': { x: 92, y: 80 },
+    },
+  },
+  'crypt-dressing-room': {
+    floor: [{ x: 2, y: 68, w: 96, h: 30 }],
+    blocked: [{ x: 38, y: 68, w: 24, h: 6 }],
+    entry: { x: 70, y: 92 },
+    entries: {
+      'velvet-crypt': { x: 70, y: 92 },
+      'airboat-dock': { x: 10, y: 80 },
+    },
+  },
 }
 
 /** Where Iris stands on arrival: at the door she came through, if known. */

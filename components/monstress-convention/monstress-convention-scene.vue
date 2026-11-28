@@ -758,7 +758,7 @@
               data-testid="monstrique-continue-chapter"
               @click="continueChapter"
             >
-              CHAPTER TWO: BEACH HEX
+              {{ continueLabel }}
             </button>
             <button class="mc-action-primary" type="button" @click="begin">
               NEW CASE
@@ -862,6 +862,7 @@ import {
 import { MONSTRESS_CONVENTION } from '~/utils/playbookKit/games/monstressConvention'
 import { ENDING_ROUTE_NOTES } from '~/utils/monstressConvention/runHistory'
 import { CHAPTER_TWO_OPENERS } from '~/utils/monstressConvention/chapterTwo'
+import { CHAPTER_THREE_OPENERS } from '~/utils/monstressConvention/chapterThree'
 import { useMonstriqueSoundStore } from '~/stores/monstriqueSoundStore'
 import { usePlaybookKitStore } from '~/stores/playbookKitStore'
 import { monstriqueCuesFor, monstriqueMoodFor } from '~/utils/monstrique/sound'
@@ -904,16 +905,26 @@ const endingTitle = computed(() => reachedEnding.value?.title ?? 'Case Closed')
 const endingRoute = computed(() =>
   story.value.state.ending ? ENDING_ROUTE_NOTES[story.value.state.ending] : '',
 )
-const chapterLabel = computed(() =>
-  chapterOf(story.value.state) === 2
-    ? 'CHAPTER TWO · BEACH HEX'
-    : 'CHAPTER ONE · THE LAST CALL',
+const CHAPTER_LABELS = {
+  1: 'CHAPTER ONE · THE LAST CALL',
+  2: 'CHAPTER TWO · BEACH HEX',
+  3: 'CHAPTER THREE · BRINE BOTTOMS',
+} as const
+const chapterLabel = computed(
+  () => CHAPTER_LABELS[chapterOf(story.value.state)],
 )
-const canContinue = computed(
-  () =>
-    chapterOf(story.value.state) === 1 &&
-    !!story.value.state.ending &&
-    CHAPTER_TWO_OPENERS.includes(story.value.state.ending),
+const canContinue = computed(() => {
+  const { ending } = story.value.state
+  if (!ending) return false
+  const chapter = chapterOf(story.value.state)
+  return chapter === 1
+    ? CHAPTER_TWO_OPENERS.includes(ending)
+    : chapter === 2 && CHAPTER_THREE_OPENERS.includes(ending)
+})
+const continueLabel = computed(() =>
+  chapterOf(story.value.state) === 2
+    ? 'CHAPTER THREE: BRINE BOTTOMS'
+    : 'CHAPTER TWO: BEACH HEX',
 )
 const filing = computed(() => {
   const state = story.value.state

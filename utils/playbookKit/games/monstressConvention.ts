@@ -27,6 +27,12 @@ export const MONSTRESS_CONVENTION: PlaybookKitSpec = {
       blurb:
         'The knife says Starlite Pictures, 1964. Run an old reel, read an unpaid invoice and find the face scratched off a sleeve.',
     },
+    {
+      id: 3,
+      title: 'Brine Bottoms',
+      blurb:
+        'Four knives went on the poster. Account for the lagoon girl’s: a backwards credit, a fish-stick statement, a look-alike’s contract and a dagger in a bayou pawn case.',
+    },
   ],
   meters: [{ id: 'leads', label: 'Leads', min: 0, max: 10, start: 0 }],
   factions: [],
@@ -148,6 +154,20 @@ export const MONSTRESS_CONVENTION: PlaybookKitSpec = {
         alt: 'Francesca Stein holds up an empty five-slot knife case between two Tesla coils while Iris raises her camera and Norb peeks out from behind a tin robot costume.',
       },
     },
+    {
+      id: 'real-laguna',
+      title: 'The Real Laguna',
+      tone: 'secret',
+      summary:
+        'Chapter Three: the reversed credit, the Lagoon Lass statement, the 2017 look-alike contract and a pawned Hexblade bring Laguna Brine to say it on her porch: the Laguna on stage isn’t Laguna.',
+      hint: 'Chapter Three. Prove the song, the face and the knife are hers, then ask her who has been singing as her.',
+      about: ['iris', 'nico'],
+      art: {
+        brief:
+          'A big heavily pregnant green-and-gold amphibian woman with feathery pink gills sits on the porch steps of a stilted turquoise trailer with a guitar on her belly and a box of fish sticks bearing her younger face, freshly hosed gold records shining on the skirting, Iris raising her camera and tiny gloved Norb in an orange life jacket on a towel, fireflies, bittersweet bayou comedy',
+        alt: 'Laguna Brine sits on her porch steps with a guitar and a box of fish sticks while Iris raises her camera and Norb stands on a towel in a life jacket.',
+      },
+    },
   ],
   moments: [
     {
@@ -250,6 +270,45 @@ export const MONSTRESS_CONVENTION: PlaybookKitSpec = {
       art: {
         brief:
           'A stitched scientist actress in a lab coat beside a blueprint of five numbered jewelled daggers and an empty velvet case, Tesla coils arcing blue, comic noir mystery, no gore',
+      },
+    },
+    {
+      id: 'hosed-gold',
+      title: 'Hosed Gold',
+      caption:
+        'Fifty years of gator mud washes off Laguna’s gold records, and the plaque says who wrote Lagoon Lullaby.',
+      kind: 'scene',
+      act: 3,
+      about: ['iris', 'nico'],
+      art: {
+        brief:
+          'Iris sprays a garden hose at a row of muddy gold records nailed round a stilted bayou trailer, one shining like a hubcap, Norb sheltering behind a pickup truck on blocks, fireflies and Spanish moss',
+      },
+    },
+    {
+      id: 'number-three',
+      title: 'Number Three',
+      caption:
+        'Delta turns the pawned dagger round: a 3 on the pommel. Accounted for, not acquitted.',
+      kind: 'scene',
+      act: 3,
+      about: ['iris', 'nico'],
+      art: {
+        brief:
+          'A deadpan half-amphibian woman in coveralls turns a jewelled 1960s stage dagger in a glass pawn case to show a small engraved 3 on the pommel, Iris leaning in with her camera, green fluorescent bait-shop light, comic noir, no gore',
+      },
+    },
+    {
+      id: 'not-laguna',
+      title: 'That Girl Ain’t Me',
+      caption:
+        'Laguna Brine, on her porch: “That girl ain’t me. I been right here the whole time.”',
+      kind: 'scene',
+      act: 3,
+      about: ['iris', 'nico'],
+      art: {
+        brief:
+          'A big green amphibian woman on a trailer porch at night watching a glamorous look-alike sing on a console TV through the screen door, a guitar on her lap, bittersweet bayou comedy',
       },
     },
   ],

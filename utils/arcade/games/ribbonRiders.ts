@@ -1126,7 +1126,8 @@ class RibbonRiders implements ArcadeGameInstance {
         return true
       },
       spawnPonies: (spawns) => {
-        let id = Math.max(FIRST_RIVAL_ID - 1, ...this.bikes.map((b) => b.id)) + 1
+        let id =
+          Math.max(FIRST_RIVAL_ID - 1, ...this.bikes.map((b) => b.id)) + 1
         for (const s of spawns) {
           const pony = newBike(id++, -1, 'pony', s, RIVALS.pony.colour)
           this.bikes.push(pony)

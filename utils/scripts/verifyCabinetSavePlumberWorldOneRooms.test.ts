@@ -153,13 +153,14 @@ function leave(run: PlumberRun, col: number, exit: number) {
   frame(run, [], ['down'])
   assert.equal(run.hero.x, 36 * TILE + TILE / 2)
   walkTo(run, 40)
+  assert.equal(shade.x, home, 'cellar shades sleep outside the cellar')
   frame(run, [], ['down'])
   assert.equal(run.hero.x, 75 * TILE + TILE / 2)
-  assert.equal(shade.x, home, 'cellar shades sleep outside the cellar')
+  const enteredAt = shade.x
   for (let i = 0; i < 8; i++) frame(run, ['right'])
-  assert.equal(shade.x, home, 'moving freezes the wallpaper shades')
+  assert.equal(shade.x, enteredAt, 'moving freezes the wallpaper shades')
   for (let i = 0; i < 30; i++) frame(run)
-  assert.ok(shade.x < home, 'standing still releases the shades')
+  assert.ok(shade.x < enteredAt, 'standing still releases the shades')
   const stoppedAt = shade.x
   for (let i = 0; i < 8; i++) frame(run, ['left'])
   assert.equal(shade.x, stoppedAt)

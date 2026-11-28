@@ -2052,6 +2052,55 @@ model DownloadRequest {
   @@index([civitaiModelVersionId])
 }
 
+/// A site LoRA (Admin > LoRA Studio): a training request for the render box,
+/// or an existing LoRA Resource adopted as a site LoRA (source ADOPTED). Pull
+/// queue like DownloadRequest: kr-lora-train claims PENDING rows, pauses the
+/// ArtJob queue while it holds the GPU, trains with kohya sd-scripts, registers
+/// the file through the LoRA import path, and reports the Resource id back.
+/// status, architecture, kind and source are short strings (see
+/// utils/loraTraining.ts); settings, images, samplePlan, sampleJobs and
+/// progress are serialized JSON, never native Json columns.
+model LoraTraining {
+  id               Int       @id @default(autoincrement())
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime? @default(now()) @updatedAt
+  status           String    @default("DRAFT") @db.VarChar(24)
+  source           String    @default("TRAINED") @db.VarChar(24)
+  name             String    @db.VarChar(255)
+  trigger          String    @db.VarChar(64)
+  version          Int       @default(1)
+  classWord        String    @default("") @db.VarChar(128)
+  kind             String    @default("CHARACTER") @db.VarChar(24)
+  identityTags     String?   @db.Text
+  folder           String?   @db.VarChar(255)
+  architecture     String    @default("SDXL") @db.VarChar(16)
+  baseModel        String    @default("") @db.VarChar(512)
+  settings         String    @db.LongText
+  images           String    @db.LongText
+  samplePlan       String?   @db.LongText
+  sampleJobs       String?   @db.LongText
+  progress         String?   @db.LongText
+  logTail          String?   @db.Text
+  error            String?   @db.Text
+  notes            String?   @db.Text
+  isMature         Boolean   @default(false)
+  priority         Int       @default(0)
+  attempts         Int       @default(0)
+  claimedAt        DateTime?
+  claimedBy        String?   @db.VarChar(255)
+  startedAt        DateTime?
+  finishedAt       DateTime?
+  outputFile       String?   @db.VarChar(512)
+  resourceId       Int?
+  sourceTrainingId Int?
+  userId           Int
+
+  @@unique([trigger, version])
+  @@index([status, priority, id])
+  @@index([resourceId])
+  @@index([folder])
+}
+
 /// Economy: karma ledger — separate from mana, tracks community contribution score
 model KarmaTransaction {
   id           Int         @id @default(autoincrement())

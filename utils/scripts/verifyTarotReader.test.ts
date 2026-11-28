@@ -235,9 +235,11 @@ for (const seed of TAROT_DECK_SEEDS) {
     // Every earlier seed (including the 2026-11-27 production bootstrap)
     // upgrades to the current recipe; the current recipe is stable.
     const prior = priorSeedPrompts(seed.slug, card.key)
-    assert.equal(prior.length, 2)
+    assert.equal(prior.length, 3)
+    // The two oldest recipes always differ from today's; the 2026-11-28 one
+    // equals it for decks whose figure did not change (Kind Robots).
+    for (const old of prior.slice(0, 2)) assert.notEqual(old, card.prompt)
     for (const old of prior) {
-      assert.notEqual(old, card.prompt)
       assert.equal(
         cardScenePrompt(seed.slug, { key: card.key, prompt: old }),
         card.prompt,
@@ -276,6 +278,10 @@ assert.equal(
 )
 for (const key of TAROT_SAMPLE_CARD_KEYS) assert.ok(keys.has(key), key)
 assert.equal(tarotArtRequestKey(42), 'tarot-art:42')
+assert.deepEqual(parseLoraLines('#4593:0.8\n#12'), [
+  { resourceId: 4593, strength: 0.8 },
+  { resourceId: 12, strength: 1 },
+])
 assert.deepEqual(parseLoraLines('alpha:0.6\n\nbeta'), [
   { name: 'alpha', strength: 0.6 },
   { name: 'beta', strength: 1 },

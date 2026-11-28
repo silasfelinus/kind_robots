@@ -7,11 +7,13 @@ import {
   readHighContrastPreference,
   readLargeTextPreference,
   readReducedMotionPreference,
+  readShowPaidPreference,
   writeClashFormatPreference,
   writeClashSpeedPreference,
   writeHighContrastPreference,
   writeLargeTextPreference,
   writeReducedMotionPreference,
+  writeShowPaidPreference,
 } from './helpers/slimeCityClashPreference'
 import { BASE_CARD_IDS } from '~/utils/slimeCity/baseCollection'
 import { defineStore } from 'pinia'
@@ -19,9 +21,10 @@ import {
   canBuyPack,
   currentChallenges,
   currentEvergreen,
+  levelFloorMeat,
   levelFor,
   newProgression,
-  nextLevelXp,
+  nextLevelMeat,
   PACK_COST,
   rarityOf,
   type Progression,
@@ -375,8 +378,36 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
   )
   const challengeList = computed(() => currentChallenges(progress.value))
   const evergreenList = computed(() => currentEvergreen(progress.value))
-  const level = computed(() => levelFor(progress.value.xp))
-  const nextLevel = computed(() => nextLevelXp(progress.value.xp))
+  const level = computed(() => levelFor(progress.value.earned))
+  const nextLevel = computed(() => nextLevelMeat(progress.value.earned))
+  const levelFloor = computed(() => levelFloorMeat(progress.value.earned))
+  /**
+   * The last bounty the server paid, for the Slime Board's claim burst. `at`
+   * changes every claim so the board can replay its animation.
+   */
+  const lastClaim = ref<{ id: string; meat: number; at: number } | null>(null)
+  /**
+   * kind_robots#6091 (Silas, 2026-11-28 PT): "The collection page is
+   * intimidating, the hand view shouldn't be immediately seen." COLLECTION
+   * opens on the card binder; deck building (and its hand) opens on request,
+   * or directly when a Journey or SOLO deck is being edited.
+   */
+  const collectionPane = ref<'deck' | 'gallery'>('gallery')
+  /** Which Slime Board pane is open: one bounty period, or the pack shop. */
+  const boardTab = ref<'daily' | 'weekly' | 'evergreen' | 'packs'>('daily')
+  /**
+   * Silas, 2026-11-28 PT: "I should be able to auto hide quests that have
+   * been earned." Paid bounties are hidden by default; this device can opt
+   * to show them.
+   */
+  const showPaidBounties = ref(false)
+  function hydrateShowPaid(): void {
+    showPaidBounties.value = readShowPaidPreference()
+  }
+  function setShowPaid(on: boolean): void {
+    showPaidBounties.value = on
+    writeShowPaidPreference(on)
+  }
   const packAffordable = computed(
     () => progressLoaded.value && canBuyPack(progress.value),
   )
@@ -433,7 +464,9 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
       })
       if (!result.success || !result.data)
         throw new Error(result.message || 'Claim rejected.')
+      const paid = result.data.meat - progress.value.meat
       progress.value = result.data
+      if (paid > 0) lastClaim.value = { id, meat: paid, at: Date.now() }
     } catch (error) {
       progressError.value =
         error instanceof Error ? error.message : 'Could not claim reward.'
@@ -1663,6 +1696,7 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
   function showJourneyDeck(): void {
     if (journeyFormat.value === 'solo') return showSoloDeck()
     stop()
+    collectionPane.value = 'deck'
     deckFormat.value = 'alliance'
     if (journeyDeckId.value && libraryDeckReady(journeyDeckId.value))
       selectLibraryDeck(journeyDeckId.value)
@@ -1671,6 +1705,7 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
   /** COLLECTION opens on the Alliance library; SOLO opens its crew deck. */
   function showSoloDeck(): void {
     stop()
+    collectionPane.value = 'deck'
     deckFormat.value = 'solo'
     view.value = 'cards'
   }
@@ -2083,12 +2118,10 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
    * screen: the wallet before and after settlement. capped means the daily
    * paid-bout limit recorded it without paying.
    */
-  const lastPayout = ref<{ meat: number; xp: number; capped: boolean } | null>(
-    null,
-  )
+  const lastPayout = ref<{ meat: number; capped: boolean } | null>(null)
   /**
    * Silas, 2026-11-10 PT ("Do it"): SOLO story, CAMPAIGN and TOWER fights pay
-   * XP and Meat and count toward bounties, like PRACTICE. Signed in, the
+   * Meat and count toward bounties, like PRACTICE. Signed in, the
    * server issues the seed and keeps the deck and terms, then replays the
    * fight before paying. A deck that borrows cards you have not unlocked, or
    * a server that cannot be reached, still deals the bout, unrewarded.
@@ -2265,7 +2298,7 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     contractBout.value = null
     campaignBout.value = null
     view.value = 'arena'
-    deckMessage.value = 'Practice match: no XP or Meat rewards.'
+    deckMessage.value = 'Practice match: no Meat rewards.'
     if (!guideSeen.has('blackout')) openGuide()
   }
   const hand = computed(() => sight.value.hand)
@@ -2554,6 +2587,7 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
 
   function showCards(): void {
     stop()
+    collectionPane.value = 'gallery'
     deckFormat.value = 'alliance'
     if (!libraryId.value && library.value[0])
       selectLibraryDeck(library.value[0].id)
@@ -2903,7 +2937,6 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
         const after = response.data
         lastPayout.value = {
           meat: after.meat - before.meat,
-          xp: after.xp - before.xp,
           capped: after.lastReward.includes('cap reached'),
         }
         progress.value = after
@@ -3132,6 +3165,13 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     evergreenList,
     level,
     nextLevel,
+    levelFloor,
+    lastClaim,
+    boardTab,
+    showPaidBounties,
+    hydrateShowPaid,
+    setShowPaid,
+    collectionPane,
     packAffordable,
     packPrice,
     cardRarity,

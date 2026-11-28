@@ -14,6 +14,14 @@ const BEACH_ROOMS: readonly RoomId[] = [
   'starlite-office',
 ]
 const LAB_ROOMS: readonly RoomId[] = ['science-cinema', 'francesca-lab']
+const BAYOU_ROOMS: readonly RoomId[] = [
+  'brine-bottoms',
+  'laguna-trailer',
+  'bait-shop',
+  'airboat-dock',
+  'gator-bait-bar',
+]
+const CRYPT_ROOMS: readonly RoomId[] = ['velvet-crypt', 'crypt-dressing-room']
 
 export type MonstriqueMood =
   | 'title'
@@ -24,6 +32,8 @@ export type MonstriqueMood =
   | 'ending-lead'
   | 'beach'
   | 'lab'
+  | 'bayou'
+  | 'crypt'
 
 export type MonstriqueCue =
   | 'evidence'
@@ -91,6 +101,8 @@ export function monstriqueMoodFor(
   if (state.room === 'convention-center') return 'convention'
   if (BEACH_ROOMS.includes(state.room)) return 'beach'
   if (LAB_ROOMS.includes(state.room)) return 'lab'
+  if (BAYOU_ROOMS.includes(state.room)) return 'bayou'
+  if (CRYPT_ROOMS.includes(state.room)) return 'crypt'
   return 'motel'
 }
 
@@ -276,6 +288,38 @@ export const MONSTRIQUE_THEMES: Record<MonstriqueMood, MonstriqueTheme> = {
     padWave: 'sine',
     energy: 0.55,
     rain: 0.15,
+    brushes: false,
+  },
+  bayou: {
+    bpm: 92,
+    chords: [
+      [55, 59, 62],
+      [48, 52, 55],
+      [50, 54, 57],
+      [55, 59, 62],
+    ],
+    lead: [67, R, 70, 71, R, 74, 71, R, 67, R, 64, 67, R, 62, R, R],
+    bass: [43, R, 50, R, 36, R, 43, R, 38, R, 45, R, 43, R, 50, R],
+    leadWave: 'triangle',
+    padWave: 'sine',
+    energy: 0.5,
+    rain: 0.05,
+    brushes: true,
+  },
+  crypt: {
+    bpm: 120,
+    chords: [
+      [52, 59, 64],
+      [50, 57, 62],
+      [48, 55, 60],
+      [50, 57, 62],
+    ],
+    lead: [76, R, 76, 74, R, 71, R, 74, 76, R, 79, R, 76, 74, 71, R],
+    bass: [40, 40, R, 40, 38, 38, R, 38, 36, 36, R, 36, 38, 38, R, 38],
+    leadWave: 'sawtooth',
+    padWave: 'square',
+    energy: 0.85,
+    rain: 0,
     brushes: false,
   },
 }

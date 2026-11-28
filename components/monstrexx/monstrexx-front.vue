@@ -113,6 +113,27 @@
           </span>
         </button>
         <button
+          v-if="story.chapterThreeUnlocked"
+          type="button"
+          class="mx-choice"
+          data-testid="monstrexx-chapter-three"
+          @click="startChapterThree"
+        >
+          <span class="mx-choice-icon"
+            ><Icon name="kind-icon:map-pin" class="size-6"
+          /></span>
+          <span class="min-w-0 flex-1 text-left">
+            <strong>{{
+              confirmingChapterThree ? 'START OVER?' : 'CHAPTER THREE'
+            }}</strong>
+            <small>{{
+              confirmingChapterThree
+                ? 'Press again to replace this save'
+                : 'Brine Bottoms, from the bayou lead'
+            }}</small>
+          </span>
+        </button>
+        <button
           type="button"
           class="mx-choice"
           data-testid="monstrexx-settings"
@@ -248,13 +269,11 @@
             </p>
             <div class="mx-settings-list">
               <div v-for="key in settingKeys" :key="key" class="mx-setting">
-                <span class="font-semibold">{{
-                  KIT_SETTING_LABELS[key].label
-                }}</span>
+                <span class="font-semibold">{{ settingName(key) }}</span>
                 <div class="mx-setting-chooser">
                   <button
                     type="button"
-                    :aria-label="'Previous ' + KIT_SETTING_LABELS[key].label"
+                    :aria-label="'Previous ' + settingName(key)"
                     @click="stepSetting(key, -1)"
                   >
                     ◀
@@ -262,7 +281,7 @@
                   <span>{{ settingLabel(key) }}</span>
                   <button
                     type="button"
-                    :aria-label="'Next ' + KIT_SETTING_LABELS[key].label"
+                    :aria-label="'Next ' + settingName(key)"
                     @click="stepSetting(key, 1)"
                   >
                     ▶
@@ -313,8 +332,8 @@
             <p class="mx-small-note">
               {{
                 audience === 'mature'
-                  ? 'Hiding romance changes optional content, not clues. Mature access is controlled by your account settings.'
-                  : 'General edition: the full investigation without adult romance or mature keepsakes. Sign in and enable mature content for the separate optional edition.'
+                  ? 'Hiding romance & flirting removes every flirt and romance beat and swaps in friendly dialogue. Clues, endings, score and achievements stay the same. Mature access is controlled by your account settings.'
+                  : 'General edition: the full investigation, banter, friendships and idol arcs, without romance or mature keepsakes. Sign in and enable mature content for the separate optional edition.'
               }}
             </p>
             <div class="flex flex-wrap gap-3">
@@ -406,6 +425,15 @@
               </button>
               <button
                 type="button"
+                data-testid="monstrique-scrapbook-idols"
+                :aria-pressed="scrapTab === 'idols'"
+                @click="scrapTab = 'idols'"
+              >
+                <Icon name="kind-icon:picture" class="size-4" />
+                Idols ({{ idolCardsUnlocked }}/{{ IDOL_CARDS.length }})
+              </button>
+              <button
+                type="button"
                 data-testid="monstrique-scrapbook-endings"
                 :aria-pressed="scrapTab === 'endings'"
                 @click="scrapTab = 'endings'"
@@ -433,6 +461,77 @@
                 v-else-if="scrapTab === 'endings'"
                 :spec="spec"
               />
+              <div
+                v-else-if="scrapTab === 'idols'"
+                class="mx-cases"
+                data-testid="monstrique-idol-arcs"
+              >
+                <p class="mx-small-note">
+                  MONSTRIQUE idol arcs: meet each star, do right by her, then
+                  hang out and ask what the job was like. Nothing here is needed
+                  to solve the case.
+                </p>
+                <section
+                  v-for="arc in IDOL_ARCS"
+                  :key="arc.id"
+                  class="mx-case mx-idol"
+                  data-testid="monstrique-idol-arc"
+                >
+                  <div class="mx-case-body">
+                    <p class="mx-eyebrow">{{ arc.era }}</p>
+                    <h3>{{ arc.name }}</h3>
+                    <ol class="mx-idol-cards">
+                      <li
+                        v-for="card in arc.cards"
+                        :key="card.id"
+                        :class="{
+                          'is-locked': !kit.isUnlocked('moments', card.id),
+                        }"
+                        data-testid="monstrique-idol-card"
+                      >
+                        <strong>{{ card.stage }}:</strong>{{ ' ' }}
+                        <template v-if="kit.isUnlocked('moments', card.id)">
+                          {{ card.title }}. {{ card.text }}
+                        </template>
+                        <template v-else>{{ card.hint }}</template>
+                      </li>
+                    </ol>
+                  </div>
+                </section>
+                <section
+                  v-if="romanceShown"
+                  class="mx-case mx-idol"
+                  data-testid="monstrique-romance-keepsakes"
+                >
+                  <div class="mx-case-body">
+                    <p class="mx-eyebrow">Mature edition · optional</p>
+                    <h3>Romance keepsakes</h3>
+                    <ul class="mx-idol-cards">
+                      <li
+                        v-for="beat in ROMANCE_BEATS"
+                        :key="beat.id"
+                        :class="{
+                          'is-locked': !kit.isUnlocked(
+                            'moments',
+                            beat.keepsake,
+                          ),
+                        }"
+                      >
+                        {{
+                          kit.isUnlocked('moments', beat.keepsake)
+                            ? beat.title
+                            : 'A keepsake nobody has asked you for yet.'
+                        }}
+                      </li>
+                    </ul>
+                    <p class="mx-case-route">
+                      Every romance is opt-in on both sides: flirt, wait to be
+                      asked, then say yes or no. No answer costs anything, and
+                      Romance &amp; flirting in Settings hides all of it.
+                    </p>
+                  </div>
+                </section>
+              </div>
               <div
                 v-else-if="scrapTab === 'cases'"
                 class="mx-cases"
@@ -531,6 +630,11 @@ import {
 } from '~/utils/monstressConvention/runHistory'
 import { ENDING_TONES } from '~/utils/playbookKit/view'
 import {
+  IDOL_ARCS,
+  IDOL_CARDS,
+  ROMANCE_BEATS,
+} from '~/utils/monstressConvention/romance'
+import {
   KIT_SETTING_LABELS,
   KIT_SETTING_OPTIONS,
   type KitSettingKey,
@@ -618,11 +722,12 @@ const hasAchievementDefinitions =
   achievementsForGame('monstress-convention').length > 0
 const confirming = ref(false)
 const confirmingChapter = ref(false)
+const confirmingChapterThree = ref(false)
 const confirmingErase = ref(false)
 const eraseFeedback = ref('')
-const scrapTab = ref<'people' | 'moments' | 'albums' | 'endings' | 'cases'>(
-  'people',
-)
+const scrapTab = ref<
+  'people' | 'moments' | 'albums' | 'idols' | 'endings' | 'cases'
+>('people')
 const closeButton = ref<HTMLButtonElement | null>(null)
 const currentLocation = computed(
   () => HOTEL_ROOMS[story.value.state.room].label,
@@ -636,6 +741,9 @@ const unlockedEndings = computed(
   () =>
     spec.value.endings.filter((ending) => kit.isUnlocked('endings', ending.id))
       .length,
+)
+const idolCardsUnlocked = computed(
+  () => IDOL_CARDS.filter((card) => kit.isUnlocked('moments', card.id)).length,
 )
 const romanceShown = computed(
   () => audience.value === 'mature' && kit.settings.romance !== 'off',
@@ -700,17 +808,31 @@ function startNew(): void {
 function chooseContinue(): void {
   confirming.value = false
   confirmingChapter.value = false
+  confirmingChapterThree.value = false
   if (story.value.hasSavedCase) emit('continue')
 }
 
 function startChapterTwo(): void {
   confirming.value = false
+  confirmingChapterThree.value = false
   if (story.value.hasSavedCase && !confirmingChapter.value) {
     confirmingChapter.value = true
     return
   }
   confirmingChapter.value = false
   story.value.beginChapterTwoCase()
+  emit('continue')
+}
+
+function startChapterThree(): void {
+  confirming.value = false
+  confirmingChapter.value = false
+  if (story.value.hasSavedCase && !confirmingChapterThree.value) {
+    confirmingChapterThree.value = true
+    return
+  }
+  confirmingChapterThree.value = false
+  story.value.beginChapterThreeCase()
   emit('continue')
 }
 
@@ -740,6 +862,12 @@ function forgetAll(): void {
   kit.resetProgress()
   eraseFeedback.value =
     kit.storageWarning || 'This edition’s case and keepsakes were erased.'
+}
+
+function settingName(key: KitSettingKey): string {
+  return key === 'romance'
+    ? 'Romance & flirting'
+    : KIT_SETTING_LABELS[key].label
 }
 
 function settingLabel(key: KitSettingKey): string {
@@ -1110,6 +1238,20 @@ function stepSetting(key: KitSettingKey, direction: number): void {
   font-size: 0.85rem;
   font-weight: 700;
   letter-spacing: 0.04em;
+}
+.mx-idol {
+  margin-top: 0.75rem;
+}
+.mx-idol-cards {
+  display: grid;
+  gap: 0.4rem;
+  margin-top: 0.45rem;
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+.mx-idol-cards .is-locked {
+  color: #b9a4b4;
+  font-style: italic;
 }
 .mx-case-list {
   display: grid;

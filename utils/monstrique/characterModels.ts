@@ -40,6 +40,7 @@ export type MonstriqueCharacterId =
   | 'cherie'
   | 'clem'
   | 'deedee'
+  | 'coral'
 
 export type SpriteHair =
   | 'bob'
@@ -806,7 +807,7 @@ export const CHARACTER_MODELS: Record<MonstriqueCharacterId, CharacterModel> = {
   laguna: {
     id: 'laguna',
     name: 'Laguna Brine',
-    hotspots: [],
+    hotspots: ['laguna'],
     speakerNames: ['Laguna'],
     role: 'Lagoon creature star pushed out in 1974; since 2017 a licensed look-alike wears her name on stage while she raises a brood on the bayou',
     species: 'amphibian (frog and salamander)',
@@ -852,12 +853,13 @@ export const CHARACTER_MODELS: Record<MonstriqueCharacterId, CharacterModel> = {
       prop: 'none',
     },
     lora: lora('mnstq_laguna'),
-    general: false,
+    general: true,
     monsterStar: true,
     bio: 'The best songwriter Monstrique ever had. Pushed out in 1974 for wanting to write instead of pose; Odette sold her face to Lagoon Lass Fish Sticks and, from 2017, to a licensed look-alike who tours as "Laguna". The real one lives in a stilted single-wide at Brine Bottoms with a kiddie pool of tadpoles and every stage of kid up to a sullen teen. Her skin dries out away from water.',
     canonNotes: [
       'Her face is on every box of Lagoon Lass Fish Sticks. She never saw a royalty. The kids eat them because they are cheap and call the box "Mama".',
       'The baby daddy, Earl, is always "out on the boat".',
+      'Chapter Three (Brine Bottoms) is hers: the reversed 1974 credit, the Lagoon Lass statement, the 2017 look-alike contract and her Hexblade, No. 3, pawned in 1975. Her stage lines are general-edition; her flirt answer is a fond rebuff, never a payoff, and her pin-ups stay her 1974 glamour.',
       'Her weight and pregnancy are her design, never the joke. The joke is the agent who got rich off her face.',
       'Her children and teen are never in flirt, gratitude, pin-up or mature content. Her adult daughters Delta and Cherie have their own sheets.',
     ],
@@ -1052,7 +1054,7 @@ export const CHARACTER_MODELS: Record<MonstriqueCharacterId, CharacterModel> = {
   delta: {
     id: 'delta',
     name: 'Delta Brine',
-    hotspots: [],
+    hotspots: ['delta'],
     speakerNames: ['Delta'],
     role: 'Laguna’s eldest daughter: airboat captain, bait-shop owner and Iris’s guide on the bayou',
     species: 'half-amphibian woman',
@@ -1088,7 +1090,7 @@ export const CHARACTER_MODELS: Record<MonstriqueCharacterId, CharacterModel> = {
       prop: 'wrench',
     },
     lora: lora('mnstq_delta'),
-    general: false,
+    general: true,
     pinups: true,
     bio: 'Runs Brine Bottoms Airboat Tours and Bait out of a shed by the dock. The family’s fixer: she knows every channel, every gator and every debt Odette left them.',
     canonNotes: [
@@ -1098,7 +1100,7 @@ export const CHARACTER_MODELS: Record<MonstriqueCharacterId, CharacterModel> = {
   cherie: {
     id: 'cherie',
     name: 'Cherie Brine',
-    hotspots: [],
+    hotspots: ['cherie'],
     speakerNames: ['Cherie'],
     role: 'Laguna’s second daughter: waitress at the Gator Bait Bar & Grill and the bayou’s biggest flirt',
     species: 'half-amphibian woman',
@@ -1134,11 +1136,51 @@ export const CHARACTER_MODELS: Record<MonstriqueCharacterId, CharacterModel> = {
       prop: 'pen',
     },
     lora: lora('mnstq_cherie'),
-    general: false,
+    general: true,
     pinups: true,
     bio: 'Waits tables at the Gator Bait Bar & Grill and hears everything. Wants out of the bayou and onto a stage, like Mama before the agent.',
     canonNotes: [
       'Flirt and gratitude routes in the mature edition; adults only, opt-in. Her gossip is a second route to the 2017 look-alike contract.',
+    ],
+  },
+  coral: {
+    id: 'coral',
+    name: 'Coral Pike',
+    hotspots: ['coral'],
+    speakerNames: ['Coral'],
+    role: 'The licensed look-alike who has sung as “Laguna” since 2017 (proposed for Chapter Three)',
+    species: 'human woman in green body paint and latex gill frills',
+    apparentAge: 'adult woman who looks about 30',
+    silhouette:
+      'a tall glamorous singer in a gold sequin fishtail gown, green body paint that stops at the wrists and pink latex gill frills',
+    identity: [
+      'glamorous adult human nightclub singer about thirty, slim and tall',
+      'shimmering green body paint that stops in a visible line at her wrists and hairline',
+      'pink feathery latex gill frills glued to her neck, one corner peeling, golden contact lenses',
+      'a sleek platinum-green bob wig',
+    ],
+    wardrobe:
+      'slinky gold sequin fishtail gown, long green satin gloves, a chrome microphone',
+    acting:
+      'A practised stage smile and nervous eyes. Quotes her contract by section number, apologises for things that are not her fault and is kinder than her paperwork.',
+    expressions: expressions(),
+    never: ['child', 'teen', 'real amphibian anatomy', 'villain framing'],
+    sprite: {
+      height: 1.04,
+      heads: 5.4,
+      build: 'slim',
+      skin: '#7fc49a',
+      hair: '#b9e0c8',
+      hairStyle: 'bob',
+      outfit: '#d4af37',
+      accent: '#ff9ec4',
+      prop: 'none',
+    },
+    lora: lora('mnstq_coral'),
+    general: true,
+    bio: 'Signed in 2017 to perform as “Laguna” under licence from Harker Licensing: likeness, voice, frills and song catalogue until 2037. Sings Lagoon Lullaby six nights a week at the Velvet Crypt and was told the original retired to a spa.',
+    canonNotes: [
+      'Not a monster star and not a suspect. Her contract, countersigned at Fang Heights, is one of Chapter Three’s four clues; she hands over her copy once she sees the real Laguna on a fish-stick box.',
     ],
   },
 }

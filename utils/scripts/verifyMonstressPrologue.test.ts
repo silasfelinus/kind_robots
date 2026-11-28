@@ -309,6 +309,8 @@ assert.equal(
   'nonsense combinations get a joke and change nothing',
 )
 m = act(m, 'flirt', 'violet-ghost')
+assert.ok(!m.flags.includes('ghost-kiss'), 'Violet asks first')
+m = act(m, 'flirt', 'violet-ghost', 'yes')
 assert.ok(m.flags.includes('ghost-kiss'))
 m = act(m, 'flirt', 'odette-ghost')
 assert.ok(m.transcript.at(-1)?.includes('she gets a kiss'))

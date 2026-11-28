@@ -163,12 +163,14 @@ assert.deepEqual(pestsOf(2, 'cactus-1'), {
   beetle: false,
   frog: false,
   mirror: false,
+  moth: false,
 })
 assert.deepEqual(pestsOf(3, 'lily-3a'), {
   tumbleweed: false,
   beetle: false,
   frog: true,
   mirror: true,
+  moth: false,
 })
 assert.equal(pestsOf(0, 'seed-3a').tumbleweed, false)
 {

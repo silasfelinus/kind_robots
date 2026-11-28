@@ -1,0 +1,29 @@
+import { defineStore } from 'pinia'
+import { useArtJobStore } from '~/stores/artJobStore'
+import { useUserStore } from '~/stores/userStore'
+import { patrolArtReceipt } from '~/utils/cometAcademy/patrolArtReceipts'
+
+/** Load only the current night's existing private paintings for admin QA. */
+export const usePromPatrolArtStore = defineStore('promPatrolArt', () => {
+  const artJobs = useArtJobStore()
+  const user = useUserStore()
+
+  async function loadFor(caseIds: readonly string[]): Promise<void> {
+    if (!user.isAdmin) return
+    const imageIds = new Set(
+      caseIds.flatMap((id) => {
+        const receipt = patrolArtReceipt(id)
+        return receipt ? [receipt.artImageId] : []
+      }),
+    )
+    await Promise.all([...imageIds].map((id) => artJobs.loadJobImage(id)))
+  }
+
+  function imageFor(caseId: string): string | null {
+    if (!user.isAdmin) return null
+    const receipt = patrolArtReceipt(caseId)
+    return receipt ? artJobs.imageSrcById[receipt.artImageId] || null : null
+  }
+
+  return { loadFor, imageFor }
+})

@@ -17,6 +17,7 @@ import {
   type CaseState,
 } from './prologue'
 import { chapterTwoMaxScore, chapterTwoScore } from './chapterTwo'
+import { chapterThreeMaxScore, chapterThreeScore } from './chapterThree'
 import { GENERAL_MAX_SCORE, generalCaseScore } from './achievements'
 import type { MonstriqueAudience } from './edition'
 
@@ -29,8 +30,8 @@ type RunNote = {
   missed: string
   earned: (state: CaseState) => boolean
   mature?: true
-  /** Chapter Two notes only appear on Chapter Two case files. */
-  chapter?: 2
+  /** Later chapters' notes only appear on that chapter's case files. */
+  chapter?: 2 | 3
 }
 
 const has = (state: CaseState, key: string) =>
@@ -139,6 +140,62 @@ export const RUN_NOTES = {
     mature: true,
     chapter: 2,
   },
+  'hosed-gold': {
+    done: 'The gold records got hosed down',
+    missed: 'Laguna’s gold records stayed under the gator mud.',
+    earned: (state) => has(state, 'records-hosed'),
+    chapter: 3,
+  },
+  'harker-file-3': {
+    done: 'Odette opened Harker File #3',
+    missed: 'Odette never opened Harker File #3 back at Room 205.',
+    earned: (state) => has(state, 'harker-file-3'),
+    chapter: 3,
+  },
+  'latex-gills': {
+    done: 'The look-alike’s gills turned out to be latex',
+    missed: 'Nobody read the tag inside the gill frills backstage.',
+    earned: (state) => has(state, 'latex-gills'),
+    chapter: 3,
+  },
+  'coral-told': {
+    done: 'Coral learned the first Laguna is real',
+    missed: 'Coral never found out the first Laguna is real.',
+    earned: (state) => has(state, 'coral-told'),
+    chapter: 3,
+  },
+  'gator-fed': {
+    done: 'Boudreaux ate for Mama’s face',
+    missed: 'Boudreaux the dock gator went on sulking.',
+    earned: (state) => has(state, 'gator-fed'),
+    chapter: 3,
+  },
+  'cherie-headshot': {
+    done: 'Cherie got her headshot',
+    missed: 'Cherie never got her headshot under the neon gator.',
+    earned: (state) => has(state, 'cherie-headshot'),
+    chapter: 3,
+  },
+  'brine-ghosts': {
+    done: 'Violet heard what the bayou turned up',
+    missed: 'Nobody told Violet what the bayou turned up.',
+    earned: (state) => has(state, 'ghosts-heard-brine'),
+    chapter: 3,
+  },
+  'airboat-spin': {
+    done: 'Delta let Iris drive the airboat',
+    missed: 'Delta never let Iris drive the airboat.',
+    earned: (state) => has(state, 'delta-spin'),
+    mature: true,
+    chapter: 3,
+  },
+  'gator-kiss': {
+    done: 'Cherie said thank you under the neon gator',
+    missed: 'Cherie never said thank you under the neon gator.',
+    earned: (state) => has(state, 'cherie-kiss'),
+    mature: true,
+    chapter: 3,
+  },
 } satisfies Record<string, RunNote>
 
 export type RunNoteId = keyof typeof RUN_NOTES
@@ -170,6 +227,7 @@ export function runMaxScore(
   ending: CaseEnding,
   edition: MonstriqueAudience,
 ): number {
+  if (endingChapter(ending) === 3) return chapterThreeMaxScore(edition)
   if (endingChapter(ending) === 2) return chapterTwoMaxScore(edition)
   return edition === 'general' ? GENERAL_MAX_SCORE : maxScore('mature')
 }
@@ -179,6 +237,7 @@ function runScore(
   ending: CaseEnding,
   edition: MonstriqueAudience,
 ): number {
+  if (endingChapter(ending) === 3) return chapterThreeScore(state, edition)
   if (endingChapter(ending) === 2) return chapterTwoScore(state, edition)
   return edition === 'general' ? generalCaseScore(state) : caseScore(state)
 }
@@ -191,6 +250,8 @@ export const ENDING_ROUTE_NOTES: Record<CaseEnding, string> = {
     'Filed in full, bucket trail and all. Chapter Two follows the knife to the beach.',
   'five-knives':
     'Filed with the reel, the invoice and the sleeve. Francesca made five knives, and only four were ever photographed.',
+  'real-laguna':
+    'Filed with the credit, the statement, the contract and the knife. The Laguna on stage isn’t Laguna, and Hexblade number three never left the bayou.',
 }
 
 export interface CaseRun {

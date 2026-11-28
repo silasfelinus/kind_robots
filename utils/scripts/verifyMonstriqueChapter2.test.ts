@@ -515,6 +515,8 @@ for (const edition of editions) {
   assert.ok(holds(p, 'invoice-returned'))
   assert.equal(p.state.gratitude.francesca, 1)
   p.act('flirt', 'francesca')
+  assert.ok(!holds(p, 'francesca-spark'), 'Francesca asks first')
+  p.act('flirt', 'francesca', { topic: 'yes' })
   assert.ok(holds(p, 'francesca-spark'), 'the coil kiss is mature-only')
   assert.equal(generalSafeCase(p.state), false)
 }
@@ -784,7 +786,9 @@ assert.equal(roundTrip.chapter, 2)
 assert.deepEqual(roundTrip.filed, ['lead-earned'])
 assert.equal(roundTrip.ending, 'five-knives')
 
-assert.equal(restoreCase({ ...midway, chapter: 3 }), null)
+// Chapter Three needs Chapter Two filed first, so this save stays in Two.
+assert.equal(chapterOf(restoreCase({ ...midway, chapter: 3 })!), 2)
+assert.equal(restoreCase({ ...midway, chapter: 4 }), null)
 assert.equal(restoreCase({ ...midway, filed: ['nope'] }), null)
 assert.equal(restoreCase({ ...midway, filed: 'lead-earned' }), null)
 

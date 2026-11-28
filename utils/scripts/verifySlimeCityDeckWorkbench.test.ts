@@ -195,16 +195,16 @@ assert.match(service, /for \(const deck of allDecks\)/)
 assert.doesNotMatch(store, /function setUnlockMode/)
 assert.match(store, /function enforceCollection/)
 assert.doesNotMatch(ui, /slime-unlock-all|slime-unlock-trickle/)
-assert.match(ui, /data-testid="slime-pack-open"/)
-// ALL CARDS hides the pack shop and the last-pack reveal; TRICKLE shows them.
+// The Slime Board (kind_robots#6091) owns the pack shop: ALL CARDS hides its
+// PACKS tab and the last-pack reveal with it; TRICKLE shows them.
+const slimeBoard = readFileSync('components/slime-city-slime-board.vue', 'utf8')
+assert.match(slimeBoard, /data-testid="slime-pack-open"/)
 assert.match(
-  ui,
-  /v-if="lab\.unlockMode === 'trickle'"\s+(?:ref="packShop"\s+)?class="sc-reward-panel sc-shop-panel"/,
+  slimeBoard,
+  /if \(lab\.unlockMode === 'trickle'\)\s+list\.push\(\{\s+id: 'packs'/,
 )
-assert.match(
-  ui,
-  /v-if="\s*lab\.unlockMode === 'trickle' && lab\.progress\.lastPack\.length\s*"/,
-)
+assert.match(slimeBoard, /v-if="lab\.progress\.lastPack\.length"/)
+assert.match(slimeBoard, /v-else\s+class="sb-stage sb-shop kr-scroll"/)
 console.log(
   'Slime City deck workbench: six legal edited decks, seeded practice, account ownership, base collection, earned unlocks, all packs PASS',
 )

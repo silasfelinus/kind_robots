@@ -55,6 +55,7 @@
     >
       <MonstriqueCutscenePlayer
         :cutscene="openingScene"
+        :panels="panelsFor(openingScene)"
         :director="!publicEdition"
         end-label="Investigate motel"
         @done="screen = 'stage'"
@@ -273,8 +274,20 @@
             aria-hidden="true"
           >
             <template v-for="actor in stageNpcs" :key="actor.hotspot">
+              <MonstriqueRig
+                v-if="actor.rig"
+                class="mc-npc mc-cast-rig absolute"
+                :class="{ 'is-marked': actor.marked, 'is-ghost': actor.ghost }"
+                :style="castStyle(actor)"
+                :character="actor.character"
+                :talking="talkingNpc === actor.character"
+                :gesture="castGesture[actor.character] ?? null"
+                :facing="actor.x > iris.x ? 'left' : 'right'"
+                data-testid="monstrique-stage-rig"
+                @paint-failed="failedRigs = [...failedRigs, actor.character]"
+              />
               <div
-                v-if="actor.figure"
+                v-else-if="actor.figure"
                 class="mc-figure absolute"
                 :class="{
                   'is-ghost': actor.figure.float,
@@ -625,6 +638,25 @@
             Use {{ ITEMS[held] ?? held }}
           </button>
           <button
+            v-for="choice in romanceAnswers"
+            :key="choice.answer"
+            type="button"
+            class="mc-verb is-romance"
+            :data-answer="choice.answer"
+            data-testid="monstrique-romance-answer"
+            @click="
+              act({ verb: 'flirt', target: selected!, topic: choice.answer })
+            "
+          >
+            <Icon
+              :name="
+                choice.answer === 'yes' ? 'kind-icon:heart' : 'kind-icon:users'
+              "
+              class="size-4"
+            />
+            {{ choice.label }}
+          </button>
+          <button
             v-for="verb in activeHotspot.verbs.filter((v) => v !== 'ask')"
             :key="verb"
             type="button"
@@ -634,6 +666,16 @@
           >
             <Icon :name="verbIcon(verb)" class="size-4" />
             {{ verb }}
+          </button>
+          <button
+            v-if="friendship"
+            type="button"
+            class="mc-verb is-friend"
+            data-testid="monstrique-hang-out"
+            @click="act({ verb: 'talk', target: selected!, topic: 'friend' })"
+          >
+            <Icon name="kind-icon:users" class="size-4" />
+            Hang out
           </button>
         </div>
         <div
@@ -665,6 +707,17 @@
       >
         <button type="button" class="mc-verb" @click="toggleDrawer('map')">
           <Icon name="kind-icon:map" class="size-4" /> Exits
+        </button>
+        <button
+          v-if="banterReady"
+          type="button"
+          class="mc-verb"
+          title="Chat with Norb about this place"
+          data-testid="monstrique-banter"
+          @click="act({ verb: 'talk', target: 'banter', topic: 'banter' })"
+        >
+          <Icon name="kind-icon:book-open" class="size-4" />
+          <span class="hidden @md:inline">Chat</span>
         </button>
         <div
           class="mc-inventory flex min-w-0 flex-1 items-center gap-2 overflow-x-auto"
@@ -704,6 +757,7 @@
       >
         <MonstriqueCutscenePlayer
           :cutscene="story.activeCutscene"
+          :panels="panelsFor(story.activeCutscene)"
           :director="!publicEdition"
           end-label="Back to the case"
           @done="story.finishCutscene()"
@@ -744,7 +798,7 @@
               data-testid="monstrique-continue-chapter"
               @click="continueChapter"
             >
-              CHAPTER TWO: BEACH HEX
+              {{ continueLabel }}
             </button>
             <button class="mc-action-primary" type="button" @click="begin">
               NEW CASE
@@ -768,10 +822,16 @@ import {
 import { useMonstressConventionStore } from '~/stores/monstressConventionStore'
 import { useMonstriquePublicStore } from '~/stores/monstriquePublicStore'
 import {
+  romanceShown,
   roomForAudience,
   topicInEdition,
   travelForAudience,
 } from '~/utils/monstressConvention/edition'
+import {
+  banterWaiting,
+  friendshipFor,
+  romanceChoices,
+} from '~/utils/monstressConvention/romance'
 import {
   DEDUCTIONS,
   NORB_DEDUCTIONS,
@@ -812,14 +872,25 @@ import {
   speakerOf,
   type MonstriqueCharacterId,
 } from '~/utils/monstrique/characterModels'
-import { coldOpen } from '~/utils/monstrique/cutscenes'
+import { coldOpen, type Cutscene } from '~/utils/monstrique/cutscenes'
+import { cutscenePanels } from '~/utils/monstrique/cutscenePanels'
 import { LEAD_RIGS, type LeadId } from '~/utils/monstrique/leadRigs'
+import {
+  GHOST_RIGS,
+  GHOST_STATURE,
+  castRigFor,
+  castStaging,
+  isCastRig,
+  talkWindowMs,
+} from '~/utils/monstrique/castRigs'
 import {
   STAGE_ASPECT,
   STAGE_WALK_MS_PER_UNIT,
   leadGestures,
   strideUnits,
+  type CutoutRig,
   type RigGesture,
+  type StageGesture,
 } from '~/utils/monstrique/rig'
 import {
   STAGE_MARKS,
@@ -837,6 +908,7 @@ import {
 import { MONSTRESS_CONVENTION } from '~/utils/playbookKit/games/monstressConvention'
 import { ENDING_ROUTE_NOTES } from '~/utils/monstressConvention/runHistory'
 import { CHAPTER_TWO_OPENERS } from '~/utils/monstressConvention/chapterTwo'
+import { CHAPTER_THREE_OPENERS } from '~/utils/monstressConvention/chapterThree'
 import { useMonstriqueSoundStore } from '~/stores/monstriqueSoundStore'
 import { usePlaybookKitStore } from '~/stores/playbookKitStore'
 import { monstriqueCuesFor, monstriqueMoodFor } from '~/utils/monstrique/sound'
@@ -851,11 +923,29 @@ const story = computed(() => (props.publicEdition ? publicStory : adminStory))
 const audience = computed(() =>
   props.publicEdition ? publicStory.audience : 'mature',
 )
+const kit = usePlaybookKitStore()
+const romanceOn = computed(() =>
+  romanceShown(audience.value, { romance: kit.settings.romance !== 'off' }),
+)
 const emit = defineEmits<{ menu: [] }>()
 const screen = ref<'title' | 'intro' | 'stage'>(
   props.entry === 'continue' ? 'stage' : 'intro',
 )
 const openingScene = computed(() => coldOpen(audience.value))
+function panelsFor(scene: Cutscene): Record<string, string> {
+  return cutscenePanels(
+    scene.shots.map((shot) => shot.id),
+    audience.value,
+    audience.value === 'mature' ? publicStory.matureCutscenePanels : null,
+  )
+}
+watch(
+  audience,
+  (edition) => {
+    if (edition === 'mature') void publicStory.loadCutscenePanels()
+  },
+  { immediate: true },
+)
 const reachedEnding = computed(() =>
   MONSTRESS_CONVENTION.endings.find(
     (ending) => ending.id === story.value.state.ending,
@@ -865,16 +955,26 @@ const endingTitle = computed(() => reachedEnding.value?.title ?? 'Case Closed')
 const endingRoute = computed(() =>
   story.value.state.ending ? ENDING_ROUTE_NOTES[story.value.state.ending] : '',
 )
-const chapterLabel = computed(() =>
-  chapterOf(story.value.state) === 2
-    ? 'CHAPTER TWO · BEACH HEX'
-    : 'CHAPTER ONE · THE LAST CALL',
+const CHAPTER_LABELS = {
+  1: 'CHAPTER ONE · THE LAST CALL',
+  2: 'CHAPTER TWO · BEACH HEX',
+  3: 'CHAPTER THREE · BRINE BOTTOMS',
+} as const
+const chapterLabel = computed(
+  () => CHAPTER_LABELS[chapterOf(story.value.state)],
 )
-const canContinue = computed(
-  () =>
-    chapterOf(story.value.state) === 1 &&
-    !!story.value.state.ending &&
-    CHAPTER_TWO_OPENERS.includes(story.value.state.ending),
+const canContinue = computed(() => {
+  const { ending } = story.value.state
+  if (!ending) return false
+  const chapter = chapterOf(story.value.state)
+  return chapter === 1
+    ? CHAPTER_TWO_OPENERS.includes(ending)
+    : chapter === 2 && CHAPTER_THREE_OPENERS.includes(ending)
+})
+const continueLabel = computed(() =>
+  chapterOf(story.value.state) === 2
+    ? 'CHAPTER THREE: BRINE BOTTOMS'
+    : 'CHAPTER TWO: BEACH HEX',
 )
 const filing = computed(() => {
   const state = story.value.state
@@ -907,7 +1007,9 @@ const facing = ref<'left' | 'right'>('right')
 let walkTimer: ReturnType<typeof setTimeout> | null = null
 let reducedMotion = false
 const room = computed(() => {
-  const here = roomForAudience(story.value.state.room, audience.value)
+  const here = roomForAudience(story.value.state.room, audience.value, {
+    romance: romanceOn.value,
+  })
   return { ...here, hotspots: stageHotspots(here, story.value.state) }
 })
 const activeHotspot = computed(() =>
@@ -920,6 +1022,23 @@ const activeChips = computed(() =>
         .filter((chip) => topicInEdition(chip.topic, audience.value))
         .sort((a, b) => CHIP_ORDER[a.status] - CHIP_ORDER[b.status])
     : [],
+)
+const romanceAnswers = computed(() =>
+  selected.value
+    ? romanceChoices(story.value.state, selected.value, romanceOn.value)
+    : [],
+)
+const friendship = computed(() => {
+  const friend = selected.value ? friendshipFor(selected.value) : null
+  return friend &&
+    !romanceAnswers.value.some((choice) => choice.answer === 'yes') &&
+    story.value.state.actor === 'iris' &&
+    !story.value.state.flags.includes(friend.flag)
+    ? friend
+    : null
+})
+const banterReady = computed(
+  () => !story.value.state.ending && !!banterWaiting(story.value.state),
 )
 const otherActor = computed(() =>
   story.value.state.actor === 'iris' ? 'Norb' : 'Iris',
@@ -984,6 +1103,7 @@ const speakerMood = computed(() => {
       : 'deduce'
   if (/!/.test(line)) return 'shock'
   if (/darling|honey|sweet|cute|kiss/i.test(line)) return 'smirk'
+  if (/1964|remember|five knives|long ago/i.test(line)) return 'wistful'
   return 'neutral'
 })
 
@@ -996,12 +1116,17 @@ const worldStyle = computed(() => ({
   transitionDuration: walkMs.value + 'ms',
 }))
 
+const failedRigs = ref<string[]>([])
 const stageNpcs = computed(() =>
   room.value.hotspots.flatMap((hotspot) => {
     const model = modelForHotspot(hotspot.id)
     if (!model) return []
     const mark = backdrop.value ? STAGE_MARKS[hotspot.id] : undefined
     const figure = mark ? figureFor(model.id) : null
+    const rig = failedRigs.value.includes(model.id)
+      ? null
+      : castRigFor(model.id)
+    const ghost = GHOST_RIGS.some((id) => id === model.id)
     return [
       mark
         ? {
@@ -1014,6 +1139,8 @@ const stageNpcs = computed(() =>
               model.sprite.height,
             cut: mark.cut ?? 0,
             figure,
+            rig,
+            ghost,
             marked: true,
           }
         : {
@@ -1024,11 +1151,70 @@ const stageNpcs = computed(() =>
             height: 46 * model.sprite.height,
             cut: 0,
             figure: null,
+            rig,
+            ghost,
             marked: false,
           },
     ]
   }),
 )
+
+interface CastActor {
+  x: number
+  y: number
+  height: number
+  cut: number
+  rig: CutoutRig | null
+  ghost: boolean
+  marked: boolean
+}
+function castStyle(actor: CastActor): Record<string, string> {
+  const style: Record<string, string> = {
+    left: actor.x + '%',
+    top: actor.y + '%',
+    zIndex: String(Math.round(actor.y)),
+    height: actor.height + '%',
+  }
+  if (!actor.marked || !actor.rig) return style
+  const stature = actor.ghost ? GHOST_STATURE : 1
+  const staging = castStaging(actor.rig, actor.height * stature, actor.cut)
+  style.top = actor.y - actor.height * (1 - stature) + '%'
+  style.height = staging.height + '%'
+  style.translate = '-50% -' + staging.lift + '%'
+  if (actor.cut) style.clipPath = 'inset(-50% -50% ' + staging.clip + '% -50%)'
+  return style
+}
+
+const talkingNpc = ref<string | null>(null)
+const castGesture = ref<
+  Partial<Record<string, { id: StageGesture; key: number }>>
+>({})
+let talkTimer: ReturnType<typeof setTimeout> | null = null
+function stopTalking(): void {
+  if (talkTimer) clearTimeout(talkTimer)
+  talkTimer = null
+}
+watch(
+  () => story.value.currentLine,
+  (line) => {
+    stopTalking()
+    const who = speakerOf(line)?.id ?? null
+    talkingNpc.value = who && isCastRig(who) ? who : null
+    if (talkingNpc.value)
+      talkTimer = setTimeout(() => {
+        talkingNpc.value = null
+        talkTimer = null
+      }, talkWindowMs(line))
+  },
+)
+watch(speaker, (who, before) => {
+  if (!who || who === before || !isCastRig(who)) return
+  gestureKey += 1
+  castGesture.value = {
+    ...castGesture.value,
+    [who]: { id: 'signature', key: gestureKey },
+  }
+})
 const irisFacing = computed(() =>
   !walking.value && activeHotspot.value
     ? activeHotspot.value.x < iris.value.x
@@ -1203,11 +1389,11 @@ onMounted(() => {
 })
 onBeforeUnmount(() => {
   stopWalking()
+  stopTalking()
   clearObjectTimer()
 })
 
 const sound = useMonstriqueSoundStore()
-const kit = usePlaybookKitStore()
 watch(
   () =>
     monstriqueMoodFor(
@@ -1373,6 +1559,17 @@ function verbIcon(verb: Verb): string {
 }
 .mc-npc.is-marked {
   translate: -50% -100%;
+}
+.mc-cast-rig {
+  filter: drop-shadow(0 0.4rem 0.5rem rgb(0 0 0 / 0.45));
+}
+.mc-cast-rig.is-ghost :deep(svg > ellipse) {
+  display: none;
+}
+.mc-cast-rig.is-ghost {
+  opacity: 0.86;
+  filter: drop-shadow(0 0 0.8rem rgb(190 210 255 / 0.75))
+    drop-shadow(0 0 0.25rem rgb(220 230 255 / 0.6));
 }
 .mc-world {
   --world-w: min(calc(100cqw / 0.5), calc(100cqh * 1.75 / 0.94));
@@ -1821,6 +2018,12 @@ function verbIcon(verb: Verb): string {
 .mc-verb.is-held {
   background: #a83e71;
   border-color: #ffd0b2;
+}
+.mc-verb.is-friend {
+  background: #2f4a45;
+}
+.mc-verb.is-romance {
+  background: #5a2f4c;
 }
 .mc-topic.is-echo {
   border-style: dashed;

@@ -592,8 +592,14 @@ jobs:
       - name: Monstrique cut-out rig pivots, clip timing and motion fallbacks
         run: npx tsx utils/scripts/verifyMonstriqueRig.test.ts
 
+      - name: Monstrique cast rigs, painted parts, signature moves and stillness
+        run: npx tsx utils/scripts/verifyMonstriqueCastRigs.test.ts
+
       - name: Monstrique Chapter Two, Beach Hex clue routes, editions and saves
         run: npx tsx utils/scripts/verifyMonstriqueChapter2.test.ts
+
+      - name: Monstrique Chapter Three, Brine Bottoms clue routes, editions and saves
+        run: npx tsx utils/scripts/verifyMonstriqueChapter3.test.ts
 
       - name: Monstrique notebook comparisons, Norb deductions and ghost topics
         run: npx tsx utils/scripts/verifyMonstriqueDepth.test.ts
@@ -604,8 +610,14 @@ jobs:
       - name: Monstrique no fail states, swept across both chapters and editions
         run: npx tsx utils/scripts/verifyMonstriqueNoFail.test.ts
 
+      - name: Monstrique opt-in romances, romance-off parity, banter and idol arcs
+        run: npx tsx utils/scripts/verifyMonstriqueRomance.test.ts
+
       - name: Monstrique object states, evidence bags and interaction sync
         run: npx tsx utils/scripts/verifyMonstriqueObjects.test.ts
+
+      - name: Monstrique painted cutscene panels, mature gating and r2 talk heads
+        run: npx tsx utils/scripts/verifyMonstriqueCutscenes.test.ts
 
   contract_2:
     name: Contract shard 2/4

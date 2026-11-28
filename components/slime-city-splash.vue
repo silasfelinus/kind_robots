@@ -157,61 +157,6 @@
         </p>
       </section>
 
-      <section class="scs-crew-pane" aria-labelledby="slime-splash-crew-head">
-        <article
-          class="scs-poster"
-          aria-live="polite"
-          data-testid="slime-splash-dossier"
-        >
-          <SlimeCityArtwork
-            :key="picked.id"
-            class="scs-poster-art"
-            :image-id="slimeArtId('crews', picked.id)"
-            :alt="picked.name + ' crew poster'"
-            :fallback="picked.insignia"
-            compact
-          />
-          <div class="scs-poster-copy">
-            <span class="scs-poster-turf"
-              >{{ picked.insignia }} HOME TURF · {{ picked.district }}</span
-            >
-            <strong>{{ picked.name }}</strong>
-            <em>{{ picked.motto }}</em>
-            <p>{{ picked.hook }}</p>
-          </div>
-        </article>
-        <div class="scs-roster-head">
-          <h2 id="slime-splash-crew-head">Choose your crew</h2>
-        </div>
-        <div
-          class="scs-roster"
-          role="group"
-          aria-label="Choose your crew"
-          data-testid="slime-splash-crews"
-        >
-          <button
-            v-for="team in lab.teams"
-            :key="team.id"
-            type="button"
-            class="scs-crew"
-            :class="{ chosen: picked.id === team.id }"
-            :style="{ '--tone': crewTone(team.color) }"
-            :title="team.name + ': ' + team.motto"
-            :aria-label="team.name + '. ' + team.motto"
-            :aria-pressed="picked.id === team.id"
-            :data-testid="'slime-splash-crew-' + team.id"
-            @click="pickedId = team.id"
-          >
-            <SlimeCityArtwork
-              :image-id="slimeArtId('crews', team.id)"
-              :alt="team.name + ' crew emblem'"
-              :fallback="team.insignia"
-              compact
-            />
-          </button>
-        </div>
-      </section>
-
       <nav class="scs-modes" aria-label="Play Slime City">
         <button
           type="button"
@@ -318,10 +263,12 @@ const BUBBLES = Array.from({ length: 12 }, (_, i) => ({
   },
 }))
 
-const pickedId = ref(lab.activeTeam)
-const picked = computed(
-  () => lab.teams.find((team) => team.id === pickedId.value) ?? lab.team,
-)
+/**
+ * kind_robots#6091 (Silas, 2026-11-28 PT): HOME was "kinda redundant next to
+ * the vs." Crews are chosen where they are played (VS, JOURNEY, the deck
+ * builder), so the title screen is the game's front door and main menu only.
+ */
+const picked = computed(() => lab.team)
 const homeDistrict = computed(() => CAMPAIGN_DISTRICTS[picked.value.id])
 const canContinue = computed(
   () => lab.storyLoaded && lab.campaignState.wins > 0,
@@ -390,13 +337,10 @@ function crewTone(color: Team['color']): string {
 /** Leave the title screen: keep the chosen crew, play the exit, then go. */
 function go(open: () => void): void {
   if (leaving.value) return
-  if (pickedId.value !== lab.activeTeam) lab.chooseTeam(pickedId.value)
   leaving.value = true
   timer = setTimeout(open, 260)
 }
 function resumeJourney(): void {
-  // Continue always restores the saved crew, even if the roster preview changed.
-  pickedId.value = lab.activeTeam
   go(() => lab.showCampaign())
 }
 
@@ -553,11 +497,11 @@ onBeforeUnmount(() => clearTimeout(timer))
   margin-inline: auto;
   padding: clamp(0.6rem, 3cqh, 2rem) clamp(0.75rem, 3cqw, 2rem);
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr) auto;
   grid-template-areas:
-    'head crew'
-    'modes modes';
+    'head'
+    'modes';
   gap: clamp(0.5rem, 2cqh, 1.25rem) clamp(0.75rem, 3cqw, 2.5rem);
 }
 
@@ -626,145 +570,6 @@ onBeforeUnmount(() => clearTimeout(timer))
   font-size: clamp(0.9rem, 2.4cqh, 1.2rem);
   font-weight: 650;
   text-shadow: 0 1px 6px #000;
-}
-
-.scs-crew-pane {
-  grid-area: crew;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  gap: clamp(0.35rem, 1.2cqh, 0.7rem);
-}
-.scs-poster {
-  position: relative;
-  flex: 1 1 auto;
-  min-height: 0;
-  margin: 0;
-  overflow: hidden;
-  border-radius: 1.1rem;
-  border: 2px solid var(--crew);
-  background: #0b111c;
-  box-shadow:
-    0 0 30px color-mix(in srgb, var(--crew) 40%, transparent),
-    0 18px 40px #000b;
-  transition:
-    border-color 0.3s,
-    box-shadow 0.3s;
-}
-.scs-poster-art {
-  position: absolute;
-  inset: 0;
-  margin: 0;
-  animation: scs-poster-in 0.45s ease both;
-}
-.scs-poster-art :deep(img) {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.scs-poster-art :deep(.slime-art-fallback) {
-  width: 100%;
-  height: 100%;
-  display: grid;
-  place-items: center;
-  font-size: 4rem;
-  color: var(--crew);
-}
-.scs-poster-copy {
-  position: absolute;
-  inset: auto 0 0;
-  padding: 2.5rem 1rem 0.85rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-  background: linear-gradient(transparent, #050910f2 45%);
-  text-align: left;
-}
-.scs-poster-turf {
-  color: var(--crew);
-  font-size: 0.62rem;
-  font-weight: 900;
-  letter-spacing: 0.18em;
-}
-.scs-poster-copy strong {
-  font-size: clamp(1rem, 3cqh, 1.45rem);
-  font-weight: 950;
-  letter-spacing: 0.03em;
-  line-height: 1.05;
-}
-.scs-poster-copy em {
-  color: color-mix(in srgb, var(--crew) 70%, #fff);
-  font-size: 0.85rem;
-}
-.scs-poster-copy p {
-  margin: 0.2rem 0 0;
-  color: #dfe5ee;
-  font-size: 0.85rem;
-  line-height: 1.4;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-.scs-roster-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.75rem;
-}
-.scs-roster-head h2 {
-  margin: 0;
-  font-size: 0.78rem;
-  font-weight: 900;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-}
-.scs-roster {
-  flex: none;
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 0.45rem;
-}
-.scs-crew {
-  aspect-ratio: 1;
-  min-width: 0;
-  max-height: 5.5rem;
-  justify-self: center;
-  width: 100%;
-  padding: 0;
-  overflow: hidden;
-  border: 2px solid #4d5567;
-  border-radius: 0.8rem;
-  background: var(--tone);
-  cursor: pointer;
-  filter: saturate(0.6) brightness(0.75);
-  transition:
-    border-color 0.15s,
-    transform 0.15s,
-    box-shadow 0.15s,
-    filter 0.15s;
-}
-.scs-crew :deep(.slime-art),
-.scs-crew :deep(img) {
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  object-fit: cover;
-}
-.scs-crew:hover {
-  transform: translateY(-3px);
-  filter: none;
-  border-color: color-mix(in srgb, var(--tone) 70%, #4d5567);
-}
-.scs-crew.chosen {
-  filter: none;
-  border-color: var(--tone);
-  transform: translateY(-3px) scale(1.04);
-  box-shadow: 0 0 18px color-mix(in srgb, var(--tone) 55%, transparent);
-}
-.scs-crew:focus-visible {
-  outline: 2px solid #c5ff59;
-  outline-offset: 2px;
 }
 
 .scs-continue {
@@ -875,19 +680,20 @@ onBeforeUnmount(() => clearTimeout(timer))
 .scs-modes {
   grid-area: modes;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  justify-content: center;
+  grid-template-columns: repeat(4, minmax(0, 17rem));
   gap: clamp(0.4rem, 1.4cqw, 0.9rem);
 }
 .scs-tile {
   position: relative;
   isolation: isolate;
-  aspect-ratio: 5 / 4;
-  max-height: 22cqh;
+  aspect-ratio: 4 / 5;
+  max-height: 46cqh;
   min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-end;
   gap: 0.35rem;
   overflow: hidden;
   padding: 0.5rem;
@@ -906,7 +712,7 @@ onBeforeUnmount(() => clearTimeout(timer))
   inset: 0;
   z-index: -2;
   margin: 0;
-  opacity: 0.6;
+  opacity: 0.95;
   transition:
     opacity 0.2s,
     transform 0.4s;
@@ -924,7 +730,7 @@ onBeforeUnmount(() => clearTimeout(timer))
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: radial-gradient(circle at 50% 45%, #070b1288, #070b12e6 75%);
+  background: linear-gradient(180deg, transparent 45%, #070b12f0 92%);
 }
 .scs-tile-icon {
   width: clamp(1.6rem, 5cqw, 2.8rem);
@@ -946,7 +752,7 @@ onBeforeUnmount(() => clearTimeout(timer))
   box-shadow: 0 0 22px #c5ff5944;
 }
 .scs-tile:hover:not(:disabled) .scs-tile-art {
-  opacity: 0.85;
+  opacity: 1;
   transform: scale(1.05);
 }
 .scs-tile:focus-visible,
@@ -1017,8 +823,8 @@ onBeforeUnmount(() => clearTimeout(timer))
 @container slime-splash (max-aspect-ratio: 5 / 4) {
   .scs-content {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr) auto;
-    grid-template-areas: 'head' 'crew' 'modes';
+    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-areas: 'head' 'modes';
     text-align: center;
   }
   .scs-head {
@@ -1033,8 +839,12 @@ onBeforeUnmount(() => clearTimeout(timer))
   .scs-title {
     font-size: clamp(2.2rem, min(13cqw, 10cqh), 7rem);
   }
+  .scs-modes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .scs-tile {
-    max-height: 14cqh;
+    aspect-ratio: 5 / 4;
+    max-height: 24cqh;
   }
 }
 @container slime-splash (max-width: 34rem) {
@@ -1059,8 +869,7 @@ onBeforeUnmount(() => clearTimeout(timer))
   }
 }
 @container slime-splash (max-height: 34rem) {
-  .scs-overline,
-  .scs-poster-copy p {
+  .scs-overline {
     display: none;
   }
 }
@@ -1120,12 +929,6 @@ onBeforeUnmount(() => clearTimeout(timer))
     transform: scale(1.1) translateX(-2%);
   }
 }
-@keyframes scs-poster-in {
-  from {
-    opacity: 0;
-    transform: scale(1.06);
-  }
-}
 
 @media (prefers-reduced-motion: reduce) {
   .scs,
@@ -1133,8 +936,6 @@ onBeforeUnmount(() => clearTimeout(timer))
   .scs-letter::after,
   .scs-pool,
   .scs-backdrop,
-  .scs-poster-art,
-  .scs-crew,
   .scs-tile,
   .scs-tile-art {
     animation: none !important;

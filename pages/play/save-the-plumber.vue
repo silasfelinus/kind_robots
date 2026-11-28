@@ -680,6 +680,7 @@
               screen === 'settings' ||
               screen === 'achievements'
             "
+            class="plumber-footer-esc"
             >ESC BACK</span
           >
           <span v-else-if="screen === 'play' || screen === 'maker'">
@@ -990,8 +991,16 @@ useHead({ title: 'Save the Plumber · Kind Robots Arcade' })
 }
 .plumber-footer-actions {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   gap: 1rem;
+  white-space: nowrap;
+}
+/* Touch devices have no Escape key; the TITLE MENU button is the way back. */
+@media (hover: none) and (pointer: coarse) {
+  .plumber-footer-esc {
+    display: none;
+  }
 }
 .plumber-footer-actions b,
 .plumber-dpad {

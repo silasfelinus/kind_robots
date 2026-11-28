@@ -30,9 +30,14 @@ How a part is cut:
   * Mouth shapes come from the A-pose's own mouth (rest) and from the head
     sheet (open, oh), colour-matched to the A-pose skin. Eyes take the A-pose
     eyes (open) and a blink painted from the A-pose's own lid and liner colours,
-    because no delivered head sheet (r1 or r2) has a closed-eye cell, and
-    Norb's oh is his open mouth narrowed, as neither of his sheets has a
-    startled oh.
+    because no delivered head sheet (r1 or r2) has a closed-eye cell.
+  * Norb's startled oh comes from the right-hand cell of his blink sheet
+    (round monstrique-leads-blink-beach-1, conductor
+    art/LEADS-BLINK-AND-BEACH-R1.yaml, ArtImage 281513) with --oh-sheet,
+    scaled so its magnifying lens matches the A-pose's. Without --oh-sheet his
+    oh is his open mouth narrowed, which reproduces the r2 cut byte for byte.
+    That round's blink cells (Iris 281512, Norb 281513) came back open-eyed
+    again, so the painted blinks stay.
 
 The Chapter 1 cast and Francesca (conductor t-020 and t-022) are cut the same
 way from rounds monstrique-cast-rig-1 (art/CH1-CAST-RIG-R1.yaml) and
@@ -61,6 +66,9 @@ member's frame as a comment) on stdout with --emit-ts.
   python3 scripts/cut_monstrique_rig_parts.py iris --apose iris-apose.webp \
     --heads iris-heads-r2.webp --out public/monstress-convention/rig/iris \
     --emit-ts
+  python3 scripts/cut_monstrique_rig_parts.py norb --apose norb-apose.webp \
+    --heads norb-heads-r2.webp --oh-sheet norb-blink.webp \
+    --out public/monstress-convention/rig/norb --emit-ts
 """
 from __future__ import annotations
 
@@ -296,7 +304,12 @@ CHARACTERS = {
                                  'sheet_scale': 1.1,
                                  'sheet_skin_probe': [(500, 320), (600, 330),
                                                       (480, 360)]},
-                      }},
+                      },
+                      'oh_sheet': {'c': (1191, 377), 'r': (54, 21),
+                                   'sheet_scale': 1.05,
+                                   'sheet_skin_probe': [(1150, 395),
+                                                        (1235, 375),
+                                                        (1160, 345)]}},
         },
     },
 }
@@ -894,7 +907,36 @@ def brow_dip(rgb, e, ink):
     return np.asarray(img).astype(np.float32)
 
 
-def face_parts(rgb, alpha, spec, heads_path, heads_round, out):
+def sheet_mouth(rgb, alpha, m, sheet, sheet_skin_probe, cell, k, centre, out,
+                name):
+    """A sheet's mouth cell, skin-matched to the A-pose, over its mouth."""
+    shape = alpha.shape
+    cx, cy = centre
+    shift = mean_at(rgb, m['skin_probe']) - mean_at(sheet, sheet_skin_probe)
+    sx, sy = cell['c']
+    rx, ry = cell['r']
+    crop = sheet[sy - ry:sy + ry, sx - rx:sx + rx]
+    lum = crop.mean(axis=2, keepdims=True)
+    skinlike = np.clip((lum - 90) / 60, 0, 1)
+    raw = crop
+    crop = np.clip(crop + shift * skinlike, 0, 255)
+    if m.get('lips'):
+        crop = recolor_lips(raw, crop, mean_at(sheet, m['lips']['sheet']),
+                            mean_at(rgb, m['lips']['apose']))
+    img = Image.fromarray(crop.astype(np.uint8))
+    img = img.resize((max(1, round(img.width * k)),
+                      max(1, round(img.height * k))), Image.LANCZOS)
+    patch = np.asarray(img).astype(np.float32)
+    canvas = rgb.copy()
+    ph, pw = patch.shape[:2]
+    ox, oy = int(round(cx - pw / 2)), int(round(cy - ph / 2))
+    canvas[oy:oy + ph, ox:ox + pw] = patch
+    a = ellipse_mask(shape, (cx, cy), (pw / 2 - 1, ph / 2 - 1), 7)
+    return save_part(canvas, a * alpha, a > 0, out, name)
+
+
+def face_parts(rgb, alpha, spec, heads_path, heads_round, out,
+               oh_sheet_path=None):
     face = spec['face']
     made = {}
     shape = alpha.shape
@@ -909,34 +951,16 @@ def face_parts(rgb, alpha, spec, heads_path, heads_round, out):
         rgb, rest_alpha * alpha, rest_alpha > 0, out, 'mouth-rest')
     if heads_path:
         sheet = load(heads_path)
-        skin = mean_at(rgb, m['skin_probe'])
-        sheet_skin = mean_at(sheet, m['sheet_skin_probe'])
-        shift = skin - sheet_skin
-        states = dict(m['sheet'])
-        for state, cell in states.items():
-            sx, sy = cell['c']
-            rx, ry = cell['r']
-            crop = sheet[sy - ry:sy + ry, sx - rx:sx + rx]
-            lum = crop.mean(axis=2, keepdims=True)
-            skinlike = np.clip((lum - 90) / 60, 0, 1)
-            raw = crop
-            crop = np.clip(crop + shift * skinlike, 0, 255)
-            if m.get('lips'):
-                crop = recolor_lips(raw, crop, mean_at(sheet, m['lips']['sheet']),
-                                    mean_at(rgb, m['lips']['apose']))
-            img = Image.fromarray(crop.astype(np.uint8))
-            k = m['sheet_scale']
-            img = img.resize((max(1, round(img.width * k)),
-                              max(1, round(img.height * k))), Image.LANCZOS)
-            patch = np.asarray(img).astype(np.float32)
-            canvas = rgb.copy()
-            ph, pw = patch.shape[:2]
-            ox, oy = int(round(cx - pw / 2)), int(round(cy - ph / 2))
-            canvas[oy:oy + ph, ox:ox + pw] = patch
-            a = ellipse_mask(shape, (cx, cy), (pw / 2 - 1, ph / 2 - 1), 7)
-            made['mouth-' + state] = save_part(
-                canvas, a * alpha, a > 0, out, 'mouth-' + state)
-        if m.get('oh_from'):
+        for state, cell in m['sheet'].items():
+            made['mouth-' + state] = sheet_mouth(
+                rgb, alpha, m, sheet, m['sheet_skin_probe'], cell,
+                m['sheet_scale'], (cx, cy), out, 'mouth-' + state)
+        oh_cell = m.get('oh_sheet')
+        if oh_sheet_path and oh_cell:
+            made['mouth-oh'] = sheet_mouth(
+                rgb, alpha, m, load(oh_sheet_path), oh_cell['sheet_skin_probe'],
+                oh_cell, oh_cell['sheet_scale'], (cx, cy), out, 'mouth-oh')
+        elif m.get('oh_from'):
             src = made['mouth-' + m['oh_from']]
             img = Image.open(out / src['file'])
             w, h = img.size
@@ -993,7 +1017,7 @@ def face_parts(rgb, alpha, spec, heads_path, heads_round, out):
 
 
 def cut(character: str, apose: str, heads: str | None, out: Path,
-        heads_round: str = 'r2'):
+        heads_round: str = 'r2', oh_sheet: str | None = None):
     spec = CHARACTERS[character]
     rgb = load(apose)
     bg = background(rgb)
@@ -1036,7 +1060,8 @@ def cut(character: str, apose: str, heads: str | None, out: Path,
                                            part['extend_up'])
         made[part['id']] = save_part(prgb, palpha, mask, out, part['id'])
         made[part['id']]['pivot_px'] = part['pivot']
-    made.update(face_parts(rgb, alpha, spec, heads, heads_round, out))
+    made.update(face_parts(rgb, alpha, spec, heads, heads_round, out,
+                           oh_sheet))
     made['eyes-open']['pivot_px'] = spec['face']['eyes']['pivot']
     made['mouth-rest']['pivot_px'] = spec['face']['mouth']['pivot']
     return spec, made
@@ -1092,13 +1117,19 @@ def main(argv=None) -> int:
     parser.add_argument('--heads-round', choices=['r1', 'r2'], default='r2',
                         help='which head sheet round --heads is (cell layout);'
                         ' the cast have only their own r1 sheets')
+    parser.add_argument('--oh-sheet',
+                        help="Norb's blink sheet: its startled oh cell"
+                        ' replaces the narrowed open mouth')
     parser.add_argument('--out', required=True, help='output directory')
     parser.add_argument('--emit-ts', action='store_true',
                         help='print the leadRigs.ts painted-part block')
     args = parser.parse_args(argv)
     out = Path(args.out)
+    if args.oh_sheet and not CHARACTERS[args.character]['face']['mouth'].get(
+            'oh_sheet'):
+        parser.error(args.character + ' has no oh_sheet cell')
     spec, made = cut(args.character, args.apose, args.heads, out,
-                     args.heads_round)
+                     args.heads_round, args.oh_sheet)
     total = sum((out / m['file']).stat().st_size for m in made.values())
     print(f'{args.character}: {len(made)} files, {total / 1024:.0f} KB',
           file=sys.stderr)

@@ -624,63 +624,77 @@
           <p class="mc-line">{{ story.currentLine }}</p>
         </div>
       </div>
-      <div v-if="selected && activeHotspot" class="mc-verbs shrink-0 px-3 py-2">
+      <div
+        v-if="selected && activeHotspot"
+        class="mc-verbs shrink-0 px-3 py-2"
+        data-testid="monstrique-verb-tray"
+      >
         <div class="flex flex-wrap items-center gap-2">
           <strong class="mc-target mr-auto">{{ activeHotspot.label }}</strong>
-          <button
-            v-if="held"
-            type="button"
-            class="mc-verb is-held"
-            data-testid="monstrique-use-held"
-            @click="useHeld"
+          <div
+            class="mc-chip-row mc-verb-row"
+            data-testid="monstrique-verb-row"
+            @focusin="revealChip"
           >
-            <Icon name="kind-icon:gift" class="size-4" />
-            Use {{ ITEMS[held] ?? held }}
-          </button>
-          <button
-            v-for="choice in romanceAnswers"
-            :key="choice.answer"
-            type="button"
-            class="mc-verb is-romance"
-            :data-answer="choice.answer"
-            data-testid="monstrique-romance-answer"
-            @click="
-              act({ verb: 'flirt', target: selected!, topic: choice.answer })
-            "
-          >
-            <Icon
-              :name="
-                choice.answer === 'yes' ? 'kind-icon:heart' : 'kind-icon:users'
+            <button
+              v-if="held"
+              type="button"
+              class="mc-verb is-held"
+              data-testid="monstrique-use-held"
+              @click="useHeld"
+            >
+              <Icon name="kind-icon:gift" class="size-4" />
+              Use {{ ITEMS[held] ?? held }}
+            </button>
+            <button
+              v-for="choice in romanceAnswers"
+              :key="choice.answer"
+              type="button"
+              class="mc-verb is-romance"
+              :data-answer="choice.answer"
+              data-testid="monstrique-romance-answer"
+              @click="
+                act({ verb: 'flirt', target: selected!, topic: choice.answer })
               "
-              class="size-4"
-            />
-            {{ choice.label }}
-          </button>
-          <button
-            v-for="verb in activeHotspot.verbs.filter((v) => v !== 'ask')"
-            :key="verb"
-            type="button"
-            class="mc-verb"
-            :title="verb"
-            @click="act({ verb, target: selected! })"
-          >
-            <Icon :name="verbIcon(verb)" class="size-4" />
-            {{ verb }}
-          </button>
-          <button
-            v-if="friendship"
-            type="button"
-            class="mc-verb is-friend"
-            data-testid="monstrique-hang-out"
-            @click="act({ verb: 'talk', target: selected!, topic: 'friend' })"
-          >
-            <Icon name="kind-icon:users" class="size-4" />
-            Hang out
-          </button>
+            >
+              <Icon
+                :name="
+                  choice.answer === 'yes'
+                    ? 'kind-icon:heart'
+                    : 'kind-icon:users'
+                "
+                class="size-4"
+              />
+              {{ choice.label }}
+            </button>
+            <button
+              v-for="verb in activeHotspot.verbs.filter((v) => v !== 'ask')"
+              :key="verb"
+              type="button"
+              class="mc-verb"
+              :title="verb"
+              @click="act({ verb, target: selected! })"
+            >
+              <Icon :name="verbIcon(verb)" class="size-4" />
+              {{ verb }}
+            </button>
+            <button
+              v-if="friendship"
+              type="button"
+              class="mc-verb is-friend"
+              data-testid="monstrique-hang-out"
+              @click="act({ verb: 'talk', target: selected!, topic: 'friend' })"
+            >
+              <Icon name="kind-icon:users" class="size-4" />
+              Hang out
+            </button>
+          </div>
         </div>
         <div
           v-if="activeChips.length"
-          class="flex flex-wrap gap-2 border-t border-white/10 pt-2"
+          class="mc-chip-row mc-topic-row flex flex-wrap gap-2 border-t border-white/10 pt-2"
+          data-testid="monstrique-topic-row"
+          @focusin="revealChip"
         >
           <button
             v-for="chip in activeChips"
@@ -1530,6 +1544,12 @@ function toggleDrawer(value: 'case' | 'map'): void {
   selected.value = null
 }
 
+function revealChip(event: FocusEvent): void {
+  const chip = event.target
+  if (chip instanceof HTMLElement)
+    chip.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+}
+
 function verbIcon(verb: Verb): string {
   const icons: Record<Verb, string> = {
     walk: 'kind-icon:map',
@@ -1967,7 +1987,9 @@ function verbIcon(verb: Verb): string {
   border-top: 2px solid #93627a;
   min-height: 4.3rem;
   max-height: 6rem;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .mc-dialogue-portrait {
   width: 3.5rem;
@@ -2004,6 +2026,9 @@ function verbIcon(verb: Verb): string {
 .mc-topic:hover,
 .mc-exit:hover {
   background: #8a3f6d;
+}
+.mc-verb-row {
+  display: contents;
 }
 .mc-topic {
   background: #3c4252;
@@ -2168,6 +2193,7 @@ function verbIcon(verb: Verb): string {
 
 .mc-action-primary:focus-visible,
 .mc-verb:focus-visible,
+.mc-topic:focus-visible,
 .mc-hotspot:focus-visible,
 .mc-icon-button:focus-visible,
 .mc-exit:focus-visible {
@@ -2191,9 +2217,32 @@ function verbIcon(verb: Verb): string {
   .mc-caption {
     display: none;
   }
-  .mc-verbs {
-    max-height: 9rem;
-    overflow-y: auto;
+  .mc-target {
+    flex-basis: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .mc-chip-row {
+    display: flex;
+    flex-basis: 100%;
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+    min-width: 0;
+    margin: -0.3rem;
+    padding: 0.3rem;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: 0.3rem;
+    scrollbar-width: thin;
+  }
+  .mc-topic-row {
+    margin-top: 0.2rem;
+    padding-top: 0.5rem;
+  }
+  .mc-chip-row > * {
+    flex-shrink: 0;
   }
   .mc-actor-chip strong {
     font-size: 0.6rem;

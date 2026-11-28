@@ -65,7 +65,11 @@ type Inner = {
   pickups: Array<{ x: number; y: number; kind: string; life: number }>
   arena: {
     terrain: Uint8Array
-    spec: { id: string; wrap?: { x?: boolean; y?: boolean }; ribbonLifetime?: number }
+    spec: {
+      id: string
+      wrap?: { x?: boolean; y?: boolean }
+      ribbonLifetime?: number
+    }
   }
   roundTicks: number
   margin: number

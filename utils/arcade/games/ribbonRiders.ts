@@ -207,7 +207,8 @@ const PHASE_BONUS = 3000
 const TAG_LAP_PACE = 0.88
 
 type Mode = 'midway' | 'festival' | 'versus'
-type MenuKind = 'title' | 'board' | 'shop' | 'credits' | 'versus' | 'versusResult'
+type MenuKind =
+  'title' | 'board' | 'shop' | 'credits' | 'versus' | 'versusResult'
 type TitleChoice = 'continue' | 'new' | 'midway' | 'encore' | 'spool' | 'versus'
 type Menu = { kind: MenuKind; cursor: number; ticks: number; note: string }
 type Glowbug = { x: number; y: number; vx: number; vy: number }
@@ -1688,8 +1689,7 @@ class RibbonRiders implements ArcadeGameInstance {
       },
       forbid: (i) =>
         this.bikes.some(
-          (o) =>
-            this.teammate(b, o.id) && o.alive && idx(o.x, o.y) === i,
+          (o) => this.teammate(b, o.id) && o.alive && idx(o.x, o.y) === i,
         ),
     })
     for (const region of regions) {
@@ -3439,7 +3439,14 @@ class RibbonRiders implements ArcadeGameInstance {
     ]
     rows.forEach((label, i) => {
       const y = 64 + i * 28
-      hudPanel(g, 16, y - 5, W - 32, 24, i === m.cursor ? RAMPS.gold : undefined)
+      hudPanel(
+        g,
+        16,
+        y - 5,
+        W - 32,
+        24,
+        i === m.cursor ? RAMPS.gold : undefined,
+      )
       drawText(g, label, W / 2, y + 3, {
         align: 'center',
         color: i === m.cursor ? '#ffffff' : RAMPS.cream[3],
@@ -3461,7 +3468,8 @@ class RibbonRiders implements ArcadeGameInstance {
     const wins = this.duelWins.slice(0, this.duelSeats)
     const best = Math.max(...wins)
     const leaders = wins.flatMap((n, i) => (n === best ? [i] : []))
-    const title = leaders.length === 1 ? `RIDER ${leaders[0]! + 1} WINS!` : 'MATCH DRAW!'
+    const title =
+      leaders.length === 1 ? `RIDER ${leaders[0]! + 1} WINS!` : 'MATCH DRAW!'
     drawText(g, title, W / 2, 44, {
       scale: 2,
       align: 'center',
@@ -3472,10 +3480,16 @@ class RibbonRiders implements ArcadeGameInstance {
       const y = 92 + i * 36
       hudPanel(g, 30, y - 7, W - 60, 29)
       drawSprite(g, bikeArt(SEAT_COLOURS[i]!).up[1]![0]!, 48, y + 7)
-      drawText(g, `RIDER ${i + 1}${i >= this.seats ? ' BOT' : ''}   ${n} WINS`, 72, y + 3, {
-        color: SEAT_COLOURS[i]!,
-        outline: INK,
-      })
+      drawText(
+        g,
+        `RIDER ${i + 1}${i >= this.seats ? ' BOT' : ''}   ${n} WINS`,
+        72,
+        y + 3,
+        {
+          color: SEAT_COLOURS[i]!,
+          outline: INK,
+        },
+      )
     })
     drawText(g, 'A TO RETURN', W / 2, H - 22, {
       align: 'center',
@@ -3857,7 +3871,10 @@ class RibbonRiders implements ArcadeGameInstance {
     const status = this.menu
       ? ''
       : this.mode === 'versus'
-        ? `DUEL ${this.duelRound}/5   ${this.duelWins.slice(0, this.duelSeats).map((n, i) => `P${i + 1}:${n}`).join('  ')}`
+        ? `DUEL ${this.duelRound}/5   ${this.duelWins
+            .slice(0, this.duelSeats)
+            .map((n, i) => `P${i + 1}:${n}`)
+            .join('  ')}`
         : this.objectiveStatus()
     if (status) {
       g.save()

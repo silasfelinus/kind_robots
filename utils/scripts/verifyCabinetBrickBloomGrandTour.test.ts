@@ -717,6 +717,8 @@ function stubContext(): CanvasRenderingContext2D {
   const g = make({ select: true })
   const ctx = stubContext()
   g.render(ctx)
+  g.update(tap('a'))
+  assert.equal(g.card?.kind, 'house')
   run(g, 300)
   g.tour = { house: 1, wall: 'vine-5a' }
   g.startStage(11)

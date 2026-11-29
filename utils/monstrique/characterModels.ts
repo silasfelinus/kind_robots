@@ -1150,7 +1150,7 @@ export const CHARACTER_MODELS: Record<MonstriqueCharacterId, CharacterModel> = {
     name: 'Coral Pike',
     hotspots: ['coral'],
     speakerNames: ['Coral'],
-    role: 'The licensed look-alike who has sung as “Laguna” since 2017 (proposed for Chapter Three)',
+    role: 'The licensed look-alike who has sung as “Laguna” since 2017 (canonical, approved by Silas 2026-11-28)',
     species: 'human woman in green body paint and latex gill frills',
     apparentAge: 'adult woman who looks about 30',
     silhouette:
@@ -1235,7 +1235,7 @@ export const CHARACTER_MODELS: Record<MonstriqueCharacterId, CharacterModel> = {
     name: 'Hettie Hex',
     hotspots: ['hettie'],
     speakerNames: ['Hettie'],
-    role: 'Keeper of Hex & Giggles, the supernatural joke shop on Novelty Row, and the city’s best gossip (proposed for Chapter Six)',
+    role: 'Keeper of Hex & Giggles, the supernatural joke shop on Novelty Row, and the city’s best gossip (canonical, approved by Silas 2026-11-29)',
     species: 'witch',
     apparentAge: 'adult woman who looks about 55',
     silhouette:
@@ -1266,7 +1266,7 @@ export const CHARACTER_MODELS: Record<MonstriqueCharacterId, CharacterModel> = {
     general: true,
     bio: 'Has run Hex & Giggles on Novelty Row since 1971. Sold Violet Wisp her licensed Countess costume, and told everybody who asked.',
     canonNotes: [
-      'PROPOSED, not canonical: STORY-BIBLE says only that Hex & Giggles “gossips”. Not a suspect and never a romance arc; flirting gets a joke.',
+      'Canonical (approved by Silas 2026-11-29): the Hex & Giggles keeper STORY-BIBLE says “gossips”. Not a suspect and never a romance arc; flirting gets a joke.',
     ],
   },
 }

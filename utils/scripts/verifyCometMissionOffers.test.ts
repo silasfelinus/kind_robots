@@ -809,7 +809,8 @@ for (const policy of finalePolicies) {
           if (free) run = assignTeam(run, incident.id, [free])
         }
         if (attempt) run = attemptActualParley(run)
-      } else if (day <= 3) {
+      } else {
+        // The player must answer at least one call to advance; neglect the others.
         run = assignPlayerCase(run, incidentsFor(run)[0]!.id)
       }
       run = roundTrip(resolveDispatch(run))

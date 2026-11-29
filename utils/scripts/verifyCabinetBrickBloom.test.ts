@@ -1138,8 +1138,26 @@ console.log(
     startGreenhouse(): void
     afterClear(): void
   }
-  const resume = { v: 1, house: 0, stage: 1, score: 4200, lives: 2, petals: 0, wide: false, kit: {}, golden: [], continued: false }
-  const game = brickBloom.create({ rng: mulberry32(9), sound: { play: () => {} }, demo: false, hiScore: 0, selectScreen: true, resume }) as unknown as GreenhouseProbe
+  const resume = {
+    v: 1,
+    house: 0,
+    stage: 1,
+    score: 4200,
+    lives: 2,
+    petals: 0,
+    wide: false,
+    kit: {},
+    golden: [],
+    continued: false,
+  }
+  const game = brickBloom.create({
+    rng: mulberry32(9),
+    sound: { play: () => {} },
+    demo: false,
+    hiScore: 0,
+    selectScreen: true,
+    resume,
+  }) as unknown as GreenhouseProbe
   assert.ok(game.tourChoices.includes('greenhouse'))
   const saved = game.save
   game.startGreenhouse()
@@ -1150,7 +1168,18 @@ console.log(
   game.afterClear()
   assert.equal(game.level, 2)
   assert.deepEqual(game.save, saved)
-  const coop = brickBloom.create({ rng: mulberry32(9), sound: { play: () => {} }, demo: false, hiScore: 0, players: 2, selectScreen: true }) as unknown as GreenhouseProbe
+  const coop = brickBloom.create({
+    rng: mulberry32(9),
+    sound: { play: () => {} },
+    demo: false,
+    hiScore: 0,
+    players: 2,
+    selectScreen: true,
+  }) as unknown as GreenhouseProbe
   coop.startGreenhouse()
-  assert.equal(coop.scoreBoard, null, 'co-op does not compete on the solo board')
+  assert.equal(
+    coop.scoreBoard,
+    null,
+    'co-op does not compete on the solo board',
+  )
 }

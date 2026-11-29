@@ -113,7 +113,13 @@ import {
   ventSide,
 } from '../brickBloom/houses'
 import type { TourPos } from '../brickBloom/houses'
-import { COLS, ROWS, greenhouseWall, parseWall, wallFor } from '../brickBloom/walls'
+import {
+  COLS,
+  ROWS,
+  greenhouseWall,
+  parseWall,
+  wallFor,
+} from '../brickBloom/walls'
 import type { CrateKind } from '../brickBloom/walls'
 import {
   BOSS_SPECS,
@@ -1236,9 +1242,9 @@ class BrickBloom implements ArcadeGameInstance {
   private get tourChoices(): Array<
     'tour' | 'second' | 'secret' | 'continue' | 'duel' | 'greenhouse'
   > {
-    const choices: Array<'tour' | 'second' | 'secret' | 'continue' | 'duel' | 'greenhouse'> = [
-      'tour',
-    ]
+    const choices: Array<
+      'tour' | 'second' | 'secret' | 'continue' | 'duel' | 'greenhouse'
+    > = ['tour']
     if (this.offer) choices.unshift('continue')
     if (this.champion) choices.push('second')
     if (hasAllGoldenSeeds([...this.golden])) choices.push('secret')
@@ -1375,9 +1381,10 @@ class BrickBloom implements ArcadeGameInstance {
       })
     }
     // Glasshouse walls are authored: no random bolts on top of them.
-    const bolts = vented || this.greenhouse
-      ? 0
-      : Math.max(0, Math.round(levelCurve(stage, BLOOM_CURVES.bolts)))
+    const bolts =
+      vented || this.greenhouse
+        ? 0
+        : Math.max(0, Math.round(levelCurve(stage, BLOOM_CURVES.bolts)))
     for (let i = 0; i < bolts && this.bricks.length > 12; i++) {
       const pick = this.bricks[Math.floor(this.rng() * this.bricks.length)]!
       // Keep the top row breakable, so no wall is sealed shut.
@@ -1444,7 +1451,11 @@ class BrickBloom implements ArcadeGameInstance {
     this.serve()
     this.banner = vented
       ? { text: vented.name.toUpperCase(), sub: house!.name, ticks: 90 }
-      : { text: this.greenhouse ? `GREENHOUSE ${stage}` : `STAGE ${stage}`, sub: 'BLOOM EVERY CRATE', ticks: 90 }
+      : {
+          text: this.greenhouse ? `GREENHOUSE ${stage}` : `STAGE ${stage}`,
+          sub: 'BLOOM EVERY CRATE',
+          ticks: 90,
+        }
   }
 
   /** What every wall and boss starts without: seeds, falling things and the chain. */
@@ -4072,7 +4083,10 @@ class BrickBloom implements ArcadeGameInstance {
       secret: 'MOONFLOWER CONSERVATORY',
       continue: 'CONTINUE GRAND TOUR',
       duel: 'POLLEN DUEL - TWO PLAYERS',
-      greenhouse: this.seats === 1 ? 'ENDLESS GREENHOUSE - RANKED' : 'ENDLESS GREENHOUSE - CO-OP',
+      greenhouse:
+        this.seats === 1
+          ? 'ENDLESS GREENHOUSE - RANKED'
+          : 'ENDLESS GREENHOUSE - CO-OP',
     }
     this.tourChoices.forEach((choice, i) =>
       line(
@@ -4540,11 +4554,17 @@ class BrickBloom implements ArcadeGameInstance {
       color: RAMPS.pink[3],
       shadow: INK,
     })
-    drawText(g, `${this.greenhouse ? 'WALL' : 'STAGE'} ${this.level}`, W - 7, 11, {
-      align: 'right',
-      color: RAMPS.teal[3],
-      shadow: INK,
-    })
+    drawText(
+      g,
+      `${this.greenhouse ? 'WALL' : 'STAGE'} ${this.level}`,
+      W - 7,
+      11,
+      {
+        align: 'right',
+        color: RAMPS.teal[3],
+        shadow: INK,
+      },
+    )
     // Spare paddles, then the seeds still working and how long each has left.
     const spares = Math.max(0, Math.min(this.lives - 1, 5))
     const powers: [Seed, number][] = []

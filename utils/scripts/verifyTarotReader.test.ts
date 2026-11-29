@@ -3,6 +3,7 @@
 // the natal chart engine against known astronomy, and every composed design
 // prompt passing the enqueue-time art prompt contract.
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { Body, Observer, SearchAltitude } from 'astronomy-engine'
 import { checkArtPromptContract } from '../../server/utils/artPromptContract'
 import {
@@ -11,6 +12,8 @@ import {
   ORACLE_CONTENT,
 } from '../oracle/content'
 import { buildReading } from '../oracle/reading'
+import { ORACLE_READER_LIST, readerFor } from '../oracle/readers'
+import { ORACLE_READER_IDS } from '../oracle/types'
 import { ORACLE_SPREAD_IDS, spreadPositionIds } from '../oracle/spreads'
 import { validateOracle } from '../oracle/validate'
 import {
@@ -360,5 +363,83 @@ const newerSave = { ...emptyTarotSave(), savedAt: '2026-11-28T00:00:00.000Z' }
 assert.equal(newerTarotSave(olderSave, newerSave), newerSave)
 assert.equal(newerTarotSave(newerSave, olderSave), newerSave)
 assert.equal(newerTarotSave(olderSave, olderSave), olderSave)
+
+// --- Reader personalities (t-019): three tones, every major passage voiced ---
+assert.deepEqual(
+  ORACLE_READER_LIST.map((entry) => entry.id),
+  [...ORACLE_READER_IDS],
+)
+const toneMajorIds = ORACLE_CARDS.filter((card) => card.arcana === 'major').map(
+  (card) => card.id,
+)
+const toneTexts = new Set<string>()
+for (const entry of ORACLE_READER_LIST) {
+  assert.deepEqual(
+    validateOracle(ORACLE_CARDS, entry.content),
+    [],
+    `${entry.id} content`,
+  )
+  assert.ok(entry.name && entry.title && entry.tagline && entry.intro)
+  for (const position of ORACLE_SPREAD_IDS.flatMap(spreadPositionIds)) {
+    for (const id of toneMajorIds) {
+      const texts = entry.content.positionText[position]?.[id]
+      assert.ok(
+        texts?.upright && texts.reversed,
+        `${entry.id}/${position}/${id}`,
+      )
+      for (const text of [texts.upright, texts.reversed]) {
+        assert.ok(
+          !toneTexts.has(text),
+          `${entry.id} reuses another tone's text`,
+        )
+        toneTexts.add(text)
+      }
+    }
+  }
+}
+assert.equal(toneTexts.size, ORACLE_READER_LIST.length * 9 * 22 * 2)
+// The same seed draws the same cards in every tone; only the words change.
+const toneSeed = 'reader-tone-check'
+const [kindRead, ...otherReads] = ORACLE_READER_LIST.map((entry) =>
+  buildReading(ORACLE_CARDS, entry.content, 'five', toneSeed),
+)
+for (const other of otherReads) {
+  assert.deepEqual(
+    other.cards.map((c) => [c.card.id, c.orientation, c.position.id]),
+    kindRead!.cards.map((c) => [c.card.id, c.orientation, c.position.id]),
+  )
+  assert.notEqual(other.opening, kindRead!.opening)
+}
+// A minor card in a new tone uses that reader's own frame.
+const minorFrame = readerFor('sprocket').content.positionFrames?.today
+assert.ok(minorFrame?.includes('{card}'))
+assert.equal(readerFor('nobody').id, 'kind')
+assert.equal(sanitizeSettings({}).reader, 'kind')
+assert.equal(sanitizeSettings({ reader: 'celestine' }).reader, 'celestine')
+assert.equal(sanitizeSettings({ reader: 'bogus' }).reader, 'kind')
+
+// --- Store regression: writeLocal must never call touch (touch calls writeLocal).
+// kind_robots#6044 shipped `touch()` inside writeLocal, an infinite recursion on
+// every save that also skipped the deck, timestamp and account push.
+{
+  const storeSource = readFileSync(
+    new URL('../../stores/tarotReaderStore.ts', import.meta.url),
+    'utf8',
+  )
+  const body = /function writeLocal\(\) \{([\s\S]*?)\n {2}\}/.exec(
+    storeSource,
+  )?.[1]
+  assert.ok(body, 'writeLocal found')
+  assert.ok(!/\btouch\(/.test(body), 'writeLocal must not call touch()')
+  for (const key of [
+    'PROFILES_KEY',
+    'ACTIVE_PROFILE_KEY',
+    'SETTINGS_KEY',
+    'PROGRESS_KEY',
+    'DECK_KEY',
+    'SAVED_AT_KEY',
+  ])
+    assert.ok(body.includes(key), `writeLocal writes ${key}`)
+}
 
 console.log('verifyTarotReader: ok')

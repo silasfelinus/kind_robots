@@ -7,6 +7,8 @@
 // follow the account across devices). The validator is shared so the server
 // never stores anything the reader could not load.
 
+import { ORACLE_READER_IDS, type OracleReaderId } from '../oracle/types'
+
 export type BirthProfile = {
   id: string
   name: string
@@ -29,6 +31,8 @@ export type TarotSettings = {
   highContrast: boolean
   /** Keep birth charts and progress in the signed-in account. */
   accountSync: boolean
+  /** Which tarot reader voices the readings (kind-tarot t-019). */
+  reader: OracleReaderId
 }
 
 export const DEFAULT_TAROT_SETTINGS: TarotSettings = {
@@ -41,6 +45,7 @@ export const DEFAULT_TAROT_SETTINGS: TarotSettings = {
   reducedMotion: false,
   highContrast: false,
   accountSync: true,
+  reader: 'kind',
 }
 
 export const REVEAL_DELAY_MS: Record<TarotSettings['revealSpeed'], number> = {
@@ -93,6 +98,7 @@ export function sanitizeSettings(value: unknown): TarotSettings {
     reducedMotion: bool(raw.reducedMotion, d.reducedMotion),
     highContrast: bool(raw.highContrast, d.highContrast),
     accountSync: bool(raw.accountSync, d.accountSync),
+    reader: pick(raw.reader, [...ORACLE_READER_IDS], d.reader),
   }
 }
 

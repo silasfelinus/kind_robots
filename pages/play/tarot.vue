@@ -319,7 +319,29 @@ onBeforeUnmount(() => {
             </span>
           </button>
         </div>
-        <div class="ml-auto flex gap-1">
+        <div class="ml-auto flex flex-wrap items-center gap-1">
+          <label class="flex items-center gap-1 text-xs">
+            <span class="font-bold">Reader</span>
+            <select
+              class="select select-bordered select-xs"
+              :value="store.settings.reader"
+              aria-label="Choose your tarot reader"
+              @change="
+                store.setReader(
+                  ($event.target as HTMLSelectElement)
+                    .value as (typeof store.readers)[number]['id'],
+                )
+              "
+            >
+              <option
+                v-for="entry in store.readers"
+                :key="entry.id"
+                :value="entry.id"
+              >
+                {{ entry.name }}
+              </option>
+            </select>
+          </label>
           <button
             v-if="reading"
             class="btn btn-outline btn-xs"
@@ -365,6 +387,11 @@ onBeforeUnmount(() => {
           aria-live="polite"
           tabindex="0"
         >
+          <p
+            class="tarot-label mb-1 text-xs font-black uppercase tracking-wider"
+          >
+            {{ store.reader.name }}, {{ store.reader.title }}
+          </p>
           <p class="mb-3 italic opacity-80">{{ reading.reading.opening }}</p>
           <div
             v-for="(drawn, index) in reading.reading.cards"

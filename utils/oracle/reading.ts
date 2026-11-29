@@ -56,7 +56,8 @@ export const passageFor = (
   const bespoke = content.positionText[position.id]?.[card.id]?.[orientation]
   if (bespoke) return bespoke
   const name = `${card.title}${orientation === 'reversed' ? ' (reversed)' : ''}`
-  return `${position.frame.replace('{card}', name)} ${card[orientation]}`
+  const frame = content.positionFrames?.[position.id] ?? position.frame
+  return `${frame.replace('{card}', name)} ${card[orientation]}`
 }
 
 /** Special pair first, then the energy pair keyed by shared/differing orientation. */

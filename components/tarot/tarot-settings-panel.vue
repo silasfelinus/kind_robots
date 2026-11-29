@@ -97,6 +97,30 @@ function reset() {
         Reading
       </legend>
       <label class="flex items-center gap-3">
+        <span class="w-24">Reader</span>
+        <select
+          class="select select-bordered select-sm"
+          :value="store.settings.reader"
+          @change="
+            store.setReader(
+              ($event.target as HTMLSelectElement)
+                .value as (typeof store.readers)[number]['id'],
+            )
+          "
+        >
+          <option
+            v-for="entry in store.readers"
+            :key="entry.id"
+            :value="entry.id"
+          >
+            {{ entry.name }}, {{ entry.title }}
+          </option>
+        </select>
+      </label>
+      <p class="-mt-1 pl-[6.75rem] text-xs opacity-75">
+        {{ store.reader.tagline }}
+      </p>
+      <label class="flex items-center gap-3">
         <span class="w-24">Text size</span>
         <select
           class="select select-bordered select-sm"

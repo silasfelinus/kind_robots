@@ -440,7 +440,7 @@ const REQUIRED_HINTS: Record<(typeof CHAPTER_SIX_REQUIRED)[number], string> = {
   'costume-order':
     'Violet’s costume came from Hex & Giggles, and Hex & Giggles writes everything down and repeats it.',
   'nice-wig':
-    'Violet was facing the door, Iris. Ask her what she heard, once you can tell her what came under it, or bring her a wig.',
+    'Violet was watching the door in the mirror, Iris. Ask her what she heard, once you can tell her what came under it, or bring her a wig.',
 }
 
 export function missingChapterSixProofs(state: CaseState): string[] {
@@ -607,7 +607,7 @@ const PRESSES: Record<
     proof: 'nice-wig',
     parry:
       'Draculina: And the girl in the cape? Darling, she saw nothing. She was looking at Odette. Everybody always was.',
-    hit: 'Iris: Violet was facing the door. She felt the cold come under it, and a voice right by her ear said two words. Iris lets it sit. Iris: “Nice wig.” The Countess’s hand goes to her brooch.',
+    hit: 'Iris: Violet was watching the door in the mirror. Nothing came through it and nothing showed in the glass, but she felt the cold come under it, and a voice right by her ear said two words. Iris lets it sit. Iris: “Nice wig.” The Countess’s hand goes to her brooch.',
   },
 }
 
@@ -816,7 +816,7 @@ export function chapterSixInterview(
       add(next.flags, 'ghosts-heard-last-call')
       return finish(
         next,
-        'Violet goes still. Violet: I was facing the door. Everybody else was looking in the mirror. The cold came in under the door like somebody had opened a freezer, and it smelled like a garden after a funeral. Then a voice, right by my ear, sweet as anything, old country: “Nice wig.” Odette, very quietly: She said that? Violet: She said it like a compliment. That’s how I knew it wasn’t one.',
+        'Violet goes still. Violet: I was watching the door in the mirror. Odette was watching me. The door never opened and nobody showed in the glass, but the cold came in under it like somebody had opened a freezer, and it smelled like a garden after a funeral. Then a voice, right by my ear, sweet as anything, old country: “Nice wig.” Odette, very quietly: She said that? Violet: She said it like a compliment. That’s how I knew it wasn’t one.',
       )
     case 'odette-ghost:last-call-findings':
       return finish(

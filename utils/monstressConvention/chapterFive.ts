@@ -871,7 +871,7 @@ export function chapterFiveInterview(
     case 'violet-ghost:little-miss-nobody':
       return finish(
         next,
-        'Violet: The quiet lady who brought the ice? Honey, she was sweet to me. She said the cape suited me. ...I was facing the door all night, you know. Everybody asks what I saw. Nobody ever asks what I heard.',
+        'Violet: The quiet lady who brought the ice? Honey, she was sweet to me. She said the cape suited me. ...I was watching the door in the mirror all night, you know. Everybody asks what I saw. Nobody ever asks what I heard.',
       )
     case 'nico:little-miss-nobody': {
       const missing = missingChapterFiveClues(next)

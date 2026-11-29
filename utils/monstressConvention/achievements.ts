@@ -7,8 +7,8 @@
 // the general edition can earn every one.
 
 import {
-  CASE_ENDINGS,
   CHAPTER_ONE_ENDINGS,
+  KIT_ENDINGS,
   SCORE_TABLE,
   type CaseEnding,
   type CaseState,
@@ -38,7 +38,12 @@ const EVIDENCE_ACHIEVEMENTS: ReadonlyArray<readonly [string, string]> = [
   ['no-shade', 'monstress-convention-no-shade'],
 ]
 
-const ENDING_ACHIEVEMENTS: Readonly<Record<CaseEnding, string>> = {
+/**
+ * One badge per filed ending, while the catalog has room. MONSTRIQUE is at
+ * its thirty-badge cap, so Chapter Five's filing has no badge of its own; its
+ * points live in the chapter score and its case file.
+ */
+const ENDING_ACHIEVEMENTS: Readonly<Partial<Record<CaseEnding, string>>> = {
   'lead-earned': 'monstress-convention-ending-lead',
   'fifth-hexblade': 'monstress-convention-ending-hexblade',
   'five-knives': 'monstress-convention-ending-five-knives',
@@ -49,10 +54,11 @@ const ENDING_ACHIEVEMENTS: Readonly<Record<CaseEnding, string>> = {
 /**
  * Every ending, all of them filed stories: "Every Front Page" asks for all of
  * them (Chapter One's convention lead and full file, Chapter Two's five
- * knives, Chapter Three's real Laguna and Chapter Four's empty chair). "Both Sides of the Story" asks for
- * both Chapter One filings.
+ * knives, Chapter Three's real Laguna and Chapter Four's empty chair), every
+ * ending the scrapbook lists. "Both Sides of the Story" asks for both Chapter
+ * One filings.
  */
-export const MONSTRIQUE_ENDINGS: CaseEnding[] = [...CASE_ENDINGS]
+export const MONSTRIQUE_ENDINGS: CaseEnding[] = [...KIT_ENDINGS]
 const chapterOneEnding = (ending: CaseEnding | null): boolean =>
   !!ending && CHAPTER_ONE_ENDINGS.includes(ending)
 
@@ -100,7 +106,8 @@ function earnedBy(state: CaseState): Set<string> {
   if (CHAPTER_ONE_BANTER.every((id) => state.flags.includes(id)))
     codes.add('monstress-convention-running-commentary')
   if (state.ending) {
-    codes.add(ENDING_ACHIEVEMENTS[state.ending])
+    const badge = ENDING_ACHIEVEMENTS[state.ending]
+    if (badge) codes.add(badge)
     if (
       chapterOneEnding(state.ending) &&
       generalCaseScore(state) >= GENERAL_MAX_SCORE

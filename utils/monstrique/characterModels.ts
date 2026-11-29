@@ -41,6 +41,7 @@ export type MonstriqueCharacterId =
   | 'clem'
   | 'deedee'
   | 'coral'
+  | 'vixie'
 
 export type SpriteHair =
   | 'bob'
@@ -483,7 +484,7 @@ export const CHARACTER_MODELS: Record<MonstriqueCharacterId, CharacterModel> = {
   dolores: {
     id: 'dolores',
     name: 'Dolores',
-    hotspots: ['neighbor'],
+    hotspots: ['neighbor', 'dolores-dealer'],
     speakerNames: ['Dolores'],
     role: 'Retired Monstrique superfan in Room 204',
     species: 'human woman',
@@ -665,7 +666,7 @@ export const CHARACTER_MODELS: Record<MonstriqueCharacterId, CharacterModel> = {
   siobhan: {
     id: 'siobhan',
     name: 'Siobhan MacRae',
-    hotspots: [],
+    hotspots: ['siobhan'],
     speakerNames: ['Siobhan'],
     role: 'Scottish werewolf pop veteran from The Pack',
     species: 'werewolf',
@@ -695,13 +696,13 @@ export const CHARACTER_MODELS: Record<MonstriqueCharacterId, CharacterModel> = {
       prop: 'mic',
     },
     lora: lora('mnstq_siobhan'),
-    general: false,
+    general: true,
     monsterStar: true,
   },
   nyx: {
     id: 'nyx',
     name: 'Nyx Sable',
-    hotspots: [],
+    hotspots: ['nyx'],
     speakerNames: ['Nyx'],
     role: 'Were-panther choreographer and Siobhan’s frenemy',
     species: 'were-panther',
@@ -728,13 +729,13 @@ export const CHARACTER_MODELS: Record<MonstriqueCharacterId, CharacterModel> = {
       prop: 'none',
     },
     lora: lora('mnstq_nyx'),
-    general: false,
+    general: true,
     monsterStar: true,
   },
   albina: {
     id: 'albina',
     name: 'Albina “Allie Gator”',
-    hotspots: [],
+    hotspots: ['albina'],
     speakerNames: ['Albina', 'Allie'],
     role: 'Erased 1963 founding Monstrique star living in the sewers',
     species: 'giant albino alligator',
@@ -764,7 +765,7 @@ export const CHARACTER_MODELS: Record<MonstriqueCharacterId, CharacterModel> = {
       prop: 'stole',
     },
     lora: lora('mnstq_albina'),
-    general: false,
+    general: true,
     monsterStar: true,
   },
   roxie: {
@@ -1181,6 +1182,51 @@ export const CHARACTER_MODELS: Record<MonstriqueCharacterId, CharacterModel> = {
     bio: 'Signed in 2017 to perform as “Laguna” under licence from Harker Licensing: likeness, voice, frills and song catalogue until 2037. Sings Lagoon Lullaby six nights a week at the Velvet Crypt and was told the original retired to a spa.',
     canonNotes: [
       'Not a monster star and not a suspect. Her contract, countersigned at Fang Heights, is one of Chapter Three’s four clues; she hands over her copy once she sees the real Laguna on a fish-stick box.',
+    ],
+  },
+  vixie: {
+    id: 'vixie',
+    name: 'Vixie Rae',
+    hotspots: ['vixie'],
+    speakerNames: ['Vixie'],
+    role: 'The were-fox Pack recruit who replaced Siobhan in 2024 and mimes to her vocals (proposed for Chapter Five)',
+    species: 'were-fox',
+    apparentAge: 'adult woman who looks about 22',
+    silhouette:
+      'a slim fox woman in candy-pink idol sequins with tall black-tipped ears, a fluffy white-tipped tail and a headset mic',
+    identity: [
+      'adult were-fox pop idol about twenty-two with an unmistakable red fox muzzle and a little black nose',
+      'tall black-tipped fox ears, big nervous amber eyes, a fluffy red tail with a white tip',
+      'glossy copper hair in two neat buns',
+    ],
+    wardrobe:
+      'cropped candy-pink sequinned idol jacket over a high-necked top, a pleated pink skirt, white knee boots and a headset microphone',
+    acting:
+      'Sweet, overmanaged and terrified of management. Hits every mark and is not allowed a single note. Secretly Siobhan’s biggest fan.',
+    expressions: expressions(),
+    never: [
+      'child',
+      'teen',
+      'schoolgirl',
+      'human face with ears only',
+      'villain framing',
+    ],
+    sprite: {
+      height: 0.94,
+      heads: 5.2,
+      build: 'slim',
+      skin: '#d9733a',
+      hair: '#b5532a',
+      hairStyle: 'updo',
+      outfit: '#ff7ab8',
+      accent: '#ffffff',
+      prop: 'mic',
+    },
+    lora: lora('mnstq_vixie'),
+    general: true,
+    bio: 'Hired in March 2024 to replace Siobhan MacRae in the Pack. Mimes nightly to Siobhan’s vocals on the Six Decades tour. Has never once been allowed to sing.',
+    canonNotes: [
+      'PROPOSED, not canonical: FRANCHISE-HISTORY names only “a freshly groomed younger Pack recruit”. Not a suspect and never a romance or flirt target.',
     ],
   },
 }

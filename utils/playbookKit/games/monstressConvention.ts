@@ -39,6 +39,12 @@ export const MONSTRESS_CONVENTION: PlaybookKitSpec = {
       blurb:
         'Up the hill and down the Mile: a royalty barcode under a sticker, a greasepaint for people with no shade, an alibi on tape and two witnesses in a motel hot tub.',
     },
+    {
+      id: 5,
+      title: 'Six Decades of Screams',
+      blurb:
+        'The convention, the Pack’s dive bar and the sewers under the motel: a wolf girl’s alibi, an alligator’s 1963 program, all five knives counted and an ice bucket at the bottom of a hatch.',
+    },
   ],
   meters: [{ id: 'leads', label: 'Leads', min: 0, max: 10, start: 0 }],
   factions: [],

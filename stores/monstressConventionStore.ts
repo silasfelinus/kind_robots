@@ -7,6 +7,7 @@ import { performFetch } from '~/stores/utils'
 import {
   beginNextChapter,
   newCase,
+  newChapterFive,
   newChapterFour,
   newChapterThree,
   newChapterTwo,
@@ -38,6 +39,7 @@ import {
 import { CHAPTER_TWO_OPENERS } from '~/utils/monstressConvention/chapterTwo'
 import { CHAPTER_THREE_OPENERS } from '~/utils/monstressConvention/chapterThree'
 import { CHAPTER_FOUR_OPENERS } from '~/utils/monstressConvention/chapterFour'
+import { CHAPTER_FIVE_OPENERS } from '~/utils/monstressConvention/chapterFive'
 
 export const useMonstressConventionStore = defineStore(
   'monstressConvention',
@@ -69,6 +71,9 @@ export const useMonstressConventionStore = defineStore(
     )
     const chapterFourUnlocked = computed(() =>
       runs.value.some((run) => CHAPTER_FOUR_OPENERS.includes(run.ending)),
+    )
+    const chapterFiveUnlocked = computed(() =>
+      runs.value.some((run) => CHAPTER_FIVE_OPENERS.includes(run.ending)),
     )
     const saveKey = computed(
       () => 'kr-monstress-case-v2-' + (user.user?.id ?? 'guest'),
@@ -267,6 +272,13 @@ export const useMonstressConventionStore = defineStore(
       opened.value = true
     }
 
+    function beginChapterFiveCase(): void {
+      if (!authorized.value || !chapterFiveUnlocked.value) return
+      commit(newChapterFive(nextCaseSeed(runs.value)))
+      activeCutscene.value = null
+      opened.value = true
+    }
+
     function finishCutscene(): void {
       activeCutscene.value = null
     }
@@ -319,10 +331,12 @@ export const useMonstressConventionStore = defineStore(
       chapterTwoUnlocked,
       chapterThreeUnlocked,
       chapterFourUnlocked,
+      chapterFiveUnlocked,
       continueChapter,
       beginChapterTwoCase,
       beginChapterThreeCase,
       beginChapterFourCase,
+      beginChapterFiveCase,
       forgetCase,
       takeAction,
       move,

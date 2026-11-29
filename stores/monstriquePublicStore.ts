@@ -12,6 +12,7 @@ import {
 import {
   beginNextChapter,
   newCase,
+  newChapterFive,
   newChapterFour,
   newChapterThree,
   newChapterTwo,
@@ -48,6 +49,7 @@ import {
 import { CHAPTER_TWO_OPENERS } from '~/utils/monstressConvention/chapterTwo'
 import { CHAPTER_THREE_OPENERS } from '~/utils/monstressConvention/chapterThree'
 import { CHAPTER_FOUR_OPENERS } from '~/utils/monstressConvention/chapterFour'
+import { CHAPTER_FIVE_OPENERS } from '~/utils/monstressConvention/chapterFive'
 
 export const useMonstriquePublicStore = defineStore('monstriquePublic', () => {
   const user = useUserStore()
@@ -125,6 +127,10 @@ export const useMonstriquePublicStore = defineStore('monstriquePublic', () => {
   /** A case file holds a filed Chapter Three, so Chapter Four can open. */
   const chapterFourUnlocked = computed(() =>
     runs.value.some((run) => CHAPTER_FOUR_OPENERS.includes(run.ending)),
+  )
+  /** A case file holds a filed Chapter Four, so Chapter Five can open. */
+  const chapterFiveUnlocked = computed(() =>
+    runs.value.some((run) => CHAPTER_FIVE_OPENERS.includes(run.ending)),
   )
   const currentLine = computed(
     () =>
@@ -604,6 +610,17 @@ export const useMonstriquePublicStore = defineStore('monstriquePublic', () => {
     persist()
   }
 
+  /** Starts Chapter Five fresh, for a player whose case files hold Chapter Four. */
+  function beginChapterFiveCase(): void {
+    if (!chapterFiveUnlocked.value) return
+    const fresh = newChapterFive(nextCaseSeed(runs.value))
+    if (audience.value === 'mature') matureState.value = fresh
+    else generalState.value = fresh
+    feedback.value = ''
+    activeCutscene.value = null
+    persist()
+  }
+
   function finishCutscene(): void {
     activeCutscene.value = null
   }
@@ -712,10 +729,12 @@ export const useMonstriquePublicStore = defineStore('monstriquePublic', () => {
     chapterTwoUnlocked,
     chapterThreeUnlocked,
     chapterFourUnlocked,
+    chapterFiveUnlocked,
     continueChapter,
     beginChapterTwoCase,
     beginChapterThreeCase,
     beginChapterFourCase,
+    beginChapterFiveCase,
     forgetCase,
     takeAction,
     move,

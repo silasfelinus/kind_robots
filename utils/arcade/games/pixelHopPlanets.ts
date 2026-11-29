@@ -30,7 +30,15 @@ export type Scheme = {
 
 /** The foes a round may drop in ('purple' hatches into Boing, 'mint' is the freeze). */
 export type FoeId =
-  'gumball' | 'purple' | 'mint' | 'gremlin' | 'skitter' | 'snowball' | 'frost' | 'ticktock' | 'twins'
+  | 'gumball'
+  | 'purple'
+  | 'mint'
+  | 'gremlin'
+  | 'skitter'
+  | 'snowball'
+  | 'frost'
+  | 'ticktock'
+  | 'twins'
 
 export type BossId = 'max' | 'rattle' | 'globe' | 'cog'
 

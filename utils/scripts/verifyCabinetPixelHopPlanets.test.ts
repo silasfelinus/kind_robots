@@ -756,8 +756,33 @@ console.log(
   const game = make(42)
   game.startStage(18)
   skipScreens(game)
-  const probe = game as unknown as { tick: number; discs: Array<Cell & { rainbow?: boolean; used: boolean }>; moveEnemies(): void; enemyArrive(e: unknown): void; arrive(): void; enemies: Array<{kind: string; r: number; c: number; fr: number; fc: number; hop: number; falling: number; wait: number}> }
-  const clock = { kind: 'ticktock', r: 1, c: 0, fr: 0, fc: 0, hop: 0, falling: 0, wait: 0 }
+  const probe = game as unknown as {
+    tick: number
+    discs: Array<Cell & { rainbow?: boolean; used: boolean }>
+    moveEnemies(): void
+    enemyArrive(e: unknown): void
+    arrive(): void
+    enemies: Array<{
+      kind: string
+      r: number
+      c: number
+      fr: number
+      fc: number
+      hop: number
+      falling: number
+      wait: number
+    }>
+  }
+  const clock = {
+    kind: 'ticktock',
+    r: 1,
+    c: 0,
+    fr: 0,
+    fc: 0,
+    hop: 0,
+    falling: 0,
+    wait: 0,
+  }
   probe.enemies = [clock]
   probe.tick = 29
   probe.moveEnemies()
@@ -770,10 +795,22 @@ console.log(
   assert.equal(game.paint[clock.r]![clock.c], 1)
   const disc = probe.discs.find((d) => d.rainbow)!
   assert.ok(disc)
-  const from = game.board.cells.find((c) => HOP_DIRS.some(([dr, dc]) => c.r + dr === disc.r && c.c + dc === disc.c))!
+  const from = game.board.cells.find((c) =>
+    HOP_DIRS.some(([dr, dc]) => c.r + dr === disc.r && c.c + dc === disc.c),
+  )!
   assert.ok(from, 'rainbow disc is reachable')
-  Object.assign(game.me, { r: disc.r, c: disc.c, fr: from.r, fc: from.c, hop: 0 })
+  Object.assign(game.me, {
+    r: disc.r,
+    c: disc.c,
+    fr: from.r,
+    fc: from.c,
+    hop: 0,
+  })
   probe.arrive()
   assert.ok(disc.used)
-  assert.ok(game.board.cells.filter((c) => c.r === from.r).every((c) => game.paint[c.r]![c.c] === 2))
+  assert.ok(
+    game.board.cells
+      .filter((c) => c.r === from.r)
+      .every((c) => game.paint[c.r]![c.c] === 2),
+  )
 }

@@ -144,6 +144,8 @@ export function vaultAt(
 
 // --- the saved tour ---------------------------------------------------------------------------
 
+import { isBrickDailyDate } from '../leaderboard'
+
 export type BloomSave = {
   v: 1
   /**
@@ -166,6 +168,7 @@ export type BloomSave = {
   trueChampion?: boolean
   secondBloom?: boolean
   secret?: boolean
+  daily?: string
 }
 
 export const MAX_SAVED_LIVES = 99
@@ -234,6 +237,7 @@ export function readBloomSave(raw: unknown): BloomSave | null {
       hint: k.hint === true,
     },
     golden,
+    ...(isBrickDailyDate(r.daily) ? { daily: r.daily } : {}),
     ...(r.champion === true || (r.house === HOUSES.length && r.secret !== true)
       ? { champion: true }
       : {}),

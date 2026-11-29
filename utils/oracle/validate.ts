@@ -75,6 +75,26 @@ export const validateOracle = (
     else if (BANNED.test(frame))
       problems.push(`positionFrames.${position}: banned word`)
   }
+  for (const [cardId, texts] of Object.entries(content.cardText ?? {})) {
+    if (!ids.has(cardId)) problems.push(`cardText.${cardId}: unknown card`)
+    for (const o of ['upright', 'reversed'] as const) {
+      const text = texts[o]
+      if (!text) continue
+      const n = wordCount(text)
+      if (n < 20 || n > 50)
+        problems.push(`cardText.${cardId}.${o}: ${n} words (budget 20-50)`)
+      if (BANNED.test(text))
+        problems.push(`cardText.${cardId}.${o}: banned word`)
+    }
+    const prompt = texts.prompt
+    if (prompt) {
+      const n = wordCount(prompt)
+      if (n < 5 || n > 16 || !prompt.trim().endsWith('?'))
+        problems.push(`cardText.${cardId}.prompt: needs a 5-16 word question`)
+      if (BANNED.test(prompt))
+        problems.push(`cardText.${cardId}.prompt: banned word`)
+    }
+  }
   const shortTexts: [string, string][] = [
     ...Object.entries(content.specialPairs).map(
       ([key, text]): [string, string] => [`specialPairs.${key}`, text],

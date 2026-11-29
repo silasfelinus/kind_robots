@@ -57,7 +57,9 @@ export const passageFor = (
   if (bespoke) return bespoke
   const name = `${card.title}${orientation === 'reversed' ? ' (reversed)' : ''}`
   const frame = content.positionFrames?.[position.id] ?? position.frame
-  return `${frame.replace('{card}', name)} ${card[orientation]}`
+  const meaning =
+    content.cardText?.[card.id]?.[orientation] ?? card[orientation]
+  return `${frame.replace('{card}', name)} ${meaning}`
 }
 
 /** Special pair first, then the energy pair keyed by shared/differing orientation. */
@@ -82,8 +84,16 @@ export const buildReading = (
   content: OracleContent,
   spreadId: OracleSpreadId,
   seed: string,
+): OracleReading =>
+  composeReading(drawSpread(deck, spreadId, seed), content, spreadId, seed)
+
+/** Assemble the reading text for cards already drawn (journal replays). */
+export const composeReading = (
+  cards: OracleDrawnCard[],
+  content: OracleContent,
+  spreadId: OracleSpreadId,
+  seed: string,
 ): OracleReading => {
-  const cards = drawSpread(deck, spreadId, seed)
   const opening = pick(content.openings[spreadId], seed, `open:${spreadId}`)
   const passages = cards.map((c) => passageFor(content, c))
   const pairs: string[] = []
@@ -99,7 +109,8 @@ export const buildReading = (
   })
   const last = cards[cards.length - 1]?.card
   if (!last) throw new Error('empty spread')
-  const closing = `${pick(content.closings[spreadId], seed, `close:${spreadId}`)} ${last.prompt}`
+  const question = content.cardText?.[last.id]?.prompt ?? last.prompt
+  const closing = `${pick(content.closings[spreadId], seed, `close:${spreadId}`)} ${question}`
   body.push(closing)
   return {
     seed,

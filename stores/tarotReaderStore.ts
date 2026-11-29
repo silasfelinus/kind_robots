@@ -24,7 +24,14 @@ import {
 import { useAchievementStore } from '~/stores/achievementStore'
 import { useCollectibleStore, type OpenedCard } from '~/stores/collectibleStore'
 import { useTarotSoundStore } from '~/stores/tarotSoundStore'
-import { buildReading } from '~/utils/oracle/reading'
+import { buildReading, composeReading } from '~/utils/oracle/reading'
+import {
+  TAROT_JOURNAL_MAX,
+  journalCards,
+  journalDraw,
+  sanitizeJournal,
+  type TarotJournalEntry,
+} from '~/utils/tarot/journal'
 import { newSeed } from '~/utils/oracle/rng'
 import { ORACLE_CARD_BY_ID } from '~/utils/oracle/content'
 import { ORACLE_READER_LIST, readerFor } from '~/utils/oracle/readers'
@@ -82,6 +89,7 @@ const SAVED_AT_KEY = 'kr.tarot.savedAt'
 const ACCOUNT_PUSH_DELAY_MS = 1500
 const ACTIVE_PROFILE_KEY = 'kr.tarot.activeProfile'
 const DECK_KEY = 'kr.tarot.deck'
+const JOURNAL_KEY = 'kr.tarot.journal'
 
 const AUTO_READINGS: Array<Omit<AutoReading, 'reading'>> = [
   {
@@ -153,6 +161,7 @@ export const useTarotReaderStore = defineStore('tarotReader', () => {
   const error = ref('')
   const settings = ref<TarotSettings>({ ...DEFAULT_TAROT_SETTINGS })
   const majorsStudied = ref<string[]>([])
+  const journal = ref<TarotJournalEntry[]>([])
   const achievementStore = useAchievementStore()
   const collectibleStore = useCollectibleStore()
   const sound = useTarotSoundStore()
@@ -279,6 +288,7 @@ export const useTarotReaderStore = defineStore('tarotReader', () => {
       settings: settings.value,
       majorsStudied: majorsStudied.value,
       deck: activeDeckSlug.value,
+      journal: journal.value,
     }
   }
 
@@ -287,6 +297,7 @@ export const useTarotReaderStore = defineStore('tarotReader', () => {
     writeStorage(ACTIVE_PROFILE_KEY, activeProfileId.value)
     writeStorage(SETTINGS_KEY, settings.value)
     writeStorage(PROGRESS_KEY, { majorsStudied: majorsStudied.value })
+    writeStorage(JOURNAL_KEY, journal.value)
     writeStorage(DECK_KEY, activeDeckSlug.value)
     writeStorage(SAVED_AT_KEY, savedAt.value)
   }
@@ -296,6 +307,7 @@ export const useTarotReaderStore = defineStore('tarotReader', () => {
     activeProfileId.value = save.activeProfileId
     settings.value = save.settings
     majorsStudied.value = save.majorsStudied
+    journal.value = save.journal
     if (save.deck) activeDeckSlug.value = save.deck
     savedAt.value = save.savedAt
     writeLocal()
@@ -421,6 +433,7 @@ export const useTarotReaderStore = defineStore('tarotReader', () => {
     const storedDeck = readStorage<string | null>(DECK_KEY, null)
     if (storedDeck) activeDeckSlug.value = storedDeck
     settings.value = sanitizeSettings(readStorage(SETTINGS_KEY, {}))
+    journal.value = sanitizeJournal(readStorage<unknown>(JOURNAL_KEY, []))
     const progress = readStorage<{ majorsStudied?: unknown }>(PROGRESS_KEY, {})
     majorsStudied.value = Array.isArray(progress.majorsStudied)
       ? progress.majorsStudied.filter(
@@ -465,6 +478,7 @@ export const useTarotReaderStore = defineStore('tarotReader', () => {
     profiles.value = empty.profiles
     activeProfileId.value = null
     majorsStudied.value = []
+    journal.value = []
     settings.value = {
       ...DEFAULT_TAROT_SETTINGS,
       accountSync: settings.value.accountSync,
@@ -569,6 +583,71 @@ export const useTarotReaderStore = defineStore('tarotReader', () => {
     activeReadingId.value = id
   }
 
+  /** Journal entries rebuilt into readings in the reader they were kept with. */
+  const journalReadings = computed(() =>
+    journal.value.flatMap((entry) => {
+      const cards = journalDraw(entry, (id) => {
+        const base = ORACLE_CARD_BY_ID[id]
+        const deckCard = cardByOracleId.value[id]
+        return base && deckCard ? { ...base, title: deckCard.title } : base
+      })
+      if (!cards) return []
+      const content = readerFor(entry.reader).content
+      return [
+        {
+          entry,
+          reader: readerFor(entry.reader),
+          reading: composeReading(cards, content, entry.spread, entry.seed),
+        },
+      ]
+    }),
+  )
+
+  function journalKey(
+    entry: Pick<TarotJournalEntry, 'seed' | 'spread' | 'reader'>,
+  ) {
+    return `${entry.reader}:${entry.spread}:${entry.seed}`
+  }
+
+  const keptKeys = computed(() => new Set(journal.value.map(journalKey)))
+
+  function isKept(id: AutoReadingId) {
+    const entry = readings.value.find((r) => r.id === id)
+    if (!entry) return false
+    return keptKeys.value.has(
+      journalKey({
+        seed: entry.reading.seed,
+        spread: entry.spread,
+        reader: settings.value.reader,
+      }),
+    )
+  }
+
+  /** Keep a reading in the journal (newest first, capped); no-op if kept. */
+  function keepReading(id: AutoReadingId) {
+    const entry = readings.value.find((r) => r.id === id)
+    if (!entry || isKept(id)) return
+    const kept: TarotJournalEntry = {
+      id: newSeed(),
+      keptAt: new Date().toISOString(),
+      title: entry.title,
+      spread: entry.spread,
+      seed: entry.reading.seed,
+      reader: settings.value.reader,
+      deck: activeDeckSlug.value,
+      profile: activeProfile.value?.name ?? null,
+      cards: journalCards(entry.reading.cards),
+    }
+    journal.value = [kept, ...journal.value].slice(0, TAROT_JOURNAL_MAX)
+    playSfx('claim')
+    touch()
+  }
+
+  function forgetReading(entryId: string) {
+    journal.value = journal.value.filter((entry) => entry.id !== entryId)
+    touch()
+  }
+
   function redraw(id: AutoReadingId) {
     seeds.value = { ...seeds.value, [id]: newSeed() }
     playSfx('shuffle')
@@ -654,6 +733,11 @@ export const useTarotReaderStore = defineStore('tarotReader', () => {
   }
 
   return {
+    journal,
+    journalReadings,
+    isKept,
+    keepReading,
+    forgetReading,
     readers: ORACLE_READER_LIST,
     reader,
     setReader,

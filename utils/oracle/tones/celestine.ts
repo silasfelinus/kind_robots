@@ -2,8 +2,8 @@
 //
 // Celestine, the Cosmic Optimist: one of the three Kind Tarot reader tones (kind-tarot t-019).
 // Pre-authored static text, generated from the tone writers' JSON and checked
-// by validateOracle. Minor-arcana meanings fall back to the Kind Oracle text,
-// wrapped in this reader's own position frames.
+// by validateOracle. Minor-arcana meanings and questions are this reader's own
+// (cardText); major-arcana questions fall back to the Kind Oracle prompts.
 
 import type { OracleReaderTone } from '../readers'
 
@@ -1421,6 +1421,416 @@ export const CELESTINE_TONE: OracleReaderTone = {
           reversed:
             'Tie up one loose end. The Whole World, reversed, suggests choosing the smallest unfinished piece, completing it today, and letting yourself feel the satisfaction you have earned.',
         },
+      },
+    },
+    cardText: {
+      'ace-of-breezes': {
+        upright:
+          'A brilliant new idea has blown in like a kite string dropped from the clouds into your waiting hand. Grab hold, give it room to rise, and let your words carry fresh, clear air to everyone you meet.',
+        reversed:
+          'A fresh insight is hovering nearby, but it may need a cleaner sky before it lands. Clear a little mental space, quiet the chatter, and wait for one bright, clear thought to settle on your shoulder.',
+        prompt: 'What fresh idea keeps tapping at the window of your mind?',
+      },
+      'ace-of-cogs': {
+        upright:
+          'A shiny new gear has rolled to your doorstep, gleaming like a golden coin tossed by a friendly star. Pick it up, fit it into your life, and build something steady around this fresh opportunity.',
+        reversed:
+          'A new beginning in your work or home may still be warming up its engine. Clear a little space, simplify one corner of your world, and take the next step one gear at a time.',
+        prompt:
+          'Which practical opportunity is quietly waiting at your doorstep?',
+      },
+      'ace-of-currents': {
+        upright:
+          'A brimming cup of tenderness is being offered to your heart, sparkling like a tide pool at sunrise. Accept it with both hands, let your feelings flow freely, and watch fresh connection ripple outward.',
+        reversed:
+          'A new feeling or friendship is stirring beneath the surface, still shy about breaking into daylight. Make a little quiet room for it, be gentle with your heart, and let the waters settle at their own pace.',
+        prompt: 'What new tenderness is quietly asking to be welcomed in?',
+      },
+      'ace-of-sparks': {
+        upright:
+          'A brand-new ember has dropped from a passing comet straight into your hands, and it is warm with possibility. Plant it somewhere sunny, let your enthusiasm sing out loud, and share the glow with anyone who wanders near.',
+        reversed:
+          'Your new spark is real, but it seems to be waiting backstage for its cue, flickering politely. Clear one small corner of your week, give the ember some air, and strike the match again on purpose.',
+        prompt: 'Which tiny ember is begging you to fan it into flame?',
+      },
+      'apprentice-of-breezes': {
+        upright:
+          "A curious young scholar with ink on their fingers is buzzing around your thoughts like a honeybee in clover. Stay playful, ask everything, and let beginner's eyes notice the clever details that experts often hurry past.",
+        reversed:
+          'Your curiosity may be fluttering everywhere at once, or hiding behind a shy silence. Choose one question you truly care about, follow it a little further, and let the rest of the chatter fade.',
+        prompt:
+          'Which question has been circling your mind like a curious bird?',
+      },
+      'apprentice-of-cogs': {
+        upright:
+          "A diligent young learner is rolling up their sleeves in your work and home life. Stay playful, ask every practical question, and let beginner's eyes discover clever shortcuts that experts often miss.",
+        reversed:
+          'Your curiosity about practical matters may be scattered or hesitant. Pick one useful skill you genuinely want to learn, follow it a little further, and build your confidence step by step.',
+        prompt: 'Which practical skill would you love to learn next?',
+      },
+      'apprentice-of-currents': {
+        upright:
+          'A curious young dreamer is wading into your feelings with a bucket full of questions. Stay playful and open, ask your heart what it truly wants, and let fresh eyes reveal tenderness that worldly wisdom overlooks.',
+        reversed:
+          'Your emotional curiosity may be scattered like minnows, or hiding shyly behind a rock. Choose one heartfelt question you genuinely care about, follow it gently, and be tender with yourself as it unfolds.',
+        prompt: 'What would your heart ask if it felt completely safe?',
+      },
+      'apprentice-of-sparks': {
+        upright:
+          "A wide-eyed apprentice has arrived to poke at your creative fire with wonderful questions. Stay playful, ask everything twice, and let beginner's eyes notice the shimmering details that seasoned experts stroll right past.",
+        reversed:
+          'Your curiosity may be flitting like a firefly in a jar, bright but scattered, or hiding shyly under a leaf. Pick one question that thrills you and follow its glow a few steps further.',
+        prompt: 'Which question would you chase if nobody were watching?',
+      },
+      'eight-of-breezes': {
+        upright:
+          'Your mind is becoming a beautifully tuned instrument through study, writing and careful practice. Each repetition sharpens your words like wind polishing a mountain, so keep going and enjoy the music.',
+        reversed:
+          'Learning may feel like a dull drill lately, or the practice may have blown away entirely. Reconnect with the joy of thinking for its own sake, and quiet the noise until a single bright idea sparkles.',
+        prompt: 'What subject makes your mind light up like a lantern?',
+      },
+      'eight-of-cogs': {
+        upright:
+          'You are becoming a true artisan, honing your skills one careful stitch at a time. Each focused repetition turns effort into mastery, like a clockmaker coaxing a tiny gear into perfect rhythm.',
+        reversed:
+          'Your daily practice may feel like a grind lately, or it may have slipped away entirely. Rediscover the simple joy of making things with care, and rebuild the habit one gear at a time.',
+        prompt: 'Which skill in your hands is quietly becoming a superpower?',
+      },
+      'eight-of-currents': {
+        upright:
+          'You are practicing the delicate art of connection, one honest conversation at a time. Each attentive moment polishes your emotional craft like sea glass tumbling in the surf, finer with every pass.',
+        reversed:
+          'Tending your relationships may feel like a chore lately, or the habit has drifted out to sea. Rediscover the joy of simply being with people, and be gentle with your heart while it relearns the rhythm.',
+        prompt: 'Which small habit of kindness brings you the most joy?',
+      },
+      'eight-of-sparks': {
+        upright:
+          'Your hands are learning a secret language, one patient practice session at a time. Each repetition polishes your creative fire like a river smoothing a stone, so keep going and enjoy how fine the work becomes.',
+        reversed:
+          'Practice may feel like a treadmill lately, or it may have wandered off entirely. Find the delight hidden inside the craft itself, play for five minutes with no goal, and let your fire remember why it loves this.',
+        prompt: 'Which part of your craft makes you lose track of time?',
+      },
+      'elder-of-breezes': {
+        upright:
+          'A wise counselor with sky-bright eyes is guiding your thoughts and words. Lead with calm reason, make fair decisions, and share your knowledge generously; your clear voice helps everyone find their way.',
+        reversed:
+          'Your wisdom may have stiffened into insisting on being right. Stay open to new ideas, let others lead the conversation sometimes, and quiet the chatter until a fresh, clear thought arrives.',
+        prompt: 'Which new idea could you welcome with an open mind?',
+      },
+      'elder-of-cogs': {
+        upright:
+          'A seasoned builder with flour on their sleeves and star maps in their pockets is guiding your work and resources. Lead with calm experience, make fair decisions, and share your practical wisdom generously.',
+        reversed:
+          'Your mastery over work, home or money may have hardened into tight control. Stay open to fresh approaches, let others lead sometimes, and loosen your grip like a kite string on a fine day.',
+        prompt:
+          'Which part of your domain could someone else lead for a while?',
+      },
+      'elder-of-currents': {
+        upright:
+          'A wise, steady heart is guiding your feelings, like a calm sea captain who has weathered many tides and still whistles at dawn. Lead with emotional maturity, make fair decisions, and share your hard-won compassion generously.',
+        reversed:
+          "Your emotional wisdom may have hardened into wanting to steer every feeling, yours and everyone else's. Stay open to new perspectives, let others take the helm sometimes, and be gentle with your heart.",
+        prompt: "Where could you let someone else's feelings guide the course?",
+      },
+      'elder-of-sparks': {
+        upright:
+          'A seasoned leader with comet dust on their sleeves is guiding your creative fire. Lead with calm experience, make fair choices, and share your hard-won wisdom generously; your example is a beacon others can steer by.',
+        reversed:
+          'Your mastery may have stiffened into a firm grip on the steering wheel. Loosen your hands, welcome a surprising new idea, and let someone else lead the parade for a while; your fire will thank you.',
+        prompt: 'Whose fresh idea could you welcome into your bright domain?',
+      },
+      'five-of-breezes': {
+        upright:
+          'A blustery season of crossed words and tangled thoughts is testing you, yet every gust eventually tires itself out. These challenges are teaching you which ideas and conversations are truly worth keeping.',
+        reversed:
+          'The loudest mental storm is calming, and the sky is starting to clear in ribbons of blue. Accept a helpful word from someone kind, mend any bent conversations, and notice how much wiser your words have become.',
+        prompt:
+          'Which hard conversation taught you something you want to keep?',
+      },
+      'five-of-cogs': {
+        upright:
+          'A lean stretch is testing your work, home or resources, but even the coldest winter gives way to crocus season. These challenges are revealing what you truly need, and showing you how resourceful you are.',
+        reversed:
+          'The leanest part of this season is easing, and warmth is creeping back into the hearth. Accept the help being offered, mend what was bent, and notice how much practical wisdom you have gained.',
+        prompt: 'Which kind of support could you accept with an open hand?',
+      },
+      'five-of-currents': {
+        upright:
+          'Choppy waters are testing your feelings and friendships, but these waves are passing weather, not your forever. Each splash is teaching you which bonds and joys are truly worth keeping close to your heart.',
+        reversed:
+          "The roughest emotional tide is ebbing, and the beach is reappearing, pebble by shining pebble. Accept a friend's steady hand, mend what got bent, and notice how much tenderness and wisdom you gathered.",
+        prompt: 'Which bond held you steady when the water grew choppy?',
+      },
+      'five-of-sparks': {
+        upright:
+          'A gusty stretch is rattling your lanterns, but storms like this blow through and leave the air sparkling. Each challenge is quietly showing you which flames are truly yours to keep, so stay bright and share your warmth.',
+        reversed:
+          'The strongest winds around your ambitions are finally settling, and the sky is clearing at its edges. Accept a helping hand, mend whatever got bent, and admire how much brighter and wiser your flame has become.',
+        prompt: 'Which part of your fire proved stronger than you expected?',
+      },
+      'four-of-breezes': {
+        upright:
+          'Your busy mind has found a hammock strung between two stars, and it deserves a long, restful sway. Enjoy the clarity you have earned, take a quiet pause, and let your thoughts drift by like clouds.',
+        reversed:
+          'Your mental rest may have turned into restless spinning, or a quiet that feels stuck. Choose a pause that truly clears your head, like a slow walk under open sky, and find one calm thought.',
+        prompt: 'What would truly give your thoughts room to breathe?',
+      },
+      'four-of-cogs': {
+        upright:
+          'Your home and resources have settled into a cozy, steady season, like a warm kitchen on a snowy evening. Appreciate the solid foundation you have built and enjoy a well-earned, restoring pause.',
+        reversed:
+          'Your security may have turned into clutching tightly or into a stillness that feels stuck. Choose a pause that truly restores you, and loosen your grip just enough to let new air in.',
+        prompt:
+          'What would help you feel secure without holding on so tightly?',
+      },
+      'four-of-currents': {
+        upright:
+          'Your heart has drifted into a calm, moonlit cove where nothing needs to happen right away. Rest in the steady ground of your relationships, float awhile on borrowed moonlight, and let restoring quiet fill you up.',
+        reversed:
+          'Your emotional calm may have turned into a still pond that is starting to feel a little stuck. Choose a pause that genuinely refreshes you, perhaps with someone kind, and let fresh water trickle in.',
+        prompt: 'What would make your quiet hours feel truly nourishing?',
+      },
+      'four-of-sparks': {
+        upright:
+          'Your inner fire has earned a cozy hearth night, with lanterns, cocoa and nothing urgent on the calendar. Celebrate the solid ground you have built, take a long, restoring pause, and let the coals glow softly.',
+        reversed:
+          'Your rest may have turned fidgety, like a cat that keeps circling but never settles on the cushion. Choose a pause that truly refuels you, then rekindle your flame deliberately when you feel the warmth return.',
+        prompt: 'What kind of rest would make your inner fire glow brighter?',
+      },
+      'keeper-of-breezes': {
+        upright:
+          'A thoughtful guardian is watching over your ideas and words, choosing each with care. Your wise, warm presence helps others think more clearly, like a lighthouse sweeping kindly over a foggy bay.',
+        reversed:
+          'Helping everyone else untangle their thoughts may have left your own mind feeling drained. Turn some of that patient care inward, refill your quiet, and find one clear thought just for you.',
+        prompt: 'What does your own mind need to hear from you today?',
+      },
+      'keeper-of-cogs': {
+        upright:
+          'A nurturing guardian is tending your home, work and resources with warm, capable hands. Your steady presence makes everything around you flourish, like a kitchen garden that feeds the whole neighborhood.',
+        reversed:
+          "Caring for everyone's practical needs may have left your own pantry running low. Turn some of that nurturing inward, refill your own cup, and simplify your load wherever you can.",
+        prompt: 'What practical comfort could you give yourself this week?',
+      },
+      'keeper-of-currents': {
+        upright:
+          'A compassionate guardian is holding the lantern over your friendships and feelings. Your warmth and wisdom act like a calm harbor, and everyone nearby seems to breathe easier and bloom in your company.',
+        reversed:
+          "Caring for everyone's feelings may have left your own well running shallow. Turn some of that beautiful tenderness inward, refill your cup with rest and joy, and let your heart settle softly.",
+        prompt: 'What would it look like to comfort yourself today?',
+      },
+      'keeper-of-sparks': {
+        upright:
+          'A warm-hearted guardian is tending your creative hearth, feeding it with wisdom and kindness. Your steady presence makes everything nearby bloom, like a garden that leans toward the one who always remembers to water it.',
+        reversed:
+          "You have been keeping everyone else's candles lit, and your own wick may be running short. Turn that lovely nurturing inward, refill your cup with something joyful, and let your flame rest before it rises again.",
+        prompt: "How could you tend your own fire as lovingly as others'?",
+      },
+      'nine-of-breezes': {
+        upright:
+          'Your long project of thought is nearly complete, the final pages fluttering into place like moths around a porch light. Pause to admire the understanding you have gathered, and trust your clear mind through the last stretch.',
+        reversed:
+          'The final chapter of your thinking may seem strangely far away. Ease up on worry, ask someone to read over your shoulder, and remember that good enough words can still sing beautifully.',
+        prompt: 'What have you already figured out that deserves applause?',
+      },
+      'nine-of-cogs': {
+        upright:
+          'Your hard work is nearly finished, ripening like an orchard heavy with golden fruit and humming honeybees. Pause to appreciate the comfort and skill you have gathered, and trust yourself through the final stretch.',
+        reversed:
+          'Completion in your work or home may seem strangely far off. Ease up on worry, ask for practical support, and let good enough be enough as you finish one small task at a time.',
+        prompt:
+          'What comforts have you built that deserve your grateful attention?',
+      },
+      'nine-of-currents': {
+        upright:
+          "Your heart's long voyage is almost home, and the harbor lights are twinkling just ahead. Pause to cherish the friendships and feelings you have gathered, and trust the gentle current through the final stretch.",
+        reversed:
+          'Emotional fulfillment may seem oddly far, like a shoreline that keeps shimmering just out of reach. Ease up on worry, lean on someone who loves you, and let good enough feel wonderfully enough.',
+        prompt: 'Which treasure of the heart have you already brought home?',
+      },
+      'nine-of-sparks': {
+        upright:
+          "Your creative journey is rounding the final bend, and the finish ribbon is fluttering just ahead like a streamer on a comet's tail. Pause to admire everything you have gathered, then trust your momentum to carry you home.",
+        reversed:
+          'The finish line may seem to keep sliding away like a mischievous mirage. Loosen your grip on worry, ask a friend to jog beside you, and remember that good enough is often gloriously enough.',
+        prompt:
+          'What have you already gathered that deserves a proper celebration?',
+      },
+      'seven-of-breezes': {
+        upright:
+          'Your convictions are being tested, like a kite holding steady through a long, gusty afternoon. Stay patient and keep speaking your truth; your thoughtful, steady effort is quietly gaining altitude.',
+        reversed:
+          'A few clouds of doubt are muddying your thinking. Revisit the reasons you started, decide which ideas still deserve your attention, and quiet the chatter until one clear thought shines through.',
+        prompt:
+          'Which belief of yours is worth defending with gentle patience?',
+      },
+      'seven-of-cogs': {
+        upright:
+          'You have planted your seeds and now comes the patient part, like a gardener waiting for pumpkins to swell under harvest moons. Hold steady, keep tending, and trust that your quiet effort is already paying off.',
+        reversed:
+          'Doubt may be creeping into your work or home plans, like weeds in a sleepy garden. Revisit why you started, choose which commitments still deserve your energy, and tend the rest with patience.',
+        prompt:
+          'Which slow-growing project deserves a little more patience from you?',
+      },
+      'seven-of-currents': {
+        upright:
+          'Your heart is being asked to trust, like a sailor holding course through silver mist toward a harbor only felt. Stay patient; your loyal, steady care is quietly reaching the people who matter most.',
+        reversed:
+          'Small doubts may be lapping at the shores of your friendships. Remember why you first opened your heart, choose which bonds still deserve your devotion, and let yourself settle gently into that choice.',
+        prompt:
+          'Which relationships still make your heart feel safe and known?',
+      },
+      'seven-of-sparks': {
+        upright:
+          'Your faith is being tested, like a lighthouse keeper on a foggy night, and you are doing beautifully. Hold your ground with patience; your steady effort is already glinting on the horizon, quietly paying off.',
+        reversed:
+          'A little fog of doubt has drifted around your ambitions and dimmed the view. Remember the first thrill that set you in motion, then choose which promises still deserve your precious fire, and let the rest rest.',
+        prompt: 'What first lit your fire, and does it still burn true?',
+      },
+      'six-of-breezes': {
+        upright:
+          'Ideas and kind words are fluttering back and forth like paper airplanes between friends. Every encouraging thing you say gets carried back to you on the wind, so keep the conversation generous and bright.',
+        reversed:
+          'Lately you may be doing most of the listening, or most of the talking, and the exchange feels uneven. Let yourself be heard as well as hear others, and keep the conversation balanced and kind.',
+        prompt:
+          'Who deserves to hear the encouraging words you have been saving?',
+      },
+      'six-of-cogs': {
+        upright:
+          'Resources are flowing freely through your hands like coins tossed into a wishing well that pays you back. Generosity returns to you, and every bit of kindness you share keeps happily circulating.',
+        reversed:
+          'The balance of giving and receiving in your practical life may feel one-sided. Let yourself accept help as well as offer it, and keep the circle fair, bright and easy to join.',
+        prompt: 'Where might generosity flow more evenly in your daily life?',
+      },
+      'six-of-currents': {
+        upright:
+          'Kindness is flowing in both directions like a happy little river, carrying gifts between you and the people you love. Whatever warmth you share now keeps circling back, sweeter each time it returns.',
+        reversed:
+          'The tide of affection may feel lopsided, with you doing most of the giving. Let yourself be cared for too, receive with an open heart, and keep the circle of your friendships fair and gentle.',
+        prompt: 'How might you let love flow back toward you today?',
+      },
+      'six-of-sparks': {
+        upright:
+          'Generosity is pouring through your creative life like honey through a sun-warmed hive. Every spark you share comes buzzing back to you, so keep trading encouragement, ideas and applause with the beautiful people around you.',
+        reversed:
+          "Lately your fire may be warming everyone's hands except your own, and the exchange feels lopsided. Let someone return the favor, receive their kindness without fuss, and keep your circle of warmth fair and glowing.",
+        prompt:
+          "Where could you let someone else's warmth reach you this week?",
+      },
+      'ten-of-breezes': {
+        upright:
+          'Your mind is full to the brim with ideas, a whole season of learning gathered like dandelion seeds in a jar. Savor this richness, and share the thinking so it stays a joyful blessing.',
+        reversed:
+          'Your thoughts may be crowded with worries that belong to other people. Set down the mental load that is not yours to carry, keep the ideas that delight you, and find one clear thought.',
+        prompt: 'Which thoughts could you set down to make room for wonder?',
+      },
+      'ten-of-cogs': {
+        upright:
+          'A whole cycle of effort has been gathered into a bountiful home, warm and full like a family feast. Savor this abundance, and share the load generously so it stays a blessing for everyone.',
+        reversed:
+          'Your practical life may be piled high with responsibilities that are not truly yours. Set down what you were never meant to carry, keep what still brings you life, and wave the rest off gratefully.',
+        prompt:
+          'Which responsibilities truly belong on your shelf, and which belong elsewhere?',
+      },
+      'ten-of-currents': {
+        upright:
+          'A full rainbow of belonging is arching over your heart, a whole cycle of love gathered in. Savor the abundance of your people, and share the caring so this blessing keeps overflowing for everyone.',
+        reversed:
+          'Your heart may be carrying a heavier tide than it was ever meant to hold. Set down the feelings that belong to others, keep the connections that bring you life, and rest your tender heart awhile.',
+        prompt: 'Which feelings are yours to hold, and which can you release?',
+      },
+      'ten-of-sparks': {
+        upright:
+          'A whole season of passion is harvested and heaped high, glowing like a bonfire of gathered dreams. Savor this abundance, and share the carrying so the blessing stays light enough to dance with.',
+        reversed:
+          'Your arms may be overflowing with torches that belong to other people. Gently set down what is not yours to carry, keep the flames that still make you feel alive, and give your shoulders a rest.',
+        prompt: 'Which torch could you hand back so you can travel lighter?',
+      },
+      'three-of-breezes': {
+        upright:
+          'Your ideas are taking first flight, and a flock of clever companions is ready to fly beside you. Brainstorm out loud, share your words freely, and let teamwork lift this young notion into something sturdy.',
+        reversed:
+          'Your thinking may be circling alone in a small room with the windows shut. Invite another mind into the conversation, let them add their notes, and quiet the swirl until one clear idea emerges.',
+        prompt:
+          'Whose fresh perspective could open the windows of your thinking?',
+      },
+      'three-of-cogs': {
+        upright:
+          'Your practical projects are taking shape, like the first bricks of a castle you can actually live in. Teamwork and shared skill turn this young foundation into something sturdy, lasting and quietly magnificent.',
+        reversed:
+          'You may be building alone, hauling every brick yourself, and progress has slowed. Invite collaborators onto the site, let others add their craft, and watch the walls rise together.',
+        prompt: 'Who could bring their tools to help your project grow?',
+      },
+      'three-of-currents': {
+        upright:
+          'Your friendships are sprouting like sea grass in a sunlit lagoon, swaying together in one rhythm. Shared laughter and gathered effort help this tender growth become something real, so call your people and celebrate.',
+        reversed:
+          'You may be trying to carry the whole emotional tide alone, and the growth has slowed. Invite your friends to add their part, let them hold a corner of the net, and be tender with yourself meanwhile.',
+        prompt: 'Which friend would love to help you carry this feeling?',
+      },
+      'three-of-sparks': {
+        upright:
+          'Green shoots are rising from your creative soil, and a whole chorus of helpers is ready to water them. Shared effort turns this little sprout into a sturdy sunflower, so invite the crowd and let your enthusiasm spread.',
+        reversed:
+          'Your bold idea has been growing in a greenhouse built for one, and it is craving more company. Open the door to a collaborator or two, let them add their colors, and rest your spark between sessions.',
+        prompt: 'Who could you invite to help your bright idea grow taller?',
+      },
+      'two-of-breezes': {
+        upright:
+          'Two ideas are swirling together like swallows tracing loops through the evening sky. A thoughtful choice or a happy meeting of minds is clearing the path ahead, so speak clearly and let the fresh air in.',
+        reversed:
+          'Your thoughts may be tugging between two directions, leaving you spinning like a weathervane in a mixed wind. Name both options honestly, then quiet the chatter until one clear thought rises.',
+        prompt: 'What would you choose if you trusted your clearest thought?',
+      },
+      'two-of-cogs': {
+        upright:
+          'Your daily life is juggling two spinning wheels with surprising grace, like a street performer under fairy lights. A thoughtful choice or helpful partnership will keep everything rolling forward smoothly.',
+        reversed:
+          'Your work, home or budget may feel wobbly, like a cart with one wheel slightly off. Name both options honestly before choosing, simplify where you can, and let the cart roll on gently.',
+        prompt: 'Which two priorities are asking for a kinder balance?',
+      },
+      'two-of-currents': {
+        upright:
+          'Two hearts are drifting toward each other like little boats finding the same harbor light. A sweet partnership or a thoughtful choice in love and friendship is opening the way, so let the connection deepen.',
+        reversed:
+          'Your heart may be bobbing between two shores, unsure which tide to trust. Name both longings honestly and kindly before you choose, and give your feelings some soft, unhurried time to settle.',
+        prompt: 'Which connection makes your heart feel most like itself?',
+      },
+      'two-of-sparks': {
+        upright:
+          'Two bright flames are circling each other like binary stars, curious about a shared orbit. A wise choice or a spirited partnership is lighting the path ahead, so follow the warmth and let your excitement lead the dance.',
+        reversed:
+          'Your fire seems split between two horizons, and the indecision is making both flames sputter a little. Say each option out loud, honestly and kindly, then let your inner furnace rest before you pick a direction.',
+        prompt:
+          'Which two bright possibilities are asking you to choose a dance partner?',
+      },
+      'wanderer-of-breezes': {
+        upright:
+          'A quick-witted traveler is racing across your thoughts on the back of a brisk wind. Chase your ideas with energy, speak up boldly, and let decisive action blow open doors that were stuck shut.',
+        reversed:
+          'Your thoughts may be sprinting ahead of your plans or idling at the crossroads. Check your direction before you speed up again, and quiet the chatter until one clear thought points the way.',
+        prompt: 'Where would a bold, clear word take you next?',
+      },
+      'wanderer-of-cogs': {
+        upright:
+          'A steady traveler with a well-packed satchel is moving purposefully through your work and resources. Pursue your goals with energy, because each practical action you take opens a new and promising door.',
+        reversed:
+          'Your progress may be racing ahead without a map or stalled at the side of the road. Check your direction before speeding up again, and take the journey one sensible gear at a time.',
+        prompt:
+          'Which practical step would move you meaningfully forward today?',
+      },
+      'wanderer-of-currents': {
+        upright:
+          'A romantic traveler with a heart full of songs is drifting through your relationships. Follow what moves you with warm energy; a heartfelt invitation or a brave confession might open a beautiful new door.',
+        reversed:
+          'Your heart may be racing toward a feeling too quickly or paddling in circles. Pause to check your direction, listen to what you truly need, and set out again when the waters feel kind.',
+        prompt: 'Where is your heart longing to travel next?',
+      },
+      'wanderer-of-sparks': {
+        upright:
+          'A bold traveler with a lantern and very good boots is striding through your ambitions. Chase what calls you with gusto, because action is the key that opens doors you did not even know existed.',
+        reversed:
+          'Your adventurous spirit may be galloping too fast or idling at the crossroads, unsure where to point its horse. Check your compass against your heart, then set off again at a pace you can enjoy.',
+        prompt: 'Where is your restless spirit trying to take you next?',
       },
     },
   },

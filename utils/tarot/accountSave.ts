@@ -8,6 +8,7 @@
 // never stores anything the reader could not load.
 
 import { ORACLE_READER_IDS, type OracleReaderId } from '../oracle/types'
+import { sanitizeJournal, type TarotJournalEntry } from './journal'
 
 export type BirthProfile = {
   id: string
@@ -66,6 +67,8 @@ export type TarotAccountSave = {
   settings: TarotSettings
   majorsStudied: string[]
   deck: string | null
+  /** Kept readings, newest first (t-021). Older saves have none. */
+  journal: TarotJournalEntry[]
 }
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/
@@ -135,6 +138,7 @@ export function emptyTarotSave(): TarotAccountSave {
     settings: { ...DEFAULT_TAROT_SETTINGS },
     majorsStudied: [],
     deck: null,
+    journal: [],
   }
 }
 
@@ -174,6 +178,7 @@ export function parseTarotAccountSave(value: unknown): TarotAccountSave {
         ].slice(0, 22)
       : [],
     deck: typeof raw.deck === 'string' && SLUG.test(raw.deck) ? raw.deck : null,
+    journal: sanitizeJournal(raw.journal),
   }
   if (JSON.stringify(save).length > TAROT_SAVE_MAX_BYTES) {
     throw new Error('Tarot save is too large.')

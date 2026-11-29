@@ -34,6 +34,7 @@ type ReaderView =
   | 'deck'
   | 'collection'
   | 'circle'
+  | 'journal'
   | 'achievements'
   | 'settings'
 
@@ -43,6 +44,19 @@ const collectibles = useCollectibleStore()
 const view = ref<ReaderView>('readings')
 const chartPane = ref<'placements' | 'aspects' | 'balance'>('placements')
 const formOpen = ref(false)
+const journalPick = ref<string | null>(null)
+const journalSelected = computed(
+  () =>
+    store.journalReadings.find((item) => item.entry.id === journalPick.value) ??
+    store.journalReadings[0] ??
+    null,
+)
+const journalDate = (iso: string) =>
+  new Date(iso).toLocaleDateString(undefined, {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  })
 const deckFocus = ref<string | null>(null)
 const birthForm = ref<{
   edit: (id: string) => void
@@ -56,6 +70,7 @@ const VIEWS: Array<{ id: ReaderView; label: string }> = [
   { id: 'chart', label: 'Chart' },
   { id: 'deck', label: 'Deck' },
   { id: 'collection', label: 'Collection' },
+  { id: 'journal', label: 'Journal' },
   { id: 'circle', label: 'Circle' },
 ]
 
@@ -342,6 +357,17 @@ onBeforeUnmount(() => {
               </option>
             </select>
           </label>
+          <button
+            v-if="reading"
+            class="btn btn-primary btn-xs"
+            type="button"
+            :disabled="store.isKept(reading.id)"
+            @click="store.keepReading(reading.id)"
+          >
+            {{
+              store.isKept(reading.id) ? 'Kept in journal' : 'Keep in journal'
+            }}
+          </button>
           <button
             v-if="reading"
             class="btn btn-outline btn-xs"
@@ -712,6 +738,86 @@ onBeforeUnmount(() => {
       aria-label="Tarot Circle group chat"
     >
       <kr-group-chat room="tarot" @sent="store.noteChatSent" />
+    </section>
+
+    <section
+      v-else-if="view === 'journal'"
+      class="kr-panes grid-cols-1 gap-2 p-2 sm:p-3 lg:grid-cols-[minmax(240px,30%)_minmax(0,1fr)]"
+      aria-label="Reading journal"
+    >
+      <div
+        class="kr-pane-scroll rounded-2xl border border-base-content/10 bg-base-200/70 p-3"
+        tabindex="0"
+        aria-label="Kept readings"
+      >
+        <p class="tarot-label mb-2 text-xs font-black uppercase tracking-wider">
+          {{ store.journal.length }} reading{{
+            store.journal.length === 1 ? '' : 's'
+          }}
+          kept
+        </p>
+        <p v-if="!store.journalReadings.length" class="text-sm opacity-75">
+          Keep a reading from the Readings view and it will wait for you here,
+          in the words of the reader who gave it.
+        </p>
+        <ul class="grid gap-1">
+          <li v-for="item in store.journalReadings" :key="item.entry.id">
+            <button
+              class="btn btn-sm h-auto w-full min-h-0 flex-col items-start gap-0 py-1 text-left normal-case"
+              :class="
+                journalSelected?.entry.id === item.entry.id
+                  ? 'btn-primary'
+                  : 'btn-ghost border border-base-content/15'
+              "
+              type="button"
+              :aria-pressed="journalSelected?.entry.id === item.entry.id"
+              @click="journalPick = item.entry.id"
+            >
+              <span class="text-xs font-black">
+                {{ item.entry.title }} · {{ journalDate(item.entry.keptAt) }}
+              </span>
+              <span class="block w-full truncate text-[11px] opacity-75">
+                {{ item.reader.name }} ·
+                {{ item.reading.cards.map((c) => c.card.title).join(' · ') }}
+              </span>
+            </button>
+          </li>
+        </ul>
+      </div>
+      <article
+        v-if="journalSelected"
+        class="kr-pane-scroll rounded-2xl border border-base-content/10 p-4 text-sm leading-relaxed"
+        tabindex="0"
+        :aria-label="`${journalSelected.entry.title}, kept ${journalDate(journalSelected.entry.keptAt)}`"
+      >
+        <p class="tarot-label mb-1 text-xs font-black uppercase tracking-wider">
+          {{ journalSelected.reader.name }}, {{ journalSelected.reader.title }}
+          <span v-if="journalSelected.entry.profile">
+            · for {{ journalSelected.entry.profile }}
+          </span>
+        </p>
+        <p class="mb-3 italic opacity-80">
+          {{ journalSelected.reading.opening }}
+        </p>
+        <div
+          v-for="(drawn, index) in journalSelected.reading.cards"
+          :key="drawn.position.id"
+          class="mb-3"
+        >
+          <h3 class="tarot-label text-xs font-black uppercase tracking-wider">
+            {{ drawn.position.label }}
+          </h3>
+          <p>{{ journalSelected.reading.passages[index] }}</p>
+        </div>
+        <p class="font-bold">{{ journalSelected.reading.closing }}</p>
+        <button
+          class="btn btn-ghost btn-xs mt-3"
+          type="button"
+          @click="store.forgetReading(journalSelected.entry.id)"
+        >
+          Remove from journal
+        </button>
+      </article>
     </section>
 
     <section

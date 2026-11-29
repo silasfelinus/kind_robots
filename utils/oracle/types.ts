@@ -75,6 +75,14 @@ export type OracleContent = {
    * used when a card has no bespoke passage; falls back to the spread's frame.
    */
   positionFrames?: Partial<Record<OraclePositionId, string>>
+  /**
+   * A reader's own wording of a card's meaning and reflective question,
+   * keyed by card id; falls back to the card's house text.
+   */
+  cardText?: Record<
+    string,
+    Partial<Record<OracleOrientation | 'prompt', string>>
+  >
 }
 
 export type OracleReading = {

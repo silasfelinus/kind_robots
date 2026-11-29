@@ -11,6 +11,7 @@ const LIMITS = {
   engine: 40,
   checkpoint: 255,
   loras: 4000,
+  negativePrompt: 2000,
   notes: 16000,
 } as const
 

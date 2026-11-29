@@ -244,7 +244,7 @@ for (const seed of TAROT_DECK_SEEDS) {
     // Every earlier seed (including the 2026-11-27 production bootstrap)
     // upgrades to the current recipe; the current recipe is stable.
     const prior = priorSeedPrompts(seed.slug, card.key)
-    assert.equal(prior.length, 3)
+    assert.equal(prior.length, 4)
     // The two oldest recipes always differ from today's; the 2026-11-28 one
     // equals it for decks whose figure did not change (Kind Robots).
     for (const old of prior.slice(0, 2)) assert.notEqual(old, card.prompt)

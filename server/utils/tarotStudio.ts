@@ -40,6 +40,7 @@ export type TarotArtRequestSource = {
   engine: string
   checkpoint: string | null
   loras: string
+  negativePrompt?: string | null
   width: number
   height: number
 }
@@ -52,6 +53,7 @@ export function tarotEnqueueRequest(art: TarotArtRequestSource) {
     promptString: art.prompt,
     checkpoint: art.checkpoint || null,
     loras: loras.length ? loras : null,
+    negativePrompt: art.negativePrompt?.trim() || null,
     width: art.width,
     height: art.height,
     isPublic: false,

@@ -3950,21 +3950,23 @@ model TarotCard {
 /// A candidate visual design for a deck: style, model checkpoint and LoRAs.
 /// Samples are rendered per design; approving one sets the deck's art recipe.
 model TarotDesign {
-  id          Int        @id @default(autoincrement())
-  deckId      Int
-  key         String     @db.VarChar(80)
-  title       String     @db.VarChar(160)
-  stylePrompt String     @db.LongText
-  backPrompt  String     @db.LongText
-  engine      String     @default("krea2") @db.VarChar(40)
-  checkpoint  String?    @db.VarChar(255)
-  loras       String     @db.LongText
-  status      String     @default("EXPLORING") @db.VarChar(24)
-  notes       String     @db.LongText
-  createdAt   DateTime   @default(now())
-  updatedAt   DateTime   @updatedAt
-  Deck        TarotDeck  @relation(fields: [deckId], references: [id], onDelete: Cascade)
-  Art         TarotArt[]
+  id             Int        @id @default(autoincrement())
+  deckId         Int
+  key            String     @db.VarChar(80)
+  title          String     @db.VarChar(160)
+  stylePrompt    String     @db.LongText
+  backPrompt     String     @db.LongText
+  engine         String     @default("krea2") @db.VarChar(40)
+  checkpoint     String?    @db.VarChar(255)
+  loras          String     @db.LongText
+  /// What the render should avoid (SDXL/Illustrious lanes, e.g. the Zuzu Arthemy house lane).
+  negativePrompt String     @default("") @db.VarChar(2000)
+  status         String     @default("EXPLORING") @db.VarChar(24)
+  notes          String     @db.LongText
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+  Deck           TarotDeck  @relation(fields: [deckId], references: [id], onDelete: Cascade)
+  Art            TarotArt[]
 
   @@unique([deckId, key])
   @@index([deckId, status])
@@ -3974,27 +3976,28 @@ model TarotDesign {
 /// ArtJob provenance is reconciled by /api/tarot/art/sync via the request key
 /// `tarot-art:<id>`, so a lost client response never orphans a render.
 model TarotArt {
-  id         Int          @id @default(autoincrement())
-  deckId     Int
-  designId   Int?
-  cardId     Int?
-  side       String       @default("FACE") @db.VarChar(8)
-  purpose    String       @default("SAMPLE") @db.VarChar(12)
-  prompt     String       @db.LongText
-  engine     String       @default("krea2") @db.VarChar(40)
-  checkpoint String?      @db.VarChar(255)
-  loras      String       @db.LongText
-  width      Int          @default(832)
-  height     Int          @default(1248)
-  status     String       @default("PENDING") @db.VarChar(16)
-  error      String?      @db.Text
-  artJobId   Int?
-  artImageId Int?
-  createdAt  DateTime     @default(now())
-  updatedAt  DateTime     @updatedAt
-  Deck       TarotDeck    @relation(fields: [deckId], references: [id], onDelete: Cascade)
-  Design     TarotDesign? @relation(fields: [designId], references: [id], onDelete: SetNull)
-  Card       TarotCard?   @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  id             Int          @id @default(autoincrement())
+  deckId         Int
+  designId       Int?
+  cardId         Int?
+  side           String       @default("FACE") @db.VarChar(8)
+  purpose        String       @default("SAMPLE") @db.VarChar(12)
+  prompt         String       @db.LongText
+  engine         String       @default("krea2") @db.VarChar(40)
+  checkpoint     String?      @db.VarChar(255)
+  loras          String       @db.LongText
+  negativePrompt String       @default("") @db.VarChar(2000)
+  width          Int          @default(832)
+  height         Int          @default(1248)
+  status         String       @default("PENDING") @db.VarChar(16)
+  error          String?      @db.Text
+  artJobId       Int?
+  artImageId     Int?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  Deck           TarotDeck    @relation(fields: [deckId], references: [id], onDelete: Cascade)
+  Design         TarotDesign? @relation(fields: [designId], references: [id], onDelete: SetNull)
+  Card           TarotCard?   @relation(fields: [cardId], references: [id], onDelete: Cascade)
 
   @@index([deckId, status])
   @@index([cardId])

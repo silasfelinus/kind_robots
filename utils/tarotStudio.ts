@@ -304,7 +304,7 @@ export const TAROT_DECK_SEEDS: TarotDeckSeed[] = [
     subject:
       'An expressive fantasy character with an imaginative hairstyle and beautifully dyed rainbow colors',
     figure:
-      'A short, zaftig adult woman with a soft, full, curvy figure, wide hips, round cheeks and a warm expressive face, her hair dyed in vivid rainbow colors and styled with imagination',
+      'A short, zaftig grown woman with a soft, full, curvy figure, wide hips, a confident grown-up face and warm laugh lines, her hair dyed in vivid rainbow colors and styled with imagination',
     world:
       'Grown-up fantasy illustration with vivid rainbow hair color, salon artistry and richly textured pigments',
     isPublic: false,
@@ -371,6 +371,16 @@ const FIGURES_2026_11_28: Record<string, string> = {
   zuzu: 'An expressive anthropomorphic frontier animal wearing practical weathered clothing',
 }
 
+/**
+ * SuperKate's figure from kind_robots#6111 (2026-11-28 evening). Its short
+ * figure plus "round cheeks" read as a child on some samples, so the current
+ * figure says "grown woman" instead.
+ */
+const FIGURES_2026_11_28_EVENING: Record<string, string> = {
+  superkate:
+    'A short, zaftig adult woman with a soft, full, curvy figure, wide hips, round cheeks and a warm expressive face, her hair dyed in vivid rainbow colors and styled with imagination',
+}
+
 /** Recipes earlier seeds wrote, oldest first; matching rows count as untouched. */
 const PRIOR_SEED_RECIPES: ((
   deck: TarotDeckSeed,
@@ -385,6 +395,9 @@ const PRIOR_SEED_RECIPES: ((
   // 2026-11-28 one-cast recipe, before SuperKate's shape and Zuzu's cast LoRA.
   (deck, card) =>
     `${FIGURES_2026_11_28[deck.slug] ?? deck.figure}. ${card.scene}. ${deck.world}. ${SCENE_STAGING}`,
+  // 2026-11-28 evening (kind_robots#6111), before SuperKate's grown-woman wording.
+  (deck, card) =>
+    `${FIGURES_2026_11_28_EVENING[deck.slug] ?? deck.figure}. ${card.scene}. ${deck.world}. ${SCENE_STAGING}`,
 ]
 
 function findSeed(deckSlug: string, cardKey: string) {

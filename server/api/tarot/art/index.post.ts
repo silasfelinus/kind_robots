@@ -108,6 +108,7 @@ export default defineEventHandler(async (event) => {
       deckId: deck.id,
       designId: design.id,
       purpose,
+      negativePrompt: design.negativePrompt,
       engine: design.engine || deck.defaultEngine || 'krea2',
       width: TAROT_ART_WIDTH,
       height: TAROT_ART_HEIGHT,

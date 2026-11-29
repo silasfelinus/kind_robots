@@ -7,7 +7,9 @@
  * delivered by round monstrique-cutscenes-general-1 (conductor
  * art/CUTSCENES-GENERAL-R1.yaml, ArtImages 281137-281145) and, for Chapter
  * Two's coast-road drive, round monstrique-leads-blink-beach-1 (conductor
- * art/LEADS-BLINK-AND-BEACH-R1.yaml, ArtImage 281514).
+ * art/LEADS-BLINK-AND-BEACH-R1.yaml, ArtImage 281514) and, for Chapter Six's
+ * crypt confrontation (played only once the Countess is unmasked), round
+ * CH6-LAST-CALL-AGAIN-R1 (ArtImage 282027).
  *
  * Mature-edition panels are never static files and never named here: their
  * ArtImage ids live server-side in server/utils/monstriqueCutscenePanels.ts
@@ -37,6 +39,7 @@ export const GENERAL_CUTSCENE_PANELS: Readonly<Record<string, string>> = {
   'elbow-2': ROOT + 'elbow-deep/elbow-2.webp',
   'car-1': ROOT + 'get-the-car/car-1.webp',
   'beach-1': ROOT + 'beach-hex-drive/beach-1.webp',
+  'confrontation-1': ROOT + 'last-call-again/confrontation-1.webp',
 }
 
 /** Shots whose mature edition has its own painting, served by the gated route. */

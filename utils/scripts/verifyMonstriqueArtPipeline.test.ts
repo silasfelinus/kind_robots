@@ -62,6 +62,8 @@ import {
   CHAPTER_FOUR_ROOMS,
   CHAPTER_FOUR_ROOM_IDS,
 } from '../monstressConvention/chapterFour'
+import { CHAPTER_FIVE_ROOM_IDS } from '../monstressConvention/chapterFive'
+import { CHAPTER_SIX_ROOM_IDS } from '../monstressConvention/chapterSix'
 import { castRigFor } from '../monstrique/castRigs'
 import { WALK_AREAS } from '../monstressConvention/navigation'
 
@@ -365,17 +367,12 @@ assert.match(
 // canonical faces (ArtImage 281122); fifth-hexblade is 281121 from the same
 // round; Chapter Two's five-knives is 281136 (round monstrique-ch2-ending-1);
 // Chapter Three's real-laguna is 281543 (round CH3-BRINE-BOTTOMS-R1);
-// Chapter Four's on-camera is 281787 (round CH4-SILVER-BITE-R1). An
-// ending added later keeps its brief and alt and no src until its queued
-// plate is delivered, so the kit shows its image-shaped fallback.
-const PLATES_QUEUED = new Set<string>([
-  'little-miss-nobody',
-  'last-call',
-  'miss-somebody',
-  'miss-scapegoat',
-  'headline-too-early',
-  'ten-percent',
-])
+// Chapter Four's on-camera is 281787 (round CH4-SILVER-BITE-R1); Chapter
+// Five's little-miss-nobody is 282015 (CH5-SIX-DECADES-R1) and Chapter Six's
+// five front pages are 282028-282032 (CH6-LAST-CALL-AGAIN-R1). An ending
+// added later keeps its brief and alt and no src until its queued plate is
+// delivered, so the kit shows its image-shaped fallback.
+const PLATES_QUEUED = new Set<string>([])
 for (const spec of [MONSTRESS_CONVENTION, MONSTRIQUE_GENERAL_SPEC])
   for (const ending of spec.endings) {
     const src = ending.art?.src
@@ -435,7 +432,9 @@ const CHAPTER_ONE_ART = { low: 280900, high: 280911 }
 const CHAPTER_TWO_ART = { low: 281126, high: 281135 }
 const CHAPTER_THREE_ART = { low: 281531, high: 281542 }
 const CHAPTER_FOUR_ART = { low: 281775, high: 281786 }
+const LATE_CHAPTER_ART = { low: 282005, high: 282026 }
 const deliveredArt = (id: number) =>
+  (id >= LATE_CHAPTER_ART.low && id <= LATE_CHAPTER_ART.high) ||
   (id >= CHAPTER_ONE_ART.low && id <= CHAPTER_ONE_ART.high) ||
   (id >= CHAPTER_TWO_ART.low && id <= CHAPTER_TWO_ART.high) ||
   (id >= CHAPTER_THREE_ART.low && id <= CHAPTER_THREE_ART.high) ||
@@ -448,6 +447,8 @@ assert.deepEqual(
     ...CHAPTER_TWO_ROOM_IDS,
     ...CHAPTER_THREE_ROOM_IDS,
     ...CHAPTER_FOUR_ROOM_IDS,
+    ...CHAPTER_FIVE_ROOM_IDS,
+    ...CHAPTER_SIX_ROOM_IDS,
     'front-office',
     'ice-alcove',
     'investigators-room',

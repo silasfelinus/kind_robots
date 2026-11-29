@@ -1533,6 +1533,11 @@ jobs:
       - name: Monstrique finale epilogues, scrapbook ledger, title trailer and Saga budget
         run: npx tsx utils/scripts/verifyMonstriqueEndingsScrapbook.test.ts
 
+      # Chapters Five and Six art lives in the lightest shard; shard 1 is at
+      # its time limit.
+      - name: Monstrique Chapters Five and Six paintings, cast, plates and crypt panel
+        run: npx tsx utils/scripts/verifyMonstriqueLateChapterArt.test.ts
+
       - name: Front door link previews, sign-in titles and hub routes
         run: |
           npx tsx utils/scripts/verifyGameLinkPreview.test.ts

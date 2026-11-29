@@ -196,7 +196,11 @@ for (const spec of [MONSTRESS_CONVENTION, MONSTRIQUE_GENERAL_SPEC]) {
   const page = spec.endings.find((ending) => ending.id === CHAPTER_FIVE_ENDING)
   assert.ok(page, spec.id + ' lists Little Miss Nobody')
   assert.equal(page!.title, CHAPTER_FIVE_ENDING_TITLE)
-  assert.equal(page!.art.src, undefined, 'waits for its queued plate')
+  assert.equal(
+    page!.art.src,
+    '/monstress-convention/endings/little-miss-nobody.webp',
+    'shows its delivered plate',
+  )
   assert.doesNotMatch(page!.hint + page!.summary, /Draculina|Countess/)
   const moment = spec.moments.find((entry) => entry.id === 'gone-for-ice')
   assert.ok(moment, spec.id + ' lists Gone for Ice')

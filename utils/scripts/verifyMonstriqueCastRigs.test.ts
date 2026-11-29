@@ -91,6 +91,8 @@ const HOTSPOTS: Record<CastRigId, string> = {
   draculina: 'draculina',
   vespa: 'vespa',
   blobzo: 'blobzo',
+  nyx: 'nyx',
+  albina: 'albina',
 }
 const SIGNATURES: Record<CastRigId, string> = {
   odette: 'deal-flourish',
@@ -106,6 +108,8 @@ const SIGNATURES: Record<CastRigId, string> = {
   draculina: 'queen-wave',
   vespa: 'host-flourish',
   blobzo: 'jiggle',
+  nyx: 'count-in',
+  albina: 'diva-fling',
 }
 const SIGNATURE_PARTS: Record<CastRigId, string[]> = {
   odette: ['armFrontUpper', 'armFrontLower'],
@@ -121,6 +125,8 @@ const SIGNATURE_PARTS: Record<CastRigId, string[]> = {
   draculina: ['armFrontUpper', 'armFrontLower', 'head'],
   vespa: ['armFrontUpper', 'armFrontLower', 'torso'],
   blobzo: ['torso', 'head', 'armFrontUpper'],
+  nyx: ['armFrontUpper', 'armFrontLower', 'head'],
+  albina: ['armFrontUpper', 'armFrontLower', 'head'],
 }
 const BODY = [
   'hips',

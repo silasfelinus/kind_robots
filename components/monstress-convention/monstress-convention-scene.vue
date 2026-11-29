@@ -913,9 +913,12 @@ import {
   type StageGesture,
 } from '~/utils/monstrique/rig'
 import {
+  MARTA_INVISIBLE_FIGURE,
+  MARTA_INVISIBLE_PORTRAIT,
   STAGE_MARKS,
   backdropFor,
   figureFor,
+  martaInvisible,
   portraitFor,
 } from '~/utils/monstrique/stageArt'
 import {
@@ -1172,9 +1175,12 @@ const speakerMood = computed(() => {
 })
 
 const backdrop = computed(() => backdropFor(story.value.state.room))
-const speakerPortrait = computed(() =>
-  speaker.value ? portraitFor(speaker.value, speakerMood.value) : null,
-)
+const speakerPortrait = computed(() => {
+  if (!speaker.value) return null
+  if (speaker.value === 'marta' && martaInvisible(story.value.state))
+    return MARTA_INVISIBLE_PORTRAIT
+  return portraitFor(speaker.value, speakerMood.value)
+})
 const worldStyle = computed(() => ({
   '--focus': String(iris.value.x / 100),
   transitionDuration: walkMs.value + 'ms',
@@ -1186,10 +1192,16 @@ const stageNpcs = computed(() =>
     const model = modelForHotspot(hotspot.id)
     if (!model) return []
     const mark = backdrop.value ? STAGE_MARKS[hotspot.id] : undefined
-    const figure = mark ? figureFor(model.id) : null
-    const rig = failedRigs.value.includes(model.id)
-      ? null
-      : castRigFor(model.id)
+    const invisible = model.id === 'marta' && martaInvisible(story.value.state)
+    const figure = invisible
+      ? MARTA_INVISIBLE_FIGURE
+      : mark
+        ? figureFor(model.id)
+        : null
+    const rig =
+      invisible || failedRigs.value.includes(model.id)
+        ? null
+        : castRigFor(model.id)
     const ghost = GHOST_RIGS.some((id) => id === model.id)
     return [
       mark

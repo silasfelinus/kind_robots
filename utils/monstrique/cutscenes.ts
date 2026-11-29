@@ -386,6 +386,55 @@ export const CUTSCENES: Cutscene[] = [
     ],
   },
   {
+    id: 'last-call-again',
+    title: 'Last Call in the Crypt',
+    trigger: 'countess-unmasked',
+    matureOnly: false,
+    shots: [
+      {
+        id: 'confrontation-1',
+        title: 'Five Photographs',
+        caption:
+          'Five proofs laid out like a winning hand. For the first time all night, the Countess’s sugar-sweet smile stops moving.',
+        setting:
+          'a candlelit vaulted crypt at dusk under a hilltop mansion, an open black coffin on a stone plinth and an empty gilt mirror frame',
+        cast: [
+          {
+            character: 'iris',
+            expression: 'smirk',
+            x: 30,
+            pose: 'holding out a fan of five instant photographs',
+          },
+          {
+            character: 'norb',
+            expression: 'smirk',
+            x: 12,
+            pose: 'on the bottom step, pointing a long wooden pointer at the empty mirror frame',
+          },
+          {
+            character: 'draculina',
+            expression: 'neutral',
+            x: 75,
+            pose: 'one gloved hand at her brooch, her back to the coffin, her sweet smile frozen in place',
+          },
+        ],
+        action:
+          'Iris lays out the proofs in the crypt while Norb keeps his distance on the steps',
+        framing: 'wide shot across the crypt, tense and funny',
+        sfx: 'Every candle stops flickering at once.',
+        line: 'Norb: The mirror frame, madam. Nobody keeps a frame with no glass in it unless the glass has nothing to show.',
+        gag: 'Norb holds the pointer at its very end, as far from the coffin as a pointer allows.',
+        camera: {
+          move: 'push-in',
+          lensMm: 35,
+          seconds: 6,
+          animation:
+            'Iris fans the photos one by one; the Countess’s smile holds a beat too long; Norb taps the empty frame and recoils from the dust.',
+        },
+      },
+    ],
+  },
+  {
     id: 'get-the-car',
     title: 'Get the Car',
     trigger: 'city-lead',

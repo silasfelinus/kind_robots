@@ -214,6 +214,7 @@ export const MONSTRESS_CONVENTION: PlaybookKitSpec = {
       art: {
         brief:
           'A seedy motel front office at night, an empty swivel stool still spinning, long white gloves and a silk headscarf on the counter and a pen standing upright on the register, Iris leaning over with her camera and tiny gloved Norb on the doormat, cliffhanger detective comedy',
+        src: '/monstress-convention/endings/little-miss-nobody.webp',
         alt: 'An empty stool spins behind the motel counter, where a pair of gloves and a headscarf lie on the register, while Iris raises her camera and Norb waits on the doormat.',
       },
     },
@@ -228,7 +229,8 @@ export const MONSTRESS_CONVENTION: PlaybookKitSpec = {
       art: {
         brief:
           'Two glowing ghost women rising arm in arm through a motel ceiling into pink dawn light while Iris and tiny gloved Norb bump elbows below, bittersweet neon noir comedy',
-        alt: 'Odette and Violet rise arm in arm into the dawn above Room 205 while Iris and Norb bump elbows.',
+        src: '/monstress-convention/endings/last-call.webp',
+        alt: 'Odette and Violet glow arm in arm in the dawn light of Room 205, waving goodbye, while Iris and Norb bump elbows.',
       },
     },
     {
@@ -242,7 +244,8 @@ export const MONSTRESS_CONVENTION: PlaybookKitSpec = {
       art: {
         brief:
           'A new record sleeve with a long gold list of names propped on a motel front-desk counter, a smiling night manager in a headscarf and sunglasses holding old drumsticks, Iris photographing her, tender neon noir comedy',
-        alt: 'Marta, face on at last, holds her old drumsticks behind the counter beside a corrected reissue sleeve while Iris takes her picture and Norb applauds with his elbows.',
+        src: '/monstress-convention/endings/miss-somebody.webp',
+        alt: 'Marta, face on at last, holds her old drumsticks behind the counter beside a corrected reissue sleeve while Iris takes her picture and Norb applauds in his yellow gloves.',
       },
     },
     {
@@ -256,6 +259,7 @@ export const MONSTRESS_CONVENTION: PlaybookKitSpec = {
       art: {
         brief:
           'Reporters with flash cameras pressed against a motel office window with a giant front page taped inside, a deadpan night manager holding up an ice bucket like a trophy, sheepish Iris and Norb in front, neon noir comedy',
+        src: '/monstress-convention/endings/miss-scapegoat.webp',
         alt: 'Reporters crowd the motel office window while Marta raises an ice bucket like a trophy and Iris and Norb look sheepish.',
       },
     },
@@ -270,6 +274,7 @@ export const MONSTRESS_CONVENTION: PlaybookKitSpec = {
       art: {
         brief:
           'A motel ice-machine alcove turned newsroom, a laptop on the ice machine and legal envelopes stacked to the ceiling, tiny gloved Norb typing gleefully and Iris laughing on a pile of court papers, scrappy neon noir comedy',
+        src: '/monstress-convention/endings/headline-too-early.webp',
         alt: 'Norb types on a laptop balanced on the motel ice machine under towers of legal letters while Iris laughs beside him.',
       },
     },
@@ -284,7 +289,8 @@ export const MONSTRESS_CONVENTION: PlaybookKitSpec = {
       art: {
         brief:
           'Iris in a white faux-fur coat in the back of a pink convertible outside a neon motel fanning herself with banknotes, a silver ghost toasting her and a lavender ghost turning away on the balcony, tiny gloved Norb appalled on the kerb, guilty neon noir comedy',
-        alt: 'Iris lounges in a pink convertible with a fan of banknotes beside a toasting Odette while Violet turns her back and Norb stands in the rain.',
+        src: '/monstress-convention/endings/ten-percent.webp',
+        alt: 'Iris lounges in a pink convertible with a fan of banknotes beside a toasting Odette while Violet folds her arms on the balcony and Norb stands in the rain under a tiny umbrella.',
       },
     },
   ],

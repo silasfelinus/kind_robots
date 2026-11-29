@@ -1,13 +1,16 @@
 /**
  * MONSTRIQUE stage art: painted room backgrounds, cut-out cast figures and
  * dialogue portraits delivered by rounds CH1-CAST-AND-MOTEL-R1 (Chapter One),
- * CH2-BEACH-HEX-R1 (Chapter Two), CH3-BRINE-BOTTOMS-R1 (Chapter Three) and
- * CH4-SILVER-BITE-R1 (Chapter Four). Every file is general-safe (ArtImage
+ * CH2-BEACH-HEX-R1 (Chapter Two), CH3-BRINE-BOTTOMS-R1 (Chapter Three),
+ * CH4-SILVER-BITE-R1 (Chapter Four), CH5-SIX-DECADES-R1 (Chapter Five) and
+ * CH6-LAST-CALL-AGAIN-R1 (Chapter Six). Every file is general-safe (ArtImage
  * isMature false) and served statically, so both editions share it. The
  * mature hot-tub panel (CH4-HOT-TUB-MATURE-R1) is never one of them: it is a
  * gated cutscene panel (utils/monstrique/cutscenePanels.ts). Rooms or
  * characters missing here keep the vector fallback; the main-game standard
- * keeps SVG only for missing art.
+ * keeps SVG only for missing art. Siobhan's Chapter Five figure came back
+ * human-faced, which her model sheet forbids, so she keeps the vector figure
+ * until its re-render lands; her portrait comes from her wolf head sheet.
  *
  * Stage coordinates are percentages of the painting (1344x768), the same
  * space as hotspots and walk areas.
@@ -177,6 +180,46 @@ export const ROOM_BACKDROPS: Partial<Record<RoomId, StageBackdrop>> = {
     alt: 'The losers’ lounge behind the Last Call motel on a rainy night: a steaming tiled hot tub under patio lights, a plywood sign reading Losers’ Lounge, auditions nightly, a corkboard of monster headshots, a red cooler of motel ice, striped loungers and the stairs up to the balcony.',
     artImageId: 281780,
   },
+  'exhibit-hall': {
+    src: ROOMS + 'exhibit-hall.webp',
+    alt: 'The Six Decades of Screams exhibition hall: a red-velvet vitrine of three jewelled daggers with a yellowed sheet pinned behind them, a timeline banner of record sleeves with its first panel freshly rolled over in grey, framed sleeves on easels behind velvet ropes, a deluxe vinyl box set on a pink-draped table, a dealer’s table of card binders and a dark stage door.',
+    artImageId: 282005,
+  },
+  'next-stage': {
+    src: ROOMS + 'next-stage.webp',
+    alt: 'Backstage at the NEXT idol stage: a mixing desk and a reel-to-reel tape recorder with headphones in the wings, a chrome microphone under a pink neon star, fog drifting over a taped stage, a grid of idol photocards and a rehearsal whiteboard scribbled with crossed-out names.',
+    artImageId: 282006,
+  },
+  'pack-dive-bar': {
+    src: ROOMS + 'pack-dive-bar.webp',
+    alt: 'The Kennel, a brick-walled basement dive bar plastered with band stickers: a corner stage with a tartan amp, a guitar and a mic stand, a chalkboard set list, a tip jar of crumpled bills on the bar, a torn wolf-and-panther record sleeve stapled behind it, a red bar stool and a glowing jukebox.',
+    artImageId: 282007,
+  },
+  'sewer-tunnel': {
+    src: ROOMS + 'sewer-tunnel.webp',
+    alt: 'A brick sewer tunnel under the motel: an iron ladder up to a square hatch edged with light, a dented ice bucket on its side at the foot of it, a rusty junction box with a knife-switch lever, a trail of peeling photos of a showgirl in a feather stole and a dressing-room door with a tarnished star in a frame of bulbs.',
+    artImageId: 282008,
+  },
+  'sewer-dressing-room': {
+    src: ROOMS + 'sewer-dressing-room.webp',
+    alt: 'A forgotten star’s dressing room in a sewer vault: an old film projector aimed at an empty gilt armchair, a cracked bulb-ringed mirror under a tall spotlight, a brass-horned gramophone, stacked film cans and old posters, and a steamer trunk spilling bundles of contracts and a theatre programme onto a worn rug.',
+    artImageId: 282009,
+  },
+  'hex-giggles': {
+    src: ROOMS + 'hex-giggles.webp',
+    alt: 'Hex & Giggles, a cramped joke and costume shop: a wall of bagged monster costumes, a dummy in a black high-collared costume coat, an empty foam wig head with a tag, a glass counter of joke eyeballs under a brass till and an open order book, a demo TV, a bin of old tapes, a fog machine and a bead curtain to the back.',
+    artImageId: 282021,
+  },
+  'hex-giggles-back': {
+    src: ROOMS + 'hex-giggles-back.webp',
+    alt: 'The back workroom behind the bead curtain: a wall telephone beside a notepad with one line circled in red, a sewing machine and pincushions, a glossy black bob wig on a foam head under a desk lamp, a stack of order slips, labelled costume boxes and a stool of auction catalogues.',
+    artImageId: 282023,
+  },
+  'mansion-crypt': {
+    src: ROOMS + 'mansion-crypt.webp',
+    alt: 'A vaulted stone crypt under the mansion by candlelight: shelves of video tapes over an editing desk with two recorders and a monitor showing an empty armchair, an open black coffin lined with crimson satin and dark earth, a gilt mirror frame, a candlestick telephone on a lectern and a framed note in a lit niche.',
+    artImageId: 282024,
+  },
 }
 
 export const CAST_FIGURES: Partial<Record<MonstriqueCharacterId, StageFigure>> =
@@ -295,7 +338,61 @@ export const CAST_FIGURES: Partial<Record<MonstriqueCharacterId, StageFigure>> =
       width: 746,
       height: 1146,
     },
+    nyx: {
+      src: CAST + 'nyx.webp',
+      alt: 'Nyx Sable, a poised black panther woman in sharp asymmetric black tailoring, one hand on her hip and a phone in the other.',
+      artImageId: 282011,
+      width: 574,
+      height: 1179,
+    },
+    albina: {
+      src: CAST + 'albina.webp',
+      alt: 'Albina, the Allie Gator, a towering alligator diva in a pink satin dressing gown, a feather stole, pearls and a rhinestone crown, one clawed hand flung out to an audience.',
+      artImageId: 282012,
+      width: 786,
+      height: 1171,
+    },
+    vixie: {
+      src: CAST + 'vixie.webp',
+      alt: 'Vixie Rae, a fox idol with copper hair in two buns, a headset microphone and a sequinned pink stage outfit, making a peace sign and clutching a cue card.',
+      artImageId: 282013,
+      width: 691,
+      height: 1202,
+    },
+    hettie: {
+      src: CAST + 'hettie.webp',
+      alt: 'Hettie Hex, a plump cheerful witch with a purple beehive, a tiny witch hat and cat-eye glasses, a pin-covered orange cardigan and a bat apron, whispering behind one hand with a telephone receiver in the other.',
+      artImageId: 282025,
+      width: 628,
+      height: 1188,
+    },
   }
+
+/**
+ * Marta while she is invisible in Chapter Six (after the Chapter Five filing,
+ * until Iris hears her out): a headscarf, sunglasses and gloves with nobody
+ * inside. Drawn head to hip, padded to a full-body frame so her counter mark
+ * hides the rest.
+ */
+export const MARTA_INVISIBLE_FIGURE: StageFigure = {
+  src: CAST + 'marta-invisible.webp',
+  alt: 'Marta, invisible: a wine-red headscarf, dark sunglasses and long white gloves around empty air, one glove waving and the other holding a motel ice bucket.',
+  artImageId: 282026,
+  width: 742,
+  height: 1624,
+}
+export const MARTA_INVISIBLE_PORTRAIT: StagePortrait = {
+  src: PORTRAITS + 'marta-invisible.webp',
+  alt: 'Marta, invisible',
+}
+
+/** Whether Marta is invisible on stage: Chapter Six, before she is heard. */
+export function martaInvisible(state: {
+  chapter?: number
+  flags: readonly string[]
+}): boolean {
+  return state.chapter === 6 && !state.flags.includes('marta-visible')
+}
 
 /** Feet positions for characters standing in painted rooms, by hotspot id. */
 export const STAGE_MARKS: Record<string, StageMark> = {
@@ -316,6 +413,13 @@ export const STAGE_MARKS: Record<string, StageMark> = {
   draculina: { x: 42, y: 86 },
   vespa: { x: 40, y: 72, cut: 0.4 },
   blobzo: { x: 57, y: 72, cut: 0.45 },
+  'dolores-dealer': { x: 74, y: 86 },
+  vixie: { x: 64, y: 63 },
+  siobhan: { x: 30, y: 82 },
+  nyx: { x: 70, y: 93 },
+  albina: { x: 31, y: 88 },
+  hettie: { x: 54, y: 62, cut: 0.16 },
+  'countess-crypt': { x: 38, y: 86 },
 }
 
 export const CAST_PORTRAITS: Partial<
@@ -433,6 +537,36 @@ export const CAST_PORTRAITS: Partial<
   },
   blobzo: {
     neutral: { src: PORTRAITS + 'blobzo-neutral.webp', alt: 'Blobzo' },
+  },
+  siobhan: {
+    neutral: { src: PORTRAITS + 'siobhan-neutral.webp', alt: 'Siobhan' },
+  },
+  nyx: {
+    neutral: { src: PORTRAITS + 'nyx-neutral.webp', alt: 'Nyx' },
+  },
+  albina: {
+    neutral: {
+      src: PORTRAITS + 'albina-neutral.webp',
+      alt: 'Albina, chin up',
+    },
+    weary: {
+      src: PORTRAITS + 'albina-weary.webp',
+      alt: 'Albina, heavy-lidded',
+    },
+    laughing: {
+      src: PORTRAITS + 'albina-laughing.webp',
+      alt: 'Albina, beaming',
+    },
+    'double-take': {
+      src: PORTRAITS + 'albina-double-take.webp',
+      alt: 'Albina, gasping',
+    },
+  },
+  vixie: {
+    neutral: { src: PORTRAITS + 'vixie-neutral.webp', alt: 'Vixie' },
+  },
+  hettie: {
+    neutral: { src: PORTRAITS + 'hettie-neutral.webp', alt: 'Hettie' },
   },
 }
 

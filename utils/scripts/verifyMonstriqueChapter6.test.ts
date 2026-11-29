@@ -298,7 +298,11 @@ for (const ending of CHAPTER_SIX_ENDINGS) {
     const page = spec.endings.find((entry) => entry.id === ending)
     assert.ok(page, spec.id + ' lists ' + ending)
     assert.equal(page!.title, CHAPTER_SIX_ENDING_TITLES[ending])
-    assert.equal(page!.art.src, undefined, ending + ' waits for its plate')
+    assert.equal(
+      page!.art.src,
+      '/monstress-convention/endings/' + ending + '.webp',
+      ending + ' shows its delivered plate',
+    )
     assert.doesNotMatch(
       page!.hint + page!.summary + page!.art.brief + page!.art.alt,
       /Draculina|Countess|vampire/i,

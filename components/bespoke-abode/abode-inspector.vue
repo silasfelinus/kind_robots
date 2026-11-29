@@ -62,11 +62,14 @@
           :class="{
             active: dyeKey === dye.key,
             original: dye.key === 'original',
+            locked: !abode.dyeAllowed(dye),
           }"
-          :title="dye.title"
+          :disabled="!abode.dyeAllowed(dye)"
+          :title="abode.dyeAllowed(dye) ? dye.title : dye.title + ' (Boutique)'"
           :aria-label="'Dye ' + dye.title"
+          :data-testid="'abode-dye-' + dye.key"
           :style="{
-            background: dye.key === 'original' ? undefined : swatchColor(dye),
+            background: dye.key === 'original' ? undefined : swatchFill(dye),
           }"
           @click="applyDye(dye)"
         />
@@ -101,9 +104,10 @@
           <p class="panel-kicker">Your room</p>
           <input
             class="room-name"
-            :value="abode.slotName"
+            :value="abode.room.name"
             maxlength="40"
             aria-label="Room name"
+            data-testid="abode-room-name"
             @input="onRename"
           />
         </div>
@@ -184,10 +188,14 @@
           v-for="size in ABODE_ROOM_SIZES"
           :key="size"
           type="button"
-          :class="{ active: abode.room.width === size }"
+          :class="{
+            active: abode.room.width === size,
+            locked: size > abode.sizeLimit,
+          }"
+          :title="size > abode.sizeLimit ? 'Unlock in the Boutique' : ''"
           @click="abode.setRoomSize(size)"
         >
-          {{ size }}
+          {{ size > abode.sizeLimit ? '🔒' : size }}
         </button>
       </div>
     </template>
@@ -205,6 +213,8 @@ import {
   ABODE_THEME_MAP,
 } from '~/utils/bespokeAbode/catalog'
 import { dyePixel } from '~/utils/bespokeAbode/render'
+import type { AbodeDye } from '~/utils/bespokeAbode/save'
+import type { AbodeDyeDef } from '~/utils/bespokeAbode/catalog'
 
 const abode = useBespokeAbodeStore()
 
@@ -231,7 +241,8 @@ const dyeKey = computed(() => {
       (entry) =>
         entry.hue === dye.hue &&
         entry.sat === dye.sat &&
-        entry.light === dye.light,
+        entry.light === dye.light &&
+        entry.mode === (dye.mode ?? 'solid'),
     )?.key ?? 'custom'
   )
 })
@@ -240,16 +251,33 @@ const dyePreview = computed(() => {
   return dye ? { filter: `drop-shadow(0 0 0.6rem ${swatchColor(dye)})` } : {}
 })
 
-function swatchColor(dye: { hue: number; sat: number; light: number }) {
-  const [r, g, b] = dyePixel(200, 170, 150, dye)
+function swatchColor(dye: AbodeDye, v = 0.5) {
+  const [r, g, b] = dyePixel(200, 170, 150, dye, v)
   return `rgb(${r}, ${g}, ${b})`
 }
 
-function applyDye(dye: (typeof ABODE_DYES)[number]) {
+function swatchFill(dye: AbodeDyeDef) {
+  if (dye.mode === 'ombre' || dye.mode === 'rainbow')
+    return `linear-gradient(180deg, ${[0, 0.25, 0.5, 0.75, 1]
+      .map((v) => swatchColor(dye, v))
+      .join(', ')})`
+  if (dye.mode === 'metal')
+    return `linear-gradient(135deg, ${swatchColor(dye, 0)}, #fff8 45%, ${swatchColor(dye, 1)})`
+  return swatchColor(dye)
+}
+
+function applyDye(dye: AbodeDyeDef) {
+  if (!abode.dyeAllowed(dye)) return
   abode.dyeSelected(
     dye.key === 'original'
       ? null
-      : { hue: dye.hue, sat: dye.sat, light: dye.light },
+      : {
+          hue: dye.hue,
+          sat: dye.sat,
+          light: dye.light,
+          mode: dye.mode,
+          ...(dye.hue2 === undefined ? {} : { hue2: dye.hue2 }),
+        },
   )
 }
 
@@ -260,6 +288,11 @@ function onHue(event: Event) {
     hue,
     sat: current?.sat ?? 1.2,
     light: current?.light ?? 0,
+    mode:
+      current?.mode === 'ombre' || current?.mode === 'rainbow'
+        ? current.mode
+        : 'solid',
+    ...(current?.hue2 === undefined ? {} : { hue2: current.hue2 }),
   })
 }
 
@@ -373,6 +406,13 @@ function onRename(event: Event) {
 }
 .swatch.original {
   background: conic-gradient(#e9c46a, #ff8fc8, #a77bd6, #7fb7a4, #e9c46a);
+}
+.swatch.locked {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+.segmented button.locked {
+  opacity: 0.45;
 }
 .swatch.active {
   border-color: #fff;

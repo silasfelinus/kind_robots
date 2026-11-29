@@ -6,6 +6,7 @@
 // listed in utils/scripts/mainGameAchievementRatchet.json until it gets there.
 
 import type { GameAchievementDef } from '../../gameAchievements'
+import { BESPOKE_ABODE_ACHIEVEMENTS } from './bespoke-abode'
 import { COMET_CITY_ACADEMY_ACHIEVEMENTS } from './comet-city-academy'
 import { CRYSTAL_STREET_ACHIEVEMENTS } from './crystal-street'
 import { CTHULHUQUARIUM_ACHIEVEMENTS } from './cthulhuquarium'
@@ -44,4 +45,5 @@ export const MAIN_GAME_ACHIEVEMENT_DEFS: GameAchievementDef[] = [
   ...EVERY_VILLAIN_TACTICS_ACHIEVEMENTS,
   ...MONSTRESS_CONVENTION_ACHIEVEMENTS,
   ...DEEPHEART_ACHIEVEMENTS,
+  ...BESPOKE_ABODE_ACHIEVEMENTS,
 ]

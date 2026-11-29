@@ -19,6 +19,13 @@ export const CHAT_ROOMS: ChatRoomSpec[] = [
     welcome:
       'Share a reading, a pull or a kind word. Be gentle: everyone here is figuring things out.',
   },
+  {
+    slug: 'bespoke-abode',
+    projectSlug: 'bespoke-abode',
+    title: 'Abode Lounge',
+    welcome:
+      "Swap decorating tips, show off a room and cheer each other on. Kind words only: every home is somebody's favourite.",
+  },
 ]
 
 export const CHAT_MESSAGE_MAX = 500

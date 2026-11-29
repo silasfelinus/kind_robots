@@ -64,6 +64,20 @@
         <span class="menu-label">Settings</span>
         <span class="menu-sub">Sound, motion and grid</span>
       </button>
+      <div class="title-tiles" aria-label="More">
+        <button
+          v-for="tile in tiles"
+          :key="tile.label"
+          type="button"
+          class="tile"
+          :data-testid="'abode-tile-' + tile.sheet"
+          @click="abode.openSheet(tile.sheet)"
+        >
+          <img :src="itemSrc(tile.art)" alt="" />
+          <span>{{ tile.label }}</span>
+          <em v-if="tile.badge" class="tile-badge">{{ tile.badge }}</em>
+        </button>
+      </div>
     </nav>
 
     <div class="title-footer">
@@ -78,7 +92,10 @@
 </template>
 
 <script setup lang="ts">
-import { useBespokeAbodeStore } from '@/stores/bespokeAbodeStore'
+import {
+  useBespokeAbodeStore,
+  type AbodeSheet,
+} from '@/stores/bespokeAbodeStore'
 import {
   ABODE_ITEM_MAP,
   ABODE_THEMES,
@@ -96,6 +113,47 @@ const theme = computed(() => ABODE_THEME_MAP[showcaseKey.value])
 
 const itemSrc = (key: string) => ABODE_ITEM_MAP[key]?.src ?? ''
 
+const tiles = computed(() => {
+  const list: {
+    sheet: AbodeSheet
+    label: string
+    art: string
+    badge?: string | number
+  }[] = [
+    {
+      sheet: 'quests',
+      label: 'Quests',
+      art: 'treehouse-mushroom-stool',
+      badge: abode.questsReady || undefined,
+    },
+    {
+      sheet: 'achievements',
+      label: 'Badges',
+      art: 'villain-shark-tank',
+    },
+    {
+      sheet: 'collection',
+      label: 'Collection',
+      art: 'opulent-velvet-chaise',
+    },
+    {
+      sheet: 'boutique',
+      label: 'Boutique',
+      art: 'opulent-crystal-chandelier-lamp',
+      badge: '🪙' + abode.progress.coins,
+    },
+    { sheet: 'album', label: 'Album', art: 'kawaii-cloud-lamp' },
+    { sheet: 'chat', label: 'Lounge', art: 'conventional-three-seat-sofa' },
+  ]
+  if (abode.isDeskUser)
+    list.push({
+      sheet: 'desk',
+      label: 'Request Desk',
+      art: 'conventional-round-dining-table',
+    })
+  return list
+})
+
 const activeSlot = computed(() => {
   const index =
     abode.save.activeSlot ?? abode.save.slots.findIndex((slot) => !!slot)
@@ -104,7 +162,8 @@ const activeSlot = computed(() => {
 const continueName = computed(() => activeSlot.value?.name ?? '')
 const continueArt = computed(
   () =>
-    ABODE_THEME_MAP[activeSlot.value?.room.theme ?? 'conventional'].signature,
+    ABODE_THEME_MAP[activeSlot.value?.rooms[0]?.theme ?? 'conventional']
+      .signature,
 )
 const slotSummary = computed(() => {
   const used = abode.save.slots.filter(Boolean).length
@@ -202,6 +261,49 @@ onBeforeUnmount(() => {
   align-self: center;
   display: grid;
   gap: 0.6rem;
+}
+.title-tiles {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(4.6rem, 1fr));
+  gap: 0.35rem;
+  margin-top: 0.2rem;
+}
+.tile {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.1rem;
+  padding: 0.35rem 0.2rem;
+  border-radius: 0.85rem;
+  background: rgba(20, 12, 32, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #fff7ee;
+  font-size: 0.66rem;
+  backdrop-filter: blur(6px);
+}
+.tile:hover,
+.tile:focus-visible {
+  border-color: rgba(255, 201, 230, 0.7);
+  outline: none;
+}
+.tile img {
+  width: 2rem;
+  height: 2rem;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.5));
+}
+.tile-badge {
+  position: absolute;
+  top: -0.35rem;
+  right: -0.2rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background: #ff8fc8;
+  color: #1d1028;
+  font-size: 0.6rem;
+  font-style: normal;
+  font-weight: 700;
 }
 .menu-card {
   position: relative;

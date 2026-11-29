@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import {
+  ABODE_DYES,
   ABODE_ITEMS,
+  ABODE_ITEM_MAP,
   ABODE_SURFACES,
   ABODE_THEMES,
   ABODE_THEME_MAP,
+  type AbodeItem,
 } from '../bespokeAbode/catalog'
 import {
   canPlace,
@@ -15,15 +18,36 @@ import {
 } from '../bespokeAbode/iso'
 import {
   ABODE_MAX_ITEMS,
+  ABODE_SAVE_VERSION,
   ABODE_SLOT_COUNT,
   emptyRoom,
   emptySave,
+  newHome,
   newerSave,
   parseAbodeSave,
   parseRoom,
   showcaseRoom,
 } from '../bespokeAbode/save'
+import { fitsInRoom, supportFor, topItemsOn } from '../bespokeAbode/placement'
+import {
+  ABODE_SHOP,
+  STARTING_COINS,
+  applyEvent,
+  buy,
+  claimQuest,
+  dailyQuests,
+  dayKey,
+  emptyProgress,
+  hasDyePack,
+  maxRoomSize,
+  maxRooms,
+  questDefs,
+  weekKey,
+  weeklyQuests,
+} from '../bespokeAbode/progress'
+import { earnedAchievements } from '../bespokeAbode/achievements'
 import { dyePixel } from '../bespokeAbode/render'
+import { BESPOKE_ABODE_ACHIEVEMENTS } from '../achievements/catalog/main/bespoke-abode'
 
 const root = new URL('../../', import.meta.url)
 const read = (path: string) => readFileSync(new URL(path, root), 'utf8')
@@ -35,6 +59,29 @@ const check = (name: string, fn: () => void) => {
   checks++
   console.log('ok -', name)
 }
+
+const fixture = (
+  key: string,
+  mount: AbodeItem['mount'],
+  footprint: [number, number],
+  surface = 0,
+): AbodeItem => ({
+  key,
+  title: key,
+  theme: 'conventional',
+  category: 'decor',
+  mount,
+  src: '/bespoke-abode/items/conventional-round-dining-table.webp',
+  artImageId: 1,
+  footprint,
+  fit: 0.9,
+  symmetric: true,
+  surface,
+})
+ABODE_ITEM_MAP['fixture-clock'] = fixture('fixture-clock', 'wall', [1, 1])
+ABODE_ITEM_MAP['fixture-painting'] = fixture('fixture-painting', 'wall', [2, 1])
+ABODE_ITEM_MAP['fixture-rug'] = fixture('fixture-rug', 'rug', [2, 2])
+ABODE_ITEM_MAP['fixture-cup'] = fixture('fixture-cup', 'surface', [1, 1])
 
 check('iso projection round-trips tile coordinates', () => {
   for (const [x, y] of [
@@ -72,6 +119,105 @@ check('depth sort draws back pieces before front pieces', () => {
   const pair = sortByDepth([tall, wide]).map((entry) => entry.id)
   assert.equal(pair.indexOf('wide') < pair.indexOf('tall'), true)
 })
+
+check(
+  'mount layers: rugs, tabletops and walls collide only in their layer',
+  () => {
+    const room = emptyRoom('conventional', 8)
+    room.items.push(
+      {
+        uid: 'table',
+        item: 'conventional-round-dining-table',
+        x: 2,
+        y: 2,
+        facing: 0,
+        scale: 1,
+        dye: null,
+      },
+      {
+        uid: 'rug',
+        item: 'fixture-rug',
+        x: 2,
+        y: 2,
+        facing: 0,
+        scale: 1,
+        dye: null,
+      },
+    )
+    assert.equal(
+      fitsInRoom(room, { item: 'fixture-rug', x: 3, y: 3, facing: 0 }),
+      false,
+      'rugs overlap rugs',
+    )
+    assert.equal(
+      fitsInRoom(room, {
+        item: 'kawaii-bunny-armchair',
+        x: 3,
+        y: 3,
+        facing: 0,
+      }),
+      false,
+      'floor pieces overlap the table',
+    )
+    const cup = {
+      uid: 'cup',
+      item: 'fixture-cup',
+      x: 3,
+      y: 3,
+      facing: 0 as const,
+    }
+    assert.equal(fitsInRoom(room, cup), true, 'a cup can sit on the table')
+    assert.equal(supportFor(room, cup)?.uid, 'table')
+    room.items.push({ ...cup, scale: 1, dye: null })
+    assert.deepEqual(
+      topItemsOn(room, 'table').map((entry) => entry.uid),
+      ['cup'],
+    )
+    assert.equal(
+      fitsInRoom(room, { item: 'fixture-cup', x: 3, y: 3, facing: 0 }),
+      false,
+      'two cups cannot share one spot',
+    )
+    assert.equal(
+      fitsInRoom(room, { item: 'fixture-cup', x: 6, y: 6, facing: 0 }),
+      true,
+      'a cup on bare floor is a floor piece',
+    )
+    assert.equal(
+      fitsInRoom(room, { item: 'fixture-painting', x: 7, y: 0, facing: 0 }),
+      false,
+      'wall pieces stay on the wall',
+    )
+    room.items.push({
+      uid: 'p',
+      item: 'fixture-painting',
+      x: 2,
+      y: 1,
+      facing: 0,
+      scale: 1,
+      dye: null,
+    })
+    assert.equal(
+      fitsInRoom(room, { item: 'fixture-clock', x: 3, y: 1, facing: 0 }),
+      false,
+    )
+    assert.equal(
+      fitsInRoom(room, { item: 'fixture-clock', x: 3, y: 2, facing: 0 }),
+      true,
+      'another height is free',
+    )
+    assert.equal(
+      fitsInRoom(room, { item: 'fixture-clock', x: 3, y: 1, facing: 1 }),
+      true,
+      'the other wall is free',
+    )
+    assert.equal(
+      fitsInRoom(room, { item: 'fixture-clock', x: 0, y: 3, facing: 0 }),
+      false,
+      'three wall heights',
+    )
+  },
+)
 
 check('catalog covers all six launch styles with real art files', () => {
   assert.deepEqual(ABODE_THEMES.map((theme) => theme.key).sort(), [
@@ -141,23 +287,25 @@ check(
           y: 5,
           facing: 1,
           scale: 9,
-          dye: { hue: 400, sat: 5, light: 2 },
+          dye: { hue: 400, sat: 5, light: 2, mode: 'rainbow', hue2: 900 },
         },
       ],
     })
     assert.ok(room)
     assert.equal(room.name.includes('<'), false)
-    assert.equal(room.items.length, 3)
+    assert.equal(room.items.length, 2)
     const stool = room.items.find(
       (item) => item.item === 'treehouse-mushroom-stool',
     )!
     assert.notEqual(stool.uid, 'a')
     assert.equal(stool.scale, 1.5)
-    assert.deepEqual(stool.dye, { hue: 360, sat: 2, light: 0.5 })
-    const sofa = room.items.find(
-      (item) => item.item === 'conventional-three-seat-sofa',
-    )!
-    assert.equal(sofa.x + 3 <= room.width, true)
+    assert.deepEqual(stool.dye, {
+      hue: 360,
+      sat: 2,
+      light: 0.5,
+      mode: 'rainbow',
+      hue2: 360,
+    })
   },
 )
 
@@ -179,33 +327,137 @@ check('parseRoom caps pieces per room', () => {
   assert.ok(room && room.items.length <= 100)
 })
 
-check(
-  'save documents validate, keep three slots and pick the newer copy',
-  () => {
-    assert.equal(parseAbodeSave({ version: 2, slots: [] }), null)
-    assert.equal(parseAbodeSave('nope'), null)
-    const save = emptySave()
-    assert.equal(save.slots.length, ABODE_SLOT_COUNT)
-    save.slots[1] = {
-      id: 'x',
-      name: 'Lair',
-      savedAt: new Date().toISOString(),
-      room: showcaseRoom('villain'),
-      starter: ['place', 'bogus'],
-    }
-    save.activeSlot = 1
-    save.updatedAt = new Date().toISOString()
-    const parsed = parseAbodeSave(JSON.parse(JSON.stringify(save)))
-    assert.ok(parsed)
-    assert.equal(parsed.activeSlot, 1)
-    assert.deepEqual(parsed.slots[1]?.starter, ['place'])
-    assert.equal(parsed.slots[0], null)
-    const older = { ...parsed, updatedAt: new Date(0).toISOString() }
-    assert.equal(newerSave(older, parsed), 'remote')
-    assert.equal(newerSave(parsed, null), 'local')
-    assert.equal(parseAbodeSave({ ...parsed, activeSlot: 0 })?.activeSlot, null)
-  },
-)
+check('v2 saves hold homes of rooms and progress; v1 saves migrate', () => {
+  assert.equal(ABODE_SAVE_VERSION, 2)
+  assert.equal(parseAbodeSave({ version: 3, slots: [] }), null)
+  assert.equal(parseAbodeSave('nope'), null)
+  const v1 = {
+    version: 1,
+    updatedAt: new Date().toISOString(),
+    activeSlot: 0,
+    slots: [
+      {
+        id: 'old',
+        name: 'Old lair',
+        savedAt: new Date().toISOString(),
+        room: showcaseRoom('villain'),
+        starter: ['place'],
+      },
+    ],
+  }
+  const migrated = parseAbodeSave(JSON.parse(JSON.stringify(v1)))
+  assert.ok(migrated)
+  assert.equal(migrated.version, 2)
+  assert.equal(migrated.slots[0]?.rooms.length, 1)
+  assert.equal(migrated.slots[0]?.rooms[0]?.theme, 'villain')
+  assert.equal(migrated.progress.coins, STARTING_COINS)
+
+  const save = emptySave()
+  assert.equal(save.slots.length, ABODE_SLOT_COUNT)
+  const home = newHome('kawaii', 'Pastel place')
+  home.rooms.push(emptyRoom('treehouse', 7), emptyRoom('opulent', 9))
+  home.activeRoom = 2
+  home.starter = ['place', 'bogus' as never]
+  save.slots[1] = home
+  save.activeSlot = 1
+  save.progress.coins = 999
+  save.progress.used = ['kawaii-bunny-armchair', 42 as never]
+  save.updatedAt = new Date().toISOString()
+  const parsed = parseAbodeSave(JSON.parse(JSON.stringify(save)))
+  assert.ok(parsed)
+  assert.equal(parsed.activeSlot, 1)
+  assert.equal(parsed.slots[1]?.rooms.length, 3)
+  assert.equal(parsed.slots[1]?.activeRoom, 2)
+  assert.deepEqual(parsed.slots[1]?.starter, ['place'])
+  assert.equal(parsed.progress.coins, 999)
+  assert.deepEqual(parsed.progress.used, ['kawaii-bunny-armchair'])
+  const older = { ...parsed, updatedAt: new Date(0).toISOString() }
+  assert.equal(newerSave(older, parsed), 'remote')
+  assert.equal(newerSave(parsed, null), 'local')
+  assert.equal(parseAbodeSave({ ...parsed, activeSlot: 0 })?.activeSlot, null)
+})
+
+check('quests are seeded per day and week, progress and pay out once', () => {
+  const day = new Date('2026-12-01T12:00:00')
+  assert.equal(dayKey(day), '2026-12-01')
+  assert.equal(weekKey(day), '2026-W49')
+  assert.deepEqual(
+    dailyQuests('2026-12-01').map((quest) => quest.id),
+    dailyQuests('2026-12-01').map((quest) => quest.id),
+  )
+  assert.equal(dailyQuests('2026-12-01').length, 3)
+  assert.equal(weeklyQuests('2026-W49').length, 3)
+  const progress = emptyProgress(day)
+  const [quest] = questDefs(progress).daily
+  assert.ok(quest)
+  const state = progress.daily.find((entry) => entry.id === quest.id)!
+  state.progress = quest.target
+  const before = progress.coins
+  assert.equal(claimQuest(progress, 'daily', quest.id), quest.reward)
+  assert.equal(progress.coins, before + quest.reward)
+  assert.equal(claimQuest(progress, 'daily', quest.id), 0, 'claimed once')
+  assert.equal(progress.stats.dailyDone, 1)
+  const fresh = emptyProgress(day)
+  applyEvent(fresh, {
+    type: 'place',
+    item: 'kawaii-bunny-armchair',
+    theme: 'kawaii',
+    mount: 'floor',
+    category: 'seating',
+  })
+  assert.equal(fresh.stats.placed, 1)
+  assert.deepEqual(fresh.used, ['kawaii-bunny-armchair'])
+})
+
+check('the Boutique unlocks dye packs, room sizes and rooms in order', () => {
+  const progress = emptyProgress()
+  assert.equal(hasDyePack(progress, 'basic'), true)
+  assert.equal(hasDyePack(progress, 'metal'), false)
+  assert.equal(maxRoomSize(progress), 8)
+  assert.equal(maxRooms(progress), 2)
+  assert.equal(buy(progress, 'size-10'), false, 'needs Roomy Rooms first')
+  progress.coins = 5000
+  for (const entry of ABODE_SHOP) assert.equal(buy(progress, entry.key), true)
+  assert.equal(buy(progress, 'size-9'), false, 'no double purchase')
+  assert.equal(hasDyePack(progress, 'gradient'), true)
+  assert.equal(maxRoomSize(progress), 10)
+  assert.equal(maxRooms(progress), 4)
+  assert.ok(ABODE_DYES.some((dye) => dye.mode === 'rainbow'))
+})
+
+check('achievements: 30 badges, each awarded once from real deeds', () => {
+  assert.equal(BESPOKE_ABODE_ACHIEVEMENTS.length, 30)
+  const progress = emptyProgress()
+  const home = newHome('kawaii')
+  assert.deepEqual(earnedAchievements(progress, home), [])
+  progress.stats.placed = 1
+  home.starter = ['place', 'move', 'rotate', 'dye', 'walls', 'save']
+  const codes = earnedAchievements(progress, home)
+  assert.ok(codes.includes('bespoke-abode-first-piece'))
+  assert.ok(codes.includes('bespoke-abode-housewarming'))
+  progress.awarded.push(...codes)
+  assert.deepEqual(earnedAchievements(progress, home), [], 'never twice')
+  const room = home.rooms[0]!
+  for (let i = 0; i < 15; i++)
+    room.items.push({
+      uid: 'k' + i,
+      item: i % 2 ? 'kawaii-bunny-armchair' : 'kawaii-cloud-lamp',
+      x: i % 8,
+      y: Math.floor(i / 8),
+      facing: 0,
+      scale: 1,
+      dye: null,
+    })
+  const themed = earnedAchievements(progress, home)
+  assert.ok(themed.includes('bespoke-abode-kawaii-overload'))
+  assert.ok(themed.includes('bespoke-abode-cozy-corner'))
+  const codesInCatalog = BESPOKE_ABODE_ACHIEVEMENTS.map(
+    (entry) => `bespoke-abode-${entry.key}`,
+  )
+  const evaluator = read('utils/bespokeAbode/achievements.ts')
+  for (const code of codesInCatalog)
+    assert.ok(evaluator.includes(`'${code}'`), code + ' is evaluated')
+})
 
 check('every showcase room is valid and furnished', () => {
   for (const theme of ABODE_THEMES) {
@@ -215,13 +467,21 @@ check('every showcase room is valid and furnished', () => {
   }
 })
 
-check('dyes recolour while preserving relative lightness', () => {
-  const dark = dyePixel(40, 40, 40, { hue: 200, sat: 1.2, light: 0 })
-  const light = dyePixel(220, 220, 220, { hue: 200, sat: 1.2, light: 0 })
-  assert.ok(dark.reduce((a, b) => a + b) < light.reduce((a, b) => a + b))
-  const [r, , b] = dyePixel(200, 170, 150, { hue: 210, sat: 1.3, light: 0 })
-  assert.ok(b > r, 'sky dye turns blue')
-})
+check(
+  'dyes recolour while preserving lightness; gradients vary by height',
+  () => {
+    const dark = dyePixel(40, 40, 40, { hue: 200, sat: 1.2, light: 0 })
+    const light = dyePixel(220, 220, 220, { hue: 200, sat: 1.2, light: 0 })
+    assert.ok(dark.reduce((a, b) => a + b) < light.reduce((a, b) => a + b))
+    const [r, , b] = dyePixel(200, 170, 150, { hue: 210, sat: 1.3, light: 0 })
+    assert.ok(b > r, 'sky dye turns blue')
+    const rainbow = { hue: 0, sat: 1.3, light: 0, mode: 'rainbow' as const }
+    assert.notDeepEqual(
+      dyePixel(200, 170, 150, rainbow, 0),
+      dyePixel(200, 170, 150, rainbow, 0.6),
+    )
+  },
+)
 
 check('save API is account-scoped, revisioned and size-capped', () => {
   const put = read('server/api/bespoke-abode/save.put.ts')
@@ -238,7 +498,32 @@ check('save API is account-scoped, revisioned and size-capped', () => {
 })
 
 check(
-  'admin route, tab and store are wired without direct API calls in components',
+  'Request Desk is server-gated to admins and superkate and files AGENT todos',
+  () => {
+    const guard = read('server/utils/bespokeAbodeDesk.ts')
+    assert.match(guard, /auth\.isAdmin/)
+    assert.match(guard, /1279/)
+    assert.match(guard, /statusCode: 403/)
+    const post = read('server/api/bespoke-abode/requests.post.ts')
+    const get = read('server/api/bespoke-abode/requests.get.ts')
+    for (const source of [post, get]) {
+      assert.match(source, /requireHumanApiUser/)
+      assert.match(source, /requireAbodeDesk\(auth\)/)
+    }
+    assert.match(post, /category: 'AGENT'/)
+    assert.match(post, /userId: workerUserId\(\)/)
+    assert.match(post, /conductorSlug: 'bespoke-abode'/)
+    assert.match(get, /auth\.isAdmin\s*\?/)
+    const tab = read('content/channels/projects/abode-desk.md')
+    assert.match(tab, /route: \/abode-desk/)
+    const channels = read('stores/channelContentStore.ts')
+    assert.match(channels, /tab\.tabKey === 'abode-desk'/)
+    assert.match(read('content/abode-desk.md'), /:abode-desk-page/)
+  },
+)
+
+check(
+  'admin route, tab, chat room and store are wired; components never fetch',
   () => {
     const tab = read('content/channels/admin/bespoke-abode.md')
     assert.match(tab, /route: \/admin\/bespoke-abode/)
@@ -253,13 +538,25 @@ check(
       'abode-catalog',
       'abode-inspector',
       'abode-sheet',
+      'abode-progress-panel',
+      'abode-album-panel',
+      'abode-home-panel',
+      'abode-request-desk',
+      'abode-desk-page',
     ]) {
       const source = read(`components/bespoke-abode/${name}.vue`)
       assert.doesNotMatch(source, /\$fetch|localStorage|performFetch/, name)
     }
+    assert.match(read('utils/community/rooms.ts'), /slug: 'bespoke-abode'/)
+    assert.match(
+      read('components/bespoke-abode/abode-sheet.vue'),
+      /<kr-group-chat room="bespoke-abode"/,
+    )
     const store = read('stores/bespokeAbodeStore.ts')
     assert.match(store, /\/api\/bespoke-abode\/save/)
+    assert.match(store, /\/api\/bespoke-abode\/requests/)
     assert.match(store, /expectedRevision/)
+    assert.match(store, /rewardAchievementByCode/)
   },
 )
 

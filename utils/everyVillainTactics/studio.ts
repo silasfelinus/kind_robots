@@ -193,7 +193,14 @@ const walls = (...points: Array<[number, number]>): Record<string, Tile> =>
 
 type LairLayout = Pick<
   StageDraft,
-  'map' | 'secrets' | 'props' | 'activeHazards' | 'victory' | 'turnLimit' | 'encounter' | 'civilians'
+  | 'map'
+  | 'secrets'
+  | 'props'
+  | 'activeHazards'
+  | 'victory'
+  | 'turnLimit'
+  | 'encounter'
+  | 'civilians'
 >
 
 function accidentLair(
@@ -277,10 +284,7 @@ function accidentLair(
                 {
                   label: 'Expose the operation',
                   next: null,
-                  effects: [
-                    { kind: 'flag', flag },
-                    { kind: 'suppress' },
-                  ],
+                  effects: [{ kind: 'flag', flag }, { kind: 'suppress' }],
                 },
               ],
             },
@@ -350,7 +354,8 @@ function accidentLair(
               speaker: 'narrator',
               emotion: 'neutral',
               camera: 'wide',
-              text: 'The squad failed to secure the site. ' + canon.lair.objective,
+              text:
+                'The squad failed to secure the site. ' + canon.lair.objective,
               next: null,
             },
           ],
@@ -390,12 +395,15 @@ export const ACCIDENT_LAIR_PRESETS: StageDraft[] = [
       victory: {
         kind: 'hold-zone',
         rounds: 2,
-        cells: [{ x: 6, y: 2 }, { x: 6, y: 3 }],
+        cells: [
+          { x: 6, y: 2 },
+          { x: 6, y: 3 },
+        ],
       },
     },
-    "Hold the policy press controls for two rounds. Fire spreads through the center; the southern grate collapses on round four.",
-    "The shift workers are trapped between the press and the sprinkler controls. Protect them, or interrupt the claims broadcast?",
-    "The city now has proof that the claims were signed before the fires.",
+    'Hold the policy press controls for two rounds. Fire spreads through the center; the southern grate collapses on round four.',
+    'The shift workers are trapped between the press and the sprinkler controls. Protect them, or interrupt the claims broadcast?',
+    'The city now has proof that the claims were signed before the fires.',
   ),
   accidentLair(
     'accident-air',
@@ -425,12 +433,15 @@ export const ACCIDENT_LAIR_PRESETS: StageDraft[] = [
       victory: {
         kind: 'hold-zone',
         rounds: 2,
-        cells: [{ x: 6, y: 2 }, { x: 6, y: 3 }],
+        cells: [
+          { x: 6, y: 2 },
+          { x: 6, y: 3 },
+        ],
       },
     },
-    "Secure the emergency intake for two rounds. Pressure conduits pulse on even rounds; the raised catwalk fails on round five.",
+    'Secure the emergency intake for two rounds. Pressure conduits pulse on even rounds; the raised catwalk fails on round five.',
     "The adjoining hospital is asking for air. Route emergency help to the patients or interrupt the vault's control signal?",
-    "The maintenance logs reach the depositors: the pressure drop was a deliberate decision.",
+    'The maintenance logs reach the depositors: the pressure drop was a deliberate decision.',
   ),
   accidentLair(
     'accident-earth',
@@ -461,12 +472,15 @@ export const ACCIDENT_LAIR_PRESETS: StageDraft[] = [
       victory: {
         kind: 'hold-zone',
         rounds: 2,
-        cells: [{ x: 6, y: 2 }, { x: 7, y: 2 }],
+        cells: [
+          { x: 6, y: 2 },
+          { x: 7, y: 2 },
+        ],
       },
     },
-    "Occupy the underground auction platform for two rounds. Two tunnels collapse on rounds three and six; take the raised bypass.",
-    "The tunnel crew wants out before the auction begins. Aid the miners or copy the forged property deeds?",
-    "The tenants can challenge the auction with a record of the protected homes.",
+    'Occupy the underground auction platform for two rounds. Two tunnels collapse on rounds three and six; take the raised bypass.',
+    'The tunnel crew wants out before the auction begins. Aid the miners or copy the forged property deeds?',
+    'The tenants can challenge the auction with a record of the protected homes.',
   ),
   accidentLair(
     'accident-water',
@@ -476,7 +490,16 @@ export const ACCIDENT_LAIR_PRESETS: StageDraft[] = [
         width: 9,
         height: 6,
         tiles: {
-          ...walls([2, 0], [2, 5], [4, 0], [4, 1], [4, 4], [4, 5], [6, 0], [6, 5]),
+          ...walls(
+            [2, 0],
+            [2, 5],
+            [4, 0],
+            [4, 1],
+            [4, 4],
+            [4, 5],
+            [6, 0],
+            [6, 5],
+          ),
           '3,2': tile(1),
           '5,3': tile(1),
           '6,3': tile(1),
@@ -497,12 +520,15 @@ export const ACCIDENT_LAIR_PRESETS: StageDraft[] = [
       victory: {
         kind: 'hold-zone',
         rounds: 2,
-        cells: [{ x: 6, y: 2 }, { x: 6, y: 3 }],
+        cells: [
+          { x: 6, y: 2 },
+          { x: 6, y: 3 },
+        ],
       },
     },
-    "Hold the aqueduct release controls for two rounds. The central pressure bridges conduct on even rounds; the maintenance span fails on round five.",
-    "Families are waiting at empty taps. Send the emergency reserves or expose the ransom ledger?",
-    "The overflow plans are public. The neighborhood no longer needs to pay for its own water.",
+    'Hold the aqueduct release controls for two rounds. The central pressure bridges conduct on even rounds; the maintenance span fails on round five.',
+    'Families are waiting at empty taps. Send the emergency reserves or expose the ransom ledger?',
+    'The overflow plans are public. The neighborhood no longer needs to pay for its own water.',
   ),
   accidentLair(
     'accident-discipline',
@@ -512,7 +538,16 @@ export const ACCIDENT_LAIR_PRESETS: StageDraft[] = [
         width: 9,
         height: 6,
         tiles: {
-          ...walls([3, 0], [3, 5], [4, 0], [4, 5], [5, 0], [5, 5], [4, 2], [4, 3]),
+          ...walls(
+            [3, 0],
+            [3, 5],
+            [4, 0],
+            [4, 5],
+            [5, 0],
+            [5, 5],
+            [4, 2],
+            [4, 3],
+          ),
           '3,1': tile(1),
           '4,1': tile(1),
           '5,1': tile(1),
@@ -535,12 +570,15 @@ export const ACCIDENT_LAIR_PRESETS: StageDraft[] = [
       victory: {
         kind: 'hold-zone',
         rounds: 2,
-        cells: [{ x: 6, y: 1 }, { x: 6, y: 2 }],
+        cells: [
+          { x: 6, y: 1 },
+          { x: 6, y: 2 },
+        ],
       },
     },
-    "Secure the dispatch clock for two rounds before the last chime. The upper platform drops on round three and the lower one on round six.",
-    "Dispatch workers are caught in the timetable. Clear their route or broadcast the stolen schedule?",
-    "The unexplained ninety-three seconds are now evidence, not an alibi.",
+    'Secure the dispatch clock for two rounds before the last chime. The upper platform drops on round three and the lower one on round six.',
+    'Dispatch workers are caught in the timetable. Clear their route or broadcast the stolen schedule?',
+    'The unexplained ninety-three seconds are now evidence, not an alibi.',
   ),
   accidentLair(
     'accident-genius',
@@ -550,7 +588,16 @@ export const ACCIDENT_LAIR_PRESETS: StageDraft[] = [
         width: 9,
         height: 6,
         tiles: {
-          ...walls([2, 0], [2, 1], [2, 4], [4, 1], [4, 3], [4, 5], [6, 0], [6, 4]),
+          ...walls(
+            [2, 0],
+            [2, 1],
+            [2, 4],
+            [4, 1],
+            [4, 3],
+            [4, 5],
+            [6, 0],
+            [6, 4],
+          ),
           '3,2': tile(1),
           '5,2': tile(1),
           '6,2': tile(1),
@@ -570,12 +617,15 @@ export const ACCIDENT_LAIR_PRESETS: StageDraft[] = [
       victory: {
         kind: 'hold-zone',
         rounds: 2,
-        cells: [{ x: 6, y: 2 }, { x: 7, y: 2 }],
+        cells: [
+          { x: 6, y: 2 },
+          { x: 7, y: 2 },
+        ],
       },
     },
     "Secure the printer's control deck for two rounds. A correction square collapses on round four and the hot conveyor spreads fire.",
-    "Students are still logged into the optimization system. Get them clear or preserve the deleted-neighborhood records?",
-    "The preserved error becomes the first line of the public audit: leave room for people.",
+    'Students are still logged into the optimization system. Get them clear or preserve the deleted-neighborhood records?',
+    'The preserved error becomes the first line of the public audit: leave room for people.',
   ),
   accidentLair(
     'accident-birthright',
@@ -604,12 +654,15 @@ export const ACCIDENT_LAIR_PRESETS: StageDraft[] = [
       victory: {
         kind: 'hold-zone',
         rounds: 2,
-        cells: [{ x: 6, y: 2 }, { x: 6, y: 3 }],
+        cells: [
+          { x: 6, y: 2 },
+          { x: 6, y: 3 },
+        ],
       },
     },
-    "Hold the ledger archive for two rounds. The central trademark turnstile collapses on round four; the side route remains open.",
-    "Volunteer rescuers are being detained. Protect their exit or seize the original charter?",
-    "The charter proves the first cape symbols were given freely, not licensed.",
+    'Hold the ledger archive for two rounds. The central trademark turnstile collapses on round four; the side route remains open.',
+    'Volunteer rescuers are being detained. Protect their exit or seize the original charter?',
+    'The charter proves the first cape symbols were given freely, not licensed.',
   ),
   accidentLair(
     'accident-social',
@@ -619,7 +672,16 @@ export const ACCIDENT_LAIR_PRESETS: StageDraft[] = [
         width: 9,
         height: 6,
         tiles: {
-          ...walls([2, 0], [2, 5], [3, 1], [3, 4], [5, 1], [5, 4], [6, 0], [6, 5]),
+          ...walls(
+            [2, 0],
+            [2, 5],
+            [3, 1],
+            [3, 4],
+            [5, 1],
+            [5, 4],
+            [6, 0],
+            [6, 5],
+          ),
           '4,2': tile(1),
           '4,3': tile(1),
           '5,2': tile(1),
@@ -640,12 +702,15 @@ export const ACCIDENT_LAIR_PRESETS: StageDraft[] = [
       victory: {
         kind: 'hold-zone',
         rounds: 2,
-        cells: [{ x: 7, y: 2 }, { x: 7, y: 3 }],
+        cells: [
+          { x: 7, y: 2 },
+          { x: 7, y: 3 },
+        ],
       },
     },
-    "Hold the broadcast disconnect for two rounds. Jinglejacks relay attacks through the central towers; the stage bridge fails on round five.",
-    "The audience is still being recruited by the feed. Help them leave or broadcast the unsigned counter-jingle?",
-    "The unsigned song goes out without a sponsor. The listeners have instructions to break the trance.",
+    'Hold the broadcast disconnect for two rounds. Jinglejacks relay attacks through the central towers; the stage bridge fails on round five.',
+    'The audience is still being recruited by the feed. Help them leave or broadcast the unsigned counter-jingle?',
+    'The unsigned song goes out without a sponsor. The listeners have instructions to break the trance.',
   ),
 ]
 

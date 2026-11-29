@@ -225,7 +225,8 @@ assert.equal(chapterMaxScore({ chapter: 6 }, 'general'), SIX_MAX)
 
 // Caps (Silas, 2026-11-29: "Go ahead and add limits as needed"): Chapter Six
 // adds seven badges, two scrapbook moments and five scrapbook endings, on
-// MONSTRIQUE's own allowances. Other games keep the 30-badge cap.
+// MONSTRIQUE's own allowances (Chapter Five's held-back items followed).
+// Other games keep the 30-badge cap.
 const catalog = achievementsForGame('monstress-convention')
 const SIX_BADGES = [
   'monstress-convention-night-manager-cleared',
@@ -272,7 +273,7 @@ for (const dimension of ['endings', 'moments'])
     ),
     dimension + ' allowance cites Silas',
   )
-assert.deepEqual([...OFF_KIT_ENDINGS], [CHAPTER_FIVE_ENDING])
+assert.deepEqual([...OFF_KIT_ENDINGS], [])
 assert.deepEqual([...MONSTRIQUE_ENDINGS], [...KIT_ENDINGS])
 assert.deepEqual(MONSTRIQUE_ENDINGS.slice(-5), [...CHAPTER_SIX_ENDINGS])
 for (const id of ['nobody-asks', 'last-call-crypt'])

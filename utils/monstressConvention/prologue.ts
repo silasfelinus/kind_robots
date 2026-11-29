@@ -285,13 +285,14 @@ export const CASE_ENDINGS: readonly CaseEnding[] = [
 ]
 
 /**
- * Filed endings the scrapbook does not list yet: Chapter Five's filing, held
- * back when the kit's five-ending cap was full. Chapter Six's five endings
- * are scrapbook endings on the kit's per-game endings allowance.
+ * Filed endings the scrapbook does not list. None today: Chapter Five's
+ * filing and the finale's five endings are scrapbook endings on the kit's
+ * per-game endings allowance (Silas, 2026-11-29). Kept so a future filing
+ * can wait off the kit without touching "Every Front Page".
  */
-export const OFF_KIT_ENDINGS: readonly CaseEnding[] = [CHAPTER_FIVE_ENDING]
+export const OFF_KIT_ENDINGS: readonly CaseEnding[] = []
 
-/** Card and case-file titles for the endings the scrapbook does not list. */
+/** Card and case-file titles for endings, if the scrapbook spec lacks one. */
 export const OFF_KIT_ENDING_TITLES: Partial<Record<CaseEnding, string>> = {
   [CHAPTER_FIVE_ENDING]: CHAPTER_FIVE_ENDING_TITLE,
   ...CHAPTER_SIX_ENDING_TITLES,

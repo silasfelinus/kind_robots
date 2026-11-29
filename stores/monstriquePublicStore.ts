@@ -513,6 +513,8 @@ export const useMonstriquePublicStore = defineStore('monstriquePublic', () => {
       kit.unlock('moments', 'not-laguna')
     if (result.state.flags.includes('chapter-four-filed'))
       kit.unlock('moments', 'seems-cleared')
+    if (result.state.flags.includes('chapter-five-filed'))
+      kit.unlock('moments', 'gone-for-ice')
     if (result.state.evidence.includes('nice-wig'))
       kit.unlock('moments', 'nobody-asks')
     if (result.state.flags.includes('countess-unmasked'))

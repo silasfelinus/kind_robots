@@ -202,6 +202,20 @@ export const MONSTRESS_CONVENTION: PlaybookKitSpec = {
       },
     },
     {
+      id: 'little-miss-nobody',
+      title: 'Little Miss Nobody',
+      tone: 'secret',
+      summary:
+        'Chapter Five: Siobhan’s alibi, Albina’s 1963 program, all five knives counted and Room 205’s ice bucket at the bottom of the hatch. Every clue points at the night manager, and a careful paper stops pointing and starts proving.',
+      hint: 'Chapter Five. Count all five knives and find where the bucket went, then ask the night manager a question.',
+      about: ['iris', 'nico'],
+      art: {
+        brief:
+          'A seedy motel front office at night, an empty swivel stool still spinning, long white gloves and a silk headscarf on the counter and a pen standing upright on the register, Iris leaning over with her camera and tiny gloved Norb on the doormat, cliffhanger detective comedy',
+        alt: 'An empty stool spins behind the motel counter, where a pair of gloves and a headscarf lie on the register, while Iris raises her camera and Norb waits on the doormat.',
+      },
+    },
+    {
       id: 'last-call',
       title: 'Last Call',
       tone: 'hopeful',
@@ -428,6 +442,19 @@ export const MONSTRESS_CONVENTION: PlaybookKitSpec = {
       },
     },
     {
+      id: 'gone-for-ice',
+      title: 'Gone for Ice',
+      caption:
+        'The stool spins. The bell over the door rings once. On the register, the pen writes by itself: GONE FOR ICE.',
+      kind: 'scene',
+      act: 5,
+      about: ['iris', 'nico'],
+      art: {
+        brief:
+          'An empty swivel stool spinning behind a motel counter, a pair of long white gloves and a silk scarf left on the register, a fountain pen writing on its own, eerie cliffhanger comedy',
+      },
+    },
+    {
       id: 'nobody-asks',
       title: 'Nobody Ever Asks',
       caption:
@@ -461,13 +488,13 @@ export const MONSTRESS_CONVENTION: PlaybookKitSpec = {
   allowances: [
     {
       dimension: 'endings',
-      max: 10,
+      max: 11,
       reason:
         'Silas, 2026-11-29: "Go ahead and add limits as needed." Each chapter files its own story, and the finale offers all five STORY-BIBLE endings as front pages the player chooses; the scrapbook keeps one page per filed ending.',
     },
     {
       dimension: 'moments',
-      max: 14,
+      max: 15,
       reason:
         'Silas, 2026-11-29: "Go ahead and add limits as needed." The six-chapter case keeps a scrapbook moment for each chapter’s turning point, the finale’s two included.',
     },

@@ -1,7 +1,10 @@
 import { defineStore } from 'pinia'
 import { computed, shallowRef, watch } from 'vue'
 import { useUserStore } from '~/stores/userStore'
-import { renderedArtImageId } from '~/utils/crystalStreet/renderedArt'
+import {
+  renderedArtImageId,
+  renderedArtJobId,
+} from '~/utils/crystalStreet/renderedArt'
 
 const MAX_CACHED = 64
 const RETRYABLE = new Set([429, 500, 502, 503, 504])
@@ -11,6 +14,8 @@ export const useCrystalStreetArtStore = defineStore('crystalStreetArt', () => {
   const sessionToken = computed(() => user.token ?? '')
   const canLoad = computed(() => user.isAdmin && !!sessionToken.value)
   const sources = shallowRef<Record<number, string>>({})
+  const resolvedJobs = shallowRef<Record<number, number>>({})
+  const pendingJobs = new Set<number>()
   const pending = new Set<number>()
   const order: number[] = []
   let generation = 0
@@ -21,6 +26,8 @@ export const useCrystalStreetArtStore = defineStore('crystalStreetArt', () => {
       for (const src of Object.values(sources.value)) URL.revokeObjectURL(src)
     sources.value = {}
     pending.clear()
+    pendingJobs.clear()
+    resolvedJobs.value = {}
     order.length = 0
   }
 
@@ -28,16 +35,50 @@ export const useCrystalStreetArtStore = defineStore('crystalStreetArt', () => {
 
   function sourceFor(path: string): string {
     if (!canLoad.value) return path
-    const id = renderedArtImageId(path)
+    const job = renderedArtJobId(path)
+    const id =
+      renderedArtImageId(path) ?? (job ? resolvedJobs.value[job] : undefined)
     return (id && sources.value[id]) || path
   }
 
   async function ensure(path: string): Promise<void> {
-    const id = renderedArtImageId(path)
-    if (!import.meta.client || !canLoad.value || !id) return
-    if (sources.value[id] || pending.has(id)) return
+    if (!import.meta.client || !canLoad.value) return
     const version = generation
     const token = sessionToken.value
+    let id = renderedArtImageId(path)
+    const job = renderedArtJobId(path)
+    if (!id && job) {
+      id = resolvedJobs.value[job] ?? null
+      if (!id) {
+        if (pendingJobs.has(job)) return
+        pendingJobs.add(job)
+        try {
+          const response = await fetch(`/api/art/queue/${job}`, {
+            headers: { Authorization: `Bearer ${token}` },
+            cache: 'no-store',
+          })
+          if (!response.ok || version !== generation) return
+          const result = await response.json()
+          const completed = result?.data?.job
+          if (
+            completed?.id !== job ||
+            completed?.status !== 'DONE' ||
+            !Number.isSafeInteger(completed.artImageId) ||
+            completed.artImageId <= 0 ||
+            version !== generation
+          )
+            return
+          id = completed.artImageId as number
+          resolvedJobs.value = { ...resolvedJobs.value, [job]: id }
+        } catch {
+          return
+        } finally {
+          if (version === generation) pendingJobs.delete(job)
+        }
+      }
+    }
+    if (!id || version !== generation) return
+    if (sources.value[id] || pending.has(id)) return
     pending.add(id)
     try {
       for (let attempt = 0; attempt < 3; attempt++) {

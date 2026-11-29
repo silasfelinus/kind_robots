@@ -1491,7 +1491,12 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     this.autoScroll = def.autoScroll
     this.seaCurrents =
-      def.code === '4-c' && this.done.has(def.code) ? [] : (def.currents ?? [])
+      def.code === '4-c' && this.done.has(def.code)
+        ? []
+        : (def.currents ?? []).filter(
+            (river) =>
+              !river.blockedByChapel || !this.done.has(river.blockedByChapel),
+          )
     this.kelpCells = new Set(
       (def.glassKelp ?? []).flatMap((kelp) =>
         Array.from(
@@ -2287,7 +2292,6 @@ export class PlumberRun implements ArcadeGameInstance {
     const row = Math.floor(y / TILE)
     for (const river of this.seaCurrents)
       if (
-        (!river.blockedByChapel || !this.done.has(river.blockedByChapel)) &&
         col >= river.from &&
         col <= river.to &&
         row >= river.top &&

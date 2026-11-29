@@ -20,7 +20,76 @@ export type ClientOnlyPage = {
 
 export const CLIENT_ONLY_PAGE_DIRS = ['pages/admin/'] as const
 
-export const CLIENT_ONLY_PAGES: readonly ClientOnlyPage[] = []
+export const CLIENT_ONLY_PAGES: readonly ClientOnlyPage[] = [
+  {
+    file: 'pages/play/game-of-captains.vue',
+    preview: 'game-of-captains',
+    title: 'Space Couch | Kind Robots',
+  },
+  {
+    file: 'pages/play/comet-city-academy.vue',
+    preview: 'comet-city-academy',
+    title: 'Prom of Doom | Capes & Tassels | Kind Robots',
+  },
+  {
+    file: 'pages/play/shifting-desks.vue',
+    preview: 'shifting-desks',
+    title: 'Downward Mobility',
+  },
+  {
+    file: 'pages/play/zuzu-gamebook.vue',
+    preview: 'zuzu-gamebook',
+    title: 'Zuzu: Koala Assassin · The Bell That Never Rang',
+  },
+  {
+    file: 'pages/play/save-the-plumber.vue',
+    preview: 'save-the-plumber',
+    title: 'Save the Plumber · Kind Robots Arcade',
+  },
+  {
+    file: 'pages/play/rainbow-bullet-hell-space-princess.vue',
+    preview: 'rainbow-bullet-hell-space-princess',
+    title: 'Rainbow Bullet Hell Space Princess · Work in progress',
+  },
+  {
+    file: 'pages/play/emperor-of-dust.vue',
+    preview: 'emperor-of-dust',
+    title: 'Emperor of Dust',
+  },
+  {
+    file: 'pages/play/crystal-street.vue',
+    preview: 'crystal-street',
+    title: 'Terrors on Crystal Street',
+  },
+  {
+    file: 'pages/play/zuzu-shifting-lands.vue',
+    preview: 'zuzu-shifting-lands',
+  },
+  { file: 'pages/play/monstrique.vue', preview: 'monstrique' },
+  { file: 'pages/play/zuzu-pinball.vue', preview: 'zuzu-pinball' },
+  {
+    file: 'pages/play/zuzu-ghost-trail.vue',
+    preview: 'zuzu-ghost-trail',
+    title: 'Zuzu · Ghost Trail',
+  },
+  {
+    file: 'pages/play/zuzu-showdown.vue',
+    preview: 'zuzu-showdown',
+    title: 'Zuzu Showdown',
+  },
+  { file: 'pages/play/slime-city.vue', preview: 'slime-city' },
+  {
+    file: 'pages/play/slime-city-pvp.vue',
+    preview: 'slime-city-pvp',
+    title: 'Slime City Duels | Kind Robots',
+  },
+  { file: 'pages/play/hybridizer.vue', preview: 'hybridizer' },
+  { file: 'pages/play/ecotone.vue', preview: 'ecotone', title: 'Ecotone' },
+  {
+    file: 'pages/play/sliding-tile-gallery.vue',
+    preview: 'sliding-tile-gallery',
+  },
+]
 
 export function clientOnlyPageFor(file: string): ClientOnlyPage | null {
   const path = file.replaceAll('\\', '/').replace(/^\.\//, '')

@@ -273,6 +273,55 @@ try {
           `${tag}: the board stays at least phone-sized`,
         )
 
+        if (width === 768) {
+          // Resize the live cabinet as Safari's browser chrome or iPad Split View would.
+          for (const viewport of [
+            { width: 810, height: 1016 },
+            { width: 834, height: 1050 },
+            { width: 600, height: 700 },
+            { width: 1024, height: 768 },
+            { width, height },
+          ]) {
+            await page.setViewportSize(viewport)
+            await wait(300)
+            const resized = await layout(page)
+            const label = `${viewport.width}x${viewport.height}`
+            assert.equal(
+              await page.locator('.cabinet-overlay--clear').count(),
+              1,
+              `${label}: clear-stage layout stays active`,
+            )
+            for (const control of resized.controls) {
+              assert.ok(
+                !overlaps(control, resized.canvas),
+                `${label}: ${control.name} stays clear after resizing`,
+              )
+              assert.ok(
+                control.left >= -1 &&
+                  control.right <= viewport.width + 1 &&
+                  control.top >= -1 &&
+                  control.bottom <= viewport.height + 1,
+                `${label}: ${control.name} fits after resizing`,
+              )
+            }
+            assert.ok(
+              resized.scrollWidth <= viewport.width,
+              `${label}: no horizontal scrolling`,
+            )
+            if (viewport.width === 810 || viewport.width === 834) {
+              assert.equal(
+                await page.locator('.cabinet-overlay--spectrum-deck').count(),
+                1,
+                `${label}: the portrait cabinet has one control deck`,
+              )
+              assert.ok(
+                resized.canvas.right - resized.canvas.left >= 490,
+                `${label}: board remains readable`,
+              )
+            }
+          }
+        }
+
         // Drag to aim (up and to the left), release to fire.
         const before = (await spectrum(page)).angle
         await touchStage(page, 'pointerdown', 160, 300)

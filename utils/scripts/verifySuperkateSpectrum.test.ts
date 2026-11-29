@@ -1288,6 +1288,7 @@ console.log(
   const { ARCADE_GAMES } = await import('../arcade/games')
   const meta = ARCADE_GAMES.find((game) => game.slug === 'superkate-spectrum')!
   assert.equal(meta.touchClearStage, true)
+  assert.equal(meta.touchClearMinShare, 0)
   const plan = (width: number, height: number, extra = {}) =>
     planTouchStage(
       {
@@ -1326,6 +1327,61 @@ console.log(
             box.top + box.height <= stage.top,
           `Spectrum controls stay off the board at ${width}x${height}`,
         )
+  }
+  // Browser chrome and Split View reduce the real safe-area height on tablets.
+  for (const [width, height] of [
+    [810, 1016],
+    [834, 1050],
+    [820, 1024],
+    [600, 700],
+    [540, 580],
+    [320, 568],
+  ] as const) {
+    const inset = 7
+    const area = {
+      left: inset,
+      top: inset,
+      width: width - inset * 2,
+      height: height - inset * 2,
+    }
+    const placed = plan(width, height, { ...spectrumTouch, area })
+    assert.ok(placed, `Spectrum never floats controls at ${width}x${height}`)
+    const { stage, cornerChips, pauseChip, clusters } = placed
+    const boxes = [
+      stage,
+      cornerChips,
+      pauseChip,
+      ...clusters.flatMap(({ dpad, buttons }) => [dpad, buttons]),
+    ]
+    for (const [index, box] of boxes.entries()) {
+      assert.ok(
+        box.left >= area.left &&
+          box.top >= area.top &&
+          box.left + box.width <= area.left + area.width + 0.01 &&
+          box.top + box.height <= area.top + area.height + 0.01,
+        `Spectrum box ${index} fits the safe area at ${width}x${height}`,
+      )
+      for (const other of boxes.slice(index + 1))
+        assert.ok(
+          box.left + box.width <= other.left + 0.01 ||
+            other.left + other.width <= box.left + 0.01 ||
+            box.top + box.height <= other.top + 0.01 ||
+            other.top + other.height <= box.top + 0.01,
+          `Spectrum boxes never overlap at ${width}x${height}`,
+        )
+    }
+    if (width >= 810) {
+      assert.equal(placed.kind, 'band')
+      assert.ok(stage.width >= 490, 'the tablet board remains large')
+      assert.ok(
+        cornerChips.top >= stage.top + stage.height &&
+          cornerChips.top === pauseChip.top &&
+          cornerChips.left >=
+            clusters[0]!.dpad.left + clusters[0]!.dpad.width &&
+          pauseChip.left + pauseChip.width <= clusters[0]!.buttons.left,
+        'tablet system chips occupy the middle of the control deck',
+      )
+    }
   }
   assert.equal(plan(390, 844, spectrumTouch)!.stage.width, 390)
   // Without the opt-in the upright tablet keeps its full-width stage (floating controls).

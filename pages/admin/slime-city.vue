@@ -39,6 +39,7 @@
               VS
             </button>
             <button
+              v-if="lab.journeyOpen"
               type="button"
               :class="{ active: activeMode === 'journey' }"
               data-testid="slime-journey-tab"
@@ -230,8 +231,8 @@
             <legend>RESET PROGRESS</legend>
             <template v-if="lab.canResetJourney">
               <label for="slime-reset-confirm">
-                Erase this device's guest journey: campaigns, Tower, decks,
-                endings and scrapbook. Type RESET to confirm.
+                Erase this device's guest progress: Tower, decks and saves. Type
+                RESET to confirm.
               </label>
               <input
                 id="slime-reset-confirm"
@@ -246,12 +247,11 @@
                 data-testid="slime-settings-reset-confirm"
                 @click="confirmReset"
               >
-                RESET JOURNEY
+                RESET PROGRESS
               </button>
             </template>
             <p v-else>
-              Signed-in journeys are saved to your account and are not reset
-              here.
+              Signed-in progress is saved to your account and is not reset here.
             </p>
             <p v-if="lab.resetMessage" role="status">{{ lab.resetMessage }}</p>
           </fieldset>
@@ -480,7 +480,7 @@
               >
             </button>
             <button
-              v-if="lab.deckFormat === 'solo'"
+              v-if="lab.journeyOpen && lab.deckFormat === 'solo'"
               type="button"
               class="sc-solo-back"
               data-testid="slime-solo-deck-back"

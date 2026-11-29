@@ -41,10 +41,24 @@ const REPAINT_ON_ADOPTION = new Set(['storybook-open'])
 // their rows and everyone's earned records are kept.
 // monstress-convention-ending-reckless: MONSTRIQUE retired its only losing
 // ending (no fail states, Silas 2026-11-28); earned records stay.
+// slime-city-*: JOURNEY is closed for now (Silas 2026-11-29 PT); its
+// achievements are shelved in catalog/main/slime-city.ts, not deleted.
 const DEACTIVATED_TRIGGER_CODES = [
   'butterfly-swarm',
   'first-prompt',
   'monstress-convention-ending-reckless',
+  'slime-city-chapter-won',
+  'slime-city-district-champion',
+  'slime-city-campaign-catgirls',
+  'slime-city-campaign-bloodfairies',
+  'slime-city-campaign-ironjaw',
+  'slime-city-campaign-riot',
+  'slime-city-campaign-undertow',
+  'slime-city-campaign-exchange',
+  'slime-city-conviction-triumph',
+  'slime-city-cunning-compromise',
+  'slime-city-all-crews',
+  'slime-city-city-finale',
 ] as const
 
 const RETIRED_TRIGGER_CODES = [

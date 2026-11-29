@@ -4,7 +4,11 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { createPinia, setActivePinia } from 'pinia'
 import { useSlimeCityStore } from '../../stores/slimeCity'
-import { achievementsForGame } from '../achievements/gameAchievements'
+import {
+  achievementCode,
+  achievementsForGame,
+} from '../achievements/gameAchievements'
+import { SLIME_CITY_JOURNEY_ACHIEVEMENTS } from '../achievements/catalog/main/slime-city'
 import {
   CAMPAIGN_ACHIEVEMENTS,
   campaignAchievements,
@@ -31,8 +35,19 @@ import {
 import { createCity, decideFinale, recordBout } from '../slimeCity/city'
 import type { TeamId } from '../slimeCity/prototypes'
 
-const catalog = new Set(achievementsForGame('slime-city').map((e) => e.code))
-assert.ok(catalog.size >= 12, 'Slime City carries at least 12 achievements.')
+const live = new Set(achievementsForGame('slime-city').map((e) => e.code))
+// JOURNEY is closed (Silas 2026-11-29 PT): its achievements are shelved, out
+// of the live catalog, and their rows deactivated with earned records kept.
+const shelved = new Set(SLIME_CITY_JOURNEY_ACHIEVEMENTS.map(achievementCode))
+assert.equal(shelved.size, 12, 'twelve JOURNEY achievements are shelved')
+assert.ok(
+  [...shelved].every((code) => !live.has(code)),
+  'no JOURNEY achievement is offered while JOURNEY is closed',
+)
+const seed = readFileSync('scripts/seed_achievements.ts', 'utf8')
+for (const code of shelved)
+  assert.ok(seed.includes(`'${code}',`), `${code} row is deactivated`)
+const catalog = new Set([...live, ...shelved])
 
 function win(
   save: CampaignSave,
@@ -292,4 +307,6 @@ assert.ok(
   'A Pinia plugin watches the Slime City and VS stores.',
 )
 
-console.log(`Slime City achievements passed: ${catalog.size} achievements.`)
+console.log(
+  `Slime City achievements passed: ${live.size} live, ${shelved.size} shelved with JOURNEY.`,
+)

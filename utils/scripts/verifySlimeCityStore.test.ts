@@ -13,6 +13,8 @@ import './verifySlimeCityAchievements.test'
 mock.timers.enable({ apis: ['setInterval'] })
 setActivePinia(createPinia())
 const lab = useSlimeCityStore()
+// JOURNEY is closed to players; these checks keep its shelved code working.
+lab.journeyOpen = true
 
 const preferences = new Map<string, string>()
 Object.defineProperty(globalThis, 'window', {

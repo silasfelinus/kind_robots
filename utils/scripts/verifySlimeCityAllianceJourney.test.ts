@@ -257,6 +257,8 @@ const { createPinia, setActivePinia } = await import('pinia')
 const { useSlimeCityStore } = await import('../../stores/slimeCity')
 setActivePinia(createPinia())
 const lab = useSlimeCityStore()
+// JOURNEY is closed to players; these checks keep its shelved code working.
+lab.journeyOpen = true
 lab.chooseTeam('riot')
 lab.showCampaign()
 lab.setJourneyFormat('alliance')

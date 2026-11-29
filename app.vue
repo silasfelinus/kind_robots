@@ -238,6 +238,7 @@ import {
   findSharePreview,
   sharePreviewImageUrl,
 } from '@/utils/sharePreview'
+import { gameLinkPreviewMeta } from '@/utils/gameLinkPreview'
 
 const pageStore = usePageStore()
 
@@ -496,6 +497,41 @@ useSeoMeta({
   twitterImage: () => shareImage.value,
   twitterImageAlt: () => shareTitle.value,
 })
+
+/*
+ * Browser-only pages (utils/clientOnlyPages.ts) never run their own
+ * useSeoMeta on the server, so their share card and tab title come from the
+ * route meta that modules/clientOnlyPages.ts attaches: the same
+ * gameLinkPreviewMeta the page sets once it mounts.
+ */
+const appBaseUrl = String(useRuntimeConfig().public.appBaseUrl ?? '')
+const clientOnlyPreview = computed(() => {
+  const key = route.meta.ssrLinkPreview
+  return typeof key === 'string' ? gameLinkPreviewMeta(key, appBaseUrl) : null
+})
+useHead(
+  computed(() => {
+    const preview = clientOnlyPreview.value
+    const title =
+      typeof route.meta.ssrTitle === 'string'
+        ? route.meta.ssrTitle
+        : preview?.title
+    if (!preview) return title ? { title } : {}
+    return {
+      title,
+      meta: [
+        { name: 'description', content: preview.description },
+        { property: 'og:title', content: preview.ogTitle },
+        { property: 'og:description', content: preview.ogDescription },
+        { property: 'og:url', content: preview.ogUrl },
+        { property: 'og:image', content: preview.ogImage },
+        { name: 'twitter:title', content: preview.twitterTitle },
+        { name: 'twitter:description', content: preview.twitterDescription },
+        { name: 'twitter:image', content: preview.twitterImage },
+      ],
+    }
+  }),
+)
 
 onMounted(async () => {
   stopLayoutViewport = watchLayoutViewportWidth(window)

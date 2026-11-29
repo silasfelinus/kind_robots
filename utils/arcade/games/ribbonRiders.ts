@@ -127,6 +127,9 @@ import {
   type TrialRecords,
   TRIAL_LIMIT,
   GHOST_INTERVAL,
+  MEDALS,
+  medalMask,
+  type ArenaMedals,
 } from '../ribbonRiders/festival'
 import {
   horseSprite,
@@ -219,6 +222,7 @@ type MenuKind =
   | 'versusResult'
   | 'trial'
   | 'trialResult'
+  | 'medals'
 type TitleChoice =
   | 'continue'
   | 'new'
@@ -228,6 +232,7 @@ type TitleChoice =
   | 'versus'
   | 'marathon'
   | 'trial'
+  | 'medals'
 type Menu = { kind: MenuKind; cursor: number; ticks: number; note: string }
 type Glowbug = { x: number; y: number; vx: number; vy: number }
 
@@ -504,6 +509,8 @@ class RibbonRiders implements ArcadeGameInstance {
   private menu: Menu | null = null
   private titleChoices: TitleChoice[] = []
   private trials: TrialRecords = {}
+  private medals: ArenaMedals = {}
+  private brakedThisRound = false
   private trialArena = 0
   private trialPath: number[] = []
   private trialResult = ''
@@ -561,6 +568,7 @@ class RibbonRiders implements ArcadeGameInstance {
     if (stored) {
       this.savePoint = stored
       this.trials = stored.trials ?? {}
+      this.medals = stored.medals ?? {}
       this.champion = stored.champion
       this.goldenBows = readGoldenBows(stored.goldenBows)
       this.trueChampion = stored.trueChampion === true
@@ -870,6 +878,7 @@ class RibbonRiders implements ArcadeGameInstance {
     this.arches = []
     this.bugs = []
     this.wrappedCount = 0
+    this.brakedThisRound = false
     this.kidWrapped = false
     this.timeLeft = 0
     this.marshal = null
@@ -1155,6 +1164,7 @@ class RibbonRiders implements ArcadeGameInstance {
     }
     const beat = this.beat
     this.roundTicks++
+    this.brakedThisRound ||= this.riders.some((r) => r.alive && r.braking)
     this.expireRibbons()
     if (this.beat !== beat) this.onBeat()
 
@@ -2219,6 +2229,18 @@ class RibbonRiders implements ArcadeGameInstance {
     this.addScore(bonus, W / 2, ARENA_Y + 100)
     this.cleared.add(a.id)
     const lines = [`TICKETS +${won}`]
+    if (!this.demo && this.mode === 'festival') {
+      const crew = this.crewSize()
+      const mask = medalMask(crew > 0 && this.wrappedCount >= crew && !this.kidWrapped, this.riders.reduce((sum, r) => sum + r.whiskers, 0), this.brakedThisRound)
+      const previous = this.medals[a.id] ?? 0
+      const earned = mask & ~previous
+      if (earned) {
+        this.medals = { ...this.medals, [a.id]: previous | mask }
+        if (this.savePoint) this.savePoint = { ...this.savePoint, medals: this.medals }
+        if (this.offer) this.offer = { ...this.offer, medals: this.medals }
+        lines.push(`MEDALS +${MEDALS.filter((m) => earned & m.bit).length}`)
+      }
+    }
     if (underPar) lines.push('UNDER PAR +2')
     if (kind) lines.push('KIND RIDER +1')
     const fair = this.fairground
@@ -2297,6 +2319,7 @@ class RibbonRiders implements ArcadeGameInstance {
     this.savePoint = {
       v: 1,
       ...(Object.keys(this.trials).length ? { trials: this.trials } : {}),
+      ...(Object.keys(this.medals).length ? { medals: this.medals } : {}),
       fair: this.fair,
       score: Math.min(5_000_000, this.score),
       lives: Math.min(MAX_LIVES, Math.max(1, this.lives)),
@@ -2339,7 +2362,7 @@ class RibbonRiders implements ArcadeGameInstance {
     if (this.champion) this.titleChoices.splice(-1, 0, 'encore')
     if (hasAllGoldenBows(this.goldenBows))
       this.titleChoices.splice(-1, 0, 'spool')
-    this.titleChoices.splice(-1, 0, 'versus', 'marathon', 'trial')
+    this.titleChoices.splice(-1, 0, 'versus', 'marathon', 'trial', 'medals')
     this.openMenu('title')
     this.banner = null
   }
@@ -2368,6 +2391,13 @@ class RibbonRiders implements ArcadeGameInstance {
       if (p.up || p.left) step(-1, size)
       if (p.down || p.right) step(1, size)
       if (go) this.chooseTitle(this.titleChoices[m.cursor]!)
+      return
+    }
+    if (m.kind === 'medals') {
+      if (p.b || go) return this.openTitle()
+      const count = hasAllGoldenBows(this.goldenBows) ? FAIRGROUNDS.length : SECRET_FAIR_INDEX
+      if (p.left || p.up) step(-1, count)
+      if (p.right || p.down) step(1, count)
       return
     }
     if (m.kind === 'trialResult') {
@@ -2445,6 +2475,7 @@ class RibbonRiders implements ArcadeGameInstance {
       this.openMenu('versus')
       return
     }
+    if (choice === 'medals') return this.openMenu('medals')
     if (choice === 'trial') return this.openMenu('trial')
     if (choice === 'marathon') return this.startMarathon()
     if (choice === 'midway') {
@@ -3501,6 +3532,7 @@ class RibbonRiders implements ArcadeGameInstance {
   private renderMenu(g: CanvasRenderingContext2D) {
     const m = this.menu!
     if (m.kind === 'title') return this.renderTitle(g, m)
+    if (m.kind === 'medals') return this.renderMedals(g, m)
     if (m.kind === 'board') return this.renderBoard(g, m)
     if (m.kind === 'credits') return this.renderCredits(g)
     if (m.kind === 'versus') return this.renderDuelMenu(g, m)
@@ -3508,6 +3540,33 @@ class RibbonRiders implements ArcadeGameInstance {
     if (m.kind === 'trial' || m.kind === 'trialResult')
       return this.renderTrialMenu(g, m)
     this.renderShop(g, m)
+  }
+
+  private renderMedals(g: CanvasRenderingContext2D, m: Menu) {
+    const fair = FAIRGROUNDS[m.cursor]!
+    this.backdrop(g, fair.sky)
+    const line = (text: string, x: number, y: number, color: string, align: 'left' | 'center' = 'left') =>
+      drawText(g, text, x, y, { align, color, outline: INK })
+    const total = Object.values(this.medals).reduce((sum, mask) => sum + MEDALS.filter((medal) => mask & medal.bit).length, 0)
+    line(`MEDAL BOARD  ${total} EARNED`, W / 2, 27, RAMPS.gold[4], 'center')
+    line(fair.name, W / 2, 43, RAMPS.teal[4], 'center')
+    fair.arenas.forEach((arena, i) => {
+      const y = 62 + i * 22
+      const mask = this.medals[arena.id] ?? 0
+      hudPanel(g, 8, y - 4, W - 16, 20)
+      line(arena.name, 14, y + 2, RAMPS.cream[4])
+      MEDALS.forEach((medal, n) => {
+        const x = W - 64 + n * 19
+        const earned = !!(mask & medal.bit)
+        shadedOrb(g, x, y + 5, 6, earned ? RAMPS.gold : RAMPS.steel)
+        line(['W', 'S', 'B'][n]!, x, y + 2, earned ? '#ffffff' : RAMPS.steel[2], 'center')
+      })
+    })
+    MEDALS.forEach((medal, i) => {
+      line(`${['W', 'S', 'B'][i]}: ${medal.name}`, 12, 204 + i * 23, RAMPS.gold[3])
+      line(medal.hint.toUpperCase(), 12, 214 + i * 23, RAMPS.cream[3])
+    })
+    line('LEFT/RIGHT: FAIRS  A/B: BACK', W / 2, H - 20, RAMPS.teal[3], 'center')
   }
 
   private renderTrialGhost(g: CanvasRenderingContext2D) {
@@ -3729,7 +3788,7 @@ class RibbonRiders implements ArcadeGameInstance {
       g,
       bikeArt(SEAT_COLOURS[0]!).up[1]![(this.tick >> 3) % 4]!,
       W / 2,
-      100,
+      83,
     )
     const labels: Record<TitleChoice, string> = {
       continue: this.offer
@@ -3740,13 +3799,14 @@ class RibbonRiders implements ArcadeGameInstance {
       midway: 'THE MIDWAY (PRACTICE)',
       marathon: 'MIDNIGHT MARATHON (RANKED)',
       trial: 'TAG LAP TIME TRIAL',
+      medals: 'MEDAL BOARD',
       versus: 'RIBBON DUEL (VERSUS)',
       spool: 'THE RAINBOW SPOOL (SECRET)',
     }
     this.titleChoices.forEach((c, k) => {
-      const y = 100 + k * 16
+      const y = 100 + k * 14
       const on = k === m.cursor
-      hudPanel(g, 30, y - 5, W - 60, 18, on ? RAMPS.gold : undefined)
+      hudPanel(g, 30, y - 4, W - 60, 14, on ? RAMPS.gold : undefined)
       drawText(g, labels[c], W / 2, y, {
         align: 'center',
         color: on ? '#ffffff' : RAMPS.cream[3],

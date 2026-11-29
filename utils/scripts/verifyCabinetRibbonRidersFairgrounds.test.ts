@@ -31,6 +31,8 @@ import {
   buy,
   newKit,
   readFestivalSave,
+  medalMask,
+  readArenaMedals,
   shopBlock,
   type FestivalSave,
 } from '../arcade/ribbonRiders/festival'
@@ -60,6 +62,7 @@ type Bike = {
   arch: number
   laid: number
   wraps: number
+  whiskers: number
 }
 type Menu = { kind: string; cursor: number; ticks: number; note: string }
 type Inner = {
@@ -92,6 +95,8 @@ type Inner = {
   cleared: Set<string>
   timeLeft: number
   wrappedCount: number
+  brakedThisRound: boolean
+  clearEvent(a: FairArena): void
   kidWrapped: boolean
   bugs: Array<{ x: number; y: number; vx: number; vy: number }>
   arches: number[][]
@@ -679,6 +684,7 @@ let kept: FestivalSave
     'versus',
     'marathon',
     'trial',
+    'medals',
     'midway',
   ])
   press(g, 'a')
@@ -793,6 +799,7 @@ let kept: FestivalSave
     'versus',
     'marathon',
     'trial',
+    'medals',
     'midway',
   ])
   assert.deepEqual(g.save, kept, 'untouched until the rider chooses')
@@ -899,4 +906,27 @@ console.log('ribbon riders fairgrounds: ok')
   g.bikes[0]!.arch = g.arches.length
   g.checkRoundOver()
   assert.equal(g.save?.trials?.[a.id]?.ticks, 60)
+}
+
+// Arena mastery awards are cumulative lifetime trophies, not campaign currency.
+{
+  assert.equal(medalMask(true, 10, false), 7)
+  assert.equal(medalMask(false, 9, true), 0)
+  const g = game()
+  g.openFairground(0)
+  const arena = FAIRGROUNDS[0]!.arenas.find((a) => a.crew.some((kind) => kind !== 'lanternKid'))!
+  g.playArena(arena)
+  g.bikes[0]!.whiskers = 10
+  g.clearEvent(arena)
+  assert.equal(g.save?.medals?.[arena.id], 6)
+  g.playArena(arena)
+  g.wrappedCount = g.bikes.filter((b) => b.seat < 0 && b.kind !== 'lanternKid').length
+  g.brakedThisRound = true
+  g.clearEvent(arena)
+  assert.equal(g.save?.medals?.[arena.id], 7)
+  assert.deepEqual(readArenaMedals({ [arena.id]: 7, bogus: 7 }), { [arena.id]: 7 })
+  assert.deepEqual(readArenaMedals({ [arena.id]: 8 }), {})
+  const resumed = game({ resume: g.save, select: true })
+  assert.equal(resumed.save?.medals?.[arena.id], 7)
+  assert.ok(resumed.titleChoices.includes('medals'))
 }

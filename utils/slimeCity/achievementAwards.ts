@@ -11,7 +11,7 @@ import {
   type CampaignSave,
 } from './campaign'
 import type { CityState } from './city'
-import { CLASH_MAX_LEVEL, type ClashState } from './clash'
+import { CLASH_MAX_LEVEL, clashBossMax, type ClashState } from './clash'
 import type { TeamId } from './prototypes'
 import type { PvpSnapshot } from './pvp'
 
@@ -67,15 +67,45 @@ export function towerAchievements(
   return codes
 }
 
+/** Boss life at or under this, in a win, earns By a Thread. */
+export const LAST_BREATH_LIFE = 5
+/** Different cards at their third form in one Clash for Evolution Lab. */
+export const TRIPLE_THREAT_CARDS = 3
+/** Meat packs opened for Pack Rat. */
+export const PACK_RAT_PACKS = 10
+
 /** Any finished Clash against the CPU, from the player's seat. */
 export function clashAchievements(
-  state: Pick<ClashState, 'victor' | 'levels'>,
+  state: Pick<ClashState, 'victor' | 'levels'> &
+    Partial<Pick<ClashState, 'boss' | 'bossMax' | 'powersUsed'>>,
 ): string[] {
   const codes: string[] = []
-  if (state.victor === 'player') codes.push('slime-city-first-clash-win')
+  const won = state.victor === 'player'
+  if (won) codes.push('slime-city-first-clash-win')
   const levels = Object.values(state.levels?.player ?? {})
-  if (levels.some((level) => level >= CLASH_MAX_LEVEL))
-    codes.push('slime-city-third-form')
+  const topForms = levels.filter((level) => level >= CLASH_MAX_LEVEL).length
+  if (topForms) codes.push('slime-city-third-form')
+  if (topForms >= TRIPLE_THREAT_CARDS) codes.push('slime-city-triple-threat')
+  if (!won) return codes
+  if (state.powersUsed?.player?.length) codes.push('slime-city-power-play')
+  const life = state.boss?.player
+  if (typeof life === 'number') {
+    const max = state.bossMax?.player ?? clashBossMax('player')
+    if (life >= max) codes.push('slime-city-untouchable')
+    else if (life <= LAST_BREATH_LIFE) codes.push('slime-city-last-breath')
+  }
+  return codes
+}
+
+/** A Meat pack was bought: the tenth earns Pack Rat. */
+export function packAchievements(before: unknown, after: unknown): string[] {
+  const opened = (progress: unknown) => {
+    const count = (progress as { opened?: unknown } | null)?.opened
+    return typeof count === 'number' ? count : 0
+  }
+  const codes = ['slime-city-first-pack']
+  if (opened(before) < PACK_RAT_PACKS && opened(after) >= PACK_RAT_PACKS)
+    codes.push('slime-city-pack-rat')
   return codes
 }
 

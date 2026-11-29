@@ -14,6 +14,7 @@ import {
   campaignAchievements,
   cityAchievements,
   clashAchievements,
+  packAchievements,
   pvpAchievements,
   towerAchievements,
 } from '../slimeCity/achievementAwards'
@@ -160,6 +161,103 @@ assert.deepEqual(
   'Only the player’s own cards count.',
 )
 
+// Silas, 2026-11-29 PT: five new Clash and pack achievements replace the
+// shelved JOURNEY ones. Each reads the finished board.
+const board = {
+  levels: { player: {}, enemy: {} },
+  boss: { player: 20, enemy: 0 },
+}
+assert.deepEqual(clashAchievements({ ...board, victor: 'player' }), [
+  'slime-city-first-clash-win',
+])
+assert.deepEqual(
+  clashAchievements({
+    ...board,
+    victor: 'player',
+    powersUsed: { player: ['catgirls'], enemy: [] },
+  }),
+  ['slime-city-first-clash-win', 'slime-city-power-play'],
+)
+assert.deepEqual(
+  clashAchievements({
+    ...board,
+    victor: 'enemy',
+    powersUsed: { player: ['catgirls'], enemy: [] },
+  }),
+  [],
+  'Crew Power needs the win.',
+)
+assert.deepEqual(
+  clashAchievements({
+    ...board,
+    victor: 'player',
+    boss: { player: 40, enemy: 0 },
+  }),
+  ['slime-city-first-clash-win', 'slime-city-untouchable'],
+)
+assert.deepEqual(
+  clashAchievements({
+    ...board,
+    victor: 'player',
+    boss: { player: 30, enemy: 0 },
+    bossMax: { player: 30, enemy: 40 },
+  }),
+  ['slime-city-first-clash-win', 'slime-city-untouchable'],
+  'Full life follows the bout terms’ boss cap.',
+)
+assert.deepEqual(
+  clashAchievements({
+    ...board,
+    victor: 'player',
+    boss: { player: 5, enemy: 0 },
+  }),
+  ['slime-city-first-clash-win', 'slime-city-last-breath'],
+)
+assert.deepEqual(
+  clashAchievements({
+    ...board,
+    victor: 'player',
+    boss: { player: 6, enemy: 0 },
+  }),
+  ['slime-city-first-clash-win'],
+)
+assert.deepEqual(
+  clashAchievements({
+    ...board,
+    victor: 'enemy',
+    boss: { player: 0, enemy: 3 },
+  }),
+  [],
+  'A loss is never By a Thread.',
+)
+assert.deepEqual(
+  clashAchievements({
+    ...board,
+    victor: 'enemy',
+    levels: { player: { a: 3, b: 3, c: 3 }, enemy: {} },
+  }),
+  ['slime-city-third-form', 'slime-city-triple-threat'],
+  'Evolution Lab counts in a loss too, like the third form.',
+)
+assert.deepEqual(
+  clashAchievements({
+    ...board,
+    victor: 'enemy',
+    levels: { player: { a: 3, b: 3, c: 2 }, enemy: { d: 3 } },
+  }),
+  ['slime-city-third-form'],
+)
+assert.deepEqual(packAchievements({ opened: 8 }, { opened: 9 }), [
+  'slime-city-first-pack',
+])
+assert.deepEqual(packAchievements({ opened: 9 }, { opened: 10 }), [
+  'slime-city-first-pack',
+  'slime-city-pack-rat',
+])
+assert.deepEqual(packAchievements({ opened: 10 }, { opened: 11 }), [
+  'slime-city-first-pack',
+])
+
 // The city: a district champion, then the Grand Pit's final call.
 const city = createCity()
 assert.deepEqual(
@@ -207,6 +305,11 @@ const awarded = new Set([
   'slime-city-pvp-win',
   'slime-city-first-pack',
   'slime-city-alliance-builder',
+  'slime-city-power-play',
+  'slime-city-last-breath',
+  'slime-city-untouchable',
+  'slime-city-triple-threat',
+  'slime-city-pack-rat',
 ])
 assert.deepEqual([...awarded].sort(), [...catalog].sort())
 
@@ -281,6 +384,15 @@ assert.deepEqual(
 assert.deepEqual(
   actionAchievements('purchasePack', [], quiet, { ...quiet, progress: {} }),
   ['slime-city-first-pack'],
+)
+assert.deepEqual(
+  actionAchievements(
+    'purchasePack',
+    [],
+    { ...quiet, progress: { opened: 9 } },
+    { ...quiet, progress: { opened: 10 } },
+  ),
+  ['slime-city-first-pack', 'slime-city-pack-rat'],
 )
 assert.deepEqual(
   actionAchievements('purchasePack', [], quiet, {

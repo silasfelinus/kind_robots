@@ -9,6 +9,7 @@ import {
   campaignAchievements,
   cityAchievements,
   clashAchievements,
+  packAchievements,
   towerAchievements,
 } from './achievementAwards'
 import type { TowerRun } from './allianceTower'
@@ -87,7 +88,7 @@ export function actionAchievements(
 ): string[] {
   const codes: string[] = []
   if (name === 'settleClash' && !before.clashResult && now.clashResult) {
-    const state = args[1] as Pick<ClashState, 'victor' | 'levels'> | undefined
+    const state = args[1] as ClashState | undefined
     if (state) codes.push(...clashAchievements(state))
   }
   if (BOUT_ACTIONS.has(name)) {
@@ -105,7 +106,7 @@ export function actionAchievements(
     now.progress !== before.progress &&
     !now.progressError
   )
-    codes.push('slime-city-first-pack')
+    codes.push(...packAchievements(before.progress, now.progress))
   if (
     DECK_ACTIONS.has(name) &&
     now.playAlliance !== before.playAlliance &&

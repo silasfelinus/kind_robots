@@ -219,7 +219,8 @@ const badgeStrip = readFileSync(
 assert.match(badgeStrip, /row\?\.imagePath/)
 assert.match(badgeStrip, /row\?\.artImageId/)
 assert.match(badgeStrip, /props\.artFallbacks\?\.\[entry\.code\]/)
-assert.equal((splash.match(/'slime-city-[^']+':/g) ?? []).length, 19)
+// Art fallbacks: the 12 live achievements and the 12 shelved with JOURNEY.
+assert.equal((splash.match(/'slime-city-[^']+':/g) ?? []).length, 24)
 assert.match(splash, /data-testid="slime-splash-scrapbook"/)
 assert.match(splash, /lab\.endingsOpen = true/)
 assert.match(splash, /prefers-reduced-motion: reduce/)

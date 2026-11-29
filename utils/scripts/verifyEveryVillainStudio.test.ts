@@ -55,7 +55,9 @@ for (const stage of techLairs) {
     const battle = trainingState(41, stage, { lead })
     const script = stage.script!
     latchScenes(battle, script, stage)
-    assert.ok(finishScene(battle, pendingScriptScene(battle, script)!, [], perspective))
+    assert.ok(
+      finishScene(battle, pendingScriptScene(battle, script)!, [], perspective),
+    )
     const active = createSave({
       slot: 'auto',
       perspective,

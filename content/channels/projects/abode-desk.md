@@ -6,7 +6,7 @@ label: Abode Requests
 title: Bespoke Abode Request Desk
 subtitle: Ask for new pieces, styles and features
 description: Request new Bespoke Abode items, room styles and features; each request lands on the roadmap.
-summary: Request Bespoke Abode items and features.
+summary: Request new Abode items and features.
 icon: kind-icon:home
 image: /bespoke-abode/items/kawaii-bunny-armchair.webp
 route: /abode-desk

@@ -463,8 +463,20 @@ function alternatives(base: Challenge): Challenge[] {
     case 'plays':
       return [
         base,
-        variant('veterans', 'Veteran Crew', 'Play 10 level-three cards.', 10, 'levelThreePlays'),
-        variant('elite', 'Elite Brigade', 'Play 15 level-three cards.', 15, 'levelThreePlays'),
+        variant(
+          'veterans',
+          'Veteran Crew',
+          'Play 10 level-three cards.',
+          10,
+          'levelThreePlays',
+        ),
+        variant(
+          'elite',
+          'Elite Brigade',
+          'Play 15 level-three cards.',
+          15,
+          'levelThreePlays',
+        ),
       ]
     case 'factionWins':
     case 'allianceWins':
@@ -486,9 +498,21 @@ function alternatives(base: Challenge): Challenge[] {
     case 'crews':
       return [
         base,
-        variant('more-crews', 'Around the City', `Fight using ${daily ? 4 : 6} different factions.`, daily ? 4 : 6),
+        variant(
+          'more-crews',
+          'Around the City',
+          `Fight using ${daily ? 4 : 6} different factions.`,
+          daily ? 4 : 6,
+        ),
         ...TEAMS.map((team) =>
-          variant(team.id, 'Crew Loyalty', `Finish ${daily ? 3 : 15} matches leading ${team.name}.`, daily ? 3 : 15, 'battles', team.id),
+          variant(
+            team.id,
+            'Crew Loyalty',
+            `Finish ${daily ? 3 : 15} matches leading ${team.name}.`,
+            daily ? 3 : 15,
+            'battles',
+            team.id,
+          ),
         ),
       ]
     default:
@@ -500,16 +524,25 @@ export const ROTATING_CHALLENGES = CHALLENGE_POOLS.flat()
 function challengeById(id: string): Challenge | undefined {
   return ROTATING_CHALLENGES.find((quest) => quest.id === id)
 }
-function freshSlot(pool: Challenge[], key: string, previous?: string): ChallengeSlot {
+function freshSlot(
+  pool: Challenge[],
+  key: string,
+  previous?: string,
+): ChallengeSlot {
   const choices = pool.filter((quest) => quest.id !== previous)
   // Deterministic in a Pacific window, independent of refreshes and devices.
   let hash = 2166136261
   for (const char of key + ':' + pool[0]!.id)
     hash = Math.imul(hash ^ char.charCodeAt(0), 16777619)
-  const selected = (choices.length ? choices : pool)[(hash >>> 0) % (choices.length || pool.length)]!
+  const selected = (choices.length ? choices : pool)[
+    (hash >>> 0) % (choices.length || pool.length)
+  ]!
   return { id: selected.id, value: 0, crews: [] }
 }
-function legacySlots(win: ChallengeWindow, period: ChallengePeriod): ChallengeSlot[] {
+function legacySlots(
+  win: ChallengeWindow,
+  period: ChallengePeriod,
+): ChallengeSlot[] {
   return CHALLENGES.filter((quest) => quest.period === period).map((quest) => ({
     id: quest.id,
     value: Math.min(quest.target, challengeValue(win, quest.metric)),
@@ -624,8 +657,11 @@ function window(
   previous?: ChallengeWindow,
 ): ChallengeWindow {
   const key = pacificPeriod(date, period)
-  const oldSlots = previous?.slots ?? (previous ? legacySlots(previous, period) : [])
-  const slots = CHALLENGE_POOLS.filter((pool) => pool[0]!.period === period).map((pool) => {
+  const oldSlots =
+    previous?.slots ?? (previous ? legacySlots(previous, period) : [])
+  const slots = CHALLENGE_POOLS.filter(
+    (pool) => pool[0]!.period === period,
+  ).map((pool) => {
     const old = oldSlots.find((slot) => challengeTheme(slot.id) === pool[0]!.id)
     if (
       old &&
@@ -693,9 +729,14 @@ export function refreshPeriods(
     return progress
   return {
     ...progress,
-    daily: progress.daily.key === daily ? progress.daily : window(now, 'daily', progress.daily),
+    daily:
+      progress.daily.key === daily
+        ? progress.daily
+        : window(now, 'daily', progress.daily),
     weekly:
-      progress.weekly.key === weekly ? progress.weekly : window(now, 'weekly', progress.weekly),
+      progress.weekly.key === weekly
+        ? progress.weekly
+        : window(now, 'weekly', progress.weekly),
   }
 }
 export function levelFor(earned: number): number {
@@ -761,13 +802,15 @@ export function currentChallenges(progress: Progression, now = new Date()) {
       if (!c) return []
       const claimed = win.claimed.includes(c.id)
       const cancelled = win.cancelled.includes(c.id)
-      return [{
-        ...c,
-        value: claimed ? c.target : Math.min(slot.value, c.target),
-        ready: slot.value >= c.target && !claimed && !cancelled,
-        claimed,
-        cancelled,
-      }]
+      return [
+        {
+          ...c,
+          value: claimed ? c.target : Math.min(slot.value, c.target),
+          ready: slot.value >= c.target && !claimed && !cancelled,
+          claimed,
+          cancelled,
+        },
+      ]
     }),
   )
 }
@@ -887,7 +930,9 @@ export function recordChallengeBattle(
   const delta = {
     battles: 1,
     wins: Number(victory),
-    blackoutWins: Number(victory && (outcome.mode === 'blackout' || outcome.mode === 'clash')),
+    blackoutWins: Number(
+      victory && (outcome.mode === 'blackout' || outcome.mode === 'clash'),
+    ),
     factionWins: Number(victory && outcome.format === 'solo'),
     allianceWins: Number(victory && outcome.format === 'alliance'),
     creatures,
@@ -896,12 +941,19 @@ export function recordChallengeBattle(
   }
   const slots = win.slots.map((slot) => {
     const quest = challengeById(slot.id)
-    if (!quest || win.claimed.includes(slot.id) || win.cancelled.includes(slot.id) ||
-      (quest.team && quest.team !== outcome.teamId)) return slot
-    const crews = quest.metric === 'crews'
-      ? [...new Set([...slot.crews, outcome.teamId])]
-      : slot.crews
-    const value = quest.metric === 'crews' ? crews.length : slot.value + delta[quest.metric]
+    if (
+      !quest ||
+      win.claimed.includes(slot.id) ||
+      win.cancelled.includes(slot.id) ||
+      (quest.team && quest.team !== outcome.teamId)
+    )
+      return slot
+    const crews =
+      quest.metric === 'crews'
+        ? [...new Set([...slot.crews, outcome.teamId])]
+        : slot.crews
+    const value =
+      quest.metric === 'crews' ? crews.length : slot.value + delta[quest.metric]
     return { ...slot, crews, value: Math.min(quest.target, value) }
   })
   return {
@@ -1043,7 +1095,12 @@ export function claimChallenge(
   const state = refreshPeriods(original, now)
   const win = state[c.period]
   const slot = win.slots.find((item) => item.id === id)
-  if (!slot || win.claimed.includes(id) || win.cancelled.includes(id) || slot.value < c.target)
+  if (
+    !slot ||
+    win.claimed.includes(id) ||
+    win.cancelled.includes(id) ||
+    slot.value < c.target
+  )
     return original
   return {
     ...state,
@@ -1063,7 +1120,11 @@ export function cancelChallenge(
   if (!c) return original
   const state = refreshPeriods(original, now)
   const win = state[c.period]
-  if (!win.slots.some((slot) => slot.id === id) || win.claimed.includes(id) || win.cancelled.includes(id))
+  if (
+    !win.slots.some((slot) => slot.id === id) ||
+    win.claimed.includes(id) ||
+    win.cancelled.includes(id)
+  )
     return original
   return {
     ...state,
@@ -1321,23 +1382,40 @@ export function restoreProgression(
       claimed: [],
     }
     const old = Array.isArray(w.slots) ? w.slots : legacySlots(clean, period)
-    clean.slots = CHALLENGE_POOLS.filter((pool) => pool[0]!.period === period).map((pool) => {
-      const slot = old.find((item) => item && pool.some((quest) => quest.id === item.id))
+    clean.slots = CHALLENGE_POOLS.filter(
+      (pool) => pool[0]!.period === period,
+    ).map((pool) => {
+      const slot = old.find(
+        (item) => item && pool.some((quest) => quest.id === item.id),
+      )
       if (!slot) return freshSlot(pool, w.key)
       const quest = challengeById(slot.id)!
       const crews = Array.isArray(slot.crews)
-        ? [...new Set(slot.crews.filter((id) => TEAMS.some((team) => team.id === id)))]
+        ? [
+            ...new Set(
+              slot.crews.filter((id) => TEAMS.some((team) => team.id === id)),
+            ),
+          ]
         : []
       return {
         id: slot.id,
         crews,
-        value: Math.min(quest.target, quest.metric === 'crews' ? crews.length : n(slot.value)),
+        value: Math.min(
+          quest.target,
+          quest.metric === 'crews' ? crews.length : n(slot.value),
+        ),
       }
     })
     const active = new Set(clean.slots.map((slot) => slot.id))
     clean.claimed = [...new Set(w.claimed.filter((id) => active.has(id)))]
     clean.cancelled = Array.isArray(w.cancelled)
-      ? [...new Set(w.cancelled.filter((id) => active.has(id) && !clean.claimed.includes(id)))]
+      ? [
+          ...new Set(
+            w.cancelled.filter(
+              (id) => active.has(id) && !clean.claimed.includes(id),
+            ),
+          ),
+        ]
       : []
     return clean
   }

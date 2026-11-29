@@ -12,8 +12,9 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 400, message: 'Invalid challenge id.' })
   if (body.action !== undefined && body.action !== 'cancel')
     throw createError({ statusCode: 400, message: 'Invalid challenge action.' })
-  const data = body.action === 'cancel'
-    ? await cancelSlimeCityChallenge(auth.user.id, body.id)
-    : await claimSlimeCityChallenge(auth.user.id, body.id)
+  const data =
+    body.action === 'cancel'
+      ? await cancelSlimeCityChallenge(auth.user.id, body.id)
+      : await claimSlimeCityChallenge(auth.user.id, body.id)
   return { success: true, data }
 })

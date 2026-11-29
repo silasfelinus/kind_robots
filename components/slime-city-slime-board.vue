@@ -136,7 +136,13 @@
           :style="{ '--sb-hue': tileHue(quest.id) }"
           :data-testid="'slime-bounty-' + quest.id"
           :data-state="
-            quest.claimed ? 'claimed' : quest.cancelled ? 'cancelled' : quest.ready ? 'ready' : 'progress'
+            quest.claimed
+              ? 'claimed'
+              : quest.cancelled
+                ? 'cancelled'
+                : quest.ready
+                  ? 'ready'
+                  : 'progress'
           "
         >
           <div class="sb-icon">
@@ -146,7 +152,11 @@
               :fallback="quest.title.slice(0, 1)"
               compact
             />
-            <span v-if="quest.claimed || quest.cancelled" class="sb-stamp" aria-hidden="true">
+            <span
+              v-if="quest.claimed || quest.cancelled"
+              class="sb-stamp"
+              aria-hidden="true"
+            >
               {{ quest.claimed ? 'PAID' : 'DROPPED' }}
             </span>
             <button
@@ -154,7 +164,9 @@
               type="button"
               class="sb-drop"
               :disabled="lab.progressBusy || !lab.progressLoaded"
-              :aria-label="'Cancel ' + quest.title + ' (replacement at next reset)'"
+              :aria-label="
+                'Cancel ' + quest.title + ' (replacement at next reset)'
+              "
               :data-testid="'slime-cancel-' + quest.id"
               @click="dropQuest(quest.id)"
             >
@@ -500,7 +512,8 @@ const visibleQuests = computed(() =>
     .sort(
       (a, b) =>
         Number(b.quest.ready) - Number(a.quest.ready) ||
-        Number(a.quest.claimed || a.quest.cancelled) - Number(b.quest.claimed || b.quest.cancelled) ||
+        Number(a.quest.claimed || a.quest.cancelled) -
+          Number(b.quest.claimed || b.quest.cancelled) ||
         a.order - b.order,
     )
     .map(({ quest }) => quest),

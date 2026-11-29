@@ -24,6 +24,7 @@ import {
   SOLID_BLOCK,
   SOLID_LOCK,
   SOLID_LADDER,
+  SOLID_WATER,
   TILE,
   VERDIGRIS_CHAPEL,
 } from '../arcade/games/savePlumberLevels'
@@ -802,6 +803,33 @@ for (const course of CHAPEL_COURSES.slice(1)) {
       'no deaths after the intentional respawn',
     )
     console.log(`Brass Chapel walking clear: ${(ticks / 60).toFixed(1)} s`)
+  } else if (course.code === '4-c') {
+    assert.equal(run.solidAt(40, 21), SOLID_WATER)
+    const basins = course.flooded!
+    const visited = new Set<number>()
+    let ticks = 0
+    while (run.mode === 'play' && ticks < 7200) {
+      const frame = emptyInput()
+      frame.held.right = true
+      const col = Math.floor(run.hero.x / TILE)
+      const basin = basins.findIndex(
+        (water) => col >= water.from && col <= water.to,
+      )
+      if (basin >= 0) {
+        const water = basins[basin]!
+        if (col < water.to - 12) frame.held.down = true
+        else frame.held.up = true
+        if (run.power === 'tidecoat') visited.add(basin)
+      }
+      run.update(frame)
+      ticks++
+    }
+    assert.equal(run.mode, 'clear', 'swim the entire Cobalt Chapel')
+    assert.equal(visited.size, 4, 'all four basins crossed in the oilskin')
+    assert.equal(run.lives, lives - 1, 'no further deaths')
+    assert.equal(run.solidAt(40, 21), SOLID_BLOCK, 'the valve seals the basin')
+    assert.equal(run.seaCurrentAt(40 * TILE, 21 * TILE), 0)
+    console.log(`Cobalt Chapel swimming clear: ${(ticks / 60).toFixed(1)} s`)
   } else {
     const goal = run.goal!
     run.hero = { x: goal.x, y: goal.y - 20, vx: 0, vy: 0 }
@@ -837,6 +865,53 @@ for (const course of CHAPEL_COURSES.slice(1)) {
           assert.equal(reload.solidAt(col, stair.row), SOLID_BLOCK, code)
         }
       }
+    }
+  }
+  if (course.code === '4-c') {
+    for (const code of ['2-3', '6-3', '8-1']) {
+      const courseIndex = CAMPAIGN.findIndex((stage) => stage.code === code)
+      const dam = CAMPAIGN[courseIndex]!.switchBlocks!.find(
+        (entry) => entry.chapel === '4-c',
+      )!
+      reload.loadStage(courseIndex)
+      fresh.loadStage(courseIndex)
+      for (let col = dam.from; col <= dam.to; col++) {
+        assert.equal(fresh.solidAt(col, dam.row), 0, code)
+        assert.equal(reload.solidAt(col, dam.row), SOLID_BLOCK, code)
+      }
+    }
+    for (const done of [[], ['4-c']]) {
+      const kelp = createSavePlumberPreview(
+        options({
+          v: 3,
+          active: 0,
+          slots: [
+            {
+              heroine: 3,
+              stage: 4,
+              node: '2-2',
+              done,
+              score: 0,
+              lives: 3,
+              tokens: 0,
+            },
+            null,
+            null,
+          ],
+        }),
+      )
+      press(kelp, 'start')
+      press(kelp, 'a')
+      assert.equal(kelp.mapNodeId, '2-2')
+      press(kelp, 'a')
+      press(kelp, 'a')
+      assert.equal(kelp.stage.code, '2-kelp')
+      assert.equal(
+        kelp.solidAt(48, 20),
+        done.length ? SOLID_BLOCK : SOLID_WATER,
+      )
+      assert.equal(kelp.seaCurrentAt(48 * TILE, 17 * TILE), done.length ? 0 : 1.2)
+      assert.equal(kelp.seaCurrentAt(42 * TILE, 17 * TILE), 1.2)
     }
   }
 }

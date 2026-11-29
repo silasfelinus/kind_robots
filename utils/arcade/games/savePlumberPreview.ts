@@ -1490,7 +1490,8 @@ export class PlumberRun implements ArcadeGameInstance {
       })
     }
     this.autoScroll = def.autoScroll
-    this.seaCurrents = def.currents ?? []
+    this.seaCurrents =
+      def.code === '4-c' && this.done.has(def.code) ? [] : (def.currents ?? [])
     this.kelpCells = new Set(
       (def.glassKelp ?? []).flatMap((kelp) =>
         Array.from(
@@ -1516,7 +1517,11 @@ export class PlumberRun implements ArcadeGameInstance {
       for (const block of def.switchBlocks ?? []) {
         for (let col = block.from; col <= block.to; col++) {
           const cell = block.row * stage.cols + col
-          if (this.solid[cell]) continue
+          if (
+            this.solid[cell] &&
+            !(block.chapel === '4-c' && this.solid[cell] === SOLID_WATER)
+          )
+            continue
           if (this.done.has(block.chapel)) this.solid[cell] = SOLID_BLOCK
           else this.inactiveSwitchBlocks.set(cell, block.chapel)
         }
@@ -2282,6 +2287,7 @@ export class PlumberRun implements ArcadeGameInstance {
     const row = Math.floor(y / TILE)
     for (const river of this.seaCurrents)
       if (
+        (!river.blockedByChapel || !this.done.has(river.blockedByChapel)) &&
         col >= river.from &&
         col <= river.to &&
         row >= river.top &&
@@ -5359,6 +5365,7 @@ export class PlumberRun implements ArcadeGameInstance {
     if (this.mode !== 'play') return
     this.clearExit = exit
     if (exit === 'normal' && chapelCourse(this.stage.code)) {
+      if (this.stage.code === '4-c') this.seaCurrents = []
       for (const [cell, chapel] of this.inactiveSwitchBlocks) {
         if (chapel !== this.stage.code) continue
         this.setSolid(
@@ -7495,6 +7502,10 @@ export class PlumberRun implements ArcadeGameInstance {
             g.fillRect(x, y + 1 + wave, TILE, 2)
             g.fillStyle = 'rgba(120, 200, 240, 0.6)'
             g.fillRect(x + ((this.tick / 3 + col * 5) % TILE), y + 5, 4, 1)
+          }
+          if (chapel) {
+            g.strokeStyle = '#73b8ff'
+            g.strokeRect(x + 1, y + 1, TILE - 2, TILE - 2)
           }
           continue
         }

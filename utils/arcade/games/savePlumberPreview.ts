@@ -252,7 +252,15 @@ type Mode =
 type Body = { x: number; y: number; vx: number; vy: number }
 
 type Platform = {
-  kind: 'piston' | 'lift' | 'raft' | 'lantern' | 'cargo' | 'assembly' | 'pier'
+  kind:
+    | 'piston'
+    | 'lift'
+    | 'raft'
+    | 'lantern'
+    | 'cargo'
+    | 'assembly'
+    | 'pier'
+    | 'drift'
   x: number
   y: number
   w: number
@@ -361,6 +369,8 @@ const PIER_RISE = 0.5
 /** A sinking pier stands this far above the water and sinks at most this deep. */
 const PIER_FREEBOARD = 4
 const PIER_DEPTH = 22
+/** A drifting ride raft's deck stands this far above the water it floats on. */
+const RAFT_FREEBOARD = 4
 const GUST = 0.9
 /** Crystal bridges glow for BRIDGE_LIT ticks of every BRIDGE_CYCLE. */
 const BRIDGE_CYCLE = 270
@@ -736,6 +746,13 @@ export class PlumberRun implements ArcadeGameInstance {
     to: number
     push: number
     row: number
+  } | null = null
+  /** Glassboat Boneyard's ride raft: where it docks, and whether it has cast off. */
+  raftRide: {
+    raft: Platform
+    endX: number
+    speed: number
+    launched: boolean
   } | null = null
   private wildwaterSpent = false
   private wildwater: StageDef['wildwater']
@@ -1526,6 +1543,48 @@ export class PlumberRun implements ArcadeGameInstance {
         dy: 0,
       })
     }
+    this.raftRide = null
+    const ride = def.raftRide
+    if (ride && !this.autopilot) {
+      const x = ride.from * TILE
+      const y = ride.row * TILE - RAFT_FREEBOARD
+      const raft: Platform = {
+        kind: 'drift',
+        x,
+        y,
+        w: TILE * 3,
+        baseX: x,
+        baseY: y,
+        sign: 0,
+        dx: 0,
+        dy: 0,
+      }
+      this.platforms.push(raft)
+      this.raftRide = {
+        raft,
+        endX: (ride.to - 2) * TILE,
+        speed: ride.speed,
+        launched: false,
+      }
+    } else if (ride) {
+      // The autopilot and attract demo hop a line of fixed piers instead,
+      // since they never wait aboard a moving deck.
+      for (let col = ride.from + 2; col <= ride.to - 3; col += 4) {
+        const x = col * TILE
+        const y = ride.row * TILE - RAFT_FREEBOARD
+        this.platforms.push({
+          kind: 'pier',
+          x,
+          y,
+          w: TILE * 2,
+          baseX: x,
+          baseY: y,
+          sign: 0,
+          dx: 0,
+          dy: 0,
+        })
+      }
+    }
     this.foes = []
     this.heldRoller = null
     this.vents = []
@@ -2077,6 +2136,16 @@ export class PlumberRun implements ArcadeGameInstance {
           this.riding === p && this.piersSink
             ? Math.min(p.baseY + PIER_DEPTH, p.y + PIER_SINK)
             : Math.max(p.baseY, p.y - PIER_RISE)
+      const ride = this.raftRide
+      if (ride?.raft === p) {
+        // She casts off by standing on it; from then on it drifts to the
+        // far dock whether or not she is still aboard.
+        if (!ride.launched && this.riding === p) {
+          ride.launched = true
+          this.sound.play('blip')
+        }
+        if (ride.launched) p.x = Math.min(ride.endX, p.x + ride.speed)
+      }
       const at = this.platformAt(p, t)
       p.x = at.x
       p.y = at.y
@@ -4530,9 +4599,13 @@ export class PlumberRun implements ArcadeGameInstance {
         const dx = hero.x - foe.x
         const dy = hero.y + 8 - foe.y
         if (!foe.carry && !foe.timer && Math.abs(dx) < 70 && dy > 20) {
-          const d = Math.hypot(dx, dy) || 1
+          // A rider on a drifting deck is led by where the deck will carry
+          // her by the time the dive arrives.
+          const drift = this.riding?.kind === 'drift' ? this.riding.dx : 0
+          const aim = dx + (drift * Math.hypot(dx, dy)) / 2.6
+          const d = Math.hypot(aim, dy) || 1
           foe.state = 'swoop'
-          foe.vx = (dx / d) * 2.6
+          foe.vx = (aim / d) * 2.6
           foe.vy = (dy / d) * 2.6
           foe.timer = 70
           foe.dir = dx < 0 ? -1 : 1
@@ -5718,6 +5791,11 @@ export class PlumberRun implements ArcadeGameInstance {
     if (this.isBloom(p)) return { x: p.baseX, y: p.baseY }
     if (p.kind === 'lantern' || p.kind === 'cargo' || p.kind === 'pier')
       return { x: p.x, y: p.y }
+    if (p.kind === 'drift')
+      return {
+        x: p.x,
+        y: p.baseY + 2 * Math.sin((t * Math.PI * 2) / 150),
+      }
     if (p.kind === 'raft')
       return {
         x: p.baseX,
@@ -7661,6 +7739,10 @@ export class PlumberRun implements ArcadeGameInstance {
         }
         continue
       }
+      if (p.kind === 'drift') {
+        this.renderDriftRaft(g, p)
+        continue
+      }
       if (p.kind === 'raft') {
         g.fillStyle = '#9c6b3e'
         g.fillRect(p.x, p.y, p.w, 7)
@@ -7959,6 +8041,44 @@ export class PlumberRun implements ArcadeGameInstance {
         g.fillRect(x, row * TILE + 4 + (k % 3) * 4, 6, 1)
       }
     }
+  }
+
+  /**
+   * Glassboat Boneyard's ride raft: three lashed driftwood logs, a pole with
+   * a torn sea-glass sail, and a foaming wake once it has cast off.
+   */
+  private renderDriftRaft(g: CanvasRenderingContext2D, p: Platform) {
+    const ride = this.raftRide
+    const moving = ride?.raft === p && ride.launched && p.x < ride.endX
+    if (moving) {
+      g.fillStyle = 'rgba(232, 248, 255, 0.75)'
+      for (let k = 0; k < 4; k++) {
+        const trail = (this.tick * 0.9 + k * 7) % 28
+        g.fillRect(p.x - 4 - trail, p.y + 8 + (k % 2) * 3, 6 - k, 1)
+      }
+    }
+    g.fillStyle = '#5a3d27'
+    g.fillRect(p.x + 1, p.y + 2, p.w - 2, 8)
+    g.fillStyle = '#8a6544'
+    for (let k = 0; k < 3; k++) g.fillRect(p.x + 2, p.y + 1 + k * 3, p.w - 4, 2)
+    g.fillStyle = '#b48a5c'
+    for (let k = 6; k < p.w - 4; k += 10) g.fillRect(p.x + k, p.y + 1, 4, 1)
+    g.fillStyle = '#3b2617'
+    g.fillRect(p.x + 8, p.y, 2, 10)
+    g.fillRect(p.x + p.w - 10, p.y, 2, 10)
+    // The pole and its sail, a torn pane of green sea glass.
+    const mast = p.x + p.w - 14
+    g.fillStyle = '#4b3220'
+    g.fillRect(mast, p.y - 26, 2, 26)
+    const flap = moving ? Math.sin(this.tick / 6) * 2 : 0
+    g.fillStyle = 'rgba(126, 214, 186, 0.8)'
+    g.beginPath()
+    g.moveTo(mast - 1, p.y - 25)
+    g.lineTo(mast - 15 + flap, p.y - 14)
+    g.lineTo(mast - 11 + flap, p.y - 9)
+    g.lineTo(mast - 1, p.y - 6)
+    g.closePath()
+    g.fill()
   }
 
   /** Foam streaks racing west across the wharf channel's surface. */

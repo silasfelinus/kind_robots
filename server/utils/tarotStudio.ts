@@ -63,6 +63,43 @@ export function tarotEnqueueRequest(art: TarotArtRequestSource) {
   }
 }
 
+/**
+ * Tarot ArtJobs render private ArtImages, and the media origin hides private
+ * images from anonymous visitors. When a deck is public, make the images it
+ * actually shows public: each APPROVED card's default face and the chosen
+ * back. Unapproved variants stay private. Returns how many were published.
+ */
+export async function publishTarotDeckArt(deckId: number) {
+  const deck = await prisma.tarotDeck.findUnique({
+    where: { id: deckId },
+    select: {
+      isPublic: true,
+      backArtId: true,
+      Cards: {
+        where: { status: 'APPROVED', selectedArtId: { not: null } },
+        select: { selectedArtId: true },
+      },
+    },
+  })
+  if (!deck?.isPublic) return 0
+  const artIds = [
+    ...deck.Cards.map((card) => card.selectedArtId as number),
+    ...(deck.backArtId ? [deck.backArtId] : []),
+  ]
+  if (!artIds.length) return 0
+  const art = await prisma.tarotArt.findMany({
+    where: { id: { in: artIds }, artImageId: { not: null } },
+    select: { artImageId: true },
+  })
+  const imageIds = art.map((row) => row.artImageId as number)
+  if (!imageIds.length) return 0
+  const result = await prisma.artImage.updateMany({
+    where: { id: { in: imageIds }, isPublic: false },
+    data: { isPublic: true },
+  })
+  return result.count
+}
+
 type TarotCardPromptClient = Pick<typeof prisma, 'tarotCard'>
 
 /**

@@ -3,7 +3,10 @@ import { createError, defineEventHandler, getRouterParam, readBody } from 'h3'
 import prisma from '~/server/utils/prisma'
 import { requireAdminApiUser } from '~/server/utils/authGuard'
 import { errorHandler } from '~/server/utils/error'
-import { TAROT_DECK_INCLUDE } from '~/server/utils/tarotStudio'
+import {
+  TAROT_DECK_INCLUDE,
+  publishTarotDeckArt,
+} from '~/server/utils/tarotStudio'
 
 export default defineEventHandler(async (event) => {
   try {
@@ -34,6 +37,7 @@ export default defineEventHandler(async (event) => {
       data: { backArtId: art.id },
       include: TAROT_DECK_INCLUDE,
     })
+    await publishTarotDeckArt(updated.id)
     return {
       success: true,
       statusCode: 200,

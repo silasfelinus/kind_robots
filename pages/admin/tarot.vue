@@ -6,6 +6,17 @@ import { filterTarotCards } from '~/utils/tarotStudio'
 import type { TarotCardEdit, TarotDeckEdit } from '~/types/tarotStudio'
 
 const store = useTarotStudioStore()
+const confirmApproveAll = ref(false)
+
+/** Two clicks: the first arms the button, the second approves the deck. */
+async function approveAll() {
+  if (!confirmApproveAll.value) {
+    confirmApproveAll.value = true
+    return
+  }
+  confirmApproveAll.value = false
+  await store.approveAllArt()
+}
 const userStore = useUserStore()
 const arcana = ref('all')
 const suit = ref('all')
@@ -195,6 +206,20 @@ watch(
         <span class="badge badge-ghost badge-sm">
           {{ store.renderedCount }} with art
         </span>
+        <button
+          v-if="store.approvableCount > 0"
+          class="btn btn-success btn-xs"
+          type="button"
+          :disabled="store.saving"
+          :title="`Approve the current default art of ${store.approvableCount} cards`"
+          @click="approveAll"
+        >
+          {{
+            confirmApproveAll
+              ? `Confirm: approve ${store.approvableCount}`
+              : 'Approve all art'
+          }}
+        </button>
         <div class="join" role="tablist" aria-label="Studio view">
           <button
             class="btn join-item btn-xs"

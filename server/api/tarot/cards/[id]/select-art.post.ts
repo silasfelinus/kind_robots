@@ -6,7 +6,10 @@ import { createError, defineEventHandler, getRouterParam, readBody } from 'h3'
 import prisma from '~/server/utils/prisma'
 import { requireAdminApiUser } from '~/server/utils/authGuard'
 import { errorHandler } from '~/server/utils/error'
-import { tarotArtImageUrl } from '~/server/utils/tarotStudio'
+import {
+  publishTarotDeckArt,
+  tarotArtImageUrl,
+} from '~/server/utils/tarotStudio'
 
 export default defineEventHandler(async (event) => {
   try {
@@ -40,6 +43,7 @@ export default defineEventHandler(async (event) => {
         status: body.approve === true ? 'APPROVED' : 'RENDERED',
       },
     })
+    if (body.approve === true) await publishTarotDeckArt(card.deckId)
     return {
       success: true,
       statusCode: 200,

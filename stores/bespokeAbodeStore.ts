@@ -81,6 +81,9 @@ export type AbodeSheet =
   | 'desk'
   | 'chat'
   | 'home'
+  | 'gallery'
+  | 'contest'
+  | 'share'
 export type AbodeAccountStatus = 'guest' | 'checking' | 'synced' | 'offline'
 export type AbodeCatalogFilter = AbodeThemeKey | 'all' | 'favourites'
 
@@ -953,6 +956,13 @@ export const useBespokeAbodeStore = defineStore('bespokeAbode', () => {
     sfx('remove')
   }
 
+  function noteContestPlacements(count: number) {
+    if (count <= progress.value.stats.wins) return
+    progress.value.stats.wins = count
+    awardAchievements()
+    persist()
+  }
+
   function claim(period: 'daily' | 'weekly', id: string) {
     const coins = claimQuest(progress.value, period, id)
     if (!coins) return
@@ -1173,6 +1183,7 @@ export const useBespokeAbodeStore = defineStore('bespokeAbode', () => {
     addRoom,
     removeRoom,
     claim,
+    noteContestPlacements,
     purchase,
     toggleFavourite,
     addPhoto,

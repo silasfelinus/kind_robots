@@ -48,6 +48,16 @@ import {
 import { earnedAchievements } from '../bespokeAbode/achievements'
 import { dyePixel } from '../bespokeAbode/render'
 import { BESPOKE_ABODE_ACHIEVEMENTS } from '../achievements/catalog/main/bespoke-abode'
+import {
+  CONTEST_BRIEFS,
+  briefFor,
+  briefRules,
+  cleanShareTitle,
+  contestKey,
+  eloUpdate,
+  meetsBrief,
+  previousContestKey,
+} from '../bespokeAbode/community'
 
 const root = new URL('../../', import.meta.url)
 const read = (path: string) => readFileSync(new URL(path, root), 'utf8')
@@ -557,6 +567,91 @@ check(
     assert.match(store, /\/api\/bespoke-abode\/requests/)
     assert.match(store, /expectedRevision/)
     assert.match(store, /rewardAchievementByCode/)
+  },
+)
+
+check('weekly contest briefs rotate by ISO week and check rooms fairly', () => {
+  const now = new Date('2026-12-02T12:00:00')
+  assert.equal(contestKey(now), '2026-W49')
+  assert.equal(previousContestKey(now), '2026-W48')
+  assert.equal(briefFor('2026-W49').key, briefFor('2026-W49').key)
+  assert.ok(CONTEST_BRIEFS.length >= 12)
+  for (const brief of CONTEST_BRIEFS)
+    assert.ok(briefRules(brief).length >= 2, brief.key)
+  const brief = CONTEST_BRIEFS.find(
+    (entry) => entry.key === 'kawaii-sleepover',
+  )!
+  const room = emptyRoom('kawaii', 8)
+  assert.deepEqual(meetsBrief(brief, room).missing, ['pieces'])
+  for (let i = 0; i < 10; i++)
+    room.items.push({
+      uid: 'k' + i,
+      item: 'kawaii-bunny-armchair',
+      x: i % 8,
+      y: Math.floor(i / 8) * 2,
+      facing: 0,
+      scale: 1,
+      dye: null,
+    })
+  assert.equal(meetsBrief(brief, room).ok, true)
+  assert.deepEqual(meetsBrief(brief, { ...room, theme: 'villain' }).missing, [
+    'room style',
+  ])
+  const tiny = CONTEST_BRIEFS.find((entry) => entry.key === 'tiny-home')!
+  assert.ok(meetsBrief(tiny, room).missing.includes('room size'))
+})
+
+check('pairwise judging moves Elo scores toward the preferred room', () => {
+  const even = eloUpdate(1000, 1000)
+  assert.ok(even.winner > 1000 && even.loser < 1000)
+  assert.ok(Math.abs(even.winner + even.loser - 2000) < 1e-9)
+  const upset = eloUpdate(900, 1100)
+  assert.ok(upset.winner - 900 > even.winner - 1000, 'upsets move further')
+  assert.equal(cleanShareTitle('  <b>Hi</b>  there ', 'x'), 'bHi/b there')
+  assert.equal(cleanShareTitle('', 'Fallback'), 'Fallback')
+})
+
+check(
+  'community API: signed-in, owner-scoped, rate-limited, additive schema',
+  () => {
+    const post = read('server/api/bespoke-abode/shares/index.post.ts')
+    assert.match(post, /parseRoom\(input\.room\)/)
+    assert.match(post, /SHARES_PER_DAY/)
+    assert.match(post, /isMaturityRestricted\(user\)/)
+    assert.match(post, /user\.isGuest \|\| user\.id === 10/)
+    const remove = read('server/api/bespoke-abode/shares/[id].delete.ts')
+    assert.match(remove, /share\.userId !== auth\.user\.id && !auth\.isAdmin/)
+    assert.match(remove, /hiddenAt: new Date\(\)/)
+    const like = read('server/api/bespoke-abode/shares/[id]/like.post.ts')
+    assert.match(like, /cannot like your own room/)
+    const vote = read('server/api/bespoke-abode/contest/vote.post.ts')
+    assert.match(vote, /cannot judge your own room/)
+    assert.match(vote, /already judged this pair/)
+    assert.match(vote, /VOTES_PER_DAY/)
+    assert.match(vote, /eloUpdate/)
+    const enter = read('server/api/bespoke-abode/contest/enter.post.ts')
+    assert.match(enter, /meetsBrief/)
+    assert.match(enter, /userId: user\.id/)
+    const migration = read(
+      'prisma/migrations/20261129220000_bespoke_abode_community/migration.sql',
+    )
+    assert.match(migration, /CREATE TABLE `AbodeShare`/)
+    assert.doesNotMatch(migration, /DROP|ALTER TABLE `(?!AbodeLike)/)
+    const purge = read('server/utils/userPurge.ts')
+    for (const model of ['abodeShare', 'abodeLike', 'abodeVote'])
+      assert.match(purge, new RegExp(`tx\\.${model}\\.deleteMany`))
+    const community = read('stores/bespokeAbodeCommunityStore.ts')
+    assert.match(community, /\/api\/bespoke-abode\/contest\/vote/)
+    for (const name of [
+      'abode-gallery-panel',
+      'abode-contest-panel',
+      'abode-share-panel',
+    ])
+      assert.doesNotMatch(
+        read(`components/bespoke-abode/${name}.vue`),
+        /\$fetch|localStorage|performFetch/,
+        name,
+      )
   },
 )
 

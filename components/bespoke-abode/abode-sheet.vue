@@ -221,6 +221,9 @@
           <abode-album-panel v-else-if="abode.sheet === 'album'" />
           <abode-home-panel v-else-if="abode.sheet === 'home'" />
           <abode-request-desk v-else-if="abode.sheet === 'desk'" />
+          <abode-gallery-panel v-else-if="abode.sheet === 'gallery'" />
+          <abode-contest-panel v-else-if="abode.sheet === 'contest'" />
+          <abode-share-panel v-else-if="abode.sheet === 'share'" />
           <div v-else-if="abode.sheet === 'chat'" class="chat-wrap">
             <kr-group-chat room="bespoke-abode" />
           </div>
@@ -265,6 +268,9 @@ const heading = computed(
       desk: 'Request Desk',
       chat: 'Abode Lounge',
       home: 'Rooms in this home',
+      gallery: 'Gallery',
+      contest: 'Weekly contest',
+      share: 'Share this room',
     })[abode.sheet ?? 'settings'],
 )
 

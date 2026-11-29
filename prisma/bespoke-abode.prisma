@@ -1,0 +1,53 @@
+/// Bespoke Abode community: rooms players share to the gallery, likes and the
+/// weekly themed contest votes. `userId` is an indexed ownership scalar rather
+/// than another back-relation on the User model (the community.prisma
+/// precedent); server/utils/userPurge.ts deletes these rows with the account.
+
+/// One room a player published. `payload` is the validated room JSON
+/// (utils/bespokeAbode/save.ts parseRoom). `contestKey` is the ISO week of the
+/// contest it was entered into; `rating` is its pairwise-vote Elo score there.
+model AbodeShare {
+  id         Int         @id @default(autoincrement())
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+  userId     Int
+  title      String      @db.VarChar(64)
+  theme      String      @db.VarChar(24)
+  pieces     Int         @default(0)
+  payload    String      @db.MediumText
+  likes      Int         @default(0)
+  visits     Int         @default(0)
+  contestKey String?     @db.VarChar(16)
+  rating     Float       @default(1000)
+  matches    Int         @default(0)
+  hiddenAt   DateTime?
+  Likes      AbodeLike[]
+
+  @@index([userId, createdAt])
+  @@index([createdAt])
+  @@index([contestKey, rating])
+}
+
+model AbodeLike {
+  userId    Int
+  shareId   Int
+  createdAt DateTime   @default(now())
+  Share     AbodeShare @relation(fields: [shareId], references: [id], onDelete: Cascade)
+
+  @@id([userId, shareId])
+  @@index([shareId])
+}
+
+/// One pairwise contest vote: the voter preferred `winnerId` over `loserId`.
+model AbodeVote {
+  id         Int      @id @default(autoincrement())
+  createdAt  DateTime @default(now())
+  userId     Int
+  contestKey String   @db.VarChar(16)
+  winnerId   Int
+  loserId    Int
+
+  @@unique([userId, winnerId, loserId])
+  @@index([contestKey])
+  @@index([userId, createdAt])
+}

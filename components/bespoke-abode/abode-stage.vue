@@ -41,7 +41,11 @@ import {
   type AbodeView,
 } from '~/utils/bespokeAbode/render'
 
-const props = defineProps<{ room: AbodeRoom; interactive?: boolean }>()
+const props = defineProps<{
+  room: AbodeRoom
+  interactive?: boolean
+  still?: boolean
+}>()
 
 const abode = useBespokeAbodeStore()
 const host = ref<HTMLDivElement | null>(null)
@@ -61,6 +65,7 @@ const drag = ref<{
 
 let view: AbodeView = { scale: 1, offsetX: 0, offsetY: 0 }
 let frameId = 0
+let startedAt = 0
 let observer: ResizeObserver | null = null
 let cssWidth = 0
 let cssHeight = 0
@@ -167,9 +172,11 @@ function draw(time: number) {
     ctx.clearRect(0, 0, cssWidth, cssHeight)
     const padding = props.interactive ? 0.04 : 0.06
     view = fitView(cssWidth, cssHeight, props.room, padding)
-    render(ctx, time)
+    render(ctx, props.still ? 0 : time)
   }
-  frameId = requestAnimationFrame(draw)
+  if (!startedAt) startedAt = time
+  if (!props.still || time - startedAt < 2500)
+    frameId = requestAnimationFrame(draw)
 }
 
 function capture(): string | null {

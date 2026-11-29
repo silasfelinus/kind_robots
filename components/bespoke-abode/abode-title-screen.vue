@@ -142,6 +142,8 @@ const tiles = computed(() => {
       art: 'opulent-crystal-chandelier-lamp',
       badge: '🪙' + abode.progress.coins,
     },
+    { sheet: 'gallery', label: 'Gallery', art: 'goth-candelabra' },
+    { sheet: 'contest', label: 'Contest', art: 'villain-swivel-throne' },
     { sheet: 'album', label: 'Album', art: 'kawaii-cloud-lamp' },
     { sheet: 'chat', label: 'Lounge', art: 'conventional-three-seat-sofa' },
   ]

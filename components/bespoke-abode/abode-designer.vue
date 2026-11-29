@@ -171,6 +171,18 @@
         </button>
         <button
           type="button"
+          class="tool"
+          title="Share to the gallery"
+          data-testid="abode-share"
+          @click="abode.openSheet('share')"
+        >
+          <icon name="kind-icon:users" class="tool-icon" /><span
+            class="tool-label"
+            >Share</span
+          >
+        </button>
+        <button
+          type="button"
           class="tool is-save"
           title="Save (Ctrl+S)"
           data-testid="abode-save"

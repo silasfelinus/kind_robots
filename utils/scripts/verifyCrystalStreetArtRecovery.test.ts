@@ -2,8 +2,10 @@ import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import receipts from '../crystalStreet/renderedArtReceipts.json'
+import pendingJobs from '../crystalStreet/renderedArtPendingJobs.json'
 import {
   renderedArtImageId,
+  renderedArtJobId,
   renderedArtReceiptCount,
 } from '../crystalStreet/renderedArt'
 
@@ -29,7 +31,7 @@ import {
 
 const file = (path: string) => fileURLToPath(new URL(path, import.meta.url))
 
-assert.equal(renderedArtReceiptCount, 3040)
+assert.equal(renderedArtReceiptCount, 3564)
 assert.equal(
   renderedArtImageId('/crystal-street/endings/frieda-krueger-good.webp'),
   270461,
@@ -44,8 +46,8 @@ assert.equal(
   renderedArtImageId(
     '/crystal-street/scenes/frieda-krueger-clue-microfiche.webp',
   ),
-  null,
-  'explicitly rejected scene is not linked',
+  280971,
+  'explicitly rejected scene is replaced by its completed retake',
 )
 assert.equal(
   renderedArtImageId(
@@ -119,7 +121,7 @@ const encounter = readFileSync(
 )
 assert.match(encounter, /image: art\.sourceFor\(choiceArtPath/)
 console.log(
-  'Crystal Street: 3,040 existing render links; known rejects excluded.',
+  'Crystal Street: 3564 completed render links; retakes and arcs integrated.',
 )
 
 const prompts = allArtPrompts({
@@ -146,3 +148,19 @@ for (const encounter of allEncounters()) {
   }
 }
 assert.equal(COMPANIONS.flatMap((companion) => companion.arc ?? []).length, 66)
+assert.equal(Object.keys(pendingJobs).length, 10)
+for (const [asset, job] of Object.entries(pendingJobs)) {
+  assert.ok(Number.isSafeInteger(job) && job > 0)
+  assert.equal(renderedArtJobId(`/crystal-street/${asset}.webp`), job)
+  assert.equal(renderedArtImageId(`/crystal-street/${asset}.webp`), null)
+}
+assert.match(store, /completed\?\.status !== 'DONE'/)
+for (const prompt of prompts) {
+  const path = `/crystal-street/${prompt.key}.webp`
+  assert.ok(
+    existsSync(file(`../../public${path}`)) ||
+      renderedArtImageId(path) ||
+      renderedArtJobId(path),
+    `Missing authored art binding: ${prompt.key}`,
+  )
+}

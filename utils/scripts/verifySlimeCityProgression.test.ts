@@ -762,7 +762,10 @@ assert.deepEqual(
     slimeBountyArtId(quest.id),
   )
   assert.equal(new Set(icons).size, icons.length, 'no two bounties share art')
-  assert.equal(slimeBountyArtId('daily-entry'), slimeArtId('rewards', 'daily-entry'))
+  assert.equal(
+    slimeBountyArtId('daily-entry'),
+    slimeArtId('rewards', 'daily-entry'),
+  )
   for (const team of TEAMS)
     assert.equal(
       slimeBountyArtId('ever-journey-' + team.id),

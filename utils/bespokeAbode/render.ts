@@ -62,7 +62,10 @@ export function loadImage(src: string, onLoad?: () => void): HTMLImageElement {
 }
 
 export function preloadAbodeArt(onLoad: () => void): void {
-  for (const item of Object.values(ABODE_ITEM_MAP)) loadImage(item.src, onLoad)
+  for (const item of Object.values(ABODE_ITEM_MAP)) {
+    loadImage(item.src, onLoad)
+    if (item.mask) loadImage(item.mask, onLoad)
+  }
   for (const surface of Object.values(ABODE_SURFACE_MAP))
     if (surface.src) loadImage(surface.src, onLoad)
 }
@@ -140,17 +143,48 @@ export function dyePixel(
   return [Math.round(nr * 255), Math.round(ng * 255), Math.round(nb * 255)]
 }
 
-function dyeKey(src: string, dye: AbodeDye | null): string {
-  return dye
-    ? `${src}|${dye.hue}|${dye.sat}|${dye.light}|${dye.mode ?? ''}|${dye.hue2 ?? ''}`
-    : src
+type DyeSet = {
+  dye: AbodeDye | null
+  trim?: AbodeDye | null
+  accent?: AbodeDye | null
 }
 
-function spriteFor(item: AbodeItem, dye: AbodeDye | null): Img | null {
+const dyePart = (dye: AbodeDye | null | undefined) =>
+  dye
+    ? `${dye.hue}|${dye.sat}|${dye.light}|${dye.mode ?? ''}|${dye.hue2 ?? ''}`
+    : '-'
+
+function dyeKey(src: string, set: DyeSet): string {
+  return `${src}|${dyePart(set.dye)}|${dyePart(set.trim)}|${dyePart(set.accent)}`
+}
+
+const masks = new Map<string, ImageData>()
+
+function maskFor(item: AbodeItem): ImageData | null | 'pending' {
+  if (!item.mask) return null
+  const cached = masks.get(item.mask)
+  if (cached) return cached
+  const image = images.get(item.mask) ?? loadImage(item.mask)
+  if (!image.complete) return 'pending'
+  if (!image.naturalWidth) return null
+  const canvas = document.createElement('canvas')
+  canvas.width = image.naturalWidth
+  canvas.height = image.naturalHeight
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })
+  if (!ctx) return null
+  ctx.drawImage(image, 0, 0)
+  const data = ctx.getImageData(0, 0, canvas.width, canvas.height)
+  masks.set(item.mask, data)
+  return data
+}
+
+function spriteFor(item: AbodeItem, set: DyeSet): Img | null {
   const image = images.get(item.src)
   if (!ready(image)) return null
-  if (!dye) return image
-  const key = dyeKey(item.src, dye)
+  if (!set.dye && !set.trim && !set.accent) return image
+  const mask = maskFor(item)
+  if (mask === 'pending') return image
+  const key = dyeKey(item.src, set)
   const cached = tinted.get(key)
   if (cached) return cached
   const canvas = document.createElement('canvas')
@@ -163,16 +197,41 @@ function spriteFor(item: AbodeItem, dye: AbodeDye | null): Img | null {
   const px = data.data
   const width = canvas.width
   const height = Math.max(1, canvas.height - 1)
+  const sameSize =
+    !!mask && mask.width === canvas.width && mask.height === canvas.height
+  const channels: [AbodeDye | null | undefined, number][] = [
+    [set.dye, 0],
+    [set.trim, 1],
+    [set.accent, 2],
+  ]
   for (let i = 0; i < px.length; i += 4) {
     if (px[i + 3]! < 8) continue
-    const row = Math.floor(i / 4 / width)
-    const [r, g, b] = dyePixel(
-      px[i]!,
-      px[i + 1]!,
-      px[i + 2]!,
-      dye,
-      row / height,
-    )
+    const pixel = i / 4
+    const row = Math.floor(pixel / width)
+    const v = row / height
+    const r0 = px[i]!
+    const g0 = px[i + 1]!
+    const b0 = px[i + 2]!
+    if (!mask || !sameSize) {
+      if (!set.dye) continue
+      const [r, g, b] = dyePixel(r0, g0, b0, set.dye, v)
+      px[i] = r
+      px[i + 1] = g
+      px[i + 2] = b
+      continue
+    }
+    let r = r0
+    let g = g0
+    let b = b0
+    for (const [dye, channel] of channels) {
+      if (!dye) continue
+      const weight = mask.data[i + channel]! / 255
+      if (weight <= 0) continue
+      const [dr, dg, db] = dyePixel(r0, g0, b0, dye, v)
+      r += (dr - r0) * weight
+      g += (dg - g0) * weight
+      b += (db - b0) * weight
+    }
     px[i] = r
     px[i + 1] = g
     px[i + 2] = b
@@ -826,7 +885,7 @@ export function drawRoom(
   const drawQuad = (placed: AbodePlaced, ghost: boolean) => {
     const geometry = geometryFor(roomWithGhost, placed)
     if (!geometry || geometry.kind !== 'quad') return
-    const sprite = spriteFor(geometry.item, placed.dye)
+    const sprite = spriteFor(geometry.item, placed)
     if (!sprite) return
     if (geometry.item.mount === 'wall') {
       ctx.save()
@@ -890,7 +949,7 @@ export function drawRoom(
     const geometry = geometryFor(roomWithGhost, entry.placed)
     if (!geometry || geometry.kind !== 'sprite') continue
     const { item, rect, stretch } = geometry
-    const sprite = spriteFor(item, entry.placed.dye)
+    const sprite = spriteFor(item, entry.placed)
     if (!sprite) continue
     const lift = entry.placed.uid === frame.dragging ? 10 : 0
     const pulse =

@@ -39,6 +39,7 @@ import {
   parseHome,
   serializedSize,
   type AbodeDye,
+  type AbodeDyeChannel,
   type AbodeHome,
   type AbodeLighting,
   type AbodePlaced,
@@ -167,6 +168,7 @@ export const useBespokeAbodeStore = defineStore('bespokeAbode', () => {
   const deskMessage = ref('')
   const badgeArt = ref<Record<string, string>>({})
   const pulse = ref<{ uid: string; at: number } | null>(null)
+  const dyeChannel = ref<AbodeDyeChannel>('dye')
 
   let revision: number | null = null
   let pushTimer: ReturnType<typeof setTimeout> | null = null
@@ -682,6 +684,7 @@ export const useBespokeAbodeStore = defineStore('bespokeAbode', () => {
   }
 
   function select(uid: string | null) {
+    if (uid !== selectedUid.value) dyeChannel.value = 'dye'
     selectedUid.value = uid
     if (uid) sfx('pick')
   }
@@ -814,13 +817,17 @@ export const useBespokeAbodeStore = defineStore('bespokeAbode', () => {
     return hasDyePack(progress.value, def.pack)
   }
 
-  function dyeSelected(dye: AbodeDye | null) {
+  function dyeSelected(dye: AbodeDye | null, channel = dyeChannel.value) {
     const placed = selected.value
     if (!placed) return
     commit(
       (target) => {
         const entry = target.items.find((item) => item.uid === placed.uid)
-        if (entry) entry.dye = dye
+        if (!entry) return
+        if (channel === 'dye') entry.dye = dye
+        else if (dye) entry[channel] = dye
+        else if (channel === 'trim') delete entry.trim
+        else delete entry.accent
       },
       dye ? 'dye' : undefined,
     )
@@ -880,6 +887,8 @@ export const useBespokeAbodeStore = defineStore('bespokeAbode', () => {
         y: spot.y,
         facing: spot.facing,
         dye: placed.dye ? { ...placed.dye } : null,
+        ...(placed.trim ? { trim: { ...placed.trim } } : {}),
+        ...(placed.accent ? { accent: { ...placed.accent } } : {}),
       })
     })
     selectedUid.value = uid
@@ -1181,6 +1190,7 @@ export const useBespokeAbodeStore = defineStore('bespokeAbode', () => {
     deskMessage,
     badgeArt,
     pulse,
+    dyeChannel,
     progress,
     selected,
     selectedItem,

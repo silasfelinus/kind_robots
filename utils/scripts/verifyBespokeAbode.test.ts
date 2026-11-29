@@ -737,4 +737,31 @@ check(
   },
 )
 
+check('per-part dye: masks ship with pieces and trim/accent dyes save', () => {
+  for (const item of ABODE_ITEMS)
+    if (item.mask)
+      assert.ok(exists('public' + item.mask), 'missing ' + item.mask)
+  assert.ok(ABODE_ITEMS.filter((item) => item.mask).length >= 12)
+  const room = parseRoom({
+    ...emptyRoom('opulent', 8),
+    items: [
+      {
+        uid: 'c',
+        item: 'opulent-velvet-chaise',
+        x: 1,
+        y: 1,
+        facing: 0,
+        scale: 1,
+        dye: { hue: 180, sat: 1.2, light: 0 },
+        trim: { hue: 45, sat: 1.1, light: 0.04, mode: 'metal' },
+        accent: 'nope',
+      },
+    ],
+  })!
+  const chaise = room.items[0]!
+  assert.equal(chaise.dye?.hue, 180)
+  assert.equal(chaise.trim?.mode, 'metal')
+  assert.equal(chaise.accent, undefined)
+})
+
 console.log(`\n${checks} Bespoke Abode checks passed`)

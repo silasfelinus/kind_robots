@@ -45,6 +45,7 @@ export interface AbodeItem {
   symmetric: boolean
   glows?: boolean
   surface: number
+  mask?: string
 }
 
 export interface AbodeSurface {
@@ -244,6 +245,7 @@ const item = (
   category,
   mount: 'floor',
   src: `/bespoke-abode/items/${key}.webp`,
+  mask: `/bespoke-abode/items/${key}.mask.webp`,
   artImageId,
   footprint,
   fit,

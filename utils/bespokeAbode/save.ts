@@ -42,8 +42,12 @@ export interface AbodePlaced {
   facing: Facing
   scale: number
   dye: AbodeDye | null
+  trim?: AbodeDye | null
+  accent?: AbodeDye | null
   length?: number
 }
+
+export type AbodeDyeChannel = 'dye' | 'trim' | 'accent'
 
 export interface AbodeFinish {
   surface: AbodeSurfaceKey
@@ -249,6 +253,8 @@ export function parseRoom(value: unknown): AbodeRoom | null {
       facing,
       scale: clampNumber(entry.scale, 0.6, 1.5, 1),
       dye: parseDye(entry.dye),
+      ...(parseDye(entry.trim) ? { trim: parseDye(entry.trim) } : {}),
+      ...(parseDye(entry.accent) ? { accent: parseDye(entry.accent) } : {}),
       ...(length ? { length } : {}),
     })
   }

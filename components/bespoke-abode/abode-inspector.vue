@@ -55,9 +55,7 @@
       <template v-if="stretchable">
         <p class="panel-label">
           Length ·
-          {{
-            abode.selectedItem.footprint[0] + (abode.selected.length ?? 0)
-          }}
+          {{ abode.selectedItem.footprint[0] + (abode.selected.length ?? 0) }}
           tiles
         </p>
         <div class="segmented">
@@ -80,6 +78,25 @@
         </div>
       </template>
       <p class="panel-label">Dye</p>
+      <div
+        v-if="abode.selectedItem.mask"
+        class="segmented channels"
+        role="tablist"
+        aria-label="Dye part"
+      >
+        <button
+          v-for="part in CHANNELS"
+          :key="part.key"
+          type="button"
+          role="tab"
+          :aria-selected="abode.dyeChannel === part.key"
+          :class="{ active: abode.dyeChannel === part.key }"
+          :data-testid="'abode-channel-' + part.key"
+          @click="abode.dyeChannel = part.key"
+        >
+          {{ part.label }}
+        </button>
+      </div>
       <div class="swatches" data-testid="abode-dyes">
         <button
           v-for="dye in ABODE_DYES"
@@ -107,7 +124,7 @@
           type="range"
           min="0"
           max="359"
-          :value="abode.selected.dye?.hue ?? 0"
+          :value="channelDye?.hue ?? 0"
           class="hue-slider"
           @change="onHue"
         />
@@ -118,8 +135,8 @@
           type="range"
           min="-30"
           max="30"
-          :value="Math.round((abode.selected.dye?.light ?? 0) * 100)"
-          :disabled="!abode.selected.dye"
+          :value="Math.round((channelDye?.light ?? 0) * 100)"
+          :disabled="!channelDye"
           @change="onLight"
         />
       </label>
@@ -270,12 +287,26 @@ const PAINTS = [
   '#7a1f2b',
 ]
 
+const CHANNELS = [
+  { key: 'dye', label: 'Main' },
+  { key: 'trim', label: 'Trim' },
+  { key: 'accent', label: 'Accent' },
+] as const
+
+const channelDye = computed(() => {
+  const placed = abode.selected
+  if (!placed) return null
+  return abode.dyeChannel === 'dye'
+    ? placed.dye
+    : (placed[abode.dyeChannel] ?? null)
+})
+
 const stretchable = computed(() =>
   isStretchable(abode.selectedItem ?? undefined),
 )
 const textured = computed(() => ABODE_SURFACES.filter((surface) => surface.src))
 const dyeKey = computed(() => {
-  const dye = abode.selected?.dye
+  const dye = channelDye.value
   if (!dye) return 'original'
   return (
     ABODE_DYES.find(
@@ -324,7 +355,7 @@ function applyDye(dye: AbodeDyeDef) {
 
 function onHue(event: Event) {
   const hue = Number((event.target as HTMLInputElement).value)
-  const current = abode.selected?.dye
+  const current = channelDye.value
   abode.dyeSelected({
     hue,
     sat: current?.sat ?? 1.2,
@@ -338,7 +369,7 @@ function onHue(event: Event) {
 }
 
 function onLight(event: Event) {
-  const current = abode.selected?.dye
+  const current = channelDye.value
   if (!current) return
   abode.dyeSelected({
     ...current,

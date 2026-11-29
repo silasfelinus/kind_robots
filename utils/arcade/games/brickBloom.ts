@@ -1250,13 +1250,20 @@ class BrickBloom implements ArcadeGameInstance {
     'tour' | 'second' | 'secret' | 'continue' | 'duel' | 'greenhouse' | 'daily'
   > {
     const choices: Array<
-      'tour' | 'second' | 'secret' | 'continue' | 'duel' | 'greenhouse' | 'daily'
+      | 'tour'
+      | 'second'
+      | 'secret'
+      | 'continue'
+      | 'duel'
+      | 'greenhouse'
+      | 'daily'
     > = ['tour']
     if (this.offer) choices.unshift('continue')
     if (this.champion) choices.push('second')
     if (hasAllGoldenSeeds([...this.golden])) choices.push('secret')
     choices.push('greenhouse')
-    if (this.seats === 1 && this.dailyAttempt !== brickDailyDate()) choices.push('daily')
+    if (this.seats === 1 && this.dailyAttempt !== brickDailyDate())
+      choices.push('daily')
     if (this.seats === 2) choices.push('duel')
     return choices
   }
@@ -1269,7 +1276,11 @@ class BrickBloom implements ArcadeGameInstance {
     this.rng = mulberry32(Number(day.replaceAll('-', '')))
     this.tick = 0
     this.startGreenhouse(day)
-    this.banner = { text: 'DAILY WALL', sub: day + ' UTC - ONE ATTEMPT', ticks: 120 }
+    this.banner = {
+      text: 'DAILY WALL',
+      sub: day + ' UTC - ONE ATTEMPT',
+      ticks: 120,
+    }
   }
 
   private startGreenhouse(day: string | null = null) {
@@ -1609,7 +1620,11 @@ class BrickBloom implements ArcadeGameInstance {
   private afterClear() {
     if (this.daily) {
       this.over = true
-      this.banner = { text: 'DAILY WALL COMPLETE!', sub: this.daily, ticks: 9999 }
+      this.banner = {
+        text: 'DAILY WALL COMPLETE!',
+        sub: this.daily,
+        ticks: 9999,
+      }
       return
     }
     const tour = this.tour
@@ -4127,7 +4142,8 @@ class BrickBloom implements ArcadeGameInstance {
     )
     if (!hasAllGoldenSeeds([...this.golden]))
       line(`MOONFLOWER LOCKED: ${this.golden.size}/5 SEEDS`, 220, RAMPS.gold[3])
-    if (this.seats === 1 && this.dailyAttempt === brickDailyDate()) line('DAILY PLAYED - RESETS 00:00 UTC', 241, RAMPS.gold[3])
+    if (this.seats === 1 && this.dailyAttempt === brickDailyDate())
+      line('DAILY PLAYED - RESETS 00:00 UTC', 241, RAMPS.gold[3])
     line('UP / DOWN   A: START', 266, RAMPS.leaf[4])
   }
 

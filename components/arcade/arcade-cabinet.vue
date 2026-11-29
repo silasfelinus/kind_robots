@@ -1311,14 +1311,16 @@ const brickDailyRank = ref<string | null>(null)
 const boardGame = computed(() =>
   props.slug === 'superkate-spectrum'
     ? spectrumBoardKey(spectrumRankMode.value)
-    : brickDailyRank.value ?? props.slug,
+    : (brickDailyRank.value ?? props.slug),
 )
 const board = computed(() => store.board(boardGame.value, 'all'))
 function fetchCabinetBoards() {
   const keys =
     props.slug === 'superkate-spectrum'
       ? [spectrumBoardKey('story'), spectrumBoardKey('classic')]
-      : props.slug === 'brick-bloom' ? [props.slug, brickDailyBoard(brickDailyDate())] : [props.slug]
+      : props.slug === 'brick-bloom'
+        ? [props.slug, brickDailyBoard(brickDailyDate())]
+        : [props.slug]
   for (const key of keys) {
     void store.fetchBoard(key, 'all')
     void store.fetchBoard(key, 'today')
@@ -2046,8 +2048,12 @@ function tick() {
         })
         const rankedKey = 'scoreBoard' in game ? game.scoreBoard : undefined
         if (props.slug === 'brick-bloom') {
-          brickDailyRank.value = typeof rankedKey === 'string' && isBrickDailyBoard(rankedKey) ? rankedKey : null
-          if (brickDailyRank.value) void store.fetchBoard(brickDailyRank.value, 'all')
+          brickDailyRank.value =
+            typeof rankedKey === 'string' && isBrickDailyBoard(rankedKey)
+              ? rankedKey
+              : null
+          if (brickDailyRank.value)
+            void store.fetchBoard(brickDailyRank.value, 'all')
         }
         if (props.slug === 'superkate-spectrum') {
           spectrumRankMode.value =

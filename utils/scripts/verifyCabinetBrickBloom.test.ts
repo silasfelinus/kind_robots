@@ -1187,7 +1187,21 @@ console.log(
 // Daily Wall is reproducible across run seeds; a started attempt is consumed immediately.
 {
   const day = '2026-11-29'
-  const createDaily = (seed: number, resume?: unknown) => brickBloom.create({ rng: mulberry32(seed), sound: { play: () => {} }, demo: false, hiScore: 0, selectScreen: true, resume }) as unknown as Inner & { startDaily(day: string): void; afterClear(): void; save: unknown; dailyAttempt?: string; scoreBoard?: string | null }
+  const createDaily = (seed: number, resume?: unknown) =>
+    brickBloom.create({
+      rng: mulberry32(seed),
+      sound: { play: () => {} },
+      demo: false,
+      hiScore: 0,
+      selectScreen: true,
+      resume,
+    }) as unknown as Inner & {
+      startDaily(day: string): void
+      afterClear(): void
+      save: unknown
+      dailyAttempt?: string
+      scoreBoard?: string | null
+    }
   const first = createDaily(1)
   const second = createDaily(2)
   first.startDaily(day)

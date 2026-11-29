@@ -10,6 +10,10 @@
 
 import { HOUSES } from './houses'
 
+// --- the saved tour ---------------------------------------------------------------------------
+
+import { isBrickDailyDate } from '../leaderboard'
+
 export const PETALS = {
   crate: 1,
   pest: 3,
@@ -141,10 +145,6 @@ export function vaultAt(
   const v = id ? VAULTS[id] : undefined
   return v && v.wall === wallId ? { col: v.col, row: v.row } : null
 }
-
-// --- the saved tour ---------------------------------------------------------------------------
-
-import { isBrickDailyDate } from '../leaderboard'
 
 export type BloomSave = {
   v: 1

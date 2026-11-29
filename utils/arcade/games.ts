@@ -1148,7 +1148,8 @@ export const HALL_GAMES: ArcadeGameMeta[] = [...ARCADE_GAMES, ...LINKED_GAMES]
  * fallback where WebGL is missing.
  */
 export function findArcadeGame(slug: string): ArcadeGameMeta | undefined {
-  if (isBrickDailyBoard(slug)) return ARCADE_GAMES.find((g) => g.slug === 'brick-bloom')
+  if (isBrickDailyBoard(slug))
+    return ARCADE_GAMES.find((g) => g.slug === 'brick-bloom')
   const game =
     ARCADE_GAMES.find((g) => g.slug === slug) ??
     PREVIEW_GAMES.find((g) => g.slug === slug) ??

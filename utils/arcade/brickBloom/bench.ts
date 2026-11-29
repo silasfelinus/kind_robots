@@ -153,16 +153,31 @@ export const WALL_MEDALS = [
   { bit: 2, name: 'QUICK', hint: 'UNDER 90 SECONDS' },
   { bit: 4, name: 'FULL CHAIN', hint: 'X8 POLLEN CHAIN' },
 ] as const
-export function bloomMedalMask(lost: boolean, ticks: number, chain: number): number {
+export function bloomMedalMask(
+  lost: boolean,
+  ticks: number,
+  chain: number,
+): number {
   return (lost ? 0 : 1) | (ticks < WALL_PAR ? 2 : 0) | (chain >= 8 ? 4 : 0)
 }
-export function readBloomRecords(raw: unknown, trials = false): Record<string, number> {
+export function readBloomRecords(
+  raw: unknown,
+  trials = false,
+): Record<string, number> {
   if (!raw || typeof raw !== 'object') return {}
-  const keys = trials ? BLOOM_HOUSES.map((h) => h.id) : BLOOM_HOUSES.flatMap((h) => h.walls.map((w) => w.id))
+  const keys = trials
+    ? BLOOM_HOUSES.map((h) => h.id)
+    : BLOOM_HOUSES.flatMap((h) => h.walls.map((w) => w.id))
   const records: Record<string, number> = {}
   for (const key of keys) {
     const value = (raw as Record<string, unknown>)[key]
-    if (typeof value === 'number' && Number.isInteger(value) && value > 0 && value <= (trials ? 60 * 60 * 60 : 7)) records[key] = value
+    if (
+      typeof value === 'number' &&
+      Number.isInteger(value) &&
+      value > 0 &&
+      value <= (trials ? 60 * 60 * 60 : 7)
+    )
+      records[key] = value
   }
   return records
 }
@@ -247,7 +262,13 @@ export function readBloomSave(raw: unknown): BloomSave | null {
     : null
   const medals = readBloomRecords(r.medals)
   const trials = readBloomRecords(r.trials, true)
-  const clearedHouses = BLOOM_HOUSES.filter((h, i) => (i < HOUSES.length && i < (r.champion === true ? HOUSES.length : r.house)) || (i === HOUSES.length && r.trueChampion === true) || (Array.isArray(r.clearedHouses) && r.clearedHouses.includes(h.id))).map((h) => h.id)
+  const clearedHouses = BLOOM_HOUSES.filter(
+    (h, i) =>
+      (i < HOUSES.length &&
+        i < (r.champion === true ? HOUSES.length : r.house)) ||
+      (i === HOUSES.length && r.trueChampion === true) ||
+      (Array.isArray(r.clearedHouses) && r.clearedHouses.includes(h.id)),
+  ).map((h) => h.id)
   return {
     v: 1,
     ...(Object.keys(medals).length ? { medals } : {}),

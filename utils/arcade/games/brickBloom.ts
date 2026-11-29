@@ -1121,7 +1121,14 @@ class BrickBloom implements ArcadeGameInstance {
 
   get menuOpen(): boolean {
     if (this.duel) return this.duel.result !== null
-    return !!(this.bench || this.offer || this.credits || this.tourMenu || this.archive || this.trialResult)
+    return !!(
+      this.bench ||
+      this.offer ||
+      this.credits ||
+      this.tourMenu ||
+      this.archive ||
+      this.trialResult
+    )
   }
 
   get scoreBoard(): string | null | undefined {
@@ -1158,7 +1165,9 @@ class BrickBloom implements ArcadeGameInstance {
 
   get mastered(): readonly string[] {
     const masks = Object.values(this.medals)
-    const ids = WALL_MEDALS.filter((medal) => masks.some((mask) => mask & medal.bit)).map((medal) => 'bloom-' + medal.name.toLowerCase().replaceAll(' ', '-'))
+    const ids = WALL_MEDALS.filter((medal) =>
+      masks.some((mask) => mask & medal.bit),
+    ).map((medal) => 'bloom-' + medal.name.toLowerCase().replaceAll(' ', '-'))
     if (masks.some((mask) => mask === 7)) ids.push('bloom-perfect')
     if (Object.keys(this.trials).length) ids.push('bloom-time-attack')
     if (this.clearedHouses.size >= HOUSES.length) ids.push('bloom-champion')
@@ -1276,7 +1285,15 @@ class BrickBloom implements ArcadeGameInstance {
   }
 
   private get tourChoices(): Array<
-    'tour' | 'second' | 'secret' | 'continue' | 'duel' | 'greenhouse' | 'daily' | 'trial' | 'medals'
+    | 'tour'
+    | 'second'
+    | 'secret'
+    | 'continue'
+    | 'duel'
+    | 'greenhouse'
+    | 'daily'
+    | 'trial'
+    | 'medals'
   > {
     const choices: Array<
       | 'tour'
@@ -1305,12 +1322,18 @@ class BrickBloom implements ArcadeGameInstance {
     return {
       ...(Object.keys(this.medals).length ? { medals: this.medals } : {}),
       ...(Object.keys(this.trials).length ? { trials: this.trials } : {}),
-      ...(this.clearedHouses.size ? { clearedHouses: [...this.clearedHouses] } : {}),
+      ...(this.clearedHouses.size
+        ? { clearedHouses: [...this.clearedHouses] }
+        : {}),
     }
   }
 
   private persistMastery() {
-    if (!this.demo) this.save = { ...(this.save ?? freshSave([...this.golden])), ...this.masterySave() }
+    if (!this.demo)
+      this.save = {
+        ...(this.save ?? freshSave([...this.golden])),
+        ...this.masterySave(),
+      }
   }
 
   private startTimeAttack(house: number) {
@@ -1708,7 +1731,8 @@ class BrickBloom implements ArcadeGameInstance {
       if (this.boss) return this.finishTimeAttack(true)
       const tour = this.tour!
       const wall = houseWall(BLOOM_HOUSES[tour.house]!, tour.wall)!
-      if (wall.vents === 'boss') return this.startBoss(this.level + 1, tour.house)
+      if (wall.vents === 'boss')
+        return this.startBoss(this.level + 1, tour.house)
       this.tour = { house: tour.house, wall: wall.vents[0] }
       this.path.push(this.tour.wall)
       this.startStage(this.level + 1)
@@ -1850,9 +1874,16 @@ class BrickBloom implements ArcadeGameInstance {
     }
     if (this.archive) {
       if (input.pressed.b) this.archive = null
-      else if (input.pressed.up || input.pressed.left) this.archiveHouse = (this.archiveHouse + BLOOM_HOUSES.length - 1) % BLOOM_HOUSES.length
-      else if (input.pressed.down || input.pressed.right) this.archiveHouse = (this.archiveHouse + 1) % BLOOM_HOUSES.length
-      else if (this.archive === 'trial' && (input.pressed.a || input.pressed.start)) this.startTimeAttack(this.archiveHouse)
+      else if (input.pressed.up || input.pressed.left)
+        this.archiveHouse =
+          (this.archiveHouse + BLOOM_HOUSES.length - 1) % BLOOM_HOUSES.length
+      else if (input.pressed.down || input.pressed.right)
+        this.archiveHouse = (this.archiveHouse + 1) % BLOOM_HOUSES.length
+      else if (
+        this.archive === 'trial' &&
+        (input.pressed.a || input.pressed.start)
+      )
+        this.startTimeAttack(this.archiveHouse)
       return
     }
     if (this.tourMenu) {
@@ -3091,7 +3122,7 @@ class BrickBloom implements ArcadeGameInstance {
     const link = chainMultiplier(this.chain)
     this.chain++
     this.bestChain = Math.max(this.bestChain, this.chain)
-      this.wallChain = Math.max(this.wallChain, this.chain)
+    this.wallChain = Math.max(this.wallChain, this.chain)
     this.bricks = this.bricks.filter((o) => o !== b)
     this.earn(PETALS.crate)
     if (b.kind === 'switch-red' || b.kind === 'switch-blue') {
@@ -3586,7 +3617,8 @@ class BrickBloom implements ArcadeGameInstance {
     if (this.card) this.renderCard(g, this.card)
     if (this.bench) this.renderBench(g, this.bench)
     if (this.offer && !this.tourMenu) this.renderOffer(g, this.offer)
-    if (this.credits || this.tourMenu || this.archive || this.trialResult) this.renderTourEnd(g)
+    if (this.credits || this.tourMenu || this.archive || this.trialResult)
+      this.renderTourEnd(g)
   }
 
   private renderDuel(g: CanvasRenderingContext2D, d: PollenDuel) {
@@ -4237,25 +4269,52 @@ class BrickBloom implements ArcadeGameInstance {
         line('A: BACK TO TIME ATTACK', 266, RAMPS.leaf[4])
         return
       }
-      line(this.archive === 'trial' ? 'TIME ATTACK' : 'MEDAL BOARD', 45, RAMPS.gold[4], 2)
+      line(
+        this.archive === 'trial' ? 'TIME ATTACK' : 'MEDAL BOARD',
+        45,
+        RAMPS.gold[4],
+        2,
+      )
       line(h.name.toUpperCase(), 72, '#ffffff')
       if (this.archive === 'trial') {
         const best = this.trials[h.id]
-        line(this.clearedHouses.has(h.id) ? 'FIXED ROUTE + HOUSE BOSS' : 'LOCKED - CLEAR HOUSE FIRST', 120, RAMPS.teal[3])
-        line(best ? `BEST ${(best / 60).toFixed(2)} SEC` : 'NO RECORD YET', 150, RAMPS.gold[3])
+        line(
+          this.clearedHouses.has(h.id)
+            ? 'FIXED ROUTE + HOUSE BOSS'
+            : 'LOCKED - CLEAR HOUSE FIRST',
+          120,
+          RAMPS.teal[3],
+        )
+        line(
+          best ? `BEST ${(best / 60).toFixed(2)} SEC` : 'NO RECORD YET',
+          150,
+          RAMPS.gold[3],
+        )
       } else {
         h.walls.forEach((wall, i) => {
           const y = 92 + i * 15
-          drawText(g, wall.name.toUpperCase(), 12, y, { color: RAMPS.cream[4], outline: INK })
+          drawText(g, wall.name.toUpperCase(), 12, y, {
+            color: RAMPS.cream[4],
+            outline: INK,
+          })
           WALL_MEDALS.forEach((medal, n) => {
             const earned = !!((this.medals[wall.id] ?? 0) & medal.bit)
-            drawText(g, ['C', 'Q', 'F'][n]!, W - 51 + n * 15, y, { color: earned ? RAMPS.gold[4] : RAMPS.steel[2], outline: INK })
+            drawText(g, ['C', 'Q', 'F'][n]!, W - 51 + n * 15, y, {
+              color: earned ? RAMPS.gold[4] : RAMPS.steel[2],
+              outline: INK,
+            })
           })
         })
         line('C CLEAN  Q QUICK  F FULL CHAIN', 245, RAMPS.gold[3])
         line('NO LOSS / UNDER 90S / X8', 257, RAMPS.cream[3])
       }
-      line(this.archive === 'trial' ? 'ARROWS: HOUSE  A: START  B: BACK' : 'ARROWS: HOUSE  B: BACK', 284, RAMPS.leaf[4])
+      line(
+        this.archive === 'trial'
+          ? 'ARROWS: HOUSE  A: START  B: BACK'
+          : 'ARROWS: HOUSE  B: BACK',
+        284,
+        RAMPS.leaf[4],
+      )
       return
     }
     if (this.credits) {
@@ -4756,7 +4815,12 @@ class BrickBloom implements ArcadeGameInstance {
   }
 
   private renderHud(g: CanvasRenderingContext2D) {
-    if (this.trialHouse !== null) drawText(g, `TIME ${(this.trialTicks / 60).toFixed(1)}`, W / 2, 24, { align: 'center', color: RAMPS.gold[4], outline: INK })
+    if (this.trialHouse !== null)
+      drawText(g, `TIME ${(this.trialTicks / 60).toFixed(1)}`, W / 2, 24, {
+        align: 'center',
+        color: RAMPS.gold[4],
+        outline: INK,
+      })
     hudPanel(g, 3, 2, 78, 18)
     drawText(g, String(this.score).padStart(6, '0'), 8, 4, {
       scale: 2,

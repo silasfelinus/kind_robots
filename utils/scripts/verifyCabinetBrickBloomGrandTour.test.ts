@@ -777,8 +777,29 @@ console.log(
 
 // Final mode: unlock a fixed-route house replay, persist wall medals and best time without changing the checkpoint.
 {
-  const resume = { v: 1, house: 1, stage: 7, score: 1000, lives: 3, continued: false, petals: 30, wide: false, kit: {}, golden: [] }
-  const g = make({ resume, select: true }) as Inner & { startTimeAttack(house: number): void; trialHouse: number | null; trialTicks: number; finishTimeAttack(success: boolean): void; stageClear(): void; wallTicks: number; wallChain: number; wallLost: boolean; mastered: string[] }
+  const resume = {
+    v: 1,
+    house: 1,
+    stage: 7,
+    score: 1000,
+    lives: 3,
+    continued: false,
+    petals: 30,
+    wide: false,
+    kit: {},
+    golden: [],
+  }
+  const g = make({ resume, select: true }) as Inner & {
+    startTimeAttack(house: number): void
+    trialHouse: number | null
+    trialTicks: number
+    finishTimeAttack(success: boolean): void
+    stageClear(): void
+    wallTicks: number
+    wallChain: number
+    wallLost: boolean
+    mastered: string[]
+  }
   g.startTimeAttack(2)
   assert.equal(g.trialHouse, null, 'uncleared house remains locked')
   g.startTimeAttack(0)

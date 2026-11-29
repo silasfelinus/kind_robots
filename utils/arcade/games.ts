@@ -532,12 +532,36 @@ export const ARCADE_GAMES: ArcadeGameMeta[] = [
     touchLayout: 'paddle',
     maxPlayers: 2,
     mastery: [
-      { id: 'bloom-clean', title: 'Clean Bloom', hint: 'Clear a wall without losing a ball' },
-      { id: 'bloom-quick', title: 'Quick Bloom', hint: 'Clear a wall under 90 seconds' },
-      { id: 'bloom-full-chain', title: 'Full Chain', hint: 'Clear a wall with an x8 chain' },
-      { id: 'bloom-perfect', title: 'Perfect Wall', hint: 'Earn all three medals on one wall' },
-      { id: 'bloom-time-attack', title: 'Clockwork Gardener', hint: 'Finish a house Time Attack' },
-      { id: 'bloom-champion', title: 'Grand Gardener', hint: 'Clear all five glasshouses' },
+      {
+        id: 'bloom-clean',
+        title: 'Clean Bloom',
+        hint: 'Clear a wall without losing a ball',
+      },
+      {
+        id: 'bloom-quick',
+        title: 'Quick Bloom',
+        hint: 'Clear a wall under 90 seconds',
+      },
+      {
+        id: 'bloom-full-chain',
+        title: 'Full Chain',
+        hint: 'Clear a wall with an x8 chain',
+      },
+      {
+        id: 'bloom-perfect',
+        title: 'Perfect Wall',
+        hint: 'Earn all three medals on one wall',
+      },
+      {
+        id: 'bloom-time-attack',
+        title: 'Clockwork Gardener',
+        hint: 'Finish a house Time Attack',
+      },
+      {
+        id: 'bloom-champion',
+        title: 'Grand Gardener',
+        hint: 'Clear all five glasshouses',
+      },
     ],
   },
   {

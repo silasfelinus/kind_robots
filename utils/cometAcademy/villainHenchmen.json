@@ -13,7 +13,9 @@
       "counter": "Leave or soak the stamped tile",
       "story": "Ash preserves proof of the fires Dez's protection racket arranged.",
       "facetType": "SPECIES",
-      "hp": 1
+      "hp": 1,
+      "loyalty": "Take the binder. Every fire Dez arranged is itemized in there.",
+      "defection": "No adjuster, no claim. I'm stamping my own policy VOID."
     },
     {
       "signature": "accident-air",
@@ -24,7 +26,9 @@
       "counter": "Open its vent or change lanes",
       "story": "Nell saves a breath for trapped civilians behind Skyline's back.",
       "facetType": "SPECIES",
-      "hp": 1
+      "hp": 1,
+      "loyalty": "I saved a breath for the people behind the shutters. Use it.",
+      "defection": "Skyline never let us breathe either. I'm opening the vents."
     },
     {
       "signature": "accident-earth",
@@ -35,7 +39,9 @@
       "counter": "Seal or avoid the dirt-ring emergence point",
       "story": "Thumpkin demands union escape tunnels from Cornerstone and organizes the picnic-plaza ambush.",
       "facetType": "SPECIES",
-      "hp": 1
+      "hp": 1,
+      "loyalty": "Grievance filed. The escape tunnels are on page two. Get the families out.",
+      "defection": "Shift's over without the foreman. I'm downing tools and holding the tunnel open."
     },
     {
       "signature": "accident-water",
@@ -46,7 +52,9 @@
       "counter": "Operate the red shutoff valve",
       "story": "Plink quietly keeps emergency water flowing to households Tidewarden threatens.",
       "facetType": "SPECIES",
-      "hp": 1
+      "hp": 1,
+      "loyalty": "The red valves still feed the flats. Keep them flowing.",
+      "defection": "Plink kept the taps on for my street. I'm not draining anyone's."
     },
     {
       "signature": "accident-discipline",
@@ -57,7 +65,9 @@
       "counter": "Interrupt the bell or block the marked finish",
       "story": "The Second Hand's timing sprites secretly insist on lunch breaks.",
       "facetType": "SPECIES",
-      "hp": 1
+      "hp": 1,
+      "loyalty": "Whistle's yours. Ninety seconds was never enough for lunch.",
+      "defection": "Bell's down. I'm clocking out and taking the full hour."
     },
     {
       "signature": "accident-genius",
@@ -68,7 +78,9 @@
       "counter": "Erase the calculation or vacate its footprint",
       "story": "Dot hoards human doodles Eureka cannot mathematically explain.",
       "facetType": "SPECIES",
-      "hp": 1
+      "hp": 1,
+      "loyalty": "Keep the doodles. Eureka could never solve those.",
+      "defection": "Without Dot the sums don't balance. I'm rounding myself out of this."
     },
     {
       "signature": "accident-birthright",
@@ -79,7 +91,9 @@
       "counter": "Break the seal or use an unlicensed basic action",
       "story": "Captain Valcourt's miniature enforcers secretly want to rescue people for free.",
       "facetType": "SPECIES",
-      "hp": 1
+      "hp": 1,
+      "loyalty": "Unlicensed rescue... permitted. Just this once.",
+      "defection": "I wanted to save people for free all along. Seal's broken; I'm off the clock."
     },
     {
       "signature": "accident-social",
@@ -90,7 +104,9 @@
       "counter": "Break the chain or silence the relay speaker",
       "story": "Sponsor Moth keeps slipping charity messages into Chorus's advertisements.",
       "facetType": "SPECIES",
-      "hp": 1
+      "hp": 1,
+      "loyalty": "This program was brought to you by people who still care.",
+      "defection": "No sponsor, no song. I'm singing the charity jingle instead."
     },
     {
       "signature": "mutant-fire",

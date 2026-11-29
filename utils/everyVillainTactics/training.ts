@@ -1,5 +1,8 @@
 import { IDENTITY_ARCS } from '~/utils/cometAcademy/identityArcs'
-import { henchmanForVillain } from '~/utils/cometAcademy/villainHenchmen'
+import {
+  VILLAIN_HENCHMEN,
+  henchmanForVillain,
+} from '~/utils/cometAcademy/villainHenchmen'
 import { campaignStagesFor } from '~/utils/cometAcademy/identityCampaignStages'
 import type { SignaturePowerId } from '~/utils/cometAcademy/specialPowers'
 import {
@@ -91,6 +94,8 @@ export type Unit = Fighter & {
   phaseVictim?: string | null
   /** A wind-up toy that just stamped must rewind its key for a turn. */
   windupRewinding?: boolean
+  /** Stood down after their named captain was routed (one per crew). */
+  crewDefected?: boolean
   lieutenantName?: string
   /** The warning ring is visible for a whole player turn before seismic impact. */
   seismicTarget?: Cell | null
@@ -819,7 +824,66 @@ function ruleVictory(state: TrainingState, rules: StageRules): string | null {
     ? 'The rival squad stands down. What you call victory depends on whom you ask.'
     : null
 }
+const CREW_TELEGRAPHS = [
+  'burrowTarget',
+  'cinderTarget',
+  'hushTarget',
+  'errorTarget',
+  'countdownMid',
+  'countdownFinish',
+  'drytapTarget',
+  'phaseTarget',
+  'phaseVictim',
+] as const
+const isCrewMember = (unit: Unit) =>
+  unit.team === 'rival' &&
+  unit.maxHp === 1 &&
+  !!unit.henchmanType &&
+  !unit.lieutenantName
+/**
+ * Loyalty/defection beat for canonical one-hit SPECIES crews with authored
+ * lines. Once the crew's named captain is routed, the lowest-ranked surviving
+ * member of that crew stands down: it leaves the fight nonlethally and its
+ * pending telegraph is withdrawn. Happens at most once per crew per battle,
+ * so targeting the captain first is a real tactical choice.
+ */
+export function applyCrewDefections(state: TrainingState): string[] {
+  const lines: string[] = []
+  for (const captain of state.units) {
+    if (!isCrewMember(captain) || captain.hp > 0) continue
+    const species = VILLAIN_HENCHMEN.find(
+      (entry) => entry.signature === captain.identity,
+    )
+    if (
+      !species?.defection ||
+      !species.loyalty ||
+      captain.henchmanName !== species.captain
+    )
+      continue
+    const crew = state.units.filter(
+      (unit) =>
+        isCrewMember(unit) &&
+        unit.identity === captain.identity &&
+        unit.henchmanType === captain.henchmanType,
+    )
+    if (crew.some((unit) => unit.crewDefected)) continue
+    const defector = crew.filter((unit) => unit.hp > 0).at(-1)
+    if (!defector) continue
+    defector.hp = 0
+    defector.crewDefected = true
+    defector.overwatch = false
+    for (const key of CREW_TELEGRAPHS)
+      if (defector[key] !== undefined) defector[key] = null
+    lines.push(
+      species.captain + ': ' + species.loyalty,
+      (defector.henchmanName ?? species.name) + ': ' + species.defection,
+    )
+  }
+  for (const line of lines) note(state, line)
+  return lines
+}
 function updateOutcome(state: TrainingState) {
+  applyCrewDefections(state)
   const civilians = state.civilians ?? []
   const rules = state.rules
   const rescue = rules?.victory.kind === 'rescue' ? rules.victory : null

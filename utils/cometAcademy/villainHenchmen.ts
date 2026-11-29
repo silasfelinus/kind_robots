@@ -11,6 +11,10 @@ export type VillainHenchman = {
   story: string
   facetType: 'SPECIES'
   hp: 1
+  /** The captain's parting line when routed, showing where their loyalty lies. */
+  loyalty?: string
+  /** A surviving crew member's line as they stand down once the captain falls. */
+  defection?: string
 }
 
 export const VILLAIN_HENCHMEN = catalog.roster as VillainHenchman[]

@@ -299,6 +299,7 @@ const MUTABLE = new Set<string>([
   'phaseTarget',
   'phaseVictim',
   'windupRewinding',
+  'crewDefected',
   'seismicTarget',
   'seismicChargeHp',
   'signatureTarget',
@@ -677,6 +678,16 @@ function validateSave(save: EvtSave, migrated: boolean): LoadResult {
       return reject(unit.id + ' portal victim is invalid.')
     if (unit.windupRewinding !== undefined && !isBool(unit.windupRewinding))
       return reject(unit.id + ' wind-up state is invalid.')
+    if (
+      unit.crewDefected !== undefined &&
+      (unit.crewDefected !== true ||
+        unit.hp > 0 ||
+        unit.team !== 'rival' ||
+        unit.maxHp !== 1 ||
+        !unit.henchmanType ||
+        !!unit.lieutenantName)
+    )
+      return reject(unit.id + ' crew defection is invalid.')
     if (
       unit.cinderTarget !== undefined &&
       (unit.henchmanType !== 'cinder' ||

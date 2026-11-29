@@ -1613,18 +1613,44 @@ export const SLUICEGATE_STEPS: StageDef = {
 // Gen-2 node 2-2 is a new underwater course (GEN2-WORLDS.md 2-2), distinct
 // from the Gen-1 stage code 2-2 (Glassboat Boneyard, now node 2-3).
 export const KELPGLASS_NODE_ID = '2-2'
-const KELP_COLS = 144
+const KELP_COLS = 200
+const KELP_SHORE = 184
 const BELL = { left: 64, right: 76, roof: 11, floor: 18, hole: [66, 67] }
 const SECRET = { cap: 96, end: 112, top: 9, bottom: 12 }
+/**
+ * The wreck's hold sub-area: a sunken hull on the seabed. A hatch in its deck
+ * lets a swimmer dive into the hold, three bulkheads make her weave low, high
+ * and low again past the cargo, and a stern porthole lets her out the far end.
+ * The main road swims over the deck, so the hold is optional.
+ */
+export const KELP_WRECK = {
+  left: 136,
+  right: 172,
+  deck: 14,
+  hatch: [140, 141],
+  stern: [18, 19, 20],
+  bulkheads: [
+    { col: 148, top: 15, bottom: 17 },
+    { col: 156, top: 18, bottom: 20 },
+    { col: 164, top: 15, bottom: 17 },
+  ],
+  mast: { col: 154, top: 12, bottom: 13 },
+} as const
+const WRECK = KELP_WRECK
 export const KELPGLASS_SHALLOWS: StageDef = {
   code: '2-kelp',
   name: 'Kelpglass Shallows',
   // The sea fills the basin from row 9 to the seabed, except the air bell.
   flooded: [
-    { from: 14, to: 127, top: 9, bottom: BELL.roof },
+    { from: 14, to: KELP_SHORE - 1, top: 9, bottom: BELL.roof },
     { from: 14, to: BELL.left - 1, top: BELL.roof + 1, bottom: 20 },
     { from: BELL.left, to: BELL.right, top: BELL.floor, bottom: 20 },
-    { from: BELL.right + 1, to: 127, top: BELL.roof + 1, bottom: 20 },
+    {
+      from: BELL.right + 1,
+      to: KELP_SHORE - 1,
+      top: BELL.roof + 1,
+      bottom: 20,
+    },
   ],
   // Glass-kelp forests: stalks rise from the seabed (swim over) or trail
   // from the surface mat (swim under), so the first half is a slalom.
@@ -1638,6 +1664,8 @@ export const KELPGLASS_SHALLOWS: StageDef = {
     { col: 90, top: 13, bottom: 20 },
     { col: 118, top: 9, bottom: 15 },
     { col: 122, top: 14, bottom: 20 },
+    // A last stand of kelp between the wreck's stern and the far shore.
+    { col: 178, top: 9, bottom: 15 },
   ],
   currents: [
     // A river along the seabed that carries her east toward the air bell.
@@ -1658,13 +1686,14 @@ export const KELPGLASS_SHALLOWS: StageDef = {
     // The harbour shelf she starts on, and the far shore with the goal.
     if (row >= 9) {
       for (let col = 0; col <= 13; col++) line[col] = '#'
-      for (let col = 128; col < KELP_COLS; col++) line[col] = '#'
+      for (let col = KELP_SHORE; col < KELP_COLS; col++) line[col] = '#'
     }
     if (row === 8) {
       line[2] = '@'
       line[8] = '6'
-      for (const col of [4, 6, 11, 131, 133]) line[col] = 'o'
-      line[139] = 'G'
+      for (const col of [4, 6, 11, KELP_SHORE + 3, KELP_SHORE + 5])
+        line[col] = 'o'
+      line[KELP_SHORE + 11] = 'G'
     }
     // Tokens trace the slalom: over rising stalks, under trailing ones.
     if (row === 11) for (const col of [18, 20, 28, 36]) line[col] = 'o'
@@ -1692,6 +1721,27 @@ export const KELPGLASS_SHALLOWS: StageDef = {
     if (row === SECRET.bottom - 1) line[SECRET.cap + 2] = '*'
     if (row === 16) for (const col of [100, 106, 112]) line[col] = 'o'
     if (row === 13) line[121] = '+'
+    // The wreck: deck, hull sides and keel-to-seabed walls, a deck hatch, a
+    // stern porthole, the stump of its mast and three bulkheads in the hold.
+    if (row === WRECK.deck)
+      for (let col = WRECK.left; col <= WRECK.right; col++)
+        if (!(WRECK.hatch as readonly number[]).includes(col)) line[col] = 'B'
+    if (row > WRECK.deck && row <= 20) {
+      line[WRECK.left] = 'B'
+      if (!(WRECK.stern as readonly number[]).includes(row))
+        line[WRECK.right] = 'B'
+      for (const wall of WRECK.bulkheads)
+        if (row >= wall.top && row <= wall.bottom) line[wall.col] = 'B'
+    }
+    if (row >= WRECK.mast.top && row <= WRECK.mast.bottom)
+      line[WRECK.mast.col] = 'B'
+    // Cargo in the hold, laid along the weave: low, high, low.
+    if (row === 17) for (const col of [143, 145]) line[col] = 'o'
+    if (row === 19) for (const col of [150, 166]) line[col] = 'o'
+    if (row === 16) for (const col of [152, 158, 160]) line[col] = 'o'
+    if (row === 19) line[169] = '+'
+    // Tokens over the deck mark the main road past the wreck.
+    if (row === 11) for (const col of [138, 146, 162, 170]) line[col] = 'o'
     return line.join('')
   }),
 }

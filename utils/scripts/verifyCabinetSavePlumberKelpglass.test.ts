@@ -14,6 +14,7 @@ import {
 import {
   KELPGLASS_NODE_ID,
   KELPGLASS_SHALLOWS,
+  KELP_WRECK,
   SOLID_BLOCK,
   SOLID_EMPTY,
   SOLID_WATER,
@@ -55,6 +56,27 @@ assert.equal(at(30, 15), SOLID_WATER, 'open sea')
 assert.equal(at(70, 15), SOLID_EMPTY, 'the air bell stays dry')
 assert.equal(at(66, 18), SOLID_WATER, 'the bell is entered from below')
 assert.equal(at(20, 15), SOLID_BLOCK, 'glass kelp is solid')
+// The wreck's hold: a hatch in the deck, a sealed hull, a stern porthole.
+for (const col of KELP_WRECK.hatch)
+  assert.equal(at(col, KELP_WRECK.deck), SOLID_WATER, 'open deck hatch')
+assert.equal(at(150, KELP_WRECK.deck), SOLID_BLOCK, 'solid deck')
+for (let row = KELP_WRECK.deck; row <= 20; row++)
+  assert.equal(at(KELP_WRECK.left, row), SOLID_BLOCK, 'sealed bow')
+for (const row of KELP_WRECK.stern)
+  assert.equal(at(KELP_WRECK.right, row), SOLID_WATER, 'stern porthole')
+assert.equal(at(KELP_WRECK.right, 16), SOLID_BLOCK, 'stern wall')
+assert.equal(at(150, 17), SOLID_WATER, 'the hold is flooded')
+const holdLoot = stage.spawns.filter(
+  (s) =>
+    s.col > KELP_WRECK.left &&
+    s.col < KELP_WRECK.right &&
+    s.row > KELP_WRECK.deck,
+)
+assert.ok(holdLoot.filter((s) => s.kind === 'token').length >= 6)
+assert.ok(
+  holdLoot.some((s) => s.kind === 'heart'),
+  'a water heart in the hold',
+)
 const gearSpawn = stage.spawns.find((s) => s.kind === 'gear')!
 assert.equal(at(gearSpawn.col, gearSpawn.row), SOLID_WATER, 'gear underwater')
 
@@ -172,11 +194,31 @@ assert.ok(run.gears.has(def.code), 'Golden Gear behind the current')
 leg([114, 10.9], 'ride the current out')
 leg([118.5, 17.6], 'under trailing stalk 118')
 leg([122.5, 11.6], 'over stalk 122')
-leg([126.5, 9.4], 'surface by the shore')
+// The wreck's hold: down the deck hatch, weave the bulkheads low, high, low,
+// collect the cargo and leave by the stern porthole.
+leg([140.9, 11.5], 'above the hatch')
+const holdTokens = run.tokens
+leg([140.9, 16.5], 'down the hatch', 300)
+leg([144, 17], 'bow cargo')
+leg([146, 19.5], 'down to the first bulkhead gap')
+leg([152, 19.5], 'under bulkhead 148')
+leg([152, 16.2], 'rise in the hold')
+leg([161, 16.2], 'over bulkhead 156')
+leg([162, 19.5], 'down to the last gap')
+leg([170, 19.5], 'under bulkhead 164')
+leg([175, 19.5], 'out the stern porthole', 300)
+idle(run, 2)
+assert.ok(run.tokens >= holdTokens + 6, 'hold cargo collected')
+const heart = run.pickups.find(
+  (p) => p.kind === 'heart' && Math.floor(p.x / TILE) === 169,
+)
+assert.ok(heart?.taken, 'the hold water heart taken')
+leg([178.5, 18], 'under trailing stalk 178')
+leg([182.5, 9.4], 'surface by the shore')
 for (let i = 0; i < 600 && run.mode === 'play'; i++) {
   const input = emptyInput()
   input.held.right = true
-  input.held.a = run.hero.x < 129 * TILE
+  input.held.a = run.hero.x < 185 * TILE
   run.update(input)
   clock++
 }
@@ -223,6 +265,23 @@ assert.equal(again.power, 'tidecoat', 'suits up again in the bell')
 swimTo(again, [66.9, 17.4], 'respawn back to hole', 300)
 swimTo(again, [66.9, 20], 'respawn drop', 200)
 swimTo(again, [80, 20], 'respawn swims on')
+assert.equal(again.mode, 'play')
+
+// The hold is optional: the main road swims straight over the wreck's deck.
+swimTo(again, [92, 11], 'main road over the kelp')
+swimTo(again, [93.5, 15.5], 'main road below the channel')
+swimTo(again, [114.5, 15.5], 'main road under the channel')
+swimTo(again, [118.5, 17.6], 'main road under 118')
+swimTo(again, [122.5, 11.6], 'main road over 122')
+const deckTokens = again.tokens
+swimTo(again, [170.5, 11.2], 'main road over the deck', 1200)
+assert.ok(again.tokens >= deckTokens + 4, 'deck-road tokens')
+assert.ok(
+  again.hero.y + HERO_TALL <= KELP_WRECK.deck * TILE,
+  'stays above the deck',
+)
+swimTo(again, [178.5, 18], 'main road under 178')
+swimTo(again, [182.5, 9.4], 'main road shore')
 assert.equal(again.mode, 'play')
 
 console.log(

@@ -29,6 +29,9 @@ import {
   hushLaneContains,
   drytapSlickAt,
   errorBurstContains,
+  jingleRelayAt,
+  jingleSilenceTarget,
+  silenceJingleRelay,
   errorCalculationTarget,
   eraseErrorCalculation,
   countdownBellTarget,
@@ -1213,6 +1216,18 @@ export const useEveryVillainTacticsStore = defineStore(
           unit.cinderTarget?.y === point.y,
       )
     }
+    function isJingleRelay(point: Cell) {
+      return jingleRelayAt(state.value, point)
+    }
+    const hasJingleCrew = computed(() =>
+      state.value.units.some((u) => u.hp > 0 && u.henchmanType === 'jingle'),
+    )
+    const canSilenceJingle = computed(() => !!jingleSilenceTarget(state.value))
+    function silenceJingle() {
+      if (sceneBlocking.value) return
+      silenceJingleRelay(state.value)
+      latch()
+    }
     function errorWarning(point: Cell) {
       const live = state.value.units.filter(
         (u) => u.hp > 0 && u.henchmanType === 'mistake' && u.errorTarget,
@@ -1311,32 +1326,34 @@ export const useEveryVillainTacticsStore = defineStore(
             ...PERSPECTIVES[perspective.value],
             headline: draft.value.objective,
             opening:
-              (draft.value.encounter === 'mistake-makers'
-                ? 'Dot Matrix leads the one-hit Mistake Makers. Their ERROR cross deals one damage next enemy turn. Leave the marked cells or erase the center for one AP from on or beside it. '
-                : draft.value.encounter === 'ninety-seconders'
-                  ? 'Ticky Tuesday leads the one-hit Ninety-Seconders. Block either marked landing or interrupt the bell from beside a skater for one AP. The double dash suppresses heroes beside the finish. '
-                  : draft.value.encounter === 'drytap-octopi'
-                    ? 'Deputy Plink leads the one-hit Drytap Octopi. Add wet tiles to the arena. Close a marked red valve for one AP before the siphon resolves. Slick ground costs an extra movement AP. '
-                    : draft.value.encounter === 'hushwings'
-                      ? 'Nell No-Air leads the one-hit Hushwings. Leave the marked VACUUM corridor before the next enemy turn or disarm the moth to avoid suppression. '
-                      : draft.value.encounter === 'quarry-lieutenant'
-                        ? 'Mags Hardpan is an independent four-HP lieutenant, not Foreman Thumpkin. Her drum warns of a 3×3 seismic blast. Move away or land a hit to interrupt it; the one-hit Warren Wreckers still burrow. '
-                        : draft.value.encounter === 'wombat-ronin'
-                          ? 'Lieutenant Teakettle’s Clockwork Wombat Ronin are one-hit teleporters. Each marks a clock-face exit beside a hero, on the side their cover misses, then phases through it next turn. Stand on the exit to jam it. '
-                          : draft.value.encounter === 'licensed-legends'
-                            ? 'Sir Cap-Permission’s Licensed Legends are one-hit wind-up mascots that swarm and block. One that starts its turn beside a hero stamps a seal that locks their signature power for a turn. '
-                            : draft.value.encounter === 'claim-cinders'
-                              ? 'Ash Invoice leads the one-hit Claim Cinders. Leave the INSURED tile before the next enemy turn, or disarm the clerk. Water prevents the stamp from burning. '
-                              : draft.value.encounter === 'warren-wreckers'
-                                ? 'Foreman Thumpkin has brought the Warren Wreckers to a disputed city picnic. Dust rings announce their next burrow attack. Block those squares or shoot the one-hit crew. ' +
-                                  (draft.value.waves?.length
-                                    ? 'More shifts tunnel in on rounds ' +
-                                      draft.value.waves
-                                        .map((w) => w.round)
-                                        .join(' and ') +
-                                      ', each molehill marked a round early. Stand on one to cave it in. '
-                                    : '')
-                                : '') +
+              (draft.value.encounter === 'jinglejacks'
+                ? 'Sponsor Moth and another one-hit Jinglejack relay Chorus’s basic shots for two extra tiles when both singers are connected. Silence an adjacent singer for one AP or break the chain. '
+                : draft.value.encounter === 'mistake-makers'
+                  ? 'Dot Matrix leads the one-hit Mistake Makers. Their ERROR cross deals one damage next enemy turn. Leave the marked cells or erase the center for one AP from on or beside it. '
+                  : draft.value.encounter === 'ninety-seconders'
+                    ? 'Ticky Tuesday leads the one-hit Ninety-Seconders. Block either marked landing or interrupt the bell from beside a skater for one AP. The double dash suppresses heroes beside the finish. '
+                    : draft.value.encounter === 'drytap-octopi'
+                      ? 'Deputy Plink leads the one-hit Drytap Octopi. Add wet tiles to the arena. Close a marked red valve for one AP before the siphon resolves. Slick ground costs an extra movement AP. '
+                      : draft.value.encounter === 'hushwings'
+                        ? 'Nell No-Air leads the one-hit Hushwings. Leave the marked VACUUM corridor before the next enemy turn or disarm the moth to avoid suppression. '
+                        : draft.value.encounter === 'quarry-lieutenant'
+                          ? 'Mags Hardpan is an independent four-HP lieutenant, not Foreman Thumpkin. Her drum warns of a 3×3 seismic blast. Move away or land a hit to interrupt it; the one-hit Warren Wreckers still burrow. '
+                          : draft.value.encounter === 'wombat-ronin'
+                            ? 'Lieutenant Teakettle’s Clockwork Wombat Ronin are one-hit teleporters. Each marks a clock-face exit beside a hero, on the side their cover misses, then phases through it next turn. Stand on the exit to jam it. '
+                            : draft.value.encounter === 'licensed-legends'
+                              ? 'Sir Cap-Permission’s Licensed Legends are one-hit wind-up mascots that swarm and block. One that starts its turn beside a hero stamps a seal that locks their signature power for a turn. '
+                              : draft.value.encounter === 'claim-cinders'
+                                ? 'Ash Invoice leads the one-hit Claim Cinders. Leave the INSURED tile before the next enemy turn, or disarm the clerk. Water prevents the stamp from burning. '
+                                : draft.value.encounter === 'warren-wreckers'
+                                  ? 'Foreman Thumpkin has brought the Warren Wreckers to a disputed city picnic. Dust rings announce their next burrow attack. Block those squares or shoot the one-hit crew. ' +
+                                    (draft.value.waves?.length
+                                      ? 'More shifts tunnel in on rounds ' +
+                                        draft.value.waves
+                                          .map((w) => w.round)
+                                          .join(' and ') +
+                                        ', each molehill marked a round early. Stand on one to cave it in. '
+                                      : '')
+                                  : '') +
               draft.value.title +
               ' / ' +
               draft.value.venue +
@@ -1691,6 +1708,7 @@ export const useEveryVillainTacticsStore = defineStore(
         ...fieldClasses(point),
         'cinder-warning': isCinderWarning(point),
         'hush-warning': isHushWarning(point),
+        'jingle-relay': isJingleRelay(point),
         'error-warning': !!errorWarning(point),
         'countdown-warning': !!countdownWarning(point),
         'drytap-warning': isDrytapWarning(point),
@@ -1716,6 +1734,10 @@ export const useEveryVillainTacticsStore = defineStore(
       isPhaseWarning,
       isCinderWarning,
       isHushWarning,
+      isJingleRelay,
+      hasJingleCrew,
+      canSilenceJingle,
+      silenceJingle,
       errorWarning,
       hasErrorWarning,
       canEraseError,

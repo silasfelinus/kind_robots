@@ -76,6 +76,8 @@ export type Unit = Fighter & {
     | 'drytap'
     | 'countdown'
     | 'mistake'
+    | 'jingle'
+  jingleMutedUntil?: number
   errorTarget?: Cell | null
   countdownMid?: Cell | null
   countdownFinish?: Cell | null
@@ -212,6 +214,11 @@ export const HENCHMAN_TELLS: Record<
     label: 'CLAIM CINDER',
     tell: 'Stamps an INSURED tile within three tiles and sight. It ignites on the next enemy turn. Leave the tile, find water, or disarm the one-hit clerk.',
   },
+  jingle: {
+    crest: '♫',
+    label: 'JINGLEJACK',
+    tell: 'Two connected singers relay Chorus’s attacks for two extra weapon-range tiles. Stand on a route to block their approach, disarm either singer, or silence an adjacent relay for one AP.',
+  },
   mistake: {
     crest: '⊞',
     label: 'MISTAKE MAKER',
@@ -300,12 +307,18 @@ export function exposureAt(
         u.henchmanType !== 'drytap' &&
         u.henchmanType !== 'countdown' &&
         u.henchmanType !== 'mistake' &&
+        u.henchmanType !== 'jingle' &&
         !u.lieutenantName &&
         !u.signatureBoss,
     )
     .map((u) => ({
       shooter: u.id,
-      ...chanceFrom(state.map, u, { ...unit, x: point.x, y: point.y }),
+      ...chanceFrom(
+        state.map,
+        u,
+        { ...unit, x: point.x, y: point.y },
+        { reachBonus: jingleReachBonus(state, u) },
+      ),
     }))
     .filter((shot) => shot.hit > 0)
     .sort((a, b) => b.hit - a.hit || a.shooter.localeCompare(b.shooter))
@@ -486,6 +499,7 @@ const LACKEY_CREWS: Partial<
         | 'drytap'
         | 'countdown'
         | 'mistake'
+        | 'jingle'
       ranks: string[]
     }
   >
@@ -499,6 +513,11 @@ const LACKEY_CREWS: Partial<
     signature: 'accident-fire',
     type: 'cinder',
     ranks: ['Claims Adjuster', 'Policy Clerk'],
+  },
+  jinglejacks: {
+    signature: 'accident-social',
+    type: 'jingle',
+    ranks: ['Jingle Courier'],
   },
   'mistake-makers': {
     signature: 'accident-genius',
@@ -531,6 +550,25 @@ function fieldLackeyCrew(state: TrainingState, stage?: StageDraft) {
   if (!crew) return
   const species = henchmanForVillain(crew.signature)
   const rivals = state.units.filter((unit) => unit.team === 'rival')
+  if (crew.type === 'jingle') {
+    const villain = rivals[0]!
+    villain.identity = crew.signature
+    for (const [index, unit] of rivals.slice(1).entries()) {
+      unit.identity = crew.signature
+      unit.hp = species.hp
+      unit.maxHp = species.hp
+      unit.henchmanName =
+        index === 0 ? species.captain : (crew.ranks[index - 1] ?? species.name)
+      unit.henchmanType = 'jingle'
+      unit.jingleMutedUntil = 0
+    }
+    state.log =
+      'Sponsor Moth links two Jinglejacks to Chorus. Break their chain or silence an adjacent singer for one AP.'
+    state.events = [
+      'Sponsor Moth: This advertisement has been interrupted by a charity message.',
+    ]
+    return
+  }
   rivals.forEach((unit, index) => {
     unit.identity = crew.signature
     unit.hp = species.hp
@@ -870,7 +908,9 @@ function attack(
   defender: Unit,
   damage: number,
 ) {
-  const result = resolveAttack(state, state.map, attacker, defender, damage)
+  const result = resolveAttack(state, state.map, attacker, defender, damage, {
+    reachBonus: jingleReachBonus(state, attacker),
+  })
   if (result) strikeProp(state, defender, result.chance.cover)
   return result
 }
@@ -879,7 +919,9 @@ function triggerReactions(state: TrainingState, moved: Unit) {
   for (const enemy of state.units.filter(
     (u) => u.team !== moved.team && u.hp > 0 && u.overwatch,
   )) {
-    const result = resolveOverwatch(state, state.map, enemy, moved)
+    const result = resolveOverwatch(state, state.map, enemy, moved, {
+      reachBonus: jingleReachBonus(state, enemy),
+    })
     if (!result) continue
     strikeProp(state, moved, result.chance.cover)
     recordImpact(state, enemy, moved, result.hit)
@@ -1359,7 +1401,9 @@ function bestShot(state: TrainingState, shooter: Unit, from: Point = shooter) {
     .filter((u) => u.team !== shooter.team && u.hp > 0)
     .map((target) => ({
       target,
-      chance: chanceFrom(state.map, { ...shooter, ...from }, target),
+      chance: chanceFrom(state.map, { ...shooter, ...from }, target, {
+        reachBonus: jingleReachBonus(state, shooter, from),
+      }),
     }))
     .filter((choice) => choice.chance.hit > 0)
     .sort(
@@ -2482,6 +2526,129 @@ export function eraseErrorCalculation(state: TrainingState): boolean {
   return true
 }
 
+/** A live chain of two singers grants reach, without mutating saved profiles. */
+function jingleChain(
+  state: TrainingState,
+  villain: Unit,
+  from: Cell = villain,
+): Unit[] {
+  if (
+    villain.team !== 'rival' ||
+    villain.hp <= 0 ||
+    villain.henchmanType ||
+    villain.identity !== 'accident-social'
+  )
+    return []
+  const singers = state.units.filter(
+    (u) =>
+      u.team === villain.team &&
+      u.henchmanType === 'jingle' &&
+      u.hp > 0 &&
+      (u.jingleMutedUntil ?? 0) < state.turn,
+  )
+  const linked: Unit[] = []
+  let frontier: Cell[] = [from]
+  while (frontier.length) {
+    const next = singers.filter(
+      (u) =>
+        !linked.includes(u) && frontier.some((p) => gridDistance(p, u) === 1),
+    )
+    linked.push(...next)
+    frontier = next
+  }
+  return linked
+}
+export function jingleReachBonus(
+  state: TrainingState,
+  villain: Unit,
+  from: Cell = villain,
+): number {
+  return jingleChain(state, villain, from).length >= 2 ? 2 : 0
+}
+export function jingleRelayAt(state: TrainingState, point: Cell): boolean {
+  return state.units.some((villain) => {
+    const chain = jingleChain(state, villain)
+    return (
+      chain.length >= 2 &&
+      [villain, ...chain].some((u) => u.x === point.x && u.y === point.y)
+    )
+  })
+}
+export function jingleSilenceTarget(state: TrainingState): Unit | undefined {
+  const ally = selectedUnit(state)
+  if (state.phase !== 'active' || !ally || ally.ap < 1) return undefined
+  return state.units
+    .filter(
+      (u) =>
+        u.hp > 0 &&
+        u.team === 'rival' &&
+        u.henchmanType === 'jingle' &&
+        (u.jingleMutedUntil ?? 0) < state.turn &&
+        gridDistance(ally, u) === 1,
+    )
+    .sort((a, b) => a.id.localeCompare(b.id))[0]
+}
+export function silenceJingleRelay(state: TrainingState): boolean {
+  const target = jingleSilenceTarget(state)
+  const ally = selectedUnit(state)
+  if (!target || !ally) return false
+  ally.ap--
+  target.jingleMutedUntil = state.turn
+  note(
+    state,
+    aliasFor(ally) +
+      ' silences ' +
+      aliasFor(target) +
+      ' for the next enemy phase.',
+  )
+  return true
+}
+export function jinglePlan(state: TrainingState, enemy: Unit): boolean {
+  if (enemy.henchmanType !== 'jingle') return false
+  if (enemy.hp <= 0) return true
+  const villain = state.units.find(
+    (u) =>
+      u.team === enemy.team &&
+      u.hp > 0 &&
+      !u.henchmanType &&
+      u.identity === 'accident-social',
+  )
+  if (
+    villain &&
+    (enemy.jingleMutedUntil ?? 0) < state.turn &&
+    !jingleReachBonus(state, villain)
+  ) {
+    const partners = state.units.filter(
+      (u) =>
+        u.id !== enemy.id &&
+        u.hp > 0 &&
+        u.team === enemy.team &&
+        u.henchmanType === 'jingle' &&
+        (u.jingleMutedUntil ?? 0) < state.turn &&
+        gridDistance(u, villain) === 1,
+    )
+    const distance = (p: Cell) =>
+      Math.min(...[villain, ...partners].map((u) => gridDistance(p, u)))
+    const move = reachableCells(state.map, state.units, enemy)
+      .filter((p) => !rivalHazardAt(state, p) && !drytapSlickAt(state, p))
+      .sort(
+        (a, b) =>
+          distance(a) - distance(b) ||
+          a.cost - b.cost ||
+          a.y - b.y ||
+          a.x - b.x,
+      )[0]
+    if (move && distance(move) < distance(enemy)) {
+      enemy.x = move.x
+      enemy.y = move.y
+      enemy.ap -= move.cost
+      enemy.moved = true
+      triggerReactions(state, enemy)
+    }
+  }
+  enemy.ap = 0
+  return true
+}
 function enemyPlan(state: TrainingState, enemy: Unit) {
   if (
     signatureLieutenantPlan(state, enemy) ||
@@ -2493,7 +2660,8 @@ function enemyPlan(state: TrainingState, enemy: Unit) {
     hushPlan(state, enemy) ||
     drytapPlan(state, enemy) ||
     countdownPlan(state, enemy) ||
-    mistakePlan(state, enemy)
+    mistakePlan(state, enemy) ||
+    jinglePlan(state, enemy)
   )
     return
   if (retreatRival(state, enemy)) return

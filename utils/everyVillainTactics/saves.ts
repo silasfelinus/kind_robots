@@ -290,6 +290,7 @@ const MUTABLE = new Set<string>([
   'burrowTarget',
   'cinderTarget',
   'hushTarget',
+  'jingleMutedUntil',
   'errorTarget',
   'countdownMid',
   'countdownFinish',
@@ -698,6 +699,12 @@ function validateSave(save: EvtSave, migrated: boolean): LoadResult {
           )))
     )
       return reject(unit.id + ' vacuum corridor is invalid.')
+    if (
+      unit.jingleMutedUntil !== undefined &&
+      (unit.henchmanType !== 'jingle' ||
+        !isInt(unit.jingleMutedUntil, 0, state.turn))
+    )
+      return reject(unit.id + ' jingle silence is invalid.')
     if (
       unit.errorTarget !== undefined &&
       (unit.henchmanType !== 'mistake' ||

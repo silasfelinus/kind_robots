@@ -105,6 +105,9 @@ type Inner = {
   menuOpen: boolean
   lay(b: Bike, x?: number, y?: number): void
   playArena(a: FairArena): void
+  startTrial(a: FairArena): void
+  checkRoundOver(): void
+  trialPath: number[]
   openFairground(fair: number): void
   demoInput(seat?: number): InputFrame
   update(input: InputFrame): void
@@ -671,7 +674,7 @@ let kept: FestivalSave
 {
   const g = game({ select: true, seed: 11 })
   assert.equal(g.menu?.kind, 'title')
-  assert.deepEqual(g.titleChoices, ['new', 'versus', 'marathon', 'midway'])
+  assert.deepEqual(g.titleChoices, ['new', 'versus', 'marathon', 'trial', 'midway'])
   press(g, 'a')
   assert.equal(g.menu?.kind, 'board', 'NEW FESTIVAL opens the board')
   assert.equal(g.save?.fair, 0, 'saved at the first fairground')
@@ -783,6 +786,7 @@ let kept: FestivalSave
     'new',
     'versus',
     'marathon',
+    'trial',
     'midway',
   ])
   assert.deepEqual(g.save, kept, 'untouched until the rider chooses')
@@ -866,3 +870,25 @@ let kept: FestivalSave
 }
 
 console.log('ribbon riders fairgrounds: ok')
+
+// A best-run ghost is saved only for a completed, faster solo lap, independently of the Festival.
+{
+  const a = FAIRGROUNDS.flatMap((f) => f.arenas).find((a) => a.objective === 'taglap')!
+  const g = game()
+  g.startTrial(a)
+  assert.equal(g.mode, 'trial')
+  assert.equal(g.bikes.length, 1)
+  g.roundTicks = 60
+  g.trialPath = Array(11).fill(0)
+  g.bikes[0]!.arch = g.arches.length
+  g.checkRoundOver()
+  assert.equal(g.menu?.kind, 'trialResult')
+  assert.equal(g.save?.trials?.[a.id]?.ticks, 60)
+  assert.equal(readFestivalSave(g.save)?.trials?.[a.id]?.path.length, 11)
+  g.startTrial(a)
+  g.roundTicks = 90
+  g.trialPath = Array(16).fill(0)
+  g.bikes[0]!.arch = g.arches.length
+  g.checkRoundOver()
+  assert.equal(g.save?.trials?.[a.id]?.ticks, 60)
+}

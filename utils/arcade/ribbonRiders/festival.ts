@@ -5,6 +5,7 @@
 // and the save kept at the start of each fairground (utils/arcade/saves.ts holds it by slug).
 
 import { FAIRGROUNDS, SECRET_FAIR_INDEX } from './fairgrounds'
+import { GRID } from './grid'
 
 export type Pattern = 'plain' | 'stripes' | 'hearts' | 'stars'
 export const PATTERNS: readonly Pattern[] = [
@@ -154,6 +155,27 @@ export function hasAllGoldenBows(bows: readonly string[]): boolean {
   return FAIRGROUNDS.every((fair) => bows.includes(fair.id))
 }
 
+export const TRIAL_LIMIT = 60 * 180
+export const GHOST_INTERVAL = 6
+export type TrialRecord = { ticks: number; path: number[] }
+export type TrialRecords = Record<string, TrialRecord>
+
+/** Store compact cell indices sampled every six simulation ticks, never trust arbitrary resume data. */
+export function readTrialRecords(raw: unknown): TrialRecords {
+  if (!raw || typeof raw !== 'object') return {}
+  const records: TrialRecords = {}
+  for (const arena of FAIRGROUNDS.flatMap((fair) => fair.arenas).filter((a) => a.objective === 'taglap')) {
+    const value = (raw as Record<string, unknown>)[arena.id]
+    if (!value || typeof value !== 'object') continue
+    const { ticks, path } = value as Partial<TrialRecord>
+    if (typeof ticks !== 'number' || !Number.isInteger(ticks) || ticks < 1 || ticks > TRIAL_LIMIT) continue
+    if (!Array.isArray(path) || path.length !== 1 + Math.floor(ticks / GHOST_INTERVAL)) continue
+    if (!path.every((cell) => Number.isInteger(cell) && cell >= 0 && cell < GRID * GRID)) continue
+    records[arena.id] = { ticks, path: [...path] }
+  }
+  return records
+}
+
 export type FestivalSave = {
   v: 1
   /** The fairground to start (an index into FAIRGROUNDS). */
@@ -170,6 +192,7 @@ export type FestivalSave = {
   encore?: boolean
   goldenBows?: string[]
   trueChampion?: boolean
+  trials?: TrialRecords
 }
 
 const isCount = (v: unknown, max: number): v is number =>
@@ -206,8 +229,10 @@ export function readFestivalSave(raw: unknown): FestivalSave | null {
   const pattern = PATTERNS.includes(k.pattern as Pattern)
     ? (k.pattern as Pattern)
     : 'plain'
+  const trials = readTrialRecords(v.trials)
   return {
     v: 1,
+    ...(Object.keys(trials).length ? { trials } : {}),
     fair: v.fair,
     score: v.score,
     lives: v.lives,

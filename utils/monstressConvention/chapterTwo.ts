@@ -8,8 +8,8 @@
  * routes, and the chapter ends when Francesca admits "I made five knives".
  *
  * Clem (the Starlite's projectionist since 1964) and Dee Dee (a bat-woman
- * carhop) are supporting witnesses proposed for this chapter. Everyone is an
- * adult. Story canon: conductor projects/monstress-convention/STORY-BIBLE.md.
+ * carhop) are canonical supporting witnesses (approved by Silas 2026-11-29).
+ * Everyone is an adult. Story canon: conductor projects/monstress-convention/STORY-BIBLE.md.
  *
  * This module has no runtime import from prologue.ts, so the engine can pull
  * its rooms and rules in without an import cycle.

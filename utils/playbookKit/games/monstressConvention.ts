@@ -460,7 +460,7 @@ export const MONSTRESS_CONVENTION: PlaybookKitSpec = {
       id: 'nobody-asks',
       title: 'Nobody Ever Asks',
       caption:
-        'Violet, facing the door all night: “Everybody asks what I saw. Nobody ever asks what I heard.”',
+        'Violet, watching the door in the mirror all night: “Everybody asks what I saw. Nobody ever asks what I heard.”',
       kind: 'scene',
       act: 6,
       about: ['iris', 'violet'],

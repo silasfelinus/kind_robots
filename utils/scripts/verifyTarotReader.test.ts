@@ -27,7 +27,9 @@ import {
   TAROT_DECK_SEEDS,
   TAROT_DESIGN_PRESETS,
   TAROT_SAMPLE_CARD_KEYS,
+  SUPERKATE_AGES,
   cardScenePrompt,
+  superkateFigure,
   currentSeedPrompt,
   priorSeedPrompts,
   composeFacePrompt,
@@ -244,7 +246,7 @@ for (const seed of TAROT_DECK_SEEDS) {
     // Every earlier seed (including the 2026-11-27 production bootstrap)
     // upgrades to the current recipe; the current recipe is stable.
     const prior = priorSeedPrompts(seed.slug, card.key)
-    assert.equal(prior.length, 4)
+    assert.equal(prior.length, 5)
     // The two oldest recipes always differ from today's; the 2026-11-28 one
     // equals it for decks whose figure did not change (Kind Robots).
     for (const old of prior.slice(0, 2)) assert.notEqual(old, card.prompt)
@@ -539,6 +541,23 @@ for (const entry of ORACLE_READER_LIST.filter((r) => r.id !== 'kind')) {
     'SAVED_AT_KEY',
   ])
     assert.ok(body.includes(key), `writeLocal writes ${key}`)
+}
+
+// --- SuperKate ages theme: a different age on every card, age-appropriate words ---
+{
+  const ages = Object.values(SUPERKATE_AGES)
+  assert.equal(ages.length, 78)
+  assert.equal(
+    new Set(ages).size,
+    78,
+    'every SuperKate card is a different age',
+  )
+  assert.ok(SUPERKATE_AGES['major-00']! < SUPERKATE_AGES['major-21']!)
+  for (const card of seedTarotCards('superkate')) {
+    const age = SUPERKATE_AGES[card.key]!
+    assert.ok(card.prompt.startsWith(superkateFigure(card)), card.key)
+    if (age < 20) assert.ok(!/zaftig|curvy|hips/i.test(card.prompt), card.key)
+  }
 }
 
 console.log('verifyTarotReader: ok')

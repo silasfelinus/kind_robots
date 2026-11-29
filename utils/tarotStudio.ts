@@ -29,6 +29,8 @@ export type TarotDeckSeed = {
   figure: string
   /** The deck's world in one sentence, phrased around a single scene. */
   world: string
+  /** A per-card figure (e.g. SuperKate at a different age on every card). */
+  figureFor?: (card: TarotCatalogCard) => string
   isPublic: boolean
 }
 
@@ -288,6 +290,47 @@ export const TAROT_CATALOG: TarotCatalogCard[] = [
   ),
 ]
 
+/**
+ * SuperKate deck theme (Silas, 2026-11-29: "each picture should be her at a
+ * different age"). The 22 majors walk one life from a small child on the
+ * Fool to an elder on the World; each suit's Ace to King walks it again,
+ * offset by suit, and no two cards share an age. Body words like "zaftig"
+ * belong to the adult and elder stages only.
+ */
+const SUPERKATE_HAIR =
+  'her hair dyed in vivid rainbow colors and styled with imagination'
+
+export const SUPERKATE_AGES: Record<string, number> = (() => {
+  const ages: Record<string, number> = {}
+  const used = new Set<number>()
+  const claim = (key: string, wanted: number) => {
+    let age = Math.round(wanted)
+    while (used.has(age)) age += 1
+    used.add(age)
+    ages[key] = age
+  }
+  const majors = TAROT_CATALOG.filter((card) => card.arcana === 'major')
+  majors.forEach((card, i) => claim(card.key, 4 + (i * 80) / (majors.length - 1)))
+  const minors = TAROT_CATALOG.filter((card) => card.arcana === 'minor')
+  for (const card of minors) {
+    const suit = Math.floor((card.ordinal - 22) / 14)
+    const rank = (card.ordinal - 22) % 14
+    claim(card.key, 6 + (rank * 72) / 13 + suit * 1.3)
+  }
+  return ages
+})()
+
+export function superkateFigure(card: Pick<TarotCatalogCard, 'key'>) {
+  const age = SUPERKATE_AGES[card.key] ?? 40
+  if (age <= 12)
+    return `A ${age}-year-old girl with round cheeks and a big bright smile, ${SUPERKATE_HAIR}`
+  if (age <= 19)
+    return `A ${age}-year-old teenage girl, short and sturdy, with a bold expressive face, ${SUPERKATE_HAIR}`
+  if (age <= 59)
+    return `A short, zaftig woman of ${age} with a soft, full, curvy figure and a warm, confident face, ${SUPERKATE_HAIR}`
+  return `A short, zaftig ${age}-year-old grandmother with laugh lines and a twinkling face, her rainbow-dyed hair streaked with silver and styled with imagination`
+}
+
 export const TAROT_DECK_SEEDS: TarotDeckSeed[] = [
   {
     slug: 'superkate',
@@ -306,7 +349,8 @@ export const TAROT_DECK_SEEDS: TarotDeckSeed[] = [
     figure:
       'A short, zaftig grown woman with a soft, full, curvy figure, wide hips, a confident grown-up face and warm laugh lines, her hair dyed in vivid rainbow colors and styled with imagination',
     world:
-      'Grown-up fantasy illustration with vivid rainbow hair color, salon artistry and richly textured pigments',
+      'Warm fantasy illustration of one life told across the deck, vivid rainbow hair color, salon artistry and richly textured pigments',
+    figureFor: (card) => superkateFigure(card),
     isPublic: false,
   },
   {
@@ -359,7 +403,19 @@ const SCENE_STAGING =
   'Only the figures named in this scene appear, with calm open space around them.'
 
 function seedScenePrompt(deck: TarotDeckSeed, card: TarotCatalogCard) {
-  return `${deck.figure}. ${card.scene}. ${deck.world}. ${SCENE_STAGING}`
+  return `${deck.figureFor?.(card) ?? deck.figure}. ${card.scene}. ${deck.world}. ${SCENE_STAGING}`
+}
+
+/** SuperKate's world line before the ages theme (it said "grown-up"). */
+const WORLDS_2026_11_28: Record<string, string> = {
+  superkate:
+    'Grown-up fantasy illustration with vivid rainbow hair color, salon artistry and richly textured pigments',
+}
+
+/** SuperKate's single figure from kind_robots#6136, before the ages theme. */
+const FIGURES_2026_11_29: Record<string, string> = {
+  superkate:
+    'A short, zaftig grown woman with a soft, full, curvy figure, wide hips, a confident grown-up face and warm laugh lines, her hair dyed in vivid rainbow colors and styled with imagination',
 }
 
 /** The figure lines the 2026-11-28 one-cast recipe shipped with (kind_robots#6069). */
@@ -394,10 +450,13 @@ const PRIOR_SEED_RECIPES: ((
     `${deck.subject}. ${card.scene}. ${deck.styleBible.split('.')[0]}.`,
   // 2026-11-28 one-cast recipe, before SuperKate's shape and Zuzu's cast LoRA.
   (deck, card) =>
-    `${FIGURES_2026_11_28[deck.slug] ?? deck.figure}. ${card.scene}. ${deck.world}. ${SCENE_STAGING}`,
+    `${FIGURES_2026_11_28[deck.slug] ?? deck.figure}. ${card.scene}. ${WORLDS_2026_11_28[deck.slug] ?? deck.world}. ${SCENE_STAGING}`,
   // 2026-11-28 evening (kind_robots#6111), before SuperKate's grown-woman wording.
   (deck, card) =>
-    `${FIGURES_2026_11_28_EVENING[deck.slug] ?? deck.figure}. ${card.scene}. ${deck.world}. ${SCENE_STAGING}`,
+    `${FIGURES_2026_11_28_EVENING[deck.slug] ?? deck.figure}. ${card.scene}. ${WORLDS_2026_11_28[deck.slug] ?? deck.world}. ${SCENE_STAGING}`,
+  // 2026-11-29 (kind_robots#6136), one grown-woman figure before the ages theme.
+  (deck, card) =>
+    `${FIGURES_2026_11_29[deck.slug] ?? deck.figureFor?.(card) ?? deck.figure}. ${card.scene}. ${WORLDS_2026_11_28[deck.slug] ?? deck.world}. ${SCENE_STAGING}`,
 ]
 
 function findSeed(deckSlug: string, cardKey: string) {

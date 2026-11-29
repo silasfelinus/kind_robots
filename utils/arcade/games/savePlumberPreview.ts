@@ -797,7 +797,7 @@ export class PlumberRun implements ArcadeGameInstance {
   /** One flag per column: 1 where a wind corridor blows. */
   windy: Uint8Array = new Uint8Array(0)
   private solid!: Uint8Array
-  private inactiveSwitchBlocks = new Set<number>()
+  private inactiveSwitchBlocks = new Map<number, string>()
   /** The tick tile lookups answer for; the jump predictor sets it ahead. */
   private clock: number | null = null
   private pilotStuck = 0
@@ -1518,7 +1518,7 @@ export class PlumberRun implements ArcadeGameInstance {
           const cell = block.row * stage.cols + col
           if (this.solid[cell]) continue
           if (this.done.has(block.chapel)) this.solid[cell] = SOLID_BLOCK
-          else this.inactiveSwitchBlocks.add(cell)
+          else this.inactiveSwitchBlocks.set(cell, block.chapel)
         }
       }
     }
@@ -5358,6 +5358,17 @@ export class PlumberRun implements ArcadeGameInstance {
   private stageClear(exit: 'normal' | 'secret' = 'normal') {
     if (this.mode !== 'play') return
     this.clearExit = exit
+    if (exit === 'normal' && chapelCourse(this.stage.code)) {
+      for (const [cell, chapel] of this.inactiveSwitchBlocks) {
+        if (chapel !== this.stage.code) continue
+        this.setSolid(
+          cell % this.stage.cols,
+          Math.floor(cell / this.stage.cols),
+          SOLID_BLOCK,
+        )
+        this.inactiveSwitchBlocks.delete(cell)
+      }
+    }
     this.cleared.push(this.stage.code)
     if (!this.endless) {
       if (this.stageHits === 0) this.feat('full-hearts')
@@ -7461,8 +7472,16 @@ export class PlumberRun implements ArcadeGameInstance {
         const s = this.solid[cell]!
         const x = col * TILE
         const y = row * TILE
-        if (this.inactiveSwitchBlocks.has(cell)) {
-          g.strokeStyle = '#76e1ad'
+        const chapel = this.inactiveSwitchBlocks.get(cell)
+        if (chapel) {
+          g.strokeStyle =
+            chapel === '3-c'
+              ? '#ffd263'
+              : chapel === '4-c'
+                ? '#73b8ff'
+                : chapel === '6-c'
+                  ? '#ff91c7'
+                  : '#76e1ad'
           g.strokeRect(x + 1, y + 1, TILE - 2, TILE - 2)
         }
         if (!s) continue

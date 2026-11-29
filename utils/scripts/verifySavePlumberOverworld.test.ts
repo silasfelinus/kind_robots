@@ -776,11 +776,39 @@ for (const course of CHAPEL_COURSES.slice(1)) {
   assert.equal(run.stage.code, course.code, 'death reloads the same chapel')
   assert.equal(run.mode, 'play')
   assert.ok(!run.done.has(course.code))
-  const goal = run.goal!
-  run.hero = { x: goal.x, y: goal.y - 20, vx: 0, vy: 0 }
-  run.ground = true
-  run.update(input)
-  assert.equal(run.mode, 'clear')
+  if (course.code === '3-c') {
+    assert.equal(run.solidAt(27, 18), 0, 'the first stairs are outlined')
+    const walking = emptyInput()
+    walking.held.right = true
+    let ticks = 0
+    while (run.mode === 'play' && ticks < 5400) {
+      run.update(walking)
+      ticks++
+    }
+    assert.equal(run.mode, 'clear', 'walk the full nave with real input')
+    assert.ok(
+      ticks >= 3600,
+      'the nave takes at least a minute at walking speed',
+    )
+    assert.equal(run.boltsOpened, 3, 'all three key galleries were crossed')
+    assert.equal(
+      run.solidAt(652, 14),
+      SOLID_BLOCK,
+      'the valve lights the stairs',
+    )
+    assert.equal(
+      run.lives,
+      lives - 1,
+      'no deaths after the intentional respawn',
+    )
+    console.log(`Brass Chapel walking clear: ${(ticks / 60).toFixed(1)} s`)
+  } else {
+    const goal = run.goal!
+    run.hero = { x: goal.x, y: goal.y - 20, vx: 0, vy: 0 }
+    run.ground = true
+    run.update(input)
+    assert.equal(run.mode, 'clear')
+  }
   for (let i = 0; i < 200 && run.modeTimer; i++) run.update(input)
   assert.equal(run.mode, 'map')
   assert.ok(run.done.has(course.code))
@@ -793,6 +821,24 @@ for (const course of CHAPEL_COURSES.slice(1)) {
   const fresh = createSavePlumberPreview(options())
   fresh.loadStage(index)
   assert.equal(fresh.solidAt(block.from, block.row), 0)
+  if (course.code === '3-c') {
+    for (const code of ['3-3', '4-1', '5-1', '7-1', '8-2']) {
+      const courseIndex = CAMPAIGN.findIndex((stage) => stage.code === code)
+      const targetStage = CAMPAIGN[courseIndex]!
+      reload.loadStage(courseIndex)
+      fresh.loadStage(courseIndex)
+      const stairs = targetStage.switchBlocks!.filter(
+        (entry) => entry.chapel === '3-c',
+      )
+      assert.equal(stairs.length, 3, code)
+      for (const stair of stairs) {
+        for (let col = stair.from; col <= stair.to; col++) {
+          assert.equal(fresh.solidAt(col, stair.row), 0, code)
+          assert.equal(reload.solidAt(col, stair.row), SOLID_BLOCK, code)
+        }
+      }
+    }
+  }
 }
 
 // Rustbolt's main road is gated by two real keys, not a map bypass.

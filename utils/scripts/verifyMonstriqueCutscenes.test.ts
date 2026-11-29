@@ -68,6 +68,7 @@ const DELIVERED_GENERAL = [
   'elbow-2',
   'car-1',
   'beach-1',
+  'confrontation-1',
 ]
 assert.deepEqual(
   Object.keys(GENERAL_CUTSCENE_PANELS).sort(),

@@ -29,8 +29,9 @@
  * `kennel-encore` and `panther-waltz`) are side content in romance.ts.
  * Story canon: conductor projects/monstress-convention/STORY-BIBLE.md.
  *
- * Every hotspot coordinate lives in CHAPTER_FIVE_ROOMS below, so the art pass
- * (round monstrique-ch5-six-decades-1) re-places them in one place. Like
+ * Every hotspot coordinate lives in CHAPTER_FIVE_ROOMS below, fitted to the
+ * delivered paintings of round CH5-SIX-DECADES-R1 (utils/monstrique/
+ * stageArt.ts): each pip sits on its painted prop. Like
  * chapterFour.ts, this module has no runtime import from prologue.ts.
  */
 import type {
@@ -53,9 +54,8 @@ export type ChapterFiveEnding = 'little-miss-nobody'
 export const CHAPTER_FIVE_ENDING: ChapterFiveEnding = 'little-miss-nobody'
 
 /**
- * The scrapbook already shows five filed endings, the Vignette cap, so this
- * filing is a case file and a chapter card but not a scrapbook ending until
- * Silas raises the cap or retires one. Its title for case files and the card.
+ * The chapter's filing: a case file, a chapter card and a scrapbook page on
+ * MONSTRIQUE's endings allowance (Silas, 2026-11-29), with its painted plate.
  */
 export const CHAPTER_FIVE_ENDING_TITLE = 'Little Miss Nobody'
 
@@ -91,50 +91,50 @@ export const CHAPTER_FIVE_ROOMS: Record<ChapterFiveRoomId, HotelRoom> = {
       {
         id: 'dolores-dealer',
         label: 'Dolores, at her trading-card table',
-        x: 84,
-        y: 58,
+        x: 74,
+        y: 62,
         verbs: ['look', 'talk', 'ask'],
       },
       {
         id: 'hexblade-vitrine',
         label: 'The Hexblade vitrine',
-        x: 14,
-        y: 48,
+        x: 11,
+        y: 46,
         verbs: ['look', 'photograph'],
       },
       {
         id: 'sign-out-sheet',
         label: 'Yellowed sign-out sheet in the vitrine',
-        x: 22,
-        y: 30,
+        x: 6,
+        y: 24,
         verbs: ['look', 'photograph'],
       },
       {
         id: 'timeline-banner',
         label: 'Timeline banner, painted over at one end',
-        x: 32,
-        y: 14,
+        x: 25,
+        y: 28,
         verbs: ['look', 'use', 'photograph'],
       },
       {
         id: 'sleeve-wall',
         label: 'Seven sleeves on easels',
-        x: 52,
-        y: 34,
+        x: 49,
+        y: 42,
         verbs: ['look', 'photograph'],
       },
       {
         id: 'deluxe-vinyl',
         label: 'Deluxe vinyl box set, 2024',
-        x: 66,
-        y: 52,
+        x: 73,
+        y: 45,
         verbs: ['look', 'take', 'photograph'],
       },
       {
         id: 'staff-door',
         label: 'Stage door, STAFF ONLY',
-        x: 94,
-        y: 40,
+        x: 87,
+        y: 36,
         verbs: ['look', 'use'],
       },
     ],
@@ -151,36 +151,36 @@ export const CHAPTER_FIVE_ROOMS: Record<ChapterFiveRoomId, HotelRoom> = {
       {
         id: 'vixie',
         label: 'Vixie Rae, rehearsing',
-        x: 50,
-        y: 58,
+        x: 64,
+        y: 40,
         verbs: ['look', 'talk', 'ask'],
       },
       {
         id: 'sound-desk',
         label: 'Mixing desk and reel-to-reel',
-        x: 16,
-        y: 50,
+        x: 14,
+        y: 48,
         verbs: ['look', 'take', 'use', 'photograph'],
       },
       {
         id: 'photocard-wall',
         label: 'Wall of photocards',
-        x: 82,
-        y: 28,
+        x: 71,
+        y: 22,
         verbs: ['look', 'photograph'],
       },
       {
         id: 'rehearsal-board',
         label: 'Rehearsal whiteboard',
-        x: 92,
-        y: 50,
+        x: 93,
+        y: 34,
         verbs: ['look', 'photograph'],
       },
       {
         id: 'stage-mic',
         label: 'Microphone on the stage',
-        x: 50,
-        y: 34,
+        x: 52,
+        y: 30,
         verbs: ['look', 'use'],
       },
     ],
@@ -197,43 +197,43 @@ export const CHAPTER_FIVE_ROOMS: Record<ChapterFiveRoomId, HotelRoom> = {
       {
         id: 'siobhan',
         label: 'Siobhan MacRae, on the corner stage',
-        x: 22,
+        x: 30,
         y: 58,
         verbs: ['look', 'talk', 'ask', 'flirt'],
       },
       {
         id: 'nyx',
         label: 'Nyx Sable, at the end of the bar',
-        x: 80,
-        y: 58,
+        x: 70,
+        y: 66,
         verbs: ['look', 'talk', 'ask', 'flirt'],
       },
       {
         id: 'set-list',
         label: 'Chalkboard set list',
-        x: 36,
-        y: 24,
+        x: 28,
+        y: 30,
         verbs: ['look', 'photograph'],
       },
       {
         id: 'torn-sleeve',
         label: 'Torn Pack sleeve behind the bar',
-        x: 58,
-        y: 22,
+        x: 62,
+        y: 26,
         verbs: ['look', 'use', 'photograph'],
       },
       {
         id: 'tip-jar',
         label: 'Tip jar',
-        x: 54,
+        x: 46,
         y: 46,
         verbs: ['look', 'take', 'use'],
       },
       {
         id: 'kennel-jukebox',
         label: 'Jukebox',
-        x: 93,
-        y: 44,
+        x: 92,
+        y: 62,
         verbs: ['look', 'use'],
       },
     ],
@@ -250,36 +250,36 @@ export const CHAPTER_FIVE_ROOMS: Record<ChapterFiveRoomId, HotelRoom> = {
       {
         id: 'hatch-ladder',
         label: 'Ladder up to the hatch',
-        x: 18,
-        y: 30,
+        x: 17,
+        y: 35,
         verbs: ['look', 'use', 'photograph'],
       },
       {
         id: 'sewer-bucket',
         label: 'Dented ice bucket',
-        x: 20,
-        y: 74,
+        x: 31,
+        y: 72,
         verbs: ['look', 'take', 'photograph'],
       },
       {
         id: 'junction-box',
         label: 'Junction box and lever',
-        x: 44,
-        y: 40,
+        x: 39,
+        y: 42,
         verbs: ['look', 'use'],
       },
       {
         id: 'gator-stills',
         label: 'Trail of publicity stills',
-        x: 66,
-        y: 30,
+        x: 64,
+        y: 45,
         verbs: ['look', 'photograph'],
       },
       {
         id: 'star-door',
         label: 'Dressing-room door with a star',
-        x: 88,
-        y: 48,
+        x: 92,
+        y: 45,
         verbs: ['look', 'use'],
       },
     ],
@@ -296,36 +296,36 @@ export const CHAPTER_FIVE_ROOMS: Record<ChapterFiveRoomId, HotelRoom> = {
       {
         id: 'albina',
         label: 'Albina “Allie Gator”, in her spotlight',
-        x: 46,
-        y: 58,
+        x: 31,
+        y: 56,
         verbs: ['look', 'talk', 'ask', 'flirt'],
       },
       {
         id: 'projector-chair',
         label: 'Projector and the empty chair',
-        x: 18,
-        y: 46,
+        x: 9,
+        y: 40,
         verbs: ['look', 'use'],
       },
       {
         id: 'cracked-mirror',
         label: 'Cracked mirror under the spotlight',
-        x: 52,
-        y: 26,
+        x: 49,
+        y: 35,
         verbs: ['look', 'use', 'photograph'],
       },
       {
         id: 'gramophone',
         label: 'Gramophone of applause',
-        x: 70,
+        x: 66,
         y: 40,
         verbs: ['look', 'use'],
       },
       {
         id: 'contract-trunk',
         label: 'Steamer trunk of contracts',
-        x: 82,
-        y: 60,
+        x: 83,
+        y: 65,
         verbs: ['look', 'photograph'],
       },
     ],

@@ -1,7 +1,7 @@
 /**
- * The Chapter One cast, Francesca, the Brine sisters and Chapter Four's
- * Countess, Vespa and Blobzo as cut-out rigs (conductor
- * monstress-convention/t-020, t-022, t-023 and t-009).
+ * The Chapter One cast, Francesca, the Brine sisters, Chapter Four's
+ * Countess, Vespa and Blobzo and Chapter Five's Nyx and Albina as cut-out
+ * rigs (conductor monstress-convention/t-020, t-022, t-023 and t-009).
  *
  * Each cast member is cut by scripts/cut_monstrique_rig_parts.py from the
  * delivered rig source art of rounds monstrique-cast-rig-1 (CH1-CAST-RIG-R1:
@@ -9,8 +9,10 @@
  * Francesca round (CH2-CAST-RIG-R1: 281435, 281436) and Chapter Three's
  * CH3-BRINE-BOTTOMS-R1 (Laguna 281544/281545, Delta 281546/281547, Cherie
  * 281548/281549) and Chapter Four's CH4-SILVER-BITE-R1 (Draculina
- * 281788/281789, Vespa 281790/281791, Blobzo 281792/281793), which prints the
- * painting blocks below. NPCs stand on
+ * 281788/281789, Vespa 281790/281791, Blobzo 281792/281793) and Chapter Five's
+ * CH5-SIX-DECADES-R1 (Nyx 282018/282019, Albina 282020/282022), which prints
+ * the painting blocks below. Siobhan's A-pose came back human-faced, so she
+ * waits for its re-render. NPCs stand on
  * their marks, so their legs stay with the hips and every rig shares one
  * part set: hips, torso, head, two-piece arms, a held prop where they have
  * one, and the mouth and eye swaps. Every frame fits the figure head to toe
@@ -25,8 +27,10 @@
  * also has a signature move played when they start talking, skipped under
  * prefers-reduced-motion like every idle motion: Laguna hoses her gills
  * down, Delta wipes the grease off her hands, Cherie flips her hair, the
- * Countess gives a queenly little wave, Vespa presents like a TV host and
- * Blobzo jiggles.
+ * Countess gives a queenly little wave, Vespa presents like a TV host,
+ * Blobzo jiggles, Nyx counts the band in with a raised hand and Albina flings
+ * an arm out to a crowd that is not there. Nyx's head sheet came back
+ * with a closed mouth on its ah cell, so her open mouth is painted.
  */
 import { leadRigFor, cut, image, state, swap, union } from './leadRigs'
 import type { Painting } from './leadRigs'
@@ -56,6 +60,8 @@ export const CAST_RIG_IDS = [
   'draculina',
   'vespa',
   'blobzo',
+  'nyx',
+  'albina',
 ] as const
 export type CastRigId = (typeof CAST_RIG_IDS)[number]
 export const GHOST_RIGS: readonly CastRigId[] = ['odette', 'violet']
@@ -751,6 +757,95 @@ export const BLOBZO_RIG = castRig({
   },
 })
 
+export const NYX_RIG = castRig({
+  id: 'nyx',
+  name: 'Nyx Sable',
+  seed: 282018,
+  frame: { ...FRAME, w: 108 },
+  idleMs: 4200,
+  signature: 'count-in',
+  move: signature(
+    1700,
+    0.3,
+    { armFrontUpper: -35, armFrontLower: -80, head: 4 },
+    [
+      ch(
+        'armFrontLower',
+        'rotate',
+        [0, 0],
+        [0.3, -80],
+        [0.45, -70],
+        [0.6, -80],
+        [0.75, -70],
+        [1, -80],
+      ),
+    ],
+  ),
+  painting: {
+    head: cut([113, 120], [44.7, 5.64, 28.97, 30.58], [59.9, 34.43]),
+    armBackLower: cut([92, 204], [16.62, 68.24, 23.61, 52.05], [31.64, 71.81]),
+    armBackUpper: cut([69, 147], [27.71, 36.22, 17.53, 37.56], [36.65, 42.3]),
+    armFrontLower: cut(
+      [127, 184],
+      [71.89, 68.24, 32.55, 47.04],
+      [78.68, 71.81],
+    ),
+    armFrontUpper: cut([42, 111], [71.35, 42.66, 10.73, 28.26], [74.57, 45.52]),
+    torso: cut([181, 258], [33.61, 30.68, 46.14, 65.82], [56.33, 92.38]),
+    hips: cut([310, 473], [3.03, 93.46, 79.23, 120.9], [56.33, 91.49]),
+    eyes: swap([63.84, 20.48], {
+      open: state([65, 23], [56.5, 17.62, 16.63, 5.9]),
+      blink: state([65, 23], [56.5, 17.62, 16.63, 5.9]),
+    }),
+    mouth: swap([66.34, 30.86], {
+      rest: state([41, 16], [61.15, 28.89, 10.55, 4.11]),
+      open: state([22, 18], [63.66, 28.71, 5.54, 4.47]),
+      oh: state([23, 19], [63.48, 28.53, 5.9, 4.83]),
+    }),
+  },
+})
+
+export const ALBINA_RIG = castRig({
+  id: 'albina',
+  name: 'Albina “Allie Gator”',
+  seed: 282020,
+  frame: { ...FRAME, w: 142 },
+  idleMs: 5200,
+  signature: 'diva-fling',
+  move: signature(2400, 0.35, {
+    armFrontUpper: -35,
+    armFrontLower: -12,
+    head: -6,
+    torso: -1,
+  }),
+  painting: {
+    head: cut([229, 179], [57.68, 5.63, 59.66, 46.71], [78.3, 50.33]),
+    armBackLower: cut([91, 157], [29.76, 97.77, 23.72, 40.87], [42.72, 103.25]),
+    armBackUpper: cut([72, 149], [34.87, 62.56, 18.79, 38.86], [45.09, 73.51]),
+    armFrontLower: cut(
+      [131, 138],
+      [104.39, 94.85, 34.12, 35.94],
+      [112.97, 100.51],
+    ),
+    armFrontUpper: cut(
+      [64, 88],
+      [104.76, 75.88, 16.79, 22.81],
+      [107.86, 80.07],
+    ),
+    torso: cut([275, 267], [39.07, 40.48, 71.71, 69.7], [80.12, 104.16]),
+    hips: cut([425, 444], [3.85, 98.5, 110.75, 115.86], [80.12, 104.16]),
+    eyes: swap([87.42, 28.44], {
+      open: state([79, 27], [79.39, 24.97, 20.62, 6.93]),
+      blink: state([79, 27], [79.39, 24.97, 20.62, 6.93]),
+    }),
+    mouth: swap([95.63, 40.3], {
+      rest: state([163, 37], [74.47, 35.55, 42.51, 9.67]),
+      open: state([125, 83], [79.39, 29.53, 32.66, 21.71]),
+      oh: state([78, 83], [85.6, 29.53, 20.25, 21.71]),
+    }),
+  },
+})
+
 export const CAST_RIGS: Record<CastRigId, CutoutRig> = {
   odette: ODETTE_RIG,
   violet: VIOLET_RIG,
@@ -765,6 +860,8 @@ export const CAST_RIGS: Record<CastRigId, CutoutRig> = {
   draculina: DRACULINA_RIG,
   vespa: VESPA_RIG,
   blobzo: BLOBZO_RIG,
+  nyx: NYX_RIG,
+  albina: ALBINA_RIG,
 }
 
 export function isCastRig(id: string): id is CastRigId {

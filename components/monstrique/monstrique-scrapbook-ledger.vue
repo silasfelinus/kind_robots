@@ -70,6 +70,18 @@
         class="ml-front"
         :class="{ 'is-locked': !front.open }"
       >
+        <span
+          v-if="front.open && front.art?.src"
+          class="ml-front-art"
+          data-testid="monstrique-ledger-plate"
+        >
+          <PlaybookKitArt
+            :art="front.art"
+            tone="accent"
+            icon="kind-icon:news"
+            class="absolute inset-0"
+          />
+        </span>
         <p class="ml-eyebrow">Chapter Six · front page</p>
         <h3>{{ front.title }}</h3>
         <template v-if="front.open">
@@ -140,6 +152,9 @@ const fronts = computed(() =>
     id,
     title: CHAPTER_SIX_ENDING_TITLES[id],
     open: kit.isUnlocked('endings', id),
+    art: kit.isUnlocked('endings', id)
+      ? MONSTRESS_CONVENTION.endings.find((ending) => ending.id === id)?.art
+      : undefined,
     ethic: epilogueEthic(id),
     cards: epilogueFor(id, null, { audience: 'general', romance: false }),
     hint:
@@ -302,6 +317,14 @@ function artFor(page: LedgerPage): KitArt {
 }
 .ml-front.is-locked {
   border-style: dashed;
+}
+.ml-front-art {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  margin-bottom: 0.6rem;
+  overflow: hidden;
+  border-radius: 0.75rem;
 }
 .ml-front h3 {
   margin: 0.15rem 0 0.35rem;

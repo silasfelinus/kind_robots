@@ -81,6 +81,17 @@ That round spent no cell on a blink, so the Countess and Blobzo blink on
 painted lids; Vespa's compound eyes never close (`'blink': 'none'`: her blink
 cell is her open eyes). The Countess's and Blobzo's sheets have a real oh cell.
 
+Chapter Five's Nyx Sable and Albina (conductor t-009) come from round
+CH5-SIX-DECADES-R1 (art/CH5-SIX-DECADES-R1.yaml):
+
+  nyx        A-pose ArtImage 282018, head sheet 282019
+  albina     A-pose ArtImage 282020, head sheet 282022
+
+Both blink on painted lids. Nyx's sheet came back with a closed mouth on its
+ah cell, so her open mouth is painted (a mouth cell of `{'paint': (rx, ry)}`)
+and her oh is the sheet's pursed cell; Albina's oh is her open jaws narrowed.
+Siobhan's A-pose (282016) came back human-faced and is not cut.
+
 Output: one <part>.webp per part (and <part>-<state>.webp for mouth and eye
 states) in --out, at 0.7 of the source resolution, plus the leadRigs.ts or
 castRigs.ts data block (rig-space boxes, pivots and sheet sizes; a cast
@@ -1060,6 +1071,102 @@ CHARACTERS.update({
                            'oh': {'c': (1208, 425), 'r': (30, 50)}},
                           0.76, [(640, 380), (800, 500)])},
         }),
+    'nyx': cast(
+        (128, 37, 686, 1200),
+        [
+            {'id': 'head', 'priority': 80, 'pivot': (440, 196),
+             'poly': poly((345, 25), (535, 25), (535, 170), (505, 192),
+                          (470, 202), (440, 198), (410, 186), (375, 178),
+                          (345, 170))},
+            {'id': 'armBackLower', 'priority': 70, 'pivot': (282, 405),
+             'poly': poly((250, 395), (325, 395), (300, 470), (286, 560),
+                          (284, 640), (268, 676), (196, 676), (200, 560),
+                          (225, 470)),
+             'bleed': 8},
+            {'id': 'armBackUpper', 'priority': 65, 'pivot': (310, 240),
+             'poly': poly((282, 200), (352, 212), (345, 300), (322, 410),
+                          (252, 410), (268, 300))},
+            {'id': 'armFrontLower', 'priority': 70, 'pivot': (545, 405),
+             'poly': poly((512, 395), (578, 395), (606, 480), (642, 535),
+                          (698, 595), (698, 655), (606, 655), (594, 565),
+                          (550, 505), (528, 450)),
+             'bleed': 8},
+            {'id': 'armFrontUpper', 'priority': 65, 'pivot': (522, 258),
+             'poly': poly((508, 232), (545, 245), (562, 330), (574, 405),
+                          (520, 410), (512, 330))},
+            {'id': 'torso', 'priority': 50, 'pivot': (420, 520),
+             'poly': poly((262, 182), (548, 182), (566, 330), (545, 530),
+                          (295, 530), (284, 330)),
+             'bleed': 10, 'under': ['head'], 'under_pad': 4,
+             'under_clip': poly((375, 165), (505, 165), (505, 235),
+                                (375, 235)),
+             'fill': [poly((300, 300), (320, 300), (318, 400), (306, 400)),
+                      poly((512, 250), (540, 254), (548, 400), (538, 520),
+                           (522, 520), (514, 400))]},
+            {'id': 'hips', 'priority': 40, 'pivot': (420, 515),
+             'poly': poly((285, 495), (560, 495), (600, 1216), (100, 1216),
+                          (100, 700))},
+        ],
+        {
+            'eyes': {'box': (414, 102, 98, 30), 'pivot': (462, 118),
+                     'lid_probe': [(438, 140), (452, 96)],
+                     'eyes': [
+                         {'c': (440, 116), 'r': (14, 9)},
+                         {'c': (501, 120), 'r': (7, 9)},
+                     ]},
+            'mouth': {'box': (448, 166, 56, 20), 'pivot': (476, 176),
+                      'skin_probe': [(440, 160), (425, 150)],
+                      'rounds': mouth_round(
+                          {'open': {'paint': (11, 8)},
+                           'oh': {'c': (1212, 382), 'r': (34, 28)}},
+                          0.46, [(1150, 400), (1120, 345)])},
+        }),
+    'albina': cast(
+        (45, 42, 775, 1182),
+        [
+            {'id': 'head', 'priority': 80, 'pivot': (450, 285),
+             'poly': poly((352, 38), (668, 38), (668, 262), (565, 268),
+                          (520, 280), (470, 290), (420, 284), (372, 250),
+                          (352, 200))},
+            {'id': 'armBackLower', 'priority': 70, 'pivot': (255, 575),
+             'poly': poly((205, 560), (308, 560), (302, 640), (286, 700),
+                          (252, 775), (178, 775), (188, 650)),
+             'bleed': 8},
+            {'id': 'armBackUpper', 'priority': 65, 'pivot': (268, 412),
+             'poly': poly((218, 398), (300, 408), (306, 500), (302, 578),
+                          (210, 578), (214, 480))},
+            {'id': 'armFrontLower', 'priority': 70, 'pivot': (640, 560),
+             'poly': poly((598, 545), (690, 538), (722, 578), (782, 638),
+                          (782, 735), (648, 735), (638, 640), (608, 600)),
+             'bleed': 8},
+            {'id': 'armFrontUpper', 'priority': 65, 'pivot': (612, 448),
+             'poly': poly((600, 430), (648, 440), (668, 500), (684, 556),
+                          (608, 574), (600, 500))},
+            {'id': 'torso', 'priority': 50, 'pivot': (460, 580),
+             'poly': poly((282, 258), (626, 258), (646, 450), (624, 600),
+                          (326, 600), (298, 450)),
+             'bleed': 10, 'under': ['head'], 'under_pad': 4,
+             'under_clip': poly((372, 238), (566, 238), (566, 320),
+                                (372, 320)),
+             'fill': [poly((292, 420), (312, 420), (312, 578), (296, 578)),
+                      poly((598, 450), (612, 450), (612, 578), (600, 578))]},
+            {'id': 'hips', 'priority': 40, 'pivot': (460, 580),
+             'poly': poly((262, 560), (640, 560), (705, 1192), (36, 1192),
+                          (36, 950), (232, 900))},
+        ],
+        {
+            'eyes': {'box': (455, 145, 120, 36), 'pivot': (500, 165),
+                     'lid_probe': [(465, 152), (482, 150)],
+                     'eyes': [
+                         {'c': (478, 167), 'r': (17, 11)},
+                         {'c': (560, 153), 'r': (6, 6)},
+                     ]},
+            'mouth': {'box': (430, 205, 230, 50), 'pivot': (545, 230),
+                      'skin_probe': [(500, 250), (520, 205)],
+                      'rounds': mouth_round(
+                          {'open': {'c': (720, 385), 'r': (100, 66)}},
+                          0.89, [(650, 320), (600, 400)], oh_from='open')},
+        }),
 })
 
 
@@ -1271,6 +1378,26 @@ def sheet_mouth(rgb, alpha, m, sheet, sheet_skin_probe, cell, k, centre, out,
     return save_part(canvas, a * alpha, a > 0, out, name)
 
 
+def painted_mouth(rgb, alpha, r, centre, out, name):
+    """An open mouth painted in ink, throat and tongue, for a sheet whose talk
+    cell came back closed (Nyx's ah)."""
+    cx, cy = centre
+    rx, ry = r
+    img = Image.fromarray(rgb.clip(0, 255).astype(np.uint8))
+    draw = ImageDraw.Draw(img)
+    box = [cx - rx, cy - ry, cx + rx, cy + ry]
+    draw.ellipse(box, fill=(70, 22, 34), outline=(18, 12, 16), width=3)
+    draw.chord([cx - rx * 0.7, cy, cx + rx * 0.7, cy + ry * 0.95], 0, 180,
+               fill=(196, 92, 112))
+    for side in (-1, 1):
+        fx = cx + side * rx * 0.45
+        draw.polygon([(fx - 3, cy - ry + 3), (fx + 3, cy - ry + 3),
+                      (fx, cy - ry * 0.25)], fill=(246, 240, 232))
+    canvas = np.asarray(img).astype(np.float32)
+    a = ellipse_mask(alpha.shape, (cx, cy), (rx + 3, ry + 3), 3)
+    return save_part(canvas, a * alpha, a > 0, out, name)
+
+
 def face_parts(rgb, alpha, spec, heads_path, heads_round, out,
                oh_sheet_path=None):
     face = spec['face']
@@ -1288,6 +1415,11 @@ def face_parts(rgb, alpha, spec, heads_path, heads_round, out,
     if heads_path:
         sheet = load(heads_path)
         for state, cell in m['sheet'].items():
+            if 'paint' in cell:
+                made['mouth-' + state] = painted_mouth(
+                    rgb, alpha, cell['paint'], (cx, cy), out,
+                    'mouth-' + state)
+                continue
             made['mouth-' + state] = sheet_mouth(
                 rgb, alpha, m, sheet, m['sheet_skin_probe'], cell,
                 m['sheet_scale'], (cx, cy), out, 'mouth-' + state)

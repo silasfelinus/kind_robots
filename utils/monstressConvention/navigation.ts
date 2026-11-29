@@ -355,63 +355,78 @@ export const WALK_AREAS: Record<RoomId, WalkArea> = {
     entry: { x: 50, y: 94 },
     depth: { farY: 70, far: 31, nearY: 98, near: 50 },
   },
-  // Chapter Five walks on the vector set until round
-  // monstrique-ch5-six-decades-1 is painted; then refit floors, furniture
-  // and depth to each painting, as Chapters Two and Three did.
   'exhibit-hall': {
-    floor: [{ x: 2, y: 66, w: 96, h: 32 }],
-    blocked: [{ x: 60, y: 66, w: 14, h: 8 }],
+    floor: [{ x: 21, y: 68, w: 58, h: 30 }],
+    blocked: [{ x: 70, y: 82, w: 8, h: 8 }],
     entry: { x: 50, y: 94 },
     entries: {
       'city-map': { x: 50, y: 94 },
-      'next-stage': { x: 92, y: 76 },
+      'next-stage': { x: 76, y: 72 },
     },
+    depth: { farY: 68, far: 38, nearY: 98, near: 56 },
   },
   'next-stage': {
-    floor: [{ x: 2, y: 68, w: 96, h: 30 }],
-    blocked: [{ x: 6, y: 68, w: 18, h: 6 }],
-    entry: { x: 88, y: 92 },
+    floor: [{ x: 34, y: 72, w: 46, h: 26 }],
+    blocked: [],
+    entry: { x: 60, y: 92 },
+    depth: { farY: 72, far: 40, nearY: 98, near: 56 },
   },
   'pack-dive-bar': {
-    floor: [{ x: 2, y: 68, w: 96, h: 30 }],
-    blocked: [{ x: 42, y: 68, w: 26, h: 8 }],
-    entry: { x: 50, y: 94 },
+    floor: [
+      { x: 2, y: 90, w: 86, h: 8 },
+      { x: 38, y: 86, w: 50, h: 4 },
+    ],
+    blocked: [{ x: 66, y: 89, w: 8, h: 9 }],
+    entry: { x: 50, y: 95 },
+    depth: { farY: 86, far: 50, nearY: 98, near: 56 },
   },
   'sewer-tunnel': {
-    floor: [{ x: 2, y: 72, w: 96, h: 26 }],
-    blocked: [{ x: 14, y: 72, w: 10, h: 6 }],
-    entry: { x: 50, y: 94 },
+    floor: [{ x: 2, y: 78, w: 84, h: 20 }],
+    blocked: [{ x: 25, y: 74, w: 13, h: 6 }],
+    entry: { x: 50, y: 92 },
     entries: {
-      'city-map': { x: 50, y: 94 },
-      'sewer-dressing-room': { x: 88, y: 80 },
+      'city-map': { x: 16, y: 84 },
+      'sewer-dressing-room': { x: 82, y: 84 },
     },
+    depth: { farY: 78, far: 44, nearY: 98, near: 58 },
   },
   'sewer-dressing-room': {
-    floor: [{ x: 2, y: 68, w: 96, h: 30 }],
-    blocked: [{ x: 74, y: 68, w: 16, h: 8 }],
-    entry: { x: 10, y: 92 },
+    floor: [{ x: 15, y: 74, w: 70, h: 24 }],
+    blocked: [{ x: 26, y: 84, w: 10, h: 8 }],
+    entry: { x: 62, y: 92 },
+    depth: { farY: 74, far: 46, nearY: 98, near: 60 },
   },
-  // Chapter Six walks on the vector set until round
-  // monstrique-ch6-last-call-again-1 is painted; then refit floors,
-  // furniture and depth to each painting, as Chapters Two and Three did.
   'hex-giggles': {
-    floor: [{ x: 2, y: 68, w: 96, h: 30 }],
-    blocked: [{ x: 30, y: 68, w: 30, h: 7 }],
-    entry: { x: 50, y: 94 },
+    floor: [
+      { x: 50, y: 80, w: 30, h: 18 },
+      { x: 58, y: 74, w: 20, h: 6 },
+    ],
+    blocked: [],
+    entry: { x: 62, y: 94 },
     entries: {
-      'city-map': { x: 50, y: 94 },
-      'hex-giggles-back': { x: 90, y: 76 },
+      'city-map': { x: 62, y: 94 },
+      'hex-giggles-back': { x: 72, y: 76 },
     },
+    depth: { farY: 74, far: 48, nearY: 98, near: 64 },
   },
   'hex-giggles-back': {
-    floor: [{ x: 2, y: 70, w: 96, h: 28 }],
-    blocked: [{ x: 34, y: 70, w: 24, h: 6 }],
-    entry: { x: 10, y: 92 },
+    floor: [{ x: 2, y: 90, w: 96, h: 8 }],
+    blocked: [],
+    entry: { x: 12, y: 94 },
+    depth: { farY: 90, far: 66, nearY: 98, near: 72 },
   },
   'mansion-crypt': {
-    floor: [{ x: 2, y: 70, w: 96, h: 28 }],
-    blocked: [{ x: 38, y: 70, w: 18, h: 8 }],
-    entry: { x: 50, y: 94 },
+    floor: [
+      { x: 24, y: 74, w: 22, h: 24 },
+      { x: 24, y: 92, w: 72, h: 6 },
+      { x: 72, y: 84, w: 24, h: 14 },
+    ],
+    blocked: [
+      { x: 34, y: 82, w: 8, h: 8 },
+      { x: 76, y: 80, w: 6, h: 10 },
+    ],
+    entry: { x: 40, y: 76 },
+    depth: { farY: 74, far: 44, nearY: 98, near: 60 },
   },
 }
 

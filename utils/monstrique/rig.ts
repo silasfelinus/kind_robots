@@ -96,6 +96,8 @@ export const RIG_CLIP_IDS = [
   'queen-wave',
   'host-flourish',
   'jiggle',
+  'count-in',
+  'diva-fling',
 ] as const
 export type RigClipId = (typeof RIG_CLIP_IDS)[number]
 export type RigGesture = 'point' | 'reach' | 'recoil'

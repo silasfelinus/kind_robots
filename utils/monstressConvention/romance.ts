@@ -252,6 +252,23 @@ export const BANTER: readonly Banter[] = [
     flirty:
       'Iris: Candlelight, a spotlight and a gramophone. Romantic, boss. Norb: It is a sewer, Iris, with a lighting budget.',
   },
+  {
+    id: 'banter-whoopee',
+    room: 'hex-giggles',
+    line: 'Iris: Whoopee cushion, boss? Norb: I have stood very still on that square of linoleum for four minutes, Iris, because I can hear three of them breathing.',
+  },
+  {
+    id: 'banter-beads',
+    room: 'hex-giggles-back',
+    line: 'Norb: Every bead in that curtain has been touched by every customer since 1971. I came through it backwards with my eyes shut. Iris: You walked into the sewing machine. Norb: Sterilely.',
+    flirty:
+      'Iris: Cosy back here, boss. Just us and a wig. Norb: And a telephone that has heard everything ever said in this city, Iris. Behave accordingly.',
+  },
+  {
+    id: 'banter-crypt',
+    room: 'mansion-crypt',
+    line: 'Iris: You okay down here, boss? Norb: It is a cellar full of earth, candles and a woman who sleeps in a box, Iris. It is the cleanest room we have been in all week.',
+  },
 ]
 
 /** Chapter One's banter: hearing all of it is the rebuff gag's alternate. */

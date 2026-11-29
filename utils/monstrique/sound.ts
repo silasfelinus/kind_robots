@@ -27,11 +27,14 @@ const MANSION_ROOMS: readonly RoomId[] = [
   'mansion-parlour',
   'mansion-screening',
   'mansion-vanity',
+  'mansion-crypt',
 ]
 const CONVENTION_ROOMS: readonly RoomId[] = [
   'convention-center',
   'exhibit-hall',
   'next-stage',
+  'hex-giggles',
+  'hex-giggles-back',
 ]
 const SEWER_ROOMS: readonly RoomId[] = ['sewer-tunnel', 'sewer-dressing-room']
 

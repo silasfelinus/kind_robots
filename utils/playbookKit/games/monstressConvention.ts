@@ -45,6 +45,12 @@ export const MONSTRESS_CONVENTION: PlaybookKitSpec = {
       blurb:
         'The convention, the Pack’s dive bar and the sewers under the motel: a wolf girl’s alibi, an alligator’s 1963 program, all five knives counted and an ice bucket at the bottom of a hatch.',
     },
+    {
+      id: 6,
+      title: 'Last Call Again',
+      blurb:
+        'Back to the motel, the joke shop and the hill: fog that climbs stairs, a laugh on a tape, a night manager’s gloves, a costume order and the one question nobody asked Violet. Then choose the front page.',
+    },
   ],
   meters: [{ id: 'leads', label: 'Leads', min: 0, max: 10, start: 0 }],
   factions: [],

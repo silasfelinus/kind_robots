@@ -171,8 +171,9 @@ assert.ok(
   'no new cap allowance',
 )
 assert.ok(auditPlaybookKit(MONSTRESS_CONVENTION).ok, 'kit inside its caps')
-assert.deepEqual([...OFF_KIT_ENDINGS], [CHAPTER_FIVE_ENDING])
-assert.deepEqual([...CASE_ENDINGS].slice(-1), [CHAPTER_FIVE_ENDING])
+// Chapter Six's five endings join it off the kit while the cap is full.
+assert.equal(OFF_KIT_ENDINGS[0], CHAPTER_FIVE_ENDING)
+assert.ok(CASE_ENDINGS.includes(CHAPTER_FIVE_ENDING))
 assert.deepEqual([...MONSTRIQUE_ENDINGS], [...KIT_ENDINGS])
 assert.equal(CHAPTER_FIVE_ENDING_TITLE, 'Little Miss Nobody')
 for (const spec of [MONSTRESS_CONVENTION, MONSTRIQUE_GENERAL_SPEC]) {
@@ -1059,7 +1060,9 @@ assert.deepEqual(roundTrip.filed, [
   'on-camera',
 ])
 assert.equal(roundTrip.ending, CHAPTER_FIVE_ENDING)
-assert.equal(restoreCase({ ...midway, chapter: 6 }), null)
+// Chapter Six needs Chapter Five filed first, so this save stays in Five.
+assert.equal(chapterOf(restoreCase({ ...midway, chapter: 6 })!), 5)
+assert.equal(restoreCase({ ...midway, chapter: 7 }), null)
 assert.equal(restoreCase({ ...midway, filed: ['nope'] }), null)
 // A hand-edited Chapter Five save without a filed Chapter Four falls back.
 const forged = restoreCase({

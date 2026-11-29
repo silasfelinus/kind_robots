@@ -238,7 +238,7 @@ export const CHAPTER_FOUR_ROOMS: Record<ChapterFourRoomId, HotelRoom> = {
         verbs: ['look', 'photograph'],
       },
       {
-        id: 'projector',
+        id: 'screening-projector',
         label: 'Old film projector',
         x: 66,
         y: 46,
@@ -1037,7 +1037,7 @@ export function chapterFourVerb(
           next,
           'Iris: Silver Bite, 1994: rain-soaked motel photos, very grunge. A torn paper tour insert is tucked in the frame, every date stamped with the same red word.',
         )
-      case 'projector':
+      case 'screening-projector':
         return finish(
           next,
           'Iris: An old film projector on a pedestal, pointed at a pull-down screen, a reel still threaded.',
@@ -1365,7 +1365,7 @@ export function chapterFourVerb(
             THE_TAPE +
             ' Draculina, from the doorway: That’s me in the chair, darling. Iris: It’s a chair. Draculina: It’s a chair I am IN. Norb: Continuous, timecoded and in her voice. On the face of it, Iris, she was home all night.',
         )
-      case 'projector':
+      case 'screening-projector':
         return finish(
           next,
           'Iris flicks the projector on. SCREEN TEST, 1964: a beach, a surfboard, a beach umbrella and a voice saying, “Am I in focus?” Nobody on screen. Draculina: I got the part, darling. They wrote around me.',

@@ -3108,7 +3108,7 @@ export function beginChapterSix(state: CaseState): CaseResult {
     add(next.topics, topic)
   return withLine(
     next,
-    'Norb: Every clue in Midnight City points at the night manager, Iris, so tonight we try to prove it, properly, and I suspect we will fail in the best possible way. Five things are still wrong. Gavin’s cheap lens caught fog going up the stairs. The Countess’s tape has somebody laughing in it who is not the Countess. Violet’s costume came from Hex & Giggles, and the joke shop tells everybody everything. Marta will not talk to anyone who still thinks she did it. And Violet was facing the door all night, and nobody has ever asked her what she heard. Last call, Iris. I will be on the doormat.',
+    'Norb: Every clue in Midnight City points at the night manager, Iris, so tonight we try to prove it, properly, and I suspect we will fail in the best possible way. Five things are still wrong. Gavin’s cheap lens caught fog going up the stairs. The Countess’s tape has somebody laughing in it who is not the Countess. Violet’s costume came from Hex & Giggles, and the joke shop tells everybody everything. Marta will not talk to anyone who still thinks she did it. And Violet watched the door in the mirror all night, and nobody has ever asked her what she heard. Last call, Iris. I will be on the doormat.',
   )
 }
 

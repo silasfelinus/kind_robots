@@ -141,7 +141,7 @@
         >
           <div class="sb-icon">
             <SlimeCityArtwork
-              :image-id="slimeArtId('rewards', quest.id)"
+              :image-id="slimeBountyArtId(quest.id)"
               :alt="quest.title + ' bounty icon'"
               :fallback="quest.title.slice(0, 1)"
               compact
@@ -370,7 +370,7 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useSlimeCityStore } from '~/stores/slimeCity'
 import { useSlimeCitySoundStore } from '~/stores/slimeCitySound'
-import { slimeArtId } from '~/utils/slimeCity/artManifest'
+import { slimeArtId, slimeBountyArtId } from '~/utils/slimeCity/artManifest'
 import { cardById } from '~/utils/slimeCity/prototypes'
 import {
   bountyUnit,

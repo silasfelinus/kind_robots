@@ -162,8 +162,8 @@ for (const id of [
 assert.equal(PICTURES.length, 4, 'four picture boards')
 assert.deepEqual(
   STAGES.map((_, i) => i).filter(firstOfRule),
-  [0, 2, 4, 7, 15],
-  'the rule demonstrations also teach the glacier cycle',
+  [0, 2, 4, 7, 15, 19],
+  'the rule demonstrations teach Glacier cycle and Clockwork two-hop flip',
 )
 assert.ok(
   STAGES.some((s) => Object.values(s.board.special).includes('spring')),

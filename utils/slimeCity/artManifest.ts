@@ -637,21 +637,6 @@ export const SLIME_CITY_ART = {
     'ever-third-star': 281377,
     'ever-collector': 281378,
     'ever-regular': 281379,
-    'daily-crews': 258345,
-    'weekly-battles': 258351,
-    'ever-tower-regular': 258350,
-    'ever-tower-veteran': 267981,
-    'ever-collection-175': 269793,
-    'ever-collection-225': 269794,
-    'ever-collection-275': 269795,
-    'ever-wins-50': 269691,
-    'ever-fights-100': 267373,
-    'ever-journey-catgirls': 258339,
-    'ever-journey-bloodfairies': 258340,
-    'ever-journey-ironjaw': 267360,
-    'ever-journey-riot': 267977,
-    'ever-journey-undertow': 258343,
-    'ever-journey-exchange': 267983,
   } as Readonly<Record<string, number>>,
   /**
    * Boss reaction portraits for the Clash versus console, keyed
@@ -1704,6 +1689,32 @@ export function slimeArtId(
 ): number | null {
   const ids: Readonly<Record<string, number>> = SLIME_CITY_ART[group]
   return ids[slug] ?? null
+}
+
+/** Contextual illustrations for new bounties until bespoke icons are delivered. */
+const BOUNTY_CONTEXT_ART: Record<string, [SlimeCityArtGroup, string]> = {
+  'daily-crews': ['districts', 'pitworks'],
+  'weekly-battles': ['districts', 'redline'],
+  'ever-tower-regular': ['districts', 'crown'],
+  'ever-tower-veteran': ['bosses', 'riot/beaten'],
+  'ever-collection-175': ['cards', 'collector'],
+  'ever-collection-225': ['cards', 'broker'],
+  'ever-collection-275': ['cards', 'mogul'],
+  'ever-wins-50': ['cards', 'firebrand'],
+  'ever-fights-100': ['cards', 'juggernaut'],
+  'ever-journey-catgirls': ['crews', 'catgirls'],
+  'ever-journey-bloodfairies': ['crews', 'bloodfairies'],
+  'ever-journey-ironjaw': ['crews', 'ironjaw'],
+  'ever-journey-riot': ['crews', 'riot'],
+  'ever-journey-undertow': ['crews', 'undertow'],
+  'ever-journey-exchange': ['crews', 'exchange'],
+}
+
+export function slimeBountyArtId(id: string): number | null {
+  const dedicated = slimeArtId('rewards', id)
+  if (dedicated !== null) return dedicated
+  const context = BOUNTY_CONTEXT_ART[id]
+  return context ? slimeArtId(...context) : null
 }
 
 /**

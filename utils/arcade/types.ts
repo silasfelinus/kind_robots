@@ -132,7 +132,8 @@ export type ArcadeGameMeta = {
   /**
    * With touchClearStage: the smallest share of its full area the stage may shrink to so the controls
    * stay clear, upright screens included (utils/arcade/touchStage.ts; 0.8, never narrowing upright,
-   * when unset). For tall stages whose HUD and launcher sit where floating controls would land.
+   * when unset). Set 0 to prefer a clear stage even on cramped screens and pack the chips into
+   * the control deck when possible. For games whose HUD and launcher must never be obscured.
    */
   touchClearMinShare?: number
   /**

@@ -474,7 +474,7 @@ export const MONSTRESS_CONVENTION_ACHIEVEMENTS: GameAchievementDef[] = [
     message:
       'You asked Violet what she heard. She remembered every word of it.',
     tooltip: 'In MONSTRIQUE, ask Violet what she heard in Chapter Six.',
-    subtleHint: 'She was facing the door all night.',
+    subtleHint: 'She watched the door in the mirror all night.',
     icon: 'kind-icon:ghost',
     rule: { kind: 'event' },
     artPrompt: `A lavender ghost woman in a rented vampire cape and a sharp black costume wig cupping one ear toward a motel room door, a curl of pale cold mist creeping under the door, a reporter holding up a spare wig on her fist like a puppet. ${STYLE}`,

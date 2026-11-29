@@ -35,7 +35,7 @@ export type TouchStageRequest = {
    * The smallest share of the full stage's area a solo player may give up for clear controls
    * (ArcadeGameMeta.touchClearMinShare). Set, an upright stage may also narrow: a tall stage on an
    * upright tablet fills the height, so clear controls must come out of its width. Unset: 0.8, and
-   * an upright stage keeps its full width.
+   * an upright stage keeps its full width. Set 0 for a clear stage at any usable size.
    */
   minShare?: number
   /** Round chips beside the controls: leave (and fullscreen, where the browser can). */
@@ -290,7 +290,8 @@ function rails(request: TouchStageRequest, p: Parts): TouchStagePlan | null {
 /**
  * Every player's controls in a band under the stage, `columns` players to a row (player 1 bottom
  * left). Sideways, the chips sit in the band between the players when there is room; otherwise,
- * and always upright, they get their own row just under the stage.
+ * and usually upright, they get their own row just under the stage. A strict clear-stage game
+ * can use the middle of an upright solo deck too, leaving more height for the playfield.
  */
 function band(
   request: TouchStageRequest,
@@ -311,7 +312,9 @@ function band(
   const rows = Math.ceil(seats / columns)
   const packed = columns * clusterWidth + (columns + 1) * MARGIN
   if (packed > area.width) return null
-  const chipsInBand = !upright && area.width - packed >= chipsWidth + MARGIN
+  const chipsInBand =
+    (!upright || (solo && request.minShare === 0)) &&
+    area.width - packed >= chipsWidth + MARGIN
   const bandHeight = rows * clusterHeight + (rows + 1) * MARGIN
   const chipRow = chipsInBand ? 0 : CHIP + MARGIN * 2
   const reserve = {
@@ -464,7 +467,8 @@ function bestPlan(
   const whole = Math.min(area.width, area.height * aspect)
   const upright = area.height > area.width
   let best: { plan: TouchStagePlan; score: number } | null = null
-  for (const step of KEY_STEPS) {
+  const steps = request.minShare === 0 ? [...KEY_STEPS, 0.7, 0.6] : KEY_STEPS
+  for (const step of steps) {
     const key = usual * step
     if (key < MIN_KEY) break
     const p = parts(key, seats, fourButtons, request.labelled)

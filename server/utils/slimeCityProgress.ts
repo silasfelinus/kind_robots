@@ -71,7 +71,7 @@ const toJson = (data: unknown): Prisma.InputJsonValue =>
 
 /** Existing settled battle records, never client story flags, grant old missions. */
 async function withVerifiedBouts(
-  db: Pick<Prisma.TransactionClient, 'slimeCityMatch'>,
+  db: Pick<typeof prisma, 'slimeCityMatch'>,
   userId: number,
   state: Progression,
 ): Promise<Progression> {

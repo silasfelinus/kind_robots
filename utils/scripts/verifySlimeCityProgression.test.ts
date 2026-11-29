@@ -9,7 +9,7 @@ import {
   type MatchState,
 } from '../slimeCity/prototypes'
 import { readFileSync } from 'node:fs'
-import { slimeArtId } from '../slimeCity/artManifest'
+import { slimeArtId, slimeBountyArtId } from '../slimeCity/artManifest'
 import { createClash, playClash } from '../slimeCity/clash'
 import { clashOutcome } from '../slimeCity/clashRewards'
 import {
@@ -726,7 +726,7 @@ assert.deepEqual(
     assert.match(slimeBoard, new RegExp(`id: '${tab}'`))
   assert.match(slimeBoard, /role="tablist"/)
   assert.match(slimeBoard, /v-if="lab\.boardTab !== 'packs'"/)
-  assert.match(slimeBoard, /slimeArtId\('rewards', quest\.id\)/)
+  assert.match(slimeBoard, /slimeBountyArtId\(quest\.id\)/)
   assert.match(slimeBoard, /<button\s+v-if="quest\.ready"/)
   assert.match(slimeBoard, /Math\.min\(quest\.value, quest\.target\)/)
   assert.match(slimeBoard, /prefers-reduced-motion: reduce/)
@@ -755,13 +755,19 @@ assert.deepEqual(
   assert.match(slimeBoard, /v-for="quest in visibleQuests"/)
   for (const quest of [...CHALLENGES, ...EVERGREEN_MISSIONS])
     assert.ok(
-      slimeArtId('rewards', quest.id),
-      quest.id + ' has its own delivered Krea2 icon',
+      slimeBountyArtId(quest.id),
+      quest.id + ' resolves to delivered Slime City artwork',
     )
   const icons = [...CHALLENGES, ...EVERGREEN_MISSIONS].map((quest) =>
-    slimeArtId('rewards', quest.id),
+    slimeBountyArtId(quest.id),
   )
   assert.equal(new Set(icons).size, icons.length, 'no two bounties share art')
+  assert.equal(slimeBountyArtId('daily-entry'), slimeArtId('rewards', 'daily-entry'))
+  for (const team of TEAMS)
+    assert.equal(
+      slimeBountyArtId('ever-journey-' + team.id),
+      slimeArtId('crews', team.id),
+    )
 }
 
 console.log(

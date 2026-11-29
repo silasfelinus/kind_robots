@@ -130,13 +130,13 @@
           class="sb-tile"
           :class="{
             'is-ready': quest.ready,
-            'is-claimed': quest.claimed,
+            'is-claimed': quest.claimed || quest.cancelled,
             'is-just-claimed': justClaimed === quest.id,
           }"
           :style="{ '--sb-hue': tileHue(quest.id) }"
           :data-testid="'slime-bounty-' + quest.id"
           :data-state="
-            quest.claimed ? 'claimed' : quest.ready ? 'ready' : 'progress'
+            quest.claimed ? 'claimed' : quest.cancelled ? 'cancelled' : quest.ready ? 'ready' : 'progress'
           "
         >
           <div class="sb-icon">
@@ -146,9 +146,20 @@
               :fallback="quest.title.slice(0, 1)"
               compact
             />
-            <span v-if="quest.claimed" class="sb-stamp" aria-hidden="true"
-              >PAID</span
+            <span v-if="quest.claimed || quest.cancelled" class="sb-stamp" aria-hidden="true">
+              {{ quest.claimed ? 'PAID' : 'DROPPED' }}
+            </span>
+            <button
+              v-else-if="lab.boardTab !== 'evergreen'"
+              type="button"
+              class="sb-drop"
+              :disabled="lab.progressBusy || !lab.progressLoaded"
+              :aria-label="'Cancel ' + quest.title + ' (replacement at next reset)'"
+              :data-testid="'slime-cancel-' + quest.id"
+              @click="dropQuest(quest.id)"
             >
+              {{ dropConfirm === quest.id ? 'DROP?' : '×' }}
+            </button>
           </div>
           <div class="sb-body">
             <strong>{{ quest.title }}</strong>
@@ -210,6 +221,7 @@
             <span>CLAIM</span>
             <b><SlimeCityMeatIcon class="sb-claim-meat" />{{ quest.meat }}</b>
           </button>
+          <span v-else-if="quest.cancelled" class="sb-reward">NEXT RESET</span>
           <span
             v-else
             class="sb-reward"
@@ -394,6 +406,7 @@ const packFaction = (id: string) =>
 const wallet = ref<HTMLElement | null>(null)
 const walletBump = ref(false)
 const justClaimed = ref('')
+const dropConfirm = ref('')
 const claimAnnouncement = ref('')
 const burst = ref<{
   at: number
@@ -487,13 +500,23 @@ const visibleQuests = computed(() =>
     .sort(
       (a, b) =>
         Number(b.quest.ready) - Number(a.quest.ready) ||
-        Number(a.quest.claimed) - Number(b.quest.claimed) ||
+        Number(a.quest.claimed || a.quest.cancelled) - Number(b.quest.claimed || b.quest.cancelled) ||
         a.order - b.order,
     )
     .map(({ quest }) => quest),
 )
 
+async function dropQuest(id: string): Promise<void> {
+  if (dropConfirm.value !== id) {
+    dropConfirm.value = id
+    return
+  }
+  dropConfirm.value = ''
+  await lab.cancelReward(id)
+}
+
 function selectTab(id: BoardTab): void {
+  dropConfirm.value = ''
   if (lab.boardTab !== id) sound.cue('select')
   lab.boardTab = id
 }
@@ -1048,6 +1071,25 @@ async function buyPack(): Promise<void> {
 }
 .sb-tile.is-claimed .sb-reward {
   color: #b8b2d4;
+}
+.sb-drop {
+  position: absolute;
+  top: 0.15rem;
+  right: 0.15rem;
+  z-index: 2;
+  min-width: 1.6rem;
+  min-height: 1.6rem;
+  padding: 0 0.3rem;
+  border: 1px solid #ffffff66;
+  border-radius: 0.4rem;
+  background: #14102aee;
+  color: #ff9ab2;
+  font-size: 0.8rem;
+  font-weight: 900;
+}
+.sb-drop:focus-visible,
+.sb-drop:hover {
+  outline: 2px solid #ff9ab2;
 }
 .sb-stamp {
   position: absolute;

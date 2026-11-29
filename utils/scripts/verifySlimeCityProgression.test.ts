@@ -21,6 +21,9 @@ import {
   CHALLENGES,
   challengeValue,
   claimChallenge,
+  cancelChallenge,
+  challengeTheme,
+  ROTATING_CHALLENGES,
   claimEvergreen,
   currentChallenges,
   currentEvergreen,
@@ -79,7 +82,13 @@ assert.ok(
     'the Mogul owns the mint',
   )
 }
-const fresh = newProgression(now)
+const initial = newProgression(now)
+// Legacy fixed-board fixture exercises migration and old claimed IDs.
+const fresh = restoreProgression({
+  ...initial,
+  daily: { ...initial.daily, slots: undefined },
+  weekly: { ...initial.weekly, slots: undefined },
+}, now)
 assert.equal(fresh.meat, 0)
 assert.equal(fresh.earned, 0)
 assert.equal('xp' in fresh, false, 'no separate XP ledger')
@@ -689,6 +698,52 @@ assert.deepEqual(
   assert.equal(paid.meat, completed.meat + 150)
   assert.equal(claimChallenge(paid, 'ever-journey-catgirls', now), paid)
   assert.deepEqual(restoreProgression(paid, now), paid)
+}
+
+// Six themed slots, stable selection, progress carried, and no same-window rerolls.
+{
+  const starting = newProgression(now)
+  const board = currentChallenges(starting, now)
+  for (const period of ['daily', 'weekly']) {
+    const quests = board.filter((quest) => quest.period === period)
+    assert.equal(quests.length, 6)
+    assert.equal(new Set(quests.map((quest) => challengeTheme(quest.id))).size, 6)
+  }
+  assert.deepEqual(currentChallenges(newProgression(now), now), board)
+  assert.ok(ROTATING_CHALLENGES.length > 40)
+  const played = awardBattle(fresh, battle(9901, 'player'), now)
+  const dailyEntry = currentChallenges(played, now).find((quest) => quest.id === 'daily-entry')!
+  assert.equal(dailyEntry.value, 1)
+  const dropId = 'daily-victor'
+  const dropped = cancelChallenge(played, dropId, now)
+  assert.equal(dropped.meat, played.meat)
+  assert.equal(cancelChallenge(dropped, dropId, now), dropped)
+  assert.equal(claimChallenge(dropped, dropId, now), dropped)
+  assert.equal(cancelChallenge(dropped, 'ever-first-win', now), dropped)
+  assert.equal(currentChallenges(dropped, now).find((quest) => quest.id === dropId)?.cancelled, true)
+  assert.equal(currentChallenges(dropped, now).filter((quest) => quest.period === 'daily').length, 6)
+  assert.deepEqual(restoreProgression(JSON.parse(JSON.stringify(dropped)), now), dropped)
+  const tomorrow = pt('2026-10-31T07:01:00Z')
+  const refreshed = refreshPeriods(dropped, tomorrow)
+  const freshBoard = currentChallenges(refreshed, tomorrow)
+  assert.equal(freshBoard.find((quest) => quest.id === 'daily-entry')?.value, 1)
+  const replacement = freshBoard.find((quest) => challengeTheme(quest.id) === dropId)!
+  assert.notEqual(replacement.id, dropId)
+  assert.equal(replacement.value, 0)
+  assert.equal(replacement.cancelled, false)
+  assert.equal(refreshed.daily.cancelled.length, 0)
+  assert.deepEqual(refreshed.weekly, dropped.weekly)
+  const paidBoard = refreshPeriods(claimed, tomorrow)
+  assert.notEqual(paidBoard.daily.slots.find((slot) => challengeTheme(slot.id) === 'daily-entry')?.id, 'daily-entry')
+  assert.equal(paidBoard.daily.claimed.length, 0)
+  const weekly = cancelChallenge(dropped, 'weekly-battles', now)
+  assert.equal(refreshPeriods(weekly, tomorrow).weekly.cancelled.includes('weekly-battles'), true)
+  const monday = pt('2026-11-02T08:01:00Z')
+  const nextWeek = refreshPeriods(weekly, monday)
+  assert.notEqual(nextWeek.weekly.slots.find((slot) => challengeTheme(slot.id) === 'weekly-battles')?.id, 'weekly-battles')
+  assert.equal(nextWeek.weekly.cancelled.length, 0)
+  assert.ok(ROTATING_CHALLENGES.every((quest) => slimeBountyArtId(quest.id)))
+  assert.match(slimeBoard, /lab\.cancelReward\(id\)/)
 }
 
 // Slime Board reset windows: daily at Pacific midnight, weekly into Monday.

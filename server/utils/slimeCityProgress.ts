@@ -33,6 +33,7 @@ import {
   buyPack,
   canBuyPack,
   claimChallenge,
+  cancelChallenge,
   newProgression,
   mergeVerifiedBouts,
   refreshPeriods,
@@ -168,6 +169,21 @@ export async function claimSlimeCityChallenge(
       throw createError({
         statusCode: 409,
         message: 'Challenge is unavailable or already claimed.',
+      })
+    return after
+  })
+}
+
+export async function cancelSlimeCityChallenge(
+  userId: number,
+  id: string,
+): Promise<Progression> {
+  return changeAccount(userId, (state) => {
+    const after = cancelChallenge(state, id)
+    if (after === state)
+      throw createError({
+        statusCode: 409,
+        message: 'Challenge cannot be cancelled.',
       })
     return after
   })

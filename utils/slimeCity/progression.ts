@@ -39,8 +39,14 @@ export interface Challenge {
   title: string
   description: string
   metric: ChallengeMetric
+  team?: TeamId
   target: number
   meat: number
+}
+export interface ChallengeSlot {
+  id: string
+  value: number
+  crews: string[]
 }
 export interface ChallengeWindow {
   key: string
@@ -54,6 +60,8 @@ export interface ChallengeWindow {
   plays: number
   crews: string[]
   paidBattles: number
+  slots: ChallengeSlot[]
+  cancelled: string[]
   claimed: string[]
 }
 export interface Progression {
@@ -408,6 +416,107 @@ export const CHALLENGES: Challenge[] = [
     meat: 100,
   },
 ]
+
+/** A rotating slot per theme, excluding its most recent assignment. */
+export function challengeTheme(id: string): string {
+  return id.split('~')[0]!
+}
+function alternatives(base: Challenge): Challenge[] {
+  const daily = base.period === 'daily'
+  const variant = (
+    key: string,
+    title: string,
+    description: string,
+    target: number,
+    metric = base.metric,
+    team?: TeamId,
+  ): Challenge => ({
+    ...base,
+    id: base.id + '~' + key,
+    title,
+    description,
+    target,
+    metric,
+    ...(team ? { team } : {}),
+  })
+  switch (base.metric) {
+    case 'battles':
+      return [
+        base,
+        ...[daily ? 4 : 12, daily ? 5 : 16].map((n) =>
+          variant('matches-' + n, 'Pit Shift', `Finish ${n} matches.`, n),
+        ),
+      ]
+    case 'wins':
+      return [
+        base,
+        ...[daily ? 4 : 10, daily ? 5 : 20].map((n) =>
+          variant('wins-' + n, 'Winning Streak', `Win ${n} matches.`, n),
+        ),
+      ]
+    case 'levelThreePlays':
+      return [
+        base,
+        variant('three', 'Triple Threat', 'Play 3 level-three cards.', 3),
+        variant('four', 'Veteran Crew', 'Play 4 level-three cards.', 4),
+      ]
+    case 'plays':
+      return [
+        base,
+        variant('veterans', 'Veteran Crew', 'Play 10 level-three cards.', 10, 'levelThreePlays'),
+        variant('elite', 'Elite Brigade', 'Play 15 level-three cards.', 15, 'levelThreePlays'),
+      ]
+    case 'factionWins':
+    case 'allianceWins':
+      return [
+        base,
+        ...TEAMS.map((team) => {
+          const n = daily ? 3 : 10
+          const mode = base.metric === 'factionWins' ? 'Faction' : 'Alliance'
+          return variant(
+            team.id,
+            team.name,
+            `Win ${n} ${mode} matches leading ${team.name}.`,
+            n,
+            base.metric,
+            team.id,
+          )
+        }),
+      ]
+    case 'crews':
+      return [
+        base,
+        variant('more-crews', 'Around the City', `Fight using ${daily ? 4 : 6} different factions.`, daily ? 4 : 6),
+        ...TEAMS.map((team) =>
+          variant(team.id, 'Crew Loyalty', `Finish ${daily ? 3 : 15} matches leading ${team.name}.`, daily ? 3 : 15, 'battles', team.id),
+        ),
+      ]
+    default:
+      return [base]
+  }
+}
+const CHALLENGE_POOLS = CHALLENGES.map(alternatives)
+export const ROTATING_CHALLENGES = CHALLENGE_POOLS.flat()
+function challengeById(id: string): Challenge | undefined {
+  return ROTATING_CHALLENGES.find((quest) => quest.id === id)
+}
+function freshSlot(pool: Challenge[], key: string, previous?: string): ChallengeSlot {
+  const choices = pool.filter((quest) => quest.id !== previous)
+  // Deterministic in a Pacific window, independent of refreshes and devices.
+  let hash = 2166136261
+  for (const char of key + ':' + pool[0]!.id)
+    hash = Math.imul(hash ^ char.charCodeAt(0), 16777619)
+  const selected = (choices.length ? choices : pool)[(hash >>> 0) % (choices.length || pool.length)]!
+  return { id: selected.id, value: 0, crews: [] }
+}
+function legacySlots(win: ChallengeWindow, period: ChallengePeriod): ChallengeSlot[] {
+  return CHALLENGES.filter((quest) => quest.period === period).map((quest) => ({
+    id: quest.id,
+    value: Math.min(quest.target, challengeValue(win, quest.metric)),
+    crews: quest.metric === 'crews' ? [...new Set(win.crews)] : [],
+  }))
+}
+
 const RARE_IDS = new Set([
   ...TEAMS.flatMap((t) => [
     t.signature,
@@ -509,9 +618,27 @@ export function msUntilReset(
   )
   return untilMidnight + (6 - Math.max(0, weekday)) * day
 }
-function window(date: Date, period: ChallengePeriod): ChallengeWindow {
+function window(
+  date: Date,
+  period: ChallengePeriod,
+  previous?: ChallengeWindow,
+): ChallengeWindow {
+  const key = pacificPeriod(date, period)
+  const oldSlots = previous?.slots ?? (previous ? legacySlots(previous, period) : [])
+  const slots = CHALLENGE_POOLS.filter((pool) => pool[0]!.period === period).map((pool) => {
+    const old = oldSlots.find((slot) => challengeTheme(slot.id) === pool[0]!.id)
+    if (
+      old &&
+      !previous?.claimed.includes(old.id) &&
+      !previous?.cancelled?.includes(old.id)
+    )
+      return old
+    return freshSlot(pool, key, old?.id)
+  })
   return {
-    key: pacificPeriod(date, period),
+    key,
+    slots,
+    cancelled: [],
     battles: 0,
     wins: 0,
     blackoutWins: 0,
@@ -566,9 +693,9 @@ export function refreshPeriods(
     return progress
   return {
     ...progress,
-    daily: progress.daily.key === daily ? progress.daily : window(now, 'daily'),
+    daily: progress.daily.key === daily ? progress.daily : window(now, 'daily', progress.daily),
     weekly:
-      progress.weekly.key === weekly ? progress.weekly : window(now, 'weekly'),
+      progress.weekly.key === weekly ? progress.weekly : window(now, 'weekly', progress.weekly),
   }
 }
 export function levelFor(earned: number): number {
@@ -628,17 +755,21 @@ export function challengeValue(
 }
 export function currentChallenges(progress: Progression, now = new Date()) {
   const fresh = refreshPeriods(progress, now)
-  return CHALLENGES.map((c) => {
-    const win = fresh[c.period]
-    const value = challengeValue(win, c.metric)
-    const claimed = win.claimed.includes(c.id)
-    return {
-      ...c,
-      value: claimed ? c.target : Math.min(value, c.target),
-      ready: value >= c.target && !claimed,
-      claimed,
-    }
-  })
+  return [fresh.daily, fresh.weekly].flatMap((win) =>
+    win.slots.flatMap((slot) => {
+      const c = challengeById(slot.id)
+      if (!c) return []
+      const claimed = win.claimed.includes(c.id)
+      const cancelled = win.cancelled.includes(c.id)
+      return [{
+        ...c,
+        value: claimed ? c.target : Math.min(slot.value, c.target),
+        ready: slot.value >= c.target && !claimed && !cancelled,
+        claimed,
+        cancelled,
+      }]
+    }),
+  )
 }
 export function evergreenValue(
   progress: Progression,
@@ -678,6 +809,7 @@ export function currentEvergreen(progress: Progression) {
       value: Math.min(value, m.target),
       ready: value >= m.target && !claimed,
       claimed,
+      cancelled: false,
     }
   })
 }
@@ -752,8 +884,29 @@ export function recordChallengeBattle(
   const creatures = outcome.plays.filter((id) =>
     CARDS.some((card) => card.id === id && card.kind === 'creature'),
   ).length
+  const delta = {
+    battles: 1,
+    wins: Number(victory),
+    blackoutWins: Number(victory && (outcome.mode === 'blackout' || outcome.mode === 'clash')),
+    factionWins: Number(victory && outcome.format === 'solo'),
+    allianceWins: Number(victory && outcome.format === 'alliance'),
+    creatures,
+    levelThreePlays: outcome.levelThreePlays ?? 0,
+    plays: outcome.plays.length,
+  }
+  const slots = win.slots.map((slot) => {
+    const quest = challengeById(slot.id)
+    if (!quest || win.claimed.includes(slot.id) || win.cancelled.includes(slot.id) ||
+      (quest.team && quest.team !== outcome.teamId)) return slot
+    const crews = quest.metric === 'crews'
+      ? [...new Set([...slot.crews, outcome.teamId])]
+      : slot.crews
+    const value = quest.metric === 'crews' ? crews.length : slot.value + delta[quest.metric]
+    return { ...slot, crews, value: Math.min(quest.target, value) }
+  })
   return {
     ...win,
+    slots,
     battles: win.battles + 1,
     wins: win.wins + Number(victory),
     blackoutWins:
@@ -885,18 +1038,37 @@ export function claimChallenge(
   id: string,
   now = new Date(),
 ): Progression {
-  const c = CHALLENGES.find((item) => item.id === id)
+  const c = challengeById(id)
   if (!c) return claimEvergreen(original, id, now)
   const state = refreshPeriods(original, now)
   const win = state[c.period]
-  if (win.claimed.includes(id) || challengeValue(win, c.metric) < c.target)
-    return state
+  const slot = win.slots.find((item) => item.id === id)
+  if (!slot || win.claimed.includes(id) || win.cancelled.includes(id) || slot.value < c.target)
+    return original
   return {
     ...state,
     meat: state.meat + c.meat,
     earned: state.earned + c.meat,
     [c.period]: { ...win, claimed: [...win.claimed, id] },
     lastReward: `${c.title} claimed · +${c.meat} Meat`,
+  }
+}
+/** A dropped slot remains occupied until its next Pacific reset. */
+export function cancelChallenge(
+  original: Progression,
+  id: string,
+  now = new Date(),
+): Progression {
+  const c = challengeById(id)
+  if (!c) return original
+  const state = refreshPeriods(original, now)
+  const win = state[c.period]
+  if (!win.slots.some((slot) => slot.id === id) || win.claimed.includes(id) || win.cancelled.includes(id))
+    return original
+  return {
+    ...state,
+    [c.period]: { ...win, cancelled: [...win.cancelled, id] },
+    lastReward: `${c.title} cancelled · replacement at next reset.`,
   }
 }
 /** Claimed once ever: a repeat or an unmet mission changes nothing. */
@@ -912,7 +1084,7 @@ export function claimEvergreen(
     state.evergreen.claimed.includes(id) ||
     evergreenValue(state, m.metric, m.team) < m.target
   )
-    return state
+    return original
   return {
     ...state,
     meat: state.meat + m.meat,
@@ -1132,8 +1304,10 @@ export function restoreProgression(
       return window(now, period)
     const n = (value: number) =>
       Number.isSafeInteger(value) && value >= 0 ? value : 0
-    return {
+    const clean: ChallengeWindow = {
       key: w.key,
+      slots: [],
+      cancelled: [],
       battles: n(w.battles),
       wins: n(w.wins),
       blackoutWins: n(w.blackoutWins),
@@ -1144,10 +1318,28 @@ export function restoreProgression(
       plays: n(w.plays),
       paidBattles: n(w.paidBattles),
       crews: w.crews.filter((id) => TEAMS.some((t) => t.id === id)),
-      claimed: w.claimed.filter((id) =>
-        CHALLENGES.some((c) => c.id === id && c.period === period),
-      ),
+      claimed: [],
     }
+    const old = Array.isArray(w.slots) ? w.slots : legacySlots(clean, period)
+    clean.slots = CHALLENGE_POOLS.filter((pool) => pool[0]!.period === period).map((pool) => {
+      const slot = old.find((item) => item && pool.some((quest) => quest.id === item.id))
+      if (!slot) return freshSlot(pool, w.key)
+      const quest = challengeById(slot.id)!
+      const crews = Array.isArray(slot.crews)
+        ? [...new Set(slot.crews.filter((id) => TEAMS.some((team) => team.id === id)))]
+        : []
+      return {
+        id: slot.id,
+        crews,
+        value: Math.min(quest.target, quest.metric === 'crews' ? crews.length : n(slot.value)),
+      }
+    })
+    const active = new Set(clean.slots.map((slot) => slot.id))
+    clean.claimed = [...new Set(w.claimed.filter((id) => active.has(id)))]
+    clean.cancelled = Array.isArray(w.cancelled)
+      ? [...new Set(w.cancelled.filter((id) => active.has(id) && !clean.claimed.includes(id)))]
+      : []
+    return clean
   }
   return refreshPeriods(
     {

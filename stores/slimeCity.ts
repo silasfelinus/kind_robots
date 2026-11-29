@@ -474,6 +474,25 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
       progressBusy.value = false
     }
   }
+  async function cancelReward(id: string): Promise<void> {
+    if (!correctAccount() || !progressLoaded.value || progressBusy.value) return
+    progressBusy.value = true
+    progressError.value = ''
+    try {
+      const result = await performFetch<Progression>('/api/slime-city/claim', {
+        method: 'POST',
+        body: JSON.stringify({ id, action: 'cancel' }),
+      })
+      if (!result.success || !result.data)
+        throw new Error(result.message || 'Cancellation rejected.')
+      if (correctAccount()) progress.value = result.data
+    } catch (error) {
+      progressError.value =
+        error instanceof Error ? error.message : 'Could not cancel bounty.'
+    } finally {
+      progressBusy.value = false
+    }
+  }
   async function purchasePack(): Promise<void> {
     if (!correctAccount() || !packAffordable.value || progressBusy.value) return
     progressBusy.value = true
@@ -3177,6 +3196,7 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     cardRarity,
     hydrateProgression,
     claimReward,
+    cancelReward,
     purchasePack,
     bout,
     lastBout,

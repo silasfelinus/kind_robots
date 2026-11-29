@@ -1711,9 +1711,10 @@ const BOUNTY_CONTEXT_ART: Record<string, [SlimeCityArtGroup, string]> = {
 }
 
 export function slimeBountyArtId(id: string): number | null {
-  const dedicated = slimeArtId('rewards', id)
+  const theme = id.split('~')[0]!
+  const dedicated = slimeArtId('rewards', theme)
   if (dedicated !== null) return dedicated
-  const context = BOUNTY_CONTEXT_ART[id]
+  const context = BOUNTY_CONTEXT_ART[theme]
   return context ? slimeArtId(...context) : null
 }
 

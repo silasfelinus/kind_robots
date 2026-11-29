@@ -100,16 +100,6 @@
     >
       <div class="sb-reset" data-testid="slime-board-reset">
         <span>{{ activeTab.overline }}</span>
-        <button
-          v-if="paidCount"
-          type="button"
-          class="sb-paid-toggle"
-          :aria-pressed="lab.showPaidBounties"
-          data-testid="slime-board-show-paid"
-          @click="lab.setShowPaid(!lab.showPaidBounties)"
-        >
-          {{ lab.showPaidBounties ? 'HIDE PAID' : 'SHOW PAID · ' + paidCount }}
-        </button>
         <b>{{ resetLabel }}</b>
       </div>
       <div
@@ -418,7 +408,6 @@ let clock: ReturnType<typeof setInterval> | null = null
 let timers: ReturnType<typeof setTimeout>[] = []
 
 onMounted(() => {
-  lab.hydrateShowPaid()
   clock = setInterval(() => (now.value = new Date()), 30_000)
 })
 onUnmounted(() => {
@@ -491,18 +480,9 @@ const activeQuests = computed(() =>
       ? lab.evergreenList
       : daily.value,
 )
-const paidCount = computed(
-  () => activeQuests.value.filter((quest) => quest.claimed).length,
-)
-/** Claimable first, then closest to done; paid ones only when asked for. */
+/** Claimable first, then outstanding bounties, then paid receipts. */
 const visibleQuests = computed(() =>
   activeQuests.value
-    .filter(
-      (quest) =>
-        !quest.claimed ||
-        lab.showPaidBounties ||
-        justClaimed.value === quest.id,
-    )
     .map((quest, order) => ({ quest, order }))
     .sort(
       (a, b) =>
@@ -802,21 +782,6 @@ async function buyPack(): Promise<void> {
   margin-left: auto;
   color: #ffe08a;
 }
-.sb-paid-toggle {
-  min-height: 2rem;
-  padding: 0.2rem 0.75rem;
-  border: 1px solid #ffffff33;
-  border-radius: 999px;
-  background: #00000055;
-  color: #d8d2f0;
-  font-size: 0.62rem;
-  font-weight: 950;
-  letter-spacing: 0.14em;
-}
-.sb-paid-toggle[aria-pressed='true'] {
-  border-color: #ff3b6b;
-  color: #ff9ab2;
-}
 .sb-all-paid {
   display: grid;
   justify-items: center;
@@ -1072,11 +1037,11 @@ async function buyPack(): Promise<void> {
 .sb-tile.is-claimed {
   border-style: dashed;
   border-color: #ffffff40;
-  background: #15122a;
+  background: #1a1a22;
   box-shadow: none;
 }
 .sb-tile.is-claimed .sb-icon :deep(img) {
-  filter: saturate(0.75) brightness(0.8);
+  filter: grayscale(1) brightness(0.65);
 }
 .sb-tile.is-claimed .sb-body p {
   color: #9f99bd;
@@ -1452,7 +1417,7 @@ async function buyPack(): Promise<void> {
 @container sb-stage (min-width: 62rem) {
   .sb-grid-daily,
   .sb-grid-weekly {
-    --sb-cols: 5;
+    --sb-cols: 6;
     --sb-rows: 1;
   }
 }

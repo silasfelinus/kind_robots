@@ -1,6 +1,7 @@
 // Slime City account progression rules. Pure seeded rewards/pack draws used by
 // the authenticated server, which exclusively owns wallet and inventory writes.
 // The real-money/cash-out path is deliberately absent.
+import { FACTION_CAMPAIGNS } from './campaign'
 import { MERCENARY_RARE_IDS } from './mercenaryCards'
 import { BASE_CARD_IDS, BASE_CARD_SET } from './baseCollection'
 import { GUTTER_CROWN_WAVE_THREE_RARE_IDS } from './gutterCrownWaveThree'
@@ -29,6 +30,7 @@ export type ChallengeMetric =
   | 'factionWins'
   | 'allianceWins'
   | 'creatures'
+  | 'levelThreePlays'
   | 'plays'
   | 'crews'
 export interface Challenge {
@@ -48,6 +50,7 @@ export interface ChallengeWindow {
   factionWins: number
   allianceWins: number
   creatures: number
+  levelThreePlays: number
   plays: number
   crews: string[]
   paidBattles: number
@@ -87,6 +90,9 @@ export interface EvergreenLedger {
   crewWins: TeamId[]
   boutWins: EvergreenBout[]
   topLevel: number
+  towerFights: number
+  towerWins: number
+  campaignRivals: Partial<Record<TeamId, TeamId[]>>
   claimed: string[]
 }
 export const EVERGREEN_BOUTS = [
@@ -102,6 +108,9 @@ export type EvergreenMetric =
   | 'crewWins'
   | 'rivalWins'
   | 'towerWins'
+  | 'towerFights'
+  | 'campaignChapters'
+  | 'owned'
   | 'topLevel'
   | 'unlocked'
 export interface EvergreenMission {
@@ -109,6 +118,7 @@ export interface EvergreenMission {
   title: string
   description: string
   metric: EvergreenMetric
+  team?: TeamId
   target: number
   meat: number
 }
@@ -177,98 +187,225 @@ export const EVERGREEN_MISSIONS: EvergreenMission[] = [
     target: 25,
     meat: 60,
   },
+  {
+    id: 'ever-tower-regular',
+    title: 'Tower Tenant',
+    description: 'Finish 10 Tower fights.',
+    metric: 'towerFights',
+    target: 10,
+    meat: 75,
+  },
+  {
+    id: 'ever-tower-veteran',
+    title: 'Penthouse Predator',
+    description: 'Win 5 Tower fights.',
+    metric: 'towerWins',
+    target: 5,
+    meat: 100,
+  },
+  {
+    id: 'ever-collection-175',
+    title: 'Full Freezer',
+    description: 'Collect 175 different cards.',
+    metric: 'owned',
+    target: 175,
+    meat: 75,
+  },
+  {
+    id: 'ever-collection-225',
+    title: 'Cold Storage King',
+    description: 'Collect 225 different cards.',
+    metric: 'owned',
+    target: 225,
+    meat: 100,
+  },
+  {
+    id: 'ever-collection-275',
+    title: 'The Meat Museum',
+    description: 'Collect 275 different cards.',
+    metric: 'owned',
+    target: 275,
+    meat: 150,
+  },
+  {
+    id: 'ever-wins-50',
+    title: 'Fifty Cuts',
+    description: 'Win 50 CPU fights.',
+    metric: 'wins',
+    target: 50,
+    meat: 100,
+  },
+  {
+    id: 'ever-fights-100',
+    title: 'Centurion of the Pit',
+    description: 'Finish 100 CPU fights.',
+    metric: 'fights',
+    target: 100,
+    meat: 150,
+  },
+  {
+    id: 'ever-journey-catgirls',
+    title: 'Nine Lives, All Free',
+    description: 'Win all five Gene Riot Catgirls Journey chapter battles.',
+    metric: 'campaignChapters',
+    team: 'catgirls',
+    target: FACTION_CAMPAIGNS.catgirls.chapters.length,
+    meat: 150,
+  },
+  {
+    id: 'ever-journey-bloodfairies',
+    title: 'The Final Encore',
+    description: 'Win all five Bloodfairies Journey chapter battles.',
+    metric: 'campaignChapters',
+    team: 'bloodfairies',
+    target: FACTION_CAMPAIGNS.bloodfairies.chapters.length,
+    meat: 150,
+  },
+  {
+    id: 'ever-journey-ironjaw',
+    title: 'Unchained Chrome',
+    description: 'Win all five Ironjaw Journey chapter battles.',
+    metric: 'campaignChapters',
+    team: 'ironjaw',
+    target: FACTION_CAMPAIGNS.ironjaw.chapters.length,
+    meat: 150,
+  },
+  {
+    id: 'ever-journey-riot',
+    title: 'The Beautiful Catastrophe',
+    description: 'Win all five Anarkiss Journey chapter battles.',
+    metric: 'campaignChapters',
+    team: 'riot',
+    target: FACTION_CAMPAIGNS.riot.chapters.length,
+    meat: 150,
+  },
+  {
+    id: 'ever-journey-undertow',
+    title: 'The City That Listens',
+    description: 'Win all five Undertow Journey chapter battles.',
+    metric: 'campaignChapters',
+    team: 'undertow',
+    target: FACTION_CAMPAIGNS.undertow.chapters.length,
+    meat: 150,
+  },
+  {
+    id: 'ever-journey-exchange',
+    title: 'Paid in Full',
+    description: 'Win all five Meat Exchange Journey chapter battles.',
+    metric: 'campaignChapters',
+    team: 'exchange',
+    target: FACTION_CAMPAIGNS.exchange.chapters.length,
+    meat: 150,
+  },
 ]
 export const CHALLENGES: Challenge[] = [
   {
     id: 'daily-entry',
     period: 'daily',
     title: 'Punch the Meat Clock',
-    description: 'Finish one eligible match. Every shift pays in Meat.',
+    description: 'Finish 3 eligible matches.',
     metric: 'battles',
-    target: 1,
+    target: 3,
     meat: 20,
   },
   {
     id: 'daily-victor',
     period: 'daily',
     title: 'Fresh Cut',
-    description: 'Win a Clash battle while the Meat is still warm.',
-    metric: 'blackoutWins',
-    target: 1,
+    description: 'Win 3 eligible matches.',
+    metric: 'wins',
+    target: 3,
     meat: 35,
   },
   {
     id: 'daily-summons',
     period: 'daily',
     title: 'Stock the Freezer',
-    description: 'Play three creature cards in eligible matches.',
-    metric: 'creatures',
-    target: 3,
+    description: 'Play 5 cards at level 3 in eligible matches.',
+    metric: 'levelThreePlays',
+    target: 5,
     meat: 25,
   },
   {
     id: 'daily-faction-win',
     period: 'daily',
     title: 'Crew Cut',
-    description: 'Win one Faction match.',
+    description: 'Win 3 Faction matches.',
     metric: 'factionWins',
-    target: 1,
+    target: 3,
     meat: 25,
   },
   {
     id: 'daily-alliance-win',
     period: 'daily',
     title: 'Double Chop',
-    description: 'Win one Alliance match.',
+    description: 'Win 3 Alliance matches.',
     metric: 'allianceWins',
-    target: 1,
+    target: 3,
     meat: 25,
+  },
+  {
+    id: 'daily-crews',
+    period: 'daily',
+    title: 'Taste the Town',
+    description: 'Fight using 3 different crews.',
+    metric: 'crews',
+    target: 3,
+    meat: 30,
   },
   {
     id: 'weekly-faction-wins',
     period: 'weekly',
     title: 'House Specialty',
-    description: 'Win three Faction matches.',
+    description: 'Win 10 Faction matches.',
     metric: 'factionWins',
-    target: 3,
+    target: 10,
     meat: 60,
   },
   {
     id: 'weekly-alliance-wins',
     period: 'weekly',
     title: 'Mixed Meat Syndicate',
-    description: 'Win three Alliance matches.',
+    description: 'Win 10 Alliance matches.',
     metric: 'allianceWins',
-    target: 3,
+    target: 10,
     meat: 60,
   },
   {
     id: 'weekly-victories',
     period: 'weekly',
     title: 'Prime Cut Champion',
-    description:
-      'Win five eligible matches. The Exchange weighs every victory.',
+    description: 'Win 15 eligible matches.',
     metric: 'wins',
-    target: 5,
+    target: 15,
     meat: 125,
   },
   {
     id: 'weekly-crews',
     period: 'weekly',
     title: 'Mixed Grill',
-    description: 'Fight using three different crews.',
+    description: 'Fight using 5 different crews.',
     metric: 'crews',
-    target: 3,
+    target: 5,
     meat: 85,
   },
   {
     id: 'weekly-cards',
     period: 'weekly',
     title: 'Butcher-Paper Riot',
-    description: 'Play 24 cards in eligible matches.',
+    description: 'Play 20 cards in eligible matches.',
     metric: 'plays',
-    target: 24,
+    target: 20,
     meat: 110,
+  },
+  {
+    id: 'weekly-battles',
+    period: 'weekly',
+    title: 'Overtime at the Pit',
+    description: 'Finish 20 eligible matches.',
+    metric: 'battles',
+    target: 20,
+    meat: 100,
   },
 ]
 const RARE_IDS = new Set([
@@ -381,6 +518,7 @@ function window(date: Date, period: ChallengePeriod): ChallengeWindow {
     factionWins: 0,
     allianceWins: 0,
     creatures: 0,
+    levelThreePlays: 0,
     plays: 0,
     crews: [],
     paidBattles: 0,
@@ -388,7 +526,15 @@ function window(date: Date, period: ChallengePeriod): ChallengeWindow {
   }
 }
 function newEvergreen(): EvergreenLedger {
-  return { crewWins: [], boutWins: [], topLevel: 0, claimed: [] }
+  return {
+    crewWins: [],
+    boutWins: [],
+    topLevel: 0,
+    towerFights: 0,
+    towerWins: 0,
+    campaignRivals: {},
+    claimed: [],
+  }
 }
 export function newProgression(now = new Date()): Progression {
   return {
@@ -448,12 +594,16 @@ const METRIC_UNITS: Record<
   factionWins: ['FACTION WIN', 'FACTION WINS'],
   allianceWins: ['ALLIANCE WIN', 'ALLIANCE WINS'],
   creatures: ['CREATURE', 'CREATURES'],
+  levelThreePlays: ['LEVEL 3 PLAY', 'LEVEL 3 PLAYS'],
   plays: ['CARD PLAYED', 'CARDS PLAYED'],
   crews: ['CREW', 'DIFFERENT CREWS'],
   fights: ['FIGHT', 'FIGHTS'],
   crewWins: ['WINNING CREW', 'WINNING CREWS'],
   rivalWins: ['RIVAL WIN', 'RIVAL WINS'],
   towerWins: ['TOWER WIN', 'TOWER WINS'],
+  towerFights: ['TOWER FIGHT', 'TOWER FIGHTS'],
+  campaignChapters: ['CHAPTER WON', 'CHAPTERS WON'],
+  owned: ['UNIQUE CARD', 'UNIQUE CARDS'],
   topLevel: ['LEVEL', 'TOP LEVEL'],
   unlocked: ['CARD UNLOCKED', 'CARDS UNLOCKED'],
 }
@@ -481,17 +631,19 @@ export function currentChallenges(progress: Progression, now = new Date()) {
   return CHALLENGES.map((c) => {
     const win = fresh[c.period]
     const value = challengeValue(win, c.metric)
+    const claimed = win.claimed.includes(c.id)
     return {
       ...c,
-      value,
-      ready: value >= c.target && !win.claimed.includes(c.id),
-      claimed: win.claimed.includes(c.id),
+      value: claimed ? c.target : Math.min(value, c.target),
+      ready: value >= c.target && !claimed,
+      claimed,
     }
   })
 }
 export function evergreenValue(
   progress: Progression,
   metric: EvergreenMetric,
+  team?: TeamId,
 ): number {
   const ever = progress.evergreen
   switch (metric) {
@@ -504,7 +656,13 @@ export function evergreenValue(
     case 'rivalWins':
       return Number(ever.boutWins.includes('rival'))
     case 'towerWins':
-      return Number(ever.boutWins.includes('tower'))
+      return ever.towerWins
+    case 'towerFights':
+      return ever.towerFights
+    case 'campaignChapters':
+      return team ? (ever.campaignRivals[team]?.length ?? 0) : 0
+    case 'owned':
+      return new Set(progress.cards).size
     case 'topLevel':
       return ever.topLevel
     case 'unlocked':
@@ -513,7 +671,7 @@ export function evergreenValue(
 }
 export function currentEvergreen(progress: Progression) {
   return EVERGREEN_MISSIONS.map((m) => {
-    const value = evergreenValue(progress, m.metric)
+    const value = evergreenValue(progress, m.metric, m.team)
     const claimed = progress.evergreen.claimed.includes(m.id)
     return {
       ...m,
@@ -553,6 +711,9 @@ export interface BattleOutcome {
   bout?: string
   /** The highest level any of the player's cards reached in the fight. */
   topLevel?: number
+  /** Actual plays made at level 3, not cards that merely reached that level. */
+  levelThreePlays?: number
+  foeId?: TeamId
 }
 export function awardBattle(
   original: Progression,
@@ -583,7 +744,7 @@ export function recordChallengeBattle(
   win: ChallengeWindow,
   outcome: Pick<
     BattleOutcome,
-    'victor' | 'mode' | 'format' | 'teamId' | 'plays'
+    'victor' | 'mode' | 'format' | 'teamId' | 'plays' | 'levelThreePlays'
   >,
   paid = false,
 ): ChallengeWindow {
@@ -604,11 +765,60 @@ export function recordChallengeBattle(
     allianceWins:
       win.allianceWins + Number(victory && outcome.format === 'alliance'),
     creatures: win.creatures + creatures,
+    levelThreePlays: win.levelThreePlays + (outcome.levelThreePlays ?? 0),
     plays: win.plays + outcome.plays.length,
     crews: win.crews.includes(outcome.teamId)
       ? win.crews
       : [...win.crews, outcome.teamId],
     paidBattles: win.paidBattles + Number(paid),
+  }
+}
+
+function addCampaignRival(
+  rivals: EvergreenLedger['campaignRivals'],
+  team: string,
+  foe?: string,
+): EvergreenLedger['campaignRivals'] {
+  const crew = TEAMS.find((candidate) => candidate.id === team)?.id
+  if (!crew) return rivals
+  const opponent = FACTION_CAMPAIGNS[crew].chapters.find(
+    (chapter) => chapter.foe === foe,
+  )?.foe
+  const won = rivals[crew] ?? []
+  if (!opponent || won.includes(opponent)) return rivals
+  return { ...rivals, [crew]: [...won, opponent] }
+}
+
+/** Recover permanent Journey/Tower milestones from server-settled matches. */
+export function mergeVerifiedBouts(
+  progress: Progression,
+  history: readonly {
+    mode: string
+    teamId: string
+    foeId: string
+    result: string | null
+    count: number
+  }[],
+): Progression {
+  let campaignRivals = progress.evergreen.campaignRivals
+  let towerFights = 0
+  let towerWins = 0
+  for (const row of history) {
+    if (row.mode === 'clash-tower') {
+      towerFights += row.count
+      if (row.result === 'player') towerWins += row.count
+    }
+    if (row.mode === 'clash-campaign' && row.result === 'player')
+      campaignRivals = addCampaignRival(campaignRivals, row.teamId, row.foeId)
+  }
+  return {
+    ...progress,
+    evergreen: {
+      ...progress.evergreen,
+      campaignRivals,
+      towerFights: Math.max(progress.evergreen.towerFights, towerFights),
+      towerWins: Math.max(progress.evergreen.towerWins, towerWins),
+    },
   }
 }
 
@@ -633,6 +843,12 @@ export function awardOutcome(
   const bout = EVERGREEN_BOUTS.find((kind) => kind === outcome.bout)
   const evergreen: EvergreenLedger = {
     ...ever,
+    towerFights: ever.towerFights + Number(bout === 'tower'),
+    towerWins: ever.towerWins + Number(victory && bout === 'tower'),
+    campaignRivals:
+      victory && bout === 'campaign'
+        ? addCampaignRival(ever.campaignRivals, outcome.teamId, outcome.foeId)
+        : ever.campaignRivals,
     crewWins:
       victory && !ever.crewWins.includes(outcome.teamId)
         ? [...ever.crewWins, outcome.teamId]
@@ -694,7 +910,7 @@ export function claimEvergreen(
   const state = refreshPeriods(original, now)
   if (
     state.evergreen.claimed.includes(id) ||
-    evergreenValue(state, m.metric) < m.target
+    evergreenValue(state, m.metric, m.team) < m.target
   )
     return state
   return {
@@ -717,7 +933,25 @@ function restoreEvergreen(raw: unknown): EvergreenLedger {
     Array.isArray(value)
       ? [...new Set(value.filter((v): v is string => typeof v === 'string'))]
       : []
+  const campaignRivals: EvergreenLedger['campaignRivals'] = {}
+  const rawRivals = e.campaignRivals
+  if (rawRivals && typeof rawRivals === 'object' && !Array.isArray(rawRivals)) {
+    const entries = rawRivals as Record<string, unknown>
+    for (const team of TEAMS) {
+      const valid = list(entries[team.id]).filter((id): id is TeamId =>
+        FACTION_CAMPAIGNS[team.id].chapters.some((chapter) => chapter.foe === id),
+      )
+      if (valid.length) campaignRivals[team.id] = valid
+    }
+  }
+  const towerWins = Math.max(
+    Number(list(e.boutWins).includes('tower')),
+    wholeCount(e.towerWins) ?? 0,
+  )
   return {
+    campaignRivals,
+    towerWins,
+    towerFights: Math.max(towerWins, wholeCount(e.towerFights) ?? 0),
     crewWins: list(e.crewWins).filter((id): id is TeamId =>
       TEAMS.some((t) => t.id === id),
     ),
@@ -904,6 +1138,7 @@ export function restoreProgression(
       factionWins: n(w.factionWins),
       allianceWins: n(w.allianceWins),
       creatures: n(w.creatures),
+      levelThreePlays: n(w.levelThreePlays),
       plays: n(w.plays),
       paidBattles: n(w.paidBattles),
       crews: w.crews.filter((id) => TEAMS.some((t) => t.id === id)),

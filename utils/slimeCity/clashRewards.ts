@@ -209,6 +209,8 @@ export function clashOutcome(
     mode: 'clash',
     format: s.allies?.player ? 'alliance' : 'solo',
     teamId: s.teams.player,
+    foeId: s.teams.enemy,
+    levelThreePlays: s.levelThreePlays?.player ?? 0,
     plays: s.commands
       .filter(
         (c): c is Extract<ClashCommand, { t: 'play' }> =>

@@ -607,14 +607,17 @@ jobs:
       - name: Monstrique Chapter Four, Silver Bite clue routes, editions and saves
         run: npx tsx utils/scripts/verifyMonstriqueChapter4.test.ts
 
+      - name: Monstrique Chapter Five, Six Decades of Screams clue routes, editions and saves
+        run: npx tsx utils/scripts/verifyMonstriqueChapter5.test.ts
+
+      - name: Monstrique Chapter Six, Last Call Again fair play, five endings, editions and saves
+        run: npx tsx utils/scripts/verifyMonstriqueChapter6.test.ts
+
       - name: Monstrique notebook comparisons, Norb deductions and ghost topics
         run: npx tsx utils/scripts/verifyMonstriqueDepth.test.ts
 
       - name: Monstrique opening access, ice and knife routes and refused early filing
         run: npx tsx utils/scripts/verifyMonstriqueOpening.test.ts
-
-      - name: Monstrique no fail states, swept across both chapters and editions
-        run: npx tsx utils/scripts/verifyMonstriqueNoFail.test.ts
 
       - name: Monstrique opt-in romances, romance-off parity, banter and idol arcs
         run: npx tsx utils/scripts/verifyMonstriqueRomance.test.ts
@@ -1472,6 +1475,11 @@ jobs:
           npx tsx utils/scripts/verifyPopulationCasting.ts
           npx tsx utils/scripts/verifyReactionTargetCoverage.ts
 
+      # Moved from shard 1 with Chapter Five: the sweep now covers five
+      # chapters and shard 1 was at its time limit.
+      - name: Monstrique no fail states, swept across all six chapters and both editions
+        run: npx tsx utils/scripts/verifyMonstriqueNoFail.test.ts
+
   contract_4:
     name: Contract shard 4/4
     runs-on: ubuntu-latest
@@ -1516,6 +1524,11 @@ jobs:
 
       - name: Save the Plumber permanent collection and ending ledger
         run: npx tsx utils/scripts/verifySavePlumberCollection.test.ts
+
+      # Graph-searched two routes per required key across all six chapters;
+      # shard 3 already carries the no-fail sweep.
+      - name: Monstrique cross-chapter fair play, spoilers, witnesses and accusations
+        run: npx tsx utils/scripts/verifyMonstriqueFairPlay.test.ts
 
       - name: Front door link previews, sign-in titles and hub routes
         run: |

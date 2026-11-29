@@ -870,6 +870,7 @@ import {
   GRACES,
   HOTEL_ROOMS,
   ITEMS,
+  OFF_KIT_ENDING_TITLES,
   TOPICS,
   missingFacts,
   filingOpen,
@@ -924,6 +925,8 @@ import { ENDING_ROUTE_NOTES } from '~/utils/monstressConvention/runHistory'
 import { CHAPTER_TWO_OPENERS } from '~/utils/monstressConvention/chapterTwo'
 import { CHAPTER_THREE_OPENERS } from '~/utils/monstressConvention/chapterThree'
 import { CHAPTER_FOUR_OPENERS } from '~/utils/monstressConvention/chapterFour'
+import { CHAPTER_FIVE_OPENERS } from '~/utils/monstressConvention/chapterFive'
+import { CHAPTER_SIX_OPENERS } from '~/utils/monstressConvention/chapterSix'
 import { useMonstriqueSoundStore } from '~/stores/monstriqueSoundStore'
 import { usePlaybookKitStore } from '~/stores/playbookKitStore'
 import { monstriqueCuesFor, monstriqueMoodFor } from '~/utils/monstrique/sound'
@@ -966,7 +969,14 @@ const reachedEnding = computed(() =>
     (ending) => ending.id === story.value.state.ending,
   ),
 )
-const endingTitle = computed(() => reachedEnding.value?.title ?? 'Case Closed')
+const endingTitle = computed(
+  () =>
+    reachedEnding.value?.title ??
+    (story.value.state.ending
+      ? OFF_KIT_ENDING_TITLES[story.value.state.ending]
+      : undefined) ??
+    'Case Closed',
+)
 const endingRoute = computed(() =>
   story.value.state.ending ? ENDING_ROUTE_NOTES[story.value.state.ending] : '',
 )
@@ -975,6 +985,8 @@ const CHAPTER_LABELS = {
   2: 'CHAPTER TWO · BEACH HEX',
   3: 'CHAPTER THREE · BRINE BOTTOMS',
   4: 'CHAPTER FOUR · SILVER BITE',
+  5: 'CHAPTER FIVE · SIX DECADES OF SCREAMS',
+  6: 'CHAPTER SIX · LAST CALL AGAIN',
 } as const
 const chapterLabel = computed(
   () => CHAPTER_LABELS[chapterOf(story.value.state)],
@@ -983,6 +995,9 @@ const canContinue = computed(() => {
   const { ending } = story.value.state
   if (!ending) return false
   const chapter = chapterOf(story.value.state)
+  if (chapter === 6) return false
+  if (chapter === 5) return CHAPTER_SIX_OPENERS.includes(ending)
+  if (chapter === 4) return CHAPTER_FIVE_OPENERS.includes(ending)
   if (chapter === 3) return CHAPTER_FOUR_OPENERS.includes(ending)
   return chapter === 1
     ? CHAPTER_TWO_OPENERS.includes(ending)
@@ -992,7 +1007,9 @@ const CONTINUE_LABELS = {
   1: 'CHAPTER TWO: BEACH HEX',
   2: 'CHAPTER THREE: BRINE BOTTOMS',
   3: 'CHAPTER FOUR: SILVER BITE',
-  4: 'CHAPTER FOUR IS FILED',
+  4: 'CHAPTER FIVE: SIX DECADES OF SCREAMS',
+  5: 'CHAPTER SIX: LAST CALL AGAIN',
+  6: 'THE CASE IS CLOSED',
 } as const
 const continueLabel = computed(
   () => CONTINUE_LABELS[chapterOf(story.value.state)],

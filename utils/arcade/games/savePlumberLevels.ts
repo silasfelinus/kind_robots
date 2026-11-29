@@ -52,6 +52,11 @@ export type MazeRoom = {
   /** First column of a 24-tile room, with two doors and a central arrival. */
   col: number
   drip: 'left' | 'right'
+  /**
+   * Room-relative columns where the drips reverse. Each line flips the
+   * direction once per visit, the first time she crosses it.
+   */
+  flips?: readonly number[]
 }
 
 export type WildwaterDef = {
@@ -1296,15 +1301,25 @@ export function hushDestination(
   rooms: readonly MazeRoom[],
   room: number,
   side: 'left' | 'right',
+  drip: 'left' | 'right' = rooms[room]!.drip,
 ): number | 'normal' {
-  if (side !== rooms[room]!.drip) return Math.max(0, room - 1)
+  if (side !== drip) return Math.max(0, room - 1)
   return room + 1 === rooms.length ? 'normal' : room + 1
+}
+
+/** The drips' direction after she has crossed `crossed` of a room's flip lines. */
+export function hushDrip(room: MazeRoom, crossed: number): 'left' | 'right' {
+  if (crossed % 2 === 0) return room.drip
+  return room.drip === 'left' ? 'right' : 'left'
 }
 
 const DRIP_ROOMS: readonly MazeRoom[] = [
   { name: 'Entrance Hall', col: 0, drip: 'right' },
   { name: 'Music Room', col: 24, drip: 'left' },
   { name: 'Attic Passage', col: 48, drip: 'right' },
+  // The test: rushing right flips the drips left; turning back flips them
+  // right again, so she must read the ceiling at the door, not on arrival.
+  { name: 'Final Hallway', col: 96, drip: 'right', flips: [15, 8] },
 ]
 
 /** The looping parlour with its attic secret and sealed cellar. */
@@ -1329,7 +1344,7 @@ export const DRIP_PARLOUR: StageDef = {
     shades: [81, 88],
   },
   rows: Array.from({ length: 24 }, (_, row) => {
-    const line: string[] = Array.from({ length: 96 }, (_, col) => {
+    const line: string[] = Array.from({ length: 120 }, (_, col) => {
       if (row >= HUSH_FLOOR_ROW || row === 7) return 'B'
       if (
         row >= 8 &&

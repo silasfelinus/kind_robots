@@ -98,6 +98,12 @@ assert.deepEqual(MONSTRIQUE_ENDINGS, [
   'five-knives',
   'real-laguna',
   'on-camera',
+  'little-miss-nobody',
+  'last-call',
+  'miss-somebody',
+  'miss-scapegoat',
+  'headline-too-early',
+  'ten-percent',
 ])
 assert.ok(!catalog.has('monstress-convention-ending-reckless'), 'retired')
 const lead = with_({ ending: 'lead-earned' })

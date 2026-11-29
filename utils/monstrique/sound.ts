@@ -27,7 +27,16 @@ const MANSION_ROOMS: readonly RoomId[] = [
   'mansion-parlour',
   'mansion-screening',
   'mansion-vanity',
+  'mansion-crypt',
 ]
+const CONVENTION_ROOMS: readonly RoomId[] = [
+  'convention-center',
+  'exhibit-hall',
+  'next-stage',
+  'hex-giggles',
+  'hex-giggles-back',
+]
+const SEWER_ROOMS: readonly RoomId[] = ['sewer-tunnel', 'sewer-dressing-room']
 
 export type MonstriqueMood =
   | 'title'
@@ -42,6 +51,8 @@ export type MonstriqueMood =
   | 'crypt'
   | 'couture'
   | 'mansion'
+  | 'dive'
+  | 'sewer'
 
 export type MonstriqueCue =
   | 'evidence'
@@ -106,7 +117,9 @@ export function monstriqueMoodFor(
   if (state.ending) return 'ending-lead'
   if (state.room === 'odette-room') return 'crime'
   if (state.room === 'city-map') return 'city'
-  if (state.room === 'convention-center') return 'convention'
+  if (CONVENTION_ROOMS.includes(state.room)) return 'convention'
+  if (state.room === 'pack-dive-bar') return 'dive'
+  if (SEWER_ROOMS.includes(state.room)) return 'sewer'
   if (BEACH_ROOMS.includes(state.room)) return 'beach'
   if (LAB_ROOMS.includes(state.room)) return 'lab'
   if (BAYOU_ROOMS.includes(state.room)) return 'bayou'
@@ -364,6 +377,40 @@ export const MONSTRIQUE_THEMES: Record<MonstriqueMood, MonstriqueTheme> = {
     padWave: 'sine',
     energy: 0.4,
     rain: 0.1,
+    brushes: true,
+  },
+  // The Kennel: a fast, scrappy pop-punk shuffle in a basement.
+  dive: {
+    bpm: 148,
+    chords: [
+      [52, 56, 59],
+      [57, 61, 64],
+      [59, 63, 66],
+      [57, 61, 64],
+    ],
+    lead: [76, 76, R, 74, 76, R, 79, R, 76, R, 74, 71, R, 69, 71, R],
+    bass: [40, 40, 40, 40, 45, 45, 45, 45, 47, 47, 47, 47, 45, 45, 45, 45],
+    leadWave: 'sawtooth',
+    padWave: 'square',
+    energy: 0.8,
+    rain: 0,
+    brushes: false,
+  },
+  // Under the motel: a dripping old-Hollywood torch song in a drain.
+  sewer: {
+    bpm: 66,
+    chords: [
+      [53, 56, 60],
+      [49, 53, 56],
+      [51, 55, 58],
+      [48, 52, 55],
+    ],
+    lead: [72, R, R, 75, 77, R, 75, R, 72, R, 70, R, 68, R, R, R],
+    bass: [41, R, R, R, 37, R, R, R, 39, R, R, R, 36, R, R, R],
+    leadWave: 'triangle',
+    padWave: 'sine',
+    energy: 0.3,
+    rain: 0.3,
     brushes: true,
   },
 }

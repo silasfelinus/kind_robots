@@ -223,6 +223,52 @@ export const BANTER: readonly Banter[] = [
     flirty:
       'Iris: Water’s warm, boss. Room for one more. Norb: There is room for one more because everyone who has been in there has partially dissolved.',
   },
+  {
+    id: 'banter-lanyard',
+    room: 'exhibit-hall',
+    line: 'Iris: Sixty years of Monstrique under one roof, boss. Norb: Sixty years of Monstrique under one roof and one ventilation system, Iris. I am breathing through the lanyard.',
+  },
+  {
+    id: 'banter-mime',
+    room: 'next-stage',
+    line: 'Iris: She’s miming to somebody else’s voice. Norb: Half this city is, Iris. She is merely honest about the equipment.',
+  },
+  {
+    id: 'banter-sticky',
+    room: 'pack-dive-bar',
+    line: 'Iris: You’re standing on a napkin. Norb: I am standing on four napkins, Iris, in a cross-hatch. It is the only engineering this bar has ever seen.',
+    flirty:
+      'Iris: Slow song, boss. Dance with me. Norb: I would sooner dance with the floor, Iris, and I have seen the floor.',
+  },
+  {
+    id: 'banter-drain',
+    room: 'sewer-tunnel',
+    line: 'Norb: I want it on the record that I came down the ladder last and touched nothing but my own sleeves. Iris: Noted, boss. Norb: In ink, Iris.',
+  },
+  {
+    id: 'banter-encore',
+    room: 'sewer-dressing-room',
+    line: 'Iris: She’s been performing to an empty chair for sixty years. Norb: So have I, Iris. Mine is called a comments section.',
+    flirty:
+      'Iris: Candlelight, a spotlight and a gramophone. Romantic, boss. Norb: It is a sewer, Iris, with a lighting budget.',
+  },
+  {
+    id: 'banter-whoopee',
+    room: 'hex-giggles',
+    line: 'Iris: Whoopee cushion, boss? Norb: I have stood very still on that square of linoleum for four minutes, Iris, because I can hear three of them breathing.',
+  },
+  {
+    id: 'banter-beads',
+    room: 'hex-giggles-back',
+    line: 'Norb: Every bead in that curtain has been touched by every customer since 1971. I came through it backwards with my eyes shut. Iris: You walked into the sewing machine. Norb: Sterilely.',
+    flirty:
+      'Iris: Cosy back here, boss. Just us and a wig. Norb: And a telephone that has heard everything ever said in this city, Iris. Behave accordingly.',
+  },
+  {
+    id: 'banter-crypt',
+    room: 'mansion-crypt',
+    line: 'Iris: You okay down here, boss? Norb: It is a cellar full of earth, candles and a woman who sleeps in a box, Iris. It is the cleanest room we have been in all week.',
+  },
 ]
 
 /** Chapter One's banter: hearing all of it is the rebuff gag's alternate. */
@@ -380,6 +426,37 @@ export const FRIENDSHIPS: readonly Friendship[] = [
     line: 'The Countess pins the photograph to the very middle of her corkboard, among forty years of empty chairs, and spends a whole minute just looking at it. The Countess: Do you know, darling, I have a perfectly sweet face. Nobody ever told me. They were all too frightened. You weren’t.',
     again:
       'The Countess: Once is a friendship, darling. Twice is a fan club, and I have one of those.',
+  },
+  {
+    flag: 'friend-siobhan',
+    target: 'siobhan',
+    name: 'Siobhan MacRae',
+    ready: (state) => level(state, 'siobhan') >= 1,
+    notYet:
+      'Siobhan: Pals? Aye, maybe, hen. Once I’ve got something of my own to play you.',
+    line: 'Siobhan teaches Iris the chords to the Pack’s first single on the battered guitar, three of them, all wrong in the right way. They play it twice to an empty bar. Norb taps one gloved finger on his napkin, exactly on the beat.',
+    again: 'Siobhan: Lesson two’s Thursday, hen. Bring plasters.',
+  },
+  {
+    flag: 'friend-nyx',
+    target: 'nyx',
+    name: 'Nyx Sable',
+    ready: (state) => level(state, 'nyx') >= 1,
+    notYet:
+      'Nyx: Friends? I don’t have friends, darling. I have a rehearsal schedule. Give me a reason to make room in it.',
+    line: 'Nyx walks Iris through the second-chorus choreography, eight counts, slowly, until Iris hits every mark. Nyx: Good. Now miss the last one. On purpose. That’s where the fun is. I learned that from somebody.',
+    again: 'Nyx: Eight counts a night, darling. More is showing off.',
+  },
+  {
+    flag: 'friend-albina',
+    target: 'albina',
+    name: 'Albina “Allie Gator”',
+    ready: (state) => level(state, 'albina') >= 1,
+    notYet:
+      'Albina: Friends, darling? A star has an audience. Show me you are an audience first.',
+    line: 'Albina teaches Iris how to take a bow: the hand, the sweep, the drop, the pause just long enough to make them wonder. They take it together to the gramophone’s applause. Norb, in the doorway, bows from the neck, once, and will deny it.',
+    again:
+      'Albina: One bow a night, darling. Two is an encore, and an encore must be earned.',
   },
 ]
 
@@ -656,6 +733,56 @@ export const ROMANCE_ARCS: readonly RomanceArc[] = [
     resume: 'The Countess: You came back, darling. They always do. ',
     waiting: 'The Countess: I asked you something, darling. Yes or no.',
   },
+  {
+    target: 'siobhan',
+    name: 'Siobhan MacRae',
+    ghost: false,
+    beats: [
+      {
+        id: 'kennel-encore',
+        title: 'After Closing at the Kennel',
+        keepsake: 'romance-kennel-encore',
+        ready: (state) => level(state, 'siobhan') >= 1,
+        notYet: () =>
+          'Siobhan: You’re a cheeky one, hen, I like that. But I’ve no got my voice back yet. Ask me when I’m singing for myself.',
+        offer:
+          'Siobhan: Bar shuts at four. Stay after? Just you, me, the amp and one song I’ve never played for anybody. You can say no, hen. I’ll still play it.',
+        yesLabel: 'Stay after closing',
+        yes: 'The bartender flips the sign and leaves them the keys. Siobhan plays the song she never played for anybody, sitting on the edge of the little stage, and Iris sits close enough to feel the amp hum. The last chord rings out. So does the disco ball’s last working light. Outside on the steps, Norb has been holding the door shut for an hour so nobody else would walk in.',
+        no: 'Iris: Not tonight. Siobhan: Then come back for the matinee, hen. I play it better sober anyway.',
+      },
+    ],
+    after:
+      'Siobhan: Again? Hen, I’ve only got the one song I’ve never played anybody.',
+    backOff:
+      'Iris: Friends, Siobhan? Siobhan: Pals, hen. The best kind. The kind that brings plasters.',
+    resume: 'Siobhan: Back for more, hen? ',
+    waiting: 'Siobhan: Well? Stay or go, hen. Either’s braw.',
+  },
+  {
+    target: 'nyx',
+    name: 'Nyx Sable',
+    ghost: false,
+    beats: [
+      {
+        id: 'panther-waltz',
+        title: 'The Waltz Nobody Could Follow',
+        keepsake: 'romance-panther-waltz',
+        ready: (state) => level(state, 'nyx') >= 1,
+        notYet: () =>
+          'Nyx: Precision, darling. You flirt like you dance: eagerly, and a little early. Earn the next count.',
+        offer:
+          'Nyx: I choreographed a waltz in 2017 that nobody could follow. Siobhan tried once and stood on my tail. Would you like to try? Yes or no, darling. Both are steps.',
+        yesLabel: 'Take her hand',
+        yes: 'Nyx leads. Iris follows badly, then less badly, then not badly at all, round and round the sticky floor while the jukebox plays a slow song it has no right to play. On the last turn Nyx’s tail curls round Iris’s ankle, deliberately. Across the bar, Siobhan pretends not to watch, and Norb stands on his four napkins like a man guarding a border.',
+        no: 'Iris: Not tonight. Nyx: Then watch. Watching is half of choreography.',
+      },
+    ],
+    after: 'Nyx: Once is a waltz, darling. Twice is a rehearsal.',
+    backOff: 'Iris: Friends? Nyx: Colleagues. It’s warmer than it sounds.',
+    resume: 'Nyx: Back on the count, darling? ',
+    waiting: 'Nyx: Yes or no, darling. The jukebox is waiting.',
+  },
 ]
 
 export function romanceArcFor(target: string): RomanceArc | null {
@@ -926,6 +1053,68 @@ export const IDOL_ARCS: readonly IdolArc[] = [
         text: 'A scoop of motel ice and, for one whole night, elbows.',
         hint: 'Chapter Four. Something cold might help.',
         earned: (state) => state.flags.includes('blobzo-solid'),
+      },
+    ],
+  },
+  {
+    id: 'siobhan',
+    name: 'Siobhan MacRae',
+    era: 'Blood Moon, 2017 · dropped from Six Decades of Screams, 2024',
+    cards: [
+      {
+        id: 'idol-siobhan-then',
+        stage: 'Then',
+        title: 'Promoted from the Pack, 2017',
+        text: 'A wolf girl in tartan, the loudest voice on Blood Moon and the only one who sang it live.',
+        hint: 'Chapter Five. Meet her at the Kennel.',
+        earned: (state) => state.flags.includes('siobhan-met'),
+      },
+      {
+        id: 'idol-siobhan-credit',
+        stage: 'Credit due',
+        title: 'Do Not Credit',
+        text: 'Dropped in March, sold in June: a collector card in the deluxe box and a reel on a sound desk with her voice and someone else’s face.',
+        hint: 'Chapter Five. Photograph the deluxe box’s small print.',
+        earned: (state) => state.evidence.includes('deluxe-insert'),
+      },
+      {
+        id: 'idol-siobhan-now',
+        stage: 'Now',
+        title: 'A Voice in a Biscuit Tin',
+        text: 'The Pack’s master reel, back with the woman singing on it.',
+        hint: 'Chapter Five. Something on the NEXT sound desk belongs to her.',
+        earned: (state) => state.flags.includes('masters-returned'),
+      },
+    ],
+  },
+  {
+    id: 'albina',
+    name: 'Albina “Allie Gator”',
+    era: 'The 1963 roadshow · painted out before Beach Hex, 1964',
+    cards: [
+      {
+        id: 'idol-albina-then',
+        stage: 'Then',
+        title: 'Second on the Bill, 1963',
+        text: 'Forty cities by Greyhound, a high note like a drainpipe Judy Garland, and a sponsor in Toledo who wanted someone more photogenic.',
+        hint: 'Chapter Five. Find the voice under the motel.',
+        earned: (state) => state.flags.includes('albina-met'),
+      },
+      {
+        id: 'idol-albina-credit',
+        stage: 'Credit due',
+        title: 'Back on the Timeline',
+        text: 'A grey panel at the convention, a printed program taped over it, and somebody in the crowd whose mother saw her in Toledo.',
+        hint: 'Chapter Five. The timeline needs its first year back.',
+        earned: (state) => state.flags.includes('billing-1963'),
+      },
+      {
+        id: 'idol-albina-now',
+        stage: 'Now',
+        title: 'Every Side Her Good Side',
+        text: 'Her first portrait since 1963, in her own spotlight, snout up a quarter inch.',
+        hint: 'Chapter Five. Take her portrait in her light.',
+        earned: (state) => state.flags.includes('albina-portrait'),
       },
     ],
   },

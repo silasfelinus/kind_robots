@@ -7,15 +7,17 @@
  * spent once everyone who can answer it has.
  *
  * Deductions are unscored, so Chapter One keeps its 205, Chapter Two its 64,
- * Chapter Three its 74 and Chapter Four its 94. Every line here is written
- * for both editions and never names the
- * killer. Like chapterTwo.ts, this module has no runtime import from
+ * Chapter Three its 74, Chapter Four its 94, Chapter Five its 104 and
+ * Chapter Six its own. Every line here is written for both editions and never
+ * names the killer: the name lands only in the crypt, in chapterSix.ts. Like chapterTwo.ts, this module has no runtime import from
  * prologue.ts, so the engine can pull it in without an import cycle.
  */
 import type { CaseState } from './prologue'
 import { CHAPTER_TWO_EVIDENCE } from './chapterTwo'
 import { CHAPTER_THREE_EVIDENCE } from './chapterThree'
 import { CHAPTER_FOUR_EVIDENCE } from './chapterFour'
+import { CHAPTER_FIVE_EVIDENCE } from './chapterFive'
+import { CHAPTER_SIX_EVIDENCE } from './chapterSix'
 
 export type DeductionKind = 'compare' | 'norb' | 'reactive'
 
@@ -175,6 +177,48 @@ export const CLUE_COMPARISONS: readonly ClueComparison[] = [
     label: 'Nobody came up, and yet the ice did',
     clues: ['tub-statement', 'ghost-violet'],
     line: 'Iris: Violet swears the door never opened. The hot tub swears nobody climbed the stairs. Norb: Two witnesses on the door and two on the stairs, and not one of them saw a soul come up. And yet the ice arrived. Write that down, Iris, and do not draw anything next to it.',
+  },
+  {
+    id: 'two-erasures-1963',
+    label: 'Painted out in 1964, painted out again this week',
+    clues: ['roadshow-program', 'painted-1963'],
+    line: 'Iris: A signed 1963 program with Allie Gator second on the bill, and a convention banner where 1963 was rolled over in grey this week. Norb: The first erasure took a roller, Iris. So did the latest. The franchise has had sixty years to find a better tool and has not looked.',
+  },
+  {
+    id: 'the-fifth-dent',
+    label: 'The shrine’s fifth dent and knife number five',
+    clues: ['hexblade-tally', 'shrine-photo'],
+    line: 'Iris: Five dents in Marta’s velvet, and Francesca signed knife number five out to the drummer. Norb: The velvet remembers a knife the sheet remembers a signature for. Two records of one object, Iris. I note it. I do not conclude it.',
+  },
+  {
+    id: 'bucket-and-smear',
+    label: 'The bucket left by the floor',
+    clues: ['hatch-bucket', 'ice-ring'],
+    line: 'Iris: A wet ring in 205 where the bucket stood, and the bucket itself at the bottom of a sewer ladder with tan greasepaint on the handle. Norb: It did not leave by the door, Iris. It went down the hatch. Who carried it is a separate question, and I intend to keep it separate.',
+  },
+  {
+    id: 'climbing-fog',
+    label: 'Fog that climbs',
+    clues: ['mist-photo', 'fog-test'],
+    line: 'Iris: Gavin’s frames show fog going up the stairs, and the joke shop’s fog lies down on the floor and refuses to climb a step. Norb: Then it was not fog, Iris. Something went up those stairs that only looked like weather.',
+  },
+  {
+    id: 'two-dents-one-hand',
+    label: 'A knife taken out of a hand',
+    clues: ['glove-slit', 'stairs-log'],
+    line: 'Iris: A slit across the palm of Marta’s glove, and Pip’s log with both her hands on the bucket at the second clank. Norb: She was holding the knife, Iris, and then she was not, and then she was on the stairs. Somebody else finished what she never started.',
+  },
+  {
+    id: 'the-laugh-and-the-chair',
+    label: 'An empty chair, a dead man laughing',
+    clues: ['tape-dubbed', 'alibi-tape'],
+    line: 'Iris: The tape that cleared her has Boris Grimsby laughing behind her voice, and Boris died in 2003. Norb: The armchair was empty because nobody was in it, Iris. Not because a vampire was.',
+  },
+  {
+    id: 'stake-for-a-party',
+    label: 'The fifth knife, bought back',
+    clues: ['auction-lot', 'hexblade-tally'],
+    line: 'Iris: Knife number five was signed out to the drummer in 1964, and Odette bought a numbered Hexblade at auction as a “stake” for her party. Norb: The drummer’s knife came home to Room 205 as a prop, Iris. Its owner came upstairs to take it back.',
   },
 ]
 
@@ -341,7 +385,7 @@ export const DEDUCTIONS: Record<
   {
     label: string
     kind: DeductionKind
-    chapter: 1 | 2 | 3 | 4
+    chapter: 1 | 2 | 3 | 4 | 5 | 6
     room?: string
   }
 > = {
@@ -351,13 +395,17 @@ export const DEDUCTIONS: Record<
       {
         label: comparison.label,
         kind: 'compare' as const,
-        chapter: comparison.clues.some((clue) => clue in CHAPTER_FOUR_EVIDENCE)
-          ? (4 as const)
-          : comparison.clues.some((clue) => clue in CHAPTER_THREE_EVIDENCE)
-            ? (3 as const)
-            : comparison.clues.some((clue) => clue in CHAPTER_TWO_EVIDENCE)
-              ? (2 as const)
-              : (1 as const),
+        chapter: comparison.clues.some((clue) => clue in CHAPTER_SIX_EVIDENCE)
+          ? (6 as const)
+          : comparison.clues.some((clue) => clue in CHAPTER_FIVE_EVIDENCE)
+            ? (5 as const)
+            : comparison.clues.some((clue) => clue in CHAPTER_FOUR_EVIDENCE)
+              ? (4 as const)
+              : comparison.clues.some((clue) => clue in CHAPTER_THREE_EVIDENCE)
+                ? (3 as const)
+                : comparison.clues.some((clue) => clue in CHAPTER_TWO_EVIDENCE)
+                  ? (2 as const)
+                  : (1 as const),
       },
     ]),
   ),
@@ -406,7 +454,13 @@ export function findComparison(
  * looking at its hotspot; the stage uses this to say he has a hunch.
  */
 export function norbHunch(state: CaseState): NorbDeduction | null {
-  if (state.chapter === 2 || state.chapter === 3 || state.chapter === 4)
+  if (
+    state.chapter === 2 ||
+    state.chapter === 3 ||
+    state.chapter === 4 ||
+    state.chapter === 5 ||
+    state.chapter === 6
+  )
     return null
   const deduction = NORB_DEDUCTIONS[state.room as ChapterOneRoomId]
   if (!deduction || deductionsOf(state).includes(deduction.id)) return null

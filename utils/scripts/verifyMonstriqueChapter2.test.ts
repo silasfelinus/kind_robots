@@ -790,7 +790,9 @@ assert.equal(roundTrip.ending, 'five-knives')
 assert.equal(chapterOf(restoreCase({ ...midway, chapter: 3 })!), 2)
 // So does a Chapter Four save without Chapters Two and Three filed.
 assert.equal(chapterOf(restoreCase({ ...midway, chapter: 4 })!), 2)
-assert.equal(restoreCase({ ...midway, chapter: 5 }), null)
+assert.equal(chapterOf(restoreCase({ ...midway, chapter: 5 })!), 2)
+assert.equal(chapterOf(restoreCase({ ...midway, chapter: 6 })!), 2)
+assert.equal(restoreCase({ ...midway, chapter: 7 }), null)
 assert.equal(restoreCase({ ...midway, filed: ['nope'] }), null)
 assert.equal(restoreCase({ ...midway, filed: 'lead-earned' }), null)
 

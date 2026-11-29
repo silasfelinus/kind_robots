@@ -12,6 +12,7 @@ import { readFileSync } from 'node:fs'
 import {
   CASE_ENDINGS,
   EVIDENCE,
+  KIT_ENDINGS,
   HOTEL_ROOMS,
   ITEMS,
   TOPICS,
@@ -152,8 +153,8 @@ for (const spec of [MONSTRESS_CONVENTION, MONSTRIQUE_GENERAL_SPEC]) {
       spec.id + ' ' + id,
     )
 }
-assert.deepEqual(MONSTRIQUE_ENDINGS.slice(-1), ['on-camera'])
-assert.deepEqual([...CASE_ENDINGS].slice(-1), [CHAPTER_FOUR_ENDING])
+assert.ok(MONSTRIQUE_ENDINGS.includes('on-camera'))
+assert.ok(KIT_ENDINGS.includes(CHAPTER_FOUR_ENDING))
 const catalog = new Set(
   achievementsForGame('monstress-convention').map((entry) => entry.code),
 )
@@ -935,7 +936,10 @@ assert.deepEqual(roundTrip, midway)
 assert.equal(roundTrip.chapter, 4)
 assert.deepEqual(roundTrip.filed, ['lead-earned', 'five-knives', 'real-laguna'])
 assert.equal(roundTrip.ending, 'on-camera')
-assert.equal(restoreCase({ ...midway, chapter: 5 }), null)
+// Chapter Five needs Chapter Four filed first, so this save stays in Four.
+assert.equal(chapterOf(restoreCase({ ...midway, chapter: 5 })!), 4)
+assert.equal(chapterOf(restoreCase({ ...midway, chapter: 6 })!), 4)
+assert.equal(restoreCase({ ...midway, chapter: 7 }), null)
 assert.equal(restoreCase({ ...midway, filed: ['nope'] }), null)
 // A hand-edited Chapter Four save without a filed Chapter Three falls back.
 const forged = restoreCase({

@@ -7,8 +7,8 @@
 // the general edition can earn every one.
 
 import {
-  CASE_ENDINGS,
   CHAPTER_ONE_ENDINGS,
+  KIT_ENDINGS,
   SCORE_TABLE,
   type CaseEnding,
   type CaseState,
@@ -24,6 +24,9 @@ const FLAG_ACHIEVEMENTS: ReadonlyArray<readonly [string, string]> = [
   ['reel-running', 'monstress-convention-midnight-matinee'],
   ['invoice-returned', 'monstress-convention-credit-due'],
   ['records-hosed', 'monstress-convention-hosed-gold'],
+  ['billing-1963', 'monstress-convention-second-on-the-bill'],
+  ['masters-returned', 'monstress-convention-do-not-credit'],
+  ['marta-cleared', 'monstress-convention-night-manager-cleared'],
 ]
 
 const EVIDENCE_ACHIEVEMENTS: ReadonlyArray<readonly [string, string]> = [
@@ -36,23 +39,37 @@ const EVIDENCE_ACHIEVEMENTS: ReadonlyArray<readonly [string, string]> = [
   ['lagoon-lass', 'monstress-convention-talent-share'],
   ['pawned-hexblade', 'monstress-convention-number-three'],
   ['no-shade', 'monstress-convention-no-shade'],
+  ['hexblade-tally', 'monstress-convention-five-knives-counted'],
+  ['nice-wig', 'monstress-convention-nice-wig'],
 ]
 
-const ENDING_ACHIEVEMENTS: Readonly<Record<CaseEnding, string>> = {
+/**
+ * One badge per filed ending. MONSTRIQUE runs past the thirty-badge main-game
+ * cap on a per-game allowance (gameAchievements.ts) so the finale's five
+ * endings each have one.
+ */
+const ENDING_ACHIEVEMENTS: Readonly<Partial<Record<CaseEnding, string>>> = {
   'lead-earned': 'monstress-convention-ending-lead',
   'fifth-hexblade': 'monstress-convention-ending-hexblade',
   'five-knives': 'monstress-convention-ending-five-knives',
   'real-laguna': 'monstress-convention-ending-real-laguna',
   'on-camera': 'monstress-convention-ending-on-camera',
+  'little-miss-nobody': 'monstress-convention-ending-little-miss-nobody',
+  'last-call': 'monstress-convention-ending-last-call',
+  'miss-somebody': 'monstress-convention-ending-somebody',
+  'miss-scapegoat': 'monstress-convention-ending-scapegoat',
+  'headline-too-early': 'monstress-convention-ending-too-early',
+  'ten-percent': 'monstress-convention-ending-ten-percent',
 }
 
 /**
  * Every ending, all of them filed stories: "Every Front Page" asks for all of
  * them (Chapter One's convention lead and full file, Chapter Two's five
- * knives, Chapter Three's real Laguna and Chapter Four's empty chair). "Both Sides of the Story" asks for
- * both Chapter One filings.
+ * knives, Chapter Three's real Laguna, Chapter Four's empty chair, Chapter
+ * Five's empty stool and the finale's five front pages), every ending the scrapbook lists. "Both Sides of the Story" asks for both Chapter
+ * One filings.
  */
-export const MONSTRIQUE_ENDINGS: CaseEnding[] = [...CASE_ENDINGS]
+export const MONSTRIQUE_ENDINGS: CaseEnding[] = [...KIT_ENDINGS]
 const chapterOneEnding = (ending: CaseEnding | null): boolean =>
   !!ending && CHAPTER_ONE_ENDINGS.includes(ending)
 
@@ -100,7 +117,8 @@ function earnedBy(state: CaseState): Set<string> {
   if (CHAPTER_ONE_BANTER.every((id) => state.flags.includes(id)))
     codes.add('monstress-convention-running-commentary')
   if (state.ending) {
-    codes.add(ENDING_ACHIEVEMENTS[state.ending])
+    const badge = ENDING_ACHIEVEMENTS[state.ending]
+    if (badge) codes.add(badge)
     if (
       chapterOneEnding(state.ending) &&
       generalCaseScore(state) >= GENERAL_MAX_SCORE

@@ -155,6 +155,48 @@
           </span>
         </button>
         <button
+          v-if="story.chapterFiveUnlocked"
+          type="button"
+          class="mx-choice"
+          data-testid="monstrexx-chapter-five"
+          @click="startChapterFive"
+        >
+          <span class="mx-choice-icon"
+            ><Icon name="kind-icon:map-pin" class="size-6"
+          /></span>
+          <span class="min-w-0 flex-1 text-left">
+            <strong>{{
+              confirmingChapterFive ? 'START OVER?' : 'CHAPTER FIVE'
+            }}</strong>
+            <small>{{
+              confirmingChapterFive
+                ? 'Press again to replace this save'
+                : 'Six Decades of Screams, from the convention lead'
+            }}</small>
+          </span>
+        </button>
+        <button
+          v-if="story.chapterSixUnlocked"
+          type="button"
+          class="mx-choice"
+          data-testid="monstrexx-chapter-six"
+          @click="startChapterSix"
+        >
+          <span class="mx-choice-icon"
+            ><Icon name="kind-icon:map-pin" class="size-6"
+          /></span>
+          <span class="min-w-0 flex-1 text-left">
+            <strong>{{
+              confirmingChapterSix ? 'START OVER?' : 'CHAPTER SIX'
+            }}</strong>
+            <small>{{
+              confirmingChapterSix
+                ? 'Press again to replace this save'
+                : 'Last Call Again, the finale, from the night manager’s gloves'
+            }}</small>
+          </span>
+        </button>
+        <button
           type="button"
           class="mx-choice"
           data-testid="monstrexx-settings"
@@ -639,7 +681,10 @@ import { useMonstriquePublicStore } from '~/stores/monstriquePublicStore'
 import { MONSTRIQUE_GENERAL_SPEC } from '~/utils/monstressConvention/edition'
 import { usePlaybookKitStore } from '~/stores/playbookKitStore'
 import { useMonstriqueSoundStore } from '~/stores/monstriqueSoundStore'
-import { HOTEL_ROOMS } from '~/utils/monstressConvention/prologue'
+import {
+  HOTEL_ROOMS,
+  OFF_KIT_ENDING_TITLES,
+} from '~/utils/monstressConvention/prologue'
 import { MONSTRESS_CONVENTION } from '~/utils/playbookKit/games/monstressConvention'
 import { achievementsForGame } from '~/utils/achievements/gameAchievements'
 import {
@@ -745,6 +790,8 @@ const confirming = ref(false)
 const confirmingChapter = ref(false)
 const confirmingChapterThree = ref(false)
 const confirmingChapterFour = ref(false)
+const confirmingChapterFive = ref(false)
+const confirmingChapterSix = ref(false)
 const confirmingErase = ref(false)
 const eraseFeedback = ref('')
 const scrapTab = ref<
@@ -778,7 +825,7 @@ function caseFile(run: CaseRun) {
   const date = new Date(run.finishedAt)
   return {
     run,
-    title: ending?.title ?? 'Case closed',
+    title: ending?.title ?? OFF_KIT_ENDING_TITLES[run.ending] ?? 'Case closed',
     art: ending?.art ?? { brief: '' },
     tone: ENDING_TONES[ending?.tone ?? 'secret'].tone,
     date: date.toLocaleDateString(undefined, {
@@ -832,6 +879,8 @@ function chooseContinue(): void {
   confirmingChapter.value = false
   confirmingChapterThree.value = false
   confirmingChapterFour.value = false
+  confirmingChapterFive.value = false
+  confirmingChapterSix.value = false
   if (story.value.hasSavedCase) emit('continue')
 }
 
@@ -839,6 +888,8 @@ function startChapterTwo(): void {
   confirming.value = false
   confirmingChapterThree.value = false
   confirmingChapterFour.value = false
+  confirmingChapterFive.value = false
+  confirmingChapterSix.value = false
   if (story.value.hasSavedCase && !confirmingChapter.value) {
     confirmingChapter.value = true
     return
@@ -852,6 +903,8 @@ function startChapterThree(): void {
   confirming.value = false
   confirmingChapter.value = false
   confirmingChapterFour.value = false
+  confirmingChapterFive.value = false
+  confirmingChapterSix.value = false
   if (story.value.hasSavedCase && !confirmingChapterThree.value) {
     confirmingChapterThree.value = true
     return
@@ -865,12 +918,44 @@ function startChapterFour(): void {
   confirming.value = false
   confirmingChapter.value = false
   confirmingChapterThree.value = false
+  confirmingChapterFive.value = false
+  confirmingChapterSix.value = false
   if (story.value.hasSavedCase && !confirmingChapterFour.value) {
     confirmingChapterFour.value = true
     return
   }
   confirmingChapterFour.value = false
   story.value.beginChapterFourCase()
+  emit('continue')
+}
+
+function startChapterFive(): void {
+  confirming.value = false
+  confirmingChapter.value = false
+  confirmingChapterThree.value = false
+  confirmingChapterFour.value = false
+  confirmingChapterSix.value = false
+  if (story.value.hasSavedCase && !confirmingChapterFive.value) {
+    confirmingChapterFive.value = true
+    return
+  }
+  confirmingChapterFive.value = false
+  story.value.beginChapterFiveCase()
+  emit('continue')
+}
+
+function startChapterSix(): void {
+  confirming.value = false
+  confirmingChapter.value = false
+  confirmingChapterThree.value = false
+  confirmingChapterFour.value = false
+  confirmingChapterFive.value = false
+  if (story.value.hasSavedCase && !confirmingChapterSix.value) {
+    confirmingChapterSix.value = true
+    return
+  }
+  confirmingChapterSix.value = false
+  story.value.beginChapterSixCase()
   emit('continue')
 }
 

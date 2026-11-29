@@ -324,13 +324,15 @@ export const ARCADE_GAMES: ArcadeGameMeta[] = [
     title: 'Ribbon Riders',
     riffsOn: 'Tron light cycles',
     blurb:
-      'Ride a light-bike that unrolls a glowing rainbow ribbon. Anyone who bumps into a ribbon or the wall is out of the round, so box the rival riders in before you bump into something yourself. Each round brings another rival, smarter steering, faster bikes and an arena wall that closes in.',
+      'Ride the Lantern Festival Circuit through four fairgrounds and the secret Rainbow Spool. Close loops to wrap rivals, skim ribbons to build chains, race glowbugs and Tag Lap arches, and face the Grand Marshals. Ride together with up to four local players, duel with custom rules, chase a personal-best ghost, or rank up in Midnight Marathon. Collect Golden Bows and three mastery medals per arena.',
     howTo: [
       'ARROWS  STEER',
       'A TURBO  B BRAKE',
       'DONT BUMP A RIBBON',
       'CLOSE A LOOP = WRAP',
       'RIDE CLOSE = CHAIN',
+      'MEDALS: WRAP, 10 WHISKERS, NO BRAKES',
+      'MARATHON = RANKED',
     ],
     width: 288,
     height: 312,

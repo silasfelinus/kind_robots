@@ -1011,7 +1011,9 @@ assert.deepEqual(roundTrip.filed, ['lead-earned', 'five-knives'])
 assert.equal(roundTrip.ending, 'real-laguna')
 // Chapter Four needs Chapter Three filed first, so this save stays in Three.
 assert.equal(chapterOf(restoreCase({ ...midway, chapter: 4 })!), 3)
-assert.equal(restoreCase({ ...midway, chapter: 5 }), null)
+assert.equal(chapterOf(restoreCase({ ...midway, chapter: 5 })!), 3)
+assert.equal(chapterOf(restoreCase({ ...midway, chapter: 6 })!), 3)
+assert.equal(restoreCase({ ...midway, chapter: 7 }), null)
 assert.equal(restoreCase({ ...midway, filed: ['nope'] }), null)
 
 // A hand-edited Chapter Three save without a filed Chapter Two falls back a

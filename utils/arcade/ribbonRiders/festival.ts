@@ -193,6 +193,37 @@ export function readTrialRecords(raw: unknown): TrialRecords {
   return records
 }
 
+export const MEDALS = [
+  { bit: 1, name: 'GIFT WRAPPER', hint: 'Wrap every rival; spare the Kid.' },
+  { bit: 2, name: 'CLOSE SHAVE', hint: 'Earn ten whiskers in one event.' },
+  { bit: 4, name: 'NO BRAKES', hint: 'Clear without braking.' },
+] as const
+export type ArenaMedals = Record<string, number>
+
+export function medalMask(
+  wrapped: boolean,
+  whiskers: number,
+  braked: boolean,
+): number {
+  return (wrapped ? 1 : 0) | (whiskers >= 10 ? 2 : 0) | (braked ? 0 : 4)
+}
+
+export function readArenaMedals(raw: unknown): ArenaMedals {
+  if (!raw || typeof raw !== 'object') return {}
+  const medals: ArenaMedals = {}
+  for (const arena of FAIRGROUNDS.flatMap((fair) => fair.arenas)) {
+    const mask = (raw as Record<string, unknown>)[arena.id]
+    if (
+      typeof mask === 'number' &&
+      Number.isInteger(mask) &&
+      mask > 0 &&
+      mask <= 7
+    )
+      medals[arena.id] = mask
+  }
+  return medals
+}
+
 export type FestivalSave = {
   v: 1
   /** The fairground to start (an index into FAIRGROUNDS). */
@@ -210,6 +241,7 @@ export type FestivalSave = {
   goldenBows?: string[]
   trueChampion?: boolean
   trials?: TrialRecords
+  medals?: ArenaMedals
 }
 
 const isCount = (v: unknown, max: number): v is number =>
@@ -246,10 +278,12 @@ export function readFestivalSave(raw: unknown): FestivalSave | null {
   const pattern = PATTERNS.includes(k.pattern as Pattern)
     ? (k.pattern as Pattern)
     : 'plain'
+  const medals = readArenaMedals(v.medals)
   const trials = readTrialRecords(v.trials)
   return {
     v: 1,
     ...(Object.keys(trials).length ? { trials } : {}),
+    ...(Object.keys(medals).length ? { medals } : {}),
     fair: v.fair,
     score: v.score,
     lives: v.lives,

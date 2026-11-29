@@ -325,6 +325,64 @@ export const WALK_AREAS: Record<RoomId, WalkArea> = {
     blocked: [{ x: 30, y: 70, w: 36, h: 10 }],
     entry: { x: 50, y: 94 },
   },
+  // Chapter Five walks on the vector set until round
+  // monstrique-ch5-six-decades-1 is painted; then refit floors, furniture
+  // and depth to each painting, as Chapters Two and Three did.
+  'exhibit-hall': {
+    floor: [{ x: 2, y: 66, w: 96, h: 32 }],
+    blocked: [{ x: 60, y: 66, w: 14, h: 8 }],
+    entry: { x: 50, y: 94 },
+    entries: {
+      'city-map': { x: 50, y: 94 },
+      'next-stage': { x: 92, y: 76 },
+    },
+  },
+  'next-stage': {
+    floor: [{ x: 2, y: 68, w: 96, h: 30 }],
+    blocked: [{ x: 6, y: 68, w: 18, h: 6 }],
+    entry: { x: 88, y: 92 },
+  },
+  'pack-dive-bar': {
+    floor: [{ x: 2, y: 68, w: 96, h: 30 }],
+    blocked: [{ x: 42, y: 68, w: 26, h: 8 }],
+    entry: { x: 50, y: 94 },
+  },
+  'sewer-tunnel': {
+    floor: [{ x: 2, y: 72, w: 96, h: 26 }],
+    blocked: [{ x: 14, y: 72, w: 10, h: 6 }],
+    entry: { x: 50, y: 94 },
+    entries: {
+      'city-map': { x: 50, y: 94 },
+      'sewer-dressing-room': { x: 88, y: 80 },
+    },
+  },
+  'sewer-dressing-room': {
+    floor: [{ x: 2, y: 68, w: 96, h: 30 }],
+    blocked: [{ x: 74, y: 68, w: 16, h: 8 }],
+    entry: { x: 10, y: 92 },
+  },
+  // Chapter Six walks on the vector set until round
+  // monstrique-ch6-last-call-again-1 is painted; then refit floors,
+  // furniture and depth to each painting, as Chapters Two and Three did.
+  'hex-giggles': {
+    floor: [{ x: 2, y: 68, w: 96, h: 30 }],
+    blocked: [{ x: 30, y: 68, w: 30, h: 7 }],
+    entry: { x: 50, y: 94 },
+    entries: {
+      'city-map': { x: 50, y: 94 },
+      'hex-giggles-back': { x: 90, y: 76 },
+    },
+  },
+  'hex-giggles-back': {
+    floor: [{ x: 2, y: 70, w: 96, h: 28 }],
+    blocked: [{ x: 34, y: 70, w: 24, h: 6 }],
+    entry: { x: 10, y: 92 },
+  },
+  'mansion-crypt': {
+    floor: [{ x: 2, y: 70, w: 96, h: 28 }],
+    blocked: [{ x: 38, y: 70, w: 18, h: 8 }],
+    entry: { x: 50, y: 94 },
+  },
 }
 
 /** Where Iris stands on arrival: at the door she came through, if known. */

@@ -2,7 +2,8 @@
 // click adventure. There should be no way to fail or stall a run in
 // monsterique, just keep trying solutions until something works."). In both
 // editions, for Chapter One (prologue.ts), Chapter Two (chapterTwo.ts),
-// Chapter Three (chapterThree.ts), Chapter Four (chapterFour.ts) and the
+// Chapter Three (chapterThree.ts), Chapter Four (chapterFour.ts), Chapter
+// Five (chapterFive.ts), Chapter Six (chapterSix.ts, the finale) and the
 // shared notebook (depth.ts):
 //
 // 1. Every ending a case can record is a filed story; the retired `reckless`
@@ -18,8 +19,15 @@
 // 3. Premature actions are refused with a hint and change nothing: filing
 //    Chapter One at the desk with any of the three facts missing, asking
 //    Francesca about the knives with any Chapter Two clue missing, asking
-//    Laguna who has been Laguna with any Chapter Three clue missing, and
-//    asking the Countess where she was with any Chapter Four clue missing.
+//    Laguna who has been Laguna with any Chapter Three clue missing,
+//    asking the Countess where she was with any Chapter Four clue missing,
+//    and asking Marta about Little Miss Nobody with any Chapter Five clue
+//    missing. Accusing Marta ("Little Miss Scapegoat") is refused with a hint
+//    every time, to anyone, with any clues in hand, and changes nothing.
+//    In Chapter Six, naming the Countess with any of the five proofs missing,
+//    pressing her on a proof not yet found and filing at the desk before she
+//    is unmasked are all refused with a hint; the five endings open only
+//    once she is unmasked, and every one of them is a solved case.
 // 4. Older saves, case files and scrapbooks holding `reckless` or the
 //    retraction flags still load, and the scores are unchanged.
 
@@ -30,14 +38,19 @@ import {
   CHAPTER_ONE_ENDINGS,
   FILING_FACTS,
   HOTEL_ROOMS,
+  KIT_ENDINGS,
   availableTopics,
+  beginChapterFive,
   beginChapterFour,
+  beginChapterSix,
   beginChapterThree,
   beginChapterTwo,
   chapterOf,
   maxScore,
   newCase,
+  newChapterFive,
   newChapterFour,
+  newChapterSix,
   newChapterThree,
   newChapterTwo,
   restoreCase,
@@ -64,6 +77,17 @@ import {
   chapterFourMaxScore,
 } from '../monstressConvention/chapterFour'
 import {
+  CHAPTER_FIVE_ENDING,
+  CHAPTER_FIVE_REQUIRED,
+  chapterFiveMaxScore,
+} from '../monstressConvention/chapterFive'
+import {
+  CHAPTER_SIX_ENDINGS,
+  CHAPTER_SIX_PRESS,
+  CHAPTER_SIX_REQUIRED,
+  chapterSixMaxScore,
+} from '../monstressConvention/chapterSix'
+import {
   actionForAudience,
   roomForAudience,
   travelForAudience,
@@ -89,27 +113,47 @@ const source = (path: string) =>
 
 // --- 1. Every ending is a filed story ---------------------------------------
 
-const SUCCESS: Record<1 | 2 | 3 | 4, readonly CaseEnding[]> = {
+const SUCCESS: Record<1 | 2 | 3 | 4 | 5 | 6, readonly CaseEnding[]> = {
   1: ['lead-earned', 'fifth-hexblade'],
   2: [CHAPTER_TWO_ENDING],
   3: [CHAPTER_THREE_ENDING],
   4: [CHAPTER_FOUR_ENDING],
+  5: [CHAPTER_FIVE_ENDING],
+  // The finale's five endings are all solved cases the player chooses.
+  6: CHAPTER_SIX_ENDINGS,
 }
-const FULL: Record<1 | 2 | 3 | 4, CaseEnding> = {
+// The ending each walk must keep reachable: in Chapter Six the one that asks
+// for the most (all five proofs plus the corrected credits).
+const FULL: Record<1 | 2 | 3 | 4 | 5 | 6, CaseEnding> = {
   1: 'fifth-hexblade',
   2: CHAPTER_TWO_ENDING,
   3: CHAPTER_THREE_ENDING,
   4: CHAPTER_FOUR_ENDING,
+  5: CHAPTER_FIVE_ENDING,
+  6: 'miss-somebody',
 }
 assert.deepEqual([...CHAPTER_ONE_ENDINGS], [...SUCCESS[1]])
 assert.deepEqual(
   [...CASE_ENDINGS],
-  [...SUCCESS[1], ...SUCCESS[2], ...SUCCESS[3], ...SUCCESS[4]],
+  [
+    ...SUCCESS[1],
+    ...SUCCESS[2],
+    ...SUCCESS[3],
+    ...SUCCESS[4],
+    ...SUCCESS[5],
+    ...SUCCESS[6],
+  ],
 )
-assert.deepEqual([...MONSTRIQUE_ENDINGS], [...CASE_ENDINGS])
+// Chapter Five's filing waits off the scrapbook while its five-ending cap is
+// full; every listed ending is still a filed story.
+assert.deepEqual([...MONSTRIQUE_ENDINGS], [...KIT_ENDINGS])
 assert.deepEqual(
   MONSTRESS_CONVENTION.endings.map((ending) => ending.id),
-  [...CASE_ENDINGS],
+  [...KIT_ENDINGS],
+)
+assert.ok(
+  KIT_ENDINGS.every((ending) => CASE_ENDINGS.includes(ending)),
+  'the scrapbook lists only filed stories',
 )
 for (const entry of achievementsForGame('monstress-convention'))
   assert.doesNotMatch(entry.code, /reckless/, 'no losing-ending badge')
@@ -123,6 +167,8 @@ for (const path of [
   'utils/monstressConvention/chapterTwo.ts',
   'utils/monstressConvention/chapterThree.ts',
   'utils/monstressConvention/chapterFour.ts',
+  'utils/monstressConvention/chapterFive.ts',
+  'utils/monstressConvention/chapterSix.ts',
   'utils/monstressConvention/depth.ts',
   'utils/monstressConvention/edition.ts',
   'utils/monstressConvention/achievements.ts',
@@ -340,7 +386,7 @@ function walk(
 
 const WALKS: Record<Policy, number> = { random: 8, spend: 5, rush: 5 }
 for (const edition of editions) {
-  for (const chapter of [1, 2, 3, 4] as const) {
+  for (const chapter of [1, 2, 3, 4, 5, 6] as const) {
     let seed = chapter * 100
     for (const policy of Object.keys(WALKS) as Policy[]) {
       for (let n = 0; n < WALKS[policy]; n++) {
@@ -352,7 +398,11 @@ for (const edition of editions) {
               ? newChapterTwo(seed)
               : chapter === 3
                 ? newChapterThree(seed)
-                : newChapterFour(seed)
+                : chapter === 4
+                  ? newChapterFour(seed)
+                  : chapter === 5
+                    ? newChapterFive(seed)
+                    : newChapterSix(seed)
         const checkpoints = walk(start, edition, seed, 60, policy)
         for (const state of checkpoints.slice(-2)) {
           const rest = closure(state, edition)
@@ -414,6 +464,45 @@ for (const edition of editions) {
   assert.equal(chapterOf(four.state), 4)
   const rest = closure(four.state, edition)
   assert.deepEqual([...rest.endings], [CHAPTER_FOUR_ENDING], edition)
+}
+
+// Chapter Four's filing always carries on into Chapter Five, and a filed
+// Chapter Five is a success ending of its own chapter.
+for (const edition of editions) {
+  const four = closure(newChapterFour(3), edition)
+  assert.deepEqual([...four.endings], [CHAPTER_FOUR_ENDING])
+  const five = beginChapterFive({
+    ...four.state,
+    ending: CHAPTER_FOUR_ENDING,
+  })
+  assert.equal(
+    five.changed,
+    true,
+    `${edition}: On Camera All Night opens Chapter Five`,
+  )
+  assert.equal(chapterOf(five.state), 5)
+  const rest = closure(five.state, edition)
+  assert.deepEqual([...rest.endings], [CHAPTER_FIVE_ENDING], edition)
+}
+
+// Chapter Five's filing always carries on into Chapter Six, and every one of
+// the finale's five endings is reachable from it.
+for (const edition of editions) {
+  const five = closure(newChapterFive(3), edition)
+  assert.deepEqual([...five.endings], [CHAPTER_FIVE_ENDING])
+  const six = beginChapterSix({ ...five.state, ending: CHAPTER_FIVE_ENDING })
+  assert.equal(
+    six.changed,
+    true,
+    `${edition}: Little Miss Nobody opens Chapter Six`,
+  )
+  assert.equal(chapterOf(six.state), 6)
+  const rest = closure(six.state, edition)
+  assert.deepEqual(
+    [...rest.endings].sort(),
+    [...CHAPTER_SIX_ENDINGS].sort(),
+    edition,
+  )
 }
 
 // --- 3. Premature actions are refused with a hint -----------------------------
@@ -566,6 +655,167 @@ for (const edition of editions) {
   assert.equal(filed4.changed, false)
   assert.equal(filed4.state, desk4)
   assert.match(filed4.line, /Countess/)
+
+  // Asking Marta about Little Miss Nobody early is refused with what is
+  // missing, and accusing her is refused at every stage, to anyone.
+  const counter: CaseState = {
+    ...newChapterFive(9),
+    room: 'front-office',
+    topics: [
+      ...newChapterFive(9).topics,
+      'little-miss-nobody',
+      'little-miss-scapegoat',
+    ],
+  }
+  const ACCUSE: Array<[string, RoomId]> = [
+    ['marta', 'front-office'],
+    ['nico', 'investigators-room'],
+    ['odette-ghost', 'odette-room'],
+    ['violet-ghost', 'odette-room'],
+  ]
+  for (const found of subsets(CHAPTER_FIVE_REQUIRED)) {
+    const state = { ...counter, evidence: [...counter.evidence, ...found] }
+    for (const [target, room] of ACCUSE) {
+      const here = {
+        ...state,
+        room,
+        flags:
+          room === 'odette-room'
+            ? [...state.flags, 'crime-room-access']
+            : state.flags,
+      }
+      assert.ok(availableTopics(here, target).includes('little-miss-scapegoat'))
+      const accused = actionForAudience(
+        here,
+        { verb: 'ask', target, topic: 'little-miss-scapegoat' },
+        edition,
+      )
+      assert.equal(accused.changed, false, `${edition}: accusing to ${target}`)
+      assert.equal(accused.state, here, 'an accusation changes nothing')
+      assert.ok(accused.line.length > 40, 'with a reason')
+      assert.ok(
+        availableTopics(here, target).includes('little-miss-scapegoat'),
+        'and stays on offer',
+      )
+      assert.deepEqual(achievementsFor(here, accused.state), [])
+    }
+    assert.ok(availableTopics(state, 'marta').includes('little-miss-nobody'))
+    const result = actionForAudience(
+      state,
+      { verb: 'ask', target: 'marta', topic: 'little-miss-nobody' },
+      edition,
+    )
+    if (found.length === CHAPTER_FIVE_REQUIRED.length) {
+      assert.equal(result.state.ending, CHAPTER_FIVE_ENDING, edition)
+      continue
+    }
+    assert.equal(result.changed, false, `${edition}: Marta asked too soon`)
+    assert.equal(result.state, state, 'the question stays open')
+    assert.match(result.line, /^Marta: .*Norb: .*We still need /)
+    assert.ok(availableTopics(state, 'marta').includes('little-miss-nobody'))
+    assert.deepEqual(achievementsFor(state, result.state), [])
+  }
+
+  // Filing Chapter Five at the desk is refused and changes nothing.
+  const desk5 = { ...newChapterFive(9), room: 'investigators-room' as RoomId }
+  const filed5 = actionForAudience(
+    desk5,
+    { verb: 'use', target: 'desk' },
+    edition,
+  )
+  assert.equal(filed5.changed, false)
+  assert.equal(filed5.state, desk5)
+  assert.match(filed5.line, /Little Miss Nobody/)
+
+  // Chapter Six: in the crypt, naming the Countess with any proof missing is
+  // refused with what is missing, a press without its proof is parried with
+  // Norb's hint, and accusing Marta is refused to everybody, her included.
+  const six = newChapterSix(9)
+  const crypt: CaseState = {
+    ...six,
+    room: 'mansion-crypt',
+    flags: [...six.flags, 'cellar-lead', 'countess-met-again'],
+    topics: [...six.topics, ...Object.values(CHAPTER_SIX_PRESS), 'you-did-it'],
+  }
+  for (const found of subsets(CHAPTER_SIX_REQUIRED)) {
+    const state = { ...crypt, evidence: [...crypt.evidence, ...found] }
+    for (const [proof, topic] of Object.entries(CHAPTER_SIX_PRESS)) {
+      if (found.includes(proof as never)) continue
+      const pressed = actionForAudience(
+        state,
+        { verb: 'ask', target: 'countess-crypt', topic },
+        edition,
+      )
+      assert.equal(pressed.changed, false, `${edition}: ${topic} unproven`)
+      assert.equal(pressed.state, state)
+      assert.match(pressed.line, /Norb: /)
+    }
+    const scapegoat = actionForAudience(
+      state,
+      { verb: 'ask', target: 'countess-crypt', topic: 'little-miss-scapegoat' },
+      edition,
+    )
+    assert.equal(scapegoat.changed, false, 'Marta is never the answer')
+    assert.equal(scapegoat.state, state)
+    const named = actionForAudience(
+      state,
+      { verb: 'ask', target: 'countess-crypt', topic: 'you-did-it' },
+      edition,
+    )
+    if (found.length === CHAPTER_SIX_REQUIRED.length) {
+      assert.equal(named.changed, true)
+      assert.equal(named.state.ending, null, 'unmasking is not an ending')
+      assert.ok(named.state.flags.includes('countess-unmasked'))
+      continue
+    }
+    assert.equal(named.changed, false, `${edition}: named too soon`)
+    assert.equal(named.state, state, 'the question stays open')
+    assert.match(named.line, /We still need /)
+    assert.ok(availableTopics(state, 'countess-crypt').includes('you-did-it'))
+    assert.deepEqual(achievementsFor(state, named.state), [])
+  }
+  for (const [target, room] of [
+    ['marta', 'front-office'],
+    ['nico', 'investigators-room'],
+    ['odette-ghost', 'odette-room'],
+    ['violet-ghost', 'odette-room'],
+  ] as Array<[string, RoomId]>) {
+    const here: CaseState = {
+      ...six,
+      room,
+      evidence: [...six.evidence, ...CHAPTER_SIX_REQUIRED],
+    }
+    assert.ok(availableTopics(here, target).includes('little-miss-scapegoat'))
+    const accused = actionForAudience(
+      here,
+      { verb: 'ask', target, topic: 'little-miss-scapegoat' },
+      edition,
+    )
+    assert.equal(
+      accused.changed,
+      false,
+      `${edition}: Marta accused to ${target}`,
+    )
+    assert.equal(accused.state, here)
+  }
+  // No front page, and no bribe, before she is unmasked.
+  const desk6 = { ...six, room: 'investigators-room' as RoomId }
+  const filed6 = actionForAudience(
+    desk6,
+    { verb: 'use', target: 'desk' },
+    edition,
+  )
+  assert.equal(filed6.changed, false)
+  assert.equal(filed6.state, desk6)
+  assert.match(filed6.line, /named to her face/)
+  for (const topic of [
+    'print-last-call',
+    'print-somebody',
+    'print-scapegoat',
+    'post-it-now',
+  ])
+    assert.ok(!availableTopics(desk6, 'nico').includes(topic), topic)
+  assert.ok(!availableTopics(six, 'odette-ghost').includes('ten-percent'))
 }
 
 // --- 4. Older saves, case files and scrapbooks --------------------------------
@@ -577,6 +827,10 @@ assert.equal(chapterThreeMaxScore('mature'), 74, 'Chapter Three scores 74')
 assert.equal(chapterThreeMaxScore('general'), 70)
 assert.equal(chapterFourMaxScore('mature'), 94, 'Chapter Four scores 94')
 assert.equal(chapterFourMaxScore('general'), 90)
+assert.equal(chapterFiveMaxScore('mature'), 104, 'Chapter Five scores 104')
+assert.equal(chapterFiveMaxScore('general'), 100)
+assert.equal(chapterSixMaxScore('mature'), 114, 'Chapter Six scores 114')
+assert.equal(chapterSixMaxScore('general'), 114)
 
 for (const edition of editions) {
   const legacy = {
@@ -652,5 +906,5 @@ assert.match(
 )
 
 console.log(
-  `Monstrique no fail states: ${swept} states swept, ${tried} actions tried in both editions and all four chapters; only filed stories end a run, premature filing and questions are refused with hints, and old reckless saves load`,
+  `Monstrique no fail states: ${swept} states swept, ${tried} actions tried in both editions and all six chapters; only filed stories end a run, premature filing and questions are refused with hints, and old reckless saves load`,
 )

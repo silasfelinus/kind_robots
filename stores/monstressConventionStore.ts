@@ -7,6 +7,8 @@ import { performFetch } from '~/stores/utils'
 import {
   beginNextChapter,
   newCase,
+  newChapterFive,
+  newChapterSix,
   newChapterFour,
   newChapterThree,
   newChapterTwo,
@@ -38,6 +40,8 @@ import {
 import { CHAPTER_TWO_OPENERS } from '~/utils/monstressConvention/chapterTwo'
 import { CHAPTER_THREE_OPENERS } from '~/utils/monstressConvention/chapterThree'
 import { CHAPTER_FOUR_OPENERS } from '~/utils/monstressConvention/chapterFour'
+import { CHAPTER_FIVE_OPENERS } from '~/utils/monstressConvention/chapterFive'
+import { CHAPTER_SIX_OPENERS } from '~/utils/monstressConvention/chapterSix'
 
 export const useMonstressConventionStore = defineStore(
   'monstressConvention',
@@ -69,6 +73,12 @@ export const useMonstressConventionStore = defineStore(
     )
     const chapterFourUnlocked = computed(() =>
       runs.value.some((run) => CHAPTER_FOUR_OPENERS.includes(run.ending)),
+    )
+    const chapterFiveUnlocked = computed(() =>
+      runs.value.some((run) => CHAPTER_FIVE_OPENERS.includes(run.ending)),
+    )
+    const chapterSixUnlocked = computed(() =>
+      runs.value.some((run) => CHAPTER_SIX_OPENERS.includes(run.ending)),
     )
     const saveKey = computed(
       () => 'kr-monstress-case-v2-' + (user.user?.id ?? 'guest'),
@@ -191,6 +201,12 @@ export const useMonstressConventionStore = defineStore(
         kit.unlock('moments', 'not-laguna')
       if (next.flags.includes('chapter-four-filed'))
         kit.unlock('moments', 'seems-cleared')
+      if (next.flags.includes('chapter-five-filed'))
+        kit.unlock('moments', 'gone-for-ice')
+      if (next.evidence.includes('nice-wig'))
+        kit.unlock('moments', 'nobody-asks')
+      if (next.flags.includes('countess-unmasked'))
+        kit.unlock('moments', 'last-call-crypt')
       for (const keepsake of sideKeepsakes(next, 'mature'))
         kit.unlock('moments', keepsake)
       if (next.ending) kit.unlock('endings', next.ending)
@@ -267,6 +283,20 @@ export const useMonstressConventionStore = defineStore(
       opened.value = true
     }
 
+    function beginChapterFiveCase(): void {
+      if (!authorized.value || !chapterFiveUnlocked.value) return
+      commit(newChapterFive(nextCaseSeed(runs.value)))
+      activeCutscene.value = null
+      opened.value = true
+    }
+
+    function beginChapterSixCase(): void {
+      if (!authorized.value || !chapterSixUnlocked.value) return
+      commit(newChapterSix(nextCaseSeed(runs.value)))
+      activeCutscene.value = null
+      opened.value = true
+    }
+
     function finishCutscene(): void {
       activeCutscene.value = null
     }
@@ -319,10 +349,14 @@ export const useMonstressConventionStore = defineStore(
       chapterTwoUnlocked,
       chapterThreeUnlocked,
       chapterFourUnlocked,
+      chapterFiveUnlocked,
+      chapterSixUnlocked,
       continueChapter,
       beginChapterTwoCase,
       beginChapterThreeCase,
       beginChapterFourCase,
+      beginChapterFiveCase,
+      beginChapterSixCase,
       forgetCase,
       takeAction,
       move,

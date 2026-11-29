@@ -204,4 +204,47 @@ function leave(run: PlumberRun, col: number, exit: number) {
   )
 }
 
+// The final hallway: the drips flip mid-room twice, so the true door is
+// whichever way they rise when she reaches it, not when she arrives.
+{
+  const run = new PlumberRun(options, { customLevel: DRIP_PARLOUR })
+  for (let i = 0; i < 8; i++) frame(run)
+  const rooms = DRIP_PARLOUR.mazeRooms!
+  assert.equal(rooms.length, 4)
+  assert.deepEqual(rooms[3]!.flips, [15, 8])
+  const hallway = 108 * TILE + TILE / 2
+  const throughHouse = () => {
+    walkTo(run, 18)
+    frame(run, [], ['down'])
+    walkTo(run, 29)
+    frame(run, [], ['down'])
+    assert.equal(run.hero.x, 60 * TILE + TILE / 2)
+    walkTo(run, 66)
+    frame(run, [], ['down'])
+    assert.equal(run.hero.x, hallway, 'the attic door opens on the hallway')
+  }
+  throughHouse()
+  assert.equal(run.hushDripNow(3), 'right', 'drips first rise right')
+  walkTo(run, 114)
+  assert.equal(run.hushDripNow(3), 'left', 'rushing right flips them')
+  frame(run, [], ['down'])
+  assert.equal(run.hero.x, 60 * TILE + TILE / 2, 'the stale door loops back')
+  walkTo(run, 66)
+  frame(run, [], ['down'])
+  assert.equal(run.hero.x, hallway)
+  assert.equal(run.hushDripNow(3), 'right', 'a new visit resets the drips')
+  walkTo(run, 102)
+  assert.equal(run.hushDripNow(3), 'left', 'first flip')
+  walkTo(run, 107)
+  assert.equal(run.hushDripNow(3), 'left', 'a crossed line stays spent')
+  walkTo(run, 114)
+  assert.equal(run.hushDripNow(3), 'right', 'second flip')
+  assert.equal(run.deaths, 0)
+  const input = emptyInput()
+  input.pressed.down = true
+  run.update(input)
+  assert.equal(run.mode, 'clear', 'the door the drips point to clears')
+}
+
 console.log('Save the Plumber World One press duct, boiler and cellar: OK')
+console.log('Save the Plumber Drip Parlour final hallway flips: OK')

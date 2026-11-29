@@ -14,6 +14,8 @@ import { restoreCase, type CaseState } from './prologue'
 import { CHAPTER_TWO_MATURE_FLAGS } from './chapterTwo'
 import { CHAPTER_THREE_MATURE_FLAGS } from './chapterThree'
 import { CHAPTER_FOUR_MATURE_FLAGS } from './chapterFour'
+import { CHAPTER_FIVE_MATURE_FLAGS } from './chapterFive'
+import { CHAPTER_SIX_MATURE_FLAGS } from './chapterSix'
 import type { MonstriqueAudience } from './edition'
 import { mergeRuns, parseRuns, type CaseRun } from './runHistory'
 import { isRomanceFlag, isRomanceKeepsake } from './romance'
@@ -43,6 +45,8 @@ const MATURE_ONLY_FLAGS = new Set([
   ...CHAPTER_TWO_MATURE_FLAGS,
   ...CHAPTER_THREE_MATURE_FLAGS,
   ...CHAPTER_FOUR_MATURE_FLAGS,
+  ...CHAPTER_FIVE_MATURE_FLAGS,
+  ...CHAPTER_SIX_MATURE_FLAGS,
 ])
 
 export function generalSafeCase(state: CaseState): boolean {

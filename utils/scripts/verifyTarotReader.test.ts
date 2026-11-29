@@ -461,8 +461,8 @@ for (const entry of ORACLE_READER_LIST.filter((r) => r.id !== 'kind')) {
   const seen = new Set(majors.map((card) => card.prompt))
   for (const entry of ORACLE_READER_LIST.filter((r) => r.id !== 'kind')) {
     for (const card of majors) {
-      const prompt = entry.content.cardText?.[card.id]?.prompt
-      assert.ok(prompt?.endsWith('?'), `${entry.id} major ${card.id}`)
+      const prompt = entry.content.cardText?.[card.id]?.prompt ?? ''
+      assert.ok(prompt.endsWith('?'), `${entry.id} major ${card.id}`)
       assert.ok(!seen.has(prompt), `${entry.id} major ${card.id} repeats`)
       seen.add(prompt)
     }

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import {
   CAMPAIGN,
+  DRIP_PARLOUR,
   enclosedPipeRooms,
   parseStage,
   RUSTBOLT_KEEP,
@@ -141,4 +142,66 @@ function leave(run: PlumberRun, col: number, exit: number) {
   leave(run, 28, 7)
 }
 
-console.log('Save the Plumber World One press duct and boiler loop: OK')
+{
+  const run = new PlumberRun(options, { customLevel: DRIP_PARLOUR })
+  for (let i = 0; i < 8; i++) frame(run)
+  const shades = run.foes.filter((foe) => foe.wallpaperShade)
+  assert.equal(shades.length, 2)
+  const shade = shades[0]!
+  const home = shade.x
+  walkTo(run, 18)
+  frame(run, [], ['down'])
+  assert.equal(run.hero.x, 36 * TILE + TILE / 2)
+  walkTo(run, 40)
+  assert.equal(shade.x, home, 'cellar shades sleep outside the cellar')
+  frame(run, [], ['down'])
+  assert.equal(run.hero.x, 75 * TILE + TILE / 2)
+  const enteredAt = shade.x
+  for (let i = 0; i < 8; i++) frame(run, ['right'])
+  assert.equal(shade.x, enteredAt, 'moving freezes the wallpaper shades')
+  for (let i = 0; i < 30; i++) frame(run)
+  assert.ok(shade.x < enteredAt, 'standing still releases the shades')
+  const stoppedAt = shade.x
+  for (let i = 0; i < 8; i++) frame(run, ['left'])
+  assert.equal(shade.x, stoppedAt)
+  for (const enemy of shades) {
+    for (let i = 0; i < 150 && enemy.x - run.hero.x > 36; i++)
+      frame(run, ['right'])
+    frame(run, ['right'], ['x'])
+    assert.ok(enemy.fade > 0, 'wrench hits the shade')
+    for (let i = 0; i < 32 && enemy.state !== 'gone'; i++) frame(run)
+    assert.equal(enemy.state, 'gone')
+  }
+  walkTo(run, 91)
+  assert.ok(run.gears.has('1-h'))
+  assert.equal(run.gear?.taken, true)
+  assert.equal(run.hearts, 3)
+  walkTo(run, 75)
+  frame(run, [], ['down'])
+  assert.equal(run.hero.x, 40 * TILE + TILE / 2)
+  assert.equal(run.deaths, 0)
+  assert.equal(run.save, undefined)
+  assert.equal(nodeGearCode(mapNode('1-h')!), '1-h')
+  assert.deepEqual(
+    readPlumberFile({
+      v: 3,
+      active: 0,
+      slots: [
+        {
+          heroine: 3,
+          stage: 2,
+          node: '1-h',
+          gears: ['1-h'],
+          score: 0,
+          lives: 3,
+          tokens: 0,
+        },
+        null,
+        null,
+      ],
+    }).slots[0]?.gears,
+    ['1-h'],
+  )
+}
+
+console.log('Save the Plumber World One press duct, boiler and cellar: OK')

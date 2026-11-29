@@ -16,6 +16,15 @@ const verifiedArenaImageIds = Object.fromEntries(
 )
 
 export const PAINTED_EVT_MAP_ART: Readonly<Record<string, number>> = {
+  // Internal construction plates; dedicated Magic lair paintings pending.
+  'lair-magic-fire': 265018,
+  'lair-magic-air': 265023,
+  'lair-magic-earth': 265019,
+  'lair-magic-water': 265024,
+  'lair-magic-discipline': 265014,
+  'lair-magic-genius': 265017,
+  'lair-magic-birthright': 265014,
+  'lair-magic-social': 265025,
   'first-bell': 265014,
   'college-quad': 265015,
   'science-lab': 265017,

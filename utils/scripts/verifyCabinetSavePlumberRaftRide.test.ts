@@ -1,0 +1,234 @@
+import assert from 'node:assert/strict'
+import {
+  CAMPAIGN,
+  SOLID_WATER,
+  TILE,
+  parseStage,
+} from '../arcade/games/savePlumberLevels'
+import { HERO_TALL, PlumberRun } from '../arcade/games/savePlumberPreview'
+import { emptyInput, type ArcadeButton } from '../arcade/types'
+
+// Glassboat Boneyard's test (GEN2-WORLDS.md 2-3, Gen-1 stage 2-2): the last
+// stretch to the goal is open water crossed on a drifting raft while glass
+// gulls dive-bomb her. Played with real input from the west dock.
+const def = CAMPAIGN.find((stage) => stage.code === '2-2')!
+assert.equal(def.name, 'Glassboat Boneyard')
+const ride = def.raftRide!
+assert.ok(ride, '2-2 ends on a raft ride')
+assert.equal(
+  CAMPAIGN.filter((stage) => stage.raftRide).length,
+  1,
+  'only the boneyard ends on a raft ride',
+)
+const stage = parseStage(def)
+const at = (col: number, row: number) => stage.solid[row * stage.cols + col]
+for (let col = ride.from; col <= ride.to; col++) {
+  assert.equal(at(col, ride.row), SOLID_WATER, `open water at col ${col}`)
+  for (let row = 0; row < ride.row; row++)
+    assert.equal(at(col, row), 0, `nothing but the raft to stand on (${col})`)
+}
+assert.ok(at(ride.from - 1, ride.row), 'a west dock')
+assert.ok(at(ride.to + 1, ride.row), 'an east dock')
+const gulls = stage.spawns.filter(
+  (spawn) =>
+    spawn.kind === 'glass-gull' &&
+    spawn.col >= ride.from &&
+    spawn.col <= ride.to,
+)
+assert.ok(gulls.length >= 4, 'glass gulls patrol above the channel')
+const goal = stage.spawns.find((spawn) => spawn.kind === 'goal')
+assert.ok(goal && goal.col > ride.to, 'the goal valve is past the far dock')
+
+const options = {
+  rng: () => 0.5,
+  sound: { play() {} },
+  demo: false,
+  hiScore: 0,
+}
+function frame(
+  run: PlumberRun,
+  held: ArcadeButton[] = [],
+  pressed: ArcadeButton[] = [],
+) {
+  const input = emptyInput()
+  for (const key of held) input.held[key] = true
+  for (const key of pressed) input.pressed[key] = true
+  run.update(input)
+}
+/** Stand on the west dock above the moored raft, the gulls still aloft. */
+function onDock() {
+  const run = new PlumberRun(options, { customLevel: def })
+  frame(run)
+  run.foes = run.foes.filter((foe) => foe.x > (ride.from - 4) * TILE)
+  run.hero = {
+    x: (ride.from - 4) * TILE,
+    y: 18 * TILE - HERO_TALL,
+    vx: 0,
+    vy: 0,
+  }
+  for (let i = 0; i < 20; i++) frame(run)
+  assert.equal(run.mode, 'play')
+  assert.equal(run.ground, true)
+  return run
+}
+/** A canvas that records every fill colour the frame uses. */
+function paint(run: PlumberRun): Set<string> {
+  const styles = new Set<string>()
+  const g = new Proxy(
+    {},
+    {
+      get(_target, key) {
+        if (key === 'measureText') return () => ({ width: 10 })
+        if (key === 'createLinearGradient' || key === 'createRadialGradient')
+          return () => ({ addColorStop() {} })
+        return () => {}
+      },
+      set(_target, key, value) {
+        if (key === 'fillStyle') styles.add(String(value))
+        return true
+      },
+    },
+  ) as unknown as CanvasRenderingContext2D
+  run.render(g)
+  return styles
+}
+/**
+ * Ride the raft to the far dock and walk on to the goal. `defend` jumps
+ * once at the moment each gull starts its dive, so she comes down on it.
+ */
+function cross(run: PlumberRun, defend: boolean) {
+  const state = run.raftRide!
+  const raft = state.raft
+  const seen = new Set<object>()
+  let hold = 0
+  let boarded = -1
+  let docked = -1
+  let tick = 0
+  const caught = () => run.foes.filter((foe) => foe.state === 'gone').length
+  const before = caught()
+  for (; tick < 1600 && !run.cleared.length; tick++) {
+    assert.equal(run.mode, 'play', `still riding at tick ${tick}`)
+    const mid = raft.x + raft.w / 2
+    const ashore = state.launched && raft.x >= state.endX
+    if (state.launched && boarded < 0) boarded = tick
+    if (ashore && docked < 0) docked = tick
+    const held: ArcadeButton[] = []
+    const pressed: ArcadeButton[] = []
+    if (ashore || run.hero.x < mid - 4) held.push('right')
+    else if (run.hero.x > mid + 4 && run.riding === raft) held.push('left')
+    const diver = run.foes.find(
+      (foe) => foe.state === 'swoop' && !seen.has(foe),
+    )
+    if (defend && diver && run.riding === raft && !ashore) {
+      seen.add(diver)
+      pressed.push('a')
+      hold = 14
+    }
+    if (hold > 0) {
+      held.push('a')
+      hold--
+    }
+    frame(run, held, pressed)
+  }
+  return { boarded, docked, tick, caught: caught() - before }
+}
+
+// The raft waits at its mooring until she steps aboard.
+{
+  const run = onDock()
+  const state = run.raftRide!
+  for (let i = 0; i < 120; i++) frame(run)
+  assert.equal(state.launched, false, 'the raft stays moored without her')
+  assert.equal(state.raft.x, state.raft.baseX)
+  const styles = paint(run)
+  assert.ok(styles.has('#8a6544'), 'driftwood logs are drawn')
+  assert.ok(styles.has('rgba(126, 214, 186, 0.8)'), 'a sea-glass sail')
+}
+
+// Stepping aboard casts off; mid-ride the wake foams behind the raft.
+{
+  const run = onDock()
+  for (let i = 0; i < 200; i++)
+    frame(run, run.riding || run.raftRide!.launched ? [] : ['right'])
+  assert.equal(run.mode, 'play')
+  assert.equal(run.raftRide!.launched, true, 'boarding casts off')
+  assert.ok(run.raftRide!.raft.x > run.raftRide!.raft.baseX, 'it drifts east')
+  assert.ok(
+    paint(run).has('rgba(232, 248, 255, 0.75)'),
+    'a moving raft trails a wake',
+  )
+}
+
+// Ridden without a fight, the gulls lead their dives onto the moving deck:
+// they rob her of tokens first and take hearts once her pockets are empty.
+{
+  const run = onDock()
+  const result = cross(run, false)
+  assert.ok(result.boarded >= 0, 'stepping aboard casts off')
+  assert.ok(result.docked > result.boarded, 'the raft reaches the far dock')
+  assert.ok(
+    run.foes.some((foe) => foe.carry > 0),
+    'a glass gull flies off with stolen tokens',
+  )
+  assert.ok(run.hearts < 3, 'dives land on an idle rider')
+}
+
+// Jumping as each gull dives brings her down on top of it: every gull is
+// caught, she keeps her hearts and tokens, and the ride ends at the goal.
+{
+  const run = onDock()
+  const score = run.score
+  const state = run.raftRide!
+  const result = cross(run, true)
+  assert.equal(result.caught, gulls.length, 'every diving gull is stomped')
+  assert.equal(run.hearts, 3, 'no gull lands a hit')
+  assert.equal(run.deaths, 0, 'no deaths on the ride')
+  assert.ok(run.tokens > 0, 'tokens collected over the channel are kept')
+  assert.ok(run.score > score)
+  assert.deepEqual(run.cleared, ['2-2'], 'the goal is beyond the far dock')
+  const ticks = result.docked - result.boarded
+  const span = state.endX - state.raft.baseX
+  assert.ok(
+    Math.abs(ticks - span / ride.speed) < 3,
+    `the raft drifts at its set speed (${ticks} ticks)`,
+  )
+  assert.ok(ticks > 60 * 15, 'a ride of more than fifteen seconds')
+  console.log(
+    `  raft ride: ${ticks} ticks (${(ticks / 60).toFixed(1)} s) dock to dock`,
+  )
+}
+
+// Leaping off the stern into the sea drowns her; the respawn finds the raft
+// moored at the west dock again.
+{
+  const run = onDock()
+  const state = run.raftRide!
+  for (let i = 0; i < 300 && !state.launched; i++)
+    frame(run, run.riding ? [] : ['right'])
+  assert.ok(state.launched)
+  for (let i = 0; i < 60; i++) frame(run)
+  assert.equal(run.riding, state.raft, 'she is aboard mid-channel')
+  const deaths = run.deaths
+  for (let i = 0; i < 200 && run.mode === 'play'; i++)
+    frame(run, ['left'], i === 0 ? ['a'] : [])
+  assert.equal(run.mode, 'dying', 'the sea is fatal without the Tidecoat')
+  const respawned = () => (run.mode as string) === 'play'
+  for (let i = 0; i < 300 && !respawned(); i++) frame(run)
+  assert.ok(respawned(), 'she respawns')
+  assert.equal(run.deaths, deaths + 1)
+  assert.equal(run.raftRide!.launched, false, 'the raft is moored again')
+  assert.equal(run.raftRide!.raft.x, run.raftRide!.raft.baseX)
+}
+
+// The autopilot and attract demo hop a line of fixed piers instead.
+{
+  const run = new PlumberRun(options, { customLevel: def, autopilot: true })
+  frame(run)
+  assert.equal(run.raftRide, null)
+  const piers = run.platforms.filter(
+    (p) => p.kind === 'pier' && p.x >= ride.from * TILE,
+  )
+  assert.ok(piers.length >= 10, 'stepping piers for the pilot')
+}
+
+console.log('Save the Plumber Glassboat Boneyard raft ride: OK')

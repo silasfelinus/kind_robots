@@ -23,6 +23,7 @@ on:
       - 'utils/scripts/verifyCabinetSavePlumberPottingShed.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberWorldOneRooms.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberKelpglass.test.ts'
+      - 'utils/scripts/verifyCabinetSavePlumberRaftRide.test.ts'
       - '.github/workflows/save-plumber-maker-contract.yml'
 permissions:
   contents: read
@@ -68,3 +69,5 @@ jobs:
         run: npx tsx utils/scripts/verifyCabinetSavePlumberWorldOneRooms.test.ts
       - name: Verify Kelpglass Shallows real-input swim course
         run: npx tsx utils/scripts/verifyCabinetSavePlumberKelpglass.test.ts
+      - name: Verify Glassboat Boneyard raft ride under gull dive-bombs
+        run: npx tsx utils/scripts/verifyCabinetSavePlumberRaftRide.test.ts

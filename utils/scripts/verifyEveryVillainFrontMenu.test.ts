@@ -830,9 +830,7 @@ function playOrigin(
       while (walk && !walk.done && path.length < 12) {
         const node = walk.nodes.at(-1)
         assert.ok(node?.choices?.length)
-        path.push(
-          perspective === 'villain' && node.choices.length > 1 ? 1 : 0,
-        )
+        path.push(perspective === 'villain' && node.choices.length > 1 ? 1 : 0)
         walk = walkScene(scene, path, { state: live, perspective })
       }
       assert.ok(walk?.done, stageId + ': scene')
@@ -854,27 +852,20 @@ function playOrigin(
       ) {
         live.selected = unit.id
         const unlocked = live.flags?.includes(flag)
-        const rivals = live.units.filter(
-          (u) => u.team === 'rival' && u.hp > 0,
-        )
+        const rivals = live.units.filter((u) => u.team === 'rival' && u.hp > 0)
         const waiting = (live.civilians ?? []).filter(
           (c) => c.status === 'waiting',
         )
         const useOriginPower = () => {
           const available = selectedPowerTargets(live).find(
             (p) =>
-              stageId === 'unlicensed-rescue' ||
-              gridDistance(p, target) === 0,
+              stageId === 'unlicensed-rescue' || gridDistance(p, target) === 0,
           )
           return !!available && useSelectedPower(live, available)
         }
         if (rescueSelected(live)) {
           actions++
-        } else if (
-          !unlocked &&
-          unit.identity === lead &&
-          useOriginPower()
-        ) {
+        } else if (!unlocked && unit.identity === lead && useOriginPower()) {
           actions++
         } else {
           const goals =

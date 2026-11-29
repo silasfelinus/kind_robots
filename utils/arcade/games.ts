@@ -935,6 +935,7 @@ export const PREVIEW_GAMES: ArcadeGameMeta[] = [
     title: 'Save the Plumber',
     riffsOn: 'classic side-scrolling platform adventures',
     fourButtons: true,
+    calmMotion: true,
     buttonLabels: { a: 'JUMP', b: 'RUN / DUCK', x: 'WRENCH', y: 'SPECIAL' },
     blurb:
       'Private full-campaign build: pick one of eight painted heroines and run all eight worlds from Bluebell Pipeworks to the Stardrain Citadel, past eight bosses from Madame Pressure to Lady Spigot, and free Teo. Or pick Endless: one life, zone after zone, faster every time.',

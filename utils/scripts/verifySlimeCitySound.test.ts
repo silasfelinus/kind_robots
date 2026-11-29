@@ -219,6 +219,20 @@ assert.match(page, /data-testid="slime-settings-effects"/)
 assert.match(clash, /clashSoundCues\(/, 'the fight cues from the rules diff')
 assert.match(duel, /clashSoundCues\(/, 'the duel cues from the board diff')
 
+// iPhone Safari only starts audio on a finished tap and can suspend it again,
+// so the store listens for touchend and click and keeps listening.
+const store = readFileSync('stores/slimeCitySound.ts', 'utf8')
+assert.match(store, /'touchend'/, 'a finished tap unlocks audio')
+assert.match(store, /'click'/, 'a click unlocks audio')
+const unlockBody =
+  /function unlock\(\): void \{[\s\S]*?\n {2}\}/.exec(store)?.[0] ?? ''
+assert.ok(unlockBody, 'the store has an unlock()')
+assert.doesNotMatch(
+  unlockBody,
+  /removeEventListener/,
+  'one gesture the browser refused does not end the retries',
+)
+
 console.log(
   `Slime City sound: ${Object.keys(SLIME_MUSIC).length} loops, ${general.length + unique.length} cues, ${heard.size} heard in a CPU match`,
 )

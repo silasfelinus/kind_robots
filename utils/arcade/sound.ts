@@ -360,7 +360,8 @@ export function createArcadeSound(startMuted = false): ArcadeSound {
 
   const unlock = () => {
     if (ctx || typeof window === 'undefined') {
-      if (ctx?.state === 'suspended') void ctx.resume()
+      if (ctx && ctx.state !== 'running' && ctx.state !== 'closed')
+        void ctx.resume()
       return
     }
     const Ctor =

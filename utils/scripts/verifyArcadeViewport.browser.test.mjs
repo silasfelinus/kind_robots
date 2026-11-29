@@ -73,7 +73,11 @@ try {
         })
         if (testCase.slug === BRICK) {
           await page.keyboard.press('Enter')
-          await page.waitForFunction(() => (window.__blooms ?? []).some((entry) => !entry.demo && entry.game.menuOpen))
+          await page.waitForFunction(() =>
+            (window.__blooms ?? []).some(
+              (entry) => !entry.demo && entry.game.menuOpen,
+            ),
+          )
           await page.keyboard.press('KeyZ')
           await page.waitForSelector('.cabinet-overlay--paddle')
           assert.equal(await page.locator('.cabinet-dpad').count(), 0)

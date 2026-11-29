@@ -2040,12 +2040,7 @@ assert.ok(store.includes('personalFinaleNode('))
 type CombatPerspective = 'hero' | 'villain'
 type CombatOutcome = TrainingState['phase']
 type CombatPolicy =
-  | 'standard'
-  | 'objective'
-  | 'adaptive'
-  | 'breach'
-  | 'triage'
-  | 'mission'
+  'standard' | 'objective' | 'adaptive' | 'breach' | 'triage' | 'mission'
 
 function drainCombatDialogue(
   save: EvtSave,
@@ -2302,7 +2297,12 @@ function combatAct(
   )
     return true
 
-  if ((breach || triage || mission) && !unit.moved && !unit.fired && unit.ap > 1) {
+  if (
+    (breach || triage || mission) &&
+    !unit.moved &&
+    !unit.fired &&
+    unit.ap > 1
+  ) {
     const value = (point: { x: number; y: number }) => {
       const best = Math.max(
         0,
@@ -2469,9 +2469,12 @@ function playCombat(
   for (let round = 0; round < limit && state.phase === 'active'; round++) {
     dialogue()
     const squad = state.units.filter((u) => u.team === 'squad')
-    if (policy === 'mission')
-      squad.sort((a, b) => b.hp - a.hp || b.ap - a.ap)
-    else if (policy === 'adaptive' || policy === 'breach' || policy === 'triage')
+    if (policy === 'mission') squad.sort((a, b) => b.hp - a.hp || b.ap - a.ap)
+    else if (
+      policy === 'adaptive' ||
+      policy === 'breach' ||
+      policy === 'triage'
+    )
       squad.sort(
         (a, b) =>
           Number(b.identity.endsWith('-social')) -

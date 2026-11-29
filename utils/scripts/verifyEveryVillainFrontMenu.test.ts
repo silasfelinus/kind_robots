@@ -1247,9 +1247,7 @@ for (const [stageId, lead, target, start, flag] of [
             const distance = (point: { x: number; y: number }) =>
               Math.min(
                 100,
-                ...goals.map((goal) =>
-                  pathDistance(live.map, [], point, goal),
-                ),
+                ...goals.map((goal) => pathDistance(live.map, [], point, goal)),
               )
             const shot = rivals
               .map((rival) => ({

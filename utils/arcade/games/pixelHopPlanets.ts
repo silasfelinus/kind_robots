@@ -32,7 +32,7 @@ export type Scheme = {
 export type FoeId =
   'gumball' | 'purple' | 'mint' | 'gremlin' | 'skitter' | 'snowball' | 'frost'
 
-export type BossId = 'max' | 'rattle' | 'globe'
+export type BossId = 'max' | 'rattle' | 'globe' | 'cog'
 
 export type Picture = {
   id: string
@@ -422,6 +422,11 @@ export const PICTURES: readonly Picture[] = [
     name: 'AURORA SNOWFLAKE',
     palette: ['#e0f2fe', '#67e8f9', '#c4b5fd'],
   },
+  {
+    id: 'clock-face',
+    name: 'BRASS CLOCK FACE',
+    palette: ['#fbbf24', '#b45309', '#67e8f9'],
+  },
 ]
 
 const pictureById = (id: string) => PICTURES.find((p) => p.id === id)!
@@ -499,6 +504,35 @@ const CLOCK_GEAR = withSpecial(ringBoard(6, 2), [
   [6, 4, 'conveyor'],
   [8, 4, 'conveyor'],
 ])
+
+/** Twelve clock hours, sampled clockwise from the outer gear rim. */
+export const COG_RIM: readonly HopCell[] = ringLoop(6)
+export const COG_HOURS = 12
+export function cogHour(step: number): HopCell {
+  const index = Math.floor((step * COG_RIM.length) / COG_HOURS)
+  return COG_RIM[(index + Math.floor(step / 4)) % COG_RIM.length]!
+}
+
+const CLOCK_FACE: HopBoard = (() => {
+  const board = ringBoard(6, 2)
+  const target: Record<string, number> = {}
+  const pots: Record<string, number> = {}
+  const rim = new Set(COG_RIM.map((c) => cellKey(c.r, c.c)))
+  const hours = new Set(
+    Array.from({ length: COG_HOURS }, (_, i) => {
+      const c = cogHour(i)
+      return cellKey(c.r, c.c)
+    }),
+  )
+  const potCells = [COG_RIM[0]!, COG_RIM[7]!, COG_RIM[14]!]
+  for (const cell of board.cells) {
+    const key = cellKey(cell.r, cell.c)
+    const pot = potCells.findIndex((c) => c.r === cell.r && c.c === cell.c)
+    if (pot >= 0) pots[key] = pot + 1
+    else target[key] = hours.has(key) ? 3 : rim.has(key) ? 2 : 1
+  }
+  return { ...board, id: 'clock-face', target, pots }
+})()
 
 /** Glacier Moon: slippery banks, twin peaks and a paintable snowflake. */
 const ICE_SLOPE = withSpecial(pyramidBoard(7), [
@@ -763,20 +797,22 @@ export const STAGES: readonly Stage[] = [
   {
     planet: 3,
     round: 5,
-    name: 'THE CLOCK FACE',
-    board: CLOCK_TOWER,
-    rule: 'both',
+    name: 'PICTURE: BRASS CLOCK FACE',
+    board: CLOCK_FACE,
+    rule: 'picture',
     foes: ['gumball', 'skitter', 'mint'],
     pace: 11,
+    picture: pictureById('clock-face'),
   },
   {
     planet: 3,
     round: 6,
-    name: 'THE GRAND GEAR',
+    name: 'GRANDFATHER COG',
     board: CLOCK_GEAR,
-    rule: 'both',
+    rule: 'one',
     foes: ['gumball', 'purple', 'skitter', 'gremlin'],
     pace: 12,
+    boss: 'cog',
   },
 ]
 
@@ -958,6 +994,14 @@ export function auditStages(): string[] {
         if (!pots.has(colour)) problems.push(`stage ${i} has no pot ${colour}`)
       if (Math.max(...wanted) > stage.picture.palette.length)
         problems.push(`stage ${i} paints past its palette`)
+    }
+    if (stage.boss === 'cog') {
+      const known = new Set(b.cells.map((x) => cellKey(x.r, x.c)))
+      for (let hour = 0; hour < COG_HOURS; hour++) {
+        const cell = cogHour(hour)
+        if (!known.has(cellKey(cell.r, cell.c)))
+          problems.push(`stage ${i} clock hour is off the board`)
+      }
     }
     if (stage.boss === 'globe') {
       const known = new Set(b.cells.map((x) => cellKey(x.r, x.c)))

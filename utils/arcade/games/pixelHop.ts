@@ -71,6 +71,9 @@ import {
 import type { HopBoard, HopCell, RuleId } from './pixelHopBoards'
 import {
   BOSS_MUSIC,
+  COG_HOURS,
+  COG_RIM,
+  cogHour,
   GLOBE_CRACKS,
   MAP_PLANETS,
   MAX_PHASES,
@@ -270,7 +273,16 @@ type GlobeBoss = {
   shaking: number
 }
 
-type Boss = MaxBoss | RattleBoss | GlobeBoss
+/** Grandfather Cog: a clock hand sweeps a row after a visible warning. */
+type CogBoss = {
+  kind: 'cog'
+  hour: number
+  phase: number
+  timer: number
+  sweepRow: number
+}
+
+type Boss = MaxBoss | RattleBoss | GlobeBoss | CogBoss
 type Rule = {
   id: RuleId
   hops: 1 | 2
@@ -1100,6 +1112,9 @@ class PixelHop implements ArcadeGameInstance {
     if (setup.boss === 'globe') {
       this.boss = { kind: 'globe', cracks: 0, timer: 180, shaking: 0 }
     }
+    if (setup.boss === 'cog') {
+      this.boss = { kind: 'cog', hour: 0, phase: 0, timer: 180, sweepRow: 1 }
+    }
     this.resetPositions()
   }
 
@@ -1413,6 +1428,11 @@ class PixelHop implements ArcadeGameInstance {
       this.tileMove(r, c)
       return
     }
+    if (this.boss?.kind === 'cog') {
+      this.checkCog(r, c, this.boss)
+      if (!this.clear) this.tileMove(r, c)
+      return
+    }
     if (this.boss) return
     if (this.board.cells.every((x) => this.paint[x.r]![x.c] === 2)) {
       this.roundClear()
@@ -1550,7 +1570,8 @@ class PixelHop implements ArcadeGameInstance {
     if (!boss) return
     if (boss.kind === 'max') this.moveMax(boss)
     else if (boss.kind === 'rattle') this.moveRattle(boss)
-    else this.moveGlobe(boss)
+    else if (boss.kind === 'globe') this.moveGlobe(boss)
+    else this.moveCog(boss)
   }
 
   /** Max spits volleys of gumballs from his spout: lines, then a spiral. */
@@ -1757,6 +1778,67 @@ class PixelHop implements ArcadeGameInstance {
     }
   }
 
+  private moveCog(boss: CogBoss) {
+    if (--boss.timer > 0) return
+    for (const cell of this.rowCells(boss.sweepRow)) {
+      if (this.paint[cell.r]![cell.c] === 0) continue
+      this.paint[cell.r]![cell.c] = 0
+      this.tileFx(cell.r, cell.c, false, false)
+    }
+    const rows = [...new Set(this.board.cells.map((c) => c.r))]
+    boss.sweepRow = rows[(rows.indexOf(boss.sweepRow) + 1) % rows.length]!
+    boss.timer = 180 - boss.phase * 35
+    this.sound.play('warn')
+  }
+
+  private checkCog(r: number, c: number, boss: CogBoss) {
+    const hour = cogHour(boss.hour)
+    if (hour.r !== r || hour.c !== c) return
+    const at = this.at(r, c)
+    this.paint[r]![c] = 2
+    this.addScore(1000, at.x, at.y - 18)
+    this.fx.burst(at.x, at.y - 8, this.fxRng, { count: 12 })
+    boss.hour++
+    if (boss.hour >= COG_HOURS) {
+      this.bossBeaten('GRANDFATHER COG STRIKES TWELVE!')
+      return
+    }
+    const phase = Math.floor(boss.hour / 4)
+    if (phase !== boss.phase) {
+      boss.phase = phase
+      // Turn the outer gear one notch, carrying its paint and belts with it.
+      const coats = COG_RIM.map((cell) => this.paint[cell.r]![cell.c]!)
+      const belts = COG_RIM.map(
+        (cell) => this.board.special[cellKey(cell.r, cell.c)],
+      )
+      const rimKeys = new Set(COG_RIM.map((cell) => cellKey(cell.r, cell.c)))
+      const special = Object.fromEntries(
+        Object.entries(this.board.special).filter(([key]) => !rimKeys.has(key)),
+      )
+      COG_RIM.forEach((cell, i) => {
+        const from = (i + COG_RIM.length - 1) % COG_RIM.length
+        const key = cellKey(cell.r, cell.c)
+        this.paint[cell.r]![cell.c] = coats[from]!
+        const belt = belts[from]
+        if (belt) special[key] = belt
+      })
+      this.board.special = special
+      boss.timer = 180 - phase * 35
+      this.banner = {
+        text: 'GEAR TURN!',
+        sub: 'THE NEXT FOUR HOURS LIGHT UP',
+        ticks: 90,
+      }
+    } else {
+      this.banner = {
+        text: 'HOUR PAINTED!',
+        sub: `${boss.hour}/12 HOURS`,
+        ticks: 70,
+      }
+    }
+    this.sound.play('pickup')
+  }
+
   /** After Pip is bonked, the boss gives him room: Rattle backs off round the ring. */
   private calmBoss() {
     const b = this.boss
@@ -1768,6 +1850,10 @@ class PixelHop implements ArcadeGameInstance {
     if (b?.kind === 'globe') {
       b.timer = 180
       this.stun = 0
+      return
+    }
+    if (b?.kind === 'cog') {
+      b.timer = 180
       return
     }
     if (b?.kind !== 'rattle') return
@@ -2152,6 +2238,10 @@ class PixelHop implements ArcadeGameInstance {
       const crack = GLOBE_CRACKS[b.cracks]
       return (r, c) => r === crack?.r && c === crack?.c
     }
+    if (b?.kind === 'cog') {
+      const hour = cogHour(b.hour)
+      return (r, c) => r === hour.r && c === hour.c
+    }
     if (b?.kind === 'max') {
       const ring = new Set(
         b.ring
@@ -2288,6 +2378,7 @@ class PixelHop implements ArcadeGameInstance {
     this.renderSky(g)
     if (this.boss?.kind === 'max') this.renderMax(g, this.boss)
     if (this.boss?.kind === 'globe') this.renderGlobe(g, this.boss)
+    if (this.boss?.kind === 'cog') this.renderCog(g, this.boss)
     for (const cell of this.board.cells) this.renderCube(g, cell.r, cell.c)
     for (const d of this.discs) if (!d.used) this.renderDisc(g, d)
     if (this.riding) this.renderRide(g)
@@ -2532,6 +2623,17 @@ class PixelHop implements ArcadeGameInstance {
       if (crack?.r === r && crack?.c === c) {
         glow(g, x, y - 4, 16, RAMPS.gold[3], 0.45)
         drawSprite(g, COIN_SPRITE, x, y - 2)
+      }
+    }
+    if (this.boss?.kind === 'cog') {
+      const hour = cogHour(this.boss.hour)
+      if (hour.r === r && hour.c === c) {
+        glow(g, x, y - 4, 16, RAMPS.gold[4], 0.65)
+        drawSprite(g, COIN_SPRITE, x, y - 2)
+      }
+      if (this.boss.sweepRow === r && this.boss.timer <= 45) {
+        g.fillStyle = rgba(RAMPS.ember[3], 0.6 + Math.sin(this.tick / 3) * 0.2)
+        g.fillRect(x - 6, y - 2, 12, 2)
       }
     }
     if (max && !max.sneeze) {
@@ -2781,6 +2883,36 @@ class PixelHop implements ArcadeGameInstance {
     }
   }
 
+  /** The brass clock's hands and twelve illuminated hour notches. */
+  private renderCog(g: CanvasRenderingContext2D, boss: CogBoss) {
+    const x = this.at(this.home.r, this.home.c).x
+    const y = this.at(this.home.r, this.home.c).y - 25
+    glow(g, x, y, 24, RAMPS.gold[3], 0.4)
+    shadedOrb(g, x, y, 14, RAMPS.gold, { outline: INK })
+    for (let i = 0; i < COG_HOURS; i++) {
+      const angle = (i * Math.PI) / 6 - Math.PI / 2
+      g.fillStyle = i < boss.hour ? RAMPS.leaf[4] : INK
+      g.fillRect(
+        Math.round(x + Math.cos(angle) * 10),
+        Math.round(y + Math.sin(angle) * 10),
+        2,
+        2,
+      )
+    }
+    const angle = ((boss.hour + boss.timer / 180) * Math.PI) / 6 - Math.PI / 2
+    g.strokeStyle = INK
+    g.lineWidth = 2
+    g.beginPath()
+    g.moveTo(x, y)
+    g.lineTo(x + Math.cos(angle) * 9, y + Math.sin(angle) * 9)
+    g.stroke()
+    drawText(g, `${boss.hour}/12`, x, y + 16, {
+      align: 'center',
+      color: RAMPS.gold[4],
+      outline: INK,
+    })
+  }
+
   /** Ringmaster Rattle: a striped spinning top in a little top hat. */
   private renderRattle(
     g: CanvasRenderingContext2D,
@@ -2920,13 +3052,17 @@ class PixelHop implements ArcadeGameInstance {
           ? boss.sneezes
           : boss.kind === 'rattle'
             ? boss.bonks
-            : boss.cracks
+            : boss.kind === 'cog'
+              ? boss.hour
+              : boss.cracks
       const total =
         boss.kind === 'max'
           ? MAX_PHASES.length
           : boss.kind === 'rattle'
             ? RATTLE_PHASES.length
-            : GLOBE_CRACKS.length
+            : boss.kind === 'cog'
+              ? COG_HOURS
+              : GLOBE_CRACKS.length
       hudPanel(g, W - 84, H - 19, 80, 15)
       drawText(
         g,
@@ -2934,7 +3070,9 @@ class PixelHop implements ArcadeGameInstance {
           ? 'MAX'
           : boss.kind === 'rattle'
             ? 'RATTLE'
-            : 'GLOBE',
+            : boss.kind === 'cog'
+              ? 'COG'
+              : 'GLOBE',
         W - 79,
         H - 15,
         {

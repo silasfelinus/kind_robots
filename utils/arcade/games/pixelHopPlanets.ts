@@ -30,7 +30,15 @@ export type Scheme = {
 
 /** The foes a round may drop in ('purple' hatches into Boing, 'mint' is the freeze). */
 export type FoeId =
-  'gumball' | 'purple' | 'mint' | 'gremlin' | 'skitter' | 'snowball' | 'frost'
+  | 'gumball'
+  | 'purple'
+  | 'mint'
+  | 'gremlin'
+  | 'skitter'
+  | 'snowball'
+  | 'frost'
+  | 'ticktock'
+  | 'twins'
 
 export type BossId = 'max' | 'rattle' | 'globe' | 'cog'
 
@@ -385,12 +393,12 @@ export const PLANETS: readonly Planet[] = [
     card: [
       'THE CLOCK NEVER STOPS',
       'CONVEYORS CARRY YOU',
-      'PAINT TWICE, WATCH THE FLIP',
+      'TICK-TOCK HOPS ON THE BEAT',
     ],
     schemes: CLOCKWORK_SCHEMES,
     sky: 'ring',
     orb: { body: '#fbbf24', ring: '#94a3b8' },
-    music: RONDO_MUSIC,
+    music: { ...RONDO_MUSIC, bpm: 120 },
   },
 ]
 
@@ -764,7 +772,7 @@ export const STAGES: readonly Stage[] = [
     name: 'THE TICKING TOWER',
     board: CLOCK_TOWER,
     rule: 'one',
-    foes: ['gumball', 'skitter', 'mint'],
+    foes: ['gumball', 'ticktock', 'mint'],
     pace: 8,
   },
   {
@@ -773,7 +781,7 @@ export const STAGES: readonly Stage[] = [
     name: 'GEARSHIFT',
     board: CLOCK_GEAR,
     rule: 'both',
-    foes: ['gumball', 'purple', 'skitter'],
+    foes: ['gumball', 'twins', 'ticktock'],
     pace: 9,
   },
   {
@@ -782,7 +790,7 @@ export const STAGES: readonly Stage[] = [
     name: 'THE PENDULUM',
     board: CLOCK_TOWER,
     rule: 'both',
-    foes: ['purple', 'gremlin', 'skitter', 'mint'],
+    foes: ['twins', 'ticktock', 'mint'],
     pace: 10,
   },
   {
@@ -791,7 +799,7 @@ export const STAGES: readonly Stage[] = [
     name: 'TWELVE STRIKES',
     board: CLOCK_GEAR,
     rule: 'both',
-    foes: ['gumball', 'purple', 'skitter', 'frost'],
+    foes: ['gumball', 'twins', 'ticktock'],
     pace: 11,
   },
   {
@@ -800,7 +808,7 @@ export const STAGES: readonly Stage[] = [
     name: 'PICTURE: BRASS CLOCK FACE',
     board: CLOCK_FACE,
     rule: 'picture',
-    foes: ['gumball', 'skitter', 'mint'],
+    foes: ['gumball', 'ticktock', 'mint'],
     pace: 11,
     picture: pictureById('clock-face'),
   },
@@ -810,7 +818,7 @@ export const STAGES: readonly Stage[] = [
     name: 'GRANDFATHER COG',
     board: CLOCK_GEAR,
     rule: 'one',
-    foes: ['gumball', 'purple', 'skitter', 'gremlin'],
+    foes: ['gumball', 'twins', 'ticktock'],
     pace: 12,
     boss: 'cog',
   },

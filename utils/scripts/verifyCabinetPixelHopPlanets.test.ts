@@ -748,3 +748,69 @@ assert.ok(
 console.log(
   'Pixel Hop Painted Planets (Candy, Rondo, Glacier and Clockwork) passed',
 )
+
+// Clockwork hazards use distinct beat/pincer behaviour, and rainbow discs paint a row.
+{
+  assert.ok(STAGES.slice(18, 24).some((s) => s.foes.includes('ticktock')))
+  assert.ok(STAGES.slice(18, 24).some((s) => s.foes.includes('twins')))
+  const game = make(42)
+  game.startStage(18)
+  skipScreens(game)
+  const probe = game as unknown as {
+    tick: number
+    discs: Array<Cell & { rainbow?: boolean; used: boolean }>
+    moveEnemies(): void
+    enemyArrive(e: unknown): void
+    arrive(): void
+    enemies: Array<{
+      kind: string
+      r: number
+      c: number
+      fr: number
+      fc: number
+      hop: number
+      falling: number
+      wait: number
+    }>
+  }
+  const clock = {
+    kind: 'ticktock',
+    r: 1,
+    c: 0,
+    fr: 0,
+    fc: 0,
+    hop: 0,
+    falling: 0,
+    wait: 0,
+  }
+  probe.enemies = [clock]
+  probe.tick = 29
+  probe.moveEnemies()
+  assert.equal(clock.hop, 0)
+  probe.tick = 30
+  probe.moveEnemies()
+  assert.ok(clock.hop > 0)
+  game.paint[clock.r]![clock.c] = 2
+  probe.enemyArrive(clock)
+  assert.equal(game.paint[clock.r]![clock.c], 1)
+  const disc = probe.discs.find((d) => d.rainbow)!
+  assert.ok(disc)
+  const from = game.board.cells.find((c) =>
+    HOP_DIRS.some(([dr, dc]) => c.r + dr === disc.r && c.c + dc === disc.c),
+  )!
+  assert.ok(from, 'rainbow disc is reachable')
+  Object.assign(game.me, {
+    r: disc.r,
+    c: disc.c,
+    fr: from.r,
+    fc: from.c,
+    hop: 0,
+  })
+  probe.arrive()
+  assert.ok(disc.used)
+  assert.ok(
+    game.board.cells
+      .filter((c) => c.r === from.r)
+      .every((c) => game.paint[c.r]![c.c] === 2),
+  )
+}

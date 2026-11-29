@@ -546,7 +546,7 @@ const SECRET_PAGES: LedgerPage[] = [
     'unmasked',
     'Unmasked',
     'Fang Heights, the crypt',
-    'Countess Draculina killed Odette and Violet. She came up the stairs as mist, needed no invitation because Odette gave her one in 1964, and took the fifth Hexblade off the nightstand. Odette saw only the knife move, because a vampire has no reflection. Violet, facing the door, heard her say “Nice wig.”',
+    'Countess Draculina killed Odette and Violet. She came up the stairs as mist, needed no invitation because Odette gave her one in 1964, and took the fifth Hexblade off the nightstand. Odette saw only the knife move, because a vampire has no reflection. Violet, watching the door in the mirror, saw no one and heard her say “Nice wig.”',
     'The last page of the case. It stays shut until the very end.',
     6,
     holds('countess-unmasked'),

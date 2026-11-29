@@ -847,6 +847,7 @@ for (const [id, model] of Object.entries(CHARACTER_MODELS))
   for (const text of [model.role, ...(model.canonNotes ?? [])])
     assert.doesNotMatch(text, /\bproposed\b/i, id + ' is no longer proposed')
 for (const path of [
+  'utils/monstressConvention/chapterTwo.ts',
   'utils/monstressConvention/chapterThree.ts',
   'utils/monstressConvention/chapterSix.ts',
 ])

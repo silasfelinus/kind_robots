@@ -78,6 +78,12 @@ export type WildwaterDef = {
   }
   /** Spillway sheets that run upward while Wildwater lasts and carry her. */
   escalators?: { col: number; width: number; top: number; bottom: number }[]
+  /**
+   * High Tide: the sea rises to `row`, filling every empty cell from there
+   * down across columns `from`..`to` with water while Wildwater lasts. Only a
+   * swimmer (Tidecoat or Gurgle) may turn the tap.
+   */
+  tide?: { row: number; from: number; to: number }
 }
 
 export type StageDef = {
@@ -289,6 +295,16 @@ export const WORLD_TWO: StageDef[] = [
     code: '2-1',
     name: 'Floating Wharves',
     gurgleBarrel: { col: 5, row: 20 },
+    wildwater: {
+      name: 'High Tide',
+      // The tap sits on the dry pierhead; the pits and wharves beyond flood
+      // into a swim course where the old blocks stand up like crane tops.
+      tap: { col: 42, row: 19 },
+      pearl: { col: 116, row: 16 },
+      // The crane top that holds the Pearl, a leap from the high water.
+      steps: [{ row: 16, from: 114, to: 117 }],
+      tide: { row: 19, from: 47, to: 124 },
+    },
     rows: [
       '...................................................................................................................................................................................................................................................................................................................................................................',
       '...................................................................................................................................................................................................................................................................................................................................................................',

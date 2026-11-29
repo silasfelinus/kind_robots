@@ -11,6 +11,7 @@ import {
   SOLID_LADDER,
   SOLID_LEDGE,
   SOLID_SLOPE_UP,
+  SOLID_WATER,
   TILE,
   WILDWATER_COURSE_CODES,
 } from '../arcade/games/savePlumberLevels'
@@ -461,6 +462,103 @@ assert.deepEqual(
   ['1-sluice', '1-h'],
 )
 console.log('Save the Plumber Spillway Opens: OK')
+
+// 2-1 Floating Wharves, "High Tide": the sea rises over the wharves.
+const wharves = CAMPAIGN.find((course) => course.code === '2-1')!
+const highTide = wharves.wildwater!
+const tide = highTide.tide!
+assert.equal(highTide.name, 'High Tide')
+assert.ok(WILDWATER_COURSE_CODES.includes('2-1'))
+const wharfStage = parseStage(wharves)
+assert.notEqual(
+  wharfStage.solid[highTide.tap.row * wharfStage.cols + highTide.tap.col],
+  0,
+  'the tap stands on the dry pierhead',
+)
+assert.ok(highTide.tap.col < tide.from, 'the pierhead stays above the tide')
+assert.ok(highTide.pearl.row < tide.row, 'the Pearl waits above high water')
+const flooded = (run: PlumberRun) => {
+  let cells = 0
+  for (let col = tide.from; col <= tide.to; col++)
+    for (let row = tide.row; row < wharfStage.rows; row++)
+      if (run.solidAt(col, row) === SOLID_WATER) cells++
+  return cells
+}
+
+const sea = new PlumberRun(options, { customLevel: wharves })
+frame(sea)
+const dryWater = flooded(sea)
+sea.hero = {
+  x: highTide.tap.col * TILE + TILE / 2,
+  y: highTide.tap.row * TILE - HERO_TALL,
+  vx: 0,
+  vy: 0,
+}
+for (let i = 0; i < 20; i++) frame(sea)
+assert.equal(sea.ground, true)
+assert.equal(sea.power, null)
+frame(sea, [], ['x'])
+assert.equal(sea.wildwaterActive, false, 'a non-swimmer cannot raise the sea')
+assert.equal(flooded(sea), dryWater)
+
+sea.power = 'tidecoat'
+frame(sea, [], ['x'])
+assert.equal(sea.wildwaterActive, true)
+assert.equal(sea.music, PLUMBER_WILDWATER_MUSIC)
+assert.ok(flooded(sea) > dryWater + 200, 'the wharves become a swim course')
+assert.equal(
+  sea.solidAt(highTide.steps[0]!.from, highTide.steps[0]!.row),
+  SOLID_LEDGE,
+)
+for (let i = 0; i < 20; i++) frame(sea)
+assert.equal(sea.mode, 'play', 'the pierhead stays dry')
+
+// Swim and leap crane top to crane top with real input to the Pearl.
+const pearlX = highTide.pearl.col * TILE + TILE / 2
+let swam = false
+for (let i = 0; i < 900 && sea.wildwaterActive; i++) {
+  const held: ArcadeButton[] = ['up']
+  if (sea.hero.x < pearlX - 3) held.push('right')
+  else if (sea.hero.x > pearlX + 3) held.push('left')
+  frame(sea, held)
+  assert.equal(sea.mode, 'play')
+  if (sea.solidAt(Math.floor(sea.hero.x / TILE), 20) === SOLID_WATER)
+    swam = true
+}
+assert.ok(swam, 'she crossed flooded wharves')
+assert.equal(sea.wildwaterActive, false)
+assert.ok(sea.pearls.has('2-1'))
+assert.equal(flooded(sea), dryWater, 'the tide goes back out')
+for (let i = 0; i < 90; i++) frame(sea)
+assert.equal(sea.mode, 'play')
+assert.equal(sea.ground, true, 'she lands on the drained wharf')
+frame(sea, [], ['x'])
+assert.equal(sea.wildwaterActive, false)
+
+// Drowning in the tide restores the dry wharves for a drowned.
+const drowned = new PlumberRun(options, { customLevel: wharves })
+frame(drowned)
+drowned.hero = {
+  x: highTide.tap.col * TILE + TILE / 2,
+  y: highTide.tap.row * TILE - HERO_TALL,
+  vx: 0,
+  vy: 0,
+}
+for (let i = 0; i < 20; i++) frame(drowned)
+drowned.power = 'tidecoat'
+frame(drowned, [], ['x'])
+assert.equal(drowned.wildwaterActive, true)
+drowned.power = null
+for (let i = 0; i < 120 && drowned.mode === 'play'; i++)
+  frame(drowned, ['right'])
+assert.notEqual(
+  drowned.mode,
+  'play',
+  'losing the Tidecoat in the tide is fatal',
+)
+assert.equal(drowned.wildwaterActive, false)
+assert.equal(flooded(drowned), dryWater)
+console.log('Save the Plumber High Tide: OK')
 
 const assembly = RUSTBOLT_KEEP.wildwater!
 const factory = new PlumberRun(options, { customLevel: RUSTBOLT_KEEP })

@@ -286,6 +286,16 @@ assert.match(slimeBoard, /'slime-pack-status-' \+ id/)
 assert.match(slimeBoard, /'slime-pack-rarity-' \+ id/)
 assert.match(slimeBoard, /'slime-pack-faction-' \+ id/)
 assert.match(slimeBoard, /rarityOf\(cardById\(id\)\)/)
+for (const rarity of ['common', 'uncommon', 'rare'])
+  assert.ok(slimeBoard.includes('.sb-pack-tag.rarity-' + rarity))
+const revealFace = slimeBoard.match(/\.sb-pack-inspect \{([^}]+)\}/)?.[1] ?? ''
+assert.match(revealFace, /position: relative/)
+assert.match(revealFace, /aspect-ratio: 2 \/ 3/)
+assert.match(revealFace, /--rules-open: 1/)
+assert.match(slimeBoard, /'slime-board-count-' \+ tab\.id/)
+assert.match(slimeBoard, /quest\.ready && !quest\.claimed/)
+assert.match(slimeBoard, /currentChallenges\(lab\.progress, now\.value\)/)
+assert.match(slimeBoard, /v-if="tab\.id !== 'packs' \|\| tab\.ready"/)
 let wallet = { ...fresh, meat: 400 * PACK_COST }
 let refunded = 0
 let sawDuplicate = false

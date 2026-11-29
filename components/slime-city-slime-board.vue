@@ -45,9 +45,15 @@
         >
           {{ tab.label }}
           <span
-            v-if="tab.ready"
+            v-if="tab.id !== 'packs' || tab.ready"
             class="sb-tab-badge"
-            :aria-label="tab.ready + ' ready to claim'"
+            :class="{ 'is-empty': !tab.ready }"
+            :data-testid="'slime-board-count-' + tab.id"
+            :aria-label="
+              tab.id === 'packs'
+                ? 'Pack affordable'
+                : tab.ready + ' ready to claim'
+            "
             >{{ tab.ready }}</span
           >
         </button>
@@ -230,6 +236,7 @@
     <div
       v-else
       class="sb-stage sb-shop kr-scroll"
+      :class="{ 'sb-shop-revealed': lab.progress.lastPack.length > 0 }"
       role="tabpanel"
       aria-label="Pack shop"
       data-testid="slime-pack-shop"
@@ -292,7 +299,7 @@
         <div class="sb-reveal-cards">
           <div
             v-for="id in lab.progress.lastPack"
-            :key="id"
+            :key="lab.progress.opened + ':' + id"
             class="sb-reveal-card"
           >
             <div class="sb-pack-tags">
@@ -377,6 +384,7 @@ import { slimeArtId } from '~/utils/slimeCity/artManifest'
 import { cardById } from '~/utils/slimeCity/prototypes'
 import {
   bountyUnit,
+  currentChallenges,
   lastPackSummary,
   rarityOf,
   msUntilReset,
@@ -418,14 +426,17 @@ onUnmounted(() => {
   timers.forEach(clearTimeout)
 })
 
+const challenges = computed(() => currentChallenges(lab.progress, now.value))
 const daily = computed(() =>
-  lab.challengeList.filter((quest) => quest.period === 'daily'),
+  challenges.value.filter((quest) => quest.period === 'daily'),
 )
 const weekly = computed(() =>
-  lab.challengeList.filter((quest) => quest.period === 'weekly'),
+  challenges.value.filter((quest) => quest.period === 'weekly'),
 )
-const readyCount = (list: { ready: boolean }[]) =>
-  list.filter((quest) => quest.ready).length
+const readyCount = (list: { ready: boolean; claimed: boolean }[]) =>
+  lab.progressLoaded
+    ? list.filter((quest) => quest.ready && !quest.claimed).length
+    : 0
 
 const tabs = computed(() => {
   const list: {
@@ -678,7 +689,10 @@ async function buyPack(): Promise<void> {
   border: 1px solid #ffffff22;
 }
 .sb-tab {
-  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
   min-height: 2.5rem;
   padding: 0.35rem 0.9rem;
   border-radius: 0.65rem;
@@ -713,19 +727,21 @@ async function buyPack(): Promise<void> {
   --sb-tab-color: #ff7ad9;
 }
 .sb-tab-badge {
-  position: absolute;
-  top: -0.35rem;
-  right: -0.3rem;
-  min-width: 1.2rem;
-  height: 1.2rem;
+  flex: none;
+  min-width: 1.25rem;
+  height: 1.25rem;
   padding: 0 0.25rem;
   border-radius: 999px;
   background: #ff3b6b;
   color: #fff;
-  font-size: 0.68rem;
-  line-height: 1.2rem;
+  font-size: 0.75rem;
+  line-height: 1.25rem;
   letter-spacing: 0;
-  box-shadow: 0 0 0 2px #14102a;
+  box-shadow: 0 0 0 1px #14102a;
+}
+.sb-tab-badge.is-empty {
+  background: #14102a;
+  color: #c9c3e6;
 }
 .sb-fight {
   display: flex;
@@ -1197,26 +1213,37 @@ async function buyPack(): Promise<void> {
   font-size: 0.76rem;
   color: #e7e2f6;
 }
+.sb-shop-revealed .sb-pack {
+  grid-template-columns: minmax(4rem, 7rem) minmax(0, 1fr);
+}
 .sb-reveal-cards {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 9.5rem));
-  gap: 0.6rem;
-}
-.sb-reveal-card {
-  border-radius: 0.6rem;
-  animation: sb-deal 0.4s ease-out both;
+  grid-template-columns: repeat(3, minmax(11rem, 16rem));
+  gap: 0.75rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  padding: 0.25rem 0.25rem 0.75rem;
 }
 .sb-reveal-card {
   min-width: 0;
   display: grid;
-  gap: 0.3rem;
+  gap: 0.4rem;
   align-content: start;
+  scroll-snap-align: start;
+  animation: sb-deal 0.4s ease-out both;
 }
 .sb-pack-inspect {
+  --rules-open: 1;
+  position: relative;
+  display: block;
   min-width: 0;
   width: 100%;
+  aspect-ratio: 2 / 3;
   padding: 0;
   border: 0;
+  border-radius: 0.8rem;
+  overflow: hidden;
   background: transparent;
 }
 .sb-pack-tags {
@@ -1232,18 +1259,28 @@ async function buyPack(): Promise<void> {
   padding: 0.2rem 0.3rem;
   border: 1px solid currentColor;
   border-radius: 0.3rem;
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   font-weight: 900;
   line-height: 1.15;
   text-transform: uppercase;
   color: #e2e8f0;
   background: #141c2b;
 }
+.sb-pack-tag.rarity-common {
+  color: #e2e8f0;
+  background: #253346;
+}
 .sb-pack-tag.rarity-uncommon {
-  color: #7dd3fc;
+  color: #8ce8ff;
+  background: #10394c;
 }
 .sb-pack-tag.rarity-rare {
   color: #ffdc79;
+  background: #503316;
+  font-weight: 1000;
+  letter-spacing: 0.08em;
+  text-shadow: 0 0 0.4rem #ffc44b88;
+  box-shadow: 0 0 0.55rem #ffc44b55;
 }
 .sb-pack-tag.is-new {
   color: #152510;
@@ -1442,9 +1479,11 @@ async function buyPack(): Promise<void> {
   }
   .sb-tab {
     flex: 1;
-    padding-inline: 0.3rem;
-    font-size: 0.66rem;
-    letter-spacing: 0.06em;
+    min-width: 0;
+    gap: 0.15rem;
+    padding-inline: 0.15rem;
+    font-size: 0.62rem;
+    letter-spacing: 0;
   }
   .sb-fight {
     margin-left: auto;
@@ -1457,6 +1496,12 @@ async function buyPack(): Promise<void> {
   }
   .sb-pack {
     grid-template-columns: 8rem minmax(0, 1fr);
+  }
+  .sb-shop-revealed .sb-pack {
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+  }
+  .sb-reveal-cards {
+    grid-template-columns: repeat(3, minmax(12rem, 68%));
   }
 }
 </style>

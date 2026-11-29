@@ -267,6 +267,11 @@ import {
   travel,
   type DistrictId,
 } from '../utils/slimeCity/city'
+import {
+  SLIME_JOURNEY_OPEN,
+  isJourneyClash,
+  isJourneyView,
+} from '../utils/slimeCity/journeyGate'
 
 /**
  * One focused city screen at a time (Silas, 2026-11-02: "We should generally
@@ -355,6 +360,11 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     | 'tower'
     | 'vs'
   >('home')
+  /**
+   * JOURNEY is closed to players (utils/slimeCity/journeyGate.ts). Its own
+   * tests open it here to keep the shelved story and city working.
+   */
+  const journeyOpen = ref(SLIME_JOURNEY_OPEN)
   const activeTeam = ref<TeamId>('catgirls')
   const enemyTeam = ref<TeamId>('bloodfairies')
   const mode = ref<ModeId>('blackout')
@@ -1937,6 +1947,7 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
 
   /** Deal a new Clash match. Bouts set their own kind, rival and terms. */
   function launchClash(next: Omit<ClashLaunch, 'id'>): void {
+    if (!journeyOpen.value && isJourneyClash(next.kind)) return leaveJourney()
     stop()
     // An abandoned City or Story bout never inherits a practice or reward
     // result.
@@ -2127,6 +2138,7 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
    * a server that cannot be reached, still deals the bout, unrewarded.
    */
   async function launchBout(next: Omit<ClashLaunch, 'id'>): Promise<void> {
+    if (!journeyOpen.value && isJourneyClash(next.kind)) return leaveJourney()
     boutUnrewarded.value = ''
     const signedIn =
       cpuRewardsAvailable.value && progressLoaded.value && correctAccount()
@@ -2481,6 +2493,7 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
   /** The CITY tab: from another view, return to the screen you left (or the
    *  event waiting for you); from inside the city, back out to the map. */
   function showCity(): void {
+    if (!journeyOpen.value) return leaveJourney()
     stop()
     if (view.value === 'city') cityScreen.value = 'map'
     else if (cityEvent.value && cityScreen.value === 'map')
@@ -2489,6 +2502,7 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
   }
 
   function showCityMap(): void {
+    if (!journeyOpen.value) return leaveJourney()
     stop()
     cityScreen.value = 'map'
     view.value = 'city'
@@ -2496,6 +2510,7 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
 
   /** Replace the map with a full-stage scene for the selected district. */
   function enterCity(screen: CityScreen = 'district'): void {
+    if (!journeyOpen.value) return leaveJourney()
     stop()
     cityScreen.value = screen
     view.value = 'city'
@@ -2567,7 +2582,14 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     persistStory()
   }
 
+  /** JOURNEY is closed: anything that would open it lands on the title. */
+  function leaveJourney(): void {
+    stop()
+    view.value = 'home'
+  }
+
   function showCampaign(): void {
+    if (!journeyOpen.value) return leaveJourney()
     stop()
     campaignBout.value = null
     if (campaignRewardChoices.value) campaignScreen.value = 'aftermath'
@@ -2601,6 +2623,7 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
 
   /** Find the next campaign rival without skipping real city street encounters. */
   function findCampaignBattle(): void {
+    if (!journeyOpen.value) return leaveJourney()
     if (!campaignDistrict.value) return
     stop()
     districtId.value = campaignDistrict.value
@@ -2630,6 +2653,7 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
 
   /** Look at a district's dossier (travel is separate, along streets). */
   function visit(id: string): void {
+    if (!journeyOpen.value) return leaveJourney()
     if (!(id in CITY_PLAN)) return
     districtId.value = id as DistrictId
     view.value = 'city'
@@ -3118,6 +3142,14 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     return cardById(id).name
   }
 
+  watch(
+    view,
+    (next) => {
+      if (!journeyOpen.value && isJourneyView(next)) view.value = 'home'
+    },
+    { flush: 'sync' },
+  )
+
   watch(view, (next, before) => {
     if (
       before === 'clash' &&
@@ -3426,6 +3458,7 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     fightRival,
     fightContract,
     showCampaign,
+    journeyOpen,
     findCampaignBattle,
     startCampaignBattle,
     resetCity,

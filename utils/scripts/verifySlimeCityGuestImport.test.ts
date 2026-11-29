@@ -201,7 +201,7 @@ for (const name of [
 
 // The title screen shows the offer with both answers and says what stays.
 const splash = readFileSync('components/slime-city-splash.vue', 'utf8')
-assert.match(splash, /v-if="lab\.deviceImport"/)
+assert.match(splash, /v-if="lab\.journeyOpen && lab\.deviceImport"/)
 assert.match(splash, /data-testid="slime-splash-import-go"/)
 assert.match(splash, /@click="lab\.importDeviceJourney\(\)"/)
 assert.match(splash, /data-testid="slime-splash-import-skip"/)

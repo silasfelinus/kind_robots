@@ -9,7 +9,7 @@ import type { GameAchievementDef } from '../../gameAchievements'
 const STYLE =
   'Slime City palette: toxic slime green, neon magenta and chrome on wet midnight asphalt, gritty punk comic-book illustration, bold ink linework, rich controlled colour, dramatic rim lighting, centered emblem composition, every surface bare and unmarked.'
 
-export const SLIME_CITY_ACHIEVEMENTS: GameAchievementDef[] = [
+const ALL_SLIME_CITY_ACHIEVEMENTS: GameAchievementDef[] = [
   {
     game: 'slime-city',
     key: 'first-clash-win',
@@ -254,3 +254,34 @@ export const SLIME_CITY_ACHIEVEMENTS: GameAchievementDef[] = [
     artPrompt: `A victorious fighter stands before the empty throne of the Grand Pit coliseum holding a bundle of glowing title deeds, one hand reaching toward the throne and the other toward a crowd of neighbourhood delegates waiting in the arena light. ${STYLE}`,
   },
 ]
+
+/**
+ * JOURNEY's achievements, shelved while JOURNEY is closed
+ * (utils/slimeCity/journeyGate.ts, Silas 2026-11-29 PT). They stay written so
+ * JOURNEY can bring them back; scripts/seed_achievements.ts deactivates their
+ * rows and keeps everyone's earned records.
+ */
+export const SLIME_CITY_JOURNEY_ACHIEVEMENT_KEYS: readonly string[] = [
+  'chapter-won',
+  'district-champion',
+  'campaign-catgirls',
+  'campaign-bloodfairies',
+  'campaign-ironjaw',
+  'campaign-riot',
+  'campaign-undertow',
+  'campaign-exchange',
+  'conviction-triumph',
+  'cunning-compromise',
+  'all-crews',
+  'city-finale',
+]
+
+export const SLIME_CITY_JOURNEY_ACHIEVEMENTS: GameAchievementDef[] =
+  ALL_SLIME_CITY_ACHIEVEMENTS.filter((def) =>
+    SLIME_CITY_JOURNEY_ACHIEVEMENT_KEYS.includes(def.key),
+  )
+
+export const SLIME_CITY_ACHIEVEMENTS: GameAchievementDef[] =
+  ALL_SLIME_CITY_ACHIEVEMENTS.filter(
+    (def) => !SLIME_CITY_JOURNEY_ACHIEVEMENT_KEYS.includes(def.key),
+  )

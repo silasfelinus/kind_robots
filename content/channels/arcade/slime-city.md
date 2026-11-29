@@ -5,8 +5,8 @@ tabKey: slime-city
 label: Slime City
 title: Slime City
 subtitle: Five-alley card battles
-summary: Card battles, rival crews, city stories.
-description: A five-alley card battler. Play CLASH against the CPU or a friend, follow each of six crews through a five-chapter story, climb the twelve-floor Tower, and build 20-card decks from 300 cards that evolve as you replay them.
+summary: Card battles, rival crews, a twelve-floor Tower.
+description: A five-alley card battler. Play CLASH against the CPU or a friend with six rival crews, climb the twelve-floor Tower, and build 20-card decks from 300 cards that evolve as you replay them.
 icon: kind-icon:cat
 image: /api/art/images/272640/file
 route: /play/slime-city
@@ -22,8 +22,8 @@ tutorial:
     at 40. Ready fighters hit the rival boss when their opposing alley is
     empty and no trap stops them. If both bosses survive round 24, the boss
     with more health wins; equal health is a draw.
-    Pick a crew on HOME. VS is a quick match, JOURNEY is your crew's story,
-    TOWER is a twelve-floor climb, and COLLECTION builds 20-card decks.
+    VS is a quick match against the CPU or a friend, TOWER is a twelve-floor
+    climb, and COLLECTION builds 20-card decks.
   sections:
     - key: victory
       title: How to win
@@ -72,8 +72,8 @@ tutorial:
     - key: slime-board
       title: The Slime Board and Meat
       body: >-
-        Meat is the only thing Slime City pays. Signed-in CPU fights in VS,
-        JOURNEY and TOWER pay Meat for the first ten bouts each Pacific day,
+        Meat is the only thing Slime City pays. Signed-in CPU fights in VS
+        and TOWER pay Meat for the first ten bouts each Pacific day,
         and bounties on the Slime Board pay more. DAILY bounties reset at
         midnight Pacific, WEEKLY bounties reset at midnight Pacific going into
         Monday, and EVERGREEN missions never reset and pay once. Your level
@@ -85,4 +85,4 @@ tutorial:
       body: Tap underlined terms on an enlarged card for their definitions.
 ---
 
-Pick a crew, play a five-alley CLASH, and follow your crew's story through Slime City.
+Pick a crew, play a five-alley CLASH, and climb the Tower in Slime City.

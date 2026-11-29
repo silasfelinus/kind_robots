@@ -1263,6 +1263,8 @@ const { createPinia, setActivePinia } = await import('pinia')
 const { useSlimeCityStore } = await import('../../stores/slimeCity')
 setActivePinia(createPinia())
 const lab = useSlimeCityStore()
+// JOURNEY is closed to players; these checks keep its shelved code working.
+lab.journeyOpen = true
 /** Play the store's launched Clash bout CPU vs CPU and report the result. */
 function playStoreClash(): ClashState {
   const setup = lab.clashSetup()

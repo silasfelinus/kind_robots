@@ -44,7 +44,7 @@
           currency is meat.
         </p>
         <button
-          v-if="canContinue"
+          v-if="lab.journeyOpen && canContinue"
           type="button"
           class="scs-continue"
           :disabled="leaving"
@@ -58,7 +58,7 @@
           >
         </button>
         <div
-          v-if="lab.deviceImport"
+          v-if="lab.journeyOpen && lab.deviceImport"
           class="scs-import"
           role="region"
           aria-label="Journey saved on this device"
@@ -105,6 +105,7 @@
             <icon name="kind-icon:trophy" class="h-6 w-6" />
           </button>
           <button
+            v-if="lab.journeyOpen"
             type="button"
             class="scs-settings"
             aria-label="Scrapbook and endings"
@@ -153,11 +154,15 @@
           :art-fallbacks="slimeCityFallbacks"
         />
         <p class="scs-trophies-note">
-          Win Clashes, finish crew stories and climb the Tower to earn them.
+          Win Clashes, build decks and climb the Tower to earn them.
         </p>
       </section>
 
-      <nav class="scs-modes" aria-label="Play Slime City">
+      <nav
+        class="scs-modes"
+        :class="{ 'no-journey': !lab.journeyOpen }"
+        aria-label="Play Slime City"
+      >
         <button
           type="button"
           class="scs-tile primary"
@@ -176,6 +181,7 @@
           <strong>{{ modes[0]!.title }}</strong>
         </button>
         <button
+          v-if="lab.journeyOpen"
           type="button"
           class="scs-tile"
           :disabled="leaving"
@@ -684,6 +690,9 @@ onBeforeUnmount(() => clearTimeout(timer))
   grid-template-columns: repeat(4, minmax(0, 17rem));
   gap: clamp(0.4rem, 1.4cqw, 0.9rem);
 }
+.scs-modes.no-journey {
+  grid-template-columns: repeat(3, minmax(0, 17rem));
+}
 .scs-tile {
   position: relative;
   isolation: isolate;
@@ -841,6 +850,9 @@ onBeforeUnmount(() => clearTimeout(timer))
   }
   .scs-modes {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .scs-modes.no-journey {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .scs-tile {
     aspect-ratio: 5 / 4;

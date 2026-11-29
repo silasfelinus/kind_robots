@@ -112,6 +112,21 @@ export interface EvergreenMission {
   target: number
   meat: number
 }
+/**
+ * JOURNEY's missions, shelved while JOURNEY is closed
+ * (utils/slimeCity/journeyGate.ts): kept so they can come back, but not
+ * listed, counted or claimable.
+ */
+export const SHELVED_JOURNEY_MISSIONS: EvergreenMission[] = [
+  {
+    id: 'ever-rival',
+    title: 'Called Out',
+    description: 'Win a SOLO story rival bout in the city.',
+    metric: 'rivalWins',
+    target: 1,
+    meat: 40,
+  },
+]
 export const EVERGREEN_MISSIONS: EvergreenMission[] = [
   {
     id: 'ever-first-win',
@@ -136,14 +151,6 @@ export const EVERGREEN_MISSIONS: EvergreenMission[] = [
     metric: 'crewWins',
     target: TEAMS.length,
     meat: 120,
-  },
-  {
-    id: 'ever-rival',
-    title: 'Called Out',
-    description: 'Win a SOLO story rival bout in the city.',
-    metric: 'rivalWins',
-    target: 1,
-    meat: 40,
   },
   {
     id: 'ever-tower',

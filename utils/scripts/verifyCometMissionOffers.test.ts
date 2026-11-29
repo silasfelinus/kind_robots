@@ -618,7 +618,6 @@ assert.ok(coordinatedCases > 0)
 assert.ok(page.includes('data-testid="academy-mission-coordinate"'))
 assert.ok(page.includes('data-testid="academy-novel-choice-coordinate"'))
 
-
 // Full-term ending witness search. Every day starts from the previous day's
 // real engine output. No standings, injury, evidence, HP, position or history
 // are fabricated. Keep a witness for each distinct ending, including the
@@ -702,9 +701,15 @@ function attemptActualParley(run: AcademyRun): AcademyRun {
   // the same actions used by the tactical UI. The search is bounded and
   // deterministic; it can fail rather than silently manufacture a victory.
   for (let turn = 0; turn < 12 && state.phase === 'active'; turn++) {
-    for (const ally of state.units.filter((unit) => unit.team === 'squad' && unit.hp > 0)) {
+    for (const ally of state.units.filter(
+      (unit) => unit.team === 'squad' && unit.hp > 0,
+    )) {
       state.selected = ally.id
-      for (let action = 0; action < 4 && state.phase === 'active' && ally.hp > 0; action++) {
+      for (
+        let action = 0;
+        action < 4 && state.phase === 'active' && ally.hp > 0;
+        action++
+      ) {
         if (discoverRivalSecret(battle)) continue
         if (canParleyWithLieutenant(battle)) {
           assert.ok(parleyWithLieutenant(battle, 'truce'))
@@ -712,28 +717,49 @@ function attemptActualParley(run: AcademyRun): AcademyRun {
         }
         if (secureRivalObjective(battle)) continue
         if (ally.ap < 1) break
-        const enemies = state.units.filter((unit) => unit.team === 'rival' && unit.hp > 0)
+        const enemies = state.units.filter(
+          (unit) => unit.team === 'rival' && unit.hp > 0,
+        )
         const boss = enemies.find((unit) => unit.signatureBoss)
         const targets = enemies
           .filter((unit) => !unit.signatureBoss || unit.hp > 2)
           .map((unit) => ({ unit, shot: previewShot(ally, unit, state.map) }))
-          .filter(({ unit, shot }) => shot.hit > 0 && (!unit.signatureBoss || unit.hp > shot.damage))
-          .sort((a, b) => Number(Boolean(a.unit.signatureBoss)) - Number(Boolean(b.unit.signatureBoss)) || b.shot.hit - a.shot.hit)
-        if (ally.ap >= 2 && targets[0] && fireSelected(state, targets[0].unit)) {
+          .filter(
+            ({ unit, shot }) =>
+              shot.hit > 0 && (!unit.signatureBoss || unit.hp > shot.damage),
+          )
+          .sort(
+            (a, b) =>
+              Number(Boolean(a.unit.signatureBoss)) -
+                Number(Boolean(b.unit.signatureBoss)) ||
+              b.shot.hit - a.shot.hit,
+          )
+        if (
+          ally.ap >= 2 &&
+          targets[0] &&
+          fireSelected(state, targets[0].unit)
+        ) {
           reconcileTacticalVictory(battle)
           continue
         }
         if (counterSignatureLieutenant(state)) continue
         const goal = !arena.discovered
           ? arena.secretPoint
-          : boss ?? (!arena.secured ? arena.objectivePoint : enemies[0])
+          : (boss ?? (!arena.secured ? arena.objectivePoint : enemies[0]))
         if (!goal) break
         const candidates = Array.from(
           { length: state.map.width * state.map.height },
-          (_, index) => ({ x: index % state.map.width, y: Math.floor(index / state.map.width) }),
+          (_, index) => ({
+            x: index % state.map.width,
+            y: Math.floor(index / state.map.width),
+          }),
         )
           .filter((point) => availableMove(state, point))
-          .sort((a, b) => distance(a, goal) - distance(b, goal) || walkDistance(state, ally, a) - walkDistance(state, ally, b))
+          .sort(
+            (a, b) =>
+              distance(a, goal) - distance(b, goal) ||
+              walkDistance(state, ally, a) - walkDistance(state, ally, b),
+          )
         if (!candidates[0] || !moveSelected(state, candidates[0])) break
       }
     }
@@ -755,32 +781,56 @@ function attemptActualParley(run: AcademyRun): AcademyRun {
   }
 }
 
-const endingWitnesses = new Map<string, { seed: number; policy: string; order: string; log: string[] }>()
-const realTitles = PROM_ENDINGS.filter((title) => !SIMULATION_ENDINGS.includes(title))
+const endingWitnesses = new Map<
+  string,
+  { seed: number; policy: string; order: string; log: string[] }
+>()
+const realTitles = PROM_ENDINGS.filter(
+  (title) => !SIMULATION_ENDINGS.includes(title),
+)
 for (const policy of finalePolicies) {
   for (let seed = 1; seed <= 16; seed++) {
     let run = policy.negotiate
-      ? startFullAcademy(fieldFor('accident-fire'), seed, 'accident-fire', 'shelter')
+      ? startFullAcademy(
+          fieldFor('accident-fire'),
+          seed,
+          'accident-fire',
+          'shelter',
+        )
       : startFullAcademy('kinetic', seed)
     for (let day = 1; day <= 29; day++) {
       assert.equal(run.day, day)
       assert.equal(run.phase, 'map')
-      const site = CITY_SITES.find((entry) => (run.visitedDays?.[entry.id] ?? -7) <= day - 7)!
+      const site = CITY_SITES.find(
+        (entry) => (run.visitedDays?.[entry.id] ?? -7) <= day - 7,
+      )!
       run = visitCitySite(run, site.id)
       const options = encounterFor(run).options
-      const expose = policy.expose === 'all' || (policy.expose === 'one' && day === 11)
-      const explicit = day === 29
-        ? options.find((option) => option.id === policy.guest)
-        : day === 24 && policy.reconcile
-          ? options.find((option) => option.id === 'plot-return-accountable')
-          : expose
-            ? options.find((option) => option.id.endsWith('-expose'))
-            : undefined
-      const pick = explicit ?? (policy.neglect
-        ? options.filter((option) => !option.id.endsWith('-expose')).at(-1)
-        : options.filter((option) => expose || !option.id.endsWith('-expose'))[0]) ?? options[0]!
+      const expose =
+        policy.expose === 'all' || (policy.expose === 'one' && day === 11)
+      const explicit =
+        day === 29
+          ? options.find((option) => option.id === policy.guest)
+          : day === 24 && policy.reconcile
+            ? options.find((option) => option.id === 'plot-return-accountable')
+            : expose
+              ? options.find((option) => option.id.endsWith('-expose'))
+              : undefined
+      const pick =
+        explicit ??
+        (policy.neglect
+          ? options.filter((option) => !option.id.endsWith('-expose')).at(-1)
+          : options.filter(
+              (option) => expose || !option.id.endsWith('-expose'),
+            )[0]) ??
+        options[0]!
       const recruit = recruitableContact(run)
-      if (!policy.neglect && !explicit && recruit && knownContacts(run).length < 5) {
+      if (
+        !policy.neglect &&
+        !explicit &&
+        recruit &&
+        knownContacts(run).length < 5
+      ) {
         run = recruitContact(run, recruit.id)
       } else {
         run = chooseEncounter(run, pick.id)
@@ -791,21 +841,33 @@ for (const policy of finalePolicies) {
         const calls = incidentsFor(run)
         const clued = new Set((run.missionClues ?? []).map(caseThread))
         const lead = policy.investigate
-          ? calls.find((call) => districtSecretWithin(run, call.id))
-            ?? calls.find((call) => expandedMissionFor(call.id) && !clued.has(caseThread(call.id)))
-            ?? calls.find((call) => expandedMissionFor(call.id))
-            ?? calls[0]!
+          ? (calls.find((call) => districtSecretWithin(run, call.id)) ??
+            calls.find(
+              (call) =>
+                expandedMissionFor(call.id) && !clued.has(caseThread(call.id)),
+            ) ??
+            calls.find((call) => expandedMissionFor(call.id)) ??
+            calls[0]!)
           : calls[0]!
         run = assignPlayerCase(run, lead.id)
         if (policy.investigate && expandedMissionFor(lead.id))
           run = selectMissionApproach(run, lead.id, 'investigate')
-        const available = knownContacts(run).filter((id) => studentAvailable(run, id))
-        const attempt = policy.negotiate && day >= 23 && day <= 28 &&
+        const available = knownContacts(run).filter((id) =>
+          studentAvailable(run, id),
+        )
+        const attempt =
+          policy.negotiate &&
+          day >= 23 &&
+          day <= 28 &&
           !(run.tacticalHistory ?? []).some((entry) => entry.lieutenantParley)
         if (attempt) run = assignTeam(run, lead.id, available.slice(0, 3))
         for (const incident of calls) {
-          if (run.assignments.some((entry) => entry.caseId === incident.id)) continue
-          const free = available.find((id) => !run.assignments.some((entry) => entry.students.includes(id)))
+          if (run.assignments.some((entry) => entry.caseId === incident.id))
+            continue
+          const free = available.find(
+            (id) =>
+              !run.assignments.some((entry) => entry.students.includes(id)),
+          )
           if (free) run = assignTeam(run, incident.id, [free])
         }
         if (attempt) run = attemptActualParley(run)
@@ -822,15 +884,26 @@ for (const policy of finalePolicies) {
       assert.equal(ending.phase, 'ending')
       assert.ok(realTitles.some((title) => title === ending.ending))
       if (!endingWitnesses.has(ending.ending!))
-        endingWitnesses.set(ending.ending!, { seed, policy: policy.name, order, log: ending.log })
+        endingWitnesses.set(ending.ending!, {
+          seed,
+          policy: policy.name,
+          order,
+          log: ending.log,
+        })
     }
   }
 }
 for (const [title, witness] of endingWitnesses)
   console.log('PROM_FINALE_WITNESS ' + JSON.stringify({ title, ...witness }))
-console.log('PROM_FINALE_COVERAGE ' + JSON.stringify({
-  reached: endingWitnesses.size,
-  total: realTitles.length,
-  missing: realTitles.filter((title) => !endingWitnesses.has(title)),
-}))
-assert.ok(endingWitnesses.size >= 4, 'the legal witness search must retain basic finale diversity')
+console.log(
+  'PROM_FINALE_COVERAGE ' +
+    JSON.stringify({
+      reached: endingWitnesses.size,
+      total: realTitles.length,
+      missing: realTitles.filter((title) => !endingWitnesses.has(title)),
+    }),
+)
+assert.ok(
+  endingWitnesses.size >= 4,
+  'the legal witness search must retain basic finale diversity',
+)

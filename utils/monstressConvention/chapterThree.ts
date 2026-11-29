@@ -15,8 +15,8 @@
  * Laguna on stage isn't Laguna. Accounted for is not acquitted: this chapter
  * clears and convicts nobody.
  *
- * Coral Pike, the look-alike, is a supporting character proposed for this
- * chapter. Everyone with a line is an adult; Laguna's younger kids are
+ * Coral Pike, the look-alike, is a canonical supporting character (approved
+ * by Silas 2026-11-28). Everyone with a line is an adult; Laguna's younger kids are
  * scenery only (tadpoles in the pool, toys in the yard) and never a target.
  * Story canon: conductor projects/monstress-convention/STORY-BIBLE.md.
  *

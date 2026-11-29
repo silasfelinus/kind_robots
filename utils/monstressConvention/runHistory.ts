@@ -18,6 +18,7 @@ import {
 } from './prologue'
 import { chapterTwoMaxScore, chapterTwoScore } from './chapterTwo'
 import { chapterThreeMaxScore, chapterThreeScore } from './chapterThree'
+import { chapterFourMaxScore, chapterFourScore } from './chapterFour'
 import { GENERAL_MAX_SCORE, generalCaseScore } from './achievements'
 import type { MonstriqueAudience } from './edition'
 
@@ -31,7 +32,7 @@ type RunNote = {
   earned: (state: CaseState) => boolean
   mature?: true
   /** Later chapters' notes only appear on that chapter's case files. */
-  chapter?: 2 | 3
+  chapter?: 2 | 3 | 4
 }
 
 const has = (state: CaseState, key: string) =>
@@ -196,6 +197,68 @@ export const RUN_NOTES = {
     mature: true,
     chapter: 3,
   },
+  'billing-restored': {
+    done: 'Cleo got her 1986 barcode back',
+    missed: 'Cleo’s 1986 barcode stayed under the sticker.',
+    earned: (state) => has(state, 'billing-restored'),
+    chapter: 4,
+  },
+  'harker-file-4': {
+    done: 'Odette opened Harker File #4',
+    missed: 'Odette never opened Harker File #4 back at Room 205.',
+    earned: (state) => has(state, 'harker-file-4'),
+    chapter: 4,
+  },
+  'shade-accounts': {
+    done: 'Cleo’s order book named both buyers of No. 0',
+    missed: 'Nobody read who buys No. 0 in Cleo’s order book.',
+    earned: (state) => has(state, 'shade-accounts'),
+    chapter: 4,
+  },
+  'tour-insert': {
+    done: 'The 1994 tour insert got photographed',
+    missed: 'The torn 1994 tour insert stayed in its frame.',
+    earned: (state) => has(state, 'tour-insert'),
+    chapter: 4,
+  },
+  'countess-portrait': {
+    done: 'The Countess saw her face for the first time since 1890',
+    missed: 'The Countess never got her portrait.',
+    earned: (state) => has(state, 'countess-portrait'),
+    chapter: 4,
+  },
+  'vespa-portrait': {
+    done: 'Somebody finally held Vespa’s eye',
+    missed: 'Nobody held Vespa’s eye, all four thousand of them.',
+    earned: (state) => has(state, 'vespa-portrait'),
+    chapter: 4,
+  },
+  'blobzo-solid': {
+    done: 'Blobzo had one night solid',
+    missed: 'Blobzo never got her one night solid.',
+    earned: (state) => has(state, 'blobzo-solid'),
+    chapter: 4,
+  },
+  'silver-ghosts': {
+    done: 'Violet heard what the hill turned up',
+    missed: 'Nobody told Violet what the hill turned up.',
+    earned: (state) => has(state, 'ghosts-heard-silver'),
+    chapter: 4,
+  },
+  'tub-dip': {
+    done: 'Iris took the dip in the losers’ lounge',
+    missed: 'Iris never took the dip in the losers’ lounge.',
+    earned: (state) => has(state, 'tub-dip'),
+    mature: true,
+    chapter: 4,
+  },
+  'countess-matinee': {
+    done: 'The Countess shared her private matinee',
+    missed: 'The Countess never shared her private matinee.',
+    earned: (state) => has(state, 'countess-matinee'),
+    mature: true,
+    chapter: 4,
+  },
 } satisfies Record<string, RunNote>
 
 export type RunNoteId = keyof typeof RUN_NOTES
@@ -227,6 +290,7 @@ export function runMaxScore(
   ending: CaseEnding,
   edition: MonstriqueAudience,
 ): number {
+  if (endingChapter(ending) === 4) return chapterFourMaxScore(edition)
   if (endingChapter(ending) === 3) return chapterThreeMaxScore(edition)
   if (endingChapter(ending) === 2) return chapterTwoMaxScore(edition)
   return edition === 'general' ? GENERAL_MAX_SCORE : maxScore('mature')
@@ -237,6 +301,7 @@ function runScore(
   ending: CaseEnding,
   edition: MonstriqueAudience,
 ): number {
+  if (endingChapter(ending) === 4) return chapterFourScore(state, edition)
   if (endingChapter(ending) === 3) return chapterThreeScore(state, edition)
   if (endingChapter(ending) === 2) return chapterTwoScore(state, edition)
   return edition === 'general' ? generalCaseScore(state) : caseScore(state)
@@ -252,6 +317,8 @@ export const ENDING_ROUTE_NOTES: Record<CaseEnding, string> = {
     'Filed with the reel, the invoice and the sleeve. Francesca made five knives, and only four were ever photographed.',
   'real-laguna':
     'Filed with the credit, the statement, the contract and the knife. The Laguna on stage isn’t Laguna, and Hexblade number three never left the bayou.',
+  'on-camera':
+    'Filed with the billing, the shade, the tape and the hot tub. The shade is for people with no shade, and yet the vampire seems cleared.',
 }
 
 export interface CaseRun {

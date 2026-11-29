@@ -134,6 +134,27 @@
           </span>
         </button>
         <button
+          v-if="story.chapterFourUnlocked"
+          type="button"
+          class="mx-choice"
+          data-testid="monstrexx-chapter-four"
+          @click="startChapterFour"
+        >
+          <span class="mx-choice-icon"
+            ><Icon name="kind-icon:map-pin" class="size-6"
+          /></span>
+          <span class="min-w-0 flex-1 text-left">
+            <strong>{{
+              confirmingChapterFour ? 'START OVER?' : 'CHAPTER FOUR'
+            }}</strong>
+            <small>{{
+              confirmingChapterFour
+                ? 'Press again to replace this save'
+                : 'Silver Bite, from the hill lead'
+            }}</small>
+          </span>
+        </button>
+        <button
           type="button"
           class="mx-choice"
           data-testid="monstrexx-settings"
@@ -723,6 +744,7 @@ const hasAchievementDefinitions =
 const confirming = ref(false)
 const confirmingChapter = ref(false)
 const confirmingChapterThree = ref(false)
+const confirmingChapterFour = ref(false)
 const confirmingErase = ref(false)
 const eraseFeedback = ref('')
 const scrapTab = ref<
@@ -809,12 +831,14 @@ function chooseContinue(): void {
   confirming.value = false
   confirmingChapter.value = false
   confirmingChapterThree.value = false
+  confirmingChapterFour.value = false
   if (story.value.hasSavedCase) emit('continue')
 }
 
 function startChapterTwo(): void {
   confirming.value = false
   confirmingChapterThree.value = false
+  confirmingChapterFour.value = false
   if (story.value.hasSavedCase && !confirmingChapter.value) {
     confirmingChapter.value = true
     return
@@ -827,12 +851,26 @@ function startChapterTwo(): void {
 function startChapterThree(): void {
   confirming.value = false
   confirmingChapter.value = false
+  confirmingChapterFour.value = false
   if (story.value.hasSavedCase && !confirmingChapterThree.value) {
     confirmingChapterThree.value = true
     return
   }
   confirmingChapterThree.value = false
   story.value.beginChapterThreeCase()
+  emit('continue')
+}
+
+function startChapterFour(): void {
+  confirming.value = false
+  confirmingChapter.value = false
+  confirmingChapterThree.value = false
+  if (story.value.hasSavedCase && !confirmingChapterFour.value) {
+    confirmingChapterFour.value = true
+    return
+  }
+  confirmingChapterFour.value = false
+  story.value.beginChapterFourCase()
   emit('continue')
 }
 

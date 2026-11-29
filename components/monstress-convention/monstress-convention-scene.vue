@@ -923,6 +923,7 @@ import { MONSTRESS_CONVENTION } from '~/utils/playbookKit/games/monstressConvent
 import { ENDING_ROUTE_NOTES } from '~/utils/monstressConvention/runHistory'
 import { CHAPTER_TWO_OPENERS } from '~/utils/monstressConvention/chapterTwo'
 import { CHAPTER_THREE_OPENERS } from '~/utils/monstressConvention/chapterThree'
+import { CHAPTER_FOUR_OPENERS } from '~/utils/monstressConvention/chapterFour'
 import { useMonstriqueSoundStore } from '~/stores/monstriqueSoundStore'
 import { usePlaybookKitStore } from '~/stores/playbookKitStore'
 import { monstriqueCuesFor, monstriqueMoodFor } from '~/utils/monstrique/sound'
@@ -973,6 +974,7 @@ const CHAPTER_LABELS = {
   1: 'CHAPTER ONE · THE LAST CALL',
   2: 'CHAPTER TWO · BEACH HEX',
   3: 'CHAPTER THREE · BRINE BOTTOMS',
+  4: 'CHAPTER FOUR · SILVER BITE',
 } as const
 const chapterLabel = computed(
   () => CHAPTER_LABELS[chapterOf(story.value.state)],
@@ -981,14 +983,19 @@ const canContinue = computed(() => {
   const { ending } = story.value.state
   if (!ending) return false
   const chapter = chapterOf(story.value.state)
+  if (chapter === 3) return CHAPTER_FOUR_OPENERS.includes(ending)
   return chapter === 1
     ? CHAPTER_TWO_OPENERS.includes(ending)
     : chapter === 2 && CHAPTER_THREE_OPENERS.includes(ending)
 })
-const continueLabel = computed(() =>
-  chapterOf(story.value.state) === 2
-    ? 'CHAPTER THREE: BRINE BOTTOMS'
-    : 'CHAPTER TWO: BEACH HEX',
+const CONTINUE_LABELS = {
+  1: 'CHAPTER TWO: BEACH HEX',
+  2: 'CHAPTER THREE: BRINE BOTTOMS',
+  3: 'CHAPTER FOUR: SILVER BITE',
+  4: 'CHAPTER FOUR IS FILED',
+} as const
+const continueLabel = computed(
+  () => CONTINUE_LABELS[chapterOf(story.value.state)],
 )
 const filing = computed(() => {
   const state = story.value.state

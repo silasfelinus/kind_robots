@@ -12,6 +12,7 @@ import {
 import {
   beginNextChapter,
   newCase,
+  newChapterFour,
   newChapterThree,
   newChapterTwo,
   restoreCase,
@@ -46,6 +47,7 @@ import {
 } from '~/utils/monstressConvention/runHistory'
 import { CHAPTER_TWO_OPENERS } from '~/utils/monstressConvention/chapterTwo'
 import { CHAPTER_THREE_OPENERS } from '~/utils/monstressConvention/chapterThree'
+import { CHAPTER_FOUR_OPENERS } from '~/utils/monstressConvention/chapterFour'
 
 export const useMonstriquePublicStore = defineStore('monstriquePublic', () => {
   const user = useUserStore()
@@ -119,6 +121,10 @@ export const useMonstriquePublicStore = defineStore('monstriquePublic', () => {
   /** A case file holds a filed Chapter Two, so Chapter Three can open. */
   const chapterThreeUnlocked = computed(() =>
     runs.value.some((run) => CHAPTER_THREE_OPENERS.includes(run.ending)),
+  )
+  /** A case file holds a filed Chapter Three, so Chapter Four can open. */
+  const chapterFourUnlocked = computed(() =>
+    runs.value.some((run) => CHAPTER_FOUR_OPENERS.includes(run.ending)),
   )
   const currentLine = computed(
     () =>
@@ -493,6 +499,8 @@ export const useMonstriquePublicStore = defineStore('monstriquePublic', () => {
       kit.unlock('moments', 'number-three')
     if (result.state.flags.includes('chapter-three-filed'))
       kit.unlock('moments', 'not-laguna')
+    if (result.state.flags.includes('chapter-four-filed'))
+      kit.unlock('moments', 'seems-cleared')
     for (const keepsake of sideKeepsakes(result.state, audience.value))
       kit.unlock('moments', keepsake)
     if (result.state.ending) kit.unlock('endings', result.state.ending)
@@ -578,6 +586,17 @@ export const useMonstriquePublicStore = defineStore('monstriquePublic', () => {
   function beginChapterThreeCase(): void {
     if (!chapterThreeUnlocked.value) return
     const fresh = newChapterThree(nextCaseSeed(runs.value))
+    if (audience.value === 'mature') matureState.value = fresh
+    else generalState.value = fresh
+    feedback.value = ''
+    activeCutscene.value = null
+    persist()
+  }
+
+  /** Starts Chapter Four fresh, for a player whose case files hold Chapter Three. */
+  function beginChapterFourCase(): void {
+    if (!chapterFourUnlocked.value) return
+    const fresh = newChapterFour(nextCaseSeed(runs.value))
     if (audience.value === 'mature') matureState.value = fresh
     else generalState.value = fresh
     feedback.value = ''
@@ -692,9 +711,11 @@ export const useMonstriquePublicStore = defineStore('monstriquePublic', () => {
     begin,
     chapterTwoUnlocked,
     chapterThreeUnlocked,
+    chapterFourUnlocked,
     continueChapter,
     beginChapterTwoCase,
     beginChapterThreeCase,
+    beginChapterFourCase,
     forgetCase,
     takeAction,
     move,

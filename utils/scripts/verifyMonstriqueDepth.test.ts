@@ -48,6 +48,7 @@ import {
   chapterTwoMaxScore,
 } from '../monstressConvention/chapterTwo'
 import { CHAPTER_THREE_ROOM_IDS } from '../monstressConvention/chapterThree'
+import { CHAPTER_FOUR_ROOM_IDS } from '../monstressConvention/chapterFour'
 import {
   actionForAudience,
   roomForAudience,
@@ -138,7 +139,8 @@ assert.deepEqual(
     .filter(
       (room) =>
         !(CHAPTER_TWO_ROOM_IDS as readonly string[]).includes(room) &&
-        !(CHAPTER_THREE_ROOM_IDS as readonly string[]).includes(room),
+        !(CHAPTER_THREE_ROOM_IDS as readonly string[]).includes(room) &&
+        !(CHAPTER_FOUR_ROOM_IDS as readonly string[]).includes(room),
     )
     .sort(),
   'every Chapter One room is listed',

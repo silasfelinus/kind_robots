@@ -7,6 +7,7 @@ import { performFetch } from '~/stores/utils'
 import {
   beginNextChapter,
   newCase,
+  newChapterFour,
   newChapterThree,
   newChapterTwo,
   monstrexxKitId,
@@ -36,6 +37,7 @@ import {
 } from '~/utils/monstressConvention/runHistory'
 import { CHAPTER_TWO_OPENERS } from '~/utils/monstressConvention/chapterTwo'
 import { CHAPTER_THREE_OPENERS } from '~/utils/monstressConvention/chapterThree'
+import { CHAPTER_FOUR_OPENERS } from '~/utils/monstressConvention/chapterFour'
 
 export const useMonstressConventionStore = defineStore(
   'monstressConvention',
@@ -64,6 +66,9 @@ export const useMonstressConventionStore = defineStore(
     )
     const chapterThreeUnlocked = computed(() =>
       runs.value.some((run) => CHAPTER_THREE_OPENERS.includes(run.ending)),
+    )
+    const chapterFourUnlocked = computed(() =>
+      runs.value.some((run) => CHAPTER_FOUR_OPENERS.includes(run.ending)),
     )
     const saveKey = computed(
       () => 'kr-monstress-case-v2-' + (user.user?.id ?? 'guest'),
@@ -184,6 +189,8 @@ export const useMonstressConventionStore = defineStore(
         kit.unlock('moments', 'number-three')
       if (next.flags.includes('chapter-three-filed'))
         kit.unlock('moments', 'not-laguna')
+      if (next.flags.includes('chapter-four-filed'))
+        kit.unlock('moments', 'seems-cleared')
       for (const keepsake of sideKeepsakes(next, 'mature'))
         kit.unlock('moments', keepsake)
       if (next.ending) kit.unlock('endings', next.ending)
@@ -253,6 +260,13 @@ export const useMonstressConventionStore = defineStore(
       opened.value = true
     }
 
+    function beginChapterFourCase(): void {
+      if (!authorized.value || !chapterFourUnlocked.value) return
+      commit(newChapterFour(nextCaseSeed(runs.value)))
+      activeCutscene.value = null
+      opened.value = true
+    }
+
     function finishCutscene(): void {
       activeCutscene.value = null
     }
@@ -304,9 +318,11 @@ export const useMonstressConventionStore = defineStore(
       begin,
       chapterTwoUnlocked,
       chapterThreeUnlocked,
+      chapterFourUnlocked,
       continueChapter,
       beginChapterTwoCase,
       beginChapterThreeCase,
+      beginChapterFourCase,
       forgetCase,
       takeAction,
       move,

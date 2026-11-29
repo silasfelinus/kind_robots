@@ -2,7 +2,8 @@
 // click adventure. There should be no way to fail or stall a run in
 // monsterique, just keep trying solutions until something works."). In both
 // editions, for Chapter One (prologue.ts), Chapter Two (chapterTwo.ts),
-// Chapter Three (chapterThree.ts) and the shared notebook (depth.ts):
+// Chapter Three (chapterThree.ts), Chapter Four (chapterFour.ts) and the
+// shared notebook (depth.ts):
 //
 // 1. Every ending a case can record is a filed story; the retired `reckless`
 //    headline is gone from endings, achievements, case files and the stage.
@@ -16,8 +17,9 @@
 //    full ending is still reachable.
 // 3. Premature actions are refused with a hint and change nothing: filing
 //    Chapter One at the desk with any of the three facts missing, asking
-//    Francesca about the knives with any Chapter Two clue missing, and asking
-//    Laguna who has been Laguna with any Chapter Three clue missing.
+//    Francesca about the knives with any Chapter Two clue missing, asking
+//    Laguna who has been Laguna with any Chapter Three clue missing, and
+//    asking the Countess where she was with any Chapter Four clue missing.
 // 4. Older saves, case files and scrapbooks holding `reckless` or the
 //    retraction flags still load, and the scores are unchanged.
 
@@ -29,11 +31,13 @@ import {
   FILING_FACTS,
   HOTEL_ROOMS,
   availableTopics,
+  beginChapterFour,
   beginChapterThree,
   beginChapterTwo,
   chapterOf,
   maxScore,
   newCase,
+  newChapterFour,
   newChapterThree,
   newChapterTwo,
   restoreCase,
@@ -54,6 +58,11 @@ import {
   CHAPTER_THREE_REQUIRED,
   chapterThreeMaxScore,
 } from '../monstressConvention/chapterThree'
+import {
+  CHAPTER_FOUR_ENDING,
+  CHAPTER_FOUR_REQUIRED,
+  chapterFourMaxScore,
+} from '../monstressConvention/chapterFour'
 import {
   actionForAudience,
   roomForAudience,
@@ -80,20 +89,22 @@ const source = (path: string) =>
 
 // --- 1. Every ending is a filed story ---------------------------------------
 
-const SUCCESS: Record<1 | 2 | 3, readonly CaseEnding[]> = {
+const SUCCESS: Record<1 | 2 | 3 | 4, readonly CaseEnding[]> = {
   1: ['lead-earned', 'fifth-hexblade'],
   2: [CHAPTER_TWO_ENDING],
   3: [CHAPTER_THREE_ENDING],
+  4: [CHAPTER_FOUR_ENDING],
 }
-const FULL: Record<1 | 2 | 3, CaseEnding> = {
+const FULL: Record<1 | 2 | 3 | 4, CaseEnding> = {
   1: 'fifth-hexblade',
   2: CHAPTER_TWO_ENDING,
   3: CHAPTER_THREE_ENDING,
+  4: CHAPTER_FOUR_ENDING,
 }
 assert.deepEqual([...CHAPTER_ONE_ENDINGS], [...SUCCESS[1]])
 assert.deepEqual(
   [...CASE_ENDINGS],
-  [...SUCCESS[1], ...SUCCESS[2], ...SUCCESS[3]],
+  [...SUCCESS[1], ...SUCCESS[2], ...SUCCESS[3], ...SUCCESS[4]],
 )
 assert.deepEqual([...MONSTRIQUE_ENDINGS], [...CASE_ENDINGS])
 assert.deepEqual(
@@ -111,6 +122,7 @@ for (const path of [
   'utils/monstressConvention/prologue.ts',
   'utils/monstressConvention/chapterTwo.ts',
   'utils/monstressConvention/chapterThree.ts',
+  'utils/monstressConvention/chapterFour.ts',
   'utils/monstressConvention/depth.ts',
   'utils/monstressConvention/edition.ts',
   'utils/monstressConvention/achievements.ts',
@@ -328,7 +340,7 @@ function walk(
 
 const WALKS: Record<Policy, number> = { random: 8, spend: 5, rush: 5 }
 for (const edition of editions) {
-  for (const chapter of [1, 2, 3] as const) {
+  for (const chapter of [1, 2, 3, 4] as const) {
     let seed = chapter * 100
     for (const policy of Object.keys(WALKS) as Policy[]) {
       for (let n = 0; n < WALKS[policy]; n++) {
@@ -338,7 +350,9 @@ for (const edition of editions) {
             ? newCase(seed)
             : chapter === 2
               ? newChapterTwo(seed)
-              : newChapterThree(seed)
+              : chapter === 3
+                ? newChapterThree(seed)
+                : newChapterFour(seed)
         const checkpoints = walk(start, edition, seed, 60, policy)
         for (const state of checkpoints.slice(-2)) {
           const rest = closure(state, edition)
@@ -381,6 +395,25 @@ for (const edition of editions) {
   assert.equal(chapterOf(three.state), 3)
   const rest = closure(three.state, edition)
   assert.deepEqual([...rest.endings], [CHAPTER_THREE_ENDING], edition)
+}
+
+// Chapter Three's filing always carries on into Chapter Four, and a filed
+// Chapter Four is a success ending of its own chapter.
+for (const edition of editions) {
+  const three = closure(newChapterThree(3), edition)
+  assert.deepEqual([...three.endings], [CHAPTER_THREE_ENDING])
+  const four = beginChapterFour({
+    ...three.state,
+    ending: CHAPTER_THREE_ENDING,
+  })
+  assert.equal(
+    four.changed,
+    true,
+    `${edition}: the real Laguna opens Chapter Four`,
+  )
+  assert.equal(chapterOf(four.state), 4)
+  const rest = closure(four.state, edition)
+  assert.deepEqual([...rest.endings], [CHAPTER_FOUR_ENDING], edition)
 }
 
 // --- 3. Premature actions are refused with a hint -----------------------------
@@ -492,6 +525,47 @@ for (const edition of editions) {
   assert.equal(filed.changed, false)
   assert.equal(filed.state, desk)
   assert.match(filed.line, /Laguna Brine/)
+
+  // Asking the Countess where she was early is refused with what is missing.
+  const chaise: CaseState = {
+    ...newChapterFour(9),
+    room: 'mansion-parlour',
+    flags: [...newChapterFour(9).flags, 'mansion-invite', 'countess-met'],
+    topics: [...newChapterFour(9).topics, 'on-camera'],
+  }
+  for (const found of subsets(CHAPTER_FOUR_REQUIRED)) {
+    const state = { ...chaise, evidence: [...chaise.evidence, ...found] }
+    assert.ok(availableTopics(state, 'draculina').includes('on-camera'))
+    const result = actionForAudience(
+      state,
+      { verb: 'ask', target: 'draculina', topic: 'on-camera' },
+      edition,
+    )
+    if (found.length === CHAPTER_FOUR_REQUIRED.length) {
+      assert.equal(result.state.ending, CHAPTER_FOUR_ENDING, edition)
+      continue
+    }
+    assert.equal(
+      result.changed,
+      false,
+      `${edition}: the Countess asked too soon`,
+    )
+    assert.equal(result.state, state, 'the question stays open')
+    assert.match(result.line, /^Draculina: .*Norb: We still need /)
+    assert.ok(availableTopics(state, 'draculina').includes('on-camera'))
+    assert.deepEqual(achievementsFor(state, result.state), [])
+  }
+
+  // Filing Chapter Four at the desk is refused and changes nothing.
+  const desk4 = { ...newChapterFour(9), room: 'investigators-room' as RoomId }
+  const filed4 = actionForAudience(
+    desk4,
+    { verb: 'use', target: 'desk' },
+    edition,
+  )
+  assert.equal(filed4.changed, false)
+  assert.equal(filed4.state, desk4)
+  assert.match(filed4.line, /Countess/)
 }
 
 // --- 4. Older saves, case files and scrapbooks --------------------------------
@@ -501,6 +575,8 @@ assert.equal(chapterTwoMaxScore('mature'), 64)
 assert.equal(chapterTwoMaxScore('general'), 60)
 assert.equal(chapterThreeMaxScore('mature'), 74, 'Chapter Three scores 74')
 assert.equal(chapterThreeMaxScore('general'), 70)
+assert.equal(chapterFourMaxScore('mature'), 94, 'Chapter Four scores 94')
+assert.equal(chapterFourMaxScore('general'), 90)
 
 for (const edition of editions) {
   const legacy = {
@@ -576,5 +652,5 @@ assert.match(
 )
 
 console.log(
-  `Monstrique no fail states: ${swept} states swept, ${tried} actions tried in both editions and all three chapters; only filed stories end a run, premature filing and questions are refused with hints, and old reckless saves load`,
+  `Monstrique no fail states: ${swept} states swept, ${tried} actions tried in both editions and all four chapters; only filed stories end a run, premature filing and questions are refused with hints, and old reckless saves load`,
 )

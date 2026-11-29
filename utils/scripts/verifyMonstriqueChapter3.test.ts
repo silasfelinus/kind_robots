@@ -200,9 +200,8 @@ for (const spec of [MONSTRESS_CONVENTION, MONSTRIQUE_GENERAL_SPEC]) {
       spec.id + ' ' + id,
     )
 }
-assert.deepEqual(
-  MONSTRIQUE_ENDINGS.slice(-1),
-  ['real-laguna'],
+assert.ok(
+  MONSTRIQUE_ENDINGS.includes('real-laguna'),
   'Every Front Page counts the bayou',
 )
 const catalog = new Set(
@@ -1010,7 +1009,9 @@ assert.deepEqual(roundTrip, midway)
 assert.equal(roundTrip.chapter, 3)
 assert.deepEqual(roundTrip.filed, ['lead-earned', 'five-knives'])
 assert.equal(roundTrip.ending, 'real-laguna')
-assert.equal(restoreCase({ ...midway, chapter: 4 }), null)
+// Chapter Four needs Chapter Three filed first, so this save stays in Three.
+assert.equal(chapterOf(restoreCase({ ...midway, chapter: 4 })!), 3)
+assert.equal(restoreCase({ ...midway, chapter: 5 }), null)
 assert.equal(restoreCase({ ...midway, filed: ['nope'] }), null)
 
 // A hand-edited Chapter Three save without a filed Chapter Two falls back a

@@ -217,9 +217,9 @@ export const MONSTRESS_CONVENTION_ACHIEVEMENTS: GameAchievementDef[] = [
     label: 'Every Front Page',
     message: 'Every front page MONSTRIQUE prints is pinned in your scrapbook.',
     tooltip:
-      'In MONSTRIQUE, reach every ending: both Chapter One filings, Chapter Two and Chapter Three.',
+      'In MONSTRIQUE, reach every ending: both Chapter One filings, Chapter Two, Chapter Three and Chapter Four.',
     subtleHint:
-      'File the lead, file it in full, follow the knife to the beach, then out to the bayou.',
+      'File the lead, file it in full, follow the knife to the beach, out to the bayou, then up the hill.',
     icon: 'kind-icon:news',
     rule: { kind: 'event' },
     artPrompt: `Three newspaper front pages fanned out on a motel bedspread, one smouldering, one triumphant and one pinned with red string, a reporter in a trench coat stacking them proudly while two ghosts read over her shoulders. ${STYLE}`,
@@ -368,5 +368,34 @@ export const MONSTRESS_CONVENTION_ACHIEVEMENTS: GameAchievementDef[] = [
     icon: 'kind-icon:book-open',
     rule: { kind: 'event' },
     artPrompt: `A tiny hunched man in rubber gloves lecturing a bemused photographer in a trench coat on a neon motel balcony, his finger raised at a suspicious bowl of mints, rain glittering in the light. ${STYLE}`,
+  },
+  {
+    game: 'monstress-convention',
+    key: 'no-shade',
+    tier: 2,
+    label: 'No Shade',
+    message:
+      'Pappatra No. 0: made in 1964 for the ones the cameras could not find.',
+    tooltip:
+      'In MONSTRIQUE, identify the greasepaint on the Beach Hex knife’s hilt.',
+    subtleHint:
+      'Ask the woman who has sold greasepaint since 1964. Or read her book.',
+    icon: 'kind-icon:magnify',
+    rule: { kind: 'event' },
+    artPrompt: `A small gold-capped jar of warm tan greasepaint open on a white-and-gold vanity, an oil portrait standing in the oval frame where the mirror should be, candlelight. ${STYLE}`,
+  },
+  {
+    game: 'monstress-convention',
+    key: 'ending-on-camera',
+    tier: 3,
+    label: 'On Camera All Night',
+    message:
+      'Chapter Four is filed. The shade is for people with no shade, and yet the vampire seems cleared.',
+    tooltip: 'In MONSTRIQUE, file Chapter Four, Silver Bite.',
+    subtleHint:
+      'The billing, the shade, the tape and the hot tub. Then ask her where she was all night.',
+    icon: 'kind-icon:news',
+    rule: { kind: 'event' },
+    artPrompt: `A boxy old television on a brass cart in a gothic home cinema, showing an empty crimson velvet armchair by candlelight and a glowing white timecode, crimson velvet seats and shelves of video tapes behind. ${STYLE}`,
   },
 ]

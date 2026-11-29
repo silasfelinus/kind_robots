@@ -1522,6 +1522,9 @@ jobs:
       - name: Hopeful Hues match-3 engine, 130-level winnability, saves and wiring
         run: npm run test:hopeful-hues
 
+      - name: Bespoke Abode iso engine, save validation, art files and wiring
+        run: npm run test:bespoke-abode
+
       - name: Save the Plumber permanent collection and ending ledger
         run: npx tsx utils/scripts/verifySavePlumberCollection.test.ts
 

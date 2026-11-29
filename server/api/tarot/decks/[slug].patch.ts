@@ -2,7 +2,10 @@ import { createError, defineEventHandler, getRouterParam, readBody } from 'h3'
 import prisma from '~/server/utils/prisma'
 import { requireAdminApiUser } from '~/server/utils/authGuard'
 import { errorHandler } from '~/server/utils/error'
-import { TAROT_DECK_INCLUDE } from '~/server/utils/tarotStudio'
+import {
+  TAROT_DECK_INCLUDE,
+  publishTarotDeckArt,
+} from '~/server/utils/tarotStudio'
 
 type DeckPatch = {
   title?: string
@@ -64,6 +67,7 @@ export default defineEventHandler(async (event) => {
       data: patch,
       include: TAROT_DECK_INCLUDE,
     })
+    if (patch.isPublic === true) await publishTarotDeckArt(deck.id)
     return {
       success: true,
       statusCode: 200,

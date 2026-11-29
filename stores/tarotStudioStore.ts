@@ -52,6 +52,13 @@ export const useTarotStudioStore = defineStore('tarotStudio', () => {
   const approvedCount = computed(
     () => cards.value.filter((card) => card.status === 'APPROVED').length,
   )
+  /** Cards whose default art is chosen but not yet approved. */
+  const approvableCount = computed(
+    () =>
+      cards.value.filter(
+        (card) => Boolean(card.selectedArtId) && card.status !== 'APPROVED',
+      ).length,
+  )
   const renderedCount = computed(
     () => cards.value.filter((card) => Boolean(card.selectedArtId)).length,
   )
@@ -523,6 +530,29 @@ export const useTarotStudioStore = defineStore('tarotStudio', () => {
     }
   }
 
+  /** Approve every card's current default art in one step. */
+  async function approveAllArt() {
+    if (!userStore.isAdmin || !activeSlug.value) return false
+    saving.value = true
+    error.value = ''
+    try {
+      const result = await performFetch<TarotDeckRecord>(
+        `/api/tarot/decks/${activeSlug.value}/approve-art`,
+        { method: 'POST' },
+      )
+      if (!result.success || !result.data) {
+        throw new Error(result.message || 'Could not approve the art.')
+      }
+      replaceDeck(result.data)
+      notice.value = result.message || 'Art approved.'
+      return true
+    } catch (caught) {
+      return fail(caught, 'Could not approve the art.')
+    } finally {
+      saving.value = false
+    }
+  }
+
   async function setBack(artId: number) {
     if (!userStore.isAdmin) return false
     saving.value = true
@@ -562,6 +592,8 @@ export const useTarotStudioStore = defineStore('tarotStudio', () => {
     notice,
     enqueueProgress,
     approvedCount,
+    approvableCount,
+    approveAllArt,
     renderedCount,
     openArtCount,
     checkpoints,

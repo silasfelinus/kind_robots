@@ -3075,6 +3075,7 @@ export const TarotDesignScalarFieldEnum = {
   engine: 'engine',
   checkpoint: 'checkpoint',
   loras: 'loras',
+  negativePrompt: 'negativePrompt',
   status: 'status',
   notes: 'notes',
   createdAt: 'createdAt',
@@ -3095,6 +3096,7 @@ export const TarotArtScalarFieldEnum = {
   engine: 'engine',
   checkpoint: 'checkpoint',
   loras: 'loras',
+  negativePrompt: 'negativePrompt',
   width: 'width',
   height: 'height',
   status: 'status',
@@ -4837,6 +4839,7 @@ export const TarotDesignOrderByRelevanceFieldEnum = {
   engine: 'engine',
   checkpoint: 'checkpoint',
   loras: 'loras',
+  negativePrompt: 'negativePrompt',
   status: 'status',
   notes: 'notes'
 } as const
@@ -4851,6 +4854,7 @@ export const TarotArtOrderByRelevanceFieldEnum = {
   engine: 'engine',
   checkpoint: 'checkpoint',
   loras: 'loras',
+  negativePrompt: 'negativePrompt',
   status: 'status',
   error: 'error'
 } as const

@@ -14,6 +14,7 @@ const draft = ref<TarotDesignEdit>({
   engine: 'krea2',
   checkpoint: null,
   loras: '',
+  negativePrompt: '',
   notes: '',
 })
 const newOpen = ref(false)
@@ -60,6 +61,7 @@ function edit(id: number) {
     engine: design.engine,
     checkpoint: design.checkpoint,
     loras: design.loras,
+    negativePrompt: design.negativePrompt ?? '',
     notes: design.notes,
   }
 }
@@ -329,6 +331,17 @@ function slotState(entry: TarotArtRecord | null) {
               class="textarea textarea-bordered font-mono text-xs"
               rows="2"
               maxlength="4000"
+            />
+          </label>
+          <label class="form-control">
+            <span class="mb-1 font-bold"
+              >Negative prompt (SDXL/Illustrious lanes; Krea 2 ignores it)</span
+            >
+            <textarea
+              v-model="draft.negativePrompt"
+              class="textarea textarea-bordered font-mono text-xs"
+              rows="2"
+              maxlength="2000"
             />
           </label>
           <label class="form-control">

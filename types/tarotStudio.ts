@@ -36,6 +36,7 @@ export type TarotDesignRecord = {
   engine: string
   checkpoint: string | null
   loras: string
+  negativePrompt: string
   status: TarotDesignStatus
   notes: string
   updatedAt: string
@@ -77,6 +78,7 @@ export type TarotDesignEdit = Pick<
   | 'engine'
   | 'checkpoint'
   | 'loras'
+  | 'negativePrompt'
   | 'notes'
 >
 

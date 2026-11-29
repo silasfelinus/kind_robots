@@ -371,23 +371,9 @@ export const MONSTRESS_CONVENTION_ACHIEVEMENTS: GameAchievementDef[] = [
   },
   {
     game: 'monstress-convention',
-    key: 'steamed-star',
-    tier: 1,
-    label: 'Steam Lifts Lids',
-    message:
-      'A silver sticker off a 1986 sleeve, and a royalty barcode under it.',
-    tooltip:
-      'In MONSTRIQUE, steam the decal off the Night Creatures sleeve at Cleo’s couture house.',
-    subtleHint: 'Everything comes off with steam. Husbands, stickers.',
-    icon: 'kind-icon:picture',
-    rule: { kind: 'event' },
-    artPrompt: `A little hand steamer hissing at a framed 1980s chrome record sleeve on an ivory wall with gold hieroglyph borders, a silver star sticker curling off its corner to show a printed barcode. ${STYLE}`,
-  },
-  {
-    game: 'monstress-convention',
     key: 'no-shade',
     tier: 2,
-    label: 'The Shade for People with No Shade',
+    label: 'No Shade',
     message:
       'Pappatra No. 0: made in 1964 for the ones the cameras could not find.',
     tooltip:
@@ -397,19 +383,6 @@ export const MONSTRESS_CONVENTION_ACHIEVEMENTS: GameAchievementDef[] = [
     icon: 'kind-icon:magnify',
     rule: { kind: 'event' },
     artPrompt: `A small gold-capped jar of warm tan greasepaint open on a white-and-gold vanity, an oil portrait standing in the oval frame where the mirror should be, candlelight. ${STYLE}`,
-  },
-  {
-    game: 'monstress-convention',
-    key: 'one-night-solid',
-    tier: 1,
-    label: 'One Night Solid',
-    message: 'A scoop of motel ice, and Blobzo has elbows.',
-    tooltip:
-      'In MONSTRIQUE, help Blobzo hold her shape in the losers’ lounge hot tub.',
-    subtleHint: 'Something cold might help.',
-    icon: 'kind-icon:heart',
-    rule: { kind: 'event' },
-    artPrompt: `A cheerful bubblegum-pink slime woman standing firm and shapely for once beside a steaming motel hot tub, a paper cup of ice tipped over her head, heart-shaped sunglasses, neon patio lights. ${STYLE}`,
   },
   {
     game: 'monstress-convention',

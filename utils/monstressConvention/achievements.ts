@@ -24,8 +24,6 @@ const FLAG_ACHIEVEMENTS: ReadonlyArray<readonly [string, string]> = [
   ['reel-running', 'monstress-convention-midnight-matinee'],
   ['invoice-returned', 'monstress-convention-credit-due'],
   ['records-hosed', 'monstress-convention-hosed-gold'],
-  ['decal-lifted', 'monstress-convention-steamed-star'],
-  ['blobzo-solid', 'monstress-convention-one-night-solid'],
 ]
 
 const EVIDENCE_ACHIEVEMENTS: ReadonlyArray<readonly [string, string]> = [

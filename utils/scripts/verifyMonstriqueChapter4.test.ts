@@ -158,9 +158,7 @@ const catalog = new Set(
   achievementsForGame('monstress-convention').map((entry) => entry.code),
 )
 for (const code of [
-  'monstress-convention-steamed-star',
   'monstress-convention-no-shade',
-  'monstress-convention-one-night-solid',
   'monstress-convention-ending-on-camera',
 ])
   assert.ok(catalog.has(code), code)

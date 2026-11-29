@@ -22,6 +22,7 @@ on:
       - 'utils/scripts/verifyCabinetSavePlumberWildwater.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberPottingShed.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberWorldOneRooms.test.ts'
+      - 'utils/scripts/verifyCabinetSavePlumberKelpglass.test.ts'
       - '.github/workflows/save-plumber-maker-contract.yml'
 permissions:
   contents: read
@@ -65,3 +66,5 @@ jobs:
         run: npx tsx utils/scripts/verifyCabinetSavePlumberPottingShed.test.ts
       - name: Verify Rustbolt press duct and Pump Tower boiler loop
         run: npx tsx utils/scripts/verifyCabinetSavePlumberWorldOneRooms.test.ts
+      - name: Verify Kelpglass Shallows real-input swim course
+        run: npx tsx utils/scripts/verifyCabinetSavePlumberKelpglass.test.ts

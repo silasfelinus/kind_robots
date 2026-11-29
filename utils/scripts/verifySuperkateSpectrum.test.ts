@@ -1376,7 +1376,8 @@ console.log(
       assert.ok(
         cornerChips.top >= stage.top + stage.height &&
           cornerChips.top === pauseChip.top &&
-          cornerChips.left >= clusters[0]!.dpad.left + clusters[0]!.dpad.width &&
+          cornerChips.left >=
+            clusters[0]!.dpad.left + clusters[0]!.dpad.width &&
           pauseChip.left + pauseChip.width <= clusters[0]!.buttons.left,
         'tablet system chips occupy the middle of the control deck',
       )

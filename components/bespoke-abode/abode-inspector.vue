@@ -52,6 +52,33 @@
           {{ size.label }}
         </button>
       </div>
+      <template v-if="stretchable">
+        <p class="panel-label">
+          Length ·
+          {{
+            abode.selectedItem.footprint[0] + (abode.selected.length ?? 0)
+          }}
+          tiles
+        </p>
+        <div class="segmented">
+          <button
+            type="button"
+            :disabled="!(abode.selected.length ?? 0)"
+            data-testid="abode-shorter"
+            @click="abode.stretchSelected(-1)"
+          >
+            Shorter
+          </button>
+          <button
+            type="button"
+            :disabled="(abode.selected.length ?? 0) >= MAX_STRETCH"
+            data-testid="abode-longer"
+            @click="abode.stretchSelected(1)"
+          >
+            Longer
+          </button>
+        </div>
+      </template>
       <p class="panel-label">Dye</p>
       <div class="swatches" data-testid="abode-dyes">
         <button
@@ -198,6 +225,16 @@
           {{ size > abode.sizeLimit ? '🔒' : size }}
         </button>
       </div>
+      <p class="panel-label">View</p>
+      <div class="segmented">
+        <button
+          type="button"
+          data-testid="abode-flip"
+          @click="abode.flipView()"
+        >
+          Flip view (F)
+        </button>
+      </div>
     </template>
   </aside>
 </template>
@@ -213,6 +250,7 @@ import {
   ABODE_THEME_MAP,
 } from '~/utils/bespokeAbode/catalog'
 import { dyePixel } from '~/utils/bespokeAbode/render'
+import { MAX_STRETCH, isStretchable } from '~/utils/bespokeAbode/placement'
 import type { AbodeDye } from '~/utils/bespokeAbode/save'
 import type { AbodeDyeDef } from '~/utils/bespokeAbode/catalog'
 
@@ -232,6 +270,9 @@ const PAINTS = [
   '#7a1f2b',
 ]
 
+const stretchable = computed(() =>
+  isStretchable(abode.selectedItem ?? undefined),
+)
 const textured = computed(() => ABODE_SURFACES.filter((surface) => surface.src))
 const dyeKey = computed(() => {
   const dye = abode.selected?.dye

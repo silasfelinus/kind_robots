@@ -28,7 +28,14 @@ import {
   parseRoom,
   showcaseRoom,
 } from '../bespokeAbode/save'
-import { fitsInRoom, supportFor, topItemsOn } from '../bespokeAbode/placement'
+import {
+  fitsInRoom,
+  footprintOfPlaced,
+  isStretchable,
+  supportFor,
+  topItemsOn,
+} from '../bespokeAbode/placement'
+import { flipRoom } from '../bespokeAbode/transform'
 import {
   ABODE_SHOP,
   STARTING_COINS,
@@ -652,6 +659,81 @@ check(
         /\$fetch|localStorage|performFetch/,
         name,
       )
+  },
+)
+
+check(
+  'stretchable pieces grow along their long axis; flips are reversible',
+  () => {
+    const sofa = ABODE_ITEM_MAP['conventional-three-seat-sofa']
+    assert.equal(isStretchable(sofa), true)
+    assert.equal(isStretchable(ABODE_ITEM_MAP['kawaii-bunny-armchair']), false)
+    const long = {
+      item: 'conventional-three-seat-sofa',
+      x: 1,
+      y: 1,
+      facing: 0 as const,
+      length: 2,
+    }
+    assert.deepEqual(footprintOfPlaced(long), { x: 1, y: 1, w: 5, d: 1 })
+    assert.deepEqual(footprintOfPlaced({ ...long, facing: 1 }), {
+      x: 1,
+      y: 1,
+      w: 1,
+      d: 5,
+    })
+    const room = parseRoom({
+      ...emptyRoom('conventional', 8),
+      items: [
+        { uid: 's', ...long, scale: 1 },
+        {
+          uid: 'c',
+          item: 'kawaii-bunny-armchair',
+          x: 0,
+          y: 3,
+          facing: 0,
+          scale: 1,
+          length: 3,
+        },
+        {
+          uid: 't',
+          item: 'treehouse-mushroom-stool',
+          x: 4,
+          y: 1,
+          facing: 0,
+          scale: 1,
+        },
+      ],
+    })!
+    assert.equal(room.items.find((item) => item.uid === 's')?.length, 2)
+    assert.equal(room.items.find((item) => item.uid === 'c')?.length, undefined)
+    assert.equal(
+      room.items.some((item) => item.uid === 't'),
+      false,
+      'stool overlaps the long sofa',
+    )
+    room.items.push({
+      uid: 'w',
+      item: 'fixture-clock',
+      x: 3,
+      y: 1,
+      facing: 0,
+      scale: 1,
+      dye: null,
+    })
+    room.width = 8
+    room.depth = 7
+    const before = JSON.stringify(room)
+    flipRoom(room)
+    assert.equal(room.width, 7)
+    const flippedSofa = room.items.find((item) => item.uid === 's')!
+    assert.deepEqual(
+      [flippedSofa.x, flippedSofa.y, flippedSofa.facing],
+      [1, 1, 1],
+    )
+    assert.equal(room.items.find((item) => item.uid === 'w')!.facing, 1)
+    flipRoom(room)
+    assert.equal(JSON.stringify(room), before)
   },
 )
 

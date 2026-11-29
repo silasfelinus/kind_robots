@@ -160,6 +160,7 @@ function render(ctx: CanvasRenderingContext2D, time: number, clean = false) {
     reducedMotion: abode.settings.reducedMotion,
     dragging: clean ? null : draggingUid,
     colorSafe: abode.settings.colorSafe,
+    pulse: props.interactive && !clean ? abode.pulse : null,
   })
 }
 

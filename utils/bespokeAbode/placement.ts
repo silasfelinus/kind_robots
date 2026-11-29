@@ -14,6 +14,21 @@ export interface PlacementCandidate {
   x: number
   y: number
   facing: Facing
+  length?: number
+}
+
+export const MAX_STRETCH = 4
+
+export function isStretchable(item: AbodeItem | undefined): boolean {
+  return (
+    !!item &&
+    item.mount === 'floor' &&
+    item.footprint[0] >= 2 &&
+    item.footprint[1] === 1 &&
+    (item.category === 'seating' ||
+      item.category === 'tables' ||
+      item.category === 'storage')
+  )
 }
 
 export interface PlacementRoom {
@@ -30,7 +45,13 @@ export function catalogItem(key: string): AbodeItem | undefined {
 
 export function footprintOfPlaced(placed: PlacementCandidate): PlacedFootprint {
   const item = catalogItem(placed.item)
-  const [w, d] = item ? footprintFor(item.footprint, placed.facing) : [1, 1]
+  const extra = isStretchable(item) ? Math.max(0, placed.length ?? 0) : 0
+  const [w, d] = item
+    ? footprintFor(
+        [item.footprint[0] + extra, item.footprint[1]],
+        placed.facing,
+      )
+    : [1, 1]
   return { x: placed.x, y: placed.y, w, d }
 }
 

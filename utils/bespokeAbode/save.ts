@@ -7,7 +7,7 @@ import {
   type AbodeThemeKey,
 } from './catalog'
 import type { Facing } from './iso'
-import { fitsInRoom } from './placement'
+import { MAX_STRETCH, fitsInRoom, isStretchable } from './placement'
 import {
   emptyProgress,
   emptyStats,
@@ -42,6 +42,7 @@ export interface AbodePlaced {
   facing: Facing
   scale: number
   dye: AbodeDye | null
+  length?: number
 }
 
 export interface AbodeFinish {
@@ -234,7 +235,11 @@ export function parseRoom(value: unknown): AbodeRoom | null {
     if (x < 0 || y < 0) continue
     let uid = cleanText(entry.uid, '', 16)
     if (!uid || seen.has(uid)) uid = newUid()
-    if (!fitsInRoom(room, { uid, item: catalog.key, x, y, facing })) continue
+    const length = isStretchable(catalog)
+      ? Math.round(clampNumber(entry.length, 0, MAX_STRETCH, 0))
+      : 0
+    if (!fitsInRoom(room, { uid, item: catalog.key, x, y, facing, length }))
+      continue
     seen.add(uid)
     room.items.push({
       uid,
@@ -244,6 +249,7 @@ export function parseRoom(value: unknown): AbodeRoom | null {
       facing,
       scale: clampNumber(entry.scale, 0.6, 1.5, 1),
       dye: parseDye(entry.dye),
+      ...(length ? { length } : {}),
     })
   }
   return room

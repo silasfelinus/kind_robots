@@ -343,6 +343,8 @@ function onKey(event: KeyboardEvent) {
     abode.nudgeSelected(...moves[event.key]!)
   } else if (event.key === 'r' || event.key === 'R') {
     abode.rotateSelected()
+  } else if (event.key === 'f' || event.key === 'F') {
+    abode.flipView()
   } else if (event.key === 'p' || event.key === 'P') {
     abode.setPhotoMode(!abode.photoMode)
   } else if (event.key === ' ' && abode.photoMode) {

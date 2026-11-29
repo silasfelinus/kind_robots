@@ -17,7 +17,9 @@ import {
   type Facing,
 } from '~/utils/bespokeAbode/iso'
 import {
+  MAX_STRETCH,
   fitsInRoom,
+  isStretchable,
   supportFor,
   topItemsOn,
   wallLength,
@@ -58,6 +60,7 @@ import {
   type AbodeEvent,
 } from '~/utils/bespokeAbode/progress'
 import { earnedAchievements } from '~/utils/bespokeAbode/achievements'
+import { flipRoom } from '~/utils/bespokeAbode/transform'
 import {
   applyAbodeMix,
   playAbodeMusic,
@@ -163,6 +166,7 @@ export const useBespokeAbodeStore = defineStore('bespokeAbode', () => {
   const deskStatus = ref<'idle' | 'loading' | 'sending' | 'error'>('idle')
   const deskMessage = ref('')
   const badgeArt = ref<Record<string, string>>({})
+  const pulse = ref<{ uid: string; at: number } | null>(null)
 
   let revision: number | null = null
   let pushTimer: ReturnType<typeof setTimeout> | null = null
@@ -622,6 +626,7 @@ export const useBespokeAbodeStore = defineStore('bespokeAbode', () => {
     selectedUid.value = uid
     placing.value = null
     sfx('place')
+    bump(uid)
     const catalog = ABODE_ITEM_MAP[item]!
     track({
       type: 'place',
@@ -631,6 +636,49 @@ export const useBespokeAbodeStore = defineStore('bespokeAbode', () => {
       category: catalog.category,
     })
     return true
+  }
+
+  function bump(uid: string) {
+    pulse.value = {
+      uid,
+      at: typeof performance === 'undefined' ? 0 : performance.now(),
+    }
+  }
+
+  function stretchSelected(delta: number) {
+    const placed = selected.value
+    const catalog = placed ? ABODE_ITEM_MAP[placed.item] : undefined
+    if (!placed || !isStretchable(catalog)) return
+    const next = Math.max(
+      0,
+      Math.min(MAX_STRETCH, (placed.length ?? 0) + delta),
+    )
+    if (next === (placed.length ?? 0)) return
+    if (
+      !room.value ||
+      !fitsInRoom(room.value, { ...placed, length: next }, placed.uid)
+    ) {
+      notify('No room to stretch it that way.')
+      sfx('deny')
+      return
+    }
+    commit((target) => {
+      const entry = target.items.find((item) => item.uid === placed.uid)
+      if (entry) {
+        if (next) entry.length = next
+        else delete entry.length
+      }
+      resettle(target)
+    })
+    bump(placed.uid)
+    sfx('place')
+  }
+
+  function flipView() {
+    if (!room.value) return
+    commit((target) => flipRoom(target))
+    selectedUid.value = null
+    sfx('rotate')
   }
 
   function select(uid: string | null) {
@@ -671,6 +719,7 @@ export const useBespokeAbodeStore = defineStore('bespokeAbode', () => {
       resettle(room)
     }, 'move')
     sfx('place')
+    bump(uid)
     track({ type: 'move' })
     return true
   }
@@ -1131,6 +1180,7 @@ export const useBespokeAbodeStore = defineStore('bespokeAbode', () => {
     deskStatus,
     deskMessage,
     badgeArt,
+    pulse,
     progress,
     selected,
     selectedItem,
@@ -1168,6 +1218,8 @@ export const useBespokeAbodeStore = defineStore('bespokeAbode', () => {
     nudgeSelected,
     rotateSelected,
     scaleSelected,
+    stretchSelected,
+    flipView,
     dyeAllowed,
     dyeSelected,
     removeSelected,

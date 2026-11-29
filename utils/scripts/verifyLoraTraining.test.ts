@@ -215,4 +215,24 @@ for (const row of adoptedRows) {
   )
 }
 
+const datasetImport = readFileSync(
+  'server/api/lora/training/datasets/[trigger].post.ts',
+  'utf8',
+)
+assert.match(
+  datasetImport,
+  /requireLoraOperator/,
+  'dataset import accepts admin or render-box credentials',
+)
+assert.match(
+  datasetImport,
+  /saveLoraUploads\(folder, uploads, true\)/,
+  'a re-run overwrites the same files instead of piling up copies',
+)
+assert.match(
+  datasetImport,
+  /!editable && row\.source !== 'ADOPTED'/,
+  'a LoRA trained here or on the render box keeps the dataset it was trained on',
+)
+
 console.log('verifyLoraTraining: ok')

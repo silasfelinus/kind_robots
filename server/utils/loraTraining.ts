@@ -246,9 +246,12 @@ function safeUploadName(original: string, taken: Set<string>): string {
 export async function saveLoraUploads(
   folder: string,
   uploads: Array<{ filename: string; data: Buffer }>,
+  overwrite = false,
 ): Promise<string[]> {
   const directory = await ensureLoraFolder(folder)
-  const existing = await readdir(directory).catch(() => [] as string[])
+  const existing = overwrite
+    ? []
+    : await readdir(directory).catch(() => [] as string[])
   const taken = new Set(existing.map((name) => name.toLowerCase()))
   const saved: string[] = []
   for (const upload of uploads) {
@@ -266,7 +269,9 @@ export async function saveLoraUploads(
       })
     }
     const name = safeUploadName(upload.filename, taken)
-    await writeFile(path.join(directory, name), upload.data, { flag: 'wx' })
+    await writeFile(path.join(directory, name), upload.data, {
+      flag: overwrite ? 'w' : 'wx',
+    })
     saved.push(name)
   }
   return saved

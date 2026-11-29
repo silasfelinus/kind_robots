@@ -724,10 +724,7 @@ function attemptActualParley(run: AcademyRun): AcademyRun {
         const targets = enemies
           .filter((unit) => !unit.signatureBoss || unit.hp > 2)
           .map((unit) => ({ unit, shot: previewShot(ally, unit, state.map) }))
-          .filter(
-            ({ unit, shot }) =>
-              shot.hit > 0 && (!unit.signatureBoss || unit.hp > shot.damage),
-          )
+          .filter(({ shot }) => shot.hit > 0)
           .sort(
             (a, b) =>
               Number(Boolean(a.unit.signatureBoss)) -

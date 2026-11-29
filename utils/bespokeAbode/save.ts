@@ -233,7 +233,13 @@ export function parseRoom(value: unknown): AbodeRoom | null {
     const catalog =
       typeof entry.item === 'string' ? ABODE_ITEM_MAP[entry.item] : undefined
     if (!catalog) continue
-    const facing: Facing = entry.facing === 1 ? 1 : 0
+    const rawFacing =
+      typeof entry.facing === 'number' && Number.isInteger(entry.facing)
+        ? entry.facing
+        : 0
+    const facing = (
+      catalog.back && catalog.mount !== 'wall' ? rawFacing & 3 : rawFacing & 1
+    ) as Facing
     const x = Math.round(clampNumber(entry.x, 0, Math.max(width, depth), -1))
     const y = Math.round(clampNumber(entry.y, 0, Math.max(width, depth), -1))
     if (x < 0 || y < 0) continue

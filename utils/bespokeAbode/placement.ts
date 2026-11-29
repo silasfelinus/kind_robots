@@ -31,10 +31,12 @@ export function isStretchable(item: AbodeItem | undefined): boolean {
   )
 }
 
+export type PlacedCandidate = PlacementCandidate & { uid: string }
+
 export interface PlacementRoom {
   width: number
   depth: number
-  items: Required<PlacementCandidate>[]
+  items: PlacedCandidate[]
 }
 
 export type PlacementLayer = 'floor' | 'rug' | 'top' | 'wall'
@@ -59,7 +61,7 @@ export function wallLength(
   room: { width: number; depth: number },
   facing: Facing,
 ) {
-  return facing === 0 ? room.width : room.depth
+  return facing % 2 === 0 ? room.width : room.depth
 }
 
 export function wallSpan(placed: PlacementCandidate) {
@@ -76,7 +78,7 @@ function covers(outer: PlacedFootprint, inner: PlacedFootprint) {
   )
 }
 
-export function supportFor<T extends Required<PlacementCandidate>>(
+export function supportFor<T extends PlacedCandidate>(
   room: { width: number; depth: number; items: T[] },
   candidate: PlacementCandidate,
   ignoreUid: string | null = null,
@@ -152,7 +154,7 @@ export function fitsInRoom(
   })
 }
 
-export function topItemsOn<T extends Required<PlacementCandidate>>(
+export function topItemsOn<T extends PlacedCandidate>(
   room: { width: number; depth: number; items: T[] },
   supportUid: string,
 ): T[] {

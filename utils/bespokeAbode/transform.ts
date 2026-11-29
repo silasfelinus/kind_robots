@@ -12,7 +12,7 @@ export function flipRoom(target: AbodeRoom): void {
   target.width = target.depth
   target.depth = width
   for (const item of target.items) {
-    item.facing = item.facing === 0 ? 1 : 0
+    item.facing = (item.facing ^ 1) as typeof item.facing
     if (ABODE_ITEM_MAP[item.item]?.mount === 'wall') continue
     const x = item.x
     item.x = item.y

@@ -2,7 +2,7 @@ export const TILE_W = 128
 export const TILE_H = 64
 export const WALL_H = 236
 
-export type Facing = 0 | 1
+export type Facing = 0 | 1 | 2 | 3
 
 export interface PlacedFootprint {
   x: number
@@ -30,7 +30,7 @@ export function footprintFor(
   footprint: [number, number],
   facing: Facing,
 ): [number, number] {
-  return facing === 0 ? footprint : [footprint[1], footprint[0]]
+  return facing % 2 === 0 ? footprint : [footprint[1], footprint[0]]
 }
 
 export function overlaps(a: PlacedFootprint, b: PlacedFootprint): boolean {

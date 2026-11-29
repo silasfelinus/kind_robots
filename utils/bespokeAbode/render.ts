@@ -13,6 +13,7 @@ import {
   roomBounds,
   sortByDepth,
   spriteRect,
+  type Facing,
   type PlacedFootprint,
 } from './iso'
 import type { AbodeDye, AbodePlaced, AbodeRoom } from './save'
@@ -21,7 +22,7 @@ export interface AbodeGhost {
   item: string
   x: number
   y: number
-  facing: 0 | 1
+  facing: Facing
   valid: boolean
 }
 
@@ -65,6 +66,8 @@ export function preloadAbodeArt(onLoad: () => void): void {
   for (const item of Object.values(ABODE_ITEM_MAP)) {
     loadImage(item.src, onLoad)
     if (item.mask) loadImage(item.mask, onLoad)
+    if (item.back) loadImage(item.back, onLoad)
+    if (item.backMask) loadImage(item.backMask, onLoad)
   }
   for (const surface of Object.values(ABODE_SURFACE_MAP))
     if (surface.src) loadImage(surface.src, onLoad)
@@ -178,13 +181,23 @@ function maskFor(item: AbodeItem): ImageData | null | 'pending' {
   return data
 }
 
-function spriteFor(item: AbodeItem, set: DyeSet): Img | null {
-  const image = images.get(item.src)
+function viewOf(item: AbodeItem, facing: number) {
+  return facing >= 2 && item.back
+    ? { src: item.back, mask: item.backMask }
+    : { src: item.src, mask: item.mask }
+}
+
+function spriteFor(
+  item: AbodeItem,
+  set: DyeSet & { facing?: number },
+): Img | null {
+  const view = viewOf(item, set.facing ?? 0)
+  const image = images.get(view.src) ?? loadImage(view.src)
   if (!ready(image)) return null
   if (!set.dye && !set.trim && !set.accent) return image
-  const mask = maskFor(item)
+  const mask = maskFor({ ...item, mask: view.mask })
   if (mask === 'pending') return image
-  const key = dyeKey(item.src, set)
+  const key = dyeKey(view.src, set)
   const cached = tinted.get(key)
   if (cached) return cached
   const canvas = document.createElement('canvas')
@@ -242,10 +255,11 @@ function spriteFor(item: AbodeItem, set: DyeSet): Img | null {
   return canvas
 }
 
-function alphaFor(item: AbodeItem): ImageData | null {
-  const cached = alphaData.get(item.src)
+function alphaFor(item: AbodeItem, facing = 0): ImageData | null {
+  const src = viewOf(item, facing).src
+  const cached = alphaData.get(src)
   if (cached) return cached
-  const image = images.get(item.src)
+  const image = images.get(src)
   if (!ready(image)) return null
   const canvas = document.createElement('canvas')
   canvas.width = image.naturalWidth
@@ -254,7 +268,7 @@ function alphaFor(item: AbodeItem): ImageData | null {
   if (!ctx) return null
   ctx.drawImage(image, 0, 0)
   const data = ctx.getImageData(0, 0, canvas.width, canvas.height)
-  alphaData.set(item.src, data)
+  alphaData.set(src, data)
   return data
 }
 
@@ -262,7 +276,7 @@ export function placedFootprint(placed: {
   item: string
   x: number
   y: number
-  facing: 0 | 1
+  facing: Facing
   length?: number
 }): PlacedFootprint {
   return footprintOfPlaced(placed)
@@ -319,7 +333,10 @@ function sizedSprite(
 
 function geometryFor(room: AbodeRoom, placed: AbodePlaced): Geometry | null {
   const item = ABODE_ITEM_MAP[placed.item]
-  const image = item ? images.get(item.src) : undefined
+  const image = item
+    ? (images.get(viewOf(item, placed.facing).src) ??
+      loadImage(viewOf(item, placed.facing).src))
+    : undefined
   if (!item || !ready(image)) return null
   const aspect = image.naturalHeight / Math.max(1, image.naturalWidth)
   if (item.mount === 'wall') {
@@ -360,7 +377,7 @@ function geometryFor(room: AbodeRoom, placed: AbodePlaced): Geometry | null {
     const ay = { x: -TILE_W / 2, y: TILE_H / 2 }
     const origin = isoToScreen(fp.x, fp.y)
     const centre = isoToScreen(fp.x + fp.w / 2, fp.y + fp.d / 2)
-    return placed.facing === 0
+    return placed.facing % 2 === 0
       ? { kind: 'quad', item, origin, u: ax, v: ay, w: fp.w, h: fp.d, centre }
       : { kind: 'quad', item, origin, u: ay, v: ax, w: fp.d, h: fp.w, centre }
   }
@@ -368,7 +385,7 @@ function geometryFor(room: AbodeRoom, placed: AbodePlaced): Geometry | null {
   const fp = placedFootprint({ ...placed, length: 0 })
   const rect = sizedSprite(item, fp, image, placed.scale)
   const along = extra
-    ? placed.facing === 0
+    ? placed.facing % 2 === 0
       ? isoToScreen(extra, 0)
       : isoToScreen(0, extra)
     : null
@@ -388,7 +405,7 @@ function geometryFor(room: AbodeRoom, placed: AbodePlaced): Geometry | null {
     kind: 'sprite',
     item,
     rect,
-    flip: placed.facing === 1 && !item.symmetric,
+    flip: placed.facing % 2 === 1 && !item.symmetric,
     stretch: along ? { dx: along.x, dy: along.y } : null,
   }
 }
@@ -509,7 +526,7 @@ export function pickItem(
   ]) {
     const geometry = geometryFor(room, placed)
     if (!geometry) continue
-    const alpha = alphaFor(geometry.item)
+    const alpha = alphaFor(geometry.item, placed.facing)
     let u: number
     let v: number
     if (geometry.kind === 'sprite') {

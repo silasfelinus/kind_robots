@@ -46,6 +46,8 @@ export interface AbodeItem {
   glows?: boolean
   surface: number
   mask?: string
+  back?: string
+  backMask?: string
 }
 
 export interface AbodeSurface {

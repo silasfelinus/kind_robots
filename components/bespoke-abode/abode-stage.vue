@@ -29,6 +29,7 @@
 import { useBespokeAbodeStore } from '@/stores/bespokeAbodeStore'
 import { ABODE_ITEM_MAP } from '~/utils/bespokeAbode/catalog'
 import type { AbodeRoom } from '~/utils/bespokeAbode/save'
+import type { Facing } from '~/utils/bespokeAbode/iso'
 import {
   drawRoom,
   fitView,
@@ -55,7 +56,7 @@ const flash = ref(false)
 const drag = ref<{
   uid: string
   item: string
-  facing: 0 | 1
+  facing: Facing
   offsetX: number
   offsetY: number
   startX: number
@@ -88,7 +89,7 @@ function resize() {
 
 function ghostFor(
   item: string,
-  facing: 0 | 1,
+  facing: Facing,
   ignore: string | null,
   offsetX = 0,
   offsetY = 0,

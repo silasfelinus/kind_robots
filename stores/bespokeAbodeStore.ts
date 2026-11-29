@@ -754,9 +754,16 @@ export const useBespokeAbodeStore = defineStore('bespokeAbode', () => {
     else moveItem(placed.uid, placed.x + dx, placed.y + dy)
   }
 
+  function nextFacing(item: string, facing: Facing): Facing {
+    const catalog = ABODE_ITEM_MAP[item]
+    if (catalog?.back && catalog.mount !== 'wall')
+      return ((facing + 1) % 4) as Facing
+    return (facing ^ 1) as Facing
+  }
+
   function rotateSelected() {
     if (placing.value) {
-      placingFacing.value = placingFacing.value === 0 ? 1 : 0
+      placingFacing.value = nextFacing(placing.value, placingFacing.value)
       sfx('rotate')
       return
     }
@@ -764,7 +771,7 @@ export const useBespokeAbodeStore = defineStore('bespokeAbode', () => {
     if (!placed || !room.value) return
     const catalog = ABODE_ITEM_MAP[placed.item]
     if (!catalog) return
-    const next: Facing = placed.facing === 0 ? 1 : 0
+    const next = nextFacing(placed.item, placed.facing)
     let origin = { x: placed.x, y: placed.y }
     if (catalog.mount === 'wall') {
       origin = {
@@ -832,6 +839,7 @@ export const useBespokeAbodeStore = defineStore('bespokeAbode', () => {
       dye ? 'dye' : undefined,
     )
     sfx('dye')
+    bump(placed.uid)
     if (dye) track({ type: 'dye', mode: dye.mode ?? 'solid' })
   }
 

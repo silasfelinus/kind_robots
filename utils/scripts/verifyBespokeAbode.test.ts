@@ -764,4 +764,33 @@ check('per-part dye: masks ship with pieces and trim/accent dyes save', () => {
   assert.equal(chaise.accent, undefined)
 })
 
+check('pieces with a back render turn through four facings', () => {
+  ABODE_ITEM_MAP['fixture-desk'] = {
+    ...fixture('fixture-desk', 'floor', [2, 1]),
+    back: '/bespoke-abode/items/conventional-round-dining-table.webp',
+  }
+  const room = parseRoom({
+    ...emptyRoom('conventional', 8),
+    items: [
+      { uid: 'd', item: 'fixture-desk', x: 1, y: 1, facing: 3, scale: 1 },
+      {
+        uid: 'k',
+        item: 'kawaii-bunny-armchair',
+        x: 5,
+        y: 5,
+        facing: 3,
+        scale: 1,
+      },
+    ],
+  })!
+  const desk = room.items.find((item) => item.uid === 'd')!
+  const chair = room.items.find((item) => item.uid === 'k')!
+  assert.equal(desk.facing, 3)
+  assert.equal(chair.facing, 1, 'no back render: front facings only')
+  assert.deepEqual(footprintFor([2, 1], 2), [2, 1])
+  assert.deepEqual(footprintFor([2, 1], 3), [1, 2])
+  flipRoom(room)
+  assert.equal(room.items.find((item) => item.uid === 'd')!.facing, 2)
+})
+
 console.log(`\n${checks} Bespoke Abode checks passed`)

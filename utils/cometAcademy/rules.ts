@@ -3018,42 +3018,43 @@ export function finishAcademy(
     // Nobody exposed an accomplice and nobody came: the mastermind takes
     // every tower the player did not hand to the neighborhoods.
     const villainTakesShield = !earned && evidenceCount === 0 && !shared
-    const coalitionEnding =
-      !earned
-        ? null
-        : choice === 'share' &&
-            evidenceCount === 3 &&
-            run.guestPlan === 'duplicate' &&
-            districtAid.leads.some((lead) => lead.matched)
-          ? 'THE CITY ELECTS ITS GUARDIANS'
-          : choice === 'command' && evidenceCount === 3 && reconciled
-            ? 'THE VILLAIN SIGNS THE RECORD'
-            : choice === 'protect' &&
-                run.guestPlan === 'open' &&
-                districtAid.leads.length >= 2 &&
-                districtAid.leads.some((lead) => lead.matched)
-              ? 'THE PROM MOVES TO THE STREETS'
-              : choice === 'evacuate' &&
-                  lieutenantBonus > 0 &&
-                  run.guestPlan === 'duplicate' &&
-                  evidenceCount >= 1
-                ? 'A CEASEFIRE AT DAWN'
-                : null
-    const ending = coalitionEnding ?? (villainTakesShield
-      ? 'THE SHIELD CHANGES HANDS'
-      : shared
-        ? earned
-          ? 'A CITY WITH A THOUSAND KEYS'
-          : 'THE BROKEN GRID'
-        : rescue
+    const coalitionEnding = !earned
+      ? null
+      : choice === 'share' &&
+          evidenceCount === 3 &&
+          run.guestPlan === 'duplicate' &&
+          districtAid.leads.some((lead) => lead.matched)
+        ? 'THE CITY ELECTS ITS GUARDIANS'
+        : choice === 'command' && evidenceCount === 3 && reconciled
+          ? 'THE VILLAIN SIGNS THE RECORD'
+          : choice === 'protect' &&
+              run.guestPlan === 'open' &&
+              districtAid.leads.length >= 2 &&
+              districtAid.leads.some((lead) => lead.matched)
+            ? 'THE PROM MOVES TO THE STREETS'
+            : choice === 'evacuate' &&
+                lieutenantBonus > 0 &&
+                run.guestPlan === 'duplicate' &&
+                evidenceCount >= 1
+              ? 'A CEASEFIRE AT DAWN'
+              : null
+    const ending =
+      coalitionEnding ??
+      (villainTakesShield
+        ? 'THE SHIELD CHANGES HANDS'
+        : shared
           ? earned
-            ? choice === 'evacuate'
-              ? 'THE TRANSMITTER GOES DARK'
-              : 'THE LAST DANCE LEAVES BY BOAT'
-            : 'THE MUSIC AFTER GLASS'
-          : earned
-            ? 'MASTER OF THE SHIELD'
-            : 'THE PRICE OF A SINGLE SWITCH')
+            ? 'A CITY WITH A THOUSAND KEYS'
+            : 'THE BROKEN GRID'
+          : rescue
+            ? earned
+              ? choice === 'evacuate'
+                ? 'THE TRANSMITTER GOES DARK'
+                : 'THE LAST DANCE LEAVES BY BOAT'
+              : 'THE MUSIC AFTER GLASS'
+            : earned
+              ? 'MASTER OF THE SHIELD'
+              : 'THE PRICE OF A SINGLE SWITCH')
     const coalitionEpilogue =
       coalitionEnding === 'THE CITY ELECTS ITS GUARDIANS'
         ? 'At dawn residents elect rotating shield stewards in the damaged ballroom. You surrender your privileged access; the neighborhood delegates keep the keys and the public can contest their decisions.'
@@ -3091,10 +3092,10 @@ export function finishAcademy(
     const cost = coalitionEnding
       ? coalitionEpilogue
       : shared
-      ? 'Independent district shields save neighborhoods but lose precise coordination; some homes suffer damage.'
-      : rescue
-        ? 'Guests escape, but the ballroom and nearby streets are damaged as people carry the injured through debris.'
-        : 'The centralized shield remains operable, but people who trusted the operator cannot easily reclaim their safety.'
+        ? 'Independent district shields save neighborhoods but lose precise coordination; some homes suffer damage.'
+        : rescue
+          ? 'Guests escape, but the ballroom and nearby streets are damaged as people carry the injured through debris.'
+          : 'The centralized shield remains operable, but people who trusted the operator cannot easily reclaim their safety.'
     return {
       ...run,
       phase: 'ending',

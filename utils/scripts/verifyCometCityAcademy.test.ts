@@ -3144,13 +3144,18 @@ function playThirtyDays(seed: number, honest: boolean): AcademyRun {
 
 // The two endings added in t-020, each reached from an untouched seed.
 assert.equal(PROM_ENDINGS.length, 16)
-assert.equal(PROM_ENDINGS.filter((title) => !SIMULATION_ENDINGS.includes(title)).length, 12)
+assert.equal(
+  PROM_ENDINGS.filter((title) => !SIMULATION_ENDINGS.includes(title)).length,
+  12,
+)
 assert.equal(new Set(realEndingsSeen).size >= 3, true)
 for (const seed of [1, 42, 4242]) {
   const honest = playThirtyDays(seed, true)
   assert.equal(honest.plotEvidence?.length, 3)
   const dark = finishAcademy(honest, 'evacuate')
-  assert.ok(['THE TRANSMITTER GOES DARK', 'A CEASEFIRE AT DAWN'].includes(dark.ending!))
+  assert.ok(
+    ['THE TRANSMITTER GOES DARK', 'A CEASEFIRE AT DAWN'].includes(dark.ending!),
+  )
   assert.ok(dark.scene.includes('shield towers fall dark'))
   assert.equal(
     finishAcademy(honest, 'protect').ending,
@@ -4292,12 +4297,32 @@ for (const profile of SOCIAL_CAST) {
 const coalitionBase = playThirtyDays(42, true)
 const accountable = {
   ...coalitionBase,
-  betrayal: { day: 20 as const, person: campaignBetrayer(42), status: 'reconciled' as const },
+  betrayal: {
+    day: 20 as const,
+    person: campaignBetrayer(42),
+    status: 'reconciled' as const,
+  },
 }
-assert.equal(finishAcademy(accountable, 'command').ending, 'THE VILLAIN SIGNS THE RECORD')
-assert.equal(finishAcademy({ ...accountable, plotEvidence: [] }, 'command').ending === 'THE VILLAIN SIGNS THE RECORD', false)
-assert.equal(finishAcademy({ ...accountable, danger: 100 }, 'command').ending === 'THE VILLAIN SIGNS THE RECORD', false)
-for (const title of ['THE CITY ELECTS ITS GUARDIANS', 'THE VILLAIN SIGNS THE RECORD', 'THE PROM MOVES TO THE STREETS', 'A CEASEFIRE AT DAWN']) {
+assert.equal(
+  finishAcademy(accountable, 'command').ending,
+  'THE VILLAIN SIGNS THE RECORD',
+)
+assert.equal(
+  finishAcademy({ ...accountable, plotEvidence: [] }, 'command').ending ===
+    'THE VILLAIN SIGNS THE RECORD',
+  false,
+)
+assert.equal(
+  finishAcademy({ ...accountable, danger: 100 }, 'command').ending ===
+    'THE VILLAIN SIGNS THE RECORD',
+  false,
+)
+for (const title of [
+  'THE CITY ELECTS ITS GUARDIANS',
+  'THE VILLAIN SIGNS THE RECORD',
+  'THE PROM MOVES TO THE STREETS',
+  'A CEASEFIRE AT DAWN',
+]) {
   assert.ok(PROM_ART_PROMPTS[endingArtKey(title)])
   assert.ok(!SIMULATION_ENDINGS.includes(title))
 }

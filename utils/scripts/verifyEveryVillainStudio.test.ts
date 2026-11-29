@@ -32,7 +32,31 @@ import {
   walkScene,
 } from '../everyVillainTactics/sceneGraph'
 
-assert.equal(STAGE_PRESETS.length, 61)
+assert.equal(
+  STAGE_PRESETS.filter((stage) => !stage.id.startsWith('lair-')).length,
+  61,
+)
+const magicLairs = STAGE_PRESETS.filter((stage) =>
+  stage.id.startsWith('lair-magic-'),
+)
+assert.equal(magicLairs.length, 8)
+assert.equal(
+  new Set(magicLairs.map((stage) => JSON.stringify(stage.map))).size,
+  8,
+)
+for (const stage of magicLairs) {
+  assert.deepEqual(stageProblems(stage), [], stage.id)
+  assert.equal(clonePreset(stage.id).title, stage.title)
+  assert.ok(stage.secrets.length)
+  const battle = trainingState(41, stage, { lead: 'accident-fire' })
+  assert.equal(battle.stageId, stage.id)
+  assert.ok(battle.field)
+  const script = stage.script!
+  latchScenes(battle, script, stage)
+  assert.ok(finishScene(battle, pendingScriptScene(battle, script)!, [], 'hero'))
+  endTurn(battle)
+  assert.ok(battle.turn >= 1)
+}
 assert.ok(STAGE_PRESETS.some((stage) => stage.id === 'hydrant-blue'))
 assert.ok(
   STAGE_PRESETS.some((stage) => stage.id === 'song-that-stopped'),

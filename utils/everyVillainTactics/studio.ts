@@ -1,3 +1,4 @@
+import { MAGIC_LAIR_PRESETS } from './magicLairs'
 import {
   FIRST_BELL_MAP,
   inside,
@@ -202,6 +203,7 @@ export const STAGE_PRESETS: StageDraft[] = [
     hazards: [],
     turnLimit: null,
   },
+  ...MAGIC_LAIR_PRESETS,
   {
     version: 1,
     id: 'last-order',

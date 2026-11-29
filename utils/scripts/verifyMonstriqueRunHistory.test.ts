@@ -20,6 +20,8 @@ import {
 } from '../monstressConvention/edition'
 import {
   CASE_ENDINGS,
+  KIT_ENDINGS,
+  OFF_KIT_ENDINGS,
   CHAPTER_ONE_ENDINGS,
   FIFTH_HEXBLADE_CLUES,
   availableTopics,
@@ -66,12 +68,18 @@ const editions: MonstriqueAudience[] = ['general', 'mature']
 
 // --- 1. The third ending ----------------------------------------------------
 
-assert.deepEqual([...CASE_ENDINGS].sort(), [...MONSTRIQUE_ENDINGS].sort())
+// Every filed ending the scrapbook lists; Chapter Five's filing waits off
+// the kit while the Vignette tier's five-ending cap is full.
+assert.deepEqual([...KIT_ENDINGS].sort(), [...MONSTRIQUE_ENDINGS].sort())
+assert.deepEqual(
+  [...CASE_ENDINGS].filter((ending) => !KIT_ENDINGS.includes(ending)),
+  [...OFF_KIT_ENDINGS],
+)
 assert.ok(!(CASE_ENDINGS as readonly string[]).includes('reckless'))
 for (const spec of [MONSTRESS_CONVENTION, MONSTRIQUE_GENERAL_SPEC])
   assert.deepEqual(
     spec.endings.map((ending) => ending.id).sort(),
-    [...CASE_ENDINGS].sort(),
+    [...KIT_ENDINGS].sort(),
     spec.id + ' lists all three endings, every one a filed story',
   )
 const hexblade = MONSTRIQUE_GENERAL_SPEC.endings.find(

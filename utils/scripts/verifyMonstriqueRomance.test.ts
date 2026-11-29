@@ -27,6 +27,7 @@ import {
   chapterScore,
   maxScore,
   newCase,
+  newChapterFive,
   newChapterFour,
   newChapterThree,
   newChapterTwo,
@@ -52,6 +53,11 @@ import {
   CHAPTER_FOUR_SCORE_TABLE,
   chapterFourMaxScore,
 } from '../monstressConvention/chapterFour'
+import {
+  CHAPTER_FIVE_ROOM_IDS,
+  CHAPTER_FIVE_SCORE_TABLE,
+  chapterFiveMaxScore,
+} from '../monstressConvention/chapterFive'
 import {
   actionForAudience,
   assertGeneralEditionHasNoRomance,
@@ -109,14 +115,17 @@ const CHAPTER_THREE_ROOMS = new Set([
   'crypt-dressing-room',
 ])
 const CHAPTER_FOUR_ROOMS = new Set<string>(CHAPTER_FOUR_ROOM_IDS)
-const chapterOfRoom = (room: RoomId): 1 | 2 | 3 | 4 =>
-  CHAPTER_FOUR_ROOMS.has(room)
-    ? 4
-    : CHAPTER_THREE_ROOMS.has(room)
-      ? 3
-      : CHAPTER_TWO_ROOMS.has(room)
-        ? 2
-        : 1
+const CHAPTER_FIVE_ROOMS = new Set<string>(CHAPTER_FIVE_ROOM_IDS)
+const chapterOfRoom = (room: RoomId): 1 | 2 | 3 | 4 | 5 =>
+  CHAPTER_FIVE_ROOMS.has(room)
+    ? 5
+    : CHAPTER_FOUR_ROOMS.has(room)
+      ? 4
+      : CHAPTER_THREE_ROOMS.has(room)
+        ? 3
+        : CHAPTER_TWO_ROOMS.has(room)
+          ? 2
+          : 1
 
 const unchangedCase = (before: CaseState, after: CaseState, why: string) => {
   for (const key of ['evidence', 'topics', 'inventory', 'asked'] as const)
@@ -145,7 +154,7 @@ function readyFor(arcTarget: string, beatIndex: number): CaseState {
   return {
     ...base,
     room,
-    chapter: Math.max(roomChapter, beatIndex > 0 ? 2 : 1) as 1 | 2 | 3 | 4,
+    chapter: Math.max(roomChapter, beatIndex > 0 ? 2 : 1) as 1 | 2 | 3 | 4 | 5,
     flags: arc.beats.slice(0, beatIndex).map((beat) => beat.id),
     evidence: ['harker-file'],
     gratitude: {
@@ -155,6 +164,8 @@ function readyFor(arcTarget: string, beatIndex: number): CaseState {
       cherie: 1,
       vespa: 1,
       draculina: 1,
+      siobhan: 1,
+      nyx: 1,
     },
   }
 }
@@ -266,8 +277,10 @@ assert.deepEqual(
     'cherie',
     'vespa',
     'draculina',
+    'siobhan',
+    'nyx',
   ],
-  'both ghosts and five adult women; nobody else',
+  'both ghosts and seven adult women; nobody else',
 )
 assert.equal(romanceArcFor('nico'), null, 'Norb is never a route')
 for (const nobody of ['marta', 'neighbor', 'gavin', 'laguna', 'coral'])
@@ -375,6 +388,7 @@ const STARTS = [
   { chapter: 2, start: () => newChapterTwo(5) },
   { chapter: 3, start: () => newChapterThree(5) },
   { chapter: 4, start: () => newChapterFour(5) },
+  { chapter: 5, start: () => newChapterFive(5) },
 ] as const
 
 const ROMANCE_ROWS: Record<number, string[]> = {
@@ -382,6 +396,7 @@ const ROMANCE_ROWS: Record<number, string[]> = {
   2: ['francesca-spark'],
   3: ['cherie-kiss', 'delta-spin'],
   4: ['tub-dip', 'countess-matinee'],
+  5: ['kennel-encore', 'panther-waltz'],
 }
 const TABLES: Record<
   number,
@@ -391,6 +406,7 @@ const TABLES: Record<
   2: CHAPTER_TWO_SCORE_TABLE,
   3: CHAPTER_THREE_SCORE_TABLE,
   4: CHAPTER_FOUR_SCORE_TABLE,
+  5: CHAPTER_FIVE_SCORE_TABLE,
 }
 
 const generalStates: CaseState[] = []
@@ -668,6 +684,8 @@ assert.equal(chapterThreeMaxScore('mature'), 74)
 assert.equal(chapterThreeMaxScore('general'), 70)
 assert.equal(chapterFourMaxScore('mature'), 94)
 assert.equal(chapterFourMaxScore('general'), 90)
+assert.equal(chapterFiveMaxScore('mature'), 104)
+assert.equal(chapterFiveMaxScore('general'), 100)
 assert.equal(chapterMaxScore({ chapter: 2 }, 'mature'), 64)
 {
   const old = {

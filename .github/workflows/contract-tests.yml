@@ -607,6 +607,9 @@ jobs:
       - name: Monstrique Chapter Four, Silver Bite clue routes, editions and saves
         run: npx tsx utils/scripts/verifyMonstriqueChapter4.test.ts
 
+      - name: Monstrique Chapter Five, Six Decades of Screams clue routes, editions and saves
+        run: npx tsx utils/scripts/verifyMonstriqueChapter5.test.ts
+
       - name: Monstrique notebook comparisons, Norb deductions and ghost topics
         run: npx tsx utils/scripts/verifyMonstriqueDepth.test.ts
 

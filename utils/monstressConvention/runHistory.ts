@@ -19,6 +19,7 @@ import {
 import { chapterTwoMaxScore, chapterTwoScore } from './chapterTwo'
 import { chapterThreeMaxScore, chapterThreeScore } from './chapterThree'
 import { chapterFourMaxScore, chapterFourScore } from './chapterFour'
+import { chapterFiveMaxScore, chapterFiveScore } from './chapterFive'
 import { GENERAL_MAX_SCORE, generalCaseScore } from './achievements'
 import type { MonstriqueAudience } from './edition'
 
@@ -32,7 +33,7 @@ type RunNote = {
   earned: (state: CaseState) => boolean
   mature?: true
   /** Later chapters' notes only appear on that chapter's case files. */
-  chapter?: 2 | 3 | 4
+  chapter?: 2 | 3 | 4 | 5
 }
 
 const has = (state: CaseState, key: string) =>
@@ -259,6 +260,68 @@ export const RUN_NOTES = {
     mature: true,
     chapter: 4,
   },
+  'harker-file-5': {
+    done: 'Odette opened Harker File #5',
+    missed: 'Odette never opened Harker File #5 back at Room 205.',
+    earned: (state) => has(state, 'harker-file-5'),
+    chapter: 5,
+  },
+  'masters-returned': {
+    done: 'Siobhan got her voice back',
+    missed: 'The Pack’s master reel stayed on the NEXT sound desk.',
+    earned: (state) => has(state, 'masters-returned'),
+    chapter: 5,
+  },
+  'pack-truce': {
+    done: 'The Pack sleeve got stapled straight',
+    missed: 'The torn Pack sleeve stayed crooked behind the bar.',
+    earned: (state) => has(state, 'pack-truce'),
+    chapter: 5,
+  },
+  'billing-1963': {
+    done: 'Allie Gator went back on the timeline, 1963',
+    missed: 'The 1963 panel stayed painted over.',
+    earned: (state) => has(state, 'billing-1963'),
+    chapter: 5,
+  },
+  'albina-portrait': {
+    done: 'Albina got her first portrait since 1963',
+    missed: 'Nobody took Albina’s portrait in her spotlight.',
+    earned: (state) => has(state, 'albina-portrait'),
+    chapter: 5,
+  },
+  'roadshow-film': {
+    done: 'The 1963 roadshow played to the empty chair',
+    missed: 'The projector in the sewers never ran.',
+    earned: (state) => has(state, 'roadshow-film'),
+    chapter: 5,
+  },
+  'shrine-replicas': {
+    done: 'The motel shrine turned out to be letter openers',
+    missed: 'Nobody looked under the hilts in the motel shrine.',
+    earned: (state) => has(state, 'shrine-replicas'),
+    chapter: 5,
+  },
+  'decades-ghosts': {
+    done: 'Violet heard what the convention turned up',
+    missed: 'Nobody told Violet what the convention turned up.',
+    earned: (state) => has(state, 'ghosts-heard-decades'),
+    chapter: 5,
+  },
+  'kennel-encore': {
+    done: 'Siobhan played Iris an encore after closing',
+    missed: 'Siobhan never played Iris an encore.',
+    earned: (state) => has(state, 'kennel-encore'),
+    mature: true,
+    chapter: 5,
+  },
+  'panther-waltz': {
+    done: 'Nyx taught Iris the waltz nobody else could follow',
+    missed: 'Nyx never taught Iris her waltz.',
+    earned: (state) => has(state, 'panther-waltz'),
+    mature: true,
+    chapter: 5,
+  },
 } satisfies Record<string, RunNote>
 
 export type RunNoteId = keyof typeof RUN_NOTES
@@ -290,6 +353,7 @@ export function runMaxScore(
   ending: CaseEnding,
   edition: MonstriqueAudience,
 ): number {
+  if (endingChapter(ending) === 5) return chapterFiveMaxScore(edition)
   if (endingChapter(ending) === 4) return chapterFourMaxScore(edition)
   if (endingChapter(ending) === 3) return chapterThreeMaxScore(edition)
   if (endingChapter(ending) === 2) return chapterTwoMaxScore(edition)
@@ -301,6 +365,7 @@ function runScore(
   ending: CaseEnding,
   edition: MonstriqueAudience,
 ): number {
+  if (endingChapter(ending) === 5) return chapterFiveScore(state, edition)
   if (endingChapter(ending) === 4) return chapterFourScore(state, edition)
   if (endingChapter(ending) === 3) return chapterThreeScore(state, edition)
   if (endingChapter(ending) === 2) return chapterTwoScore(state, edition)
@@ -319,6 +384,8 @@ export const ENDING_ROUTE_NOTES: Record<CaseEnding, string> = {
     'Filed with the credit, the statement, the contract and the knife. The Laguna on stage isn’t Laguna, and Hexblade number three never left the bayou.',
   'on-camera':
     'Filed with the billing, the shade, the tape and the hot tub. The shade is for people with no shade, and yet the vampire seems cleared.',
+  'little-miss-nobody':
+    'Filed with the alibi, the 1963 program, all five knives and the bucket under the hatch. Every clue points at the night manager, and a careful paper stops pointing and starts proving.',
 }
 
 export interface CaseRun {

@@ -24,6 +24,11 @@ import {
   CHAPTER_FOUR_ROOMS,
   CHAPTER_FOUR_TOPICS,
 } from './chapterFour'
+import {
+  CHAPTER_FIVE_MATURE_HOTSPOTS,
+  CHAPTER_FIVE_ROOMS,
+  CHAPTER_FIVE_TOPICS,
+} from './chapterFive'
 import { REACTIVE_TOPICS, deductionsOf } from './depth'
 
 export type MonstriqueAudience = 'general' | 'mature'
@@ -127,6 +132,14 @@ const GENERAL_HOTSPOTS: Record<RoomId, readonly string[]> = {
         .filter((id) => !CHAPTER_FOUR_MATURE_HOTSPOTS.includes(id)),
     ]),
   ) as unknown as Record<keyof typeof CHAPTER_FOUR_ROOMS, readonly string[]>),
+  ...(Object.fromEntries(
+    Object.values(CHAPTER_FIVE_ROOMS).map((room) => [
+      room.id,
+      room.hotspots
+        .map((hotspot) => hotspot.id)
+        .filter((id) => !CHAPTER_FIVE_MATURE_HOTSPOTS.includes(id)),
+    ]),
+  ) as unknown as Record<keyof typeof CHAPTER_FIVE_ROOMS, readonly string[]>),
 }
 
 const GENERAL_INVENTORY = new Set([
@@ -142,6 +155,7 @@ const GENERAL_INVENTORY = new Set([
   'motel-ice',
   'printers-proof',
   'comeback-invite',
+  'pack-master',
 ])
 
 const GENERAL_TOPICS = new Set([
@@ -163,6 +177,7 @@ const GENERAL_TOPICS = new Set([
   ...Object.keys(CHAPTER_TWO_TOPICS),
   ...Object.keys(CHAPTER_THREE_TOPICS),
   ...Object.keys(CHAPTER_FOUR_TOPICS),
+  ...Object.keys(CHAPTER_FIVE_TOPICS),
 ])
 
 /** Whether this edition can ask about a topic at all. */

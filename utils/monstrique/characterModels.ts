@@ -290,9 +290,9 @@ export const CHARACTER_MODELS: Record<MonstriqueCharacterId, CharacterModel> = {
       'adult man with dwarfism, a little person about four feet tall, huge head, short bowed legs, stubby arms with oversized hands',
       'a big Quasimodo hump on one shoulder, Igor stoop, head thrust forward on no neck',
       'lumpy misshapen lopsided skull, sallow skin, stubble, almost no chin',
-      'huge wide-open bulging eyes, the left eye much larger and set higher than the right, heavy drooping half-lowered eyelids over both, dark bags underneath: Peter-Lorre-style eyes',
+      'huge wide-open bulging eyes, the right eye much larger and set higher than the left, heavy drooping half-lowered eyelids over both, dark bags underneath: Peter-Lorre-style eyes',
       'enormous bulbous doorknob nose, wide froggy mouth with crooked buck teeth, nervous wheedling grin',
-      'small round wire spectacles, the left lens thick and magnifying the big eye even bigger',
+      'small round wire spectacles, the thick magnifying lens over his right eye making that big eye even bigger, a small clear lens over the left',
       'a few greasy strands combed over a bald lumpy scalp',
       'yellow latex gloves held up like a surgeon',
     ],
@@ -745,6 +745,7 @@ export const CHARACTER_MODELS: Record<MonstriqueCharacterId, CharacterModel> = {
       'over six feet of upright pale alligator with a long snout, a huge tail, a satin dressing gown and a rhinestone crown',
     identity: [
       'giant upright adult albino alligator woman with true crocodilian anatomy',
+      'milk-white albino scales from the tip of her snout to the end of her tail, with a faint pink blush',
       'long pale snout, heavy jaw, pink eyes, bright lipstick',
       'huge tail and clawed hands',
       'aging satin dressing gown, moth-eaten stole, pearls, rhinestone crown',
@@ -753,7 +754,13 @@ export const CHARACTER_MODELS: Record<MonstriqueCharacterId, CharacterModel> = {
     acting:
       'Operatic, haughty, then heartbreaking. Performs to an empty chair. The joke is her self-mythology, never her body.',
     expressions: expressions(),
-    never: ['human face', 'dainty nose', 'pin-up human body'],
+    never: [
+      'human face',
+      'dainty nose',
+      'pin-up human body',
+      'green or olive scales',
+      'yellow eyes',
+    ],
     sprite: {
       height: 1.2,
       heads: 4.2,

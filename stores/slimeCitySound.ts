@@ -3,6 +3,11 @@
  * this device, and the one synth every Slime City screen plays through. The
  * notes themselves live in `utils/slimeCity/sound.ts`; browsers keep audio
  * silent until the first tap or key press, so `attach()` waits for one.
+ *
+ * iPhone Safari starts audio only on a finished tap (touchend or click), never
+ * on touchstart or pointerdown, and suspends it again after a call or a trip
+ * to the home screen, so every gesture on a Slime City screen retries until
+ * the synth is really running.
  */
 import { ref } from 'vue'
 import { defineStore } from 'pinia'
@@ -38,7 +43,13 @@ function writePrefs(prefs: SlimeAudioPrefs): void {
   }
 }
 
-const UNLOCK_EVENTS = ['pointerdown', 'keydown', 'touchstart'] as const
+const UNLOCK_EVENTS = [
+  'pointerdown',
+  'pointerup',
+  'touchend',
+  'click',
+  'keydown',
+] as const
 
 export const useSlimeCitySoundStore = defineStore('slimeCitySound', () => {
   const sound = ref(true)
@@ -81,23 +92,29 @@ export const useSlimeCitySoundStore = defineStore('slimeCitySound', () => {
     else engine.stopMusic()
   }
 
+  function running(): boolean {
+    return engine?.context()?.state === 'running'
+  }
+
+  /** A gesture: start or resume the synth until it is really running. */
   function unlock(): void {
-    if (typeof window === 'undefined') return
+    if (typeof window === 'undefined' || running()) return
     engine ??= createArcadeSound()
     engine.unlock()
-    if (!unlocked.value) {
-      unlocked.value = true
-      for (const name of UNLOCK_EVENTS)
-        window.removeEventListener(name, unlock, true)
-    }
+    const ctx = engine.context()
+    if (ctx && !ctx.onstatechange)
+      ctx.onstatechange = () => {
+        unlocked.value = ctx.state === 'running'
+      }
+    unlocked.value = running()
     syncMusic()
   }
 
-  /** A Slime City screen mounted: load the choices and wait for a gesture. */
+  /** A Slime City screen mounted: load the choices and listen for gestures. */
   function attach(): void {
     load()
     attached += 1
-    if (typeof window === 'undefined' || unlocked.value) return
+    if (typeof window === 'undefined') return
     for (const name of UNLOCK_EVENTS)
       window.addEventListener(name, unlock, { capture: true, passive: true })
   }

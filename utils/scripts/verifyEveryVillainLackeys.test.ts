@@ -7,6 +7,7 @@ import {
   resolveOverwatch,
   tileAt,
 } from '../everyVillainTactics/combat'
+import { henchmanForVillain } from '../cometAcademy/villainHenchmen'
 import { createStory } from '../everyVillainTactics/firstBellStory'
 import { powerBlocker } from '../everyVillainTactics/powers'
 import {
@@ -21,6 +22,7 @@ import {
   stageProblems,
 } from '../everyVillainTactics/studio'
 import {
+  applyCrewDefections,
   cinderPlan,
   jingleReachBonus,
   jingleRelayAt,
@@ -706,6 +708,108 @@ assert.match(page, /data-testid="tactics-error-counter"/)
 assert.match(page, /data-testid="tactics-jingle-relay"/)
 assert.match(page, /data-testid="tactics-jingle-counter"/)
 assert.match(page, /data-testid="studio-encounter-select"/)
+// Loyalty/defection beats: routing an Accident crew's named captain makes
+// the lowest-ranked surviving member stand down once, with authored lines.
+const ACCIDENT_CREWS = [
+  ['claim-cinders', 'accident-fire', 'cinder'],
+  ['hushwings', 'accident-air', 'hush'],
+  ['drytap-octopi', 'accident-water', 'drytap'],
+  ['ninety-seconders', 'accident-discipline', 'countdown'],
+  ['mistake-makers', 'accident-genius', 'mistake'],
+  ['licensed-legends', 'accident-birthright', 'windup'],
+  ['jinglejacks', 'accident-social', 'jingle'],
+] as const
+for (const signature of [
+  'accident-fire',
+  'accident-air',
+  'accident-earth',
+  'accident-water',
+  'accident-discipline',
+  'accident-genius',
+  'accident-birthright',
+  'accident-social',
+] as const) {
+  const species = henchmanForVillain(signature)
+  assert.ok(species.loyalty && species.loyalty.length > 20, signature)
+  assert.ok(species.defection && species.defection.length > 20, signature)
+}
+const defectionLines = new Set<string>()
+for (const [encounter, signature, type] of ACCIDENT_CREWS) {
+  const stage = clonePreset('college-quad')
+  stage.encounter = encounter
+  if (encounter === 'drytap-octopi')
+    stage.activeHazards = [{ id: 'wet-valve', kind: 'water', x: 2, y: 1 }]
+  assert.deepEqual(stageProblems(stage), [], encounter)
+  const species = henchmanForVillain(signature)
+  const fresh = () => {
+    const state = trainingState(31, stage, { lead: 'magic-fire' })
+    const crew = state.units.filter(
+      (u) => u.team === 'rival' && u.henchmanType === type,
+    )
+    return { state, crew, captain: crew[0]! }
+  }
+  // Routing a rank-and-file member first triggers nothing.
+  const rank = fresh()
+  assert.ok(rank.crew.length >= 2, encounter)
+  assert.equal(rank.captain.henchmanName, species.captain)
+  rank.crew.at(-1)!.hp = 0
+  assert.deepEqual(applyCrewDefections(rank.state), [], encounter)
+  // Routing the captain makes the last surviving member stand down.
+  const won = fresh()
+  const defector = won.crew.at(-1)!
+  const loyal = won.crew.slice(1, -1)
+  if (type === 'cinder') defector.cinderTarget = { x: 2, y: 1 }
+  won.captain.hp = 0
+  const lines = applyCrewDefections(won.state)
+  assert.deepEqual(lines, [
+    species.captain + ': ' + species.loyalty,
+    defector.henchmanName + ': ' + species.defection,
+  ])
+  defectionLines.add(species.defection!)
+  assert.equal(defector.hp, 0)
+  assert.equal(defector.crewDefected, true)
+  if (type === 'cinder') assert.equal(defector.cinderTarget, null)
+  assert.ok(
+    loyal.every((u) => u.hp === 1 && !u.crewDefected),
+    encounter,
+  )
+  assert.equal(won.state.log, lines[1])
+  // Once per crew per battle.
+  for (const u of loyal) u.hp = 0
+  assert.deepEqual(applyCrewDefections(won.state), [])
+  // The defection survives a save round-trip; a forged live defector does not.
+  const save = createSave({
+    slot: 'slot-1',
+    perspective: 'hero',
+    leadSignature: 'magic-fire',
+    stage,
+    state: won.state,
+    story: { ...createStory(), current: null },
+  })
+  const loaded = loadSave(serializeSave(save))
+  assert.ok(loaded.ok, loaded.ok ? '' : loaded.reason)
+  assert.equal(
+    loaded.save.state.units.find((u) => u.id === defector.id)?.crewDefected,
+    true,
+  )
+  const forged = structuredClone(save)
+  const living = forged.state.units.find((u) => u.team === 'squad')!
+  living.crewDefected = true
+  const { checksum: _forged, ...forgedPayload } = forged
+  forged.checksum = saveChecksum(forgedPayload)
+  assert.equal(loadSave(serializeSave(forged)).ok, false, encounter)
+  // A captain routed after the whole crew already fell: no one left to defect.
+  const alone = fresh()
+  for (const u of alone.crew) u.hp = 0
+  assert.deepEqual(applyCrewDefections(alone.state), [])
+}
+assert.equal(defectionLines.size, ACCIDENT_CREWS.length)
+// Crews without authored beats keep their existing behavior.
+const roninCrew = trainingState(31, clonePreset('quad-portal-watch'))
+roninCrew.units.find(
+  (u) => u.team === 'rival' && u.henchmanType === 'phase',
+)!.hp = 0
+assert.deepEqual(applyCrewDefections(roninCrew), [])
 console.log(
-  'Every Villain lackeys: teleporting Wombat Ronin exits and jams, wind-up Licensed Legends swarm and seals, one-hit SPECIES crews, saves and studio line-ups verified.',
+  'Every Villain lackeys: teleporting Wombat Ronin exits and jams, wind-up Licensed Legends swarm and seals, one-hit SPECIES crews, Accident captain loyalty/defection beats, saves and studio line-ups verified.',
 )

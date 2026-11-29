@@ -77,6 +77,26 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # The Nuxt build holds client, server and Nitro output in one process and
+      # never releases it: measured 2026-11-29, it climbs to about 13 GB RSS
+      # under the Dockerfile's 12 GB heap cap. The runner has 16 GB for that
+      # plus Docker, BuildKit and itself, so runs 6574-6577 on main died of
+      # "JavaScript heap out of memory" near 10 GB, below the cap, and production
+      # stopped updating. Swap gives the last few GB somewhere to go; the heap
+      # cap is unchanged.
+      - name: Add swap for the Nuxt build
+        run: |
+          free -h
+          target=/kr-build.swap
+          if [ -d /mnt ] && [ "$(df --output=avail -BG /mnt | tail -1 | tr -dc 0-9)" -ge 20 ]; then
+            target=/mnt/kr-build.swap
+          fi
+          sudo fallocate -l 12G "$target"
+          sudo chmod 600 "$target"
+          sudo mkswap "$target"
+          sudo swapon "$target"
+          free -h
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 

@@ -3783,6 +3783,11 @@ export class PlumberRun implements ArcadeGameInstance {
       return false
     if (wild.ceilingLoop && this.mounted) return false
     if (wild.assembly && this.heldRoller) return false
+    if (wild.tide && this.power !== 'tidecoat' && !this.mounted) {
+      // The sea would swallow a heroine who cannot swim.
+      this.sound.play('warn')
+      return true
+    }
     this.wildwaterActive = true
     if (wild.assembly) {
       this.assemblyFoes = this.foes
@@ -3850,6 +3855,12 @@ export class PlumberRun implements ArcadeGameInstance {
       for (let col = step.from; col <= step.to; col++) {
         this.addWildwaterTile(col, step.row, SOLID_LEDGE)
       }
+    }
+    if (wild.tide) {
+      const { row, from, to } = wild.tide
+      for (let col = from; col <= to; col++)
+        for (let r = row; r < this.stage.rows; r++)
+          this.addWildwaterTile(col, r, SOLID_WATER)
     }
     playPlumberCue(this.sound, 'portal')
     return true

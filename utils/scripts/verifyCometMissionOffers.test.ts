@@ -27,6 +27,27 @@ import {
   type MissionResult,
 } from '../cometAcademy/missionOffers'
 import { realNightCase } from '../cometAcademy/nightCases'
+import { PROM_ENDINGS, SIMULATION_ENDINGS } from '../cometAcademy/artSlots'
+import { fieldFor } from '../cometAcademy/identityArcs'
+import {
+  advanceRivalArena,
+  canParleyWithLieutenant,
+  discoverRivalSecret,
+  newTacticalInterlude,
+  parleyWithLieutenant,
+  reconcileTacticalVictory,
+  secureRivalObjective,
+  tacticalResultFor,
+} from '../cometAcademy/tacticalInterlude'
+import {
+  availableMove,
+  counterSignatureLieutenant,
+  endTurn,
+  fireSelected,
+  moveSelected,
+  previewShot,
+  walkDistance,
+} from '../everyVillainTactics/training'
 import {
   COMPLETE_NIGHT_DECK,
   POWERS,
@@ -596,3 +617,219 @@ for (let seed = 1; seed <= 48; seed++) {
 assert.ok(coordinatedCases > 0)
 assert.ok(page.includes('data-testid="academy-mission-coordinate"'))
 assert.ok(page.includes('data-testid="academy-novel-choice-coordinate"'))
+
+
+// Full-term ending witness search. Every day starts from the previous day's
+// real engine output. No standings, injury, evidence, HP, position or history
+// are fabricated. Keep a witness for each distinct ending, including the
+// policy and seed needed to replay it. Missing endings are reported explicitly
+// rather than being mistaken for tested reachability.
+type FinalePolicy = {
+  name: string
+  expose: 'all' | 'one' | 'none'
+  guest: 'guest-open' | 'guest-duplicate' | 'guest-private'
+  investigate: boolean
+  reconcile: boolean
+  neglect: boolean
+  negotiate: boolean
+}
+const finalePolicies: FinalePolicy[] = [
+  {
+    name: 'public-rescue',
+    expose: 'all',
+    guest: 'guest-open',
+    investigate: true,
+    reconcile: true,
+    neglect: false,
+    negotiate: false,
+  },
+  {
+    name: 'district-coalition',
+    expose: 'all',
+    guest: 'guest-duplicate',
+    investigate: true,
+    reconcile: true,
+    neglect: false,
+    negotiate: false,
+  },
+  {
+    name: 'ordinary-rescue',
+    expose: 'all',
+    guest: 'guest-private',
+    investigate: false,
+    reconcile: false,
+    neglect: false,
+    negotiate: false,
+  },
+  {
+    name: 'one-exposure-neglect',
+    expose: 'one',
+    guest: 'guest-private',
+    investigate: false,
+    reconcile: false,
+    neglect: true,
+    negotiate: false,
+  },
+  {
+    name: 'no-exposure-neglect',
+    expose: 'none',
+    guest: 'guest-private',
+    investigate: false,
+    reconcile: false,
+    neglect: true,
+    negotiate: false,
+  },
+  {
+    name: 'lieutenant-ceasefire',
+    expose: 'all',
+    guest: 'guest-duplicate',
+    investigate: true,
+    reconcile: true,
+    neglect: false,
+    negotiate: true,
+  },
+]
+
+function attemptActualParley(run: AcademyRun): AcademyRun {
+  const battle = newTacticalInterlude(run)
+  if (!battle?.arena) return run
+  const arena = battle.arena
+  const state = battle.state
+  const distance = (a: { x: number; y: number }, b: { x: number; y: number }) =>
+    Math.abs(a.x - b.x) + Math.abs(a.y - b.y)
+
+  // Select, move, shoot, recover the evidence, negotiate and secure through
+  // the same actions used by the tactical UI. The search is bounded and
+  // deterministic; it can fail rather than silently manufacture a victory.
+  for (let turn = 0; turn < 12 && state.phase === 'active'; turn++) {
+    for (const ally of state.units.filter((unit) => unit.team === 'squad' && unit.hp > 0)) {
+      state.selected = ally.id
+      for (let action = 0; action < 4 && state.phase === 'active' && ally.hp > 0; action++) {
+        if (discoverRivalSecret(battle)) continue
+        if (canParleyWithLieutenant(battle)) {
+          assert.ok(parleyWithLieutenant(battle, 'truce'))
+          continue
+        }
+        if (secureRivalObjective(battle)) continue
+        if (ally.ap < 1) break
+        const enemies = state.units.filter((unit) => unit.team === 'rival' && unit.hp > 0)
+        const boss = enemies.find((unit) => unit.signatureBoss)
+        const targets = enemies
+          .filter((unit) => !unit.signatureBoss || unit.hp > 2)
+          .map((unit) => ({ unit, shot: previewShot(ally, unit, state.map) }))
+          .filter(({ unit, shot }) => shot.hit > 0 && (!unit.signatureBoss || unit.hp > shot.damage))
+          .sort((a, b) => Number(Boolean(a.unit.signatureBoss)) - Number(Boolean(b.unit.signatureBoss)) || b.shot.hit - a.shot.hit)
+        if (ally.ap >= 2 && targets[0] && fireSelected(state, targets[0].unit)) {
+          reconcileTacticalVictory(battle)
+          continue
+        }
+        if (counterSignatureLieutenant(state)) continue
+        const goal = !arena.discovered
+          ? arena.secretPoint
+          : boss ?? (!arena.secured ? arena.objectivePoint : enemies[0])
+        if (!goal) break
+        const candidates = Array.from(
+          { length: state.map.width * state.map.height },
+          (_, index) => ({ x: index % state.map.width, y: Math.floor(index / state.map.width) }),
+        )
+          .filter((point) => availableMove(state, point))
+          .sort((a, b) => distance(a, goal) - distance(b, goal) || walkDistance(state, ally, a) - walkDistance(state, ally, b))
+        if (!candidates[0] || !moveSelected(state, candidates[0])) break
+      }
+    }
+    reconcileTacticalVictory(battle)
+    if (state.phase === 'active') {
+      endTurn(state)
+      reconcileTacticalVictory(battle)
+      advanceRivalArena(battle)
+    }
+  }
+  // A real battle may end in defeat or retreat; only a completed battle is
+  // written through the same receipt pathway as the Pinia store.
+  const result = tacticalResultFor({ ...run, tacticalBattle: battle })
+  if (!result) return run
+  return {
+    ...run,
+    tacticalResult: result,
+    tacticalHistory: [...(run.tacticalHistory ?? []), result],
+  }
+}
+
+const endingWitnesses = new Map<string, { seed: number; policy: string; order: string; log: string[] }>()
+const realTitles = PROM_ENDINGS.filter((title) => !SIMULATION_ENDINGS.includes(title))
+for (const policy of finalePolicies) {
+  for (let seed = 1; seed <= 16; seed++) {
+    let run = policy.negotiate
+      ? startFullAcademy(fieldFor('accident-fire'), seed, 'accident-fire', 'shelter')
+      : startFullAcademy('kinetic', seed)
+    for (let day = 1; day <= 29; day++) {
+      assert.equal(run.day, day)
+      assert.equal(run.phase, 'map')
+      const site = CITY_SITES.find((entry) => (run.visitedDays?.[entry.id] ?? -7) <= day - 7)!
+      run = visitCitySite(run, site.id)
+      const options = encounterFor(run).options
+      const expose = policy.expose === 'all' || (policy.expose === 'one' && day === 11)
+      const explicit = day === 29
+        ? options.find((option) => option.id === policy.guest)
+        : day === 24 && policy.reconcile
+          ? options.find((option) => option.id === 'plot-return-accountable')
+          : expose
+            ? options.find((option) => option.id.endsWith('-expose'))
+            : undefined
+      const pick = explicit ?? (policy.neglect
+        ? options.filter((option) => !option.id.endsWith('-expose')).at(-1)
+        : options.filter((option) => expose || !option.id.endsWith('-expose'))[0]) ?? options[0]!
+      const recruit = recruitableContact(run)
+      if (!policy.neglect && !explicit && recruit && knownContacts(run).length < 5) {
+        run = recruitContact(run, recruit.id)
+      } else {
+        run = chooseEncounter(run, pick.id)
+      }
+      assert.equal(run.phase, 'dispatch')
+      if (!policy.neglect) {
+        if (emergencyContact(run)) run = callEmergencyVolunteer(run)
+        const calls = incidentsFor(run)
+        const clued = new Set((run.missionClues ?? []).map(caseThread))
+        const lead = policy.investigate
+          ? calls.find((call) => districtSecretWithin(run, call.id))
+            ?? calls.find((call) => expandedMissionFor(call.id) && !clued.has(caseThread(call.id)))
+            ?? calls.find((call) => expandedMissionFor(call.id))
+            ?? calls[0]!
+          : calls[0]!
+        run = assignPlayerCase(run, lead.id)
+        if (policy.investigate && expandedMissionFor(lead.id))
+          run = selectMissionApproach(run, lead.id, 'investigate')
+        const available = knownContacts(run).filter((id) => studentAvailable(run, id))
+        const attempt = policy.negotiate && day >= 23 && day <= 28 &&
+          !(run.tacticalHistory ?? []).some((entry) => entry.lieutenantParley)
+        if (attempt) run = assignTeam(run, lead.id, available.slice(0, 3))
+        for (const incident of calls) {
+          if (run.assignments.some((entry) => entry.caseId === incident.id)) continue
+          const free = available.find((id) => !run.assignments.some((entry) => entry.students.includes(id)))
+          if (free) run = assignTeam(run, incident.id, [free])
+        }
+        if (attempt) run = attemptActualParley(run)
+      } else if (day <= 3) {
+        run = assignPlayerCase(run, incidentsFor(run)[0]!.id)
+      }
+      run = roundTrip(resolveDispatch(run))
+      run = roundTrip(nextSchoolDay(run))
+    }
+    assert.equal(run.phase, 'finale')
+    for (const order of ['protect', 'command', 'share', 'evacuate'] as const) {
+      const ending = roundTrip(finishAcademy(run, order))
+      assert.equal(ending.phase, 'ending')
+      assert.ok(realTitles.some((title) => title === ending.ending))
+      if (!endingWitnesses.has(ending.ending!))
+        endingWitnesses.set(ending.ending!, { seed, policy: policy.name, order, log: ending.log })
+    }
+  }
+}
+for (const [title, witness] of endingWitnesses)
+  console.log('PROM_FINALE_WITNESS ' + JSON.stringify({ title, ...witness }))
+console.log('PROM_FINALE_COVERAGE ' + JSON.stringify({
+  reached: endingWitnesses.size,
+  total: realTitles.length,
+  missing: realTitles.filter((title) => !endingWitnesses.has(title)),
+}))
+assert.ok(endingWitnesses.size >= 4, 'the legal witness search must retain basic finale diversity')

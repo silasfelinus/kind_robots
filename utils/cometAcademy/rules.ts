@@ -1333,30 +1333,21 @@ export function recruitableContact(run: AcademyRun) {
 }
 
 export const RECRUIT_INTROS: Record<StudentId, string> = {
-  mina:
-    'Mina is testing a folding ramp with a sack of sand instead of a volunteer. You help her shore up the weak hinge; she clips a spare rescue radio to your belt and asks you to remember the person at the back of the queue.',
-  sol:
-    "Sol has mapped the blind spots in the academy's transit cameras. You agree to use his map to find missing commuters, not monitor classmates. He programs your frequency into a battered handheld radio.",
+  mina: 'Mina is testing a folding ramp with a sack of sand instead of a volunteer. You help her shore up the weak hinge; she clips a spare rescue radio to your belt and asks you to remember the person at the back of the queue.',
+  sol: "Sol has mapped the blind spots in the academy's transit cameras. You agree to use his map to find missing commuters, not monitor classmates. He programs your frequency into a battered handheld radio.",
   imani:
     "Imani is clearing chairs after a shelter meeting that faculty refused to attend. You help her carry the residents' written requests to the office. She offers to answer calls where the people at risk have not been heard.",
-  ash:
-    "Ash is replacing a damaged weather sensor on the academy roof. You steady their ladder while they write the night maintenance crew's names on the repair sheet. They offer to watch the skies on your patrol frequency.",
-  nix:
-    'Nix is tracing a portal that keeps opening three inches above the wrong platform. You agree on a two-tap rescue signal and practice it together. They give you their spare transit token and ask you to use the signal when it matters.',
-  kit:
-    'Kit is potting clinic seedlings before the conservatory closes. You help her sort the medicinal plants from the dangerous ones. She adds a field dressing to your kit and asks you to call her for injured enemies as readily as friends.',
-  veda:
-    'Professor Cross is rehearsing a failed stunt landing in an empty training arena. You help her reset the safety mats rather than ask for an autograph. She offers to brace your next rescue, provided the crew gets to veto the stunt.',
-  mara:
-    "Mara is inspecting a shuttle brake assembly at the union hall. You wait while the shift workers finish their safety vote, then help carry the flagged parts to the depot. She shares the union's emergency frequency, not its membership list.",
+  ash: "Ash is replacing a damaged weather sensor on the academy roof. You steady their ladder while they write the night maintenance crew's names on the repair sheet. They offer to watch the skies on your patrol frequency.",
+  nix: 'Nix is tracing a portal that keeps opening three inches above the wrong platform. You agree on a two-tap rescue signal and practice it together. They give you their spare transit token and ask you to use the signal when it matters.',
+  kit: 'Kit is potting clinic seedlings before the conservatory closes. You help her sort the medicinal plants from the dangerous ones. She adds a field dressing to your kit and asks you to call her for injured enemies as readily as friends.',
+  veda: 'Professor Cross is rehearsing a failed stunt landing in an empty training arena. You help her reset the safety mats rather than ask for an autograph. She offers to brace your next rescue, provided the crew gets to veto the stunt.',
+  mara: "Mara is inspecting a shuttle brake assembly at the union hall. You wait while the shift workers finish their safety vote, then help carry the flagged parts to the depot. She shares the union's emergency frequency, not its membership list.",
   drift:
     'DRIFT-9 is gathering proof of the recovery orders against fellow escapees. You help them copy the records into an independent case file under their chosen names. They give you a contact code and insist their autonomy is part of every rescue.',
   tessel:
     "Tessel listens to a storm through a flickering aperture at the skyport. You help mark the safe approach on a paper chart and leave the route home open. He agrees to relay weather warnings when the city's own instruments cannot hear them.",
-  jo:
-    "Jo is editing a rescue recording at the media spire. You help blur the witnesses' faces while preserving the official's admission. They hand you a radio and ask for a truthful account of every call, including the ones that go badly.",
-  lark:
-    "Lark is restocking the hospital's improvised triage tent. You help carry clean dressings to the waiting patients regardless of their uniforms. He adds your call sign to the night shift board and asks you to bring every injured person out.",
+  jo: "Jo is editing a rescue recording at the media spire. You help blur the witnesses' faces while preserving the official's admission. They hand you a radio and ask for a truthful account of every call, including the ones that go badly.",
+  lark: "Lark is restocking the hospital's improvised triage tent. You help carry clean dressings to the waiting patients regardless of their uniforms. He adds your call sign to the night shift board and asks you to bring every injured person out.",
   vesna:
     'Vesna shows you two different emergency-council minutes. You help her release the original record; she joins only if you protect witnesses instead of trading their names for favors.',
   bram: 'Bram takes you above the theater rigging. You discover a transmitter invoice inside the prom decorations budget and make the volunteer riggers responsible for the ballroom safety plan.',

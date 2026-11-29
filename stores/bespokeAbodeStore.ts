@@ -5,6 +5,7 @@ import { useUserStore } from '~/stores/userStore'
 import { useAchievementStore } from '~/stores/achievementStore'
 import { BESPOKE_ABODE_ACHIEVEMENTS } from '~/utils/achievements/catalog/main/bespoke-abode'
 import {
+  ABODE_ITEMS,
   ABODE_ITEM_MAP,
   ABODE_THEME_MAP,
   type AbodeDyeDef,
@@ -99,6 +100,15 @@ export interface AbodeSettings {
   reducedMotion: boolean
   showGrid: boolean
   colorSafe: boolean
+  textSize: AbodeTextSize
+  highContrast: boolean
+}
+
+export type AbodeTextSize = 'standard' | 'large' | 'larger'
+export const ABODE_TEXT_SCALE: Record<AbodeTextSize, number> = {
+  standard: 1,
+  large: 1.15,
+  larger: 1.3,
 }
 
 export interface AbodePhoto {
@@ -131,6 +141,8 @@ const defaultSettings = (): AbodeSettings => ({
   reducedMotion: false,
   showGrid: false,
   colorSafe: false,
+  textSize: 'standard',
+  highContrast: false,
 })
 
 const ACHIEVEMENT_LABELS: Record<string, string> = Object.fromEntries(
@@ -305,12 +317,20 @@ export const useBespokeAbodeStore = defineStore('bespokeAbode', () => {
         ...defaultSettings(),
         ...(storedSettings as Partial<AbodeSettings>),
       }
+    if (!(settings.value.textSize in ABODE_TEXT_SCALE))
+      settings.value.textSize = 'standard'
     if (
       import.meta.client &&
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches &&
       !storedSettings
     )
       settings.value.reducedMotion = true
+    if (
+      import.meta.client &&
+      window.matchMedia?.('(prefers-contrast: more)').matches &&
+      !storedSettings
+    )
+      settings.value.highContrast = true
     save.value = parseAbodeSave(readLocal(storageKey())) ?? emptySave()
     loadAlbum()
     const themes = Object.keys(ABODE_THEME_MAP) as AbodeThemeKey[]
@@ -486,7 +506,7 @@ export const useBespokeAbodeStore = defineStore('bespokeAbode', () => {
     album.value = []
     writeLocal(albumKey(), [])
     persist()
-    notify('All saved homes erased.')
+    notify('Progress reset. Every home, coin and unlock is cleared.')
     sfx('remove')
   }
 
@@ -598,7 +618,7 @@ export const useBespokeAbodeStore = defineStore('bespokeAbode', () => {
   }
 
   function beginPlacing(item: string) {
-    if (!ABODE_ITEM_MAP[item]) return
+    if (!ABODE_ITEM_MAP[item] || !isUnlocked(item)) return
     placing.value = item
     placingFacing.value = 0
     selectedUid.value = null
@@ -1022,11 +1042,28 @@ export const useBespokeAbodeStore = defineStore('bespokeAbode', () => {
     sfx('remove')
   }
 
-  function noteContestPlacements(count: number) {
-    if (count <= progress.value.stats.wins) return
-    progress.value.stats.wins = count
+  function noteContestPlacements(count: number, medals: string[] = []) {
+    const trophies = medals
+      .map((medal) => `contest-${medal}`)
+      .filter(
+        (reward) =>
+          ABODE_ITEMS.some((item) => item.reward === reward) &&
+          !progress.value.unlocks.includes(reward),
+      )
+    if (count <= progress.value.stats.wins && !trophies.length) return
+    progress.value.stats.wins = Math.max(count, progress.value.stats.wins)
+    for (const reward of trophies) {
+      progress.value.unlocks.push(reward)
+      const trophy = ABODE_ITEMS.find((item) => item.reward === reward)
+      if (trophy) notify(`Trophy unlocked: ${trophy.title}`)
+    }
     awardAchievements()
     persist()
+  }
+
+  function isUnlocked(key: string): boolean {
+    const reward = ABODE_ITEM_MAP[key]?.reward
+    return !reward || progress.value.unlocks.includes(reward)
   }
 
   function claim(period: 'daily' | 'weekly', id: string) {
@@ -1254,6 +1291,7 @@ export const useBespokeAbodeStore = defineStore('bespokeAbode', () => {
     removeRoom,
     claim,
     noteContestPlacements,
+    isUnlocked,
     purchase,
     toggleFavourite,
     addPhoto,

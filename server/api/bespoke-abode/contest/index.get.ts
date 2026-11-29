@@ -9,6 +9,8 @@ import {
   contestEndsAt,
   contestKey,
   previousContestKey,
+  ABODE_MEDALS,
+  type AbodeMedal,
 } from '~/utils/bespokeAbode/community'
 
 async function podium(key: string, viewerId: number) {
@@ -49,9 +51,13 @@ export default defineEventHandler(async (event) => {
     ])
     const pastKeys = [...new Set(wins.map((row) => row.contestKey!))]
     let placements = 0
+    const medals = new Set<AbodeMedal>()
     for (const past of pastKeys.slice(-12)) {
       const top = await podium(past, user.id)
-      if (top.some((card) => card.mine)) placements++
+      const rank = top.findIndex((card) => card.mine)
+      if (rank === -1) continue
+      placements++
+      medals.add(ABODE_MEDALS[rank] ?? 'bronze')
     }
     return {
       success: true,
@@ -64,6 +70,7 @@ export default defineEventHandler(async (event) => {
         myVotes: votes,
         last: { key: lastKey, brief: briefFor(lastKey), podium: lastPodium },
         placements,
+        medals: ABODE_MEDALS.filter((medal) => medals.has(medal)),
       },
     }
   } catch (error) {

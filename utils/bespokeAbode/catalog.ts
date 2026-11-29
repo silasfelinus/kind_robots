@@ -48,6 +48,8 @@ export interface AbodeItem {
   mask?: string
   back?: string
   backMask?: string
+  /** Earned, not bought: hidden from the drawer until progress.unlocks holds it. */
+  reward?: string
 }
 
 export interface AbodeSurface {

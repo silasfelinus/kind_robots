@@ -239,7 +239,12 @@
           :title="size > abode.sizeLimit ? 'Unlock in the Boutique' : ''"
           @click="abode.setRoomSize(size)"
         >
-          {{ size > abode.sizeLimit ? '🔒' : size }}
+          <abode-icon
+            v-if="size > abode.sizeLimit"
+            name="lock"
+            :label="'Size ' + size + ' locked'"
+          />
+          <template v-else>{{ size }}</template>
         </button>
       </div>
       <p class="panel-label">View</p>
@@ -405,7 +410,7 @@ function onRename(event: Event) {
 }
 .panel-kicker {
   margin: 0;
-  font-size: 0.65rem;
+  font-size: calc(0.65rem * var(--abode-text, 1));
   letter-spacing: 0.14em;
   text-transform: uppercase;
   opacity: 0.65;
@@ -413,7 +418,7 @@ function onRename(event: Event) {
 .panel-title {
   margin: 0;
   font-family: Georgia, serif;
-  font-size: 1.1rem;
+  font-size: calc(1.1rem * var(--abode-text, 1));
 }
 .room-name {
   width: 100%;
@@ -424,7 +429,7 @@ function onRename(event: Event) {
   border: 1px solid rgba(255, 255, 255, 0.14);
   color: inherit;
   font-family: Georgia, serif;
-  font-size: 1rem;
+  font-size: calc(1rem * var(--abode-text, 1));
 }
 .panel-actions {
   display: flex;
@@ -437,14 +442,14 @@ function onRename(event: Event) {
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.1);
   color: inherit;
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--abode-text, 1));
 }
 .chip-btn.is-danger {
   background: rgba(255, 74, 92, 0.25);
 }
 .panel-label {
   margin: 0.8rem 0 0.35rem;
-  font-size: 0.68rem;
+  font-size: calc(0.68rem * var(--abode-text, 1));
   letter-spacing: 0.14em;
   text-transform: uppercase;
   opacity: 0.65;
@@ -459,7 +464,7 @@ function onRename(event: Event) {
   border-radius: 0.6rem;
   background: rgba(255, 255, 255, 0.07);
   color: inherit;
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--abode-text, 1));
 }
 .segmented button.active {
   background: var(--accent);
@@ -494,7 +499,7 @@ function onRename(event: Event) {
   display: grid;
   gap: 0.2rem;
   margin-top: 0.55rem;
-  font-size: 0.72rem;
+  font-size: calc(0.72rem * var(--abode-text, 1));
   opacity: 0.9;
 }
 .slider-row input {
@@ -532,7 +537,7 @@ function onRename(event: Event) {
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid transparent;
   color: inherit;
-  font-size: 0.68rem;
+  font-size: calc(0.68rem * var(--abode-text, 1));
   text-align: left;
 }
 .theme-pill img {

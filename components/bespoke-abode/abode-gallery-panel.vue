@@ -34,9 +34,13 @@
             data-testid="abode-like"
             @click="community.like(community.visiting.id)"
           >
-            ♥ {{ community.visiting.likes }}
+            <abode-icon name="heart" label="Likes" />
+            {{ community.visiting.likes }}
           </button>
-          <span v-else class="like mine">♥ {{ community.visiting.likes }}</span>
+          <span v-else class="like mine"
+            ><abode-icon name="heart" label="Likes" />
+            {{ community.visiting.likes }}</span
+          >
         </div>
       </div>
     </template>
@@ -93,8 +97,13 @@
             <small>{{ card.author }} · {{ themeTitle(card.theme) }}</small>
           </div>
           <div class="share-actions">
-            <span class="likes">♥ {{ card.likes }}</span>
-            <span class="likes">👁 {{ card.visits }}</span>
+            <span class="likes"
+              ><abode-icon name="heart" label="Likes" /> {{ card.likes }}</span
+            >
+            <span class="likes"
+              ><abode-icon name="visit" label="Visits" />
+              {{ card.visits }}</span
+            >
             <span v-if="card.contestKey" class="entered">entered</span>
             <button
               v-if="card.mine"
@@ -167,7 +176,7 @@ onMounted(() => {
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.1);
   color: inherit;
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--abode-text, 1));
 }
 .chip-btn.active {
   background: #ff8fc8;
@@ -179,7 +188,7 @@ onMounted(() => {
 }
 .gallery-note {
   margin: 0;
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--abode-text, 1));
   opacity: 0.8;
 }
 .share-grid {
@@ -204,11 +213,11 @@ onMounted(() => {
 }
 .share-meta {
   display: grid;
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--abode-text, 1));
 }
 .share-meta strong {
   font-family: Georgia, serif;
-  font-size: 0.95rem;
+  font-size: calc(0.95rem * var(--abode-text, 1));
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -220,7 +229,7 @@ onMounted(() => {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  font-size: 0.72rem;
+  font-size: calc(0.72rem * var(--abode-text, 1));
 }
 .entered {
   padding: 0 0.4rem;
@@ -254,11 +263,11 @@ onMounted(() => {
 }
 .visit-title strong {
   font-family: Georgia, serif;
-  font-size: 1.1rem;
+  font-size: calc(1.1rem * var(--abode-text, 1));
 }
 .visit-title small {
   opacity: 0.7;
-  font-size: 0.72rem;
+  font-size: calc(0.72rem * var(--abode-text, 1));
 }
 .like {
   padding: 0.4rem 0.9rem;

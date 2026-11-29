@@ -31,6 +31,7 @@ export interface AbodeContestState {
   myVotes: number
   last: { key: string; brief: ContestBrief; podium: AbodeShareCard[] }
   placements: number
+  medals?: string[]
 }
 
 export type GallerySort = 'new' | 'top' | 'mine'
@@ -170,7 +171,10 @@ export const useBespokeAbodeCommunityStore = defineStore(
         return fail(state.message, 'The contest hall is closed right now.')
       contest.value = state.data
       if (mine.success && mine.data) myShares.value = mine.data.shares
-      useBespokeAbodeStore().noteContestPlacements(state.data.placements)
+      useBespokeAbodeStore().noteContestPlacements(
+        state.data.placements,
+        state.data.medals ?? [],
+      )
       message.value = ''
       return true
     }

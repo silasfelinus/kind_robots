@@ -112,7 +112,11 @@
             class="podium-card"
             :class="'place-' + (index + 1)"
           >
-            <span class="ribbon">{{ ['🥇', '🥈', '🥉'][index] }}</span>
+            <span class="ribbon"
+              ><abode-icon
+                :name="MEDAL_ICONS[index] ?? 'medal-bronze'"
+                :label="['Gold', 'Silver', 'Bronze'][index]"
+            /></span>
             <span class="mini-stage">
               <abode-stage v-if="card.room" :room="card.room" still />
             </span>
@@ -126,9 +130,16 @@
 </template>
 
 <script setup lang="ts">
+import type { AbodeIconName } from './abode-icon.vue'
 import { useBespokeAbodeCommunityStore } from '@/stores/bespokeAbodeCommunityStore'
 import { ABODE_ITEM_MAP, ABODE_THEME_MAP } from '~/utils/bespokeAbode/catalog'
 import { briefRules, meetsBrief } from '~/utils/bespokeAbode/community'
+
+const MEDAL_ICONS: AbodeIconName[] = [
+  'medal-gold',
+  'medal-silver',
+  'medal-bronze',
+]
 
 const community = useBespokeAbodeCommunityStore()
 
@@ -186,11 +197,11 @@ onMounted(async () => {
 }
 .note {
   margin: 0;
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--abode-text, 1));
   opacity: 0.8;
 }
 .note.small {
-  font-size: 0.72rem;
+  font-size: calc(0.72rem * var(--abode-text, 1));
 }
 .brief {
   display: flex;
@@ -214,18 +225,18 @@ onMounted(async () => {
 .brief-text h4 {
   margin: 0.1rem 0;
   font-family: Georgia, serif;
-  font-size: 1.3rem;
+  font-size: calc(1.3rem * var(--abode-text, 1));
 }
 .kicker {
   margin: 0;
-  font-size: 0.65rem;
+  font-size: calc(0.65rem * var(--abode-text, 1));
   letter-spacing: 0.15em;
   text-transform: uppercase;
   opacity: 0.75;
 }
 .blurb {
   margin: 0 0 0.3rem;
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--abode-text, 1));
 }
 .rules {
   display: flex;
@@ -239,7 +250,7 @@ onMounted(async () => {
   padding: 0.1rem 0.5rem;
   border-radius: 999px;
   background: rgba(10, 6, 18, 0.5);
-  font-size: 0.68rem;
+  font-size: calc(0.68rem * var(--abode-text, 1));
 }
 .block h4 {
   margin: 0 0 0.4rem;
@@ -247,7 +258,7 @@ onMounted(async () => {
 }
 .block h4 small {
   font-family: system-ui, sans-serif;
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--abode-text, 1));
   opacity: 0.65;
   margin-left: 0.4rem;
 }
@@ -255,7 +266,7 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   gap: 0.7rem;
-  font-size: 0.78rem;
+  font-size: calc(0.78rem * var(--abode-text, 1));
 }
 .entry div {
   display: grid;
@@ -280,7 +291,7 @@ onMounted(async () => {
   background: #ffd166;
   color: #1d1028;
   font-weight: 700;
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--abode-text, 1));
 }
 .pair {
   display: grid;
@@ -296,7 +307,7 @@ onMounted(async () => {
   border: 2px solid rgba(255, 255, 255, 0.1);
   color: inherit;
   text-align: left;
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--abode-text, 1));
 }
 .pair-card:hover,
 .pair-card:focus-visible {
@@ -312,7 +323,7 @@ onMounted(async () => {
 }
 .pair-card strong {
   font-family: Georgia, serif;
-  font-size: 0.95rem;
+  font-size: calc(0.95rem * var(--abode-text, 1));
 }
 .podium {
   display: grid;
@@ -326,7 +337,7 @@ onMounted(async () => {
   padding: 0.4rem;
   border-radius: 0.9rem;
   background: rgba(255, 255, 255, 0.05);
-  font-size: 0.72rem;
+  font-size: calc(0.72rem * var(--abode-text, 1));
 }
 .podium-card .mini-stage {
   width: 100%;
@@ -339,6 +350,6 @@ onMounted(async () => {
   top: 0.2rem;
   left: 0.3rem;
   z-index: 1;
-  font-size: 1.2rem;
+  font-size: calc(1.2rem * var(--abode-text, 1));
 }
 </style>

@@ -173,6 +173,39 @@
               />
               <span>Always show the floor grid</span>
             </label>
+            <div class="setting-row" role="radiogroup" aria-label="Text size">
+              <span>Text size</span>
+              <span class="text-sizes">
+                <button
+                  v-for="size in TEXT_SIZES"
+                  :key="size.key"
+                  type="button"
+                  role="radio"
+                  class="slot-btn"
+                  :class="{ active: abode.settings.textSize === size.key }"
+                  :aria-checked="abode.settings.textSize === size.key"
+                  :data-testid="'abode-text-' + size.key"
+                  @click="abode.updateSettings({ textSize: size.key })"
+                >
+                  {{ size.label }}
+                </button>
+              </span>
+            </div>
+            <label class="setting-toggle">
+              <input
+                type="checkbox"
+                data-testid="abode-high-contrast"
+                :checked="abode.settings.highContrast"
+                @change="
+                  abode.updateSettings({
+                    highContrast: !abode.settings.highContrast,
+                  })
+                "
+              />
+              <span
+                >High contrast (solid panels, brighter text and outlines)</span
+              >
+            </label>
             <label class="setting-toggle">
               <input
                 type="checkbox"
@@ -194,8 +227,8 @@
             >
               {{
                 pendingErase
-                  ? 'Tap again to erase every saved home'
-                  : 'Erase all saved homes'
+                  ? 'Tap again: erase every home, coin and unlock'
+                  : 'Reset progress (homes, coins, quests, unlocks)'
               }}
             </button>
             <p class="setting-note">
@@ -247,6 +280,12 @@ import type { AbodeHome } from '~/utils/bespokeAbode/save'
 const abode = useBespokeAbodeStore()
 const pendingDelete = ref<number | null>(null)
 const pendingErase = ref(false)
+
+const TEXT_SIZES = [
+  { key: 'standard', label: 'Standard' },
+  { key: 'large', label: 'Large' },
+  { key: 'larger', label: 'Larger' },
+] as const
 
 const MIXES = [
   { key: 'master', label: 'Master volume' },
@@ -373,7 +412,7 @@ watch(
 .sheet-head h3 {
   margin: 0;
   font-family: Georgia, serif;
-  font-size: 1.25rem;
+  font-size: calc(1.25rem * var(--abode-text, 1));
 }
 .sheet-close {
   width: 2rem;
@@ -440,16 +479,16 @@ watch(
   gap: 0.1rem;
   padding: 1.6rem 0.75rem 0.6rem;
   background: linear-gradient(0deg, rgba(10, 6, 18, 0.9), rgba(10, 6, 18, 0));
-  font-size: 0.72rem;
+  font-size: calc(0.72rem * var(--abode-text, 1));
 }
 .theme-text strong {
   font-family: Georgia, serif;
-  font-size: 1.05rem;
+  font-size: calc(1.05rem * var(--abode-text, 1));
   color: var(--accent);
 }
 .slot-intro {
   margin: 0 0 0.6rem;
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--abode-text, 1));
   opacity: 0.8;
 }
 .slot-list {
@@ -484,18 +523,18 @@ watch(
   filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.5));
 }
 .slot-empty {
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--abode-text, 1));
   opacity: 0.5;
 }
 .slot-meta {
   display: grid;
   gap: 0.15rem;
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--abode-text, 1));
   min-width: 0;
 }
 .slot-meta strong {
   font-family: Georgia, serif;
-  font-size: 1rem;
+  font-size: calc(1rem * var(--abode-text, 1));
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -511,7 +550,7 @@ watch(
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.1);
   color: inherit;
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--abode-text, 1));
 }
 .slot-btn.is-primary {
   background: #ff8fc8;
@@ -526,10 +565,19 @@ watch(
   gap: 0.75rem;
   max-width: 30rem;
 }
+.text-sizes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.text-sizes .active {
+  background: rgb(255 143 200 / 0.35);
+  border-color: rgb(255 143 200 / 0.8);
+}
 .setting-row {
   display: grid;
   gap: 0.25rem;
-  font-size: 0.85rem;
+  font-size: calc(0.85rem * var(--abode-text, 1));
 }
 .setting-row input {
   accent-color: #ff8fc8;
@@ -538,7 +586,7 @@ watch(
   display: flex;
   gap: 0.5rem;
   align-items: center;
-  font-size: 0.85rem;
+  font-size: calc(0.85rem * var(--abode-text, 1));
 }
 .setting-toggle input {
   accent-color: #ff8fc8;
@@ -550,7 +598,7 @@ watch(
 }
 .setting-note {
   margin: 0;
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--abode-text, 1));
   opacity: 0.7;
   line-height: 1.5;
 }

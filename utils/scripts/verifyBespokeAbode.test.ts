@@ -39,13 +39,17 @@ import { flipRoom } from '../bespokeAbode/transform'
 import {
   ABODE_SHOP,
   STARTING_COINS,
+  STREAK_CAP,
+  STREAK_STEP,
   applyEvent,
   buy,
   claimQuest,
   dailyQuests,
   dayKey,
   emptyProgress,
+  extendStreak,
   hasDyePack,
+  liveStreak,
   maxRoomSize,
   maxRooms,
   questDefs,
@@ -56,6 +60,7 @@ import { earnedAchievements } from '../bespokeAbode/achievements'
 import { dyePixel } from '../bespokeAbode/render'
 import { BESPOKE_ABODE_ACHIEVEMENTS } from '../achievements/catalog/main/bespoke-abode'
 import {
+  ABODE_MEDALS,
   CONTEST_BRIEFS,
   briefFor,
   briefRules,
@@ -410,8 +415,13 @@ check('quests are seeded per day and week, progress and pay out once', () => {
   const state = progress.daily.find((entry) => entry.id === quest.id)!
   state.progress = quest.target
   const before = progress.coins
-  assert.equal(claimQuest(progress, 'daily', quest.id), quest.reward)
-  assert.equal(progress.coins, before + quest.reward)
+  const bonus = STREAK_STEP * Math.min(1, STREAK_CAP)
+  assert.equal(
+    claimQuest(progress, 'daily', quest.id),
+    quest.reward + bonus,
+    'the first daily claim of the day starts the streak',
+  )
+  assert.equal(progress.coins, before + quest.reward + bonus)
   assert.equal(claimQuest(progress, 'daily', quest.id), 0, 'claimed once')
   assert.equal(progress.stats.dailyDone, 1)
   const fresh = emptyProgress(day)
@@ -791,6 +801,67 @@ check('pieces with a back render turn through four facings', () => {
   assert.deepEqual(footprintFor([2, 1], 3), [1, 2])
   flipRoom(room)
   assert.equal(room.items.find((item) => item.uid === 'd')!.facing, 2)
+})
+
+check(
+  'the daily streak grows on consecutive days and resets after a gap',
+  () => {
+    const progress = emptyProgress(new Date(2026, 10, 1))
+    assert.equal(extendStreak(progress, new Date(2026, 10, 1, 9)), STREAK_STEP)
+    assert.equal(extendStreak(progress, new Date(2026, 10, 1, 20)), 0)
+    assert.equal(extendStreak(progress, new Date(2026, 10, 2)), STREAK_STEP * 2)
+    assert.equal(liveStreak(progress, new Date(2026, 10, 3)), 2)
+    assert.equal(liveStreak(progress, new Date(2026, 10, 5)), 0)
+    assert.equal(extendStreak(progress, new Date(2026, 10, 5)), STREAK_STEP)
+    assert.equal(progress.streak.best, 2)
+    for (let day = 6; day < 20; day++)
+      extendStreak(progress, new Date(2026, 10, day))
+    assert.equal(
+      extendStreak(progress, new Date(2026, 10, 20)),
+      STREAK_STEP * STREAK_CAP,
+      'the bonus caps',
+    )
+    const saved = parseAbodeSave(
+      JSON.parse(JSON.stringify({ ...emptySave(), progress })),
+    )!
+    assert.deepEqual(saved.progress.streak, progress.streak)
+    const junk = parseAbodeSave({
+      ...emptySave(),
+      progress: { streak: { count: -4, best: 'x', last: 'drop table' } },
+    })!
+    assert.deepEqual(junk.progress.streak, { count: 0, best: 0, last: '' })
+  },
+)
+
+check('contest trophies stay out of the drawer until a podium finish', () => {
+  assert.deepEqual([...ABODE_MEDALS], ['gold', 'silver', 'bronze'])
+  for (const item of ABODE_ITEMS.filter((entry) => entry.reward))
+    assert.match(item.reward!, /^contest-(gold|silver|bronze)$/)
+  const catalog = readFileSync(
+    'components/bespoke-abode/abode-catalog.vue',
+    'utf8',
+  )
+  assert.match(catalog, /abode\.isUnlocked\(item\.key\)/)
+  const store = readFileSync('stores/bespokeAbodeStore.ts', 'utf8')
+  assert.match(store, /!ABODE_ITEM_MAP\[item\] \|\| !isUnlocked\(item\)/)
+})
+
+check('thematic icons are generated art, not emoji stand-ins', () => {
+  const emoji = /[\u{1F300}-\u{1FAFF}]/u
+  for (const name of [
+    'abode-catalog',
+    'abode-contest-panel',
+    'abode-designer',
+    'abode-gallery-panel',
+    'abode-inspector',
+    'abode-progress-panel',
+    'abode-request-desk',
+    'abode-title-screen',
+    'abode-sheet',
+  ]) {
+    const source = readFileSync(`components/bespoke-abode/${name}.vue`, 'utf8')
+    assert.ok(!emoji.test(source), `${name} uses an emoji icon`)
+  }
 })
 
 console.log(`\n${checks} Bespoke Abode checks passed`)

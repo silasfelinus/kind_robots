@@ -145,6 +145,10 @@ export function contestKey(date = new Date()): string {
   return weekKey(date)
 }
 
+/** Podium ranks in order; each unlocks its placeable trophy (item reward `contest-<medal>`). */
+export const ABODE_MEDALS = ['gold', 'silver', 'bronze'] as const
+export type AbodeMedal = (typeof ABODE_MEDALS)[number]
+
 export function previousContestKey(date = new Date()): string {
   return weekKey(new Date(date.getTime() - 7 * 86400000))
 }

@@ -32,7 +32,7 @@
         data-testid="abode-favourites-tab"
         @click="abode.catalogTheme = 'favourites'"
       >
-        ♥ Faves
+        <abode-icon name="heart" /> Faves
       </button>
       <button
         v-for="entry in ABODE_THEMES"
@@ -96,7 +96,7 @@
           :data-testid="'abode-fave-' + item.key"
           @click="abode.toggleFavourite(item.key)"
         >
-          ♥
+          <abode-icon name="heart" />
         </button>
         <span v-if="!abode.progress.used.includes(item.key)" class="catalog-new"
           >new</span
@@ -128,6 +128,7 @@ const catalogItems = computed(() => {
   const term = abode.search.trim().toLowerCase()
   const filter = abode.catalogTheme
   return ABODE_ITEMS.filter((item) => {
+    if (!abode.isUnlocked(item.key)) return false
     if (
       filter === 'favourites' &&
       !abode.progress.favourites.includes(item.key)
@@ -177,10 +178,10 @@ function choose(key: string) {
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.14);
   color: inherit;
-  font-size: 0.78rem;
+  font-size: calc(0.78rem * var(--abode-text, 1));
 }
 .catalog-count {
-  font-size: 0.65rem;
+  font-size: calc(0.65rem * var(--abode-text, 1));
   opacity: 0.6;
 }
 .catalog-tabs {
@@ -196,7 +197,7 @@ function choose(key: string) {
   gap: 0.3rem;
   padding: 0.2rem 0.55rem;
   border-radius: 999px;
-  font-size: 0.72rem;
+  font-size: calc(0.72rem * var(--abode-text, 1));
   background: rgba(255, 255, 255, 0.06);
   color: inherit;
 }
@@ -227,7 +228,7 @@ function choose(key: string) {
 .catalog-empty {
   grid-column: 1 / -1;
   margin: 1rem 0;
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--abode-text, 1));
   opacity: 0.7;
   text-align: center;
 }
@@ -271,7 +272,7 @@ function choose(key: string) {
   filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.45));
 }
 .catalog-name {
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--abode-text, 1));
   line-height: 1.1;
   text-align: center;
 }
@@ -282,7 +283,7 @@ function choose(key: string) {
   padding: 0 0.3rem;
   border-radius: 999px;
   background: rgba(10, 6, 18, 0.7);
-  font-size: 0.55rem;
+  font-size: calc(0.55rem * var(--abode-text, 1));
   letter-spacing: 0.05em;
   text-transform: uppercase;
 }
@@ -295,7 +296,7 @@ function choose(key: string) {
   border-radius: 50%;
   background: transparent;
   color: rgba(255, 255, 255, 0.35);
-  font-size: 0.9rem;
+  font-size: calc(0.9rem * var(--abode-text, 1));
 }
 .catalog-heart.on {
   color: #ff8fc8;
@@ -309,7 +310,7 @@ function choose(key: string) {
   border-radius: 999px;
   background: #ffd166;
   color: #1d1028;
-  font-size: 0.5rem;
+  font-size: calc(0.5rem * var(--abode-text, 1));
   font-weight: 700;
   text-transform: uppercase;
 }

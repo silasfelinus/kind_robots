@@ -75,7 +75,11 @@
         >
           <img :src="itemSrc(tile.art)" alt="" />
           <span>{{ tile.label }}</span>
-          <em v-if="tile.badge" class="tile-badge">{{ tile.badge }}</em>
+          <em v-if="tile.badge" class="tile-badge"
+            ><abode-icon v-if="tile.badgeIcon" :name="tile.badgeIcon" />{{
+              tile.badge
+            }}</em
+          >
         </button>
       </div>
     </nav>
@@ -119,6 +123,7 @@ const tiles = computed(() => {
     label: string
     art: string
     badge?: string | number
+    badgeIcon?: 'coin'
   }[] = [
     {
       sheet: 'quests',
@@ -140,7 +145,8 @@ const tiles = computed(() => {
       sheet: 'boutique',
       label: 'Boutique',
       art: 'opulent-crystal-chandelier-lamp',
-      badge: '🪙' + abode.progress.coins,
+      badge: abode.progress.coins,
+      badgeIcon: 'coin' as const,
     },
     { sheet: 'gallery', label: 'Gallery', art: 'goth-candelabra' },
     { sheet: 'contest', label: 'Contest', art: 'villain-swivel-throne' },
@@ -232,7 +238,7 @@ onBeforeUnmount(() => {
 }
 .brand-kicker {
   margin: 0;
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--abode-text, 1));
   letter-spacing: 0.32em;
   text-transform: uppercase;
   opacity: 0.75;
@@ -281,7 +287,7 @@ onBeforeUnmount(() => {
   background: rgba(20, 12, 32, 0.82);
   border: 1px solid rgba(255, 255, 255, 0.12);
   color: #fff7ee;
-  font-size: 0.66rem;
+  font-size: calc(0.66rem * var(--abode-text, 1));
   backdrop-filter: blur(6px);
 }
 .tile:hover,
@@ -303,7 +309,7 @@ onBeforeUnmount(() => {
   border-radius: 999px;
   background: #ff8fc8;
   color: #1d1028;
-  font-size: 0.6rem;
+  font-size: calc(0.6rem * var(--abode-text, 1));
   font-style: normal;
   font-weight: 700;
 }
@@ -356,11 +362,11 @@ onBeforeUnmount(() => {
 }
 .menu-label {
   font-family: Georgia, serif;
-  font-size: 1.15rem;
+  font-size: calc(1.15rem * var(--abode-text, 1));
   font-weight: 700;
 }
 .menu-sub {
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--abode-text, 1));
   opacity: 0.8;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -374,7 +380,7 @@ onBeforeUnmount(() => {
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 0.5rem;
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--abode-text, 1));
   color: #fff7ee;
 }
 .theme-chip,
@@ -415,7 +421,7 @@ onBeforeUnmount(() => {
     height: 2.4rem;
   }
   .menu-label {
-    font-size: 0.95rem;
+    font-size: calc(0.95rem * var(--abode-text, 1));
   }
   .title-footer {
     grid-row: 4;

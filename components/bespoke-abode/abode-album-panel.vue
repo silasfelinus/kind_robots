@@ -53,7 +53,7 @@ function fileName(photo: AbodePhoto) {
 .album-empty {
   grid-column: 1 / -1;
   margin: 0;
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--abode-text, 1));
   opacity: 0.75;
 }
 .album-shot {
@@ -74,7 +74,7 @@ function fileName(photo: AbodePhoto) {
   align-items: center;
   gap: 0.35rem;
   padding: 0.4rem 0.5rem;
-  font-size: 0.72rem;
+  font-size: calc(0.72rem * var(--abode-text, 1));
 }
 .album-shot figcaption span {
   flex: 1;

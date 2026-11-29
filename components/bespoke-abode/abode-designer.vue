@@ -64,7 +64,8 @@
           }}
         </button>
         <span class="coin-chip" title="Coins"
-          >🪙 {{ abode.progress.coins }}</span
+          ><abode-icon name="coin" label="Coins" />
+          {{ abode.progress.coins }}</span
         >
         <button
           type="button"
@@ -446,7 +447,7 @@ onBeforeUnmount(() => {
   padding: 0.3rem 0.6rem;
   border-radius: 999px;
   color: inherit;
-  font-size: 0.72rem;
+  font-size: calc(0.72rem * var(--abode-text, 1));
   white-space: nowrap;
 }
 .tool:hover:not(:disabled),
@@ -475,7 +476,7 @@ onBeforeUnmount(() => {
   gap: 0.25rem;
   max-width: calc(100% - 1rem);
   overflow-x: auto;
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--abode-text, 1));
 }
 .room-tab,
 .coin-chip,
@@ -508,7 +509,7 @@ onBeforeUnmount(() => {
   border-radius: 999px;
   background: #ff8fc8;
   color: #1d1028;
-  font-size: 0.6rem;
+  font-size: calc(0.6rem * var(--abode-text, 1));
   font-weight: 700;
 }
 .photo-bar {
@@ -549,7 +550,7 @@ onBeforeUnmount(() => {
   border-radius: 999px;
   background: rgba(16, 10, 26, 0.86);
   border: 1px solid var(--accent);
-  font-size: 0.78rem;
+  font-size: calc(0.78rem * var(--abode-text, 1));
   white-space: nowrap;
 }
 .hint-cancel {
@@ -568,7 +569,7 @@ onBeforeUnmount(() => {
   background: linear-gradient(135deg, #ff8fc8, #a77bd6);
   color: #1d1028;
   font-weight: 700;
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--abode-text, 1));
   box-shadow: 0 10px 30px rgba(255, 143, 200, 0.35);
   white-space: nowrap;
 }
@@ -594,7 +595,7 @@ onBeforeUnmount(() => {
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 0.72rem;
+  font-size: calc(0.72rem * var(--abode-text, 1));
 }
 .starter-strip li {
   display: inline-flex;
@@ -616,7 +617,7 @@ onBeforeUnmount(() => {
   height: 1.1rem;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.12);
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--abode-text, 1));
 }
 .starter-strip li.done .step-mark {
   background: #7dffb0;
@@ -663,7 +664,7 @@ onBeforeUnmount(() => {
     border-radius: 0.7rem;
     background: rgba(255, 255, 255, 0.07);
     color: inherit;
-    font-size: 0.8rem;
+    font-size: calc(0.8rem * var(--abode-text, 1));
   }
   .mobile-switch button.active {
     background: var(--accent);

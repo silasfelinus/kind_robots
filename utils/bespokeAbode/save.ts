@@ -341,6 +341,19 @@ function parseQuests(value: unknown): QuestProgress[] {
     .filter((entry) => entry.id)
 }
 
+function parseStreak(value: unknown): AbodeProgress['streak'] {
+  if (!isRecord(value)) return { count: 0, best: 0, last: '' }
+  const count = Math.round(clampNumber(value.count, 0, 10000, 0))
+  return {
+    count,
+    best: Math.max(count, Math.round(clampNumber(value.best, 0, 10000, 0))),
+    last:
+      typeof value.last === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value.last)
+        ? value.last
+        : '',
+  }
+}
+
 export function parseProgress(value: unknown): AbodeProgress {
   const base = emptyProgress()
   if (!isRecord(value)) return base
@@ -361,6 +374,7 @@ export function parseProgress(value: unknown): AbodeProgress {
     daily: parseQuests(value.daily),
     week: typeof value.week === 'string' ? value.week.slice(0, 12) : base.week,
     weekly: parseQuests(value.weekly),
+    streak: parseStreak(value.streak),
   }
   if (!progress.daily.length) progress.day = ''
   if (!progress.weekly.length) progress.week = ''

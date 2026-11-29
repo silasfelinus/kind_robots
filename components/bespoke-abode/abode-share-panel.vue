@@ -88,7 +88,7 @@ async function send() {
 .field {
   display: grid;
   gap: 0.25rem;
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--abode-text, 1));
 }
 .field input {
   padding: 0.45rem 0.6rem;
@@ -97,11 +97,11 @@ async function send() {
   border: 1px solid rgba(255, 255, 255, 0.14);
   color: inherit;
   font-family: Georgia, serif;
-  font-size: 1rem;
+  font-size: calc(1rem * var(--abode-text, 1));
 }
 .note {
   margin: 0;
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--abode-text, 1));
   opacity: 0.75;
 }
 .actions,
@@ -110,7 +110,7 @@ async function send() {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--abode-text, 1));
 }
 .send {
   padding: 0.5rem 1.1rem;
@@ -127,6 +127,6 @@ async function send() {
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.12);
   color: inherit;
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--abode-text, 1));
 }
 </style>

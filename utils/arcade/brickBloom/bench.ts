@@ -10,6 +10,10 @@
 
 import { HOUSES } from './houses'
 
+// --- the saved tour ---------------------------------------------------------------------------
+
+import { isBrickDailyDate } from '../leaderboard'
+
 export const PETALS = {
   crate: 1,
   pest: 3,
@@ -142,8 +146,6 @@ export function vaultAt(
   return v && v.wall === wallId ? { col: v.col, row: v.row } : null
 }
 
-// --- the saved tour ---------------------------------------------------------------------------
-
 export type BloomSave = {
   v: 1
   /**
@@ -166,6 +168,7 @@ export type BloomSave = {
   trueChampion?: boolean
   secondBloom?: boolean
   secret?: boolean
+  daily?: string
 }
 
 export const MAX_SAVED_LIVES = 99
@@ -234,6 +237,7 @@ export function readBloomSave(raw: unknown): BloomSave | null {
       hint: k.hint === true,
     },
     golden,
+    ...(isBrickDailyDate(r.daily) ? { daily: r.daily } : {}),
     ...(r.champion === true || (r.house === HOUSES.length && r.secret !== true)
       ? { champion: true }
       : {}),

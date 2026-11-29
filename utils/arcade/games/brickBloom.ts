@@ -34,7 +34,8 @@
 // Pond House (the lower wall under water, drifting lily pads, bubble bumpers, frog bots and mirror
 // bugs, the D Duo Paddle seed, Queen Koi), with golden seeds 3-4 (crates.ts, pests.ts, art.ts).
 
-import { levelCurve } from '../curve'
+import { levelCurve, mulberry32 } from '../curve'
+import { brickDailyBoard, brickDailyDate } from '../leaderboard'
 import { createDuel, stepDuel, DUEL_Y, DUEL_WIDTH } from '../brickBloom/duel'
 import type { PollenDuel } from '../brickBloom/duel'
 import {
@@ -1007,6 +1008,8 @@ class BrickBloom implements ArcadeGameInstance {
   private tourCursor = 0
   private duel: PollenDuel | null = null
   private greenhouse = false
+  private daily: string | null = null
+  private dailyAttempt: string | undefined
   /** Stages the tour took, so the classic walls start from their first after it. */
   private tourStages = 0
   /** Where the last crate cracked: that side of the screen picks the vent. */
@@ -1085,6 +1088,7 @@ class BrickBloom implements ArcadeGameInstance {
       this.champion = stored.champion === true
       this.trueChampion = stored.trueChampion === true
       this.save = stored
+      this.dailyAttempt = stored.daily
       if (resumable(stored)) this.offer = stored
       else if (
         (this.champion || hasAllGoldenSeeds([...this.golden])) &&
@@ -1104,6 +1108,7 @@ class BrickBloom implements ArcadeGameInstance {
   }
 
   get scoreBoard(): string | null | undefined {
+    if (this.daily) return brickDailyBoard(this.daily)
     return this.greenhouse && this.seats === 1 ? undefined : null
   }
 
@@ -1191,6 +1196,7 @@ class BrickBloom implements ArcadeGameInstance {
       wide: this.roomy,
       kit: { ...this.kit },
       golden: [...this.golden],
+      ...(this.dailyAttempt ? { daily: this.dailyAttempt } : {}),
       ...(this.champion ? { champion: true } : {}),
       ...(this.trueChampion ? { trueChampion: true } : {}),
       ...(this.secondBloom ? { secondBloom: true } : {}),
@@ -1208,6 +1214,7 @@ class BrickBloom implements ArcadeGameInstance {
 
   /** Continue a saved tour: back at the Potting Bench before its glasshouse. */
   private resumeFrom(s: BloomSave) {
+    this.daily = null
     this.greenhouse = false
     this.secondBloom = s.secondBloom === true
     if (s.secret)
@@ -1240,20 +1247,44 @@ class BrickBloom implements ArcadeGameInstance {
   }
 
   private get tourChoices(): Array<
-    'tour' | 'second' | 'secret' | 'continue' | 'duel' | 'greenhouse'
+    'tour' | 'second' | 'secret' | 'continue' | 'duel' | 'greenhouse' | 'daily'
   > {
     const choices: Array<
-      'tour' | 'second' | 'secret' | 'continue' | 'duel' | 'greenhouse'
+      | 'tour'
+      | 'second'
+      | 'secret'
+      | 'continue'
+      | 'duel'
+      | 'greenhouse'
+      | 'daily'
     > = ['tour']
     if (this.offer) choices.unshift('continue')
     if (this.champion) choices.push('second')
     if (hasAllGoldenSeeds([...this.golden])) choices.push('secret')
     choices.push('greenhouse')
+    if (this.seats === 1 && this.dailyAttempt !== brickDailyDate())
+      choices.push('daily')
     if (this.seats === 2) choices.push('duel')
     return choices
   }
 
-  private startGreenhouse() {
+  private startDaily(day = brickDailyDate()) {
+    if (this.seats !== 1 || this.dailyAttempt === day) return
+    this.dailyAttempt = day
+    this.save = { ...(this.save ?? freshSave([...this.golden])), daily: day }
+    this.daily = day
+    this.rng = mulberry32(Number(day.replaceAll('-', '')))
+    this.tick = 0
+    this.startGreenhouse(day)
+    this.banner = {
+      text: 'DAILY WALL',
+      sub: day + ' UTC - ONE ATTEMPT',
+      ticks: 120,
+    }
+  }
+
+  private startGreenhouse(day: string | null = null) {
+    this.daily = day
     this.greenhouse = true
     this.duel = null
     this.tour = null
@@ -1285,6 +1316,7 @@ class BrickBloom implements ArcadeGameInstance {
 
   private startDuel() {
     if (this.seats !== 2) return
+    this.daily = null
     this.greenhouse = false
     this.tourMenu = false
     this.card = null
@@ -1295,6 +1327,7 @@ class BrickBloom implements ArcadeGameInstance {
   private startTour(second: boolean, secret = false) {
     if (second && !this.champion) return
     if (secret && !hasAllGoldenSeeds([...this.golden])) return
+    this.daily = null
     this.greenhouse = false
     this.duel = null
     this.offer = null
@@ -1337,6 +1370,7 @@ class BrickBloom implements ArcadeGameInstance {
       const choice = choices[this.tourCursor]
       if (choice === 'duel') return this.startDuel()
       if (choice === 'greenhouse') return this.startGreenhouse()
+      if (choice === 'daily') return this.startDaily()
       if (choice === 'continue' && this.offer) {
         this.tourMenu = false
         const save = this.offer
@@ -1584,6 +1618,15 @@ class BrickBloom implements ArcadeGameInstance {
 
   /** What comes after a cleared wall or a cheered-up boss. */
   private afterClear() {
+    if (this.daily) {
+      this.over = true
+      this.banner = {
+        text: 'DAILY WALL COMPLETE!',
+        sub: this.daily,
+        ticks: 9999,
+      }
+      return
+    }
     const tour = this.tour
     if (this.boss) {
       this.boss = null
@@ -4084,6 +4127,7 @@ class BrickBloom implements ArcadeGameInstance {
       secret: 'MOONFLOWER CONSERVATORY',
       continue: 'CONTINUE GRAND TOUR',
       duel: 'POLLEN DUEL - TWO PLAYERS',
+      daily: 'DAILY WALL - ONE ATTEMPT',
       greenhouse:
         this.seats === 1
           ? 'ENDLESS GREENHOUSE - RANKED'
@@ -4092,12 +4136,14 @@ class BrickBloom implements ArcadeGameInstance {
     this.tourChoices.forEach((choice, i) =>
       line(
         (this.tourCursor === i ? '> ' : '') + labels[choice],
-        95 + i * 20,
+        95 + i * 18,
         this.tourCursor === i ? '#ffffff' : RAMPS.teal[3],
       ),
     )
     if (!hasAllGoldenSeeds([...this.golden]))
       line(`MOONFLOWER LOCKED: ${this.golden.size}/5 SEEDS`, 220, RAMPS.gold[3])
+    if (this.seats === 1 && this.dailyAttempt === brickDailyDate())
+      line('DAILY PLAYED - RESETS 00:00 UTC', 241, RAMPS.gold[3])
     line('UP / DOWN   A: START', 266, RAMPS.leaf[4])
   }
 

@@ -738,6 +738,9 @@ import { INITIALS_ALPHABET, isAllowedInitials } from '~/utils/arcade/initials'
 import {
   initialsFromUsername,
   spectrumBoardKey,
+  brickDailyBoard,
+  brickDailyDate,
+  isBrickDailyBoard,
   type SpectrumRankedMode,
 } from '~/utils/arcade/leaderboard'
 import { masteryLine, masteryProgress } from '~/utils/arcade/mastery'
@@ -1304,17 +1307,20 @@ function onLoopError(error: unknown) {
 }
 
 const spectrumRankMode = ref<SpectrumRankedMode>('story')
+const brickDailyRank = ref<string | null>(null)
 const boardGame = computed(() =>
   props.slug === 'superkate-spectrum'
     ? spectrumBoardKey(spectrumRankMode.value)
-    : props.slug,
+    : (brickDailyRank.value ?? props.slug),
 )
 const board = computed(() => store.board(boardGame.value, 'all'))
 function fetchCabinetBoards() {
   const keys =
     props.slug === 'superkate-spectrum'
       ? [spectrumBoardKey('story'), spectrumBoardKey('classic')]
-      : [props.slug]
+      : props.slug === 'brick-bloom'
+        ? [props.slug, brickDailyBoard(brickDailyDate())]
+        : [props.slug]
   for (const key of keys) {
     void store.fetchBoard(key, 'all')
     void store.fetchBoard(key, 'today')
@@ -2041,6 +2047,14 @@ function tick() {
           level: lastLevel,
         })
         const rankedKey = 'scoreBoard' in game ? game.scoreBoard : undefined
+        if (props.slug === 'brick-bloom') {
+          brickDailyRank.value =
+            typeof rankedKey === 'string' && isBrickDailyBoard(rankedKey)
+              ? rankedKey
+              : null
+          if (brickDailyRank.value)
+            void store.fetchBoard(brickDailyRank.value, 'all')
+        }
         if (props.slug === 'superkate-spectrum') {
           spectrumRankMode.value =
             rankedKey === spectrumBoardKey('classic') ? 'classic' : 'story'
@@ -2849,6 +2863,7 @@ async function boot() {
     loadError.value = 'This cabinet could not start. Try reloading.'
   }
   spectrumRankMode.value = 'story'
+  brickDailyRank.value = null
   fetchCabinetBoards()
 }
 

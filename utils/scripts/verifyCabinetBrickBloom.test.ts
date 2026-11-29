@@ -1183,3 +1183,36 @@ console.log(
     'co-op does not compete on the solo board',
   )
 }
+
+// Daily Wall is reproducible across run seeds; a started attempt is consumed immediately.
+{
+  const day = '2026-11-29'
+  const createDaily = (seed: number, resume?: unknown) =>
+    brickBloom.create({
+      rng: mulberry32(seed),
+      sound: { play: () => {} },
+      demo: false,
+      hiScore: 0,
+      selectScreen: true,
+      resume,
+    }) as unknown as Inner & {
+      startDaily(day: string): void
+      afterClear(): void
+      save: unknown
+      dailyAttempt?: string
+      scoreBoard?: string | null
+    }
+  const first = createDaily(1)
+  const second = createDaily(2)
+  first.startDaily(day)
+  second.startDaily(day)
+  assert.deepEqual(first.bricks, second.bricks)
+  assert.equal(first.scoreBoard, 'brick-bloom-daily-' + day)
+  const reload = createDaily(3, first.save)
+  assert.equal(reload.dailyAttempt, day)
+  reload.startDaily(day)
+  assert.equal(reload.scoreBoard, null)
+  first.afterClear()
+  assert.equal(first.over, true)
+  assert.equal(first.level, 1)
+}

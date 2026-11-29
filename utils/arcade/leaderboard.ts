@@ -110,3 +110,20 @@ export function spectrumRankedBoard(
 ): string | null {
   return mode === 'classic' || startStage === 1 ? spectrumBoardKey(mode) : null
 }
+
+/** Daily Wall uses a UTC date in its board key so late/offline uploads stay on the right day. */
+export function brickDailyDate(now = new Date()): string {
+  return now.toISOString().slice(0, 10)
+}
+export function brickDailyBoard(day: string): string {
+  return `brick-bloom-daily-${day}`
+}
+export function isBrickDailyDate(day: unknown): day is string {
+  if (typeof day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return false
+  const d = new Date(day + 'T00:00:00Z')
+  return Number.isFinite(d.getTime()) && brickDailyDate(d) === day
+}
+export function isBrickDailyBoard(key: string): boolean {
+  const prefix = 'brick-bloom-daily-'
+  return key.startsWith(prefix) && isBrickDailyDate(key.slice(prefix.length))
+}

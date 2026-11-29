@@ -8,7 +8,7 @@
 // games appear in the hall as "coming soon" cabinets.
 
 import type { ArcadeGameMeta, ArcadeGameModule } from './types'
-import { spectrumBoardKey } from './leaderboard'
+import { spectrumBoardKey, isBrickDailyBoard } from './leaderboard'
 import { MASTERY_GOALS } from './pinball/rules/mastery'
 import { GARDEN_MASTERY } from './games/glitchGardenModes'
 import {
@@ -1148,6 +1148,8 @@ export const HALL_GAMES: ArcadeGameMeta[] = [...ARCADE_GAMES, ...LINKED_GAMES]
  * fallback where WebGL is missing.
  */
 export function findArcadeGame(slug: string): ArcadeGameMeta | undefined {
+  if (isBrickDailyBoard(slug))
+    return ARCADE_GAMES.find((g) => g.slug === 'brick-bloom')
   const game =
     ARCADE_GAMES.find((g) => g.slug === slug) ??
     PREVIEW_GAMES.find((g) => g.slug === slug) ??
@@ -1165,6 +1167,7 @@ export function loadArcadeGame(slug: string): Promise<ArcadeGameModule> {
 }
 
 export function isPlausibleScore(slug: string, score: unknown): boolean {
+  if (isBrickDailyBoard(slug)) slug = 'brick-bloom'
   const game =
     ARCADE_GAMES.find((entry) => entry.slug === slug) ??
     LINKED_GAMES.find((entry) => entry.slug === slug) ??

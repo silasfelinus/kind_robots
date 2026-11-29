@@ -100,16 +100,6 @@
     >
       <div class="sb-reset" data-testid="slime-board-reset">
         <span>{{ activeTab.overline }}</span>
-        <button
-          v-if="paidCount"
-          type="button"
-          class="sb-paid-toggle"
-          :aria-pressed="lab.showPaidBounties"
-          data-testid="slime-board-show-paid"
-          @click="lab.setShowPaid(!lab.showPaidBounties)"
-        >
-          {{ lab.showPaidBounties ? 'HIDE PAID' : 'SHOW PAID · ' + paidCount }}
-        </button>
         <b>{{ resetLabel }}</b>
       </div>
       <div
@@ -140,25 +130,48 @@
           class="sb-tile"
           :class="{
             'is-ready': quest.ready,
-            'is-claimed': quest.claimed,
+            'is-claimed': quest.claimed || quest.cancelled,
             'is-just-claimed': justClaimed === quest.id,
           }"
           :style="{ '--sb-hue': tileHue(quest.id) }"
           :data-testid="'slime-bounty-' + quest.id"
           :data-state="
-            quest.claimed ? 'claimed' : quest.ready ? 'ready' : 'progress'
+            quest.claimed
+              ? 'claimed'
+              : quest.cancelled
+                ? 'cancelled'
+                : quest.ready
+                  ? 'ready'
+                  : 'progress'
           "
         >
           <div class="sb-icon">
             <SlimeCityArtwork
-              :image-id="slimeArtId('rewards', quest.id)"
+              :image-id="slimeBountyArtId(quest.id)"
               :alt="quest.title + ' bounty icon'"
               :fallback="quest.title.slice(0, 1)"
               compact
             />
-            <span v-if="quest.claimed" class="sb-stamp" aria-hidden="true"
-              >PAID</span
+            <span
+              v-if="quest.claimed || quest.cancelled"
+              class="sb-stamp"
+              aria-hidden="true"
             >
+              {{ quest.claimed ? 'PAID' : 'DROPPED' }}
+            </span>
+            <button
+              v-else-if="lab.boardTab !== 'evergreen'"
+              type="button"
+              class="sb-drop"
+              :disabled="lab.progressBusy || !lab.progressLoaded"
+              :aria-label="
+                'Cancel ' + quest.title + ' (replacement at next reset)'
+              "
+              :data-testid="'slime-cancel-' + quest.id"
+              @click="dropQuest(quest.id)"
+            >
+              {{ dropConfirm === quest.id ? 'DROP?' : '×' }}
+            </button>
           </div>
           <div class="sb-body">
             <strong>{{ quest.title }}</strong>
@@ -220,6 +233,7 @@
             <span>CLAIM</span>
             <b><SlimeCityMeatIcon class="sb-claim-meat" />{{ quest.meat }}</b>
           </button>
+          <span v-else-if="quest.cancelled" class="sb-reward">NEXT RESET</span>
           <span
             v-else
             class="sb-reward"
@@ -380,7 +394,7 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useSlimeCityStore } from '~/stores/slimeCity'
 import { useSlimeCitySoundStore } from '~/stores/slimeCitySound'
-import { slimeArtId } from '~/utils/slimeCity/artManifest'
+import { slimeArtId, slimeBountyArtId } from '~/utils/slimeCity/artManifest'
 import { cardById } from '~/utils/slimeCity/prototypes'
 import {
   bountyUnit,
@@ -404,6 +418,7 @@ const packFaction = (id: string) =>
 const wallet = ref<HTMLElement | null>(null)
 const walletBump = ref(false)
 const justClaimed = ref('')
+const dropConfirm = ref('')
 const claimAnnouncement = ref('')
 const burst = ref<{
   at: number
@@ -418,7 +433,6 @@ let clock: ReturnType<typeof setInterval> | null = null
 let timers: ReturnType<typeof setTimeout>[] = []
 
 onMounted(() => {
-  lab.hydrateShowPaid()
   clock = setInterval(() => (now.value = new Date()), 30_000)
 })
 onUnmounted(() => {
@@ -491,29 +505,31 @@ const activeQuests = computed(() =>
       ? lab.evergreenList
       : daily.value,
 )
-const paidCount = computed(
-  () => activeQuests.value.filter((quest) => quest.claimed).length,
-)
-/** Claimable first, then closest to done; paid ones only when asked for. */
+/** Claimable first, then outstanding bounties, then paid receipts. */
 const visibleQuests = computed(() =>
   activeQuests.value
-    .filter(
-      (quest) =>
-        !quest.claimed ||
-        lab.showPaidBounties ||
-        justClaimed.value === quest.id,
-    )
     .map((quest, order) => ({ quest, order }))
     .sort(
       (a, b) =>
         Number(b.quest.ready) - Number(a.quest.ready) ||
-        Number(a.quest.claimed) - Number(b.quest.claimed) ||
+        Number(a.quest.claimed || a.quest.cancelled) -
+          Number(b.quest.claimed || b.quest.cancelled) ||
         a.order - b.order,
     )
     .map(({ quest }) => quest),
 )
 
+async function dropQuest(id: string): Promise<void> {
+  if (dropConfirm.value !== id) {
+    dropConfirm.value = id
+    return
+  }
+  dropConfirm.value = ''
+  await lab.cancelReward(id)
+}
+
 function selectTab(id: BoardTab): void {
+  dropConfirm.value = ''
   if (lab.boardTab !== id) sound.cue('select')
   lab.boardTab = id
 }
@@ -802,21 +818,6 @@ async function buyPack(): Promise<void> {
   margin-left: auto;
   color: #ffe08a;
 }
-.sb-paid-toggle {
-  min-height: 2rem;
-  padding: 0.2rem 0.75rem;
-  border: 1px solid #ffffff33;
-  border-radius: 999px;
-  background: #00000055;
-  color: #d8d2f0;
-  font-size: 0.62rem;
-  font-weight: 950;
-  letter-spacing: 0.14em;
-}
-.sb-paid-toggle[aria-pressed='true'] {
-  border-color: #ff3b6b;
-  color: #ff9ab2;
-}
 .sb-all-paid {
   display: grid;
   justify-items: center;
@@ -1072,17 +1073,36 @@ async function buyPack(): Promise<void> {
 .sb-tile.is-claimed {
   border-style: dashed;
   border-color: #ffffff40;
-  background: #15122a;
+  background: #1a1a22;
   box-shadow: none;
 }
 .sb-tile.is-claimed .sb-icon :deep(img) {
-  filter: saturate(0.75) brightness(0.8);
+  filter: grayscale(1) brightness(0.65);
 }
 .sb-tile.is-claimed .sb-body p {
   color: #9f99bd;
 }
 .sb-tile.is-claimed .sb-reward {
   color: #b8b2d4;
+}
+.sb-drop {
+  position: absolute;
+  top: 0.15rem;
+  right: 0.15rem;
+  z-index: 2;
+  min-width: 1.6rem;
+  min-height: 1.6rem;
+  padding: 0 0.3rem;
+  border: 1px solid #ffffff66;
+  border-radius: 0.4rem;
+  background: #14102aee;
+  color: #ff9ab2;
+  font-size: 0.8rem;
+  font-weight: 900;
+}
+.sb-drop:focus-visible,
+.sb-drop:hover {
+  outline: 2px solid #ff9ab2;
 }
 .sb-stamp {
   position: absolute;
@@ -1452,7 +1472,7 @@ async function buyPack(): Promise<void> {
 @container sb-stage (min-width: 62rem) {
   .sb-grid-daily,
   .sb-grid-weekly {
-    --sb-cols: 5;
+    --sb-cols: 6;
     --sb-rows: 1;
   }
 }

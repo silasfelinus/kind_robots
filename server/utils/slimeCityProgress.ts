@@ -33,7 +33,9 @@ import {
   buyPack,
   canBuyPack,
   claimChallenge,
+  cancelChallenge,
   newProgression,
+  mergeVerifiedBouts,
   refreshPeriods,
   restoreProgression,
   type Progression,
@@ -68,12 +70,38 @@ export async function requireSlimeCityPreviewUser(event: H3Event) {
 const toJson = (data: unknown): Prisma.InputJsonValue =>
   JSON.parse(JSON.stringify(data))
 
+/** Existing settled battle records, never client story flags, grant old missions. */
+async function withVerifiedBouts(
+  db: Pick<typeof prisma, 'slimeCityMatch'>,
+  userId: number,
+  state: Progression,
+): Promise<Progression> {
+  const rows = await db.slimeCityMatch.groupBy({
+    by: ['mode', 'teamId', 'foeId', 'result'],
+    where: {
+      userId,
+      settledAt: { not: null },
+      mode: { in: ['clash-campaign', 'clash-tower'] },
+      result: { in: ['player', 'enemy', 'draw'] },
+    },
+    _count: { _all: true },
+  })
+  return mergeVerifiedBouts(
+    state,
+    rows.map((row) => ({ ...row, count: row._count._all })),
+  )
+}
+
 /** All virtual Meat, inventory and claims belong to a real User row. */
 export async function getSlimeCityAccount(
   userId: number,
 ): Promise<Progression> {
   const row = await prisma.slimeCityAccount.findUnique({ where: { userId } })
-  return row ? restoreProgression(row.data) : newProgression()
+  return withVerifiedBouts(
+    prisma,
+    userId,
+    row ? restoreProgression(row.data) : newProgression(),
+  )
 }
 
 /** Optimistic compare-and-swap plus DB transaction protects competing tabs. */
@@ -90,7 +118,11 @@ async function changeAccount(
     const row = await tx.slimeCityAccount.findUniqueOrThrow({
       where: { userId },
     })
-    const before = restoreProgression(row.data)
+    const before = await withVerifiedBouts(
+      tx,
+      userId,
+      restoreProgression(row.data),
+    )
     const after = mutate(before)
     if (after === before) return before
     const updated = await tx.slimeCityAccount.updateMany({
@@ -137,6 +169,21 @@ export async function claimSlimeCityChallenge(
       throw createError({
         statusCode: 409,
         message: 'Challenge is unavailable or already claimed.',
+      })
+    return after
+  })
+}
+
+export async function cancelSlimeCityChallenge(
+  userId: number,
+  id: string,
+): Promise<Progression> {
+  return changeAccount(userId, (state) => {
+    const after = cancelChallenge(state, id)
+    if (after === state)
+      throw createError({
+        statusCode: 409,
+        message: 'Challenge cannot be cancelled.',
       })
     return after
   })
@@ -375,7 +422,11 @@ export async function finishSlimeCityCpuMatch(
       update: {},
       create: { userId, data: toJson(newProgression(now)) },
     })
-    const before = refreshPeriods(restoreProgression(row.data, now), now)
+    const before = await withVerifiedBouts(
+      tx,
+      userId,
+      refreshPeriods(restoreProgression(row.data, now), now),
+    )
     const after = clash
       ? awardOutcome(
           before,

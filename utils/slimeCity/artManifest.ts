@@ -1691,6 +1691,33 @@ export function slimeArtId(
   return ids[slug] ?? null
 }
 
+/** Contextual illustrations for new bounties until bespoke icons are delivered. */
+const BOUNTY_CONTEXT_ART: Record<string, [SlimeCityArtGroup, string]> = {
+  'daily-crews': ['districts', 'pitworks'],
+  'weekly-battles': ['districts', 'redline'],
+  'ever-tower-regular': ['districts', 'crown'],
+  'ever-tower-veteran': ['bosses', 'riot/beaten'],
+  'ever-collection-175': ['cards', 'collector'],
+  'ever-collection-225': ['cards', 'broker'],
+  'ever-collection-275': ['cards', 'mogul'],
+  'ever-wins-50': ['cards', 'firebrand'],
+  'ever-fights-100': ['cards', 'juggernaut'],
+  'ever-journey-catgirls': ['crews', 'catgirls'],
+  'ever-journey-bloodfairies': ['crews', 'bloodfairies'],
+  'ever-journey-ironjaw': ['crews', 'ironjaw'],
+  'ever-journey-riot': ['crews', 'riot'],
+  'ever-journey-undertow': ['crews', 'undertow'],
+  'ever-journey-exchange': ['crews', 'exchange'],
+}
+
+export function slimeBountyArtId(id: string): number | null {
+  const theme = id.split('~')[0]!
+  const dedicated = slimeArtId('rewards', theme)
+  if (dedicated !== null) return dedicated
+  const context = BOUNTY_CONTEXT_ART[theme]
+  return context ? slimeArtId(...context) : null
+}
+
 /**
  * Use the closest curated evolution painting available. Alternate L3 branches
  * often share their main L3 painting while a separate branch render is pending;

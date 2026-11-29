@@ -537,6 +537,7 @@ async function settleDuelMeat(
       mode: 'clash',
       format: state.allies?.[seat] ? ('alliance' as const) : ('solo' as const),
       teamId: state.teams[seat],
+      levelThreePlays: state.levelThreePlays?.[seat] ?? 0,
       plays: state.commands.flatMap((command) =>
         command.t === 'play' && command.side === seat ? [command.card] : [],
       ),

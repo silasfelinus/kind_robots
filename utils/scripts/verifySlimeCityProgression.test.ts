@@ -9,8 +9,8 @@ import {
   type MatchState,
 } from '../slimeCity/prototypes'
 import { readFileSync } from 'node:fs'
-import { slimeArtId } from '../slimeCity/artManifest'
-import { createClash } from '../slimeCity/clash'
+import { slimeArtId, slimeBountyArtId } from '../slimeCity/artManifest'
+import { createClash, playClash } from '../slimeCity/clash'
 import { clashOutcome } from '../slimeCity/clashRewards'
 import {
   awardBattle,
@@ -21,6 +21,9 @@ import {
   CHALLENGES,
   challengeValue,
   claimChallenge,
+  cancelChallenge,
+  challengeTheme,
+  ROTATING_CHALLENGES,
   claimEvergreen,
   currentChallenges,
   currentEvergreen,
@@ -29,6 +32,7 @@ import {
   levelFor,
   lastPackSummary,
   newProgression,
+  mergeVerifiedBouts,
   levelFloorMeat,
   nextLevelMeat,
   restoreEarned,
@@ -59,7 +63,9 @@ assert.equal(levelFor(99), 1)
 assert.equal(levelFor(100), 2)
 assert.equal(nextLevelMeat(100), 400)
 assert.equal(levelFloorMeat(450), 400)
-assert.equal(CHALLENGES.length, 10)
+assert.equal(CHALLENGES.length, 12)
+for (const period of ['daily', 'weekly'])
+  assert.equal(CHALLENGES.filter((c) => c.period === period).length, 6)
 // Silas, 2026-11-09 PT: "We exchange meat, for chrissakes." Meat is the
 // city's money: the quest board and the Meat Exchange say so out loud.
 assert.ok(
@@ -76,7 +82,16 @@ assert.ok(
     'the Mogul owns the mint',
   )
 }
-const fresh = newProgression(now)
+const initial = newProgression(now)
+// Legacy fixed-board fixture exercises migration and old claimed IDs.
+const fresh = restoreProgression(
+  {
+    ...initial,
+    daily: { ...initial.daily, slots: undefined },
+    weekly: { ...initial.weekly, slots: undefined },
+  },
+  now,
+)
 assert.equal(fresh.meat, 0)
 assert.equal(fresh.earned, 0)
 assert.equal('xp' in fresh, false, 'no separate XP ledger')
@@ -142,8 +157,8 @@ assert.equal(tied.draws, 1)
 assert.equal(tied.meat, 70)
 const daily = currentChallenges(tied, now)
 assert.equal(daily.find((c) => c.id === 'daily-entry')?.ready, true)
-assert.equal(daily.find((c) => c.id === 'daily-victor')?.ready, true)
-assert.equal(daily.find((c) => c.id === 'daily-summons')?.ready, true)
+assert.equal(daily.find((c) => c.id === 'daily-victor')?.ready, false)
+assert.equal(daily.find((c) => c.id === 'daily-summons')?.ready, false)
 assert.equal(daily.find((c) => c.id === 'weekly-victories')?.ready, false)
 const claimed = claimChallenge(tied, 'daily-entry', now)
 assert.equal(claimed.meat, tied.meat + 20)
@@ -201,13 +216,20 @@ assert.equal(capped.daily.paidBattles, DAILY_PAID_BATTLES)
   assert.equal(
     currentChallenges(first, now).find((c) => c.id === 'daily-faction-win')
       ?.ready,
-    true,
+    false,
   )
   const both = awardOutcome(first, { ...alliance, receipt: 'alliance-1' }, now)
   assert.equal(both.daily.allianceWins, 1)
   assert.equal(both.weekly.crews.length, 2)
-  const paidQuest = claimChallenge(both, 'daily-alliance-win', now)
-  assert.equal(paidQuest.meat, both.meat + 25)
+  assert.equal(claimChallenge(both, 'daily-alliance-win', now), both)
+  const second = awardOutcome(both, { ...alliance, receipt: 'alliance-2' }, now)
+  const third = awardOutcome(
+    second,
+    { ...alliance, receipt: 'alliance-3' },
+    now,
+  )
+  const paidQuest = claimChallenge(third, 'daily-alliance-win', now)
+  assert.equal(paidQuest.meat, third.meat + 25)
   assert.equal(claimChallenge(paidQuest, 'daily-alliance-win', now), paidQuest)
   const duelWin = recordChallengeBattle(both.daily, alliance)
   assert.equal(duelWin.allianceWins, 2)
@@ -369,7 +391,7 @@ assert.deepEqual(
 
 // Conductor slime-city/t-010: evergreen missions, claimed once ever.
 {
-  assert.ok(EVERGREEN_MISSIONS.length >= 6 && EVERGREEN_MISSIONS.length <= 10)
+  assert.ok(EVERGREEN_MISSIONS.length >= 20)
   assert.equal(
     new Set([...EVERGREEN_MISSIONS, ...CHALLENGES].map((m) => m.id)).size,
     EVERGREEN_MISSIONS.length + CHALLENGES.length,
@@ -383,6 +405,9 @@ assert.deepEqual(
     crewWins: [],
     boutWins: [],
     topLevel: 0,
+    towerFights: 0,
+    towerWins: 0,
+    campaignRivals: {},
     claimed: [],
   })
 
@@ -414,6 +439,9 @@ assert.deepEqual(
       crewWins: ['catgirls'],
       boutWins: ['tower'],
       topLevel: 3,
+      towerFights: 1,
+      towerWins: 1,
+      campaignRivals: {},
       claimed: ['ever-tower'],
     },
     'a tampered ledger keeps only known crews, bouts and missions',
@@ -584,6 +612,176 @@ assert.deepEqual(
   assert.doesNotMatch(paidFight.lastReward, /XP/)
 }
 
+// Level three is counted only when actually played at that level.
+{
+  const fight = createClash('catgirls', 'riot', 77)
+  fight.hands.player = ['lynx']
+  fight.levels.player.lynx = 2
+  const second = playClash(fight, 'player', 'lynx', 0)
+  assert.notEqual(second, fight)
+  assert.equal(second.levels.player.lynx, 3)
+  assert.equal(second.levelThreePlays?.player ?? 0, 0)
+  const veteran = createClash('catgirls', 'riot', 78)
+  veteran.hands.player = ['lynx']
+  veteran.levels.player.lynx = 3
+  const third = playClash(veteran, 'player', 'lynx', 0)
+  assert.notEqual(third, veteran)
+  assert.equal(third.levelThreePlays?.player, 1)
+  third.victor = 'player'
+  const outcome = clashOutcome('level-three', third)
+  assert.equal(outcome.levelThreePlays, 1)
+  let state = fresh
+  for (let i = 0; i < 5; i++) {
+    state = awardOutcome(state, { ...outcome, receipt: 'lv3-' + i }, now)
+    assert.equal(state.daily.levelThreePlays, i + 1)
+    assert.equal(
+      currentChallenges(state, now).find((c) => c.id === 'daily-summons')
+        ?.ready,
+      i === 4,
+    )
+  }
+  const paid = claimChallenge(state, 'daily-summons', now)
+  assert.equal(paid.meat, state.meat + 25)
+  assert.equal(claimChallenge(paid, 'daily-summons', now), paid)
+  assert.equal(restoreProgression(paid, now).daily.levelThreePlays, 5)
+  const reset = refreshPeriods(paid, pt('2026-10-31T07:01:00Z'))
+  assert.equal(reset.daily.levelThreePlays, 0)
+  assert.equal(reset.weekly.levelThreePlays, 5)
+}
+
+// Historical and newly verified Journey battles count distinct canonical rivals.
+{
+  const rivals = TEAMS.filter((team) => team.id !== 'catgirls')
+  const rows = rivals.map((team) => ({
+    mode: 'clash-campaign',
+    teamId: 'catgirls',
+    foeId: team.id,
+    result: 'player',
+    count: 3,
+  }))
+  const incomplete = mergeVerifiedBouts(fresh, rows.slice(0, 4))
+  assert.equal(
+    claimChallenge(incomplete, 'ever-journey-catgirls', now),
+    incomplete,
+  )
+  const completed = mergeVerifiedBouts(incomplete, [
+    ...rows,
+    {
+      mode: 'clash-campaign',
+      teamId: 'catgirls',
+      foeId: 'catgirls',
+      result: 'player',
+      count: 1,
+    },
+    {
+      mode: 'clash-tower',
+      teamId: 'riot',
+      foeId: 'catgirls',
+      result: 'player',
+      count: 5,
+    },
+    {
+      mode: 'clash-tower',
+      teamId: 'riot',
+      foeId: 'catgirls',
+      result: 'enemy',
+      count: 5,
+    },
+  ])
+  assert.equal(completed.evergreen.campaignRivals.catgirls?.length, 5)
+  assert.equal(completed.evergreen.towerFights, 10)
+  assert.equal(completed.evergreen.towerWins, 5)
+  const mission = (id: string) =>
+    currentEvergreen(completed).find((m) => m.id === id)
+  assert.equal(mission('ever-journey-catgirls')?.ready, true)
+  assert.equal(mission('ever-journey-ironjaw')?.ready, false)
+  assert.equal(mission('ever-tower-regular')?.ready, true)
+  assert.equal(mission('ever-tower-veteran')?.ready, true)
+  const paid = claimChallenge(completed, 'ever-journey-catgirls', now)
+  assert.equal(paid.meat, completed.meat + 150)
+  assert.equal(claimChallenge(paid, 'ever-journey-catgirls', now), paid)
+  assert.deepEqual(restoreProgression(paid, now), paid)
+}
+
+// Six themed slots, stable selection, progress carried, and no same-window rerolls.
+{
+  const starting = newProgression(now)
+  const board = currentChallenges(starting, now)
+  for (const period of ['daily', 'weekly']) {
+    const quests = board.filter((quest) => quest.period === period)
+    assert.equal(quests.length, 6)
+    assert.equal(
+      new Set(quests.map((quest) => challengeTheme(quest.id))).size,
+      6,
+    )
+  }
+  assert.deepEqual(currentChallenges(newProgression(now), now), board)
+  assert.ok(ROTATING_CHALLENGES.length > 40)
+  const played = awardBattle(fresh, battle(9901, 'player'), now)
+  const dailyEntry = currentChallenges(played, now).find(
+    (quest) => quest.id === 'daily-entry',
+  )!
+  assert.equal(dailyEntry.value, 1)
+  const dropId = 'daily-victor'
+  const dropped = cancelChallenge(played, dropId, now)
+  assert.equal(dropped.meat, played.meat)
+  assert.equal(cancelChallenge(dropped, dropId, now), dropped)
+  assert.equal(claimChallenge(dropped, dropId, now), dropped)
+  assert.equal(cancelChallenge(dropped, 'ever-first-win', now), dropped)
+  assert.equal(
+    currentChallenges(dropped, now).find((quest) => quest.id === dropId)
+      ?.cancelled,
+    true,
+  )
+  assert.equal(
+    currentChallenges(dropped, now).filter((quest) => quest.period === 'daily')
+      .length,
+    6,
+  )
+  assert.deepEqual(
+    restoreProgression(JSON.parse(JSON.stringify(dropped)), now),
+    dropped,
+  )
+  const tomorrow = pt('2026-10-31T07:01:00Z')
+  const refreshed = refreshPeriods(dropped, tomorrow)
+  const freshBoard = currentChallenges(refreshed, tomorrow)
+  assert.equal(freshBoard.find((quest) => quest.id === 'daily-entry')?.value, 1)
+  const replacement = freshBoard.find(
+    (quest) => challengeTheme(quest.id) === dropId,
+  )!
+  assert.notEqual(replacement.id, dropId)
+  assert.equal(replacement.value, 0)
+  assert.equal(replacement.cancelled, false)
+  assert.equal(refreshed.daily.cancelled.length, 0)
+  assert.deepEqual(refreshed.weekly, dropped.weekly)
+  const paidBoard = refreshPeriods(claimed, tomorrow)
+  assert.notEqual(
+    paidBoard.daily.slots.find(
+      (slot) => challengeTheme(slot.id) === 'daily-entry',
+    )?.id,
+    'daily-entry',
+  )
+  assert.equal(paidBoard.daily.claimed.length, 0)
+  const weekly = cancelChallenge(dropped, 'weekly-battles', now)
+  assert.equal(
+    refreshPeriods(weekly, tomorrow).weekly.cancelled.includes(
+      'weekly-battles',
+    ),
+    true,
+  )
+  const monday = pt('2026-11-02T08:01:00Z')
+  const nextWeek = refreshPeriods(weekly, monday)
+  assert.notEqual(
+    nextWeek.weekly.slots.find(
+      (slot) => challengeTheme(slot.id) === 'weekly-battles',
+    )?.id,
+    'weekly-battles',
+  )
+  assert.equal(nextWeek.weekly.cancelled.length, 0)
+  assert.ok(ROTATING_CHALLENGES.every((quest) => slimeBountyArtId(quest.id)))
+  assert.match(slimeBoard, /lab\.cancelReward\(id\)/)
+}
+
 // Slime Board reset windows: daily at Pacific midnight, weekly into Monday.
 {
   const hours = (ms: number | null) => (ms ?? -1) / 3_600_000
@@ -619,7 +817,7 @@ assert.deepEqual(
     assert.match(slimeBoard, new RegExp(`id: '${tab}'`))
   assert.match(slimeBoard, /role="tablist"/)
   assert.match(slimeBoard, /v-if="lab\.boardTab !== 'packs'"/)
-  assert.match(slimeBoard, /slimeArtId\('rewards', quest\.id\)/)
+  assert.match(slimeBoard, /slimeBountyArtId\(quest\.id\)/)
   assert.match(slimeBoard, /<button\s+v-if="quest\.ready"/)
   assert.match(slimeBoard, /Math\.min\(quest\.value, quest\.target\)/)
   assert.match(slimeBoard, /prefers-reduced-motion: reduce/)
@@ -641,27 +839,29 @@ assert.deepEqual(
     /\{\{ bountyUnit\(quest\.metric, quest\.target\) \}\}/,
   )
   assert.match(slimeBoard, /<small>\/\{\{ quest\.target \}\}<\/small>/)
-  // "I should be able to auto hide quests that have been earned": paid
-  // bounties are hidden by default, with a SHOW PAID toggle saved per device.
-  assert.match(
-    slimeBoard,
-    /!quest\.claimed \|\|\s+lab\.showPaidBounties \|\|\s+justClaimed\.value === quest\.id/,
-  )
-  assert.match(slimeBoard, /data-testid="slime-board-show-paid"/)
+  // Paid bounties stay on the board until the next reset.
+  assert.doesNotMatch(slimeBoard, /lab\.showPaidBounties/)
+  assert.match(slimeBoard, /grayscale\(1\)/)
   assert.match(slimeBoard, /data-testid="slime-board-all-paid"/)
   assert.match(slimeBoard, /v-for="quest in visibleQuests"/)
-  const store = readFileSync('stores/slimeCity.ts', 'utf8')
-  assert.match(store, /const showPaidBounties = ref\(false\)/)
-  assert.match(store, /writeShowPaidPreference\(on\)/)
   for (const quest of [...CHALLENGES, ...EVERGREEN_MISSIONS])
     assert.ok(
-      slimeArtId('rewards', quest.id),
-      quest.id + ' has its own delivered Krea2 icon',
+      slimeBountyArtId(quest.id),
+      quest.id + ' resolves to delivered Slime City artwork',
     )
   const icons = [...CHALLENGES, ...EVERGREEN_MISSIONS].map((quest) =>
-    slimeArtId('rewards', quest.id),
+    slimeBountyArtId(quest.id),
   )
   assert.equal(new Set(icons).size, icons.length, 'no two bounties share art')
+  assert.equal(
+    slimeBountyArtId('daily-entry'),
+    slimeArtId('rewards', 'daily-entry'),
+  )
+  for (const team of TEAMS)
+    assert.equal(
+      slimeBountyArtId('ever-journey-' + team.id),
+      slimeArtId('crews', team.id),
+    )
 }
 
 console.log(

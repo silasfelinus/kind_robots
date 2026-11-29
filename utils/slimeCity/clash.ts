@@ -231,6 +231,7 @@ export interface ClashState {
   commands: ClashCommand[]
   /** Each crew's card levels this match; a missing id is level 1. */
   levels: Record<Side, Record<string, number>>
+  levelThreePlays?: Record<Side, number>
   /** Knockout bonuses persist independently of the three play levels. */
   deathMarks: Record<Side, Record<string, number>>
   /** A real knockout ledger: unplayed discarded cards do not count as dead. */
@@ -2075,6 +2076,10 @@ export function playClash(
   const s = structuredClone(input)
   const card = cardById(id)
   const level = clashLevel(s, side, id)
+  if (level === CLASH_MAX_LEVEL) {
+    const counts = (s.levelThreePlays ??= { player: 0, enemy: 0 })
+    counts[side]++
+  }
   const profile = clashBalance(card, level, s.balanceVersion ?? 1)
   const playSlots = clashEffectivePlayCost(input, side, card)
   // A choose-one level three: only a real alternative is recorded.

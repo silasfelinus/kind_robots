@@ -265,8 +265,7 @@ export function readBloomSave(raw: unknown): BloomSave | null {
   const completedCount = r.champion === true ? HOUSES.length : r.house
   const clearedHouses = BLOOM_HOUSES.filter(
     (h, i) =>
-      (i < HOUSES.length &&
-        i < completedCount) ||
+      (i < HOUSES.length && i < completedCount) ||
       (i === HOUSES.length && r.trueChampion === true) ||
       (Array.isArray(r.clearedHouses) && r.clearedHouses.includes(h.id)),
   ).map((h) => h.id)

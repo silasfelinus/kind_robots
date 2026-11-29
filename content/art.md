@@ -5,7 +5,7 @@ subtitle: 'Create, browse, collect, and remix images'
 description: 'Browse a gallery of robot-made art and collections, free with no account. Sign in free to make your own.'
 image: 'background/artgallery.webp'
 icon: splash/aartgallerybout.png
-tooltip: Create new art or browse your gallery.
+tooltip: Browse robot-made art free, or sign in to make your own.
 dottiTip: People keep asking if AI art is 'real' art. I never know what to say.
 amiTip: 'If it makes you stop and look, have a conversation, or feel something new, I’d say it does its job!'
 sort: highlight

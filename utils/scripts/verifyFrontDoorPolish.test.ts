@@ -241,4 +241,20 @@ const characters = pageTooltip('content/characters.md')
 assert.doesNotMatch(characters, /behind the chaos/)
 assert.match(characters, /chat with or cast in a story/)
 
+// 12. Hub and policy tooltips say what is there (2026-11-29 PT): /rewards'
+//     tooltip read "inject wonder, mischief, or magic", /sanctuary "community
+//     and support tools", /navigation "enjoy the journey", /art hid that the
+//     gallery is free to browse and /privacy said only "data philosophy".
+const rewards = pageTooltip('content/rewards.md')
+assert.doesNotMatch(rewards, /inject wonder/)
+assert.match(rewards, /add to a story/)
+assert.match(pageTooltip('content/sanctuary.md'), /gift shop, forum/)
+const navigation = pageTooltip('content/navigation.md')
+assert.doesNotMatch(navigation, /enjoy the journey/)
+assert.match(navigation, /on one map/)
+assert.match(pageTooltip('content/art.md'), /Browse robot-made art free/)
+const privacyTip = pageTooltip('content/privacy.md')
+assert.doesNotMatch(privacyTip, /data philosophy/)
+assert.match(privacyTip, /never sell or share your data/)
+
 console.log(`front door polish checks passed (${gatedCards} gated share cards)`)

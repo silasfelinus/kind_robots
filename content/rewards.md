@@ -5,7 +5,7 @@ subtitle: 'Beautiful narrative chaos'
 description: 'Browse rewards made by the community: items, powers and story twists you can add to a story to change how it unfolds.'
 image: splash/rewards.png
 icon: kind-icon:vortex
-tooltip: 'Browse rewards that inject wonder, mischief, or magic into the story.'
+tooltip: 'Browse community-made items, powers and twists you can add to a story.'
 dottiTip: Are some of these rewards a tad unbalanced?
 amiTip: That's the beauty of a narrative-driven adventure. Anything can keep the story going!
 channelKey: admin

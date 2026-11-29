@@ -2039,7 +2039,13 @@ assert.ok(store.includes('personalFinaleNode('))
 // The bot can lose: never promote a losing or stalled route to a victory.
 type CombatPerspective = 'hero' | 'villain'
 type CombatOutcome = TrainingState['phase']
-type CombatPolicy = 'standard' | 'objective' | 'adaptive' | 'breach' | 'triage'
+type CombatPolicy =
+  | 'standard'
+  | 'objective'
+  | 'adaptive'
+  | 'breach'
+  | 'triage'
+  | 'mission'
 
 function drainCombatDialogue(
   save: EvtSave,
@@ -2130,13 +2136,69 @@ function combatAct(
   const rivals = state.units.filter((u) => u.team === 'rival' && u.hp > 0)
   const breach = policy === 'breach'
   const triage = policy === 'triage'
-  const adaptive = policy === 'adaptive' || breach || triage
+  const mission = policy === 'mission'
+  const adaptive = policy === 'adaptive' || breach || triage || mission
   const objectivePolicy = policy !== 'standard'
   const victory = state.rules?.victory
   const boss = victory?.kind === 'defeat-boss' ? victory.unit : null
+  // Unlike the general combat bot, reserve the remaining AP for the
+  // actual extraction action or guard the occupied objective.
+  if (mission && victory?.kind === 'hold-zone') {
+    const onZone = victory.cells.some((cell) => gridDistance(cell, unit) === 0)
+    const contested = rivals.some((rival) =>
+      victory.cells.some((cell) => gridDistance(cell, rival) === 0),
+    )
+    if (onZone && !contested && hunkerSelected(state)) return true
+  }
+  if (
+    mission &&
+    !unit.moved &&
+    (victory?.kind === 'rescue' || victory?.kind === 'hold-zone')
+  ) {
+    const cells =
+      victory.kind === 'rescue'
+        ? (state.civilians ?? []).filter((c) => c.status === 'waiting')
+        : victory.cells
+    const score = (point: { x: number; y: number; cost: number }) => {
+      const distance = Math.min(
+        30,
+        ...cells.map((cell) =>
+          victory.kind === 'rescue' && gridDistance(point, cell) <= 1
+            ? 0
+            : pathDistance(state.map, [], point, cell),
+        ),
+      )
+      const risk = exposureAt(state, unit, point).reduce(
+        (sum, shot) => sum + shot.hit,
+        0,
+      )
+      const fire = state.field?.fire.some(
+        (tile) => gridDistance(tile, point) === 0,
+      )
+      const hazard = state.rules?.hazards.some(
+        (tile) => gridDistance(tile, point) === 0,
+      )
+      return (
+        -distance * 55 -
+        risk * 0.35 -
+        point.cost * 5 -
+        (distance === 0 && point.cost >= unit.ap ? 30 : 0) -
+        (fire || hazard ? 100 : 0)
+      )
+    }
+    const current = score({ ...unit, cost: 0 })
+    const best = reachableCells(state.map, state.units, unit)
+      .map((cell) => ({ cell, score: score(cell) }))
+      .sort(
+        (a, b) =>
+          b.score - a.score || a.cell.y - b.cell.y || a.cell.x - b.cell.x,
+      )[0]
+    if (best && best.score > current && moveSelected(state, best.cell))
+      return true
+  }
   const shotValue = (target: Unit, hit: number) =>
     hit +
-    (triage ? (target.hp <= 2 ? 70 : 0) - target.hp * 5 : 0) +
+    (triage || mission ? (target.hp <= 2 ? 70 : 0) - target.hp * 5 : 0) +
     (objectivePolicy
       ? (target.id === boss ? 120 : 0) +
         (target.hp <= 2 ? 30 : 0) +
@@ -2240,7 +2302,7 @@ function combatAct(
   )
     return true
 
-  if ((breach || triage) && !unit.moved && !unit.fired && unit.ap > 1) {
+  if ((breach || triage || mission) && !unit.moved && !unit.fired && unit.ap > 1) {
     const value = (point: { x: number; y: number }) => {
       const best = Math.max(
         0,
@@ -2260,7 +2322,7 @@ function combatAct(
         state.rules?.hazards.some((h) => h.x === point.x && h.y === point.y)
       return (
         best -
-        exposure * (triage ? (unit.hp <= 2 ? 1 : 0.6) : 0.25) -
+        exposure * (mission ? 0.1 : triage ? (unit.hp <= 2 ? 1 : 0.6) : 0.25) -
         (danger ? 100 : 0)
       )
     }
@@ -2285,10 +2347,10 @@ function combatAct(
     shot.hit >=
       (adaptive
         ? shot.target.hp <= 2
-          ? triage
+          ? triage || mission
             ? 25
             : 40
-          : triage
+          : triage || mission
             ? 55
             : 75
         : objectivePolicy && shot.target.id === boss
@@ -2407,7 +2469,9 @@ function playCombat(
   for (let round = 0; round < limit && state.phase === 'active'; round++) {
     dialogue()
     const squad = state.units.filter((u) => u.team === 'squad')
-    if (policy === 'adaptive' || policy === 'breach' || policy === 'triage')
+    if (policy === 'mission')
+      squad.sort((a, b) => b.hp - a.hp || b.ap - a.ap)
+    else if (policy === 'adaptive' || policy === 'breach' || policy === 'triage')
       squad.sort(
         (a, b) =>
           Number(b.identity.endsWith('-social')) -
@@ -2471,6 +2535,8 @@ const combatCoverage = CROSSFIRE_CHAPTERS.map((chapter) => ({
   breachVictories: 0,
   triageAttempts: 0,
   triageVictories: 0,
+  missionAttempts: 0,
+  missionVictories: 0,
   victory: 0,
   defeat: 0,
   active: 0,
@@ -2600,6 +2666,27 @@ for (const person of IDENTITY_ARCS) {
           }
         }
       }
+      if (result.outcome !== 'victory' && index > 0) {
+        const before = result.outcome
+        let retryOpening = opening
+        if (campaign) {
+          const checkpoint = snapshotCrossfire(campaign, result.save)
+          assert.ok(checkpoint)
+          assert.equal(advanceCrossfire(checkpoint), null)
+          const retry = retryCrossfire(checkpoint)
+          assert.ok(retry)
+          assert.deepEqual(retry.active.state, opening.state)
+          assert.deepEqual(retry.completed, checkpoint.completed)
+          retryOpening = retry.active
+        }
+        tally.missionAttempts++
+        result = playCombat(retryOpening, perspective, 'mission')
+        tally.actions += result.actions
+        if (result.outcome === 'victory') tally.missionVictories++
+        diagnostics.push(
+          chapter.id + ':mission:' + before + '->' + result.outcome,
+        )
+      }
       if (result.outcome !== 'victory') {
         const living = result.save.state.units
           .filter((unit) => unit.hp > 0)
@@ -2652,8 +2739,16 @@ for (const tally of combatCoverage) {
       tally.retryVictories +
       tally.adaptiveVictories +
       tally.breachVictories +
-      tally.triageVictories,
+      tally.triageVictories +
+      tally.missionVictories,
     tally.victory,
+  )
+  assert.ok(tally.missionVictories <= tally.missionAttempts)
+  assert.equal(
+    tally.missionAttempts,
+    tally.chapter === 'first-bell'
+      ? 0
+      : tally.defeat + tally.active + tally.missionVictories,
   )
   assert.ok(tally.triageVictories <= tally.triageAttempts)
   assert.equal(

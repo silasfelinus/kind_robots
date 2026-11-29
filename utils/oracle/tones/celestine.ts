@@ -3,7 +3,7 @@
 // Celestine, the Cosmic Optimist: one of the three Kind Tarot reader tones (kind-tarot t-019).
 // Pre-authored static text, generated from the tone writers' JSON and checked
 // by validateOracle. Minor-arcana meanings and questions are this reader's own
-// (cardText); major-arcana questions fall back to the Kind Oracle prompts.
+// (cardText), as are the major-arcana questions.
 
 import type { OracleReaderTone } from '../readers'
 
@@ -1424,6 +1424,83 @@ export const CELESTINE_TONE: OracleReaderTone = {
       },
     },
     cardText: {
+      'the-newly-woken': {
+        prompt:
+          'What bright beginning is the universe holding the door open for?',
+      },
+      'the-tinkerer': {
+        prompt:
+          'What small miracle could you build from the treasures already in reach?',
+      },
+      'the-quiet-archivist': {
+        prompt:
+          'What secret has the moon been whispering to your inner library?',
+      },
+      'the-gardener': {
+        prompt: 'What blossom in your life is begging for one more sunbeam?',
+      },
+      'the-lighthouse-keeper': {
+        prompt: 'What steady beam would help your ship sail home with joy?',
+      },
+      'the-storyteller': {
+        prompt:
+          'Which old legend is cheering you on from the starry bleachers?',
+      },
+      'the-two-bots': {
+        prompt: 'Which choice makes your heart hum like a tuning fork?',
+      },
+      'the-wayfarer': {
+        prompt: 'Where is your bright chariot of wishes eager to carry you?',
+      },
+      'the-gentle-giant': {
+        prompt:
+          'Where could your tenderness turn out to be a secret superpower?',
+      },
+      'the-lantern-bearer': {
+        prompt:
+          'What shimmering truth appears when you walk slowly under the stars?',
+      },
+      'the-wheel': {
+        prompt: 'Which lucky season is the cosmic wheel spinning your way?',
+      },
+      'the-fair-scale': {
+        prompt: 'What choice would leave the whole sky nodding in approval?',
+      },
+      'the-upside-down-bot': {
+        prompt:
+          'What delightful surprise appears when you turn your world upside down?',
+      },
+      'the-shedding': {
+        prompt:
+          'What old shell are you ready to bless and release to the stars?',
+      },
+      'the-mender': {
+        prompt:
+          'What two ingredients in your life want to become one golden blend?',
+      },
+      'the-tangle': {
+        prompt: 'Which glittering knot are you finally ready to untie?',
+      },
+      'the-short-circuit': {
+        prompt:
+          'What dazzling new structure wants to rise from this bright jolt?',
+      },
+      'the-night-sky-bot': {
+        prompt: 'Which star is quietly lighting your path toward hope?',
+      },
+      'the-moon-pool': {
+        prompt: 'What dream is the moon trying to paint across your waters?',
+      },
+      'the-sunrise-engine': {
+        prompt: 'What golden joy is pouring in through your windows today?',
+      },
+      'the-reboot': {
+        prompt: 'What cosmic wake-up call is inviting you to rise and shine?',
+      },
+      'the-whole-world': {
+        prompt:
+          'What glorious circle are you ready to celebrate with the whole cosmos?',
+      },
       'ace-of-breezes': {
         upright:
           'A brilliant new idea has blown in like a kite string dropped from the clouds into your waiting hand. Grab hold, give it room to rise, and let your words carry fresh, clear air to everyone you meet.',

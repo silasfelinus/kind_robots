@@ -454,6 +454,21 @@ for (const entry of ORACLE_READER_LIST.filter((r) => r.id !== 'kind')) {
   assert.ok(read.closing.endsWith(sprocket.cardText![minor.id]!.prompt!))
 }
 
+// --- Per-reader major questions (t-019): each tone asks its own 22 ---
+{
+  const majors = ORACLE_CARDS.filter((card) => card.arcana === 'major')
+  assert.equal(majors.length, 22)
+  const seen = new Set(majors.map((card) => card.prompt))
+  for (const entry of ORACLE_READER_LIST.filter((r) => r.id !== 'kind')) {
+    for (const card of majors) {
+      const prompt = entry.content.cardText?.[card.id]?.prompt ?? ''
+      assert.ok(prompt.endsWith('?'), `${entry.id} major ${card.id}`)
+      assert.ok(!seen.has(prompt), `${entry.id} major ${card.id} repeats`)
+      seen.add(prompt)
+    }
+  }
+}
+
 // --- Reading journal (t-021): replay a kept reading exactly ---
 {
   const content = readerFor('celestine').content

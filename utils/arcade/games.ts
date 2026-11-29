@@ -513,7 +513,7 @@ export const ARCADE_GAMES: ArcadeGameMeta[] = [
     title: 'Brick Bloom',
     riffsOn: 'Breakout / Arkanoid',
     blurb:
-      'A paddle bot bounces a pollen ball into walls of glitch crates, and every crate cracked frees a flower. Where the ball meets the paddle sets its angle. Catch falling seeds for a wide paddle, a sticky paddle, three balls or a calmer ball. Tough crates take several hits, bolted crates never break, and a drifting gloom puff knocks the ball off course.',
+      'Restore five branching glasshouses and the secret Moonflower Conservatory in the Glasshouse Grand Tour. Curl the pollen ball, plant the Bloom Bed, chain crates and defeat each house boss. Share a lane in two-player co-op, challenge a friend in Pollen Duel, tackle Endless Greenhouse and Daily Wall, or race a cleared house in Time Attack. Earn golden seeds and lifetime wall medals.',
     howTo: [
       'LEFT/RIGHT OR DRAG  MOVE',
       'A  LAUNCH THE BALL',
@@ -531,6 +531,14 @@ export const ARCADE_GAMES: ArcadeGameMeta[] = [
     controls: 'Move, launch',
     touchLayout: 'paddle',
     maxPlayers: 2,
+    mastery: [
+      { id: 'bloom-clean', title: 'Clean Bloom', hint: 'Clear a wall without losing a ball' },
+      { id: 'bloom-quick', title: 'Quick Bloom', hint: 'Clear a wall under 90 seconds' },
+      { id: 'bloom-full-chain', title: 'Full Chain', hint: 'Clear a wall with an x8 chain' },
+      { id: 'bloom-perfect', title: 'Perfect Wall', hint: 'Earn all three medals on one wall' },
+      { id: 'bloom-time-attack', title: 'Clockwork Gardener', hint: 'Finish a house Time Attack' },
+      { id: 'bloom-champion', title: 'Grand Gardener', hint: 'Clear all five glasshouses' },
+    ],
   },
   {
     slug: 'seed-lander',

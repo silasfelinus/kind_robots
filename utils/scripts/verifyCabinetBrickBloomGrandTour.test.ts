@@ -774,3 +774,26 @@ function stubContext(): CanvasRenderingContext2D {
 console.log(
   'Brick Bloom Grand Tour: bosses, bench, golden seeds, map, cards, saves and pilot probe passed',
 )
+
+// Final mode: unlock a fixed-route house replay, persist wall medals and best time without changing the checkpoint.
+{
+  const resume = { v: 1, house: 1, stage: 7, score: 1000, lives: 3, continued: false, petals: 30, wide: false, kit: {}, golden: [] }
+  const g = make({ resume, select: true }) as Inner & { startTimeAttack(house: number): void; trialHouse: number | null; trialTicks: number; finishTimeAttack(success: boolean): void; stageClear(): void; wallTicks: number; wallChain: number; wallLost: boolean; mastered: string[] }
+  g.startTimeAttack(2)
+  assert.equal(g.trialHouse, null, 'uncleared house remains locked')
+  g.startTimeAttack(0)
+  assert.equal(g.trialHouse, 0)
+  g.wallTicks = 60
+  g.wallChain = 8
+  g.wallLost = false
+  const wall = g.tour!.wall
+  g.stageClear()
+  assert.equal(g.save?.medals?.[wall], 7)
+  assert.ok(g.mastered.includes('bloom-perfect'))
+  g.trialTicks = 600
+  g.finishTimeAttack(true)
+  assert.equal(g.save?.trials?.seedling, 600)
+  assert.equal(g.save?.house, 1)
+  assert.equal(g.save?.score, 1000)
+  assert.ok(g.mastered.includes('bloom-time-attack'))
+}

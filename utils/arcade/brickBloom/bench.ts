@@ -8,7 +8,7 @@
 // house's rich route; it is kept for good once caught. The tour saves at each glasshouse through
 // utils/arcade/saves.ts, and the game checks what comes back.
 
-import { HOUSES } from './houses'
+import { HOUSES, CONSERVATORY } from './houses'
 
 // --- the saved tour ---------------------------------------------------------------------------
 
@@ -146,6 +146,27 @@ export function vaultAt(
   return v && v.wall === wallId ? { col: v.col, row: v.row } : null
 }
 
+export const BLOOM_HOUSES = [...HOUSES, CONSERVATORY]
+export const WALL_PAR = 60 * 90
+export const WALL_MEDALS = [
+  { bit: 1, name: 'CLEAN', hint: 'NO BALLS LOST' },
+  { bit: 2, name: 'QUICK', hint: 'UNDER 90 SECONDS' },
+  { bit: 4, name: 'FULL CHAIN', hint: 'X8 POLLEN CHAIN' },
+] as const
+export function bloomMedalMask(lost: boolean, ticks: number, chain: number): number {
+  return (lost ? 0 : 1) | (ticks < WALL_PAR ? 2 : 0) | (chain >= 8 ? 4 : 0)
+}
+export function readBloomRecords(raw: unknown, trials = false): Record<string, number> {
+  if (!raw || typeof raw !== 'object') return {}
+  const keys = trials ? BLOOM_HOUSES.map((h) => h.id) : BLOOM_HOUSES.flatMap((h) => h.walls.map((w) => w.id))
+  const records: Record<string, number> = {}
+  for (const key of keys) {
+    const value = (raw as Record<string, unknown>)[key]
+    if (typeof value === 'number' && Number.isInteger(value) && value > 0 && value <= (trials ? 60 * 60 * 60 : 7)) records[key] = value
+  }
+  return records
+}
+
 export type BloomSave = {
   v: 1
   /**
@@ -169,6 +190,9 @@ export type BloomSave = {
   secondBloom?: boolean
   secret?: boolean
   daily?: string
+  medals?: Record<string, number>
+  trials?: Record<string, number>
+  clearedHouses?: string[]
 }
 
 export const MAX_SAVED_LIVES = 99
@@ -221,8 +245,14 @@ export function readBloomSave(raw: unknown): BloomSave | null {
   const seed = (STARTER_SEEDS as readonly unknown[]).includes(k.seed)
     ? (k.seed as StarterSeed)
     : null
+  const medals = readBloomRecords(r.medals)
+  const trials = readBloomRecords(r.trials, true)
+  const clearedHouses = BLOOM_HOUSES.filter((h, i) => (i < HOUSES.length && i < (r.champion === true ? HOUSES.length : r.house)) || (i === HOUSES.length && r.trueChampion === true) || (Array.isArray(r.clearedHouses) && r.clearedHouses.includes(h.id))).map((h) => h.id)
   return {
     v: 1,
+    ...(Object.keys(medals).length ? { medals } : {}),
+    ...(Object.keys(trials).length ? { trials } : {}),
+    ...(clearedHouses.length ? { clearedHouses } : {}),
     house: r.house,
     stage: Math.max(1, r.stage),
     score: r.score,

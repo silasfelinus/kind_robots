@@ -158,21 +158,21 @@ assert.equal(chapterThreeMaxScore('general'), 70)
 assert.equal(chapterFourMaxScore('mature'), 94)
 assert.equal(chapterFourMaxScore('general'), 90)
 
-// Caps: MONSTRIQUE holds at 30 badges, 12 scrapbook moments and 5 scrapbook
-// endings. Chapter Five adds an act and a filed case, not a badge or a page.
+// Caps: Chapter Five adds an act and a filed case, not a badge or a
+// scrapbook page of its own (Chapter Six's run on the per-game allowances).
 const catalog = achievementsForGame('monstress-convention')
-assert.equal(catalog.length, 30, 'the badge cap is unchanged')
-assert.ok(!catalog.some((entry) => /nobody|scapegoat|decades/.test(entry.code)))
-assert.equal(MONSTRESS_CONVENTION.moments.length, 12, 'vignette cap unchanged')
-assert.equal(MONSTRESS_CONVENTION.endings.length, 5)
-assert.equal(MONSTRESS_CONVENTION.tier, 'vignette')
+assert.ok(!catalog.some((entry) => /nobody|decades/.test(entry.code)))
+assert.ok(!MONSTRESS_CONVENTION.moments.some((moment) => moment.act === 5))
 assert.ok(
-  !MONSTRESS_CONVENTION.allowances?.some((a) => a.dimension !== 'acts'),
-  'no new cap allowance',
+  !MONSTRESS_CONVENTION.endings.some(
+    (ending) => ending.id === CHAPTER_FIVE_ENDING,
+  ),
 )
+assert.equal(MONSTRESS_CONVENTION.tier, 'vignette')
 assert.ok(auditPlaybookKit(MONSTRESS_CONVENTION).ok, 'kit inside its caps')
-assert.deepEqual([...OFF_KIT_ENDINGS], [CHAPTER_FIVE_ENDING])
-assert.deepEqual([...CASE_ENDINGS].slice(-1), [CHAPTER_FIVE_ENDING])
+// Chapter Six's five endings join it off the kit while the cap is full.
+assert.equal(OFF_KIT_ENDINGS[0], CHAPTER_FIVE_ENDING)
+assert.ok(CASE_ENDINGS.includes(CHAPTER_FIVE_ENDING))
 assert.deepEqual([...MONSTRIQUE_ENDINGS], [...KIT_ENDINGS])
 assert.equal(CHAPTER_FIVE_ENDING_TITLE, 'Little Miss Nobody')
 for (const spec of [MONSTRESS_CONVENTION, MONSTRIQUE_GENERAL_SPEC]) {
@@ -1059,7 +1059,9 @@ assert.deepEqual(roundTrip.filed, [
   'on-camera',
 ])
 assert.equal(roundTrip.ending, CHAPTER_FIVE_ENDING)
-assert.equal(restoreCase({ ...midway, chapter: 6 }), null)
+// Chapter Six needs Chapter Five filed first, so this save stays in Five.
+assert.equal(chapterOf(restoreCase({ ...midway, chapter: 6 })!), 5)
+assert.equal(restoreCase({ ...midway, chapter: 7 }), null)
 assert.equal(restoreCase({ ...midway, filed: ['nope'] }), null)
 // A hand-edited Chapter Five save without a filed Chapter Four falls back.
 const forged = restoreCase({

@@ -29,6 +29,11 @@ import {
   CHAPTER_FIVE_ROOMS,
   CHAPTER_FIVE_TOPICS,
 } from './chapterFive'
+import {
+  CHAPTER_SIX_MATURE_HOTSPOTS,
+  CHAPTER_SIX_ROOMS,
+  CHAPTER_SIX_TOPICS,
+} from './chapterSix'
 import { REACTIVE_TOPICS, deductionsOf } from './depth'
 
 export type MonstriqueAudience = 'general' | 'mature'
@@ -140,6 +145,14 @@ const GENERAL_HOTSPOTS: Record<RoomId, readonly string[]> = {
         .filter((id) => !CHAPTER_FIVE_MATURE_HOTSPOTS.includes(id)),
     ]),
   ) as unknown as Record<keyof typeof CHAPTER_FIVE_ROOMS, readonly string[]>),
+  ...(Object.fromEntries(
+    Object.values(CHAPTER_SIX_ROOMS).map((room) => [
+      room.id,
+      room.hotspots
+        .map((hotspot) => hotspot.id)
+        .filter((id) => !CHAPTER_SIX_MATURE_HOTSPOTS.includes(id)),
+    ]),
+  ) as unknown as Record<keyof typeof CHAPTER_SIX_ROOMS, readonly string[]>),
 }
 
 const GENERAL_INVENTORY = new Set([
@@ -156,6 +169,9 @@ const GENERAL_INVENTORY = new Set([
   'printers-proof',
   'comeback-invite',
   'pack-master',
+  'manor-tape',
+  'costume-wig',
+  'drumsticks',
 ])
 
 const GENERAL_TOPICS = new Set([
@@ -178,6 +194,7 @@ const GENERAL_TOPICS = new Set([
   ...Object.keys(CHAPTER_THREE_TOPICS),
   ...Object.keys(CHAPTER_FOUR_TOPICS),
   ...Object.keys(CHAPTER_FIVE_TOPICS),
+  ...Object.keys(CHAPTER_SIX_TOPICS),
 ])
 
 /** Whether this edition can ask about a topic at all. */
@@ -200,6 +217,8 @@ const GENERAL_APPROVED_MOMENTS = new Set([
   'number-three',
   'not-laguna',
   'seems-cleared',
+  'nobody-asks',
+  'last-call-crypt',
 ])
 const GENERAL_APPROVED_CAST = new Set([
   'iris',
@@ -215,6 +234,11 @@ const GENERAL_APPROVED_ENDINGS = new Set([
   'five-knives',
   'real-laguna',
   'on-camera',
+  'last-call',
+  'miss-somebody',
+  'miss-scapegoat',
+  'headline-too-early',
+  'ten-percent',
 ])
 
 function isGeneralRoom(id: string): id is RoomId {

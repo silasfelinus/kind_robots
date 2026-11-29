@@ -42,6 +42,7 @@ export type MonstriqueCharacterId =
   | 'deedee'
   | 'coral'
   | 'vixie'
+  | 'hettie'
 
 export type SpriteHair =
   | 'bob'
@@ -626,7 +627,7 @@ export const CHARACTER_MODELS: Record<MonstriqueCharacterId, CharacterModel> = {
   draculina: {
     id: 'draculina',
     name: 'Countess Draculina',
-    hotspots: ['draculina'],
+    hotspots: ['draculina', 'countess-crypt'],
     speakerNames: ['Draculina', 'The Countess'],
     role: 'Charter Monstrique vampire star and queen bee of the franchise',
     species: 'vampire',
@@ -1227,6 +1228,45 @@ export const CHARACTER_MODELS: Record<MonstriqueCharacterId, CharacterModel> = {
     bio: 'Hired in March 2024 to replace Siobhan MacRae in the Pack. Mimes nightly to Siobhan’s vocals on the Six Decades tour. Has never once been allowed to sing.',
     canonNotes: [
       'PROPOSED, not canonical: FRANCHISE-HISTORY names only “a freshly groomed younger Pack recruit”. Not a suspect and never a romance or flirt target.',
+    ],
+  },
+  hettie: {
+    id: 'hettie',
+    name: 'Hettie Hex',
+    hotspots: ['hettie'],
+    speakerNames: ['Hettie'],
+    role: 'Keeper of Hex & Giggles, the supernatural joke shop on Novelty Row, and the city’s best gossip (proposed for Chapter Six)',
+    species: 'witch',
+    apparentAge: 'adult woman who looks about 55',
+    silhouette:
+      'a plump witch in a tiny crooked hat on a purple beehive, cat-eye glasses on a chain and a cardigan of novelty pins',
+    identity: [
+      'plump cheerful adult witch about fifty-five with rosy cheeks and a wide gossipy grin',
+      'frizzy purple beehive with a tiny crooked black witch hat pinned on top',
+      'cat-eye glasses on a beaded chain',
+    ],
+    wardrobe:
+      'hand-knitted orange cardigan covered in novelty pins over a black dress, a black shop apron, striped stockings and pointed black boots',
+    acting:
+      'Nosy, warm and delighted. Writes everything down, then tells everybody. Always half on the telephone.',
+    expressions: expressions(),
+    never: ['child', 'teen', 'villain framing', 'hag caricature'],
+    sprite: {
+      height: 0.9,
+      heads: 5,
+      build: 'stout',
+      skin: '#f0c4a0',
+      hair: '#8a4fb3',
+      hairStyle: 'beehive',
+      outfit: '#e07b2a',
+      accent: '#1f1a24',
+      prop: 'none',
+    },
+    lora: lora('mnstq_hettie'),
+    general: true,
+    bio: 'Has run Hex & Giggles on Novelty Row since 1971. Sold Violet Wisp her licensed Countess costume, and told everybody who asked.',
+    canonNotes: [
+      'PROPOSED, not canonical: STORY-BIBLE says only that Hex & Giggles “gossips”. Not a suspect and never a romance arc; flirting gets a joke.',
     ],
   },
 }

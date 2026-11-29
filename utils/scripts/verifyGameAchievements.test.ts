@@ -6,6 +6,7 @@ import {
   ACHIEVEMENT_GAMES,
   ACHIEVEMENT_SECTIONS,
   GAME_ACHIEVEMENTS,
+  MAIN_GAME_ACHIEVEMENT_ALLOWANCES,
   MAIN_GAME_SLUGS,
   TIER_KARMA,
   achievementCode,
@@ -45,6 +46,21 @@ const RATCHET_PATH = 'utils/scripts/mainGameAchievementRatchet.json'
 const ratchet = JSON.parse(source(RATCHET_PATH)) as Record<string, number>
 const mainGames = new Set(MAIN_GAME_SLUGS)
 
+// A per-game allowance raises one main game's ceiling past 30, never the
+// cap for everybody, and it must be in use: a game cannot sit on a ceiling it
+// does not need.
+for (const [slug, max] of Object.entries(MAIN_GAME_ACHIEVEMENT_ALLOWANCES)) {
+  assert.ok(mainGames.has(slug), `allowance for ${slug}: not a main game.`)
+  assert.ok(
+    Number.isInteger(max) && max > MAIN_MAX,
+    `allowance for ${slug} must raise the ${MAIN_MAX} cap.`,
+  )
+  assert.equal(
+    achievementsForGame(slug).length,
+    max,
+    `${slug} allowance (${max}) must match its catalog exactly.`,
+  )
+}
 for (const slug of STANDARD_MAIN_GAMES) {
   assert.ok(
     mainGames.has(slug) && isMainGame(slug),
@@ -137,9 +153,10 @@ for (const game of ACHIEVEMENT_GAMES) {
     )
     continue
   }
+  const max = MAIN_GAME_ACHIEVEMENT_ALLOWANCES[game.key] ?? MAIN_MAX
   assert.ok(
-    entries.length >= MAIN_MIN && entries.length <= MAIN_MAX,
-    `${game.key} is a main game and must carry ${MAIN_MIN}-${MAIN_MAX} achievements (has ${entries.length}).`,
+    entries.length >= MAIN_MIN && entries.length <= max,
+    `${game.key} is a main game and must carry ${MAIN_MIN}-${max} achievements (has ${entries.length}).`,
   )
   for (const tier of [1, 2, 3] as const) {
     assert.ok(

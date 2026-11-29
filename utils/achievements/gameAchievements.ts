@@ -331,6 +331,15 @@ export const ACHIEVEMENT_GAMES: readonly AchievementGame[] = [
   ...MAIN_GAMES,
 ]
 
+/**
+ * Main games allowed past the 30-achievement cap, with the new ceiling.
+ * MONSTRIQUE (Silas, 2026-11-29: "Go ahead and add limits as needed"): its
+ * six-chapter case gives every chapter its own badges. Other games keep 30.
+ */
+export const MAIN_GAME_ACHIEVEMENT_ALLOWANCES: Readonly<
+  Record<string, number>
+> = { 'monstress-convention': 37 }
+
 /** Slugs of the main games, which carry 12 to 30 achievements instead of three. */
 export const MAIN_GAME_SLUGS: readonly string[] = MAIN_GAMES.map(
   (game) => game.key,

@@ -24,6 +24,7 @@ const FLAG_ACHIEVEMENTS: ReadonlyArray<readonly [string, string]> = [
   ['reel-running', 'monstress-convention-midnight-matinee'],
   ['invoice-returned', 'monstress-convention-credit-due'],
   ['records-hosed', 'monstress-convention-hosed-gold'],
+  ['marta-cleared', 'monstress-convention-night-manager-cleared'],
 ]
 
 const EVIDENCE_ACHIEVEMENTS: ReadonlyArray<readonly [string, string]> = [
@@ -36,12 +37,13 @@ const EVIDENCE_ACHIEVEMENTS: ReadonlyArray<readonly [string, string]> = [
   ['lagoon-lass', 'monstress-convention-talent-share'],
   ['pawned-hexblade', 'monstress-convention-number-three'],
   ['no-shade', 'monstress-convention-no-shade'],
+  ['nice-wig', 'monstress-convention-nice-wig'],
 ]
 
 /**
- * One badge per filed ending, while the catalog has room. MONSTRIQUE is at
- * its thirty-badge cap, so Chapter Five's filing has no badge of its own; its
- * points live in the chapter score and its case file.
+ * One badge per filed ending. MONSTRIQUE runs past the thirty-badge main-game
+ * cap on a per-game allowance (gameAchievements.ts) so the finale's five
+ * endings each have one.
  */
 const ENDING_ACHIEVEMENTS: Readonly<Partial<Record<CaseEnding, string>>> = {
   'lead-earned': 'monstress-convention-ending-lead',
@@ -49,13 +51,18 @@ const ENDING_ACHIEVEMENTS: Readonly<Partial<Record<CaseEnding, string>>> = {
   'five-knives': 'monstress-convention-ending-five-knives',
   'real-laguna': 'monstress-convention-ending-real-laguna',
   'on-camera': 'monstress-convention-ending-on-camera',
+  'last-call': 'monstress-convention-ending-last-call',
+  'miss-somebody': 'monstress-convention-ending-somebody',
+  'miss-scapegoat': 'monstress-convention-ending-scapegoat',
+  'headline-too-early': 'monstress-convention-ending-too-early',
+  'ten-percent': 'monstress-convention-ending-ten-percent',
 }
 
 /**
  * Every ending, all of them filed stories: "Every Front Page" asks for all of
  * them (Chapter One's convention lead and full file, Chapter Two's five
- * knives, Chapter Three's real Laguna and Chapter Four's empty chair), every
- * ending the scrapbook lists. "Both Sides of the Story" asks for both Chapter
+ * knives, Chapter Three's real Laguna, Chapter Four's empty chair and the
+ * finale's five front pages), every ending the scrapbook lists. "Both Sides of the Story" asks for both Chapter
  * One filings.
  */
 export const MONSTRIQUE_ENDINGS: CaseEnding[] = [...KIT_ENDINGS]

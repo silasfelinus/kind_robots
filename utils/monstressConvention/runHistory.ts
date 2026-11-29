@@ -20,6 +20,7 @@ import { chapterTwoMaxScore, chapterTwoScore } from './chapterTwo'
 import { chapterThreeMaxScore, chapterThreeScore } from './chapterThree'
 import { chapterFourMaxScore, chapterFourScore } from './chapterFour'
 import { chapterFiveMaxScore, chapterFiveScore } from './chapterFive'
+import { chapterSixMaxScore, chapterSixScore } from './chapterSix'
 import { GENERAL_MAX_SCORE, generalCaseScore } from './achievements'
 import type { MonstriqueAudience } from './edition'
 
@@ -33,7 +34,7 @@ type RunNote = {
   earned: (state: CaseState) => boolean
   mature?: true
   /** Later chapters' notes only appear on that chapter's case files. */
-  chapter?: 2 | 3 | 4 | 5
+  chapter?: 2 | 3 | 4 | 5 | 6
 }
 
 const has = (state: CaseState, key: string) =>
@@ -322,6 +323,57 @@ export const RUN_NOTES = {
     mature: true,
     chapter: 5,
   },
+  'marta-cleared': {
+    done: 'Iris proved the night manager could not have struck',
+    missed:
+      'Nobody looked at Marta’s gloves or Pip’s log for the second clank.',
+    earned: (state) => has(state, 'marta-cleared'),
+    chapter: 6,
+  },
+  'harker-file-6': {
+    done: 'Odette opened her last Harker File',
+    missed: 'Odette never opened Harker File #6.',
+    earned: (state) => has(state, 'harker-file-6'),
+    chapter: 6,
+  },
+  'corrected-credits': {
+    done: 'Every erased name went back on the credits, Marta’s on drums',
+    missed:
+      'The corrected credits never came together: Harker File #6 and Marta’s say-so.',
+    earned: (state) => has(state, 'corrected-credits'),
+    chapter: 6,
+  },
+  'every-press': {
+    done: 'All five proofs were put to the killer’s face',
+    missed: 'Some of the five proofs were never put to the killer one by one.',
+    earned: (state) =>
+      [
+        'pressed-the-door',
+        'pressed-the-empty-chair',
+        'pressed-grave-soil',
+        'pressed-the-costume',
+        'pressed-nice-wig',
+      ].every((flag) => has(state, flag)),
+    chapter: 6,
+  },
+  'standing-invite': {
+    done: 'Iris found the 1964 invitation in the crypt',
+    missed: 'Nobody photographed the framed note in the crypt.',
+    earned: (state) => has(state, 'standing-invite'),
+    chapter: 6,
+  },
+  'auction-lot': {
+    done: 'The fifth knife’s auction lot turned up',
+    missed: 'The auction catalogues behind the bead curtain stayed shut.',
+    earned: (state) => has(state, 'auction-lot'),
+    chapter: 6,
+  },
+  'crypt-portrait': {
+    done: 'The Countess posed once more, in her crypt',
+    missed: 'Nobody took a portrait in the crypt with a silver-free camera.',
+    earned: (state) => has(state, 'crypt-portrait'),
+    chapter: 6,
+  },
 } satisfies Record<string, RunNote>
 
 export type RunNoteId = keyof typeof RUN_NOTES
@@ -353,6 +405,7 @@ export function runMaxScore(
   ending: CaseEnding,
   edition: MonstriqueAudience,
 ): number {
+  if (endingChapter(ending) === 6) return chapterSixMaxScore(edition)
   if (endingChapter(ending) === 5) return chapterFiveMaxScore(edition)
   if (endingChapter(ending) === 4) return chapterFourMaxScore(edition)
   if (endingChapter(ending) === 3) return chapterThreeMaxScore(edition)
@@ -365,6 +418,7 @@ function runScore(
   ending: CaseEnding,
   edition: MonstriqueAudience,
 ): number {
+  if (endingChapter(ending) === 6) return chapterSixScore(state, edition)
   if (endingChapter(ending) === 5) return chapterFiveScore(state, edition)
   if (endingChapter(ending) === 4) return chapterFourScore(state, edition)
   if (endingChapter(ending) === 3) return chapterThreeScore(state, edition)
@@ -386,6 +440,16 @@ export const ENDING_ROUTE_NOTES: Record<CaseEnding, string> = {
     'Filed with the billing, the shade, the tape and the hot tub. The shade is for people with no shade, and yet the vampire seems cleared.',
   'little-miss-nobody':
     'Filed with the alibi, the 1963 program, all five knives and the bucket under the hatch. Every clue points at the night manager, and a careful paper stops pointing and starts proving.',
+  'last-call':
+    'Filed with the mist, the dubbed tape, Marta’s testimony, the costume order and Violet’s two words. The killer unmasked, the whole truth printed and two ghosts freed at dawn.',
+  'miss-somebody':
+    'Filed with all five proofs and Harker File #6. The killer unmasked and every erased name back on the credits, Marta on drums.',
+  'miss-scapegoat':
+    'Filed with all five proofs as the paper’s own correction. The killer unmasked, and the night manager every clue pointed at cleared on page one.',
+  'headline-too-early':
+    'Filed with all five proofs before the lawyers read it. The killer unmasked, the blog sued into dust and forty thousand new readers.',
+  'ten-percent':
+    'All five proofs, and Odette’s ten percent to bury them. The killer named in Room 205 and nowhere else; two ghosts freed, and one never forgave you.',
 }
 
 export interface CaseRun {

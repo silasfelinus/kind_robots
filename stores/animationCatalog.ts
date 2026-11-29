@@ -1316,6 +1316,18 @@ export const ANIMATION_EFFECTS = [
     generationSafe: true,
     preferredSurface: 'fullscreen',
   },
+  {
+    id: 'sand-mandala',
+    label: 'Sand Mandala',
+    reveal: 'Funnels pour a mandala grain by grain, then sweep it away',
+    icon: 'kind-icon:sparkle',
+    tooltip:
+      'Brass funnels pour coloured sand in perfect symmetry until a palace mandala is finished, then a brush sweeps it into a spiral heap 🪷 click to scatter blessing dots, click a finished mandala to sweep it, move the pointer for lamplight',
+    color: '#c8302a',
+    releasedAt: '2026-11-29T14:00:00Z',
+    generationSafe: true,
+    preferredSurface: 'fullscreen',
+  },
 ] as const satisfies readonly AnimationEffectDefinition[]
 
 export type AnimationEffectId = (typeof ANIMATION_EFFECTS)[number]['id']

@@ -807,6 +807,139 @@ const originRuns: Array<{
   actions: number
 }> = []
 
+function playOrigin(
+  stageId: string,
+  lead: string,
+  target: { x: number; y: number },
+  start: { x: number; y: number },
+  flag: string,
+  perspective: 'hero' | 'villain',
+) {
+  const stage = clonePreset(stageId)
+  const live = trainingState(41, stage, { lead })
+  const script = stage.script!
+  assert.ok(script)
+  let actions = 0
+  const drain = () => {
+    for (let guard = 0; guard <= script.scenes.length; guard++) {
+      latchScenes(live, script, stage)
+      const scene = pendingScriptScene(live, script)
+      if (!scene) return
+      const path: number[] = []
+      let walk = walkScene(scene, path, { state: live, perspective })
+      while (walk && !walk.done && path.length < 12) {
+        const node = walk.nodes.at(-1)
+        assert.ok(node?.choices?.length)
+        path.push(
+          perspective === 'villain' && node.choices.length > 1 ? 1 : 0,
+        )
+        walk = walkScene(scene, path, { state: live, perspective })
+      }
+      assert.ok(walk?.done, stageId + ': scene')
+      assert.ok(finishScene(live, scene, path, perspective))
+    }
+    assert.fail(stageId + ': scene queue')
+  }
+  for (
+    let round = 0;
+    round <= (live.turnLimit ?? 12) && live.phase === 'active';
+    round++
+  ) {
+    drain()
+    for (const unit of live.units.filter((u) => u.team === 'squad')) {
+      for (
+        let step = 0;
+        step < 4 && unit.hp > 0 && unit.ap > 0 && live.phase === 'active';
+        step++
+      ) {
+        live.selected = unit.id
+        const unlocked = live.flags?.includes(flag)
+        const rivals = live.units.filter(
+          (u) => u.team === 'rival' && u.hp > 0,
+        )
+        const waiting = (live.civilians ?? []).filter(
+          (c) => c.status === 'waiting',
+        )
+        const useOriginPower = () => {
+          const available = selectedPowerTargets(live).find(
+            (p) =>
+              stageId === 'unlicensed-rescue' ||
+              gridDistance(p, target) === 0,
+          )
+          return !!available && useSelectedPower(live, available)
+        }
+        if (rescueSelected(live)) {
+          actions++
+        } else if (
+          !unlocked &&
+          unit.identity === lead &&
+          useOriginPower()
+        ) {
+          actions++
+        } else {
+          const goals =
+            !unlocked && unit.identity === lead
+              ? [start]
+              : unlocked && waiting.length
+                ? waiting
+                : rivals
+          const distance = (point: { x: number; y: number }) =>
+            Math.min(
+              100,
+              ...goals.map((goal) => pathDistance(live.map, [], point, goal)),
+            )
+          const shot = rivals
+            .map((rival) => ({
+              rival,
+              hit: previewShot(unit, rival, live.map).hit,
+            }))
+            .filter((entry) => entry.hit > 0)
+            .sort((a, b) => b.hit - a.hit)[0]
+          const move = reachableCells(live.map, live.units, unit)
+            .filter((cell) => distance(cell) < distance(unit))
+            .sort(
+              (a, b) =>
+                distance(a) - distance(b) ||
+                a.cost - b.cost ||
+                a.y - b.y ||
+                a.x - b.x,
+            )[0]
+          if (move && moveSelected(live, move)) actions++
+          else if (shot && fireSelected(live, shot.rival)) actions++
+          else break
+        }
+        drain()
+      }
+    }
+    endTurn(live)
+    drain()
+  }
+  const evacuated = (live.civilians ?? []).filter(
+    (c) => c.status === 'rescued',
+  ).length
+  if (live.phase === 'victory') {
+    assert.ok(live.flags?.includes(flag), stageId)
+    assert.equal(evacuated, stage.civilians!.length, stageId)
+    const earnedSave = createSave({
+      slot: 'auto',
+      perspective,
+      leadSignature: lead,
+      stage,
+      state: live,
+      story: { ...createStory(), current: null },
+    })
+    assert.ok(loadSave(JSON.stringify(earnedSave)).ok, stageId)
+  }
+  originRuns.push({
+    stage: stageId,
+    perspective,
+    outcome: live.phase,
+    intervention: !!live.flags?.includes(flag),
+    evacuated,
+    actions,
+  })
+}
+
 for (const [stageId, lead, target, start, flag] of [
   [
     'orchard-under-asphalt',
@@ -1182,126 +1315,94 @@ for (const [stageId, lead, target, start, flag] of [
     }
     assert.equal(state.phase, 'victory')
 
-    const live = trainingState(41, stage, { lead })
-    const script = stage.script!
-    assert.ok(script)
-    let actions = 0
-    const drain = () => {
-      for (let guard = 0; guard <= script.scenes.length; guard++) {
-        latchScenes(live, script, stage)
-        const scene = pendingScriptScene(live, script)
-        if (!scene) return
-        const path: number[] = []
-        let walk = walkScene(scene, path, { state: live, perspective })
-        while (walk && !walk.done && path.length < 12) {
-          const node = walk.nodes.at(-1)
-          assert.ok(node?.choices?.length)
-          path.push(
-            perspective === 'villain' && node.choices.length > 1 ? 1 : 0,
-          )
-          walk = walkScene(scene, path, { state: live, perspective })
-        }
-        assert.ok(walk?.done, stageId + ': scene')
-        assert.ok(finishScene(live, scene, path, perspective))
-      }
-      assert.fail(stageId + ': scene queue')
-    }
-    for (
-      let round = 0;
-      round <= (live.turnLimit ?? 12) && live.phase === 'active';
-      round++
-    ) {
-      drain()
-      for (const unit of live.units.filter((u) => u.team === 'squad')) {
-        for (
-          let step = 0;
-          step < 4 && unit.hp > 0 && unit.ap > 0 && live.phase === 'active';
-          step++
-        ) {
-          live.selected = unit.id
-          const unlocked = live.flags?.includes(flag)
-          const rivals = live.units.filter(
-            (u) => u.team === 'rival' && u.hp > 0,
-          )
-          const waiting = (live.civilians ?? []).filter(
-            (c) => c.status === 'waiting',
-          )
-          if (rescueSelected(live)) {
-            actions++
-          } else if (
-            !unlocked &&
-            unit.identity === lead &&
-            selectedPowerTargets(live).some(
-              (p) => gridDistance(p, target) === 0,
-            ) &&
-            useSelectedPower(live, target)
-          ) {
-            actions++
-          } else {
-            const goals =
-              !unlocked && unit.identity === lead
-                ? [start]
-                : unlocked && waiting.length
-                  ? waiting
-                  : rivals
-            const distance = (point: { x: number; y: number }) =>
-              Math.min(
-                100,
-                ...goals.map((goal) => pathDistance(live.map, [], point, goal)),
-              )
-            const shot = rivals
-              .map((rival) => ({
-                rival,
-                hit: previewShot(unit, rival, live.map).hit,
-              }))
-              .filter((entry) => entry.hit > 0)
-              .sort((a, b) => b.hit - a.hit)[0]
-            const move = reachableCells(live.map, live.units, unit)
-              .filter((cell) => distance(cell) < distance(unit))
-              .sort(
-                (a, b) =>
-                  distance(a) - distance(b) ||
-                  a.cost - b.cost ||
-                  a.y - b.y ||
-                  a.x - b.x,
-              )[0]
-            if (move && moveSelected(live, move)) actions++
-            else if (shot && fireSelected(live, shot.rival)) actions++
-            else break
-          }
-          drain()
-        }
-      }
-      endTurn(live)
-      drain()
-    }
-    const evacuated = (live.civilians ?? []).filter(
-      (c) => c.status === 'rescued',
-    ).length
-    if (live.phase === 'victory') {
-      assert.ok(live.flags?.includes(flag), stageId)
-      assert.equal(evacuated, stage.civilians!.length, stageId)
-      const earnedSave = createSave({
-        slot: 'auto',
-        perspective,
-        leadSignature: lead,
-        stage,
-        state: live,
-        story: { ...createStory(), current: null },
-      })
-      assert.ok(loadSave(JSON.stringify(earnedSave)).ok, stageId)
-    }
-    originRuns.push({
-      stage: stageId,
-      perspective,
-      outcome: live.phase,
-      intervention: !!live.flags?.includes(flag),
-      evacuated,
-      actions,
-    })
+    playOrigin(stageId, lead, target, start, flag, perspective)
   }
 }
-assert.equal(originRuns.length, 78)
+// The first nine origins use earlier, bespoke intervention rules.
+for (const [stageId, lead, target, start, flag] of [
+  [
+    'last-order',
+    'accident-fire',
+    { x: 4, y: 2 },
+    { x: 1, y: 2 },
+    'diner-hood-vented',
+  ],
+  [
+    'ferris-wheel',
+    'accident-air',
+    { x: 4, y: 2 },
+    { x: 0, y: 4 },
+    'wheel-air-bridge',
+  ],
+  [
+    'sunken-street',
+    'accident-earth',
+    { x: 4, y: 2 },
+    { x: 4, y: 2 },
+    'sinkhole-ramp-secured',
+  ],
+  [
+    'unlicensed-rescue',
+    'accident-birthright',
+    { x: 2, y: 2 },
+    { x: 0, y: 3 },
+    'valcourt-cape-pass',
+  ],
+  [
+    'song-that-stopped',
+    'accident-social',
+    { x: 3, y: 2 },
+    { x: 3, y: 2 },
+    'radio-counter-melody',
+  ],
+  [
+    'hydrant-blue',
+    'accident-water',
+    { x: 4, y: 2 },
+    { x: 3, y: 2 },
+    'hydrant-main-flowing',
+  ],
+  [
+    'clocktower-collapse',
+    'accident-discipline',
+    { x: 4, y: 3 },
+    { x: 3, y: 3 },
+    'clock-lift-caught',
+  ],
+  [
+    'equation-that-escaped',
+    'accident-genius',
+    { x: 5, y: 2 },
+    { x: 1, y: 2 },
+    'equation-drone-rewritten',
+  ],
+  [
+    'candle-that-wouldnt-die',
+    'magic-fire',
+    { x: 4, y: 3 },
+    { x: 3, y: 3 },
+    'vigil-flame-bound',
+  ],
+] as const) {
+  for (const perspective of ['hero', 'villain'] as const)
+    playOrigin(stageId, lead, target, start, flag, perspective)
+}
+assert.equal(originRuns.length, 96)
+assert.deepEqual(
+  originRuns.map((run) => run.stage + ':' + run.perspective).sort(),
+  Object.keys(ORIGIN_STAGE_LEADS)
+    .flatMap((stage) => [stage + ':hero', stage + ':villain'])
+    .sort(),
+)
+assert.deepEqual(
+  Object.keys(VERIFIED_EVT_ARENA_RECEIPTS).sort(),
+  Object.keys(ORIGIN_STAGE_LEADS).sort(),
+)
+assert.equal(
+  new Set(Object.values(VERIFIED_EVT_ARENA_RECEIPTS).map((r) => r.imageId))
+    .size,
+  48,
+)
 assert.ok(originRuns.every((run) => run.actions > 0))
 console.log('Origin earned coverage: ' + JSON.stringify(originRuns))
 

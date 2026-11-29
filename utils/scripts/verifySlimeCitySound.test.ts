@@ -224,10 +224,11 @@ assert.match(duel, /clashSoundCues\(/, 'the duel cues from the board diff')
 const store = readFileSync('stores/slimeCitySound.ts', 'utf8')
 assert.match(store, /'touchend'/, 'a finished tap unlocks audio')
 assert.match(store, /'click'/, 'a click unlocks audio')
-const unlockBody = /function unlock\(\): void \{[\s\S]*?\n {2}\}/.exec(store)
+const unlockBody =
+  /function unlock\(\): void \{[\s\S]*?\n {2}\}/.exec(store)?.[0] ?? ''
 assert.ok(unlockBody, 'the store has an unlock()')
 assert.doesNotMatch(
-  unlockBody[0],
+  unlockBody,
   /removeEventListener/,
   'one gesture the browser refused does not end the retries',
 )

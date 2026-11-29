@@ -271,7 +271,8 @@ export const RETOUCHED_ART: readonly RetouchedArt[] = [
   {
     file: '/monstress-convention/endings/miss-scapegoat.webp',
     artImageId: 282030,
-    retouch: 'garbled front-page headline (RONT CNAL) relettered CORRECTION',
+    retouch:
+      'garbled front-page headline (RONT CNAL) relettered CORRECTION, and the back-wall notice (MOAL P) relettered MOTEL POLICY',
   },
   {
     file: '/monstress-convention/endings/ten-percent.webp',

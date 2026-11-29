@@ -118,6 +118,28 @@ export type StageDef = {
     cols: number[]
     current: { from: number; to: number; push: number }
   }
+  /**
+   * Rectangles (inclusive tile bounds) whose empty cells are seawater, so an
+   * item may sit underwater and an air bell may stay dry inside the sea.
+   */
+  flooded?: { from: number; to: number; top: number; bottom: number }[]
+  /**
+   * Glass-kelp stalks: solid columns from `top` to `bottom` (inclusive), drawn
+   * as glass kelp rather than blocks.
+   */
+  glassKelp?: { col: number; top: number; bottom: number }[]
+  /**
+   * Underwater currents that run like rivers: a Tidecoat swimmer inside a
+   * rectangle is carried `push` pixels per tick (positive east). Her swim
+   * stroke (2.8) beats any current weaker than that.
+   */
+  currents?: {
+    from: number
+    to: number
+    top: number
+    bottom: number
+    push: number
+  }[]
   gearPress?: { period: number; open: number }
   wildwater?: WildwaterDef
   /** Connected Hush House rooms; their rising drips identify the forward door. */
@@ -1576,18 +1598,116 @@ export const SLUICEGATE_STEPS: StageDef = {
   }),
 }
 
+// Gen-2 node 2-2 is a new underwater course (GEN2-WORLDS.md 2-2), distinct
+// from the Gen-1 stage code 2-2 (Glassboat Boneyard, now node 2-3).
+export const KELPGLASS_NODE_ID = '2-2'
+const KELP_COLS = 144
+const BELL = { left: 64, right: 76, roof: 11, floor: 18, hole: [66, 67] }
+const SECRET = { cap: 96, end: 112, top: 9, bottom: 12 }
+export const KELPGLASS_SHALLOWS: StageDef = {
+  code: '2-kelp',
+  name: 'Kelpglass Shallows',
+  // The sea fills the basin from row 9 to the seabed, except the air bell.
+  flooded: [
+    { from: 14, to: 127, top: 9, bottom: BELL.roof },
+    { from: 14, to: BELL.left - 1, top: BELL.roof + 1, bottom: 20 },
+    { from: BELL.left, to: BELL.right, top: BELL.floor, bottom: 20 },
+    { from: BELL.right + 1, to: 127, top: BELL.roof + 1, bottom: 20 },
+  ],
+  // Glass-kelp forests: stalks rise from the seabed (swim over) or trail
+  // from the surface mat (swim under), so the first half is a slalom.
+  glassKelp: [
+    { col: 20, top: 13, bottom: 20 },
+    { col: 24, top: 9, bottom: 16 },
+    { col: 28, top: 14, bottom: 20 },
+    { col: 32, top: 9, bottom: 16 },
+    { col: 36, top: 12, bottom: 20 },
+    { col: 84, top: 13, bottom: 20 },
+    { col: 90, top: 13, bottom: 20 },
+    { col: 118, top: 9, bottom: 15 },
+    { col: 122, top: 14, bottom: 20 },
+  ],
+  currents: [
+    // A river along the seabed that carries her east toward the air bell.
+    { from: 40, to: 60, top: 15, bottom: 20, push: 1.2 },
+    // The secret channel's current pours east out of its mouth: only a
+    // swimmer stroking west against it reaches the Golden Gear at its end.
+    {
+      from: SECRET.cap + 1,
+      to: SECRET.end,
+      top: SECRET.top + 1,
+      bottom: SECRET.bottom - 1,
+      push: 2,
+    },
+  ],
+  rows: Array.from({ length: 24 }, (_, row) => {
+    const line = Array.from({ length: KELP_COLS }, () => '.')
+    if (row >= 21) line.fill('#')
+    // The harbour shelf she starts on, and the far shore with the goal.
+    if (row >= 9) {
+      for (let col = 0; col <= 13; col++) line[col] = '#'
+      for (let col = 128; col < KELP_COLS; col++) line[col] = '#'
+    }
+    if (row === 8) {
+      line[2] = '@'
+      line[8] = '6'
+      for (const col of [4, 6, 11, 131, 133]) line[col] = 'o'
+      line[139] = 'G'
+    }
+    // Tokens trace the slalom: over rising stalks, under trailing ones.
+    if (row === 11) for (const col of [18, 20, 28, 36]) line[col] = 'o'
+    if (row === 18) for (const col of [24, 32]) line[col] = 'o'
+    if (row === 17) for (const col of [44, 48, 52, 56]) line[col] = 'o'
+    // The air bell: a dome of blocks over a dry pocket, entered through a
+    // hole in its floor. A spare oilskin waits by the checkpoint so a
+    // respawn here never begins in the sea without the Tidecoat.
+    if (row === BELL.roof || row === BELL.floor)
+      for (let col = BELL.left; col <= BELL.right; col++) line[col] = 'B'
+    if (row > BELL.roof && row < BELL.floor) {
+      line[BELL.left] = 'B'
+      line[BELL.right] = 'B'
+    }
+    if (row === BELL.floor) for (const col of BELL.hole) line[col] = '.'
+    if (row === BELL.floor - 1) {
+      line[71] = 'K'
+      line[74] = '6'
+    }
+    if (row === BELL.floor - 4) for (const col of [69, 70, 71]) line[col] = 'o'
+    // The secret channel: sealed above, below and at its west end.
+    if (row === SECRET.top || row === SECRET.bottom)
+      for (let col = SECRET.cap; col <= SECRET.end; col++) line[col] = 'B'
+    if (row > SECRET.top && row < SECRET.bottom) line[SECRET.cap] = 'B'
+    if (row === SECRET.bottom - 1) line[SECRET.cap + 2] = '*'
+    if (row === 16) for (const col of [100, 106, 112]) line[col] = 'o'
+    if (row === 13) line[121] = '+'
+    return line.join('')
+  }),
+}
+
+/** New Gen-2 courses that play at a map node whose id is also a Gen-1 code. */
+const NODE_COURSES: ReadonlyMap<string, StageDef> = new Map([
+  [SLUICEGATE_NODE_ID, SLUICEGATE_STEPS],
+  [KELPGLASS_NODE_ID, KELPGLASS_SHALLOWS],
+])
+
 export function optionalCourse(code: string | undefined): StageDef | undefined {
   if (code === DRIP_PARLOUR.code) return DRIP_PARLOUR
   if (code === RUSTBOLT_KEEP.code) return RUSTBOLT_KEEP
-  if (code === SLUICEGATE_STEPS.code) return SLUICEGATE_STEPS
+  for (const course of NODE_COURSES.values())
+    if (code === course.code) return course
   return chapelCourse(code)
 }
 
 export function optionalCourseAtNode(
   id: string | undefined,
 ): StageDef | undefined {
-  if (id === SLUICEGATE_NODE_ID) return SLUICEGATE_STEPS
-  return optionalCourse(id)
+  return (id && NODE_COURSES.get(id)) || optionalCourse(id)
+}
+
+/** The map node a node-bound course is played from, by its course code. */
+export function nodeOfCourse(code: string): string | undefined {
+  for (const [id, course] of NODE_COURSES) if (course.code === code) return id
+  return undefined
 }
 
 /** Every playable stage, in campaign order. */
@@ -1614,6 +1734,7 @@ export const GEAR_COURSE_CODES: readonly string[] = [
   DRIP_PARLOUR.code,
   RUSTBOLT_KEEP.code,
   SLUICEGATE_STEPS.code,
+  KELPGLASS_SHALLOWS.code,
 ]
 
 export function stageWorld(code: string): number {
@@ -1870,6 +1991,13 @@ export function parseStage(def: StageDef): Stage {
       if (ch === 'm' || ch === 'C') solid[row * cols + col] = SOLID_WATER
     }
   })
+  for (const kelp of def.glassKelp ?? [])
+    for (let row = kelp.top; row <= kelp.bottom; row++)
+      solid[row * cols + kelp.col] = SOLID_BLOCK
+  for (const sea of def.flooded ?? [])
+    for (let row = sea.top; row <= sea.bottom; row++)
+      for (let col = sea.from; col <= sea.to; col++)
+        if (!solid[row * cols + col]) solid[row * cols + col] = SOLID_WATER
   if (!start) throw new Error(`stage ${def.code}: no start`)
   const entries = pipeTops(def, 'D')
   const exits = pipeTops(def, 'E')

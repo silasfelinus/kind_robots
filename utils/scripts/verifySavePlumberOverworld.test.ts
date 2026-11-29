@@ -153,6 +153,7 @@ assert.equal(
       DRIP_PARLOUR.code,
       RUSTBOLT_KEEP.code,
       '1-4',
+      '2-2',
     ],
     gears: [...GEAR_COURSE_CODES],
     secrets: [...SECRET_EXITS_READY],

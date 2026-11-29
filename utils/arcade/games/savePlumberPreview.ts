@@ -726,6 +726,10 @@ export class PlumberRun implements ArcadeGameInstance {
   pearls = new Set<string>()
   wildwaterActive = false
   private piersSink = false
+  /** Underwater river currents that carry a Tidecoat swimmer. */
+  seaCurrents: NonNullable<StageDef['currents']> = []
+  /** Cells drawn as glass kelp rather than blocks. */
+  private kelpCells = new Set<number>()
   /** Floating Wharves' cross-current, live only where piers really sink. */
   private pierCurrent: {
     from: number
@@ -1469,6 +1473,15 @@ export class PlumberRun implements ArcadeGameInstance {
       })
     }
     this.autoScroll = def.autoScroll
+    this.seaCurrents = def.currents ?? []
+    this.kelpCells = new Set(
+      (def.glassKelp ?? []).flatMap((kelp) =>
+        Array.from(
+          { length: kelp.bottom - kelp.top + 1 },
+          (_, i) => (kelp.top + i) * stage.cols + kelp.col,
+        ),
+      ),
+    )
     this.solid = stage.solid.slice()
     this.wildwater =
       this.autopilot || this.demo || this.endless ? undefined : def.wildwater
@@ -2194,6 +2207,21 @@ export class PlumberRun implements ArcadeGameInstance {
     return this.riding?.kind === 'pier' || swimming ? current.push : 0
   }
 
+  /** The river current a swimmer's body is in at (x, y), in pixels per tick. */
+  seaCurrentAt(x: number, y: number): number {
+    const col = Math.floor(x / TILE)
+    const row = Math.floor(y / TILE)
+    for (const river of this.seaCurrents)
+      if (
+        col >= river.from &&
+        col <= river.to &&
+        row >= river.top &&
+        row <= river.bottom
+      )
+        return river.push
+    return 0
+  }
+
   private waterAt(y: number): boolean {
     return (
       this.solidAt(Math.floor(this.hero.x / TILE), Math.floor(y / TILE)) ===
@@ -2398,6 +2426,8 @@ export class PlumberRun implements ArcadeGameInstance {
       hero.vx = 0
       this.tideKick = 0
     }
+    const drift = this.seaCurrentAt(hero.x, hero.y + TALL / 2)
+    if (drift) this.heroMoveX(drift)
     const hit = this.heroMoveY(hero.vy)
     if (hit) {
       hero.vy = 0
@@ -7423,6 +7453,14 @@ export class PlumberRun implements ArcadeGameInstance {
             g.fillStyle = '#f3e4a2'
             if (col % 3 === 0) g.fillRect(x + 5, y + 1, 5, 2)
           }
+        } else if (s === SOLID_BLOCK && this.kelpCells.has(cell)) {
+          const sway = Math.sin(this.tick / 30 + row * 0.7 + col) * 2
+          g.fillStyle = 'rgba(64, 190, 150, 0.78)'
+          g.fillRect(x + 3 + sway, y, TILE - 6, TILE)
+          g.fillStyle = 'rgba(196, 255, 232, 0.7)'
+          g.fillRect(x + 5 + sway, y + 2, 2, TILE - 4)
+          g.fillStyle = 'rgba(40, 140, 110, 0.85)'
+          g.fillRect(x + (row % 2 ? 9 : 1) + sway, y + 6, 6, 4)
         } else if (s === SOLID_BLOCK) {
           g.fillStyle = block ?? ground ?? '#356b7b'
           g.fillRect(x, y, TILE, TILE)
@@ -7906,8 +7944,26 @@ export class PlumberRun implements ArcadeGameInstance {
     g.restore()
   }
 
+  /** Silt streaks drifting along each underwater river current. */
+  private renderSeaCurrents(g: CanvasRenderingContext2D) {
+    g.fillStyle = 'rgba(214, 244, 255, 0.55)'
+    for (const river of this.seaCurrents) {
+      const left = river.from * TILE
+      const span = (river.to - river.from + 1) * TILE
+      const height = river.bottom - river.top + 1
+      const streaks = Math.max(3, Math.round((span / TILE) * 0.6))
+      for (let k = 0; k < streaks; k++) {
+        const run = (k * 53 + this.tick * Math.abs(river.push)) % span
+        const x = river.push > 0 ? left + run : left + span - run
+        const row = river.top + (k % height)
+        g.fillRect(x, row * TILE + 4 + (k % 3) * 4, 6, 1)
+      }
+    }
+  }
+
   /** Foam streaks racing west across the wharf channel's surface. */
   private renderCurrent(g: CanvasRenderingContext2D) {
+    this.renderSeaCurrents(g)
     const current = this.pierCurrent
     if (!current) return
     const left = current.from * TILE

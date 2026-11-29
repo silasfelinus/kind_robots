@@ -23,8 +23,7 @@ import {
   CAMPAIGN,
   DRIP_PARLOUR,
   GEAR_COURSE_CODES,
-  SLUICEGATE_NODE_ID,
-  SLUICEGATE_STEPS,
+  nodeOfCourse,
   optionalCourse,
   optionalCourseAtNode,
 } from './savePlumberLevels'
@@ -294,7 +293,8 @@ export const startId = (world: number) => `w${world}-start`
 
 /** The node a Gen-1 stage is played from. */
 export function stageNode(code: string): MapNode | undefined {
-  if (code === SLUICEGATE_STEPS.code) return NODES.get(SLUICEGATE_NODE_ID)
+  const bound = nodeOfCourse(code)
+  if (bound) return NODES.get(bound)
   return (
     BY_STAGE.get(code) ?? (optionalCourse(code) ? NODES.get(code) : undefined)
   )

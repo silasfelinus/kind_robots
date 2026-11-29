@@ -73,6 +73,7 @@ import {
 } from '../cometAcademy/nightPatrols'
 import {
   SOCIAL_CAST,
+  SOCIAL_VIGNETTES,
   SOCIAL_DAYS,
   TRIAD_ARCS,
   compatibilityFor,
@@ -3896,7 +3897,9 @@ assert.equal(Object.keys(RETURN_VISITS).length, CITY_SITES.length)
         finishAcademy(
           { ...run, day: 30, phase: 'finale' },
           'protect',
-        ).scene.includes(`${names[person.id]} meets you after the alarms`),
+        ).scene.includes(
+          `${names[person.id]} ${SOCIAL_VIGNETTES[person.id]?.romanceFinale}`,
+        ),
       )
     } else {
       assert.equal(run.relationships?.romance, undefined)
@@ -4217,3 +4220,51 @@ assert.match(
   IDENTITY_VISUAL_SIGNATURES['alien-discipline'].anatomy,
   /round fluffy grey ears/i,
 )
+
+// Authored dialogue is complete for all legal relationship actions.
+const individualScenes = new Set<string>()
+for (const profile of SOCIAL_CAST) {
+  const vignette = SOCIAL_VIGNETTES[profile.id]!
+  for (const key of ['partner', 'release', 'partnerFinale'] as const) {
+    assert.ok(vignette[key], profile.id + ':' + key)
+  }
+  assert.equal(Boolean(vignette.sidekick), profile.sidekickEligible)
+  assert.equal(Boolean(vignette.sidekickFinale), profile.sidekickEligible)
+  assert.equal(Boolean(vignette.invite), profile.romanceable)
+  assert.equal(Boolean(vignette.date), profile.romanceable)
+  assert.equal(Boolean(vignette.romanceFinale), profile.romanceable)
+  for (const value of Object.values(vignette)) {
+    assert.ok(!individualScenes.has(value), value)
+    individualScenes.add(value)
+  }
+  const state = {
+    connections: { [profile.id]: { trust: 5, helped: true, romance: false } },
+    days: [],
+  }
+  const choices = socialChoices(state, profile.id, 10, { onRoster: true })
+  assert.equal(
+    choices.find((choice) => choice.id === 'partner')?.text,
+    vignette.partner,
+  )
+  assert.equal(
+    choices.find((choice) => choice.id === 'sidekick')?.text,
+    vignette.sidekick,
+  )
+  if (profile.romanceable) {
+    assert.ok(
+      choices
+        .find((choice) => choice.id === 'invite')
+        ?.text.startsWith(vignette.invite!),
+    )
+    const invited = applySocialChoice(state, profile.id, 10, 'invite', {
+      onRoster: true,
+    })!
+    assert.ok(!socialChoices(invited, profile.id, 10).length)
+    assert.equal(
+      socialChoices(invited, profile.id, 12).find(
+        (choice) => choice.id === 'date',
+      )?.text,
+      vignette.date,
+    )
+  }
+}

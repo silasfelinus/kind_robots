@@ -503,6 +503,209 @@ export const SOCIAL_CAST: SocialProfile[] = [
   },
 ]
 
+type SocialVignette = Partial<
+  Record<
+    | 'partner'
+    | 'sidekick'
+    | 'invite'
+    | 'date'
+    | 'release'
+    | 'partnerFinale'
+    | 'sidekickFinale'
+    | 'romanceFinale',
+    string
+  >
+>
+
+/** Individual scenes, independent of trust and consent rules. */
+export const SOCIAL_VIGNETTES: Readonly<
+  Partial<Record<StudentId, SocialVignette>>
+> = {
+  mina: {
+    partner:
+      'Mina hands you a spare ramp bracket. You draw two exit routes together; either partner can call a stop.',
+    sidekick:
+      'You agree that her rescue radio belongs to her, and she can decline any unsafe assignment.',
+    invite: 'She asks to meet at the rebuilt clinic after her next shift.',
+    date: 'At the reopened clinic ramp, Mina puts down her tools and asks whether you both want to date. You each say yes.',
+    release:
+      'Mina takes back her spare radio, thanks you for being clear, and returns to the clinic on her own terms.',
+    partnerFinale:
+      'checks every evacuation ramp before the last ambulance leaves.',
+    sidekickFinale:
+      'carries a spare bracket as your sidekick and chooses a safe route to the clinic.',
+    romanceFinale:
+      'shares a quiet meal beside the accessible ramp and asks what you both want to build next.',
+  },
+  sol: {
+    partner:
+      'Sol shares a transit schematic and agrees on a rule: passenger routes are never a surveillance list.',
+    release:
+      'Sol removes the shared patrol channel from his notebook and keeps his own research plans.',
+    partnerFinale:
+      "tracks the stranded shuttles and protects their passengers' records.",
+  },
+  imani: {
+    partner:
+      'Imani writes both names beside a listening-session schedule, leaving room for either of you to object.',
+    invite: 'She suggests tea after the next shelter meeting.',
+    date: 'Over tea, Imani asks what time you each need for your own work. You agree to date and to keep that time protected.',
+    release:
+      'Imani listens to your reasons, states her own, and closes the conversation without making either of you owe a favor.',
+    partnerFinale:
+      'lets shelter residents choose their own evacuation priorities.',
+    romanceFinale:
+      "asks you to reserve a quiet evening after the shelter's next meeting.",
+  },
+  ash: {
+    partner:
+      "Ash shares a weather map marked with the night crew's names. You agree to credit them every time you use it.",
+    sidekick:
+      'They offer a spare weather beacon on the condition that either of you can call off a mission.',
+    release:
+      'Ash takes the spare beacon back and asks you to keep thanking the maintenance workers.',
+    partnerFinale:
+      'relays the changing weather to the crews maintaining the safe routes.',
+    sidekickFinale:
+      "carries a weather beacon as your sidekick and follows the maintenance crew's warnings.",
+  },
+  nix: {
+    partner:
+      'Nix practices a two-tap portal signal with you and asks for a separate exit in case either partner needs to leave.',
+    sidekick:
+      'They place a spare transit token in your hand and agree that the two-tap signal is a request, never an order.',
+    invite:
+      'They suggest coming back to the gate tomorrow, then make a joke to fill the silence.',
+    date: 'On a different evening, Nix closes the little portal they have been fidgeting with and asks the question again. You both choose to date.',
+    release:
+      'Nix closes the shared portal route and keeps the transit token. You agree that neither of you has to apologize for changing your mind.',
+    partnerFinale:
+      'coordinates the rescue line through a pair of independently chosen portal exits.',
+    sidekickFinale:
+      'carries the agreed signal as your sidekick, opening a route they chose themselves.',
+    romanceFinale:
+      "meets you after the alarms at the gate and asks whether tomorrow's visit can be just for the two of you.",
+  },
+  kit: {
+    partner:
+      'Kit hands you a field kit and sets a rule: whoever needs medical care first gets it first.',
+    release:
+      'Kit reclaims her field kit and leaves the clinic seed-sharing agreement untouched.',
+    partnerFinale:
+      'organizes triage according to injury rather than allegiance.',
+  },
+  mara: {
+    partner:
+      'Mara marks the stops where anyone can leave on a route sheet. Both of you initial the safety agreement.',
+    invite: 'She proposes a walk along the tracks after the next shift.',
+    date: "Mara takes an evening off at last. You share dinner near the depot and agree to date without taking the crew's time for granted.",
+    release:
+      'Mara crosses your name off the shared shift sheet, then makes sure your independent transit pass still works.',
+    partnerFinale: 'coordinates the last safe shuttle with the union crew.',
+    romanceFinale:
+      'asks you to share a day off, with neither of you answering the depot radio unless you choose to.',
+  },
+  drift: {
+    partner:
+      'DRIFT-9 asks you to write the partnership in plain words: each of you is a person, and either may end it.',
+    sidekick:
+      "They offer a spare signal tag and ask you to say out loud that a sidekick is never someone else's property.",
+    invite: 'They ask whether a kite-flying outing could be a date.',
+    date: 'The kite finally flies. DRIFT-9 asks in precise words whether you want a relationship; you both explicitly agree.',
+    release:
+      'DRIFT-9 asks which commitments are ending, records your clear answer and keeps their own name, kite and future.',
+    partnerFinale:
+      'leads escapees toward the independent registry and safe accommodation.',
+    sidekickFinale:
+      'carries a signal tag bearing their chosen name as your sidekick and selects their own rescue route.',
+    romanceFinale:
+      'brings the paper kite to the roof and asks what the next shared outing should be.',
+  },
+  tessel: {
+    partner:
+      'Tessel opens a small weather aperture and marks a separate route home. You agree his patrol commitment never closes that route.',
+    invite:
+      'He suggests an evening on the skyport roof and asks you to understand that he may someday leave.',
+    date: 'Beneath the upward-falling rain beyond the aperture, Tessel asks whether you can date without promising either world forever. You both agree.',
+    release:
+      'Tessel folds the shared weather chart, thanks you for the time, and keeps his passage home open.',
+    partnerFinale:
+      "charts a corridor through the changing storm for both worlds' travelers.",
+    romanceFinale:
+      'meets you beneath the skyport weather aperture to discuss his own choice of home.',
+  },
+  jo: {
+    partner:
+      'Jo switches off the booth recorder before you agree on a field partnership with independent reporting and witness consent.',
+    sidekick:
+      'They offer a spare microphone with a mute switch; either person can refuse to broadcast or patrol.',
+    invite:
+      'Jo queues an unbroadcast song for a future evening together, and asks whether you would like to hear it as a date.',
+    date: "On a later night, the studio stays off air while you both agree to begin dating. The editorial desk remains Jo's own.",
+    release:
+      'Jo switches off the shared channel and asks what you want to keep private. Their independent reporting continues.',
+    partnerFinale:
+      "keeps independent rescue channels on air and protects witnesses' identities.",
+    sidekickFinale:
+      'carries a portable recorder as your sidekick and chooses which safe, consented broadcasts to make.',
+    romanceFinale:
+      'plays that private song after the final transmission and asks when you would like to meet again.',
+  },
+  lark: {
+    partner:
+      'Lark divides the medical kit into two bags and agrees that neither of you will abandon a patient for applause.',
+    invite:
+      'He offers breakfast after his next shift, if the city is quiet enough and you both still want to go.',
+    date: 'Over a late breakfast, Lark checks that you have eaten and asks whether you both want a relationship outside the hospital. You agree.',
+    release:
+      'Lark returns the spare kit, asks whether you need anything practical, and goes back to his own shift.',
+    partnerFinale:
+      'directs an independent triage line that treats people of every allegiance.',
+    romanceFinale:
+      'shares breakfast after his shift and asks how you both can protect time away from the hospital.',
+  },
+  vesna: {
+    partner:
+      "Vesna sets the council minutes on the desk and agrees that witness safety outranks either partner's political advantage.",
+    release:
+      'Vesna cancels the shared appointment and keeps the unaltered minutes in the public record.',
+    partnerFinale:
+      'places the original emergency-council minutes before the independent relief committee.',
+  },
+  bram: {
+    partner:
+      'Bram hands you a rigging checklist and gives every volunteer an equal veto over your shared safety plan.',
+    sidekick:
+      'He offers a spare stage headset and a route off the rig that either of you can take.',
+    release:
+      "Bram retrieves the shared headset, leaves the riggers' veto in place and returns to his own schedule.",
+    partnerFinale:
+      'coordinates the volunteer riggers as they clear the damaged ballroom.',
+    sidekickFinale:
+      'uses the spare stage headset as your sidekick to guide volunteers along a route he approves.',
+  },
+  femi: {
+    partner:
+      'Femi turns the recruitment camera toward an empty wall before agreeing to patrol with you on their terms.',
+    sidekick:
+      'They choose their own call sign and make you promise to ask before announcing their participation.',
+    release:
+      'Femi takes back their call sign from the shared roster announcement, leaving their choice of cape entirely their own.',
+    partnerFinale:
+      'guides stranded people through a route away from the publicity cameras.',
+    sidekickFinale:
+      'uses their own chosen call sign as your sidekick and decides whether to appear in the rescue footage.',
+  },
+  cyrus: {
+    partner:
+      'Cyrus offers a place on the closing-shift rota and asks you to show up even on nights with no dramatic rescue.',
+    release:
+      'Cyrus takes your name off the shared shift and leaves a hot meal on the counter, with no debt attached.',
+    partnerFinale:
+      'organizes food deliveries to the shelters that were left off the relief map.',
+  },
+}
+
 export const SOCIAL_DAYS = [
   2, 3, 4, 5, 6, 7, 9, 10, 12, 13, 14, 18, 19, 21, 22, 25, 27, 28,
 ] as const
@@ -577,6 +780,7 @@ export function socialChoices(
     return []
   const profile = socialProfile(id)
   if (!profile) return []
+  const vignette = SOCIAL_VIGNETTES[id]
   if (opts.injured)
     return [
       {
@@ -611,6 +815,7 @@ export function socialChoices(
       id: 'partner',
       label: 'Ask to become field partners',
       text:
+        vignette?.partner ??
         profile.duty + ' They agree to a field partnership they can later end.',
     })
   if (
@@ -624,8 +829,9 @@ export function socialChoices(
       id: 'sidekick',
       label: 'Negotiate a sidekick arrangement',
       text:
+        vignette?.sidekick ??
         profile.duty +
-        ' Neither person gives up the right to refuse a dangerous mission.',
+          ' Neither person gives up the right to refuse a dangerous mission.',
     })
   const chemistry = compatibilityFor(id, opts)
   const boundaryOkay = chemistry.chemistry !== 'closed'
@@ -642,7 +848,7 @@ export function socialChoices(
       id: 'invite',
       label: 'Ask about dating, without pressure',
       text:
-        profile.privateMoment +
+        (vignette?.invite ?? profile.privateMoment) +
         (chemistry.chemistry === 'kindred' ? ` ${chemistry.reason}` : '') +
         ' They agree to explore the idea, but neither person promises a relationship yet.',
     })
@@ -659,8 +865,9 @@ export function socialChoices(
       id: 'date',
       label: 'Go on a date and ask for mutual commitment',
       text:
+        vignette?.date ??
         profile.privateMoment +
-        ' After a second conversation on a different day, you both freely agree to begin a relationship.',
+          ' After a second conversation on a different day, you both freely agree to begin a relationship.',
     })
   if (
     state.partner === id ||
@@ -672,7 +879,9 @@ export function socialChoices(
     choices.push({
       id: 'release',
       label: 'Respectfully step away from a commitment',
-      text: 'You talk honestly about ending or changing the arrangement. Neither person is punished for withdrawing consent; they retain their own independent life.',
+      text:
+        vignette?.release ??
+        'You talk honestly about ending or changing the arrangement. Neither person is punished for withdrawing consent; they retain their own independent life.',
     })
   return choices
 }
@@ -1291,11 +1500,11 @@ export function socialFinaleText(
   const messages = []
   if (state.partner && state.partner !== separated)
     messages.push(
-      `${names[state.partner]} coordinates the rescue line as your chosen field partner.`,
+      `${names[state.partner]} ${SOCIAL_VIGNETTES[state.partner]?.partnerFinale ?? 'coordinates the rescue line as your chosen field partner.'}`,
     )
   if (state.sidekick && state.sidekick !== separated)
     messages.push(
-      `${names[state.sidekick]} carries the agreed signal as your sidekick, choosing their own route through the disaster.`,
+      `${names[state.sidekick]} ${SOCIAL_VIGNETTES[state.sidekick]?.sidekickFinale ?? 'carries the agreed signal as your sidekick, choosing their own route through the disaster.'}`,
     )
   const triad = TRIAD_ARCS.map((arc) => ({
     arc,
@@ -1323,7 +1532,7 @@ export function socialFinaleText(
     )
   } else if (state.romance && state.romance !== separated)
     messages.push(
-      `${names[state.romance]} meets you after the alarms, and you both decide what the relationship should become next.`,
+      `${names[state.romance]} ${SOCIAL_VIGNETTES[state.romance]?.romanceFinale ?? 'meets you after the alarms, and you both decide what the relationship should become next.'}`,
     )
   if (
     separated &&

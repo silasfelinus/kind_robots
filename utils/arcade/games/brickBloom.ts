@@ -113,7 +113,13 @@ import {
   ventSide,
 } from '../brickBloom/houses'
 import type { TourPos } from '../brickBloom/houses'
-import { COLS, ROWS, parseWall, wallFor } from '../brickBloom/walls'
+import {
+  COLS,
+  ROWS,
+  greenhouseWall,
+  parseWall,
+  wallFor,
+} from '../brickBloom/walls'
 import type { CrateKind } from '../brickBloom/walls'
 import {
   BOSS_SPECS,
@@ -1000,6 +1006,7 @@ class BrickBloom implements ArcadeGameInstance {
   private tourMenu = false
   private tourCursor = 0
   private duel: PollenDuel | null = null
+  private greenhouse = false
   /** Stages the tour took, so the classic walls start from their first after it. */
   private tourStages = 0
   /** Where the last crate cracked: that side of the screen picks the vent. */
@@ -1086,7 +1093,7 @@ class BrickBloom implements ArcadeGameInstance {
         this.tourMenu = true
     }
     this.startStage(1)
-    if (options.selectScreen && this.seats === 2) this.tourMenu = true
+    if (options.selectScreen && !this.demo) this.tourMenu = true
     if (!this.offer && options.selectScreen && !this.demo && !this.tourMenu)
       this.card = this.newCard('house')
   }
@@ -1097,7 +1104,7 @@ class BrickBloom implements ArcadeGameInstance {
   }
 
   get scoreBoard(): string | null | undefined {
-    return this.duel ? null : undefined
+    return this.greenhouse && this.seats === 1 ? undefined : null
   }
 
   get touchActions(): Readonly<Partial<Record<'a' | 'b', string>>> {
@@ -1195,12 +1202,13 @@ class BrickBloom implements ArcadeGameInstance {
   }
 
   private keepSave(house: number, stage: number) {
-    if (this.demo) return
+    if (this.demo || this.greenhouse) return
     this.save = this.snapshot(house, stage)
   }
 
   /** Continue a saved tour: back at the Potting Bench before its glasshouse. */
   private resumeFrom(s: BloomSave) {
+    this.greenhouse = false
     this.secondBloom = s.secondBloom === true
     if (s.secret)
       this.tour = {
@@ -1232,20 +1240,52 @@ class BrickBloom implements ArcadeGameInstance {
   }
 
   private get tourChoices(): Array<
-    'tour' | 'second' | 'secret' | 'continue' | 'duel'
+    'tour' | 'second' | 'secret' | 'continue' | 'duel' | 'greenhouse'
   > {
-    const choices: Array<'tour' | 'second' | 'secret' | 'continue' | 'duel'> = [
-      'tour',
-    ]
-    if (this.seats === 2 && this.offer) choices.unshift('continue')
+    const choices: Array<
+      'tour' | 'second' | 'secret' | 'continue' | 'duel' | 'greenhouse'
+    > = ['tour']
+    if (this.offer) choices.unshift('continue')
     if (this.champion) choices.push('second')
     if (hasAllGoldenSeeds([...this.golden])) choices.push('secret')
+    choices.push('greenhouse')
     if (this.seats === 2) choices.push('duel')
     return choices
   }
 
+  private startGreenhouse() {
+    this.greenhouse = true
+    this.duel = null
+    this.tour = null
+    this.offer = null
+    this.credits = null
+    this.tourMenu = false
+    this.card = null
+    this.bench = null
+    this.secondBloom = false
+    this.richWall = false
+    this.tourStages = 0
+    this.score = 0
+    this.lives = START_LIVES
+    this.extraIndex = 0
+    this.purse = 0
+    this.roomy = false
+    this.kit = emptyKit()
+    this.kitHouse = -1
+    this.bed = newBed()
+    this.bestChain = 0
+    this.clear = 0
+    this.lost = 0
+    this.over = false
+    this.paddleX = this.seats === 2 ? W / 4 : W / 2
+    this.partnerX = (W * 3) / 4
+    this.startStage(1)
+    this.sound.play('start')
+  }
+
   private startDuel() {
     if (this.seats !== 2) return
+    this.greenhouse = false
     this.tourMenu = false
     this.card = null
     this.duel = createDuel()
@@ -1255,6 +1295,7 @@ class BrickBloom implements ArcadeGameInstance {
   private startTour(second: boolean, secret = false) {
     if (second && !this.champion) return
     if (secret && !hasAllGoldenSeeds([...this.golden])) return
+    this.greenhouse = false
     this.duel = null
     this.offer = null
     this.secondBloom = second
@@ -1287,6 +1328,7 @@ class BrickBloom implements ArcadeGameInstance {
 
   private updateTourMenu(input: InputFrame) {
     const choices = this.tourChoices
+    if (input.pressed.b && this.offer) return this.startTour(false)
     if (input.pressed.up)
       this.tourCursor = (this.tourCursor + choices.length - 1) % choices.length
     if (input.pressed.down)
@@ -1294,6 +1336,7 @@ class BrickBloom implements ArcadeGameInstance {
     if (input.pressed.a || input.pressed.start) {
       const choice = choices[this.tourCursor]
       if (choice === 'duel') return this.startDuel()
+      if (choice === 'greenhouse') return this.startGreenhouse()
       if (choice === 'continue' && this.offer) {
         this.tourMenu = false
         const save = this.offer
@@ -1314,7 +1357,9 @@ class BrickBloom implements ArcadeGameInstance {
     const house = this.tour ? houseAt(this.tour.house) : undefined
     const vented =
       house && this.tour ? houseWall(house, this.tour.wall) : undefined
-    const baseWall = vented ?? wallFor(stage - this.tourStages)
+    const baseWall = this.greenhouse
+      ? greenhouseWall(stage, this.rng)
+      : (vented ?? wallFor(stage - this.tourStages))
     const mirrored = this.secondBloom || this.houseNow === CONSERVATORY_INDEX
     const wall = mirrored ? mirrorWall(baseWall) : baseWall
     for (const cell of parseWall(wall, vented ? HOUSE_LEGEND : undefined)) {
@@ -1337,9 +1382,10 @@ class BrickBloom implements ArcadeGameInstance {
       })
     }
     // Glasshouse walls are authored: no random bolts on top of them.
-    const bolts = vented
-      ? 0
-      : Math.max(0, Math.round(levelCurve(stage, BLOOM_CURVES.bolts)))
+    const bolts =
+      vented || this.greenhouse
+        ? 0
+        : Math.max(0, Math.round(levelCurve(stage, BLOOM_CURVES.bolts)))
     for (let i = 0; i < bolts && this.bricks.length > 12; i++) {
       const pick = this.bricks[Math.floor(this.rng() * this.bricks.length)]!
       // Keep the top row breakable, so no wall is sealed shut.
@@ -1406,7 +1452,11 @@ class BrickBloom implements ArcadeGameInstance {
     this.serve()
     this.banner = vented
       ? { text: vented.name.toUpperCase(), sub: house!.name, ticks: 90 }
-      : { text: `STAGE ${stage}`, sub: 'BLOOM EVERY CRATE', ticks: 90 }
+      : {
+          text: this.greenhouse ? `GREENHOUSE ${stage}` : `STAGE ${stage}`,
+          sub: 'BLOOM EVERY CRATE',
+          ticks: 90,
+        }
   }
 
   /** What every wall and boss starts without: seeds, falling things and the chain. */
@@ -1677,7 +1727,7 @@ class BrickBloom implements ArcadeGameInstance {
           this.over = true
           this.banner = { text: 'GAME OVER', ticks: 9999 }
           // A continue keeps the glasshouse, never the score.
-          if (this.save && resumable(this.save))
+          if (!this.greenhouse && this.save && resumable(this.save))
             this.save = { ...this.save, continued: true }
         } else this.serve()
       }
@@ -4034,11 +4084,15 @@ class BrickBloom implements ArcadeGameInstance {
       secret: 'MOONFLOWER CONSERVATORY',
       continue: 'CONTINUE GRAND TOUR',
       duel: 'POLLEN DUEL - TWO PLAYERS',
+      greenhouse:
+        this.seats === 1
+          ? 'ENDLESS GREENHOUSE - RANKED'
+          : 'ENDLESS GREENHOUSE - CO-OP',
     }
     this.tourChoices.forEach((choice, i) =>
       line(
         (this.tourCursor === i ? '> ' : '') + labels[choice],
-        100 + i * 23,
+        95 + i * 20,
         this.tourCursor === i ? '#ffffff' : RAMPS.teal[3],
       ),
     )
@@ -4501,11 +4555,17 @@ class BrickBloom implements ArcadeGameInstance {
       color: RAMPS.pink[3],
       shadow: INK,
     })
-    drawText(g, `STAGE ${this.level}`, W - 7, 11, {
-      align: 'right',
-      color: RAMPS.teal[3],
-      shadow: INK,
-    })
+    drawText(
+      g,
+      `${this.greenhouse ? 'WALL' : 'STAGE'} ${this.level}`,
+      W - 7,
+      11,
+      {
+        align: 'right',
+        color: RAMPS.teal[3],
+        shadow: INK,
+      },
+    )
     // Spare paddles, then the seeds still working and how long each has left.
     const spares = Math.max(0, Math.min(this.lives - 1, 5))
     const powers: [Seed, number][] = []

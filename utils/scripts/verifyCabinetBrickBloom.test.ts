@@ -48,6 +48,7 @@ import {
   LEGEND,
   ROWS,
   WALLS,
+  greenhouseWall,
   parseWall,
   wallFor,
   wallProblems,
@@ -1115,4 +1116,70 @@ console.log(
   assert.equal(probe.menuOpen, false)
   assert.equal(probe.save, saved)
   assert.equal(probe.score, 0)
+}
+
+// Endless Greenhouse has deterministic, structurally sound stitched walls.
+{
+  const sequence = (seed: number) => {
+    const rng = mulberry32(seed)
+    return Array.from({ length: 100 }, (_, i) => greenhouseWall(i + 1, rng))
+  }
+  const walls = sequence(83)
+  assert.deepEqual(walls, sequence(83))
+  assert.notDeepEqual(walls, sequence(84))
+  for (const wall of walls) assert.deepEqual(wallProblems(wall), [])
+  assert.ok(new Set(walls.map((w) => w.rows.join(''))).size > 40)
+  type GreenhouseProbe = Inner & {
+    greenhouse: boolean
+    tour: unknown
+    scoreBoard?: string | null
+    save: unknown
+    tourChoices: string[]
+    startGreenhouse(): void
+    afterClear(): void
+  }
+  const resume = {
+    v: 1,
+    house: 0,
+    stage: 1,
+    score: 4200,
+    lives: 2,
+    petals: 0,
+    wide: false,
+    kit: {},
+    golden: [],
+    continued: false,
+  }
+  const game = brickBloom.create({
+    rng: mulberry32(9),
+    sound: { play: () => {} },
+    demo: false,
+    hiScore: 0,
+    selectScreen: true,
+    resume,
+  }) as unknown as GreenhouseProbe
+  assert.ok(game.tourChoices.includes('greenhouse'))
+  const saved = game.save
+  game.startGreenhouse()
+  assert.equal(game.greenhouse, true)
+  assert.equal(game.tour, null)
+  assert.equal(game.scoreBoard, undefined)
+  assert.equal(game.score, 0)
+  game.afterClear()
+  assert.equal(game.level, 2)
+  assert.deepEqual(game.save, saved)
+  const coop = brickBloom.create({
+    rng: mulberry32(9),
+    sound: { play: () => {} },
+    demo: false,
+    hiScore: 0,
+    players: 2,
+    selectScreen: true,
+  }) as unknown as GreenhouseProbe
+  coop.startGreenhouse()
+  assert.equal(
+    coop.scoreBoard,
+    null,
+    'co-op does not compete on the solo board',
+  )
 }

@@ -1678,7 +1678,8 @@ export function selectMissionApproach(
     run.flowVersion !== 3 ||
     run.playerCaseId !== caseId ||
     !expandedMissionFor(caseId) ||
-    !['rescue', 'investigate'].includes(approach)
+    !['rescue', 'investigate', 'coordinate'].includes(approach) ||
+    (approach === 'coordinate' && run.day < 4)
   )
     return run
   return { ...run, missionApproach: approach }
@@ -1705,7 +1706,7 @@ export function assignPlayerCase(run: AcademyRun, caseId: string): AcademyRun {
 export function chooseNovelNight(
   run: AcademyRun,
   caseId: string,
-  choice: 'rescue' | 'investigate' | 'split' | 'concentrate',
+  choice: MissionApproach | 'split' | 'concentrate',
 ): AcademyRun {
   if (
     run.flowVersion !== 3 ||
@@ -1728,8 +1729,14 @@ export function chooseNovelNight(
               : 'You and your new friend face this crisis together. The other neighborhood will bear the cost of your full attention.',
         }
   }
-  if (choice !== 'rescue' && choice !== 'investigate') return run
-  if (choice === 'investigate' && !expandedMissionFor(caseId)) return run
+  if (
+    choice !== 'rescue' &&
+    choice !== 'investigate' &&
+    choice !== 'coordinate'
+  )
+    return run
+  if (choice !== 'rescue' && !expandedMissionFor(caseId)) return run
+  if (choice === 'coordinate' && run.day < 4) return run
   const cases = incidentsFor(run)
   // Recovering followers will not take a call alone, so healthy contacts fill
   // the solo calls first; the stable sort leaves every other night unchanged.
@@ -1744,12 +1751,17 @@ export function chooseNovelNight(
     // Contacts volunteer for the remaining emergencies rather than vanishing
     // just because the player chose the visual-novel interface.
     const others = cases.filter((incident) => incident.id !== caseId)
+    // Coordination reserves a partner before staffing the other calls.
+    const offset = choice === 'coordinate' && available.length ? 1 : 0
+    if (offset) assignments.push({ caseId, students: [available[0]!] })
     for (const [index, incident] of others.entries()) {
-      const friend = available[index]
+      const friend = available[index + offset]
       if (friend) assignments.push({ caseId: incident.id, students: [friend] })
     }
-    const leadSupport = available[others.length]
-    if (leadSupport) assignments.push({ caseId, students: [leadSupport] })
+    if (!offset) {
+      const leadSupport = available[others.length]
+      if (leadSupport) assignments.push({ caseId, students: [leadSupport] })
+    }
   }
   const incident = cases.find((entry) => entry.id === caseId)!
   return {
@@ -1761,7 +1773,9 @@ export function chooseNovelNight(
     scene:
       choice === 'investigate'
         ? `You follow the evidence behind ${incident.title}. The immediate rescue is more dangerous, but a secret may survive.`
-        : `You put people first at ${incident.title}. There may be clues you will not recover tonight.`,
+        : choice === 'coordinate'
+          ? `You organize a joint response at ${incident.title}. Backup goes to your call first; the other streets may have fewer responders.`
+          : `You put people first at ${incident.title}. There may be clues you will not recover tonight.`,
   }
 }
 
@@ -1902,7 +1916,11 @@ export function dispatchModifier(
     expandedMissionFor(incident.id)
       ? run.missionApproach === 'investigate'
         ? -1
-        : 1
+        : run.missionApproach === 'coordinate'
+          ? students.length > 0
+            ? 2
+            : -1
+          : 1
       : 0) +
     (missionSecretFor(run, incident.id) ? 2 : 0) +
     (run.flowVersion === 3 ? storyLaterModifier(run, incident) : 0) +
@@ -2299,7 +2317,13 @@ export function resolveDispatch(run: AcademyRun): AcademyRun {
           ? succeeded
             ? ' You accepted greater danger to preserve testimony. The evidence enters your casebook, and may change a later mission in this district.'
             : ' Your investigation was overtaken by the emergency. No usable evidence survived.'
-          : ' You prioritized the immediate rescue, but the underlying investigation remains open.'
+          : approach === 'coordinate'
+            ? assignment.students.length
+              ? succeeded
+                ? ' You coordinated with your backup team. The joint response helped resolve the immediate emergency; no new investigation evidence was collected.'
+                : ' The joint response could not overcome the emergency. Your backup team regroups; no new investigation evidence was collected.'
+              : ' You attempted a coordinated response without backup. The missing teammate left gaps in the plan.'
+            : ' You prioritized the immediate rescue, but the underlying investigation remains open.'
         : ''
     const powerCallback = playerPowerCallback(run, incident.id)
     const resolvedText = [
@@ -3161,9 +3185,10 @@ export function restoreAcademy(raw: unknown): AcademyRun | null {
     (data.missionApproach !== undefined &&
       data.missionApproach !== null &&
       (data.flowVersion !== 3 ||
-        !['rescue', 'investigate'].includes(data.missionApproach) ||
-        (data.missionApproach === 'investigate' &&
-          (!data.playerCaseId || !expandedMissionFor(data.playerCaseId))))) ||
+        !['rescue', 'investigate', 'coordinate'].includes(data.missionApproach) ||
+        (data.missionApproach !== 'rescue' &&
+          (!data.playerCaseId || !expandedMissionFor(data.playerCaseId))) ||
+        (data.missionApproach === 'coordinate' && data.day < 4))) ||
     (data.caseHistory !== undefined &&
       (data.flowVersion !== 3 ||
         !validCaseHistory(

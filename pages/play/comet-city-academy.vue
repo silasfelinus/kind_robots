@@ -621,6 +621,18 @@
                     >
                       Follow the clues · risk the rescue
                     </button>
+                    <button
+                      v-if="run.day >= 4 && expandedMissionFor(incident.id)"
+                      type="button"
+                      data-testid="academy-novel-choice-coordinate"
+                      :aria-pressed="
+                        run.playerCaseId === incident.id &&
+                        run.missionApproach === 'coordinate'
+                      "
+                      @click="store.novelNight(incident.id, 'coordinate')"
+                    >
+                      Coordinate backup · prioritize this call
+                    </button>
                   </template>
                 </article>
               </div>
@@ -1009,7 +1021,8 @@
                     <p>
                       Saving lives first offers better odds. Investigating the
                       cause is riskier but can uncover evidence for a later case
-                      in this neighborhood.
+                      in this neighborhood. Coordinating adds +2 with backup,
+                      but costs an odds point without a teammate.
                     </p>
                     <div class="cca-mission-tactics-grid">
                       <button
@@ -1042,6 +1055,20 @@
                         {{
                           expandedMissionFor(incident.id)?.tactics.investigate
                         }}
+                      </button>
+                      <button
+                        v-if="run.day >= 4"
+                        type="button"
+                        class="cca-choice"
+                        :aria-pressed="run.missionApproach === 'coordinate'"
+                        :class="{
+                          active: run.missionApproach === 'coordinate',
+                        }"
+                        data-testid="academy-mission-coordinate"
+                        @click="store.missionTactic(incident.id, 'coordinate')"
+                      >
+                        <strong>COORDINATE BACKUP</strong>
+                        +2 with a teammate, −1 alone. No new casebook evidence.
                       </button>
                     </div>
                     <small

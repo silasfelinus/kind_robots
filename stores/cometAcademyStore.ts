@@ -397,7 +397,7 @@ export const useCometAcademyStore = defineStore('cometAcademy', () => {
 
   function novelNight(
     caseId: string,
-    choice: 'rescue' | 'investigate' | 'split' | 'concentrate',
+    choice: MissionApproach | 'split' | 'concentrate',
   ) {
     if (!run.value) return
     run.value = chooseNovelNight(run.value, caseId, choice)

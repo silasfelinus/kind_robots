@@ -1,14 +1,14 @@
 import type { Incident, PowerId, Grade } from './rules'
 import { FINAL_NIGHT_MISSIONS } from './finalNightCases'
 
-export type MissionApproach = 'rescue' | 'investigate'
+export type MissionApproach = 'rescue' | 'investigate' | 'coordinate'
 export type ExpandedMission = {
   incident: Incident
   thread: 'academy' | 'transit' | 'harbor' | 'civic'
   briefing: string
   refused: string
   consequences: Record<Grade, string>
-  tactics: Record<MissionApproach, string>
+  tactics: Record<Exclude<MissionApproach, 'coordinate'>, string>
   secret: string
 }
 

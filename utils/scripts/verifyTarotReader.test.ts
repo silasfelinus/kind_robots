@@ -547,7 +547,11 @@ for (const entry of ORACLE_READER_LIST.filter((r) => r.id !== 'kind')) {
 {
   const ages = Object.values(SUPERKATE_AGES)
   assert.equal(ages.length, 78)
-  assert.equal(new Set(ages).size, 78, 'every SuperKate card is a different age')
+  assert.equal(
+    new Set(ages).size,
+    78,
+    'every SuperKate card is a different age',
+  )
   assert.ok(SUPERKATE_AGES['major-00']! < SUPERKATE_AGES['major-21']!)
   for (const card of seedTarotCards('superkate')) {
     const age = SUPERKATE_AGES[card.key]!

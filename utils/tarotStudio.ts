@@ -310,7 +310,9 @@ export const SUPERKATE_AGES: Record<string, number> = (() => {
     ages[key] = age
   }
   const majors = TAROT_CATALOG.filter((card) => card.arcana === 'major')
-  majors.forEach((card, i) => claim(card.key, 4 + (i * 80) / (majors.length - 1)))
+  majors.forEach((card, i) =>
+    claim(card.key, 4 + (i * 80) / (majors.length - 1)),
+  )
   const minors = TAROT_CATALOG.filter((card) => card.arcana === 'minor')
   for (const card of minors) {
     const suit = Math.floor((card.ordinal - 22) / 14)

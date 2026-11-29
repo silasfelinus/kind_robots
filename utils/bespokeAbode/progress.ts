@@ -61,6 +61,12 @@ export interface AbodeStats {
   rooms: number
 }
 
+export interface AbodeStreak {
+  count: number
+  best: number
+  last: string
+}
+
 export interface AbodeProgress {
   coins: number
   earned: number
@@ -74,9 +80,13 @@ export interface AbodeProgress {
   daily: QuestProgress[]
   week: string
   weekly: QuestProgress[]
+  streak: AbodeStreak
 }
 
 export const STARTING_COINS = 120
+/** Coins added to the first daily quest claimed each day, per streak day. */
+export const STREAK_STEP = 10
+export const STREAK_CAP = 7
 export const STARTER_BONUS = 150
 export const MAX_ROOMS = 4
 
@@ -336,7 +346,38 @@ export function emptyProgress(now = new Date()): AbodeProgress {
       progress: 0,
       claimed: false,
     })),
+    streak: { count: 0, best: 0, last: '' },
   }
+}
+
+function previousDay(day: string): string {
+  const [year, month, date] = day.split('-').map(Number)
+  if (!year || !month || !date) return ''
+  return dayKey(new Date(year, month - 1, date - 1))
+}
+
+/** The streak as it stands today: a missed day shows as broken before the next claim. */
+export function liveStreak(progress: AbodeProgress, now = new Date()): number {
+  const today = dayKey(now)
+  const { count, last } = progress.streak
+  return last === today || last === previousDay(today) ? count : 0
+}
+
+/**
+ * Record a daily-quest claim on the streak. The first claim of a day extends
+ * the streak (or restarts it after a missed day) and returns the bonus coins.
+ */
+export function extendStreak(
+  progress: AbodeProgress,
+  now = new Date(),
+): number {
+  const today = dayKey(now)
+  const streak = progress.streak
+  if (streak.last === today) return 0
+  streak.count = streak.last === previousDay(today) ? streak.count + 1 : 1
+  streak.last = today
+  streak.best = Math.max(streak.best, streak.count)
+  return STREAK_STEP * Math.min(streak.count, STREAK_CAP)
 }
 
 export function refreshQuests(progress: AbodeProgress, now = new Date()) {
@@ -408,11 +449,12 @@ export function claimQuest(
   const state = progress[period].find((entry) => entry.id === id)
   if (!def || !state || state.claimed || state.progress < def.target) return 0
   state.claimed = true
-  progress.coins += def.reward
-  progress.earned += def.reward
+  const bonus = period === 'daily' ? extendStreak(progress) : 0
+  progress.coins += def.reward + bonus
+  progress.earned += def.reward + bonus
   if (period === 'daily') progress.stats.dailyDone++
   else progress.stats.weeklyDone++
-  return def.reward
+  return def.reward + bonus
 }
 
 export interface ShopEntry {

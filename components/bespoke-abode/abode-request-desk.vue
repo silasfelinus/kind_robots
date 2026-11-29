@@ -17,7 +17,7 @@
             :class="{ active: form.kind === option.key }"
             @click="form.kind = option.key"
           >
-            <span class="kind-emoji">{{ option.emoji }}</span>
+            <abode-icon :name="option.icon" class="kind-emoji" />
             <strong>{{ option.title }}</strong>
             <small>{{ option.hint }}</small>
           </button>
@@ -126,28 +126,28 @@ const abode = useBespokeAbodeStore()
 const KINDS = [
   {
     key: 'item',
-    emoji: '🛋️',
+    icon: 'item',
     title: 'New item',
     hint: 'A piece to decorate with',
     example: 'A rainbow salon chair with a chrome base',
   },
   {
     key: 'feature',
-    emoji: '✨',
+    icon: 'feature',
     title: 'Feature',
     hint: 'Something the game should do',
     example: 'Let me hang string lights between two walls',
   },
   {
     key: 'theme',
-    emoji: '🎨',
+    icon: 'theme',
     title: 'Room style',
     hint: 'A whole new style set',
     example: 'A rainbow hair salon style',
   },
   {
     key: 'bug',
-    emoji: '🐞',
+    icon: 'bug',
     title: 'Fix',
     hint: 'Something is wrong',
     example: 'The lamp floats above the table',
@@ -190,7 +190,7 @@ onMounted(() => {
 }
 .desk-note {
   margin: 0;
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--abode-text, 1));
   opacity: 0.75;
 }
 .desk-form {
@@ -212,23 +212,23 @@ onMounted(() => {
   border: 1px solid rgba(255, 255, 255, 0.1);
   color: inherit;
   text-align: left;
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--abode-text, 1));
 }
 .kind.active {
   border-color: #ff8fc8;
   background: rgba(255, 143, 200, 0.15);
 }
 .kind-emoji {
-  font-size: 1.3rem;
+  font-size: calc(1.3rem * var(--abode-text, 1));
 }
 .kind small {
   opacity: 0.7;
-  font-size: 0.68rem;
+  font-size: calc(0.68rem * var(--abode-text, 1));
 }
 .field {
   display: grid;
   gap: 0.25rem;
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--abode-text, 1));
 }
 .field input,
 .field textarea,
@@ -239,7 +239,7 @@ onMounted(() => {
   border: 1px solid rgba(255, 255, 255, 0.14);
   color: inherit;
   font: inherit;
-  font-size: 0.85rem;
+  font-size: calc(0.85rem * var(--abode-text, 1));
 }
 .field select option {
   color: #1d1028;
@@ -266,7 +266,7 @@ onMounted(() => {
   opacity: 0.5;
 }
 .desk-message {
-  font-size: 0.78rem;
+  font-size: calc(0.78rem * var(--abode-text, 1));
 }
 .desk-list h4 {
   margin: 0 0 0.4rem;
@@ -281,7 +281,7 @@ onMounted(() => {
   margin-bottom: 0.35rem;
   border-radius: 0.8rem;
   background: rgba(255, 255, 255, 0.05);
-  font-size: 0.78rem;
+  font-size: calc(0.78rem * var(--abode-text, 1));
 }
 .request small {
   grid-column: 2 / -1;
@@ -291,14 +291,14 @@ onMounted(() => {
   padding: 0 0.4rem;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.12);
-  font-size: 0.62rem;
+  font-size: calc(0.62rem * var(--abode-text, 1));
   text-transform: uppercase;
 }
 .request-status {
   padding: 0.05rem 0.5rem;
   border-radius: 999px;
   background: rgba(255, 209, 102, 0.2);
-  font-size: 0.68rem;
+  font-size: calc(0.68rem * var(--abode-text, 1));
 }
 .request-status[data-status='on roadmap'] {
   background: rgba(127, 183, 255, 0.25);

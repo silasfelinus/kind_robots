@@ -29,6 +29,7 @@
 import { useBespokeAbodeStore } from '@/stores/bespokeAbodeStore'
 import { ABODE_ITEM_MAP } from '~/utils/bespokeAbode/catalog'
 import type { AbodeRoom } from '~/utils/bespokeAbode/save'
+import type { Facing } from '~/utils/bespokeAbode/iso'
 import {
   drawRoom,
   fitView,
@@ -41,7 +42,11 @@ import {
   type AbodeView,
 } from '~/utils/bespokeAbode/render'
 
-const props = defineProps<{ room: AbodeRoom; interactive?: boolean }>()
+const props = defineProps<{
+  room: AbodeRoom
+  interactive?: boolean
+  still?: boolean
+}>()
 
 const abode = useBespokeAbodeStore()
 const host = ref<HTMLDivElement | null>(null)
@@ -51,7 +56,7 @@ const flash = ref(false)
 const drag = ref<{
   uid: string
   item: string
-  facing: 0 | 1
+  facing: Facing
   offsetX: number
   offsetY: number
   startX: number
@@ -61,6 +66,7 @@ const drag = ref<{
 
 let view: AbodeView = { scale: 1, offsetX: 0, offsetY: 0 }
 let frameId = 0
+let startedAt = 0
 let observer: ResizeObserver | null = null
 let cssWidth = 0
 let cssHeight = 0
@@ -83,7 +89,7 @@ function resize() {
 
 function ghostFor(
   item: string,
-  facing: 0 | 1,
+  facing: Facing,
   ignore: string | null,
   offsetX = 0,
   offsetY = 0,
@@ -155,6 +161,7 @@ function render(ctx: CanvasRenderingContext2D, time: number, clean = false) {
     reducedMotion: abode.settings.reducedMotion,
     dragging: clean ? null : draggingUid,
     colorSafe: abode.settings.colorSafe,
+    pulse: props.interactive && !clean ? abode.pulse : null,
   })
 }
 
@@ -167,9 +174,11 @@ function draw(time: number) {
     ctx.clearRect(0, 0, cssWidth, cssHeight)
     const padding = props.interactive ? 0.04 : 0.06
     view = fitView(cssWidth, cssHeight, props.room, padding)
-    render(ctx, time)
+    render(ctx, props.still ? 0 : time)
   }
-  frameId = requestAnimationFrame(draw)
+  if (!startedAt) startedAt = time
+  if (!props.still || time - startedAt < 2500)
+    frameId = requestAnimationFrame(draw)
 }
 
 function capture(): string | null {

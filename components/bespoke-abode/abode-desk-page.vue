@@ -44,7 +44,7 @@
 }
 .desk-kicker {
   margin: 0;
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--abode-text, 1));
   letter-spacing: 0.24em;
   text-transform: uppercase;
   opacity: 0.7;
@@ -52,11 +52,11 @@
 .desk-title {
   margin: 0.1rem 0;
   font-family: Georgia, serif;
-  font-size: 1.8rem;
+  font-size: calc(1.8rem * var(--abode-text, 1));
 }
 .desk-lead {
   margin: 0;
-  font-size: 0.85rem;
+  font-size: calc(0.85rem * var(--abode-text, 1));
   opacity: 0.85;
 }
 </style>

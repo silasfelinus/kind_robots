@@ -28,17 +28,28 @@ import {
   parseRoom,
   showcaseRoom,
 } from '../bespokeAbode/save'
-import { fitsInRoom, supportFor, topItemsOn } from '../bespokeAbode/placement'
+import {
+  fitsInRoom,
+  footprintOfPlaced,
+  isStretchable,
+  supportFor,
+  topItemsOn,
+} from '../bespokeAbode/placement'
+import { flipRoom } from '../bespokeAbode/transform'
 import {
   ABODE_SHOP,
   STARTING_COINS,
+  STREAK_CAP,
+  STREAK_STEP,
   applyEvent,
   buy,
   claimQuest,
   dailyQuests,
   dayKey,
   emptyProgress,
+  extendStreak,
   hasDyePack,
+  liveStreak,
   maxRoomSize,
   maxRooms,
   questDefs,
@@ -48,6 +59,17 @@ import {
 import { earnedAchievements } from '../bespokeAbode/achievements'
 import { dyePixel } from '../bespokeAbode/render'
 import { BESPOKE_ABODE_ACHIEVEMENTS } from '../achievements/catalog/main/bespoke-abode'
+import {
+  ABODE_MEDALS,
+  CONTEST_BRIEFS,
+  briefFor,
+  briefRules,
+  cleanShareTitle,
+  contestKey,
+  eloUpdate,
+  meetsBrief,
+  previousContestKey,
+} from '../bespokeAbode/community'
 
 const root = new URL('../../', import.meta.url)
 const read = (path: string) => readFileSync(new URL(path, root), 'utf8')
@@ -393,8 +415,13 @@ check('quests are seeded per day and week, progress and pay out once', () => {
   const state = progress.daily.find((entry) => entry.id === quest.id)!
   state.progress = quest.target
   const before = progress.coins
-  assert.equal(claimQuest(progress, 'daily', quest.id), quest.reward)
-  assert.equal(progress.coins, before + quest.reward)
+  const bonus = STREAK_STEP * Math.min(1, STREAK_CAP)
+  assert.equal(
+    claimQuest(progress, 'daily', quest.id),
+    quest.reward + bonus,
+    'the first daily claim of the day starts the streak',
+  )
+  assert.equal(progress.coins, before + quest.reward + bonus)
   assert.equal(claimQuest(progress, 'daily', quest.id), 0, 'claimed once')
   assert.equal(progress.stats.dailyDone, 1)
   const fresh = emptyProgress(day)
@@ -559,5 +586,282 @@ check(
     assert.match(store, /rewardAchievementByCode/)
   },
 )
+
+check('weekly contest briefs rotate by ISO week and check rooms fairly', () => {
+  const now = new Date('2026-12-02T12:00:00')
+  assert.equal(contestKey(now), '2026-W49')
+  assert.equal(previousContestKey(now), '2026-W48')
+  assert.equal(briefFor('2026-W49').key, briefFor('2026-W49').key)
+  assert.ok(CONTEST_BRIEFS.length >= 12)
+  for (const brief of CONTEST_BRIEFS)
+    assert.ok(briefRules(brief).length >= 2, brief.key)
+  const brief = CONTEST_BRIEFS.find(
+    (entry) => entry.key === 'kawaii-sleepover',
+  )!
+  const room = emptyRoom('kawaii', 8)
+  assert.deepEqual(meetsBrief(brief, room).missing, ['pieces'])
+  for (let i = 0; i < 10; i++)
+    room.items.push({
+      uid: 'k' + i,
+      item: 'kawaii-bunny-armchair',
+      x: i % 8,
+      y: Math.floor(i / 8) * 2,
+      facing: 0,
+      scale: 1,
+      dye: null,
+    })
+  assert.equal(meetsBrief(brief, room).ok, true)
+  assert.deepEqual(meetsBrief(brief, { ...room, theme: 'villain' }).missing, [
+    'room style',
+  ])
+  const tiny = CONTEST_BRIEFS.find((entry) => entry.key === 'tiny-home')!
+  assert.ok(meetsBrief(tiny, room).missing.includes('room size'))
+})
+
+check('pairwise judging moves Elo scores toward the preferred room', () => {
+  const even = eloUpdate(1000, 1000)
+  assert.ok(even.winner > 1000 && even.loser < 1000)
+  assert.ok(Math.abs(even.winner + even.loser - 2000) < 1e-9)
+  const upset = eloUpdate(900, 1100)
+  assert.ok(upset.winner - 900 > even.winner - 1000, 'upsets move further')
+  assert.equal(cleanShareTitle('  <b>Hi</b>  there ', 'x'), 'bHi/b there')
+  assert.equal(cleanShareTitle('', 'Fallback'), 'Fallback')
+})
+
+check(
+  'community API: signed-in, owner-scoped, rate-limited, additive schema',
+  () => {
+    const post = read('server/api/bespoke-abode/shares/index.post.ts')
+    assert.match(post, /parseRoom\(input\.room\)/)
+    assert.match(post, /SHARES_PER_DAY/)
+    assert.match(post, /isMaturityRestricted\(user\)/)
+    assert.match(post, /user\.isGuest \|\| user\.id === 10/)
+    const remove = read('server/api/bespoke-abode/shares/[id].delete.ts')
+    assert.match(remove, /share\.userId !== auth\.user\.id && !auth\.isAdmin/)
+    assert.match(remove, /hiddenAt: new Date\(\)/)
+    const like = read('server/api/bespoke-abode/shares/[id]/like.post.ts')
+    assert.match(like, /cannot like your own room/)
+    const vote = read('server/api/bespoke-abode/contest/vote.post.ts')
+    assert.match(vote, /cannot judge your own room/)
+    assert.match(vote, /already judged this pair/)
+    assert.match(vote, /VOTES_PER_DAY/)
+    assert.match(vote, /eloUpdate/)
+    const enter = read('server/api/bespoke-abode/contest/enter.post.ts')
+    assert.match(enter, /meetsBrief/)
+    assert.match(enter, /userId: user\.id/)
+    const migration = read(
+      'prisma/migrations/20261129220000_bespoke_abode_community/migration.sql',
+    )
+    assert.match(migration, /CREATE TABLE `AbodeShare`/)
+    assert.doesNotMatch(migration, /DROP|ALTER TABLE `(?!AbodeLike)/)
+    const purge = read('server/utils/userPurge.ts')
+    for (const model of ['abodeShare', 'abodeLike', 'abodeVote'])
+      assert.match(purge, new RegExp(`tx\\.${model}\\.deleteMany`))
+    const community = read('stores/bespokeAbodeCommunityStore.ts')
+    assert.match(community, /\/api\/bespoke-abode\/contest\/vote/)
+    for (const name of [
+      'abode-gallery-panel',
+      'abode-contest-panel',
+      'abode-share-panel',
+    ])
+      assert.doesNotMatch(
+        read(`components/bespoke-abode/${name}.vue`),
+        /\$fetch|localStorage|performFetch/,
+        name,
+      )
+  },
+)
+
+check(
+  'stretchable pieces grow along their long axis; flips are reversible',
+  () => {
+    const sofa = ABODE_ITEM_MAP['conventional-three-seat-sofa']
+    assert.equal(isStretchable(sofa), true)
+    assert.equal(isStretchable(ABODE_ITEM_MAP['kawaii-bunny-armchair']), false)
+    const long = {
+      item: 'conventional-three-seat-sofa',
+      x: 1,
+      y: 1,
+      facing: 0 as const,
+      length: 2,
+    }
+    assert.deepEqual(footprintOfPlaced(long), { x: 1, y: 1, w: 5, d: 1 })
+    assert.deepEqual(footprintOfPlaced({ ...long, facing: 1 }), {
+      x: 1,
+      y: 1,
+      w: 1,
+      d: 5,
+    })
+    const room = parseRoom({
+      ...emptyRoom('conventional', 8),
+      items: [
+        { uid: 's', ...long, scale: 1 },
+        {
+          uid: 'c',
+          item: 'kawaii-bunny-armchair',
+          x: 0,
+          y: 3,
+          facing: 0,
+          scale: 1,
+          length: 3,
+        },
+        {
+          uid: 't',
+          item: 'treehouse-mushroom-stool',
+          x: 4,
+          y: 1,
+          facing: 0,
+          scale: 1,
+        },
+      ],
+    })!
+    assert.equal(room.items.find((item) => item.uid === 's')?.length, 2)
+    assert.equal(room.items.find((item) => item.uid === 'c')?.length, undefined)
+    assert.equal(
+      room.items.some((item) => item.uid === 't'),
+      false,
+      'stool overlaps the long sofa',
+    )
+    room.items.push({
+      uid: 'w',
+      item: 'fixture-clock',
+      x: 3,
+      y: 1,
+      facing: 0,
+      scale: 1,
+      dye: null,
+    })
+    room.width = 8
+    room.depth = 7
+    const before = JSON.stringify(room)
+    flipRoom(room)
+    assert.equal(room.width, 7)
+    const flippedSofa = room.items.find((item) => item.uid === 's')!
+    assert.deepEqual(
+      [flippedSofa.x, flippedSofa.y, flippedSofa.facing],
+      [1, 1, 1],
+    )
+    assert.equal(room.items.find((item) => item.uid === 'w')!.facing, 1)
+    flipRoom(room)
+    assert.equal(JSON.stringify(room), before)
+  },
+)
+
+check('per-part dye: masks ship with pieces and trim/accent dyes save', () => {
+  for (const item of ABODE_ITEMS)
+    if (item.mask)
+      assert.ok(exists('public' + item.mask), 'missing ' + item.mask)
+  assert.ok(ABODE_ITEMS.filter((item) => item.mask).length >= 12)
+  const room = parseRoom({
+    ...emptyRoom('opulent', 8),
+    items: [
+      {
+        uid: 'c',
+        item: 'opulent-velvet-chaise',
+        x: 1,
+        y: 1,
+        facing: 0,
+        scale: 1,
+        dye: { hue: 180, sat: 1.2, light: 0 },
+        trim: { hue: 45, sat: 1.1, light: 0.04, mode: 'metal' },
+        accent: 'nope',
+      },
+    ],
+  })!
+  const chaise = room.items[0]!
+  assert.equal(chaise.dye?.hue, 180)
+  assert.equal(chaise.trim?.mode, 'metal')
+  assert.equal(chaise.accent, undefined)
+})
+
+check('pieces with a back render turn through four facings', () => {
+  ABODE_ITEM_MAP['fixture-desk'] = {
+    ...fixture('fixture-desk', 'floor', [2, 1]),
+    back: '/bespoke-abode/items/conventional-round-dining-table.webp',
+  }
+  const room = parseRoom({
+    ...emptyRoom('conventional', 8),
+    items: [
+      { uid: 'd', item: 'fixture-desk', x: 1, y: 1, facing: 3, scale: 1 },
+      {
+        uid: 'k',
+        item: 'kawaii-bunny-armchair',
+        x: 5,
+        y: 5,
+        facing: 3,
+        scale: 1,
+      },
+    ],
+  })!
+  const desk = room.items.find((item) => item.uid === 'd')!
+  const chair = room.items.find((item) => item.uid === 'k')!
+  assert.equal(desk.facing, 3)
+  assert.equal(chair.facing, 1, 'no back render: front facings only')
+  assert.deepEqual(footprintFor([2, 1], 2), [2, 1])
+  assert.deepEqual(footprintFor([2, 1], 3), [1, 2])
+  flipRoom(room)
+  assert.equal(room.items.find((item) => item.uid === 'd')!.facing, 2)
+})
+
+check(
+  'the daily streak grows on consecutive days and resets after a gap',
+  () => {
+    const progress = emptyProgress(new Date(2026, 10, 1))
+    assert.equal(extendStreak(progress, new Date(2026, 10, 1, 9)), STREAK_STEP)
+    assert.equal(extendStreak(progress, new Date(2026, 10, 1, 20)), 0)
+    assert.equal(extendStreak(progress, new Date(2026, 10, 2)), STREAK_STEP * 2)
+    assert.equal(liveStreak(progress, new Date(2026, 10, 3)), 2)
+    assert.equal(liveStreak(progress, new Date(2026, 10, 5)), 0)
+    assert.equal(extendStreak(progress, new Date(2026, 10, 5)), STREAK_STEP)
+    assert.equal(progress.streak.best, 2)
+    for (let day = 6; day < 20; day++)
+      extendStreak(progress, new Date(2026, 10, day))
+    assert.equal(
+      extendStreak(progress, new Date(2026, 10, 20)),
+      STREAK_STEP * STREAK_CAP,
+      'the bonus caps',
+    )
+    const saved = parseAbodeSave(
+      JSON.parse(JSON.stringify({ ...emptySave(), progress })),
+    )!
+    assert.deepEqual(saved.progress.streak, progress.streak)
+    const junk = parseAbodeSave({
+      ...emptySave(),
+      progress: { streak: { count: -4, best: 'x', last: 'drop table' } },
+    })!
+    assert.deepEqual(junk.progress.streak, { count: 0, best: 0, last: '' })
+  },
+)
+
+check('contest trophies stay out of the drawer until a podium finish', () => {
+  assert.deepEqual([...ABODE_MEDALS], ['gold', 'silver', 'bronze'])
+  for (const item of ABODE_ITEMS.filter((entry) => entry.reward))
+    assert.match(item.reward!, /^contest-(gold|silver|bronze)$/)
+  const catalog = readFileSync(
+    'components/bespoke-abode/abode-catalog.vue',
+    'utf8',
+  )
+  assert.match(catalog, /abode\.isUnlocked\(item\.key\)/)
+  const store = readFileSync('stores/bespokeAbodeStore.ts', 'utf8')
+  assert.match(store, /!ABODE_ITEM_MAP\[item\] \|\| !isUnlocked\(item\)/)
+})
+
+check('thematic icons are generated art, not emoji stand-ins', () => {
+  const emoji = /[\u{1F300}-\u{1FAFF}]/u
+  for (const name of [
+    'abode-catalog',
+    'abode-contest-panel',
+    'abode-designer',
+    'abode-gallery-panel',
+    'abode-inspector',
+    'abode-progress-panel',
+    'abode-request-desk',
+    'abode-title-screen',
+    'abode-sheet',
+  ]) {
+    const source = readFileSync(`components/bespoke-abode/${name}.vue`, 'utf8')
+    assert.ok(!emoji.test(source), `${name} uses an emoji icon`)
+  }
+})
 
 console.log(`\n${checks} Bespoke Abode checks passed`)

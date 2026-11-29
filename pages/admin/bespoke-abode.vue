@@ -1,6 +1,8 @@
 <template>
   <main
     class="kr-surface abode-root relative h-full min-h-0 overflow-hidden"
+    :class="{ 'abode-contrast': abode.settings.highContrast }"
+    :style="{ '--abode-text': ABODE_TEXT_SCALE[abode.settings.textSize] ?? 1 }"
     data-layout="console-fixed"
     data-testid="bespoke-abode"
     aria-label="Bespoke Abode"
@@ -48,7 +50,10 @@
 </template>
 
 <script setup lang="ts">
-import { useBespokeAbodeStore } from '@/stores/bespokeAbodeStore'
+import {
+  ABODE_TEXT_SCALE,
+  useBespokeAbodeStore,
+} from '@/stores/bespokeAbodeStore'
 
 const abode = useBespokeAbodeStore()
 let unlocked = false
@@ -93,7 +98,7 @@ onBeforeUnmount(() => {
 .abode-bar-chip {
   padding: 0.15rem 0.6rem;
   border-radius: 999px;
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--abode-text, 1));
   background: rgba(255, 143, 200, 0.16);
   border: 1px solid rgba(255, 143, 200, 0.35);
   max-width: 14rem;
@@ -103,5 +108,40 @@ onBeforeUnmount(() => {
 }
 .is-button {
   cursor: pointer;
+  color: inherit;
+  font: inherit;
+  font-size: calc(0.75rem * var(--abode-text, 1));
+}
+</style>
+
+<style>
+/* High contrast reaches into every Abode panel, so it is not scoped. */
+.abode-contrast :is(small, p, span, h3, h4, label, li) {
+  opacity: 1 !important;
+  color: #fff;
+}
+.abode-contrast
+  :is(button, input, select, textarea, [role='tab'], [role='radio']) {
+  outline: 2px solid rgb(255 255 255 / 0.85);
+  outline-offset: -2px;
+}
+.abode-contrast
+  :is(button, [role='tab'], [role='radio']):is(
+    .active,
+    [aria-selected='true'],
+    [aria-checked='true']
+  ) {
+  outline: 3px solid #ffd84a;
+  background: #2b1d00 !important;
+  color: #ffd84a !important;
+}
+.abode-contrast
+  :is(aside, section, article, form, .sheet-card, .inspector, .catalog) {
+  background-color: rgb(6 4 12 / 0.96) !important;
+  border-color: rgb(255 255 255 / 0.7) !important;
+}
+.abode-contrast :is(button, input, select, textarea):disabled {
+  outline-style: dashed;
+  opacity: 0.75;
 }
 </style>

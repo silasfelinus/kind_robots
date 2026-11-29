@@ -408,6 +408,9 @@ export const ModelName = {
   ArchiveActionPreset: 'ArchiveActionPreset',
   ArtSlot: 'ArtSlot',
   ArtCandidate: 'ArtCandidate',
+  AbodeShare: 'AbodeShare',
+  AbodeLike: 'AbodeLike',
+  AbodeVote: 'AbodeVote',
   BrainstormSession: 'BrainstormSession',
   BrainstormCandidate: 'BrainstormCandidate',
   BrainstormRiff: 'BrainstormRiff',
@@ -569,7 +572,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "agentProfile" | "agentProfileCredential" | "agentCheckIn" | "agentNote" | "arcadeScore" | "arcadeReview" | "arcadeGuestRating" | "archiveEntry" | "archiveActionPreset" | "artSlot" | "artCandidate" | "brainstormSession" | "brainstormCandidate" | "brainstormRiff" | "brainstormLine" | "comicSeries" | "comicEntity" | "comicSlot" | "comicAttempt" | "comicIssue" | "comicCritique" | "chatRoom" | "chatRoomMessage" | "collectibleWallet" | "collectibleOwnership" | "collectiblePull" | "collectibleArt" | "facetAlias" | "facetProfile" | "characterFacet" | "botFacet" | "rewardFacet" | "mandarinAudioAsset" | "mandarinCatalogOverride" | "mandarinCatalogChange" | "mandarinLessonProgress" | "mandarinPointEvent" | "mandarinLearnerProfile" | "mandarinRequestedCard" | "mandarinCustomSet" | "mandarinArtJobLink" | "mandarinCardProgress" | "mandarinReviewEvent" | "modelBuildRun" | "modelBuildItem" | "modelBuildArtifact" | "modelBuildRevision" | "musicVideo" | "playbookEdit" | "playbookNote" | "playbookRunReview" | "projectPageContent" | "artImage" | "artCollection" | "bot" | "character" | "chat" | "dream" | "dreamRelation" | "project" | "facet" | "dreamFacet" | "scenarioFacet" | "projectFacet" | "projectArtImage" | "projectArtCollection" | "entityArtImage" | "facetArtImage" | "facetArtCollection" | "facetRelation" | "expressionMedia" | "expressionTransition" | "log" | "achievement" | "manaTransaction" | "revenueSplit" | "socialPostDraft" | "missionRemittance" | "product" | "order" | "orderItem" | "entitlement" | "printJob" | "grant" | "pack" | "achievementRecord" | "narratorTopic" | "narratorThread" | "pitchSheet" | "prompt" | "plumberLevel" | "reaction" | "resource" | "reward" | "scenario" | "server" | "serverHealthCheck" | "sceneAnimatorPrompt" | "smartIcon" | "theme" | "user" | "stylistClient" | "stylistAppointment" | "artJob" | "queueControl" | "downloadRequest" | "loraTraining" | "karmaTransaction" | "referral" | "userRelation" | "userRole" | "todo" | "challenge" | "challengeSubmission" | "contender" | "endingDeck" | "lifeRun" | "lifeChoice" | "lifeStat" | "lifeEnding" | "lifeAchievement" | "lifeAchievementUnlock" | "lifeRunArt" | "aquarium" | "aquariumStock" | "aquariumSet" | "aquariumDecor" | "aquariumCodexEntry" | "monster" | "aquariumEvent" | "authToken" | "agentCredential" | "conversation" | "conversationParticipant" | "directMessage" | "notification" | "monstriqueBibleEntry" | "githubInstallation" | "appRepo" | "mediaEntry" | "resourcePreview" | "hybridizerFusion" | "hybridizerUpload" | "spaceCouchAlienGuide" | "spaceCouchVoyageSave" | "slimeCityAccount" | "zuzuGamebookSave" | "slimeCityMatch" | "tarotDeck" | "tarotCard" | "tarotDesign" | "tarotArt" | "arcadeCabinetSave" | "siteStatDaily" | "tzaddikCandidate" | "tzaddikCandidateTag" | "tzaddikRecheckRequest"
+    modelProps: "agentProfile" | "agentProfileCredential" | "agentCheckIn" | "agentNote" | "arcadeScore" | "arcadeReview" | "arcadeGuestRating" | "archiveEntry" | "archiveActionPreset" | "artSlot" | "artCandidate" | "abodeShare" | "abodeLike" | "abodeVote" | "brainstormSession" | "brainstormCandidate" | "brainstormRiff" | "brainstormLine" | "comicSeries" | "comicEntity" | "comicSlot" | "comicAttempt" | "comicIssue" | "comicCritique" | "chatRoom" | "chatRoomMessage" | "collectibleWallet" | "collectibleOwnership" | "collectiblePull" | "collectibleArt" | "facetAlias" | "facetProfile" | "characterFacet" | "botFacet" | "rewardFacet" | "mandarinAudioAsset" | "mandarinCatalogOverride" | "mandarinCatalogChange" | "mandarinLessonProgress" | "mandarinPointEvent" | "mandarinLearnerProfile" | "mandarinRequestedCard" | "mandarinCustomSet" | "mandarinArtJobLink" | "mandarinCardProgress" | "mandarinReviewEvent" | "modelBuildRun" | "modelBuildItem" | "modelBuildArtifact" | "modelBuildRevision" | "musicVideo" | "playbookEdit" | "playbookNote" | "playbookRunReview" | "projectPageContent" | "artImage" | "artCollection" | "bot" | "character" | "chat" | "dream" | "dreamRelation" | "project" | "facet" | "dreamFacet" | "scenarioFacet" | "projectFacet" | "projectArtImage" | "projectArtCollection" | "entityArtImage" | "facetArtImage" | "facetArtCollection" | "facetRelation" | "expressionMedia" | "expressionTransition" | "log" | "achievement" | "manaTransaction" | "revenueSplit" | "socialPostDraft" | "missionRemittance" | "product" | "order" | "orderItem" | "entitlement" | "printJob" | "grant" | "pack" | "achievementRecord" | "narratorTopic" | "narratorThread" | "pitchSheet" | "prompt" | "plumberLevel" | "reaction" | "resource" | "reward" | "scenario" | "server" | "serverHealthCheck" | "sceneAnimatorPrompt" | "smartIcon" | "theme" | "user" | "stylistClient" | "stylistAppointment" | "artJob" | "queueControl" | "downloadRequest" | "loraTraining" | "karmaTransaction" | "referral" | "userRelation" | "userRole" | "todo" | "challenge" | "challengeSubmission" | "contender" | "endingDeck" | "lifeRun" | "lifeChoice" | "lifeStat" | "lifeEnding" | "lifeAchievement" | "lifeAchievementUnlock" | "lifeRunArt" | "aquarium" | "aquariumStock" | "aquariumSet" | "aquariumDecor" | "aquariumCodexEntry" | "monster" | "aquariumEvent" | "authToken" | "agentCredential" | "conversation" | "conversationParticipant" | "directMessage" | "notification" | "monstriqueBibleEntry" | "githubInstallation" | "appRepo" | "mediaEntry" | "resourcePreview" | "hybridizerFusion" | "hybridizerUpload" | "spaceCouchAlienGuide" | "spaceCouchVoyageSave" | "slimeCityAccount" | "zuzuGamebookSave" | "slimeCityMatch" | "tarotDeck" | "tarotCard" | "tarotDesign" | "tarotArt" | "arcadeCabinetSave" | "siteStatDaily" | "tzaddikCandidate" | "tzaddikCandidateTag" | "tzaddikRecheckRequest"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1296,6 +1299,204 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.ArtCandidateCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.ArtCandidateCountAggregateOutputType> | number
+        }
+      }
+    }
+    AbodeShare: {
+      payload: Prisma.$AbodeSharePayload<ExtArgs>
+      fields: Prisma.AbodeShareFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AbodeShareFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AbodeSharePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AbodeShareFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AbodeSharePayload>
+        }
+        findFirst: {
+          args: Prisma.AbodeShareFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AbodeSharePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AbodeShareFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AbodeSharePayload>
+        }
+        findMany: {
+          args: Prisma.AbodeShareFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AbodeSharePayload>[]
+        }
+        create: {
+          args: Prisma.AbodeShareCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AbodeSharePayload>
+        }
+        createMany: {
+          args: Prisma.AbodeShareCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.AbodeShareDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AbodeSharePayload>
+        }
+        update: {
+          args: Prisma.AbodeShareUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AbodeSharePayload>
+        }
+        deleteMany: {
+          args: Prisma.AbodeShareDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AbodeShareUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.AbodeShareUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AbodeSharePayload>
+        }
+        aggregate: {
+          args: Prisma.AbodeShareAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAbodeShare>
+        }
+        groupBy: {
+          args: Prisma.AbodeShareGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AbodeShareGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AbodeShareCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AbodeShareCountAggregateOutputType> | number
+        }
+      }
+    }
+    AbodeLike: {
+      payload: Prisma.$AbodeLikePayload<ExtArgs>
+      fields: Prisma.AbodeLikeFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AbodeLikeFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AbodeLikePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AbodeLikeFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AbodeLikePayload>
+        }
+        findFirst: {
+          args: Prisma.AbodeLikeFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AbodeLikePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AbodeLikeFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AbodeLikePayload>
+        }
+        findMany: {
+          args: Prisma.AbodeLikeFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AbodeLikePayload>[]
+        }
+        create: {
+          args: Prisma.AbodeLikeCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AbodeLikePayload>
+        }
+        createMany: {
+          args: Prisma.AbodeLikeCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.AbodeLikeDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AbodeLikePayload>
+        }
+        update: {
+          args: Prisma.AbodeLikeUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AbodeLikePayload>
+        }
+        deleteMany: {
+          args: Prisma.AbodeLikeDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AbodeLikeUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.AbodeLikeUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AbodeLikePayload>
+        }
+        aggregate: {
+          args: Prisma.AbodeLikeAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAbodeLike>
+        }
+        groupBy: {
+          args: Prisma.AbodeLikeGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AbodeLikeGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AbodeLikeCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AbodeLikeCountAggregateOutputType> | number
+        }
+      }
+    }
+    AbodeVote: {
+      payload: Prisma.$AbodeVotePayload<ExtArgs>
+      fields: Prisma.AbodeVoteFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AbodeVoteFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AbodeVotePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AbodeVoteFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AbodeVotePayload>
+        }
+        findFirst: {
+          args: Prisma.AbodeVoteFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AbodeVotePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AbodeVoteFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AbodeVotePayload>
+        }
+        findMany: {
+          args: Prisma.AbodeVoteFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AbodeVotePayload>[]
+        }
+        create: {
+          args: Prisma.AbodeVoteCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AbodeVotePayload>
+        }
+        createMany: {
+          args: Prisma.AbodeVoteCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.AbodeVoteDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AbodeVotePayload>
+        }
+        update: {
+          args: Prisma.AbodeVoteUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AbodeVotePayload>
+        }
+        deleteMany: {
+          args: Prisma.AbodeVoteDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AbodeVoteUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.AbodeVoteUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AbodeVotePayload>
+        }
+        aggregate: {
+          args: Prisma.AbodeVoteAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAbodeVote>
+        }
+        groupBy: {
+          args: Prisma.AbodeVoteGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AbodeVoteGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AbodeVoteCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AbodeVoteCountAggregateOutputType> | number
         }
       }
     }
@@ -11141,6 +11342,47 @@ export const ArtCandidateScalarFieldEnum = {
 export type ArtCandidateScalarFieldEnum = (typeof ArtCandidateScalarFieldEnum)[keyof typeof ArtCandidateScalarFieldEnum]
 
 
+export const AbodeShareScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  userId: 'userId',
+  title: 'title',
+  theme: 'theme',
+  pieces: 'pieces',
+  payload: 'payload',
+  likes: 'likes',
+  visits: 'visits',
+  contestKey: 'contestKey',
+  rating: 'rating',
+  matches: 'matches',
+  hiddenAt: 'hiddenAt'
+} as const
+
+export type AbodeShareScalarFieldEnum = (typeof AbodeShareScalarFieldEnum)[keyof typeof AbodeShareScalarFieldEnum]
+
+
+export const AbodeLikeScalarFieldEnum = {
+  userId: 'userId',
+  shareId: 'shareId',
+  createdAt: 'createdAt'
+} as const
+
+export type AbodeLikeScalarFieldEnum = (typeof AbodeLikeScalarFieldEnum)[keyof typeof AbodeLikeScalarFieldEnum]
+
+
+export const AbodeVoteScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  userId: 'userId',
+  contestKey: 'contestKey',
+  winnerId: 'winnerId',
+  loserId: 'loserId'
+} as const
+
+export type AbodeVoteScalarFieldEnum = (typeof AbodeVoteScalarFieldEnum)[keyof typeof AbodeVoteScalarFieldEnum]
+
+
 export const BrainstormSessionScalarFieldEnum = {
   id: 'id',
   createdAt: 'createdAt',
@@ -14074,6 +14316,23 @@ export const ArtCandidateOrderByRelevanceFieldEnum = {
 export type ArtCandidateOrderByRelevanceFieldEnum = (typeof ArtCandidateOrderByRelevanceFieldEnum)[keyof typeof ArtCandidateOrderByRelevanceFieldEnum]
 
 
+export const AbodeShareOrderByRelevanceFieldEnum = {
+  title: 'title',
+  theme: 'theme',
+  payload: 'payload',
+  contestKey: 'contestKey'
+} as const
+
+export type AbodeShareOrderByRelevanceFieldEnum = (typeof AbodeShareOrderByRelevanceFieldEnum)[keyof typeof AbodeShareOrderByRelevanceFieldEnum]
+
+
+export const AbodeVoteOrderByRelevanceFieldEnum = {
+  contestKey: 'contestKey'
+} as const
+
+export type AbodeVoteOrderByRelevanceFieldEnum = (typeof AbodeVoteOrderByRelevanceFieldEnum)[keyof typeof AbodeVoteOrderByRelevanceFieldEnum]
+
+
 export const BrainstormSessionOrderByRelevanceFieldEnum = {
   name: 'name',
   premise: 'premise',
@@ -15722,16 +15981,16 @@ export type EnumArchivePresetActionTypeFieldRefInput<$PrismaModel> = FieldRefInp
 
 
 /**
- * Reference to a field of type 'FacetTaxonomy'
+ * Reference to a field of type 'Float'
  */
-export type EnumFacetTaxonomyFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'FacetTaxonomy'>
+export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
     
 
 
 /**
- * Reference to a field of type 'Float'
+ * Reference to a field of type 'FacetTaxonomy'
  */
-export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
+export type EnumFacetTaxonomyFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'FacetTaxonomy'>
     
 
 
@@ -16414,6 +16673,9 @@ export type GlobalOmitConfig = {
   archiveActionPreset?: Prisma.ArchiveActionPresetOmit
   artSlot?: Prisma.ArtSlotOmit
   artCandidate?: Prisma.ArtCandidateOmit
+  abodeShare?: Prisma.AbodeShareOmit
+  abodeLike?: Prisma.AbodeLikeOmit
+  abodeVote?: Prisma.AbodeVoteOmit
   brainstormSession?: Prisma.BrainstormSessionOmit
   brainstormCandidate?: Prisma.BrainstormCandidateOmit
   brainstormRiff?: Prisma.BrainstormRiffOmit

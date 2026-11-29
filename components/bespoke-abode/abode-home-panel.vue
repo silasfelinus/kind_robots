@@ -107,7 +107,7 @@ function confirmRemove(index: number) {
   display: grid;
   gap: 0.25rem;
   max-width: 22rem;
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--abode-text, 1));
 }
 .home-name input {
   padding: 0.35rem 0.6rem;
@@ -116,7 +116,7 @@ function confirmRemove(index: number) {
   border: 1px solid rgba(255, 255, 255, 0.14);
   color: inherit;
   font-family: Georgia, serif;
-  font-size: 1rem;
+  font-size: calc(1rem * var(--abode-text, 1));
 }
 .room-grid {
   display: grid;
@@ -143,11 +143,11 @@ function confirmRemove(index: number) {
 }
 .room-meta {
   display: grid;
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--abode-text, 1));
 }
 .room-meta strong {
   font-family: Georgia, serif;
-  font-size: 0.95rem;
+  font-size: calc(0.95rem * var(--abode-text, 1));
 }
 .room-remove {
   justify-self: start;
@@ -155,7 +155,7 @@ function confirmRemove(index: number) {
   border-radius: 999px;
   background: rgba(255, 74, 92, 0.25);
   color: inherit;
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--abode-text, 1));
 }
 .add-room h4 {
   margin: 0 0 0.4rem;
@@ -163,13 +163,13 @@ function confirmRemove(index: number) {
 }
 .add-room small {
   font-family: system-ui, sans-serif;
-  font-size: 0.7rem;
+  font-size: calc(0.7rem * var(--abode-text, 1));
   opacity: 0.6;
   margin-left: 0.4rem;
 }
 .locked-note {
   margin: 0;
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--abode-text, 1));
   opacity: 0.75;
 }
 .add-grid {
@@ -186,7 +186,7 @@ function confirmRemove(index: number) {
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid transparent;
   color: inherit;
-  font-size: 0.72rem;
+  font-size: calc(0.72rem * var(--abode-text, 1));
 }
 .add-card:hover {
   border-color: var(--accent);

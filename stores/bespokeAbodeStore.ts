@@ -5,6 +5,7 @@ import { useUserStore } from '~/stores/userStore'
 import { useAchievementStore } from '~/stores/achievementStore'
 import { BESPOKE_ABODE_ACHIEVEMENTS } from '~/utils/achievements/catalog/main/bespoke-abode'
 import {
+  ABODE_ITEMS,
   ABODE_ITEM_MAP,
   ABODE_THEME_MAP,
   type AbodeDyeDef,
@@ -17,7 +18,9 @@ import {
   type Facing,
 } from '~/utils/bespokeAbode/iso'
 import {
+  MAX_STRETCH,
   fitsInRoom,
+  isStretchable,
   supportFor,
   topItemsOn,
   wallLength,
@@ -37,6 +40,7 @@ import {
   parseHome,
   serializedSize,
   type AbodeDye,
+  type AbodeDyeChannel,
   type AbodeHome,
   type AbodeLighting,
   type AbodePlaced,
@@ -58,6 +62,7 @@ import {
   type AbodeEvent,
 } from '~/utils/bespokeAbode/progress'
 import { earnedAchievements } from '~/utils/bespokeAbode/achievements'
+import { flipRoom } from '~/utils/bespokeAbode/transform'
 import {
   applyAbodeMix,
   playAbodeMusic,
@@ -81,6 +86,9 @@ export type AbodeSheet =
   | 'desk'
   | 'chat'
   | 'home'
+  | 'gallery'
+  | 'contest'
+  | 'share'
 export type AbodeAccountStatus = 'guest' | 'checking' | 'synced' | 'offline'
 export type AbodeCatalogFilter = AbodeThemeKey | 'all' | 'favourites'
 
@@ -92,6 +100,15 @@ export interface AbodeSettings {
   reducedMotion: boolean
   showGrid: boolean
   colorSafe: boolean
+  textSize: AbodeTextSize
+  highContrast: boolean
+}
+
+export type AbodeTextSize = 'standard' | 'large' | 'larger'
+export const ABODE_TEXT_SCALE: Record<AbodeTextSize, number> = {
+  standard: 1,
+  large: 1.15,
+  larger: 1.3,
 }
 
 export interface AbodePhoto {
@@ -124,6 +141,8 @@ const defaultSettings = (): AbodeSettings => ({
   reducedMotion: false,
   showGrid: false,
   colorSafe: false,
+  textSize: 'standard',
+  highContrast: false,
 })
 
 const ACHIEVEMENT_LABELS: Record<string, string> = Object.fromEntries(
@@ -160,6 +179,8 @@ export const useBespokeAbodeStore = defineStore('bespokeAbode', () => {
   const deskStatus = ref<'idle' | 'loading' | 'sending' | 'error'>('idle')
   const deskMessage = ref('')
   const badgeArt = ref<Record<string, string>>({})
+  const pulse = ref<{ uid: string; at: number } | null>(null)
+  const dyeChannel = ref<AbodeDyeChannel>('dye')
 
   let revision: number | null = null
   let pushTimer: ReturnType<typeof setTimeout> | null = null
@@ -296,12 +317,20 @@ export const useBespokeAbodeStore = defineStore('bespokeAbode', () => {
         ...defaultSettings(),
         ...(storedSettings as Partial<AbodeSettings>),
       }
+    if (!(settings.value.textSize in ABODE_TEXT_SCALE))
+      settings.value.textSize = 'standard'
     if (
       import.meta.client &&
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches &&
       !storedSettings
     )
       settings.value.reducedMotion = true
+    if (
+      import.meta.client &&
+      window.matchMedia?.('(prefers-contrast: more)').matches &&
+      !storedSettings
+    )
+      settings.value.highContrast = true
     save.value = parseAbodeSave(readLocal(storageKey())) ?? emptySave()
     loadAlbum()
     const themes = Object.keys(ABODE_THEME_MAP) as AbodeThemeKey[]
@@ -477,7 +506,7 @@ export const useBespokeAbodeStore = defineStore('bespokeAbode', () => {
     album.value = []
     writeLocal(albumKey(), [])
     persist()
-    notify('All saved homes erased.')
+    notify('Progress reset. Every home, coin and unlock is cleared.')
     sfx('remove')
   }
 
@@ -589,7 +618,7 @@ export const useBespokeAbodeStore = defineStore('bespokeAbode', () => {
   }
 
   function beginPlacing(item: string) {
-    if (!ABODE_ITEM_MAP[item]) return
+    if (!ABODE_ITEM_MAP[item] || !isUnlocked(item)) return
     placing.value = item
     placingFacing.value = 0
     selectedUid.value = null
@@ -619,6 +648,7 @@ export const useBespokeAbodeStore = defineStore('bespokeAbode', () => {
     selectedUid.value = uid
     placing.value = null
     sfx('place')
+    bump(uid)
     const catalog = ABODE_ITEM_MAP[item]!
     track({
       type: 'place',
@@ -630,7 +660,51 @@ export const useBespokeAbodeStore = defineStore('bespokeAbode', () => {
     return true
   }
 
+  function bump(uid: string) {
+    pulse.value = {
+      uid,
+      at: typeof performance === 'undefined' ? 0 : performance.now(),
+    }
+  }
+
+  function stretchSelected(delta: number) {
+    const placed = selected.value
+    const catalog = placed ? ABODE_ITEM_MAP[placed.item] : undefined
+    if (!placed || !isStretchable(catalog)) return
+    const next = Math.max(
+      0,
+      Math.min(MAX_STRETCH, (placed.length ?? 0) + delta),
+    )
+    if (next === (placed.length ?? 0)) return
+    if (
+      !room.value ||
+      !fitsInRoom(room.value, { ...placed, length: next }, placed.uid)
+    ) {
+      notify('No room to stretch it that way.')
+      sfx('deny')
+      return
+    }
+    commit((target) => {
+      const entry = target.items.find((item) => item.uid === placed.uid)
+      if (entry) {
+        if (next) entry.length = next
+        else delete entry.length
+      }
+      resettle(target)
+    })
+    bump(placed.uid)
+    sfx('place')
+  }
+
+  function flipView() {
+    if (!room.value) return
+    commit((target) => flipRoom(target))
+    selectedUid.value = null
+    sfx('rotate')
+  }
+
   function select(uid: string | null) {
+    if (uid !== selectedUid.value) dyeChannel.value = 'dye'
     selectedUid.value = uid
     if (uid) sfx('pick')
   }
@@ -668,6 +742,7 @@ export const useBespokeAbodeStore = defineStore('bespokeAbode', () => {
       resettle(room)
     }, 'move')
     sfx('place')
+    bump(uid)
     track({ type: 'move' })
     return true
   }
@@ -699,9 +774,16 @@ export const useBespokeAbodeStore = defineStore('bespokeAbode', () => {
     else moveItem(placed.uid, placed.x + dx, placed.y + dy)
   }
 
+  function nextFacing(item: string, facing: Facing): Facing {
+    const catalog = ABODE_ITEM_MAP[item]
+    if (catalog?.back && catalog.mount !== 'wall')
+      return ((facing + 1) % 4) as Facing
+    return (facing ^ 1) as Facing
+  }
+
   function rotateSelected() {
     if (placing.value) {
-      placingFacing.value = placingFacing.value === 0 ? 1 : 0
+      placingFacing.value = nextFacing(placing.value, placingFacing.value)
       sfx('rotate')
       return
     }
@@ -709,7 +791,7 @@ export const useBespokeAbodeStore = defineStore('bespokeAbode', () => {
     if (!placed || !room.value) return
     const catalog = ABODE_ITEM_MAP[placed.item]
     if (!catalog) return
-    const next: Facing = placed.facing === 0 ? 1 : 0
+    const next = nextFacing(placed.item, placed.facing)
     let origin = { x: placed.x, y: placed.y }
     if (catalog.mount === 'wall') {
       origin = {
@@ -762,17 +844,22 @@ export const useBespokeAbodeStore = defineStore('bespokeAbode', () => {
     return hasDyePack(progress.value, def.pack)
   }
 
-  function dyeSelected(dye: AbodeDye | null) {
+  function dyeSelected(dye: AbodeDye | null, channel = dyeChannel.value) {
     const placed = selected.value
     if (!placed) return
     commit(
       (target) => {
         const entry = target.items.find((item) => item.uid === placed.uid)
-        if (entry) entry.dye = dye
+        if (!entry) return
+        if (channel === 'dye') entry.dye = dye
+        else if (dye) entry[channel] = dye
+        else if (channel === 'trim') delete entry.trim
+        else delete entry.accent
       },
       dye ? 'dye' : undefined,
     )
     sfx('dye')
+    bump(placed.uid)
     if (dye) track({ type: 'dye', mode: dye.mode ?? 'solid' })
   }
 
@@ -828,6 +915,8 @@ export const useBespokeAbodeStore = defineStore('bespokeAbode', () => {
         y: spot.y,
         facing: spot.facing,
         dye: placed.dye ? { ...placed.dye } : null,
+        ...(placed.trim ? { trim: { ...placed.trim } } : {}),
+        ...(placed.accent ? { accent: { ...placed.accent } } : {}),
       })
     })
     selectedUid.value = uid
@@ -951,6 +1040,30 @@ export const useBespokeAbodeStore = defineStore('bespokeAbode', () => {
     scheduleAutosave()
     selectedUid.value = null
     sfx('remove')
+  }
+
+  function noteContestPlacements(count: number, medals: string[] = []) {
+    const trophies = medals
+      .map((medal) => `contest-${medal}`)
+      .filter(
+        (reward) =>
+          ABODE_ITEMS.some((item) => item.reward === reward) &&
+          !progress.value.unlocks.includes(reward),
+      )
+    if (count <= progress.value.stats.wins && !trophies.length) return
+    progress.value.stats.wins = Math.max(count, progress.value.stats.wins)
+    for (const reward of trophies) {
+      progress.value.unlocks.push(reward)
+      const trophy = ABODE_ITEMS.find((item) => item.reward === reward)
+      if (trophy) notify(`Trophy unlocked: ${trophy.title}`)
+    }
+    awardAchievements()
+    persist()
+  }
+
+  function isUnlocked(key: string): boolean {
+    const reward = ABODE_ITEM_MAP[key]?.reward
+    return !reward || progress.value.unlocks.includes(reward)
   }
 
   function claim(period: 'daily' | 'weekly', id: string) {
@@ -1121,6 +1234,8 @@ export const useBespokeAbodeStore = defineStore('bespokeAbode', () => {
     deskStatus,
     deskMessage,
     badgeArt,
+    pulse,
+    dyeChannel,
     progress,
     selected,
     selectedItem,
@@ -1158,6 +1273,8 @@ export const useBespokeAbodeStore = defineStore('bespokeAbode', () => {
     nudgeSelected,
     rotateSelected,
     scaleSelected,
+    stretchSelected,
+    flipView,
     dyeAllowed,
     dyeSelected,
     removeSelected,
@@ -1173,6 +1290,8 @@ export const useBespokeAbodeStore = defineStore('bespokeAbode', () => {
     addRoom,
     removeRoom,
     claim,
+    noteContestPlacements,
+    isUnlocked,
     purchase,
     toggleFavourite,
     addPhoto,

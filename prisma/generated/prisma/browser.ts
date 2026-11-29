@@ -137,6 +137,23 @@ export type ArtSlot = Prisma.ArtSlotModel
  */
 export type ArtCandidate = Prisma.ArtCandidateModel
 /**
+ * Model AbodeShare
+ * One room a player published. `payload` is the validated room JSON
+ * (utils/bespokeAbode/save.ts parseRoom). `contestKey` is the ISO week of the
+ * contest it was entered into; `rating` is its pairwise-vote Elo score there.
+ */
+export type AbodeShare = Prisma.AbodeShareModel
+/**
+ * Model AbodeLike
+ * 
+ */
+export type AbodeLike = Prisma.AbodeLikeModel
+/**
+ * Model AbodeVote
+ * One pairwise contest vote: the voter preferred `winnerId` over `loserId`.
+ */
+export type AbodeVote = Prisma.AbodeVoteModel
+/**
  * Model BrainstormSession
  * Durable private Brainstorm workspaces. `userId` is intentionally an indexed
  * ownership scalar rather than another back-relation on the already enormous

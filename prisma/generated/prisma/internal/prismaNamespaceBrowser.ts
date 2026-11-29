@@ -62,6 +62,9 @@ export const ModelName = {
   ArchiveActionPreset: 'ArchiveActionPreset',
   ArtSlot: 'ArtSlot',
   ArtCandidate: 'ArtCandidate',
+  AbodeShare: 'AbodeShare',
+  AbodeLike: 'AbodeLike',
+  AbodeVote: 'AbodeVote',
   BrainstormSession: 'BrainstormSession',
   BrainstormCandidate: 'BrainstormCandidate',
   BrainstormRiff: 'BrainstormRiff',
@@ -391,6 +394,47 @@ export const ArtCandidateScalarFieldEnum = {
 } as const
 
 export type ArtCandidateScalarFieldEnum = (typeof ArtCandidateScalarFieldEnum)[keyof typeof ArtCandidateScalarFieldEnum]
+
+
+export const AbodeShareScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  userId: 'userId',
+  title: 'title',
+  theme: 'theme',
+  pieces: 'pieces',
+  payload: 'payload',
+  likes: 'likes',
+  visits: 'visits',
+  contestKey: 'contestKey',
+  rating: 'rating',
+  matches: 'matches',
+  hiddenAt: 'hiddenAt'
+} as const
+
+export type AbodeShareScalarFieldEnum = (typeof AbodeShareScalarFieldEnum)[keyof typeof AbodeShareScalarFieldEnum]
+
+
+export const AbodeLikeScalarFieldEnum = {
+  userId: 'userId',
+  shareId: 'shareId',
+  createdAt: 'createdAt'
+} as const
+
+export type AbodeLikeScalarFieldEnum = (typeof AbodeLikeScalarFieldEnum)[keyof typeof AbodeLikeScalarFieldEnum]
+
+
+export const AbodeVoteScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  userId: 'userId',
+  contestKey: 'contestKey',
+  winnerId: 'winnerId',
+  loserId: 'loserId'
+} as const
+
+export type AbodeVoteScalarFieldEnum = (typeof AbodeVoteScalarFieldEnum)[keyof typeof AbodeVoteScalarFieldEnum]
 
 
 export const BrainstormSessionScalarFieldEnum = {
@@ -3324,6 +3368,23 @@ export const ArtCandidateOrderByRelevanceFieldEnum = {
 } as const
 
 export type ArtCandidateOrderByRelevanceFieldEnum = (typeof ArtCandidateOrderByRelevanceFieldEnum)[keyof typeof ArtCandidateOrderByRelevanceFieldEnum]
+
+
+export const AbodeShareOrderByRelevanceFieldEnum = {
+  title: 'title',
+  theme: 'theme',
+  payload: 'payload',
+  contestKey: 'contestKey'
+} as const
+
+export type AbodeShareOrderByRelevanceFieldEnum = (typeof AbodeShareOrderByRelevanceFieldEnum)[keyof typeof AbodeShareOrderByRelevanceFieldEnum]
+
+
+export const AbodeVoteOrderByRelevanceFieldEnum = {
+  contestKey: 'contestKey'
+} as const
+
+export type AbodeVoteOrderByRelevanceFieldEnum = (typeof AbodeVoteOrderByRelevanceFieldEnum)[keyof typeof AbodeVoteOrderByRelevanceFieldEnum]
 
 
 export const BrainstormSessionOrderByRelevanceFieldEnum = {

@@ -50,6 +50,12 @@ export async function deleteUserWithOwnedData(
         'collectiblePulls',
         await tx.collectiblePull.deleteMany({ where: { userId } }),
       )
+      track('abodeLikes', await tx.abodeLike.deleteMany({ where: { userId } }))
+      track('abodeVotes', await tx.abodeVote.deleteMany({ where: { userId } }))
+      track(
+        'abodeShares',
+        await tx.abodeShare.deleteMany({ where: { userId } }),
+      )
 
       const challenges = await tx.challenge.findMany({
         where: { userId },

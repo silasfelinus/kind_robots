@@ -7,7 +7,7 @@ import {
   type AbodeThemeKey,
 } from './catalog'
 import type { Facing } from './iso'
-import { fitsInRoom } from './placement'
+import { MAX_STRETCH, fitsInRoom, isStretchable } from './placement'
 import {
   emptyProgress,
   emptyStats,
@@ -42,7 +42,12 @@ export interface AbodePlaced {
   facing: Facing
   scale: number
   dye: AbodeDye | null
+  trim?: AbodeDye | null
+  accent?: AbodeDye | null
+  length?: number
 }
+
+export type AbodeDyeChannel = 'dye' | 'trim' | 'accent'
 
 export interface AbodeFinish {
   surface: AbodeSurfaceKey
@@ -228,13 +233,23 @@ export function parseRoom(value: unknown): AbodeRoom | null {
     const catalog =
       typeof entry.item === 'string' ? ABODE_ITEM_MAP[entry.item] : undefined
     if (!catalog) continue
-    const facing: Facing = entry.facing === 1 ? 1 : 0
+    const rawFacing =
+      typeof entry.facing === 'number' && Number.isInteger(entry.facing)
+        ? entry.facing
+        : 0
+    const facing = (
+      catalog.back && catalog.mount !== 'wall' ? rawFacing & 3 : rawFacing & 1
+    ) as Facing
     const x = Math.round(clampNumber(entry.x, 0, Math.max(width, depth), -1))
     const y = Math.round(clampNumber(entry.y, 0, Math.max(width, depth), -1))
     if (x < 0 || y < 0) continue
     let uid = cleanText(entry.uid, '', 16)
     if (!uid || seen.has(uid)) uid = newUid()
-    if (!fitsInRoom(room, { uid, item: catalog.key, x, y, facing })) continue
+    const length = isStretchable(catalog)
+      ? Math.round(clampNumber(entry.length, 0, MAX_STRETCH, 0))
+      : 0
+    if (!fitsInRoom(room, { uid, item: catalog.key, x, y, facing, length }))
+      continue
     seen.add(uid)
     room.items.push({
       uid,
@@ -244,6 +259,9 @@ export function parseRoom(value: unknown): AbodeRoom | null {
       facing,
       scale: clampNumber(entry.scale, 0.6, 1.5, 1),
       dye: parseDye(entry.dye),
+      ...(parseDye(entry.trim) ? { trim: parseDye(entry.trim) } : {}),
+      ...(parseDye(entry.accent) ? { accent: parseDye(entry.accent) } : {}),
+      ...(length ? { length } : {}),
     })
   }
   return room
@@ -323,6 +341,19 @@ function parseQuests(value: unknown): QuestProgress[] {
     .filter((entry) => entry.id)
 }
 
+function parseStreak(value: unknown): AbodeProgress['streak'] {
+  if (!isRecord(value)) return { count: 0, best: 0, last: '' }
+  const count = Math.round(clampNumber(value.count, 0, 10000, 0))
+  return {
+    count,
+    best: Math.max(count, Math.round(clampNumber(value.best, 0, 10000, 0))),
+    last:
+      typeof value.last === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value.last)
+        ? value.last
+        : '',
+  }
+}
+
 export function parseProgress(value: unknown): AbodeProgress {
   const base = emptyProgress()
   if (!isRecord(value)) return base
@@ -343,6 +374,7 @@ export function parseProgress(value: unknown): AbodeProgress {
     daily: parseQuests(value.daily),
     week: typeof value.week === 'string' ? value.week.slice(0, 12) : base.week,
     weekly: parseQuests(value.weekly),
+    streak: parseStreak(value.streak),
   }
   if (!progress.daily.length) progress.day = ''
   if (!progress.weekly.length) progress.week = ''

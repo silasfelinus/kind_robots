@@ -45,6 +45,11 @@ export interface AbodeItem {
   symmetric: boolean
   glows?: boolean
   surface: number
+  mask?: string
+  back?: string
+  backMask?: string
+  /** Earned, not bought: hidden from the drawer until progress.unlocks holds it. */
+  reward?: string
 }
 
 export interface AbodeSurface {
@@ -244,6 +249,7 @@ const item = (
   category,
   mount: 'floor',
   src: `/bespoke-abode/items/${key}.webp`,
+  mask: `/bespoke-abode/items/${key}.mask.webp`,
   artImageId,
   footprint,
   fit,

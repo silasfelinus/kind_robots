@@ -52,7 +52,51 @@
           {{ size.label }}
         </button>
       </div>
+      <template v-if="stretchable">
+        <p class="panel-label">
+          Length ·
+          {{ abode.selectedItem.footprint[0] + (abode.selected.length ?? 0) }}
+          tiles
+        </p>
+        <div class="segmented">
+          <button
+            type="button"
+            :disabled="!(abode.selected.length ?? 0)"
+            data-testid="abode-shorter"
+            @click="abode.stretchSelected(-1)"
+          >
+            Shorter
+          </button>
+          <button
+            type="button"
+            :disabled="(abode.selected.length ?? 0) >= MAX_STRETCH"
+            data-testid="abode-longer"
+            @click="abode.stretchSelected(1)"
+          >
+            Longer
+          </button>
+        </div>
+      </template>
       <p class="panel-label">Dye</p>
+      <div
+        v-if="abode.selectedItem.mask"
+        class="segmented channels"
+        role="tablist"
+        aria-label="Dye part"
+      >
+        <button
+          v-for="part in CHANNELS"
+          :key="part.key"
+          type="button"
+          role="tab"
+          :aria-selected="abode.dyeChannel === part.key"
+          :class="{ active: abode.dyeChannel === part.key }"
+          :data-testid="'abode-channel-' + part.key"
+          @click="abode.dyeChannel = part.key"
+        >
+          {{ part.label }}
+        </button>
+      </div>
       <div class="swatches" data-testid="abode-dyes">
         <button
           v-for="dye in ABODE_DYES"
@@ -80,7 +124,7 @@
           type="range"
           min="0"
           max="359"
-          :value="abode.selected.dye?.hue ?? 0"
+          :value="channelDye?.hue ?? 0"
           class="hue-slider"
           @change="onHue"
         />
@@ -91,8 +135,8 @@
           type="range"
           min="-30"
           max="30"
-          :value="Math.round((abode.selected.dye?.light ?? 0) * 100)"
-          :disabled="!abode.selected.dye"
+          :value="Math.round((channelDye?.light ?? 0) * 100)"
+          :disabled="!channelDye"
           @change="onLight"
         />
       </label>
@@ -195,7 +239,22 @@
           :title="size > abode.sizeLimit ? 'Unlock in the Boutique' : ''"
           @click="abode.setRoomSize(size)"
         >
-          {{ size > abode.sizeLimit ? '🔒' : size }}
+          <abode-icon
+            v-if="size > abode.sizeLimit"
+            name="lock"
+            :label="'Size ' + size + ' locked'"
+          />
+          <template v-else>{{ size }}</template>
+        </button>
+      </div>
+      <p class="panel-label">View</p>
+      <div class="segmented">
+        <button
+          type="button"
+          data-testid="abode-flip"
+          @click="abode.flipView()"
+        >
+          Flip view (F)
         </button>
       </div>
     </template>
@@ -213,6 +272,7 @@ import {
   ABODE_THEME_MAP,
 } from '~/utils/bespokeAbode/catalog'
 import { dyePixel } from '~/utils/bespokeAbode/render'
+import { MAX_STRETCH, isStretchable } from '~/utils/bespokeAbode/placement'
 import type { AbodeDye } from '~/utils/bespokeAbode/save'
 import type { AbodeDyeDef } from '~/utils/bespokeAbode/catalog'
 
@@ -232,9 +292,26 @@ const PAINTS = [
   '#7a1f2b',
 ]
 
+const CHANNELS = [
+  { key: 'dye', label: 'Main' },
+  { key: 'trim', label: 'Trim' },
+  { key: 'accent', label: 'Accent' },
+] as const
+
+const channelDye = computed(() => {
+  const placed = abode.selected
+  if (!placed) return null
+  return abode.dyeChannel === 'dye'
+    ? placed.dye
+    : (placed[abode.dyeChannel] ?? null)
+})
+
+const stretchable = computed(() =>
+  isStretchable(abode.selectedItem ?? undefined),
+)
 const textured = computed(() => ABODE_SURFACES.filter((surface) => surface.src))
 const dyeKey = computed(() => {
-  const dye = abode.selected?.dye
+  const dye = channelDye.value
   if (!dye) return 'original'
   return (
     ABODE_DYES.find(
@@ -283,7 +360,7 @@ function applyDye(dye: AbodeDyeDef) {
 
 function onHue(event: Event) {
   const hue = Number((event.target as HTMLInputElement).value)
-  const current = abode.selected?.dye
+  const current = channelDye.value
   abode.dyeSelected({
     hue,
     sat: current?.sat ?? 1.2,
@@ -297,7 +374,7 @@ function onHue(event: Event) {
 }
 
 function onLight(event: Event) {
-  const current = abode.selected?.dye
+  const current = channelDye.value
   if (!current) return
   abode.dyeSelected({
     ...current,
@@ -333,7 +410,7 @@ function onRename(event: Event) {
 }
 .panel-kicker {
   margin: 0;
-  font-size: 0.65rem;
+  font-size: calc(0.65rem * var(--abode-text, 1));
   letter-spacing: 0.14em;
   text-transform: uppercase;
   opacity: 0.65;
@@ -341,7 +418,7 @@ function onRename(event: Event) {
 .panel-title {
   margin: 0;
   font-family: Georgia, serif;
-  font-size: 1.1rem;
+  font-size: calc(1.1rem * var(--abode-text, 1));
 }
 .room-name {
   width: 100%;
@@ -352,7 +429,7 @@ function onRename(event: Event) {
   border: 1px solid rgba(255, 255, 255, 0.14);
   color: inherit;
   font-family: Georgia, serif;
-  font-size: 1rem;
+  font-size: calc(1rem * var(--abode-text, 1));
 }
 .panel-actions {
   display: flex;
@@ -365,14 +442,14 @@ function onRename(event: Event) {
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.1);
   color: inherit;
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--abode-text, 1));
 }
 .chip-btn.is-danger {
   background: rgba(255, 74, 92, 0.25);
 }
 .panel-label {
   margin: 0.8rem 0 0.35rem;
-  font-size: 0.68rem;
+  font-size: calc(0.68rem * var(--abode-text, 1));
   letter-spacing: 0.14em;
   text-transform: uppercase;
   opacity: 0.65;
@@ -387,7 +464,7 @@ function onRename(event: Event) {
   border-radius: 0.6rem;
   background: rgba(255, 255, 255, 0.07);
   color: inherit;
-  font-size: 0.8rem;
+  font-size: calc(0.8rem * var(--abode-text, 1));
 }
 .segmented button.active {
   background: var(--accent);
@@ -422,7 +499,7 @@ function onRename(event: Event) {
   display: grid;
   gap: 0.2rem;
   margin-top: 0.55rem;
-  font-size: 0.72rem;
+  font-size: calc(0.72rem * var(--abode-text, 1));
   opacity: 0.9;
 }
 .slider-row input {
@@ -460,7 +537,7 @@ function onRename(event: Event) {
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid transparent;
   color: inherit;
-  font-size: 0.68rem;
+  font-size: calc(0.68rem * var(--abode-text, 1));
   text-align: left;
 }
 .theme-pill img {

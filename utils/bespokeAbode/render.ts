@@ -4,16 +4,16 @@ import {
   ABODE_THEME_MAP,
   type AbodeItem,
 } from './catalog'
-import { supportFor } from './placement'
+import { footprintOfPlaced, isStretchable, supportFor } from './placement'
 import {
   TILE_H,
   TILE_W,
   WALL_H,
-  footprintFor,
   isoToScreen,
   roomBounds,
   sortByDepth,
   spriteRect,
+  type Facing,
   type PlacedFootprint,
 } from './iso'
 import type { AbodeDye, AbodePlaced, AbodeRoom } from './save'
@@ -22,7 +22,7 @@ export interface AbodeGhost {
   item: string
   x: number
   y: number
-  facing: 0 | 1
+  facing: Facing
   valid: boolean
 }
 
@@ -42,6 +42,7 @@ export interface AbodeFrame {
   reducedMotion: boolean
   dragging: string | null
   colorSafe?: boolean
+  pulse?: { uid: string; at: number } | null
 }
 
 type Img = HTMLImageElement | HTMLCanvasElement
@@ -62,7 +63,12 @@ export function loadImage(src: string, onLoad?: () => void): HTMLImageElement {
 }
 
 export function preloadAbodeArt(onLoad: () => void): void {
-  for (const item of Object.values(ABODE_ITEM_MAP)) loadImage(item.src, onLoad)
+  for (const item of Object.values(ABODE_ITEM_MAP)) {
+    loadImage(item.src, onLoad)
+    if (item.mask) loadImage(item.mask, onLoad)
+    if (item.back) loadImage(item.back, onLoad)
+    if (item.backMask) loadImage(item.backMask, onLoad)
+  }
   for (const surface of Object.values(ABODE_SURFACE_MAP))
     if (surface.src) loadImage(surface.src, onLoad)
 }
@@ -140,17 +146,58 @@ export function dyePixel(
   return [Math.round(nr * 255), Math.round(ng * 255), Math.round(nb * 255)]
 }
 
-function dyeKey(src: string, dye: AbodeDye | null): string {
-  return dye
-    ? `${src}|${dye.hue}|${dye.sat}|${dye.light}|${dye.mode ?? ''}|${dye.hue2 ?? ''}`
-    : src
+type DyeSet = {
+  dye: AbodeDye | null
+  trim?: AbodeDye | null
+  accent?: AbodeDye | null
 }
 
-function spriteFor(item: AbodeItem, dye: AbodeDye | null): Img | null {
-  const image = images.get(item.src)
+const dyePart = (dye: AbodeDye | null | undefined) =>
+  dye
+    ? `${dye.hue}|${dye.sat}|${dye.light}|${dye.mode ?? ''}|${dye.hue2 ?? ''}`
+    : '-'
+
+function dyeKey(src: string, set: DyeSet): string {
+  return `${src}|${dyePart(set.dye)}|${dyePart(set.trim)}|${dyePart(set.accent)}`
+}
+
+const masks = new Map<string, ImageData>()
+
+function maskFor(item: AbodeItem): ImageData | null | 'pending' {
+  if (!item.mask) return null
+  const cached = masks.get(item.mask)
+  if (cached) return cached
+  const image = images.get(item.mask) ?? loadImage(item.mask)
+  if (!image.complete) return 'pending'
+  if (!image.naturalWidth) return null
+  const canvas = document.createElement('canvas')
+  canvas.width = image.naturalWidth
+  canvas.height = image.naturalHeight
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })
+  if (!ctx) return null
+  ctx.drawImage(image, 0, 0)
+  const data = ctx.getImageData(0, 0, canvas.width, canvas.height)
+  masks.set(item.mask, data)
+  return data
+}
+
+function viewOf(item: AbodeItem, facing: number) {
+  return facing >= 2 && item.back
+    ? { src: item.back, mask: item.backMask }
+    : { src: item.src, mask: item.mask }
+}
+
+function spriteFor(
+  item: AbodeItem,
+  set: DyeSet & { facing?: number },
+): Img | null {
+  const view = viewOf(item, set.facing ?? 0)
+  const image = images.get(view.src) ?? loadImage(view.src)
   if (!ready(image)) return null
-  if (!dye) return image
-  const key = dyeKey(item.src, dye)
+  if (!set.dye && !set.trim && !set.accent) return image
+  const mask = maskFor({ ...item, mask: view.mask })
+  if (mask === 'pending') return image
+  const key = dyeKey(view.src, set)
   const cached = tinted.get(key)
   if (cached) return cached
   const canvas = document.createElement('canvas')
@@ -163,16 +210,41 @@ function spriteFor(item: AbodeItem, dye: AbodeDye | null): Img | null {
   const px = data.data
   const width = canvas.width
   const height = Math.max(1, canvas.height - 1)
+  const sameSize =
+    !!mask && mask.width === canvas.width && mask.height === canvas.height
+  const channels: [AbodeDye | null | undefined, number][] = [
+    [set.dye, 0],
+    [set.trim, 1],
+    [set.accent, 2],
+  ]
   for (let i = 0; i < px.length; i += 4) {
     if (px[i + 3]! < 8) continue
-    const row = Math.floor(i / 4 / width)
-    const [r, g, b] = dyePixel(
-      px[i]!,
-      px[i + 1]!,
-      px[i + 2]!,
-      dye,
-      row / height,
-    )
+    const pixel = i / 4
+    const row = Math.floor(pixel / width)
+    const v = row / height
+    const r0 = px[i]!
+    const g0 = px[i + 1]!
+    const b0 = px[i + 2]!
+    if (!mask || !sameSize) {
+      if (!set.dye) continue
+      const [r, g, b] = dyePixel(r0, g0, b0, set.dye, v)
+      px[i] = r
+      px[i + 1] = g
+      px[i + 2] = b
+      continue
+    }
+    let r = r0
+    let g = g0
+    let b = b0
+    for (const [dye, channel] of channels) {
+      if (!dye) continue
+      const weight = mask.data[i + channel]! / 255
+      if (weight <= 0) continue
+      const [dr, dg, db] = dyePixel(r0, g0, b0, dye, v)
+      r += (dr - r0) * weight
+      g += (dg - g0) * weight
+      b += (db - b0) * weight
+    }
     px[i] = r
     px[i + 1] = g
     px[i + 2] = b
@@ -183,10 +255,11 @@ function spriteFor(item: AbodeItem, dye: AbodeDye | null): Img | null {
   return canvas
 }
 
-function alphaFor(item: AbodeItem): ImageData | null {
-  const cached = alphaData.get(item.src)
+function alphaFor(item: AbodeItem, facing = 0): ImageData | null {
+  const src = viewOf(item, facing).src
+  const cached = alphaData.get(src)
   if (cached) return cached
-  const image = images.get(item.src)
+  const image = images.get(src)
   if (!ready(image)) return null
   const canvas = document.createElement('canvas')
   canvas.width = image.naturalWidth
@@ -195,7 +268,7 @@ function alphaFor(item: AbodeItem): ImageData | null {
   if (!ctx) return null
   ctx.drawImage(image, 0, 0)
   const data = ctx.getImageData(0, 0, canvas.width, canvas.height)
-  alphaData.set(item.src, data)
+  alphaData.set(src, data)
   return data
 }
 
@@ -203,11 +276,10 @@ export function placedFootprint(placed: {
   item: string
   x: number
   y: number
-  facing: 0 | 1
+  facing: Facing
+  length?: number
 }): PlacedFootprint {
-  const item = ABODE_ITEM_MAP[placed.item]
-  const [w, d] = item ? footprintFor(item.footprint, placed.facing) : [1, 1]
-  return { x: placed.x, y: placed.y, w, d }
+  return footprintOfPlaced(placed)
 }
 
 const WALL_UNIT = TILE_W / 2
@@ -217,6 +289,7 @@ interface SpriteGeometry {
   item: AbodeItem
   rect: ReturnType<typeof spriteRect>
   flip: boolean
+  stretch: { dx: number; dy: number } | null
 }
 
 interface QuadGeometry {
@@ -260,7 +333,10 @@ function sizedSprite(
 
 function geometryFor(room: AbodeRoom, placed: AbodePlaced): Geometry | null {
   const item = ABODE_ITEM_MAP[placed.item]
-  const image = item ? images.get(item.src) : undefined
+  const image = item
+    ? (images.get(viewOf(item, placed.facing).src) ??
+      loadImage(viewOf(item, placed.facing).src))
+    : undefined
   if (!item || !ready(image)) return null
   const aspect = image.naturalHeight / Math.max(1, image.naturalWidth)
   if (item.mount === 'wall') {
@@ -301,12 +377,18 @@ function geometryFor(room: AbodeRoom, placed: AbodePlaced): Geometry | null {
     const ay = { x: -TILE_W / 2, y: TILE_H / 2 }
     const origin = isoToScreen(fp.x, fp.y)
     const centre = isoToScreen(fp.x + fp.w / 2, fp.y + fp.d / 2)
-    return placed.facing === 0
+    return placed.facing % 2 === 0
       ? { kind: 'quad', item, origin, u: ax, v: ay, w: fp.w, h: fp.d, centre }
       : { kind: 'quad', item, origin, u: ay, v: ax, w: fp.d, h: fp.w, centre }
   }
-  const fp = placedFootprint(placed)
+  const extra = isStretchable(item) ? (placed.length ?? 0) : 0
+  const fp = placedFootprint({ ...placed, length: 0 })
   const rect = sizedSprite(item, fp, image, placed.scale)
+  const along = extra
+    ? placed.facing % 2 === 0
+      ? isoToScreen(extra, 0)
+      : isoToScreen(0, extra)
+    : null
   if (item.mount === 'surface') {
     const support = supportFor(room, placed)
     if (support) {
@@ -323,8 +405,78 @@ function geometryFor(room: AbodeRoom, placed: AbodePlaced): Geometry | null {
     kind: 'sprite',
     item,
     rect,
-    flip: placed.facing === 1 && !item.symmetric,
+    flip: placed.facing % 2 === 1 && !item.symmetric,
+    stretch: along ? { dx: along.x, dy: along.y } : null,
   }
+}
+
+function spriteBounds(geometry: SpriteGeometry) {
+  const { rect, stretch } = geometry
+  if (!stretch) return { x: rect.x, y: rect.y, w: rect.w, h: rect.h }
+  const x = Math.min(rect.x, rect.x + stretch.dx)
+  const y = Math.min(rect.y, rect.y + stretch.dy)
+  return {
+    x,
+    y,
+    w: rect.w + Math.abs(stretch.dx),
+    h: rect.h + Math.abs(stretch.dy),
+  }
+}
+
+function drawSprite(
+  ctx: CanvasRenderingContext2D,
+  sprite: Img,
+  geometry: SpriteGeometry,
+  lift: number,
+) {
+  const { rect, flip, stretch } = geometry
+  ctx.save()
+  if (flip) {
+    ctx.translate(rect.x + rect.w, rect.y - lift)
+    ctx.scale(-1, 1)
+  } else {
+    ctx.translate(rect.x, rect.y - lift)
+  }
+  if (!stretch) {
+    ctx.drawImage(sprite, 0, 0, rect.w, rect.h)
+    ctx.restore()
+    return
+  }
+  const sw = sprite.width
+  const sh = sprite.height
+  const half = sw / 2
+  const strip = Math.max(2, sw * 0.04)
+  const stripW = rect.w * (strip / sw)
+  const ox = flip ? -stretch.dx : stretch.dx
+  const oy = stretch.dy
+  ctx.drawImage(sprite, 0, 0, half, sh, 0, 0, rect.w / 2, rect.h)
+  const steps = Math.max(1, Math.ceil(Math.abs(ox) / (stripW * 0.6)))
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps
+    ctx.drawImage(
+      sprite,
+      half - strip / 2,
+      0,
+      strip,
+      sh,
+      rect.w / 2 - stripW / 2 + ox * t,
+      oy * t,
+      stripW,
+      rect.h,
+    )
+  }
+  ctx.drawImage(
+    sprite,
+    half,
+    0,
+    half,
+    sh,
+    rect.w / 2 + ox,
+    oy,
+    rect.w / 2,
+    rect.h,
+  )
+  ctx.restore()
 }
 
 function quadLocal(geometry: QuadGeometry, wx: number, wy: number) {
@@ -374,21 +526,42 @@ export function pickItem(
   ]) {
     const geometry = geometryFor(room, placed)
     if (!geometry) continue
-    const alpha = alphaFor(geometry.item)
+    const alpha = alphaFor(geometry.item, placed.facing)
     let u: number
     let v: number
     if (geometry.kind === 'sprite') {
-      const { rect } = geometry
+      const { rect, stretch } = geometry
+      const bounds = spriteBounds(geometry)
       if (
-        worldX < rect.x ||
-        worldX > rect.x + rect.w ||
-        worldY < rect.y ||
-        worldY > rect.y + rect.h
+        worldX < bounds.x ||
+        worldX > bounds.x + bounds.w ||
+        worldY < bounds.y ||
+        worldY > bounds.y + bounds.h
       )
         continue
-      u = (worldX - rect.x) / rect.w
+      let px = worldX
+      let py = worldY
+      if (stretch) {
+        const inBase =
+          worldX >= rect.x &&
+          worldX <= rect.x + rect.w &&
+          worldY >= rect.y &&
+          worldY <= rect.y + rect.h
+        if (!inBase) {
+          px = worldX - stretch.dx
+          py = worldY - stretch.dy
+          if (
+            px < rect.x ||
+            px > rect.x + rect.w ||
+            py < rect.y ||
+            py > rect.y + rect.h
+          )
+            return placed.uid
+        }
+      }
+      u = (px - rect.x) / rect.w
       if (geometry.flip) u = 1 - u
-      v = (worldY - rect.y) / rect.h
+      v = (py - rect.y) / rect.h
     } else {
       const local = quadLocal(geometry, worldX, worldY)
       if (!local) continue
@@ -729,7 +902,7 @@ export function drawRoom(
   const drawQuad = (placed: AbodePlaced, ghost: boolean) => {
     const geometry = geometryFor(roomWithGhost, placed)
     if (!geometry || geometry.kind !== 'quad') return
-    const sprite = spriteFor(geometry.item, placed.dye)
+    const sprite = spriteFor(geometry.item, placed)
     if (!sprite) return
     if (geometry.item.mount === 'wall') {
       ctx.save()
@@ -792,19 +965,23 @@ export function drawRoom(
     const ghost = entry.placed.uid === '__ghost'
     const geometry = geometryFor(roomWithGhost, entry.placed)
     if (!geometry || geometry.kind !== 'sprite') continue
-    const { item, rect } = geometry
-    const sprite = spriteFor(item, entry.placed.dye)
+    const { item, rect, stretch } = geometry
+    const sprite = spriteFor(item, entry.placed)
     if (!sprite) continue
     const lift = entry.placed.uid === frame.dragging ? 10 : 0
+    const pulse =
+      frame.pulse && frame.pulse.uid === entry.placed.uid
+        ? (frame.time - frame.pulse.at) / 380
+        : 1
     ctx.save()
     ctx.globalAlpha = ghost ? 0.6 : item.mount === 'surface' ? 0.2 : 0.32
     ctx.fillStyle = '#000'
     ctx.beginPath()
     ctx.ellipse(
-      rect.footX,
-      rect.footY - 2,
-      rect.w * 0.42,
-      rect.w * 0.13,
+      rect.footX + (stretch?.dx ?? 0) / 2,
+      rect.footY - 2 + (stretch?.dy ?? 0) / 2,
+      rect.w * 0.42 + Math.abs(stretch?.dx ?? 0) / 2,
+      rect.w * 0.13 + Math.abs(stretch?.dy ?? 0) / 4,
       0,
       0,
       Math.PI * 2,
@@ -816,21 +993,48 @@ export function drawRoom(
 
     ctx.save()
     if (ghost) ctx.globalAlpha = 0.72
-    if (geometry.flip) {
-      ctx.translate(rect.x + rect.w, rect.y - lift)
-      ctx.scale(-1, 1)
-      ctx.drawImage(sprite, 0, 0, rect.w, rect.h)
-    } else {
-      ctx.drawImage(sprite, rect.x, rect.y - lift, rect.w, rect.h)
+    if (pulse >= 0 && pulse < 1 && !frame.reducedMotion) {
+      const k = 1 + 0.14 * Math.sin(pulse * Math.PI) * (1 - pulse)
+      ctx.translate(rect.footX, rect.footY)
+      ctx.scale(k, 2 - k)
+      ctx.translate(-rect.footX, -rect.footY)
     }
+    drawSprite(ctx, sprite, geometry, lift)
     ctx.restore()
+    if (pulse >= 0 && pulse < 1 && !frame.reducedMotion) {
+      ctx.save()
+      ctx.globalAlpha = 0.45 * (1 - pulse)
+      ctx.fillStyle = '#f3e6d0'
+      for (let i = 0; i < 7; i++) {
+        const angle = (i / 7) * Math.PI * 2
+        const r = rect.w * (0.25 + pulse * 0.45)
+        ctx.beginPath()
+        ctx.ellipse(
+          rect.footX + Math.cos(angle) * r,
+          rect.footY + Math.sin(angle) * r * 0.35,
+          6 + pulse * 8,
+          3 + pulse * 4,
+          0,
+          0,
+          Math.PI * 2,
+        )
+        ctx.fill()
+      }
+      ctx.restore()
+    }
     if (entry.placed.uid === frame.selected) {
       ctx.save()
       ctx.globalAlpha = 0.5 + 0.25 * Math.sin(frame.time / 260)
       ctx.strokeStyle = '#ffffff'
       ctx.setLineDash([8, 6])
       ctx.lineWidth = 2
-      ctx.strokeRect(rect.x - 6, rect.y - 6 - lift, rect.w + 12, rect.h + 12)
+      const bounds = spriteBounds(geometry)
+      ctx.strokeRect(
+        bounds.x - 6,
+        bounds.y - 6 - lift,
+        bounds.w + 12,
+        bounds.h + 12,
+      )
       ctx.restore()
     }
   }

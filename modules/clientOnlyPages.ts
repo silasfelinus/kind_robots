@@ -49,7 +49,7 @@ export default defineNuxtModule({
       {
         name: 'kr:client-only-page-stub',
         enforce: 'pre',
-        async load(id) {
+        async load(id: string) {
           if (id.includes('?') || !stubbed.has(normalize(id))) return null
           // Keep the page's <style> blocks: Nuxt still compiles and inlines
           // them for the server render, and only the template and script, the

@@ -7058,9 +7058,7 @@ export class PlumberRun implements ArcadeGameInstance {
       for (const flip of room.flips ?? []) {
         const crossed = index === this.hushRoom && this.hushCrossed.has(flip)
         const x = (room.col + flip) * TILE
-        g.fillStyle = crossed
-          ? 'rgba(182,241,255,0.18)'
-          : 'rgba(182,241,255,0.5)'
+        g.fillStyle = crossed ? 'rgba(28,74,104,0.2)' : 'rgba(28,74,104,0.6)'
         for (
           let y = (HUSH_CEILING_ROW + 1) * TILE;
           y < HUSH_FLOOR_ROW * TILE;

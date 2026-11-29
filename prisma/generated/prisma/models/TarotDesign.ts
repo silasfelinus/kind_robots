@@ -47,6 +47,7 @@ export type TarotDesignMinAggregateOutputType = {
   engine: string | null
   checkpoint: string | null
   loras: string | null
+  negativePrompt: string | null
   status: string | null
   notes: string | null
   createdAt: Date | null
@@ -63,6 +64,7 @@ export type TarotDesignMaxAggregateOutputType = {
   engine: string | null
   checkpoint: string | null
   loras: string | null
+  negativePrompt: string | null
   status: string | null
   notes: string | null
   createdAt: Date | null
@@ -79,6 +81,7 @@ export type TarotDesignCountAggregateOutputType = {
   engine: number
   checkpoint: number
   loras: number
+  negativePrompt: number
   status: number
   notes: number
   createdAt: number
@@ -107,6 +110,7 @@ export type TarotDesignMinAggregateInputType = {
   engine?: true
   checkpoint?: true
   loras?: true
+  negativePrompt?: true
   status?: true
   notes?: true
   createdAt?: true
@@ -123,6 +127,7 @@ export type TarotDesignMaxAggregateInputType = {
   engine?: true
   checkpoint?: true
   loras?: true
+  negativePrompt?: true
   status?: true
   notes?: true
   createdAt?: true
@@ -139,6 +144,7 @@ export type TarotDesignCountAggregateInputType = {
   engine?: true
   checkpoint?: true
   loras?: true
+  negativePrompt?: true
   status?: true
   notes?: true
   createdAt?: true
@@ -242,6 +248,7 @@ export type TarotDesignGroupByOutputType = {
   engine: string
   checkpoint: string | null
   loras: string
+  negativePrompt: string
   status: string
   notes: string
   createdAt: Date
@@ -281,6 +288,7 @@ export type TarotDesignWhereInput = {
   engine?: Prisma.StringFilter<"TarotDesign"> | string
   checkpoint?: Prisma.StringNullableFilter<"TarotDesign"> | string | null
   loras?: Prisma.StringFilter<"TarotDesign"> | string
+  negativePrompt?: Prisma.StringFilter<"TarotDesign"> | string
   status?: Prisma.StringFilter<"TarotDesign"> | string
   notes?: Prisma.StringFilter<"TarotDesign"> | string
   createdAt?: Prisma.DateTimeFilter<"TarotDesign"> | Date | string
@@ -299,6 +307,7 @@ export type TarotDesignOrderByWithRelationInput = {
   engine?: Prisma.SortOrder
   checkpoint?: Prisma.SortOrderInput | Prisma.SortOrder
   loras?: Prisma.SortOrder
+  negativePrompt?: Prisma.SortOrder
   status?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -322,6 +331,7 @@ export type TarotDesignWhereUniqueInput = Prisma.AtLeast<{
   engine?: Prisma.StringFilter<"TarotDesign"> | string
   checkpoint?: Prisma.StringNullableFilter<"TarotDesign"> | string | null
   loras?: Prisma.StringFilter<"TarotDesign"> | string
+  negativePrompt?: Prisma.StringFilter<"TarotDesign"> | string
   status?: Prisma.StringFilter<"TarotDesign"> | string
   notes?: Prisma.StringFilter<"TarotDesign"> | string
   createdAt?: Prisma.DateTimeFilter<"TarotDesign"> | Date | string
@@ -340,6 +350,7 @@ export type TarotDesignOrderByWithAggregationInput = {
   engine?: Prisma.SortOrder
   checkpoint?: Prisma.SortOrderInput | Prisma.SortOrder
   loras?: Prisma.SortOrder
+  negativePrompt?: Prisma.SortOrder
   status?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -364,6 +375,7 @@ export type TarotDesignScalarWhereWithAggregatesInput = {
   engine?: Prisma.StringWithAggregatesFilter<"TarotDesign"> | string
   checkpoint?: Prisma.StringNullableWithAggregatesFilter<"TarotDesign"> | string | null
   loras?: Prisma.StringWithAggregatesFilter<"TarotDesign"> | string
+  negativePrompt?: Prisma.StringWithAggregatesFilter<"TarotDesign"> | string
   status?: Prisma.StringWithAggregatesFilter<"TarotDesign"> | string
   notes?: Prisma.StringWithAggregatesFilter<"TarotDesign"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"TarotDesign"> | Date | string
@@ -378,6 +390,7 @@ export type TarotDesignCreateInput = {
   engine?: string
   checkpoint?: string | null
   loras: string
+  negativePrompt?: string
   status?: string
   notes: string
   createdAt?: Date | string
@@ -396,6 +409,7 @@ export type TarotDesignUncheckedCreateInput = {
   engine?: string
   checkpoint?: string | null
   loras: string
+  negativePrompt?: string
   status?: string
   notes: string
   createdAt?: Date | string
@@ -411,6 +425,7 @@ export type TarotDesignUpdateInput = {
   engine?: Prisma.StringFieldUpdateOperationsInput | string
   checkpoint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   loras?: Prisma.StringFieldUpdateOperationsInput | string
+  negativePrompt?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -429,6 +444,7 @@ export type TarotDesignUncheckedUpdateInput = {
   engine?: Prisma.StringFieldUpdateOperationsInput | string
   checkpoint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   loras?: Prisma.StringFieldUpdateOperationsInput | string
+  negativePrompt?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -446,6 +462,7 @@ export type TarotDesignCreateManyInput = {
   engine?: string
   checkpoint?: string | null
   loras: string
+  negativePrompt?: string
   status?: string
   notes: string
   createdAt?: Date | string
@@ -460,6 +477,7 @@ export type TarotDesignUpdateManyMutationInput = {
   engine?: Prisma.StringFieldUpdateOperationsInput | string
   checkpoint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   loras?: Prisma.StringFieldUpdateOperationsInput | string
+  negativePrompt?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -476,6 +494,7 @@ export type TarotDesignUncheckedUpdateManyInput = {
   engine?: Prisma.StringFieldUpdateOperationsInput | string
   checkpoint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   loras?: Prisma.StringFieldUpdateOperationsInput | string
+  negativePrompt?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -513,6 +532,7 @@ export type TarotDesignCountOrderByAggregateInput = {
   engine?: Prisma.SortOrder
   checkpoint?: Prisma.SortOrder
   loras?: Prisma.SortOrder
+  negativePrompt?: Prisma.SortOrder
   status?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -534,6 +554,7 @@ export type TarotDesignMaxOrderByAggregateInput = {
   engine?: Prisma.SortOrder
   checkpoint?: Prisma.SortOrder
   loras?: Prisma.SortOrder
+  negativePrompt?: Prisma.SortOrder
   status?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -550,6 +571,7 @@ export type TarotDesignMinOrderByAggregateInput = {
   engine?: Prisma.SortOrder
   checkpoint?: Prisma.SortOrder
   loras?: Prisma.SortOrder
+  negativePrompt?: Prisma.SortOrder
   status?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -632,6 +654,7 @@ export type TarotDesignCreateWithoutDeckInput = {
   engine?: string
   checkpoint?: string | null
   loras: string
+  negativePrompt?: string
   status?: string
   notes: string
   createdAt?: Date | string
@@ -648,6 +671,7 @@ export type TarotDesignUncheckedCreateWithoutDeckInput = {
   engine?: string
   checkpoint?: string | null
   loras: string
+  negativePrompt?: string
   status?: string
   notes: string
   createdAt?: Date | string
@@ -694,6 +718,7 @@ export type TarotDesignScalarWhereInput = {
   engine?: Prisma.StringFilter<"TarotDesign"> | string
   checkpoint?: Prisma.StringNullableFilter<"TarotDesign"> | string | null
   loras?: Prisma.StringFilter<"TarotDesign"> | string
+  negativePrompt?: Prisma.StringFilter<"TarotDesign"> | string
   status?: Prisma.StringFilter<"TarotDesign"> | string
   notes?: Prisma.StringFilter<"TarotDesign"> | string
   createdAt?: Prisma.DateTimeFilter<"TarotDesign"> | Date | string
@@ -708,6 +733,7 @@ export type TarotDesignCreateWithoutArtInput = {
   engine?: string
   checkpoint?: string | null
   loras: string
+  negativePrompt?: string
   status?: string
   notes: string
   createdAt?: Date | string
@@ -725,6 +751,7 @@ export type TarotDesignUncheckedCreateWithoutArtInput = {
   engine?: string
   checkpoint?: string | null
   loras: string
+  negativePrompt?: string
   status?: string
   notes: string
   createdAt?: Date | string
@@ -755,6 +782,7 @@ export type TarotDesignUpdateWithoutArtInput = {
   engine?: Prisma.StringFieldUpdateOperationsInput | string
   checkpoint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   loras?: Prisma.StringFieldUpdateOperationsInput | string
+  negativePrompt?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -772,6 +800,7 @@ export type TarotDesignUncheckedUpdateWithoutArtInput = {
   engine?: Prisma.StringFieldUpdateOperationsInput | string
   checkpoint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   loras?: Prisma.StringFieldUpdateOperationsInput | string
+  negativePrompt?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -787,6 +816,7 @@ export type TarotDesignCreateManyDeckInput = {
   engine?: string
   checkpoint?: string | null
   loras: string
+  negativePrompt?: string
   status?: string
   notes: string
   createdAt?: Date | string
@@ -801,6 +831,7 @@ export type TarotDesignUpdateWithoutDeckInput = {
   engine?: Prisma.StringFieldUpdateOperationsInput | string
   checkpoint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   loras?: Prisma.StringFieldUpdateOperationsInput | string
+  negativePrompt?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -817,6 +848,7 @@ export type TarotDesignUncheckedUpdateWithoutDeckInput = {
   engine?: Prisma.StringFieldUpdateOperationsInput | string
   checkpoint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   loras?: Prisma.StringFieldUpdateOperationsInput | string
+  negativePrompt?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -833,6 +865,7 @@ export type TarotDesignUncheckedUpdateManyWithoutDeckInput = {
   engine?: Prisma.StringFieldUpdateOperationsInput | string
   checkpoint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   loras?: Prisma.StringFieldUpdateOperationsInput | string
+  negativePrompt?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -880,6 +913,7 @@ export type TarotDesignSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   engine?: boolean
   checkpoint?: boolean
   loras?: boolean
+  negativePrompt?: boolean
   status?: boolean
   notes?: boolean
   createdAt?: boolean
@@ -901,13 +935,14 @@ export type TarotDesignSelectScalar = {
   engine?: boolean
   checkpoint?: boolean
   loras?: boolean
+  negativePrompt?: boolean
   status?: boolean
   notes?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type TarotDesignOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "deckId" | "key" | "title" | "stylePrompt" | "backPrompt" | "engine" | "checkpoint" | "loras" | "status" | "notes" | "createdAt" | "updatedAt", ExtArgs["result"]["tarotDesign"]>
+export type TarotDesignOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "deckId" | "key" | "title" | "stylePrompt" | "backPrompt" | "engine" | "checkpoint" | "loras" | "negativePrompt" | "status" | "notes" | "createdAt" | "updatedAt", ExtArgs["result"]["tarotDesign"]>
 export type TarotDesignInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   Deck?: boolean | Prisma.TarotDeckDefaultArgs<ExtArgs>
   Art?: boolean | Prisma.TarotDesign$ArtArgs<ExtArgs>
@@ -930,6 +965,10 @@ export type $TarotDesignPayload<ExtArgs extends runtime.Types.Extensions.Interna
     engine: string
     checkpoint: string | null
     loras: string
+    /**
+     * What the render should avoid (SDXL/Illustrious lanes, e.g. the Zuzu Arthemy house lane).
+     */
+    negativePrompt: string
     status: string
     notes: string
     createdAt: Date
@@ -1314,6 +1353,7 @@ export interface TarotDesignFieldRefs {
   readonly engine: Prisma.FieldRef<"TarotDesign", 'String'>
   readonly checkpoint: Prisma.FieldRef<"TarotDesign", 'String'>
   readonly loras: Prisma.FieldRef<"TarotDesign", 'String'>
+  readonly negativePrompt: Prisma.FieldRef<"TarotDesign", 'String'>
   readonly status: Prisma.FieldRef<"TarotDesign", 'String'>
   readonly notes: Prisma.FieldRef<"TarotDesign", 'String'>
   readonly createdAt: Prisma.FieldRef<"TarotDesign", 'DateTime'>

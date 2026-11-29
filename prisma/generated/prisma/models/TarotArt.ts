@@ -61,6 +61,7 @@ export type TarotArtMinAggregateOutputType = {
   engine: string | null
   checkpoint: string | null
   loras: string | null
+  negativePrompt: string | null
   width: number | null
   height: number | null
   status: string | null
@@ -82,6 +83,7 @@ export type TarotArtMaxAggregateOutputType = {
   engine: string | null
   checkpoint: string | null
   loras: string | null
+  negativePrompt: string | null
   width: number | null
   height: number | null
   status: string | null
@@ -103,6 +105,7 @@ export type TarotArtCountAggregateOutputType = {
   engine: number
   checkpoint: number
   loras: number
+  negativePrompt: number
   width: number
   height: number
   status: number
@@ -148,6 +151,7 @@ export type TarotArtMinAggregateInputType = {
   engine?: true
   checkpoint?: true
   loras?: true
+  negativePrompt?: true
   width?: true
   height?: true
   status?: true
@@ -169,6 +173,7 @@ export type TarotArtMaxAggregateInputType = {
   engine?: true
   checkpoint?: true
   loras?: true
+  negativePrompt?: true
   width?: true
   height?: true
   status?: true
@@ -190,6 +195,7 @@ export type TarotArtCountAggregateInputType = {
   engine?: true
   checkpoint?: true
   loras?: true
+  negativePrompt?: true
   width?: true
   height?: true
   status?: true
@@ -298,6 +304,7 @@ export type TarotArtGroupByOutputType = {
   engine: string
   checkpoint: string | null
   loras: string
+  negativePrompt: string
   width: number
   height: number
   status: string
@@ -342,6 +349,7 @@ export type TarotArtWhereInput = {
   engine?: Prisma.StringFilter<"TarotArt"> | string
   checkpoint?: Prisma.StringNullableFilter<"TarotArt"> | string | null
   loras?: Prisma.StringFilter<"TarotArt"> | string
+  negativePrompt?: Prisma.StringFilter<"TarotArt"> | string
   width?: Prisma.IntFilter<"TarotArt"> | number
   height?: Prisma.IntFilter<"TarotArt"> | number
   status?: Prisma.StringFilter<"TarotArt"> | string
@@ -366,6 +374,7 @@ export type TarotArtOrderByWithRelationInput = {
   engine?: Prisma.SortOrder
   checkpoint?: Prisma.SortOrderInput | Prisma.SortOrder
   loras?: Prisma.SortOrder
+  negativePrompt?: Prisma.SortOrder
   width?: Prisma.SortOrder
   height?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -394,6 +403,7 @@ export type TarotArtWhereUniqueInput = Prisma.AtLeast<{
   engine?: Prisma.StringFilter<"TarotArt"> | string
   checkpoint?: Prisma.StringNullableFilter<"TarotArt"> | string | null
   loras?: Prisma.StringFilter<"TarotArt"> | string
+  negativePrompt?: Prisma.StringFilter<"TarotArt"> | string
   width?: Prisma.IntFilter<"TarotArt"> | number
   height?: Prisma.IntFilter<"TarotArt"> | number
   status?: Prisma.StringFilter<"TarotArt"> | string
@@ -418,6 +428,7 @@ export type TarotArtOrderByWithAggregationInput = {
   engine?: Prisma.SortOrder
   checkpoint?: Prisma.SortOrderInput | Prisma.SortOrder
   loras?: Prisma.SortOrder
+  negativePrompt?: Prisma.SortOrder
   width?: Prisma.SortOrder
   height?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -447,6 +458,7 @@ export type TarotArtScalarWhereWithAggregatesInput = {
   engine?: Prisma.StringWithAggregatesFilter<"TarotArt"> | string
   checkpoint?: Prisma.StringNullableWithAggregatesFilter<"TarotArt"> | string | null
   loras?: Prisma.StringWithAggregatesFilter<"TarotArt"> | string
+  negativePrompt?: Prisma.StringWithAggregatesFilter<"TarotArt"> | string
   width?: Prisma.IntWithAggregatesFilter<"TarotArt"> | number
   height?: Prisma.IntWithAggregatesFilter<"TarotArt"> | number
   status?: Prisma.StringWithAggregatesFilter<"TarotArt"> | string
@@ -464,6 +476,7 @@ export type TarotArtCreateInput = {
   engine?: string
   checkpoint?: string | null
   loras: string
+  negativePrompt?: string
   width?: number
   height?: number
   status?: string
@@ -488,6 +501,7 @@ export type TarotArtUncheckedCreateInput = {
   engine?: string
   checkpoint?: string | null
   loras: string
+  negativePrompt?: string
   width?: number
   height?: number
   status?: string
@@ -505,6 +519,7 @@ export type TarotArtUpdateInput = {
   engine?: Prisma.StringFieldUpdateOperationsInput | string
   checkpoint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   loras?: Prisma.StringFieldUpdateOperationsInput | string
+  negativePrompt?: Prisma.StringFieldUpdateOperationsInput | string
   width?: Prisma.IntFieldUpdateOperationsInput | number
   height?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -529,6 +544,7 @@ export type TarotArtUncheckedUpdateInput = {
   engine?: Prisma.StringFieldUpdateOperationsInput | string
   checkpoint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   loras?: Prisma.StringFieldUpdateOperationsInput | string
+  negativePrompt?: Prisma.StringFieldUpdateOperationsInput | string
   width?: Prisma.IntFieldUpdateOperationsInput | number
   height?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -550,6 +566,7 @@ export type TarotArtCreateManyInput = {
   engine?: string
   checkpoint?: string | null
   loras: string
+  negativePrompt?: string
   width?: number
   height?: number
   status?: string
@@ -567,6 +584,7 @@ export type TarotArtUpdateManyMutationInput = {
   engine?: Prisma.StringFieldUpdateOperationsInput | string
   checkpoint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   loras?: Prisma.StringFieldUpdateOperationsInput | string
+  negativePrompt?: Prisma.StringFieldUpdateOperationsInput | string
   width?: Prisma.IntFieldUpdateOperationsInput | number
   height?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -588,6 +606,7 @@ export type TarotArtUncheckedUpdateManyInput = {
   engine?: Prisma.StringFieldUpdateOperationsInput | string
   checkpoint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   loras?: Prisma.StringFieldUpdateOperationsInput | string
+  negativePrompt?: Prisma.StringFieldUpdateOperationsInput | string
   width?: Prisma.IntFieldUpdateOperationsInput | number
   height?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -625,6 +644,7 @@ export type TarotArtCountOrderByAggregateInput = {
   engine?: Prisma.SortOrder
   checkpoint?: Prisma.SortOrder
   loras?: Prisma.SortOrder
+  negativePrompt?: Prisma.SortOrder
   width?: Prisma.SortOrder
   height?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -657,6 +677,7 @@ export type TarotArtMaxOrderByAggregateInput = {
   engine?: Prisma.SortOrder
   checkpoint?: Prisma.SortOrder
   loras?: Prisma.SortOrder
+  negativePrompt?: Prisma.SortOrder
   width?: Prisma.SortOrder
   height?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -678,6 +699,7 @@ export type TarotArtMinOrderByAggregateInput = {
   engine?: Prisma.SortOrder
   checkpoint?: Prisma.SortOrder
   loras?: Prisma.SortOrder
+  negativePrompt?: Prisma.SortOrder
   width?: Prisma.SortOrder
   height?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -832,6 +854,7 @@ export type TarotArtCreateWithoutDeckInput = {
   engine?: string
   checkpoint?: string | null
   loras: string
+  negativePrompt?: string
   width?: number
   height?: number
   status?: string
@@ -854,6 +877,7 @@ export type TarotArtUncheckedCreateWithoutDeckInput = {
   engine?: string
   checkpoint?: string | null
   loras: string
+  negativePrompt?: string
   width?: number
   height?: number
   status?: string
@@ -904,6 +928,7 @@ export type TarotArtScalarWhereInput = {
   engine?: Prisma.StringFilter<"TarotArt"> | string
   checkpoint?: Prisma.StringNullableFilter<"TarotArt"> | string | null
   loras?: Prisma.StringFilter<"TarotArt"> | string
+  negativePrompt?: Prisma.StringFilter<"TarotArt"> | string
   width?: Prisma.IntFilter<"TarotArt"> | number
   height?: Prisma.IntFilter<"TarotArt"> | number
   status?: Prisma.StringFilter<"TarotArt"> | string
@@ -921,6 +946,7 @@ export type TarotArtCreateWithoutCardInput = {
   engine?: string
   checkpoint?: string | null
   loras: string
+  negativePrompt?: string
   width?: number
   height?: number
   status?: string
@@ -943,6 +969,7 @@ export type TarotArtUncheckedCreateWithoutCardInput = {
   engine?: string
   checkpoint?: string | null
   loras: string
+  negativePrompt?: string
   width?: number
   height?: number
   status?: string
@@ -986,6 +1013,7 @@ export type TarotArtCreateWithoutDesignInput = {
   engine?: string
   checkpoint?: string | null
   loras: string
+  negativePrompt?: string
   width?: number
   height?: number
   status?: string
@@ -1008,6 +1036,7 @@ export type TarotArtUncheckedCreateWithoutDesignInput = {
   engine?: string
   checkpoint?: string | null
   loras: string
+  negativePrompt?: string
   width?: number
   height?: number
   status?: string
@@ -1054,6 +1083,7 @@ export type TarotArtCreateManyDeckInput = {
   engine?: string
   checkpoint?: string | null
   loras: string
+  negativePrompt?: string
   width?: number
   height?: number
   status?: string
@@ -1071,6 +1101,7 @@ export type TarotArtUpdateWithoutDeckInput = {
   engine?: Prisma.StringFieldUpdateOperationsInput | string
   checkpoint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   loras?: Prisma.StringFieldUpdateOperationsInput | string
+  negativePrompt?: Prisma.StringFieldUpdateOperationsInput | string
   width?: Prisma.IntFieldUpdateOperationsInput | number
   height?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1093,6 +1124,7 @@ export type TarotArtUncheckedUpdateWithoutDeckInput = {
   engine?: Prisma.StringFieldUpdateOperationsInput | string
   checkpoint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   loras?: Prisma.StringFieldUpdateOperationsInput | string
+  negativePrompt?: Prisma.StringFieldUpdateOperationsInput | string
   width?: Prisma.IntFieldUpdateOperationsInput | number
   height?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1113,6 +1145,7 @@ export type TarotArtUncheckedUpdateManyWithoutDeckInput = {
   engine?: Prisma.StringFieldUpdateOperationsInput | string
   checkpoint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   loras?: Prisma.StringFieldUpdateOperationsInput | string
+  negativePrompt?: Prisma.StringFieldUpdateOperationsInput | string
   width?: Prisma.IntFieldUpdateOperationsInput | number
   height?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1133,6 +1166,7 @@ export type TarotArtCreateManyCardInput = {
   engine?: string
   checkpoint?: string | null
   loras: string
+  negativePrompt?: string
   width?: number
   height?: number
   status?: string
@@ -1150,6 +1184,7 @@ export type TarotArtUpdateWithoutCardInput = {
   engine?: Prisma.StringFieldUpdateOperationsInput | string
   checkpoint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   loras?: Prisma.StringFieldUpdateOperationsInput | string
+  negativePrompt?: Prisma.StringFieldUpdateOperationsInput | string
   width?: Prisma.IntFieldUpdateOperationsInput | number
   height?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1172,6 +1207,7 @@ export type TarotArtUncheckedUpdateWithoutCardInput = {
   engine?: Prisma.StringFieldUpdateOperationsInput | string
   checkpoint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   loras?: Prisma.StringFieldUpdateOperationsInput | string
+  negativePrompt?: Prisma.StringFieldUpdateOperationsInput | string
   width?: Prisma.IntFieldUpdateOperationsInput | number
   height?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1192,6 +1228,7 @@ export type TarotArtUncheckedUpdateManyWithoutCardInput = {
   engine?: Prisma.StringFieldUpdateOperationsInput | string
   checkpoint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   loras?: Prisma.StringFieldUpdateOperationsInput | string
+  negativePrompt?: Prisma.StringFieldUpdateOperationsInput | string
   width?: Prisma.IntFieldUpdateOperationsInput | number
   height?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1212,6 +1249,7 @@ export type TarotArtCreateManyDesignInput = {
   engine?: string
   checkpoint?: string | null
   loras: string
+  negativePrompt?: string
   width?: number
   height?: number
   status?: string
@@ -1229,6 +1267,7 @@ export type TarotArtUpdateWithoutDesignInput = {
   engine?: Prisma.StringFieldUpdateOperationsInput | string
   checkpoint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   loras?: Prisma.StringFieldUpdateOperationsInput | string
+  negativePrompt?: Prisma.StringFieldUpdateOperationsInput | string
   width?: Prisma.IntFieldUpdateOperationsInput | number
   height?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1251,6 +1290,7 @@ export type TarotArtUncheckedUpdateWithoutDesignInput = {
   engine?: Prisma.StringFieldUpdateOperationsInput | string
   checkpoint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   loras?: Prisma.StringFieldUpdateOperationsInput | string
+  negativePrompt?: Prisma.StringFieldUpdateOperationsInput | string
   width?: Prisma.IntFieldUpdateOperationsInput | number
   height?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1271,6 +1311,7 @@ export type TarotArtUncheckedUpdateManyWithoutDesignInput = {
   engine?: Prisma.StringFieldUpdateOperationsInput | string
   checkpoint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   loras?: Prisma.StringFieldUpdateOperationsInput | string
+  negativePrompt?: Prisma.StringFieldUpdateOperationsInput | string
   width?: Prisma.IntFieldUpdateOperationsInput | number
   height?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1294,6 +1335,7 @@ export type TarotArtSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   engine?: boolean
   checkpoint?: boolean
   loras?: boolean
+  negativePrompt?: boolean
   width?: boolean
   height?: boolean
   status?: boolean
@@ -1320,6 +1362,7 @@ export type TarotArtSelectScalar = {
   engine?: boolean
   checkpoint?: boolean
   loras?: boolean
+  negativePrompt?: boolean
   width?: boolean
   height?: boolean
   status?: boolean
@@ -1330,7 +1373,7 @@ export type TarotArtSelectScalar = {
   updatedAt?: boolean
 }
 
-export type TarotArtOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "deckId" | "designId" | "cardId" | "side" | "purpose" | "prompt" | "engine" | "checkpoint" | "loras" | "width" | "height" | "status" | "error" | "artJobId" | "artImageId" | "createdAt" | "updatedAt", ExtArgs["result"]["tarotArt"]>
+export type TarotArtOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "deckId" | "designId" | "cardId" | "side" | "purpose" | "prompt" | "engine" | "checkpoint" | "loras" | "negativePrompt" | "width" | "height" | "status" | "error" | "artJobId" | "artImageId" | "createdAt" | "updatedAt", ExtArgs["result"]["tarotArt"]>
 export type TarotArtInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   Deck?: boolean | Prisma.TarotDeckDefaultArgs<ExtArgs>
   Design?: boolean | Prisma.TarotArt$DesignArgs<ExtArgs>
@@ -1355,6 +1398,7 @@ export type $TarotArtPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     engine: string
     checkpoint: string | null
     loras: string
+    negativePrompt: string
     width: number
     height: number
     status: string
@@ -1745,6 +1789,7 @@ export interface TarotArtFieldRefs {
   readonly engine: Prisma.FieldRef<"TarotArt", 'String'>
   readonly checkpoint: Prisma.FieldRef<"TarotArt", 'String'>
   readonly loras: Prisma.FieldRef<"TarotArt", 'String'>
+  readonly negativePrompt: Prisma.FieldRef<"TarotArt", 'String'>
   readonly width: Prisma.FieldRef<"TarotArt", 'Int'>
   readonly height: Prisma.FieldRef<"TarotArt", 'Int'>
   readonly status: Prisma.FieldRef<"TarotArt", 'String'>

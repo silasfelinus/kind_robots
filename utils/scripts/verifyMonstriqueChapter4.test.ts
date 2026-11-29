@@ -153,8 +153,8 @@ for (const spec of [MONSTRESS_CONVENTION, MONSTRIQUE_GENERAL_SPEC]) {
       spec.id + ' ' + id,
     )
 }
-assert.deepEqual(MONSTRIQUE_ENDINGS.slice(-1), ['on-camera'])
-assert.deepEqual([...KIT_ENDINGS].slice(-1), [CHAPTER_FOUR_ENDING])
+assert.ok(MONSTRIQUE_ENDINGS.includes('on-camera'))
+assert.ok(KIT_ENDINGS.includes(CHAPTER_FOUR_ENDING))
 const catalog = new Set(
   achievementsForGame('monstress-convention').map((entry) => entry.code),
 )

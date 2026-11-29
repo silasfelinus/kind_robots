@@ -285,15 +285,11 @@ export const CASE_ENDINGS: readonly CaseEnding[] = [
 ]
 
 /**
- * Filed endings the scrapbook does not list yet. The kit's Vignette tier
- * caps scrapbook endings at five, all taken, so Chapter Five's filing is a
- * case file and an ending card but not a scrapbook page until Silas raises
- * the cap or retires one. "Every Front Page" asks only for the listed ones.
+ * Filed endings the scrapbook does not list yet: Chapter Five's filing, held
+ * back when the kit's five-ending cap was full. Chapter Six's five endings
+ * are scrapbook endings on the kit's per-game endings allowance.
  */
-export const OFF_KIT_ENDINGS: readonly CaseEnding[] = [
-  CHAPTER_FIVE_ENDING,
-  ...CHAPTER_SIX_ENDINGS,
-]
+export const OFF_KIT_ENDINGS: readonly CaseEnding[] = [CHAPTER_FIVE_ENDING]
 
 /** Card and case-file titles for the endings the scrapbook does not list. */
 export const OFF_KIT_ENDING_TITLES: Partial<Record<CaseEnding, string>> = {

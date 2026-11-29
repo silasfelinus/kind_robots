@@ -5,7 +5,8 @@
 // Countess is unmasked only with all five), refused premature and wrong
 // accusations, all five STORY-BIBLE endings reachable as solved cases the
 // player chooses in both editions, graph search and random walks, scores per
-// edition, no mature content in the general edition, the caps, case files,
+// edition, no mature content in the general edition, the per-game allowances
+// (badges, scrapbook moments and endings), case files,
 // save back-compat and hotspot ids that are unique across every chapter.
 
 import assert from 'node:assert/strict'
@@ -17,7 +18,6 @@ import {
   ITEMS,
   KIT_ENDINGS,
   OFF_KIT_ENDINGS,
-  OFF_KIT_ENDING_TITLES,
   TOPICS,
   availableTopics,
   beginChapterSix,
@@ -91,7 +91,10 @@ import {
 } from '../monstressConvention/accountSave'
 import { DEDUCTIONS } from '../monstressConvention/depth'
 import { BANTER } from '../monstressConvention/romance'
-import { achievementsForGame } from '../achievements/gameAchievements'
+import {
+  MAIN_GAME_ACHIEVEMENT_ALLOWANCES,
+  achievementsForGame,
+} from '../achievements/gameAchievements'
 import { MONSTRESS_CONVENTION } from '../playbookKit/games/monstressConvention'
 import { auditPlaybookKit } from '../playbookKit/budget'
 import {
@@ -220,27 +223,83 @@ assert.equal(chapterFiveMaxScore('mature'), 104)
 assert.equal(chapterFiveMaxScore('general'), 100)
 assert.equal(chapterMaxScore({ chapter: 6 }, 'general'), SIX_MAX)
 
-// Caps: no new badge, vignette or scrapbook ending. The five endings are
-// case files and ending cards, off the kit like Chapter Five's filing.
+// Caps (Silas, 2026-11-29: "Go ahead and add limits as needed"): Chapter Six
+// adds seven badges, two scrapbook moments and five scrapbook endings, on
+// MONSTRIQUE's own allowances. Other games keep the 30-badge cap.
 const catalog = achievementsForGame('monstress-convention')
-assert.equal(catalog.length, 30, 'the badge catalog stays at its cap')
-assert.ok(
-  !catalog.some((entry) =>
-    /last-call|somebody|scapegoat|too-early|ten-percent/.test(entry.code),
-  ),
+const SIX_BADGES = [
+  'monstress-convention-night-manager-cleared',
+  'monstress-convention-nice-wig',
+  'monstress-convention-ending-last-call',
+  'monstress-convention-ending-somebody',
+  'monstress-convention-ending-scapegoat',
+  'monstress-convention-ending-too-early',
+  'monstress-convention-ending-ten-percent',
+]
+for (const code of SIX_BADGES)
+  assert.ok(
+    catalog.some((entry) => entry.code === code),
+    code + ' is in the catalog',
+  )
+assert.equal(
+  MAIN_GAME_ACHIEVEMENT_ALLOWANCES['monstress-convention'],
+  catalog.length,
+  'the allowance is the catalog size',
 )
-assert.equal(MONSTRESS_CONVENTION.moments.length, 12, 'vignette cap unchanged')
-assert.equal(MONSTRESS_CONVENTION.endings.length, 5)
-assert.ok(auditPlaybookKit(MONSTRESS_CONVENTION).ok, 'kit inside its caps')
 assert.deepEqual(
-  [...OFF_KIT_ENDINGS],
-  [CHAPTER_FIVE_ENDING, ...CHAPTER_SIX_ENDINGS],
+  Object.keys(MAIN_GAME_ACHIEVEMENT_ALLOWANCES),
+  ['monstress-convention'],
+  'no other game runs past 30',
 )
+for (const entry of catalog)
+  for (const text of [
+    entry.label,
+    entry.message,
+    entry.tooltip,
+    entry.subtleHint,
+    entry.artPrompt,
+  ])
+    assert.doesNotMatch(text, /Draculina|Countess|vampire countess/, entry.code)
+assert.ok(
+  auditPlaybookKit(MONSTRESS_CONVENTION).ok,
+  'kit inside its allowances',
+)
+for (const dimension of ['endings', 'moments'])
+  assert.ok(
+    MONSTRESS_CONVENTION.allowances?.some(
+      (allowance) =>
+        allowance.dimension === dimension && /Silas/.test(allowance.reason),
+    ),
+    dimension + ' allowance cites Silas',
+  )
+assert.deepEqual([...OFF_KIT_ENDINGS], [CHAPTER_FIVE_ENDING])
 assert.deepEqual([...MONSTRIQUE_ENDINGS], [...KIT_ENDINGS])
+assert.deepEqual(MONSTRIQUE_ENDINGS.slice(-5), [...CHAPTER_SIX_ENDINGS])
+for (const id of ['nobody-asks', 'last-call-crypt'])
+  for (const spec of [MONSTRESS_CONVENTION, MONSTRIQUE_GENERAL_SPEC]) {
+    const moment = spec.moments.find((entry) => entry.id === id)
+    assert.ok(moment, spec.id + ' lists ' + id)
+    assert.equal(moment!.act, 6)
+    assert.doesNotMatch(
+      moment!.caption + moment!.art.brief,
+      /Draculina|Countess|killed|murder/i,
+      id + ' is spoiler-light',
+    )
+  }
 for (const ending of CHAPTER_SIX_ENDINGS) {
   assert.ok(CASE_ENDINGS.includes(ending))
   assert.equal(endingChapter(ending), 6)
-  assert.equal(OFF_KIT_ENDING_TITLES[ending], CHAPTER_SIX_ENDING_TITLES[ending])
+  for (const spec of [MONSTRESS_CONVENTION, MONSTRIQUE_GENERAL_SPEC]) {
+    const page = spec.endings.find((entry) => entry.id === ending)
+    assert.ok(page, spec.id + ' lists ' + ending)
+    assert.equal(page!.title, CHAPTER_SIX_ENDING_TITLES[ending])
+    assert.equal(page!.art.src, undefined, ending + ' waits for its plate')
+    assert.doesNotMatch(
+      page!.hint + page!.summary + page!.art.brief + page!.art.alt,
+      /Draculina|Countess|vampire/i,
+      ending + ' scrapbook page is spoiler-free',
+    )
+  }
   assert.ok(ENDING_ROUTE_NOTES[ending].length > 30)
   assert.doesNotMatch(ENDING_ROUTE_NOTES[ending], /Draculina|Countess/)
 }
@@ -255,7 +314,6 @@ for (const spec of [MONSTRESS_CONVENTION, MONSTRIQUE_GENERAL_SPEC]) {
   const act = spec.acts.find((entry) => entry.id === 6)
   assert.ok(act, spec.id + ' lists Chapter Six')
   assert.doesNotMatch(act!.blurb, /Draculina|Countess|vampire/i, 'spoiler-free')
-  assert.ok(!spec.endings.some((ending) => isSix(ending.id)))
 }
 for (const id of [
   'climbing-fog',
@@ -264,10 +322,6 @@ for (const id of [
   'stake-for-a-party',
 ])
   assert.equal(DEDUCTIONS[id]?.chapter, 6, id)
-
-function isSix(ending: string): ending is ChapterSixEnding {
-  return (CHAPTER_SIX_ENDINGS as readonly string[]).includes(ending)
-}
 
 // --- 3. The handoff from Chapter Five ----------------------------------------
 
@@ -755,6 +809,13 @@ const CHOICES: Record<ChapterSixEnding, [RoomId, string, string]> = {
   'headline-too-early': ['investigators-room', 'nico', 'post-it-now'],
   'ten-percent': ['odette-room', 'odette-ghost', 'ten-percent'],
 }
+const ENDING_BADGES: Record<ChapterSixEnding, string> = {
+  'last-call': 'monstress-convention-ending-last-call',
+  'miss-somebody': 'monstress-convention-ending-somebody',
+  'miss-scapegoat': 'monstress-convention-ending-scapegoat',
+  'headline-too-early': 'monstress-convention-ending-too-early',
+  'ten-percent': 'monstress-convention-ending-ten-percent',
+}
 const ENDING_WORDS: Record<ChapterSixEnding, RegExp> = {
   'last-call': /LAST CALL.*elbow/,
   'miss-somebody': /LITTLE MISS SOMEBODY.*MARTA/,
@@ -833,8 +894,18 @@ for (const edition of editions) {
     }
     assert.deepEqual(
       achievementsFor(before, p.state, [ending]),
-      [],
-      'a Chapter Six ending earns no new badge',
+      [ENDING_BADGES[ending]],
+      'each Chapter Six ending earns its own badge',
+    )
+    assert.ok(
+      achievementsFor(newChapterSix(5), p.state).includes(
+        'monstress-convention-nice-wig',
+      ),
+    )
+    assert.ok(
+      achievementsFor(newChapterSix(5), p.state).includes(
+        'monstress-convention-night-manager-cleared',
+      ),
     )
     assert.ok(restoreCase(JSON.parse(JSON.stringify(p.state))))
   }
@@ -1176,5 +1247,5 @@ assert.match(
 )
 
 console.log(
-  `Monstrique Chapter Six: Last Call Again handoff, unique hotspot ids (Chapter Four's projector renamed), ${Object.keys(ROUTES).length} keys with two or more routes, fair play by script and by graph search, refused early and wrong accusations, all five endings (${CHAPTER_SIX_ENDINGS.join(', ')}) reachable in both editions (${SIX_MAX} in each), random walks, Norb hands-off, caps, case files and saves passed`,
+  `Monstrique Chapter Six: Last Call Again handoff, unique hotspot ids (Chapter Four's projector renamed), ${Object.keys(ROUTES).length} keys with two or more routes, fair play by script and by graph search, refused early and wrong accusations, all five endings (${CHAPTER_SIX_ENDINGS.join(', ')}) reachable in both editions (${SIX_MAX} in each), random walks, Norb hands-off, allowances (seven badges, two moments, five scrapbook endings), case files and saves passed`,
 )

@@ -11,7 +11,13 @@ import {
   ORACLE_CARD_BY_ID,
   ORACLE_CONTENT,
 } from '../oracle/content'
-import { buildReading } from '../oracle/reading'
+import { buildReading, composeReading } from '../oracle/reading'
+import {
+  TAROT_JOURNAL_MAX,
+  journalCards,
+  journalDraw,
+  sanitizeJournal,
+} from '../tarot/journal'
 import { ORACLE_READER_LIST, readerFor } from '../oracle/readers'
 import { ORACLE_READER_IDS } from '../oracle/types'
 import { ORACLE_SPREAD_IDS, spreadPositionIds } from '../oracle/spreads'
@@ -417,6 +423,99 @@ assert.equal(readerFor('nobody').id, 'kind')
 assert.equal(sanitizeSettings({}).reader, 'kind')
 assert.equal(sanitizeSettings({ reader: 'celestine' }).reader, 'celestine')
 assert.equal(sanitizeSettings({ reader: 'bogus' }).reader, 'kind')
+
+// --- Per-reader minor arcana (t-019): every tone voices all 56 minors ---
+const minorIds = ORACLE_CARDS.filter((card) => card.arcana !== 'major').map(
+  (card) => card.id,
+)
+for (const entry of ORACLE_READER_LIST.filter((r) => r.id !== 'kind')) {
+  for (const id of minorIds) {
+    const text = entry.content.cardText?.[id]
+    assert.ok(
+      text?.upright && text.reversed && text.prompt?.endsWith('?'),
+      `${entry.id} minor ${id}`,
+    )
+  }
+}
+{
+  // A drawn minor reads in the chosen reader's own words and question.
+  const sprocket = readerFor('sprocket').content
+  const minor = ORACLE_CARDS.find((card) => card.id === minorIds[0])!
+  const read = buildReading([minor], sprocket, 'one', 'minor-voice')
+  const drawn = read.cards[0]!
+  assert.equal(drawn.card.id, minor.id)
+  assert.ok(
+    read.passages[0]!.endsWith(
+      sprocket.cardText![minor.id]![drawn.orientation]!,
+    ),
+  )
+  assert.ok(read.closing.endsWith(sprocket.cardText![minor.id]!.prompt!))
+}
+
+// --- Reading journal (t-021): replay a kept reading exactly ---
+{
+  const content = readerFor('celestine').content
+  const kept = buildReading(ORACLE_CARDS, content, 'five', 'journal-seed')
+  const entry = sanitizeJournal([
+    {
+      id: 'j1',
+      keptAt: '2026-11-29T01:00:00Z',
+      title: 'The Heart of It',
+      spread: 'five',
+      seed: 'journal-seed',
+      reader: 'celestine',
+      deck: 'kind-robots',
+      profile: 'Silas',
+      cards: journalCards(kept.cards),
+    },
+  ])[0]!
+  const cards = journalDraw(entry, (id) => ORACLE_CARD_BY_ID[id])
+  assert.ok(cards)
+  assert.equal(
+    composeReading(cards, content, entry.spread, entry.seed).text,
+    kept.text,
+  )
+  assert.equal(
+    journalDraw(
+      { ...entry, cards: [['no-such-card', 'u'], ...entry.cards.slice(1)] },
+      (id) => ORACLE_CARD_BY_ID[id],
+    ),
+    null,
+  )
+  // Untrusted input: wrong card count, bad spread, duplicates and junk drop out.
+  const junk = sanitizeJournal([
+    entry,
+    { ...entry },
+    { ...entry, id: 'j2', cards: entry.cards.slice(0, 2) },
+    { ...entry, id: 'j3', spread: 'seven' },
+    { ...entry, id: 'j4', reader: 'nobody' },
+    'nope',
+    null,
+  ])
+  assert.deepEqual(
+    junk.map((e) => e.id),
+    ['j1', 'j4'],
+  )
+  assert.equal(junk[1]!.reader, 'kind')
+  const many = Array.from({ length: TAROT_JOURNAL_MAX + 5 }, (_, i) => ({
+    ...entry,
+    id: `m${i}`,
+    keptAt: new Date(Date.UTC(2026, 10, 1, 0, i)).toISOString(),
+  }))
+  const capped = sanitizeJournal(many)
+  assert.equal(capped.length, TAROT_JOURNAL_MAX)
+  assert.equal(capped[0]!.id, `m${TAROT_JOURNAL_MAX + 4}`)
+  // Saves round-trip the journal, older saves load with none, and a full
+  // journal still fits the account save budget.
+  const withJournal = parseTarotAccountSave({
+    ...emptyTarotSave(),
+    journal: many,
+  })
+  assert.equal(withJournal.journal.length, TAROT_JOURNAL_MAX)
+  const legacy = { ...emptyTarotSave() } as Record<string, unknown>
+  delete legacy.journal
+  assert.deepEqual(parseTarotAccountSave(legacy).journal, [])
+}
 
 // --- Store regression: writeLocal must never call touch (touch calls writeLocal).
 // kind_robots#6044 shipped `touch()` inside writeLocal, an infinite recursion on

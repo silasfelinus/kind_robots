@@ -197,7 +197,11 @@ for (const key of Object.keys(CHAPTER_SIX_TOPICS)) assert.ok(TOPICS[key])
 for (const key of Object.keys(CHAPTER_SIX_ITEMS)) assert.ok(ITEMS[key])
 assert.equal(modelForHotspot('hettie')?.id, 'hettie')
 assert.equal(modelForHotspot('countess-crypt')?.id, 'draculina')
-assert.match(CHARACTER_MODELS.hettie.role, /proposed/i, 'Hettie is proposed')
+assert.match(
+  CHARACTER_MODELS.hettie.role,
+  /canonical, approved by Silas 2026-11-29/,
+  'Hettie is canonical',
+)
 assert.match(CHARACTER_MODELS.hettie.apparentAge, /adult/)
 assert.equal(CHARACTER_MODELS.hettie.general, true)
 assert.equal(speakerOf('Hettie: Sweetie.')?.id, 'hettie')

@@ -18,16 +18,17 @@
  * No fail states (Silas, 2026-11-28): accusing the Countess before the
  * proofs, or Marta at any time, is refused with a hint and changes nothing.
  * The five STORY-BIBLE endings are all solved cases the player chooses once
- * the Countess is unmasked, never a loss: Last Call, Little Miss Somebody
+ * the Countess is unmasked, never a loss (reworked under no fail states and
+ * approved by Silas 2026-11-29): Last Call, Little Miss Somebody
  * (with the corrected credits), Little Miss Scapegoat (the paper's own
  * correction, Marta cleared in print), Headline Too Early (posted before the
  * lawyers read it) and Ten Percent Forever (Odette's bribe). The ghosts go
  * free in every one, because the killer has been named. t-010 owns their
  * longer consequences and plates.
  *
- * One new supporting NPC is PROPOSED, not canonical: Hettie Hex, who keeps
- * Hex & Giggles and gossips. She holds no route on her own. Everyone with a
- * line is an adult, and nothing here is mature-only.
+ * One new supporting NPC, canonical (approved by Silas 2026-11-29): Hettie
+ * Hex, who keeps Hex & Giggles and gossips. She holds no route on her own.
+ * Everyone with a line is an adult, and nothing here is mature-only.
  * Story canon: conductor projects/monstress-convention/STORY-BIBLE.md.
  *
  * Every hotspot coordinate lives in CHAPTER_SIX_ROOMS below, so the art pass
@@ -62,9 +63,8 @@ export const CHAPTER_SIX_ENDINGS: readonly ChapterSixEnding[] = [
 ]
 
 /**
- * The scrapbook already shows five filed endings, the Vignette cap, so these
- * five are case files and ending cards but not scrapbook pages until Silas
- * raises the cap. Their titles for case files and the card.
+ * Titles for case files and the ending card. All five are scrapbook pages on
+ * MONSTRIQUE's per-game endings allowance (Silas, 2026-11-29).
  */
 export const CHAPTER_SIX_ENDING_TITLES: Record<ChapterSixEnding, string> = {
   'last-call': 'Last Call',
@@ -280,7 +280,7 @@ export const CHAPTER_SIX_TOPICS: Record<string, string> = {
   'the-empty-chair': 'The empty armchair on your tape',
   'grave-soil': 'What Marta smelled',
   'nice-wig': '“Nice wig”',
-  'you-did-it': 'Name her: “You killed them both”',
+  'you-did-it': 'Accuse her: “Was it you?”',
   'print-last-call': 'Front page: LAST CALL, the whole truth',
   'print-somebody': 'Front page: LITTLE MISS SOMEBODY, credits corrected',
   'print-scapegoat': 'Front page: LITTLE MISS SCAPEGOAT, our own correction',
@@ -706,7 +706,7 @@ export function chapterSixInterview(
       if (missing.length)
         return refuse(
           state,
-          'Draculina laughs, a pretty little laugh. Draculina: Me? Darling, I was on camera all night. Norb, from the steps: She is laughing because we cannot prove it, Iris. Not yet. We still need ' +
+          'Draculina laughs, a pretty little laugh. Draculina: Me? Darling, I was on camera all night. Norb, from the steps: A name without proof is a guess, Iris, and a guess is a headline too early. We still need ' +
             listOf(missing) +
             '. Ask her about each one when we have it. Accusations are free. Proof is the expensive part.',
         )

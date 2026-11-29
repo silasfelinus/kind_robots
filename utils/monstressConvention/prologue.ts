@@ -1728,6 +1728,20 @@ function useItem(state: CaseState, item: string, target: string): CaseResult {
   if (chapterFour) return chapterFour
   const chapterFive = chapterFiveItem(state, next, item, target)
   if (chapterFive) return chapterFive
+  if (item === 'camera' && target === 'knife') {
+    if (has(state, 'knife-photo'))
+      return withLine(
+        state,
+        'Iris: The knife is already on film. Norb: Twice would be vanity.',
+        false,
+      )
+    add(next.evidence, 'knife-photo')
+    add(next.topics, 'knife-origin')
+    return withLine(
+      next,
+      'Iris crouches and shoots the knife right where it fell, flash and all. Iris: One jewelled knife, two victims, and a studio stamp on the guard. Norb, from the doorway: Thank you. I will study the picture, not the weapon.',
+    )
+  }
   if (item === 'plastic-fangs' && target === 'violet-ghost') {
     drop(next.inventory, item)
     add(next.flags, 'fangs-returned')
@@ -2081,11 +2095,23 @@ function performCaseAction(state: CaseState, action: CaseAction): CaseResult {
       add(next.topics, 'room-access')
     } else if (target === 'ice-machine') {
       add(next.topics, 'ice-clank')
+      if (
+        !iris &&
+        (has(next, 'fangs-lost') || has(next, 'bucket-traced')) &&
+        !has(next, 'makeup-smear')
+      ) {
+        add(next.evidence, 'makeup-smear')
+        return withLine(
+          next,
+          'Norb peers at the ice machine from a hygienic distance. Norb: The lid is up an inch, Iris. Under the ice, a bucket from 205, and on the handle a smear of skin-tone foundation. I can see it from here. Getting it out is your department.',
+        )
+      }
     } else if (target === 'maintenance-log') {
       add(next.topics, 'ice-clank')
       add(next.flags, WINDOW_LATCH)
     } else if (target === 'memorabilia-case') {
       add(next.topics, 'shrine')
+      if (!iris) add(next.evidence, 'shrine-photo')
     } else if (target === 'odette-purse') {
       add(next.topics, 'violet-fee')
     } else if (target === 'nico') {
@@ -2159,8 +2185,9 @@ function performCaseAction(state: CaseState, action: CaseAction): CaseResult {
       'fire-escape': has(state, 'neighbor-testimony')
         ? 'Iris: Dolores’s window opens onto the fire escape, and the fire escape runs right past 205’s bathroom window.'
         : 'Iris: A window onto the fire escape. It is Dolores’s window, though. I should talk to her before I climb out of it.',
-      'memorabilia-case':
-        'Iris: The 1964 Beach Hex line-up: vampire, werewolf, lagoon girl, mummy. Four jewelled Hexblades on velvet. Marta: Don’t smudge the glass.',
+      'memorabilia-case': iris
+        ? 'Iris: The 1964 Beach Hex line-up: vampire, werewolf, lagoon girl, mummy. Four jewelled Hexblades on velvet. Marta: Don’t smudge the glass.'
+        : 'Norb, hands behind his back: Four Hexblades on the velvet, Iris, and five dents in it. I counted from here. Marta: Dust. Norb: Dust does not come in the shape of a knife.',
       gavin:
         'Iris: A creep with a telephoto lens. Creepy isn’t the same as killer.',
       'sewer-hatch':
@@ -2409,6 +2436,17 @@ function performCaseAction(state: CaseState, action: CaseAction): CaseResult {
     add(next.topics, 'ghost-accounts')
     add(next.topics, 'missing-fangs')
     add(next.topics, 'violet-fee')
+    if (
+      chapterOf(state) === 1 &&
+      has(state, 'makeup-smear') &&
+      !has(state, 'violet-scent')
+    ) {
+      add(next.evidence, 'violet-scent')
+      return withLine(
+        next,
+        'Violet: You found the bucket? Then here is something I never told the mirror. When the ice came in, I smelled cold cream. Like a dressing room. It went right past me.',
+      )
+    }
     return withLine(
       next,
       'Violet: Booked for one night, cape and fangs, and now I’m haunting the Last Call with my client forever. Worst. Overnight. Ever. And she still owes me.',

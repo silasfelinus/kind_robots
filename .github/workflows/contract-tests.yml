@@ -1525,6 +1525,11 @@ jobs:
       - name: Save the Plumber permanent collection and ending ledger
         run: npx tsx utils/scripts/verifySavePlumberCollection.test.ts
 
+      # Graph-searched two routes per required key across all six chapters;
+      # shard 3 already carries the no-fail sweep.
+      - name: Monstrique cross-chapter fair play, spoilers, witnesses and accusations
+        run: npx tsx utils/scripts/verifyMonstriqueFairPlay.test.ts
+
       - name: Front door link previews, sign-in titles and hub routes
         run: |
           npx tsx utils/scripts/verifyGameLinkPreview.test.ts

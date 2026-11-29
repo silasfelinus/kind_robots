@@ -786,10 +786,21 @@ for (const course of CHAPEL_COURSES.slice(1)) {
       ticks++
     }
     assert.equal(run.mode, 'clear', 'walk the full nave with real input')
-    assert.ok(ticks >= 3600, 'the nave takes at least a minute at walking speed')
+    assert.ok(
+      ticks >= 3600,
+      'the nave takes at least a minute at walking speed',
+    )
     assert.equal(run.boltsOpened, 3, 'all three key galleries were crossed')
-    assert.equal(run.solidAt(652, 14), SOLID_BLOCK, 'the valve lights the stairs')
-    assert.equal(run.lives, lives - 1, 'no deaths after the intentional respawn')
+    assert.equal(
+      run.solidAt(652, 14),
+      SOLID_BLOCK,
+      'the valve lights the stairs',
+    )
+    assert.equal(
+      run.lives,
+      lives - 1,
+      'no deaths after the intentional respawn',
+    )
     console.log(`Brass Chapel walking clear: ${(ticks / 60).toFixed(1)} s`)
   } else {
     const goal = run.goal!

@@ -1339,8 +1339,7 @@ export const CHAPEL_COURSES: readonly StageDef[] = [
         for (let col = 462; col <= 474; col++) line[col] = '='
       }
       if (row === 16) {
-        for (const col of [66, 69, 72, 75, 78, 259, 262, 265])
-          line[col] = 'o'
+        for (const col of [66, 69, 72, 75, 78, 259, 262, 265]) line[col] = 'o'
       }
       if (row === 13) {
         for (const col of [42, 44, 46, 240, 242, 244, 445, 447, 449])

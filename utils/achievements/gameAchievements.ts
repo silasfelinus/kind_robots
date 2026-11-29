@@ -33,6 +33,7 @@ export type AchievementSectionKey =
   | 'every-villain-tactics'
   | 'monstress-convention'
   | 'deepheart'
+  | 'bespoke-abode'
   | 'tarot-studio'
 
 export type AchievementSection = {
@@ -84,6 +85,7 @@ export const ACHIEVEMENT_SECTIONS: readonly AchievementSection[] = [
     icon: 'kind-icon:mask',
   },
   { key: 'deepheart', label: 'Deepheart', icon: 'kind-icon:dungeon' },
+  { key: 'bespoke-abode', label: 'Bespoke Abode', icon: 'kind-icon:home' },
   { key: 'tarot-studio', label: 'Kind Tarot', icon: 'kind-icon:cards' },
 ]
 
@@ -305,6 +307,15 @@ const MAIN_GAMES: AchievementGame[] = [
     title: 'Deepheart',
     section: 'deepheart',
     route: '/admin/deepheart',
+    arcade: false,
+    adminOnly: true,
+    main: true,
+  },
+  {
+    key: 'bespoke-abode',
+    title: 'Bespoke Abode',
+    section: 'bespoke-abode',
+    route: '/admin/bespoke-abode',
     arcade: false,
     adminOnly: true,
     main: true,

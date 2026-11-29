@@ -68,13 +68,14 @@
             >
               <div
                 class="slot-art"
-                :style="slot ? slotStyle(slot.room.theme) : undefined"
+                :style="slot ? slotStyle(slot.rooms[0]!.theme) : undefined"
               >
                 <img
                   v-if="slot"
                   :src="
-                    ABODE_ITEM_MAP[ABODE_THEME_MAP[slot.room.theme].signature]
-                      ?.src
+                    ABODE_ITEM_MAP[
+                      ABODE_THEME_MAP[slot.rooms[0]!.theme].signature
+                    ]?.src
                   "
                   alt=""
                 />
@@ -83,8 +84,10 @@
               <div class="slot-meta">
                 <strong>{{ slot ? slot.name : 'Slot ' + (index + 1) }}</strong>
                 <span v-if="slot">
-                  {{ ABODE_THEME_MAP[slot.room.theme].title }} ·
-                  {{ slot.room.items.length }} pieces · {{ when(slot.savedAt) }}
+                  {{ ABODE_THEME_MAP[slot.rooms[0]!.theme].title }} ·
+                  {{ slot.rooms.length }}
+                  {{ slot.rooms.length === 1 ? 'room' : 'rooms' }} ·
+                  {{ pieceCount(slot) }} pieces · {{ when(slot.savedAt) }}
                 </span>
                 <span v-else>Free</span>
               </div>
@@ -205,6 +208,22 @@
               save.
             </p>
           </div>
+
+          <abode-progress-panel
+            v-else-if="
+              abode.sheet === 'quests' ||
+              abode.sheet === 'achievements' ||
+              abode.sheet === 'collection' ||
+              abode.sheet === 'boutique'
+            "
+            :kind="abode.sheet"
+          />
+          <abode-album-panel v-else-if="abode.sheet === 'album'" />
+          <abode-home-panel v-else-if="abode.sheet === 'home'" />
+          <abode-request-desk v-else-if="abode.sheet === 'desk'" />
+          <div v-else-if="abode.sheet === 'chat'" class="chat-wrap">
+            <kr-group-chat room="bespoke-abode" />
+          </div>
         </div>
       </div>
     </div>
@@ -220,6 +239,7 @@ import {
   ABODE_THEME_MAP,
   type AbodeThemeKey,
 } from '~/utils/bespokeAbode/catalog'
+import type { AbodeHome } from '~/utils/bespokeAbode/save'
 
 const abode = useBespokeAbodeStore()
 const pendingDelete = ref<number | null>(null)
@@ -237,6 +257,14 @@ const heading = computed(
       new: 'Choose a style for your new home',
       load: abode.screen === 'designer' ? 'Save & load' : 'Load a home',
       settings: 'Settings',
+      quests: 'Daily & weekly quests',
+      achievements: 'Achievements',
+      collection: 'Collection book',
+      boutique: 'The Boutique',
+      album: 'Photo album',
+      desk: 'Request Desk',
+      chat: 'Abode Lounge',
+      home: 'Rooms in this home',
     })[abode.sheet ?? 'settings'],
 )
 
@@ -258,6 +286,10 @@ function themeStyle(themeKey: AbodeThemeKey) {
 
 function slotStyle(themeKey: AbodeThemeKey) {
   return themeStyle(themeKey)
+}
+
+function pieceCount(home: AbodeHome) {
+  return home.rooms.reduce((total, room) => total + room.items.length, 0)
 }
 
 function when(iso: string) {
@@ -515,6 +547,12 @@ watch(
   font-size: 0.75rem;
   opacity: 0.7;
   line-height: 1.5;
+}
+.chat-wrap {
+  height: 30rem;
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
 }
 .abode-sheet-enter-active,
 .abode-sheet-leave-active {

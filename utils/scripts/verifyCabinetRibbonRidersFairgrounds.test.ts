@@ -674,7 +674,13 @@ let kept: FestivalSave
 {
   const g = game({ select: true, seed: 11 })
   assert.equal(g.menu?.kind, 'title')
-  assert.deepEqual(g.titleChoices, ['new', 'versus', 'marathon', 'trial', 'midway'])
+  assert.deepEqual(g.titleChoices, [
+    'new',
+    'versus',
+    'marathon',
+    'trial',
+    'midway',
+  ])
   press(g, 'a')
   assert.equal(g.menu?.kind, 'board', 'NEW FESTIVAL opens the board')
   assert.equal(g.save?.fair, 0, 'saved at the first fairground')
@@ -873,7 +879,9 @@ console.log('ribbon riders fairgrounds: ok')
 
 // A best-run ghost is saved only for a completed, faster solo lap, independently of the Festival.
 {
-  const a = FAIRGROUNDS.flatMap((f) => f.arenas).find((a) => a.objective === 'taglap')!
+  const a = FAIRGROUNDS.flatMap((f) => f.arenas).find(
+    (a) => a.objective === 'taglap',
+  )!
   const g = game()
   g.startTrial(a)
   assert.equal(g.mode, 'trial')

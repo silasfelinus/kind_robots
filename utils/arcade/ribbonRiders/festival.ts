@@ -164,13 +164,30 @@ export type TrialRecords = Record<string, TrialRecord>
 export function readTrialRecords(raw: unknown): TrialRecords {
   if (!raw || typeof raw !== 'object') return {}
   const records: TrialRecords = {}
-  for (const arena of FAIRGROUNDS.flatMap((fair) => fair.arenas).filter((a) => a.objective === 'taglap')) {
+  for (const arena of FAIRGROUNDS.flatMap((fair) => fair.arenas).filter(
+    (a) => a.objective === 'taglap',
+  )) {
     const value = (raw as Record<string, unknown>)[arena.id]
     if (!value || typeof value !== 'object') continue
     const { ticks, path } = value as Partial<TrialRecord>
-    if (typeof ticks !== 'number' || !Number.isInteger(ticks) || ticks < 1 || ticks > TRIAL_LIMIT) continue
-    if (!Array.isArray(path) || path.length !== 1 + Math.floor(ticks / GHOST_INTERVAL)) continue
-    if (!path.every((cell) => Number.isInteger(cell) && cell >= 0 && cell < GRID * GRID)) continue
+    if (
+      typeof ticks !== 'number' ||
+      !Number.isInteger(ticks) ||
+      ticks < 1 ||
+      ticks > TRIAL_LIMIT
+    )
+      continue
+    if (
+      !Array.isArray(path) ||
+      path.length !== 1 + Math.floor(ticks / GHOST_INTERVAL)
+    )
+      continue
+    if (
+      !path.every(
+        (cell) => Number.isInteger(cell) && cell >= 0 && cell < GRID * GRID,
+      )
+    )
+      continue
     records[arena.id] = { ticks, path: [...path] }
   }
   return records

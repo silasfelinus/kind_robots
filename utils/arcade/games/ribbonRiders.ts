@@ -211,9 +211,23 @@ const TAG_LAP_PACE = 0.88
 
 type Mode = 'midway' | 'festival' | 'versus' | 'marathon' | 'trial'
 type MenuKind =
-  'title' | 'board' | 'shop' | 'credits' | 'versus' | 'versusResult' | 'trial' | 'trialResult'
+  | 'title'
+  | 'board'
+  | 'shop'
+  | 'credits'
+  | 'versus'
+  | 'versusResult'
+  | 'trial'
+  | 'trialResult'
 type TitleChoice =
-  'continue' | 'new' | 'midway' | 'encore' | 'spool' | 'versus' | 'marathon' | 'trial'
+  | 'continue'
+  | 'new'
+  | 'midway'
+  | 'encore'
+  | 'spool'
+  | 'versus'
+  | 'marathon'
+  | 'trial'
 type Menu = { kind: MenuKind; cursor: number; ticks: number; note: string }
 type Glowbug = { x: number; y: number; vx: number; vy: number }
 
@@ -580,7 +594,9 @@ class RibbonRiders implements ArcadeGameInstance {
   }
 
   private get trialArenas(): FairArena[] {
-    return FAIRGROUNDS.flatMap((fair) => fair.arenas).filter((a) => a.objective === 'taglap')
+    return FAIRGROUNDS.flatMap((fair) => fair.arenas).filter(
+      (a) => a.objective === 'taglap',
+    )
   }
 
   private startTrial(a: FairArena) {
@@ -596,15 +612,39 @@ class RibbonRiders implements ArcadeGameInstance {
     this.player.snips = 0
     this.trialPath = [idx(this.player.x, this.player.y)]
     this.trialResult = ''
-    this.banner = { text: a.name, sub: 'TAG EVERY ARCH IN ORDER', lines: ['RACE YOUR BEST GHOST'], ticks: this.ready }
+    this.banner = {
+      text: a.name,
+      sub: 'TAG EVERY ARCH IN ORDER',
+      lines: ['RACE YOUR BEST GHOST'],
+      ticks: this.ready,
+    }
   }
 
   private finishTrial(success: boolean) {
     const a = this.node!
     const previous = this.trials[a.id]
-    if (success && this.roundTicks > 0 && (!previous || this.roundTicks < previous.ticks)) {
-      this.trials = { ...this.trials, [a.id]: { ticks: this.roundTicks, path: [...this.trialPath] } }
-      this.savePoint = { ...(this.savePoint ?? { v: 1 as const, fair: 0, score: 0, lives: START_LIVES, tickets: 0, kit: newKit(), continued: false, champion: false }), trials: this.trials }
+    if (
+      success &&
+      this.roundTicks > 0 &&
+      (!previous || this.roundTicks < previous.ticks)
+    ) {
+      this.trials = {
+        ...this.trials,
+        [a.id]: { ticks: this.roundTicks, path: [...this.trialPath] },
+      }
+      this.savePoint = {
+        ...(this.savePoint ?? {
+          v: 1 as const,
+          fair: 0,
+          score: 0,
+          lives: START_LIVES,
+          tickets: 0,
+          kit: newKit(),
+          continued: false,
+          champion: false,
+        }),
+        trials: this.trials,
+      }
       if (this.offer) this.offer = { ...this.offer, trials: this.trials }
       this.trialResult = 'NEW PERSONAL BEST!'
     } else this.trialResult = success ? 'LAP COMPLETE!' : 'LAP NOT FINISHED'
@@ -844,7 +884,12 @@ class RibbonRiders implements ArcadeGameInstance {
     this.freeze = 0
     this.roundTicks = 0
     const old = this.riders
-    const seats = this.mode === 'versus' ? this.duelSeats : this.mode === 'trial' ? 1 : this.seats
+    const seats =
+      this.mode === 'versus'
+        ? this.duelSeats
+        : this.mode === 'trial'
+          ? 1
+          : this.seats
     this.bikes = Array.from({ length: seats }, (_, seat) => {
       const rider = newBike(
         seat + 1,
@@ -1140,7 +1185,8 @@ class RibbonRiders implements ArcadeGameInstance {
       if (!this.player.alive) break
     }
     this.updateReboots()
-    if (this.mode === 'trial' && this.roundTicks % GHOST_INTERVAL === 0) this.trialPath.push(idx(this.player.x, this.player.y))
+    if (this.mode === 'trial' && this.roundTicks % GHOST_INTERVAL === 0)
+      this.trialPath.push(idx(this.player.x, this.player.y))
     this.checkRoundOver()
   }
 
@@ -3459,7 +3505,8 @@ class RibbonRiders implements ArcadeGameInstance {
     if (m.kind === 'credits') return this.renderCredits(g)
     if (m.kind === 'versus') return this.renderDuelMenu(g, m)
     if (m.kind === 'versusResult') return this.renderDuelResult(g)
-    if (m.kind === 'trial' || m.kind === 'trialResult') return this.renderTrialMenu(g, m)
+    if (m.kind === 'trial' || m.kind === 'trialResult')
+      return this.renderTrialMenu(g, m)
     this.renderShop(g, m)
   }
 
@@ -3490,8 +3537,15 @@ class RibbonRiders implements ArcadeGameInstance {
     }
     this.trialArenas.forEach((a, i) => {
       const best = this.trials[a.id]
-      line((m.cursor === i ? '> ' : '') + a.name, 80 + i * 40, m.cursor === i ? '#ffffff' : RAMPS.teal[3])
-      line(best ? `BEST ${(best.ticks / 60).toFixed(2)} SEC` : 'NO GHOST YET', 94 + i * 40)
+      line(
+        (m.cursor === i ? '> ' : '') + a.name,
+        80 + i * 40,
+        m.cursor === i ? '#ffffff' : RAMPS.teal[3],
+      )
+      line(
+        best ? `BEST ${(best.ticks / 60).toFixed(2)} SEC` : 'NO GHOST YET',
+        94 + i * 40,
+      )
     })
     line('A: RACE   B: BACK', H - 22)
   }

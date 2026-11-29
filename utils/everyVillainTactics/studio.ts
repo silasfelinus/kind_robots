@@ -1,3 +1,5 @@
+import { campaignStagesFor } from '../cometAcademy/identityCampaignStages'
+import type { SignaturePowerId } from '../cometAcademy/specialPowers'
 import {
   FIRST_BELL_MAP,
   inside,
@@ -188,6 +190,529 @@ const tile = (elevation = 0, wall = false, cover?: Tile['cover']): Tile => ({
 })
 const walls = (...points: Array<[number, number]>): Record<string, Tile> =>
   Object.fromEntries(points.map(([x, y]) => [at(x, y), tile(0, true)]))
+
+type LairLayout = Pick<
+  StageDraft,
+  | 'map'
+  | 'secrets'
+  | 'props'
+  | 'activeHazards'
+  | 'victory'
+  | 'turnLimit'
+  | 'encounter'
+  | 'civilians'
+>
+
+function accidentLair(
+  signature: SignaturePowerId,
+  layout: LairLayout,
+  orders: string,
+  dilemma: string,
+  evidence: string,
+): StageDraft {
+  const canon = campaignStagesFor(signature)
+  const id = 'lair-' + signature
+  const flag = signature + '-evidence'
+  return {
+    version: 1,
+    id,
+    title: canon.lair.title,
+    venue: canon.lair.venue,
+    objective: orders,
+    spawns: DEFAULT_SPAWNS,
+    hazards: [],
+    ...layout,
+    script: {
+      version: 1,
+      scenes: [
+        {
+          id: id + '-opening',
+          title: canon.lair.title,
+          trigger: { kind: 'opening' },
+          start: 'o',
+          nodes: [
+            {
+              id: 'o',
+              speaker: 'narrator',
+              emotion: 'neutral',
+              camera: 'wide',
+              text: canon.lair.venue + '. ' + orders,
+              next: null,
+              branch: {
+                when: { kind: 'perspective', perspective: 'villain' },
+                then: 'v',
+                else: 'h',
+              },
+            },
+            {
+              id: 'h',
+              speaker: 'backdraft',
+              emotion: 'determined',
+              camera: 'close',
+              text: 'We shut this operation down without becoming its next victims.',
+              next: null,
+            },
+            {
+              id: 'v',
+              speaker: 'backdraft',
+              emotion: 'sly',
+              camera: 'low-angle',
+              text: 'Their operation ends here. What replaces it is our decision.',
+              next: null,
+            },
+          ],
+        },
+        {
+          id: id + '-decision',
+          title: 'Terms of intervention',
+          trigger: { kind: 'turn', round: 2 },
+          start: 'c',
+          nodes: [
+            {
+              id: 'c',
+              speaker: 'priya',
+              emotion: 'determined',
+              camera: 'over-shoulder',
+              text: dilemma,
+              next: null,
+              choices: [
+                {
+                  label: 'Protect the witnesses',
+                  next: null,
+                  effects: [{ kind: 'heal' }],
+                },
+                {
+                  label: 'Expose the operation',
+                  next: null,
+                  effects: [{ kind: 'flag', flag }, { kind: 'suppress' }],
+                },
+              ],
+            },
+          ],
+        },
+        {
+          id: id + '-secret',
+          title: 'The hidden record',
+          trigger: { kind: 'secret' },
+          start: 's',
+          nodes: [
+            {
+              id: 's',
+              speaker: 'hattie',
+              emotion: 'determined',
+              camera: 'close',
+              text: canon.lair.secret,
+              next: null,
+            },
+          ],
+        },
+        {
+          id: id + '-victory',
+          title: 'Control changes hands',
+          trigger: { kind: 'closing', outcome: 'victory' },
+          start: 'v',
+          nodes: [
+            {
+              id: 'v',
+              speaker: 'narrator',
+              emotion: 'neutral',
+              camera: 'wide',
+              text: 'The operation has been interrupted.',
+              next: null,
+              branch: {
+                when: { kind: 'flag', flag },
+                then: 'proof',
+                else: 'safety',
+              },
+            },
+            {
+              id: 'proof',
+              speaker: 'priya',
+              emotion: 'determined',
+              camera: 'close',
+              text: evidence,
+              next: null,
+            },
+            {
+              id: 'safety',
+              speaker: 'hattie',
+              emotion: 'joyful',
+              camera: 'close',
+              text: 'The witnesses have a chance to leave. The rest of the evidence will have to wait.',
+              next: null,
+            },
+          ],
+        },
+        {
+          id: id + '-defeat',
+          title: 'The operation continues',
+          trigger: { kind: 'closing', outcome: 'defeat' },
+          start: 'd',
+          nodes: [
+            {
+              id: 'd',
+              speaker: 'narrator',
+              emotion: 'neutral',
+              camera: 'wide',
+              text:
+                'The squad failed to secure the site. ' + canon.lair.objective,
+              next: null,
+            },
+          ],
+        },
+      ],
+    },
+  }
+}
+
+/** Eight actual editor presets. Existing fire spread, even-round water,
+ * breakable cover and timed collapse rules drive their changing layouts. */
+export const ACCIDENT_LAIR_PRESETS: StageDraft[] = [
+  accidentLair(
+    'accident-fire',
+    {
+      encounter: 'claim-cinders',
+      map: {
+        width: 9,
+        height: 6,
+        tiles: {
+          ...walls([3, 0], [3, 1], [3, 4], [3, 5], [5, 1], [5, 4]),
+          '4,2': tile(1),
+          '4,3': tile(1),
+        },
+      },
+      secrets: [{ x: 2, y: 0 }],
+      turnLimit: 10,
+      props: [
+        { id: 'cover-1', x: 2, y: 3, cover: 'half', hp: 2 },
+        { id: 'cover-2', x: 6, y: 2, cover: 'full', hp: 3 },
+      ],
+      activeHazards: [
+        { id: 'fire-1', kind: 'fire', x: 5, y: 2 },
+        { id: 'water-2', kind: 'water', x: 4, y: 3 },
+        { id: 'collapse-3', kind: 'collapse', x: 5, y: 3, round: 4 },
+      ],
+      victory: {
+        kind: 'hold-zone',
+        rounds: 2,
+        cells: [
+          { x: 6, y: 2 },
+          { x: 6, y: 3 },
+        ],
+      },
+    },
+    'Hold the policy press controls for two rounds. Fire spreads through the center; the southern grate collapses on round four.',
+    'The shift workers are trapped between the press and the sprinkler controls. Protect them, or interrupt the claims broadcast?',
+    'The city now has proof that the claims were signed before the fires.',
+  ),
+  accidentLair(
+    'accident-air',
+    {
+      encounter: 'hushwings',
+      map: {
+        width: 9,
+        height: 6,
+        tiles: {
+          ...walls([2, 0], [2, 2], [2, 3], [2, 5], [5, 0], [5, 2], [5, 4]),
+          '4,1': tile(1),
+          '4,4': tile(1),
+          '6,1': tile(1),
+        },
+      },
+      secrets: [{ x: 3, y: 5 }],
+      turnLimit: 10,
+      props: [
+        { id: 'cover-1', x: 3, y: 1, cover: 'full', hp: 3 },
+        { id: 'cover-2', x: 6, y: 4, cover: 'half', hp: 2 },
+      ],
+      activeHazards: [
+        { id: 'water-1', kind: 'water', x: 3, y: 2 },
+        { id: 'water-2', kind: 'water', x: 5, y: 3 },
+        { id: 'collapse-3', kind: 'collapse', x: 4, y: 4, round: 5 },
+      ],
+      victory: {
+        kind: 'hold-zone',
+        rounds: 2,
+        cells: [
+          { x: 6, y: 2 },
+          { x: 6, y: 3 },
+        ],
+      },
+    },
+    'Secure the emergency intake for two rounds. Pressure conduits pulse on even rounds; the raised catwalk fails on round five.',
+    "The adjoining hospital is asking for air. Route emergency help to the patients or interrupt the vault's control signal?",
+    'The maintenance logs reach the depositors: the pressure drop was a deliberate decision.',
+  ),
+  accidentLair(
+    'accident-earth',
+    {
+      encounter: 'quarry-lieutenant',
+      map: {
+        width: 9,
+        height: 6,
+        tiles: {
+          ...walls([3, 0], [3, 2], [3, 5], [5, 0], [5, 3], [6, 5]),
+          '4,1': tile(1),
+          '4,2': tile(1),
+          '5,2': tile(1),
+          '6,2': tile(1),
+        },
+      },
+      secrets: [{ x: 4, y: 5 }],
+      turnLimit: 11,
+      props: [
+        { id: 'cover-1', x: 2, y: 2, cover: 'full', hp: 3 },
+        { id: 'cover-2', x: 6, y: 1, cover: 'half', hp: 2 },
+      ],
+      activeHazards: [
+        { id: 'collapse-1', kind: 'collapse', x: 3, y: 3, round: 3 },
+        { id: 'collapse-2', kind: 'collapse', x: 5, y: 4, round: 6 },
+        { id: 'water-3', kind: 'water', x: 4, y: 4 },
+      ],
+      victory: {
+        kind: 'hold-zone',
+        rounds: 2,
+        cells: [
+          { x: 6, y: 2 },
+          { x: 7, y: 2 },
+        ],
+      },
+    },
+    'Occupy the underground auction platform for two rounds. Two tunnels collapse on rounds three and six; take the raised bypass.',
+    'The tunnel crew wants out before the auction begins. Aid the miners or copy the forged property deeds?',
+    'The tenants can challenge the auction with a record of the protected homes.',
+  ),
+  accidentLair(
+    'accident-water',
+    {
+      encounter: 'drytap-octopi',
+      map: {
+        width: 9,
+        height: 6,
+        tiles: {
+          ...walls(
+            [2, 0],
+            [2, 5],
+            [4, 0],
+            [4, 1],
+            [4, 4],
+            [4, 5],
+            [6, 0],
+            [6, 5],
+          ),
+          '3,2': tile(1),
+          '5,3': tile(1),
+          '6,3': tile(1),
+        },
+      },
+      secrets: [{ x: 3, y: 5 }],
+      turnLimit: 10,
+      props: [
+        { id: 'cover-1', x: 3, y: 1, cover: 'half', hp: 2 },
+        { id: 'cover-2', x: 6, y: 2, cover: 'full', hp: 3 },
+      ],
+      activeHazards: [
+        { id: 'water-1', kind: 'water', x: 4, y: 2 },
+        { id: 'water-2', kind: 'water', x: 4, y: 3 },
+        { id: 'water-3', kind: 'water', x: 5, y: 2 },
+        { id: 'collapse-4', kind: 'collapse', x: 5, y: 4, round: 5 },
+      ],
+      victory: {
+        kind: 'hold-zone',
+        rounds: 2,
+        cells: [
+          { x: 6, y: 2 },
+          { x: 6, y: 3 },
+        ],
+      },
+    },
+    'Hold the aqueduct release controls for two rounds. The central pressure bridges conduct on even rounds; the maintenance span fails on round five.',
+    'Families are waiting at empty taps. Send the emergency reserves or expose the ransom ledger?',
+    'The overflow plans are public. The neighborhood no longer needs to pay for its own water.',
+  ),
+  accidentLair(
+    'accident-discipline',
+    {
+      encounter: 'ninety-seconders',
+      map: {
+        width: 9,
+        height: 6,
+        tiles: {
+          ...walls(
+            [3, 0],
+            [3, 5],
+            [4, 0],
+            [4, 5],
+            [5, 0],
+            [5, 5],
+            [4, 2],
+            [4, 3],
+          ),
+          '3,1': tile(1),
+          '4,1': tile(1),
+          '5,1': tile(1),
+          '3,4': tile(1),
+          '4,4': tile(1),
+          '5,4': tile(1),
+        },
+      },
+      secrets: [{ x: 2, y: 5 }],
+      turnLimit: 10,
+      props: [
+        { id: 'cover-1', x: 2, y: 1, cover: 'half', hp: 2 },
+        { id: 'cover-2', x: 6, y: 4, cover: 'full', hp: 3 },
+      ],
+      activeHazards: [
+        { id: 'collapse-1', kind: 'collapse', x: 4, y: 1, round: 3 },
+        { id: 'collapse-2', kind: 'collapse', x: 4, y: 4, round: 6 },
+        { id: 'water-3', kind: 'water', x: 5, y: 2 },
+      ],
+      victory: {
+        kind: 'hold-zone',
+        rounds: 2,
+        cells: [
+          { x: 6, y: 1 },
+          { x: 6, y: 2 },
+        ],
+      },
+    },
+    'Secure the dispatch clock for two rounds before the last chime. The upper platform drops on round three and the lower one on round six.',
+    'Dispatch workers are caught in the timetable. Clear their route or broadcast the stolen schedule?',
+    'The unexplained ninety-three seconds are now evidence, not an alibi.',
+  ),
+  accidentLair(
+    'accident-genius',
+    {
+      encounter: 'mistake-makers',
+      map: {
+        width: 9,
+        height: 6,
+        tiles: {
+          ...walls(
+            [2, 0],
+            [2, 1],
+            [2, 4],
+            [4, 1],
+            [4, 3],
+            [4, 5],
+            [6, 0],
+            [6, 4],
+          ),
+          '3,2': tile(1),
+          '5,2': tile(1),
+          '6,2': tile(1),
+        },
+      },
+      secrets: [{ x: 3, y: 0 }],
+      turnLimit: 10,
+      props: [
+        { id: 'cover-1', x: 3, y: 3, cover: 'half', hp: 2 },
+        { id: 'cover-2', x: 5, y: 1, cover: 'full', hp: 3 },
+      ],
+      activeHazards: [
+        { id: 'collapse-1', kind: 'collapse', x: 4, y: 2, round: 4 },
+        { id: 'fire-2', kind: 'fire', x: 5, y: 3 },
+        { id: 'water-3', kind: 'water', x: 6, y: 3 },
+      ],
+      victory: {
+        kind: 'hold-zone',
+        rounds: 2,
+        cells: [
+          { x: 6, y: 2 },
+          { x: 7, y: 2 },
+        ],
+      },
+    },
+    "Secure the printer's control deck for two rounds. A correction square collapses on round four and the hot conveyor spreads fire.",
+    'Students are still logged into the optimization system. Get them clear or preserve the deleted-neighborhood records?',
+    'The preserved error becomes the first line of the public audit: leave room for people.',
+  ),
+  accidentLair(
+    'accident-birthright',
+    {
+      encounter: 'licensed-legends',
+      map: {
+        width: 9,
+        height: 6,
+        tiles: {
+          ...walls([3, 0], [3, 5], [4, 1], [4, 4], [5, 0], [5, 5], [6, 1]),
+          '4,2': tile(1),
+          '5,2': tile(1),
+          '5,3': tile(1),
+        },
+      },
+      secrets: [{ x: 2, y: 0 }],
+      turnLimit: 10,
+      props: [
+        { id: 'cover-1', x: 3, y: 2, cover: 'full', hp: 3 },
+        { id: 'cover-2', x: 6, y: 3, cover: 'half', hp: 2 },
+      ],
+      activeHazards: [
+        { id: 'collapse-1', kind: 'collapse', x: 4, y: 3, round: 4 },
+        { id: 'water-2', kind: 'water', x: 5, y: 4 },
+      ],
+      victory: {
+        kind: 'hold-zone',
+        rounds: 2,
+        cells: [
+          { x: 6, y: 2 },
+          { x: 6, y: 3 },
+        ],
+      },
+    },
+    'Hold the ledger archive for two rounds. The central trademark turnstile collapses on round four; the side route remains open.',
+    'Volunteer rescuers are being detained. Protect their exit or seize the original charter?',
+    'The charter proves the first cape symbols were given freely, not licensed.',
+  ),
+  accidentLair(
+    'accident-social',
+    {
+      encounter: 'jinglejacks',
+      map: {
+        width: 9,
+        height: 6,
+        tiles: {
+          ...walls(
+            [2, 0],
+            [2, 5],
+            [3, 1],
+            [3, 4],
+            [5, 1],
+            [5, 4],
+            [6, 0],
+            [6, 5],
+          ),
+          '4,2': tile(1),
+          '4,3': tile(1),
+          '5,2': tile(1),
+          '5,3': tile(1),
+        },
+      },
+      secrets: [{ x: 3, y: 0 }],
+      turnLimit: 10,
+      props: [
+        { id: 'cover-1', x: 3, y: 2, cover: 'half', hp: 2 },
+        { id: 'cover-2', x: 6, y: 3, cover: 'full', hp: 3 },
+      ],
+      activeHazards: [
+        { id: 'collapse-1', kind: 'collapse', x: 4, y: 3, round: 5 },
+        { id: 'water-2', kind: 'water', x: 5, y: 2 },
+        { id: 'fire-3', kind: 'fire', x: 6, y: 2 },
+      ],
+      victory: {
+        kind: 'hold-zone',
+        rounds: 2,
+        cells: [
+          { x: 7, y: 2 },
+          { x: 7, y: 3 },
+        ],
+      },
+    },
+    'Hold the broadcast disconnect for two rounds. Jinglejacks relay attacks through the central towers; the stage bridge fails on round five.',
+    'The audience is still being recruited by the feed. Help them leave or broadcast the unsigned counter-jingle?',
+    'The unsigned song goes out without a sponsor. The listeners have instructions to break the trance.',
+  ),
+]
 
 export const STAGE_PRESETS: StageDraft[] = [
   {
@@ -3022,6 +3547,7 @@ export const STAGE_PRESETS: StageDraft[] = [
       ],
     },
   },
+  ...ACCIDENT_LAIR_PRESETS,
 ]
 
 function defaultCrew(stage: StageDraft): WaveCrew {

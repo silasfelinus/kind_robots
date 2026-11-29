@@ -24,6 +24,7 @@ on:
       - 'utils/scripts/verifyArcadeSoundtrackMixer.test.ts'
       - 'utils/scripts/verifySpectrumRecordedMusic.test.ts'
       - 'utils/scripts/verifyCabinetSpectrumSaveRace.test.ts'
+      - 'utils/scripts/verifyCabinetPixelHopPlanets.test.ts'
       - 'utils/scripts/verifyCabinetRibbonRidersFairgrounds.test.ts'
       - 'utils/scripts/verifyCabinetRibbonRidersLate.test.ts'
       - 'utils/scripts/verifyCabinetRibbonRidersHazards.test.ts'
@@ -68,6 +69,8 @@ jobs:
           npx tsx utils/scripts/verifyCabinetRibbonRidersFairgrounds.test.ts
           npx tsx utils/scripts/verifyCabinetRibbonRidersLate.test.ts
           npx tsx utils/scripts/verifyCabinetRibbonRidersHazards.test.ts
+      - name: Pixel Hop - four authored planets, picture boards, bosses and save contracts
+        run: npx tsx utils/scripts/verifyCabinetPixelHopPlanets.test.ts
       - name: Rescue Rally — 1-4 seats by keyboard, gamepad and touch
         run: node utils/scripts/verifyRescueRallyCabinet.browser.test.mjs
         env:

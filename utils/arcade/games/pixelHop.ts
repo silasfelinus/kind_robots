@@ -204,6 +204,8 @@ type EnemyKind =
   | 'skitter'
   | 'snowball'
   | 'frost'
+  | 'ticktock'
+  | 'doing'
 /** `side` is a skitter's sliding direction along its row. */
 type Enemy = Hopper & {
   kind: EnemyKind
@@ -211,7 +213,7 @@ type Enemy = Hopper & {
   side?: -1 | 1
   size?: number
 }
-type Disc = { r: number; c: number; used: boolean }
+type Disc = { r: number; c: number; used: boolean; rainbow?: boolean }
 type Particle = {
   x: number
   y: number
@@ -522,6 +524,8 @@ const GUMBALL_LOOKS = {
   skitter: { ramp: RAMPS.water, eyes: true },
   snowball: { ramp: RAMPS.sky, eyes: false },
   frost: { ramp: RAMPS.cream, eyes: true },
+  ticktock: { ramp: RAMPS.gold, eyes: true },
+  doing: { ramp: RAMPS.teal, eyes: true },
 } as const
 const GUMBALL_SPRITES = Object.fromEntries(
   Object.entries(GUMBALL_LOOKS).map(([kind, look]) => {
@@ -543,7 +547,7 @@ const GUMBALL_SPRITES = Object.fromEntries(
     ]
   }),
 ) as Record<
-  'gumball' | 'purple' | 'green' | 'skitter' | 'snowball' | 'frost',
+  'gumball' | 'purple' | 'green' | 'skitter' | 'snowball' | 'frost' | 'ticktock' | 'doing',
   [PixelSprite, PixelSprite]
 >
 
@@ -1074,6 +1078,14 @@ class PixelHop implements ArcadeGameInstance {
         { r: right - 1, c: right, used: false },
       ]
     }
+    if (this.mode === 'planets' && this.planet >= 2) {
+      // Later rings have no pyramid-shaped edge: pick reachable outside cells.
+      const edges = setup.board.cells.flatMap((cell) => MOVES.map(([dr, dc]) => ({ r: cell.r + dr, c: cell.c + dc }))).filter((cell) => !this.onBoard(cell.r, cell.c))
+      const left = edges.filter((cell) => cell.r >= 1 && cell.r <= 5).sort((a, b) => (a.c - a.r / 2) - (b.c - b.r / 2))[0]
+      const right = edges.filter((cell) => cell.r >= 1 && cell.r <= 5).sort((a, b) => (b.c - b.r / 2) - (a.c - a.r / 2))[0]
+      if (!setup.board.discCells && left && right) this.discs = [{ ...left, used: false }, { ...right, used: false }]
+      if (this.discs[0]) this.discs[0].rainbow = true
+    }
     this.boss = null
     if (setup.boss === 'max') {
       const phase = MAX_PHASES[0]!
@@ -1381,10 +1393,17 @@ class PixelHop implements ArcadeGameInstance {
       this.riding = { t: 90, from: spot }
       this.fx.burst(spot.x, spot.y, this.fxRng, { count: 8 })
       this.sound.play('extra')
-      // Boing, hot on your heels, boings straight off after you.
-      for (const e of this.enemies) {
-        if (e.kind !== 'boing' || e.hop > 0) continue
-        if (Math.abs(e.r - me.fr) + Math.abs(e.c - me.fc) <= 1) {
+      if (disc.rainbow && !this.rule.picture && !this.boss) {
+        for (const cell of this.rowCells(me.fr)) {
+          if (this.paint[cell.r]![cell.c] === 2) continue
+          this.paint[cell.r]![cell.c] = 2
+          this.tileFx(cell.r, cell.c, true, true)
+        }
+      }
+      // Only the nearest pursuer follows the disc; the other twin survives.
+      const chasers = this.enemies.filter((e) => (e.kind === 'boing' || e.kind === 'doing') && e.hop === 0 && e.falling === 0 && Math.abs(e.r - me.fr) + Math.abs(e.c - me.fc) <= 1).sort((a, b) => Math.abs(a.r - me.fr) + Math.abs(a.c - me.fc) - Math.abs(b.r - me.fr) - Math.abs(b.c - me.fc))
+      for (const e of chasers.slice(0, 1)) {
+        {
           e.falling = 50
           const at = this.at(e.r, e.c)
           this.addScore(BOING_LURE_POINTS, at.x, at.y - 20)
@@ -1904,6 +1923,17 @@ class PixelHop implements ArcadeGameInstance {
     if (this.boss?.kind === 'max') return
     if (this.enemies.length >= press.maxEnemies) return
     const roll = this.rng()
+    const hasTwins = this.enemies.some((e) => e.kind === 'boing' || e.kind === 'doing')
+    if (this.foes.has('twins') && !hasTwins && roll < 0.4 && this.enemies.length + 2 <= press.maxEnemies) {
+      const bottom = Math.max(...this.board.cells.map((cell) => cell.r))
+      const row = this.rowCells(bottom - 1)
+      if (row.length >= 2) {
+        for (const [kind, cell] of [['boing', row[0]!], ['doing', row[row.length - 1]!]] as const) {
+          this.enemies.push({ kind, r: cell.r, c: cell.c, fr: -1, fc: 0, hop: HOP_TICKS, falling: 0, wait: 30 })
+        }
+        return
+      }
+    }
     const hasBoing = this.enemies.some(
       (e) => e.kind === 'boing' || e.kind === 'purple',
     )
@@ -1939,7 +1969,8 @@ class PixelHop implements ArcadeGameInstance {
         levelCurve(this.pace, HOP_CURVES.gremlinChance),
       ) + press.gremlinBonus
     let kind: EnemyKind = 'gumball'
-    if (roll > 0.86 && this.foes.has('frost')) kind = 'frost'
+    if (this.foes.has('ticktock') && roll > 0.45 && !this.enemies.some((e) => e.kind === 'ticktock')) kind = 'ticktock'
+    else if (roll > 0.86 && this.foes.has('frost')) kind = 'frost'
     else if (roll > 0.56 && this.foes.has('snowball')) kind = 'snowball'
     else if (!hasBoing && roll < 0.35 && this.foes.has('purple'))
       kind = 'purple'
@@ -1984,7 +2015,10 @@ class PixelHop implements ArcadeGameInstance {
         if (--e.hop === 0) this.enemyArrive(e)
         continue
       }
-      if (--e.wait > 0) continue
+      if (e.kind === 'ticktock') {
+        if (this.tick % (this.boss ? 24 : 30) !== 0) continue
+        this.sound.play('blip')
+      } else if (--e.wait > 0) continue
       e.wait = every
       const [dr, dc] = this.enemyMove(e)
       e.fr = e.r
@@ -1999,23 +2033,27 @@ class PixelHop implements ArcadeGameInstance {
   }
 
   private enemyMove(e: Enemy): [number, number] {
-    if (e.kind === 'boing') {
-      // Boing hops toward you, the shortest way round.
+    if (e.kind === 'boing' || e.kind === 'doing') {
+      // Doing aims one row ahead of Pip while Boing follows directly.
       let best: [number, number] = MOVES[0]!
       let bestD = Infinity
       for (const [dr, dc] of MOVES) {
         const r = e.r + dr
         const c = e.c + dc
         if (!this.onBoard(r, c)) continue
-        const d =
-          Math.abs(r - this.me.r) +
-          Math.abs(c - r / 2 - (this.me.c - this.me.r / 2))
+        const targetR = e.kind === 'doing' ? this.me.r + (this.me.r - this.me.fr || -1) : this.me.r
+        const targetC = e.kind === 'doing' ? this.me.c + (this.me.c - this.me.fc) : this.me.c
+        const d = Math.abs(r - targetR) + Math.abs(c - r / 2 - (targetC - targetR / 2))
         if (d < bestD) {
           bestD = d
           best = [dr, dc]
         }
       }
       return best
+    }
+    if (e.kind === 'ticktock') {
+      const choices = MOVES.filter(([dr, dc]) => this.onBoard(e.r + dr, e.c + dc))
+      return choices.find(([dr, dc]) => e.r + dr !== e.fr || e.c + dc !== e.fc) ?? choices[0] ?? MOVES[0]!
     }
     if (e.kind === 'skitter') {
       // Skitter & Scoot slide sideways along a row, then drop off its end.
@@ -2049,7 +2087,7 @@ class PixelHop implements ArcadeGameInstance {
       this.boss.ring.some((x) => x.r === e.r && x.c === e.c)
     if (e.kind === 'snowball') e.size = Math.min(3, (e.size ?? 1) + 1)
     if (
-      (e.kind === 'gremlin' || e.kind === 'snowball' || gum) &&
+      (e.kind === 'gremlin' || e.kind === 'snowball' || e.kind === 'ticktock' || gum) &&
       this.paint[e.r]![e.c]! > 0 &&
       !this.potAt(e.r, e.c)
     ) {
@@ -2082,7 +2120,12 @@ class PixelHop implements ArcadeGameInstance {
       if (e.falling > 0) continue
       const at = this.pos(e)
       if (Math.hypot(at.x - mine.x, at.y - mine.y) > 10) continue
-      if (e.kind === 'frost') {
+      if (e.kind === 'ticktock' && e.hop === 0 && me.hop === 0 && this.tick % (this.boss ? 24 : 30) >= 12 && me.fr === e.fr && me.fc === e.fc) {
+        this.enemies = this.enemies.filter((o) => o !== e)
+        this.addScore(GREMLIN_POINTS, at.x, at.y - 16)
+        this.banner = { text: 'OFF-BEAT CATCH!', ticks: 70 }
+        this.sound.play('pop')
+      } else if (e.kind === 'frost') {
         this.enemies = this.enemies.filter((o) => o !== e)
         this.stun = 60
         this.queued = -1
@@ -2200,7 +2243,7 @@ class PixelHop implements ArcadeGameInstance {
         cells.add(`${e.r},${e.c + (e.side ?? 1)}`)
         continue
       }
-      for (const [dr, dc] of e.kind === 'boing' ? MOVES : MOVES.slice(1, 3))
+      for (const [dr, dc] of e.kind === 'boing' || e.kind === 'doing' || e.kind === 'ticktock' ? MOVES : MOVES.slice(1, 3))
         cells.add(`${e.r + dr},${e.c + dc}`)
     }
     const b = this.boss
@@ -2651,9 +2694,10 @@ class PixelHop implements ArcadeGameInstance {
     return { x: at.x, y: at.y + 6 }
   }
 
-  private renderDisc(g: CanvasRenderingContext2D, d: Cell) {
+  private renderDisc(g: CanvasRenderingContext2D, d: Disc) {
     const { x, y } = this.discPos(d)
     this.drawDisc(g, x, y, false)
+    if (d.rainbow) drawText(g, 'RAINBOW', x, y - 10, { align: 'center', color: RAMPS.gold[4], outline: INK })
   }
 
   private drawDisc(
@@ -2764,6 +2808,7 @@ class PixelHop implements ArcadeGameInstance {
         airborne ? Math.floor(this.tick / 4) % 2 : 0
       ]!
     } else {
+      if (e.kind === 'ticktock') glow(g, x, y - 5, 13, RAMPS.gold[4], this.tick % (this.boss ? 24 : 30) < 6 ? 0.8 : 0.2)
       if (e.kind === 'green')
         glow(
           g,

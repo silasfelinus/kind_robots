@@ -1,0 +1,502 @@
+<template>
+  <section
+    v-if="abode.room"
+    class="abode-designer"
+    data-testid="abode-designer"
+    aria-label="Room designer"
+    :style="{ '--accent': abode.theme.accent }"
+  >
+    <abode-catalog
+      class="area-catalog"
+      :class="{ 'is-open': mobilePane === 'catalog' }"
+    />
+
+    <div class="designer-stage">
+      <abode-stage :room="abode.room" interactive />
+      <div class="stage-toolbar" role="toolbar" aria-label="Room tools">
+        <button
+          type="button"
+          class="tool"
+          title="Back to title (saves)"
+          data-testid="abode-menu"
+          @click="abode.backToTitle()"
+        >
+          <icon name="kind-icon:home" class="tool-icon" /><span
+            class="tool-label"
+            >Menu</span
+          >
+        </button>
+        <button
+          type="button"
+          class="tool"
+          title="Undo (Ctrl+Z)"
+          :disabled="!abode.canUndo"
+          data-testid="abode-undo"
+          @click="abode.undo()"
+        >
+          <icon name="kind-icon:undo" class="tool-icon" /><span
+            class="tool-label"
+            >Undo</span
+          >
+        </button>
+        <button
+          type="button"
+          class="tool"
+          title="Redo (Ctrl+Y)"
+          :disabled="!abode.canRedo"
+          @click="abode.redo()"
+        >
+          <icon name="kind-icon:refresh" class="tool-icon" /><span
+            class="tool-label"
+            >Redo</span
+          >
+        </button>
+        <button
+          type="button"
+          class="tool"
+          title="Turn (R)"
+          :disabled="!abode.selected && !abode.placing"
+          data-testid="abode-rotate"
+          @click="abode.rotateSelected()"
+        >
+          <icon name="kind-icon:rotate" class="tool-icon" /><span
+            class="tool-label"
+            >Turn</span
+          >
+        </button>
+        <button
+          type="button"
+          class="tool"
+          :class="{ on: abode.settings.showGrid }"
+          title="Grid (G)"
+          @click="abode.updateSettings({ showGrid: !abode.settings.showGrid })"
+        >
+          <icon name="kind-icon:grid" class="tool-icon" /><span
+            class="tool-label"
+            >Grid</span
+          >
+        </button>
+        <button
+          type="button"
+          class="tool"
+          :title="'Lighting: ' + abode.room.lighting"
+          data-testid="abode-lighting"
+          @click="cycleLighting"
+        >
+          <icon :name="lightIcon" class="tool-icon" /><span
+            class="tool-label"
+            >{{ lightLabel }}</span
+          >
+        </button>
+        <button
+          type="button"
+          class="tool is-save"
+          title="Save (Ctrl+S)"
+          data-testid="abode-save"
+          @click="abode.openSheet('load')"
+        >
+          <icon name="kind-icon:save" class="tool-icon" /><span
+            class="tool-label"
+            >{{ abode.dirty ? 'Save*' : 'Saved' }}</span
+          >
+        </button>
+      </div>
+      <div
+        v-if="abode.placing"
+        class="placing-hint"
+        data-testid="abode-placing"
+      >
+        Tap the floor to place <strong>{{ placingTitle }}</strong>
+        <button
+          type="button"
+          class="hint-cancel"
+          @click="abode.cancelPlacing()"
+        >
+          Cancel
+        </button>
+      </div>
+      <transition name="abode-toast">
+        <div
+          v-if="toastVisible"
+          class="stage-toast"
+          role="status"
+          data-testid="abode-toast"
+        >
+          {{ abode.toast?.text }}
+        </div>
+      </transition>
+    </div>
+
+    <abode-inspector
+      class="area-panel"
+      :class="{ 'is-open': mobilePane === 'panel' }"
+    />
+
+    <div class="mobile-switch" role="tablist" aria-label="Designer panels">
+      <button
+        type="button"
+        :class="{ active: mobilePane === 'catalog' }"
+        @click="mobilePane = 'catalog'"
+      >
+        Catalog
+      </button>
+      <button
+        type="button"
+        :class="{ active: mobilePane === 'panel' }"
+        @click="mobilePane = 'panel'"
+      >
+        {{ abode.selected ? 'Item' : 'Room' }}
+      </button>
+    </div>
+
+    <ol
+      class="starter-strip"
+      :class="{ done: abode.starterDone }"
+      data-testid="abode-starter"
+      aria-label="Starter steps"
+    >
+      <li v-if="abode.starterDone" class="starter-complete">
+        ✦ Starter complete — your abode is yours. More quests are on the way.
+      </li>
+      <template v-else>
+        <li
+          v-for="step in abode.starterSteps"
+          :key="step.key"
+          :class="{ done: step.done }"
+          :data-step="step.key"
+        >
+          <span class="step-mark">{{ step.done ? '✓' : '' }}</span
+          >{{ step.title }}
+        </li>
+      </template>
+    </ol>
+  </section>
+</template>
+
+<script setup lang="ts">
+import { useBespokeAbodeStore } from '@/stores/bespokeAbodeStore'
+import { ABODE_ITEM_MAP } from '~/utils/bespokeAbode/catalog'
+import type { AbodeLighting } from '~/utils/bespokeAbode/save'
+
+const abode = useBespokeAbodeStore()
+const mobilePane = ref<'catalog' | 'panel'>('catalog')
+const now = ref(Date.now())
+let clock: ReturnType<typeof setInterval> | null = null
+
+const LIGHT_ORDER: AbodeLighting[] = ['day', 'dusk', 'night']
+
+const placingTitle = computed(() =>
+  abode.placing ? (ABODE_ITEM_MAP[abode.placing]?.title ?? '') : '',
+)
+const lightLabel = computed(
+  () =>
+    ({ day: 'Day', dusk: 'Dusk', night: 'Night' })[
+      abode.room?.lighting ?? 'day'
+    ],
+)
+const lightIcon = computed(() =>
+  abode.room?.lighting === 'night' ? 'kind-icon:moon' : 'kind-icon:sun',
+)
+const toastVisible = computed(
+  () => !!abode.toast && now.value - abode.toast.at < 2600,
+)
+
+function cycleLighting() {
+  const current = abode.room?.lighting ?? 'day'
+  abode.setLighting(
+    LIGHT_ORDER[(LIGHT_ORDER.indexOf(current) + 1) % LIGHT_ORDER.length]!,
+  )
+}
+
+function onKey(event: KeyboardEvent) {
+  if (abode.screen !== 'designer' || abode.sheet) return
+  const target = event.target as HTMLElement | null
+  if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return
+  const mod = event.ctrlKey || event.metaKey
+  if (mod && event.key.toLowerCase() === 'z') {
+    event.preventDefault()
+    if (event.shiftKey) abode.redo()
+    else abode.undo()
+    return
+  }
+  if (mod && event.key.toLowerCase() === 'y') {
+    event.preventDefault()
+    abode.redo()
+    return
+  }
+  if (mod && event.key.toLowerCase() === 's') {
+    event.preventDefault()
+    abode.saveToSlot()
+    return
+  }
+  if (mod) return
+  const moves: Record<string, [number, number]> = {
+    ArrowUp: [0, -1],
+    ArrowDown: [0, 1],
+    ArrowLeft: [-1, 0],
+    ArrowRight: [1, 0],
+  }
+  if (moves[event.key] && abode.selected) {
+    event.preventDefault()
+    abode.nudgeSelected(...moves[event.key]!)
+  } else if (event.key === 'r' || event.key === 'R') {
+    abode.rotateSelected()
+  } else if (event.key === 'g' || event.key === 'G') {
+    abode.updateSettings({ showGrid: !abode.settings.showGrid })
+  } else if (event.key === 'Delete' || event.key === 'Backspace') {
+    if (abode.selected) {
+      event.preventDefault()
+      abode.removeSelected()
+    }
+  } else if (event.key === 'Escape') {
+    if (abode.placing) abode.cancelPlacing()
+    else abode.select(null)
+  }
+}
+
+watch(
+  () => abode.selectedUid,
+  (uid) => {
+    if (uid) mobilePane.value = 'panel'
+  },
+)
+watch(
+  () => abode.placing,
+  (item) => {
+    if (item) mobilePane.value = 'catalog'
+  },
+)
+
+onMounted(() => {
+  window.addEventListener('keydown', onKey)
+  clock = setInterval(() => (now.value = Date.now()), 400)
+})
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', onKey)
+  if (clock) clearInterval(clock)
+})
+</script>
+
+<style scoped>
+.area-catalog {
+  grid-area: catalog;
+}
+.area-panel {
+  grid-area: panel;
+}
+.abode-designer {
+  height: 100%;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(13rem, 16rem) minmax(0, 1fr) minmax(
+      14rem,
+      17rem
+    );
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'catalog stage panel'
+    'starter starter starter';
+  gap: 0.6rem;
+  padding: 0.6rem;
+  background: radial-gradient(circle at 50% 40%, #2f2040 0%, #120b1c 75%);
+  color: #fff7ee;
+}
+.designer-stage {
+  grid-area: stage;
+  position: relative;
+  min-height: 0;
+  border-radius: 1.2rem;
+  overflow: hidden;
+  background: radial-gradient(
+    circle at 50% 55%,
+    rgba(255, 255, 255, 0.06),
+    rgba(0, 0, 0, 0) 60%
+  );
+}
+.stage-toolbar {
+  position: absolute;
+  top: 0.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.3rem;
+  border-radius: 999px;
+  background: rgba(16, 10, 26, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(6px);
+  max-width: calc(100% - 1rem);
+  overflow-x: auto;
+}
+.tool {
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.3rem 0.6rem;
+  border-radius: 999px;
+  color: inherit;
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+.tool:hover:not(:disabled),
+.tool.on {
+  background: rgba(255, 255, 255, 0.12);
+}
+.tool:disabled {
+  opacity: 0.35;
+}
+.tool.is-save {
+  background: var(--accent);
+  color: #1d1028;
+  font-weight: 700;
+}
+.tool-icon {
+  width: 1rem;
+  height: 1rem;
+}
+.placing-hint {
+  position: absolute;
+  bottom: 0.6rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.35rem 0.4rem 0.35rem 0.9rem;
+  border-radius: 999px;
+  background: rgba(16, 10, 26, 0.86);
+  border: 1px solid var(--accent);
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+.hint-cancel {
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  color: inherit;
+}
+.stage-toast {
+  position: absolute;
+  top: 3.4rem;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.45rem 1rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ff8fc8, #a77bd6);
+  color: #1d1028;
+  font-weight: 700;
+  font-size: 0.8rem;
+  box-shadow: 0 10px 30px rgba(255, 143, 200, 0.35);
+  white-space: nowrap;
+}
+.abode-toast-enter-active,
+.abode-toast-leave-active {
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s ease;
+}
+.abode-toast-enter-from,
+.abode-toast-leave-to {
+  opacity: 0;
+  transform: translate(-50%, -0.5rem);
+}
+.mobile-switch {
+  display: none;
+}
+.starter-strip {
+  grid-area: starter;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.72rem;
+}
+.starter-strip li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.65rem 0.25rem 0.3rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.starter-strip li.done {
+  background: rgba(127, 255, 176, 0.14);
+  border-color: rgba(127, 255, 176, 0.45);
+}
+.step-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  font-size: 0.7rem;
+}
+.starter-strip li.done .step-mark {
+  background: #7dffb0;
+  color: #12301f;
+}
+.starter-complete {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 143, 200, 0.3),
+    rgba(167, 123, 214, 0.3)
+  ) !important;
+}
+@container abode (max-width: 860px) {
+  .abode-designer {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1.4fr) auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'stage'
+      'switch'
+      'pane'
+      'starter';
+    gap: 0.4rem;
+    padding: 0.4rem;
+  }
+  .abode-designer .area-catalog,
+  .abode-designer .area-panel {
+    grid-area: pane;
+    display: none;
+  }
+  .abode-designer .area-catalog.is-open {
+    display: flex;
+  }
+  .abode-designer .area-panel.is-open {
+    display: block;
+  }
+  .mobile-switch {
+    grid-area: switch;
+    display: flex;
+    gap: 0.3rem;
+  }
+  .mobile-switch button {
+    flex: 1;
+    padding: 0.3rem;
+    border-radius: 0.7rem;
+    background: rgba(255, 255, 255, 0.07);
+    color: inherit;
+    font-size: 0.8rem;
+  }
+  .mobile-switch button.active {
+    background: var(--accent);
+    color: #1d1028;
+    font-weight: 700;
+  }
+  .tool-label {
+    display: none;
+  }
+  .starter-strip {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+  .starter-strip li {
+    white-space: nowrap;
+  }
+}
+</style>

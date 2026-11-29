@@ -3185,7 +3185,9 @@ export function restoreAcademy(raw: unknown): AcademyRun | null {
     (data.missionApproach !== undefined &&
       data.missionApproach !== null &&
       (data.flowVersion !== 3 ||
-        !['rescue', 'investigate', 'coordinate'].includes(data.missionApproach) ||
+        !['rescue', 'investigate', 'coordinate'].includes(
+          data.missionApproach,
+        ) ||
         (data.missionApproach !== 'rescue' &&
           (!data.playerCaseId || !expandedMissionFor(data.playerCaseId))) ||
         (data.missionApproach === 'coordinate' && data.day < 4))) ||

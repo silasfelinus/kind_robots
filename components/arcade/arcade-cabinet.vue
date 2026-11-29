@@ -122,11 +122,17 @@
             'cabinet-overlay--twin': aiming,
             'cabinet-overlay--paddle': paddleMode,
             'cabinet-overlay--clear': touchPlan !== null,
+            'cabinet-overlay--spectrum-deck':
+              props.slug === 'superkate-spectrum' && touchPlan?.kind === 'band',
           },
         ]"
         :style="
           touchPlan
-            ? { '--key': `${touchPlan.key}px`, '--ball': `${touchPlan.ball}px` }
+            ? {
+                '--key': `${touchPlan.key}px`,
+                '--ball': `${touchPlan.ball}px`,
+                '--deck-top': `${touchPlan.stage.top + touchPlan.stage.height}px`,
+              }
             : undefined
         "
         aria-label="Touch controls"
@@ -3241,6 +3247,19 @@ onBeforeUnmount(() => {
   position: absolute;
   inset: 0;
   z-index: 2;
+  pointer-events: none;
+}
+
+.cabinet-overlay--spectrum-deck::before {
+  content: '';
+  position: absolute;
+  inset: var(--deck-top) 0 0;
+  border-top: 2px solid var(--arcade-accent);
+  background: linear-gradient(
+    180deg,
+    rgba(30, 27, 75, 0.88),
+    rgba(15, 10, 46, 0.96)
+  );
   pointer-events: none;
 }
 

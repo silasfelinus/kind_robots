@@ -161,7 +161,7 @@ export function patrolChoiceLean(choiceId: string, stance?: Lean): Lean | null {
 export function caseLean(
   allegiance: Incident['allegiance'],
   personal: boolean,
-  approach?: 'rescue' | 'investigate' | null,
+  approach?: 'rescue' | 'investigate' | 'coordinate' | null,
 ): Lean | null {
   if (allegiance !== 'shared') return allegiance
   if (!personal) return null

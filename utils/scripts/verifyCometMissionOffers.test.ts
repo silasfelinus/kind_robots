@@ -35,6 +35,7 @@ import {
   assignTeam,
   callEmergencyVolunteer,
   chooseEncounter,
+  chooseNovelNight,
   dispatchChance,
   dispatchModifier,
   districtSecretModifier,
@@ -541,3 +542,57 @@ for (const hook of [
 console.log(
   `Prom of Doom mission offers: 36 authored offers (asker, urgency, faction, interference, resolvable callbacks), five distinct results reached for every mission, 4 district secrets reachable by seeded investigation (first found on seeds ${THREADS.map((t) => discovered.get(t)).join('/')}) with ${secretKnownReports} exposed +1 payoffs and save guards.`,
 )
+
+// The third approach is a genuine team-allocation tradeoff in both modes.
+let coordinatedCases = 0
+for (let seed = 1; seed <= 48; seed++) {
+  const start = startFullAcademy('kinetic', seed)
+  const night: AcademyRun = {
+    ...start,
+    day: 10,
+    phase: 'dispatch',
+    contacts: ['mina'],
+  }
+  const incident = incidentsFor(night).find((entry) =>
+    expandedMissionFor(entry.id),
+  )
+  if (!incident) continue
+  const rescue = assignPlayerCase(night, incident.id)
+  const joint = selectMissionApproach(rescue, incident.id, 'coordinate')
+  assert.equal(joint.missionApproach, 'coordinate')
+  roundTrip(joint)
+  assert.equal(
+    dispatchModifier(joint, incident, []) -
+      dispatchModifier(rescue, incident, []),
+    -2,
+  )
+  assert.equal(
+    dispatchModifier(joint, incident, ['mina']) -
+      dispatchModifier(rescue, incident, ['mina']),
+    1,
+  )
+  assert.equal(restoreAcademy({ ...joint, playerCaseId: null }), null)
+  const novel: AcademyRun = {
+    ...night,
+    campaignOptions: { tacticalMissions: false, nightPatrols: false },
+  }
+  const prepared = chooseNovelNight(novel, incident.id, 'coordinate')
+  assert.equal(prepared.missionApproach, 'coordinate')
+  assert.deepEqual(prepared.assignments, [
+    { caseId: incident.id, students: ['mina'] },
+  ])
+  roundTrip(prepared)
+  const result = resolveDispatch(prepared)
+  assert.equal(result.phase, 'debrief')
+  assert.ok(
+    result.reports
+      .find((report) => report.caseId === incident.id)
+      ?.text.includes('joint response'),
+  )
+  assert.deepEqual(result.missionClues ?? [], prepared.missionClues ?? [])
+  roundTrip(result)
+  coordinatedCases++
+}
+assert.ok(coordinatedCases > 0)
+assert.ok(page.includes('data-testid="academy-mission-coordinate"'))
+assert.ok(page.includes('data-testid="academy-novel-choice-coordinate"'))

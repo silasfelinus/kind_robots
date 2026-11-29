@@ -8,6 +8,7 @@
 // reach the server bundle or Nitro. Its `?macro=true` import (definePageMeta)
 // is a different module id and is left alone, so middleware and meta still
 // work on the server.
+import { readFile } from 'node:fs/promises'
 import { normalize, relative } from 'node:path'
 import { addVitePlugin, defineNuxtModule } from '@nuxt/kit'
 import type { NuxtPage } from '@nuxt/schema'
@@ -48,15 +49,14 @@ export default defineNuxtModule({
       {
         name: 'kr:client-only-page-stub',
         enforce: 'pre',
-        load(id) {
-          const [path = '', query = ''] = id.split('?')
-          if (!stubbed.has(normalize(path))) return null
-          if (!query) return SERVER_STUB
-          // Nuxt still asks for the page's own <style> blocks to inline them in
-          // the server render; the stub has none, and the browser loads the
-          // real ones with the page.
-          if (/(^|&)type=style(&|$)/.test(query)) return ''
-          return null
+        async load(id) {
+          if (id.includes('?') || !stubbed.has(normalize(id))) return null
+          // Keep the page's <style> blocks: Nuxt still compiles and inlines
+          // them for the server render, and only the template and script, the
+          // code that pulls in stores, engines and data, are dropped.
+          const source = await readFile(id, 'utf8')
+          const styles = source.match(/<style\b[^>]*>[\s\S]*?<\/style>/g) ?? []
+          return [SERVER_STUB, ...styles].join('\n')
         },
       },
       { client: false },

@@ -478,6 +478,10 @@ useHouseDoor(game, 0, 'right')
 useHouseDoor(game, 1, 'left')
 assert.equal(game.hero.x, 60 * TILE + TILE / 2)
 useHouseDoor(game, 2, 'right')
+assert.equal(game.hero.x, 108 * TILE + TILE / 2, 'on to the final hallway')
+// Stepping to the left door crosses the hallway's left flip line, so the drips
+// now rise left and that door is the way out.
+useHouseDoor(game, 3, 'left')
 assert.equal(game.mode, 'clear')
 for (let i = 0; i < 200 && game.modeTimer; i++) game.update(input)
 assert.equal(game.mode, 'map')

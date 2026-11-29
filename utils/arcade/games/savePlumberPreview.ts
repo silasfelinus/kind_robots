@@ -45,6 +45,7 @@ import {
   HUSH_FLOOR_ROW,
   HUSH_DOOR_OFFSETS,
   hushDestination,
+  hushDrip,
   enclosedPipeRooms,
   parseStage,
   isSlope,
@@ -727,6 +728,10 @@ export class PlumberRun implements ArcadeGameInstance {
   private assemblyFloor = new Map<number, number>()
   private tiltRoller: Foe | null = null
   private ceilingLoopComplete = false
+  /** The Hush House room she is in and the flip lines crossed this visit. */
+  private hushRoom = -1
+  private hushCrossed = new Set<number>()
+  private hushLastX = 0
   private liftReverseAt: number | null = null
   private liftPhaseOffset = 0
   /** The boss's latest line, shown under the HUD bar until its timer runs out. */
@@ -1437,6 +1442,8 @@ export class PlumberRun implements ArcadeGameInstance {
     this.stage = stage
     this.pipeRooms = enclosedPipeRooms(stage)
     this.mazeRooms = def.mazeRooms
+    this.hushRoom = -1
+    this.hushCrossed.clear()
     for (const room of this.mazeRooms ?? []) {
       this.pipeRooms.push({
         left: room.col * TILE,
@@ -2369,6 +2376,7 @@ export class PlumberRun implements ArcadeGameInstance {
       hero.vy = 0
       this.ground = hit === 'bump'
     }
+    this.trackHushFlips()
     if (this.ground && keys.pressed.down) this.tryHushDoor()
     this.collectWildPearl()
     this.camera = this.cameraTarget()
@@ -2585,6 +2593,7 @@ export class PlumberRun implements ArcadeGameInstance {
       }
     }
     this.crackIce()
+    this.trackHushFlips()
     if (keys.pressed.down && this.ground && !climbed) {
       this.tryDoor()
       if (this.mode !== 'play') return
@@ -3293,6 +3302,40 @@ export class PlumberRun implements ArcadeGameInstance {
     }
   }
 
+  private hushRoomAt(x: number): number {
+    return (this.mazeRooms ?? []).findIndex(
+      (room) => x >= room.col * TILE && x < (room.col + HUSH_ROOM_WIDTH) * TILE,
+    )
+  }
+
+  /** Which way the drips in a Hush House room rise right now. */
+  hushDripNow(index: number): 'left' | 'right' {
+    const room = this.mazeRooms![index]!
+    return hushDrip(room, index === this.hushRoom ? this.hushCrossed.size : 0)
+  }
+
+  /** Reverse a room's drips the first time she crosses each of its flip lines. */
+  private trackHushFlips() {
+    if (!this.mazeRooms) return
+    const x = this.hero.x
+    const index = this.hushRoomAt(x)
+    if (index !== this.hushRoom) {
+      this.hushRoom = index
+      this.hushCrossed.clear()
+      this.hushLastX = x
+      return
+    }
+    const room = this.mazeRooms[index]
+    for (const flip of room?.flips ?? []) {
+      if (this.hushCrossed.has(flip)) continue
+      const line = (room!.col + flip) * TILE
+      if (this.hushLastX < line === x < line) continue
+      this.hushCrossed.add(flip)
+      playPlumberCue(this.sound, 'checkpoint')
+    }
+    this.hushLastX = x
+  }
+
   private tryHushDoor(): boolean {
     const rooms = this.mazeRooms
     const ceiling = this.upsideParlour
@@ -3302,17 +3345,18 @@ export class PlumberRun implements ArcadeGameInstance {
         (ceiling ? HUSH_CEILING_ROW : HUSH_FLOOR_ROW) * TILE
     )
       return false
-    const index = rooms.findIndex(
-      (room) =>
-        this.hero.x >= room.col * TILE &&
-        this.hero.x < (room.col + HUSH_ROOM_WIDTH) * TILE,
-    )
+    const index = this.hushRoomAt(this.hero.x)
     if (index < 0) return false
     const room = rooms[index]!
     for (const side of ['left', 'right'] as const) {
       const x = (room.col + HUSH_DOOR_OFFSETS[side]) * TILE + TILE / 2
       if (Math.abs(this.hero.x - x) > 10) continue
-      const destination = hushDestination(rooms, index, side)
+      const destination = hushDestination(
+        rooms,
+        index,
+        side,
+        this.hushDripNow(index),
+      )
       if (destination === 'normal' && !ceiling) {
         this.stageClear()
         return true
@@ -3324,6 +3368,9 @@ export class PlumberRun implements ArcadeGameInstance {
         ? HUSH_CEILING_ROW * TILE
         : HUSH_FLOOR_ROW * TILE - TALL
       this.hero.vx = this.hero.vy = 0
+      this.hushRoom = rooms.indexOf(target)
+      this.hushCrossed.clear()
+      this.hushLastX = this.hero.x
       this.jumpBuffer = 0
       this.grace = 0
       this.riding = null
@@ -6995,17 +7042,31 @@ export class PlumberRun implements ArcadeGameInstance {
         '#b6f1ff',
       )
     }
-    for (const room of this.mazeRooms ?? []) {
+    for (const [index, room] of (this.mazeRooms ?? []).entries()) {
       const center = (room.col + HUSH_ROOM_WIDTH / 2) * TILE
       this.text(g, room.name.toUpperCase(), center, 9 * TILE, 13)
       this.text(
         g,
-        room.drip === 'left' ? '← RISING DRIPS' : 'RISING DRIPS →',
+        this.hushDripNow(index) === 'left'
+          ? '← RISING DRIPS'
+          : 'RISING DRIPS →',
         center,
         11 * TILE,
         12,
         '#b6f1ff',
       )
+      for (const flip of room.flips ?? []) {
+        const crossed = index === this.hushRoom && this.hushCrossed.has(flip)
+        const x = (room.col + flip) * TILE
+        g.fillStyle = crossed ? 'rgba(28,74,104,0.2)' : 'rgba(28,74,104,0.6)'
+        for (
+          let y = (HUSH_CEILING_ROW + 1) * TILE;
+          y < HUSH_FLOOR_ROW * TILE;
+          y += 12
+        )
+          g.fillRect(x - 1, y, 2, 6)
+        this.text(g, '⇄', x, 13 * TILE, 12, '#b6f1ff')
+      }
       for (const side of ['left', 'right'] as const) {
         const x = (room.col + HUSH_DOOR_OFFSETS[side]) * TILE + TILE / 2
         const ceiling = this.upsideParlour

@@ -11,6 +11,7 @@ import {
 import assert from 'node:assert/strict'
 import {
   PATROL_ART_RECEIPTS,
+  PATROL_OUTCOME_ART_RECEIPTS,
   patrolArtReceipt,
   patrolOutcomeArtKey,
   patrolOutcomeArtReceipt,
@@ -4147,6 +4148,22 @@ for (const incident of COMPLETE_NIGHT_DECK) {
   }
 }
 assert.equal(resultKeys.size, 180)
+assert.deepEqual(
+  Object.keys(PATROL_OUTCOME_ART_RECEIPTS).sort(),
+  [...resultKeys].sort(),
+)
+const outcomeImageIds = new Set<number>()
+const outcomeJobIds = new Set<number>()
+for (const key of resultKeys) {
+  const receipt = patrolOutcomeArtReceipt(key)
+  assert.ok(receipt && receipt.artJobId > 0 && receipt.artImageId > 0, key)
+  outcomeImageIds.add(receipt.artImageId)
+  outcomeJobIds.add(receipt.artJobId)
+}
+assert.equal(outcomeImageIds.size, 180)
+assert.equal(outcomeJobIds.size, 180)
+assert.equal(patrolOutcomeArtReceipt('__proto__'), null)
+assert.equal(patrolOutcomeArtReceipt('incidents/unknown/outcomes/pass'), null)
 const outcomeReport: DispatchReport = {
   caseId: 'monorail',
   title: 'Runaway Monorail',

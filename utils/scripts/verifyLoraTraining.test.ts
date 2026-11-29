@@ -191,4 +191,28 @@ assert.doesNotMatch(
   'LoRA Studio is a discoverable admin tab',
 )
 
+const adoptZuzu = readFileSync(
+  'prisma/migrations/20261128130000_adopt_zuzu_cast_loras/migration.sql',
+  'utf8',
+)
+const adoptedRows = adoptZuzu.split('INSERT INTO `LoraTraining`').slice(1)
+assert.equal(adoptedRows.length, 5, 'adopts the five Zuzu cast LoRAs')
+for (const row of adoptedRows) {
+  const json = [...row.matchAll(/'(\{[^']*\})'/g)].map((match) =>
+    JSON.parse(match[1] ?? '{}'),
+  )
+  const [settings, samplePlan] = json
+  assert.deepEqual(
+    normalizeLoraTrainingSettings(settings, 'SDXL', 'CHARACTER'),
+    settings,
+    'adopted settings survive the app normalizer unchanged',
+  )
+  assert.deepEqual(normalizeLoraSamplePlan(samplePlan), samplePlan)
+  assert.match(
+    row,
+    /AND NOT EXISTS \(SELECT 1 FROM `LoraTraining` t WHERE t\.`resourceId` = \d+ OR t\.`trigger` = '[a-z]+'\)/,
+    'each adoption is idempotent and skips a LoRA already adopted by hand',
+  )
+}
+
 console.log('verifyLoraTraining: ok')

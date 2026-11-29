@@ -5,7 +5,7 @@ import { emptyInput, type ArcadeButton } from '../arcade/types'
 
 // Floating Wharves 2-1: the Golden Gear rides a buoy chain over the far bank.
 // A plain jump falls short; Gurgle, charged in the wharf pool, spout-hops to
-// it. Played with real input from the Gurgle barrel at the start.
+// it. Played with real input from the fish-market Gurgle barrel mid-course.
 const def = CAMPAIGN.find((stage) => stage.code === '2-1')!
 assert.equal(def.buoyGear, true, '2-1 hangs its Gear on a buoy chain')
 const gearSpawn = parseStage(def).spawns.find((spawn) => spawn.kind === 'gear')!
@@ -57,7 +57,16 @@ function jump(run: PlumberRun, hopAt?: number) {
 function mountedAt(col: number) {
   const run = new PlumberRun(options, { customLevel: def })
   frame(run)
-  walkTo(run, def.gurgleBarrel!.col)
+  run.foes.length = 0
+  const barrel = def.gurgleBarrel!
+  run.hero = {
+    x: (barrel.col - 6) * TILE + TILE / 2,
+    y: (barrel.row + 1) * TILE - HERO_TALL,
+    vx: 0,
+    vy: 0,
+  }
+  for (let i = 0; i < 20; i++) frame(run)
+  walkTo(run, barrel.col)
   frame(run, ['down'], ['x'])
   assert.equal(run.gurgle?.state, 'mounted')
   run.foes.length = 0

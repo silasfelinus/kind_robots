@@ -211,7 +211,11 @@ assert.equal(capped.daily.paidBattles, DAILY_PAID_BATTLES)
   assert.equal(both.weekly.crews.length, 2)
   assert.equal(claimChallenge(both, 'daily-alliance-win', now), both)
   const second = awardOutcome(both, { ...alliance, receipt: 'alliance-2' }, now)
-  const third = awardOutcome(second, { ...alliance, receipt: 'alliance-3' }, now)
+  const third = awardOutcome(
+    second,
+    { ...alliance, receipt: 'alliance-3' },
+    now,
+  )
   const paidQuest = claimChallenge(third, 'daily-alliance-win', now)
   assert.equal(paidQuest.meat, third.meat + 25)
   assert.equal(claimChallenge(paidQuest, 'daily-alliance-win', now), paidQuest)
@@ -619,7 +623,8 @@ assert.deepEqual(
     state = awardOutcome(state, { ...outcome, receipt: 'lv3-' + i }, now)
     assert.equal(state.daily.levelThreePlays, i + 1)
     assert.equal(
-      currentChallenges(state, now).find((c) => c.id === 'daily-summons')?.ready,
+      currentChallenges(state, now).find((c) => c.id === 'daily-summons')
+        ?.ready,
       i === 4,
     )
   }
@@ -643,17 +648,39 @@ assert.deepEqual(
     count: 3,
   }))
   const incomplete = mergeVerifiedBouts(fresh, rows.slice(0, 4))
-  assert.equal(claimChallenge(incomplete, 'ever-journey-catgirls', now), incomplete)
+  assert.equal(
+    claimChallenge(incomplete, 'ever-journey-catgirls', now),
+    incomplete,
+  )
   const completed = mergeVerifiedBouts(incomplete, [
     ...rows,
-    { mode: 'clash-campaign', teamId: 'catgirls', foeId: 'catgirls', result: 'player', count: 1 },
-    { mode: 'clash-tower', teamId: 'riot', foeId: 'catgirls', result: 'player', count: 5 },
-    { mode: 'clash-tower', teamId: 'riot', foeId: 'catgirls', result: 'enemy', count: 5 },
+    {
+      mode: 'clash-campaign',
+      teamId: 'catgirls',
+      foeId: 'catgirls',
+      result: 'player',
+      count: 1,
+    },
+    {
+      mode: 'clash-tower',
+      teamId: 'riot',
+      foeId: 'catgirls',
+      result: 'player',
+      count: 5,
+    },
+    {
+      mode: 'clash-tower',
+      teamId: 'riot',
+      foeId: 'catgirls',
+      result: 'enemy',
+      count: 5,
+    },
   ])
   assert.equal(completed.evergreen.campaignRivals.catgirls?.length, 5)
   assert.equal(completed.evergreen.towerFights, 10)
   assert.equal(completed.evergreen.towerWins, 5)
-  const mission = (id: string) => currentEvergreen(completed).find((m) => m.id === id)
+  const mission = (id: string) =>
+    currentEvergreen(completed).find((m) => m.id === id)
   assert.equal(mission('ever-journey-catgirls')?.ready, true)
   assert.equal(mission('ever-journey-ironjaw')?.ready, false)
   assert.equal(mission('ever-tower-regular')?.ready, true)

@@ -117,7 +117,11 @@ async function changeAccount(
     const row = await tx.slimeCityAccount.findUniqueOrThrow({
       where: { userId },
     })
-    const before = await withVerifiedBouts(tx, userId, restoreProgression(row.data))
+    const before = await withVerifiedBouts(
+      tx,
+      userId,
+      restoreProgression(row.data),
+    )
     const after = mutate(before)
     if (after === before) return before
     const updated = await tx.slimeCityAccount.updateMany({

@@ -939,7 +939,9 @@ function restoreEvergreen(raw: unknown): EvergreenLedger {
     const entries = rawRivals as Record<string, unknown>
     for (const team of TEAMS) {
       const valid = list(entries[team.id]).filter((id): id is TeamId =>
-        FACTION_CAMPAIGNS[team.id].chapters.some((chapter) => chapter.foe === id),
+        FACTION_CAMPAIGNS[team.id].chapters.some(
+          (chapter) => chapter.foe === id,
+        ),
       )
       if (valid.length) campaignRivals[team.id] = valid
     }

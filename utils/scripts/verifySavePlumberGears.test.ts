@@ -1,5 +1,5 @@
 // Save the Plumber's Golden Gears: one per leg, each one (and every power and
-// heart) reachable with plain moves (walk, run, jump, pipe doors; no specials
+// heart) reachable with plain moves (buoy-chain gears: provably out of reach) (walk, run, jump, pipe doors; no specials
 // or powers), higher each world, counted once and kept across runs in the
 // cabinet save.
 import assert from 'node:assert/strict'
@@ -146,10 +146,18 @@ CAMPAIGN.forEach((def, index) => {
   const spawns = parseStage(def).spawns
   const gear = spawns.find((s) => s.kind === 'gear')!
   const { touched, cols, secretStand } = touchable(index)
-  assert.ok(
-    touched[gear.row * cols + gear.col],
-    `${def.code}'s Golden Gear is reachable with plain moves`,
-  )
+  // A buoy-chain Gear is the stage's secret: plain moves must fall short, and
+  // verifyCabinetSavePlumberBuoyGear.test.ts reaches it with a spout hop.
+  if (def.buoyGear)
+    assert.ok(
+      !touched[gear.row * cols + gear.col],
+      `${def.code}'s buoy-chain Golden Gear is out of plain reach`,
+    )
+  else
+    assert.ok(
+      touched[gear.row * cols + gear.col],
+      `${def.code}'s Golden Gear is reachable with plain moves`,
+    )
   if (def.secretExit) {
     const { col, row } = def.secretExit
     assert.ok(

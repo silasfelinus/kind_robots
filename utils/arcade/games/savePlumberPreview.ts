@@ -712,7 +712,7 @@ export class PlumberRun implements ArcadeGameInstance {
   /** Crates in flight from the Pocket Lift. */
   thrown: Soot[] = []
   /** This stage's Golden Gear, and the stages whose gear has ever been found. */
-  gear: { x: number; y: number; taken: boolean } | null = null
+  gear: { x: number; y: number; taken: boolean; buoy?: true } | null = null
   gears = new Set<string>()
   gearFlash = 0
   pearls = new Set<string>()
@@ -1644,6 +1644,7 @@ export class PlumberRun implements ArcadeGameInstance {
             x: cx,
             y: bottom - 8,
             taken: this.gears.has(stage.code),
+            ...(def.buoyGear ? { buoy: true as const } : {}),
           }
           break
         case 'power-springstep':
@@ -7843,11 +7844,31 @@ export class PlumberRun implements ArcadeGameInstance {
     this.text(g, 'WILD PEARL', x, y - 13, 10, '#99f5ff')
   }
 
+  /**
+   * A mooring chain hung from a wharf crane far overhead, its red-and-white
+   * buoy riding just under the Golden Gear it holds.
+   */
+  private drawBuoyChain(g: CanvasRenderingContext2D, x: number, y: number) {
+    const sway = Math.sin(this.tick / 47) * 1.5
+    for (let link = 0; link < 24; link++) {
+      const ly = y - 18 - link * 6
+      g.fillStyle = link % 2 ? '#a88a55' : '#6f5a3a'
+      g.fillRect(x + (sway * link) / 24 - 1.5, ly - 4, 3, 4)
+    }
+    g.fillStyle = '#d94b3d'
+    g.beginPath()
+    g.ellipse(x, y - 13, 6, 4, 0, 0, Math.PI * 2)
+    g.fill()
+    g.fillStyle = '#f4efe2'
+    g.fillRect(x - 6, y - 14, 12, 2)
+  }
+
   private renderGear(g: CanvasRenderingContext2D) {
     const gear = this.gear
     if (!gear) return
     const t = this.tick
     const bob = Math.sin(t / 18) * 2
+    if (gear.buoy) this.drawBuoyChain(g, gear.x, gear.y + bob)
     if (gear.taken) {
       this.drawCog(g, gear.x, gear.y + bob, 7, t / 40, true)
       return

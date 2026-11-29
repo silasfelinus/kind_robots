@@ -3018,7 +3018,28 @@ export function finishAcademy(
     // Nobody exposed an accomplice and nobody came: the mastermind takes
     // every tower the player did not hand to the neighborhoods.
     const villainTakesShield = !earned && evidenceCount === 0 && !shared
-    const ending = villainTakesShield
+    const coalitionEnding =
+      !earned
+        ? null
+        : choice === 'share' &&
+            evidenceCount === 3 &&
+            run.guestPlan === 'duplicate' &&
+            districtAid.leads.some((lead) => lead.matched)
+          ? 'THE CITY ELECTS ITS GUARDIANS'
+          : choice === 'command' && evidenceCount === 3 && reconciled
+            ? 'THE VILLAIN SIGNS THE RECORD'
+            : choice === 'protect' &&
+                run.guestPlan === 'open' &&
+                districtAid.leads.length >= 2 &&
+                districtAid.leads.some((lead) => lead.matched)
+              ? 'THE PROM MOVES TO THE STREETS'
+              : choice === 'evacuate' &&
+                  lieutenantBonus > 0 &&
+                  run.guestPlan === 'duplicate' &&
+                  evidenceCount >= 1
+                ? 'A CEASEFIRE AT DAWN'
+                : null
+    const ending = coalitionEnding ?? (villainTakesShield
       ? 'THE SHIELD CHANGES HANDS'
       : shared
         ? earned
@@ -3032,7 +3053,17 @@ export function finishAcademy(
             : 'THE MUSIC AFTER GLASS'
           : earned
             ? 'MASTER OF THE SHIELD'
-            : 'THE PRICE OF A SINGLE SWITCH'
+            : 'THE PRICE OF A SINGLE SWITCH')
+    const coalitionEpilogue =
+      coalitionEnding === 'THE CITY ELECTS ITS GUARDIANS'
+        ? 'At dawn residents elect rotating shield stewards in the damaged ballroom. You surrender your privileged access; the neighborhood delegates keep the keys and the public can contest their decisions.'
+        : coalitionEnding === 'THE VILLAIN SIGNS THE RECORD'
+          ? `You secure the console just long enough to transfer it to independent oversight. ${villain.name} signs sworn testimony before the affected residents. They can challenge the settlement; neither the mastermind nor your returning classmate receives an automatic pardon.`
+          : coalitionEnding === 'THE PROM MOVES TO THE STREETS'
+            ? 'Neighborhood responders carry the last guests into their shelters. The shield remains damaged, and nobody promises the academy will reopen. At dawn the graduates dance in the market among lanterns and first-aid stations.'
+            : coalitionEnding === 'A CEASEFIRE AT DAWN'
+              ? 'The transmitter goes dark. Former enemy crews carry injured civilians beside neighborhood rescuers under a monitored ceasefire. The agreement saves lives without forgiving past harm.'
+              : ''
     const endingTurn =
       ending === 'THE SHIELD CHANGES HANDS'
         ? `Nobody exposed a single accomplice operation, so nobody knows which relay to cut. While you ${choice === 'command' ? 'fight for a console that is already answering someone else' : 'carry guests out through the broken glass'}, ${villain.name} takes the shield towers whole, and by dawn the city's protection answers to a new owner.`
@@ -3057,7 +3088,9 @@ export function finishAcademy(
       >,
       run.betrayal && !reconciled ? run.betrayal.person : undefined,
     )
-    const cost = shared
+    const cost = coalitionEnding
+      ? coalitionEpilogue
+      : shared
       ? 'Independent district shields save neighborhoods but lose precise coordination; some homes suffer damage.'
       : rescue
         ? 'Guests escape, but the ballroom and nearby streets are damaged as people carry the injured through debris.'

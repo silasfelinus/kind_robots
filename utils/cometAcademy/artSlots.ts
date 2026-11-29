@@ -89,7 +89,7 @@ export const FINALE_ART_KEY = 'prom-of-doom/ct-prom-d30-the-chandelier-turns'
 
 /**
  * Every ending finishAcademy can reach: the real prom's first six, the
- * simulation's four, then two more real-prom endings (t-020). Saves store the
+ * simulation's four, then six more real-prom endings. Saves store the
  * ending's text, so the order here is presentation only.
  */
 export const PROM_ENDINGS = [
@@ -105,6 +105,10 @@ export const PROM_ENDINGS = [
   'AN UNEXPECTED REBOOT',
   'THE SHIELD CHANGES HANDS',
   'THE TRANSMITTER GOES DARK',
+  'THE CITY ELECTS ITS GUARDIANS',
+  'THE VILLAIN SIGNS THE RECORD',
+  'THE PROM MOVES TO THE STREETS',
+  'A CEASEFIRE AT DAWN',
 ] as const
 
 /** The week-one simulation's endings; every other ending is the real Prom of Doom. */
@@ -137,6 +141,14 @@ export const PROM_ENDING_ROUTES: Record<(typeof PROM_ENDINGS)[number], string> =
       'Reach the prom having exposed none of the three accomplice operations, without the allies to make up for it, and try anything except handing the grid to the neighborhoods. The mastermind takes the shield towers whole.',
     'THE TRANSMITTER GOES DARK':
       'Break the transmitter at the cost of the ballroom with earned support. The attack dies at its source and the city gives up its shield to be rid of it.',
+    'THE CITY ELECTS ITS GUARDIANS':
+      'Share with earned support, duplicate keys, all three exposed operations and a district secret supporting shared control.',
+    'THE VILLAIN SIGNS THE RECORD':
+      'Command with earned support, all three exposed operations and a classmate returned under public accountability.',
+    'THE PROM MOVES TO THE STREETS':
+      'Protect with earned support, an open shelter guest list and at least two district secrets including one supporting rescue.',
+    'A CEASEFIRE AT DAWN':
+      'Evacuate with earned support, duplicate keys, exposed evidence and a recorded truce or alliance with the opposing lieutenant.',
   }
 
 /** Four real-prom endings already painted in PROM-OF-DOOM-FINALE-ROUND-1. */

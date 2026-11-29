@@ -252,7 +252,7 @@ type Mode =
 type Body = { x: number; y: number; vx: number; vy: number }
 
 type Platform = {
-  kind: 'piston' | 'lift' | 'raft' | 'lantern' | 'cargo' | 'assembly'
+  kind: 'piston' | 'lift' | 'raft' | 'lantern' | 'cargo' | 'assembly' | 'pier'
   x: number
   y: number
   w: number
@@ -355,6 +355,12 @@ const JET = 140
 
 /** Conveyor belt speed, and the push of a headwind gust in a wind corridor. */
 const BELT = 1.1
+/** How fast a sinking pier settles under her, and how fast it bobs back up. */
+const PIER_SINK = 0.2
+const PIER_RISE = 0.5
+/** A sinking pier stands this far above the water and sinks at most this deep. */
+const PIER_FREEBOARD = 4
+const PIER_DEPTH = 22
 const GUST = 0.9
 /** Crystal bridges glow for BRIDGE_LIT ticks of every BRIDGE_CYCLE. */
 const BRIDGE_CYCLE = 270
@@ -719,6 +725,14 @@ export class PlumberRun implements ArcadeGameInstance {
   gearFlash = 0
   pearls = new Set<string>()
   wildwaterActive = false
+  private piersSink = false
+  /** Floating Wharves' cross-current, live only where piers really sink. */
+  private pierCurrent: {
+    from: number
+    to: number
+    push: number
+    row: number
+  } | null = null
   private wildwaterSpent = false
   private wildwater: StageDef['wildwater']
   private gearPress: StageDef['gearPress']
@@ -1479,6 +1493,26 @@ export class PlumberRun implements ArcadeGameInstance {
       }
     }
     this.platforms = []
+    // The autopilot and attract demo ride the piers as fixed decks.
+    const piers = def.sinkingPiers
+    this.piersSink = !!piers && !this.autopilot
+    this.pierCurrent =
+      piers && this.piersSink ? { ...piers.current, row: piers.row } : null
+    for (const col of piers?.cols ?? []) {
+      const x = col * TILE
+      const y = piers!.row * TILE - PIER_FREEBOARD
+      this.platforms.push({
+        kind: 'pier',
+        x,
+        y,
+        w: TILE * 2,
+        baseX: x,
+        baseY: y,
+        sign: 0,
+        dx: 0,
+        dy: 0,
+      })
+    }
     this.foes = []
     this.heldRoller = null
     this.vents = []
@@ -2025,6 +2059,11 @@ export class PlumberRun implements ArcadeGameInstance {
     for (const p of this.platforms) {
       const ox = p.x
       const oy = p.y
+      if (p.kind === 'pier')
+        p.y =
+          this.riding === p && this.piersSink
+            ? Math.min(p.baseY + PIER_DEPTH, p.y + PIER_SINK)
+            : Math.max(p.baseY, p.y - PIER_RISE)
       const at = this.platformAt(p, t)
       p.x = at.x
       p.y = at.y
@@ -2143,6 +2182,16 @@ export class PlumberRun implements ArcadeGameInstance {
     this.landed = 0
     if (this.sound.playNotes) this.sound.playNotes(PLUMBER_JUMP_NOTES)
     else this.sound.play('blip')
+  }
+
+  /** The wharf cross-current shoves a pier rider or a swimmer back west. */
+  private currentPush(): number {
+    const current = this.pierCurrent
+    if (!current) return 0
+    const col = Math.floor(this.hero.x / TILE)
+    if (col < current.from || col > current.to) return 0
+    const swimming = this.waterAt(this.hero.y + TALL - 2)
+    return this.riding?.kind === 'pier' || swimming ? current.push : 0
   }
 
   private waterAt(y: number): boolean {
@@ -2489,7 +2538,10 @@ export class PlumberRun implements ArcadeGameInstance {
       if (this.ground) this.stride += Math.abs(hero.vx) * 0.17
       const blocked = this.heroMoveX(hero.vx)
       if (blocked) hero.vx = 0
-      const push = this.heroWindAt(hero.x, this.tick) + this.beltUnder(hero)
+      const push =
+        this.heroWindAt(hero.x, this.tick) +
+        this.beltUnder(hero) +
+        this.currentPush()
       if (push) this.heroMoveX(push)
       if (runner && blocked && !this.specialTimer) {
         if (++this.pinned > PINNED) {
@@ -5634,7 +5686,8 @@ export class PlumberRun implements ArcadeGameInstance {
         y: p.baseY,
       }
     if (this.isBloom(p)) return { x: p.baseX, y: p.baseY }
-    if (p.kind === 'lantern' || p.kind === 'cargo') return { x: p.x, y: p.y }
+    if (p.kind === 'lantern' || p.kind === 'cargo' || p.kind === 'pier')
+      return { x: p.x, y: p.y }
     if (p.kind === 'raft')
       return {
         x: p.baseX,
@@ -6922,6 +6975,7 @@ export class PlumberRun implements ArcadeGameInstance {
     if (this.stage.space) this.renderSpaceFeatures(g)
     this.renderThings(g)
     this.renderWildwater(g)
+    this.renderCurrent(g)
     this.renderHushDoors(g)
     this.renderWinterHazards(g)
     this.renderFoes(g)
@@ -7550,6 +7604,25 @@ export class PlumberRun implements ArcadeGameInstance {
         if (p.sign !== 0) this.text(g, 'X · STACK', p.x + p.w / 2, p.y - 8, 9)
         continue
       }
+      if (p.kind === 'pier') {
+        // Weathered planks on two pilings; it shows how far it has settled.
+        const sunk = p.y - p.baseY
+        g.fillStyle = '#4b3220'
+        g.fillRect(p.x + 4, p.y + 6, 4, TILE * 2)
+        g.fillRect(p.x + p.w - 8, p.y + 6, 4, TILE * 2)
+        g.fillStyle = sunk > PIER_DEPTH / 2 ? '#7d5634' : '#a9774a'
+        g.fillRect(p.x, p.y, p.w, 6)
+        g.fillStyle = '#d2a670'
+        for (let k = 2; k < p.w; k += 8) g.fillRect(p.x + k, p.y + 1, 6, 1)
+        if (sunk > 1) {
+          g.fillStyle = '#cfefff'
+          for (let k = 0; k < 3; k++) {
+            const bob = (this.tick + k * 9) % 24
+            g.fillRect(p.x + 6 + k * 9, p.y - bob / 3, 2, 2)
+          }
+        }
+        continue
+      }
       if (p.kind === 'raft') {
         g.fillStyle = '#9c6b3e'
         g.fillRect(p.x, p.y, p.w, 7)
@@ -7831,6 +7904,21 @@ export class PlumberRun implements ArcadeGameInstance {
     g.fillStyle = ghost ? 'rgba(27, 52, 64, 0.4)' : '#8a5a12'
     g.fill()
     g.restore()
+  }
+
+  /** Foam streaks racing west across the wharf channel's surface. */
+  private renderCurrent(g: CanvasRenderingContext2D) {
+    const current = this.pierCurrent
+    if (!current) return
+    const left = current.from * TILE
+    const span = (current.to - current.from + 1) * TILE
+    g.fillStyle = 'rgba(214, 244, 255, 0.7)'
+    for (let k = 0; k < 9; k++) {
+      const run = (k * 41 + this.tick * Math.abs(current.push) * 2) % span
+      const x = left + span - run
+      const row = current.row + (k % 3)
+      g.fillRect(x, row * TILE + 3 + (k % 2) * 5, 7, 1)
+    }
   }
 
   private renderWildwater(g: CanvasRenderingContext2D) {

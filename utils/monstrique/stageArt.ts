@@ -1,10 +1,13 @@
 /**
  * MONSTRIQUE stage art: painted room backgrounds, cut-out cast figures and
  * dialogue portraits delivered by rounds CH1-CAST-AND-MOTEL-R1 (Chapter One),
- * CH2-BEACH-HEX-R1 (Chapter Two) and CH3-BRINE-BOTTOMS-R1 (Chapter Three).
- * Every file is general-safe (ArtImage isMature false) and served statically,
- * so both editions share it. Rooms or characters missing here keep the vector
- * fallback; the main-game standard keeps SVG only for missing art.
+ * CH2-BEACH-HEX-R1 (Chapter Two), CH3-BRINE-BOTTOMS-R1 (Chapter Three) and
+ * CH4-SILVER-BITE-R1 (Chapter Four). Every file is general-safe (ArtImage
+ * isMature false) and served statically, so both editions share it. The
+ * mature hot-tub panel (CH4-HOT-TUB-MATURE-R1) is never one of them: it is a
+ * gated cutscene panel (utils/monstrique/cutscenePanels.ts). Rooms or
+ * characters missing here keep the vector fallback; the main-game standard
+ * keeps SVG only for missing art.
  *
  * Stage coordinates are percentages of the painting (1344x768), the same
  * space as hotspots and walk areas.
@@ -144,6 +147,36 @@ export const ROOM_BACKDROPS: Partial<Record<RoomId, StageBackdrop>> = {
     alt: 'The Velvet Crypt dressing room: a bulb-ringed vanity with pots of green body paint, a half-open drawer of papers with a gold-sealed document, wig heads under a plume of pink frills, sequinned gowns and a back door onto the canal.',
     artImageId: 281537,
   },
+  'couture-house': {
+    src: ROOMS + 'couture-house.webp',
+    alt: 'Maison Pappatra on the Mile: ivory walls with gold hieroglyph borders, a gilt-framed 1986 record sleeve with a silver star stuck on it, three mannequins in pleated linen gowns, a gilded throne chair, a glass cosmetics counter of gold-capped jars and a brass loupe, and a garment steamer by a blue velvet curtain.',
+    artImageId: 281775,
+  },
+  'couture-atelier': {
+    src: ROOMS + 'couture-atelier.webp',
+    alt: 'Cleo’s atelier: garment-bagged costumes on racks tagged 1964, 1974 and 1986, a cutting table with a sewing machine and patterns, a fat order book of glued colour swatches on a lectern under a green banker’s lamp, a framed telegram and shelves of greasepaint tins.',
+    artImageId: 281776,
+  },
+  'mansion-parlour': {
+    src: ROOMS + 'mansion-parlour.webp',
+    alt: 'Draculina’s parlour: crimson damask, a black marble staircase, gilded frames with nothing in them, a black velvet chaise with a fur throw, a tea table with a stack of pink letters, a doorway of blue television light, a dressing room door ajar and a tray of calling cards.',
+    artImageId: 281777,
+  },
+  'mansion-screening': {
+    src: ROOMS + 'mansion-screening.webp',
+    alt: 'The private screening room: a boxy television on a brass cart showing an empty crimson armchair by candlelight and a white timecode, shelves of video tapes, crimson velvet seats, an old film projector and a gilt-framed record sleeve with a torn tour insert.',
+    artImageId: 281778,
+  },
+  'mansion-vanity': {
+    src: ROOMS + 'mansion-vanity.webp',
+    alt: 'Draculina’s dressing room: glass wardrobes of gowns from every century, a white-and-gold vanity holding a painted portrait where its mirror should be, a row of little gold-capped foundation jars, a coffin-shaped jewel box of pearls and a corkboard of instant photos of dresses.',
+    artImageId: 281779,
+  },
+  'hot-tub': {
+    src: ROOMS + 'hot-tub.webp',
+    alt: 'The losers’ lounge behind the Last Call motel on a rainy night: a steaming tiled hot tub under patio lights, a plywood sign reading Losers’ Lounge, auditions nightly, a corkboard of monster headshots, a red cooler of motel ice, striped loungers and the stairs up to the balcony.',
+    artImageId: 281780,
+  },
 }
 
 export const CAST_FIGURES: Partial<Record<MonstriqueCharacterId, StageFigure>> =
@@ -234,6 +267,34 @@ export const CAST_FIGURES: Partial<Record<MonstriqueCharacterId, StageFigure>> =
       width: 457,
       height: 1171,
     },
+    cleo: {
+      src: CAST + 'cleo.webp',
+      alt: 'Cleo Pappatra, a dignified mummy grande dame in a striped gold-and-lapis headdress and a fitted lapis gown, one hand on her hip and the other on a tall gold cane topped with a fountain pen.',
+      artImageId: 281781,
+      width: 573,
+      height: 1184,
+    },
+    draculina: {
+      src: CAST + 'draculina.webp',
+      alt: 'Countess Draculina, a poised pale starlet with a glossy black bob, a black 1960s coat with a red brooch and long black gloves, giving a sweet little wave.',
+      artImageId: 281783,
+      width: 456,
+      height: 1179,
+    },
+    vespa: {
+      src: CAST + 'vespa.webp',
+      alt: 'Dr. Vespa Vane, a fly woman with huge red compound eyes and glassy wings, in a chrome suit and flip-flops, a striped towel over one shoulder and a clipboard under her arm.',
+      artImageId: 281785,
+      width: 449,
+      height: 1175,
+    },
+    blobzo: {
+      src: CAST + 'blobzo.webp',
+      alt: 'Blobzo, a bubbly pink slime woman with heart-shaped sunglasses on her head and a black choker, waving, a rubber-duck waterproof pouch at her hip.',
+      artImageId: 281786,
+      width: 746,
+      height: 1146,
+    },
   }
 
 /** Feet positions for characters standing in painted rooms, by hotspot id. */
@@ -251,6 +312,10 @@ export const STAGE_MARKS: Record<string, StageMark> = {
   delta: { x: 72, y: 90 },
   cherie: { x: 70, y: 86 },
   coral: { x: 46, y: 75 },
+  cleo: { x: 45, y: 88 },
+  draculina: { x: 42, y: 86 },
+  vespa: { x: 40, y: 72, cut: 0.4 },
+  blobzo: { x: 57, y: 72, cut: 0.45 },
 }
 
 export const CAST_PORTRAITS: Partial<
@@ -333,6 +398,41 @@ export const CAST_PORTRAITS: Partial<
   },
   coral: {
     neutral: { src: PORTRAITS + 'coral-neutral.webp', alt: 'Coral' },
+  },
+  cleo: {
+    neutral: { src: PORTRAITS + 'cleo-neutral.webp', alt: 'Cleo' },
+    deadpan: {
+      src: PORTRAITS + 'cleo-deadpan.webp',
+      alt: 'Cleo, unimpressed',
+    },
+    laughing: {
+      src: PORTRAITS + 'cleo-laughing.webp',
+      alt: 'Cleo, laughing',
+    },
+    annoyed: {
+      src: PORTRAITS + 'cleo-annoyed.webp',
+      alt: 'Cleo, glaring',
+    },
+  },
+  draculina: {
+    neutral: {
+      src: PORTRAITS + 'draculina-neutral.webp',
+      alt: 'The Countess, smiling sweetly',
+    },
+    deadpan: {
+      src: PORTRAITS + 'draculina-deadpan.webp',
+      alt: 'The Countess, rolling her eyes',
+    },
+    'double-take': {
+      src: PORTRAITS + 'draculina-double-take.webp',
+      alt: 'The Countess, gasping with delight',
+    },
+  },
+  vespa: {
+    neutral: { src: PORTRAITS + 'vespa-neutral.webp', alt: 'Vespa' },
+  },
+  blobzo: {
+    neutral: { src: PORTRAITS + 'blobzo-neutral.webp', alt: 'Blobzo' },
   },
 }
 

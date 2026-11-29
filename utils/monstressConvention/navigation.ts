@@ -283,47 +283,77 @@ export const WALK_AREAS: Record<RoomId, WalkArea> = {
     },
     depth: { farY: 76, far: 58, nearY: 98, near: 74 },
   },
-  // Chapter Four walks on the vector set until round
-  // monstrique-ch4-silver-bite-1 is painted; then refit floors, furniture
-  // and depth to each painting, as Chapters Two and Three did.
   'couture-house': {
-    floor: [{ x: 2, y: 66, w: 96, h: 32 }],
-    blocked: [{ x: 44, y: 66, w: 16, h: 8 }],
-    entry: { x: 50, y: 94 },
+    floor: [
+      { x: 30, y: 80, w: 64, h: 18 },
+      { x: 40, y: 75, w: 42, h: 5 },
+    ],
+    blocked: [
+      { x: 28, y: 78, w: 12, h: 14 },
+      { x: 80, y: 82, w: 14, h: 10 },
+      { x: 41, y: 84, w: 8, h: 6 },
+    ],
+    entry: { x: 60, y: 94 },
     entries: {
-      'city-map': { x: 50, y: 94 },
-      'couture-atelier': { x: 90, y: 76 },
+      'city-map': { x: 60, y: 94 },
+      'couture-atelier': { x: 72, y: 78 },
     },
+    depth: { farY: 75, far: 40, nearY: 98, near: 58 },
   },
   'couture-atelier': {
-    floor: [{ x: 2, y: 68, w: 96, h: 30 }],
-    blocked: [{ x: 36, y: 68, w: 22, h: 6 }],
-    entry: { x: 10, y: 92 },
+    floor: [{ x: 16, y: 60, w: 18, h: 38 }],
+    blocked: [],
+    entry: { x: 25, y: 92 },
+    depth: { farY: 60, far: 44, nearY: 98, near: 70 },
   },
   'mansion-parlour': {
-    floor: [{ x: 2, y: 66, w: 96, h: 32 }],
-    blocked: [{ x: 40, y: 66, w: 20, h: 8 }],
-    entry: { x: 50, y: 94 },
+    floor: [
+      { x: 28, y: 80, w: 58, h: 18 },
+      { x: 24, y: 74, w: 52, h: 6 },
+    ],
+    blocked: [
+      { x: 34, y: 74, w: 22, h: 6 },
+      { x: 54, y: 74, w: 11, h: 12 },
+      { x: 38, y: 83, w: 8, h: 6 },
+    ],
+    entry: { x: 60, y: 94 },
     entries: {
-      'city-map': { x: 50, y: 94 },
-      'mansion-screening': { x: 10, y: 80 },
-      'mansion-vanity': { x: 90, y: 80 },
+      'city-map': { x: 60, y: 94 },
+      'mansion-screening': { x: 27, y: 77 },
+      'mansion-vanity': { x: 74, y: 83 },
     },
+    depth: { farY: 74, far: 40, nearY: 98, near: 58 },
   },
   'mansion-screening': {
-    floor: [{ x: 2, y: 70, w: 96, h: 28 }],
-    blocked: [{ x: 30, y: 74, w: 30, h: 8 }],
-    entry: { x: 88, y: 92 },
+    floor: [
+      { x: 2, y: 76, w: 20, h: 22 },
+      { x: 20, y: 92, w: 18, h: 6 },
+    ],
+    blocked: [],
+    entry: { x: 12, y: 90 },
+    depth: { farY: 76, far: 56, nearY: 98, near: 70 },
   },
   'mansion-vanity': {
-    floor: [{ x: 2, y: 68, w: 96, h: 30 }],
-    blocked: [{ x: 40, y: 68, w: 20, h: 6 }],
-    entry: { x: 10, y: 92 },
+    floor: [
+      { x: 2, y: 84, w: 32, h: 14 },
+      { x: 12, y: 76, w: 22, h: 8 },
+      { x: 24, y: 70, w: 14, h: 6 },
+    ],
+    blocked: [],
+    entry: { x: 16, y: 92 },
+    depth: { farY: 70, far: 50, nearY: 98, near: 68 },
   },
   'hot-tub': {
-    floor: [{ x: 2, y: 70, w: 96, h: 28 }],
-    blocked: [{ x: 30, y: 70, w: 36, h: 10 }],
+    floor: [
+      { x: 2, y: 76, w: 64, h: 22 },
+      { x: 2, y: 70, w: 28, h: 6 },
+    ],
+    blocked: [
+      { x: 25, y: 68, w: 8, h: 8 },
+      { x: 31, y: 66, w: 35, h: 10 },
+    ],
     entry: { x: 50, y: 94 },
+    depth: { farY: 70, far: 31, nearY: 98, near: 50 },
   },
   // Chapter Five walks on the vector set until round
   // monstrique-ch5-six-decades-1 is painted; then refit floors, furniture

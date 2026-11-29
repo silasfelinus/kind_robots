@@ -36,6 +36,10 @@ import {
   CHAPTER_THREE_ROOMS,
   CHAPTER_THREE_ROOM_IDS,
 } from '../monstressConvention/chapterThree'
+import {
+  CHAPTER_FOUR_ROOMS,
+  CHAPTER_FOUR_ROOM_IDS,
+} from '../monstressConvention/chapterFour'
 import { ROOM_BACKDROPS, STAGE_MARKS } from '../monstrique/stageArt'
 
 const rooms = Object.keys(HOTEL_ROOMS) as RoomId[]
@@ -155,6 +159,53 @@ assert.deepEqual(entryPoint('brine-bottoms', 'laguna-trailer'), {
 assert.deepEqual(entryPoint('airboat-dock', 'crypt-dressing-room'), {
   x: 62,
   y: 82,
+})
+// Chapter Four walks on its paintings (t-009): Cleo and the Countess stand
+// on the painted floor and are walked around, Vespa and Blobzo sit inside
+// the hot tub (off the deck, hidden below the water line), and each door's
+// arrival point is on the floor near that door.
+const markedFour = CHAPTER_FOUR_ROOM_IDS.flatMap((room) =>
+  CHAPTER_FOUR_ROOMS[room].hotspots
+    .filter((hotspot) => STAGE_MARKS[hotspot.id])
+    .map((hotspot) => hotspot.id),
+)
+assert.deepEqual(markedFour.sort(), ['blobzo', 'cleo', 'draculina', 'vespa'])
+for (const room of CHAPTER_FOUR_ROOM_IDS) {
+  const depth = WALK_AREAS[room].depth
+  assert.ok(depth && depth.near > depth.far, room + ' depth fitted')
+  assert.ok(ROOM_BACKDROPS[room], room + ' walks on its painting')
+  assert.ok(
+    WALK_AREAS[room].floor.every((rect) => rect.y >= 56),
+    room + ' floor stays on the painted ground',
+  )
+}
+const inside =
+  (point: { x: number; y: number }) =>
+  (rect: { x: number; y: number; w: number; h: number }) =>
+    point.x >= rect.x &&
+    point.x <= rect.x + rect.w &&
+    point.y >= rect.y &&
+    point.y <= rect.y + rect.h
+for (const [id, room] of [
+  ['cleo', 'couture-house'],
+  ['draculina', 'mansion-parlour'],
+] as const) {
+  const mark = STAGE_MARKS[id]!
+  assert.ok(WALK_AREAS[room].floor.some(inside(mark)), id + ' on the floor')
+  assert.ok(WALK_AREAS[room].blocked.some(inside(mark)), id + ' walked around')
+}
+for (const id of ['vespa', 'blobzo']) {
+  const mark = STAGE_MARKS[id]!
+  assert.ok(!isWalkable('hot-tub', mark), id + ' is in the tub, not on deck')
+  assert.ok((mark.cut ?? 0) >= 0.4, id + ' is hidden below the water line')
+}
+assert.deepEqual(entryPoint('mansion-parlour', 'mansion-screening'), {
+  x: 27,
+  y: 77,
+})
+assert.deepEqual(entryPoint('couture-house', 'couture-atelier'), {
+  x: 72,
+  y: 78,
 })
 assert.notDeepEqual(
   entryPoint('balcony', 'odette-room'),

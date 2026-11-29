@@ -12,7 +12,9 @@
  * Mature-edition panels are never static files and never named here: their
  * ArtImage ids live server-side in server/utils/monstriqueCutscenePanels.ts
  * and GET /api/monstrique/cutscene-panels returns their paths only to a
- * verified adult opt-in session. This module knows only WHICH shots have a
+ * verified adult opt-in session. Chapter Four's hot-tub dip (shot tub-1 of the
+ * mature-only Losers' Lounge, round CH4-HOT-TUB-MATURE-R1) is one of them and
+ * has no general counterpart at all. This module knows only WHICH shots have a
  * mature painting, so the mature edition can wait for it; the general edition
  * never reads the mature map at all. Mature Cold Open shots 1, 3 and 4 differ
  * from the general ones only in caption, so they reuse the general paintings.
@@ -42,6 +44,7 @@ export const MATURE_PANEL_SHOTS: readonly string[] = [
   'cold-open-2',
   'kiss-1',
   'kiss-2',
+  'tub-1',
 ]
 
 /**

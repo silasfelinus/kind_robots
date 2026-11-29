@@ -167,15 +167,55 @@ assert.ok(matureScenes.some((scene) => scene.id === 'cold-kiss'))
 for (const shot of kiss.shots)
   assert.ok(MATURE_PANEL_SHOTS.includes(shot.id), shot.id + ' is gated')
 
+// Chapter Four's hot-tub dip (round CH4-HOT-TUB-MATURE-R1, ArtImage 281774,
+// isMature): only the mature-only tub-dip beat plays it, only through the
+// gated route; the general edition has no such cutscene, no general panel for
+// tub-1, and resolves nothing for it even when handed a mature map.
+const lounge = CUTSCENES.find((scene) => scene.id === 'losers-lounge')!
+assert.ok(lounge.matureOnly, 'the losers’ lounge dip is mature-only')
+assert.equal(lounge.trigger, 'tub-dip')
+assert.deepEqual(
+  lounge.shots.map((shot) => shot.id),
+  ['tub-1'],
+)
+assert.ok(!generalScenes.some((scene) => scene.id === 'losers-lounge'))
+assert.ok(matureScenes.some((scene) => scene.id === 'losers-lounge'))
+assert.ok(MATURE_PANEL_SHOTS.includes('tub-1'))
+assert.equal(MONSTRIQUE_MATURE_CUTSCENE_PANELS['tub-1'], 281774)
+assert.equal(GENERAL_CUTSCENE_PANELS['tub-1'], undefined)
+assert.equal(cutscenePanel('tub-1', 'general', hostile), null)
+assert.equal(
+  cutscenePanel('tub-1', 'general', { 'tub-1': '/g/tub.webp' }),
+  null,
+  'the general edition never resolves the hot-tub panel',
+)
+assert.equal(
+  cutscenePanel('tub-1', 'mature', { 'tub-1': '/g/tub.webp' }),
+  '/g/tub.webp',
+)
+assert.equal(cutscenePanel('tub-1', 'mature', {}), null)
+const generalTub = { ...newCase(3), flags: ['tub-dip'] }
+assert.equal(
+  cutsceneTriggeredBy(newCase(3), generalTub, 'general'),
+  null,
+  'nothing in the general edition plays the dip',
+)
+assert.equal(
+  cutsceneTriggeredBy(newCase(3), generalTub, 'mature')?.id,
+  'losers-lounge',
+)
+
 // Mature panels are never static files: nothing under public/ for the mature
 // round, and the ArtImage ids live only in the server map.
 assert.ok(!existsSync(repo('public/monstress-convention/cutscenes-mature')))
 for (const path of files('public/'))
   assert.ok(
-    !/cutscenes-mature|cold-kiss|kiss-[12]|artimage-2811(4[6-8])/.test(path),
+    !/cutscenes-mature|cold-kiss|kiss-[12]|tub-1|losers-lounge|artimage-2811(4[6-8])|artimage-281774/.test(
+      path,
+    ),
     path + ' is not a mature panel',
   )
-const MATURE_IDS = /2811(46|47|48)/
+const MATURE_IDS = /2811(46|47|48)|281774/
 const leaks: string[] = []
 for (const dir of [
   'components/',
@@ -194,7 +234,7 @@ for (const dir of [
 assert.deepEqual(leaks, [], 'mature panel ids stay in server/utils')
 assert.match(
   read('server/utils/monstriqueCutscenePanels.ts'),
-  /'cold-open-2': 281146,\s*'kiss-1': 281147,\s*'kiss-2': 281148/,
+  /'cold-open-2': 281146,\s*'kiss-1': 281147,\s*'kiss-2': 281148,\s*'tub-1': 281774/,
 )
 
 // The gated route: the same verified-session decision as the mature splash,

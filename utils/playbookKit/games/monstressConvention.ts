@@ -199,7 +199,8 @@ export const MONSTRESS_CONVENTION: PlaybookKitSpec = {
       art: {
         brief:
           'A gothic mansion’s private cinema at midnight, a boxy television on a brass cart showing an empty crimson armchair and a timecode, a young-looking vampire starlet with a black bob lounging in a velvet seat gesturing sweetly at the screen, Iris holding up her camera and a little gold makeup jar, tiny gloved Norb on a towel staring at the empty chair, puzzled detective comedy',
-        alt: 'Countess Draculina lounges in a velvet cinema seat beside a television showing an empty armchair, while Iris holds up her camera and a makeup jar and Norb stares at the screen from his towel.',
+        src: '/monstress-convention/endings/on-camera.webp',
+        alt: 'Countess Draculina lounges in a velvet cinema seat and gestures sweetly at a television showing an empty crimson armchair, while Iris holds up her camera and a little gold makeup jar and Norb, towel in hand, stares at the empty chair.',
       },
     },
     {

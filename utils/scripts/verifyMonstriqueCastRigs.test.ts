@@ -1,6 +1,7 @@
-// MONSTRIQUE cast rigs (conductor monstress-convention/t-020, t-022, t-023):
-// the Chapter One NPCs, Francesca and Chapter Three's Laguna, Delta and Cherie
-// cut from their delivered rig source art,
+// MONSTRIQUE cast rigs (conductor monstress-convention/t-020, t-022, t-023,
+// t-009): the Chapter One NPCs, Francesca, Chapter Three's Laguna, Delta and
+// Cherie and Chapter Four's Countess, Vespa and Blobzo cut from their
+// delivered rig source art,
 // wired for idle, talk, blink and a signature move, staged on their marks in
 // place of the cut-outs and vector sprites, still under reduced motion, with
 // the leads' rules and the editions untouched.
@@ -87,6 +88,9 @@ const HOTSPOTS: Record<CastRigId, string> = {
   laguna: 'laguna',
   delta: 'delta',
   cherie: 'cherie',
+  draculina: 'draculina',
+  vespa: 'vespa',
+  blobzo: 'blobzo',
 }
 const SIGNATURES: Record<CastRigId, string> = {
   odette: 'deal-flourish',
@@ -99,6 +103,9 @@ const SIGNATURES: Record<CastRigId, string> = {
   laguna: 'hose-down',
   delta: 'wipe-hands',
   cherie: 'hair-flip',
+  draculina: 'queen-wave',
+  vespa: 'host-flourish',
+  blobzo: 'jiggle',
 }
 const SIGNATURE_PARTS: Record<CastRigId, string[]> = {
   odette: ['armFrontUpper', 'armFrontLower'],
@@ -111,6 +118,9 @@ const SIGNATURE_PARTS: Record<CastRigId, string[]> = {
   laguna: ['armFrontUpper', 'armFrontLower', 'head'],
   delta: ['armFrontLower', 'armBackLower'],
   cherie: ['armFrontUpper', 'head', 'hips'],
+  draculina: ['armFrontUpper', 'armFrontLower', 'head'],
+  vespa: ['armFrontUpper', 'armFrontLower', 'torso'],
+  blobzo: ['torso', 'head', 'armFrontUpper'],
 }
 const BODY = [
   'hips',
@@ -340,6 +350,32 @@ assert.deepEqual(STAGE_MARKS.laguna, { x: 13, y: 66 })
 assert.deepEqual(STAGE_MARKS.delta, { x: 72, y: 90 })
 assert.deepEqual(STAGE_MARKS.cherie, { x: 70, y: 86 })
 
+// Chapter Four (round CH4-SILVER-BITE-R1): the Countess, Vespa and Blobzo are
+// rigged from their A-pose and head sheets; Cleo reuses her Chapter One rig
+// and gains a painted cut-out as its fallback. The sheets' eyes came back
+// open, so the Countess and Blobzo blink on painted lids; Vespa's compound
+// eyes never close, so her blink cell is her open eyes. Vespa and Blobzo sit
+// in the hot tub: their marks hide everything below the water line.
+const CHAPTER_FOUR = ['draculina', 'vespa', 'blobzo'] as const
+for (const id of CHAPTER_FOUR) {
+  assert.ok(castRigFor(id), id + ' is rigged')
+  assert.ok(figureFor(id), id + ' keeps a cut-out fallback')
+  const dir = 'public/monstress-convention/rig/' + id + '/'
+  const open = readFileSync(repo(dir + 'eyes-open.webp'))
+  const blink = readFileSync(repo(dir + 'eyes-blink.webp'))
+  assert.equal(
+    open.equals(blink),
+    id === 'vespa',
+    id + (id === 'vespa' ? ' never blinks' : ' blinks on painted lids'),
+  )
+}
+assert.equal(castRigFor('cleo'), CAST_RIGS.cleo)
+assert.ok(figureFor('cleo'), 'Cleo’s Chapter Four cut-out backs up her rig')
+assert.deepEqual(STAGE_MARKS.cleo, { x: 45, y: 88 })
+assert.deepEqual(STAGE_MARKS.draculina, { x: 42, y: 86 })
+assert.deepEqual(STAGE_MARKS.vespa, { x: 40, y: 72, cut: 0.4 })
+assert.deepEqual(STAGE_MARKS.blobzo, { x: 57, y: 72, cut: 0.45 })
+
 // Talk is synced to the printed line, not the whole time it stays on screen.
 assert.equal(talkWindowMs('Marta: Ice.'), TALK_MS.min)
 assert.equal(talkWindowMs('Cleo: ' + 'x'.repeat(1000)), TALK_MS.max)
@@ -360,7 +396,12 @@ for (const verb of ['take', 'use', 'photograph', 'look'] as const) {
     'reach',
   )
 }
-for (const id of [...chapterOne, 'francesca', ...BRINES] as const)
+for (const id of [
+  ...chapterOne,
+  'francesca',
+  ...BRINES,
+  ...CHAPTER_FOUR,
+] as const)
   assert.equal(
     CHARACTER_MODELS[id as CastRigId].general,
     true,

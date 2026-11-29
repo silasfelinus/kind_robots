@@ -910,7 +910,10 @@ for (const course of CHAPEL_COURSES.slice(1)) {
         kelp.solidAt(48, 20),
         done.length ? SOLID_BLOCK : SOLID_WATER,
       )
-      assert.equal(kelp.seaCurrentAt(48 * TILE, 17 * TILE), done.length ? 0 : 1.2)
+      assert.equal(
+        kelp.seaCurrentAt(48 * TILE, 17 * TILE),
+        done.length ? 0 : 1.2,
+      )
       assert.equal(kelp.seaCurrentAt(42 * TILE, 17 * TILE), 1.2)
     }
   }

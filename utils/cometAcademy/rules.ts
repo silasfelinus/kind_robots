@@ -3190,7 +3190,7 @@ export function restoreAcademy(raw: unknown): AcademyRun | null {
         ) ||
         (data.missionApproach !== 'rescue' &&
           (!data.playerCaseId || !expandedMissionFor(data.playerCaseId))) ||
-        (data.missionApproach === 'coordinate' && data.day < 4))) ||
+        (data.missionApproach === 'coordinate' && (data.day ?? 0) < 4))) ||
     (data.caseHistory !== undefined &&
       (data.flowVersion !== 3 ||
         !validCaseHistory(

@@ -200,7 +200,11 @@ export const MEDALS = [
 ] as const
 export type ArenaMedals = Record<string, number>
 
-export function medalMask(wrapped: boolean, whiskers: number, braked: boolean): number {
+export function medalMask(
+  wrapped: boolean,
+  whiskers: number,
+  braked: boolean,
+): number {
   return (wrapped ? 1 : 0) | (whiskers >= 10 ? 2 : 0) | (braked ? 0 : 4)
 }
 
@@ -209,7 +213,12 @@ export function readArenaMedals(raw: unknown): ArenaMedals {
   const medals: ArenaMedals = {}
   for (const arena of FAIRGROUNDS.flatMap((fair) => fair.arenas)) {
     const mask = (raw as Record<string, unknown>)[arena.id]
-    if (typeof mask === 'number' && Number.isInteger(mask) && mask > 0 && mask <= 7)
+    if (
+      typeof mask === 'number' &&
+      Number.isInteger(mask) &&
+      mask > 0 &&
+      mask <= 7
+    )
       medals[arena.id] = mask
   }
   return medals

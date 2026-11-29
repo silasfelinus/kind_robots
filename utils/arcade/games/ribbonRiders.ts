@@ -2231,12 +2231,17 @@ class RibbonRiders implements ArcadeGameInstance {
     const lines = [`TICKETS +${won}`]
     if (!this.demo && this.mode === 'festival') {
       const crew = this.crewSize()
-      const mask = medalMask(crew > 0 && this.wrappedCount >= crew && !this.kidWrapped, this.riders.reduce((sum, r) => sum + r.whiskers, 0), this.brakedThisRound)
+      const mask = medalMask(
+        crew > 0 && this.wrappedCount >= crew && !this.kidWrapped,
+        this.riders.reduce((sum, r) => sum + r.whiskers, 0),
+        this.brakedThisRound,
+      )
       const previous = this.medals[a.id] ?? 0
       const earned = mask & ~previous
       if (earned) {
         this.medals = { ...this.medals, [a.id]: previous | mask }
-        if (this.savePoint) this.savePoint = { ...this.savePoint, medals: this.medals }
+        if (this.savePoint)
+          this.savePoint = { ...this.savePoint, medals: this.medals }
         if (this.offer) this.offer = { ...this.offer, medals: this.medals }
         lines.push(`MEDALS +${MEDALS.filter((m) => earned & m.bit).length}`)
       }
@@ -2395,7 +2400,9 @@ class RibbonRiders implements ArcadeGameInstance {
     }
     if (m.kind === 'medals') {
       if (p.b || go) return this.openTitle()
-      const count = hasAllGoldenBows(this.goldenBows) ? FAIRGROUNDS.length : SECRET_FAIR_INDEX
+      const count = hasAllGoldenBows(this.goldenBows)
+        ? FAIRGROUNDS.length
+        : SECRET_FAIR_INDEX
       if (p.left || p.up) step(-1, count)
       if (p.right || p.down) step(1, count)
       return
@@ -3545,9 +3552,17 @@ class RibbonRiders implements ArcadeGameInstance {
   private renderMedals(g: CanvasRenderingContext2D, m: Menu) {
     const fair = FAIRGROUNDS[m.cursor]!
     this.backdrop(g, fair.sky)
-    const line = (text: string, x: number, y: number, color: string, align: 'left' | 'center' = 'left') =>
-      drawText(g, text, x, y, { align, color, outline: INK })
-    const total = Object.values(this.medals).reduce((sum, mask) => sum + MEDALS.filter((medal) => mask & medal.bit).length, 0)
+    const line = (
+      text: string,
+      x: number,
+      y: number,
+      color: string,
+      align: 'left' | 'center' = 'left',
+    ) => drawText(g, text, x, y, { align, color, outline: INK })
+    const total = Object.values(this.medals).reduce(
+      (sum, mask) => sum + MEDALS.filter((medal) => mask & medal.bit).length,
+      0,
+    )
     line(`MEDAL BOARD  ${total} EARNED`, W / 2, 27, RAMPS.gold[4], 'center')
     line(fair.name, W / 2, 43, RAMPS.teal[4], 'center')
     fair.arenas.forEach((arena, i) => {
@@ -3559,11 +3574,22 @@ class RibbonRiders implements ArcadeGameInstance {
         const x = W - 64 + n * 19
         const earned = !!(mask & medal.bit)
         shadedOrb(g, x, y + 5, 6, earned ? RAMPS.gold : RAMPS.steel)
-        line(['W', 'S', 'B'][n]!, x, y + 2, earned ? '#ffffff' : RAMPS.steel[2], 'center')
+        line(
+          ['W', 'S', 'B'][n]!,
+          x,
+          y + 2,
+          earned ? '#ffffff' : RAMPS.steel[2],
+          'center',
+        )
       })
     })
     MEDALS.forEach((medal, i) => {
-      line(`${['W', 'S', 'B'][i]}: ${medal.name}`, 12, 204 + i * 23, RAMPS.gold[3])
+      line(
+        `${['W', 'S', 'B'][i]}: ${medal.name}`,
+        12,
+        204 + i * 23,
+        RAMPS.gold[3],
+      )
       line(medal.hint.toUpperCase(), 12, 214 + i * 23, RAMPS.cream[3])
     })
     line('LEFT/RIGHT: FAIRS  A/B: BACK', W / 2, H - 20, RAMPS.teal[3], 'center')

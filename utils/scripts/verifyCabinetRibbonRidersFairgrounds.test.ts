@@ -914,17 +914,23 @@ console.log('ribbon riders fairgrounds: ok')
   assert.equal(medalMask(false, 9, true), 0)
   const g = game()
   g.openFairground(0)
-  const arena = FAIRGROUNDS[0]!.arenas.find((a) => a.crew.some((kind) => kind !== 'lanternKid'))!
+  const arena = FAIRGROUNDS[0]!.arenas.find((a) =>
+    a.crew.some((kind) => kind !== 'lanternKid'),
+  )!
   g.playArena(arena)
   g.bikes[0]!.whiskers = 10
   g.clearEvent(arena)
   assert.equal(g.save?.medals?.[arena.id], 6)
   g.playArena(arena)
-  g.wrappedCount = g.bikes.filter((b) => b.seat < 0 && b.kind !== 'lanternKid').length
+  g.wrappedCount = g.bikes.filter(
+    (b) => b.seat < 0 && b.kind !== 'lanternKid',
+  ).length
   g.brakedThisRound = true
   g.clearEvent(arena)
   assert.equal(g.save?.medals?.[arena.id], 7)
-  assert.deepEqual(readArenaMedals({ [arena.id]: 7, bogus: 7 }), { [arena.id]: 7 })
+  assert.deepEqual(readArenaMedals({ [arena.id]: 7, bogus: 7 }), {
+    [arena.id]: 7,
+  })
   assert.deepEqual(readArenaMedals({ [arena.id]: 8 }), {})
   const resumed = game({ resume: g.save, select: true })
   assert.equal(resumed.save?.medals?.[arena.id], 7)

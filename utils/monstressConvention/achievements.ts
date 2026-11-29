@@ -24,6 +24,8 @@ const FLAG_ACHIEVEMENTS: ReadonlyArray<readonly [string, string]> = [
   ['reel-running', 'monstress-convention-midnight-matinee'],
   ['invoice-returned', 'monstress-convention-credit-due'],
   ['records-hosed', 'monstress-convention-hosed-gold'],
+  ['billing-1963', 'monstress-convention-second-on-the-bill'],
+  ['masters-returned', 'monstress-convention-do-not-credit'],
   ['marta-cleared', 'monstress-convention-night-manager-cleared'],
 ]
 
@@ -37,6 +39,7 @@ const EVIDENCE_ACHIEVEMENTS: ReadonlyArray<readonly [string, string]> = [
   ['lagoon-lass', 'monstress-convention-talent-share'],
   ['pawned-hexblade', 'monstress-convention-number-three'],
   ['no-shade', 'monstress-convention-no-shade'],
+  ['hexblade-tally', 'monstress-convention-five-knives-counted'],
   ['nice-wig', 'monstress-convention-nice-wig'],
 ]
 
@@ -51,6 +54,7 @@ const ENDING_ACHIEVEMENTS: Readonly<Partial<Record<CaseEnding, string>>> = {
   'five-knives': 'monstress-convention-ending-five-knives',
   'real-laguna': 'monstress-convention-ending-real-laguna',
   'on-camera': 'monstress-convention-ending-on-camera',
+  'little-miss-nobody': 'monstress-convention-ending-little-miss-nobody',
   'last-call': 'monstress-convention-ending-last-call',
   'miss-somebody': 'monstress-convention-ending-somebody',
   'miss-scapegoat': 'monstress-convention-ending-scapegoat',
@@ -61,8 +65,8 @@ const ENDING_ACHIEVEMENTS: Readonly<Partial<Record<CaseEnding, string>>> = {
 /**
  * Every ending, all of them filed stories: "Every Front Page" asks for all of
  * them (Chapter One's convention lead and full file, Chapter Two's five
- * knives, Chapter Three's real Laguna, Chapter Four's empty chair and the
- * finale's five front pages), every ending the scrapbook lists. "Both Sides of the Story" asks for both Chapter
+ * knives, Chapter Three's real Laguna, Chapter Four's empty chair, Chapter
+ * Five's empty stool and the finale's five front pages), every ending the scrapbook lists. "Both Sides of the Story" asks for both Chapter
  * One filings.
  */
 export const MONSTRIQUE_ENDINGS: CaseEnding[] = [...KIT_ENDINGS]

@@ -363,6 +363,7 @@ assert.match(
 // plate is delivered, so the kit shows its image-shaped fallback.
 const PLATES_QUEUED = new Set<string>([
   'on-camera',
+  'little-miss-nobody',
   'last-call',
   'miss-somebody',
   'miss-scapegoat',

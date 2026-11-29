@@ -135,8 +135,8 @@ assert.equal(modelForHotspot('dolores-dealer')?.id, 'dolores', 'one Dolores')
 assert.ok(CHARACTER_MODELS.albina.never.includes('human face'))
 assert.match(
   CHARACTER_MODELS.vixie.role,
-  /proposed/i,
-  'Vixie is proposed, not canon',
+  /canonical, approved by Silas 2026-11-29/,
+  'Vixie is canonical',
 )
 assert.equal(speakerOf('Siobhan: Hen.')?.id, 'siobhan')
 assert.equal(speakerOf('Nyx: Darling.')?.id, 'nyx')
@@ -158,26 +158,50 @@ assert.equal(chapterThreeMaxScore('general'), 70)
 assert.equal(chapterFourMaxScore('mature'), 94)
 assert.equal(chapterFourMaxScore('general'), 90)
 
-// Caps: Chapter Five adds an act and a filed case, not a badge or a
-// scrapbook page of its own (Chapter Six's run on the per-game allowances).
+// Caps (Silas, 2026-11-29: "Go ahead and add limits as needed"): the items
+// held back while MONSTRIQUE sat at its caps now ship on its per-game
+// allowances: four badges, the "Gone for Ice" moment and Little Miss Nobody
+// as a scrapbook ending.
 const catalog = achievementsForGame('monstress-convention')
-assert.ok(!catalog.some((entry) => /nobody|decades/.test(entry.code)))
-assert.ok(!MONSTRESS_CONVENTION.moments.some((moment) => moment.act === 5))
-assert.ok(
-  !MONSTRESS_CONVENTION.endings.some(
-    (ending) => ending.id === CHAPTER_FIVE_ENDING,
-  ),
-)
+const FIVE_BADGES: Record<string, string> = {
+  'monstress-convention-ending-little-miss-nobody': 'Little Miss Nobody',
+  'monstress-convention-five-knives-counted': 'Five Knives Counted',
+  'monstress-convention-second-on-the-bill': 'Second on the Bill',
+  'monstress-convention-do-not-credit': 'Do Not Credit',
+}
+for (const [code, label] of Object.entries(FIVE_BADGES))
+  assert.equal(
+    catalog.find((entry) => entry.code === code)?.label,
+    label,
+    code + ' is in the catalog',
+  )
+for (const entry of catalog)
+  assert.doesNotMatch(
+    entry.tooltip + entry.message + entry.artPrompt,
+    /Marta (?:killed|did it)|culprit/i,
+    entry.code + ' convicts nobody',
+  )
 assert.equal(MONSTRESS_CONVENTION.tier, 'vignette')
-assert.ok(auditPlaybookKit(MONSTRESS_CONVENTION).ok, 'kit inside its caps')
-// Chapter Six's five endings join it off the kit while the cap is full.
-assert.equal(OFF_KIT_ENDINGS[0], CHAPTER_FIVE_ENDING)
+assert.ok(
+  auditPlaybookKit(MONSTRESS_CONVENTION).ok,
+  'kit inside its allowances',
+)
+assert.deepEqual([...OFF_KIT_ENDINGS], [], 'nothing waits off the kit')
 assert.ok(CASE_ENDINGS.includes(CHAPTER_FIVE_ENDING))
 assert.deepEqual([...MONSTRIQUE_ENDINGS], [...KIT_ENDINGS])
+assert.ok(MONSTRIQUE_ENDINGS.includes(CHAPTER_FIVE_ENDING))
 assert.equal(CHAPTER_FIVE_ENDING_TITLE, 'Little Miss Nobody')
 for (const spec of [MONSTRESS_CONVENTION, MONSTRIQUE_GENERAL_SPEC]) {
   assert.ok(spec.acts.some((act) => act.id === 5))
-  assert.ok(!spec.endings.some((ending) => ending.id === CHAPTER_FIVE_ENDING))
+  const page = spec.endings.find((ending) => ending.id === CHAPTER_FIVE_ENDING)
+  assert.ok(page, spec.id + ' lists Little Miss Nobody')
+  assert.equal(page!.title, CHAPTER_FIVE_ENDING_TITLE)
+  assert.equal(page!.art.src, undefined, 'waits for its queued plate')
+  assert.doesNotMatch(page!.hint + page!.summary, /Draculina|Countess/)
+  const moment = spec.moments.find((entry) => entry.id === 'gone-for-ice')
+  assert.ok(moment, spec.id + ' lists Gone for Ice')
+  assert.equal(moment!.act, 5)
+  assert.doesNotMatch(moment!.caption, /Draculina|Countess|killed/)
 }
 for (const id of ['two-erasures-1963', 'the-fifth-dent', 'bucket-and-smear'])
   assert.equal(DEDUCTIONS[id]?.chapter, 5, id)
@@ -627,8 +651,7 @@ for (const edition of editions) {
     files,
     'Chapter Four and Chapter Five case files both survive a reload',
   )
-  // No badge for the filing (the catalog is at its cap) and "Every Front
-  // Page" still asks only for the endings the scrapbook lists.
+  // The filing earns its own badge, and "Every Front Page" now asks for it.
   const before = {
     ...p.state,
     ending: null,
@@ -636,14 +659,22 @@ for (const edition of editions) {
   }
   assert.deepEqual(
     achievementsFor(before, p.state, [CHAPTER_FIVE_ENDING]),
-    [],
-    'filing Chapter Five earns no new badge',
+    ['monstress-convention-ending-little-miss-nobody'],
+    'filing Chapter Five earns Little Miss Nobody',
   )
-  const all = achievementsFor(before, p.state, [
-    ...KIT_ENDINGS,
-    CHAPTER_FIVE_ENDING,
-  ])
+  assert.ok(
+    !achievementsFor(
+      before,
+      p.state,
+      KIT_ENDINGS.filter((ending) => ending !== CHAPTER_FIVE_ENDING),
+    ).includes('monstress-convention-all-endings'),
+    'Every Front Page needs Chapter Five too',
+  )
+  const all = achievementsFor(before, p.state, [...KIT_ENDINGS])
   assert.ok(all.includes('monstress-convention-all-endings'))
+  // The clue badges land on the actions that earn them.
+  const badges = achievementsFor(newChapterFive(5), p.state)
+  assert.ok(badges.includes('monstress-convention-five-knives-counted'))
   assert.ok(restoreCase(JSON.parse(JSON.stringify(p.state))))
 }
 
@@ -718,6 +749,11 @@ for (const edition of editions) {
   p.go('exhibit-hall')
   p.act('use', 'timeline-banner')
   assert.ok(holds(p, 'billing-1963'))
+  for (const code of [
+    'monstress-convention-second-on-the-bill',
+    'monstress-convention-do-not-credit',
+  ])
+    assert.ok(achievementsFor(newChapterFive(5), p.state).includes(code), code)
   assert.equal(generalSafeCase(p.state), false)
   assert.equal(
     chapterScore(p.state, 'mature') - chapterScore(p.state, 'general'),

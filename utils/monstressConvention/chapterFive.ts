@@ -21,7 +21,7 @@
  * accusation is refused with a hint and changes nothing (Silas, 2026-11-28:
  * no way to fail or stall a run).
  *
- * One new supporting NPC is PROPOSED, not canonical: Vixie Rae, the adult
+ * One new supporting NPC, canonical (approved by Silas 2026-11-29): Vixie Rae, the adult
  * were-fox who replaced Siobhan in 2024 and mimes to her vocals. She holds
  * no route on her own: every clue she gives has two other routes. Dolores
  * (Chapter One's neighbour) works a dealer's table at the convention. Everyone

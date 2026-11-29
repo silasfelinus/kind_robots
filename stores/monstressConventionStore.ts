@@ -201,6 +201,8 @@ export const useMonstressConventionStore = defineStore(
         kit.unlock('moments', 'not-laguna')
       if (next.flags.includes('chapter-four-filed'))
         kit.unlock('moments', 'seems-cleared')
+      if (next.flags.includes('chapter-five-filed'))
+        kit.unlock('moments', 'gone-for-ice')
       if (next.evidence.includes('nice-wig'))
         kit.unlock('moments', 'nobody-asks')
       if (next.flags.includes('countess-unmasked'))

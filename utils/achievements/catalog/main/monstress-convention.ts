@@ -217,9 +217,9 @@ export const MONSTRESS_CONVENTION_ACHIEVEMENTS: GameAchievementDef[] = [
     label: 'Every Front Page',
     message: 'Every front page MONSTRIQUE prints is pinned in your scrapbook.',
     tooltip:
-      'In MONSTRIQUE, reach every ending: both Chapter One filings, Chapter Two, Chapter Three, Chapter Four and all five front pages of Chapter Six.',
+      'In MONSTRIQUE, reach every ending: both Chapter One filings, Chapters Two to Five and all five front pages of Chapter Six.',
     subtleHint:
-      'File the lead, file it in full, follow the knife to the beach, out to the bayou, up the hill, then choose every last front page.',
+      'File the lead, file it in full, follow the knife to the beach, out to the bayou, up the hill, down the hatch, then choose every last front page.',
     icon: 'kind-icon:news',
     rule: { kind: 'event' },
     artPrompt: `Three newspaper front pages fanned out on a motel bedspread, one smouldering, one triumphant and one pinned with red string, a reporter in a trench coat stacking them proudly while two ghosts read over her shoulders. ${STYLE}`,
@@ -397,6 +397,60 @@ export const MONSTRESS_CONVENTION_ACHIEVEMENTS: GameAchievementDef[] = [
     icon: 'kind-icon:news',
     rule: { kind: 'event' },
     artPrompt: `A boxy old television on a brass cart in a gothic home cinema, showing an empty crimson velvet armchair by candlelight and a glowing white timecode, crimson velvet seats and shelves of video tapes behind. ${STYLE}`,
+  },
+  {
+    game: 'monstress-convention',
+    key: 'five-knives-counted',
+    tier: 2,
+    label: 'Five Knives Counted',
+    message:
+      'Four on the poster, one signed out to the drummer. Every Hexblade is accounted for.',
+    tooltip: 'In MONSTRIQUE, account for all five Hexblades in Chapter Five.',
+    subtleHint: 'A record always says who signed for it.',
+    icon: 'kind-icon:magnify',
+    rule: { kind: 'event' },
+    artPrompt: `A glass museum vitrine lined with red velvet holding three jewelled stage daggers and two empty dagger-shaped dents, a yellowed handwritten sign-out sheet pinned at the back, a reporter photographing it through the glass under convention spotlights. ${STYLE}`,
+  },
+  {
+    game: 'monstress-convention',
+    key: 'second-on-the-bill',
+    tier: 2,
+    label: 'Second on the Bill',
+    message:
+      'Allie Gator is back on the timeline, 1963, second on the bill, where she always was.',
+    tooltip:
+      'In MONSTRIQUE, put Albina’s 1963 billing back on the convention timeline.',
+    subtleHint: 'Proof first. Then paint.',
+    icon: 'kind-icon:star',
+    rule: { kind: 'event' },
+    artPrompt: `A long convention timeline banner with its first grey-painted panel now covered by a printed old theatre programme taped in place, a towering albino alligator diva in feathers and pearls beaming beside it while a small crowd points and whispers. ${STYLE}`,
+  },
+  {
+    game: 'monstress-convention',
+    key: 'do-not-credit',
+    tier: 2,
+    label: 'Do Not Credit',
+    message:
+      'The Pack’s master reel is back with the woman singing on it. In a biscuit tin.',
+    tooltip: 'In MONSTRIQUE, return the Pack’s master reel to Siobhan.',
+    subtleHint: 'The tape on the sound desk says DO NOT CREDIT. Credit her.',
+    icon: 'kind-icon:music',
+    rule: { kind: 'event' },
+    artPrompt: `A scruffy werewolf rocker in a tartan kilt and studded collar laughing on a battered amp in a basement dive bar, hugging a reel-to-reel tape with a strip of masking tape on it, a reporter grinning beside her under a half-bald disco ball. ${STYLE}`,
+  },
+  {
+    game: 'monstress-convention',
+    key: 'ending-little-miss-nobody',
+    tier: 3,
+    label: 'Little Miss Nobody',
+    message:
+      'Chapter Five is filed. Every clue points at the night manager, and a careful paper starts proving.',
+    tooltip: 'In MONSTRIQUE, file Chapter Five, Six Decades of Screams.',
+    subtleHint:
+      'The alibi, the program, all five knives and the bucket. Then ask the night manager a question.',
+    icon: 'kind-icon:news',
+    rule: { kind: 'event' },
+    artPrompt: `The front office of a seedy roadside motel at night, an empty swivel stool still spinning behind the counter, a pair of long white gloves and a silk headscarf lying on the register and a fountain pen standing upright on its own. ${STYLE}`,
   },
   {
     game: 'monstress-convention',

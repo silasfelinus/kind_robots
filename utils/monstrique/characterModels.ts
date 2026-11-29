@@ -1190,7 +1190,7 @@ export const CHARACTER_MODELS: Record<MonstriqueCharacterId, CharacterModel> = {
     name: 'Vixie Rae',
     hotspots: ['vixie'],
     speakerNames: ['Vixie'],
-    role: 'The were-fox Pack recruit who replaced Siobhan in 2024 and mimes to her vocals (proposed for Chapter Five)',
+    role: 'The were-fox Pack recruit who replaced Siobhan in 2024 and mimes to her vocals (canonical, approved by Silas 2026-11-29)',
     species: 'were-fox',
     apparentAge: 'adult woman who looks about 22',
     silhouette:
@@ -1227,7 +1227,7 @@ export const CHARACTER_MODELS: Record<MonstriqueCharacterId, CharacterModel> = {
     general: true,
     bio: 'Hired in March 2024 to replace Siobhan MacRae in the Pack. Mimes nightly to Siobhan’s vocals on the Six Decades tour. Has never once been allowed to sing.',
     canonNotes: [
-      'PROPOSED, not canonical: FRANCHISE-HISTORY names only “a freshly groomed younger Pack recruit”. Not a suspect and never a romance or flirt target.',
+      'Canonical (approved by Silas 2026-11-29): the “freshly groomed younger Pack recruit” FRANCHISE-HISTORY leaves unnamed. Not a suspect and never a romance or flirt target.',
     ],
   },
   hettie: {

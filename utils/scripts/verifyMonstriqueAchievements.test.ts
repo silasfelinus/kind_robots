@@ -98,6 +98,7 @@ assert.deepEqual(MONSTRIQUE_ENDINGS, [
   'five-knives',
   'real-laguna',
   'on-camera',
+  'little-miss-nobody',
   'last-call',
   'miss-somebody',
   'miss-scapegoat',

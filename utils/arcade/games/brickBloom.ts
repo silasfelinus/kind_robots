@@ -234,6 +234,9 @@ import {
   buy,
   emptyKit,
   freshSave,
+  BLOOM_HOUSES,
+  WALL_MEDALS,
+  bloomMedalMask,
   hasAllGoldenSeeds,
   owned,
   readBloomSave,
@@ -1009,6 +1012,17 @@ class BrickBloom implements ArcadeGameInstance {
   private duel: PollenDuel | null = null
   private greenhouse = false
   private daily: string | null = null
+  private archive: 'trial' | 'medals' | null = null
+  private archiveHouse = 0
+  private trialHouse: number | null = null
+  private trialTicks = 0
+  private trialResult: string | null = null
+  private wallTicks = 0
+  private wallLost = false
+  private wallChain = 0
+  private medals: Record<string, number> = {}
+  private trials: Record<string, number> = {}
+  private clearedHouses = new Set<string>()
   private dailyAttempt: string | undefined
   /** Stages the tour took, so the classic walls start from their first after it. */
   private tourStages = 0
@@ -1089,6 +1103,9 @@ class BrickBloom implements ArcadeGameInstance {
       this.trueChampion = stored.trueChampion === true
       this.save = stored
       this.dailyAttempt = stored.daily
+      this.medals = stored.medals ?? {}
+      this.trials = stored.trials ?? {}
+      this.clearedHouses = new Set(stored.clearedHouses ?? [])
       if (resumable(stored)) this.offer = stored
       else if (
         (this.champion || hasAllGoldenSeeds([...this.golden])) &&
@@ -1104,10 +1121,18 @@ class BrickBloom implements ArcadeGameInstance {
 
   get menuOpen(): boolean {
     if (this.duel) return this.duel.result !== null
-    return !!(this.bench || this.offer || this.credits || this.tourMenu)
+    return !!(
+      this.bench ||
+      this.offer ||
+      this.credits ||
+      this.tourMenu ||
+      this.archive ||
+      this.trialResult
+    )
   }
 
   get scoreBoard(): string | null | undefined {
+    if (this.trialHouse !== null) return null
     if (this.daily) return brickDailyBoard(this.daily)
     return this.greenhouse && this.seats === 1 ? undefined : null
   }
@@ -1136,6 +1161,17 @@ class BrickBloom implements ArcadeGameInstance {
     )
       return { b: 'Curl' }
     return {}
+  }
+
+  get mastered(): readonly string[] {
+    const masks = Object.values(this.medals)
+    const ids = WALL_MEDALS.filter((medal) =>
+      masks.some((mask) => mask & medal.bit),
+    ).map((medal) => 'bloom-' + medal.name.toLowerCase().replaceAll(' ', '-'))
+    if (masks.some((mask) => mask === 7)) ids.push('bloom-perfect')
+    if (Object.keys(this.trials).length) ids.push('bloom-time-attack')
+    if (this.clearedHouses.size >= HOUSES.length) ids.push('bloom-champion')
+    return ids
   }
 
   private get paddleW(): number {
@@ -1197,6 +1233,7 @@ class BrickBloom implements ArcadeGameInstance {
       kit: { ...this.kit },
       golden: [...this.golden],
       ...(this.dailyAttempt ? { daily: this.dailyAttempt } : {}),
+      ...this.masterySave(),
       ...(this.champion ? { champion: true } : {}),
       ...(this.trueChampion ? { trueChampion: true } : {}),
       ...(this.secondBloom ? { secondBloom: true } : {}),
@@ -1208,12 +1245,13 @@ class BrickBloom implements ArcadeGameInstance {
   }
 
   private keepSave(house: number, stage: number) {
-    if (this.demo || this.greenhouse) return
+    if (this.demo || this.greenhouse || this.trialHouse !== null) return
     this.save = this.snapshot(house, stage)
   }
 
   /** Continue a saved tour: back at the Potting Bench before its glasshouse. */
   private resumeFrom(s: BloomSave) {
+    this.trialHouse = null
     this.daily = null
     this.greenhouse = false
     this.secondBloom = s.secondBloom === true
@@ -1247,7 +1285,15 @@ class BrickBloom implements ArcadeGameInstance {
   }
 
   private get tourChoices(): Array<
-    'tour' | 'second' | 'secret' | 'continue' | 'duel' | 'greenhouse' | 'daily'
+    | 'tour'
+    | 'second'
+    | 'secret'
+    | 'continue'
+    | 'duel'
+    | 'greenhouse'
+    | 'daily'
+    | 'trial'
+    | 'medals'
   > {
     const choices: Array<
       | 'tour'
@@ -1257,6 +1303,8 @@ class BrickBloom implements ArcadeGameInstance {
       | 'duel'
       | 'greenhouse'
       | 'daily'
+      | 'trial'
+      | 'medals'
     > = ['tour']
     if (this.offer) choices.unshift('continue')
     if (this.champion) choices.push('second')
@@ -1265,7 +1313,57 @@ class BrickBloom implements ArcadeGameInstance {
     if (this.seats === 1 && this.dailyAttempt !== brickDailyDate())
       choices.push('daily')
     if (this.seats === 2) choices.push('duel')
+    if (this.seats === 1 && this.clearedHouses.size) choices.push('trial')
+    choices.push('medals')
     return choices
+  }
+
+  private masterySave(): Partial<BloomSave> {
+    return {
+      ...(Object.keys(this.medals).length ? { medals: this.medals } : {}),
+      ...(Object.keys(this.trials).length ? { trials: this.trials } : {}),
+      ...(this.clearedHouses.size
+        ? { clearedHouses: [...this.clearedHouses] }
+        : {}),
+    }
+  }
+
+  private persistMastery() {
+    if (!this.demo)
+      this.save = {
+        ...(this.save ?? freshSave([...this.golden])),
+        ...this.masterySave(),
+      }
+  }
+
+  private startTimeAttack(house: number) {
+    const h = BLOOM_HOUSES[house]
+    if (!h || this.seats !== 1 || !this.clearedHouses.has(h.id)) return
+    this.archive = null
+    this.trialResult = null
+    this.startGreenhouse()
+    this.greenhouse = false
+    this.trialHouse = house
+    this.trialTicks = 0
+    this.rng = mulberry32(731 + house)
+    this.tick = 0
+    this.tour = { house, wall: h.start }
+    this.path = [h.start]
+    this.level = house * 6
+    this.startStage(this.level + 1)
+    this.banner = { text: 'TIME ATTACK', sub: h.name.toUpperCase(), ticks: 120 }
+  }
+
+  private finishTimeAttack(success: boolean) {
+    const h = BLOOM_HOUSES[this.trialHouse!]!
+    const time = Math.max(1, this.trialTicks)
+    const previous = this.trials[h.id]
+    if (success && (!previous || time < previous)) {
+      this.trials = { ...this.trials, [h.id]: time }
+      this.persistMastery()
+      this.trialResult = 'NEW PERSONAL BEST!'
+    } else this.trialResult = success ? 'HOUSE CLEARED!' : 'TIME ATTACK FAILED'
+    this.balls = []
   }
 
   private startDaily(day = brickDailyDate()) {
@@ -1284,6 +1382,7 @@ class BrickBloom implements ArcadeGameInstance {
   }
 
   private startGreenhouse(day: string | null = null) {
+    this.trialHouse = null
     this.daily = day
     this.greenhouse = true
     this.duel = null
@@ -1316,6 +1415,7 @@ class BrickBloom implements ArcadeGameInstance {
 
   private startDuel() {
     if (this.seats !== 2) return
+    this.trialHouse = null
     this.daily = null
     this.greenhouse = false
     this.tourMenu = false
@@ -1327,6 +1427,7 @@ class BrickBloom implements ArcadeGameInstance {
   private startTour(second: boolean, secret = false) {
     if (second && !this.champion) return
     if (secret && !hasAllGoldenSeeds([...this.golden])) return
+    this.trialHouse = null
     this.daily = null
     this.greenhouse = false
     this.duel = null
@@ -1371,6 +1472,11 @@ class BrickBloom implements ArcadeGameInstance {
       if (choice === 'duel') return this.startDuel()
       if (choice === 'greenhouse') return this.startGreenhouse()
       if (choice === 'daily') return this.startDaily()
+      if (choice === 'trial' || choice === 'medals') {
+        this.archive = choice
+        this.archiveHouse = 0
+        return
+      }
       if (choice === 'continue' && this.offer) {
         this.tourMenu = false
         const save = this.offer
@@ -1495,6 +1601,9 @@ class BrickBloom implements ArcadeGameInstance {
 
   /** What every wall and boss starts without: seeds, falling things and the chain. */
   private resetRound() {
+    this.wallTicks = 0
+    this.wallLost = false
+    this.wallChain = 0
     this.drops = []
     this.wide = 0
     this.sticky = 0
@@ -1618,6 +1727,17 @@ class BrickBloom implements ArcadeGameInstance {
 
   /** What comes after a cleared wall or a cheered-up boss. */
   private afterClear() {
+    if (this.trialHouse !== null) {
+      if (this.boss) return this.finishTimeAttack(true)
+      const tour = this.tour!
+      const wall = houseWall(BLOOM_HOUSES[tour.house]!, tour.wall)!
+      if (wall.vents === 'boss')
+        return this.startBoss(this.level + 1, tour.house)
+      this.tour = { house: tour.house, wall: wall.vents[0] }
+      this.path.push(this.tour.wall)
+      this.startStage(this.level + 1)
+      return
+    }
     if (this.daily) {
       this.over = true
       this.banner = {
@@ -1629,6 +1749,10 @@ class BrickBloom implements ArcadeGameInstance {
     }
     const tour = this.tour
     if (this.boss) {
+      if (tour && !this.demo) {
+        this.clearedHouses.add(BLOOM_HOUSES[tour.house]!.id)
+        this.persistMastery()
+      }
       this.boss = null
       const nextHouse = tour ? HOUSES[tour.house + 1] : undefined
       const next =
@@ -1736,6 +1860,32 @@ class BrickBloom implements ArcadeGameInstance {
       }
       return
     }
+    if (this.trialResult) {
+      if (input.pressed.a || input.pressed.b || input.pressed.start) {
+        this.trialResult = null
+        this.trialHouse = null
+        this.tour = null
+        this.tourMenu = true
+        this.archive = 'trial'
+        this.tourCursor = 0
+        this.offer = this.save && resumable(this.save) ? this.save : null
+      }
+      return
+    }
+    if (this.archive) {
+      if (input.pressed.b) this.archive = null
+      else if (input.pressed.up || input.pressed.left)
+        this.archiveHouse =
+          (this.archiveHouse + BLOOM_HOUSES.length - 1) % BLOOM_HOUSES.length
+      else if (input.pressed.down || input.pressed.right)
+        this.archiveHouse = (this.archiveHouse + 1) % BLOOM_HOUSES.length
+      else if (
+        this.archive === 'trial' &&
+        (input.pressed.a || input.pressed.start)
+      )
+        this.startTimeAttack(this.archiveHouse)
+      return
+    }
     if (this.tourMenu) {
       this.updateTourMenu(input)
       return
@@ -1767,6 +1917,7 @@ class BrickBloom implements ArcadeGameInstance {
     if (this.lost > 0) {
       if (--this.lost === 0) {
         if (this.lives <= 0) {
+          if (this.trialHouse !== null) return this.finishTimeAttack(false)
           this.over = true
           this.banner = { text: 'GAME OVER', ticks: 9999 }
           // A continue keeps the glasshouse, never the score.
@@ -1776,6 +1927,8 @@ class BrickBloom implements ArcadeGameInstance {
       }
       return
     }
+    this.wallTicks++
+    if (this.trialHouse !== null) this.trialTicks++
     if (this.wide > 0) this.wide--
     if (this.sticky > 0) this.sticky--
     if (this.calm > 0) this.calm--
@@ -2214,6 +2367,7 @@ class BrickBloom implements ArcadeGameInstance {
 
   private collectGolden(seed: Golden) {
     this.goldenDrop = null
+    if (this.trialHouse !== null) return
     this.golden.add(seed.house)
     this.earn(PETALS.golden)
     this.addScore(5000, seed.x, PADDLE_Y - 14)
@@ -2536,6 +2690,7 @@ class BrickBloom implements ArcadeGameInstance {
     }
     const before = this.balls.length
     this.balls = this.balls.filter((b) => b.y < H + 8)
+    if (this.balls.length < before) this.wallLost = true
     if (before && !this.balls.length) this.loseBall()
   }
 
@@ -2883,6 +3038,7 @@ class BrickBloom implements ArcadeGameInstance {
     ) {
       this.chain++
       this.bestChain = Math.max(this.bestChain, this.chain)
+      this.wallChain = Math.max(this.wallChain, this.chain)
       this.float({ x: ball.x, y: PADDLE_Y - 24, text: 'CHAIN PASS!', life: 44 })
       this.sound.play('extra')
     } else this.cashChain(ball)
@@ -2966,6 +3122,7 @@ class BrickBloom implements ArcadeGameInstance {
     const link = chainMultiplier(this.chain)
     this.chain++
     this.bestChain = Math.max(this.bestChain, this.chain)
+    this.wallChain = Math.max(this.wallChain, this.chain)
     this.bricks = this.bricks.filter((o) => o !== b)
     this.earn(PETALS.crate)
     if (b.kind === 'switch-red' || b.kind === 'switch-blue') {
@@ -3174,6 +3331,7 @@ class BrickBloom implements ArcadeGameInstance {
   }
 
   private loseBall() {
+    this.wallLost = true
     this.lives--
     this.lost = LOST_TICKS
     this.wide = 0
@@ -3198,6 +3356,15 @@ class BrickBloom implements ArcadeGameInstance {
   }
 
   private stageClear() {
+    if (!this.demo && this.tour && !this.boss) {
+      const id = this.tour.wall
+      const mask = bloomMedalMask(this.wallLost, this.wallTicks, this.wallChain)
+      const old = this.medals[id] ?? 0
+      if ((old | mask) !== old) {
+        this.medals = { ...this.medals, [id]: old | mask }
+        this.persistMastery()
+      }
+    }
     // Cash in the chain, plant every petal still falling, and pay the Last-Crate Rush bonus.
     const rush = this.rushTicks > 0 ? rushBonus(this.rushTicks) : 0
     const bonus = 1000 * this.level + rush + cashIn(this.chain)
@@ -3450,7 +3617,8 @@ class BrickBloom implements ArcadeGameInstance {
     if (this.card) this.renderCard(g, this.card)
     if (this.bench) this.renderBench(g, this.bench)
     if (this.offer && !this.tourMenu) this.renderOffer(g, this.offer)
-    if (this.credits || this.tourMenu) this.renderTourEnd(g)
+    if (this.credits || this.tourMenu || this.archive || this.trialResult)
+      this.renderTourEnd(g)
   }
 
   private renderDuel(g: CanvasRenderingContext2D, d: PollenDuel) {
@@ -4093,6 +4261,62 @@ class BrickBloom implements ArcadeGameInstance {
         outline: INK,
         scale,
       })
+    if (this.trialResult || this.archive) {
+      const h = BLOOM_HOUSES[this.archiveHouse]!
+      if (this.trialResult) {
+        line(this.trialResult, 90, RAMPS.gold[4])
+        line(`TIME ${(this.trialTicks / 60).toFixed(2)} SEC`, 132, '#ffffff')
+        line('A: BACK TO TIME ATTACK', 266, RAMPS.leaf[4])
+        return
+      }
+      line(
+        this.archive === 'trial' ? 'TIME ATTACK' : 'MEDAL BOARD',
+        45,
+        RAMPS.gold[4],
+        2,
+      )
+      line(h.name.toUpperCase(), 72, '#ffffff')
+      if (this.archive === 'trial') {
+        const best = this.trials[h.id]
+        line(
+          this.clearedHouses.has(h.id)
+            ? 'FIXED ROUTE + HOUSE BOSS'
+            : 'LOCKED - CLEAR HOUSE FIRST',
+          120,
+          RAMPS.teal[3],
+        )
+        line(
+          best ? `BEST ${(best / 60).toFixed(2)} SEC` : 'NO RECORD YET',
+          150,
+          RAMPS.gold[3],
+        )
+      } else {
+        h.walls.forEach((wall, i) => {
+          const y = 92 + i * 15
+          drawText(g, wall.name.toUpperCase(), 12, y, {
+            color: RAMPS.cream[4],
+            outline: INK,
+          })
+          WALL_MEDALS.forEach((medal, n) => {
+            const earned = !!((this.medals[wall.id] ?? 0) & medal.bit)
+            drawText(g, ['C', 'Q', 'F'][n]!, W - 51 + n * 15, y, {
+              color: earned ? RAMPS.gold[4] : RAMPS.steel[2],
+              outline: INK,
+            })
+          })
+        })
+        line('C CLEAN  Q QUICK  F FULL CHAIN', 245, RAMPS.gold[3])
+        line('NO LOSS / UNDER 90S / X8', 257, RAMPS.cream[3])
+      }
+      line(
+        this.archive === 'trial'
+          ? 'ARROWS: HOUSE  A: START  B: BACK'
+          : 'ARROWS: HOUSE  B: BACK',
+        284,
+        RAMPS.leaf[4],
+      )
+      return
+    }
     if (this.credits) {
       line(
         this.credits === 'true' ? 'GARDEN RESTORED!' : 'TOUR COMPLETE!',
@@ -4128,6 +4352,8 @@ class BrickBloom implements ArcadeGameInstance {
       continue: 'CONTINUE GRAND TOUR',
       duel: 'POLLEN DUEL - TWO PLAYERS',
       daily: 'DAILY WALL - ONE ATTEMPT',
+      trial: 'TIME ATTACK',
+      medals: 'MEDAL BOARD',
       greenhouse:
         this.seats === 1
           ? 'ENDLESS GREENHOUSE - RANKED'
@@ -4136,7 +4362,7 @@ class BrickBloom implements ArcadeGameInstance {
     this.tourChoices.forEach((choice, i) =>
       line(
         (this.tourCursor === i ? '> ' : '') + labels[choice],
-        95 + i * 18,
+        85 + i * 15,
         this.tourCursor === i ? '#ffffff' : RAMPS.teal[3],
       ),
     )
@@ -4589,6 +4815,12 @@ class BrickBloom implements ArcadeGameInstance {
   }
 
   private renderHud(g: CanvasRenderingContext2D) {
+    if (this.trialHouse !== null)
+      drawText(g, `TIME ${(this.trialTicks / 60).toFixed(1)}`, W / 2, 24, {
+        align: 'center',
+        color: RAMPS.gold[4],
+        outline: INK,
+      })
     hudPanel(g, 3, 2, 78, 18)
     drawText(g, String(this.score).padStart(6, '0'), 8, 4, {
       scale: 2,

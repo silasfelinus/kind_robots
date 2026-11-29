@@ -48,7 +48,10 @@ assert.equal(GOLDEN_TOTAL, 5)
 assert.equal(bossOf(4), 'gloom-bloom')
 assert.equal(BOSS_SPECS['gloom-bloom'].cells.filter((c) => c.guard).length, 4)
 const saved = { ...freshSave(['night-bloom']), house: 4, stage: 25 }
-assert.deepEqual(readBloomSave(saved), saved)
+assert.deepEqual(readBloomSave(saved), {
+  ...saved,
+  clearedHouses: ['seedling', 'vine-hall', 'cactus-dome', 'lily-pond'],
+})
 
 for (let mask = 0; mask < 16; mask++) {
   let pos = { house: 4, wall: NIGHT_BLOOM.start }

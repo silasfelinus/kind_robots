@@ -4246,6 +4246,6 @@ for (const profile of SOCIAL_CAST) {
     assert.ok(choices.find((choice) => choice.id === 'invite')?.text.startsWith(vignette.invite!))
     const invited = applySocialChoice(state, profile.id, 10, 'invite', { onRoster: true })!
     assert.ok(!socialChoices(invited, profile.id, 10).length)
-    assert.equal(socialChoices(invited, profile.id, 11).find((choice) => choice.id === 'date')?.text, vignette.date)
+    assert.equal(socialChoices(invited, profile.id, 12).find((choice) => choice.id === 'date')?.text, vignette.date)
   }
 }

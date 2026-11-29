@@ -53,7 +53,9 @@ for (const stage of magicLairs) {
   assert.ok(battle.field)
   const script = stage.script!
   latchScenes(battle, script, stage)
-  assert.ok(finishScene(battle, pendingScriptScene(battle, script)!, [], 'hero'))
+  assert.ok(
+    finishScene(battle, pendingScriptScene(battle, script)!, [], 'hero'),
+  )
   endTurn(battle)
   assert.ok(battle.turn >= 1)
 }

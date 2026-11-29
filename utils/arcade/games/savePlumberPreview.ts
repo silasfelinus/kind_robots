@@ -631,6 +631,8 @@ export class PlumberRun implements ArcadeGameInstance {
   tideKick = 0
   tideKickCooldown = 0
   private travelWithGurgle = false
+  /** The rain barrel Gurgle hatches from; it stays behind, empty, once hatched. */
+  rainBarrel: { x: number; y: number; hatched: boolean } | null = null
   gurgle: {
     x: number
     y: number
@@ -1507,6 +1509,14 @@ export class PlumberRun implements ArcadeGameInstance {
             recovery: 0,
           }
         : null
+    this.rainBarrel =
+      barrel && this.gurgle
+        ? {
+            x: barrel.col * TILE + TILE / 2,
+            y: (barrel.row + 1) * TILE,
+            hatched: traveling,
+          }
+        : null
     this.airPressure = AIR_PRESSURE_CAPACITY
     this.airCanisters = []
     this.airDocks = []
@@ -2250,6 +2260,11 @@ export class PlumberRun implements ArcadeGameInstance {
       if (!nearby || this.carrying || this.heldRoller) return false
       gurgle.state = 'mounted'
       gurgle.hopped = false
+      if (this.rainBarrel && !this.rainBarrel.hatched) {
+        this.rainBarrel.hatched = true
+        this.sound.play('extra')
+        return true
+      }
     }
     this.sound.play('pickup')
     return true
@@ -5164,6 +5179,9 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     const flags = this.checkpoints.map((f) => f.reached)
     const stageCheckpoint = this.checkpoint
+    // An unhatched Gurgle waits in its barrel; she does not gain a companion
+    // for the first half by dying before the fish market.
+    const hatched = this.rainBarrel?.hatched ?? true
     const optional = optionalCourse(this.stage.code)
     if (this.customLevel) this.loadDef(this.customLevel)
     else if (optional) this.loadDef(optional)
@@ -5172,7 +5190,8 @@ export class PlumberRun implements ArcadeGameInstance {
       f.reached = flags[i] ?? false
     })
     this.checkpoint = stageCheckpoint
-    if (this.gurgle) {
+    if (this.rainBarrel) this.rainBarrel.hatched = hatched
+    if (this.gurgle && hatched) {
       this.gurgle.state = 'parked'
       this.gurgle.x = stageCheckpoint.x
       this.gurgle.y = stageCheckpoint.y + TALL
@@ -6906,10 +6925,15 @@ export class PlumberRun implements ArcadeGameInstance {
     this.renderHushDoors(g)
     this.renderWinterHazards(g)
     this.renderFoes(g)
+    if (this.rainBarrel) this.drawRainBarrel(g, this.rainBarrel)
     const gurgle = this.gurgle
     if (gurgle) {
       const x = this.mounted ? this.hero.x : gurgle.x
-      const feet = this.mounted ? this.hero.y + TALL : gurgle.y
+      const inBarrel =
+        gurgle.state === 'parked' && this.rainBarrel?.hatched === false
+      const feet = this.mounted
+        ? this.hero.y + TALL
+        : gurgle.y - (inBarrel ? 14 : 0)
       const pose = gurgle.state === 'puddle' ? 'puddle' : 'idle'
       if (
         !drawSprite(g, PLUMBER_ART.cast(`gurgle-${pose}`), x, feet, 23, {
@@ -7861,6 +7885,37 @@ export class PlumberRun implements ArcadeGameInstance {
     g.fill()
     g.fillStyle = '#f4efe2'
     g.fillRect(x - 6, y - 14, 12, 2)
+  }
+
+  /**
+   * The fish-market rain barrel: staved wood with iron hoops and a brimming
+   * rain line while Gurgle is inside; dry and tipped open once he hatches.
+   */
+  private drawRainBarrel(
+    g: CanvasRenderingContext2D,
+    barrel: { x: number; y: number; hatched: boolean },
+  ) {
+    const { x, y } = barrel
+    g.fillStyle = '#7a5532'
+    g.fillRect(x - 8, y - 20, 16, 20)
+    g.fillStyle = '#946a40'
+    g.fillRect(x - 4, y - 20, 3, 20)
+    g.fillRect(x + 3, y - 20, 2, 20)
+    g.fillStyle = '#3f4246'
+    g.fillRect(x - 9, y - 17, 18, 2)
+    g.fillRect(x - 9, y - 6, 18, 2)
+    if (barrel.hatched) {
+      g.fillStyle = '#2b1d12'
+      g.fillRect(x - 7, y - 21, 14, 2)
+      return
+    }
+    const ripple = Math.sin(this.tick / 9) * 0.8
+    g.fillStyle = '#8bdfff'
+    g.fillRect(x - 7, y - 21 + ripple, 14, 2)
+    if (this.tick % 60 < 12) {
+      g.fillStyle = 'rgba(139, 223, 255, 0.8)'
+      g.fillRect(x - 1, y - 26 - ((this.tick % 60) >> 2), 2, 2)
+    }
   }
 
   private renderGear(g: CanvasRenderingContext2D) {

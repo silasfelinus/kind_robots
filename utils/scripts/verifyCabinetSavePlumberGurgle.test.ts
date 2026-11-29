@@ -92,21 +92,69 @@ assert.equal(CAMPAIGN.filter((stage) => stage.gurgleBarrel).length, 1)
 
 const wharves = CAMPAIGN.find((stage) => stage.code === '2-1')!
 assert.ok(wharves.gurgleBarrel, 'the campaign introduces Gurgle')
+// The first half is crossed alone: Gurgle waits in the fish-market rain
+// barrel on the midpoint plateau, just before its checkpoint.
+const marketBarrel = wharves.gurgleBarrel!
+const marketFlag = wharves.rows[marketBarrel.row]!.indexOf('!')
+assert.ok(marketBarrel.col > 150, 'Gurgle hatches mid-course, not at the start')
+assert.ok(
+  marketFlag > marketBarrel.col && marketFlag - marketBarrel.col < 12,
+  'the fish-market barrel sits just before the midpoint checkpoint',
+)
+function respawn(run: PlumberRun) {
+  ;(run as unknown as { die(): void }).die()
+  for (let i = 0; i < 200 && run.mode !== 'play'; i++) frame(run)
+  assert.equal(run.mode, 'play')
+}
 const wharfRun = new PlumberRun(options, { customLevel: wharves })
 frame(wharfRun)
-for (let i = 0; i < 90 && wharfRun.hero.x < 5 * TILE; i++)
+assert.equal(wharfRun.gurgle?.state, 'parked')
+assert.equal(wharfRun.rainBarrel?.hatched, false)
+assert.ok(
+  Math.abs(wharfRun.gurgle!.x - wharfRun.hero.x) > 100 * TILE,
+  'no companion on the opening piers',
+)
+for (let i = 0; i < 40; i++) frame(wharfRun, ['right'])
+frame(wharfRun, ['down'], ['x'])
+assert.equal(wharfRun.gurgle?.state, 'parked', 'nothing to mount at the start')
+// Dying before the market leaves Gurgle in his barrel.
+respawn(wharfRun)
+assert.equal(wharfRun.rainBarrel?.hatched, false)
+assert.equal(wharfRun.gurgle?.x, marketBarrel.col * TILE + TILE / 2)
+assert.equal(wharfRun.gurgle?.y, (marketBarrel.row + 1) * TILE)
+// Arrive on the market plateau and walk to the barrel with real input.
+wharfRun.foes.length = 0
+wharfRun.hero = {
+  x: 158 * TILE + TILE / 2,
+  y: (marketBarrel.row + 1) * TILE - HERO_TALL,
+  vx: 0,
+  vy: 0,
+}
+for (let i = 0; i < 20; i++) frame(wharfRun)
+assert.equal(wharfRun.ground, true)
+const barrelX = marketBarrel.col * TILE + TILE / 2
+for (let i = 0; i < 120 && wharfRun.hero.x < barrelX - 2; i++)
   frame(wharfRun, ['right'])
+for (let i = 0; i < 10; i++) frame(wharfRun)
+frame(wharfRun, ['down'], ['x'])
+assert.equal(wharfRun.gurgle?.state, 'mounted', 'Gurgle hatches at the market')
+assert.equal(wharfRun.rainBarrel?.hatched, true)
+assert.equal(wharfRun.gurgle?.water, false)
+// Past the checkpoint, a death keeps the hatched companion beside her.
+for (let i = 0; i < 120 && wharfRun.hero.x < (marketFlag + 2) * TILE; i++)
+  frame(wharfRun, ['right'])
+respawn(wharfRun)
+assert.equal(wharfRun.rainBarrel?.hatched, true, 'the barrel stays empty')
+assert.equal(wharfRun.gurgle?.state, 'parked')
+assert.ok(
+  Math.abs(wharfRun.gurgle!.x - wharfRun.hero.x) < 24,
+  'Gurgle waits at the checkpoint',
+)
+for (let i = 0; i < 30; i++) frame(wharfRun)
+assert.equal(wharfRun.ground, true)
 frame(wharfRun, ['down'], ['x'])
 assert.equal(wharfRun.gurgle?.state, 'mounted')
-assert.equal(wharfRun.gurgle?.water, false)
-for (let i = 0; i < 180 && wharfRun.hero.x < 13 * TILE + 8; i++) {
-  frame(wharfRun, ['right'])
-  assert.equal(wharfRun.mode, 'play', 'the first wharf pool is safe')
-}
-assert.ok(wharfRun.hero.x >= 13 * TILE + 8, 'Gurgle reaches the far bank')
-assert.equal(wharfRun.gurgle?.water, true, 'the pool charges the spout hop')
 assert.equal(wharfRun.hearts, 3)
-assert.equal(wharfRun.deaths, 0)
 
 const boneyard = CAMPAIGN.find((stage) => stage.code === '2-2')!
 function reachColumn(run: PlumberRun, col: number, swim = false) {

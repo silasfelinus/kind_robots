@@ -301,7 +301,11 @@ export const WORLD_TWO: StageDef[] = [
   {
     code: '2-1',
     name: 'Floating Wharves',
-    gurgleBarrel: { col: 5, row: 20 },
+    // The first half's currents and bobbing piers are crossed alone; Gurgle
+    // hatches from a rain barrel in the fish market on the midpoint plateau,
+    // just before its checkpoint, so the second half teaches slurp, spit and
+    // the spout hop over open water.
+    gurgleBarrel: { col: 168, row: 13 },
     // The Gear rides a buoy chain over the far bank, past the wharf pool that
     // charges Gurgle: a spout hop is the only way up to it.
     buoyGear: true,

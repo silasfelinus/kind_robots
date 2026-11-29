@@ -5,7 +5,7 @@ subtitle: 'Our Privacy Policy'
 description: How Kind Robots handles your data. We don't sell or share it, we use it only to run the site, and what you make here belongs to you.
 image: splash/privacy.png
 icon: kind-icon:shield
-tooltip: Kind Robots privacy policy and data philosophy.
+tooltip: We never sell or share your data, and what you make here stays yours.
 dottiTip: Your data belongs to you. Full stop.
 amiTip: Even robots have a code of ethics. Ours just happens to be written down.
 sort: info

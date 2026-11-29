@@ -628,8 +628,11 @@ function clearWall(g: Inner, side: 'left' | 'right' = 'left') {
   assert.equal(g2.level, level)
 }
 {
-  // A real game opens on the Seedling House title card; tests and demos start at once.
-  assert.equal(make({ select: true }).card?.kind, 'house')
+  // A real game opens on the mode selector, then the Seedling House title card.
+  const selected = make({ select: true })
+  assert.equal(selected.menuOpen, true)
+  selected.update(tap('a'))
+  assert.equal(selected.card?.kind, 'house')
   assert.equal(make().card, null)
   assert.equal(make({ demo: true, select: true }).card, null)
 }

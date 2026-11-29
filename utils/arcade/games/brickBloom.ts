@@ -1328,6 +1328,7 @@ class BrickBloom implements ArcadeGameInstance {
 
   private updateTourMenu(input: InputFrame) {
     const choices = this.tourChoices
+    if (input.pressed.b && this.offer) return this.startTour(false)
     if (input.pressed.up)
       this.tourCursor = (this.tourCursor + choices.length - 1) % choices.length
     if (input.pressed.down)

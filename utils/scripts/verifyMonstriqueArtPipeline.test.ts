@@ -58,6 +58,12 @@ import {
   CHAPTER_THREE_ROOMS,
   CHAPTER_THREE_ROOM_IDS,
 } from '../monstressConvention/chapterThree'
+import {
+  CHAPTER_FOUR_ROOMS,
+  CHAPTER_FOUR_ROOM_IDS,
+} from '../monstressConvention/chapterFour'
+import { castRigFor } from '../monstrique/castRigs'
+import { WALK_AREAS } from '../monstressConvention/navigation'
 
 const styles = Object.keys(ART_STYLES) as ArtStyleId[]
 const audiences: MonstriqueAudience[] = ['general', 'mature']
@@ -358,11 +364,11 @@ assert.match(
 // card. lead-earned is the round monstrique-endings-2 repaint with the
 // canonical faces (ArtImage 281122); fifth-hexblade is 281121 from the same
 // round; Chapter Two's five-knives is 281136 (round monstrique-ch2-ending-1);
-// Chapter Three's real-laguna is 281543 (round CH3-BRINE-BOTTOMS-R1). An
+// Chapter Three's real-laguna is 281543 (round CH3-BRINE-BOTTOMS-R1);
+// Chapter Four's on-camera is 281787 (round CH4-SILVER-BITE-R1). An
 // ending added later keeps its brief and alt and no src until its queued
 // plate is delivered, so the kit shows its image-shaped fallback.
 const PLATES_QUEUED = new Set<string>([
-  'on-camera',
   'little-miss-nobody',
   'last-call',
   'miss-somebody',
@@ -393,6 +399,7 @@ for (const spec of [MONSTRESS_CONVENTION, MONSTRIQUE_GENERAL_SPEC])
     'fifth-hexblade',
     'five-knives',
     'real-laguna',
+    'on-camera',
   ]) {
     const ending = spec.endings.find((entry) => entry.id === id)
     assert.equal(
@@ -421,14 +428,18 @@ assert.match(
 // rooms, Francesca, Clem and Dee Dee (round CH2-BEACH-HEX-R1, ArtImages
 // 281126-281135, all general-safe) join them. t-023: Chapter 3's seven rooms
 // and four stage figures (round CH3-BRINE-BOTTOMS-R1, ArtImages
-// 281531-281542, is_mature false) follow.
+// 281531-281542, is_mature false) follow. t-009: Chapter 4's six rooms and
+// four stage figures (round CH4-SILVER-BITE-R1, ArtImages 281775-281786,
+// is_mature false) follow; its mature hot-tub panel (281774) never does.
 const CHAPTER_ONE_ART = { low: 280900, high: 280911 }
 const CHAPTER_TWO_ART = { low: 281126, high: 281135 }
 const CHAPTER_THREE_ART = { low: 281531, high: 281542 }
+const CHAPTER_FOUR_ART = { low: 281775, high: 281786 }
 const deliveredArt = (id: number) =>
   (id >= CHAPTER_ONE_ART.low && id <= CHAPTER_ONE_ART.high) ||
   (id >= CHAPTER_TWO_ART.low && id <= CHAPTER_TWO_ART.high) ||
-  (id >= CHAPTER_THREE_ART.low && id <= CHAPTER_THREE_ART.high)
+  (id >= CHAPTER_THREE_ART.low && id <= CHAPTER_THREE_ART.high) ||
+  (id >= CHAPTER_FOUR_ART.low && id <= CHAPTER_FOUR_ART.high)
 const painted = Object.keys(ROOM_BACKDROPS) as RoomId[]
 assert.deepEqual(
   painted.sort(),
@@ -436,6 +447,7 @@ assert.deepEqual(
     'balcony',
     ...CHAPTER_TWO_ROOM_IDS,
     ...CHAPTER_THREE_ROOM_IDS,
+    ...CHAPTER_FOUR_ROOM_IDS,
     'front-office',
     'ice-alcove',
     'investigators-room',
@@ -480,7 +492,7 @@ for (const [id, figure] of Object.entries(CAST_FIGURES)) {
     id + ' has a stage mark',
   )
 }
-assert.ok(!CAST_FIGURES.iris && !CAST_FIGURES.norb && !CAST_FIGURES.cleo)
+assert.ok(!CAST_FIGURES.iris && !CAST_FIGURES.norb)
 
 // Chapter Two stage art: every room painted, each prop pip on its painted
 // prop, the three witnesses standing on marks, the same files in both
@@ -657,6 +669,154 @@ assert.equal(
 )
 assert.equal(generalLaguna?.art.src, realLaguna?.art.src)
 assert.equal(generalLaguna?.art.alt, realLaguna?.art.alt)
+
+// Chapter Four stage art (t-009): six rooms from round CH4-SILVER-BITE-R1,
+// every puzzle prop pinned to its painted prop, Cleo, the Countess, Vespa and
+// Blobzo on marks (Vespa and Blobzo up to their shoulders in the tub), Cleo's
+// and the Countess's expression sheets as dialogue moods, the On Camera plate
+// in both editions, and one set of files for both editions. Spoiler rule: the
+// Countess's portraits are sweet, bored or delighted, never sly; her sheet's
+// fang-peeking smirk is not wired before the Chapter Six unmasking.
+const chapterFourProps: Record<string, [number, number]> = {
+  'night-creatures-sleeve': [12, 30],
+  'cosmetics-counter': [18, 72],
+  'garment-steamer': [87, 52],
+  mannequins: [55, 45],
+  'costume-archive': [10, 40],
+  'order-book': [68, 70],
+  'greasepaint-wall': [88, 40],
+  telegram: [62, 20],
+  'cutting-table': [40, 55],
+  'empty-frames': [31, 36],
+  'calling-cards': [91, 80],
+  'fan-letters': [61, 63],
+  'bell-pull': [88, 62],
+  'alibi-monitor': [18, 32],
+  'tape-shelf': [40, 22],
+  'silver-bite-sleeve': [87, 30],
+  'screening-projector': [68, 37],
+  'portrait-vanity': [65, 40],
+  'foundation-jars': [66, 77],
+  'photo-board': [90, 40],
+  'fashion-archive': [18, 35],
+  'jewel-coffin': [89, 85],
+  tub: [35, 70],
+  'headshot-board': [14, 50],
+  'ice-cooler': [75, 60],
+  'motel-stairs': [76, 24],
+}
+const chapterFourArt = new Map<string, number>()
+for (const room of CHAPTER_FOUR_ROOM_IDS) {
+  const art = backdropFor(room)
+  assert.ok(art, room + ' is painted')
+  assert.equal(art.src, '/monstress-convention/rooms/' + room + '.webp')
+  assert.ok(art.artImageId >= 281775 && art.artImageId <= 281780)
+  chapterFourArt.set(room, art.artImageId)
+  for (const hotspot of CHAPTER_FOUR_ROOMS[room].hotspots) {
+    const prop = chapterFourProps[hotspot.id]
+    if (prop) assert.deepEqual([hotspot.x, hotspot.y], prop, hotspot.id)
+  }
+  const general = roomForAudience(room, 'general').hotspots.map((h) => h.id)
+  const mature = roomForAudience(room, 'mature').hotspots.map((h) => h.id)
+  assert.ok(
+    general.every((id) => mature.includes(id)),
+    room + ' editions',
+  )
+}
+assert.equal(new Set(chapterFourArt.values()).size, 6, 'six distinct rooms')
+assert.equal(
+  Object.keys(chapterFourProps).length,
+  Object.keys(chapterFourProps).filter((id) =>
+    CHAPTER_FOUR_ROOM_IDS.some((room) =>
+      CHAPTER_FOUR_ROOMS[room].hotspots.some((hotspot) => hotspot.id === id),
+    ),
+  ).length,
+  'every pinned prop is a Chapter Four hotspot',
+)
+const chapterFourCast = {
+  cleo: 281781,
+  draculina: 281783,
+  vespa: 281785,
+  blobzo: 281786,
+} as const
+for (const [id, artImageId] of Object.entries(chapterFourCast)) {
+  const who = id as keyof typeof chapterFourCast
+  const figure = figureFor(who)
+  assert.ok(figure, id + ' has a painted cut-out')
+  assert.equal(figure.src, '/monstress-convention/cast/' + id + '.webp')
+  assert.equal(figure.artImageId, artImageId)
+  assert.ok(STAGE_MARKS[id], id + ' has a mark')
+  assert.ok(castRigFor(who), id + ' stands on stage as a rig')
+  assert.ok(CHARACTER_MODELS[who].general, id + ' is in the general edition')
+  assert.match(CHARACTER_MODELS[who].apparentAge, /adult|mature|woman/)
+  assert.ok(portraitFor(who)?.src.endsWith(id + '-neutral.webp'))
+}
+for (const id of ['vespa', 'blobzo'] as const) {
+  const mark = STAGE_MARKS[id]!
+  assert.ok(mark.cut && mark.cut >= 0.4, id + ' sits in the tub')
+  assert.ok(
+    WALK_AREAS['hot-tub'].blocked.some(
+      (rect) =>
+        mark.x >= rect.x &&
+        mark.x <= rect.x + rect.w &&
+        mark.y >= rect.y &&
+        mark.y <= rect.y + rect.h,
+    ),
+    id + ' stands inside the tub, off the walkable deck',
+  )
+}
+assert.deepEqual(
+  Object.keys(CAST_PORTRAITS.cleo ?? {}).sort(),
+  ['annoyed', 'deadpan', 'laughing', 'neutral'],
+  'Cleo’s four-head sheet is four dialogue moods',
+)
+assert.equal(
+  portraitFor('cleo', 'grudge')?.src.endsWith('cleo-annoyed.webp'),
+  true,
+)
+assert.equal(
+  portraitFor('cleo', 'deduce')?.src.endsWith('cleo-deadpan.webp'),
+  true,
+)
+assert.equal(
+  portraitFor('cleo', 'smirk')?.src.endsWith('cleo-laughing.webp'),
+  true,
+)
+assert.deepEqual(
+  Object.keys(CAST_PORTRAITS.draculina ?? {}).sort(),
+  ['deadpan', 'double-take', 'neutral'],
+  'the Countess is sweet, bored or delighted; never sly before Chapter Six',
+)
+for (const mood of ['smirk', 'neutral', 'grudge', 'wistful'])
+  assert.equal(
+    portraitFor('draculina', mood)?.src.endsWith('draculina-neutral.webp'),
+    true,
+    'the Countess smiles sweetly when ' + mood,
+  )
+assert.equal(
+  portraitFor('draculina', 'shock')?.src.endsWith('draculina-double-take.webp'),
+  true,
+)
+for (const portrait of Object.values(CAST_PORTRAITS.draculina ?? {}))
+  assert.doesNotMatch(portrait.alt, /sly|scheming|guilty|sinister|smirk/i)
+assert.doesNotMatch(
+  CAST_FIGURES.draculina?.alt ?? '',
+  /sly|scheming|guilty|sinister|smirk|culprit|killer/i,
+)
+for (const spec of [MONSTRESS_CONVENTION, MONSTRIQUE_GENERAL_SPEC]) {
+  const onCamera = spec.endings.find((ending) => ending.id === 'on-camera')
+  assert.equal(
+    onCamera?.art.src,
+    '/monstress-convention/endings/on-camera.webp',
+  )
+  assert.doesNotMatch(onCamera?.art.alt ?? '', /culprit|killer|guilty/i)
+}
+for (const path of [
+  ...Object.values(ROOM_BACKDROPS).map((art) => art!.src),
+  ...Object.values(CAST_FIGURES).map((art) => art!.src),
+])
+  assert.doesNotMatch(path, /mature|tub-1|281774/, path + ' is general art')
+
 for (const [id, set] of Object.entries(CAST_PORTRAITS)) {
   assert.ok(set.neutral, id + ' has a neutral portrait')
   for (const portrait of Object.values(set)) {

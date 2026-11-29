@@ -346,6 +346,46 @@ export const CUTSCENES: Cutscene[] = [
     ],
   },
   {
+    id: 'losers-lounge',
+    title: 'The Losers’ Lounge',
+    trigger: 'tub-dip',
+    matureOnly: true,
+    shots: [
+      {
+        id: 'tub-1',
+        title: 'Best Seat in Midnight City',
+        caption:
+          'Iris takes the dip between a fly woman and a slime woman. Vespa raises a cocktail; Blobzo turns the whole tub pink.',
+        setting:
+          'the hot tub behind the Last Call motel on a rainy night, patio lights and steam',
+        cast: [
+          { character: 'vespa', expression: 'flirt', x: 22 },
+          { character: 'iris', expression: 'laugh', x: 45 },
+          { character: 'blobzo', expression: 'laugh', x: 64 },
+          {
+            character: 'norb',
+            expression: 'annoyed',
+            x: 82,
+            pose: 'standing on a folded towel by the fence, gloves on, looking anywhere but the tub',
+          },
+        ],
+        action:
+          'three consenting adults in retro swimsuits relax in a steaming hot tub while Norb stands well back on a towel',
+        framing: 'wide comic shot, tasteful and non-explicit',
+        sfx: 'Bubbles. A patio bulb pops.',
+        line: 'Norb: I am observing the fence. It is a very interesting fence. Tell me when it is hygienic.',
+        gag: 'The steamy beat cuts away to Norb and his fence, per house rules.',
+        camera: {
+          move: 'static',
+          lensMm: 28,
+          seconds: 5,
+          animation:
+            'Blobzo blows a bubble that pops on Norb’s lens; he polishes it with a fresh glove without looking round.',
+        },
+      },
+    ],
+  },
+  {
     id: 'get-the-car',
     title: 'Get the Car',
     trigger: 'city-lead',

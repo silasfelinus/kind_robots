@@ -797,6 +797,11 @@
           </p>
           <h2 class="text-3xl font-bold">{{ endingTitle }}</h2>
           <p class="mc-ending-line">{{ story.currentLine }}</p>
+          <MonstriqueEpilogue
+            v-if="epilogue"
+            :cards="epilogue.cards"
+            :ethic="epilogue.ethic"
+          />
           <p
             class="mc-ending-route text-sm"
             data-testid="monstrique-ending-route"
@@ -926,7 +931,14 @@ import { CHAPTER_TWO_OPENERS } from '~/utils/monstressConvention/chapterTwo'
 import { CHAPTER_THREE_OPENERS } from '~/utils/monstressConvention/chapterThree'
 import { CHAPTER_FOUR_OPENERS } from '~/utils/monstressConvention/chapterFour'
 import { CHAPTER_FIVE_OPENERS } from '~/utils/monstressConvention/chapterFive'
-import { CHAPTER_SIX_OPENERS } from '~/utils/monstressConvention/chapterSix'
+import {
+  CHAPTER_SIX_OPENERS,
+  isChapterSixEnding,
+} from '~/utils/monstressConvention/chapterSix'
+import {
+  epilogueEthic,
+  epilogueFor,
+} from '~/utils/monstressConvention/epilogues'
 import { useMonstriqueSoundStore } from '~/stores/monstriqueSoundStore'
 import { usePlaybookKitStore } from '~/stores/playbookKitStore'
 import { monstriqueCuesFor, monstriqueMoodFor } from '~/utils/monstrique/sound'
@@ -1023,6 +1035,17 @@ const filing = computed(() => {
     found: !missing.has(fact.key),
   }))
   return { facts, done: facts.filter((fact) => fact.found).length }
+})
+const epilogue = computed(() => {
+  const { ending } = story.value.state
+  if (!ending || !isChapterSixEnding(ending)) return null
+  return {
+    ethic: epilogueEthic(ending),
+    cards: epilogueFor(ending, story.value.state, {
+      audience: audience.value,
+      romance: romanceOn.value,
+    }),
+  }
 })
 const endingPlate = computed(() => {
   const art = reachedEnding.value?.art

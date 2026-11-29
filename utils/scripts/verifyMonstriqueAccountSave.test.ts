@@ -173,7 +173,7 @@ const store = read('stores/monstriquePublicStore.ts')
 assert.match(store, /void syncAccount\('general'\)/)
 assert.match(
   store,
-  /loadMode\('mature'\)\s+kit\.open\('monstrique-mature-' \+ accountId\.value\)\s+void syncAccount\('mature'\)/,
+  /loadMode\('mature'\)\s+kit\.open\('monstrique-mature-' \+ accountId\.value\)\s+(?:backfillLedger\('mature'\)\s+)?void syncAccount\('mature'\)/,
 )
 assert.match(store, /edition: mode,/)
 assert.match(store, /result\.data\.edition !== mode/)

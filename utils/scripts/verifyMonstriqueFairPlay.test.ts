@@ -14,7 +14,8 @@
 //    mature-only.
 // 2. The culprit is never named before the unmasking: no player-facing
 //    string in Chapters One to Five, the notebook, romance, editions, case
-//    files, the scrapbook kit or the badge labels and hints a player sees
+//    files, the scrapbook kit, the scrapbook ledger's hints and pre-crypt
+//    pages, the title trailer or the badge labels and hints a player sees
 //    before earning them, and no Chapter Six line, topic or clue seen before
 //    the Countess is unmasked, names her as the killer.
 // 3. Odette and Violet are separate ghost witnesses: in every chapter each
@@ -108,6 +109,8 @@ import { travelRoute } from '../monstressConvention/navigation'
 import { CHARACTER_MODELS } from '../monstrique/characterModels'
 import { MONSTRESS_CONVENTION_ACHIEVEMENTS } from '../achievements/catalog/main/monstress-convention'
 import { MONSTRESS_CONVENTION } from '../playbookKit/games/monstressConvention'
+import { LEDGER_PAGES } from '../monstressConvention/scrapbookLedger'
+import { MONSTRIQUE_TRAILER } from '../monstrique/trailer'
 
 type Chapter = 1 | 2 | 3 | 4 | 5 | 6
 const CHAPTERS: Chapter[] = [1, 2, 3, 4, 5, 6]
@@ -555,6 +558,20 @@ const early: Array<[string, string]> = [
   ...kitText(MONSTRESS_CONVENTION).map((text): [string, string] => [
     'scrapbook kit',
     text,
+  ]),
+  // Ledger hints show on locked pages; every page but the unmasking's own
+  // can be earned before the crypt. The title trailer plays before anything.
+  ...LEDGER_PAGES.flatMap((page): Array<[string, string]> =>
+    page.afterUnmask
+      ? [['ledger ' + page.id, page.hint]]
+      : [
+          ['ledger ' + page.id, page.hint],
+          ['ledger ' + page.id, page.text],
+        ],
+  ),
+  ...MONSTRIQUE_TRAILER.map((shot): [string, string] => [
+    'trailer ' + shot.id,
+    shot.kicker + '. ' + shot.line,
   ]),
 ]
 // Chapter Six before the unmasking: every line heard, and the topics and

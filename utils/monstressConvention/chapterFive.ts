@@ -85,7 +85,7 @@ export const CHAPTER_FIVE_ROOMS: Record<ChapterFiveRoomId, HotelRoom> = {
     district: 'DOWNTOWN',
     floor: 1,
     caption:
-      'The convention’s retrospective hall: velvet ropes, pink banners, seven framed sleeves on easels, a glass vitrine of jewelled daggers and a timeline banner that starts in 1964, its first panel freshly rolled over in grey. A black stage door at the back says STAFF ONLY.',
+      'The convention’s retrospective hall: velvet ropes, pink banners, five framed sleeves on easels, a glass vitrine of jewelled daggers and a timeline banner that starts in 1964, its first panel freshly rolled over in grey. A black stage door at the back says STAFF ONLY.',
     exits: ['city-map', 'next-stage'],
     hotspots: [
       {
@@ -118,7 +118,7 @@ export const CHAPTER_FIVE_ROOMS: Record<ChapterFiveRoomId, HotelRoom> = {
       },
       {
         id: 'sleeve-wall',
-        label: 'Seven sleeves on easels',
+        label: 'Sleeves on easels',
         x: 49,
         y: 42,
         verbs: ['look', 'photograph'],
@@ -1008,7 +1008,7 @@ export function chapterFiveVerb(
         add(next.topics, 'six-decades')
         return finish(
           next,
-          'Iris: Seven sleeves on seven easels: surf, velvet, chrome, rain, black lace, idol pink and deluxe gold. Each one with somebody missing from it. You can tell which by the shape of the smile next to the gap.',
+          'Iris: Seven albums and five easels: velvet, chrome, rain, black lace and deluxe gold. Surf and idol pink only made the timeline banner. Every sleeve has somebody missing from it. You can tell which by the shape of the smile next to the gap.',
         )
       case 'deluxe-vinyl':
         add(next.topics, 'six-decades')
@@ -1193,7 +1193,7 @@ export function chapterFiveVerb(
       case 'sleeve-wall':
         return finish(
           next,
-          'Iris: Click. Six decades, seven sleeves and a gap in every one.',
+          'Iris: Click. Seven albums, five easels and a gap in every sleeve.',
         )
       case 'deluxe-vinyl':
         add(next.evidence, 'deluxe-insert')

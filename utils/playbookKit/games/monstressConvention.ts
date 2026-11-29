@@ -260,7 +260,7 @@ export const MONSTRESS_CONVENTION: PlaybookKitSpec = {
         brief:
           'Reporters with flash cameras pressed against a motel office window with a giant front page taped inside, a deadpan night manager holding up an ice bucket like a trophy, sheepish Iris and Norb in front, neon noir comedy',
         src: '/monstress-convention/endings/miss-scapegoat.webp',
-        alt: 'Reporters crowd the motel office window while Marta raises an ice bucket like a trophy and Iris and Norb look sheepish.',
+        alt: 'Reporters crowd the motel office window under a front page reading CORRECTION while Marta raises an ice bucket like a trophy and Iris and Norb look sheepish.',
       },
     },
     {
@@ -290,7 +290,7 @@ export const MONSTRESS_CONVENTION: PlaybookKitSpec = {
         brief:
           'Iris in a white faux-fur coat in the back of a pink convertible outside a neon motel fanning herself with banknotes, a silver ghost toasting her and a lavender ghost turning away on the balcony, tiny gloved Norb appalled on the kerb, guilty neon noir comedy',
         src: '/monstress-convention/endings/ten-percent.webp',
-        alt: 'Iris lounges in a pink convertible with a fan of banknotes beside a toasting Odette while Violet folds her arms on the balcony and Norb stands in the rain under a tiny umbrella.',
+        alt: 'Under the LAST CALL MOTEL neon, Iris lounges in a pink convertible with a fan of banknotes beside a toasting Odette while Violet folds her arms on the balcony and Norb stands in the rain under a tiny umbrella.',
       },
     },
   ],

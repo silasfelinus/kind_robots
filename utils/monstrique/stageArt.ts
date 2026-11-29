@@ -152,7 +152,7 @@ export const ROOM_BACKDROPS: Partial<Record<RoomId, StageBackdrop>> = {
   },
   'couture-house': {
     src: ROOMS + 'couture-house.webp',
-    alt: 'Maison Pappatra on the Mile: ivory walls with gold hieroglyph borders, a gilt-framed 1986 record sleeve with a silver star stuck on it, three mannequins in pleated linen gowns, a gilded throne chair, a glass cosmetics counter of gold-capped jars and a brass loupe, and a garment steamer by a blue velvet curtain.',
+    alt: 'Maison Pappatra on the Mile: ivory walls with gold hieroglyph borders, a gilt-framed 1986 Night Creatures record sleeve with a silver star stuck on it, three mannequins in pleated linen gowns, a gilded throne chair, a glass cosmetics counter of gold-capped jars and a brass loupe, and a garment steamer by a blue velvet curtain.',
     artImageId: 281775,
   },
   'couture-atelier': {
@@ -177,12 +177,12 @@ export const ROOM_BACKDROPS: Partial<Record<RoomId, StageBackdrop>> = {
   },
   'hot-tub': {
     src: ROOMS + 'hot-tub.webp',
-    alt: 'The losers’ lounge behind the Last Call motel on a rainy night: a steaming tiled hot tub under patio lights, a plywood sign reading Losers’ Lounge, auditions nightly, a corkboard of monster headshots, a red cooler of motel ice, striped loungers and the stairs up to the balcony.',
+    alt: 'The losers’ lounge behind the Last Call motel on a rainy night under a pink MOTEL neon and its flamingo: a steaming tiled hot tub under patio lights, a plywood sign reading Losers’ Lounge, auditions nightly, a corkboard of monster headshots, a red cooler of motel ice, striped loungers and the stairs up to the balcony.',
     artImageId: 281780,
   },
   'exhibit-hall': {
     src: ROOMS + 'exhibit-hall.webp',
-    alt: 'The Six Decades of Screams exhibition hall: a red-velvet vitrine of three jewelled daggers with a yellowed sheet pinned behind them, a timeline banner of record sleeves with its first panel freshly rolled over in grey, framed sleeves on easels behind velvet ropes, a deluxe vinyl box set on a pink-draped table, a dealer’s table of card binders and a dark stage door.',
+    alt: 'The Six Decades of Screams exhibition hall: a red-velvet vitrine of three jewelled daggers with a yellowed sheet pinned behind them, a timeline banner of record sleeves with its first panel freshly rolled over in grey, five framed sleeves on easels behind velvet ropes, a deluxe vinyl box set on a pink-draped table, a dealer’s table of card binders with a cardboard sign reading CARDS BOUGHT & SOLD and a dark stage door.',
     artImageId: 282005,
   },
   'next-stage': {
@@ -192,7 +192,7 @@ export const ROOM_BACKDROPS: Partial<Record<RoomId, StageBackdrop>> = {
   },
   'pack-dive-bar': {
     src: ROOMS + 'pack-dive-bar.webp',
-    alt: 'The Kennel, a brick-walled basement dive bar plastered with band stickers: a corner stage with a tartan amp, a guitar and a mic stand, a chalkboard set list, a tip jar of crumpled bills on the bar, a torn wolf-and-panther record sleeve stapled behind it, a red bar stool and a glowing jukebox.',
+    alt: 'The Kennel, a brick-walled basement dive bar plastered with band stickers: a corner stage with a tartan amp, a guitar and a mic stand, a chalkboard reading THE PACK REUNION with the bartender’s hourly tally and 3:10 POLICE, NOISE in yellow chalk, a tip jar of crumpled bills on the bar, a torn wolf-and-panther record sleeve stapled behind it, a red bar stool and a glowing jukebox.',
     artImageId: 282007,
   },
   'sewer-tunnel': {
@@ -212,15 +212,74 @@ export const ROOM_BACKDROPS: Partial<Record<RoomId, StageBackdrop>> = {
   },
   'hex-giggles-back': {
     src: ROOMS + 'hex-giggles-back.webp',
-    alt: 'The back workroom behind the bead curtain: a wall telephone beside a notepad with one line circled in red, a sewing machine and pincushions, a glossy black bob wig on a foam head under a desk lamp, a stack of order slips, labelled costume boxes and a stool of auction catalogues.',
+    alt: 'The back workroom behind the bead curtain: a wall telephone beside a notepad with one line circled in red, a sewing machine and pincushions, a glossy black bob wig on a foam head under a desk lamp, a stack of order slips, labelled costume boxes and a stool of auction catalogues, the top one open at LOT 5 and a photograph of a jewelled dagger.',
     artImageId: 282023,
   },
   'mansion-crypt': {
     src: ROOMS + 'mansion-crypt.webp',
-    alt: 'A vaulted stone crypt under the mansion by candlelight: shelves of video tapes over an editing desk with two recorders and a monitor showing an empty armchair, an open black coffin lined with crimson satin and dark earth, a gilt mirror frame, a candlestick telephone on a lectern and a framed note in a lit niche.',
+    alt: 'A vaulted stone crypt under the mansion by candlelight: shelves of video tapes over an editing desk with two recorders and a monitor showing an empty armchair, an open black coffin lined with crimson satin and dark earth, an empty gilt mirror frame with bare stone behind it, a candlestick telephone on a lectern and a framed note in a lit niche.',
     artImageId: 282024,
   },
 }
+
+/**
+ * Delivered paintings retouched in place (conductor monstress-convention
+ * t-009, Silas 2026-11-29: "Yes, fix those errors"). Each file is its source
+ * ArtImage with only the named detail repainted; everything else is the
+ * delivered painting.
+ */
+export interface RetouchedArt {
+  file: string
+  artImageId: number
+  retouch: string
+}
+
+export const RETOUCHED_ART: readonly RetouchedArt[] = [
+  {
+    file: ROOMS + 'couture-house.webp',
+    artImageId: 281775,
+    retouch:
+      'garbled sleeve lettering (PORCE ONXCE) relettered NIGHT CREATURES in neon',
+  },
+  {
+    file: ROOMS + 'hot-tub.webp',
+    artImageId: 281780,
+    retouch: 'garbled vertical neon (PILE) relettered MOTEL',
+  },
+  {
+    file: ROOMS + 'exhibit-hall.webp',
+    artImageId: 282005,
+    retouch: 'garbled dealer’s sign relettered CARDS BOUGHT & SOLD',
+  },
+  {
+    file: ROOMS + 'pack-dive-bar.webp',
+    artImageId: 282007,
+    retouch:
+      'garbled chalkboard rewritten: THE PACK REUNION, the hourly tally, 12 SONGS + ENCORE and 3:10 POLICE, NOISE',
+  },
+  {
+    file: ROOMS + 'hex-giggles-back.webp',
+    artImageId: 282023,
+    retouch:
+      'real dagger on the auction catalogues removed; the top catalogue is open at LOT 5 with a printed photograph of the dagger',
+  },
+  {
+    file: ROOMS + 'mansion-crypt.webp',
+    artImageId: 282024,
+    retouch: 'glass in the gilt mirror frame replaced with the bare stone wall',
+  },
+  {
+    file: '/monstress-convention/endings/miss-scapegoat.webp',
+    artImageId: 282030,
+    retouch:
+      'garbled front-page headline (RONT CNAL) relettered CORRECTION, and the back-wall notice (MOAL P) relettered MOTEL POLICY',
+  },
+  {
+    file: '/monstress-convention/endings/ten-percent.webp',
+    artImageId: 282032,
+    retouch: 'garbled motel neon (VORTEL WINTEL) relettered LAST CALL MOTEL',
+  },
+]
 
 export const CAST_FIGURES: Partial<Record<MonstriqueCharacterId, StageFigure>> =
   {

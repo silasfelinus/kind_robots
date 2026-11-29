@@ -3526,7 +3526,7 @@ class RibbonRiders implements ArcadeGameInstance {
 
   private renderTrialMenu(g: CanvasRenderingContext2D, m: Menu) {
     this.backdrop(g, FAIRGROUNDS[0]!.sky)
-    const line = (text: string, y: number, color = RAMPS.cream[4]) =>
+    const line = (text: string, y: number, color: string = RAMPS.cream[4]) =>
       drawText(g, text, W / 2, y, { align: 'center', color, outline: INK })
     line('TAG LAP TIME TRIAL', 40, RAMPS.gold[4])
     if (m.kind === 'trialResult') {

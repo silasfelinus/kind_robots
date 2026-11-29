@@ -199,6 +199,20 @@
         <button
           type="button"
           class="mx-choice"
+          data-testid="monstrexx-trailer"
+          @click="kit.playTrailer()"
+        >
+          <span class="mx-choice-icon"
+            ><Icon name="kind-icon:movie" class="size-6"
+          /></span>
+          <span class="min-w-0 flex-1 text-left">
+            <strong>TRAILER</strong>
+            <small>Sixty seconds of Midnight City, no spoilers</small>
+          </span>
+        </button>
+        <button
+          type="button"
+          class="mx-choice"
           data-testid="monstrexx-settings"
           @click="openPanel('settings')"
         >
@@ -488,6 +502,15 @@
               </button>
               <button
                 type="button"
+                data-testid="monstrique-scrapbook-ledger"
+                :aria-pressed="scrapTab === 'ledger'"
+                @click="scrapTab = 'ledger'"
+              >
+                <Icon name="kind-icon:book-open" class="size-4" />
+                Ledger ({{ ledgerFound }}/{{ LEDGER_PAGES.length }})
+              </button>
+              <button
+                type="button"
                 data-testid="monstrique-scrapbook-idols"
                 :aria-pressed="scrapTab === 'idols'"
                 @click="scrapTab = 'idols'"
@@ -524,6 +547,7 @@
                 v-else-if="scrapTab === 'endings'"
                 :spec="spec"
               />
+              <MonstriqueScrapbookLedger v-else-if="scrapTab === 'ledger'" />
               <div
                 v-else-if="scrapTab === 'idols'"
                 class="mx-cases"
@@ -670,6 +694,10 @@
         </div>
       </div>
     </div>
+    <MonstriqueTitleTrailer
+      v-if="kit.trailerOpen && !panel"
+      @done="kit.finishTrailer()"
+    />
   </section>
 </template>
 
@@ -695,6 +723,7 @@ import {
   type CaseRun,
 } from '~/utils/monstressConvention/runHistory'
 import { ENDING_TONES } from '~/utils/playbookKit/view'
+import { LEDGER_PAGES } from '~/utils/monstressConvention/scrapbookLedger'
 import {
   IDOL_ARCS,
   IDOL_CARDS,
@@ -795,7 +824,7 @@ const confirmingChapterSix = ref(false)
 const confirmingErase = ref(false)
 const eraseFeedback = ref('')
 const scrapTab = ref<
-  'people' | 'moments' | 'albums' | 'idols' | 'endings' | 'cases'
+  'people' | 'moments' | 'albums' | 'ledger' | 'idols' | 'endings' | 'cases'
 >('people')
 const closeButton = ref<HTMLButtonElement | null>(null)
 const currentLocation = computed(
@@ -810,6 +839,10 @@ const unlockedEndings = computed(
   () =>
     spec.value.endings.filter((ending) => kit.isUnlocked('endings', ending.id))
       .length,
+)
+const ledgerFound = computed(
+  () =>
+    LEDGER_PAGES.filter((page) => kit.isUnlocked('moments', page.id)).length,
 )
 const idolCardsUnlocked = computed(
   () => IDOL_CARDS.filter((card) => kit.isUnlocked('moments', card.id)).length,

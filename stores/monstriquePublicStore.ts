@@ -26,6 +26,7 @@ import {
 } from '~/utils/monstressConvention/prologue'
 import { travelRoute } from '~/utils/monstressConvention/navigation'
 import { sideKeepsakes } from '~/utils/monstressConvention/romance'
+import { ledgerKeepsakes } from '~/utils/monstressConvention/scrapbookLedger'
 import {
   chooseSync,
   mergeAccountRuns,
@@ -229,6 +230,7 @@ export const useMonstriquePublicStore = defineStore('monstriquePublic', () => {
     } catch {
       storageWarning.value = 'This browser cannot save progress.'
     }
+    backfillLedger(mode)
   }
 
   function mergeAccountKit(
@@ -388,6 +390,17 @@ export const useMonstriquePublicStore = defineStore('monstriquePublic', () => {
     }
   }
 
+  /**
+   * Fills the scrapbook ledger from a loaded save, so a case from before the
+   * ledger existed shows its pages without another move. Only the edition
+   * the kit has open is touched.
+   */
+  function backfillLedger(mode: MonstriqueAudience): void {
+    if (mode !== audience.value) return
+    const loaded = mode === 'mature' ? matureState.value : generalState.value
+    for (const page of ledgerKeepsakes(loaded)) kit.unlock('moments', page)
+  }
+
   function initialize(): void {
     if (loadedAccount.value === accountId.value) return
     loadedAccount.value = accountId.value
@@ -404,6 +417,7 @@ export const useMonstriquePublicStore = defineStore('monstriquePublic', () => {
     storageWarning.value = ''
     loadMode('general')
     kit.open('monstrique-general-' + accountId.value)
+    backfillLedger('general')
     revisions.general = undefined
     revisions.mature = undefined
     accountStatus.value = 'local'
@@ -418,6 +432,7 @@ export const useMonstriquePublicStore = defineStore('monstriquePublic', () => {
     verifiedToken = undefined
     feedback.value = ''
     kit.open('monstrique-general-' + accountId.value)
+    backfillLedger('general')
     void syncAccount('general')
     if (
       !token ||
@@ -447,6 +462,7 @@ export const useMonstriquePublicStore = defineStore('monstriquePublic', () => {
         verifiedToken = token
         loadMode('mature')
         kit.open('monstrique-mature-' + accountId.value)
+        backfillLedger('mature')
         void syncAccount('mature')
       }
     } catch {
@@ -521,6 +537,8 @@ export const useMonstriquePublicStore = defineStore('monstriquePublic', () => {
       kit.unlock('moments', 'last-call-crypt')
     for (const keepsake of sideKeepsakes(result.state, audience.value))
       kit.unlock('moments', keepsake)
+    for (const page of ledgerKeepsakes(result.state))
+      kit.unlock('moments', page)
     if (result.state.ending) kit.unlock('endings', result.state.ending)
     if (result.state.ending && !prev.ending)
       storeRuns(

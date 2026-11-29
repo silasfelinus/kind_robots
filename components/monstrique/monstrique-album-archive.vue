@@ -98,7 +98,9 @@
 import { computed, ref } from 'vue'
 import { useMonstressConventionStore } from '~/stores/monstressConventionStore'
 import { useMonstriquePublicStore } from '~/stores/monstriquePublicStore'
+import { usePlaybookKitStore } from '~/stores/playbookKitStore'
 import { MONSTRIQUE_ALBUMS } from '~/utils/monstrique/albumHistory'
+import { eraPageId } from '~/utils/monstressConvention/scrapbookLedger'
 
 const props = withDefaults(
   defineProps<{ creatorMode?: boolean; publicEdition?: boolean }>(),
@@ -114,8 +116,11 @@ const selected = computed(
     MONSTRIQUE_ALBUMS.find((album) => album.id === selectedId.value) ??
     MONSTRIQUE_ALBUMS[0]!,
 )
-const hasProof = computed(() =>
-  story.value.state.flags.includes(selected.value.clueFlag),
+const kit = usePlaybookKitStore()
+const hasProof = computed(
+  () =>
+    story.value.state.flags.includes(selected.value.clueFlag) ||
+    kit.isUnlocked('moments', eraPageId(selected.value.id)),
 )
 </script>
 

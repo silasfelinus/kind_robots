@@ -1,4 +1,5 @@
 import type { PlaybookKitSpec } from '../types'
+import { MONSTRIQUE_TRAILER_BEATS } from '../../monstrique/trailer'
 
 export const MONSTRESS_CONVENTION: PlaybookKitSpec = {
   id: 'monstress-convention',
@@ -483,7 +484,7 @@ export const MONSTRESS_CONVENTION: PlaybookKitSpec = {
   ],
   trailer: {
     tagline: 'Two murders, two ghosts, a franchise convention across town.',
-    beats: [],
+    beats: MONSTRIQUE_TRAILER_BEATS,
   },
   allowances: [
     {

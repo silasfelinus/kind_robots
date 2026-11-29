@@ -23,6 +23,7 @@ import {
 } from '~/utils/monstressConvention/prologue'
 import { travelRoute } from '~/utils/monstressConvention/navigation'
 import { sideKeepsakes } from '~/utils/monstressConvention/romance'
+import { ledgerKeepsakes } from '~/utils/monstressConvention/scrapbookLedger'
 import {
   achievementsFor,
   MONSTRIQUE_ENDINGS,
@@ -127,6 +128,8 @@ export const useMonstressConventionStore = defineStore(
           opened.value = true
           load()
           kit.open(monstrexxKitId(accountId.value ?? 0))
+          for (const page of ledgerKeepsakes(state.value))
+            kit.unlock('moments', page)
         }
       } catch {
         authorized.value = false
@@ -209,6 +212,7 @@ export const useMonstressConventionStore = defineStore(
         kit.unlock('moments', 'last-call-crypt')
       for (const keepsake of sideKeepsakes(next, 'mature'))
         kit.unlock('moments', keepsake)
+      for (const page of ledgerKeepsakes(next)) kit.unlock('moments', page)
       if (next.ending) kit.unlock('endings', next.ending)
       if (next.ending && !prev.ending)
         storeRuns(

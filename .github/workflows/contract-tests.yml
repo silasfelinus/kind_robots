@@ -1530,6 +1530,9 @@ jobs:
       - name: Monstrique cross-chapter fair play, spoilers, witnesses and accusations
         run: npx tsx utils/scripts/verifyMonstriqueFairPlay.test.ts
 
+      - name: Monstrique finale epilogues, scrapbook ledger, title trailer and Saga budget
+        run: npx tsx utils/scripts/verifyMonstriqueEndingsScrapbook.test.ts
+
       - name: Front door link previews, sign-in titles and hub routes
         run: |
           npx tsx utils/scripts/verifyGameLinkPreview.test.ts

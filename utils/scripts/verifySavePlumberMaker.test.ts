@@ -340,6 +340,22 @@ assert.deepEqual(
   mirroredCourse,
 )
 assert.throws(() => makerPaste(initial, 63, 15, mirrored), /does not fit/)
+const overlayBase = makerRectangle(
+  initial,
+  { x1: 20, y1: 15, x2: 25, y2: 16 },
+  'B',
+)
+const overlay = makerPaste(overlayBase, 20, 15, mirrored, true)
+assert.equal(overlay.rows[15]!.slice(20, 26), 'BB/<>\\')
+assert.equal(overlay.rows[16]!.slice(20, 26), 'BBBo=p')
+assert.equal(overlayBase.rows[15]!.slice(20, 26), 'BBBBBB')
+const solidStamp = makerPaste(overlayBase, 20, 15, mirrored)
+assert.equal(solidStamp.rows[15]!.slice(20, 26), '.B/<>\\')
+const emptyStamp = { width: 1, height: 1, rows: ['.'] }
+assert.equal(makerPaste(initial, 3, 20, emptyStamp, true), initial)
+assert.throws(() => makerPaste(initial, 3, 20, emptyStamp))
+assert.throws(() => makerPaste(initial, 63, 15, mirrored, true), /does not fit/)
+assert.deepEqual(decodeMakerLevel(encodeMakerLevel(overlay)), overlay)
 const shifted = makerPaste(
   initial,
   8,
@@ -1263,6 +1279,8 @@ assert.match(makerStore, /makerTemplate/)
 assert.match(makerStore, /makerCopy/)
 assert.match(makerStore, /makerMirrorStamp/)
 assert.match(makerComponent, /maker\.mirrorClipboard\(\)/)
+assert.match(makerComponent, /maker\.toggleTransparentPaste\(\)/)
+assert.match(makerStore, /transparentPaste\.value/)
 assert.match(makerStore, /localStorage\.setItem\(MAKER_TIME_KEY/)
 assert.match(makerStore, /readMakerTimes/)
 assert.doesNotMatch(

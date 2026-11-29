@@ -94,6 +94,15 @@
               >
                 ⇆ FLIP
               </button>
+              <button
+                type="button"
+                :aria-pressed="maker.transparentPaste"
+                title="Overlay stamp: preserve terrain under empty tiles"
+                :disabled="!maker.clipboard"
+                @click="maker.toggleTransparentPaste()"
+              >
+                ◇ OVERLAY
+              </button>
               <span class="maker-size-label">SIZE</span>
               <button
                 type="button"

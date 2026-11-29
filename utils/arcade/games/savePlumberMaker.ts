@@ -511,6 +511,7 @@ export function makerPaste(
   x: number,
   y: number,
   stamp: MakerStamp,
+  transparent = false,
 ): MakerLevel {
   if (
     !Number.isInteger(x) ||
@@ -540,8 +541,11 @@ export function makerPaste(
           if ((movesStart && row[cx] === '@') || (movesGoal && row[cx] === 'G'))
             row[cx] = '.'
     for (let dy = 0; dy < stamp.height; dy++)
-      for (let dx = 0; dx < stamp.width; dx++)
-        grid[y + dy]![x + dx] = stamp.rows[dy]![dx]!
+      for (let dx = 0; dx < stamp.width; dx++) {
+        const tile = stamp.rows[dy]![dx]!
+        if (transparent && tile === '.') continue
+        grid[y + dy]![x + dx] = tile
+      }
   })
 }
 

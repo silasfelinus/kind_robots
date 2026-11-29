@@ -526,10 +526,8 @@ export const SOCIAL_VIGNETTES: Readonly<
       'Mina hands you a spare ramp bracket. You draw two exit routes together; either partner can call a stop.',
     sidekick:
       'You agree that her rescue radio belongs to her, and she can decline any unsafe assignment.',
-    invite:
-      'She asks to meet at the rebuilt clinic after her next shift.',
-    date:
-      'At the reopened clinic ramp, Mina puts down her tools and asks whether you both want to date. You each say yes.',
+    invite: 'She asks to meet at the rebuilt clinic after her next shift.',
+    date: 'At the reopened clinic ramp, Mina puts down her tools and asks whether you both want to date. You each say yes.',
     release:
       'Mina takes back her spare radio, thanks you for being clear, and returns to the clinic on her own terms.',
     partnerFinale:
@@ -550,10 +548,8 @@ export const SOCIAL_VIGNETTES: Readonly<
   imani: {
     partner:
       'Imani writes both names beside a listening-session schedule, leaving room for either of you to object.',
-    invite:
-      'She suggests tea after the next shelter meeting.',
-    date:
-      'Over tea, Imani asks what time you each need for your own work. You agree to date and to keep that time protected.',
+    invite: 'She suggests tea after the next shelter meeting.',
+    date: 'Over tea, Imani asks what time you each need for your own work. You agree to date and to keep that time protected.',
     release:
       'Imani listens to your reasons, states her own, and closes the conversation without making either of you owe a favor.',
     partnerFinale:
@@ -580,8 +576,7 @@ export const SOCIAL_VIGNETTES: Readonly<
       'They place a spare transit token in your hand and agree that the two-tap signal is a request, never an order.',
     invite:
       'They suggest coming back to the gate tomorrow, then make a joke to fill the silence.',
-    date:
-      'On a different evening, Nix closes the little portal they have been fidgeting with and asks the question again. You both choose to date.',
+    date: 'On a different evening, Nix closes the little portal they have been fidgeting with and asks the question again. You both choose to date.',
     release:
       'Nix closes the shared portal route and keeps the transit token. You agree that neither of you has to apologize for changing your mind.',
     partnerFinale:
@@ -602,14 +597,11 @@ export const SOCIAL_VIGNETTES: Readonly<
   mara: {
     partner:
       'Mara marks the stops where anyone can leave on a route sheet. Both of you initial the safety agreement.',
-    invite:
-      'She proposes a walk along the tracks after the next shift.',
-    date:
-      "Mara takes an evening off at last. You share dinner near the depot and agree to date without taking the crew's time for granted.",
+    invite: 'She proposes a walk along the tracks after the next shift.',
+    date: "Mara takes an evening off at last. You share dinner near the depot and agree to date without taking the crew's time for granted.",
     release:
       'Mara crosses your name off the shared shift sheet, then makes sure your independent transit pass still works.',
-    partnerFinale:
-      'coordinates the last safe shuttle with the union crew.',
+    partnerFinale: 'coordinates the last safe shuttle with the union crew.',
     romanceFinale:
       'asks you to share a day off, with neither of you answering the depot radio unless you choose to.',
   },
@@ -618,10 +610,8 @@ export const SOCIAL_VIGNETTES: Readonly<
       'DRIFT-9 asks you to write the partnership in plain words: each of you is a person, and either may end it.',
     sidekick:
       "They offer a spare signal tag and ask you to say out loud that a sidekick is never someone else's property.",
-    invite:
-      'They ask whether a kite-flying outing could be a date.',
-    date:
-      'The kite finally flies. DRIFT-9 asks in precise words whether you want a relationship; you both explicitly agree.',
+    invite: 'They ask whether a kite-flying outing could be a date.',
+    date: 'The kite finally flies. DRIFT-9 asks in precise words whether you want a relationship; you both explicitly agree.',
     release:
       'DRIFT-9 asks which commitments are ending, records your clear answer and keeps their own name, kite and future.',
     partnerFinale:
@@ -636,8 +626,7 @@ export const SOCIAL_VIGNETTES: Readonly<
       'Tessel opens a small weather aperture and marks a separate route home. You agree his patrol commitment never closes that route.',
     invite:
       'He suggests an evening on the skyport roof and asks you to understand that he may someday leave.',
-    date:
-      'Beneath the upward-falling rain beyond the aperture, Tessel asks whether you can date without promising either world forever. You both agree.',
+    date: 'Beneath the upward-falling rain beyond the aperture, Tessel asks whether you can date without promising either world forever. You both agree.',
     release:
       'Tessel folds the shared weather chart, thanks you for the time, and keeps his passage home open.',
     partnerFinale:
@@ -652,8 +641,7 @@ export const SOCIAL_VIGNETTES: Readonly<
       'They offer a spare microphone with a mute switch; either person can refuse to broadcast or patrol.',
     invite:
       'Jo queues an unbroadcast song for a future evening together, and asks whether you would like to hear it as a date.',
-    date:
-      "On a later night, the studio stays off air while you both agree to begin dating. The editorial desk remains Jo's own.",
+    date: "On a later night, the studio stays off air while you both agree to begin dating. The editorial desk remains Jo's own.",
     release:
       'Jo switches off the shared channel and asks what you want to keep private. Their independent reporting continues.',
     partnerFinale:
@@ -668,8 +656,7 @@ export const SOCIAL_VIGNETTES: Readonly<
       'Lark divides the medical kit into two bags and agrees that neither of you will abandon a patient for applause.',
     invite:
       'He offers breakfast after his next shift, if the city is quiet enough and you both still want to go.',
-    date:
-      'Over a late breakfast, Lark checks that you have eaten and asks whether you both want a relationship outside the hospital. You agree.',
+    date: 'Over a late breakfast, Lark checks that you have eaten and asks whether you both want a relationship outside the hospital. You agree.',
     release:
       'Lark returns the spare kit, asks whether you need anything practical, and goes back to his own shift.',
     partnerFinale:
@@ -829,7 +816,7 @@ export function socialChoices(
       label: 'Ask to become field partners',
       text:
         vignette?.partner ??
-        (profile.duty + ' They agree to a field partnership they can later end.'),
+        profile.duty + ' They agree to a field partnership they can later end.',
     })
   if (
     current.trust >= 3 &&
@@ -843,8 +830,8 @@ export function socialChoices(
       label: 'Negotiate a sidekick arrangement',
       text:
         vignette?.sidekick ??
-        (profile.duty +
-          ' Neither person gives up the right to refuse a dangerous mission.'),
+        profile.duty +
+          ' Neither person gives up the right to refuse a dangerous mission.',
     })
   const chemistry = compatibilityFor(id, opts)
   const boundaryOkay = chemistry.chemistry !== 'closed'
@@ -879,8 +866,8 @@ export function socialChoices(
       label: 'Go on a date and ask for mutual commitment',
       text:
         vignette?.date ??
-        (profile.privateMoment +
-          ' After a second conversation on a different day, you both freely agree to begin a relationship.'),
+        profile.privateMoment +
+          ' After a second conversation on a different day, you both freely agree to begin a relationship.',
     })
   if (
     state.partner === id ||

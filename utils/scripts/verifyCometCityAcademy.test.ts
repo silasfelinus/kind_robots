@@ -3897,7 +3897,9 @@ assert.equal(Object.keys(RETURN_VISITS).length, CITY_SITES.length)
         finishAcademy(
           { ...run, day: 30, phase: 'finale' },
           'protect',
-        ).scene.includes(`${names[person.id]} ${SOCIAL_VIGNETTES[person.id]?.romanceFinale}`),
+        ).scene.includes(
+          `${names[person.id]} ${SOCIAL_VIGNETTES[person.id]?.romanceFinale}`,
+        ),
       )
     } else {
       assert.equal(run.relationships?.romance, undefined)
@@ -4240,12 +4242,29 @@ for (const profile of SOCIAL_CAST) {
     days: [],
   }
   const choices = socialChoices(state, profile.id, 10, { onRoster: true })
-  assert.equal(choices.find((choice) => choice.id === 'partner')?.text, vignette.partner)
-  assert.equal(choices.find((choice) => choice.id === 'sidekick')?.text, vignette.sidekick)
+  assert.equal(
+    choices.find((choice) => choice.id === 'partner')?.text,
+    vignette.partner,
+  )
+  assert.equal(
+    choices.find((choice) => choice.id === 'sidekick')?.text,
+    vignette.sidekick,
+  )
   if (profile.romanceable) {
-    assert.ok(choices.find((choice) => choice.id === 'invite')?.text.startsWith(vignette.invite!))
-    const invited = applySocialChoice(state, profile.id, 10, 'invite', { onRoster: true })!
+    assert.ok(
+      choices
+        .find((choice) => choice.id === 'invite')
+        ?.text.startsWith(vignette.invite!),
+    )
+    const invited = applySocialChoice(state, profile.id, 10, 'invite', {
+      onRoster: true,
+    })!
     assert.ok(!socialChoices(invited, profile.id, 10).length)
-    assert.equal(socialChoices(invited, profile.id, 12).find((choice) => choice.id === 'date')?.text, vignette.date)
+    assert.equal(
+      socialChoices(invited, profile.id, 12).find(
+        (choice) => choice.id === 'date',
+      )?.text,
+      vignette.date,
+    )
   }
 }

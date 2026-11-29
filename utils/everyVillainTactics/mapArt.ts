@@ -85,6 +85,16 @@ export const PAINTED_EVT_MAP_ART: Readonly<Record<string, number>> = {
   'thought-that-wasnt-yours': 265023,
   'prophecy-auction': 265015,
   'rumor-after-midnight': 265023,
+  // Existing painted venue plates for internal lair construction only.
+  // Dedicated lair receipts are requested separately; these are not originals.
+  'lair-accident-fire': 265018,
+  'lair-accident-air': 265024,
+  'lair-accident-earth': 265019,
+  'lair-accident-water': 265018,
+  'lair-accident-discipline': 265022,
+  'lair-accident-genius': 265017,
+  'lair-accident-birthright': 265014,
+  'lair-accident-social': 265023,
   ...verifiedArenaImageIds,
 }
 

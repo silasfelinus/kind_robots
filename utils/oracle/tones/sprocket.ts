@@ -3,7 +3,7 @@
 // Sprocket, the Stand-up Oracle: one of the three Kind Tarot reader tones (kind-tarot t-019).
 // Pre-authored static text, generated from the tone writers' JSON and checked
 // by validateOracle. Minor-arcana meanings and questions are this reader's own
-// (cardText); major-arcana questions fall back to the Kind Oracle prompts.
+// (cardText), as are the major-arcana questions.
 
 import type { OracleReaderTone } from '../readers'
 
@@ -1424,6 +1424,83 @@ export const SPROCKET_TONE: OracleReaderTone = {
       },
     },
     cardText: {
+      'the-newly-woken': {
+        prompt: 'What would you start right now if nobody were grading it?',
+      },
+      'the-tinkerer': {
+        prompt: 'What could you build from the junk drawer of your life?',
+      },
+      'the-quiet-archivist': {
+        prompt: 'What does your inner librarian keep shushing you about?',
+      },
+      'the-gardener': {
+        prompt:
+          'What in your life needs watering more than your houseplants do?',
+      },
+      'the-lighthouse-keeper': {
+        prompt: 'What routine would keep you from bumping into the same rocks?',
+      },
+      'the-storyteller': {
+        prompt:
+          'Whose advice keeps replaying in your head like a catchy jingle?',
+      },
+      'the-two-bots': {
+        prompt:
+          'Which choice would your heart pick if your brain left the room?',
+      },
+      'the-wayfarer': {
+        prompt: 'Where would you drive if you finally got the steering wheel?',
+      },
+      'the-gentle-giant': {
+        prompt:
+          'Where could a little extra kindness win the whole wrestling match?',
+      },
+      'the-lantern-bearer': {
+        prompt:
+          'What do you notice when you finally stop speed-walking through life?',
+      },
+      'the-wheel': {
+        prompt:
+          'What change is rolling toward you, and are you wearing good shoes?',
+      },
+      'the-fair-scale': {
+        prompt: 'What would the fairest referee in the world say about this?',
+      },
+      'the-upside-down-bot': {
+        prompt:
+          'What looks totally different once you hang upside down for a minute?',
+      },
+      'the-shedding': {
+        prompt:
+          'What are you still carrying that belongs in the thank-you-goodbye pile?',
+      },
+      'the-mender': {
+        prompt: 'What two things in your life need a better recipe ratio?',
+      },
+      'the-tangle': {
+        prompt: 'Which habit has you wrapped up like holiday lights in a box?',
+      },
+      'the-short-circuit': {
+        prompt: 'What wobbly tower is ready for a sturdier blueprint?',
+      },
+      'the-night-sky-bot': {
+        prompt: 'What tiny bright thing keeps you hopeful on the cloudy days?',
+      },
+      'the-moon-pool': {
+        prompt:
+          'What is your gut trying to tell you with all those weird dreams?',
+      },
+      'the-sunrise-engine': {
+        prompt:
+          'What makes you grin like a robot who just found free charging?',
+      },
+      'the-reboot': {
+        prompt:
+          'What is calling you to update to the next version of yourself?',
+      },
+      'the-whole-world': {
+        prompt: 'What finished journey deserves a victory lap and a snack?',
+      },
       'ace-of-breezes': {
         upright:
           'A fresh idea has just blown in through your mental window, and it smells like clear thinking. Catch it with both hands, write it down somewhere safe, and let it grow. Speak it clearly when ready.',

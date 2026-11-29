@@ -8,6 +8,7 @@ import {
 } from '../everyVillainTactics/privateDrafts'
 import { exportStage } from '../everyVillainTactics/stageShare'
 import {
+  ACCIDENT_LAIR_PRESETS,
   STAGE_PRESETS,
   clonePreset,
   paintStage,
@@ -32,6 +33,7 @@ import {
   walkScene,
 } from '../everyVillainTactics/sceneGraph'
 
+assert.equal(STAGE_PRESETS.length, 77)
 assert.equal(
   STAGE_PRESETS.filter((stage) => !stage.id.startsWith('lair-')).length,
   61,
@@ -58,6 +60,28 @@ for (const stage of magicLairs) {
   )
   endTurn(battle)
   assert.ok(battle.turn >= 1)
+}
+assert.equal(ACCIDENT_LAIR_PRESETS.length, 8)
+assert.equal(
+  new Set(ACCIDENT_LAIR_PRESETS.map((stage) => JSON.stringify(stage.map))).size,
+  8,
+)
+for (const stage of ACCIDENT_LAIR_PRESETS) {
+  assert.deepEqual(stageProblems(stage), [], stage.id)
+  assert.equal(clonePreset(stage.id).title, stage.title)
+  assert.equal(stage.victory?.kind, 'hold-zone')
+  assert.ok(stage.activeHazards?.some((hazard) => hazard.kind === 'collapse'))
+  assert.ok(stage.secrets.length)
+  const battle = trainingState(41, stage, { lead: 'magic-fire' })
+  assert.equal(battle.stageId, stage.id)
+  assert.ok(battle.units.some((unit) => unit.henchmanType))
+  const script = stage.script!
+  latchScenes(battle, script, stage)
+  const opening = pendingScriptScene(battle, script)!
+  assert.ok(finishScene(battle, opening, [], 'hero'))
+  endTurn(battle)
+  assert.ok(battle.turn >= 1)
+  assert.ok(battle.field)
 }
 assert.ok(STAGE_PRESETS.some((stage) => stage.id === 'hydrant-blue'))
 assert.ok(

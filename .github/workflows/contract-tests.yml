@@ -1544,6 +1544,9 @@ jobs:
       - name: Monstrique Chapters Five and Six paintings, cast, plates and crypt panel
         run: npx tsx utils/scripts/verifyMonstriqueLateChapterArt.test.ts
 
+      - name: Monstrique art fixes, retouch sources and Norb's right-eye lens
+        run: npx tsx utils/scripts/verifyMonstriqueArtFixes.test.ts
+
       - name: Front door link previews, sign-in titles and hub routes
         run: |
           npx tsx utils/scripts/verifyGameLinkPreview.test.ts

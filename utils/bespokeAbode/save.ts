@@ -6,9 +6,17 @@ import {
   type AbodeSurfaceKey,
   type AbodeThemeKey,
 } from './catalog'
-import { canPlace, footprintFor, type Facing } from './iso'
+import type { Facing } from './iso'
+import { fitsInRoom } from './placement'
+import {
+  emptyProgress,
+  emptyStats,
+  refreshQuests,
+  type AbodeProgress,
+  type QuestProgress,
+} from './progress'
 
-export const ABODE_SAVE_VERSION = 1
+export const ABODE_SAVE_VERSION = 2
 export const ABODE_SLOT_COUNT = 3
 export const ABODE_MAX_ITEMS = 300
 export const ABODE_MAX_BYTES = 262_144
@@ -16,10 +24,14 @@ export const ABODE_GAME_SLUG = 'bespoke-abode'
 
 export type AbodeLighting = 'day' | 'dusk' | 'night'
 
+export type AbodeDyeModeValue = 'solid' | 'metal' | 'neon' | 'ombre' | 'rainbow'
+
 export interface AbodeDye {
   hue: number
   sat: number
   light: number
+  mode?: AbodeDyeModeValue
+  hue2?: number
 }
 
 export interface AbodePlaced {
@@ -48,20 +60,26 @@ export interface AbodeRoom {
   items: AbodePlaced[]
 }
 
-export interface AbodeSlot {
+export interface AbodeHome {
   id: string
   name: string
   savedAt: string
-  room: AbodeRoom
+  rooms: AbodeRoom[]
+  activeRoom: number
   starter: string[]
 }
+
+export type AbodeSlot = AbodeHome
 
 export interface AbodeSave {
   version: number
   updatedAt: string
   activeSlot: number | null
-  slots: (AbodeSlot | null)[]
+  slots: (AbodeHome | null)[]
+  progress: AbodeProgress
 }
+
+export const ABODE_MAX_ROOMS = 4
 
 export const STARTER_STEPS = [
   { key: 'place', title: 'Place your first piece' },
@@ -127,6 +145,19 @@ export function emptySave(): AbodeSave {
     updatedAt: new Date(0).toISOString(),
     activeSlot: null,
     slots: Array.from({ length: ABODE_SLOT_COUNT }, () => null),
+    progress: emptyProgress(),
+  }
+}
+
+export function newHome(theme: AbodeThemeKey, name?: string): AbodeHome {
+  const room = emptyRoom(theme, 8)
+  return {
+    id: newUid(),
+    name: name ?? room.name,
+    savedAt: new Date().toISOString(),
+    rooms: [room],
+    activeRoom: 0,
+    starter: [],
   }
 }
 
@@ -142,13 +173,26 @@ function parseFinish(value: unknown, fallback: AbodeFinish): AbodeFinish {
   return { surface, paint }
 }
 
+const DYE_MODES: AbodeDyeModeValue[] = [
+  'solid',
+  'metal',
+  'neon',
+  'ombre',
+  'rainbow',
+]
+
 function parseDye(value: unknown): AbodeDye | null {
   if (!isRecord(value)) return null
-  return {
+  const dye: AbodeDye = {
     hue: clampNumber(value.hue, 0, 360, 0),
     sat: clampNumber(value.sat, 0, 2, 1),
     light: clampNumber(value.light, -0.5, 0.5, 0),
   }
+  if (DYE_MODES.includes(value.mode as AbodeDyeModeValue))
+    dye.mode = value.mode as AbodeDyeModeValue
+  if (typeof value.hue2 === 'number')
+    dye.hue2 = clampNumber(value.hue2, 0, 360, 0)
+  return dye
 }
 
 export function parseRoom(value: unknown): AbodeRoom | null {
@@ -185,18 +229,12 @@ export function parseRoom(value: unknown): AbodeRoom | null {
       typeof entry.item === 'string' ? ABODE_ITEM_MAP[entry.item] : undefined
     if (!catalog) continue
     const facing: Facing = entry.facing === 1 ? 1 : 0
-    const [w, d] = footprintFor(catalog.footprint, facing)
-    const x = Math.round(clampNumber(entry.x, 0, width - w, -1))
-    const y = Math.round(clampNumber(entry.y, 0, depth - d, -1))
+    const x = Math.round(clampNumber(entry.x, 0, Math.max(width, depth), -1))
+    const y = Math.round(clampNumber(entry.y, 0, Math.max(width, depth), -1))
     if (x < 0 || y < 0) continue
-    const others = room.items.map((other) => {
-      const otherCatalog = ABODE_ITEM_MAP[other.item]!
-      const [ow, od] = footprintFor(otherCatalog.footprint, other.facing)
-      return { x: other.x, y: other.y, w: ow, d: od }
-    })
-    if (!canPlace({ x, y, w, d }, others, width, depth)) continue
     let uid = cleanText(entry.uid, '', 16)
     if (!uid || seen.has(uid)) uid = newUid()
+    if (!fitsInRoom(room, { uid, item: catalog.key, x, y, facing })) continue
     seen.add(uid)
     room.items.push({
       uid,
@@ -211,38 +249,112 @@ export function parseRoom(value: unknown): AbodeRoom | null {
   return room
 }
 
-export function parseSlot(value: unknown): AbodeSlot | null {
-  if (!isRecord(value)) return null
-  const room = parseRoom(value.room)
-  if (!room) return null
-  const savedAt =
-    typeof value.savedAt === 'string' &&
-    !Number.isNaN(Date.parse(value.savedAt))
-      ? new Date(value.savedAt).toISOString()
-      : new Date(0).toISOString()
-  const starter = Array.isArray(value.starter)
+const cleanStarter = (value: unknown) =>
+  Array.isArray(value)
     ? [
         ...new Set(
-          value.starter.filter((key): key is string =>
+          value.filter((key): key is string =>
             STEP_KEYS.includes(key as string),
           ),
         ),
       ]
     : []
+
+const cleanDate = (value: unknown) =>
+  typeof value === 'string' && !Number.isNaN(Date.parse(value))
+    ? new Date(value).toISOString()
+    : new Date(0).toISOString()
+
+export function parseHome(value: unknown): AbodeHome | null {
+  if (!isRecord(value)) return null
+  const rawRooms = Array.isArray(value.rooms)
+    ? value.rooms
+    : value.room
+      ? [value.room]
+      : []
+  const rooms = rawRooms
+    .slice(0, ABODE_MAX_ROOMS)
+    .map(parseRoom)
+    .filter((room): room is AbodeRoom => !!room)
+  if (!rooms.length) return null
+  const activeRoom =
+    typeof value.activeRoom === 'number' &&
+    Number.isInteger(value.activeRoom) &&
+    value.activeRoom >= 0 &&
+    value.activeRoom < rooms.length
+      ? value.activeRoom
+      : 0
   return {
     id: cleanText(value.id, newUid(), 16),
-    name: cleanText(value.name, room.name),
-    savedAt,
-    room,
-    starter,
+    name: cleanText(value.name, rooms[0]!.name),
+    savedAt: cleanDate(value.savedAt),
+    rooms,
+    activeRoom,
+    starter: cleanStarter(value.starter),
   }
+}
+
+export const parseSlot = parseHome
+
+const stringList = (value: unknown, max: number, allowed?: string[]) =>
+  Array.isArray(value)
+    ? [
+        ...new Set(
+          value.filter(
+            (entry): entry is string =>
+              typeof entry === 'string' &&
+              entry.length <= 64 &&
+              (!allowed || allowed.includes(entry)),
+          ),
+        ),
+      ].slice(0, max)
+    : []
+
+function parseQuests(value: unknown): QuestProgress[] {
+  if (!Array.isArray(value)) return []
+  return value
+    .filter(isRecord)
+    .slice(0, 6)
+    .map((entry) => ({
+      id: cleanText(entry.id, '', 48),
+      progress: Math.round(clampNumber(entry.progress, 0, 10000, 0)),
+      claimed: entry.claimed === true,
+    }))
+    .filter((entry) => entry.id)
+}
+
+export function parseProgress(value: unknown): AbodeProgress {
+  const base = emptyProgress()
+  if (!isRecord(value)) return base
+  const stats = emptyStats()
+  if (isRecord(value.stats))
+    for (const key of Object.keys(stats) as (keyof typeof stats)[])
+      stats[key] = Math.round(clampNumber(value.stats[key], 0, 1e7, 0))
+  const progress: AbodeProgress = {
+    coins: Math.round(clampNumber(value.coins, 0, 1e7, base.coins)),
+    earned: Math.round(clampNumber(value.earned, 0, 1e8, base.earned)),
+    stats,
+    styles: stringList(value.styles, 6, THEME_KEYS) as AbodeThemeKey[],
+    used: stringList(value.used, 2000),
+    favourites: stringList(value.favourites, 500),
+    unlocks: stringList(value.unlocks, 50),
+    awarded: stringList(value.awarded, 100),
+    day: typeof value.day === 'string' ? value.day.slice(0, 12) : base.day,
+    daily: parseQuests(value.daily),
+    week: typeof value.week === 'string' ? value.week.slice(0, 12) : base.week,
+    weekly: parseQuests(value.weekly),
+  }
+  if (!progress.daily.length) progress.day = ''
+  if (!progress.weekly.length) progress.week = ''
+  refreshQuests(progress)
+  return progress
 }
 
 export function parseAbodeSave(value: unknown): AbodeSave | null {
   if (!isRecord(value)) return null
-  if (value.version !== ABODE_SAVE_VERSION) return null
+  if (value.version !== ABODE_SAVE_VERSION && value.version !== 1) return null
   const slots = Array.from({ length: ABODE_SLOT_COUNT }, (_, index) =>
-    Array.isArray(value.slots) ? parseSlot(value.slots[index]) : null,
+    Array.isArray(value.slots) ? parseHome(value.slots[index]) : null,
   )
   const active =
     typeof value.activeSlot === 'number' &&
@@ -250,12 +362,13 @@ export function parseAbodeSave(value: unknown): AbodeSave | null {
     slots[value.activeSlot]
       ? value.activeSlot
       : null
-  const updatedAt =
-    typeof value.updatedAt === 'string' &&
-    !Number.isNaN(Date.parse(value.updatedAt))
-      ? new Date(value.updatedAt).toISOString()
-      : new Date(0).toISOString()
-  return { version: ABODE_SAVE_VERSION, updatedAt, activeSlot: active, slots }
+  return {
+    version: ABODE_SAVE_VERSION,
+    updatedAt: cleanDate(value.updatedAt),
+    activeSlot: active,
+    slots,
+    progress: parseProgress(value.progress),
+  }
 }
 
 export function serializedSize(save: AbodeSave): number {

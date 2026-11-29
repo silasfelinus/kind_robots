@@ -141,23 +141,30 @@ export const useChannelContentStore = defineStore('channelContentStore', () => {
     return permissionFiltered
       .map((channel) => ({
         ...channel,
-        tabs: channel.tabs.filter((tab) => {
-          if (channel.channelKey === 'home' && tab.tabKey === 'registration') {
-            return !userStore.isLoggedIn
-          }
+        tabs: channel.tabs
+          .filter((tab) => {
+            if (
+              channel.channelKey === 'home' &&
+              tab.tabKey === 'registration'
+            ) {
+              return !userStore.isLoggedIn
+            }
 
-          if (
-            channel.channelKey === 'projects' &&
-            (tab.tabKey === 'stylist' || tab.tabKey === 'k8-wildlife')
-          ) {
-            return isSuperkate
-          }
+            if (
+              channel.channelKey === 'projects' &&
+              (tab.tabKey === 'stylist' ||
+                tab.tabKey === 'k8-wildlife' ||
+                tab.tabKey === 'abode-desk')
+            ) {
+              return isSuperkate
+            }
 
-          return true
-        }).map((tab) => ({
-          ...tab,
-          image: curatedNavigationImage(tab, publicHeroSelections.value),
-        })),
+            return true
+          })
+          .map((tab) => ({
+            ...tab,
+            image: curatedNavigationImage(tab, publicHeroSelections.value),
+          })),
       }))
       .filter((channel) => channel.tabs.length > 0)
   })

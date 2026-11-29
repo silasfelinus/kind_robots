@@ -1,14 +1,17 @@
+import {
+  CATALOG_MANIFEST_ITEMS,
+  CATALOG_MANIFEST_SURFACES,
+} from './catalogManifest'
+
 export type AbodeThemeKey =
   'haunted' | 'villain' | 'opulent' | 'kawaii' | 'conventional' | 'treehouse'
 
-export type AbodeSurfaceKey =
-  | 'goth-damask'
-  | 'villain-steel'
-  | 'opulent-marble'
-  | 'kawaii-stars'
-  | 'oak-planks'
-  | 'treehouse-bark'
-  | 'paint'
+export type AbodeSurfaceKey = string
+
+export type AbodeMount = 'floor' | 'surface' | 'wall' | 'rug'
+
+export type AbodeCategory =
+  'seating' | 'tables' | 'storage' | 'beds' | 'lighting' | 'plants' | 'decor'
 
 export interface AbodeSurfaceFinish {
   surface: AbodeSurfaceKey
@@ -33,13 +36,15 @@ export interface AbodeItem {
   key: string
   title: string
   theme: AbodeThemeKey
-  category: 'seating' | 'tables' | 'storage' | 'lighting' | 'decor'
+  category: AbodeCategory
+  mount: AbodeMount
   src: string
   artImageId: number
   footprint: [number, number]
   fit: number
   symmetric: boolean
   glows?: boolean
+  surface: number
 }
 
 export interface AbodeSurface {
@@ -47,6 +52,8 @@ export interface AbodeSurface {
   title: string
   src: string | null
   artImageId: number | null
+  theme?: AbodeThemeKey
+  part?: 'wall' | 'floor'
 }
 
 export const ABODE_SURFACES: AbodeSurface[] = [
@@ -86,6 +93,7 @@ export const ABODE_SURFACES: AbodeSurface[] = [
     src: '/bespoke-abode/surfaces/treehouse-bark.webp',
     artImageId: 281950,
   },
+  ...CATALOG_MANIFEST_SURFACES,
   { key: 'paint', title: 'Painted', src: null, artImageId: null },
 ]
 
@@ -228,20 +236,23 @@ const item = (
   fit: number,
   symmetric = false,
   glows = false,
+  surface = 0,
 ): AbodeItem => ({
   key,
   title,
   theme,
   category,
+  mount: 'floor',
   src: `/bespoke-abode/items/${key}.webp`,
   artImageId,
   footprint,
   fit,
   symmetric,
   glows,
+  surface,
 })
 
-export const ABODE_ITEMS: AbodeItem[] = [
+const PILOT_ITEMS: AbodeItem[] = [
   item(
     'goth-coffin-bookcase',
     'Coffin Bookcase',
@@ -360,6 +371,20 @@ export const ABODE_ITEMS: AbodeItem[] = [
   ),
 ]
 
+const PILOT_SURFACES: Record<string, number> = {
+  'conventional-round-dining-table': 0.5,
+}
+
+export const ABODE_ITEMS: AbodeItem[] = [
+  ...PILOT_ITEMS.map((entry) => ({
+    ...entry,
+    surface: PILOT_SURFACES[entry.key] ?? entry.surface,
+  })),
+  ...CATALOG_MANIFEST_ITEMS.filter(
+    (entry) => !PILOT_ITEMS.some((pilot) => pilot.key === entry.key),
+  ),
+]
+
 export const ABODE_ITEM_MAP: Record<string, AbodeItem> = Object.fromEntries(
   ABODE_ITEMS.map((entry) => [entry.key, entry]),
 )
@@ -371,27 +396,67 @@ export const ABODE_THEME_MAP: Record<AbodeThemeKey, AbodeTheme> =
   >
 
 export const ABODE_SURFACE_MAP: Record<AbodeSurfaceKey, AbodeSurface> =
-  Object.fromEntries(
-    ABODE_SURFACES.map((surface) => [surface.key, surface]),
-  ) as Record<AbodeSurfaceKey, AbodeSurface>
+  Object.fromEntries(ABODE_SURFACES.map((surface) => [surface.key, surface]))
 
-export const ABODE_DYES: {
+export type AbodeDyeMode = 'solid' | 'metal' | 'neon' | 'ombre' | 'rainbow'
+
+export type AbodeDyePack = 'basic' | 'metal' | 'neon' | 'gradient'
+
+export interface AbodeDyeDef {
   key: string
   title: string
   hue: number
   sat: number
   light: number
+  mode: AbodeDyeMode
+  hue2?: number
+  pack: AbodeDyePack
+}
+
+const dye = (
+  key: string,
+  title: string,
+  hue: number,
+  sat: number,
+  light: number,
+  pack: AbodeDyePack = 'basic',
+  mode: AbodeDyeMode = 'solid',
+  hue2?: number,
+): AbodeDyeDef => ({ key, title, hue, sat, light, mode, hue2, pack })
+
+export const ABODE_DYES: AbodeDyeDef[] = [
+  dye('original', 'Original', 0, 1, 0),
+  dye('rose', 'Rose', 330, 1.2, 0.02),
+  dye('tangerine', 'Tangerine', 25, 1.35, 0.02),
+  dye('lemon', 'Lemon', 55, 1.25, 0.06),
+  dye('mint', 'Mint', 150, 1.1, 0.06),
+  dye('teal', 'Teal', 180, 1.25, -0.02),
+  dye('sky', 'Sky', 205, 1.2, 0.04),
+  dye('violet', 'Violet', 275, 1.25, -0.02),
+  dye('ink', 'Midnight', 230, 0.6, -0.28),
+  dye('pearl', 'Pearl', 0, 0.15, 0.18),
+  dye('gold', 'Gold', 45, 1.1, 0.04, 'metal', 'metal'),
+  dye('silver', 'Silver', 210, 0.12, 0.1, 'metal', 'metal'),
+  dye('copper', 'Copper', 20, 0.9, -0.02, 'metal', 'metal'),
+  dye('rose-gold', 'Rose Gold', 350, 0.6, 0.08, 'metal', 'metal'),
+  dye('neon-pink', 'Neon Pink', 320, 2, 0.04, 'neon', 'neon'),
+  dye('neon-lime', 'Neon Lime', 95, 2, 0.04, 'neon', 'neon'),
+  dye('neon-cyan', 'Neon Cyan', 185, 2, 0.02, 'neon', 'neon'),
+  dye('ombre-dusk', 'Dusk Ombre', 270, 1.2, 0, 'gradient', 'ombre', 20),
+  dye('ombre-sea', 'Sea Ombre', 200, 1.2, 0.02, 'gradient', 'ombre', 150),
+  dye('sunset', 'Sunset', 340, 1.3, 0.02, 'gradient', 'ombre', 45),
+  dye('rainbow', 'Rainbow', 0, 1.35, 0.04, 'gradient', 'rainbow'),
+]
+
+export const ABODE_DYE_PACKS: {
+  key: AbodeDyePack
+  title: string
+  price: number
 }[] = [
-  { key: 'original', title: 'Original', hue: 0, sat: 1, light: 0 },
-  { key: 'rose', title: 'Rose', hue: 330, sat: 1.2, light: 0.02 },
-  { key: 'tangerine', title: 'Tangerine', hue: 25, sat: 1.35, light: 0.02 },
-  { key: 'lemon', title: 'Lemon', hue: 55, sat: 1.25, light: 0.06 },
-  { key: 'mint', title: 'Mint', hue: 150, sat: 1.1, light: 0.06 },
-  { key: 'teal', title: 'Teal', hue: 180, sat: 1.25, light: -0.02 },
-  { key: 'sky', title: 'Sky', hue: 205, sat: 1.2, light: 0.04 },
-  { key: 'violet', title: 'Violet', hue: 275, sat: 1.25, light: -0.02 },
-  { key: 'ink', title: 'Midnight', hue: 230, sat: 0.6, light: -0.28 },
-  { key: 'pearl', title: 'Pearl', hue: 0, sat: 0.15, light: 0.18 },
+  { key: 'basic', title: 'Everyday Dyes', price: 0 },
+  { key: 'metal', title: 'Metallic Dyes', price: 150 },
+  { key: 'neon', title: 'Neon Dyes', price: 120 },
+  { key: 'gradient', title: 'Ombre & Rainbow Dyes', price: 250 },
 ]
 
 export const ABODE_ROOM_SIZES = [6, 7, 8, 9, 10] as const

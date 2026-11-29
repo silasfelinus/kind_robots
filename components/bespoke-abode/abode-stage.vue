@@ -2,7 +2,10 @@
   <div
     ref="host"
     class="abode-stage"
-    :class="{ 'is-interactive': interactive, 'is-placing': !!abode.placing }"
+    :class="{
+      'is-interactive': interactive && !abode.photoMode,
+      'is-placing': interactive && !!abode.placing,
+    }"
     data-testid="abode-stage"
   >
     <canvas
@@ -18,11 +21,13 @@
       @pointercancel="onPointerLeave"
       @contextmenu.prevent
     />
+    <div v-if="flash" class="photo-flash" />
   </div>
 </template>
 
 <script setup lang="ts">
 import { useBespokeAbodeStore } from '@/stores/bespokeAbodeStore'
+import { ABODE_ITEM_MAP } from '~/utils/bespokeAbode/catalog'
 import type { AbodeRoom } from '~/utils/bespokeAbode/save'
 import {
   drawRoom,
@@ -31,6 +36,7 @@ import {
   preloadAbodeArt,
   screenToWorld,
   tileAt,
+  wallAt,
   type AbodeGhost,
   type AbodeView,
 } from '~/utils/bespokeAbode/render'
@@ -40,7 +46,8 @@ const props = defineProps<{ room: AbodeRoom; interactive?: boolean }>()
 const abode = useBespokeAbodeStore()
 const host = ref<HTMLDivElement | null>(null)
 const canvas = ref<HTMLCanvasElement | null>(null)
-const hoverTile = ref<{ x: number; y: number } | null>(null)
+const pointer = ref<{ x: number; y: number } | null>(null)
+const flash = ref(false)
 const drag = ref<{
   uid: string
   item: string
@@ -58,6 +65,8 @@ let observer: ResizeObserver | null = null
 let cssWidth = 0
 let cssHeight = 0
 
+const mountOf = (item: string) => ABODE_ITEM_MAP[item]?.mount ?? 'floor'
+
 function resize() {
   const el = host.value
   const cv = canvas.value
@@ -72,52 +81,82 @@ function resize() {
   cv.style.height = cssHeight + 'px'
 }
 
+function ghostFor(
+  item: string,
+  facing: 0 | 1,
+  ignore: string | null,
+  offsetX = 0,
+  offsetY = 0,
+): AbodeGhost | null {
+  const at = pointer.value
+  if (!at) return null
+  if (mountOf(item) === 'wall') {
+    const wall = wallAt(view, props.room, at.x, at.y)
+    if (!wall) return null
+    const origin = abode.wallOrigin(item, wall.along, wall.level, wall.facing)
+    return {
+      item,
+      x: origin.x,
+      y: origin.y,
+      facing: wall.facing,
+      valid: abode.fits(item, origin.x, origin.y, wall.facing, ignore),
+    }
+  }
+  const tile = tileAt(view, props.room, at.x, at.y)
+  if (!tile) return null
+  const origin = abode.ghostOrigin(
+    item,
+    tile.x - offsetX,
+    tile.y - offsetY,
+    facing,
+  )
+  return {
+    item,
+    x: origin.x,
+    y: origin.y,
+    facing,
+    valid: abode.fits(item, origin.x, origin.y, facing, ignore),
+  }
+}
+
 const ghost = computed<AbodeGhost | null>(() => {
-  if (!props.interactive) return null
-  if (drag.value?.moved && hoverTile.value) {
-    const origin = abode.ghostOrigin(
+  if (!props.interactive || abode.photoMode) return null
+  if (drag.value?.moved)
+    return ghostFor(
       drag.value.item,
-      hoverTile.value.x - drag.value.offsetX,
-      hoverTile.value.y - drag.value.offsetY,
       drag.value.facing,
+      drag.value.uid,
+      drag.value.offsetX,
+      drag.value.offsetY,
     )
-    return {
-      item: drag.value.item,
-      x: origin.x,
-      y: origin.y,
-      facing: drag.value.facing,
-      valid: abode.fits(
-        drag.value.item,
-        origin.x,
-        origin.y,
-        drag.value.facing,
-        drag.value.uid,
-      ),
-    }
-  }
-  if (abode.placing && hoverTile.value) {
-    const origin = abode.ghostOrigin(
-      abode.placing,
-      hoverTile.value.x,
-      hoverTile.value.y,
-      abode.placingFacing,
-    )
-    return {
-      item: abode.placing,
-      x: origin.x,
-      y: origin.y,
-      facing: abode.placingFacing,
-      valid: abode.fits(
-        abode.placing,
-        origin.x,
-        origin.y,
-        abode.placingFacing,
-        null,
-      ),
-    }
-  }
+  if (abode.placing) return ghostFor(abode.placing, abode.placingFacing, null)
   return null
 })
+
+function render(ctx: CanvasRenderingContext2D, time: number, clean = false) {
+  const draggingUid = drag.value?.moved ? drag.value.uid : null
+  const room = draggingUid
+    ? {
+        ...props.room,
+        items: props.room.items.filter((item) => item.uid !== draggingUid),
+      }
+    : props.room
+  drawRoom(ctx, view, {
+    room,
+    selected: props.interactive && !clean ? abode.selectedUid : null,
+    ghost: clean ? null : ghost.value,
+    hoverTile: null,
+    showGrid:
+      props.interactive &&
+      !clean &&
+      abode.settings.showGrid &&
+      !abode.photoMode,
+    time: abode.settings.reducedMotion ? 0 : time,
+    reducedMotion: abode.settings.reducedMotion,
+    dragging: clean ? null : draggingUid,
+    colorSafe: abode.settings.colorSafe,
+  })
+}
 
 function draw(time: number) {
   const cv = canvas.value
@@ -128,27 +167,49 @@ function draw(time: number) {
     ctx.clearRect(0, 0, cssWidth, cssHeight)
     const padding = props.interactive ? 0.04 : 0.06
     view = fitView(cssWidth, cssHeight, props.room, padding)
-    const draggingUid = drag.value?.moved ? drag.value.uid : null
-    const room = draggingUid
-      ? {
-          ...props.room,
-          items: props.room.items.filter((item) => item.uid !== draggingUid),
-        }
-      : props.room
-    drawRoom(ctx, view, {
-      room,
-      selected: props.interactive ? abode.selectedUid : null,
-      ghost: ghost.value,
-      hoverTile: hoverTile.value,
-      showGrid: props.interactive && abode.settings.showGrid,
-      time: abode.settings.reducedMotion ? 0 : time,
-      reducedMotion: abode.settings.reducedMotion,
-      dragging: draggingUid,
-      colorSafe: abode.settings.colorSafe,
-    })
+    render(ctx, time)
   }
   frameId = requestAnimationFrame(draw)
 }
+
+function capture(): string | null {
+  const cv = canvas.value
+  if (!cv) return null
+  const shot = document.createElement('canvas')
+  const width = Math.min(960, cv.width)
+  const height = Math.round((cv.height / cv.width) * width)
+  shot.width = width
+  shot.height = height
+  const ctx = shot.getContext('2d')
+  if (!ctx) return null
+  const gradient = ctx.createRadialGradient(
+    width / 2,
+    height * 0.45,
+    20,
+    width / 2,
+    height / 2,
+    width * 0.7,
+  )
+  gradient.addColorStop(0, '#3b2552')
+  gradient.addColorStop(1, '#140d1f')
+  ctx.fillStyle = gradient
+  ctx.fillRect(0, 0, width, height)
+  const k = width / cssWidth
+  ctx.setTransform(k, 0, 0, k, 0, 0)
+  render(ctx, performance.now(), true)
+  return shot.toDataURL('image/jpeg', 0.82)
+}
+
+function takePhoto() {
+  const src = capture()
+  if (!src) return null
+  flash.value = true
+  setTimeout(() => (flash.value = false), 260)
+  abode.addPhoto(src)
+  return src
+}
+
+defineExpose({ takePhoto })
 
 function local(event: PointerEvent) {
   const rect = canvas.value!.getBoundingClientRect()
@@ -156,22 +217,13 @@ function local(event: PointerEvent) {
 }
 
 function onPointerDown(event: PointerEvent) {
-  if (!props.interactive) return
+  if (!props.interactive || abode.photoMode) return
   canvas.value?.focus({ preventScroll: true })
   const point = local(event)
-  const tile = tileAt(view, props.room, point.x, point.y)
-  hoverTile.value = tile ? { x: tile.x, y: tile.y } : null
+  pointer.value = point
   if (abode.placing) {
-    if (event.pointerType !== 'mouse' && !tile) return
-    if (tile) {
-      const origin = abode.ghostOrigin(
-        abode.placing,
-        tile.x,
-        tile.y,
-        abode.placingFacing,
-      )
-      abode.placeAt(origin.x, origin.y)
-    }
+    const target = ghostFor(abode.placing, abode.placingFacing, null)
+    if (target) abode.placeAt(target.x, target.y, target.facing)
     return
   }
   const world = screenToWorld(view, point.x, point.y)
@@ -179,13 +231,15 @@ function onPointerDown(event: PointerEvent) {
   abode.select(uid)
   if (!uid) return
   const placed = props.room.items.find((item) => item.uid === uid)!
+  const tile = tileAt(view, props.room, point.x, point.y)
+  const isWall = mountOf(placed.item) === 'wall'
   canvas.value?.setPointerCapture(event.pointerId)
   drag.value = {
     uid,
     item: placed.item,
     facing: placed.facing,
-    offsetX: tile ? tile.x - placed.x : 0,
-    offsetY: tile ? tile.y - placed.y : 0,
+    offsetX: !isWall && tile ? tile.x - placed.x : 0,
+    offsetY: !isWall && tile ? tile.y - placed.y : 0,
     startX: point.x,
     startY: point.y,
     moved: false,
@@ -195,9 +249,7 @@ function onPointerDown(event: PointerEvent) {
 function onPointerMove(event: PointerEvent) {
   if (!props.interactive) return
   const point = local(event)
-  const tile = tileAt(view, props.room, point.x, point.y)
-  if (tile) hoverTile.value = { x: tile.x, y: tile.y }
-  else if (!drag.value) hoverTile.value = null
+  pointer.value = point
   if (drag.value && !drag.value.moved) {
     const distance = Math.hypot(
       point.x - drag.value.startX,
@@ -210,21 +262,16 @@ function onPointerMove(event: PointerEvent) {
 function onPointerUp(event: PointerEvent) {
   if (!props.interactive) return
   const current = drag.value
+  const target = current?.moved ? ghost.value : null
   drag.value = null
   if (canvas.value?.hasPointerCapture(event.pointerId))
     canvas.value.releasePointerCapture(event.pointerId)
-  if (!current?.moved || !hoverTile.value) return
-  const origin = abode.ghostOrigin(
-    current.item,
-    hoverTile.value.x - current.offsetX,
-    hoverTile.value.y - current.offsetY,
-    current.facing,
-  )
-  abode.moveItem(current.uid, origin.x, origin.y)
+  if (!current || !target) return
+  abode.moveItem(current.uid, target.x, target.y, target.facing)
 }
 
 function onPointerLeave() {
-  if (!drag.value) hoverTile.value = null
+  if (!drag.value) pointer.value = null
 }
 
 onMounted(() => {
@@ -259,5 +306,18 @@ onBeforeUnmount(() => {
 }
 .is-placing .abode-canvas {
   cursor: copy;
+}
+.photo-flash {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  opacity: 0.85;
+  pointer-events: none;
+  animation: abode-flash 0.26s ease-out forwards;
+}
+@keyframes abode-flash {
+  to {
+    opacity: 0;
+  }
 }
 </style>

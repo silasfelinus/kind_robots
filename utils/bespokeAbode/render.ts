@@ -4,6 +4,7 @@ import {
   ABODE_THEME_MAP,
   type AbodeItem,
 } from './catalog'
+import { supportFor } from './placement'
 import {
   TILE_H,
   TILE_W,
@@ -112,16 +113,37 @@ export function dyePixel(
   g: number,
   b: number,
   dye: AbodeDye,
+  v = 0.5,
 ): [number, number, number] {
   const [, s, l] = rgbToHsl(r / 255, g / 255, b / 255)
-  const sat = Math.min(1, Math.max(0, (0.22 + 0.62 * s) * dye.sat))
-  const light = Math.min(1, Math.max(0, l + dye.light))
-  const [nr, ng, nb] = hslToRgb(dye.hue, sat, light)
+  const mode = dye.mode ?? 'solid'
+  let hue = dye.hue
+  if (mode === 'rainbow') hue = (dye.hue + v * 300) % 360
+  if (mode === 'ombre') {
+    const end = dye.hue2 ?? dye.hue
+    const delta = ((end - dye.hue + 540) % 360) - 180
+    hue = (dye.hue + delta * v + 360) % 360
+  }
+  let sat = Math.min(1, Math.max(0, (0.22 + 0.62 * s) * dye.sat))
+  let light = l + dye.light
+  if (mode === 'metal') {
+    const sheen = Math.max(0, 1 - Math.abs(l - 0.62) * 4) * 0.22
+    light = 0.25 + l * 0.7 + dye.light + sheen
+    sat = Math.min(1, sat * 0.85)
+  }
+  if (mode === 'neon') {
+    sat = 1
+    light = 0.38 + l * 0.35 + dye.light
+  }
+  light = Math.min(1, Math.max(0, light))
+  const [nr, ng, nb] = hslToRgb(hue, sat, light)
   return [Math.round(nr * 255), Math.round(ng * 255), Math.round(nb * 255)]
 }
 
 function dyeKey(src: string, dye: AbodeDye | null): string {
-  return dye ? `${src}|${dye.hue}|${dye.sat}|${dye.light}` : src
+  return dye
+    ? `${src}|${dye.hue}|${dye.sat}|${dye.light}|${dye.mode ?? ''}|${dye.hue2 ?? ''}`
+    : src
 }
 
 function spriteFor(item: AbodeItem, dye: AbodeDye | null): Img | null {
@@ -139,9 +161,18 @@ function spriteFor(item: AbodeItem, dye: AbodeDye | null): Img | null {
   ctx.drawImage(image, 0, 0)
   const data = ctx.getImageData(0, 0, canvas.width, canvas.height)
   const px = data.data
+  const width = canvas.width
+  const height = Math.max(1, canvas.height - 1)
   for (let i = 0; i < px.length; i += 4) {
     if (px[i + 3]! < 8) continue
-    const [r, g, b] = dyePixel(px[i]!, px[i + 1]!, px[i + 2]!, dye)
+    const row = Math.floor(i / 4 / width)
+    const [r, g, b] = dyePixel(
+      px[i]!,
+      px[i + 1]!,
+      px[i + 2]!,
+      dye,
+      row / height,
+    )
     px[i] = r
     px[i + 1] = g
     px[i + 2] = b
@@ -179,19 +210,216 @@ export function placedFootprint(placed: {
   return { x: placed.x, y: placed.y, w, d }
 }
 
-function itemRect(placed: AbodePlaced) {
+const WALL_UNIT = TILE_W / 2
+
+interface SpriteGeometry {
+  kind: 'sprite'
+  item: AbodeItem
+  rect: ReturnType<typeof spriteRect>
+  flip: boolean
+}
+
+interface QuadGeometry {
+  kind: 'quad'
+  item: AbodeItem
+  origin: { x: number; y: number }
+  u: { x: number; y: number }
+  v: { x: number; y: number }
+  w: number
+  h: number
+  centre: { x: number; y: number }
+}
+
+type Geometry = SpriteGeometry | QuadGeometry
+
+function sizedSprite(
+  item: AbodeItem,
+  fp: PlacedFootprint,
+  image: HTMLImageElement,
+  scale: number,
+) {
+  const rect = spriteRect(
+    fp,
+    image.naturalWidth,
+    image.naturalHeight,
+    item.fit,
+    scale,
+  )
+  const cap = (item.mount === 'surface' ? WALL_H * 0.42 : WALL_H * 1.02) * scale
+  if (rect.h <= cap) return rect
+  const k = cap / rect.h
+  const w = rect.w * k
+  return {
+    ...rect,
+    x: rect.footX - w / 2,
+    y: rect.footY - cap,
+    w,
+    h: cap,
+  }
+}
+
+function geometryFor(room: AbodeRoom, placed: AbodePlaced): Geometry | null {
   const item = ABODE_ITEM_MAP[placed.item]
   const image = item ? images.get(item.src) : undefined
   if (!item || !ready(image)) return null
+  const aspect = image.naturalHeight / Math.max(1, image.naturalWidth)
+  if (item.mount === 'wall') {
+    const span = item.footprint[0]
+    let w = span * WALL_UNIT * 0.82 * placed.scale
+    let h = w * aspect
+    const maxH = WALL_H * 0.5 * placed.scale
+    if (h > maxH) {
+      w *= maxH / h
+      h = maxH
+    }
+    const lift = 34 + placed.y * 58
+    const a0 = placed.x * WALL_UNIT + (span * WALL_UNIT - w) / 2
+    const half = TILE_H / TILE_W
+    const origin =
+      placed.facing === 0
+        ? { x: a0, y: a0 * half - lift - h }
+        : { x: -(a0 + w), y: (a0 + w) * half - lift - h }
+    const u = placed.facing === 0 ? { x: 1, y: half } : { x: 1, y: -half }
+    const v = { x: 0, y: 1 }
+    return {
+      kind: 'quad',
+      item,
+      origin,
+      u,
+      v,
+      w,
+      h,
+      centre: {
+        x: origin.x + (u.x * w) / 2,
+        y: origin.y + (u.y * w) / 2 + h / 2,
+      },
+    }
+  }
+  if (item.mount === 'rug') {
+    const fp = placedFootprint(placed)
+    const ax = { x: TILE_W / 2, y: TILE_H / 2 }
+    const ay = { x: -TILE_W / 2, y: TILE_H / 2 }
+    const origin = isoToScreen(fp.x, fp.y)
+    const centre = isoToScreen(fp.x + fp.w / 2, fp.y + fp.d / 2)
+    return placed.facing === 0
+      ? { kind: 'quad', item, origin, u: ax, v: ay, w: fp.w, h: fp.d, centre }
+      : { kind: 'quad', item, origin, u: ay, v: ax, w: fp.d, h: fp.w, centre }
+  }
+  const fp = placedFootprint(placed)
+  const rect = sizedSprite(item, fp, image, placed.scale)
+  if (item.mount === 'surface') {
+    const support = supportFor(room, placed)
+    if (support) {
+      const supportGeometry = geometryFor(room, support)
+      if (supportGeometry?.kind === 'sprite') {
+        const supportItem = ABODE_ITEM_MAP[support.item]!
+        const lift = supportGeometry.rect.h * supportItem.surface * 0.92
+        rect.y -= lift
+        rect.footY -= lift
+      }
+    }
+  }
   return {
+    kind: 'sprite',
     item,
-    rect: spriteRect(
-      placedFootprint(placed),
-      image.naturalWidth,
-      image.naturalHeight,
-      item.fit,
-      placed.scale,
-    ),
+    rect,
+    flip: placed.facing === 1 && !item.symmetric,
+  }
+}
+
+function quadLocal(geometry: QuadGeometry, wx: number, wy: number) {
+  const { u, v, origin } = geometry
+  const det = u.x * v.y - u.y * v.x
+  if (!det) return null
+  const dx = wx - origin.x
+  const dy = wy - origin.y
+  return {
+    a: (dx * v.y - dy * v.x) / det,
+    b: (u.x * dy - u.y * dx) / det,
+  }
+}
+
+function drawOrder(room: AbodeRoom, placedList: AbodePlaced[]) {
+  return sortByDepth(
+    placedList.map((placed) => {
+      const support = supportFor(room, placed)
+      const fp = placedFootprint(support ?? placed)
+      return support
+        ? { ...fp, x: fp.x + 0.001, y: fp.y + 0.001, placed }
+        : { ...fp, placed }
+    }),
+  )
+}
+
+export function pickItem(
+  room: AbodeRoom,
+  worldX: number,
+  worldY: number,
+): string | null {
+  const mountOf = (placed: AbodePlaced) =>
+    ABODE_ITEM_MAP[placed.item]?.mount ?? 'floor'
+  const standing = drawOrder(
+    room,
+    room.items.filter((placed) => {
+      const mount = mountOf(placed)
+      return mount === 'floor' || mount === 'surface'
+    }),
+  ).reverse()
+  const walls = room.items.filter((placed) => mountOf(placed) === 'wall')
+  const rugs = room.items.filter((placed) => mountOf(placed) === 'rug')
+  for (const placed of [
+    ...standing.map((entry) => entry.placed),
+    ...walls,
+    ...rugs,
+  ]) {
+    const geometry = geometryFor(room, placed)
+    if (!geometry) continue
+    const alpha = alphaFor(geometry.item)
+    let u: number
+    let v: number
+    if (geometry.kind === 'sprite') {
+      const { rect } = geometry
+      if (
+        worldX < rect.x ||
+        worldX > rect.x + rect.w ||
+        worldY < rect.y ||
+        worldY > rect.y + rect.h
+      )
+        continue
+      u = (worldX - rect.x) / rect.w
+      if (geometry.flip) u = 1 - u
+      v = (worldY - rect.y) / rect.h
+    } else {
+      const local = quadLocal(geometry, worldX, worldY)
+      if (!local) continue
+      u = local.a / geometry.w
+      v = local.b / geometry.h
+      if (u < 0 || u > 1 || v < 0 || v > 1) continue
+    }
+    if (!alpha) return placed.uid
+    const px = Math.min(alpha.width - 1, Math.floor(u * alpha.width))
+    const py = Math.min(alpha.height - 1, Math.floor(v * alpha.height))
+    if (alpha.data[(py * alpha.width + px) * 4 + 3]! > 40) return placed.uid
+  }
+  return null
+}
+
+export function wallAt(
+  view: AbodeView,
+  room: AbodeRoom,
+  sx: number,
+  sy: number,
+): { facing: 0 | 1; along: number; level: number } | null {
+  const world = screenToWorld(view, sx, sy)
+  const facing: 0 | 1 = world.x >= 0 ? 0 : 1
+  const along = Math.abs(world.x) / WALL_UNIT
+  const height = Math.abs(world.x) * (TILE_H / TILE_W) - world.y
+  const length = facing === 0 ? room.width : room.depth
+  if (along < 0 || along > length || height < 0 || height > WALL_H) return null
+  return {
+    facing,
+    along,
+    level: Math.max(0, Math.min(2, Math.floor((height - 30) / 58))),
   }
 }
 
@@ -220,38 +448,6 @@ export function screenToWorld(view: AbodeView, sx: number, sy: number) {
   }
 }
 
-export function pickItem(
-  room: AbodeRoom,
-  worldX: number,
-  worldY: number,
-): string | null {
-  const ordered = sortByDepth(
-    room.items.map((placed) => ({ ...placedFootprint(placed), placed })),
-  ).reverse()
-  for (const entry of ordered) {
-    const found = itemRect(entry.placed)
-    if (!found) continue
-    const { rect, item } = found
-    if (
-      worldX < rect.x ||
-      worldX > rect.x + rect.w ||
-      worldY < rect.y ||
-      worldY > rect.y + rect.h
-    )
-      continue
-    const alpha = alphaFor(item)
-    if (!alpha) return entry.placed.uid
-    let u = (worldX - rect.x) / rect.w
-    if (entry.placed.facing === 1 && !item.symmetric) u = 1 - u
-    const v = (worldY - rect.y) / rect.h
-    const px = Math.min(alpha.width - 1, Math.floor(u * alpha.width))
-    const py = Math.min(alpha.height - 1, Math.floor(v * alpha.height))
-    if (alpha.data[(py * alpha.width + px) * 4 + 3]! > 40)
-      return entry.placed.uid
-  }
-  return null
-}
-
 function plane(
   ctx: CanvasRenderingContext2D,
   origin: { x: number; y: number },
@@ -268,7 +464,7 @@ function plane(
 function finishFill(
   ctx: CanvasRenderingContext2D,
   finish: AbodeRoom['wall'],
-  themeFinish: { tint: string; tintAlpha: number },
+  themeFinish: { surface: string; tint: string; tintAlpha: number },
   unitsU: number,
   unitsV: number,
   textureUnits: number,
@@ -276,13 +472,14 @@ function finishFill(
   const surface = ABODE_SURFACE_MAP[finish.surface]
   const image = surface?.src ? images.get(surface.src) : undefined
   if (surface?.src && ready(image)) {
+    const tinted = finish.surface === themeFinish.surface
     const pattern = ctx.createPattern(image, 'repeat')
     if (pattern) {
       const k = textureUnits / image.naturalWidth
       pattern.setTransform(new DOMMatrix([k, 0, 0, k, 0, 0]))
       ctx.fillStyle = pattern
       ctx.fillRect(0, 0, unitsU, unitsV)
-      if (themeFinish.tintAlpha > 0) {
+      if (tinted && themeFinish.tintAlpha > 0) {
         ctx.globalAlpha = themeFinish.tintAlpha
         ctx.fillStyle = themeFinish.tint
         ctx.fillRect(0, 0, unitsU, unitsV)
@@ -480,41 +677,17 @@ export function drawRoom(
     ctx.stroke()
   }
 
-  const selected = room.items.find((placed) => placed.uid === frame.selected)
-  if (selected)
-    diamond(placedFootprint(selected), 'rgba(255,255,255,0.14)', theme.accent)
-  if (frame.ghost) {
-    diamond(
-      placedFootprint(frame.ghost),
-      frame.ghost.valid
-        ? frame.colorSafe
-          ? 'rgba(77,163,255,0.3)'
-          : 'rgba(120,255,170,0.25)'
-        : frame.colorSafe
-          ? 'rgba(255,176,32,0.35)'
-          : 'rgba(255,80,100,0.3)',
-      frame.ghost.valid
-        ? frame.colorSafe
-          ? '#4da3ff'
-          : '#7dffb0'
-        : frame.colorSafe
-          ? '#ffb020'
-          : '#ff5a6e',
-    )
-  }
+  const ghostTint = (valid: boolean) =>
+    valid
+      ? frame.colorSafe
+        ? ['rgba(77,163,255,0.3)', '#4da3ff']
+        : ['rgba(120,255,170,0.25)', '#7dffb0']
+      : frame.colorSafe
+        ? ['rgba(255,176,32,0.35)', '#ffb020']
+        : ['rgba(255,80,100,0.3)', '#ff5a6e']
 
-  const drawables: (PlacedFootprint & {
-    placed: AbodePlaced
-    ghost: boolean
-  })[] = room.items.map((placed) => ({
-    ...placedFootprint(placed),
-    placed,
-    ghost: false,
-  }))
-  if (frame.ghost) {
-    drawables.push({
-      ...placedFootprint(frame.ghost),
-      placed: {
+  const ghostPlaced: AbodePlaced | null = frame.ghost
+    ? {
         uid: '__ghost',
         item: frame.ghost.item,
         x: frame.ghost.x,
@@ -522,20 +695,109 @@ export function drawRoom(
         facing: frame.ghost.facing,
         scale: 1,
         dye: null,
-      },
-      ghost: true,
+      }
+    : null
+  const ghostItem = ghostPlaced ? ABODE_ITEM_MAP[ghostPlaced.item] : undefined
+  const roomWithGhost: AbodeRoom = ghostPlaced
+    ? { ...room, items: [...room.items, ghostPlaced] }
+    : room
+
+  const outlineQuad = (
+    geometry: QuadGeometry,
+    stroke: string,
+    fill: string,
+  ) => {
+    plane(ctx, geometry.origin, geometry.u, geometry.v, () => {
+      ctx.fillStyle = fill
+      ctx.fillRect(0, 0, geometry.w, geometry.h)
     })
+    ctx.save()
+    ctx.strokeStyle = stroke
+    ctx.lineWidth = 2.5
+    ctx.setLineDash([8, 6])
+    ctx.beginPath()
+    const { origin, u, v, w, h } = geometry
+    ctx.moveTo(origin.x, origin.y)
+    ctx.lineTo(origin.x + u.x * w, origin.y + u.y * w)
+    ctx.lineTo(origin.x + u.x * w + v.x * h, origin.y + u.y * w + v.y * h)
+    ctx.lineTo(origin.x + v.x * h, origin.y + v.y * h)
+    ctx.closePath()
+    ctx.stroke()
+    ctx.restore()
   }
 
-  for (const entry of sortByDepth(drawables)) {
-    const found = itemRect(entry.placed)
-    if (!found) continue
-    const { item, rect } = found
+  const drawQuad = (placed: AbodePlaced, ghost: boolean) => {
+    const geometry = geometryFor(roomWithGhost, placed)
+    if (!geometry || geometry.kind !== 'quad') return
+    const sprite = spriteFor(geometry.item, placed.dye)
+    if (!sprite) return
+    if (geometry.item.mount === 'wall') {
+      ctx.save()
+      ctx.globalAlpha = 0.28
+      plane(
+        ctx,
+        { x: geometry.origin.x + 4, y: geometry.origin.y + 6 },
+        geometry.u,
+        geometry.v,
+        () => {
+          ctx.fillStyle = '#000'
+          ctx.filter = 'blur(5px)'
+          ctx.fillRect(0, 0, geometry.w, geometry.h)
+          ctx.filter = 'none'
+        },
+      )
+      ctx.restore()
+    }
+    ctx.save()
+    if (ghost) ctx.globalAlpha = 0.72
+    plane(ctx, geometry.origin, geometry.u, geometry.v, () =>
+      ctx.drawImage(sprite, 0, 0, geometry.w, geometry.h),
+    )
+    ctx.restore()
+    if (ghost && frame.ghost) {
+      const [fill, stroke] = ghostTint(frame.ghost.valid)
+      outlineQuad(geometry, stroke!, fill!)
+    } else if (placed.uid === frame.selected) {
+      outlineQuad(geometry, '#ffffff', 'rgba(255,255,255,0.08)')
+    }
+  }
+
+  const mountOf = (placed: AbodePlaced) =>
+    ABODE_ITEM_MAP[placed.item]?.mount ?? 'floor'
+
+  for (const placed of room.items.filter((entry) => mountOf(entry) === 'wall'))
+    drawQuad(placed, false)
+  if (ghostPlaced && ghostItem?.mount === 'wall') drawQuad(ghostPlaced, true)
+  for (const placed of room.items.filter((entry) => mountOf(entry) === 'rug'))
+    drawQuad(placed, false)
+  if (ghostPlaced && ghostItem?.mount === 'rug') drawQuad(ghostPlaced, true)
+
+  const selected = room.items.find((placed) => placed.uid === frame.selected)
+  if (
+    selected &&
+    (mountOf(selected) === 'floor' || mountOf(selected) === 'surface')
+  )
+    diamond(placedFootprint(selected), 'rgba(255,255,255,0.14)', theme.accent)
+  if (frame.ghost && ghostItem && ghostItem.mount !== 'wall') {
+    const [fill, stroke] = ghostTint(frame.ghost.valid)
+    diamond(placedFootprint(frame.ghost), fill!, stroke!)
+  }
+
+  const standing = roomWithGhost.items.filter((placed) => {
+    const mount = mountOf(placed)
+    return mount === 'floor' || mount === 'surface'
+  })
+
+  for (const entry of drawOrder(roomWithGhost, standing)) {
+    const ghost = entry.placed.uid === '__ghost'
+    const geometry = geometryFor(roomWithGhost, entry.placed)
+    if (!geometry || geometry.kind !== 'sprite') continue
+    const { item, rect } = geometry
     const sprite = spriteFor(item, entry.placed.dye)
     if (!sprite) continue
     const lift = entry.placed.uid === frame.dragging ? 10 : 0
     ctx.save()
-    ctx.globalAlpha = entry.ghost ? 0.6 : 0.32
+    ctx.globalAlpha = ghost ? 0.6 : item.mount === 'surface' ? 0.2 : 0.32
     ctx.fillStyle = '#000'
     ctx.beginPath()
     ctx.ellipse(
@@ -553,9 +815,8 @@ export function drawRoom(
     ctx.restore()
 
     ctx.save()
-    if (entry.ghost) ctx.globalAlpha = 0.72
-    const flip = entry.placed.facing === 1 && !item.symmetric
-    if (flip) {
+    if (ghost) ctx.globalAlpha = 0.72
+    if (geometry.flip) {
       ctx.translate(rect.x + rect.w, rect.y - lift)
       ctx.scale(-1, 1)
       ctx.drawImage(sprite, 0, 0, rect.w, rect.h)
@@ -595,9 +856,19 @@ export function drawRoom(
   for (const placed of room.items) {
     const item = ABODE_ITEM_MAP[placed.item]
     if (!item?.glows) continue
-    const found = itemRect(placed)
-    if (!found) continue
-    const { rect } = found
+    const geometry = geometryFor(room, placed)
+    if (!geometry) continue
+    const rect =
+      geometry.kind === 'sprite'
+        ? geometry.rect
+        : {
+            x: geometry.centre.x - geometry.w / 2,
+            y: geometry.centre.y - geometry.h / 2,
+            w: geometry.w,
+            h: Math.max(geometry.h, 60),
+            footX: geometry.centre.x,
+            footY: geometry.centre.y + geometry.h / 2 + 40,
+          }
     const flicker = frame.reducedMotion
       ? 1
       : 0.92 + 0.08 * Math.sin(frame.time / 140 + rect.x)

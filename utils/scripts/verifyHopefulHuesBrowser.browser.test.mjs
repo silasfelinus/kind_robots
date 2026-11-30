@@ -168,6 +168,37 @@ async function playOut(page, limit = 80) {
   }
   return qa(page)
 }
+async function titleLayout(page, width, height) {
+  const result = await page.evaluate(() => {
+    const screen = document.querySelector('.title-screen')
+    const items = [
+      ...screen.querySelectorAll(
+        '.hh-logo, .title-sub, .cast-portrait, .title-menu button, .kindness',
+      ),
+    ]
+    const bounds = screen.getBoundingClientRect()
+    return {
+      count: screen.querySelectorAll('.cast-portrait').length,
+      clipped: items.filter((item) => {
+        const rect = item.getBoundingClientRect()
+        return (
+          rect.left < bounds.left - 1 ||
+          rect.right > bounds.right + 1 ||
+          rect.top < bounds.top - 1 ||
+          rect.bottom > bounds.bottom + 1
+        )
+      }).length,
+      overflow:
+        screen.scrollWidth > screen.clientWidth + 1 ||
+        screen.scrollHeight > screen.clientHeight + 1,
+    }
+  })
+  const tag = `title ${width}x${height}`
+  assert.equal(result.count, 9, `${tag}: all nine heroes`)
+  assert.equal(result.clipped, 0, `${tag}: every title item fits`)
+  assert.equal(result.overflow, false, `${tag}: no title scrolling`)
+}
+
 async function layout(page, width, height, tag) {
   const box = await page.evaluate(() => {
     const board = document.querySelector('[data-board]')
@@ -263,6 +294,18 @@ try {
       )
       await layout(page, width, height, `${tag} title`)
       await snap('title')
+      await titleLayout(page, width, height)
+      if (width === 768) {
+        for (const viewport of [
+          { width: 768, height: 700 },
+          { width: 1024, height: 500 },
+          { width: 390, height: 600 },
+        ]) {
+          await page.setViewportSize(viewport)
+          await titleLayout(page, viewport.width, viewport.height)
+        }
+        await page.setViewportSize({ width, height })
+      }
 
       // A new adventure in Superkate's world, to the map and into level 1.
       await press(page, /Start the rainbow/)

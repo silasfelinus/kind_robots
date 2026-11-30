@@ -26,10 +26,7 @@ export function slimeCityFeedbackEmail(message: string, replyEmail: string) {
   ].join('\n')
   const html =
     '<pre style="white-space:pre-wrap;overflow-wrap:anywhere">' +
-    text
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;') +
+    text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') +
     '</pre>'
   return { text, html }
 }

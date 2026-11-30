@@ -25,12 +25,16 @@ export default defineEventHandler(async (event) => {
       !getHeader(event, 'content-type')?.startsWith('application/json') ||
       getHeader(event, 'sec-fetch-site') === 'cross-site'
     )
-      throw createError({ statusCode: 400, message: 'Invalid feedback request.' })
+      throw createError({
+        statusCode: 400,
+        message: 'Invalid feedback request.',
+      })
     const feedback = parseSlimeCityFeedback(await readBody(event))
     if (!feedback)
       throw createError({
         statusCode: 400,
-        message: 'Enter a message of up to 4,000 characters and a valid optional reply email.',
+        message:
+          'Enter a message of up to 4,000 characters and a valid optional reply email.',
       })
 
     const now = Date.now()

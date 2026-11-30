@@ -165,11 +165,7 @@ function layout(page) {
     }
     return {
       canvas: box(document.querySelector('.cabinet-canvas')),
-      controls: [
-        ...document.querySelectorAll(
-          '.spectrum-control',
-        ),
-      ]
+      controls: [...document.querySelectorAll('.spectrum-control')]
         .filter((el) => el.getClientRects().length > 0)
         .map((el) => ({ name: el.className, ...box(el) })),
       scrollWidth: document.documentElement.scrollWidth,
@@ -267,10 +263,13 @@ try {
             for (const other of controls.slice(index + 1))
               assert.ok(!overlaps(control, other), `${label}: no overlap`)
           }
-          assert.ok(scrollWidth <= viewport.width, `${label}: no sideways scroll`)
+          assert.ok(
+            scrollWidth <= viewport.width,
+            `${label}: no sideways scroll`,
+          )
           assert.ok(
             canvas.right - canvas.left >=
-              Math.min(viewport.width * 0.9, (viewport.height - 20) * W / H),
+              Math.min(viewport.width * 0.9, ((viewport.height - 20) * W) / H),
             `${label}: the board uses the available space`,
           )
         }

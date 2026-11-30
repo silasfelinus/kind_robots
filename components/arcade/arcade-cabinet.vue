@@ -106,7 +106,10 @@
             />
             <div v-if="crt" class="cabinet-crt" aria-hidden="true" />
             <div
-              v-if="spectrumIntegrated && (phase === 'playing' || phase === 'initials')"
+              v-if="
+                spectrumIntegrated &&
+                (phase === 'playing' || phase === 'initials')
+              "
               class="spectrum-controls"
               :style="{ width: canvasStyle.width, height: canvasStyle.height }"
               aria-label="Spectrum controls"
@@ -120,7 +123,9 @@
               >
                 ❚❚
               </button>
-              <template v-if="phase === 'playing' && paddleActions.a === 'FIRE'">
+              <template
+                v-if="phase === 'playing' && paddleActions.a === 'FIRE'"
+              >
                 <button
                   v-for="control in spectrumPlayButtons"
                   :key="control.button"

@@ -515,8 +515,10 @@ for (let index = 0; index < CAMPAIGN.length; index++) {
       const clip = embedded(run)
       assert.equal(clip, null, `${where}: her hitbox never sits inside ${clip}`)
       assert.ok(
-        !run.carrying || run.power === 'pocket-lift',
-        `${where}: only Pocket Lift carries a crate`,
+        !run.carrying ||
+          run.power === 'pocket-lift' ||
+          run.waterspout?.log.state === 'carried',
+        `${where}: only Pocket Lift carries a crate (or her hands the driftwood log)`,
       )
       assert.equal(phantomSteps(run), 0, `${where}: no orphaned lantern step`)
       for (const foe of run.foes) {

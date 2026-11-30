@@ -319,6 +319,7 @@ type Platform = {
     | 'assembly'
     | 'pier'
     | 'drift'
+    | 'spout'
   x: number
   y: number
   w: number
@@ -429,6 +430,25 @@ const PIER_FREEBOARD = 4
 const PIER_DEPTH = 22
 /** A drifting ride raft's deck stands this far above the water it floats on. */
 const RAFT_FREEBOARD = 4
+/** Waterspout log deck: rise and sink speeds (px/tick) and hold at the top. */
+const SPOUT_RISE = 1.5
+const SPOUT_SINK = 1
+const SPOUT_HOLD = 240
+
+type DriftLogState = 'rest' | 'carried' | 'flying' | 'spout'
+type Waterspout = {
+  left: number
+  right: number
+  surface: number
+  top: number
+  restX: number
+  restY: number
+  nest: { left: number; right: number; y: number }
+  log: { state: DriftLogState; x: number; y: number }
+  deck: Platform | null
+  phase: 'wait' | 'rise' | 'hold' | 'sink'
+  timer: number
+}
 const GUST = 0.9
 /** Crystal bridges glow for BRIDGE_LIT ticks of every BRIDGE_CYCLE. */
 const BRIDGE_CYCLE = 270
@@ -476,7 +496,7 @@ type Spring = { x: number; y: number; squash: number; fish?: boolean }
 type Token = { x: number; y: number; taken: boolean }
 type Checkpoint = { x: number; y: number; reached: boolean }
 type Wave = { x: number; y: number; dir: number }
-type Soot = { x: number; y: number; vx: number; vy: number }
+type Soot = { x: number; y: number; vx: number; vy: number; log?: true }
 export type { PlumberPower } from './savePlumberSave'
 type Pickup = {
   x: number
@@ -711,6 +731,8 @@ export class PlumberRun implements ArcadeGameInstance {
   private travelWithGurgle = false
   /** The rain barrel Gurgle hatches from; it stays behind, empty, once hatched. */
   rainBarrel: { x: number; y: number; hatched: boolean } | null = null
+  /** Glassboat Boneyard's lagoon waterspout and its driftwood log. */
+  waterspout: Waterspout | null = null
   gurgle: {
     x: number
     y: number
@@ -1762,6 +1784,30 @@ export class PlumberRun implements ArcadeGameInstance {
     this.gusts = []
     this.thrown = []
     this.carrying = false
+    const spout = def.waterspout
+    this.waterspout = spout
+      ? {
+          left: spout.from * TILE,
+          right: (spout.to + 1) * TILE,
+          surface: spout.surface * TILE,
+          top: spout.top * TILE,
+          restX: spout.log.col * TILE + TILE / 2,
+          restY: (spout.log.row + 1) * TILE - 4,
+          nest: {
+            left: spout.nest.from * TILE,
+            right: (spout.nest.to + 1) * TILE,
+            y: spout.nest.row * TILE,
+          },
+          log: {
+            state: 'rest',
+            x: spout.log.col * TILE + TILE / 2,
+            y: (spout.log.row + 1) * TILE - 4,
+          },
+          deck: null,
+          phase: 'wait',
+          timer: 0,
+        }
+      : null
     this.windy = new Uint8Array(stage.cols)
     this.goal = null
     this.secretGoal = def.secretExit
@@ -2239,9 +2285,11 @@ export class PlumberRun implements ArcadeGameInstance {
 
   private updatePlatforms() {
     const t = this.tick
+    this.updateWaterspout()
     for (const p of this.platforms) {
       const ox = p.x
       const oy = p.y
+      if (p.kind === 'spout') this.moveSpoutDeck(p)
       if (p.kind === 'pier')
         p.y =
           this.riding === p && this.piersSink
@@ -2263,6 +2311,101 @@ export class PlumberRun implements ArcadeGameInstance {
       p.dx = p.x - ox
       p.dy = p.y - oy
     }
+    if (this.waterspout)
+      this.platforms = this.platforms.filter((p) => p.y < 1e8)
+  }
+
+  /**
+   * The waterspout's driftwood: a log dropped from her hands (a hit, a death,
+   * a pipe) washes back ashore, and so does one thrown anywhere but the spout.
+   */
+  private updateWaterspout() {
+    const spout = this.waterspout
+    if (!spout) return
+    const log = spout.log
+    if (log.state === 'carried' && !this.carrying) this.washLogAshore()
+    if (log.state === 'flying' && !this.thrown.some((c) => c.log))
+      this.washLogAshore()
+  }
+
+  private washLogAshore() {
+    const spout = this.waterspout!
+    spout.log.state = 'rest'
+    spout.log.x = spout.restX
+    spout.log.y = spout.restY
+  }
+
+  /**
+   * A thrown log splashing into the spout becomes a deck that bobs in the
+   * churn until she boards it, then rides the spout up.
+   */
+  private launchSpoutLog() {
+    const spout = this.waterspout!
+    const w = TILE * 2
+    const deck: Platform = {
+      kind: 'spout',
+      x: (spout.left + spout.right) / 2 - w / 2,
+      y: spout.surface - RAFT_FREEBOARD,
+      w,
+      baseX: 0,
+      baseY: spout.surface - RAFT_FREEBOARD,
+      sign: 0,
+      dx: 0,
+      dy: 0,
+    }
+    deck.baseX = deck.x
+    spout.deck = deck
+    spout.phase = 'wait'
+    spout.timer = 0
+    spout.log.state = 'spout'
+    this.platforms.push(deck)
+    playPlumberCue(this.sound, 'spring')
+  }
+
+  private moveSpoutDeck(p: Platform) {
+    const spout = this.waterspout
+    if (!spout || spout.deck !== p) return
+    if (spout.phase === 'wait') {
+      p.y = p.baseY + 1.5 * Math.sin((this.tick * Math.PI * 2) / 40)
+      if (this.riding === p) spout.phase = 'rise'
+    } else if (spout.phase === 'rise') {
+      p.y = Math.max(spout.top, p.y - SPOUT_RISE)
+      if (p.y === spout.top) {
+        spout.phase = 'hold'
+        spout.timer = SPOUT_HOLD
+      }
+    } else if (spout.phase === 'hold') {
+      if (--spout.timer <= 0) spout.phase = 'sink'
+    } else {
+      p.y += SPOUT_SINK
+      if (p.y >= p.baseY) {
+        p.y = 1e9
+        spout.deck = null
+        if (this.riding === p) this.riding = null
+        this.washLogAshore()
+      }
+    }
+    spout.log.x = p.x + p.w / 2
+    spout.log.y = Math.min(p.y, spout.surface) + 4
+  }
+
+  /** With free hands, X lifts the resting driftwood log within reach. */
+  private liftLog(): boolean {
+    const spout = this.waterspout
+    if (!spout || spout.log.state !== 'rest') return false
+    const hero = this.hero
+    const log = spout.log
+    if (
+      Math.abs(log.x - hero.x) > 24 ||
+      log.y < hero.y + 4 ||
+      log.y > hero.y + TALL + 6
+    )
+      return false
+    log.state = 'carried'
+    this.carrying = true
+    this.score += 20
+    this.sound.play('pickup')
+    return true
   }
 
   /**
@@ -3697,6 +3840,8 @@ export class PlumberRun implements ArcadeGameInstance {
       return
     }
     if (!this.mounted && !this.carrying && this.liftFruit()) return
+    // Mounted or not, free hands lift the waterspout's driftwood log.
+    if (!this.carrying && this.liftLog()) return
     if (!grab && this.mounted && !this.carrying) {
       if (this.grabRoller(true) || this.slurpSmallFoe() || this.slurpSupply())
         return
@@ -3704,11 +3849,15 @@ export class PlumberRun implements ArcadeGameInstance {
     if (grab && !this.carrying && this.grabRoller()) return
     if (this.carrying) {
       this.carrying = false
+      const log = this.waterspout?.log
+      const isLog = log?.state === 'carried'
+      if (log && isLog) log.state = 'flying'
       this.thrown.push({
         x: hero.x + this.facing * 12,
         y: hero.y - 4,
         vx: this.facing * 4.2 + hero.vx * 0.3,
         vy: -3.2,
+        ...(isLog ? { log: true as const } : {}),
       })
       this.sound.play('shoot')
       return
@@ -4507,6 +4656,19 @@ export class PlumberRun implements ArcadeGameInstance {
       crate.y += crate.vy
       const col = Math.floor(crate.x / TILE)
       const row = Math.floor((crate.y + 8) / TILE)
+      const spout = this.waterspout
+      if (
+        crate.log &&
+        spout &&
+        crate.vy > 0 &&
+        crate.x >= spout.left &&
+        crate.x < spout.right &&
+        crate.y + 8 >= spout.surface
+      ) {
+        crate.y = 1e9
+        this.launchSpoutLog()
+        continue
+      }
       let done = false
       for (const foe of this.foes) {
         if (done || foe.state === 'gone' || foe.fade) continue
@@ -4541,7 +4703,12 @@ export class PlumberRun implements ArcadeGameInstance {
           Math.abs(hero.x - (col * TILE + 8)) < HALF + 8 &&
           hero.y < (restRow + 1) * TILE &&
           hero.y + TALL > restRow * TILE
-        if (crate.vy > 0 && !this.solidAt(col, restRow) && !overHero)
+        if (
+          !crate.log &&
+          crate.vy > 0 &&
+          !this.solidAt(col, restRow) &&
+          !overHero
+        )
           this.setSolid(col, restRow, SOLID_CRATE)
         done = true
         this.sound.play('boom')
@@ -5994,7 +6161,12 @@ export class PlumberRun implements ArcadeGameInstance {
         y: p.baseY,
       }
     if (this.isBloom(p)) return { x: p.baseX, y: p.baseY }
-    if (p.kind === 'lantern' || p.kind === 'cargo' || p.kind === 'pier')
+    if (
+      p.kind === 'lantern' ||
+      p.kind === 'cargo' ||
+      p.kind === 'pier' ||
+      p.kind === 'spout'
+    )
       return { x: p.x, y: p.y }
     if (p.kind === 'drift')
       return {
@@ -7396,6 +7568,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.renderWinterHazards(g)
     this.renderFoes(g)
     if (this.rainBarrel) this.drawRainBarrel(g, this.rainBarrel)
+    if (this.waterspout) this.renderWaterspout(g, this.waterspout)
     const gurgle = this.gurgle
     if (gurgle) {
       const x = this.mounted ? this.hero.x : gurgle.x
@@ -8072,6 +8245,10 @@ export class PlumberRun implements ArcadeGameInstance {
         this.renderDriftRaft(g, p)
         continue
       }
+      if (p.kind === 'spout') {
+        this.drawDriftLog(g, p.x + p.w / 2, p.y + 4)
+        continue
+      }
       if (p.kind === 'raft') {
         g.fillStyle = '#9c6b3e'
         g.fillRect(p.x, p.y, p.w, 7)
@@ -8521,6 +8698,58 @@ export class PlumberRun implements ArcadeGameInstance {
     g.fillRect(x - 6, y - 14, 12, 2)
   }
 
+  /** A driftwood log lying on its side, centered on (x, y). */
+  private drawDriftLog(g: CanvasRenderingContext2D, x: number, y: number) {
+    g.fillStyle = '#7d5a3a'
+    g.fillRect(x - 14, y - 4, 28, 8)
+    g.fillStyle = '#a7835c'
+    g.fillRect(x - 12, y - 3, 22, 2)
+    g.fillStyle = '#5a3f27'
+    g.fillRect(x - 10, y + 2, 18, 1)
+    g.fillStyle = '#d8c3a0'
+    g.beginPath()
+    g.ellipse(x + 13, y, 2.5, 4, 0, 0, Math.PI * 2)
+    g.fill()
+    g.fillStyle = '#8f6a45'
+    g.fillRect(x + 12.5, y - 1, 1, 2)
+  }
+
+  /**
+   * The lagoon waterspout: a churning plume at the surface that towers up
+   * under the log deck while it rides, the wreck's leaning mast and the
+   * crow's-nest basket around the Gear ledge, and the log washed ashore.
+   */
+  private renderWaterspout(g: CanvasRenderingContext2D, spout: Waterspout) {
+    const t = this.tick
+    const { nest } = spout
+    const mastX = nest.right - TILE / 2
+    g.fillStyle = '#5b4330'
+    g.fillRect(mastX - 2, nest.y + 4, 4, spout.surface - nest.y - 4)
+    g.fillStyle = '#7a5b40'
+    g.fillRect(mastX - 1, nest.y + 4, 1, spout.surface - nest.y - 4)
+    g.fillStyle = '#6b4c33'
+    g.fillRect(nest.left, nest.y - 10, nest.right - nest.left, 2)
+    for (let x = nest.left; x <= nest.right; x += 10)
+      g.fillRect(x - 1, nest.y - 10, 2, 10)
+    const deck = spout.deck
+    const top = deck ? Math.min(spout.surface - 10, deck.y + 6) : 0
+    const plume = deck ? spout.surface - top : 14 + Math.sin(t / 7) * 3
+    const cx = (spout.left + spout.right) / 2
+    const half = (spout.right - spout.left) / 2
+    g.fillStyle = 'rgba(139, 223, 255, 0.45)'
+    g.fillRect(cx - half + 4, spout.surface - plume, half * 2 - 8, plume)
+    g.fillStyle = 'rgba(228, 248, 255, 0.75)'
+    for (let k = 0; k < 6; k++) {
+      const y = spout.surface - ((t * 2 + k * 23) % Math.max(12, plume))
+      const x = cx + Math.sin((t + k * 31) / 6) * (half - 8)
+      g.fillRect(x - 1, y, 2, 3)
+    }
+    g.fillStyle = 'rgba(228, 248, 255, 0.85)'
+    g.fillRect(cx - half, spout.surface - 3, half * 2, 3)
+    if (spout.log.state === 'rest')
+      this.drawDriftLog(g, spout.log.x, spout.log.y)
+  }
+
   /**
    * The fish-market rain barrel: staved wood with iron hoops and a brimming
    * rain line while Gurgle is inside; dry and tipped open once he hatches.
@@ -8638,7 +8867,9 @@ export class PlumberRun implements ArcadeGameInstance {
         g.fillRect(x - 8, y - 8, TILE, TILE)
       }
     }
-    for (const thrown of this.thrown) crate(thrown.x, thrown.y)
+    for (const thrown of this.thrown)
+      if (thrown.log) this.drawDriftLog(g, thrown.x, thrown.y + 4)
+      else crate(thrown.x, thrown.y)
     for (const fruit of this.fruits) {
       if (fruit.state === 'held' && this.mode !== 'play') continue
       const squash = fruit.squash ? 0.72 : 1
@@ -8649,8 +8880,11 @@ export class PlumberRun implements ArcadeGameInstance {
       )
         drawSpringfruit(g, fruit.x, fruit.y, squash)
     }
-    if (this.carrying && this.mode === 'play')
-      crate(this.hero.x, this.hero.y - 8)
+    if (this.carrying && this.mode === 'play') {
+      if (this.waterspout?.log.state === 'carried')
+        this.drawDriftLog(g, this.hero.x, this.hero.y - 6)
+      else crate(this.hero.x, this.hero.y - 8)
+    }
     for (const key of this.keys) {
       if (key.state === 'used') continue
       if (key.state === 'held' && this.mode !== 'play') continue

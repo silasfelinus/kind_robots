@@ -434,7 +434,6 @@ for (const mounted of [false, true]) {
   assert.equal(run.hearts, 3)
 }
 
-
 {
   const rootcellar = CAMPAIGN.find((stage) => stage.code === '3-2')!
   const stage = parseStage(rootcellar)

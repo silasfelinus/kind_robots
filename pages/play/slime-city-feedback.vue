@@ -22,9 +22,9 @@
         <p class="text-xs font-black tracking-widest text-[#ff91d2]">
           SLIME CITY · ALPHA
         </p>
-        <h1 class="text-3xl font-black italic text-[#d5ff22] sm:text-5xl">
+        <h2 class="text-3xl font-black italic text-[#d5ff22] sm:text-5xl">
           Letters from the gutter
-        </h1>
+        </h2>
         <p class="mt-2 text-sm">
           Bugs, balance complaints, card ideas, requests and other dispatches.
           Your message goes privately to the developer. No Meat required.

@@ -31,17 +31,17 @@
                 <div class="mt-2 space-y-2 text-sm leading-relaxed">
                   <p>
                     I started Kind Robots to raise money to save human lives.
-                    When I looked at the numbers, I chose malaria prevention
-                    and the Against Malaria Foundation because their
-                    evidence-backed mosquito net programs were among the most
-                    cost-effective ways I could find to save a life.
+                    When I looked at the numbers, I chose malaria prevention and
+                    the Against Malaria Foundation because their evidence-backed
+                    mosquito net programs were among the most cost-effective
+                    ways I could find to save a life.
                   </p>
                   <p>
                     Every project here is free to enjoy and under active
                     development. No ads, no obligation to donate. If you have
                     fun here and can spare a little, please consider giving
-                    directly to our fundraiser. Kind Robots never receives
-                    that donation.
+                    directly to our fundraiser. Kind Robots never receives that
+                    donation.
                   </p>
                   <p class="font-serif text-base font-bold italic">
                     Thank you for playing. Silas Knight
@@ -116,7 +116,8 @@
               :key="feature.route"
               class="visitor-feature-card group relative flex min-w-0 flex-col overflow-hidden rounded-xl border border-base-300 bg-base-200 transition duration-300 hover:-translate-y-0.5 hover:border-primary/70 hover:shadow-xl"
               :class="{
-                'visitor-feature-card--lead': feature.route === '/play/slime-city',
+                'visitor-feature-card--lead':
+                  feature.route === '/play/slime-city',
               }"
               :style="featureStyle(feature)"
             >

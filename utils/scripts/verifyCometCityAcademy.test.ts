@@ -10,6 +10,10 @@ import {
 } from '../cometAcademy/personalQuests'
 import assert from 'node:assert/strict'
 import {
+  identityContextSlots,
+  identityContextReceipt,
+} from '../cometAcademy/identityContextArt'
+import {
   PATROL_ART_RECEIPTS,
   PATROL_OUTCOME_ART_RECEIPTS,
   patrolArtReceipt,
@@ -4476,4 +4480,40 @@ for (const title of [
 ]) {
   assert.ok(PROM_ART_PROMPTS[endingArtKey(title)])
   assert.ok(!SIMULATION_ENDINGS.includes(title))
+}
+
+// Exact scene slots are separate from approximate fallbacks or artistic approval.
+{
+  const slots = IDENTITY_ARCS.flatMap((person) =>
+    identityContextSlots(person.signature),
+  )
+  assert.equal(slots.length, 144)
+  assert.equal(new Set(slots.map((slot) => slot.key)).size, 144)
+  const candidates = slots.flatMap((slot) =>
+    slot.candidate ? [slot.candidate] : [],
+  )
+  assert.equal(candidates.length, 94)
+  assert.equal(new Set(candidates.map((row) => row.artImageId)).size, 94)
+  assert.equal(new Set(candidates.map((row) => row.artJobId)).size, 94)
+  assert.equal(slots.filter((slot) => slot.shipped).length, 48)
+  assert.deepEqual(
+    slots
+      .filter((slot) => !slot.shipped && !slot.candidate)
+      .map((slot) => slot.key)
+      .sort(),
+    ['identities/accident-fire/hero', 'identities/mutant-earth/student'],
+  )
+  assert.equal(identityContextReceipt('__proto__'), null)
+  assert.equal(identityContextReceipt('returns/academy-roof'), null)
+  console.log(
+    'PROM_CONTEXT_ART_COVERAGE ' +
+      JSON.stringify({
+        authored: slots.length,
+        exactShipped: slots.filter((slot) => slot.shipped).length,
+        verifiedPrivateCandidates: candidates.length,
+        missingOrQuarantined: slots.filter(
+          (slot) => !slot.shipped && !slot.candidate,
+        ).length,
+      }),
+  )
 }

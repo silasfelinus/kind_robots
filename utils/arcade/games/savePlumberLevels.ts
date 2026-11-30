@@ -1467,14 +1467,10 @@ export const BRASS_CHAPEL_CACHE: StageDef = {
       line[2] = '@'
       line[40] = 'G'
     }
-    if (row === 19)
-      for (let col = 9; col <= 15; col++) line[col] = '='
-    if (row === 17)
-      for (let col = 16; col <= 22; col++) line[col] = '='
-    if (row === 15)
-      for (let col = 23; col <= 30; col++) line[col] = '='
-    if (row === 13)
-      for (let col = 31; col <= 36; col++) line[col] = '='
+    if (row === 19) for (let col = 9; col <= 15; col++) line[col] = '='
+    if (row === 17) for (let col = 16; col <= 22; col++) line[col] = '='
+    if (row === 15) for (let col = 23; col <= 30; col++) line[col] = '='
+    if (row === 13) for (let col = 31; col <= 36; col++) line[col] = '='
     return line.join('')
   }),
 }

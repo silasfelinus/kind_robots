@@ -5,7 +5,7 @@ tabKey: slime-city-review
 label: Slime City Review
 title: Slime City Card Review
 subtitle: Review the complete card catalog
-summary: Admin card and evolution review with Conductor feedback.
+summary: 'Review cards and send Conductor notes.'
 description: Filter Slime City cards and send private review notes to Conductor's agent Todo intake.
 icon: kind-icon:cat
 route: /admin/slime-city-review

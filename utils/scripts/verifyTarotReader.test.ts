@@ -619,4 +619,14 @@ for (const entry of ORACLE_READER_LIST.filter((r) => r.id !== 'kind')) {
   )
 }
 
+// --- Reader portraits (t-018): each reader shows its generated portrait ---
+for (const entry of ORACLE_READER_LIST) {
+  assert.match(entry.portrait.src, /^\/images\/generated\/.+\.webp$/, entry.id)
+  assert.ok(entry.portrait.alt.length > 20, entry.id)
+}
+assert.equal(
+  new Set(ORACLE_READER_LIST.map((entry) => entry.portrait.src)).size,
+  ORACLE_READER_LIST.length,
+)
+
 console.log('verifyTarotReader: ok')

@@ -23,12 +23,39 @@ export type OracleReader = {
   title: string
   tagline: string
   intro: string
+  /** Generated watercolor portrait (public ArtImage, art/READERS-1.yaml). */
+  portrait: { src: string; alt: string }
   content: OracleContent
 }
 
-export type OracleReaderTone = Omit<OracleReader, 'id' | 'content'> & {
+export type OracleReaderTone = Omit<
+  OracleReader,
+  'id' | 'content' | 'portrait'
+> & {
   content: Omit<OracleContent, 'positionText'> &
     Partial<Pick<OracleContent, 'positionText'>>
+}
+
+/**
+ * Reader portraits, picked from conductor projects/tarot-studio/art/READERS-1.yaml
+ * (krea2 watercolor, two seeds each; the other seed of each stays in the archive).
+ */
+export const ORACLE_READER_PORTRAITS: Record<
+  OracleReaderId,
+  OracleReader['portrait']
+> = {
+  kind: {
+    src: '/images/generated/2026/11/artimage-281794-76089d81.webp',
+    alt: 'The Kind Oracle, a gentle silver robot with lantern eyes, at a candlelit table with tea and a deck of cards',
+  },
+  celestine: {
+    src: '/images/generated/2026/11/artimage-281796-f56445b3.webp',
+    alt: 'Celestine, a joyful robot with a starry opal dome head, throwing her arms wide as tarot cards swirl through a violet night sky',
+  },
+  sprocket: {
+    src: '/images/generated/2026/11/artimage-281798-1e5e0780.webp',
+    alt: 'Sprocket, a grinning copper robot comedian in a bow tie, fanning a hand of tarot cards in a spotlight on a little stage',
+  },
 }
 
 const fromTone = (
@@ -37,6 +64,7 @@ const fromTone = (
 ): OracleReader => ({
   ...tone,
   id,
+  portrait: ORACLE_READER_PORTRAITS[id],
   content: {
     ...tone.content,
     positionText: tone.content.positionText ?? {},
@@ -51,6 +79,7 @@ export const ORACLE_READERS: Record<OracleReaderId, OracleReader> = {
     tagline: 'Warm, plain words for whatever the day brings.',
     intro:
       'I am the Kind Oracle. I read the cards plainly and kindly, and I always leave you with one small step you can take today.',
+    portrait: ORACLE_READER_PORTRAITS.kind,
     content: ORACLE_CONTENT,
   },
   celestine: fromTone('celestine', CELESTINE_TONE),

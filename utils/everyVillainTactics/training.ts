@@ -2822,7 +2822,8 @@ export function magicCrewCells(
       (point) =>
         inside(state.map, point) &&
         !tileAt(state.map, point).wall &&
-        lineOfSight(state.map, center, point),
+        (gridDistance(center, point) === 0 ||
+          lineOfSight(state.map, center, point)),
     )
 }
 

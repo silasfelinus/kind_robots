@@ -22,6 +22,7 @@ import {
 import {
   applyCrewDefections,
   availableMove,
+  magicCrewCells,
   magicCrewKind,
   magicCrewPlan,
   magicCrewWarningAt,
@@ -309,9 +310,24 @@ for (const kind of ['magic-fire', 'magic-air'] as const) {
   const loaded = loadSave(JSON.stringify(saved))
   assert.ok(loaded.ok, stage.id)
   assert.deepEqual(loaded.save.state.units.find((unit) => unit.id === captain.id)?.magicCrewTarget, captain.magicCrewTarget)
+  const threatened = magicCrewCells(battle, kind, hero)
+  assert.ok(threatened.some((point) => point.x === hero.x && point.y === hero.y))
+  const doused = threatened.some((point) =>
+    battle.rules?.hazards.some(
+      (hazard) =>
+        hazard.kind === 'water' &&
+        point.x === hazard.x &&
+        point.y === hazard.y,
+    ),
+  )
+  const beforeHp = hero.hp
   assert.equal(magicCrewPlan(battle, captain), true)
   assert.equal(captain.magicCrewTarget, null)
   assert.equal(magicCrewWarningAt(battle, hero), null)
+  if (kind === 'magic-fire')
+    assert.equal(hero.hp, beforeHp - (doused ? 0 : 1))
+  else if (!tileAt(battle.map, hero).cover)
+    assert.ok(hero.statuses.includes('suppressed'))
 }
 assert.equal(ACCIDENT_LAIR_PRESETS.length, 8)
 assert.equal(

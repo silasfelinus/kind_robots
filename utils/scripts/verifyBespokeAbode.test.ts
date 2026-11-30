@@ -15,6 +15,7 @@ import {
   isoToScreen,
   screenToIso,
   sortByDepth,
+  WALL_H,
 } from '../bespokeAbode/iso'
 import {
   ABODE_MAX_ITEMS,
@@ -57,7 +58,7 @@ import {
   weeklyQuests,
 } from '../bespokeAbode/progress'
 import { earnedAchievements } from '../bespokeAbode/achievements'
-import { dyePixel } from '../bespokeAbode/render'
+import { dyePixel, wallArtSize } from '../bespokeAbode/render'
 import { BESPOKE_ABODE_ACHIEVEMENTS } from '../achievements/catalog/main/bespoke-abode'
 import {
   ABODE_MEDALS,
@@ -862,6 +863,36 @@ check('thematic icons are generated art, not emoji stand-ins', () => {
     const source = readFileSync(`components/bespoke-abode/${name}.vue`, 'utf8')
     assert.ok(!emoji.test(source), `${name} uses an emoji icon`)
   }
+})
+
+check('tagged textures stay on their wall or floor list', () => {
+  const inspector = readFileSync(
+    'components/bespoke-abode/abode-inspector.vue',
+    'utf8',
+  )
+  assert.match(inspector, /surface in wallTextures/)
+  assert.match(inspector, /surface in floorTextures/)
+  for (const surface of ABODE_SURFACES)
+    if (surface.part) assert.ok(['wall', 'floor'].includes(surface.part))
+})
+
+check('wall art fills its span and never rises past the wall top', () => {
+  for (let level = 0; level < 3; level++)
+    for (const aspect of [0.5, 1, 1.6, 3])
+      for (const scale of [0.8, 1, 1.25]) {
+        const size = wallArtSize(2, aspect, level, scale)
+        assert.ok(size.lift + size.h <= WALL_H - 10 + 1e-9)
+      }
+  const frame = wallArtSize(2, 1.2, 0)
+  const clock = wallArtSize(1, 1, 0)
+  assert.ok(
+    Math.max(frame.w, frame.h) > 110,
+    'a two-tile frame reads at furniture scale',
+  )
+  assert.ok(
+    clock.w > 55 && clock.w < 64,
+    'one-tile pieces stay inside their tile',
+  )
 })
 
 console.log(`\n${checks} Bespoke Abode checks passed`)

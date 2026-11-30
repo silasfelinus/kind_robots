@@ -175,7 +175,7 @@
       <p class="panel-label">Walls</p>
       <div class="surfaces" data-testid="abode-walls">
         <button
-          v-for="surface in textured"
+          v-for="surface in wallTextures"
           :key="'w' + surface.key"
           type="button"
           class="surface"
@@ -202,7 +202,7 @@
       <p class="panel-label">Floor</p>
       <div class="surfaces">
         <button
-          v-for="surface in textured"
+          v-for="surface in floorTextures"
           :key="'f' + surface.key"
           type="button"
           class="surface"
@@ -310,6 +310,13 @@ const stretchable = computed(() =>
   isStretchable(abode.selectedItem ?? undefined),
 )
 const textured = computed(() => ABODE_SURFACES.filter((surface) => surface.src))
+// Untagged pilot textures suit either; tagged catalog textures stay on their part.
+const wallTextures = computed(() =>
+  textured.value.filter((surface) => surface.part !== 'floor'),
+)
+const floorTextures = computed(() =>
+  textured.value.filter((surface) => surface.part !== 'wall'),
+)
 const dyeKey = computed(() => {
   const dye = channelDye.value
   if (!dye) return 'original'

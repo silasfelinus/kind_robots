@@ -712,11 +712,13 @@ export const ARCADE_GAMES: ArcadeGameMeta[] = [
     title: 'Lantern Swarm',
     riffsOn: 'Galaga',
     blurb:
-      'Night moths swirl in along looping paths and settle into a swaying formation, then peel off to dive at your paper lantern. Beam them home with light. A queen moth can carry your lantern off in her glow; beam her down to win it back for twin beams. Every third stage is a glow stage: beam as many fly-by moths as you can.',
+      'Fly the Long Night Festival through eight zones, befriend a Flock, calm Guardians and bring dawn home. Link two lanterns in Duet, chase a score in Endless Night or revisit Glow dances.',
     howTo: [
       'LEFT/RIGHT  MOVE',
       'A  BEAM',
-      'QUEENS TAKE TWO',
+      'B HOLD: WELCOME GLOW',
+      'B TAP: HOMECOMING',
+      'DUET: TOUCH TO LINK',
       'DODGE THE DUST',
       'SHUN THE GLOW',
       'SAVE A LANTERN',
@@ -728,7 +730,8 @@ export const ARCADE_GAMES: ArcadeGameMeta[] = [
     titleArt: '/images/arcade/games/lantern-swarm-title.webp',
     accent: '#fb923c',
     shelf: 'growing',
-    controls: 'Move, beam',
+    maxPlayers: 2,
+    controls: 'Move, beam, Welcome Glow / Homecoming',
   },
   {
     slug: 'rover-ramble',

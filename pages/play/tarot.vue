@@ -24,6 +24,12 @@ import {
   moonPhaseFor,
   signById,
 } from '~/utils/astrology/zodiac'
+import {
+  TAROT_SCENE_HEIGHT,
+  TAROT_SCENE_WIDTH,
+  TAROT_HERO,
+  TAROT_VIEW_ART,
+} from '~/utils/tarot/interfaceArt'
 
 useHead({ title: 'Kind Tarot · Readings, horoscope and birth chart' })
 
@@ -75,6 +81,7 @@ const VIEWS: Array<{ id: ReaderView; label: string }> = [
 ]
 
 const reading = computed(() => store.activeReading)
+const viewArt = computed(() => TAROT_VIEW_ART[view.value])
 
 const moonToday = computed(() => {
   const moon = store.transits?.sky.find((point) => point.id === 'moon')
@@ -300,10 +307,40 @@ onBeforeUnmount(() => {
     </header-page-bar>
 
     <div
-      v-if="!store.ready"
-      class="grid min-h-0 flex-1 place-content-center text-sm opacity-70"
+      v-if="store.ready && store.settings.sceneArt"
+      class="tarot-scene relative mx-2 mt-2 h-14 shrink-0 overflow-hidden rounded-2xl border border-base-content/10 sm:mx-3 sm:h-20 lg:h-24 [@media(max-height:620px)]:hidden"
+      data-testid="tarot-view-art"
     >
-      Shuffling the deck…
+      <img
+        :key="viewArt.src"
+        :src="viewArt.src"
+        :alt="viewArt.alt"
+        class="h-full w-full object-cover object-center"
+        :width="TAROT_SCENE_WIDTH"
+        :height="TAROT_SCENE_HEIGHT"
+        decoding="async"
+      />
+    </div>
+
+    <div
+      v-if="!store.ready"
+      class="relative grid min-h-0 flex-1 place-items-center overflow-hidden"
+      data-testid="tarot-hero"
+    >
+      <img
+        :src="TAROT_HERO.src"
+        :alt="TAROT_HERO.alt"
+        class="absolute inset-0 h-full w-full object-cover object-center"
+        :width="TAROT_SCENE_WIDTH"
+        :height="TAROT_SCENE_HEIGHT"
+        fetchpriority="high"
+      />
+      <p
+        class="relative rounded-full bg-base-100/85 px-4 py-1 text-sm font-bold shadow"
+        aria-live="polite"
+      >
+        Shuffling the deck…
+      </p>
     </div>
 
     <section

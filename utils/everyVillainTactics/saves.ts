@@ -38,6 +38,7 @@ import {
 } from './stageRules'
 import {
   KNOWN_TRIGGERS,
+  magicCrewKind,
   isCrossfireFoilStage,
   isValidFoil,
   trainingState,
@@ -290,6 +291,7 @@ const MUTABLE = new Set<string>([
   'statuses',
   'burrowTarget',
   'cinderTarget',
+  'magicCrewTarget',
   'hushTarget',
   'jingleMutedUntil',
   'errorTarget',
@@ -689,6 +691,17 @@ function validateSave(save: EvtSave, migrated: boolean): LoadResult {
         !!unit.lieutenantName)
     )
       return reject(unit.id + ' crew defection is invalid.')
+    if (
+      unit.magicCrewTarget !== undefined &&
+      (!magicCrewKind(unit) ||
+        (unit.magicCrewTarget !== null &&
+          !(
+            Number.isInteger(unit.magicCrewTarget.x) &&
+            Number.isInteger(unit.magicCrewTarget.y) &&
+            inside(state.map, unit.magicCrewTarget)
+          )))
+    )
+      return reject(unit.id + ' magic crew target is invalid.')
     if (
       unit.cinderTarget !== undefined &&
       (unit.henchmanType !== 'cinder' ||

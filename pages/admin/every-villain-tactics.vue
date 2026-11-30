@@ -182,6 +182,13 @@
                     >◷</span
                   >
                   <span
+                    v-if="magicCrewWarningAt(store.state, cell)"
+                    class="evt-cinder-stamp"
+                    data-testid="tactics-magic-crew-warning"
+                    aria-hidden="true"
+                    >{{ magicCrewWarningAt(store.state, cell) }}</span
+                  >
+                  <span
                     v-if="store.isCinderWarning(cell)"
                     class="evt-cinder-stamp"
                     data-testid="tactics-cinder-warning"
@@ -2108,6 +2115,7 @@ import {
   displayUnitAt,
   aliasFor,
   henchmanTell,
+  magicCrewWarningAt,
   personFor,
   type Cell,
   type Unit,
@@ -2645,6 +2653,19 @@ function baseCellDescription(cell: Cell) {
       ? 'KITCHEN HOOD, column 5, row 3. Vented. The cook can now be evacuated.'
       : 'KITCHEN HOOD, column 5, row 3. Aim Backdraft Flare through this tile to vent the smoke before rescuing Mara.'
   const unit = actorAt(store.state, cell)
+  const magicWarning = magicCrewWarningAt(store.state, cell)
+  if (magicWarning)
+    return (
+      magicWarning +
+      ' WARNING, column ' +
+      (cell.x + 1) +
+      ', row ' +
+      (cell.y + 1) +
+      (magicWarning === 'CANDLE'
+        ? '. Candle chain burns next enemy turn. Move away or douse a link.'
+        : '. Ink cloud suppresses exposed heroes next enemy turn. Move away or find cover.') +
+      (unit ? ' Occupied by ' + unitName(unit) + '.' : '')
+    )
   if (store.isSeismicWarning(cell))
     return (
       'SEISMIC WARNING, column ' +

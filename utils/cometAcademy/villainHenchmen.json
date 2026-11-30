@@ -293,7 +293,9 @@
       "counter": "Snuff one flame or douse the chain",
       "story": "Mother Ember wants Lanternwitch's abandoned candle shop reopened, not Comet City burned.",
       "facetType": "SPECIES",
-      "hp": 1
+      "hp": 1,
+      "loyalty": "Lanternwitch promised us a shop, not a city-sized funeral pyre. Let the candles go out.",
+      "defection": "Mother Ember was the only flame I followed. I am taking the wick home."
     },
     {
       "signature": "magic-air",
@@ -304,7 +306,9 @@
       "counter": "Take shelter or return the overdue book",
       "story": "Dewey Storm stamps everything The Weathervane steals from the forbidden archives.",
       "facetType": "SPECIES",
-      "hp": 1
+      "hp": 1,
+      "loyalty": "The overdue slips name every archive The Weathervane raided. Read them aloud.",
+      "defection": "No librarian, no loan. I am returning this stolen storm to the shelves."
     },
     {
       "signature": "magic-earth",
@@ -315,7 +319,9 @@
       "counter": "Unpick the visible glowing seam or negotiate the goblins' tenant rights",
       "story": "Miss Hemlock Stitch was Granny Mayhem's first self-aware knitted housekeeper and argues that her creator cannot own the neighborhood.",
       "facetType": "SPECIES",
-      "hp": 1
+      "hp": 1,
+      "loyalty": "Every doorstep deserves a tenant who can turn their own key.",
+      "defection": "Miss Stitch taught me that a home is not a deed. I am unpicking the eviction."
     },
     {
       "signature": "magic-water",
@@ -326,7 +332,9 @@
       "counter": "Look for rippling feet or empty the summoning bowl",
       "story": "Silver Sip fears the future Reflection refuses to see.",
       "facetType": "SPECIES",
-      "hp": 1
+      "hp": 1,
+      "loyalty": "Silver does not need another face. The basin shows enough truth.",
+      "defection": "Without Silver Sip I can finally see my own reflection. I am emptying the bowl."
     },
     {
       "signature": "magic-discipline",
@@ -337,7 +345,9 @@
       "counter": "Silence the clapper or leave the ringing circle",
       "story": "Sister Ding quietly rings whenever refugees ask The Abbess for sanctuary.",
       "facetType": "SPECIES",
-      "hp": 1
+      "hp": 1,
+      "loyalty": "The sanctuary bell belongs to the people who knock, not the Abbess.",
+      "defection": "Sister Ding rang for the refugees. I am tying my clapper quiet and opening the door."
     },
     {
       "signature": "magic-genius",
@@ -348,7 +358,9 @@
       "counter": "Occupy or disrupt one corner before the polygon closes",
       "story": "Eleven searches for a contradiction that feels like mercy beyond Theorem's logic.",
       "facetType": "SPECIES",
-      "hp": 1
+      "hp": 1,
+      "loyalty": "Even a perfect proof can begin with the wrong assumption. Let mercy be the exception.",
+      "defection": "Eleven was our prime. I refuse to be another term in Theorem's equation."
     },
     {
       "signature": "magic-birthright",
@@ -359,7 +371,9 @@
       "counter": "Read its announced rule and choose a different action",
       "story": "Auntie Hem knows the ancestral exception that could free The Hearthwitch's captives.",
       "facetType": "SPECIES",
-      "hp": 1
+      "hp": 1,
+      "loyalty": "The oldest stitch in this crest says a guest may leave freely.",
+      "defection": "Auntie Hem cut the first thread. I am tearing up the rule that kept us here."
     },
     {
       "signature": "magic-social",
@@ -370,7 +384,9 @@
       "counter": "Interrupt the third counted clap",
       "story": "Velvet Glove loves an honest empty theater more than Curtain Call's stolen promises.",
       "facetType": "SPECIES",
-      "hp": 1
+      "hp": 1,
+      "loyalty": "The audience paid for a song, not a promise they could never keep.",
+      "defection": "Velvet Glove has taken their bow. I am clapping for the people leaving the theater."
     },
     {
       "signature": "alien-fire",

@@ -5,7 +5,10 @@ import {
   patrolArtReceipt,
   patrolOutcomeArtReceipt,
 } from '~/utils/cometAcademy/patrolArtReceipts'
-import { locationArtReceipt } from '~/utils/cometAcademy/locationArtReceipts'
+import {
+  endingArtReceipt,
+  locationArtReceipt,
+} from '~/utils/cometAcademy/locationArtReceipts'
 
 /** Load only the current night's existing private paintings for admin QA. */
 export const usePromPatrolArtStore = defineStore('promPatrolArt', () => {
@@ -28,7 +31,7 @@ export const usePromPatrolArtStore = defineStore('promPatrolArt', () => {
         return receipt ? [receipt.artImageId] : []
       }),
       ...locationKeys.flatMap((key) => {
-        const receipt = locationArtReceipt(key)
+        const receipt = locationArtReceipt(key) ?? endingArtReceipt(key)
         return receipt ? [receipt.artImageId] : []
       }),
     ])
@@ -49,7 +52,7 @@ export const usePromPatrolArtStore = defineStore('promPatrolArt', () => {
 
   function locationImageFor(key: string): string | null {
     if (!user.isAdmin) return null
-    const receipt = locationArtReceipt(key)
+    const receipt = locationArtReceipt(key) ?? endingArtReceipt(key)
     return receipt ? artJobs.imageSrcById[receipt.artImageId] || null : null
   }
 

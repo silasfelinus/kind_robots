@@ -60,9 +60,11 @@ const modes = [
   { id: 'faction', name: 'Faction' },
   { id: 'alliance', name: 'Alliance' },
 ] as const
-const mode = ref<(typeof modes)[number]['id']>('alliance')
-if ((props.cpu || props.shared) && lab.clashFormat === 'solo')
-  mode.value = 'faction'
+const mode = computed<(typeof modes)[number]['id']>({
+  get: () => (lab.clashFormat === 'solo' ? 'faction' : 'alliance'),
+  set: (value) =>
+    lab.setDefaultClashFormat(value === 'faction' ? 'solo' : 'alliance'),
+})
 const deckId = ref('')
 const factionDeck = ref('starter')
 const constructed = computed(() =>

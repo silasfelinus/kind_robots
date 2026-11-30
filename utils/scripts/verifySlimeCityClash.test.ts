@@ -320,16 +320,7 @@ assert.match(
   /\.clash-console-row \{[^}]*min-width: 0;/s,
   'control row must shrink within the desktop sidebar',
 )
-assert.match(
-  view,
-  /\.clash-console-row :deep\(\.sc-sound-word\) \{[^}]*display: none;/s,
-  'desktop control strip uses the accessible sound icon, not its long label',
-)
-assert.match(
-  view,
-  /\.clash-console-row :deep\(\.sc-sound-toggle\) \{[^}]*flex: 0 0 2\.25rem;/s,
-  'sound toggle has a bounded desktop width',
-)
+assert.doesNotMatch(view, /<SlimeCitySoundToggle/)
 assert.match(
   view,
   /\.clash-console-row \.clash-reset,[\s\S]*?\.clash-console-row \.clash-pass \{[^}]*min-width: 0;/,

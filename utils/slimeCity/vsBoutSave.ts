@@ -18,6 +18,7 @@ const MAX_DECK = 60
 
 export interface VsBoutLaunch {
   balanceVersion?: 1 | 2
+  powerVersion?: 1 | 2
   kind: 'practice' | 'reward'
   format: 'solo' | 'alliance'
   player: TeamId
@@ -49,6 +50,12 @@ function validLaunch(launch: Record<string, unknown>): boolean {
     launch.balanceVersion !== undefined &&
     launch.balanceVersion !== 1 &&
     launch.balanceVersion !== 2
+  )
+    return false
+  if (
+    launch.powerVersion !== undefined &&
+    launch.powerVersion !== 1 &&
+    launch.powerVersion !== 2
   )
     return false
   if (launch.kind !== 'practice' && launch.kind !== 'reward') return false

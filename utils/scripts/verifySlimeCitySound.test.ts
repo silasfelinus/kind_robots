@@ -198,13 +198,12 @@ assert.deepEqual(
 )
 assert.equal(parseSlimeAudioPrefs('junk').sound, true)
 
-// The page, the fight and the duel all reach the toggle and the store.
+// The shared page and standalone duel reach the toggle; the fight uses the store.
 const page = readFileSync('pages/admin/slime-city.vue', 'utf8')
 const clash = readFileSync('components/slime-city-clash.vue', 'utf8')
 const duel = readFileSync('components/slime-city-pvp-game.vue', 'utf8')
 for (const [name, source] of [
   ['page', page],
-  ['clash', clash],
   ['duel', duel],
 ] as const) {
   assert.match(
@@ -214,6 +213,8 @@ for (const [name, source] of [
   )
   assert.match(source, /useSlimeCitySoundStore/, `${name} uses the store`)
 }
+assert.doesNotMatch(clash, /<SlimeCitySoundToggle/)
+assert.match(clash, /useSlimeCitySoundStore/)
 assert.match(page, /data-testid="slime-settings-music"/)
 assert.match(page, /data-testid="slime-settings-effects"/)
 assert.match(clash, /clashSoundCues\(/, 'the fight cues from the rules diff')

@@ -14,6 +14,7 @@ export const TOWER_BOUT_MAX_COMMANDS = 4000
 
 export interface TowerBoutLaunch {
   balanceVersion?: 1 | 2
+  powerVersion?: 1 | 2
   kind: 'tower'
   format: 'alliance'
   player: TeamId
@@ -76,6 +77,9 @@ export function validTowerBout(raw: unknown): raw is TowerBoutSave {
     (launch.balanceVersion === undefined ||
       launch.balanceVersion === 1 ||
       launch.balanceVersion === 2) &&
+    (launch.powerVersion === undefined ||
+      launch.powerVersion === 1 ||
+      launch.powerVersion === 2) &&
     launch.kind === 'tower' &&
     launch.format === 'alliance' &&
     team(launch.player) &&

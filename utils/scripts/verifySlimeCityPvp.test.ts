@@ -1215,3 +1215,5 @@ assert.match(armorView, /:armor="unit\(side, lane\)!\.armor"/)
 // Existing duel records replay the original tuning; new records retain v2.
 assert.equal(pvpRules({}).balanceVersion, 1)
 assert.equal(pvpRules({ balanceVersion: 2 }).balanceVersion, 2)
+assert.equal(pvpRules({}).powerVersion, 1)
+assert.equal(pvpRules({ powerVersion: 2 }).powerVersion, 2)

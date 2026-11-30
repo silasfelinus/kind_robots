@@ -438,11 +438,10 @@
                     : 'Start a new practice match'
                 "
                 :disabled="lab.progressBusy"
-                @click="lab.playClashFormat()"
+                @click="lab.playClashFormat(lab.clashLaunch.format)"
               >
                 ↻ {{ rewarded ? 'PLAY FOR REWARDS' : 'REMATCH' }}
               </button>
-              <SlimeCitySoundToggle class="clash-sound" />
               <button
                 v-if="selectedTap"
                 type="button"
@@ -687,7 +686,7 @@ const rewardNote = computed(() =>
         : '',
 )
 const alliance = computed(() => game.value.format === 'alliance')
-/** Silas, 2026-11-10 PT: one power in SOLO, both crews' powers in ALLIANCE. */
+/** One general power in new matches; legacy duels keep their issued rules. */
 const powerArmed = ref<TeamId | null>(null)
 const powerSide = ref<Side | null>(null)
 const heldIndex = ref<number | null>(null)
@@ -887,7 +886,7 @@ onBeforeUnmount(() => {
 })
 function rematchFromReport(): void {
   reportOpen.value = false
-  lab.playClashFormat()
+  lab.playClashFormat(lab.clashLaunch.format)
 }
 function backFromReport(): void {
   reportOpen.value = false
@@ -2093,28 +2092,17 @@ function forecast(lane: number): string {
   min-width: 0;
   gap: 0.25rem;
 }
-.clash-console-row :deep(.sc-sound-toggle) {
-  flex: 0 0 2.25rem;
-  min-width: 0;
-  padding: 0.35rem;
-}
-.clash-console-row :deep(.sc-sound-word) {
-  display: none;
-}
 .clash-console-row .clash-reset,
 .clash-console-row .clash-pass {
   min-width: 0;
 }
 /*
   A selected fighter's TAP makes three controls on the rail. UNDO keeps its
-  arrow, the sound toggle (also in the header) steps aside and the padding
+  arrow and the padding
   tightens, so no label clips, even on the narrowest rail.
 */
 @container clash not ((max-width: 46rem) or (max-aspect-ratio: 1 / 1)) {
   .clash-console-row:has(.clash-tap) .clash-undo-word {
-    display: none;
-  }
-  .clash-console-row:has(.clash-tap) :deep(.sc-sound-toggle) {
     display: none;
   }
   .clash-console-row:has(.clash-tap) .clash-reset,
@@ -2163,10 +2151,7 @@ function forecast(lane: number): string {
 }
 .clash-console-row.is-over .clash-back {
   order: -2;
-  flex-basis: calc(100% - 3rem);
-}
-.clash-console-row.is-over :deep(.sc-sound-toggle) {
-  order: -1;
+  flex-basis: 100%;
 }
 .clash-log-meta {
   display: flex;
@@ -2456,9 +2441,6 @@ function forecast(lane: number): string {
     flex: 1 1 0;
     min-width: 0;
     padding: 0.5rem 0.3rem;
-  }
-  .clash-console-row.is-over :deep(.sc-sound-toggle) {
-    order: 0;
   }
   .clash-stage {
     display: contents;

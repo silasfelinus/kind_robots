@@ -262,6 +262,7 @@ export async function createSlimeCityDuel(
         ...(setup ? { deckSetups: { player: setup } } : {}),
         dealEarly: true,
         balanceVersion: 2,
+        powerVersion: 2,
         takebacks: PVP_TAKEBACKS_ANY,
         ...(invitedId ? { invitedId } : {}),
         ...(isPublic ? { isPublic: true } : {}),

@@ -302,6 +302,7 @@ export type ClashKind =
   'practice' | 'reward' | 'rival' | 'contract' | 'campaign' | 'tower'
 export interface ClashLaunch {
   balanceVersion?: 1 | 2
+  powerVersion?: 1 | 2
   id: number
   kind: ClashKind
   format: DeckFormat
@@ -1994,6 +1995,7 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     clashLaunch.value = {
       ...frozen,
       balanceVersion: next.balanceVersion ?? (next.resume ? 1 : 2),
+      powerVersion: next.powerVersion ?? (next.resume ? 1 : 2),
       id: clashLaunch.value.id + 1,
     }
     if (next.kind === 'tower')
@@ -2040,6 +2042,7 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
         enemy: launch.enemy,
         seed: launch.seed,
         balanceVersion: launch.balanceVersion ?? 2,
+        powerVersion: launch.powerVersion ?? 2,
         ...(launch.rewardId ? { rewardId: launch.rewardId } : {}),
         ...(launch.format === 'alliance'
           ? { alliance: launch.alliance ?? playAlliance.value }
@@ -2116,6 +2119,7 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
         enemy: launch.enemy,
         seed: launch.seed,
         balanceVersion: launch.balanceVersion ?? 2,
+        powerVersion: launch.powerVersion ?? 2,
         ...(launch.rewardId ? { rewardId: launch.rewardId } : {}),
         alliance: launch.alliance,
         ...(launch.bosses ? { bosses: launch.bosses } : {}),
@@ -2238,6 +2242,7 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
           }
         : { decks: { player: launch.cards ?? playSolo.value } }
     options.balanceVersion = launch.balanceVersion ?? 2
+    options.powerVersion = launch.powerVersion ?? 2
     if (launch.bosses) options.bosses = launch.bosses
     return {
       player: launch.player ?? activeTeam.value,
@@ -2257,7 +2262,7 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     format: DeckFormat = clashFormat.value,
     selected?: ClashRewardSetup,
   ): void {
-    clashFormat.value = format
+    setDefaultClashFormat(format)
     if (progressLoaded.value && correctAccount()) {
       void startCpuBattle(format, selected)
       return

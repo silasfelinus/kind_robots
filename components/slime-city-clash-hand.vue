@@ -152,6 +152,7 @@
       :class="{
         docked: big === null || !!dockHeld,
         'held-dock': big !== null && !!dockHeld,
+        'with-live-stats': big === null && !!inspectStats,
         'dock-left':
           big !== null && dockHeld
             ? heldDockSide === 'left'
@@ -532,6 +533,7 @@ function tap(index: number): void {
 <style scoped>
 .cxh {
   --W: clamp(8rem, min(30cqw, 40cqh), 15rem);
+  --big-y: -0.5rem;
   --rest: 0.5;
   --peek: 0.6;
   --ease: cubic-bezier(0.2, 0.9, 0.25, 1.12);
@@ -634,7 +636,7 @@ function tap(index: number): void {
 }
 .cxh-card.big {
   --x: 0px;
-  --y: -0.5rem;
+  --y: var(--big-y);
   --s: 1;
   --r: 0deg;
   z-index: 5;
@@ -706,8 +708,8 @@ function tap(index: number): void {
 }
 .cxh-levels {
   position: absolute;
-  left: 50%;
-  bottom: calc(var(--W) * 1.5 + 0.9rem);
+  left: calc(50% - var(--shift, 0rem));
+  bottom: calc(var(--W) * 1.5 - var(--big-y) + 0.4rem);
   transform: translateX(-50%);
   display: flex;
   gap: 0.3rem;
@@ -807,10 +809,12 @@ function tap(index: number): void {
 .cxh-levels.docked {
   left: auto;
   right: calc(0.6rem + var(--W) / 2);
-  bottom: auto;
-  top: calc(50% - var(--W) * 0.75 - 4.6rem);
+  bottom: calc(50% + var(--W) * 0.75 + 0.4rem);
   transform: translateX(50%);
   animation: none;
+}
+.cxh-levels.docked.with-live-stats {
+  bottom: calc(50% + var(--W) * 0.75 + 2.2rem);
 }
 .cxh-levels.docked.dock-left {
   right: auto;
@@ -833,11 +837,11 @@ function tap(index: number): void {
   --x: calc(0.6rem + var(--W) / 2 - 50cqw - var(--held-reach, 0rem));
 }
 .cxh .cxh-levels.docked.held-dock {
-  right: calc(0.6rem + var(--W) / 2 - var(--held-reach, 0rem));
+  right: calc(0.6rem + var(--W) / 2 - var(--held-reach, 0rem) + var(--shift, 0rem));
 }
 .cxh .cxh-levels.docked.held-dock.dock-left {
   right: auto;
-  left: calc(0.6rem + var(--W) / 2 - var(--held-reach, 0rem));
+  left: calc(0.6rem + var(--W) / 2 - var(--held-reach, 0rem) - var(--shift, 0rem));
 }
 .cxh-card.big :deep(.ccf) {
   border-color: #f8ffad;
@@ -1003,11 +1007,8 @@ function tap(index: number): void {
   card is at most 60% of the board tall, so it never reaches past 72%.
 */
 @container clash not ((max-width: 46rem) or (max-aspect-ratio: 1 / 1)) {
-  .cxh-card.big {
-    --y: calc(var(--W) * 1.5 - 88cqh);
-  }
-  .cxh-levels:not(.docked) {
-    bottom: calc(88cqh + 0.4rem);
+  .cxh {
+    --big-y: calc(var(--W) * 1.5 - 88cqh);
   }
 }
 /*
@@ -1046,10 +1047,6 @@ function tap(index: number): void {
   }
   .cxh-card.dragging {
     --s: 0.34;
-  }
-  .cxh-levels:not(.docked) {
-    top: 0.3rem;
-    bottom: auto;
   }
   .cxh-levels button {
     min-width: 2.9rem;

@@ -1,5 +1,6 @@
 ;(function () {
-  if (window.parent === window || customElements.get('kr-game-header-pin')) return
+  if (window.parent === window || customElements.get('kr-game-header-pin'))
+    return
 
   class GameHeaderPin extends HTMLElement {
     connectedCallback() {
@@ -21,7 +22,8 @@
         }
         button.hidden = !event.data.available
         button.setAttribute('aria-pressed', String(event.data.pinned))
-        button.textContent = 'Dashboard icon · ' + (event.data.pinned ? 'ON' : 'OFF')
+        button.textContent =
+          'Dashboard icon · ' + (event.data.pinned ? 'ON' : 'OFF')
       }
       window.addEventListener('message', this.receive)
       button.addEventListener('click', () => {

@@ -27,7 +27,11 @@ const pinned = computed(() => pins.isPinned(props.gameRoute))
 
 function send(): void {
   props.frame?.contentWindow?.postMessage(
-    { type: 'kr:game-pin-state', available: available.value, pinned: pinned.value },
+    {
+      type: 'kr:game-pin-state',
+      available: available.value,
+      pinned: pinned.value,
+    },
     window.location.origin,
   )
 }

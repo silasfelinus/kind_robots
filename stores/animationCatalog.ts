@@ -1328,6 +1328,18 @@ export const ANIMATION_EFFECTS = [
     generationSafe: true,
     preferredSurface: 'fullscreen',
   },
+  {
+    id: 'cafe-window-rain',
+    label: 'Café Window Rain',
+    reveal: 'Raindrops race down a fogged café window',
+    icon: 'kind-icon:raindrop',
+    tooltip:
+      'Rain beads, merges and slides down a steamy café window, wiping clear trails over a glowing night street ☕ move the pointer to wipe the glass, click to tap drops loose',
+    color: '#ff4fa0',
+    releasedAt: '2026-11-30T14:00:00Z',
+    generationSafe: true,
+    preferredSurface: 'fullscreen',
+  },
 ] as const satisfies readonly AnimationEffectDefinition[]
 
 export type AnimationEffectId = (typeof ANIMATION_EFFECTS)[number]['id']

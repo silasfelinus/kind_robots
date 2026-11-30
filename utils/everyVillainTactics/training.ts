@@ -70,6 +70,8 @@ export type Unit = Fighter & {
   team: Team
   maxHp: number
   henchmanName?: string
+  /** The canonical owner of a versioned lair encounter. */
+  lairMastermind?: true
   henchmanType?:
     | 'burrow'
     | 'phase'
@@ -197,7 +199,11 @@ export function personFor(unit: Unit) {
   return IDENTITY_ARCS.find((person) => person.signature === unit.identity)!
 }
 export const aliasFor = (unit: Unit) =>
-  unit.lieutenantName ?? unit.henchmanName ?? personFor(unit).hero.alias
+  unit.lieutenantName ??
+  unit.henchmanName ??
+  (unit.lairMastermind
+    ? personFor(unit).villain.alias
+    : personFor(unit).hero.alias)
 /** How each one-hit henchman tier reads on its card and how to beat it.
  * Named lieutenants are the exception to one-hit and never use these. */
 export const HENCHMAN_TELLS: Record<
@@ -357,7 +363,8 @@ export function trainingState(
 ): TrainingState {
   const state = baseTrainingState(seed, stage)
   state.damageTaken = 0
-  fieldLackeyCrew(state, stage)
+  if (stage?.lairOwner) fieldLairRoster(state, stage.lairOwner)
+  else fieldLackeyCrew(state, stage)
   if (stage?.civilians?.length)
     state.civilians = stage.civilians.map((c) => ({
       ...c,
@@ -550,6 +557,57 @@ const LACKEY_CREWS: Partial<
     ranks: ['Knockoff Mascot', 'Bootleg Mascot'],
   },
 }
+/** New lair snapshots carry their explicit owner. Legacy saves without
+ * this field still reconstruct the old encounter roster exactly. */
+function fieldLairRoster(state: TrainingState, signature: SignaturePowerId) {
+  const species = henchmanForVillain(signature)
+  const known = Object.values(LACKEY_CREWS).find(
+    (crew) => crew.signature === signature,
+  )
+  const type = signature === 'accident-earth' ? 'burrow' : known?.type
+  const owner = IDENTITY_ARCS.find((arc) => arc.signature === signature)!
+  let rank = 0
+  state.units = state.units.map((unit): Unit => {
+    if (unit.team !== 'rival') return unit
+    const mastermind = rank++ === 0
+    const hp = mastermind ? 3 : species.hp
+    const base: Unit = {
+      id: unit.id,
+      identity: signature,
+      team: 'rival',
+      x: unit.x,
+      y: unit.y,
+      hp,
+      maxHp: hp,
+      moved: false,
+      fired: false,
+      ap: 2,
+      overwatch: false,
+      statuses: [],
+    }
+    if (mastermind) return { ...base, lairMastermind: true }
+    return {
+      ...base,
+      henchmanName: rank === 2 ? species.captain : species.name,
+      ...(type ? { henchmanType: type } : {}),
+      ...(type === 'burrow' ? { burrowTarget: null } : {}),
+      ...(type === 'phase' ? { phaseTarget: null, phaseVictim: null } : {}),
+      ...(type === 'windup' ? { windupRewinding: false } : {}),
+      ...(type === 'cinder' ? { cinderTarget: null } : {}),
+      ...(type === 'hush' ? { hushTarget: null } : {}),
+      ...(type === 'drytap' ? { drytapTarget: null, drytapSlick: null } : {}),
+      ...(type === 'countdown'
+        ? { countdownMid: null, countdownFinish: null }
+        : {}),
+      ...(type === 'mistake' ? { errorTarget: null } : {}),
+      ...(type === 'jingle' ? { jingleMutedUntil: 0 } : {}),
+    }
+  })
+  state.log =
+    owner.villain.alias + ' defends the lair with ' + species.name + '.'
+  state.events = [species.captain + ': ' + species.story]
+}
+
 function fieldLackeyCrew(state: TrainingState, stage?: StageDraft) {
   const crew = stage?.encounter ? LACKEY_CREWS[stage.encounter] : undefined
   if (!crew) return
@@ -835,10 +893,10 @@ const CREW_TELEGRAPHS = [
   'phaseTarget',
   'phaseVictim',
 ] as const
-const isCrewMember = (unit: Unit) =>
+const isCrewMember = (unit: Unit, canonicalLair: boolean) =>
   unit.team === 'rival' &&
   unit.maxHp === 1 &&
-  !!unit.henchmanType &&
+  (canonicalLair ? !!unit.henchmanName : !!unit.henchmanType) &&
   !unit.lieutenantName
 /**
  * Loyalty/defection beat for canonical one-hit SPECIES crews with authored
@@ -849,8 +907,9 @@ const isCrewMember = (unit: Unit) =>
  */
 export function applyCrewDefections(state: TrainingState): string[] {
   const lines: string[] = []
+  const canonicalLair = state.units.some((unit) => unit.lairMastermind)
   for (const captain of state.units) {
-    if (!isCrewMember(captain) || captain.hp > 0) continue
+    if (!isCrewMember(captain, canonicalLair) || captain.hp > 0) continue
     const species = VILLAIN_HENCHMEN.find(
       (entry) => entry.signature === captain.identity,
     )
@@ -862,7 +921,7 @@ export function applyCrewDefections(state: TrainingState): string[] {
       continue
     const crew = state.units.filter(
       (unit) =>
-        isCrewMember(unit) &&
+        isCrewMember(unit, canonicalLair) &&
         unit.identity === captain.identity &&
         unit.henchmanType === captain.henchmanType,
     )

@@ -1,3 +1,7 @@
+import { IDENTITY_ARCS } from '../cometAcademy/identityArcs'
+import { roleProfileFor } from '../everyVillainTactics/powers'
+import { henchmanForVillain } from '../cometAcademy/villainHenchmen'
+import { importStage, exportStage } from '../everyVillainTactics/stageShare'
 import { createStory } from '../everyVillainTactics/firstBellStory'
 import { createSave, loadSave } from '../everyVillainTactics/saves'
 import assert from 'node:assert/strict'
@@ -8,7 +12,6 @@ import {
   parsePrivateDraftLibrary,
   PRIVATE_DRAFT_SLUG,
 } from '../everyVillainTactics/privateDrafts'
-import { exportStage } from '../everyVillainTactics/stageShare'
 import {
   ACCIDENT_LAIR_PRESETS,
   STAGE_PRESETS,
@@ -186,6 +189,50 @@ for (const stage of psychicLairs) {
 const allLairs = STAGE_PRESETS.filter((stage) => stage.id.startsWith('lair-'))
 assert.equal(allLairs.length, 48)
 assert.equal(new Set(allLairs.map((stage) => stage.id)).size, 48)
+for (const identity of IDENTITY_ARCS) {
+  const stage = clonePreset('lair-' + identity.signature)
+  assert.equal(stage.lairOwner, identity.signature)
+  const shared = importStage(exportStage(stage))
+  assert.ok(shared.ok)
+  assert.equal(shared.stage.lairOwner, identity.signature)
+  const species = henchmanForVillain(identity.signature)
+  for (const perspective of ['hero', 'villain'] as const) {
+    const lead = perspective === 'hero' ? 'accident-air' : 'magic-fire'
+    const battle = trainingState(41, stage, { lead })
+    const rivals = battle.units.filter((unit) => unit.team === 'rival')
+    assert.equal(rivals[0]?.identity, identity.signature)
+    assert.equal(rivals[0]?.lairMastermind, true)
+    assert.equal(aliasFor(rivals[0]!), identity.villain.alias)
+    assert.equal(rivals[0]?.maxHp, roleProfileFor(identity.signature).hp)
+    assert.equal(rivals[1]?.henchmanName, species.captain)
+    assert.equal(rivals[2]?.henchmanName, species.name)
+    assert.ok(rivals.slice(1).every((unit) => unit.maxHp === 1))
+    const saved = createSave({
+      slot: 'auto',
+      perspective,
+      leadSignature: lead,
+      stage,
+      state: battle,
+      story: { ...createStory(), current: null },
+    })
+    assert.ok(loadSave(JSON.stringify(saved)).ok, stage.id)
+    // Pre-roster saves retain the previous generic or specialist cast.
+    const legacyStage = clonePreset(stage.id)
+    delete legacyStage.lairOwner
+    const legacyBattle = trainingState(41, legacyStage, { lead })
+    assert.ok(!legacyBattle.units.some((unit) => unit.lairMastermind))
+    const legacySave = createSave({
+      slot: 'auto',
+      perspective,
+      leadSignature: lead,
+      stage: legacyStage,
+      state: legacyBattle,
+      story: { ...createStory(), current: null },
+    })
+    assert.ok(loadSave(JSON.stringify(legacySave)).ok, stage.id)
+  }
+}
+
 assert.equal(
   STAGE_PRESETS.filter((stage) => !stage.id.startsWith('lair-')).length,
   61,

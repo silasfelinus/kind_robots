@@ -1,3 +1,4 @@
+import { IDENTITY_ARCS } from '../cometAcademy/identityArcs'
 import { PSYCHIC_LAIR_PRESETS } from './psychicLairs'
 import { ALIEN_LAIR_PRESETS } from './alienLairs'
 import { MUTANT_LAIR_PRESETS } from './mutantLairs'
@@ -123,6 +124,8 @@ export type StageDraft = {
   hazards: Point[]
   turnLimit: number | null
   encounter?: StageEncounter
+  /** Explicit canonical lair roster; absent on older saved stages. */
+  lairOwner?: SignaturePowerId
   /** Picnickers and bystanders the squad can evacuate (one-shot objective). */
   civilians?: StageCivilian[]
   /** Authored opening/triggered/final scene set for this one-shot. */
@@ -3552,12 +3555,20 @@ export const STAGE_PRESETS: StageDraft[] = [
       ],
     },
   },
-  ...ACCIDENT_LAIR_PRESETS,
-  ...MAGIC_LAIR_PRESETS,
-  ...TECH_LAIR_PRESETS,
-  ...MUTANT_LAIR_PRESETS,
-  ...ALIEN_LAIR_PRESETS,
-  ...PSYCHIC_LAIR_PRESETS,
+  ...[
+    ...ACCIDENT_LAIR_PRESETS,
+    ...MAGIC_LAIR_PRESETS,
+    ...TECH_LAIR_PRESETS,
+    ...MUTANT_LAIR_PRESETS,
+    ...ALIEN_LAIR_PRESETS,
+    ...PSYCHIC_LAIR_PRESETS,
+  ].map((stage) => {
+    const owner = IDENTITY_ARCS.find(
+      (arc) => stage.id === 'lair-' + arc.signature,
+    )
+    if (!owner) throw new Error('Missing canonical lair owner: ' + stage.id)
+    return { ...stage, lairOwner: owner.signature }
+  }),
 ]
 
 function defaultCrew(stage: StageDraft): WaveCrew {
@@ -3624,6 +3635,11 @@ export const clonePreset = (id: string): StageDraft =>
 export function stageProblems(stage: StageDraft): string[] {
   const issues: string[] = []
   const { map } = stage
+  if (
+    stage.lairOwner !== undefined &&
+    !IDENTITY_ARCS.some((arc) => arc.signature === stage.lairOwner)
+  )
+    issues.push('Unknown canonical lair owner.')
   if (
     stage.encounter !== undefined &&
     !STAGE_ENCOUNTERS.some((entry) => entry.id === stage.encounter)

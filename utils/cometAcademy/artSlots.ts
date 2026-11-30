@@ -163,6 +163,16 @@ const ENDING_PLATES: Record<string, string> = {
 export const endingArtKey = (ending: string) =>
   ENDING_PLATES[ending] ?? `endings/${slugify(ending)}`
 
+export function endingArtwork(
+  ending: string,
+  resolveScene: (key: string) => string | null = () => null,
+): string | null {
+  const key = endingArtKey(ending)
+  return (
+    promArt(key) ?? resolveScene(key) ?? promArt(ENDING_STAND_INS[ending] ?? '')
+  )
+}
+
 /**
  * A finale plate that fits an ending still waiting on its own painting: shown
  * only while the ending's dedicated slot has no render.
@@ -208,10 +218,7 @@ export function academyStageArt(
 ): string | null {
   if (!run) return promArt(SPLASH_ART_KEY)
   if (run.phase === 'ending' && run.ending)
-    return (
-      promArt(endingArtKey(run.ending)) ??
-      promArt(ENDING_STAND_INS[run.ending] ?? '')
-    )
+    return endingArtwork(run.ending, resolveLocation)
   if (run.phase === 'finale')
     return run.flowVersion === 3 ? promArt(FINALE_ART_KEY) : null
   if (run.flowVersion === 3 && run.day === 29)

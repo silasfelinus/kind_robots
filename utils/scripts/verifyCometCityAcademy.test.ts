@@ -38,6 +38,7 @@ import {
   ENDING_STAND_INS,
   academyStageArt,
   endingArtKey,
+  endingArtwork,
   slugify,
   identityArtKey,
   identityArtCandidateKeys,
@@ -51,7 +52,9 @@ import {
 import { LATE_INCIDENTS } from '../cometAcademy/lateIncidents'
 import { RETURN_VISITS } from '../cometAcademy/returnVisits'
 import {
+  ENDING_ART_RECEIPTS,
   LOCATION_ART_RECEIPTS,
+  endingArtReceipt,
   locationArtReceipt,
 } from '../cometAcademy/locationArtReceipts'
 import { LATE_LOCATIONS, lateLocationFor } from '../cometAcademy/lateLocations'
@@ -4280,7 +4283,7 @@ assert.ok(patrolArtStore.includes('patrolOutcomeArtReceipt(key)'))
 // Verified return paintings must follow the actual selected card, never a
 // different plot override or a not-yet-rendered late-band return.
 {
-  assert.equal(Object.keys(LOCATION_ART_RECEIPTS).length, 24)
+  assert.equal(Object.keys(LOCATION_ART_RECEIPTS).length, 36)
   const jobs = new Set<number>()
   const images = new Set<number>()
   for (const site of CITY_SITES) {
@@ -4318,16 +4321,52 @@ assert.ok(patrolArtStore.includes('patrolOutcomeArtReceipt(key)'))
       returnSceneArtKey(late),
       LATE_LOCATIONS[site.id] ? `late-returns/${site.id}` : key,
     )
+    const lateKey = returnSceneArtKey(late)!
+    const lateReceipt = locationArtReceipt(lateKey)
+    assert.ok(lateReceipt, lateKey)
+    jobs.add(lateReceipt.artJobId)
+    images.add(lateReceipt.artImageId)
+    assert.equal(
+      academyStageArt(late, () => null, (requested) =>
+        requested === lateKey ? 'fixture-late-art' : null,
+      ),
+      promArt(lateKey) ?? 'fixture-late-art',
+    )
     assert.equal(returnSceneArtKey({ ...back, phase: 'dispatch' }), null)
     assert.equal(returnSceneArtKey({ ...back, flowVersion: 2 }), null)
   }
-  assert.equal(jobs.size, 24)
-  assert.equal(images.size, 24)
+  assert.equal(jobs.size, 36)
+  assert.equal(images.size, 36)
   assert.equal(locationArtReceipt('returns/unknown'), null)
-  assert.equal(locationArtReceipt('late-returns/academy-roof'), null)
+  assert.equal(locationArtReceipt('late-returns/observatory'), null)
   assert.equal(locationArtReceipt('__proto__'), null)
   assert.ok(page.includes('patrolArt.locationImageFor'))
   assert.ok(patrolArtStore.includes('locationArtReceipt(key)'))
+  assert.ok(patrolArtStore.includes('endingArtReceipt(key)'))
+  assert.equal(Object.keys(ENDING_ART_RECEIPTS).length, 4)
+  for (const ending of PROM_ENDINGS) {
+    const key = endingArtKey(ending)
+    const receipt = endingArtReceipt(key)
+    if (!receipt) continue
+    jobs.add(receipt.artJobId)
+    images.add(receipt.artImageId)
+    const resolve = (requested: string) =>
+      requested === key ? 'fixture-finale-art' : null
+    assert.equal(endingArtwork(ending, resolve), 'fixture-finale-art')
+    assert.equal(
+      academyStageArt(
+        { ...startFullAcademy('kinetic', 7), day: 30, phase: 'ending', ending },
+        () => null,
+        resolve,
+      ),
+      'fixture-finale-art',
+    )
+    assert.equal(endingArtwork(ending), null)
+  }
+  assert.equal(jobs.size, 40)
+  assert.equal(images.size, 40)
+  assert.equal(endingArtReceipt('__proto__'), null)
+  assert.ok(page.includes('endingArtwork(ending, patrolArt.locationImageFor)'))
 }
 
 // Every permanent person has a distinct physical contract across all three forms.

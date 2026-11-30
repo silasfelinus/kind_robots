@@ -1710,10 +1710,10 @@ import {
   missionRoute,
 } from '~/utils/cometAcademy/missionTeams'
 import {
-  ENDING_STAND_INS,
   academyStageArt,
   academyVillainArt,
   endingArtKey,
+  endingArtwork,
   incidentArtKey,
   reviewedIdentityArtwork,
   returnSceneArtKey,
@@ -1968,10 +1968,9 @@ const finaleChoices = computed<KrHandChoice[]>(() => {
     return {
       id,
       label,
-      image: [
-        promArt(endingArtKey(ending)),
-        ENDING_STAND_INS[ending] ? promArt(ENDING_STAND_INS[ending]) : null,
-      ],
+      image: store.settings.art
+        ? endingArtwork(ending, patrolArt.locationImageFor)
+        : null,
       icon: FINALE_ICONS[id],
     }
   })
@@ -2054,7 +2053,17 @@ const nightArtOutcomeKeys = computed(() => {
 })
 
 const locationArtKeys = computed(() => {
-  const key = returnSceneArtKey(run.value)
+  const current = run.value
+  if (current?.phase === 'ending' && current.ending)
+    return [endingArtKey(current.ending)]
+  if (current?.phase === 'finale' && current.flowVersion === 3)
+    return (['protect', 'command', 'share', 'evacuate'] as const).flatMap(
+      (order) => {
+        const ending = finishAcademy(current, order).ending
+        return ending ? [endingArtKey(ending)] : []
+      },
+    )
+  const key = returnSceneArtKey(current)
   return key ? [key] : []
 })
 

@@ -122,10 +122,10 @@ type Drone = {
   leaving: boolean
 }
 type Kitten = { tower: number; index: number; ticks: number }
-type WindowActor={tower:number;index:number;ticks:number}
-type BeeSwarm=WindowActor&{x:number;y:number;sting:number}
-type Balloon=WindowActor&{x:number;y:number}
-type Rascal=WindowActor&{x:number;y:number}
+type WindowActor = { tower: number; index: number; ticks: number }
+type BeeSwarm = WindowActor & { x: number; y: number; sting: number }
+type Balloon = WindowActor & { x: number; y: number }
+type Rascal = WindowActor & { x: number; y: number }
 type Particle = {
   x: number
   y: number
@@ -668,15 +668,15 @@ class RepairRampage implements ArcadeGameInstance {
   private hazardTimer = 240
   private hazardStep = 0
   private kitten: Kitten | null = null
-  private grandpas:WindowActor[]=[]
-  private bees:BeeSwarm[]=[]
-  private balloons:Balloon[]=[]
-  private pipes=new Set<string>()
-  private rascal:Rascal|null=null
-  private pigeonTicks=0
-  private pigeonDirection=0
-  private pigeonWiggles=0
-  private radioTicks=0
+  private grandpas: WindowActor[] = []
+  private bees: BeeSwarm[] = []
+  private balloons: Balloon[] = []
+  private pipes = new Set<string>()
+  private rascal: Rascal | null = null
+  private pigeonTicks = 0
+  private pigeonDirection = 0
+  private pigeonWiggles = 0
+  private radioTicks = 0
   private kittenTimer = 400
   private rescued = 0
   private clear = 0
@@ -707,7 +707,15 @@ class RepairRampage implements ArcadeGameInstance {
     this.fixChain = 0
     this.lastFixTick = -CHAIN_WINDOW
     this.rollerTicks = 0
-    this.grandpas=[];this.bees=[];this.balloons=[];this.pipes.clear();this.rascal=null;this.pigeonTicks=0;this.pigeonDirection=0;this.pigeonWiggles=0;this.radioTicks=0
+    this.grandpas = []
+    this.bees = []
+    this.balloons = []
+    this.pipes.clear()
+    this.rascal = null
+    this.pigeonTicks = 0
+    this.pigeonDirection = 0
+    this.pigeonWiggles = 0
+    this.radioTicks = 0
     this.reserveGrace = 0
     const town = repairTownForCity(city)
     const count = town.towerCount
@@ -876,7 +884,7 @@ class RepairRampage implements ArcadeGameInstance {
       } else {
         moved = false
       }
-      if (moved) this.climbWait = CLIMB_TICKS * (this.pigeonTicks>0?2:1)
+      if (moved) this.climbWait = CLIMB_TICKS * (this.pigeonTicks > 0 ? 2 : 1)
     }
     this.placeOnTower()
     if (input.pressed.a || (input.held.a && this.fixCooldown === 0)) {
@@ -914,8 +922,15 @@ class RepairRampage implements ArcadeGameInstance {
     if (this.fixCooldown > 0) return
     this.fixCooldown = FIX_COOLDOWN
     this.punch = 8
-    if(this.rascal&&Math.abs(this.rascal.x-this.x)<26&&Math.abs(this.rascal.y-(this.y-14))<20){
-      this.addScore(SHOO_POINTS,this.rascal.x,this.rascal.y-12);this.rascal=null;this.sound.play('pop');return
+    if (
+      this.rascal &&
+      Math.abs(this.rascal.x - this.x) < 26 &&
+      Math.abs(this.rascal.y - (this.y - 14)) < 20
+    ) {
+      this.addScore(SHOO_POINTS, this.rascal.x, this.rascal.y - 12)
+      this.rascal = null
+      this.sound.play('pop')
+      return
     }
     const drone = this.drones.find(
       (d) =>
@@ -960,17 +975,51 @@ class RepairRampage implements ArcadeGameInstance {
       const blocked =
         surprise === 'sparky-wire' && this.absorbHit('rubber-gloves')
       const delta = blocked ? 0 : reward.charge
-      this.charge = Math.max(0,Math.min(MAX_CHARGE, this.charge + delta))
-      if (surprise === 'grandpa') this.grandpas.push({tower:this.tower,index,ticks:90})
-      if (surprise === 'beehive') this.bees=this.bees.filter(b=>b.tower!==this.tower||b.index!==index)
-      if (surprise === 'balloon') this.balloons.push({tower:this.tower,index,ticks:480,x:wx,y:wy})
+      this.charge = Math.max(0, Math.min(MAX_CHARGE, this.charge + delta))
+      if (surprise === 'grandpa')
+        this.grandpas.push({ tower: this.tower, index, ticks: 90 })
+      if (surprise === 'beehive')
+        this.bees = this.bees.filter(
+          (b) => b.tower !== this.tower || b.index !== index,
+        )
+      if (surprise === 'balloon')
+        this.balloons.push({
+          tower: this.tower,
+          index,
+          ticks: 480,
+          x: wx,
+          y: wy,
+        })
       if (surprise === 'radio') {
-        this.radioTicks=300
-        for(const d of this.drones)if(Math.abs(d.x-wx)<85&&Math.abs(d.y-wy)<60&&!d.leaving){d.leaving=true;d.dir=d.x<wx?-1:1;d.warn=0}
+        this.radioTicks = 300
+        for (const d of this.drones)
+          if (
+            Math.abs(d.x - wx) < 85 &&
+            Math.abs(d.y - wy) < 60 &&
+            !d.leaving
+          ) {
+            d.leaving = true
+            d.dir = d.x < wx ? -1 : 1
+            d.warn = 0
+          }
       }
-      if (surprise === 'rascal-toolkit'&&this.rascal?.tower===this.tower){this.rascal=null;this.sound.play('pop')}
-      if (surprise === 'cake') for(let c=0;c<TOWER_COLS;c++)this.fx.burst(t.x+4+c*CELL+CELL/2,wy,this.fxRng,{count:8,colours:[RAMPS.pink[3],RAMPS.gold[4],RAMPS.teal[3]]})
-      if (surprise === 'sparky-wire') for(let c=0;c<TOWER_COLS;c++)this.glints.push({x:t.x+4+c*CELL+CELL/2,y:wy,life:16})
+      if (surprise === 'rascal-toolkit' && this.rascal?.tower === this.tower) {
+        this.rascal = null
+        this.sound.play('pop')
+      }
+      if (surprise === 'cake')
+        for (let c = 0; c < TOWER_COLS; c++)
+          this.fx.burst(t.x + 4 + c * CELL + CELL / 2, wy, this.fxRng, {
+            count: 8,
+            colours: [RAMPS.pink[3], RAMPS.gold[4], RAMPS.teal[3]],
+          })
+      if (surprise === 'sparky-wire')
+        for (let c = 0; c < TOWER_COLS; c++)
+          this.glints.push({
+            x: t.x + 4 + c * CELL + CELL / 2,
+            y: wy,
+            life: 16,
+          })
       if (surprise === 'toolbox') {
         const tool = toolboxTool(this.level, this.tower, index)
         if (this.tools.length < 3) {
@@ -1003,7 +1052,7 @@ class RepairRampage implements ArcadeGameInstance {
     const rowStart = row * TOWER_COLS
     if (t.windows.slice(rowStart, rowStart + TOWER_COLS).every(Boolean)) {
       this.addScore(ROW_BONUS, wx, wy - 24)
-      this.floaters.push({x:wx,y:wy-35,text:'FLOOR LIT!',life:55})
+      this.floaters.push({ x: wx, y: wy - 35, text: 'FLOOR LIT!', life: 55 })
       this.charge = Math.min(MAX_CHARGE, this.charge + 3)
     }
     if (t.windows.every((fixed, i) => i % TOWER_COLS !== col || fixed)) {
@@ -1114,7 +1163,9 @@ class RepairRampage implements ArcadeGameInstance {
     this.reserveGrace = 120
     this.drones = []
     this.hazard = null
-    this.bees=[];this.rascal=null;this.pigeonTicks=0
+    this.bees = []
+    this.rascal = null
+    this.pigeonTicks = 0
     this.banner = {
       text: 'OIL BREAK!',
       sub: this.lives + ' ROBOTS LEFT',
@@ -1177,7 +1228,9 @@ class RepairRampage implements ArcadeGameInstance {
     }
     this.drones = []
     this.kitten = null
-    this.rascal=null;this.bees=[];this.balloons=[]
+    this.rascal = null
+    this.bees = []
+    this.balloons = []
     this.banner = {
       text: 'CITY REPAIRED!',
       sub: standing.length
@@ -1249,9 +1302,18 @@ class RepairRampage implements ArcadeGameInstance {
     this.hazard = null
     const target = this.towers[hazard.tower]
     if (!target || !target.standing || this.reserveGrace > 0) return
-    if(hazard.kind==='rascal'){
-      const fixed=target.windows.findIndex(Boolean)
-      if(fixed>=0){this.rascal={tower:hazard.tower,index:fixed,ticks:180,x:target.x+TOWER_W/2,y:windowY(Math.floor(fixed/TOWER_COLS))+CELL/2-30};this.sound.play('warn')}
+    if (hazard.kind === 'rascal') {
+      const fixed = target.windows.findIndex(Boolean)
+      if (fixed >= 0) {
+        this.rascal = {
+          tower: hazard.tower,
+          index: fixed,
+          ticks: 180,
+          x: target.x + TOWER_W / 2,
+          y: windowY(Math.floor(fixed / TOWER_COLS)) + CELL / 2 - 30,
+        }
+        this.sound.play('warn')
+      }
     } else if (hazard.kind === 'gust') {
       if (input.held.down) return
       if (this.mode === 'climb' && this.tower === hazard.tower) {
@@ -1283,7 +1345,9 @@ class RepairRampage implements ArcadeGameInstance {
       this.mode === 'climb' &&
       this.tower === hazard.tower
     ) {
-      this.pigeonTicks=300;this.pigeonWiggles=0;this.pigeonDirection=0
+      this.pigeonTicks = 300
+      this.pigeonWiggles = 0
+      this.pigeonDirection = 0
       this.floaters.push({
         x: this.x,
         y: this.y - 36,
@@ -1304,71 +1368,144 @@ class RepairRampage implements ArcadeGameInstance {
   }
 
   // Window actors have visible tells and finite lifetimes; no cosmetic RNG.
-  private updateWindowActors(input:InputFrame){
-    if(this.radioTicks>0)this.radioTicks--
-    if(this.pigeonTicks>0){
+  private updateWindowActors(input: InputFrame) {
+    if (this.radioTicks > 0) this.radioTicks--
+    if (this.pigeonTicks > 0) {
       this.pigeonTicks--
-      const dir=input.pressed.left?-1:input.pressed.right?1:0
-      if(dir&&dir!==this.pigeonDirection){this.pigeonDirection=dir;this.pigeonWiggles++}
-      if(this.pigeonWiggles>=4){this.pigeonTicks=0;this.climbWait=0;this.sound.play('pop')}
+      const dir = input.pressed.left ? -1 : input.pressed.right ? 1 : 0
+      if (dir && dir !== this.pigeonDirection) {
+        this.pigeonDirection = dir
+        this.pigeonWiggles++
+      }
+      if (this.pigeonWiggles >= 4) {
+        this.pigeonTicks = 0
+        this.climbWait = 0
+        this.sound.play('pop')
+      }
     }
-    if(this.mode==='climb'){
-      const t=this.towers[this.tower]!
-      const index=this.row*TOWER_COLS+this.col
-      const key=this.tower+':'+index
-      if(t.surprises[index]==='leaky-pipe'&&!this.pipes.has(key)){
+    if (this.mode === 'climb') {
+      const t = this.towers[this.tower]!
+      const index = this.row * TOWER_COLS + this.col
+      const key = this.tower + ':' + index
+      if (t.surprises[index] === 'leaky-pipe' && !this.pipes.has(key)) {
         this.pipes.add(key)
-        this.col=this.col===TOWER_COLS-1?this.col-1:this.col+1
+        this.col = this.col === TOWER_COLS - 1 ? this.col - 1 : this.col + 1
         this.placeOnTower()
-        this.floaters.push({x:this.x,y:this.y-30,text:'PIPE SPRAY!',life:45})
+        this.floaters.push({
+          x: this.x,
+          y: this.y - 30,
+          text: 'PIPE SPRAY!',
+          life: 45,
+        })
         this.sound.play('warn')
       }
-      if(t.surprises[index]==='beehive'&&!this.bees.some(b=>b.tower===this.tower&&b.index===index)){
-        this.bees.push({tower:this.tower,index,ticks:300,x:this.x,y:this.y-14,sting:60})
+      if (
+        t.surprises[index] === 'beehive' &&
+        !this.bees.some((b) => b.tower === this.tower && b.index === index)
+      ) {
+        this.bees.push({
+          tower: this.tower,
+          index,
+          ticks: 300,
+          x: this.x,
+          y: this.y - 14,
+          sting: 60,
+        })
         this.sound.play('warn')
       }
     }
-    for(const actor of this.grandpas){
-      if(actor.ticks>0){actor.ticks--;continue}
-      if(this.mode==='climb'&&this.tower===actor.tower&&this.row*TOWER_COLS+this.col===actor.index&&this.tools.length<3){
-        const tool=toolboxTool(this.level,actor.tower,actor.index)
-        this.tools.push(tool);actor.ticks=-1
-        this.floaters.push({x:this.x,y:this.y-35,text:REPAIR_TOOL_LABELS[tool],life:65});this.sound.play('pickup')
+    for (const actor of this.grandpas) {
+      if (actor.ticks > 0) {
+        actor.ticks--
+        continue
+      }
+      if (
+        this.mode === 'climb' &&
+        this.tower === actor.tower &&
+        this.row * TOWER_COLS + this.col === actor.index &&
+        this.tools.length < 3
+      ) {
+        const tool = toolboxTool(this.level, actor.tower, actor.index)
+        this.tools.push(tool)
+        actor.ticks = -1
+        this.floaters.push({
+          x: this.x,
+          y: this.y - 35,
+          text: REPAIR_TOOL_LABELS[tool],
+          life: 65,
+        })
+        this.sound.play('pickup')
       }
     }
-    this.grandpas=this.grandpas.filter(a=>a.ticks>=0&&this.towers[a.tower]?.standing)
-    for(const bee of this.bees){
-      bee.ticks--;bee.x+=(this.x-bee.x)*0.035;bee.y+=(this.y-20-bee.y)*0.035
-      if(--bee.sting<=0&&Math.hypot(bee.x-this.x,bee.y-(this.y-20))<15){
-        bee.sting=60
-        if(!this.reserveGrace&&!this.absorbHit('hard-hat'))this.charge-=2
+    this.grandpas = this.grandpas.filter(
+      (a) => a.ticks >= 0 && this.towers[a.tower]?.standing,
+    )
+    for (const bee of this.bees) {
+      bee.ticks--
+      bee.x += (this.x - bee.x) * 0.035
+      bee.y += (this.y - 20 - bee.y) * 0.035
+      if (
+        --bee.sting <= 0 &&
+        Math.hypot(bee.x - this.x, bee.y - (this.y - 20)) < 15
+      ) {
+        bee.sting = 60
+        if (!this.reserveGrace && !this.absorbHit('hard-hat')) this.charge -= 2
       }
     }
-    this.bees=this.bees.filter(b=>b.ticks>0&&this.towers[b.tower]?.standing&&!this.towers[b.tower]!.windows[b.index])
-    for(const balloon of this.balloons){
-      const t=this.towers[balloon.tower]
+    this.bees = this.bees.filter(
+      (b) =>
+        b.ticks > 0 &&
+        this.towers[b.tower]?.standing &&
+        !this.towers[b.tower]!.windows[b.index],
+    )
+    for (const balloon of this.balloons) {
+      const t = this.towers[balloon.tower]
       balloon.ticks--
-      if(!t?.standing){balloon.ticks=0;continue}
-      const top=windowY(t.rows-1)-5
-      balloon.y=Math.max(top,balloon.y-0.65)
-      if(this.mode==='climb'&&this.tower===balloon.tower&&this.row===t.rows-1&&Math.abs(this.x-balloon.x)<17&&balloon.y<=top+12){
-        this.addScore(650,balloon.x,balloon.y-10);this.floaters.push({x:balloon.x,y:balloon.y-20,text:'BALLOON CAUGHT!',life:60})
-        balloon.ticks=0;this.sound.play('extra')
+      if (!t?.standing) {
+        balloon.ticks = 0
+        continue
+      }
+      const top = windowY(t.rows - 1) - 5
+      balloon.y = Math.max(top, balloon.y - 0.65)
+      if (
+        this.mode === 'climb' &&
+        this.tower === balloon.tower &&
+        this.row === t.rows - 1 &&
+        Math.abs(this.x - balloon.x) < 17 &&
+        balloon.y <= top + 12
+      ) {
+        this.addScore(650, balloon.x, balloon.y - 10)
+        this.floaters.push({
+          x: balloon.x,
+          y: balloon.y - 20,
+          text: 'BALLOON CAUGHT!',
+          life: 60,
+        })
+        balloon.ticks = 0
+        this.sound.play('extra')
       }
     }
-    this.balloons=this.balloons.filter(b=>b.ticks>0)
-    const rascal=this.rascal
-    if(rascal){
-      const t=this.towers[rascal.tower]
-      if(!t?.standing){this.rascal=null;return}
-      const x=t.x+4+(rascal.index%TOWER_COLS)*CELL+CELL/2,y=windowY(Math.floor(rascal.index/TOWER_COLS))+CELL/2
-      rascal.x+=(x-rascal.x)*0.035;rascal.y+=(y-rascal.y)*0.035
-      if(--rascal.ticks<=0){
-        if(t.windows[rascal.index]){
-          t.windows[rascal.index]=false;t.powered=false;t.surprises[rascal.index]=null
-          t.stability=Math.max(t.stability,240);this.floaters.push({x,y:y-12,text:'RASCAL!',life:60})
+    this.balloons = this.balloons.filter((b) => b.ticks > 0)
+    const rascal = this.rascal
+    if (rascal) {
+      const t = this.towers[rascal.tower]
+      if (!t?.standing) {
+        this.rascal = null
+        return
+      }
+      const x = t.x + 4 + (rascal.index % TOWER_COLS) * CELL + CELL / 2,
+        y = windowY(Math.floor(rascal.index / TOWER_COLS)) + CELL / 2
+      rascal.x += (x - rascal.x) * 0.035
+      rascal.y += (y - rascal.y) * 0.035
+      if (--rascal.ticks <= 0) {
+        if (t.windows[rascal.index]) {
+          t.windows[rascal.index] = false
+          t.powered = false
+          t.surprises[rascal.index] = null
+          t.stability = Math.max(t.stability, 240)
+          this.floaters.push({ x, y: y - 12, text: 'RASCAL!', life: 60 })
         }
-        this.rascal=null
+        this.rascal = null
       }
     }
   }
@@ -1516,7 +1653,15 @@ class RepairRampage implements ArcadeGameInstance {
       start: false,
     }
     const frame: InputFrame = { held, pressed: { ...held } }
-    if(this.rascal&&Math.abs(this.rascal.x-this.x)<26&&Math.abs(this.rascal.y-(this.y-14))<20&&this.fixCooldown===0){frame.pressed.a=true;return frame}
+    if (
+      this.rascal &&
+      Math.abs(this.rascal.x - this.x) < 26 &&
+      Math.abs(this.rascal.y - (this.y - 14)) < 20 &&
+      this.fixCooldown === 0
+    ) {
+      frame.pressed.a = true
+      return frame
+    }
     if (this.tools.length && this.fixCooldown === 0) {
       frame.pressed.b = true
     }
@@ -1862,7 +2007,7 @@ class RepairRampage implements ArcadeGameInstance {
           g.strokeRect(wx - 2, wy - 2, GLASS + 4, GLASS + 4)
         }
         if (surprise && !t.windows[index]) {
-          const symbol=WINDOW_SURPRISE_REWARDS[surprise].symbol
+          const symbol = WINDOW_SURPRISE_REWARDS[surprise].symbol
           drawText(g, symbol, wx + 3, wy + 3, {
             color: RAMPS.gold[4],
             outline: INK,
@@ -1987,7 +2132,9 @@ class RepairRampage implements ArcadeGameInstance {
           ? 'GULL!'
           : hazard.kind === 'pigeon'
             ? 'COO!'
-            : hazard.kind==='rascal'?'GIGGLE!':'GUST!',
+            : hazard.kind === 'rascal'
+              ? 'GIGGLE!'
+              : 'GUST!',
         tx,
         ty - 16,
         { align: 'center', color, outline: INK },
@@ -1995,24 +2142,69 @@ class RepairRampage implements ArcadeGameInstance {
     }
   }
 
-  private renderWindowActors(g:CanvasRenderingContext2D){
-    for(const a of this.grandpas){
-      const t=this.towers[a.tower];if(!t?.standing)continue
-      const x=t.x+4+(a.index%TOWER_COLS)*CELL+CELL/2,y=windowY(Math.floor(a.index/TOWER_COLS))+CELL/2
-      shadedOrb(g,x,y-2,4,RAMPS.cream);g.fillStyle=RAMPS.gold[3];g.fillRect(x+4,y-5+Math.sin(this.tick/8)*3,3,5)
-      if(a.ticks===0)drawText(g,'T',x,y-11,{align:'center',color:RAMPS.gold[4],outline:INK})
+  private renderWindowActors(g: CanvasRenderingContext2D) {
+    for (const a of this.grandpas) {
+      const t = this.towers[a.tower]
+      if (!t?.standing) continue
+      const x = t.x + 4 + (a.index % TOWER_COLS) * CELL + CELL / 2,
+        y = windowY(Math.floor(a.index / TOWER_COLS)) + CELL / 2
+      shadedOrb(g, x, y - 2, 4, RAMPS.cream)
+      g.fillStyle = RAMPS.gold[3]
+      g.fillRect(x + 4, y - 5 + Math.sin(this.tick / 8) * 3, 3, 5)
+      if (a.ticks === 0)
+        drawText(g, 'T', x, y - 11, {
+          align: 'center',
+          color: RAMPS.gold[4],
+          outline: INK,
+        })
     }
-    for(const b of this.bees)for(let i=0;i<5;i++){
-      const x=b.x+Math.cos(this.tick/8+i*1.25)*12,y=b.y+Math.sin(this.tick/8+i*1.25)*9
-      g.fillStyle=RAMPS.gold[3];g.fillRect(x-2,y-1,5,3);g.fillStyle=INK;g.fillRect(x,y-1,1,3)
-      g.fillStyle=RAMPS.cream[4];g.fillRect(x-1,y-3,3,2)
+    for (const b of this.bees)
+      for (let i = 0; i < 5; i++) {
+        const x = b.x + Math.cos(this.tick / 8 + i * 1.25) * 12,
+          y = b.y + Math.sin(this.tick / 8 + i * 1.25) * 9
+        g.fillStyle = RAMPS.gold[3]
+        g.fillRect(x - 2, y - 1, 5, 3)
+        g.fillStyle = INK
+        g.fillRect(x, y - 1, 1, 3)
+        g.fillStyle = RAMPS.cream[4]
+        g.fillRect(x - 1, y - 3, 3, 2)
+      }
+    for (const b of this.balloons) {
+      shadedOrb(g, b.x, b.y, 5, RAMPS.pink)
+      g.strokeStyle = RAMPS.cream[3]
+      g.beginPath()
+      g.moveTo(b.x, b.y + 5)
+      g.lineTo(b.x + Math.sin(this.tick / 10) * 3, b.y + 13)
+      g.stroke()
     }
-    for(const b of this.balloons){
-      shadedOrb(g,b.x,b.y,5,RAMPS.pink);g.strokeStyle=RAMPS.cream[3];g.beginPath();g.moveTo(b.x,b.y+5);g.lineTo(b.x+Math.sin(this.tick/10)*3,b.y+13);g.stroke()
+    if (this.rascal) {
+      const r = this.rascal
+      bevel(g, r.x - 6, r.y - 7, 12, 12, RAMPS.rust, { depth: 1 })
+      g.fillStyle = RAMPS.gold[4]
+      g.fillRect(r.x - 4, r.y - 4, 2, 2)
+      g.fillRect(r.x + 2, r.y - 4, 2, 2)
+      drawText(g, '!', r.x, r.y - 16, {
+        align: 'center',
+        color: RAMPS.gold[4],
+        outline: INK,
+      })
     }
-    if(this.rascal){const r=this.rascal;bevel(g,r.x-6,r.y-7,12,12,RAMPS.rust,{depth:1});g.fillStyle=RAMPS.gold[4];g.fillRect(r.x-4,r.y-4,2,2);g.fillRect(r.x+2,r.y-4,2,2);drawText(g,'!',r.x,r.y-16,{align:'center',color:RAMPS.gold[4],outline:INK})}
-    if(this.pigeonTicks>0){g.fillStyle=RAMPS.steel[3];g.fillRect(this.x-6,this.y-42,12,5);shadedOrb(g,this.x+4,this.y-45,3,RAMPS.steel);drawText(g,'WIGGLE!',this.x,this.y-54,{align:'center',color:RAMPS.gold[4],outline:INK})}
-    if(this.radioTicks>0)drawText(g,'RADIO ON',W/2,31,{align:'center',color:RAMPS.teal[3],outline:INK})
+    if (this.pigeonTicks > 0) {
+      g.fillStyle = RAMPS.steel[3]
+      g.fillRect(this.x - 6, this.y - 42, 12, 5)
+      shadedOrb(g, this.x + 4, this.y - 45, 3, RAMPS.steel)
+      drawText(g, 'WIGGLE!', this.x, this.y - 54, {
+        align: 'center',
+        color: RAMPS.gold[4],
+        outline: INK,
+      })
+    }
+    if (this.radioTicks > 0)
+      drawText(g, 'RADIO ON', W / 2, 31, {
+        align: 'center',
+        color: RAMPS.teal[3],
+        outline: INK,
+      })
   }
   private renderDrone(g: CanvasRenderingContext2D, d: Drone) {
     const lx = d.x + d.dir * 6

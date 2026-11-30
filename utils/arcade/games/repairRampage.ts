@@ -17,6 +17,7 @@ import { REPAIR_RAMPAGE_MUSIC } from '../repairRampage/music'
 import { REPAIR_TOOL_LABELS, toolboxTool } from '../repairRampage/powerups'
 import type { RepairTool } from '../repairRampage/powerups'
 import type { MusicLoop } from '../sound'
+import { TOWN_HALL,readRepairSave,newStormBoss,nextBossPhase,BOSS_LABELS,type Upgrade,type RepairSave,type BossState,type BossName } from '../repairRampage/tour'
 import { sceneFor,columnsFor,dayPhase,type BuildingKind } from '../repairRampage/regions'
 import { repairTownForCity } from '../repairRampage/towns'
 import { repairHazardForCity } from '../repairRampage/hazards'
@@ -649,6 +650,23 @@ class RepairRampage implements ArcadeGameInstance {
 
   private tick = 0
   private townTick=0
+  private letters=0
+  private upgrades=new Set<Upgrade>()
+  private postcards:RepairSave['postcards']={}
+  private saveData:RepairSave|null=null
+  private stored:RepairSave|null=null
+  private selectEnabled=false
+  private menu:number|null=null
+  private hall:{cursor:number;next:number}|null=null
+  private album:number|null=null
+  private boss:BossState|null=null
+  private bossCleared=false
+  private bossTargets:Array<{tower:number;row:number;col:number}>=[]
+  private get maxCharge(){return this.upgrades.has('battery')?120:MAX_CHARGE}
+  private get climbTicks(){return this.upgrades.has('climb')?6:CLIMB_TICKS}
+  private get chainWindow(){return CHAIN_WINDOW+(this.upgrades.has('chain')?60:0)}
+  get save(){return this.demo?undefined:this.saveData}
+  get menuOpen(){return this.menu!==null||this.hall!==null||this.album!==null}
   private wanda=false
   private girder=false
   private transport:{from:number;to:number;ticks:number;row:number;kind:'line'|'crane'}|null=null
@@ -708,13 +726,138 @@ class RepairRampage implements ArcadeGameInstance {
     this.sound = options.sound
     this.demo = options.demo
     this.hiScore = options.hiScore
+    this.selectEnabled=!!options.selectScreen&&!this.demo
+    this.stored=this.demo?null:readRepairSave(options.resume)
+    this.saveData=this.stored
+    if(this.stored)this.postcards={...this.stored.postcards}
     this.startCity(1)
+    if(this.selectEnabled)this.menu=0
+    else if(this.stored)this.resumeTour(this.stored)
+    else this.checkpoint()
+  }
+
+  private get menuItems(){return [...(this.stored?['CONTINUE TOUR']:[]),'NEW TOUR','POSTCARD ALBUM']}
+  private checkpoint(){
+    if(this.demo)return
+    this.saveData={v:1,city:this.level,score:this.score,lives:Math.max(1,this.lives),charge:Math.max(1,this.charge),letters:this.letters,upgrades:[...this.upgrades],postcards:{...this.postcards},wanda:this.wanda}
+    this.stored=this.saveData
+  }
+  private keepPostcards(){
+    if(this.demo||!this.saveData)return
+    this.saveData={...this.saveData,postcards:{...this.postcards}};this.stored=this.saveData
+  }
+  private resumeTour(s:RepairSave){
+    this.menu=null;this.score=s.score;this.lives=s.lives;this.charge=s.charge;this.letters=s.letters;this.upgrades=new Set(s.upgrades);this.postcards={...s.postcards};this.wanda=s.wanda;this.startCity(s.city);this.checkpoint()
+  }
+  private newTour(){
+    this.menu=null;this.score=0;this.lives=4;this.charge=MAX_CHARGE;this.letters=0;this.upgrades.clear();this.wanda=false;this.tools=[];this.protection=null;this.over=false;this.startCity(1);this.checkpoint()
+  }
+  private advanceTown(city:number){this.startCity(city);if((city-1)%5===0&&city<=21)this.checkpoint()}
+  private updateMenu(input:InputFrame){
+    const items=this.menuItems
+    if(input.pressed.up)this.menu=(this.menu!+items.length-1)%items.length
+    else if(input.pressed.down)this.menu=(this.menu!+1)%items.length
+    else if(input.pressed.a||input.pressed.start){const item=items[this.menu!];if(item==='CONTINUE TOUR'&&this.stored)this.resumeTour(this.stored);else if(item==='POSTCARD ALBUM'){this.menu=null;this.album=0}else this.newTour()}
+  }
+  private buyUpgrade(id:Upgrade){
+    const item=TOWN_HALL.find(u=>u.id===id)!
+    if(this.upgrades.has(id)||this.letters<item.cost){this.sound.play('warn');return}
+    this.letters-=item.cost;this.upgrades.add(id);if(id==='battery')this.charge=this.maxCharge;this.sound.play('pickup')
+  }
+  private updateHall(input:InputFrame){
+    const h=this.hall!
+    if(input.pressed.up)h.cursor=(h.cursor+TOWN_HALL.length)%(TOWN_HALL.length+1)
+    else if(input.pressed.down)h.cursor=(h.cursor+1)%(TOWN_HALL.length+1)
+    else if(input.pressed.b||(input.pressed.a&&h.cursor===TOWN_HALL.length)){this.hall=null;this.advanceTown(h.next)}
+    else if(input.pressed.a)this.buyUpgrade(TOWN_HALL[h.cursor]!.id)
+  }
+  private beginBoss(kind:BossName){
+    this.boss=newStormBoss(kind);this.drones=[];this.hazard=null;this.rascal=null;this.bees=[];this.transport=null
+    this.charge=Math.max(65,this.charge)
+    // Give the boss a solid repair surface even after a town collapse.
+    for(const t of this.towers){t.standing=true;t.windows.fill(true);t.powered=true;t.stability=t.maxStability}
+    this.bossPhase()
+  }
+  private bossPhase(){
+    const b=this.boss!;this.bossTargets=[]
+    const t=this.towers[0]!
+    if(b.kind==='wanda'&&b.phase===3){for(let i=0;i<3;i++)this.bossTargets.push({tower:0,row:Math.max(0,t.rows-3+i),col:t.cols-1})}
+    else if(b.kind==='sulk'&&b.phase===3){for(let i=0;i<6;i++){const tower=i%this.towers.length,building=this.towers[tower]!;this.bossTargets.push({tower,row:Math.min(building.rows-1,Math.floor(i/this.towers.length)+1),col:Math.floor(building.cols/2)})}}
+    else for(let i=0;i<b.goal;i++){const tower=i%this.towers.length,building=this.towers[tower]!;this.bossTargets.push({tower,row:Math.min(building.rows-1,Math.floor(i/this.towers.length)+(b.phase===2?Math.max(1,building.rows-3):0)),col:(i+1)%building.cols})}
+    this.banner={text:(b.kind==='wanda'?'WRECKING WANDA':'STORM CLOUD SULK')+' '+b.phase,sub:BOSS_LABELS[b.kind][b.phase-1],ticks:120}
+    this.sound.play('warn')
+  }
+  private fixBossTarget(){
+    const b=this.boss!
+    const index=this.bossTargets.findIndex(p=>p.tower===this.tower&&p.row===this.row&&p.col===this.col)
+    if(index<0)return
+    if(b.kind==='sulk'&&b.phase===3&&index!==0){this.sound.play('warn');this.floaters.push({x:this.x,y:this.y-30,text:'RAINBOW ORDER!',life:50});return}
+    this.bossTargets.splice(index,1);b.progress++;this.addScore(500,this.x,this.y-30);this.sound.play('pickup')
+    if(b.progress<b.goal)return
+    if(nextBossPhase(b)){
+      this.boss=null;this.bossCleared=true;this.bossTargets=[]
+      if(b.kind==='wanda')this.wanda=true
+      this.addScore(3500,W/2,86);this.checkClear()
+      this.banner={text:b.kind==='wanda'?'WANDA JOINS!':'THE CLOUD CHEERS!',sub:b.kind==='wanda'?'CRANE REBUILD UNLOCKED':'RAINBOW RESTORED',ticks:CLEAR_TICKS}
+    }else this.bossPhase()
+  }
+  private updateBoss(input:InputFrame){
+    const b=this.boss!;b.tick++
+    if(this.fixCooldown>0)this.fixCooldown--
+    if(this.punch>0)this.punch--
+    if(this.reserveGrace>0)this.reserveGrace--
+    if(input.pressed.b)this.activateTool()
+    if(this.transport)this.updateTransport()
+    else if(this.mode==='climb')this.climb(input)
+    else if(this.mode==='ground')this.walk(input)
+    else this.fall()
+    if(this.boss!==b)return
+    const interval=b.phase===3?180:135
+    if(b.tick%interval===interval-45){b.target=(b.target+1)%this.towers.length;b.warn=45;this.sound.play('warn')}
+    if(b.warn>0&&--b.warn===0){
+      const target=this.towers[b.target]!
+      if(this.reserveGrace===0&&this.mode==='climb'&&this.tower===b.target&&!this.absorbHit(b.kind==='sulk'?'umbrella':'hard-hat')){
+        this.charge-=b.phase===2?12:7
+        if(b.kind==='wanda'&&b.phase===2||b.kind==='sulk'&&b.phase===2&&!input.held.down)this.letGo()
+        else if(this.row>0){this.row--;this.placeOnTower()}
+        this.sound.play('boom')
+      }
+      this.burst(target.x+target.width/2,windowY(target.rows-1),10,RAMPS.gold[4])
+    }
+    if(this.charge<=0)this.chargeOut()
+  }
+  private renderBoss(g:CanvasRenderingContext2D){
+    const b=this.boss!
+    const x=this.towers[b.target]!.x+this.towers[b.target]!.width/2
+    if(b.kind==='wanda'){
+      bevel(g,10,48,38,24,RAMPS.gold,{depth:2});g.fillStyle=RAMPS.steel[3];g.fillRect(24,39,Math.max(20,x-24),5)
+      g.strokeStyle=RAMPS.steel[4];g.beginPath();g.moveTo(x,44);g.lineTo(x+Math.sin(b.tick/12)*20,90);g.stroke()
+      shadedOrb(g,x+Math.sin(b.tick/12)*20,90,10,RAMPS.steel)
+    }else{drawCloud(g,x,56,28,RAMPS.purple);drawCloud(g,x+20,61,18,RAMPS.steel);if(b.warn>0){g.fillStyle=rgba(RAMPS.sky[3],0.3);g.fillRect(x-10,64,20,GROUND-64)}}
+    if(b.warn>0){g.fillStyle=rgba(RAMPS.ember[3],0.22);g.fillRect(x-18,72,36,GROUND-72);drawText(g,'MOVE!',x,76,{align:'center',color:RAMPS.gold[4],outline:INK})}
+    this.bossTargets.forEach((p,i)=>{const t=this.towers[p.tower]!,x=t.x+4+p.col*CELL+CELL/2,y=windowY(p.row)+CELL/2;g.fillStyle=b.kind==='sulk'&&b.phase===3?RAINBOW[i%RAINBOW.length]!:RAMPS.ember[3];g.fillRect(x-6,y-6,12,12);drawText(g,b.kind==='sulk'&&b.phase===3?String(i+1):'!',x,y-3,{align:'center',color:'#ffffff',outline:INK})})
+    drawText(g,'PHASE '+b.phase+'   FIX '+b.progress+'/'+b.goal,W/2,H-10,{align:'center',color:RAMPS.gold[4],outline:INK})
+  }
+  private renderTourMenu(g:CanvasRenderingContext2D){
+    const title=this.hall?'TOWN HALL':this.album!==null?'POSTCARD ALBUM':'THE BIG FIX TOUR'
+    drawText(g,title,W/2,34,{scale:2,align:'center',color:RAMPS.gold[4],outline:INK})
+    if(this.hall){
+      drawText(g,'THANK-YOU LETTERS '+this.letters,W/2,57,{align:'center',color:RAMPS.cream[4],outline:INK})
+      TOWN_HALL.forEach((item,i)=>{const y=69+i*25;hudPanel(g,25,y,W-50,22,this.hall!.cursor===i?RAMPS.gold:RAMPS.purple);drawText(g,item.label+'   '+(this.upgrades.has(item.id)?'OWNED':item.cost),35,y+3,{color:'#ffffff',outline:INK});drawText(g,item.desc,35,y+13,{color:RAMPS.teal[3],outline:INK})})
+      hudPanel(g,25,196,W-50,22,this.hall.cursor===TOWN_HALL.length?RAMPS.gold:RAMPS.purple);drawText(g,'NEXT REGION',W/2,204,{align:'center',color:'#ffffff',outline:INK})
+    }else if(this.album!==null){
+      const region=this.album
+      for(let i=0;i<5;i++){const t=repairTownForCity(region*5+i+1),n=this.postcards[t.id]??0,y=65+i*28;hudPanel(g,25,y,W-50,25,n===2?RAMPS.gold:RAMPS.purple);drawText(g,t.name.toUpperCase(),35,y+9,{color:'#ffffff',outline:INK});drawText(g,n===2?'GOLD':n===1?'SAVED':'LOCKED',W-35,y+9,{align:'right',color:RAMPS.cream[4],outline:INK})}
+      drawText(g,'LEFT / RIGHT   B BACK',W/2,219,{align:'center',color:RAMPS.gold[4],outline:INK})
+    }else this.menuItems.forEach((item,i)=>{const y=80+i*40;hudPanel(g,40,y,W-80,32,this.menu===i?RAMPS.gold:RAMPS.purple);drawText(g,item,W/2,y+12,{align:'center',color:'#ffffff',outline:INK})})
   }
 
   // --- setup -------------------------------------------------------------------
 
   private startCity(city: number) {
     this.level = city
+    this.boss=null;this.bossCleared=false;this.bossTargets=[]
+    if(this.upgrades.has('tool')&&this.tools.length===0)this.tools.push('super-wrench')
     this.townTick=0;this.transport=null;this.girder=false;this.objectiveFailed=false;this.neighbourWait.clear()
     this.fixChain = 0
     this.lastFixTick = -CHAIN_WINDOW
@@ -793,9 +936,13 @@ class RepairRampage implements ArcadeGameInstance {
     if (this.banner && --this.banner.ticks <= 0) this.banner = null
     if (this.over) return
     const controls = this.demo ? this.demoInput() : input
+    if(this.menu!==null){this.updateMenu(controls);return}
+    if(this.album!==null){if(controls.pressed.b||controls.pressed.a){this.album=null;this.menu=0}else if(controls.pressed.left)this.album=(this.album+4)%5;else if(controls.pressed.right)this.album=(this.album+1)%5;return}
+    if(this.hall){this.updateHall(controls);return}
+    if(this.boss){this.updateBoss(controls);return}
 
     if (this.clear > 0) {
-      if (--this.clear === 0) this.startCity(this.level + 1)
+      if (--this.clear === 0){const next=this.level+1;if(this.level%5===0&&this.selectEnabled)this.hall={cursor:0,next};else this.advanceTown(next)}
       return
     }
     this.townTick++
@@ -855,7 +1002,7 @@ class RepairRampage implements ArcadeGameInstance {
       Math.min(t.cols - 1, Math.floor((this.x - t.x - 4) / CELL)),
     )
     this.row = 0
-    this.climbWait = CLIMB_TICKS
+    this.climbWait = this.climbTicks
     this.placeOnTower()
     this.sound.play('blip')
   }
@@ -905,7 +1052,7 @@ class RepairRampage implements ArcadeGameInstance {
       } else {
         moved = false
       }
-      if (moved) this.climbWait = CLIMB_TICKS * (this.pigeonTicks > 0 ? 2 : 1)
+      if (moved) this.climbWait = this.climbTicks * (this.pigeonTicks > 0 ? 2 : 1)
     }
     this.placeOnTower()
     if (input.pressed.a || (input.held.a && this.fixCooldown === 0)) {
@@ -1007,6 +1154,7 @@ class RepairRampage implements ArcadeGameInstance {
     }
     if(this.mode==='ground'&&this.wanda){const i=this.towers.findIndex(t=>!t.standing&&Math.abs(this.x-(t.x+t.width/2))<t.width/2+8);if(i>=0){this.rebuildTower(i);return}}
     if (this.mode !== 'climb') return
+    if(this.boss){this.fixBossTarget();return}
     this.repairWindow(this.row, this.col)
   }
 
@@ -1020,7 +1168,7 @@ class RepairRampage implements ArcadeGameInstance {
     const surprise = t.surprises[index]
     t.surprises[index] = null
     this.fixChain =
-      this.tick - this.lastFixTick <= CHAIN_WINDOW ? this.fixChain + 1 : 1
+      this.tick - this.lastFixTick <= this.chainWindow ? this.fixChain + 1 : 1
     this.lastFixTick = this.tick
     t.stability = Math.min(t.maxStability, t.stability + FIX_STEADY)
     const wx = t.x + 4 + col * CELL + CELL / 2
@@ -1031,7 +1179,7 @@ class RepairRampage implements ArcadeGameInstance {
       const blocked =
         surprise === 'sparky-wire' && this.absorbHit('rubber-gloves')
       const delta = blocked ? 0 : reward.charge
-      this.charge = Math.max(0, Math.min(MAX_CHARGE, this.charge + delta))
+      this.charge = Math.max(0, Math.min(this.maxCharge, this.charge + delta))
       if (surprise === 'grandpa')
         this.grandpas.push({ tower: this.tower, index, ticks: 90 })
       if (surprise === 'beehive')
@@ -1109,7 +1257,7 @@ class RepairRampage implements ArcadeGameInstance {
     if (t.windows.slice(rowStart, rowStart + t.cols).every(Boolean)) {
       this.addScore(ROW_BONUS, wx, wy - 24)
       this.floaters.push({ x: wx, y: wy - 35, text: 'FLOOR LIT!', life: 55 })
-      this.charge = Math.min(MAX_CHARGE, this.charge + 3)
+      this.charge = Math.min(this.maxCharge, this.charge + 3)
     }
     if (t.windows.every((fixed, i) => i % t.cols !== col || fixed)) {
       this.addScore(COLUMN_BONUS, wx, wy - 30)
@@ -1123,7 +1271,7 @@ class RepairRampage implements ArcadeGameInstance {
     if (t.windows.every(Boolean)) {
       t.powered = true
       this.addScore(TOWER_BONUS, wx, wy - 36)
-      this.charge = Math.min(MAX_CHARGE, this.charge + 10)
+      this.charge = Math.min(this.maxCharge, this.charge + 10)
       this.banner = {
         text: 'ROOFTOP ONLINE!',
         sub: t.rooftop.toUpperCase().replaceAll('-', ' '),
@@ -1147,7 +1295,7 @@ class RepairRampage implements ArcadeGameInstance {
       })
       this.sound.play('extra')
     } else if (this.rng() < 0.03) {
-      this.charge = Math.min(MAX_CHARGE, this.charge + 12)
+      this.charge = Math.min(this.maxCharge, this.charge + 12)
       this.floaters.push({ x: wx, y: wy - 18, text: 'CHARGE!', life: 40 })
       this.fx.burst(this.x, this.y - 30, this.fxRng, {
         count: 10,
@@ -1195,7 +1343,7 @@ class RepairRampage implements ArcadeGameInstance {
       const tower = this.towers[this.tower]!
       this.row = Math.min(tower.rows - 1, this.row + 3)
       this.placeOnTower()
-      this.climbWait = CLIMB_TICKS
+      this.climbWait = this.climbTicks
     } else {
       this.protection = tool
     }
@@ -1210,7 +1358,7 @@ class RepairRampage implements ArcadeGameInstance {
       this.sound.play('die')
       return
     }
-    this.charge = MAX_CHARGE
+    this.charge = this.maxCharge
     this.mode = 'ground'
     this.x = 12
     this.y = GROUND
@@ -1274,13 +1422,16 @@ class RepairRampage implements ArcadeGameInstance {
     if(scene?.special==='lamps'&&this.townTick>scene.par&&this.towers.some(t=>t.kind==='lighthouse'&&!t.powered))this.objectiveFailed=true
     if(scene?.special==='bells'&&this.townTick>scene.par/2&&this.towers.some(t=>t.kind==='clock'&&!t.powered))this.objectiveFailed=true
     if (standing.some((t) => !t.windows.every(Boolean))) return
+    if(this.wanda&&this.towers.some(t=>!t.standing)&&this.girder)return
+    if(!this.bossCleared&&(this.level===5||this.level===10)){this.beginBoss(this.level===5?'wanda':'sulk');return}
     const special=scene?.special
     const wonSpecial=!!special&&!this.objectiveFailed&&this.towers.filter(t=>t.kind===(special==='lamps'?'lighthouse':'clock')).every(t=>t.powered)
     if(wonSpecial)this.addScore(2500,W/2,82)
+    if(!this.demo){const town=repairTownForCity(this.level);const gold=standing.length===this.towers.length&&!this.objectiveFailed;this.postcards[town.id]=Math.max(this.postcards[town.id]??0,gold?2:1) as 1|2;this.letters=Math.min(999,this.letters+(gold?3:1));this.keepPostcards()}
     const bonus = 1000 * standing.length * this.level
     if (bonus) this.addScore(bonus, W / 2, 90)
     // A grateful city tops Bolt up for the next one.
-    this.charge = Math.min(MAX_CHARGE, this.charge + 10)
+    this.charge = Math.min(this.maxCharge, this.charge + 10)
     this.clear = CLEAR_TICKS
     for (const t of standing) {
       this.fx.burst(t.x + t.width / 2, windowY(t.rows - 1), this.fxRng, {
@@ -1311,7 +1462,7 @@ class RepairRampage implements ArcadeGameInstance {
 
   private updateRooftops() {
     if (this.tick % 240 === 0 && this.hasRooftop('roof-garden')) {
-      this.charge = Math.min(MAX_CHARGE, this.charge + 3)
+      this.charge = Math.min(this.maxCharge, this.charge + 3)
       this.floaters.push({
         x: this.x,
         y: this.y - 36,
@@ -1727,6 +1878,7 @@ class RepairRampage implements ArcadeGameInstance {
       frame.pressed.a = true
       return frame
     }
+    if(this.boss){const p=this.bossTargets[0];if(!p)return frame;const t=this.towers[p.tower]!;if(this.mode==='climb'&&this.tower===p.tower){if(this.row<p.row)held.up=true;else if(this.row>p.row)held.down=true;else if(this.col<p.col)held.right=true;else if(this.col>p.col)held.left=true;else if(this.fixCooldown===0)frame.pressed.a=true}else if(this.mode==='climb')held.down=true;else if(this.mode==='ground'){const x=t.x+t.width/2;if(Math.abs(x-this.x)>5)held[x>this.x?'right':'left']=true;else held.up=true}return frame}
     if (this.tools.length && this.fixCooldown === 0) {
       frame.pressed.b = true
     }
@@ -1804,6 +1956,7 @@ class RepairRampage implements ArcadeGameInstance {
 
   render(g: CanvasRenderingContext2D) {
     this.renderSky(g)
+    if(this.menu!==null||this.album!==null||this.hall){this.renderTourMenu(g);return}
     this.towers.forEach((t, i) => this.renderTower(g, t, i))
     this.renderTransport(g)
     this.renderStreet(g)
@@ -1814,6 +1967,7 @@ class RepairRampage implements ArcadeGameInstance {
     for (const d of this.drones) this.renderDrone(g, d)
     this.renderHazard(g)
     this.renderWindowActors(g)
+    if(this.boss)this.renderBoss(g)
     for (const f of this.flashes) {
       const k = f.life / 14
       glow(g, f.x, f.y, 14 + (1 - k) * 46, '#ffffff', 0.9 * k)
@@ -2331,7 +2485,7 @@ class RepairRampage implements ArcadeGameInstance {
     }
     const flip = this.facing < 0
     // The antenna glows teal while there's charge to spare, red when it's low.
-    const low = this.charge / MAX_CHARGE <= 0.2
+    const low = this.charge / this.maxCharge <= 0.2
     glow(g, x, feet - 36, 6, low ? RAMPS.ember[2] : RAMPS.teal[3], 0.7)
     drawSprite(g, sprite, x, feet + 1, { anchor: 'feet', flipX: flip })
     if (this.punch > 0 && this.punch <= 4) {
@@ -2356,7 +2510,7 @@ class RepairRampage implements ArcadeGameInstance {
       shadow: INK,
     })
     // The charge gauge, flashing red as it runs dry.
-    const frac = Math.max(0, this.charge) / MAX_CHARGE
+    const frac = Math.max(0, this.charge) / this.maxCharge
     const alarm = frac <= 0.2 && Math.floor(this.tick / 15) % 2 === 0
     hudPanel(g, 95, 2, 84, 20, alarm ? RAMPS.ember : RAMPS.purple)
     drawSprite(g, BOLT_ICON, 103, 12)

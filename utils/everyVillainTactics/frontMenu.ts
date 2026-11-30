@@ -686,6 +686,21 @@ export const ONE_SHOT_MENU: ReadonlyArray<{
     tag: 'Four-HP lieutenant boss',
   },
 ]
+/** A separate selector keeps the 48 lairs out of the origin battle list. */
+export function lairStages(origin: string): Array<
+  StageDraft & { owner: string; ownerAlias: string }
+> {
+  return IDENTITY_ARCS.flatMap((identity) => {
+    if (!identity.signature.startsWith(origin + '-')) return []
+    const stage = STAGE_PRESETS.find(
+      (entry) => entry.id === 'lair-' + identity.signature,
+    )
+    return stage
+      ? [{ ...stage, owner: identity.signature, ownerAlias: identity.villain.alias }]
+      : []
+  })
+}
+
 export function oneShotStages(): Array<
   StageDraft & { art: string; tag: string }
 > {

@@ -91,6 +91,15 @@
         <button
           type="button"
           class="evf-item"
+          data-testid="front-lairs"
+          @click="store.openScreen('lairs')"
+        >
+          <span class="evf-item-label">Villain Lairs</span>
+          <small>48 rival strongholds · choose your opponent</small>
+        </button>
+        <button
+          type="button"
+          class="evf-item"
           data-testid="front-settings"
           @click="store.openScreen('settings')"
         >
@@ -142,7 +151,11 @@
       </header>
 
       <div
-        v-if="store.screen === 'story' || store.screen === 'oneshot'"
+        v-if="
+          store.screen === 'story' ||
+          store.screen === 'oneshot' ||
+          store.screen === 'lairs'
+        "
         class="evf-body kr-scroll evf-setup"
       >
         <p class="evf-lede">
@@ -264,6 +277,7 @@
             </span>
           </button>
         </div>
+        <template v-if="store.screen !== 'lairs'">
         <p class="evf-foil-note" data-testid="front-foil-note">
           First Bell foil: {{ foilAlias }} · supporting cast joins
           automatically.
@@ -606,6 +620,55 @@
             </button>
           </div>
         </div>
+        </template>
+        <template v-if="store.screen === 'lairs'">
+          <h3 class="evf-label">04 / Choose a rival stronghold</h3>
+          <div
+            class="evf-segments"
+            role="radiogroup"
+            aria-label="Lair power family"
+            data-roving="horizontal"
+          >
+            <button
+              v-for="option in POWER_ORIGINS"
+              :key="option.id"
+              type="button"
+              role="radio"
+              :aria-checked="lairOrigin === option.id"
+              :data-testid="'front-lair-family-' + option.id"
+              @click="lairOrigin = option.id"
+            >
+              {{ option.name }}
+            </button>
+          </div>
+          <div class="evf-stages">
+            <button
+              v-for="stage in visibleLairs"
+              :key="stage.id"
+              type="button"
+              class="evf-stage"
+              :data-testid="'front-' + stage.id"
+              @click="store.startOneShot(stage.id, pickedLead, pickedView)"
+            >
+              <img
+                v-if="lairArtwork(stage)"
+                :src="lairArtwork(stage)!"
+                alt=""
+                loading="lazy"
+              />
+              <span v-else class="evf-art-fallback" aria-hidden="true">✦</span>
+              <span class="evf-stage-text">
+                <small class="evf-kicker">{{ stage.ownerAlias }}</small>
+                <strong>{{ stage.title }}</strong>
+                <span>{{ stage.objective }}</span>
+              </span>
+            </button>
+          </div>
+          <p class="evf-lede">
+            Internal encounter preview. Canonical enemy rosters and final
+            arena artwork are still being integrated.
+          </p>
+        </template>
         <template v-if="store.screen === 'oneshot'">
           <h3 class="evf-label">04 / Pick a battlefield</h3>
           <div class="evf-stages">
@@ -921,6 +984,7 @@ import {
   PLAYABLE_PERSPECTIVES,
   canStartOneShot,
   oneShotStages,
+  lairStages,
 } from '~/utils/everyVillainTactics/frontMenu'
 import {
   PERSPECTIVES,
@@ -1000,6 +1064,23 @@ const oneShots = computed(() =>
     canStartOneShot(stage.id, pickedLead.value),
   ),
 )
+const lairOrigin = ref<PowerOriginId>('accident')
+const visibleLairs = computed(() => lairStages(lairOrigin.value))
+watch(
+  [visibleLairs, () => store.screen, () => viewer.token],
+  ([stages, screen]) => {
+    if (screen !== 'lairs') return
+    for (const stage of stages) void paintedArt.ensure(paintedMapArtId(stage.id))
+  },
+  { immediate: true },
+)
+function lairArtwork(stage: { id: string; owner: string }): string | null {
+  const id = paintedMapArtId(stage.id)
+  return (
+    (id ? paintedArt.images[id]?.src : null) ??
+    identityArtwork(stage.owner, 'villain')
+  )
+}
 const additionalOriginStages = computed(() =>
   oneShots.value.filter((stage) =>
     [
@@ -1064,6 +1145,7 @@ const BACKDROPS: Record<string, string> = {
   title: 'front/splash-v2',
   story: 'encounters/the-fire-drill-that-wasnt',
   oneshot: 'districts/waterfront-market',
+  lairs: 'districts/industrial-foundry',
   settings: 'districts/engineering-workshop',
   scrapbook: 'front/splash',
 }
@@ -1125,6 +1207,7 @@ const panelKicker = computed(
     ({
       story: 'NEW STORY · MISSION 01 OF 06',
       oneshot: 'ONE-SHOT BATTLES',
+      lairs: 'VILLAIN LAIRS · STRONGHOLDS',
       settings: 'CONSOLE SETTINGS',
       scrapbook: 'SCRAPBOOK · MOMENTS FROM YOUR SAVES',
     })[store.screen as 'story'] ?? '',
@@ -1134,6 +1217,7 @@ const panelTitle = computed(
     ({
       story: 'First Bell',
       oneshot: 'Choose a battle',
+      lairs: 'Choose a rival lair',
       settings: 'Settings',
       scrapbook: 'Scrapbook',
     })[store.screen as 'story'] ?? '',

@@ -190,7 +190,7 @@ import {
 export type TacticalPerspective = Perspective
 /** Front-menu screens; null means the battle console has focus. */
 export type FrontScreen =
-  'title' | 'story' | 'oneshot' | 'settings' | 'scrapbook'
+  'title' | 'story' | 'oneshot' | 'lairs' | 'settings' | 'scrapbook'
 
 export const PERSPECTIVES: Record<
   TacticalPerspective,

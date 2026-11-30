@@ -25,6 +25,7 @@ on:
       - 'utils/scripts/verifyCabinetSavePlumberKelpglass.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberLowTide.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberRaftRide.test.ts'
+      - 'utils/scripts/verifyCabinetSavePlumberHullRooms.test.ts'
       - '.github/workflows/save-plumber-maker-contract.yml'
 permissions:
   contents: read
@@ -74,3 +75,5 @@ jobs:
         run: npx tsx utils/scripts/verifyCabinetSavePlumberLowTide.test.ts
       - name: Verify Glassboat Boneyard raft ride under gull dive-bombs
         run: npx tsx utils/scripts/verifyCabinetSavePlumberRaftRide.test.ts
+      - name: Verify Glassboat Boneyard beached hull rooms and mast climb
+        run: npx tsx utils/scripts/verifyCabinetSavePlumberHullRooms.test.ts

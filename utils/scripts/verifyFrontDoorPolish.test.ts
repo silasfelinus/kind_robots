@@ -99,16 +99,19 @@ for (const page of ['pages/build-bench.vue', 'pages/shared-with-me.vue']) {
   )
 }
 
-// 3. The homepage mission line wraps on phones instead of cutting off mid-word.
+// 3. The homepage founder letter wraps on phones rather than truncating.
 const directory = read('components/home/home-visitor-directory.vue')
-const mission = directory.match(/<p\s+class="visitor-mission-line([^"]*)"/)
-assert.ok(mission, 'mission line present')
-assert.doesNotMatch(
-  mission?.[1] ?? '',
-  /\btruncate\b/,
-  'mission line must not truncate',
+const mission = directory.match(
+  /<p\s+v-for="\(paragraph, index\) in founderNoteParagraphs"[\s\S]*?<\/p>/,
 )
-assert.match(directory, /Helping fund mosquito nets\./)
+const missionHtml = mission?.[0] ?? ''
+assert.ok(missionHtml, 'founder letter paragraphs present')
+assert.match(missionHtml, /class="whitespace-pre-wrap"/)
+assert.doesNotMatch(
+  missionHtml,
+  /\b(?:truncate|whitespace-nowrap|line-clamp-\d+)\b/,
+)
+assert.match(directory, /Every \$2 buys one mosquito net/)
 
 // 4. /register explains what an account is for in plain words and that the
 //    games stay free without one (2026-11-20 PT: the link preview read

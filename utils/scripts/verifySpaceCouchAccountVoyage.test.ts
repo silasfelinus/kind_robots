@@ -15,9 +15,10 @@ import type { CompletedVoyage } from '../gameOfCaptains/completedVoyages'
 
 const run = startVoyage('vale', ['rue', 'vela', 'mox'], 20261120)
 const remote = parseVoyageBackup(createVoyageBackup(run, []))
+const bounded = createBoundedVoyageBackup(run, [])
 assert.equal(
-  createBoundedVoyageBackup(run, []),
-  createVoyageBackup(run, []),
+  bounded,
+  createVoyageBackup(run, [], new Date(parseVoyageBackup(bounded).exportedAt)),
   'portable exports preserve the existing v1 format',
 )
 assert.throws(

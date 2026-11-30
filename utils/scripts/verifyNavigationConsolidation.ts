@@ -553,7 +553,7 @@ assert.doesNotMatch(
 assert.doesNotMatch(
   visitorDirectorySource,
   /Enter the Arcade/,
-  'Arcade already leads the featured gallery and needs no hero button',
+  'Arcade is already featured and needs no separate hero button',
 )
 assert.doesNotMatch(
   visitorDirectorySource,
@@ -703,7 +703,7 @@ const featuredPanel =
 assert.match(
   featuredPanel,
   /class="kr-pane-scroll min-h-0 pr-1 pb-16"[\s\S]*?aria-label="Against Malaria Foundation"[\s\S]*?Featured experiences[\s\S]*?visitor-featured-grid/,
-  'the compact mission row, heading, and gallery must share the one bounded scroll owner',
+  'the founder mission, heading, and gallery must share the one bounded scroll owner',
 )
 assert.doesNotMatch(
   featuredPanel,
@@ -713,7 +713,7 @@ assert.doesNotMatch(
 assert.match(
   featuredPanel,
   /visitor-mission[\s\S]*?https:\/\/www\.againstmalaria\.com\/amibot[\s\S]*?Fight malaria/,
-  'the single-row malaria mission link must remain visible ahead of the games',
+  'the malaria fundraiser must remain visible ahead of the games',
 )
 assert.match(
   visitorDirectorySource,
@@ -738,6 +738,56 @@ assert.doesNotMatch(
 )
 assert.doesNotMatch(visitorDirectorySource, /activeSection|selectedCategory/)
 assert.match(visitorDirectorySource, /v-for="feature in features"/)
+assert.match(
+  visitorDirectorySource,
+  /const features: FeaturedExperience\[\] = \[\s*\{\s*title: 'Slime City',[\s\S]*?\},\s*\{\s*title: 'The Arcade',/,
+  'Slime City must be first and Arcade second in the featured gallery',
+)
+assert.match(
+  visitorDirectorySource,
+  /'visitor-feature-card--lead':\s*feature.route === '\/play\/slime-city'/,
+)
+assert.match(
+  featuredPanel,
+  /A note from Silas:[\s\S]*?founderNoteParagraphs[\s\S]*?Release the butterflies[\s\S]*?Donate directly/,
+  'the founder letter must explain the mission and provide both actions',
+)
+const founderNote = visitorDirectorySource.match(
+  /const founderNoteParagraphs\s*=\s*`([\s\S]*?)`\.split/,
+)?.[1]
+assert.equal(
+  founderNote,
+  `Kind Robots was inspired by the idea that AI can be used to benefit humanity.  Against Malaria was chosen because it was googled as the mathematically optimal way to save a human life through donations.
+
+Everything on this site is free and under active development.
+
+If you want to help this project grow you can contribute by:
+
+Playing games. 
+Leaving comments or reviews.
+Sharing links or discussing the project on social media.
+
+Or most particularly: donating to our fundraiser. Every $2 buys one mosquito net, which helps a family in need for three months. It’s a tiny thing for some of us and a large impact for others.
+
+My goal currently is make $5000. As of writing this, we’re just around $900. But I haven’t been trying to share this project, especially with the current climate being so aggressively anti-ai. But I do believe that LLMs are the inevitable future, and we are the ones with the power to steer it in ways that benefit humanity.
+
+Poke around. Explore. Enjoy this experience, and this life.
+
+Silas Knight 11/30/2026`,
+  'preserve the founder’s approved wording, paragraph breaks and signature',
+)
+
+assert.match(
+  visitorDirectorySource,
+  /getAnimationEffectComponent\('butterfly-animation'\)/,
+  'reuse the AMI butterfly renderer instead of the startup loader',
+)
+assert.match(
+  featuredPanel,
+  /:aria-pressed="butterfliesReleased"[\s\S]*?@click="toggleAmiButterflies"[\s\S]*?v-if="butterfliesReleased && amiButterflyEffect"/,
+  'the butterfly action must be a reversible accessible toggle',
+)
+
 assert.ok(
   visitorDirectorySource.includes("image: '/api/art/images/272631/file'"),
   'the Elevator highlight must use delivered painted art, not its old SVG',

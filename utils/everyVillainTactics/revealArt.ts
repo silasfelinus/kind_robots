@@ -219,8 +219,7 @@ export function paintedCrewArtId(unit: {
   henchmanName?: string
   lieutenantName?: string
 }): number | null {
-  if (unit.maxHp !== 1 || !unit.henchmanName || unit.lieutenantName)
-    return null
+  if (unit.maxHp !== 1 || !unit.henchmanName || unit.lieutenantName) return null
   return PAINTED_EVT_SUPPORT_ART[unit.identity + ':henchman'] ?? null
 }
 

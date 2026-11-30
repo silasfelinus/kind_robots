@@ -374,9 +374,7 @@ for (const stage of ACCIDENT_LAIR_PRESETS) {
     const captain = fresh.units.find(
       (unit) => unit.henchmanName === crew.captain,
     )!
-    const member = fresh.units.find(
-      (unit) => unit.henchmanName === crew.name,
-    )!
+    const member = fresh.units.find((unit) => unit.henchmanName === crew.name)!
     assert.equal(captain.maxHp, 1)
     assert.equal(member.maxHp, 1)
     assert.equal(captain.henchmanType, member.henchmanType)

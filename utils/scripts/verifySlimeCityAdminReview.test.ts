@@ -26,7 +26,9 @@ assert.deepEqual(setCardCleared(checked, card.id, true), [card.id])
 assert.deepEqual(setCardCleared(checked, card.id, false), [])
 assert.deepEqual(setCardCleared(checked, 'invalid-id', true), checked)
 assert.deepEqual(
-  parseClearedCards(JSON.stringify([card.id, card.id, another.id, 'invalid', 123])),
+  parseClearedCards(
+    JSON.stringify([card.id, card.id, another.id, 'invalid', 123]),
+  ),
   [card.id, another.id],
 )
 assert.deepEqual(parseClearedCards('broken JSON'), [])
@@ -34,7 +36,10 @@ assert.deepEqual(parseClearedCards('{}'), [])
 assert.deepEqual(parseClearedCards(null), [])
 const cleared = new Set(checked)
 assert.deepEqual(filterReviewStatus(CARDS, cleared, 'cleared'), [card])
-assert.equal(filterReviewStatus(CARDS, cleared, 'uncleared').length, CARDS.length - 1)
+assert.equal(
+  filterReviewStatus(CARDS, cleared, 'uncleared').length,
+  CARDS.length - 1,
+)
 assert.deepEqual(filterReviewStatus(CARDS, cleared, 'all'), CARDS)
 
 for (const level of ['all', 1, 2, 3] as const) {

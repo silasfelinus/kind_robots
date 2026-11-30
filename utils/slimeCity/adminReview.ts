@@ -21,9 +21,13 @@ export function parseClearedCards(raw: string | null): string[] {
     const value: unknown = JSON.parse(raw ?? '[]')
     if (!Array.isArray(value)) return []
     const valid = new Set(CARDS.map((card) => card.id))
-    return [...new Set(value.filter(
-      (id): id is string => typeof id === 'string' && valid.has(id),
-    ))]
+    return [
+      ...new Set(
+        value.filter(
+          (id): id is string => typeof id === 'string' && valid.has(id),
+        ),
+      ),
+    ]
   } catch {
     return []
   }
@@ -47,9 +51,7 @@ export function filterReviewStatus(
   status: ReviewStatus,
 ) {
   if (status === 'all') return cards
-  return cards.filter(
-    (card) => cleared.has(card.id) === (status === 'cleared'),
-  )
+  return cards.filter((card) => cleared.has(card.id) === (status === 'cleared'))
 }
 
 export function buildSlimeReview(input: unknown) {

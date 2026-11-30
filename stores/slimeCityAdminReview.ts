@@ -25,14 +25,16 @@ export const useSlimeCityAdminReviewStore = defineStore(
     let storageKey = ''
 
     function loadChecklist(userId: number | null) {
-      storageKey = userId === null ? '' : 'slime-city:review-cleared:v1:' + userId
+      storageKey =
+        userId === null ? '' : 'slime-city:review-cleared:v1:' + userId
       clearedIds.value = []
       storageWarning.value = ''
       if (!import.meta.client || !storageKey) return
       try {
         clearedIds.value = parseClearedCards(localStorage.getItem(storageKey))
       } catch {
-        storageWarning.value = 'Device storage unavailable. Checks last only for this visit.'
+        storageWarning.value =
+          'Device storage unavailable. Checks last only for this visit.'
       }
     }
 
@@ -44,7 +46,8 @@ export const useSlimeCityAdminReviewStore = defineStore(
         localStorage.setItem(storageKey, JSON.stringify(clearedIds.value))
         storageWarning.value = ''
       } catch {
-        storageWarning.value = 'Could not save checks to this device. Keep this page open to retain them.'
+        storageWarning.value =
+          'Could not save checks to this device. Keep this page open to retain them.'
       }
     }
 

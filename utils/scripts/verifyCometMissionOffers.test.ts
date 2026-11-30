@@ -1294,7 +1294,7 @@ for (const seed of [7, 77]) {
         signature: 'impact-fire',
       }
       const migrated = restoreAcademy(legacy)
-      assert.deepEqual(migrated, run)
+      assert.deepEqual(migrated, JSON.parse(JSON.stringify(run)))
       run = migrated!
     }
     const site = CITY_SITES.find(

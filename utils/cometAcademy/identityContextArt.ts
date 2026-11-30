@@ -20,10 +20,13 @@ const candidates = new Map(
         row.asset,
       ),
     )
-    .map((row) => [
-      row.asset.replace('comet-city-academy/', ''),
-      { artJobId: row.artJobId, artImageId: row.artImageId },
-    ] as const),
+    .map(
+      (row) =>
+        [
+          row.asset.replace('comet-city-academy/', ''),
+          { artJobId: row.artJobId, artImageId: row.artImageId },
+        ] as const,
+    ),
 )
 
 export function identityContextReceipt(key: string) {

@@ -59,10 +59,12 @@ export const usePromPatrolArtStore = defineStore('promPatrolArt', () => {
 
   async function loadIdentityContexts(keys: readonly string[]): Promise<void> {
     if (!user.isAdmin) return
-    const ids = new Set(keys.flatMap((key) => {
-      const receipt = identityContextReceipt(key)
-      return receipt ? [receipt.artImageId] : []
-    }))
+    const ids = new Set(
+      keys.flatMap((key) => {
+        const receipt = identityContextReceipt(key)
+        return receipt ? [receipt.artImageId] : []
+      }),
+    )
     await Promise.all([...ids].map((id) => artJobs.loadJobImage(id)))
   }
 

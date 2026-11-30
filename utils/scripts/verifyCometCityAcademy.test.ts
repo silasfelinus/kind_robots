@@ -9,7 +9,10 @@ import {
   type PersonalMemory,
 } from '../cometAcademy/personalQuests'
 import assert from 'node:assert/strict'
-import { identityContextSlots, identityContextReceipt } from '../cometAcademy/identityContextArt'
+import {
+  identityContextSlots,
+  identityContextReceipt,
+} from '../cometAcademy/identityContextArt'
 import {
   PATROL_ART_RECEIPTS,
   PATROL_OUTCOME_ART_RECEIPTS,
@@ -4494,15 +4497,23 @@ for (const title of [
   assert.equal(new Set(candidates.map((row) => row.artJobId)).size, 94)
   assert.equal(slots.filter((slot) => slot.shipped).length, 48)
   assert.deepEqual(
-    slots.filter((slot) => !slot.shipped && !slot.candidate).map((slot) => slot.key).sort(),
+    slots
+      .filter((slot) => !slot.shipped && !slot.candidate)
+      .map((slot) => slot.key)
+      .sort(),
     ['identities/accident-fire/hero', 'identities/mutant-earth/student'],
   )
   assert.equal(identityContextReceipt('__proto__'), null)
   assert.equal(identityContextReceipt('returns/academy-roof'), null)
-  console.log('PROM_CONTEXT_ART_COVERAGE ' + JSON.stringify({
-    authored: slots.length,
-    exactShipped: slots.filter((slot) => slot.shipped).length,
-    verifiedPrivateCandidates: candidates.length,
-    missingOrQuarantined: slots.filter((slot) => !slot.shipped && !slot.candidate).length,
-  }))
+  console.log(
+    'PROM_CONTEXT_ART_COVERAGE ' +
+      JSON.stringify({
+        authored: slots.length,
+        exactShipped: slots.filter((slot) => slot.shipped).length,
+        verifiedPrivateCandidates: candidates.length,
+        missingOrQuarantined: slots.filter(
+          (slot) => !slot.shipped && !slot.candidate,
+        ).length,
+      }),
+  )
 }

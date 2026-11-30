@@ -76,6 +76,8 @@ export type PlumberSlot = {
   reserve?: PlumberPower
   chapelCaches?: string[]
   toolRoll?: PlumberPower[]
+  /** World 1 courses cleared when she last picked a Tinker's Cottage pipe. */
+  cottage?: number
   gurgle?: true
 }
 
@@ -462,6 +464,7 @@ export function readPlumberSlot(
     ...(readPower(r.reserve) ? { reserve: readPower(r.reserve) } : {}),
     ...(chapelCaches.length ? { chapelCaches } : {}),
     ...(toolRoll.length ? { toolRoll } : {}),
+    ...(count(r.cottage, 99) && r.cottage > 0 ? { cottage: r.cottage } : {}),
     ...(r.gurgle === true ? { gurgle: true as const } : {}),
   }
 }

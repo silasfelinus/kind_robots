@@ -26,6 +26,7 @@ import {
   nodeOfCourse,
   optionalCourse,
   optionalCourseAtNode,
+  TINKERS_COTTAGE_NODE_ID,
 } from './savePlumberLevels'
 import { MAP_CLIP_WORLDS } from './savePlumberMapClips'
 
@@ -302,7 +303,11 @@ export function stageNode(code: string): MapNode | undefined {
 
 /** A node she can play today. */
 export function nodeBuilt(node: MapNode | undefined): boolean {
-  return !!node?.stage || !!optionalCourseAtNode(node?.id)
+  return (
+    !!node?.stage ||
+    !!optionalCourseAtNode(node?.id) ||
+    node?.id === TINKERS_COTTAGE_NODE_ID
+  )
 }
 
 function cleared(id: string, exit: StageExit, progress: MapProgress) {
@@ -437,7 +442,9 @@ export function worldCompletion(
   world: number,
   progress: MapProgress,
 ): WorldCompletion {
-  const built = worldMap(world).nodes.filter(nodeBuilt)
+  const built = worldMap(world).nodes.filter(
+    (node) => nodeBuilt(node) && node.kind !== 'bonus',
+  )
   const done = new Set([...progress.done, ...(progress.secrets ?? [])])
   const secrets = built.filter((n) => SECRET_EXITS_READY.has(n.id))
   const gears = built.flatMap((node) => {

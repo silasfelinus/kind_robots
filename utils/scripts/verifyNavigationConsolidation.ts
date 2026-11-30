@@ -571,9 +571,6 @@ assert.match(
   'Daily Dreams must retain the original Home dashboard navigation destination',
 )
 assert.ok(homePageSource.includes('<home-visitor-directory v-else'))
-assert.ok(visitorDirectorySource.includes('showcaseHref(card)'))
-assert.ok(visitorDirectorySource.includes('props.showcase.rails.art'))
-assert.ok(visitorDirectorySource.includes('props.showcase.rails.dreams'))
 assert.ok(homePageSource.includes('v-if="isAdmin"'))
 assert.ok(
   homePageSource.includes('flex h-full min-h-0 flex-col gap-2 overflow-hidden'),
@@ -677,13 +674,16 @@ assert.ok(
 assert.ok(serverSelectorSource.includes("buttonLabel || 'Server settings'"))
 assert.ok(serverSelectorSource.includes('saveOpenAi'))
 assert.ok(serverSelectorSource.includes('saveAnthropic'))
-assert.ok(visitorDirectorySource.includes('const updates = ['))
-assert.ok(visitorDirectorySource.includes('Development notes #'))
+assert.doesNotMatch(
+  visitorDirectorySource,
+  /visitor-tabs|visitor-updates|visitor-creations|Filter experiences|Development notes #|<footer/,
+  'the public home is now a single highlights gallery without redundant tabs or footer',
+)
 assert.ok(visitorDirectorySource.includes('kr-panes'))
 assert.equal(
   visitorDirectorySource.match(/kr-pane-scroll/g)?.length,
-  3,
-  'the three co-resident visitor gallery panels must use the multi-pane scroll primitive',
+  1,
+  'both gallery modes share one bounded scroll owner',
 )
 assert.doesNotMatch(visitorDirectorySource, /\bkr-scroll\b/)
 assert.ok(visitorDirectorySource.includes('container-type: inline-size'))
@@ -699,13 +699,11 @@ assert.match(
   'wider tablet containers must restore two featured experience columns',
 )
 const featuredPanel =
-  visitorDirectorySource
-    .split('id="visitor-featured"')[1]
-    ?.split('id="visitor-updates"')[0] ?? ''
+  visitorDirectorySource.split('id="visitor-featured"')[1] ?? ''
 assert.match(
   featuredPanel,
-  /class="kr-pane-scroll min-h-0 pr-1"[\s\S]*?aria-label="Against Malaria Foundation"[\s\S]*?Featured experiences[\s\S]*?Filter experiences[\s\S]*?visitor-featured-grid/,
-  'the compact mission row, heading, filters, and gallery must share the one bounded scroll owner',
+  /class="kr-pane-scroll min-h-0 pr-1 pb-16"[\s\S]*?aria-label="Against Malaria Foundation"[\s\S]*?Featured experiences[\s\S]*?visitor-featured-grid/,
+  'the compact mission row, heading, and gallery must share the one bounded scroll owner',
 )
 assert.doesNotMatch(
   featuredPanel,
@@ -738,8 +736,8 @@ assert.doesNotMatch(
   /\b(?:sm|md|lg|xl|2xl):grid-cols-/,
   'shared homepage tiles must size their grids to the actual container',
 )
-assert.ok(visitorDirectorySource.includes('activeSection'))
-assert.ok(visitorDirectorySource.includes('selectedCategory'))
+assert.doesNotMatch(visitorDirectorySource, /activeSection|selectedCategory/)
+assert.match(visitorDirectorySource, /v-for="feature in features"/)
 assert.ok(
   visitorDirectorySource.includes("image: '/api/art/images/272631/file'"),
   'the Elevator highlight must use delivered painted art, not its old SVG',

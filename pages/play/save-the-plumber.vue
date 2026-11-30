@@ -599,6 +599,22 @@
                     {{ arcade.slowReading ? 'ON' : 'OFF' }}
                   </button>
                 </div>
+                <div class="plumber-guide-action justify-between">
+                  <span class="plumber-guide-description">
+                    <strong>Calm motion</strong>
+                    <small
+                      >Story scenes hold still and bosses stop shaking</small
+                    >
+                  </span>
+                  <button
+                    type="button"
+                    class="plumber-control"
+                    :aria-pressed="arcade.stillCamera"
+                    @click="arcade.setStillCamera(!arcade.stillCamera)"
+                  >
+                    {{ arcade.stillCamera ? 'ON' : 'OFF' }}
+                  </button>
+                </div>
               </div>
               <div class="plumber-guide-bottom">
                 <p>Settings take effect when you enter the game.</p>

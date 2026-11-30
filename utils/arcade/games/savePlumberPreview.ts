@@ -6750,16 +6750,31 @@ export class PlumberRun implements ArcadeGameInstance {
     )
   }
 
+  /** Calm motion, switched from the cabinet mid-run (reduced-motion support, t-012). */
+  setStillCamera(still: boolean) {
+    this.stillCamera = still
+  }
+
+  /**
+   * Where the story cinematic draws its painted panel: a slow push-in and pan,
+   * or, under calm motion, the same framing held still at its midpoint.
+   */
+  storyPanelFrame(t: number) {
+    const shot = this.stillCamera ? 0.5 : t
+    const zoom = 1.04 + shot * 0.06
+    const w = W * zoom
+    const h = H * zoom
+    const drift = this.storyPanel === 2 ? 1 : 0
+    return { x: (W - w) * (drift ? 1 - shot : shot), y: (H - h) * 0.5, w, h }
+  }
+
   private renderStory(g: CanvasRenderingContext2D) {
     const panel = STORY[Math.min(this.storyPanel, STORY.length - 1)]!
     const art = stagePlate(PLUMBER_ART.cutscene(panel.art))
     const t = 1 - this.modeTimer / this.storyPanelTicks
     if (art) {
-      const zoom = 1.04 + t * 0.06
-      const w = W * zoom
-      const h = H * zoom
-      const drift = this.storyPanel === 2 ? 1 : 0
-      g.drawImage(art, (W - w) * (drift ? 1 - t : t), (H - h) * 0.5, w, h)
+      const frame = this.storyPanelFrame(t)
+      g.drawImage(art, frame.x, frame.y, frame.w, frame.h)
     } else {
       g.fillStyle = '#1c2946'
       g.fillRect(0, 0, W, H)
@@ -8591,7 +8606,8 @@ export class PlumberRun implements ArcadeGameInstance {
       hurt: 4,
       defeat: 5,
     }[boss.state]
-    const shake = boss.state === 'tell' ? Math.sin(this.tick) * 1.5 : 0
+    const shake =
+      boss.state === 'tell' && !this.stillCamera ? Math.sin(this.tick) * 1.5 : 0
     const tall =
       boss.kind === 'flange' && boss.hp <= 1
         ? 92

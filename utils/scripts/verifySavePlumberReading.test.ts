@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { findArcadeGame } from '../arcade/games'
 import {
   createSavePlumberPreview,
   PLUMBER_LARGE_TEXT,
@@ -124,5 +125,52 @@ assert.match(page, /arcade\.setLargeText\(!arcade\.largeText\)/)
 assert.match(page, /arcade\.setSlowReading\(!arcade\.slowReading\)/)
 assert.match(page, /<strong>Large text<\/strong>/)
 assert.match(page, /<strong>Slow reading<\/strong>/)
+
+// Calm motion (conductor save-the-plumber t-012 reduced-motion support): the
+// cabinet's still-camera choice holds each story cinematic panel at one framing
+// instead of pushing in and panning, and stops the boss wind-up shake.
+type Mover = {
+  stillCamera: boolean
+  storyPanel: number
+  setStillCamera(still: boolean): void
+  storyPanelFrame(t: number): { x: number; y: number; w: number; h: number }
+}
+const mover = (stillCamera?: boolean) =>
+  createSavePlumberPreview({
+    rng: () => 0.5,
+    sound: { play() {} },
+    demo: false,
+    hiScore: 0,
+    stillCamera,
+  }) as unknown as Mover
+const moving = mover(false)
+for (const panel of [0, 2]) {
+  moving.storyPanel = panel
+  assert.notDeepEqual(
+    moving.storyPanelFrame(0),
+    moving.storyPanelFrame(1),
+    `full motion pans story panel ${panel}`,
+  )
+}
+const calm = mover(true)
+for (const panel of [0, 1, 2, 3]) {
+  calm.storyPanel = panel
+  const start = calm.storyPanelFrame(0)
+  assert.deepEqual(start, calm.storyPanelFrame(0.5))
+  assert.deepEqual(start, calm.storyPanelFrame(1), `panel ${panel} holds still`)
+  assert.ok(
+    start.w >= 480 && start.h >= 270,
+    'a held panel still fills the screen',
+  )
+  assert.ok(start.x <= 0 && start.y <= 0 && start.x + start.w >= 480)
+}
+moving.setStillCamera(true)
+moving.storyPanel = 0
+assert.deepEqual(moving.storyPanelFrame(0), moving.storyPanelFrame(1))
+const preview = source('../arcade/games/savePlumberPreview.ts')
+assert.match(preview, /boss\.state === 'tell' && !this\.stillCamera/)
+assert.equal(findArcadeGame('save-the-plumber')?.calmMotion, true)
+assert.match(page, /arcade\.setStillCamera\(!arcade\.stillCamera\)/)
+assert.match(page, /<strong>Calm motion<\/strong>/)
 
 console.log('save the plumber reading options: ok')

@@ -45,8 +45,8 @@ export const ALLIANCE_DECK_SIZE = CLASH_DECK_SIZE
 export const SOLO_DECK_SIZE = CLASH_DECK_SIZE
 
 /**
- * The base collection every account owns (baseCollection.ts): each crew's
- * 20-card Solo deck plus twenty mercenaries. Every starter deck fits inside it.
+ * Permanent starter entitlement (baseCollection.ts), including former
+ * starter cards. Every current starter deck fits inside it.
  */
 export const STARTER_CARD_IDS: ReadonlySet<string> = BASE_CARD_SET
 

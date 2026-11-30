@@ -1,68 +1,186 @@
-// The base collection every account owns from the start.
-// Silas, 2026-11-10 PT: "all users should start with an open collection of 20
-// cards from each faction and/or mercenaries. there wouldn't be all unlocked,
-// but there's a significant chunk. from now on, everyone, including me as
-// admin, should be restricted to those base cards and then cards that they
-// particularly unlock in play modes or booster packs (earned through playing)."
-//
-// Each crew's canonical 20-card Solo Clash deck (its founders included), plus
-// twenty non-rare mercenaries spread across the cost curve. Everything else
-// comes from packs and play.
-import { alleyDeck } from './alleys'
-import { CLASH_GUESTS, clashDeck } from './clash'
-import { MERCENARY_RARE_IDS } from './mercenaryCards'
-import { CARDS, TEAMS } from './prototypes'
-
-export const BASE_MERCENARY_COUNT = 20
-
-function baseMercenaries(dealt: ReadonlySet<string>): string[] {
-  const pool = CARDS.filter(
-    (card) =>
-      card.team === 'mercenary' &&
-      !MERCENARY_RARE_IDS.has(card.id) &&
-      !dealt.has(card.id),
-  ).sort((a, b) => a.cost - b.cost || a.id.localeCompare(b.id))
-  const want = Math.max(0, BASE_MERCENARY_COUNT - dealt.size)
-  return Array.from(
-    { length: Math.min(want, pool.length) },
-    (_, i) => pool[Math.floor(((i + 0.5) * pool.length) / want)]!.id,
-  )
-}
-
-/**
- * Starters keep changing (fighters first, gear folded into fighters), but a
- * card that was ever dealt in a crew's starter stays in everyone's base. A
- * saved deck built from an older starter then still passes the server's
- * ownership check instead of failing every story save.
- */
-const EVER_STARTER_IDS = [
-  ...TEAMS.flatMap((team) => [
-    ...alleyDeck(team.id).slice(0, 19),
-    CLASH_GUESTS[team.id],
-  ]),
-  'laser',
-  's3-catgirls-garrote',
-  'ninthlife',
-  's3-riot-firework-bishop',
-  's3-ironjaw-bridgebreaker',
-  's3-bloodfairies-karaoke-oracle',
-  // t-051 (2026-11-18): Spiked Choker became a fighter; these left the
-  // Bloodfairies starter or its alley pool and must stay owned.
-  's2-bloodfairies-roadie-megaphone',
-  's3-bloodfairies-pollen-queen',
-]
-const crewCards = [
-  ...TEAMS.flatMap((team) => clashDeck(team.id)),
-  ...EVER_STARTER_IDS,
-]
-const dealtMercenaries = new Set(
-  crewCards.filter(
-    (id) => CARDS.find((card) => card.id === id)?.team === 'mercenary',
-  ),
-)
-
-/** Every card an account owns before it opens a pack or wins one in play. */
+// Permanent, append-only starter entitlement. Every account owns these cards.
+// Balance, rarity and deck edits must never move a formerly free card into packs.
+// When a starter recipe needs a new card, explicitly append its ID here.
+// Recovered from the Nov 10 original grant (3863f9c), Nov 11 grant (1c748ea)
+// and the current starter entitlement. Includes historical faction and neutral
+// grants, even when a card is no longer in a playable starter deck.
 export const BASE_CARD_IDS: readonly string[] = [
-  ...new Set([...crewCards, ...baseMercenaries(dealtMercenaries)]),
+  // catgirls
+  'calico',
+  'chimera',
+  'laser',
+  'lynx',
+  'mau',
+  'mutual-aid',
+  'ninthlife',
+  'pounce',
+  'reknit',
+  's1-alley-vet',
+  's1-nine-lives',
+  's1-roof-phantom',
+  's1-surgical-piercers',
+  's2-catgirls-backstreet-organ-donor',
+  's2-catgirls-emergency-molt',
+  's2-catgirls-lab-escape-atlas',
+  's2-catgirls-parapet-ghost-kitten',
+  's2-catgirls-sterile-alley-wire',
+  's3-catgirls-alley-vet',
+  's3-catgirls-bicycle-clinic',
+  's3-catgirls-escaped-tiger',
+  's3-catgirls-garrote',
+  's3-catgirls-glasswalker',
+  's3-catgirls-hollow-scalpel',
+  's3-catgirls-patent-saboteur',
+  's3-catgirls-scalpel-captain',
+  's3-catgirls-suture-line',
+  'scentmine',
+  'shredders',
+  'splice-runner',
+  // bloodfairies
+  'bloodwire',
+  'choker',
+  'feedback',
+  'mosh',
+  'pinprick',
+  'pogo',
+  'pogo-punk',
+  'queen',
+  'razor',
+  's1-blood-mic',
+  's1-confetti-cannon',
+  's1-pocket-punk',
+  's1-riot-choir',
+  's2-bloodfairies-bassquake-colossus',
+  's2-bloodfairies-earworm-feedback',
+  's2-bloodfairies-roadie-megaphone',
+  's3-bloodfairies-backstage-vamp',
+  's3-bloodfairies-banana-bouncer',
+  's3-bloodfairies-headliner',
+  's3-bloodfairies-karaoke-oracle',
+  's3-bloodfairies-mosh-firefly',
+  's3-bloodfairies-pollen-queen',
+  's3-bloodfairies-tour-bus',
+  's3-bloodfairies-tripcord',
+  's3-bloodfairies-van-radio',
+  'sprite',
+  'spurs',
+  // ironjaw
+  'bulldozer',
+  'ducttape',
+  'juggernaut',
+  'overclock',
+  'plating',
+  's1-forge-spark',
+  's1-scrap-welder',
+  's1-walking-foundry',
+  's2-ironjaw-foundry-lion',
+  's3-ironjaw-bonus-plate',
+  's3-ironjaw-bridgebreaker',
+  's3-ironjaw-coal-racer',
+  's3-ironjaw-dreadnought',
+  's3-ironjaw-matriarch',
+  's3-ironjaw-night-welder',
+  's3-ironjaw-union-cook',
+  'scrapper',
+  'shocktrap',
+  'slap',
+  'spare-pistons',
+  'welder',
+  'wreckingfist',
+  // riot
+  'badluck',
+  'bomber',
+  'confetti',
+  'drink',
+  'firebrand',
+  'firebreak-parade',
+  'firestorm',
+  'fuse',
+  'fusevest',
+  'kaboom',
+  'rat',
+  's1-blast-radius',
+  's1-mime-fuse',
+  's2-riot-fuse-lit-bicycle-courier',
+  's2-riot-homemade-bottle-rocket',
+  's2-riot-radioactive-parade-float',
+  's3-riot-alley-prophet',
+  's3-riot-detonation-deacon',
+  's3-riot-firework-bishop',
+  's3-riot-low-budget-grenade',
+  's3-riot-riot-bike-messenger',
+  's3-riot-thermite-archangel',
+  'spark-diver',
+  // undertow
+  'blackout',
+  'drysuit',
+  'eel',
+  'frogtrooper',
+  'grate',
+  'oracle',
+  'pipe-seer',
+  's1-static-listener',
+  's2-undertow-culvert-tollwire',
+  's2-undertow-drainpipe-interrogator',
+  's2-undertow-subsurface-warden',
+  's3-undertow-basement-watchdog',
+  's3-undertow-drain-sniper',
+  's3-undertow-floodgate-clamp',
+  's3-undertow-needle-rain-agent',
+  's3-undertow-quiet-listener',
+  's3-undertow-red-tape-sensor',
+  's3-undertow-sewer-leviathan',
+  'sonar',
+  'tripwire',
+  'visor',
+  'watcher',
+  // exchange
+  'audit-fiend',
+  'broker',
+  'collection',
+  'collector',
+  'contract',
+  'debt-holiday',
+  'debttrap',
+  'foreclosure',
+  'handshake',
+  'hushmoney',
+  'mogul',
+  'repo',
+  's1-executive-repo',
+  's1-guild-clerk',
+  's2-exchange-executive-health-coverage',
+  's3-exchange-escrow-snare',
+  's3-exchange-golden-foreclosure',
+  's3-exchange-hostile-takeover-goon',
+  's3-exchange-mortgage-minotaur',
+  's3-exchange-retainer-clerk',
+  's3-exchange-seizure-executive',
+  // mercenary
+  'merc-allergy-season',
+  'merc-angry-bees',
+  'merc-bribe-rat',
+  'merc-counterfeit-license',
+  'merc-cursed-sign',
+  'merc-debt-slug',
+  'merc-edible-kevlar',
+  'merc-escape-crab',
+  'merc-flashmob-diversion',
+  'merc-fungal-bouncer',
+  'merc-homebrew-antidote',
+  'merc-invisible-bump',
+  'merc-living-scaffold',
+  'merc-market-tripwire',
+  'merc-misaddressed-parcel',
+  'merc-parking-meter',
+  'merc-roof-dentist',
+  'merc-sewer-sommelier',
+  'merc-smog-moth',
+  'merc-spark-midwife',
+  'merc-squeaky-wheel',
+  'merc-tourist-trapdoor',
+  'merc-traffic-witch',
+  'merc-union-owl',
+  'merc-whisper-network',
 ]
 export const BASE_CARD_SET: ReadonlySet<string> = new Set(BASE_CARD_IDS)

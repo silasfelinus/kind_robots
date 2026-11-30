@@ -1633,7 +1633,8 @@ export class PlumberRun implements ArcadeGameInstance {
       node?.id ?? this.stage.code,
     )
     const opened = newlyOpened(before, this.progress)
-    const worldBoss = this.boss && this.boss.kind !== 'flange'
+    const worldBoss =
+      this.boss && this.boss.kind !== 'flange' && this.stage.code !== '3-f'
     if (worldBoss) {
       const world = this.world
       const bossFeat = PLUMBER_BOSS_FEATS[world]
@@ -2176,11 +2177,14 @@ export class PlumberRun implements ArcadeGameInstance {
         case 'boss': {
           const world = stageWorld(stage.code)
           const foreman = stage.code === '1-f'
+          const pulpJaw = stage.code === '3-f'
           this.boss = {
             kind: foreman ? 'flange' : (BOSS_KINDS[world - 1] ?? 'pressure'),
             name: foreman
               ? 'Foreman Flange'
-              : PLUMBER_WORLDS[world - 1]!.boss.name,
+              : pulpJaw
+                ? 'Old Pulpjaw'
+                : PLUMBER_WORLDS[world - 1]!.boss.name,
             taunts: foreman
               ? {
                   enter: 'Stun a roller with your wrench, then send it back!',
@@ -2190,7 +2194,13 @@ export class PlumberRun implements ArcadeGameInstance {
                   ],
                   defeat: 'All right, all right! The dam is yours.',
                 }
-              : PLUMBER_WORLDS[world - 1]!.boss.taunts,
+              : pulpJaw
+                ? {
+                    enter: 'Watch the dripping press! Strike when it lifts.',
+                    hit: ['My finest pulp!', 'No more free samples!'],
+                    defeat: 'The press is yours.',
+                  }
+                : PLUMBER_WORLDS[world - 1]!.boss.taunts,
             x: cx,
             y: bottom,
             vy: 0,
@@ -4118,6 +4128,26 @@ export class PlumberRun implements ArcadeGameInstance {
         fruit.x = hero.x
         fruit.y = hero.y - 2
         continue
+      }
+      if (fruit.state === 'resting' && this.stage.code === '3-f') {
+        const col = Math.floor(fruit.x / TILE)
+        const row = Math.floor(fruit.y / TILE)
+        const belt = this.solidAt(col, row)
+        const push =
+          belt === SOLID_BELT_RIGHT
+            ? BELT
+            : belt === SOLID_BELT_LEFT
+              ? -BELT
+              : 0
+        if (
+          push &&
+          !this.fruitWall(fruit.x + push + Math.sign(push) * 7, fruit.y - 8)
+        )
+          fruit.x += push
+        if (!this.fruitRestsOn(this.solidAt(Math.floor(fruit.x / TILE), row))) {
+          fruit.state = 'flying'
+          fruit.vy = 0
+        }
       }
       if (fruit.state !== 'flying') continue
       fruit.vy = Math.min(8, fruit.vy + GRAVITY)
@@ -9395,6 +9425,14 @@ export class PlumberRun implements ArcadeGameInstance {
         g.stroke()
       }
       return
+    }
+    if (this.stage.code === '3-f' && boss.state === 'tell') {
+      g.fillStyle = '#f4bb61'
+      for (let i = 0; i < 5; i++) {
+        const x = boss.x - 22 + i * 11
+        const y = boss.y - 64 + ((this.tick * 3 + i * 13) % 60)
+        g.fillRect(x, y, 3, 6)
+      }
     }
     const ok = drawSheetFrame(
       g,

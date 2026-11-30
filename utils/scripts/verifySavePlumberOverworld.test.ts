@@ -14,6 +14,7 @@ import {
   GEAR_COURSE_CODES,
   DRIP_PARLOUR,
   RUSTBOLT_KEEP,
+  PRESSROOM_KEEP,
   SLUICEGATE_STEPS,
   optionalCourse,
   optionalCourseAtNode,
@@ -153,6 +154,7 @@ assert.equal(
       ...CHAPEL_COURSES.map((c) => c.code),
       DRIP_PARLOUR.code,
       RUSTBOLT_KEEP.code,
+      PRESSROOM_KEEP.code,
       '1-4',
       '2-2',
     ],
@@ -1578,3 +1580,62 @@ async function verifyAccountSync() {
   assert.equal(displayedSlot()?.score, 12, 'guest save survives sign-in')
 }
 await verifyAccountSync()
+
+/** Pressroom Keep is an actual fortress, not a skipped map placeholder. */
+{
+  const stage = parseStage(PRESSROOM_KEEP)
+  assert.equal(stage.cols, 200)
+  assert.equal(stage.gate, 150)
+  assert.equal(stage.doors.length, 2)
+  assert.equal(stage.spawns.filter((spawn) => spawn.kind === 'boss').length, 1)
+  assert.ok(nodeBuilt(mapNode('3-f')))
+  assert.equal(stageNode(PRESSROOM_KEEP.code)?.id, '3-f')
+  const prior = ['3-1', '3-2', '3-h', '3-3']
+  assert.ok(nodeReachable('3-f', { done: prior }))
+  assert.ok(!nodeReachable('3-4', { done: prior }))
+  assert.ok(nodeReachable('3-4', { done: [...prior, '3-f'] }))
+  const pressroom = createSavePlumberPreview(
+    options({
+      v: 3,
+      active: 0,
+      slots: [
+        {
+          heroine: 3,
+          stage: CAMPAIGN.findIndex((course) => course.code === '3-3'),
+          node: '3-f',
+          done: prior,
+          score: 0,
+          lives: 3,
+          tokens: 0,
+        },
+        null,
+        null,
+      ],
+    }),
+  )
+  press(pressroom, 'start')
+  press(pressroom, 'a')
+  press(pressroom, 'a')
+  press(pressroom, 'a')
+  assert.equal(pressroom.stage.code, '3-f')
+  assert.equal(pressroom.mode, 'play')
+  assert.equal(pressroom.keys.length, 2)
+  assert.equal(pressroom.solidAt(48, 20), SOLID_LOCK)
+  assert.equal(pressroom.solidAt(124, 20), SOLID_LOCK)
+  const fruit = pressroom.fruits.find(
+    (item) => item.homeX === 23 * TILE + TILE / 2,
+  )!
+  const home = fruit.x
+  for (let i = 0; i < 60; i++) pressroom.update(emptyInput())
+  assert.ok(fruit.x > home + TILE, 'the bottling belt transports fruit')
+  const right = emptyInput()
+  right.held.right = true
+  for (let i = 0; i < 3000 && !pressroom.locked; i++) pressroom.update(right)
+  assert.equal(pressroom.mode, 'play')
+  assert.ok(pressroom.locked)
+  assert.equal(pressroom.boltsOpened, 2)
+  assert.ok(pressroom.checkpoints[0]?.reached)
+  assert.equal(pressroom.boss?.name, 'Old Pulpjaw')
+  assert.equal(pressroom.boss?.hp, 3)
+  assert.ok(!nodeReachable('3-4', pressroom.progress))
+}

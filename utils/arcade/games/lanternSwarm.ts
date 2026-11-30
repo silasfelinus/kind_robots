@@ -413,7 +413,7 @@ class LanternSwarm implements ArcadeGameInstance {
   private selectEnabled=false
   private get gaugeMax(){return this.gaugeBoost?150:GAUGE_MAX}
   get save():LanternSave|null|undefined{return this.demo?undefined:this.saveData}
-  get scoreBoard():string|null{return null}
+  get scoreBoard():string|null{return 'lantern-swarm'}
   get menuOpen():boolean{return !!(this.menu||this.medalPage!==null||this.workshop||this.credits)}
   private bTicks = 0
   private coneOpen = false
@@ -613,7 +613,10 @@ class LanternSwarm implements ArcadeGameInstance {
     this.place = placeOf({ lap, watch, branch, stage: 0 })
     if(watch===WATCHES.length-1)this.dawnFlock=this.flock.length===FLOCK_MAX
     this.beginStage()
-    if(!this.demo)this.keepCheckpoint()
+    if(!this.demo){
+      if(this.routeHint&&WATCHES[watch]!.length>1&&branch===1){this.charm={kind:'crane',ticks:CHARMS.crane.ticks};this.banner={text:'SCOUT BONUS',sub:'PAPER CRANE CHARM',ticks:110}}
+      this.keepCheckpoint()
+    }
   }
 
   private newMoth(
@@ -716,8 +719,14 @@ class LanternSwarm implements ArcadeGameInstance {
       this.flyTo(c.lap, c.watch, c.choice)
   }
 
+  // Dawn alternates the prior four field mechanics while the actual sky warms.
+  private get fieldSky(){
+    if(this.place.zone.sky!=='dawn'||!this.formationStage())return this.place.zone.sky
+    return (['storm','aurora','clock','dawn','garden'] as const)[this.place.stageIndex]??'dawn'
+  }
+
   private slotPos(m: Moth): Pt {
-    if (this.place.zone.sky === 'clock')
+    if (this.fieldSky === 'clock')
       return clockSlot(m.col, m.row, this.stageTick)
     const sway = Math.sin(this.tick / 70) * 12
     return {
@@ -1478,7 +1487,7 @@ class LanternSwarm implements ArcadeGameInstance {
     if (m.gone || m.mode === 'wait') return false
     if (
       !this.glow &&
-      this.place.zone.sky === 'storm' &&
+      this.fieldSky === 'storm' &&
       !lightning(this.stageTick) &&
       (inCloud(m.x, m.y, this.stageTick) ||
         this.clouds.some(
@@ -1649,7 +1658,7 @@ class LanternSwarm implements ArcadeGameInstance {
     const lantern = beamFor(this.charm?.kind ?? null)
     for (const b of this.beams) {
       if (b.owner === 'lantern' && this.charm?.kind === 'kite') this.curve(b)
-      if (!this.glow && this.place.zone.sky === 'aurora')
+      if (!this.glow && this.fieldSky === 'aurora')
         b.vx = Math.max(
           -2,
           Math.min(2, b.vx + curtainBend(b.x, b.y, this.stageTick)),
@@ -1658,7 +1667,7 @@ class LanternSwarm implements ArcadeGameInstance {
       b.y += b.vy
       if (
         !this.glow &&
-        this.place.zone.sky === 'garden' &&
+        this.fieldSky === 'garden' &&
         flowerBlocks(b.x, b.y, this.stageTick)
       ) {
         b.y = -99
@@ -2270,7 +2279,7 @@ class LanternSwarm implements ArcadeGameInstance {
 
   /** The nearest stars streak past (the game's own, on its seeded layout). */
   private renderLateHazards(g: CanvasRenderingContext2D) {
-    const sky = this.place.zone.sky
+    const sky = this.fieldSky
     if (sky === 'storm') {
       const clouds = [cloudAt(this.stageTick), ...this.clouds]
       for (const c of clouds) {
@@ -2463,7 +2472,7 @@ class LanternSwarm implements ArcadeGameInstance {
     const flap = Math.floor((this.tick + m.col * 7) / 8) % 2
     const hidden =
       !this.glow &&
-      this.place.zone.sky === 'storm' &&
+      this.fieldSky === 'storm' &&
       !lightning(this.stageTick) &&
       (inCloud(m.x, m.y, this.stageTick) ||
         this.clouds.some(
@@ -2659,7 +2668,7 @@ class LanternSwarm implements ArcadeGameInstance {
           Math.floor(this.tick / 9) % 2,
         ),
       )
-      if(this.routeHint)drawText(g,i===0?'CHARM: SAFE ROUTE':'CHARM: RISK ROUTE',x+cw/2,y+65,{align:'center',color:RAMPS.gold[4],outline:INK})
+      if(this.routeHint)drawText(g,i===0?'STANDARD CHARMS':'SCOUT: EXTRA CRANE',x+cw/2,y+65,{align:'center',color:RAMPS.gold[4],outline:INK})
       drawText(g, zone.name, x + cw / 2, y + 74, {
         align: 'center',
         color: chosen ? '#ffffff' : RAMPS.purple[4],

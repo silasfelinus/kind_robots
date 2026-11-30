@@ -27,7 +27,7 @@ export class Glare implements BossFight{
       if(t%82===0)for(let i=0;i<4;i++)if(this.prisms[i]!>0){const p=this.prism(i);w.dust(p.x,p.y,(w.lanternX-p.x)/95)}
     }else if(this.phase===2){
       if(t===20)w.sound('warn')
-      if(t>=85&&!this.captured){this.captured=true;this.holding=w.finaleCapture?.()??false}
+      if(t>=85&&!this.captured&&w.open){this.captured=true;this.holding=w.finaleCapture?.()??false}
       if(this.captured&&t%82===0)for(let i=-1;i<=1;i++)w.dust(this.x+i*14,this.y+12,i*0.5)
     }else{
       if(w.welcome&&inCone(this.x,this.y,w.lanternX,w.shipY))this.guide=Math.min(120,this.guide+1)

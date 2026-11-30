@@ -151,6 +151,8 @@ const TIDE_KICK_SPEED = 5.4
 const TIDE_KICK_TICKS = 8
 const TIDE_KICK_COOLDOWN = 36
 const SPRING = -12.2
+/** Low Tide drains its basin in two seconds at 60 Hz. */
+const LOW_TIDE_TICKS = 120
 const RUN = 2.85
 /** Campaign top speed while B is held with a direction. */
 const RUN_FAST = 4.2
@@ -413,7 +415,8 @@ export function solarGustPhase(gust: SolarGust, tick: number) {
   return (tick + gust.offset) % SOLAR_CYCLE
 }
 
-type Spring = { x: number; y: number; squash: number }
+/** A spring pad; `fish` marks a Low Tide fish flopping on the dry bed. */
+type Spring = { x: number; y: number; squash: number; fish?: boolean }
 type Token = { x: number; y: number; taken: boolean }
 type Checkpoint = { x: number; y: number; reached: boolean }
 type Wave = { x: number; y: number; dir: number }
@@ -761,6 +764,10 @@ export class PlumberRun implements ArcadeGameInstance {
   private hushCellar: StageDef['hushCellar']
   stormPanelOpen = false
   private wildwaterCells = new Set<number>()
+  /** Low Tide: sea cells drained dry, flooded back when Wildwater ends. */
+  private drainedCells = new Set<number>()
+  /** Ticks since a Low Tide tap was turned; -1 while the sea is in. */
+  private drainTicks = -1
   private assemblyFoes: Foe[] | null = null
   private assemblyFloor = new Map<number, number>()
   private tiltRoller: Foe | null = null
@@ -1512,6 +1519,8 @@ export class PlumberRun implements ArcadeGameInstance {
     this.wildwaterSpent = false
     this.ceilingLoopComplete = false
     this.wildwaterCells.clear()
+    this.drainedCells.clear()
+    this.drainTicks = -1
     this.assemblyFoes = null
     this.assemblyFloor.clear()
     this.tiltRoller = null
@@ -2560,6 +2569,7 @@ export class PlumberRun implements ArcadeGameInstance {
   private updatePlay(keys: InputFrame) {
     if (this.upsideParlour) return this.updateCeilingLoop(keys)
     this.updatePlatforms()
+    this.updateLowTide()
     if (this.immune) this.immune--
     if (this.cooldown) this.cooldown--
     if (this.swing) this.swing--
@@ -3960,7 +3970,11 @@ export class PlumberRun implements ArcadeGameInstance {
       return false
     if (wild.ceilingLoop && this.mounted) return false
     if (wild.assembly && this.heldRoller) return false
-    if (wild.tide && this.power !== 'tidecoat' && !this.mounted) {
+    if (
+      (wild.tide || wild.drain) &&
+      this.power !== 'tidecoat' &&
+      !this.mounted
+    ) {
       // The sea would swallow a heroine who cannot swim.
       this.sound.play('warn')
       return true
@@ -4039,8 +4053,58 @@ export class PlumberRun implements ArcadeGameInstance {
         for (let r = row; r < this.stage.rows; r++)
           this.addWildwaterTile(col, r, SOLID_WATER)
     }
+    if (wild.drain) this.drainTicks = 0
     playPlumberCue(this.sound, 'portal')
     return true
+  }
+
+  /**
+   * Low Tide: the sea falls one row at a time from the surface over
+   * LOW_TIDE_TICKS, then the stranded fish start to flop as bouncy platforms.
+   */
+  private updateLowTide() {
+    const drain = this.wildwaterActive ? this.wildwater?.drain : undefined
+    if (!drain || this.drainTicks < 0 || this.drainTicks > LOW_TIDE_TICKS)
+      return
+    const rows = drain.bottom - drain.top + 1
+    const dry = Math.min(
+      rows,
+      Math.floor(((this.drainTicks + 1) * rows) / LOW_TIDE_TICKS),
+    )
+    const cols = this.stage.cols
+    for (let row = drain.top; row < drain.top + dry; row++)
+      for (let col = drain.from; col <= drain.to; col++) {
+        const cell = row * cols + col
+        if (this.solid[cell] !== SOLID_WATER || this.drainedCells.has(cell))
+          continue
+        const kept = drain.keep?.some(
+          (k) =>
+            col >= k.from && col <= k.to && row >= k.top && row <= k.bottom,
+        )
+        if (kept) continue
+        this.solid[cell] = 0
+        this.drainedCells.add(cell)
+      }
+    if (this.drainTicks === LOW_TIDE_TICKS) {
+      // Ledges under the old waterline are bared only once the sea is out.
+      for (const step of this.wildwater?.steps ?? [])
+        for (let col = step.from; col <= step.to; col++)
+          this.addWildwaterTile(col, step.row, SOLID_LEDGE)
+      for (const col of drain.fish)
+        this.springs.push({
+          x: col * TILE + TILE / 2,
+          y: drain.bed * TILE,
+          squash: 0,
+          fish: true,
+        })
+      playPlumberCue(this.sound, 'spring')
+    }
+    this.drainTicks++
+  }
+
+  /** True once Low Tide has emptied its basin and the fish are flopping. */
+  get lowTideDry(): boolean {
+    return this.drainTicks > LOW_TIDE_TICKS
   }
 
   /** Spillway Opens: a rising water sheet lifts her until its crest. */
@@ -4110,6 +4174,14 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     for (const cell of this.wildwaterCells) this.solid[cell] = 0
     this.wildwaterCells.clear()
+    // Low Tide ends: the sea floods back and the fish swim off.
+    for (const cell of this.drainedCells)
+      if (!this.solid[cell]) this.solid[cell] = SOLID_WATER
+    this.drainedCells.clear()
+    if (this.drainTicks >= 0) {
+      this.springs = this.springs.filter((spring) => !spring.fish)
+      this.drainTicks = -1
+    }
     this.wildwaterActive = false
   }
 
@@ -7859,6 +7931,10 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     for (const spring of this.springs) {
       const squash = spring.squash ? 0.7 : 1
+      if (spring.fish) {
+        this.drawFloppingFish(g, spring.x, spring.y, squash)
+        continue
+      }
       if (
         drawSprite(g, PLUMBER_ART.prop('springstep'), spring.x, spring.y, 20, {
           squash,
@@ -8144,6 +8220,43 @@ export class PlumberRun implements ArcadeGameInstance {
       const row = current.row + (k % 3)
       g.fillRect(x, row * TILE + 3 + (k % 2) * 5, 7, 1)
     }
+  }
+
+  /**
+   * A Low Tide fish stranded on the bed: a silver-blue body that arcs and
+   * flips its tail on a beat, squashed flat for a moment when she bounces.
+   */
+  private drawFloppingFish(
+    g: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    squash: number,
+  ) {
+    const beat = Math.sin(this.tick / 6 + x / 40)
+    const lift = Math.max(0, beat) * 3 * squash
+    const h = 5 * squash
+    const cy = y - h - lift
+    g.save()
+    g.translate(x, cy)
+    g.rotate(beat * 0.18)
+    g.fillStyle = '#7fb8d8'
+    g.beginPath()
+    g.ellipse(0, 0, 9, h, 0, 0, Math.PI * 2)
+    g.fill()
+    g.fillStyle = '#cfeaf7'
+    g.beginPath()
+    g.ellipse(1, h * 0.35, 6, h * 0.45, 0, 0, Math.PI * 2)
+    g.fill()
+    g.fillStyle = '#3f7fa8'
+    g.beginPath()
+    g.moveTo(-8, 0)
+    g.lineTo(-14, -4 - beat * 2)
+    g.lineTo(-14, 4 - beat * 2)
+    g.closePath()
+    g.fill()
+    g.fillStyle = '#16304a'
+    g.fillRect(5, -2, 2, 2)
+    g.restore()
   }
 
   private renderWildwater(g: CanvasRenderingContext2D) {

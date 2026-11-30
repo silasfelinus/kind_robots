@@ -84,6 +84,23 @@ export type WildwaterDef = {
    * swimmer (Tidecoat or Gurgle) may turn the tap.
    */
   tide?: { row: number; from: number; to: number }
+  /**
+   * Low Tide: the sea drains out of the rectangle (inclusive tile bounds),
+   * one row at a time from the surface down, over two seconds, except inside
+   * any `keep` rectangle, whose sealed water stays. Once it is dry, every fish
+   * left on the bed (`fish`, tile columns on row `bed`) flops as a bouncy
+   * platform. The sea floods back on the Pearl or a death. Like the tide, only
+   * a swimmer (Tidecoat or Gurgle) may turn the tap.
+   */
+  drain?: {
+    from: number
+    to: number
+    top: number
+    bottom: number
+    keep?: { from: number; to: number; top: number; bottom: number }[]
+    bed: number
+    fish: number[]
+  }
 }
 
 export type StageDef = {
@@ -1767,6 +1784,35 @@ export const KELPGLASS_SHALLOWS: StageDef = {
       push: 2,
     },
   ],
+  wildwater: {
+    name: 'Low Tide',
+    // The tap stands on the air bell's dry floor; it pulls the plug on the
+    // whole eastern basin, so she runs the seabed where she swam.
+    tap: { col: 69, row: BELL.floor },
+    // The Pearl crowns the wreck's mast stump, up from the dry deck.
+    pearl: { col: WRECK.mast.col, row: WRECK.mast.top },
+    // A barnacle ledge on the shore face, bared by the low water.
+    steps: [{ row: 13, from: 181, to: KELP_SHORE - 1 }],
+    drain: {
+      from: BELL.left,
+      to: KELP_SHORE - 1,
+      top: 9,
+      bottom: 20,
+      // The secret channel is sealed, so its current keeps the Gear.
+      keep: [
+        {
+          from: SECRET.cap + 1,
+          to: SECRET.end,
+          top: SECRET.top + 1,
+          bottom: SECRET.bottom - 1,
+        },
+      ],
+      bed: 21,
+      // A fish at the foot of every wall too tall to jump: the two rising
+      // stalks, stalk 122, the wreck's bow and the shore.
+      fish: [81, 89, 120, 133, 179],
+    },
+  },
   rows: Array.from({ length: 24 }, (_, row) => {
     const line = Array.from({ length: KELP_COLS }, () => '.')
     if (row >= 21) line.fill('#')
@@ -1876,6 +1922,7 @@ export const WILDWATER_COURSE_CODES: readonly string[] = [
   DRIP_PARLOUR.code,
   RUSTBOLT_KEEP.code,
   SLUICEGATE_STEPS.code,
+  KELPGLASS_SHALLOWS.code,
 ]
 
 export const GEAR_COURSE_CODES: readonly string[] = [

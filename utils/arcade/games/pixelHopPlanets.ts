@@ -695,9 +695,16 @@ function canvasLayer(layer: number): HopBoard {
     } else {
       const edge = cell.c === 0 || cell.c === cell.r
       const center = Math.abs(cell.c - cell.r / 2) < 1
-      target[key] = layer === 4
-        ? edge ? 4 : center ? 3 : cell.c < cell.r / 2 ? 1 : 2
-        : ((cell.r + cell.c + layer) % 4) + 1
+      target[key] =
+        layer === 4
+          ? edge
+            ? 4
+            : center
+              ? 3
+              : cell.c < cell.r / 2
+                ? 1
+                : 2
+          : ((cell.r + cell.c + layer) % 4) + 1
     }
   }
   return { ...board, id: 'canvas-layer-' + layer, target, pots }
@@ -931,68 +938,118 @@ export const STAGES: readonly Stage[] = [
     boss: 'cog',
   },
   {
-    planet: 4, round: 1, name: 'BUBBLE FERRY',
-    board: BUBBLE_ISLANDS, rule: 'one',
-    foes: ['gumball', 'bubble', 'mint'], pace: 12,
+    planet: 4,
+    round: 1,
+    name: 'BUBBLE FERRY',
+    board: BUBBLE_ISLANDS,
+    rule: 'one',
+    foes: ['gumball', 'bubble', 'mint'],
+    pace: 12,
   },
   {
-    planet: 4, round: 2, name: 'MIRROR CURRENT',
-    board: BUBBLE_ISLANDS, rule: 'two',
-    foes: ['mirror', 'bubble', 'mint'], pace: 13,
+    planet: 4,
+    round: 2,
+    name: 'MIRROR CURRENT',
+    board: BUBBLE_ISLANDS,
+    rule: 'two',
+    foes: ['mirror', 'bubble', 'mint'],
+    pace: 13,
   },
   {
-    planet: 4, round: 3, name: 'COLOUR TIDES',
-    board: BUBBLE_TRIPTYCH, rule: 'picture',
-    foes: ['mirror', 'bubble'], pace: 13,
+    planet: 4,
+    round: 3,
+    name: 'COLOUR TIDES',
+    board: BUBBLE_TRIPTYCH,
+    rule: 'picture',
+    foes: ['mirror', 'bubble'],
+    pace: 13,
     picture: pictureById('bubble-triptych'),
   },
   {
-    planet: 4, round: 4, name: 'BUBBLE CASCADE',
-    board: BUBBLE_ISLANDS, rule: 'cycle',
-    foes: ['bubble', 'purple', 'mirror'], pace: 14,
+    planet: 4,
+    round: 4,
+    name: 'BUBBLE CASCADE',
+    board: BUBBLE_ISLANDS,
+    rule: 'cycle',
+    foes: ['bubble', 'purple', 'mirror'],
+    pace: 14,
   },
   {
-    planet: 4, round: 5, name: 'PICTURE: BUBBLE TRIPTYCH',
-    board: BUBBLE_TRIPTYCH, rule: 'picture',
-    foes: ['bubble', 'mirror', 'mint'], pace: 14,
+    planet: 4,
+    round: 5,
+    name: 'PICTURE: BUBBLE TRIPTYCH',
+    board: BUBBLE_TRIPTYCH,
+    rule: 'picture',
+    foes: ['bubble', 'mirror', 'mint'],
+    pace: 14,
     picture: pictureById('bubble-triptych'),
   },
   {
-    planet: 4, round: 6, name: 'THE BUBBLE QUEEN',
-    board: BUBBLE_TRIPTYCH, rule: 'picture',
-    foes: ['bubble', 'mint'], pace: 14,
-    picture: pictureById('bubble-triptych'), boss: 'queen',
+    planet: 4,
+    round: 6,
+    name: 'THE BUBBLE QUEEN',
+    board: BUBBLE_TRIPTYCH,
+    rule: 'picture',
+    foes: ['bubble', 'mint'],
+    pace: 14,
+    picture: pictureById('bubble-triptych'),
+    boss: 'queen',
   },
   {
-    planet: 5, round: 1, name: 'STAR FORGE',
-    board: CORE_STAR, rule: 'one',
-    foes: ['smudge', 'purple', 'mint'], pace: 15,
+    planet: 5,
+    round: 1,
+    name: 'STAR FORGE',
+    board: CORE_STAR,
+    rule: 'one',
+    foes: ['smudge', 'purple', 'mint'],
+    pace: 15,
   },
   {
-    planet: 5, round: 2, name: 'PRISM RING',
-    board: CORE_RING, rule: 'both',
-    foes: ['mirror', 'smudge', 'skitter'], pace: 16,
+    planet: 5,
+    round: 2,
+    name: 'PRISM RING',
+    board: CORE_RING,
+    rule: 'both',
+    foes: ['mirror', 'smudge', 'skitter'],
+    pace: 16,
   },
   {
-    planet: 5, round: 3, name: 'FRACTURED PEAKS',
-    board: twinPeaksBoard(), rule: 'cycle',
-    foes: ['snowball', 'frost', 'smudge'], pace: 17,
+    planet: 5,
+    round: 3,
+    name: 'FRACTURED PEAKS',
+    board: twinPeaksBoard(),
+    rule: 'cycle',
+    foes: ['snowball', 'frost', 'smudge'],
+    pace: 17,
   },
   {
-    planet: 5, round: 4, name: 'REBUILT GALAXY',
-    board: BUBBLE_ISLANDS, rule: 'flip',
-    foes: ['bubble', 'twins', 'smudge'], pace: 18,
+    planet: 5,
+    round: 4,
+    name: 'REBUILT GALAXY',
+    board: BUBBLE_ISLANDS,
+    rule: 'flip',
+    foes: ['bubble', 'twins', 'smudge'],
+    pace: 18,
   },
   {
-    planet: 5, round: 5, name: 'PICTURE: RAINBOW HEART',
-    board: RAINBOW_HEART, rule: 'picture',
-    foes: ['mirror', 'smudge', 'mint'], pace: 17,
+    planet: 5,
+    round: 5,
+    name: 'PICTURE: RAINBOW HEART',
+    board: RAINBOW_HEART,
+    rule: 'picture',
+    foes: ['mirror', 'smudge', 'mint'],
+    pace: 17,
     picture: pictureById('rainbow-heart'),
   },
   {
-    planet: 5, round: 6, name: 'COIL KING',
-    board: CORE_COIL, rule: 'one',
-    foes: ['purple', 'twins', 'mint'], pace: 18, boss: 'coil',
+    planet: 5,
+    round: 6,
+    name: 'COIL KING',
+    board: CORE_COIL,
+    rule: 'one',
+    foes: ['purple', 'twins', 'mint'],
+    pace: 18,
+    boss: 'coil',
   },
   ...Array.from({ length: 5 }, (_, layer): Stage => ({
     planet: 6,
@@ -1159,9 +1216,7 @@ export function readHopSave(raw: unknown): HopSave | null {
     }
   }
   const brushes = Array.isArray(s.brushes)
-    ? [...new Set(s.brushes)].filter((b): b is number =>
-        whole(b, 0, 5),
-      )
+    ? [...new Set(s.brushes)].filter((b): b is number => whole(b, 0, 5))
     : []
   if (s.planet === 6 && brushes.length !== 6) return null
   return {
@@ -1174,7 +1229,9 @@ export function readHopSave(raw: unknown): HopSave | null {
     ...(s.cleared === true ? { cleared: true } : {}),
     ...(s.completedTour === true ? { completedTour: true } : {}),
     ...(s.trueCleared === true ? { trueCleared: true } : {}),
-    ...(s.repaint === true && s.completedTour === true ? { repaint: true } : {}),
+    ...(s.repaint === true && s.completedTour === true
+      ? { repaint: true }
+      : {}),
   }
 }
 

@@ -162,7 +162,11 @@ export function islandBoard(id: string, picture = false): HopBoard {
   const cells: HopCell[] = []
   const target: Record<string, number> = {}
   const pots: Record<string, number> = {}
-  const apices = [{ r: 0, c: 3 }, { r: 4, c: 3 }, { r: 4, c: 7 }]
+  const apices = [
+    { r: 0, c: 3 },
+    { r: 4, c: 3 },
+    { r: 4, c: 7 },
+  ]
   for (const [i, apex] of apices.entries()) {
     for (let row = 0; row < 3; row++) {
       for (let col = 0; col <= row; col++) {
@@ -180,10 +184,19 @@ export function islandBoard(id: string, picture = false): HopBoard {
     cells,
     special: { '1,4': 'bucket' },
     discSlots: [],
-    discCells: [{ r: 3, c: 3 }, { r: 3, c: 6 }],
+    discCells: [
+      { r: 3, c: 3 },
+      { r: 3, c: 6 },
+    ],
     ferries: {
-      '3,3': [{ r: 2, c: 3 }, { r: 4, c: 3 }],
-      '3,6': [{ r: 2, c: 5 }, { r: 4, c: 7 }],
+      '3,3': [
+        { r: 2, c: 3 },
+        { r: 4, c: 3 },
+      ],
+      '3,6': [
+        { r: 2, c: 5 },
+        { r: 4, c: 7 },
+      ],
     },
     ...(picture ? { target, pots } : {}),
   }

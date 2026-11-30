@@ -1622,7 +1622,9 @@ await verifyAccountSync()
   assert.equal(pressroom.keys.length, 2)
   assert.equal(pressroom.solidAt(48, 20), SOLID_LOCK)
   assert.equal(pressroom.solidAt(124, 20), SOLID_LOCK)
-  const fruit = pressroom.fruits.find((item) => item.homeX === 23 * TILE + TILE / 2)!
+  const fruit = pressroom.fruits.find(
+    (item) => item.homeX === 23 * TILE + TILE / 2,
+  )!
   const home = fruit.x
   for (let i = 0; i < 60; i++) pressroom.update(emptyInput())
   assert.ok(fruit.x > home + TILE, 'the bottling belt transports fruit')

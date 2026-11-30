@@ -1848,8 +1848,7 @@ export const PRESSROOM_KEEP: StageDef = {
         line[15] = 'E'
       }
       if (row === 10) line[28] = 'x'
-      if (row === 4)
-        for (let col = 29; col <= 36; col++) line[col] = '='
+      if (row === 4) for (let col = 29; col <= 36; col++) line[col] = '='
       if (row === 3) {
         line[31] = 'o'
         line[33] = '*'

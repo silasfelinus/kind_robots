@@ -4133,8 +4133,16 @@ export class PlumberRun implements ArcadeGameInstance {
         const col = Math.floor(fruit.x / TILE)
         const row = Math.floor(fruit.y / TILE)
         const belt = this.solidAt(col, row)
-        const push = belt === SOLID_BELT_RIGHT ? BELT : belt === SOLID_BELT_LEFT ? -BELT : 0
-        if (push && !this.fruitWall(fruit.x + push + Math.sign(push) * 7, fruit.y - 8))
+        const push =
+          belt === SOLID_BELT_RIGHT
+            ? BELT
+            : belt === SOLID_BELT_LEFT
+              ? -BELT
+              : 0
+        if (
+          push &&
+          !this.fruitWall(fruit.x + push + Math.sign(push) * 7, fruit.y - 8)
+        )
           fruit.x += push
         if (!this.fruitRestsOn(this.solidAt(Math.floor(fruit.x / TILE), row))) {
           fruit.state = 'flying'

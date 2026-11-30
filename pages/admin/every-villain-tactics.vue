@@ -2319,6 +2319,7 @@ watch(
         [
           unit.identity,
           unit.team,
+          unit.henchmanName ?? '',
           unit.henchmanType ?? '',
           unit.lieutenantName ?? '',
         ].join(':'),
@@ -2336,7 +2337,7 @@ watch(
     for (const unit of store.enemies) {
       const role: ComicIntroRole = unit.lieutenantName
         ? 'lieutenant'
-        : unit.henchmanType
+        : unit.henchmanName
           ? 'henchman'
           : 'villain'
       queueComicIntro(comicIntroFor(unit.identity as SignaturePowerId, role))
@@ -2500,6 +2501,7 @@ function unitPortrait(unit: Unit): string | null {
     )
   if (crew) return paintedArt.images[crew.imageId]?.src || null
   const role =
+    unit.lairMastermind ||
     (unit.team === 'rival') !== (store.perspective === 'villain')
       ? 'villain'
       : 'hero'

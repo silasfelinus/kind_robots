@@ -1,3 +1,4 @@
+import { IDENTITY_ARCS } from '../cometAcademy/identityArcs'
 // Local stage drafts and a portable share code for the Stage Studio. A share
 // code is plain JSON text. Importing rebuilds the stage field by field from
 // a strict allow-list (unknown keys are dropped, strings are length-capped,
@@ -315,6 +316,12 @@ export function cleanStage(value: unknown): StageDraft {
     turnLimit:
       s.turnLimit === null ? null : int(s.turnLimit, 2, 40, 'Turn limit'),
   }
+  if (s.lairOwner !== undefined)
+    stage.lairOwner = oneOf(
+      s.lairOwner,
+      IDENTITY_ARCS.map((arc) => arc.signature),
+      'lair owner',
+    )
   if (s.encounter !== undefined)
     stage.encounter = oneOf(
       s.encounter,

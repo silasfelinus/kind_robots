@@ -266,6 +266,7 @@ const IMMUTABLE: readonly (keyof Unit)[] = [
   'team',
   'maxHp',
   'henchmanName',
+  'lairMastermind',
   'henchmanType',
   'lieutenantName',
   'signatureBoss',
@@ -684,7 +685,7 @@ function validateSave(save: EvtSave, migrated: boolean): LoadResult {
         unit.hp > 0 ||
         unit.team !== 'rival' ||
         unit.maxHp !== 1 ||
-        !unit.henchmanType ||
+        !unit.henchmanName ||
         !!unit.lieutenantName)
     )
       return reject(unit.id + ' crew defection is invalid.')

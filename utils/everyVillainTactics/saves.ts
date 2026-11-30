@@ -693,7 +693,13 @@ function validateSave(save: EvtSave, migrated: boolean): LoadResult {
       return reject(unit.id + ' crew defection is invalid.')
     if (
       unit.magicCrewTarget !== undefined &&
-      (!magicCrewKind(unit) || !optionalCell(unit.magicCrewTarget, state))
+      (!magicCrewKind(unit) ||
+        (unit.magicCrewTarget !== null &&
+          !(
+            Number.isInteger(unit.magicCrewTarget.x) &&
+            Number.isInteger(unit.magicCrewTarget.y) &&
+            inside(state.map, unit.magicCrewTarget)
+          )))
     )
       return reject(unit.id + ' magic crew target is invalid.')
     if (

@@ -2809,6 +2809,7 @@ export function magicCrewCells(
   kind: NonNullable<ReturnType<typeof magicCrewKind>>,
   center: Cell,
 ): Cell[] {
+  if (tileAt(state.map, center).wall) return []
   const offsets =
     kind === 'magic-fire'
       ? [{ x: -1, y: 0 }, { x: 0, y: 0 }, { x: 1, y: 0 }]

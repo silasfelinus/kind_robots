@@ -173,6 +173,7 @@ export type StageDef = {
   autoScroll?: { from: number; to: number; speed: number }
   /** Optional solid steps powered by a cleared Valve Chapel. */
   switchBlocks?: { chapel: string; row: number; from: number; to: number }[]
+  chapelCache?: true
   /** Unlit: only the heroine and moss lanterns cast light. */
   dark?: boolean
   snow?: boolean
@@ -1466,6 +1467,35 @@ export const CHAPEL_COURSES: readonly StageDef[] = [
 
 export function chapelCourse(code: string | undefined): StageDef | undefined {
   return CHAPEL_COURSES.find((course) => course.code === code)
+}
+
+export const BRASS_CHAPEL_CACHE: StageDef = {
+  code: '3-c',
+  name: 'Brass Chapel Cache',
+  chapelCache: true,
+  rows: Array.from({ length: 24 }, (_, row) => {
+    const line = Array.from({ length: 48 }, () => '.')
+    if (row >= 21) line.fill('#')
+    if (row < 21) {
+      line[0] = 'B'
+      line[47] = 'B'
+    }
+    if (row === 20) {
+      line[2] = '@'
+      line[40] = 'G'
+    }
+    if (row === 19) for (let col = 9; col <= 15; col++) line[col] = '='
+    if (row === 17) for (let col = 16; col <= 22; col++) line[col] = '='
+    if (row === 15) for (let col = 23; col <= 30; col++) line[col] = '='
+    if (row === 13) for (let col = 31; col <= 36; col++) line[col] = '='
+    return line.join('')
+  }),
+}
+
+export function chapelCacheCourse(
+  code: string | undefined,
+): StageDef | undefined {
+  return code === BRASS_CHAPEL_CACHE.code ? BRASS_CHAPEL_CACHE : undefined
 }
 
 export const HUSH_ROOM_WIDTH = 24

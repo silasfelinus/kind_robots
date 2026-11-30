@@ -1541,10 +1541,36 @@ export const BRASS_CHAPEL_CACHE: StageDef = {
   }),
 }
 
+export const COBALT_CHAPEL_CACHE: StageDef = {
+  code: '4-c',
+  name: 'Cobalt Chapel Cache',
+  chapelCache: true,
+  rows: Array.from({ length: 24 }, (_, row) => {
+    const line = Array.from({ length: 48 }, () => '.')
+    if (row >= 21) line.fill('#')
+    if (row < 21) {
+      line[0] = 'B'
+      line[47] = 'B'
+    }
+    if (row === 20) {
+      line[2] = '@'
+      line[40] = 'G'
+    }
+    if (row === 16 || row === 17)
+      for (const col of [10, 11, 12, 23, 24, 25, 35, 36, 37])
+        line[col] = 'B'
+    if (row === 18)
+      for (let col = 10; col <= 37; col++) line[col] = '='
+    return line.join('')
+  }),
+}
+
 export function chapelCacheCourse(
   code: string | undefined,
 ): StageDef | undefined {
-  return code === BRASS_CHAPEL_CACHE.code ? BRASS_CHAPEL_CACHE : undefined
+  return [BRASS_CHAPEL_CACHE, COBALT_CHAPEL_CACHE].find(
+    (cache) => cache.code === code,
+  )
 }
 
 export const HUSH_ROOM_WIDTH = 24

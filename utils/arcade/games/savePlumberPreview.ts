@@ -5699,6 +5699,10 @@ export class PlumberRun implements ArcadeGameInstance {
     this.setMode('play')
   }
 
+  private chapelCacheVial(): PlumberPower {
+    return this.stage.code === '4-c' ? 'tidecoat' : 'springstep'
+  }
+
   private stageClear(exit: 'normal' | 'secret' = 'normal') {
     if (this.mode !== 'play') return
     this.clearExit = exit
@@ -5708,7 +5712,7 @@ export class PlumberRun implements ArcadeGameInstance {
         this.toolRoll.length < TOOL_ROLL_CAPACITY
       ) {
         this.chapelCaches.add(this.stage.code)
-        this.toolRoll.push('springstep')
+        this.toolRoll.push(this.chapelCacheVial())
         this.lives = Math.min(99, this.lives + 1)
         this.gainTokens(20)
         this.lives = Math.min(99, this.lives)
@@ -7198,7 +7202,7 @@ export class PlumberRun implements ArcadeGameInstance {
           ? 'FOLLOW THE RISING DRIPS · DOWN AT A DOOR'
           : this.chapelCacheRun
             ? this.toolRoll.length < TOOL_ROLL_CAPACITY
-              ? 'CACHE: 20 TOKENS, 1-UP, SPRINGSTEP VIAL'
+              ? `CACHE: 20 TOKENS, 1-UP, ${this.chapelCacheVial().toUpperCase()} VIAL`
               : 'TOOL ROLL FULL · USE A VIAL ON THE MAP'
             : chapelCourse(this.stage.code)
               ? 'REACH THE VALVE TO SOLIDIFY SWITCH BLOCKS'

@@ -38,6 +38,10 @@ assert.equal(
   '/images/arcade/save-the-plumber/stages/3-c-brass-chapel.webp',
 )
 assert.equal(stagePlate(plumberStageArt('3-c')!), null)
+assert.equal(
+  plumberStageArt('4-c'),
+  '/images/arcade/save-the-plumber/stages/4-c-cobalt-chapel.webp',
+)
 assert.equal(plumberStageArt('9-9'), null)
 assert.equal(
   PLUMBER_ART.enemy('pumpbug'),

@@ -11,6 +11,7 @@ import type { ArcadeGameMeta, ArcadeGameModule } from './types'
 import { spectrumBoardKey, isBrickDailyBoard } from './leaderboard'
 import { MASTERY_GOALS } from './pinball/rules/mastery'
 import { GARDEN_MASTERY } from './games/glitchGardenModes'
+import { HOP_MASTERY } from './games/pixelHopModes'
 import {
   RAINBOW_DIFFICULTY_NAMES,
   RAINBOW_MASTERY,
@@ -611,6 +612,8 @@ export const ARCADE_GAMES: ArcadeGameMeta[] = [
     accent: '#fb923c',
     shelf: 'growing',
     controls: 'Hop diagonally',
+    maxPlayers: 4,
+    mastery: HOP_MASTERY,
   },
   {
     slug: 'glitch-garden',

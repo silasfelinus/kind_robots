@@ -163,18 +163,6 @@
                     {{ feature.tag }}
                   </span>
                   <div class="absolute inset-x-0 bottom-0 p-3 text-white">
-                    <p
-                      class="mb-1 text-[0.6rem] font-black uppercase tracking-[0.17em] text-white/80"
-                    >
-                      {{
-                        feature.category === 'play'
-                          ? 'Play'
-                          : feature.category === 'create'
-                            ? 'Create'
-                            : 'Learn'
-                      }}
-                      / Kind Robots
-                    </p>
                     <h3
                       class="visitor-feature-title font-serif text-2xl font-black leading-none drop-shadow-lg"
                     >
@@ -362,16 +350,16 @@ const features: FeaturedExperience[] = [
   {
     title: 'Slime City',
     posterSlug: 'slime-city',
-    tag: 'Sign-in playtest · BLACKOUT CCG',
+    tag: 'Tactical card battles · Sign in',
     category: 'play',
     route: '/play/slime-city',
     image: '/images/slime-city/slime-city-01-radioactive-gutter-desktop.webp',
     description:
-      'Command six mutant crews, battle with collectible cards and explore seven rival districts.',
+      'Lead six mutant crews in tactical card battles, evolve your deck and climb the Tower.',
   },
   {
     title: 'The Arcade',
-    tag: 'Free games',
+    tag: 'Arcade collection',
     category: 'play',
     route: '/play/arcade',
     posterSlug: 'arcade',
@@ -380,50 +368,52 @@ const features: FeaturedExperience[] = [
       '/images/arcade/games/prize-show-panic-title.webp',
       '/images/arcade/games/zuzu-last-bell-title.webp',
     ],
-    description: 'Original cabinets, high scores and quick-fire challenges.',
+    description:
+      'Discover original arcade games, chase high scores and master quick-fire challenges.',
   },
   {
     title: 'Chessweeper',
     posterSlug: 'chessweeper',
-    tag: 'Three dangerous worlds · Chess, mines & sawblades',
+    tag: 'Chess & puzzle action',
     category: 'play',
     route: '/play/chessweeper',
     image: '/chessweeper/link-preview.webp',
     description:
-      'Outmaneuver enemy kings, hidden mines and moving sawblades in three outrageous worlds.',
+      'Outsmart rival kings, uncover hidden mines and dodge spinning sawblades.',
   },
   {
     title: 'Hopeful Hues',
-    tag: 'Superkate & the Kind Robots · Rainbow match-three',
+    tag: 'Match-three puzzle',
     category: 'play',
     route: '/play/hopeful-hues',
     image: '/hopeful-hues/front/highlight.webp',
     description:
-      'Swap tiles to paint a grey world back to rainbow, and take back any move you like.',
+      'Restore color to a grey world by matching tiles, with the freedom to undo moves.',
   },
   {
     title: 'Prom of Doom',
     posterSlug: 'prom-of-doom',
-    tag: 'Capes & Tassels · Playable superhero school',
+    tag: 'Superhero adventure',
     category: 'play',
     route: '/play/comet-city-academy',
     image: '/comet-city-academy/front/home-brawl-03.webp',
-    description: 'Pick a superpower, dispatch classmates, and survive prom.',
+    description:
+      'Choose your superpower, balance school life with heroics and survive prom night.',
   },
   {
     title: 'Space Couch',
     posterSlug: 'space-couch',
-    tag: 'Playable space adventure',
+    tag: 'Science-fiction comedy',
     category: 'play',
     route: '/play/game-of-captains',
     image: '/game-of-captains/front/dashboard-highlight.webp',
     description:
-      'Four spacers, one long red couch, an invisible force shield, and infinite trouble.',
+      'Command a crew of four eccentric spacers through a galaxy of ridiculous encounters.',
   },
   {
     title: 'Hybridizer',
     posterSlug: 'hybridizer',
-    tag: 'Browse free · Fusion lab',
+    tag: 'Creature fusion · Browse free',
     category: 'play',
     route: '/play/hybridizer',
     montage: [
@@ -432,46 +422,47 @@ const features: FeaturedExperience[] = [
       '/api/art/images/258078/file',
     ],
     description:
-      'Mix animals, fruit and monsters into new species, then fuse your discoveries again.',
+      'Fuse animals, plants and monsters into bizarre new species, then combine your creations again.',
   },
   {
     title: 'Terrors on Crystal Street',
     posterSlug: 'crystal-street',
-    tag: 'New · 80s horror comedy',
+    tag: 'Horror comedy',
     category: 'play',
     route: '/play/crystal-street',
     image: '/api/art/images/272634/file',
     description:
-      'Survive Halloween week, 1986, against twenty-three remixed nightmares.',
+      'Survive Halloween week in 1986 as familiar nightmares invade your neighborhood.',
   },
   {
     title: 'Emperor of Dust',
     posterSlug: 'emperor-of-dust',
-    tag: 'Fortress adventure',
+    tag: 'Strategy adventure',
     category: 'play',
     route: '/play/emperor-of-dust',
     image: '/emperor-of-dust/intro/fortress.webp',
-    description: 'Rule the wasteland, command followers and make hard choices.',
+    description:
+      'Lead a wasteland settlement, dispatch your followers and make choices that shape its future.',
   },
   {
     title: 'Save the Plumber',
     posterSlug: 'save-the-plumber',
-    tag: 'Playable preview',
+    tag: 'Platform adventure',
     category: 'play',
     route: '/play/save-the-plumber',
     image: '/save-the-plumber/maps/world-1.webp',
     description:
-      'Run, jump and rescue your plumber through eight strange worlds.',
+      'Race through eight strange worlds to rescue your plumber from peril.',
   },
   {
     title: 'Rainbow Bullet Hell Space Princess',
     posterSlug: 'rainbow-princess',
-    tag: 'Playable preview',
+    tag: 'Bullet-hell shooter',
     category: 'play',
     route: '/play/rainbow-bullet-hell-space-princess',
     image: '/rainbow-princess-art/hero-pearl-palace.webp',
     description:
-      'Pilot a pastel starfighter through ocean-born fleets and spectacular boss battles.',
+      'Pilot a starfighter through aquatic alien fleets and spectacular boss battles.',
   },
   {
     title: 'Zuzu Pinball',
@@ -480,7 +471,7 @@ const features: FeaturedExperience[] = [
     route: '/play/zuzu-pinball',
     image: '/zuzu-pinball/last-bell-cover.webp',
     description:
-      'Ring the Last Bell and brave the River Croc on a 3D pinball table.',
+      'Ring the Last Bell, confront the River Croc and chase high scores on a 3D pinball table.',
   },
   {
     title: 'Zuzu: Shifting Lands',
@@ -490,17 +481,17 @@ const features: FeaturedExperience[] = [
     route: '/play/zuzu-shifting-lands',
     image: '/shifting-lands/cards/the-map-in-ashes.webp',
     description:
-      'Explore changing lands, encounter strangers and test your luck.',
+      'Explore a shifting world, meet strange travelers and risk your fate on the roll of the dice.',
   },
   {
     title: 'Zuzu Gamebook',
     posterSlug: 'zuzu-gamebook',
-    tag: 'Illustrated gamebook',
+    tag: 'Interactive fiction',
     category: 'play',
     route: '/play/zuzu-gamebook',
     image: '/zuzu-gamebook/scenes/waterhole.webp',
     description:
-      'Choose the koala ronin’s road through dice, danger and branching stories.',
+      'Guide a koala ronin through illustrated encounters, dice rolls and branching stories.',
   },
   {
     title: 'Ecotone: Weird Humboldt',
@@ -510,7 +501,7 @@ const features: FeaturedExperience[] = [
     route: '/play/ecotone',
     image: '/ecotone/title/key-art.webp',
     description:
-      'A strange Humboldt festival weekend where your choices shape the county.',
+      'Navigate a bizarre Humboldt festival weekend where your choices shape what happens next.',
   },
   {
     title: 'Downward Mobility',
@@ -520,33 +511,36 @@ const features: FeaturedExperience[] = [
     posterSlug: 'the-elevator-only-goes-down',
     image: '/api/art/images/272631/file',
     description:
-      'Survive office politics, impossible choices and your first 90-day review.',
+      'Navigate office politics, absurd dilemmas and the hazards of your first 90-day review.',
   },
   {
     title: 'Cthulhuquarium',
     posterSlug: 'aquarium',
-    tag: 'Creature collecting',
+    tag: 'Idle aquarium',
     category: 'play',
     route: '/play/aquarium',
     image: '/images/channels/admin/aquarium.webp',
-    description: 'Meet strange aquatic creatures and grow your own tank.',
+    description:
+      'Collect strange aquatic creatures and cultivate an increasingly eldritch aquarium.',
   },
   {
     title: 'Memory Dungeon',
     posterSlug: 'memory-dungeon',
-    tag: 'Card adventure',
+    tag: 'Memory roguelite',
     category: 'play',
     route: '/play/memory',
     image: '/memory-dungeon/link-preview.webp',
-    description: 'Match cards, survive the dungeon and collect rewards.',
+    description:
+      "Match cards to survive strange realms, unlock rewards and discover the dungeon's secrets.",
   },
   {
     title: 'Mandarin Tutor',
-    tag: 'Learn',
+    tag: 'Language learning',
     category: 'learn',
     route: '/play/mandarin',
     image: '/images/mandarin-tutor/cards/v2/f24c02b7272a3d3004079114.webp',
-    description: 'Discover how Chinese characters work, then practice.',
+    description:
+      'Explore how Chinese characters work and build your Mandarin skills through practice.',
   },
   {
     title: 'Kind Robots Pinball',
@@ -555,7 +549,7 @@ const features: FeaturedExperience[] = [
     route: '/play/arcade?game=kind-pinball',
     image: '/images/arcade/games/kind-pinball-title.webp',
     description:
-      'Flip into AMI Village Rescue, the original arcade pinball table.',
+      'Launch into AMI Village Rescue and chase high scores on an original pinball table.',
   },
 ]
 

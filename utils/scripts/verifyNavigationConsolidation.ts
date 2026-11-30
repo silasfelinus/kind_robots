@@ -621,6 +621,11 @@ assert.match(
   /if \(feature\.route === '\/play\/slime-city'\) return feature\.image/,
   'Slime City highlight cannot revert to a stale curated cover',
 )
+assert.doesNotMatch(
+  visitorDirectorySource,
+  /feature\.category|\/ Kind Robots|BLACKOUT CCG/,
+  'highlight tiles use a concise genre tag and title, not a category eyebrow',
+)
 for (const artImageId of [272634, 258076, 258083, 258078]) {
   assert.ok(
     visitorDirectorySource.includes(`'/api/art/images/${artImageId}/file'`),

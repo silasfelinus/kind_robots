@@ -88,6 +88,7 @@ const now = 1_800_000_000_000
   const alliance = allianceStarter(player, crews[4]!)
   const seed = 99173
   const opts: ClashOptions = {
+    powerVersion: 2,
     alliance: { player: alliance, enemy: cpuAlliance(enemy, seed) },
   }
   const live = playSome(player, enemy, seed, opts)
@@ -102,13 +103,16 @@ const now = 1_800_000_000_000
       enemy,
       seed,
       rewardId: 'c5d1e7a2-0000-4000-8000-000000000001',
+      powerVersion: 2,
       alliance,
     },
     commands: [...live.commands],
   }
   assert.ok(writeVsBout(bout, storage))
   const restored = readVsBout(storage)!
+  assert.equal(restored.launch.powerVersion, 2)
   const resumed = replayClash(player, enemy, seed, restored.commands, {
+    powerVersion: restored.launch.powerVersion ?? 1,
     alliance: {
       player: restored.launch.alliance!,
       enemy: cpuAlliance(restored.launch.enemy, restored.launch.seed),
@@ -117,6 +121,10 @@ const now = 1_800_000_000_000
   assert.deepEqual(resumed.hands, live.hands, 'alliance board matches live')
   assert.deepEqual(resumed.units, live.units)
   assert.equal(resumed.round, live.round)
+  assert.equal(resumed.powerVersion, 2)
+  const legacy = { ...bout, launch: { ...bout.launch, powerVersion: undefined } }
+  assert.ok(validVsBout(legacy), 'old records remain valid')
+  assert.ok(!validVsBout({ ...bout, launch: { ...bout.launch, powerVersion: 3 } }))
   // Only the same account, inside the server's settlement window.
   assert.ok(vsBoutMatches(restored, '17', now + 1000))
   assert.ok(!vsBoutMatches(restored, 'guest', now), 'other account')

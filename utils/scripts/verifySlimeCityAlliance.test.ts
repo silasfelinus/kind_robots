@@ -485,10 +485,28 @@ const at = (st: ClashState, uid: number) => st.units.find((u) => u.uid === uid)
   const setups: ClashRewardSetup[] = [
     { format: 'solo', cards: soloStarter('riot') },
     { format: 'alliance', deck: allianceStarter('riot', 'exchange') },
+    {
+      format: 'alliance',
+      deck: allianceStarter('riot', 'exchange'),
+      powerVersion: 1,
+    },
   ]
   for (const setup of setups) {
     assert.equal(clashRewardSetupProblem('riot', setup), '')
     let g = clashRewardStart('riot', 'undertow', 4242, setup)
+    if (setup.format === 'alliance') {
+      if (setup.powerVersion === 1) {
+        assert.deepEqual(clashPowers(g, 'player'), ['riot', 'exchange'])
+      } else {
+        assert.deepEqual(clashPowers(g, 'player'), ['riot'])
+        assert.equal(clashPowers(g, 'enemy').length, 1)
+        assert.ok(
+          'error' in replayClashTranscript(g, [
+            { t: 'power', side: 'player', lane: 0, team: 'exchange' },
+          ]),
+        )
+      }
+    }
     for (let i = 0; !g.victor && i < 1500; i++)
       g = applyClashCommand(g, chooseClashCpu(g, g.active))
     const transcript = JSON.parse(JSON.stringify(g.commands))

@@ -38,6 +38,7 @@ import {
   CLASH_DECK_SIZE,
   canClashPlay,
   clashPlayLimit,
+  clashPowers,
   nextClashStrike,
   type ClashCommand,
 } from '../slimeCity/clash'
@@ -1151,6 +1152,8 @@ assert.match(armorView, /:armor="unit\(side, lane\)!\.armor"/)
   )
   assert.match(picker, /id: 'faction', name: 'Faction'/)
   assert.match(picker, /id: 'alliance', name: 'Alliance'/)
+  assert.match(picker, /lab\.clashFormat === 'solo' \? 'faction' : 'alliance'/)
+  assert.match(picker, /lab\.setDefaultClashFormat\(value === 'faction'/)
   assert.doesNotMatch(
     picker,
     /name: 'Faction Classic'|name: 'Faction Constructed'/,
@@ -1217,3 +1220,43 @@ assert.equal(pvpRules({}).balanceVersion, 1)
 assert.equal(pvpRules({ balanceVersion: 2 }).balanceVersion, 2)
 assert.equal(pvpRules({}).powerVersion, 1)
 assert.equal(pvpRules({ powerVersion: 2 }).powerVersion, 2)
+{
+  const rules = pvpRules({
+    balanceVersion: 2,
+    powerVersion: 2,
+    deckSetups: {
+      player: { format: 'alliance', deck: allianceStarter('riot', 'ironjaw') },
+      enemy: {
+        format: 'alliance',
+        deck: allianceStarter('exchange', 'catgirls'),
+      },
+    },
+  })
+  const game = newPvpGame('riot', 'exchange', 42, rules)
+  assert.deepEqual(clashPowers(game, 'player'), ['riot'])
+  assert.deepEqual(clashPowers(game, 'enemy'), ['exchange'])
+  const ally = {
+    t: 'power',
+    side: 'player',
+    lane: 0,
+    team: 'ironjaw',
+  } as const
+  const general = { t: 'power', side: 'player', lane: 0 } as const
+  assert.equal(stepPvp(game, ally), null, 'server rejects ally activation')
+  const fired = stepPvp(game, general)!
+  assert.ok(fired)
+  assert.equal(stepPvp(fired, general), null)
+  assert.equal(stepPvp(fired, ally), null)
+  assert.deepEqual(replayPvp('riot', 'exchange', 42, [general], rules), fired)
+  const board = pvpBoard(fired, 'enemy')
+  const view = pvpClashView(board, 'enemy', 'riot', 'exchange')
+  assert.equal(view.powerVersion, 2)
+  assert.deepEqual(clashPowers(view, 'player'), ['riot'])
+  assert.deepEqual(clashPowers(view, 'enemy'), ['exchange'])
+  const legacy = newPvpGame('riot', 'exchange', 42, {
+    ...rules,
+    powerVersion: 1,
+  })
+  assert.deepEqual(clashPowers(legacy, 'player'), ['riot', 'ironjaw'])
+  assert.ok(stepPvp(legacy, ally), 'old duel rules remain replayable')
+}

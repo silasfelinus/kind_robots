@@ -1563,10 +1563,40 @@ export const COBALT_CHAPEL_CACHE: StageDef = {
   }),
 }
 
+export const ROSE_CHAPEL_CACHE: StageDef = {
+  code: '6-c',
+  name: 'Rose Chapel Cache',
+  chapelCache: true,
+  switchBlocks: [
+    { chapel: '6-c', row: 21, from: 12, to: 17 },
+    { chapel: '6-c', row: 21, from: 29, to: 34 },
+  ],
+  rows: Array.from({ length: 24 }, (_, row) => {
+    const line = Array.from({ length: 48 }, () => '.')
+    if (row >= 21) line.fill('#')
+    if (row < 21) {
+      line[0] = 'B'
+      line[47] = 'B'
+    }
+    if (row === 20) {
+      line[2] = '@'
+      line[40] = 'G'
+    }
+    if (row >= 21)
+      for (const start of [12, 29])
+        for (let col = start; col < start + 6; col++)
+          line[col] = row === 21 ? ':' : '.'
+    if (row === 17)
+      for (const start of [7, 24, 36])
+        for (let col = start; col < start + 5; col++) line[col] = '='
+    return line.join('')
+  }),
+}
+
 export function chapelCacheCourse(
   code: string | undefined,
 ): StageDef | undefined {
-  return [BRASS_CHAPEL_CACHE, COBALT_CHAPEL_CACHE].find(
+  return [BRASS_CHAPEL_CACHE, COBALT_CHAPEL_CACHE, ROSE_CHAPEL_CACHE].find(
     (cache) => cache.code === code,
   )
 }

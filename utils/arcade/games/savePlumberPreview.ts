@@ -5700,7 +5700,9 @@ export class PlumberRun implements ArcadeGameInstance {
   }
 
   private chapelCacheVial(): PlumberPower {
-    return this.stage.code === '4-c' ? 'tidecoat' : 'springstep'
+    if (this.stage.code === '4-c') return 'tidecoat'
+    if (this.stage.code === '6-c') return 'sailwing'
+    return 'springstep'
   }
 
   private stageClear(exit: 'normal' | 'secret' = 'normal') {

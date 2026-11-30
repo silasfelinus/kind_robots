@@ -1102,6 +1102,54 @@ assert.equal(cobaltReload.stage.name, 'Cobalt Chapel')
 assert.equal(cobaltReload.tokens, 20)
 assert.equal(cobaltReload.lives, 4)
 
+// Rose's reward hall crosses two already-powered pink spans.
+const roseCacheFile = {
+  ...cacheFile,
+  slots: [
+    {
+      ...cacheFile.slots[0],
+      stage: CAMPAIGN.findIndex((stage) => stage.code === '6-1'),
+      node: '6-c',
+      done: ['6-c'],
+    },
+    null,
+    null,
+  ],
+}
+const roseCache = createSavePlumberPreview(options(roseCacheFile))
+press(roseCache, 'start')
+press(roseCache, 'a')
+assert.equal(roseCache.mapNodeId, '6-c')
+press(roseCache, 'a')
+press(roseCache, 'a')
+assert.equal(roseCache.stage.name, 'Rose Chapel Cache')
+roseCache.tick = 200
+assert.equal(roseCache.solidAt(12, 21), SOLID_BLOCK)
+assert.equal(roseCache.solidAt(29, 21), SOLID_BLOCK)
+for (let i = 0; i < 600 && roseCache.mode === 'play'; i++)
+  roseCache.update(cacheWalk)
+assert.equal(roseCache.mode, 'clear')
+assert.equal(roseCache.tokens, 20)
+assert.equal(roseCache.lives, 4)
+assert.deepEqual(roseCache.toolRoll, ['sailwing'])
+for (let i = 0; i < 200 && roseCache.modeTimer; i++) roseCache.update(input)
+assert.equal(roseCache.mode, 'map')
+const roseSave = readPlumberFile(roseCache.save)
+assert.deepEqual(roseSave.slots[0]?.chapelCaches, ['6-c'])
+assert.deepEqual(roseSave.slots[0]?.toolRoll, ['sailwing'])
+assert.ok(validPlumberCloudSave(roseSave))
+const roseReload = createSavePlumberPreview(options(roseSave))
+press(roseReload, 'start')
+press(roseReload, 'a')
+press(roseReload, 'x')
+assert.equal(roseReload.power, 'sailwing')
+assert.deepEqual(roseReload.toolRoll, [])
+press(roseReload, 'a')
+press(roseReload, 'a')
+assert.equal(roseReload.stage.name, 'Rose Chapel')
+assert.equal(roseReload.tokens, 20)
+assert.equal(roseReload.lives, 4)
+
 // Rustbolt's main road is gated by two real keys, not a map bypass.
 const keep = createSavePlumberPreview(
   options({

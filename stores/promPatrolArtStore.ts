@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { useArtJobStore } from '~/stores/artJobStore'
 import { useUserStore } from '~/stores/userStore'
+import { identityContextReceipt } from '~/utils/cometAcademy/identityContextArt'
 import {
   patrolArtReceipt,
   patrolOutcomeArtReceipt,
@@ -56,5 +57,27 @@ export const usePromPatrolArtStore = defineStore('promPatrolArt', () => {
     return receipt ? artJobs.imageSrcById[receipt.artImageId] || null : null
   }
 
-  return { loadFor, imageFor, outcomeImageFor, locationImageFor }
+  async function loadIdentityContexts(keys: readonly string[]): Promise<void> {
+    if (!user.isAdmin) return
+    const ids = new Set(keys.flatMap((key) => {
+      const receipt = identityContextReceipt(key)
+      return receipt ? [receipt.artImageId] : []
+    }))
+    await Promise.all([...ids].map((id) => artJobs.loadJobImage(id)))
+  }
+
+  function identityContextImageFor(key: string): string | null {
+    if (!user.isAdmin) return null
+    const receipt = identityContextReceipt(key)
+    return receipt ? artJobs.imageSrcById[receipt.artImageId] || null : null
+  }
+
+  return {
+    loadFor,
+    imageFor,
+    outcomeImageFor,
+    locationImageFor,
+    loadIdentityContexts,
+    identityContextImageFor,
+  }
 })

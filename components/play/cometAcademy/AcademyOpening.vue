@@ -281,6 +281,10 @@
           >
             ✦ VIEW COMIC-BOOK REVEAL
           </button>
+          <AcademyContextArtReview
+            :signature="currentSignature.id"
+            :art-enabled="store.settings.art"
+          />
           <p class="prom-card-note">
             {{
               selectedForm === 'student'

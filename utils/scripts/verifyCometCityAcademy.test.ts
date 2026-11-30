@@ -4266,7 +4266,9 @@ assert.equal(
   ),
   'fixture-art',
 )
-assert.ok(page.includes('patrolArt.loadFor(caseIds, outcomeKeys, locationKeys)'))
+assert.ok(
+  page.includes('patrolArt.loadFor(caseIds, outcomeKeys, locationKeys)'),
+)
 assert.ok(page.includes('reportOutcomePicture(report)'))
 const patrolArtStore = readFileSync(
   new URL('../../stores/promPatrolArtStore.ts', import.meta.url),
@@ -4296,7 +4298,11 @@ assert.ok(patrolArtStore.includes('patrolOutcomeArtReceipt(key)'))
     )
     assert.equal(returnSceneArtKey(back), key)
     assert.equal(
-      academyStageArt(back, () => null, (requested) => requested === key ? 'fixture-return-art' : null),
+      academyStageArt(
+        back,
+        () => null,
+        (requested) => (requested === key ? 'fixture-return-art' : null),
+      ),
       promArt(key) ?? 'fixture-return-art',
     )
     const overridden = visitCitySite(

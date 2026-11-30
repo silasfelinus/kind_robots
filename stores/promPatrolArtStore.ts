@@ -5,6 +5,7 @@ import {
   patrolArtReceipt,
   patrolOutcomeArtReceipt,
 } from '~/utils/cometAcademy/patrolArtReceipts'
+import { locationArtReceipt } from '~/utils/cometAcademy/locationArtReceipts'
 
 /** Load only the current night's existing private paintings for admin QA. */
 export const usePromPatrolArtStore = defineStore('promPatrolArt', () => {
@@ -14,6 +15,7 @@ export const usePromPatrolArtStore = defineStore('promPatrolArt', () => {
   async function loadFor(
     caseIds: readonly string[],
     outcomeKeys: readonly string[] = [],
+    locationKeys: readonly string[] = [],
   ): Promise<void> {
     if (!user.isAdmin) return
     const imageIds = new Set([
@@ -23,6 +25,10 @@ export const usePromPatrolArtStore = defineStore('promPatrolArt', () => {
       }),
       ...outcomeKeys.flatMap((key) => {
         const receipt = patrolOutcomeArtReceipt(key)
+        return receipt ? [receipt.artImageId] : []
+      }),
+      ...locationKeys.flatMap((key) => {
+        const receipt = locationArtReceipt(key)
         return receipt ? [receipt.artImageId] : []
       }),
     ])
@@ -41,5 +47,11 @@ export const usePromPatrolArtStore = defineStore('promPatrolArt', () => {
     return receipt ? artJobs.imageSrcById[receipt.artImageId] || null : null
   }
 
-  return { loadFor, imageFor, outcomeImageFor }
+  function locationImageFor(key: string): string | null {
+    if (!user.isAdmin) return null
+    const receipt = locationArtReceipt(key)
+    return receipt ? artJobs.imageSrcById[receipt.artImageId] || null : null
+  }
+
+  return { loadFor, imageFor, outcomeImageFor, locationImageFor }
 })

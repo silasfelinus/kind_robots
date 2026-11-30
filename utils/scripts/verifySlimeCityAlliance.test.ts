@@ -501,9 +501,10 @@ const at = (st: ClashState, uid: number) => st.units.find((u) => u.uid === uid)
         assert.deepEqual(clashPowers(g, 'player'), ['riot'])
         assert.equal(clashPowers(g, 'enemy').length, 1)
         assert.ok(
-          'error' in replayClashTranscript(g, [
-            { t: 'power', side: 'player', lane: 0, team: 'exchange' },
-          ]),
+          'error' in
+            replayClashTranscript(g, [
+              { t: 'power', side: 'player', lane: 0, team: 'exchange' },
+            ]),
         )
       }
     }

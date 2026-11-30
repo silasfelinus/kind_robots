@@ -122,9 +122,14 @@ const now = 1_800_000_000_000
   assert.deepEqual(resumed.units, live.units)
   assert.equal(resumed.round, live.round)
   assert.equal(resumed.powerVersion, 2)
-  const legacy = { ...bout, launch: { ...bout.launch, powerVersion: undefined } }
+  const legacy = {
+    ...bout,
+    launch: { ...bout.launch, powerVersion: undefined },
+  }
   assert.ok(validVsBout(legacy), 'old records remain valid')
-  assert.ok(!validVsBout({ ...bout, launch: { ...bout.launch, powerVersion: 3 } }))
+  assert.ok(
+    !validVsBout({ ...bout, launch: { ...bout.launch, powerVersion: 3 } }),
+  )
   // Only the same account, inside the server's settlement window.
   assert.ok(vsBoutMatches(restored, '17', now + 1000))
   assert.ok(!vsBoutMatches(restored, 'guest', now), 'other account')

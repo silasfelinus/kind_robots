@@ -182,8 +182,9 @@ function measureHeldCard() {
     tabs.top >= 0 &&
     tabs.left >= 0 &&
     tabs.right <= window.innerWidth
-  const soundControls = [...document.querySelectorAll('.sc-sound-toggle')]
-    .filter((el) => el.getClientRects().length > 0).length
+  const soundControls = [
+    ...document.querySelectorAll('.sc-sound-toggle'),
+  ].filter((el) => el.getClientRects().length > 0).length
   return {
     ok: Boolean(
       (narrow || covered.length === 0) && tabsAligned && soundControls === 1,

@@ -448,8 +448,14 @@ export function pvpCommand(raw: unknown, side: Side): ClashCommand | null {
 
 /** The engine rules a stored duel was created under. */
 export function pvpRules(
-  record: Pick<PvpRecord, 'dealEarly' | 'deckSetups' | 'balanceVersion' | 'powerVersion'>,
-): Pick<ClashOptions, 'dealEarly' | 'decks' | 'seatAllies' | 'balanceVersion' | 'powerVersion'> {
+  record: Pick<
+    PvpRecord,
+    'dealEarly' | 'deckSetups' | 'balanceVersion' | 'powerVersion'
+  >,
+): Pick<
+  ClashOptions,
+  'dealEarly' | 'decks' | 'seatAllies' | 'balanceVersion' | 'powerVersion'
+> {
   const options: ClashOptions = {
     balanceVersion: record.balanceVersion ?? 1,
     powerVersion: record.powerVersion ?? 1,

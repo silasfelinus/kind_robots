@@ -22,6 +22,8 @@ export type GuardianWorld = {
   /** A moth the Guardian lets loose (a hatched moonlet), diving at the lantern; `brood` groups a trio. */
   spawn(kind: Kind, x: number, y: number, brood: number): void
   takeFlock?(): void
+  finaleCapture?(): boolean
+  welcome?: boolean
 }
 
 export type GuardianHit = {
@@ -47,6 +49,8 @@ export type GuardianHit = {
   calmed?: boolean
   friend?: Kind
   freeFlock?: boolean
+  freeAll?: boolean
+  rescueLantern?: boolean
 }
 
 /** What the attract pilot should do: where to aim, and which way to lean away from danger. */
@@ -63,7 +67,8 @@ export interface BossFight {
   holding: boolean
   /** Gone home: the stage can end. */
   done: boolean
-  update(w: GuardianWorld): void
+  update(w: GuardianWorld): GuardianHit | void
+  needsWelcome?: boolean
   /** A beam at (x, y): what it struck, or null when it flies on past. */
   hit(x: number, y: number): GuardianHit | null
   render(g: CanvasRenderingContext2D, tick: number, shipY: number): void

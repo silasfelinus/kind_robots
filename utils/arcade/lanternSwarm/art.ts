@@ -463,6 +463,10 @@ export const PETAL_DANCERS = [
   lateArt(MOON_ROWS, RAMPS.purple, RAMPS.cream),
 ] as const
 
+export const SUN_DANCERS = [
+  lateArt(CHIME_ROWS,RAMPS.gold,RAMPS.cream),
+  lateArt(COMET_ROWS,RAMPS.rust,RAMPS.gold),
+] as const
 export const KIND_ART: Record<Kind, MothSet> = {
   static: lateArt(STATIC_ROWS, RAMPS.sky, RAMPS.gold),
   puffer: lateArt(PUFFER_ROWS, RAMPS.steel, RAMPS.purple),

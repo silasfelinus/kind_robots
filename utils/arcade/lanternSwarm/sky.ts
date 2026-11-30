@@ -69,6 +69,7 @@ const BANDS: Record<SkyName, string[]> = {
   aurora: AURORA_BANDS,
   clock: ['#101020', '#252037', '#4a303c', '#64412f', '#302536'],
   garden: ['#101829', '#242043', '#392653', '#283b46', '#304634'],
+  dawn: ['#171d45','#5b3866','#a45270','#e69474','#ffca83'],
 }
 const HAZE: Record<SkyName, string> = {
   rooftop: RAMPS.rust[2],
@@ -78,6 +79,7 @@ const HAZE: Record<SkyName, string> = {
   aurora: RAMPS.teal[3],
   clock: RAMPS.gold[2],
   garden: RAMPS.pink[2],
+  dawn: RAMPS.gold[3],
 }
 
 const FAR_STARS = starField(61, 90, W, H)
@@ -449,7 +451,15 @@ export function renderSkyBack(
   sky: SkyName,
   aurora: boolean,
   tick: number,
+  dawnStage = 0,
 ) {
+  if(sky==='dawn') {
+    const warmth=Math.max(0,Math.min(1,dawnStage/6))
+    const bands=BANDS.dawn.map((color,i)=>mix(color,['#314b86','#7185b7','#f3a29c','#ffd49b','#fff0b5'][i]!,warmth))
+    bandedGradient(g,0,0,W,H,bands,4)
+    glow(g,W/2,H-20-warmth*75,95,RAMPS.gold[4],0.35+warmth*0.3)
+    return
+  }
   cachedLayer(g, `lantern-swarm-sky-${aurora ? 'aurora' : sky}`, W, H, (k) => {
     bandedGradient(k, 0, 0, W, H, aurora ? AURORA_BANDS : BANDS[sky], 4)
     glow(k, W / 2, H + 30, 150, HAZE[sky], 0.22)
@@ -569,6 +579,9 @@ function lateSky(g: CanvasRenderingContext2D, sky: SkyName, tick: number) {
       )
       g.stroke()
     }
+  } else if (sky === 'dawn') {
+    g.fillStyle='#633852';g.fillRect(0,H-14,W,14)
+    for(let i=0;i<7;i++){const x=12+i*34;const y=H-14-(i%3)*8;g.fillStyle='#51334d';g.fillRect(x,y,24,H-y);glow(g,x+12,y-4,12,RAMPS.gold[3],0.45);g.fillStyle=RAMPS.gold[3];g.fillRect(x+9,y-8,6,7)}
   } else if (sky === 'garden') {
     g.fillStyle = '#183626'
     g.fillRect(0, H - 18, W, 18)

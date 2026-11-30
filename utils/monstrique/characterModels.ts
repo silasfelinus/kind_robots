@@ -52,6 +52,7 @@ export type SpriteHair =
   | 'scarf'
   | 'bandage'
   | 'comb-over'
+  | 'tousled'
   | 'cap'
   | 'snout'
   | 'panther'
@@ -93,8 +94,8 @@ export interface SpriteRig {
   streak?: string
   /** A plaster on the side of the neck (Iris's necker of a boyfriend). */
   neckBandage?: boolean
-  /** Quasimodo hump and forward lean. */
-  hunch?: boolean
+  /** A thick magnifying lens over the right eye, that eye huge behind it (Norb). */
+  lens?: boolean
   /** Text printed across the shirt front. */
   shirt?: string
   ghost?: boolean
@@ -285,33 +286,30 @@ export const CHARACTER_MODELS: Record<MonstriqueCharacterId, CharacterModel> = {
     species: 'human man',
     apparentAge: 'adult man, about 45',
     silhouette:
-      'a little person barely waist-high to Iris: a Quasimodo hump and Igor stoop under a huge lumpy lopsided head, two mismatched bulging eyes, a MONSTRIQUE T-shirt and two raised yellow-gloved hands',
+      'a short, stocky little man barely waist-high to Iris: a big round head, a thick magnifying lens flashing over his right eye, a hot-pink T-shirt under a charcoal jacket and two raised yellow-gloved hands',
     identity: [
-      'adult man with dwarfism, a little person about four feet tall, huge head, short bowed legs, stubby arms with oversized hands',
-      'a big Quasimodo hump on one shoulder, Igor stoop, head thrust forward on no neck',
-      'lumpy misshapen lopsided skull, sallow skin, stubble, almost no chin',
-      'huge wide-open bulging eyes, the right eye much larger and set higher than the left, heavy drooping half-lowered eyelids over both, dark bags underneath: Peter-Lorre-style eyes',
-      'enormous bulbous doorknob nose, wide froggy mouth with crooked buck teeth, nervous wheedling grin',
-      'small round wire spectacles, the thick magnifying lens over his right eye making that big eye even bigger, a small clear lens over the left',
-      'a few greasy strands combed over a bald lumpy scalp',
-      'yellow latex gloves held up like a surgeon',
+      'adult man with dwarfism about forty-five, a short stocky little person with a big round head, short legs and gloved hands',
+      'untidy brown hair greying at the temples, a heavy wrinkled brow, ruddy cheeks and grey stubble',
+      'a round bulbous pink nose and a small polite closed-mouth smile',
+      'small round wire spectacles, the thick magnifying lens over his right eye (on the left side of his face as we look at him) making that eye look huge, a small clear lens over the left',
+      'bright yellow rubber gloves pulled up to the wrist and held up like a surgeon',
     ],
     caricature:
-      'drawn as a rubbery 1990s TV cartoon caricature: squash-and-stretch, grotesque comic distortion, exaggerated takes, the ugliest face in the room',
+      'drawn as a rubbery 1990s TV cartoon: bold ink outlines, flat cel shading, squash-and-stretch takes and big reactions, the magnified eye doing the acting',
     wardrobe:
-      'an oversized hot-pink MONSTRIQUE convention T-shirt tucked into high-waisted rumpled grey trousers, a grey suit jacket too small for the hump, crooked bow tie over the T-shirt, galoshes: zero fashion sense',
+      'a hot-pink convention T-shirt under a rumpled charcoal-grey suit jacket, a grey bow tie, baggy grey trousers, scuffed brown shoes and bright yellow rubber gloves: zero fashion sense',
     acting:
-      'Shuffles like a lab assistant, wrings his gloved hands, recoils from every surface and gestures with his elbows. Stands at least two metres from anyone. His eyes do the acting: the big one bulges and swivels, the heavy lids droop when he is smug and fly open when he is horrified. 100% professional with Iris; his rebuffs are about germs, the case and workplace conduct, never about Iris being undesirable.',
+      'Shuffles like a lab assistant, wrings his gloved hands, recoils from every surface and gestures with his elbows. Stands at least two metres from anyone. The magnified right eye does the acting: it swells and swivels behind its lens, the lids droop when he is smug and fly open when he is horrified. 100% professional with Iris; his rebuffs are about germs, the case and workplace conduct, never about Iris being undesirable.',
     expressions: expressions(
       {
         id: 'unblinking',
         prompt:
-          'staring unblinking, mismatched eyes bulging under heavy lids, a nervous wheedling grin',
+          'staring unblinking, the right eye huge behind its magnifying lens, a small nervous closed-mouth smile',
       },
       {
         id: 'recoil',
         prompt:
-          'recoiling in horror, eyes popping wide, gloved hands raised defensively',
+          'recoiling in horror, eyes popping wide, yellow-gloved hands raised defensively',
       },
       {
         id: 'deduce',
@@ -328,34 +326,38 @@ export const CHARACTER_MODELS: Record<MonstriqueCharacterId, CharacterModel> = {
       'leading man',
       'romantic lead',
       'cute',
-      'straight posture',
-      'symmetrical face',
-      'matching eyes',
       'opaque glasses',
+      'magnifying lens over his left eye',
       'average height',
       'young',
       'beard',
       'fantasy dwarf',
+      'hump',
+      'hunchback',
+      'buck teeth',
+      'comb-over',
+      'bald',
+      'mismatched eye sockets',
     ],
-    tags: '1boy, solo, mature male, very short, hunchback, big head, ugly, lopsided face, bulging eyes, uneven eyes, droopy eyes, half-closed eyes, eye bags, big nose, buck teeth, stubble, bald, comb over, round eyewear, rubber gloves, yellow gloves, hands up, bow tie, pink shirt, t-shirt, suit jacket, grey pants, galoshes, caricature, cartoon, comedy',
+    tags: '1boy, solo, mature male, very short, stocky, big head, round face, brown hair, grey hair, messy hair, stubble, big nose, red nose, round eyewear, thick lens, rubber gloves, yellow gloves, hands up, bow tie, pink shirt, t-shirt, suit jacket, grey jacket, grey pants, caricature, cartoon, comedy',
     sprite: {
       height: 0.58,
       heads: 2.6,
-      build: 'scrawny',
-      skin: '#d9c09a',
+      build: 'stout',
+      skin: '#e8b49a',
       hair: '#4a3b2a',
-      hairStyle: 'comb-over',
+      hairStyle: 'tousled',
       outfit: '#e2468b',
       accent: '#f2d64b',
       prop: 'gloves',
       glasses: true,
       bigNose: true,
-      hunch: true,
+      lens: true,
       shirt: 'MONSTRIQUE',
     },
     lora: lora('mnstq_norb'),
     general: true,
-    bio: 'Midnight City’s premiere blogger and amateur sleuth, publisher of The Unwashed Truth. A little person, Quasimodo meets Igor with Peter Lorre’s eyes, drawn like a 1990s TV cartoon. Brilliant, touch-averse and all about the case.',
+    bio: 'Midnight City’s premiere blogger and amateur sleuth, publisher of The Unwashed Truth. A short, stocky little man with a big round head, a pink bulbous nose and one eye magnified huge behind a thick lens, drawn like a 1990s TV cartoon. Brilliant, touch-averse and all about the case.',
     canonNotes: [
       'Wears a MONSTRIQUE T-shirt: somebody handed it to him at the convention and wearing it was the easiest way to carry it. He has zero fashion sense.',
       'The comedy is his neuroses, his priorities and his eyes, never his height alone. He is the smartest person in every room and the boss.',

@@ -85,17 +85,6 @@
         :fill="rig.outfit"
         opacity=".85"
       />
-      <ellipse
-        v-if="rig.hunch"
-        :cx="50 - torsoWidth * 0.62"
-        :cy="neckY + (hipY - neckY) * 0.3"
-        :rx="torsoWidth * 0.75"
-        :ry="torsoWidth * 0.85"
-        fill="#8d8790"
-        stroke="#000"
-        stroke-opacity=".55"
-        stroke-width="1.2"
-      />
       <path
         :d="torsoPath"
         :fill="rig.outfit"
@@ -263,9 +252,7 @@
         :transform="`rotate(-18 53 ${neckY - 1.5})`"
       />
 
-      <g
-        :transform="`translate(${rig.hunch ? 54 : 50} ${headCy + (rig.hunch ? headR * 0.35 : 0)})`"
-      >
+      <g :transform="`translate(50 ${headCy})`">
         <path
           v-if="rig.hairStyle === 'snout'"
           :d="`M${-headR * 0.4} ${-headR * 0.1} L${headR * 2.3} ${headR * 0.05} Q${headR * 2.5} ${headR * 0.4} ${headR * 2.2} ${headR * 0.55} L${-headR * 0.2} ${headR * 0.7} Z`"
@@ -359,6 +346,17 @@
           stroke-width="2.4"
           fill="none"
         />
+        <g v-else-if="rig.hairStyle === 'tousled'">
+          <path
+            :d="`M${-headR * 0.95} ${-headR * 0.15} Q${-headR * 1.05} ${-headR * 1.05} ${-headR * 0.35} ${-headR * 1.05} L${-headR * 0.15} ${-headR * 1.3} L${headR * 0.1} ${-headR * 1.02} L${headR * 0.45} ${-headR * 1.22} L${headR * 0.6} ${-headR * 0.9} Q${headR * 1.05} ${-headR * 0.85} ${headR * 0.95} ${-headR * 0.15} Q${headR * 0.6} ${-headR * 0.7} 0 ${-headR * 0.68} Q${-headR * 0.6} ${-headR * 0.7} ${-headR * 0.95} ${-headR * 0.15} Z`"
+            :fill="rig.hair"
+          />
+          <path
+            :d="`M${-headR * 0.97} ${-headR * 0.2} l${headR * 0.12} ${-headR * 0.4} M${headR * 0.97} ${-headR * 0.2} l${-headR * 0.12} ${-headR * 0.4}`"
+            stroke="#b9b4ad"
+            stroke-width="2.2"
+          />
+        </g>
         <g v-else-if="rig.hairStyle === 'cap'">
           <path
             :d="`M${-headR} ${-headR * 0.25} Q0 ${-headR * 1.6} ${headR} ${-headR * 0.25} Z`"
@@ -478,11 +476,11 @@
           <circle
             :cx="-headR * 0.36"
             :cy="-headR * 0.05"
-            :r="headR * (rig.bigNose ? 0.34 : 0.26)"
+            :r="headR * (rig.lens ? 0.42 : rig.bigNose ? 0.34 : 0.26)"
             fill="#fff"
             fill-opacity=".85"
             stroke="#111"
-            :stroke-width="rig.bigNose ? 2.2 : 1.6"
+            :stroke-width="rig.lens ? 3 : rig.bigNose ? 2.2 : 1.6"
           />
           <circle
             :cx="headR * 0.36"
@@ -502,7 +500,7 @@
         <circle
           :cx="-headR * 0.36"
           :cy="-headR * 0.05"
-          :r="eyeR * (rig.hunch ? 1.6 : 1)"
+          :r="eyeR * (rig.lens ? 1.6 : 1)"
           fill="#111"
         />
         <circle :cx="headR * 0.36" :cy="-headR * 0.05" :r="eyeR" fill="#111" />
@@ -597,7 +595,7 @@ const legWidth = computed(() =>
 )
 const legGap = computed(() => (rig.value.build === 'curvy' ? 1.5 : 2.5))
 const legColor = computed(() =>
-  rig.value.hunch
+  model.value.id === 'norb'
     ? '#6f6a73'
     : model.value.id === 'gavin' || model.value.id === 'iris'
       ? rig.value.skin

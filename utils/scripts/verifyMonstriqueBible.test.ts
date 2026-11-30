@@ -19,12 +19,13 @@ import { CHARACTER_IDS, CHARACTER_MODELS } from '../monstrique/characterModels'
 const repo = (path: string) =>
   readFileSync(new URL('../../' + path, import.meta.url), 'utf8')
 
-// Canon from Silas, 2026-11-10 PT.
+// Canon from Silas, 2026-11-10 PT; Norb's look is the delivered krea2 design
+// (ArtImage 280897, Silas 2026-11-28 PT): no hump, buck teeth or comb-over.
 const norb = CHARACTER_MODELS.norb
-assert.ok(norb.sprite.hunch, 'Norb has the Quasimodo hump')
+assert.ok(norb.sprite.lens, 'Norb has his magnifying lens')
 assert.equal(norb.sprite.shirt, 'MONSTRIQUE', 'Norb wears the MONSTRIQUE shirt')
-assert.match(norb.silhouette, /Quasimodo/)
-assert.match(norb.identity.join(' '), /Peter-Lorre/)
+assert.match(norb.silhouette, /magnifying lens flashing over his right eye/)
+assert.match(norb.identity.join(' '), /big round head/)
 assert.ok(norb.never.includes('handsome') && norb.never.includes('cute'))
 assert.match(norb.canonNotes!.join(' '), /easiest way to carry it/)
 const iris = CHARACTER_MODELS.iris
@@ -158,13 +159,14 @@ assert.ok(dataset.every(({ body }) => body.isMature === false))
 const portrait = bibleEnqueueBodies('norb', 'portrait', ['arthemy'])
 assert.equal(portrait[0]!.body.checkpoint, BIBLE_LANES[0]!.checkpoint)
 // Lead redesign, Silas 2026-11-22 PT: black hair, a little person, cartoon
-// grotesque eyes. Tag-trained lanes get tags; portraits use the signature face.
+// eyes; since 2026-11-28 PT his big eye is the one behind the magnifying lens.
+// Tag-trained lanes get tags; portraits use the signature face.
 assert.match(iris.identity.join(' '), /jet-black hair/)
 assert.ok(iris.never.includes('brown hair'))
 assert.match(iris.identity.join(' '), /zaftig/)
 assert.ok(iris.never.includes('skinny'))
 assert.match(norb.identity.join(' '), /little person/)
-assert.match(norb.identity.join(' '), /right eye much larger/)
+assert.match(norb.identity.join(' '), /lens over his right eye/)
 assert.match(norb.caricature!, /1990s TV cartoon/)
 for (const id of ['iris', 'norb'] as const) {
   const [tagged, prose] = bibleEnqueueBodies(id, 'portrait', [

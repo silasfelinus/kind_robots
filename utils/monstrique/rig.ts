@@ -98,6 +98,7 @@ export const RIG_CLIP_IDS = [
   'jiggle',
   'count-in',
   'diva-fling',
+  'headbang',
 ] as const
 export type RigClipId = (typeof RIG_CLIP_IDS)[number]
 export type RigGesture = 'point' | 'reach' | 'recoil'

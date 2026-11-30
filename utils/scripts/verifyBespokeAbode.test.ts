@@ -895,4 +895,16 @@ check('wall art fills its span and never rises past the wall top', () => {
   )
 })
 
+check('favourite hearts show their on and off state on the icon art', () => {
+  const catalog = readFileSync(
+    'components/bespoke-abode/abode-catalog.vue',
+    'utf8',
+  )
+  assert.match(catalog, /\.catalog-heart :deep\(\.abode-icon\)[^}]*grayscale/)
+  assert.match(
+    catalog,
+    /\.catalog-heart\.on :deep\(\.abode-icon\)[^}]*opacity: 1/,
+  )
+})
+
 console.log(`\n${checks} Bespoke Abode checks passed`)

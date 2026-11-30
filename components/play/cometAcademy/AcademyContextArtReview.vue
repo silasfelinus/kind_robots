@@ -29,7 +29,7 @@
         <p class="text-sm opacity-80">
           Exact scene slots only. Private candidates are not canon-approved.
         </p>
-        <div class="grid gap-3 sm:grid-cols-3">
+        <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-3">
           <article
             v-for="slot in slots"
             :key="slot.key"

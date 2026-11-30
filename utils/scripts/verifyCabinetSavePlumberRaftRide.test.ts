@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import {
   CAMPAIGN,
+  WINDFALL_RIDGE,
   SOLID_WATER,
   TILE,
   parseStage,
@@ -232,3 +233,41 @@ function cross(run: PlumberRun, defend: boolean) {
 }
 
 console.log('Save the Plumber Glassboat Boneyard raft ride: OK')
+
+/** Windfall's cart waits, carries her downhill and leaves her at the depot. */
+{
+  const cartRun = new PlumberRun(options, { customLevel: WINDFALL_RIDGE })
+  frame(cartRun)
+  const state = cartRun.raftRide!
+  const cart = state.raft
+  const startY = cart.y
+  assert.equal(state.cartEndY, 21 * TILE - 4)
+  for (let i = 0; i < 60; i++) frame(cartRun)
+  assert.equal(state.launched, false)
+  assert.equal(cart.x, cart.baseX)
+  const dock = 10 * TILE + TILE / 2
+  for (let i = 0; i < 200 && Math.abs(cartRun.hero.x - dock) > 3; i++)
+    frame(cartRun, [cartRun.hero.x < dock ? 'right' : 'left'])
+  for (let i = 0; i < 8; i++) frame(cartRun)
+  for (let i = 0; i < 150 && !state.launched; i++) {
+    const error = cart.x + cart.w / 2 - cartRun.hero.x - cartRun.hero.vx * 5
+    const held: ArcadeButton[] = ['a']
+    if (error > 3) held.push('right')
+    if (error < -3) held.push('left')
+    frame(cartRun, held, i === 0 ? ['a'] : [])
+  }
+  assert.ok(state.launched, 'the heroine boards the cart by jumping')
+  for (let i = 0; i < 1000 && cart.x < state.endX; i++) {
+    frame(cartRun)
+    assert.equal(cartRun.mode, 'play')
+    assert.equal(cartRun.riding, cart, 'the descending cart carries its rider')
+  }
+  assert.equal(cart.x, state.endX)
+  assert.equal(cart.y, state.cartEndY)
+  assert.ok(cart.y > startY + 80, 'the cart descends six tile rows')
+  for (let i = 0; i < 200 && !cartRun.checkpoints[0]?.reached; i++)
+    frame(cartRun, ['right'])
+  assert.ok(cartRun.checkpoints[0]?.reached, 'the cart arrives at the depot')
+  assert.equal(cartRun.deaths, 0)
+  assert.ok(cartRun.darknessActive)
+}

@@ -167,6 +167,14 @@ export type StageDef = {
    * `to` + 1, the far dock. It never turns back, so she must stay aboard.
    */
   raftRide?: { row: number; from: number; to: number; speed: number }
+  /** A boardable orchard cart follows a descending track to the depot. */
+  cartRide?: {
+    row: number
+    endRow: number
+    from: number
+    to: number
+    speed: number
+  }
   /**
    * A waterspout rising out of a lagoon across columns `from`..`to`: a
    * driftwood log rests ashore at `log`, X lifts it with free hands and X
@@ -2038,10 +2046,54 @@ export const KELPGLASS_SHALLOWS: StageDef = {
   }),
 }
 
+/** Windfall Ridge is a distinct Gen-2 level; 3-4 is still the legacy castle code. */
+export const WINDFALL_RIDGE: StageDef = {
+  code: '3-windfall',
+  name: 'Windfall Ridge',
+  dark: true,
+  cartRide: { row: 15, endRow: 21, from: 12, to: 50, speed: 1.2 },
+  fireflies: [
+    { col: 11, row: 14, count: 3 },
+    { col: 31, row: 13, count: 3 },
+    { col: 49, row: 19, count: 3 },
+  ],
+  rows: Array.from({ length: 24 }, (_, row) => {
+    const line = Array.from({ length: 112 }, () => '.')
+    if (row >= 15) for (let col = 0; col < 12; col++) line[col] = '#'
+    if (row >= 21) for (let col = 48; col < 112; col++) line[col] = '#'
+    if (row === 14) {
+      line[2] = '@'
+      line[7] = 'o'
+      line[9] = 'o'
+    }
+    if (row === 15)
+      for (let col = 29; col <= 35; col++) line[col] = '='
+    if (row === 14) {
+      line[30] = 'o'
+      line[32] = '*'
+      line[34] = 'o'
+    }
+    if (row === 20) {
+      line[52] = 'K'
+      line[59] = 'l'
+      line[75] = 'l'
+      line[91] = 'l'
+      line[108] = 'G'
+    }
+    if (row === 17)
+      for (const start of [61, 77, 93])
+        for (let col = start; col <= start + 4; col++) line[col] = '='
+    if (row === 16)
+      for (const col of [62, 64, 78, 80, 94, 96]) line[col] = 'o'
+    return line.join('')
+  }),
+}
+
 /** New Gen-2 courses that play at a map node whose id is also a Gen-1 code. */
 const NODE_COURSES: ReadonlyMap<string, StageDef> = new Map([
   [SLUICEGATE_NODE_ID, SLUICEGATE_STEPS],
   [KELPGLASS_NODE_ID, KELPGLASS_SHALLOWS],
+  ['3-4', WINDFALL_RIDGE],
 ])
 
 export function optionalCourse(code: string | undefined): StageDef | undefined {
@@ -2090,6 +2142,7 @@ export const GEAR_COURSE_CODES: readonly string[] = [
   RUSTBOLT_KEEP.code,
   SLUICEGATE_STEPS.code,
   KELPGLASS_SHALLOWS.code,
+  WINDFALL_RIDGE.code,
 ]
 
 export function stageWorld(code: string): number {

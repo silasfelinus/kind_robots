@@ -8048,7 +8048,9 @@ export class PlumberRun implements ArcadeGameInstance {
   }
 
   get darknessActive(): boolean {
-    return this.stage.dark && !(this.wildwaterActive && this.wildwater?.lightsOn)
+    return (
+      this.stage.dark && !(this.wildwaterActive && this.wildwater?.lightsOn)
+    )
   }
 
   private renderFireflies(g: CanvasRenderingContext2D) {

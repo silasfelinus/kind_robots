@@ -29,8 +29,8 @@ export class Glare implements BossFight {
     this.phase++
     this.phaseTick = 0
   }
-  update(w: GuardianWorld): GuardianHit | void {
-    if (this.done) return
+  update(w: GuardianWorld): GuardianHit | undefined {
+    if (this.done) return undefined
     this.phaseTick++
     const t = this.phaseTick
     this.x = W / 2 + Math.sin(t / 95) * (this.phase === 3 ? 48 : 30)
@@ -68,6 +68,7 @@ export class Glare implements BossFight {
         }
       }
     }
+    return undefined
   }
   hit(x: number, y: number): GuardianHit | null {
     if (this.done) return null

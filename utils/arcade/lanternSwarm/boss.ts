@@ -67,7 +67,7 @@ export interface BossFight {
   holding: boolean
   /** Gone home: the stage can end. */
   done: boolean
-  update(w: GuardianWorld): GuardianHit | void
+  update(w: GuardianWorld): GuardianHit | undefined
   needsWelcome?: boolean
   /** A beam at (x, y): what it struck, or null when it flies on past. */
   hit(x: number, y: number): GuardianHit | null

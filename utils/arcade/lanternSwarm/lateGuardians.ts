@@ -104,8 +104,8 @@ class LateGuardian implements BossFight {
       }
     }
   }
-  update(w: GuardianWorld) {
-    if (this.done) return
+  update(w: GuardianWorld): undefined {
+    if (this.done) return undefined
     this.tick++
     this.phaseTick++
     const t = this.phaseTick
@@ -148,6 +148,7 @@ class LateGuardian implements BossFight {
       Math.abs(this.y - w.shipY) < 16
     )
       w.crash(this.x)
+    return undefined
   }
   hit(x: number, y: number): GuardianHit | null {
     if (this.done) return null

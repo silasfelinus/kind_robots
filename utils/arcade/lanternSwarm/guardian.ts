@@ -549,7 +549,10 @@ export function grandLanternMoth(lap: number): Guardian & BossFight {
   return Object.assign(gd, {
     name: 'THE GRAND LANTERN MOTH',
     calmLine: 'THE GRAND LANTERN MOTH FLOATS HOME',
-    update: (w: GuardianWorld) => updateGuardian(gd, w),
+    update: (w: GuardianWorld) => {
+      updateGuardian(gd, w)
+      return undefined
+    },
     hit: (x: number, y: number) => hitGuardian(gd, x, y),
     render: (g: CanvasRenderingContext2D, tick: number, shipY: number) =>
       renderGuardian(g, gd, tick, shipY),

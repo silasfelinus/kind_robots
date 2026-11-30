@@ -1,7 +1,13 @@
 import { repairTownForCity } from './towns'
 
 export type RepairHazardKind =
-  'gust' | 'gull-flock' | 'pigeon' | 'paparazzi-blimp' | 'rascal' | 'wave' | 'flowerpot'
+  | 'gust'
+  | 'gull-flock'
+  | 'pigeon'
+  | 'paparazzi-blimp'
+  | 'rascal'
+  | 'wave'
+  | 'flowerpot'
 
 export type RepairHazard = {
   kind: RepairHazardKind

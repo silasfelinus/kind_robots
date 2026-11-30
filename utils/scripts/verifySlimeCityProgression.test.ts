@@ -1,6 +1,7 @@
 // Slime City local progression and pack prototype contract.
 import { BASE_CARD_IDS } from '../slimeCity/baseCollection'
 import { allianceStarterWithMix, soloStarter } from '../slimeCity/alliance'
+import { alleyDeck } from '../slimeCity/alleys'
 import assert from 'node:assert/strict'
 import {
   createMatch,
@@ -263,6 +264,11 @@ assert.equal(PACK_POOL.length, CARDS.length - fresh.cards.length)
 assert.ok(PACK_DUPLICATE_REFUND * PACK_SIZE <= PACK_COST / 2)
 for (const team of TEAMS) {
   assert.ok(soloStarter(team.id).every((id) => fresh.cards.includes(id)))
+  assert.ok(
+    alleyDeck(team.id)
+      .slice(0, 19)
+      .every((id) => fresh.cards.includes(id)),
+  )
   for (const ally of TEAMS.filter((candidate) => candidate.id !== team.id)) {
     for (const mix of ['classic', 'fighter-forward', 'ally-forward'] as const) {
       const deck = allianceStarterWithMix(team.id, ally.id, mix)
@@ -270,16 +276,32 @@ for (const team of TEAMS) {
     }
   }
 }
-// Existing accounts can own old grants outside today's base before buying
-// their first pack. No entropy may turn those cards into a refunded duplicate.
+// These free grants were lost when the starter recipes were recalculated.
+// They must remain owned and permanently excluded from every pack.
+const historicalStarters = [
+  'merc-homebrew-antidote',
+  'merc-escape-crab',
+  'merc-sewer-sommelier',
+  'merc-edible-kevlar',
+  'merc-angry-bees',
+  's2-catgirls-parapet-ghost-kitten',
+  's2-catgirls-sterile-alley-wire',
+]
+assert.equal(new Set(BASE_CARD_IDS).size, BASE_CARD_IDS.length)
+assert.ok(BASE_CARD_IDS.every((id) => CARDS.some((card) => card.id === id)))
+assert.ok(historicalStarters.every((id) => fresh.cards.includes(id)))
+assert.ok(
+  historicalStarters.every((id) => !PACK_POOL.some((card) => card.id === id)),
+)
 const legacyFirst = restoreProgression(
   {
     ...fresh,
     meat: PACK_COST,
-    cards: [...fresh.cards, ...PACK_POOL.slice(0, 30).map((card) => card.id)],
+    cards: historicalStarters,
   },
   now,
 )
+assert.deepEqual(legacyFirst.cards, fresh.cards)
 for (let seed = 0; seed < 128; seed++) {
   for (const state of [{ ...fresh, meat: PACK_COST }, legacyFirst]) {
     const first = buyPack(state, seed)
@@ -291,9 +313,22 @@ for (let seed = 0; seed < 128; seed++) {
     assert.equal(first.cards.length, state.cards.length + PACK_SIZE)
   }
 }
+// Ownership does not alter the pool, even on the first purchase. A card
+// earned through play before the first pack can legitimately repeat.
+const firstBuyer = { ...fresh, meat: PACK_COST }
+const firstDraw = buyPack(firstBuyer, 1234)
+const previouslyEarned = {
+  ...firstBuyer,
+  cards: [...firstBuyer.cards, ...firstDraw.lastPack],
+}
+const duplicateFirst = buyPack(previouslyEarned, 1234)
+assert.deepEqual(duplicateFirst.lastPack, firstDraw.lastPack)
+assert.deepEqual(duplicateFirst.lastPackDuplicates, firstDraw.lastPack)
+assert.equal(duplicateFirst.meat, PACK_DUPLICATE_REFUND * PACK_SIZE)
+assert.equal(duplicateFirst.cards.length, previouslyEarned.cards.length)
 assert.equal(
-  canBuyPack({ ...legacyFirst, cards: CARDS.map((card) => card.id) }),
-  false,
+  canBuyPack({ ...firstBuyer, cards: CARDS.map((card) => card.id) }),
+  true,
 )
 const packPage = readFileSync('pages/admin/slime-city.vue', 'utf8')
 const slimeBoard = readFileSync('components/slime-city-slime-board.vue', 'utf8')

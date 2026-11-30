@@ -455,8 +455,6 @@
     </template>
     <home-visitor-directory
       v-else
-      :showcase="showcaseStore.showcase"
-      :loaded="showcaseStore.hasLoaded"
       :admin="isAdmin"
       @open-dashboard="homeMode = 'dashboard'"
     />

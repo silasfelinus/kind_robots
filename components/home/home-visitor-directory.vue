@@ -1,38 +1,12 @@
 <template>
   <div class="visitor-home flex h-full min-h-0 flex-col gap-2 overflow-hidden">
-    <div
-      role="tablist"
-      aria-label="Explore the homepage"
-      class="visitor-tabs grid shrink-0 grid-cols-3 gap-1 rounded-xl bg-base-200 p-1"
-    >
-      <button
-        v-for="tab in sections"
-        :key="tab.key"
-        type="button"
-        role="tab"
-        :aria-selected="activeSection === tab.key"
-        :aria-controls="'visitor-' + tab.key"
-        class="rounded-lg px-2 py-2 text-xs font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
-        :class="
-          activeSection === tab.key
-            ? 'bg-primary text-primary-content'
-            : 'hover:bg-base-300'
-        "
-        @click="activeSection = tab.key"
-      >
-        {{ tab.label }}
-      </button>
-    </div>
-
     <div class="kr-panes visitor-layout min-h-0 gap-2">
       <section
         id="visitor-featured"
-        role="tabpanel"
         aria-label="Featured experiences"
-        class="visitor-pane visitor-featured min-h-0 flex-col overflow-hidden rounded-2xl border border-base-300 bg-base-100/95 p-3"
-        :class="activeSection === 'featured' ? 'flex' : 'hidden'"
+        class="visitor-featured relative flex min-h-0 flex-col overflow-hidden rounded-2xl border border-base-300 bg-base-100/95 p-3"
       >
-        <div class="kr-pane-scroll min-h-0 pr-1">
+        <div class="kr-pane-scroll min-h-0 pr-1 pb-16">
           <aside
             aria-label="Against Malaria Foundation"
             class="visitor-mission mb-2 flex shrink-0 items-center justify-between gap-2 rounded-xl border border-base-300 bg-base-200/75 px-3 py-2"
@@ -79,45 +53,11 @@
             </div>
           </header>
           <div
-            class="mb-2 flex shrink-0 flex-wrap gap-1"
-            aria-label="Filter experiences"
-          >
-            <button
-              v-for="filter in categories"
-              :key="filter.key"
-              type="button"
-              class="rounded-full border px-3 py-1 text-xs font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
-              :class="
-                selectedCategory === filter.key
-                  ? 'border-primary bg-primary text-primary-content'
-                  : 'border-base-300 bg-base-200 hover:border-primary/60'
-              "
-              :aria-pressed="selectedCategory === filter.key"
-              @click="selectedCategory = filter.key"
-            >
-              {{ filter.label }}
-            </button>
-            <button
-              type="button"
-              class="rounded-full border px-3 py-1 text-xs font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
-              :class="
-                showPosters
-                  ? 'border-primary bg-primary text-primary-content'
-                  : 'border-base-300 bg-base-200 hover:border-primary/60'
-              "
-              :aria-pressed="showPosters"
-              data-testid="visitor-poster-toggle"
-              @click="showPosters = !showPosters"
-            >
-              {{ showPosters ? 'Show experiences' : 'View posters' }}
-            </button>
-          </div>
-          <div
             v-if="!showPosters"
             class="visitor-featured-grid grid grid-cols-1 gap-2"
           >
             <article
-              v-for="feature in filteredFeatures"
+              v-for="feature in features"
               :key="feature.route"
               class="visitor-feature-card group relative flex min-w-0 flex-col overflow-hidden rounded-xl border border-base-300 bg-base-200 transition duration-300 hover:-translate-y-0.5 hover:border-primary/70 hover:shadow-xl"
               :class="{
@@ -219,12 +159,14 @@
             class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,12rem),1fr))] gap-3"
             data-testid="visitor-poster-gallery"
           >
-            <NuxtLink
+            <button
               v-for="view in advertStore.posters"
               :key="view.poster.slug"
-              :to="advertPlayPath(view.poster)"
+              type="button"
+              aria-haspopup="dialog"
               class="group min-w-0 overflow-hidden rounded-2xl border border-base-300 bg-base-200 p-1.5 transition hover:border-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
-              :aria-label="`Play ${view.poster.name}`"
+              :aria-label="`About ${view.poster.name}`"
+              @click="openPoster(view.poster)"
             >
               <advert-poster :poster="view.poster" :images="view.images" />
               <p
@@ -232,194 +174,83 @@
               >
                 {{ view.poster.name }}
               </p>
-            </NuxtLink>
+            </button>
           </div>
         </div>
-      </section>
-
-      <section
-        id="visitor-updates"
-        role="tabpanel"
-        aria-label="Recent improvements"
-        class="visitor-pane min-h-0 flex-col overflow-hidden rounded-2xl border border-base-300 bg-base-100/95 p-3"
-        :class="activeSection === 'updates' ? 'flex' : 'hidden'"
-      >
-        <header class="mb-2 shrink-0">
-          <h2 class="font-serif text-lg font-black">Just updated</h2>
-          <p class="text-xs opacity-65">Recent work on the experiences</p>
-        </header>
-        <div class="kr-pane-scroll space-y-2 pr-1">
-          <article
-            v-for="update in updates"
-            :key="update.pr"
-            class="rounded-xl border border-base-300 bg-base-200/55 p-2.5"
-          >
-            <div class="mb-1 flex flex-wrap items-center justify-between gap-1">
-              <span
-                class="text-[0.65rem] font-black uppercase tracking-wide text-primary"
-              >
-                {{ update.category }}
-              </span>
-              <span class="text-[0.65rem] opacity-60">{{ update.date }}</span>
-            </div>
-            <NuxtLink
-              :to="update.route"
-              class="text-sm font-black leading-tight hover:text-primary hover:underline"
-            >
-              {{ update.title }} →
-            </NuxtLink>
-            <p class="mt-1 text-xs leading-snug opacity-75">
-              {{ update.description }}
-            </p>
-            <a
-              v-if="admin"
-              :href="
-                'https://github.com/silasfelinus/kind_robots/pull/' + update.pr
-              "
-              target="_blank"
-              rel="noopener noreferrer"
-              class="mt-1 inline-block text-[0.65rem] font-semibold text-primary hover:underline"
-            >
-              Development notes #{{ update.pr }}
-              <span class="sr-only">(opens in a new tab)</span>
-            </a>
-          </article>
-          <p v-if="admin" class="text-[0.65rem] leading-snug opacity-60">
-            These are merged development changes. Production availability can
-            follow the code update.
-          </p>
-        </div>
-      </section>
-
-      <section
-        id="visitor-creations"
-        role="tabpanel"
-        aria-label="Latest public creations"
-        class="visitor-pane min-h-0 flex-col overflow-hidden rounded-2xl border border-base-300 bg-base-100/95 p-3"
-        :class="activeSection === 'creations' ? 'flex' : 'hidden'"
-      >
-        <header class="mb-2 flex shrink-0 items-center justify-between gap-2">
-          <div>
-            <h2 class="font-serif text-lg font-black">Freshly made</h2>
-            <p class="text-xs opacity-65">
-              Art, characters and stories from the galleries
-            </p>
-          </div>
-          <NuxtLink
-            to="/art"
-            class="shrink-0 text-xs font-bold text-primary hover:underline"
-          >
-            Art gallery →
-          </NuxtLink>
-        </header>
-        <div class="kr-pane-scroll pr-1">
-          <div
-            v-if="newest.length"
-            class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,7rem),1fr))] gap-2"
-          >
-            <NuxtLink
-              v-for="card in newest"
-              :key="card.kind + '-' + card.id"
-              :to="showcaseHref(card)"
-              class="group min-w-0 overflow-hidden rounded-lg border border-base-300 bg-base-200/55 hover:border-primary/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
-            >
-              <div class="aspect-square overflow-hidden">
-                <kr-art-plate
-                  :source="card.art"
-                  variant="card"
-                  shape="square"
-                  frame="none"
-                  :alt="card.label"
-                  :fallback="defaultArtFor(card.kind + '-' + card.id)"
-                  fit="cover"
-                />
-              </div>
-              <div class="p-1.5">
-                <p
-                  class="truncate text-[0.7rem] font-bold group-hover:text-primary"
-                >
-                  {{ card.label }}
-                </p>
-                <p class="text-[0.6rem] uppercase opacity-60">
-                  {{ card.kind }}
-                </p>
-              </div>
-            </NuxtLink>
-          </div>
-          <div
-            v-else-if="!loaded"
-            class="grid grid-cols-3 gap-2"
-            aria-label="Loading new creations"
-          >
-            <div
-              v-for="n in 6"
-              :key="n"
-              class="aspect-square animate-pulse rounded-lg bg-base-200"
-            />
-          </div>
-          <div v-else class="space-y-2 rounded-xl bg-base-200 p-3 text-xs">
-            <p>Today's public gallery has no new images to show yet.</p>
-            <NuxtLink
-              to="/dreams"
-              class="font-bold text-primary hover:underline"
-            >
-              Explore Daily Dreams →
-            </NuxtLink>
-          </div>
-        </div>
+        <button
+          type="button"
+          class="absolute right-4 bottom-4 z-20 grid size-12 place-items-center rounded-full border border-primary/40 bg-primary text-primary-content shadow-lg transition hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+          :aria-label="showPosters ? 'Show experiences' : 'Show posters'"
+          :title="showPosters ? 'Show experiences' : 'Show posters'"
+          :aria-pressed="showPosters"
+          data-testid="visitor-poster-toggle"
+          @click="showPosters = !showPosters"
+        >
+          <icon
+            :name="showPosters ? 'kind-icon:grid' : 'kind-icon:gallery'"
+            class="size-6"
+            aria-hidden="true"
+          />
+        </button>
       </section>
     </div>
-
-    <footer
-      class="flex shrink-0 flex-wrap items-center justify-between gap-2 px-1 text-xs"
+    <dialog
+      ref="launchDialog"
+      class="modal modal-bottom sm:modal-middle"
+      aria-labelledby="visitor-launch-title"
+      aria-describedby="visitor-launch-description"
+      data-testid="visitor-poster-launch"
+      @close="selectedPoster = null"
+      @click.self="launchDialog?.close()"
     >
-      <span class="opacity-70"
-        >Kind Robots builds creative tools for human benefit.</span
-      >
-      <NuxtLink to="/about" class="font-bold text-primary hover:underline">
-        Our mission →
-      </NuxtLink>
-    </footer>
+      <div v-if="selectedPoster" class="modal-box rounded-2xl bg-base-100">
+        <h2 id="visitor-launch-title" class="font-serif text-xl font-black">
+          {{ selectedPoster.name }}
+        </h2>
+        <p id="visitor-launch-description" class="mt-3 text-sm leading-relaxed">
+          {{ selectedPoster.copy.blurb }}
+        </p>
+        <div class="modal-action">
+          <button
+            type="button"
+            class="btn btn-ghost"
+            @click="launchDialog?.close()"
+          >
+            Back
+          </button>
+          <NuxtLink
+            :to="advertPlayPath(selectedPoster)"
+            class="btn btn-primary"
+            @click="launchDialog?.close()"
+          >
+            Visit
+          </NuxtLink>
+        </div>
+      </div>
+    </dialog>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { nextTick, onMounted, ref } from 'vue'
 import { useAdvertStore } from '@/stores/advertStore'
-import { advertPlayPath } from '@/utils/adverts/posters'
-import { defaultArtFor } from '@/utils/defaultArtPool'
-import {
-  freshShowcaseCards,
-  showcaseHref,
-  type HomeShowcase,
-  type LabeledShowcaseCard,
-} from '@/utils/homeShowcase'
+import { advertPlayPath, type AdvertPoster } from '@/utils/adverts/posters'
 
 const advertStore = useAdvertStore()
 onMounted(() => void advertStore.loadPublicSelections())
 
-const props = defineProps<{
-  showcase: HomeShowcase
-  loaded: boolean
-  admin: boolean
-}>()
-
+defineProps<{ admin: boolean }>()
 defineEmits<{ openDashboard: [] }>()
 
-const sections = [
-  { key: 'featured', label: 'Explore' },
-  { key: 'updates', label: 'Just updated' },
-  { key: 'creations', label: 'Fresh art' },
-] as const
-
-const activeSection = ref<(typeof sections)[number]['key']>('featured')
-const categories = [
-  { key: 'all', label: 'All' },
-  { key: 'play', label: 'Play' },
-  { key: 'learn', label: 'Learn' },
-] as const
-const selectedCategory = ref<(typeof categories)[number]['key']>('all')
 const showPosters = ref(false)
+const selectedPoster = ref<AdvertPoster | null>(null)
+const launchDialog = ref<HTMLDialogElement | null>(null)
+
+async function openPoster(poster: AdvertPoster): Promise<void> {
+  selectedPoster.value = poster
+  await nextTick()
+  launchDialog.value?.showModal()
+}
 
 type FeaturedExperience = {
   title: string
@@ -658,68 +489,6 @@ function featureStyle(feature: FeaturedExperience) {
   const accent = posterForFeature(feature)?.poster.palette.a1
   return accent ? { '--visitor-accent': accent } : undefined
 }
-
-const filteredFeatures = computed(() =>
-  features.filter(
-    (feature) =>
-      selectedCategory.value === 'all' ||
-      feature.category === selectedCategory.value,
-  ),
-)
-
-const updates = [
-  {
-    title: 'Terrors on Crystal Street opens',
-    description:
-      'A painted cast of nightmares and friends, a monster gallery and endings.',
-    category: 'Crystal Street',
-    date: 'Oct 24',
-    route: '/play/crystal-street',
-    pr: 4128,
-  },
-  {
-    title: 'A clearer Zuzu Pinball entrance',
-    description: 'The public table opens without the oversized introduction.',
-    category: 'Zuzu Pinball',
-    date: 'Oct 13',
-    route: '/play/zuzu-pinball',
-    pr: 3669,
-  },
-  {
-    title: 'More illustrated choices in Downward Mobility',
-    description: 'New selectable art styles and a more visual front desk.',
-    category: 'Downward Mobility',
-    date: 'Oct 13',
-    route: '/play/shifting-desks',
-    pr: 3672,
-  },
-  {
-    title: 'Better play-screen layouts',
-    description: 'A viewport-first pass across Zuzu and other game screens.',
-    category: 'Games',
-    date: 'Oct 13',
-    route: '/play/zuzu-shifting-lands',
-    pr: 3673,
-  },
-  {
-    title: 'An expanded arcade adventure',
-    description: 'Bumper Bubbles gained new wings, bosses and endings.',
-    category: 'Arcade',
-    date: 'Oct 13',
-    route: '/play/arcade',
-    pr: 3649,
-  },
-] as const
-
-const newest = computed<LabeledShowcaseCard[]>(() =>
-  freshShowcaseCards([
-    ...props.showcase.rails.art,
-    ...props.showcase.rails.dreams,
-    ...props.showcase.rails.characters,
-    ...props.showcase.rails.scenarios,
-    ...props.showcase.rails.rewards,
-  ]),
-)
 </script>
 
 <style scoped>
@@ -729,6 +498,7 @@ const newest = computed<LabeledShowcaseCard[]>(() =>
 
 .visitor-layout {
   grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
 }
 
 .visitor-feature-card {
@@ -789,23 +559,6 @@ const newest = computed<LabeledShowcaseCard[]>(() =>
 }
 
 @container (min-width: 56rem) {
-  .visitor-tabs {
-    display: none;
-  }
-
-  .visitor-layout {
-    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
-  }
-
-  .visitor-pane {
-    display: flex !important;
-  }
-
-  .visitor-featured {
-    grid-row: span 2 / span 2;
-  }
-
   .visitor-featured-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     align-content: start;

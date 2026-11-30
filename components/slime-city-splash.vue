@@ -1071,7 +1071,7 @@ onBeforeUnmount(() => clearTimeout(timer))
 .scs-toxic {
   align-self: flex-start;
   padding: 0.25rem 0.65rem;
-  background: #ff299e;
+  background: #fff4d9;
   color: #140e1b;
   font-size: clamp(0.65rem, 1.5cqw, 0.95rem);
   font-weight: 1000;
@@ -1126,6 +1126,21 @@ onBeforeUnmount(() => clearTimeout(timer))
 }
 .scs-tile:last-child {
   --tile-ink: #b978ff;
+}
+.scs-tile.primary::before {
+  background:
+    radial-gradient(circle at 1px 1px, #170f1e33 0.8px, transparent 1px) 0 0 /
+      5px 5px,
+    linear-gradient(100deg, #d5ff22 0 47%, transparent 47.5%),
+    linear-gradient(180deg, transparent 60%, #140e1b 100%);
+}
+.scs-tile.primary :is(strong, .scs-tile-caption, .scs-tile-icon) {
+  color: #170f1e;
+  text-shadow: none;
+  filter: none;
+}
+.scs-tile.primary strong {
+  font-size: clamp(1.5rem, 5cqw, 3.8rem);
 }
 .scs-tile::before {
   background: linear-gradient(180deg, transparent 18%, #140e1b 88%);
@@ -1187,6 +1202,12 @@ onBeforeUnmount(() => clearTimeout(timer))
   }
   .scs-tile strong {
     font-size: clamp(0.62rem, 2.8cqw, 1rem);
+  }
+  .scs-tile.primary::before {
+    background: linear-gradient(180deg, transparent 30%, #d5ff22 65%);
+  }
+  .scs-tile.primary strong {
+    font-size: clamp(1rem, 4cqw, 1.7rem);
   }
   .scs-tile-caption {
     font-size: 0.53rem;

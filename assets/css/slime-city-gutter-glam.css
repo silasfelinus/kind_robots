@@ -78,7 +78,7 @@
     .sc-inspect-action,
     .sb-buy,
     .sb-fight,
-    .clash-fight
+    .clash-pass
   ),
 .scpvp :is(.scpvp-primary, .scpvp-fight) {
   border-radius: 0.12rem;
@@ -106,7 +106,7 @@
   background-color: var(--glam-ink);
 }
 
-.slime-lab .sc-shell :is(.sc-collection-nav button.active, .sb-tab.active) {
+.slime-lab .sc-shell :is(.sc-collection-nav button.active, .sb-tab[aria-selected='true']) {
   box-shadow: 2px 2px 0 var(--glam-pink);
 }
 .slime-lab .sc-shell :is(.sc-settings-heading, .tower-banner h2, .vs-card h2),

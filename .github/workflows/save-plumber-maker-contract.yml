@@ -14,6 +14,8 @@ on:
       - 'utils/scripts/verifySavePlumberMaker.test.ts'
       - 'utils/scripts/verifySavePlumberMovementReplay.test.ts'
       - 'utils/scripts/verifySavePlumberOverworld.test.ts'
+      - 'utils/scripts/reportSavePlumberClearTimes.ts'
+      - 'utils/scripts/reportSavePlumberWorldOneTiming.ts'
       - 'utils/scripts/verifySavePlumberGears.test.ts'
       - 'utils/scripts/verifySavePlumberPreview.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberScalePlates.test.ts'
@@ -54,6 +56,8 @@ jobs:
         run: npx tsx utils/scripts/verifySavePlumberMovementReplay.test.ts
       - name: Verify overworld exits, progression and save round trips
         run: npx tsx utils/scripts/verifySavePlumberOverworld.test.ts
+      - name: Time World 1 routes against beat-sheet targets
+        run: npx tsx utils/scripts/reportSavePlumberWorldOneTiming.ts
       - name: Verify secret routes are physically reachable
         run: npx tsx utils/scripts/verifySavePlumberGears.test.ts --secret-exits-only
       - name: Verify opening flow, music and action cues

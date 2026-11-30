@@ -32,6 +32,7 @@ on:
       - 'utils/scripts/verifyCabinetSavePlumberRaftRide.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberHullRooms.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberWaterspout.test.ts'
+      - 'utils/scripts/verifyCabinetSavePlumberCottage.test.ts'
       - '.github/workflows/save-plumber-maker-contract.yml'
 permissions:
   contents: read
@@ -91,3 +92,5 @@ jobs:
         run: npx tsx utils/scripts/verifyCabinetSavePlumberHullRooms.test.ts
       - name: Verify Glassboat Boneyard waterspout crow's-nest Gear
         run: npx tsx utils/scripts/verifyCabinetSavePlumberWaterspout.test.ts
+      - name: Verify Tinker's Cottage uphill-pipe Tool Roll prize and restock
+        run: npx tsx utils/scripts/verifyCabinetSavePlumberCottage.test.ts

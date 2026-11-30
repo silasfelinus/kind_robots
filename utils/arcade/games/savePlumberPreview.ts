@@ -39,6 +39,10 @@ import {
   GEAR_COURSE_CODES,
   chapelCourse,
   chapelCacheCourse,
+  COTTAGE_PIPE_COLS,
+  COTTAGE_PIPE_TOP,
+  cottageRuns,
+  TINKERS_COTTAGE,
   optionalCourse,
   optionalCourseAtNode,
   HUSH_ROOM_WIDTH,
@@ -794,6 +798,11 @@ export class PlumberRun implements ArcadeGameInstance {
   chapelCaches = new Set<string>()
   toolRoll: PlumberPower[] = []
   private chapelCacheRun = false
+  /** World 1 courses cleared when she last picked a Tinker's Cottage pipe. */
+  cottage = 0
+  cottageRun = false
+  /** What her last cottage pick did, for the banner that follows it. */
+  cottageOutcome: 'won' | 'missed' | 'quiet' | 'full' | null = null
   secrets = new Set<string>()
   deaths = 0
   private playFrames = 0
@@ -1111,6 +1120,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.done = new Set(slot?.done ?? [])
     this.chapelCaches = new Set(slot?.chapelCaches ?? [])
     this.toolRoll = [...(slot?.toolRoll ?? [])]
+    this.cottage = slot?.cottage ?? 0
     this.secrets = new Set(slot?.secrets ?? [])
     this.deaths = slot?.deaths ?? 0
     this.worldWatch = null
@@ -1165,6 +1175,7 @@ export class PlumberRun implements ArcadeGameInstance {
         ? { chapelCaches: [...this.chapelCaches] }
         : {}),
       ...(this.toolRoll.length ? { toolRoll: [...this.toolRoll] } : {}),
+      ...(this.cottage ? { cottage: this.cottage } : {}),
       ...(this.travelWithGurgle ? { gurgle: true as const } : {}),
       ...extra,
     }
@@ -1453,6 +1464,12 @@ export class PlumberRun implements ArcadeGameInstance {
     if (!(keys.pressed.a || keys.pressed.start)) return
     const node = mapNode(this.mapNodeId)
     if (!node || node.kind === 'start') return
+    if (node.id === TINKERS_COTTAGE.code) {
+      this.sound.play('level')
+      this.loadDef(TINKERS_COTTAGE)
+      this.setMode('intro', 150)
+      return
+    }
     const optional = optionalCourseAtNode(node.id)
     if (optional) {
       this.sound.play('level')
@@ -1632,6 +1649,10 @@ export class PlumberRun implements ArcadeGameInstance {
     const last = this.stageIndex + 1 >= CAMPAIGN.length
     if (this.autopilot)
       return this.beginDemoStage(last ? 0 : this.stageIndex + 1)
+    if (this.cottageRun) {
+      this.mapNodeId = TINKERS_COTTAGE.code
+      return this.enterMap()
+    }
     const node = stageNode(this.stage.code)
     if (node) this.mapNodeId = node.id
     if (!this.stage.space) this.travelWithGurgle = this.mounted
@@ -1688,8 +1709,14 @@ export class PlumberRun implements ArcadeGameInstance {
 
   private loadDef(def: StageDef) {
     const stage = parseStage(def)
+    if (def === TINKERS_COTTAGE)
+      for (const col of COTTAGE_PIPE_COLS)
+        for (let row = COTTAGE_PIPE_TOP; row < COTTAGE_PIPE_TOP + 2; row++)
+          stage.solid[row * stage.cols + col] = SOLID_PIPE
     this.stage = stage
     this.chapelCacheRun = def.chapelCache === true
+    this.cottageRun = def === TINKERS_COTTAGE
+    this.cottageOutcome = null
     this.pipeRooms = enclosedPipeRooms(stage)
     this.mazeRooms = def.mazeRooms
     this.fireflies = def.fireflies ?? []
@@ -3834,7 +3861,63 @@ export class PlumberRun implements ArcadeGameInstance {
     }
   }
 
+  /** World 1 courses cleared so far: each new one restocks the cottage. */
+  get worldOneClears(): number {
+    const cleared = new Set([...this.done, ...this.secrets])
+    return worldMap(1).nodes.filter(
+      (node) =>
+        node.kind !== 'start' && node.kind !== 'bonus' && cleared.has(node.id),
+    ).length
+  }
+
+  /** The cottage has a prize waiting: a World 1 course cleared since her last pick. */
+  get cottageStocked(): boolean {
+    return this.worldOneClears > this.cottage
+  }
+
+  /** The vial the cottage's uphill pipe holds for the current stock. */
+  cottagePrize(): PlumberPower {
+    const prizes: PlumberPower[] = [
+      'springstep',
+      'bottled-storm',
+      'pocket-lift',
+    ]
+    return prizes[this.worldOneClears % prizes.length]!
+  }
+
+  /** Down on a humming cottage pipe: the uphill run wins a vial, one pick per stock. */
+  private tryCottagePipe() {
+    const hero = this.hero
+    const feet = Math.round(hero.y + TALL)
+    if (feet !== COTTAGE_PIPE_TOP * TILE) return
+    const pick = COTTAGE_PIPE_COLS.findIndex(
+      (col) => Math.abs(hero.x - (col * TILE + TILE / 2)) <= 10,
+    )
+    if (pick < 0) return
+    hero.vx = hero.vy = 0
+    if (!this.cottageStocked) this.cottageOutcome = 'quiet'
+    else if (this.toolRoll.length >= TOOL_ROLL_CAPACITY)
+      this.cottageOutcome = 'full'
+    else {
+      const stock = this.worldOneClears
+      if (cottageRuns(stock)[pick] === 'uphill') {
+        this.toolRoll.push(this.cottagePrize())
+        this.cottageOutcome = 'won'
+        playPlumberCue(this.sound, 'extraLife')
+      } else {
+        this.cottageOutcome = 'missed'
+        this.sound.play('warn')
+      }
+      this.cottage = stock
+    }
+    if (this.cottageOutcome === 'quiet' || this.cottageOutcome === 'full')
+      playPlumberCue(this.sound, 'portal')
+    this.clearExit = 'normal'
+    this.setMode('clear', this.cottageOutcome === 'won' ? 150 : 110)
+  }
+
   private tryDoor() {
+    if (this.cottageRun) return this.tryCottagePipe()
     if (this.tryHushDoor()) return
     const hero = this.hero
     const feet = Math.round(hero.y + TALL)
@@ -5912,6 +5995,7 @@ export class PlumberRun implements ArcadeGameInstance {
     const hatched = this.rainBarrel?.hatched ?? true
     const optional = optionalCourse(this.stage.code)
     if (this.customLevel) this.loadDef(this.customLevel)
+    else if (this.cottageRun) this.loadDef(TINKERS_COTTAGE)
     else if (optional)
       this.loadDef(
         (this.chapelCacheRun && chapelCacheCourse(this.stage.code)) || optional,
@@ -6655,7 +6739,9 @@ export class PlumberRun implements ArcadeGameInstance {
       default:
         this.renderStage(g)
         if (this.mode === 'intro') this.renderIntro(g)
-        if (this.mode === 'clear')
+        if (this.mode === 'clear' && this.cottageRun)
+          this.renderBanner(g, ...this.cottageBanner())
+        else if (this.mode === 'clear')
           this.renderBanner(
             g,
             this.clearExit === 'secret' ? 'SECRET EXIT!' : 'STAGE CLEAR',
@@ -7408,6 +7494,84 @@ export class PlumberRun implements ArcadeGameInstance {
       this.text(g, 'A ▶   START SKIP', W - 62, 16, 9, '#ffd98a')
   }
 
+  private cottageIntro(): string {
+    if (!this.cottageStocked) return 'THE PIPES ARE QUIET · CLEAR A NEW COURSE'
+    if (this.toolRoll.length >= TOOL_ROLL_CAPACITY)
+      return 'TOOL ROLL FULL · USE A VIAL ON THE MAP'
+    return 'THREE PIPES HUM · DOWN ON THE ONE RUNNING UPHILL'
+  }
+
+  private cottageBanner(): [string, string] {
+    switch (this.cottageOutcome) {
+      case 'won':
+        return [
+          'UPHILL!',
+          `${this.toolRoll.at(-1)!.replaceAll('-', ' ').toUpperCase()} VIAL ADDED TO THE TOOL ROLL`,
+        ]
+      case 'missed':
+        return [
+          'ONLY A GURGLE',
+          'That pipe ran level or down. Clear a new course to restock.',
+        ]
+      case 'full':
+        return ['TOOL ROLL FULL', 'Use a vial on the map, then come back.']
+      default:
+        return ['THE PIPES ARE QUIET', 'Clear a new World 1 course to restock.']
+    }
+  }
+
+  /**
+   * The three pipes' runs up the workshop's back wall: each climbs from its
+   * mouth, then turns east along the wall rising, level or falling. They hum
+   * (a shimmer runs along them) while the cottage is stocked.
+   */
+  private renderCottagePipes(g: CanvasRenderingContext2D) {
+    const runs = cottageRuns(this.worldOneClears)
+    const humming = this.cottageStocked
+    g.save()
+    g.fillStyle = 'rgba(58, 36, 24, 0.55)'
+    g.fillRect(TILE, 4 * TILE, 30 * TILE, 17 * TILE)
+    g.lineCap = 'round'
+    g.lineJoin = 'round'
+    COTTAGE_PIPE_COLS.forEach((col, i) => {
+      const x = col * TILE + TILE / 2
+      const turn = (12 + i) * TILE
+      const rise = runs[i] === 'uphill' ? -2 : runs[i] === 'downhill' ? 2 : 0
+      const end = { x: x + 5 * TILE, y: turn + rise * TILE }
+      const path = () => {
+        g.beginPath()
+        g.moveTo(x, COTTAGE_PIPE_TOP * TILE)
+        g.lineTo(x, turn)
+        g.lineTo(end.x, end.y)
+      }
+      g.strokeStyle = '#1b3440'
+      g.lineWidth = 12
+      path()
+      g.stroke()
+      g.strokeStyle = '#2f9a7f'
+      g.lineWidth = 8
+      path()
+      g.stroke()
+      g.fillStyle = '#c99a3c'
+      g.beginPath()
+      g.arc(end.x, end.y, 6, 0, Math.PI * 2)
+      g.fill()
+      if (!humming) return
+      g.strokeStyle = 'rgba(214, 247, 236, 0.75)'
+      g.lineWidth = 2
+      g.setLineDash([4, 10])
+      g.lineDashOffset = -((this.tick + i * 5) % 14)
+      path()
+      g.stroke()
+      g.setLineDash([])
+      const buzz = Math.sin(this.tick / 3 + i) * 2
+      g.fillStyle = 'rgba(255, 217, 138, 0.8)'
+      g.fillRect(x - 9 + buzz, COTTAGE_PIPE_TOP * TILE - 8, 3, 3)
+      g.fillRect(x + 6 - buzz, COTTAGE_PIPE_TOP * TILE - 11, 3, 3)
+    })
+    g.restore()
+  }
+
   private renderIntro(g: CanvasRenderingContext2D) {
     g.fillStyle = 'rgba(12, 40, 52, 0.72)'
     g.fillRect(0, 86, W, 96)
@@ -7434,13 +7598,15 @@ export class PlumberRun implements ArcadeGameInstance {
         ? `${this.displayName}  ·  ONE LIFE  ·  HOW FAR CAN YOU RUN?`
         : this.mazeRooms
           ? 'FOLLOW THE RISING DRIPS · DOWN AT A DOOR'
-          : this.chapelCacheRun
-            ? this.toolRoll.length < TOOL_ROLL_CAPACITY
-              ? `CACHE: 20 TOKENS, 1-UP, ${this.chapelCacheVial().toUpperCase()} VIAL`
-              : 'TOOL ROLL FULL · USE A VIAL ON THE MAP'
-            : chapelCourse(this.stage.code)
-              ? 'REACH THE VALVE TO SOLIDIFY SWITCH BLOCKS'
-              : `${this.displayName}  ×${this.lives}`,
+          : this.cottageRun
+            ? this.cottageIntro()
+            : this.chapelCacheRun
+              ? this.toolRoll.length < TOOL_ROLL_CAPACITY
+                ? `CACHE: 20 TOKENS, 1-UP, ${this.chapelCacheVial().toUpperCase()} VIAL`
+                : 'TOOL ROLL FULL · USE A VIAL ON THE MAP'
+              : chapelCourse(this.stage.code)
+                ? 'REACH THE VALVE TO SOLIDIFY SWITCH BLOCKS'
+                : `${this.displayName}  ×${this.lives}`,
       W / 2,
       172,
       12,
@@ -7781,7 +7947,9 @@ export class PlumberRun implements ArcadeGameInstance {
     const max = Math.max(1, this.stage.cols * TILE - W)
     this.plate(
       g,
-      optionalCourse(this.stage.code) ? `${this.world}-1` : this.stage.code,
+      optionalCourse(this.stage.code) || this.cottageRun
+        ? `${this.world}-1`
+        : this.stage.code,
       this.camera / max,
     )
     if (this.stage.space) this.renderSpaceBackdrop(g)
@@ -7796,6 +7964,7 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     g.save()
     g.translate(-Math.round(this.camera), -Math.round(this.cameraY))
+    if (this.cottageRun) this.renderCottagePipes(g)
     this.renderTiles(g)
     if (this.highContrast) this.renderContrastEdges(g)
     if (this.stage.space) this.renderSpaceFeatures(g)

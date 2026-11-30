@@ -1622,6 +1622,52 @@ export function chapelCacheCourse(
   )
 }
 
+/**
+ * Tinker's Cottage (1-b, GEN2-WORLDS.md): Teo's old workshop, reached by the
+ * Drip Parlour's secret exit. Three pipes stand on the workshop floor and hum;
+ * their runs climb the back wall and turn off along it, one rising, one level
+ * and one falling. Down on the mouth of the one running uphill wins a Tool
+ * Roll vial. One pick per stock: the cottage refills each time a new World 1
+ * course is cleared. It is a bonus room, not a course: it never counts toward
+ * a world's stages, gears or secrets.
+ */
+export const TINKERS_COTTAGE_NODE_ID = '1-b'
+/** The pipe mouths' columns; each pipe is two tiles tall on the floor. */
+export const COTTAGE_PIPE_COLS = [8, 16, 24] as const
+/** The top tile row of every cottage pipe (she stands on it to enter). */
+export const COTTAGE_PIPE_TOP = 19
+export type CottageRun = 'uphill' | 'level' | 'downhill'
+const COTTAGE_RUN_ORDERS: readonly (readonly CottageRun[])[] = [
+  ['level', 'uphill', 'downhill'],
+  ['uphill', 'downhill', 'level'],
+  ['downhill', 'level', 'uphill'],
+  ['level', 'downhill', 'uphill'],
+  ['downhill', 'uphill', 'level'],
+  ['uphill', 'level', 'downhill'],
+]
+/** How the three pipes run for a stock, keyed by World 1 courses cleared. */
+export function cottageRuns(stock: number): readonly CottageRun[] {
+  const n = COTTAGE_RUN_ORDERS.length
+  return COTTAGE_RUN_ORDERS[((stock % n) + n) % n]!
+}
+export const TINKERS_COTTAGE: StageDef = {
+  code: TINKERS_COTTAGE_NODE_ID,
+  name: "Tinker's Cottage",
+  rows: Array.from({ length: 24 }, (_, row) => {
+    const line = Array.from({ length: 32 }, () => '.')
+    if (row >= 21) line.fill('#')
+    else {
+      line[0] = 'B'
+      line[31] = 'B'
+    }
+    if (row === 20) line[3] = '@'
+    if (row === 16)
+      for (const start of [11, 19])
+        for (let col = start; col < start + 3; col++) line[col] = '='
+    return line.join('')
+  }),
+}
+
 export const HUSH_ROOM_WIDTH = 24
 export const HUSH_FLOOR_ROW = 21
 export const HUSH_CEILING_ROW = 8

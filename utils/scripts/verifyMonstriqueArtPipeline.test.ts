@@ -437,6 +437,8 @@ const ART_FIXES_ART = { low: 282533, high: 282537 }
 const deliveredArt = (id: number) =>
   (id >= LATE_CHAPTER_ART.low && id <= LATE_CHAPTER_ART.high) ||
   (id >= ART_FIXES_ART.low && id <= ART_FIXES_ART.high) ||
+  id === 282288 ||
+  id === 282992 ||
   (id >= CHAPTER_ONE_ART.low && id <= CHAPTER_ONE_ART.high) ||
   (id >= CHAPTER_TWO_ART.low && id <= CHAPTER_TWO_ART.high) ||
   (id >= CHAPTER_THREE_ART.low && id <= CHAPTER_THREE_ART.high) ||

@@ -22,6 +22,12 @@
 // Countess's cut-out (her rig's fallback) and Iris on that plate have their
 // dark lips recoloured too. The leads keep painted-lid blinks, and Norb's
 // lids are his skin rather than a grey from his lens rim.
+//
+// ART-FIXES-R2: Albina's stage figure r3 (282992) is milk-white and fully
+// reptilian, so it is her cut-out, with its yellow eye recoloured pink.
+// Siobhan's r4 (282993) is a human face with wolf ears for the fourth time,
+// so her cut-out is her wolf-headed A-pose (282288), the painting her rig is
+// cut from. Neither is queued again.
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import sharp from 'sharp'
@@ -55,7 +61,8 @@ const EXPECTED: Record<string, number> = {
   '/monstress-convention/endings/last-call.webp': 282290,
   '/monstress-convention/endings/little-miss-nobody.webp': 282537,
   '/monstress-convention/cast/draculina.webp': 281783,
-  '/monstress-convention/cast/albina.webp': 282535,
+  '/monstress-convention/cast/albina.webp': 282992,
+  '/monstress-convention/cast/siobhan.webp': 282288,
   '/monstress-convention/portraits/cleo-neutral.webp': 281782,
   '/monstress-convention/portraits/cleo-deadpan.webp': 281782,
   '/monstress-convention/portraits/cleo-laughing.webp': 281782,
@@ -301,8 +308,36 @@ const albinaEyes = await palette(
 )
 assert.equal(albinaEyes.yellow, 0, 'Albina’s rig eyes are not yellow')
 assert.ok(albinaEyes.pink > 20, 'Albina’s rig eyes are pink')
-assert.equal(CAST_FIGURES.albina?.artImageId, 282535, 'her white A-pose')
+assert.equal(CAST_FIGURES.albina?.artImageId, 282992, 'her white r3 figure')
 assert.match(CAST_FIGURES.albina!.alt, /milk-white albino alligator/)
+assert.doesNotMatch(CAST_FIGURES.albina!.alt, /yellow|green|olive/)
+const albinaCutoutEye = async () => {
+  const { data } = await sharp(
+    new URL('public/monstress-convention/cast/albina.webp', root).pathname,
+  )
+    .extract({ left: 430, top: 114, width: 28, height: 16 })
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true })
+  let pink = 0
+  let yellow = 0
+  for (let i = 0; i < data.length; i += 4) {
+    const [r, g, b] = [data[i]!, data[i + 1]!, data[i + 2]!]
+    if (r >= g + 40 && b >= g + 10) pink++
+    if (r >= b + 50 && g >= b + 40) yellow++
+  }
+  return { pink, yellow }
+}
+const cutoutEye = await albinaCutoutEye()
+assert.equal(cutoutEye.yellow, 0, 'Albina’s cut-out eye is not yellow')
+assert.ok(cutoutEye.pink > 20, 'Albina’s cut-out eye is pink')
+assert.equal(
+  CAST_FIGURES.siobhan?.artImageId,
+  282288,
+  'Siobhan’s cut-out is her wolf-headed A-pose',
+)
+assert.equal(castRigFor('siobhan')?.seed, CAST_FIGURES.siobhan?.artImageId)
+assert.match(CAST_FIGURES.siobhan!.alt, /wolf’s head/)
 assert.equal(castRigFor('albina')?.seed, 282535)
 assert.equal(castRigFor('albina')?.signature, 'diva-fling')
 assert.match(cutter, /albina +A-pose ArtImage 282535, head sheet 282536/)
@@ -356,5 +391,5 @@ assert.match(norbEyes, /'lid_c': \(502, 218\), 'lid_r': \(10, 16\)/)
 assert.equal(cutter.match(/'lid_tint':/g)?.length, 1, 'only Norb tints a lid')
 
 console.log(
-  `Monstrique art fixes: ${RETOUCHED_ART.length} retouched paintings with source ArtImages, five easels, the empty crypt frames, canonical lipstick, Norb's right-eye lens and white, pink-eyed Albina passed`,
+  `Monstrique art fixes: ${RETOUCHED_ART.length} retouched paintings with source ArtImages, five easels, the empty crypt frames, canonical lipstick, Norb's right-eye lens, white, pink-eyed Albina and wolf-headed Siobhan passed`,
 )

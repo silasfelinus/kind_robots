@@ -6,8 +6,9 @@
 // prop pinned to its painted prop; the cast on marks (Nyx and Albina rigged,
 // Vixie and Hettie as cut-outs, the Countess reusing her Chapter Four rig in
 // her crypt, invisible Marta behind her counter until she is heard); Siobhan
-// rigged from her wolf-headed CH56-RERENDER-R1 A-pose but with no cut-out,
-// because both her delivered stage figures are human-faced; the six ending
+// rigged from her wolf-headed CH56-RERENDER-R1 A-pose, which is also her
+// cut-out because all four of her stage figures came back human-faced; the
+// six ending
 // plates in both editions and on the ledger's printed front pages; and the
 // crypt confrontation panel, which plays only once the Countess is unmasked.
 // The confrontation panel and the Last Call plate are their CH56-RERENDER-R1
@@ -209,7 +210,13 @@ assert.ok(!isWalkable('hex-giggles', STAGE_MARKS.hettie!), 'behind the till')
 assert.ok((STAGE_MARKS.hettie!.cut ?? 0) > 0, 'the counter hides her feet')
 
 // Figures, portraits and rigs.
-const FIGURES = { nyx: 282011, albina: 282535, vixie: 282013, hettie: 282025 }
+const FIGURES = {
+  nyx: 282011,
+  albina: 282992,
+  siobhan: 282288,
+  vixie: 282013,
+  hettie: 282025,
+}
 for (const [id, artImageId] of Object.entries(FIGURES)) {
   const who = id as keyof typeof FIGURES
   const figure = figureFor(who)
@@ -227,15 +234,26 @@ assert.ok(castRigFor('draculina'), 'the Countess reuses her Chapter Four rig')
 assert.equal(modelForHotspot('countess-crypt')?.id, 'draculina')
 // Siobhan: her CH56-RERENDER-R1 A-pose (282288) has her furry wolf head, so
 // she stands on her mark as a rig cut from it and her wolf head sheet
-// (282017), blinking on painted lids. Both her stage figures (282010, then
-// 282287) came back human-faced, which her sheet forbids, so she has no
-// cut-out and the vector figure stays her rig's fallback. Her portrait is her
-// wolf head sheet.
+// (282017), blinking on painted lids. All four of her stage figures (282010,
+// 282287, 282627 and ART-FIXES-R2's 282993) came back human-faced, which her
+// sheet forbids, so her cut-out, and so her rig's fallback, is that same
+// wolf-headed A-pose. Her portrait is her wolf head sheet.
 assert.ok(CHARACTER_MODELS.siobhan.never.includes('human face with ears only'))
-assert.equal(CAST_FIGURES.siobhan, undefined, 'no human-faced cut-out')
 const siobhan = castRigFor('siobhan')
 assert.ok(siobhan, 'Siobhan is rigged')
 assert.equal(siobhan.seed, 282288, 'cut from the wolf-headed A-pose')
+assert.equal(
+  CAST_FIGURES.siobhan?.artImageId,
+  siobhan.seed,
+  'her cut-out is the wolf-headed A-pose her rig is cut from',
+)
+for (const humanFaced of [282010, 282287, 282627, 282993])
+  assert.ok(
+    Object.values(CAST_FIGURES).every(
+      (figure) => figure!.artImageId !== humanFaced,
+    ),
+    humanFaced + ' is a human-faced Siobhan and never a cut-out',
+  )
 assert.equal(siobhan.signature, 'headbang')
 assert.ok(siobhan.clips.headbang, 'her signature move is a clip')
 assert.deepEqual(

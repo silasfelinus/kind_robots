@@ -8,12 +8,13 @@
  * mature hot-tub panel (CH4-HOT-TUB-MATURE-R1) is never one of them: it is a
  * gated cutscene panel (utils/monstrique/cutscenePanels.ts). Rooms or
  * characters missing here keep the vector fallback; the main-game standard
- * keeps SVG only for missing art. Siobhan's Chapter Five figure came back
- * human-faced twice (282010, then its re-render 282287), which her model
- * sheet forbids, so she has no cut-out: she stands as her rig (castRigs.ts,
- * cut from her wolf-headed A-pose re-render), with the vector figure as its
- * fallback until a third render lands. Her portrait comes from her wolf head
- * sheet.
+ * keeps SVG only for missing art. Siobhan's Chapter Five stage figure came
+ * back human-faced four times (282010, 282287, 282627 and 282993), which her
+ * model sheet forbids, so her cut-out is her wolf-headed A-pose (282288), the
+ * same painting her rig (castRigs.ts) is cut from, and it is her rig's
+ * fallback. Her portrait comes from her wolf head sheet. Albina's cut-out is
+ * her ART-FIXES-R2 stage figure (282992), milk-white with her eye recoloured
+ * pink.
  *
  * Stage coordinates are percentages of the painting (1344x768), the same
  * space as hotspots and walk areas.
@@ -307,9 +308,15 @@ export const RETOUCHED_ART: readonly RetouchedArt[] = [
   },
   {
     file: CAST + 'albina.webp',
-    artImageId: 282535,
+    artImageId: 282992,
     retouch:
-      'Albina’s yellow eye recoloured her canonical pink (the rig cutter’s iris option, so her rig matches)',
+      'Albina’s yellow eye recoloured her canonical pink (the rig cutter’s iris recolour, as on her rig)',
+  },
+  {
+    file: CAST + 'siobhan.webp',
+    artImageId: 282288,
+    retouch:
+      'no paint changed: her wolf-headed A-pose stands in for her stage figure, whose four renders came back human-faced',
   },
   ...(['neutral', 'deadpan', 'laughing', 'annoyed'] as const).map((mood) => ({
     file: PORTRAITS + 'cleo-' + mood + '.webp',
@@ -446,12 +453,19 @@ export const CAST_FIGURES: Partial<Record<MonstriqueCharacterId, StageFigure>> =
       width: 574,
       height: 1179,
     },
+    siobhan: {
+      src: CAST + 'siobhan.webp',
+      alt: 'Siobhan MacRae, a grinning werewolf with a furry wolf’s head and a shaggy russet mane, in a spiked leather collar, a ripped band T-shirt, a red tartan mini kilt, torn tights and platform boots.',
+      artImageId: 282288,
+      width: 496,
+      height: 1202,
+    },
     albina: {
       src: CAST + 'albina.webp',
-      alt: 'Albina, the Allie Gator, a towering milk-white albino alligator diva with pink eyes and red lipstick, in a faded pink satin dressing gown, a white feather stole, pearls and a rhinestone crown.',
-      artImageId: 282535,
-      width: 754,
-      height: 1151,
+      alt: 'Albina, the Allie Gator, a towering milk-white albino alligator diva with pink eyes, in a faded pink satin dressing gown, a white feather stole, pearls and a rhinestone crown, one clawed hand on her heart and the other flung out to an audience.',
+      artImageId: 282992,
+      width: 787,
+      height: 1174,
     },
     vixie: {
       src: CAST + 'vixie.webp',

@@ -3,6 +3,10 @@ import { roleProfileFor } from '../everyVillainTactics/powers'
 import { henchmanForVillain } from '../cometAcademy/villainHenchmen'
 import { importStage, exportStage } from '../everyVillainTactics/stageShare'
 import { createStory } from '../everyVillainTactics/firstBellStory'
+import {
+  PAINTED_EVT_SUPPORT_ART,
+  paintedCrewArtId,
+} from '../everyVillainTactics/revealArt'
 import { createSave, loadSave } from '../everyVillainTactics/saves'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -212,6 +216,17 @@ for (const identity of IDENTITY_ARCS) {
     assert.equal(rivals[1]?.henchmanName, species.captain)
     assert.equal(rivals[2]?.henchmanName, species.name)
     assert.ok(rivals.slice(1).every((unit) => unit.maxHp === 1))
+    assert.equal(paintedCrewArtId(rivals[0]!), null)
+    const expectedCrewArt =
+      PAINTED_EVT_SUPPORT_ART[identity.signature + ':henchman']
+    assert.ok(expectedCrewArt, identity.signature)
+    for (const member of rivals.slice(1)) {
+      assert.equal(paintedCrewArtId(member), expectedCrewArt)
+      assert.equal(
+        paintedCrewArtId({ ...member, lieutenantName: 'Elite' }),
+        null,
+      )
+    }
     const saved = createSave({
       slot: 'auto',
       perspective,
@@ -353,6 +368,37 @@ for (const stage of ACCIDENT_LAIR_PRESETS) {
   const battle = trainingState(41, stage, { lead: 'magic-fire' })
   assert.equal(battle.stageId, stage.id)
   assert.ok(battle.units.some((unit) => unit.henchmanType))
+  const canonicalStage = clonePreset(stage.id)
+  assert.ok(canonicalStage.lairOwner, stage.id)
+  const crew = henchmanForVillain(canonicalStage.lairOwner)
+  for (const perspective of ['hero', 'villain'] as const) {
+    const fresh = trainingState(41, canonicalStage, { lead: 'magic-fire' })
+    const captain = fresh.units.find(
+      (unit) => unit.henchmanName === crew.captain,
+    )!
+    const member = fresh.units.find((unit) => unit.henchmanName === crew.name)!
+    assert.equal(captain.maxHp, 1)
+    assert.equal(member.maxHp, 1)
+    assert.equal(captain.henchmanType, member.henchmanType)
+    assert.ok(captain.henchmanType, stage.id)
+    captain.hp = 0
+    assert.deepEqual(applyCrewDefections(fresh), [
+      crew.captain + ': ' + crew.loyalty,
+      crew.name + ': ' + crew.defection,
+    ])
+    assert.equal(member.crewDefected, true)
+    assert.deepEqual(applyCrewDefections(fresh), [])
+    const saved = createSave({
+      slot: 'auto',
+      perspective,
+      leadSignature: 'magic-fire',
+      stage: canonicalStage,
+      state: fresh,
+      story: { ...createStory(), current: null },
+    })
+    const loaded = loadSave(JSON.stringify(saved))
+    assert.ok(loaded.ok, stage.id)
+  }
   const script = stage.script!
   latchScenes(battle, script, stage)
   const opening = pendingScriptScene(battle, script)!
@@ -1486,6 +1532,9 @@ assert.match(page, /data-testid="studio-encounter"/)
 assert.match(store, /isBurrowWarning/)
 assert.match(store, /isSeismicWarning/)
 assert.match(page, /data-testid="tactics-seismic-warning"/)
+assert.match(page, /\.map\(paintedCrewArtId\)/)
+assert.match(page, /const groupId = paintedCrewArtId\(unit\)/)
+assert.match(page, /candidate.henchmanName\?\.toLowerCase\(\) === name/)
 assert.match(page, /Quarry lieutenant/)
 console.log(
   'Every Villain Studio: preset maps, paint, spawns, LOS, timer and real-rules playtest verified.',

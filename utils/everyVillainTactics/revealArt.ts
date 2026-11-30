@@ -213,6 +213,16 @@ export const PAINTED_EVT_SUPPORT_ART: Readonly<Record<string, number>> = {
  * face. Private ArtImages load using the authenticated tactics art store;
  * failed fetches keep the established public Prom artwork fallback.
  */
+export function paintedCrewArtId(unit: {
+  identity: string
+  maxHp: number
+  henchmanName?: string
+  lieutenantName?: string
+}): number | null {
+  if (unit.maxHp !== 1 || !unit.henchmanName || unit.lieutenantName) return null
+  return PAINTED_EVT_SUPPORT_ART[unit.identity + ':henchman'] ?? null
+}
+
 export function paintedRevealArtId(
   intro: Pick<ComicIntro, 'key' | 'role'> | null,
 ): number | null {

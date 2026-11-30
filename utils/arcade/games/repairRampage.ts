@@ -1991,7 +1991,7 @@ class RepairRampage implements ArcadeGameInstance {
           weakest.stability + 180,
         )
         this.floaters.push({
-          x: weakest.x + t.width / 2,
+          x: weakest.x + weakest.width / 2,
           y: windowY(weakest.rows - 1),
           text: 'COOLED!',
           life: 60,
@@ -2054,7 +2054,7 @@ class RepairRampage implements ArcadeGameInstance {
           tower: hazard.tower,
           index: fixed,
           ticks: 180,
-          x: target.x + t.width / 2,
+          x: target.x + target.width / 2,
           y: windowY(Math.floor(fixed / target.cols)) + CELL / 2 - 30,
         }
         this.sound.play('warn')
@@ -2516,7 +2516,7 @@ class RepairRampage implements ArcadeGameInstance {
         .filter((t) => t.standing && !t.windows.every(Boolean))
         .sort((a, b) => a.stability - b.stability)[0]
       if (!target) return frame
-      const mid = target.x + t.width / 2
+      const mid = target.x + target.width / 2
       if (Math.abs(mid - this.x) > 6) {
         if (mid > this.x) held.right = true
         else held.left = true

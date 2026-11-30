@@ -27,6 +27,8 @@ on:
       - 'utils/scripts/verifyCabinetSavePlumberTeacups.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberKelpglass.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberLowTide.test.ts'
+      - 'utils/scripts/verifyCabinetSavePlumberVentSlalom.test.ts'
+      - 'utils/scripts/savePlumberVentSlalomRoute.ts'
       - 'utils/scripts/verifyCabinetSavePlumberRaftRide.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberHullRooms.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberWaterspout.test.ts'
@@ -81,6 +83,8 @@ jobs:
         run: npx tsx utils/scripts/verifyCabinetSavePlumberKelpglass.test.ts
       - name: Verify Kelpglass Shallows Low Tide Wildwater drain, fish bounces and Pearl
         run: npx tsx utils/scripts/verifyCabinetSavePlumberLowTide.test.ts
+      - name: Verify Kelpglass Shallows cork-crab vent current slalom Test
+        run: npx tsx utils/scripts/verifyCabinetSavePlumberVentSlalom.test.ts
       - name: Verify Glassboat Boneyard raft ride under gull dive-bombs
         run: npx tsx utils/scripts/verifyCabinetSavePlumberRaftRide.test.ts
       - name: Verify Glassboat Boneyard beached hull rooms and mast climb

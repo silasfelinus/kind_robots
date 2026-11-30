@@ -26,6 +26,7 @@ import {
 } from '../arcade/games/savePlumberLevels'
 import { nodeBuilt, stageNode } from '../arcade/games/savePlumberOverworld'
 import { emptyInput, type ArcadeButton } from '../arcade/types'
+import { climbShelf, slalomToGoal } from './savePlumberVentSlalomRoute'
 
 const def = KELPGLASS_SHALLOWS
 const options = (extra = {}) => ({
@@ -50,8 +51,9 @@ const stage = parseStage(def)
 const at = (col: number, row: number) => stage.solid[row * stage.cols + col]
 assert.equal(stage.spawns.filter((s) => s.kind === 'gear').length, 1)
 assert.equal(stage.spawns.filter((s) => s.kind === 'goal').length, 1)
-assert.equal(stage.spawns.filter((s) => s.kind === 'checkpoint').length, 1)
-assert.equal(stage.spawns.filter((s) => s.kind === 'power-tidecoat').length, 2)
+// Checkpoints in the air bell and on the reef shelf, each with a spare oilskin.
+assert.equal(stage.spawns.filter((s) => s.kind === 'checkpoint').length, 2)
+assert.equal(stage.spawns.filter((s) => s.kind === 'power-tidecoat').length, 3)
 assert.equal(at(30, 15), SOLID_WATER, 'open sea')
 assert.equal(at(70, 15), SOLID_EMPTY, 'the air bell stays dry')
 assert.equal(at(66, 18), SOLID_WATER, 'the bell is entered from below')
@@ -122,6 +124,9 @@ function idle(run: PlumberRun, ticks: number) {
   for (let i = 0; i < ticks; i++) run.update(emptyInput())
 }
 
+const bellCheckpoint = (run: PlumberRun) =>
+  run.checkpoints.find((cp) => Math.floor(cp.x / TILE) === 71)
+
 function startCourse(): PlumberRun {
   const run = createSavePlumberPreview(options(), { customLevel: def })
   run.mode = 'play'
@@ -163,7 +168,7 @@ leg([66.9, 20], 'beneath the hole')
 leg([66.9, 16.5], 'up into the bell', 200)
 leg([71.5, 17.4], 'checkpoint walk', 300)
 assert.equal(inWater(run), false, 'the bell is dry')
-assert.ok(run.checkpoints[0]!.reached, 'air-bell checkpoint')
+assert.ok(bellCheckpoint(run)?.reached, 'air-bell checkpoint')
 const bellTokens = run.tokens
 leg([70.5, 14.6], 'bell tokens', 200)
 idle(run, 40)
@@ -214,15 +219,13 @@ const heart = run.pickups.find(
 )
 assert.ok(heart?.taken, 'the hold water heart taken')
 leg([178.5, 18], 'under trailing stalk 178')
-leg([182.5, 9.4], 'surface by the shore')
-for (let i = 0; i < 600 && run.mode === 'play'; i++) {
-  const input = emptyInput()
-  input.held.right = true
-  input.held.a = run.hero.x < 185 * TILE
-  run.update(input)
-  clock++
-}
-assert.equal(run.mode, 'clear', 'clears at the shore goal')
+leg([182.5, 9.4], 'surface by the reef shelf')
+// Onto the reef shelf checkpoint, then the vent slalom to the far shore.
+const mark = run.tick
+climbShelf(run)
+slalomToGoal(run)
+clock += run.tick - mark
+assert.equal(run.mode, 'clear', 'clears at the far shore goal')
 assert.equal(run.deaths, 0)
 assert.ok(run.tokens > tokens0 + 10, 'collected the slalom and bell tokens')
 const seconds = clock / 60
@@ -245,7 +248,7 @@ walk([62, 20], 'respawn under bell')
 walk([66.9, 20], 'respawn hole')
 walk([66.9, 16.5], 'respawn up', 200)
 walk([71.5, 17.4], 'respawn checkpoint', 300)
-assert.ok(again.checkpoints[0]!.reached)
+assert.ok(bellCheckpoint(again)?.reached)
 const lives = again.lives
 again.hero.y = again.stage.rows * TILE + 60
 for (let i = 0; i < 600 && again.lives === lives; i++)

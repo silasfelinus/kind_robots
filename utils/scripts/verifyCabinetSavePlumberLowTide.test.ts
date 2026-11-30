@@ -15,6 +15,7 @@ import {
 } from '../arcade/games/savePlumberPreview'
 import {
   KELPGLASS_SHALLOWS,
+  KELP_VENTS,
   KELP_WRECK,
   SOLID_EMPTY,
   SOLID_LEDGE,
@@ -143,7 +144,9 @@ function toTap(): PlumberRun {
   ]
   route.forEach((point, i) => swimTo(run, point, `to the tap ${i}`, 600))
   assert.ok(run.ground)
-  assert.ok(run.checkpoints[0]!.reached)
+  assert.ok(
+    run.checkpoints.find((cp) => Math.floor(cp.x / TILE) === 71)?.reached,
+  )
   assert.equal(run.power, 'tidecoat')
   return run
 }
@@ -250,12 +253,20 @@ hold(
 assert.ok(peak < wild.steps[0]!.row, 'the fish throws her above the ledge')
 assert.equal(feet(run), wild.steps[0]!.row, 'lands on the barnacle ledge')
 jumpRight(run)
-hold(run, ['right', 'a'], () => run.mode !== 'play', 'up to the shore')
-assert.equal(run.mode, 'clear', 'Low Tide runs dry all the way to the goal')
+hold(
+  run,
+  ['right', 'a'],
+  () => run.ground && col(run) > KELP_VENTS.shelf.from + 1,
+  'up to the reef shelf',
+)
+assert.equal(feet(run), 9, 'Low Tide runs dry all the way to the reef shelf')
+// The shelf holds back the vent channel, which stays flooded at Low Tide.
+assert.equal(run.solidAt(KELP_VENTS.from + 2, 18), SOLID_WATER)
+assert.equal(run.mode, 'play')
 assert.equal(run.deaths, 0)
 const clock = run.tick - t0
 console.log(
-  `Low Tide dry run, bell to goal: ${clock} ticks (${(clock / 60).toFixed(1)} s)`,
+  `Low Tide dry run, bell to reef shelf: ${clock} ticks (${(clock / 60).toFixed(1)} s)`,
 )
 
 // Run 2: the Wild Pearl on the mast, and the sea flooding back.

@@ -209,7 +209,7 @@ assert.ok(!isWalkable('hex-giggles', STAGE_MARKS.hettie!), 'behind the till')
 assert.ok((STAGE_MARKS.hettie!.cut ?? 0) > 0, 'the counter hides her feet')
 
 // Figures, portraits and rigs.
-const FIGURES = { nyx: 282011, albina: 282012, vixie: 282013, hettie: 282025 }
+const FIGURES = { nyx: 282011, albina: 282535, vixie: 282013, hettie: 282025 }
 for (const [id, artImageId] of Object.entries(FIGURES)) {
   const who = id as keyof typeof FIGURES
   const figure = figureFor(who)
@@ -288,7 +288,7 @@ assert.match(scene, /invisible\s*\?\s*MARTA_INVISIBLE_FIGURE/)
 // Ending plates: delivered, general-safe, the same in both editions, and on
 // the ledger only once that front page is printed.
 const PLATES: Record<string, number> = {
-  'little-miss-nobody': 282015,
+  'little-miss-nobody': 282537,
   'last-call': 282290,
   'miss-somebody': 282029,
   'miss-scapegoat': 282030,

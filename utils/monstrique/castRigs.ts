@@ -10,7 +10,8 @@
  * CH3-BRINE-BOTTOMS-R1 (Laguna 281544/281545, Delta 281546/281547, Cherie
  * 281548/281549) and Chapter Four's CH4-SILVER-BITE-R1 (Draculina
  * 281788/281789, Vespa 281790/281791, Blobzo 281792/281793) and Chapter Five's
- * CH5-SIX-DECADES-R1 (Nyx 282018/282019, Albina 282020/282022) and Siobhan's
+ * CH5-SIX-DECADES-R1 (Nyx 282018/282019), Albina's ART-FIXES-R1 re-renders
+ * (282535/282536, milk-white this time) and Siobhan's
  * CH56-RERENDER-R1 A-pose (282288, her wolf head this time) with her
  * CH5-SIX-DECADES-R1 head sheet (282017), which prints the painting blocks
  * below. NPCs stand on
@@ -811,7 +812,7 @@ export const NYX_RIG = castRig({
 export const ALBINA_RIG = castRig({
   id: 'albina',
   name: 'Albina “Allie Gator”',
-  seed: 282020,
+  seed: 282535,
   frame: { ...FRAME, w: 142 },
   idleMs: 5200,
   signature: 'diva-fling',
@@ -822,29 +823,33 @@ export const ALBINA_RIG = castRig({
     torso: -1,
   }),
   painting: {
-    head: cut([229, 179], [57.68, 5.63, 59.66, 46.71], [78.3, 50.33]),
-    armBackLower: cut([91, 157], [29.76, 97.77, 23.72, 40.87], [42.72, 103.25]),
-    armBackUpper: cut([72, 149], [34.87, 62.56, 18.79, 38.86], [45.09, 73.51]),
+    head: cut([241, 181], [56.95, 5.08, 62.95, 47.26], [78.3, 50.33]),
+    armBackLower: cut(
+      [106, 147],
+      [25.75, 97.59, 27.73, 38.32],
+      [42.72, 103.25],
+    ),
+    armBackUpper: cut([79, 153], [33.05, 61.46, 20.62, 39.96], [45.09, 73.51]),
     armFrontLower: cut(
-      [131, 138],
-      [104.39, 94.85, 34.12, 35.94],
+      [138, 130],
+      [104.39, 91.75, 35.94, 33.94],
       [112.97, 100.51],
     ),
     armFrontUpper: cut(
-      [64, 88],
-      [104.76, 75.88, 16.79, 22.81],
+      [76, 88],
+      [104.76, 75.88, 19.71, 22.81],
       [107.86, 80.07],
     ),
-    torso: cut([275, 267], [39.07, 40.48, 71.71, 69.7], [80.12, 104.16]),
-    hips: cut([425, 444], [3.85, 98.5, 110.75, 115.86], [80.12, 104.16]),
-    eyes: swap([87.42, 28.44], {
-      open: state([79, 27], [79.39, 24.97, 20.62, 6.93]),
-      blink: state([79, 27], [79.39, 24.97, 20.62, 6.93]),
+    torso: cut([286, 268], [36.7, 40.3, 74.44, 69.88], [80.12, 104.16]),
+    hips: cut([433, 447], [2.76, 98.5, 112.76, 116.59], [80.12, 104.16]),
+    eyes: swap([82.68, 26.98], {
+      open: state([37, 24], [77.93, 23.88, 9.67, 6.39]),
+      blink: state([37, 24], [77.93, 23.88, 9.67, 6.39]),
     }),
-    mouth: swap([95.63, 40.3], {
-      rest: state([163, 37], [74.47, 35.55, 42.51, 9.67]),
-      open: state([125, 83], [79.39, 29.53, 32.66, 21.71]),
-      oh: state([78, 83], [85.6, 29.53, 20.25, 21.71]),
+    mouth: swap([97.82, 38.66], {
+      rest: state([166, 34], [76.29, 34.28, 43.24, 8.94]),
+      open: state([186, 79], [65.34, 38.47, 48.35, 20.62]),
+      oh: state([115, 79], [74.53, 38.47, 29.98, 20.62]),
     }),
   },
 })

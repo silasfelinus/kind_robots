@@ -37,7 +37,11 @@ How a part is cut:
     scaled so its magnifying lens matches the A-pose's. Without --oh-sheet his
     oh is his open mouth narrowed, which reproduces the r2 cut byte for byte.
     That round's blink cells (Iris 281512, Norb 281513) came back open-eyed
-    again, so the painted blinks stay.
+    again, so the painted blinks stay. Norb's lids are his own skin (an eye's
+    `lid_probe`), seen through the lens's tint on his magnified eye
+    (`lid_tint`), and his far eye's lid is fitted to its opening
+    (`lid_c`, `lid_r`), clear of his glasses' bridge (conductor t-009);
+    every other blink still takes one lid colour for both eyes.
 
 The Chapter 1 cast and Francesca (conductor t-020 and t-022) are cut the same
 way from rounds monstrique-cast-rig-1 (art/CH1-CAST-RIG-R1.yaml) and
@@ -85,15 +89,22 @@ The Countess's A-pose paints her upper lip solid black, so her mouth's
 the rest mouth, keeping a 1px ink rim (Silas 2026-11-30: "Yes on retouches").
 No other character sets `ink_lips`, so their cuts are unchanged.
 
-Chapter Five's Nyx Sable and Albina (conductor t-009) come from round
-CH5-SIX-DECADES-R1 (art/CH5-SIX-DECADES-R1.yaml):
+Chapter Five's Nyx Sable (conductor t-009) comes from round
+CH5-SIX-DECADES-R1 (art/CH5-SIX-DECADES-R1.yaml) and Albina from her
+milk-white re-renders in round ART-FIXES-R1 (art/ART-FIXES-R1.yaml; the
+CH5-SIX-DECADES-R1 pair, 282020/282022, painted her olive-green):
 
   nyx        A-pose ArtImage 282018, head sheet 282019
-  albina     A-pose ArtImage 282020, head sheet 282022
+  albina     A-pose ArtImage 282535, head sheet 282536
 
 Both blink on painted lids. Nyx's sheet came back with a closed mouth on its
 ah cell, so her open mouth is painted (a mouth cell of `{'paint': (rx, ry)}`)
 and her oh is the sheet's pursed cell; Albina's oh is her open jaws narrowed.
+Albina's open jaws drop below her rest mouth, so that cell sets `offset`
+(source pixels from the rest mouth's centre). Her A-pose paints her eye
+yellow; her eyes' `iris` repaints it in her canonical pink (her expression
+sheet's, 282534) for every part, keeping its shading and ink. No other
+character sets `offset` or `iris`, so their cuts are unchanged.
 
 Siobhan MacRae (conductor t-009) comes from her round CH56-RERENDER-R1 A-pose
 (art/CH56-RERENDER-R1.yaml; the CH5-SIX-DECADES-R1 one, 282016, came back
@@ -331,8 +342,13 @@ CHARACTERS = {
         'face': {
             'eyes': {'box': (372, 172, 186, 96), 'pivot': (466, 222),
                      'eyes': [
-                         {'c': (430, 224), 'r': (27, 30), 'lens': True},
-                         {'c': (499, 217), 'r': (11, 15)},
+                         {'c': (430, 224), 'r': (27, 30), 'lens': True,
+                          'lid_probe': [(475, 200), (520, 195)],
+                          'lid_tint': {'probe': [(410, 220), (445, 205)],
+                                       'k': 0.3}},
+                         {'c': (499, 217), 'r': (11, 15),
+                          'lid_probe': [(475, 200), (520, 195)],
+                          'lid_c': (502, 218), 'lid_r': (10, 16)},
                      ]},
             'mouth': {'box': (412, 284, 112, 44), 'pivot': (468, 302),
                       'skin_probe': [(455, 335), (400, 290), (520, 330)],
@@ -1171,17 +1187,18 @@ CHARACTERS.update({
                           (36, 950), (232, 900))},
         ],
         {
-            'eyes': {'box': (455, 145, 120, 36), 'pivot': (500, 165),
-                     'lid_probe': [(465, 152), (482, 150)],
+            'eyes': {'box': (450, 141, 50, 33), 'pivot': (474, 157),
+                     'lid_probe': [(466, 141), (475, 140)],
+                     'iris': {'from': (234, 213, 117), 'to': (228, 150, 176)},
                      'eyes': [
-                         {'c': (478, 167), 'r': (17, 11)},
-                         {'c': (560, 153), 'r': (6, 6)},
+                         {'c': (474, 157), 'r': (21, 12)},
                      ]},
-            'mouth': {'box': (430, 205, 230, 50), 'pivot': (545, 230),
-                      'skin_probe': [(500, 250), (520, 205)],
+            'mouth': {'box': (440, 198, 235, 46), 'pivot': (557, 221),
+                      'skin_probe': [(560, 192), (600, 200)],
                       'rounds': mouth_round(
-                          {'open': {'c': (720, 385), 'r': (100, 66)}},
-                          0.89, [(650, 320), (600, 400)], oh_from='open')},
+                          {'open': {'c': (755, 365), 'r': (155, 62),
+                                    'offset': (-39, 55)}},
+                          0.9, [(790, 262), (700, 262)], oh_from='open')},
         }),
     'siobhan': cast(
         (184, 14, 675, 1211),
@@ -1426,6 +1443,25 @@ def repaint_ink_lips(rgb, spec, lipstick):
     return rgb * (1 - soft) + paint * soft
 
 
+def recolor_iris(rgb, e):
+    """Repaint an A-pose iris painted off-model in the character's own eye
+    colour, keeping its shading and ink (Albina's yellow eye is pink)."""
+    spec = e['iris']
+    near = np.zeros(rgb.shape[:2], np.float32)
+    for eye in e['eyes']:
+        near = np.maximum(near, ellipse_mask(rgb.shape[:2], eye['c'],
+                                             eye['r'], 2.0))
+    src = np.array(spec['from'], np.float32)
+    dst = np.array(spec['to'], np.float32)
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    hue = np.clip((np.minimum(r - b, g - b) - 25) / 30, 0, 1)
+    lum = rgb @ np.array([0.299, 0.587, 0.114], np.float32)
+    ref = float(src @ np.array([0.299, 0.587, 0.114], np.float32))
+    paint = dst[None, None] * (lum / ref)[..., None]
+    weight = (hue * near)[..., None]
+    return np.clip(rgb * (1 - weight) + paint * weight, 0, 255)
+
+
 def brow_dip(rgb, e, ink):
     """A blink for eyes hidden behind sunglasses: the brows dip to the rims."""
     skin = mean_at(rgb, e['lid_probe'], 3)
@@ -1515,9 +1551,10 @@ def face_parts(rgb, alpha, spec, heads_path, heads_round, out,
                     rgb, alpha, cell['paint'], (cx, cy), out,
                     'mouth-' + state)
                 continue
+            dx, dy = cell.get('offset', (0, 0))
             made['mouth-' + state] = sheet_mouth(
                 rgb, alpha, m, sheet, m['sheet_skin_probe'], cell,
-                m['sheet_scale'], (cx, cy), out, 'mouth-' + state)
+                m['sheet_scale'], (cx + dx, cy + dy), out, 'mouth-' + state)
         oh_cell = m.get('oh_sheet')
         if oh_sheet_path and oh_cell:
             made['mouth-oh'] = sheet_mouth(
@@ -1564,10 +1601,18 @@ def face_parts(rgb, alpha, spec, heads_path, heads_round, out,
     canvas = Image.fromarray(blink.astype(np.uint8))
     draw = ImageDraw.Draw(canvas)
     for eye in e['eyes']:
-        (x, y), (rx, ry) = eye['c'], eye['r']
+        x, y = eye.get('lid_c', eye['c'])
+        rx, ry = eye.get('lid_r', eye['r'])
         region = ellipse_mask(shape, (x, y), (rx, ry), 1.5)
+        eye_lid = lid
+        if eye.get('lid_probe'):
+            eye_lid = mean_at(rgb, eye['lid_probe'], 3)
+        if eye.get('lid_tint'):
+            tint = eye['lid_tint']
+            eye_lid = (eye_lid * (1 - tint['k'])
+                       + mean_at(rgb, tint['probe'], 3) * tint['k'])
         b = np.asarray(canvas).astype(np.float32)
-        b = b * (1 - region[..., None]) + lid * region[..., None]
+        b = b * (1 - region[..., None]) + eye_lid * region[..., None]
         canvas = Image.fromarray(b.clip(0, 255).astype(np.uint8))
         draw = ImageDraw.Draw(canvas)
         width = max(3, round(ry / 4))
@@ -1587,6 +1632,8 @@ def cut(character: str, apose: str, heads: str | None, out: Path,
         heads_round: str = 'r2', oh_sheet: str | None = None):
     spec = CHARACTERS[character]
     rgb = load(apose)
+    if spec['face']['eyes'].get('iris'):
+        rgb = recolor_iris(rgb, spec['face']['eyes'])
     bg = background(rgb)
     rgb, alpha, inside = figure_alpha(rgb, bg)
     parts, owner = claim(rgb, inside, spec)

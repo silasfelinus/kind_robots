@@ -146,6 +146,46 @@ for (const stage of alienLairs) {
     assert.ok(battle.turn >= 1)
   }
 }
+const psychicLairs = STAGE_PRESETS.filter((stage) =>
+  stage.id.startsWith('lair-psychic-'),
+)
+assert.equal(psychicLairs.length, 8)
+assert.equal(
+  new Set(psychicLairs.map((stage) => JSON.stringify(stage.map))).size,
+  8,
+)
+assert.deepEqual(
+  [...new Set(psychicLairs.map((stage) => stage.victory?.kind))].sort(),
+  ['hold-zone', 'rescue', 'survive'],
+)
+for (const stage of psychicLairs) {
+  assert.deepEqual(stageProblems(stage), [], stage.id)
+  assert.equal(clonePreset(stage.id).title, stage.title)
+  for (const perspective of ['hero', 'villain'] as const) {
+    const lead = perspective === 'hero' ? 'accident-air' : 'magic-fire'
+    const battle = trainingState(41, stage, { lead })
+    const script = stage.script!
+    latchScenes(battle, script, stage)
+    assert.ok(
+      finishScene(battle, pendingScriptScene(battle, script)!, [], perspective),
+    )
+    const active = createSave({
+      slot: 'auto',
+      perspective,
+      leadSignature: lead,
+      stage,
+      state: battle,
+      story: { ...createStory(), current: null },
+    })
+    assert.ok(loadSave(JSON.stringify(active)).ok, stage.id)
+    endTurn(battle)
+    assert.ok(battle.field)
+    assert.ok(battle.turn >= 1)
+  }
+}
+const allLairs = STAGE_PRESETS.filter((stage) => stage.id.startsWith('lair-'))
+assert.equal(allLairs.length, 48)
+assert.equal(new Set(allLairs.map((stage) => stage.id)).size, 48)
 assert.equal(
   STAGE_PRESETS.filter((stage) => !stage.id.startsWith('lair-')).length,
   61,

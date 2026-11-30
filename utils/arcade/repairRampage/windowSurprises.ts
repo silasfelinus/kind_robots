@@ -10,6 +10,7 @@ export type WindowSurprise =
   | 'balloon'
   | 'radio'
   | 'rascal-toolkit'
+  | 'grumpy'
   | null
 export function windowSurprise(
   city: number,
@@ -27,6 +28,7 @@ export function windowSurprise(
   if (roll <= 19) return 'balloon'
   if (roll <= 21) return 'radio'
   if (roll <= 23) return 'rascal-toolkit'
+  if(city>=6&&city<=10&&roll<=25)return 'grumpy'
   return null
 }
 export const WINDOW_SURPRISE_REWARDS = {
@@ -45,4 +47,5 @@ export const WINDOW_SURPRISE_REWARDS = {
     label: 'RASCAL SHOOED!',
     symbol: 'X',
   },
+  grumpy:{charge:0,points:180,label:'NEIGHBOUR CHEERS!',symbol:'N'},
 } as const

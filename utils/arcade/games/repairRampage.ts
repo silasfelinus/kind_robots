@@ -17,6 +17,7 @@ import { REPAIR_RAMPAGE_MUSIC } from '../repairRampage/music'
 import { REPAIR_TOOL_LABELS, toolboxTool } from '../repairRampage/powerups'
 import type { RepairTool } from '../repairRampage/powerups'
 import type { MusicLoop } from '../sound'
+import { sceneFor,columnsFor,dayPhase,type BuildingKind } from '../repairRampage/regions'
 import { repairTownForCity } from '../repairRampage/towns'
 import { repairHazardForCity } from '../repairRampage/hazards'
 import type { RepairHazard } from '../repairRampage/hazards'
@@ -102,6 +103,10 @@ export const RAMPAGE_CURVES = {
 type Tower = {
   x: number
   rows: number
+  cols: number
+  width:number
+  kind:BuildingKind
+  rebuild:number
   /** windows[row * TOWER_COLS + col]: true when fixed. Row 0 is the bottom. */
   windows: boolean[]
   surprises: WindowSurprise[]
@@ -643,6 +648,12 @@ class RepairRampage implements ArcadeGameInstance {
   private hiScore: number
 
   private tick = 0
+  private townTick=0
+  private wanda=false
+  private girder=false
+  private transport:{from:number;to:number;ticks:number;row:number;kind:'line'|'crane'}|null=null
+  private objectiveFailed=false
+  private neighbourWait=new Map<string,number>()
   private towers: Tower[] = []
   private charge = MAX_CHARGE
   private tools: RepairTool[] = []
@@ -704,6 +715,7 @@ class RepairRampage implements ArcadeGameInstance {
 
   private startCity(city: number) {
     this.level = city
+    this.townTick=0;this.transport=null;this.girder=false;this.objectiveFailed=false;this.neighbourWait.clear()
     this.fixChain = 0
     this.lastFixTick = -CHAIN_WINDOW
     this.rollerTicks = 0
@@ -718,16 +730,21 @@ class RepairRampage implements ArcadeGameInstance {
     this.radioTicks = 0
     this.reserveGrace = 0
     const town = repairTownForCity(city)
-    const count = town.towerCount
+    const scene=sceneFor(city)
+    const kinds=scene?.buildings??Array.from({length:town.towerCount},()=> 'tower' as const)
+    const count = kinds.length
     const tallest = town.maxRows
     const broken = town.damage
     const perWindow = levelCurve(city, RAMPAGE_CURVES.holdPerWindow) * 60
-    const gap = (W - count * TOWER_W) / (count + 1)
+    const widths=kinds.map(kind=>columnsFor(kind)*CELL+8)
+    const gap = (W - widths.reduce((a,b)=>a+b,0)) / (count + 1)
+    let nextX=gap
     this.towers = []
     for (let i = 0; i < count; i++) {
-      const rows = Math.max(4, tallest - Math.floor(this.rng() * 3))
+      const kind=kinds[i]!,cols=columnsFor(kind),width=widths[i]!
+      const rows = Math.max(4, tallest - Math.floor(this.rng() * 3)+(kind==='lighthouse'?1:0))
       const windows: boolean[] = []
-      for (let w = 0; w < rows * TOWER_COLS; w++) {
+      for (let w = 0; w < rows * cols; w++) {
         windows.push(this.rng() >= broken)
       }
       // Every tower needs at least a couple of repairs.
@@ -736,8 +753,7 @@ class RepairRampage implements ArcadeGameInstance {
       const brokenCount = windows.filter((fixed) => !fixed).length
       const stability = Math.round(HOLD_GRACE + brokenCount * perWindow)
       this.towers.push({
-        x: Math.round(gap + i * (TOWER_W + gap)),
-        rows,
+        x:Math.round(nextX),rows,cols,width,kind,rebuild:0,
         windows,
         surprises: windows.map((fixed, index) =>
           fixed ? null : windowSurprise(city, i, index),
@@ -746,9 +762,10 @@ class RepairRampage implements ArcadeGameInstance {
         maxStability: stability,
         standing: true,
         dust: 0,
-        rooftop: rooftopForTower(city, i),
+        rooftop: kind==='lighthouse'?'lighthouse':kind==='clock'?'radio-mast':rooftopForTower(city,i),
         powered: false,
       })
+      nextX+=width+gap
     }
     this.mode = 'ground'
     this.x = 12
@@ -781,6 +798,8 @@ class RepairRampage implements ArcadeGameInstance {
       if (--this.clear === 0) this.startCity(this.level + 1)
       return
     }
+    this.townTick++
+    if(this.transport){this.updateTransport();this.updateTowers();return}
     if (this.fixCooldown > 0) this.fixCooldown--
     if (this.punch > 0) this.punch--
     if (this.reserveGrace > 0) this.reserveGrace--
@@ -820,7 +839,7 @@ class RepairRampage implements ArcadeGameInstance {
     this.x = Math.max(10, Math.min(W - 10, this.x))
     if (input.held.up || input.pressed.up) {
       const i = this.towers.findIndex(
-        (t) => t.standing && this.x > t.x + 2 && this.x < t.x + TOWER_W - 2,
+        (t) => t.standing && this.x > t.x + 2 && this.x < t.x + t.width - 2,
       )
       if (i >= 0) this.grab(i)
     }
@@ -833,7 +852,7 @@ class RepairRampage implements ArcadeGameInstance {
     this.tower = i
     this.col = Math.max(
       0,
-      Math.min(TOWER_COLS - 1, Math.floor((this.x - t.x - 4) / CELL)),
+      Math.min(t.cols - 1, Math.floor((this.x - t.x - 4) / CELL)),
     )
     this.row = 0
     this.climbWait = CLIMB_TICKS
@@ -868,6 +887,7 @@ class RepairRampage implements ArcadeGameInstance {
       } else if (input.held.left) {
         this.facing = -1
         if (this.col === 0) {
+          if(this.tryTransport(-1))return
           this.letGo()
           this.x -= 10
           return
@@ -875,7 +895,8 @@ class RepairRampage implements ArcadeGameInstance {
         this.col--
       } else if (input.held.right) {
         this.facing = 1
-        if (this.col === TOWER_COLS - 1) {
+        if (this.col === t.cols - 1) {
+          if(this.tryTransport(1))return
           this.letGo()
           this.x += 10
           return
@@ -892,6 +913,40 @@ class RepairRampage implements ArcadeGameInstance {
     }
   }
 
+  private tryTransport(dir:-1|1){
+    const scene=sceneFor(this.level),from=this.tower,to=from+dir,target=this.towers[to],source=this.towers[from]
+    if(!scene||!target?.standing||!source||this.row<source.rows-2)return false
+    if(!scene.lines&&!scene.crane)return false
+    this.transport={from,to,ticks:40,row:Math.min(this.row,target.rows-1),kind:scene.lines?'line':'crane'}
+    this.sound.play('blip');return true
+  }
+  private updateTransport(){
+    const ride=this.transport!,source=this.towers[ride.from]!,target=this.towers[ride.to]!
+    if(!target.standing){this.transport=null;this.letGo();return}
+    const progress=1-ride.ticks/40
+    this.x=source.x+source.width/2+(target.x+target.width/2-source.x-source.width/2)*progress
+    this.y=windowY(ride.row)+CELL-Math.sin(progress*Math.PI)*18
+    if(--ride.ticks<=0){this.transport=null;this.tower=ride.to;this.row=ride.row;this.col=Math.floor(target.cols/2);this.placeOnTower();this.climbWait=8}
+  }
+  private rebuildTower(i:number){
+    const t=this.towers[i]!
+    if(!this.girder){this.girder=true;this.banner={text:'GIRDER COLLECTED',sub:'A AT RUBBLE TO REBUILD',ticks:90};return}
+    this.girder=false;t.rebuild++;this.addScore(150,t.x+t.width/2,GROUND-20)
+    if(t.rebuild>=t.rows){t.standing=true;t.powered=false;t.windows.fill(false);t.surprises.fill(null);t.stability=t.maxStability;this.banner={text:'TOWER REBUILT!',sub:'FIX THE NEW WINDOWS',ticks:90}}
+    this.sound.play('pickup')
+  }
+  private renderTransport(g:CanvasRenderingContext2D){
+    const scene=sceneFor(this.level)
+    if(!scene)return
+    for(let i=0;i<this.towers.length-1;i++){const a=this.towers[i]!,b=this.towers[i+1]!;if(!a.standing||!b.standing)continue
+      const y=windowY(Math.min(a.rows,b.rows)-2)
+      g.strokeStyle=scene.lines?RAMPS.cream[3]:RAMPS.steel[3];g.beginPath();g.moveTo(a.x+a.width,y);g.lineTo(b.x,y+4);g.stroke()
+      if(scene.crane){g.fillStyle=RAMPS.gold[3];g.fillRect(a.x+a.width-4,y-13,b.x-a.x-a.width+8,4);g.fillRect(b.x-4,y-10,2,12)}
+      else for(let j=0;j<3;j++){g.fillStyle=[RAMPS.pink[3],RAMPS.teal[3],RAMPS.gold[3]][j]!;g.fillRect(a.x+a.width+5+j*10,y+1,7,8)}
+    }
+    if(this.wanda)for(const t of this.towers)if(!t.standing){drawText(g,'GIRDERS '+t.rebuild+'/'+t.rows,t.x+t.width/2,GROUND-24,{align:'center',color:RAMPS.gold[4],outline:INK});g.fillStyle=RAMPS.steel[3];g.fillRect(t.x+3,GROUND-5-t.rebuild*3,t.width-6,4)}
+    if(this.transport){g.fillStyle=RAMPS.gold[3];g.fillRect(this.x-10,this.y-3,20,4)}
+  }
   private letGo() {
     this.mode = 'fall'
     this.vy = 0
@@ -950,14 +1005,15 @@ class RepairRampage implements ArcadeGameInstance {
       this.sound.play('pop')
       return
     }
+    if(this.mode==='ground'&&this.wanda){const i=this.towers.findIndex(t=>!t.standing&&Math.abs(this.x-(t.x+t.width/2))<t.width/2+8);if(i>=0){this.rebuildTower(i);return}}
     if (this.mode !== 'climb') return
     this.repairWindow(this.row, this.col)
   }
 
   private repairWindow(row: number, col: number) {
     const t = this.towers[this.tower]!
-    const index = row * TOWER_COLS + col
-    if (!t.standing || row < 0 || row >= t.rows || col < 0 || col >= TOWER_COLS)
+    const index = row * t.cols + col
+    if (!t.standing || row < 0 || row >= t.rows || col < 0 || col >= t.cols)
       return
     if (t.windows[index]) return
     t.windows[index] = true
@@ -1008,13 +1064,13 @@ class RepairRampage implements ArcadeGameInstance {
         this.sound.play('pop')
       }
       if (surprise === 'cake')
-        for (let c = 0; c < TOWER_COLS; c++)
+        for (let c = 0; c < t.cols; c++)
           this.fx.burst(t.x + 4 + c * CELL + CELL / 2, wy, this.fxRng, {
             count: 8,
             colours: [RAMPS.pink[3], RAMPS.gold[4], RAMPS.teal[3]],
           })
       if (surprise === 'sparky-wire')
-        for (let c = 0; c < TOWER_COLS; c++)
+        for (let c = 0; c < t.cols; c++)
           this.glints.push({
             x: t.x + 4 + c * CELL + CELL / 2,
             y: wy,
@@ -1049,13 +1105,13 @@ class RepairRampage implements ArcadeGameInstance {
         life: 45,
       })
     }
-    const rowStart = row * TOWER_COLS
-    if (t.windows.slice(rowStart, rowStart + TOWER_COLS).every(Boolean)) {
+    const rowStart = row * t.cols
+    if (t.windows.slice(rowStart, rowStart + t.cols).every(Boolean)) {
       this.addScore(ROW_BONUS, wx, wy - 24)
       this.floaters.push({ x: wx, y: wy - 35, text: 'FLOOR LIT!', life: 55 })
       this.charge = Math.min(MAX_CHARGE, this.charge + 3)
     }
-    if (t.windows.every((fixed, i) => i % TOWER_COLS !== col || fixed)) {
+    if (t.windows.every((fixed, i) => i % t.cols !== col || fixed)) {
       this.addScore(COLUMN_BONUS, wx, wy - 30)
       this.floaters.push({
         x: wx,
@@ -1127,7 +1183,7 @@ class RepairRampage implements ArcadeGameInstance {
     if (tool === 'super-wrench') {
       const tower = this.towers[this.tower]!
       const lastRow = Math.min(tower.rows - 1, this.row + 1)
-      const lastCol = Math.min(TOWER_COLS - 1, this.col + 1)
+      const lastCol = Math.min(tower.cols - 1, this.col + 1)
       for (let row = this.row; row <= lastRow; row++) {
         for (let col = this.col; col <= lastCol; col++) {
           this.repairWindow(row, col)
@@ -1191,7 +1247,7 @@ class RepairRampage implements ArcadeGameInstance {
       // Too long left broken: the tower comes down.
       t.standing = false
       t.dust = 90
-      this.burst(t.x + TOWER_W / 2, GROUND - 20, 24, '#cbd5e1')
+      this.burst(t.x + t.width / 2, GROUND - 20, 24, '#cbd5e1')
       this.sound.play('boom')
       this.banner = { text: 'TOWER DOWN!', sub: 'NOBODY HURT', ticks: 90 }
       this.charge -= TOWER_DOWN_COST
@@ -1214,14 +1270,20 @@ class RepairRampage implements ArcadeGameInstance {
   private checkClear() {
     if (this.clear > 0) return
     const standing = this.towers.filter((t) => t.standing)
+    const scene=sceneFor(this.level)
+    if(scene?.special==='lamps'&&this.townTick>scene.par&&this.towers.some(t=>t.kind==='lighthouse'&&!t.powered))this.objectiveFailed=true
+    if(scene?.special==='bells'&&this.townTick>scene.par/2&&this.towers.some(t=>t.kind==='clock'&&!t.powered))this.objectiveFailed=true
     if (standing.some((t) => !t.windows.every(Boolean))) return
+    const special=scene?.special
+    const wonSpecial=!!special&&!this.objectiveFailed&&this.towers.filter(t=>t.kind===(special==='lamps'?'lighthouse':'clock')).every(t=>t.powered)
+    if(wonSpecial)this.addScore(2500,W/2,82)
     const bonus = 1000 * standing.length * this.level
     if (bonus) this.addScore(bonus, W / 2, 90)
     // A grateful city tops Bolt up for the next one.
     this.charge = Math.min(MAX_CHARGE, this.charge + 10)
     this.clear = CLEAR_TICKS
     for (const t of standing) {
-      this.fx.burst(t.x + TOWER_W / 2, windowY(t.rows - 1), this.fxRng, {
+      this.fx.burst(t.x + t.width / 2, windowY(t.rows - 1), this.fxRng, {
         count: 14,
         speed: 2.4,
       })
@@ -1233,7 +1295,7 @@ class RepairRampage implements ArcadeGameInstance {
     this.balloons = []
     this.banner = {
       text: 'CITY REPAIRED!',
-      sub: standing.length
+      sub: wonSpecial?(special==='lamps'?'FERRIES SAFE!':'BELLS RING!'):standing.length
         ? `${standing.length} TOWERS STANDING`
         : 'ON TO THE NEXT',
       ticks: CLEAR_TICKS,
@@ -1267,7 +1329,7 @@ class RepairRampage implements ArcadeGameInstance {
           weakest.stability + 180,
         )
         this.floaters.push({
-          x: weakest.x + TOWER_W / 2,
+          x: weakest.x + t.width / 2,
           y: windowY(weakest.rows - 1),
           text: 'COOLED!',
           life: 60,
@@ -1302,15 +1364,17 @@ class RepairRampage implements ArcadeGameInstance {
     this.hazard = null
     const target = this.towers[hazard.tower]
     if (!target || !target.standing || this.reserveGrace > 0) return
-    if (hazard.kind === 'rascal') {
+    if(hazard.kind==='wave'){if(this.mode==='ground'&&!this.absorbHit('hard-hat')){this.charge-=10;this.x=Math.max(10,Math.min(W-10,this.x+hazard.dir*24));this.sound.play('boom')}}
+    else if(hazard.kind==='flowerpot'){const col=hazard.col%target.cols;const row=Math.min(target.rows-1,hazard.row);if(this.mode==='climb'&&this.tower===hazard.tower&&this.col===col&&this.row<=row&&!target.windows[row*target.cols+col]&&!this.absorbHit('hard-hat')){this.charge-=8;this.letGo();this.sound.play('boom')}}
+    else if (hazard.kind === 'rascal') {
       const fixed = target.windows.findIndex(Boolean)
       if (fixed >= 0) {
         this.rascal = {
           tower: hazard.tower,
           index: fixed,
           ticks: 180,
-          x: target.x + TOWER_W / 2,
-          y: windowY(Math.floor(fixed / TOWER_COLS)) + CELL / 2 - 30,
+          x: target.x + t.width / 2,
+          y: windowY(Math.floor(fixed / target.cols)) + CELL / 2 - 30,
         }
         this.sound.play('warn')
       }
@@ -1318,7 +1382,7 @@ class RepairRampage implements ArcadeGameInstance {
       if (input.held.down) return
       if (this.mode === 'climb' && this.tower === hazard.tower) {
         const next = this.col + hazard.dir
-        if (next < 0 || next >= TOWER_COLS) {
+        if (next < 0 || next >= target.cols) {
           this.letGo()
         } else {
           this.col = next
@@ -1332,7 +1396,7 @@ class RepairRampage implements ArcadeGameInstance {
       hazard.kind === 'gull-flock' &&
       this.mode === 'climb' &&
       this.tower === hazard.tower &&
-      this.col === hazard.col
+      this.col === hazard.col % target.cols
     ) {
       if (!this.absorbHit('hard-hat')) {
         this.row = Math.max(0, this.row - 2)
@@ -1385,11 +1449,12 @@ class RepairRampage implements ArcadeGameInstance {
     }
     if (this.mode === 'climb') {
       const t = this.towers[this.tower]!
-      const index = this.row * TOWER_COLS + this.col
+      const index = this.row * t.cols + this.col
       const key = this.tower + ':' + index
+      for(const off of [-1,1]){const near=index+off;if(near>=0&&near<t.windows.length&&Math.floor(near/t.cols)===this.row&&t.surprises[near]==='grumpy'){const k=this.tower+':'+near;const waited=(this.neighbourWait.get(k)??0)+1;this.neighbourWait.set(k,waited);if(waited===75&&!t.windows[index]){this.climbWait=Math.max(this.climbWait,45);this.floaters.push({x:this.x,y:this.y-35,text:'GRUMPY SLAM!',life:50});this.sound.play('warn')}}}
       if (t.surprises[index] === 'leaky-pipe' && !this.pipes.has(key)) {
         this.pipes.add(key)
-        this.col = this.col === TOWER_COLS - 1 ? this.col - 1 : this.col + 1
+        this.col = t.cols===1?0:this.col === t.cols - 1 ? this.col - 1 : this.col + 1
         this.placeOnTower()
         this.floaters.push({
           x: this.x,
@@ -1422,7 +1487,7 @@ class RepairRampage implements ArcadeGameInstance {
       if (
         this.mode === 'climb' &&
         this.tower === actor.tower &&
-        this.row * TOWER_COLS + this.col === actor.index &&
+        this.row * (this.towers[actor.tower]?.cols??3) + this.col === actor.index &&
         this.tools.length < 3
       ) {
         const tool = toolboxTool(this.level, actor.tower, actor.index)
@@ -1493,8 +1558,8 @@ class RepairRampage implements ArcadeGameInstance {
         this.rascal = null
         return
       }
-      const x = t.x + 4 + (rascal.index % TOWER_COLS) * CELL + CELL / 2,
-        y = windowY(Math.floor(rascal.index / TOWER_COLS)) + CELL / 2
+      const x = t.x + 4 + (rascal.index % t.cols) * CELL + CELL / 2,
+        y = windowY(Math.floor(rascal.index / t.cols)) + CELL / 2
       rascal.x += (x - rascal.x) * 0.035
       rascal.y += (y - rascal.y) * 0.035
       if (--rascal.ticks <= 0) {
@@ -1587,7 +1652,7 @@ class RepairRampage implements ArcadeGameInstance {
     this.towers.forEach((t, tower) => {
       if (!t.standing) return
       t.windows.forEach((fixed, index) => {
-        if (!fixed && Math.floor(index / TOWER_COLS) >= 2)
+        if (!fixed && Math.floor(index / t.cols) >= 2)
           spots.push({ tower, index })
       })
     })
@@ -1688,7 +1753,7 @@ class RepairRampage implements ArcadeGameInstance {
         else held.down = true
         return frame
       }
-      const here = this.row * TOWER_COLS + this.col
+      const here = this.row * t.cols + this.col
       if (!t.windows[here]) {
         if (this.fixCooldown === 0) frame.pressed.a = true
         return frame
@@ -1698,8 +1763,8 @@ class RepairRampage implements ArcadeGameInstance {
       let bestDist = Infinity
       t.windows.forEach((fixed, index) => {
         if (fixed) return
-        const r = Math.floor(index / TOWER_COLS)
-        const c = index % TOWER_COLS
+        const r = Math.floor(index / t.cols)
+        const c = index % t.cols
         const dist = Math.abs(r - this.row) * 1.2 + Math.abs(c - this.col)
         if (dist < bestDist) {
           bestDist = dist
@@ -1710,8 +1775,8 @@ class RepairRampage implements ArcadeGameInstance {
         held.down = true
         return frame
       }
-      const r = Math.floor(best / TOWER_COLS)
-      const c = best % TOWER_COLS
+      const r = Math.floor(best / t.cols)
+      const c = best % t.cols
       if (r > this.row) held.up = true
       else if (r < this.row) held.down = true
       else if (c > this.col) held.right = true
@@ -1724,7 +1789,7 @@ class RepairRampage implements ArcadeGameInstance {
         .filter((t) => t.standing && !t.windows.every(Boolean))
         .sort((a, b) => a.stability - b.stability)[0]
       if (!target) return frame
-      const mid = target.x + TOWER_W / 2
+      const mid = target.x + t.width / 2
       if (Math.abs(mid - this.x) > 6) {
         if (mid > this.x) held.right = true
         else held.left = true
@@ -1740,6 +1805,7 @@ class RepairRampage implements ArcadeGameInstance {
   render(g: CanvasRenderingContext2D) {
     this.renderSky(g)
     this.towers.forEach((t, i) => this.renderTower(g, t, i))
+    this.renderTransport(g)
     this.renderStreet(g)
     for (const gl of this.glints) {
       const k = gl.life / 16
@@ -1823,7 +1889,9 @@ class RepairRampage implements ArcadeGameInstance {
         k.fillRect(SUN.x - half, SUN.y + dy, half * 2, 1)
       }
     })
-    drawStars(g, STARS, this.tick)
+    const scene=sceneFor(this.level)
+    if(scene){const phase=dayPhase(this.townTick,scene.par);const sky=scene.sky.map(c=>mix(c,'#15162f',phase*0.23));bandedGradient(g,0,0,W,GROUND,sky,4);glow(g,30+phase*85,phase===3?45:80,phase===3?16:38,phase===3?RAMPS.cream[4]:RAMPS.gold[3],0.45)}
+    if(!scene||dayPhase(this.townTick,scene.par)>=2)drawStars(g, STARS, this.tick)
     for (const c of CLOUDS) {
       const span = W + 80
       const x = ((((c.x + this.tick * c.speed) % span) + span) % span) - 40
@@ -1897,16 +1965,16 @@ class RepairRampage implements ArcadeGameInstance {
   }
 
   private renderTower(g: CanvasRenderingContext2D, t: Tower, i: number) {
-    const ramp = TOWER_RAMPS[i % TOWER_RAMPS.length]!
+    const ramp = sceneFor(this.level)?.palette??TOWER_RAMPS[i % TOWER_RAMPS.length]!
     if (!t.standing) {
       // Shored-up rubble, and the dust cloud of the fall settling over it.
-      for (const r of RUBBLE) {
+      for (const r of RUBBLE.filter(r=>r.dx+r.w<=t.width)) {
         bevel(g, t.x + r.dx, GROUND + r.dy, r.w, r.h, ramp, {
           depth: 1,
         })
       }
       g.fillStyle = BROKEN_PALETTE.c
-      for (const r of RUBBLE)
+      for (const r of RUBBLE.filter(r=>r.dx+r.w<=t.width))
         g.fillRect(t.x + r.dx + 2, GROUND + r.dy + 1, 2, 1)
       if (t.dust > 0) {
         const k = t.dust / 90
@@ -1915,7 +1983,7 @@ class RepairRampage implements ArcadeGameInstance {
         const grow = (1 - k) * 14
         drawCloud(
           g,
-          t.x + TOWER_W / 2,
+          t.x + t.width / 2,
           GROUND - 14 - grow,
           12 + grow / 2,
           RAMPS.steel,
@@ -1923,7 +1991,7 @@ class RepairRampage implements ArcadeGameInstance {
         drawCloud(g, t.x + 8, GROUND - 6 - grow / 2, 7 + grow / 3, RAMPS.steel)
         drawCloud(
           g,
-          t.x + TOWER_W - 8,
+          t.x + t.width - 8,
           GROUND - 6 - grow / 2,
           7 + grow / 3,
           RAMPS.steel,
@@ -1938,21 +2006,21 @@ class RepairRampage implements ArcadeGameInstance {
     g.save()
     g.translate(sway, 0)
     // The facade: a lit block with a cornice, a dark plinth and floor ledges.
-    bevel(g, t.x, top, TOWER_W, height, ramp, { depth: 3 })
-    bevel(g, t.x - 2, top - 4, TOWER_W + 4, 5, ramp, { depth: 1 })
+    bevel(g, t.x, top, t.width, height, ramp, { depth: 3 })
+    bevel(g, t.x - 2, top - 4, t.width + 4, 5, ramp, { depth: 1 })
     g.fillStyle = ramp[0]
-    g.fillRect(t.x + 1, GROUND - 4, TOWER_W - 2, 4)
+    g.fillRect(t.x + 1, GROUND - 4, t.width - 2, 4)
     g.fillStyle = ramp[1]
-    g.fillRect(t.x + 1, GROUND - 5, TOWER_W - 2, 1)
+    g.fillRect(t.x + 1, GROUND - 5, t.width - 2, 1)
     for (let row = 0; row < t.rows; row++) {
       const ly = windowY(row) - 2
       g.fillStyle = ramp[3]
-      g.fillRect(t.x + 3, ly, TOWER_W - 6, 1)
+      g.fillRect(t.x + 3, ly, t.width - 6, 1)
       g.fillStyle = ramp[1]
-      g.fillRect(t.x + 3, ly + 1, TOWER_W - 6, 1)
+      g.fillRect(t.x + 3, ly + 1, t.width - 6, 1)
     }
     // The rooftop mast and its blinking beacon.
-    const mx = t.x + TOWER_W / 2 - 1
+    const mx = t.x + t.width / 2 - 1
     g.fillStyle = INK
     g.fillRect(mx - 1, top - 13, 4, 10)
     g.fillStyle = RAMPS.steel[3]
@@ -1978,10 +2046,13 @@ class RepairRampage implements ArcadeGameInstance {
         outline: INK,
       })
     }
+    if(t.kind==='lighthouse'){bevel(g,mx-7,top-11,15,9,RAMPS.gold,{depth:1});if(t.powered){glow(g,mx,top-8,28,RAMPS.gold[4],0.7);g.fillStyle=rgba(RAMPS.gold[4],0.25);g.fillRect(mx+6,top-10,45,5)}}
+    if(t.kind==='chimney'){bevel(g,t.x+6,top-18,9,18,ramp,{depth:1});drawCloud(g,t.x+10,top-21-Math.sin(this.tick/20)*3,6,RAMPS.steel)}
+    if(t.kind==='clock'){shadedOrb(g,mx,top+11,11,RAMPS.cream);g.strokeStyle=INK;g.beginPath();g.moveTo(mx,top+11);g.lineTo(mx+Math.sin(this.townTick/80)*9,top+11-Math.cos(this.townTick/80)*9);g.stroke()}
     const wobbling = t.stability <= WOBBLE_AT && !t.windows.every(Boolean)
     for (let row = 0; row < t.rows; row++) {
-      for (let col = 0; col < TOWER_COLS; col++) {
-        const index = row * TOWER_COLS + col
+      for (let col = 0; col < t.cols; col++) {
+        const index = row * t.cols + col
         const wx = t.x + 4 + col * CELL + 2
         const wy = windowY(row) + 2
         // A recessed frame: ink edge, shadowed lintel, lit sill.
@@ -2026,9 +2097,9 @@ class RepairRampage implements ArcadeGameInstance {
         for (let s = 1; s < crack.length; s++) {
           const a = crack[s - 1]!
           const b = crack[s]!
-          const x0 = t.x + a.x * TOWER_W
+          const x0 = t.x + a.x * t.width
           const y0 = top + a.y * height
-          const x1 = t.x + b.x * TOWER_W
+          const x1 = t.x + b.x * t.width
           const y1 = top + b.y * height
           const steps = Math.ceil(
             Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)),
@@ -2046,7 +2117,7 @@ class RepairRampage implements ArcadeGameInstance {
     }
     if (wobbling && Math.floor(this.tick / 8) % 2 === 0) {
       // A hazard sign flashing on the roof.
-      const sx = t.x + TOWER_W / 2 + 13
+      const sx = t.x + t.width / 2 + 13
       const sy = Math.max(top - 3, 35)
       glow(g, sx, sy - 6, 12, RAMPS.gold[3], 0.6)
       drawSprite(g, HAZARD_SPRITE, sx, sy, { anchor: 'feet' })
@@ -2100,7 +2171,7 @@ class RepairRampage implements ArcadeGameInstance {
     // Each tower's shadow pooling on the slabs.
     g.fillStyle = rgba(INK, 0.35)
     for (const t of this.towers) {
-      if (t.standing) g.fillRect(t.x - 1, GROUND, TOWER_W + 6, 3)
+      if (t.standing) g.fillRect(t.x - 1, GROUND, t.width + 6, 3)
     }
   }
 
@@ -2109,14 +2180,16 @@ class RepairRampage implements ArcadeGameInstance {
     if (!hazard) return
     const tower = this.towers[hazard.tower]
     if (!tower || !tower.standing) return
-    const tx = tower.x + 4 + hazard.col * CELL + CELL / 2
+    const tx = tower.x + 4 + (hazard.col % tower.cols) * CELL + CELL / 2
     const ty =
       hazard.kind === 'paparazzi-blimp'
         ? windowY(hazard.row) + CELL / 2
         : windowY(Math.min(2, tower.rows - 1))
     const blink = Math.floor(this.tick / 10) % 2 === 0
     const color = blink ? RAMPS.gold[4] : RAMPS.ember[3]
-    if (hazard.kind === 'paparazzi-blimp') {
+    if(hazard.kind==='wave'){g.fillStyle=rgba(RAMPS.sky[3],0.45);g.fillRect(0,GROUND-12,W,12);drawText(g,'WAVE! CLIMB!',W/2,GROUND-28,{align:'center',color,outline:INK})}
+    else if(hazard.kind==='flowerpot'){const y=windowY(Math.min(tower.rows-1,hazard.row));bevel(g,tx-4,y-4,8,6,RAMPS.rust,{depth:1});drawText(g,'POT!',tx,y-13,{align:'center',color,outline:INK})}
+    else if (hazard.kind === 'paparazzi-blimp') {
       g.fillStyle = rgba(color, 0.2)
       g.fillRect(0, ty - 7, W, CELL)
       drawText(g, 'BLIMP FLASH!', W / 2, ty - 16, {
@@ -2146,8 +2219,8 @@ class RepairRampage implements ArcadeGameInstance {
     for (const a of this.grandpas) {
       const t = this.towers[a.tower]
       if (!t?.standing) continue
-      const x = t.x + 4 + (a.index % TOWER_COLS) * CELL + CELL / 2,
-        y = windowY(Math.floor(a.index / TOWER_COLS)) + CELL / 2
+      const x = t.x + 4 + (a.index % t.cols) * CELL + CELL / 2,
+        y = windowY(Math.floor(a.index / t.cols)) + CELL / 2
       shadedOrb(g, x, y - 2, 4, RAMPS.cream)
       g.fillStyle = RAMPS.gold[3]
       g.fillRect(x + 4, y - 5 + Math.sin(this.tick / 8) * 3, 3, 5)
@@ -2322,6 +2395,8 @@ class RepairRampage implements ArcadeGameInstance {
       color: RAMPS.leaf[3],
       outline: INK,
     })
+    const scene=sceneFor(this.level)
+    if(scene){drawText(g,['DAWN','NOON','DUSK','NIGHT'][dayPhase(this.townTick,scene.par)]!,W/2,28,{align:'center',color:RAMPS.cream[4],outline:INK});if(scene.special)drawText(g,this.objectiveFailed?'PAR MISSED':scene.special==='lamps'?'RELIGHT BEFORE FERRIES':'CLOCK BEFORE NOON',W/2,H-10,{align:'center',color:RAMPS.gold[4],outline:INK})}
     const toolLabel = this.tools.length
       ? 'B ' + REPAIR_TOOL_LABELS[this.tools[0]!]
       : this.protection

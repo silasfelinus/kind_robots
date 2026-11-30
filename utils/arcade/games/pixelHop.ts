@@ -110,6 +110,7 @@ const FREEZE_TICKS = 60 * 4
 const ROUNDS_PER_LEVEL = 4
 const EXTRA_EVERY = 12_000
 const TITLE_TICKS = 170
+const ATTRACT_LIMIT_TICKS = 60 * 60 * 3
 const DEMO_LEAD = 40
 const DEMO_HOP = 36
 const DEMO_TICKS = DEMO_LEAD + DEMO_HOP * 5 + 60
@@ -1308,6 +1309,10 @@ class PixelHop implements ArcadeGameInstance {
   update(input: InputFrame) {
     this.tick++
     this.updateEffects()
+    if (this.demo && this.tick >= ATTRACT_LIMIT_TICKS) {
+      this.over = true
+      return
+    }
     if (this.screens.length) {
       this.updateScreen(this.demo ? this.idleFrame() : input)
       return
@@ -1540,7 +1545,7 @@ class PixelHop implements ArcadeGameInstance {
     const special = this.board.special[cellKey(r, c)]
     if (special === 'star') {
       this.star = 240
-      delete this.board.special[cellKey(r, c)]
+      Reflect.deleteProperty(this.board.special, cellKey(r, c))
       this.banner = { text: 'STAR POWER!', ticks: 70 }
       this.sound.play('pickup')
     }
@@ -2594,6 +2599,14 @@ class PixelHop implements ArcadeGameInstance {
   /** The cubes the pilot wants to hop onto next. */
   private pilotWants(): (r: number, c: number) => boolean {
     const b = this.boss
+    if (b?.kind === 'queen') {
+      const targets = new Set(
+        this.queenCells(b.phase)
+          .filter((cell) => this.paint[cell.r]![cell.c] !== 2)
+          .map((cell) => cellKey(cell.r, cell.c)),
+      )
+      return (r, c) => targets.has(cellKey(r, c))
+    }
     if (b?.kind === 'coil') {
       if (b.phase === 2)
         return (r, c) =>

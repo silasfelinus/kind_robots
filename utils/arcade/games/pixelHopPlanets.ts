@@ -10,6 +10,7 @@ import {
   boardFromArt,
   cellKey,
   pyramidBoard,
+  islandBoard,
   ringBoard,
   ringLoop,
   twinPeaksBoard,
@@ -39,8 +40,11 @@ export type FoeId =
   | 'frost'
   | 'ticktock'
   | 'twins'
+  | 'bubble'
+  | 'mirror'
+  | 'smudge'
 
-export type BossId = 'max' | 'rattle' | 'globe' | 'cog'
+export type BossId = 'max' | 'rattle' | 'globe' | 'cog' | 'queen' | 'coil'
 
 export type Picture = {
   id: string
@@ -73,7 +77,7 @@ export type Planet = {
   card: readonly string[]
   schemes: readonly Scheme[]
   /** Backdrop dressing drawn behind the board. */
-  sky: 'comet' | 'ring' | 'glacier'
+  sky: 'comet' | 'ring' | 'glacier' | 'bubble' | 'rainbow'
   /** The planet's orb on the map: body and ring colours. */
   orb: { body: string; ring: string }
   music: MusicLoop
@@ -400,9 +404,61 @@ export const PLANETS: readonly Planet[] = [
     orb: { body: '#fbbf24', ring: '#94a3b8' },
     music: { ...RONDO_MUSIC, bpm: 120 },
   },
+  {
+    id: 'bubble-nebula',
+    name: 'BUBBLE NEBULA',
+    short: 'BUBBLE',
+    card: [
+      'THREE ISLANDS IN THE SKY',
+      'BUBBLE FERRIES CARRY YOU BOTH WAYS',
+      'MATCH THE PAINT TO POP THE QUEEN',
+    ],
+    schemes: GLACIER_SCHEMES.map((scheme) => ({
+      ...scheme,
+      id: 'bubble-' + scheme.id,
+      target: '#f9a8d4',
+      mid: '#5eead4',
+    })),
+    sky: 'bubble',
+    orb: { body: '#f9a8d4', ring: '#67e8f9' },
+    music: { ...GLACIER_MUSIC, bpm: 116 },
+  },
+  {
+    id: 'rainbow-core',
+    name: 'RAINBOW CORE',
+    short: 'RAINBOW',
+    card: [
+      'THE GALAXY REMAKES ITS BOARDS',
+      'STARS BONK FOES FOR FOUR SECONDS',
+      'LURE COIL KING OFF THE LAST DISC',
+    ],
+    schemes: CANDY_SCHEMES.map((scheme) => ({
+      ...scheme,
+      id: 'rainbow-' + scheme.id,
+      target: '#fde047',
+      mid: '#a78bfa',
+    })),
+    sky: 'rainbow',
+    orb: { body: '#fde047', ring: '#f472b6' },
+    music: { ...CANDY_MUSIC, bpm: 144 },
+  },
+  {
+    id: 'blank-canvas',
+    name: 'THE BLANK CANVAS',
+    short: 'CANVAS',
+    card: [
+      'SIX GOLDEN BRUSHES OPENED THE WAY',
+      'PAINT FIVE LAYERS OF THE CREW',
+      'EVERY COLOUR BELONGS HERE',
+    ],
+    schemes: CLOCKWORK_SCHEMES,
+    sky: 'rainbow',
+    orb: { body: '#ffffff', ring: '#a78bfa' },
+    music: { ...GLACIER_MUSIC, bpm: 96 },
+  },
 ]
 
-/** All six planets on the map; the ones still being painted show as question marks. */
+/** Six planets and the hidden Blank Canvas. */
 export const MAP_PLANETS: ReadonlyArray<{ x: number; y: number }> = [
   { x: 44, y: 150 },
   { x: 96, y: 108 },
@@ -410,6 +466,7 @@ export const MAP_PLANETS: ReadonlyArray<{ x: number; y: number }> = [
   { x: 204, y: 118 },
   { x: 158, y: 70 },
   { x: 96, y: 54 },
+  { x: 38, y: 65 },
 ]
 
 // --- pictures -------------------------------------------------------------------------------
@@ -434,6 +491,16 @@ export const PICTURES: readonly Picture[] = [
     id: 'clock-face',
     name: 'BRASS CLOCK FACE',
     palette: ['#fbbf24', '#b45309', '#67e8f9'],
+  },
+  {
+    id: 'bubble-triptych',
+    name: 'BUBBLE TRIPTYCH',
+    palette: ['#f9a8d4', '#67e8f9', '#c4b5fd'],
+  },
+  {
+    id: 'rainbow-heart',
+    name: 'RAINBOW HEART',
+    palette: ['#f472b6', '#fde047', '#67e8f9'],
   },
 ]
 
@@ -594,6 +661,54 @@ export const GLOBE_CRACKS: readonly HopCell[] = [
 export const RATTLE_LOOP: readonly HopCell[] = ringLoop(5)
 
 // --- the campaign ---------------------------------------------------------------------------
+
+const BUBBLE_ISLANDS = islandBoard('bubble-islands')
+const BUBBLE_TRIPTYCH = islandBoard('bubble-triptych', true)
+const RAINBOW_HEART = boardFromArt('rainbow-heart', [
+  '    1 1   1 1',
+  '   1 2 1 1 2 1',
+  '  A 1 2 2 2 1 B',
+  '   1 3 2 3 1',
+  '    1 3 3 1',
+  '       1 1',
+  '        C',
+])
+const CORE_STAR = withSpecial(pyramidBoard(7), [[2, 1, 'star']])
+const CORE_RING = withSpecial(ringBoard(5, 2), [[1, 1, 'star']])
+const CORE_COIL = withDiscs(pyramidBoard(7), [{ r: 3, c: -1 }])
+
+const CANVAS_CREW: Picture = {
+  id: 'canvas-crew',
+  name: 'THE WHOLE CREW',
+  palette: ['#fb923c', '#a78bfa', '#67e8f9', '#fde047'],
+}
+
+/** Five distinct paint layers on one canvas: outlines, eyes, bodies, stars, then the crew. */
+function canvasLayer(layer: number): HopBoard {
+  const board = pyramidBoard(8)
+  const target: Record<string, number> = {}
+  const pots: Record<string, number> = {}
+  for (const cell of board.cells) {
+    const key = cellKey(cell.r, cell.c)
+    if (cell.r === 7 && [0, 2, 5, 7].includes(cell.c)) {
+      pots[key] = [0, 2, 5, 7].indexOf(cell.c) + 1
+    } else {
+      const edge = cell.c === 0 || cell.c === cell.r
+      const center = Math.abs(cell.c - cell.r / 2) < 1
+      target[key] =
+        layer === 4
+          ? edge
+            ? 4
+            : center
+              ? 3
+              : cell.c < cell.r / 2
+                ? 1
+                : 2
+          : ((cell.r + cell.c + layer) % 4) + 1
+    }
+  }
+  return { ...board, id: 'canvas-layer-' + layer, target, pots }
+}
 
 const CLASSIC: readonly FoeId[] = ['gumball', 'purple', 'mint', 'gremlin']
 
@@ -822,6 +937,130 @@ export const STAGES: readonly Stage[] = [
     pace: 12,
     boss: 'cog',
   },
+  {
+    planet: 4,
+    round: 1,
+    name: 'BUBBLE FERRY',
+    board: BUBBLE_ISLANDS,
+    rule: 'one',
+    foes: ['gumball', 'bubble', 'mint'],
+    pace: 12,
+  },
+  {
+    planet: 4,
+    round: 2,
+    name: 'MIRROR CURRENT',
+    board: BUBBLE_ISLANDS,
+    rule: 'two',
+    foes: ['mirror', 'bubble', 'mint'],
+    pace: 13,
+  },
+  {
+    planet: 4,
+    round: 3,
+    name: 'COLOUR TIDES',
+    board: BUBBLE_TRIPTYCH,
+    rule: 'picture',
+    foes: ['mirror', 'bubble'],
+    pace: 13,
+    picture: pictureById('bubble-triptych'),
+  },
+  {
+    planet: 4,
+    round: 4,
+    name: 'BUBBLE CASCADE',
+    board: BUBBLE_ISLANDS,
+    rule: 'cycle',
+    foes: ['bubble', 'purple', 'mirror'],
+    pace: 14,
+  },
+  {
+    planet: 4,
+    round: 5,
+    name: 'PICTURE: BUBBLE TRIPTYCH',
+    board: BUBBLE_TRIPTYCH,
+    rule: 'picture',
+    foes: ['bubble', 'mirror', 'mint'],
+    pace: 14,
+    picture: pictureById('bubble-triptych'),
+  },
+  {
+    planet: 4,
+    round: 6,
+    name: 'THE BUBBLE QUEEN',
+    board: BUBBLE_TRIPTYCH,
+    rule: 'picture',
+    foes: ['bubble', 'mint'],
+    pace: 14,
+    picture: pictureById('bubble-triptych'),
+    boss: 'queen',
+  },
+  {
+    planet: 5,
+    round: 1,
+    name: 'STAR FORGE',
+    board: CORE_STAR,
+    rule: 'one',
+    foes: ['smudge', 'purple', 'mint'],
+    pace: 15,
+  },
+  {
+    planet: 5,
+    round: 2,
+    name: 'PRISM RING',
+    board: CORE_RING,
+    rule: 'both',
+    foes: ['mirror', 'smudge', 'skitter'],
+    pace: 16,
+  },
+  {
+    planet: 5,
+    round: 3,
+    name: 'FRACTURED PEAKS',
+    board: twinPeaksBoard(),
+    rule: 'cycle',
+    foes: ['snowball', 'frost', 'smudge'],
+    pace: 17,
+  },
+  {
+    planet: 5,
+    round: 4,
+    name: 'REBUILT GALAXY',
+    board: BUBBLE_ISLANDS,
+    rule: 'flip',
+    foes: ['bubble', 'twins', 'smudge'],
+    pace: 18,
+  },
+  {
+    planet: 5,
+    round: 5,
+    name: 'PICTURE: RAINBOW HEART',
+    board: RAINBOW_HEART,
+    rule: 'picture',
+    foes: ['mirror', 'smudge', 'mint'],
+    pace: 17,
+    picture: pictureById('rainbow-heart'),
+  },
+  {
+    planet: 5,
+    round: 6,
+    name: 'COIL KING',
+    board: CORE_COIL,
+    rule: 'one',
+    foes: ['purple', 'twins', 'mint'],
+    pace: 18,
+    boss: 'coil',
+  },
+  ...Array.from({ length: 5 }, (_, layer): Stage => ({
+    planet: 6,
+    round: layer + 1,
+    name: ['OUTLINES', 'EYES', 'BODIES', 'STARS', 'THE WHOLE CREW'][layer]!,
+    board: canvasLayer(layer),
+    rule: 'picture',
+    foes: ['bubble', 'smudge', 'mirror'],
+    pace: 19 + layer,
+    picture: CANVAS_CREW,
+  })),
 ]
 
 /** The first stage of each planet. */
@@ -953,6 +1192,9 @@ export type HopSave = {
   brushes: number[]
   /** The planets have all been cleared at least once. */
   cleared?: boolean
+  completedTour?: boolean
+  trueCleared?: boolean
+  repaint?: boolean
 }
 
 const MAX_SCORE = 3_000_000
@@ -974,10 +1216,9 @@ export function readHopSave(raw: unknown): HopSave | null {
     }
   }
   const brushes = Array.isArray(s.brushes)
-    ? [...new Set(s.brushes)].filter((b): b is number =>
-        whole(b, 0, PLANETS.length - 1),
-      )
+    ? [...new Set(s.brushes)].filter((b): b is number => whole(b, 0, 5))
     : []
+  if (s.planet === 6 && brushes.length !== 6) return null
   return {
     v: 1,
     planet: s.planet as number,
@@ -986,6 +1227,11 @@ export function readHopSave(raw: unknown): HopSave | null {
     gallery,
     brushes: brushes.sort((a, b) => a - b),
     ...(s.cleared === true ? { cleared: true } : {}),
+    ...(s.completedTour === true ? { completedTour: true } : {}),
+    ...(s.trueCleared === true ? { trueCleared: true } : {}),
+    ...(s.repaint === true && s.completedTour === true
+      ? { repaint: true }
+      : {}),
   }
 }
 

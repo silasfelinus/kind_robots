@@ -18,6 +18,8 @@ export type HopBoard = {
    * hop into one rides it home. Pyramids leave this out and pick from `discSlots`.
    */
   discCells?: HopCell[]
+  /** Reusable bubble ferries join otherwise disconnected island boards. */
+  ferries?: Record<string, readonly [HopCell, HopCell]>
   /** Picture boards: each cube's target colour (a 1-based palette index), by "r,c". */
   target?: Record<string, number>
   /** Picture boards: paint pots that dip Pip's brush in their colour, by "r,c". */
@@ -144,7 +146,63 @@ export function withDiscs(
   return { ...board, discCells: [...(board.discCells ?? []), ...discs] }
 }
 
-/** Every cube reachable by hops from the first one (springs aside): a board must be one piece. */
+/** A ferry boards from either bank and lands on the opposite bank. */
+export function ferryDestination(
+  board: HopBoard,
+  disc: HopCell,
+  from: HopCell,
+): HopCell | undefined {
+  const pair = board.ferries?.[cellKey(disc.r, disc.c)]
+  if (!pair) return undefined
+  return from.r < disc.r ? pair[1] : pair[0]
+}
+
+/** Three little pyramids, separated by space and joined by reusable ferries. */
+export function islandBoard(id: string, picture = false): HopBoard {
+  const cells: HopCell[] = []
+  const target: Record<string, number> = {}
+  const pots: Record<string, number> = {}
+  const apices = [
+    { r: 0, c: 3 },
+    { r: 4, c: 3 },
+    { r: 4, c: 7 },
+  ]
+  for (const [i, apex] of apices.entries()) {
+    for (let row = 0; row < 3; row++) {
+      for (let col = 0; col <= row; col++) {
+        const cell = { r: apex.r + row, c: apex.c + col }
+        cells.push(cell)
+        if (!picture) continue
+        const key = cellKey(cell.r, cell.c)
+        if (row === 0) pots[key] = i + 1
+        else target[key] = ((i + row + col) % 3) + 1
+      }
+    }
+  }
+  return {
+    id,
+    cells,
+    special: { '1,4': 'bucket' },
+    discSlots: [],
+    discCells: [
+      { r: 3, c: 3 },
+      { r: 3, c: 6 },
+    ],
+    ferries: {
+      '3,3': [
+        { r: 2, c: 3 },
+        { r: 4, c: 3 },
+      ],
+      '3,6': [
+        { r: 2, c: 5 },
+        { r: 4, c: 7 },
+      ],
+    },
+    ...(picture ? { target, pots } : {}),
+  }
+}
+
+/** Every cube reachable by hops or ferries from the first one. */
 export function boardConnected(board: HopBoard): boolean {
   if (!board.cells.length) return false
   const known = new Set(board.cells.map((x) => cellKey(x.r, x.c)))
@@ -153,10 +211,12 @@ export function boardConnected(board: HopBoard): boolean {
   while (queue.length) {
     const at = queue.shift()!
     for (const [dr, dc] of HOP_DIRS) {
-      const key = cellKey(at.r + dr, at.c + dc)
+      const adjacent = { r: at.r + dr, c: at.c + dc }
+      const next = ferryDestination(board, adjacent, at) ?? adjacent
+      const key = cellKey(next.r, next.c)
       if (!known.has(key) || seen.has(key)) continue
       seen.add(key)
-      queue.push({ r: at.r + dr, c: at.c + dc })
+      queue.push(next)
     }
   }
   return seen.size === known.size

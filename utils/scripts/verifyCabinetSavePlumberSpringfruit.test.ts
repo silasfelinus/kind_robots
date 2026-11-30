@@ -9,6 +9,8 @@ import assert from 'node:assert/strict'
 import { HERO_TALL, PlumberRun } from '../arcade/games/savePlumberPreview'
 import {
   CAMPAIGN,
+  enclosedPipeRooms,
+  SOLID_LADDER,
   SOLID_SLUICE,
   STAGE_GLYPHS,
   TILE,
@@ -309,6 +311,58 @@ const plainPeak = (() => {
   }
   assert.equal(climb(false), 16, 'a plain jump only tops the first step')
   assert.equal(climb(true), 14, 'the fruit bounce lands her on the terrace')
+}
+
+// 10. Apricot Slope's hollow trunk is a sealed optional climb, with a
+// canopy reward and a bidirectional pipe back to the main road.
+{
+  const apricot = CAMPAIGN.find((stage) => stage.code === '3-1')!
+  const stage = parseStage(apricot)
+  assert.equal(stage.doors.length, 2)
+  const [entrance, trunk] = stage.doors
+  assert.ok(entrance && trunk)
+  assert.equal(entrance.col, 9)
+  assert.equal(trunk.col, 32)
+  assert.equal(trunk.row, 12)
+  const rooms = enclosedPipeRooms(stage)
+  assert.equal(rooms.length, 1)
+
+  const run = labRun(apricot)
+  walkTo(run, entrance.col)
+  frame(run, [], ['down'])
+  assert.equal(run.hero.x, trunk.col * TILE + TILE / 2)
+  assert.deepEqual(run.activePipeRoom, rooms[0])
+  for (let row = 4; row <= 11; row++)
+    assert.equal(run.solidAt(42, row), SOLID_LADDER)
+
+  walkTo(run, 42)
+  frame(run, ['up'])
+  assert.ok(run.climbing)
+  for (let tick = 0; tick < 120 && run.climbing; tick++) frame(run, ['up'])
+  assert.ok(run.ground)
+  assert.equal(run.hero.y + HERO_TALL, 4 * TILE)
+  const before = run.tokens
+  walkTo(run, 48)
+  assert.equal(run.tokens, before + 3, 'the canopy rewards the climb')
+
+  walkTo(run, 42)
+  frame(run, ['down'])
+  assert.ok(run.climbing)
+  for (let tick = 0; tick < 120 && run.climbing; tick++) frame(run, ['down'])
+  assert.ok(run.ground)
+  assert.equal(run.hero.y + HERO_TALL, 12 * TILE)
+  walkTo(run, trunk.col)
+  frame(run, [], ['down'])
+  assert.equal(run.hero.x, entrance.col * TILE + TILE / 2)
+  assert.equal(run.activePipeRoom, undefined)
+  assert.equal(run.deaths, 0)
+
+  frame(run, [], ['down'])
+  walkTo(run, 42)
+  frame(run, ['up'])
+  for (let tick = 0; tick < 120 && run.climbing; tick++) frame(run, ['up'])
+  walkTo(run, 48)
+  assert.equal(run.tokens, before + 3, 'the reward cannot be farmed')
 }
 
 console.log('save-the-plumber springfruit ok')

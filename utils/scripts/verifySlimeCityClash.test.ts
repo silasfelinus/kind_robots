@@ -320,16 +320,7 @@ assert.match(
   /\.clash-console-row \{[^}]*min-width: 0;/s,
   'control row must shrink within the desktop sidebar',
 )
-assert.match(
-  view,
-  /\.clash-console-row :deep\(\.sc-sound-word\) \{[^}]*display: none;/s,
-  'desktop control strip uses the accessible sound icon, not its long label',
-)
-assert.match(
-  view,
-  /\.clash-console-row :deep\(\.sc-sound-toggle\) \{[^}]*flex: 0 0 2\.25rem;/s,
-  'sound toggle has a bounded desktop width',
-)
+assert.doesNotMatch(view, /<SlimeCitySoundToggle/)
 assert.match(
   view,
   /\.clash-console-row \.clash-reset,[\s\S]*?\.clash-console-row \.clash-pass \{[^}]*min-width: 0;/,
@@ -425,8 +416,14 @@ assert.match(
 )
 assert.match(
   hand,
-  /@container clash not \(\(max-width: 46rem\) or \(max-aspect-ratio: 1 \/ 1\)\) \{\s*\.cxh-card\.big \{\s*--y: calc\(var\(--W\) \* 1\.5 - 88cqh\);/s,
+  /@container clash not \(\(max-width: 46rem\) or \(max-aspect-ratio: 1 \/ 1\)\) \{\s*\.cxh \{\s*--big-y: calc\(var\(--W\) \* 1\.5 - 88cqh\);/s,
   'on the wide layout a held card rises off your alleys',
+)
+assert.match(hand, /\.cxh-card\.big \{[^}]*--y: var\(--big-y\);/s)
+assert.match(
+  hand,
+  /\.cxh-levels \{[^}]*bottom: calc\(var\(--W\) \* 1\.5 - var\(--big-y\) \+ 0\.4rem\);/s,
+  'evolution tabs share the held card vertical position',
 )
 assert.match(browserLayoutAudit, /playMatch\(page, clickActivate/)
 assert.match(browserLayoutAudit, /for \(const state of \['report', 'board'\]\)/)

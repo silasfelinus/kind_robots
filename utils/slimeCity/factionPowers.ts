@@ -1,11 +1,6 @@
-// Faction powers: one per crew, each fired once per Clash match (Silas,
-// 2026-11-07 PT). Silas, 2026-11-10 PT: "let's def have two powers in
-// alliance, and a single one shot in solo. But maybe there should be an
-// upgrade to that power if the user hits a specific requirement, like going
-// below life or filling" -- SOLO brings the crew's power, ALLIANCE both crews'
-// powers, and a power fired while OVERCHARGED (boss at half life or less, or
-// all five alleys filled) uses its bigger `amount`. Data only; the effects
-// run in clash.ts.
+// Each new Clash match has one general power per side. Historical Alliance
+// transcripts retain both powers through their issued rules version.
+// Overcharge remains available at half boss life or five filled alleys.
 import type { TeamId } from './prototypes'
 
 /** What a faction power needs pointed at it. */

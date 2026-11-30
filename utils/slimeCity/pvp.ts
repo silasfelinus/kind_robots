@@ -56,6 +56,7 @@ export interface PvpRecord {
   /** Duels created after 2026-11-22 PT deal each next hand at turn end. */
   dealEarly?: boolean
   balanceVersion?: ClashOptions['balanceVersion']
+  powerVersion?: ClashOptions['powerVersion']
   /**
    * Silas, 2026-11-22 PT: "There should be a back button if it's your turn,
    * with options for more depending on game options at start." Older duels
@@ -144,7 +145,7 @@ export function replayPvpTrail(
   commands: ClashCommand[],
   rules: Pick<
     ClashOptions,
-    'dealEarly' | 'decks' | 'seatAllies' | 'balanceVersion'
+    'dealEarly' | 'decks' | 'seatAllies' | 'balanceVersion' | 'powerVersion'
   > = {},
   keep = 12,
 ): { state: ClashState; strikes: PvpStrike[] } {
@@ -261,6 +262,7 @@ export function pvpTakeBack(
 
 export interface PvpBoard {
   balanceVersion?: ClashOptions['balanceVersion']
+  powerVersion?: ClashOptions['powerVersion']
   round: number
   active: Side
   phase: ClashState['phase']
@@ -364,6 +366,9 @@ export function parsePvpRecord(value: unknown): PvpRecord | null {
     (data.balanceVersion !== undefined &&
       data.balanceVersion !== 1 &&
       data.balanceVersion !== 2) ||
+    (data.powerVersion !== undefined &&
+      data.powerVersion !== 1 &&
+      data.powerVersion !== 2) ||
     (data.dealEarly !== undefined && typeof data.dealEarly !== 'boolean') ||
     (data.takebacks !== undefined &&
       !PVP_TAKEBACK_CHOICES.includes(data.takebacks as 0)) ||
@@ -443,10 +448,17 @@ export function pvpCommand(raw: unknown, side: Side): ClashCommand | null {
 
 /** The engine rules a stored duel was created under. */
 export function pvpRules(
-  record: Pick<PvpRecord, 'dealEarly' | 'deckSetups' | 'balanceVersion'>,
-): Pick<ClashOptions, 'dealEarly' | 'decks' | 'seatAllies' | 'balanceVersion'> {
+  record: Pick<
+    PvpRecord,
+    'dealEarly' | 'deckSetups' | 'balanceVersion' | 'powerVersion'
+  >,
+): Pick<
+  ClashOptions,
+  'dealEarly' | 'decks' | 'seatAllies' | 'balanceVersion' | 'powerVersion'
+> {
   const options: ClashOptions = {
     balanceVersion: record.balanceVersion ?? 1,
+    powerVersion: record.powerVersion ?? 1,
     ...(record.dealEarly ? { dealEarly: true } : {}),
   }
   if (record.deckSetups) {
@@ -471,7 +483,7 @@ export function replayPvp(
   commands: ClashCommand[],
   rules: Pick<
     ClashOptions,
-    'dealEarly' | 'decks' | 'seatAllies' | 'balanceVersion'
+    'dealEarly' | 'decks' | 'seatAllies' | 'balanceVersion' | 'powerVersion'
   > = {},
 ): ClashState {
   return replayClash(host, guest, seed, commands, rules)
@@ -483,7 +495,7 @@ export function newPvpGame(
   seed: number,
   rules: Pick<
     ClashOptions,
-    'dealEarly' | 'decks' | 'seatAllies' | 'balanceVersion'
+    'dealEarly' | 'decks' | 'seatAllies' | 'balanceVersion' | 'powerVersion'
   > = {},
 ): ClashState {
   return createClash(host, guest, seed, rules)
@@ -503,6 +515,7 @@ export function pvpBoard(state: ClashState, seat: Side): PvpBoard {
   const other = seat === 'player' ? 'enemy' : 'player'
   return {
     ...(state.balanceVersion ? { balanceVersion: state.balanceVersion } : {}),
+    ...(state.powerVersion ? { powerVersion: state.powerVersion } : {}),
     round: state.round,
     active: state.active,
     phase: state.phase,
@@ -709,6 +722,7 @@ export function pvpClashView(
       : { player: theirs, enemy: mine }
   return {
     ...(board.balanceVersion ? { balanceVersion: board.balanceVersion } : {}),
+    ...(board.powerVersion ? { powerVersion: board.powerVersion } : {}),
     seed: 0,
     rng: 0,
     teams: { player: hostTeam, enemy: guestTeam },

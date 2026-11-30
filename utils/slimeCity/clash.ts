@@ -173,7 +173,7 @@ export type ClashCommand =
   | { t: 'end'; side: Side }
   /**
    * A one-time faction power (lane ignored if untargeted). `team` names an
-   * ALLIANCE ally's power; omitted, it is the side's own crew (the general).
+   * legacy ALLIANCE ally's power; omitted, it is the side's general.
    */
   | { t: 'power'; side: Side; lane: number; team?: TeamId }
   /** Exhaust a ready fighter to activate its authored ability instead of striking. */
@@ -184,6 +184,8 @@ export type ClashBalanceVersion = 1 | 2
 export const CLASH_BALANCE_VERSION: ClashBalanceVersion = 2
 
 export interface ClashOptions {
+  /** Version 1 retains the issued dual-power Alliance rule. */
+  powerVersion?: 1 | 2
   /** Freeze card tuning when a match is issued. */
   balanceVersion?: ClashBalanceVersion
   /** ALLIANCE: each side's 20-card two-crew deck; `teams` become the generals. */
@@ -204,6 +206,7 @@ export interface ClashOptions {
 }
 
 export interface ClashState {
+  powerVersion?: 1 | 2
   balanceVersion?: ClashBalanceVersion
   seed: number
   rng: number
@@ -1120,6 +1123,7 @@ export function createClash(
   }
   if ((options.balanceVersion ?? CLASH_BALANCE_VERSION) === 2)
     s.balanceVersion = 2
+  if ((options.powerVersion ?? 2) === 2) s.powerVersion = 2
   if (options.dealEarly) s.dealEarly = true
   s.decks.player = shuffle(
     s,
@@ -3257,8 +3261,9 @@ export function replayClash(
   )
 }
 
-/** The faction powers `side` brings: its crew's, plus its ally's in ALLIANCE. */
+/** New matches bring only the general's power; old matches retain their rules. */
 export function clashPowers(s: ClashState, side: Side): TeamId[] {
+  if (s.powerVersion === 2) return [s.teams[side]]
   const ally = s.format === 'alliance' ? s.allies?.[side] : null
   return ally && ally !== s.teams[side]
     ? [s.teams[side], ally]

@@ -184,9 +184,11 @@ assert.equal(s.format, 'alliance')
 assert.deepEqual(s.teams, { player: 'catgirls', enemy: 'ironjaw' })
 assert.equal(s.decks.player.length + s.hands.player.length, ALLIANCE_DECK_SIZE)
 assert.deepEqual(s.powersUsed, { player: [], enemy: [] })
-// Silas, 2026-11-10 PT: "two powers in alliance, and a single one shot in solo".
-assert.deepEqual(clashPowers(s, 'player'), ['catgirls', 'undertow'])
-assert.deepEqual(clashPowers(s, 'enemy'), ['ironjaw', alliance.enemy.ally])
+// New Alliance and Faction matches each have only the general's power.
+assert.deepEqual(clashPowers(s, 'player'), ['catgirls'])
+assert.deepEqual(clashPowers(s, 'enemy'), ['ironjaw'])
+assert.equal(canClashPower(s, 'player', 0, 'undertow'), false)
+assert.equal(useClashPower(s, 'player', 0, 'undertow'), s)
 const standard = createClash('catgirls', 'ironjaw', 3)
 assert.equal(standard.format, undefined)
 assert.deepEqual(clashPowers(standard, 'player'), ['catgirls'])
@@ -238,8 +240,9 @@ function unit(
     ...extra,
   }
 }
-function board(general: TeamId): ClashState {
+function board(general: TeamId, powerVersion: 1 | 2 = 2): ClashState {
   const out = createClash(general, 'riot', 9, {
+    powerVersion,
     alliance: {
       player: allianceStarter(
         general,
@@ -318,9 +321,19 @@ const at = (st: ClashState, uid: number) => st.units.find((u) => u.uid === uid)
   assert.equal(st.boss.player, clashBossMax('player'), 'capped at max')
 }
 
-// ALLIANCE: the ally's power is a second, separate one-shot.
+// Newly issued matches reject the ally's power even before the general fires.
 {
   const st = board('riot')
+  assert.deepEqual(clashPowers(st, 'player'), ['riot'])
+  assert.equal(useClashPower(st, 'player', 0, 'ironjaw'), st)
+  const used = useClashPower(st, 'player')
+  assert.notEqual(used, st)
+  assert.equal(useClashPower(used, 'player'), used)
+  assert.equal(useClashPower(used, 'player', 0, 'ironjaw'), used)
+}
+// Legacy Alliance transcripts preserve their second, separate one-shot.
+{
+  const st = board('riot', 1)
   assert.deepEqual(clashPowers(st, 'player'), ['riot', 'ironjaw'])
   const general = useClashPower(st, 'player')
   const both = useClashPower(general, 'player', 0, 'ironjaw')
@@ -336,6 +349,7 @@ const at = (st: ClashState, uid: number) => st.units.find((u) => u.uid === uid)
   assert.equal(useClashPower(both, 'player', 0, 'ironjaw'), both, 'once each')
   assert.equal(canClashPower(st, 'player', 0, 'exchange'), false, 'not mine')
   const again = replayClash('riot', 'riot', 9, both.commands, {
+    powerVersion: 1,
     alliance: {
       player: allianceStarter('riot', 'ironjaw'),
       enemy: allianceStarter('riot', 'undertow'),
@@ -378,7 +392,9 @@ const at = (st: ClashState, uid: number) => st.units.find((u) => u.uid === uid)
     g = applyClashCommand(g, chooseClashCpu(g, g.active))
   assert.ok(g.victor, 'CPU alliance match finishes')
   const powers = g.commands.filter((c) => c.t === 'power')
-  assert.ok(powers.length <= 4)
+  assert.ok(powers.length <= 2)
+  for (const power of powers)
+    assert.equal(power.team ?? g.teams[power.side], g.teams[power.side])
   assert.equal(
     new Set(powers.map((c) => c.side + ':' + (c.team ?? g.teams[c.side]))).size,
     powers.length,
@@ -469,10 +485,29 @@ const at = (st: ClashState, uid: number) => st.units.find((u) => u.uid === uid)
   const setups: ClashRewardSetup[] = [
     { format: 'solo', cards: soloStarter('riot') },
     { format: 'alliance', deck: allianceStarter('riot', 'exchange') },
+    {
+      format: 'alliance',
+      deck: allianceStarter('riot', 'exchange'),
+      powerVersion: 1,
+    },
   ]
   for (const setup of setups) {
     assert.equal(clashRewardSetupProblem('riot', setup), '')
     let g = clashRewardStart('riot', 'undertow', 4242, setup)
+    if (setup.format === 'alliance') {
+      if (setup.powerVersion === 1) {
+        assert.deepEqual(clashPowers(g, 'player'), ['riot', 'exchange'])
+      } else {
+        assert.deepEqual(clashPowers(g, 'player'), ['riot'])
+        assert.equal(clashPowers(g, 'enemy').length, 1)
+        assert.ok(
+          'error' in
+            replayClashTranscript(g, [
+              { t: 'power', side: 'player', lane: 0, team: 'exchange' },
+            ]),
+        )
+      }
+    }
     for (let i = 0; !g.victor && i < 1500; i++)
       g = applyClashCommand(g, chooseClashCpu(g, g.active))
     const transcript = JSON.parse(JSON.stringify(g.commands))

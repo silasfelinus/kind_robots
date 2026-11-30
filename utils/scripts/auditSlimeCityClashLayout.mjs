@@ -161,9 +161,38 @@ function measureHeldCard() {
   const remPx = parseFloat(getComputedStyle(document.documentElement).fontSize)
   const narrow =
     !!clash && (clash.width <= 46 * remPx || clash.width <= clash.height)
+  const card = document
+    .querySelector('.cxh-card.big:not(.cxh-inspect)')
+    ?.getBoundingClientRect()
+  const tabs = document
+    .querySelector('[data-testid="clash-level-tabs"]')
+    ?.getBoundingClientRect()
+  const gap = card && tabs ? card.top - tabs.bottom : null
+  const centerOffset =
+    card && tabs
+      ? Math.abs(card.left + card.width / 2 - tabs.left - tabs.width / 2)
+      : null
+  const tabsAligned =
+    tabs &&
+    gap !== null &&
+    gap >= -2 &&
+    gap <= remPx &&
+    centerOffset !== null &&
+    centerOffset <= 3 &&
+    tabs.top >= 0 &&
+    tabs.left >= 0 &&
+    tabs.right <= window.innerWidth
+  const soundControls = [
+    ...document.querySelectorAll('.sc-sound-toggle'),
+  ].filter((el) => el.getClientRects().length > 0).length
   return {
-    ok: narrow || covered.length === 0,
+    ok: Boolean(
+      (narrow || covered.length === 0) && tabsAligned && soundControls === 1,
+    ),
     layout: narrow ? 'narrow-drag' : 'wide-click',
+    gap,
+    centerOffset,
+    soundControls,
     targets: targets.length,
     covered,
   }
@@ -225,7 +254,7 @@ async function holdFirstCard(page) {
   return true
 }
 
-/** Result controls after a match: BACK, REWARDS, REMATCH and sound. */
+/** Result controls after a match: BACK, REWARDS and REMATCH. */
 function measureResultControls() {
   const rail = document.querySelector('.clash-console')
   const row = rail?.querySelector('.clash-console-row')

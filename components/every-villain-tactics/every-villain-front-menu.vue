@@ -91,6 +91,15 @@
         <button
           type="button"
           class="evf-item"
+          data-testid="front-lairs"
+          @click="store.openScreen('lairs')"
+        >
+          <span class="evf-item-label">Villain Lairs</span>
+          <small>48 rival strongholds · choose your opponent</small>
+        </button>
+        <button
+          type="button"
+          class="evf-item"
           data-testid="front-settings"
           @click="store.openScreen('settings')"
         >
@@ -142,7 +151,11 @@
       </header>
 
       <div
-        v-if="store.screen === 'story' || store.screen === 'oneshot'"
+        v-if="
+          store.screen === 'story' ||
+          store.screen === 'oneshot' ||
+          store.screen === 'lairs'
+        "
         class="evf-body kr-scroll evf-setup"
       >
         <p class="evf-lede">
@@ -264,348 +277,413 @@
             </span>
           </button>
         </div>
-        <p class="evf-foil-note" data-testid="front-foil-note">
-          First Bell foil: {{ foilAlias }} · supporting cast joins
-          automatically.
-        </p>
-        <div
-          v-if="pickedLead === 'accident-fire'"
-          class="evf-origin-battle"
-          data-testid="front-origin-battle"
-        >
-          <h3 class="evf-label">YOUR POWER ORIGIN / THE LAST ORDER</h3>
-          <div class="evf-stages">
-            <button
-              type="button"
-              class="evf-stage"
-              data-testid="front-origin-last-order"
-              @click="store.startOneShot('last-order', pickedLead, pickedView)"
-            >
-              <img
-                v-if="art('districts/neon-arcade')"
-                :src="art('districts/neon-arcade')!"
-                alt=""
-                loading="lazy"
-              />
-              <span class="evf-stage-text">
-                <small class="evf-kicker">BACKDRAFT / ORIGIN BATTLE</small>
-                <strong>The Last Order</strong>
-                <span>
-                  Vent a burning kitchen with your signature power, then rescue
-                  the cook. Your evidence or rescue choice follows you home.
+        <template v-if="store.screen !== 'lairs'">
+          <p class="evf-foil-note" data-testid="front-foil-note">
+            First Bell foil: {{ foilAlias }} · supporting cast joins
+            automatically.
+          </p>
+          <div
+            v-if="pickedLead === 'accident-fire'"
+            class="evf-origin-battle"
+            data-testid="front-origin-battle"
+          >
+            <h3 class="evf-label">YOUR POWER ORIGIN / THE LAST ORDER</h3>
+            <div class="evf-stages">
+              <button
+                type="button"
+                class="evf-stage"
+                data-testid="front-origin-last-order"
+                @click="
+                  store.startOneShot('last-order', pickedLead, pickedView)
+                "
+              >
+                <img
+                  v-if="art('districts/neon-arcade')"
+                  :src="art('districts/neon-arcade')!"
+                  alt=""
+                  loading="lazy"
+                />
+                <span class="evf-stage-text">
+                  <small class="evf-kicker">BACKDRAFT / ORIGIN BATTLE</small>
+                  <strong>The Last Order</strong>
+                  <span>
+                    Vent a burning kitchen with your signature power, then
+                    rescue the cook. Your evidence or rescue choice follows you
+                    home.
+                  </span>
                 </span>
-              </span>
-            </button>
+              </button>
+            </div>
           </div>
-        </div>
-        <div
-          v-if="pickedLead === 'accident-air'"
-          class="evf-origin-battle"
-          data-testid="front-skyline-origin-battle"
-        >
-          <h3 class="evf-label">
-            YOUR POWER ORIGIN / FERRIS WHEEL WITHOUT AIR
-          </h3>
-          <div class="evf-stages">
-            <button
-              type="button"
-              class="evf-stage"
-              data-testid="front-origin-ferris-wheel"
-              @click="
-                store.startOneShot('ferris-wheel', pickedLead, pickedView)
-              "
-            >
-              <img
-                v-if="art('districts/waterfront-market')"
-                :src="art('districts/waterfront-market')!"
-                alt=""
-                loading="lazy"
-              />
-              <span class="evf-stage-text">
-                <small class="evf-kicker">SKYLINE / ORIGIN BATTLE</small>
-                <strong>Ferris Wheel Without Air</strong>
-                <span>
-                  Anchor Updraft Catch to the wind gauge and evacuate both
-                  gondolas. Your rescue priority changes the ending.
+          <div
+            v-if="pickedLead === 'accident-air'"
+            class="evf-origin-battle"
+            data-testid="front-skyline-origin-battle"
+          >
+            <h3 class="evf-label">
+              YOUR POWER ORIGIN / FERRIS WHEEL WITHOUT AIR
+            </h3>
+            <div class="evf-stages">
+              <button
+                type="button"
+                class="evf-stage"
+                data-testid="front-origin-ferris-wheel"
+                @click="
+                  store.startOneShot('ferris-wheel', pickedLead, pickedView)
+                "
+              >
+                <img
+                  v-if="art('districts/waterfront-market')"
+                  :src="art('districts/waterfront-market')!"
+                  alt=""
+                  loading="lazy"
+                />
+                <span class="evf-stage-text">
+                  <small class="evf-kicker">SKYLINE / ORIGIN BATTLE</small>
+                  <strong>Ferris Wheel Without Air</strong>
+                  <span>
+                    Anchor Updraft Catch to the wind gauge and evacuate both
+                    gondolas. Your rescue priority changes the ending.
+                  </span>
                 </span>
-              </span>
-            </button>
+              </button>
+            </div>
           </div>
-        </div>
-        <div
-          v-if="pickedLead === 'accident-earth'"
-          class="evf-origin-battle"
-          data-testid="front-cornerstone-origin-battle"
-        >
-          <h3 class="evf-label">YOUR POWER ORIGIN / THE STREET THAT SANK</h3>
-          <div class="evf-stages">
-            <button
-              type="button"
-              class="evf-stage"
-              data-testid="front-origin-sunken-street"
-              @click="
-                store.startOneShot('sunken-street', pickedLead, pickedView)
-              "
-            >
-              <img
-                v-if="art('incidents/skybridge')"
-                :src="art('incidents/skybridge')!"
-                alt=""
-                loading="lazy"
-              />
-              <span class="evf-stage-text">
-                <small class="evf-kicker">CORNERSTONE / ORIGIN BATTLE</small>
-                <strong>The Street That Sank</strong>
-                <span>
-                  Brace the fractured street with your signature earth surge,
-                  then save two passengers from a sinking school bus.
+          <div
+            v-if="pickedLead === 'accident-earth'"
+            class="evf-origin-battle"
+            data-testid="front-cornerstone-origin-battle"
+          >
+            <h3 class="evf-label">YOUR POWER ORIGIN / THE STREET THAT SANK</h3>
+            <div class="evf-stages">
+              <button
+                type="button"
+                class="evf-stage"
+                data-testid="front-origin-sunken-street"
+                @click="
+                  store.startOneShot('sunken-street', pickedLead, pickedView)
+                "
+              >
+                <img
+                  v-if="art('incidents/skybridge')"
+                  :src="art('incidents/skybridge')!"
+                  alt=""
+                  loading="lazy"
+                />
+                <span class="evf-stage-text">
+                  <small class="evf-kicker">CORNERSTONE / ORIGIN BATTLE</small>
+                  <strong>The Street That Sank</strong>
+                  <span>
+                    Brace the fractured street with your signature earth surge,
+                    then save two passengers from a sinking school bus.
+                  </span>
                 </span>
-              </span>
-            </button>
+              </button>
+            </div>
           </div>
-        </div>
-        <div
-          v-if="pickedLead === 'accident-birthright'"
-          class="evf-origin-battle"
-          data-testid="front-valcourt-origin-battle"
-        >
-          <h3 class="evf-label">YOUR POWER ORIGIN / THE UNLICENSED RESCUE</h3>
-          <div class="evf-stages">
-            <button
-              type="button"
-              class="evf-stage"
-              data-testid="front-origin-unlicensed-rescue"
-              @click="
-                store.startOneShot('unlicensed-rescue', pickedLead, pickedView)
-              "
-            >
-              <img
-                v-if="art('districts/student-commons')"
-                :src="art('districts/student-commons')!"
-                alt=""
-                loading="lazy"
-              />
-              <span class="evf-stage-text">
-                <small class="evf-kicker"
-                  >CAPTAIN VALCOURT / ORIGIN BATTLE</small
+          <div
+            v-if="pickedLead === 'accident-birthright'"
+            class="evf-origin-battle"
+            data-testid="front-valcourt-origin-battle"
+          >
+            <h3 class="evf-label">YOUR POWER ORIGIN / THE UNLICENSED RESCUE</h3>
+            <div class="evf-stages">
+              <button
+                type="button"
+                class="evf-stage"
+                data-testid="front-origin-unlicensed-rescue"
+                @click="
+                  store.startOneShot(
+                    'unlicensed-rescue',
+                    pickedLead,
+                    pickedView,
+                  )
+                "
+              >
+                <img
+                  v-if="art('districts/student-commons')"
+                  :src="art('districts/student-commons')!"
+                  alt=""
+                  loading="lazy"
+                />
+                <span class="evf-stage-text">
+                  <small class="evf-kicker"
+                    >CAPTAIN VALCOURT / ORIGIN BATTLE</small
+                  >
+                  <strong>The Unlicensed Rescue</strong>
+                  <span>
+                    Shield an ally on the west side of the private security
+                    gate, then evacuate both groups from the darkened library.
+                  </span>
+                </span>
+              </button>
+            </div>
+          </div>
+          <div
+            v-if="pickedLead === 'accident-social'"
+            class="evf-origin-battle"
+            data-testid="front-chorus-origin-battle"
+          >
+            <h3 class="evf-label">YOUR POWER ORIGIN / THE SONG THAT STOPPED</h3>
+            <div class="evf-stages">
+              <button
+                type="button"
+                class="evf-stage"
+                data-testid="front-origin-song-that-stopped"
+                @click="
+                  store.startOneShot(
+                    'song-that-stopped',
+                    pickedLead,
+                    pickedView,
+                  )
+                "
+              >
+                <img
+                  v-if="art('districts/media-spire')"
+                  :src="art('districts/media-spire')!"
+                  alt=""
+                  loading="lazy"
+                />
+                <span class="evf-stage-text">
+                  <small class="evf-kicker">CHORUS / ORIGIN BATTLE</small>
+                  <strong>The Song That Stopped</strong>
+                  <span>
+                    Reach the radio booth and sing a counter-melody before
+                    leading two trapped groups through the crowd.
+                  </span>
+                </span>
+              </button>
+            </div>
+          </div>
+          <div
+            v-if="pickedLead === 'accident-water'"
+            class="evf-origin-battle"
+            data-testid="front-tidewarden-origin-battle"
+          >
+            <h3 class="evf-label">YOUR POWER ORIGIN / HYDRANT BLUE</h3>
+            <div class="evf-stages">
+              <button
+                type="button"
+                class="evf-stage"
+                data-testid="front-origin-hydrant-blue"
+                @click="
+                  store.startOneShot('hydrant-blue', pickedLead, pickedView)
+                "
+              >
+                <img
+                  v-if="art('districts/industrial-foundry')"
+                  :src="art('districts/industrial-foundry')!"
+                  alt=""
+                  loading="lazy"
+                />
+                <span class="evf-stage-text">
+                  <small class="evf-kicker">TIDEWARDEN / ORIGIN BATTLE</small>
+                  <strong>Hydrant Blue</strong>
+                  <span>
+                    Restore the dry water main and evacuate two trapped crews.
+                  </span>
+                </span>
+              </button>
+            </div>
+          </div>
+          <div
+            v-if="pickedLead === 'accident-discipline'"
+            class="evf-origin-battle"
+            data-testid="front-origin-clocktower-collapse-section"
+          >
+            <h3 class="evf-label">
+              YOUR POWER ORIGIN / THE CLOCKTOWER COLLAPSE
+            </h3>
+            <div class="evf-stages">
+              <button
+                type="button"
+                class="evf-stage"
+                data-testid="front-origin-clocktower-collapse"
+                @click="
+                  store.startOneShot(
+                    'clocktower-collapse',
+                    pickedLead,
+                    pickedView,
+                  )
+                "
+              >
+                <img
+                  v-if="art('districts/student-commons')"
+                  :src="art('districts/student-commons')!"
+                  alt=""
+                  loading="lazy"
+                />
+                <span class="evf-stage-text">
+                  <small class="evf-kicker"
+                    >THE SECOND HAND / ORIGIN BATTLE</small
+                  >
+                  <strong>The Clocktower Collapse</strong>
+                  <span
+                    >Reach the escapement at column 5, row 4 on an even round.
+                    Catch the lift with your signature, then evacuate the
+                    technician.</span
+                  >
+                </span>
+              </button>
+            </div>
+          </div>
+          <div
+            v-if="pickedLead === 'accident-genius'"
+            class="evf-origin-battle"
+            data-testid="front-origin-equation-that-escaped-section"
+          >
+            <h3 class="evf-label">
+              YOUR POWER ORIGIN / THE EQUATION THAT ESCAPED
+            </h3>
+            <div class="evf-stages">
+              <button
+                type="button"
+                class="evf-stage"
+                data-testid="front-origin-equation-that-escaped"
+                @click="
+                  store.startOneShot(
+                    'equation-that-escaped',
+                    pickedLead,
+                    pickedView,
+                  )
+                "
+              >
+                <img
+                  v-if="art('districts/engineering-workshop')"
+                  :src="art('districts/engineering-workshop')!"
+                  alt=""
+                  loading="lazy"
+                />
+                <span class="evf-stage-text">
+                  <small class="evf-kicker">EUREKA / ORIGIN BATTLE</small>
+                  <strong>The Equation That Escaped</strong>
+                  <span
+                    >Get a clear line of sight within four tiles of the faulty
+                    drone at column 6, row 3. Rewrite its proof with your
+                    signature, then evacuate both witnesses.</span
+                  >
+                </span>
+              </button>
+            </div>
+          </div>
+          <div
+            v-if="pickedLead === 'magic-fire'"
+            class="evf-origin-battle"
+            data-testid="front-origin-candle-that-wouldnt-die-section"
+          >
+            <h3 class="evf-label">
+              YOUR POWER ORIGIN / THE CANDLE THAT WOULDN'T DIE
+            </h3>
+            <div class="evf-stages">
+              <button
+                type="button"
+                class="evf-stage"
+                data-testid="front-origin-candle-that-wouldnt-die"
+                @click="
+                  store.startOneShot(
+                    'candle-that-wouldnt-die',
+                    pickedLead,
+                    pickedView,
+                  )
+                "
+              >
+                <img
+                  v-if="art('districts/student-commons')"
+                  :src="art('districts/student-commons')!"
+                  alt=""
+                  loading="lazy"
+                />
+                <span class="evf-stage-text">
+                  <small class="evf-kicker">LANTERNWITCH / ORIGIN BATTLE</small>
+                  <strong>The Candle That Wouldn't Die</strong>
+                  <span>
+                    Bind the candle beside column 5, row 4 with both AP free.
+                    Rescue both mourners before the chapel collapses.
+                  </span>
+                </span>
+              </button>
+            </div>
+          </div>
+          <div
+            v-for="stage in additionalOriginStages"
+            :key="stage.id"
+            class="evf-origin-battle"
+            :data-testid="'front-origin-' + stage.id + '-section'"
+          >
+            <h3 class="evf-label">YOUR POWER ORIGIN / {{ stage.title }}</h3>
+            <div class="evf-stages">
+              <button
+                type="button"
+                class="evf-stage"
+                :data-testid="'front-origin-' + stage.id"
+                @click="store.startOneShot(stage.id, pickedLead, pickedView)"
+              >
+                <img
+                  v-if="oneShotArtwork(stage)"
+                  :src="oneShotArtwork(stage)!"
+                  alt=""
+                  loading="lazy"
+                />
+                <span v-else class="evf-art-fallback" aria-hidden="true"
+                  >✦</span
                 >
-                <strong>The Unlicensed Rescue</strong>
-                <span>
-                  Shield an ally on the west side of the private security gate,
-                  then evacuate both groups from the darkened library.
+                <span class="evf-stage-text">
+                  <small class="evf-kicker">{{ stage.tag }}</small>
+                  <strong>{{ stage.title }}</strong>
+                  <span>{{ stage.objective }}</span>
                 </span>
-              </span>
-            </button>
+              </button>
+            </div>
           </div>
-        </div>
-        <div
-          v-if="pickedLead === 'accident-social'"
-          class="evf-origin-battle"
-          data-testid="front-chorus-origin-battle"
-        >
-          <h3 class="evf-label">YOUR POWER ORIGIN / THE SONG THAT STOPPED</h3>
-          <div class="evf-stages">
+        </template>
+        <template v-if="store.screen === 'lairs'">
+          <h3 class="evf-label">04 / Choose a rival stronghold</h3>
+          <div
+            class="evf-segments"
+            role="radiogroup"
+            aria-label="Lair power family"
+            data-roving="horizontal"
+          >
             <button
+              v-for="option in POWER_ORIGINS"
+              :key="option.id"
               type="button"
-              class="evf-stage"
-              data-testid="front-origin-song-that-stopped"
-              @click="
-                store.startOneShot('song-that-stopped', pickedLead, pickedView)
-              "
+              role="radio"
+              :aria-checked="lairOrigin === option.id"
+              :data-testid="'front-lair-family-' + option.id"
+              @click="lairOrigin = option.id"
             >
-              <img
-                v-if="art('districts/media-spire')"
-                :src="art('districts/media-spire')!"
-                alt=""
-                loading="lazy"
-              />
-              <span class="evf-stage-text">
-                <small class="evf-kicker">CHORUS / ORIGIN BATTLE</small>
-                <strong>The Song That Stopped</strong>
-                <span>
-                  Reach the radio booth and sing a counter-melody before leading
-                  two trapped groups through the crowd.
-                </span>
-              </span>
+              {{ option.name }}
             </button>
           </div>
-        </div>
-        <div
-          v-if="pickedLead === 'accident-water'"
-          class="evf-origin-battle"
-          data-testid="front-tidewarden-origin-battle"
-        >
-          <h3 class="evf-label">YOUR POWER ORIGIN / HYDRANT BLUE</h3>
           <div class="evf-stages">
             <button
+              v-for="stage in visibleLairs"
+              :key="stage.id"
               type="button"
               class="evf-stage"
-              data-testid="front-origin-hydrant-blue"
-              @click="
-                store.startOneShot('hydrant-blue', pickedLead, pickedView)
-              "
-            >
-              <img
-                v-if="art('districts/industrial-foundry')"
-                :src="art('districts/industrial-foundry')!"
-                alt=""
-                loading="lazy"
-              />
-              <span class="evf-stage-text">
-                <small class="evf-kicker">TIDEWARDEN / ORIGIN BATTLE</small>
-                <strong>Hydrant Blue</strong>
-                <span>
-                  Restore the dry water main and evacuate two trapped crews.
-                </span>
-              </span>
-            </button>
-          </div>
-        </div>
-        <div
-          v-if="pickedLead === 'accident-discipline'"
-          class="evf-origin-battle"
-          data-testid="front-origin-clocktower-collapse-section"
-        >
-          <h3 class="evf-label">YOUR POWER ORIGIN / THE CLOCKTOWER COLLAPSE</h3>
-          <div class="evf-stages">
-            <button
-              type="button"
-              class="evf-stage"
-              data-testid="front-origin-clocktower-collapse"
-              @click="
-                store.startOneShot(
-                  'clocktower-collapse',
-                  pickedLead,
-                  pickedView,
-                )
-              "
-            >
-              <img
-                v-if="art('districts/student-commons')"
-                :src="art('districts/student-commons')!"
-                alt=""
-                loading="lazy"
-              />
-              <span class="evf-stage-text">
-                <small class="evf-kicker"
-                  >THE SECOND HAND / ORIGIN BATTLE</small
-                >
-                <strong>The Clocktower Collapse</strong>
-                <span
-                  >Reach the escapement at column 5, row 4 on an even round.
-                  Catch the lift with your signature, then evacuate the
-                  technician.</span
-                >
-              </span>
-            </button>
-          </div>
-        </div>
-        <div
-          v-if="pickedLead === 'accident-genius'"
-          class="evf-origin-battle"
-          data-testid="front-origin-equation-that-escaped-section"
-        >
-          <h3 class="evf-label">
-            YOUR POWER ORIGIN / THE EQUATION THAT ESCAPED
-          </h3>
-          <div class="evf-stages">
-            <button
-              type="button"
-              class="evf-stage"
-              data-testid="front-origin-equation-that-escaped"
-              @click="
-                store.startOneShot(
-                  'equation-that-escaped',
-                  pickedLead,
-                  pickedView,
-                )
-              "
-            >
-              <img
-                v-if="art('districts/engineering-workshop')"
-                :src="art('districts/engineering-workshop')!"
-                alt=""
-                loading="lazy"
-              />
-              <span class="evf-stage-text">
-                <small class="evf-kicker">EUREKA / ORIGIN BATTLE</small>
-                <strong>The Equation That Escaped</strong>
-                <span
-                  >Get a clear line of sight within four tiles of the faulty
-                  drone at column 6, row 3. Rewrite its proof with your
-                  signature, then evacuate both witnesses.</span
-                >
-              </span>
-            </button>
-          </div>
-        </div>
-        <div
-          v-if="pickedLead === 'magic-fire'"
-          class="evf-origin-battle"
-          data-testid="front-origin-candle-that-wouldnt-die-section"
-        >
-          <h3 class="evf-label">
-            YOUR POWER ORIGIN / THE CANDLE THAT WOULDN'T DIE
-          </h3>
-          <div class="evf-stages">
-            <button
-              type="button"
-              class="evf-stage"
-              data-testid="front-origin-candle-that-wouldnt-die"
-              @click="
-                store.startOneShot(
-                  'candle-that-wouldnt-die',
-                  pickedLead,
-                  pickedView,
-                )
-              "
-            >
-              <img
-                v-if="art('districts/student-commons')"
-                :src="art('districts/student-commons')!"
-                alt=""
-                loading="lazy"
-              />
-              <span class="evf-stage-text">
-                <small class="evf-kicker">LANTERNWITCH / ORIGIN BATTLE</small>
-                <strong>The Candle That Wouldn't Die</strong>
-                <span>
-                  Bind the candle beside column 5, row 4 with both AP free.
-                  Rescue both mourners before the chapel collapses.
-                </span>
-              </span>
-            </button>
-          </div>
-        </div>
-        <div
-          v-for="stage in additionalOriginStages"
-          :key="stage.id"
-          class="evf-origin-battle"
-          :data-testid="'front-origin-' + stage.id + '-section'"
-        >
-          <h3 class="evf-label">YOUR POWER ORIGIN / {{ stage.title }}</h3>
-          <div class="evf-stages">
-            <button
-              type="button"
-              class="evf-stage"
-              :data-testid="'front-origin-' + stage.id"
+              :data-testid="'front-' + stage.id"
               @click="store.startOneShot(stage.id, pickedLead, pickedView)"
             >
               <img
-                v-if="oneShotArtwork(stage)"
-                :src="oneShotArtwork(stage)!"
+                v-if="lairArtwork(stage)"
+                :src="lairArtwork(stage)!"
                 alt=""
                 loading="lazy"
               />
               <span v-else class="evf-art-fallback" aria-hidden="true">✦</span>
               <span class="evf-stage-text">
-                <small class="evf-kicker">{{ stage.tag }}</small>
+                <small class="evf-kicker">{{ stage.ownerAlias }}</small>
                 <strong>{{ stage.title }}</strong>
                 <span>{{ stage.objective }}</span>
               </span>
             </button>
           </div>
-        </div>
+          <p class="evf-lede">
+            Internal encounter preview. Canonical enemy rosters and final arena
+            artwork are still being integrated.
+          </p>
+        </template>
         <template v-if="store.screen === 'oneshot'">
           <h3 class="evf-label">04 / Pick a battlefield</h3>
           <div class="evf-stages">
@@ -921,6 +999,7 @@ import {
   PLAYABLE_PERSPECTIVES,
   canStartOneShot,
   oneShotStages,
+  lairStages,
 } from '~/utils/everyVillainTactics/frontMenu'
 import {
   PERSPECTIVES,
@@ -1000,6 +1079,24 @@ const oneShots = computed(() =>
     canStartOneShot(stage.id, pickedLead.value),
   ),
 )
+const lairOrigin = ref<PowerOriginId>('accident')
+const visibleLairs = computed(() => lairStages(lairOrigin.value))
+watch(
+  [visibleLairs, () => store.screen, () => viewer.token],
+  ([stages, screen]) => {
+    if (screen !== 'lairs') return
+    for (const stage of stages)
+      void paintedArt.ensure(paintedMapArtId(stage.id))
+  },
+  { immediate: true },
+)
+function lairArtwork(stage: { id: string; owner: string }): string | null {
+  const id = paintedMapArtId(stage.id)
+  return (
+    (id ? paintedArt.images[id]?.src : null) ??
+    identityArtwork(stage.owner, 'villain')
+  )
+}
 const additionalOriginStages = computed(() =>
   oneShots.value.filter((stage) =>
     [
@@ -1064,6 +1161,7 @@ const BACKDROPS: Record<string, string> = {
   title: 'front/splash-v2',
   story: 'encounters/the-fire-drill-that-wasnt',
   oneshot: 'districts/waterfront-market',
+  lairs: 'districts/industrial-foundry',
   settings: 'districts/engineering-workshop',
   scrapbook: 'front/splash',
 }
@@ -1125,6 +1223,7 @@ const panelKicker = computed(
     ({
       story: 'NEW STORY · MISSION 01 OF 06',
       oneshot: 'ONE-SHOT BATTLES',
+      lairs: 'VILLAIN LAIRS · STRONGHOLDS',
       settings: 'CONSOLE SETTINGS',
       scrapbook: 'SCRAPBOOK · MOMENTS FROM YOUR SAVES',
     })[store.screen as 'story'] ?? '',
@@ -1134,6 +1233,7 @@ const panelTitle = computed(
     ({
       story: 'First Bell',
       oneshot: 'Choose a battle',
+      lairs: 'Choose a rival lair',
       settings: 'Settings',
       scrapbook: 'Scrapbook',
     })[store.screen as 'story'] ?? '',

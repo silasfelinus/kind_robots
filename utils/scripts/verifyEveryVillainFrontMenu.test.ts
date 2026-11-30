@@ -48,6 +48,7 @@ import {
   mergeScrapbook,
   momentsFromSave,
   oneShotStages,
+  lairStages,
   sanitizeScrapbook,
   sanitizeSettings,
   scrapbookPages,
@@ -1477,7 +1478,26 @@ assert.ok(
     'utf8',
   ).includes('front-origin-song-that-stopped'),
 )
+const allLairChoices = POWER_ORIGINS.flatMap((origin) => {
+  const choices = lairStages(origin.id)
+  assert.equal(choices.length, 8)
+  for (const stage of choices) {
+    assert.equal(stage.id, 'lair-' + stage.owner)
+    assert.equal(
+      stage.ownerAlias,
+      IDENTITY_ARCS.find((arc) => arc.signature === stage.owner)?.villain.alias,
+    )
+    assert.deepEqual(stageProblems(stage), [], stage.id)
+    assert.ok(paintedMapArtId(stage.id))
+    assert.equal(canStartOneShot(stage.id, 'accident-fire'), true)
+    assert.equal(canStartOneShot(stage.id, 'psychic-social'), true)
+  }
+  return choices
+})
+assert.equal(new Set(allLairChoices.map((stage) => stage.id)).size, 48)
+assert.deepEqual(lairStages('unknown'), [])
 const oneShots = oneShotStages()
+assert.ok(!oneShots.some((stage) => stage.id.startsWith('lair-')))
 assert.equal(oneShots.length, ONE_SHOT_MENU.length)
 assert.equal(oneShots[0]!.id, 'picnic-plaza')
 assert.equal(

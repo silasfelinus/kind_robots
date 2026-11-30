@@ -9,6 +9,8 @@ import assert from 'node:assert/strict'
 import { HERO_TALL, PlumberRun } from '../arcade/games/savePlumberPreview'
 import {
   CAMPAIGN,
+  enclosedPipeRooms,
+  parseStage,
   SOLID_CRATE,
   SOLID_SLUICE,
   STAGE_GLYPHS,
@@ -430,6 +432,66 @@ for (const mounted of [false, true]) {
   assert.equal(run.activePipeRoom, undefined, 'she leaves the lock safely')
   assert.equal(run.deaths, 0)
   assert.equal(run.hearts, 3)
+}
+
+{
+  const rootcellar = CAMPAIGN.find((stage) => stage.code === '3-2')!
+  const stage = parseStage(rootcellar)
+  const rooms = enclosedPipeRooms(stage)
+  assert.equal(stage.doors.length, 6, 'three paired root tunnels')
+  assert.equal(rooms.length, 3)
+  assert.deepEqual(
+    stage.doors.map((door) => [door.col, door.row]),
+    [
+      [9, 21],
+      [65, 8],
+      [12, 21],
+      [94, 5],
+      [15, 21],
+      [122, 12],
+    ],
+  )
+
+  const run = labRun(rootcellar)
+  const tokens = run.tokens
+  walkTo(run, 12)
+  frame(run, [], ['down'])
+  assert.deepEqual(run.activePipeRoom, rooms[1])
+  walkTo(run, 114)
+  assert.equal(run.tokens, tokens + 3, 'the low root arches are passable')
+  walkTo(run, 94)
+  frame(run, [], ['down'])
+  assert.equal(run.activePipeRoom, undefined)
+  walkTo(run, 15)
+  frame(run, [], ['down'])
+  assert.deepEqual(run.activePipeRoom, rooms[2])
+
+  const jump = () => {
+    frame(run, ['a'], ['a'])
+    for (let tick = 0; tick < 90; tick++) frame(run, ['a'])
+    assert.ok(run.ground)
+  }
+  walkTo(run, 129)
+  jump()
+  assert.equal(run.hero.y + HERO_TALL, 10 * TILE)
+  assert.equal(run.tokens, tokens + 4)
+  walkTo(run, 131)
+  jump()
+  assert.equal(run.hero.y + HERO_TALL, 8 * TILE)
+  walkTo(run, 138)
+  assert.equal(run.tokens, tokens + 6, 'both upper roots reward exploration')
+  walkTo(run, 122)
+  frame(run, [], ['down'])
+  assert.equal(run.activePipeRoom, undefined)
+  assert.equal(run.deaths, 0)
+
+  walkTo(run, 12)
+  frame(run, [], ['down'])
+  walkTo(run, 114)
+  assert.equal(run.tokens, tokens + 6, 'revisits do not duplicate pickups')
+  walkTo(run, 94)
+  frame(run, [], ['down'])
+  assert.equal(run.activePipeRoom, undefined)
 }
 
 console.log(

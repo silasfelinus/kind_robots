@@ -201,7 +201,9 @@ export function personFor(unit: Unit) {
 export const aliasFor = (unit: Unit) =>
   unit.lieutenantName ??
   unit.henchmanName ??
-  (unit.lairMastermind ? personFor(unit).villain.alias : personFor(unit).hero.alias)
+  (unit.lairMastermind
+    ? personFor(unit).villain.alias
+    : personFor(unit).hero.alias)
 /** How each one-hit henchman tier reads on its card and how to beat it.
  * Named lieutenants are the exception to one-hit and never use these. */
 export const HENCHMAN_TELLS: Record<
@@ -601,7 +603,8 @@ function fieldLairRoster(state: TrainingState, signature: SignaturePowerId) {
       ...(type === 'jingle' ? { jingleMutedUntil: 0 } : {}),
     }
   })
-  state.log = owner.villain.alias + ' defends the lair with ' + species.name + '.'
+  state.log =
+    owner.villain.alias + ' defends the lair with ' + species.name + '.'
   state.events = [species.captain + ': ' + species.story]
 }
 

@@ -1,6 +1,6 @@
 import { IDENTITY_ARCS } from '../cometAcademy/identityArcs'
 import { henchmanForVillain } from '../cometAcademy/villainHenchmen'
-import { importStage } from '../everyVillainTactics/stageShare'
+import { importStage, exportStage } from '../everyVillainTactics/stageShare'
 import { createStory } from '../everyVillainTactics/firstBellStory'
 import { createSave, loadSave } from '../everyVillainTactics/saves'
 import assert from 'node:assert/strict'
@@ -11,7 +11,6 @@ import {
   parsePrivateDraftLibrary,
   PRIVATE_DRAFT_SLUG,
 } from '../everyVillainTactics/privateDrafts'
-import { exportStage } from '../everyVillainTactics/stageShare'
 import {
   ACCIDENT_LAIR_PRESETS,
   STAGE_PRESETS,

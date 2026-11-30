@@ -114,6 +114,7 @@ import {
 } from './expandedNightCases'
 import { expandedPowerCallback } from './expandedPowerCallbacks'
 import { returnVisitFor } from './returnVisits'
+import { lateLocationFor } from './lateLocations'
 import { realNightCase } from './nightCases'
 import { nightCaseMorning } from './earlyNightMornings'
 import {
@@ -850,7 +851,10 @@ export function encounterFor(run: AcademyRun) {
           : undefined)
       if (base && run.flowVersion === 3) {
         const previous = run.visitedDays?.[site.id]
-        const revisit = previous ? returnVisitFor(site.id) : undefined
+        const revisit = previous
+          ? (lateLocationFor(site.id, run.day, previous)?.card ??
+            returnVisitFor(site.id))
+          : undefined
         const card = revisit ?? base
         return {
           ...card,

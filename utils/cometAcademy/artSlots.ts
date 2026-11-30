@@ -6,7 +6,8 @@ import { campaignVillain } from './campaign'
 import { districtEncounterFor } from './districtEncounters'
 import { CITY_SITES, type SiteId } from './cityMap'
 import type { AcademyRun, DispatchReport } from './rules'
-import { ENCOUNTERS, incidentsFor } from './rules'
+import { ENCOUNTERS, encounterFor, incidentsFor } from './rules'
+import { lateLocationFor } from './lateLocations'
 
 // Every picture Capes & Tassels shows, by asset key under public/comet-city-academy.
 // The play page and the Playbook Studio adapter read the same keys, so a render
@@ -229,6 +230,18 @@ export function academyStageArt(
   if (run.phase === 'dispatch')
     return promArt(incidentArtKey(incidentsFor(run)[0]!.id))
   if (run.phase === 'campus' && run.selectedSite) {
+    const late =
+      run.flowVersion === 3
+        ? lateLocationFor(
+            run.selectedSite,
+            run.day,
+            run.visitedDays?.[run.selectedSite],
+          )
+        : undefined
+    if (late && encounterFor(run).title === late.card.title) {
+      const art = promArt(`late-returns/${run.selectedSite}`)
+      if (art) return art
+    }
     const revisit =
       run.flowVersion === 3 && run.visitedDays?.[run.selectedSite]
         ? promArt(returnVisitArtKey(run.selectedSite))

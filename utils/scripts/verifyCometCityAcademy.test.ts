@@ -49,6 +49,7 @@ import {
 } from '../cometAcademy/artSlots'
 import { LATE_INCIDENTS } from '../cometAcademy/lateIncidents'
 import { RETURN_VISITS } from '../cometAcademy/returnVisits'
+import { LATE_LOCATIONS, lateLocationFor } from '../cometAcademy/lateLocations'
 import {
   CITY_SITES,
   projectCitySites,
@@ -3452,6 +3453,55 @@ assert.equal(Object.keys(RETURN_VISITS).length, CITY_SITES.length)
     assert.deepEqual(restoreAcademy(JSON.parse(JSON.stringify(helped))), helped)
   }
   assert.equal(titles.size, CITY_SITES.length)
+}
+
+// The final story band adds twelve distinct return cards without changing saves.
+{
+  const titles = new Set<string>()
+  const optionIds = new Set<string>()
+  assert.equal(Object.keys(LATE_LOCATIONS).length, 12)
+  for (const site of CITY_SITES) {
+    const first =
+      districtEncounterFor(site.id) ?? ENCOUNTERS[site.encounterIndex!]!
+    titles.add(first.title)
+    titles.add(RETURN_VISITS[site.id].title)
+    const late = LATE_LOCATIONS[site.id]
+    if (!late) continue
+    titles.add(late.card.title)
+    assert.equal(lateLocationFor(site.id, 20, 13), undefined)
+    assert.equal(lateLocationFor(site.id, 25, undefined), undefined)
+    assert.equal(lateLocationFor(site.id, 25, 19), undefined)
+    assert.equal(lateLocationFor(site.id, 25, 18), late)
+    assert.ok(PROM_ART_PROMPTS[`late-returns/${site.id}`])
+    const base = startFullAcademy('kinetic', 7)
+    const prior = visitCitySite(
+      { ...base, day: 14, phase: 'map', visitedDays: { [site.id]: 7 } },
+      site.id,
+    )
+    assert.equal(encounterFor(prior).title, RETURN_VISITS[site.id].title)
+    const fresh = visitCitySite({ ...base, day: 25, phase: 'map' }, site.id)
+    assert.equal(encounterFor(fresh).title, first.title)
+    const back = visitCitySite(
+      { ...base, day: 25, phase: 'map', visitedDays: { [site.id]: 18 } },
+      site.id,
+    )
+    assert.equal(encounterFor(back).title, late.card.title)
+    const [good, bad] = late.card.options
+    for (const option of late.card.options) {
+      assert.ok(!optionIds.has(option.id))
+      optionIds.add(option.id)
+      assert.ok(option.text.length > 90)
+    }
+    const helped = chooseEncounter(back, good!.id)
+    const used = chooseEncounter(back, bad!.id)
+    assert.equal(helped.phase, 'dispatch')
+    assert.ok(helped.influence > used.influence)
+    assert.equal(helped.visitedDays?.[site.id], 25)
+    assert.ok(helped.log.at(-1)!.includes(late.card.title))
+    assert.deepEqual(restoreAcademy(JSON.parse(JSON.stringify(helped))), helped)
+  }
+  assert.equal(titles.size, 60)
+  assert.equal(optionIds.size, 24)
 }
 
 // t-013: every classmate is reachable in week one, injured friends can be

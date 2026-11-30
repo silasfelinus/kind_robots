@@ -1,3 +1,4 @@
+import { MUTANT_LAIR_PRESETS } from './mutantLairs'
 import { TECH_LAIR_PRESETS } from './techLairs'
 import { MAGIC_LAIR_PRESETS } from './magicLairs'
 import { campaignStagesFor } from '../cometAcademy/identityCampaignStages'
@@ -3552,6 +3553,7 @@ export const STAGE_PRESETS: StageDraft[] = [
   ...ACCIDENT_LAIR_PRESETS,
   ...MAGIC_LAIR_PRESETS,
   ...TECH_LAIR_PRESETS,
+  ...MUTANT_LAIR_PRESETS,
 ]
 
 function defaultCrew(stage: StageDraft): WaveCrew {

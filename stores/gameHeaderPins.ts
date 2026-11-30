@@ -1,10 +1,27 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
+import type { ResolvedTab } from '@/stores/helpers/channelContent'
 
 const storageKey = 'kr-game-header-pins-v1'
 
 function isGameRoute(route: string): boolean {
-  return /^\/play\/[a-z0-9-]+(?:\/[a-z0-9-]+)*$/.test(route)
+  return (
+    /^\/play\/[a-z0-9-]+(?:\/[a-z0-9-]+)*$/.test(route) ||
+    route === '/brainstorm' ||
+    route === '/button'
+  )
+}
+
+export function isGameShortcutTab(
+  tab: Pick<ResolvedTab, 'channelKey' | 'navigation' | 'route'>,
+): boolean {
+  return (
+    tab.navigation &&
+    isGameRoute(tab.route) &&
+    (tab.channelKey === 'arcade' ||
+      tab.route === '/brainstorm' ||
+      tab.route === '/button')
+  )
 }
 
 export const useGameHeaderPinsStore = defineStore('gameHeaderPins', () => {

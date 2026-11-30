@@ -6,7 +6,10 @@ import assert from 'node:assert/strict'
 import { mock } from 'node:test'
 import { createPinia, setActivePinia } from 'pinia'
 import { useSlimeCityStore } from '../../stores/slimeCity'
-import { useGameHeaderPinsStore } from '../../stores/gameHeaderPins'
+import {
+  isGameShortcutTab,
+  useGameHeaderPinsStore,
+} from '../../stores/gameHeaderPins'
 import { flagSquare, replayMatch, RUSH_TICK_MS } from '../slimeCity/prototypes'
 // Slime City achievements are fired by this store (conductor slime-city t-060).
 import './verifySlimeCityAchievements.test'
@@ -43,6 +46,32 @@ const reloadedPins = useGameHeaderPinsStore(createPinia())
 reloadedPins.hydrate()
 assert.equal(reloadedPins.isPinned('/play/slime-city', true), false)
 assert.equal(reloadedPins.isPinned('/play/chessweeper'), true)
+reloadedPins.setPinned('/brainstorm', true)
+assert.equal(reloadedPins.isPinned('/brainstorm'), true)
+assert.equal(
+  isGameShortcutTab({
+    route: '/button',
+    channelKey: 'projects',
+    navigation: true,
+  }),
+  true,
+)
+assert.equal(
+  isGameShortcutTab({
+    route: '/play/slime-city-pvp',
+    channelKey: 'arcade',
+    navigation: false,
+  }),
+  false,
+)
+assert.equal(
+  isGameShortcutTab({
+    route: '/play/video-generator',
+    channelKey: 'projects',
+    navigation: true,
+  }),
+  false,
+)
 reloadedPins.setPinned('/admin/slime-city', true)
 assert.equal(reloadedPins.isPinned('/admin/slime-city'), false)
 

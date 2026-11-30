@@ -185,7 +185,10 @@ import type { ResolvedTab } from '@/stores/helpers/channelContent'
 import { useArtJobStore } from '@/stores/artJobStore'
 import { useChannelContentStore } from '@/stores/channelContentStore'
 import { useNavStore } from '@/stores/navStore'
-import { useGameHeaderPinsStore } from '@/stores/gameHeaderPins'
+import {
+  isGameShortcutTab,
+  useGameHeaderPinsStore,
+} from '@/stores/gameHeaderPins'
 import { usePageStore } from '@/stores/pageStore'
 import { tutorialPageKey, useTutorialStore } from '@/stores/tutorialStore'
 import { useUserStore } from '@/stores/userStore'
@@ -286,7 +289,7 @@ const gameShortcuts = computed(() => {
   const tabs = new Map<string, ResolvedTab>()
   for (const channel of channelContentStore.visibleChannels) {
     for (const tab of channel.tabs) {
-      if (tab.navigation && tab.route.startsWith('/play/')) {
+      if (isGameShortcutTab(tab)) {
         tabs.set(tab.route, tab)
       }
     }

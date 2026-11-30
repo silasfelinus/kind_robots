@@ -439,6 +439,33 @@ assert.match(
   /<SlimeCityQuickSettings v-if="slimeCityVsPage" header\s*\/>/,
 )
 assert.match(workspaceHeaderSource, /channelContentStore\.visibleChannels/)
+assert.match(workspaceHeaderSource, /isGameShortcutTab\(tab\)/)
+const gameHeaderPinSource = readFileSync(
+  'components/navigation/game-header-pin.vue',
+  'utf8',
+)
+assert.match(gameHeaderPinSource, /props\.gameRoute \?\? route\.path/)
+assert.match(gameHeaderPinSource, /channels\.visibleChannels/)
+assert.match(gameHeaderPinSource, /isGameShortcutTab\(tab\)/)
+for (const settingsPath of [
+  'components/navigation/account-hub.vue',
+  'components/playbook-kit/playbook-kit-settings.vue',
+  'components/arcade/arcade-cabinet.vue',
+  'components/cthulhuquarium/cthulhuquarium-settings.vue',
+  'components/crystal-street/crystal-street-settings.vue',
+  'components/shifting-desks/shifting-desks-settings.vue',
+  'components/ruler-hooked/ruler-hooked-display-settings.vue',
+  'components/ecotone-board.vue',
+  'components/pages/memory-dungeon-overworld.vue',
+  'components/EmperorFortressPreferences.vue',
+  'pages/admin/hybridizer.vue',
+  'pages/play/save-the-plumber.vue',
+  'components/shifting-lands-journey-board.vue',
+  'components/zuzu-gamebook/zuzu-gamebook-front.vue',
+  'components/play/cometAcademy/AcademyConsoleScreens.vue',
+]) {
+  assert.match(readFileSync(settingsPath, 'utf8'), /<GameHeaderPin\b/)
+}
 assert.match(workspaceHeaderSource, /gamePins\.isPinned\(tab\.route, automatic\)/)
 assert.match(workspaceHeaderSource, /slime && turns > 0 \? '\/play\/slime-city\?vs=1'/)
 assert.match(workspaceHeaderSource, /v-for="game in gameShortcuts"/)

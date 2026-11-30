@@ -89,6 +89,7 @@ export type Unit = Fighter & {
   drytapTarget?: Cell | null
   drytapSlick?: Cell | null
   cinderTarget?: Cell | null
+  magicCrewTarget?: Cell | null
   hushTarget?: Cell | null
   burrowTarget?: Cell | null
   /** Clock-face exit a teleporting ronin will phase into next turn. */
@@ -257,7 +258,36 @@ export const HENCHMAN_TELLS: Record<
   },
 }
 /** The one-hit tier a unit belongs to, or null for heroes and lieutenants. */
+export function magicCrewKind(unit: Unit) {
+  if (
+    unit.team !== 'rival' ||
+    unit.maxHp !== 1 ||
+    !unit.henchmanName ||
+    unit.lieutenantName ||
+    unit.henchmanType
+  )
+    return null
+  return unit.identity === 'magic-fire' || unit.identity === 'magic-air'
+    ? unit.identity
+    : null
+}
+
 export function henchmanTell(unit: Unit) {
+  const magic = magicCrewKind(unit)
+  if (magic === 'magic-fire')
+    return {
+      type: magic,
+      crest: '✹',
+      label: 'WICKLING',
+      tell: 'Marks a three-tile candle chain. Next rival turn it burns heroes on the chain. Move away, douse any link with water, or disarm the candle goblin.',
+    }
+  if (magic === 'magic-air')
+    return {
+      type: magic,
+      crest: '☁',
+      label: 'MARGINALIA NIMBUS',
+      tell: 'Marks an ink cloud around a hero. Next rival turn exposed heroes in the cloud are suppressed. Move away, shelter in cover, or disarm the cloud librarian.',
+    }
   if (!unit.henchmanType || unit.lieutenantName || unit.maxHp !== 1) return null
   return { type: unit.henchmanType, ...HENCHMAN_TELLS[unit.henchmanType] }
 }
@@ -312,6 +342,7 @@ export function exposureAt(
       (u) =>
         u.team !== unit.team &&
         u.hp > 0 &&
+        !magicCrewKind(u) &&
         u.henchmanType !== 'windup' &&
         u.henchmanType !== 'cinder' &&
         u.henchmanType !== 'hush' &&
@@ -885,6 +916,7 @@ function ruleVictory(state: TrainingState, rules: StageRules): string | null {
 const CREW_TELEGRAPHS = [
   'burrowTarget',
   'cinderTarget',
+  'magicCrewTarget',
   'hushTarget',
   'errorTarget',
   'countdownMid',
@@ -2772,6 +2804,122 @@ export function jinglePlan(state: TrainingState, enemy: Unit): boolean {
   enemy.ap = 0
   return true
 }
+export function magicCrewCells(
+  state: TrainingState,
+  kind: NonNullable<ReturnType<typeof magicCrewKind>>,
+  center: Cell,
+): Cell[] {
+  const offsets =
+    kind === 'magic-fire'
+      ? [{ x: -1, y: 0 }, { x: 0, y: 0 }, { x: 1, y: 0 }]
+      : Array.from({ length: 9 }, (_, i) => ({
+          x: (i % 3) - 1,
+          y: Math.floor(i / 3) - 1,
+        }))
+  return offsets
+    .map((offset) => ({ x: center.x + offset.x, y: center.y + offset.y }))
+    .filter(
+      (point) =>
+        inside(state.map, point) &&
+        !tileAt(state.map, point).wall &&
+        lineOfSight(state.map, center, point),
+    )
+}
+
+export function magicCrewWarningAt(state: TrainingState, point: Cell) {
+  for (const enemy of state.units) {
+    const kind = magicCrewKind(enemy)
+    if (
+      enemy.hp > 0 &&
+      kind &&
+      enemy.magicCrewTarget &&
+      magicCrewCells(state, kind, enemy.magicCrewTarget).some(
+        (cell) => gridDistance(cell, point) === 0,
+      )
+    )
+      return kind === 'magic-fire' ? 'CANDLE' : 'INK'
+  }
+  return null
+}
+
+export function magicCrewPlan(state: TrainingState, enemy: Unit): boolean {
+  const kind = magicCrewKind(enemy)
+  if (!kind) return false
+  if (enemy.hp <= 0) return true
+  const targets = state.units.filter((unit) => unit.team === 'squad' && unit.hp > 0)
+  const center = enemy.magicCrewTarget
+  if (center) {
+    enemy.magicCrewTarget = null
+    const cells = magicCrewCells(state, kind, center)
+    const doused =
+      kind === 'magic-fire' &&
+      cells.some((cell) =>
+        state.rules?.hazards.some(
+          (hazard) => hazard.kind === 'water' && gridDistance(cell, hazard) === 0,
+        ),
+      )
+    const victims = targets.filter((unit) =>
+      cells.some((cell) => gridDistance(cell, unit) === 0),
+    )
+    if (doused) note(state, aliasFor(enemy) + ' loses the whole candle chain to water.')
+    else if (kind === 'magic-fire') {
+      for (const victim of victims) hurtUnit(state, victim, 1)
+      note(state, aliasFor(enemy) + ' ignites the candle chain.')
+    } else {
+      for (const victim of victims)
+        if (!tileAt(state.map, victim).cover && !victim.statuses.includes('suppressed'))
+          victim.statuses.push('suppressed')
+      note(state, aliasFor(enemy) + ' rains ink on the exposed squares.')
+    }
+    enemy.ap = 0
+    updateOutcome(state)
+    return true
+  }
+  const target = targets
+    .filter(
+      (unit) =>
+        gridDistance(enemy, unit) <= 4 &&
+        lineOfSight(state.map, enemy, unit) &&
+        !magicCrewWarningAt(state, unit),
+    )
+    .sort(
+      (a, b) =>
+        gridDistance(enemy, a) - gridDistance(enemy, b) ||
+        a.id.localeCompare(b.id),
+    )[0]
+  if (target) {
+    enemy.magicCrewTarget = { x: target.x, y: target.y }
+    note(
+      state,
+      aliasFor(enemy) +
+        (kind === 'magic-fire'
+          ? ' lights a candle chain. Leave the marked tiles or douse a link.'
+          : ' marks an ink cloud. Leave the marked tiles or find cover.'),
+    )
+  } else if (targets.length) {
+    const distance = (point: Cell) =>
+      Math.min(...targets.map((unit) => gridDistance(point, unit)))
+    const move = reachableCells(state.map, state.units, enemy)
+      .filter((point) => !rivalHazardAt(state, point))
+      .sort(
+        (a, b) =>
+          distance(a) - distance(b) ||
+          a.cost - b.cost ||
+          a.y - b.y ||
+          a.x - b.x,
+      )[0]
+    if (move && distance(move) < distance(enemy)) {
+      enemy.x = move.x
+      enemy.y = move.y
+      enemy.ap -= move.cost
+      enemy.moved = true
+      triggerReactions(state, enemy)
+    }
+  }
+  enemy.ap = 0
+  return true
+}
+
 function enemyPlan(state: TrainingState, enemy: Unit) {
   if (
     signatureLieutenantPlan(state, enemy) ||
@@ -2784,7 +2932,8 @@ function enemyPlan(state: TrainingState, enemy: Unit) {
     drytapPlan(state, enemy) ||
     countdownPlan(state, enemy) ||
     mistakePlan(state, enemy) ||
-    jinglePlan(state, enemy)
+    jinglePlan(state, enemy) ||
+    magicCrewPlan(state, enemy)
   )
     return
   if (retreatRival(state, enemy)) return

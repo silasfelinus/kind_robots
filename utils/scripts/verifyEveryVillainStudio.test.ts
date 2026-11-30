@@ -20,7 +20,11 @@ import {
   stageProblems,
 } from '../everyVillainTactics/studio'
 import {
+  applyCrewDefections,
   availableMove,
+  magicCrewKind,
+  magicCrewPlan,
+  magicCrewWarningAt,
   endTurn,
   fireSelected,
   moveSelected,
@@ -259,6 +263,55 @@ for (const stage of magicLairs) {
   )
   endTurn(battle)
   assert.ok(battle.turn >= 1)
+}
+for (const stage of magicLairs) {
+  const species = henchmanForVillain(stage.lairOwner!)
+  assert.ok(species.loyalty && species.defection, stage.id)
+  for (const perspective of ['hero', 'villain'] as const) {
+    const lead = 'accident-fire'
+    const battle = trainingState(41, stage, { lead })
+    const captain = battle.units.find((unit) => unit.henchmanName === species.captain)!
+    const member = battle.units.find((unit) => unit.henchmanName === species.name)!
+    captain.hp = 0
+    assert.deepEqual(applyCrewDefections(battle), [
+      species.captain + ': ' + species.loyalty,
+      species.name + ': ' + species.defection,
+    ])
+    assert.equal(member.hp, 0)
+    assert.equal(member.crewDefected, true)
+    assert.deepEqual(applyCrewDefections(battle), [])
+    const saved = createSave({
+      slot: 'auto',
+      perspective,
+      leadSignature: lead,
+      stage,
+      state: battle,
+      story: { ...createStory(), current: null },
+    })
+    assert.ok(loadSave(JSON.stringify(saved)).ok, stage.id)
+  }
+}
+for (const kind of ['magic-fire', 'magic-air'] as const) {
+  const stage = clonePreset('lair-' + kind)
+  const battle = trainingState(41, stage, { lead: 'accident-fire' })
+  const captain = battle.units.find((unit) => magicCrewKind(unit) === kind)!
+  const hero = battle.units.find((unit) => unit.team === 'squad')!
+  captain.magicCrewTarget = { x: hero.x, y: hero.y }
+  assert.equal(magicCrewWarningAt(battle, hero), kind === 'magic-fire' ? 'CANDLE' : 'INK')
+  const saved = createSave({
+    slot: 'auto',
+    perspective: 'hero',
+    leadSignature: 'accident-fire',
+    stage,
+    state: battle,
+    story: { ...createStory(), current: null },
+  })
+  const loaded = loadSave(JSON.stringify(saved))
+  assert.ok(loaded.ok, stage.id)
+  assert.deepEqual(loaded.save.state.units.find((unit) => unit.id === captain.id)?.magicCrewTarget, captain.magicCrewTarget)
+  assert.equal(magicCrewPlan(battle, captain), true)
+  assert.equal(captain.magicCrewTarget, null)
+  assert.equal(magicCrewWarningAt(battle, hero), null)
 }
 assert.equal(ACCIDENT_LAIR_PRESETS.length, 8)
 assert.equal(

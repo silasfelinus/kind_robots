@@ -761,7 +761,7 @@ class SuperkateSpectrum implements ArcadeGameInstance {
   next: Hue
   shots = 0
   tick = 0
-  banner = 170
+  banner = 0
   message = ''
   won = false
   private rng: () => number
@@ -1089,7 +1089,7 @@ class SuperkateSpectrum implements ArcadeGameInstance {
     this.power = null
     this.specialMeter = 0
     this.specialCount = 0
-    this.banner = 160
+    this.banner = 0
     this.message =
       this.mode === 'classic'
         ? 'SUPERKATE: NO LIMITS. JUST COLOR!'

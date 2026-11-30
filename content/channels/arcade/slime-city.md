@@ -8,11 +8,12 @@ subtitle: Five-alley card battles
 summary: Card battles, rival crews, the Tower.
 description: A five-alley card battler. Play CLASH against the CPU or a friend with six rival crews, climb the twelve-floor Tower, and build 20-card decks from 300 cards that evolve as you replay them.
 icon: kind-icon:cat
-image: /api/art/images/272640/file
+image: /images/slime-city/slime-city-01-radioactive-gutter-desktop.webp
 route: /play/slime-city
 sort: 145
 requiredPermission: authenticated
 tutorial:
+  image: /images/slime-city/slime-city-01-radioactive-gutter-desktop.webp
   title: How to play
   overview: >-
     Six crews, five alleys. Knock the rival boss from 40 to zero, or hold

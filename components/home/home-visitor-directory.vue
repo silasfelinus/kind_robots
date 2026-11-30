@@ -365,7 +365,7 @@ const features: FeaturedExperience[] = [
     tag: 'Sign-in playtest · BLACKOUT CCG',
     category: 'play',
     route: '/play/slime-city',
-    image: '/api/art/images/272640/file',
+    image: '/images/slime-city/slime-city-01-radioactive-gutter-desktop.webp',
     description:
       'Command six mutant crews, battle with collectible cards and explore seven rival districts.',
   },
@@ -574,6 +574,7 @@ function hasCuratedFeatureHero(feature: FeaturedExperience): boolean {
 }
 
 function featureArt(feature: FeaturedExperience): string | undefined {
+  if (feature.route === '/play/slime-city') return feature.image
   const view = posterForFeature(feature)
   return (
     (view?.poster.hero && view.images[view.poster.hero.key]) || feature.image

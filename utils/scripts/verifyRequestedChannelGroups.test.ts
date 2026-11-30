@@ -112,8 +112,10 @@ for (const [title, slug] of [
     )
   if (slug === 'slime-city') {
     assert.ok(
-      entry.includes("image: '/api/art/images/272640/file'"),
-      'Slime City uses the delivered six-crew face-off key art',
+      entry.includes(
+        "image: '/images/slime-city/slime-city-01-radioactive-gutter-desktop.webp'",
+      ),
+      'Slime City uses the Gutter Glam cover',
     )
   } else {
     for (const id of [258076, 258083, 258078]) {
@@ -218,3 +220,19 @@ assert.match(nav('home/dashboard'), /\nroute: \/\n/)
 assert.equal(existsSync('components/music-video/music-video-studio.vue'), true)
 
 console.log('Requested navigation grouping contract passed')
+
+for (const path of [
+  'arcade/slime-city',
+  'arcade/slime-city-duels',
+  'admin/slime-city',
+  'admin/slime-city-review',
+]) {
+  const tab = nav(path)
+  const cover =
+    '/images/slime-city/slime-city-01-radioactive-gutter-desktop.webp'
+  assert.ok(tab.includes(`\nimage: ${cover}\n`), `${path} navigation cover`)
+  assert.ok(
+    tab.includes(`\ntutorial:\n  image: ${cover}\n`),
+    `${path} tutorial cover`,
+  )
+}

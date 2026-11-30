@@ -610,7 +610,18 @@ for (const image of [
     'featured artwork must exist in the public assets: ' + image,
   )
 }
-for (const artImageId of [272640, 272634, 258076, 258083, 258078]) {
+assert.ok(
+  visitorDirectorySource.includes(
+    "image: '/images/slime-city/slime-city-01-radioactive-gutter-desktop.webp'",
+  ),
+  'Slime City highlight uses the external Gutter Glam cover',
+)
+assert.match(
+  visitorDirectorySource,
+  /if \(feature\.route === '\/play\/slime-city'\) return feature\.image/,
+  'Slime City highlight cannot revert to a stale curated cover',
+)
+for (const artImageId of [272634, 258076, 258083, 258078]) {
   assert.ok(
     visitorDirectorySource.includes(`'/api/art/images/${artImageId}/file'`),
     'homepage highlights must reference delivered generated artwork ' +

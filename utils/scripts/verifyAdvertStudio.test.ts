@@ -242,7 +242,7 @@ assert.ok(
 )
 assert.equal(
   ADVERT_POSTERS.find((p) => p.slug === 'slime-city')!.hero!.defaultSrc,
-  '/api/art/images/272640/file',
+  '/images/slime-city/slime-city-01-radioactive-gutter-desktop.webp',
 )
 assert.equal(
   ADVERT_POSTERS.find((p) => p.slug === 'crystal-street')!.hero!.defaultSrc,

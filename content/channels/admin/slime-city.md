@@ -9,10 +9,12 @@ subtitle: Six rival crews fight for a radioactive megacity
 summary: Legacy admin link to Slime City.
 description: 'Legacy Admin deep link to the same Slime City game now presented under Play. CLASH is the game; account rewards are an admin preview.'
 icon: kind-icon:cat
+image: /images/slime-city/slime-city-01-radioactive-gutter-desktop.webp
 route: /admin/slime-city
 sort: 147
 requiredRole: ADMIN
 tutorial:
+  image: /images/slime-city/slime-city-01-radioactive-gutter-desktop.webp
   title: Slime City • same game as Play
   body: >-
     Win by reducing the rival boss to zero health. Both bosses normally start

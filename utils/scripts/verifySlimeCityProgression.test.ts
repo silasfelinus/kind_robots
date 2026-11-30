@@ -265,7 +265,9 @@ assert.ok(PACK_DUPLICATE_REFUND * PACK_SIZE <= PACK_COST / 2)
 for (const team of TEAMS) {
   assert.ok(soloStarter(team.id).every((id) => fresh.cards.includes(id)))
   assert.ok(
-    alleyDeck(team.id).slice(0, 19).every((id) => fresh.cards.includes(id)),
+    alleyDeck(team.id)
+      .slice(0, 19)
+      .every((id) => fresh.cards.includes(id)),
   )
   for (const ally of TEAMS.filter((candidate) => candidate.id !== team.id)) {
     for (const mix of ['classic', 'fighter-forward', 'ally-forward'] as const) {

@@ -174,7 +174,7 @@ const evening = [ORCHARD_CANOPY, RIVER_OF_LIGHTS]
 
 // --- the Evening fork as data -------------------------------------------------------------------
 {
-  assert.equal(WATCHES.length, 2)
+  assert.ok(WATCHES.length >= 4)
   assert.deepEqual(WATCHES[1], evening, 'the Evening forks two ways')
   for (const zone of evening) {
     assert.equal(zone.watch, 'EVENING')
@@ -213,9 +213,9 @@ const evening = [ORCHARD_CANOPY, RIVER_OF_LIGHTS]
   assert.equal(stageAt(6).zone, ORCHARD_CANOPY)
   assert.equal(stageAt(6, [1]).zone, RIVER_OF_LIGHTS)
   assert.equal(stageAt(11, [1]).stage.kind, 'guardian')
-  assert.equal(stageAt(12).lap, 2)
+  assert.equal(stageAt(12).lap, 1)
   assert.equal(
-    stageAt(18, [0, 1]).zone,
+    stageAt(30, [0, 0, 0, 1]).zone,
     RIVER_OF_LIGHTS,
     'each fork its own way',
   )

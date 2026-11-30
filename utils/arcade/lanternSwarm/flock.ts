@@ -46,11 +46,19 @@ export function friendBeam(kind: Kind, hp: number): FriendBeam | null {
     case 'cocoon':
     case 'sparker':
     case 'moonlet':
+    case 'puffer':
+    case 'mirror':
+    case 'chime':
+    case 'mimic':
       return 'straight'
     case 'luna':
     case 'escort':
     case 'skimmer':
     case 'duster':
+    case 'static':
+    case 'comet':
+    case 'pendulum':
+    case 'moon':
       return 'angled'
     case 'queen':
       // Only a queen softened by one beam will come along.

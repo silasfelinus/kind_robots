@@ -1110,9 +1110,13 @@ const goals: SocialGoal[] = [
     mode: 'romance' as const,
   })),
   { person: 'mina', mode: 'friendship' },
-  ...TRIAD_ARCS.flatMap((arc) => (
-    ['triad', 'decline', 'release'] as const
-  ).map((mode) => ({ person: arc.pair[0], arc: arc.id, mode }))),
+  ...TRIAD_ARCS.flatMap((arc) =>
+    (['triad', 'decline', 'release'] as const).map((mode) => ({
+      person: arc.pair[0],
+      arc: arc.id,
+      mode,
+    })),
+  ),
 ]
 const socialWitnesses = new Set<string>()
 const migratedWitnesses = new Set<number>()
@@ -1120,7 +1124,11 @@ for (const goal of goals) {
   const arc = TRIAD_ARCS.find((entry) => entry.id === goal.arc)
   const other = arc?.pair.find((id) => id !== goal.person)
   const goalKey = `${goal.person}:${goal.mode}:${goal.arc ?? '-'}`
-  for (const seed of [77, 909, ...Array.from({ length: 48 }, (_, i) => i + 1)]) {
+  for (const seed of [
+    77,
+    909,
+    ...Array.from({ length: 48 }, (_, i) => i + 1),
+  ]) {
     let run = startFullAcademy('empathy', seed)
     const trace: string[] = []
     let reached = false
@@ -1133,7 +1141,9 @@ for (const goal of goals) {
       const link = state.connections[goal.person]
       const options = available(goal.person)
       const arcState = goal.arc ? state.triads?.[goal.arc] : undefined
-      const offer = academyTriadOffers(run).find((entry) => entry.arc.id === goal.arc)
+      const offer = academyTriadOffers(run).find(
+        (entry) => entry.arc.id === goal.arc,
+      )
       let action: SocialActionId | undefined
       let person = goal.person
       let daylight = ''
@@ -1141,20 +1151,24 @@ for (const goal of goals) {
         action = (['partner', 'sidekick', 'help', 'listen'] as const).find(
           (id) => options.some((choice) => choice.id === id),
         )
-        if (state.partner === person && state.sidekick === person) action = undefined
+        if (state.partner === person && state.sidekick === person)
+          action = undefined
       } else if (state.romance !== goal.person) {
-        if (!reached) action = (['date', 'invite', 'help', 'listen'] as const).find(
-          (id) => options.some((choice) => choice.id === id),
-        )
+        if (!reached)
+          action = (['date', 'invite', 'help', 'listen'] as const).find((id) =>
+            options.some((choice) => choice.id === id),
+          )
       } else if (arc && other && !reached) {
         if (goal.mode === 'release' && arcState?.status === 'committed') {
           person = other
-          if (available(person).some((choice) => choice.id === 'release')) action = 'release'
+          if (available(person).some((choice) => choice.id === 'release'))
+            action = 'release'
         } else if (offer?.options.length) {
           const beat = arc.beats[arcState?.step ?? 0]!
-          const pick = goal.mode === 'decline'
-            ? beat.options.find((option) => option.outcome === 'declined')
-            : beat.options.find((option) => !option.outcome)
+          const pick =
+            goal.mode === 'decline'
+              ? beat.options.find((option) => option.outcome === 'declined')
+              : beat.options.find((option) => !option.outcome)
           if (pick && offer.options.some((option) => option.id === pick.id)) {
             const next = negotiateTriad(run, arc.id, pick.id)
             assert.notEqual(next, run)
@@ -1164,8 +1178,8 @@ for (const goal of goals) {
         } else if (!arcState || arcState.status === 'negotiating') {
           person = other
           const choices = available(other)
-          action = (['help', 'listen'] as const).find(
-            (id) => choices.some((choice) => choice.id === id),
+          action = (['help', 'listen'] as const).find((id) =>
+            choices.some((choice) => choice.id === id),
           )
         }
       }
@@ -1180,22 +1194,32 @@ for (const goal of goals) {
           (site) => (run.visitedDays?.[site.id] ?? -7) <= day - 7,
         )
         const recruitSite = sites.find((site) =>
-          STUDENTS.some((student) =>
-            student.introSite === site.id &&
-            !knownContacts(run).includes(student.id) &&
-            student.id !== goal.person &&
-            student.id !== other,
+          STUDENTS.some(
+            (student) =>
+              student.introSite === site.id &&
+              !knownContacts(run).includes(student.id) &&
+              student.id !== goal.person &&
+              student.id !== other,
           ),
         )
-        const site = knownContacts(run).length < 8 && !mandatoryStoryDays.has(day)
-          ? (recruitSite ?? sites[0]!)
-          : sites[0]!
+        const site =
+          knownContacts(run).length < 8 && !mandatoryStoryDays.has(day)
+            ? (recruitSite ?? sites[0]!)
+            : sites[0]!
         run = visitCitySite(run, site.id)
         const recruit = recruitableContact(run)
         const choices = encounterFor(run).options
-        const pick = choices.find((choice) => choice.id === 'plot-return-accountable') ??
-          [...choices].sort((a, b) => a.danger - b.danger || b.influence - a.influence)[0]!
-        if (recruit && knownContacts(run).length < 8 && recruit.id !== goal.person && recruit.id !== other) {
+        const pick =
+          choices.find((choice) => choice.id === 'plot-return-accountable') ??
+          [...choices].sort(
+            (a, b) => a.danger - b.danger || b.influence - a.influence,
+          )[0]!
+        if (
+          recruit &&
+          knownContacts(run).length < 8 &&
+          recruit.id !== goal.person &&
+          recruit.id !== other
+        ) {
           run = recruitContact(run, recruit.id)
           daylight = `${site.id}:recruit:${recruit.id}`
         } else {
@@ -1206,25 +1230,34 @@ for (const goal of goals) {
       assert.equal(run.phase, 'dispatch')
       const social = run.relationships!
       const status = goal.arc ? social.triads?.[goal.arc]?.status : undefined
-      reached ||= goal.mode === 'romance' ? social.romance === goal.person
-        : goal.mode === 'friendship' ? social.partner === goal.person && social.sidekick === goal.person
-        : goal.mode === 'triad' ? status === 'committed'
-        : goal.mode === 'decline' ? status === 'declined'
-        : status === 'ended'
+      reached ||=
+        goal.mode === 'romance'
+          ? social.romance === goal.person
+          : goal.mode === 'friendship'
+            ? social.partner === goal.person && social.sidekick === goal.person
+            : goal.mode === 'triad'
+              ? status === 'committed'
+              : goal.mode === 'decline'
+                ? status === 'declined'
+                : status === 'ended'
       if (day <= 3 && !link?.courtingDay && goal.mode === 'romance')
         assert.ok(!social.connections[goal.person]?.romance)
       const calls = incidentsFor(run)
       const lead = calls.find((call) => call.need === run.power) ?? calls[0]!
       run = assignPlayerCase(run, lead.id)
       if (emergencyContact(run)) run = callEmergencyVolunteer(run)
-      const roster = knownContacts(run).filter((id) =>
-        studentAvailable(run, id) && id !== goal.person && id !== other,
+      const roster = knownContacts(run).filter(
+        (id) => studentAvailable(run, id) && id !== goal.person && id !== other,
       )
       for (const call of calls) {
-        const free = roster.find((id) => !run.assignments.some((entry) => entry.students.includes(id)))
+        const free = roster.find(
+          (id) => !run.assignments.some((entry) => entry.students.includes(id)),
+        )
         if (free) run = assignTeam(run, call.id, [free])
       }
-      trace.push(`${day}|${daylight}|${lead.id}|${run.assignments.map((entry) => entry.caseId + ':' + entry.students.join('+')).join(',')}`)
+      trace.push(
+        `${day}|${daylight}|${lead.id}|${run.assignments.map((entry) => entry.caseId + ':' + entry.students.join('+')).join(',')}`,
+      )
       run = roundTrip(nextSchoolDay(roundTrip(resolveDispatch(run))))
     }
     assert.equal(run.phase, 'finale')
@@ -1232,25 +1265,41 @@ for (const goal of goals) {
     assert.equal(ending.phase, 'ending')
     if (!reached) continue
     socialWitnesses.add(goalKey)
-    console.log('PROM_SOCIAL_WITNESS ' + JSON.stringify({
-      goal: goalKey, seed, ending: ending.ending, relationship: ending.relationships,
-      trace,
-    }))
+    console.log(
+      'PROM_SOCIAL_WITNESS ' +
+        JSON.stringify({
+          goal: goalKey,
+          seed,
+          ending: ending.ending,
+          relationship: ending.relationships,
+          trace,
+        }),
+    )
     break
   }
 }
 // Exercise the original pre-redesign signature alias through an entire
 // resumed campaign, not just a parser fixture.
 for (const seed of [7, 77]) {
-  let run = startFullAcademy(fieldFor('accident-fire'), seed, 'accident-fire', 'shelter')
+  let run = startFullAcademy(
+    fieldFor('accident-fire'),
+    seed,
+    'accident-fire',
+    'shelter',
+  )
   for (let day = 1; day <= 29; day++) {
     if (day === 7) {
-      const legacy = { ...JSON.parse(JSON.stringify(run)), signature: 'impact-fire' }
+      const legacy = {
+        ...JSON.parse(JSON.stringify(run)),
+        signature: 'impact-fire',
+      }
       const migrated = restoreAcademy(legacy)
       assert.deepEqual(migrated, run)
       run = migrated!
     }
-    const site = CITY_SITES.find((entry) => (run.visitedDays?.[entry.id] ?? -7) <= day - 7)!
+    const site = CITY_SITES.find(
+      (entry) => (run.visitedDays?.[entry.id] ?? -7) <= day - 7,
+    )!
     run = visitCitySite(run, site.id)
     run = chooseEncounter(run, encounterFor(run).options[0]!.id)
     run = assignPlayerCase(run, incidentsFor(run)[0]!.id)
@@ -1261,10 +1310,20 @@ for (const seed of [7, 77]) {
   assert.equal(ending.signature, 'accident-fire')
   migratedWitnesses.add(seed)
 }
-console.log('PROM_SOCIAL_COVERAGE ' + JSON.stringify({
-  reached: socialWitnesses.size, total: goals.length,
-  missing: goals.map((goal) => `${goal.person}:${goal.mode}:${goal.arc ?? '-'}`).filter((key) => !socialWitnesses.has(key)),
-  migrated: migratedWitnesses.size,
-}))
+console.log(
+  'PROM_SOCIAL_COVERAGE ' +
+    JSON.stringify({
+      reached: socialWitnesses.size,
+      total: goals.length,
+      missing: goals
+        .map((goal) => `${goal.person}:${goal.mode}:${goal.arc ?? '-'}`)
+        .filter((key) => !socialWitnesses.has(key)),
+      migrated: migratedWitnesses.size,
+    }),
+)
 assert.equal(migratedWitnesses.size, 2)
-assert.equal(socialWitnesses.size, goals.length, 'Every authored relationship goal needs a legal full-term witness')
+assert.equal(
+  socialWitnesses.size,
+  goals.length,
+  'Every authored relationship goal needs a legal full-term witness',
+)

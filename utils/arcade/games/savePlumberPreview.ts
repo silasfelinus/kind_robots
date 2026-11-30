@@ -861,6 +861,7 @@ export class PlumberRun implements ArcadeGameInstance {
   cameraY = 0
   private pipeRooms: PipeRoom[] = []
   private mazeRooms: StageDef['mazeRooms']
+  fireflies: NonNullable<StageDef['fireflies']> = []
   private autoScroll: StageDef['autoScroll']
   scrollRail: number | null = null
   private scrollFinished = false
@@ -1683,6 +1684,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.chapelCacheRun = def.chapelCache === true
     this.pipeRooms = enclosedPipeRooms(stage)
     this.mazeRooms = def.mazeRooms
+    this.fireflies = def.fireflies ?? []
     this.hushRoom = -1
     this.hushCrossed.clear()
     for (const room of this.mazeRooms ?? []) {
@@ -7808,7 +7810,8 @@ export class PlumberRun implements ArcadeGameInstance {
         g.fillRect(x, y, i % 5 === 0 ? 3 : 2, i % 4 === 0 ? 3 : 2)
       }
     }
-    if (this.stage.dark) this.renderDark(g)
+    if (this.darknessActive) this.renderDark(g)
+    this.renderFireflies(g)
     this.renderRoomMask(g)
     this.renderScrollHazard(g)
     this.renderHud(g)
@@ -8044,6 +8047,29 @@ export class PlumberRun implements ArcadeGameInstance {
     }
   }
 
+  get darknessActive(): boolean {
+    return this.stage.dark && !(this.wildwaterActive && this.wildwater?.lightsOn)
+  }
+
+  private renderFireflies(g: CanvasRenderingContext2D) {
+    if (!this.fireflies.length) return
+    g.save()
+    g.translate(-Math.round(this.camera), -Math.round(this.cameraY))
+    for (const swarm of this.fireflies) {
+      for (let i = 0; i < swarm.count; i++) {
+        const x = (swarm.col + 0.5) * TILE + (i - (swarm.count - 1) / 2) * 8
+        const y = swarm.row * TILE + 4 + Math.sin(this.tick / 12 + i) * 3
+        g.fillStyle = swarm.blue ? '#9be8ff' : '#fff4a6'
+        g.shadowColor = swarm.blue ? '#40c8ff' : '#f2c647'
+        g.shadowBlur = 10
+        g.beginPath()
+        g.arc(x, y, 2.5, 0, Math.PI * 2)
+        g.fill()
+      }
+    }
+    g.restore()
+  }
+
   private shade: HTMLCanvasElement | null = null
 
   private renderDark(g: CanvasRenderingContext2D) {
@@ -8070,6 +8096,8 @@ export class PlumberRun implements ArcadeGameInstance {
       s.fill()
     }
     light(this.hero.x - cam, this.hero.y + 12, 92)
+    for (const swarm of this.fireflies)
+      light((swarm.col + 0.5) * TILE - cam, swarm.row * TILE + 4, 30, 0.8)
     for (const foe of this.foes)
       if (foe.kind === 'moss-lantern' && foe.state !== 'gone')
         light(foe.x - cam, foe.y - 12, foe.state === 'flat' ? 34 : 72, 0.95)

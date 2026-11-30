@@ -680,3 +680,63 @@ assert.deepEqual(
   ['1-4', '1-f'],
 )
 console.log('Save the Plumber Tower Tilt: OK')
+
+const canopies = CAMPAIGN.find((course) => course.code === '3-3')!
+const lights = canopies.wildwater!
+assert.equal(lights.name, 'Lights On')
+assert.ok(WILDWATER_COURSE_CODES.includes('3-3'))
+const canopyStage = parseStage(canopies)
+assert.equal(canopyStage.doors.length, 2)
+assert.equal(canopyStage.doors[0]?.col, 8)
+assert.equal(canopyStage.doors[1]?.col, 37)
+const canopyRun = new PlumberRun(options, { customLevel: canopies })
+frame(canopyRun)
+assert.ok(canopyRun.darknessActive)
+assert.deepEqual(
+  canopyRun.fireflies.map((swarm) => swarm.count),
+  [3, 3, 3, 4, 3, 1],
+)
+const falseSwarm = canopyRun.fireflies.find((swarm) => swarm.count === 4)!
+assert.equal(
+  canopyRun.solidAt(falseSwarm.col, 23),
+  0,
+  'the four-firefly swarm is over an open pit',
+)
+assert.ok(
+  canopyRun.fireflies.some(
+    (swarm) => swarm.count === 1 && swarm.blue && swarm.col === 193,
+  ),
+  'the blue firefly marks the treetop secret',
+)
+walkTo(canopyRun, 8)
+frame(canopyRun, [], ['down'])
+assert.ok(canopyRun.activePipeRoom)
+walkTo(canopyRun, lights.tap.col)
+for (const step of lights.steps)
+  assert.equal(canopyRun.solidAt(step.from, step.row), 0)
+frame(canopyRun, [], ['x'])
+assert.ok(canopyRun.wildwaterActive)
+assert.equal(canopyRun.darknessActive, false)
+for (const step of lights.steps)
+  assert.equal(canopyRun.solidAt(step.from, step.row), SOLID_LEDGE)
+jumpTo(canopyRun, 43, 7)
+jumpTo(canopyRun, 47, 4)
+walkTo(canopyRun, lights.pearl.col)
+assert.ok(canopyRun.pearls.has('3-3'))
+assert.equal(canopyRun.wildwaterActive, false)
+assert.ok(canopyRun.darknessActive)
+for (const step of lights.steps)
+  assert.equal(canopyRun.solidAt(step.from, step.row), 0)
+for (let i = 0; i < 60; i++) frame(canopyRun)
+walkTo(canopyRun, 37)
+frame(canopyRun, [], ['down'])
+assert.equal(canopyRun.activePipeRoom, undefined)
+assert.equal(canopyRun.deaths, 0)
+assert.deepEqual(
+  readPlumberFile({
+    ...saved,
+    slots: [{ ...saved.slots[0], pearls: ['3-3', 'invalid'] }],
+  }).slots[0]?.pearls,
+  ['3-3'],
+)
+console.log('Save the Plumber Firefly Canopies Lights On: OK')

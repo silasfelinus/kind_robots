@@ -31,7 +31,8 @@ export function buildSlimeReview(input: unknown) {
     if (level !== 'all') return null
     return {
       title: SLIME_REVIEW_PREFIX + ' General feedback',
-      description: 'Conductor project: slime-city\nScope: general\n\n' + note.trim(),
+      description:
+        'Conductor project: slime-city\nScope: general\n\n' + note.trim(),
     }
   }
 

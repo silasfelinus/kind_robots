@@ -1,5 +1,8 @@
 <template>
-  <form class="flex min-w-0 flex-col gap-2" @submit.prevent="review.submit(cardId, level)">
+  <form
+    class="flex min-w-0 flex-col gap-2"
+    @submit.prevent="review.submit(cardId, level)"
+  >
     <label :for="fieldId" class="text-sm font-bold">{{ label }}</label>
     <textarea
       :id="fieldId"

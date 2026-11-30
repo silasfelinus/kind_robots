@@ -21,7 +21,10 @@ for (const level of ['all', 1, 2, 3] as const) {
   assert.ok(review.description.includes('Fix art'))
 }
 assert.ok(buildSlimeReview({ cardId: null, level: 'all', note: 'General' }))
-assert.equal(buildSlimeReview({ cardId: null, level: 2, note: 'General' }), null)
+assert.equal(
+  buildSlimeReview({ cardId: null, level: 2, note: 'General' }),
+  null,
+)
 assert.equal(buildSlimeReview({ cardId: 'invalid', level: 1, note: 'x' }), null)
 assert.equal(buildSlimeReview({ cardId: card.id, level: 4, note: 'x' }), null)
 assert.equal(buildSlimeReview({ cardId: card.id, level: 1, note: ' ' }), null)
@@ -39,4 +42,6 @@ const splash = readFileSync('components/slime-city-splash.vue', 'utf8')
 assert.match(splash, /userStore.isLoggedIn && userStore.isAdmin/)
 const page = readFileSync('pages/admin/slime-city-review.vue', 'utf8')
 assert.match(page, /userStore.isLoggedIn && userStore.isAdmin/)
-console.log('Slime City admin review catalog, note scope and access contract PASS')
+console.log(
+  'Slime City admin review catalog, note scope and access contract PASS',
+)

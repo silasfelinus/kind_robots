@@ -1,5 +1,7 @@
 <template>
-  <main class="kr-surface flex h-full min-h-0 flex-col gap-3 overflow-hidden p-3">
+  <main
+    class="kr-surface flex h-full min-h-0 flex-col gap-3 overflow-hidden p-3"
+  >
     <header-page-bar console-theme="slime-city">
       <div class="flex items-center gap-3">
         <NuxtLink to="/play/slime-city" class="btn btn-sm btn-ghost">
@@ -9,16 +11,24 @@
       </div>
     </header-page-bar>
 
-    <template v-if="userStore.initialized && userStore.isLoggedIn && userStore.isAdmin">
+    <template
+      v-if="userStore.initialized && userStore.isLoggedIn && userStore.isAdmin"
+    >
       <div class="kr-scroll min-h-0 flex-1 space-y-3 overflow-y-auto">
         <details class="rounded-2xl border border-base-300 bg-base-200 p-3">
           <summary class="cursor-pointer font-bold">General notes</summary>
           <div class="mt-3">
-            <SlimeCityReviewNote :card-id="null" level="all" label="General Slime City feedback" />
+            <SlimeCityReviewNote
+              :card-id="null"
+              level="all"
+              label="General Slime City feedback"
+            />
           </div>
         </details>
 
-        <div class="sticky top-0 z-10 flex flex-wrap items-end gap-2 rounded-2xl bg-base-200 p-3">
+        <div
+          class="sticky top-0 z-10 flex flex-wrap items-end gap-2 rounded-2xl bg-base-200 p-3"
+        >
           <label class="flex flex-col gap-1 text-xs font-bold">
             Faction
             <select v-model="faction" class="select select-bordered select-sm">
@@ -51,7 +61,9 @@
           <span class="text-sm">{{ filtered.length }} cards</span>
         </div>
 
-        <p v-if="!filtered.length" class="p-4 text-sm">No cards match these filters.</p>
+        <p v-if="!filtered.length" class="p-4 text-sm">
+          No cards match these filters.
+        </p>
         <article
           v-for="card in visible"
           :key="card.id"
@@ -75,7 +87,11 @@
             <SlimeCityReviewNote
               :card-id="card.id"
               :level="level"
-              :label="level === 'all' ? 'Card notes · all evolutions' : 'Card notes · level ' + level"
+              :label="
+                level === 'all'
+                  ? 'Card notes · all evolutions'
+                  : 'Card notes · level ' + level
+              "
             />
           </div>
         </article>
@@ -117,9 +133,16 @@ const limit = ref(PAGE_SIZE)
 const filtered = computed(() => reviewCards(faction.value, kind.value))
 const visible = computed(() => filtered.value.slice(0, limit.value))
 
-watch([faction, kind, level], () => { limit.value = PAGE_SIZE })
-watch(() => userStore.user?.id, () => review.clear())
-onMounted(() => { void userStore.initialize() })
+watch([faction, kind, level], () => {
+  limit.value = PAGE_SIZE
+})
+watch(
+  () => userStore.user?.id,
+  () => review.clear(),
+)
+onMounted(() => {
+  void userStore.initialize()
+})
 onUnmounted(() => review.clear())
 
 function factionName(team: Card['team']) {

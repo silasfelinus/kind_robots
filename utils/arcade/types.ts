@@ -123,7 +123,7 @@ export type ArcadeGameMeta = {
    * The game's own touch layout in place of the d-pad and buttons while it
    * plays ('pinball': flippers and plunger; 'paddle': drag across the playfield).
    */
-  touchLayout?: 'pinball' | 'paddle'
+  touchLayout?: 'pinball' | 'paddle' | 'spectrum'
   /**
    * While it plays on a touch screen, the cabinet keeps every on-screen control off the stage: rails
    * beside it or a band under it, and a smaller stage where it must (utils/arcade/touchStage.ts).

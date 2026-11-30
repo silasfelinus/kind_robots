@@ -892,6 +892,14 @@ class SuperkateSpectrum implements ArcadeGameInstance {
   get menuOpen(): boolean {
     return this.choosingMode
   }
+  get touchActions(): Readonly<Partial<Record<'a' | 'b', string>>> {
+    return this.choosingMode ||
+      this.pendingChoice !== null ||
+      this.atelierResult ||
+      this.over
+      ? {}
+      : { a: 'FIRE' }
+  }
   get scoreBoard(): string | null {
     return this.choosingMode || this.demo || this.atelierActive
       ? null
@@ -2252,7 +2260,7 @@ class SuperkateSpectrum implements ArcadeGameInstance {
       label(
         g,
         `★ ${this.power.toUpperCase()}`,
-        W / 2 + 70,
+        W - 35,
         SHOT_Y + 4,
         11,
         '#fff89d',

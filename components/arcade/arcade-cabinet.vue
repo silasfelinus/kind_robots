@@ -105,6 +105,53 @@
               @lostpointercapture="releasePaddlePointer"
             />
             <div v-if="crt" class="cabinet-crt" aria-hidden="true" />
+            <div
+              v-if="spectrumIntegrated && (phase === 'playing' || phase === 'initials')"
+              class="spectrum-controls"
+              :style="{ width: canvasStyle.width, height: canvasStyle.height }"
+              aria-label="Spectrum controls"
+            >
+              <button
+                v-if="phase === 'playing'"
+                type="button"
+                class="spectrum-control spectrum-control--pause"
+                aria-label="Pause and leave fullscreen"
+                @click="leaveGame"
+              >
+                ❚❚
+              </button>
+              <template v-if="phase === 'playing' && paddleActions.a === 'FIRE'">
+                <button
+                  v-for="control in spectrumPlayButtons"
+                  :key="control.button"
+                  type="button"
+                  class="spectrum-control"
+                  :class="`spectrum-control--${control.button}`"
+                  :aria-label="control.label"
+                  @pointerdown.prevent="holdButton($event, control.button)"
+                  @pointerup.prevent="press(control.button, false)"
+                  @pointercancel="press(control.button, false)"
+                  @lostpointercapture="press(control.button, false)"
+                >
+                  {{ control.glyph }}
+                </button>
+              </template>
+              <div v-if="phase === 'initials'" class="spectrum-initials">
+                <button
+                  v-for="control in spectrumInitialButtons"
+                  :key="control.button"
+                  type="button"
+                  class="spectrum-control"
+                  :aria-label="control.label"
+                  @pointerdown.prevent="holdButton($event, control.button)"
+                  @pointerup.prevent="press(control.button, false)"
+                  @pointercancel="press(control.button, false)"
+                  @lostpointercapture="press(control.button, false)"
+                >
+                  {{ control.glyph }}
+                </button>
+              </div>
+            </div>
             <p v-if="loadError || snag" class="cabinet-error">
               {{ loadError || snag }}
             </p>
@@ -113,7 +160,7 @@
       </div>
 
       <div
-        v-if="locked"
+        v-if="locked && !spectrumIntegrated"
         class="cabinet-overlay"
         :class="[
           `cabinet-overlay--seats-${players}`,
@@ -122,8 +169,6 @@
             'cabinet-overlay--twin': aiming,
             'cabinet-overlay--paddle': paddleMode,
             'cabinet-overlay--clear': touchPlan !== null,
-            'cabinet-overlay--spectrum-deck':
-              props.slug === 'superkate-spectrum' && touchPlan?.kind === 'band',
           },
         ]"
         :style="
@@ -131,7 +176,6 @@
             ? {
                 '--key': `${touchPlan.key}px`,
                 '--ball': `${touchPlan.ball}px`,
-                '--deck-top': `${touchPlan.stage.top + touchPlan.stage.height}px`,
               }
             : undefined
         "
@@ -392,7 +436,10 @@
         </div>
       </div>
 
-      <div v-else class="cabinet-panel">
+      <div
+        v-else-if="!locked && (!spectrumIntegrated || phase !== 'playing')"
+        class="cabinet-panel"
+      >
         <p v-if="!touchControls && duo" class="cabinet-hint">
           1P: WASD · Space or F = A · G or X = B
           <template v-if="fourButtons">· R = X · T = Y</template>
@@ -1027,6 +1074,18 @@ const paddleMode = computed(
     meta.value?.touchLayout === 'paddle' &&
     !gameMenu.value,
 )
+const spectrumIntegrated = computed(
+  () => meta.value?.touchLayout === 'spectrum',
+)
+const spectrumPlayButtons = [
+  { button: 'left', glyph: '◀', label: 'Aim left' },
+  { button: 'a', glyph: 'FIRE', label: 'Fire' },
+  { button: 'right', glyph: '▶', label: 'Aim right' },
+] as const
+const spectrumInitialButtons = [
+  ...dpad.map(({ button, glyph, label }) => ({ button, glyph, label })),
+  { button: 'a', glyph: 'OK', label: 'Confirm letter' },
+] as const
 const pinballPadRef = ref<{ release(): void } | null>(null)
 /** The plunger's pull from a finger on the lane (0..1), or null. */
 const pinballPull = ref<number | null>(null)
@@ -3265,17 +3324,87 @@ onBeforeUnmount(() => {
   pointer-events: none;
 }
 
-.cabinet-overlay--spectrum-deck::before {
-  content: '';
+.spectrum-controls {
   position: absolute;
-  inset: var(--deck-top) 0 0;
-  border-top: 2px solid var(--arcade-accent);
-  background: linear-gradient(
-    180deg,
-    rgba(30, 27, 75, 0.88),
-    rgba(15, 10, 46, 0.96)
-  );
+  inset: 0;
+  margin: auto;
+  z-index: 1;
   pointer-events: none;
+  container-type: inline-size;
+}
+
+.spectrum-control {
+  position: absolute;
+  top: 92%;
+  width: 14%;
+  height: 8%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  border: 1px solid #e88cc7;
+  border-radius: 0.65rem;
+  background: linear-gradient(145deg, #503566, #201a3c);
+  color: #fff0ad;
+  font-size: clamp(12px, 5cqw, 26px);
+  font-weight: 800;
+  line-height: 1;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+}
+
+.spectrum-control:active {
+  background: #975477;
+  color: #fff;
+}
+
+.spectrum-control--left {
+  left: 31%;
+}
+
+.spectrum-control--right {
+  left: 67%;
+}
+
+.spectrum-control--a {
+  left: 50%;
+  width: 17%;
+  height: 8%;
+  align-items: end;
+  padding-bottom: 0.15em;
+  background: transparent;
+  font-size: clamp(9px, 3cqw, 17px);
+  text-shadow: 0 1px 3px #08051c;
+}
+
+.spectrum-control--a:active {
+  background: #e88cc744;
+}
+
+.spectrum-control--pause {
+  top: 0.4%;
+  right: 1%;
+  width: 8%;
+  height: 5%;
+  transform: none;
+  border: 0;
+  background: #211932;
+  font-size: clamp(10px, 3.5cqw, 18px);
+}
+
+.spectrum-initials {
+  position: absolute;
+  inset: 60% 5% auto;
+  display: flex;
+  justify-content: center;
+  gap: 2%;
+}
+
+.spectrum-initials .spectrum-control {
+  position: static;
+  transform: none;
+  height: auto;
+  aspect-ratio: 1;
 }
 
 .cabinet-overlay > *,

@@ -1,7 +1,7 @@
 /**
  * The Chapter One cast, Francesca, the Brine sisters, Chapter Four's
- * Countess, Vespa and Blobzo and Chapter Five's Nyx and Albina as cut-out
- * rigs (conductor monstress-convention/t-020, t-022, t-023 and t-009).
+ * Countess, Vespa and Blobzo and Chapter Five's Nyx, Albina and Siobhan as
+ * cut-out rigs (conductor monstress-convention/t-020, t-022, t-023 and t-009).
  *
  * Each cast member is cut by scripts/cut_monstrique_rig_parts.py from the
  * delivered rig source art of rounds monstrique-cast-rig-1 (CH1-CAST-RIG-R1:
@@ -10,9 +10,10 @@
  * CH3-BRINE-BOTTOMS-R1 (Laguna 281544/281545, Delta 281546/281547, Cherie
  * 281548/281549) and Chapter Four's CH4-SILVER-BITE-R1 (Draculina
  * 281788/281789, Vespa 281790/281791, Blobzo 281792/281793) and Chapter Five's
- * CH5-SIX-DECADES-R1 (Nyx 282018/282019, Albina 282020/282022), which prints
- * the painting blocks below. Siobhan's A-pose came back human-faced, so she
- * waits for its re-render. NPCs stand on
+ * CH5-SIX-DECADES-R1 (Nyx 282018/282019, Albina 282020/282022) and Siobhan's
+ * CH56-RERENDER-R1 A-pose (282288, her wolf head this time) with her
+ * CH5-SIX-DECADES-R1 head sheet (282017), which prints the painting blocks
+ * below. NPCs stand on
  * their marks, so their legs stay with the hips and every rig shares one
  * part set: hips, torso, head, two-piece arms, a held prop where they have
  * one, and the mouth and eye swaps. Every frame fits the figure head to toe
@@ -28,8 +29,9 @@
  * prefers-reduced-motion like every idle motion: Laguna hoses her gills
  * down, Delta wipes the grease off her hands, Cherie flips her hair, the
  * Countess gives a queenly little wave, Vespa presents like a TV host,
- * Blobzo jiggles, Nyx counts the band in with a raised hand and Albina flings
- * an arm out to a crowd that is not there. Nyx's head sheet came back
+ * Blobzo jiggles, Nyx counts the band in with a raised hand, Albina flings
+ * an arm out to a crowd that is not there and Siobhan headbangs with a fist
+ * in the air. Nyx's head sheet came back
  * with a closed mouth on its ah cell, so her open mouth is painted.
  */
 import { leadRigFor, cut, image, state, swap, union } from './leadRigs'
@@ -62,6 +64,7 @@ export const CAST_RIG_IDS = [
   'blobzo',
   'nyx',
   'albina',
+  'siobhan',
 ] as const
 export type CastRigId = (typeof CAST_RIG_IDS)[number]
 export const GHOST_RIGS: readonly CastRigId[] = ['odette', 'violet']
@@ -846,6 +849,46 @@ export const ALBINA_RIG = castRig({
   },
 })
 
+export const SIOBHAN_RIG = castRig({
+  id: 'siobhan',
+  name: 'Siobhan MacRae',
+  seed: 282288,
+  frame: { ...FRAME, w: 94 },
+  idleMs: 3400,
+  signature: 'headbang',
+  move: signature(1600, 0.25, { armFrontUpper: -25, armFrontLower: -70 }, [
+    ch(
+      'head',
+      'rotate',
+      [0, 0],
+      [0.25, 4],
+      [0.4, -2],
+      [0.55, 4],
+      [0.7, -2],
+      [0.85, 4],
+      [1, 2],
+    ),
+  ]),
+  painting: {
+    head: cut([201, 232], [17.37, 5.65, 49.87, 57.52], [51.43, 47.88]),
+    armBackLower: cut([98, 166], [3.99, 86.45, 24.33, 41.18], [21.54, 90.45]),
+    armBackUpper: cut([74, 139], [15.11, 55.0, 18.25, 34.58], [27.1, 60.91]),
+    armFrontLower: cut([107, 135], [63.6, 87.15, 26.59, 33.54], [69.68, 90.45]),
+    armFrontUpper: cut([64, 151], [58.38, 54.83, 15.99, 37.53], [63.6, 61.78]),
+    torso: cut([193, 189], [18.94, 46.66, 47.96, 46.92], [48.82, 90.45]),
+    hips: cut([232, 499], [16.68, 90.62, 57.52, 123.9], [48.82, 90.45]),
+    eyes: swap([53.17, 33.45], {
+      open: state([64, 24], [44.48, 30.5, 15.99, 6.08]),
+      blink: state([64, 24], [44.48, 30.5, 15.99, 6.08]),
+    }),
+    mouth: swap([56.3, 42.66], {
+      rest: state([58, 26], [49.17, 39.53, 14.42, 6.43]),
+      open: state([27, 24], [53.0, 39.71, 6.78, 6.08]),
+      oh: state([17, 24], [54.28, 39.71, 4.2, 6.08]),
+    }),
+  },
+})
+
 export const CAST_RIGS: Record<CastRigId, CutoutRig> = {
   odette: ODETTE_RIG,
   violet: VIOLET_RIG,
@@ -862,6 +905,7 @@ export const CAST_RIGS: Record<CastRigId, CutoutRig> = {
   blobzo: BLOBZO_RIG,
   nyx: NYX_RIG,
   albina: ALBINA_RIG,
+  siobhan: SIOBHAN_RIG,
 }
 
 export function isCastRig(id: string): id is CastRigId {

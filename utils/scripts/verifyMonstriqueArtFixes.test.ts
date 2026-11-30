@@ -76,8 +76,62 @@ assert.ok(
 
 const norb = CHARACTER_MODELS.norb.identity.join(' ')
 assert.match(norb, /magnifying lens over his right eye/)
-assert.match(norb, /right eye much larger/)
+assert.match(norb, /on the left side of his face as we look at him/)
 assert.doesNotMatch(norb, /left lens|left eye much larger|lens over his left/)
+
+// Norb's whole sheet is the approved canon (Silas 2026-11-28 PT: "I'm ok
+// working with the latest designs and running with them as the expected
+// look"; krea2 Norb ArtImage 280897): a big round head, greying brown hair, a
+// pink bulbous nose, stubble, the lens over his right eye, a hot-pink T-shirt,
+// a charcoal jacket and yellow gloves, and no Quasimodo-era hump, buck teeth
+// or comb-over anywhere he is described.
+const norbModel = CHARACTER_MODELS.norb
+const norbSheet = [
+  norbModel.silhouette,
+  ...norbModel.identity,
+  norbModel.wardrobe,
+  norbModel.acting,
+  norbModel.caricature,
+  norbModel.tags,
+  norbModel.bio,
+  ...norbModel.expressions.map((expression) => expression.prompt),
+].join(' ')
+for (const canon of [
+  /big round head/,
+  /brown hair greying at the temples/,
+  /round bulbous pink nose/,
+  /grey stubble/,
+  /hot-pink (?:convention )?T-shirt/,
+  /charcoal-grey suit jacket/,
+  /yellow rubber gloves/,
+])
+  assert.match(norbSheet, canon, 'Norb canon: ' + canon.source)
+assert.doesNotMatch(
+  norbSheet,
+  /hump|hunch|buck|comb.?over|bald|Quasimodo|Igor|Lorre|bulging|mismatched|misshapen|doorknob|froggy|galoshes/i,
+  'nothing of the retired Quasimodo-era Norb',
+)
+for (const never of ['hump', 'buck teeth', 'comb-over'])
+  assert.ok(
+    norbModel.never.includes(never),
+    'Norb is never drawn with ' + never,
+  )
+assert.ok(norbModel.never.includes('magnifying lens over his left eye'))
+assert.ok(!norbModel.never.includes('matching eyes'), 'his eyes match')
+assert.ok(norbModel.sprite.lens && norbModel.sprite.hairStyle === 'tousled')
+assert.ok(!('hunch' in norbModel.sprite), 'his vector stand-in has no hump')
+const norbText = [
+  'utils/monstressConvention/prologue.ts',
+  'utils/playbookKit/games/monstressConvention.ts',
+].map(read)
+for (const text of norbText)
+  assert.doesNotMatch(
+    text,
+    /my hump|of hump|buck teeth|hunched torso/i,
+    'player-facing text describes canonical Norb',
+  )
+assert.match(norbText[0]!, /Those are my shoulders, Iris/)
+assert.match(norbText[0]!, /one eye the size of a saucer behind that lens/)
 
 const albina = CHARACTER_MODELS.albina
 assert.match(albina.identity.join(' '), /milk-white albino scales/)

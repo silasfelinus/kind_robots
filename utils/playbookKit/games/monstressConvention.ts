@@ -75,7 +75,7 @@ export const MONSTRESS_CONVENTION: PlaybookKitSpec = {
         'Midnight City’s premiere blogger: four foot eleven, double-gloved, all about the case. Always says no.',
       portrait: {
         brief:
-          'Very SHORT genuinely ugly geeky comic figure: enormous bulbous nose, buck teeth, tiny hunched torso, scrawny limbs, thick round glasses, nervous bulging eyes, crooked cardigan, rubber gloves and handkerchief. Cartoon caricature, decidedly NOT suave, handsome, muscular or romantic. An original absurd mystery-game sidekick.',
+          'Very SHORT stocky geeky comic figure: big round head, untidy brown hair greying at the temples, round bulbous pink nose, grey stubble, small round wire spectacles with a thick magnifying lens over his right eye, hot-pink T-shirt under a rumpled charcoal jacket and bow tie, bright yellow rubber gloves. Cartoon caricature, decidedly NOT suave, handsome, muscular or romantic. An original absurd mystery-game sidekick.',
       },
     },
     {

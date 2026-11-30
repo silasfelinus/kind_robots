@@ -832,7 +832,7 @@ const NORB_REBUFFS = [
   'Iris: Buy you a drink, boss? Norb: Fraternisation between staff is covered on page four of the handbook. I wrote the handbook. Focus.',
   'Iris: You’re cute when you deduce. Norb: Thank you for your feedback. It has been logged and will not be actioned.',
   'Iris: Share the bed tonight? Strictly for warmth. Norb: I have seen that bedspread under a blacklight. Also, I am your employer. Also, no.',
-  'Iris: I could rub your shoulders. Norb: That is my hump, Iris. It is not a shoulder, and it is not available for rubbing.',
+  'Iris: I could rub your shoulders. Norb: Those are my shoulders, Iris. They are load-bearing, they are under a jacket, and they are not available for rubbing.',
   'Iris: One kiss, for luck? Norb: Luck is not a recognised business expense. Neither is your mouth.',
   'Iris: You’re all about the case. What if I were the case? Norb: Then I would recuse myself.',
   'Iris: I’m wearing nothing under this trench coat. Norb: Then please button it. That is a workplace instruction, not a remark.',
@@ -2192,7 +2192,7 @@ function performCaseAction(state: CaseState, action: CaseAction): CaseResult {
         'Iris: A creep with a telephoto lens. Creepy isn’t the same as killer.',
       'sewer-hatch':
         'Something large is singing Monstrique songs under the grate, slightly flat.',
-      nico: 'Iris: Four foot eleven of hump, shuffle and pure deduction, double-gloved, in a hot-pink MONSTRIQUE T-shirt under a bow tie. Somehow he’s even cuter when he’s horrified.',
+      nico: 'Iris: Four foot eleven of shuffle and pure deduction, one eye the size of a saucer behind that lens, double-gloved, in a hot-pink MONSTRIQUE T-shirt under a bow tie. Somehow he’s even cuter when he’s horrified.',
       'odette-ghost':
         'Iris: Silver-blue, impatient and fabulous. She keeps trying to fix her hair in a mirror she no longer appears in.',
       'violet-ghost':

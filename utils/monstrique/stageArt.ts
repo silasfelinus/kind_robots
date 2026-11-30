@@ -9,8 +9,11 @@
  * gated cutscene panel (utils/monstrique/cutscenePanels.ts). Rooms or
  * characters missing here keep the vector fallback; the main-game standard
  * keeps SVG only for missing art. Siobhan's Chapter Five figure came back
- * human-faced, which her model sheet forbids, so she keeps the vector figure
- * until its re-render lands; her portrait comes from her wolf head sheet.
+ * human-faced twice (282010, then its re-render 282287), which her model
+ * sheet forbids, so she has no cut-out: she stands as her rig (castRigs.ts,
+ * cut from her wolf-headed A-pose re-render), with the vector figure as its
+ * fallback until a third render lands. Her portrait comes from her wolf head
+ * sheet.
  *
  * Stage coordinates are percentages of the painting (1344x768), the same
  * space as hotspots and walk areas.

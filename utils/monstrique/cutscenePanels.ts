@@ -9,7 +9,8 @@
  * Two's coast-road drive, round monstrique-leads-blink-beach-1 (conductor
  * art/LEADS-BLINK-AND-BEACH-R1.yaml, ArtImage 281514) and, for Chapter Six's
  * crypt confrontation (played only once the Countess is unmasked), round
- * CH6-LAST-CALL-AGAIN-R1 (ArtImage 282027).
+ * CH56-RERENDER-R1 (ArtImage 282289, which replaced CH6-LAST-CALL-AGAIN-R1's
+ * 282027 to put Norb's magnifying lens over his right eye).
  *
  * Mature-edition panels are never static files and never named here: their
  * ArtImage ids live server-side in server/utils/monstriqueCutscenePanels.ts

@@ -90,7 +90,16 @@ CH5-SIX-DECADES-R1 (art/CH5-SIX-DECADES-R1.yaml):
 Both blink on painted lids. Nyx's sheet came back with a closed mouth on its
 ah cell, so her open mouth is painted (a mouth cell of `{'paint': (rx, ry)}`)
 and her oh is the sheet's pursed cell; Albina's oh is her open jaws narrowed.
-Siobhan's A-pose (282016) came back human-faced and is not cut.
+
+Siobhan MacRae (conductor t-009) comes from her round CH56-RERENDER-R1 A-pose
+(art/CH56-RERENDER-R1.yaml; the CH5-SIX-DECADES-R1 one, 282016, came back
+human-faced) and her CH5-SIX-DECADES-R1 wolf head sheet:
+
+  siobhan    A-pose ArtImage 282288, head sheet 282017
+
+She blinks on painted lids. Her painted smile is erased from the head and
+restored by the rest mouth, so it never shows round her open muzzle (the
+sheet's middle cell); her oh is that open mouth narrowed.
 
 Output: one <part>.webp per part (and <part>-<state>.webp for mouth and eye
 states) in --out, at 0.7 of the source resolution, plus the leadRigs.ts or
@@ -1166,6 +1175,59 @@ CHARACTERS.update({
                       'rounds': mouth_round(
                           {'open': {'c': (720, 385), 'r': (100, 66)}},
                           0.89, [(650, 320), (600, 400)], oh_from='open')},
+        }),
+    'siobhan': cast(
+        (184, 14, 675, 1211),
+        [
+            {'id': 'head', 'priority': 80, 'pivot': (455, 255),
+             'poly': poly((250, 0), (600, 0), (600, 190), (545, 240),
+                          (535, 290), (500, 292), (490, 258), (455, 252),
+                          (420, 258), (385, 262), (360, 275), (345, 300),
+                          (320, 335), (250, 340)),
+             'erase': [poly((443, 210), (470, 221), (500, 229), (519, 225),
+                            (520, 238), (495, 241), (465, 233),
+                            (443, 223))]},
+            {'id': 'armBackLower', 'priority': 70, 'pivot': (283, 500),
+             'poly': poly((245, 490), (325, 490), (300, 560), (285, 620),
+                          (282, 715), (178, 715), (185, 620), (228, 560)),
+             'bleed': 8},
+            {'id': 'armBackUpper', 'priority': 65, 'pivot': (315, 330),
+             'poly': poly((290, 295), (345, 300), (345, 400), (318, 505),
+                          (250, 505), (272, 400), (268, 330))},
+            {'id': 'armFrontLower', 'priority': 70, 'pivot': (560, 500),
+             'poly': poly((530, 495), (592, 490), (612, 540), (662, 580),
+                          (695, 625), (695, 685), (586, 685), (586, 600),
+                          (560, 550), (548, 525)),
+             'bleed': 8},
+            {'id': 'armFrontUpper', 'priority': 65, 'pivot': (525, 335),
+             'poly': poly((500, 300), (552, 320), (560, 410), (590, 500),
+                          (535, 505), (520, 410), (505, 360))},
+            {'id': 'torso', 'priority': 50, 'pivot': (440, 500),
+             'poly': poly((250, 250), (600, 250), (560, 400), (545, 505),
+                          (320, 505), (335, 400), (290, 300)),
+             'bleed': 10, 'under': ['head'], 'under_pad': 4,
+             'under_clips': [poly((370, 230), (545, 230), (545, 300),
+                                  (370, 300)),
+                             poly((250, 260), (375, 260), (375, 345),
+                                  (250, 345))],
+             'fill': [poly((330, 300), (348, 300), (348, 420), (336, 420)),
+                      poly((498, 320), (515, 320), (520, 420), (508, 420))]},
+            {'id': 'hips', 'priority': 40, 'pivot': (440, 500),
+             'poly': poly((300, 490), (560, 490), (600, 600), (600, 1216),
+                          (230, 1216), (285, 720), (305, 600))},
+        ],
+        {
+            'eyes': {'box': (415, 155, 95, 35), 'pivot': (465, 172),
+                     'lid_probe': [(462, 176), (472, 160)],
+                     'eyes': [
+                         {'c': (437, 172), 'r': (17, 12)},
+                         {'c': (494, 171), 'r': (7, 11)},
+                     ]},
+            'mouth': {'box': (443, 208, 80, 34), 'pivot': (483, 225),
+                      'skin_probe': [(470, 242), (440, 210)],
+                      'rounds': mouth_round(
+                          {'open': {'c': (761, 453), 'r': (36, 32)}},
+                          0.52, [(715, 420), (745, 500)], oh_from='open')},
         }),
 })
 

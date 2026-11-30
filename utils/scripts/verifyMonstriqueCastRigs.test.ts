@@ -1,7 +1,7 @@
 // MONSTRIQUE cast rigs (conductor monstress-convention/t-020, t-022, t-023,
 // t-009): the Chapter One NPCs, Francesca, Chapter Three's Laguna, Delta and
-// Cherie and Chapter Four's Countess, Vespa and Blobzo cut from their
-// delivered rig source art,
+// Cherie, Chapter Four's Countess, Vespa and Blobzo and Chapter Five's Nyx,
+// Albina and Siobhan cut from their delivered rig source art,
 // wired for idle, talk, blink and a signature move, staged on their marks in
 // place of the cut-outs and vector sprites, still under reduced motion, with
 // the leads' rules and the editions untouched.
@@ -93,6 +93,7 @@ const HOTSPOTS: Record<CastRigId, string> = {
   blobzo: 'blobzo',
   nyx: 'nyx',
   albina: 'albina',
+  siobhan: 'siobhan',
 }
 const SIGNATURES: Record<CastRigId, string> = {
   odette: 'deal-flourish',
@@ -110,6 +111,7 @@ const SIGNATURES: Record<CastRigId, string> = {
   blobzo: 'jiggle',
   nyx: 'count-in',
   albina: 'diva-fling',
+  siobhan: 'headbang',
 }
 const SIGNATURE_PARTS: Record<CastRigId, string[]> = {
   odette: ['armFrontUpper', 'armFrontLower'],
@@ -127,6 +129,7 @@ const SIGNATURE_PARTS: Record<CastRigId, string[]> = {
   blobzo: ['torso', 'head', 'armFrontUpper'],
   nyx: ['armFrontUpper', 'armFrontLower', 'head'],
   albina: ['armFrontUpper', 'armFrontLower', 'head'],
+  siobhan: ['armFrontUpper', 'armFrontLower', 'head'],
 }
 const BODY = [
   'hips',
@@ -344,7 +347,8 @@ for (const id of CAST_RIG_IDS) {
   const mark = STAGE_MARKS[HOTSPOTS[id]]
   if (id === 'cleo') assert.equal(mark, undefined, 'Cleo has no painted room')
   else assert.ok(mark, id + ' keeps a mark')
-  if (id !== 'cleo') assert.ok(figureFor(id), id + ' cut-out kept as fallback')
+  if (id !== 'cleo' && id !== 'siobhan')
+    assert.ok(figureFor(id), id + ' cut-out kept as fallback')
 }
 assert.deepEqual(STAGE_MARKS.marta, { x: 40, y: 64, cut: 0.3 })
 assert.deepEqual(STAGE_MARKS['odette-ghost'], { x: 21, y: 90 })

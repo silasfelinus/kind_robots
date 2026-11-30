@@ -6,10 +6,13 @@
 // prop pinned to its painted prop; the cast on marks (Nyx and Albina rigged,
 // Vixie and Hettie as cut-outs, the Countess reusing her Chapter Four rig in
 // her crypt, invisible Marta behind her counter until she is heard); Siobhan
-// kept on her vector figure because her delivered figure is human-faced; the
-// six ending plates in both editions and on the ledger's printed front pages;
-// and the crypt confrontation panel, which plays only once the Countess is
-// unmasked. Nothing here is mature art.
+// rigged from her wolf-headed CH56-RERENDER-R1 A-pose but with no cut-out,
+// because both her delivered stage figures are human-faced; the six ending
+// plates in both editions and on the ledger's printed front pages; and the
+// crypt confrontation panel, which plays only once the Countess is unmasked.
+// The confrontation panel and the Last Call plate are their CH56-RERENDER-R1
+// re-renders, with Norb's magnifying lens over his right eye. Nothing here is
+// mature art.
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import { MONSTRESS_CONVENTION } from '../playbookKit/games/monstressConvention'
@@ -51,6 +54,7 @@ import {
   portraitFor,
 } from '../monstrique/stageArt'
 import { castRigFor } from '../monstrique/castRigs'
+import { paintedFiles } from '../monstrique/rig'
 import {
   CHARACTER_MODELS,
   modelForHotspot,
@@ -221,12 +225,36 @@ assert.equal(castRigFor('vixie'), null, 'Vixie is a static cut-out')
 assert.equal(castRigFor('hettie'), null, 'Hettie is a static cut-out')
 assert.ok(castRigFor('draculina'), 'the Countess reuses her Chapter Four rig')
 assert.equal(modelForHotspot('countess-crypt')?.id, 'draculina')
-// Siobhan's delivered figure and A-pose are human-faced, which her sheet
-// forbids: she keeps the vector figure until the re-render, and her portrait
-// is her wolf head sheet.
+// Siobhan: her CH56-RERENDER-R1 A-pose (282288) has her furry wolf head, so
+// she stands on her mark as a rig cut from it and her wolf head sheet
+// (282017), blinking on painted lids. Both her stage figures (282010, then
+// 282287) came back human-faced, which her sheet forbids, so she has no
+// cut-out and the vector figure stays her rig's fallback. Her portrait is her
+// wolf head sheet.
 assert.ok(CHARACTER_MODELS.siobhan.never.includes('human face with ears only'))
-assert.equal(CAST_FIGURES.siobhan, undefined)
-assert.equal(castRigFor('siobhan'), null)
+assert.equal(CAST_FIGURES.siobhan, undefined, 'no human-faced cut-out')
+const siobhan = castRigFor('siobhan')
+assert.ok(siobhan, 'Siobhan is rigged')
+assert.equal(siobhan.seed, 282288, 'cut from the wolf-headed A-pose')
+assert.equal(siobhan.signature, 'headbang')
+assert.ok(siobhan.clips.headbang, 'her signature move is a clip')
+assert.deepEqual(
+  Object.keys(STAGE_MARKS).filter(
+    (id) => modelForHotspot(id)?.id === 'siobhan',
+  ),
+  ['siobhan'],
+)
+const siobhanRig = 'public/monstress-convention/rig/siobhan/'
+assert.notDeepEqual(
+  readFileSync(new URL(siobhanRig + 'eyes-blink.webp', root)),
+  readFileSync(new URL(siobhanRig + 'eyes-open.webp', root)),
+  'Siobhan blinks on painted lids',
+)
+for (const file of paintedFiles(siobhan)) assert.ok(committed(file), file)
+assert.match(
+  read('scripts/cut_monstrique_rig_parts.py'),
+  /siobhan +A-pose ArtImage 282288, head sheet 282017/,
+)
 assert.ok(portraitFor('siobhan')?.src.endsWith('siobhan-neutral.webp'))
 assert.deepEqual(
   Object.keys(CAST_PORTRAITS.albina ?? {}).sort(),
@@ -261,7 +289,7 @@ assert.match(scene, /invisible\s*\?\s*MARTA_INVISIBLE_FIGURE/)
 // the ledger only once that front page is printed.
 const PLATES: Record<string, number> = {
   'little-miss-nobody': 282015,
-  'last-call': 282028,
+  'last-call': 282290,
   'miss-somebody': 282029,
   'miss-scapegoat': 282030,
   'headline-too-early': 282031,
@@ -326,11 +354,21 @@ for (const audience of ['general', 'mature'] as const) {
   assert.equal(cutsceneTriggeredBy(unmasked, unmasked, audience), null)
 }
 
+// The confrontation panel and the Last Call plate are the CH56-RERENDER-R1
+// re-renders (282289, 282290) of 282027 and 282028: the same scenes with
+// Norb's magnifying lens over his right eye. The panel still plays only at the
+// unmasking (above), and neither shows the Countess before it.
+assert.match(read('utils/monstrique/cutscenePanels.ts'), /ArtImage 282289/)
+const lastCall = MONSTRESS_CONVENTION.endings.find((e) => e.id === 'last-call')
+assert.match(String(lastCall?.art.alt), /Iris and Norb bump elbows/)
+assert.doesNotMatch(String(lastCall?.art.alt), /Countess|Draculina/)
+
 // Nothing here is mature art.
 for (const src of [
   ...LATE_ROOMS.map((room) => ROOM_BACKDROPS[room]!.src),
   ...Object.keys(FIGURES).map((id) => CAST_FIGURES[id as 'nyx']!.src),
   MARTA_INVISIBLE_FIGURE.src,
+  ...paintedFiles(siobhan),
   cutscenePanel('confrontation-1', 'general', null)!,
 ])
   assert.doesNotMatch(src, /mature|tub-1|281774/, src + ' is general art')

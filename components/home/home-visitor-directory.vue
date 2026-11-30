@@ -489,7 +489,6 @@ function featureStyle(feature: FeaturedExperience) {
   const accent = posterForFeature(feature)?.poster.palette.a1
   return accent ? { '--visitor-accent': accent } : undefined
 }
-
 </script>
 
 <style scoped>

@@ -438,10 +438,19 @@ assert.match(
   workspaceHeaderSource,
   /<SlimeCityQuickSettings v-if="slimeCityVsPage" header\s*\/>/,
 )
-assert.match(
-  workspaceHeaderSource,
-  /v-else-if="\s*route\.path !== '\/play\/slime-city-pvp' &&\s*slimePvpStore\.pendingTurns > 0\s*"\s+to="\/play\/slime-city\?vs=1"/,
-)
+assert.match(workspaceHeaderSource, /channelContentStore\.visibleChannels/)
+assert.match(workspaceHeaderSource, /gamePins\.isPinned\(tab\.route, automatic\)/)
+assert.match(workspaceHeaderSource, /slime && turns > 0 \? '\/play\/slime-city\?vs=1'/)
+assert.match(workspaceHeaderSource, /v-for="game in gameShortcuts"/)
+for (const settingsPath of [
+  'pages/admin/slime-city.vue',
+  'components/slime-city-quick-settings.vue',
+]) {
+  assert.match(
+    readFileSync(settingsPath, 'utf8'),
+    /<GameHeaderPin\s+game-route="\/play\/slime-city"/,
+  )
+}
 assert.match(
   workspaceHeaderSource,
   /useSlimeCityStore\(pinia\)\.view === 'vs'/,

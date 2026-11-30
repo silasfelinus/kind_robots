@@ -107,6 +107,10 @@
       >
         HIGH CONTRAST · {{ lab.highContrast ? 'ON' : 'OFF' }}
       </button>
+      <GameHeaderPin
+        game-route="/play/slime-city"
+        :default-pinned="pvp.pendingTurns > 0"
+      />
       <slot />
       <button
         type="button"
@@ -122,6 +126,7 @@
 
 <script setup lang="ts">
 import { useSlimeCityStore } from '~/stores/slimeCity'
+import { useSlimeCityPvpStore } from '~/stores/slimeCityPvp'
 import { useSlimeCitySoundStore } from '~/stores/slimeCitySound'
 import { CLASH_SPEEDS } from '~/stores/helpers/slimeCityClashPreference'
 
@@ -130,6 +135,7 @@ withDefaults(defineProps<{ up?: boolean; header?: boolean }>(), {
   header: false,
 })
 const lab = useSlimeCityStore()
+const pvp = useSlimeCityPvpStore()
 const sound = useSlimeCitySoundStore()
 const open = ref(false)
 const gearButton = ref<HTMLButtonElement | null>(null)

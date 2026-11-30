@@ -119,33 +119,34 @@
       </NuxtLink>
 
       <SlimeCityQuickSettings v-if="slimeCityVsPage" header />
-      <NuxtLink
-        v-else-if="
-          route.path !== '/play/slime-city-pvp' &&
-          slimePvpStore.pendingTurns > 0
-        "
-        to="/play/slime-city?vs=1"
-        class="btn btn-ghost btn-sm btn-square shrink-0 rounded-xl border border-base-300 bg-base-100 xl:size-12"
-        :aria-label="slimeCityLabel"
-        :title="slimeCityLabel"
-        data-testid="header-slime-city"
-        @click="openSlimeCityVs"
+      <div
+        v-if="gameShortcuts.length"
+        class="flex max-w-[35vw] shrink-0 items-center gap-1 overflow-x-auto py-1"
+        aria-label="Pinned games"
       >
-        <span class="indicator">
-          <Icon name="kind-icon:cat" class="kr-icon-5 xl:size-6" />
-          <span
-            class="kr-badge-secondary-xs indicator-item whitespace-nowrap tabular-nums"
-            aria-hidden="true"
-            data-testid="header-slime-city-turns"
-          >
-            {{
-              slimePvpStore.pendingTurns > 99
-                ? '99+'
-                : slimePvpStore.pendingTurns
-            }}
+        <NuxtLink
+          v-for="game in gameShortcuts"
+          :key="game.route"
+          :to="game.href"
+          class="btn btn-ghost btn-sm btn-square shrink-0 rounded-xl border border-base-300 bg-base-100 xl:size-12"
+          :aria-label="game.label"
+          :title="game.label"
+          :data-testid="`header-game-${game.tabKey}`"
+          @click="openGameShortcut($event, game.route)"
+        >
+          <span class="indicator">
+            <Icon :name="game.icon" class="kr-icon-5 xl:size-6" />
+            <span
+              v-if="game.turns > 0"
+              class="kr-badge-secondary-xs indicator-item whitespace-nowrap tabular-nums"
+              aria-hidden="true"
+              data-testid="header-slime-city-turns"
+            >
+              {{ game.turns > 99 ? '99+' : game.turns }}
+            </span>
           </span>
-        </span>
-      </NuxtLink>
+        </NuxtLink>
+      </div>
 
       <!-- Workspace help is a single permanent header utility, never a
            second page-caption row. -->
@@ -184,6 +185,7 @@ import type { ResolvedTab } from '@/stores/helpers/channelContent'
 import { useArtJobStore } from '@/stores/artJobStore'
 import { useChannelContentStore } from '@/stores/channelContentStore'
 import { useNavStore } from '@/stores/navStore'
+import { useGameHeaderPinsStore } from '@/stores/gameHeaderPins'
 import { usePageStore } from '@/stores/pageStore'
 import { tutorialPageKey, useTutorialStore } from '@/stores/tutorialStore'
 import { useUserStore } from '@/stores/userStore'
@@ -194,6 +196,8 @@ const fallbackIcon = 'kind-icon:sparkles'
 
 const channelContentStore = useChannelContentStore()
 const navStore = useNavStore()
+const gamePins = useGameHeaderPinsStore()
+onMounted(() => gamePins.hydrate())
 const pageStore = usePageStore()
 const userStore = useUserStore()
 const artJobStore = useArtJobStore()
@@ -278,20 +282,55 @@ const slimeCityVsPage = computed(
       useSlimeCityStore(pinia).view === 'vs'),
 )
 
-const slimeCityLabel = computed(
-  () => `Slime City: ${slimePvpStore.pendingTurns} games awaiting your turn`,
-)
+const gameShortcuts = computed(() => {
+  const tabs = new Map<string, ResolvedTab>()
+  for (const channel of channelContentStore.visibleChannels) {
+    for (const tab of channel.tabs) {
+      if (tab.navigation && tab.route.startsWith('/play/')) {
+        tabs.set(tab.route, tab)
+      }
+    }
+  }
 
-function openSlimeCityVs(event: MouseEvent): void {
+  return [...tabs.values()].flatMap((tab) => {
+    const slime = tab.route === '/play/slime-city'
+    const turns = slime ? slimePvpStore.pendingTurns : 0
+    const automatic =
+      slime &&
+      turns > 0 &&
+      !slimeCityVsPage.value &&
+      route.path !== '/play/slime-city-pvp'
+    if (!gamePins.isPinned(tab.route, automatic)) return []
+
+    return [
+      {
+        route: tab.route,
+        tabKey: tab.tabKey,
+        href: slime && turns > 0 ? '/play/slime-city?vs=1' : tab.route,
+        label:
+          turns > 0
+            ? `${tab.label}: ${turns} games awaiting your turn`
+            : tab.label,
+        icon: tab.icon || fallbackIcon,
+        turns,
+      },
+    ]
+  })
+})
+
+function openGameShortcut(event: MouseEvent, gameRoute: string): void {
   if (
-    route.path === '/play/slime-city' &&
+    gameRoute === '/play/slime-city' &&
+    route.path === gameRoute &&
     !event.ctrlKey &&
     !event.metaKey &&
     !event.shiftKey &&
     !event.altKey &&
     event.button === 0
   ) {
-    useSlimeCityStore(pinia).showVs()
+    const slime = useSlimeCityStore(pinia)
+    if (slimePvpStore.pendingTurns > 0) slime.showVs()
+    else slime.view = 'home'
   }
 }
 

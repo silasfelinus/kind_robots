@@ -442,12 +442,32 @@ assert.match(publicHighlights, /data-testid="visitor-poster-launch"/)
 assert.match(publicHighlights, /launchDialog.value\?\.showModal\(\)/)
 assert.match(publicHighlights, /selectedPoster.copy.blurb/)
 assert.match(publicHighlights, /advertPlayPath\(selectedPoster\)/)
-assert.match(publicHighlights, />\s*Back\s*<\/button>/)
+assert.match(publicHighlights, /aria-label="Close poster"/)
+assert.match(publicHighlights, /@click\.self="launchDialog\?\.close\(\)"/)
+assert.match(publicHighlights, /@close="selectedPoster = null"/)
+assert.match(
+  publicHighlights,
+  /<advert-poster\s+:poster="selectedPoster"\s+:images="selectedPosterView.images"\s+:register-for-export="false"/,
+  'the lightbox displays the same complete curated poster as the gallery',
+)
+assert.match(
+  publicHighlights,
+  /width: min\(100%, calc\(80dvh - 4\.8rem\)\)/,
+  'the portrait poster fits the available viewport height and width',
+)
+assert.match(publicHighlights, /\.visitor-poster-dialog\[open\]/)
+assert.match(publicHighlights, /\.visitor-poster-dialog::backdrop/)
+assert.doesNotMatch(publicHighlights, /modal-box|modal-bottom/)
 assert.match(publicHighlights, />\s*Visit\s*<\/NuxtLink>/)
 assert.doesNotMatch(publicHighlights, /:to="advertPlayPath\(view.poster\)"/)
 assert.match(publicHighlights, /advertStore.loadPublicSelections\(\)/)
 
 const posterComponent = read('components/adverts/advert-poster.vue')
+assert.match(
+  posterComponent,
+  /if \(!posterEl.value \|\| props.registerForExport === false\) return/,
+  'the enlarged poster does not overwrite the gallery export registration',
+)
 assert.match(
   posterComponent,
   /hasCuratedArcadeHero/,

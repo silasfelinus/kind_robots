@@ -259,7 +259,7 @@ const formations = ROOFTOP_FESTIVAL.stages.filter(
   assert.equal(place.lap, 1)
   assert.equal(place.watch, 1, 'after the Guardian the next Watch begins')
   assert.equal(place.stageIndex, 0)
-  assert.equal(stageAt(24).lap, 2, 'after the last Watch, round again')
+  assert.equal(stageAt(30).lap, 2, 'after the last Watch, round again')
   assert.equal(stageAt(5).stage.kind, 'guardian')
   assert.equal(stageAt(3).stage.kind, 'glow')
 }

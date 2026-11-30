@@ -215,7 +215,7 @@ const evening = [ORCHARD_CANOPY, RIVER_OF_LIGHTS]
   assert.equal(stageAt(11, [1]).stage.kind, 'guardian')
   assert.equal(stageAt(12).lap, 1)
   assert.equal(
-    stageAt(30, [0, 0, 0, 1]).zone,
+    stageAt(36, [0, 0, 0, 1]).zone,
     RIVER_OF_LIGHTS,
     'each fork its own way',
   )

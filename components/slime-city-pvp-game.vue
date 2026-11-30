@@ -695,6 +695,7 @@
 </template>
 
 <script setup lang="ts">
+import '~/assets/css/slime-city-gutter-glam.css'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useNavStore } from '@/stores/navStore'
 import { useSlimeCityPvpStore } from '~/stores/slimeCityPvp'

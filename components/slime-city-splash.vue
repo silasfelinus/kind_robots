@@ -16,6 +16,26 @@
         compact
         data-testid="slime-splash-backdrop"
       />
+      <picture v-if="backgroundScene" class="scs-gutter-picture">
+        <source
+          media="(max-width: 599px)"
+          :srcset="gutterBackgroundUrl(backgroundScene, 'mobile')"
+        />
+        <source
+          media="(orientation: portrait)"
+          :srcset="gutterBackgroundUrl(backgroundScene, 'tablet')"
+        />
+        <img
+          :src="gutterBackgroundUrl(backgroundScene, 'desktop')"
+          :class="{ 'is-loaded': backgroundLoaded }"
+          alt=""
+          fetchpriority="high"
+          decoding="async"
+          data-testid="slime-gutter-background"
+          @load="backgroundLoaded = true"
+          @error="backgroundLoaded = false"
+        />
+      </picture>
       <div class="scs-shade"></div>
       <div class="scs-pool"></div>
       <span
@@ -39,6 +59,7 @@
             >{{ letter }}</span
           >
         </h1>
+        <span class="scs-toxic" aria-hidden="true">TOXIC BY DESIGN</span>
         <p class="scs-tagline">
           Six rival crews. Seven districts. One radioactive megacity, and the
           currency is meat.
@@ -187,6 +208,7 @@
           />
           <icon :name="modes[0]!.icon" class="scs-tile-icon" />
           <strong>{{ modes[0]!.title }}</strong>
+          <small class="scs-tile-caption">BATTLE</small>
         </button>
         <button
           v-if="lab.journeyOpen"
@@ -222,6 +244,7 @@
           />
           <icon :name="modes[2]!.icon" class="scs-tile-icon" />
           <strong>{{ modes[2]!.title }}</strong>
+          <small class="scs-tile-caption">CLIMB</small>
         </button>
         <button
           type="button"
@@ -239,6 +262,7 @@
           />
           <icon :name="modes[3]!.icon" class="scs-tile-icon" />
           <strong>{{ modes[3]!.title }}</strong>
+          <small class="scs-tile-caption">BUILD DECKS</small>
         </button>
       </nav>
     </div>
@@ -246,17 +270,28 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useSlimeCityStore } from '~/stores/slimeCity'
 import { useUserStore } from '~/stores/userStore'
 import { slimeArtId } from '~/utils/slimeCity/artManifest'
 import { CAMPAIGN_DISTRICTS } from '~/utils/slimeCity/city'
 import type { Team } from '~/utils/slimeCity/prototypes'
+import {
+  chooseGutterScene,
+  gutterBackgroundUrl,
+  type GutterScene,
+} from '~/utils/slimeCity/gutterGlam'
 
 type Destination = 'clash' | 'campaign' | 'tower' | 'collection'
 
 const lab = useSlimeCityStore()
 const userStore = useUserStore()
+
+const backgroundScene = ref<GutterScene | null>(null)
+const backgroundLoaded = ref(false)
+onMounted(() => {
+  backgroundScene.value = chooseGutterScene()
+})
 
 const TITLE = 'SLIME CITY'.split('')
 
@@ -969,6 +1004,222 @@ onBeforeUnmount(() => clearTimeout(timer))
     transition: none !important;
   }
   .scs-bubble {
+    display: none;
+  }
+}
+
+/* Gutter Glam title: art is the stage, the lettering is a printed poster. */
+.scs {
+  background: #140e1b;
+  box-shadow: inset 0 0 0 3px #ff299e;
+}
+.scs-gutter-picture,
+.scs-gutter-picture img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  pointer-events: none;
+}
+.scs-gutter-picture img {
+  opacity: 0;
+}
+.scs-gutter-picture img.is-loaded {
+  opacity: 1;
+}
+.scs-shade {
+  background: linear-gradient(
+    180deg,
+    #100a19aa 0%,
+    transparent 38%,
+    transparent 72%,
+    #100a19bb 100%
+  );
+}
+.scs-content {
+  width: 100%;
+  padding: clamp(0.65rem, 2cqh, 1.5rem) clamp(0.65rem, 2cqw, 1.6rem);
+}
+.scs-head {
+  align-items: flex-start;
+  padding-top: clamp(0.35rem, 2cqh, 1.2rem);
+}
+.scs-overline {
+  color: #fff4d9;
+  background: #140e1b;
+  padding: 0.35rem 0.6rem;
+  transform: rotate(-1deg);
+}
+.scs-title {
+  position: relative;
+  z-index: 1;
+  max-width: 100%;
+  padding: 0.12em 0.22em 0.2em;
+  background:
+    radial-gradient(circle, #ff299e55 0.8px, transparent 1px) 0 0 / 5px 5px,
+    #140e1b;
+  border-block: 3px solid #ff299e;
+  color: #d5ff22;
+  font-family: Impact, 'Arial Black', system-ui, sans-serif;
+  font-size: clamp(2.5rem, min(11cqw, 15cqh), 8rem);
+  letter-spacing: -0.045em;
+  text-shadow: 0.045em 0.055em #9a237f;
+  transform: rotate(-2deg);
+}
+.scs-toxic {
+  align-self: flex-start;
+  padding: 0.25rem 0.65rem;
+  background: #fff4d9;
+  color: #140e1b;
+  font-size: clamp(0.65rem, 1.5cqw, 0.95rem);
+  font-weight: 1000;
+  font-style: italic;
+  transform: rotate(2deg);
+}
+.scs-tagline {
+  align-self: flex-start;
+  width: fit-content;
+  max-width: min(90%, 42rem);
+  padding: 0.35rem 0.7rem;
+  background: #fff4d9;
+  color: #140e1b;
+  font-style: italic;
+  text-shadow: none;
+  transform: rotate(-1deg);
+}
+.scs-corner {
+  z-index: 2;
+}
+.scs-settings {
+  border: 2px solid #d5ff22;
+  border-radius: 0.15rem;
+  background: #140e1b;
+}
+.scs-modes,
+.scs-modes.no-journey {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(0.4rem, 1.4cqw, 1rem);
+  align-items: end;
+}
+.scs-modes.no-journey {
+  grid-template-columns: 1.25fr 1fr 1fr;
+}
+.scs-tile {
+  --tile-ink: #ff299e;
+  align-items: flex-start;
+  justify-content: flex-end;
+  aspect-ratio: 16 / 10;
+  max-height: 32cqh;
+  padding: clamp(0.4rem, 1.4cqw, 1rem);
+  border: 3px solid var(--tile-ink);
+  border-radius: 0;
+  background: #140e1b;
+  box-shadow:
+    4px 5px 0 #140e1b,
+    -3px -2px 0 #ff299e;
+  transform: skewX(-4deg);
+}
+.scs-tile.primary {
+  --tile-ink: #d5ff22;
+  border-color: var(--tile-ink);
+  box-shadow:
+    4px 5px 0 #140e1b,
+    -3px -2px 0 #ff299e;
+}
+.scs-tile:last-child {
+  --tile-ink: #b978ff;
+}
+.scs-tile.primary::before {
+  background:
+    radial-gradient(circle at 1px 1px, #170f1e33 0.8px, transparent 1px) 0 0 /
+      5px 5px,
+    linear-gradient(100deg, #d5ff22 0 47%, transparent 47.5%),
+    linear-gradient(180deg, transparent 60%, #140e1b 100%);
+}
+.scs-tile.primary :is(strong, .scs-tile-caption, .scs-tile-icon) {
+  color: #170f1e;
+  text-shadow: none;
+  filter: none;
+}
+.scs-tile.primary strong {
+  font-size: clamp(1.5rem, 5cqw, 3.8rem);
+}
+.scs-tile::before {
+  background: linear-gradient(180deg, transparent 18%, #140e1b 88%);
+}
+.scs-tile strong {
+  color: var(--tile-ink);
+  font-size: clamp(0.8rem, 3cqw, 1.8rem);
+  font-style: italic;
+  line-height: 1;
+  text-align: left;
+  transform: skewX(4deg);
+}
+.scs-tile-caption {
+  color: #fff4d9;
+  font-size: clamp(0.55rem, 1.3cqw, 0.9rem);
+  font-weight: 850;
+  letter-spacing: 0.06em;
+  transform: skewX(4deg);
+}
+.scs-tile-icon {
+  color: var(--tile-ink);
+}
+.scs-tile:hover:not(:disabled) {
+  transform: skewX(-4deg) translateY(-3px);
+  border-color: #fff4d9;
+}
+@container slime-splash (max-aspect-ratio: 5 / 4) {
+  .scs-head {
+    align-items: center;
+    padding-top: 0;
+  }
+  .scs-title {
+    font-size: clamp(2rem, min(12cqw, 11cqh), 7rem);
+  }
+  .scs-toxic,
+  .scs-tagline {
+    align-self: center;
+  }
+  .scs-tile {
+    aspect-ratio: 4 / 5;
+    max-height: 28cqh;
+  }
+}
+@container slime-splash (max-width: 34rem) {
+  .scs-modes {
+    gap: 0.45rem;
+  }
+  .scs-tile {
+    padding: 0.35rem;
+    border-width: 2px;
+    transform: none;
+  }
+  .scs-tile:hover:not(:disabled) {
+    transform: translateY(-2px);
+  }
+  .scs-tile strong,
+  .scs-tile-caption {
+    transform: none;
+  }
+  .scs-tile strong {
+    font-size: clamp(0.62rem, 2.8cqw, 1rem);
+  }
+  .scs-tile.primary::before {
+    background: linear-gradient(180deg, transparent 30%, #d5ff22 65%);
+  }
+  .scs-tile.primary strong {
+    font-size: clamp(1rem, 4cqw, 1.7rem);
+  }
+  .scs-tile-caption {
+    font-size: 0.53rem;
+    letter-spacing: 0;
+  }
+}
+@container slime-splash (max-height: 28rem) {
+  .scs-toxic {
     display: none;
   }
 }

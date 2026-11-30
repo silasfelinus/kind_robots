@@ -1125,6 +1125,7 @@
 </template>
 
 <script setup lang="ts">
+import '~/assets/css/slime-city-gutter-glam.css'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useNavStore } from '@/stores/navStore'
 import { CARDS, type Card } from '~/utils/slimeCity/prototypes'

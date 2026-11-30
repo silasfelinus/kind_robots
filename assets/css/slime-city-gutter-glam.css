@@ -1,0 +1,150 @@
+/* Slime City only: a shared printed-comic visual language.
+   Preserve board geometry, faction colors, disabled states and hit targets. */
+[data-theme='slime-city'] .kr-system-bar {
+  background: #170f1e;
+  border-color: #ff299e;
+  border-radius: 0.2rem;
+  box-shadow:
+    0 3px 0 #ff299e,
+    0 5px 0 #150c1b;
+}
+
+.sc-header .sc-tabs {
+  background: #170f1e;
+  border: 0;
+  border-radius: 0;
+}
+.sc-header .sc-tabs button {
+  border-radius: 0.12rem;
+  color: #fff4d9;
+  font-style: italic;
+}
+.sc-header .sc-tabs button.active {
+  background: #d5ff22;
+  color: #170f1e;
+  box-shadow: 2px 2px 0 #ff299e;
+}
+.sc-header .sc-wallet-link {
+  border-radius: 0.2rem;
+  border-color: #ff299e;
+  background: #170f1e;
+}
+
+.slime-lab .sc-shell,
+.scpvp {
+  --glam-ink: #170f1e;
+  --glam-paper: #fff4d9;
+  --glam-lime: #d5ff22;
+  --glam-pink: #ff299e;
+  --glam-violet: #b978ff;
+  --glam-panel: #241629;
+  background:
+    radial-gradient(circle, #ff299e26 0.75px, transparent 1px) 0 0 / 6px 6px,
+    linear-gradient(135deg, #25112d, #170f1e 70%);
+  color: var(--glam-paper);
+}
+
+.slime-lab .sc-shell :is(.sc-collection, .sc-settings, .sc-vs, .sb-board),
+.scpvp .scpvp-lobby {
+  background-color: var(--glam-ink);
+}
+
+.slime-lab
+  .sc-shell
+  :is(
+    .vs-card,
+    .vs-dialog,
+    .tower-card,
+    .sc-builder,
+    .sc-inspect-panel,
+    .sb-pack,
+    .sb-reveal,
+    .scq-panel
+  ),
+.scpvp :is(.scpvp-poster, .scpvp-invite, .scpvp-result-copy, .scq-panel) {
+  border-radius: 0.2rem;
+  border: 2px solid var(--glam-pink);
+  box-shadow: 3px 3px 0 var(--glam-ink);
+}
+
+.slime-lab .sc-shell :is(.vs-card, .tower-card, .sc-inspect-panel),
+.scpvp :is(.scpvp-invite, .scpvp-result-copy) {
+  background-color: var(--glam-panel);
+}
+
+.slime-lab
+  .sc-shell
+  :is(
+    .vs-go,
+    .vs-link-play,
+    .tower-action,
+    .sc-pack-cta,
+    .sc-inspect-action,
+    .sb-buy,
+    .sb-fight,
+    .clash-pass
+  ),
+.scpvp :is(.scpvp-primary, .scpvp-fight) {
+  border-radius: 0.12rem;
+  font-style: italic;
+  font-weight: 950;
+  box-shadow: 2px 3px 0 var(--glam-pink);
+}
+
+.slime-lab
+  .sc-shell
+  :is(
+    .sc-collection-nav button,
+    .sc-settings fieldset,
+    .sb-tab,
+    .sc-builder-actions button,
+    .clash-console button,
+    .scq-gear
+  ),
+.scpvp :is(.scpvp-console button, .scpvp-visibility button, .scq-gear) {
+  border-radius: 0.18rem;
+}
+
+.slime-lab .sc-shell :is(.sc-collection-nav, .sb-top, .clash-console),
+.scpvp .scpvp-console {
+  border-top: 2px solid var(--glam-pink);
+  background-color: var(--glam-ink);
+}
+
+.slime-lab
+  .sc-shell
+  :is(.sc-collection-nav button.active, .sb-tab[aria-selected='true']) {
+  box-shadow: 2px 2px 0 var(--glam-pink);
+}
+.slime-lab .sc-shell :is(.sc-settings-heading, .tower-banner h2, .vs-card h2),
+.scpvp :is(.scpvp-poster-title, .scpvp-result-title) {
+  font-family: Impact, 'Arial Black', system-ui, sans-serif;
+  font-style: italic;
+  letter-spacing: 0.02em;
+  text-shadow: 2px 2px var(--glam-ink);
+}
+
+.slime-lab .sc-shell .sc-settings fieldset {
+  border-color: var(--glam-violet);
+}
+.slime-lab .sc-shell .sc-settings legend {
+  color: var(--glam-paper);
+}
+
+.slime-lab .sc-shell .sb-tile {
+  border-radius: 0.18rem;
+  box-shadow: 2px 2px 0 var(--glam-ink);
+}
+
+.slime-lab .sc-shell :focus-visible,
+.scpvp :focus-visible,
+.sc-header :focus-visible {
+  outline: 2px solid var(--glam-paper, #fff4d9);
+  outline-offset: 2px;
+}
+
+.slime-lab .sc-shell.sc-high-contrast :is(.scs-title, .scs-tagline) {
+  background: #000;
+  color: #fff;
+  text-shadow: none;
+}

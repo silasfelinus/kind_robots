@@ -1932,7 +1932,9 @@ export const SLUICEGATE_STEPS: StageDef = {
 // Gen-2 node 2-2 is a new underwater course (GEN2-WORLDS.md 2-2), distinct
 // from the Gen-1 stage code 2-2 (Glassboat Boneyard, now node 2-3).
 export const KELPGLASS_NODE_ID = '2-2'
-const KELP_COLS = 200
+const KELP_COLS = 250
+// The reef shelf: the old shore, now a dry ledge with a checkpoint between the
+// eastern basin and the vent channel.
 const KELP_SHORE = 184
 const BELL = { left: 64, right: 76, roof: 11, floor: 18, hole: [66, 67] }
 const SECRET = { cap: 96, end: 112, top: 9, bottom: 12 }
@@ -1956,6 +1958,25 @@ export const KELP_WRECK = {
   mast: { col: 154, top: 12, bottom: 13 },
 } as const
 const WRECK = KELP_WRECK
+/**
+ * The Test: past the reef shelf, a vent channel whose current runs west
+ * against her. Glass kelp makes a slalom: trailing stalks force her down to
+ * the seabed, right over a sea vent each, and rising stalks send her back up.
+ * A cork crab beside every vent pulls its cork in bursts, so each low pass
+ * must be timed (or the crab stomped, which corks its vent for good).
+ */
+export const KELP_VENTS = {
+  shelf: { from: KELP_SHORE, to: 193, checkpoint: 190, oilskin: 192 },
+  from: 194,
+  to: 233,
+  shore: 234,
+  goal: 245,
+  trailing: [200, 210, 220, 230],
+  rising: [205, 215, 225],
+  crabOffset: 2,
+  push: -1,
+} as const
+const VENTS = KELP_VENTS
 export const KELPGLASS_SHALLOWS: StageDef = {
   code: '2-kelp',
   name: 'Kelpglass Shallows',
@@ -1971,6 +1992,7 @@ export const KELPGLASS_SHALLOWS: StageDef = {
       top: BELL.roof + 1,
       bottom: 20,
     },
+    { from: VENTS.from, to: VENTS.to, top: 9, bottom: 20 },
   ],
   // Glass-kelp forests: stalks rise from the seabed (swim over) or trail
   // from the surface mat (swim under), so the first half is a slalom.
@@ -1984,8 +2006,12 @@ export const KELPGLASS_SHALLOWS: StageDef = {
     { col: 90, top: 13, bottom: 20 },
     { col: 118, top: 9, bottom: 15 },
     { col: 122, top: 14, bottom: 20 },
-    // A last stand of kelp between the wreck's stern and the far shore.
+    // A last stand of kelp between the wreck's stern and the reef shelf.
     { col: 178, top: 9, bottom: 15 },
+    // The vent channel's slalom: down under each trailing stalk, up over
+    // each rising one.
+    ...VENTS.trailing.map((col) => ({ col, top: 9, bottom: 16 })),
+    ...VENTS.rising.map((col) => ({ col, top: 14, bottom: 20 })),
   ],
   currents: [
     // A river along the seabed that carries her east toward the air bell.
@@ -2008,6 +2034,8 @@ export const KELPGLASS_SHALLOWS: StageDef = {
       bottom: SECRET.bottom - 1,
       push: 2,
     },
+    // The vent channel's current runs west, against her.
+    { from: VENTS.from, to: VENTS.to, top: 9, bottom: 20, push: VENTS.push },
   ],
   wildwater: {
     name: 'Low Tide',
@@ -2041,18 +2069,34 @@ export const KELPGLASS_SHALLOWS: StageDef = {
   rows: Array.from({ length: 24 }, (_, row) => {
     const line = Array.from({ length: KELP_COLS }, () => '.')
     if (row >= 21) line.fill('#')
-    // The harbour shelf she starts on, and the far shore with the goal.
+    // The harbour shelf she starts on, the reef shelf, and the far shore
+    // with the goal.
     if (row >= 9) {
       for (let col = 0; col <= 13; col++) line[col] = '#'
-      for (let col = KELP_SHORE; col < KELP_COLS; col++) line[col] = '#'
+      for (let col = KELP_SHORE; col <= VENTS.shelf.to; col++) line[col] = '#'
+      for (let col = VENTS.shore; col < KELP_COLS; col++) line[col] = '#'
     }
     if (row === 8) {
       line[2] = '@'
       line[8] = '6'
       for (const col of [4, 6, 11, KELP_SHORE + 3, KELP_SHORE + 5])
         line[col] = 'o'
-      line[KELP_SHORE + 11] = 'G'
+      // The shelf checkpoint, with a spare oilskin for the channel.
+      line[VENTS.shelf.checkpoint] = 'K'
+      line[VENTS.shelf.oilskin] = '6'
+      for (const col of [VENTS.shore + 3, VENTS.shore + 5]) line[col] = 'o'
+      line[VENTS.goal] = 'G'
     }
+    // A sea vent on the seabed under every trailing stalk, its cork crab
+    // just east of it; tokens tempt her low through each vent's lane and
+    // reward each climb over a rising stalk.
+    if (row === 20)
+      for (const col of VENTS.trailing) {
+        line[col] = '^'
+        line[col + VENTS.crabOffset] = 'k'
+      }
+    if (row === 18) for (const col of VENTS.trailing) line[col - 2] = 'o'
+    if (row === 12) for (const col of VENTS.rising) line[col] = 'o'
     // Tokens trace the slalom: over rising stalks, under trailing ones.
     if (row === 11) for (const col of [18, 20, 28, 36]) line[col] = 'o'
     if (row === 18) for (const col of [24, 32]) line[col] = 'o'

@@ -359,6 +359,8 @@ type Foe = Body & {
   homeY: number
   carry: number
   pad: Platform | null
+  /** A cork crab tending a sea vent: it stays at the vent instead of walking. */
+  tending?: boolean
   /** A runner glider: flies straight at her at head height; duck, swing or stomp. */
   glide?: boolean
   wallpaperShade?: boolean
@@ -460,7 +462,12 @@ const GUST = 0.9
 const BRIDGE_CYCLE = 270
 const BRIDGE_LIT = 180
 
-type Vent = { x: number; y: number; offset: number }
+/**
+ * A steam vent. An underwater vent with a cork crab beside it is a sea vent:
+ * the crab keeps it corked and pulls the cork in bursts, and a defeated crab
+ * leaves it corked for good.
+ */
+type Vent = { x: number; y: number; offset: number; crab?: Foe }
 export type Icicle = {
   x: number
   y: number
@@ -2217,6 +2224,7 @@ export class PlumberRun implements ArcadeGameInstance {
       }
     }
     formTeacups(teacups)
+    this.tendVents()
     this.checkpoint = {
       x: stage.start.col * TILE + TILE / 2,
       y: (stage.start.row + 1) * TILE - TALL,
@@ -5078,7 +5086,7 @@ export class PlumberRun implements ArcadeGameInstance {
         return
       }
       case 'cork-crab':
-        this.walkFoe(foe, 0.8, true)
+        this.walkFoe(foe, foe.tending ? 0 : 0.8, true)
         return
       case 'rivet-roller': {
         if (foe.state === 'idle' && Math.abs(hero.x - foe.x) < 190) {
@@ -5374,10 +5382,35 @@ export class PlumberRun implements ArcadeGameInstance {
   }
 
   ventActiveAt(vent: Vent, tick: number): number {
+    const crab = vent.crab
+    if (crab && (crab.state === 'gone' || crab.fade)) return 0
     const phase = (tick + vent.offset) % 180
     if (phase >= 120) return 2
     if (phase >= 100) return 1
     return 0
+  }
+
+  /**
+   * Pair each underwater vent with the cork crab on the seabed beside it
+   * (within two tiles, same floor): the crab stays and works the cork.
+   */
+  private tendVents() {
+    for (const vent of this.vents) {
+      const col = Math.floor(vent.x / TILE)
+      const row = Math.floor((vent.y - 1) / TILE)
+      if (this.solid[row * this.stage.cols + col] !== SOLID_WATER) continue
+      const crab = this.foes.find(
+        (foe) =>
+          foe.kind === 'cork-crab' &&
+          !foe.tending &&
+          foe.y === vent.y &&
+          Math.abs(foe.x - vent.x) <= TILE * 2,
+      )
+      if (!crab) continue
+      crab.tending = true
+      crab.dir = crab.x < vent.x ? 1 : -1
+      vent.crab = crab
+    }
   }
 
   private updateVents() {
@@ -8575,6 +8608,21 @@ export class PlumberRun implements ArcadeGameInstance {
       ) {
         g.fillStyle = '#9b7a45'
         g.fillRect(vent.x - 9, vent.y - 5, 18, 5)
+      }
+      const crab = vent.crab
+      if (crab && crab.state !== 'gone' && !crab.fade) {
+        // The crab's cork: snug in the vent mouth, or hoisted in its claw
+        // while the vent bursts.
+        const [x, y] = state
+          ? [crab.x + crab.dir * -2, crab.y - 24 - (state === 2 ? 2 : 0)]
+          : [vent.x, vent.y - 7]
+        g.fillStyle = '#b5834a'
+        g.fillRect(x - 5, y, 10, 7)
+        g.fillStyle = '#d9a86a'
+        g.fillRect(x - 5, y, 10, 2)
+        g.fillStyle = '#7d5530'
+        g.fillRect(x - 3, y + 3, 2, 2)
+        g.fillRect(x + 1, y + 5, 2, 1)
       }
       if (state) {
         const tall = state === 2 ? 60 : 14

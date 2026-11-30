@@ -2116,6 +2116,7 @@ import {
   aliasFor,
   henchmanTell,
   magicCrewWarningAt,
+  magicCrewWarningDescription,
   personFor,
   type Cell,
   type Unit,
@@ -2661,9 +2662,8 @@ function baseCellDescription(cell: Cell) {
       (cell.x + 1) +
       ', row ' +
       (cell.y + 1) +
-      (magicWarning === 'CANDLE'
-        ? '. Candle chain burns next enemy turn. Move away or douse a link.'
-        : '. Ink cloud suppresses exposed heroes next enemy turn. Move away or find cover.') +
+      '. ' +
+      magicCrewWarningDescription(magicWarning) +
       (unit ? ' Occupied by ' + unitName(unit) + '.' : '')
     )
   if (store.isSeismicWarning(cell))

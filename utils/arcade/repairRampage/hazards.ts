@@ -1,7 +1,13 @@
 import { repairTownForCity } from './towns'
 
 export type RepairHazardKind =
-  'gust' | 'gull-flock' | 'pigeon' | 'paparazzi-blimp' | 'rascal'
+  | 'gust'
+  | 'gull-flock'
+  | 'pigeon'
+  | 'paparazzi-blimp'
+  | 'rascal'
+  | 'wave'
+  | 'flowerpot'
 
 export type RepairHazard = {
   kind: RepairHazardKind
@@ -18,6 +24,8 @@ const HAZARD_KINDS: readonly RepairHazardKind[] = [
   'pigeon',
   'paparazzi-blimp',
   'rascal',
+  'wave',
+  'flowerpot',
 ]
 
 export function repairHazardForCity(

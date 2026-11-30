@@ -652,6 +652,15 @@ const finalePolicies: FinalePolicy[] = [
     negotiate: false,
   },
   {
+    name: 'centralized-shield',
+    expose: 'all',
+    guest: 'guest-open',
+    investigate: true,
+    reconcile: false,
+    neglect: false,
+    negotiate: false,
+  },
+  {
     name: 'ordinary-rescue',
     expose: 'all',
     guest: 'guest-private',
@@ -808,8 +817,14 @@ for (const policy of finalePolicies) {
       const explicit =
         day === 29
           ? options.find((option) => option.id === policy.guest)
-          : day === 24 && policy.reconcile
-            ? options.find((option) => option.id === 'plot-return-accountable')
+          : day === 24
+            ? options.find(
+                (option) =>
+                  option.id ===
+                  (policy.reconcile
+                    ? 'plot-return-accountable'
+                    : 'plot-return-separate'),
+              )
             : expose
               ? options.find((option) => option.id.endsWith('-expose'))
               : undefined
@@ -876,6 +891,11 @@ for (const policy of finalePolicies) {
       run = roundTrip(nextSchoolDay(run))
     }
     assert.equal(run.phase, 'finale')
+    assert.equal(
+      run.betrayal?.status,
+      policy.reconcile ? 'reconciled' : 'isolated',
+      policy.name + ': day-24 choice must match the requested policy',
+    )
     for (const order of ['protect', 'command', 'share', 'evacuate'] as const) {
       const ending = roundTrip(finishAcademy(run, order))
       assert.equal(ending.phase, 'ending')
@@ -900,7 +920,8 @@ console.log(
       missing: realTitles.filter((title) => !endingWitnesses.has(title)),
     }),
 )
-assert.ok(
-  endingWitnesses.size >= 4,
-  'the legal witness search must retain basic finale diversity',
+assert.deepEqual(
+  [...endingWitnesses.keys()].sort(),
+  [...realTitles].sort(),
+  'Every real campaign ending must have a legal new-game witness',
 )

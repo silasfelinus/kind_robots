@@ -77,8 +77,7 @@ export const ARCADE_GAMES: ArcadeGameMeta[] = [
     fourButtons: true,
     buttonLabels: { a: 'FIRE', b: 'SWAP', x: 'NEXT TAB', y: 'PREV TAB' },
     startPauses: true,
-    touchClearStage: true,
-    touchClearMinShare: 0,
+    touchLayout: 'spectrum',
     mastery: [
       {
         id: 'rainbow-rescue',

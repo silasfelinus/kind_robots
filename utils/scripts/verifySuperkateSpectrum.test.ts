@@ -1284,14 +1284,14 @@ console.log(
   'Superkate Spectrum: matching, cloud merges, music, hub and career checks passed',
 )
 
-// Touch layout (t-181): Spectrum's labelled four buttons are planned off the board, and on an upright
-// tablet the tall stage narrows for them; a game that does not opt in keeps the old rules.
+// Strict clear-stage planning remains available to other cabinets. Spectrum now
+// uses its own in-screen cannon controls instead of this external layout.
 {
   const { planTouchStage } = await import('../arcade/touchStage')
   const { ARCADE_GAMES } = await import('../arcade/games')
   const meta = ARCADE_GAMES.find((game) => game.slug === 'superkate-spectrum')!
-  assert.equal(meta.touchClearStage, true)
-  assert.equal(meta.touchClearMinShare, 0)
+  assert.equal(meta.touchLayout, 'spectrum')
+  assert.notEqual(meta.touchClearStage, true)
   const plan = (width: number, height: number, extra = {}) =>
     planTouchStage(
       {
@@ -1306,7 +1306,7 @@ console.log(
     )
   const spectrumTouch = {
     labelled: true,
-    minShare: meta.touchClearMinShare,
+    minShare: 0,
   }
   for (const [width, height] of [
     [390, 844],

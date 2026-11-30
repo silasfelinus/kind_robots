@@ -11,8 +11,8 @@ import {
 
 // Superkate's Spectrum through the actual ArcadeCabinet and the real arcade store, in Chromium
 // (conductor kr-arcade t-181, t-184, t-185, t-187). At a 390px phone and a 768px tablet it plays by
-// touch: the clear-stage plan keeps every control (and the leave/fullscreen chips) off the board,
-// the hub tabs and a stage node answer taps on the canvas, and a drag aims and a release fires.
+// touch: the cannon's three controls live inside the screen, the hub tabs and a stage
+// node answer taps on the canvas, and a drag still aims and fires.
 // At 1440px it plays by keyboard and by a standard gamepad. Each width then leaves the cabinet,
 // reopens it over the same localStorage and finds its cleared stage, and a game over still leaves
 // the career (not an erased save) for the next visit.
@@ -165,11 +165,7 @@ function layout(page) {
     }
     return {
       canvas: box(document.querySelector('.cabinet-canvas')),
-      controls: [
-        ...document.querySelectorAll(
-          '.cabinet-overlay .cabinet-dpad, .cabinet-overlay .cabinet-ball, .cabinet-corner-chip, .cabinet-pause-chip',
-        ),
-      ]
+      controls: [...document.querySelectorAll('.spectrum-control')]
         .filter((el) => el.getClientRects().length > 0)
         .map((el) => ({ name: el.className, ...box(el) })),
       scrollWidth: document.documentElement.scrollWidth,
@@ -249,32 +245,36 @@ try {
       await wait(300)
 
       if (touch) {
-        // While a stage plays, the planned controls stay off the board and on the screen.
-        const { canvas, controls, scrollWidth } = await layout(page)
-        assert.ok(controls.length >= 6, `${tag}: touch controls render`)
-        for (const control of controls) {
+        // Three game controls and one pause chip all live inside the canvas.
+        async function checkLayout(viewport) {
+          const { canvas, controls, scrollWidth } = await layout(page)
+          const label = `${viewport.width}x${viewport.height}`
+          assert.equal(controls.length, 4, `${label}: three controls and pause`)
+          assert.equal(await page.locator('.cabinet-overlay').count(), 0)
+          assert.equal(await page.locator('.cabinet-panel').count(), 0)
+          for (const [index, control] of controls.entries()) {
+            assert.ok(
+              control.left >= canvas.left - 1 &&
+                control.right <= canvas.right + 1 &&
+                control.top >= canvas.top - 1 &&
+                control.bottom <= canvas.bottom + 1,
+              `${label}: ${control.name} stays inside the screen`,
+            )
+            for (const other of controls.slice(index + 1))
+              assert.ok(!overlaps(control, other), `${label}: no overlap`)
+          }
           assert.ok(
-            !overlaps(control, canvas),
-            `${tag}: ${control.name} stays off the board`,
+            scrollWidth <= viewport.width,
+            `${label}: no sideways scroll`,
           )
           assert.ok(
-            control.left >= -1 &&
-              control.right <= width + 1 &&
-              control.top >= -1 &&
-              control.bottom <= height + 1,
-            `${tag}: ${control.name} fits the screen`,
+            canvas.right - canvas.left >=
+              Math.min(viewport.width * 0.9, ((viewport.height - 20) * W) / H),
+            `${label}: the board uses the available space`,
           )
         }
-        assert.ok(scrollWidth <= width, `${tag}: no sideways scroll`)
-        // A phone keeps the full width; an upright tablet trades width for clear controls but never
-        // shows a board smaller than a phone's.
-        assert.ok(
-          canvas.right - canvas.left >= Math.min(width * 0.9, 360),
-          `${tag}: the board stays at least phone-sized`,
-        )
-
+        await checkLayout(view)
         if (width === 768) {
-          // Resize the live cabinet as Safari's browser chrome or iPad Split View would.
           for (const viewport of [
             { width: 810, height: 1016 },
             { width: 834, height: 1050 },
@@ -284,43 +284,32 @@ try {
           ]) {
             await page.setViewportSize(viewport)
             await wait(300)
-            const resized = await layout(page)
-            const label = `${viewport.width}x${viewport.height}`
-            assert.equal(
-              await page.locator('.cabinet-overlay--clear').count(),
-              1,
-              `${label}: clear-stage layout stays active`,
-            )
-            for (const control of resized.controls) {
-              assert.ok(
-                !overlaps(control, resized.canvas),
-                `${label}: ${control.name} stays clear after resizing`,
-              )
-              assert.ok(
-                control.left >= -1 &&
-                  control.right <= viewport.width + 1 &&
-                  control.top >= -1 &&
-                  control.bottom <= viewport.height + 1,
-                `${label}: ${control.name} fits after resizing`,
-              )
-            }
-            assert.ok(
-              resized.scrollWidth <= viewport.width,
-              `${label}: no horizontal scrolling`,
-            )
-            if (viewport.width === 810 || viewport.width === 834) {
-              assert.equal(
-                await page.locator('.cabinet-overlay--spectrum-deck').count(),
-                1,
-                `${label}: the portrait cabinet has one control deck`,
-              )
-              assert.ok(
-                resized.canvas.right - resized.canvas.left >= 490,
-                `${label}: board remains readable`,
-              )
-            }
+            await checkLayout(viewport)
           }
         }
+        async function holdControl(name, duration) {
+          const button = page.getByRole('button', { name, exact: true })
+          const box = await button.boundingBox()
+          assert.ok(box)
+          await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+          await page.mouse.down()
+          await wait(duration)
+          await page.mouse.up()
+        }
+        const initialAngle = (await spectrum(page)).angle
+        await holdControl('Aim left', 180)
+        const leftAngle = (await spectrum(page)).angle
+        assert.ok(leftAngle < initialAngle - 0.1, `${tag}: left aims`)
+        await holdControl('Aim right', 240)
+        assert.ok((await spectrum(page)).angle > leftAngle + 0.1)
+        await holdControl('Fire', 50)
+        assert.equal((await spectrum(page)).shot, true, `${tag}: fire shoots`)
+        await page.waitForFunction(() => {
+          const game = (window.__spectrums ?? [])
+            .filter((entry) => !entry.demo)
+            .at(-1).game
+          return !game.shot
+        })
 
         // Drag to aim (up and to the left), release to fire.
         const before = (await spectrum(page)).angle

@@ -249,7 +249,7 @@ for (const seed of TAROT_DECK_SEEDS) {
     // Every earlier seed (including the 2026-11-27 production bootstrap)
     // upgrades to the current recipe; the current recipe is stable.
     const prior = priorSeedPrompts(seed.slug, card.key)
-    assert.equal(prior.length, 5)
+    assert.equal(prior.length, 6)
     // The two oldest recipes always differ from today's; the 2026-11-28 one
     // equals it for decks whose figure did not change (Kind Robots).
     for (const old of prior.slice(0, 2)) assert.notEqual(old, card.prompt)
@@ -606,6 +606,17 @@ for (const entry of ORACLE_READER_LIST.filter((r) => r.id !== 'kind')) {
     ),
   )
   assert.ok(!prior.includes(currentSeedPrompt('zuzu', 'major-06')!))
+  // 2026-11-30: names drew lettering and side cast came out human.
+  for (const card of cards) {
+    assert.ok(!/\b(Ling|Bao|Hollow Bell)\b/.test(card.prompt), card.key)
+  }
+  for (const key of ['major-01', 'queen-of-swords', 'major-05'])
+    assert.ok(currentSeedPrompt('zuzu', key)!.includes('anthro'), key)
+  assert.ok(
+    priorSeedPrompts('zuzu', 'major-01').some((text) =>
+      text.includes('around the town of Hollow Bell'),
+    ),
+  )
 }
 
 console.log('verifyTarotReader: ok')

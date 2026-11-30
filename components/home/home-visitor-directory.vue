@@ -633,7 +633,8 @@ function featureStyle(feature: FeaturedExperience) {
 
 .visitor-mission {
   max-width: 64rem;
-  border: 1px solid color-mix(in srgb, var(--color-primary) 32%, var(--color-base-300));
+  border: 1px solid
+    color-mix(in srgb, var(--color-primary) 32%, var(--color-base-300));
   border-radius: 0.75rem;
   background: var(--color-base-100);
   box-shadow: 0 0.35rem 1.2rem

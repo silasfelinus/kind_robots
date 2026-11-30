@@ -104,10 +104,11 @@ const directory = read('components/home/home-visitor-directory.vue')
 const mission = directory.match(
   /<p\s+v-for="\(paragraph, index\) in founderNoteParagraphs"[\s\S]*?<\/p>/,
 )
-assert.ok(mission, 'founder letter paragraphs present')
-assert.match(mission[0], /class="whitespace-pre-wrap"/)
+const missionHtml = mission?.[0] ?? ''
+assert.ok(missionHtml, 'founder letter paragraphs present')
+assert.match(missionHtml, /class="whitespace-pre-wrap"/)
 assert.doesNotMatch(
-  mission[0],
+  missionHtml,
   /\b(?:truncate|whitespace-nowrap|line-clamp-\d+)\b/,
 )
 assert.match(directory, /Every \$2 buys one mosquito net/)

@@ -106,7 +106,10 @@ const mission = directory.match(
 )
 assert.ok(mission, 'founder letter paragraphs present')
 assert.match(mission[0], /class="whitespace-pre-wrap"/)
-assert.doesNotMatch(mission[0], /\b(?:truncate|whitespace-nowrap|line-clamp-\d+)\b/)
+assert.doesNotMatch(
+  mission[0],
+  /\b(?:truncate|whitespace-nowrap|line-clamp-\d+)\b/,
+)
 assert.match(directory, /Every \$2 buys one mosquito net/)
 
 // 4. /register explains what an account is for in plain words and that the

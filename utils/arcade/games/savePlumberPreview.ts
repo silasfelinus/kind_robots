@@ -810,6 +810,7 @@ export class PlumberRun implements ArcadeGameInstance {
   windy: Uint8Array = new Uint8Array(0)
   private solid!: Uint8Array
   private inactiveSwitchBlocks = new Map<number, string>()
+  private poweredRoseBlocks = new Set<number>()
   /** The tick tile lookups answer for; the jump predictor sets it ahead. */
   private clock: number | null = null
   private pilotStuck = 0
@@ -1552,17 +1553,21 @@ export class PlumberRun implements ArcadeGameInstance {
     this.liftReverseAt = null
     this.liftPhaseOffset = 0
     this.inactiveSwitchBlocks.clear()
+    this.poweredRoseBlocks.clear()
     if (!this.customLevel && !this.endless && !this.autopilot) {
       for (const block of def.switchBlocks ?? []) {
         for (let col = block.from; col <= block.to; col++) {
           const cell = block.row * stage.cols + col
           if (
             this.solid[cell] &&
-            !(block.chapel === '4-c' && this.solid[cell] === SOLID_WATER)
+            !(block.chapel === '4-c' && this.solid[cell] === SOLID_WATER) &&
+            !(block.chapel === '6-c' && this.solid[cell] === SOLID_BRIDGE)
           )
             continue
-          if (this.done.has(block.chapel)) this.solid[cell] = SOLID_BLOCK
-          else this.inactiveSwitchBlocks.set(cell, block.chapel)
+          if (this.done.has(block.chapel)) {
+            this.solid[cell] = SOLID_BLOCK
+            if (block.chapel === '6-c') this.poweredRoseBlocks.add(cell)
+          } else this.inactiveSwitchBlocks.set(cell, block.chapel)
         }
       }
     }
@@ -5493,6 +5498,7 @@ export class PlumberRun implements ArcadeGameInstance {
           SOLID_BLOCK,
         )
         this.inactiveSwitchBlocks.delete(cell)
+        if (chapel === '6-c') this.poweredRoseBlocks.add(cell)
       }
     }
     this.cleared.push(this.stage.code)
@@ -7640,6 +7646,15 @@ export class PlumberRun implements ArcadeGameInstance {
           g.strokeRect(x + 1, y + 1, TILE - 2, TILE - 2)
         }
         if (!s) continue
+        if (this.poweredRoseBlocks.has(cell)) {
+          g.fillStyle = '#b94c88'
+          g.fillRect(x, y, TILE, TILE)
+          g.fillStyle = '#ffb5dc'
+          g.fillRect(x, y, TILE, 4)
+          g.fillStyle = '#f7e3ff'
+          g.fillRect(x + 3, y + 1, 5, 2)
+          continue
+        }
         const above = this.solidAt(col, row - 1)
         if (s === SOLID_WATER) {
           g.fillStyle = 'rgba(46, 128, 196, 0.86)'

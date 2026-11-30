@@ -830,6 +830,35 @@ for (const course of CHAPEL_COURSES.slice(1)) {
     assert.equal(run.solidAt(40, 21), SOLID_BLOCK, 'the valve seals the basin')
     assert.equal(run.seaCurrentAt(40 * TILE, 21 * TILE), 0)
     console.log(`Cobalt Chapel swimming clear: ${(ticks / 60).toFixed(1)} s`)
+  } else if (course.code === '6-c') {
+    const bridges = course.switchBlocks!
+    const crossed = new Set<number>()
+    let ticks = 0
+    let waits = 0
+    while (run.mode === 'play' && ticks < 5400) {
+      const frame = emptyInput()
+      const upcoming = bridges.find(
+        (bridge) =>
+          run.hero.x >= (bridge.from - 3) * TILE &&
+          run.hero.x < bridge.from * TILE - 22,
+      )
+      // Stop far enough from the lip to brake. A six-tile crossing needs
+      // less than 60 ticks at walking speed; leave a generous lit window.
+      if (upcoming && run.tick % 270 > 100) waits++
+      else frame.held.right = true
+      run.update(frame)
+      for (const bridge of bridges)
+        if (run.hero.x > (bridge.to + 1) * TILE) crossed.add(bridge.from)
+      ticks++
+    }
+    assert.equal(run.mode, 'clear', 'cross all six timed crystal spans')
+    assert.equal(crossed.size, 6)
+    assert.ok(waits > 0, 'the route waits for the bridge lights')
+    assert.ok(ticks >= 3600 && ticks <= 5400, '60–90 second clear')
+    assert.equal(run.lives, lives - 1, 'no further deaths')
+    for (const bridge of bridges)
+      assert.equal(run.solidAt(bridge.from, bridge.row), SOLID_BLOCK)
+    console.log(`Rose Chapel timed clear: ${(ticks / 60).toFixed(1)} s`)
   } else {
     const goal = run.goal!
     run.hero = { x: goal.x, y: goal.y - 20, vx: 0, vy: 0 }
@@ -915,6 +944,26 @@ for (const course of CHAPEL_COURSES.slice(1)) {
         done.length ? 0 : 1.2,
       )
       assert.equal(kelp.seaCurrentAt(42 * TILE, 17 * TILE), 1.2)
+    }
+  }
+  if (course.code === '6-c') {
+    for (const code of ['6-2', '7-2', '8-3']) {
+      const courseIndex = CAMPAIGN.findIndex((stage) => stage.code === code)
+      const bridge = CAMPAIGN[courseIndex]!.switchBlocks!.find(
+        (entry) => entry.chapel === '6-c',
+      )!
+      reload.loadStage(courseIndex)
+      fresh.loadStage(courseIndex)
+      fresh.tick = 200
+      reload.tick = 200
+      for (let col = bridge.from; col <= bridge.to; col++) {
+        assert.equal(fresh.solidAt(col, bridge.row), 0, code)
+        assert.equal(reload.solidAt(col, bridge.row), SOLID_BLOCK, code)
+      }
+      if (code === '6-2') {
+        fresh.tick = 0
+        assert.notEqual(fresh.solidAt(bridge.from, bridge.row), 0)
+      }
     }
   }
 }

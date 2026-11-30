@@ -1190,6 +1190,9 @@ export type HopSave = {
   gallery: Record<string, 1 | 2>
   /** Planets whose golden brush is won (a gold-framed picture). */
   brushes: number[]
+  medals?: Record<string, number>
+  puzzleBest?: Record<string, number>
+  reachedPlanet?: number
   /** The planets have all been cleared at least once. */
   cleared?: boolean
   completedTour?: boolean
@@ -1219,6 +1222,14 @@ export function readHopSave(raw: unknown): HopSave | null {
     ? [...new Set(s.brushes)].filter((b): b is number => whole(b, 0, 5))
     : []
   if (s.planet === 6 && brushes.length !== 6) return null
+  const medals: Record<string, number> = {}
+  if (s.medals && typeof s.medals === 'object') for (const [id, bits] of Object.entries(s.medals)) {
+    if (/^(0|[1-9]\\d*)$/.test(id) && Number(id) < STAGES.length && whole(bits, 1, 7)) medals[id] = bits as number
+  }
+  const puzzleBest: Record<string, number> = {}
+  if (s.puzzleBest && typeof s.puzzleBest === 'object') for (const [id, hops] of Object.entries(s.puzzleBest)) {
+    if (/^puzzle-([1-9]|[12]\\d|30)$/.test(id) && whole(hops, 1, 100000)) puzzleBest[id] = hops as number
+  }
   return {
     v: 1,
     planet: s.planet as number,
@@ -1226,6 +1237,9 @@ export function readHopSave(raw: unknown): HopSave | null {
     lives: s.lives as number,
     gallery,
     brushes: brushes.sort((a, b) => a - b),
+    ...(Object.keys(medals).length ? { medals } : {}),
+    ...(Object.keys(puzzleBest).length ? { puzzleBest } : {}),
+    ...(whole(s.reachedPlanet, 1, 5) ? { reachedPlanet: s.reachedPlanet as number } : {}),
     ...(s.cleared === true ? { cleared: true } : {}),
     ...(s.completedTour === true ? { completedTour: true } : {}),
     ...(s.trueCleared === true ? { trueCleared: true } : {}),

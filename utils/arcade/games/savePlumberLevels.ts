@@ -1448,7 +1448,9 @@ export const CHAPEL_COURSES: readonly StageDef[] = [
       if (row === 20) {
         line[2] = '@'
         for (const col of [102, 204, 305, 402, 504, 605]) line[col] = 'K'
-        for (const col of [86, 88, 186, 188, 286, 288, 386, 388, 486, 488, 586, 588])
+        for (const col of [
+          86, 88, 186, 188, 286, 288, 386, 388, 486, 488, 586, 588,
+        ])
           line[col] = 'o'
         line[662] = 'G'
       }

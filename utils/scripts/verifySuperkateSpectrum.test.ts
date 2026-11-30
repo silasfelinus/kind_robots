@@ -399,6 +399,7 @@ const mapStart = emptyInput()
 mapStart.pressed.a = true
 mapRun.update(mapStart)
 assert.equal(mapRun.level, 2, 'Map selection starts the selected replay')
+assert.equal(mapRun.banner, 0, 'Replays start without a chapter intro')
 assert.equal(mapRun.scoreBoard, null, 'Late-stage replay is not ranked')
 assert.equal(spectrumRankedBoard('story', 1), spectrumBoardKey('story'))
 assert.equal(spectrumRankedBoard('story', 2), null)
@@ -919,6 +920,7 @@ const deepClassic = create({
 deepClassic.level = 35
 ;(deepClassic as unknown as { resetBoard: () => void }).resetBoard()
 assert.equal(deepClassic.level, 35)
+assert.equal(deepClassic.banner, 0, 'Classic boards start without an intro')
 // Classic's own line, never a story chapter's (and no chapter lookup past stage 30).
 assert.ok(
   deepClassic.message.includes('NO LIMITS'),
@@ -1093,6 +1095,7 @@ replayChoice.update(emptyInput())
 assert.equal(replayChoice.level, 5)
 finishBoss(replayChoice)
 assert.equal(replayChoice.level, 6)
+assert.equal(replayChoice.banner, 0, 'Advancing does not show an intro')
 assert.equal(
   replayChoice.pendingChoice,
   0,
@@ -1429,7 +1432,11 @@ console.log(
   play.pressed.a = true
   tipped.update(play)
   assert.equal(tipped.choosingMode, false, 'stage 1 begins')
-  tipped.banner = 0
+  assert.equal(tipped.banner, 0, 'Stage 1 begins without an intro')
+  const opening = recorder()
+  tipped.render(opening.context)
+  assert.ok(!opening.text.includes('THE COLOR ENGINE HAS LOST ITS SPARK.'))
+  assert.ok(!opening.text.includes('NO ONE LEAVES HERE FEELING GREY.'))
   for (const power of ['prism', 'burst', 'ribbon'] as const) {
     tipped.grantPower(power)
     assert.equal(tipped.power, power)
@@ -1454,7 +1461,7 @@ console.log(
     resume: readSpectrumSave(null),
   } as Parameters<typeof create>[0]) as unknown as Tipped
   timed.update(play)
-  timed.banner = 0
+  assert.equal(timed.banner, 0)
   timed.grantPower('burst')
   for (let i = 0; i < 300; i++) timed.update(emptyInput())
   assert.equal(timed.powerTip, null, 'the tip times out')
@@ -1462,6 +1469,7 @@ console.log(
     ...options,
     demo: true,
   } as Parameters<typeof create>[0]) as unknown as Tipped
+  assert.equal(demo.banner, 0, 'The attract demo has no intro')
   demo.grantPower('prism')
   assert.equal(demo.powerTip, null, 'the attract demo shows no tutorial')
 }

@@ -32,7 +32,11 @@ import {
   encodeSaveCode,
   decodeSaveCode,
 } from '../cometAcademy/consoleScreens'
-import { IDENTITY_ARCS, fieldFor, identityFor } from '../cometAcademy/identityArcs'
+import {
+  IDENTITY_ARCS,
+  fieldFor,
+  identityFor,
+} from '../cometAcademy/identityArcs'
 import { PATROL_ZONES } from '../cometAcademy/nightPatrols'
 import { ALL_PATROL_STORIES } from '../cometAcademy/patrolStories'
 import {
@@ -787,7 +791,8 @@ for (const signature of evolutionLeads) {
             : day === 24
               ? options.find(
                   (choice) =>
-                    choice.id === (second === 'villain'
+                    choice.id ===
+                    (second === 'villain'
                       ? 'plot-return-separate'
                       : 'plot-return-accountable'),
                 )
@@ -795,8 +800,11 @@ for (const signature of evolutionLeads) {
                 ? protect
                 : state.exploit < 2 && exploit
                   ? exploit
-                  : (second === 'villain' ? exploit : protect) ?? options[0]
-        assert.ok(pick, `${signature} ${first}->${second} day ${day} missing choice ${choiceId}`)
+                  : ((second === 'villain' ? exploit : protect) ?? options[0])
+        assert.ok(
+          pick,
+          `${signature} ${first}->${second} day ${day} missing choice ${choiceId}`,
+        )
         if (day === 16 || day === 23) {
           assert.ok(card.scene.includes(identityFor(signature).realName))
         }
@@ -805,7 +813,8 @@ for (const signature of evolutionLeads) {
         if (day === 16 || day === 23) {
           assert.equal(run.playerEvolution?.form, target)
           assert.deepEqual(run.playerEvolution?.milestones.at(-1), {
-            day, form: target,
+            day,
+            form: target,
           })
         }
         if (day === 20) {
@@ -814,11 +823,16 @@ for (const signature of evolutionLeads) {
           betrayalWitnesses.add(run.betrayal!.person)
         }
         if (day === 24) {
-          assert.equal(run.betrayal?.status, second === 'villain' ? 'isolated' : 'reconciled')
+          assert.equal(
+            run.betrayal?.status,
+            second === 'villain' ? 'isolated' : 'reconciled',
+          )
         }
         const lead = incidentsFor(run)[0]!
         run = assignPlayerCase(run, lead.id)
-        trace.push(`${day}|${site.id}|${pick.id}|${lead.id}|${run.playerEvolution!.form}`)
+        trace.push(
+          `${day}|${site.id}|${pick.id}|${lead.id}|${run.playerEvolution!.form}`,
+        )
         run = roundTrip(resolveDispatch(run))
         run = roundTrip(nextSchoolDay(run))
       }
@@ -833,15 +847,26 @@ for (const signature of evolutionLeads) {
       assert.equal(ending.playerEvolution?.form, second)
       assert.ok(ending.scene.includes(identityFor(signature).realName))
       evolutionWitnesses.add(`${signature}:${first}:${second}`)
-      console.log('PROM_EVOLUTION_WITNESS ' + JSON.stringify({
-        signature, seed, first, second, ending: ending.ending, trace,
-      }))
+      console.log(
+        'PROM_EVOLUTION_WITNESS ' +
+          JSON.stringify({
+            signature,
+            seed,
+            first,
+            second,
+            ending: ending.ending,
+            trace,
+          }),
+      )
     }
   }
 }
 assert.equal(evolutionWitnesses.size, 54)
 assert.equal(betrayalWitnesses.size, 6)
-console.log('PROM_EVOLUTION_COVERAGE ' + JSON.stringify({
-  roleTransitions: evolutionWitnesses.size,
-  betrayalCandidates: betrayalWitnesses.size,
-}))
+console.log(
+  'PROM_EVOLUTION_COVERAGE ' +
+    JSON.stringify({
+      roleTransitions: evolutionWitnesses.size,
+      betrayalCandidates: betrayalWitnesses.size,
+    }),
+)

@@ -1,5 +1,6 @@
 import { loadedImage } from '../ghostTrail/bake'
 import { PLUMBER_WORLDS } from './savePlumberWorlds'
+import { chapelCourse } from './savePlumberLevels'
 import {
   DEFAULT_HEROINE_SEED,
   createHeroine,
@@ -29,6 +30,8 @@ export function plumberStageSlug(name: string): string {
 }
 
 export function plumberStageArt(code: string): string | null {
+  const chapel = code === '3-c' ? chapelCourse(code) : undefined
+  if (chapel) return PLUMBER_ART.stage(code, plumberStageSlug(chapel.name))
   for (const world of PLUMBER_WORLDS)
     for (const stage of world.stages)
       if (stage.code === code)

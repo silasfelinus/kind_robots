@@ -2884,11 +2884,14 @@ export function magicCrewCells(
 }
 
 function proofVertex(center: Cell, point: Cell): boolean {
-  return Math.abs(point.x - center.x) === 1 &&
-    Math.abs(point.y - center.y) === 1
+  return (
+    Math.abs(point.x - center.x) === 1 && Math.abs(point.y - center.y) === 1
+  )
 }
 
-function repeatedCrewRule(unit: Unit): NonNullable<Unit['magicCrewRule']> | null {
+function repeatedCrewRule(
+  unit: Unit,
+): NonNullable<Unit['magicCrewRule']> | null {
   if (unit.fired) return 'fire'
   if (unit.moved) return 'move'
   if (unit.statuses.includes('guarded')) return 'guard'
@@ -2955,10 +2958,7 @@ function magicCrewApproach(state: TrainingState, enemy: Unit, targets: Unit[]) {
     .filter((point) => !rivalHazardAt(state, point))
     .sort(
       (a, b) =>
-        distance(a) - distance(b) ||
-        a.cost - b.cost ||
-        a.y - b.y ||
-        a.x - b.x,
+        distance(a) - distance(b) || a.cost - b.cost || a.y - b.y || a.x - b.x,
     )[0]
   if (move && distance(move) < distance(enemy)) {
     enemy.x = move.x
@@ -2972,8 +2972,9 @@ function magicCrewApproach(state: TrainingState, enemy: Unit, targets: Unit[]) {
 function magicCrewPull(state: TrainingState, enemy: Unit, victim: Unit) {
   if (victim.statuses.includes('guarded')) return
   const distance = gridDistance(victim, enemy)
-  const landing = MAGIC_CROSS
-    .filter((offset) => offset.x !== 0 || offset.y !== 0)
+  const landing = MAGIC_CROSS.filter(
+    (offset) => offset.x !== 0 || offset.y !== 0,
+  )
     .map((offset) => ({ x: victim.x + offset.x, y: victim.y + offset.y }))
     .filter(
       (point) =>
@@ -3006,7 +3007,9 @@ function magicCrewEncore(state: TrainingState, enemy: Unit, center: Cell) {
   const distance = (point: Cell) =>
     Math.min(...heroes.map((hero) => gridDistance(point, hero)))
   const move = reachableCells(state.map, state.units, boosted)
-    .filter((point) => !rivalHazardAt(state, point) && !drytapSlickAt(state, point))
+    .filter(
+      (point) => !rivalHazardAt(state, point) && !drytapSlickAt(state, point),
+    )
     .sort(
       (a, b) =>
         distance(a) - distance(b) ||
@@ -3067,16 +3070,29 @@ export function magicCrewPlan(state: TrainingState, enemy: Unit): boolean {
       }
       note(state, aliasFor(enemy) + ' tugs the stitched corridor.')
     } else if (kind === 'magic-water') {
-      const echo = cells.length && !actorAt(state, center)
-        ? targets
-            .filter((unit) => gridDistance(center, unit) <= 2 &&
-              lineOfSight(state.map, center, unit))
-            .sort((a, b) => gridDistance(center, a) - gridDistance(center, b) ||
-              a.id.localeCompare(b.id))[0]
-        : null
+      const echo =
+        cells.length && !actorAt(state, center)
+          ? targets
+              .filter(
+                (unit) =>
+                  gridDistance(center, unit) <= 2 &&
+                  lineOfSight(state.map, center, unit),
+              )
+              .sort(
+                (a, b) =>
+                  gridDistance(center, a) - gridDistance(center, b) ||
+                  a.id.localeCompare(b.id),
+              )[0]
+          : null
       if (echo) {
         hurtUnit(state, echo, 1)
-        note(state, aliasFor(enemy) + ' sends a watery double to strike ' + aliasFor(echo) + '.')
+        note(
+          state,
+          aliasFor(enemy) +
+            ' sends a watery double to strike ' +
+            aliasFor(echo) +
+            '.',
+        )
       } else note(state, aliasFor(enemy) + ' loses the borrowed reflection.')
     } else if (kind === 'magic-discipline') {
       for (const victim of victims)
@@ -3084,19 +3100,32 @@ export function magicCrewPlan(state: TrainingState, enemy: Unit): boolean {
       note(state, aliasFor(enemy) + ' rings the power-sealing chime.')
     } else if (kind === 'magic-genius') {
       const corners = cells.filter((cell) => proofVertex(center, cell))
-      const broken = corners.length !== 4 ||
+      const broken =
+        corners.length !== 4 ||
         corners.some((corner) => actorAt(state, corner)?.team === 'squad')
       if (!broken)
         for (const victim of victims)
           if (!proofVertex(center, victim)) hurtUnit(state, victim, 1)
-      note(state, aliasFor(enemy) + (broken ? ' loses a vertex; the proof collapses.' : ' closes the geometric proof.'))
+      note(
+        state,
+        aliasFor(enemy) +
+          (broken
+            ? ' loses a vertex; the proof collapses.'
+            : ' closes the geometric proof.'),
+      )
     } else if (kind === 'magic-birthright') {
       for (const victim of victims)
         if (brokeCrewRule(victim, rule)) hurtUnit(state, victim, 1)
       note(state, aliasFor(enemy) + ' enforces the announced house rule.')
     } else {
       const advanced = cells.length && magicCrewEncore(state, enemy, center)
-      note(state, aliasFor(enemy) + (advanced ? ' completes the encore advance.' : ' loses the third clap.'))
+      note(
+        state,
+        aliasFor(enemy) +
+          (advanced
+            ? ' completes the encore advance.'
+            : ' loses the third clap.'),
+      )
     }
     enemy.ap = 0
     updateOutcome(state)
@@ -3116,8 +3145,8 @@ export function magicCrewPlan(state: TrainingState, enemy: Unit): boolean {
         !magicCrewWarningAt(state, unit) &&
         (kind !== 'magic-birthright' || repeatedCrewRule(unit)) &&
         (kind !== 'magic-genius' ||
-          magicCrewCells(state, kind, unit).filter(
-            (point) => proofVertex(unit, point),
+          magicCrewCells(state, kind, unit).filter((point) =>
+            proofVertex(unit, point),
           ).length === 4),
     )
     .sort(

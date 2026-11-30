@@ -827,16 +827,20 @@ for (const signature of [
 ] as const) {
   const stage = clonePreset('lair-' + signature)
   const battle = trainingState(31, stage, { lead: 'accident-fire' })
-  const captain = battle.units.find((unit) => magicCrewKind(unit) === signature)!
+  const captain = battle.units.find(
+    (unit) => magicCrewKind(unit) === signature,
+  )!
   assert.equal(captain.maxHp, 1)
   assert.equal(henchmanTell(captain)?.type, signature)
   const hero = battle.units.find((unit) => unit.team === 'squad')!
   captain.magicCrewTarget = { x: hero.x, y: hero.y }
   if (signature === 'magic-birthright') captain.magicCrewRule = 'fire'
   assert.ok(magicCrewWarningAt(battle, hero))
-  assert.ok(magicCrewCells(battle, signature, hero).some(
-    (point) => gridDistance(point, hero) === 0,
-  ))
+  assert.ok(
+    magicCrewCells(battle, signature, hero).some(
+      (point) => gridDistance(point, hero) === 0,
+    ),
+  )
   const save = createSave({
     slot: 'slot-1',
     perspective: 'hero',
@@ -847,7 +851,9 @@ for (const signature of [
   })
   const loaded = loadSave(serializeSave(save))
   assert.ok(loaded.ok, stage.id)
-  const loadedCaptain = loaded.save.state.units.find((unit) => unit.id === captain.id)!
+  const loadedCaptain = loaded.save.state.units.find(
+    (unit) => unit.id === captain.id,
+  )!
   assert.deepEqual(loadedCaptain.magicCrewTarget, captain.magicCrewTarget)
   assert.equal(loadedCaptain.magicCrewRule, captain.magicCrewRule)
   const before = hero.hp
@@ -863,10 +869,21 @@ for (const signature of [
 
 // Controlled open-ground scenarios exercise the six effects independently of
 // stage-specific walls. Canonical save/roster acceptance above uses real maps.
-function magicFixture(signature: 'magic-earth' | 'magic-water' | 'magic-genius' | 'magic-birthright' | 'magic-social') {
-  const battle = trainingState(31, clonePreset('lair-' + signature), { lead: 'accident-fire' })
+function magicFixture(
+  signature:
+    | 'magic-earth'
+    | 'magic-water'
+    | 'magic-genius'
+    | 'magic-birthright'
+    | 'magic-social',
+) {
+  const battle = trainingState(31, clonePreset('lair-' + signature), {
+    lead: 'accident-fire',
+  })
   battle.map = { width: 9, height: 9, tiles: {} }
-  const captain = battle.units.find((unit) => magicCrewKind(unit) === signature)!
+  const captain = battle.units.find(
+    (unit) => magicCrewKind(unit) === signature,
+  )!
   const hero = battle.units.find((unit) => unit.team === 'squad')!
   const boss = battle.units.find((unit) => unit.lairMastermind)!
   battle.units = [hero, captain, boss]

@@ -1,4 +1,5 @@
 import { IDENTITY_ARCS } from '../cometAcademy/identityArcs'
+import { roleProfileFor } from '../everyVillainTactics/powers'
 import { henchmanForVillain } from '../cometAcademy/villainHenchmen'
 import { importStage, exportStage } from '../everyVillainTactics/stageShare'
 import { createStory } from '../everyVillainTactics/firstBellStory'
@@ -202,7 +203,7 @@ for (const identity of IDENTITY_ARCS) {
     assert.equal(rivals[0]?.identity, identity.signature)
     assert.equal(rivals[0]?.lairMastermind, true)
     assert.equal(aliasFor(rivals[0]!), identity.villain.alias)
-    assert.equal(rivals[0]?.maxHp, 3)
+    assert.equal(rivals[0]?.maxHp, roleProfileFor(identity.signature).hp)
     assert.equal(rivals[1]?.henchmanName, species.captain)
     assert.equal(rivals[2]?.henchmanName, species.name)
     assert.ok(rivals.slice(1).every((unit) => unit.maxHp === 1))

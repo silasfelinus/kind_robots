@@ -685,7 +685,7 @@ function validateSave(save: EvtSave, migrated: boolean): LoadResult {
         unit.hp > 0 ||
         unit.team !== 'rival' ||
         unit.maxHp !== 1 ||
-        !unit.henchmanName ||
+        (save.stage?.lairOwner ? !unit.henchmanName : !unit.henchmanType) ||
         !!unit.lieutenantName)
     )
       return reject(unit.id + ' crew defection is invalid.')

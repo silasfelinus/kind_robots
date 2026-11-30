@@ -893,10 +893,10 @@ const CREW_TELEGRAPHS = [
   'phaseTarget',
   'phaseVictim',
 ] as const
-const isCrewMember = (unit: Unit) =>
+const isCrewMember = (unit: Unit, canonicalLair: boolean) =>
   unit.team === 'rival' &&
   unit.maxHp === 1 &&
-  !!unit.henchmanName &&
+  (canonicalLair ? !!unit.henchmanName : !!unit.henchmanType) &&
   !unit.lieutenantName
 /**
  * Loyalty/defection beat for canonical one-hit SPECIES crews with authored
@@ -907,8 +907,9 @@ const isCrewMember = (unit: Unit) =>
  */
 export function applyCrewDefections(state: TrainingState): string[] {
   const lines: string[] = []
+  const canonicalLair = state.units.some((unit) => unit.lairMastermind)
   for (const captain of state.units) {
-    if (!isCrewMember(captain) || captain.hp > 0) continue
+    if (!isCrewMember(captain, canonicalLair) || captain.hp > 0) continue
     const species = VILLAIN_HENCHMEN.find(
       (entry) => entry.signature === captain.identity,
     )
@@ -920,7 +921,7 @@ export function applyCrewDefections(state: TrainingState): string[] {
       continue
     const crew = state.units.filter(
       (unit) =>
-        isCrewMember(unit) &&
+        isCrewMember(unit, canonicalLair) &&
         unit.identity === captain.identity &&
         unit.henchmanType === captain.henchmanType,
     )

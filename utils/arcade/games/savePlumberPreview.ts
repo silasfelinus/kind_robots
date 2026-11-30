@@ -38,6 +38,7 @@ import {
   CAMPAIGN,
   GEAR_COURSE_CODES,
   chapelCourse,
+  chapelCacheCourse,
   optionalCourse,
   optionalCourseAtNode,
   HUSH_ROOM_WIDTH,
@@ -73,6 +74,7 @@ import {
   PLUMBER_NAME_ALPHABET,
   PLUMBER_NAME_MAX,
   SLOT_COUNT,
+  TOOL_ROLL_CAPACITY,
   plumberName,
   plumberFinaleEnding,
   readPlumberFile,
@@ -618,6 +620,9 @@ export class PlumberRun implements ArcadeGameInstance {
   mapToast = 0
   /** This slot's memory: stages cleared by normal and secret exits, deaths, play time. */
   done = new Set<string>()
+  chapelCaches = new Set<string>()
+  toolRoll: PlumberPower[] = []
+  private chapelCacheRun = false
   secrets = new Set<string>()
   deaths = 0
   private playFrames = 0
@@ -925,6 +930,8 @@ export class PlumberRun implements ArcadeGameInstance {
     this.gears = new Set(slot?.gears ?? [])
     this.pearls = new Set(slot?.pearls ?? [])
     this.done = new Set(slot?.done ?? [])
+    this.chapelCaches = new Set(slot?.chapelCaches ?? [])
+    this.toolRoll = [...(slot?.toolRoll ?? [])]
     this.secrets = new Set(slot?.secrets ?? [])
     this.deaths = slot?.deaths ?? 0
     this.worldWatch = null
@@ -975,6 +982,10 @@ export class PlumberRun implements ArcadeGameInstance {
       ...(this.heroName ? { name: this.heroName } : {}),
       ...(this.power ? { power: this.power } : {}),
       ...(this.reserve ? { reserve: this.reserve } : {}),
+      ...(this.chapelCaches.size
+        ? { chapelCaches: [...this.chapelCaches] }
+        : {}),
+      ...(this.toolRoll.length ? { toolRoll: [...this.toolRoll] } : {}),
       ...(this.travelWithGurgle ? { gurgle: true as const } : {}),
       ...extra,
     }
@@ -1211,6 +1222,15 @@ export class PlumberRun implements ArcadeGameInstance {
       }
       return
     }
+    if (keys.pressed.x && this.toolRoll.length) {
+      const vial = this.toolRoll.shift()!
+      if (this.power && this.power !== vial && !this.reserve)
+        this.reserve = this.power
+      this.power = vial
+      this.remember()
+      playPlumberCue(this.sound, 'power')
+      return
+    }
     if (keys.pressed.y) {
       if (!this.reserve) {
         this.sound.play('warn')
@@ -1249,7 +1269,11 @@ export class PlumberRun implements ArcadeGameInstance {
     const optional = optionalCourseAtNode(node.id)
     if (optional) {
       this.sound.play('level')
-      this.loadDef(optional)
+      const cache =
+        this.done.has(node.id) && !this.chapelCaches.has(node.id)
+          ? chapelCacheCourse(node.id)
+          : undefined
+      this.loadDef(cache ?? optional)
       this.watchStage()
       this.setMode('intro', 150)
       return
@@ -1477,6 +1501,7 @@ export class PlumberRun implements ArcadeGameInstance {
   private loadDef(def: StageDef) {
     const stage = parseStage(def)
     this.stage = stage
+    this.chapelCacheRun = def.chapelCache === true
     this.pipeRooms = enclosedPipeRooms(stage)
     this.mazeRooms = def.mazeRooms
     this.hushRoom = -1
@@ -5349,7 +5374,10 @@ export class PlumberRun implements ArcadeGameInstance {
     const hatched = this.rainBarrel?.hatched ?? true
     const optional = optionalCourse(this.stage.code)
     if (this.customLevel) this.loadDef(this.customLevel)
-    else if (optional) this.loadDef(optional)
+    else if (optional)
+      this.loadDef(
+        (this.chapelCacheRun && chapelCacheCourse(this.stage.code)) || optional,
+      )
     else this.loadStage(this.stageIndex)
     this.checkpoints.forEach((f, i) => {
       f.reached = flags[i] ?? false
@@ -5368,6 +5396,21 @@ export class PlumberRun implements ArcadeGameInstance {
   private stageClear(exit: 'normal' | 'secret' = 'normal') {
     if (this.mode !== 'play') return
     this.clearExit = exit
+    if (this.chapelCacheRun) {
+      if (
+        !this.chapelCaches.has(this.stage.code) &&
+        this.toolRoll.length < TOOL_ROLL_CAPACITY
+      ) {
+        this.chapelCaches.add(this.stage.code)
+        this.toolRoll.push('springstep')
+        this.lives = Math.min(99, this.lives + 1)
+        this.gainTokens(20)
+        this.lives = Math.min(99, this.lives)
+        playPlumberCue(this.sound, 'extraLife')
+      }
+      this.setMode('clear', 170)
+      return
+    }
     if (exit === 'normal' && chapelCourse(this.stage.code)) {
       if (this.stage.code === '4-c') this.seaCurrents = []
       for (const [cell, chapel] of this.inactiveSwitchBlocks) {
@@ -6513,6 +6556,16 @@ export class PlumberRun implements ArcadeGameInstance {
     )
     if (this.reserve)
       this.text(g, 'Y  EQUIP RESERVE', W - 10, H - 24, 9, '#ffd98a', 'right')
+    if (this.toolRoll.length)
+      this.text(
+        g,
+        `X  USE ${powerLabel(this.toolRoll[0]!)} VIAL (${this.toolRoll.length})`,
+        10,
+        H - 4,
+        8,
+        '#ffd98a',
+        'left',
+      )
     const c = worldCompletion(world, progress)
     const soon = !nodeBuilt(here) && here.kind !== 'start'
     this.text(
@@ -6822,9 +6875,13 @@ export class PlumberRun implements ArcadeGameInstance {
         ? `${this.displayName}  ·  ONE LIFE  ·  HOW FAR CAN YOU RUN?`
         : this.mazeRooms
           ? 'FOLLOW THE RISING DRIPS · DOWN AT A DOOR'
-          : chapelCourse(this.stage.code)
-            ? 'REACH THE VALVE TO SOLIDIFY SWITCH BLOCKS'
-            : `${this.displayName}  ×${this.lives}`,
+          : this.chapelCacheRun
+            ? this.toolRoll.length < TOOL_ROLL_CAPACITY
+              ? 'CACHE: 20 TOKENS, 1-UP, SPRINGSTEP VIAL'
+              : 'TOOL ROLL FULL · USE A VIAL ON THE MAP'
+            : chapelCourse(this.stage.code)
+              ? 'REACH THE VALVE TO SOLIDIFY SWITCH BLOCKS'
+              : `${this.displayName}  ×${this.lives}`,
       W / 2,
       172,
       12,

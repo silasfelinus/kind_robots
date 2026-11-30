@@ -8,6 +8,7 @@ import { CITY_SITES, type SiteId } from './cityMap'
 import type { AcademyRun, DispatchReport } from './rules'
 import { ENCOUNTERS, encounterFor, incidentsFor } from './rules'
 import { lateLocationFor } from './lateLocations'
+import { returnVisitFor } from './returnVisits'
 
 // Every picture Capes & Tassels shows, by asset key under public/comet-city-academy.
 // The play page and the Playbook Studio adapter read the same keys, so a render
@@ -180,10 +181,30 @@ export function siteEncounterArtKey(siteId: SiteId): string | null {
   return card ? encounterArtKey(card.title) : null
 }
 
+/** Only return art matching the actual offered card, not an overriding plot. */
+export function returnSceneArtKey(run: AcademyRun | null): string | null {
+  if (
+    !run ||
+    run.flowVersion !== 3 ||
+    run.phase !== 'campus' ||
+    !run.selectedSite
+  )
+    return null
+  const previous = run.visitedDays?.[run.selectedSite]
+  if (!previous || run.day - previous < 7) return null
+  const late = lateLocationFor(run.selectedSite, run.day, previous)
+  const card = late?.card ?? returnVisitFor(run.selectedSite)
+  if (!card || encounterFor(run).title !== card.title) return null
+  return late
+    ? `late-returns/${run.selectedSite}`
+    : returnVisitArtKey(run.selectedSite)
+}
+
 /** The stage picture for an academy moment, or null to keep the drawn academy. */
 export function academyStageArt(
   run: AcademyRun | null,
   resolveOutcome: (report: DispatchReport) => string | null = () => null,
+  resolveLocation: (key: string) => string | null = () => null,
 ): string | null {
   if (!run) return promArt(SPLASH_ART_KEY)
   if (run.phase === 'ending' && run.ending)
@@ -230,23 +251,11 @@ export function academyStageArt(
   if (run.phase === 'dispatch')
     return promArt(incidentArtKey(incidentsFor(run)[0]!.id))
   if (run.phase === 'campus' && run.selectedSite) {
-    const late =
-      run.flowVersion === 3
-        ? lateLocationFor(
-            run.selectedSite,
-            run.day,
-            run.visitedDays?.[run.selectedSite],
-          )
-        : undefined
-    if (late && encounterFor(run).title === late.card.title) {
-      const art = promArt(`late-returns/${run.selectedSite}`)
-      if (art) return art
+    const revisitKey = returnSceneArtKey(run)
+    if (revisitKey) {
+      const revisit = promArt(revisitKey) ?? resolveLocation(revisitKey)
+      if (revisit) return revisit
     }
-    const revisit =
-      run.flowVersion === 3 && run.visitedDays?.[run.selectedSite]
-        ? promArt(returnVisitArtKey(run.selectedSite))
-        : null
-    if (revisit) return revisit
     const key = siteEncounterArtKey(run.selectedSite)
     return key ? promArt(key) : null
   }

@@ -1716,6 +1716,7 @@ import {
   endingArtKey,
   incidentArtKey,
   reviewedIdentityArtwork,
+  returnSceneArtKey,
   slugify,
   studentArtKey,
 } from '~/utils/cometAcademy/artSlots'
@@ -2052,6 +2053,11 @@ const nightArtOutcomeKeys = computed(() => {
   })
 })
 
+const locationArtKeys = computed(() => {
+  const key = returnSceneArtKey(run.value)
+  return key ? [key] : []
+})
+
 function reportOutcomePicture(report: DispatchReport): string | null {
   const current = run.value
   if (!store.settings.art || current?.phase !== 'debrief') return null
@@ -2065,9 +2071,11 @@ watch(
     () => store.settings.art,
     nightArtCaseIds,
     nightArtOutcomeKeys,
+    locationArtKeys,
   ],
-  ([isAdmin, artEnabled, caseIds, outcomeKeys]) => {
-    if (isAdmin && artEnabled) void patrolArt.loadFor(caseIds, outcomeKeys)
+  ([isAdmin, artEnabled, caseIds, outcomeKeys, locationKeys]) => {
+    if (isAdmin && artEnabled)
+      void patrolArt.loadFor(caseIds, outcomeKeys, locationKeys)
   },
   { immediate: true },
 )
@@ -2075,7 +2083,11 @@ watch(
 const stageScenery = computed(
   () =>
     (store.settings.art
-      ? (academyStageArt(run.value, reportOutcomePicture) ??
+      ? (academyStageArt(
+          run.value,
+          reportOutcomePicture,
+          patrolArt.locationImageFor,
+        ) ??
         (nightArtCaseIds.value[0]
           ? incidentPicture(nightArtCaseIds.value[0])
           : null))

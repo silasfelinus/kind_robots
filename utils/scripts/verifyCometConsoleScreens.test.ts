@@ -397,7 +397,7 @@ assert.ok(screens.includes('store.accuse(id)'))
 assert.ok(screens.includes('store.importSave(importCode.value)'))
 assert.ok(store.includes('SETTINGS_KEY') && store.includes('DOSSIER_KEY'))
 assert.ok(
-  /store\.settings\.art\s*\?\s*\(?academyStageArt\(run\.value,\s*reportOutcomePicture\)/.test(
+  /store\.settings\.art\s*\?\s*\(?academyStageArt\(\s*run\.value,\s*reportOutcomePicture,\s*patrolArt\.locationImageFor,?\s*\)/.test(
     page,
   ),
   'stage art stays behind the art setting',

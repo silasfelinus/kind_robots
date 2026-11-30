@@ -36,16 +36,17 @@ for(const factory of [stormDrummer,auroraRibbon,clockworkOwl,moonflowerQueen]){
   // Probe every actual target with beams, waiting through shield intervals.
   const probe=boss as unknown as {targets:Array<{x:number;y:number;hp:number}>}
   const phases=new Set<number>()
-  let friend=false,freed=false
+  let friend=false,freed=false,captured=false
+  const fightWorld={...world,takeFlock:()=>{captured=true}}
   for(let tick=0;tick<3000&&!boss.done;tick++){
-    boss.update(world);phases.add(boss.phase)
+    boss.update(fightWorld);phases.add(boss.phase)
     const p=probe.targets.find(p=>p.hp>0)
     if(p&&tick%4===0){const hit=boss.hit(p.x,p.y);friend ||= !!hit?.friend;freed ||= !!hit?.freeFlock}
   }
   assert.equal(boss.done,true,boss.name)
   assert.equal(phases.size,3)
   if(factory===auroraRibbon)assert.ok(friend)
-  if(factory===moonflowerQueen)assert.ok(freed)
+  if(factory===moonflowerQueen)assert.ok(freed&&captured)
 }
 type Probe={startStage(index:number,branches:number[]):void;update(input:ReturnType<typeof emptyInput>):void;moths:Array<{kind:string}>;guardian:unknown}
 for(const [index,branches] of [[12,[0,0]],[12,[0,1]],[18,[0,0,0]],[18,[0,0,1]]] as const){

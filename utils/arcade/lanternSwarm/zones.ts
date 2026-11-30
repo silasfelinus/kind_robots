@@ -676,7 +676,7 @@ export const RIVER_OF_LIGHTS: Zone = {
 // forty-slot contract. Path orders, groups, tunes and remixes are authored here.
 type LateFormation = { name: string; layout: LayoutName; fill: FillOrder; paths: readonly [PathName,PathName,PathName,PathName]; every: number; tune: number }
 function lateZone(id: string, watch: string, name: string, sky: SkyName, chart: string, moths: [Kind, Kind], glow: GlowName, guardian: GuardianName, bossName: string, scripts: readonly LateFormation[]): Zone {
-  const stages: Stage[] = scripts.map((script,i) => ({
+  const stages: Stage[] = scripts.map<FormationStage>((script,i) => ({
     kind: 'formation',
     name: script.name,
     layout: script.layout,
@@ -722,7 +722,7 @@ export const MOON_GARDEN = lateZone('moon-garden','SMALL HOURS','MOON GARDEN','g
 
 /**
  * The Watches of the night in order; a Watch with two zones is a fork chosen on the Sky Chart.
- * (The Midnight, Small Hours and Dawn Watches join in later slices.)
+ * (Dawn joins in the next slice.)
  */
 export const WATCHES: ReadonlyArray<readonly Zone[]> = [
   [ROOFTOP_FESTIVAL],

@@ -22,6 +22,8 @@
 //   above the water with one gap, dust dusters that fan a curtain with a safe
 //   pocket under them, floating candles for cover, the Fish Kites Glow and
 //   the Heron Kite).
+// - Midnight and Small Hours: four new skies, storm banks, refraction, rotating formations,
+//   moonflower shields, eight late moth kinds, four Glow routes and four Guardians.
 // - The Welcome Glow and the Flock (lanternSwarm/flock.ts): hold B for a warm
 //   cone that befriends a moth diving through it while the gauge is full; up
 //   to four friends fly with the lantern, beam with it and take a hit for it;
@@ -1387,7 +1389,7 @@ class LanternSwarm implements ArcadeGameInstance {
       this.sound.play('blip')
       return
     }
-    if(hit.friend && this.flock.length<FLOCK_MAX) this.flock.push({kind:hit.friend,beam:friendBeam(hit.friend,1)??'straight',x:hit.x,y:hit.y})
+    if(hit.friend && this.flock.length<FLOCK_MAX) { this.flock.push({kind:hit.friend,beam:friendBeam(hit.friend,1)??'straight',x:hit.x,y:hit.y}); this.tally.friends++ }
     if(hit.freeFlock||hit.calmed) {
       const freed=hit.calmed?this.guardianFlock.splice(0):this.guardianFlock.splice(0,1)
       for(const kind of freed)if(this.flock.length<FLOCK_MAX)this.flock.push({kind,beam:friendBeam(kind,1)??'straight',x:hit.x,y:hit.y})

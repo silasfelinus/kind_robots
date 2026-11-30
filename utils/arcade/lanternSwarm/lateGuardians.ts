@@ -23,7 +23,6 @@ class LateGuardian implements BossFight {
   tick=0
   phaseTick=0
   targets:Target[]=[]
-  hp=0
   captured=false
   private cfg:typeof CONFIG[Style]
   constructor(private style:Style,private lap:number) {
@@ -35,7 +34,6 @@ class LateGuardian implements BossFight {
   private resetTargets() {
     this.phaseTick=0
     const count=this.phase===1?this.cfg.count:this.style==='flower'&&this.phase===2?4:1
-    this.hp=0
     this.targets=Array.from({length:count},(_,id)=>({id,x:this.x,y:this.y,hp:this.phase===3?5+this.lap: this.style==='ribbon'?1:2}))
     this.positions()
   }
@@ -64,7 +62,7 @@ class LateGuardian implements BossFight {
     this.tick++;this.phaseTick++
     const t=this.phaseTick
     this.x=W/2+Math.sin(t/(this.phase===3?44:82))* (this.phase===3?75:35)
-    this.y=this.phase===3?88+Math.max(0,Math.sin(t/52))*120:78
+    this.y=this.phase===3?88+Math.max(0,Math.sin(t/52))*160:78
     this.positions()
     const remaining=this.targets.filter(p=>p.hp>0).length
     if(this.style==='storm'&&this.phase===1) {
@@ -88,7 +86,7 @@ class LateGuardian implements BossFight {
     if(this.done)return null
     const target=this.targets.find(p=>p.hp>0&&Math.hypot(p.x-x,p.y-y)<(this.phase===3?18:10))
     if(!target)return null
-    if(this.style==='flower'&&this.phase===1&&this.phaseTick%100>=55)
+    if(this.style==='flower'&&((this.phase===1&&this.phaseTick%100>=55)||(this.phase===2&&!this.captured)))
       return {kind:'shrug',points:0,x,y}
     target.hp--
     const hit:GuardianHit={kind:this.cfg.part,points:target.hp?50:250,x:target.x,y:target.y}
@@ -125,8 +123,9 @@ class LateGuardian implements BossFight {
     }
     for(const p of this.targets.filter(q=>q.hp>0)){
       glow(g,p.x,p.y,15,ramp[4],0.55)
-      shadedOrb(g,p.x,p.y,8,ramp)
-      drawText(g,String(p.hp),p.x,p.y-3,{align:'center',color:'#ffffff',outline:'#101020'})
+      const shielded=this.style==='flower'&&((this.phase===1&&this.phaseTick%100>=55)||(this.phase===2&&!this.captured))
+      shadedOrb(g,p.x,p.y,8,shielded?RAMPS.steel:ramp)
+      drawText(g,shielded?'X':String(p.hp),p.x,p.y-3,{align:'center',color:'#ffffff',outline:'#101020'})
       if(this.style==='storm'&&this.phase===1&&this.phaseTick%(48+this.targets.filter(q=>q.hp>0).length*12)>=30){
         g.fillStyle=rgba(ramp[4],0.18);g.fillRect(p.x-6,p.y+10,12,shipY-p.y)
       }

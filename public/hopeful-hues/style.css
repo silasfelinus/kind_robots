@@ -257,10 +257,15 @@ textarea:focus-visible {
     linear-gradient(180deg, #ffffff55, #ffffff99),
     url('./front/title-hero.webp') center / cover no-repeat;
   align-items: center;
-  justify-content: center;
+  justify-content: safe center;
   padding: 16px;
   text-align: center;
   gap: 14px;
+}
+
+.title-screen > * {
+  flex-shrink: 0;
+  max-width: 100%;
 }
 
 .hh-logo {
@@ -283,12 +288,19 @@ textarea:focus-visible {
 
 .title-cast {
   display: flex;
+  flex-wrap: wrap;
   gap: 4px;
   justify-content: center;
+  width: min(968px, 100%);
+}
+
+.title-cast > div {
+  flex: 0 0 min(104px, calc((100% - 32px) / 9));
+  min-width: 0;
 }
 
 .title-cast svg {
-  width: clamp(54px, 14vw, 84px);
+  width: 100%;
   height: auto;
   filter: drop-shadow(0 6px 8px #a66cff33);
 }
@@ -318,6 +330,55 @@ textarea:focus-visible {
   max-width: 440px;
   padding: 10px 16px;
   font-size: 0.95rem;
+}
+
+.title-cast .cast-portrait {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+}
+
+@media (max-width: 520px) {
+  .title-cast > div {
+    flex-basis: min(76px, calc((100% - 16px) / 5));
+  }
+}
+
+@media (max-height: 650px) {
+  .title-screen {
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .title-screen .hh-logo {
+    width: min(440px, 90%, 55vh);
+  }
+
+  .title-sub {
+    margin: 0;
+    font-size: 0.95rem;
+  }
+
+  .title-cast {
+    max-width: min(100%, 108vh);
+  }
+
+  .title-menu {
+    gap: 6px;
+  }
+
+  .title-menu .btn {
+    padding: 6px 12px;
+  }
+
+  .title-menu .wide {
+    min-height: 48px;
+  }
+
+  .kindness {
+    padding: 6px 12px;
+    font-size: 0.85rem;
+  }
 }
 
 .kindness b {

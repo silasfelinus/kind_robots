@@ -1,6 +1,6 @@
 <template>
-  <main class="kr-surface kr-scroll min-h-0">
-    <div class="flex h-full min-h-0 flex-col gap-2 p-2">
+  <main class="kr-surface min-h-0">
+    <div class="flex min-h-0 flex-1 flex-col gap-2 p-2">
       <header-page-bar>
         <nav
           class="flex min-w-0 flex-1 items-center gap-2 text-xs sm:text-sm"
@@ -36,7 +36,7 @@
       />
       <iframe
         ref="gameFrame"
-        class="hopeful-hues-frame min-h-0 w-full flex-1 rounded-2xl border border-base-content/20"
+        class="hopeful-hues-frame min-h-0 w-full flex-1 basis-0 rounded-2xl border border-base-content/20"
         src="/hopeful-hues/index.html?embedded=1"
         title="Hopeful Hues: a rainbow match-three adventure with Superkate and the Kind Robots"
         allow="fullscreen; autoplay"

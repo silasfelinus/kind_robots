@@ -4,8 +4,8 @@ channelKey: arcade
 tabKey: hopeful-hues
 label: Hopeful Hues
 title: Hopeful Hues · Superkate & the Kind Robots
-subtitle: A rainbow match-three with a Back button
-summary: 'Rainbow match-three with a Back button.'
+subtitle: A rainbow match-three
+summary: 'Rainbow match-three.'
 description: A hopecore match-three across nine hero-led worlds, from Superkate's Rainbow Paradise and Clanktown to a moonlit gothic rose manor and a groovy space-pirate caper. Every world has its own jewels, story, quests, achievements and ending, and you can undo any move.
 icon: kind-icon:hopeful-hues
 image: /hopeful-hues/front/splash.webp

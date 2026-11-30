@@ -964,7 +964,7 @@ for (const [powerIndex, power] of POWERS.entries()) {
             run.betrayal?.person === id && run.betrayal.status !== 'reconciled'
           ),
       )
-      let daylight = ''
+      let daylight: string
       if (patient && !mandatoryStoryDays.has(day)) {
         const treated = tendInfirmary(run, patient)
         assert.equal(treated.phase, 'dispatch')

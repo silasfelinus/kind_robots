@@ -1557,10 +1557,8 @@ export const COBALT_CHAPEL_CACHE: StageDef = {
       line[40] = 'G'
     }
     if (row === 16 || row === 17)
-      for (const col of [10, 11, 12, 23, 24, 25, 35, 36, 37])
-        line[col] = 'B'
-    if (row === 18)
-      for (let col = 10; col <= 37; col++) line[col] = '='
+      for (const col of [10, 11, 12, 23, 24, 25, 35, 36, 37]) line[col] = 'B'
+    if (row === 18) for (let col = 10; col <= 37; col++) line[col] = '='
     return line.join('')
   }),
 }

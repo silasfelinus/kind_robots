@@ -18,8 +18,9 @@
 
     1. who you are      — and a button, because it opens the account menu
     2. tools            — server, reload, card hand, maturity, karma, mana
-    3. notifications
-    4. maturity detail  — optional expanded preference row
+    3. primary navigation, with other pages collapsed
+    4. notifications
+    5. maturity detail  — optional expanded preference row
 
   Tools and wallet were two rows until Silas collapsed them (2026-08-11:
   "karma and mana should be inline with the server and reload icons"), and the
@@ -245,19 +246,6 @@
         </div>
       </div>
 
-      <nav class="grid grid-cols-2 gap-1 rounded-xl border border-base-300 bg-base-200/50 p-2" aria-label="Your pages">
-        <NuxtLink
-          v-for="link in personalLinks"
-          :key="link.route"
-          :to="link.route"
-          class="flex min-h-10 items-center gap-2 rounded-lg px-2 text-xs font-bold hover:bg-base-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
-          @click="store.close"
-        >
-          <Icon :name="link.icon" class="h-4 w-4 shrink-0 text-primary" />
-          {{ link.label }}
-        </NuxtLink>
-      </nav>
-
       <!--
         2. TOOLS AND WALLET, one row. Silas, 2026-08-11: "karma and mana should
         be inline with the server and reload icons, and reload does not need a
@@ -340,6 +328,54 @@
              come between the refresh and the wallet. -->
         <cart-button />
       </div>
+
+      <nav
+        class="flex flex-col gap-1 rounded-xl border border-base-300 bg-base-200/50 p-2"
+        aria-label="Your pages"
+      >
+        <div class="grid grid-cols-2 gap-1">
+          <NuxtLink
+            v-for="link in primaryLinks"
+            :key="link.route"
+            :to="link.route"
+            class="flex min-h-10 items-center gap-2 rounded-lg px-2 text-xs font-bold hover:bg-base-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+            @click="store.close"
+          >
+            <Icon :name="link.icon" class="h-4 w-4 shrink-0 text-primary" />
+            {{ link.label }}
+          </NuxtLink>
+        </div>
+        <button
+          type="button"
+          class="flex min-h-10 w-full items-center gap-2 rounded-lg px-2 text-left text-xs font-bold hover:bg-base-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+          :aria-expanded="morePagesOpen"
+          aria-controls="account-hub-more-pages"
+          @click="morePagesOpen = !morePagesOpen"
+        >
+          <span class="flex-1">More pages</span>
+          <Icon
+            name="kind-icon:chevron-down"
+            class="h-4 w-4 shrink-0 transition-transform"
+            :class="morePagesOpen ? 'rotate-180' : ''"
+          />
+        </button>
+        <div
+          v-show="morePagesOpen"
+          id="account-hub-more-pages"
+          class="grid grid-cols-2 gap-1 border-t border-base-300 pt-1"
+        >
+          <NuxtLink
+            v-for="link in secondaryLinks"
+            :key="link.route"
+            :to="link.route"
+            class="flex min-h-10 items-center gap-2 rounded-lg px-2 text-xs font-bold hover:bg-base-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+            @click="store.close"
+          >
+            <Icon :name="link.icon" class="h-4 w-4 shrink-0 text-primary" />
+            {{ link.label }}
+          </NuxtLink>
+        </div>
+      </nav>
 
       <!-- 4. NOTIFICATIONS. The badge on the avatar is the summary; this is
               the thing itself. -->
@@ -452,6 +488,21 @@ const personalLinks = computed(() => [
   { label: 'Site directory', route: '/navigation', icon: 'kind-icon:map' },
 ])
 
+const primaryRoutes = new Set([
+  '/',
+  '/account',
+  '/messages',
+  '/login',
+  '/register',
+  '/about',
+])
+const primaryLinks = computed(() =>
+  personalLinks.value.filter((link) => primaryRoutes.has(link.route)),
+)
+const secondaryLinks = computed(() =>
+  personalLinks.value.filter((link) => !primaryRoutes.has(link.route)),
+)
+
 /**
  * Whether the nested account menu is showing.
  *
@@ -460,6 +511,7 @@ const personalLinks = computed(() => [
  * back beside the identity row it was moved out of.
  */
 const accountMenuOpen = ref(false)
+const morePagesOpen = ref(false)
 
 const currentUserId = computed(() => {
   return userStore.isLoggedIn ? (userStore.user?.id ?? null) : null
@@ -570,6 +622,7 @@ watch(
   (isOpen) => {
     if (!isOpen) {
       accountMenuOpen.value = false
+      morePagesOpen.value = false
       return
     }
 

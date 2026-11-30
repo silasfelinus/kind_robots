@@ -58,11 +58,31 @@
               <option :value="3">Level 3</option>
             </select>
           </label>
-          <span class="text-sm">{{ filtered.length }} cards</span>
+          <label class="flex flex-col gap-1 text-xs font-bold">
+            Review status
+            <select v-model="status" class="select select-bordered select-sm">
+              <option value="all">All cards</option>
+              <option value="uncleared">Uncleared only</option>
+              <option value="cleared">Cleared only</option>
+            </select>
+          </label>
+          <div class="flex min-w-32 flex-col gap-1 text-xs" aria-live="polite">
+            <strong>{{ review.clearedCards.size }} / {{ CARDS.length }} cleared</strong>
+            <progress
+              class="progress progress-success w-full"
+              :value="review.clearedCards.size"
+              :max="CARDS.length"
+              aria-label="Overall card review progress"
+            />
+            <span>{{ filteredCleared }} / {{ matching.length }} cleared in selection · {{ filtered.length }} shown</span>
+          </div>
+          <p v-if="review.storageWarning" class="w-full text-xs text-warning" role="alert">
+            {{ review.storageWarning }}
+          </p>
         </div>
 
         <p v-if="!filtered.length" class="p-4 text-sm">
-          No cards match these filters.
+          {{ status === 'uncleared' && matching.length ? 'All matching cards cleared!' : 'No cards match these filters.' }}
         </p>
         <article
           v-for="card in visible"
@@ -75,6 +95,16 @@
             <span class="text-xs opacity-70">
               {{ factionName(card.team) }} · {{ card.kind }} · {{ card.id }}
             </span>
+            <label class="flex cursor-pointer items-center gap-2 text-sm font-bold">
+              <input
+                type="checkbox"
+                class="checkbox checkbox-success"
+                :checked="review.clearedCards.has(card.id)"
+                :aria-label="'Cleared: ' + card.name + ' (all evolutions)'"
+                @change="review.toggleCleared(card.id, ($event.target as HTMLInputElement).checked)"
+              />
+              Cleared
+            </label>
           </div>
           <div class="review-row">
             <div class="min-w-0">
@@ -102,7 +132,7 @@
           class="btn btn-outline w-full"
           @click="limit += PAGE_SIZE"
         >
-          Show more · {{ visible.length }} of {{ filtered.length }}
+          Show 16 more · {{ visible.length }} of {{ filtered.length }}
         </button>
       </div>
     </template>
@@ -115,12 +145,14 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useUserStore } from '~/stores/userStore'
 import { useSlimeCityAdminReviewStore } from '~/stores/slimeCityAdminReview'
-import { TEAMS, type Card } from '~/utils/slimeCity/prototypes'
+import { CARDS, TEAMS, type Card } from '~/utils/slimeCity/prototypes'
 import {
+  filterReviewStatus,
   reviewCards,
   type ReviewFaction,
   type ReviewKind,
   type ReviewLevel,
+  type ReviewStatus,
 } from '~/utils/slimeCity/adminReview'
 
 const userStore = useUserStore()
@@ -128,22 +160,36 @@ const review = useSlimeCityAdminReviewStore()
 const faction = ref<ReviewFaction>('all')
 const kind = ref<ReviewKind>('all')
 const level = ref<ReviewLevel>('all')
-const PAGE_SIZE = 8
+const status = ref<ReviewStatus>('all')
+const PAGE_SIZE = 16
 const limit = ref(PAGE_SIZE)
-const filtered = computed(() => reviewCards(faction.value, kind.value))
+const matching = computed(() => reviewCards(faction.value, kind.value))
+const filteredCleared = computed(
+  () => matching.value.filter((card) => review.clearedCards.has(card.id)).length,
+)
+const filtered = computed(() =>
+  filterReviewStatus(matching.value, review.clearedCards, status.value),
+)
 const visible = computed(() => filtered.value.slice(0, limit.value))
+const adminId = computed(() =>
+  userStore.isLoggedIn && userStore.isAdmin ? userStore.user?.id ?? null : null,
+)
 
-watch([faction, kind, level], () => {
+watch([faction, kind, level, status], () => {
   limit.value = PAGE_SIZE
 })
-watch(
-  () => userStore.user?.id,
-  () => review.clear(),
-)
-onMounted(() => {
-  void userStore.initialize()
+watch(adminId, (id) => {
+  review.clear()
+  review.loadChecklist(id)
 })
-onUnmounted(() => review.clear())
+onMounted(async () => {
+  await userStore.initialize()
+  review.loadChecklist(adminId.value)
+})
+onUnmounted(() => {
+  review.clear()
+  review.loadChecklist(null)
+})
 
 function factionName(team: Card['team']) {
   return TEAMS.find((entry) => entry.id === team)?.name ?? 'Mercenaries'

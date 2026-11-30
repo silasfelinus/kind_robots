@@ -1,7 +1,11 @@
 import { defineStore } from 'pinia'
-import { reactive } from 'vue'
+import { computed, reactive, ref } from 'vue'
 import { performFetch } from '~/stores/utils'
-import type { ReviewLevel } from '~/utils/slimeCity/adminReview'
+import {
+  parseClearedCards,
+  setCardCleared,
+  type ReviewLevel,
+} from '~/utils/slimeCity/adminReview'
 
 interface ReviewDraft {
   note: string
@@ -14,6 +18,35 @@ export const useSlimeCityAdminReviewStore = defineStore(
   'slimeCityAdminReview',
   () => {
     const drafts = reactive<Record<string, ReviewDraft>>({})
+
+    const clearedIds = ref<string[]>([])
+    const clearedCards = computed(() => new Set(clearedIds.value))
+    const storageWarning = ref('')
+    let storageKey = ''
+
+    function loadChecklist(userId: number | null) {
+      storageKey = userId === null ? '' : 'slime-city:review-cleared:v1:' + userId
+      clearedIds.value = []
+      storageWarning.value = ''
+      if (!import.meta.client || !storageKey) return
+      try {
+        clearedIds.value = parseClearedCards(localStorage.getItem(storageKey))
+      } catch {
+        storageWarning.value = 'Device storage unavailable. Checks last only for this visit.'
+      }
+    }
+
+    function toggleCleared(cardId: string, cleared: boolean) {
+      if (!storageKey) return
+      clearedIds.value = setCardCleared(clearedIds.value, cardId, cleared)
+      if (!import.meta.client) return
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(clearedIds.value))
+        storageWarning.value = ''
+      } catch {
+        storageWarning.value = 'Could not save checks to this device. Keep this page open to retain them.'
+      }
+    }
 
     function draft(cardId: string | null, level: ReviewLevel): ReviewDraft {
       const key = cardId === null ? 'general' : cardId + ':' + level
@@ -55,6 +88,15 @@ export const useSlimeCityAdminReviewStore = defineStore(
       for (const key of Object.keys(drafts)) delete drafts[key]
     }
 
-    return { drafts, draft, submit, clear }
+    return {
+      drafts,
+      draft,
+      submit,
+      clear,
+      clearedCards,
+      storageWarning,
+      loadChecklist,
+      toggleCleared,
+    }
   },
 )

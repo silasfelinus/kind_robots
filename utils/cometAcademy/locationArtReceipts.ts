@@ -46,9 +46,18 @@ export const LOCATION_ART_RECEIPTS: Readonly<
 export const ENDING_ART_RECEIPTS: Readonly<
   Partial<Record<string, PatrolArtReceipt>>
 > = {
-  'endings/the-city-elects-its-guardians': { artJobId: 79489, artImageId: 282704 },
-  'endings/the-villain-signs-the-record': { artJobId: 79490, artImageId: 282705 },
-  'endings/the-prom-moves-to-the-streets': { artJobId: 79491, artImageId: 282706 },
+  'endings/the-city-elects-its-guardians': {
+    artJobId: 79489,
+    artImageId: 282704,
+  },
+  'endings/the-villain-signs-the-record': {
+    artJobId: 79490,
+    artImageId: 282705,
+  },
+  'endings/the-prom-moves-to-the-streets': {
+    artJobId: 79491,
+    artImageId: 282706,
+  },
   'endings/a-ceasefire-at-dawn': { artJobId: 79492, artImageId: 282707 },
 }
 

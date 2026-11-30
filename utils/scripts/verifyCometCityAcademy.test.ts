@@ -4327,8 +4327,10 @@ assert.ok(patrolArtStore.includes('patrolOutcomeArtReceipt(key)'))
     jobs.add(lateReceipt.artJobId)
     images.add(lateReceipt.artImageId)
     assert.equal(
-      academyStageArt(late, () => null, (requested) =>
-        requested === lateKey ? 'fixture-late-art' : null,
+      academyStageArt(
+        late,
+        () => null,
+        (requested) => (requested === lateKey ? 'fixture-late-art' : null),
       ),
       promArt(lateKey) ?? 'fixture-late-art',
     )

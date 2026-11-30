@@ -84,6 +84,23 @@ export type WildwaterDef = {
    * swimmer (Tidecoat or Gurgle) may turn the tap.
    */
   tide?: { row: number; from: number; to: number }
+  /**
+   * Low Tide: the sea drains out of the rectangle (inclusive tile bounds),
+   * one row at a time from the surface down, over two seconds, except inside
+   * any `keep` rectangle, whose sealed water stays. Once it is dry, every fish
+   * left on the bed (`fish`, tile columns on row `bed`) flops as a bouncy
+   * platform. The sea floods back on the Pearl or a death. Like the tide, only
+   * a swimmer (Tidecoat or Gurgle) may turn the tap.
+   */
+  drain?: {
+    from: number
+    to: number
+    top: number
+    bottom: number
+    keep?: { from: number; to: number; top: number; bottom: number }[]
+    bed: number
+    fish: number[]
+  }
 }
 
 export type StageDef = {
@@ -156,6 +173,7 @@ export type StageDef = {
   autoScroll?: { from: number; to: number; speed: number }
   /** Optional solid steps powered by a cleared Valve Chapel. */
   switchBlocks?: { chapel: string; row: number; from: number; to: number }[]
+  chapelCache?: true
   /** Unlit: only the heroine and moss lanterns cast light. */
   dark?: boolean
   snow?: boolean
@@ -1451,6 +1469,35 @@ export function chapelCourse(code: string | undefined): StageDef | undefined {
   return CHAPEL_COURSES.find((course) => course.code === code)
 }
 
+export const BRASS_CHAPEL_CACHE: StageDef = {
+  code: '3-c',
+  name: 'Brass Chapel Cache',
+  chapelCache: true,
+  rows: Array.from({ length: 24 }, (_, row) => {
+    const line = Array.from({ length: 48 }, () => '.')
+    if (row >= 21) line.fill('#')
+    if (row < 21) {
+      line[0] = 'B'
+      line[47] = 'B'
+    }
+    if (row === 20) {
+      line[2] = '@'
+      line[40] = 'G'
+    }
+    if (row === 19) for (let col = 9; col <= 15; col++) line[col] = '='
+    if (row === 17) for (let col = 16; col <= 22; col++) line[col] = '='
+    if (row === 15) for (let col = 23; col <= 30; col++) line[col] = '='
+    if (row === 13) for (let col = 31; col <= 36; col++) line[col] = '='
+    return line.join('')
+  }),
+}
+
+export function chapelCacheCourse(
+  code: string | undefined,
+): StageDef | undefined {
+  return code === BRASS_CHAPEL_CACHE.code ? BRASS_CHAPEL_CACHE : undefined
+}
+
 export const HUSH_ROOM_WIDTH = 24
 export const HUSH_FLOOR_ROW = 21
 export const HUSH_CEILING_ROW = 8
@@ -1767,6 +1814,35 @@ export const KELPGLASS_SHALLOWS: StageDef = {
       push: 2,
     },
   ],
+  wildwater: {
+    name: 'Low Tide',
+    // The tap stands on the air bell's dry floor; it pulls the plug on the
+    // whole eastern basin, so she runs the seabed where she swam.
+    tap: { col: 69, row: BELL.floor },
+    // The Pearl crowns the wreck's mast stump, up from the dry deck.
+    pearl: { col: WRECK.mast.col, row: WRECK.mast.top },
+    // A barnacle ledge on the shore face, bared by the low water.
+    steps: [{ row: 13, from: 181, to: KELP_SHORE - 1 }],
+    drain: {
+      from: BELL.left,
+      to: KELP_SHORE - 1,
+      top: 9,
+      bottom: 20,
+      // The secret channel is sealed, so its current keeps the Gear.
+      keep: [
+        {
+          from: SECRET.cap + 1,
+          to: SECRET.end,
+          top: SECRET.top + 1,
+          bottom: SECRET.bottom - 1,
+        },
+      ],
+      bed: 21,
+      // A fish at the foot of every wall too tall to jump: the two rising
+      // stalks, stalk 122, the wreck's bow and the shore.
+      fish: [81, 89, 120, 133, 179],
+    },
+  },
   rows: Array.from({ length: 24 }, (_, row) => {
     const line = Array.from({ length: KELP_COLS }, () => '.')
     if (row >= 21) line.fill('#')
@@ -1876,6 +1952,7 @@ export const WILDWATER_COURSE_CODES: readonly string[] = [
   DRIP_PARLOUR.code,
   RUSTBOLT_KEEP.code,
   SLUICEGATE_STEPS.code,
+  KELPGLASS_SHALLOWS.code,
 ]
 
 export const GEAR_COURSE_CODES: readonly string[] = [

@@ -18,6 +18,7 @@
 import { MAX_SAVE_BYTES, serializedSaveBytes } from '../saves'
 import {
   CAMPAIGN,
+  chapelCacheCourse,
   GEAR_COURSE_CODES,
   WILDWATER_COURSE_CODES,
 } from './savePlumberLevels'
@@ -39,6 +40,7 @@ export const PLUMBER_POWERS = [
 ] as const
 
 export type PlumberPower = (typeof PLUMBER_POWERS)[number]
+export const TOOL_ROLL_CAPACITY = 6
 
 function readPower(raw: unknown): PlumberPower | undefined {
   return PLUMBER_POWERS.find((power) => power === raw)
@@ -72,6 +74,8 @@ export type PlumberSlot = {
   name?: string
   power?: PlumberPower
   reserve?: PlumberPower
+  chapelCaches?: string[]
+  toolRoll?: PlumberPower[]
   gurgle?: true
 }
 
@@ -425,6 +429,15 @@ export function readPlumberSlot(
         CAMPAIGN.slice(0, stage).map((s) => s.code),
         true,
       )
+  const chapelCaches = nodeIds(r.chapelCaches, false).filter(
+    (code) => done.includes(code) && !!chapelCacheCourse(code),
+  )
+  const toolRoll = Array.isArray(r.toolRoll)
+    ? r.toolRoll
+        .map(readPower)
+        .filter((power): power is PlumberPower => !!power)
+        .slice(0, TOOL_ROLL_CAPACITY)
+    : []
   const node = legacy
     ? legacyNode(r.node)
     : typeof r.node === 'string'
@@ -447,6 +460,8 @@ export function readPlumberSlot(
     ...(plumberName(r.name) ? { name: plumberName(r.name) } : {}),
     ...(readPower(r.power) ? { power: readPower(r.power) } : {}),
     ...(readPower(r.reserve) ? { reserve: readPower(r.reserve) } : {}),
+    ...(chapelCaches.length ? { chapelCaches } : {}),
+    ...(toolRoll.length ? { toolRoll } : {}),
     ...(r.gurgle === true ? { gurgle: true as const } : {}),
   }
 }

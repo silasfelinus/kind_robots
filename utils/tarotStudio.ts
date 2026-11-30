@@ -353,36 +353,36 @@ type ZuzuCast = {
 export const ZUZU_CAST = {
   zuzu: {
     figure:
-      'zuzukoala, Zuzu the wandering koala ronin, chubby and very short with stubby legs, a small round belly and a big round head, wearing a terracotta zigzag poncho and a wide-brimmed woven straw kasa, a katana strapped across his back',
+      'zuzukoala, anthro koala ronin, chubby and very short with stubby legs, a small round belly and a big round head, wearing a terracotta zigzag poncho and a wide-brimmed woven straw kasa, a katana strapped across his back',
     lora: { id: 4593, strength: 1, stacks: false },
   },
   sister: {
     figure:
-      'zkasister, Ling, a ten-year-old fennec fox girl with enormous ears and sand-colored fur, a ragged pale dress, bandaged wrists, a school satchel and a hard, watchful stare',
+      'zkasister, anthro fennec fox girl about ten years old with a small fox muzzle, enormous ears and sand-colored fur, a ragged pale dress, bandaged wrists, a school satchel and a hard, watchful stare',
     lora: { id: 4583, strength: 0.8, stacks: true },
   },
   toddler: {
     figure:
-      'zkatoddler, Bao, a little fennec fox toddler with enormous ears and sand-colored fur, a ragged checked tunic, big curious eyes and one bandaged paw',
+      'zkatoddler, anthro fennec fox toddler with a tiny fox muzzle, enormous ears and sand-colored fur, a ragged checked tunic, big curious eyes and one bandaged paw',
     lora: { id: 4588, strength: 0.8, stacks: true },
   },
   siblings: {
     figure:
-      'zkasister, zkatoddler, Ling, a ten-year-old fennec fox girl in a ragged pale dress, holding the paw of her little brother Bao, a fennec fox toddler in a checked tunic, both with enormous ears and sand-colored fur',
+      'zkasister, zkatoddler, two anthro fennec fox siblings side by side, a tall girl about ten years old in a ragged pale dress holding the paw of her much smaller toddler brother in a checked tunic, both with fox muzzles, enormous ears and sand-colored fur',
   },
   coyote: {
     figure:
-      'zkacoyote, a thin one-eyed coyote gunslinger with an eyepatch over his right eye, a battered brown hat, a tattered olive riding coat, a revolver on his right hip and a bandaged stump for a right hand',
+      'zkacoyote, anthro coyote with a long canine muzzle, pointed ears and grey-tan fur, thin and one-eyed with an eyepatch over his right eye, a battered brown hat, a tattered olive riding coat, a revolver on his right hip and a bandaged stump for a right hand',
     lora: { id: 4578, strength: 0.8, stacks: true },
   },
   abbess: {
     figure:
-      'zkaabbess, the abbess, an elderly otter nun with a flat round face, brown fur, a black habit and a white wimple',
+      'zkaabbess, anthro otter, an elderly otter nun with whiskers, a flat round otter face and brown fur, a black habit and a white wimple',
     lora: { id: 4595, strength: 0.8, stacks: false },
   },
   nun: {
     figure:
-      'A young otter nun with sleek brown fur, bright eyes, a black habit and a white wimple',
+      'An anthro otter nun with whiskers, a round otter face, sleek brown fur, bright eyes, a black habit and a white wimple',
   },
   crocodile: {
     figure:
@@ -394,7 +394,7 @@ export const ZUZU_CAST = {
   },
   family: {
     figure:
-      'Zuzu the koala ronin in his terracotta zigzag poncho and straw kasa, walking with two fennec fox children, Ling in a ragged pale dress and little Bao in a checked tunic',
+      'A chubby anthro koala ronin in a terracotta zigzag poncho and straw kasa, walking with two anthro fennec fox children, a girl in a ragged pale dress and a toddler in a checked tunic',
   },
 } satisfies Record<string, ZuzuCast>
 
@@ -570,7 +570,7 @@ export const TAROT_DECK_SEEDS: TarotDeckSeed[] = [
     figure:
       'zuzukoala, Zuzu the wandering koala ronin, chubby and very short with stubby legs, a small round belly and a big round head, wearing a terracotta zigzag poncho and a wide-brimmed woven straw kasa, one katana at his side',
     world:
-      'The weird-west samurai frontier around the town of Hollow Bell, false-front saloons beside paper-screen tea houses, adobe missions, mesas and dry creek beds under a low gold sun',
+      'A weird-west samurai frontier town, false-front saloons beside paper-screen tea houses, adobe missions, mesas and dry creek beds under a low gold sun',
     figureFor: (card) => zuzuCardFigure(card),
     lorasFor: (card) => zuzuCardLoras(card),
     isPublic: false,
@@ -589,6 +589,34 @@ const SCENE_STAGING =
 function seedScenePrompt(deck: TarotDeckSeed, card: TarotCatalogCard) {
   return `${deck.figureFor?.(card) ?? deck.figure}. ${card.scene}. ${deck.world}. ${SCENE_STAGING}`
 }
+
+/**
+ * The Zuzu cast as kind_robots#6193 shipped it (2026-11-30), before the
+ * anthro wording: names in the prompt drew lettering, and the coyote and the
+ * abbess came out human.
+ */
+const ZUZU_FIGURES_2026_11_30: Record<string, string> = {
+  zuzu: 'zuzukoala, Zuzu the wandering koala ronin, chubby and very short with stubby legs, a small round belly and a big round head, wearing a terracotta zigzag poncho and a wide-brimmed woven straw kasa, a katana strapped across his back',
+  sister:
+    'zkasister, Ling, a ten-year-old fennec fox girl with enormous ears and sand-colored fur, a ragged pale dress, bandaged wrists, a school satchel and a hard, watchful stare',
+  toddler:
+    'zkatoddler, Bao, a little fennec fox toddler with enormous ears and sand-colored fur, a ragged checked tunic, big curious eyes and one bandaged paw',
+  siblings:
+    'zkasister, zkatoddler, Ling, a ten-year-old fennec fox girl in a ragged pale dress, holding the paw of her little brother Bao, a fennec fox toddler in a checked tunic, both with enormous ears and sand-colored fur',
+  coyote:
+    'zkacoyote, a thin one-eyed coyote gunslinger with an eyepatch over his right eye, a battered brown hat, a tattered olive riding coat, a revolver on his right hip and a bandaged stump for a right hand',
+  abbess:
+    'zkaabbess, the abbess, an elderly otter nun with a flat round face, brown fur, a black habit and a white wimple',
+  nun: 'A young otter nun with sleek brown fur, bright eyes, a black habit and a white wimple',
+  crocodile:
+    'A huge old crocodile with craggy, dusty armored scales and knowing golden eyes',
+  lizard:
+    'A young sand-colored desert monitor lizard with bright curious eyes and a long striped tail',
+  family:
+    'Zuzu the koala ronin in his terracotta zigzag poncho and straw kasa, walking with two fennec fox children, Ling in a ragged pale dress and little Bao in a checked tunic',
+}
+const ZUZU_WORLD_2026_11_30 =
+  'The weird-west samurai frontier around the town of Hollow Bell, false-front saloons beside paper-screen tea houses, adobe missions, mesas and dry creek beds under a low gold sun'
 
 /** SuperKate's world line before the ages theme (it said "grown-up"). */
 const WORLDS_2026_11_28: Record<string, string> = {
@@ -643,6 +671,11 @@ const PRIOR_SEED_RECIPES: ((
   // 2026-11-29 (kind_robots#6136), one grown-woman figure before the ages theme.
   (deck, card) =>
     `${FIGURES_2026_11_29[deck.slug] ?? deck.figureFor?.(card) ?? deck.figure}. ${card.scene}. ${WORLDS_2026_11_28[deck.slug] ?? deck.world}. ${SCENE_STAGING}`,
+  // 2026-11-30 (kind_robots#6193), the Zuzu cast before the anthro wording.
+  (deck, card) =>
+    deck.slug === 'zuzu'
+      ? `${ZUZU_FIGURES_2026_11_30[ZUZU_CARD_CAST[card.key] ?? 'zuzu']}. ${card.scene}. ${ZUZU_WORLD_2026_11_30}. ${SCENE_STAGING}`
+      : '',
 ]
 
 function findSeed(deckSlug: string, cardKey: string) {

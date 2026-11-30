@@ -395,7 +395,7 @@ const input = emptyInput()
 type Game = ReturnType<typeof createSavePlumberPreview>
 function press(
   game: Game,
-  button: 'a' | 'b' | 'y' | 'start' | 'up' | 'down' | 'left' | 'right',
+  button: 'a' | 'b' | 'x' | 'y' | 'start' | 'up' | 'down' | 'left' | 'right',
 ) {
   input.pressed[button] = true
   game.update(input)
@@ -918,6 +918,95 @@ for (const course of CHAPEL_COURSES.slice(1)) {
     }
   }
 }
+
+// Brass Chapel's first return opens a separate reward room.
+const cacheFile = {
+  v: 3,
+  active: 0,
+  slots: [
+    {
+      heroine: 3,
+      stage: 8,
+      node: '3-c',
+      done: ['3-c'],
+      score: 0,
+      lives: 3,
+      tokens: 0,
+    },
+    null,
+    null,
+  ],
+}
+const cacheRun = createSavePlumberPreview(options(cacheFile))
+press(cacheRun, 'start')
+press(cacheRun, 'a')
+assert.equal(cacheRun.mapNodeId, '3-c')
+press(cacheRun, 'a')
+press(cacheRun, 'a')
+assert.equal(cacheRun.stage.name, 'Brass Chapel Cache')
+assert.equal(cacheRun.mode, 'play')
+const cacheWalk = emptyInput()
+cacheWalk.held.right = true
+for (let i = 0; i < 600 && cacheRun.mode === 'play'; i++)
+  cacheRun.update(cacheWalk)
+assert.equal(cacheRun.mode, 'clear')
+assert.equal(cacheRun.tokens, 20)
+assert.equal(cacheRun.lives, 4)
+assert.deepEqual(cacheRun.toolRoll, ['springstep'])
+for (let i = 0; i < 200 && cacheRun.modeTimer; i++) cacheRun.update(input)
+assert.equal(cacheRun.mode, 'map')
+const cacheSave = readPlumberFile(cacheRun.save)
+assert.deepEqual(cacheSave.slots[0]?.chapelCaches, ['3-c'])
+assert.deepEqual(cacheSave.slots[0]?.toolRoll, ['springstep'])
+assert.ok(validPlumberCloudSave(cacheSave))
+const cacheReload = createSavePlumberPreview(options(cacheSave))
+press(cacheReload, 'start')
+press(cacheReload, 'a')
+assert.equal(cacheReload.mapNodeId, '3-c')
+press(cacheReload, 'x')
+assert.equal(cacheReload.power, 'springstep')
+assert.deepEqual(cacheReload.toolRoll, [])
+assert.equal(readPlumberFile(cacheReload.save).slots[0]?.power, 'springstep')
+assert.equal(readPlumberFile(cacheReload.save).slots[0]?.toolRoll, undefined)
+press(cacheReload, 'a')
+press(cacheReload, 'a')
+assert.equal(cacheReload.stage.name, 'Brass Chapel', 'no second cache reward')
+assert.equal(cacheReload.tokens, 20)
+assert.equal(cacheReload.lives, 4)
+
+const fullCache = readPlumberFile({
+  ...cacheFile,
+  slots: [
+    {
+      ...cacheFile.slots[0],
+      toolRoll: Array.from({ length: 6 }, () => 'sailwing'),
+    },
+    null,
+    null,
+  ],
+})
+const fullRun = createSavePlumberPreview(options(fullCache))
+press(fullRun, 'start')
+press(fullRun, 'a')
+press(fullRun, 'a')
+press(fullRun, 'a')
+assert.equal(fullRun.stage.name, 'Brass Chapel Cache')
+for (let i = 0; i < 600 && fullRun.mode === 'play'; i++)
+  fullRun.update(cacheWalk)
+assert.equal(fullRun.mode, 'clear')
+assert.equal(fullRun.chapelCaches.size, 0, 'full roll does not burn a reward')
+assert.equal(fullRun.lives, 3)
+assert.equal(fullRun.tokens, 0)
+for (let i = 0; i < 200 && fullRun.modeTimer; i++) fullRun.update(input)
+press(fullRun, 'x')
+assert.equal(fullRun.toolRoll.length, 5)
+press(fullRun, 'a')
+press(fullRun, 'a')
+for (let i = 0; i < 600 && String(fullRun.mode) === 'play'; i++)
+  fullRun.update(cacheWalk)
+assert.equal(fullRun.mode, 'clear')
+assert.equal(fullRun.toolRoll.length, 6)
+assert.ok(fullRun.chapelCaches.has('3-c'))
 
 // Rustbolt's main road is gated by two real keys, not a map bypass.
 const keep = createSavePlumberPreview(

@@ -292,6 +292,7 @@ const MUTABLE = new Set<string>([
   'burrowTarget',
   'cinderTarget',
   'magicCrewTarget',
+  'magicCrewRule',
   'hushTarget',
   'jingleMutedUntil',
   'errorTarget',
@@ -702,6 +703,20 @@ function validateSave(save: EvtSave, migrated: boolean): LoadResult {
           )))
     )
       return reject(unit.id + ' magic crew target is invalid.')
+    if (
+      unit.magicCrewRule !== undefined &&
+      unit.magicCrewRule !== null &&
+      (magicCrewKind(unit) !== 'magic-birthright' ||
+        !unit.magicCrewTarget ||
+        !['fire', 'move', 'guard'].includes(unit.magicCrewRule))
+    )
+      return reject(unit.id + ' magic crew house rule is invalid.')
+    if (
+      magicCrewKind(unit) === 'magic-birthright' &&
+      unit.magicCrewTarget &&
+      !unit.magicCrewRule
+    )
+      return reject(unit.id + ' magic crew house rule is missing.')
     if (
       unit.cinderTarget !== undefined &&
       (unit.henchmanType !== 'cinder' ||

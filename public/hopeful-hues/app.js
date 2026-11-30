@@ -2392,6 +2392,7 @@
       title: 'Settings',
       body: `<div class="settings-row"><b>Music</b><input type="range" min="0" max="1" step="0.05" value="${s.music}" data-range="music" aria-label="Music volume"></div>
         <div class="settings-row"><b>Sound effects</b><input type="range" min="0" max="1" step="0.05" value="${s.sfx}" data-range="sfx" aria-label="Sound effects volume"></div>
+        <div class="settings-row"><kr-game-header-pin></kr-game-header-pin></div>
         ${toggle('reducedMotion', 'Reduced motion', 'Calmer animations and faster cascades.')}
         ${toggle('highContrast', 'High contrast', 'Stronger text and outlines.')}
         ${toggle('symbols', 'Color symbols on tiles', 'Each color also has its own shape symbol.')}

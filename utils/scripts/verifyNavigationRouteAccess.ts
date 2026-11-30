@@ -449,6 +449,7 @@ assert.match(gameHeaderPinSource, /channels\.visibleChannels/)
 assert.match(gameHeaderPinSource, /isGameShortcutTab\(tab\)/)
 for (const settingsPath of [
   'components/navigation/account-hub.vue',
+  'components/monstrexx/monstrexx-front.vue',
   'components/playbook-kit/playbook-kit-settings.vue',
   'components/arcade/arcade-cabinet.vue',
   'components/cthulhuquarium/cthulhuquarium-settings.vue',
@@ -482,6 +483,19 @@ assert.match(
   workspaceHeaderSource,
   /useSlimeCityStore\(pinia\)\.view === 'vs'/,
 )
+for (const page of ['chessweeper', 'hopeful-hues']) {
+  assert.match(
+    readFileSync(`pages/play/${page}.vue`, 'utf8'),
+    /<GameHeaderPinFrame\b/,
+  )
+}
+for (const path of [
+  'public/chessweeper/triple.html',
+  'public/chessweeper/progression.js',
+  'public/hopeful-hues/app.js',
+]) {
+  assert.match(readFileSync(path, 'utf8'), /<kr-game-header-pin>/)
+}
 const slimePvpStoreSource = readFileSync('stores/slimeCityPvp.ts', 'utf8')
 assert.match(
   slimePvpStoreSource,

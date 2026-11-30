@@ -127,6 +127,14 @@
             <icon name="kind-icon:settings" class="h-6 w-6" />
           </button>
         </div>
+        <NuxtLink
+          v-if="userStore.isLoggedIn && userStore.isAdmin"
+          to="/admin/slime-city-review"
+          class="btn btn-xs btn-outline self-start"
+          data-testid="slime-admin-review-link"
+        >
+          Admin portal
+        </NuxtLink>
       </header>
 
       <section
@@ -240,6 +248,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref } from 'vue'
 import { useSlimeCityStore } from '~/stores/slimeCity'
+import { useUserStore } from '~/stores/userStore'
 import { slimeArtId } from '~/utils/slimeCity/artManifest'
 import { CAMPAIGN_DISTRICTS } from '~/utils/slimeCity/city'
 import type { Team } from '~/utils/slimeCity/prototypes'
@@ -247,6 +256,7 @@ import type { Team } from '~/utils/slimeCity/prototypes'
 type Destination = 'clash' | 'campaign' | 'tower' | 'collection'
 
 const lab = useSlimeCityStore()
+const userStore = useUserStore()
 
 const TITLE = 'SLIME CITY'.split('')
 

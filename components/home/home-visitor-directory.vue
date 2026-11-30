@@ -300,7 +300,8 @@ onMounted(() => void advertStore.loadPublicSelections())
 defineProps<{ admin: boolean }>()
 defineEmits<{ openDashboard: [] }>()
 
-const founderNoteParagraphs = `Kind Robots was inspired by the idea that AI can be used to benefit humanity.  Against Malaria was chosen because it was googled as the mathematically optimal way to save a human life through donations.
+const founderNoteParagraphs =
+  `Kind Robots was inspired by the idea that AI can be used to benefit humanity.  Against Malaria was chosen because it was googled as the mathematically optimal way to save a human life through donations.
 
 Everything on this site is free and under active development.
 

@@ -8798,8 +8798,14 @@ export class PlumberRun implements ArcadeGameInstance {
         g.lineWidth = 1
         const spin = p.x / 6
         g.beginPath()
-        g.moveTo(p.x + offset - Math.cos(spin) * 4, p.y + 10 - Math.sin(spin) * 4)
-        g.lineTo(p.x + offset + Math.cos(spin) * 4, p.y + 10 + Math.sin(spin) * 4)
+        g.moveTo(
+          p.x + offset - Math.cos(spin) * 4,
+          p.y + 10 - Math.sin(spin) * 4,
+        )
+        g.lineTo(
+          p.x + offset + Math.cos(spin) * 4,
+          p.y + 10 + Math.sin(spin) * 4,
+        )
         g.stroke()
       }
       return

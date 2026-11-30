@@ -2066,8 +2066,7 @@ export const WINDFALL_RIDGE: StageDef = {
       line[7] = 'o'
       line[9] = 'o'
     }
-    if (row === 15)
-      for (let col = 29; col <= 35; col++) line[col] = '='
+    if (row === 15) for (let col = 29; col <= 35; col++) line[col] = '='
     if (row === 14) {
       line[30] = 'o'
       line[32] = '*'
@@ -2083,8 +2082,7 @@ export const WINDFALL_RIDGE: StageDef = {
     if (row === 17)
       for (const start of [61, 77, 93])
         for (let col = start; col <= start + 4; col++) line[col] = '='
-    if (row === 16)
-      for (const col of [62, 64, 78, 80, 94, 96]) line[col] = 'o'
+    if (row === 16) for (const col of [62, 64, 78, 80, 94, 96]) line[col] = 'o'
     return line.join('')
   }),
 }

@@ -753,7 +753,7 @@ assert.match(
   'the founder letter must explain the mission and provide both actions',
 )
 const founderNote = visitorDirectorySource.match(
-  /const founderNoteParagraphs = `([\s\S]*?)`\.split/,
+  /const founderNoteParagraphs\s*=\s*`([\s\S]*?)`\.split/,
 )?.[1]
 assert.equal(
   founderNote,

@@ -65,11 +65,19 @@ const BANDS: Record<SkyName, string[]> = {
   rooftop: NIGHT_BANDS,
   orchard: ORCHARD_BANDS,
   river: RIVER_BANDS,
+  storm: ['#101426', '#202942', '#41415a', '#433851', '#262d48'],
+  aurora: AURORA_BANDS,
+  clock: ['#101020', '#252037', '#4a303c', '#64412f', '#302536'],
+  garden: ['#101829', '#242043', '#392653', '#283b46', '#304634'],
 }
 const HAZE: Record<SkyName, string> = {
   rooftop: RAMPS.rust[2],
   orchard: RAMPS.leaf[2],
   river: RAMPS.water[2],
+  storm: RAMPS.sky[2],
+  aurora: RAMPS.teal[3],
+  clock: RAMPS.gold[2],
+  garden: RAMPS.pink[2],
 }
 
 const FAR_STARS = starField(61, 90, W, H)
@@ -416,7 +424,7 @@ export function skyPreview(
           1,
         )
       }
-  } else {
+  } else if (sky === 'river') {
     g.fillStyle = RAMPS.water[1]
     g.fillRect(x, ground, w, 8)
     g.fillStyle = RAMPS.water[3]
@@ -426,6 +434,12 @@ export function skyPreview(
       g.fillStyle = RAMPS.gold[4]
       g.fillRect(Math.round(cx), ground - 3, 1, 2)
     }
+  } else {
+    g.save()
+    g.translate(x, y)
+    g.scale(w / W, h / H)
+    lateSky(g, sky, tick)
+    g.restore()
   }
 }
 
@@ -439,7 +453,7 @@ export function renderSkyBack(
   cachedLayer(g, `lantern-swarm-sky-${aurora ? 'aurora' : sky}`, W, H, (k) => {
     bandedGradient(k, 0, 0, W, H, aurora ? AURORA_BANDS : BANDS[sky], 4)
     glow(k, W / 2, H + 30, 150, HAZE[sky], 0.22)
-    if (!aurora) return
+    if (!aurora && sky !== 'aurora') return
     glow(k, W * 0.3, H * 0.3, 90, RAMPS.teal[2], 0.12)
     glow(k, W * 0.75, H * 0.45, 80, RAMPS.leaf[2], 0.1)
     // Aurora curtains: hanging rays along a wavy hem.
@@ -491,7 +505,7 @@ export function renderSkyFront(
   } else if (sky === 'orchard') {
     renderFireflies(g, true, tick)
     cachedLayer(g, 'lantern-swarm-treetops', W, H, paintTreetops)
-  } else {
+  } else if (sky === 'river') {
     cachedLayer(g, 'lantern-swarm-river', W, H, paintRiver)
     // Glints sliding along the current.
     for (let i = 0; i < 12; i++) {
@@ -499,6 +513,75 @@ export function renderSkyFront(
       const y = RIVER_TOP + 4 + ((i * 7) % (H - RIVER_TOP - 6))
       g.fillStyle = rgba(RAMPS.water[4], 0.35)
       g.fillRect(x, y, 4 + (i % 3) * 2, 1)
+    }
+  } else lateSky(g, sky, tick)
+}
+
+// Moving scenic layers use deterministic positions, not gameplay RNG.
+function lateSky(g: CanvasRenderingContext2D, sky: SkyName, tick: number) {
+  if (sky === 'storm') {
+    for (let i = 0; i < 8; i++) {
+      const x = ((i * 47 + tick * 0.18) % (W + 70)) - 35
+      const y = 45 + ((i * 29) % 130)
+      g.fillStyle = rgba('#74819d', 0.14)
+      g.fillRect(x, y, 64, 9)
+      g.fillRect(x + 9, y - 5, 42, 5)
+    }
+    if (tick % 180 < 24) {
+      g.fillStyle = rgba('#dbeafe', 0.2)
+      g.fillRect(0, 0, W, H)
+      g.strokeStyle = '#c4d9ff'
+      g.lineWidth = 2
+      g.beginPath()
+      g.moveTo(170, 0)
+      g.lineTo(152, 28)
+      g.lineTo(172, 28)
+      g.lineTo(146, 65)
+      g.stroke()
+    }
+  } else if (sky === 'aurora') {
+    for (let j = 0; j < 3; j++)
+      for (let x = 0; x < W; x += 4) {
+        const y = 66 + j * 47 + Math.sin(x / 29 + tick / 100 + j) * 12
+        g.fillStyle = rgba(j % 2 ? RAMPS.purple[3] : RAMPS.teal[3], 0.16)
+        g.fillRect(x, y, 4, 18)
+      }
+  } else if (sky === 'clock') {
+    g.fillStyle = '#241d35'
+    g.fillRect(0, H - 22, W, 22)
+    g.strokeStyle = rgba(RAMPS.gold[3], 0.26)
+    g.lineWidth = 2
+    g.beginPath()
+    g.arc(W / 2, 106, 83, 0, Math.PI * 2)
+    g.stroke()
+    for (let i = 0; i < 12; i++) {
+      const a = (i * Math.PI) / 6
+      g.fillStyle = RAMPS.gold[2]
+      g.fillRect(W / 2 + Math.cos(a) * 82 - 2, 106 + Math.sin(a) * 82 - 2, 4, 4)
+    }
+    for (let i = 0; i < 2; i++) {
+      const a = tick / (i ? 170 : 400)
+      g.beginPath()
+      g.moveTo(W / 2, 106)
+      g.lineTo(
+        W / 2 + Math.cos(a) * (i ? 65 : 45),
+        106 + Math.sin(a) * (i ? 65 : 45),
+      )
+      g.stroke()
+    }
+  } else if (sky === 'garden') {
+    g.fillStyle = '#183626'
+    g.fillRect(0, H - 18, W, 18)
+    for (let i = 0; i < 8; i++) {
+      const x = 10 + i * 30
+      const y = H - 20 - ((i * 7) % 12)
+      g.fillStyle = RAMPS.leaf[2]
+      g.fillRect(x, y, 2, H - y)
+      glow(g, x, y, 12, RAMPS.pink[2], 0.24)
+      g.fillStyle = RAMPS.pink[3]
+      g.fillRect(x - 4, y - 3, 9, 5)
+      g.fillStyle = RAMPS.gold[3]
+      g.fillRect(x - 1, y - 3, 3, 3)
     }
   }
 }

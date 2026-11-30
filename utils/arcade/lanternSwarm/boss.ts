@@ -21,6 +21,7 @@ export type GuardianWorld = {
   sound(name: 'warn' | 'blip' | 'boom'): void
   /** A moth the Guardian lets loose (a hatched moonlet), diving at the lantern; `brood` groups a trio. */
   spawn(kind: Kind, x: number, y: number, brood: number): void
+  takeFlock?(): void
 }
 
 export type GuardianHit = {
@@ -33,6 +34,10 @@ export type GuardianHit = {
     | 'cocoon'
     | 'giant'
     | 'ribbon'
+    | 'drum'
+    | 'segment'
+    | 'gear'
+    | 'petal'
   points: number
   x: number
   y: number
@@ -40,6 +45,8 @@ export type GuardianHit = {
   phaseOver?: boolean
   /** This hit calmed it for good. */
   calmed?: boolean
+  friend?: Kind
+  freeFlock?: boolean
 }
 
 /** What the attract pilot should do: where to aim, and which way to lean away from danger. */

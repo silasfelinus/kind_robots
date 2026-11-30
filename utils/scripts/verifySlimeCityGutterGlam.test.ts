@@ -8,7 +8,10 @@ import {
 assert.equal(GUTTER_SCENES.length, 10)
 const urls = new Set<string>()
 for (const [index, scene] of GUTTER_SCENES.entries()) {
-  assert.equal(chooseGutterScene(() => (index + 0.5) / 10), scene)
+  assert.equal(
+    chooseGutterScene(() => (index + 0.5) / 10),
+    scene,
+  )
   for (const device of ['mobile', 'tablet', 'desktop'] as const) {
     const url = gutterBackgroundUrl(scene, device)
     assert.equal(url, `/images/slime-city-${scene}-${device}.webp`)

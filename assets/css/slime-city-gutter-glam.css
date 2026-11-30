@@ -4,7 +4,9 @@
   background: #170f1e;
   border-color: #ff299e;
   border-radius: 0.2rem;
-  box-shadow: 0 3px 0 #ff299e, 0 5px 0 #150c1b;
+  box-shadow:
+    0 3px 0 #ff299e,
+    0 5px 0 #150c1b;
 }
 
 .sc-header .sc-tabs {
@@ -47,7 +49,8 @@
   background-color: var(--glam-ink);
 }
 
-.slime-lab .sc-shell
+.slime-lab
+  .sc-shell
   :is(
     .vs-card,
     .vs-dialog,
@@ -69,7 +72,8 @@
   background-color: var(--glam-panel);
 }
 
-.slime-lab .sc-shell
+.slime-lab
+  .sc-shell
   :is(
     .vs-go,
     .vs-link-play,
@@ -87,7 +91,8 @@
   box-shadow: 2px 3px 0 var(--glam-pink);
 }
 
-.slime-lab .sc-shell
+.slime-lab
+  .sc-shell
   :is(
     .sc-collection-nav button,
     .sc-settings fieldset,
@@ -106,7 +111,9 @@
   background-color: var(--glam-ink);
 }
 
-.slime-lab .sc-shell :is(.sc-collection-nav button.active, .sb-tab[aria-selected='true']) {
+.slime-lab
+  .sc-shell
+  :is(.sc-collection-nav button.active, .sb-tab[aria-selected='true']) {
   box-shadow: 2px 2px 0 var(--glam-pink);
 }
 .slime-lab .sc-shell :is(.sc-settings-heading, .tower-banner h2, .vs-card h2),

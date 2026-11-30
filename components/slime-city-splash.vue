@@ -1116,13 +1116,17 @@ onBeforeUnmount(() => clearTimeout(timer))
   border: 3px solid var(--tile-ink);
   border-radius: 0;
   background: #140e1b;
-  box-shadow: 4px 5px 0 #140e1b, -3px -2px 0 #ff299e;
+  box-shadow:
+    4px 5px 0 #140e1b,
+    -3px -2px 0 #ff299e;
   transform: skewX(-4deg);
 }
 .scs-tile.primary {
   --tile-ink: #d5ff22;
   border-color: var(--tile-ink);
-  box-shadow: 4px 5px 0 #140e1b, -3px -2px 0 #ff299e;
+  box-shadow:
+    4px 5px 0 #140e1b,
+    -3px -2px 0 #ff299e;
 }
 .scs-tile:last-child {
   --tile-ink: #b978ff;

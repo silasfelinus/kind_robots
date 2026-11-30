@@ -294,6 +294,23 @@ export const RETOUCHED_ART: readonly RetouchedArt[] = [
     artImageId: 282290,
     retouch: 'Iris’s black lipstick recoloured her canonical berry',
   },
+  {
+    file: '/monstress-convention/endings/little-miss-nobody.webp',
+    artImageId: 282537,
+    retouch: 'Iris’s black upper lip recoloured her canonical berry',
+  },
+  {
+    file: CAST + 'draculina.webp',
+    artImageId: 281783,
+    retouch:
+      'the Countess’s black upper lip and dark lower lip recoloured her canonical red',
+  },
+  {
+    file: CAST + 'albina.webp',
+    artImageId: 282535,
+    retouch:
+      'Albina’s yellow eye recoloured her canonical pink (the rig cutter’s iris option, so her rig matches)',
+  },
   ...(['neutral', 'deadpan', 'laughing', 'annoyed'] as const).map((mood) => ({
     file: PORTRAITS + 'cleo-' + mood + '.webp',
     artImageId: 281782,
@@ -431,10 +448,10 @@ export const CAST_FIGURES: Partial<Record<MonstriqueCharacterId, StageFigure>> =
     },
     albina: {
       src: CAST + 'albina.webp',
-      alt: 'Albina, the Allie Gator, a towering alligator diva in a pink satin dressing gown, a feather stole, pearls and a rhinestone crown, one clawed hand flung out to an audience.',
-      artImageId: 282012,
-      width: 786,
-      height: 1171,
+      alt: 'Albina, the Allie Gator, a towering milk-white albino alligator diva with pink eyes and red lipstick, in a faded pink satin dressing gown, a white feather stole, pearls and a rhinestone crown.',
+      artImageId: 282535,
+      width: 754,
+      height: 1151,
     },
     vixie: {
       src: CAST + 'vixie.webp',
@@ -639,7 +656,7 @@ export const CAST_PORTRAITS: Partial<
     },
     laughing: {
       src: PORTRAITS + 'albina-laughing.webp',
-      alt: 'Albina, beaming',
+      alt: 'Albina, smiling fondly',
     },
     'double-take': {
       src: PORTRAITS + 'albina-double-take.webp',

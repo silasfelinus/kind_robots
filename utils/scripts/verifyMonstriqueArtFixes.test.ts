@@ -12,6 +12,16 @@
 // painted black: Iris wears berry on the Last Call plate, Cleo deep plum and
 // the Countess red on every dialogue mood, and the rig cutter repaints the
 // Countess's black-painted upper lip on her rest mouth.
+//
+// ART-FIXES-R1 re-renders: Albina is milk-white with pink eyes on her
+// cut-out, her four dialogue moods and every rig part (A-pose 282535 and
+// head sheet 282536; her expression sheet is 282534). Her stage figure
+// re-render (282533) came back pale green with a yellow eye, so her cut-out
+// is the white A-pose until a reviewed r3 lands. Little Miss Nobody is
+// 282537, with Iris bare-handed and Norb's lens over his right eye. The
+// Countess's cut-out (her rig's fallback) and Iris on that plate have their
+// dark lips recoloured too. The leads keep painted-lid blinks, and Norb's
+// lids are his skin rather than a grey from his lens rim.
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import sharp from 'sharp'
@@ -19,10 +29,12 @@ import { MONSTRESS_CONVENTION } from '../playbookKit/games/monstressConvention'
 import { CHAPTER_FIVE_ROOMS } from '../monstressConvention/chapterFive'
 import { CHAPTER_SIX_ROOMS } from '../monstressConvention/chapterSix'
 import {
+  CAST_FIGURES,
   CAST_PORTRAITS,
   RETOUCHED_ART,
   ROOM_BACKDROPS,
 } from '../monstrique/stageArt'
+import { castRigFor } from '../monstrique/castRigs'
 import { GENERAL_CUTSCENE_PANELS } from '../monstrique/cutscenePanels'
 import { CHARACTER_MODELS } from '../monstrique/characterModels'
 
@@ -41,6 +53,9 @@ const EXPECTED: Record<string, number> = {
   '/monstress-convention/endings/ten-percent.webp': 282032,
   '/monstress-convention/cutscenes/last-call-again/confrontation-1.webp': 282289,
   '/monstress-convention/endings/last-call.webp': 282290,
+  '/monstress-convention/endings/little-miss-nobody.webp': 282537,
+  '/monstress-convention/cast/draculina.webp': 281783,
+  '/monstress-convention/cast/albina.webp': 282535,
   '/monstress-convention/portraits/cleo-neutral.webp': 281782,
   '/monstress-convention/portraits/cleo-deadpan.webp': 281782,
   '/monstress-convention/portraits/cleo-laughing.webp': 281782,
@@ -61,17 +76,21 @@ const panels = Object.values(GENERAL_CUTSCENE_PANELS)
 const portraits = Object.values(CAST_PORTRAITS).flatMap((moods) =>
   Object.values(moods ?? {}).map((portrait) => portrait!.src),
 )
+const figures = Object.values(CAST_FIGURES)
 for (const art of RETOUCHED_ART) {
   assert.ok(committed(art.file), art.file + ' is committed')
   assert.ok(art.retouch.length > 20, art.file + ' says what was retouched')
   const backdrop = backdrops.find((room) => room!.src === art.file)
+  const figure = figures.find((cast) => cast!.src === art.file)
   if (backdrop) assert.equal(backdrop.artImageId, art.artImageId, art.file)
+  else if (figure) assert.equal(figure.artImageId, art.artImageId, art.file)
   else
     assert.ok(
       plates.includes(art.file) ||
         panels.includes(art.file) ||
         portraits.includes(art.file),
-      art.file + ' is an ending plate, a cutscene panel or a portrait',
+      art.file +
+        ' is a cut-out, an ending plate, a cutscene panel or a portrait',
     )
 }
 
@@ -115,6 +134,8 @@ const LIPS: [string, [number, number, number, number]][] = [
     '/monstress-convention/portraits/draculina-double-take.webp',
     [92, 188, 30, 12],
   ],
+  ['/monstress-convention/cast/draculina.webp', [176, 158, 44, 25]],
+  ['/monstress-convention/endings/little-miss-nobody.webp', [461, 227, 17, 8]],
 ]
 for (const [file, box] of LIPS) {
   const { lip, black } = await pixels(file, box)
@@ -243,6 +264,97 @@ assert.match(albina.identity.join(' '), /pink eyes/)
 assert.ok(albina.never.includes('green or olive scales'))
 assert.ok(albina.never.includes('yellow eyes'))
 
+// Albina's art, pixel by pixel: milk-white scales (near-neutral light
+// pixels), no olive-green scales, and pink rather than yellow eyes.
+const palette = async (file: string) => {
+  const { data } = await sharp(new URL('public' + file, root).pathname)
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true })
+  const count = { white: 0, olive: 0, pink: 0, yellow: 0 }
+  for (let i = 0; i < data.length; i += 4) {
+    const [r, g, b, a] = [data[i]!, data[i + 1]!, data[i + 2]!, data[i + 3]!]
+    if (a < 160) continue
+    const spread = Math.max(r, g, b) - Math.min(r, g, b)
+    if (r > 200 && g > 200 && b > 190 && spread < 30) count.white++
+    if (r - b >= 35 && g - b >= 35 && r + g + b < 600) count.olive++
+    if (r >= g + 40 && b >= g + 10) count.pink++
+    if (r >= b + 60 && g >= b + 50) count.yellow++
+  }
+  return count
+}
+const albinaArt = [
+  '/monstress-convention/cast/albina.webp',
+  ...['neutral', 'weary', 'laughing', 'double-take'].map(
+    (mood) => '/monstress-convention/portraits/albina-' + mood + '.webp',
+  ),
+  ...['head', 'torso', 'hips'].map(
+    (part) => '/monstress-convention/rig/albina/' + part + '.webp',
+  ),
+]
+for (const file of albinaArt) {
+  const { white, olive } = await palette(file)
+  assert.ok(white > olive * 50, file + ' paints Albina milk-white, not olive')
+}
+const albinaEyes = await palette(
+  '/monstress-convention/rig/albina/eyes-open.webp',
+)
+assert.equal(albinaEyes.yellow, 0, 'Albina’s rig eyes are not yellow')
+assert.ok(albinaEyes.pink > 20, 'Albina’s rig eyes are pink')
+assert.equal(CAST_FIGURES.albina?.artImageId, 282535, 'her white A-pose')
+assert.match(CAST_FIGURES.albina!.alt, /milk-white albino alligator/)
+assert.equal(castRigFor('albina')?.seed, 282535)
+assert.equal(castRigFor('albina')?.signature, 'diva-fling')
+assert.match(cutter, /albina +A-pose ArtImage 282535, head sheet 282536/)
+assert.equal(
+  cutter.match(/'iris': \{'from'/g)?.length,
+  1,
+  'only Albina repaints an iris',
+)
+assert.equal(
+  cutter.match(/'offset':/g)?.length,
+  1,
+  'only Albina offsets a cell',
+)
+assert.match(cutter, /def recolor_iris/)
+const albinaRig = 'public/monstress-convention/rig/albina/'
+assert.notDeepEqual(
+  readFileSync(new URL(albinaRig + 'eyes-blink.webp', root)),
+  readFileSync(new URL(albinaRig + 'eyes-open.webp', root)),
+  'Albina blinks on painted lids',
+)
+assert.match(plateAlt('little-miss-nobody'), /bare-handed Iris/)
+
+// The leads' blinks are painted lids (their sheets' eyes-shut cells came back
+// open-eyed). Norb's close on his own skin, through the lens tint on his
+// magnified eye, rather than on a grey sampled from the lens rim.
+const lids = async (file: string) => {
+  const { data } = await sharp(new URL('public' + file, root).pathname)
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true })
+  let skin = 0
+  let grey = 0
+  for (let i = 0; i < data.length; i += 4) {
+    const [r, g, b, a] = [data[i]!, data[i + 1]!, data[i + 2]!, data[i + 3]!]
+    if (a < 160) continue
+    if (r >= g + 25 && r >= b + 40 && r > 170) skin++
+    if (Math.abs(r - g) < 18 && Math.abs(g - b) < 18 && r > 110 && r < 225)
+      grey++
+  }
+  return { skin, grey }
+}
+for (const lead of ['iris', 'norb']) {
+  const { skin, grey } = await lids(
+    '/monstress-convention/rig/' + lead + '/eyes-blink.webp',
+  )
+  assert.ok(skin > grey * 3, lead + ' blinks on skin-coloured lids')
+}
+const norbEyes = cutter.slice(cutter.indexOf("'norb': {"))
+assert.match(norbEyes, /'lid_tint': \{'probe'/)
+assert.match(norbEyes, /'lid_c': \(502, 218\), 'lid_r': \(10, 16\)/)
+assert.equal(cutter.match(/'lid_tint':/g)?.length, 1, 'only Norb tints a lid')
+
 console.log(
-  `Monstrique art fixes: ${RETOUCHED_ART.length} retouched paintings with source ArtImages, five easels, the empty crypt frames, canonical lipstick, Norb's right-eye lens and white Albina passed`,
+  `Monstrique art fixes: ${RETOUCHED_ART.length} retouched paintings with source ArtImages, five easels, the empty crypt frames, canonical lipstick, Norb's right-eye lens and white, pink-eyed Albina passed`,
 )

@@ -215,7 +215,7 @@ export const MONSTRESS_CONVENTION: PlaybookKitSpec = {
         brief:
           'A seedy motel front office at night, an empty swivel stool still spinning, long white gloves and a silk headscarf on the counter and a pen standing upright on the register, Iris leaning over with her camera and tiny gloved Norb on the doormat, cliffhanger detective comedy',
         src: '/monstress-convention/endings/little-miss-nobody.webp',
-        alt: 'An empty stool spins behind the motel counter, where a pair of gloves and a headscarf lie on the register, while Iris raises her camera and Norb waits on the doormat.',
+        alt: 'An empty stool spins behind the motel counter, where a pair of long white gloves, a headscarf and a little gold makeup jar lie beside the register, while bare-handed Iris raises her camera and Norb waits on the doormat.',
       },
     },
     {

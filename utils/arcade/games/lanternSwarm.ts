@@ -547,6 +547,7 @@ class LanternSwarm implements ArcadeGameInstance {
     this.night = { shots: 0, hits: 0 }
     this.nextExtra = FIRST_EXTRA
     this.over = false
+    this.drifters=[];this.charms=[];this.homing=[];this.homecoming=null;this.bTicks=0;this.coneOpen=false
     this.startStage(0)
     this.keepCheckpoint()
   }
@@ -623,7 +624,12 @@ class LanternSwarm implements ArcadeGameInstance {
     this.stored = this.saveData
   }
   private keepMeta() {
-    if (this.demo || !this.saveData) return
+    if(this.demo)return
+    if(!this.saveData){
+      if(!this.galleryUnlocked)return
+      // A first Duet clear creates a finished metadata-only checkpoint, never a solo resume.
+      const mode=this.mode;this.mode='festival';this.keepCheckpoint(true);this.mode=mode;return
+    }
     this.saveData = {
       ...this.saveData,
       medals: { ...this.medals },
@@ -1035,8 +1041,10 @@ class LanternSwarm implements ArcadeGameInstance {
     }
     if (this.safe > 0) this.safe--
     const half = this.twin ? 14 : 7
+    const oldX=this.x
     if (input.held.left) this.x = Math.max(half, this.x - SHIP_SPEED)
     if (input.held.right) this.x = Math.min(W - half, this.x + SHIP_SPEED)
+    if(this.duet&&this.linked)this.peer.x=Math.max(7,Math.min(W-7,this.peer.x+this.x-oldX))
     // B: hold for the Welcome Glow, tap for the Homecoming dive.
     if (input.held.b) this.bTicks++
     else {
@@ -1061,7 +1069,7 @@ class LanternSwarm implements ArcadeGameInstance {
     const joined=this.duet&&this.linked
     const guns=joined?[(this.x+this.peer.x)/2]:seat===1&&this.twin?[this.x-7,this.x+7]:[origin]
     const mine = this.beams.filter((b) => b.owner === 'lantern'&&(joined?!!b.linked:(b.seat??1)===seat)).length
-    const friendly = this.beams.length - mine
+    const friendly = this.beams.filter(b=>b.owner!=='lantern').length
     if (mine + guns.length > spec.perGun * guns.length) return
     for (const gx of guns)
       this.beams.push({
@@ -1081,7 +1089,7 @@ class LanternSwarm implements ArcadeGameInstance {
         this.beams.push({
           x: f.x,
           y: f.y - 6,
-          vx: speed.vx * (f.x < this.x ? -1 : 1),
+          vx: speed.vx * (f.x < this.targetX ? -1 : 1),
           vy: speed.vy,
           owner: f.beam,
           pierced: [],
@@ -1100,12 +1108,14 @@ class LanternSwarm implements ArcadeGameInstance {
         if(p.respawn===0&&this.lives>(this.alive?1:0)){p.alive=true;p.x=W*0.75;p.safe=SAFE_TICKS}
         if(!this.alive&&!this.primaryCaptured&&this.lives<=0)this.over=true
       }
-      if(!this.alive&&!this.primaryCaptured&&this.respawn===0&&this.lives>1){this.alive=true;this.x=W*0.25;this.safe=SAFE_TICKS}
+      if(!this.alive&&!this.primaryCaptured&&this.respawn===0&&this.lives>(p.alive?1:0)){this.alive=true;this.x=W*0.25;this.safe=SAFE_TICKS}
       return
     }
     if(p.safe>0)p.safe--
+    const oldX=p.x
     if(input.held.left)p.x=Math.max(7,p.x-SHIP_SPEED)
     if(input.held.right)p.x=Math.min(W-7,p.x+SHIP_SPEED)
+    if(this.linked){const half=this.twin?14:7;this.x=Math.max(half,Math.min(W-half,this.x+p.x-oldX))}
     if(input.held.b)p.bTicks++
     else{
       if(p.bTicks>0&&p.bTicks<=TAP_TICKS&&this.flock.length>0&&!this.guardian?.needsWelcome){
@@ -1119,9 +1129,9 @@ class LanternSwarm implements ArcadeGameInstance {
     else if(this.linkCooldown===0&&Math.abs(p.x-this.x)<=LINK_DISTANCE&&!this.linked){
       this.linked=true;this.sound.play('extra');this.floaters.push({x:(p.x+this.x)/2,y:SHIP_Y-35,text:'DUET LINK!',life:60})
     }
-    if(this.linked)p.x=this.x+Math.max(-8,Math.min(8,p.x-this.x))
+    if(this.linked)p.x=Math.max(7,Math.min(W-7,this.x+Math.max(-8,Math.min(8,p.x-this.x))))
     if(input.pressed.a)this.fire(2)
-    if(!this.alive&&!this.primaryCaptured&&this.respawn===0&&this.lives>1){this.alive=true;this.x=W*0.25;this.safe=SAFE_TICKS}
+    if(!this.alive&&!this.primaryCaptured&&this.respawn===0&&this.lives>(p.alive?1:0)){this.alive=true;this.x=W*0.25;this.safe=SAFE_TICKS}
   }
   private breakLink(){if(this.linked){this.linked=false;this.linkCooldown=120}}
   private captureSeat(seat:1|2){
@@ -1150,7 +1160,7 @@ class LanternSwarm implements ArcadeGameInstance {
   private updateFlock() {
     this.flock.forEach((f, i) => {
       const slot = FLOCK_SLOTS[i]!
-      f.x += (this.x + slot.x - f.x) * 0.25
+      f.x += (this.targetX + slot.x - f.x) * 0.25
       f.y += (SHIP_Y + slot.y + Math.sin(this.tick / 12 + i) - f.y) * 0.25
     })
     for (const h of this.homing) {
@@ -1225,7 +1235,7 @@ class LanternSwarm implements ArcadeGameInstance {
     }
     this.flock = []
     this.floaters.push({
-      x: this.x,
+      x,
       y: SHIP_Y - 30,
       text: 'HOMECOMING!',
       life: 60,
@@ -2073,7 +2083,7 @@ class LanternSwarm implements ArcadeGameInstance {
     }
     this.dust = this.dust.filter((d) => d.y < H)
     // Diving moths that fly into the lantern.
-    if(this.duet&&this.peer.alive&&this.peer.safe===0){const hit=this.moths.find(m=>!m.gone&&['dive','home','escort','skim'].includes(m.mode)&&Math.abs(m.x-this.peer.x)<11&&Math.abs(m.y-SHIP_Y)<12);if(hit){this.hitMoth(hit,true);this.losePeer(hit.x)}}
+    if(this.duet&&this.peer.alive&&this.peer.safe===0){const hit=this.moths.find(m=>!m.gone&&(['dive','home','escort'].includes(m.mode)||m.mode==='skim'&&m.timer===0)&&Math.abs(m.x-this.peer.x)<11&&Math.abs(m.y-SHIP_Y)<12);if(hit){this.hitMoth(hit,true);this.losePeer(hit.x)}}
     if (this.alive && this.safe === 0)
       for (const m of this.moths)
         if (

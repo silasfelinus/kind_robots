@@ -302,6 +302,18 @@ function choose(key: string) {
   color: #ff8fc8;
   text-shadow: 0 0 6px rgba(255, 143, 200, 0.7);
 }
+/* The heart is generated art, so its off state is greyed out, not recoloured. */
+.catalog-heart :deep(.abode-icon) {
+  filter: grayscale(1) brightness(1.4);
+  opacity: 0.45;
+  transition:
+    filter 0.15s,
+    opacity 0.15s;
+}
+.catalog-heart.on :deep(.abode-icon) {
+  filter: drop-shadow(0 0 5px rgba(255, 143, 200, 0.8));
+  opacity: 1;
+}
 .catalog-new {
   position: absolute;
   bottom: 1.6rem;

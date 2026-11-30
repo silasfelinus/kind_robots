@@ -1801,6 +1801,72 @@ export const RUSTBOLT_KEEP: StageDef = {
   }),
 }
 
+/** The Orchard fortress: fruit conveyors, two locked presses and a pulp drain. */
+export const PRESSROOM_KEEP: StageDef = {
+  code: '3-f',
+  name: 'Pressroom Keep',
+  gearPress: { period: 180, open: 90 },
+  rows: Array.from({ length: 24 }, (_, row) => {
+    const line = Array.from({ length: 200 }, () => '.')
+    if (row >= 21) line.fill('#')
+    else {
+      line[48] = '['
+      line[124] = '['
+      line[199] = 'B'
+    }
+    if (row === 20) {
+      line[2] = '@'
+      line[8] = '0'
+      line[23] = 'x'
+      line[56] = 'K'
+      line[74] = '0'
+      line[85] = 'x'
+      line[105] = 'x'
+      line[150] = 'X'
+      line[160] = 'x'
+      line[175] = 'x'
+      line[188] = 'M'
+    }
+    if (row === 21) {
+      line[14] = 'D'
+      for (let col = 20; col <= 39; col++) line[col] = '>'
+      for (let col = 82; col <= 97; col++) line[col] = '>'
+      for (let col = 101; col <= 116; col++) line[col] = '<'
+    }
+    if (row === 17) {
+      for (const start of [28, 88, 108, 136])
+        for (let col = start; col <= start + 4; col++) line[col] = '='
+    }
+    if (row === 16)
+      for (const col of [29, 31, 89, 91, 109, 111, 137, 139]) line[col] = 'o'
+    if (row === 14) {
+      for (const start of [34, 94, 114, 142])
+        for (let col = start; col <= start + 3; col++) line[col] = '='
+    }
+    if (row === 13)
+      for (const col of [35, 36, 95, 96, 115, 116, 143, 144]) line[col] = 'o'
+    // Sealed pulp drain: a fruit launch reaches the high press bed.
+    if (row >= 1 && row <= 12) {
+      line[12] = 'B'
+      line[41] = 'B'
+      if (row === 1 || row === 12)
+        for (let col = 12; col <= 41; col++) line[col] = 'B'
+      if (row === 11) {
+        for (let col = 13; col <= 40; col++) line[col] = '#'
+        line[15] = 'E'
+      }
+      if (row === 10) line[28] = 'x'
+      if (row === 4) for (let col = 29; col <= 36; col++) line[col] = '='
+      if (row === 3) {
+        line[31] = 'o'
+        line[33] = '*'
+        line[35] = 'o'
+      }
+    }
+    return line.join('')
+  }),
+}
+
 // The map's 1-4 node is distinct from the original castle stage code 1-4.
 export const SLUICEGATE_NODE_ID = '1-4'
 export const SLUICEGATE_STEPS: StageDef = {
@@ -2097,6 +2163,7 @@ const NODE_COURSES: ReadonlyMap<string, StageDef> = new Map([
 export function optionalCourse(code: string | undefined): StageDef | undefined {
   if (code === DRIP_PARLOUR.code) return DRIP_PARLOUR
   if (code === RUSTBOLT_KEEP.code) return RUSTBOLT_KEEP
+  if (code === PRESSROOM_KEEP.code) return PRESSROOM_KEEP
   for (const course of NODE_COURSES.values())
     if (code === course.code) return course
   return chapelCourse(code)
@@ -2138,6 +2205,7 @@ export const GEAR_COURSE_CODES: readonly string[] = [
   ...CAMPAIGN.map((stage) => stage.code),
   DRIP_PARLOUR.code,
   RUSTBOLT_KEEP.code,
+  PRESSROOM_KEEP.code,
   SLUICEGATE_STEPS.code,
   KELPGLASS_SHALLOWS.code,
   WINDFALL_RIDGE.code,

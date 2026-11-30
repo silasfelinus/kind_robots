@@ -1629,6 +1629,8 @@ export const CATALOG_MANIFEST_ITEMS: AbodeItem[] = [
     glows: false,
     surface: 0.55,
     mask: '/bespoke-abode/items/kawaii-vanity-kawaii.mask.webp',
+    back: '/bespoke-abode/items/kawaii-vanity-kawaii-back.webp',
+    backMask: '/bespoke-abode/items/kawaii-vanity-kawaii-back.mask.webp',
   },
   {
     key: 'kawaii-house-bookcase',
@@ -1974,6 +1976,8 @@ export const CATALOG_MANIFEST_ITEMS: AbodeItem[] = [
     glows: false,
     surface: 0.0,
     mask: '/bespoke-abode/items/home-armchair-classic.mask.webp',
+    back: '/bespoke-abode/items/home-armchair-classic-back.webp',
+    backMask: '/bespoke-abode/items/home-armchair-classic-back.mask.webp',
   },
   {
     key: 'home-sectional-sofa',
@@ -2004,6 +2008,8 @@ export const CATALOG_MANIFEST_ITEMS: AbodeItem[] = [
     glows: false,
     surface: 0.0,
     mask: '/bespoke-abode/items/home-dining-chair.mask.webp',
+    back: '/bespoke-abode/items/home-dining-chair-back.webp',
+    backMask: '/bespoke-abode/items/home-dining-chair-back.mask.webp',
   },
   {
     key: 'home-office-chair',
@@ -2019,6 +2025,8 @@ export const CATALOG_MANIFEST_ITEMS: AbodeItem[] = [
     glows: false,
     surface: 0.0,
     mask: '/bespoke-abode/items/home-office-chair.mask.webp',
+    back: '/bespoke-abode/items/home-office-chair-back.webp',
+    backMask: '/bespoke-abode/items/home-office-chair-back.mask.webp',
   },
   {
     key: 'home-bar-stool',
@@ -2094,6 +2102,8 @@ export const CATALOG_MANIFEST_ITEMS: AbodeItem[] = [
     glows: false,
     surface: 0.6,
     mask: '/bespoke-abode/items/home-kitchen-island.mask.webp',
+    back: '/bespoke-abode/items/home-kitchen-island-back.webp',
+    backMask: '/bespoke-abode/items/home-kitchen-island-back.mask.webp',
   },
   {
     key: 'home-nightstand',
@@ -2214,6 +2224,8 @@ export const CATALOG_MANIFEST_ITEMS: AbodeItem[] = [
     glows: false,
     surface: 0.0,
     mask: '/bespoke-abode/items/home-double-bed.mask.webp',
+    back: '/bespoke-abode/items/home-double-bed-back.webp',
+    backMask: '/bespoke-abode/items/home-double-bed-back.mask.webp',
   },
   {
     key: 'home-bunk-bed',
@@ -2229,6 +2241,8 @@ export const CATALOG_MANIFEST_ITEMS: AbodeItem[] = [
     glows: false,
     surface: 0.0,
     mask: '/bespoke-abode/items/home-bunk-bed.mask.webp',
+    back: '/bespoke-abode/items/home-bunk-bed-back.webp',
+    backMask: '/bespoke-abode/items/home-bunk-bed-back.mask.webp',
   },
   {
     key: 'home-bathtub',
@@ -2454,6 +2468,8 @@ export const CATALOG_MANIFEST_ITEMS: AbodeItem[] = [
     glows: false,
     surface: 0.0,
     mask: '/bespoke-abode/items/tree-log-sofa.mask.webp',
+    back: '/bespoke-abode/items/tree-log-sofa-back.webp',
+    backMask: '/bespoke-abode/items/tree-log-sofa-back.mask.webp',
   },
   {
     key: 'tree-stump-chair',
@@ -2499,6 +2515,8 @@ export const CATALOG_MANIFEST_ITEMS: AbodeItem[] = [
     glows: false,
     surface: 0.0,
     mask: '/bespoke-abode/items/tree-leaf-beanbag.mask.webp',
+    back: '/bespoke-abode/items/tree-leaf-beanbag-back.webp',
+    backMask: '/bespoke-abode/items/tree-leaf-beanbag-back.mask.webp',
   },
   {
     key: 'tree-acorn-stool',
@@ -2529,6 +2547,8 @@ export const CATALOG_MANIFEST_ITEMS: AbodeItem[] = [
     glows: false,
     surface: 0.45,
     mask: '/bespoke-abode/items/tree-slab-table.mask.webp',
+    back: '/bespoke-abode/items/tree-slab-table-back.webp',
+    backMask: '/bespoke-abode/items/tree-slab-table-back.mask.webp',
   },
   {
     key: 'tree-barrel-table',
@@ -2559,6 +2579,8 @@ export const CATALOG_MANIFEST_ITEMS: AbodeItem[] = [
     glows: false,
     surface: 0.55,
     mask: '/bespoke-abode/items/tree-crate-desk.mask.webp',
+    back: '/bespoke-abode/items/tree-crate-desk-back.webp',
+    backMask: '/bespoke-abode/items/tree-crate-desk-back.mask.webp',
   },
   {
     key: 'tree-pinecone-side-table',
@@ -2664,6 +2686,8 @@ export const CATALOG_MANIFEST_ITEMS: AbodeItem[] = [
     glows: false,
     surface: 0.0,
     mask: '/bespoke-abode/items/tree-bunk-tree-bed.mask.webp',
+    back: '/bespoke-abode/items/tree-bunk-tree-bed-back.webp',
+    backMask: '/bespoke-abode/items/tree-bunk-tree-bed-back.mask.webp',
   },
   {
     key: 'tree-jar-lantern',

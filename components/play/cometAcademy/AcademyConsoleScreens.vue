@@ -19,6 +19,11 @@
             }}<span v-if="hero.pronouns"> · {{ hero.pronouns }}</span>
           </p>
           <p class="acs-copy">{{ hero.focus }}</p>
+          <AcademyContextArtReview
+            v-if="run.signature"
+            :signature="run.signature"
+            :art-enabled="store.settings.art"
+          />
           <div class="acs-forms">
             <span
               v-for="form in hero.forms"

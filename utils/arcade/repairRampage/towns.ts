@@ -21,7 +21,7 @@ const regions = [
       'Lighthouse Night',
     ],
     weather: 'rain',
-    threats: ['news-drone', 'gull-flock', 'rascal'],
+    threats: ['news-drone', 'gull-flock', 'rascal', 'wave'],
   },
   {
     name: 'Old Brick Town',
@@ -33,7 +33,7 @@ const regions = [
       'Bell Run',
     ],
     weather: 'wind',
-    threats: ['news-drone', 'pigeon', 'gust'],
+    threats: ['news-drone', 'pigeon', 'gust', 'flowerpot'],
   },
   {
     name: 'Hilltop Village',

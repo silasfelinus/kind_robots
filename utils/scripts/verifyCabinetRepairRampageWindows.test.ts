@@ -18,13 +18,13 @@ for (let city = 1; city <= 25; city++)
     for (let i = 0; i < 33; i++) seen.add(windowSurprise(city, tower, i))
 assert.equal(
   seen.size,
-  11,
-  'ten surprise types plus glass; kittens are a separate timed rescue',
+  12,
+  'eleven surprise types plus glass; kittens are a separate timed rescue',
 )
-assert.equal(Object.keys(WINDOW_SURPRISE_REWARDS).length, 10)
+assert.equal(Object.keys(WINDOW_SURPRISE_REWARDS).length, 11)
 assert.equal(
   new Set(Object.values(WINDOW_SURPRISE_REWARDS).map((s) => s.symbol)).size,
-  10,
+  11,
 )
 assert.equal(repairHazardForCity(1, 1, 2)?.kind, 'rascal')
 type Tower = {

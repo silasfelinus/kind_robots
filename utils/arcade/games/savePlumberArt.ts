@@ -31,7 +31,9 @@ export function plumberStageSlug(name: string): string {
 
 export function plumberStageArt(code: string): string | null {
   const chapel =
-    code === '3-c' || code === '4-c' ? chapelCourse(code) : undefined
+    code === '3-c' || code === '4-c' || code === '6-c'
+      ? chapelCourse(code)
+      : undefined
   if (chapel) return PLUMBER_ART.stage(code, plumberStageSlug(chapel.name))
   for (const world of PLUMBER_WORLDS)
     for (const stage of world.stages)

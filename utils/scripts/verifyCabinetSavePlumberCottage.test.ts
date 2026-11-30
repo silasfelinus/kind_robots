@@ -94,7 +94,9 @@ function pickPipe(game: Game, pick: number) {
     const held: ArcadeButton[] = []
     const dir = dx > 0 ? 1 : -1
     if (onTarget) {
-      if (Math.abs(hero.vx) >= 0.2) held.push(hero.vx > 0 ? 'left' : 'right')
+      if (Math.abs(hero.vx) >= 0.2) {
+        if (Math.abs(dx) > 6) held.push(hero.vx > 0 ? 'left' : 'right')
+      } else held.push(dir > 0 ? 'right' : 'left')
       frame(game, held)
       continue
     }
@@ -107,7 +109,47 @@ function pickPipe(game: Game, pick: number) {
     if (hero.vy < 0 || (pipeAhead && grounded)) held.push('a')
     frame(game, held, pipeAhead && grounded ? ['a'] : [])
   }
-  assert.equal(game.mode, 'clear', `picked pipe ${pick}`)
+  assert.equal(
+    game.mode,
+    'clear',
+    `picked pipe ${pick} at ${game.hero.x},${game.hero.y} vx ${game.hero.vx}`,
+  )
+}
+
+/** Press Down on a pipe when Madame Pressure keeps her in the room. */
+function pickPipeStaying(game: Game, pick: number) {
+  const center = COTTAGE_PIPE_COLS[pick]! * TILE + TILE / 2
+  const top = COTTAGE_PIPE_TOP * TILE
+  const floor = (COTTAGE_PIPE_TOP + 2) * TILE
+  for (let i = 0; i < 900; i++) {
+    const hero = game.hero
+    const feet = Math.round(hero.y + 20)
+    const dx = center - hero.x
+    const onTarget = Math.abs(feet - top) <= 1 && Math.abs(dx) <= 8
+    if (onTarget && Math.abs(hero.vx) < 0.2 && Math.abs(dx) <= 6) {
+      frame(game, ['down'], ['down'])
+      frame(game)
+      return
+    }
+    const held: ArcadeButton[] = []
+    const dir = dx > 0 ? 1 : -1
+    if (onTarget) {
+      if (Math.abs(hero.vx) >= 0.2) {
+        if (Math.abs(dx) > 6) held.push(hero.vx > 0 ? 'left' : 'right')
+      } else held.push(dir > 0 ? 'right' : 'left')
+      frame(game, held)
+      continue
+    }
+    held.push(dir > 0 ? 'right' : 'left')
+    const pipeAhead = COTTAGE_PIPE_COLS.some((col) => {
+      const ahead = (col * TILE + TILE / 2 - hero.x) * dir
+      return ahead > 0 && ahead < 2.5 * TILE
+    })
+    const grounded = feet === floor && Math.abs(hero.vy) < 0.01
+    if (hero.vy < 0 || (pipeAhead && grounded)) held.push('a')
+    frame(game, held, pipeAhead && grounded ? ['a'] : [])
+  }
+  assert.fail(`never reached pipe ${pick}`)
 }
 
 function back(game: Game) {
@@ -212,6 +254,84 @@ assert.equal(
   undefined,
 )
 
+// Before 1-castle there is no keeper: a miss spends the stock (above).
+assert.ok(!loser.cottageKeeper)
+
+// After 1-castle, Madame Pressure runs the cottage. Once per stock she
+// re-pressurizes a miss: she stays in the room, the runs reroute and the
+// uphill pipe moves, so the next Down on the new uphill pipe still wins.
+const castled = { done: ['1-1', '1-2', '1-castle'], secrets: ['1-h'] }
+const kept = createSavePlumberPreview(options(file(castled)))
+enterCottage(kept)
+assert.ok(kept.cottageKeeper)
+assert.equal(kept.worldOneClears, 4)
+const before = kept.cottageLayout()
+assert.deepEqual(before, cottageRuns(4))
+const keptWrong = before.findIndex((run) => run !== 'uphill')
+pickPipeStaying(kept, keptWrong)
+assert.equal(kept.cottageOutcome, 'repressurized')
+assert.equal(kept.mode, 'play', 'she picks again without leaving')
+assert.equal(kept.cottageRetry, 4)
+assert.ok(kept.cottageStocked, 'the stock is not spent')
+const rerouted = kept.cottageLayout()
+assert.notEqual(rerouted.indexOf('uphill'), before.indexOf('uphill'))
+assert.equal(rerouted.filter((run) => run === 'uphill').length, 1)
+const keptPrize = kept.cottagePrize()
+pickPipe(kept, rerouted.indexOf('uphill'))
+assert.equal(kept.cottageOutcome, 'won')
+assert.deepEqual(kept.toolRoll, [keptPrize])
+back(kept)
+const keptSave = readPlumberFile(kept.save)
+assert.equal(keptSave.slots[0]?.cottage, 4)
+assert.equal(keptSave.slots[0]?.cottageRetry, 4)
+assert.ok(validPlumberCloudSave(keptSave))
+
+// Only once per stock: a second miss on the rerouted pipes spends it, and
+// reloading after the re-pressurize keeps the rerouted layout (no reroll).
+const twice = createSavePlumberPreview(options(file(castled)))
+enterCottage(twice)
+pickPipeStaying(
+  twice,
+  cottageRuns(4).findIndex((run) => run !== 'uphill'),
+)
+assert.equal(twice.cottageOutcome, 'repressurized')
+const reloaded = createSavePlumberPreview(
+  options(file({ ...castled, cottageRetry: 4 })),
+)
+enterCottage(reloaded)
+assert.deepEqual(reloaded.cottageLayout(), twice.cottageLayout())
+const second = twice.cottageLayout().findIndex((run) => run !== 'uphill')
+pickPipe(twice, second)
+assert.equal(twice.cottageOutcome, 'missed')
+assert.deepEqual(twice.toolRoll, [])
+back(twice)
+assert.equal(readPlumberFile(twice.save).slots[0]?.cottage, 4)
+
+// A new clear restocks it, and she will re-pressurize once again.
+const fresh = createSavePlumberPreview(
+  options(
+    file({
+      ...castled,
+      done: [...castled.done, '1-3'],
+      cottage: 4,
+      cottageRetry: 4,
+    }),
+  ),
+)
+enterCottage(fresh)
+assert.equal(fresh.worldOneClears, 5)
+assert.deepEqual(fresh.cottageLayout(), cottageRuns(5))
+pickPipeStaying(
+  fresh,
+  cottageRuns(5).findIndex((run) => run !== 'uphill'),
+)
+assert.equal(fresh.cottageOutcome, 'repressurized')
+assert.equal(
+  readPlumberFile(file({ ...castled, cottageRetry: 'x' })).slots[0]
+    ?.cottageRetry,
+  undefined,
+)
+
 console.log(
-  "Save the Plumber Tinker's Cottage: three humming pipes, the uphill one wins a Tool Roll vial, one pick per stock, restocked by each new World 1 clear, full rolls never burn a stock, never counted as a course",
+  "Save the Plumber Tinker's Cottage: three humming pipes, the uphill one wins a Tool Roll vial, one pick per stock, restocked by each new World 1 clear, full rolls never burn a stock, never counted as a course; after 1-castle Madame Pressure runs it and re-pressurizes one miss per stock",
 )

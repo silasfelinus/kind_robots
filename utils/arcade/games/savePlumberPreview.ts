@@ -42,6 +42,7 @@ import {
   COTTAGE_PIPE_COLS,
   COTTAGE_PIPE_TOP,
   cottageRuns,
+  type CottageRun,
   TINKERS_COTTAGE,
   optionalCourse,
   optionalCourseAtNode,
@@ -802,7 +803,11 @@ export class PlumberRun implements ArcadeGameInstance {
   cottage = 0
   cottageRun = false
   /** What her last cottage pick did, for the banner that follows it. */
-  cottageOutcome: 'won' | 'missed' | 'quiet' | 'full' | null = null
+  cottageOutcome: 'won' | 'missed' | 'quiet' | 'full' | 'repressurized' | null =
+    null
+  /** The stock on which Madame Pressure last re-pressurized a missed pick. */
+  cottageRetry = 0
+  private cottageNoticeUntil = 0
   secrets = new Set<string>()
   deaths = 0
   private playFrames = 0
@@ -1122,6 +1127,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.chapelCaches = new Set(slot?.chapelCaches ?? [])
     this.toolRoll = [...(slot?.toolRoll ?? [])]
     this.cottage = slot?.cottage ?? 0
+    this.cottageRetry = slot?.cottageRetry ?? 0
     this.secrets = new Set(slot?.secrets ?? [])
     this.deaths = slot?.deaths ?? 0
     this.worldWatch = null
@@ -1177,6 +1183,7 @@ export class PlumberRun implements ArcadeGameInstance {
         : {}),
       ...(this.toolRoll.length ? { toolRoll: [...this.toolRoll] } : {}),
       ...(this.cottage ? { cottage: this.cottage } : {}),
+      ...(this.cottageRetry ? { cottageRetry: this.cottageRetry } : {}),
       ...(this.travelWithGurgle ? { gurgle: true as const } : {}),
       ...extra,
     }
@@ -3883,6 +3890,22 @@ export class PlumberRun implements ArcadeGameInstance {
     return this.worldOneClears > this.cottage
   }
 
+  /**
+   * After 1-castle, Madame Pressure (repaired) runs the cottage
+   * (GEN2-WORLDS.md 1-b). She stands by the pipes and, once per stock,
+   * re-pressurizes a missed pick: the runs reroute and she may pick again.
+   */
+  get cottageKeeper(): boolean {
+    return this.done.has('1-castle')
+  }
+
+  /** How the pipes run now: rerouted once Madame Pressure re-pressurizes. */
+  cottageLayout(): readonly CottageRun[] {
+    const stock = this.worldOneClears
+    const rerouted = this.cottageKeeper && this.cottageRetry === stock
+    return cottageRuns(rerouted ? stock + 3 : stock)
+  }
+
   /** The vial the cottage's uphill pipe holds for the current stock. */
   cottagePrize(): PlumberPower {
     const prizes: PlumberPower[] = [
@@ -3908,10 +3931,16 @@ export class PlumberRun implements ArcadeGameInstance {
       this.cottageOutcome = 'full'
     else {
       const stock = this.worldOneClears
-      if (cottageRuns(stock)[pick] === 'uphill') {
+      if (this.cottageLayout()[pick] === 'uphill') {
         this.toolRoll.push(this.cottagePrize())
         this.cottageOutcome = 'won'
         playPlumberCue(this.sound, 'extraLife')
+      } else if (this.cottageKeeper && this.cottageRetry !== stock) {
+        this.cottageRetry = stock
+        this.cottageOutcome = 'repressurized'
+        this.cottageNoticeUntil = this.tick + 150
+        playPlumberCue(this.sound, 'portal')
+        return
       } else {
         this.cottageOutcome = 'missed'
         this.sound.play('warn')
@@ -6755,6 +6784,13 @@ export class PlumberRun implements ArcadeGameInstance {
         if (this.mode === 'intro') this.renderIntro(g)
         if (this.mode === 'clear' && this.cottageRun)
           this.renderBanner(g, ...this.cottageBanner())
+        else if (
+          this.mode === 'play' &&
+          this.cottageRun &&
+          this.cottageOutcome === 'repressurized' &&
+          this.tick < this.cottageNoticeUntil
+        )
+          this.renderBanner(g, ...this.cottageBanner())
         else if (this.mode === 'clear')
           this.renderBanner(
             g,
@@ -7509,6 +7545,10 @@ export class PlumberRun implements ArcadeGameInstance {
   }
 
   private cottageIntro(): string {
+    if (this.cottageKeeper && this.cottageStocked)
+      return this.toolRoll.length >= TOOL_ROLL_CAPACITY
+        ? 'MADAME PRESSURE: YOUR TOOL ROLL IS FULL, DEAR'
+        : 'MADAME PRESSURE RUNS THE COTTAGE · PICK THE UPHILL PIPE'
     if (!this.cottageStocked) return 'THE PIPES ARE QUIET · CLEAR A NEW COURSE'
     if (this.toolRoll.length >= TOOL_ROLL_CAPACITY)
       return 'TOOL ROLL FULL · USE A VIAL ON THE MAP'
@@ -7527,6 +7567,11 @@ export class PlumberRun implements ArcadeGameInstance {
           'ONLY A GURGLE',
           'That pipe ran level or down. Clear a new course to restock.',
         ]
+      case 'repressurized':
+        return [
+          'RE-PRESSURIZED!',
+          'Madame Pressure reroutes the pipes. One more pick, dear.',
+        ]
       case 'full':
         return ['TOOL ROLL FULL', 'Use a vial on the map, then come back.']
       default:
@@ -7540,7 +7585,7 @@ export class PlumberRun implements ArcadeGameInstance {
    * (a shimmer runs along them) while the cottage is stocked.
    */
   private renderCottagePipes(g: CanvasRenderingContext2D) {
-    const runs = cottageRuns(this.worldOneClears)
+    const runs = this.cottageLayout()
     const humming = this.cottageStocked
     g.save()
     g.fillStyle = 'rgba(58, 36, 24, 0.55)'
@@ -7583,6 +7628,51 @@ export class PlumberRun implements ArcadeGameInstance {
       g.fillRect(x - 9 + buzz, COTTAGE_PIPE_TOP * TILE - 8, 3, 3)
       g.fillRect(x + 6 - buzz, COTTAGE_PIPE_TOP * TILE - 11, 3, 3)
     })
+    g.restore()
+  }
+
+  /**
+   * Madame Pressure, repaired, minding the cottage by the east wall. Her
+   * gauge reads green while the pipes hum and red once a stock is spent.
+   */
+  private renderCottageKeeper(g: CanvasRenderingContext2D) {
+    const x = 28 * TILE
+    const floor = 21 * TILE
+    const stocked = this.cottageStocked
+    const still = bossAnimation('Madame Pressure').still
+    const drawn = drawSprite(
+      g,
+      stocked ? still : still.replace('-idle.webp', '-tell.webp'),
+      x,
+      floor + 2,
+      64,
+      { flipX: true },
+    )
+    if (!drawn) {
+      g.fillStyle = '#b8743a'
+      g.fillRect(x - 14, floor - 52, 28, 52)
+      g.fillStyle = '#e9d6a8'
+      g.beginPath()
+      g.arc(x, floor - 44, 10, 0, Math.PI * 2)
+      g.fill()
+    }
+    const gx = x
+    const gy = floor - 74
+    g.save()
+    g.fillStyle = 'rgba(12, 24, 30, 0.8)'
+    g.beginPath()
+    g.arc(gx, gy, 9, 0, Math.PI * 2)
+    g.fill()
+    g.strokeStyle = '#c99a3c'
+    g.lineWidth = 2
+    g.stroke()
+    const sway = this.stillCamera ? 0 : Math.sin(this.tick / 9) * 0.15
+    const angle = (stocked ? -2.2 : -0.9) + sway
+    g.strokeStyle = stocked ? '#8ad66b' : '#e8705f'
+    g.beginPath()
+    g.moveTo(gx, gy)
+    g.lineTo(gx + Math.cos(angle) * 7, gy + Math.sin(angle) * 7)
+    g.stroke()
     g.restore()
   }
 
@@ -7979,6 +8069,7 @@ export class PlumberRun implements ArcadeGameInstance {
     g.save()
     g.translate(-Math.round(this.camera), -Math.round(this.cameraY))
     if (this.cottageRun) this.renderCottagePipes(g)
+    if (this.cottageRun && this.cottageKeeper) this.renderCottageKeeper(g)
     this.renderTiles(g)
     if (this.highContrast) this.renderContrastEdges(g)
     if (this.stage.space) this.renderSpaceFeatures(g)

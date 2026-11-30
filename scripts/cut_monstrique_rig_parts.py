@@ -80,6 +80,10 @@ come from round CH4-SILVER-BITE-R1 (art/CH4-SILVER-BITE-R1.yaml):
 That round spent no cell on a blink, so the Countess and Blobzo blink on
 painted lids; Vespa's compound eyes never close (`'blink': 'none'`: her blink
 cell is her open eyes). The Countess's and Blobzo's sheets have a real oh cell.
+The Countess's A-pose paints her upper lip solid black, so her mouth's
+`ink_lips` repaints it in her own red lipstick (the A-pose's lower lip) for
+the rest mouth, keeping a 1px ink rim (Silas 2026-11-30: "Yes on retouches").
+No other character sets `ink_lips`, so their cuts are unchanged.
 
 Chapter Five's Nyx Sable and Albina (conductor t-009) come from round
 CH5-SIX-DECADES-R1 (art/CH5-SIX-DECADES-R1.yaml):
@@ -969,6 +973,9 @@ CHARACTERS.update({
                      ]},
             'mouth': {'box': (426, 166, 46, 22), 'pivot': (449, 177),
                       'skin_probe': [(445, 152), (415, 160)],
+                      'ink_lips': {'poly': poly((426, 165), (472, 165),
+                                                (472, 175), (426, 175)),
+                                   'tone': 0.95, 'top_dark': 0.2},
                       'rounds': mouth_round(
                           {'open': {'c': (771, 405), 'r': (38, 38)},
                            'oh': {'c': (1225, 396), 'r': (18, 26)}},
@@ -1397,6 +1404,28 @@ def recolor_lips(raw, crop, sheet_lip, apose_lip):
     return np.clip(crop * (1 - weight) + target * weight, 0, 255)
 
 
+def repaint_ink_lips(rgb, spec, lipstick):
+    """Repaint a lip the A-pose painted solid black in the character's own
+    lipstick (the A-pose's other lip), keeping a 1px ink rim round it."""
+    region = polygon_mask(rgb.shape[:2], spec['poly'])
+    dark = rgb.sum(axis=2) < spec.get('dark_max', 240)
+    fill = region & ~dilate(~dark, 1)
+    ys = np.where(fill)[0]
+    if not len(ys):
+        return rgb
+    t = (ys - ys.min()) / max(1, ys.max() - ys.min())
+    shade = spec.get('tone', 0.8) * (1 - spec.get('top_dark', 0.3) * (1 - t))
+    paint = np.zeros_like(rgb)
+    paint[fill] = lipstick[None] * shade[:, None]
+    paint = np.asarray(Image.fromarray(paint.clip(0, 255).astype(np.uint8))
+                       .filter(ImageFilter.MaxFilter(3))).astype(np.float32)
+    paint[fill] = lipstick[None] * shade[:, None]
+    soft = np.asarray(Image.fromarray((fill * 255).astype(np.uint8)).filter(
+        ImageFilter.GaussianBlur(0.6))).astype(np.float32) / 255
+    soft = np.maximum(soft, fill * 0.85)[..., None]
+    return rgb * (1 - soft) + paint * soft
+
+
 def brow_dip(rgb, e, ink):
     """A blink for eyes hidden behind sunglasses: the brows dip to the rims."""
     skin = mean_at(rgb, e['lid_probe'], 3)
@@ -1472,8 +1501,12 @@ def face_parts(rgb, alpha, spec, heads_path, heads_round, out,
     bx, by, bw, bh = m['box']
     cx, cy = bx + bw / 2, by + bh / 2
     rest_alpha = ellipse_mask(shape, (cx, cy), (bw / 2, bh / 2), 6)
+    rest_rgb = rgb
+    if m.get('ink_lips'):
+        rest_rgb = repaint_ink_lips(rgb, m['ink_lips'],
+                                    mean_at(rgb, m['lips']['apose']))
     made['mouth-rest'] = save_part(
-        rgb, rest_alpha * alpha, rest_alpha > 0, out, 'mouth-rest')
+        rest_rgb, rest_alpha * alpha, rest_alpha > 0, out, 'mouth-rest')
     if heads_path:
         sheet = load(heads_path)
         for state, cell in m['sheet'].items():

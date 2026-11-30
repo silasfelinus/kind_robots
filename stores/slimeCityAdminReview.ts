@@ -17,12 +17,13 @@ export const useSlimeCityAdminReviewStore = defineStore(
 
     function draft(cardId: string | null, level: ReviewLevel): ReviewDraft {
       const key = cardId === null ? 'general' : cardId + ':' + level
-      return (drafts[key] ??= {
+      drafts[key] ??= {
         note: '',
         submitting: false,
         error: '',
         receipt: null,
-      })
+      }
+      return drafts[key]!
     }
 
     async function submit(cardId: string | null, level: ReviewLevel) {

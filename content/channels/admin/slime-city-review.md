@@ -7,7 +7,7 @@ title: Slime City Card Review
 subtitle: Review the complete card catalog
 summary: 'Review cards and send Conductor notes.'
 description: Filter Slime City cards and send private review notes to Conductor's agent Todo intake.
-icon: kind-icon:cat
+icon: kind-icon:checklist
 route: /admin/slime-city-review
 sort: 148
 requiredRole: ADMIN

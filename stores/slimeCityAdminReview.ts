@@ -88,7 +88,7 @@ export const useSlimeCityAdminReviewStore = defineStore(
     }
 
     function clear() {
-      for (const key of Object.keys(drafts)) delete drafts[key]
+      for (const key of Object.keys(drafts)) Reflect.deleteProperty(drafts, key)
     }
 
     return {

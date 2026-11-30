@@ -34,6 +34,7 @@ export function feedbackProjectForPath(path: string): string {
     path.startsWith('/play/comet-city-academy')
   )
     return 'comet-city-academy'
+  if (path === '/admin/slime-city-review') return 'slime-city'
   if (path.startsWith('/admin/')) return path.split('/')[2] || 'kind-robots'
   if (path.startsWith('/play/')) return path.split('/')[2] || 'kind-robots'
   if (path.startsWith('/conductor')) return 'conductor'

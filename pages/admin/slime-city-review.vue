@@ -96,7 +96,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useUserStore } from '~/stores/userStore'
 import { useSlimeCityAdminReviewStore } from '~/stores/slimeCityAdminReview'
 import { TEAMS, type Card } from '~/utils/slimeCity/prototypes'
@@ -120,6 +120,7 @@ const visible = computed(() => filtered.value.slice(0, limit.value))
 watch([faction, kind, level], () => { limit.value = PAGE_SIZE })
 watch(() => userStore.user?.id, () => review.clear())
 onMounted(() => { void userStore.initialize() })
+onUnmounted(() => review.clear())
 
 function factionName(team: Card['team']) {
   return TEAMS.find((entry) => entry.id === team)?.name ?? 'Mercenaries'

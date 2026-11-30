@@ -545,6 +545,9 @@ jobs:
         id: slime_city_contract
         run: npm run test:slime-city-lab
 
+      - name: Slime City admin card review and private note intake
+        run: npx tsx utils/scripts/verifySlimeCityAdminReview.test.ts
+
       - name: Upload Slime City simulation sources on failure
         if: failure() && steps.slime_city_contract.outcome == 'failure'
         uses: actions/upload-artifact@v4

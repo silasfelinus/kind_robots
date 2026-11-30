@@ -1447,8 +1447,18 @@ class PixelHop implements ArcadeGameInstance {
       const spot = this.discPos(disc)
       this.riding = { t: 90, from: spot, to: ferry }
       if (this.boss?.kind === 'coil' && this.boss.phase === 2) {
-        this.bossBeaten('COIL KING JOINS THE CREW!')
-        return
+        const king = this.enemies.find(
+          (e) =>
+            e.kind === 'boing' &&
+            e.falling === 0 &&
+            Math.abs(e.r - me.fr) + Math.abs(e.c - me.fc) <= 2,
+        )
+        if (king) {
+          this.bossBeaten('COIL KING JOINS THE CREW!')
+          return
+        }
+        // A premature escape does not consume the only way to beat the king.
+        disc.used = false
       }
       this.fx.burst(spot.x, spot.y, this.fxRng, { count: 8 })
       this.sound.play('extra')
@@ -2012,6 +2022,7 @@ class PixelHop implements ArcadeGameInstance {
     boss.timer = 180
     if (boss.phase === 2) {
       for (const disc of this.discs) disc.used = false
+      this.enemies = []
       this.banner = { text: 'LAST DISC!', sub: 'LURE COIL KING OFF THE EDGE', ticks: 180 }
     } else {
       this.banner = { text: 'SPRING TWINS!', sub: 'PAINT THE LOWER ROWS', ticks: 100 }
@@ -2020,7 +2031,25 @@ class PixelHop implements ArcadeGameInstance {
   }
 
   private moveCoil(boss: CoilBoss) {
-    if (boss.phase === 2) return
+    if (boss.phase === 2) {
+      if (!this.enemies.some((e) => e.kind === 'boing')) {
+        const far = [...this.board.cells].sort(
+          (a, b) =>
+            Math.abs(b.r - this.me.r) + Math.abs(b.c - this.me.c) -
+            Math.abs(a.r - this.me.r) - Math.abs(a.c - this.me.c),
+        )[0]!
+        this.enemies.push({
+          kind: 'boing',
+          ...far,
+          fr: far.r,
+          fc: far.c,
+          hop: 0,
+          falling: 0,
+          wait: 30,
+        })
+      }
+      return
+    }
     if (--boss.timer > 0) return
     for (const cell of this.rowCells(boss.sweepRow)) {
       this.paint[cell.r]![cell.c] = 0
@@ -2094,6 +2123,7 @@ class PixelHop implements ArcadeGameInstance {
     this.dropTimer =
       Math.round(levelCurve(this.pace, HOP_CURVES.dropEvery)) - press.dropTrim
     if (this.boss?.kind === 'max') return
+    if (this.boss?.kind === 'coil' && this.boss.phase === 2) return
     if (this.enemies.length >= press.maxEnemies) return
     const roll = this.rng()
     const hasTwins = this.enemies.some(
@@ -2592,7 +2622,13 @@ class PixelHop implements ArcadeGameInstance {
       'left',
     ]
     const danger = this.danger()
-    if (this.boss?.kind === 'coil' && this.boss.phase === 2) {
+    if (
+      this.boss?.kind === 'coil' &&
+      this.boss.phase === 2 &&
+      this.enemies.some(
+        (e) => e.kind === 'boing' && Math.abs(e.r - me.r) + Math.abs(e.c - me.c) <= 2,
+      )
+    ) {
       for (let dir = 0; dir < 4; dir++) {
         const [dr, dc] = MOVES[dir]!
         if (this.discs.some((d) => !d.used && d.r === me.r + dr && d.c === me.c + dc))

@@ -883,7 +883,15 @@ console.log(
   const disc = probe.discs[0]!
   Object.assign(game.me, { r: disc.r, c: disc.c, fr: 4, fc: 0, hop: 0 })
   probe.arrive()
-  assert.ok(game.clear > 0)
+  assert.equal(game.clear, 0, 'an empty disc escape cannot beat Coil King')
+  assert.equal(disc.used, false, 'the last disc remains available')
+  const chase = game as unknown as {
+    enemies: Array<{ kind: string; r: number; c: number; fr: number; fc: number; hop: number; falling: number; wait: number }>
+  }
+  chase.enemies = [{ kind: 'boing', r: 3, c: 0, fr: 3, fc: 0, hop: 0, falling: 0, wait: 30 }]
+  Object.assign(game.me, { r: disc.r, c: disc.c, fr: 4, fc: 0, hop: 0 })
+  probe.arrive()
+  assert.ok(game.clear > 0, 'lure the king to the last disc')
   probe.nextRound()
   assert.equal(game.mode, 'endless', 'missing brushes end at Rainbow Core')
   assert.equal((game.save as { completedTour?: boolean }).completedTour, true)

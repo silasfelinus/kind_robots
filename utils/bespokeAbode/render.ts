@@ -272,6 +272,27 @@ function alphaFor(item: AbodeItem, facing = 0): ImageData | null {
   return data
 }
 
+/**
+ * Screen size of a wall piece: it fills most of its span along the wall, and tall art is
+ * capped so it keeps a margin under the wall top even on the highest level.
+ */
+export function wallArtSize(
+  span: number,
+  aspect: number,
+  level: number,
+  scale = 1,
+): { w: number; h: number; lift: number } {
+  const lift = 34 + level * 58
+  let w = span * WALL_UNIT * 0.92 * scale
+  let h = w * aspect
+  const maxH = Math.min(WALL_H * 0.5 * scale, WALL_H - lift - 10)
+  if (h > maxH) {
+    w *= maxH / h
+    h = maxH
+  }
+  return { w, h, lift }
+}
+
 export function placedFootprint(placed: {
   item: string
   x: number
@@ -341,14 +362,7 @@ function geometryFor(room: AbodeRoom, placed: AbodePlaced): Geometry | null {
   const aspect = image.naturalHeight / Math.max(1, image.naturalWidth)
   if (item.mount === 'wall') {
     const span = item.footprint[0]
-    let w = span * WALL_UNIT * 0.82 * placed.scale
-    let h = w * aspect
-    const maxH = WALL_H * 0.5 * placed.scale
-    if (h > maxH) {
-      w *= maxH / h
-      h = maxH
-    }
-    const lift = 34 + placed.y * 58
+    const { w, h, lift } = wallArtSize(span, aspect, placed.y, placed.scale)
     const a0 = placed.x * WALL_UNIT + (span * WALL_UNIT - w) / 2
     const half = TILE_H / TILE_W
     const origin =

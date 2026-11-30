@@ -257,4 +257,18 @@ const privacyTip = pageTooltip('content/privacy.md')
 assert.doesNotMatch(privacyTip, /data philosophy/)
 assert.match(privacyTip, /never sell or share your data/)
 
+// 13. Jargon and missing header tooltips (2026-11-30 PT): /resources read
+//     "checkpoints, LoRAs, embeddings", /academy "The masters would approve.
+//     Probably." without saying what it teaches, and /cart, /silas and /abode-desk had no tooltip at all.
+const resourcesTip = pageTooltip('content/resources.md')
+assert.doesNotMatch(resourcesTip, /LoRAs|checkpoints|embeddings/)
+assert.match(resourcesTip, /art models and style add-ons/)
+assert.match(
+  pageTooltip('content/academy.md'),
+  /Art-history lessons from Egyptian tombs/,
+)
+assert.match(pageTooltip('content/cart.md'), /pay securely through Stripe/)
+assert.match(pageTooltip('content/silas.md'), /human who builds Kind Robots/)
+assert.match(pageTooltip('content/abode-desk.md'), /straight to the roadmap/)
+
 console.log(`front door polish checks passed (${gatedCards} gated share cards)`)

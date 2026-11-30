@@ -3,6 +3,7 @@ title: Silas Knight
 room: Behind the Robots
 subtitle: Creator, programmer and occasional fire juggler
 description: Meet the person building Kind Robots and the illustrated games, stories and creative tools behind it.
+tooltip: Meet the human who builds Kind Robots and its games, stories and tools.
 icon: kind-icon:robot-color
 navigation: false
 ---

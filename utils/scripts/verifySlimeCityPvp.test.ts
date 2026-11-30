@@ -1174,8 +1174,14 @@ assert.match(armorView, /:armor="unit\(side, lane\)!\.armor"/)
   assert.doesNotMatch(picker, /alliance-classic|alliance-constructed/)
   assert.doesNotMatch(store, /alliance-classic|alliance-constructed/)
   assert.match(picker, /name: 'Alliance'/)
-  assert.match(picker, /lab\.setDefaultClashFormat\(value === 'faction' \? 'solo' : 'alliance'\)/)
-  assert.match(picker, /mode\.value === 'alliance'\s*\? lab\.duelDeck\(props\.team, 'alliance', deckId\.value\)/)
+  assert.match(
+    picker,
+    /lab\.setDefaultClashFormat\(value === 'faction' \? 'solo' : 'alliance'\)/,
+  )
+  assert.match(
+    picker,
+    /mode\.value === 'alliance'\s*\? lab\.duelDeck\(props\.team, 'alliance', deckId\.value\)/,
+  )
   assert.match(picker, /lab\.starterDecks\s*\.filter/)
   assert.match(picker, /lab\.duelDeck\(props\.team, 'alliance', deck\.id\)/)
   assert.match(store, /allianceStarter\(team, starter\.ally\)/)

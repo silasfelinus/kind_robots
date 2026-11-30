@@ -59,6 +59,7 @@ import {
   cellKey,
   endlessFoes,
   endlessPressure,
+  ferryDestination,
   prismComplete,
   pyramidBoard,
   ruleDemo,
@@ -206,6 +207,9 @@ type EnemyKind =
   | 'frost'
   | 'ticktock'
   | 'doing'
+  | 'bubble'
+  | 'mirror'
+  | 'smudge'
 /** `side` is a skitter's sliding direction along its row. */
 type Enemy = Hopper & {
   kind: EnemyKind
@@ -231,7 +235,7 @@ type RoundSetup = {
   foes: readonly FoeId[]
   pace: number
   scheme: Scheme
-  sky: 'space' | 'comet' | 'ring' | 'glacier'
+  sky: 'space' | 'comet' | 'ring' | 'glacier' | 'bubble' | 'rainbow'
   picture?: Picture
   boss?: BossId
 }
@@ -242,7 +246,7 @@ type Screen =
   | { kind: 'map'; t: number; final: boolean }
   | { kind: 'title'; t: number }
   | { kind: 'demo'; t: number; rule: RuleId }
-type MenuItem = 'continue' | 'planets' | 'endless' | 'gallery'
+type MenuItem = 'continue' | 'planets' | 'endless' | 'gallery' | 'repaint'
 /** Gumball Machine Max: which ring he wants painted, and his volley clock. */
 type MaxBoss = {
   kind: 'max'
@@ -284,7 +288,9 @@ type CogBoss = {
   sweepRow: number
 }
 
-type Boss = MaxBoss | RattleBoss | GlobeBoss | CogBoss
+type QueenBoss = { kind: 'queen'; phase: number; timer: number }
+type CoilBoss = { kind: 'coil'; phase: number; timer: number; sweepRow: number }
+type Boss = MaxBoss | RattleBoss | GlobeBoss | CogBoss | QueenBoss | CoilBoss
 type Rule = {
   id: RuleId
   hops: 1 | 2
@@ -526,6 +532,9 @@ const GUMBALL_LOOKS = {
   frost: { ramp: RAMPS.cream, eyes: true },
   ticktock: { ramp: RAMPS.gold, eyes: true },
   doing: { ramp: RAMPS.teal, eyes: true },
+  bubble: { ramp: RAMPS.sky, eyes: true },
+  mirror: { ramp: RAMPS.pink, eyes: true },
+  smudge: { ramp: RAMPS.steel, eyes: true },
 } as const
 const GUMBALL_SPRITES = Object.fromEntries(
   Object.entries(GUMBALL_LOOKS).map(([kind, look]) => {
@@ -554,7 +563,10 @@ const GUMBALL_SPRITES = Object.fromEntries(
   | 'snowball'
   | 'frost'
   | 'ticktock'
-  | 'doing',
+  | 'doing'
+  | 'bubble'
+  | 'mirror'
+  | 'smudge',
   [PixelSprite, PixelSprite]
 >
 
@@ -866,7 +878,7 @@ class PixelHop implements ArcadeGameInstance {
   private paint: number[][] = []
   private me: Hopper = { r: 0, c: 0, fr: 0, fc: 0, hop: 0, falling: 0 }
   private queued = -1
-  private riding: { t: number; from: { x: number; y: number } } | null = null
+  private riding: { t: number; from: { x: number; y: number }; to?: Cell } | null = null
   private enemies: Enemy[] = []
   private discs: Disc[] = []
   private dropTimer = 120
@@ -882,6 +894,10 @@ class PixelHop implements ArcadeGameInstance {
   private gallery: Record<string, 1 | 2> = {}
   private brushes = new Set<number>()
   private cleared = false
+  private completedTour = false
+  private trueCleared = false
+  private repaint = false
+  private star = 0
   private stored: HopSave | null = null
   private saveData: HopSave | null = null
   // Cosmetic sparkles roll their own dice, so the game's seeded rng is untouched.
@@ -902,6 +918,8 @@ class PixelHop implements ArcadeGameInstance {
       this.gallery = { ...stored.gallery }
       this.brushes = new Set(stored.brushes)
       this.cleared = stored.cleared === true
+      this.completedTour = stored.completedTour === true
+      this.trueCleared = stored.trueCleared === true
     }
     if (this.demo) {
       // The attract demo shows off a round from anywhere in the campaign.
@@ -937,6 +955,7 @@ class PixelHop implements ArcadeGameInstance {
     const items: MenuItem[] = []
     if (this.stored && this.stored.planet > 0) items.push('continue')
     items.push('planets', 'endless', 'gallery')
+    if (this.completedTour) items.push('repaint')
     return items
   }
 
@@ -950,6 +969,7 @@ class PixelHop implements ArcadeGameInstance {
       this.resumeFrom(this.stored)
       return
     }
+    this.repaint = item === 'repaint'
     this.score = 0
     this.lives = START_LIVES
     this.nextExtra = EXTRA_EVERY
@@ -961,6 +981,7 @@ class PixelHop implements ArcadeGameInstance {
   }
 
   private resumeFrom(s: HopSave) {
+    this.repaint = s.repaint === true
     this.score = s.score
     this.lives = s.lives
     this.nextExtra = (Math.floor(s.score / EXTRA_EVERY) + 1) * EXTRA_EVERY
@@ -989,7 +1010,9 @@ class PixelHop implements ArcadeGameInstance {
     this.screens = []
     this.setRound({
       board: stage.board,
-      rule: stage.rule,
+      rule: this.repaint && !stage.boss && stage.rule !== 'picture'
+        ? stage.rule === 'one' ? 'two' : 'both'
+        : stage.rule,
       foes: stage.foes,
       pace: stage.pace,
       scheme: planet.schemes[(stage.round - 1) % planet.schemes.length]!,
@@ -998,7 +1021,7 @@ class PixelHop implements ArcadeGameInstance {
       boss: stage.boss,
     })
     if (firstOfRule(index)) {
-      this.screens.push({ kind: 'demo', t: 0, rule: stage.rule })
+      this.screens.push({ kind: 'demo', t: 0, rule: this.rule.id })
     }
     this.banner = {
       text: stage.boss ? 'BOSS ROUND!' : `${planet.short} ${stage.round}/6`,
@@ -1026,7 +1049,9 @@ class PixelHop implements ArcadeGameInstance {
               : 'one'
     const unlocked = endlessFoes(round)
     const foes: FoeId[] = ['gumball', 'purple', 'mint', 'gremlin']
-    if (unlocked.includes('skitter')) foes.push('skitter')
+    for (const foe of ['skitter', 'snowball', 'frost', 'ticktock', 'bubble', 'smudge'] as const) {
+      if (unlocked.includes(foe)) foes.push(foe)
+    }
     this.setRound({
       board: pyramidBoard(boardRows(round)),
       rule,
@@ -1064,6 +1089,7 @@ class PixelHop implements ArcadeGameInstance {
     this.picture = setup.picture ?? null
     this.brush = 1
     this.lostThisRound = 0
+    this.star = 0
     this.roundStart = this.tick
     // Home is the top cube (the middle one, if the top row has several).
     const minR = Math.min(...setup.board.cells.map((x) => x.r))
@@ -1146,6 +1172,8 @@ class PixelHop implements ArcadeGameInstance {
     if (setup.boss === 'cog') {
       this.boss = { kind: 'cog', hour: 0, phase: 0, timer: 180, sweepRow: 1 }
     }
+    if (setup.boss === 'queen') this.boss = { kind: 'queen', phase: 0, timer: 240 }
+    if (setup.boss === 'coil') this.boss = { kind: 'coil', phase: 0, timer: 180, sweepRow: 3 }
     this.resetPositions()
   }
 
@@ -1167,15 +1195,18 @@ class PixelHop implements ArcadeGameInstance {
       return
     }
     const next = this.stage + 1
-    if (next >= STAGES.length) {
-      // Every planet painted: the save keeps the Gallery, and the run plays on.
+    const atSecret = next === PLANET_START[6]
+    if (atSecret) this.completedTour = true
+    if (next >= STAGES.length || (atSecret && this.brushes.size !== 6)) {
       this.cleared = true
+      this.completedTour = true
+      if (this.planet === 6) this.trueCleared = true
       this.keep(true)
       this.startRound(ENCORE_ROUND)
       if (!this.demo) this.screens = [{ kind: 'map', t: 0, final: true }]
       this.banner = {
-        text: 'ENCORE!',
-        sub: 'ENDLESS PYRAMID, FOR AS LONG AS YOU CAN HOP',
+        text: this.trueCleared ? 'THE WHOLE CREW!' : 'RAINBOW RESTORED!',
+        sub: 'REPAINT UNLOCKED - ENCORE PYRAMID',
         ticks: 140,
       }
       return
@@ -1203,6 +1234,9 @@ class PixelHop implements ArcadeGameInstance {
       gallery: { ...this.gallery },
       brushes: [...this.brushes].sort((a, b) => a - b),
       ...(this.cleared || base?.cleared ? { cleared: true } : {}),
+      ...(this.completedTour ? { completedTour: true } : {}),
+      ...(this.trueCleared ? { trueCleared: true } : {}),
+      ...(resume && this.repaint ? { repaint: true } : {}),
     }
   }
 
@@ -1287,6 +1321,7 @@ class PixelHop implements ArcadeGameInstance {
       }
       return
     }
+    if (this.star > 0) this.star--
     if (this.stun > 0) {
       this.stun--
       this.queued = -1
@@ -1370,8 +1405,8 @@ class PixelHop implements ArcadeGameInstance {
     const me = this.me
     if (this.riding) {
       if (--this.riding.t <= 0) {
+        const { r, c } = this.riding.to ?? this.home
         this.riding = null
-        const { r, c } = this.home
         this.me = { r, c, fr: r, fc: c, hop: 0, falling: 0 }
         this.land()
       }
@@ -1407,12 +1442,17 @@ class PixelHop implements ArcadeGameInstance {
     }
     const disc = this.discs.find((d) => !d.used && d.r === me.r && d.c === me.c)
     if (disc) {
-      disc.used = true
+      const ferry = ferryDestination(this.board, disc, { r: me.fr, c: me.fc })
+      disc.used = !ferry
       const spot = this.discPos(disc)
-      this.riding = { t: 90, from: spot }
+      this.riding = { t: 90, from: spot, to: ferry }
+      if (this.boss?.kind === 'coil' && this.boss.phase === 2) {
+        this.bossBeaten('COIL KING JOINS THE CREW!')
+        return
+      }
       this.fx.burst(spot.x, spot.y, this.fxRng, { count: 8 })
       this.sound.play('extra')
-      if (disc.rainbow && !this.rule.picture && !this.boss) {
+      if (!ferry && disc.rainbow && !this.rule.picture && !this.boss) {
         for (const cell of this.rowCells(me.fr)) {
           if (this.paint[cell.r]![cell.c] === 2) continue
           this.paint[cell.r]![cell.c] = 2
@@ -1470,6 +1510,30 @@ class PixelHop implements ArcadeGameInstance {
           if (next === 2) this.hopCombos(r, c)
         }
       }
+    }
+    const special = this.board.special[cellKey(r, c)]
+    if (special === 'star') {
+      this.star = 240
+      delete this.board.special[cellKey(r, c)]
+      this.banner = { text: 'STAR POWER!', ticks: 70 }
+      this.sound.play('pickup')
+    }
+    if (special === 'bucket') {
+      for (const [dr, dc] of MOVES) {
+        const nr = r + dr
+        const nc = c + dc
+        if (!this.onBoard(nr, nc) || this.paint[nr]![nc] === 2) continue
+        this.paint[nr]![nc] = 2
+        this.tileFx(nr, nc, true, true)
+      }
+    }
+    if (this.boss?.kind === 'queen') {
+      this.checkQueen(this.boss)
+      return
+    }
+    if (this.boss?.kind === 'coil') {
+      this.checkCoil(this.boss)
+      return
     }
     if (this.boss?.kind === 'max') {
       this.checkSneeze(this.boss)
@@ -1587,10 +1651,13 @@ class PixelHop implements ArcadeGameInstance {
       const gold = this.lostThisRound === 0
       const id = this.picture.id
       const was = this.gallery[id] ?? 0
-      this.gallery[id] = gold || was === 2 ? 2 : 1
-      const newBrush = gold && !this.brushes.has(this.planet)
-      if (gold) this.brushes.add(this.planet)
-      this.keepGallery()
+      const galleryRound = this.planet < 6 && STAGES[this.stage]?.round === 5
+      const newBrush = galleryRound && gold && !this.brushes.has(this.planet)
+      if (galleryRound) {
+        this.gallery[id] = gold || was === 2 ? 2 : 1
+        if (gold) this.brushes.add(this.planet)
+        this.keepGallery()
+      }
       this.addScore(
         bonus + PICTURE_POINTS + (gold ? GOLD_POINTS : 0) + swift,
         W / 2,
@@ -1623,7 +1690,9 @@ class PixelHop implements ArcadeGameInstance {
     if (boss.kind === 'max') this.moveMax(boss)
     else if (boss.kind === 'rattle') this.moveRattle(boss)
     else if (boss.kind === 'globe') this.moveGlobe(boss)
-    else this.moveCog(boss)
+    else if (boss.kind === 'cog') this.moveCog(boss)
+    else if (boss.kind === 'queen') this.moveQueen(boss)
+    else this.moveCoil(boss)
   }
 
   /** Max spits volleys of gumballs from his spout: lines, then a spiral. */
@@ -1892,6 +1961,77 @@ class PixelHop implements ArcadeGameInstance {
   }
 
   /** After Pip is bonked, the boss gives him room: Rattle backs off round the ring. */
+  private queenCells(phase: number): Cell[] {
+    return this.board.cells.filter((cell) =>
+      phase === 0 ? cell.r < 3 : phase === 1 ? cell.r >= 4 && cell.c < 7 : true,
+    )
+  }
+
+  private checkQueen(boss: QueenBoss) {
+    if (!this.queenCells(boss.phase).every((cell) => this.paint[cell.r]![cell.c] === 2)) return
+    boss.phase++
+    this.sound.play('pop')
+    if (boss.phase === 3) {
+      this.bossBeaten('ALL THREE ISLANDS FREED!')
+      return
+    }
+    boss.timer = 240
+    if (boss.phase === 2) {
+      for (const cell of this.board.cells) {
+        if (!this.potAt(cell.r, cell.c)) this.paint[cell.r]![cell.c] = 0
+      }
+    }
+    this.banner = {
+      text: 'ISLAND FREED!',
+      sub: boss.phase === 2 ? 'ALL THREE BUBBLES RETURN!' : 'FREE THE LOWER ISLAND',
+      ticks: 100,
+    }
+  }
+
+  private moveQueen(boss: QueenBoss) {
+    if (--boss.timer > 0) return
+    boss.timer = 240 - boss.phase * 35
+    const targets = this.queenCells(boss.phase).filter(
+      (cell) => !this.potAt(cell.r, cell.c) && this.paint[cell.r]![cell.c] === 2,
+    )
+    // Do not erase progress in the final phase faster than a ferry can travel.
+    if (boss.phase < 2 && targets.length) {
+      const cell = targets[Math.floor(this.rng() * targets.length)]!
+      this.paint[cell.r]![cell.c] = 0
+      this.tileFx(cell.r, cell.c, false, false)
+    }
+  }
+
+  private checkCoil(boss: CoilBoss) {
+    if (boss.phase === 2) return
+    const cells = this.board.cells.filter((cell) =>
+      boss.phase === 0 ? cell.r <= 3 : cell.r >= 4,
+    )
+    if (!cells.every((cell) => this.paint[cell.r]![cell.c] === 2)) return
+    boss.phase++
+    boss.timer = 180
+    if (boss.phase === 2) {
+      for (const disc of this.discs) disc.used = false
+      this.banner = { text: 'LAST DISC!', sub: 'LURE COIL KING OFF THE EDGE', ticks: 180 }
+    } else {
+      this.banner = { text: 'SPRING TWINS!', sub: 'PAINT THE LOWER ROWS', ticks: 100 }
+    }
+    this.sound.play('warn')
+  }
+
+  private moveCoil(boss: CoilBoss) {
+    if (boss.phase === 2) return
+    if (--boss.timer > 0) return
+    for (const cell of this.rowCells(boss.sweepRow)) {
+      this.paint[cell.r]![cell.c] = 0
+      this.tileFx(cell.r, cell.c, false, false)
+    }
+    if (this.me.r === boss.sweepRow && this.me.hop === 0 && !this.riding && this.star === 0)
+      this.lose('COIL CRUSH!')
+    boss.sweepRow = 1 + Math.floor(this.rng() * 6)
+    boss.timer = boss.phase === 0 ? 180 : 130
+  }
+
   private calmBoss() {
     const b = this.boss
     if (b?.kind === 'max') {
@@ -2021,7 +2161,10 @@ class PixelHop implements ArcadeGameInstance {
         levelCurve(this.pace, HOP_CURVES.gremlinChance),
       ) + press.gremlinBonus
     let kind: EnemyKind = 'gumball'
-    if (
+    if (this.foes.has('bubble') && roll < 0.26) kind = 'bubble'
+    else if (this.foes.has('mirror') && roll >= 0.26 && roll < 0.50) kind = 'mirror'
+    else if (this.foes.has('smudge') && roll >= 0.50 && roll < 0.72) kind = 'smudge'
+    else if (
       this.foes.has('ticktock') &&
       roll > 0.45 &&
       !this.enemies.some((e) => e.kind === 'ticktock')
@@ -2054,10 +2197,9 @@ class PixelHop implements ArcadeGameInstance {
 
   /** Ticks between enemy hops; keeps tightening past the old round-12 plateau. */
   private hopEvery(): number {
-    return (
-      Math.round(levelCurve(this.pace, HOP_CURVES.enemyHop)) -
+    const ticks = Math.round(levelCurve(this.pace, HOP_CURVES.enemyHop)) -
       endlessPressure(this.pace).hopTrim
-    )
+    return this.repaint && this.mode === 'planets' ? Math.max(1, Math.round(ticks / 1.2)) : ticks
   }
 
   private moveEnemies() {
@@ -2076,7 +2218,7 @@ class PixelHop implements ArcadeGameInstance {
         if (this.tick % (this.boss ? 24 : 30) !== 0) continue
         this.sound.play('blip')
       } else if (--e.wait > 0) continue
-      e.wait = every
+      e.wait = e.kind === 'bubble' ? every * 2 : every
       const [dr, dc] = this.enemyMove(e)
       e.fr = e.r
       e.fc = e.c
@@ -2090,6 +2232,12 @@ class PixelHop implements ArcadeGameInstance {
   }
 
   private enemyMove(e: Enemy): [number, number] {
+    if (e.kind === 'mirror') {
+      const dr = this.me.r - this.me.fr
+      const dc = dr - (this.me.c - this.me.fc)
+      if (Math.abs(dr) === 1 && this.onBoard(e.r + dr, e.c + dc)) return [dr, dc]
+      return [0, 0]
+    }
     if (e.kind === 'boing' || e.kind === 'doing') {
       // Doing aims one row ahead of Pip while Boing follows directly.
       let best: [number, number] = MOVES[0]!
@@ -2153,10 +2301,15 @@ class PixelHop implements ArcadeGameInstance {
       e.kind === 'gumball' &&
       this.boss?.kind === 'max' &&
       this.boss.ring.some((x) => x.r === e.r && x.c === e.c)
+    if (e.kind === 'mirror' && !this.potAt(e.r, e.c) && this.paint[e.r]![e.c] !== 2) {
+      this.paint[e.r]![e.c] = 2
+      this.tileFx(e.r, e.c, true, true)
+    }
     if (e.kind === 'snowball') e.size = Math.min(3, (e.size ?? 1) + 1)
     if (
       (e.kind === 'gremlin' ||
         e.kind === 'snowball' ||
+        e.kind === 'smudge' ||
         e.kind === 'ticktock' ||
         gum) &&
       this.paint[e.r]![e.c]! > 0 &&
@@ -2191,7 +2344,21 @@ class PixelHop implements ArcadeGameInstance {
       if (e.falling > 0) continue
       const at = this.pos(e)
       if (Math.hypot(at.x - mine.x, at.y - mine.y) > 10) continue
-      if (
+      if (this.star > 0 && e.kind !== 'green') {
+        this.enemies = this.enemies.filter((o) => o !== e)
+        this.addScore(GREMLIN_POINTS, at.x, at.y - 16)
+        this.sound.play('pop')
+      } else if (e.kind === 'bubble') {
+        this.enemies = this.enemies.filter((o) => o !== e)
+        const above = MOVES.filter(([dr]) => dr === -1)
+          .map(([dr, dc]) => ({ r: me.r + dr, c: me.c + dc }))
+          .find((cell) => this.onBoard(cell.r, cell.c))
+        const to = above ?? this.home
+        this.riding = { t: 90, from: mine, to }
+        this.banner = { text: 'BUBBLE LIFT!', ticks: 70 }
+        this.sound.play('pickup')
+        return
+      } else if (
         e.kind === 'ticktock' &&
         e.hop === 0 &&
         me.hop === 0 &&
@@ -2223,7 +2390,7 @@ class PixelHop implements ArcadeGameInstance {
           colours: [RAMPS.water[4], RAMPS.water[3], '#ffffff'],
         })
         this.sound.play('pickup')
-      } else if (e.kind === 'gremlin') {
+      } else if (e.kind === 'gremlin' || e.kind === 'smudge') {
         this.enemies = this.enemies.filter((o) => o !== e)
         this.addScore(GREMLIN_POINTS, at.x, at.y - 16)
         this.burst(at.x, at.y, 10, '#86efac')
@@ -2347,6 +2514,12 @@ class PixelHop implements ArcadeGameInstance {
   /** The cubes the pilot wants to hop onto next. */
   private pilotWants(): (r: number, c: number) => boolean {
     const b = this.boss
+    if (b?.kind === 'coil') {
+      if (b.phase === 2) return (r, c) => this.discs.some((d) =>
+        !d.used && MOVES.some(([dr, dc]) => r + dr === d.r && c + dc === d.c),
+      )
+      return (r, c) => (b.phase === 0 ? r <= 3 : r >= 4) && this.paint[r]![c] !== 2
+    }
     if (b?.kind === 'rattle') {
       if (b.dizzy > 0) return (r, c) => r === b.r && c === b.c
       const n = RATTLE_LOOP.length
@@ -2393,7 +2566,10 @@ class PixelHop implements ArcadeGameInstance {
   private landing(from: Cell, dir: number): { mid: Cell; end: Cell } | null {
     const [dr, dc] = MOVES[dir]!
     const mid = { r: from.r + dr, c: from.c + dc }
-    if (!this.onBoard(mid.r, mid.c)) return null
+    if (!this.onBoard(mid.r, mid.c)) {
+      const to = ferryDestination(this.board, mid, from)
+      return to ? { mid: to, end: to } : null
+    }
     const kind = this.board.special[cellKey(mid.r, mid.c)]
     if (kind !== 'spring' && kind !== 'ice' && kind !== 'conveyor')
       return { mid, end: mid }
@@ -2416,6 +2592,13 @@ class PixelHop implements ArcadeGameInstance {
       'left',
     ]
     const danger = this.danger()
+    if (this.boss?.kind === 'coil' && this.boss.phase === 2) {
+      for (let dir = 0; dir < 4; dir++) {
+        const [dr, dc] = MOVES[dir]!
+        if (this.discs.some((d) => !d.used && d.r === me.r + dr && d.c === me.c + dc))
+          return this.press(frame, keys[dir]!)
+      }
+    }
     // Boing right next to us and a disc beside: take it.
     const boingNear = this.enemies.some(
       (e) =>
@@ -2504,6 +2687,11 @@ class PixelHop implements ArcadeGameInstance {
     if (this.boss?.kind === 'max') this.renderMax(g, this.boss)
     if (this.boss?.kind === 'globe') this.renderGlobe(g, this.boss)
     if (this.boss?.kind === 'cog') this.renderCog(g, this.boss)
+    if (this.boss?.kind === 'queen' || this.boss?.kind === 'coil') {
+      const queen = this.boss.kind === 'queen'
+      glow(g, W / 2, 52, 32, queen ? '#f9a8d4' : '#fde047', 0.5)
+      shadedOrb(g, W / 2, 52, 12, queen ? RAMPS.pink : RAMPS.gold)
+    }
     for (const cell of this.board.cells) this.renderCube(g, cell.r, cell.c)
     for (const d of this.discs) if (!d.used) this.renderDisc(g, d)
     if (this.riding) this.renderRide(g)
@@ -2615,6 +2803,17 @@ class PixelHop implements ArcadeGameInstance {
         shadedOrb(k, 23, 72, 7, RAMPS.cream, {
           outline: RAMPS.night[0],
         })
+      } else if (sky === 'bubble' || sky === 'rainbow') {
+        for (let i = 0; i < 7; i++) {
+          const x = 22 + i * 35
+          const y = 52 + (i % 3) * 19
+          k.strokeStyle = rgba(i % 2 ? s.target : s.mid, 0.55)
+          k.lineWidth = 2
+          k.beginPath()
+          k.arc(x, y, 10 + (i % 3) * 5, 0, Math.PI * 2)
+          k.stroke()
+          glow(k, x, y, 20, i % 2 ? s.target : s.mid, 0.18)
+        }
       } else if (sky === 'ring') {
         // A big ringed world, its ring painted in circus stripes.
         const ring = rampOf(s.target)
@@ -2734,6 +2933,10 @@ class PixelHop implements ArcadeGameInstance {
       drawSprite(g, potSprite(this.picture.palette[pot - 1]!), x, y + 1)
     }
     const special = this.board.special[cellKey(r, c)]
+    if (special === 'bucket' || special === 'star') {
+      glow(g, x, y, 14, special === 'star' ? '#fde047' : '#67e8f9', 0.5)
+      drawSprite(g, special === 'star' ? COIN_SPRITE : potSprite('#67e8f9'), x, y)
+    }
     if (special === 'spring') {
       drawSprite(g, SPRING_SPRITE, x, y + 1)
     } else if (special === 'ice' || special === 'conveyor') {
@@ -2760,6 +2963,13 @@ class PixelHop implements ArcadeGameInstance {
         g.fillStyle = rgba(RAMPS.ember[3], 0.6 + Math.sin(this.tick / 3) * 0.2)
         g.fillRect(x - 6, y - 2, 12, 2)
       }
+    }
+    if (this.boss?.kind === 'queen' && this.queenCells(this.boss.phase).some((cell) => cell.r === r && cell.c === c) && tile !== 2) {
+      glow(g, x, y, 10, '#f9a8d4', 0.35)
+    }
+    if (this.boss?.kind === 'coil' && this.boss.phase < 2 && this.boss.timer <= 45 && this.boss.sweepRow === r) {
+      g.fillStyle = rgba(RAMPS.ember[3], 0.7)
+      g.fillRect(x - 6, y - 2, 12, 2)
     }
     if (max && !max.sneeze) {
       const slot = MAX_PHASES[max.phase]!.slot
@@ -2805,7 +3015,8 @@ class PixelHop implements ArcadeGameInstance {
   private renderRide(g: CanvasRenderingContext2D) {
     const ride = this.riding!
     const from = ride.from
-    const home = this.at(this.home.r, this.home.c)
+    const destination = ride.to ?? this.home
+    const home = this.at(destination.r, destination.c)
     const to = { x: home.x, y: home.y - 26 }
     const t = 1 - ride.t / 90
     // A comet trail of fading afterimages back down the path.
@@ -2887,6 +3098,12 @@ class PixelHop implements ArcadeGameInstance {
       !airborne && (e.wait > every - 5 || this.freeze > 0 || this.dead > 0)
     const x = at.x
     const y = at.y + 1
+    if (e.kind === 'smudge') {
+      g.fillStyle = '#c4b5fd'
+      g.fillRect(Math.round(x) - 4, Math.round(y), 3, 2)
+      g.fillRect(Math.round(x) + 2, Math.round(y) + 2, 3, 2)
+      return
+    }
     let sprite: PixelSprite
     if (e.kind === 'boing') {
       sprite = BOING_SPRITES[airborne ? 1 : 0]!
@@ -3194,7 +3411,7 @@ class PixelHop implements ArcadeGameInstance {
             ? boss.bonks
             : boss.kind === 'cog'
               ? boss.hour
-              : boss.cracks
+              : boss.kind === 'globe' ? boss.cracks : boss.phase
       const total =
         boss.kind === 'max'
           ? MAX_PHASES.length
@@ -3202,7 +3419,7 @@ class PixelHop implements ArcadeGameInstance {
             ? RATTLE_PHASES.length
             : boss.kind === 'cog'
               ? COG_HOURS
-              : GLOBE_CRACKS.length
+              : boss.kind === 'globe' ? GLOBE_CRACKS.length : 3
       hudPanel(g, W - 84, H - 19, 80, 15)
       drawText(
         g,
@@ -3212,7 +3429,7 @@ class PixelHop implements ArcadeGameInstance {
             ? 'RATTLE'
             : boss.kind === 'cog'
               ? 'COG'
-              : 'GLOBE',
+              : boss.kind === 'globe' ? 'GLOBE' : boss.kind === 'queen' ? 'QUEEN' : 'COIL',
         W - 79,
         H - 15,
         {
@@ -3264,17 +3481,19 @@ class PixelHop implements ArcadeGameInstance {
       planets: 'THE PAINTED PLANETS',
       endless: 'ENDLESS PYRAMID',
       gallery: 'THE GALLERY',
+      repaint: 'REPAINT (NEW GAME+)',
     }
     const notes: Record<MenuItem, string> = {
       continue: `SCORE ${this.stored?.score ?? 0}`,
       planets: 'HOP PLANET TO PLANET',
       endless: 'THE CLASSIC MARATHON',
       gallery: `${Object.keys(this.gallery).length}/${PICTURES.length} PICTURES  ${this.brushes.size}/6 BRUSHES`,
+      repaint: 'HARDER RULES AND FASTER FOES',
     }
     const items = this.menuItems
-    hudPanel(g, 22, 76, W - 44, 30 + items.length * 26)
+    hudPanel(g, 22, 70, W - 44, 22 + items.length * 24)
     items.forEach((item, i) => {
-      const y = 88 + i * 26
+      const y = 78 + i * 24
       const on = i === cursor
       if (on) {
         const bob = Math.round(Math.sin(this.tick / 6))
@@ -3381,7 +3600,7 @@ class PixelHop implements ArcadeGameInstance {
         alpha: has ? 1 : 0.25,
       })
     }
-    drawText(g, 'MORE PICTURES ON PLANETS YET TO COME', W / 2, 225, {
+    drawText(g, this.brushes.size === 6 ? 'THE BLANK CANVAS IS OPEN' : 'GOLD FRAMES OPEN THE BLANK CANVAS', W / 2, 225, {
       align: 'center',
       color: RAMPS.steel[3],
       outline: INK,
@@ -3410,7 +3629,7 @@ class PixelHop implements ArcadeGameInstance {
     }
     MAP_PLANETS.forEach((spot, i) => {
       const planet = PLANETS[i]
-      if (planet) {
+      if (planet && (i !== 6 || this.brushes.size === 6)) {
         glow(g, spot.x, spot.y, 22, planet.orb.body, 0.3)
         g.lineWidth = 2
         g.strokeStyle = planet.orb.ring
@@ -3437,7 +3656,7 @@ class PixelHop implements ArcadeGameInstance {
       }
     })
     // Pip, bouncing on the planet the run is bound for.
-    const here = MAP_PLANETS[final ? PLANETS.length - 1 : this.planet]!
+    const here = MAP_PLANETS[final ? (this.trueCleared ? 6 : 5) : this.planet]!
     const bounce = Math.abs(Math.sin(t / 10)) * 8
     drawSprite(
       g,
@@ -3450,7 +3669,7 @@ class PixelHop implements ArcadeGameInstance {
     )
     // Pictures painted so far.
     PICTURES.forEach((picture, i) => {
-      const x = 16 + i * 40
+      const x = 10 + i * 40
       const frame = this.gallery[picture.id] ?? 0
       hudPanel(g, x, H - 40, 34, 30, frame === 2 ? RAMPS.gold : RAMPS.purple)
       const stage = STAGES.find((s) => s.picture?.id === picture.id)!
@@ -3474,14 +3693,14 @@ class PixelHop implements ArcadeGameInstance {
     drawText(
       g,
       final
-        ? 'MORE PLANETS ARE BEING PAINTED'
+        ? this.trueCleared ? 'THE WHOLE CREW - TRUE ENDING' : 'RAINBOW RESTORED - REPAINT UNLOCKED'
         : `NEXT: ${PLANETS[this.planet]!.name}`,
       W - 10,
-      H - 36,
+      H - 49,
       { align: 'right', color: RAMPS.pink[3], outline: INK },
     )
     if (Math.floor(t / 30) % 2)
-      drawText(g, final ? 'A: ENCORE' : 'A: HOP ON', W - 10, H - 22, {
+      drawText(g, final ? 'A: ENCORE' : 'A: HOP ON', W - 10, H - 7, {
         align: 'right',
         color: RAMPS.gold[4],
         outline: INK,

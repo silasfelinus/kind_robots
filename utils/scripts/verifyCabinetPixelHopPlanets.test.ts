@@ -134,10 +134,10 @@ function landOn(game: Probe, cell: Cell) {
 // --- the data ---------------------------------------------------------------------------------
 
 assert.deepEqual(auditStages(), [], 'every stage board is sound')
-assert.equal(STAGES.length, 24, 'four planets of six rounds')
-assert.equal(PLANETS.length, 4)
-assert.deepEqual([...PLANET_START], [0, 6, 12, 18])
-for (let p = 0; p < 4; p++) {
+assert.equal(STAGES.length, 41, 'six planets and five secret layers')
+assert.equal(PLANETS.length, 7)
+assert.deepEqual([...PLANET_START], [0, 6, 12, 18, 24, 30, 36])
+for (let p = 0; p < 6; p++) {
   const rounds = STAGES.filter((s) => s.planet === p)
   assert.deepEqual(
     rounds.map((s) => s.round),
@@ -148,7 +148,7 @@ for (let p = 0; p < 4; p++) {
 }
 assert.deepEqual(
   STAGES.filter((s) => s.boss).map((s) => s.boss),
-  ['max', 'rattle', 'globe', 'cog'],
+  ['max', 'rattle', 'globe', 'cog', 'queen', 'coil'],
 )
 const boardIds = new Set(STAGES.map((s) => s.board.id))
 for (const id of [
@@ -159,7 +159,7 @@ for (const id of [
   'tightrope',
 ])
   assert.ok(boardIds.has(id), `the campaign plays the ${id} board`)
-assert.equal(PICTURES.length, 4, 'four picture boards')
+assert.equal(PICTURES.length, 6, 'six gallery pictures')
 assert.deepEqual(
   STAGES.map((_, i) => i).filter(firstOfRule),
   [0, 2, 4, 7, 15, 19],
@@ -740,9 +740,10 @@ assert.ok(
     }
   }
   assert.ok(game.clear > 0)
-  for (let i = 0; i < 400 && game.mode === 'planets'; i++) game.update(idle())
-  assert.equal(game.mode, 'endless')
-  assert.equal((game.save as { cleared?: boolean }).cleared, true)
+  for (let i = 0; i < 400 && game.planet === 3; i++) game.update(idle())
+  assert.equal(game.mode, 'planets')
+  assert.equal(game.planet, 4, 'Clockwork leads to Bubble Nebula')
+  assert.equal((game.save as { planet: number }).planet, 4)
 }
 
 console.log(
@@ -813,4 +814,94 @@ console.log(
       .filter((c) => c.r === from.r)
       .every((c) => game.paint[c.r]![c.c] === 2),
   )
+}
+
+
+// Late campaign: ferry round trips, island boss, star, final gates and Repaint.
+{
+  const game = make(72)
+  game.startStage(24)
+  skipScreens(game)
+  const probe = game as unknown as {
+    discs: Array<Cell & { used: boolean }>
+    arrive(): void
+    star: number
+    nextRound(): void
+  }
+  const disc = probe.discs[0]!
+  Object.assign(game.me, { r: disc.r, c: disc.c, fr: 2, fc: 3, hop: 0 })
+  probe.arrive()
+  assert.equal(disc.used, false, 'ferry remains reusable')
+  game.dropTimer = 9999
+  for (let i = 0; i < 90; i++) game.update(idle())
+  assert.deepEqual([game.me.r, game.me.c], [4, 3])
+  Object.assign(game.me, { r: disc.r, c: disc.c, fr: 4, fc: 3, hop: 0 })
+  probe.arrive()
+  for (let i = 0; i < 90; i++) game.update(idle())
+  assert.deepEqual([game.me.r, game.me.c], [2, 3])
+  game.startStage(30)
+  skipScreens(game)
+  landOn(game, { r: 2, c: 1 })
+  assert.equal(probe.star, 240)
+  assert.equal(game.board.special['2,1'], undefined, 'star is consumed')
+}
+{
+  const game = make(73)
+  game.startStage(29)
+  skipScreens(game)
+  const boss = game.boss!
+  assert.equal(boss.kind, 'queen')
+  const phaseCells = (phase: number) => game.board.cells.filter((cell) =>
+    phase === 0 ? cell.r < 3 : phase === 1 ? cell.r >= 4 && cell.c < 7 : true,
+  )
+  for (let phase = 0; phase < 3; phase++) {
+    const cells = phaseCells(phase)
+    for (const cell of cells) game.paint[cell.r]![cell.c] = 2
+    landOn(game, cells[0]!)
+    assert.equal(boss.phase, phase + 1)
+  }
+  assert.ok(game.clear > 0, 'Queen releases all islands')
+}
+{
+  const game = make(74)
+  game.startStage(35)
+  skipScreens(game)
+  assert.equal(game.boss?.kind, 'coil')
+  for (const phase of [0, 1]) {
+    const cells = game.board.cells.filter((cell) =>
+      phase === 0 ? cell.r <= 3 : cell.r >= 4,
+    )
+    for (const cell of cells) game.paint[cell.r]![cell.c] = 2
+    landOn(game, cells[0]!)
+    assert.equal(game.boss?.phase, phase + 1)
+  }
+  const probe = game as unknown as {
+    discs: Array<Cell & { used: boolean }>
+    arrive(): void
+    nextRound(): void
+  }
+  const disc = probe.discs[0]!
+  Object.assign(game.me, { r: disc.r, c: disc.c, fr: 4, fc: 0, hop: 0 })
+  probe.arrive()
+  assert.ok(game.clear > 0)
+  probe.nextRound()
+  assert.equal(game.mode, 'endless', 'missing brushes end at Rainbow Core')
+  assert.equal((game.save as { completedTour?: boolean }).completedTour, true)
+  const secret = make(75)
+  secret.startStage(35)
+  for (let i = 0; i < 6; i++) secret.brushes.add(i)
+  const advance = secret as unknown as { nextRound(): void }
+  advance.nextRound()
+  assert.equal(secret.planet, 6)
+  assert.equal(secret.stage, 36)
+  secret.startStage(40)
+  advance.nextRound()
+  assert.equal((secret.save as { trueCleared?: boolean }).trueCleared, true)
+  const repaint = make(76, {
+    selectScreen: true,
+    resume: { v: 1, planet: 0, score: 0, lives: 3, completedTour: true },
+  })
+  repaint.update(press('up'))
+  repaint.update(press('a'))
+  assert.equal((repaint.save as { repaint?: boolean }).repaint, true)
 }

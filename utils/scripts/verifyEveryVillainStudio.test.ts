@@ -3,6 +3,10 @@ import { roleProfileFor } from '../everyVillainTactics/powers'
 import { henchmanForVillain } from '../cometAcademy/villainHenchmen'
 import { importStage, exportStage } from '../everyVillainTactics/stageShare'
 import { createStory } from '../everyVillainTactics/firstBellStory'
+import {
+  PAINTED_EVT_SUPPORT_ART,
+  paintedCrewArtId,
+} from '../everyVillainTactics/revealArt'
 import { createSave, loadSave } from '../everyVillainTactics/saves'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -212,6 +216,17 @@ for (const identity of IDENTITY_ARCS) {
     assert.equal(rivals[1]?.henchmanName, species.captain)
     assert.equal(rivals[2]?.henchmanName, species.name)
     assert.ok(rivals.slice(1).every((unit) => unit.maxHp === 1))
+    assert.equal(paintedCrewArtId(rivals[0]!), null)
+    const expectedCrewArt =
+      PAINTED_EVT_SUPPORT_ART[identity.signature + ':henchman']
+    assert.ok(expectedCrewArt, identity.signature)
+    for (const member of rivals.slice(1)) {
+      assert.equal(paintedCrewArtId(member), expectedCrewArt)
+      assert.equal(
+        paintedCrewArtId({ ...member, lieutenantName: 'Elite' }),
+        null,
+      )
+    }
     const saved = createSave({
       slot: 'auto',
       perspective,
@@ -1486,6 +1501,9 @@ assert.match(page, /data-testid="studio-encounter"/)
 assert.match(store, /isBurrowWarning/)
 assert.match(store, /isSeismicWarning/)
 assert.match(page, /data-testid="tactics-seismic-warning"/)
+assert.match(page, /\.map\(paintedCrewArtId\)/)
+assert.match(page, /const groupId = paintedCrewArtId\(unit\)/)
+assert.match(page, /candidate.henchmanName\?\.toLowerCase\(\) === name/)
 assert.match(page, /Quarry lieutenant/)
 console.log(
   'Every Villain Studio: preset maps, paint, spawns, LOS, timer and real-rules playtest verified.',

@@ -35,6 +35,16 @@
 // dive (tap).
 
 import { drawText } from '../font'
+import { emptyInput } from '../types'
+import {
+  duetSeat,
+  endlessPlace,
+  unlockedGlows,
+  LINK_DISTANCE,
+  LINK_HALF,
+  type FestivalMode,
+  type DuetSeat,
+} from '../lanternSwarm/modes'
 import {
   INK,
   RAMPS,
@@ -273,6 +283,7 @@ type Moth = {
   timer: number
   /** A queen holding a captured lantern. */
   holding: boolean
+  captiveSeat?: 1 | 2
   /** Flock moths a queen's glow has taken. */
   heldFlock: Kind[]
   gone: boolean
@@ -304,6 +315,8 @@ type Shot = {
   vx: number
   vy: number
   owner: 'lantern' | FriendBeam
+  seat?: 1 | 2
+  linked?: boolean
   /** A piercing beam's moths already struck. */
   pierced: Moth[]
 }
@@ -421,6 +434,33 @@ class LanternSwarm implements ArcadeGameInstance {
   private stored: LanternSave | null = null
   private saveData: LanternSave | null = null
   private selectEnabled = false
+  private mode: FestivalMode = 'festival'
+  private seatCount = 1
+  private peer: DuetSeat = duetSeat(W * 0.75)
+  private linked = false
+  private linkCooldown = 0
+  private primaryCaptured = false
+  private guardianCaptive: 1 | 2 | undefined
+  private galleryPage: number | null = null
+  private galleryResult: { hits: number; total: number } | null = null
+  private galleryUnlocked = false
+  private galleryBest: Partial<Record<GlowName, number>> = {}
+  private get duet() {
+    return this.mode === 'duet' && this.seatCount === 2
+  }
+  private get anyAlive() {
+    return this.alive || (this.duet && this.peer.alive)
+  }
+  private get targetX() {
+    return this.alive
+      ? this.x
+      : this.duet && this.peer.alive
+        ? this.peer.x
+        : this.x
+  }
+  private get galleryOptions() {
+    return unlockedGlows(this.seen, this.galleryUnlocked)
+  }
   private get gaugeMax() {
     return this.gaugeBoost ? 150 : GAUGE_MAX
   }
@@ -428,11 +468,15 @@ class LanternSwarm implements ArcadeGameInstance {
     return this.demo ? undefined : this.saveData
   }
   get scoreBoard(): string | null {
-    return 'lantern-swarm'
+    return this.mode === 'endless' && this.seatCount === 1
+      ? 'lantern-swarm'
+      : null
   }
   get menuOpen(): boolean {
     return !!(
       this.menu ||
+      this.galleryPage !== null ||
+      this.galleryResult ||
       this.medalPage !== null ||
       this.workshop ||
       this.credits
@@ -463,12 +507,16 @@ class LanternSwarm implements ArcadeGameInstance {
     this.demo = options.demo
     this.hiScore = options.hiScore
     this.selectEnabled = !!options.selectScreen && !this.demo
+    this.seatCount = !this.demo && options.players === 2 ? 2 : 1
     this.stored = this.demo ? null : readLanternSave(options.resume)
     this.saveData = this.stored
     if (this.stored) {
       this.medals = { ...this.stored.medals }
       this.seen = new Set(this.stored.seen)
       this.ending = this.stored.ending
+      this.galleryUnlocked =
+        !!this.stored.ending || !!this.stored.galleryUnlocked
+      this.galleryBest = { ...this.stored.galleryBest }
     }
     for (let i = 0; i < 50; i++)
       this.stars.push({
@@ -478,6 +526,7 @@ class LanternSwarm implements ArcadeGameInstance {
       })
     this.startStage(0)
     if (this.selectEnabled) this.menu = { cursor: 0 }
+    else if (this.seatCount === 2) this.startMode('duet')
     else if (this.stored && !this.stored.finished)
       this.resumeFestival(this.stored)
     else this.keepCheckpoint()
@@ -487,15 +536,41 @@ class LanternSwarm implements ArcadeGameInstance {
     return [
       ...(this.stored && !this.stored.finished ? ['CONTINUE FESTIVAL'] : []),
       'NEW FESTIVAL',
+      ...(this.seatCount === 2 ? ['LANTERN DUET'] : []),
+      'ENDLESS NIGHT',
+      'GLOW GALLERY',
       'MEDAL BOARD',
     ]
   }
+  private resetDuet() {
+    this.peer = duetSeat(W * 0.75)
+    this.linked = false
+    this.linkCooldown = 0
+    this.primaryCaptured = false
+    this.guardianCaptive = undefined
+    this.x = this.duet ? W * 0.25 : W / 2
+  }
+  private startMode(mode: FestivalMode) {
+    this.mode = mode
+    this.newFestival()
+    if (mode === 'endless') {
+      this.place = endlessPlace(0)
+      this.beginStage()
+    }
+  }
   private newFestival() {
     this.menu = null
+    this.galleryPage = null
+    this.galleryResult = null
+    this.chart = null
+    this.results = null
+    this.workshop = null
+    this.clear = 0
     this.credits = null
     this.score = 0
-    this.lives = START_LIVES
+    this.lives = START_LIVES + (this.duet ? 1 : 0)
     this.alive = true
+    this.resetDuet()
     this.twin = false
     this.safe = 0
     this.respawn = 0
@@ -510,10 +585,18 @@ class LanternSwarm implements ArcadeGameInstance {
     this.night = { shots: 0, hits: 0 }
     this.nextExtra = FIRST_EXTRA
     this.over = false
+    this.drifters = []
+    this.charms = []
+    this.homing = []
+    this.homecoming = null
+    this.bTicks = 0
+    this.coneOpen = false
     this.startStage(0)
     this.keepCheckpoint()
   }
   private resumeFestival(s: LanternSave) {
+    this.mode = 'festival'
+    this.resetDuet()
     this.menu = null
     this.stageIndex = s.watch * 6
     this.place = placeOf(watchRoute(s))
@@ -549,7 +632,7 @@ class LanternSwarm implements ArcadeGameInstance {
     this.keepCheckpoint()
   }
   private keepCheckpoint(finished = false) {
-    if (this.demo) return
+    if (this.demo || this.mode !== 'festival') return
     this.saveData = {
       v: 1,
       watch: this.place.watch,
@@ -568,6 +651,8 @@ class LanternSwarm implements ArcadeGameInstance {
       hits: this.night.hits,
       medals: { ...this.medals },
       seen: [...this.seen],
+      galleryUnlocked: this.galleryUnlocked,
+      galleryBest: { ...this.galleryBest },
       ...(this.charm
         ? {
             charm: {
@@ -584,11 +669,22 @@ class LanternSwarm implements ArcadeGameInstance {
     this.stored = this.saveData
   }
   private keepMeta() {
-    if (this.demo || !this.saveData) return
+    if (this.demo) return
+    if (!this.saveData) {
+      if (!this.galleryUnlocked) return
+      // A first Duet clear creates a finished metadata-only checkpoint, never a solo resume.
+      const mode = this.mode
+      this.mode = 'festival'
+      this.keepCheckpoint(true)
+      this.mode = mode
+      return
+    }
     this.saveData = {
       ...this.saveData,
       medals: { ...this.medals },
       seen: [...this.seen],
+      galleryUnlocked: this.galleryUnlocked,
+      galleryBest: { ...this.galleryBest },
     }
     this.stored = this.saveData
   }
@@ -635,7 +731,12 @@ class LanternSwarm implements ArcadeGameInstance {
       else if (item === 'MEDAL BOARD') {
         this.menu = null
         this.medalPage = 0
-      } else this.newFestival()
+      } else if (item === 'LANTERN DUET') this.startMode('duet')
+      else if (item === 'ENDLESS NIGHT') this.startMode('endless')
+      else if (item === 'GLOW GALLERY') {
+        this.menu = null
+        this.galleryPage = 0
+      } else this.startMode('festival')
     }
   }
   private updateWorkshop(input: InputFrame) {
@@ -656,7 +757,9 @@ class LanternSwarm implements ArcadeGameInstance {
     const result = festivalEnding(this.dawnFlock, this.perfectWatches)
     if (this.ending !== 'true') this.ending = result
     this.credits = { ticks: 0, ending: result }
-    this.keepCheckpoint(true)
+    this.galleryUnlocked = true
+    if (this.mode === 'festival') this.keepCheckpoint(true)
+    else this.keepMeta()
     this.sound.play('extra')
   }
 
@@ -673,7 +776,11 @@ class LanternSwarm implements ArcadeGameInstance {
     const { stage, zone, stageIndex, lap } = this.place
     this.level = this.stageIndex + 1
     this.glow = stage.kind === 'glow'
-    if (stage.kind === 'glow' && !this.demo) {
+    if (
+      stage.kind === 'glow' &&
+      !this.demo &&
+      (this.mode === 'festival' || this.mode === 'duet')
+    ) {
       this.seen.add(stage.choreography)
       this.keepMeta()
     }
@@ -681,6 +788,11 @@ class LanternSwarm implements ArcadeGameInstance {
     this.stageTick = 0
     this.clouds = []
     this.guardianFlock = []
+    if (this.duet) {
+      if (this.primaryCaptured) this.restoreSeat(1)
+      if (this.peer.captured) this.restoreSeat(2)
+      this.guardianCaptive = undefined
+    }
     this.moths = []
     this.dust = []
     this.beams = []
@@ -721,6 +833,10 @@ class LanternSwarm implements ArcadeGameInstance {
   }
 
   private nextStage() {
+    if (this.mode === 'gallery') {
+      this.finishGallery()
+      return
+    }
     const { stageIndex, zone } = this.place
     if (stageIndex === zone.stages.length - 1) {
       this.tally.flock = this.flock.length
@@ -737,6 +853,12 @@ class LanternSwarm implements ArcadeGameInstance {
   /** After the results card: the Sky Chart when the next Watch forks, else straight on. */
   private afterResults() {
     this.results = null
+    if (this.mode === 'endless') {
+      this.stageIndex++
+      this.place = endlessPlace(this.stageIndex)
+      this.beginStage()
+      return
+    }
     if (!this.demo && this.place.watch === WATCHES.length - 1) {
       this.finishFestival()
       return
@@ -892,7 +1014,7 @@ class LanternSwarm implements ArcadeGameInstance {
 
   // --- update ------------------------------------------------------------------
 
-  update(input: InputFrame) {
+  update(input: InputFrame, players?: InputFrame[]) {
     this.tick++
     this.updateEffects()
     this.fx.update()
@@ -905,6 +1027,22 @@ class LanternSwarm implements ArcadeGameInstance {
     const controls = this.demo ? this.demoInput() : input
     if (this.menu) {
       this.updateMenu(controls)
+      return
+    }
+    if (this.galleryPage !== null) {
+      this.updateGallery(controls)
+      return
+    }
+    if (this.galleryResult) {
+      if (controls.pressed.a || controls.pressed.b) {
+        this.galleryResult = null
+        this.galleryPage = 0
+      }
+      return
+    }
+    if (this.mode === 'gallery' && controls.pressed.b) {
+      this.galleryPage = 0
+      this.clear = 0
       return
     }
     if (this.medalPage !== null) {
@@ -947,6 +1085,7 @@ class LanternSwarm implements ArcadeGameInstance {
     this.stageTick++
     this.clouds = this.clouds.filter((c) => c.until > this.stageTick)
     this.updateShip(controls)
+    if (this.duet) this.updatePeer(players?.[1] ?? emptyInput())
     this.updateFlock()
     if (this.guardian) this.updateGuardianStage(this.guardian)
     this.updateMoths()
@@ -962,7 +1101,9 @@ class LanternSwarm implements ArcadeGameInstance {
     if (!this.alive) {
       this.coneOpen = false
       this.bTicks = 0
+      if (this.primaryCaptured) return
       if (this.respawn > 0 && --this.respawn === 0) {
+        if (this.duet && this.peer.alive && this.lives <= 1) return
         if (this.lives <= 0) {
           this.over = true
           this.banner = {
@@ -981,8 +1122,11 @@ class LanternSwarm implements ArcadeGameInstance {
     }
     if (this.safe > 0) this.safe--
     const half = this.twin ? 14 : 7
+    const oldX = this.x
     if (input.held.left) this.x = Math.max(half, this.x - SHIP_SPEED)
     if (input.held.right) this.x = Math.min(W - half, this.x + SHIP_SPEED)
+    if (this.duet && this.linked)
+      this.peer.x = Math.max(7, Math.min(W - 7, this.peer.x + this.x - oldX))
     // B: hold for the Welcome Glow, tap for the Homecoming dive.
     if (input.held.b) this.bTicks++
     else {
@@ -1001,11 +1145,20 @@ class LanternSwarm implements ArcadeGameInstance {
     if (input.pressed.a) this.fire()
   }
 
-  private fire() {
+  private fire(seat: 1 | 2 = 1) {
     const spec = beamFor(this.charm?.kind ?? null)
-    const guns = this.twin ? [this.x - 7, this.x + 7] : [this.x]
-    const mine = this.beams.filter((b) => b.owner === 'lantern').length
-    const friendly = this.beams.length - mine
+    const origin = seat === 2 ? this.peer.x : this.x
+    const joined = this.duet && this.linked
+    const guns = joined
+      ? [(this.x + this.peer.x) / 2]
+      : seat === 1 && this.twin
+        ? [this.x - 7, this.x + 7]
+        : [origin]
+    const mine = this.beams.filter(
+      (b) =>
+        b.owner === 'lantern' && (joined ? !!b.linked : (b.seat ?? 1) === seat),
+    ).length
+    const friendly = this.beams.filter((b) => b.owner !== 'lantern').length
     if (mine + guns.length > spec.perGun * guns.length) return
     for (const gx of guns)
       this.beams.push({
@@ -1014,6 +1167,8 @@ class LanternSwarm implements ArcadeGameInstance {
         vx: 0,
         vy: -spec.speed,
         owner: 'lantern',
+        seat,
+        linked: joined,
         pierced: [],
       })
     this.tally.shots += guns.length
@@ -1025,7 +1180,7 @@ class LanternSwarm implements ArcadeGameInstance {
         this.beams.push({
           x: f.x,
           y: f.y - 6,
-          vx: speed.vx * (f.x < this.x ? -1 : 1),
+          vx: speed.vx * (f.x < this.targetX ? -1 : 1),
           vy: speed.vy,
           owner: f.beam,
           pierced: [],
@@ -1034,6 +1189,159 @@ class LanternSwarm implements ArcadeGameInstance {
     this.sound.play('shoot')
   }
 
+  private updatePeer(input: InputFrame) {
+    const p = this.peer
+    if (this.linkCooldown > 0) this.linkCooldown--
+    if (!p.alive) {
+      p.cone = false
+      if (!p.captured) {
+        if (p.respawn > 0) p.respawn--
+        if (p.respawn === 0 && this.lives > (this.alive ? 1 : 0)) {
+          p.alive = true
+          p.x = W * 0.75
+          p.safe = SAFE_TICKS
+        }
+        if (!this.alive && !this.primaryCaptured && this.lives <= 0)
+          this.over = true
+      }
+      if (
+        !this.alive &&
+        !this.primaryCaptured &&
+        this.respawn === 0 &&
+        this.lives > (p.alive ? 1 : 0)
+      ) {
+        this.alive = true
+        this.x = W * 0.25
+        this.safe = SAFE_TICKS
+      }
+      return
+    }
+    if (p.safe > 0) p.safe--
+    const oldX = p.x
+    if (input.held.left) p.x = Math.max(7, p.x - SHIP_SPEED)
+    if (input.held.right) p.x = Math.min(W - 7, p.x + SHIP_SPEED)
+    if (this.linked) {
+      const half = this.twin ? 14 : 7
+      this.x = Math.max(half, Math.min(W - half, this.x + p.x - oldX))
+    }
+    if (input.held.b) p.bTicks++
+    else {
+      if (
+        p.bTicks > 0 &&
+        p.bTicks <= TAP_TICKS &&
+        this.flock.length > 0 &&
+        !this.guardian?.needsWelcome
+      ) {
+        this.launchHomecoming(p.x)
+      }
+      p.bTicks = 0
+    }
+    p.cone = input.held.b && (this.gauge > 0 || !!this.guardian?.needsWelcome)
+    if (p.cone) this.gauge = Math.max(0, this.gauge - GAUGE_DRAIN)
+    if (!this.alive) this.linked = false
+    else if (
+      this.linkCooldown === 0 &&
+      Math.abs(p.x - this.x) <= LINK_DISTANCE &&
+      !this.linked
+    ) {
+      this.linked = true
+      this.sound.play('extra')
+      this.floaters.push({
+        x: (p.x + this.x) / 2,
+        y: SHIP_Y - 35,
+        text: 'DUET LINK!',
+        life: 60,
+      })
+    }
+    if (this.linked)
+      p.x = Math.max(
+        7,
+        Math.min(W - 7, this.x + Math.max(-8, Math.min(8, p.x - this.x))),
+      )
+    if (input.pressed.a) this.fire(2)
+    if (
+      !this.alive &&
+      !this.primaryCaptured &&
+      this.respawn === 0 &&
+      this.lives > (p.alive ? 1 : 0)
+    ) {
+      this.alive = true
+      this.x = W * 0.25
+      this.safe = SAFE_TICKS
+    }
+  }
+  private breakLink() {
+    if (this.linked) {
+      this.linked = false
+      this.linkCooldown = 120
+    }
+  }
+  private captureSeat(seat: 1 | 2) {
+    this.breakLink()
+    if (seat === 1) {
+      this.primaryCaptured = true
+      this.alive = false
+      this.twin = false
+      this.coneOpen = false
+      this.respawn = 0
+    } else {
+      this.peer.captured = true
+      this.peer.alive = false
+      this.peer.cone = false
+      this.peer.respawn = 0
+    }
+  }
+  private restoreSeat(seat: 1 | 2) {
+    if (seat === 1) {
+      this.primaryCaptured = false
+      this.alive = true
+      this.safe = SAFE_TICKS
+      this.respawn = 0
+      this.x = Math.max(7, this.peer.x - 24)
+    } else {
+      this.peer.captured = false
+      this.peer.alive = true
+      this.peer.safe = SAFE_TICKS
+      this.peer.respawn = 0
+      this.peer.x = Math.min(W - 7, this.x + 24)
+    }
+    this.addScore(RESCUE_POINTS, this.targetX, SHIP_Y - 24)
+    this.sound.play('extra')
+    this.banner = { text: 'DUET RESCUE!', sub: 'BOTH LIGHTS HOME', ticks: 100 }
+  }
+  private losePeer(x: number) {
+    if (!this.peer.alive || this.peer.safe > 0) return
+    if (this.linked) {
+      this.breakLink()
+      this.peer.safe = 40
+      this.safe = Math.max(this.safe, 40)
+      return
+    }
+    if (this.flock.length) {
+      this.loseShip(x)
+      this.peer.safe = 50
+      return
+    }
+    this.peer.alive = false
+    this.peer.respawn = RESPAWN_TICKS
+    this.lives--
+    this.sparkle(x, SHIP_Y, 'queen')
+    this.sound.play('die')
+    if (this.primaryCaptured) {
+      this.primaryCaptured = false
+      this.lives--
+      this.respawn = RESPAWN_TICKS
+      for (const m of this.moths)
+        if (m.captiveSeat === 1) {
+          m.holding = false
+          m.captiveSeat = undefined
+        }
+      if (this.guardianCaptive === 1) {
+        if (this.guardian) this.guardian.holding = false
+        this.guardianCaptive = undefined
+      }
+    }
+  }
   private countHit() {
     this.tally.hits++
     this.night.hits++
@@ -1042,7 +1350,7 @@ class LanternSwarm implements ArcadeGameInstance {
   private updateFlock() {
     this.flock.forEach((f, i) => {
       const slot = FLOCK_SLOTS[i]!
-      f.x += (this.x + slot.x - f.x) * 0.25
+      f.x += (this.targetX + slot.x - f.x) * 0.25
       f.y += (SHIP_Y + slot.y + Math.sin(this.tick / 12 + i) - f.y) * 0.25
     })
     for (const h of this.homing) {
@@ -1055,14 +1363,25 @@ class LanternSwarm implements ArcadeGameInstance {
 
   /** A moth diving through the cone while the gauge is full joins the Flock. */
   private befriend() {
-    if (!this.coneOpen || !this.alive || this.gauge < FRIEND_AT) return
+    if (
+      !(
+        (this.coneOpen && this.alive) ||
+        (this.duet && this.peer.cone && this.peer.alive)
+      ) ||
+      this.gauge < FRIEND_AT
+    )
+      return
     if (this.flock.length >= FLOCK_MAX) return
     const friend = this.moths.find(
       (m) =>
         !m.gone &&
         (m.mode === 'dive' || m.mode === 'escort') &&
         friendBeam(m.kind, m.hp) !== null &&
-        inCone(m.x, m.y, this.x, SHIP_Y),
+        ((this.alive && this.coneOpen && inCone(m.x, m.y, this.x, SHIP_Y)) ||
+          (this.duet &&
+            this.peer.alive &&
+            this.peer.cone &&
+            inCone(m.x, m.y, this.peer.x, SHIP_Y))),
     )
     if (!friend) return
     friend.gone = true
@@ -1088,7 +1407,10 @@ class LanternSwarm implements ArcadeGameInstance {
     this.sound.play('pickup')
     if (friend.holding) {
       friend.holding = false
-      this.rescue(friend.x, friend.y - 10, true)
+      if (friend.captiveSeat) {
+        this.restoreSeat(friend.captiveSeat)
+        friend.captiveSeat = undefined
+      } else this.rescue(friend.x, friend.y - 10, true)
     }
     this.freeFlock(friend)
   }
@@ -1108,16 +1430,16 @@ class LanternSwarm implements ArcadeGameInstance {
     this.banner = { text: 'FLOCK FREED!', ticks: 80 }
   }
 
-  private launchHomecoming() {
+  private launchHomecoming(x = this.x) {
     this.homecoming = {
-      x: this.x,
+      x,
       y: SHIP_Y - 12,
       members: this.flock.map((f) => f.kind),
       power: this.flock.length * HOMECOMING.hitsEach,
     }
     this.flock = []
     this.floaters.push({
-      x: this.x,
+      x,
       y: SHIP_Y - 30,
       text: 'HOMECOMING!',
       life: 60,
@@ -1154,8 +1476,8 @@ class LanternSwarm implements ArcadeGameInstance {
     for (const c of this.charms) {
       c.y += CHARM_FALL
       if (
-        this.alive &&
-        Math.abs(c.x - this.x) < 12 &&
+        ((this.alive && Math.abs(c.x - this.x) < 12) ||
+          (this.duet && this.peer.alive && Math.abs(c.x - this.peer.x) < 12)) &&
         Math.abs(c.y - SHIP_Y) < 12
       ) {
         this.charm = { kind: c.kind, ticks: CHARMS[c.kind].ticks }
@@ -1272,7 +1594,7 @@ class LanternSwarm implements ArcadeGameInstance {
     if (
       !this.frenzy &&
       (!entering || early) &&
-      this.alive &&
+      this.anyAlive &&
       --this.diveTimer <= 0
     ) {
       this.diveTimer = Math.round(this.tune.diveGap * (0.6 + this.rng() * 0.8))
@@ -1596,6 +1918,39 @@ class LanternSwarm implements ArcadeGameInstance {
     m.timer--
     const reach = this.beamReach(m)
     if (
+      this.duet &&
+      this.alive &&
+      this.peer.alive &&
+      reach > 0.8 &&
+      m.timer > 0 &&
+      !this.flock.length
+    ) {
+      const first =
+        this.safe === 0 &&
+        !this.twin &&
+        Math.abs(this.x - m.x) < this.beamHalf(m)
+      const second =
+        this.peer.safe === 0 && Math.abs(this.peer.x - m.x) < this.beamHalf(m)
+      if (first || second) {
+        const seat =
+          first &&
+          (!second || Math.abs(this.x - m.x) <= Math.abs(this.peer.x - m.x))
+            ? 1
+            : 2
+        this.captureSeat(seat)
+        m.holding = true
+        m.captiveSeat = seat
+        m.timer = 0
+        this.banner = {
+          text: 'PARTNER CAPTURED!',
+          sub: 'BEAM THE QUEEN TO RESCUE',
+          ticks: 110,
+        }
+        this.sound.play('die')
+      }
+    }
+    if (
+      m.timer > 0 &&
       this.alive &&
       this.safe === 0 &&
       !this.twin &&
@@ -1693,7 +2048,7 @@ class LanternSwarm implements ArcadeGameInstance {
   }
 
   private dropDust(x: number, y: number, chance: number, ember: boolean) {
-    if (!this.alive || y > SHIP_Y - 50 || y < HUD_H) return
+    if (!this.anyAlive || y > SHIP_Y - 50 || y < HUD_H) return
     if (this.rng() >= chance) return
     // Dust drifts a little toward the lantern.
     const ticks = (SHIP_Y - y) / DUST_SPEED
@@ -1712,14 +2067,17 @@ class LanternSwarm implements ArcadeGameInstance {
 
   private updateGuardianStage(gd: BossFight) {
     const guided = gd.update({
-      welcome: this.coneOpen,
+      welcome: this.coneOpen || (this.duet && this.peer.cone),
       finaleCapture: () => {
         this.guardianFlock = this.flock.map((f) => f.kind)
         this.flock = []
         this.twin = false
         this.beams = []
         this.dust = []
-        if (this.lives > 1) this.lives--
+        if (this.duet && this.alive && this.peer.alive) {
+          this.guardianCaptive = 1
+          this.captureSeat(1)
+        } else if (this.lives > 1) this.lives--
         this.safe = SAFE_TICKS
         this.banner = {
           text: 'LANTERN AND FLOCK TAKEN',
@@ -1729,12 +2087,21 @@ class LanternSwarm implements ArcadeGameInstance {
         return true
       },
       rng: this.rng,
-      lanternX: this.x,
+      lanternX:
+        gd.needsWelcome &&
+        this.duet &&
+        this.peer.cone &&
+        (!this.coneOpen ||
+          Math.abs(this.peer.x - gd.x) < Math.abs(this.x - gd.x))
+          ? this.peer.x
+          : this.targetX,
       shipY: SHIP_Y,
-      open: this.alive && this.safe === 0,
+      open:
+        (this.alive && this.safe === 0) ||
+        (this.duet && this.peer.alive && this.peer.safe === 0),
       diveSpeed: this.tune.diveSpeed,
       dust: (x, y, vx) => {
-        if (this.alive) this.dust.push({ x, y, vx, ember: false })
+        if (this.anyAlive) this.dust.push({ x, y, vx, ember: false })
       },
       caught: (x) => this.guardianCaught(gd, x),
       takeFlock: () => {
@@ -1746,7 +2113,15 @@ class LanternSwarm implements ArcadeGameInstance {
           ticks: 100,
         }
       },
-      crash: (x) => this.loseShip(x),
+      crash: (x) => {
+        if (
+          this.duet &&
+          this.peer.alive &&
+          (!this.alive || Math.abs(this.peer.x - x) < Math.abs(this.x - x))
+        )
+          this.losePeer(x)
+        else this.loseShip(x)
+      },
       sound: (name) => this.sound.play(name),
       spawn: (_kind, x, y, brood) =>
         this.spawnMoonlet(
@@ -1761,6 +2136,21 @@ class LanternSwarm implements ArcadeGameInstance {
 
   /** A Guardian's glow took hold: a friend or a twin takes it, else the lantern is carried off. */
   private guardianCaught(gd: BossFight, x: number): boolean {
+    if (this.duet && this.alive && this.peer.alive && !this.flock.length) {
+      const seat = Math.abs(this.x - x) <= Math.abs(this.peer.x - x) ? 1 : 2
+      this.guardianCaptive = seat
+      this.captureSeat(seat)
+      this.banner = {
+        text: 'PARTNER CAPTURED!',
+        sub: 'CALM THE GUARDIAN',
+        ticks: 110,
+      }
+      return true
+    }
+    if (this.duet && !this.alive && this.peer.alive) {
+      this.losePeer(x)
+      return false
+    }
     if (this.twin || this.flock.length > 0) {
       this.loseShip(x)
       return false
@@ -1799,7 +2189,12 @@ class LanternSwarm implements ArcadeGameInstance {
       })
       this.tally.friends++
     }
-    if (hit.rescueLantern) this.rescue(gd.x, gd.y + 18, true)
+    if (hit.rescueLantern) {
+      if (this.guardianCaptive) {
+        this.restoreSeat(this.guardianCaptive)
+        this.guardianCaptive = undefined
+      } else this.rescue(gd.x, gd.y + 18, true)
+    }
     if (hit.freeFlock || hit.freeAll || hit.calmed) {
       const freed =
         hit.calmed || hit.freeAll
@@ -1844,7 +2239,10 @@ class LanternSwarm implements ArcadeGameInstance {
         }
       if (gd.holding) {
         gd.holding = false
-        this.rescue(gd.x, gd.y + 18, true)
+        if (this.guardianCaptive) {
+          this.restoreSeat(this.guardianCaptive)
+          this.guardianCaptive = undefined
+        } else this.rescue(gd.x, gd.y + 18, true)
       }
     } else if (hit.phaseOver) this.banner = { ...gd.phaseBanner(), ticks: 90 }
   }
@@ -1878,7 +2276,13 @@ class LanternSwarm implements ArcadeGameInstance {
           continue
         }
       }
-      const half = ours ? lantern.half : b.owner === 'pierce' ? 9 : 6
+      const half = ours
+        ? b.linked
+          ? Math.max(LINK_HALF, lantern.half)
+          : lantern.half
+        : b.owner === 'pierce'
+          ? 9
+          : 6
       const hit = this.moths.find(
         (m) =>
           this.hittable(m, b.owner) &&
@@ -1939,6 +2343,18 @@ class LanternSwarm implements ArcadeGameInstance {
         d.y = H + 99
         continue
       }
+      if (
+        this.duet &&
+        this.peer.alive &&
+        this.peer.safe === 0 &&
+        Math.abs(d.y - SHIP_Y) < 9 &&
+        Math.abs(d.x - this.peer.x) < 8
+      ) {
+        this.dustHits++
+        d.y = H + 99
+        this.losePeer(d.x)
+        continue
+      }
       if (this.alive && this.safe === 0 && this.shipHit(d.x, d.y, 3)) {
         this.dustHits++
         d.y = H + 99
@@ -1957,6 +2373,20 @@ class LanternSwarm implements ArcadeGameInstance {
     }
     this.dust = this.dust.filter((d) => d.y < H)
     // Diving moths that fly into the lantern.
+    if (this.duet && this.peer.alive && this.peer.safe === 0) {
+      const hit = this.moths.find(
+        (m) =>
+          !m.gone &&
+          (['dive', 'home', 'escort'].includes(m.mode) ||
+            (m.mode === 'skim' && m.timer === 0)) &&
+          Math.abs(m.x - this.peer.x) < 11 &&
+          Math.abs(m.y - SHIP_Y) < 12,
+      )
+      if (hit) {
+        this.hitMoth(hit, true)
+        this.losePeer(hit.x)
+      }
+    }
     if (this.alive && this.safe === 0)
       for (const m of this.moths)
         if (
@@ -2038,7 +2468,10 @@ class LanternSwarm implements ArcadeGameInstance {
     this.sound.play('pop')
     if (m.holding) {
       m.holding = false
-      this.rescue(m.x, m.y - 10, !crash)
+      if (m.captiveSeat) {
+        this.restoreSeat(m.captiveSeat)
+        m.captiveSeat = undefined
+      } else this.rescue(m.x, m.y - 10, !crash)
     }
     this.freeFlock(m)
   }
@@ -2070,6 +2503,17 @@ class LanternSwarm implements ArcadeGameInstance {
   /** Beaming the turncoat captive itself loses it for good. */
   private loseCaptive(m: Moth) {
     m.holding = false
+    if (m.captiveSeat) {
+      if (m.captiveSeat === 1) {
+        this.primaryCaptured = false
+        this.respawn = RESPAWN_TICKS
+      } else {
+        this.peer.captured = false
+        this.peer.respawn = RESPAWN_TICKS
+      }
+      this.lives--
+      m.captiveSeat = undefined
+    }
     const c = this.captivePos(m)
     this.fx.burst(c.x, c.y, this.fxRng, {
       count: 12,
@@ -2086,6 +2530,12 @@ class LanternSwarm implements ArcadeGameInstance {
 
   /** The lantern is hit: a Flock moth takes it, then a twin, then the lantern itself. */
   private loseShip(x: number) {
+    if (this.duet && this.linked) {
+      this.breakLink()
+      this.safe = 40
+      this.peer.safe = Math.max(this.peer.safe, 40)
+      return
+    }
     if (this.flock.length > 0) {
       const i = this.flock.reduce(
         (best, f, j) =>
@@ -2117,6 +2567,20 @@ class LanternSwarm implements ArcadeGameInstance {
     this.lives--
     this.respawn = RESPAWN_TICKS
     this.beams = []
+    if (this.duet && this.peer.captured) {
+      this.peer.captured = false
+      this.peer.respawn = RESPAWN_TICKS
+      this.lives--
+      for (const m of this.moths)
+        if (m.captiveSeat === 2) {
+          m.holding = false
+          m.captiveSeat = undefined
+        }
+      if (this.guardianCaptive === 2) {
+        if (this.guardian) this.guardian.holding = false
+        this.guardianCaptive = undefined
+      }
+    }
   }
 
   private updateDrifters() {
@@ -2148,7 +2612,7 @@ class LanternSwarm implements ArcadeGameInstance {
   }
 
   private recordStage(perfect = false) {
-    if (this.demo) return
+    if (this.demo || this.mode === 'gallery' || this.mode === 'endless') return
     const key = medalKey(this.place.zone.id, this.place.stageIndex)
     const bits = stageMedals(perfect, this.flock.length, this.dustHits)
     if (bits) this.medals[key] = (this.medals[key] ?? 0) | bits
@@ -2207,7 +2671,7 @@ class LanternSwarm implements ArcadeGameInstance {
     if (this.demo || points <= 0) return
     this.score += points
     this.floaters.push({ x, y, text: String(points), life: 45 })
-    if (this.score >= this.nextExtra) {
+    if (this.mode !== 'gallery' && this.score >= this.nextExtra) {
       this.nextExtra += NEXT_EXTRA
       this.lives++
       this.sound.play('extra')
@@ -2406,6 +2870,10 @@ class LanternSwarm implements ArcadeGameInstance {
       this.renderFestivalMenu(g)
       return
     }
+    if (this.galleryPage !== null || this.galleryResult) {
+      this.renderGallery(g)
+      return
+    }
     if (this.medalPage !== null) {
       this.renderMedals(g, this.medalPage)
       return
@@ -2454,6 +2922,7 @@ class LanternSwarm implements ArcadeGameInstance {
     }
     this.renderHomecoming(g)
     if (this.coneOpen) this.renderCone(g)
+    if (this.duet && this.peer.cone) this.renderCone(g, this.peer.x)
     const flap = Math.floor(this.tick / 7) % 2
     for (const f of this.flock)
       drawMoth(g, KIND_ART[f.kind], f.x, f.y, -Math.PI / 2, flap)
@@ -2472,6 +2941,28 @@ class LanternSwarm implements ArcadeGameInstance {
         this.renderShip(g, this.x - 7)
         this.renderShip(g, this.x + 7)
       } else this.renderShip(g, this.x)
+    }
+    if (
+      this.duet &&
+      this.peer.alive &&
+      (this.peer.safe === 0 || Math.floor(this.peer.safe / 4) % 2)
+    ) {
+      glow(g, this.peer.x, SHIP_Y, 23, RAMPS.teal[3], 0.7)
+      drawLantern(g, this.peer.x, SHIP_Y, false, this.tick)
+      drawText(g, '2', this.peer.x, SHIP_Y + 10, {
+        align: 'center',
+        color: RAMPS.teal[4],
+        outline: INK,
+      })
+      if (this.linked) {
+        g.fillStyle = RAMPS.teal[4]
+        g.fillRect(
+          Math.min(this.x, this.peer.x),
+          SHIP_Y + 2,
+          Math.max(2, Math.abs(this.x - this.peer.x)),
+          2,
+        )
+      }
     }
     // The game's own bursts, drawn as additive embers.
     g.save()
@@ -2590,7 +3081,18 @@ class LanternSwarm implements ArcadeGameInstance {
     const wide = this.charm?.kind === 'crane'
     for (const b of this.beams) {
       if (b.owner === 'lantern') {
-        glow(g, b.x, b.y, wide ? 14 : 9, RAMPS.gold[3], 0.55)
+        glow(
+          g,
+          b.x,
+          b.y,
+          b.linked ? 24 : wide ? 14 : 9,
+          b.seat === 2 ? RAMPS.teal[3] : RAMPS.gold[3],
+          0.55,
+        )
+        if (b.linked) {
+          g.fillStyle = rgba(RAMPS.teal[4], 0.7)
+          g.fillRect(b.x - LINK_HALF, b.y - 2, LINK_HALF * 2, 5)
+        }
         drawSprite(g, BEAM_SPRITE, b.x, b.y)
         if (wide) {
           drawSprite(g, BEAM_SPRITE, b.x - 5, b.y + 3, { alpha: 0.6 })
@@ -2604,7 +3106,7 @@ class LanternSwarm implements ArcadeGameInstance {
   }
 
   /** The Welcome Glow: a warm cone, gold while the gauge is full, pink as it runs low. */
-  private renderCone(g: CanvasRenderingContext2D) {
+  private renderCone(g: CanvasRenderingContext2D, x = this.x) {
     const ready = this.gauge >= FRIEND_AT
     const colour = ready ? RAMPS.gold[3] : RAMPS.pink[2]
     g.save()
@@ -2614,10 +3116,10 @@ class LanternSwarm implements ArcadeGameInstance {
       const y = SHIP_Y - 6 - up
       const wave = Math.sin((up - this.tick * 2) / 8) * 0.04
       g.fillStyle = rgba(colour, (ready ? 0.16 : 0.08) + wave)
-      g.fillRect(Math.round(this.x) - w, y, w * 2, 2)
+      g.fillRect(Math.round(x) - w, y, w * 2, 2)
       g.fillStyle = rgba(colour, ready ? 0.4 : 0.2)
-      g.fillRect(Math.round(this.x) - w, y, 1, 2)
-      g.fillRect(Math.round(this.x) + w - 1, y, 1, 2)
+      g.fillRect(Math.round(x) - w, y, 1, 2)
+      g.fillRect(Math.round(x) + w - 1, y, 1, 2)
     }
     g.restore()
   }
@@ -2779,16 +3281,16 @@ class LanternSwarm implements ArcadeGameInstance {
   private renderFestivalMenu(g: CanvasRenderingContext2D) {
     this.festivalTitle(g, 'LANTERN SWARM', 'THE LONG NIGHT FESTIVAL')
     this.menuItems.forEach((item, i) => {
-      const y = 85 + i * 36
+      const y = 70 + i * 26
       hudPanel(
         g,
         18,
         y,
         W - 36,
-        30,
+        23,
         i === this.menu!.cursor ? RAMPS.gold : RAMPS.purple,
       )
-      drawText(g, item, W / 2, y + 11, {
+      drawText(g, item, W / 2, y + 8, {
         align: 'center',
         color: '#ffffff',
         outline: INK,
@@ -2799,12 +3301,104 @@ class LanternSwarm implements ArcadeGameInstance {
         g,
         this.ending === 'true' ? 'TRUE DAWN EARNED' : 'DAWN REACHED',
         W / 2,
-        220,
+        236,
         { align: 'center', color: RAMPS.gold[4], outline: INK },
       )
     drawText(g, 'UP / DOWN  A SELECT', W / 2, H - 25, {
       align: 'center',
       color: RAMPS.teal[3],
+      outline: INK,
+    })
+  }
+  private updateGallery(input: InputFrame) {
+    const options = this.galleryOptions
+    if (input.pressed.b) {
+      this.galleryPage = null
+      this.menu = { cursor: 0 }
+      return
+    }
+    if (!options.length) return
+    if (input.pressed.left || input.pressed.up)
+      this.galleryPage =
+        (this.galleryPage! + options.length - 1) % options.length
+    else if (input.pressed.right || input.pressed.down)
+      this.galleryPage = (this.galleryPage! + 1) % options.length
+    else if (input.pressed.a) {
+      const place = options[this.galleryPage!]!
+      this.startMode('gallery')
+      this.place = place
+      this.stageIndex = place.watch * 6 + place.stageIndex
+      this.beginStage()
+    }
+  }
+  private finishGallery() {
+    const stage = this.place.stage
+    if (stage.kind === 'glow') {
+      this.galleryBest[stage.choreography] = Math.max(
+        this.galleryBest[stage.choreography] ?? 0,
+        this.glowHits,
+      )
+      this.keepMeta()
+    }
+    this.galleryResult = { hits: this.glowHits, total: this.glowTotal }
+  }
+  private renderGallery(g: CanvasRenderingContext2D) {
+    this.festivalTitle(g, 'GLOW GALLERY', 'PRACTICE WITHOUT RISK')
+    if (this.galleryResult) {
+      drawText(
+        g,
+        this.galleryResult.hits + ' / ' + this.galleryResult.total + ' BEAMED',
+        W / 2,
+        120,
+        { scale: 2, align: 'center', color: RAMPS.gold[4], outline: INK },
+      )
+      drawText(g, 'A OR B TO RETURN', W / 2, 210, {
+        align: 'center',
+        color: RAMPS.teal[3],
+        outline: INK,
+      })
+      return
+    }
+    const options = this.galleryOptions
+    if (!options.length) {
+      drawText(g, 'CLEAR FESTIVAL TO UNLOCK', W / 2, 125, {
+        align: 'center',
+        color: '#ffffff',
+        outline: INK,
+      })
+      drawText(g, 'B BACK', W / 2, 210, {
+        align: 'center',
+        color: RAMPS.gold[4],
+        outline: INK,
+      })
+      return
+    }
+    const p = options[this.galleryPage! % options.length]!
+    skyPreview(g, p.zone.sky, 27, 82, W - 54, 88, this.tick)
+    drawText(g, p.stage.name, W / 2, 182, {
+      scale: 2,
+      align: 'center',
+      color: RAMPS.gold[4],
+      outline: INK,
+    })
+    if (p.stage.kind === 'glow')
+      drawText(
+        g,
+        'BEST ' + (this.galleryBest[p.stage.choreography] ?? 0) + '/40',
+        W / 2,
+        205,
+        { align: 'center', color: '#ffffff', outline: INK },
+      )
+    drawText(
+      g,
+      this.galleryPage! + 1 + '/' + options.length + '   LEFT / RIGHT',
+      W / 2,
+      226,
+      { align: 'center', color: RAMPS.teal[3], outline: INK },
+    )
+    drawText(g, 'A PRACTICE   B BACK', W / 2, 250, {
+      align: 'center',
+      color: RAMPS.gold[4],
       outline: INK,
     })
   }
@@ -3107,7 +3701,24 @@ class LanternSwarm implements ArcadeGameInstance {
           : RAMPS.night[3]
       g.fillRect(W - 65 + i * 6, 22, 3, 2)
     }
-    const spares = Math.min(this.lives - (this.alive ? 1 : 0), 6)
+    const spares = Math.min(
+      this.lives -
+        (this.alive ? 1 : 0) -
+        (this.duet && this.peer.alive ? 1 : 0),
+      6,
+    )
+    if (this.duet)
+      drawText(
+        g,
+        this.linked
+          ? 'DUET LINK'
+          : this.primaryCaptured || this.peer.captured
+            ? 'RESCUE!'
+            : 'DUET',
+        W / 2,
+        H - 10,
+        { align: 'center', color: RAMPS.teal[4], outline: INK },
+      )
     if (spares > 0) {
       hudPanel(g, 2, H - 14, spares * 9 + 4, 12)
       for (let i = 0; i < spares; i++)

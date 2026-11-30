@@ -35,6 +35,8 @@ export type LanternSave = {
   seen: GlowName[]
   ending?: 'dawn' | 'true'
   finished?: boolean
+  galleryUnlocked?: boolean
+  galleryBest?: Partial<Record<GlowName, number>>
 }
 const kinds: Kind[] = [
   'moth',
@@ -86,6 +88,12 @@ export function readLanternSave(raw: unknown): LanternSave | null {
   const seen = Array.isArray(s.seen)
     ? [...new Set(s.seen.filter((x): x is GlowName => glowNames.includes(x)))]
     : []
+  const galleryBest: Partial<Record<GlowName, number>> = {}
+  if (s.galleryBest && typeof s.galleryBest === 'object')
+    for (const name of glowNames) {
+      const n = (s.galleryBest as Record<string, unknown>)[name]
+      if (integer(n, 0, 40)) galleryBest[name] = n
+    }
   const c = s.charm as { kind: CharmKind; ticks: number } | undefined
   const charm =
     c && Object.hasOwn(CHARMS, c.kind) && integer(c.ticks, 1, 900)
@@ -114,6 +122,8 @@ export function readLanternSave(raw: unknown): LanternSave | null {
     hits: integer(s.hits, 0, 1_000_000) ? s.hits : 0,
     medals,
     seen,
+    ...(s.galleryUnlocked === true ? { galleryUnlocked: true } : {}),
+    galleryBest,
     ...(charm ? { charm } : {}),
     ...(s.ending === 'true' || s.ending === 'dawn' ? { ending: s.ending } : {}),
     ...(s.finished === true ? { finished: true } : {}),

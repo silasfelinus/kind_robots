@@ -24,6 +24,7 @@ on:
       - 'utils/scripts/verifyCabinetSavePlumberWildwater.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberPottingShed.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberWorldOneRooms.test.ts'
+      - 'utils/scripts/verifyCabinetSavePlumberTeacups.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberKelpglass.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberLowTide.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberRaftRide.test.ts'
@@ -74,6 +75,8 @@ jobs:
         run: npx tsx utils/scripts/verifyCabinetSavePlumberPottingShed.test.ts
       - name: Verify Rustbolt press duct and Pump Tower boiler loop
         run: npx tsx utils/scripts/verifyCabinetSavePlumberWorldOneRooms.test.ts
+      - name: Verify Drip Parlour teacup haunts drift in formation to an open tap
+        run: npx tsx utils/scripts/verifyCabinetSavePlumberTeacups.test.ts
       - name: Verify Kelpglass Shallows real-input swim course
         run: npx tsx utils/scripts/verifyCabinetSavePlumberKelpglass.test.ts
       - name: Verify Kelpglass Shallows Low Tide Wildwater drain, fish bounces and Pearl

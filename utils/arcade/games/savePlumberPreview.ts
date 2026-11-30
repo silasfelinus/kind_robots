@@ -362,6 +362,12 @@ type Foe = Body & {
   /** A runner glider: flies straight at her at head height; duck, swing or stomp. */
   glide?: boolean
   wallpaperShade?: boolean
+  /**
+   * A teacup haunt (World 1): floats without gravity and keeps this offset
+   * from its formation's centre while the formation drifts toward the nearest
+   * open tap. `homeX`/`homeY` hold its drift anchor; `y` adds the bob.
+   */
+  teacup?: { dx: number; dy: number; phase: number }
 }
 
 type BossKind =
@@ -639,6 +645,87 @@ function drawBrassKey(g: CanvasRenderingContext2D, x: number, y: number) {
   g.fillRect(x - 1, y - 1, 8, 2)
   g.fillRect(x + 3, y + 1, 2, 3)
   g.fillRect(x + 6, y + 1, 1, 2)
+}
+
+/** How close (px) an open tap must be before a teacup formation drifts to it. */
+const TEACUP_RANGE = 16 * TILE
+/** Teacups drift slowly: a formation crosses a tile in about 45 ticks. */
+const TEACUP_SPEED = 0.35
+/** A formation's centre settles this high above the tap's base. */
+const TEACUP_HOVER = 36
+const TEACUP_BOB = 2
+/** Cups spawned within this distance of a neighbour share a formation. */
+const TEACUP_LINK = 4 * TILE
+
+/** Group teacups into formations and record each cup's offset from its centre. */
+function formTeacups(cups: readonly Foe[]) {
+  const sorted = [...cups].sort((a, b) => a.homeX - b.homeX)
+  const formations: Foe[][] = []
+  for (const cup of sorted) {
+    const formation = formations.find((group) =>
+      group.some(
+        (other) =>
+          Math.hypot(other.homeX - cup.homeX, other.homeY - cup.homeY) <=
+          TEACUP_LINK,
+      ),
+    )
+    if (formation) formation.push(cup)
+    else formations.push([cup])
+  }
+  for (const group of formations) {
+    const cx = group.reduce((sum, cup) => sum + cup.homeX, 0) / group.length
+    const cy = group.reduce((sum, cup) => sum + cup.homeY, 0) / group.length
+    for (const cup of group) {
+      cup.teacup!.dx = cup.homeX - cx
+      cup.teacup!.dy = cup.homeY - cy
+    }
+  }
+}
+
+/** A haunted bluebell teacup on its saucer, its base at (x, y). */
+function drawTeacup(
+  g: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  dir: number,
+  tick: number,
+  alpha: number,
+) {
+  g.save()
+  g.globalAlpha = alpha
+  g.fillStyle = 'rgba(214, 232, 255, 0.35)'
+  g.beginPath()
+  g.ellipse(x, y - 8, 12, 10, 0, 0, Math.PI * 2)
+  g.fill()
+  g.fillStyle = '#e9e4f2'
+  g.beginPath()
+  g.ellipse(x, y - 2, 10, 2.5, 0, 0, Math.PI * 2)
+  g.fill()
+  g.strokeStyle = '#f7f3ea'
+  g.lineWidth = 2
+  g.beginPath()
+  g.arc(x - dir * 8, y - 10, 3.5, 0, Math.PI * 2)
+  g.stroke()
+  g.fillStyle = '#f7f3ea'
+  g.beginPath()
+  g.moveTo(x - 8, y - 15)
+  g.lineTo(x + 8, y - 15)
+  g.quadraticCurveTo(x + 7, y - 4, x, y - 4)
+  g.quadraticCurveTo(x - 7, y - 4, x - 8, y - 15)
+  g.fill()
+  g.fillStyle = '#5b7fc4'
+  g.fillRect(x - 8, y - 15, 16, 2)
+  g.fillStyle = '#3d3354'
+  g.fillRect(x + dir * 2 - 3, y - 11, 2, 3)
+  g.fillRect(x + dir * 2 + 1, y - 11, 2, 3)
+  g.strokeStyle = 'rgba(235, 243, 255, 0.6)'
+  g.lineWidth = 1.5
+  g.beginPath()
+  const sway = Math.sin(tick / 10) * 2
+  g.moveTo(x, y - 17)
+  g.quadraticCurveTo(x + 3 + sway, y - 21, x + sway, y - 25)
+  g.stroke()
+  g.restore()
 }
 
 export class PlumberRun implements ArcadeGameInstance {
@@ -1821,10 +1908,35 @@ export class PlumberRun implements ArcadeGameInstance {
     this.bossLine = null
     this.locked = false
     let lift = 0
+    const teacups: Foe[] = []
     for (const spawn of stage.spawns) {
       const cx = spawn.col * TILE + TILE / 2
       const bottom = (spawn.row + 1) * TILE
       switch (spawn.kind) {
+        case 'teacup-haunt': {
+          // Teacup haunts reuse the floating siphon-sprite contact rules (a
+          // stomp pops one, side contact hurts) with their own drift and look.
+          const cup: Foe = {
+            kind: 'siphon-sprite',
+            teacup: { dx: 0, dy: 0, phase: spawn.col * 0.7 },
+            x: cx,
+            y: bottom,
+            vx: 0,
+            vy: 0,
+            dir: -1,
+            state: 'walk',
+            timer: 0,
+            fade: 0,
+            flipped: false,
+            homeX: cx,
+            homeY: bottom,
+            carry: 0,
+            pad: null,
+          }
+          teacups.push(cup)
+          this.foes.push(cup)
+          break
+        }
         case 'token':
           this.tokensOnMap.push({
             x: cx,
@@ -2092,6 +2204,7 @@ export class PlumberRun implements ArcadeGameInstance {
         }
       }
     }
+    formTeacups(teacups)
     this.checkpoint = {
       x: stage.start.col * TILE + TILE / 2,
       y: (stage.start.row + 1) * TILE - TALL,
@@ -4833,8 +4946,62 @@ export class PlumberRun implements ArcadeGameInstance {
     return landed
   }
 
+  /**
+   * The open tap a teacup formation drifts toward. A tap is a valve switch
+   * the heroine has wrenched (or gusted) open: `valves` are the only taps in
+   * the engine with an open/shut state, so "open tap" means `valve.open`.
+   * Only taps within TEACUP_RANGE of the formation's centre count, and in a
+   * Hush House only taps in the same room (its walls are solid to her).
+   */
+  teacupTap(foe: Foe): { x: number; y: number } | null {
+    const cup = foe.teacup
+    if (!cup) return null
+    const cx = foe.homeX - cup.dx
+    const cy = foe.homeY - cup.dy
+    const room = this.mazeRooms ? this.hushRoomAt(cx) : -1
+    let best: { x: number; y: number } | null = null
+    let bestDistance = TEACUP_RANGE
+    for (const valve of this.valves) {
+      if (!valve.open) continue
+      if (room >= 0 && this.hushRoomAt(valve.x) !== room) continue
+      const distance = Math.hypot(valve.x - cx, valve.y - cy)
+      if (distance > bestDistance) continue
+      best = valve
+      bestDistance = distance
+    }
+    return best
+  }
+
+  /** Drift with the formation toward the nearest open tap, bobbing as it goes. */
+  private moveTeacup(foe: Foe) {
+    const cup = foe.teacup!
+    foe.timer++
+    const tap = this.teacupTap(foe)
+    foe.vx = 0
+    if (tap) {
+      // Every cup in a formation shares the same displacement to its slot
+      // above the tap and the same speed, so the spacing holds en route.
+      const dx = tap.x + cup.dx - foe.homeX
+      const dy = tap.y - TEACUP_HOVER + cup.dy - foe.homeY
+      const distance = Math.hypot(dx, dy)
+      if (distance > 0.01) {
+        const step = Math.min(TEACUP_SPEED, distance)
+        foe.vx = (dx / distance) * step
+        foe.homeX += foe.vx
+        foe.homeY += (dy / distance) * step
+        foe.dir = dx < 0 ? -1 : 1
+      }
+    }
+    foe.x = foe.homeX
+    foe.y = foe.homeY + Math.sin(foe.timer / 20 + cup.phase) * TEACUP_BOB
+  }
+
   private moveFoe(foe: Foe) {
     const hero = this.hero
+    if (foe.teacup) {
+      this.moveTeacup(foe)
+      return
+    }
     if (foe.wallpaperShade) {
       const cellar = this.hushCellar!
       const inside =
@@ -9120,8 +9287,13 @@ export class PlumberRun implements ArcadeGameInstance {
         )
         continue
       }
-      const anim = ENEMY_ANIMATIONS[FOE_ANIMATION[foe.kind]]!
       const alpha = foe.fade ? Math.min(1, foe.fade / 12) : 1
+      if (foe.teacup) {
+        // No painted teacup sheet yet: the haunts are drawn by hand.
+        drawTeacup(g, foe.x, foe.y, foe.dir, this.tick, alpha)
+        continue
+      }
+      const anim = ENEMY_ANIMATIONS[FOE_ANIMATION[foe.kind]]!
       const frame = this.foeFrame(foe)
       const tall = sizes[foe.kind] * (foe.giant ? 2 : 1)
       const flipX = foe.dir < 0

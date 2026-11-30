@@ -100,6 +100,11 @@ export const MAKER_GROUPS: MakerGroup[] = [
       { key: 'n', icon: '✳', label: 'Umbrella mite' },
       { key: 'i', icon: '◡', label: 'Puddle mimic' },
       { key: 'z', icon: '✷', label: 'Siphon sprite' },
+      {
+        key: '(',
+        icon: '☕',
+        label: 'Teacup haunt · drifts in formation toward an open valve',
+      },
       { key: 't', icon: '♨', label: 'Chimney spirit' },
       { key: 'T', icon: '♜', label: 'Tea-kettle knight' },
       { key: '!', icon: '➤', label: 'Dive glider' },

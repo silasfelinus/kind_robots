@@ -43,6 +43,7 @@
  *   x  springfruit (land on it to bounce; X lifts and tosses it, Down+X sets it down)
  *   Z  sluice gate (a wall that lifts while every scale plate is weighed down)
  *   $  solar gust: pulses outward after a visible warning
+ *   (  teacup haunt: floats in formation toward the nearest open valve (tap)
  */
 
 export const TILE = 16
@@ -1666,10 +1667,15 @@ export const DRIP_PARLOUR: StageDef = {
     if (row === 20) {
       line[12] = '@'
       line[36] = 'K'
+      // The Music Room's tea urn: a valve she can wrench open as a tap.
+      line[45] = 'v'
       line[81] = 'z'
       line[88] = 'z'
       line[91] = '*'
     }
+    // A teacup formation hangs over the Music Room; opening the urn draws it.
+    if (row === 16) line[33] = '('
+    if (row === 17) line[31] = line[35] = '('
     if (row === HUSH_FLOOR_ROW) {
       line[40] = 'D'
       line[75] = 'E'
@@ -2149,6 +2155,7 @@ export type SpawnKind =
   | 'key'
   | 'scale-plate'
   | 'springfruit'
+  | 'teacup-haunt'
 
 export type Spawn = {
   kind: SpawnKind
@@ -2230,6 +2237,7 @@ const SPAWNS: Record<string, SpawnKind> = {
   '0': 'key',
   _: 'scale-plate',
   x: 'springfruit',
+  '(': 'teacup-haunt',
 }
 
 /** Giant versions of the original foe roster. Each glyph plays with the base AI. */

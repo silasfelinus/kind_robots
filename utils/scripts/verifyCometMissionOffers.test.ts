@@ -31,6 +31,13 @@ import { realNightCase } from '../cometAcademy/nightCases'
 import { PROM_ENDINGS, SIMULATION_ENDINGS } from '../cometAcademy/artSlots'
 import { fieldFor } from '../cometAcademy/identityArcs'
 import {
+  SOCIAL_CAST,
+  TRIAD_ARCS,
+  socialChoices,
+  type SocialActionId,
+  type TriadArcId,
+} from '../cometAcademy/relationships'
+import {
   advanceRivalArena,
   canParleyWithLieutenant,
   discoverRivalSecret,
@@ -53,6 +60,7 @@ import {
   COMPLETE_NIGHT_DECK,
   POWERS,
   STUDENTS,
+  academyTriadOffers,
   alignmentTrackFor,
   assignPlayerCase,
   assignTeam,
@@ -69,12 +77,15 @@ import {
   incidentsFor,
   knownContacts,
   missionOfferCard,
+  negotiateTriad,
   nextSchoolDay,
   recruitContact,
   recruitableContact,
   resolveDispatch,
   restoreAcademy,
   selectMissionApproach,
+  socialContextFor,
+  socialize,
   startFullAcademy,
   studentAvailable,
   tendInfirmary,
@@ -1083,4 +1094,236 @@ console.log(
       rosterExhausted: matrixExhausted,
       skippedDayScenes: matrixSkipped,
     }),
+)
+
+// Social acceptance witnesses use the real daily action budget, including
+// mandatory plot days, patrol consequences and save/reload. No trust, dates,
+// consent flags, danger or availability are injected into the run.
+type SocialGoal = {
+  person: StudentId
+  arc?: TriadArcId
+  mode: 'romance' | 'friendship' | 'triad' | 'decline' | 'release'
+}
+const goals: SocialGoal[] = [
+  ...SOCIAL_CAST.filter((person) => person.romanceable).map((person) => ({
+    person: person.id,
+    mode: 'romance' as const,
+  })),
+  { person: 'mina', mode: 'friendship' },
+  ...TRIAD_ARCS.flatMap((arc) =>
+    (['triad', 'decline', 'release'] as const).map((mode) => ({
+      person: arc.pair[0],
+      arc: arc.id,
+      mode,
+    })),
+  ),
+]
+const socialWitnesses = new Set<string>()
+const migratedWitnesses = new Set<number>()
+for (const goal of goals) {
+  const arc = TRIAD_ARCS.find((entry) => entry.id === goal.arc)
+  const other = arc?.pair.find((id) => id !== goal.person)
+  const goalKey = `${goal.person}:${goal.mode}:${goal.arc ?? '-'}`
+  for (const seed of [
+    77,
+    909,
+    ...Array.from({ length: 48 }, (_, i) => i + 1),
+  ]) {
+    let run = startFullAcademy('empathy', seed)
+    const trace: string[] = []
+    let reached = false
+    for (let day = 1; day <= 29; day++) {
+      assert.equal(run.day, day)
+      assert.equal(run.phase, 'map')
+      const state = run.relationships!
+      const available = (id: StudentId) =>
+        socialChoices(state, id, day, socialContextFor(run, id))
+      const link = state.connections[goal.person]
+      const options = available(goal.person)
+      const arcState = goal.arc ? state.triads?.[goal.arc] : undefined
+      const offer = academyTriadOffers(run).find(
+        (entry) => entry.arc.id === goal.arc,
+      )
+      let action: SocialActionId | undefined
+      let person = goal.person
+      let daylight = ''
+      if (goal.mode === 'friendship') {
+        action = (['partner', 'sidekick', 'help', 'listen'] as const).find(
+          (id) => options.some((choice) => choice.id === id),
+        )
+        if (state.partner === person && state.sidekick === person)
+          action = undefined
+      } else if (state.romance !== goal.person) {
+        if (!reached)
+          action = (['date', 'invite', 'help', 'listen'] as const).find((id) =>
+            options.some((choice) => choice.id === id),
+          )
+      } else if (arc && other && !reached) {
+        if (goal.mode === 'release' && arcState?.status === 'committed') {
+          person = other
+          if (available(person).some((choice) => choice.id === 'release'))
+            action = 'release'
+        } else if (offer?.options.length) {
+          const beat = arc.beats[arcState?.step ?? 0]!
+          const pick =
+            goal.mode === 'decline'
+              ? beat.options.find((option) => option.outcome === 'declined')
+              : beat.options.find((option) => !option.outcome)
+          if (pick && offer.options.some((option) => option.id === pick.id)) {
+            const next = negotiateTriad(run, arc.id, pick.id)
+            assert.notEqual(next, run)
+            run = next
+            daylight = `${arc.id}:${pick.id}`
+          }
+        } else if (!arcState || arcState.status === 'negotiating') {
+          person = other
+          const choices = available(other)
+          action = (['help', 'listen'] as const).find((id) =>
+            choices.some((choice) => choice.id === id),
+          )
+        }
+      }
+      if (action && run.phase === 'map') {
+        const next = socialize(run, person, action)
+        assert.notEqual(next, run)
+        run = next
+        daylight = `${person}:${action}`
+      }
+      if (run.phase === 'map') {
+        const sites = CITY_SITES.filter(
+          (site) => (run.visitedDays?.[site.id] ?? -7) <= day - 7,
+        )
+        const recruitSite = sites.find((site) =>
+          STUDENTS.some(
+            (student) =>
+              student.introSite === site.id &&
+              !knownContacts(run).includes(student.id) &&
+              student.id !== goal.person &&
+              student.id !== other,
+          ),
+        )
+        const site =
+          knownContacts(run).length < 8 && !mandatoryStoryDays.has(day)
+            ? (recruitSite ?? sites[0]!)
+            : sites[0]!
+        run = visitCitySite(run, site.id)
+        const recruit = recruitableContact(run)
+        const choices = encounterFor(run).options
+        const pick =
+          choices.find((choice) => choice.id === 'plot-return-accountable') ??
+          [...choices].sort(
+            (a, b) => a.danger - b.danger || b.influence - a.influence,
+          )[0]!
+        if (
+          recruit &&
+          knownContacts(run).length < 8 &&
+          recruit.id !== goal.person &&
+          recruit.id !== other
+        ) {
+          run = recruitContact(run, recruit.id)
+          daylight = `${site.id}:recruit:${recruit.id}`
+        } else {
+          run = chooseEncounter(run, pick.id)
+          daylight = `${site.id}:${pick.id}`
+        }
+      }
+      assert.equal(run.phase, 'dispatch')
+      const social = run.relationships!
+      const status = goal.arc ? social.triads?.[goal.arc]?.status : undefined
+      reached ||=
+        goal.mode === 'romance'
+          ? social.romance === goal.person
+          : goal.mode === 'friendship'
+            ? social.partner === goal.person && social.sidekick === goal.person
+            : goal.mode === 'triad'
+              ? status === 'committed'
+              : goal.mode === 'decline'
+                ? status === 'declined'
+                : status === 'ended'
+      if (day <= 3 && !link?.courtingDay && goal.mode === 'romance')
+        assert.ok(!social.connections[goal.person]?.romance)
+      const calls = incidentsFor(run)
+      const lead = calls.find((call) => call.need === run.power) ?? calls[0]!
+      run = assignPlayerCase(run, lead.id)
+      if (emergencyContact(run)) run = callEmergencyVolunteer(run)
+      const roster = knownContacts(run).filter(
+        (id) => studentAvailable(run, id) && id !== goal.person && id !== other,
+      )
+      for (const call of calls) {
+        const free = roster.find(
+          (id) => !run.assignments.some((entry) => entry.students.includes(id)),
+        )
+        if (free) run = assignTeam(run, call.id, [free])
+      }
+      trace.push(
+        `${day}|${daylight}|${lead.id}|${run.assignments.map((entry) => entry.caseId + ':' + entry.students.join('+')).join(',')}`,
+      )
+      run = roundTrip(nextSchoolDay(roundTrip(resolveDispatch(run))))
+    }
+    assert.equal(run.phase, 'finale')
+    const ending = roundTrip(finishAcademy(run, 'protect'))
+    assert.equal(ending.phase, 'ending')
+    if (!reached) continue
+    socialWitnesses.add(goalKey)
+    console.log(
+      'PROM_SOCIAL_WITNESS ' +
+        JSON.stringify({
+          goal: goalKey,
+          seed,
+          ending: ending.ending,
+          relationship: ending.relationships,
+          trace,
+        }),
+    )
+    break
+  }
+}
+// Exercise the original pre-redesign signature alias through an entire
+// resumed campaign, not just a parser fixture.
+for (const seed of [7, 77]) {
+  let run = startFullAcademy(
+    fieldFor('accident-fire'),
+    seed,
+    'accident-fire',
+    'shelter',
+  )
+  for (let day = 1; day <= 29; day++) {
+    if (day === 7) {
+      const legacy = {
+        ...JSON.parse(JSON.stringify(run)),
+        signature: 'impact-fire',
+      }
+      const migrated = restoreAcademy(legacy)
+      assert.deepEqual(migrated, JSON.parse(JSON.stringify(run)))
+      run = migrated!
+    }
+    const site = CITY_SITES.find(
+      (entry) => (run.visitedDays?.[entry.id] ?? -7) <= day - 7,
+    )!
+    run = visitCitySite(run, site.id)
+    run = chooseEncounter(run, encounterFor(run).options[0]!.id)
+    run = assignPlayerCase(run, incidentsFor(run)[0]!.id)
+    run = roundTrip(nextSchoolDay(roundTrip(resolveDispatch(run))))
+  }
+  const ending = roundTrip(finishAcademy(run, 'protect'))
+  assert.equal(ending.phase, 'ending')
+  assert.equal(ending.signature, 'accident-fire')
+  migratedWitnesses.add(seed)
+}
+console.log(
+  'PROM_SOCIAL_COVERAGE ' +
+    JSON.stringify({
+      reached: socialWitnesses.size,
+      total: goals.length,
+      missing: goals
+        .map((goal) => `${goal.person}:${goal.mode}:${goal.arc ?? '-'}`)
+        .filter((key) => !socialWitnesses.has(key)),
+      migrated: migratedWitnesses.size,
+    }),
+)
+assert.equal(migratedWitnesses.size, 2)
+assert.equal(
+  socialWitnesses.size,
+  goals.length,
+  'Every authored relationship goal needs a legal full-term witness',
 )

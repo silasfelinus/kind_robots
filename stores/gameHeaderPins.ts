@@ -42,7 +42,9 @@ export const useGameHeaderPinsStore = defineStore('gameHeaderPins', () => {
           ),
         )
       }
-    } catch {}
+    } catch {
+      // Corrupt or blocked storage: fall back to default pins.
+    }
     hydrated.value = true
   }
 
@@ -58,7 +60,9 @@ export const useGameHeaderPinsStore = defineStore('gameHeaderPins', () => {
     if (typeof window === 'undefined') return
     try {
       window.localStorage.setItem(storageKey, JSON.stringify(preferences.value))
-    } catch {}
+    } catch {
+      // Private mode or full storage: the pin still applies for this visit.
+    }
   }
 
   return { preferences, hydrated, hydrate, isPinned, setPinned }

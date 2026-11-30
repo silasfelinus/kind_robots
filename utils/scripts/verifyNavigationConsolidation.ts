@@ -553,7 +553,7 @@ assert.doesNotMatch(
 assert.doesNotMatch(
   visitorDirectorySource,
   /Enter the Arcade/,
-  'Arcade already leads the featured gallery and needs no hero button',
+  'Arcade is already featured and needs no separate hero button',
 )
 assert.doesNotMatch(
   visitorDirectorySource,
@@ -703,7 +703,7 @@ const featuredPanel =
 assert.match(
   featuredPanel,
   /class="kr-pane-scroll min-h-0 pr-1 pb-16"[\s\S]*?aria-label="Against Malaria Foundation"[\s\S]*?Featured experiences[\s\S]*?visitor-featured-grid/,
-  'the compact mission row, heading, and gallery must share the one bounded scroll owner',
+  'the founder mission, heading, and gallery must share the one bounded scroll owner',
 )
 assert.doesNotMatch(
   featuredPanel,
@@ -713,7 +713,7 @@ assert.doesNotMatch(
 assert.match(
   featuredPanel,
   /visitor-mission[\s\S]*?https:\/\/www\.againstmalaria\.com\/amibot[\s\S]*?Fight malaria/,
-  'the single-row malaria mission link must remain visible ahead of the games',
+  'the malaria fundraiser must remain visible ahead of the games',
 )
 assert.match(
   visitorDirectorySource,
@@ -738,6 +738,31 @@ assert.doesNotMatch(
 )
 assert.doesNotMatch(visitorDirectorySource, /activeSection|selectedCategory/)
 assert.match(visitorDirectorySource, /v-for="feature in features"/)
+assert.match(
+  visitorDirectorySource,
+  /const features: FeaturedExperience\[\] = \[\s*\{\s*title: 'Slime City',[\s\S]*?\},\s*\{\s*title: 'The Arcade',/,
+  'Slime City must be first and Arcade second in the featured gallery',
+)
+assert.match(
+  visitorDirectorySource,
+  /'visitor-feature-card--lead': feature.route === '\/play\/slime-city'/,
+)
+assert.match(
+  featuredPanel,
+  /A message from Silas[\s\S]*?Against Malaria Foundation[\s\S]*?free to enjoy and under active[\s\S]*?Release the butterflies[\s\S]*?Donate directly/,
+  'the founder letter must explain the mission and provide both actions',
+)
+assert.match(
+  visitorDirectorySource,
+  /getAnimationEffectComponent\('butterfly-animation'\)/,
+  'reuse the AMI butterfly renderer instead of the startup loader',
+)
+assert.match(
+  featuredPanel,
+  /:aria-pressed="butterfliesReleased"[\s\S]*?@click="toggleAmiButterflies"[\s\S]*?v-if="butterfliesReleased && amiButterflyEffect"/,
+  'the butterfly action must be a reversible accessible toggle',
+)
+
 assert.ok(
   visitorDirectorySource.includes("image: '/api/art/images/272631/file'"),
   'the Elevator highlight must use delivered painted art, not its old SVG',

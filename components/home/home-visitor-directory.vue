@@ -7,25 +7,80 @@
         class="visitor-featured relative flex min-h-0 flex-col overflow-hidden rounded-2xl border border-base-300 bg-base-100/95 p-3"
       >
         <div class="kr-pane-scroll min-h-0 pr-1 pb-16">
-          <aside
+          <section
             aria-label="Against Malaria Foundation"
-            class="visitor-mission mb-2 flex shrink-0 items-center justify-between gap-2 rounded-xl border border-base-300 bg-base-200/75 px-3 py-2"
+            class="visitor-mission mb-3 overflow-hidden rounded-2xl border border-primary/30 bg-base-200"
           >
-            <p
-              class="visitor-mission-line min-w-0 text-[0.7rem] font-semibold leading-snug text-pretty sm:text-xs"
-            >
-              Free games. No ads. Helping fund mosquito nets.
-            </p>
-            <a
-              href="https://www.againstmalaria.com/amibot"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="shrink-0 whitespace-nowrap text-xs font-black text-primary hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
-            >
-              Fight malaria ↗
-              <span class="sr-only">(opens in a new tab)</span>
-            </a>
-          </aside>
+            <div class="visitor-mission-ribbon" aria-hidden="true" />
+            <div class="visitor-mission-letter p-4">
+              <div class="visitor-mission-mark" aria-hidden="true">
+                <icon name="kind-icon:butterfly" class="size-12" />
+                <span class="font-serif text-xs font-bold tracking-widest">
+                  AMI
+                </span>
+              </div>
+              <div class="min-w-0">
+                <p
+                  class="text-xs font-bold uppercase tracking-widest text-primary"
+                >
+                  A message from Silas
+                </p>
+                <h2 class="mt-1 font-serif text-2xl font-black leading-tight">
+                  Play for free. Help save a life.
+                </h2>
+                <div class="mt-2 space-y-2 text-sm leading-relaxed">
+                  <p>
+                    I started Kind Robots to raise money to save human lives.
+                    When I looked at the numbers, I chose malaria prevention
+                    and the Against Malaria Foundation because their
+                    evidence-backed mosquito net programs were among the most
+                    cost-effective ways I could find to save a life.
+                  </p>
+                  <p>
+                    Every project here is free to enjoy and under active
+                    development. No ads, no obligation to donate. If you have
+                    fun here and can spare a little, please consider giving
+                    directly to our fundraiser. Kind Robots never receives
+                    that donation.
+                  </p>
+                  <p class="font-serif text-base font-bold italic">
+                    Thank you for playing. Silas Knight
+                  </p>
+                </div>
+                <div class="mt-3 flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    class="btn btn-outline min-h-11 rounded-xl"
+                    :aria-pressed="butterfliesReleased"
+                    @click="toggleAmiButterflies"
+                  >
+                    <icon name="kind-icon:butterfly" class="size-5" />
+                    {{
+                      butterfliesReleased
+                        ? 'Let the butterflies rest'
+                        : 'Release the butterflies'
+                    }}
+                  </button>
+                  <a
+                    href="https://www.againstmalaria.com/amibot"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="btn btn-primary min-h-11 rounded-xl"
+                  >
+                    <icon name="kind-icon:hand-heart" class="size-5" />
+                    Fight malaria · Donate directly ↗
+                    <span class="sr-only">(opens in a new tab)</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </section>
+          <Teleport to="body">
+            <component
+              :is="amiButterflyEffect"
+              v-if="butterfliesReleased && amiButterflyEffect"
+            />
+          </Teleport>
           <header
             class="mb-2 flex shrink-0 flex-wrap items-center justify-between gap-2"
           >
@@ -61,7 +116,7 @@
               :key="feature.route"
               class="visitor-feature-card group relative flex min-w-0 flex-col overflow-hidden rounded-xl border border-base-300 bg-base-200 transition duration-300 hover:-translate-y-0.5 hover:border-primary/70 hover:shadow-xl"
               :class="{
-                'visitor-feature-card--lead': feature.route === '/play/arcade',
+                'visitor-feature-card--lead': feature.route === '/play/slime-city',
               }"
               :style="featureStyle(feature)"
             >
@@ -242,6 +297,11 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { useAdvertStore } from '@/stores/advertStore'
+import { getAnimationEffectComponent } from '@/components/screenfx/effect-component-registry'
+import {
+  DEFAULT_PREFERENCES,
+  useAnimationPreferenceStore,
+} from '@/stores/animationPreferenceStore'
 import { advertPlayPath, type AdvertPoster } from '@/utils/adverts/posters'
 
 const advertStore = useAdvertStore()
@@ -249,6 +309,19 @@ onMounted(() => void advertStore.loadPublicSelections())
 
 defineProps<{ admin: boolean }>()
 defineEmits<{ openDashboard: [] }>()
+
+const preferenceStore = useAnimationPreferenceStore()
+const butterfliesReleased = ref(false)
+const amiButterflyEffect = getAnimationEffectComponent('butterfly-animation')
+
+function toggleAmiButterflies(): void {
+  if (!butterfliesReleased.value && preferenceStore.butterflies.count === 0) {
+    preferenceStore.updateButterflies({
+      count: DEFAULT_PREFERENCES.butterflies.count,
+    })
+  }
+  butterfliesReleased.value = !butterfliesReleased.value
+}
 
 const showPosters = ref(false)
 const selectedPoster = ref<AdvertPoster | null>(null)
@@ -277,6 +350,16 @@ type FeaturedExperience = {
 }
 
 const features: FeaturedExperience[] = [
+  {
+    title: 'Slime City',
+    posterSlug: 'slime-city',
+    tag: 'Sign-in playtest · BLACKOUT CCG',
+    category: 'play',
+    route: '/play/slime-city',
+    image: '/api/art/images/272640/file',
+    description:
+      'Command six mutant crews, battle with collectible cards and explore seven rival districts.',
+  },
   {
     title: 'The Arcade',
     tag: 'Free games',
@@ -327,16 +410,6 @@ const features: FeaturedExperience[] = [
     image: '/game-of-captains/front/dashboard-highlight.webp',
     description:
       'Four spacers, one long red couch, an invisible force shield, and infinite trouble.',
-  },
-  {
-    title: 'Slime City',
-    posterSlug: 'slime-city',
-    tag: 'Sign-in playtest · BLACKOUT CCG',
-    category: 'play',
-    route: '/play/slime-city',
-    image: '/api/art/images/272640/file',
-    description:
-      'Command six mutant crews, battle with collectible cards and explore seven rival districts.',
   },
   {
     title: 'Hybridizer',
@@ -541,6 +614,48 @@ function featureStyle(feature: FeaturedExperience) {
 .visitor-layout {
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
+}
+
+.visitor-mission-ribbon {
+  height: 0.3rem;
+  background: linear-gradient(
+    90deg,
+    #f472b6,
+    #fbbf24,
+    #34d399,
+    #38bdf8,
+    #a78bfa
+  );
+}
+
+.visitor-mission-letter {
+  display: grid;
+  gap: 1rem;
+  background: radial-gradient(
+    ellipse at top left,
+    color-mix(in srgb, var(--color-primary) 12%, transparent),
+    transparent 70%
+  );
+}
+
+.visitor-mission-mark {
+  display: grid;
+  width: 5rem;
+  height: 5rem;
+  align-content: center;
+  justify-items: center;
+  gap: 0.25rem;
+  border: 1px solid color-mix(in srgb, var(--color-primary) 40%, transparent);
+  border-radius: 50%;
+  color: var(--color-primary);
+  background: var(--color-base-100);
+}
+
+@container (min-width: 36rem) {
+  .visitor-mission-letter {
+    grid-template-columns: auto minmax(0, 1fr);
+    padding: 1.25rem;
+  }
 }
 
 .visitor-feature-card {

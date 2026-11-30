@@ -1,3 +1,4 @@
+import { TECH_LAIR_PRESETS } from './techLairs'
 import { MAGIC_LAIR_PRESETS } from './magicLairs'
 import { campaignStagesFor } from '../cometAcademy/identityCampaignStages'
 import type { SignaturePowerId } from '../cometAcademy/specialPowers'
@@ -3550,6 +3551,7 @@ export const STAGE_PRESETS: StageDraft[] = [
   },
   ...ACCIDENT_LAIR_PRESETS,
   ...MAGIC_LAIR_PRESETS,
+  ...TECH_LAIR_PRESETS,
 ]
 
 function defaultCrew(stage: StageDraft): WaveCrew {

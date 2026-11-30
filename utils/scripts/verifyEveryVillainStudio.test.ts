@@ -1,3 +1,5 @@
+import { createStory } from '../everyVillainTactics/firstBellStory'
+import { createSave, loadSave } from '../everyVillainTactics/saves'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import {
@@ -33,7 +35,43 @@ import {
   walkScene,
 } from '../everyVillainTactics/sceneGraph'
 
-assert.equal(STAGE_PRESETS.length, 77)
+const techLairs = STAGE_PRESETS.filter((stage) =>
+  stage.id.startsWith('lair-tech-'),
+)
+assert.equal(techLairs.length, 8)
+assert.equal(
+  new Set(techLairs.map((stage) => JSON.stringify(stage.map))).size,
+  8,
+)
+assert.deepEqual(
+  [...new Set(techLairs.map((stage) => stage.victory?.kind))].sort(),
+  ['hold-zone', 'rescue', 'survive'],
+)
+for (const stage of techLairs) {
+  assert.deepEqual(stageProblems(stage), [], stage.id)
+  assert.equal(clonePreset(stage.id).title, stage.title)
+  for (const perspective of ['hero', 'villain'] as const) {
+    const lead = perspective === 'hero' ? 'accident-air' : 'magic-fire'
+    const battle = trainingState(41, stage, { lead })
+    const script = stage.script!
+    latchScenes(battle, script, stage)
+    assert.ok(
+      finishScene(battle, pendingScriptScene(battle, script)!, [], perspective),
+    )
+    const active = createSave({
+      slot: 'auto',
+      perspective,
+      leadSignature: lead,
+      stage,
+      state: battle,
+      story: { ...createStory(), current: null },
+    })
+    assert.ok(loadSave(JSON.stringify(active)).ok, stage.id)
+    endTurn(battle)
+    assert.ok(battle.field)
+    assert.ok(battle.turn >= 1)
+  }
+}
 assert.equal(
   STAGE_PRESETS.filter((stage) => !stage.id.startsWith('lair-')).length,
   61,

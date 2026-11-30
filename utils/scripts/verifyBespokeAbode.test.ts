@@ -864,4 +864,15 @@ check('thematic icons are generated art, not emoji stand-ins', () => {
   }
 })
 
+check('tagged textures stay on their wall or floor list', () => {
+  const inspector = readFileSync(
+    'components/bespoke-abode/abode-inspector.vue',
+    'utf8',
+  )
+  assert.match(inspector, /surface in wallTextures/)
+  assert.match(inspector, /surface in floorTextures/)
+  for (const surface of ABODE_SURFACES)
+    if (surface.part) assert.ok(['wall', 'floor'].includes(surface.part))
+})
+
 console.log(`\n${checks} Bespoke Abode checks passed`)

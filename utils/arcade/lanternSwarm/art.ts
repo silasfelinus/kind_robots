@@ -359,29 +359,119 @@ export const FISH = [
 
 /** Each kind's art (a sparker's is its lit frame; SPARKERS_DARK is the dark one). */
 // Distinct silhouettes and contrasting highlights for the late-night roster.
-const STATIC_ROWS = ['...a...a...','..L.kBk.L..','.HLLbBbLLH.','HLLMbBbMLLH','.LM.bBb.ML.','...SbBS....','....b......']
-const PUFFER_ROWS = ['....aaa....','..LLkBkLL..','.HLLbBbLLH.','HLLMbBbMLLH','HLLMbBbMLLH','.SSSbBbSSS.','...SSbSS...']
-const COMET_ROWS = ['....a.a....','...LkBkL...','..HLbBbLH..','.HLLbBbLLH.','HLS.bBb.SLH','..S.bBb.S..','....bBb....','....S.S....','...S...S...']
-const MIRROR_ROWS = ['a.........a','.L..kBk..L.','..HLbBbLH..','..HLbBbLH..','.HLLbBbLLH.','HLLMbBbMLLH','...S.b.S...']
-const PENDULUM_ROWS = ['.....a.....','.....a.....','....kBk....','..LLbBbLL..','.HLLbBbLLH.','..SSbBbSS..','....bBb....','.....b.....','....SSS....']
-const CHIME_ROWS = ['....aaa....','....kBk....','...LbBbL...','..HLbBbLH..','.HLLbBbLLH.','HLLMbBbMLLH','SSSSbbbSSSS','.....B.....']
-const MOON_ROWS = ['...a...a...','..HLkBkLH..','.HLLbBbLLH.','HLLLbBbLLLH','HLLMbBbMLLH','.LLMbBbMLL.','...SbBS....']
-const MIMIC_ROWS = ['....a.a....','...LkBkL...','..HLbBbLH..','.HLLbBbLLH.','..SSbBbSS..','....bbb....','....LBL....','....HBH....','....SSS....']
-const lateArt = (rows:readonly string[], wing:Ramp, body:Ramp) => mothSet(rows,{a:wing[4],k:INK,...wingsOf(wing),B:body[4],b:body[2]})
-export const RAIN_DANCERS = [lateArt(COMET_ROWS,RAMPS.sky,RAMPS.teal),lateArt(COMET_ROWS,RAMPS.teal,RAMPS.sky)] as const
-export const STAR_DANCERS = [lateArt(STATIC_ROWS,RAMPS.gold,RAMPS.cream),lateArt(STATIC_ROWS,RAMPS.purple,RAMPS.sky)] as const
-export const HAND_DANCERS = [lateArt(PENDULUM_ROWS,RAMPS.gold,RAMPS.earth),lateArt(CHIME_ROWS,RAMPS.rust,RAMPS.gold)] as const
-export const PETAL_DANCERS = [lateArt(MOON_ROWS,RAMPS.pink,RAMPS.gold),lateArt(MOON_ROWS,RAMPS.purple,RAMPS.cream)] as const
+const STATIC_ROWS = [
+  '...a...a...',
+  '..L.kBk.L..',
+  '.HLLbBbLLH.',
+  'HLLMbBbMLLH',
+  '.LM.bBb.ML.',
+  '...SbBS....',
+  '....b......',
+]
+const PUFFER_ROWS = [
+  '....aaa....',
+  '..LLkBkLL..',
+  '.HLLbBbLLH.',
+  'HLLMbBbMLLH',
+  'HLLMbBbMLLH',
+  '.SSSbBbSSS.',
+  '...SSbSS...',
+]
+const COMET_ROWS = [
+  '....a.a....',
+  '...LkBkL...',
+  '..HLbBbLH..',
+  '.HLLbBbLLH.',
+  'HLS.bBb.SLH',
+  '..S.bBb.S..',
+  '....bBb....',
+  '....S.S....',
+  '...S...S...',
+]
+const MIRROR_ROWS = [
+  'a.........a',
+  '.L..kBk..L.',
+  '..HLbBbLH..',
+  '..HLbBbLH..',
+  '.HLLbBbLLH.',
+  'HLLMbBbMLLH',
+  '...S.b.S...',
+]
+const PENDULUM_ROWS = [
+  '.....a.....',
+  '.....a.....',
+  '....kBk....',
+  '..LLbBbLL..',
+  '.HLLbBbLLH.',
+  '..SSbBbSS..',
+  '....bBb....',
+  '.....b.....',
+  '....SSS....',
+]
+const CHIME_ROWS = [
+  '....aaa....',
+  '....kBk....',
+  '...LbBbL...',
+  '..HLbBbLH..',
+  '.HLLbBbLLH.',
+  'HLLMbBbMLLH',
+  'SSSSbbbSSSS',
+  '.....B.....',
+]
+const MOON_ROWS = [
+  '...a...a...',
+  '..HLkBkLH..',
+  '.HLLbBbLLH.',
+  'HLLLbBbLLLH',
+  'HLLMbBbMLLH',
+  '.LLMbBbMLL.',
+  '...SbBS....',
+]
+const MIMIC_ROWS = [
+  '....a.a....',
+  '...LkBkL...',
+  '..HLbBbLH..',
+  '.HLLbBbLLH.',
+  '..SSbBbSS..',
+  '....bbb....',
+  '....LBL....',
+  '....HBH....',
+  '....SSS....',
+]
+const lateArt = (rows: readonly string[], wing: Ramp, body: Ramp) =>
+  mothSet(rows, {
+    a: wing[4],
+    k: INK,
+    ...wingsOf(wing),
+    B: body[4],
+    b: body[2],
+  })
+export const RAIN_DANCERS = [
+  lateArt(COMET_ROWS, RAMPS.sky, RAMPS.teal),
+  lateArt(COMET_ROWS, RAMPS.teal, RAMPS.sky),
+] as const
+export const STAR_DANCERS = [
+  lateArt(STATIC_ROWS, RAMPS.gold, RAMPS.cream),
+  lateArt(STATIC_ROWS, RAMPS.purple, RAMPS.sky),
+] as const
+export const HAND_DANCERS = [
+  lateArt(PENDULUM_ROWS, RAMPS.gold, RAMPS.earth),
+  lateArt(CHIME_ROWS, RAMPS.rust, RAMPS.gold),
+] as const
+export const PETAL_DANCERS = [
+  lateArt(MOON_ROWS, RAMPS.pink, RAMPS.gold),
+  lateArt(MOON_ROWS, RAMPS.purple, RAMPS.cream),
+] as const
 
 export const KIND_ART: Record<Kind, MothSet> = {
-  static: lateArt(STATIC_ROWS,RAMPS.sky,RAMPS.gold),
-  puffer: lateArt(PUFFER_ROWS,RAMPS.steel,RAMPS.purple),
-  comet: lateArt(COMET_ROWS,RAMPS.teal,RAMPS.gold),
-  mirror: lateArt(MIRROR_ROWS,RAMPS.purple,RAMPS.sky),
-  pendulum: lateArt(PENDULUM_ROWS,RAMPS.gold,RAMPS.earth),
-  chime: lateArt(CHIME_ROWS,RAMPS.rust,RAMPS.gold),
-  moon: lateArt(MOON_ROWS,RAMPS.cream,RAMPS.purple),
-  mimic: lateArt(MIMIC_ROWS,RAMPS.pink,RAMPS.ember),
+  static: lateArt(STATIC_ROWS, RAMPS.sky, RAMPS.gold),
+  puffer: lateArt(PUFFER_ROWS, RAMPS.steel, RAMPS.purple),
+  comet: lateArt(COMET_ROWS, RAMPS.teal, RAMPS.gold),
+  mirror: lateArt(MIRROR_ROWS, RAMPS.purple, RAMPS.sky),
+  pendulum: lateArt(PENDULUM_ROWS, RAMPS.gold, RAMPS.earth),
+  chime: lateArt(CHIME_ROWS, RAMPS.rust, RAMPS.gold),
+  moon: lateArt(MOON_ROWS, RAMPS.cream, RAMPS.purple),
+  mimic: lateArt(MIMIC_ROWS, RAMPS.pink, RAMPS.ember),
   moth: MOTHS,
   luna: LUNAS,
   escort: ESCORTS,

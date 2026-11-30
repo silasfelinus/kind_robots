@@ -255,13 +255,27 @@ export type FormationStage = {
   /** Dives may start before the last group has settled. */
   earlyDives?: boolean
 }
-export type GlowName = 'paper-cranes' | 'falling-leaves' | 'fish-kites' | 'raindrops' | 'starlings' | 'clock-hands' | 'petals'
+export type GlowName =
+  | 'paper-cranes'
+  | 'falling-leaves'
+  | 'fish-kites'
+  | 'raindrops'
+  | 'starlings'
+  | 'clock-hands'
+  | 'petals'
 export type GlowStage = {
   kind: 'glow'
   name: string
   choreography: GlowName
 }
-export type GuardianName = 'grand-lantern-moth' | 'silk-spinner' | 'heron-kite' | 'storm-drummer' | 'aurora-ribbon' | 'clockwork-owl' | 'moonflower-queen'
+export type GuardianName =
+  | 'grand-lantern-moth'
+  | 'silk-spinner'
+  | 'heron-kite'
+  | 'storm-drummer'
+  | 'aurora-ribbon'
+  | 'clockwork-owl'
+  | 'moonflower-queen'
 export type GuardianStage = {
   kind: 'guardian'
   name: string
@@ -269,7 +283,8 @@ export type GuardianStage = {
 }
 export type Stage = FormationStage | GlowStage | GuardianStage
 
-export type SkyName = 'rooftop' | 'orchard' | 'river' | 'storm' | 'aurora' | 'clock' | 'garden'
+export type SkyName =
+  'rooftop' | 'orchard' | 'river' | 'storm' | 'aurora' | 'clock' | 'garden'
 export type Zone = {
   id: string
   /** The Watch of the night this zone fills. */
@@ -674,51 +689,263 @@ export const RIVER_OF_LIGHTS: Zone = {
 
 // Each late zone has four separately scripted formations with the same
 // forty-slot contract. Path orders, groups, tunes and remixes are authored here.
-type LateFormation = { name: string; layout: LayoutName; fill: FillOrder; paths: readonly [PathName,PathName,PathName,PathName]; every: number; tune: number }
-function lateZone(id: string, watch: string, name: string, sky: SkyName, chart: string, moths: [Kind, Kind], glow: GlowName, guardian: GuardianName, bossName: string, scripts: readonly LateFormation[]): Zone {
-  const stages: Stage[] = scripts.map<FormationStage>((script,i) => ({
+type LateFormation = {
+  name: string
+  layout: LayoutName
+  fill: FillOrder
+  paths: readonly [PathName, PathName, PathName, PathName]
+  every: number
+  tune: number
+}
+function lateZone(
+  id: string,
+  watch: string,
+  name: string,
+  sky: SkyName,
+  chart: string,
+  moths: [Kind, Kind],
+  glow: GlowName,
+  guardian: GuardianName,
+  bossName: string,
+  scripts: readonly LateFormation[],
+): Zone {
+  const stages: Stage[] = scripts.map<FormationStage>((script, i) => ({
     kind: 'formation',
     name: script.name,
     layout: script.layout,
     fill: script.fill,
     entrance: [
-      { path: script.paths[0], pair: true, kinds: [Q,E,Q,E,Q,E,Q,E], at: i % 2 === 0 ? 0 : 1 },
-      { path: script.paths[1], pair: true, kinds: mixed(L,moths[0],12,script.every), at: i % 2 === 0 ? 1 : 0, fire: 0.4 },
-      { path: script.paths[2], pair: true, kinds: mixed(M,moths[1],10,script.every), at: 1.8, fire: 0.5 },
-      { path: script.paths[3], pair: true, kinds: mixed(moths[1],M,10,3), at: 2.7, fire: 0.5 },
+      {
+        path: script.paths[0],
+        pair: true,
+        kinds: [Q, E, Q, E, Q, E, Q, E],
+        at: i % 2 === 0 ? 0 : 1,
+      },
+      {
+        path: script.paths[1],
+        pair: true,
+        kinds: mixed(L, moths[0], 12, script.every),
+        at: i % 2 === 0 ? 1 : 0,
+        fire: 0.4,
+      },
+      {
+        path: script.paths[2],
+        pair: true,
+        kinds: mixed(M, moths[1], 10, script.every),
+        at: 1.8,
+        fire: 0.5,
+      },
+      {
+        path: script.paths[3],
+        pair: true,
+        kinds: mixed(moths[1], M, 10, 3),
+        at: 2.7,
+        fire: 0.5,
+      },
     ],
-    dives: i === 0 ? ['sweep','zig'] : i === 1 ? ['loop','swoop'] : ['sweep','loop','zig','swoop'],
-    tune: { diveGap: 132 - script.tune*6, divers: 4 + Math.floor(script.tune/3), diveSpeed: 2.05+script.tune*0.07, dust: 0.02+script.tune*0.002, capture: 0.4 },
+    dives:
+      i === 0
+        ? ['sweep', 'zig']
+        : i === 1
+          ? ['loop', 'swoop']
+          : ['sweep', 'loop', 'zig', 'swoop'],
+    tune: {
+      diveGap: 132 - script.tune * 6,
+      divers: 4 + Math.floor(script.tune / 3),
+      diveSpeed: 2.05 + script.tune * 0.07,
+      dust: 0.02 + script.tune * 0.002,
+      capture: 0.4,
+    },
     earlyDives: i >= 2,
   }))
-  stages.splice(3,0,{ kind:'glow', name: glow.replaceAll('-',' ').toUpperCase(), choreography: glow })
-  stages.push({ kind:'guardian', name:bossName, guardian })
-  return { id,watch,name,sky,chart,newMoths:moths,stages }
+  stages.splice(3, 0, {
+    kind: 'glow',
+    name: glow.replaceAll('-', ' ').toUpperCase(),
+    choreography: glow,
+  })
+  stages.push({ kind: 'guardian', name: bossName, guardian })
+  return { id, watch, name, sky, chart, newMoths: moths, stages }
 }
-export const THUNDERHEAD = lateZone('thunderhead','MIDNIGHT','THUNDERHEAD','storm','LIGHTNING REVEALS MOTHS',['static','puffer'],'raindrops','storm-drummer','THE STORM DRUMMER',[
-  {name:'CLOUD BANK',layout:'classic',fill:'edges',paths:['dropL','vineR','sideL','loopR'],every:3,tune:1},
-  {name:'STATIC FRONT',layout:'eaves',fill:'centre',paths:['loopR','dropL','hookR','vineL'],every:2,tune:2},
-  {name:'ROLLING THUNDER',layout:'arch',fill:'across',paths:['vineL','hookR','loopL','dropR'],every:2,tune:3},
-  {name:'TEMPEST REMIX',layout:'classic',fill:'centre',paths:['hookL','sideR','vineR','loopL'],every:2,tune:4},
-])
-export const AURORA_SEA = lateZone('aurora-sea','MIDNIGHT','AURORA SEA','aurora','CURTAINS BEND BEAMS',['comet','mirror'],'starlings','aurora-ribbon','THE AURORA RIBBON',[
-  {name:'FIRST CURTAIN',layout:'arch',fill:'centre',paths:['loopL','riverR','topL','hookR'],every:3,tune:1},
-  {name:'COMET CROSSING',layout:'classic',fill:'edges',paths:['riverL','hookR','dropL','loopR'],every:2,tune:2},
-  {name:'LOOKING GLASS',layout:'eaves',fill:'across',paths:['topR','vineL','riverR','sideL'],every:2,tune:3},
-  {name:'PRISM REMIX',layout:'arch',fill:'edges',paths:['dropR','riverL','loopR','hookL'],every:2,tune:4},
-])
-export const OLD_CLOCKTOWER = lateZone('old-clocktower','SMALL HOURS','OLD CLOCKTOWER','clock','THE SWARM TURNS',['pendulum','chime'],'clock-hands','clockwork-owl','THE CLOCKWORK OWL',[
-  {name:'FIRST CHIME',layout:'classic',fill:'centre',paths:['loopR','topL','hookL','dropR'],every:3,tune:2},
-  {name:'PENDULUM SWING',layout:'arch',fill:'edges',paths:['hookL','loopR','sideR','vineL'],every:2,tune:3},
-  {name:'GEAR TRAIN',layout:'eaves',fill:'across',paths:['dropL','vineR','loopL','hookR'],every:2,tune:4},
-  {name:'MIDNIGHT CLOCK',layout:'classic',fill:'edges',paths:['sideR','loopL','dropR','vineL'],every:2,tune:5},
-])
-export const MOON_GARDEN = lateZone('moon-garden','SMALL HOURS','MOON GARDEN','garden','FLOWERS SWALLOW BEAMS',['moon','mimic'],'petals','moonflower-queen','THE MOONFLOWER QUEEN',[
-  {name:'NIGHT BLOOM',layout:'arch',fill:'centre',paths:['vineL','topR','loopL','sideR'],every:3,tune:2},
-  {name:'FALSE LANTERNS',layout:'eaves',fill:'edges',paths:['hookR','dropL','vineR','loopL'],every:2,tune:3},
-  {name:'PETAL SHIELDS',layout:'classic',fill:'across',paths:['loopL','vineR','hookL','dropR'],every:2,tune:4},
-  {name:'MOONLIT REMIX',layout:'arch',fill:'edges',paths:['dropR','loopL','vineL','hookR'],every:2,tune:5},
-])
+export const THUNDERHEAD = lateZone(
+  'thunderhead',
+  'MIDNIGHT',
+  'THUNDERHEAD',
+  'storm',
+  'LIGHTNING REVEALS MOTHS',
+  ['static', 'puffer'],
+  'raindrops',
+  'storm-drummer',
+  'THE STORM DRUMMER',
+  [
+    {
+      name: 'CLOUD BANK',
+      layout: 'classic',
+      fill: 'edges',
+      paths: ['dropL', 'vineR', 'sideL', 'loopR'],
+      every: 3,
+      tune: 1,
+    },
+    {
+      name: 'STATIC FRONT',
+      layout: 'eaves',
+      fill: 'centre',
+      paths: ['loopR', 'dropL', 'hookR', 'vineL'],
+      every: 2,
+      tune: 2,
+    },
+    {
+      name: 'ROLLING THUNDER',
+      layout: 'arch',
+      fill: 'across',
+      paths: ['vineL', 'hookR', 'loopL', 'dropR'],
+      every: 2,
+      tune: 3,
+    },
+    {
+      name: 'TEMPEST REMIX',
+      layout: 'classic',
+      fill: 'centre',
+      paths: ['hookL', 'sideR', 'vineR', 'loopL'],
+      every: 2,
+      tune: 4,
+    },
+  ],
+)
+export const AURORA_SEA = lateZone(
+  'aurora-sea',
+  'MIDNIGHT',
+  'AURORA SEA',
+  'aurora',
+  'CURTAINS BEND BEAMS',
+  ['comet', 'mirror'],
+  'starlings',
+  'aurora-ribbon',
+  'THE AURORA RIBBON',
+  [
+    {
+      name: 'FIRST CURTAIN',
+      layout: 'arch',
+      fill: 'centre',
+      paths: ['loopL', 'riverR', 'topL', 'hookR'],
+      every: 3,
+      tune: 1,
+    },
+    {
+      name: 'COMET CROSSING',
+      layout: 'classic',
+      fill: 'edges',
+      paths: ['riverL', 'hookR', 'dropL', 'loopR'],
+      every: 2,
+      tune: 2,
+    },
+    {
+      name: 'LOOKING GLASS',
+      layout: 'eaves',
+      fill: 'across',
+      paths: ['topR', 'vineL', 'riverR', 'sideL'],
+      every: 2,
+      tune: 3,
+    },
+    {
+      name: 'PRISM REMIX',
+      layout: 'arch',
+      fill: 'edges',
+      paths: ['dropR', 'riverL', 'loopR', 'hookL'],
+      every: 2,
+      tune: 4,
+    },
+  ],
+)
+export const OLD_CLOCKTOWER = lateZone(
+  'old-clocktower',
+  'SMALL HOURS',
+  'OLD CLOCKTOWER',
+  'clock',
+  'THE SWARM TURNS',
+  ['pendulum', 'chime'],
+  'clock-hands',
+  'clockwork-owl',
+  'THE CLOCKWORK OWL',
+  [
+    {
+      name: 'FIRST CHIME',
+      layout: 'classic',
+      fill: 'centre',
+      paths: ['loopR', 'topL', 'hookL', 'dropR'],
+      every: 3,
+      tune: 2,
+    },
+    {
+      name: 'PENDULUM SWING',
+      layout: 'arch',
+      fill: 'edges',
+      paths: ['hookL', 'loopR', 'sideR', 'vineL'],
+      every: 2,
+      tune: 3,
+    },
+    {
+      name: 'GEAR TRAIN',
+      layout: 'eaves',
+      fill: 'across',
+      paths: ['dropL', 'vineR', 'loopL', 'hookR'],
+      every: 2,
+      tune: 4,
+    },
+    {
+      name: 'MIDNIGHT CLOCK',
+      layout: 'classic',
+      fill: 'edges',
+      paths: ['sideR', 'loopL', 'dropR', 'vineL'],
+      every: 2,
+      tune: 5,
+    },
+  ],
+)
+export const MOON_GARDEN = lateZone(
+  'moon-garden',
+  'SMALL HOURS',
+  'MOON GARDEN',
+  'garden',
+  'FLOWERS SWALLOW BEAMS',
+  ['moon', 'mimic'],
+  'petals',
+  'moonflower-queen',
+  'THE MOONFLOWER QUEEN',
+  [
+    {
+      name: 'NIGHT BLOOM',
+      layout: 'arch',
+      fill: 'centre',
+      paths: ['vineL', 'topR', 'loopL', 'sideR'],
+      every: 3,
+      tune: 2,
+    },
+    {
+      name: 'FALSE LANTERNS',
+      layout: 'eaves',
+      fill: 'edges',
+      paths: ['hookR', 'dropL', 'vineR', 'loopL'],
+      every: 2,
+      tune: 3,
+    },
+    {
+      name: 'PETAL SHIELDS',
+      layout: 'classic',
+      fill: 'across',
+      paths: ['loopL', 'vineR', 'hookL', 'dropR'],
+      every: 2,
+      tune: 4,
+    },
+    {
+      name: 'MOONLIT REMIX',
+      layout: 'arch',
+      fill: 'edges',
+      paths: ['dropR', 'loopL', 'vineL', 'hookR'],
+      every: 2,
+      tune: 5,
+    },
+  ],
+)
 
 /**
  * The Watches of the night in order; a Watch with two zones is a fork chosen on the Sky Chart.
@@ -890,26 +1117,56 @@ export function serpent(fromLeft: boolean, y0: number): Pt[] {
 
 // Four late Glow choreographies: each group of eight takes its own lane or arm.
 export function rainPath(lane: number): Pt[] {
-  const x = 32 + lane*40
-  return [{x,y:-18},{x,y:175},{x:x+18,y:212},{x:x+34,y:175},{x:x+24,y:82},{x:x+15,y:-20}]
+  const x = 32 + lane * 40
+  return [
+    { x, y: -18 },
+    { x, y: 175 },
+    { x: x + 18, y: 212 },
+    { x: x + 34, y: 175 },
+    { x: x + 24, y: 82 },
+    { x: x + 15, y: -20 },
+  ]
 }
 export function starlingPath(i: number): Pt[] {
   const side = i % 2 ? -1 : 1
-  return [{x:W/2,y:-20},...Array.from({length:12},(_,j)=>({x:W/2+side*(18+j*7)+Math.sin(j*0.9)*12,y:45+j*13})),{x:side>0?W+20:-20,y:160}]
+  return [
+    { x: W / 2, y: -20 },
+    ...Array.from({ length: 12 }, (_, j) => ({
+      x: W / 2 + side * (18 + j * 7) + Math.sin(j * 0.9) * 12,
+      y: 45 + j * 13,
+    })),
+    { x: side > 0 ? W + 20 : -20, y: 160 },
+  ]
 }
 export function handPath(i: number): Pt[] {
-  const angle = i*Math.PI/5
-  return [{x:W/2,y:-20},...Array.from({length:17},(_,j)=>({x:W/2+Math.cos(angle+j*0.22)*88,y:126+Math.sin(angle+j*0.22)*88})),{x:W/2,y:-24}]
+  const angle = (i * Math.PI) / 5
+  return [
+    { x: W / 2, y: -20 },
+    ...Array.from({ length: 17 }, (_, j) => ({
+      x: W / 2 + Math.cos(angle + j * 0.22) * 88,
+      y: 126 + Math.sin(angle + j * 0.22) * 88,
+    })),
+    { x: W / 2, y: -24 },
+  ]
 }
 export function petalPath(i: number): Pt[] {
-  const angle=i*Math.PI*2/5
-  return [{x:W/2,y:-20},...Array.from({length:17},(_,j)=>{
-    const a=angle+j*Math.PI/16
-    const r=25+Math.sin(j*Math.PI/16)*72
-    return {x:W/2+Math.cos(a)*r,y:130+Math.sin(a)*r}
-  }),{x:W/2,y:-24}]
+  const angle = (i * Math.PI * 2) / 5
+  return [
+    { x: W / 2, y: -20 },
+    ...Array.from({ length: 17 }, (_, j) => {
+      const a = angle + (j * Math.PI) / 16
+      const r = 25 + Math.sin((j * Math.PI) / 16) * 72
+      return { x: W / 2 + Math.cos(a) * r, y: 130 + Math.sin(a) * r }
+    }),
+    { x: W / 2, y: -24 },
+  ]
 }
-const lateGlow=(path:(i:number)=>Pt[]):GlowGroup[]=>Array.from({length:5},(_,i)=>({path:path(i),count:8,at:i*0.85}))
+const lateGlow = (path: (i: number) => Pt[]): GlowGroup[] =>
+  Array.from({ length: 5 }, (_, i) => ({
+    path: path(i),
+    count: 8,
+    at: i * 0.85,
+  }))
 
 /** Every Glow Stage flies forty in five groups of eight. */
 export const GLOW_CHOREOGRAPHIES: Record<GlowName, GlowGroup[]> = {
@@ -941,7 +1198,10 @@ export const GLOW_CHOREOGRAPHIES: Record<GlowName, GlowGroup[]> = {
 }
 
 /** Which art each choreography's dancers wear. */
-export const GLOW_ART: Record<GlowName, 'crane' | 'leaf' | 'fish' | 'rain' | 'star' | 'hand' | 'petal'> = {
+export const GLOW_ART: Record<
+  GlowName,
+  'crane' | 'leaf' | 'fish' | 'rain' | 'star' | 'hand' | 'petal'
+> = {
   'paper-cranes': 'crane',
   'falling-leaves': 'leaf',
   'fish-kites': 'fish',

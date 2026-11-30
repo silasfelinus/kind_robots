@@ -65,10 +65,10 @@ const BANDS: Record<SkyName, string[]> = {
   rooftop: NIGHT_BANDS,
   orchard: ORCHARD_BANDS,
   river: RIVER_BANDS,
-  storm: ['#101426','#202942','#41415a','#433851','#262d48'],
+  storm: ['#101426', '#202942', '#41415a', '#433851', '#262d48'],
   aurora: AURORA_BANDS,
-  clock: ['#101020','#252037','#4a303c','#64412f','#302536'],
-  garden: ['#101829','#242043','#392653','#283b46','#304634'],
+  clock: ['#101020', '#252037', '#4a303c', '#64412f', '#302536'],
+  garden: ['#101829', '#242043', '#392653', '#283b46', '#304634'],
 }
 const HAZE: Record<SkyName, string> = {
   rooftop: RAMPS.rust[2],
@@ -436,9 +436,9 @@ export function skyPreview(
     }
   } else {
     g.save()
-    g.translate(x,y)
-    g.scale(w/W,h/H)
-    lateSky(g,sky,tick)
+    g.translate(x, y)
+    g.scale(w / W, h / H)
+    lateSky(g, sky, tick)
     g.restore()
   }
 }
@@ -514,36 +514,74 @@ export function renderSkyFront(
       g.fillStyle = rgba(RAMPS.water[4], 0.35)
       g.fillRect(x, y, 4 + (i % 3) * 2, 1)
     }
-  } else lateSky(g,sky,tick)
+  } else lateSky(g, sky, tick)
 }
 
 // Moving scenic layers use deterministic positions, not gameplay RNG.
-function lateSky(g:CanvasRenderingContext2D,sky:SkyName,tick:number) {
+function lateSky(g: CanvasRenderingContext2D, sky: SkyName, tick: number) {
   if (sky === 'storm') {
-    for(let i=0;i<8;i++) {
-      const x=((i*47+tick*0.18)%(W+70))-35
-      const y=45+(i*29)%130
-      g.fillStyle=rgba('#74819d',0.14)
-      g.fillRect(x,y,64,9); g.fillRect(x+9,y-5,42,5)
+    for (let i = 0; i < 8; i++) {
+      const x = ((i * 47 + tick * 0.18) % (W + 70)) - 35
+      const y = 45 + ((i * 29) % 130)
+      g.fillStyle = rgba('#74819d', 0.14)
+      g.fillRect(x, y, 64, 9)
+      g.fillRect(x + 9, y - 5, 42, 5)
     }
-    if(tick%180<24) {
-      g.fillStyle=rgba('#dbeafe',0.2);g.fillRect(0,0,W,H)
-      g.strokeStyle='#c4d9ff';g.lineWidth=2;g.beginPath();g.moveTo(170,0);g.lineTo(152,28);g.lineTo(172,28);g.lineTo(146,65);g.stroke()
+    if (tick % 180 < 24) {
+      g.fillStyle = rgba('#dbeafe', 0.2)
+      g.fillRect(0, 0, W, H)
+      g.strokeStyle = '#c4d9ff'
+      g.lineWidth = 2
+      g.beginPath()
+      g.moveTo(170, 0)
+      g.lineTo(152, 28)
+      g.lineTo(172, 28)
+      g.lineTo(146, 65)
+      g.stroke()
     }
-  } else if(sky==='aurora') {
-    for(let j=0;j<3;j++) for(let x=0;x<W;x+=4) {
-      const y=66+j*47+Math.sin(x/29+tick/100+j)*12
-      g.fillStyle=rgba(j%2?RAMPS.purple[3]:RAMPS.teal[3],0.16)
-      g.fillRect(x,y,4,18)
+  } else if (sky === 'aurora') {
+    for (let j = 0; j < 3; j++)
+      for (let x = 0; x < W; x += 4) {
+        const y = 66 + j * 47 + Math.sin(x / 29 + tick / 100 + j) * 12
+        g.fillStyle = rgba(j % 2 ? RAMPS.purple[3] : RAMPS.teal[3], 0.16)
+        g.fillRect(x, y, 4, 18)
+      }
+  } else if (sky === 'clock') {
+    g.fillStyle = '#241d35'
+    g.fillRect(0, H - 22, W, 22)
+    g.strokeStyle = rgba(RAMPS.gold[3], 0.26)
+    g.lineWidth = 2
+    g.beginPath()
+    g.arc(W / 2, 106, 83, 0, Math.PI * 2)
+    g.stroke()
+    for (let i = 0; i < 12; i++) {
+      const a = (i * Math.PI) / 6
+      g.fillStyle = RAMPS.gold[2]
+      g.fillRect(W / 2 + Math.cos(a) * 82 - 2, 106 + Math.sin(a) * 82 - 2, 4, 4)
     }
-  } else if(sky==='clock') {
-    g.fillStyle='#241d35';g.fillRect(0,H-22,W,22)
-    g.strokeStyle=rgba(RAMPS.gold[3],0.26);g.lineWidth=2
-    g.beginPath();g.arc(W/2,106,83,0,Math.PI*2);g.stroke()
-    for(let i=0;i<12;i++) {const a=i*Math.PI/6;g.fillStyle=RAMPS.gold[2];g.fillRect(W/2+Math.cos(a)*82-2,106+Math.sin(a)*82-2,4,4)}
-    for(let i=0;i<2;i++) {const a=tick/(i?170:400);g.beginPath();g.moveTo(W/2,106);g.lineTo(W/2+Math.cos(a)*(i?65:45),106+Math.sin(a)*(i?65:45));g.stroke()}
-  } else if(sky==='garden') {
-    g.fillStyle='#183626';g.fillRect(0,H-18,W,18)
-    for(let i=0;i<8;i++) {const x=10+i*30;const y=H-20-((i*7)%12);g.fillStyle=RAMPS.leaf[2];g.fillRect(x,y,2,H-y);glow(g,x,y,12,RAMPS.pink[2],0.24);g.fillStyle=RAMPS.pink[3];g.fillRect(x-4,y-3,9,5);g.fillStyle=RAMPS.gold[3];g.fillRect(x-1,y-3,3,3)}
+    for (let i = 0; i < 2; i++) {
+      const a = tick / (i ? 170 : 400)
+      g.beginPath()
+      g.moveTo(W / 2, 106)
+      g.lineTo(
+        W / 2 + Math.cos(a) * (i ? 65 : 45),
+        106 + Math.sin(a) * (i ? 65 : 45),
+      )
+      g.stroke()
+    }
+  } else if (sky === 'garden') {
+    g.fillStyle = '#183626'
+    g.fillRect(0, H - 18, W, 18)
+    for (let i = 0; i < 8; i++) {
+      const x = 10 + i * 30
+      const y = H - 20 - ((i * 7) % 12)
+      g.fillStyle = RAMPS.leaf[2]
+      g.fillRect(x, y, 2, H - y)
+      glow(g, x, y, 12, RAMPS.pink[2], 0.24)
+      g.fillStyle = RAMPS.pink[3]
+      g.fillRect(x - 4, y - 3, 9, 5)
+      g.fillStyle = RAMPS.gold[3]
+      g.fillRect(x - 1, y - 3, 3, 3)
+    }
   }
 }

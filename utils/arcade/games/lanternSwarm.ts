@@ -100,8 +100,23 @@ import {
 } from '../lanternSwarm/flock'
 import { grandLanternMoth } from '../lanternSwarm/guardian'
 import { heronKite } from '../lanternSwarm/heron'
-import { stormDrummer, auroraRibbon, clockworkOwl, moonflowerQueen } from '../lanternSwarm/lateGuardians'
-import { lightning, cloudAt, inCloud, curtainBend, curtainY, clockSlot, flowersOpen, flowerBlocks, moonflowers } from '../lanternSwarm/lateMechanics'
+import {
+  stormDrummer,
+  auroraRibbon,
+  clockworkOwl,
+  moonflowerQueen,
+} from '../lanternSwarm/lateGuardians'
+import {
+  lightning,
+  cloudAt,
+  inCloud,
+  curtainBend,
+  curtainY,
+  clockSlot,
+  flowersOpen,
+  flowerBlocks,
+  moonflowers,
+} from '../lanternSwarm/lateMechanics'
 import {
   escortBonus,
   newTally,
@@ -304,17 +319,20 @@ const POINTS: Record<Kind, [number, number]> = {
   skimmer: [100, 300],
   duster: [100, 250],
   moonlet: [100, 150],
-  static: [100,220],
-  puffer: [90,200],
-  comet: [120,260],
-  mirror: [100,240],
-  pendulum: [120,260],
-  chime: [110,250],
-  moon: [150,300],
-  mimic: [100,240],
+  static: [100, 220],
+  puffer: [90, 200],
+  comet: [120, 260],
+  mirror: [100, 240],
+  pendulum: [120, 260],
+  chime: [110, 250],
+  moon: [150, 300],
+  mimic: [100, 240],
 }
 
-const CRANE_SETS: Record<'crane' | 'leaf' | 'fish' | 'rain' | 'star' | 'hand' | 'petal', readonly MothSet[]> = {
+const CRANE_SETS: Record<
+  'crane' | 'leaf' | 'fish' | 'rain' | 'star' | 'hand' | 'petal',
+  readonly MothSet[]
+> = {
   crane: CRANES,
   leaf: LEAVES,
   fish: FISH,
@@ -593,7 +611,8 @@ class LanternSwarm implements ArcadeGameInstance {
   }
 
   private slotPos(m: Moth): Pt {
-    if (this.place.zone.sky === 'clock') return clockSlot(m.col,m.row,this.stageTick)
+    if (this.place.zone.sky === 'clock')
+      return clockSlot(m.col, m.row, this.stageTick)
     const sway = Math.sin(this.tick / 70) * 12
     return {
       x: W / 2 + (m.col - 4.5) * SLOT_X + sway,
@@ -627,7 +646,7 @@ class LanternSwarm implements ArcadeGameInstance {
       return
     }
     this.stageTick++
-    this.clouds = this.clouds.filter(c=>c.until>this.stageTick)
+    this.clouds = this.clouds.filter((c) => c.until > this.stageTick)
     this.updateShip(controls)
     this.updateFlock()
     if (this.guardian) this.updateGuardianStage(this.guardian)
@@ -806,7 +825,9 @@ class LanternSwarm implements ArcadeGameInstance {
     const h = this.homecoming
     if (!h) return
     h.y -= HOMECOMING.speed
-    this.clouds = this.clouds.filter(c=>Math.abs(c.x-h.x)>60||Math.abs(c.y-h.y)>24)
+    this.clouds = this.clouds.filter(
+      (c) => Math.abs(c.x - h.x) > 60 || Math.abs(c.y - h.y) > 24,
+    )
     for (const m of this.moths) {
       if (m.gone || m.mode === 'wait') continue
       if (Math.abs(m.x - h.x) >= HOMECOMING.half || Math.abs(m.y - h.y) >= 8)
@@ -893,9 +914,16 @@ class LanternSwarm implements ArcadeGameInstance {
         }
         case 'form': {
           const slot = this.slotPos(m)
-          m.x = m.kind === 'mirror' ? Math.max(8,Math.min(W-8,W-this.x+(m.col-4.5)*4)) : slot.x
-          m.y = m.kind === 'pendulum' ? slot.y+20+Math.cos(this.stageTick/30+m.col)*12 : slot.y
-          if (m.kind === 'pendulum') m.x += Math.sin(this.stageTick/30+m.col)*24
+          m.x =
+            m.kind === 'mirror'
+              ? Math.max(8, Math.min(W - 8, W - this.x + (m.col - 4.5) * 4))
+              : slot.x
+          m.y =
+            m.kind === 'pendulum'
+              ? slot.y + 20 + Math.cos(this.stageTick / 30 + m.col) * 12
+              : slot.y
+          if (m.kind === 'pendulum')
+            m.x += Math.sin(this.stageTick / 30 + m.col) * 24
           if (this.frenzy) this.launchDive(m)
           break
         }
@@ -920,9 +948,19 @@ class LanternSwarm implements ArcadeGameInstance {
       }
     }
     if (!stage) return
-    if (live.some(m=>m.kind==='chime'&&m.mode==='form')) {
-      if (this.stageTick%360===320) { this.sound.play('warn');this.floaters.push({x:W/2,y:130,text:'CHIME INCOMING!',life:40}) }
-      if (this.stageTick%360===0) for(const m of live.filter(m=>m.mode==='form')) this.launchDive(m)
+    if (live.some((m) => m.kind === 'chime' && m.mode === 'form')) {
+      if (this.stageTick % 360 === 320) {
+        this.sound.play('warn')
+        this.floaters.push({
+          x: W / 2,
+          y: 130,
+          text: 'CHIME INCOMING!',
+          life: 40,
+        })
+      }
+      if (this.stageTick % 360 === 0)
+        for (const m of live.filter((m) => m.mode === 'form'))
+          this.launchDive(m)
     }
     // Launch a new dive now and then (on some stages, even mid-entrance).
     const early = !!stage.earlyDives && this.stageTick > 30 + 2 * GROUP_GAP
@@ -1019,10 +1057,19 @@ class LanternSwarm implements ArcadeGameInstance {
       this.sound.play('warn')
       return
     }
-    if (m.kind==='comet') {
-      const x=Math.max(14,Math.min(W-14,this.x+side*35))
-      m.mode='dive';m.path=[{x:side<0?-16:W+16,y:SHIP_Y+18},{x,y:SHIP_Y+20},{x,y:SHIP_Y-30},{x:W/2,y:100}];m.track=[];m.returns=true
-      this.sound.play('warn');return
+    if (m.kind === 'comet') {
+      const x = Math.max(14, Math.min(W - 14, this.x + side * 35))
+      m.mode = 'dive'
+      m.path = [
+        { x: side < 0 ? -16 : W + 16, y: SHIP_Y + 18 },
+        { x, y: SHIP_Y + 20 },
+        { x, y: SHIP_Y - 30 },
+        { x: W / 2, y: 100 },
+      ]
+      m.track = []
+      m.returns = true
+      this.sound.play('warn')
+      return
     }
     const plan = planDive(stage.dives, {
       x: m.x,
@@ -1108,9 +1155,23 @@ class LanternSwarm implements ArcadeGameInstance {
     }
     const done = this.followPath(m, 0.11)
     this.maybeDust(m)
-    if (!m.trick && m.y>100 && m.y<SHIP_Y-65) {
-      if(m.kind==='static'){m.trick=true;this.dust.push({x:m.x,y:m.y,vx:0,ember:true,spark:this.stageTick});this.sound.play('warn')}
-      if(m.kind==='puffer'){m.trick=true;this.clouds.push({x:m.x,y:m.y,until:this.stageTick+240});this.sound.play('warn')}
+    if (!m.trick && m.y > 100 && m.y < SHIP_Y - 65) {
+      if (m.kind === 'static') {
+        m.trick = true
+        this.dust.push({
+          x: m.x,
+          y: m.y,
+          vx: 0,
+          ember: true,
+          spark: this.stageTick,
+        })
+        this.sound.play('warn')
+      }
+      if (m.kind === 'puffer') {
+        m.trick = true
+        this.clouds.push({ x: m.x, y: m.y, until: this.stageTick + 240 })
+        this.sound.play('warn')
+      }
     }
     if (m.holding) {
       const c = this.captivePos(m)
@@ -1305,8 +1366,18 @@ class LanternSwarm implements ArcadeGameInstance {
   /** Can a beam strike this moth now? (A dark sparker or an offstage skimmer cannot be hit.) */
   private hittable(m: Moth, owner?: Shot['owner']): boolean {
     if (m.gone || m.mode === 'wait') return false
-    if (!this.glow && this.place.zone.sky==='storm' && !lightning(this.stageTick) && (inCloud(m.x,m.y,this.stageTick)||this.clouds.some(c=>Math.abs(c.x-m.x)<48&&Math.abs(c.y-m.y)<22))) return false
-    if (m.kind==='moon' && m.mode==='form' && owner!=='angled') return false
+    if (
+      !this.glow &&
+      this.place.zone.sky === 'storm' &&
+      !lightning(this.stageTick) &&
+      (inCloud(m.x, m.y, this.stageTick) ||
+        this.clouds.some(
+          (c) => Math.abs(c.x - m.x) < 48 && Math.abs(c.y - m.y) < 22,
+        ))
+    )
+      return false
+    if (m.kind === 'moon' && m.mode === 'form' && owner !== 'angled')
+      return false
     if (m.kind === 'sparker' && !this.sparkLit()) return false
     if (m.mode === 'skim' && m.timer !== 0) return false
     return true
@@ -1345,7 +1416,15 @@ class LanternSwarm implements ArcadeGameInstance {
         if (this.alive) this.dust.push({ x, y, vx, ember: false })
       },
       caught: (x) => this.guardianCaught(gd, x),
-      takeFlock: () => { this.guardianFlock=this.flock.map(f=>f.kind); this.flock=[]; this.banner={text:'FLOCK CAPTURED!',sub:'BEAM THE PETALS',ticks:100} },
+      takeFlock: () => {
+        this.guardianFlock = this.flock.map((f) => f.kind)
+        this.flock = []
+        this.banner = {
+          text: 'FLOCK CAPTURED!',
+          sub: 'BEAM THE PETALS',
+          ticks: 100,
+        }
+      },
       crash: (x) => this.loseShip(x),
       sound: (name) => this.sound.play(name),
       spawn: (_kind, x, y, brood) =>
@@ -1389,10 +1468,27 @@ class LanternSwarm implements ArcadeGameInstance {
       this.sound.play('blip')
       return
     }
-    if(hit.friend && this.flock.length<FLOCK_MAX) { this.flock.push({kind:hit.friend,beam:friendBeam(hit.friend,1)??'straight',x:hit.x,y:hit.y}); this.tally.friends++ }
-    if(hit.freeFlock||hit.calmed) {
-      const freed=hit.calmed?this.guardianFlock.splice(0):this.guardianFlock.splice(0,1)
-      for(const kind of freed)if(this.flock.length<FLOCK_MAX)this.flock.push({kind,beam:friendBeam(kind,1)??'straight',x:hit.x,y:hit.y})
+    if (hit.friend && this.flock.length < FLOCK_MAX) {
+      this.flock.push({
+        kind: hit.friend,
+        beam: friendBeam(hit.friend, 1) ?? 'straight',
+        x: hit.x,
+        y: hit.y,
+      })
+      this.tally.friends++
+    }
+    if (hit.freeFlock || hit.calmed) {
+      const freed = hit.calmed
+        ? this.guardianFlock.splice(0)
+        : this.guardianFlock.splice(0, 1)
+      for (const kind of freed)
+        if (this.flock.length < FLOCK_MAX)
+          this.flock.push({
+            kind,
+            beam: friendBeam(kind, 1) ?? 'straight',
+            x: hit.x,
+            y: hit.y,
+          })
     }
     if (hit.points > 0) this.addScore(hit.points, hit.x, hit.y - 8)
     if (hit.kind === 'ring') this.sparkle(hit.x, hit.y, 'escort')
@@ -1433,10 +1529,21 @@ class LanternSwarm implements ArcadeGameInstance {
     const lantern = beamFor(this.charm?.kind ?? null)
     for (const b of this.beams) {
       if (b.owner === 'lantern' && this.charm?.kind === 'kite') this.curve(b)
-      if(!this.glow&&this.place.zone.sky==='aurora')b.vx=Math.max(-2,Math.min(2,b.vx+curtainBend(b.x,b.y,this.stageTick)))
+      if (!this.glow && this.place.zone.sky === 'aurora')
+        b.vx = Math.max(
+          -2,
+          Math.min(2, b.vx + curtainBend(b.x, b.y, this.stageTick)),
+        )
       b.x += b.vx
       b.y += b.vy
-      if(!this.glow&&this.place.zone.sky==='garden'&&flowerBlocks(b.x,b.y,this.stageTick)){b.y=-99;continue}
+      if (
+        !this.glow &&
+        this.place.zone.sky === 'garden' &&
+        flowerBlocks(b.x, b.y, this.stageTick)
+      ) {
+        b.y = -99
+        continue
+      }
       const ours = b.owner === 'lantern'
       if (this.guardian) {
         const hit = this.guardian.hit(b.x, b.y)
@@ -1450,7 +1557,7 @@ class LanternSwarm implements ArcadeGameInstance {
       const half = ours ? lantern.half : b.owner === 'pierce' ? 9 : 6
       const hit = this.moths.find(
         (m) =>
-          this.hittable(m,b.owner) &&
+          this.hittable(m, b.owner) &&
           !b.pierced.includes(m) &&
           Math.abs(m.x - b.x) < half &&
           Math.abs(m.y - b.y) < 7,
@@ -1463,8 +1570,22 @@ class LanternSwarm implements ArcadeGameInstance {
         this.hitMoth(hit)
         continue
       }
-      const thread = this.moths.find(m=>!m.gone&&m.kind==='pendulum'&&m.mode==='form'&&Math.abs(m.x-b.x)<4&&b.y>m.y-24&&b.y<m.y-7)
-      if(thread){ b.y=-99; if(ours)this.countHit(); this.addScore(300,thread.x,thread.y-18); this.hitMoth(thread);continue }
+      const thread = this.moths.find(
+        (m) =>
+          !m.gone &&
+          m.kind === 'pendulum' &&
+          m.mode === 'form' &&
+          Math.abs(m.x - b.x) < 4 &&
+          b.y > m.y - 24 &&
+          b.y < m.y - 7,
+      )
+      if (thread) {
+        b.y = -99
+        if (ours) this.countHit()
+        this.addScore(300, thread.x, thread.y - 18)
+        this.hitMoth(thread)
+        continue
+      }
       const captive = this.moths.find((m) => {
         if (m.gone || !m.holding) return false
         const c = this.captivePos(m)
@@ -1482,7 +1603,10 @@ class LanternSwarm implements ArcadeGameInstance {
     const candles = this.candles()
     for (const d of this.dust) {
       d.y += DUST_SPEED
-      d.x += d.spark===undefined?d.vx:Math.sin((this.stageTick-d.spark)/5)*1.7
+      d.x +=
+        d.spark === undefined
+          ? d.vx
+          : Math.sin((this.stageTick - d.spark) / 5) * 1.7
       if (
         candles.some(
           (cx) => Math.abs(cx - d.x) < 5 && Math.abs(CANDLE_Y - d.y) < 5,
@@ -1559,7 +1683,9 @@ class LanternSwarm implements ArcadeGameInstance {
       return
     }
     m.gone = true
-    if(m.kind==='mimic'&&!crash) for(const vx of [-1.2,-0.6,0,0.6,1.2])this.dust.push({x:m.x,y:m.y+5,vx,ember:true})
+    if (m.kind === 'mimic' && !crash)
+      for (const vx of [-1.2, -0.6, 0, 0.6, 1.2])
+        this.dust.push({ x: m.x, y: m.y + 5, vx, ember: true })
     const diving = m.mode !== 'form' && m.mode !== 'home'
     const points = this.glow ? GLOW_POINTS : POINTS[m.kind][diving ? 1 : 0]
     if (!crash) this.addScore(points, m.x, m.y - 8)
@@ -2005,14 +2131,42 @@ class LanternSwarm implements ArcadeGameInstance {
   }
 
   /** The nearest stars streak past (the game's own, on its seeded layout). */
-  private renderLateHazards(g:CanvasRenderingContext2D) {
-    const sky=this.place.zone.sky
-    if(sky==='storm'){
-      const clouds=[cloudAt(this.stageTick),...this.clouds]
-      for(const c of clouds){g.fillStyle=rgba('#8794b4',lightning(this.stageTick)?0.13:0.46);g.fillRect(c.x-50,c.y-19,100,38);g.fillRect(c.x-36,c.y-26,72,7)}
-      if(lightning(this.stageTick)){g.fillStyle=rgba('#e0f2fe',0.12);g.fillRect(0,HUD_H,W,H-HUD_H)}
-    }else if(sky==='aurora')for(let x=0;x<W;x+=4){const y=curtainY(x,this.stageTick);g.fillStyle=rgba(RAMPS.teal[3],0.32);g.fillRect(x,y-11,4,22)}
-    else if(sky==='garden')for(const p of moonflowers(this.stageTick)){glow(g,p.x,p.y,18,RAMPS.pink[3],0.35);for(let i=0;i<6;i++){const a=i*Math.PI/3;const radius=flowersOpen(this.stageTick)?8:3;g.fillStyle=RAMPS.pink[3];g.fillRect(p.x+Math.cos(a)*radius-3,p.y+Math.sin(a)*radius-3,6,6)}g.fillStyle=RAMPS.gold[4];g.fillRect(p.x-3,p.y-3,6,6)}
+  private renderLateHazards(g: CanvasRenderingContext2D) {
+    const sky = this.place.zone.sky
+    if (sky === 'storm') {
+      const clouds = [cloudAt(this.stageTick), ...this.clouds]
+      for (const c of clouds) {
+        g.fillStyle = rgba('#8794b4', lightning(this.stageTick) ? 0.13 : 0.46)
+        g.fillRect(c.x - 50, c.y - 19, 100, 38)
+        g.fillRect(c.x - 36, c.y - 26, 72, 7)
+      }
+      if (lightning(this.stageTick)) {
+        g.fillStyle = rgba('#e0f2fe', 0.12)
+        g.fillRect(0, HUD_H, W, H - HUD_H)
+      }
+    } else if (sky === 'aurora')
+      for (let x = 0; x < W; x += 4) {
+        const y = curtainY(x, this.stageTick)
+        g.fillStyle = rgba(RAMPS.teal[3], 0.32)
+        g.fillRect(x, y - 11, 4, 22)
+      }
+    else if (sky === 'garden')
+      for (const p of moonflowers(this.stageTick)) {
+        glow(g, p.x, p.y, 18, RAMPS.pink[3], 0.35)
+        for (let i = 0; i < 6; i++) {
+          const a = (i * Math.PI) / 3
+          const radius = flowersOpen(this.stageTick) ? 8 : 3
+          g.fillStyle = RAMPS.pink[3]
+          g.fillRect(
+            p.x + Math.cos(a) * radius - 3,
+            p.y + Math.sin(a) * radius - 3,
+            6,
+            6,
+          )
+        }
+        g.fillStyle = RAMPS.gold[4]
+        g.fillRect(p.x - 3, p.y - 3, 6, 6)
+      }
   }
 
   private renderNearStars(g: CanvasRenderingContext2D) {
@@ -2169,12 +2323,28 @@ class LanternSwarm implements ArcadeGameInstance {
 
   private renderMoth(g: CanvasRenderingContext2D, m: Moth) {
     const flap = Math.floor((this.tick + m.col * 7) / 8) % 2
-    const hidden=!this.glow&&this.place.zone.sky==='storm'&&!lightning(this.stageTick)&&(inCloud(m.x,m.y,this.stageTick)||this.clouds.some(c=>Math.abs(c.x-m.x)<48&&Math.abs(c.y-m.y)<22))
-    if(hidden){glow(g,m.x,m.y,8,RAMPS.sky[2],0.2);return}
-    if(m.kind==='pendulum'&&m.mode==='form'){g.fillStyle=RAMPS.gold[2];g.fillRect(m.x,m.y-24,1,24)}
-    if(m.kind==='moon'&&m.mode==='form')glow(g,m.x,m.y,13,RAMPS.cream[4],0.4)
-    if(m.kind==='mimic'&&Math.floor(this.tick/6)%2)drawLantern(g,m.x,m.y+10,true,this.tick)
-    if(m.kind==='comet'&&m.mode==='dive'&&m.y>SHIP_Y)glow(g,m.x,SHIP_Y+12,13,RAMPS.teal[3],0.65)
+    const hidden =
+      !this.glow &&
+      this.place.zone.sky === 'storm' &&
+      !lightning(this.stageTick) &&
+      (inCloud(m.x, m.y, this.stageTick) ||
+        this.clouds.some(
+          (c) => Math.abs(c.x - m.x) < 48 && Math.abs(c.y - m.y) < 22,
+        ))
+    if (hidden) {
+      glow(g, m.x, m.y, 8, RAMPS.sky[2], 0.2)
+      return
+    }
+    if (m.kind === 'pendulum' && m.mode === 'form') {
+      g.fillStyle = RAMPS.gold[2]
+      g.fillRect(m.x, m.y - 24, 1, 24)
+    }
+    if (m.kind === 'moon' && m.mode === 'form')
+      glow(g, m.x, m.y, 13, RAMPS.cream[4], 0.4)
+    if (m.kind === 'mimic' && Math.floor(this.tick / 6) % 2)
+      drawLantern(g, m.x, m.y + 10, true, this.tick)
+    if (m.kind === 'comet' && m.mode === 'dive' && m.y > SHIP_Y)
+      glow(g, m.x, SHIP_Y + 12, 13, RAMPS.teal[3], 0.65)
     const stage = this.place.stage
     if (m.mode === 'wrap') {
       const shimmer = Math.floor(m.timer / 3) % 2

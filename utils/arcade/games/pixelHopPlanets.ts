@@ -1224,11 +1224,11 @@ export function readHopSave(raw: unknown): HopSave | null {
   if (s.planet === 6 && brushes.length !== 6) return null
   const medals: Record<string, number> = {}
   if (s.medals && typeof s.medals === 'object') for (const [id, bits] of Object.entries(s.medals)) {
-    if (/^(0|[1-9]\\d*)$/.test(id) && Number(id) < STAGES.length && whole(bits, 1, 7)) medals[id] = bits as number
+    if (/^(0|[1-9][0-9]*)$/.test(id) && Number(id) < STAGES.length && whole(bits, 1, 7)) medals[id] = bits as number
   }
   const puzzleBest: Record<string, number> = {}
   if (s.puzzleBest && typeof s.puzzleBest === 'object') for (const [id, hops] of Object.entries(s.puzzleBest)) {
-    if (/^puzzle-([1-9]|[12]\\d|30)$/.test(id) && whole(hops, 1, 100000)) puzzleBest[id] = hops as number
+    if (/^puzzle-([1-9]|[12][0-9]|30)$/.test(id) && whole(hops, 1, 100000)) puzzleBest[id] = hops as number
   }
   return {
     v: 1,

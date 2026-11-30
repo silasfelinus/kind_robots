@@ -101,7 +101,17 @@ export function warSpawn(board: HopBoard, seat: number) {
     sorted[sorted.length - 1]!,
     [...sorted].sort((a, b) => (a.c - a.r / 2) - (b.c - b.r / 2))[0]!,
   ]
-  return extrema[seat % 4]!
+  const selected: typeof sorted = []
+  for (const candidate of extrema) {
+    if (!selected.includes(candidate)) selected.push(candidate)
+  }
+  while (selected.length < 4) {
+    const remaining = sorted.filter((cell) => !selected.includes(cell))
+    const separation = (cell: (typeof sorted)[number]) => Math.min(...selected.map((other) => Math.abs(cell.r - other.r) + Math.abs(cell.c - other.c)))
+    remaining.sort((a, b) => separation(b) - separation(a))
+    selected.push(remaining[0]!)
+  }
+  return selected[seat % 4]!
 }
 
 export function warCounts(owners: ReadonlyMap<string, number>, seats: number): number[] {

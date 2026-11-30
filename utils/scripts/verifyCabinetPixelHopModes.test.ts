@@ -95,7 +95,7 @@ for(const board of [0,1]) {
   assert.equal(game.peers.length,3)
   assert.equal(game.scoreBoard,null)
   assert.ok(boardConnected(game.board))
-  assert.ok(warSpawn(game.board,3))
+  assert.equal(new Set(Array.from({ length: 4 }, (_, seat) => { const cell = warSpawn(game.board, seat); return cellKey(cell.r,cell.c) })).size, 4)
   for(let i=0;i<4;i++) {
     const h=i===0?game.me:game.peers[i-1]!.me
     landAt(h,game.board.cells[i]!)

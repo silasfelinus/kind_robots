@@ -954,7 +954,8 @@ class PixelHop implements ArcadeGameInstance {
       this.gallery = { ...stored.gallery }
       this.medals = { ...stored.medals }
       this.puzzleBest = { ...stored.puzzleBest }
-      this.reachedPlanet = Math.max(stored.planet, stored.reachedPlanet ?? 0, stored.completedTour ? 5 : 0)
+      const galleryReach = PICTURES.reduce((max, picture, i) => this.gallery[picture.id] ? Math.max(max, Math.min(5, i + 1)) : max, 0)
+      this.reachedPlanet = Math.max(Math.min(5, stored.planet), stored.reachedPlanet ?? 0, stored.completedTour ? 5 : 0, galleryReach)
       this.brushes = new Set(stored.brushes)
       this.cleared = stored.cleared === true
       this.completedTour = stored.completedTour === true
@@ -1116,9 +1117,18 @@ class PixelHop implements ArcadeGameInstance {
 
   private finishLandings() {
     const seats = [this.me, ...this.peers.map((peer) => peer.me)]
+    if (this.mode === 'war') {
+      for (const [seat, key] of this.landings) {
+        // A simultaneous claim is contested; preserve the prior coat.
+        if ([...this.landings.values()].filter((value) => value === key).length !== 1) continue
+        this.warOwners.set(key, seat)
+        this.flashes.set(key, this.tick)
+      }
+    }
     for (let a = 0; a < seats.length; a++) for (let b = a + 1; b < seats.length; b++) {
       const x = seats[a]!, y = seats[b]!
       if (x.hop || y.hop || x.falling || y.falling || x.r !== y.r || x.c !== y.c) continue
+      if ((a === 0 ? this.riding : this.peers[a - 1]!.riding) || (b === 0 ? this.riding : this.peers[b - 1]!.riding)) continue
       const key = cellKey(x.r, x.c)
       if (this.mode === 'coop' && this.landings.get(a) === key && this.landings.get(b) === key) {
         const at = this.at(x.r, x.c)
@@ -1494,6 +1504,10 @@ class PixelHop implements ArcadeGameInstance {
     if (this.banner && --this.banner.ticks <= 0) this.banner = null
     if (this.over) return
     const controls = this.demo ? this.demoInput() : input
+    if (this.mode === 'puzzle' && controls.pressed.b && !this.clear) {
+      this.screens = [{ kind: 'puzzles', cursor: this.puzzleIndex }]
+      return
+    }
     if (this.clear > 0) {
       if (--this.clear === 0) this.nextRound()
       return
@@ -1749,8 +1763,6 @@ class PixelHop implements ArcadeGameInstance {
     const { r, c } = this.me
     this.landings.set(this.activeSeat, cellKey(r, c))
     if (this.mode === 'war') {
-      this.warOwners.set(cellKey(r,c), this.activeSeat)
-      this.flashes.set(cellKey(r,c), this.tick)
       this.sound.play('pop')
       return
     }
@@ -3865,6 +3877,7 @@ class PixelHop implements ArcadeGameInstance {
         g.fillRect(W - 36 + i * 10, H - 15, 6, 6)
       }
     }
+    if (this.mode === 'puzzle') drawText(g, 'B: PUZZLE GALLERY', 7, H - 13, { color: RAMPS.teal[3], outline: INK })
     if (this.banner) {
       drawText(g, this.banner.text, W / 2, H - 44, {
         scale: 2,

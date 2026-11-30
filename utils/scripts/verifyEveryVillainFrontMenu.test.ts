@@ -1483,7 +1483,10 @@ const allLairChoices = POWER_ORIGINS.flatMap((origin) => {
   assert.equal(choices.length, 8)
   for (const stage of choices) {
     assert.equal(stage.id, 'lair-' + stage.owner)
-    assert.equal(stage.ownerAlias, IDENTITY_ARCS.find((arc) => arc.signature === stage.owner)?.villain.alias)
+    assert.equal(
+      stage.ownerAlias,
+      IDENTITY_ARCS.find((arc) => arc.signature === stage.owner)?.villain.alias,
+    )
     assert.deepEqual(stageProblems(stage), [], stage.id)
     assert.ok(paintedMapArtId(stage.id))
     assert.equal(canStartOneShot(stage.id, 'accident-fire'), true)

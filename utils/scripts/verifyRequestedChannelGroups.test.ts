@@ -102,18 +102,21 @@ for (const [title, slug] of [
   )
   if (slug === 'hybridizer')
     assert.ok(
-      !entry.includes('Sign-in') && entry.includes("tag: 'Browse free"),
+      !entry.includes('Sign in') &&
+        entry.includes("tag: 'Creature fusion · Browse free'"),
       'Hybridizer is browsable without an account (Silas, 2026-11-14)',
     )
   else
     assert.ok(
-      entry.includes("tag: 'Sign-in playtest"),
+      entry.includes("tag: 'Tactical card battles · Sign in'"),
       'Login gate is disclosed',
     )
   if (slug === 'slime-city') {
     assert.ok(
-      entry.includes("image: '/api/art/images/272640/file'"),
-      'Slime City uses the delivered six-crew face-off key art',
+      entry.includes(
+        "image: '/images/slime-city/slime-city-01-radioactive-gutter-desktop.webp'",
+      ),
+      'Slime City uses the Gutter Glam cover',
     )
   } else {
     for (const id of [258076, 258083, 258078]) {
@@ -218,3 +221,19 @@ assert.match(nav('home/dashboard'), /\nroute: \/\n/)
 assert.equal(existsSync('components/music-video/music-video-studio.vue'), true)
 
 console.log('Requested navigation grouping contract passed')
+
+for (const path of [
+  'arcade/slime-city',
+  'arcade/slime-city-duels',
+  'admin/slime-city',
+  'admin/slime-city-review',
+]) {
+  const tab = nav(path)
+  const cover =
+    '/images/slime-city/slime-city-01-radioactive-gutter-desktop.webp'
+  assert.ok(tab.includes(`\nimage: ${cover}\n`), `${path} navigation cover`)
+  assert.ok(
+    tab.includes(`\ntutorial:\n  image: ${cover}\n`),
+    `${path} tutorial cover`,
+  )
+}

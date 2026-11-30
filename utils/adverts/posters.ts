@@ -566,7 +566,7 @@ export const ADVERT_POSTERS: AdvertPoster[] = [
     style:
       'grungy neon comic-book illustration, bold ink lines, toxic green and hot magenta glow',
     hero: {
-      src: artImageFile(272640),
+      src: '/images/slime-city/slime-city-01-radioactive-gutter-desktop.webp',
       pos: 'center 40%',
       subject:
         'six rival street crews facing off across a radioactive neon megacity plaza at night',

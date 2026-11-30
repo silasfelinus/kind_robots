@@ -251,6 +251,7 @@ export const CHARACTER_MODELS: Record<MonstriqueCharacterId, CharacterModel> = {
       'model-thin waist',
       'obese',
       'bored expression',
+      'black lipstick',
     ],
     tags: '1girl, solo, mature female, black hair, streaked hair, white streak, medium hair, messy hair, swept bangs, wide eyes, eyeliner, raised eyebrow, grin, lipstick, hoop earrings, bandaid on neck, curvy, voluptuous, wide hips, thick thighs, trench coat, pink coat, belt, crop top, midriff, pencil skirt, fishnets, ankle boots, camera, holding camera, hand on hip, confident',
     sprite: {
@@ -602,7 +603,7 @@ export const CHARACTER_MODELS: Record<MonstriqueCharacterId, CharacterModel> = {
       'couture gown cut from vintage linen',
     ],
     wardrobe:
-      'couture linen gown, gold collar, kohl-lined eyes, signing pen like a sceptre',
+      'couture linen gown, gold collar, kohl-lined eyes, deep plum lipstick, signing pen like a sceptre',
     acting:
       'Moves slowly enough to terrify people. Dry, erudite, has survived every trend twice.',
     expressions: expressions(),
@@ -610,6 +611,7 @@ export const CHARACTER_MODELS: Record<MonstriqueCharacterId, CharacterModel> = {
       'young pin-up',
       'generic human model with a bandage accessory',
       'decayed horror corpse',
+      'black lipstick',
     ],
     sprite: {
       height: 1.02,
@@ -643,14 +645,20 @@ export const CHARACTER_MODELS: Record<MonstriqueCharacterId, CharacterModel> = {
       'immaculate high-collared 1960s starlet coat over a fitted dress',
     ],
     wardrobe:
-      'tailored coat with a stand-up collar, gloves, a single blood-red brooch',
+      'tailored coat with a stand-up collar, gloves, a single blood-red brooch, red lipstick',
     acting:
       'Sweet as poisoned cake. Compliments that insult. Never cartoonishly incompetent.',
     expressions: expressions({
       id: 'sweet',
       prompt: 'sugar-sweet smile that does not reach the eyes',
     }),
-    never: ['child', 'schoolgirl', 'school uniform', 'classroom'],
+    never: [
+      'child',
+      'schoolgirl',
+      'school uniform',
+      'classroom',
+      'black lipstick',
+    ],
     sprite: {
       height: 0.94,
       heads: 5.6,

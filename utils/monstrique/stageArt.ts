@@ -227,9 +227,10 @@ export const ROOM_BACKDROPS: Partial<Record<RoomId, StageBackdrop>> = {
 
 /**
  * Delivered paintings retouched in place (conductor monstress-convention
- * t-009, Silas 2026-11-29: "Yes, fix those errors"). Each file is its source
- * ArtImage with only the named detail repainted; everything else is the
- * delivered painting.
+ * t-009, Silas 2026-11-29: "Yes, fix those errors", and 2026-11-30: "Yes on
+ * retouches"). Each file is its source ArtImage with only the named detail
+ * repainted; everything else is the delivered painting. Lipstick follows the
+ * canon: Iris berry, Cleo deep plum, the Countess red.
  */
 export interface RetouchedArt {
   file: string
@@ -282,6 +283,27 @@ export const RETOUCHED_ART: readonly RetouchedArt[] = [
     artImageId: 282032,
     retouch: 'garbled motel neon (VORTEL WINTEL) relettered LAST CALL MOTEL',
   },
+  {
+    file: '/monstress-convention/cutscenes/last-call-again/confrontation-1.webp',
+    artImageId: 282289,
+    retouch:
+      'glass in the crypt’s gilt mirror frame replaced with shadowed stone, as in the retouched crypt backdrop (282024): nothing reflected',
+  },
+  {
+    file: '/monstress-convention/endings/last-call.webp',
+    artImageId: 282290,
+    retouch: 'Iris’s black lipstick recoloured her canonical berry',
+  },
+  ...(['neutral', 'deadpan', 'laughing', 'annoyed'] as const).map((mood) => ({
+    file: PORTRAITS + 'cleo-' + mood + '.webp',
+    artImageId: 281782,
+    retouch: 'Cleo’s black lips recoloured her canonical deep plum',
+  })),
+  ...(['neutral', 'deadpan', 'double-take'] as const).map((mood) => ({
+    file: PORTRAITS + 'draculina-' + mood + '.webp',
+    artImageId: 281784,
+    retouch: 'the Countess’s black lips recoloured her canonical red',
+  })),
 ]
 
 export const CAST_FIGURES: Partial<Record<MonstriqueCharacterId, StageFigure>> =

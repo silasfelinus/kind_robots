@@ -34,6 +34,7 @@
         label="How to play Hopeful Hues"
         @open="openGamePanel('guide')"
       />
+      <GameHeaderPinFrame :frame="gameFrame" game-route="/play/hopeful-hues" />
       <iframe
         ref="gameFrame"
         class="hopeful-hues-frame min-h-0 w-full flex-1 basis-0 rounded-2xl border border-base-content/20"

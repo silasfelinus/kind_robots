@@ -227,6 +227,13 @@
               HIGH CONTRAST · {{ lab.highContrast ? 'ON' : 'OFF' }}
             </button>
           </fieldset>
+          <fieldset>
+            <legend>DASHBOARD</legend>
+            <GameHeaderPin
+              game-route="/play/slime-city"
+              :default-pinned="pvp.pendingTurns > 0"
+            />
+          </fieldset>
           <fieldset data-testid="slime-settings-reset">
             <legend>RESET PROGRESS</legend>
             <template v-if="lab.canResetJourney">
@@ -1127,6 +1134,7 @@ import { clashCardFlavor } from '~/utils/slimeCity/clashEvolutions'
 import { ALLIANCE_DECK_SIZE } from '~/utils/slimeCity/alliance'
 import { STREETS } from '~/utils/slimeCity/city'
 import { useSlimeCityStore } from '~/stores/slimeCity'
+import { useSlimeCityPvpStore } from '~/stores/slimeCityPvp'
 import { useSlimeCitySoundStore } from '~/stores/slimeCitySound'
 import { slimeMusicFor } from '~/utils/slimeCity/sound'
 import { slimeArtId } from '~/utils/slimeCity/artManifest'
@@ -1134,6 +1142,7 @@ import { useSlimeCityArtStore } from '~/stores/slimeCityArt'
 import { CLASH_SPEEDS } from '~/stores/helpers/slimeCityClashPreference'
 
 const lab = useSlimeCityStore()
+const pvp = useSlimeCityPvpStore()
 /**
  * Silas, 2026-11-11 PT, on an iPhone: in battle mode "there should be at most
  * one row of a header". On a phone the fight drops the mode bar (the fight's

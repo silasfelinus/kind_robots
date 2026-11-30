@@ -1091,6 +1091,7 @@
               change your dice.
             </p>
           </div>
+          <GameHeaderPin class="btn btn-sm btn-outline self-start" />
           <section
             v-if="game.run"
             class="rounded-2xl border border-[#c9a96e]/40 bg-[#0c1a24] p-4"

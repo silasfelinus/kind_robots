@@ -150,6 +150,7 @@
                 class="grid grid-cols-2 gap-2"
                 aria-label="Animation and dice sound settings"
               >
+                <GameHeaderPin class="btn btn-xs btn-outline col-span-2" />
                 <button
                   type="button"
                   class="btn btn-xs"

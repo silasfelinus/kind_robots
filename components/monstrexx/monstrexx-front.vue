@@ -344,6 +344,7 @@
             >
               {{ accountSyncNote }}
             </p>
+            <GameHeaderPin class="btn btn-sm btn-outline" />
             <div class="mx-settings-list">
               <div v-for="key in settingKeys" :key="key" class="mx-setting">
                 <span class="font-semibold">{{ settingName(key) }}</span>

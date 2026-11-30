@@ -42,6 +42,7 @@
         label="How to play Chessweeper"
         @open="openGamePanel('guide')"
       />
+      <GameHeaderPinFrame :frame="gameFrame" game-route="/play/chessweeper" />
       <iframe
         ref="gameFrame"
         class="chessweeper-frame min-h-0 w-full flex-1 rounded-2xl border border-base-content/20"

@@ -644,6 +644,7 @@
           class="hybridizer-settings"
           aria-label="Laboratory settings"
         >
+          <GameHeaderPin class="btn btn-sm btn-outline" />
           <label class="settings-choice">
             <input
               type="checkbox"

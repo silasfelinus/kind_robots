@@ -648,7 +648,7 @@
   }
   function renderSettings() {
     let html =
-      '<p class="meta-intro">Accessibility and audio preferences are saved on this device.</p>'
+      '<p class="meta-intro">Accessibility and audio preferences are saved on this device.</p><kr-game-header-pin></kr-game-header-pin>'
     const opts = [
       ['sound', 'Sound effects'],
       ['music', 'Original background music'],

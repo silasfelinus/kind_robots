@@ -31,6 +31,7 @@
       </header>
 
       <div class="min-h-0 flex-1 space-y-4 overflow-y-auto pr-1">
+        <GameHeaderPin class="btn btn-sm btn-outline" />
         <div
           class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-3"
         >

@@ -551,6 +551,7 @@
             role="group"
             aria-label="Cabinet settings"
           >
+            <GameHeaderPin class="cabinet-switch" />
             <button
               v-if="hasGuide"
               type="button"

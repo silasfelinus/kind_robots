@@ -95,6 +95,7 @@
           Back to the book
         </button>
         <h2 class="font-serif text-2xl font-bold">Reading settings</h2>
+        <GameHeaderPin class="btn btn-sm btn-outline mt-2" />
         <p class="mt-1 text-xs opacity-70">
           These preferences stay on this device and apply to the reading view.
         </p>

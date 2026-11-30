@@ -1,5 +1,6 @@
 <template>
   <div class="flex flex-col gap-3">
+    <GameHeaderPin class="btn btn-sm btn-outline" data-nav />
     <ul class="flex flex-col gap-1.5" aria-label="Settings">
       <li v-for="key in keys" :key="key">
         <button

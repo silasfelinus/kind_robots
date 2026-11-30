@@ -438,14 +438,64 @@ assert.match(
   workspaceHeaderSource,
   /<SlimeCityQuickSettings v-if="slimeCityVsPage" header\s*\/>/,
 )
-assert.match(
-  workspaceHeaderSource,
-  /v-else-if="\s*route\.path !== '\/play\/slime-city-pvp' &&\s*slimePvpStore\.pendingTurns > 0\s*"\s+to="\/play\/slime-city\?vs=1"/,
+assert.match(workspaceHeaderSource, /channelContentStore\.visibleChannels/)
+assert.match(workspaceHeaderSource, /isGameShortcutTab\(tab\)/)
+const gameHeaderPinSource = readFileSync(
+  'components/navigation/game-header-pin.vue',
+  'utf8',
 )
+assert.match(gameHeaderPinSource, /props\.gameRoute \?\? route\.path/)
+assert.match(gameHeaderPinSource, /channels\.visibleChannels/)
+assert.match(gameHeaderPinSource, /isGameShortcutTab\(tab\)/)
+for (const settingsPath of [
+  'components/navigation/account-hub.vue',
+  'components/monstrexx/monstrexx-front.vue',
+  'components/playbook-kit/playbook-kit-settings.vue',
+  'components/arcade/arcade-cabinet.vue',
+  'components/cthulhuquarium/cthulhuquarium-settings.vue',
+  'components/crystal-street/crystal-street-settings.vue',
+  'components/shifting-desks/shifting-desks-settings.vue',
+  'components/ruler-hooked/ruler-hooked-display-settings.vue',
+  'components/ecotone-board.vue',
+  'components/pages/memory-dungeon-overworld.vue',
+  'components/EmperorFortressPreferences.vue',
+  'pages/admin/hybridizer.vue',
+  'pages/play/save-the-plumber.vue',
+  'components/shifting-lands-journey-board.vue',
+  'components/zuzu-gamebook/zuzu-gamebook-front.vue',
+  'components/play/cometAcademy/AcademyConsoleScreens.vue',
+]) {
+  assert.match(readFileSync(settingsPath, 'utf8'), /<GameHeaderPin\b/)
+}
+assert.match(workspaceHeaderSource, /gamePins\.isPinned\(tab\.route, automatic\)/)
+assert.match(workspaceHeaderSource, /slime && turns > 0 \? '\/play\/slime-city\?vs=1'/)
+assert.match(workspaceHeaderSource, /v-for="game in gameShortcuts"/)
+for (const settingsPath of [
+  'pages/admin/slime-city.vue',
+  'components/slime-city-quick-settings.vue',
+]) {
+  assert.match(
+    readFileSync(settingsPath, 'utf8'),
+    /<GameHeaderPin\s+game-route="\/play\/slime-city"/,
+  )
+}
 assert.match(
   workspaceHeaderSource,
   /useSlimeCityStore\(pinia\)\.view === 'vs'/,
 )
+for (const page of ['chessweeper', 'hopeful-hues']) {
+  assert.match(
+    readFileSync(`pages/play/${page}.vue`, 'utf8'),
+    /<GameHeaderPinFrame\b/,
+  )
+}
+for (const path of [
+  'public/chessweeper/triple.html',
+  'public/chessweeper/progression.js',
+  'public/hopeful-hues/app.js',
+]) {
+  assert.match(readFileSync(path, 'utf8'), /<kr-game-header-pin>/)
+}
 const slimePvpStoreSource = readFileSync('stores/slimeCityPvp.ts', 'utf8')
 assert.match(
   slimePvpStoreSource,

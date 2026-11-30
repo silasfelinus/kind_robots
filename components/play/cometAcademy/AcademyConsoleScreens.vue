@@ -487,6 +487,7 @@
     >
       <header class="acs-head">
         <h2>Settings &amp; saves</h2>
+        <GameHeaderPin class="btn btn-sm btn-outline" />
         <p>{{ summary.mode }} · day {{ summary.day }} of {{ summary.days }}</p>
       </header>
       <article class="acs-panel" data-testid="academy-current-play-mode">

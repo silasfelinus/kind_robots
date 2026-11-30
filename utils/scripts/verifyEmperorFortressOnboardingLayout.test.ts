@@ -70,7 +70,7 @@ assert.match(
 )
 assert.match(
   responsiveAudit,
-  /for \(const vp of \[\.\.\.VIEWPORTS, EXTRA_TABLET_VIEWPORT\]\)/,
+  /for\s*\(const vp of \[\s*\.\.\.VIEWPORTS,\s*EXTRA_TABLET_VIEWPORT(?:,\s*\w+)*,?\s*\]\)/,
 )
 assert.match(
   responsiveAudit,
@@ -78,7 +78,7 @@ assert.match(
 )
 assert.match(
   responsiveAudit,
-  /m\?\.backdrop && vp\.name !== EXTRA_TABLET_VIEWPORT\.name/,
+  /m\?\.backdrop && VIEWPORTS\.some\(\(item\) => item\.name === vp\.name\)/,
   'Extra tablet must not change the three-viewport backdrop comparison',
 )
 

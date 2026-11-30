@@ -368,9 +368,11 @@ for (const stage of ACCIDENT_LAIR_PRESETS) {
   const battle = trainingState(41, stage, { lead: 'magic-fire' })
   assert.equal(battle.stageId, stage.id)
   assert.ok(battle.units.some((unit) => unit.henchmanType))
-  const crew = henchmanForVillain(stage.lairOwner!)
+  const canonicalStage = clonePreset(stage.id)
+  assert.ok(canonicalStage.lairOwner, stage.id)
+  const crew = henchmanForVillain(canonicalStage.lairOwner)
   for (const perspective of ['hero', 'villain'] as const) {
-    const fresh = trainingState(41, stage, { lead: 'magic-fire' })
+    const fresh = trainingState(41, canonicalStage, { lead: 'magic-fire' })
     const captain = fresh.units.find(
       (unit) => unit.henchmanName === crew.captain,
     )!
@@ -390,7 +392,7 @@ for (const stage of ACCIDENT_LAIR_PRESETS) {
       slot: 'auto',
       perspective,
       leadSignature: 'magic-fire',
-      stage,
+      stage: canonicalStage,
       state: fresh,
       story: { ...createStory(), current: null },
     })

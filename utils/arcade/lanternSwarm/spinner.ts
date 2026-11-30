@@ -381,7 +381,10 @@ export function silkSpinner(lap: number): Spinner {
     flash: 0,
     spin: 0,
     shiver: 0,
-    update: (w) => updateSpinner(s, w),
+    update: (w) => {
+      updateSpinner(s, w)
+      return undefined
+    },
     hit: (x, y) => hitSpinner(s, x, y),
     render: (g, tick) => renderSpinner(g, s, tick),
     pilot: (lanternX, shipY) => spinnerPilot(s, lanternX, shipY),

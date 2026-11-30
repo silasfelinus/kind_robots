@@ -263,6 +263,7 @@ export type GlowName =
   | 'starlings'
   | 'clock-hands'
   | 'petals'
+  | 'sunrise'
 export type GlowStage = {
   kind: 'glow'
   name: string
@@ -276,6 +277,7 @@ export type GuardianName =
   | 'aurora-ribbon'
   | 'clockwork-owl'
   | 'moonflower-queen'
+  | 'glare'
 export type GuardianStage = {
   kind: 'guardian'
   name: string
@@ -284,7 +286,14 @@ export type GuardianStage = {
 export type Stage = FormationStage | GlowStage | GuardianStage
 
 export type SkyName =
-  'rooftop' | 'orchard' | 'river' | 'storm' | 'aurora' | 'clock' | 'garden'
+  | 'rooftop'
+  | 'orchard'
+  | 'river'
+  | 'storm'
+  | 'aurora'
+  | 'clock'
+  | 'garden'
+  | 'dawn'
 export type Zone = {
   id: string
   /** The Watch of the night this zone fills. */
@@ -947,15 +956,110 @@ export const MOON_GARDEN = lateZone(
   ],
 )
 
+// Dawn remixes the earlier moth roster across four formations.
+const DAWN_LUNAS: Kind[][] = [
+  ['luna', 'sparker', 'static', 'comet'],
+  ['skimmer', 'duster', 'pendulum', 'moon'],
+  ['moon', 'static', 'comet', 'skimmer'],
+  [
+    'sparker',
+    'skimmer',
+    'duster',
+    'static',
+    'comet',
+    'pendulum',
+    'moon',
+    'luna',
+  ],
+]
+const DAWN_MOTHS: Kind[][] = [
+  ['moth', 'cocoon', 'puffer', 'mirror'],
+  ['chime', 'mimic', 'mirror', 'cocoon'],
+  ['puffer', 'chime', 'mimic', 'moth'],
+  ['cocoon', 'puffer', 'mirror', 'chime', 'mimic', 'moth'],
+]
+function dawnFormation(i: number): FormationStage {
+  const luna = DAWN_LUNAS[i]!,
+    moth = DAWN_MOTHS[i]!
+  const paths: PathName[][] = [
+    ['topL', 'vineR', 'loopL', 'hookR'],
+    ['riverR', 'hookL', 'dropR', 'vineL'],
+    ['loopL', 'dropR', 'riverL', 'topR'],
+    ['vineR', 'loopL', 'hookR', 'dropL'],
+  ]
+  const p = paths[i]!
+  const layouts: LayoutName[] = ['arch', 'eaves', 'classic', 'arch']
+  const fills: FillOrder[] = ['centre', 'edges', 'across', 'edges']
+  return {
+    kind: 'formation',
+    name: ['FIRST LIGHT', 'LANTERN PARADE', 'GOLDEN HOUR', 'BONFIRE REMIX'][i]!,
+    layout: layouts[i]!,
+    fill: fills[i]!,
+    entrance: [
+      { path: p[0]!, pair: true, kinds: [Q, E, Q, E, Q, E, Q, E], at: 0 },
+      {
+        path: p[1]!,
+        pair: true,
+        kinds: Array.from({ length: 12 }, (_, n) => luna[n % luna.length]!),
+        at: 0.8,
+        fire: 0.55,
+      },
+      {
+        path: p[2]!,
+        pair: true,
+        kinds: Array.from({ length: 10 }, (_, n) => moth[n % moth.length]!),
+        at: 1.6,
+        fire: 0.6,
+      },
+      {
+        path: p[3]!,
+        pair: true,
+        kinds: Array.from(
+          { length: 10 },
+          (_, n) => moth[(n + 3) % moth.length]!,
+        ),
+        at: 2.5,
+        fire: 0.6,
+      },
+    ],
+    dives: ['sweep', 'loop', 'zig', 'swoop'],
+    tune: {
+      diveGap: 102 - i * 7,
+      divers: 5 + Math.floor(i / 2),
+      diveSpeed: 2.45 + i * 0.12,
+      dust: 0.03 + i * 0.003,
+      capture: 0.45,
+    },
+    earlyDives: i > 0,
+  }
+}
+export const DAWN_BONFIRE: Zone = {
+  id: 'dawn-bonfire',
+  watch: 'DAWN',
+  name: 'DAWN BONFIRE',
+  sky: 'dawn',
+  chart: 'THE WHOLE SKY COMES HOME',
+  newMoths: ['queen', 'moon', 'comet', 'chime'],
+  stages: [
+    dawnFormation(0),
+    dawnFormation(1),
+    dawnFormation(2),
+    { kind: 'glow', name: 'SUNRISE', choreography: 'sunrise' },
+    dawnFormation(3),
+    { kind: 'guardian', name: 'THE GLARE', guardian: 'glare' },
+  ],
+}
+
 /**
  * The Watches of the night in order; a Watch with two zones is a fork chosen on the Sky Chart.
- * (Dawn joins in the next slice.)
+ * Dawn completes the Festival route.
  */
 export const WATCHES: ReadonlyArray<readonly Zone[]> = [
   [ROOFTOP_FESTIVAL],
   [ORCHARD_CANOPY, RIVER_OF_LIGHTS],
   [THUNDERHEAD, AURORA_SEA],
   [OLD_CLOCKTOWER, MOON_GARDEN],
+  [DAWN_BONFIRE],
 ]
 export const ZONES: readonly Zone[] = WATCHES.flat()
 
@@ -1169,7 +1273,20 @@ const lateGlow = (path: (i: number) => Pt[]): GlowGroup[] =>
   }))
 
 /** Every Glow Stage flies forty in five groups of eight. */
+export function sunriseFan(i: number): Pt[] {
+  const angle = (i - 2) * 0.33
+  return [
+    { x: W / 2, y: H + 20 },
+    { x: W / 2, y: 180 },
+    ...Array.from({ length: 12 }, (_, j) => ({
+      x: W / 2 + Math.sin(angle) * (j + 1) * 15 + Math.sin(j / 4) * 8,
+      y: 170 - (j + 1) * 13,
+    })),
+    { x: W / 2 + Math.sin(angle) * 185, y: -24 },
+  ]
+}
 export const GLOW_CHOREOGRAPHIES: Record<GlowName, GlowGroup[]> = {
+  sunrise: lateGlow(sunriseFan),
   raindrops: lateGlow(rainPath),
   starlings: lateGlow(starlingPath),
   'clock-hands': lateGlow(handPath),
@@ -1200,7 +1317,7 @@ export const GLOW_CHOREOGRAPHIES: Record<GlowName, GlowGroup[]> = {
 /** Which art each choreography's dancers wear. */
 export const GLOW_ART: Record<
   GlowName,
-  'crane' | 'leaf' | 'fish' | 'rain' | 'star' | 'hand' | 'petal'
+  'crane' | 'leaf' | 'fish' | 'rain' | 'star' | 'hand' | 'petal' | 'sun'
 > = {
   'paper-cranes': 'crane',
   'falling-leaves': 'leaf',
@@ -1209,4 +1326,5 @@ export const GLOW_ART: Record<
   starlings: 'star',
   'clock-hands': 'hand',
   petals: 'petal',
+  sunrise: 'sun',
 }

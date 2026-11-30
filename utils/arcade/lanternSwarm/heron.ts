@@ -318,7 +318,10 @@ export function heronKite(lap: number): Heron {
     diveX: W / 2,
     flash: 0,
     stallHits: 0,
-    update: (w) => updateHeron(h, w),
+    update: (w) => {
+      updateHeron(h, w)
+      return undefined
+    },
     hit: (x, y) => hitHeron(h, x, y),
     render: (g, tick, shipY) => renderHeron(g, h, tick, shipY),
     pilot: (lanternX, shipY) => heronPilot(h, lanternX, shipY),

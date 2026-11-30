@@ -67,6 +67,7 @@ import {
   STAR_DANCERS,
   HAND_DANCERS,
   PETAL_DANCERS,
+  SUN_DANCERS,
   LIFE_SPRITE,
   QUEENS_HURT,
   SPARKERS_DARK,
@@ -99,6 +100,18 @@ import {
   type FriendBeam,
 } from '../lanternSwarm/flock'
 import { grandLanternMoth } from '../lanternSwarm/guardian'
+import { theGlare } from '../lanternSwarm/glare'
+import {
+  WORKSHOP,
+  readLanternSave,
+  watchRoute,
+  festivalEnding,
+  stageMedals,
+  medalKey,
+  MEDALS,
+  type LanternSave,
+  type WorkshopId,
+} from '../lanternSwarm/festival'
 import { heronKite } from '../lanternSwarm/heron'
 import {
   stormDrummer,
@@ -139,6 +152,7 @@ import {
   SLOT_OF,
   W,
   WATCHES,
+  ZONES,
   mirrorPath,
   nextWatch,
   placeOf,
@@ -226,6 +240,7 @@ const GUARDIANS: Record<GuardianName, (lap: number) => BossFight> = {
   'aurora-ribbon': auroraRibbon,
   'clockwork-owl': clockworkOwl,
   'moonflower-queen': moonflowerQueen,
+  glare: theGlare,
 }
 
 type Mode =
@@ -330,7 +345,7 @@ const POINTS: Record<Kind, [number, number]> = {
 }
 
 const CRANE_SETS: Record<
-  'crane' | 'leaf' | 'fish' | 'rain' | 'star' | 'hand' | 'petal',
+  'crane' | 'leaf' | 'fish' | 'rain' | 'star' | 'hand' | 'petal' | 'sun',
   readonly MothSet[]
 > = {
   crane: CRANES,
@@ -340,6 +355,7 @@ const CRANE_SETS: Record<
   star: STAR_DANCERS,
   hand: HAND_DANCERS,
   petal: PETAL_DANCERS,
+  sun: SUN_DANCERS,
 }
 
 /** The queen's tractor glow, banded light stepping down the beam. */
@@ -389,6 +405,39 @@ class LanternSwarm implements ArcadeGameInstance {
   private results: Results | null = null
   private chart: Chart | null = null
   private gauge = GAUGE_MAX
+  private gaugeBoost = false
+  private tokens = 0
+  private routeHint = false
+  private medals: Record<string, number> = {}
+  private seen = new Set<GlowName>()
+  private perfectWatches = 0
+  private dawnFlock = false
+  private dustHits = 0
+  private ending: 'dawn' | 'true' | undefined
+  private credits: { ticks: number; ending: 'dawn' | 'true' } | null = null
+  private workshop: { cursor: number; lap: number; watch: number } | null = null
+  private menu: { cursor: number } | null = null
+  private medalPage: number | null = null
+  private stored: LanternSave | null = null
+  private saveData: LanternSave | null = null
+  private selectEnabled = false
+  private get gaugeMax() {
+    return this.gaugeBoost ? 150 : GAUGE_MAX
+  }
+  get save(): LanternSave | null | undefined {
+    return this.demo ? undefined : this.saveData
+  }
+  get scoreBoard(): string | null {
+    return 'lantern-swarm'
+  }
+  get menuOpen(): boolean {
+    return !!(
+      this.menu ||
+      this.medalPage !== null ||
+      this.workshop ||
+      this.credits
+    )
+  }
   private bTicks = 0
   private coneOpen = false
   private flock: Friend[] = []
@@ -413,6 +462,14 @@ class LanternSwarm implements ArcadeGameInstance {
     this.sound = options.sound
     this.demo = options.demo
     this.hiScore = options.hiScore
+    this.selectEnabled = !!options.selectScreen && !this.demo
+    this.stored = this.demo ? null : readLanternSave(options.resume)
+    this.saveData = this.stored
+    if (this.stored) {
+      this.medals = { ...this.stored.medals }
+      this.seen = new Set(this.stored.seen)
+      this.ending = this.stored.ending
+    }
     for (let i = 0; i < 50; i++)
       this.stars.push({
         x: this.rng() * W,
@@ -420,6 +477,187 @@ class LanternSwarm implements ArcadeGameInstance {
         s: 0.2 + this.rng() * 0.8,
       })
     this.startStage(0)
+    if (this.selectEnabled) this.menu = { cursor: 0 }
+    else if (this.stored && !this.stored.finished)
+      this.resumeFestival(this.stored)
+    else this.keepCheckpoint()
+  }
+
+  private get menuItems(): string[] {
+    return [
+      ...(this.stored && !this.stored.finished ? ['CONTINUE FESTIVAL'] : []),
+      'NEW FESTIVAL',
+      'MEDAL BOARD',
+    ]
+  }
+  private newFestival() {
+    this.menu = null
+    this.credits = null
+    this.score = 0
+    this.lives = START_LIVES
+    this.alive = true
+    this.twin = false
+    this.safe = 0
+    this.respawn = 0
+    this.flock = []
+    this.charm = null
+    this.gaugeBoost = false
+    this.gauge = GAUGE_MAX
+    this.tokens = 0
+    this.routeHint = false
+    this.perfectWatches = 0
+    this.dawnFlock = false
+    this.night = { shots: 0, hits: 0 }
+    this.nextExtra = FIRST_EXTRA
+    this.over = false
+    this.startStage(0)
+    this.keepCheckpoint()
+  }
+  private resumeFestival(s: LanternSave) {
+    this.menu = null
+    this.stageIndex = s.watch * 6
+    this.place = placeOf(watchRoute(s))
+    this.score = s.score
+    this.lives = s.lives
+    this.alive = true
+    this.twin = s.twin
+    this.gaugeBoost = s.gaugeBoost
+    this.gauge = s.gauge
+    this.tokens = s.tokens
+    this.routeHint = s.routeHint
+    this.flock = s.flock.map((kind) => ({
+      kind,
+      beam: friendBeam(kind, 1) ?? 'straight',
+      x: this.x,
+      y: SHIP_Y,
+    }))
+    this.charm = s.charm
+      ? {
+          kind: s.charm.kind,
+          ticks: s.charm.kind === 'mirror' ? Infinity : s.charm.ticks,
+        }
+      : null
+    this.perfectWatches = s.perfectWatches
+    this.dawnFlock = s.dawnFlock
+    this.night = { shots: s.shots, hits: s.hits }
+    this.nextExtra =
+      s.score < FIRST_EXTRA
+        ? FIRST_EXTRA
+        : FIRST_EXTRA +
+          (Math.floor((s.score - FIRST_EXTRA) / NEXT_EXTRA) + 1) * NEXT_EXTRA
+    this.beginStage()
+    this.keepCheckpoint()
+  }
+  private keepCheckpoint(finished = false) {
+    if (this.demo) return
+    this.saveData = {
+      v: 1,
+      watch: this.place.watch,
+      branch: this.place.branch,
+      score: this.score,
+      lives: Math.max(1, this.lives),
+      tokens: this.tokens,
+      twin: this.twin,
+      gaugeBoost: this.gaugeBoost,
+      routeHint: this.routeHint,
+      gauge: this.gauge,
+      flock: this.flock.map((f) => f.kind),
+      perfectWatches: Math.min(this.perfectWatches, this.place.watch),
+      dawnFlock: this.dawnFlock,
+      shots: this.night.shots,
+      hits: this.night.hits,
+      medals: { ...this.medals },
+      seen: [...this.seen],
+      ...(this.charm
+        ? {
+            charm: {
+              kind: this.charm.kind,
+              ticks: Number.isFinite(this.charm.ticks)
+                ? Math.max(1, Math.floor(this.charm.ticks))
+                : 900,
+            },
+          }
+        : {}),
+      ...(this.ending ? { ending: this.ending } : {}),
+      ...(finished ? { finished: true } : {}),
+    }
+    this.stored = this.saveData
+  }
+  private keepMeta() {
+    if (this.demo || !this.saveData) return
+    this.saveData = {
+      ...this.saveData,
+      medals: { ...this.medals },
+      seen: [...this.seen],
+    }
+    this.stored = this.saveData
+  }
+  private openNextWatch(lap: number, watch: number) {
+    if (WATCHES[watch]!.length > 1) {
+      this.chart = { ticks: 0, lap, watch, choice: 0 }
+      this.sound.play('start')
+    } else this.flyTo(lap, watch, 0)
+  }
+  private canBuy(id: WorkshopId) {
+    if (id === 'twin') return !this.twin
+    if (id === 'gauge') return !this.gaugeBoost
+    if (id === 'hint') return !this.routeHint
+    if (id === 'life') return this.lives < 99
+    return !this.charm
+  }
+  private buy(id: WorkshopId) {
+    const item = WORKSHOP.find((i) => i.id === id)!
+    if (!this.canBuy(id) || this.tokens < item.cost) {
+      this.sound.play('warn')
+      return
+    }
+    this.tokens -= item.cost
+    if (id === 'twin') this.twin = true
+    else if (id === 'life') this.lives++
+    else if (id === 'gauge') {
+      this.gaugeBoost = true
+      this.gauge = this.gaugeMax
+    } else if (id === 'charm')
+      this.charm = { kind: 'crane', ticks: CHARMS.crane.ticks }
+    else this.routeHint = true
+    this.sound.play('pickup')
+  }
+  private updateMenu(input: InputFrame) {
+    const menu = this.menu!
+    const items = this.menuItems
+    if (input.pressed.up)
+      menu.cursor = (menu.cursor + items.length - 1) % items.length
+    else if (input.pressed.down) menu.cursor = (menu.cursor + 1) % items.length
+    else if (input.pressed.a || input.pressed.start) {
+      const item = items[menu.cursor]
+      if (item === 'CONTINUE FESTIVAL' && this.stored)
+        this.resumeFestival(this.stored)
+      else if (item === 'MEDAL BOARD') {
+        this.menu = null
+        this.medalPage = 0
+      } else this.newFestival()
+    }
+  }
+  private updateWorkshop(input: InputFrame) {
+    const w = this.workshop!
+    if (input.pressed.up)
+      w.cursor = (w.cursor + WORKSHOP.length) % (WORKSHOP.length + 1)
+    else if (input.pressed.down)
+      w.cursor = (w.cursor + 1) % (WORKSHOP.length + 1)
+    else if (
+      input.pressed.b ||
+      (input.pressed.a && w.cursor === WORKSHOP.length)
+    ) {
+      this.workshop = null
+      this.openNextWatch(w.lap, w.watch)
+    } else if (input.pressed.a) this.buy(WORKSHOP[w.cursor]!.id)
+  }
+  private finishFestival() {
+    const result = festivalEnding(this.dawnFlock, this.perfectWatches)
+    if (this.ending !== 'true') this.ending = result
+    this.credits = { ticks: 0, ending: result }
+    this.keepCheckpoint(true)
+    this.sound.play('extra')
   }
 
   // --- the night's route ----------------------------------------------------------
@@ -435,6 +673,11 @@ class LanternSwarm implements ArcadeGameInstance {
     const { stage, zone, stageIndex, lap } = this.place
     this.level = this.stageIndex + 1
     this.glow = stage.kind === 'glow'
+    if (stage.kind === 'glow' && !this.demo) {
+      this.seen.add(stage.choreography)
+      this.keepMeta()
+    }
+    this.dustHits = 0
     this.stageTick = 0
     this.clouds = []
     this.guardianFlock = []
@@ -494,20 +737,36 @@ class LanternSwarm implements ArcadeGameInstance {
   /** After the results card: the Sky Chart when the next Watch forks, else straight on. */
   private afterResults() {
     this.results = null
-    const next = nextWatch(this.place.lap, this.place.watch)
-    if (WATCHES[next.watch]!.length > 1) {
-      this.chart = { ticks: 0, ...next, choice: 0 }
-      this.sound.play('start')
+    if (!this.demo && this.place.watch === WATCHES.length - 1) {
+      this.finishFestival()
       return
     }
-    this.flyTo(next.lap, next.watch, 0)
+    const next = nextWatch(this.place.lap, this.place.watch)
+    if (this.selectEnabled) {
+      this.workshop = { cursor: 0, ...next }
+      return
+    }
+    this.openNextWatch(next.lap, next.watch)
   }
 
   private flyTo(lap: number, watch: number, branch: number) {
     this.chart = null
     this.stageIndex++
     this.place = placeOf({ lap, watch, branch, stage: 0 })
+    if (watch === WATCHES.length - 1)
+      this.dawnFlock = this.flock.length === FLOCK_MAX
     this.beginStage()
+    if (!this.demo) {
+      if (this.routeHint && WATCHES[watch]!.length > 1 && branch === 1) {
+        this.charm = { kind: 'crane', ticks: CHARMS.crane.ticks }
+        this.banner = {
+          text: 'SCOUT BONUS',
+          sub: 'PAPER CRANE CHARM',
+          ticks: 110,
+        }
+      }
+      this.keepCheckpoint()
+    }
   }
 
   private newMoth(
@@ -610,8 +869,19 @@ class LanternSwarm implements ArcadeGameInstance {
       this.flyTo(c.lap, c.watch, c.choice)
   }
 
+  // Dawn alternates the prior four field mechanics while the actual sky warms.
+  private get fieldSky() {
+    if (this.place.zone.sky !== 'dawn' || !this.formationStage())
+      return this.place.zone.sky
+    return (
+      (['storm', 'aurora', 'clock', 'dawn', 'garden'] as const)[
+        this.place.stageIndex
+      ] ?? 'dawn'
+    )
+  }
+
   private slotPos(m: Moth): Pt {
-    if (this.place.zone.sky === 'clock')
+    if (this.fieldSky === 'clock')
       return clockSlot(m.col, m.row, this.stageTick)
     const sway = Math.sin(this.tick / 70) * 12
     return {
@@ -633,6 +903,35 @@ class LanternSwarm implements ArcadeGameInstance {
     }
     if (this.over) return
     const controls = this.demo ? this.demoInput() : input
+    if (this.menu) {
+      this.updateMenu(controls)
+      return
+    }
+    if (this.medalPage !== null) {
+      if (controls.pressed.b || controls.pressed.a) {
+        this.medalPage = null
+        this.menu = { cursor: 0 }
+      } else if (controls.pressed.left)
+        this.medalPage = (this.medalPage + ZONES.length - 1) % ZONES.length
+      else if (controls.pressed.right)
+        this.medalPage = (this.medalPage + 1) % ZONES.length
+      return
+    }
+    if (this.credits) {
+      this.credits.ticks++
+      if (
+        this.credits.ticks >= 360 &&
+        (controls.pressed.a || controls.pressed.start)
+      ) {
+        this.credits = null
+        this.over = true
+      }
+      return
+    }
+    if (this.workshop) {
+      this.updateWorkshop(controls)
+      return
+    }
     if (this.chart) {
       this.updateChart(controls)
       return
@@ -687,11 +986,17 @@ class LanternSwarm implements ArcadeGameInstance {
     // B: hold for the Welcome Glow, tap for the Homecoming dive.
     if (input.held.b) this.bTicks++
     else {
-      if (this.bTicks > 0 && this.bTicks <= TAP_TICKS && this.flock.length > 0)
+      if (
+        this.bTicks > 0 &&
+        this.bTicks <= TAP_TICKS &&
+        this.flock.length > 0 &&
+        !this.guardian?.needsWelcome
+      )
         this.launchHomecoming()
       this.bTicks = 0
     }
-    this.coneOpen = input.held.b && this.gauge > 0
+    this.coneOpen =
+      input.held.b && (this.gauge > 0 || !!this.guardian?.needsWelcome)
     if (this.coneOpen) this.gauge = Math.max(0, this.gauge - GAUGE_DRAIN)
     if (input.pressed.a) this.fire()
   }
@@ -1368,7 +1673,7 @@ class LanternSwarm implements ArcadeGameInstance {
     if (m.gone || m.mode === 'wait') return false
     if (
       !this.glow &&
-      this.place.zone.sky === 'storm' &&
+      this.fieldSky === 'storm' &&
       !lightning(this.stageTick) &&
       (inCloud(m.x, m.y, this.stageTick) ||
         this.clouds.some(
@@ -1406,7 +1711,23 @@ class LanternSwarm implements ArcadeGameInstance {
   }
 
   private updateGuardianStage(gd: BossFight) {
-    gd.update({
+    const guided = gd.update({
+      welcome: this.coneOpen,
+      finaleCapture: () => {
+        this.guardianFlock = this.flock.map((f) => f.kind)
+        this.flock = []
+        this.twin = false
+        this.beams = []
+        this.dust = []
+        if (this.lives > 1) this.lives--
+        this.safe = SAFE_TICKS
+        this.banner = {
+          text: 'LANTERN AND FLOCK TAKEN',
+          sub: 'BEAM THE GLARE TO RESCUE',
+          ticks: 120,
+        }
+        return true
+      },
       rng: this.rng,
       lanternX: this.x,
       shipY: SHIP_Y,
@@ -1435,6 +1756,7 @@ class LanternSwarm implements ArcadeGameInstance {
           (Math.sign(x - gd.x) || 0) as -1 | 0 | 1,
         ),
     })
+    if (guided) this.guardianHit(gd, guided)
   }
 
   /** A Guardian's glow took hold: a friend or a twin takes it, else the lantern is carried off. */
@@ -1458,7 +1780,7 @@ class LanternSwarm implements ArcadeGameInstance {
   }
 
   private guardianHit(gd: BossFight, hit: GuardianHit) {
-    this.gauge = Math.min(GAUGE_MAX, this.gauge + GAUGE_REFILL / 2)
+    this.gauge = Math.min(this.gaugeMax, this.gauge + GAUGE_REFILL / 2)
     if (hit.kind === 'shrug') {
       this.fx.burst(hit.x, hit.y + 10, this.fxRng, {
         count: 3,
@@ -1477,10 +1799,12 @@ class LanternSwarm implements ArcadeGameInstance {
       })
       this.tally.friends++
     }
-    if (hit.freeFlock || hit.calmed) {
-      const freed = hit.calmed
-        ? this.guardianFlock.splice(0)
-        : this.guardianFlock.splice(0, 1)
+    if (hit.rescueLantern) this.rescue(gd.x, gd.y + 18, true)
+    if (hit.freeFlock || hit.freeAll || hit.calmed) {
+      const freed =
+        hit.calmed || hit.freeAll
+          ? this.guardianFlock.splice(0)
+          : this.guardianFlock.splice(0, 1)
       for (const kind of freed)
         if (this.flock.length < FLOCK_MAX)
           this.flock.push({
@@ -1529,7 +1853,7 @@ class LanternSwarm implements ArcadeGameInstance {
     const lantern = beamFor(this.charm?.kind ?? null)
     for (const b of this.beams) {
       if (b.owner === 'lantern' && this.charm?.kind === 'kite') this.curve(b)
-      if (!this.glow && this.place.zone.sky === 'aurora')
+      if (!this.glow && this.fieldSky === 'aurora')
         b.vx = Math.max(
           -2,
           Math.min(2, b.vx + curtainBend(b.x, b.y, this.stageTick)),
@@ -1538,7 +1862,7 @@ class LanternSwarm implements ArcadeGameInstance {
       b.y += b.vy
       if (
         !this.glow &&
-        this.place.zone.sky === 'garden' &&
+        this.fieldSky === 'garden' &&
         flowerBlocks(b.x, b.y, this.stageTick)
       ) {
         b.y = -99
@@ -1566,7 +1890,7 @@ class LanternSwarm implements ArcadeGameInstance {
         if (b.owner === 'pierce') b.pierced.push(hit)
         else b.y = -99
         if (ours) this.countHit()
-        this.gauge = Math.min(GAUGE_MAX, this.gauge + GAUGE_REFILL)
+        this.gauge = Math.min(this.gaugeMax, this.gauge + GAUGE_REFILL)
         this.hitMoth(hit)
         continue
       }
@@ -1616,6 +1940,7 @@ class LanternSwarm implements ArcadeGameInstance {
         continue
       }
       if (this.alive && this.safe === 0 && this.shipHit(d.x, d.y, 3)) {
+        this.dustHits++
         d.y = H + 99
         if (this.charm?.kind === 'mirror') {
           this.charm = null
@@ -1822,9 +2147,22 @@ class LanternSwarm implements ArcadeGameInstance {
     this.drifters = this.drifters.filter((d) => d.tx !== -99)
   }
 
+  private recordStage(perfect = false) {
+    if (this.demo) return
+    const key = medalKey(this.place.zone.id, this.place.stageIndex)
+    const bits = stageMedals(perfect, this.flock.length, this.dustHits)
+    if (bits) this.medals[key] = (this.medals[key] ?? 0) | bits
+    this.tokens = Math.min(
+      999,
+      this.tokens + 1 + (perfect ? 2 : 0) + (this.guardian ? 1 : 0),
+    )
+    if (perfect) this.perfectWatches++
+    this.keepMeta()
+  }
   private checkStageEnd() {
     if (this.guardian) {
       if (!this.guardian.done) return
+      this.recordStage()
       this.clear = CLEAR_TICKS
       this.banner = {
         text: 'WATCH CLEAR!',
@@ -1838,6 +2176,7 @@ class LanternSwarm implements ArcadeGameInstance {
     this.clear = CLEAR_TICKS
     if (this.glow) {
       const perfect = this.glowHits === this.glowTotal
+      this.recordStage(perfect)
       this.tally.glows++
       if (perfect) {
         this.tally.perfectGlows++
@@ -1856,6 +2195,7 @@ class LanternSwarm implements ArcadeGameInstance {
         ticks: CLEAR_TICKS,
       }
     } else {
+      this.recordStage()
       this.banner = { text: 'STAGE CLEAR!', ticks: CLEAR_TICKS }
     }
     this.sound.play('level')
@@ -2034,7 +2374,8 @@ class LanternSwarm implements ArcadeGameInstance {
           aim !== null &&
           this.flock.length >= 3 &&
           Math.abs(aim - this.x) < 8))
-    if (sendHome) held.b = this.bTicks === 0
+    if (gd?.needsWelcome) held.b = true
+    else if (sendHome) held.b = this.bTicks === 0
     else if (welcome) held.b = true
     // Beam whenever something is roughly overhead.
     const overhead =
@@ -2054,7 +2395,29 @@ class LanternSwarm implements ArcadeGameInstance {
     const sky = this.chart
       ? WATCHES[this.chart.watch]![this.chart.choice]!.sky
       : this.place.zone.sky
-    renderSkyBack(g, sky, this.glow && !this.chart && !this.results, this.tick)
+    renderSkyBack(
+      g,
+      sky,
+      this.glow && !this.chart && !this.results,
+      this.tick,
+      this.credits ? 6 : this.place.stageIndex,
+    )
+    if (this.menu) {
+      this.renderFestivalMenu(g)
+      return
+    }
+    if (this.medalPage !== null) {
+      this.renderMedals(g, this.medalPage)
+      return
+    }
+    if (this.workshop) {
+      this.renderWorkshop(g)
+      return
+    }
+    if (this.credits) {
+      this.renderCredits(g)
+      return
+    }
     this.renderNearStars(g)
     renderSkyFront(g, sky, this.tick)
     if (this.chart || this.results) {
@@ -2132,7 +2495,7 @@ class LanternSwarm implements ArcadeGameInstance {
 
   /** The nearest stars streak past (the game's own, on its seeded layout). */
   private renderLateHazards(g: CanvasRenderingContext2D) {
-    const sky = this.place.zone.sky
+    const sky = this.fieldSky
     if (sky === 'storm') {
       const clouds = [cloudAt(this.stageTick), ...this.clouds]
       for (const c of clouds) {
@@ -2325,7 +2688,7 @@ class LanternSwarm implements ArcadeGameInstance {
     const flap = Math.floor((this.tick + m.col * 7) / 8) % 2
     const hidden =
       !this.glow &&
-      this.place.zone.sky === 'storm' &&
+      this.fieldSky === 'storm' &&
       !lightning(this.stageTick) &&
       (inCloud(m.x, m.y, this.stageTick) ||
         this.clouds.some(
@@ -2396,6 +2759,186 @@ class LanternSwarm implements ArcadeGameInstance {
   }
 
   /** The Watch's results card: shots, hits and hit ratio, Glows, escort bonuses and the Flock. */
+  private festivalTitle(
+    g: CanvasRenderingContext2D,
+    title: string,
+    sub: string,
+  ) {
+    drawText(g, title, W / 2, 35, {
+      scale: 2,
+      align: 'center',
+      color: RAMPS.gold[4],
+      outline: INK,
+    })
+    drawText(g, sub, W / 2, 57, {
+      align: 'center',
+      color: RAMPS.pink[3],
+      outline: INK,
+    })
+  }
+  private renderFestivalMenu(g: CanvasRenderingContext2D) {
+    this.festivalTitle(g, 'LANTERN SWARM', 'THE LONG NIGHT FESTIVAL')
+    this.menuItems.forEach((item, i) => {
+      const y = 85 + i * 36
+      hudPanel(
+        g,
+        18,
+        y,
+        W - 36,
+        30,
+        i === this.menu!.cursor ? RAMPS.gold : RAMPS.purple,
+      )
+      drawText(g, item, W / 2, y + 11, {
+        align: 'center',
+        color: '#ffffff',
+        outline: INK,
+      })
+    })
+    if (this.ending)
+      drawText(
+        g,
+        this.ending === 'true' ? 'TRUE DAWN EARNED' : 'DAWN REACHED',
+        W / 2,
+        220,
+        { align: 'center', color: RAMPS.gold[4], outline: INK },
+      )
+    drawText(g, 'UP / DOWN  A SELECT', W / 2, H - 25, {
+      align: 'center',
+      color: RAMPS.teal[3],
+      outline: INK,
+    })
+  }
+  private renderWorkshop(g: CanvasRenderingContext2D) {
+    const w = this.workshop!
+    this.festivalTitle(g, 'LANTERN WORKSHOP', 'FESTIVAL TOKENS ' + this.tokens)
+    WORKSHOP.forEach((item, i) => {
+      const y = 74 + i * 29
+      const available = this.canBuy(item.id) && this.tokens >= item.cost
+      hudPanel(g, 10, y, W - 20, 26, i === w.cursor ? RAMPS.gold : RAMPS.purple)
+      drawText(g, item.label, 16, y + 4, {
+        color: available ? '#ffffff' : RAMPS.steel[3],
+        outline: INK,
+      })
+      drawText(g, String(item.cost), W - 17, y + 4, {
+        align: 'right',
+        color: RAMPS.gold[4],
+        outline: INK,
+      })
+      drawText(
+        g,
+        this.canBuy(item.id) ? item.hint : 'ALREADY EQUIPPED',
+        16,
+        y + 14,
+        { color: RAMPS.teal[3], outline: INK },
+      )
+    })
+    hudPanel(
+      g,
+      10,
+      220,
+      W - 20,
+      25,
+      w.cursor === WORKSHOP.length ? RAMPS.gold : RAMPS.purple,
+    )
+    drawText(g, 'FLY ON', W / 2, 229, {
+      align: 'center',
+      color: '#ffffff',
+      outline: INK,
+    })
+    drawText(g, 'A BUY / SELECT   B SKIP', W / 2, H - 18, {
+      align: 'center',
+      color: RAMPS.gold[4],
+      outline: INK,
+    })
+  }
+  private renderMedals(g: CanvasRenderingContext2D, page: number) {
+    const zone = ZONES[page]!
+    this.festivalTitle(
+      g,
+      'MEDAL BOARD',
+      zone.name + ' ' + (page + 1) + '/' + ZONES.length,
+    )
+    zone.stages.forEach((stage, i) => {
+      const y = 75 + i * 26
+      const bits = this.medals[medalKey(zone.id, i)] ?? 0
+      hudPanel(g, 8, y, W - 16, 24)
+      drawText(g, stage.name.slice(0, 17), 13, y + 9, {
+        color: '#ffffff',
+        outline: INK,
+      })
+      for (const [j, bit] of [
+        MEDALS.perfect,
+        MEDALS.flock,
+        MEDALS.noDust,
+      ].entries()) {
+        const x = W - 50 + j * 15
+        g.fillStyle = bits & bit ? RAMPS.gold[3] : RAMPS.steel[1]
+        g.fillRect(x, y + 5, 11, 13)
+        drawText(g, ['P', 'F', 'D'][j]!, x + 5, y + 8, {
+          align: 'center',
+          color: '#ffffff',
+          outline: INK,
+        })
+      }
+    })
+    drawText(g, 'P PERFECT  F FLOCK  D NO DUST', W / 2, H - 40, {
+      align: 'center',
+      color: RAMPS.teal[3],
+      outline: INK,
+    })
+    drawText(g, 'LEFT / RIGHT   B BACK', W / 2, H - 20, {
+      align: 'center',
+      color: RAMPS.gold[4],
+      outline: INK,
+    })
+  }
+  private renderCredits(g: CanvasRenderingContext2D) {
+    const c = this.credits!
+    const trueDawn = c.ending === 'true'
+    this.festivalTitle(
+      g,
+      trueDawn ? 'TRUE DAWN' : 'DAWN',
+      trueDawn ? 'EVERY LIGHT COMES HOME' : 'THE FESTIVAL WAKES',
+    )
+    const count = trueDawn ? 40 : 12
+    const kinds = Object.keys(KIND_ART) as Kind[]
+    for (let i = 0; i < count; i++) {
+      const x = ((i * 27 + c.ticks * 0.55) % (W + 40)) - 20
+      const y = 93 + (i % 5) * 17 + Math.sin(c.ticks / 40 + i) * 7
+      drawMoth(
+        g,
+        KIND_ART[kinds[i % kinds.length]!],
+        x,
+        y,
+        0,
+        Math.floor(c.ticks / 8) % 2,
+      )
+      if (trueDawn) glow(g, x, y + 8, 7, RAMPS.gold[3], 0.35)
+    }
+    drawLantern(g, W / 2, 183, false, c.ticks)
+    drawText(g, 'THE LONG NIGHT FESTIVAL', W / 2, 205, {
+      align: 'center',
+      color: '#ffffff',
+      outline: INK,
+    })
+    drawText(g, 'A KIND ROBOTS ARCADE GAME', W / 2, 221, {
+      align: 'center',
+      color: RAMPS.gold[4],
+      outline: INK,
+    })
+    drawText(g, 'PERFECT GLOWS ' + this.perfectWatches + '/5', W / 2, 237, {
+      align: 'center',
+      color: RAMPS.teal[3],
+      outline: INK,
+    })
+    if (c.ticks >= 360)
+      drawText(g, 'A TO FINISH', W / 2, H - 20, {
+        align: 'center',
+        color: RAMPS.gold[4],
+        outline: INK,
+      })
+  }
+
   private renderResults(g: CanvasRenderingContext2D, r: Results) {
     const x = 18
     const y = 46
@@ -2463,6 +3006,14 @@ class LanternSwarm implements ArcadeGameInstance {
           Math.floor(this.tick / 9) % 2,
         ),
       )
+      if (this.routeHint)
+        drawText(
+          g,
+          i === 0 ? 'STANDARD CHARMS' : 'SCOUT: EXTRA CRANE',
+          x + cw / 2,
+          y + 65,
+          { align: 'center', color: RAMPS.gold[4], outline: INK },
+        )
       drawText(g, zone.name, x + cw / 2, y + 74, {
         align: 'center',
         color: chosen ? '#ffffff' : RAMPS.purple[4],
@@ -2571,11 +3122,16 @@ class LanternSwarm implements ArcadeGameInstance {
       H - 10,
       52,
       4,
-      this.gauge / GAUGE_MAX,
+      this.gauge / this.gaugeMax,
       ready ? RAMPS.gold : RAMPS.pink,
     )
     g.fillStyle = '#ffffff'
-    g.fillRect(W - 58 + Math.round((52 * FRIEND_AT) / GAUGE_MAX), H - 11, 1, 6)
+    g.fillRect(
+      W - 58 + Math.round((52 * FRIEND_AT) / this.gaugeMax),
+      H - 11,
+      1,
+      6,
+    )
     if (this.charm) {
       const left = this.charm.ticks
       drawSprite(g, CHARM_SPRITES[this.charm.kind], W - 72, H - 8)

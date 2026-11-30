@@ -213,6 +213,59 @@ const STORY_PANEL = 330
 export const PLUMBER_LARGE_TEXT = 1.25
 export const PLUMBER_SLOW_READING = 1.6
 const BOSS_LINE_TICKS = 150
+/** The rescue credits roll after the finale (t-012): about 24 seconds, skippable. */
+const CREDITS_TICKS = 1440
+/** Ticks before A/Start may skip the roll, so the press that left the finale does not. */
+export const CREDITS_SKIP_GRACE = 30
+
+export type PlumberCreditLine = {
+  words: string
+  size: number
+  color: string
+}
+
+/**
+ * The rescue/ending credits (conductor save-the-plumber t-012): the heroine,
+ * Teo, every boss who let a river go, and what the game is made of. `{name}`
+ * is never left in; the caller passes the heroine's display name.
+ */
+export function plumberCredits(name: string): PlumberCreditLine[] {
+  const head = (words: string): PlumberCreditLine => ({
+    words,
+    size: 11,
+    color: '#f2c6a0',
+  })
+  const line = (words: string, color = '#fff4dc'): PlumberCreditLine => ({
+    words,
+    size: 15,
+    color,
+  })
+  const gap: PlumberCreditLine = { words: '', size: 10, color: '#fff4dc' }
+  return [
+    { words: 'SAVE THE PLUMBER', size: 28, color: '#ffd98a' },
+    gap,
+    head('STARRING'),
+    line(name, '#ffd98a'),
+    gap,
+    head('RESCUED'),
+    line('Teo, plumber and tinkerer'),
+    gap,
+    head('THE BOSSES WHO LET THE RIVERS GO'),
+    ...PLUMBER_WORLDS.slice(0, LAST_WORLD).map((world) =>
+      line(`${world.boss.name} · ${world.name}`, '#d6f2ee'),
+    ),
+    gap,
+    head('MADE AT KIND ROBOTS'),
+    line('Original painted worlds and characters'),
+    line('Original chiptune score and sound'),
+    gap,
+    {
+      words: 'The rivers are home. Thanks for playing!',
+      size: 15,
+      color: '#ffd98a',
+    },
+  ]
+}
 /** Ticks to walk one world-map path, and to draw a newly opened one. */
 const MAP_WALK = 26
 const MAP_REVEAL = 50
@@ -251,6 +304,7 @@ type Mode =
   | 'dying'
   | 'clear'
   | 'victory'
+  | 'credits'
   | 'over'
 
 type Body = { x: number; y: number; vx: number; vy: number }
@@ -1102,8 +1156,16 @@ export class PlumberRun implements ArcadeGameInstance {
         ) {
           if (this.stageIndex + 1 < CAMPAIGN.length)
             this.enterMap(this.mapReveal)
-          else this.over = true
+          else this.setMode('credits', this.creditsTicks)
         }
+        return
+      case 'credits':
+        if (
+          !this.modeTimer ||
+          (this.creditsTicks - this.modeTimer >= CREDITS_SKIP_GRACE &&
+            (keys.pressed.start || keys.pressed.a))
+        )
+          this.over = true
         return
       case 'over':
         if (!this.modeTimer) this.over = true
@@ -6176,6 +6238,8 @@ export class PlumberRun implements ArcadeGameInstance {
         return this.renderName(g)
       case 'victory':
         return this.renderVictory(g)
+      case 'credits':
+        return this.renderCredits(g)
       case 'story':
         return this.renderStory(g)
       default:
@@ -6245,6 +6309,13 @@ export class PlumberRun implements ArcadeGameInstance {
   get storyPanelTicks() {
     return Math.round(
       STORY_PANEL * (this.slowReading ? PLUMBER_SLOW_READING : 1),
+    )
+  }
+
+  /** How long the rescue credits roll before the run ends by itself. */
+  get creditsTicks() {
+    return Math.round(
+      CREDITS_TICKS * (this.slowReading ? PLUMBER_SLOW_READING : 1),
     )
   }
 
@@ -7053,6 +7124,71 @@ export class PlumberRun implements ArcadeGameInstance {
       13,
       '#ffd98a',
     )
+  }
+
+  /**
+   * Where each credit line sits at roll progress `t` (0..1). The roll scrolls
+   * up over the credits vista; under calm motion it never moves, it shows one
+   * still page of lines at a time instead.
+   */
+  creditsLayout(t: number): { line: PlumberCreditLine; y: number }[] {
+    const lines = plumberCredits(this.displayName)
+    const step = (line: PlumberCreditLine) => line.size + 9
+    if (this.stillCamera) {
+      const pages: PlumberCreditLine[][] = [[]]
+      let used = 0
+      for (const line of lines) {
+        if (used + step(line) > H - 70 && pages[pages.length - 1]!.length) {
+          pages.push([])
+          used = 0
+        }
+        pages[pages.length - 1]!.push(line)
+        used += step(line)
+      }
+      const page =
+        pages[Math.min(pages.length - 1, Math.floor(t * pages.length))]!
+      const height = page.reduce((sum, line) => sum + step(line), 0)
+      let y = (H - height) / 2 + 12
+      return page.map((line) => {
+        const at = { line, y }
+        y += step(line)
+        return at
+      })
+    }
+    const height = lines.reduce((sum, line) => sum + step(line), 0)
+    let y = H + 16 - t * (H + height + 24)
+    return lines.map((line) => {
+      const at = { line, y }
+      y += step(line)
+      return at
+    })
+  }
+
+  private renderCredits(g: CanvasRenderingContext2D) {
+    const t = 1 - this.modeTimer / this.creditsTicks
+    const art = stagePlate(PLUMBER_ART.cutscene('credits-vista'))
+    if (art) {
+      const shot = this.stillCamera ? 0.5 : t
+      const zoom = 1.06
+      g.drawImage(
+        art,
+        (W - W * zoom) * shot,
+        (H - H * zoom) / 2,
+        W * zoom,
+        H * zoom,
+      )
+    } else {
+      g.fillStyle = '#1c2946'
+      g.fillRect(0, 0, W, H)
+    }
+    g.fillStyle = 'rgba(12, 24, 40, 0.55)'
+    g.fillRect(0, 0, W, H)
+    for (const { line, y } of this.creditsLayout(t)) {
+      if (!line.words || y < -line.size || y > H + line.size) continue
+      this.read(g, line.words, W / 2, y, line.size, line.color)
+    }
+    if (this.creditsTicks - this.modeTimer >= CREDITS_SKIP_GRACE)
+      this.text(g, 'A / START · SKIP', W - 8, H - 8, 9, '#d6f2ee', 'right')
   }
 
   private renderSpaceBackdrop(g: CanvasRenderingContext2D) {

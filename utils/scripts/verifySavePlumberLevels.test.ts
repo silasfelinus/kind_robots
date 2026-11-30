@@ -874,8 +874,15 @@ assert.ok(
   readPlumberSave(finale.save)!.done!.includes('8-castle'),
   'the file remembers the last castle',
 )
-for (let i = 0; i < 1000 && !finale.over; i++) finale.update(emptyInput())
-assert.equal(finale.over, true, 'the cabinet ends after the finale')
+for (let i = 0; i < 1000 && (finale.mode as string) === 'victory'; i++)
+  finale.update(emptyInput())
+assert.equal(
+  finale.mode as string,
+  'credits',
+  'the rescue credits roll after the finale (t-012)',
+)
+for (let i = 0; i < 3000 && !finale.over; i++) finale.update(emptyInput())
+assert.equal(finale.over, true, 'the cabinet ends after the credits')
 
 // Powerups: Springstep, Bottled Storm, Pocket Lift and water hearts.
 const allKinds = new Set(

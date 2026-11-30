@@ -177,6 +177,7 @@ export const SITEMAP_PATHS: readonly string[] = [
   '/silas',
   '/privacy',
   '/register',
+  '/play/slime-city-feedback',
   ...SHARE_PREVIEWS.map((preview) => preview.route),
   ...STANDALONE_GAME_PATHS,
 ]

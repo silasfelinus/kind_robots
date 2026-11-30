@@ -64,6 +64,17 @@
           Six rival crews. Seven districts. One radioactive megacity, and the
           currency is meat.
         </p>
+        <aside class="scs-alpha" data-testid="slime-alpha-notice">
+          <strong>ALPHA</strong>
+          <p>
+            This game is in Alpha and in highly active development. Any cards
+            and rules are subject to change.
+          </p>
+          <p>
+            Feedback, Requests, Extortion letters and Death Threats can be sent
+            <NuxtLink to="/play/slime-city-feedback">here</NuxtLink>.
+          </p>
+        </aside>
         <button
           v-if="lab.journeyOpen && canContinue"
           type="button"
@@ -1220,6 +1231,35 @@ onBeforeUnmount(() => clearTimeout(timer))
 }
 @container slime-splash (max-height: 28rem) {
   .scs-toxic {
+    display: none;
+  }
+}
+.scs-alpha {
+  max-width: min(100%, 34rem);
+  padding: 0.45rem 0.7rem;
+  border-left: 3px solid #d5ff22;
+  background: #140e1bf2;
+  color: #fff4d9;
+  font-size: clamp(0.72rem, 1.8cqh, 0.95rem);
+  line-height: 1.3;
+  text-align: left;
+}
+.scs-alpha strong {
+  color: #d5ff22;
+  font-weight: 1000;
+  letter-spacing: 0.12em;
+}
+.scs-alpha p {
+  margin: 0.15rem 0;
+}
+.scs-alpha a {
+  color: #d5ff22;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+@container slime-splash (max-height: 28rem) {
+  .scs-tagline {
     display: none;
   }
 }

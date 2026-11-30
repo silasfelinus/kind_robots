@@ -1,6 +1,7 @@
 <template>
   <div class="grid gap-3">
     <RulerHookedAudioSettings />
+    <GameHeaderPin class="btn btn-sm btn-outline" />
     <fieldset class="grid gap-3 rounded-xl border p-3">
       <legend class="font-bold">Reading and comfort</legend>
       <label class="grid gap-1">

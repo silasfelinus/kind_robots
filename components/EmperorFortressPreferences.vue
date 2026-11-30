@@ -35,6 +35,7 @@
           Close
         </button>
       </header>
+      <GameHeaderPin class="btn btn-sm btn-outline mb-5" />
       <fieldset class="mb-5 rounded-lg border border-warning/30 p-3">
         <legend class="px-1 font-semibold text-warning">
           Legacy of the crown

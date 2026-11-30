@@ -329,6 +329,8 @@
         <cart-button />
       </div>
 
+      <GameHeaderPin class="btn btn-sm btn-outline w-full" />
+
       <nav
         class="flex flex-col gap-1 rounded-xl border border-base-300 bg-base-200/50 p-2"
         aria-label="Your pages"

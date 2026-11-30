@@ -33,6 +33,7 @@
 
         <!-- cthulhuquarium/t-107: shown only once a second style is on offer. -->
         <cthulhuquarium-style-picker />
+        <GameHeaderPin class="btn btn-sm btn-outline" />
 
         <label class="flex flex-col gap-1">
           <span class="text-sm font-bold">Sound volume</span>

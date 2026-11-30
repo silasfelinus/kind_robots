@@ -205,6 +205,7 @@
             Close
           </button>
         </div>
+        <GameHeaderPin class="btn btn-sm btn-outline my-2" />
         <memory-dungeon-deck-selector
           :selected="world.deck"
           :mature-available="world.matureAvailable"

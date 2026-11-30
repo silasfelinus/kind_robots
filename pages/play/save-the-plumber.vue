@@ -429,6 +429,7 @@
                 These sound and accessibility options apply across the Arcade
                 and are saved on this device.
               </p>
+              <GameHeaderPin class="plumber-control" />
               <div
                 v-if="saveOwner.authenticatedUserId"
                 class="plumber-guide-action flex-col items-stretch"

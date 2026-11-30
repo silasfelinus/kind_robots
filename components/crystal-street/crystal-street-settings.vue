@@ -8,6 +8,7 @@
         class="kr-pane-scroll grid grid-cols-1 content-start gap-3 p-3 @3xl:grid-cols-2"
         data-testid="cs-settings"
       >
+        <GameHeaderPin class="btn btn-sm btn-outline" />
         <fieldset
           v-for="group in GROUPS"
           :key="group.key"

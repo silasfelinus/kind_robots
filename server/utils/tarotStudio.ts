@@ -9,6 +9,7 @@ import prisma from '~/server/utils/prisma'
 import { artRequestKeyFingerprint } from '~/server/utils/artRequestKey'
 import {
   TAROT_DECK_SEEDS,
+  currentSeedLoras,
   currentSeedPrompt,
   parseLoraLines,
   priorSeedPrompts,
@@ -114,7 +115,7 @@ export async function upgradeUntouchedCardPrompts(
 ) {
   const cards = await client.tarotCard.findMany({
     where: { deckId },
-    select: { id: true, key: true, prompt: true },
+    select: { id: true, key: true, prompt: true, loras: true },
   })
   let upgraded = 0
   for (const card of cards) {
@@ -122,9 +123,13 @@ export async function upgradeUntouchedCardPrompts(
     if (!current || card.prompt === current) continue
     if (!priorSeedPrompts(deckSlug, card.key).includes(card.prompt.trim()))
       continue
+    // An untouched card also takes the recipe's cast LoRAs, unless someone set its LoRAs.
+    const loras = card.loras.trim()
+      ? card.loras
+      : currentSeedLoras(deckSlug, card.key)
     const result = await client.tarotCard.updateMany({
       where: { id: card.id, prompt: card.prompt },
-      data: { prompt: current },
+      data: { prompt: current, loras },
     })
     upgraded += result.count
   }

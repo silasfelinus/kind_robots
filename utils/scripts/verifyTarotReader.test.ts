@@ -28,6 +28,9 @@ import {
   TAROT_DESIGN_PRESETS,
   TAROT_SAMPLE_CARD_KEYS,
   SUPERKATE_AGES,
+  ZUZU_CARD_CAST,
+  currentSeedLoras,
+  zuzuCardLoras,
   cardScenePrompt,
   superkateFigure,
   currentSeedPrompt,
@@ -573,6 +576,36 @@ for (const entry of ORACLE_READER_LIST.filter((r) => r.id !== 'kind')) {
     assert.ok(card.prompt.startsWith(superkateFigure(card)), card.key)
     if (age < 20) assert.ok(!/zaftig|curvy|hips/i.test(card.prompt), card.key)
   }
+}
+
+// --- Zuzu deck cast: the world of Zuzu, not a koala parade ---
+{
+  const cards = seedTarotCards('zuzu')
+  assert.equal(cards.length, 78)
+  const cast = new Set(cards.map((card) => ZUZU_CARD_CAST[card.key]))
+  assert.ok(cast.size >= 8, 'at least eight cast entries appear')
+  const koala = cards.filter((card) => card.prompt.startsWith('zuzukoala'))
+  assert.ok(koala.length <= 14, `Zuzu leads ${koala.length} cards`)
+  for (const card of cards) {
+    assert.equal(card.loras, zuzuCardLoras(card), card.key)
+    const ids = parseLoraLines(card.loras).map((lora) =>
+      'resourceId' in lora ? lora.resourceId : 0,
+    )
+    // Zuzu (4593) and the abbess (4595) fuse with any second LoRA.
+    if (ids.includes(4593) || ids.includes(4595))
+      assert.equal(ids.length, 1, card.key)
+  }
+  assert.equal(currentSeedLoras('zuzu', 'major-09'), '#4593:1')
+  assert.equal(currentSeedLoras('zuzu', 'major-06'), '#4583:0.6\n#4588:0.6')
+  assert.equal(currentSeedLoras('superkate', 'major-00'), '')
+  // The single-koala prompts stored before the cast still upgrade.
+  const prior = priorSeedPrompts('zuzu', 'major-06')
+  assert.ok(
+    prior.some((text) =>
+      text.startsWith('zuzukoala, Zuzu the wandering koala ronin, chubby'),
+    ),
+  )
+  assert.ok(!prior.includes(currentSeedPrompt('zuzu', 'major-06')!))
 }
 
 console.log('verifyTarotReader: ok')

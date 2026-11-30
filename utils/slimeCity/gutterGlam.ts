@@ -23,5 +23,5 @@ export function gutterBackgroundUrl(
   scene: GutterScene,
   device: GutterDevice,
 ): string {
-  return `/images/slime-city-${scene}-${device}.webp`
+  return `/images/slime-city/slime-city-${scene}-${device}.webp`
 }

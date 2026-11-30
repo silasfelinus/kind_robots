@@ -14,7 +14,7 @@ for (const [index, scene] of GUTTER_SCENES.entries()) {
   )
   for (const device of ['mobile', 'tablet', 'desktop'] as const) {
     const url = gutterBackgroundUrl(scene, device)
-    assert.equal(url, `/images/slime-city-${scene}-${device}.webp`)
+    assert.equal(url, `/images/slime-city/slime-city-${scene}-${device}.webp`)
     urls.add(url)
   }
 }

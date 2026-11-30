@@ -416,8 +416,14 @@ assert.match(
 )
 assert.match(
   hand,
-  /@container clash not \(\(max-width: 46rem\) or \(max-aspect-ratio: 1 \/ 1\)\) \{\s*\.cxh-card\.big \{\s*--y: calc\(var\(--W\) \* 1\.5 - 88cqh\);/s,
+  /@container clash not \(\(max-width: 46rem\) or \(max-aspect-ratio: 1 \/ 1\)\) \{\s*\.cxh \{\s*--big-y: calc\(var\(--W\) \* 1\.5 - 88cqh\);/s,
   'on the wide layout a held card rises off your alleys',
+)
+assert.match(hand, /\.cxh-card\.big \{[^}]*--y: var\(--big-y\);/s)
+assert.match(
+  hand,
+  /\.cxh-levels \{[^}]*bottom: calc\(var\(--W\) \* 1\.5 - var\(--big-y\) \+ 0\.4rem\);/s,
+  'evolution tabs share the held card vertical position',
 )
 assert.match(browserLayoutAudit, /playMatch\(page, clickActivate/)
 assert.match(browserLayoutAudit, /for \(const state of \['report', 'board'\]\)/)

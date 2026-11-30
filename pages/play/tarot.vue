@@ -413,11 +413,20 @@ onBeforeUnmount(() => {
           aria-live="polite"
           tabindex="0"
         >
-          <p
-            class="tarot-label mb-1 text-xs font-black uppercase tracking-wider"
-          >
-            {{ store.reader.name }}, {{ store.reader.title }}
-          </p>
+          <div class="mb-2 flex items-center gap-3">
+            <img
+              :src="store.reader.portrait.src"
+              :alt="store.reader.portrait.alt"
+              class="h-14 w-14 shrink-0 rounded-full border border-base-content/20 object-cover object-top"
+              width="56"
+              height="56"
+              loading="lazy"
+              data-testid="tarot-reader-portrait"
+            />
+            <p class="tarot-label text-xs font-black uppercase tracking-wider">
+              {{ store.reader.name }}, {{ store.reader.title }}
+            </p>
+          </div>
           <p class="mb-3 italic opacity-80">{{ reading.reading.opening }}</p>
           <div
             v-for="(drawn, index) in reading.reading.cards"

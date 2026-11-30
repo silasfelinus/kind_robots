@@ -117,9 +117,17 @@ function reset() {
           </option>
         </select>
       </label>
-      <p class="-mt-1 pl-[6.75rem] text-xs opacity-75">
-        {{ store.reader.tagline }}
-      </p>
+      <div class="-mt-1 flex items-center gap-3 pl-[6.75rem]">
+        <img
+          :src="store.reader.portrait.src"
+          :alt="store.reader.portrait.alt"
+          class="h-16 w-12 shrink-0 rounded-lg border border-base-content/20 object-cover object-top"
+          width="48"
+          height="64"
+          loading="lazy"
+        />
+        <p class="text-xs opacity-75">{{ store.reader.tagline }}</p>
+      </div>
       <label class="flex items-center gap-3">
         <span class="w-24">Text size</span>
         <select

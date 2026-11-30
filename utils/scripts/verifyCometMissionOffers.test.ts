@@ -5,7 +5,8 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { caseThread, type CaseThread } from '../cometAcademy/caseMemory'
-import { CITY_SITES } from '../cometAcademy/cityMap'
+import { CITY_SITES, projectCitySites } from '../cometAcademy/cityMap'
+import { CAMPAIGN_VILLAINS } from '../cometAcademy/campaign'
 import { nightCaseMorning } from '../cometAcademy/earlyNightMornings'
 import {
   EXPANDED_MISSIONS,
@@ -52,6 +53,7 @@ import {
   COMPLETE_NIGHT_DECK,
   POWERS,
   STUDENTS,
+  alignmentTrackFor,
   assignPlayerCase,
   assignTeam,
   callEmergencyVolunteer,
@@ -75,6 +77,7 @@ import {
   selectMissionApproach,
   startFullAcademy,
   studentAvailable,
+  tendInfirmary,
   visitCitySite,
   type AcademyRun,
   type Grade,
@@ -925,3 +928,129 @@ assert.deepEqual(
   [...realTitles].sort(),
   'Every real campaign ending must have a legal new-game witness',
 )
+
+// t-009: cross the complete power/mastermind matrix without mutating saved
+// state. Each witness starts at day one and uses only ordinary engine actions.
+const matrixPairs = new Set<string>()
+const matrixViews = new Set<string>()
+const matrixSites = new Set<string>()
+const matrixLeans = new Set<string>()
+const matrixResults = new Set<string>()
+let matrixInjuryDays = 0
+let matrixTreatments = 0
+let matrixExhausted = 0
+let matrixSkipped = 0
+const mandatoryStoryDays = new Set([8, 11, 15, 16, 17, 20, 23, 24, 26, 29])
+const leanPolicies = ['hero', 'villain', 'rogue'] as const
+for (const [powerIndex, power] of POWERS.entries()) {
+  for (let seed = 1; seed <= CAMPAIGN_VILLAINS.length; seed++) {
+    const lean = leanPolicies[(powerIndex + seed) % leanPolicies.length]!
+    let run = startFullAcademy(power.id, seed)
+    assert.equal(run.power, power.id)
+    const villain = CAMPAIGN_VILLAINS[seed % CAMPAIGN_VILLAINS.length]!
+    assert.equal(run.mastermind, villain.id)
+    const trace: string[] = []
+    for (let day = 1; day <= 29; day++) {
+      assert.equal(run.day, day)
+      assert.equal(run.phase, 'map')
+      assert.equal(run.mastermind, villain.id)
+      const injured = knownContacts(run).filter(
+        (id) => (run.injuries?.[id] ?? 0) > day,
+      )
+      if (injured.length) matrixInjuryDays++
+      const patient = injured.find(
+        (id) => !(run.betrayal?.person === id &&
+          run.betrayal.status !== 'reconciled'),
+      )
+      let daylight = ''
+      if (patient && !mandatoryStoryDays.has(day)) {
+        const treated = tendInfirmary(run, patient)
+        assert.equal(treated.phase, 'dispatch')
+        assert.ok(studentAvailable(treated, patient))
+        assert.equal(treated.infirmaryDays?.at(-1), day)
+        run = treated
+        matrixTreatments++
+        matrixSkipped++
+        daylight = `infirmary:${patient}`
+      } else {
+        const view = day % 2 === 0 ? 'campus' : 'town'
+        const eligible = projectCitySites(view).filter(
+          (site) => (run.visitedDays?.[site.id] ?? -7) <= day - 7,
+        )
+        const site = eligible[(seed + day + powerIndex) % eligible.length]!
+        assert.ok(site, `day ${day} ${view} has an available landmark`)
+        run = visitCitySite(run, site.id)
+        assert.equal(run.phase, 'campus')
+        matrixViews.add(view)
+        matrixSites.add(site.id)
+        const options = encounterFor(run).options
+        const recruit = recruitableContact(run)
+        if (recruit && knownContacts(run).length < 5) {
+          run = recruitContact(run, recruit.id)
+          matrixSkipped++
+          daylight = `${site.id}:recruit:${recruit.id}`
+        } else {
+          const pick =
+            (lean === 'hero' ? options[0] : lean === 'villain' ? options.at(-1) :
+              options[(seed + day) % options.length])!
+          run = chooseEncounter(run, pick.id)
+          daylight = `${site.id}:${pick.id}`
+        }
+      }
+      assert.equal(run.phase, 'dispatch')
+      const calls = incidentsFor(run)
+      const lead = calls.find((call) => call.allegiance === lean) ?? calls[0]!
+      run = assignPlayerCase(run, lead.id)
+      if (day > 3 && knownContacts(run).every((id) => !studentAvailable(run, id))) {
+        matrixExhausted++
+        if (emergencyContact(run)) run = callEmergencyVolunteer(run)
+      }
+      const unavailable = knownContacts(run).filter((id) => !studentAvailable(run, id))
+      for (const id of unavailable) {
+        assert.equal(assignTeam(run, lead.id, [id]), run)
+      }
+      const available = knownContacts(run).filter((id) => studentAvailable(run, id))
+      for (const call of calls) {
+        const free = available.find((id) =>
+          !run.assignments.some((entry) => entry.students.includes(id)),
+        )
+        if (free) run = assignTeam(run, call.id, [free])
+      }
+      const staffing = run.assignments.map((entry) =>
+        `${entry.caseId}:${entry.students.join('+')}`,
+      ).join(',')
+      run = roundTrip(resolveDispatch(run))
+      assert.equal(run.phase, 'debrief')
+      for (const report of run.reports) matrixResults.add(missionResult(report))
+      const marks = run.alignmentLog?.find((night) => night.day === day)?.marks
+      if (marks?.you) matrixLeans.add(marks.you)
+      trace.push(
+        `${day}|${daylight}|${lead.id}|${staffing}|${run.reports.map((report) => missionResult(report)).join(',')}`,
+      )
+      run = roundTrip(nextSchoolDay(run))
+    }
+    assert.equal(run.phase, 'finale')
+    assert.equal(run.day, 30)
+    assert.equal(run.betrayal?.day, 20)
+    const order = lean === 'hero' ? 'protect' : lean === 'villain' ? 'command' : 'share'
+    const ending = roundTrip(finishAcademy(run, order))
+    assert.equal(ending.phase, 'ending')
+    assert.ok(realTitles.some((title) => title === ending.ending))
+    matrixPairs.add(`${power.id}:${villain.id}`)
+    console.log('PROM_MATRIX_WITNESS ' + JSON.stringify({
+      seed, power: power.id, villain: villain.id, policy: lean, order,
+      ending: ending.ending, alignment: alignmentTrackFor(ending, 'you').label,
+      trace,
+    }))
+  }
+}
+assert.equal(matrixPairs.size, POWERS.length * CAMPAIGN_VILLAINS.length)
+assert.equal(matrixPairs.size, 48)
+assert.deepEqual([...matrixViews].sort(), ['campus', 'town'])
+assert.deepEqual([...matrixLeans].sort(), ['hero', 'rogue', 'villain'])
+console.log('PROM_MATRIX_COVERAGE ' + JSON.stringify({
+  pairs: matrixPairs.size, sites: matrixSites.size, views: [...matrixViews],
+  leans: [...matrixLeans], results: [...matrixResults],
+  injuryDays: matrixInjuryDays, treatments: matrixTreatments,
+  rosterExhausted: matrixExhausted, skippedDayScenes: matrixSkipped,
+}))

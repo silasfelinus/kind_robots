@@ -1,6 +1,7 @@
 import { CAST_LOOKS, DEAN_LOOK, TEAM_LOOKS, castLook } from './castLooks'
 import { IDENTITY_ARCS } from './identityArcs'
 import { EXPANDED_MISSIONS } from './expandedNightCases'
+import { LATE_LOCATIONS } from './lateLocations'
 
 // Krea 2 prompts for every Capes & Tassels picture slot still waiting for a
 // render, keyed by the asset key in artSlots.ts. Each names only what is
@@ -338,6 +339,12 @@ const NEW_RECRUIT_REACTION_PROMPTS = Object.fromEntries(
 /** Every authored Krea 2 prompt, by art key; MEDIUM is appended once here. */
 export const PROM_ART_PROMPTS: Record<string, string> = {
   ...identityPrompts,
+  ...Object.fromEntries(
+    Object.entries(LATE_LOCATIONS).map(([siteId, location]) => [
+      `late-returns/${siteId}`,
+      paint(location.art),
+    ]),
+  ),
   // New companions have prose-ready requests, not delivered mood renders.
   ...NEW_RECRUIT_REACTION_PROMPTS,
   // Prompts are registered for jobs; this is NOT evidence of painted delivery.

@@ -1,3 +1,4 @@
+import { PSYCHIC_LAIR_PRESETS } from './psychicLairs'
 import { ALIEN_LAIR_PRESETS } from './alienLairs'
 import { MUTANT_LAIR_PRESETS } from './mutantLairs'
 import { TECH_LAIR_PRESETS } from './techLairs'
@@ -3556,6 +3557,7 @@ export const STAGE_PRESETS: StageDraft[] = [
   ...TECH_LAIR_PRESETS,
   ...MUTANT_LAIR_PRESETS,
   ...ALIEN_LAIR_PRESETS,
+  ...PSYCHIC_LAIR_PRESETS,
 ]
 
 function defaultCrew(stage: StageDraft): WaveCrew {

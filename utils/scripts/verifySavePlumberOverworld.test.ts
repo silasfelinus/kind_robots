@@ -1057,6 +1057,51 @@ assert.equal(fullRun.mode, 'clear')
 assert.equal(fullRun.toolRoll.length, 6)
 assert.ok(fullRun.chapelCaches.has('3-c'))
 
+// Cobalt's sealed hall becomes a separate, one-time Tidecoat cache.
+const cobaltCacheFile = {
+  ...cacheFile,
+  slots: [
+    {
+      ...cacheFile.slots[0],
+      stage: CAMPAIGN.findIndex((stage) => stage.code === '4-1'),
+      node: '4-c',
+      done: ['4-c'],
+    },
+    null,
+    null,
+  ],
+}
+const cobaltCache = createSavePlumberPreview(options(cobaltCacheFile))
+press(cobaltCache, 'start')
+press(cobaltCache, 'a')
+assert.equal(cobaltCache.mapNodeId, '4-c')
+press(cobaltCache, 'a')
+press(cobaltCache, 'a')
+assert.equal(cobaltCache.stage.name, 'Cobalt Chapel Cache')
+for (let i = 0; i < 600 && cobaltCache.mode === 'play'; i++)
+  cobaltCache.update(cacheWalk)
+assert.equal(cobaltCache.mode, 'clear')
+assert.equal(cobaltCache.tokens, 20)
+assert.equal(cobaltCache.lives, 4)
+assert.deepEqual(cobaltCache.toolRoll, ['tidecoat'])
+for (let i = 0; i < 200 && cobaltCache.modeTimer; i++) cobaltCache.update(input)
+assert.equal(cobaltCache.mode, 'map')
+const cobaltSave = readPlumberFile(cobaltCache.save)
+assert.deepEqual(cobaltSave.slots[0]?.chapelCaches, ['4-c'])
+assert.deepEqual(cobaltSave.slots[0]?.toolRoll, ['tidecoat'])
+assert.ok(validPlumberCloudSave(cobaltSave))
+const cobaltReload = createSavePlumberPreview(options(cobaltSave))
+press(cobaltReload, 'start')
+press(cobaltReload, 'a')
+press(cobaltReload, 'x')
+assert.equal(cobaltReload.power, 'tidecoat')
+assert.deepEqual(cobaltReload.toolRoll, [])
+press(cobaltReload, 'a')
+press(cobaltReload, 'a')
+assert.equal(cobaltReload.stage.name, 'Cobalt Chapel')
+assert.equal(cobaltReload.tokens, 20)
+assert.equal(cobaltReload.lives, 4)
+
 // Rustbolt's main road is gated by two real keys, not a map bypass.
 const keep = createSavePlumberPreview(
   options({

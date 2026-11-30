@@ -31,6 +31,8 @@ export type TarotDeckSeed = {
   world: string
   /** A per-card figure (e.g. SuperKate at a different age on every card). */
   figureFor?: (card: TarotCatalogCard) => string
+  /** Per-card LoRA lines (e.g. the cast LoRA of whoever the card shows). */
+  lorasFor?: (card: TarotCatalogCard) => string
   isPublic: boolean
 }
 
@@ -333,6 +335,184 @@ export function superkateFigure(card: Pick<TarotCatalogCard, 'key'>) {
   return `A short, zaftig ${age}-year-old grandmother with laugh lines and a twinkling face, her rainbow-dyed hair streaked with silver and styled with imagination`
 }
 
+/**
+ * Zuzu deck cast (Silas, 2026-11-30: "The zuzu deck should use the other
+ * characters. It should involve the world of zuzu. Not a koala parade").
+ * Every card shows one or two of the Zuzu, Koala Assassin cast, and a card
+ * carries the character LoRA of whoever it shows (conductor
+ * projects/comic-creator/cast-loras/zuzu-koala-assassin.yaml). Zuzu and the
+ * abbess LoRAs fuse with any second LoRA, so a card that pairs either of
+ * them with someone else carries none; two stackable characters share 0.75
+ * of the strength each.
+ */
+type ZuzuCast = {
+  figure: string
+  lora?: { id: number; strength: number; stacks: boolean }
+}
+
+export const ZUZU_CAST = {
+  zuzu: {
+    figure:
+      'zuzukoala, Zuzu the wandering koala ronin, chubby and very short with stubby legs, a small round belly and a big round head, wearing a terracotta zigzag poncho and a wide-brimmed woven straw kasa, a katana strapped across his back',
+    lora: { id: 4593, strength: 1, stacks: false },
+  },
+  sister: {
+    figure:
+      'zkasister, Ling, a ten-year-old fennec fox girl with enormous ears and sand-colored fur, a ragged pale dress, bandaged wrists, a school satchel and a hard, watchful stare',
+    lora: { id: 4583, strength: 0.8, stacks: true },
+  },
+  toddler: {
+    figure:
+      'zkatoddler, Bao, a little fennec fox toddler with enormous ears and sand-colored fur, a ragged checked tunic, big curious eyes and one bandaged paw',
+    lora: { id: 4588, strength: 0.8, stacks: true },
+  },
+  siblings: {
+    figure:
+      'zkasister, zkatoddler, Ling, a ten-year-old fennec fox girl in a ragged pale dress, holding the paw of her little brother Bao, a fennec fox toddler in a checked tunic, both with enormous ears and sand-colored fur',
+  },
+  coyote: {
+    figure:
+      'zkacoyote, a thin one-eyed coyote gunslinger with an eyepatch over his right eye, a battered brown hat, a tattered olive riding coat, a revolver on his right hip and a bandaged stump for a right hand',
+    lora: { id: 4578, strength: 0.8, stacks: true },
+  },
+  abbess: {
+    figure:
+      'zkaabbess, the abbess, an elderly otter nun with a flat round face, brown fur, a black habit and a white wimple',
+    lora: { id: 4595, strength: 0.8, stacks: false },
+  },
+  nun: {
+    figure:
+      'A young otter nun with sleek brown fur, bright eyes, a black habit and a white wimple',
+  },
+  crocodile: {
+    figure:
+      'A huge old crocodile with craggy, dusty armored scales and knowing golden eyes',
+  },
+  lizard: {
+    figure:
+      'A young sand-colored desert monitor lizard with bright curious eyes and a long striped tail',
+  },
+  family: {
+    figure:
+      'Zuzu the koala ronin in his terracotta zigzag poncho and straw kasa, walking with two fennec fox children, Ling in a ragged pale dress and little Bao in a checked tunic',
+  },
+} satisfies Record<string, ZuzuCast>
+
+export type ZuzuCastKey = keyof typeof ZUZU_CAST
+
+/** Who each card shows. Zuzu leads the Swords; the siblings carry the Cups. */
+export const ZUZU_CARD_CAST: Record<string, ZuzuCastKey> = {
+  'major-00': 'toddler',
+  'major-01': 'coyote',
+  'major-02': 'sister',
+  'major-03': 'abbess',
+  'major-04': 'crocodile',
+  'major-05': 'nun',
+  'major-06': 'siblings',
+  'major-07': 'siblings',
+  'major-08': 'toddler',
+  'major-09': 'zuzu',
+  'major-10': 'coyote',
+  'major-11': 'zuzu',
+  'major-12': 'lizard',
+  'major-13': 'zuzu',
+  'major-14': 'nun',
+  'major-15': 'coyote',
+  'major-16': 'zuzu',
+  'major-17': 'sister',
+  'major-18': 'crocodile',
+  'major-19': 'toddler',
+  'major-20': 'abbess',
+  'major-21': 'family',
+  'ace-of-wands': 'toddler',
+  'two-of-wands': 'sister',
+  'three-of-wands': 'coyote',
+  'four-of-wands': 'nun',
+  'five-of-wands': 'coyote',
+  'six-of-wands': 'zuzu',
+  'seven-of-wands': 'sister',
+  'eight-of-wands': 'lizard',
+  'nine-of-wands': 'coyote',
+  'ten-of-wands': 'zuzu',
+  'page-of-wands': 'toddler',
+  'knight-of-wands': 'coyote',
+  'queen-of-wands': 'sister',
+  'king-of-wands': 'crocodile',
+  'ace-of-cups': 'toddler',
+  'two-of-cups': 'siblings',
+  'three-of-cups': 'nun',
+  'four-of-cups': 'sister',
+  'five-of-cups': 'sister',
+  'six-of-cups': 'siblings',
+  'seven-of-cups': 'toddler',
+  'eight-of-cups': 'sister',
+  'nine-of-cups': 'toddler',
+  'ten-of-cups': 'siblings',
+  'page-of-cups': 'toddler',
+  'knight-of-cups': 'sister',
+  'queen-of-cups': 'abbess',
+  'king-of-cups': 'coyote',
+  'ace-of-swords': 'zuzu',
+  'two-of-swords': 'zuzu',
+  'three-of-swords': 'coyote',
+  'four-of-swords': 'zuzu',
+  'five-of-swords': 'coyote',
+  'six-of-swords': 'zuzu',
+  'seven-of-swords': 'coyote',
+  'eight-of-swords': 'coyote',
+  'nine-of-swords': 'zuzu',
+  'ten-of-swords': 'coyote',
+  'page-of-swords': 'sister',
+  'knight-of-swords': 'coyote',
+  'queen-of-swords': 'abbess',
+  'king-of-swords': 'zuzu',
+  'ace-of-pentacles': 'nun',
+  'two-of-pentacles': 'toddler',
+  'three-of-pentacles': 'nun',
+  'four-of-pentacles': 'crocodile',
+  'five-of-pentacles': 'siblings',
+  'six-of-pentacles': 'abbess',
+  'seven-of-pentacles': 'nun',
+  'eight-of-pentacles': 'coyote',
+  'nine-of-pentacles': 'abbess',
+  'ten-of-pentacles': 'nun',
+  'page-of-pentacles': 'sister',
+  'knight-of-pentacles': 'zuzu',
+  'queen-of-pentacles': 'abbess',
+  'king-of-pentacles': 'crocodile',
+}
+
+/** The LoRAs each cast entry stands for (the siblings are two characters). */
+const ZUZU_CAST_LORAS: Record<ZuzuCastKey, ZuzuCastKey[]> = {
+  zuzu: ['zuzu'],
+  sister: ['sister'],
+  toddler: ['toddler'],
+  siblings: ['sister', 'toddler'],
+  coyote: ['coyote'],
+  abbess: ['abbess'],
+  nun: [],
+  crocodile: [],
+  lizard: [],
+  family: [],
+}
+
+export function zuzuCardFigure(card: Pick<TarotCatalogCard, 'key'>) {
+  return ZUZU_CAST[ZUZU_CARD_CAST[card.key] ?? 'zuzu'].figure
+}
+
+export function zuzuCardLoras(card: Pick<TarotCatalogCard, 'key'>) {
+  const members = ZUZU_CAST_LORAS[ZUZU_CARD_CAST[card.key] ?? 'zuzu']
+  const loras = members.flatMap((key) => {
+    const entry: ZuzuCast = ZUZU_CAST[key]
+    return entry.lora ? [entry.lora] : []
+  })
+  if (loras.length > 1 && loras.some((lora) => !lora.stacks)) return ''
+  const scale = loras.length > 1 ? 0.75 : 1
+  return loras
+    .map((lora) => `#${lora.id}:${Number((lora.strength * scale).toFixed(2))}`)
+    .join('\n')
+}
+
 export const TAROT_DECK_SEEDS: TarotDeckSeed[] = [
   {
     slug: 'superkate',
@@ -390,7 +570,9 @@ export const TAROT_DECK_SEEDS: TarotDeckSeed[] = [
     figure:
       'zuzukoala, Zuzu the wandering koala ronin, chubby and very short with stubby legs, a small round belly and a big round head, wearing a terracotta zigzag poncho and a wide-brimmed woven straw kasa, one katana at his side',
     world:
-      'A weird western fairy-tale frontier of open dusty plains and distant ruins under dramatic cinematic light',
+      'The weird-west samurai frontier around the town of Hollow Bell, false-front saloons beside paper-screen tea houses, adobe missions, mesas and dry creek beds under a low gold sun',
+    figureFor: (card) => zuzuCardFigure(card),
+    lorasFor: (card) => zuzuCardLoras(card),
     isPublic: false,
   },
 ]
@@ -410,12 +592,14 @@ function seedScenePrompt(deck: TarotDeckSeed, card: TarotCatalogCard) {
 
 /** SuperKate's world line before the ages theme (it said "grown-up"). */
 const WORLDS_2026_11_28: Record<string, string> = {
+  zuzu: 'A weird western fairy-tale frontier of open dusty plains and distant ruins under dramatic cinematic light',
   superkate:
     'Grown-up fantasy illustration with vivid rainbow hair color, salon artistry and richly textured pigments',
 }
 
 /** SuperKate's single figure from kind_robots#6136, before the ages theme. */
 const FIGURES_2026_11_29: Record<string, string> = {
+  zuzu: 'zuzukoala, Zuzu the wandering koala ronin, chubby and very short with stubby legs, a small round belly and a big round head, wearing a terracotta zigzag poncho and a wide-brimmed woven straw kasa, one katana at his side',
   superkate:
     'A short, zaftig grown woman with a soft, full, curvy figure, wide hips, a confident grown-up face and warm laugh lines, her hair dyed in vivid rainbow colors and styled with imagination',
 }
@@ -483,6 +667,12 @@ export function legacySeedPrompt(deckSlug: string, cardKey: string) {
 export function currentSeedPrompt(deckSlug: string, cardKey: string) {
   const found = findSeed(deckSlug, cardKey)
   return found ? seedScenePrompt(found.deck, found.card) : null
+}
+
+/** The current seeded LoRA lines for a catalog card ('' when the deck has none). */
+export function currentSeedLoras(deckSlug: string, cardKey: string) {
+  const found = findSeed(deckSlug, cardKey)
+  return found?.deck.lorasFor?.(found.card) ?? ''
 }
 
 /** The card's scene recipe: its edited prompt, or the current seed if untouched. */
@@ -645,7 +835,7 @@ export function seedTarotCards(deckSlug: string) {
     oracleId: card.oracleId,
     prompt: deck ? seedScenePrompt(deck, card) : '',
     checkpoint: deck?.defaultCheckpoint ?? null,
-    loras: '',
+    loras: deck?.lorasFor?.(card) ?? '',
     status: 'DRAFT',
     upright: '',
     reversed: '',

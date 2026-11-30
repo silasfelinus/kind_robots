@@ -228,7 +228,6 @@ run.render(g)
 assert.ok(styles.has('#7fb8d8'), 'stranded fish are drawn')
 assert.ok(words.includes('LOW TIDE'), 'the Low Tide banner shows')
 
-let clock = 0
 const t0 = run.tick
 runToDeck(run)
 // Clear the mast without touching the Pearl, then roll off the stern.
@@ -254,7 +253,7 @@ jumpRight(run)
 hold(run, ['right', 'a'], () => run.mode !== 'play', 'up to the shore')
 assert.equal(run.mode, 'clear', 'Low Tide runs dry all the way to the goal')
 assert.equal(run.deaths, 0)
-clock = run.tick - t0
+const clock = run.tick - t0
 console.log(
   `Low Tide dry run, bell to goal: ${clock} ticks (${(clock / 60).toFixed(1)} s)`,
 )

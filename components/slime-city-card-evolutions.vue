@@ -10,7 +10,7 @@
   <ol
     class="sce"
     :style="{ '--count': stages.length }"
-    :aria-label="cardName + ': every evolution'"
+    :aria-label="cardName + ': card evolutions'"
     data-testid="slime-card-evolutions"
   >
     <li v-for="stage in stages" :key="stage.label">
@@ -36,7 +36,7 @@ import {
 } from '~/utils/slimeCity/clashEvolutions'
 import { cardById } from '~/utils/slimeCity/prototypes'
 
-const props = defineProps<{ cardId: string }>()
+const props = defineProps<{ cardId: string; level?: number }>()
 
 const cardName = computed(() => cardById(props.cardId)?.name ?? props.cardId)
 const stages = computed(() => {
@@ -49,7 +49,7 @@ const stages = computed(() => {
     out[CLASH_MAX_LEVEL - 1]!.pick = 0
     out.push({ label: 'LV 3 · OPTION B', level: CLASH_MAX_LEVEL, pick: 1 })
   }
-  return out
+  return props.level ? out.filter((stage) => stage.level === props.level) : out
 })
 </script>
 

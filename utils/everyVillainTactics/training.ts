@@ -2812,7 +2812,11 @@ export function magicCrewCells(
   if (tileAt(state.map, center).wall) return []
   const offsets =
     kind === 'magic-fire'
-      ? [{ x: -1, y: 0 }, { x: 0, y: 0 }, { x: 1, y: 0 }]
+      ? [
+          { x: -1, y: 0 },
+          { x: 0, y: 0 },
+          { x: 1, y: 0 },
+        ]
       : Array.from({ length: 9 }, (_, i) => ({
           x: (i % 3) - 1,
           y: Math.floor(i / 3) - 1,
@@ -2848,7 +2852,9 @@ export function magicCrewPlan(state: TrainingState, enemy: Unit): boolean {
   const kind = magicCrewKind(enemy)
   if (!kind) return false
   if (enemy.hp <= 0) return true
-  const targets = state.units.filter((unit) => unit.team === 'squad' && unit.hp > 0)
+  const targets = state.units.filter(
+    (unit) => unit.team === 'squad' && unit.hp > 0,
+  )
   const center = enemy.magicCrewTarget
   if (center) {
     enemy.magicCrewTarget = null
@@ -2857,19 +2863,24 @@ export function magicCrewPlan(state: TrainingState, enemy: Unit): boolean {
       kind === 'magic-fire' &&
       cells.some((cell) =>
         state.rules?.hazards.some(
-          (hazard) => hazard.kind === 'water' && gridDistance(cell, hazard) === 0,
+          (hazard) =>
+            hazard.kind === 'water' && gridDistance(cell, hazard) === 0,
         ),
       )
     const victims = targets.filter((unit) =>
       cells.some((cell) => gridDistance(cell, unit) === 0),
     )
-    if (doused) note(state, aliasFor(enemy) + ' loses the whole candle chain to water.')
+    if (doused)
+      note(state, aliasFor(enemy) + ' loses the whole candle chain to water.')
     else if (kind === 'magic-fire') {
       for (const victim of victims) hurtUnit(state, victim, 1)
       note(state, aliasFor(enemy) + ' ignites the candle chain.')
     } else {
       for (const victim of victims)
-        if (!tileAt(state.map, victim).cover && !victim.statuses.includes('suppressed'))
+        if (
+          !tileAt(state.map, victim).cover &&
+          !victim.statuses.includes('suppressed')
+        )
           victim.statuses.push('suppressed')
       note(state, aliasFor(enemy) + ' rains ink on the exposed squares.')
     }

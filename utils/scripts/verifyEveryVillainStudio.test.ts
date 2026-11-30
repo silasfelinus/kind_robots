@@ -271,8 +271,12 @@ for (const stage of magicLairs) {
   for (const perspective of ['hero', 'villain'] as const) {
     const lead = 'accident-fire'
     const battle = trainingState(41, stage, { lead })
-    const captain = battle.units.find((unit) => unit.henchmanName === species.captain)!
-    const member = battle.units.find((unit) => unit.henchmanName === species.name)!
+    const captain = battle.units.find(
+      (unit) => unit.henchmanName === species.captain,
+    )!
+    const member = battle.units.find(
+      (unit) => unit.henchmanName === species.name,
+    )!
     captain.hp = 0
     assert.deepEqual(applyCrewDefections(battle), [
       species.captain + ': ' + species.loyalty,
@@ -298,7 +302,10 @@ for (const kind of ['magic-fire', 'magic-air'] as const) {
   const captain = battle.units.find((unit) => magicCrewKind(unit) === kind)!
   const hero = battle.units.find((unit) => unit.team === 'squad')!
   captain.magicCrewTarget = { x: hero.x, y: hero.y }
-  assert.equal(magicCrewWarningAt(battle, hero), kind === 'magic-fire' ? 'CANDLE' : 'INK')
+  assert.equal(
+    magicCrewWarningAt(battle, hero),
+    kind === 'magic-fire' ? 'CANDLE' : 'INK',
+  )
   const saved = createSave({
     slot: 'auto',
     perspective: 'hero',
@@ -309,23 +316,26 @@ for (const kind of ['magic-fire', 'magic-air'] as const) {
   })
   const loaded = loadSave(JSON.stringify(saved))
   assert.ok(loaded.ok, stage.id)
-  assert.deepEqual(loaded.save.state.units.find((unit) => unit.id === captain.id)?.magicCrewTarget, captain.magicCrewTarget)
+  assert.deepEqual(
+    loaded.save.state.units.find((unit) => unit.id === captain.id)
+      ?.magicCrewTarget,
+    captain.magicCrewTarget,
+  )
   const threatened = magicCrewCells(battle, kind, hero)
-  assert.ok(threatened.some((point) => point.x === hero.x && point.y === hero.y))
+  assert.ok(
+    threatened.some((point) => point.x === hero.x && point.y === hero.y),
+  )
   const doused = threatened.some((point) =>
     battle.rules?.hazards.some(
       (hazard) =>
-        hazard.kind === 'water' &&
-        point.x === hazard.x &&
-        point.y === hazard.y,
+        hazard.kind === 'water' && point.x === hazard.x && point.y === hazard.y,
     ),
   )
   const beforeHp = hero.hp
   assert.equal(magicCrewPlan(battle, captain), true)
   assert.equal(captain.magicCrewTarget, null)
   assert.equal(magicCrewWarningAt(battle, hero), null)
-  if (kind === 'magic-fire')
-    assert.equal(hero.hp, beforeHp - (doused ? 0 : 1))
+  if (kind === 'magic-fire') assert.equal(hero.hp, beforeHp - (doused ? 0 : 1))
   else if (!tileAt(battle.map, hero).cover)
     assert.ok(hero.statuses.includes('suppressed'))
 }

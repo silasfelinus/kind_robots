@@ -40,10 +40,7 @@ export const useGameHeaderPinsStore = defineStore('gameHeaderPins', () => {
     preferences.value = { ...preferences.value, [route]: pinned }
     if (typeof window === 'undefined') return
     try {
-      window.localStorage.setItem(
-        storageKey,
-        JSON.stringify(preferences.value),
-      )
+      window.localStorage.setItem(storageKey, JSON.stringify(preferences.value))
     } catch {}
   }
 

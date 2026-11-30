@@ -215,6 +215,7 @@ import {
 const props = defineProps<{
   poster: AdvertPoster
   images: Record<string, string>
+  registerForExport?: boolean
 }>()
 
 const ARCADE_CHIP_COLORS = ['#f9a8d4', '#a5f3fc', '#bbf7d0', '#fde68a']
@@ -375,7 +376,7 @@ function measure(): void {
 }
 
 function register(): void {
-  if (!posterEl.value) return
+  if (!posterEl.value || props.registerForExport === false) return
   if (registeredSlug)
     advertStore.releasePosterElement(registeredSlug, posterEl.value)
   registeredSlug = props.poster.slug

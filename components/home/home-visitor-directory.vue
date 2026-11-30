@@ -196,43 +196,51 @@
     </div>
     <dialog
       ref="launchDialog"
-      class="modal modal-bottom sm:modal-middle"
+      class="visitor-poster-dialog"
       aria-labelledby="visitor-launch-title"
       aria-describedby="visitor-launch-description"
       data-testid="visitor-poster-launch"
       @close="selectedPoster = null"
       @click.self="launchDialog?.close()"
     >
-      <div v-if="selectedPoster" class="modal-box rounded-2xl bg-base-100">
-        <h2 id="visitor-launch-title" class="font-serif text-xl font-black">
+      <div
+        v-if="selectedPoster && selectedPosterView"
+        class="visitor-poster-lightbox relative flex flex-col gap-2"
+      >
+        <h2 id="visitor-launch-title" class="sr-only">
           {{ selectedPoster.name }}
         </h2>
-        <p id="visitor-launch-description" class="mt-3 text-sm leading-relaxed">
+        <p id="visitor-launch-description" class="sr-only">
           {{ selectedPoster.copy.blurb }}
         </p>
-        <div class="modal-action">
-          <button
-            type="button"
-            class="btn btn-ghost"
-            @click="launchDialog?.close()"
-          >
-            Back
-          </button>
-          <NuxtLink
-            :to="advertPlayPath(selectedPoster)"
-            class="btn btn-primary"
-            @click="launchDialog?.close()"
-          >
-            Visit
-          </NuxtLink>
-        </div>
+        <advert-poster
+          :poster="selectedPoster"
+          :images="selectedPosterView.images"
+          :register-for-export="false"
+        />
+        <button
+          type="button"
+          class="btn btn-circle btn-neutral absolute top-2 right-2 z-10 shadow-lg"
+          aria-label="Close poster"
+          @click="launchDialog?.close()"
+        >
+          <span aria-hidden="true" class="text-2xl leading-none">×</span>
+        </button>
+        <NuxtLink
+          :to="advertPlayPath(selectedPoster)"
+          class="btn btn-primary w-full"
+          :aria-label="`Visit ${selectedPoster.name}`"
+          @click="launchDialog?.close()"
+        >
+          Visit
+        </NuxtLink>
       </div>
     </dialog>
   </div>
 </template>
 
 <script setup lang="ts">
-import { nextTick, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, ref } from 'vue'
 import { useAdvertStore } from '@/stores/advertStore'
 import { advertPlayPath, type AdvertPoster } from '@/utils/adverts/posters'
 
@@ -245,6 +253,11 @@ defineEmits<{ openDashboard: [] }>()
 const showPosters = ref(false)
 const selectedPoster = ref<AdvertPoster | null>(null)
 const launchDialog = ref<HTMLDialogElement | null>(null)
+const selectedPosterView = computed(() =>
+  advertStore.posters.find(
+    (view) => view.poster.slug === selectedPoster.value?.slug,
+  ),
+)
 
 async function openPoster(poster: AdvertPoster): Promise<void> {
   selectedPoster.value = poster
@@ -494,6 +507,35 @@ function featureStyle(feature: FeaturedExperience) {
 <style scoped>
 .visitor-home {
   container-type: inline-size;
+}
+
+.visitor-poster-dialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 1rem;
+  border: 0;
+  overflow: hidden;
+  background: transparent;
+  color: inherit;
+}
+
+.visitor-poster-dialog[open] {
+  display: grid;
+  place-items: center;
+}
+
+.visitor-poster-dialog::backdrop {
+  background: rgb(0 0 0 / 85%);
+}
+
+.visitor-poster-lightbox {
+  width: min(100%, calc(80vh - 4.8rem));
+  width: min(100%, calc(80dvh - 4.8rem));
 }
 
 .visitor-layout {

@@ -932,6 +932,7 @@ export class PlumberRun implements ArcadeGameInstance {
     endX: number
     speed: number
     launched: boolean
+    cartEndY?: number
   } | null = null
   private wildwaterSpent = false
   private wildwater: StageDef['wildwater']
@@ -1774,7 +1775,7 @@ export class PlumberRun implements ArcadeGameInstance {
       })
     }
     this.raftRide = null
-    const ride = def.raftRide
+    const ride = def.cartRide ?? def.raftRide
     if (ride && !this.autopilot) {
       const x = ride.from * TILE
       const y = ride.row * TILE - RAFT_FREEBOARD
@@ -1795,13 +1796,20 @@ export class PlumberRun implements ArcadeGameInstance {
         endX: (ride.to - 2) * TILE,
         speed: ride.speed,
         launched: false,
+        cartEndY: def.cartRide
+          ? def.cartRide.endRow * TILE - RAFT_FREEBOARD
+          : undefined,
       }
     } else if (ride) {
       // The autopilot and attract demo hop a line of fixed piers instead,
       // since they never wait aboard a moving deck.
       for (let col = ride.from + 2; col <= ride.to - 3; col += 4) {
         const x = col * TILE
-        const y = ride.row * TILE - RAFT_FREEBOARD
+        const progress = (col - ride.from) / (ride.to - 2 - ride.from)
+        const row = def.cartRide
+          ? ride.row + (def.cartRide.endRow - ride.row) * progress
+          : ride.row
+        const y = row * TILE - RAFT_FREEBOARD
         this.platforms.push({
           kind: 'pier',
           x,
@@ -6406,11 +6414,17 @@ export class PlumberRun implements ArcadeGameInstance {
       p.kind === 'spout'
     )
       return { x: p.x, y: p.y }
-    if (p.kind === 'drift')
+    if (p.kind === 'drift') {
+      const ride = this.raftRide
+      if (ride?.raft === p && ride.cartEndY !== undefined) {
+        const fraction = (p.x - p.baseX) / (ride.endX - p.baseX)
+        return { x: p.x, y: p.baseY + fraction * (ride.cartEndY - p.baseY) }
+      }
       return {
         x: p.x,
         y: p.baseY + 2 * Math.sin((t * Math.PI * 2) / 150),
       }
+    }
     if (p.kind === 'raft')
       return {
         x: p.baseX,
@@ -8841,6 +8855,39 @@ export class PlumberRun implements ArcadeGameInstance {
   private renderDriftRaft(g: CanvasRenderingContext2D, p: Platform) {
     const ride = this.raftRide
     const moving = ride?.raft === p && ride.launched && p.x < ride.endX
+    if (ride?.raft === p && ride.cartEndY !== undefined) {
+      // Rails and wheels show the direction of descent even in the dark.
+      g.strokeStyle = '#bc9164'
+      g.lineWidth = 3
+      g.beginPath()
+      g.moveTo(p.baseX, p.baseY + 12)
+      g.lineTo(ride.endX + p.w, ride.cartEndY + 12)
+      g.stroke()
+      g.fillStyle = '#9b573d'
+      g.fillRect(p.x, p.y, p.w, 8)
+      g.fillStyle = '#e3ae62'
+      g.fillRect(p.x, p.y, p.w, 3)
+      for (const offset of [9, p.w - 9]) {
+        g.fillStyle = '#3c3544'
+        g.beginPath()
+        g.arc(p.x + offset, p.y + 10, 6, 0, Math.PI * 2)
+        g.fill()
+        g.strokeStyle = '#e3ae62'
+        g.lineWidth = 1
+        const spin = p.x / 6
+        g.beginPath()
+        g.moveTo(
+          p.x + offset - Math.cos(spin) * 4,
+          p.y + 10 - Math.sin(spin) * 4,
+        )
+        g.lineTo(
+          p.x + offset + Math.cos(spin) * 4,
+          p.y + 10 + Math.sin(spin) * 4,
+        )
+        g.stroke()
+      }
+      return
+    }
     if (moving) {
       g.fillStyle = 'rgba(232, 248, 255, 0.75)'
       for (let k = 0; k < 4; k++) {

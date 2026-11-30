@@ -157,6 +157,7 @@ assert.equal(
       PRESSROOM_KEEP.code,
       '1-4',
       '2-2',
+      '3-4',
     ],
     gears: [...GEAR_COURSE_CODES],
     secrets: [...SECRET_EXITS_READY],
@@ -1580,6 +1581,11 @@ async function verifyAccountSync() {
   assert.equal(displayedSlot()?.score, 12, 'guest save survives sign-in')
 }
 await verifyAccountSync()
+
+assert.equal(stageNode('3-4')?.id, '3-castle')
+assert.equal(stageNode('3-windfall')?.id, '3-4')
+assert.equal(optionalCourseAtNode('3-4')?.code, '3-windfall')
+assert.ok(nodeBuilt(mapNode('3-4')))
 
 /** Pressroom Keep is an actual fortress, not a skipped map placeholder. */
 {

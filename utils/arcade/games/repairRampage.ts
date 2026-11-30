@@ -784,6 +784,7 @@ class RepairRampage implements ArcadeGameInstance {
     if(b.kind==='wanda'&&b.phase===3){for(let i=0;i<3;i++)this.bossTargets.push({tower:0,row:Math.max(0,t.rows-3+i),col:t.cols-1})}
     else if(b.kind==='sulk'&&b.phase===3){for(let i=0;i<6;i++){const tower=i%this.towers.length,building=this.towers[tower]!;this.bossTargets.push({tower,row:Math.min(building.rows-1,Math.floor(i/this.towers.length)+1),col:Math.floor(building.cols/2)})}}
     else for(let i=0;i<b.goal;i++){const tower=i%this.towers.length,building=this.towers[tower]!;this.bossTargets.push({tower,row:Math.min(building.rows-1,Math.floor(i/this.towers.length)+(b.phase===2?Math.max(1,building.rows-3):0)),col:(i+1)%building.cols})}
+    for(const p of this.bossTargets)this.towers[p.tower]!.windows[p.row*this.towers[p.tower]!.cols+p.col]=false
     this.banner={text:(b.kind==='wanda'?'WRECKING WANDA':'STORM CLOUD SULK')+' '+b.phase,sub:BOSS_LABELS[b.kind][b.phase-1],ticks:120}
     this.sound.play('warn')
   }
@@ -792,6 +793,7 @@ class RepairRampage implements ArcadeGameInstance {
     const index=this.bossTargets.findIndex(p=>p.tower===this.tower&&p.row===this.row&&p.col===this.col)
     if(index<0)return
     if(b.kind==='sulk'&&b.phase===3&&index!==0){this.sound.play('warn');this.floaters.push({x:this.x,y:this.y-30,text:'RAINBOW ORDER!',life:50});return}
+    this.towers[this.tower]!.windows[this.row*this.towers[this.tower]!.cols+this.col]=true
     this.bossTargets.splice(index,1);b.progress++;this.addScore(500,this.x,this.y-30);this.sound.play('pickup')
     if(b.progress<b.goal)return
     if(nextBossPhase(b)){
@@ -816,6 +818,7 @@ class RepairRampage implements ArcadeGameInstance {
     if(b.tick%interval===interval-45){b.target=(b.target+1)%this.towers.length;b.warn=45;this.sound.play('warn')}
     if(b.warn>0&&--b.warn===0){
       const target=this.towers[b.target]!
+      if(b.phase===1){const p=this.bossTargets.find(p=>p.tower===b.target);if(p)this.burst(target.x+4+p.col*CELL+CELL/2,windowY(p.row)+CELL/2,12,RAMPS.rust[3])}
       if(this.reserveGrace===0&&this.mode==='climb'&&this.tower===b.target&&!this.absorbHit(b.kind==='sulk'?'umbrella':'hard-hat')){
         this.charge-=b.phase===2?12:7
         if(b.kind==='wanda'&&b.phase===2||b.kind==='sulk'&&b.phase===2&&!input.held.down)this.letGo()
@@ -856,6 +859,7 @@ class RepairRampage implements ArcadeGameInstance {
 
   private startCity(city: number) {
     this.level = city
+    this.clear=0
     this.boss=null;this.bossCleared=false;this.bossTargets=[]
     if(this.upgrades.has('tool')&&this.tools.length===0)this.tools.push('super-wrench')
     this.townTick=0;this.transport=null;this.girder=false;this.objectiveFailed=false;this.neighbourWait.clear()
@@ -946,7 +950,7 @@ class RepairRampage implements ArcadeGameInstance {
       return
     }
     this.townTick++
-    if(this.transport){this.updateTransport();this.updateTowers();return}
+    if(this.transport){this.updateTransport();this.updateTowers();if(this.charge<=0)this.chargeOut();return}
     if (this.fixCooldown > 0) this.fixCooldown--
     if (this.punch > 0) this.punch--
     if (this.reserveGrace > 0) this.reserveGrace--
@@ -1152,7 +1156,7 @@ class RepairRampage implements ArcadeGameInstance {
       this.sound.play('pop')
       return
     }
-    if(this.mode==='ground'&&this.wanda){const i=this.towers.findIndex(t=>!t.standing&&Math.abs(this.x-(t.x+t.width/2))<t.width/2+8);if(i>=0){this.rebuildTower(i);return}}
+    if(this.mode==='ground'&&this.wanda&&!this.boss){const i=this.towers.findIndex(t=>!t.standing&&Math.abs(this.x-(t.x+t.width/2))<t.width/2+8);if(i>=0){this.rebuildTower(i);return}}
     if (this.mode !== 'climb') return
     if(this.boss){this.fixBossTarget();return}
     this.repairWindow(this.row, this.col)
@@ -1359,6 +1363,7 @@ class RepairRampage implements ArcadeGameInstance {
       return
     }
     this.charge = this.maxCharge
+    this.transport=null
     this.mode = 'ground'
     this.x = 12
     this.y = GROUND
@@ -1422,7 +1427,7 @@ class RepairRampage implements ArcadeGameInstance {
     if(scene?.special==='lamps'&&this.townTick>scene.par&&this.towers.some(t=>t.kind==='lighthouse'&&!t.powered))this.objectiveFailed=true
     if(scene?.special==='bells'&&this.townTick>scene.par/2&&this.towers.some(t=>t.kind==='clock'&&!t.powered))this.objectiveFailed=true
     if (standing.some((t) => !t.windows.every(Boolean))) return
-    if(this.wanda&&this.towers.some(t=>!t.standing)&&this.girder)return
+    if(this.wanda&&this.towers.some(t=>!t.standing&&t.rebuild>0)&&this.girder)return
     if(!this.bossCleared&&(this.level===5||this.level===10)){this.beginBoss(this.level===5?'wanda':'sulk');return}
     const special=scene?.special
     const wonSpecial=!!special&&!this.objectiveFailed&&this.towers.filter(t=>t.kind===(special==='lamps'?'lighthouse':'clock')).every(t=>t.powered)
@@ -2550,6 +2555,7 @@ class RepairRampage implements ArcadeGameInstance {
       outline: INK,
     })
     const scene=sceneFor(this.level)
+    if(this.upgrades.has('hint'))drawText(g,'GOLD: ALL TOWERS + OBJECTIVE',W/2,H-22,{align:'center',color:RAMPS.gold[4],outline:INK})
     if(scene){drawText(g,['DAWN','NOON','DUSK','NIGHT'][dayPhase(this.townTick,scene.par)]!,W/2,28,{align:'center',color:RAMPS.cream[4],outline:INK});if(scene.special)drawText(g,this.objectiveFailed?'PAR MISSED':scene.special==='lamps'?'RELIGHT BEFORE FERRIES':'CLOCK BEFORE NOON',W/2,H-10,{align:'center',color:RAMPS.gold[4],outline:INK})}
     const toolLabel = this.tools.length
       ? 'B ' + REPAIR_TOOL_LABELS[this.tools[0]!]

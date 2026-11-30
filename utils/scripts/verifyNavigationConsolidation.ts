@@ -745,13 +745,38 @@ assert.match(
 )
 assert.match(
   visitorDirectorySource,
-  /'visitor-feature-card--lead': feature.route === '\/play\/slime-city'/,
+  /'visitor-feature-card--lead':\s*feature.route === '\/play\/slime-city'/,
 )
 assert.match(
   featuredPanel,
-  /A message from Silas[\s\S]*?Against Malaria Foundation[\s\S]*?free to enjoy and under active[\s\S]*?Release the butterflies[\s\S]*?Donate directly/,
+  /A note from Silas:[\s\S]*?founderNoteParagraphs[\s\S]*?Release the butterflies[\s\S]*?Donate directly/,
   'the founder letter must explain the mission and provide both actions',
 )
+const founderNote = visitorDirectorySource.match(
+  /const founderNoteParagraphs = `([\s\S]*?)`\.split/,
+)?.[1]
+assert.equal(
+  founderNote,
+  `Kind Robots was inspired by the idea that AI can be used to benefit humanity.  Against Malaria was chosen because it was googled as the mathematically optimal way to save a human life through donations.
+
+Everything on this site is free and under active development.
+
+If you want to help this project grow you can contribute by:
+
+Playing games. 
+Leaving comments or reviews.
+Sharing links or discussing the project on social media.
+
+Or most particularly: donating to our fundraiser. Every $2 buys one mosquito net, which helps a family in need for three months. It’s a tiny thing for some of us and a large impact for others.
+
+My goal currently is make $5000. As of writing this, we’re just around $900. But I haven’t been trying to share this project, especially with the current climate being so aggressively anti-ai. But I do believe that LLMs are the inevitable future, and we are the ones with the power to steer it in ways that benefit humanity.
+
+Poke around. Explore. Enjoy this experience, and this life.
+
+Silas Knight 11/30/2026`,
+  'preserve the founder’s approved wording, paragraph breaks and signature',
+)
+
 assert.match(
   visitorDirectorySource,
   /getAnimationEffectComponent\('butterfly-animation'\)/,

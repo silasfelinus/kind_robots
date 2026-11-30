@@ -20,31 +20,20 @@
                 </span>
               </div>
               <div class="min-w-0">
-                <p
-                  class="text-xs font-bold uppercase tracking-widest text-primary"
-                >
-                  A message from Silas
-                </p>
-                <h2 class="mt-1 font-serif text-2xl font-black leading-tight">
-                  Play for free. Help save a life.
+                <h2 class="font-serif text-2xl font-black leading-tight">
+                  A note from Silas:
                 </h2>
-                <div class="mt-2 space-y-2 text-sm leading-relaxed">
-                  <p>
-                    I started Kind Robots to raise money to save human lives.
-                    When I looked at the numbers, I chose malaria prevention and
-                    the Against Malaria Foundation because their evidence-backed
-                    mosquito net programs were among the most cost-effective
-                    ways I could find to save a life.
-                  </p>
-                  <p>
-                    Every project here is free to enjoy and under active
-                    development. No ads, no obligation to donate. If you have
-                    fun here and can spare a little, please consider giving
-                    directly to our fundraiser. Kind Robots never receives that
-                    donation.
-                  </p>
-                  <p class="font-serif text-base font-bold italic">
-                    Thank you for playing. Silas Knight
+                <div class="mt-3 space-y-3 text-sm leading-relaxed">
+                  <p
+                    v-for="(paragraph, index) in founderNoteParagraphs"
+                    :key="index"
+                    class="whitespace-pre-wrap"
+                    :class="{
+                      'font-serif text-base font-bold italic':
+                        index === founderNoteParagraphs.length - 1,
+                    }"
+                  >
+                    {{ paragraph }}
                   </p>
                 </div>
                 <div class="mt-3 flex flex-wrap items-center gap-2">
@@ -310,6 +299,24 @@ onMounted(() => void advertStore.loadPublicSelections())
 
 defineProps<{ admin: boolean }>()
 defineEmits<{ openDashboard: [] }>()
+
+const founderNoteParagraphs = `Kind Robots was inspired by the idea that AI can be used to benefit humanity.  Against Malaria was chosen because it was googled as the mathematically optimal way to save a human life through donations.
+
+Everything on this site is free and under active development.
+
+If you want to help this project grow you can contribute by:
+
+Playing games. 
+Leaving comments or reviews.
+Sharing links or discussing the project on social media.
+
+Or most particularly: donating to our fundraiser. Every $2 buys one mosquito net, which helps a family in need for three months. It’s a tiny thing for some of us and a large impact for others.
+
+My goal currently is make $5000. As of writing this, we’re just around $900. But I haven’t been trying to share this project, especially with the current climate being so aggressively anti-ai. But I do believe that LLMs are the inevitable future, and we are the ones with the power to steer it in ways that benefit humanity.
+
+Poke around. Explore. Enjoy this experience, and this life.
+
+Silas Knight 11/30/2026`.split('\n\n')
 
 const preferenceStore = useAnimationPreferenceStore()
 const butterfliesReleased = ref(false)

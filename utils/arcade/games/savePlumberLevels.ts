@@ -167,6 +167,14 @@ export type StageDef = {
    * `to` + 1, the far dock. It never turns back, so she must stay aboard.
    */
   raftRide?: { row: number; from: number; to: number; speed: number }
+  /** A boardable orchard cart follows a descending track to the depot. */
+  cartRide?: {
+    row: number
+    endRow: number
+    from: number
+    to: number
+    speed: number
+  }
   /**
    * A waterspout rising out of a lagoon across columns `from`..`to`: a
    * driftwood log rests ashore at `log`, X lifts it with free hands and X
@@ -1622,6 +1630,52 @@ export function chapelCacheCourse(
   )
 }
 
+/**
+ * Tinker's Cottage (1-b, GEN2-WORLDS.md): Teo's old workshop, reached by the
+ * Drip Parlour's secret exit. Three pipes stand on the workshop floor and hum;
+ * their runs climb the back wall and turn off along it, one rising, one level
+ * and one falling. Down on the mouth of the one running uphill wins a Tool
+ * Roll vial. One pick per stock: the cottage refills each time a new World 1
+ * course is cleared. It is a bonus room, not a course: it never counts toward
+ * a world's stages, gears or secrets.
+ */
+export const TINKERS_COTTAGE_NODE_ID = '1-b'
+/** The pipe mouths' columns; each pipe is two tiles tall on the floor. */
+export const COTTAGE_PIPE_COLS = [8, 16, 24] as const
+/** The top tile row of every cottage pipe (she stands on it to enter). */
+export const COTTAGE_PIPE_TOP = 19
+export type CottageRun = 'uphill' | 'level' | 'downhill'
+const COTTAGE_RUN_ORDERS: readonly (readonly CottageRun[])[] = [
+  ['level', 'uphill', 'downhill'],
+  ['uphill', 'downhill', 'level'],
+  ['downhill', 'level', 'uphill'],
+  ['level', 'downhill', 'uphill'],
+  ['downhill', 'uphill', 'level'],
+  ['uphill', 'level', 'downhill'],
+]
+/** How the three pipes run for a stock, keyed by World 1 courses cleared. */
+export function cottageRuns(stock: number): readonly CottageRun[] {
+  const n = COTTAGE_RUN_ORDERS.length
+  return COTTAGE_RUN_ORDERS[((stock % n) + n) % n]!
+}
+export const TINKERS_COTTAGE: StageDef = {
+  code: TINKERS_COTTAGE_NODE_ID,
+  name: "Tinker's Cottage",
+  rows: Array.from({ length: 24 }, (_, row) => {
+    const line = Array.from({ length: 32 }, () => '.')
+    if (row >= 21) line.fill('#')
+    else {
+      line[0] = 'B'
+      line[31] = 'B'
+    }
+    if (row === 20) line[3] = '@'
+    if (row === 16)
+      for (const start of [11, 19])
+        for (let col = start; col < start + 3; col++) line[col] = '='
+    return line.join('')
+  }),
+}
+
 export const HUSH_ROOM_WIDTH = 24
 export const HUSH_FLOOR_ROW = 21
 export const HUSH_CEILING_ROW = 8
@@ -2148,10 +2202,52 @@ export const KELPGLASS_SHALLOWS: StageDef = {
   }),
 }
 
+/** Windfall Ridge is a distinct Gen-2 level; 3-4 is still the legacy castle code. */
+export const WINDFALL_RIDGE: StageDef = {
+  code: '3-windfall',
+  name: 'Windfall Ridge',
+  dark: true,
+  cartRide: { row: 15, endRow: 21, from: 12, to: 50, speed: 1.2 },
+  fireflies: [
+    { col: 11, row: 14, count: 3 },
+    { col: 31, row: 13, count: 3 },
+    { col: 49, row: 19, count: 3 },
+  ],
+  rows: Array.from({ length: 24 }, (_, row) => {
+    const line = Array.from({ length: 112 }, () => '.')
+    if (row >= 15) for (let col = 0; col < 12; col++) line[col] = '#'
+    if (row >= 21) for (let col = 48; col < 112; col++) line[col] = '#'
+    if (row === 14) {
+      line[2] = '@'
+      line[7] = 'o'
+      line[9] = 'o'
+    }
+    if (row === 15) for (let col = 29; col <= 35; col++) line[col] = '='
+    if (row === 14) {
+      line[30] = 'o'
+      line[32] = '*'
+      line[34] = 'o'
+    }
+    if (row === 20) {
+      line[52] = 'K'
+      line[59] = 'l'
+      line[75] = 'l'
+      line[91] = 'l'
+      line[108] = 'G'
+    }
+    if (row === 17)
+      for (const start of [61, 77, 93])
+        for (let col = start; col <= start + 4; col++) line[col] = '='
+    if (row === 16) for (const col of [62, 64, 78, 80, 94, 96]) line[col] = 'o'
+    return line.join('')
+  }),
+}
+
 /** New Gen-2 courses that play at a map node whose id is also a Gen-1 code. */
 const NODE_COURSES: ReadonlyMap<string, StageDef> = new Map([
   [SLUICEGATE_NODE_ID, SLUICEGATE_STEPS],
   [KELPGLASS_NODE_ID, KELPGLASS_SHALLOWS],
+  ['3-4', WINDFALL_RIDGE],
 ])
 
 export function optionalCourse(code: string | undefined): StageDef | undefined {
@@ -2202,6 +2298,7 @@ export const GEAR_COURSE_CODES: readonly string[] = [
   PRESSROOM_KEEP.code,
   SLUICEGATE_STEPS.code,
   KELPGLASS_SHALLOWS.code,
+  WINDFALL_RIDGE.code,
 ]
 
 export function stageWorld(code: string): number {

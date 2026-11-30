@@ -9,57 +9,73 @@
         <div class="kr-pane-scroll min-h-0 pr-1 pb-16">
           <section
             aria-label="Against Malaria Foundation"
-            class="visitor-mission mb-3 overflow-hidden rounded-2xl border border-primary/30 bg-base-200"
+            class="visitor-mission mx-auto mb-5 w-full overflow-hidden"
           >
             <div class="visitor-mission-ribbon" aria-hidden="true" />
-            <div class="visitor-mission-letter p-4">
-              <div class="visitor-mission-mark" aria-hidden="true">
-                <icon name="kind-icon:butterfly" class="size-12" />
-                <span class="font-serif text-xs font-bold tracking-widest">
-                  AMI
-                </span>
-              </div>
-              <div class="min-w-0">
-                <h2 class="font-serif text-2xl font-black leading-tight">
-                  A note from Silas:
-                </h2>
-                <div class="mt-3 space-y-3 text-sm leading-relaxed">
-                  <p
-                    v-for="(paragraph, index) in founderNoteParagraphs"
-                    :key="index"
-                    class="whitespace-pre-wrap"
-                    :class="{
-                      'font-serif text-base font-bold italic':
-                        index === founderNoteParagraphs.length - 1,
-                    }"
-                  >
-                    {{ paragraph }}
-                  </p>
+            <div class="visitor-mission-letter">
+              <div class="visitor-mission-sender">
+                <div class="visitor-mission-stamp">
+                  <user-avatar
+                    :user-id="1"
+                    username="Silas Knight"
+                    class="size-full"
+                  />
                 </div>
-                <div class="mt-3 flex flex-wrap items-center gap-2">
+                <div
+                  class="visitor-mission-actions"
+                  role="group"
+                  aria-label="Postcard actions"
+                >
                   <button
                     type="button"
-                    class="btn btn-outline min-h-11 rounded-xl"
+                    class="visitor-mission-action"
                     :aria-pressed="butterfliesReleased"
-                    @click="toggleAmiButterflies"
-                  >
-                    <icon name="kind-icon:butterfly" class="size-5" />
-                    {{
+                    :aria-label="
                       butterfliesReleased
                         ? 'Let the butterflies rest'
                         : 'Release the butterflies'
-                    }}
+                    "
+                    :title="
+                      butterfliesReleased
+                        ? 'Let the butterflies rest'
+                        : 'Release the butterflies'
+                    "
+                    @click="toggleAmiButterflies"
+                  >
+                    <icon
+                      name="kind-icon:butterfly"
+                      class="size-8"
+                      aria-hidden="true"
+                    />
                   </button>
                   <a
                     href="https://www.againstmalaria.com/amibot"
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="btn btn-primary min-h-11 rounded-xl"
+                    class="visitor-mission-action"
+                    aria-label="Fight malaria: Donate directly (opens in a new tab)"
+                    title="Donate directly to Against Malaria"
                   >
-                    <icon name="kind-icon:hand-heart" class="size-5" />
-                    Fight malaria · Donate directly ↗
-                    <span class="sr-only">(opens in a new tab)</span>
+                    <icon
+                      name="kind-icon:hand-heart"
+                      class="size-8"
+                      aria-hidden="true"
+                    />
                   </a>
+                </div>
+              </div>
+              <div class="visitor-mission-copy min-w-0">
+                <h2 class="font-serif text-2xl font-black leading-tight">
+                  A note from the developer:
+                </h2>
+                <div class="mt-3 space-y-3">
+                  <p
+                    v-for="(paragraph, index) in founderNoteParagraphs"
+                    :key="index"
+                    class="whitespace-pre-wrap"
+                  >
+                    {{ paragraph }}
+                  </p>
                 </div>
               </div>
             </div>
@@ -289,23 +305,13 @@ defineProps<{ admin: boolean }>()
 defineEmits<{ openDashboard: [] }>()
 
 const founderNoteParagraphs =
-  `Kind Robots was inspired by the idea that AI can be used to benefit humanity.  Against Malaria was chosen because it was googled as the mathematically optimal way to save a human life through donations.
+  `Kind Robots was founded on the belief that AI can be used to benefit humanity.  Everything on this site is free and under active development.
 
-Everything on this site is free and under active development.
+Our main purpose is to generate funds for Against Malaria (chosen because they were reported to be the mathematically optimal way to turn donations into human lives). Every $2 buys one mosquito net, which helps a family in need for three months. That cost can be a tiny thing for some of us and a large impact for others. Even without a donation, you can help by playing our games, sharing links, and discussing us on social media.
 
-If you want to help this project grow you can contribute by:
+With the current climate being so aggressively anti-ai (with some very valid reasons), I've been hesitant to share this project extensively. But I do believe that LLMs are the inevitable future, and we are the ones with the power to steer it to benefit humanity.
 
-Playing games. 
-Leaving comments or reviews.
-Sharing links or discussing the project on social media.
-
-Or most particularly: donating to our fundraiser. Every $2 buys one mosquito net, which helps a family in need for three months. It’s a tiny thing for some of us and a large impact for others.
-
-My goal currently is make $5000. As of writing this, we’re just around $900. But I haven’t been trying to share this project, especially with the current climate being so aggressively anti-ai. But I do believe that LLMs are the inevitable future, and we are the ones with the power to steer it in ways that benefit humanity.
-
-Poke around. Explore. Enjoy this experience, and this life.
-
-Silas Knight 11/30/2026`.split('\n\n')
+Poke around. Explore. Enjoy this experience, and this life.`.split('\n\n')
 
 const preferenceStore = useAnimationPreferenceStore()
 const butterfliesReleased = ref(false)
@@ -620,45 +626,106 @@ function featureStyle(feature: FeaturedExperience) {
   grid-template-rows: minmax(0, 1fr);
 }
 
+.visitor-mission {
+  max-width: 64rem;
+  border: 1px solid
+    color-mix(in srgb, var(--color-primary) 32%, var(--color-base-300));
+  border-radius: 0.75rem;
+  background: var(--color-base-100);
+  box-shadow: 0 0.35rem 1.2rem
+    color-mix(in srgb, var(--color-base-content) 12%, transparent);
+}
+
 .visitor-mission-ribbon {
-  height: 0.3rem;
-  background: linear-gradient(
-    90deg,
-    #f472b6,
-    #fbbf24,
-    #34d399,
-    #38bdf8,
-    #a78bfa
+  height: 0.45rem;
+  background: repeating-linear-gradient(
+    125deg,
+    #bc526b 0 0.65rem,
+    var(--color-base-100) 0.65rem 1.15rem,
+    #5385a9 1.15rem 1.8rem,
+    var(--color-base-100) 1.8rem 2.3rem
   );
 }
 
 .visitor-mission-letter {
   display: grid;
   gap: 1rem;
+  padding: clamp(0.85rem, 2.5cqi, 1.75rem);
   background: radial-gradient(
     ellipse at top left,
-    color-mix(in srgb, var(--color-primary) 12%, transparent),
+    color-mix(in srgb, var(--color-primary) 8%, transparent),
     transparent 70%
   );
 }
 
-.visitor-mission-mark {
-  display: grid;
-  width: 5rem;
-  height: 5rem;
-  align-content: center;
-  justify-items: center;
-  gap: 0.25rem;
-  border: 1px solid color-mix(in srgb, var(--color-primary) 40%, transparent);
-  border-radius: 50%;
-  color: var(--color-primary);
+.visitor-mission-sender {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.visitor-mission-stamp {
+  width: 5.5rem;
+  aspect-ratio: 1;
+  padding: 0.35rem;
+  border: 2px dashed var(--color-base-300);
   background: var(--color-base-100);
+  box-shadow: 0 0.2rem 0.4rem
+    color-mix(in srgb, var(--color-base-content) 12%, transparent);
+}
+
+.visitor-mission-stamp :deep(img) {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 0.2rem;
+}
+
+.visitor-mission-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+}
+
+.visitor-mission-action {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border-radius: 0.5rem;
+  color: var(--color-primary);
+  cursor: pointer;
+}
+
+.visitor-mission-action:hover,
+.visitor-mission-action[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+}
+
+.visitor-mission-action:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.visitor-mission-copy {
+  font-size: 1rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
 }
 
 @container (min-width: 36rem) {
   .visitor-mission-letter {
-    grid-template-columns: auto minmax(0, 1fr);
-    padding: 1.25rem;
+    grid-template-columns: 7rem minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+
+  .visitor-mission-sender {
+    flex-direction: column;
+    justify-content: flex-start;
+    padding-inline-end: 0.75rem;
+    border-inline-end: 1px dashed var(--color-base-300);
   }
 }
 

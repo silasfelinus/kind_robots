@@ -90,6 +90,7 @@ export type Unit = Fighter & {
   drytapSlick?: Cell | null
   cinderTarget?: Cell | null
   magicCrewTarget?: Cell | null
+  magicCrewRule?: 'fire' | 'move' | 'guard' | null
   hushTarget?: Cell | null
   burrowTarget?: Cell | null
   /** Clock-face exit a teleporting ronin will phase into next turn. */
@@ -258,7 +259,59 @@ export const HENCHMAN_TELLS: Record<
   },
 }
 /** The one-hit tier a unit belongs to, or null for heroes and lieutenants. */
-export function magicCrewKind(unit: Unit) {
+const MAGIC_CREW_TELLS = {
+  'magic-fire': {
+    crest: '✹',
+    label: 'WICKLING',
+    warning: 'CANDLE',
+    tell: 'Marks a three-tile candle chain. Next rival turn it burns heroes on the chain. Move away, douse any link with water, or disarm the candle goblin.',
+  },
+  'magic-air': {
+    crest: '☁',
+    label: 'MARGINALIA NIMBUS',
+    warning: 'INK',
+    tell: 'Marks an ink cloud around a hero. Next rival turn exposed heroes in the cloud are suppressed. Move away, shelter in cover, or disarm the cloud librarian.',
+  },
+  'magic-earth': {
+    crest: '✂',
+    label: 'QUILTED DOORSTEP GOBLIN',
+    warning: 'SEAM',
+    tell: 'Stitches a vertical seam that pulls heroes one legal step toward the goblin. Leave the seam, hunker down to brace, or rout the stitcher.',
+  },
+  'magic-water': {
+    crest: '◈',
+    label: 'GLASS DOUBLE',
+    warning: 'MIRROR',
+    tell: 'Copies a hero’s position. If the tile is empty next turn, a watery double strikes a nearby visible hero for one damage. Occupy the rippling tile, get out of reach, or rout the caster.',
+  },
+  'magic-discipline': {
+    crest: '♧',
+    label: 'BELLBOUND NOVICE',
+    warning: 'CHIME',
+    tell: 'Marks one square for a chime that seals the signature ability of a hero who stays. Step away or silence the bell by routing it.',
+  },
+  'magic-genius': {
+    crest: '◇',
+    label: 'PRIMELET',
+    warning: 'PROOF',
+    tell: 'Draws a square proof. The inner cross takes one damage if the four corners close. Stand on any vertex to break the proof, leave the area, or rout the polyhedron.',
+  },
+  'magic-birthright': {
+    crest: '❖',
+    label: 'HEIRLOOM HEX',
+    warning: 'RULE',
+    tell: 'Pins a rule against repeating a hero’s previous move, shot or guard on the marked square. Read the rule, choose a different action, leave the square, or rout the crest.',
+  },
+  'magic-social': {
+    crest: '♬',
+    label: 'ENCORE HAND',
+    warning: 'CLAP',
+    tell: 'Marks an adjacent rival for a double-speed one-AP advance next rival turn. Rout the clapping hand, block the route, or displace its partner before the encore.',
+  },
+} as const
+type MagicCrewKind = keyof typeof MAGIC_CREW_TELLS
+
+export function magicCrewKind(unit: Unit): MagicCrewKind | null {
   if (
     unit.team !== 'rival' ||
     unit.maxHp !== 1 ||
@@ -267,27 +320,14 @@ export function magicCrewKind(unit: Unit) {
     unit.henchmanType
   )
     return null
-  return unit.identity === 'magic-fire' || unit.identity === 'magic-air'
-    ? unit.identity
+  return Object.prototype.hasOwnProperty.call(MAGIC_CREW_TELLS, unit.identity)
+    ? (unit.identity as MagicCrewKind)
     : null
 }
 
 export function henchmanTell(unit: Unit) {
   const magic = magicCrewKind(unit)
-  if (magic === 'magic-fire')
-    return {
-      type: magic,
-      crest: '✹',
-      label: 'WICKLING',
-      tell: 'Marks a three-tile candle chain. Next rival turn it burns heroes on the chain. Move away, douse any link with water, or disarm the candle goblin.',
-    }
-  if (magic === 'magic-air')
-    return {
-      type: magic,
-      crest: '☁',
-      label: 'MARGINALIA NIMBUS',
-      tell: 'Marks an ink cloud around a hero. Next rival turn exposed heroes in the cloud are suppressed. Move away, shelter in cover, or disarm the cloud librarian.',
-    }
+  if (magic) return { type: magic, ...MAGIC_CREW_TELLS[magic] }
   if (!unit.henchmanType || unit.lieutenantName || unit.maxHp !== 1) return null
   return { type: unit.henchmanType, ...HENCHMAN_TELLS[unit.henchmanType] }
 }
@@ -917,6 +957,7 @@ const CREW_TELEGRAPHS = [
   'burrowTarget',
   'cinderTarget',
   'magicCrewTarget',
+  'magicCrewRule',
   'hushTarget',
   'errorTarget',
   'countdownMid',
@@ -2804,23 +2845,33 @@ export function jinglePlan(state: TrainingState, enemy: Unit): boolean {
   enemy.ap = 0
   return true
 }
+const MAGIC_CORNERS = [
+  { x: -1, y: -1 },
+  { x: 1, y: -1 },
+  { x: -1, y: 1 },
+  { x: 1, y: 1 },
+]
+const MAGIC_CROSS = [
+  { x: 0, y: 0 },
+  { x: -1, y: 0 },
+  { x: 1, y: 0 },
+  { x: 0, y: -1 },
+  { x: 0, y: 1 },
+]
+
 export function magicCrewCells(
   state: TrainingState,
-  kind: NonNullable<ReturnType<typeof magicCrewKind>>,
+  kind: MagicCrewKind,
   center: Cell,
 ): Cell[] {
   if (tileAt(state.map, center).wall) return []
-  const offsets =
-    kind === 'magic-fire'
-      ? [
-          { x: -1, y: 0 },
-          { x: 0, y: 0 },
-          { x: 1, y: 0 },
-        ]
-      : Array.from({ length: 9 }, (_, i) => ({
-          x: (i % 3) - 1,
-          y: Math.floor(i / 3) - 1,
-        }))
+  let offsets: Cell[] = [{ x: 0, y: 0 }]
+  if (kind === 'magic-fire')
+    offsets = MAGIC_CROSS.filter((point) => point.y === 0)
+  else if (kind === 'magic-earth')
+    offsets = MAGIC_CROSS.filter((point) => point.x === 0)
+  else if (kind === 'magic-air' || kind === 'magic-genius')
+    offsets = [...MAGIC_CROSS, ...MAGIC_CORNERS]
   return offsets
     .map((offset) => ({ x: center.x + offset.x, y: center.y + offset.y }))
     .filter(
@@ -2832,20 +2883,147 @@ export function magicCrewCells(
     )
 }
 
+function proofVertex(center: Cell, point: Cell): boolean {
+  return (
+    Math.abs(point.x - center.x) === 1 && Math.abs(point.y - center.y) === 1
+  )
+}
+
+function repeatedCrewRule(
+  unit: Unit,
+): NonNullable<Unit['magicCrewRule']> | null {
+  if (unit.fired) return 'fire'
+  if (unit.moved) return 'move'
+  if (unit.statuses.includes('guarded')) return 'guard'
+  return null
+}
+
+function brokeCrewRule(unit: Unit, rule: Unit['magicCrewRule']): boolean {
+  return rule === 'fire'
+    ? unit.fired
+    : rule === 'move'
+      ? unit.moved
+      : rule === 'guard' && unit.statuses.includes('guarded')
+}
+
 export function magicCrewWarningAt(state: TrainingState, point: Cell) {
   for (const enemy of state.units) {
     const kind = magicCrewKind(enemy)
     if (
-      enemy.hp > 0 &&
-      kind &&
-      enemy.magicCrewTarget &&
-      magicCrewCells(state, kind, enemy.magicCrewTarget).some(
+      enemy.hp <= 0 ||
+      !kind ||
+      !enemy.magicCrewTarget ||
+      !magicCrewCells(state, kind, enemy.magicCrewTarget).some(
         (cell) => gridDistance(cell, point) === 0,
       )
     )
-      return kind === 'magic-fire' ? 'CANDLE' : 'INK'
+      continue
+    if (kind === 'magic-genius' && proofVertex(enemy.magicCrewTarget, point))
+      return 'VERTEX'
+    if (kind === 'magic-birthright' && enemy.magicCrewRule)
+      return 'NO ' + enemy.magicCrewRule.toUpperCase()
+    return MAGIC_CREW_TELLS[kind].warning
   }
   return null
+}
+
+export function magicCrewWarningDescription(warning: string): string {
+  switch (warning) {
+    case 'CANDLE':
+      return 'Candle chain burns next enemy turn. Move away or douse a link.'
+    case 'INK':
+      return 'Ink cloud suppresses exposed heroes next enemy turn. Move away or find cover.'
+    case 'SEAM':
+      return 'The stitched seam pulls heroes toward the goblin. Leave it or hunker down.'
+    case 'MIRROR':
+      return 'A watery copy strikes nearby heroes if this tile is empty. Occupy it or retreat.'
+    case 'CHIME':
+      return 'A chime seals the signature power on this square. Step away.'
+    case 'VERTEX':
+      return 'Occupy this corner to interrupt the geometric proof.'
+    case 'PROOF':
+      return 'The inner cross takes one damage if the proof closes. Occupy a corner or leave.'
+    case 'CLAP':
+      return 'The adjacent rival gets a double-speed advance. Rout the clapping hand or block its route.'
+    default:
+      return 'Do not repeat the announced action on this square. Choose a different action or leave.'
+  }
+}
+
+function magicCrewApproach(state: TrainingState, enemy: Unit, targets: Unit[]) {
+  if (!targets.length) return
+  const distance = (point: Cell) =>
+    Math.min(...targets.map((unit) => gridDistance(point, unit)))
+  const move = reachableCells(state.map, state.units, enemy)
+    .filter((point) => !rivalHazardAt(state, point))
+    .sort(
+      (a, b) =>
+        distance(a) - distance(b) || a.cost - b.cost || a.y - b.y || a.x - b.x,
+    )[0]
+  if (move && distance(move) < distance(enemy)) {
+    enemy.x = move.x
+    enemy.y = move.y
+    enemy.ap -= move.cost
+    enemy.moved = true
+    triggerReactions(state, enemy)
+  }
+}
+
+function magicCrewPull(state: TrainingState, enemy: Unit, victim: Unit) {
+  if (victim.statuses.includes('guarded')) return
+  const distance = gridDistance(victim, enemy)
+  const landing = MAGIC_CROSS.filter(
+    (offset) => offset.x !== 0 || offset.y !== 0,
+  )
+    .map((offset) => ({ x: victim.x + offset.x, y: victim.y + offset.y }))
+    .filter(
+      (point) =>
+        gridDistance(point, enemy) < distance &&
+        pathDistance(state.map, state.units, victim, point) === 1,
+    )
+    .sort((a, b) => a.y - b.y || a.x - b.x)[0]
+  if (!landing) return
+  victim.x = landing.x
+  victim.y = landing.y
+  triggerReactions(state, victim)
+}
+
+function magicCrewEncore(state: TrainingState, enemy: Unit, center: Cell) {
+  const ally = actorAt(state, center)
+  if (
+    !ally ||
+    ally.id === enemy.id ||
+    ally.team !== enemy.team ||
+    gridDistance(ally, enemy) !== 1 ||
+    ally.ap < 1 ||
+    ally.moved
+  )
+    return false
+  const heroes = state.units.filter(
+    (unit) => unit.team === 'squad' && unit.hp > 0,
+  )
+  if (!heroes.length) return false
+  const boosted = { ...ally, ap: 1, mobility: 2 * (ally.mobility ?? 3) }
+  const distance = (point: Cell) =>
+    Math.min(...heroes.map((hero) => gridDistance(point, hero)))
+  const move = reachableCells(state.map, state.units, boosted)
+    .filter(
+      (point) => !rivalHazardAt(state, point) && !drytapSlickAt(state, point),
+    )
+    .sort(
+      (a, b) =>
+        distance(a) - distance(b) ||
+        a.steps - b.steps ||
+        a.y - b.y ||
+        a.x - b.x,
+    )[0]
+  if (!move || distance(move) >= distance(ally)) return false
+  ally.x = move.x
+  ally.y = move.y
+  ally.ap -= 1
+  ally.moved = true
+  triggerReactions(state, ally)
+  return true
 }
 
 export function magicCrewPlan(state: TrainingState, enemy: Unit): boolean {
@@ -2857,25 +3035,27 @@ export function magicCrewPlan(state: TrainingState, enemy: Unit): boolean {
   )
   const center = enemy.magicCrewTarget
   if (center) {
+    const rule = enemy.magicCrewRule
     enemy.magicCrewTarget = null
+    if (rule) enemy.magicCrewRule = null
     const cells = magicCrewCells(state, kind, center)
-    const doused =
-      kind === 'magic-fire' &&
-      cells.some((cell) =>
+    const victims = targets.filter((unit) =>
+      cells.some((cell) => gridDistance(cell, unit) === 0),
+    )
+    if (kind === 'magic-fire') {
+      const doused = cells.some((cell) =>
         state.rules?.hazards.some(
           (hazard) =>
             hazard.kind === 'water' && gridDistance(cell, hazard) === 0,
         ),
       )
-    const victims = targets.filter((unit) =>
-      cells.some((cell) => gridDistance(cell, unit) === 0),
-    )
-    if (doused)
-      note(state, aliasFor(enemy) + ' loses the whole candle chain to water.')
-    else if (kind === 'magic-fire') {
-      for (const victim of victims) hurtUnit(state, victim, 1)
-      note(state, aliasFor(enemy) + ' ignites the candle chain.')
-    } else {
+      if (doused)
+        note(state, aliasFor(enemy) + ' loses the whole candle chain to water.')
+      else {
+        for (const victim of victims) hurtUnit(state, victim, 1)
+        note(state, aliasFor(enemy) + ' ignites the candle chain.')
+      }
+    } else if (kind === 'magic-air') {
       for (const victim of victims)
         if (
           !tileAt(state.map, victim).cover &&
@@ -2883,17 +3063,91 @@ export function magicCrewPlan(state: TrainingState, enemy: Unit): boolean {
         )
           victim.statuses.push('suppressed')
       note(state, aliasFor(enemy) + ' rains ink on the exposed squares.')
+    } else if (kind === 'magic-earth') {
+      for (const victim of victims) {
+        if (state.phase !== 'active') break
+        magicCrewPull(state, enemy, victim)
+      }
+      note(state, aliasFor(enemy) + ' tugs the stitched corridor.')
+    } else if (kind === 'magic-water') {
+      const echo =
+        cells.length && !actorAt(state, center)
+          ? targets
+              .filter(
+                (unit) =>
+                  gridDistance(center, unit) <= 2 &&
+                  lineOfSight(state.map, center, unit),
+              )
+              .sort(
+                (a, b) =>
+                  gridDistance(center, a) - gridDistance(center, b) ||
+                  a.id.localeCompare(b.id),
+              )[0]
+          : null
+      if (echo) {
+        hurtUnit(state, echo, 1)
+        note(
+          state,
+          aliasFor(enemy) +
+            ' sends a watery double to strike ' +
+            aliasFor(echo) +
+            '.',
+        )
+      } else note(state, aliasFor(enemy) + ' loses the borrowed reflection.')
+    } else if (kind === 'magic-discipline') {
+      for (const victim of victims)
+        if (!victim.statuses.includes('sealed')) victim.statuses.push('sealed')
+      note(state, aliasFor(enemy) + ' rings the power-sealing chime.')
+    } else if (kind === 'magic-genius') {
+      const corners = cells.filter((cell) => proofVertex(center, cell))
+      const broken =
+        corners.length !== 4 ||
+        corners.some((corner) => actorAt(state, corner)?.team === 'squad')
+      if (!broken)
+        for (const victim of victims)
+          if (!proofVertex(center, victim)) hurtUnit(state, victim, 1)
+      note(
+        state,
+        aliasFor(enemy) +
+          (broken
+            ? ' loses a vertex; the proof collapses.'
+            : ' closes the geometric proof.'),
+      )
+    } else if (kind === 'magic-birthright') {
+      for (const victim of victims)
+        if (brokeCrewRule(victim, rule)) hurtUnit(state, victim, 1)
+      note(state, aliasFor(enemy) + ' enforces the announced house rule.')
+    } else {
+      const advanced = cells.length && magicCrewEncore(state, enemy, center)
+      note(
+        state,
+        aliasFor(enemy) +
+          (advanced
+            ? ' completes the encore advance.'
+            : ' loses the third clap.'),
+      )
     }
     enemy.ap = 0
     updateOutcome(state)
     return true
   }
-  const target = targets
+  const partners = state.units.filter(
+    (unit) => unit.team === enemy.team && unit.id !== enemy.id && unit.hp > 0,
+  )
+  const candidates = kind === 'magic-social' ? partners : targets
+  const target = candidates
     .filter(
       (unit) =>
-        gridDistance(enemy, unit) <= 4 &&
-        lineOfSight(state.map, enemy, unit) &&
-        !magicCrewWarningAt(state, unit),
+        (kind === 'magic-social'
+          ? gridDistance(enemy, unit) === 1
+          : gridDistance(enemy, unit) <= 4 &&
+            lineOfSight(state.map, enemy, unit)) &&
+        !magicCrewWarningAt(state, unit) &&
+        (kind !== 'magic-birthright' || repeatedCrewRule(unit)) &&
+        (kind !== 'magic-genius' ||
+          magicCrewCells(state, kind, unit).filter((point) =>
+            proofVertex(unit, point),
+          ).length === 4),
     )
     .sort(
       (a, b) =>
@@ -2902,33 +3156,17 @@ export function magicCrewPlan(state: TrainingState, enemy: Unit): boolean {
     )[0]
   if (target) {
     enemy.magicCrewTarget = { x: target.x, y: target.y }
+    if (kind === 'magic-birthright')
+      enemy.magicCrewRule = repeatedCrewRule(target)
     note(
       state,
       aliasFor(enemy) +
-        (kind === 'magic-fire'
-          ? ' lights a candle chain. Leave the marked tiles or douse a link.'
-          : ' marks an ink cloud. Leave the marked tiles or find cover.'),
+        ' marks ' +
+        (magicCrewWarningAt(state, target) ?? MAGIC_CREW_TELLS[kind].warning) +
+        '. ' +
+        MAGIC_CREW_TELLS[kind].tell,
     )
-  } else if (targets.length) {
-    const distance = (point: Cell) =>
-      Math.min(...targets.map((unit) => gridDistance(point, unit)))
-    const move = reachableCells(state.map, state.units, enemy)
-      .filter((point) => !rivalHazardAt(state, point))
-      .sort(
-        (a, b) =>
-          distance(a) - distance(b) ||
-          a.cost - b.cost ||
-          a.y - b.y ||
-          a.x - b.x,
-      )[0]
-    if (move && distance(move) < distance(enemy)) {
-      enemy.x = move.x
-      enemy.y = move.y
-      enemy.ap -= move.cost
-      enemy.moved = true
-      triggerReactions(state, enemy)
-    }
-  }
+  } else magicCrewApproach(state, enemy, candidates)
   enemy.ap = 0
   return true
 }
@@ -3251,11 +3489,23 @@ export function endTurn(state: TrainingState) {
   clearSuppression(state.units, 'squad')
   refreshTurn(state.units, 'rival')
   tickPowerCooldowns(state.units, 'rival')
+  const encoreResolved = new Set<string>()
+  for (const enemy of state.units) {
+    if (state.phase !== 'active') break
+    if (
+      enemy.hp > 0 &&
+      magicCrewKind(enemy) === 'magic-social' &&
+      enemy.magicCrewTarget
+    ) {
+      magicCrewPlan(state, enemy)
+      encoreResolved.add(enemy.id)
+    }
+  }
   for (const enemy of state.units.filter(
     (u) => u.team === 'rival' && u.hp > 0,
   )) {
     if (state.phase !== 'active') break
-    enemyPlan(state, enemy)
+    if (!encoreResolved.has(enemy.id)) enemyPlan(state, enemy)
   }
   if (state.phase !== 'active') return
   clearSuppression(state.units, 'rival')

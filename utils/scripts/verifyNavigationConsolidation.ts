@@ -765,32 +765,43 @@ assert.match(
 )
 assert.match(
   featuredPanel,
-  /A note from Silas:[\s\S]*?founderNoteParagraphs[\s\S]*?Release the butterflies[\s\S]*?Donate directly/,
-  'the founder letter must explain the mission and provide both actions',
+  /A note from the developer:[\s\S]*?founderNoteParagraphs/,
+  'the postcard must display the developer note',
 )
 const founderNote = visitorDirectorySource.match(
   /const founderNoteParagraphs\s*=\s*`([\s\S]*?)`\.split/,
 )?.[1]
 assert.equal(
   founderNote,
-  `Kind Robots was inspired by the idea that AI can be used to benefit humanity.  Against Malaria was chosen because it was googled as the mathematically optimal way to save a human life through donations.
+  `Kind Robots was founded on the belief that AI can be used to benefit humanity.  Everything on this site is free and under active development.
 
-Everything on this site is free and under active development.
+Our main purpose is to generate funds for Against Malaria (chosen because they were reported to be the mathematically optimal way to turn donations into human lives). Every $2 buys one mosquito net, which helps a family in need for three months. That cost can be a tiny thing for some of us and a large impact for others. Even without a donation, you can help by playing our games, sharing links, and discussing us on social media.
 
-If you want to help this project grow you can contribute by:
+With the current climate being so aggressively anti-ai (with some very valid reasons), I've been hesitant to share this project extensively. But I do believe that LLMs are the inevitable future, and we are the ones with the power to steer it to benefit humanity.
 
-Playing games. 
-Leaving comments or reviews.
-Sharing links or discussing the project on social media.
+Poke around. Explore. Enjoy this experience, and this life.`,
+  'preserve the developer’s approved wording and paragraph breaks',
+)
 
-Or most particularly: donating to our fundraiser. Every $2 buys one mosquito net, which helps a family in need for three months. It’s a tiny thing for some of us and a large impact for others.
-
-My goal currently is make $5000. As of writing this, we’re just around $900. But I haven’t been trying to share this project, especially with the current climate being so aggressively anti-ai. But I do believe that LLMs are the inevitable future, and we are the ones with the power to steer it in ways that benefit humanity.
-
-Poke around. Explore. Enjoy this experience, and this life.
-
-Silas Knight 11/30/2026`,
-  'preserve the founder’s approved wording, paragraph breaks and signature',
+assert.match(
+  featuredPanel,
+  /<user-avatar\s+:user-id="1"\s+username="Silas Knight"/,
+  'the postcard must show the developer, never the visiting user',
+)
+assert.match(
+  visitorDirectorySource,
+  /\.visitor-mission\s*\{\s*max-width: 64rem;/,
+  'the postcard must constrain its reading width',
+)
+assert.match(
+  featuredPanel,
+  /visitor-mission mx-auto mb-5 w-full/,
+  'the postcard must be centered',
+)
+assert.match(
+  featuredPanel,
+  /class="visitor-mission-action"[\s\S]*?@click="toggleAmiButterflies"[\s\S]*?<icon[\s\S]*?<\/button>[\s\S]*?<a[\s\S]*?class="visitor-mission-action"[\s\S]*?<icon[\s\S]*?<\/a>/,
+  'the two postcard actions must use accessible icon-only controls',
 )
 
 assert.match(

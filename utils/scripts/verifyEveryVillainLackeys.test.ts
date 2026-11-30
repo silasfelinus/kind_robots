@@ -23,6 +23,11 @@ import {
 } from '../everyVillainTactics/studio'
 import {
   applyCrewDefections,
+  magicCrewKind,
+  magicCrewPlan,
+  magicCrewWarningAt,
+  magicCrewCells,
+  henchmanTell,
   cinderPlan,
   jingleReachBonus,
   jingleRelayAt,
@@ -810,6 +815,130 @@ roninCrew.units.find(
   (u) => u.team === 'rival' && u.henchmanType === 'phase',
 )!.hp = 0
 assert.deepEqual(applyCrewDefections(roninCrew), [])
+// Every new Magic specialist is identity-bound, and its pending warning
+// round-trips through actual canonical lair saves without changing roster stats.
+for (const signature of [
+  'magic-earth',
+  'magic-water',
+  'magic-discipline',
+  'magic-genius',
+  'magic-birthright',
+  'magic-social',
+] as const) {
+  const stage = clonePreset('lair-' + signature)
+  const battle = trainingState(31, stage, { lead: 'accident-fire' })
+  const captain = battle.units.find(
+    (unit) => magicCrewKind(unit) === signature,
+  )!
+  assert.equal(captain.maxHp, 1)
+  assert.equal(henchmanTell(captain)?.type, signature)
+  const hero = battle.units.find((unit) => unit.team === 'squad')!
+  captain.magicCrewTarget = { x: hero.x, y: hero.y }
+  if (signature === 'magic-birthright') captain.magicCrewRule = 'fire'
+  assert.ok(magicCrewWarningAt(battle, hero))
+  assert.ok(
+    magicCrewCells(battle, signature, hero).some(
+      (point) => gridDistance(point, hero) === 0,
+    ),
+  )
+  const save = createSave({
+    slot: 'slot-1',
+    perspective: 'hero',
+    leadSignature: 'accident-fire',
+    stage,
+    state: battle,
+    story: { ...createStory(), current: null },
+  })
+  const loaded = loadSave(serializeSave(save))
+  assert.ok(loaded.ok, stage.id)
+  const loadedCaptain = loaded.save.state.units.find(
+    (unit) => unit.id === captain.id,
+  )!
+  assert.deepEqual(loadedCaptain.magicCrewTarget, captain.magicCrewTarget)
+  assert.equal(loadedCaptain.magicCrewRule, captain.magicCrewRule)
+  const before = hero.hp
+  if (signature === 'magic-birthright') hero.fired = true
+  assert.equal(magicCrewPlan(battle, captain), true)
+  assert.equal(captain.magicCrewTarget, null)
+  assert.equal(magicCrewWarningAt(battle, hero), null)
+  if (signature === 'magic-discipline')
+    assert.ok(hero.statuses.includes('sealed'))
+  if (signature === 'magic-birthright') assert.equal(hero.hp, before - 1)
+  if (signature === 'magic-water') assert.equal(hero.hp, before)
+}
+
+// Controlled open-ground scenarios exercise the six effects independently of
+// stage-specific walls. Canonical save/roster acceptance above uses real maps.
+function magicFixture(
+  signature:
+    | 'magic-earth'
+    | 'magic-water'
+    | 'magic-genius'
+    | 'magic-birthright'
+    | 'magic-social',
+) {
+  const battle = trainingState(31, clonePreset('lair-' + signature), {
+    lead: 'accident-fire',
+  })
+  battle.map = { width: 9, height: 9, tiles: {} }
+  const captain = battle.units.find(
+    (unit) => magicCrewKind(unit) === signature,
+  )!
+  const hero = battle.units.find((unit) => unit.team === 'squad')!
+  const boss = battle.units.find((unit) => unit.lairMastermind)!
+  battle.units = [hero, captain, boss]
+  Object.assign(hero, { x: 4, y: 4, hp: 3, statuses: [] })
+  Object.assign(captain, { x: 4, y: 1, magicCrewTarget: { x: 4, y: 4 } })
+  Object.assign(boss, { x: 7, y: 7 })
+  return { battle, captain, hero, boss }
+}
+{
+  const { battle, captain, hero } = magicFixture('magic-earth')
+  assert.equal(magicCrewPlan(battle, captain), true)
+  assert.equal(hero.y, 3)
+}
+{
+  const { battle, captain, hero } = magicFixture('magic-earth')
+  hero.statuses.push('guarded')
+  magicCrewPlan(battle, captain)
+  assert.equal(hero.y, 4)
+}
+{
+  const { battle, captain, hero } = magicFixture('magic-water')
+  hero.x = 5
+  magicCrewPlan(battle, captain)
+  assert.equal(hero.hp, 2)
+}
+{
+  const { battle, captain, hero } = magicFixture('magic-genius')
+  assert.equal(magicCrewWarningAt(battle, { x: 3, y: 3 }), 'VERTEX')
+  magicCrewPlan(battle, captain)
+  assert.equal(hero.hp, 2)
+}
+{
+  const { battle, captain, hero } = magicFixture('magic-genius')
+  Object.assign(hero, { x: 3, y: 3 })
+  magicCrewPlan(battle, captain)
+  assert.equal(hero.hp, 3)
+}
+{
+  const { battle, captain, hero } = magicFixture('magic-birthright')
+  captain.magicCrewRule = 'fire'
+  hero.moved = true
+  hero.fired = false
+  assert.equal(magicCrewWarningAt(battle, hero), 'NO FIRE')
+  magicCrewPlan(battle, captain)
+  assert.equal(hero.hp, 3)
+}
+{
+  const { battle, captain, hero, boss } = magicFixture('magic-social')
+  Object.assign(boss, { x: 4, y: 2, ap: 2, moved: false })
+  captain.magicCrewTarget = { x: boss.x, y: boss.y }
+  const before = gridDistance(boss, hero)
+  magicCrewPlan(battle, captain)
+  assert.ok(gridDistance(boss, hero) < before)
+  assert.equal(boss.ap, 1)
+}
 console.log(
   'Every Villain lackeys: teleporting Wombat Ronin exits and jams, wind-up Licensed Legends swarm and seals, one-hit SPECIES crews, Accident captain loyalty/defection beats, saves and studio line-ups verified.',
 )

@@ -2089,7 +2089,10 @@ import {
   tacticsMoodFor,
 } from '~/utils/everyVillainTactics/sound'
 import { paintedMapArtId } from '~/utils/everyVillainTactics/mapArt'
-import { paintedRevealArtId } from '~/utils/everyVillainTactics/revealArt'
+import {
+  paintedCrewArtId,
+  paintedRevealArtId,
+} from '~/utils/everyVillainTactics/revealArt'
 import {
   CREW_TELL_ART,
   CREW_TELL_BEATS,
@@ -2116,6 +2119,7 @@ import {
   aliasFor,
   henchmanTell,
   magicCrewWarningAt,
+  magicCrewWarningDescription,
   personFor,
   type Cell,
   type Unit,
@@ -2180,6 +2184,20 @@ const paintedMapStatus = computed(
     (paintedArtId.value
       ? paintedArt.images[paintedArtId.value]?.status
       : null) ?? (paintedArtId.value ? 'loading' : 'unmapped'),
+)
+const encounteredCrewPortraitIds = computed(() => [
+  ...new Set(
+    store.state.units
+      .map(paintedCrewArtId)
+      .filter((id): id is number => id !== null),
+  ),
+])
+watch(
+  [encounteredCrewPortraitIds, () => viewer.token],
+  ([ids]) => {
+    for (const id of ids) void paintedArt.ensure(id)
+  },
+  { immediate: true },
 )
 const selectedCrewKind = ref<CrewTellKind>('burrow')
 const crewGalleryMode = ref<'counterplay' | 'combat'>('counterplay')
@@ -2501,13 +2519,15 @@ const aftermathArt = computed(() => {
 function unitPortrait(unit: Unit): string | null {
   const crew = crewUnitArtReceipt(unit)
   const combat = crewCombatReceipt(unit, store.state.impact)
-  if (combat)
+  const groupId = paintedCrewArtId(unit)
+  const group = groupId ? paintedArt.images[groupId]?.src : null
+  if (combat || crew || unit.henchmanName)
     return (
-      paintedArt.images[combat.imageId]?.src ||
+      (combat ? paintedArt.images[combat.imageId]?.src : null) ||
       (crew ? paintedArt.images[crew.imageId]?.src : null) ||
+      group ||
       null
     )
-  if (crew) return paintedArt.images[crew.imageId]?.src || null
   const role =
     unit.lairMastermind ||
     (unit.team === 'rival') !== (store.perspective === 'villain')
@@ -2518,10 +2538,11 @@ function unitPortrait(unit: Unit): string | null {
 function speakerPortrait(speaker: string): string | null {
   const name = speaker.trim().toLowerCase()
   const unit = store.state.units.find(
-    (candidate) => candidate.id.toLowerCase() === name,
+    (candidate) =>
+      candidate.id.toLowerCase() === name ||
+      candidate.henchmanName?.toLowerCase() === name,
   )
-  if (unit && !unit.henchmanType && !unit.lieutenantName)
-    return unitPortrait(unit)
+  if (unit && !unit.lieutenantName) return unitPortrait(unit)
   const person = store.roster.find(
     (candidate) =>
       candidate.hero.alias.toLowerCase() === name ||
@@ -2661,9 +2682,8 @@ function baseCellDescription(cell: Cell) {
       (cell.x + 1) +
       ', row ' +
       (cell.y + 1) +
-      (magicWarning === 'CANDLE'
-        ? '. Candle chain burns next enemy turn. Move away or douse a link.'
-        : '. Ink cloud suppresses exposed heroes next enemy turn. Move away or find cover.') +
+      '. ' +
+      magicCrewWarningDescription(magicWarning) +
       (unit ? ' Occupied by ' + unitName(unit) + '.' : '')
     )
   if (store.isSeismicWarning(cell))

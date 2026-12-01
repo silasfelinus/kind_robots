@@ -158,6 +158,7 @@ import {
   personalEncounter,
   personalArcFor,
   personalCounterpart,
+  personalStoryPartner,
   personalEnding,
   personalOutcomeArt,
   personalOutcomeModifier,
@@ -2223,6 +2224,40 @@ assert.equal(new Set(PERSONAL_ARCS.map((arc) => arc.relationship)).size, 48)
 assert.equal(new Set(PERSONAL_ARCS.map((arc) => arc.betrayal)).size, 48)
 assert.equal(new Set(PERSONAL_ARCS.map((arc) => arc.fallout)).size, 48)
 const uniqueScenes = new Set<string>()
+for (const chosen of ['tech-birthright', 'psychic-earth'] as const) {
+  const opposing = chosen === 'tech-birthright' ? 'psychic-earth' : 'tech-birthright'
+  const base = startFullAcademy(fieldFor('alien-earth'), 742, 'alien-earth', 'shelter')
+  let pilot: AcademyRun = {
+    ...base,
+    opponentSignature: 'accident-earth',
+    crossfireAlliance: { version: 1, day: 1, chosen, opposing },
+  }
+  const peer = identityFor(chosen)
+  const unchosen = identityFor(opposing)
+  assert.equal(personalStoryPartner(pilot)?.signature, chosen)
+  for (const [day, option] of [[4, 'investigate'], [12, 'court'], [21, 'expose'], [27, 'hero']] as const) {
+    const campus = { ...pilot, day, phase: 'campus' as const, selectedSite: 'academy-roof' as const }
+    const episode = personalEncounter(campus)
+    assert.ok(episode?.scene.includes(peer.realName))
+    assert.ok(!episode.scene.includes(unchosen.realName))
+    if (day === 12) {
+      const committed = personalEncounter({ ...campus, relationships: { ...campus.relationships!, romance: 'mina' } })!
+      assert.match(committed.options.find((item) => item.id === 'court')!.text, /no new promise/)
+    }
+    if (day === 27) {
+      const committed = personalEncounter({ ...campus, relationships: { ...campus.relationships!, romance: 'mina' } })!
+      assert.match(committed.scene, /existing relationship/)
+      assert.doesNotMatch(committed.scene, /freely agrees to explore dating/)
+    }
+    pilot = chooseEncounter(campus, option)
+    assert.deepEqual(pilot.crossfireAlliance, campus.crossfireAlliance)
+    assert.deepEqual(pilot.relationships, campus.relationships)
+    assert.deepEqual(restoreAcademy(JSON.parse(JSON.stringify(pilot))), pilot)
+  }
+  assert.ok(personalEnding(pilot).includes(peer.realName))
+  assert.ok(!personalEnding(pilot).includes(unchosen.realName))
+}
+
 for (const identity of IDENTITY_ARCS) {
   const id = identity.signature
   const peer = personalCounterpart(id)

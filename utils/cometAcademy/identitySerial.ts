@@ -51,6 +51,24 @@ export function personalCounterpart(signature: SignaturePowerId) {
   return IDENTITY_ARCS[(index + 24) % IDENTITY_ARCS.length]!
 }
 
+export function personalStoryPartner(run: AcademyRun) {
+  if (!run.signature) return null
+  return run.crossfireAlliance
+    ? identityFor(run.crossfireAlliance.chosen)
+    : personalCounterpart(run.signature)
+}
+
+function hasOtherRomanticCommitment(run: AcademyRun): boolean {
+  const social = run.relationships
+  return Boolean(
+    social?.romance ||
+      Object.values(social?.connections ?? {}).some((bond) => bond.romance) ||
+      Object.values(social?.triads ?? {}).some(
+        (triad) => triad.status === 'committed' || triad.status === 'negotiating',
+      ),
+  )
+}
+
 export function isValidPersonalHistory(
   raw: unknown,
   day: number,
@@ -88,17 +106,25 @@ export function personalEncounter(run: AcademyRun) {
     return null
   const day = run.day as PersonalChapterDay
   const person = identityFor(run.signature)
-  const other = personalCounterpart(run.signature)
+  const other = personalStoryPartner(run)!
+  const chosen = run.crossfireAlliance?.chosen
+  const committedElsewhere = Boolean(chosen && hasOtherRomanticCommitment(run))
   const story = personalArcFor(run.signature)
   const history = run.identityHistory ?? []
   const early = history.find((item) => item.day === 4)?.choice
   const bond = history.find((item) => item.day === 12)?.choice
   const crisis = history.find((item) => item.day === 21)?.choice
   const trust = crisis === 'expose' || crisis === 'listen'
-  const proposal = bond === 'court' && trust && (run.cityStanding ?? 0) >= -2
+  const proposal =
+    bond === 'court' &&
+    trust &&
+    (run.cityStanding ?? 0) >= -2 &&
+    !committedElsewhere
   const relationshipStatus =
     bond === 'court'
-      ? proposal
+      ? committedElsewhere
+        ? `${other.realName} will not presume that an existing relationship permits another date. Any new agreement would need a separate conversation and everyone's consent.`
+        : proposal
         ? `${other.realName} freely agrees to explore dating after the crisis, while keeping the right to change their mind.`
         : `${other.realName} declines romance for now; their answer is respected and they owe nobody affection.`
       : bond === 'ally'
@@ -133,11 +159,17 @@ export function personalEncounter(run: AcademyRun) {
         ),
       ],
     }
-  if (day === 12)
+  if (day === 12) {
+    const relationshipScene =
+      chosen === 'tech-birthright'
+        ? 'Sterling offers to buy the gallery. Kesh asks whether that includes the people inside it. Sterling puts the checkbook away and asks what Kesh actually wants.'
+        : chosen === 'psychic-earth'
+          ? 'Groundtruth offers to listen to the sculpture, but asks Kesh before touching a fragment that might be family.'
+          : story.relationship
     return {
       title: `${person.student.alias}: Between Two Masks`,
       location: 'Comet City / Private Conversation',
-      scene: `${person.realName} must decide whom to trust. ${story.relationship} ${other.realName} has a different origin and will not automatically share ${person.realName}'s solution. ${person.quests.partner} ${early === 'conceal' ? 'The hidden file still casts a shadow over this meeting.' : 'The early search gives both people grounds to speak honestly.'} A strong alliance, an adult romance, or separate paths can all be honorable choices.`,
+      scene: `${person.realName} must decide whom to trust. ${relationshipScene} ${other.realName} has a different origin and will not automatically share ${person.realName}'s solution. ${person.quests.partner} ${early === 'conceal' ? 'The hidden file still casts a shadow over this meeting.' : 'The early search gives both people grounds to speak honestly.'} A strong alliance, an adult romance, or separate paths can all be honorable choices.`,
       options: [
         decision(
           'ally',
@@ -148,8 +180,12 @@ export function personalEncounter(run: AcademyRun) {
         ),
         decision(
           'court',
-          'Ask whether they would welcome a future date',
-          `${person.realName} extends an invitation, not a demand. ${person.romance} ${other.realName} asks for time and a separate choice after the crisis; nothing romantic is presumed yet.`,
+          committedElsewhere
+            ? 'Discuss feelings without making a new romantic commitment'
+            : 'Ask whether they would welcome a future date',
+          committedElsewhere
+            ? `${other.realName} asks that the existing relationship be respected. The conversation makes no new promise and does not change anyone's relationship.`
+            : `${person.realName} extends an invitation, not a demand. ${chosen ? other.romance : person.romance} ${other.realName} asks for time and a separate choice after the crisis; nothing romantic is presumed yet.`,
           1,
           0,
         ),
@@ -162,6 +198,7 @@ export function personalEncounter(run: AcademyRun) {
         ),
       ],
     }
+  }
   if (day === 21)
     return {
       title: `${person.student.alias}: The Price of a Secret`,
@@ -225,7 +262,7 @@ export function personalEnding(run: AcademyRun): string {
   if (!run.signature || !run.identityHistory?.length) return ''
   const arc = personalArcFor(run.signature)
   const person = identityFor(run.signature)
-  const peer = personalCounterpart(run.signature)
+  const peer = personalStoryPartner(run)!
   const outcome = run.identityHistory.find((step) => step.day === 27)?.choice
   const bond = run.identityHistory.find((step) => step.day === 12)?.choice
   const betrayal = run.identityHistory.find((step) => step.day === 21)?.choice
@@ -239,7 +276,9 @@ export function personalEnding(run: AcademyRun): string {
     bond === 'court'
       ? betrayal === 'leverage'
         ? `${peer.realName} does not owe romance or forgiveness after the betrayal.`
-        : `${peer.realName} is free to answer the invitation in their own time; consent is not a prize.`
+        : run.crossfireAlliance && hasOtherRomanticCommitment(run)
+          ? `${peer.realName} respects the existing relationship; no additional commitment has been made.`
+          : `${peer.realName} is free to answer the invitation in their own time; consent is not a prize.`
       : bond === 'ally'
         ? `${peer.realName} can remain a field partner without surrendering an independent future.`
         : `${peer.realName} remains a distinct person with a separate story.`

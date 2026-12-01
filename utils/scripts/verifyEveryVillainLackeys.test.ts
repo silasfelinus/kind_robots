@@ -24,6 +24,10 @@ import {
 import {
   applyCrewDefections,
   magicCrewKind,
+  techCrewKind,
+  techCrewPlan,
+  techCrewWarningAt,
+  techCrewObstacleAt,
   magicCrewPlan,
   magicCrewWarningAt,
   magicCrewCells,
@@ -939,6 +943,185 @@ function magicFixture(
   assert.ok(gridDistance(boss, hero) < before)
   assert.equal(boss.ap, 1)
 }
+// All canonical Technology crews have original dialogue and one-hit
+// specialist behavior. Exercise their exact roster and persisted warnings.
+const TECH_SIGNATURES = [
+  'tech-fire',
+  'tech-air',
+  'tech-earth',
+  'tech-water',
+  'tech-discipline',
+  'tech-genius',
+  'tech-birthright',
+  'tech-social',
+] as const
+for (const signature of TECH_SIGNATURES) {
+  const stage = clonePreset('lair-' + signature)
+  const species = henchmanForVillain(signature)
+  assert.ok(species.loyalty && species.defection)
+  const battle = trainingState(31, stage, { lead: 'magic-fire' })
+  const captain = battle.units.find(
+    (unit) => unit.henchmanName === species.captain,
+  )!
+  const member = battle.units.find(
+    (unit) => unit.henchmanName === species.name,
+  )!
+  assert.equal(techCrewKind(captain), signature)
+  assert.equal(henchmanTell(member)?.type, signature)
+  assert.equal(captain.maxHp, 1)
+  assert.equal(member.maxHp, 1)
+  const hero = battle.units.find((unit) => unit.team === 'squad')!
+  captain.techCrewTarget = { x: hero.x, y: hero.y }
+  assert.ok(techCrewWarningAt(battle, hero), signature)
+  const save = createSave({
+    slot: 'slot-1',
+    perspective: 'hero',
+    leadSignature: 'magic-fire',
+    stage,
+    state: battle,
+    story: { ...createStory(), current: null },
+  })
+  const loaded = loadSave(serializeSave(save))
+  assert.ok(loaded.ok, stage.id)
+  assert.deepEqual(
+    loaded.save.state.units.find((unit) => unit.id === captain.id)
+      ?.techCrewTarget,
+    captain.techCrewTarget,
+  )
+  captain.hp = 0
+  assert.deepEqual(applyCrewDefections(battle), [
+    species.captain + ': ' + species.loyalty,
+    species.name + ': ' + species.defection,
+  ])
+  assert.equal(member.crewDefected, true)
+  assert.equal(techCrewWarningAt(battle, hero), null)
+}
+
+function techFixture(signature: (typeof TECH_SIGNATURES)[number]) {
+  const stage = clonePreset('lair-' + signature)
+  const battle = trainingState(31, stage, { lead: 'magic-fire' })
+  battle.map = { width: 9, height: 9, tiles: {} }
+  const captain = battle.units.find((unit) => techCrewKind(unit) === signature)!
+  const hero = battle.units.find((unit) => unit.team === 'squad')!
+  const boss = battle.units.find((unit) => unit.lairMastermind)!
+  battle.units = [hero, captain, boss]
+  Object.assign(hero, { x: 4, y: 4, hp: 3, statuses: [], ap: 2 })
+  Object.assign(captain, { x: 4, y: 1, techCrewTarget: { x: 4, y: 4 } })
+  Object.assign(boss, {
+    x: 4,
+    y: 2,
+    ap: 2,
+    moved: false,
+    fired: false,
+    statuses: [],
+  })
+  return { battle, captain, hero, boss }
+}
+{
+  const { battle, captain, hero } = techFixture('tech-air')
+  techCrewPlan(battle, captain)
+  assert.ok(hero.statuses.includes('sealed'))
+}
+{
+  const { battle, captain, hero } = techFixture('tech-earth')
+  captain.techCrewTarget = { x: 5, y: 4 }
+  const before = movementCost(battle, hero, captain.techCrewTarget)
+  techCrewPlan(battle, captain)
+  assert.equal(techCrewObstacleAt(battle, { x: 5, y: 4 }), 'BARRICADE')
+  assert.equal(movementCost(battle, hero, { x: 5, y: 4 }), before + 1)
+  techCrewPlan(battle, captain)
+  assert.equal(techCrewObstacleAt(battle, { x: 5, y: 4 }), null)
+}
+{
+  const { battle, captain, hero } = techFixture('tech-earth')
+  techCrewPlan(battle, captain)
+  assert.equal(techCrewObstacleAt(battle, hero), null)
+}
+{
+  const { battle, captain, boss } = techFixture('tech-water')
+  boss.statuses.push('marked')
+  captain.techCrewTarget = { x: boss.x, y: boss.y }
+  techCrewPlan(battle, captain)
+  assert.ok(boss.statuses.includes('guarded'))
+  assert.ok(!boss.statuses.includes('marked'))
+  assert.equal(boss.fired, true)
+}
+{
+  const { battle, captain, hero, boss } = techFixture('tech-discipline')
+  captain.techCrewTarget = { x: boss.x, y: boss.y }
+  const before = gridDistance(boss, hero)
+  techCrewPlan(battle, captain)
+  assert.ok(gridDistance(boss, hero) < before)
+  assert.equal(boss.ap, 1)
+}
+{
+  const { battle, captain } = techFixture('tech-genius')
+  // The authored lair has live fire at (5, 2), which must block a leap.
+  captain.techCrewTarget = { x: 5, y: 2 }
+  techCrewPlan(battle, captain)
+  assert.deepEqual({ x: captain.x, y: captain.y }, { x: 4, y: 1 })
+  assert.equal(captain.techCrewActive, undefined)
+  captain.techCrewTarget = { x: 5, y: 0 }
+  techCrewPlan(battle, captain)
+  assert.deepEqual({ x: captain.x, y: captain.y }, { x: 5, y: 0 })
+  assert.equal(techCrewObstacleAt(battle, { x: 5, y: 1 }), 'STICKY')
+}
+{
+  const { battle, captain, boss } = techFixture('tech-birthright')
+  captain.techCrewTarget = { x: boss.x, y: boss.y }
+  techCrewPlan(battle, captain)
+  assert.ok(boss.statuses.includes('guarded'))
+  assert.equal(boss.moved, true)
+}
+{
+  const { battle, captain, hero } = techFixture('tech-social')
+  captain.techCrewTarget = { x: 5, y: 4 }
+  hero.overwatch = true
+  techCrewPlan(battle, captain)
+  assert.equal(hero.overwatch, false)
+  assert.equal(captain.hp, 1)
+  assert.equal(battle.units.length, 3)
+}
+{
+  const { battle, captain } = techFixture('tech-fire')
+  const prop = battle.rules!.props[0]!
+  captain.techCrewTarget = { x: prop.x, y: prop.y }
+  const live = battle.field!.props.find((entry) => entry.id === prop.id)!
+  const before = live.hp
+  techCrewPlan(battle, captain)
+  assert.equal(live.hp, before - 1)
+}
+
+// Verify the AI actually chooses its own legal telegraph, rather than
+// only testing effects with a manually injected warning.
+for (const signature of TECH_SIGNATURES) {
+  const { battle, captain } = techFixture(signature)
+  captain.techCrewTarget = null
+  captain.ap = 2
+  assert.equal(techCrewPlan(battle, captain), true, signature)
+  assert.ok(captain.techCrewTarget, signature)
+  assert.ok(techCrewWarningAt(battle, captain.techCrewTarget), signature)
+  assert.equal(captain.ap, 0, signature)
+}
+{
+  const { battle, captain, hero } = techFixture('tech-fire')
+  const prop = battle.rules!.props[0]!
+  Object.assign(hero, { x: prop.x, y: prop.y })
+  hero.statuses.push('guarded')
+  captain.techCrewTarget = { x: prop.x, y: prop.y }
+  const live = battle.field!.props.find((entry) => entry.id === prop.id)!
+  const before = live.hp
+  techCrewPlan(battle, captain)
+  assert.equal(live.hp, before)
+}
+{
+  const { battle, captain, hero } = techFixture('tech-social')
+  captain.techCrewTarget = { x: hero.x, y: hero.y }
+  hero.overwatch = true
+  techCrewPlan(battle, captain)
+  assert.equal(hero.overwatch, true)
+}
+
 console.log(
   'Every Villain lackeys: teleporting Wombat Ronin exits and jams, wind-up Licensed Legends swarm and seals, one-hit SPECIES crews, Accident captain loyalty/defection beats, saves and studio line-ups verified.',
 )

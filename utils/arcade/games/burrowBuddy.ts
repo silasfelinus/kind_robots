@@ -1510,7 +1510,7 @@ class BurrowBuddy implements ArcadeGameInstance {
     if (this.plan.objective === 'plant-seeds' && y === 0)
       this.carryingSeed = true
     const matches = (c: Cell) => c.x === x && c.y === y
-    if (!this.remainingTargets.some(matches)) return
+    if (!this.remainingTargets.some(matches) || this.solidAt(x, y)) return
     if (this.plan.objective === 'plant-seeds' && !this.carryingSeed) return
     this.remainingTargets = this.remainingTargets.filter((c) => !matches(c))
     this.carryingSeed = false
@@ -2730,12 +2730,24 @@ class BurrowBuddy implements ArcadeGameInstance {
       return frame
     }
     if (!this.enemies.length && !this.objectiveComplete()) {
-      const target =
+      let target =
         this.plan.objective === 'plant-seeds' && !this.carryingSeed
           ? { x: me.tx, y: 0 }
           : this.escorting
             ? { x: me.tx, y: 0 }
             : (this.worm ?? this.remainingTargets[0]!)
+      // The first two Keepsakes lie in the top row of actual slump blocks.
+      // Cut their supports instead of trying to walk through solid soil.
+      const block = this.blockAt(target.x, target.y)
+      if (block) {
+        const cut = block.cells.flatMap((c) => [
+          { x: c.x - 1, y: c.y },
+          { x: c.x + 1, y: c.y },
+          { x: c.x, y: c.y + 1 },
+        ]).find((c) => this.inField(c.x, c.y) &&
+          !this.solidAt(c.x, c.y) && !this.isDug(c.x, c.y))
+        target = cut ?? { x: this.start.tx, y: this.start.ty }
+      }
       const todo = [{ x: me.tx, y: me.ty, dir: null as Dir | null }]
       const seen = new Set([cellKey(me.tx, me.ty)])
       for (let i = 0; i < todo.length; i++) {
@@ -2920,7 +2932,7 @@ class BurrowBuddy implements ArcadeGameInstance {
       const icon = item.id === 'buddy' ? LIFE_SPRITE
         : item.id === 'tool' ? TOOL_ICONS.long
           : item.id === 'dig' ? TOOL_ICONS.drill
-            : item.id === 'turnip' ? TOOL_ICONS.sprinkler
+            : item.id === 'turnip' ? TURNIP_SPRITE
               : FLOWER_SPRITES[1]
       if (icon) drawSprite(g, icon, 23, y + 5)
       drawText(g, item.label, 36, y + 2, {

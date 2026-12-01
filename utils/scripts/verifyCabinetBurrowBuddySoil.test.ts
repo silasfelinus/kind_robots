@@ -360,6 +360,21 @@ const BUDDY = '..........@.....'
   const game = play(3)
   game.startLevel(9)
   game.enemies = []
+  const buried = game.plan.targets[0]!
+  place(game, buried.x, buried.y)
+  game.update(frame())
+  assert.equal(game.remainingTargets.length, 5, 'solid slump protects the keepsake')
+  place(game, 8, 6)
+  for (const block of game.slumps) {
+    for (const c of block.cells) {
+      for (const x of [c.x - 1, c.x + 1]) {
+        if (!block.cells.some((b) => b.x === x && b.y === c.y))
+          game.dug[cellKey(x, c.y)] = 1
+      }
+    }
+    for (const c of leadingCells(block.cells)) game.dug[cellKey(c.x, c.y)] = 1
+  }
+  idle(game, 120)
   for (const c of game.plan.targets) {
     place(game, c.x, c.y)
     game.update(frame())
@@ -969,6 +984,7 @@ const BUDDY = '..........@.....'
   assert.deepEqual(run(9, 6000), run(9, 6000), 'same seed, same game')
 
   let cleared = 0
+  let furthest = 1
   for (const seed of [1, 2, 3, 4, 5, 6]) {
     const game = play(seed)
     let t = 0
@@ -979,7 +995,10 @@ const BUDDY = '..........@.....'
     assert.ok(game.over, `seed ${seed}: the run ends`)
     assert.ok(game.score > 0 && game.score < MAX_SCORE)
     if (game.level > 1) cleared++
+    furthest = Math.max(furthest, game.level)
+    console.log(`Burrow Buddy pilot seed ${seed}: garden ${game.level}, ${game.score} points, ${t} ticks`)
   }
+  console.log(`Burrow Buddy unstaged pilot furthest garden: ${furthest}`)
   assert.ok(cleared >= 3, `the pilot still clears gardens (${cleared})`)
 
   const attract = play(7, true)

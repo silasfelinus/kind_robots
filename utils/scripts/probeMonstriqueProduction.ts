@@ -25,8 +25,13 @@ const base = (
 )?.replace(/\/+$/, '')
 if (!base) throw new Error('--base needs a URL')
 
-const FORGED_JWT =
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwic2hvd01hdHVyZSI6dHJ1ZX0.forged-signature'
+const segment = (value: object) =>
+  Buffer.from(JSON.stringify(value)).toString('base64url')
+const FORGED_JWT = [
+  segment({ alg: 'HS256', typ: 'JWT' }),
+  segment({ id: 1, showMature: true }),
+  'forged-signature',
+].join('.')
 const MATURE_IDS = [
   MONSTRIQUE_MATURE_SPLASH.wide,
   MONSTRIQUE_MATURE_SPLASH.tall,

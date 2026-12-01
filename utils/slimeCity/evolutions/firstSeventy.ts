@@ -11,7 +11,6 @@ import {
   damage,
   devolve,
   draw,
-  duel,
   grant,
   guard,
   handSize,
@@ -40,14 +39,14 @@ export const FIRST_SEVENTY_FIGHTER_EVOLUTIONS: Record<string, CardEvolution> = {
     2: stage('Rooftop Stalker', [on('enter', grant('prowl', 'self'))]),
     3: stage('Apex Lynx', [on('kill', pounce())]),
   },
-  // A tracking-chip catgirl: scents blood, then chains her kills.
+  // A tracking-chip catgirl: scents blood, then her kills spray the pack.
   mau: {
     levelOneText: 'A tracking-chipped stray who never loses a blood trail.',
     2: stage('Scent Locked', [
       on('enter', grant('prowl', 'self')),
       on('kill', heal(1, 'self')),
     ]),
-    3: stage('Bloodhound Protocol', [on('kill', duel('weakestFoe'))]),
+    3: stage('Bloodhound Protocol', [on('kill', damage(2, 'adjacentFoes'))]),
   },
   // The clinic cat: patches one ally, then guards the whole ward.
   calico: {

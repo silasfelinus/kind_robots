@@ -27,6 +27,7 @@ import {
   SOLID_LADDER,
   SOLID_LEDGE,
   SOLID_LOCK,
+  SOLID_SLOPE_DOWN,
   SOLID_SLOPE_UP,
   SOLID_SLUICE,
   SOLID_PIPE,
@@ -164,6 +165,14 @@ const SPRING = -12.2
 /** Low Tide drains its basin in two seconds at 60 Hz. */
 const LOW_TIDE_TICKS = 120
 const RUN = 2.85
+/** A pumpbug's patrol pace. */
+const PUMPBUG_WALK = 0.6
+/** 1-1 downhill rushers: per-tick gain on a ramp, top speed and flat drag. */
+const RUSH_ACCEL = 0.07
+const RUSH_MAX = 3.4
+const RUSH_DRAG = 0.025
+/** Ticks between successive rushers leaving the crest. */
+const RUSH_STAGGER = 34
 /** Campaign top speed while B is held with a direction. */
 const RUN_FAST = 4.2
 /** Crawling speed while ducked in the campaign. */
@@ -379,6 +388,11 @@ type Foe = Body & {
    * open tap. `homeX`/`homeY` hold its drift anchor; `y` adds the bob.
    */
   teacup?: { dx: number; dy: number; phase: number }
+  /**
+   * A downhill rusher (StageDef.slopeRush): waits `delay` ticks after she
+   * reaches the hill, then walks at `speed`, which builds on a ramp.
+   */
+  rush?: { delay: number; speed: number }
 }
 
 type BossKind =
@@ -957,6 +971,7 @@ export class PlumberRun implements ArcadeGameInstance {
   private wildwaterSpent = false
   private wildwater: StageDef['wildwater']
   private gearPress: StageDef['gearPress']
+  private slopeRush: StageDef['slopeRush']
   /** The rusted valve only a kicked rivet roller turns (null if none). */
   rustValve: {
     x: number
@@ -1961,6 +1976,8 @@ export class PlumberRun implements ArcadeGameInstance {
     this.boltsOpened = 0
     this.gear = null
     this.gearPress = def.gearPress
+    this.slopeRush = def.slopeRush
+    let rushers = 0
     this.rustValve = def.rustValve
       ? {
           x: def.rustValve.col * TILE + TILE / 2,
@@ -2061,7 +2078,12 @@ export class PlumberRun implements ArcadeGameInstance {
         case 'puddle-mimic':
         case 'siphon-sprite':
         case 'chimney-spirit':
-        case 'tea-kettle-knight':
+        case 'tea-kettle-knight': {
+          const rusher =
+            spawn.kind === 'pumpbug' &&
+            !!this.slopeRush &&
+            spawn.col >= this.slopeRush.from &&
+            spawn.col <= this.slopeRush.to
           this.foes.push({
             kind: spawn.kind,
             giant: spawn.giant === true,
@@ -2074,8 +2096,13 @@ export class PlumberRun implements ArcadeGameInstance {
             vx: 0,
             vy: 0,
             dir: -1,
+            rush: rusher
+              ? { delay: rushers++ * RUSH_STAGGER, speed: PUMPBUG_WALK }
+              : undefined,
             state:
-              spawn.kind === 'rivet-roller' || spawn.kind === 'puddle-mimic'
+              rusher ||
+              spawn.kind === 'rivet-roller' ||
+              spawn.kind === 'puddle-mimic'
                 ? 'idle'
                 : 'walk',
             timer:
@@ -2090,6 +2117,7 @@ export class PlumberRun implements ArcadeGameInstance {
             pad: null,
           })
           break
+        }
         case 'raft': {
           const x = spawn.col * TILE - TILE
           const y = spawn.row * TILE + 4
@@ -5246,6 +5274,40 @@ export class PlumberRun implements ArcadeGameInstance {
     foe.y = foe.homeY + Math.sin(foe.timer / 20 + cup.phase) * TEACUP_BOB
   }
 
+  /** Downhill direction of the ramp under a foe's feet, or 0 off a ramp. */
+  private rampDownhill(foe: Foe): number {
+    const col = Math.floor(foe.x / TILE)
+    for (const row of [
+      Math.floor((foe.y - 1) / TILE),
+      Math.floor((foe.y + 1) / TILE),
+    ]) {
+      const tile = this.solidAt(col, row)
+      if (tile === SOLID_SLOPE_UP) return -1
+      if (tile === SOLID_SLOPE_DOWN) return 1
+    }
+    return 0
+  }
+
+  /**
+   * 1-1's downhill finish: a crest pumpbug waits until she reaches the hill,
+   * then charges. On a ramp it turns downhill and gains speed up to RUSH_MAX;
+   * on the flat it bleeds speed back to a normal patrol.
+   */
+  private moveRusher(foe: Foe, rush: NonNullable<Foe['rush']>) {
+    if (foe.state === 'idle') {
+      if (this.hero.x >= this.slopeRush!.wake * TILE && rush.delay-- <= 0)
+        foe.state = 'walk'
+      this.walkFoe(foe, 0, false)
+      return
+    }
+    const downhill = foe.vy === 0 ? this.rampDownhill(foe) : 0
+    if (downhill) {
+      foe.dir = downhill
+      rush.speed = Math.min(RUSH_MAX, rush.speed + RUSH_ACCEL)
+    } else rush.speed = Math.max(PUMPBUG_WALK, rush.speed - RUSH_DRAG)
+    this.walkFoe(foe, rush.speed, rush.speed <= PUMPBUG_WALK)
+  }
+
   private moveFoe(foe: Foe) {
     const hero = this.hero
     if (foe.teacup) {
@@ -5281,6 +5343,10 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     switch (foe.kind) {
       case 'pumpbug': {
+        if (foe.rush) {
+          this.moveRusher(foe, foe.rush)
+          return
+        }
         const tilt = this.wildwaterActive && this.wildwater?.tilt
         const downhill =
           tilt &&
@@ -5291,7 +5357,7 @@ export class PlumberRun implements ArcadeGameInstance {
         } else if (foe === this.tiltRoller && foe.x < TILE * 2) {
           foe.state = 'gone'
         } else {
-          this.walkFoe(foe, 0.6, true)
+          this.walkFoe(foe, PUMPBUG_WALK, true)
         }
         return
       }

@@ -1,0 +1,198 @@
+// Save the Plumber 1-1 Rainy Courtyard Test (conductor save-the-plumber t-021,
+// GEN2-WORLDS.md 1-1): "the downhill finish, with three pumpbugs speeding up
+// toward her on the slope." A wet hill stands before the goal valve. Three
+// pumpbugs wait on its crest until she reaches the hill, then charge down the
+// climb at her one after another, gaining speed on the ramp. Played with real
+// inputs: they wake staggered, accelerate, hurt her if she stands still, can be
+// bopped, and a right-and-jump run over the hill reaches the goal.
+import assert from 'node:assert/strict'
+import {
+  SOLID_SLOPE_DOWN,
+  SOLID_SLOPE_UP,
+  TILE,
+  WORLD_ONE,
+} from '../arcade/games/savePlumberLevels'
+import {
+  HERO_TALL,
+  createSavePlumberPreview,
+} from '../arcade/games/savePlumberPreview'
+import { emptyInput, type ArcadeButton } from '../arcade/types'
+
+type Game = ReturnType<typeof createSavePlumberPreview>
+type Rusher = Game['foes'][number] & { rush: { delay: number; speed: number } }
+
+const options = () => ({
+  rng: () => 0.37,
+  sound: { play() {} },
+  demo: false,
+  hiScore: 0,
+})
+
+function frame(
+  game: Game,
+  held: ArcadeButton[] = [],
+  pressed: ArcadeButton[] = [],
+) {
+  const input = emptyInput()
+  for (const b of held) input.held[b] = true
+  for (const b of pressed) input.pressed[b] = true
+  game.update(input)
+}
+
+const def = WORLD_ONE.find((stage) => stage.code === '1-1')!
+const rush = def.slopeRush!
+assert.ok(rush, '1-1 authors the downhill-finish rush')
+const solidAt = (game: Game, col: number, row: number) =>
+  (game as unknown as { solid: Uint8Array }).solid[row * game.stage.cols + col]
+
+function fresh(): { game: Game; rushers: Rusher[] } {
+  const game = createSavePlumberPreview(options())
+  game.loadStage(0)
+  game.mode = 'play'
+  assert.equal(game.stage.code, '1-1')
+  const rushers = game.foes.filter((foe) => foe.rush) as Rusher[]
+  // Only the hill matters here: drop the rest of the yard's foes.
+  game.foes.splice(0, game.foes.length, ...rushers)
+  return { game, rushers }
+}
+
+/** Stand her on the yard floor (feet on row 21) at `col`, facing right. */
+function standAt(game: Game, col: number) {
+  game.hero.x = col * TILE + TILE / 2
+  game.hero.y = 21 * TILE - HERO_TALL
+  game.hero.vx = game.hero.vy = 0
+  game.ground = true
+}
+
+// The hill: a wet ramp up, a crest, a ramp down to the goal.
+{
+  const { game, rushers } = fresh()
+  let up = 0
+  let down = 0
+  for (let col = rush.wake; col < game.stage.cols; col++)
+    for (let row = 0; row < game.stage.rows; row++) {
+      if (solidAt(game, col, row) === SOLID_SLOPE_UP) up++
+      if (solidAt(game, col, row) === SOLID_SLOPE_DOWN) down++
+    }
+  assert.ok(up >= 6, `a climb of at least six ramp tiles (got ${up})`)
+  assert.ok(down >= 6, `a downhill finish of at least six tiles (got ${down})`)
+  assert.equal(rushers.length, 3, 'three pumpbugs wait on the crest')
+  for (const foe of rushers) {
+    assert.equal(foe.kind, 'pumpbug')
+    assert.equal(foe.state, 'idle', 'they lie in wait')
+    const col = Math.floor(foe.x / TILE)
+    assert.ok(col >= rush.from && col <= rush.to, 'they spawn on the crest')
+  }
+}
+
+// Before she reaches the hill they stay put.
+{
+  const { game, rushers } = fresh()
+  standAt(game, rush.wake - 14)
+  const homes = rushers.map((foe) => foe.x)
+  for (let i = 0; i < 240; i++) frame(game)
+  rushers.forEach((foe, i) => {
+    assert.equal(foe.state, 'idle', 'still waiting')
+    assert.ok(Math.abs(foe.x - homes[i]!) < 0.5, 'still on the crest')
+  })
+}
+
+// At the hill they wake one after another and speed up on the slope.
+{
+  const { game, rushers } = fresh()
+  standAt(game, rush.wake + 1)
+  const hearts = game.hearts
+  const woke: number[] = []
+  const peak = rushers.map(() => 0)
+  const slopeSpeeds: number[][] = rushers.map(() => [])
+  let hurtAt = -1
+  for (let f = 0; f < 400; f++) {
+    frame(game)
+    rushers.forEach((foe, i) => {
+      if (woke[i] === undefined && foe.state === 'walk') woke[i] = f
+      const speed = Math.abs(foe.vx)
+      peak[i] = Math.max(peak[i]!, speed)
+      const col = Math.floor(foe.x / TILE)
+      const onRamp =
+        solidAt(game, col, Math.floor((foe.y - 1) / TILE)) === SOLID_SLOPE_UP ||
+        solidAt(game, col, Math.floor((foe.y + 1) / TILE)) === SOLID_SLOPE_UP
+      if (onRamp && foe.state === 'walk' && !foe.fade)
+        slopeSpeeds[i]!.push(speed)
+    })
+    if (hurtAt < 0 && game.hearts < hearts) hurtAt = f
+  }
+  assert.equal(woke.length, 3, 'all three charge')
+  assert.ok(woke[0]! < woke[1]! && woke[1]! < woke[2]!, 'one after another')
+  assert.ok(woke[1]! - woke[0]! >= 20, 'with a readable gap between them')
+  peak.forEach((value, i) =>
+    assert.ok(value > 2.4, `rusher ${i} hits ${value.toFixed(2)} > 2.4 px/t`),
+  )
+  slopeSpeeds.forEach((speeds, i) => {
+    assert.ok(speeds.length > 10, `rusher ${i} rides the ramp`)
+    assert.ok(
+      speeds[speeds.length - 1]! > speeds[0]! * 3,
+      `rusher ${i} speeds up on the slope (${speeds[0]!.toFixed(2)} -> ${speeds[speeds.length - 1]!.toFixed(2)})`,
+    )
+  })
+  rushers.forEach((foe) =>
+    assert.ok(foe.dir === -1, 'they run downhill toward her'),
+  )
+  assert.ok(hurtAt >= 0, 'standing still at the foot of the hill gets her hit')
+}
+
+// A well-timed jump bops a rusher.
+{
+  const { game, rushers } = fresh()
+  standAt(game, rush.wake + 2)
+  const first = rushers[0]!
+  const hearts = game.hearts
+  // Jump as it closes to 64px and hold A for eight frames; any gap from
+  // roughly 44px to 92px lands on it.
+  let jumpedAt = -1
+  for (let f = 0; f < 400 && !first.fade; f++) {
+    const gap = first.x - game.hero.x
+    if (jumpedAt < 0 && first.state === 'walk' && gap < 64 && game.ground) {
+      jumpedAt = f
+      frame(game, ['a'], ['a'])
+    } else frame(game, jumpedAt >= 0 && f - jumpedAt < 8 ? ['a'] : [])
+  }
+  assert.ok(jumpedAt >= 0, 'she jumps at the oncoming rusher')
+  assert.ok(first.fade > 0, 'the stomped rusher is spent')
+  assert.equal(game.hearts, hearts, 'a clean bop costs no heart')
+}
+
+// Real-input run: hold right, hop each oncoming rusher, crest, run downhill.
+{
+  const { game, rushers } = fresh()
+  standAt(game, rush.wake - 6)
+  let hold = 0
+  let crested = false
+  for (let f = 0; f < 1500 && game.mode === 'play'; f++) {
+    const live = rushers.filter(
+      (foe) =>
+        !foe.fade &&
+        foe.state === 'walk' &&
+        foe.x > game.hero.x &&
+        foe.x - game.hero.x < 64,
+    )
+    const held: ArcadeButton[] = ['right']
+    const pressed: ArcadeButton[] = []
+    if (hold > 0) {
+      held.push('a')
+      hold--
+    } else if (live.length && game.ground) {
+      held.push('a')
+      pressed.push('a')
+      hold = 14
+    }
+    frame(game, held, pressed)
+    if (game.hero.y + HERO_TALL <= 13 * TILE + 1 && game.ground) crested = true
+  }
+  assert.ok(crested, 'she tops the crest')
+  assert.equal(game.mode, 'clear', 'the downhill finish reaches the goal valve')
+  assert.ok(game.cleared.includes('1-1'))
+}
+
+console.log(
+  'Save the Plumber 1-1 downhill finish: three crest pumpbugs wake in turn, accelerate down the wet slope, hurt, bop, and a real-input run crests the hill to the goal',
+)

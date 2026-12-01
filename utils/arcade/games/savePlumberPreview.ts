@@ -56,6 +56,7 @@ import {
   ciderDoorCue,
   CIDER_GUIDE_CROSSING,
   CIDER_DECOY_CROSSING,
+  LIGHTHOUSE_LENS_OFFSET,
   enclosedPipeRooms,
   parseStage,
   isSlope,
@@ -994,6 +995,8 @@ export class PlumberRun implements ArcadeGameInstance {
   /** The Hush House room she is in and the flip lines crossed this visit. */
   private hushRoom = -1
   private fermentDoors = false
+  private lighthouseLens = false
+  private lensTurns = 0
   private ciderEnteredAt = 0
   private hushCrossed = new Set<number>()
   private hushLastX = 0
@@ -1759,6 +1762,8 @@ export class PlumberRun implements ArcadeGameInstance {
     this.pipeRooms = enclosedPipeRooms(stage)
     this.mazeRooms = def.mazeRooms
     this.fermentDoors = def.fermentDoors === true
+    this.lighthouseLens = def.lighthouseLens === true
+    this.lensTurns = 0
     this.ciderEnteredAt = this.tick
     this.fireflies = def.fireflies ?? []
     this.hushRoom = -1
@@ -4068,6 +4073,8 @@ export class PlumberRun implements ArcadeGameInstance {
   hushDripNow(index: number): 'left' | 'right' {
     const room = this.mazeRooms![index]!
     if (this.fermentDoors) return this.ciderCue(index).forward
+    if (this.lighthouseLens)
+      return hushDrip(room, index === this.hushRoom ? this.lensTurns + 1 : 1)
     return hushDrip(room, index === this.hushRoom ? this.hushCrossed.size : 0)
   }
 
@@ -4087,6 +4094,7 @@ export class PlumberRun implements ArcadeGameInstance {
     const index = this.hushRoomAt(x)
     if (index !== this.hushRoom) {
       this.hushRoom = index
+      this.lensTurns = 0
       this.ciderEnteredAt = this.tick
       this.hushCrossed.clear()
       this.hushLastX = x
@@ -4118,11 +4126,15 @@ export class PlumberRun implements ArcadeGameInstance {
     for (const side of ['left', 'right'] as const) {
       const x = (room.col + HUSH_DOOR_OFFSETS[side]) * TILE + TILE / 2
       if (Math.abs(this.hero.x - x) > 10) continue
+      if (this.lighthouseLens && side !== this.hushDripNow(index)) {
+        this.sound.play('warn')
+        return true
+      }
       let destination = hushDestination(
         rooms,
         index,
         side,
-        this.hushDripNow(index),
+        this.lighthouseLens ? room.drip : this.hushDripNow(index),
       )
       if (
         this.fermentDoors &&
@@ -4142,6 +4154,7 @@ export class PlumberRun implements ArcadeGameInstance {
         : HUSH_FLOOR_ROW * TILE - TALL
       this.hero.vx = this.hero.vy = 0
       this.hushRoom = rooms.indexOf(target)
+      this.lensTurns = 0
       this.ciderEnteredAt = this.tick
       this.hushCrossed.clear()
       this.hushLastX = this.hero.x
@@ -4986,7 +4999,18 @@ export class PlumberRun implements ArcadeGameInstance {
       const row = Math.floor(gust.y / TILE)
       const s = this.solidAt(col, row)
       const panel = this.stormPanel
+      const room = this.mazeRooms?.[this.hushRoom]
       if (
+        this.lighthouseLens &&
+        room &&
+        gust.life > 0 &&
+        col === room.col + LIGHTHOUSE_LENS_OFFSET &&
+        row === HUSH_FLOOR_ROW - 1
+      ) {
+        this.lensTurns++
+        gust.life = 0
+        playPlumberCue(this.sound, 'portal')
+      } else if (
         gust.life > 0 &&
         panel &&
         !this.stormPanelOpen &&
@@ -8412,7 +8436,24 @@ export class PlumberRun implements ArcadeGameInstance {
     for (const [index, room] of (this.mazeRooms ?? []).entries()) {
       const center = (room.col + HUSH_ROOM_WIDTH / 2) * TILE
       this.text(g, room.name.toUpperCase(), center, 9 * TILE, 13)
-      if (this.fermentDoors) {
+      if (this.lighthouseLens) {
+        const side = this.hushDripNow(index)
+        const lensX = (room.col + LIGHTHOUSE_LENS_OFFSET + 0.5) * TILE
+        const lensY = (HUSH_FLOOR_ROW - 0.5) * TILE
+        const doorX = (room.col + HUSH_DOOR_OFFSETS[side] + 0.5) * TILE
+        g.fillStyle = 'rgba(255, 226, 137, 0.22)'
+        g.beginPath()
+        g.moveTo(lensX, lensY)
+        g.lineTo(doorX, lensY - 54)
+        g.lineTo(doorX, lensY + 8)
+        g.closePath()
+        g.fill()
+        g.fillStyle = '#ffe289'
+        g.beginPath()
+        g.arc(lensX, lensY, 6, 0, Math.PI * 2)
+        g.fill()
+        this.text(g, 'X: STORM THE LENS', center, 11 * TILE, 11, '#ffe289')
+      } else if (this.fermentDoors) {
         this.renderCiderHaunts(g, index)
       } else
         this.text(
@@ -8449,7 +8490,10 @@ export class PlumberRun implements ArcadeGameInstance {
         drawSprite(g, PLUMBER_ART.prop('goal-valve'), x, y, 48)
         if (ceiling) g.restore()
         this.text(g, '↓ DOOR', x, y + (ceiling ? 58 : -52), 11)
-        if (this.fermentDoors && side === this.hushDripNow(index)) {
+        if (
+          (this.fermentDoors || this.lighthouseLens) &&
+          side === this.hushDripNow(index)
+        ) {
           g.fillStyle = '#f8c76f'
           g.fillRect(x - 12, y - 58, 24, 3)
         }

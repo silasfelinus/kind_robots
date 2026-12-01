@@ -1,6 +1,12 @@
 import { OUTPOSTS, SECTION_COUNT } from './course'
 
-export const POD_TYPES = ['turret', 'shield', 'spring', 'lamp', 'magnet'] as const
+export const POD_TYPES = [
+  'turret',
+  'shield',
+  'spring',
+  'lamp',
+  'magnet',
+] as const
 export type PodKind = (typeof POD_TYPES)[number]
 export type Pod = { kind: PodKind; cargo: boolean }
 export type TrailPoint = { x: number; alt: number }

@@ -1,17 +1,22 @@
 import type { MusicLoop } from '../sound'
 import type { PlaceKind, Placement } from './course'
 
-export type TerrainKind = PlaceKind | 'bridge' | 'icicle' | 'vent' | 'geyser' | 'lava'
+export type TerrainKind =
+  PlaceKind | 'bridge' | 'icicle' | 'vent' | 'geyser' | 'lava'
 export type TerrainPlace = Omit<Placement, 'kind'> & { kind: TerrainKind }
 
-export function terrainFor(moon: number, places: readonly Placement[]): TerrainPlace[] {
+export function terrainFor(
+  moon: number,
+  places: readonly Placement[],
+): TerrainPlace[] {
   let holes = 0
   let rollers = 0
   let mines = 0
   return places.map((place) => {
     let kind: TerrainKind = place.kind
     if (moon === 1) {
-      if (kind === 'crater' && ++holes % 3 === 1 && place.w < 45) kind = 'bridge'
+      if (kind === 'crater' && ++holes % 3 === 1 && place.w < 45)
+        kind = 'bridge'
       if (kind === 'roller' && ++rollers % 2 === 1) kind = 'icicle'
       if (kind === 'devil') kind = 'icicle'
     } else if (moon === 2) {
@@ -68,7 +73,11 @@ export function hitGuardian(b: Guardian): boolean {
 
 export const GUARDIAN_HINTS = {
   grinder: ['ZAP THE HEADLAMPS', 'JUMP THE CREVASSES', 'ZAP THE PLOUGH BLADE'],
-  kiln: ['ZAP THE GLOWING SEGMENTS', 'SHORTER ARCS - ZAP UP', 'ZAP THE CRAWLER HEAD'],
+  kiln: [
+    'ZAP THE GLOWING SEGMENTS',
+    'SHORTER ARCS - ZAP UP',
+    'ZAP THE CRAWLER HEAD',
+  ],
 } as const
 
 const music = (bpm: number, lead: string, bass: string): MusicLoop => ({
@@ -80,10 +89,26 @@ const music = (bpm: number, lead: string, bass: string): MusicLoop => ({
     { steps: 'x . . . x . x . x . . . x . x .', noise: true, vol: 0.015 },
   ],
 })
-const PEBBLE = music(114, 'C4 . E4 G4 . E4 D4 . A4 . G4 E4 . D4 C4 .', 'C3 - . . G2 - . . A2 - . . G2 - . .')
-const RIME = music(98, 'D5 . . A4 . F4 . E4 D5 . . G4 . A4 . .', 'D3 - . . F3 - . . G2 - . . A2 - . .')
-const CINDER = music(136, 'E4 G4 . E4 B4 . A4 G4 E4 . G4 B4 . A4 G4 .', 'E3 . E3 . G2 . A2 . E3 . E3 . B2 . A2 .')
-const GUARDIAN = music(148, 'C4 . C4 D#4 . G4 F4 . C4 . D#4 G4 . F4 D#4 .', 'C3 . C3 . G2 . G2 . C3 . C3 . A#2 . G2 .')
+const PEBBLE = music(
+  114,
+  'C4 . E4 G4 . E4 D4 . A4 . G4 E4 . D4 C4 .',
+  'C3 - . . G2 - . . A2 - . . G2 - . .',
+)
+const RIME = music(
+  98,
+  'D5 . . A4 . F4 . E4 D5 . . G4 . A4 . .',
+  'D3 - . . F3 - . . G2 - . . A2 - . .',
+)
+const CINDER = music(
+  136,
+  'E4 G4 . E4 B4 . A4 G4 E4 . G4 B4 . A4 G4 .',
+  'E3 . E3 . G2 . A2 . E3 . E3 . B2 . A2 .',
+)
+const GUARDIAN = music(
+  148,
+  'C4 . C4 D#4 . G4 F4 . C4 . D#4 G4 . F4 D#4 .',
+  'C3 . C3 . G2 . G2 . C3 . C3 . A#2 . G2 .',
+)
 
 export function rallyMusic(moon: number, guardian: boolean): MusicLoop {
   return guardian ? GUARDIAN : moon === 1 ? RIME : moon === 2 ? CINDER : PEBBLE

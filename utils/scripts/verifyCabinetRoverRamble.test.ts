@@ -752,7 +752,10 @@ assert.ok(lost.level <= 2, 'an idle player does not get far')
     terrainFor(1, layoutSection(s, sectionStart(i + 5), mulberry32(11)).places),
   )
   const cinder = COURSE.slice(10, 15).flatMap((s, i) =>
-    terrainFor(2, layoutSection(s, sectionStart(i + 10), mulberry32(11)).places),
+    terrainFor(
+      2,
+      layoutSection(s, sectionStart(i + 10), mulberry32(11)).places,
+    ),
   )
   assert.ok(rime.some((p) => p.kind === 'bridge'))
   assert.ok(rime.some((p) => p.kind === 'icicle'))

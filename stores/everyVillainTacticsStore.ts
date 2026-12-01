@@ -21,6 +21,7 @@ import {
   personalPartnerCast,
   personalPartnerChoices,
 } from '~/utils/everyVillainTactics/personalCasts'
+import { crossfireStorytellers, storytellerSceneNodes } from '~/utils/everyVillainTactics/crossfireStorytellers'
 import { personalScienceNode } from '~/utils/everyVillainTactics/personalScienceScenes'
 import { personalRooftopNode } from '~/utils/everyVillainTactics/personalRooftopScenes'
 import { personalCrosswalkNode } from '~/utils/everyVillainTactics/personalCrosswalkScenes'
@@ -977,8 +978,19 @@ export const useEveryVillainTacticsStore = defineStore(
       state: state.value,
       perspective: perspective.value,
     }))
-    const sceneLines = computed(() =>
-      (sceneWalk.value?.nodes ?? []).map((source: SceneNode) => {
+    const sceneLines = computed(() => {
+      const scene = scriptScene.value
+      const journal = crossfire.value
+      const framing = crossfireActive.value && !previewSceneId.value && scene && journal && sceneWalk.value?.nodes.length
+        ? storytellerSceneNodes(crossfireStorytellers(
+            journal.lead,
+            state.value.crossfirePartner,
+            journal.perspective,
+            journal.chapter,
+            scene.trigger.kind === 'opening' ? 'opening' : state.value.phase === 'defeat' ? 'defeat' : 'pressure',
+          ))
+        : []
+      const dialogue = (sceneWalk.value?.nodes ?? []).map((source: SceneNode) => {
         const scienceNode = personalScienceNode(
           source,
           leadSignature.value,
@@ -1019,8 +1031,13 @@ export const useEveryVillainTacticsStore = defineStore(
           name: speakerName(node.speaker, state.value),
           art: speakerArt(node.speaker, node.emotion, state.value),
         }
-      }),
-    )
+      })
+      return [...framing.map((node) => ({
+        ...node,
+        name: speakerName(node.speaker, state.value),
+        art: speakerArt(node.speaker, node.emotion, state.value),
+      })), ...dialogue]
+    })
     const sceneBlocking = computed(
       () =>
         !!oneShotScene.value || (!!scriptScene.value && !previewSceneId.value),

@@ -11,6 +11,7 @@ import { PSYCHIC_CAMPAIGNS } from './personalPsychicCampaigns'
 import { personalFoilEnding } from './personalFoilEndings'
 import type { StoryRun } from './firstBellStory'
 import type { TrainingState } from './training'
+import { crossfireStorytellers, storytellerAccount } from './crossfireStorytellers'
 
 export const PERSONAL_CAMPAIGNS = {
   ...ACCIDENT_CAMPAIGNS,
@@ -22,7 +23,7 @@ export const PERSONAL_CAMPAIGNS = {
 }
 
 type BattleEvidence = {
-  state: Pick<TrainingState, 'phase' | 'flags' | 'crossfireCast'>
+  state: Pick<TrainingState, 'phase' | 'flags' | 'crossfireCast' | 'crossfirePartner'>
   story: Pick<StoryRun, 'mercy' | 'civilians' | 'evidence'>
 }
 
@@ -133,9 +134,10 @@ export function crossfireChapterBeat(
     perspective === 'villain'
       ? `${speaker} takes responsibility for what the squad ordered. ${opponent} will not let the story become a simple victory speech.`
       : `${speaker} stays until the last witnesses finish speaking. ${opponent} has a different account of the same night.`
+  const testimony = storytellerAccount(crossfireStorytellers(lead, battle.state.crossfirePartner, perspective, index, choice))
   return {
     title: `${personal?.[0] ?? chapter?.title ?? 'Crossfire'} · ${choice === 'rescue' ? 'People First' : choice === 'evidence' ? 'The Record Survives' : 'Orders and Consequences'}`,
-    text: `${reported} ${account}`,
+    text: `${reported} ${account}${testimony ? ' ' + testimony : ''}`,
     choice,
   }
 }

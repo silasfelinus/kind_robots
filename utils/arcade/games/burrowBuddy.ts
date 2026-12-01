@@ -1306,6 +1306,19 @@ class BurrowBuddy implements ArcadeGameInstance {
       return
     }
 
+    if (this.dead > 0) {
+      if (--this.dead === 0) {
+        if (this.lives <= 0) {
+          this.over = true
+          this.banner = { text: 'GAME OVER', ticks: 9999 }
+        } else {
+          this.resetPlayer()
+          for (const e of this.enemies) this.sendHome(e)
+        }
+      }
+      return
+    }
+
     if (this.levelClear > 0) {
       this.updateTurnips()
       if (--this.levelClear === 0) this.nextGarden()
@@ -1322,18 +1335,6 @@ class BurrowBuddy implements ArcadeGameInstance {
         const kind = bossForGarden(this.level)
         if (kind && !this.bossDefeated) this.beginBoss(kind)
         else this.clearLevel()
-      }
-      return
-    }
-    if (this.dead > 0) {
-      if (--this.dead === 0) {
-        if (this.lives <= 0) {
-          this.over = true
-          this.banner = { text: 'GAME OVER', ticks: 9999 }
-        } else {
-          this.resetPlayer()
-          for (const e of this.enemies) this.sendHome(e)
-        }
       }
       return
     }
@@ -2817,31 +2818,64 @@ class BurrowBuddy implements ArcadeGameInstance {
       held[names[dx === 0 ? (dy > 0 ? 2 : 0) : dx > 0 ? 1 : 3]] = true
       return frame
     }
-    const step = (dir: Dir) => {
-      const nx = me.tx + DX[dir]!
-      const ny = me.ty + DY[dir]!
-      if (nx < 0 || nx >= COLS || ny < 1 || ny >= ROWS) return false
-      if (this.turnipAt(nx, ny) || this.blockAt(nx, ny)) return false
-      // Plain stones are in the way; a cracked one is worth pushing open.
-      const stone = this.stoneAt(nx, ny)
-      if (stone && !stone.cracked) return false
-      held[names[dir]] = true
-      return true
+    const blocked = (x: number, y: number) =>
+      !this.inField(x, y) || this.turnipAt(x, y) || this.solidAt(x, y)
+    const queue = [{ x: me.tx, y: me.ty, dir: null as Dir | null, dist: 0 }]
+    const seen = new Set([cellKey(me.tx, me.ty)])
+    let best: { dir: Dir; cost: number } | null = null
+    for (let i = 0; i < queue.length; i++) {
+      const c = queue[i]!
+      const distance = Math.abs(c.x - target.tx) + Math.abs(c.y - target.ty)
+      const aligned = c.x === target.tx || c.y === target.ty
+      let firingLane = aligned && distance >= 2 && distance <= reach
+      if (firingLane) {
+        const sx = Math.sign(target.tx - c.x)
+        const sy = Math.sign(target.ty - c.y)
+        for (let n = 1; n < distance; n++)
+          if (blocked(c.x + sx * n, c.y + sy * n)) firingLane = false
+      }
+      const dangerous = this.enemies.some((e) => {
+        if (e.ghost || e.inflate > 0 || e.kind === 'firefly') return false
+        const q = this.enemyTile(e)
+        return Math.abs(q.tx - c.x) + Math.abs(q.ty - c.y) <= 1
+      })
+      if (c.dir !== null && !dangerous) {
+        const cost =
+          c.dist +
+          (forStone
+            ? Math.abs(distance - 1) * 4
+            : firingLane
+              ? 0
+              : Math.abs(distance - 2) * 3 + 6)
+        if (!best || cost < best.cost) best = { dir: c.dir, cost }
+      }
+      if (c.dist >= 14 || (dangerous && c.dir !== null)) continue
+      for (let d = 0 as Dir; d < 4; d = (d + 1) as Dir) {
+        const x = c.x + DX[d]!
+        const y = c.y + DY[d]!
+        const k = cellKey(x, y)
+        if (y < 1 || blocked(x, y) || seen.has(k)) continue
+        seen.add(k)
+        queue.push({ x, y, dir: c.dir ?? d, dist: c.dist + 1 })
+      }
     }
-    if (dist <= 1) {
-      step(((this.facing + 2) % 4) as Dir)
-      return frame
+    const toward: Dir = dx === 0 ? (dy > 0 ? 2 : 0) : dx > 0 ? 1 : 3
+    if (
+      !forStone &&
+      (dx === 0 || dy === 0) &&
+      dist > 1 &&
+      !blocked(me.tx + DX[toward]!, me.ty + DY[toward]!)
+    ) {
+      held[names[toward]] = true
+    } else if (best) held[names[best.dir]] = true
+    else if (dist <= 1) {
+      for (const d of [((this.facing + 2) % 4) as Dir, 0, 1, 2, 3] as Dir[]) {
+        if (!blocked(me.tx + DX[d]!, me.ty + DY[d]!)) {
+          held[names[d]] = true
+          break
+        }
+      }
     }
-    if (dx === 0 || dy === 0) {
-      const toward: Dir = dx === 0 ? (dy > 0 ? 2 : 0) : dx > 0 ? 1 : 3
-      step(toward)
-      return frame
-    }
-    // Close the smaller gap first so the grub ends up in a straight line.
-    const alignX = Math.abs(dx) <= Math.abs(dy)
-    const first: Dir = alignX ? (dx > 0 ? 1 : 3) : dy > 0 ? 2 : 0
-    const second: Dir = alignX ? (dy > 0 ? 2 : 0) : dx > 0 ? 1 : 3
-    if (!step(first)) step(second)
     return frame
   }
 

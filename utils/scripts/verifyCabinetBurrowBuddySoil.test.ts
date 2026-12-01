@@ -102,6 +102,8 @@ type Game = {
   levelTick: number
   boss: SeasonBoss | null
   bossDefeated: boolean
+  dead: number
+  levelClear: number
   save: BurrowSave | undefined
   menuOpen: boolean
   seeds: number
@@ -594,6 +596,18 @@ const BUDDY = '..........@.....'
   assert.equal(readBurrowSave({ ...first, seeds: -1 }), null)
   assert.equal(start(first, true).save, undefined, 'attract cannot save')
   assert.equal(start(first, true).level, 1)
+}
+
+// A final-life loss must settle before a simultaneous last-grump clear.
+{
+  const game = play(3)
+  game.enemies = []
+  game.lives = 0
+  game.dead = 1
+  game.update(frame())
+  assert.equal(game.over, true)
+  assert.equal(game.level, 1)
+  assert.equal(game.levelClear, 0)
 }
 
 // --- slump rules ----------------------------------------------------------------------------------

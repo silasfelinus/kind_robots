@@ -533,7 +533,9 @@
       "counter": "A discordant lullaby warns first; soothe the nearby frightened civilian",
       "story": "Tuck wishes Firekeeper could sleep through the night without fear.",
       "facetType": "SPECIES",
-      "hp": 1
+      "hp": 1,
+      "loyalty": "Take the night-light. Nobody needs to earn a good night's sleep.",
+      "defection": "Tuck always left a match unlit. I'm putting mine out."
     },
     {
       "signature": "psychic-air",
@@ -544,7 +546,9 @@
       "counter": "Grab their warning receipt before the cords tighten",
       "story": "Floaty Finch secretly provides Weightless's free lifts to people carrying groceries.",
       "facetType": "SPECIES",
-      "hp": 1
+      "hp": 1,
+      "loyalty": "The grocery lift is free. The receipt is proof, not a debt.",
+      "defection": "Finch never charged the old folks. I'm letting the cables down."
     },
     {
       "signature": "psychic-earth",
@@ -555,7 +559,9 @@
       "counter": "The stone vibrates first; leave the seam or counter with truth",
       "story": "Pebble Judge knows Groundtruth's own buried secrets and is tired of blackmail.",
       "facetType": "SPECIES",
-      "hp": 1
+      "hp": 1,
+      "loyalty": "My own confession is on the underside. Turn me over.",
+      "defection": "Pebble Judge told the truth about himself. I won't sell another secret."
     },
     {
       "signature": "psychic-water",
@@ -566,7 +572,9 @@
       "counter": "Unfold or deliver the letter before it reaches the destination",
       "story": "Captain Sorry carries the apology Calm Waters has never sent.",
       "facetType": "SPECIES",
-      "hp": 1
+      "hp": 1,
+      "loyalty": "This letter was meant for a person, not the river. Please deliver it.",
+      "defection": "Sorry never wanted the water to carry our apologies away. I'm unfolding mine."
     },
     {
       "signature": "psychic-discipline",
@@ -577,7 +585,9 @@
       "counter": "Light the announced landing shelf before the jump",
       "story": "Page Turn always returns what The Librarian borrows without permission.",
       "facetType": "SPECIES",
-      "hp": 1
+      "hp": 1,
+      "loyalty": "The borrowers' names are here. Return what belongs to them.",
+      "defection": "Page Turn marked the due dates. I'm returning the stolen books."
     },
     {
       "signature": "psychic-genius",
@@ -588,7 +598,9 @@
       "counter": "The prediction appears before the attack; choose a different square",
       "story": "Password Please wants Mindsight to stop treating every mind as a locked drawer.",
       "facetType": "SPECIES",
-      "hp": 1
+      "hp": 1,
+      "loyalty": "Some thoughts aren't passwords. Leave the drawer closed.",
+      "defection": "Password Please never asked for my thoughts. I'm closing the lock."
     },
     {
       "signature": "psychic-birthright",
@@ -599,7 +611,9 @@
       "counter": "Read the forecast and change position to invalidate it",
       "story": "Miss Maybe longs for Second Sight's predictions to be wrong once.",
       "facetType": "SPECIES",
-      "hp": 1
+      "hp": 1,
+      "loyalty": "I wrote a forecast where we all walked away. Make it come true.",
+      "defection": "Miss Maybe left the last line blank. I'm choosing my own ending."
     },
     {
       "signature": "psychic-social",
@@ -610,7 +624,9 @@
       "counter": "Reveal the contradictory clipping or disable the press",
       "story": "Scoop Two secretly preserves evidence of The Confidante's first harmful rumor.",
       "facetType": "SPECIES",
-      "hp": 1
+      "hp": 1,
+      "loyalty": "The first edition was a lie. Here's the unprinted correction.",
+      "defection": "Scoop Two saved the correction. I'm stopping the press."
     }
   ]
 }

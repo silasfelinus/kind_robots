@@ -309,8 +309,8 @@
           </button>
         </div>
         <p>
-          This game is in Alpha and in highly active development. Any cards
-          and rules are subject to change.
+          This game is in Alpha and in highly active development. Any cards and
+          rules are subject to change.
         </p>
         <p>
           Feedback, Requests, Extortion letters and Death Threats can be sent

@@ -6,9 +6,10 @@
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import { PlumberCloud } from '../../stores/helpers/plumberCloud'
-import { emptyInput, type ArcadeButton } from '../arcade/types'
+import { emptyInput, type ArcadeButton, type InputFrame } from '../arcade/types'
 import {
   createSavePlumberPreview,
+  HERO_TALL,
   PlumberRun,
 } from '../arcade/games/savePlumberPreview'
 import {
@@ -638,15 +639,54 @@ assert.equal(hidden.mode, 'play')
 assert.ok(!nodeReachable('1-c', hidden.progress))
 assert.equal(hidden.heldKey, wheel, 'wheel survives the ladder and return pipe')
 
-// Existing exit fixture starts near the bypass; the intervening long route
-// still needs a continuous input replay.
-hidden.foes.length = 0
-hidden.hero = { x: exit.x, y: exit.y - 64, vx: 0, vy: 0 }
-hidden.ground = false
-press(hidden, 'down')
-assert.equal(hidden.mode, 'play', 'airborne Down cannot activate the exit')
-hidden.hero = { x: exit.x, y: exit.y - 20, vx: 0, vy: 0 }
-hidden.ground = true
+// Carry the wheel the whole long way to the bypass with real input: the test
+// pilot's predicted frames (the same ones the attract demo plays) run the
+// course to the foot of the ledge stair, then hand-fed hops climb the three
+// ledges to the bypass valve. Nothing is teleported.
+const routePilot = hidden as unknown as { pilotInput(): InputFrame }
+for (let frame = 0; frame < 3000 && hidden.hero.x < 150 * TILE; frame++) {
+  hidden.update(routePilot.pilotInput())
+  assert.equal(hidden.mode, 'play', 'the long meter route is survivable')
+}
+assert.ok(hidden.hero.x >= 150 * TILE, 'the pilot reaches the ledge stair')
+assert.equal(hidden.deaths, 0)
+assert.equal(hidden.heldKey, wheel, 'the wheel rides the whole route')
+walkMeterTo(153)
+let airborneDown = false
+function hopMeterTo(col: number, row: number) {
+  const target = col * TILE + TILE / 2
+  const takeoff = emptyInput()
+  takeoff.pressed.a = takeoff.held.a = true
+  hidden.update(takeoff)
+  for (let frame = 0; frame < 120; frame++) {
+    const air = emptyInput()
+    air.held.a = true
+    // Steer only once she is above the ledge, so she lands on top of it.
+    if (hidden.hero.y + HERO_TALL < row * TILE - 4) {
+      if (hidden.hero.x < target - 3) air.held.right = true
+      else if (hidden.hero.x > target + 3) air.held.left = true
+    }
+    hidden.update(air)
+    // Down mid-air is not the bypass press.
+    if (row === 7 && !hidden.ground && frame === 10) {
+      press(hidden, 'down')
+      airborneDown = true
+    }
+    assert.equal(hidden.mode, 'play', 'airborne Down cannot activate the exit')
+    if (hidden.ground) break
+  }
+  assert.ok(hidden.ground, `lands on the row ${row} ledge`)
+  assert.equal(hidden.hero.y + HERO_TALL, row * TILE)
+}
+hopMeterTo(156, 13)
+hopMeterTo(160, 10)
+hopMeterTo(164, 7)
+assert.ok(airborneDown, 'Down was pressed mid-air on the last hop')
+const exitCol = Math.floor(exit.x / TILE)
+walkMeterTo(exitCol)
+assert.ok(Math.abs(hidden.hero.x - exit.x) <= 3, 'standing at the bypass valve')
+assert.equal(hidden.hero.y + HERO_TALL, exit.y)
+assert.ok(hidden.ground)
 hidden.update(input)
 assert.equal(hidden.mode, 'play', 'touching the secret exit does not clear')
 input.held.down = true

@@ -1722,3 +1722,87 @@ assert.ok(nodeReachable('2-4', { done: ['2-1', '2-2', '2-3', '2-h'] }))
   assert.ok(lighthouse.checkpoints[0]?.reached, 'keeper study checkpoint')
   assert.equal(lighthouse.deaths, 0)
 }
+
+// The Lighthouse secret: the Lantern Gallery's third beam turn unseals the
+// roof hatch, and the rungs climb past the lamp to the Bypass Valve (⇢ sky-1).
+{
+  assert.ok(SECRET_EXITS_READY.has('2-h'))
+  const hatch = LIGHTHOUSE_HUSH.lighthouseHatch!
+  const rooms = LIGHTHOUSE_HUSH.mazeRooms!
+  const gallery = rooms[hatch.room]!
+  const run = new PlumberRun(
+    { rng: () => 0.5, sound: { play() {} }, demo: false, hiScore: 0 },
+    { customLevel: LIGHTHOUSE_HUSH },
+  )
+  function frame(held: ArcadeButton[] = [], pressed: ArcadeButton[] = []) {
+    const input = emptyInput()
+    for (const key of held) input.held[key] = true
+    for (const key of pressed) input.pressed[key] = true
+    run.update(input)
+  }
+  function rest(ticks = 24) {
+    for (let i = 0; i < ticks; i++) frame()
+  }
+  function walk(col: number) {
+    const x = (col + 0.5) * TILE
+    for (let i = 0; i < 300; i++) {
+      const error = x - run.hero.x - run.hero.vx * 3
+      if (Math.abs(error) < 2) break
+      frame([error > 0 ? 'right' : 'left'])
+    }
+    rest()
+    assert.ok(Math.abs(run.hero.x - x) < 8, 'reaches tile ' + col)
+    assert.ok(run.ground)
+  }
+  function door(room: number, side: 'left' | 'right') {
+    walk(rooms[room]!.col + HUSH_DOOR_OFFSETS[side])
+    frame(['down'], ['down'])
+    rest()
+  }
+  function stormLens(room: number) {
+    walk(rooms[room]!.col + 12)
+    frame(['right'])
+    rest()
+    frame([], ['x'])
+    rest(30)
+  }
+  function climb(ticks: number) {
+    for (let i = 0; i < ticks; i++) frame(['up'])
+    rest()
+  }
+  rest()
+  walk(10)
+  for (let index = 0; index < hatch.room; index++) {
+    stormLens(index)
+    door(index, rooms[index]!.drip)
+  }
+  assert.equal(Math.floor(run.hero.x / (24 * TILE)), hatch.room)
+  const floorY = run.hero.y
+  // Sealed: the rungs end under the roof and she cannot get out.
+  walk(hatch.col)
+  climb(240)
+  assert.ok(run.hero.y >= (hatch.row + 1) * TILE, 'hatch holds her inside')
+  frame([], ['a'])
+  rest(60)
+  assert.equal(run.hero.y, floorY)
+  // Two turns are not enough; the third opens the hatch.
+  stormLens(hatch.room)
+  stormLens(hatch.room)
+  assert.equal(run.lighthouseHatchOpen, false)
+  stormLens(hatch.room)
+  assert.equal(run.lighthouseHatchOpen, true)
+  // Gallery doors still follow the beam: three turns lights the way onward.
+  assert.equal(run.hushDripNow(hatch.room), gallery.drip)
+  walk(hatch.col)
+  climb(320)
+  assert.ok(run.hero.y < hatch.row * TILE, 'stands on the lantern roof')
+  assert.ok(run.ground)
+  const tokens = run.tokens
+  walk(LIGHTHOUSE_HUSH.secretExit!.col)
+  assert.ok(run.tokens > tokens, 'gallery token trail')
+  frame(['down'], ['down'])
+  assert.equal(run.mode, 'clear', 'deliberate Bypass Valve clear')
+  assert.equal(run.clearedExit, 'secret')
+  assert.ok(run.cleared.includes('2-h'))
+  assert.equal(run.deaths, 0)
+}

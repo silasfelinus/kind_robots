@@ -234,6 +234,8 @@ export type StageDef = {
   fermentDoors?: true
   /** Storm gusts rotate a lighthouse room's lens to illuminate its doors. */
   lighthouseLens?: true
+  /** A roof hatch over a lens room that opens on the beam's nth turn. */
+  lighthouseHatch?: { room: number; col: number; row: number; turns: number }
   /** A forced-scroll stretch, in tile columns, with speed in pixels per tick. */
   autoScroll?: { from: number; to: number; speed: number }
   /** Optional solid steps powered by a cleared Valve Chapel. */
@@ -1912,6 +1914,11 @@ export const LIGHTHOUSE_HUSH: StageDef = {
   mazeRooms: LIGHTHOUSE_ROOMS,
   lighthouseLens: true,
   gurgleWaits: true,
+  // Secret (⇢ sky-1): the third turn of the Lantern Gallery's beam unseals
+  // the roof hatch; the rungs climb past the lamp onto the outside gallery,
+  // where the Bypass Valve in the lens housing waits.
+  lighthouseHatch: { room: 3, col: 92, row: 7, turns: 3 },
+  secretExit: { col: 85, row: 6 },
   rows: Array.from({ length: 24 }, (_, row) => {
     const line: string[] = Array.from({ length: 120 }, (_, col) => {
       if (row >= HUSH_FLOOR_ROW || row === 7) return 'B'
@@ -1942,6 +1949,13 @@ export const LIGHTHOUSE_HUSH: StageDef = {
       line[110] = 'o'
       line[112] = '*'
       line[114] = 'o'
+    }
+    // The Lantern Gallery's service rungs end at the sealed roof hatch.
+    if (row >= HUSH_CEILING_ROW && row <= 20) line[92] = '|'
+    // The outside gallery: a railed walk on the lantern roof.
+    if (row === 6) {
+      line[80] = line[95] = 'B'
+      line[88] = line[90] = 'o'
     }
     return line.join('')
   }),

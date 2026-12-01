@@ -62,10 +62,11 @@ function hasOtherRomanticCommitment(run: AcademyRun): boolean {
   const social = run.relationships
   return Boolean(
     social?.romance ||
-      Object.values(social?.connections ?? {}).some((bond) => bond?.romance) ||
-      Object.values(social?.triads ?? {}).some(
-        (triad) => triad?.status === 'committed' || triad?.status === 'negotiating',
-      ),
+    Object.values(social?.connections ?? {}).some((bond) => bond?.romance) ||
+    Object.values(social?.triads ?? {}).some(
+      (triad) =>
+        triad?.status === 'committed' || triad?.status === 'negotiating',
+    ),
   )
 }
 
@@ -125,8 +126,8 @@ export function personalEncounter(run: AcademyRun) {
       ? committedElsewhere
         ? `${other.realName} will not presume that an existing relationship permits another date. Any new agreement would need a separate conversation and everyone's consent.`
         : proposal
-        ? `${other.realName} freely agrees to explore dating after the crisis, while keeping the right to change their mind.`
-        : `${other.realName} declines romance for now; their answer is respected and they owe nobody affection.`
+          ? `${other.realName} freely agrees to explore dating after the crisis, while keeping the right to change their mind.`
+          : `${other.realName} declines romance for now; their answer is respected and they owe nobody affection.`
       : bond === 'ally'
         ? `${other.realName} remains an independent ally, not a sidekick owned by your decisions.`
         : `${other.realName} respects the distance you asked for; no relationship is owed.`

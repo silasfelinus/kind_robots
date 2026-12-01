@@ -75,7 +75,7 @@ export const TAROT_COLLECTIBLE_ICONS: CollectibleBoardIcons = {
     alt: 'Moonbeams',
   },
   packPass: {
-    src: '/images/generated/2026/12/artimage-283392-0254ede6.webp',
+    src: '/images/generated/2026/12/artimage-283411-8b7ed1f5.webp',
     alt: 'Free pack pass',
   },
   streak: {
@@ -83,7 +83,7 @@ export const TAROT_COLLECTIBLE_ICONS: CollectibleBoardIcons = {
     alt: 'Daily streak',
   },
   pack: {
-    src: '/images/generated/2026/12/artimage-283395-278ff272.webp',
+    src: '/images/generated/2026/12/artimage-283412-1fba10db.webp',
     alt: 'A sealed Kind Tarot pack glowing at its edges',
   },
   mark: TAROT_STAR_MARK,

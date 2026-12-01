@@ -1574,6 +1574,7 @@ for (let seed = 1; seed <= 8; seed++) {
     const event = campaignPlotEvent(seed, villain.id, day, 'Mina')!
     const accomplice = villain.accomplices![index]!
     const investigation = ACCOMPLICE_VIGNETTES[accomplice.id]!
+    assert.equal(event.title, `${villain.name} Network: ${accomplice.name}`)
     assert.ok(event.scene.includes(accomplice.name))
     assert.ok(event.scene.includes(accomplice.motive))
     assert.ok(event.scene.includes(accomplice.sabotage))

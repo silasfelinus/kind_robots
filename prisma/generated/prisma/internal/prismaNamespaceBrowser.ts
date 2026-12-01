@@ -208,6 +208,8 @@ export const ModelName = {
   TarotArt: 'TarotArt',
   ArcadeCabinetSave: 'ArcadeCabinetSave',
   SiteStatDaily: 'SiteStatDaily',
+  SlimeRadioEntry: 'SlimeRadioEntry',
+  SlimeRadioAudio: 'SlimeRadioAudio',
   TzaddikCandidate: 'TzaddikCandidate',
   TzaddikCandidateTag: 'TzaddikCandidateTag',
   TzaddikRecheckRequest: 'TzaddikRecheckRequest'
@@ -3178,6 +3180,46 @@ export const SiteStatDailyScalarFieldEnum = {
 export type SiteStatDailyScalarFieldEnum = (typeof SiteStatDailyScalarFieldEnum)[keyof typeof SiteStatDailyScalarFieldEnum]
 
 
+export const SlimeRadioEntryScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  slug: 'slug',
+  kind: 'kind',
+  segmentType: 'segmentType',
+  station: 'station',
+  title: 'title',
+  artist: 'artist',
+  pitch: 'pitch',
+  genre: 'genre',
+  styleTags: 'styleTags',
+  doc: 'doc',
+  sortOrder: 'sortOrder',
+  isActive: 'isActive',
+  audioStatus: 'audioStatus',
+  audioJobId: 'audioJobId',
+  audioArtImageId: 'audioArtImageId',
+  audioError: 'audioError',
+  audioUpdatedAt: 'audioUpdatedAt'
+} as const
+
+export type SlimeRadioEntryScalarFieldEnum = (typeof SlimeRadioEntryScalarFieldEnum)[keyof typeof SlimeRadioEntryScalarFieldEnum]
+
+
+export const SlimeRadioAudioScalarFieldEnum = {
+  entryId: 'entryId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  contentType: 'contentType',
+  byteLength: 'byteLength',
+  durationSec: 'durationSec',
+  recipe: 'recipe',
+  audioData: 'audioData'
+} as const
+
+export type SlimeRadioAudioScalarFieldEnum = (typeof SlimeRadioAudioScalarFieldEnum)[keyof typeof SlimeRadioAudioScalarFieldEnum]
+
+
 export const TzaddikCandidateScalarFieldEnum = {
   id: 'id',
   createdAt: 'createdAt',
@@ -4937,6 +4979,32 @@ export const SiteStatDailyOrderByRelevanceFieldEnum = {
 } as const
 
 export type SiteStatDailyOrderByRelevanceFieldEnum = (typeof SiteStatDailyOrderByRelevanceFieldEnum)[keyof typeof SiteStatDailyOrderByRelevanceFieldEnum]
+
+
+export const SlimeRadioEntryOrderByRelevanceFieldEnum = {
+  slug: 'slug',
+  kind: 'kind',
+  segmentType: 'segmentType',
+  station: 'station',
+  title: 'title',
+  artist: 'artist',
+  pitch: 'pitch',
+  genre: 'genre',
+  styleTags: 'styleTags',
+  doc: 'doc',
+  audioStatus: 'audioStatus',
+  audioError: 'audioError'
+} as const
+
+export type SlimeRadioEntryOrderByRelevanceFieldEnum = (typeof SlimeRadioEntryOrderByRelevanceFieldEnum)[keyof typeof SlimeRadioEntryOrderByRelevanceFieldEnum]
+
+
+export const SlimeRadioAudioOrderByRelevanceFieldEnum = {
+  contentType: 'contentType',
+  recipe: 'recipe'
+} as const
+
+export type SlimeRadioAudioOrderByRelevanceFieldEnum = (typeof SlimeRadioAudioOrderByRelevanceFieldEnum)[keyof typeof SlimeRadioAudioOrderByRelevanceFieldEnum]
 
 
 export const TzaddikCandidateOrderByRelevanceFieldEnum = {

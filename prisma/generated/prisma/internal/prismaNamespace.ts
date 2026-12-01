@@ -554,6 +554,8 @@ export const ModelName = {
   TarotArt: 'TarotArt',
   ArcadeCabinetSave: 'ArcadeCabinetSave',
   SiteStatDaily: 'SiteStatDaily',
+  SlimeRadioEntry: 'SlimeRadioEntry',
+  SlimeRadioAudio: 'SlimeRadioAudio',
   TzaddikCandidate: 'TzaddikCandidate',
   TzaddikCandidateTag: 'TzaddikCandidateTag',
   TzaddikRecheckRequest: 'TzaddikRecheckRequest'
@@ -572,7 +574,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "agentProfile" | "agentProfileCredential" | "agentCheckIn" | "agentNote" | "arcadeScore" | "arcadeReview" | "arcadeGuestRating" | "archiveEntry" | "archiveActionPreset" | "artSlot" | "artCandidate" | "abodeShare" | "abodeLike" | "abodeVote" | "brainstormSession" | "brainstormCandidate" | "brainstormRiff" | "brainstormLine" | "comicSeries" | "comicEntity" | "comicSlot" | "comicAttempt" | "comicIssue" | "comicCritique" | "chatRoom" | "chatRoomMessage" | "collectibleWallet" | "collectibleOwnership" | "collectiblePull" | "collectibleArt" | "facetAlias" | "facetProfile" | "characterFacet" | "botFacet" | "rewardFacet" | "mandarinAudioAsset" | "mandarinCatalogOverride" | "mandarinCatalogChange" | "mandarinLessonProgress" | "mandarinPointEvent" | "mandarinLearnerProfile" | "mandarinRequestedCard" | "mandarinCustomSet" | "mandarinArtJobLink" | "mandarinCardProgress" | "mandarinReviewEvent" | "modelBuildRun" | "modelBuildItem" | "modelBuildArtifact" | "modelBuildRevision" | "musicVideo" | "playbookEdit" | "playbookNote" | "playbookRunReview" | "projectPageContent" | "artImage" | "artCollection" | "bot" | "character" | "chat" | "dream" | "dreamRelation" | "project" | "facet" | "dreamFacet" | "scenarioFacet" | "projectFacet" | "projectArtImage" | "projectArtCollection" | "entityArtImage" | "facetArtImage" | "facetArtCollection" | "facetRelation" | "expressionMedia" | "expressionTransition" | "log" | "achievement" | "manaTransaction" | "revenueSplit" | "socialPostDraft" | "missionRemittance" | "product" | "order" | "orderItem" | "entitlement" | "printJob" | "grant" | "pack" | "achievementRecord" | "narratorTopic" | "narratorThread" | "pitchSheet" | "prompt" | "plumberLevel" | "reaction" | "resource" | "reward" | "scenario" | "server" | "serverHealthCheck" | "sceneAnimatorPrompt" | "smartIcon" | "theme" | "user" | "stylistClient" | "stylistAppointment" | "artJob" | "queueControl" | "downloadRequest" | "loraTraining" | "karmaTransaction" | "referral" | "userRelation" | "userRole" | "todo" | "challenge" | "challengeSubmission" | "contender" | "endingDeck" | "lifeRun" | "lifeChoice" | "lifeStat" | "lifeEnding" | "lifeAchievement" | "lifeAchievementUnlock" | "lifeRunArt" | "aquarium" | "aquariumStock" | "aquariumSet" | "aquariumDecor" | "aquariumCodexEntry" | "monster" | "aquariumEvent" | "authToken" | "agentCredential" | "conversation" | "conversationParticipant" | "directMessage" | "notification" | "monstriqueBibleEntry" | "githubInstallation" | "appRepo" | "mediaEntry" | "resourcePreview" | "hybridizerFusion" | "hybridizerUpload" | "spaceCouchAlienGuide" | "spaceCouchVoyageSave" | "slimeCityAccount" | "zuzuGamebookSave" | "slimeCityMatch" | "tarotDeck" | "tarotCard" | "tarotDesign" | "tarotArt" | "arcadeCabinetSave" | "siteStatDaily" | "tzaddikCandidate" | "tzaddikCandidateTag" | "tzaddikRecheckRequest"
+    modelProps: "agentProfile" | "agentProfileCredential" | "agentCheckIn" | "agentNote" | "arcadeScore" | "arcadeReview" | "arcadeGuestRating" | "archiveEntry" | "archiveActionPreset" | "artSlot" | "artCandidate" | "abodeShare" | "abodeLike" | "abodeVote" | "brainstormSession" | "brainstormCandidate" | "brainstormRiff" | "brainstormLine" | "comicSeries" | "comicEntity" | "comicSlot" | "comicAttempt" | "comicIssue" | "comicCritique" | "chatRoom" | "chatRoomMessage" | "collectibleWallet" | "collectibleOwnership" | "collectiblePull" | "collectibleArt" | "facetAlias" | "facetProfile" | "characterFacet" | "botFacet" | "rewardFacet" | "mandarinAudioAsset" | "mandarinCatalogOverride" | "mandarinCatalogChange" | "mandarinLessonProgress" | "mandarinPointEvent" | "mandarinLearnerProfile" | "mandarinRequestedCard" | "mandarinCustomSet" | "mandarinArtJobLink" | "mandarinCardProgress" | "mandarinReviewEvent" | "modelBuildRun" | "modelBuildItem" | "modelBuildArtifact" | "modelBuildRevision" | "musicVideo" | "playbookEdit" | "playbookNote" | "playbookRunReview" | "projectPageContent" | "artImage" | "artCollection" | "bot" | "character" | "chat" | "dream" | "dreamRelation" | "project" | "facet" | "dreamFacet" | "scenarioFacet" | "projectFacet" | "projectArtImage" | "projectArtCollection" | "entityArtImage" | "facetArtImage" | "facetArtCollection" | "facetRelation" | "expressionMedia" | "expressionTransition" | "log" | "achievement" | "manaTransaction" | "revenueSplit" | "socialPostDraft" | "missionRemittance" | "product" | "order" | "orderItem" | "entitlement" | "printJob" | "grant" | "pack" | "achievementRecord" | "narratorTopic" | "narratorThread" | "pitchSheet" | "prompt" | "plumberLevel" | "reaction" | "resource" | "reward" | "scenario" | "server" | "serverHealthCheck" | "sceneAnimatorPrompt" | "smartIcon" | "theme" | "user" | "stylistClient" | "stylistAppointment" | "artJob" | "queueControl" | "downloadRequest" | "loraTraining" | "karmaTransaction" | "referral" | "userRelation" | "userRole" | "todo" | "challenge" | "challengeSubmission" | "contender" | "endingDeck" | "lifeRun" | "lifeChoice" | "lifeStat" | "lifeEnding" | "lifeAchievement" | "lifeAchievementUnlock" | "lifeRunArt" | "aquarium" | "aquariumStock" | "aquariumSet" | "aquariumDecor" | "aquariumCodexEntry" | "monster" | "aquariumEvent" | "authToken" | "agentCredential" | "conversation" | "conversationParticipant" | "directMessage" | "notification" | "monstriqueBibleEntry" | "githubInstallation" | "appRepo" | "mediaEntry" | "resourcePreview" | "hybridizerFusion" | "hybridizerUpload" | "spaceCouchAlienGuide" | "spaceCouchVoyageSave" | "slimeCityAccount" | "zuzuGamebookSave" | "slimeCityMatch" | "tarotDeck" | "tarotCard" | "tarotDesign" | "tarotArt" | "arcadeCabinetSave" | "siteStatDaily" | "slimeRadioEntry" | "slimeRadioAudio" | "tzaddikCandidate" | "tzaddikCandidateTag" | "tzaddikRecheckRequest"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -10938,6 +10940,138 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    SlimeRadioEntry: {
+      payload: Prisma.$SlimeRadioEntryPayload<ExtArgs>
+      fields: Prisma.SlimeRadioEntryFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SlimeRadioEntryFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SlimeRadioEntryPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SlimeRadioEntryFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SlimeRadioEntryPayload>
+        }
+        findFirst: {
+          args: Prisma.SlimeRadioEntryFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SlimeRadioEntryPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SlimeRadioEntryFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SlimeRadioEntryPayload>
+        }
+        findMany: {
+          args: Prisma.SlimeRadioEntryFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SlimeRadioEntryPayload>[]
+        }
+        create: {
+          args: Prisma.SlimeRadioEntryCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SlimeRadioEntryPayload>
+        }
+        createMany: {
+          args: Prisma.SlimeRadioEntryCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.SlimeRadioEntryDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SlimeRadioEntryPayload>
+        }
+        update: {
+          args: Prisma.SlimeRadioEntryUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SlimeRadioEntryPayload>
+        }
+        deleteMany: {
+          args: Prisma.SlimeRadioEntryDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SlimeRadioEntryUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.SlimeRadioEntryUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SlimeRadioEntryPayload>
+        }
+        aggregate: {
+          args: Prisma.SlimeRadioEntryAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSlimeRadioEntry>
+        }
+        groupBy: {
+          args: Prisma.SlimeRadioEntryGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SlimeRadioEntryGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SlimeRadioEntryCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SlimeRadioEntryCountAggregateOutputType> | number
+        }
+      }
+    }
+    SlimeRadioAudio: {
+      payload: Prisma.$SlimeRadioAudioPayload<ExtArgs>
+      fields: Prisma.SlimeRadioAudioFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SlimeRadioAudioFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SlimeRadioAudioPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SlimeRadioAudioFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SlimeRadioAudioPayload>
+        }
+        findFirst: {
+          args: Prisma.SlimeRadioAudioFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SlimeRadioAudioPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SlimeRadioAudioFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SlimeRadioAudioPayload>
+        }
+        findMany: {
+          args: Prisma.SlimeRadioAudioFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SlimeRadioAudioPayload>[]
+        }
+        create: {
+          args: Prisma.SlimeRadioAudioCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SlimeRadioAudioPayload>
+        }
+        createMany: {
+          args: Prisma.SlimeRadioAudioCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.SlimeRadioAudioDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SlimeRadioAudioPayload>
+        }
+        update: {
+          args: Prisma.SlimeRadioAudioUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SlimeRadioAudioPayload>
+        }
+        deleteMany: {
+          args: Prisma.SlimeRadioAudioDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SlimeRadioAudioUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.SlimeRadioAudioUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SlimeRadioAudioPayload>
+        }
+        aggregate: {
+          args: Prisma.SlimeRadioAudioAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSlimeRadioAudio>
+        }
+        groupBy: {
+          args: Prisma.SlimeRadioAudioGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SlimeRadioAudioGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SlimeRadioAudioCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SlimeRadioAudioCountAggregateOutputType> | number
+        }
+      }
+    }
     TzaddikCandidate: {
       payload: Prisma.$TzaddikCandidatePayload<ExtArgs>
       fields: Prisma.TzaddikCandidateFieldRefs
@@ -14124,6 +14258,46 @@ export const SiteStatDailyScalarFieldEnum = {
 export type SiteStatDailyScalarFieldEnum = (typeof SiteStatDailyScalarFieldEnum)[keyof typeof SiteStatDailyScalarFieldEnum]
 
 
+export const SlimeRadioEntryScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  slug: 'slug',
+  kind: 'kind',
+  segmentType: 'segmentType',
+  station: 'station',
+  title: 'title',
+  artist: 'artist',
+  pitch: 'pitch',
+  genre: 'genre',
+  styleTags: 'styleTags',
+  doc: 'doc',
+  sortOrder: 'sortOrder',
+  isActive: 'isActive',
+  audioStatus: 'audioStatus',
+  audioJobId: 'audioJobId',
+  audioArtImageId: 'audioArtImageId',
+  audioError: 'audioError',
+  audioUpdatedAt: 'audioUpdatedAt'
+} as const
+
+export type SlimeRadioEntryScalarFieldEnum = (typeof SlimeRadioEntryScalarFieldEnum)[keyof typeof SlimeRadioEntryScalarFieldEnum]
+
+
+export const SlimeRadioAudioScalarFieldEnum = {
+  entryId: 'entryId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  contentType: 'contentType',
+  byteLength: 'byteLength',
+  durationSec: 'durationSec',
+  recipe: 'recipe',
+  audioData: 'audioData'
+} as const
+
+export type SlimeRadioAudioScalarFieldEnum = (typeof SlimeRadioAudioScalarFieldEnum)[keyof typeof SlimeRadioAudioScalarFieldEnum]
+
+
 export const TzaddikCandidateScalarFieldEnum = {
   id: 'id',
   createdAt: 'createdAt',
@@ -15885,6 +16059,32 @@ export const SiteStatDailyOrderByRelevanceFieldEnum = {
 export type SiteStatDailyOrderByRelevanceFieldEnum = (typeof SiteStatDailyOrderByRelevanceFieldEnum)[keyof typeof SiteStatDailyOrderByRelevanceFieldEnum]
 
 
+export const SlimeRadioEntryOrderByRelevanceFieldEnum = {
+  slug: 'slug',
+  kind: 'kind',
+  segmentType: 'segmentType',
+  station: 'station',
+  title: 'title',
+  artist: 'artist',
+  pitch: 'pitch',
+  genre: 'genre',
+  styleTags: 'styleTags',
+  doc: 'doc',
+  audioStatus: 'audioStatus',
+  audioError: 'audioError'
+} as const
+
+export type SlimeRadioEntryOrderByRelevanceFieldEnum = (typeof SlimeRadioEntryOrderByRelevanceFieldEnum)[keyof typeof SlimeRadioEntryOrderByRelevanceFieldEnum]
+
+
+export const SlimeRadioAudioOrderByRelevanceFieldEnum = {
+  contentType: 'contentType',
+  recipe: 'recipe'
+} as const
+
+export type SlimeRadioAudioOrderByRelevanceFieldEnum = (typeof SlimeRadioAudioOrderByRelevanceFieldEnum)[keyof typeof SlimeRadioAudioOrderByRelevanceFieldEnum]
+
+
 export const TzaddikCandidateOrderByRelevanceFieldEnum = {
   displayName: 'displayName',
   slug: 'slug',
@@ -16819,6 +17019,8 @@ export type GlobalOmitConfig = {
   tarotArt?: Prisma.TarotArtOmit
   arcadeCabinetSave?: Prisma.ArcadeCabinetSaveOmit
   siteStatDaily?: Prisma.SiteStatDailyOmit
+  slimeRadioEntry?: Prisma.SlimeRadioEntryOmit
+  slimeRadioAudio?: Prisma.SlimeRadioAudioOmit
   tzaddikCandidate?: Prisma.TzaddikCandidateOmit
   tzaddikCandidateTag?: Prisma.TzaddikCandidateTagOmit
   tzaddikRecheckRequest?: Prisma.TzaddikRecheckRequestOmit

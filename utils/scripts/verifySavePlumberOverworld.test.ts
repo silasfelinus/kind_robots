@@ -153,6 +153,7 @@ assert.equal(
       ...everything.map((c) => stageNode(c)!.id),
       ...CHAPEL_COURSES.map((c) => c.code),
       DRIP_PARLOUR.code,
+      '3-h',
       RUSTBOLT_KEEP.code,
       PRESSROOM_KEEP.code,
       '1-4',
@@ -1645,3 +1646,9 @@ assert.ok(nodeBuilt(mapNode('3-4')))
   assert.equal(pressroom.boss?.hp, 3)
   assert.ok(!nodeReachable('3-4', pressroom.progress))
 }
+
+assert.ok(nodeBuilt(mapNode('3-h')))
+assert.equal(optionalCourseAtNode('3-h')?.name, 'Hollow Cider House')
+assert.equal(stageNode('3-h')?.id, '3-h')
+assert.ok(!nodeReachable('3-3', { done: ['3-1', '3-2'] }))
+assert.ok(nodeReachable('3-3', { done: ['3-1', '3-2', '3-h'] }))

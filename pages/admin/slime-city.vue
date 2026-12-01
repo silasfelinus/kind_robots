@@ -68,9 +68,21 @@
               type="button"
               :class="{ active: lab.view === 'rewards' }"
               data-testid="slime-quests-tab"
+              :aria-label="
+                slimeBoardReady
+                  ? 'Slime Board, ' + slimeBoardReady + ' available actions'
+                  : 'Slime Board'
+              "
               @click="lab.showRewards()"
             >
               SLIME BOARD
+              <span
+                v-if="slimeBoardReady"
+                class="sc-board-badge"
+                data-testid="slime-quests-badge"
+                aria-hidden="true"
+                >{{ slimeBoardReady }}</span
+              >
             </button>
             <SlimeCitySoundToggle class="sc-tab-sound" />
           </nav>
@@ -1139,11 +1151,27 @@ import { useSlimeCityPvpStore } from '~/stores/slimeCityPvp'
 import { useSlimeCitySoundStore } from '~/stores/slimeCitySound'
 import { slimeMusicFor } from '~/utils/slimeCity/sound'
 import { slimeArtId } from '~/utils/slimeCity/artManifest'
+import { slimeBoardReadyCount } from '~/utils/slimeCity/progression'
 import { useSlimeCityArtStore } from '~/stores/slimeCityArt'
 import { CLASH_SPEEDS } from '~/stores/helpers/slimeCityClashPreference'
 
 const lab = useSlimeCityStore()
 const pvp = useSlimeCityPvpStore()
+const boardNow = ref(new Date())
+let boardClock: ReturnType<typeof setInterval> | undefined
+const slimeBoardReady = computed(() =>
+  lab.progressLoaded
+    ? slimeBoardReadyCount(
+        lab.progress,
+        boardNow.value,
+        lab.unlockMode === 'trickle',
+      )
+    : 0,
+)
+onMounted(() => {
+  boardClock = setInterval(() => (boardNow.value = new Date()), 30_000)
+})
+onUnmounted(() => clearInterval(boardClock))
 /**
  * Silas, 2026-11-11 PT, on an iPhone: in battle mode "there should be at most
  * one row of a header". On a phone the fight drops the mode bar (the fight's
@@ -1531,6 +1559,22 @@ onUnmounted(() => {
   font-weight: 900;
   letter-spacing: 0.12em;
   color: #afb8c5;
+}
+.sc-board-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.1em;
+  padding: 0.12em 0.35em;
+  margin-left: 0.2em;
+  border-radius: 999px;
+  background: #e90068;
+  color: #fff;
+  font-weight: 900;
+  font-style: normal;
+  letter-spacing: 0;
+  line-height: 1.2;
+  vertical-align: middle;
 }
 .sc-tabs .sc-logo-tab {
   font-size: 0.82rem;

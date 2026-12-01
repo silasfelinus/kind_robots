@@ -28,6 +28,7 @@ import {
   claimEvergreen,
   currentChallenges,
   currentEvergreen,
+  slimeBoardReadyCount,
   DAILY_PAID_BATTLES,
   EVERGREEN_MISSIONS,
   levelFor,
@@ -97,6 +98,14 @@ assert.equal(fresh.meat, 0)
 assert.equal(fresh.earned, 0)
 assert.equal('xp' in fresh, false, 'no separate XP ledger')
 assert.equal(canBuyPack(fresh), false)
+assert.equal(slimeBoardReadyCount(fresh, now, true), 0)
+const funded = { ...fresh, meat: PACK_COST }
+assert.equal(slimeBoardReadyCount(funded, now, true), 1)
+assert.equal(slimeBoardReadyCount(funded, now, false), 0)
+assert.equal(
+  slimeBoardReadyCount(buyPack(funded, 123), now, true),
+  0,
+)
 // Every account starts owning the base collection (Silas, 2026-11-10 PT).
 assert.equal(fresh.cards.length, BASE_CARD_IDS.length)
 assert.equal(RARE_COUNT * 3, CARDS.length)
@@ -177,6 +186,14 @@ assert.equal(
 )
 assert.equal(claimChallenge(claimed, 'made-up', now), claimed)
 assert.equal(claimed.daily.claimed.includes('daily-entry'), true)
+assert.equal(
+  slimeBoardReadyCount(claimed, now, false),
+  slimeBoardReadyCount(tied, now, false) - 1,
+)
+assert.equal(
+  slimeBoardReadyCount(cancelChallenge(tied, 'daily-entry', now), now, false),
+  slimeBoardReadyCount(tied, now, false) - 1,
+)
 assert.equal(challengeValue(claimed.daily, 'crews'), 1)
 const nextDay = refreshPeriods(claimed, pt('2026-10-31T07:01:00Z'))
 assert.equal(nextDay.daily.battles, 0)
@@ -349,6 +366,9 @@ const revealFace = slimeBoard.match(/\.sb-pack-inspect \{([^}]+)\}/)?.[1] ?? ''
 assert.match(revealFace, /position: relative/)
 assert.match(revealFace, /aspect-ratio: 2 \/ 3/)
 assert.match(revealFace, /--rules-open: 1/)
+assert.match(packPage, /data-testid="slime-quests-badge"/)
+assert.match(packPage, /v-if="slimeBoardReady"/)
+assert.match(packPage, /lab\.progressLoaded\s*\? slimeBoardReadyCount\(/)
 assert.match(slimeBoard, /'slime-board-count-' \+ tab\.id/)
 assert.match(slimeBoard, /quest\.ready && !quest\.claimed/)
 assert.match(slimeBoard, /currentChallenges\(lab\.progress, now\.value\)/)

@@ -4014,7 +4014,9 @@ export class PlumberRun implements ArcadeGameInstance {
   ciderCue(index: number) {
     return ciderDoorCue(
       this.mazeRooms![index]!,
-      index === this.hushRoom ? Math.max(0, this.tick - this.ciderEnteredAt) : 0,
+      index === this.hushRoom
+        ? Math.max(0, this.tick - this.ciderEnteredAt)
+        : 0,
     )
   }
 

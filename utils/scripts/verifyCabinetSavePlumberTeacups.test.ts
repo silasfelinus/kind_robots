@@ -280,5 +280,9 @@ console.log(
   const wrong = run.hushDripNow(2) === 'left' ? 18 : 5
   walkTo(run, 48 + wrong)
   frame(run, [], ['down'])
-  assert.equal(run.hero.x, 12 * TILE + TILE / 2, 'the decoy rewires the false door')
+  assert.equal(
+    run.hero.x,
+    12 * TILE + TILE / 2,
+    'the decoy rewires the false door',
+  )
 }

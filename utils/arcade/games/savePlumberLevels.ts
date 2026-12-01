@@ -1826,8 +1826,7 @@ export const HOLLOW_CIDER_HOUSE: StageDef = {
       line[147] = 'E'
     }
     if (row >= 17 && row <= 20) line[155] = '|'
-    if (row === 17)
-      for (let col = 156; col <= 163; col++) line[col] = '='
+    if (row === 17) for (let col = 156; col <= 163; col++) line[col] = '='
     if (row === 16) {
       line[157] = 'o'
       line[159] = '*'

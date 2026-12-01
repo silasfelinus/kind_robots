@@ -409,10 +409,10 @@ for (const person of IDENTITY_ARCS) {
 const pilotLead = 'alien-earth'
 const pilotFoil = 'accident-earth'
 const pilotCandidates = personalPartnerChoices(pilotLead)
-assert.deepEqual(pilotCandidates.map((candidate) => candidate.signature), [
-  'psychic-earth',
-  'tech-birthright',
-])
+assert.deepEqual(
+  pilotCandidates.map((candidate) => candidate.signature),
+  ['psychic-earth', 'tech-birthright'],
+)
 assert.equal(personalPartnerCast(pilotLead, pilotFoil), undefined)
 assert.equal(personalPartnerCast(pilotLead, undefined), undefined)
 for (const { signature } of pilotCandidates) {
@@ -420,7 +420,10 @@ for (const { signature } of pilotCandidates) {
   const expected = [pilotLead, ...cast.allies, pilotFoil, ...cast.rivals]
   assert.equal(new Set(expected).size, 6)
   assert.equal(cast.allies[0], signature)
-  assert.equal(cast.rivals[1], pilotCandidates.find((c) => c.signature !== signature)!.signature)
+  assert.equal(
+    cast.rivals[1],
+    pilotCandidates.find((c) => c.signature !== signature)!.signature,
+  )
   for (const perspective of ['hero', 'villain'] as const) {
     const opening = createSave({
       slot: 'auto',
@@ -438,9 +441,18 @@ for (const { signature } of pilotCandidates) {
     })
     let pilot = newCrossfireJournal(opening)!
     assert.ok(pilot)
-    const arrival = storyMoment(perspective, 'arrival', pilotLead, opening.story, opening.state)
+    const arrival = storyMoment(
+      perspective,
+      'arrival',
+      pilotLead,
+      opening.story,
+      opening.state,
+    )
     assert.equal(arrival.lines[0]?.speaker, identityFor(signature).hero.alias)
-    assert.equal(arrival.lines[1]?.speaker, identityFor(cast.rivals[1]).hero.alias)
+    assert.equal(
+      arrival.lines[1]?.speaker,
+      identityFor(cast.rivals[1]).hero.alias,
+    )
     const wrong = createSave({
       ...opening,
       state: { ...opening.state, crossfirePartner: pilotFoil },
@@ -450,9 +462,18 @@ for (const { signature } of pilotCandidates) {
       const current = pilot.active
       assert.ok(loadSave(current).ok)
       assert.equal(current.state.crossfirePartner, signature)
-      assert.deepEqual(current.state.units.map((unit) => unit.identity), expected)
-      assert.equal(retryCrossfire(pilot)?.active.state.crossfirePartner, signature)
-      assert.deepEqual(retryCrossfire(pilot)?.active.state.units.map((unit) => unit.identity), expected)
+      assert.deepEqual(
+        current.state.units.map((unit) => unit.identity),
+        expected,
+      )
+      assert.equal(
+        retryCrossfire(pilot)?.active.state.crossfirePartner,
+        signature,
+      )
+      assert.deepEqual(
+        retryCrossfire(pilot)?.active.state.units.map((unit) => unit.identity),
+        expected,
+      )
       const state = structuredClone(current.state)
       state.phase = 'victory'
       const story = structuredClone(current.story)

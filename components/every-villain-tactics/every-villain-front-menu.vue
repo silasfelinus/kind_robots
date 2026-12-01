@@ -246,9 +246,11 @@
             <p>{{ selectedIdentity?.realName }} · {{ signaturePower.name }}</p>
             <p class="evf-reveal-power">{{ signaturePower.action }}</p>
             <small data-testid="front-lead-note">{{ leadNote }}</small>
-            <small
-              >{{ partnerChoices.length ? 'Your rival is fixed. Your partner is your choice.' : 'Support and foil are assigned with the mission.' }}</small
-            >
+            <small>{{
+              partnerChoices.length
+                ? 'Your rival is fixed. Your partner is your choice.'
+                : 'Support and foil are assigned with the mission.'
+            }}</small>
           </div>
         </section>
         <h3 class="evf-label">03 / Your story</h3>
@@ -278,19 +280,72 @@
         </div>
         <template v-if="store.screen !== 'lairs'">
           <p class="evf-foil-note" data-testid="front-foil-note">
-            {{ crossfireSetup ? 'Scripted rival' : 'First Bell foil' }}: {{ foilAlias }}
+            {{ crossfireSetup ? 'Scripted rival' : 'First Bell foil' }}:
+            {{ foilAlias }}
           </p>
-          <section v-if="partnerChoices.length" aria-labelledby="evf-partner-title" data-testid="front-partner-choice">
-            <h3 id="evf-partner-title" class="evf-label">04 / Choose your {{ pickedView === 'villain' ? 'henchperson' : 'sidekick' }}</h3>
-            <p class="evf-foil-note">The other candidate joins {{ foilAlias }}. This is a field partnership, not a romance commitment.</p>
-            <div class="evf-views" role="radiogroup" aria-label="Story partner" data-roving="horizontal">
-              <button v-for="candidate in partnerChoices" :key="candidate.signature" type="button" role="radio" class="evf-view" :aria-checked="pickedPartner === candidate.signature" :data-testid="'front-partner-' + candidate.signature" @click="pickedPartner = candidate.signature">
-                <img v-if="identityArtwork(candidate.signature, pickedView === 'villain' ? 'villain' : 'hero')" :src="identityArtwork(candidate.signature, pickedView === 'villain' ? 'villain' : 'hero')!" alt="" loading="lazy" />
-                <span v-else class="evf-art-fallback" aria-hidden="true">✦</span>
-                <span class="evf-view-text"><strong>{{ partnerAlias(candidate.signature) }}</strong><small>{{ candidate.offer }}</small></span>
+          <section
+            v-if="partnerChoices.length"
+            aria-labelledby="evf-partner-title"
+            data-testid="front-partner-choice"
+          >
+            <h3 id="evf-partner-title" class="evf-label">
+              04 / Choose your
+              {{ pickedView === 'villain' ? 'henchperson' : 'sidekick' }}
+            </h3>
+            <p class="evf-foil-note">
+              The other candidate joins {{ foilAlias }}. This is a field
+              partnership, not a romance commitment.
+            </p>
+            <div
+              class="evf-views"
+              role="radiogroup"
+              aria-label="Story partner"
+              data-roving="horizontal"
+            >
+              <button
+                v-for="candidate in partnerChoices"
+                :key="candidate.signature"
+                type="button"
+                role="radio"
+                class="evf-view"
+                :aria-checked="pickedPartner === candidate.signature"
+                :data-testid="'front-partner-' + candidate.signature"
+                @click="pickedPartner = candidate.signature"
+              >
+                <img
+                  v-if="
+                    identityArtwork(
+                      candidate.signature,
+                      pickedView === 'villain' ? 'villain' : 'hero',
+                    )
+                  "
+                  :src="
+                    identityArtwork(
+                      candidate.signature,
+                      pickedView === 'villain' ? 'villain' : 'hero',
+                    )!
+                  "
+                  alt=""
+                  loading="lazy"
+                />
+                <span v-else class="evf-art-fallback" aria-hidden="true"
+                  >✦</span
+                >
+                <span class="evf-view-text"
+                  ><strong>{{ partnerAlias(candidate.signature) }}</strong
+                  ><small>{{ candidate.offer }}</small></span
+                >
               </button>
             </div>
-            <p v-if="pickedPartner && opposingPartner" class="evf-foil-note" role="status">{{ partnerAlias(pickedPartner) }} joins you. {{ partnerAlias(opposingPartner.signature) }} joins {{ foilAlias }}.</p>
+            <p
+              v-if="pickedPartner && opposingPartner"
+              class="evf-foil-note"
+              role="status"
+            >
+              {{ partnerAlias(pickedPartner) }} joins you.
+              {{ partnerAlias(opposingPartner.signature) }} joins
+              {{ foilAlias }}.
+            </p>
           </section>
           <div
             v-if="pickedLead === 'accident-fire'"
@@ -967,7 +1022,9 @@
           type="button"
           class="evf-go"
           data-testid="front-begin-story"
-          :disabled="crossfireSetup && partnerChoices.length > 0 && !pickedPartner"
+          :disabled="
+            crossfireSetup && partnerChoices.length > 0 && !pickedPartner
+          "
           @click="
             crossfireSetup
               ? store.startCrossfire(pickedView, pickedLead, pickedPartner)
@@ -1061,15 +1118,20 @@ const partnerChoices = computed(() =>
 watch(pickedLead, () => {
   pickedPartner.value = undefined
 })
-const assignedFoil = computed(() =>
-  (crossfireSetup.value ? personalCastFor(pickedLead.value)?.foil : undefined) ??
-  scriptedFoilFor(pickedLead.value),
+const assignedFoil = computed(
+  () =>
+    (crossfireSetup.value
+      ? personalCastFor(pickedLead.value)?.foil
+      : undefined) ?? scriptedFoilFor(pickedLead.value),
 )
 const partnerAlias = (signature: string) =>
-  store.roster.find((person) => person.signature === signature)?.hero.alias ?? signature
+  store.roster.find((person) => person.signature === signature)?.hero.alias ??
+  signature
 const opposingPartner = computed(() =>
   pickedPartner.value
-    ? partnerChoices.value.find((candidate) => candidate.signature !== pickedPartner.value)
+    ? partnerChoices.value.find(
+        (candidate) => candidate.signature !== pickedPartner.value,
+      )
     : undefined,
 )
 const foilAlias = computed(

@@ -258,20 +258,21 @@ export type PersonalPartnerCandidate = {
   offer: string
 }
 
-const PARTNER_CANDIDATES: Record<string, readonly PersonalPartnerCandidate[]> = {
-  'alien-earth': [
-    {
-      signature: 'psychic-earth',
-      offer:
-        'Groundtruth will read the history of the city, but refuses to let anyone bury the evidence.',
-    },
-    {
-      signature: 'tech-birthright',
-      offer:
-        'Sterling brings expensive armor, boundless enthusiasm and a rather flexible understanding of the plan.',
-    },
-  ],
-}
+const PARTNER_CANDIDATES: Record<string, readonly PersonalPartnerCandidate[]> =
+  {
+    'alien-earth': [
+      {
+        signature: 'psychic-earth',
+        offer:
+          'Groundtruth will read the history of the city, but refuses to let anyone bury the evidence.',
+      },
+      {
+        signature: 'tech-birthright',
+        offer:
+          'Sterling brings expensive armor, boundless enthusiasm and a rather flexible understanding of the plan.',
+      },
+    ],
+  }
 
 export function personalPartnerChoices(lead: string) {
   return Object.hasOwn(PARTNER_CANDIDATES, lead)

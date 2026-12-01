@@ -628,9 +628,10 @@ export function trainingState(
       }
     }
   }
-  const cast = options.crossfirePartner === undefined
-    ? personalCastFor(lead.identity)
-    : personalPartnerCast(lead.identity, options.crossfirePartner)
+  const cast =
+    options.crossfirePartner === undefined
+      ? personalCastFor(lead.identity)
+      : personalPartnerCast(lead.identity, options.crossfirePartner)
   if (
     (options.crossfireCast === 1 || options.crossfireCast === 2) &&
     (options.crossfirePartner === undefined || options.crossfireCast === 2) &&

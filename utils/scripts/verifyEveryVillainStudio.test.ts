@@ -1606,6 +1606,8 @@ function mutantFixture(signature: (typeof MUTANT_SIGNATURES)[number]) {
   mutantCrewPlan(battle, captain)
   assert.equal(tileAt(mutantShotMap(battle), { x: 4, y: 3 }).wall, true)
   assert.equal(tileAt(battle.map, { x: 4, y: 3 }).wall, undefined)
+  assert.equal(lineOfSight(mutantShotMap(battle), { x: 4, y: 4 }, { x: 4, y: 1 }), false)
+  assert.equal(lineOfSight(mutantShotMap(battle), { x: 0, y: 4 }, { x: 0, y: 1 }), true)
   captain.hp = 0
   assert.equal(mutantShotMap(battle), battle.map)
 }

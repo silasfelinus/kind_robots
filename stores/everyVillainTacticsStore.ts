@@ -1432,6 +1432,8 @@ export const useEveryVillainTacticsStore = defineStore(
       const selected = active.value
       const point = hovered.value
       if (!selected || !point) return []
+      if (mode.value === 'fire' && mutantActiveAt(state.value, 'mutant-discipline', selected))
+        return []
       const from =
         mode.value === 'move' && movePossible.value
           ? { ...selected, x: point.x, y: point.y }

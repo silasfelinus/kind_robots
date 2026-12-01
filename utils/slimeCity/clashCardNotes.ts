@@ -25,6 +25,25 @@ export const CLASH_NOTE_FIGHTERS: Record<
   welder: { attack: [3, 4, 6], hp: [4, 7, 13], armor: [1, 2, 3] },
   // "Def needs higher damage at high level. 15/12."
   bulldozer: { attack: [3, 7, 15], hp: [4, 8, 12] },
+  // ---- #1388-#1417 (slime-city/t-090) ----
+  // "Stat boosts across all levels."
+  's1-riot-choir': { attack: [4, 5, 7], hp: [2, 6, 11] },
+  // "Should have more attack at each level". L1/L2 attack held: 3/4 put the
+  // worst head-to-head (ironjaw>undertow) at the 30% guard.
+  's1-scrap-welder': { attack: [2, 3, 6], hp: [7, 9, 15] },
+  // "Slight increases to stats at each level"
+  's1-bolt-clamp': { attack: [3, 4, 6], hp: [5, 8, 14] },
+  // "Stats should be higher on level 3"
+  's1-basement-ghost': { attack: [3, 4, 8], hp: [2, 4, 14] },
+  // "Stats should be higher."
+  's1-blue-ink-deadfall': { attack: [3, 4, 6], hp: [6, 9, 16] },
+  // "Stats should be higher on two and three." L2 attack held at 4: 5 put
+  // riot>exchange at the 30% guard.
+  's1-executive-repo': { attack: [3, 4, 7], hp: [3, 7, 13] },
+  // "Stats should be higher level 3"
+  's1-mime-fuse': { attack: [3, 4, 7], hp: [5, 7, 14] },
+  // Pinned so its bigger burst is not charged against its life.
+  's1-fuse-alley': { attack: [3, 4, 6], hp: [5, 7, 12] },
 }
 
 /** Spell/gear power by level (damage, heal or temporary power). */
@@ -45,6 +64,19 @@ export const CLASH_NOTE_POWER: Record<string, Triple> = {
   ducttape: [5, 7, 10],
   // "Damage must be higher at each level."
   slap: [4, 6, 9],
+  // ---- #1388-#1417 (slime-city/t-090) ----
+  // "Bonuses should be higher at all levels"
+  's1-nine-lives': [5, 6, 8],
+  // "Damage should be higher at each level"
+  's1-confetti-cannon': [3, 4, 6],
+  // "Bonus needs to be higher at all levels"
+  's1-stage-dive': [5, 6, 8],
+  // "Bonus should be higher across the board."
+  's1-hydraulic-shift': [5, 6, 8],
+  // "This is drastically too low at all levels"
+  's1-forge-spark': [4, 6, 9],
+  // "This damage should be higher at all levels"
+  's1-no-witnesses': [3, 4, 6],
   // #1358-#1387 (t-087).
   // Glitter Cannon: "This damage needs to be much higher at each level."
   confetti: [3, 5, 7],
@@ -114,6 +146,15 @@ export const SLAP_SPLASH = 4
 export const PINPRICK_SHOT: Triple = [1, 2, 4]
 /** Bloodsprite's SWARM bonus by level. */
 export const SPRITE_SWARM: Triple = [1, 2, 3]
+/** SWARM bonus by level for fighters whose swarm grows (default +1).
+ * Pocket-Sized Problem: "Swarm bonus should get higher each level. +1+2+3" */
+export const SWARM_BY_LEVEL: Record<string, Triple> = {
+  sprite: SPRITE_SWARM,
+  's1-pocket-punk': [1, 2, 3],
+}
+export function clashNoteSwarm(id: string, level: number): number | undefined {
+  return SWARM_BY_LEVEL[id]?.[tier(level)]
+}
 /** Jackhammer Kaboom: attack gained per allied Volatile death, by level. */
 export const KABOOM_FEED: Triple = [1, 1, 2]
 /** Jackhammer Kaboom level three: damage to every rival fighter on arrival. */
@@ -149,6 +190,10 @@ export const CORSET_BURST: Triple = [2, 4, 6]
  * life rather than her stat budget. */
 export const VOLATILE_BY_LEVEL: Record<string, Triple> = {
   'spark-diver': [3, 6, 9],
+  // "Volatile should be higher throughout" (#1402, #1406)
+  's1-mime-fuse': [2, 4, 6],
+  // "Volatile should be much higher. Make it like 15 on level 3" (#1402, #1406)
+  's1-fuse-alley': [3, 7, 15],
 }
 export function clashNoteVolatile(
   id: string,

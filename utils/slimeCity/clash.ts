@@ -15,7 +15,6 @@ import {
   LASER_DAMAGE,
   POUNCE_SPLASH,
   SLAP_SPLASH,
-  SPRITE_SWARM,
   BLACKOUT_DAMAGE,
   BLACKOUT_SPLASH,
   CANNONBALL_SELF,
@@ -28,6 +27,7 @@ import {
   clashNoteTrap,
   clashNoteBossRestore,
   clashNoteVolatile,
+  clashNoteSwarm,
 } from './clashCardNotes'
 import {
   clashEvolutionStage,
@@ -526,8 +526,9 @@ export function clashTraitText(
   keyword: Keyword,
   level = 1,
 ): string {
-  if (keyword === 'swarm' && card.id === 'sprite') {
-    const n = SPRITE_SWARM[clamp(Math.round(level), 1, 3) - 1]!
+  const swarm = keyword === 'swarm' ? clashNoteSwarm(card.id, level) : undefined
+  if (swarm !== undefined) {
+    const n = swarm
     return 'Swarm ' + n + ': +' + n + ' beside an ally.'
   }
   if (keyword !== 'volatile') return CLASH_TRAIT_TEXT[keyword]
@@ -947,10 +948,7 @@ export function clashPower(s: ClashState, u: ClashUnit): number {
     )
   )
     // Bloodsprite's swarm grows with her level (Silas, 2026-12-01 PT).
-    power +=
-      u.cardId === 'sprite' && !u.token
-        ? SPRITE_SWARM[clamp(u.level, 1, 3) - 1]!
-        : 1
+    power += (u.token ? undefined : clashNoteSwarm(u.cardId, u.level)) ?? 1
   if (
     u.cardId === 'frogtrooper' &&
     u.level >= 2 &&

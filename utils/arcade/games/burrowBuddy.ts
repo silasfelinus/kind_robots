@@ -561,22 +561,62 @@ const BEETLE_HOT_SPRITES = beetleFrames(RAMPS.ember)
 
 const snailFrames = (shell: Ramp) => [
   pixelSprite(
-    ['..HHH......', '.HMMMH.....', 'HMLLMH...e.', 'HMLMMH..ek.', '.HMMHLLLLe.', '..LLLLLLLL.'],
+    [
+      '..HHH......',
+      '.HMMMH.....',
+      'HMLLMH...e.',
+      'HMLMMH..ek.',
+      '.HMMHLLLLe.',
+      '..LLLLLLLL.',
+    ],
     { H: shell[3], M: shell[2], L: RAMPS.teal[3], e: RAMPS.gold[4], k: INK },
   ),
   pixelSprite(
-    ['..HHH......', '.HMMMH...e.', 'HMLLMH..ek.', 'HMLMMH...e.', '.HMMHLLLLL.', '..LLLLLLL..'],
+    [
+      '..HHH......',
+      '.HMMMH...e.',
+      'HMLLMH..ek.',
+      'HMLMMH...e.',
+      '.HMMHLLLLL.',
+      '..LLLLLLL..',
+    ],
     { H: shell[3], M: shell[2], L: RAMPS.teal[3], e: RAMPS.gold[4], k: INK },
   ),
 ]
 const fireflyFrames = (abdomen: string) => [
   pixelSprite(
-    ['.ww...ww.', 'wwW...Www', '.Ww.e.wW.', '...kkk...', '..kLLLk..', '...LLL...'],
-    { w: RAMPS.water[2], W: RAMPS.water[4], e: RAMPS.cream[4], k: INK, L: abdomen },
+    [
+      '.ww...ww.',
+      'wwW...Www',
+      '.Ww.e.wW.',
+      '...kkk...',
+      '..kLLLk..',
+      '...LLL...',
+    ],
+    {
+      w: RAMPS.water[2],
+      W: RAMPS.water[4],
+      e: RAMPS.cream[4],
+      k: INK,
+      L: abdomen,
+    },
   ),
   pixelSprite(
-    ['.........', '..ww.ww..', '.wwWeWww.', '...kkk...', '..kLLLk..', '...LLL...'],
-    { w: RAMPS.water[2], W: RAMPS.water[4], e: RAMPS.cream[4], k: INK, L: abdomen },
+    [
+      '.........',
+      '..ww.ww..',
+      '.wwWeWww.',
+      '...kkk...',
+      '..kLLLk..',
+      '...LLL...',
+    ],
+    {
+      w: RAMPS.water[2],
+      W: RAMPS.water[4],
+      e: RAMPS.cream[4],
+      k: INK,
+      L: abdomen,
+    },
   ),
 ]
 
@@ -590,7 +630,10 @@ const MOOD_SPRITES: Record<
   pillbug: PILLBUG_SPRITES,
   cricket: CRICKET_SPRITES,
   snail: { calm: snailFrames(RAMPS.earth), restless: snailFrames(RAMPS.ember) },
-  firefly: { calm: fireflyFrames(RAMPS.gold[3]), restless: fireflyFrames(RAMPS.gold[4]) },
+  firefly: {
+    calm: fireflyFrames(RAMPS.gold[3]),
+    restless: fireflyFrames(RAMPS.gold[4]),
+  },
 }
 
 const PUFF_SHELLS: Record<GrumpKind, Ramp> = {
@@ -2299,7 +2342,7 @@ class BurrowBuddy implements ArcadeGameInstance {
           ? { x: me.tx, y: 0 }
           : this.escorting
             ? { x: me.tx, y: 0 }
-            : this.worm ?? this.remainingTargets[0]!
+            : (this.worm ?? this.remainingTargets[0]!)
       const todo = [{ x: me.tx, y: me.ty, dir: null as Dir | null }]
       const seen = new Set([cellKey(me.tx, me.ty)])
       for (let i = 0; i < todo.length; i++) {
@@ -2432,12 +2475,14 @@ class BurrowBuddy implements ArcadeGameInstance {
   private renderSeasonFeatures(g: CanvasRenderingContext2D) {
     const lanterns = [
       ...this.plan.lanterns,
-      ...[...this.litLanterns].map((k) => ({
-        x: k % COLS,
-        y: Math.floor(k / COLS),
-      })).filter((c) => !this.plan.lanterns.some(
-        (l) => l.x === c.x && l.y === c.y,
-      )),
+      ...[...this.litLanterns]
+        .map((k) => ({
+          x: k % COLS,
+          y: Math.floor(k / COLS),
+        }))
+        .filter(
+          (c) => !this.plan.lanterns.some((l) => l.x === c.x && l.y === c.y),
+        ),
     ]
     for (const c of lanterns) {
       const p = centre(c.x, c.y)
@@ -2450,7 +2495,9 @@ class BurrowBuddy implements ArcadeGameInstance {
     }
     const targets =
       this.plan.objective === 'worm-escort'
-        ? this.worm ? [this.worm] : []
+        ? this.worm
+          ? [this.worm]
+          : []
         : this.remainingTargets
     for (const c of targets) {
       const p = centre(c.x, c.y)
@@ -2464,7 +2511,9 @@ class BurrowBuddy implements ArcadeGameInstance {
       g.fillStyle = colour
       if (this.plan.objective === 'worm-escort') {
         for (let i = 0; i < 4; i++)
-          shadedOrb(g, p.x - 5 + i * 3, p.y + (i % 2), 3, RAMPS.pink, { outline: INK })
+          shadedOrb(g, p.x - 5 + i * 3, p.y + (i % 2), 3, RAMPS.pink, {
+            outline: INK,
+          })
         g.fillStyle = INK
         g.fillRect(p.x + 4, p.y - 1, 1, 1)
       } else {
@@ -2753,8 +2802,7 @@ class BurrowBuddy implements ArcadeGameInstance {
       drawSprite(g, PILLBUG_BALL_SPRITE, p.x + rock, p.y + 1)
       return
     }
-    if (e.kind === 'firefly')
-      glow(g, p.x, p.y, 14, RAMPS.gold[4], 0.45)
+    if (e.kind === 'firefly') glow(g, p.x, p.y, 14, RAMPS.gold[4], 0.45)
     const mood = this.grumpMood(e)
     const hot = e.fireWarn > 0 && Math.floor(this.tick / 4) % 2 === 0
     const sprites = hot
@@ -3038,7 +3086,9 @@ class BurrowBuddy implements ArcadeGameInstance {
             ? 'PLANT SEED'
             : 'SURFACE SEED'
           : this.plan.objective === 'worm-escort'
-            ? this.escorting ? 'TO SURFACE' : 'FIND WORM'
+            ? this.escorting
+              ? 'TO SURFACE'
+              : 'FIND WORM'
             : 'KEEPSAKES'
       drawText(g, label, W / 2, 3, {
         align: 'center',

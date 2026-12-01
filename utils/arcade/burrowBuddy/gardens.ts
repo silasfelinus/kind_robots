@@ -46,10 +46,7 @@ export type ToolKind = (typeof TOOL_KINDS)[number]
 
 /** Slice 1 runs today's rule; the Seasons add Plant the Seeds, Keepsakes and the rest. */
 export type GardenObjective =
-  | 'puff-them-all'
-  | 'plant-seeds'
-  | 'keepsakes'
-  | 'worm-escort'
+  'puff-them-all' | 'plant-seeds' | 'keepsakes' | 'worm-escort'
 export type GardenSeason = 'spring' | 'summer' | 'endless'
 export type TerrainPatch = {
   x: number

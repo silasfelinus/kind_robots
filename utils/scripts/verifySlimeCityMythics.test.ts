@@ -251,12 +251,11 @@ console.log(
 for (const [crew, rate] of Object.entries(rates))
   assert.ok(rate > 0.4 && rate < 0.6, crew + ' stays in band with mythics')
 assert.ok(sweep.roundLimit / sweep.games < 0.1, 'mythic games still end')
-const mythicPlays = Object.entries(sweep.cards).filter(([id]) =>
-  MYTHIC_IDS.has(id),
-)
-assert.ok(
-  mythicPlays.length >= MYTHIC_IDS.size - 2,
-  'the CPU actually plays the mythics',
+const unplayed = MYTHIC_CARDS.filter((card) => !sweep.cards[card.id]?.played)
+assert.deepEqual(
+  unplayed.map((card) => card.id),
+  [],
+  'the CPU plays every mythic and every answer',
 )
 
 console.log(

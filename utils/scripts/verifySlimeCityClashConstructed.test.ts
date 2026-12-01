@@ -39,6 +39,11 @@ import {
   type Side,
   type TeamId,
 } from '../slimeCity/prototypes'
+import { MYTHIC_WAVE_IDS } from '../slimeCity/mythicCards'
+
+// Constructed archetypes draw from each crew's core 40; the t-080 mythic wave
+// has its own deck sweep (verifySlimeCityMythics).
+const coreCards = CARDS.filter((c) => !MYTHIC_WAVE_IDS.has(c.id))
 
 const ARCHETYPES = [
   'starter',
@@ -60,7 +65,7 @@ function fill(team: TeamId, picks: string[]): string[] {
   const out = [...new Set(picks)]
   for (const id of [
     ...clashDeck(team),
-    ...CARDS.filter((c) => c.team === team).map((c) => c.id),
+    ...coreCards.filter((c) => c.team === team).map((c) => c.id),
   ]) {
     if (out.length >= CLASH_DECK_SIZE) break
     if (!out.includes(id)) out.push(id)
@@ -71,7 +76,7 @@ function fill(team: TeamId, picks: string[]): string[] {
 /** Five deterministic, distinct deck-builder strategies for one crew. */
 export function constructedDecks(team: TeamId): Deck[] {
   const starter = clashDeck(team)
-  const pool = CARDS.filter((c) => c.team === team)
+  const pool = coreCards.filter((c) => c.team === team)
   const fighters = pool.filter((c) => c.kind === 'creature').map((c) => c.id)
   const specials = pool.filter((c) => c.kind !== 'creature').map((c) => c.id)
   const starterFighters = starter
@@ -81,9 +86,9 @@ export function constructedDecks(team: TeamId): Deck[] {
         Number(!!cardById(b).signature) - Number(!!cardById(a).signature),
     )
   // Mercenaries: swap the starter's last six plain crew fighters for hired guns.
-  const hired = CARDS.filter(
-    (c) => c.team === 'mercenary' && c.kind === 'creature',
-  ).map((c) => c.id)
+  const hired = coreCards
+    .filter((c) => c.team === 'mercenary' && c.kind === 'creature')
+    .map((c) => c.id)
   const mercs = [...starter]
   let next = 0
   for (let i = mercs.length - 1; i >= 0 && next < 6; i--) {
@@ -518,7 +523,7 @@ assert.ok(
   ),
   'constructed selection rates are bounded per card appearance',
 )
-const crewPool = CARDS.filter((c) => c.team !== 'mercenary')
+const crewPool = coreCards.filter((c) => c.team !== 'mercenary')
 const covered = crewPool.filter((c) => inDeckGames.has(c.id)).length
 
 console.log(

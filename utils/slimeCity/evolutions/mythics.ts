@@ -159,14 +159,15 @@ export const MYTHIC_EVOLUTIONS: Record<string, CardEvolution> = {
       on('enter', grant('volatile', 'allies'), damage(3, 'allFoes')),
     ]),
   },
-  // Answer: a 2-play fighter vanishes; at level three, anything does.
+  // Answer: a 2-play fighter shrinks a level; at level three, anything in
+  // the cabinet vanishes.
   'm1-riot-vanishing-cabinet': {
     levelOneText: 'A magic cabinet sized for a 2-play fighter.',
     1: stage('Step Inside', [
-      on('enter', when('targetHeavy', banish('target'))),
+      on('enter', when('targetHeavy', devolve('target'))),
     ]),
     2: stage('Three Taps', [
-      on('enter', when('targetHeavy', banish('target'))),
+      on('enter', when('targetHeavy', devolve('target')), draw(1)),
     ]),
     3: stage('Nobody Asks', [on('enter', banish('target'), draw(1))]),
   },

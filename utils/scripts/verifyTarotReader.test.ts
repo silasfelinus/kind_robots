@@ -659,4 +659,18 @@ assert.equal(
   assert.equal(sanitizeSettings({ sceneArt: 'no' }).sceneArt, true)
 }
 
+// --- t-009: every view tab fits a 390px phone (the tab row wraps below sm) ---
+{
+  const page = readFileSync(
+    new URL('../../pages/play/tarot.vue', import.meta.url),
+    'utf8',
+  )
+  const tabs = page.match(
+    /<div\s+class="([^"]+)"\s+role="tablist"\s+aria-label="Reader view"/,
+  )
+  assert.ok(tabs, 'reader view tablist')
+  assert.match(tabs[1] ?? '', /\bflex-wrap\b/)
+  assert.match(tabs[1] ?? '', /\bsm:flex-nowrap\b/)
+}
+
 console.log('verifyTarotReader: ok')

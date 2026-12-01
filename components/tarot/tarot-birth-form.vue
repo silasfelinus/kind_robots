@@ -111,7 +111,9 @@ defineExpose({ edit, startNew })
         />
       </label>
     </div>
-    <label class="label cursor-pointer justify-start gap-2 py-0">
+    <label
+      class="label cursor-pointer justify-start gap-2 py-0 text-base-content"
+    >
       <input
         v-model="timeUnknown"
         type="checkbox"

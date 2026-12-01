@@ -1431,14 +1431,10 @@ for (let i = 0; i < 1500 && sluice.mode === 'play'; i++) {
   const move = emptyInput()
   move.held.right = true
   const valve = sluice.valves.find((v) => !v.open)
-  if (valve && Math.abs(valve.x - sluice.hero.x) < 80) {
-    const error = valve.x - 16 - sluice.hero.x - sluice.hero.vx * 5
-    move.held.right = error > 3
-    move.held.left = error < -3
-    move.pressed.x = Math.abs(valve.x - sluice.hero.x) < 32
-  }
+  if (valve && valve.x - sluice.hero.x <= 48)
+    move.pressed.x = true
   const next = steps.find(
-    (col) => sluice.hero.x < col * TILE && col * TILE - sluice.hero.x < 24,
+    (col) => sluice.hero.x < col * TILE && col * TILE - sluice.hero.x < 32,
   )
   if (hold > 0) {
     move.held.a = true
@@ -1453,7 +1449,11 @@ for (let i = 0; i < 1500 && sluice.mode === 'play'; i++) {
   for (let index = opened; index < gates.length; index++)
     assert.equal(sluice.solidAt(gates[index]!, 0), SOLID_GATE)
 }
-assert.equal(sluice.mode, 'clear')
+assert.equal(
+  sluice.mode,
+  'clear',
+  `escape: x=${sluice.hero.x.toFixed(1)} y=${sluice.hero.y.toFixed(1)} flood=${sluice.reservoirTicks} gates=${sluice.valves.map((v) => v.open).join(',')} ground=${sluice.ground}`,
+)
 assert.equal(sluice.valves.filter((v) => v.open).length, 3)
 assert.equal(sluice.deaths, beforeEscape, 'the timed escape is survivable')
 for (let i = 0; i < 200 && sluice.modeTimer; i++) sluice.update(input)

@@ -115,14 +115,10 @@ const sluicegateRoute: Route = (game, step) => {
     const frame = emptyInput()
     frame.held.right = true
     const valve = game.valves.find((v) => !v.open)
-    if (valve && Math.abs(valve.x - game.hero.x) < 80) {
-      const error = valve.x - 16 - game.hero.x - game.hero.vx * 5
-      frame.held.right = error > 3
-      frame.held.left = error < -3
-      frame.pressed.x = Math.abs(valve.x - game.hero.x) < 32
-    }
+    if (valve && valve.x - game.hero.x <= 48)
+      frame.pressed.x = true
     const next = [68, 88].find(
-      (col) => game.hero.x < col * TILE && col * TILE - game.hero.x < 24,
+      (col) => game.hero.x < col * TILE && col * TILE - game.hero.x < 32,
     )
     if (hold > 0) {
       frame.held.a = true

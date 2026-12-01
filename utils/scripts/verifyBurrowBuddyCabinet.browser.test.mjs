@@ -1,0 +1,60 @@
+import assert from 'node:assert/strict'
+import { mkdirSync } from 'node:fs'
+import path from 'node:path'
+import { chromium } from 'playwright'
+import { bundleCabinetFixture, openCabinet, wait } from './arcadeCabinetFixture.mjs'
+
+// Render the actual cabinet at all three viewport sizes. Gardens are staged by
+// their authored level loader; these screenshots are not evidence of a full run.
+const fixture = await bundleCabinetFixture({ realArcadeStore: true })
+const browser = await chromium.launch({
+  executablePath: process.env.CHROMIUM_PATH || undefined,
+  args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required'],
+})
+const shots = process.env.BURROW_BUDDY_SHOTS
+if (shots) mkdirSync(shots, { recursive: true })
+try {
+  for (const [width, height] of [[390, 844], [768, 1024], [1440, 900]]) {
+    const { page, context, errors } = await openCabinet(browser, fixture, {
+      slug: 'burrow-buddy', width, height,
+    })
+    try {
+      await page.keyboard.press('Enter')
+      await page.waitForFunction(() => window.__burrows?.some((entry) => !entry.demo))
+      for (let garden = 1; garden <= 12; garden++) {
+        await page.evaluate((garden) => {
+          const game = window.__burrows.filter((entry) => !entry.demo).at(-1).game
+          game.startLevel(garden)
+          game.banner = null
+          game.levelClear = 0
+          game.dead = 0
+        }, garden)
+        await wait(60)
+        const canvas = page.locator('#cabinet canvas').first()
+        const rect = await canvas.boundingBox()
+        assert.ok(rect && rect.width > 0 && rect.height > 0)
+        assert.ok(rect.x >= -1 && rect.x + rect.width <= width + 1)
+        if (shots) await canvas.screenshot({ path: path.join(shots, `garden-${garden}-${width}.png`) })
+      }
+      await page.evaluate(() => {
+        const game = window.__burrows.filter((entry) => !entry.demo).at(-1).game
+        game.startLevel(7)
+        game.restored = 6
+        game.seeds = 14
+        game.shed = true
+      })
+      await wait(100)
+      if (shots) await page.locator('#cabinet canvas').first().screenshot({ path: path.join(shots, `shed-${width}.png`) })
+      await page.keyboard.down('Space')
+      await wait(80)
+      await page.keyboard.up('Space')
+      await page.waitForFunction(() => window.__burrows.filter((entry) => !entry.demo).at(-1).game.seeds === 10)
+      assert.deepEqual(errors, [])
+    } finally {
+      await context.close()
+    }
+  }
+} finally {
+  await browser.close()
+}
+console.log('Burrow Buddy: 12 authored gardens and shed at 390/768/1440')

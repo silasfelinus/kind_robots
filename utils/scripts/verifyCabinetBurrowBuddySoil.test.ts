@@ -55,6 +55,8 @@ import {
 } from '../arcade/burrowBuddy/rules'
 import type { SlumpWorld } from '../arcade/burrowBuddy/rules'
 import { bossArena, type SeasonBoss } from '../arcade/burrowBuddy/bosses'
+import { readBurrowSave, shedPrice, type BurrowSave } from '../arcade/burrowBuddy/progression'
+import { sanitizeSaves, withSave } from '../arcade/saves'
 import { LADDER_HAS_ART, VEGGIE_SPRITES } from '../arcade/burrowBuddy/art'
 import { ARCADE_GAMES } from '../arcade/games'
 import { emptyInput, type InputFrame } from '../arcade/types'
@@ -96,6 +98,14 @@ type Game = {
   levelTick: number
   boss: SeasonBoss | null
   bossDefeated: boolean
+  save: BurrowSave | undefined
+  menuOpen: boolean
+  seeds: number
+  restored: number
+  gloves: number
+  shedChoice: number
+  nextExtra: number
+  nextGarden(): void
   dug: Uint8Array
   links: Set<number>
   plan: GardenPlan
@@ -494,6 +504,70 @@ const BUDDY = '..........@.....'
   assert.equal(game.boss, null)
   idle(game, 160)
   assert.equal(game.level, 13)
+}
+
+// Season saves are small immutable snapshots, and purchases persist before departure.
+{
+  const start = (resume?: unknown, demo = false) => burrowBuddy.create({
+    rng: mulberry32(3),
+    sound: { play: () => {} },
+    demo,
+    hiScore: 0,
+    selectScreen: true,
+    resume,
+  }) as unknown as Game
+  const game = start()
+  assert.equal(game.save?.garden, 1)
+  game.startLevel(6)
+  game.restored = 5
+  game.seeds = 12
+  game.bossDefeated = true
+  game.enemies = []
+  game.update(frame())
+  idle(game, 150)
+  assert.equal(game.level, 7)
+  assert.equal(game.restored, 6)
+  assert.equal(game.menuOpen, true)
+  assert.equal(game.seeds, 16)
+  assert.equal(game.save?.garden, 7)
+  const first = game.save!
+  game.render(stub)
+  game.update(frame({}, { a: true }))
+  assert.equal(game.lives, first.lives + 1)
+  assert.equal(game.seeds, first.seeds - shedPrice('buddy', 7))
+  assert.equal(first.seeds, 16, 'old snapshot does not mutate')
+  game.shedChoice = 1
+  game.update(frame({}, { a: true }))
+  game.shedChoice = 2
+  game.update(frame({}, { a: true }))
+  game.shedChoice = 3
+  game.update(frame({}, { a: true }))
+  assert.equal(game.gloves, 1)
+  const kept = sanitizeSaves(withSave({ other: { v: 2 } }, 'burrow-buddy', game.save))
+  const resumed = start(kept['burrow-buddy'])
+  assert.equal(resumed.menuOpen, true)
+  assert.equal(resumed.level, 7)
+  assert.equal(resumed.restored, 6)
+  assert.equal(resumed.gloves, 1)
+  const before = resumed.turnips.length
+  resumed.update(frame({}, { b: true }))
+  assert.equal(resumed.menuOpen, false)
+  assert.equal(resumed.tools.long, TOOLS.long.ticks)
+  assert.equal(resumed.turnips.length, before + 1)
+  assert.equal(resumed.save?.tool, true)
+  assert.equal(resumed.save?.turnip, true)
+  const retry = start(resumed.save)
+  assert.equal(retry.menuOpen, false)
+  assert.equal(retry.turnips.length, before + 1)
+  assert.equal(retry.tools.long, TOOLS.long.ticks)
+  assert.equal(retry.seeds, resumed.seeds)
+  assert.equal(retry.lives, resumed.lives)
+  retry.startLevel(8)
+  assert.equal(retry.save?.garden, 7, 'mid-season does not replace checkpoint')
+  assert.equal(start({ ...first, garden: 8 }).level, 1)
+  assert.equal(readBurrowSave({ ...first, seeds: -1 }), null)
+  assert.equal(start(first, true).save, undefined, 'attract cannot save')
+  assert.equal(start(first, true).level, 1)
 }
 
 // --- slump rules ----------------------------------------------------------------------------------

@@ -115,6 +115,17 @@ import {
 } from '../burrowBuddy/rules'
 import type { Mood, SlumpWorld, Veggie } from '../burrowBuddy/rules'
 import {
+  PATCHES_PER_SEASON,
+  SEASON_NAMES,
+  SHED_ITEMS,
+  isSeasonStart,
+  readBurrowSave,
+  seasonIndex,
+  shedPrice,
+  type BurrowSave,
+  type ShedItem,
+} from '../burrowBuddy/progression'
+import {
   BOSS_HINTS,
   BOSS_NAMES,
   bossArena,
@@ -919,6 +930,16 @@ class BurrowBuddy implements ArcadeGameInstance {
   private boss: SeasonBoss | null = null
   private bossDefeated = false
   private bossTurnips = new WeakSet<Turnip>()
+  private seeds = 0
+  private restored = 0
+  private gloves = 0
+  private startingTool = false
+  private extraTurnip = false
+  private mapHint = false
+  private shed = false
+  private shedChoice = 0
+  private interactiveShed: boolean
+  private checkpointSave?: BurrowSave
   private nextExtra = EXTRA_EVERY
   private floating: Floating[] = []
   private floaters: Floater[] = []
@@ -938,7 +959,123 @@ class BurrowBuddy implements ArcadeGameInstance {
     this.sound = options.sound
     this.demo = options.demo
     this.hiScore = options.hiScore
-    this.startLevel(1)
+    this.interactiveShed = !options.demo && options.selectScreen === true
+    const saved = this.demo ? null : readBurrowSave(options.resume)
+    if (saved) {
+      this.score = saved.score
+      this.lives = saved.lives
+      this.seeds = saved.seeds
+      this.restored = saved.garden - 1
+      this.gloves = saved.gloves
+      this.mapHint = saved.hint
+      this.nextExtra = (Math.floor(this.score / EXTRA_EVERY) + 1) * EXTRA_EVERY
+    }
+    this.startLevel(saved?.garden ?? 1)
+    this.startingTool = saved?.tool ?? false
+    this.extraTurnip = saved?.turnip ?? false
+    this.shed = this.interactiveShed && saved?.shed === true
+    this.saveCheckpoint()
+    if (!this.shed) this.applyShedSupplies()
+  }
+
+  get save(): BurrowSave | undefined {
+    return this.demo ? undefined : this.checkpointSave
+  }
+
+  get menuOpen(): boolean {
+    return this.shed
+  }
+
+  get touchActions() {
+    return this.shed ? { a: 'BUY', b: 'LEAVE' } : undefined
+  }
+
+  private saveCheckpoint() {
+    if (this.demo || !isSeasonStart(this.level)) return
+    this.checkpointSave = {
+      v: 1,
+      garden: this.level,
+      score: Math.min(5_000_000, this.score),
+      lives: Math.max(1, Math.min(99, this.lives)),
+      seeds: this.seeds,
+      gloves: this.gloves,
+      tool: this.startingTool,
+      turnip: this.extraTurnip,
+      hint: this.mapHint,
+      shed: this.shed,
+    }
+  }
+
+  private canBuy(item: ShedItem) {
+    if (this.seeds < shedPrice(item, this.level)) return false
+    if (item === 'buddy') return this.lives < 99
+    if (item === 'tool') return !this.startingTool
+    if (item === 'turnip') return !this.extraTurnip
+    if (item === 'dig') return this.gloves < 3
+    return !this.mapHint
+  }
+
+  private buySupply(item: ShedItem) {
+    if (!this.canBuy(item)) {
+      this.sound.play('warn')
+      return
+    }
+    this.seeds -= shedPrice(item, this.level)
+    if (item === 'buddy') this.lives++
+    else if (item === 'tool') this.startingTool = true
+    else if (item === 'turnip') this.extraTurnip = true
+    else if (item === 'dig') this.gloves++
+    else this.mapHint = true
+    this.saveCheckpoint()
+    this.sound.play('pickup')
+  }
+
+  private applyShedSupplies() {
+    if (this.startingTool) this.tools.long = TOOLS.long.ticks
+    if (this.extraTurnip) {
+      // Put the spare in undug soil, away from existing props and objectives.
+      outer: for (let y = 2; y < ROWS - 2; y++) {
+        for (let x = 1; x < COLS - 1; x++) {
+          if (this.isDug(x, y) || this.solidAt(x, y) || this.turnipAt(x, y) ||
+              this.isDug(x, y + 1) || this.solidAt(x, y + 1) ||
+              this.plan.targets.some((c) => c.x === x && c.y === y)) continue
+          this.turnips.push({ tx: x, ty: y, state: 'idle', t: 0, drop: 0, crushed: 0 })
+          break outer
+        }
+      }
+    }
+    this.startingTool = false
+    this.extraTurnip = false
+  }
+
+  private updateShed(input: InputFrame) {
+    const count = SHED_ITEMS.length + 1
+    if (input.pressed.up || input.pressed.left)
+      this.shedChoice = (this.shedChoice + count - 1) % count
+    if (input.pressed.down || input.pressed.right)
+      this.shedChoice = (this.shedChoice + 1) % count
+    if (input.pressed.b || input.pressed.start ||
+        (input.pressed.a && this.shedChoice === SHED_ITEMS.length)) {
+      this.shed = false
+      // Save the purchased supplies BEFORE consuming them. A season retry
+      // restores the same loadout, never charges a player a second time.
+      this.saveCheckpoint()
+      this.applyShedSupplies()
+      return
+    }
+    if (input.pressed.a) {
+      const item = SHED_ITEMS[this.shedChoice]
+      if (item) this.buySupply(item.id)
+    }
+  }
+
+  private nextGarden() {
+    this.startLevel(this.level + 1)
+    if (!isSeasonStart(this.level)) return
+    this.mapHint = false
+    this.shed = this.interactiveShed
+    this.shedChoice = 0
+    this.saveCheckpoint()
   }
 
   // --- the garden -------------------------------------------------------------------
@@ -1148,10 +1285,14 @@ class BurrowBuddy implements ArcadeGameInstance {
     if (this.banner && --this.banner.ticks <= 0) this.banner = null
     if (this.over) return
     const controls = this.demo ? this.demoInput() : input
+    if (this.shed) {
+      this.updateShed(controls)
+      return
+    }
 
     if (this.levelClear > 0) {
       this.updateTurnips()
-      if (--this.levelClear === 0) this.startLevel(this.level + 1)
+      if (--this.levelClear === 0) this.nextGarden()
       return
     }
     if (!this.boss && this.enemies.length === 0 && this.objectiveComplete()) {
@@ -1517,7 +1658,7 @@ class BurrowBuddy implements ArcadeGameInstance {
       const pace =
         drill || (this.isDug(m.nx, m.ny) && this.linked(m.tx, m.ty, m.nx, m.ny))
           ? WALK_SPEED
-          : DIG_SPEED * (this.isClay(m.nx, m.ny) ? 0.5 : 1)
+          : DIG_SPEED * (1 + this.gloves * 0.15) * (this.isClay(m.nx, m.ny) ? 0.5 : 1)
       const slippery = (this.slime.get(cellKey(m.nx, m.ny)) ?? 0) > this.tick
       m.p += pace * (slippery ? 0.55 : 1)
       if (m.p >= 1) {
@@ -2417,6 +2558,10 @@ class BurrowBuddy implements ArcadeGameInstance {
 
   private clearLevel() {
     this.levelClear = LEVEL_CLEAR_TICKS
+    if (this.level <= 24 && this.level > this.restored) {
+      this.restored = this.level
+      if (!this.demo) this.seeds = Math.min(999, this.seeds + (this.bossDefeated ? 4 : 2))
+    }
     this.pumpTarget = null
     const p = at(this.player)
     this.fx.burst(p.x, p.y, this.fxRng, { count: 20, speed: 2.4 })
@@ -2666,6 +2811,10 @@ class BurrowBuddy implements ArcadeGameInstance {
   // --- render -------------------------------------------------------------------
 
   render(g: CanvasRenderingContext2D) {
+    if (this.shed || (this.levelClear > 0 && this.level <= 24)) {
+      this.renderSurface(g)
+      return
+    }
     const set =
       this.plan.season === 'spring'
         ? 0
@@ -2719,6 +2868,74 @@ class BurrowBuddy implements ArcadeGameInstance {
     this.renderBoss(g)
     vignette(g, W, H, 0.25)
     this.renderHud(g)
+  }
+
+  private renderSurface(g: CanvasRenderingContext2D) {
+    bandedGradient(g, 0, 0, W, H, [RAMPS.sky[1], RAMPS.sky[3], RAMPS.leaf[2], RAMPS.earth[1]], 12)
+    glow(g, W - 35, 23, 25, RAMPS.gold[3], 0.65)
+    shadedOrb(g, W - 35, 23, 9, RAMPS.gold, { outline: INK })
+    for (const c of CLOUDS) drawCloud(g, c.x, c.y, c.size)
+    hudPanel(g, 12, 7, W - 24, 27, RAMPS.leaf)
+    drawText(g, this.shed ? 'POTTING SHED' : 'SURFACE GARDEN', W / 2, 11, {
+      scale: 2, align: 'center', color: RAMPS.cream[4], outline: INK,
+    })
+    drawText(g, `${this.restored}/24 PATCHES   ${this.seeds} SEEDS`, W / 2, 25, {
+      align: 'center', color: RAMPS.gold[4], outline: INK,
+    })
+    for (let season = 0; season < 4; season++) {
+      const y = 42 + season * (this.shed ? 24 : 44)
+      const ramp = [RAMPS.leaf, RAMPS.gold, RAMPS.rust, RAMPS.sky][season]!
+      drawText(g, SEASON_NAMES[season]!, 10, y + 5, { color: ramp[4], outline: INK })
+      for (let patch = 0; patch < PATCHES_PER_SEASON; patch++) {
+        const garden = season * PATCHES_PER_SEASON + patch + 1
+        const x = 65 + patch * 30
+        const done = garden <= this.restored
+        const current = garden === this.restored + 1
+        bevel(g, x, y, 26, this.shed ? 20 : 35, done ? ramp : RAMPS.earth, { depth: 2 })
+        if (done) {
+          drawSprite(g, FLOWER_SPRITES[season]!, x + 13, y + (this.shed ? 12 : 20))
+        } else {
+          drawText(g, String(garden), x + 13, y + 5, { align: 'center', color: RAMPS.cream[3], outline: INK })
+        }
+        if (current) {
+          g.strokeStyle = RAMPS.cream[4]
+          g.strokeRect(x - 1, y - 1, 28, this.shed ? 22 : 37)
+        }
+        if (this.mapHint && season === seasonIndex(this.level) && patch === 2)
+          shadedOrb(g, x + 22, y + 4, 3, RAMPS.gold, { outline: INK })
+      }
+    }
+    if (!this.shed) {
+      hudPanel(g, 18, 225, W - 36, 24, RAMPS.leaf)
+      drawText(g, this.bossDefeated ? 'SEASON RESTORED!' : 'A NEW PATCH BLOOMS!', W / 2, 233, {
+        align: 'center', color: RAMPS.cream[4], outline: INK,
+      })
+      return
+    }
+    hudPanel(g, 7, 141, W - 14, 114, RAMPS.earth)
+    SHED_ITEMS.forEach((item, i) => {
+      const y = 147 + i * 16
+      const selected = this.shedChoice === i
+      if (selected) bevel(g, 11, y - 2, W - 22, 15, RAMPS.leaf, { depth: 1 })
+      const icon = item.id === 'buddy' ? LIFE_SPRITE
+        : item.id === 'tool' ? TOOL_ICONS.long
+          : item.id === 'dig' ? TOOL_ICONS.drill
+            : item.id === 'turnip' ? TOOL_ICONS.sprinkler
+              : FLOWER_SPRITES[1]
+      if (icon) drawSprite(g, icon, 23, y + 5)
+      drawText(g, item.label, 36, y + 2, {
+        color: this.canBuy(item.id) ? RAMPS.cream[4] : RAMPS.steel[3], outline: INK,
+      })
+      drawText(g, String(shedPrice(item.id, this.level)) + ' SEEDS', W - 19, y + 2, {
+        align: 'right', color: RAMPS.gold[4], outline: INK,
+      })
+    })
+    const leaving = this.shedChoice === SHED_ITEMS.length
+    if (leaving) bevel(g, 11, 225, W - 22, 13, RAMPS.leaf, { depth: 1 })
+    drawText(g, 'CONTINUE TO GARDEN ' + this.level, W / 2, 228, { align: 'center', color: RAMPS.cream[4], outline: INK })
+    drawText(g, leaving ? 'A LEAVE' : SHED_ITEMS[this.shedChoice]!.detail, W / 2, 244, {
+      align: 'center', color: RAMPS.gold[4], outline: INK,
+    })
   }
 
   private renderBoss(g: CanvasRenderingContext2D) {

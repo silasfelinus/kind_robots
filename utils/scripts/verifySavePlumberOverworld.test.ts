@@ -1412,7 +1412,11 @@ assert.equal(sluice.valves.filter((v) => v.open).length, 0)
 const beforeFlood = sluice.lives
 for (let i = 0; i < 900 && sluice.lives === beforeFlood; i++)
   sluice.update(emptyInput())
-assert.equal(sluice.lives, beforeFlood - 1, 'the rising reservoir catches idling')
+assert.equal(
+  sluice.lives,
+  beforeFlood - 1,
+  'the rising reservoir catches idling',
+)
 assert.equal(sluice.mode, 'play')
 assert.equal(sluice.reservoirTicks, -1)
 assert.equal(sluice.hero.x, sluice.checkpoint.x)
@@ -1434,9 +1438,7 @@ for (let i = 0; i < 1500 && sluice.mode === 'play'; i++) {
     move.pressed.x = Math.abs(valve.x - sluice.hero.x) < 32
   }
   const next = steps.find(
-    (col) =>
-      sluice.hero.x < col * TILE &&
-      col * TILE - sluice.hero.x < 24,
+    (col) => sluice.hero.x < col * TILE && col * TILE - sluice.hero.x < 24,
   )
   if (hold > 0) {
     move.held.a = true

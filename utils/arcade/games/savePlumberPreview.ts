@@ -2840,8 +2840,7 @@ export class PlumberRun implements ArcadeGameInstance {
       const gate = reservoir.gates[Math.floor(x / TILE)]
       if (gate === undefined) return
       for (let row = 0; row < this.stage.rows; row++)
-        if (this.solidAt(gate, row) === SOLID_GATE)
-          this.setSolid(gate, row, 0)
+        if (this.solidAt(gate, row) === SOLID_GATE) this.setSolid(gate, row, 0)
       return
     }
     for (let i = 0; i < this.solid.length; i++)
@@ -8468,7 +8467,14 @@ export class PlumberRun implements ArcadeGameInstance {
     this.renderHud(g)
     if (this.reservoirTicks >= 0 && this.reservoir) {
       const opened = this.valves.filter((valve) => valve.open).length
-      this.text(g, `RESERVOIR RISING · GATES ${opened}/3`, W / 2, H - 12, 12, '#b6f1ff')
+      this.text(
+        g,
+        `RESERVOIR RISING · GATES ${opened}/3`,
+        W / 2,
+        H - 12,
+        12,
+        '#b6f1ff',
+      )
     }
     if (this.stage.space) {
       g.fillStyle = 'rgba(7, 14, 33, 0.84)'

@@ -35,9 +35,9 @@ function repo(path: string): string {
 }
 
 function frontmatter(path: string): ChannelContentItem {
-  const match = repo(path).match(/^---\n([\s\S]*?)\n---/)
-  assert.ok(match, `${path} has frontmatter`)
-  return parseYaml(match[1]!) as ChannelContentItem
+  const yaml = repo(path).match(/^---\n([\s\S]*?)\n---/)?.[1]
+  assert.ok(yaml, `${path} has frontmatter`)
+  return parseYaml(yaml) as ChannelContentItem
 }
 
 const items: ChannelContentItem[] = []

@@ -175,7 +175,7 @@ watch(
           class="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-3 rounded-2xl bg-base-200/70 p-3"
         >
           <div>
-            <h3 class="text-sm font-black">Daily reward</h3>
+            <h2 class="text-sm font-black">Daily reward</h2>
             <p v-if="player?.claimedToday" class="text-xs opacity-75">
               Claimed for today. Come back tomorrow to grow your streak.
             </p>
@@ -197,7 +197,7 @@ watch(
             </button>
           </div>
           <div>
-            <h3 class="text-sm font-black">Today's tasks</h3>
+            <h2 class="text-sm font-black">Today's tasks</h2>
             <ul class="space-y-1 text-xs">
               <li
                 v-for="task in economy?.tasks ?? []"
@@ -370,7 +370,7 @@ watch(
       aria-label="Pack opening"
     >
       <div class="w-full max-w-3xl rounded-3xl bg-base-100 p-4 shadow-2xl">
-        <h3 class="mb-3 text-center text-lg font-black">Your pack</h3>
+        <h2 class="mb-3 text-center text-lg font-black">Your pack</h2>
         <div class="grid grid-cols-5 gap-2">
           <button
             v-for="(card, index) in state.lastPack"

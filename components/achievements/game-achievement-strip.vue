@@ -112,6 +112,7 @@
           />
           <span
             class="absolute bottom-1 left-1 flex gap-0.5 rounded-full bg-base-100/80 px-1 py-0.5"
+            role="img"
             :aria-label="`Tier ${entry.tier} of 3`"
           >
             <Icon
@@ -130,7 +131,9 @@
           <p class="text-xs leading-snug opacity-80">
             {{ entry.earned ? entry.message : entry.tooltip }}
           </p>
-          <p class="mt-1 text-[0.7rem] font-bold text-accent">
+          <p
+            class="mt-1 text-[0.7rem] font-bold text-[color-mix(in_oklab,var(--color-accent)_60%,var(--color-base-content))]"
+          >
             {{ entry.earned ? 'Earned' : `+${entry.karma} karma` }}
           </p>
         </div>

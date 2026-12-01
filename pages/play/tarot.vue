@@ -240,7 +240,12 @@ onBeforeUnmount(() => {
         <strong class="mr-1 text-sm tracking-widest text-primary">
           ✦ KIND TAROT
         </strong>
-        <div class="join" role="tablist" aria-label="Reader view">
+        <div
+          class="flex max-w-full flex-wrap gap-1 sm:join sm:flex-nowrap sm:gap-0"
+          role="tablist"
+          aria-label="Reader view"
+          data-testid="tarot-view-tabs"
+        >
           <button
             v-for="entry in VIEWS"
             :key="entry.id"
@@ -470,9 +475,9 @@ onBeforeUnmount(() => {
             :key="drawn.position.id"
             class="mb-3"
           >
-            <h3 class="tarot-label text-xs font-black uppercase tracking-wider">
+            <h2 class="tarot-label text-xs font-black uppercase tracking-wider">
               {{ drawn.position.label }}
-            </h3>
+            </h2>
             <p>{{ reading.reading.passages[index] }}</p>
           </div>
           <p
@@ -850,9 +855,9 @@ onBeforeUnmount(() => {
           :key="drawn.position.id"
           class="mb-3"
         >
-          <h3 class="tarot-label text-xs font-black uppercase tracking-wider">
+          <h2 class="tarot-label text-xs font-black uppercase tracking-wider">
             {{ drawn.position.label }}
-          </h3>
+          </h2>
           <p>{{ journalSelected.reading.passages[index] }}</p>
         </div>
         <p class="font-bold">{{ journalSelected.reading.closing }}</p>
@@ -869,7 +874,7 @@ onBeforeUnmount(() => {
     <section
       v-else-if="view === 'achievements'"
       class="kr-panes grid-cols-1 p-2 sm:p-3"
-      aria-label="Kind Tarot achievements"
+      aria-label="Trophy room"
     >
       <div
         class="kr-pane-scroll rounded-2xl border border-base-content/10 p-3"

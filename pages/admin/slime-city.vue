@@ -85,6 +85,7 @@
               >
             </button>
             <SlimeCitySoundToggle class="sc-tab-sound" />
+            <SlimeCityRadioToggle class="sc-tab-radio" />
           </nav>
           <div
             class="sc-hud"
@@ -195,6 +196,39 @@
             >
               EFFECTS · {{ sound.effects ? 'ON' : 'OFF' }}
             </button>
+          </fieldset>
+          <fieldset data-testid="slime-settings-radio">
+            <legend>RADIO</legend>
+            <button
+              type="button"
+              :aria-pressed="!sound.radioStation"
+              data-testid="slime-settings-radio-off"
+              @click="sound.tuneRadio(null)"
+            >
+              OFF · CHIPTUNES
+            </button>
+            <button
+              v-for="station in onAirStations"
+              :key="station.id"
+              type="button"
+              :aria-pressed="sound.radioStation === station.id"
+              :title="station.tagline"
+              :data-testid="`slime-settings-radio-${station.id}`"
+              @click="sound.tuneRadio(station.id)"
+            >
+              {{ station.name.toUpperCase() }} · {{ station.dial }}
+            </button>
+            <button
+              v-if="sound.radioStation && sound.nowPlaying"
+              type="button"
+              data-testid="slime-settings-radio-skip"
+              @click="sound.skipRadio()"
+            >
+              NEXT · {{ sound.nowPlaying.title.toUpperCase() }}
+            </button>
+            <p v-if="sound.radioStatus === 'unavailable'" role="status">
+              Slime City Radio needs a signed-in account.
+            </p>
           </fieldset>
           <fieldset data-testid="slime-settings-motion">
             <legend>MOTION</legend>
@@ -1212,6 +1246,19 @@ watch(
 watch(
   () => lab.view,
   () => sound.cue('nav'),
+)
+/** Silas, 2026-12-01 PT: a radio control beside the mute button. */
+const onAirStations = computed(() =>
+  sound.radioStations.filter((station) =>
+    sound.radioEntries.some((entry) => entry.station === station.id),
+  ),
+)
+watch(
+  () => lab.view === 'settings',
+  (open) => {
+    if (open) void sound.loadRadio()
+  },
+  { immediate: true },
 )
 function openPackShop(): void {
   lab.boardTab = 'packs'

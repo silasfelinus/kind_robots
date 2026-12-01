@@ -1,5 +1,5 @@
 import { createError, defineEventHandler, sendRedirect, setHeader } from 'h3'
-import { requireAdminApiUser } from '@/server/utils/authGuard'
+import { requireApiUser } from '@/server/utils/authGuard'
 import { errorHandler } from '@/server/utils/error'
 import prisma from '@/server/utils/prisma'
 import { readRadioEntryId } from '@/server/utils/slimeRadio'
@@ -14,13 +14,21 @@ const AUDIO_TYPES: Record<string, string> = {
 
 export default defineEventHandler(async (event) => {
   try {
-    await requireAdminApiUser(event)
+    // Admins hear anything in the studio; signed-in players hear only what is
+    // on the air (active and finished), the same set the tune endpoint lists.
+    const auth = await requireApiUser(event)
     const id = readRadioEntryId(event)
     const row = await prisma.slimeRadioEntry.findUnique({
       where: { id },
-      select: { kind: true, audioArtImageId: true },
+      select: {
+        kind: true,
+        audioArtImageId: true,
+        isActive: true,
+        audioStatus: true,
+      },
     })
-    if (!row) {
+    const onAir = row?.isActive === true && row.audioStatus === 'DONE'
+    if (!row || (!auth.isAdmin && !onAir)) {
       throw createError({ statusCode: 404, message: 'Radio entry not found.' })
     }
 

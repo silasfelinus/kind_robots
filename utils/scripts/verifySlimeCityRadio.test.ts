@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import {
   buildRadioSongRequest,
   normalizeDoc,
@@ -21,6 +22,14 @@ import {
   silence,
   wavDurationSeconds,
 } from '../slimeCity/radio/wav'
+import {
+  nextRadioIndex,
+  nextRadioStation,
+  parseRadioTuning,
+  radioRotation,
+  radioVolume,
+  type TunerEntry,
+} from '../slimeCity/radio/tuner'
 import {
   ACESTEP_MAX_SECONDS,
   ACESTEP_MIN_SECONDS,
@@ -178,6 +187,109 @@ for (const sfx of [
 ] as const) {
   assert.ok(sfxPcm(sfx).length > 1000, `${sfx} has audio`)
 }
+
+// ---- in-game dial (Silas, 2026-12-01 PT: a radio control beside mute)
+const onAir: TunerEntry[] = [
+  {
+    id: 3,
+    kind: 'song',
+    station: 'kslm',
+    title: 'B',
+    artist: 'x',
+    sortOrder: 20,
+  },
+  {
+    id: 1,
+    kind: 'segment',
+    station: 'kslm',
+    title: 'A',
+    artist: 'x',
+    sortOrder: 10,
+  },
+  {
+    id: 9,
+    kind: 'song',
+    station: 'purr-fm',
+    title: 'C',
+    artist: 'x',
+    sortOrder: 5,
+  },
+]
+assert.deepEqual(
+  radioRotation(onAir, 'kslm').map((entry) => entry.id),
+  [1, 3],
+  'a station plays in studio order',
+)
+assert.deepEqual(radioRotation(onAir, null), [], 'off plays nothing')
+assert.equal(nextRadioIndex(2, -1, 5), 1, 'tuning in drops in mid-rotation')
+assert.equal(nextRadioIndex(2, 1), 0, 'the rotation loops')
+assert.equal(nextRadioIndex(0, -1), -1, 'an empty station has nothing')
+const dial = RADIO_STATIONS.map(({ id, dial, name, tagline }) => ({
+  id,
+  dial,
+  name,
+  tagline,
+}))
+assert.equal(
+  nextRadioStation(dial, onAir, null),
+  'kslm',
+  'tap one: first station on air',
+)
+assert.equal(
+  nextRadioStation(dial, onAir, 'kslm'),
+  'purr-fm',
+  'silent stations are skipped',
+)
+assert.equal(
+  nextRadioStation(dial, onAir, 'purr-fm'),
+  null,
+  'the last tap turns it off',
+)
+assert.equal(nextRadioStation(dial, [], null), null, 'no audio, no radio')
+assert.equal(parseRadioTuning({ station: 'kslm' }), 'kslm')
+assert.equal(parseRadioTuning({ station: '<script>' }), null)
+assert.equal(parseRadioTuning('junk'), null)
+assert.ok(
+  radioVolume('song') < radioVolume('segment'),
+  'loud songs sit under scenes',
+)
+
+const page = readFileSync('pages/admin/slime-city.vue', 'utf8')
+assert.match(
+  page,
+  /<SlimeCitySoundToggle[\s\S]{0,120}<SlimeCityRadioToggle/,
+  'radio sits beside mute',
+)
+assert.match(
+  page,
+  /data-testid="slime-settings-radio"/,
+  'settings lists the stations',
+)
+const tune = readFileSync('server/api/slime-radio/tune.get.ts', 'utf8')
+assert.match(tune, /requireApiUser/, 'the dial needs a signed-in player')
+assert.match(tune, /isActive: true/, 'removed entries stay off the air')
+assert.match(
+  tune,
+  /audioStatus === 'DONE'/,
+  'only finished audio is on the air',
+)
+const listen = readFileSync('server/api/slime-radio/[id]/audio.get.ts', 'utf8')
+assert.match(
+  listen,
+  /!auth\.isAdmin && !onAir/,
+  'players hear only what is on the air',
+)
+const soundStore = readFileSync('stores/slimeCitySound.ts', 'utf8')
+assert.match(
+  soundStore,
+  /!radioOn\(\) \? scene\.value/,
+  'a tuned station replaces the chiptunes',
+)
+assert.match(
+  soundStore,
+  /sound\.value && music\.value && radioOn\(\)/,
+  'mute and music silence the radio',
+)
 
 console.log(
   `slime city radio ok: ${songs.length} songs, ${segments.length} segments, ${RADIO_VOICES.length} voice cards`,

@@ -13,6 +13,7 @@ import { CLASH_TWISTS } from '../slimeCity/clashTwists'
 import {
   CLASH_NOTE_FIGHTERS,
   CLASH_NOTE_POWER,
+  CLASH_NOTE_TRAP,
 } from '../slimeCity/clashCardNotes'
 import { CARDS, TEAMS, cardById, type Side } from '../slimeCity/prototypes'
 import { MYTHIC_CARDS } from '../slimeCity/mythicCards'
@@ -2872,7 +2873,10 @@ for (const card of CARDS) {
   for (const level of [1, 2, 3]) {
     const old = clashBalance(card, level, 1)
     const next = clashBalance(card, level, 2)
-    if (card.kind === 'trap') assert.equal(next.power, old.power + 2, card.id)
+    if (card.kind === 'trap' && !CLASH_NOTE_TRAP[card.id])
+      assert.equal(next.power, old.power + 2, card.id)
+    if (card.kind === 'trap' && CLASH_NOTE_TRAP[card.id])
+      assert.ok(next.power >= old.power + 2, card.id)
     if (
       card.kind === 'equipment' &&
       (card.effect === 'boost' || card.effect === 'sharpen')

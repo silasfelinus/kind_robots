@@ -41,9 +41,7 @@ export const IRONJAW_EVOLUTIONS: Record<string, CardEvolution> = {
   'union-millwright': {
     levelOneText:
       'An armored millwright advances even when the line is jammed.',
-    // Review note (Silas, 2026-12-01 PT): "Attack should be higher at levels
-    // 2 and 3."
-    stats: { 2: { attack: 1 }, 3: { attack: 1 } },
+    stats: { 3: { attack: -1 } },
     2: stage('Keeps the Line Running', [
       on('turnStart', heal(2, 'woundedAlly')),
     ]),

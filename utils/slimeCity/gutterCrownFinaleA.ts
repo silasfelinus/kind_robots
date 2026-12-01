@@ -296,7 +296,10 @@ export const GUTTER_CROWN_FINALE_A: Card[] = [
     name: 'Feedback Burst',
     kind: 'spell',
     team: 'bloodfairies',
-    cost: 2,
+    // Legacy mana only (Clash play cost starts at 4): Feedback Burst took
+    // Safety-Pin Stab's legacy slot when the Stab became a fighter (card
+    // review, 2026-12-01 PT); at cost 1 Blackout holds Bloodfairies at 50%.
+    cost: 1,
     effect: 'blast',
     power: 2,
     splash: 'enemies',

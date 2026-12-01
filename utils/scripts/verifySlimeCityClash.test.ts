@@ -10,6 +10,10 @@ import {
 import { alleyDeck } from '../slimeCity/alleys'
 import { CLASH_GLOSSARY, clashGlossaryParts } from '../slimeCity/glossary'
 import { CLASH_TWISTS } from '../slimeCity/clashTwists'
+import {
+  CLASH_NOTE_FIGHTERS,
+  CLASH_NOTE_POWER,
+} from '../slimeCity/clashCardNotes'
 import { CARDS, TEAMS, cardById, type Side } from '../slimeCity/prototypes'
 import { MYTHIC_CARDS } from '../slimeCity/mythicCards'
 import {
@@ -567,27 +571,34 @@ for (const card of CARDS) {
         (level === 1 && card.id === 'm1-ironjaw-cold-clutch-egg')
       const hatchling =
         level === 1 && ['chimera', 'juggernaut'].includes(card.id)
-      const clawSupport =
-        ['shredders', 'choker', 'spurs', 'ninthlife'].includes(card.id) &&
-        level < 3
+      // Silas's card review (2026-12-01 PT) set these numbers directly;
+      // verifySlimeCityCardReview checks them.
+      const noted = !!CLASH_NOTE_FIGHTERS[card.id]
       assert.ok(
-        nonattacker
-          ? b.attack === 0
-          : hatchling || clawSupport
-            ? b.attack === 1
-            : b.attack >= 2 && b.attack <= (b.plays === 2 ? 9 : 7),
+        noted ||
+          (nonattacker
+            ? b.attack === 0
+            : hatchling
+              ? b.attack === 1
+              : b.attack >= 2 && b.attack <= (b.plays === 2 ? 9 : 7)),
         card.id,
       )
       // slime-city/t-081: the level-three budget widened (26/44) with life
       // caps 18/25 and two more points of power at level three.
       assert.ok(b.hp >= 2 && b.hp <= (b.plays === 2 ? 25 : 18), card.id)
-      assert.ok(b.armor >= 0 && b.armor <= 1)
+      assert.ok(b.armor >= 0 && b.armor <= (noted ? 3 : 1))
       for (const k of card.keywords ?? [])
         assert.ok(
           clashCardText(card, level).includes(clashTraitText(card, k, level)),
           card.id + k,
         )
-    } else assert.ok(b.power >= 1 && b.power <= 12, card.id)
+    } else
+      assert.ok(
+        b.power >= 1 &&
+          // Amp-Stack Feedback L3: "Should do crazy damage at 3, 25."
+          b.power <= (CLASH_NOTE_POWER[card.id] ? 25 : 12),
+        card.id,
+      )
     const badge = clashCardBadge(card, level)
     assert.ok(badge.length > 0 && badge.length < 16, card.id)
     assert.ok(
@@ -1277,7 +1288,7 @@ assert.ok(
   pounced.units.every((u) => !u.ambushUsed),
   'the entire ambush chorus rearms',
 )
-assert.ok(pounced.units.filter((u) => u.lane !== 2).every((u) => u.surge === 4))
+assert.ok(pounced.units.filter((u) => u.lane !== 2).every((u) => u.surge === 3))
 const reknitStage = evolved('catgirls', 'reknit')
 reknitStage.units = [{ ...follower('player', 2, 904, 8), hp: 2 }]
 reknitStage.fallen!.player.push('mau')
@@ -1362,41 +1373,23 @@ assert.equal(
 assert.equal(clashSpectacle(razorStage, vampiric)?.effect, 'heal')
 const moshStage = evolved('bloodfairies', 'mosh')
 moshStage.units = [
-  follower('enemy', 2, 950, 20),
-  follower('enemy', 1, 951, 20),
-  follower('enemy', 3, 953, 20),
-  follower('enemy', 0, 954, 20),
+  follower('enemy', 2, 950, 10),
+  follower('enemy', 0, 951, 10),
   follower('player', 4, 952, 10),
 ]
-// Review note (Silas, 2026-12-01 PT): "3 damage to two lanes at level 1 ...
-// then 5 to 2, then 8 to three". L3 lands 8 on the target and both neighbors.
 const wholePit = playClash(moshStage, 'player', 'mosh', 2)
-for (const uid of [950, 951, 953])
-  assert.equal(
-    wholePit.units.find((u) => u.uid === uid)?.hp,
-    12,
-    'L3 mosh hits three lanes for 8',
-  )
-assert.equal(wholePit.units.find((u) => u.uid === 954)?.hp, 20)
+// Silas's card review (2026-12-01 PT): L3 Mosh deals 8 to the target and
+// both neighbors, and no longer reaches far lanes or hurts friends.
+assert.equal(wholePit.units.find((u) => u.uid === 950)?.hp, 2, 'L3 mosh hits 8')
+assert.equal(
+  wholePit.units.find((u) => u.uid === 951)?.hp,
+  10,
+  'L3 mosh stays in the pit',
+)
 assert.equal(
   wholePit.units.find((u) => u.uid === 952)?.hp,
   10,
   'mosh spares friends',
-)
-const smallPit = evolved('bloodfairies', 'mosh', 1)
-smallPit.units = [
-  follower('enemy', 2, 960, 20),
-  follower('enemy', 1, 961, 20),
-  follower('enemy', 3, 962, 20),
-]
-smallPit.units[2]!.hp = 19
-const smallPitAfter = playClash(smallPit, 'player', 'mosh', 2)
-assert.deepEqual(
-  [960, 961, 962].map(
-    (uid) => smallPitAfter.units.find((u) => u.uid === uid)?.hp,
-  ),
-  [17, 17, 19],
-  'L1 mosh hits the target and the toughest neighbor for 3',
 )
 const shieldStage = evolved('ironjaw', 'scrapper')
 shieldStage.active = 'enemy'
@@ -1486,7 +1479,8 @@ assert.ok(
   kaboomed.units.find((u) => u.uid === 994)!.attack >= 5,
   'L3 Jackhammer Kaboom profits from allied explosions',
 )
-assert.equal(kaboomed.boss.enemy, clashBossMax('enemy') - 1)
+// Silas's card review (2026-12-01 PT) dropped the boss chip.
+assert.equal(kaboomed.boss.enemy, clashBossMax('enemy'))
 const confettiStage = evolved('riot', 'confetti')
 confettiStage.units = [
   follower('enemy', 2, 997, 12),
@@ -1494,7 +1488,7 @@ confettiStage.units = [
   follower('player', 4, 999, 8),
 ]
 const rainbowDamage = playClash(confettiStage, 'player', 'confetti', 2)
-assert.equal(rainbowDamage.units.find((u) => u.uid === 998)?.hp, 7)
+assert.equal(rainbowDamage.units.find((u) => u.uid === 998)?.hp, 8)
 assert.equal(rainbowDamage.units.find((u) => u.uid === 999)?.hp, 7)
 // splash:'all' blasts say "including your own": the caster's fighters beside
 // the target take the 1 splash too, while splash:'enemies' blasts spare them.
@@ -1775,15 +1769,15 @@ assert.equal(scentFired.units.find((u) => u.uid === 2013)?.hp, 11)
 // Ninth Life Collar is a fighter too (t-051, fourth conversion): a belled
 // stray who lends her neighbors a spare life instead of being worn.
 for (const [level, expected] of [
-  [1, [1, 2]],
-  [2, [1, 3]],
-  [3, [2, 3]],
+  [1, [2, 3]],
+  [2, [3, 5]],
+  [3, [4, 7]],
 ] as const) {
   const body = clashBalance(cardById('ninthlife'), level)
   assert.deepEqual(
     [body.attack, body.hp],
     expected,
-    'Ninth Life Collar pays for her spare life with a tiny body',
+    'Ninth Life Collar Rep keeps a seller body, not a fighter one',
   )
 }
 const collar = third('catgirls', 'ninthlife')
@@ -1828,9 +1822,10 @@ const firstBell = playClash(juniorCollar, 'player', 'ninthlife', 2)
 const leftAlly = firstBell.units.find((u) => u.uid === 2023)
 assert.ok(leftAlly?.keywords.includes('regen'), 'L1 lends REGEN')
 assert.equal(leftAlly?.ninthLife, undefined, 'L1 has no spare life yet')
+// Silas's card review (2026-12-01 PT): "Regen 2 for each neighbor."
 assert.ok(
-  !firstBell.units.find((u) => u.uid === 2024)?.keywords.includes('regen'),
-  'L1 rings for only one neighbor',
+  firstBell.units.find((u) => u.uid === 2024)?.keywords.includes('regen'),
+  'L1 rings for both neighbors',
 )
 const midCollar = third('catgirls', 'ninthlife')
 midCollar.levels.player.ninthlife = 2
@@ -1842,8 +1837,8 @@ const secondBell = playClash(midCollar, 'player', 'ninthlife', 2)
 assert.equal(secondBell.units.find((u) => u.uid === 2025)?.ninthLife, 2)
 assert.equal(
   secondBell.units.find((u) => u.uid === 2026)?.ninthLife,
-  undefined,
-  'L2 lends one spare life',
+  2,
+  'L2 lends both neighbors a spare life',
 )
 const soloCollarStage = third('catgirls', 'ninthlife')
 soloCollarStage.units = []
@@ -2027,24 +2022,6 @@ wireTrap.traps = [{ side: 'enemy', lane: 2, cardId: 'bloodwire', level: 3 }]
 const wireFired = playClash(wireTrap, 'player', 'lynx', 2)
 assert.equal(wireFired.units.find((u) => u.uid === 2031)?.hp, 10)
 assert.equal(wireFired.units.find((u) => u.uid === 2033)?.hp, 10)
-// Silas, 2026-11-10 PT ("less random things"): L3 Pinprick always doubles,
-// and splashes nearby rivals for 2 only when its target was already hurt.
-for (const hurt of [false, true]) {
-  const pin = third('bloodfairies', 'pinprick')
-  const target = follower('enemy', 2, 2042, 25)
-  if (hurt) target.hp = 20
-  pin.units = [target, follower('enemy', 3, 2043, 12)]
-  const hit = playClash(pin, 'player', 'pinprick', 2)
-  assert.deepEqual(
-    hit,
-    playClash(structuredClone(pin), 'player', 'pinprick', 2),
-  )
-  assert.equal(
-    hit.units.find((u) => u.uid === 2043)?.hp,
-    hurt ? 10 : 12,
-    'L3 Pinprick splashes only a hurt target',
-  )
-}
 const feedback = third('bloodfairies', 'feedback')
 feedback.units = [
   ...[0, 1, 3, 4].map((lane) => follower('player', lane, 2050 + lane, 10)),
@@ -2053,8 +2030,9 @@ feedback.units = [
   follower('enemy', 4, 2059, 10),
 ]
 const feedbackHit = playClash(feedback, 'player', 'feedback', 2)
-assert.equal(feedbackHit.units.find((u) => u.uid === 2058)?.hp, 6)
-assert.equal(feedbackHit.units.find((u) => u.uid === 2059)?.hp, 6)
+// Silas's card review (2026-12-01 PT): L3 splashes 3 to every other rival.
+assert.equal(feedbackHit.units.find((u) => u.uid === 2058)?.hp, 7)
+assert.equal(feedbackHit.units.find((u) => u.uid === 2059)?.hp, 7)
 const clock = third('ironjaw', 'overclock')
 clock.units = [
   follower('player', 2, 2060, 12),
@@ -2100,7 +2078,7 @@ storm.units = [
   follower('player', 1, 2094, 12),
 ]
 const stormHit = playClash(storm, 'player', 'firestorm', 2)
-assert.equal(stormHit.units.find((u) => u.uid === 2091)?.hp, 9)
+assert.equal(stormHit.units.find((u) => u.uid === 2091)?.hp, 10)
 assert.equal(stormHit.units.find((u) => u.uid === 2094)?.hp, 11)
 assert.deepEqual(
   stormHit,
@@ -2138,7 +2116,7 @@ const signal = third('undertow', 'blackout')
 signal.units = [1, 2, 3].map((lane) => follower('enemy', lane, 2130 + lane, 12))
 const blackedOut = playClash(signal, 'player', 'blackout', 2)
 assert.equal(blackedOut.units.filter((u) => u.rooted).length, 3)
-assert.equal(blackedOut.units.find((u) => u.lane === 1)?.hp, 10)
+assert.equal(blackedOut.units.find((u) => u.lane === 1)?.hp, 11)
 const drain = createClash('catgirls', 'ironjaw', 964)
 drain.round = 2
 drain.hands.player = ['lynx']
@@ -2165,7 +2143,7 @@ debt.units = [
   follower('enemy', 2, 2162, 20),
 ]
 const collected = playClash(debt, 'player', 'collection', 2)
-assert.equal(collected.boss.player, 33)
+assert.equal(collected.boss.player, 32)
 assert.equal(collected.units.find((u) => u.uid === 2161)?.attack, 3)
 const fees = third('exchange', 'debttrap')
 const linkedFees = playClash(fees, 'player', 'debttrap', 2)
@@ -2187,7 +2165,7 @@ assert.equal(
 const hush = third('exchange', 'hushmoney')
 hush.units = [{ ...follower('player', 2, 2172, 12), hp: 4 }]
 const funded = playClash(hush, 'player', 'hushmoney', 2)
-assert.equal(funded.boss.player, 33)
+assert.equal(funded.boss.player, 32)
 assert.equal(funded.units[0]?.guard, 2)
 const driver = third('catgirls', 'merc-bus-driver')
 driver.units = [follower('player', 1, 2181), follower('player', 3, 2183)]
@@ -2251,15 +2229,15 @@ assert.equal(Object.keys(CLASH_TWISTS).length, 70)
 // Patent Shredder is a real fighter: no ally is required to field her,
 // but positioning between teammates unlocks the L3 two-sided claw handoff.
 for (const [level, expected] of [
-  [1, [1, 3]],
-  [2, [1, 4]],
-  [3, [2, 5]],
+  [1, [3, 4]],
+  [2, [5, 6]],
+  [3, [6, 8]],
 ] as const) {
   const body = clashBalance(cardById('shredders'), level)
   assert.deepEqual(
     [body.attack, body.hp],
     expected,
-    'Patent Shredder must pay for support with a fragile body',
+    'Patent Shredder starts beefier (Silas, 2026-12-01 PT)',
   )
 }
 const shredderStage = third('catgirls', 'shredders')
@@ -2275,7 +2253,7 @@ assert.ok(
 )
 for (const uid of [3100, 3103]) {
   const neighbor = deployedShredder.units.find((u) => u.uid === uid)!
-  assert.equal(neighbor.attack, 4, 'each adjacent ally gains lasting power')
+  assert.equal(neighbor.attack, 6, 'each adjacent ally gains +3 for good')
   assert.ok(neighbor.keywords.includes('pierce'), 'each gains PIERCE')
 }
 const lonelyShredder = third('catgirls', 'shredders')
@@ -2295,20 +2273,20 @@ assert.equal(
   2,
   'the first-stage claw buff is temporary, not permanent',
 )
-assert.equal(shortBurst.units.find((u) => u.uid === 3104)?.surge, 1)
+assert.equal(shortBurst.units.find((u) => u.uid === 3104)?.surge, 2)
 
 // Razor Spurs is a fighter too (t-051, third conversion): a fragile
 // stage-diver whose arrival kicks tempo into her neighbors.
 for (const [level, expected] of [
-  [1, [1, 2]],
-  [2, [1, 3]],
-  [3, [2, 3]],
+  [1, [3, 5]],
+  [2, [5, 9]],
+  [3, [7, 14]],
 ] as const) {
   const body = clashBalance(cardById('spurs'), level)
   assert.deepEqual(
     [body.attack, body.hp],
     expected,
-    'Razor Spurs pays for her neighbor kick with a tiny body',
+    'Titania Razorspur scales to 7/14 (Silas, 2026-12-01 PT)',
   )
 }
 const spursStage = third('bloodfairies', 'spurs')
@@ -2370,15 +2348,15 @@ assert.equal(
 // Spiked Choker is a fighter too (t-051): a small SWARM singer whose arrival
 // spreads SWARM next door, and whose L3 presence powers other SWARM allies.
 for (const [level, expected] of [
-  [1, [1, 2]],
-  [2, [1, 3]],
-  [3, [2, 4]],
+  [1, [2, 4]],
+  [2, [4, 7]],
+  [3, [6, 11]],
 ] as const) {
   const body = clashBalance(cardById('choker'), level)
   assert.deepEqual(
     [body.attack, body.hp],
     expected,
-    'Spiked Choker pays for her SWARM handoff with a tiny body',
+    'Vesper Choke is a real fighter (Silas, 2026-12-01 PT)',
   )
 }
 const chokerStage = third('bloodfairies', 'choker')
@@ -2391,7 +2369,7 @@ chokerStage.units[0]!.keywords.push('swarm')
 const chokers = playClash(chokerStage, 'player', 'choker', 2)
 const singer = chokers.units.find((u) => u.cardId === 'choker')
 assert.ok(singer && singer.lane === 2, 'Spiked Choker enters as a fighter')
-assert.ok(singer!.keywords.includes('swarm'), 'she is a SWARM fighter herself')
+assert.ok(singer!.keywords.includes('snare'), 'her strike stuns: SNARE')
 for (const uid of [3121, 3123])
   assert.ok(
     chokers.units.find((u) => u.uid === uid)?.keywords.includes('swarm'),

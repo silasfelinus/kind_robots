@@ -34,9 +34,6 @@ export const RIOT_EVOLUTIONS: Record<string, CardEvolution> = {
   // fighters are healthy enough to shrug off 2.
   'spark-diver': {
     levelOneText: 'A cheap stunt diver who trades her life for a bang.',
-    // Review note (Silas, 2026-12-01 PT): "Volatile should be higher at all
-    // levels 3/6/9." The bigger bang comes out of her body.
-    stats: { 1: { hp: -1 }, 2: { hp: -3 }, 3: { hp: -5 } },
     2: stage('Countdown Briefing', [
       on(
         'turnStart',

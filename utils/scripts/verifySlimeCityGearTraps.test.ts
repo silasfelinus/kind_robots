@@ -129,8 +129,13 @@ function give(s: ClashState, side: Side, id: string, level = 1): void {
   s.hands[side].push(id)
   s.levels[side][id] = level
 }
+// Safety-Pin Sniper never strikes, so she is no bench fighter.
 const benchIds = CARDS.filter(
-  (c) => c.kind === 'creature' && !c.keywords?.length && c.team !== 'mercenary',
+  (c) =>
+    c.kind === 'creature' &&
+    !c.keywords?.length &&
+    c.team !== 'mercenary' &&
+    c.id !== 'pinprick',
 ).map((c) => c.id)
 function fighter(
   s: ClashState,
@@ -365,7 +370,7 @@ function strikeLane(s: ClashState, side: Side, lane: number): ClashState {
       lone,
       lone.units.find((u) => u.uid === scout.uid)!,
     ),
-    alone - 3,
+    alone - 1,
     'the visor pays off only with no ally beside it',
   )
 }

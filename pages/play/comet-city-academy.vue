@@ -1699,6 +1699,10 @@ import {
   routeStanding,
 } from '~/utils/cometAcademy/openingRoutes'
 import { promArt } from '~/utils/cometAcademy/artManifest'
+import {
+  socialChoiceArtKey,
+  triadChoiceArtKey,
+} from '~/utils/cometAcademy/relationshipArtReceipts'
 import { castMember } from '~/utils/cometAcademy/octoberCast'
 import { octoberArtReceipt } from '~/utils/cometAcademy/octoberArtReceipts'
 import {
@@ -1932,13 +1936,25 @@ function studentFace(id: StudentId, mood: string): KrHandChoice {
     icon: student?.portrait,
   }
 }
+function relationshipPicture(key: string | null): string | null {
+  if (!store.settings.art || !key) return null
+  return promArt(key) ?? patrolArt.relationshipImageFor(key)
+}
 const socialHandChoices = computed<KrHandChoice[]>(() =>
-  socialActionOptions.value.map((choice) => ({
-    ...studentFace(selectedSocialId.value, socialMood(choice.id)),
-    id: choice.id,
-    label: choice.label,
-    details: [choice.text],
-  })),
+  socialActionOptions.value.map((choice) => {
+    const face = studentFace(selectedSocialId.value, socialMood(choice.id))
+    return {
+      ...face,
+      id: choice.id,
+      label: choice.label,
+      details: [choice.text],
+      image: store.settings.art
+        ? (relationshipPicture(
+            socialChoiceArtKey(selectedSocialId.value, choice.id),
+          ) ?? face.image)
+        : null,
+    }
+  }),
 )
 type FinaleChoice = 'protect' | 'command' | 'share' | 'evacuate'
 const FINALE_ICONS: Record<FinaleChoice, string> = {
@@ -2018,17 +2034,24 @@ function triadChoices(offer: TriadOffer): KrHandChoice[] {
     ...offer.arc.beats.flatMap((beat) => beat.options),
     offer.arc.resume,
   ]
-  return offer.options.map((option) => ({
-    ...studentFace(
+  return offer.options.map((option) => {
+    const face = studentFace(
       other,
       authored.find((entry) => entry.id === option.id)?.outcome
         ? 'neutral'
         : 'positive',
-    ),
-    id: option.id,
-    label: option.label,
-    details: [option.text],
-  }))
+    )
+    return {
+      ...face,
+      id: option.id,
+      label: option.label,
+      details: [option.text],
+      image: store.settings.art
+        ? (relationshipPicture(triadChoiceArtKey(offer.arc.id, option.id)) ??
+          face.image)
+        : null,
+    }
+  })
 }
 
 function incidentPicture(caseId: string): string | null {
@@ -2051,6 +2074,26 @@ const nightArtOutcomeKeys = computed(() => {
     return key ? [key] : []
   })
 })
+
+const relationshipArtKeys = computed(() => {
+  if (!socialPanelActive.value || run.value?.phase !== 'map') return []
+  return [
+    ...socialActionOptions.value.map((choice) =>
+      socialChoiceArtKey(selectedSocialId.value, choice.id),
+    ),
+    ...triadOfferList.value.flatMap((offer) =>
+      offer.options.map((option) => triadChoiceArtKey(offer.arc.id, option.id)),
+    ),
+  ].filter((key): key is string => key !== null)
+})
+watch(
+  [() => userStore.isAdmin, () => store.settings.art, relationshipArtKeys],
+  ([isAdmin, artEnabled, keys]) => {
+    if (isAdmin && artEnabled && keys.length)
+      void patrolArt.loadFor([], [], [], keys)
+  },
+  { immediate: true },
+)
 
 const locationArtKeys = computed(() => {
   const current = run.value

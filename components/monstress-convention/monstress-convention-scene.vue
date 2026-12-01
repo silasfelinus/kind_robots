@@ -64,82 +64,13 @@
 
     <template v-else>
       <div
-        class="mc-action-bar flex shrink-0 flex-wrap items-center gap-2 px-3 py-2"
-      >
-        <div class="min-w-0 flex-1">
-          <p class="mc-eyebrow truncate">
-            {{
-              room.district ??
-              (room.floor === 2 ? 'SECOND FLOOR' : 'GROUND FLOOR')
-            }}
-          </p>
-          <h2 class="mc-location truncate">{{ room.label }}</h2>
-        </div>
-        <span
-          class="mc-score"
-          data-testid="monstrique-score"
-          :title="'Score: ' + score + ' of ' + scoreMax"
-        >
-          <small class="hidden @md:inline">SCORE</small>
-          <strong>{{ score }}</strong
-          ><span class="hidden @md:inline">/{{ scoreMax }}</span>
-          <em v-if="scoreGain" :key="scoreBump" class="mc-score-gain"
-            >+{{ scoreGain }}</em
-          >
-        </span>
-        <button
-          type="button"
-          class="mc-actor-chip"
-          :title="hunch ? 'Norb has a hunch in this room' : undefined"
-          @click="story.switchActor()"
-        >
-          <span class="mc-portrait" :class="'is-' + story.state.actor">
-            {{ story.state.actor === 'iris' ? 'I' : 'N' }}
-          </span>
-          <span
-            v-if="hunch"
-            class="mc-hunch"
-            data-testid="monstrique-norb-hunch"
-          >
-            <Icon name="kind-icon:lightbulb" class="size-3" />
-            <span class="sr-only">Norb has a hunch in this room</span>
-          </span>
-          <span class="text-left">
-            <strong>{{
-              story.state.actor === 'iris' ? 'IRIS' : 'NORB'
-            }}</strong>
-            <small>SWAP <span aria-hidden="true">⇄</span></small>
-          </span>
-        </button>
-        <button
-          type="button"
-          class="mc-icon-button"
-          :aria-pressed="drawer === 'case'"
-          aria-label="Case notebook"
-          title="Case notebook"
-          @click="toggleDrawer('case')"
-        >
-          <Icon name="kind-icon:book-open" class="size-5" />
-          <span class="mc-count">{{ story.state.evidence.length }}</span>
-        </button>
-        <button
-          type="button"
-          class="mc-icon-button"
-          :aria-pressed="drawer === 'map'"
-          aria-label="Hotel floor map"
-          title="Hotel floor map"
-          @click="toggleDrawer('map')"
-        >
-          <Icon name="kind-icon:map" class="size-5" />
-        </button>
-      </div>
-
-      <div
-        class="mc-scene relative min-h-0 flex-1 overflow-hidden"
+        ref="sceneEl"
+        class="mc-scene relative min-h-0 flex-1 overflow-clip"
+        data-testid="monstrique-stage"
         :data-room="story.state.room"
         :aria-label="
           room.label +
-          '. Arrow keys cycle objects. W, A, S and D walk. Tap the floor to walk.'
+          '. Tap an object to look at it; its other options open beside it. Arrow keys move between objects and Enter looks. W, A, S and D walk. Tap the floor to walk.'
         "
         tabindex="0"
         @click="walkTo"
@@ -388,9 +319,12 @@
             class="mc-hotspot absolute"
             :class="{ 'is-selected': selected === hotspot.id }"
             :style="{ left: hotspot.x + '%', top: hotspot.y + '%' }"
-            :aria-pressed="selected === hotspot.id"
-            :aria-label="'Inspect ' + hotspot.label"
-            @click="selectHotspot(hotspot.id)"
+            :data-hotspot="hotspot.id"
+            aria-haspopup="dialog"
+            :aria-expanded="selected === hotspot.id"
+            :aria-label="'Look at ' + hotspot.label"
+            data-testid="monstrique-hotspot"
+            @click="tapHotspot(hotspot, $event)"
           >
             <span class="mc-hotspot-pip"
               ><Icon name="kind-icon:search" class="size-4"
@@ -398,29 +332,266 @@
             <span class="mc-hotspot-name">{{ hotspot.label }}</span>
           </button>
         </div>
-        <p class="mc-scene-stamp">
-          {{ room.district ?? (room.floor === 2 ? 'UPSTAIRS' : 'LAST CALL') }}
-        </p>
+
+        <div class="mc-hud" data-stage-ui data-testid="monstrique-hud">
+          <div class="mc-hud-place min-w-0 flex-1">
+            <p class="mc-eyebrow truncate">
+              {{
+                room.district ??
+                (room.floor === 2 ? 'SECOND FLOOR' : 'GROUND FLOOR')
+              }}
+            </p>
+            <h2 class="mc-location truncate">{{ room.label }}</h2>
+          </div>
+          <span
+            class="mc-score"
+            data-testid="monstrique-score"
+            :title="'Score: ' + score + ' of ' + scoreMax"
+          >
+            <small class="hidden @2xl:inline">SCORE</small>
+            <strong>{{ score }}</strong
+            ><span class="hidden @md:inline">/{{ scoreMax }}</span>
+            <em v-if="scoreGain" :key="scoreBump" class="mc-score-gain"
+              >+{{ scoreGain }}</em
+            >
+          </span>
+          <button
+            type="button"
+            class="mc-actor-chip"
+            :aria-label="
+              'Playing ' +
+              (story.state.actor === 'iris' ? 'Iris' : 'Norb') +
+              '. Swap investigator'
+            "
+            :title="hunch ? 'Norb has a hunch in this room' : undefined"
+            data-testid="monstrique-swap"
+            @click="story.switchActor()"
+          >
+            <span class="mc-portrait" :class="'is-' + story.state.actor">
+              <img
+                v-if="actorPortrait"
+                :src="actorPortrait.src"
+                :alt="actorPortrait.alt"
+                class="size-full object-cover"
+              />
+              <template v-else>{{
+                story.state.actor === 'iris' ? 'I' : 'N'
+              }}</template>
+            </span>
+            <span
+              v-if="hunch"
+              class="mc-hunch"
+              data-testid="monstrique-norb-hunch"
+            >
+              <Icon name="kind-icon:lightbulb" class="size-3" />
+              <span class="sr-only">Norb has a hunch in this room</span>
+            </span>
+            <span class="hidden text-left @lg:block">
+              <strong>{{
+                story.state.actor === 'iris' ? 'IRIS' : 'NORB'
+              }}</strong>
+              <small>SWAP <span aria-hidden="true">⇄</span></small>
+            </span>
+          </button>
+          <button
+            v-if="banterReady"
+            type="button"
+            class="mc-icon-button is-banter"
+            aria-label="Chat with Norb about this place"
+            title="Chat with Norb about this place"
+            data-testid="monstrique-banter"
+            @click="act({ verb: 'talk', target: 'banter', topic: 'banter' })"
+          >
+            <img
+              v-if="buttonArt('chat')"
+              :src="buttonArt('chat')!"
+              alt=""
+              class="mc-button-art"
+            />
+            <Icon v-else name="kind-icon:chat" class="size-5" />
+          </button>
+          <button
+            type="button"
+            class="mc-icon-button"
+            :aria-pressed="drawer === 'bag'"
+            aria-label="Inventory"
+            title="Inventory"
+            data-testid="monstrique-bag"
+            @click="toggleDrawer('bag')"
+          >
+            <img
+              v-if="buttonArt('bag')"
+              :src="buttonArt('bag')!"
+              alt=""
+              class="mc-button-art"
+            />
+            <Icon v-else name="kind-icon:bag" class="size-5" />
+            <span class="mc-count">{{ story.state.inventory.length }}</span>
+          </button>
+          <button
+            type="button"
+            class="mc-icon-button"
+            :aria-pressed="drawer === 'case'"
+            aria-label="Case notebook"
+            title="Case notebook"
+            data-testid="monstrique-notebook"
+            @click="toggleDrawer('case')"
+          >
+            <img
+              v-if="buttonArt('notebook')"
+              :src="buttonArt('notebook')!"
+              alt=""
+              class="mc-button-art"
+            />
+            <Icon v-else name="kind-icon:book-open" class="size-5" />
+            <span class="mc-count">{{ story.state.evidence.length }}</span>
+          </button>
+          <button
+            type="button"
+            class="mc-icon-button"
+            :aria-pressed="drawer === 'map'"
+            aria-label="Exits and hotel map"
+            title="Exits and hotel map"
+            data-testid="monstrique-map"
+            @click="toggleDrawer('map')"
+          >
+            <img
+              v-if="buttonArt('map')"
+              :src="buttonArt('map')!"
+              alt=""
+              class="mc-button-art"
+            />
+            <Icon v-else name="kind-icon:map" class="size-5" />
+          </button>
+          <button
+            type="button"
+            class="mc-icon-button mc-hud-title"
+            aria-label="Back to the title screen"
+            title="Title screen"
+            @click="emit('menu')"
+          >
+            <img
+              v-if="buttonArt('title')"
+              :src="buttonArt('title')!"
+              alt=""
+              class="mc-button-art"
+            />
+            <Icon v-else name="kind-icon:home" class="size-5" />
+          </button>
+          <div
+            v-if="held"
+            class="mc-held"
+            data-stage-ui
+            data-testid="monstrique-held"
+          >
+            <img
+              v-if="itemArt(held)"
+              :src="itemArt(held)!"
+              alt=""
+              class="mc-button-art"
+            />
+            <Icon v-else name="kind-icon:gift" class="size-5 shrink-0" />
+            <span class="min-w-0 flex-1 truncate">
+              Holding <strong>{{ ITEMS[held] ?? held }}</strong> · tap where to
+              use it
+            </span>
+            <button
+              type="button"
+              class="mc-held-drop"
+              aria-label="Put it away"
+              @click="held = null"
+            >
+              <Icon name="kind-icon:close" class="size-5" />
+            </button>
+          </div>
+        </div>
+
+        <MonstriqueStagePopover
+          v-if="activeHotspot && anchor"
+          :title="activeHotspot.label"
+          :options="stageOptions"
+          :anchor="anchor"
+          :focus-first="focusOptions"
+          @choose="chooseOption"
+          @close="closePopover"
+        >
+          <MonstriqueStageCaption
+            v-if="story.currentLine"
+            inline
+            :line="story.currentLine"
+            :speaker="speaker"
+            :mood="speakerMood"
+            :portrait="speakerPortrait"
+          />
+        </MonstriqueStagePopover>
+        <MonstriqueStageCaption
+          v-else-if="story.currentLine && !drawer"
+          class="mc-caption-dock"
+          :line="story.currentLine"
+          :speaker="speaker"
+          :mood="speakerMood"
+          :portrait="speakerPortrait"
+        />
 
         <aside
           v-if="drawer"
-          class="mc-drawer absolute inset-y-0 right-0 z-20 flex flex-col"
+          class="mc-drawer absolute bottom-0 right-0 z-40 flex flex-col"
+          data-stage-ui
         >
           <header class="mc-drawer-header flex items-center gap-2">
-            <strong>{{
-              drawer === 'case' ? 'CASE NOTEBOOK' : 'HOTEL MAP'
-            }}</strong>
+            <strong>{{ DRAWER_TITLES[drawer] }}</strong>
             <button
               type="button"
-              class="ml-auto rounded-md p-2"
+              class="mc-drawer-close ml-auto"
               aria-label="Close drawer"
               @click="drawer = null"
             >
-              <Icon name="kind-icon:close" />
+              <Icon name="kind-icon:close" class="size-5" />
             </button>
           </header>
           <div class="kr-scroll min-h-0 flex-1 overflow-y-auto p-3">
-            <template v-if="drawer === 'case'">
+            <template v-if="drawer === 'bag'">
+              <h3 class="mc-eyebrow">
+                {{
+                  held
+                    ? 'HOLDING ' +
+                      (ITEMS[held] ?? held) +
+                      ' · TAP ANOTHER ITEM TO COMBINE'
+                    : 'TAP AN ITEM TO HOLD IT, THEN TAP WHERE TO USE IT'
+                }}
+              </h3>
+              <div class="mc-bag-grid pt-3" data-testid="monstrique-inventory">
+                <button
+                  v-for="item in story.state.inventory"
+                  :key="item"
+                  type="button"
+                  class="mc-item"
+                  :class="{ 'is-held': held === item }"
+                  :aria-pressed="held === item"
+                  data-testid="monstrique-item"
+                  @click="pickInventory(item)"
+                >
+                  <img
+                    v-if="itemArt(item)"
+                    :src="itemArt(item)!"
+                    alt=""
+                    class="mc-item-art"
+                  />
+                  <Icon
+                    v-else
+                    :name="
+                      item === 'camera' ? 'kind-icon:camera' : 'kind-icon:gift'
+                    "
+                    class="size-6"
+                  />
+                  <span>{{ ITEMS[item] ?? item }}</span>
+                </button>
+                <p v-if="!story.state.inventory.length" class="opacity-70">
+                  Your pockets are empty.
+                </p>
+              </div>
+            </template>
+            <template v-else-if="drawer === 'case'">
               <template v-if="filing">
                 <h3 class="mc-eyebrow" data-testid="monstrique-filing">
                   TO FILE · {{ filing.done }}/{{ filing.facts.length }} · THE
@@ -587,184 +758,19 @@
                   </button>
                 </div>
               </template>
+              <button
+                type="button"
+                class="mc-exit mt-6 w-full"
+                data-testid="monstrique-drawer-title"
+                @click="emit('menu')"
+              >
+                <Icon name="kind-icon:home" class="size-4" />
+                Title screen
+              </button>
             </template>
           </div>
         </aside>
       </div>
-
-      <div
-        class="mc-dialogue flex min-h-0 shrink-0 items-start gap-3 px-3 py-3"
-        aria-live="polite"
-      >
-        <div
-          class="mc-dialogue-portrait"
-          :class="'is-' + (speaker ?? 'narrator')"
-          data-testid="monstrique-speaker-portrait"
-        >
-          <img
-            v-if="speakerPortrait"
-            :src="speakerPortrait.src"
-            :alt="speakerPortrait.alt"
-            class="size-full object-cover"
-            data-testid="monstrique-painted-portrait"
-          />
-          <MonstriqueCharacterSprite
-            v-else-if="speaker"
-            class="mc-bust size-full"
-            bust
-            :character="speaker"
-            :mood="speakerMood"
-          />
-          <Icon v-else name="kind-icon:book-open" class="size-6" />
-        </div>
-        <div class="min-w-0 flex-1">
-          <p class="mc-eyebrow">
-            {{ speaker ? CHARACTER_MODELS[speaker].name : 'Narrator' }}
-          </p>
-          <p class="mc-line">{{ story.currentLine }}</p>
-        </div>
-      </div>
-      <div
-        v-if="selected && activeHotspot"
-        class="mc-verbs shrink-0 px-3 py-2"
-        data-testid="monstrique-verb-tray"
-      >
-        <div class="flex flex-wrap items-center gap-2">
-          <strong class="mc-target mr-auto">{{ activeHotspot.label }}</strong>
-          <div
-            class="mc-chip-row mc-verb-row"
-            data-testid="monstrique-verb-row"
-            @focusin="revealChip"
-          >
-            <button
-              v-if="held"
-              type="button"
-              class="mc-verb is-held"
-              data-testid="monstrique-use-held"
-              @click="useHeld"
-            >
-              <Icon name="kind-icon:gift" class="size-4" />
-              Use {{ ITEMS[held] ?? held }}
-            </button>
-            <button
-              v-for="choice in romanceAnswers"
-              :key="choice.answer"
-              type="button"
-              class="mc-verb is-romance"
-              :data-answer="choice.answer"
-              data-testid="monstrique-romance-answer"
-              @click="
-                act({ verb: 'flirt', target: selected!, topic: choice.answer })
-              "
-            >
-              <Icon
-                :name="
-                  choice.answer === 'yes'
-                    ? 'kind-icon:heart'
-                    : 'kind-icon:users'
-                "
-                class="size-4"
-              />
-              {{ choice.label }}
-            </button>
-            <button
-              v-for="verb in activeHotspot.verbs.filter((v) => v !== 'ask')"
-              :key="verb"
-              type="button"
-              class="mc-verb"
-              :title="verb"
-              @click="act({ verb, target: selected! })"
-            >
-              <Icon :name="verbIcon(verb)" class="size-4" />
-              {{ verb }}
-            </button>
-            <button
-              v-if="friendship"
-              type="button"
-              class="mc-verb is-friend"
-              data-testid="monstrique-hang-out"
-              @click="act({ verb: 'talk', target: selected!, topic: 'friend' })"
-            >
-              <Icon name="kind-icon:users" class="size-4" />
-              Hang out
-            </button>
-          </div>
-        </div>
-        <div
-          v-if="activeChips.length"
-          class="mc-chip-row mc-topic-row flex flex-wrap gap-2 border-t border-white/10 pt-2"
-          data-testid="monstrique-topic-row"
-          @focusin="revealChip"
-        >
-          <button
-            v-for="chip in activeChips"
-            :key="chip.topic"
-            type="button"
-            class="mc-topic"
-            :class="'is-' + chip.status"
-            :disabled="chip.status === 'spent'"
-            :data-status="chip.status"
-            data-testid="monstrique-topic"
-            @click="act({ verb: 'ask', target: selected!, topic: chip.topic })"
-          >
-            <Icon name="kind-icon:book-open" class="size-3" />
-            {{ TOPICS[chip.topic] ?? chip.topic }}
-            <small v-if="chip.status !== 'new'" class="mc-chip-tag">{{
-              chip.status === 'spent' ? 'spent' : otherActor + ' asked'
-            }}</small>
-          </button>
-        </div>
-      </div>
-
-      <footer
-        class="mc-footer flex min-h-0 shrink-0 items-center gap-2 px-3 py-2"
-      >
-        <button type="button" class="mc-verb" @click="toggleDrawer('map')">
-          <Icon name="kind-icon:map" class="size-4" /> Exits
-        </button>
-        <button
-          v-if="banterReady"
-          type="button"
-          class="mc-verb"
-          title="Chat with Norb about this place"
-          data-testid="monstrique-banter"
-          @click="act({ verb: 'talk', target: 'banter', topic: 'banter' })"
-        >
-          <Icon name="kind-icon:book-open" class="size-4" />
-          <span class="hidden @md:inline">Chat</span>
-        </button>
-        <div
-          class="mc-inventory flex min-w-0 flex-1 items-center gap-2 overflow-x-auto"
-        >
-          <span class="mc-eyebrow shrink-0">INVENTORY</span>
-          <button
-            v-for="item in story.state.inventory"
-            :key="item"
-            type="button"
-            class="mc-item"
-            :class="{ 'is-held': held === item }"
-            :aria-pressed="held === item"
-            :title="
-              'Hold ' +
-              (ITEMS[item] ?? item) +
-              ', then pick a hotspot or another inventory item to combine'
-            "
-            @click="pickInventory(item)"
-          >
-            <Icon
-              :name="
-                item === 'camera' ? 'kind-icon:camera' : 'kind-icon:book-open'
-              "
-              class="size-4"
-            />
-            {{ ITEMS[item] ?? item }}
-          </button>
-        </div>
-        <button type="button" class="mc-verb" @click="emit('menu')">
-          <Icon name="kind-icon:home" class="size-4" />
-          <span class="hidden @md:inline">Title</span>
-        </button>
-      </footer>
       <div
         v-if="story.activeCutscene"
         class="mc-cutscene-layer absolute inset-0 z-40"
@@ -884,10 +890,8 @@ import {
   topicExhausted,
   type CaseAction,
   type RoomId,
-  type Verb,
 } from '~/utils/monstressConvention/prologue'
 import {
-  CHARACTER_MODELS,
   modelForHotspot,
   speakerOf,
   type MonstriqueCharacterId,
@@ -920,7 +924,13 @@ import {
   figureFor,
   martaInvisible,
   portraitFor,
+  uiIconArt,
 } from '~/utils/monstrique/stageArt'
+import {
+  hotspotOptions,
+  tapAction,
+  type StageOption,
+} from '~/utils/monstrique/stageActions'
 import {
   interactionBeat,
   stageHotspots,
@@ -1054,11 +1064,76 @@ const endingPlate = computed(() => {
   const art = reachedEnding.value?.art
   return art?.src ? { src: art.src, alt: art.alt ?? '' } : null
 })
-const drawer = ref<'case' | 'map' | null>(null)
+type Drawer = 'case' | 'map' | 'bag'
+const DRAWER_TITLES: Record<Drawer, string> = {
+  case: 'CASE NOTEBOOK',
+  map: 'EXITS AND HOTEL MAP',
+  bag: 'INVENTORY',
+}
+const drawer = ref<Drawer | null>(null)
 const selected = ref<string | null>(null)
 const held = ref<string | null>(null)
 const iris = ref<StagePoint>(entryPoint(story.value.state.room))
 const worldEl = ref<HTMLElement | null>(null)
+const sceneEl = ref<HTMLElement | null>(null)
+const focusOptions = ref(false)
+const anchor = ref<{
+  x: number
+  y: number
+  width: number
+  height: number
+} | null>(null)
+let anchorFrame = 0
+let anchorStill = 0
+
+function hotspotButton(id: string): HTMLElement | null {
+  return (
+    sceneEl.value?.querySelector<HTMLElement>(
+      '[data-hotspot="' + CSS.escape(id) + '"]',
+    ) ?? null
+  )
+}
+
+function measureAnchor(): void {
+  anchorFrame = 0
+  const scene = sceneEl.value
+  const pip = selected.value
+    ? hotspotButton(selected.value)?.querySelector('.mc-hotspot-pip')
+    : null
+  if (!scene || !pip) {
+    anchor.value = null
+    return
+  }
+  const stage = scene.getBoundingClientRect()
+  const spot = pip.getBoundingClientRect()
+  const next = {
+    x: spot.left + spot.width / 2 - stage.left,
+    y: spot.top + spot.height / 2 - stage.top,
+    width: stage.width,
+    height: stage.height,
+  }
+  const before = anchor.value
+  const moved =
+    !before ||
+    Math.abs(before.x - next.x) > 0.5 ||
+    Math.abs(before.y - next.y) > 0.5 ||
+    before.width !== next.width ||
+    before.height !== next.height
+  if (moved) anchor.value = next
+  anchorStill = moved ? 0 : anchorStill + 1
+  if (anchorStill < 45) anchorFrame = requestAnimationFrame(measureAnchor)
+}
+
+function trackAnchor(): void {
+  anchorStill = 0
+  if (!anchorFrame && selected.value)
+    anchorFrame = requestAnimationFrame(measureAnchor)
+}
+
+function stopAnchor(): void {
+  if (anchorFrame) cancelAnimationFrame(anchorFrame)
+  anchorFrame = 0
+}
 const walkMs = ref(0)
 const walkSpeed = ref(0)
 const walking = ref(false)
@@ -1124,6 +1199,29 @@ const norbMade = computed(
   () => deductions.value.filter((id) => NORB_IDS.has(id)).length,
 )
 const hunch = computed(() => norbHunch(story.value.state))
+const actorPortrait = computed(() =>
+  portraitFor(story.value.state.actor === 'iris' ? 'iris' : 'norb'),
+)
+const stageOptions = computed<StageOption[]>(() =>
+  activeHotspot.value
+    ? hotspotOptions({
+        hotspot: activeHotspot.value,
+        held: held.value,
+        heldLabel: held.value ? (ITEMS[held.value] ?? held.value) : '',
+        romance: romanceAnswers.value,
+        friendship: !!friendship.value,
+        chips: activeChips.value,
+        topicLabel: (topic) => TOPICS[topic] ?? topic,
+        otherActor: otherActor.value,
+      })
+    : [],
+)
+function buttonArt(name: string): string | null {
+  return uiIconArt('button:' + name)?.src ?? null
+}
+function itemArt(item: string): string | null {
+  return uiIconArt('item:' + item)?.src ?? null
+}
 const pinned = ref<string | null>(null)
 watch(
   () => drawer.value,
@@ -1454,6 +1552,19 @@ watch(
 watch(activeHotspot, (hotspot) => {
   if (hotspot) walkToPoint(approachPoint(story.value.state.room, hotspot))
 })
+watch(selected, (id) => {
+  if (id) trackAnchor()
+  else {
+    stopAnchor()
+    anchor.value = null
+    focusOptions.value = false
+  }
+})
+watch(iris, trackAnchor)
+watch(
+  () => story.value.state.room,
+  () => (selected.value = null),
+)
 
 onMounted(() => {
   reducedMotion =
@@ -1467,7 +1578,10 @@ onBeforeUnmount(() => {
   stopWalking()
   stopTalking()
   clearObjectTimer()
+  stopAnchor()
 })
+onMounted(() => window.addEventListener('resize', trackAnchor))
+onBeforeUnmount(() => window.removeEventListener('resize', trackAnchor))
 
 const sound = useMonstriqueSoundStore()
 watch(
@@ -1520,13 +1634,36 @@ function continueChapter(): void {
   iris.value = entryPoint(story.value.state.room)
 }
 
-function selectHotspot(id: string): void {
-  selected.value = selected.value === id ? null : id
+function tapHotspot(
+  hotspot: (typeof room.value.hotspots)[number],
+  event: MouseEvent,
+): void {
+  focusOptions.value = event.detail === 0
+  selected.value = hotspot.id
+  trackAnchor()
+  const look = tapAction(hotspot, held.value)
+  if (look) act(look)
+}
+
+function chooseOption(option: StageOption): void {
+  act(option.action)
+  if (
+    option.kind === 'held' &&
+    held.value &&
+    !story.value.state.inventory.includes(held.value)
+  )
+    held.value = null
+}
+
+function closePopover(): void {
+  const id = selected.value
+  selected.value = null
+  if (id) hotspotButton(id)?.focus({ preventScroll: true })
 }
 
 function walkTo(event: MouseEvent): void {
   const target = event.target as Element | null
-  if (target?.closest('button, aside')) return
+  if (target?.closest('button, aside, [data-stage-ui]')) return
   const stage = worldEl.value ?? (event.currentTarget as HTMLElement)
   const bounds = stage.getBoundingClientRect()
   if (bounds.width === 0 || bounds.height === 0) return
@@ -1563,30 +1700,33 @@ function stepByKey(event: KeyboardEvent): void {
 function selectAdjacent(direction: -1 | 1): void {
   if (drawer.value || room.value.hotspots.length === 0) return
   const spots = room.value.hotspots
-  const current = spots.findIndex((spot) => spot.id === selected.value)
+  const focused = (document.activeElement as HTMLElement | null)?.dataset
+    .hotspot
+  const current = spots.findIndex(
+    (spot) => spot.id === (focused ?? selected.value),
+  )
   const start = current < 0 ? (direction === 1 ? -1 : 0) : current
-  selected.value = spots[(start + direction + spots.length) % spots.length]!.id
+  const next = spots[(start + direction + spots.length) % spots.length]!
+  selected.value = null
+  hotspotButton(next.id)?.focus({ preventScroll: true })
+  walkToPoint(approachPoint(story.value.state.room, next))
 }
 
 function pickInventory(item: string): void {
   if (held.value && held.value !== item) {
     act({ verb: 'combine', item: held.value, target: item })
     held.value = null
+    drawer.value = null
     return
   }
   held.value = held.value === item ? null : item
+  if (held.value) drawer.value = null
 }
 
 function closeOverlay(): void {
   if (drawer.value) drawer.value = null
   else if (held.value) held.value = null
   else selected.value = null
-}
-
-function useHeld(): void {
-  if (!held.value || !selected.value) return
-  act({ verb: 'use', target: selected.value, item: held.value })
-  if (!story.value.state.inventory.includes(held.value)) held.value = null
 }
 
 function go(destination: RoomId): void {
@@ -1601,29 +1741,9 @@ function shortcutTo(destination: RoomId): void {
   drawer.value = null
 }
 
-function toggleDrawer(value: 'case' | 'map'): void {
+function toggleDrawer(value: Drawer): void {
   drawer.value = drawer.value === value ? null : value
   selected.value = null
-}
-
-function revealChip(event: FocusEvent): void {
-  const chip = event.target
-  if (chip instanceof HTMLElement)
-    chip.scrollIntoView({ block: 'nearest', inline: 'nearest' })
-}
-
-function verbIcon(verb: Verb): string {
-  const icons: Record<Verb, string> = {
-    walk: 'kind-icon:map',
-    look: 'kind-icon:eye',
-    talk: 'kind-icon:book-open',
-    take: 'kind-icon:hand',
-    use: 'kind-icon:hand',
-    photograph: 'kind-icon:camera',
-    ask: 'kind-icon:book-open',
-    flirt: 'kind-icon:heart',
-  }
-  return icons[verb]
 }
 </script>
 
@@ -1727,9 +1847,10 @@ function verbIcon(verb: Verb): string {
   display: flex;
   align-items: baseline;
   gap: 0.25rem;
-  padding: 0.3rem 0.6rem;
-  border-radius: 0.65rem;
-  background: #1b1526;
+  min-height: 2.75rem;
+  padding: 0.6rem 0.6rem 0;
+  border-radius: 0.75rem;
+  background: #1b1526e6;
   border: 1px solid #7d5366;
   font-variant-numeric: tabular-nums;
 }
@@ -1756,9 +1877,6 @@ function verbIcon(verb: Verb): string {
   color: #ffd84d;
   animation: mc-gain 1.4s ease-out forwards;
 }
-.mc-bust {
-  background: radial-gradient(circle at 50% 40%, #ffffff22, transparent 70%);
-}
 @keyframes mc-gain {
   to {
     translate: 0 -0.9rem;
@@ -1780,9 +1898,7 @@ function verbIcon(verb: Verb): string {
   }
 }
 .mc-eyebrow,
-.mc-caption,
-.mc-target,
-.mc-scene-stamp {
+.mc-caption {
   font-size: 0.64rem;
   font-weight: 850;
   letter-spacing: 0.18em;
@@ -1907,9 +2023,7 @@ function verbIcon(verb: Verb): string {
   opacity: 0.6;
   pointer-events: none;
 }
-.mc-title-footer,
-.mc-action-bar,
-.mc-footer {
+.mc-title-footer {
   background: #191523;
   border-top: 1px solid #7d5366;
 }
@@ -1937,10 +2051,13 @@ function verbIcon(verb: Verb): string {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  border: 1px solid #915b73;
-  padding: 0.25rem 0.5rem;
+  min-height: 2.75rem;
+  border: 1px solid #a07890;
+  padding: 0.2rem 0.5rem 0.2rem 0.25rem;
   border-radius: 0.8rem;
-  background: #31283b;
+  background: #2a2338e6;
+  box-shadow: 0 0.4rem 1rem #0007;
+  touch-action: manipulation;
 }
 .mc-actor-chip strong,
 .mc-actor-chip small {
@@ -1951,8 +2068,7 @@ function verbIcon(verb: Verb): string {
 .mc-actor-chip small {
   opacity: 0.65;
 }
-.mc-portrait,
-.mc-dialogue-portrait {
+.mc-portrait {
   display: grid;
   place-items: center;
   background: linear-gradient(120deg, #7e3256, #d895a7);
@@ -1961,13 +2077,11 @@ function verbIcon(verb: Verb): string {
     800 1.4rem Georgia,
     serif;
   border-radius: 0.65rem;
-}
-.mc-portrait {
   width: 2.25rem;
   height: 2.25rem;
+  overflow: hidden;
 }
-.mc-portrait.is-iris,
-.mc-dialogue-portrait.is-iris {
+.mc-portrait.is-iris {
   background: linear-gradient(120deg, #326870, #b5d2c5);
   color: #173744;
 }
@@ -1975,11 +2089,97 @@ function verbIcon(verb: Verb): string {
   position: relative;
   display: grid;
   place-items: center;
-  min-width: 2.6rem;
-  height: 2.6rem;
-  border-radius: 0.65rem;
-  background: #322b43;
-  border: 1px solid #7d5366;
+  min-width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.75rem;
+  background: #2a2338e6;
+  border: 1px solid #a07890;
+  box-shadow: 0 0.4rem 1rem #0007;
+  touch-action: manipulation;
+}
+.mc-icon-button[aria-pressed='true'] {
+  background: #a83e71;
+  border-color: #ffd0b2;
+}
+.mc-icon-button.is-banter {
+  background: #6b4d1f;
+  border-color: #f2c14e;
+}
+.mc-button-art {
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 0.4rem;
+  object-fit: cover;
+}
+.mc-hud {
+  position: absolute;
+  z-index: 25;
+  inset: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem;
+  background: linear-gradient(180deg, #0b0812d9, #0b081280 70%, transparent);
+  pointer-events: none;
+}
+.mc-hud > * {
+  pointer-events: auto;
+}
+.mc-hud > .mc-hud-place {
+  pointer-events: none;
+  text-shadow: 0 2px 8px #000;
+}
+.mc-held {
+  order: 3;
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: max-content;
+  max-width: calc(100% - 1rem);
+  padding: 0.2rem 0.2rem 0.2rem 0.75rem;
+  border-radius: 999px;
+  background: #a83e71f2;
+  border: 2px solid #ffd0b2;
+  box-shadow: 0 0.5rem 1.2rem #0008;
+  font-size: 0.85rem;
+}
+.mc-held-drop,
+.mc-drawer-close {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex-shrink: 0;
+  border-radius: 999px;
+}
+.mc-caption-dock {
+  position: absolute;
+  z-index: 20;
+  left: 0.5rem;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  max-width: 52rem;
+  margin-inline: auto;
+}
+.mc-bag-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: 0.5rem;
+}
+.mc-bag-grid .mc-item {
+  flex-direction: column;
+  justify-content: center;
+  min-height: 5.5rem;
+  text-align: center;
+  white-space: normal;
+}
+.mc-item-art {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 0.5rem;
+  object-fit: cover;
 }
 .mc-count {
   position: absolute;
@@ -1991,6 +2191,7 @@ function verbIcon(verb: Verb): string {
   background: #ad4878;
 }
 .mc-scene {
+  --hud-h: 3.75rem;
   container-type: size;
   background: #20253a;
 }
@@ -2006,27 +2207,22 @@ function verbIcon(verb: Verb): string {
     #080917a6 100%
   );
 }
-.mc-scene-stamp {
-  position: absolute;
-  left: 1rem;
-  top: 0.8rem;
-  opacity: 0.55;
-  text-shadow: 0 2px 10px black;
-}
 .mc-hotspot {
   z-index: 4;
+  border-radius: 999px;
   transform: translate(-50%, -50%);
   display: flex;
   align-items: center;
   gap: 0.3rem;
   flex-direction: column;
-  min-width: 2.65rem;
+  min-width: 2.75rem;
+  touch-action: manipulation;
 }
 .mc-hotspot-pip {
   display: grid;
   place-items: center;
-  width: 2.65rem;
-  height: 2.65rem;
+  width: 2.75rem;
+  height: 2.75rem;
   border-radius: 999px;
   border: 2px solid #ffdbbe;
   background: #391d40db;
@@ -2044,84 +2240,34 @@ function verbIcon(verb: Verb): string {
   background: #ac3d78;
   outline: 3px solid #fff6;
 }
-.mc-dialogue {
-  background: #251b32;
-  border-top: 2px solid #93627a;
-  min-height: 4.3rem;
-  max-height: 6rem;
-  overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-.mc-dialogue-portrait {
-  width: 3.5rem;
-  height: 3.5rem;
-  overflow: hidden;
-  flex-shrink: 0;
-  border: 2px solid #e0b7ad;
-}
-.mc-line {
-  font-family: Georgia, serif;
-  font-size: clamp(0.82rem, 1.4vw, 1.15rem);
-  line-height: 1.35;
-}
-.mc-verbs {
-  background: #231c2f;
-  border-top: 1px solid #5e4159;
-}
-.mc-verb,
-.mc-topic,
 .mc-exit,
 .mc-item {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  white-space: nowrap;
-  font-size: 0.75rem;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  font-size: 0.85rem;
+  font-weight: 600;
   border: 1px solid #806078;
-  padding: 0.44rem 0.6rem;
-  border-radius: 0.65rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.75rem;
   background: #392b49;
   text-transform: capitalize;
+  touch-action: manipulation;
 }
-.mc-verb:hover,
-.mc-topic:hover,
-.mc-exit:hover {
-  background: #8a3f6d;
-}
-.mc-verb-row {
-  display: contents;
-}
-.mc-topic {
-  background: #3c4252;
-}
-.mc-inventory {
-  scrollbar-width: thin;
+@media (hover: hover) {
+  .mc-exit:hover,
+  .mc-item:hover,
+  .mc-icon-button:hover {
+    background: #8a3f6d;
+  }
 }
 .mc-item {
   background: #45364d;
 }
-.mc-item.is-held,
-.mc-verb.is-held {
+.mc-item.is-held {
   background: #a83e71;
   border-color: #ffd0b2;
-}
-.mc-verb.is-friend {
-  background: #2f4a45;
-}
-.mc-verb.is-romance {
-  background: #5a2f4c;
-}
-.mc-topic.is-echo {
-  border-style: dashed;
-}
-.mc-topic.is-spent {
-  opacity: 0.5;
-  cursor: default;
-  text-decoration: line-through;
-}
-.mc-topic.is-spent:hover {
-  background: #3c4252;
 }
 .mc-chip-tag {
   font-size: 0.6rem;
@@ -2159,8 +2305,10 @@ function verbIcon(verb: Verb): string {
   background: #3a304a;
   text-align: left;
 }
-.mc-clue:hover {
-  background: #4a3c5d;
+@media (hover: hover) {
+  .mc-clue:hover {
+    background: #4a3c5d;
+  }
 }
 .mc-clue.is-pinned {
   background: #a83e71;
@@ -2191,7 +2339,9 @@ function verbIcon(verb: Verb): string {
   color: #ff8fba;
 }
 .mc-drawer {
-  width: min(84%, 23rem);
+  top: var(--hud-h);
+  width: min(92%, 24rem);
+  border-top-left-radius: 1rem;
   background: #211c2d;
   border-left: 2px solid #ad7990;
   box-shadow: -1rem 0 2rem #0008;
@@ -2254,8 +2404,10 @@ function verbIcon(verb: Verb): string {
 }
 
 .mc-action-primary:focus-visible,
-.mc-verb:focus-visible,
-.mc-topic:focus-visible,
+.mc-item:focus-visible,
+.mc-actor-chip:focus-visible,
+.mc-drawer-close:focus-visible,
+.mc-held-drop:focus-visible,
 .mc-hotspot:focus-visible,
 .mc-icon-button:focus-visible,
 .mc-exit:focus-visible {
@@ -2264,6 +2416,28 @@ function verbIcon(verb: Verb): string {
 }
 @container (max-width: 36rem) {
   .mc-hotspot-name {
+    display: none;
+  }
+  .mc-scene {
+    --hud-h: 5.1rem;
+  }
+  .mc-hud {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.3rem;
+    padding: 0.4rem;
+  }
+  .mc-hud > .mc-hud-place {
+    order: 2;
+    flex-basis: 100%;
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+  .mc-hud .mc-location {
+    font-size: 0.95rem;
+  }
+  .mc-hud-title {
     display: none;
   }
   .mc-marquee {
@@ -2278,36 +2452,6 @@ function verbIcon(verb: Verb): string {
   }
   .mc-caption {
     display: none;
-  }
-  .mc-target {
-    flex-basis: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .mc-chip-row {
-    display: flex;
-    flex-basis: 100%;
-    flex-wrap: nowrap;
-    gap: 0.5rem;
-    min-width: 0;
-    margin: -0.3rem;
-    padding: 0.3rem;
-    overflow-x: auto;
-    overflow-y: hidden;
-    overscroll-behavior-x: contain;
-    scroll-padding-inline: 0.3rem;
-    scrollbar-width: thin;
-  }
-  .mc-topic-row {
-    margin-top: 0.2rem;
-    padding-top: 0.5rem;
-  }
-  .mc-chip-row > * {
-    flex-shrink: 0;
-  }
-  .mc-actor-chip strong {
-    font-size: 0.6rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {

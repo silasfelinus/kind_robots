@@ -846,18 +846,20 @@ for (const room of Object.keys(HOTEL_ROOMS) as RoomId[]) {
 
 // --- 9. The stage shows the notebook ---------------------------------------
 
-const scene = readFileSync(
-  new URL(
-    '../../components/monstress-convention/monstress-convention-scene.vue',
-    import.meta.url,
-  ),
-  'utf8',
-)
+const scene = [
+  'components/monstress-convention/monstress-convention-scene.vue',
+  'components/monstrique/monstrique-stage-popover.vue',
+  'utils/monstrique/stageActions.ts',
+]
+  .map((path) =>
+    readFileSync(new URL('../../' + path, import.meta.url), 'utf8'),
+  )
+  .join('\n')
 for (const hook of [
   'data-testid="monstrique-clue"',
   'data-testid="monstrique-deductions"',
   'data-testid="monstrique-norb-hunch"',
-  'data-testid="monstrique-topic"',
+  "testid: 'monstrique-topic'",
   "verb: 'compare'",
   'topicChips(',
   'topicExhausted(',

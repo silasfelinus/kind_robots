@@ -119,7 +119,7 @@ export const MYTHIC_EVOLUTIONS: Record<string, CardEvolution> = {
   // a token; devolve it before the third play.
   'm1-ironjaw-sewer-leviathan': {
     levelOneText: 'A sewer-sized lizard whose overkill floods the boss.',
-    2: stage('Drags the Line', [on('kill', armor(1, 'self'), heal(3, 'self'))]),
+    2: stage('Drags the Line', [on('kill', armor(1, 'self'), heal(2, 'self'))]),
     3: stage('Swallows the Alley', [
       on('enter', banish('across')),
       on('kill', life(2, 'self')),
@@ -128,7 +128,6 @@ export const MYTHIC_EVOLUTIONS: Record<string, CardEvolution> = {
   // Answer: devolve the foe across, then the lane, then the whole street.
   'm1-ironjaw-containment-warden': {
     levelOneText: 'A warden who knocks the rival across down a level.',
-    stats: { 1: { hp: 2 }, 2: { hp: 1 }, 3: { hp: 1 } },
     1: stage('Cattle Prod', [on('enter', devolve('across'))]),
     2: stage('Pen the Lane', [on('enter', devolve('laneFoes'))]),
     3: stage('Total Lockdown', [
@@ -206,8 +205,8 @@ export const MYTHIC_EVOLUTIONS: Record<string, CardEvolution> = {
   // Counterplay: kill him before the third play; he is a soft 2-play body.
   'm1-exchange-futures-broker': {
     levelOneText: 'A broker who sells you a card on arrival.',
-    1: stage('Insider Tip', [on('enter', draw(1), mend(3))]),
-    2: stage('Long Position', [on('turnStart', draw(1), boss(1))]),
+    1: stage('Insider Tip', [on('enter', draw(1), damage(2, 'strongestFoe'))]),
+    2: stage('Long Position', [on('turnStart', draw(1), boss(2))]),
     3: stage('Hostile Takeover', [
       on('enter', handSize(-1, 'rival')),
       on('turnStart', draw(1), boss(2)),
@@ -231,7 +230,7 @@ export const MYTHIC_EVOLUTIONS: Record<string, CardEvolution> = {
   // banish one.
   'm1-exchange-foreclosure': {
     levelOneText: 'Repossess a badly wounded rival.',
-    1: stage('Late Notice', [on('enter', execute(5), heal(3, 'woundedAlly'))]),
+    1: stage('Late Notice', [on('enter', execute(6), heal(3, 'woundedAlly'))]),
     2: stage('Final Notice', [on('enter', execute(7), heal(4, 'woundedAlly'))]),
     3: stage('Repossessed', [
       on('enter', banish('target'), heal(4, 'woundedAlly')),
@@ -249,7 +248,7 @@ export const MYTHIC_EVOLUTIONS: Record<string, CardEvolution> = {
   // Counterplay: spread value so "strongest" is not your best card.
   'm1-merc-neutral-exorcist': {
     levelOneText: 'An exorcist whose bell silences the strongest rival.',
-    stats: { 1: { hp: -1 }, 2: { hp: -1 }, 3: { hp: -1 } },
+    stats: { 1: { hp: -2 }, 2: { hp: -2 }, 3: { hp: -2 } },
     1: stage('First Bell', [on('enter', stun('strongestFoe'))]),
     2: stage('Second Bell', [on('enter', devolve('strongestFoe'))]),
     3: stage('Clean Slate', [on('enter', banish('strongestFoe'))]),

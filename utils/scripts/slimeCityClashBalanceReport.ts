@@ -44,20 +44,21 @@ export type SweepDecks = (team: TeamId) => string[]
 
 /**
  * A crew's default Clash deck with its mythic wave swapped in (t-080): both
- * crew mythics and its rare answer each replace the last plain card of the
- * same kind, and one mercenary mythic replaces the crew's mercenary guest.
- * Signatures and the fighters earlier sweeps tuned in (CLASH_FIGHTERS_FIRST)
- * stay, so the deck keeps its shape and its calibrated core.
+ * crew mythics, its rare answer and one mercenary mythic each replace the
+ * last plain card of the same kind. Signatures, the crew's mercenary guest
+ * and the fighters earlier sweeps tuned in (CLASH_FIGHTERS_FIRST) stay, so
+ * the deck keeps its shape and its calibrated core.
  */
 export function mythicClashDeck(team: TeamId): string[] {
   const deck = clashDeck(team)
   const crew = MYTHIC_CARDS.filter((card) => card.team === team)
   const mercs = MYTHIC_CARDS.filter((card) => card.team === 'mercenary')
   const merc = mercs[TEAMS.findIndex((t) => t.id === team) % mercs.length]!
-  const tuned = new Set(CLASH_FIGHTERS_FIRST[team]?.in ?? [])
-  const guest = deck.indexOf(CLASH_GUESTS[team])
+  const tuned = new Set([
+    ...(CLASH_FIGHTERS_FIRST[team]?.in ?? []),
+    CLASH_GUESTS[team],
+  ])
   const additions = [...crew, merc].map((card) => card.id)
-  if (guest >= 0) deck[guest] = merc.id
   for (const id of additions) {
     if (deck.includes(id)) continue
     const kind = cardById(id).kind

@@ -33,6 +33,7 @@ import {
   type Side,
   type TeamId,
 } from '../slimeCity/prototypes'
+import { MYTHIC_WAVE_IDS } from '../slimeCity/mythicCards'
 
 const CREWS: TeamId[] = [
   'catgirls',
@@ -44,17 +45,27 @@ const CREWS: TeamId[] = [
 ]
 
 // --- Ratio: at least 60% fighters per crew, at most 4 gear and 4 traps.
+// The t-080 mythic wave sits on top of each crew's core 40 and is held to
+// the same fighters-first rule as a whole, with no gear or traps.
 for (const crew of CREWS) {
-  const cards = CARDS.filter((card) => card.team === crew)
-  const count = (kind: string) => cards.filter((c) => c.kind === kind).length
-  assert.equal(cards.length, 40, crew + ' still holds 40 cards')
+  const crewCards = CARDS.filter((card) => card.team === crew)
+  const cards = crewCards.filter((card) => !MYTHIC_WAVE_IDS.has(card.id))
+  const count = (kind: string) =>
+    crewCards.filter((c) => c.kind === kind).length
+  assert.equal(cards.length, 40, crew + ' still holds 40 core cards')
   assert.ok(
-    count('creature') / cards.length >= 0.6,
+    cards.filter((c) => c.kind === 'creature').length / cards.length >= 0.6,
     crew + ' fields at least 60% fighters (' + count('creature') + ')',
   )
   assert.ok(count('equipment') <= 4, crew + ' keeps at most 4 gear')
   assert.ok(count('trap') <= 4, crew + ' keeps at most 4 traps')
 }
+const wave = CARDS.filter((card) => MYTHIC_WAVE_IDS.has(card.id))
+assert.ok(
+  wave.filter((c) => c.kind === 'creature').length / wave.length >= 0.6,
+  'the mythic wave is fighters first',
+)
+assert.ok(wave.every((c) => c.kind !== 'equipment' && c.kind !== 'trap'))
 const mercs = CARDS.filter((card) => card.team === 'mercenary')
 assert.ok(mercs.filter((c) => c.kind === 'equipment').length <= 4)
 assert.ok(mercs.filter((c) => c.kind === 'trap').length <= 4)

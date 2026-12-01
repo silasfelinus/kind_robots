@@ -54,6 +54,12 @@ import {
 } from '../everyVillainTactics/saves'
 import { incomingSpawns } from '../everyVillainTactics/stageRules'
 import {
+  finishScene,
+  latchScenes,
+  pendingScriptScene,
+  walkScene,
+} from '../everyVillainTactics/sceneGraph'
+import {
   ACCIDENT_LAIR_PRESETS,
   STAGE_PRESETS,
   clonePreset,
@@ -884,6 +890,7 @@ assert.match(page, /data-testid="tactics-accident-art-gallery"/)
 function earnedCrewMatrix(
   stages: typeof ACCIDENT_LAIR_PRESETS,
   family: string,
+  playCinematics = false,
 ) {
   const matrix: string[] = []
   for (const raw of stages) {
@@ -902,7 +909,9 @@ function earnedCrewMatrix(
         const battle = trainingState(seed, stage, { lead })
         const goal = battle.rules?.victory
         assert.ok(
-          goal?.kind === 'hold-zone' || goal?.kind === 'rescue',
+          goal?.kind === 'hold-zone' ||
+            goal?.kind === 'rescue' ||
+            goal?.kind === 'survive',
           stage.id,
         )
         const onZone = (point: { x: number; y: number }) =>
@@ -913,6 +922,7 @@ function earnedCrewMatrix(
             (civilian) => civilian.status === 'waiting',
           )
         const distance = (point: { x: number; y: number }) => {
+          if (goal.kind === 'survive') return 0
           if (goal.kind === 'hold-zone')
             return Math.min(
               99,
@@ -934,11 +944,40 @@ function earnedCrewMatrix(
             ),
           )
         }
+        const choice = seed === 31 || seed === 127 ? 0 : 1
+        const drainScenes = () => {
+          if (!playCinematics) return
+          const script = stage.script!
+          assert.ok(script, stage.id)
+          for (let guard = 0; guard <= script.scenes.length; guard++) {
+            latchScenes(battle, script, stage)
+            const scene = pendingScriptScene(battle, script)
+            if (!scene) return
+            const path: number[] = []
+            let walk = walkScene(scene, path, { state: battle, perspective })
+            while (walk && !walk.done && path.length < 12) {
+              const node = walk.nodes.at(-1)
+              assert.ok(node?.choices?.length, scene.id)
+              path.push(node.choices.length > 1 ? choice : 0)
+              walk = walkScene(scene, path, { state: battle, perspective })
+            }
+            assert.ok(walk?.done, scene.id)
+            if (scene.id === stage.id + '-victory') {
+              const flag = stage.id.slice(5) + '-evidence'
+              const evidence = battle.flags?.includes(flag) ?? false
+              assert.equal(walk.nodes.at(-1)?.id, evidence ? 'proof' : 'safety')
+            }
+            assert.ok(finishScene(battle, scene, path, perspective), scene.id)
+            assert.equal(finishScene(battle, scene, path, perspective), false)
+          }
+          assert.fail(stage.id + ' scene queue did not drain')
+        }
         for (
           let round = 0;
           round < (stage.turnLimit ?? 12) + 2 && battle.phase === 'active';
           round++
         ) {
+          drainScenes()
           for (const unit of living(battle, 'squad')) {
             battle.selected = unit.id
             for (
@@ -999,7 +1038,7 @@ function earnedCrewMatrix(
                 fireSelected(battle, shot.target)
               )
                 continue
-              if (!unit.moved && !onZone(unit)) {
+              if (!unit.moved && !onZone(unit) && goal.kind !== 'survive') {
                 const score = (cell: {
                   x: number
                   y: number
@@ -1045,6 +1084,7 @@ function earnedCrewMatrix(
             }
           }
           endTurn(battle)
+          drainScenes()
           const saved = createSave({
             slot: 'auto',
             perspective,
@@ -1080,7 +1120,9 @@ function earnedCrewMatrix(
             ? (battle.civilians ?? []).filter(
                 (civilian) => civilian.status === 'rescued',
               ).length
-            : (battle.field?.held ?? 0)
+            : goal.kind === 'survive'
+              ? battle.turn
+              : (battle.field?.held ?? 0)
         bestHeld = Math.max(bestHeld, held)
         if (battle.phase === 'victory') {
           assert.ok(
@@ -1088,6 +1130,16 @@ function earnedCrewMatrix(
             stage.id + ' earned objective',
           )
           wins++
+          if (playCinematics) {
+            assert.ok(battle.fired?.includes('seen:scene:' + stage.id + '-opening'))
+            assert.ok(battle.fired?.includes('seen:scene:' + stage.id + '-victory'))
+            if (battle.fired?.includes('seen:scene:' + stage.id + '-decision'))
+              assert.equal(
+                battle.flags?.includes(stage.id.slice(5) + '-evidence') ?? false,
+                choice === 1,
+                stage.id + ' durable decision',
+              )
+          }
         }
         results.push(seed + ':' + battle.phase + ':' + held)
       }
@@ -1118,4 +1170,13 @@ const magicStages = STAGE_PRESETS.filter((stage) =>
   stage.id.startsWith('lair-magic-'),
 )
 assert.equal(magicStages.length, 8)
-earnedCrewMatrix(magicStages, 'MAGIC')
+const magicMatrix = earnedCrewMatrix(magicStages, 'MAGIC')
+assert.ok(
+  magicMatrix.every((row) => !row.includes('wins=0/4')),
+  'Every previously accepted Magic lair must remain winnable',
+)
+const techStages = STAGE_PRESETS.filter((stage) =>
+  stage.id.startsWith('lair-tech-'),
+)
+assert.equal(techStages.length, 8)
+earnedCrewMatrix(techStages, 'TECH', true)

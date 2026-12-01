@@ -40,11 +40,11 @@ import {
   type ClashState,
   type ClashUnit,
 } from '../slimeCity/clash'
+import { slimeCardArtId, slimeArtId } from '../slimeCity/artManifest'
 
 // Crew reviews cover each crew's core 40; the t-080 mythic wave has its
 // own suite (verifySlimeCityMythics).
 const coreCards = CARDS.filter((card) => !MYTHIC_WAVE_IDS.has(card.id))
-import { slimeCardArtId, slimeArtId } from '../slimeCity/artManifest'
 
 const PILOT = [
   'splice-runner',

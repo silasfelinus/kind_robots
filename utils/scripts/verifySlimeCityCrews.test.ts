@@ -36,11 +36,11 @@ import {
 import { MYTHIC_CARDS, MYTHIC_WAVE_IDS } from '../slimeCity/mythicCards'
 import { chooseCpuAction } from '../slimeCity/cpu'
 import { playHeadless } from '../slimeCity/playtest'
+import { RIOT_EVOLUTIONS } from '../slimeCity/evolutions/riot'
 
 // Crew reviews cover each crew's core 40; the t-080 mythic wave has its
 // own suite (verifySlimeCityMythics).
 const coreCards = CARDS.filter((card) => !MYTHIC_WAVE_IDS.has(card.id))
-import { RIOT_EVOLUTIONS } from '../slimeCity/evolutions/riot'
 
 const classicBlackout = (
   team: Parameters<typeof createMatch>[1],

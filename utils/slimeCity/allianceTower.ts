@@ -22,7 +22,38 @@ export interface TowerRoute {
   foe: TeamId
   reward: string
 }
+export const TOWER_MODIFIERS = [
+  { id: 'extra-meat', name: 'Extra Meat', good: true, axis: 'playerLife', amount: 6, text: '+6 starting boss life' },
+  { id: 'rival-debt', name: 'Rival Debt', good: true, axis: 'enemyLife', amount: -4, text: 'Rival starts with 4 less life' },
+  { id: 'second-helping', name: 'Second Helping', good: true, axis: 'playerHand', amount: 1, text: '+1 opening card' },
+  { id: 'empty-rival-pockets', name: 'Pickpocket', good: true, axis: 'enemyHand', amount: -1, text: 'Rival opens with one fewer card' },
+  { id: 'bad-blood', name: 'Bad Blood', good: false, axis: 'playerLife', amount: -6, text: '-6 starting boss life' },
+  { id: 'rival-rations', name: 'Rival Rations', good: false, axis: 'enemyLife', amount: 4, text: 'Rival starts with 4 extra life' },
+  { id: 'empty-pockets', name: 'Empty Pockets', good: false, axis: 'playerHand', amount: -1, text: '-1 opening card' },
+  { id: 'stacked-deal', name: 'Stacked Deal', good: false, axis: 'enemyHand', amount: 1, text: 'Rival opens with one extra card' },
+] as const
+
+export type TowerModifier = (typeof TOWER_MODIFIERS)[number]
+export type TowerModifierId = TowerModifier['id']
+
+export function rollTowerModifiers(seed: number): TowerModifierId[] {
+  const good = TOWER_MODIFIERS.filter((modifier) => modifier.good)
+  const first = good[seededHash(seed, 1101) % good.length]!
+  const remaining = good.filter((modifier) => modifier.axis !== first.axis)
+  const second = remaining[seededHash(seed, 1102) % remaining.length]!
+  const bad = TOWER_MODIFIERS.filter(
+    (modifier) =>
+      !modifier.good &&
+      modifier.axis !== first.axis &&
+      modifier.axis !== second.axis,
+  )
+  return [first.id, second.id, bad[seededHash(seed, 1103) % bad.length]!.id]
+}
+
 export interface TowerRun {
+  /** Unversioned runs predate starting modifiers. */
+  version?: 2
+  modifiers?: TowerModifierId[]
   seed: number
   floor: number
   deck: AllianceDeck
@@ -137,6 +168,8 @@ export function startTower(
   if (allianceProblems(deck).length)
     throw new Error('Build a legal ' + ALLIANCE_DECK_SIZE + '-card Alliance.')
   return {
+    version: 2,
+    modifiers: rollTowerModifiers(seed >>> 0),
     seed: seed >>> 0,
     floor: 0,
     deck: towerDeckWithLegacy(deck, meta),
@@ -154,6 +187,29 @@ export function chooseTowerRoute(run: TowerRun, id: string): TowerRun {
   return route ? { ...run, phase: 'battle', chosen: route } : run
 }
 
+export function towerModifiers(run: TowerRun): TowerModifier[] {
+  return (run.modifiers ?? []).flatMap((id) => {
+    const modifier = TOWER_MODIFIERS.find((entry) => entry.id === id)
+    return modifier ? [modifier] : []
+  })
+}
+
+function modifierAmount(run: TowerRun, axis: TowerModifier['axis']): number {
+  return towerModifiers(run)
+    .filter((modifier) => modifier.axis === axis)
+    .reduce((sum, modifier) => sum + modifier.amount, 0)
+}
+
+export function towerOpeningHand(run: TowerRun): {
+  player: number
+  enemy: number
+} {
+  return {
+    player: modifierAmount(run, 'playerHand'),
+    enemy: modifierAmount(run, 'enemyHand'),
+  }
+}
+
 /** Temporary difficulty terms. Neither side's life may escape Clash caps. */
 export function towerBosses(run: TowerRun): {
   player: number
@@ -163,11 +219,19 @@ export function towerBosses(run: TowerRun): {
   return {
     player: Math.max(
       20,
-      Math.min(60, 40 - run.scars + run.guard + (hazard === 'rest' ? 6 : 0)),
+      Math.min(
+        60,
+        40 - run.scars + run.guard + (hazard === 'rest' ? 6 : 0) +
+          modifierAmount(run, 'playerLife'),
+      ),
     ),
     enemy: Math.max(
       20,
-      Math.min(60, 32 + run.floor * 2 + (hazard === 'snare' ? 6 : 0)),
+      Math.min(
+        60,
+        32 + run.floor * 2 + (hazard === 'snare' ? 6 : 0) +
+          modifierAmount(run, 'enemyLife'),
+      ),
     ),
   }
 }
@@ -268,6 +332,12 @@ export function validTowerSave(raw: unknown): raw is TowerSave {
   const run = raw.run
   if (
     !integer(run.seed, 4294967295) ||
+    (run.version === undefined
+      ? run.modifiers !== undefined
+      : run.version !== 2 ||
+        !Array.isArray(run.modifiers) ||
+        JSON.stringify(run.modifiers) !==
+          JSON.stringify(rollTowerModifiers(run.seed as number))) ||
     !integer(run.floor, TOWER_FLOORS) ||
     !validAllianceDeck(run.deck) ||
     !['route', 'battle', 'failed', 'complete'].includes(run.phase as string) ||

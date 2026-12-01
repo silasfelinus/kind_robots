@@ -26,6 +26,8 @@ export function matchesCrewTelegraphDimensions(
   width: number,
   height: number,
 ): boolean {
-  const expected = CREW_TELEGRAPH_MEDIA_DIMENSIONS[imageId] ?? ACCIDENT_CREW_MEDIA_DIMENSIONS[imageId]
+  const expected =
+    CREW_TELEGRAPH_MEDIA_DIMENSIONS[imageId] ??
+    ACCIDENT_CREW_MEDIA_DIMENSIONS[imageId]
   return !expected || (width === expected[0] && height === expected[1])
 }

@@ -8,7 +8,13 @@ import {
   CREW_TELEGRAPH_MEDIA_DIMENSIONS,
   matchesCrewTelegraphDimensions,
 } from '../everyVillainTactics/crewTelegraphMedia'
-import { ACCIDENT_CREW_ART, ACCIDENT_CREW_SIGNATURES, accidentCrewKind, accidentCrewPortrait, accidentCrewReceipt } from '../everyVillainTactics/accidentCrewArt'
+import {
+  ACCIDENT_CREW_ART,
+  ACCIDENT_CREW_SIGNATURES,
+  accidentCrewKind,
+  accidentCrewPortrait,
+  accidentCrewReceipt,
+} from '../everyVillainTactics/accidentCrewArt'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { IDENTITY_ARCS } from '../cometAcademy/identityArcs'
@@ -816,19 +822,34 @@ assert.match(paintedLoader, /await decodeImage\(id, blob\)/)
 
 // Newly receipted Accident paintings belong only to their exact one-hit species.
 const accidentImageIds = new Set<number>()
-for (const kind of Object.keys(ACCIDENT_CREW_SIGNATURES) as Array<keyof typeof ACCIDENT_CREW_SIGNATURES>) {
-  const battle = trainingState(31, clonePreset('lair-' + ACCIDENT_CREW_SIGNATURES[kind]))
+for (const kind of Object.keys(ACCIDENT_CREW_SIGNATURES) as Array<
+  keyof typeof ACCIDENT_CREW_SIGNATURES
+>) {
+  const battle = trainingState(
+    31,
+    clonePreset('lair-' + ACCIDENT_CREW_SIGNATURES[kind]),
+  )
   const crew = battle.units.filter((unit) => accidentCrewKind(unit) === kind)
   assert.equal(crew.length, 2)
-  assert.equal(accidentCrewKind(battle.units.find((unit) => unit.lairMastermind)!), null)
+  assert.equal(
+    accidentCrewKind(battle.units.find((unit) => unit.lairMastermind)!),
+    null,
+  )
   for (const beat of CREW_TELL_BEATS) {
     const receipt = accidentCrewReceipt(kind, beat)
     if (!receipt) continue
     assert.ok(receipt.imageId > 0 && receipt.jobId > 0)
     assert.ok(!accidentImageIds.has(receipt.imageId))
     accidentImageIds.add(receipt.imageId)
-    const dims = beat === 'warning' ? [768,768] : beat === 'captain' ? [768,1024] : [1344,768]
-    assert.ok(matchesCrewTelegraphDimensions(receipt.imageId, dims[0]!, dims[1]!))
+    const dims =
+      beat === 'warning'
+        ? [768, 768]
+        : beat === 'captain'
+          ? [768, 1024]
+          : [1344, 768]
+    assert.ok(
+      matchesCrewTelegraphDimensions(receipt.imageId, dims[0]!, dims[1]!),
+    )
     assert.ok(!matchesCrewTelegraphDimensions(receipt.imageId, 1, 1))
   }
   for (const unit of crew) {

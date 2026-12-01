@@ -558,7 +558,9 @@
                       :key="beat"
                       class="evt-crew-beat"
                       role="listitem"
-                      :data-art-image-id="accidentCrewReceipt(kind, beat)?.imageId"
+                      :data-art-image-id="
+                        accidentCrewReceipt(kind, beat)?.imageId
+                      "
                     >
                       <div class="evt-crew-beat-image">
                         <img
@@ -568,22 +570,31 @@
                           data-testid="tactics-accident-beat-loaded"
                         />
                         <p v-else aria-live="polite">
-                          {{ !accidentCrewReceipt(kind, beat)
-                            ? 'Painting in production'
-                            : accidentBeatStatus(kind, beat) === 'failed'
-                              ? 'Private art unavailable'
-                              : 'Loading original art…' }}
+                          {{
+                            !accidentCrewReceipt(kind, beat)
+                              ? 'Painting in production'
+                              : accidentBeatStatus(kind, beat) === 'failed'
+                                ? 'Private art unavailable'
+                                : 'Loading original art…'
+                          }}
                         </p>
                       </div>
                       <figcaption>
                         <strong>{{ beat.toUpperCase() }}</strong>
-                        <span>{{ accidentCrewReceipt(kind, beat)?.title ?? accidentCrewName(kind) }}</span>
+                        <span>{{
+                          accidentCrewReceipt(kind, beat)?.title ??
+                          accidentCrewName(kind)
+                        }}</span>
                       </figcaption>
                       <button
                         v-if="accidentBeatStatus(kind, beat) === 'failed'"
                         type="button"
                         class="evt-crew-art-retry"
-                        @click="paintedArt.retry(accidentCrewReceipt(kind, beat)?.imageId ?? null)"
+                        @click="
+                          paintedArt.retry(
+                            accidentCrewReceipt(kind, beat)?.imageId ?? null,
+                          )
+                        "
                       >
                         RETRY ART
                       </button>
@@ -2293,29 +2304,45 @@ watch(
   { immediate: true },
 )
 const encounteredAccidentKinds = computed(() => [
-  ...new Set(store.state.units.map(accidentCrewKind)
-    .filter((kind): kind is AccidentCrewKind => kind !== null)),
+  ...new Set(
+    store.state.units
+      .map(accidentCrewKind)
+      .filter((kind): kind is AccidentCrewKind => kind !== null),
+  ),
 ])
-watch([encounteredAccidentKinds, () => viewer.token], ([kinds]) => {
-  for (const kind of kinds)
-    for (const beat of CREW_TELL_BEATS)
-      void paintedArt.ensure(accidentCrewReceipt(kind, beat)?.imageId ?? null)
-}, { immediate: true })
+watch(
+  [encounteredAccidentKinds, () => viewer.token],
+  ([kinds]) => {
+    for (const kind of kinds)
+      for (const beat of CREW_TELL_BEATS)
+        void paintedArt.ensure(accidentCrewReceipt(kind, beat)?.imageId ?? null)
+  },
+  { immediate: true },
+)
 function accidentBeatImage(kind: AccidentCrewKind, beat: CrewTellBeat): string {
   const receipt = accidentCrewReceipt(kind, beat)
-  return receipt ? paintedArt.images[receipt.imageId]?.src ?? '' : ''
+  return receipt ? (paintedArt.images[receipt.imageId]?.src ?? '') : ''
 }
 function accidentBeatStatus(kind: AccidentCrewKind, beat: CrewTellBeat) {
   const receipt = accidentCrewReceipt(kind, beat)
-  return receipt ? paintedArt.images[receipt.imageId]?.status ?? 'loading' : null
+  return receipt
+    ? (paintedArt.images[receipt.imageId]?.status ?? 'loading')
+    : null
 }
 function accidentWarningImage(cell: Cell): string {
-  const kind = store.isCinderWarning(cell) ? 'cinder'
-    : store.isHushWarning(cell) ? 'hush'
-    : store.isDrytapWarning(cell) || store.isDrytapSlick(cell) ? 'drytap'
-    : store.countdownWarning(cell) ? 'countdown'
-    : store.errorWarning(cell) ? 'mistake'
-    : store.isJingleRelay(cell) ? 'jingle' : null
+  const kind = store.isCinderWarning(cell)
+    ? 'cinder'
+    : store.isHushWarning(cell)
+      ? 'hush'
+      : store.isDrytapWarning(cell) || store.isDrytapSlick(cell)
+        ? 'drytap'
+        : store.countdownWarning(cell)
+          ? 'countdown'
+          : store.errorWarning(cell)
+            ? 'mistake'
+            : store.isJingleRelay(cell)
+              ? 'jingle'
+              : null
   return kind ? accidentBeatImage(kind, 'warning') : ''
 }
 const selectedCrewKind = ref<CrewTellKind>('burrow')

@@ -34,7 +34,7 @@ export const CLASH_NOTE_FIGHTERS: Record<
   // "Slightly higher powers on last two versions."
   'audit-fiend': { attack: [3, 5, 7], hp: [3, 7, 13] },
   // "Stat boosts across all levels."
-  's1-riot-choir': { attack: [4, 5, 7], hp: [3, 6, 12] },
+  's1-riot-choir': { attack: [4, 5, 7], hp: [2, 5, 11] },
   // "Should have more attack at each level". Level one stays at 2: a third
   // point on this one-play opener took Ironjaw to 61% in the mythic sweep
   // (band 40-60%), so the raise lands at levels two and three.
@@ -44,7 +44,7 @@ export const CLASH_NOTE_FIGHTERS: Record<
   // "Stats should be higher on level 3"
   's1-basement-ghost': { attack: [3, 4, 8], hp: [2, 5, 14] },
   // "Stats should be higher."
-  's1-blue-ink-deadfall': { attack: [3, 4, 7], hp: [7, 10, 17] },
+  's1-blue-ink-deadfall': { attack: [3, 4, 6], hp: [6, 9, 16] },
   // "Stats should be higher on two and three."
   's1-executive-repo': { attack: [3, 5, 8], hp: [3, 8, 15] },
   // Volatile fighters whose burst the notes raise keep their own stats
@@ -73,27 +73,29 @@ export const CLASH_NOTE_POWER: Record<string, Triple> = {
   ducttape: [5, 7, 10],
   // "Damage must be higher at each level."
   slap: [4, 6, 9],
-  // Second batch (Todos #1358-#1417).
+  // Second batch (Todos #1358-#1417). "Higher" is applied as a step above
+  // the shared curve at every level; bigger jumps pushed four two-slot crew
+  // cards under the 3% CPU-selection floor in the constructed-field sweep.
   // "This damage is way too small on every level" (rolls 1 to this).
-  firestorm: [5, 7, 10],
+  firestorm: [4, 5, 8],
   // "This damage needs to be much higher at each level"
-  confetti: [4, 6, 9],
+  confetti: [3, 5, 7],
   // "Damage ... should be higher at all levels"
-  collection: [4, 6, 8],
+  collection: [3, 4, 6],
   // "Life restore ... should be higher at each level."
-  hushmoney: [7, 9, 12],
+  hushmoney: [6, 7, 9],
   // "Bonuses should be higher at all levels"
-  's1-nine-lives': [5, 7, 10],
+  's1-nine-lives': [5, 6, 8],
   // "Damage should be higher at each level"
-  's1-confetti-cannon': [4, 5, 8],
+  's1-confetti-cannon': [3, 4, 6],
   // "Bonus needs to be higher at all levels"
-  's1-stage-dive': [6, 8, 11],
+  's1-stage-dive': [5, 6, 8],
   // "Bonus should be higher across the board."
-  's1-hydraulic-shift': [5, 7, 10],
+  's1-hydraulic-shift': [5, 6, 8],
   // "This is drastically too low at all levels"
-  's1-forge-spark': [5, 8, 12],
+  's1-forge-spark': [4, 6, 9],
   // "This damage should be higher at all levels"
-  's1-no-witnesses': [4, 5, 8],
+  's1-no-witnesses': [3, 4, 6],
 }
 
 /** Volatile burst by level, straight from the notes (Todos #1358-#1417). */

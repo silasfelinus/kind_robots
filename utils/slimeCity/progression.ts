@@ -875,6 +875,17 @@ export function currentEvergreen(progress: Progression) {
     }
   })
 }
+export function slimeBoardReadyCount(
+  progress: Progression,
+  now: Date,
+  packsEnabled: boolean,
+): number {
+  const ready = [
+    ...currentChallenges(progress, now),
+    ...currentEvergreen(progress),
+  ].filter((quest) => quest.ready && !quest.claimed).length
+  return ready + Number(packsEnabled && canBuyPack(progress))
+}
 /** A battle receipt is based on the actual recorded engine command history. */
 export function battleReceipt(match: MatchState): string {
   return JSON.stringify([

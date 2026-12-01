@@ -67,7 +67,12 @@ import {
   parseTarotAccountSave,
   sanitizeSettings,
 } from '../tarot/accountSave'
-import { TAROT_HERO, TAROT_VIEW_ART } from '../tarot/interfaceArt'
+import {
+  TAROT_COLLECTIBLE_ICONS,
+  TAROT_HERO,
+  TAROT_STAR_MARK,
+  TAROT_VIEW_ART,
+} from '../tarot/interfaceArt'
 import { BIRTH_CITIES } from '../astrology/cities'
 import { ZODIAC_SIGNS, decanCardKey, signAt } from '../astrology/zodiac'
 
@@ -672,6 +677,32 @@ assert.equal(
   assert.ok(tabClass, 'reader view tablist')
   assert.match(tabClass, /\bflex-wrap\b/)
   assert.match(tabClass, /\bsm:flex-nowrap\b/)
+}
+
+// --- t-018: generated thematic icons replace the glyph and emoji stand-ins ---
+{
+  const icons = [
+    TAROT_STAR_MARK,
+    ...Object.values(TAROT_COLLECTIBLE_ICONS).filter(
+      (icon): icon is NonNullable<typeof icon> => Boolean(icon),
+    ),
+  ]
+  for (const icon of icons) {
+    assert.match(icon.src, /^\/images\/generated\/.+\.webp$/)
+  }
+  assert.deepEqual(Object.keys(TAROT_COLLECTIBLE_ICONS).sort(), [
+    'currency',
+    'mark',
+    'pack',
+    'packPass',
+    'streak',
+  ])
+  const page = readFileSync(
+    new URL('../../pages/play/tarot.vue', import.meta.url),
+    'utf8',
+  )
+  assert.doesNotMatch(page, /✦ KIND TAROT/)
+  assert.match(page, /:icons="TAROT_COLLECTIBLE_ICONS"/)
 }
 
 console.log('verifyTarotReader: ok')

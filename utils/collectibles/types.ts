@@ -86,3 +86,14 @@ export type CollectibleSet = {
   backs: CollectibleBack[]
   economy: CollectibleEconomy
 }
+
+/** Generated thematic icons a set's board can show (main-game standard item 10). Sets
+ * without them keep the economy glyphs. */
+export type CollectibleBoardIcon = { src: string; alt: string }
+export type CollectibleBoardIcons = {
+  currency?: CollectibleBoardIcon
+  packPass?: CollectibleBoardIcon
+  streak?: CollectibleBoardIcon
+  pack?: CollectibleBoardIcon
+  mark?: CollectibleBoardIcon
+}

@@ -1131,11 +1131,16 @@ function earnedCrewMatrix(
           )
           wins++
           if (playCinematics) {
-            assert.ok(battle.fired?.includes('seen:scene:' + stage.id + '-opening'))
-            assert.ok(battle.fired?.includes('seen:scene:' + stage.id + '-victory'))
+            assert.ok(
+              battle.fired?.includes('seen:scene:' + stage.id + '-opening'),
+            )
+            assert.ok(
+              battle.fired?.includes('seen:scene:' + stage.id + '-victory'),
+            )
             if (battle.fired?.includes('seen:scene:' + stage.id + '-decision'))
               assert.equal(
-                battle.flags?.includes(stage.id.slice(5) + '-evidence') ?? false,
+                battle.flags?.includes(stage.id.slice(5) + '-evidence') ??
+                  false,
                 choice === 1,
                 stage.id + ' durable decision',
               )

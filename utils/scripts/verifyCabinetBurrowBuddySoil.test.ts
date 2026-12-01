@@ -105,6 +105,10 @@ type Game = {
   tools: Record<ToolKind, number>
   veggie: { ticks: number; prize: { name: string; points: number } } | null
   dropped: number
+  remainingTargets: Cell[]
+  carryingSeed: boolean
+  litLanterns: Set<number>
+  objectiveComplete(): boolean
   lastSlump: { crushed: number; chain: number; bonus: number } | null
   update(input: InputFrame): void
   render(g: CanvasRenderingContext2D): void
@@ -195,12 +199,12 @@ const BUDDY = '..........@.....'
 
 // --- the garden format ----------------------------------------------------------------------------
 {
-  assert.equal(AUTHORED_GARDENS.length, 4, 'four authored opening gardens')
+  assert.equal(AUTHORED_GARDENS.length, 12, 'two authored seasons')
   for (const plan of AUTHORED_GARDENS) {
     const dug = new Set(plan.tunnels.map((c) => cellKey(c.x, c.y)))
     assert.ok(dug.has(cellKey(plan.start.x, plan.start.y)), `${plan.id}: start`)
     assert.ok(plan.par > 0 && plan.escapeAfter > 0)
-    assert.equal(plan.objective, 'puff-them-all')
+    assert.ok(plan.objective === 'puff-them-all' || plan.targets.length > 0)
     for (const b of plan.burrows)
       assert.ok(dug.has(cellKey(b.at.x, b.at.y)), `${plan.id}: burrows`)
     const blockCells = new Set(plan.slumps.flat().map((c) => cellKey(c.x, c.y)))
@@ -290,7 +294,11 @@ const BUDDY = '..........@.....'
   )
   assert.equal(gardenFor(1, mulberry32(1)).id, 'first-dig')
   assert.equal(gardenFor(4, mulberry32(1)).id, 'crickets-corner')
-  assert.equal(gardenFor(5, mulberry32(1)).id, 'garden-5')
+  assert.equal(gardenFor(5, mulberry32(1)).id, 'root-ribbons')
+  assert.equal(gardenFor(13, mulberry32(1)).id, 'garden-13')
+  assert.deepEqual(gardenFor(9, mulberry32(1)), gardenFor(9, mulberry32(2)))
+  assert.equal(gardenFor(3, mulberry32(1)).objective, 'plant-seeds')
+  assert.equal(gardenFor(9, mulberry32(1)).targets.length, 5)
 
   // The game lays every garden out from its plan, and the beetle comes in garden 2.
   const game = play(2)
@@ -305,8 +313,62 @@ const BUDDY = '..........@.....'
     'three stones, one set in a block, one cracked',
   )
   game.startLevel(7)
-  assert.equal(game.plan.id, 'garden-7')
+  assert.equal(game.plan.id, 'clay-crossing')
+  assert.equal(game.plan.season, 'summer')
+  assert.ok(game.plan.clay.length > 0)
   assert.ok(game.enemies.length >= 4)
+}
+
+// Objectives stay active even when the last grump has left the garden.
+{
+  const game = play(3)
+  game.startLevel(3)
+  game.enemies = []
+  for (const c of game.plan.targets) {
+    place(game, 7, 0)
+    game.update(frame())
+    assert.ok(game.carryingSeed)
+    place(game, c.x, c.y)
+    game.update(frame())
+    assert.equal(game.carryingSeed, false)
+  }
+  assert.ok(game.objectiveComplete())
+  idle(game, 145)
+  assert.equal(game.level, 4)
+}
+{
+  const game = play(3)
+  game.startLevel(9)
+  game.enemies = []
+  for (const c of game.plan.targets) {
+    place(game, c.x, c.y)
+    game.update(frame())
+  }
+  assert.ok(game.objectiveComplete())
+  game.render(stub)
+}
+{
+  const game = play(3)
+  game.startLevel(8)
+  const lantern = game.plan.lanterns[0]!
+  place(game, lantern.x, lantern.y - 1, 2)
+  game.update(frame({}, { a: true }))
+  assert.ok(game.litLanterns.has(cellKey(lantern.x, lantern.y)))
+  game.render(stub)
+}
+{
+  const timeToDig = (clay: boolean) => {
+    const game = garden([SKY, BUDDY, '..............g.'])
+    if (clay) game.plan.clay = [{ x: 4, y: 6, width: 1, height: 1 }]
+    place(game, 3, 6)
+    let ticks = 0
+    while (game.player.tx === 3 && ticks < 70) {
+      game.update(frame({ right: true }))
+      ticks++
+    }
+    return ticks
+  }
+  assert.ok(timeToDig(true) > timeToDig(false) * 1.7)
 }
 
 // --- slump rules ----------------------------------------------------------------------------------

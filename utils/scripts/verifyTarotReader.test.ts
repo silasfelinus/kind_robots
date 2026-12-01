@@ -668,9 +668,10 @@ assert.equal(
   const tabs = page.match(
     /<div\s+class="([^"]+)"\s+role="tablist"\s+aria-label="Reader view"/,
   )
-  assert.ok(tabs, 'reader view tablist')
-  assert.match(tabs[1] ?? '', /\bflex-wrap\b/)
-  assert.match(tabs[1] ?? '', /\bsm:flex-nowrap\b/)
+  const tabClass = tabs?.[1] ?? ''
+  assert.ok(tabClass, 'reader view tablist')
+  assert.match(tabClass, /\bflex-wrap\b/)
+  assert.match(tabClass, /\bsm:flex-nowrap\b/)
 }
 
 console.log('verifyTarotReader: ok')

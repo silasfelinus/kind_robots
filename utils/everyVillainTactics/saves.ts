@@ -8,6 +8,7 @@
 // checksum, every load is also rebuilt against a fresh reference roster and
 // rejected when an immutable field (identity, max HP, role stats, power) or a
 // rule invariant (bounds, walls, overlaps, cooldown range) does not hold.
+import { alienCrewKind } from './alienCrews'
 import { personalCastFor } from './personalCasts'
 import { environmentalOrigin } from './environmentalOrigins'
 import { IDENTITY_ARCS } from '../cometAcademy/identityArcs'
@@ -296,6 +297,10 @@ const MUTABLE = new Set<string>([
   'magicCrewRule',
   'techCrewTarget',
   'techCrewActive',
+  'alienCrewTarget',
+  'alienCrewCounter',
+  'alienCrewActive',
+  'alienCrewLink',
   'hushTarget',
   'jingleMutedUntil',
   'errorTarget',
@@ -738,6 +743,33 @@ function validateSave(save: EvtSave, migrated: boolean): LoadResult {
       )
         return reject(unit.id + ' technology crew tile is invalid.')
     }
+    for (const key of ['alienCrewTarget', 'alienCrewCounter', 'alienCrewActive'] as const) {
+      const point = unit[key]
+      if (point === undefined) continue
+      const kind = alienCrewKind(unit)
+      if (
+        !kind ||
+        (key === 'alienCrewActive' && kind !== 'alien-air' && kind !== 'alien-earth') ||
+        (key === 'alienCrewCounter' && kind !== 'alien-air' &&
+          kind !== 'alien-earth' && kind !== 'alien-birthright' && kind !== 'alien-social') ||
+        (point !== null && !inside(state.map, point))
+      )
+        return reject(unit.id + ' alien crew tile is invalid.')
+    }
+    if (unit.alienCrewLink != null) {
+      const link = unit.alienCrewLink
+      if (alienCrewKind(unit) !== 'alien-social' || !Array.isArray(link) ||
+        link.length !== 2 || link[0] === link[1] ||
+        !link.every((id) => state.units.some((hero) => hero.id === id && hero.team === 'squad')))
+        return reject(unit.id + ' alien crew link is invalid.')
+    }
+    if (unit.alienCrewCounter && !unit.alienCrewTarget)
+      return reject(unit.id + ' alien crew counter has no warning.')
+    if (unit.alienCrewTarget &&
+      ['alien-air', 'alien-earth', 'alien-birthright', 'alien-social'].includes(unit.identity) &&
+      (!unit.alienCrewCounter || (unit.alienCrewCounter.x === unit.alienCrewTarget.x &&
+        unit.alienCrewCounter.y === unit.alienCrewTarget.y)))
+      return reject(unit.id + ' alien crew warning is missing its second tile.')
     if (
       unit.cinderTarget !== undefined &&
       (unit.henchmanType !== 'cinder' ||

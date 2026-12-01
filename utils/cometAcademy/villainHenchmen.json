@@ -413,7 +413,9 @@
       "counter": "Move into shade before the sail charges",
       "story": "Little Sol refuses Daystar's orders if they put refugees in danger.",
       "facetType": "SPECIES",
-      "hp": 1
+      "hp": 1,
+      "loyalty": "My sail was raised for sanctuary, not a blockade. Take the refugee route.",
+      "defection": "Little Sol taught us to steer by kindness. I'm furling the sail."
     },
     {
       "signature": "alien-air",
@@ -424,7 +426,9 @@
       "counter": "Counter-sign at the nearby flag or wait for the cloud to drift",
       "story": "Mist files humane exceptions to The Envoy's annexation treaty.",
       "facetType": "SPECIES",
-      "hp": 1
+      "hp": 1,
+      "loyalty": "The exception clause is signed. No family has to surrender its home.",
+      "defection": "Mist filed the exception. I'm withdrawing the annexation."
     },
     {
       "signature": "alien-earth",
@@ -435,7 +439,9 @@
       "counter": "Strike the projected corner clamp before the exhibit seals",
       "story": "Chip catalogues stolen objects so Monolith's victims can eventually reclaim them.",
       "facetType": "SPECIES",
-      "hp": 1
+      "hp": 1,
+      "loyalty": "The return ledger names every owner. These exhibits belong to them.",
+      "defection": "Chip left the original labels intact. I'm opening the cases."
     },
     {
       "signature": "alien-water",
@@ -446,7 +452,9 @@
       "counter": "Cover the pearl or move out of hearing",
       "story": "Alto Clam disobeys Lighthouse when a listener cannot swim.",
       "facetType": "SPECIES",
-      "hp": 1
+      "hp": 1,
+      "loyalty": "The tide is too strong for those listeners. Lead them onto dry ground.",
+      "defection": "Alto Clam never sang anyone into danger on purpose. I'm closing my shell."
     },
     {
       "signature": "alien-discipline",
@@ -457,7 +465,9 @@
       "counter": "Protect the marked civilian or interrupt the portal watch before the phase completes",
       "story": "Lieutenant Teakettle still obeys Zuzu's ancient guild out of loyalty, while secretly hiding the names of civilians from the execution warrants.",
       "facetType": "SPECIES",
-      "hp": 1
+      "hp": 1,
+      "loyalty": "The execution warrants are missing names for a reason. Keep the civilians safe.",
+      "defection": "Teakettle hid the warrants. I'll take the long road home."
     },
     {
       "signature": "alien-genius",
@@ -468,7 +478,9 @@
       "counter": "Present its original inventor or void the displayed claim",
       "story": "Provisional One is beginning to recognize Uplift's progress as theft.",
       "facetType": "SPECIES",
-      "hp": 1
+      "hp": 1,
+      "loyalty": "The original inventors are listed on the back. Don't let Uplift erase them.",
+      "defection": "Provisional One kept the prior art. I'm voiding the stolen claim."
     },
     {
       "signature": "alien-birthright",
@@ -479,7 +491,9 @@
       "counter": "Cover either sparkling mirror before emergence",
       "story": "Squire Reverse wants proof The Exile actually inherited the throne.",
       "facetType": "SPECIES",
-      "hp": 1
+      "hp": 1,
+      "loyalty": "I found no deed that grants the Exile this throne. Take the mirror.",
+      "defection": "Reverse never saw proof of the inheritance. I'm reflecting my own face now."
     },
     {
       "signature": "alien-social",
@@ -490,7 +504,9 @@
       "counter": "Call each individual's real name to dissolve the tether",
       "story": "Hob remembers the people who asked Assembly to leave them separate.",
       "facetType": "SPECIES",
-      "hp": 1
+      "hp": 1,
+      "loyalty": "They asked to stay separate. I remember every name.",
+      "defection": "Hob knew a welcome isn't a summons. I'm letting go."
     },
     {
       "signature": "psychic-fire",

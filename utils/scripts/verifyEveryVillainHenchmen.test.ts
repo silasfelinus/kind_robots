@@ -1,3 +1,4 @@
+import { henchmanForVillain } from '../cometAcademy/villainHenchmen'
 // One-hit henchmen and Picnic Panic encounter timing, adversarially
 // playtested. Seeded bots (stand-still, shooter, rescuer, balanced and a
 // random fuzzer that also fires signature powers) play the real engine for
@@ -837,7 +838,7 @@ for (const kind of Object.keys(ACCIDENT_CREW_SIGNATURES) as Array<
   )
   for (const beat of CREW_TELL_BEATS) {
     const receipt = accidentCrewReceipt(kind, beat)
-    if (!receipt) continue
+    assert.ok(receipt, kind + ' ' + beat + ' has a completed painting')
     assert.ok(receipt.imageId > 0 && receipt.jobId > 0)
     assert.ok(!accidentImageIds.has(receipt.imageId))
     accidentImageIds.add(receipt.imageId)
@@ -854,10 +855,11 @@ for (const kind of Object.keys(ACCIDENT_CREW_SIGNATURES) as Array<
   }
   for (const unit of crew) {
     const portrait = accidentCrewPortrait(unit)
-    if (ACCIDENT_CREW_ART[kind]?.action) assert.ok(portrait)
+    assert.ok(portrait)
+    assert.equal(portrait.imageId, unit.henchmanName === henchmanForVillain(ACCIDENT_CREW_SIGNATURES[kind]).captain ? ACCIDENT_CREW_ART[kind].captain.imageId : ACCIDENT_CREW_ART[kind].action.imageId)
     assert.equal(accidentCrewPortrait({ ...unit, maxHp: 3 }), null)
   }
 }
-assert.equal(accidentImageIds.size, 14)
+assert.equal(accidentImageIds.size, 24)
 assert.match(page, /data-testid="tactics-painted-accident-warning"/)
 assert.match(page, /data-testid="tactics-accident-art-gallery"/)

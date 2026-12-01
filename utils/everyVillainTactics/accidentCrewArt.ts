@@ -1,5 +1,5 @@
 // Private DONE ArtJob receipts from ACCIDENT-CREW-TELEGRAPHS-ROUND-2.yaml.
-// Pending jobs have no ArtImage ID and deliberately never become fetches.
+// All 24 original warning/action/counter/captain receipts are now DONE.
 // The existing authenticated art store checks runtime bytes on load.
 import { henchmanForVillain } from '../cometAcademy/villainHenchmen'
 import type { SignaturePowerId } from '../cometAcademy/specialPowers'
@@ -15,9 +15,7 @@ export const ACCIDENT_CREW_SIGNATURES = {
 } as const satisfies Record<string, SignaturePowerId>
 export type AccidentCrewKind = keyof typeof ACCIDENT_CREW_SIGNATURES
 export const ACCIDENT_CREW_ART: Readonly<
-  Partial<
-    Record<AccidentCrewKind, Partial<Record<CrewTellBeat, CrewTellReceipt>>>
-  >
+  Record<AccidentCrewKind, Record<CrewTellBeat, CrewTellReceipt>>
 > = {
   cinder: {
     warning: {
@@ -99,8 +97,7 @@ export const ACCIDENT_CREW_ART: Readonly<
   },
   countdown: {
     warning: {
-      artKey:
-        'every-villain-tactics/henchmen/accident-discipline/tells/warning',
+      artKey: 'every-villain-tactics/henchmen/accident-discipline/tells/warning',
       title: 'Ninety-Seconders | warning',
       jobId: 80002,
       imageId: 283416,
@@ -110,6 +107,70 @@ export const ACCIDENT_CREW_ART: Readonly<
       title: 'Ninety-Seconders | action',
       jobId: 80003,
       imageId: 283417,
+    },
+    counter: {
+      artKey: 'every-villain-tactics/henchmen/accident-discipline/tells/counter',
+      title: 'Ninety-Seconders | counter',
+      jobId: 80004,
+      imageId: 283418,
+    },
+    captain: {
+      artKey: 'every-villain-tactics/henchmen/accident-discipline/tells/captain',
+      title: 'Ninety-Seconders | Ticky Tuesday',
+      jobId: 80005,
+      imageId: 283419,
+    },
+  },
+  mistake: {
+    warning: {
+      artKey: 'every-villain-tactics/henchmen/accident-genius/tells/warning',
+      title: 'Mistake Makers | warning',
+      jobId: 80006,
+      imageId: 283420,
+    },
+    action: {
+      artKey: 'every-villain-tactics/henchmen/accident-genius/tells/action',
+      title: 'Mistake Makers | action',
+      jobId: 80007,
+      imageId: 283421,
+    },
+    counter: {
+      artKey: 'every-villain-tactics/henchmen/accident-genius/tells/counter',
+      title: 'Mistake Makers | counter',
+      jobId: 80008,
+      imageId: 283422,
+    },
+    captain: {
+      artKey: 'every-villain-tactics/henchmen/accident-genius/tells/captain',
+      title: 'Mistake Makers | Dot Matrix',
+      jobId: 80009,
+      imageId: 283423,
+    },
+  },
+  jingle: {
+    warning: {
+      artKey: 'every-villain-tactics/henchmen/accident-social/tells/warning',
+      title: 'Jinglejacks | warning',
+      jobId: 80010,
+      imageId: 283424,
+    },
+    action: {
+      artKey: 'every-villain-tactics/henchmen/accident-social/tells/action',
+      title: 'Jinglejacks | action',
+      jobId: 80011,
+      imageId: 283425,
+    },
+    counter: {
+      artKey: 'every-villain-tactics/henchmen/accident-social/tells/counter',
+      title: 'Jinglejacks | counter',
+      jobId: 80012,
+      imageId: 283426,
+    },
+    captain: {
+      artKey: 'every-villain-tactics/henchmen/accident-social/tells/captain',
+      title: 'Jinglejacks | Sponsor Moth',
+      jobId: 80013,
+      imageId: 283427,
     },
   },
 }

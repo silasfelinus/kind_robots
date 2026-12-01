@@ -71,6 +71,7 @@ import {
   TOOL_KINDS,
   cellKey,
   gardenFor,
+  inPatch,
 } from '../burrowBuddy/gardens'
 import type {
   Cell,
@@ -783,6 +784,9 @@ class BurrowBuddy implements ArcadeGameInstance {
   /** Bumped on every change to the soil, so the cached ground knows to repaint. */
   private soilVersion = 0
   private plan!: GardenPlan
+  private remainingTargets: Cell[] = []
+  private carryingSeed = false
+  private litLanterns = new Set<number>()
   private start = { tx: 7, ty: 6 }
   private stones = new Map<number, Stone>()
   private slumps: Slump[] = []
@@ -919,7 +923,8 @@ class BurrowBuddy implements ArcadeGameInstance {
       y >= 1 &&
       this.dug[cellKey(x, y)] === 1 &&
       !this.solidAt(x, y) &&
-      !this.turnipAt(x, y),
+      !this.turnipAt(x, y) &&
+      !this.isClay(x, y),
   }
 
   private toolOn(tool: ToolKind): boolean {
@@ -962,6 +967,9 @@ class BurrowBuddy implements ArcadeGameInstance {
   /** Lay a garden plan out on the field: the one loader every garden runs through. */
   private loadGarden(plan: GardenPlan) {
     this.plan = plan
+    this.remainingTargets = plan.targets.map((c) => ({ ...c }))
+    this.carryingSeed = false
+    this.litLanterns.clear()
     this.start = { tx: plan.start.x, ty: plan.start.y }
     this.dug.fill(0)
     this.links.clear()
@@ -1050,7 +1058,7 @@ class BurrowBuddy implements ArcadeGameInstance {
       if (--this.levelClear === 0) this.startLevel(this.level + 1)
       return
     }
-    if (this.enemies.length === 0) {
+    if (this.enemies.length === 0 && this.objectiveComplete()) {
       // Let a falling turnip or slump land (and pay its bonus) before the garden clears.
       this.updateTurnips()
       this.updateSlumps()
@@ -1075,10 +1083,34 @@ class BurrowBuddy implements ArcadeGameInstance {
     this.levelTick++
     this.updateTools()
     this.updatePlayer(controls)
+    this.updateObjective()
     for (const e of [...this.enemies]) this.updateEnemy(e)
     this.updateTurnips()
     this.updateSlumps()
     this.updateVeggie()
+  }
+
+  private isClay(x: number, y: number): boolean {
+    return this.plan.clay.some((p) => inPatch(p, x, y))
+  }
+
+  private objectiveComplete(): boolean {
+    return this.remainingTargets.length === 0
+  }
+
+  private updateObjective() {
+    if (moving(this.player) || this.objectiveComplete()) return
+    const { tx: x, ty: y } = this.player
+    if (this.plan.objective === 'plant-seeds' && y === 0)
+      this.carryingSeed = true
+    const matches = (c: Cell) => c.x === x && c.y === y
+    if (!this.remainingTargets.some(matches)) return
+    if (this.plan.objective === 'plant-seeds' && !this.carryingSeed) return
+    this.remainingTargets = this.remainingTargets.filter((c) => !matches(c))
+    this.carryingSeed = false
+    this.sound.play('pickup')
+    const p = centre(x, y)
+    this.addScore(500, p.x, p.y)
   }
 
   private updateTools() {
@@ -1149,7 +1181,7 @@ class BurrowBuddy implements ArcadeGameInstance {
       m.p +=
         drill || (this.isDug(m.nx, m.ny) && this.linked(m.tx, m.ty, m.nx, m.ny))
           ? WALK_SPEED
-          : DIG_SPEED
+          : DIG_SPEED * (this.isClay(m.nx, m.ny) ? 0.5 : 1)
       if (m.p >= 1) {
         this.dig(m.nx, m.ny, m.tx, m.ty)
         const ax = m.nx + (m.nx - m.tx)
@@ -1253,6 +1285,12 @@ class BurrowBuddy implements ArcadeGameInstance {
       ty = ny
       end = centre(tx, ty)
       const here = end
+      const lantern = this.plan.lanterns.find((c) => c.x === tx && c.y === ty)
+      if (lantern && !this.litLanterns.has(cellKey(tx, ty))) {
+        this.litLanterns.add(cellKey(tx, ty))
+        this.sound.play('pickup')
+        this.fx.burst(here.x, here.y, this.fxRng, { count: 8 })
+      }
       const target = this.enemies.find(
         (e) => !hits.includes(e) && this.puffable(e) && this.near(e, here),
       )
@@ -2166,7 +2204,12 @@ class BurrowBuddy implements ArcadeGameInstance {
   // --- render -------------------------------------------------------------------
 
   render(g: CanvasRenderingContext2D) {
-    const set = (this.level - 1) % SOIL_SETS.length
+    const set =
+      this.plan.season === 'spring'
+        ? 0
+        : this.plan.season === 'summer'
+          ? 1
+          : (this.level - 1) % SOIL_SETS.length
     this.renderGarden(g, set)
     for (const s of this.slumps) this.renderSlump(g, s, set)
     for (const [k, stone] of this.stones) this.renderStone(g, k, stone)
@@ -2204,8 +2247,53 @@ class BurrowBuddy implements ArcadeGameInstance {
         outline: INK,
       })
     }
+    this.renderSeasonFeatures(g)
     vignette(g, W, H, 0.25)
     this.renderHud(g)
+  }
+
+  private renderSeasonFeatures(g: CanvasRenderingContext2D) {
+    for (const c of this.plan.lanterns) {
+      const p = centre(c.x, c.y)
+      const lit = this.litLanterns.has(cellKey(c.x, c.y))
+      if (lit) glow(g, p.x, p.y, 4 * T, RAMPS.gold[3], 0.25)
+      g.fillStyle = lit ? RAMPS.gold[4] : RAMPS.teal[2]
+      g.fillRect(p.x - 2, p.y - 4, 4, 8)
+      g.fillStyle = INK
+      g.fillRect(p.x - 3, p.y - 5, 6, 2)
+    }
+    for (const c of this.remainingTargets) {
+      const p = centre(c.x, c.y)
+      const colour =
+        this.plan.objective === 'plant-seeds' ? RAMPS.leaf[4] : RAMPS.gold[3]
+      glow(g, p.x, p.y, 10, colour, 0.4)
+      g.fillStyle = colour
+      g.fillRect(p.x - 3, p.y - 3, 6, 6)
+      g.fillStyle = RAMPS.cream[4]
+      g.fillRect(p.x - 1, p.y - 1, 2, 2)
+    }
+    const p = at(this.player)
+    if (this.carryingSeed) {
+      g.fillStyle = RAMPS.leaf[4]
+      g.fillRect(p.x - 2, p.y - 12, 4, 4)
+    }
+    for (let y = 1; y < ROWS; y++) {
+      for (let x = 0; x < COLS; x++) {
+        if (!this.plan.dark.some((patch) => inPatch(patch, x, y))) continue
+        const c = centre(x, y)
+        if (Math.hypot(c.x - p.x, c.y - p.y) <= this.lightRadius() * T) continue
+        if (
+          this.plan.lanterns.some(
+            (l) =>
+              this.litLanterns.has(cellKey(l.x, l.y)) &&
+              Math.hypot(l.x - x, l.y - y) <= 4,
+          )
+        )
+          continue
+        g.fillStyle = 'rgba(6, 9, 23, 0.88)'
+        g.fillRect(x * T, FY + y * T, T, T)
+      }
+    }
   }
 
   private renderGarden(g: CanvasRenderingContext2D, set: number) {
@@ -2738,6 +2826,25 @@ class BurrowBuddy implements ArcadeGameInstance {
       color: RAMPS.gold[3],
       shadow: INK,
     })
+    if (this.plan.objective !== 'puff-them-all') {
+      const completed = this.plan.targets.length - this.remainingTargets.length
+      const label =
+        this.plan.objective === 'plant-seeds'
+          ? this.carryingSeed
+            ? 'PLANT SEED'
+            : 'SURFACE SEED'
+          : 'KEEPSAKES'
+      drawText(g, label, W / 2, 3, {
+        align: 'center',
+        color: RAMPS.gold[3],
+        outline: INK,
+      })
+      drawText(g, `${completed}/${this.plan.targets.length}`, W / 2, 11, {
+        align: 'center',
+        color: RAMPS.leaf[3],
+        outline: INK,
+      })
+    }
     const hi = `HI ${Math.max(this.hiScore, this.score)}`
     const garden = `GARDEN ${this.level}`
     const pw = Math.max(measureText(hi), measureText(garden)) + 10

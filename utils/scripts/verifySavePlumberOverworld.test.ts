@@ -1431,8 +1431,7 @@ for (let i = 0; i < 1500 && sluice.mode === 'play'; i++) {
   const move = emptyInput()
   move.held.right = true
   const valve = sluice.valves.find((v) => !v.open)
-  if (valve && valve.x - sluice.hero.x <= 48)
-    move.pressed.x = true
+  if (valve && valve.x - sluice.hero.x <= 48) move.pressed.x = true
   const next = steps.find(
     (col) => sluice.hero.x < col * TILE && col * TILE - sluice.hero.x < 32,
   )

@@ -13,7 +13,7 @@
 // beside you). Dazzles and long falls cost charge; run out and it's game over.
 
 import { levelCurve } from '../curve'
-import { REPAIR_RAMPAGE_MUSIC } from '../repairRampage/music'
+import { repairRegionMusic } from '../repairRampage/music'
 import { REPAIR_TOOL_LABELS, toolboxTool } from '../repairRampage/powerups'
 import type { RepairTool } from '../repairRampage/powerups'
 import type { MusicLoop } from '../sound'
@@ -655,7 +655,12 @@ class RepairRampage implements ArcadeGameInstance {
   over = false
 
   get music(): MusicLoop | null {
-    return this.over ? null : REPAIR_RAMPAGE_MUSIC
+    return this.over
+      ? null
+      : repairRegionMusic(
+          this.level,
+          dayPhase(this.townTick, sceneFor(this.level)?.par ?? 3600) === 3,
+        )
   }
 
   private rng: () => number
@@ -694,6 +699,9 @@ class RepairRampage implements ArcadeGameInstance {
   }
   private wanda = false
   private girder = false
+  private girderDrop: { tower: number; x: number; y: number } | null = null
+  private bossTown: Tower[] | null = null
+  private bossStreetDamage = 0
   private transport: {
     from: number
     to: number
@@ -865,6 +873,12 @@ class RepairRampage implements ArcadeGameInstance {
   }
   private beginBoss(kind: BossName) {
     this.boss = newStormBoss(kind)
+    this.bossTown = this.towers.map((t) => ({
+      ...t,
+      windows: [...t.windows],
+      surprises: [...t.surprises],
+    }))
+    this.bossStreetDamage = 0
     this.drones = []
     this.hazard = null
     this.rascal = null
@@ -880,44 +894,77 @@ class RepairRampage implements ArcadeGameInstance {
     }
     this.bossPhase()
   }
+  private bossSurface(
+    kind: BuildingKind,
+    cols: number,
+    rows: number,
+    x: number,
+  ): Tower {
+    return {
+      kind,
+      cols,
+      rows,
+      x,
+      width: cols * CELL + 8,
+      rebuild: 0,
+      windows: Array.from({ length: rows * cols }, () => true),
+      surprises: Array.from({ length: rows * cols }, () => null),
+      standing: true,
+      powered: true,
+      stability: 9000,
+      maxStability: 9000,
+      dust: 0,
+      rooftop: 'billboard',
+    }
+  }
   private bossPhase() {
     const b = this.boss!
     this.bossTargets = []
-    const t = this.towers[0]!
-    if (b.kind === 'wanda' && b.phase === 3) {
-      for (let i = 0; i < 3; i++)
-        this.bossTargets.push({
-          tower: 0,
-          row: Math.max(0, t.rows - 3 + i),
-          col: t.cols - 1,
-        })
+    if (b.kind === 'wanda' && b.phase === 2) {
+      this.towers = [this.bossSurface('tower', 2, 4, 128)]
+      this.bossTargets = [
+        { tower: 0, row: 2, col: 0 },
+        { tower: 0, row: 2, col: 1 },
+        { tower: 0, row: 3, col: 0 },
+        { tower: 0, row: 3, col: 1 },
+      ]
+    } else if (b.kind === 'wanda' && b.phase === 3) {
+      this.towers = [this.bossSurface('tower', 9, 5, 82)]
+      this.bossTargets = [
+        { tower: 0, row: 4, col: 2 },
+        { tower: 0, row: 4, col: 5 },
+        { tower: 0, row: 4, col: 8 },
+      ]
     } else if (b.kind === 'sulk' && b.phase === 3) {
-      for (let i = 0; i < 6; i++) {
-        const tower = i % this.towers.length,
-          building = this.towers[tower]!
-        this.bossTargets.push({
-          tower,
-          row: Math.min(
-            building.rows - 1,
-            Math.floor(i / this.towers.length) + 1,
-          ),
-          col: Math.floor(building.cols / 2),
-        })
-      }
-    } else
+      this.towers = [this.bossSurface('clock', 3, 5, 132)]
+      this.bossTargets = Array.from({ length: 6 }, (_, i) => ({
+        tower: 0,
+        row: 2 + Math.floor(i / 3),
+        col: i % 3,
+      }))
+    } else {
       for (let i = 0; i < b.goal; i++) {
         const tower = i % this.towers.length,
-          building = this.towers[tower]!
+          t = this.towers[tower]!
         this.bossTargets.push({
           tower,
           row: Math.min(
-            building.rows - 1,
+            t.rows - 1,
             Math.floor(i / this.towers.length) +
-              (b.phase === 2 ? Math.max(1, building.rows - 3) : 0),
+              (b.phase === 2 ? Math.max(1, t.rows - 3) : 0),
           ),
-          col: (i + 1) % building.cols,
+          col: (i + 1) % t.cols,
         })
       }
+    }
+    b.target = 0
+    if (b.phase > 1 && (b.kind === 'wanda' || b.phase === 3)) {
+      this.mode = 'ground'
+      this.tower = -1
+      this.x = this.towers[0]!.x + 12
+      this.y = GROUND
+      this.transport = null
+    }
     for (const p of this.bossTargets)
       this.towers[p.tower]!.windows[
         p.row * this.towers[p.tower]!.cols + p.col
@@ -938,7 +985,7 @@ class RepairRampage implements ArcadeGameInstance {
       (p) => p.tower === this.tower && p.row === this.row && p.col === this.col,
     )
     if (index < 0) return
-    if (b.kind === 'sulk' && b.phase === 3 && index !== 0) {
+    if (b.phase === 3 && index !== 0) {
       this.sound.play('warn')
       this.floaters.push({
         x: this.x,
@@ -958,6 +1005,15 @@ class RepairRampage implements ArcadeGameInstance {
     if (b.progress < b.goal) return
     if (nextBossPhase(b)) {
       this.boss = null
+      if (this.bossTown) {
+        this.towers = this.bossTown
+        this.bossTown = null
+        this.mode = 'ground'
+        this.tower = -1
+        this.x = 12
+        this.y = GROUND
+        this.transport = null
+      }
       this.bossCleared = true
       this.bossTargets = []
       if (b.kind === 'wanda') this.wanda = true
@@ -991,6 +1047,26 @@ class RepairRampage implements ArcadeGameInstance {
     if (b.warn > 0 && --b.warn === 0) {
       const target = this.towers[b.target]!
       if (b.phase === 1) {
+        if (this.bossStreetDamage < 3) {
+          const index = target.windows.findIndex(
+            (fixed, i) =>
+              fixed &&
+              !this.bossTargets.some(
+                (p) =>
+                  p.tower === b.target && p.row * target.cols + p.col === i,
+              ),
+          )
+          if (index >= 0) {
+            target.windows[index] = false
+            this.bossTargets.push({
+              tower: b.target,
+              row: Math.floor(index / target.cols),
+              col: index % target.cols,
+            })
+            b.goal++
+            this.bossStreetDamage++
+          }
+        }
         const p = this.bossTargets.find((p) => p.tower === b.target)
         if (p)
           this.burst(
@@ -1000,10 +1076,17 @@ class RepairRampage implements ArcadeGameInstance {
             RAMPS.rust[3],
           )
       }
+      const inDanger =
+        b.kind === 'wanda' && b.phase === 2
+          ? this.row < 2
+          : b.kind === 'sulk' && b.phase === 2
+            ? this.row >= target.rows - 1 || !input.held.down
+            : true
       if (
         this.reserveGrace === 0 &&
         this.mode === 'climb' &&
         this.tower === b.target &&
+        inDanger &&
         !this.absorbHit(b.kind === 'sulk' ? 'umbrella' : 'hard-hat')
       ) {
         this.charge -= b.phase === 2 ? 12 : 7
@@ -1031,6 +1114,39 @@ class RepairRampage implements ArcadeGameInstance {
     const b = this.boss!
     const x = this.towers[b.target]!.x + this.towers[b.target]!.width / 2
     if (b.kind === 'wanda') {
+      if (b.phase === 2) {
+        const t = this.towers[0]!
+        bevel(
+          g,
+          t.x - 8,
+          windowY(t.rows - 1) - 14,
+          t.width + 16,
+          12,
+          RAMPS.gold,
+          { depth: 2 },
+        )
+        drawText(g, 'CAB', t.x + t.width / 2, windowY(t.rows - 1) - 10, {
+          align: 'center',
+          color: INK,
+        })
+      }
+      if (b.phase === 3) {
+        const t = this.towers[0]!
+        const y = windowY(4)
+        bevel(g, t.x - 10, y - 4, t.width + 20, 24, RAMPS.gold, { depth: 2 })
+        for (let c = 0; c < 9; c++) {
+          g.strokeStyle = RAMPS.steel[2]
+          g.beginPath()
+          g.moveTo(t.x + c * CELL, y + 15)
+          g.lineTo(t.x + (c + 1) * CELL, y)
+          g.stroke()
+        }
+        drawText(g, 'CONTROL BOX', t.x + t.width - 18, y - 14, {
+          align: 'center',
+          color: RAMPS.gold[4],
+          outline: INK,
+        })
+      }
       bevel(g, 10, 48, 38, 24, RAMPS.gold, { depth: 2 })
       g.fillStyle = RAMPS.steel[3]
       g.fillRect(24, 39, Math.max(20, x - 24), 5)
@@ -1041,6 +1157,19 @@ class RepairRampage implements ArcadeGameInstance {
       g.stroke()
       shadedOrb(g, x + Math.sin(b.tick / 12) * 20, 90, 10, RAMPS.steel)
     } else {
+      if (b.phase === 3) {
+        const t = this.towers[0]!
+        const y = windowY(t.rows - 1) - 8
+        g.fillStyle = RAMPS.purple[2]
+        g.beginPath()
+        g.moveTo(t.x - 8, y)
+        g.lineTo(t.x + t.width / 2, y - 25)
+        g.lineTo(t.x + t.width + 8, y)
+        g.closePath()
+        g.fill()
+        g.fillRect(t.x + t.width / 2 - 2, y - 35, 4, 12)
+        g.fillRect(t.x + t.width / 2 - 6, y - 31, 12, 3)
+      }
       drawCloud(g, x, 56, 28, RAMPS.purple)
       drawCloud(g, x + 20, 61, 18, RAMPS.steel)
       if (b.warn > 0) {
@@ -1186,6 +1315,8 @@ class RepairRampage implements ArcadeGameInstance {
     this.level = city
     this.clear = 0
     this.boss = null
+    this.bossTown = null
+    this.bossStreetDamage = 0
     this.bossCleared = false
     this.bossTargets = []
     if (this.upgrades.has('tool') && this.tools.length === 0)
@@ -1193,6 +1324,7 @@ class RepairRampage implements ArcadeGameInstance {
     this.townTick = 0
     this.transport = null
     this.girder = false
+    this.girderDrop = null
     this.objectiveFailed = false
     this.neighbourWait.clear()
     this.fixChain = 0
@@ -1340,10 +1472,15 @@ class RepairRampage implements ArcadeGameInstance {
     else if (this.mode === 'climb') this.climb(controls)
     else this.fall()
 
-    if (this.mode === 'climb' && this.rollerTicks > 0) {
+    if (
+      this.mode === 'climb' &&
+      this.rollerTicks > 0 &&
+      this.towers[this.tower]?.standing
+    ) {
       this.repairWindow(this.row, this.col)
     }
     this.updateTowers()
+    this.updateGirderDelivery()
     this.updateDrones()
     this.updateRooftops()
     this.updateHazards(controls)
@@ -1365,7 +1502,10 @@ class RepairRampage implements ArcadeGameInstance {
     this.x = Math.max(10, Math.min(W - 10, this.x))
     if (input.held.up || input.pressed.up) {
       const i = this.towers.findIndex(
-        (t) => t.standing && this.x > t.x + 2 && this.x < t.x + t.width - 2,
+        (t) =>
+          (t.standing || (this.wanda && this.girder)) &&
+          this.x > t.x + 2 &&
+          this.x < t.x + t.width - 2,
       )
       if (i >= 0) this.grab(i)
     }
@@ -1394,8 +1534,34 @@ class RepairRampage implements ArcadeGameInstance {
 
   private climb(input: InputFrame) {
     const t = this.towers[this.tower]
-    if (!t || !t.standing) {
+    if (!t || (!t.standing && !this.wanda)) {
       this.letGo()
+      return
+    }
+    if (!t.standing) {
+      if (!this.girder && this.row === 0) {
+        this.mode = 'ground'
+        this.y = GROUND
+        this.tower = -1
+        return
+      }
+      if (this.climbWait > 0) this.climbWait--
+      else if (input.held.up && this.row < Math.min(t.rebuild, t.rows - 1)) {
+        this.row++
+        this.climbWait = this.climbTicks
+      } else if (input.held.down) {
+        if (this.row === 0) {
+          this.mode = 'ground'
+          this.y = GROUND
+          this.tower = -1
+          return
+        }
+        this.row--
+        this.climbWait = this.climbTicks
+      }
+      this.placeOnTower()
+      if (input.pressed.a || (input.held.a && this.fixCooldown === 0))
+        this.swing()
       return
     }
     if (this.climbWait > 0) {
@@ -1483,20 +1649,53 @@ class RepairRampage implements ArcadeGameInstance {
       this.climbWait = 8
     }
   }
-  private rebuildTower(i: number) {
-    const t = this.towers[i]!
-    if (!this.girder) {
-      this.girder = true
-      this.banner = {
-        text: 'GIRDER COLLECTED',
-        sub: 'A AT RUBBLE TO REBUILD',
-        ticks: 90,
+  private updateGirderDelivery() {
+    if (!this.wanda || this.boss || this.girder) return
+    if (this.girderDrop) {
+      if (this.towers[this.girderDrop.tower]?.standing) {
+        this.girderDrop = null
+        return
       }
+      this.girderDrop.y = Math.min(GROUND - 4, this.girderDrop.y + 2)
       return
     }
+    const tower = this.towers.findIndex((t) => !t.standing)
+    if (tower < 0) return
+    const t = this.towers[tower]!
+    this.girderDrop = { tower, x: t.x + t.width / 2, y: 45 }
+  }
+  private rebuildTower(i: number) {
+    const t = this.towers[i]
+    if (!t || t.standing || !this.wanda) return
+    if (!this.girder) {
+      const d = this.girderDrop
+      if (
+        this.mode !== 'ground' ||
+        !d ||
+        d.tower !== i ||
+        d.y < GROUND - 8 ||
+        Math.abs(this.x - d.x) > 14
+      )
+        return
+      this.girder = true
+      this.girderDrop = null
+      this.banner = {
+        text: 'GIRDER COLLECTED',
+        sub: 'CLIMB THE FRAME, A TO PLACE',
+        ticks: 90,
+      }
+      this.sound.play('pickup')
+      return
+    }
+    if (
+      this.mode !== 'climb' ||
+      this.tower !== i ||
+      this.row !== Math.min(t.rebuild, t.rows - 1)
+    )
+      return
     this.girder = false
     t.rebuild++
-    this.addScore(150, t.x + t.width / 2, GROUND - 20)
+    this.addScore(150, t.x + t.width / 2, this.y - 20)
     if (t.rebuild >= t.rows) {
       t.standing = true
       t.powered = false
@@ -1508,13 +1707,19 @@ class RepairRampage implements ArcadeGameInstance {
         sub: 'FIX THE NEW WINDOWS',
         ticks: 90,
       }
+    } else {
+      this.banner = {
+        text: 'FLOOR REBUILT!',
+        sub: 'FETCH ANOTHER GIRDER',
+        ticks: 80,
+      }
     }
     this.sound.play('pickup')
   }
   private renderTransport(g: CanvasRenderingContext2D) {
     const scene = sceneFor(this.level)
-    if (!scene) return
-    for (let i = 0; i < this.towers.length - 1; i++) {
+    if (!scene && !this.wanda) return
+    for (let i = 0; scene && i < this.towers.length - 1; i++) {
       const a = this.towers[i]!,
         b = this.towers[i + 1]!
       if (!a.standing || !b.standing) continue
@@ -1544,9 +1749,33 @@ class RepairRampage implements ArcadeGameInstance {
             GROUND - 24,
             { align: 'center', color: RAMPS.gold[4], outline: INK },
           )
-          g.fillStyle = RAMPS.steel[3]
-          g.fillRect(t.x + 3, GROUND - 5 - t.rebuild * 3, t.width - 6, 4)
+          for (let row = 0; row <= Math.min(t.rebuild, t.rows - 1); row++) {
+            const y = windowY(row) + CELL
+            g.fillStyle = RAMPS.steel[3]
+            g.fillRect(t.x + 3, y - 3, t.width - 6, 3)
+            g.fillRect(t.x + 4, y - CELL, 3, CELL)
+            g.fillRect(t.x + t.width - 7, y - CELL, 3, CELL)
+            g.strokeStyle = RAMPS.gold[2]
+            g.beginPath()
+            g.moveTo(t.x + 7, y - 3)
+            g.lineTo(t.x + t.width - 7, y - CELL)
+            g.stroke()
+          }
         }
+    if (this.girderDrop) {
+      const d = this.girderDrop
+      g.strokeStyle = RAMPS.steel[3]
+      g.beginPath()
+      g.moveTo(d.x, 35)
+      g.lineTo(d.x, d.y)
+      g.stroke()
+      bevel(g, d.x - 9, d.y - 4, 18, 4, RAMPS.gold, { depth: 1 })
+      drawText(g, 'GIRDER', d.x, d.y - 14, {
+        align: 'center',
+        color: RAMPS.gold[4],
+        outline: INK,
+      })
+    }
     if (this.transport) {
       g.fillStyle = RAMPS.gold[3]
       g.fillRect(this.x - 10, this.y - 3, 20, 4)
@@ -1622,6 +1851,10 @@ class RepairRampage implements ArcadeGameInstance {
       }
     }
     if (this.mode !== 'climb') return
+    if (this.wanda && !this.towers[this.tower]?.standing && !this.boss) {
+      this.rebuildTower(this.tower)
+      return
+    }
     if (this.boss) {
       this.fixBossTarget()
       return
@@ -1830,6 +2063,8 @@ class RepairRampage implements ArcadeGameInstance {
       return
     }
     this.charge = this.maxCharge
+    this.girder = false
+    this.girderDrop = null
     this.transport = null
     this.mode = 'ground'
     this.x = 12
@@ -1866,6 +2101,8 @@ class RepairRampage implements ArcadeGameInstance {
       }
       // Too long left broken: the tower comes down.
       t.standing = false
+      t.powered = false
+      t.rebuild = 0
       t.dust = 90
       this.burst(t.x + t.width / 2, GROUND - 20, 24, '#cbd5e1')
       this.sound.play('boom')
@@ -1899,15 +2136,17 @@ class RepairRampage implements ArcadeGameInstance {
       this.objectiveFailed = true
     if (
       scene?.special === 'bells' &&
-      this.townTick > scene.par / 2 &&
+      this.townTick > scene.par / 4 &&
       this.towers.some((t) => t.kind === 'clock' && !t.powered)
     )
       this.objectiveFailed = true
     if (standing.some((t) => !t.windows.every(Boolean))) return
     if (
       this.wanda &&
-      this.towers.some((t) => !t.standing && t.rebuild > 0) &&
-      this.girder
+      this.towers.some((t) => !t.standing) &&
+      (this.girder ||
+        (this.towers.some((t) => !t.standing && t.rebuild > 0) &&
+          this.mode === 'climb'))
     )
       return
     if (!this.bossCleared && (this.level === 5 || this.level === 10)) {
@@ -2016,8 +2255,12 @@ class RepairRampage implements ArcadeGameInstance {
         this.level,
         this.hazardStep++,
         this.towers.length,
+        dayPhase(this.townTick, sceneFor(this.level)?.par ?? 3600) === 3,
       )
-      this.hazardTimer = 280
+      this.hazardTimer =
+        dayPhase(this.townTick, sceneFor(this.level)?.par ?? 3600) === 3
+          ? 200
+          : 280
       if (this.hazard) this.sound.play('warn')
       return
     }
@@ -2128,7 +2371,7 @@ class RepairRampage implements ArcadeGameInstance {
         this.sound.play('pop')
       }
     }
-    if (this.mode === 'climb') {
+    if (this.mode === 'climb' && this.towers[this.tower]?.standing) {
       const t = this.towers[this.tower]!
       const index = this.row * t.cols + this.col
       const key = this.tower + ':' + index
@@ -2940,6 +3183,15 @@ class RepairRampage implements ArcadeGameInstance {
         k.fillRect(x, GROUND + 13, 14, 1)
       }
     })
+    if (this.level <= 5) {
+      g.fillStyle = '#33546a'
+      g.fillRect(0, GROUND + 7, W, 4)
+      g.fillStyle = RAMPS.teal[3]
+      for (let i = 0; i < 8; i++) {
+        const x = (i * 43 + this.tick / 3) % W
+        g.fillRect(x, GROUND + 12 + Math.sin(this.tick / 12 + i) * 2, 20, 1)
+      }
+    }
     // Each tower's shadow pooling on the slabs.
     g.fillStyle = rgba(INK, 0.35)
     for (const t of this.towers) {
@@ -3116,6 +3368,8 @@ class RepairRampage implements ArcadeGameInstance {
     const low = this.charge / this.maxCharge <= 0.2
     glow(g, x, feet - 36, 6, low ? RAMPS.ember[2] : RAMPS.teal[3], 0.7)
     drawSprite(g, sprite, x, feet + 1, { anchor: 'feet', flipX: flip })
+    if (this.girder)
+      bevel(g, x - 11, feet - 30, 22, 5, RAMPS.gold, { depth: 1 })
     if (this.punch > 0 && this.punch <= 4) {
       // The swoosh of the swing.
       g.save()

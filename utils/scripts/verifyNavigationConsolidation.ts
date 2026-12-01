@@ -770,8 +770,18 @@ assert.match(
 )
 assert.match(
   featuredPanel,
-  /data-testid="visitor-mission-trigger"[\s\S]*?@click="missionDialog\?\.showModal\(\)"[\s\S]*?src="\/images\/home\/developer-note-invitation\.webp"[\s\S]*?@error="missionArtUnavailable = true"/,
-  'the generated invitation must open the dialog and retain a missing-art fallback',
+  /data-testid="visitor-mission-trigger"[\s\S]*?@click="missionDialog\?\.showModal\(\)"[\s\S]*?src="\/images\/home\/developer-envelope\.png"[\s\S]*?@error="missionArtUnavailable = true"/,
+  'the approved envelope must open the dialog and retain a missing-art fallback',
+)
+assert.match(
+  featuredPanel,
+  /<img\s+v-if="!missionArtUnavailable"[\s\S]*?src="\/images\/home\/developer-envelope\.png"[\s\S]*?object-contain[\s\S]*?@error="missionArtUnavailable = true"[\s\S]*?<span\s+v-else/,
+  'the whole envelope is the trigger, with text only as a missing-art fallback',
+)
+assert.match(
+  visitorDirectorySource,
+  /\.visitor-mission-trigger\s*\{\s*max-width: 13rem;/,
+  'the envelope should leave room for featured games',
 )
 assert.match(
   featuredPanel,

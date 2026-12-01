@@ -33,6 +33,16 @@ import {
   type Status,
   type TacticalMap,
 } from './combat'
+import {
+  MUTANT_CREW_TELLS,
+  mutantActiveAt,
+  mutantBadgeBlocks,
+  mutantCrewCells,
+  mutantCrewKind,
+  mutantCrewWarningAt,
+  mutantShieldFor,
+  mutantShotMap,
+} from './mutantCrews'
 import type { StageDraft } from './studio'
 import { personalCastFor } from './personalCasts'
 import { environmentalOrigin } from './environmentalOrigins'
@@ -90,7 +100,11 @@ export type Unit = Fighter & {
   drytapSlick?: Cell | null
   cinderTarget?: Cell | null
   magicCrewTarget?: Cell | null
+  techCrewTarget?: Cell | null
+  techCrewActive?: Cell | null
   magicCrewRule?: 'fire' | 'move' | 'guard' | null
+  mutantCrewTarget?: Cell | null
+  mutantCrewActive?: Cell | null
   hushTarget?: Cell | null
   burrowTarget?: Cell | null
   /** Clock-face exit a teleporting ronin will phase into next turn. */
@@ -325,9 +339,79 @@ export function magicCrewKind(unit: Unit): MagicCrewKind | null {
     : null
 }
 
+const TECH_CREW_TELLS = {
+  'tech-fire': {
+    crest: '♨',
+    label: 'KILN KITTEN',
+    warning: 'SLAG',
+    tell: 'Marks a glowing cover tile. Next rival turn slag damages breakable cover on or beside it. Quench it with water, brace on the stamp, or rout the kitten.',
+  },
+  'tech-air': {
+    crest: '✈',
+    label: 'AIR-TRAFFIC MAYFLY',
+    warning: 'NO-FLY',
+    tell: 'Draws a three-tile no-fly lane that seals signature powers until the next squad turn is spent. Leave the lane or rout the drone.',
+  },
+  'tech-earth': {
+    crest: '▦',
+    label: 'PERMIT CRAB',
+    warning: 'PERMIT',
+    tell: 'Marks an entry tile for a temporary barricade. Entering the active barricade costs one extra movement AP. Occupy the permit before construction or flank it.',
+  },
+  'tech-water': {
+    crest: '◉',
+    label: 'RESCUE QUACKER',
+    warning: 'BUBBLE',
+    tell: 'Prepares an opaque bubble around an adjacent rival. The bubble guards and removes marks but prevents firing that turn. Rout the duck or displace its partner.',
+  },
+  'tech-discipline': {
+    crest: '✶',
+    label: 'PARADE MEDAL',
+    warning: 'RIBBON',
+    tell: 'Links a nearby rival into a relay sprint. Next rival turn it can advance at double speed for one AP. Rout the medal, displace the runner, or block the route.',
+  },
+  'tech-genius': {
+    crest: '◐',
+    label: 'TADPOLE INTERN',
+    warning: 'BOUNCE',
+    tell: 'Marks a two-step landing, then ricochets there and leaves a sticky cross of tiles. Entering the puddle costs one extra AP. Occupy the landing or route around the puddle.',
+  },
+  'tech-birthright': {
+    crest: '▣',
+    label: 'WARRANTY WISP',
+    warning: 'WARRANTY',
+    tell: 'Projects a cover warranty onto a nearby rival. The ally trades movement for guard. Move around the protected ally, displace it, or rout the projector.',
+  },
+  'tech-social': {
+    crest: '▷',
+    label: 'PLAYBACK PUPPET',
+    warning: 'DECOY',
+    tell: 'Marks a false silhouette that attracts available overwatch shots next rival turn. Hold your overwatch, occupy the marked tile, or rout the camera.',
+  },
+} as const
+type TechCrewKind = keyof typeof TECH_CREW_TELLS
+
+export function techCrewKind(unit: Unit): TechCrewKind | null {
+  if (
+    unit.team !== 'rival' ||
+    unit.maxHp !== 1 ||
+    !unit.henchmanName ||
+    unit.lieutenantName ||
+    unit.henchmanType
+  )
+    return null
+  return Object.prototype.hasOwnProperty.call(TECH_CREW_TELLS, unit.identity)
+    ? (unit.identity as TechCrewKind)
+    : null
+}
+
 export function henchmanTell(unit: Unit) {
+  const tech = techCrewKind(unit)
+  if (tech) return { type: tech, ...TECH_CREW_TELLS[tech] }
   const magic = magicCrewKind(unit)
   if (magic) return { type: magic, ...MAGIC_CREW_TELLS[magic] }
+  const mutant = mutantCrewKind(unit)
+  if (mutant) return { type: mutant, ...MUTANT_CREW_TELLS[mutant] }
   if (!unit.henchmanType || unit.lieutenantName || unit.maxHp !== 1) return null
   return { type: unit.henchmanType, ...HENCHMAN_TELLS[unit.henchmanType] }
 }
@@ -383,6 +467,8 @@ export function exposureAt(
         u.team !== unit.team &&
         u.hp > 0 &&
         !magicCrewKind(u) &&
+        !mutantCrewKind(u) &&
+        !techCrewKind(u) &&
         u.henchmanType !== 'windup' &&
         u.henchmanType !== 'cinder' &&
         u.henchmanType !== 'hush' &&
@@ -396,7 +482,7 @@ export function exposureAt(
     .map((u) => ({
       shooter: u.id,
       ...chanceFrom(
-        state.map,
+        mutantShotMap(state),
         u,
         { ...unit, x: point.x, y: point.y },
         { reachBonus: jingleReachBonus(state, u) },
@@ -900,6 +986,7 @@ export function availableMove(state: TrainingState, to: Cell) {
     unit.moved ||
     unit.ap < 1 ||
     actorAt(state, to) ||
+    mutantActiveAt(state, 'mutant-water', unit) ||
     state.phase !== 'active'
   )
     return false
@@ -917,7 +1004,8 @@ export function drytapSlickAt(state: TrainingState, point: Cell): boolean {
 export function movementCost(state: TrainingState, unit: Unit, to: Cell) {
   return (
     moveAP(walkDistance(state, unit, to), unit.mobility) +
-    (drytapSlickAt(state, to) ? 1 : 0)
+    (drytapSlickAt(state, to) ? 1 : 0) +
+    (unit.team === 'squad' && techCrewObstacleAt(state, to) ? 1 : 0)
   )
 }
 function note(state: TrainingState, message: string) {
@@ -958,7 +1046,11 @@ const CREW_TELEGRAPHS = [
   'cinderTarget',
   'magicCrewTarget',
   'magicCrewRule',
+  'techCrewTarget',
+  'techCrewActive',
   'hushTarget',
+  'mutantCrewTarget',
+  'mutantCrewActive',
   'errorTarget',
   'countdownMid',
   'countdownFinish',
@@ -1104,18 +1196,47 @@ function attack(
   defender: Unit,
   damage: number,
 ) {
-  const result = resolveAttack(state, state.map, attacker, defender, damage, {
-    reachBonus: jingleReachBonus(state, attacker),
-  })
-  if (result) strikeProp(state, defender, result.chance.cover)
-  return result
+  if (
+    attacker.team === 'squad' &&
+    (mutantActiveAt(state, 'mutant-discipline', attacker) ||
+      mutantBadgeBlocks(state, attacker, defender))
+  )
+    return null
+  const guard = mutantShieldFor(state, attacker, defender)
+  const prior = {
+    hp: defender.hp,
+    statuses: [...defender.statuses],
+    overwatch: defender.overwatch,
+  }
+  const result = resolveAttack(
+    state,
+    mutantShotMap(state),
+    attacker,
+    defender,
+    damage,
+    {
+      reachBonus: jingleReachBonus(state, attacker),
+    },
+  )
+  if (!result) return null
+  if (result.hit && guard) {
+    defender.hp = prior.hp
+    defender.statuses = prior.statuses
+    defender.overwatch = prior.overwatch
+    guard.hp = 0
+    guard.mutantCrewActive = null
+    return { ...result, intercepted: guard }
+  }
+  strikeProp(state, defender, result.chance.cover)
+  return { ...result, intercepted: null }
 }
 function triggerReactions(state: TrainingState, moved: Unit) {
   // Reactions happen before the mover gets their next action.
   for (const enemy of state.units.filter(
     (u) => u.team !== moved.team && u.hp > 0 && u.overwatch,
   )) {
-    const result = resolveOverwatch(state, state.map, enemy, moved, {
+    if (mutantBadgeBlocks(state, enemy, moved)) continue
+    const result = resolveOverwatch(state, mutantShotMap(state), enemy, moved, {
       reachBonus: jingleReachBonus(state, enemy),
     })
     if (!result) continue
@@ -1165,6 +1286,18 @@ export function fireSelected(state: TrainingState, target: Unit): boolean {
   if (!shooter || state.phase !== 'active') return false
   const result = attack(state, shooter, target, 2)
   if (!result) return false
+  if (result.intercepted) {
+    recordImpact(state, shooter, result.intercepted, true)
+    note(
+      state,
+      aliasFor(result.intercepted) +
+        ' intercepts the shot meant for ' +
+        aliasFor(target) +
+        '.',
+    )
+    updateOutcome(state)
+    return true
+  }
   recordImpact(state, shooter, target, result.hit)
   note(
     state,
@@ -1597,9 +1730,14 @@ function bestShot(state: TrainingState, shooter: Unit, from: Point = shooter) {
     .filter((u) => u.team !== shooter.team && u.hp > 0)
     .map((target) => ({
       target,
-      chance: chanceFrom(state.map, { ...shooter, ...from }, target, {
-        reachBonus: jingleReachBonus(state, shooter, from),
-      }),
+      chance: chanceFrom(
+        mutantShotMap(state),
+        { ...shooter, ...from },
+        target,
+        {
+          reachBonus: jingleReachBonus(state, shooter, from),
+        },
+      ),
     }))
     .filter((choice) => choice.chance.hit > 0)
     .sort(
@@ -1609,6 +1747,163 @@ function bestShot(state: TrainingState, shooter: Unit, from: Point = shooter) {
         a.target.id.localeCompare(b.target.id),
     )[0]
 }
+export function mutantCrewPlan(state: TrainingState, enemy: Unit): boolean {
+  const kind = mutantCrewKind(enemy)
+  if (!kind) return false
+  if (enemy.hp <= 0) return true
+  if (enemy.mutantCrewActive) enemy.mutantCrewActive = null
+  const heroes = state.units.filter(
+    (unit) => unit.team === 'squad' && unit.hp > 0,
+  )
+  const partners = state.units.filter(
+    (unit) => unit.team === enemy.team && unit.id !== enemy.id && unit.hp > 0,
+  )
+  const center = enemy.mutantCrewTarget
+  const support = kind === 'mutant-birthright' || kind === 'mutant-social'
+  const zone =
+    state.rules?.victory.kind === 'hold-zone' ? state.rules.victory.cells : []
+  if (center) {
+    enemy.mutantCrewTarget = null
+    const cells = mutantCrewCells(state, kind, center)
+    const occupant = actorAt(state, center)
+    const victims = heroes.filter((hero) =>
+      cells.some((cell) => gridDistance(cell, hero) === 0),
+    )
+    if (!cells.length) note(state, aliasFor(enemy) + ' loses the marked tile.')
+    else if (kind === 'mutant-air') {
+      const steps = pathDistance(state.map, state.units, enemy, center)
+      if (
+        !occupant &&
+        steps <= (enemy.mobility ?? 3) &&
+        !rivalHazardAt(state, center) &&
+        state.field &&
+        zone.length &&
+        state.field.held > 0
+      ) {
+        enemy.x = center.x
+        enemy.y = center.y
+        enemy.moved = true
+        triggerReactions(state, enemy)
+        if (enemy.hp > 0) {
+          state.field.held--
+          note(state, aliasFor(enemy) + ' steals one relay progress token.')
+        }
+      } else note(state, aliasFor(enemy) + ' loses the escape perch.')
+    } else if (kind === 'mutant-earth') {
+      const prop = state.rules?.props.find(
+        (entry) => gridDistance(entry, center) === 0,
+      )
+      const live = state.field?.props.find((entry) => entry.id === prop?.id)
+      if (
+        prop &&
+        live &&
+        live.hp > 0 &&
+        gridDistance(enemy, center) <= 3 &&
+        lineOfSight(state.map, enemy, center)
+      ) {
+        const blows = live.hp
+        for (let index = 0; index < blows; index++)
+          damageProp(state, prop.id, 'cracks under the charge')
+        for (const victim of victims) hurtUnit(state, victim, 1)
+        note(state, aliasFor(enemy) + ' smashes the marked cover.')
+      }
+    } else if (support) {
+      if (
+        occupant &&
+        occupant.team === enemy.team &&
+        occupant.id !== enemy.id &&
+        gridDistance(enemy, occupant) <= 2 &&
+        lineOfSight(state.map, enemy, occupant)
+      ) {
+        enemy.mutantCrewActive = center
+        note(
+          state,
+          aliasFor(enemy) + ' activates ' + MUTANT_CREW_TELLS[kind].label + '.',
+        )
+      } else note(state, aliasFor(enemy) + ' loses the marked partner.')
+    } else if (
+      kind === 'mutant-fire' ||
+      kind === 'mutant-genius' ||
+      victims.length
+    ) {
+      enemy.mutantCrewActive = center
+      note(
+        state,
+        aliasFor(enemy) + ' activates ' + MUTANT_CREW_TELLS[kind].warning + '.',
+      )
+    } else note(state, aliasFor(enemy) + ' loses the marked hero.')
+    enemy.ap = 0
+    updateOutcome(state)
+    return true
+  }
+  let candidates: Cell[] = heroes
+  if (support)
+    candidates = partners.filter((unit) => gridDistance(enemy, unit) <= 2)
+  else if (kind === 'mutant-earth')
+    candidates = (state.rules?.props ?? []).filter((prop) =>
+      state.field?.props.some((live) => live.id === prop.id && live.hp > 0),
+    )
+  else if (kind === 'mutant-air') {
+    candidates =
+      (state.field?.held ?? 0) > 0
+        ? reachableCells(state.map, state.units, enemy).filter(
+            (point) =>
+              point.steps > 0 &&
+              point.steps <= (enemy.mobility ?? 3) &&
+              zone.some((cell) => gridDistance(cell, point) === 1) &&
+              !rivalHazardAt(state, point),
+          )
+        : []
+  } else if (kind === 'mutant-fire') {
+    candidates = heroes
+      .flatMap((hero) => [-1, 1].map((dy) => ({ x: hero.x, y: hero.y + dy })))
+      .filter((point) => !actorAt(state, point))
+  }
+  const distance = (point: Cell) =>
+    Math.min(...heroes.map((hero) => gridDistance(point, hero)))
+  const reach =
+    kind === 'mutant-discipline' ? 2 : kind === 'mutant-earth' ? 3 : 4
+  const target = candidates
+    .filter(
+      (point) =>
+        inside(state.map, point) &&
+        !tileAt(state.map, point).wall &&
+        gridDistance(enemy, point) <= reach &&
+        lineOfSight(state.map, enemy, point) &&
+        !mutantCrewWarningAt(state, point),
+    )
+    .sort(
+      (a, b) =>
+        distance(a) - distance(b) ||
+        gridDistance(enemy, a) - gridDistance(enemy, b) ||
+        a.y - b.y ||
+        a.x - b.x,
+    )[0]
+  if (target) {
+    enemy.mutantCrewTarget = { x: target.x, y: target.y }
+    note(
+      state,
+      aliasFor(enemy) +
+        ' marks ' +
+        MUTANT_CREW_TELLS[kind].warning +
+        '. ' +
+        MUTANT_CREW_TELLS[kind].tell,
+    )
+  } else magicCrewApproach(state, enemy, support ? partners : heroes)
+  enemy.ap = 0
+  return true
+}
+
+export function applyMutantStuns(state: TrainingState) {
+  for (const hero of state.units)
+    if (
+      hero.team === 'squad' &&
+      hero.hp > 0 &&
+      mutantActiveAt(state, 'mutant-genius', hero)
+    )
+      hero.ap = Math.max(0, hero.ap - 1)
+}
+
 function burrowPlan(state: TrainingState, enemy: Unit): boolean {
   if (enemy.henchmanType !== 'burrow') return false
   const to = enemy.burrowTarget
@@ -2094,7 +2389,7 @@ function rivalExposure(state: TrainingState, enemy: Unit, point: Point) {
   const threats = state.units
     .filter((unit) => unit.team !== enemy.team && unit.hp > 0)
     .map((unit) => ({
-      hit: chanceFrom(state.map, unit, { ...enemy, ...point }).hit,
+      hit: chanceFrom(mutantShotMap(state), unit, { ...enemy, ...point }).hit,
       overwatch: unit.overwatch,
     }))
   return {
@@ -3171,8 +3466,271 @@ export function magicCrewPlan(state: TrainingState, enemy: Unit): boolean {
   return true
 }
 
+function techCrewCells(
+  state: TrainingState,
+  kind: TechCrewKind,
+  center: Cell,
+): Cell[] {
+  if (!inside(state.map, center) || tileAt(state.map, center).wall) return []
+  const offsets =
+    kind === 'tech-air'
+      ? MAGIC_CROSS.filter((point) => point.y === 0)
+      : kind === 'tech-genius' || kind === 'tech-fire'
+        ? MAGIC_CROSS
+        : [{ x: 0, y: 0 }]
+  return offsets
+    .map((offset) => ({ x: center.x + offset.x, y: center.y + offset.y }))
+    .filter(
+      (point) =>
+        inside(state.map, point) &&
+        !tileAt(state.map, point).wall &&
+        (gridDistance(point, center) === 0 ||
+          lineOfSight(state.map, center, point)),
+    )
+}
+
+export function techCrewObstacleAt(state: TrainingState, point: Cell) {
+  for (const enemy of state.units) {
+    const kind = techCrewKind(enemy)
+    if (
+      enemy.hp > 0 &&
+      enemy.techCrewActive &&
+      (kind === 'tech-earth' || kind === 'tech-genius') &&
+      techCrewCells(state, kind, enemy.techCrewActive).some(
+        (cell) => gridDistance(cell, point) === 0,
+      )
+    )
+      return kind === 'tech-earth' ? 'BARRICADE' : 'STICKY'
+  }
+  return null
+}
+
+export function techCrewWarningAt(state: TrainingState, point: Cell) {
+  const obstacle = techCrewObstacleAt(state, point)
+  if (obstacle) return obstacle
+  for (const enemy of state.units) {
+    const kind = techCrewKind(enemy)
+    if (
+      enemy.hp > 0 &&
+      kind &&
+      enemy.techCrewTarget &&
+      techCrewCells(state, kind, enemy.techCrewTarget).some(
+        (cell) => gridDistance(cell, point) === 0,
+      )
+    )
+      return TECH_CREW_TELLS[kind].warning
+  }
+  return null
+}
+
+export function techCrewWarningDescription(warning: string): string {
+  if (warning === 'BARRICADE' || warning === 'STICKY')
+    return 'Entering this tile costs one extra movement AP this round.'
+  const tell = Object.values(TECH_CREW_TELLS).find(
+    (entry) => entry.warning === warning,
+  )
+  return tell?.tell ?? ''
+}
+
+function techCrewLanding(state: TrainingState, enemy: Unit, center: Cell) {
+  const steps = pathDistance(state.map, state.units, enemy, center)
+  return steps === 2 && !rivalHazardAt(state, center)
+}
+
+function techCrewAlly(
+  state: TrainingState,
+  enemy: Unit,
+  center: Cell,
+  reach: number,
+) {
+  const ally = actorAt(state, center)
+  return ally &&
+    ally.team === enemy.team &&
+    ally.id !== enemy.id &&
+    gridDistance(ally, enemy) <= reach &&
+    lineOfSight(state.map, enemy, ally)
+    ? ally
+    : null
+}
+
+export function techCrewPlan(state: TrainingState, enemy: Unit): boolean {
+  const kind = techCrewKind(enemy)
+  if (!kind) return false
+  if (enemy.hp <= 0) return true
+  if (enemy.techCrewActive) enemy.techCrewActive = null
+  const heroes = state.units.filter(
+    (unit) => unit.team === 'squad' && unit.hp > 0,
+  )
+  const partners = state.units.filter(
+    (unit) => unit.team === enemy.team && unit.id !== enemy.id && unit.hp > 0,
+  )
+  const center = enemy.techCrewTarget
+  if (center) {
+    enemy.techCrewTarget = null
+    const cells = techCrewCells(state, kind, center)
+    const occupant = actorAt(state, center)
+    if (!cells.length) note(state, aliasFor(enemy) + ' loses its marked tile.')
+    else if (kind === 'tech-fire') {
+      const wet = cells.some((cell) =>
+        state.rules?.hazards.some(
+          (hazard) =>
+            hazard.kind === 'water' && gridDistance(cell, hazard) === 0,
+        ),
+      )
+      if (
+        wet ||
+        (occupant?.team === 'squad' && occupant.statuses.includes('guarded'))
+      )
+        note(state, aliasFor(enemy) + ' has its slag quenched.')
+      else {
+        for (const prop of state.rules?.props ?? [])
+          if (cells.some((cell) => gridDistance(cell, prop) === 0))
+            damageProp(state, prop.id, 'melts in the slag')
+        note(state, aliasFor(enemy) + ' melts nearby breakable cover.')
+      }
+    } else if (kind === 'tech-air') {
+      for (const hero of heroes)
+        if (
+          cells.some((cell) => gridDistance(cell, hero) === 0) &&
+          !hero.statuses.includes('sealed')
+        )
+          hero.statuses.push('sealed')
+      note(state, aliasFor(enemy) + ' grounds signature powers in the lane.')
+    } else if (kind === 'tech-earth') {
+      if (!occupant) {
+        enemy.techCrewActive = center
+        note(state, aliasFor(enemy) + ' raises the temporary barricade.')
+      } else
+        note(state, aliasFor(enemy) + ' cannot build on an occupied permit.')
+    } else if (kind === 'tech-water' || kind === 'tech-birthright') {
+      const ally = techCrewAlly(
+        state,
+        enemy,
+        center,
+        kind === 'tech-water' ? 1 : 3,
+      )
+      if (ally) {
+        if (!ally.statuses.includes('guarded')) ally.statuses.push('guarded')
+        if (kind === 'tech-water') {
+          ally.statuses = ally.statuses.filter((status) => status !== 'marked')
+          ally.fired = true
+          ally.overwatch = false
+        } else ally.moved = true
+      }
+      note(
+        state,
+        aliasFor(enemy) +
+          (ally
+            ? kind === 'tech-water'
+              ? ' inflates the rescue bubble.'
+              : ' issues the cover warranty.'
+            : ' loses the protected partner.'),
+      )
+    } else if (kind === 'tech-discipline') {
+      const ally = techCrewAlly(state, enemy, center, 1)
+      const advanced = ally && magicCrewEncore(state, enemy, center)
+      note(
+        state,
+        aliasFor(enemy) +
+          (advanced
+            ? ' completes the ribbon sprint.'
+            : ' loses the ribbon relay.'),
+      )
+    } else if (kind === 'tech-genius') {
+      if (techCrewLanding(state, enemy, center)) {
+        enemy.x = center.x
+        enemy.y = center.y
+        enemy.moved = true
+        enemy.techCrewActive = center
+        triggerReactions(state, enemy)
+        note(state, aliasFor(enemy) + ' ricochets into a sticky landing.')
+      } else note(state, aliasFor(enemy) + ' loses its landing.')
+    } else {
+      if (!occupant) {
+        const decoy = { ...enemy, ...center, hp: 1 }
+        for (const watcher of heroes) {
+          // Use the real reaction resolver, but never damage the actual crew
+          // or add the ephemeral projection to the canonical save roster.
+          const reaction = resolveOverwatch(state, state.map, watcher, {
+            ...decoy,
+          })
+          if (reaction)
+            note(
+              state,
+              aliasFor(watcher) + ' spends overwatch on false footage.',
+            )
+        }
+      }
+      note(state, aliasFor(enemy) + ' ends the false broadcast.')
+    }
+    enemy.ap = 0
+    updateOutcome(state)
+    return true
+  }
+  const support =
+    kind === 'tech-water' ||
+    kind === 'tech-discipline' ||
+    kind === 'tech-birthright'
+  let candidates: Cell[] = heroes
+  if (support) {
+    candidates = partners.filter(
+      (unit) =>
+        gridDistance(enemy, unit) <= (kind === 'tech-birthright' ? 3 : 1),
+    )
+  } else if (kind === 'tech-fire') {
+    candidates = (state.rules?.props ?? []).filter((prop) =>
+      state.field?.props.some((live) => live.id === prop.id && live.hp > 0),
+    )
+  } else if (kind === 'tech-earth' || kind === 'tech-social') {
+    candidates = heroes
+      .flatMap((hero) =>
+        MAGIC_CROSS.filter((offset) => offset.x || offset.y).map((offset) => ({
+          x: hero.x + offset.x,
+          y: hero.y + offset.y,
+        })),
+      )
+      .filter((point) => !actorAt(state, point))
+  } else if (kind === 'tech-genius') {
+    candidates = reachableCells(state.map, state.units, enemy).filter(
+      (point) => point.steps === 2 && !rivalHazardAt(state, point),
+    )
+  }
+  const distance = (point: Cell) =>
+    Math.min(...heroes.map((hero) => gridDistance(point, hero)))
+  const target = candidates
+    .filter(
+      (point) =>
+        inside(state.map, point) &&
+        !tileAt(state.map, point).wall &&
+        gridDistance(enemy, point) <= 4 &&
+        lineOfSight(state.map, enemy, point) &&
+        !techCrewWarningAt(state, point),
+    )
+    .sort(
+      (a, b) =>
+        distance(a) - distance(b) ||
+        gridDistance(enemy, a) - gridDistance(enemy, b) ||
+        a.y - b.y ||
+        a.x - b.x,
+    )[0]
+  if (target) {
+    enemy.techCrewTarget = { x: target.x, y: target.y }
+    note(
+      state,
+      aliasFor(enemy) +
+        ' marks ' +
+        TECH_CREW_TELLS[kind].warning +
+        '. ' +
+        TECH_CREW_TELLS[kind].tell,
+    )
+  } else magicCrewApproach(state, enemy, support ? partners : heroes)
+  enemy.ap = 0
+  return true
+}
+
 function enemyPlan(state: TrainingState, enemy: Unit) {
   if (
+    mutantCrewPlan(state, enemy) ||
     signatureLieutenantPlan(state, enemy) ||
     lieutenantPlan(state, enemy) ||
     burrowPlan(state, enemy) ||
@@ -3184,7 +3742,8 @@ function enemyPlan(state: TrainingState, enemy: Unit) {
     countdownPlan(state, enemy) ||
     mistakePlan(state, enemy) ||
     jinglePlan(state, enemy) ||
-    magicCrewPlan(state, enemy)
+    magicCrewPlan(state, enemy) ||
+    techCrewPlan(state, enemy)
   )
     return
   if (retreatRival(state, enemy)) return
@@ -3492,12 +4051,20 @@ export function endTurn(state: TrainingState) {
   const encoreResolved = new Set<string>()
   for (const enemy of state.units) {
     if (state.phase !== 'active') break
-    if (
-      enemy.hp > 0 &&
-      magicCrewKind(enemy) === 'magic-social' &&
-      enemy.magicCrewTarget
-    ) {
+    if (enemy.hp <= 0) continue
+    const tech = techCrewKind(enemy)
+    if (magicCrewKind(enemy) === 'magic-social' && enemy.magicCrewTarget) {
       magicCrewPlan(state, enemy)
+      encoreResolved.add(enemy.id)
+    } else if (
+      enemy.techCrewTarget &&
+      (tech === 'tech-water' ||
+        tech === 'tech-discipline' ||
+        tech === 'tech-birthright' ||
+        tech === 'tech-social')
+    ) {
+      // Support and decoys must resolve before their allies spend AP.
+      techCrewPlan(state, enemy)
       encoreResolved.add(enemy.id)
     }
   }
@@ -3520,6 +4087,7 @@ export function endTurn(state: TrainingState) {
   arriveWaves(state)
   refreshTurn(state.units, 'squad')
   tickPowerCooldowns(state.units, 'squad')
+  applyMutantStuns(state)
   if (!selectedUnit(state))
     state.selected = state.units.find((u) => u.team === 'squad' && u.hp > 0)!.id
   const warnings = state.units.filter(

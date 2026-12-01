@@ -328,6 +328,7 @@ type Platform = {
     | 'pier'
     | 'drift'
     | 'spout'
+    | 'planter'
   x: number
   y: number
   w: number
@@ -1798,6 +1799,21 @@ export class PlumberRun implements ArcadeGameInstance {
       }
     }
     this.platforms = []
+    for (const planter of def.planters ?? []) {
+      const x = planter.col * TILE
+      const y = planter.row * TILE
+      this.platforms.push({
+        kind: 'planter',
+        x,
+        y,
+        w: TILE * 4,
+        baseX: x,
+        baseY: y,
+        sign: planter.direction,
+        dx: 0,
+        dy: 0,
+      })
+    }
     // The autopilot and attract demo ride the piers as fixed decks.
     const piers = def.sinkingPiers
     this.piersSink = !!piers && !this.autopilot
@@ -6553,6 +6569,15 @@ export class PlumberRun implements ArcadeGameInstance {
   }
 
   platformAt(p: Platform, t: number): { x: number; y: number } {
+    if (p.kind === 'planter') {
+      if (this.wildwaterActive && this.wildwater?.greenhouseSpin)
+        return { x: p.baseX, y: p.baseY }
+      const angle = p.sign * Math.sin((t * Math.PI * 2) / 180) * 0.55
+      return {
+        x: p.baseX + Math.sin(angle) * 48,
+        y: p.baseY + (Math.cos(angle) - 1) * 48,
+      }
+    }
     if (p.kind === 'assembly')
       return {
         x: p.baseX + p.sign * 8 * Math.sin((t * Math.PI * 2) / 100),
@@ -8826,6 +8851,25 @@ export class PlumberRun implements ArcadeGameInstance {
     const t = this.tick
     for (const p of this.platforms) {
       if (p.kind === 'lantern' || p.kind === 'cargo') continue
+      if (p.kind === 'planter') {
+        const fixed = this.wildwaterActive && this.wildwater?.greenhouseSpin
+        const center = p.x + p.w / 2
+        g.strokeStyle = '#e0c483'
+        g.lineWidth = 2
+        g.beginPath()
+        g.moveTo(p.baseX + p.w / 2, p.baseY - 48)
+        g.lineTo(center, p.y)
+        g.stroke()
+        g.fillStyle = fixed ? '#e8bd63' : '#aa684a'
+        g.fillRect(p.x, p.y, p.w, 8)
+        g.fillStyle = '#75ab53'
+        for (let col = 6; col < p.w; col += 12) {
+          g.beginPath()
+          g.ellipse(p.x + col, p.y - 4, 7, 5, -0.5, 0, Math.PI * 2)
+          g.fill()
+        }
+        continue
+      }
       if (p.kind === 'assembly') {
         for (let k = 0; k < 2; k++)
           drawSprite(
@@ -9859,7 +9903,10 @@ export class PlumberRun implements ArcadeGameInstance {
       }
       return
     }
-    if (this.stage.code === '3-f' && boss.state === 'tell') {
+    if (
+      (this.stage.code === '3-f' || this.stage.code === '3-4') &&
+      boss.state === 'tell'
+    ) {
       g.fillStyle = '#f4bb61'
       for (let i = 0; i < 5; i++) {
         const x = boss.x - 22 + i * 11

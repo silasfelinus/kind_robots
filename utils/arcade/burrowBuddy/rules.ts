@@ -128,6 +128,8 @@ export const GRUMPS: Record<GrumpKind, GrumpRules> = {
     worth: 1.5,
   },
   mimic: { name: 'MIMIC TURNIP', popAt: 2, ghosts: false, pace: 1.1, worth: 1 },
+  snail: { name: 'SNAIL', popAt: 4, ghosts: false, pace: 0.55, worth: 1.5 },
+  firefly: { name: 'FIREFLY', popAt: 1, ghosts: false, pace: 1.15, worth: 1 },
 }
 
 export type Mood = 'calm' | 'restless' | 'ghost'

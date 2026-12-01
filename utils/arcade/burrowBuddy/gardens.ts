@@ -29,6 +29,8 @@ export const GRUMP_KINDS = [
   'pillbug',
   'cricket',
   'mimic',
+  'snail',
+  'firefly',
 ] as const
 export type GrumpKind = (typeof GRUMP_KINDS)[number]
 
@@ -43,7 +45,8 @@ export const TOOL_KINDS = [
 export type ToolKind = (typeof TOOL_KINDS)[number]
 
 /** Slice 1 runs today's rule; the Seasons add Plant the Seeds, Keepsakes and the rest. */
-export type GardenObjective = 'puff-them-all' | 'plant-seeds' | 'keepsakes'
+export type GardenObjective =
+  'puff-them-all' | 'plant-seeds' | 'keepsakes' | 'worm-escort'
 export type GardenSeason = 'spring' | 'summer' | 'endless'
 export type TerrainPatch = {
   x: number
@@ -121,6 +124,8 @@ const GRUMP_LETTERS: Record<string, GrumpKind> = {
   p: 'pillbug',
   c: 'cricket',
   m: 'mimic',
+  n: 'snail',
+  f: 'firefly',
 }
 
 export const cellKey = (x: number, y: number) => y * COLS + x
@@ -208,6 +213,8 @@ export function parseGarden(layout: GardenLayout): GardenPlan {
   }
   if (plan.objective === 'plant-seeds' && !plan.targets.length)
     throw new Error(`${layout.id}: planting needs seed beds`)
+  if (plan.objective === 'worm-escort' && plan.targets.length !== 1)
+    throw new Error(`${layout.id}: one worm required`)
   if (plan.objective === 'keepsakes' && plan.targets.length !== 5)
     throw new Error(`${layout.id}: five keepsakes required`)
   for (const p of [...plan.clay, ...plan.dark]) {
@@ -374,7 +381,7 @@ export const GARDEN_LAYOUTS: readonly GardenLayout[] = [
       '...T....#..#c#T.',
       '......C.#.......',
       '........@.......',
-      '..#g#......11...',
+      '..#n#......11...',
       '...........11...',
       '......S.........',
       '................',
@@ -404,8 +411,8 @@ export const GARDEN_LAYOUTS: readonly GardenLayout[] = [
       '.......#...11...',
       '.....C.#...11...',
       '.......@........',
-      '..#b#.........T.',
-      '...........#g#..',
+      '..#n#.........T.',
+      '...........#f#..',
       '...S.....#......',
       '................',
       '.....T......#m#.',
@@ -437,13 +444,13 @@ export const GARDEN_LAYOUTS: readonly GardenLayout[] = [
     rows: [
       '........#.......',
       '...#p#T.#.......',
-      '........#.#c#.T.',
+      '........#.#f#.T.',
       '..11....#.......',
       '..11..C.#....C..',
       '........@#......',
       '...........22...',
       '....#......22...',
-      '..#g#...........',
+      '..#n#...........',
       '......T.......#.',
       '.S.........#b#..',
       '....#m#...S.....',
@@ -454,6 +461,8 @@ export const GARDEN_LAYOUTS: readonly GardenLayout[] = [
     id: 'worm-tunnel',
     name: 'WORM TUNNEL',
     par: 140,
+    objective: 'worm-escort',
+    targets: [{ x: 14, y: 12 }],
     season: 'summer',
     clay: [{ x: 0, y: 2, width: 6, height: 8 }],
     dark: [{ x: 0, y: 8, width: 16, height: 6 }],
@@ -468,9 +477,9 @@ export const GARDEN_LAYOUTS: readonly GardenLayout[] = [
       '.......#........',
       '.....C.#..111...',
       '.......@..111...',
-      '..#p#...........',
+      '..#n#...........',
       '................',
-      '........#...#b#.',
+      '........#...#f#.',
       '.....S..........',
       '.............#..',
       '..T.....#m#.....',
@@ -493,11 +502,11 @@ export const GARDEN_LAYOUTS: readonly GardenLayout[] = [
     tools: ['quick', 'headlamp'],
     rows: [
       '........#.......',
-      '...#g#..#.......',
+      '...#n#..#.......',
       '......T.#....T..',
       '..11....#.......',
       '..11.C..#.......',
-      '........#.S#p#..',
+      '........#.S#f#..',
       '........@#......',
       '..#b#.......22..',
       '.S..........22..',
@@ -523,13 +532,13 @@ export const GARDEN_LAYOUTS: readonly GardenLayout[] = [
     rows: [
       '.......#........',
       '.....T.#.#b#....',
-      '.#g#...#.....T..',
+      '.#n#...#.....T..',
       '.......#..S.....',
       '..11.C.#...#m#..',
       '..11...@#.......',
       '................',
       '...........22...',
-      '..#p##...C.22...',
+      '..#f##...C.22...',
       '....S...........',
       '......T....#b##.',
       '...#c#..........',

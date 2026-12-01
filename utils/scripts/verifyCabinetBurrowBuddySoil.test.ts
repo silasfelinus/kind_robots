@@ -61,6 +61,7 @@ import { emptyInput, type InputFrame } from '../arcade/types'
 type Mover = { tx: number; ty: number; nx: number; ny: number; p: number }
 type Enemy = {
   kind: GrumpKind
+  facing: number
   m: Mover
   spawn: { tx: number; ty: number }
   ghost: boolean
@@ -108,6 +109,12 @@ type Game = {
   remainingTargets: Cell[]
   carryingSeed: boolean
   litLanterns: Set<number>
+  slime: Map<number, number>
+  worm: Cell | null
+  escorting: boolean
+  updateWorm(x: number, y: number): void
+  checkWormDanger(): void
+  grumpGoal(): { x: number; y: number }
   objectiveComplete(): boolean
   lastSlump: { crushed: number; chain: number; bonus: number } | null
   update(input: InputFrame): void
@@ -369,6 +376,65 @@ const BUDDY = '..........@.....'
     return ticks
   }
   assert.ok(timeToDig(true) > timeToDig(false) * 1.7)
+}
+
+// Summer enemies and escort: a harmless firefly becomes a light, a snail
+// blocks a head-on puff, and a worm must follow Buddy all the way to the lawn.
+{
+  const game = garden([SKY, BUDDY, '................', '..#n##f#........'])
+  const snail = game.enemies[0]!
+  place(game, 2, 4, 1)
+  snail.facing = 3
+  game.update(frame({}, { a: true }))
+  assert.equal(snail.inflate, 0, 'snail shell deflects head-on puff')
+  snail.m = { tx: 3, ty: 4, nx: 3, ny: 4, p: 0 }
+  snail.facing = 1
+  game.update(frame({}, { a: true }))
+  assert.equal(snail.inflate, 1, 'puff from behind sticks')
+  game.render(stub)
+}
+{
+  const game = garden([SKY, BUDDY, '................', '..##f#..........'])
+  const firefly = game.enemies[0]!
+  place(game, 3, 4, 1)
+  const lives = game.lives
+  game.update(frame({}, { a: true }))
+  assert.ok(!game.enemies.includes(firefly))
+  assert.ok(game.litLanterns.has(cellKey(4, 4)))
+  assert.equal(game.lives, lives)
+  game.render(stub)
+}
+{
+  const game = play(3)
+  game.startLevel(10)
+  const start = game.plan.targets[0]!
+  assert.equal(game.plan.objective, 'worm-escort')
+  game.enemies = []
+  place(game, start.x, start.y)
+  game.update(frame())
+  assert.equal(game.escorting, true)
+  for (let y = start.y - 1; y >= 0; y--) {
+    place(game, start.x, y)
+    game.dug[cellKey(start.x, y)] = 1
+    game.dug[cellKey(start.x, y + 1)] = 1
+    game.update(frame())
+  }
+  assert.ok(game.objectiveComplete(), 'worm follows Buddy to the surface')
+  assert.equal(game.worm, null)
+}
+{
+  const game = play(3)
+  game.startLevel(10)
+  const start = game.plan.targets[0]!
+  place(game, start.x, start.y)
+  game.updateWorm(start.x, start.y)
+  assert.equal(game.escorting, true)
+  const enemy = game.enemies.find((e) => e.kind !== 'firefly')!
+  enemy.m = { tx: start.x, ty: start.y, nx: start.x, ny: start.y, p: 0 }
+  game.checkWormDanger()
+  assert.equal(game.escorting, false)
+  assert.deepEqual(game.worm, start, 'a caught worm returns to the burrow')
+  assert.equal(game.objectiveComplete(), false)
 }
 
 // --- slump rules ----------------------------------------------------------------------------------

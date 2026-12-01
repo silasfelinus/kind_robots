@@ -27,6 +27,7 @@ const navigationPermissionSchema = z.enum([
   'member',
   'family',
   'mature',
+  'adult',
   'admin',
 ])
 

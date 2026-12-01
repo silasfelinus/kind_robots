@@ -13,7 +13,7 @@ route: /admin/monstrique
 sort: 11
 image: /monstrique/front/studio-card.webp
 requiredRole: ADMIN
-requiredPermission: mature
+requiredPermission: adult
 tutorial:
   title: Last Call Motor Lodge
   image: /monstrique/front/studio-card.webp

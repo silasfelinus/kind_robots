@@ -265,7 +265,7 @@ assert.match(
 // Silas 2026-11-11: "our monstrique and monstrique bible should be one link."
 const channel = repo('content/channels/admin/monstress-convention.md')
 assert.match(channel, /requiredRole: ADMIN/)
-assert.match(channel, /requiredPermission: mature/)
+assert.match(channel, /requiredPermission: adult/)
 assert.match(channel, /route: \/admin\/monstrique\n/)
 assert.match(channel, /label: Monstrique Studio/)
 assert.match(channel, /^image: \/monstrique\/front\/studio-card\.webp$/m)

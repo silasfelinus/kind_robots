@@ -108,8 +108,8 @@
           <MaturityToggle
             v-if="channel.channelKey === 'admin' && showMatureAdminOptIn"
             variant="resource"
-            label="Mature studios are hidden"
-            hidden-text="Enable mature content to see private adult previews in Admin."
+            label="Mature previews are off"
+            hidden-text="Enable mature content to open private adult previews in Admin."
             visible-text="Mature previews are visible."
           />
 
@@ -358,8 +358,8 @@
               "
               variant="resource"
               class="mb-3"
-              label="Mature studios are hidden"
-              hidden-text="Enable mature content to see private adult previews in Admin."
+              label="Mature previews are off"
+              hidden-text="Enable mature content to open private adult previews in Admin."
               visible-text="Mature previews are visible."
             />
 

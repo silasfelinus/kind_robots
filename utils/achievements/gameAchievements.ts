@@ -300,6 +300,7 @@ const MAIN_GAMES: AchievementGame[] = [
     section: 'monstress-convention',
     route: '/play/monstrique',
     arcade: false,
+    adminOnly: true,
     main: true,
   },
   {

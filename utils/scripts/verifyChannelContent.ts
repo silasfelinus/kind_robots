@@ -39,6 +39,7 @@ const allowedPermissions = new Set([
   'member',
   'family',
   'mature',
+  'adult',
   'admin',
 ])
 const navigationKeyPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
@@ -153,7 +154,11 @@ async function readDocument(file: string): Promise<NavigationDocument> {
   }
 }
 
-function addError(errors: string[], document: NavigationDocument, message: string): void {
+function addError(
+  errors: string[],
+  document: NavigationDocument,
+  message: string,
+): void {
   errors.push(`${document.file}: ${message}`)
 }
 
@@ -194,7 +199,10 @@ function validateKey(
   }
 }
 
-function validateChannelDocument(errors: string[], document: NavigationDocument): void {
+function validateChannelDocument(
+  errors: string[],
+  document: NavigationDocument,
+): void {
   if (!document.contentType) addError(errors, document, 'missing contentType')
   if (!document.channelKey) addError(errors, document, 'missing channelKey')
   if (!['channel', 'tab'].includes(document.contentType)) {
@@ -207,16 +215,25 @@ function validateChannelDocument(errors: string[], document: NavigationDocument)
   validateAccess(errors, document)
 }
 
-function validatePageDocument(errors: string[], document: NavigationDocument): void {
+function validatePageDocument(
+  errors: string[],
+  document: NavigationDocument,
+): void {
   if (document.contentType && document.contentType !== 'page') {
-    addError(errors, document, `unexpected page contentType ${document.contentType}`)
+    addError(
+      errors,
+      document,
+      `unexpected page contentType ${document.contentType}`,
+    )
   }
   validateKey(errors, document, 'channelKey', document.channelKey)
   validateKey(errors, document, 'tabKey', document.tabKey)
   validateAccess(errors, document)
 }
 
-async function validateChannelSelectorOverflow(errors: string[]): Promise<void> {
+async function validateChannelSelectorOverflow(
+  errors: string[],
+): Promise<void> {
   const source = await readFile(channelSelectorFile, 'utf8')
   const flyoutClass = source.match(
     /ref="channelFlyout"[\s\S]*?class="([^"]+)"/,
@@ -285,7 +302,9 @@ async function validateChannelTutorial(
   channel: NavigationDocument,
 ): Promise<void> {
   const source = await readFile(resolve(repositoryRoot, channel.file), 'utf8')
-  const frontMatter = source.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/)?.[1]
+  const frontMatter = source.match(
+    /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/,
+  )?.[1]
   if (!frontMatter) {
     addError(errors, channel, 'missing YAML frontmatter for channel tutorial')
     return
@@ -307,27 +326,41 @@ async function validateChannelTutorial(
   const fields = tutorial as Record<string, unknown>
   for (const field of ['title', 'overview', 'hero']) {
     if (!hasText(fields[field])) {
-      addError(errors, channel, `tutorial.${field} must contain authored text or a hero image path`)
+      addError(
+        errors,
+        channel,
+        `tutorial.${field} must contain authored text or a hero image path`,
+      )
     }
   }
   if (!Array.isArray(fields.sections) || fields.sections.length === 0) {
-    addError(errors, channel, 'tutorial.sections requires at least one authored section')
+    addError(
+      errors,
+      channel,
+      'tutorial.sections requires at least one authored section',
+    )
     return
   }
 
   const seenKeys = new Set<string>()
   for (const [index, rawSection] of fields.sections.entries()) {
-    const section = rawSection && typeof rawSection === 'object' && !Array.isArray(rawSection)
-      ? rawSection as Record<string, unknown>
-      : {}
+    const section =
+      rawSection && typeof rawSection === 'object' && !Array.isArray(rawSection)
+        ? (rawSection as Record<string, unknown>)
+        : {}
     for (const field of ['key', 'title', 'body', 'image']) {
       if (!hasText(section[field])) {
-        addError(errors, channel, `tutorial.sections[${index}].${field} is required`)
+        addError(
+          errors,
+          channel,
+          `tutorial.sections[${index}].${field} is required`,
+        )
       }
     }
     if (hasText(section.key)) {
       const key = section.key as string
-      if (seenKeys.has(key)) addError(errors, channel, `duplicate tutorial section key ${key}`)
+      if (seenKeys.has(key))
+        addError(errors, channel, `duplicate tutorial section key ${key}`)
       seenKeys.add(key)
     }
   }
@@ -342,23 +375,33 @@ async function main(): Promise<void> {
   await validateChannelSelectorOverflow(errors)
   const channels = documents.filter((item) => item.contentType === 'channel')
   const tabs = documents.filter((item) => item.contentType === 'tab')
-  const channelsByKey = new Map(channels.map((channel) => [channel.channelKey, channel]))
+  const channelsByKey = new Map(
+    channels.map((channel) => [channel.channelKey, channel]),
+  )
   const tabsByLocation = new Map<string, NavigationDocument>()
   const tabsByChannelRoute = new Map<string, NavigationDocument[]>()
 
   for (const document of documents) validateChannelDocument(errors, document)
 
-  await Promise.all(channels.map((channel) => validateChannelTutorial(errors, channel)))
+  await Promise.all(
+    channels.map((channel) => validateChannelTutorial(errors, channel)),
+  )
 
   for (const channel of channels) {
     if (!channel.defaultTab) addError(errors, channel, 'missing defaultTab')
-    if (!channel.route.startsWith('/')) addError(errors, channel, 'route must start with /')
+    if (!channel.route.startsWith('/'))
+      addError(errors, channel, 'route must start with /')
     if (!expectedChannels.includes(channel.channelKey)) {
-      addError(errors, channel, `unexpected top-level channel ${channel.channelKey}`)
+      addError(
+        errors,
+        channel,
+        `unexpected top-level channel ${channel.channelKey}`,
+      )
     }
   }
   for (const expected of expectedChannels) {
-    if (!channelsByKey.has(expected)) errors.push(`missing required channel ${expected}`)
+    if (!channelsByKey.has(expected))
+      errors.push(`missing required channel ${expected}`)
   }
 
   for (const tab of tabs) {
@@ -372,7 +415,8 @@ async function main(): Promise<void> {
 
     const location = `${tab.channelKey}/${tab.tabKey}`
     const duplicate = tabsByLocation.get(location)
-    if (duplicate) errors.push(`${tab.file}: duplicates ${location} from ${duplicate.file}`)
+    if (duplicate)
+      errors.push(`${tab.file}: duplicates ${location} from ${duplicate.file}`)
     else tabsByLocation.set(location, tab)
 
     if (tab.route) {
@@ -427,7 +471,11 @@ async function main(): Promise<void> {
     if (channel.defaultTab && !defaultTab) {
       addError(errors, channel, `defaultTab does not exist: ${location}`)
     } else if (defaultTab && !defaultTab.route.startsWith('/')) {
-      addError(errors, channel, `defaultTab must be a routed destination: ${location}`)
+      addError(
+        errors,
+        channel,
+        `defaultTab must be a routed destination: ${location}`,
+      )
     }
   }
 
@@ -436,7 +484,8 @@ async function main(): Promise<void> {
       errors.push(`${slug}: unknown placement channel ${placement.channelKey}`)
     }
     const location = `${placement.channelKey}/${placement.tabKey}`
-    if (!tabsByLocation.has(location)) errors.push(`${slug}: unknown placement tab ${location}`)
+    if (!tabsByLocation.has(location))
+      errors.push(`${slug}: unknown placement tab ${location}`)
   }
 
   const pageFiles = (await markdownFiles(contentDirectory)).filter(
@@ -453,7 +502,8 @@ async function main(): Promise<void> {
       continue
     }
     const location = `${page.channelKey}/${page.tabKey}`
-    if (!tabsByLocation.has(location)) addError(errors, page, `references unknown tab ${location}`)
+    if (!tabsByLocation.has(location))
+      addError(errors, page, `references unknown tab ${location}`)
   }
 
   /*
@@ -494,8 +544,12 @@ async function main(): Promise<void> {
       route: tab.route,
     }))
   const manifestIssues = validateNavManifest(manifestEntries)
-  const manifestWarnings = manifestIssues.filter((issue) => issue.severity === 'warning')
-  const manifestErrors = manifestIssues.filter((issue) => issue.severity === 'error')
+  const manifestWarnings = manifestIssues.filter(
+    (issue) => issue.severity === 'warning',
+  )
+  const manifestErrors = manifestIssues.filter(
+    (issue) => issue.severity === 'error',
+  )
 
   for (const warning of manifestWarnings) {
     console.warn(
@@ -514,7 +568,9 @@ async function main(): Promise<void> {
   }
 
   if (errors.length) {
-    console.error(`Channel content contract failed with ${errors.length} error(s):`)
+    console.error(
+      `Channel content contract failed with ${errors.length} error(s):`,
+    )
     for (const error of errors) console.error(`- ${error}`)
     process.exitCode = 1
     return

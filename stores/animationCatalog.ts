@@ -1340,6 +1340,18 @@ export const ANIMATION_EFFECTS = [
     generationSafe: true,
     preferredSurface: 'fullscreen',
   },
+  {
+    id: 'turtle-hatchling-moonrun',
+    label: 'Turtle Hatchling Moonrun',
+    reveal: 'Hatchlings boil out of the sand and race the moonlit surf',
+    icon: 'kind-icon:egg',
+    tooltip:
+      'Sea-turtle nests erupt on a moonlit beach and hatchlings flipper-walk toward the glittering sea until a wave carries them out 🐢 a lantern lures them off course, so move it away; click the dry sand to start a nest',
+    color: '#8fa6d8',
+    releasedAt: '2026-12-01T14:00:00Z',
+    generationSafe: true,
+    preferredSurface: 'fullscreen',
+  },
 ] as const satisfies readonly AnimationEffectDefinition[]
 
 export type AnimationEffectId = (typeof ANIMATION_EFFECTS)[number]['id']

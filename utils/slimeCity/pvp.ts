@@ -203,7 +203,7 @@ export function pvpTakebackState(
   if (
     !last ||
     last.side !== seat ||
-    !['play', 'power', 'activate'].includes(last.t)
+    !['play', 'power', 'activate', 'move'].includes(last.t)
   )
     return result('Nothing to take back this turn.')
   if (!left) return result('No take-backs left this turn.')
@@ -437,6 +437,22 @@ export function pvpCommand(raw: unknown, side: Side): ClashCommand | null {
       )
         return null
       return { t: 'activate', side, uid: Number(value.uid) }
+    case 'move':
+      if (
+        !only('t', 'uid', 'lane') ||
+        !Number.isSafeInteger(value.uid) ||
+        Number(value.uid) < 1 ||
+        !Number.isSafeInteger(value.lane) ||
+        Number(value.lane) < 0 ||
+        Number(value.lane) > 4
+      )
+        return null
+      return {
+        t: 'move',
+        side,
+        uid: Number(value.uid),
+        lane: Number(value.lane),
+      }
     case 'pass':
     case 'strike':
     case 'end':

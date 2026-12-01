@@ -13,14 +13,30 @@ import { MERCENARY_CARDS } from './mercenaryCards'
 
 export type Color = 'red' | 'blue' | 'purple' | 'green' | 'gold'
 export type TeamId =
-  'catgirls' | 'bloodfairies' | 'ironjaw' | 'riot' | 'undertow' | 'exchange'
+  | 'catgirls'
+  | 'bloodfairies'
+  | 'ironjaw'
+  | 'riot'
+  | 'undertow'
+  | 'exchange'
 export type ModeId = 'blackout' | 'gridiron' | 'bloodrush' | 'turf'
 export type CardKind = 'creature' | 'spell' | 'trap' | 'equipment'
 export type Side = 'player' | 'enemy'
 export type AttackStyle =
-  'claw' | 'arrow' | 'spell' | 'sword' | 'hammer' | 'blast'
+  | 'claw'
+  | 'arrow'
+  | 'spell'
+  | 'sword'
+  | 'hammer'
+  | 'blast'
 export type WinPath =
-  'flag' | 'score' | 'rout' | 'time' | 'monster' | 'base' | 'territory'
+  | 'flag'
+  | 'score'
+  | 'rout'
+  | 'time'
+  | 'monster'
+  | 'base'
+  | 'territory'
 /**
  * Arena orders (Silas, 2026-11-02): creatures fight on their own, so the
  * player's only board decision is whether each one pushes for the enemy base
@@ -62,6 +78,8 @@ export type Keyword =
   | 'pierce'
   | 'snare'
   | 'collect'
+  /** CLASH: once per own turn, may step to an adjacent empty alley. */
+  | 'prowl'
 export type Effect =
   | 'zap'
   | 'heal'
@@ -517,6 +535,10 @@ export const KEYWORDS: Record<Keyword, { label: string; text: string }> = {
   collect: {
     label: 'COLLECT',
     text: 'Each damaging blow puts the other crew 1 mana in debt (most 3).',
+  },
+  prowl: {
+    label: 'PROWL',
+    text: 'Once on each of your turns, it may step to an adjacent empty alley.',
   },
 }
 
@@ -4160,6 +4182,7 @@ export const TURF_KEYWORDS: Record<Keyword, string> = {
   snare: 'strips the wards off enemy groups beside it.',
   collect:
     'each stone its landing captures puts the other crew 1 mana in debt.',
+  prowl: 'has no TURF effect.',
 }
 
 function turfDuration(card: Card, salt: number): number {
@@ -4609,6 +4632,7 @@ const PARITY_KEYWORD_WORTH: Record<Keyword, number> = {
   pierce: 1,
   snare: 1,
   collect: 1,
+  prowl: 1,
 }
 
 /** What a creature is worth beyond its hp, attack and armor. */

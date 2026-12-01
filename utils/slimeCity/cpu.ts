@@ -101,6 +101,7 @@ const KEYWORD_WORTH: Record<Keyword, number> = {
   pierce: 1,
   snare: 1,
   collect: 1,
+  prowl: 1,
 }
 
 function keywordWorth(keywords: Keyword[] | null | undefined): number {

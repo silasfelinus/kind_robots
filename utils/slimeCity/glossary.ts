@@ -166,8 +166,16 @@ export const CLASH_GLOSSARY: ClashGlossaryEntry[] = [
   {
     term: 'Swarm',
     icon: '✣',
-    definition: 'Gain 1 attack when beside an ally.',
+    definition:
+      'Gain 1 attack when beside an ally (Bloodsprite: 1, 2 or 3 by level).',
     aliases: ['swarm'],
+  },
+  {
+    term: 'Foe across + sides',
+    icon: '⇶',
+    definition:
+      'The rival fighter in the alley across from this one and the rival fighters in the two alleys beside that one: up to three foes.',
+    aliases: ['foe across + sides', 'across + sides'],
   },
   {
     term: 'Tap',

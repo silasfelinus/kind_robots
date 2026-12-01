@@ -186,6 +186,11 @@ const ALLOWED: Record<string, string> = {
     'The Project row is read as `{ userId: true }` purely to authorise the ' +
     'caller and is never returned. What comes back is Todos, which carry no ' +
     'isPublic or isMature of their own.',
+  'server/api/slime-radio/[id]/audio.get.ts':
+    'Slime City Radio audio. The ArtImage is reached only through the ' +
+    "SlimeRadioEntry's own audioArtImageId and only its bytes are served. " +
+    'Visibility is the radio entry: players hear an entry only while an ' +
+    'admin keeps it active with finished audio; anything else is admin-only.',
 }
 
 function walk(dir: string): string[] {

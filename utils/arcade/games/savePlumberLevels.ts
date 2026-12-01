@@ -204,6 +204,8 @@ export type StageDef = {
   wildwater?: WildwaterDef
   /** Connected Hush House rooms; their rising drips identify the forward door. */
   mazeRooms?: readonly MazeRoom[]
+  /** Cider House doors ferment when the chipped haunt reaches its door. */
+  fermentDoors?: true
   /** A forced-scroll stretch, in tile columns, with speed in pixels per tick. */
   autoScroll?: { from: number; to: number; speed: number }
   /** Optional solid steps powered by a cleared Valve Chapel. */
@@ -1770,6 +1772,70 @@ export const DRIP_PARLOUR: StageDef = {
   }),
 }
 
+/** The chipped cup crosses the next door at tick 96 of each visit cycle. */
+export const CIDER_DOOR_CYCLE = 360
+export const CIDER_GUIDE_CROSSING = 96
+export const CIDER_DECOY_CROSSING = 160
+
+export function ciderDoorCue(room: MazeRoom, elapsed: number) {
+  const cycle = Math.floor(elapsed / CIDER_DOOR_CYCLE)
+  const phase = elapsed % CIDER_DOOR_CYCLE
+  const previous = hushDrip(room, cycle)
+  const next = hushDrip(room, cycle + 1)
+  return {
+    phase,
+    next,
+    forward: phase < CIDER_GUIDE_CROSSING ? previous : next,
+    decoyScrambled: phase >= CIDER_DECOY_CROSSING,
+  }
+}
+
+const CIDER_ROOMS: readonly MazeRoom[] = [
+  { name: 'Orchard Vestibule', col: 0, drip: 'right' },
+  { name: 'Fermentation Hall', col: 24, drip: 'left' },
+  { name: 'Vat Room', col: 48, drip: 'right' },
+  { name: 'Cider Still Passage', col: 72, drip: 'left' },
+  { name: 'Barrel Gallery', col: 96, drip: 'right' },
+  { name: 'Pressing Parlour', col: 120, drip: 'left' },
+]
+
+/** Six fermenting doors, with a sealed attic still and a checkpoint at the vats. */
+export const HOLLOW_CIDER_HOUSE: StageDef = {
+  code: '3-h',
+  name: 'Hollow Cider House',
+  mazeRooms: CIDER_ROOMS,
+  fermentDoors: true,
+  rows: Array.from({ length: 24 }, (_, row) => {
+    const line: string[] = Array.from({ length: 168 }, (_, col) => {
+      if (row >= HUSH_FLOOR_ROW || row === 7) return 'B'
+      if (
+        row >= HUSH_CEILING_ROW &&
+        (col % HUSH_ROOM_WIDTH === 0 || col % HUSH_ROOM_WIDTH === 23)
+      )
+        return 'B'
+      return '.'
+    })
+    if (row === 20) {
+      line[12] = '@'
+      line[60] = 'K'
+      for (const col of [8, 31, 56, 80, 103, 127]) line[col] = 'o'
+    }
+    if (row === HUSH_FLOOR_ROW) {
+      line[81] = 'D'
+      for (let col = 145; col < 167; col++) line[col] = '#'
+      line[147] = 'E'
+    }
+    if (row >= 17 && row <= 20) line[155] = '|'
+    if (row === 17) for (let col = 156; col <= 163; col++) line[col] = '='
+    if (row === 16) {
+      line[157] = 'o'
+      line[159] = '*'
+      line[162] = 'o'
+    }
+    return line.join('')
+  }),
+}
+
 /** Rustbolt's two key chambers and Foreman Flange's roller arena. */
 export const RUSTBOLT_KEEP: StageDef = {
   code: '1-f',
@@ -2262,6 +2328,7 @@ const NODE_COURSES: ReadonlyMap<string, StageDef> = new Map([
 
 export function optionalCourse(code: string | undefined): StageDef | undefined {
   if (code === DRIP_PARLOUR.code) return DRIP_PARLOUR
+  if (code === HOLLOW_CIDER_HOUSE.code) return HOLLOW_CIDER_HOUSE
   if (code === RUSTBOLT_KEEP.code) return RUSTBOLT_KEEP
   if (code === PRESSROOM_KEEP.code) return PRESSROOM_KEEP
   for (const course of NODE_COURSES.values())
@@ -2304,6 +2371,7 @@ export const WILDWATER_COURSE_CODES: readonly string[] = [
 export const GEAR_COURSE_CODES: readonly string[] = [
   ...CAMPAIGN.map((stage) => stage.code),
   DRIP_PARLOUR.code,
+  HOLLOW_CIDER_HOUSE.code,
   RUSTBOLT_KEEP.code,
   PRESSROOM_KEEP.code,
   SLUICEGATE_STEPS.code,

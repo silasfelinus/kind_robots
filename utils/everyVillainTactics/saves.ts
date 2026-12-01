@@ -40,6 +40,7 @@ import {
 import {
   KNOWN_TRIGGERS,
   magicCrewKind,
+  techCrewKind,
   isCrossfireFoilStage,
   isValidFoil,
   trainingState,
@@ -294,6 +295,8 @@ const MUTABLE = new Set<string>([
   'cinderTarget',
   'magicCrewTarget',
   'magicCrewRule',
+  'techCrewTarget',
+  'techCrewActive',
   'hushTarget',
   'mutantCrewTarget',
   'mutantCrewActive',
@@ -736,6 +739,24 @@ function validateSave(save: EvtSave, migrated: boolean): LoadResult {
         (point !== null && !inside(state.map, point))
       )
         return reject(unit.id + ' mutant crew tile is invalid.')
+    }
+    for (const key of ['techCrewTarget', 'techCrewActive'] as const) {
+      const point = unit[key]
+      if (point === undefined) continue
+      const kind = techCrewKind(unit)
+      if (
+        !kind ||
+        (key === 'techCrewActive' &&
+          kind !== 'tech-earth' &&
+          kind !== 'tech-genius') ||
+        (point !== null &&
+          !(
+            Number.isInteger(point.x) &&
+            Number.isInteger(point.y) &&
+            inside(state.map, point)
+          ))
+      )
+        return reject(unit.id + ' technology crew tile is invalid.')
     }
     if (
       unit.cinderTarget !== undefined &&

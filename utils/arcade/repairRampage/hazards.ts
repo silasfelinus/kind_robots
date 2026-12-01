@@ -32,9 +32,13 @@ export function repairHazardForCity(
   city: number,
   sequence: number,
   towerCount: number,
+  night = false,
 ): RepairHazard | null {
   const town = repairTownForCity(city)
-  const available = HAZARD_KINDS.filter((kind) => town.threats.includes(kind))
+  const available = HAZARD_KINDS.filter(
+    (kind) =>
+      town.threats.includes(kind) || (night && kind === 'paparazzi-blimp'),
+  )
   if (!available.length || towerCount <= 0) return null
   const turn = Math.max(0, Math.floor(sequence))
   const kind = available[turn % available.length]!

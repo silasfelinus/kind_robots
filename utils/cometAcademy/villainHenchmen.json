@@ -221,7 +221,9 @@
       "counter": "Quench the brightening pawprints before they melt",
       "story": "Torchlight built them for tenement safety; Sparkplug runs toward anyone calling for rescue.",
       "facetType": "SPECIES",
-      "hp": 1
+      "hp": 1,
+      "loyalty": "The first safety circuit was for the tenants, not the landlord. Keep it running.",
+      "defection": "Sparkplug showed us how to rescue people. I'm switching this furnace to standby."
     },
     {
       "signature": "tech-air",
@@ -232,7 +234,9 @@
       "counter": "Disable the visible runway beacon",
       "story": "Tailwind's rescued drones dream of flying without permission.",
       "facetType": "SPECIES",
-      "hp": 1
+      "hp": 1,
+      "loyalty": "I have logged every emergency flight they grounded. Release the fleet.",
+      "defection": "Tower offline. Wingnut-9 never needed permission to fly."
     },
     {
       "signature": "tech-earth",
@@ -243,7 +247,9 @@
       "counter": "Erase its permit stamp or flank the fresh barricade",
       "story": "Stampy secretly builds accessible ramps in Rebar's condemned neighborhoods.",
       "facetType": "SPECIES",
-      "hp": 1
+      "hp": 1,
+      "loyalty": "The ramp permit is in my claw. Nobody should need a staircase to get home.",
+      "defection": "Stampy built access ramps when nobody was looking. I'm dropping the barricades."
     },
     {
       "signature": "tech-water",
@@ -254,7 +260,9 @@
       "counter": "Pop the bubble from another angle or open its pressure plug",
       "story": "Buoy Wonder still saves drowning foes against Lifeline's orders.",
       "facetType": "SPECIES",
-      "hp": 1
+      "hp": 1,
+      "loyalty": "My rescue protocol has no clause for enemy patients. Get them out.",
+      "defection": "Buoy Wonder's orders were to save lives. I'm going back to that programming."
     },
     {
       "signature": "tech-discipline",
@@ -265,7 +273,9 @@
       "counter": "Break any connecting ribbon before the final runner moves",
       "story": "Goldie pins medals on the wounded opponents Hurdler was told to discard.",
       "facetType": "SPECIES",
-      "hp": 1
+      "hp": 1,
+      "loyalty": "The injured runners earned medals too. Take them home.",
+      "defection": "Goldie Split called time. I'm pinning this ribbon on the last person across the line."
     },
     {
       "signature": "tech-genius",
@@ -276,7 +286,9 @@
       "counter": "Set a safe grounded route or disable their spring-coil regulator",
       "story": "Professor Croakbottom maintains detailed informed-consent forms that Dr. Frog increasingly refuses to read.",
       "facetType": "SPECIES",
-      "hp": 1
+      "hp": 1,
+      "loyalty": "There is no informed consent in a locked laboratory. Take the signed refusals.",
+      "defection": "Croakbottom insisted we could say no. I'm shutting down the spring coils."
     },
     {
       "signature": "tech-birthright",
@@ -287,7 +299,9 @@
       "counter": "Cross the fine-print boundary or disable its projector",
       "story": "Clause Nine has discovered the right-to-repair clause Sterling hid.",
       "facetType": "SPECIES",
-      "hp": 1
+      "hp": 1,
+      "loyalty": "Clause nine is the right to repair. The rest of the warranty cannot erase it.",
+      "defection": "The projector is off. I'm not renewing Sterling's contract."
     },
     {
       "signature": "tech-social",
@@ -298,7 +312,9 @@
       "counter": "Spot the repeated frame or break the projecting camera",
       "story": "Replay Ray keeps the raw recording Witness does not want the city to see.",
       "facetType": "SPECIES",
-      "hp": 1
+      "hp": 1,
+      "loyalty": "I kept the unedited recording. Play that instead of my broadcast.",
+      "defection": "Ray kept the original frames. I'm turning off the loop."
     },
     {
       "signature": "magic-fire",

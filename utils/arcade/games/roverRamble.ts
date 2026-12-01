@@ -678,6 +678,7 @@ class RoverRamble implements ArcadeGameInstance {
         EXTRA_AT + Math.max(0, Math.ceil((this.score - EXTRA_AT + 1) / (EXTRA_AT * 2))) * EXTRA_AT * 2
     }
     this.startSection(saved?.section ?? 1)
+    this.garage = this.interactiveGarage && saved?.garage === true
     this.saveCheckpoint()
   }
 
@@ -697,6 +698,7 @@ class RoverRamble implements ArcadeGameInstance {
       score: this.score,
       lives: Math.min(this.lives, 99),
       goodwill: this.goodwill,
+      garage: this.garage,
       pods: this.pods.map((p) => ({ ...p })),
     }
   }

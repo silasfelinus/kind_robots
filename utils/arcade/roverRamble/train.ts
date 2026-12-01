@@ -47,6 +47,7 @@ export type RallySave = {
   score: number
   lives: number
   goodwill: number
+  garage: boolean
   pods: Pod[]
 }
 
@@ -79,6 +80,7 @@ export function readRallySave(raw: unknown): RallySave | null {
     score: s.score,
     lives: s.lives,
     goodwill: s.goodwill,
+    garage: s.garage === true && s.section > 1,
     pods: s.pods.map((p) => ({ kind: p.kind, cargo: p.cargo })),
   }
 }

@@ -637,6 +637,17 @@ assert.ok(lost.level <= 2, 'an idle player does not get far')
 
 // Tow train: delayed altitude, finite trail, cargo, garage and checkpoint.
 {
+  const g = bare()
+  g.pods = [
+    { kind: 'shield', cargo: true },
+    { kind: 'spring', cargo: false },
+  ]
+  g.obstacles = [ob('crater', g.wx - 25, 16)]
+  g.update(idle())
+  assert.equal(g.pods.length, 0, 'a fallen pod disconnects the trailing train')
+  assert.equal(g.lives, 3, 'losing a trailer does not cost the rover')
+}
+{
   const trail = resetTrail(0)
   for (let x = 1; x <= 100; x++)
     recordTrail(trail, { x, alt: x >= 60 && x <= 90 ? 20 : 0 })
@@ -682,6 +693,15 @@ assert.ok(lost.level <= 2, 'an idle player does not get far')
   assert.equal(g.level, 6)
   assert.equal(g.garage, true)
   assert.equal(g.goodwill, 3)
+  const parked = roverRamble.create({
+    rng: mulberry32(3),
+    sound: { play: () => {} },
+    demo: false,
+    hiScore: 0,
+    selectScreen: true,
+    resume: g.save,
+  }) as unknown as Inner
+  assert.equal(parked.garage, true, 'resume preserves an unfinished garage visit')
   const stopped = g.wx
   run(g, 30)
   assert.equal(g.wx, stopped, 'garage pauses the race')
@@ -694,6 +714,7 @@ assert.ok(lost.level <= 2, 'an idle player does not get far')
   assert.equal(g.garage, false)
   const save = readRallySave(g.save)!
   assert.equal(save.section, 6)
+  assert.equal(save.garage, false)
   assert.deepEqual(save.pods, g.pods)
   assert.equal(readRallySave({ ...save, section: 7 }), null)
   assert.equal(readRallySave({ ...save, goodwill: -1 }), null)

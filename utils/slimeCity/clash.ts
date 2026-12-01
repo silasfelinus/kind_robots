@@ -8,14 +8,15 @@ import { alleyDeck } from './alleys'
 import { clashTwistText } from './clashTwists'
 import {
   clashNoteBonus,
+  clashNoteBurst,
   clashNoteFighter,
   clashNotePower,
+  clashNoteSwarm,
   FEEDBACK_SPLASH,
   KABOOM_FEED,
   LASER_DAMAGE,
   POUNCE_SPLASH,
   SLAP_SPLASH,
-  SPRITE_SWARM,
 } from './clashCardNotes'
 import {
   clashEvolutionStage,
@@ -493,6 +494,9 @@ export const CLASH_TRAIT_TEXT: Record<Keyword, string> = {
  * 50.4%); scaled for free, Riot 53.4% and the Catgirls slid to 44.3%.
  */
 export function clashVolatileBurst(card: Card, level = 1): number {
+  // Silas's second review batch sets some bursts outright (clashCardNotes.ts).
+  const noted = clashNoteBurst(card.id, level)
+  if (noted !== undefined) return noted
   const printed = clamp(card.burst ?? 1, 1, 2)
   if (card.team !== 'riot') return printed
   return Math.min(3, printed + clamp(Math.round(level), 1, 3) - 1)
@@ -507,8 +511,9 @@ export function clashTraitText(
   keyword: Keyword,
   level = 1,
 ): string {
-  if (keyword === 'swarm' && card.id === 'sprite') {
-    const n = SPRITE_SWARM[clamp(Math.round(level), 1, 3) - 1]!
+  const swarm = keyword === 'swarm' ? clashNoteSwarm(card.id, level) : undefined
+  if (swarm !== undefined) {
+    const n = swarm
     return 'Swarm ' + n + ': +' + n + ' beside an ally.'
   }
   if (keyword !== 'volatile') return CLASH_TRAIT_TEXT[keyword]
@@ -889,11 +894,9 @@ export function clashPower(s: ClashState, u: ClashUnit): number {
         v.uid !== u.uid && v.side === u.side && Math.abs(v.lane - u.lane) === 1,
     )
   )
-    // Bloodsprite's swarm grows with her level (Silas, 2026-12-01 PT).
-    power +=
-      u.cardId === 'sprite' && !u.token
-        ? SPRITE_SWARM[clamp(u.level, 1, 3) - 1]!
-        : 1
+    // Bloodsprite's and Pocket-Sized Problem's swarm grows with level
+    // (Silas, 2026-12-01 PT; clashCardNotes.ts).
+    power += (u.token ? undefined : clashNoteSwarm(u.cardId, u.level)) ?? 1
   if (
     u.cardId === 'frogtrooper' &&
     u.level >= 2 &&

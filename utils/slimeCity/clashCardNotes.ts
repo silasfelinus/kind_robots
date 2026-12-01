@@ -25,6 +25,32 @@ export const CLASH_NOTE_FIGHTERS: Record<
   welder: { attack: [3, 4, 6], hp: [4, 7, 13], armor: [1, 2, 3] },
   // "Def needs higher damage at high level. 15/12."
   bulldozer: { attack: [3, 7, 15], hp: [4, 8, 12] },
+  // Second batch (Todos #1358-#1417). "Higher level 2 and 3 stats."
+  eel: { attack: [3, 6, 8], hp: [4, 9, 16] },
+  // "Second level should be beefier. 5/8"
+  'splice-runner': { attack: [3, 5, 7], hp: [3, 8, 16] },
+  // "Attack should be higher at levels 2 and 3"
+  'union-millwright': { attack: [2, 5, 7], hp: [6, 9, 15] },
+  // "Slightly higher powers on last two versions."
+  'audit-fiend': { attack: [3, 5, 7], hp: [3, 7, 13] },
+  // "Stat boosts across all levels."
+  's1-riot-choir': { attack: [4, 5, 7], hp: [3, 6, 12] },
+  // "Should have more attack at each level"
+  's1-scrap-welder': { attack: [3, 5, 7], hp: [7, 9, 15] },
+  // "Slight increases to stats at each level"
+  's1-bolt-clamp': { attack: [3, 4, 6], hp: [6, 9, 15] },
+  // "Stats should be higher on level 3"
+  's1-basement-ghost': { attack: [3, 4, 8], hp: [2, 5, 14] },
+  // "Stats should be higher."
+  's1-blue-ink-deadfall': { attack: [3, 4, 7], hp: [7, 10, 17] },
+  // "Stats should be higher on two and three."
+  's1-executive-repo': { attack: [3, 5, 8], hp: [3, 8, 15] },
+  // Volatile fighters whose burst the notes raise keep their own stats
+  // pinned here so a bigger burst is not charged against their life.
+  'spark-diver': { attack: [4, 5, 7], hp: [2, 5, 11] },
+  // "Stats should be higher level 3"
+  's1-mime-fuse': { attack: [3, 4, 7], hp: [5, 8, 15] },
+  's1-fuse-alley': { attack: [3, 4, 6], hp: [5, 8, 13] },
 }
 
 /** Spell/gear power by level (damage, heal or temporary power). */
@@ -45,6 +71,44 @@ export const CLASH_NOTE_POWER: Record<string, Triple> = {
   ducttape: [5, 7, 10],
   // "Damage must be higher at each level."
   slap: [4, 6, 9],
+  // Second batch (Todos #1358-#1417).
+  // "This damage is way too small on every level" (rolls 1 to this).
+  firestorm: [5, 7, 10],
+  // "This damage needs to be much higher at each level"
+  confetti: [4, 6, 9],
+  // "Damage ... should be higher at all levels"
+  collection: [4, 6, 8],
+  // "Life restore ... should be higher at each level."
+  hushmoney: [7, 9, 12],
+  // "Bonuses should be higher at all levels"
+  's1-nine-lives': [5, 7, 10],
+  // "Damage should be higher at each level"
+  's1-confetti-cannon': [4, 5, 8],
+  // "Bonus needs to be higher at all levels"
+  's1-stage-dive': [6, 8, 11],
+  // "Bonus should be higher across the board."
+  's1-hydraulic-shift': [5, 7, 10],
+  // "This is drastically too low at all levels"
+  's1-forge-spark': [5, 8, 12],
+  // "This damage should be higher at all levels"
+  's1-no-witnesses': [4, 5, 8],
+}
+
+/** Volatile burst by level, straight from the notes (Todos #1358-#1417). */
+export const CLASH_NOTE_BURST: Record<string, Triple> = {
+  // "Volatile should be higher at all levels 3/6/9"
+  'spark-diver': [3, 6, 9],
+  // "Volatile should be higher throughout"
+  's1-mime-fuse': [2, 4, 6],
+  // "Volatile should be much higher. Make it like 15 on level 3"
+  's1-fuse-alley': [3, 7, 15],
+}
+
+/** SWARM bonus by level for cards whose swarm grows (default +1). */
+export const CLASH_NOTE_SWARM: Record<string, Triple> = {
+  sprite: [1, 2, 3],
+  // "Swarm bonus should get higher each level. +1+2+3"
+  's1-pocket-punk': [1, 2, 3],
 }
 
 /** Permanent bonus by level (sharpen gear). "Bonus should be higher." */
@@ -71,6 +135,14 @@ export function clashNoteFighter(
 
 export function clashNotePower(id: string, level: number): number | undefined {
   return CLASH_NOTE_POWER[id]?.[tier(level)]
+}
+
+export function clashNoteBurst(id: string, level: number): number | undefined {
+  return CLASH_NOTE_BURST[id]?.[tier(level)]
+}
+
+export function clashNoteSwarm(id: string, level: number): number | undefined {
+  return CLASH_NOTE_SWARM[id]?.[tier(level)]
 }
 
 export function clashNoteBonus(id: string, level: number): number | undefined {

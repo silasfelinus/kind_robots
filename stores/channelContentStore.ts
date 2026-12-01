@@ -120,6 +120,7 @@ export const useChannelContentStore = defineStore('channelContentStore', () => {
         isFamily: userStore.isFamily,
         showMature: userStore.showMature,
         isAdmin,
+        isAdult: !userStore.isMaturityRestricted,
       }),
       isAdmin,
     }

@@ -11,6 +11,7 @@ const accountPermissions = new Set([
   'member',
   'family',
   'mature',
+  'adult',
   'admin',
 ])
 

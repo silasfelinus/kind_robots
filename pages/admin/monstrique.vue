@@ -18,6 +18,14 @@
           This internal preview requires an administrator account with mature
           content enabled. Accounts with the child role cannot enter.
         </p>
+        <MaturityToggle
+          v-if="user.isAdmin && !user.showMature"
+          variant="resource"
+          class="text-left"
+          label="Mature content is off"
+          hidden-text="Turn it on to open the studio preview."
+          visible-text="Mature content is on."
+        />
         <p v-if="caseStore.checking" class="text-sm opacity-60" role="status">
           Checking account access…
         </p>

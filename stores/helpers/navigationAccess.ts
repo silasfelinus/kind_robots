@@ -4,12 +4,7 @@ import type {
 } from '@/stores/helpers/channelContent'
 
 export type NavigationPermission =
-  | 'authenticated'
-  | 'member'
-  | 'family'
-  | 'mature'
-  | 'admin'
-  | string
+  'authenticated' | 'member' | 'family' | 'mature' | 'adult' | 'admin' | string
 
 export type NavigationAccessContext = {
   /** Primary/display role. For labels, not for deciding what a viewer may see. */
@@ -40,7 +35,9 @@ export function permissionAllows(
   context: NavigationAccessContext,
 ): boolean {
   const required = requiredPermission.trim().toLowerCase()
+  // Checked before the admin escape hatch: a CHILD restriction outranks ADMIN.
   if (required === 'mature') return context.permissions.has('mature')
+  if (required === 'adult') return context.permissions.has('adult')
   if (!required || context.isAdmin) return true
 
   return context.permissions.has(required)
@@ -51,16 +48,12 @@ export function filterChannelsByPermission(
   context: NavigationAccessContext,
 ): ResolvedChannel[] {
   return channels
-    .filter((channel) =>
-      permissionAllows(channel.requiredPermission, context),
-    )
+    .filter((channel) => permissionAllows(channel.requiredPermission, context))
     .map((channel) => {
       const tabs = channel.tabs.filter((tab) =>
         permissionAllows(tab.requiredPermission, context),
       )
-      const defaultTab = tabs.some(
-        (tab) => tab.tabKey === channel.defaultTab,
-      )
+      const defaultTab = tabs.some((tab) => tab.tabKey === channel.defaultTab)
         ? channel.defaultTab
         : tabs[0]?.tabKey || ''
 
@@ -93,6 +86,7 @@ export function navigationPermissions(input: {
   isFamily: boolean
   showMature: boolean
   isAdmin: boolean
+  isAdult?: boolean
 }): ReadonlySet<string> {
   const permissions = new Set<string>()
 
@@ -100,6 +94,7 @@ export function navigationPermissions(input: {
   if (input.isMember) permissions.add('member')
   if (input.isFamily) permissions.add('family')
   if (input.showMature) permissions.add('mature')
+  if (input.isLoggedIn && input.isAdult) permissions.add('adult')
   if (input.isAdmin) permissions.add('admin')
 
   return permissions

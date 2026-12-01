@@ -52,7 +52,7 @@ export const GAME_LINK_PREVIEWS: Record<string, GameLinkPreview> = {
   monstrique: {
     title: 'Monstrique | Kind Robots',
     description:
-      'Fame. Fangs. Very bad contracts. A Midnight City mystery game, free in your browser, no account needed.',
+      'Fame. Fangs. Very bad contracts. A Midnight City mystery game, in private preview for now.',
     image: '/monstrique/link-preview.webp',
   },
   'rainbow-bullet-hell-space-princess': {

@@ -27,11 +27,7 @@ import {
 import type { AllianceDeck } from '../slimeCity/alliance'
 
 type Variant =
-  | 'fighter'
-  | 'control'
-  | 'synergy'
-  | 'control-mirror'
-  | 'synergy-mirror'
+  'fighter' | 'control' | 'synergy' | 'control-mirror' | 'synergy-mirror'
 type Score = {
   games: number
   wins: number

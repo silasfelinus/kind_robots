@@ -81,8 +81,10 @@ for (const [day, limit] of [
 ] as const) {
   for (let seed = 1; seed <= 12; seed++) {
     const night = {
-      ...novel,
-      seed,
+      ...startFullAcademy(power, seed, lead, 'unmask', 'student', {
+        tacticalMissions: false,
+        nightPatrols: false,
+      }),
       day,
       phase: 'dispatch' as const,
       contacts: STUDENTS.map((student) => student.id),

@@ -1236,10 +1236,11 @@ function alienFixture(signature: Exclude<(typeof ALIEN_SIGNATURES)[number], 'ali
 }
 {
   const { battle, captain, hero } = alienFixture('alien-genius')
-  hero.power = 'accident-fire'
+  hero.power = 'mutant-earth'
+  hero.powerSpent = false
   hero.powerCooldown = 1
   alienCrewPlan(battle, captain)
-  assert.ok((hero.powerCooldown ?? 0) >= 1)
+  assert.equal(hero.powerCooldown, 2)
 }
 {
   const { battle, captain, partner } = alienFixture('alien-birthright')

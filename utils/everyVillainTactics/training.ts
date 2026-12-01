@@ -3607,8 +3607,9 @@ export function alienCrewPlan(state: TrainingState, enemy: Unit): boolean {
     } else if (kind === 'alien-genius') {
       if (victim?.power && !victim.powerSpent && (victim.powerCooldown ?? 0) > 0 &&
         !victim.statuses.includes('guarded')) {
-        const max = tacticFor(victim.power).cooldown
-        victim.powerCooldown = Math.min(max, (victim.powerCooldown ?? 0) + 1)
+        const max = tacticFor(victim.power)?.cooldown ?? 0
+        if (max > (victim.powerCooldown ?? 0))
+          victim.powerCooldown = Math.min(max, (victim.powerCooldown ?? 0) + 1)
         note(state, aliasFor(enemy) + ' delays the claimed gadget.')
       } else note(state, aliasFor(enemy) + ' has the claim voided.')
     } else if (kind === 'alien-birthright') {
@@ -3642,7 +3643,7 @@ export function alienCrewPlan(state: TrainingState, enemy: Unit): boolean {
     ? heroes.flatMap((hero) => alienNeighbors(state, hero))
     : kind === 'alien-genius'
       ? heroes.filter((hero) => hero.power && !hero.powerSpent &&
-        (hero.powerCooldown ?? 0) > 0 && (hero.powerCooldown ?? 0) < tacticFor(hero.power).cooldown)
+        (hero.powerCooldown ?? 0) > 0 && (hero.powerCooldown ?? 0) < (tacticFor(hero.power)?.cooldown ?? 0))
       : heroes
   const targets = candidates.filter((cell) => gridDistance(enemy, cell) <= 4 &&
     lineOfSight(state.map, enemy, cell) && !alienCrewWarningAt(state, cell))

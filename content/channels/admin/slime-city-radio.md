@@ -5,7 +5,7 @@ tabKey: slime-city-radio
 label: Slime City Radio
 title: Slime City Radio
 subtitle: Songs, commercials, news and skits for six stations
-summary: 'Edit and render the Slime City radio sets.'
+summary: 'Edit and render Slime City radio sets.'
 description: Admin studio for Slime City Radio. Each song and each scene is its own entry, with a pitch, lyrics or script, genre and generated audio.
 icon: kind-icon:music
 image: /images/slime-city/slime-city-01-radioactive-gutter-desktop.webp

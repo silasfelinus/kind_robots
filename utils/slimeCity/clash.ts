@@ -128,6 +128,12 @@ export interface ClashUnit {
   lastChance?: string
   /** A choose-one level three played as its alternative stage. */
   evoChoice?: 1
+  /** Charmed away from this side: its card returns here when it leaves. */
+  owner?: Side
+  /** Charmed this turn: 0 power until its new side's next turn. */
+  enamored?: boolean
+  /** Last round this PROWL fighter stepped to another alley. */
+  prowledRound?: number
 }
 export interface ClashTrap {
   side: Side
@@ -178,6 +184,8 @@ export type ClashCommand =
   | { t: 'power'; side: Side; lane: number; team?: TeamId }
   /** Exhaust a ready fighter to activate its authored ability instead of striking. */
   | { t: 'activate'; side: Side; uid: number }
+  /** A PROWL fighter steps to an adjacent empty alley (once a turn). */
+  | { t: 'move'; side: Side; uid: number; lane: number }
 
 export type ClashFormat = 'standard' | 'alliance'
 export type ClashBalanceVersion = 1 | 2
@@ -203,6 +211,12 @@ export interface ClashOptions {
    * transcript replays unchanged.
    */
   dealEarly?: boolean
+  /**
+   * Silas, 2026-12-01 PT: "There should be ways to change number of
+   * starting cards." Extra (or fewer) cards in a side's opening hand,
+   * -2 to +3. Omitted for every older match.
+   */
+  openingHand?: Partial<Record<Side, number>>
 }
 
 export interface ClashState {
@@ -254,6 +268,10 @@ export interface ClashState {
   bossMax?: Record<Side, number>
   /** See ClashOptions.dealEarly; omitted on older saves and replays. */
   dealEarly?: boolean
+  /** Lasting change to each side's hand size (handSize actions). */
+  handBonus?: Record<Side, number>
+  /** Cards trashed from a deck or banished: out of the match for good. */
+  trashed?: Record<Side, string[]>
 }
 export interface ClashCardBalance {
   /** All 300 catalog cards get a separate, Clash-only balance profile. */
@@ -356,6 +374,8 @@ export const CLASH_TRAIT_COST: Record<Keyword, number> = {
   pierce: 1.5,
   snare: 2,
   collect: 0.5,
+  // Mobility is a decision, not raw damage: priced like regen.
+  prowl: 1,
 }
 /**
  * Crew calibration (2026-11-07 CPU sweeps): Undertow's snare-and-wait crew sat
@@ -424,6 +444,7 @@ export const CLASH_TRAIT_TEXT: Record<Keyword, string> = {
   pierce: 'Pierce: ignores 1 armor.',
   snare: 'Snare: struck rivals skip a strike.',
   collect: 'Collect: gains +1 power on a kill.',
+  prowl: 'Prowl: may sidestep.',
 }
 /**
  * A fighter's own trait line. Volatile names the card's printed burst
@@ -779,6 +800,7 @@ function clashBaseText(
   }
 }
 export function clashPower(s: ClashState, u: ClashUnit): number {
+  if (u.enamored) return 0
   const statics = evoStatics(u)
   if (statics.some((r) => r.pacifist)) return 0
   if (
@@ -877,8 +899,12 @@ function shuffle(s: ClashState, list: string[]): string[] {
   }
   return out
 }
+/** A side's hand size this match: 5, moved by handSize actions, 3 to 8. */
+export function clashHandLimit(s: ClashState, side: Side): number {
+  return clamp(CLASH_HAND_SIZE + (s.handBonus?.[side] ?? 0), 3, 8)
+}
 function draw(s: ClashState, side: Side, extra = 0): void {
-  while (s.hands[side].length < CLASH_HAND_SIZE + extra) {
+  while (s.hands[side].length < clashHandLimit(s, side) + extra) {
     if (!s.decks[side].length) {
       if (!s.discards[side].length) break
       s.decks[side] = shuffle(s, s.discards[side])
@@ -902,6 +928,7 @@ function startTurn(s: ClashState, side: Side): void {
   for (const u of s.units.filter((v) => v.side === side)) {
     u.attacked = false
     if (u.guard) u.guard = 0
+    if (u.enamored) u.enamored = false
   }
   // Defensive engines only charge once per own turn. Remove last turn's
   // shields before adding fresh ones; stack is capped to avoid a stalemate.
@@ -1136,6 +1163,10 @@ export function createClash(
     s.balanceVersion = 2
   if ((options.powerVersion ?? 2) === 2) s.powerVersion = 2
   if (options.dealEarly) s.dealEarly = true
+  const opening = (side: Side) =>
+    clamp(Math.round(options.openingHand?.[side] ?? 0), -2, 3)
+  if (opening('player') || opening('enemy'))
+    s.pendingDraw = { player: opening('player'), enemy: opening('enemy') }
   s.decks.player = shuffle(
     s,
     alliance?.player.cards ?? options.decks?.player ?? clashDeck(player),
@@ -1145,7 +1176,11 @@ export function createClash(
     alliance?.enemy.cards ?? options.decks?.enemy ?? clashDeck(enemy),
   )
   startTurn(s, 'player')
-  if (s.dealEarly) draw(s, 'enemy')
+  if (s.dealEarly) {
+    const owed = s.pendingDraw?.enemy ?? 0
+    if (owed) s.pendingDraw!.enemy = 0
+    draw(s, 'enemy', owed)
+  }
   return s
 }
 function aim(card: Card): 'own' | 'enemy' | 'lane' {
@@ -1506,6 +1541,53 @@ function evoScope(s: ClashState, ctx: EvoContext, to: EvoScope): ClashUnit[] {
     }
   }
 }
+/**
+ * Bloodfairy charm (Silas, 2026-12-01 PT: "bring them stunned with 0 attack
+ * in an empty lane on bloodsprites side, to reflect being enamored"). The
+ * fighter keeps its life, level and gear; its card goes home when it leaves.
+ */
+function charmUnit(
+  s: ClashState,
+  ctx: EvoContext,
+  u: ClashUnit,
+  maxLife?: number,
+): void {
+  if (u.side === ctx.side || u.hp <= 0 || !s.units.includes(u)) return
+  if (maxLife !== undefined && u.hp > maxLife) return
+  const lane = nearestFreeAlley(s, ctx.side, u.lane)
+  if (lane < 0) return
+  u.owner ??= u.side
+  if (u.owner === ctx.side) u.owner = undefined
+  u.side = ctx.side
+  u.lane = lane
+  u.enamored = true
+  u.rooted = true
+  u.surge = 0
+  u.fresh = true
+  note(
+    s,
+    nameOf(u) + ' is enamored and crosses to alley ' + (lane + 1) + '!',
+    'play',
+    lane,
+  )
+  const trap = s.traps.find(
+    (t) => t.side === opponent(ctx.side) && t.lane === lane,
+  )
+  if (trap) springTrap(s, trap, u)
+}
+/** Drop a fighter one level: the stats and stage of the level it loses go. */
+function devolveUnit(s: ClashState, u: ClashUnit): void {
+  if (u.level <= 1 || u.hp <= 0) return
+  const card = cardById(u.cardId)
+  const before = clashBalance(card, u.level, s.balanceVersion ?? 1)
+  const after = clashBalance(card, u.level - 1, s.balanceVersion ?? 1)
+  u.level -= 1
+  u.attack = clamp(u.attack - (before.attack - after.attack), 0, 12)
+  u.maxHp = Math.max(1, u.maxHp - (before.hp - after.hp))
+  u.hp = clamp(u.hp, 1, u.maxHp)
+  u.evoChoice = undefined
+  note(s, nameOf(u) + ' devolves to level ' + u.level + '.', 'play', u.lane)
+}
 function evoAct(s: ClashState, ctx: EvoContext, a: EvoAction): void {
   const foe = opponent(ctx.side)
   switch (a.do) {
@@ -1518,7 +1600,10 @@ function evoAct(s: ClashState, ctx: EvoContext, a: EvoAction): void {
           u.hp = 0
       return
     case 'promote': {
-      const cards = s[a.zone === 'hand' ? 'hands' : 'decks'][ctx.side]
+      const cards =
+        s[
+          a.zone === 'hand' ? 'hands' : a.zone === 'deck' ? 'decks' : 'discards'
+        ][ctx.side]
       const target = [...cards]
         .filter(
           (id) =>
@@ -1532,14 +1617,65 @@ function evoAct(s: ClashState, ctx: EvoContext, a: EvoAction): void {
       if (!target) return
       const next = clashLevel(s, ctx.side, target) + 1
       s.levels[ctx.side][target] = next
+      if (a.zone === 'discard') {
+        cards.splice(cards.indexOf(target), 1)
+        s.hands[ctx.side].push(target)
+      }
       note(
         s,
-        cardById(target).name + ' is promoted to level ' + next + '!',
+        cardById(target).name +
+          (a.zone === 'discard'
+            ? ' climbs out of the discard at level '
+            : ' is promoted to level ') +
+          next +
+          '!',
         'play',
         ctx.lane,
       )
       return
     }
+    case 'charm':
+      for (const u of evoScope(s, ctx, a.to)) charmUnit(s, ctx, u, a.maxLife)
+      return
+    case 'trash': {
+      const whose = a.whose === 'own' ? ctx.side : foe
+      const gone = s.decks[whose].splice(0, Math.max(0, a.n))
+      if (!gone.length) return
+      ;(s.trashed ??= { player: [], enemy: [] })[whose].push(...gone)
+      note(
+        s,
+        (whose === ctx.side ? 'Your' : 'The rival') +
+          ' deck loses ' +
+          gone.map((id) => cardById(id).name).join(', ') +
+          '.',
+        'play',
+        ctx.lane,
+      )
+      return
+    }
+    case 'handSize': {
+      const whose = a.whose === 'own' ? ctx.side : foe
+      const bonus = (s.handBonus ??= { player: 0, enemy: 0 })
+      bonus[whose] = clamp(
+        bonus[whose] + a.n,
+        3 - CLASH_HAND_SIZE,
+        8 - CLASH_HAND_SIZE,
+      )
+      return
+    }
+    case 'banish':
+      for (const u of evoScope(s, ctx, a.to)) {
+        s.units = s.units.filter((v) => v !== u)
+        if (!u.token)
+          (s.trashed ??= { player: [], enemy: [] })[u.owner ?? u.side].push(
+            u.cardId,
+          )
+        note(s, nameOf(u) + ' is banished from the city!', 'death', u.lane)
+      }
+      return
+    case 'devolve':
+      for (const u of evoScope(s, ctx, a.to)) devolveUnit(s, u)
+      return
     case 'heal':
       for (const u of evoScope(s, ctx, a.to))
         u.hp = Math.min(u.maxHp, u.hp + a.n)
@@ -1597,7 +1733,11 @@ function evoAct(s: ClashState, ctx: EvoContext, a: EvoAction): void {
       // Exactly n more cards, whatever the hand size (never a refill). Off
       // the side's own play phase, the cards wait for its next turn.
       if (s.active === ctx.side && s.phase === 'play')
-        draw(s, ctx.side, s.hands[ctx.side].length + a.n - CLASH_HAND_SIZE)
+        draw(
+          s,
+          ctx.side,
+          s.hands[ctx.side].length + a.n - clashHandLimit(s, ctx.side),
+        )
       else (s.pendingDraw ??= { player: 0, enemy: 0 })[ctx.side] += a.n
       return
     case 'chance':
@@ -1654,7 +1794,7 @@ function evoAct(s: ClashState, ctx: EvoContext, a: EvoAction): void {
       const u = ctx.self
       if (!u || u.token || !s.units.includes(u)) return
       s.units = s.units.filter((v) => v !== u)
-      s.decks[u.side].unshift(u.cardId)
+      s.decks[u.owner ?? u.side].unshift(u.cardId)
       note(s, nameOf(u) + ' vanishes over the rooftops.', 'play', u.lane)
       return
     }
@@ -1682,6 +1822,34 @@ function evoAct(s: ClashState, ctx: EvoContext, a: EvoAction): void {
       return
     }
   }
+}
+/**
+ * Run evolution actions for `side` from `lane` outside any card play: the
+ * contract tests use it to pin each action's behavior, and later powers or
+ * bout terms can reuse it. Never recorded as a command, so it must not be
+ * used for anything a replay has to reproduce.
+ */
+export function clashApplyActions(
+  input: ClashState,
+  side: Side,
+  lane: number,
+  actions: readonly EvoAction[],
+  options: { cardId?: string; level?: number; targetUid?: number } = {},
+): ClashState {
+  const s = structuredClone(input)
+  const target = s.units.find((u) => u.uid === options.targetUid)
+  const ctx: EvoContext = {
+    side,
+    lane,
+    cardId: options.cardId ?? '',
+    level: options.level ?? 1,
+    self: unitAt(s, side, lane),
+    ...(target ? { target } : {}),
+  }
+  for (const action of actions) evoAct(s, ctx, action)
+  casualties(s)
+  checkWinner(s)
+  return s
 }
 function evoCondition(
   s: ClashState,
@@ -1789,6 +1957,53 @@ function unitEvo(
     })
 }
 
+/**
+ * PROWL (Silas, 2026-12-01 PT: "Mobility is negligible currently, it would
+ * be a natural flavor addition to catgirls"). Once on each of its side's
+ * turns, during the play phase and before it has struck or tapped, a prowler
+ * may step into an adjacent empty friendly alley. Moving spends no card play.
+ */
+export function canClashMove(
+  s: ClashState,
+  side: Side,
+  uid: number,
+  lane: number,
+): boolean {
+  if (s.victor || s.active !== side || s.phase !== 'play') return false
+  const unit = s.units.find((u) => u.uid === uid && u.side === side)
+  return (
+    !!unit &&
+    unit.hp > 0 &&
+    has(unit, 'prowl') &&
+    !unit.rooted &&
+    !unit.attacked &&
+    unit.prowledRound !== s.round &&
+    inside(lane) &&
+    Math.abs(lane - unit.lane) === 1 &&
+    !unitAt(s, side, lane)
+  )
+}
+export function moveClash(
+  input: ClashState,
+  side: Side,
+  uid: number,
+  lane: number,
+): ClashState {
+  if (!canClashMove(input, side, uid, lane)) return input
+  const s = structuredClone(input)
+  const unit = s.units.find((u) => u.uid === uid && u.side === side)!
+  unit.lane = lane
+  unit.prowledRound = s.round
+  note(s, nameOf(unit) + ' prowls into alley ' + (lane + 1) + '.', 'play', lane)
+  const hazard = s.traps.find(
+    (trap) => trap.side === opponent(side) && trap.lane === lane,
+  )
+  if (hazard) springTrap(s, hazard, unit)
+  casualties(s)
+  checkWinner(s)
+  s.commands.push({ t: 'move', side, uid, lane })
+  return s
+}
 /** A tap is an alternative to attacking, never an extra free fighter effect. */
 export function canClashActivate(
   s: ClashState,
@@ -1898,8 +2113,9 @@ function casualties(s: ClashState): void {
   for (const u of fallen) {
     unitEvo(s, u, 'death')
     if (!u.token) {
-      s.discards[u.side].push(u.cardId)
-      ;(s.fallen ??= { player: [], enemy: [] })[u.side].push(u.cardId)
+      const home = u.owner ?? u.side
+      s.discards[home].push(u.cardId)
+      ;(s.fallen ??= { player: [], enemy: [] })[home].push(u.cardId)
     }
     if (u.cardId === 'rat' && !u.token) {
       s.deathMarks[u.side].rat = Math.min(
@@ -3257,6 +3473,8 @@ export function applyClashCommand(
       return useClashPower(s, command.side, command.lane, command.team)
     case 'activate':
       return activateClash(s, command.side, command.uid)
+    case 'move':
+      return moveClash(s, command.side, command.uid, command.lane)
   }
 }
 export function replayClash(
@@ -3531,13 +3749,48 @@ function cpuEvolutionPayoff(
       case 'draw':
         return a.n * 1.6
       case 'promote': {
-        const cards = s[a.zone === 'hand' ? 'hands' : 'decks'][side]
+        const cards =
+          s[
+            a.zone === 'hand'
+              ? 'hands'
+              : a.zone === 'deck'
+                ? 'decks'
+                : 'discards'
+          ][side]
         return cards.some(
           (id) => id !== card.id && clashLevel(s, side, id) < CLASH_MAX_LEVEL,
         )
-          ? 2.2
+          ? a.zone === 'discard'
+            ? 3.2
+            : 2.2
           : 0
       }
+      case 'charm': {
+        const free = Array.from({ length: CLASH_LANES }, (_, i) => i).filter(
+          (i) =>
+            !unitAt(s, side, i) && (i !== lane || card.kind !== 'creature'),
+        ).length
+        const takers = cpuTargets(a.to).filter(
+          (u) =>
+            u.side === foe && (a.maxLife === undefined || u.hp <= a.maxLife),
+        )
+        return Math.min(free, takers.length) * 5
+      }
+      case 'trash':
+        return a.whose === 'rival' ? a.n * 0.9 : a.n * -0.3
+      case 'handSize':
+        return (a.whose === 'own' ? 1 : -1) * a.n * 3
+      case 'banish':
+        return cpuTargets(a.to).reduce(
+          (sum, u) =>
+            sum + (u.side === foe ? 2 + u.level * 1.5 : -(2 + u.level * 1.5)),
+          0,
+        )
+      case 'devolve':
+        return cpuTargets(a.to).reduce(
+          (sum, u) => sum + (u.level > 1 ? (u.side === foe ? 3 : -3) : 0),
+          0,
+        )
       case 'execute':
         return cpuTargets(a.to).some(
           (u) =>
@@ -3869,6 +4122,29 @@ export function chooseClashCpu(
       (unitAt(s, opponent(side), fighter.lane) ? 0.65 : 0.9)
     if (gain > Math.max(1.1, strikeValue))
       return { t: 'activate', side, uid: fighter.uid }
+  }
+  // PROWL: step to a better matchup when one is next door. It never reads
+  // hidden traps; a rival trap in the new alley is a real risk.
+  for (const fighter of s.units.filter(
+    (u) => u.side === side && has(u, 'prowl'),
+  )) {
+    const value = (lane: number): number => {
+      const foe = unitAt(s, opponent(side), lane)
+      const power = clashPower(s, fighter)
+      if (!foe) return power * 0.9
+      return (
+        (power >= foe.hp + foe.armor ? 3 + foe.attack : 0) +
+        (clashPower(s, foe) >= fighter.hp + fighter.armor ? -2.5 : 0) +
+        power * 0.3
+      )
+    }
+    const here = value(fighter.lane)
+    const best = [fighter.lane - 1, fighter.lane + 1]
+      .filter((lane) => canClashMove(s, side, fighter.uid, lane))
+      .map((lane) => ({ lane, gain: value(lane) - here }))
+      .sort((a, b) => b.gain - a.gain || a.lane - b.lane)[0]
+    if (best && best.gain > 1.5)
+      return { t: 'move', side, uid: fighter.uid, lane: best.lane }
   }
   const foeSide = opponent(side)
   const candidates: {

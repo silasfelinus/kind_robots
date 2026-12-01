@@ -62,6 +62,8 @@ export type Keyword =
   | 'pierce'
   | 'snare'
   | 'collect'
+  /** CLASH: once per own turn, may step to an adjacent empty alley. */
+  | 'prowl'
 export type Effect =
   | 'zap'
   | 'heal'
@@ -517,6 +519,10 @@ export const KEYWORDS: Record<Keyword, { label: string; text: string }> = {
   collect: {
     label: 'COLLECT',
     text: 'Each damaging blow puts the other crew 1 mana in debt (most 3).',
+  },
+  prowl: {
+    label: 'PROWL',
+    text: 'Once on each of your turns, it may step to an adjacent empty alley.',
   },
 }
 
@@ -4160,6 +4166,7 @@ export const TURF_KEYWORDS: Record<Keyword, string> = {
   snare: 'strips the wards off enemy groups beside it.',
   collect:
     'each stone its landing captures puts the other crew 1 mana in debt.',
+  prowl: 'has no TURF effect.',
 }
 
 function turfDuration(card: Card, salt: number): number {
@@ -4609,6 +4616,7 @@ const PARITY_KEYWORD_WORTH: Record<Keyword, number> = {
   pierce: 1,
   snare: 1,
   collect: 1,
+  prowl: 0,
 }
 
 /** What a creature is worth beyond its hp, attack and armor. */

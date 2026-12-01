@@ -60,6 +60,8 @@ export function validClashCommand(raw: unknown): raw is ClashCommand {
       return uint(raw.lane, 16) && (raw.team === undefined || team(raw.team))
     case 'activate':
       return uint(raw.uid, 1000000)
+    case 'move':
+      return uint(raw.uid, 1000000) && uint(raw.lane, 16)
     default:
       return false
   }

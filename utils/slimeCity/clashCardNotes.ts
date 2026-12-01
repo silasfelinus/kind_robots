@@ -30,15 +30,17 @@ export const CLASH_NOTE_FIGHTERS: Record<
   // "Second level should be beefier. 5/8"
   'splice-runner': { attack: [3, 5, 7], hp: [3, 8, 16] },
   // "Attack should be higher at levels 2 and 3"
-  'union-millwright': { attack: [2, 5, 7], hp: [6, 9, 15] },
+  'union-millwright': { attack: [2, 4, 6], hp: [6, 9, 15] },
   // "Slightly higher powers on last two versions."
   'audit-fiend': { attack: [3, 5, 7], hp: [3, 7, 13] },
   // "Stat boosts across all levels."
   's1-riot-choir': { attack: [4, 5, 7], hp: [3, 6, 12] },
-  // "Should have more attack at each level"
-  's1-scrap-welder': { attack: [3, 5, 7], hp: [7, 9, 15] },
+  // "Should have more attack at each level". Level one stays at 2: a third
+  // point on this one-play opener took Ironjaw to 61% in the mythic sweep
+  // (band 40-60%), so the raise lands at levels two and three.
+  's1-scrap-welder': { attack: [2, 4, 6], hp: [7, 9, 15] },
   // "Slight increases to stats at each level"
-  's1-bolt-clamp': { attack: [3, 4, 6], hp: [6, 9, 15] },
+  's1-bolt-clamp': { attack: [3, 4, 6], hp: [5, 8, 14] },
   // "Stats should be higher on level 3"
   's1-basement-ghost': { attack: [3, 4, 8], hp: [2, 5, 14] },
   // "Stats should be higher."

@@ -252,3 +252,49 @@ export const PERSONAL_CASTS: Record<string, PersonalCast> = {
 export function personalCastFor(lead: string): PersonalCast | undefined {
   return Object.hasOwn(PERSONAL_CASTS, lead) ? PERSONAL_CASTS[lead] : undefined
 }
+
+export type PersonalPartnerCandidate = {
+  signature: SignaturePowerId
+  offer: string
+}
+
+const PARTNER_CANDIDATES: Record<string, readonly PersonalPartnerCandidate[]> = {
+  'alien-earth': [
+    {
+      signature: 'psychic-earth',
+      offer:
+        'Groundtruth will read the history of the city, but refuses to let anyone bury the evidence.',
+    },
+    {
+      signature: 'tech-birthright',
+      offer:
+        'Sterling brings expensive armor, boundless enthusiasm and a rather flexible understanding of the plan.',
+    },
+  ],
+}
+
+export function personalPartnerChoices(lead: string) {
+  return Object.hasOwn(PARTNER_CANDIDATES, lead)
+    ? PARTNER_CANDIDATES[lead]!
+    : []
+}
+
+export function personalPartnerCast(
+  lead: string,
+  chosen: unknown,
+): PersonalCast | undefined {
+  const cast = personalCastFor(lead)
+  const candidates = personalPartnerChoices(lead)
+  const ally = candidates.find((candidate) => candidate.signature === chosen)
+  const rival = candidates.find((candidate) => candidate.signature !== chosen)
+  if (!cast || candidates.length !== 2 || !ally || !rival) return undefined
+  const pair = candidates.map((candidate) => candidate.signature)
+  const otherAlly = cast.allies.find((id) => !pair.includes(id))
+  const otherRival = cast.rivals.find((id) => !pair.includes(id))
+  if (!otherAlly || !otherRival) return undefined
+  return {
+    foil: cast.foil,
+    allies: [ally.signature, otherAlly],
+    rivals: [otherRival, rival.signature],
+  }
+}

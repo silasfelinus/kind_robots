@@ -26,6 +26,8 @@ import {
 import {
   PERSONAL_CASTS,
   personalCastFor,
+  personalPartnerCast,
+  personalPartnerChoices,
 } from '../everyVillainTactics/personalCasts'
 import {
   PERSONAL_FOIL_ENDINGS,
@@ -404,6 +406,76 @@ for (const person of IDENTITY_ARCS) {
     }
   }
 }
+const pilotLead = 'alien-earth'
+const pilotFoil = 'accident-earth'
+const pilotCandidates = personalPartnerChoices(pilotLead)
+assert.deepEqual(pilotCandidates.map((candidate) => candidate.signature), [
+  'psychic-earth',
+  'tech-birthright',
+])
+assert.equal(personalPartnerCast(pilotLead, pilotFoil), undefined)
+assert.equal(personalPartnerCast(pilotLead, undefined), undefined)
+for (const { signature } of pilotCandidates) {
+  const cast = personalPartnerCast(pilotLead, signature)!
+  const expected = [pilotLead, ...cast.allies, pilotFoil, ...cast.rivals]
+  assert.equal(new Set(expected).size, 6)
+  assert.equal(cast.allies[0], signature)
+  assert.equal(cast.rivals[1], pilotCandidates.find((c) => c.signature !== signature)!.signature)
+  for (const perspective of ['hero', 'villain'] as const) {
+    const opening = createSave({
+      slot: 'auto',
+      perspective,
+      leadSignature: pilotLead,
+      foilSignature: pilotFoil,
+      stage: null,
+      state: trainingState(123, undefined, {
+        lead: pilotLead,
+        foil: pilotFoil,
+        crossfireCast: 2,
+        crossfirePartner: signature,
+      }),
+      story: createStory(),
+    })
+    let pilot = newCrossfireJournal(opening)!
+    assert.ok(pilot)
+    const arrival = storyMoment(perspective, 'arrival', pilotLead, opening.story, opening.state)
+    assert.equal(arrival.lines[0]?.speaker, identityFor(signature).hero.alias)
+    assert.equal(arrival.lines[1]?.speaker, identityFor(cast.rivals[1]).hero.alias)
+    const wrong = createSave({
+      ...opening,
+      state: { ...opening.state, crossfirePartner: pilotFoil },
+    })
+    assert.equal(loadSave(wrong).ok, false)
+    for (let chapter = 0; chapter < 6; chapter++) {
+      const current = pilot.active
+      assert.ok(loadSave(current).ok)
+      assert.equal(current.state.crossfirePartner, signature)
+      assert.deepEqual(current.state.units.map((unit) => unit.identity), expected)
+      assert.equal(retryCrossfire(pilot)?.active.state.crossfirePartner, signature)
+      assert.deepEqual(retryCrossfire(pilot)?.active.state.units.map((unit) => unit.identity), expected)
+      const state = structuredClone(current.state)
+      state.phase = 'victory'
+      const story = structuredClone(current.story)
+      if (chapter === 0) {
+        story.current = null
+        story.seen.push('victory')
+        story.decisions.push('finish')
+        story.completed = true
+        state.fired ??= []
+        state.fired.push('story:victory')
+      }
+      const victory = createSave({ ...current, state, story })
+      const checkpoint = snapshotCrossfire(pilot, victory)
+      assert.ok(checkpoint)
+      const next = advanceCrossfire(checkpoint)
+      assert.ok(next)
+      pilot = next
+    }
+    assert.ok(pilot.finished)
+    assert.ok(readCrossfireJournal(JSON.stringify(pilot)))
+  }
+}
+
 const personalCastStage = clonePreset('science-lab')
 const personalCast = personalCastFor('alien-discipline')!
 const forgedCastState = trainingState(123, personalCastStage, {

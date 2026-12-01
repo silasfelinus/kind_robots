@@ -160,7 +160,7 @@
       >
         <p class="evf-lede">
           Build your power, reveal your fighter, choose Hero or Villain. Your
-          scripted rival and support squad join the mission automatically.
+          scripted rival joins the mission. Choose a partner where offered.
         </p>
         <div class="evf-identity-steps">
           <section aria-labelledby="evf-origin-title">
@@ -247,8 +247,7 @@
             <p class="evf-reveal-power">{{ signaturePower.action }}</p>
             <small data-testid="front-lead-note">{{ leadNote }}</small>
             <small
-              >Support and foil are assigned with the mission, not chosen in
-              advance.</small
+              >{{ partnerChoices.length ? 'Your rival is fixed. Your partner is your choice.' : 'Support and foil are assigned with the mission.' }}</small
             >
           </div>
         </section>
@@ -279,9 +278,20 @@
         </div>
         <template v-if="store.screen !== 'lairs'">
           <p class="evf-foil-note" data-testid="front-foil-note">
-            First Bell foil: {{ foilAlias }} · supporting cast joins
-            automatically.
+            {{ crossfireSetup ? 'Scripted rival' : 'First Bell foil' }}: {{ foilAlias }}
           </p>
+          <section v-if="partnerChoices.length" aria-labelledby="evf-partner-title" data-testid="front-partner-choice">
+            <h3 id="evf-partner-title" class="evf-label">04 / Choose your {{ pickedView === 'villain' ? 'henchperson' : 'sidekick' }}</h3>
+            <p class="evf-foil-note">The other candidate joins {{ foilAlias }}. This is a field partnership, not a romance commitment.</p>
+            <div class="evf-views" role="radiogroup" aria-label="Story partner" data-roving="horizontal">
+              <button v-for="candidate in partnerChoices" :key="candidate.signature" type="button" role="radio" class="evf-view" :aria-checked="pickedPartner === candidate.signature" :data-testid="'front-partner-' + candidate.signature" @click="pickedPartner = candidate.signature">
+                <img v-if="identityArtwork(candidate.signature, pickedView === 'villain' ? 'villain' : 'hero')" :src="identityArtwork(candidate.signature, pickedView === 'villain' ? 'villain' : 'hero')!" alt="" loading="lazy" />
+                <span v-else class="evf-art-fallback" aria-hidden="true">✦</span>
+                <span class="evf-view-text"><strong>{{ partnerAlias(candidate.signature) }}</strong><small>{{ candidate.offer }}</small></span>
+              </button>
+            </div>
+            <p v-if="pickedPartner && opposingPartner" class="evf-foil-note" role="status">{{ partnerAlias(pickedPartner) }} joins you. {{ partnerAlias(opposingPartner.signature) }} joins {{ foilAlias }}.</p>
+          </section>
           <div
             v-if="pickedLead === 'accident-fire'"
             class="evf-origin-battle"
@@ -957,9 +967,10 @@
           type="button"
           class="evf-go"
           data-testid="front-begin-story"
+          :disabled="crossfireSetup && partnerChoices.length > 0 && !pickedPartner"
           @click="
             crossfireSetup
-              ? store.startCrossfire(pickedView, pickedLead)
+              ? store.startCrossfire(pickedView, pickedLead, pickedPartner)
               : store.startStory(pickedView, pickedLead)
           "
         >
@@ -986,6 +997,10 @@ import { useEveryVillainTacticsArtStore } from '~/stores/everyVillainTacticsArtS
 import { useEveryVillainSoundStore } from '~/stores/everyVillainSoundStore'
 import { useUserStore } from '~/stores/userStore'
 import { scriptedFoilFor } from '~/utils/everyVillainTactics/training'
+import {
+  personalCastFor,
+  personalPartnerChoices,
+} from '~/utils/everyVillainTactics/personalCasts'
 import {
   POWER_ORIGINS,
   POWER_AFFINITIES,
@@ -1014,8 +1029,10 @@ const viewer = useUserStore()
 const route = useRoute()
 const root = ref<HTMLElement | null>(null)
 const crossfireSetup = ref(false)
+const pickedPartner = ref<string>()
 function openNewCrossfire() {
   crossfireSetup.value = true
+  pickedPartner.value = undefined
   store.openScreen('story')
 }
 function openNewFirstBell() {
@@ -1038,7 +1055,23 @@ const pickedLead = computed(() => signaturePower.value.id)
 const selectedIdentity = computed(() =>
   store.roster.find((person) => person.signature === pickedLead.value),
 )
-const assignedFoil = computed(() => scriptedFoilFor(pickedLead.value))
+const partnerChoices = computed(() =>
+  crossfireSetup.value ? personalPartnerChoices(pickedLead.value) : [],
+)
+watch(pickedLead, () => {
+  pickedPartner.value = undefined
+})
+const assignedFoil = computed(() =>
+  (crossfireSetup.value ? personalCastFor(pickedLead.value)?.foil : undefined) ??
+  scriptedFoilFor(pickedLead.value),
+)
+const partnerAlias = (signature: string) =>
+  store.roster.find((person) => person.signature === signature)?.hero.alias ?? signature
+const opposingPartner = computed(() =>
+  pickedPartner.value
+    ? partnerChoices.value.find((candidate) => candidate.signature !== pickedPartner.value)
+    : undefined,
+)
 const foilAlias = computed(
   () =>
     store.roster.find((person) => person.signature === assignedFoil.value)

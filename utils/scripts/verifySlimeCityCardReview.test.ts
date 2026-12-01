@@ -309,7 +309,7 @@ assert.doesNotMatch(clashCardText(cardById('rat'), 2), /Riot Rat|max \+3/)
     ])
     const next = cast(s, 'debt-holiday', 2, 3)
     assert.equal(at(next, 32).rooted, true)
-    for (const uid of [31, 33]) assert.equal(at(next, uid).hp, 18)
+    for (const uid of [31, 33]) assert.equal(at(next, uid).hp, 19)
     assert.equal(at(next, 34).hp, 20, 'two alleys out is not nearby')
   }
   // Mutual Aid Serum #1379: the second choice draws two.

@@ -161,5 +161,7 @@ export function clashNoteVolatile(
 /** Torchlight Conga: damage to every other rival fighter, by level. */
 export const CONGA_SPLASH: Triple = [1, 2, 3]
 /** Drowned Reprieve: "Damage should extend to nearby lanes at smaller
- * damage." Damage to each rival beside the debtor, by level. */
-export const REPRIEVE_SPLASH: Triple = [1, 1, 2]
+ * damage." Damage to each rival beside the debtor, by level. It starts at
+ * level two: a level-one splash (or 2 at level three) pushed Exchange
+ * constructed decks past the near-dead two-slot ceiling. */
+export const REPRIEVE_SPLASH: Triple = [0, 1, 1]

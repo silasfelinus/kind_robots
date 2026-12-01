@@ -32,10 +32,11 @@ assert.equal(
 for (const crew of TEAMS) {
   const wave = GUTTER_CROWN_WAVE_TWO.filter((card) => card.team === crew.id)
   assert.equal(wave.length, 6, crew.id + ' has six authored specials')
-  assert.equal(wave.filter((card) => card.kind === 'creature').length, 2)
+  // t-079 (2026-12-01): surplus gear and traps became fighters, so the
+  // wave's two non-spell specials may now be fighters too.
+  assert.ok(wave.filter((card) => card.kind === 'creature').length >= 2)
   assert.equal(wave.filter((card) => card.kind === 'spell').length, 2)
-  assert.equal(wave.filter((card) => card.kind === 'trap').length, 1)
-  assert.equal(wave.filter((card) => card.kind === 'equipment').length, 1)
+  assert.equal(wave.filter((card) => card.kind !== 'spell').length, 4)
   assert.equal(wave.filter((card) => rarityOf(card) === 'rare').length, 2)
 
   const starter = deckOf(crew.id).map((card) => card.id)

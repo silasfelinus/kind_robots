@@ -22,15 +22,17 @@ import { RARE_COUNT, rarityOf } from '../slimeCity/progression'
 
 assert.equal(MERCENARY_CARDS.length, 60)
 assert.equal(MERCENARY_RARE_IDS.size, 20)
+// t-079 (2026-12-01): eight traps and six gear became fighters, leaving
+// four of each, every one with a rule that asks a question.
 assert.equal(
   MERCENARY_CARDS.filter((card) => card.kind === 'creature').length,
-  20,
+  34,
 )
 assert.equal(MERCENARY_CARDS.filter((card) => card.kind === 'spell').length, 18)
-assert.equal(MERCENARY_CARDS.filter((card) => card.kind === 'trap').length, 12)
+assert.equal(MERCENARY_CARDS.filter((card) => card.kind === 'trap').length, 4)
 assert.equal(
   MERCENARY_CARDS.filter((card) => card.kind === 'equipment').length,
-  10,
+  4,
 )
 assert.equal(
   MERCENARY_CARDS.filter((card) => rarityOf(card) === 'rare').length,

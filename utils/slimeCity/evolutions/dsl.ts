@@ -106,6 +106,9 @@ export type EvoAction =
   | { do: 'duel'; to: EvoScope }
   /** The next lethal hit leaves them at 1 life instead (once each). */
   | { do: 'rescue'; to: EvoScope }
+  /** Shove rivals into a free adjacent alley on their own side, preferring
+   * one where your fighter waits across (slime-city/t-079 traps). */
+  | { do: 'push'; to: EvoScope }
   /** Move an existing fighter one alley. It keeps its life, gear and turn state. */
   | { do: 'shift'; to: 'self' | 'target'; where: EvoShiftWhere }
   /** A sprung trap arms again in the same alley (once). */
@@ -142,6 +145,8 @@ export interface EvoStatic {
   pack?: number
   /** +n power while it stands with no friend next door. */
   lone?: number
+  /** +n power while it stands with a friend on each side. */
+  flanked?: number
   /** +n power against a stunned blocker. */
   bully?: number
   /** Allied Volatile bursts deal double while it stands (t-080). */
@@ -293,6 +298,7 @@ export const shift = (
 export const duel = (to: EvoScope): EvoAction => ({ do: 'duel', to })
 export const rescue = (to: EvoScope): EvoAction => ({ do: 'rescue', to })
 export const rearm = (): EvoAction => ({ do: 'rearm' })
+export const push = (to: EvoScope): EvoAction => ({ do: 'push', to })
 export const pounce = (): EvoAction => ({ do: 'pounce' })
 
 // ------------------------------------------------------------------- text
@@ -473,6 +479,8 @@ export function evoActionText(a: EvoAction, subject: 'it' | 'self'): string {
       )
     case 'rearm':
       return 'it arms again here (once)'
+    case 'push':
+      return 'push ' + who(a.to) + ' into an adjacent alley'
     case 'pounce':
       return (
         (subject === 'it' ? 'its' : "the wearer's") +
@@ -532,6 +540,8 @@ function staticText(r: EvoStatic, kind: Kind): string[] {
   if (r.pack) out.push(it + ' has +' + r.pack + ' power beside an ally.')
   if (r.lone)
     out.push(it + ' has +' + r.lone + ' power with no ally beside it.')
+  if (r.flanked)
+    out.push(it + ' has +' + r.flanked + ' power with an ally on each side.')
   if (r.bully) out.push(it + ' has +' + r.bully + ' power vs stunned foes.')
   if (r.doubleBurst) out.push('Ally Volatile bursts deal double.')
   return out

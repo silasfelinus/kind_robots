@@ -20,7 +20,6 @@ import {
   pounce,
   mend,
   power,
-  rearm,
   rescue,
   retreat,
   sharpen,
@@ -359,10 +358,10 @@ export const IRONJAW_EVOLUTIONS: Record<string, CardEvolution> = {
   // Trajectory: SITUATIONAL (pays off on a crowded enemy front).
   // Counterplay: scan it, or spring it with a lone runner.
   's1-bolt-clamp': {
-    levelOneText: 'Hide a damaging snare to delay an intruder.',
-    2: stage('Braced Line', [on('spring', guard(2, 'adjacentAllies'))]),
+    levelOneText: 'A clamp-jawed steward who holds the line.',
+    2: stage('Braced Line', [on('enter', guard(2, 'adjacentAllies'))]),
     3: stage('Union Lockout', [
-      on('spring', guard(1, 'adjacentAllies'), stun('adjacentFoes')),
+      on('enter', guard(1, 'adjacentAllies'), stun('adjacentFoes')),
     ]),
   },
   // Arc: a hidden jaw buys the foundry another shift -> the shift is spent
@@ -370,10 +369,10 @@ export const IRONJAW_EVOLUTIONS: Record<string, CardEvolution> = {
   // Trajectory: EARNED ONE-SHOT (L3's bite needs a fallen ally).
   // Counterplay: scan it; avoid trading before you cross it.
   's2-ironjaw-hydraulic-lockjaw': {
-    levelOneText: 'Lock an intruder with a damaging hidden jaw.',
-    2: stage('Another Shift Bought', [on('spring', draw(1))]),
+    levelOneText: 'A lockjaw lizard whose bite stops rivals cold.',
+    2: stage('Another Shift Bought', [on('enter', draw(1))]),
     3: stage('The Jaw Remembers', [
-      on('spring', draw(1), when('allyFell', damage(3, 'target', true))),
+      on('hit', draw(1), when('allyFell', damage(3, 'target', true))),
     ]),
   },
   // Arc: a rusty wheel chock -> pallets stacked as cover for the crew ->
@@ -381,28 +380,28 @@ export const IRONJAW_EVOLUTIONS: Record<string, CardEvolution> = {
   // Trajectory: ROLE SHIFT (a snare -> cover -> a second snare).
   // Counterplay: send a cheap runner through twice, or scan it.
   's3-ironjaw-forklift-chock': {
-    levelOneText: 'Snare one crossing foe while the crew regroups.',
-    2: stage('Pallet Cover', [on('spring', armor(1, 'adjacentAllies'))]),
+    levelOneText: 'A stubby lizard who jams the line.',
+    2: stage('Pallet Cover', [on('enter', armor(1, 'adjacentAllies'))]),
     3: stage('Back on the Forks', [
-      on('spring', armor(1, 'adjacentAllies'), rearm()),
+      on('enter', armor(1, 'adjacentAllies'), guard(1, 'adjacentAllies')),
     ]),
   },
   // Arc: a hidden bucket of slag -> it spreads to the alleys beside ->
   // the furnace floods the whole block.
   // Trajectory: LATE BLOOMER. Counterplay: scan it; keep the front thin.
   's3-ironjaw-slag-spill': {
-    levelOneText: 'Burn the first intruder with hidden furnace slag.',
-    2: stage('Slag Spreads', [on('spring', damage(1, 'adjacentFoes'))]),
-    3: stage('Slag Flood', [on('spring', damage(2, 'laneFoes', true))]),
+    levelOneText: 'A slag-spitter who melts through armor.',
+    2: stage('Slag Spreads', [on('enter', damage(1, 'adjacentFoes'))]),
+    3: stage('Slag Flood', [on('enter', damage(2, 'laneFoes', true))]),
   },
   // Arc: the union's hidden toll -> the toll is billed to the boss -> payday:
   // the toll goes straight to the crew's fists.
   // Trajectory: ROLE SHIFT (a snare -> a boss toll -> crew payday).
   // Counterplay: scan it; the payday surge ends at round end.
   's3-ironjaw-overtime-toll': {
-    levelOneText: 'Make an intruder pay in wounds, stun, and debt.',
-    2: stage('Toll Billed Upstairs', [on('spring', boss(2))]),
-    3: stage('Union Payday', [on('spring', boss(2), mend(2))]),
+    levelOneText: 'A gate lizard who makes rivals pay to pass.',
+    2: stage('Toll Billed Upstairs', [on('enter', boss(2))]),
+    3: stage('Union Payday', [on('enter', boss(2), mend(2))]),
   },
 
   // ----------------------------------------------------------- equipment
@@ -410,20 +409,29 @@ export const IRONJAW_EVOLUTIONS: Record<string, CardEvolution> = {
   // the spare pistons become a stomping exo-frame.
   // Trajectory: ROLE SHIFT (protection -> offense).
   // Counterplay: stun the wearer; the stomp splashes only 1.
+  // t-079: the pistons pay off on a shoulder-to-shoulder line, so where the
+  // armor goes is the question (Ironjaw armor stays the crew's theme).
   'spare-pistons': {
     levelOneText: 'Install permanent armor on a working fighter.',
-    2: stage('Shock Absorbers', [on('turnStart', guard(1, 'self'))]),
-    3: stage('Piston Stomp', [
-      on('enter', grant('bulldoze', 'self')),
-      on('hit', damage(1, 'adjacentFoes')),
-    ]),
+    1: stage('Shop Floor', [], { pack: 1 }),
+    2: stage('Shock Absorbers', [on('turnStart', guard(1, 'self'))], {
+      pack: 1,
+    }),
+    3: stage(
+      'Piston Stomp',
+      [
+        on('enter', grant('bulldoze', 'self')),
+        on('hit', damage(1, 'adjacentFoes')),
+      ],
+      { pack: 2 },
+    ),
   },
   // Arc: plate cut from the boss's old office door -> a seat at the
   // bargaining table for the fighters beside it -> an ironclad contract.
   // Trajectory: SITUATIONAL (insurance on a lethal hit). Counterplay: chip
   // it twice, or stun and wait.
   's1-union-plate': {
-    levelOneText: 'Fit one worker with armor before the push.',
+    levelOneText: 'A plated steward who stands for the whole local.',
     2: stage('Seat at the Table', [], { aura: { n: 1, to: 'adjacentAllies' } }),
     3: stage('Ironclad Contract', [on('enter', rescue('self'))], {
       aura: { n: 1, to: 'adjacentAllies' },
@@ -434,7 +442,7 @@ export const IRONJAW_EVOLUTIONS: Record<string, CardEvolution> = {
   // Trajectory: PRICE (two trades means taking the return blow twice).
   // Counterplay: a heavy blocker punishes the second trade; stun it.
   's2-ironjaw-overtime-pistons': {
-    levelOneText: 'Sharpen one worker for lasting frontline pressure.',
+    levelOneText: 'A piston-legged worker who hits the floor running.',
     2: stage('Mandatory Overtime', [on('enter', grant('ambush', 'self'))]),
     3: stage('Double Shift', [on('strike', duel('across'))]),
   },
@@ -443,7 +451,7 @@ export const IRONJAW_EVOLUTIONS: Record<string, CardEvolution> = {
   // Trajectory: LATE BLOOMER. Counterplay: keep no weak fighter on the
   // board; a strong patroller can still be stunned.
   's3-ironjaw-toe-pistons': {
-    levelOneText: 'Give one worker lasting power to patrol the line.',
+    levelOneText: 'A guard lizard with piston feet.',
     2: stage('Two-Tile Patrol', [on('hit', damage(1, 'adjacentFoes'))]),
     3: stage('Night Patrol', [on('turnStart', duel('weakestFoe'))]),
   },
@@ -452,7 +460,7 @@ export const IRONJAW_EVOLUTIONS: Record<string, CardEvolution> = {
   // Trajectory: EARNED ONE-SHOT (one knockout). Counterplay: armored
   // blockers deny the knockout; stun the wearer before it lands one.
   's3-ironjaw-foreman-crowbar': {
-    levelOneText: 'Give a worker BULLDOZE to force a breakthrough.',
+    levelOneText: 'The foreman who pries open every blocked lane.',
     2: stage('Leverage', [], { bully: 2 }),
     3: stage('Pry the Office Door', [once('kill', boss(5))], {
       bully: 2,

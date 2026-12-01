@@ -93,10 +93,13 @@ for (const crew of TEAMS) {
   }
   assert.equal(faction.length, 40, crew.id + ' has its complete roster')
   assert.equal(wave.length, 16)
-  assert.equal(kinds.creature.length, 6)
+  // t-079 (2026-12-01): surplus gear and traps became fighters.
+  assert.ok(kinds.creature.length >= 6)
   assert.equal(kinds.spell.length, 5)
-  assert.equal(kinds.trap.length, 3)
-  assert.equal(kinds.equipment.length, 2)
+  assert.equal(
+    kinds.creature.length + kinds.trap.length + kinds.equipment.length,
+    11,
+  )
   assert.ok(wave.filter((c) => rarityOf(c) === 'rare').length >= 5)
   const starter = deckOf(crew.id).map((c) => c.id)
   const foe = TEAMS.find((t) => t.id !== crew.id)!
@@ -185,10 +188,16 @@ for (const crew of TEAMS) {
   }
   // Three deliberate ten-card decks with different tactical investments:
   // aggressive creatures, support equipment, and control traps.
+  // t-079: where a finale crew's gear or trap became a fighter, that
+  // archetype invests in one more fighter instead.
   const plans = [
     [kinds.creature[0]!, kinds.creature[1]!, kinds.spell[0]!],
-    [kinds.creature[2]!, kinds.spell[1]!, kinds.equipment[0]!],
-    [kinds.creature[3]!, kinds.spell[2]!, kinds.trap[0]!],
+    [
+      kinds.creature[2]!,
+      kinds.spell[1]!,
+      kinds.equipment[0] ?? kinds.creature[4]!,
+    ],
+    [kinds.creature[3]!, kinds.spell[2]!, kinds.trap[0] ?? kinds.creature[5]!],
   ]
   for (const [index, plan] of plans.entries()) {
     const deck = starter.slice()

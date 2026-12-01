@@ -115,6 +115,9 @@ jobs:
       - name: Soundtrack mixer — recorded/oscillator buses, ducking, cues and game mix levels
         if: always()
         run: npx tsx utils/scripts/verifyArcadeSoundtrackMixer.test.ts
+      - name: Arcade audio — real cabinet gesture, mute, volume, scenes, gamepad and teardown at 390/768/1440
+        if: always()
+        run: node utils/scripts/verifyArcadeAudioCabinet.browser.test.mjs
       - name: Superkate Spectrum — recorded music masters
         if: always()
         run: npx tsx utils/scripts/verifySpectrumRecordedMusic.test.ts

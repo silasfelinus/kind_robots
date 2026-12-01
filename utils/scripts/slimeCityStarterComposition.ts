@@ -41,10 +41,12 @@ const rows = TEAMS.map((team) => {
 // fold a gear card into a fighter that already carries its ability (14
 // fighters); Exchange drops its gear for 13; Ironjaw keeps Spare Pistons
 // because every Ironjaw fighter is already armored and folding it pushed the
-// crew past 58% in CPU sweeps.
+// crew past 58% in CPU sweeps. 2026-12-01 (t-079): Earworm Feedback, a
+// Bloodfairies starter trap, became a snare backup singer, so that starter
+// fields 15 (held-out sweep: Bloodfairies 50.7%, every crew 45-54%).
 const FIGHTERS: Record<string, number> = {
   catgirls: 14,
-  bloodfairies: 14,
+  bloodfairies: 15,
   ironjaw: 13,
   riot: 14,
   undertow: 14,

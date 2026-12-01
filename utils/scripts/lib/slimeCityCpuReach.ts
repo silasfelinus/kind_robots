@@ -3,7 +3,7 @@
  * QA (conductor slime-city/t-041).
  *
  * verifySlimeCityEvolutionMatchups fields all 300 cards across two independent
- * 1,080-match seed families. The six historical coverage exceptions below
+ * 1,080-match seed families. The coverage exceptions below
  * must still be fielded and played in verifySlimeCityClashConstructed, even
  * when the expanded matchup field also reaches some of them. Together the
  * suites retain the claim:
@@ -16,4 +16,12 @@ export const CPU_REACH_VIA_CONSTRUCTED_ONLY: readonly string[] = [
   's3-catgirls-spare-lives',
   's3-ironjaw-furnace-overdrive',
   's3-exchange-acquisition-clause',
+  // t-079 (2026-12-01): surplus gear and traps became fighters, so the
+  // matchup suite's faction-half decks hold more bodies and these spells
+  // lose their picks there. The constructed field still plays each one.
+  's2-exchange-compound-interest-notice',
+  's2-undertow-floodlight-leak',
+  's3-bloodfairies-cathedral-noise',
+  's3-riot-final-benediction',
+  's3-undertow-weep-holes',
 ]

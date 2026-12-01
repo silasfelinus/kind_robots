@@ -1,7 +1,6 @@
-// Silas's second card-review batch (2026-12-01 PT, admin card review portal,
-// Todos #1358-#1417): the numeric notes, checked through the real Clash
-// engine. Rules reworks, renames and repaints from the same batch are a
-// separate follow-up.
+// Silas's card-review notes #1388-#1417 (2026-12-01 PT, admin card review
+// portal; slime-city/t-090): the numeric notes, checked through the real
+// Clash engine. #1358-#1387 are covered by kind_robots#6313 (t-087).
 import assert from 'node:assert/strict'
 import { cardById } from '../slimeCity/prototypes'
 import {
@@ -9,55 +8,77 @@ import {
   clashCardText,
   clashVolatileBurst,
 } from '../slimeCity/clash'
-import {
-  CLASH_NOTE_BURST,
-  CLASH_NOTE_FIGHTERS,
-  CLASH_NOTE_POWER,
-} from '../slimeCity/clashCardNotes'
 
 const levels = [1, 2, 3] as const
-
-// Every noted number reaches the engine and its card chip.
-for (const [id, row] of Object.entries(CLASH_NOTE_FIGHTERS)) {
-  for (const lv of levels) {
+const stats = (id: string) =>
+  levels.map((lv) => {
     const b = clashBalance(cardById(id), lv)
-    assert.equal(b.attack, row.attack[lv - 1], id + ' L' + lv + ' attack')
-    assert.equal(b.hp, row.hp[lv - 1], id + ' L' + lv + ' life')
+    return [b.attack, b.hp]
+  })
+const power = (id: string) =>
+  levels.map((lv) => clashBalance(cardById(id), lv).power)
+
+// Shared-curve numbers these cards had before the notes (balance v2).
+const beforeStats: Record<string, number[][]> = {
+  's1-riot-choir': [[3, 2], [4, 5], [6, 10]],
+  's1-scrap-welder': [[2, 7], [3, 9], [5, 15]],
+  's1-bolt-clamp': [[2, 5], [3, 8], [5, 14]],
+  's1-blue-ink-deadfall': [[2, 6], [3, 8], [5, 14]],
+}
+// "Stat boosts across all levels" / "Slight increases at each level" /
+// "Stats should be higher": attack or life up, nothing down, every level.
+for (const [id, old] of Object.entries(beforeStats)) {
+  const now = stats(id)
+  for (const i of [0, 1, 2]) {
+    assert.ok(now[i]![0]! >= old[i]![0]! && now[i]![1]! >= old[i]![1]!, id)
+    if (id !== 's1-scrap-welder' || i > 0)
+      assert.ok(
+        now[i]![0]! + now[i]![1]! > old[i]![0]! + old[i]![1]!,
+        id + ' L' + (i + 1) + ' is stronger',
+      )
   }
 }
-for (const [id, row] of Object.entries(CLASH_NOTE_POWER))
-  for (const lv of levels)
-    assert.equal(
-      clashBalance(cardById(id), lv).power,
-      row[lv - 1],
-      id + ' L' + lv + ' power',
-    )
-for (const [id, row] of Object.entries(CLASH_NOTE_BURST))
-  for (const lv of levels) {
-    assert.equal(clashVolatileBurst(cardById(id), lv), row[lv - 1])
-    assert.match(
-      clashCardText(cardById(id), lv),
-      new RegExp('Volatile ' + row[lv - 1] + ': deals ' + row[lv - 1]),
-    )
-  }
+// "Should have more attack at each level" (L1 held: see clashCardNotes.ts).
+assert.deepEqual(stats('s1-scrap-welder').map((r) => r[0]), [2, 4, 6])
+// "Stats should be higher on level 3" / "on two and three".
+assert.deepEqual(stats('s1-basement-ghost')[2], [8, 14])
+assert.deepEqual(stats('s1-executive-repo').slice(1), [[5, 7], [7, 13]])
+assert.deepEqual(stats('s1-mime-fuse')[2], [7, 14])
 
-// Silas's own numbers.
-assert.deepEqual(
-  levels.map((lv) => clashVolatileBurst(cardById('spark-diver'), lv)),
-  [3, 6, 9],
-  'Flaming High Diver: "Volatile should be higher at all levels 3/6/9"',
+// Spells: higher than the shared curve at every level.
+const beforePower: Record<string, number[]> = {
+  's1-nine-lives': [4, 5, 7],
+  's1-confetti-cannon': [2, 3, 5],
+  's1-stage-dive': [4, 5, 7],
+  's1-hydraulic-shift': [4, 5, 7],
+  's1-forge-spark': [2, 3, 5],
+  's1-no-witnesses': [2, 3, 5],
+}
+for (const [id, old] of Object.entries(beforePower))
+  power(id).forEach((p, i) =>
+    assert.ok(p > old[i]!, id + ' L' + (i + 1) + ': ' + p + ' > ' + old[i]),
+  )
+// "This is drastically too low at all levels."
+power('s1-forge-spark').forEach((p, i) =>
+  assert.ok(p >= [2, 3, 5][i]! * 1.8, 'Forge Lightning L' + (i + 1)),
 )
-assert.equal(
-  clashVolatileBurst(cardById('s1-fuse-alley'), 3),
-  15,
-  'Thunder Sheet: "Make it like 15 on level 3"',
-)
-const splice = clashBalance(cardById('splice-runner'), 2)
-assert.deepEqual(
-  [splice.attack, splice.hp],
-  [5, 8],
-  'Splice Runner: "Second level should be beefier. 5/8"',
-)
+
+// Volatile bursts, shown on the card.
+const bursts: Record<string, number[]> = {
+  's1-mime-fuse': [2, 4, 6],
+  's1-fuse-alley': [3, 7, 15], // "Make it like 15 on level 3"
+}
+for (const [id, want] of Object.entries(bursts))
+  levels.forEach((lv, i) => {
+    assert.equal(clashVolatileBurst(cardById(id), lv), want[i])
+    assert.ok(
+      clashCardText(cardById(id), lv).includes(
+        'Volatile ' + want[i] + ': deals ' + want[i],
+      ),
+      id + ' L' + lv + ' text',
+    )
+  })
+
 // Pocket-Sized Problem: "Swarm bonus should get higher each level. +1+2+3"
 for (const lv of levels)
   assert.ok(
@@ -66,28 +87,9 @@ for (const lv of levels)
     ),
     'Pocket-Sized Problem L' + lv + ' swarm',
   )
-
-// "Higher" means strictly higher than the shared curve it replaced.
-const before: Record<string, [number, number, number]> = {
-  firestorm: [2, 3, 5],
-  confetti: [2, 3, 5],
-  collection: [2, 3, 5],
-  hushmoney: [5, 6, 8],
-  's1-nine-lives': [4, 5, 7],
-  's1-confetti-cannon': [2, 3, 5],
-  's1-stage-dive': [4, 5, 7],
-  's1-hydraulic-shift': [4, 5, 7],
-  's1-forge-spark': [2, 3, 5],
-  's1-no-witnesses': [2, 3, 5],
-}
-for (const [id, old] of Object.entries(before))
-  for (const lv of levels)
-    assert.ok(
-      clashBalance(cardById(id), lv).power > old[lv - 1]!,
-      id + ' L' + lv + ' is higher than ' + old[lv - 1],
-    )
+assert.ok(clashCardText(cardById('sprite'), 3).includes('Swarm 3: +3'))
 
 // Balance version 1 (saved older matches) keeps the old numbers.
-assert.equal(clashBalance(cardById('s1-forge-spark'), 3, 1).power !== 12, true)
+assert.equal(clashBalance(cardById('s1-forge-spark'), 3, 1).power, 5)
 
-console.log('slime-city card review batch two: ok')
+console.log('slime-city card review #1388-#1417: ok')

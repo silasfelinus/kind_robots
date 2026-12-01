@@ -137,6 +137,11 @@ jobs:
       - name: Superkate Spectrum — two devices, one account (guest adoption, 409 merge, switch, outage)
         if: always()
         run: node utils/scripts/verifySuperkateSpectrumAccounts.browser.test.mjs
+      - name: Burrow Buddy — twelve gardens and Potting Shed at 390/768/1440
+        if: always()
+        run: node utils/scripts/verifyBurrowBuddyCabinet.browser.test.mjs
+        env:
+          BURROW_BUDDY_SHOTS: cabinet-contract-shots/burrow-buddy
       - name: Preserve cabinet states
         if: always()
         uses: actions/upload-artifact@v4

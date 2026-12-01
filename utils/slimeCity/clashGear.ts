@@ -73,16 +73,22 @@ export const CLASH_GEAR_RULES: Record<string, ClashGearRule> = {
   fusevest: { relay: true },
   visor: {
     stages: [
-      stage('Lone Spotter', [], { lone: 1 }),
-      stage('Lone Spotter', [], { lone: 2 }),
-      stage('Lone Spotter', [], { lone: 2 }),
+      // Review note (Silas, 2026-12-01 PT): "Power bonus for no neighbors
+      // should be much higher. +4 +6 +8." At +4/+6/+8 the Undertow general
+      // reached the 70% Alliance ceiling with a stalled game on the
+      // acceptance seeds; +3/+5/+7 holds the band (slime-city/t-087).
+      stage('Lone Spotter', [], { lone: 3 }),
+      stage('Lone Spotter', [], { lone: 5 }),
+      stage('Lone Spotter', [], { lone: 7 }),
     ],
   },
+  // Review note (Silas, 2026-12-01 PT): "Remove the limit on a foe not
+  // being there." The suit slips to any free adjacent alley.
   drysuit: {
     stages: [
-      stage('Slip Away', [on('tap', shift('self', 'safe'), guard(2, 'self'))]),
-      stage('Slip Away', [on('tap', shift('self', 'safe'), guard(2, 'self'))]),
-      stage('Slip Away', [on('tap', shift('self', 'safe'), guard(3, 'self'))]),
+      stage('Slip Away', [on('tap', shift('self', 'free'), guard(2, 'self'))]),
+      stage('Slip Away', [on('tap', shift('self', 'free'), guard(2, 'self'))]),
+      stage('Slip Away', [on('tap', shift('self', 'free'), guard(3, 'self'))]),
     ],
   },
   contract: {
@@ -96,7 +102,8 @@ export const CLASH_GEAR_RULES: Record<string, ClashGearRule> = {
     stages: [
       stage('Seal the Deal', [on('tap', draw(1), mend(1))]),
       stage('Seal the Deal', [on('tap', draw(1), mend(2))]),
-      stage('Seal the Deal', [on('tap', draw(1), mend(3))]),
+      // Review note: "make level 3 draw 2".
+      stage('Seal the Deal', [on('tap', draw(2), mend(3))]),
     ],
   },
   'merc-borrowed-kneepads': { relay: true },
@@ -161,9 +168,9 @@ export const CLASH_TRAP_RULES: Record<string, ClashTrapRule> = {
       [devolve('target'), promote('hand')],
     ],
     text: [
-      'Steals a level: the victim drops one, a card in hand rises one.',
-      'Steals a level: the victim drops one, a card in hand rises one.',
-      'Steals a level: the victim drops one, a card in hand rises one.',
+      'Steals a level: the victim drops one; a card in your hand rises one.',
+      'Steals a level: the victim drops one; a card in your hand rises one.',
+      'Steals a level: the victim drops one; a card in your hand rises one.',
     ],
   },
   'merc-parking-meter': { trigger: 'guard' },

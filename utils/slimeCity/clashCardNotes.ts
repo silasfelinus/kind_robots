@@ -1,5 +1,5 @@
 // Silas's card-by-card review notes (2026-12-01 PT, admin card review portal,
-// Todos #1337-#1357). Each entry is the owner's own number for a card at
+// Todos #1337-#1357, then #1358-#1387 in slime-city/t-087). Each entry is the owner's own number for a card at
 // levels 1-3 and replaces the shared Clash curve for that card. The rules
 // changes that go with them live at the card's handler in clash.ts and its
 // text in clashTwists.ts. No imports from clash.ts (no cycles).
@@ -25,35 +25,23 @@ export const CLASH_NOTE_FIGHTERS: Record<
   welder: { attack: [3, 4, 6], hp: [4, 7, 13], armor: [1, 2, 3] },
   // "Def needs higher damage at high level. 15/12."
   bulldozer: { attack: [3, 7, 15], hp: [4, 8, 12] },
-  // Second batch (Todos #1358-#1417). "Higher level 2 and 3 stats."
-  eel: { attack: [3, 6, 8], hp: [4, 9, 16] },
-  // "Second level should be beefier. 5/8"
-  'splice-runner': { attack: [3, 5, 7], hp: [3, 8, 16] },
-  // "Attack should be higher at levels 2 and 3"
-  'union-millwright': { attack: [2, 4, 6], hp: [6, 9, 15] },
-  // "Slightly higher powers on last two versions." Level two stays 4/6:
-  // 5/7 dropped Riot's worst head-to-head (vs Exchange) under the 30% floor.
-  'audit-fiend': { attack: [3, 4, 7], hp: [3, 6, 13] },
+  // ---- #1388-#1417 (slime-city/t-090) ----
   // "Stat boosts across all levels."
-  's1-riot-choir': { attack: [4, 5, 7], hp: [2, 5, 11] },
-  // "Should have more attack at each level". Level one stays at 2: a third
-  // point on this one-play opener took Ironjaw to 61% in the mythic sweep
-  // (band 40-60%), so the raise lands at levels two and three.
+  's1-riot-choir': { attack: [4, 5, 7], hp: [2, 6, 11] },
+  // "Should have more attack at each level"
   's1-scrap-welder': { attack: [2, 4, 6], hp: [7, 9, 15] },
   // "Slight increases to stats at each level"
   's1-bolt-clamp': { attack: [3, 4, 6], hp: [5, 8, 14] },
   // "Stats should be higher on level 3"
-  's1-basement-ghost': { attack: [3, 4, 8], hp: [2, 5, 14] },
+  's1-basement-ghost': { attack: [3, 4, 8], hp: [2, 4, 14] },
   // "Stats should be higher."
   's1-blue-ink-deadfall': { attack: [3, 4, 6], hp: [6, 9, 16] },
   // "Stats should be higher on two and three."
   's1-executive-repo': { attack: [3, 5, 7], hp: [3, 7, 13] },
-  // Volatile fighters whose burst the notes raise keep their own stats
-  // pinned here so a bigger burst is not charged against their life.
-  'spark-diver': { attack: [4, 5, 7], hp: [2, 5, 11] },
   // "Stats should be higher level 3"
-  's1-mime-fuse': { attack: [3, 4, 7], hp: [5, 8, 15] },
-  's1-fuse-alley': { attack: [3, 4, 6], hp: [5, 8, 13] },
+  's1-mime-fuse': { attack: [3, 4, 7], hp: [5, 7, 14] },
+  // Pinned so its bigger burst is not charged against its life.
+  's1-fuse-alley': { attack: [3, 4, 6], hp: [5, 7, 12] },
 }
 
 /** Spell/gear power by level (damage, heal or temporary power). */
@@ -74,17 +62,7 @@ export const CLASH_NOTE_POWER: Record<string, Triple> = {
   ducttape: [5, 7, 10],
   // "Damage must be higher at each level."
   slap: [4, 6, 9],
-  // Second batch (Todos #1358-#1417). "Higher" is applied as a step above
-  // the shared curve at every level; bigger jumps pushed four two-slot crew
-  // cards under the 3% CPU-selection floor in the constructed-field sweep.
-  // "This damage is way too small on every level" (rolls 1 to this).
-  firestorm: [5, 7, 10],
-  // "This damage needs to be much higher at each level"
-  confetti: [3, 5, 7],
-  // "Damage ... should be higher at all levels"
-  collection: [3, 4, 6],
-  // "Life restore ... should be higher at each level."
-  hushmoney: [6, 7, 9],
+  // ---- #1388-#1417 (slime-city/t-090) ----
   // "Bonuses should be higher at all levels"
   's1-nine-lives': [5, 6, 8],
   // "Damage should be higher at each level"
@@ -97,28 +75,24 @@ export const CLASH_NOTE_POWER: Record<string, Triple> = {
   's1-forge-spark': [4, 6, 9],
   // "This damage should be higher at all levels"
   's1-no-witnesses': [3, 4, 6],
-}
-
-/** Volatile burst by level, straight from the notes (Todos #1358-#1417). */
-export const CLASH_NOTE_BURST: Record<string, Triple> = {
-  // "Volatile should be higher at all levels 3/6/9"
-  'spark-diver': [3, 6, 9],
-  // "Volatile should be higher throughout"
-  's1-mime-fuse': [2, 4, 6],
-  // "Volatile should be much higher. Make it like 15 on level 3"
-  's1-fuse-alley': [3, 7, 15],
-}
-
-/** SWARM bonus by level for cards whose swarm grows (default +1). */
-export const CLASH_NOTE_SWARM: Record<string, Triple> = {
-  sprite: [1, 2, 3],
-  // "Swarm bonus should get higher each level. +1+2+3"
-  's1-pocket-punk': [1, 2, 3],
+  // #1358-#1387 (t-087).
+  // Glitter Cannon: "This damage needs to be much higher at each level."
+  confetti: [3, 5, 7],
+  // Unrehearsed Pyro Cue: "This damage is way too small on every level."
+  firestorm: [3, 5, 8],
+  // Summons of the Butchers: "Damage and life gain should be higher."
+  collection: [3, 4, 6],
+  // Knock-on, not a note: with Glitter Cannon at 3/5/7 the CPU stopped
+  // casting Wrong Side of the Curtain (3/4/6) at all.
+  's3-riot-wrong-side-of-blast': [4, 6, 8],
 }
 
 /** Permanent bonus by level (sharpen gear). "Bonus should be higher." */
 export const CLASH_NOTE_BONUS: Record<string, Triple> = {
   wreckingfist: [3, 4, 6],
+  // Cannonball Booster: "The boost at all levels should be higher, but the
+  // damage to self needs to be close to it" (CANNONBALL_SELF).
+  fuse: [3, 5, 7],
 }
 
 const tier = (level: number) =>
@@ -142,14 +116,6 @@ export function clashNotePower(id: string, level: number): number | undefined {
   return CLASH_NOTE_POWER[id]?.[tier(level)]
 }
 
-export function clashNoteBurst(id: string, level: number): number | undefined {
-  return CLASH_NOTE_BURST[id]?.[tier(level)]
-}
-
-export function clashNoteSwarm(id: string, level: number): number | undefined {
-  return CLASH_NOTE_SWARM[id]?.[tier(level)]
-}
-
 export function clashNoteBonus(id: string, level: number): number | undefined {
   return CLASH_NOTE_BONUS[id]?.[tier(level)]
 }
@@ -167,7 +133,58 @@ export const SLAP_SPLASH = 4
 export const PINPRICK_SHOT: Triple = [1, 2, 4]
 /** Bloodsprite's SWARM bonus by level. */
 export const SPRITE_SWARM: Triple = [1, 2, 3]
+/** SWARM bonus by level for fighters whose swarm grows (default +1).
+ * Pocket-Sized Problem: "Swarm bonus should get higher each level. +1+2+3" */
+export const SWARM_BY_LEVEL: Record<string, Triple> = {
+  sprite: SPRITE_SWARM,
+  's1-pocket-punk': [1, 2, 3],
+}
+export function clashNoteSwarm(id: string, level: number): number | undefined {
+  return SWARM_BY_LEVEL[id]?.[tier(level)]
+}
 /** Jackhammer Kaboom: attack gained per allied Volatile death, by level. */
 export const KABOOM_FEED: Triple = [1, 1, 2]
 /** Jackhammer Kaboom level three: damage to every rival fighter on arrival. */
 export const KABOOM_FINALE = 5
+
+// ---- #1358-#1387 (slime-city/t-087) ----
+/** Signal Blackout damage to the stunned target ("a little higher on each
+ * level"); level three also deals BLACKOUT_SPLASH to each stunned neighbor. */
+export const BLACKOUT_DAMAGE: Triple = [1, 2, 3]
+export const BLACKOUT_SPLASH = 2
+/** Glitter Cannon splash to neighboring rivals, by level (level three also
+ * hits distant rivals for the same). */
+export const CONFETTI_SPLASH: Triple = [2, 3, 3]
+/** Unrehearsed Pyro Cue level three: damage to each neighboring rival. */
+export const FIRESTORM_SPLASH = 3
+/** Boss life restored by level: Merciful Altar ("life restore to boss should
+ * be higher at each level") and Summons of the Butchers (on a hit). */
+export const BOSS_RESTORE: Record<string, Triple> = {
+  hushmoney: [1, 2, 3],
+  collection: [1, 2, 3],
+}
+export function clashNoteBossRestore(id: string, level: number): number {
+  return BOSS_RESTORE[id]?.[tier(level)] ?? 0
+}
+/** Drowned Saint's Hide extra heal over ordinary armor gear ("Health gain
+ * should be higher at each level"). */
+export const HIDE_HEAL: Triple = [1, 2, 3]
+/** Cannonball Booster self-damage at levels two and three. */
+export const CANNONBALL_SELF: Triple = [0, 3, 4]
+/** Sparkler Corset: its wearer's Volatile burst by level ("2/4/6"). */
+export const CORSET_BURST: Triple = [2, 4, 6]
+/** Authored Volatile bursts. Flaming High Diver: "3/6/9", paid from her
+ * life rather than her stat budget. */
+export const VOLATILE_BY_LEVEL: Record<string, Triple> = {
+  'spark-diver': [3, 6, 9],
+  // "Volatile should be higher throughout" (#1402, #1406)
+  's1-mime-fuse': [2, 4, 6],
+  // "Volatile should be much higher. Make it like 15 on level 3" (#1402, #1406)
+  's1-fuse-alley': [3, 7, 15],
+}
+export function clashNoteVolatile(
+  id: string,
+  level: number,
+): number | undefined {
+  return VOLATILE_BY_LEVEL[id]?.[tier(level)]
+}

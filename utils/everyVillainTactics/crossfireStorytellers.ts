@@ -287,3 +287,50 @@ export function storytellerSceneNodes(
 export function storytellerAccount(lines: readonly StorytellerLine[]): string {
   return lines.map((line) => line.speaker + ': “' + line.text + '”').join(' ')
 }
+
+const FINALE_TESTIMONY = {
+  'tech-birthright': {
+    sidekick: [
+      'I thought a graduation procession was when everybody followed the same person. Watching those people help each other was much better than a procession.',
+      'The recording survived. I put it in a folder marked DO NOT EAT, because I am very serious about preserving evidence.',
+      'We still had questions. I wrote mine down in pencil, which is a pen that lets you change your mind.',
+      'The person with the microphone had won the room. I would have preferred a little less winning and a great deal more room.',
+    ],
+    henchman: [
+      'A city that organizes its own rescue is a terrible investment for someone selling protection. Perhaps that is the point.',
+      'The evidence outlasted every expensive attempt to suppress it. Nobody can invoice the truth into silence.',
+      'There is a distinction between an open exit and a settled dispute. We have not bought ourselves the latter.',
+      'I have learned how much power a microphone can purchase. I am less sure what that power is worth.',
+    ],
+  },
+  'psychic-earth': {
+    sidekick: [
+      'The people who received help became the people giving it. That is the part of the record I want the city to keep.',
+      'The testimony stands. Let the people who survived speak for themselves.',
+      'The doors are open. The questions remain. Do not mistake the first fact for an answer to the second.',
+      'The room was secured. Consent was not established. I have recorded both facts.',
+    ],
+    henchman: [
+      'The district networks acted without awaiting orders. Whatever our side intended, that independence is worth preserving.',
+      'The evidence is public. Neither our side nor its opponent should be permitted to edit it.',
+      'Some people escaped and some questions remain unanswered. I refuse to omit either from the account.',
+      'The authority of the person holding the microphone is precisely what the record must question next.',
+    ],
+  },
+} as const
+
+export function crossfireStorytellerFinale(
+  lead: string,
+  partner: unknown,
+  perspective: string,
+  ending: number,
+): StorytellerLine[] {
+  if (!Number.isInteger(ending) || ending < 0 || ending > 3) return []
+  return crossfireStorytellers(lead, partner, perspective, 5, 'opening').flatMap(
+    (line) => {
+      const table = FINALE_TESTIMONY[line.signature as keyof typeof FINALE_TESTIMONY]
+      const text = table?.[line.role][ending]
+      return text ? [{ ...line, text }] : []
+    },
+  )
+}

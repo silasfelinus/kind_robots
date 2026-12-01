@@ -34,7 +34,7 @@ import {
   personalFoilEnding,
 } from '../everyVillainTactics/personalFoilEndings'
 import { IDENTITY_ARCS, identityFor } from '../cometAcademy/identityArcs'
-import { crossfireStorytellers, storytellerSceneNodes } from '../everyVillainTactics/crossfireStorytellers'
+import { crossfireStorytellers, crossfireStorytellerFinale, storytellerSceneNodes } from '../everyVillainTactics/crossfireStorytellers'
 import {
   ACCIDENT_SCIENCE_LINES,
   MAGIC_SCIENCE_LINES,
@@ -454,6 +454,10 @@ for (const { signature } of pilotCandidates) {
     const openingVoices = crossfireStorytellers(pilotLead, signature, perspective, 0, 'opening')
     assert.deepEqual(arrival.lines.slice(0, 2).map((line) => line.speaker), openingVoices.map((line) => line.speaker))
     assert.equal(openingVoices[0]?.signature, perspective === 'villain' && signature === 'psychic-earth' ? 'tech-birthright' : signature)
+    const finales = [0, 1, 2, 3].map((ending) => crossfireStorytellerFinale(pilotLead, signature, perspective, ending))
+    assert.ok(finales.every((lines) => lines.length === 2))
+    assert.equal(new Set(finales.flatMap((lines) => lines.map((line) => line.text))).size, 8)
+    assert.deepEqual(crossfireStorytellerFinale(pilotLead, signature, perspective, 4), [])
     for (let chapter = 0; chapter < 6; chapter++) {
       for (const beat of ['opening', 'pressure', 'rescue', 'evidence', 'command', 'defeat'] as const) {
         const voices = crossfireStorytellers(pilotLead, signature, perspective, chapter, beat)

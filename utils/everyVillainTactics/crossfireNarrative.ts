@@ -11,7 +11,7 @@ import { PSYCHIC_CAMPAIGNS } from './personalPsychicCampaigns'
 import { personalFoilEnding } from './personalFoilEndings'
 import type { StoryRun } from './firstBellStory'
 import type { TrainingState } from './training'
-import { crossfireStorytellers, storytellerAccount } from './crossfireStorytellers'
+import { crossfireStorytellers, crossfireStorytellerFinale, storytellerAccount } from './crossfireStorytellers'
 
 export const PERSONAL_CAMPAIGNS = {
   ...ACCIDENT_CAMPAIGNS,
@@ -175,7 +175,8 @@ export function crossfireFinale(
       current.state.crossfireCast,
     )
     const response = reply ? ' ' + opponent + ': “' + reply + '”' : ''
-    return text + response + (personal ? ' ' + personal[index] : '')
+    const testimony = storytellerAccount(crossfireStorytellerFinale(journal.lead, current.state.crossfirePartner, journal.perspective, index))
+    return text + response + (personal ? ' ' + personal[index] : '') + (testimony ? ' ' + testimony : '')
   }
   if (last === 'rescue' && network.squadGuarded)
     return {

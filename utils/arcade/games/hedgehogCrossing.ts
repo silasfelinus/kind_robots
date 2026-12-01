@@ -1274,11 +1274,12 @@ class HedgehogCrossing implements ArcadeGameInstance {
       text: crossing
         ? `${crossing.region} ${crossing.crossing}/5`
         : `LEVEL ${level}`,
-      sub: this.special?.kind === 'ladybugs'
-        ? 'CARRY FIVE LADYBUGS HOME'
-        : this.special?.kind === 'fruit'
-          ? 'COLLECT FRUIT BEFORE THE SWEEPER'
-          : 'WALK THEM HOME',
+      sub:
+        this.special?.kind === 'ladybugs'
+          ? 'CARRY FIVE LADYBUGS HOME'
+          : this.special?.kind === 'fruit'
+            ? 'COLLECT FRUIT BEFORE THE SWEEPER'
+            : 'WALK THEM HOME',
       ticks: 90,
     }
     this.bannerQueue = this.introsFor(level)
@@ -1593,7 +1594,11 @@ class HedgehogCrossing implements ArcadeGameInstance {
       s.delivered++
       if (s.delivered === 5) {
         this.addScore(1000, this.hx, rowY(MEDIAN_ROW))
-        this.banner = { text: 'FRUIT SAVED!', sub: 'TAKE THE FAMILY HOME', ticks: 90 }
+        this.banner = {
+          text: 'FRUIT SAVED!',
+          sub: 'TAKE THE FAMILY HOME',
+          ticks: 90,
+        }
       }
     }
     this.sound.play('pickup')
@@ -1603,7 +1608,10 @@ class HedgehogCrossing implements ArcadeGameInstance {
   private updateVisitors() {
     if (this.level >= 2 && this.level <= 10) {
       if (!this.wormSnack && this.tick % 780 === 0) {
-        this.wormSnack = { x: 50 + (Math.floor(this.tick / 780) % 5) * 50, ticks: 420 }
+        this.wormSnack = {
+          x: 50 + (Math.floor(this.tick / 780) % 5) * 50,
+          ticks: 420,
+        }
       }
       if (this.wormSnack) {
         this.wormSnack.ticks--
@@ -1731,7 +1739,8 @@ class HedgehogCrossing implements ArcadeGameInstance {
         : special.delivered < 5)
     ) {
       this.banner = {
-        text: special.kind === 'ladybugs' ? 'FIND A LADYBUG!' : 'SAVE THE FRUIT!',
+        text:
+          special.kind === 'ladybugs' ? 'FIND A LADYBUG!' : 'SAVE THE FRUIT!',
         sub: 'BACK TO THE MEDIAN',
         ticks: 90,
       }
@@ -2138,10 +2147,12 @@ class HedgehogCrossing implements ArcadeGameInstance {
         g.fillRect(x + 1, y + 1, 2, 2)
       }
       if (s.carried !== null) {
-        shadedOrb(g, this.hx + 8, rowY(this.row) + 3, 4, RAMPS.ember, { outline: INK })
+        shadedOrb(g, this.hx + 8, rowY(this.row) + 3, 4, RAMPS.ember, {
+          outline: INK,
+        })
       }
       if (s.kind === 'fruit' && s.delivered < 5 && s.sweep < 180) {
-        const x = Math.min(W, (180 - s.sweep) * W / 180)
+        const x = Math.min(W, ((180 - s.sweep) * W) / 180)
         glow(g, x, y, 15, RAMPS.gold[4], 0.45)
         bevel(g, x - 7, y - 6, 14, 12, RAMPS.steel, { depth: 2 })
         g.fillStyle = RAMPS.ember[4]
@@ -2150,7 +2161,9 @@ class HedgehogCrossing implements ArcadeGameInstance {
     }
     if (this.wormSnack) {
       for (let i = 0; i < 3; i++)
-        shadedOrb(g, this.wormSnack.x - 4 + i * 4, y + (i % 2), 3, RAMPS.pink, { outline: INK })
+        shadedOrb(g, this.wormSnack.x - 4 + i * 4, y + (i % 2), 3, RAMPS.pink, {
+          outline: INK,
+        })
     }
     if (this.magpie) {
       const x = this.magpie.x
@@ -2713,12 +2726,25 @@ class HedgehogCrossing implements ArcadeGameInstance {
       const s = this.special
       const label = s.kind === 'ladybugs' ? 'LADYBUGS' : 'FRUIT'
       drawText(g, `${label} ${s.delivered}/5`, W / 2, 5, {
-        align: 'center', color: RAMPS.gold[4], outline: INK,
+        align: 'center',
+        color: RAMPS.gold[4],
+        outline: INK,
       })
-      drawText(g, s.carried !== null ? 'CARRY HOME' : s.kind === 'fruit' && s.delivered < 5
-        ? `SWEEP ${Math.ceil(s.sweep / 60)}S` : 'MEDIAN', W / 2, 14, {
-        align: 'center', color: RAMPS.cream[4], outline: INK,
-      })
+      drawText(
+        g,
+        s.carried !== null
+          ? 'CARRY HOME'
+          : s.kind === 'fruit' && s.delivered < 5
+            ? `SWEEP ${Math.ceil(s.sweep / 60)}S`
+            : 'MEDIAN',
+        W / 2,
+        14,
+        {
+          align: 'center',
+          color: RAMPS.cream[4],
+          outline: INK,
+        },
+      )
     }
     // Spare hedgehogs waiting on the lawn.
     const base = rowY(START_ROW + 1)

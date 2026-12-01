@@ -43,7 +43,12 @@ import {
   stepHeron,
 } from '../arcade/hedgehogCrossing/rules'
 import type { Heron } from '../arcade/hedgehogCrossing/rules'
-import { crossingMusic, specialFor, sweepFruit, type SpecialCrossing } from '../arcade/hedgehogCrossing/legOne'
+import {
+  crossingMusic,
+  specialFor,
+  sweepFruit,
+  type SpecialCrossing,
+} from '../arcade/hedgehogCrossing/legOne'
 import { RAMPS } from '../arcade/snes'
 import { emptyInput, type InputFrame } from '../arcade/types'
 
@@ -546,7 +551,11 @@ const CREEK = [1, 2, 3, 4, 5]
   assert.equal(game.special?.kind, 'ladybugs')
   stand(game, 150, 0)
   game.arriveAtHedge()
-  assert.equal(game.home.some(Boolean), false, 'empty-handed arrival does not clear a home')
+  assert.equal(
+    game.home.some(Boolean),
+    false,
+    'empty-handed arrival does not clear a home',
+  )
   stand(game, 150, 6)
   game.pickUp()
   assert.equal(game.special?.carried, 150)

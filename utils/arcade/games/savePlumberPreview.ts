@@ -9859,7 +9859,15 @@ export class PlumberRun implements ArcadeGameInstance {
       if (key.state === 'held' && this.mode !== 'play') continue
       const bob = key.state === 'waiting' ? Math.sin(t / 14 + key.x) * 2 : 0
       if (key.wheel) {
-        if (!drawSprite(g, PLUMBER_ART.prop('goal-valve'), key.x, key.y + bob + 10, 24))
+        if (
+          !drawSprite(
+            g,
+            PLUMBER_ART.prop('goal-valve'),
+            key.x,
+            key.y + bob + 10,
+            24,
+          )
+        )
           drawBrassKey(g, key.x, key.y + bob)
       } else drawBrassKey(g, key.x, key.y + bob)
     }

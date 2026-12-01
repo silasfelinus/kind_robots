@@ -157,6 +157,7 @@ assert.equal(
       ...everything.map((c) => stageNode(c)!.id),
       ...CHAPEL_COURSES.map((c) => c.code),
       DRIP_PARLOUR.code,
+      LIGHTHOUSE_HUSH.code,
       '3-h',
       RUSTBOLT_KEEP.code,
       PRESSROOM_KEEP.code,

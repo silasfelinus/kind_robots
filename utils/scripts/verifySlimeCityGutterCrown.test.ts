@@ -194,7 +194,7 @@ assert.ok(advance(enemyTrap).stats.trapsSprung >= 1)
 // Every account owns the base collection (Silas, 2026-11-10 PT); packs add
 // the rest, a rare leading every pack (2026-11-11: duplicates refund Meat).
 let wallet = { ...newProgression(), meat: CARDS.length * 1000 }
-for (let i = 0; i < 400 && wallet.cards.length < CARDS.length; i++) {
+for (let i = 0; i < 1500 && wallet.cards.length < CARDS.length; i++) {
   wallet = buyPack(wallet, 5700 + wallet.opened)
   assert.equal(
     rarityOf(cardById(wallet.lastPack[0]!)),

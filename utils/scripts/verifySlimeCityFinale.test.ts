@@ -206,7 +206,7 @@ for (const crew of TEAMS) {
 // Packs reach every card beyond the base collection (Silas, 2026-11-11 PT:
 // the pool is all non-starter cards; duplicates refund Meat).
 let wallet = { ...newProgression(), meat: 1000 * PACK_COST }
-for (let i = 0; i < 400 && wallet.cards.length < 300; i++) {
+for (let i = 0; i < 1500 && wallet.cards.length < 300; i++) {
   assert.equal(canBuyPack(wallet), true, 'Pack ' + (i + 1) + ' is available')
   const next = buyPack(wallet, 20261102 + i * 187)
   assert.notEqual(next, wallet)

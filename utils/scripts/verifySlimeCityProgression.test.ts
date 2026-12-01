@@ -1,7 +1,13 @@
 // Slime City local progression and pack prototype contract.
-import { BASE_CARD_IDS } from '../slimeCity/baseCollection'
+import {
+  BASE_CARD_IDS,
+  BASE_CARD_SET,
+  COLLECTION_EDITION,
+  RELOCKED_CARD_IDS,
+  RELOCKED_CARD_SET,
+} from '../slimeCity/baseCollection'
+import { clashDeck, createClash, playClash } from '../slimeCity/clash'
 import { allianceStarterWithMix, soloStarter } from '../slimeCity/alliance'
-import { alleyDeck } from '../slimeCity/alleys'
 import assert from 'node:assert/strict'
 import {
   createMatch,
@@ -11,7 +17,6 @@ import {
 } from '../slimeCity/prototypes'
 import { readFileSync } from 'node:fs'
 import { slimeArtId, slimeBountyArtId } from '../slimeCity/artManifest'
-import { createClash, playClash } from '../slimeCity/clash'
 import { clashOutcome } from '../slimeCity/clashRewards'
 import {
   awardBattle,
@@ -264,11 +269,7 @@ assert.equal(PACK_POOL.length, CARDS.length - fresh.cards.length)
 assert.ok(PACK_DUPLICATE_REFUND * PACK_SIZE <= PACK_COST / 2)
 for (const team of TEAMS) {
   assert.ok(soloStarter(team.id).every((id) => fresh.cards.includes(id)))
-  assert.ok(
-    alleyDeck(team.id)
-      .slice(0, 19)
-      .every((id) => fresh.cards.includes(id)),
-  )
+  assert.ok(clashDeck(team.id).every((id) => fresh.cards.includes(id)))
   for (const ally of TEAMS.filter((candidate) => candidate.id !== team.id)) {
     for (const mix of ['classic', 'fighter-forward', 'ally-forward'] as const) {
       const deck = allianceStarterWithMix(team.id, ally.id, mix)
@@ -276,8 +277,10 @@ for (const team of TEAMS) {
     }
   }
 }
-// These free grants were lost when the starter recipes were recalculated.
-// They must remain owned and permanently excluded from every pack.
+// Collection reset (Silas, 2026-12-01 PT): the base is exactly the six crews'
+// starter decks. The 50 cards that padded it moved back into packs; an older
+// save drops them once, keeps every card it opened, and is stamped so a later
+// pack can deal them again.
 const historicalStarters = [
   'merc-homebrew-antidote',
   'merc-escape-crab',
@@ -289,15 +292,47 @@ const historicalStarters = [
 ]
 assert.equal(new Set(BASE_CARD_IDS).size, BASE_CARD_IDS.length)
 assert.ok(BASE_CARD_IDS.every((id) => CARDS.some((card) => card.id === id)))
-assert.ok(historicalStarters.every((id) => fresh.cards.includes(id)))
-assert.ok(
-  historicalStarters.every((id) => !PACK_POOL.some((card) => card.id === id)),
+assert.equal(BASE_CARD_IDS.length, 120)
+assert.deepEqual(
+  new Set(BASE_CARD_IDS),
+  new Set(TEAMS.flatMap((team) => clashDeck(team.id))),
+  'the base is exactly the six starter decks',
 )
+assert.equal(RELOCKED_CARD_IDS.length, 50)
+assert.ok(RELOCKED_CARD_IDS.every((id) => !BASE_CARD_SET.has(id)))
+assert.ok(historicalStarters.every((id) => RELOCKED_CARD_SET.has(id)))
+assert.ok(historicalStarters.every((id) => !fresh.cards.includes(id)))
+assert.ok(
+  historicalStarters.every((id) => PACK_POOL.some((card) => card.id === id)),
+)
+assert.equal(fresh.collection, COLLECTION_EDITION)
+{
+  const opened = PACK_POOL.find((card) => !RELOCKED_CARD_SET.has(card.id))!.id
+  const { collection: _edition, ...preReset } = fresh
+  const migrated = restoreProgression(
+    {
+      ...preReset,
+      cards: [...BASE_CARD_IDS, ...RELOCKED_CARD_IDS, opened],
+    },
+    now,
+  )
+  assert.ok(RELOCKED_CARD_IDS.every((id) => !migrated.cards.includes(id)))
+  assert.ok(migrated.cards.includes(opened), 'pack-opened cards are kept')
+  assert.equal(migrated.collection, COLLECTION_EDITION)
+  const reopened = restoreProgression(
+    { ...migrated, cards: [...migrated.cards, RELOCKED_CARD_IDS[0]!] },
+    now,
+  )
+  assert.ok(
+    reopened.cards.includes(RELOCKED_CARD_IDS[0]!),
+    'a relocked card opened after the reset stays owned',
+  )
+}
 const legacyFirst = restoreProgression(
   {
     ...fresh,
     meat: PACK_COST,
-    cards: historicalStarters,
+    cards: [],
   },
   now,
 )
@@ -353,10 +388,11 @@ assert.match(slimeBoard, /'slime-board-count-' \+ tab\.id/)
 assert.match(slimeBoard, /quest\.ready && !quest\.claimed/)
 assert.match(slimeBoard, /currentChallenges\(lab\.progress, now\.value\)/)
 assert.match(slimeBoard, /v-if="tab\.id !== 'packs' \|\| tab\.ready"/)
-let wallet = { ...fresh, meat: 400 * PACK_COST }
+let wallet = { ...fresh, meat: 1500 * PACK_COST }
 let refunded = 0
+let fighters = 0
 let sawDuplicate = false
-for (let i = 0; i < 400; i++) {
+for (let i = 0; i < 1500; i++) {
   assert.equal(canBuyPack(wallet), true, 'packs never sell out')
   const next = buyPack(wallet, 91823 + i)
   assert.equal(next.lastPack.length, PACK_SIZE)
@@ -367,6 +403,14 @@ for (let i = 0; i < 400; i++) {
     'rare',
     'every pack leads with a rare',
   )
+  assert.equal(
+    CARDS.find((c) => c.id === next.lastPack[1])!.kind,
+    'creature',
+    'the middle slot is always a fighter',
+  )
+  fighters += next.lastPack.filter(
+    (id) => CARDS.find((c) => c.id === id)!.kind === 'creature',
+  ).length
   const duplicates = next.lastPack.filter((id) =>
     wallet.cards.includes(id),
   ).length
@@ -387,6 +431,10 @@ for (let i = 0; i < 400; i++) {
   assert.equal(new Set(next.cards).size, next.cards.length, 'owned once')
   wallet = next
 }
+assert.ok(
+  fighters / (1500 * PACK_SIZE) >= 0.5,
+  'at least half of all pack cards are fighters',
+)
 assert.ok(sawDuplicate && refunded > 0, 'duplicates come back as Meat')
 const packed = buyPack({ ...wallet, meat: PACK_COST }, 42)
 assert.equal(lastPackSummary(packed), packed.lastReward)

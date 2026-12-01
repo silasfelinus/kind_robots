@@ -21,6 +21,7 @@ import {
   CLASH_ROUND_LIMIT,
   CLASH_SECOND_SEAT_BONUS,
   CLASH_TRAIT_TEXT,
+  clashTraitText,
   applyClashCommand,
   activateClash,
   canClashActivate,
@@ -569,7 +570,7 @@ for (const card of CARDS) {
       assert.ok(b.armor >= 0 && b.armor <= 1)
       for (const k of card.keywords ?? [])
         assert.ok(
-          clashCardText(card, level).includes(CLASH_TRAIT_TEXT[k]),
+          clashCardText(card, level).includes(clashTraitText(card, k)),
           card.id + k,
         )
     } else assert.ok(b.power >= 1 && b.power <= 12, card.id)

@@ -1,38 +1,34 @@
-// Permanent, append-only starter entitlement. Every account owns these cards.
-// Balance, rarity and deck edits must never move a formerly free card into packs.
-// When a starter recipe needs a new card, explicitly append its ID here.
-// Recovered from the Nov 10 original grant (3863f9c), Nov 11 grant (1c748ea)
-// and the current starter entitlement. Includes historical faction and neutral
-// grants, even when a card is no longer in a playable starter deck.
+// The free starter entitlement every account owns: exactly the six crews'
+// 20-card starter decks (five of them carry one mercenary each).
+//
+// Collection reset (Silas, 2026-12-01 PT): "make the alliance decks only
+// buildable from the base faction set. So there are more unlocks, and more
+// surprises ... we can even keep cards opened already in packs, so just lock
+// the ones that were used to pad alliance decks." The 50 cards granted on top
+// of the starters (Nov 10/11 grants and former starter cards) moved back into
+// packs as RELOCKED_CARD_IDS. Cards anyone opened from a pack stay owned.
+//
+// From here on the base is append-only again: when a starter recipe needs a
+// new card, append its ID here rather than moving a free card into packs.
 export const BASE_CARD_IDS: readonly string[] = [
   // catgirls
   'calico',
   'chimera',
-  'laser',
   'lynx',
   'mau',
   'mutual-aid',
-  'ninthlife',
   'pounce',
   'reknit',
   's1-alley-vet',
   's1-nine-lives',
   's1-roof-phantom',
-  's1-surgical-piercers',
   's2-catgirls-backstreet-organ-donor',
-  's2-catgirls-emergency-molt',
-  's2-catgirls-lab-escape-atlas',
-  's2-catgirls-parapet-ghost-kitten',
-  's2-catgirls-sterile-alley-wire',
   's3-catgirls-alley-vet',
   's3-catgirls-bicycle-clinic',
   's3-catgirls-escaped-tiger',
-  's3-catgirls-garrote',
   's3-catgirls-glasswalker',
   's3-catgirls-hollow-scalpel',
   's3-catgirls-patent-saboteur',
-  's3-catgirls-scalpel-captain',
-  's3-catgirls-suture-line',
   'scentmine',
   'shredders',
   'splice-runner',
@@ -46,21 +42,13 @@ export const BASE_CARD_IDS: readonly string[] = [
   'pogo-punk',
   'queen',
   'razor',
-  's1-blood-mic',
-  's1-confetti-cannon',
   's1-pocket-punk',
-  's1-riot-choir',
   's2-bloodfairies-bassquake-colossus',
   's2-bloodfairies-earworm-feedback',
-  's2-bloodfairies-roadie-megaphone',
   's3-bloodfairies-backstage-vamp',
-  's3-bloodfairies-banana-bouncer',
   's3-bloodfairies-headliner',
-  's3-bloodfairies-karaoke-oracle',
   's3-bloodfairies-mosh-firefly',
-  's3-bloodfairies-pollen-queen',
   's3-bloodfairies-tour-bus',
-  's3-bloodfairies-tripcord',
   's3-bloodfairies-van-radio',
   'sprite',
   'spurs',
@@ -70,12 +58,9 @@ export const BASE_CARD_IDS: readonly string[] = [
   'juggernaut',
   'overclock',
   'plating',
-  's1-forge-spark',
   's1-scrap-welder',
   's1-walking-foundry',
   's2-ironjaw-foundry-lion',
-  's3-ironjaw-bonus-plate',
-  's3-ironjaw-bridgebreaker',
   's3-ironjaw-coal-racer',
   's3-ironjaw-dreadnought',
   's3-ironjaw-matriarch',
@@ -93,39 +78,32 @@ export const BASE_CARD_IDS: readonly string[] = [
   'confetti',
   'drink',
   'firebrand',
-  'firebreak-parade',
   'firestorm',
   'fuse',
-  'fusevest',
   'kaboom',
   'rat',
   's1-blast-radius',
   's1-mime-fuse',
   's2-riot-fuse-lit-bicycle-courier',
-  's2-riot-homemade-bottle-rocket',
   's2-riot-radioactive-parade-float',
   's3-riot-alley-prophet',
   's3-riot-detonation-deacon',
-  's3-riot-firework-bishop',
   's3-riot-low-budget-grenade',
   's3-riot-riot-bike-messenger',
   's3-riot-thermite-archangel',
   'spark-diver',
   // undertow
   'blackout',
-  'drysuit',
   'eel',
   'frogtrooper',
   'grate',
   'oracle',
   'pipe-seer',
   's1-static-listener',
-  's2-undertow-culvert-tollwire',
   's2-undertow-drainpipe-interrogator',
   's2-undertow-subsurface-warden',
   's3-undertow-basement-watchdog',
   's3-undertow-drain-sniper',
-  's3-undertow-floodgate-clamp',
   's3-undertow-needle-rain-agent',
   's3-undertow-quiet-listener',
   's3-undertow-red-tape-sensor',
@@ -149,24 +127,70 @@ export const BASE_CARD_IDS: readonly string[] = [
   'repo',
   's1-executive-repo',
   's1-guild-clerk',
-  's2-exchange-executive-health-coverage',
-  's3-exchange-escrow-snare',
   's3-exchange-golden-foreclosure',
   's3-exchange-hostile-takeover-goon',
   's3-exchange-mortgage-minotaur',
   's3-exchange-retainer-clerk',
   's3-exchange-seizure-executive',
   // mercenary
+  'merc-bribe-rat',
+  'merc-debt-slug',
+  'merc-fungal-bouncer',
+  'merc-smog-moth',
+  'merc-union-owl',
+]
+export const BASE_CARD_SET: ReadonlySet<string> = new Set(BASE_CARD_IDS)
+
+/**
+ * Formerly free cards returned to packs by the 2026-12-01 collection reset.
+ * A save from before the reset holds them only because they were free (packs
+ * never dealt base cards), so restoring such a save drops them once.
+ */
+export const RELOCKED_CARD_IDS: readonly string[] = [
+  // catgirls
+  'laser',
+  'ninthlife',
+  's1-surgical-piercers',
+  's2-catgirls-emergency-molt',
+  's2-catgirls-lab-escape-atlas',
+  's2-catgirls-parapet-ghost-kitten',
+  's2-catgirls-sterile-alley-wire',
+  's3-catgirls-garrote',
+  's3-catgirls-scalpel-captain',
+  's3-catgirls-suture-line',
+  // bloodfairies
+  's1-blood-mic',
+  's1-confetti-cannon',
+  's1-riot-choir',
+  's2-bloodfairies-roadie-megaphone',
+  's3-bloodfairies-banana-bouncer',
+  's3-bloodfairies-karaoke-oracle',
+  's3-bloodfairies-pollen-queen',
+  's3-bloodfairies-tripcord',
+  // ironjaw
+  's1-forge-spark',
+  's3-ironjaw-bonus-plate',
+  's3-ironjaw-bridgebreaker',
+  // riot
+  'firebreak-parade',
+  'fusevest',
+  's2-riot-homemade-bottle-rocket',
+  's3-riot-firework-bishop',
+  // undertow
+  'drysuit',
+  's2-undertow-culvert-tollwire',
+  's3-undertow-floodgate-clamp',
+  // exchange
+  's2-exchange-executive-health-coverage',
+  's3-exchange-escrow-snare',
+  // mercenary
   'merc-allergy-season',
   'merc-angry-bees',
-  'merc-bribe-rat',
   'merc-counterfeit-license',
   'merc-cursed-sign',
-  'merc-debt-slug',
   'merc-edible-kevlar',
   'merc-escape-crab',
   'merc-flashmob-diversion',
-  'merc-fungal-bouncer',
   'merc-homebrew-antidote',
   'merc-invisible-bump',
   'merc-living-scaffold',
@@ -175,12 +199,12 @@ export const BASE_CARD_IDS: readonly string[] = [
   'merc-parking-meter',
   'merc-roof-dentist',
   'merc-sewer-sommelier',
-  'merc-smog-moth',
   'merc-spark-midwife',
   'merc-squeaky-wheel',
   'merc-tourist-trapdoor',
   'merc-traffic-witch',
-  'merc-union-owl',
   'merc-whisper-network',
 ]
-export const BASE_CARD_SET: ReadonlySet<string> = new Set(BASE_CARD_IDS)
+export const RELOCKED_CARD_SET: ReadonlySet<string> = new Set(RELOCKED_CARD_IDS)
+/** Progression saves stamped with this have already had the reset applied. */
+export const COLLECTION_EDITION = 2 as const

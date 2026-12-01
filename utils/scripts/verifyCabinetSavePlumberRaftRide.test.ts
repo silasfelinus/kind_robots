@@ -7,6 +7,7 @@ import {
   parseStage,
 } from '../arcade/games/savePlumberLevels'
 import { HERO_TALL, PlumberRun } from '../arcade/games/savePlumberPreview'
+import { readPlumberFile } from '../arcade/games/savePlumberSave'
 import { emptyInput, type ArcadeButton } from '../arcade/types'
 
 // Glassboat Boneyard's test (GEN2-WORLDS.md 2-3, Gen-1 stage 2-2): the last
@@ -57,8 +58,31 @@ function frame(
   run.update(input)
 }
 /** Stand on the west dock above the moored raft, the gulls still aloft. */
-function onDock() {
-  const run = new PlumberRun(options, { customLevel: def })
+function onDock(mounted = false) {
+  const index = CAMPAIGN.findIndex((stage) => stage.code === def.code)
+  const resume = readPlumberFile({
+    v: 3,
+    active: 0,
+    slots: [
+      {
+        heroine: 3,
+        stage: index,
+        node: '2-3',
+        score: 0,
+        lives: 3,
+        tokens: 0,
+        gurgle: true,
+      },
+    ],
+  })
+  const run = mounted
+    ? new PlumberRun({ ...options, resume })
+    : new PlumberRun(options, { customLevel: def })
+  if (mounted) {
+    run.loadStage(index)
+    run.mode = 'play'
+    assert.equal(run.gurgle?.state, 'mounted')
+  }
   frame(run)
   run.foes = run.foes.filter((foe) => foe.x > (ride.from - 4) * TILE)
   run.hero = {
@@ -219,6 +243,38 @@ function cross(run: PlumberRun, defend: boolean) {
   assert.equal(run.deaths, deaths + 1)
   assert.equal(run.raftRide!.launched, false, 'the raft is moored again')
   assert.equal(run.raftRide!.raft.x, run.raftRide!.raft.baseX)
+}
+
+// A mounted heroine must stay supported by the moving deck through every
+// bob cycle. Only leaving the deck should engage Gurgle's surface swim.
+{
+  const run = onDock(true)
+  run.foes.length = 0
+  const state = run.raftRide!
+  const raft = state.raft
+  // Board fully rather than stopping as soon as her hitbox grazes the edge.
+  for (let i = 0; i < 300; i++) {
+    const error = raft.x + raft.w / 2 - run.hero.x - run.hero.vx * 3
+    if (state.launched && run.riding === raft && Math.abs(error) < 2) break
+    frame(run, [error > 0 ? 'right' : 'left'])
+  }
+  assert.ok(state.launched, 'Gurgle boards the raft')
+  assert.equal(run.riding, raft)
+  assert.ok(Math.abs(raft.x + raft.w / 2 - run.hero.x) < 12)
+  const charged = run.gurgle?.water
+  for (let i = 0; i < 450; i++) {
+    frame(run)
+    assert.equal(run.riding, raft, 'wake does not dismount the rider')
+    assert.equal(run.gurgle?.state, 'mounted')
+    assert.equal(run.gurgle?.water, charged, 'deck is not swimming')
+  }
+  assert.ok(raft.x > raft.baseX)
+  assert.equal(run.deaths, 0)
+  for (let i = 0; i < 120 && run.riding; i++) frame(run, ['left'])
+  for (let i = 0; i < 60 && !run.gurgle?.water; i++) frame(run, ['left'])
+  assert.equal(run.gurgle?.water, true, 'leaving the deck permits swimming')
+  assert.equal(run.riding, null)
+  assert.equal(run.deaths, 0)
 }
 
 // The autopilot and attract demo hop a line of fixed piers instead.

@@ -182,6 +182,13 @@
                     >◷</span
                   >
                   <span
+                    v-if="psychicCrewWarningAt(store.state, cell)"
+                    class="evt-cinder-stamp"
+                    data-testid="tactics-psychic-crew-warning"
+                    aria-hidden="true"
+                    >{{ psychicCrewWarningAt(store.state, cell) }}</span
+                  >
+                  <span
                     v-if="alienCrewWarningAt(store.state, cell)"
                     class="evt-cinder-stamp"
                     data-testid="tactics-alien-crew-warning"
@@ -209,6 +216,14 @@
                     aria-hidden="true"
                     >{{ mutantCrewWarningAt(store.state, cell) }}</span
                   >
+                  <img
+                    v-if="accidentWarningImage(cell)"
+                    :src="accidentWarningImage(cell)"
+                    class="evt-creature-warning-art"
+                    alt=""
+                    aria-hidden="true"
+                    data-testid="tactics-painted-accident-warning"
+                  />
                   <span
                     v-if="store.isCinderWarning(cell)"
                     class="evt-cinder-stamp"
@@ -534,6 +549,64 @@
                       RETRY ART
                     </button>
                   </figure>
+                </div>
+              </details>
+              <details
+                v-if="encounteredAccidentKinds.length"
+                class="evt-crew-art-gallery"
+                data-testid="tactics-accident-art-gallery"
+              >
+                <summary>ACCIDENT CREWS · WARNING &amp; COUNTERS</summary>
+                <div v-for="kind in encounteredAccidentKinds" :key="kind">
+                  <p class="evt-crew-beat">{{ accidentCrewName(kind) }}</p>
+                  <div class="evt-crew-art-strip" role="list">
+                    <figure
+                      v-for="beat in CREW_TELL_BEATS"
+                      :key="beat"
+                      class="evt-crew-beat"
+                      role="listitem"
+                      :data-art-image-id="
+                        accidentCrewReceipt(kind, beat)?.imageId
+                      "
+                    >
+                      <div class="evt-crew-beat-image">
+                        <img
+                          v-if="accidentBeatImage(kind, beat)"
+                          :src="accidentBeatImage(kind, beat)"
+                          :alt="accidentCrewReceipt(kind, beat)?.title ?? beat"
+                          data-testid="tactics-accident-beat-loaded"
+                        />
+                        <p v-else aria-live="polite">
+                          {{
+                            !accidentCrewReceipt(kind, beat)
+                              ? 'Painting in production'
+                              : accidentBeatStatus(kind, beat) === 'failed'
+                                ? 'Private art unavailable'
+                                : 'Loading original art…'
+                          }}
+                        </p>
+                      </div>
+                      <figcaption>
+                        <strong>{{ beat.toUpperCase() }}</strong>
+                        <span>{{
+                          accidentCrewReceipt(kind, beat)?.title ??
+                          accidentCrewName(kind)
+                        }}</span>
+                      </figcaption>
+                      <button
+                        v-if="accidentBeatStatus(kind, beat) === 'failed'"
+                        type="button"
+                        class="evt-crew-art-retry"
+                        @click="
+                          paintedArt.retry(
+                            accidentCrewReceipt(kind, beat)?.imageId ?? null,
+                          )
+                        "
+                      >
+                        RETRY ART
+                      </button>
+                    </figure>
+                  </div>
                 </div>
               </details>
               <details
@@ -2111,6 +2184,17 @@ import {
 } from '~/utils/everyVillainTactics/sound'
 import { paintedMapArtId } from '~/utils/everyVillainTactics/mapArt'
 import {
+  psychicCrewWarningAt,
+  psychicCrewWarningDescription,
+} from '~/utils/everyVillainTactics/psychicCrews'
+import {
+  accidentCrewKind,
+  accidentCrewName,
+  accidentCrewPortrait,
+  accidentCrewReceipt,
+  type AccidentCrewKind,
+} from '~/utils/everyVillainTactics/accidentCrewArt'
+import {
   alienCrewWarningAt,
   alienCrewWarningDescription,
 } from '~/utils/everyVillainTactics/alienCrews'
@@ -2230,6 +2314,48 @@ watch(
   },
   { immediate: true },
 )
+const encounteredAccidentKinds = computed(() => [
+  ...new Set(
+    store.state.units
+      .map(accidentCrewKind)
+      .filter((kind): kind is AccidentCrewKind => kind !== null),
+  ),
+])
+watch(
+  [encounteredAccidentKinds, () => viewer.token],
+  ([kinds]) => {
+    for (const kind of kinds)
+      for (const beat of CREW_TELL_BEATS)
+        void paintedArt.ensure(accidentCrewReceipt(kind, beat)?.imageId ?? null)
+  },
+  { immediate: true },
+)
+function accidentBeatImage(kind: AccidentCrewKind, beat: CrewTellBeat): string {
+  const receipt = accidentCrewReceipt(kind, beat)
+  return receipt ? (paintedArt.images[receipt.imageId]?.src ?? '') : ''
+}
+function accidentBeatStatus(kind: AccidentCrewKind, beat: CrewTellBeat) {
+  const receipt = accidentCrewReceipt(kind, beat)
+  return receipt
+    ? (paintedArt.images[receipt.imageId]?.status ?? 'loading')
+    : null
+}
+function accidentWarningImage(cell: Cell): string {
+  const kind = store.isCinderWarning(cell)
+    ? 'cinder'
+    : store.isHushWarning(cell)
+      ? 'hush'
+      : store.isDrytapWarning(cell) || store.isDrytapSlick(cell)
+        ? 'drytap'
+        : store.countdownWarning(cell)
+          ? 'countdown'
+          : store.errorWarning(cell)
+            ? 'mistake'
+            : store.isJingleRelay(cell)
+              ? 'jingle'
+              : null
+  return kind ? accidentBeatImage(kind, 'warning') : ''
+}
 const selectedCrewKind = ref<CrewTellKind>('burrow')
 const crewGalleryMode = ref<'counterplay' | 'combat'>('counterplay')
 const encounteredCrewKinds = computed<CrewTellKind[]>(() => {
@@ -2548,7 +2674,7 @@ const aftermathArt = computed(() => {
   )
 })
 function unitPortrait(unit: Unit): string | null {
-  const crew = crewUnitArtReceipt(unit)
+  const crew = crewUnitArtReceipt(unit) ?? accidentCrewPortrait(unit)
   const combat = crewCombatReceipt(unit, store.state.impact)
   const groupId = paintedCrewArtId(unit)
   const group = groupId ? paintedArt.images[groupId]?.src : null
@@ -2705,6 +2831,14 @@ function baseCellDescription(cell: Cell) {
       ? 'KITCHEN HOOD, column 5, row 3. Vented. The cook can now be evacuated.'
       : 'KITCHEN HOOD, column 5, row 3. Aim Backdraft Flare through this tile to vent the smoke before rescuing Mara.'
   const unit = actorAt(store.state, cell)
+  const psychicWarning = psychicCrewWarningAt(store.state, cell)
+  if (psychicWarning)
+    return (
+      psychicWarning +
+      '. ' +
+      psychicCrewWarningDescription(psychicWarning) +
+      (unit ? ' Occupied by ' + unitName(unit) + '.' : '')
+    )
   const alienWarning = alienCrewWarningAt(store.state, cell)
   if (alienWarning)
     return (

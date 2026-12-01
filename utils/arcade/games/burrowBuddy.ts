@@ -71,6 +71,7 @@ import {
   TOOL_KINDS,
   cellKey,
   gardenFor,
+  inPatch,
 } from '../burrowBuddy/gardens'
 import type {
   Cell,
@@ -113,6 +114,18 @@ import {
   veggieForGarden,
 } from '../burrowBuddy/rules'
 import type { Mood, SlumpWorld, Veggie } from '../burrowBuddy/rules'
+import {
+  BOSS_HINTS,
+  BOSS_NAMES,
+  bossArena,
+  bossForGarden,
+  kettleCharge,
+  kettleSteam,
+  newSeasonBoss,
+  queenSurfaced,
+  type SeasonBoss,
+  type SeasonBossKind,
+} from '../burrowBuddy/bosses'
 
 export { BURROW_CURVES, VEGGIE_LADDER, veggieForGarden }
 
@@ -558,15 +571,81 @@ const BEETLE_SPRITES = beetleFrames(RAMPS.leaf)
 const BEETLE_RESTLESS_SPRITES = beetleFrames(RAMPS.gold)
 const BEETLE_HOT_SPRITES = beetleFrames(RAMPS.ember)
 
+const snailFrames = (shell: Ramp) => [
+  pixelSprite(
+    [
+      '..HHH......',
+      '.HMMMH.....',
+      'HMLLMH...e.',
+      'HMLMMH..ek.',
+      '.HMMHLLLLe.',
+      '..LLLLLLLL.',
+    ],
+    { H: shell[3], M: shell[2], L: RAMPS.teal[3], e: RAMPS.gold[4], k: INK },
+  ),
+  pixelSprite(
+    [
+      '..HHH......',
+      '.HMMMH...e.',
+      'HMLLMH..ek.',
+      'HMLMMH...e.',
+      '.HMMHLLLLL.',
+      '..LLLLLLL..',
+    ],
+    { H: shell[3], M: shell[2], L: RAMPS.teal[3], e: RAMPS.gold[4], k: INK },
+  ),
+]
+const fireflyFrames = (abdomen: string) => [
+  pixelSprite(
+    [
+      '.ww...ww.',
+      'wwW...Www',
+      '.Ww.e.wW.',
+      '...kkk...',
+      '..kLLLk..',
+      '...LLL...',
+    ],
+    {
+      w: RAMPS.water[2],
+      W: RAMPS.water[4],
+      e: RAMPS.cream[4],
+      k: INK,
+      L: abdomen,
+    },
+  ),
+  pixelSprite(
+    [
+      '.........',
+      '..ww.ww..',
+      '.wwWeWww.',
+      '...kkk...',
+      '..kLLLk..',
+      '...LLL...',
+    ],
+    {
+      w: RAMPS.water[2],
+      W: RAMPS.water[4],
+      e: RAMPS.cream[4],
+      k: INK,
+      L: abdomen,
+    },
+  ),
+]
+
 /** Each grump's walk frames in its calm and restless colours. */
 const MOOD_SPRITES: Record<
-  'grub' | 'beetle' | 'pillbug' | 'cricket',
+  Exclude<GrumpKind, 'mimic'>,
   { calm: readonly PixelSprite[]; restless: readonly PixelSprite[] }
 > = {
   grub: { calm: GRUB_SPRITES, restless: GRUB_RESTLESS_SPRITES },
   beetle: { calm: BEETLE_SPRITES, restless: BEETLE_RESTLESS_SPRITES },
   pillbug: PILLBUG_SPRITES,
   cricket: CRICKET_SPRITES,
+  snail: { calm: snailFrames(RAMPS.earth), restless: snailFrames(RAMPS.ember) },
+  firefly: {
+    calm: fireflyFrames(RAMPS.gold[3]),
+    restless: fireflyFrames(RAMPS.gold[4]),
+  },
 }
 
 const PUFF_SHELLS: Record<GrumpKind, Ramp> = {
@@ -575,6 +654,8 @@ const PUFF_SHELLS: Record<GrumpKind, Ramp> = {
   pillbug: RAMPS.steel,
   cricket: RAMPS.earth,
   mimic: RAMPS.purple,
+  snail: RAMPS.earth,
+  firefly: RAMPS.gold,
 }
 
 /** A grump pumped up to stage 1..3: a shaded sphere with a face that worries more. */
@@ -644,6 +725,8 @@ const HAPPY_SPRITES: Record<GrumpKind, PixelSprite> = {
   pillbug: happySprite(RAMPS.steel),
   cricket: happySprite(RAMPS.earth),
   mimic: happySprite(RAMPS.purple),
+  snail: happySprite(RAMPS.teal),
+  firefly: happySprite(RAMPS.gold),
 }
 
 const TURNIP_ROWS = [
@@ -783,6 +866,13 @@ class BurrowBuddy implements ArcadeGameInstance {
   /** Bumped on every change to the soil, so the cached ground knows to repaint. */
   private soilVersion = 0
   private plan!: GardenPlan
+  private remainingTargets: Cell[] = []
+  private carryingSeed = false
+  private litLanterns = new Set<number>()
+  private slime = new Map<number, number>()
+  private worm: Cell | null = null
+  private escorting = false
+  private lastEscortTile: Cell | null = null
   private start = { tx: 7, ty: 6 }
   private stones = new Map<number, Stone>()
   private slumps: Slump[] = []
@@ -826,6 +916,9 @@ class BurrowBuddy implements ArcadeGameInstance {
   private veggie: { ticks: number; prize: Veggie } | null = null
   private dead = 0
   private levelClear = 0
+  private boss: SeasonBoss | null = null
+  private bossDefeated = false
+  private bossTurnips = new WeakSet<Turnip>()
   private nextExtra = EXTRA_EVERY
   private floating: Floating[] = []
   private floaters: Floater[] = []
@@ -919,7 +1012,8 @@ class BurrowBuddy implements ArcadeGameInstance {
       y >= 1 &&
       this.dug[cellKey(x, y)] === 1 &&
       !this.solidAt(x, y) &&
-      !this.turnipAt(x, y),
+      !this.turnipAt(x, y) &&
+      !this.isClay(x, y),
   }
 
   private toolOn(tool: ToolKind): boolean {
@@ -945,6 +1039,8 @@ class BurrowBuddy implements ArcadeGameInstance {
 
   private startLevel(level: number) {
     this.level = level
+    this.boss = null
+    this.bossDefeated = false
     this.levelTick = 0
     this.loadGarden(gardenFor(level, this.rng))
     this.dropped = 0
@@ -962,6 +1058,14 @@ class BurrowBuddy implements ArcadeGameInstance {
   /** Lay a garden plan out on the field: the one loader every garden runs through. */
   private loadGarden(plan: GardenPlan) {
     this.plan = plan
+    this.remainingTargets = plan.targets.map((c) => ({ ...c }))
+    this.carryingSeed = false
+    this.litLanterns.clear()
+    this.slime.clear()
+    this.worm =
+      plan.objective === 'worm-escort' ? { ...plan.targets[0]! } : null
+    this.escorting = false
+    this.lastEscortTile = null
     this.start = { tx: plan.start.x, ty: plan.start.y }
     this.dug.fill(0)
     this.links.clear()
@@ -1050,14 +1154,18 @@ class BurrowBuddy implements ArcadeGameInstance {
       if (--this.levelClear === 0) this.startLevel(this.level + 1)
       return
     }
-    if (this.enemies.length === 0) {
+    if (!this.boss && this.enemies.length === 0 && this.objectiveComplete()) {
       // Let a falling turnip or slump land (and pay its bonus) before the garden clears.
       this.updateTurnips()
       this.updateSlumps()
       const settling =
         this.turnips.some((t) => t.state === 'fall') ||
         this.slumps.some((s) => s.state === 'fall')
-      if (!settling) this.clearLevel()
+      if (!settling) {
+        const kind = bossForGarden(this.level)
+        if (kind && !this.bossDefeated) this.beginBoss(kind)
+        else this.clearLevel()
+      }
       return
     }
     if (this.dead > 0) {
@@ -1075,10 +1183,270 @@ class BurrowBuddy implements ArcadeGameInstance {
     this.levelTick++
     this.updateTools()
     this.updatePlayer(controls)
+    this.updateObjective()
     for (const e of [...this.enemies]) this.updateEnemy(e)
     this.updateTurnips()
     this.updateSlumps()
+    this.updateBoss()
+    this.checkWormDanger()
     this.updateVeggie()
+  }
+
+  private beginBoss(kind: SeasonBossKind) {
+    this.boss = newSeasonBoss(kind)
+    this.bossTurnips = new WeakSet()
+    this.loadGarden(bossArena(kind))
+    this.veggie = null
+    this.resetPlayer()
+    this.announceBoss()
+  }
+
+  private announceBoss() {
+    const b = this.boss!
+    this.banner = {
+      text: BOSS_NAMES[b.kind],
+      sub: BOSS_HINTS[b.kind][b.phase - 1],
+      ticks: 120,
+    }
+    this.sound.play('warn')
+  }
+
+  private advanceBoss() {
+    const b = this.boss!
+    if (b.phase === 3) {
+      const p = centre(b.x, b.y)
+      this.addScore(3500, p.x, p.y)
+      this.fx.burst(p.x, p.y, this.fxRng, { count: 40, speed: 3 })
+      this.boss = null
+      this.bossDefeated = true
+      this.sound.play('level')
+      return
+    }
+    b.phase = b.phase === 1 ? 2 : 3
+    b.ticks = 0
+    b.lastPuff = 0
+    b.x = 8
+    b.y = 7
+    if (b.kind === 'thimble' && b.phase === 2) {
+      b.hp = 4
+      this.enemies = [
+        { x: 3, y: 7 },
+        { x: 12, y: 7 },
+        { x: 8, y: 10 },
+      ].map((c) => this.newEnemy('grub', c, true))
+    } else if (b.kind === 'thimble') {
+      b.hp = 1
+      // Restore the uncut block for the finale even if it fell earlier.
+      this.loadGarden(bossArena(b.kind))
+      this.resetPlayer()
+    } else if (b.phase === 2) {
+      b.hp = 2
+      b.x = 4
+      // The two shell plates each have their own drop shaft.
+      this.loadGarden(bossArena(b.kind))
+      this.resetPlayer()
+      this.bossTurnips = new WeakSet()
+    } else {
+      b.hp = 6
+      b.x = 2
+    }
+    this.announceBoss()
+  }
+
+  private updateBoss() {
+    const b = this.boss
+    if (!b || this.dead > 0) return
+    b.ticks++
+    const p = at(this.player)
+    if (b.kind === 'thimble') {
+      if (b.phase === 1) {
+        // A visible ripple traces the next burrow, then she surfaces.
+        const cycle = Math.floor(b.ticks / 240)
+        b.x = [8, 5, 11][cycle % 3]!
+        if (b.hp < 12 && b.ticks - b.lastPuff > 48) {
+          b.hp++
+          b.lastPuff = b.ticks
+        }
+      }
+      if (b.phase !== 3 && queenSurfaced(b)) {
+        const q = centre(b.x, b.y)
+        if (Math.hypot(p.x - q.x, p.y - q.y) < 19) this.die('THIMBLE BUMP!')
+      }
+      return
+    }
+    if (b.phase === 1) {
+      if (b.ticks % 180 === 1) {
+        b.steamRow = Math.max(1, this.playerTile().ty)
+        this.sound.play('warn')
+      }
+      if (
+        kettleSteam(b) === 'active' &&
+        Math.abs(p.y - centre(0, b.steamRow).y) < 7
+      )
+        this.die('STEAMED!')
+    } else if (b.phase === 2) {
+      // A missed turnip is replaced; an already-dug shaft remains useful.
+      if (!this.turnips.some((t) => t.tx === b.x && t.state !== 'broken'))
+        this.turnips.push({
+          tx: b.x,
+          ty: 3,
+          state: 'idle',
+          t: 0,
+          drop: 0,
+          crushed: 0,
+        })
+    } else {
+      const cycle = Math.floor(b.ticks / 240)
+      const from = cycle % 2 === 0 ? 2 : 13
+      const to = 15 - from
+      const step = b.ticks % 240
+      b.x =
+        step < 65
+          ? from
+          : step < 100
+            ? from + (to - from) * ((step - 65) / 35)
+            : to
+      if (
+        kettleCharge(b) === 'charge' &&
+        Math.abs(p.y - centre(0, b.y).y) < 12 &&
+        Math.abs(p.x - centre(b.x, b.y).x) < 22
+      )
+        this.die('KETTLE CHARGE!')
+    }
+  }
+
+  /** Normal bubble lines hit a boss only in the appropriate phase/window. */
+  private puffBoss(tx: number, ty: number, from: { tx: number; ty: number }) {
+    const b = this.boss
+    if (!b || Math.abs(tx - b.x) > 0.75 || ty !== b.y) return false
+    const vulnerable =
+      b.kind === 'thimble'
+        ? b.phase !== 3 &&
+          queenSurfaced(b) &&
+          (b.phase === 1 || this.enemies.length === 0)
+        : b.phase === 1 ||
+          (b.phase === 3 &&
+            kettleCharge(b) === 'stunned' &&
+            this.facing === 0 &&
+            from.ty > b.y)
+    if (vulnerable) {
+      b.hp--
+      b.lastPuff = b.ticks
+      this.sound.play('blip')
+      if (b.hp <= 0) this.advanceBoss()
+    } else this.sound.play('shoot')
+    return true
+  }
+
+  private bossDrop(t: Turnip, x: number, top: number) {
+    const b = this.boss
+    if (!b || b.kind !== 'kettle' || b.phase !== 2 || this.bossTurnips.has(t))
+      return
+    const q = centre(b.x, b.y)
+    if (Math.abs(q.x - x) >= 12 || q.y <= top + 4 || q.y >= top + T + 6) return
+    this.bossTurnips.add(t)
+    b.hp--
+    this.sound.play('boom')
+    if (b.hp === 0) this.advanceBoss()
+    else b.x = 11
+  }
+
+  private isClay(x: number, y: number): boolean {
+    return this.plan.clay.some((p) => inPatch(p, x, y))
+  }
+
+  private objectiveComplete(): boolean {
+    return this.remainingTargets.length === 0
+  }
+
+  private updateObjective() {
+    if (moving(this.player) || this.objectiveComplete()) return
+    const { tx: x, ty: y } = this.player
+    if (this.plan.objective === 'worm-escort') {
+      this.updateWorm(x, y)
+      return
+    }
+    if (this.plan.objective === 'plant-seeds' && y === 0)
+      this.carryingSeed = true
+    const matches = (c: Cell) => c.x === x && c.y === y
+    if (!this.remainingTargets.some(matches)) return
+    if (this.plan.objective === 'plant-seeds' && !this.carryingSeed) return
+    this.remainingTargets = this.remainingTargets.filter((c) => !matches(c))
+    this.carryingSeed = false
+    this.sound.play('pickup')
+    const p = centre(x, y)
+    this.addScore(500, p.x, p.y)
+  }
+
+  private updateWorm(x: number, y: number) {
+    if (!this.worm) return
+    const here = { x, y }
+    if (!this.escorting && this.worm.x === x && this.worm.y === y) {
+      this.escorting = true
+      this.sound.play('pickup')
+    }
+    const prev = this.lastEscortTile
+    if (
+      this.escorting &&
+      prev &&
+      Math.abs(prev.x - x) + Math.abs(prev.y - y) === 1 &&
+      Math.abs(prev.x - this.worm.x) + Math.abs(prev.y - this.worm.y) <= 1 &&
+      this.isDug(prev.x, prev.y) &&
+      !this.solidAt(prev.x, prev.y) &&
+      !this.turnipAt(prev.x, prev.y)
+    ) {
+      this.worm = { ...prev }
+    }
+    if (
+      this.escorting &&
+      y === 0 &&
+      this.worm.y <= 1 &&
+      Math.abs(this.worm.x - x) + this.worm.y <= 1
+    ) {
+      this.worm = null
+      this.escorting = false
+      this.remainingTargets = []
+      this.addScore(1500)
+      this.sound.play('pickup')
+    }
+    this.lastEscortTile = here
+  }
+
+  private resetWorm() {
+    if (!this.escorting || !this.worm) return
+    this.worm = { ...this.plan.targets[0]! }
+    this.escorting = false
+    this.lastEscortTile = null
+    this.banner = {
+      text: 'WORM HIDES!',
+      sub: 'BACK TO ITS BURROW',
+      ticks: 90,
+    }
+    this.sound.play('warn')
+  }
+
+  private checkWormDanger() {
+    if (!this.escorting || !this.worm) return
+    const p = centre(this.worm.x, this.worm.y)
+    if (
+      this.solidAt(this.worm.x, this.worm.y) ||
+      this.turnipAt(this.worm.x, this.worm.y) ||
+      this.enemies.some(
+        (e) =>
+          e.kind !== 'firefly' &&
+          !e.ghost &&
+          e.inflate === 0 &&
+          e.curl === 0 &&
+          this.near(e, p),
+      )
+    )
+      this.resetWorm()
+  }
+
+  private grumpGoal() {
+    return this.escorting && this.worm
+      ? centre(this.worm.x, this.worm.y)
+      : at(this.player)
   }
 
   private updateTools() {
@@ -1146,10 +1514,12 @@ class BurrowBuddy implements ArcadeGameInstance {
         return
       }
       const drill = this.toolOn('drill')
-      m.p +=
+      const pace =
         drill || (this.isDug(m.nx, m.ny) && this.linked(m.tx, m.ty, m.nx, m.ny))
           ? WALK_SPEED
-          : DIG_SPEED
+          : DIG_SPEED * (this.isClay(m.nx, m.ny) ? 0.5 : 1)
+      const slippery = (this.slime.get(cellKey(m.nx, m.ny)) ?? 0) > this.tick
+      m.p += pace * (slippery ? 0.55 : 1)
       if (m.p >= 1) {
         this.dig(m.nx, m.ny, m.tx, m.ty)
         const ax = m.nx + (m.nx - m.tx)
@@ -1253,11 +1623,26 @@ class BurrowBuddy implements ArcadeGameInstance {
       ty = ny
       end = centre(tx, ty)
       const here = end
+      const lantern = this.plan.lanterns.find((c) => c.x === tx && c.y === ty)
+      if (lantern && !this.litLanterns.has(cellKey(tx, ty))) {
+        this.litLanterns.add(cellKey(tx, ty))
+        this.sound.play('pickup')
+        this.fx.burst(here.x, here.y, this.fxRng, { count: 8 })
+      }
+      if (!hits.length && this.puffBoss(tx, ty, from)) {
+        this.stream = { x0: start.x, y0: start.y, x1: end.x, y1: end.y, t: 8 }
+        return
+      }
       const target = this.enemies.find(
         (e) => !hits.includes(e) && this.puffable(e) && this.near(e, here),
       )
       if (!target) continue
-      if (target.curl > 0) {
+      if (
+        target.curl > 0 ||
+        (target.kind === 'snail' &&
+          target.inflate === 0 &&
+          (this.facing + 2) % 4 === target.facing)
+      ) {
         // A curled pill bug bounces the bubbles straight back.
         this.bounce(target, start, end)
         if (!hits.length) return
@@ -1309,7 +1694,11 @@ class BurrowBuddy implements ArcadeGameInstance {
     this.sound.play('blip')
     if (e.inflate >= popAt(e.kind, this.toolOn('quick'))) {
       if (e.kind === 'mimic') this.unmask(e)
-      else this.pop(e)
+      else if (e.kind === 'firefly') {
+        const c = this.enemyTile(e)
+        this.litLanterns.add(cellKey(c.tx, c.ty))
+        this.pop(e)
+      } else this.pop(e)
     }
   }
 
@@ -1444,6 +1833,7 @@ class BurrowBuddy implements ArcadeGameInstance {
     // The last grump left makes a run for the surface.
     if (
       this.enemies.length === 1 &&
+      (!this.escorting || e.kind === 'firefly') &&
       this.levelTick > this.plan.escapeAfter &&
       !e.fleeing
     ) {
@@ -1454,8 +1844,11 @@ class BurrowBuddy implements ArcadeGameInstance {
       e.awake = 0
       this.becomeGhost(e)
     }
+    const lit = this.fireflyNearBuddy()
     const speed =
-      levelCurve(this.level, BURROW_CURVES.speed) * GRUMPS[e.kind].pace
+      levelCurve(this.level, BURROW_CURVES.speed) *
+      GRUMPS[e.kind].pace *
+      (lit && e.kind !== 'firefly' ? 1.2 : 1)
     if (!e.ghost) {
       if (e.kind === 'pillbug' && this.curled(e)) return
       if (e.kind === 'mimic' && !this.mimicAwake(e)) {
@@ -1469,10 +1862,22 @@ class BurrowBuddy implements ArcadeGameInstance {
     } else if (e.kind === 'cricket') {
       this.burrow(e, speed)
     } else {
-      this.crawl(e, speed)
+      const old = cellKey(e.m.tx, e.m.ty)
+      const flutter =
+        e.kind === 'firefly' && (this.tick + e.spawn.tx * 19) % 100 < 25
+      this.crawl(e, speed * (flutter ? 1.6 : 1))
+      if (e.kind === 'snail' && old !== cellKey(e.m.tx, e.m.ty))
+        this.slime.set(old, this.tick + 240)
       if (e.kind === 'beetle') this.breathe(e)
     }
     if (this.dead === 0) this.touchPlayer(e)
+  }
+
+  private fireflyNearBuddy(): boolean {
+    const p = at(this.player)
+    return this.enemies.some(
+      (e) => e.kind === 'firefly' && !e.ghost && this.near(e, p, 3 * T),
+    )
   }
 
   /** Is Buddy lined up on a grump and facing it, within a few tiles? */
@@ -1529,7 +1934,10 @@ class BurrowBuddy implements ArcadeGameInstance {
   /** The next cell a mole cricket would dig toward Buddy, or null when it is boxed in. */
   private cricketStep(e: Enemy): Dir | null {
     const m = e.m
-    const p = this.playerTile()
+    const p =
+      this.escorting && this.worm
+        ? { tx: this.worm.x, ty: this.worm.y }
+        : this.playerTile()
     const dx = p.tx - m.tx
     const dy = p.ty - m.ty
     const across: Dir = dx > 0 ? 1 : 3
@@ -1603,7 +2011,7 @@ class BurrowBuddy implements ArcadeGameInstance {
 
   private drift(e: Enemy, speed: number) {
     e.ghostTicks++
-    const goal = e.fleeing ? centre(0, 0) : at(this.player)
+    const goal = e.fleeing ? centre(0, 0) : this.grumpGoal()
     const dx = goal.x - e.gx
     const dy = goal.y - e.gy
     const d = Math.hypot(dx, dy) || 1
@@ -1659,7 +2067,7 @@ class BurrowBuddy implements ArcadeGameInstance {
       this.becomeGhost(e)
       return
     }
-    const goal = at(this.player)
+    const goal = this.grumpGoal()
     const options: Dir[] = []
     for (let d = 0 as Dir; d < 4; d = (d + 1) as Dir) {
       const nx = m.tx + DX[d]!
@@ -1724,6 +2132,7 @@ class BurrowBuddy implements ArcadeGameInstance {
   }
 
   private touchPlayer(e: Enemy) {
+    if (e.kind === 'firefly') return
     const p = at(this.player)
     if (e.fire > 0) {
       const f = this.flameSpan(e)
@@ -1740,6 +2149,7 @@ class BurrowBuddy implements ArcadeGameInstance {
 
   private die(text: string) {
     if (this.dead > 0) return
+    this.resetWorm()
     this.lives--
     this.dead = DEATH_TICKS
     this.pumpTarget = null
@@ -1784,6 +2194,7 @@ class BurrowBuddy implements ArcadeGameInstance {
   private crushUnder(t: Turnip) {
     const x = t.tx * T + T / 2
     const top = FY + t.ty * T + t.drop
+    this.bossDrop(t, x, top)
     for (const e of [...this.enemies]) {
       const p = this.enemyPos(e)
       if (e.ghost && !e.fleeing) continue
@@ -1915,6 +2326,12 @@ class BurrowBuddy implements ArcadeGameInstance {
       const x = c.x * T + T / 2
       const top = FY + c.y * T
       const edge = top + s.drop
+      const b = this.boss
+      if (b?.kind === 'thimble' && b.phase === 3) {
+        const q = centre(b.x, b.y)
+        if (Math.abs(q.x - x) < 20 && q.y >= top - 4 && q.y <= edge + 6)
+          this.advanceBoss()
+      }
       for (const e of [...this.enemies]) {
         if (e.ghost && !e.fleeing) continue
         const p = this.enemyPos(e)
@@ -2111,6 +2528,89 @@ class BurrowBuddy implements ArcadeGameInstance {
       }
     }
     if (moving(this.player)) return frame
+    if (this.boss && !this.enemies.length) {
+      const b = this.boss
+      let target: Cell = { x: Math.round(b.x), y: b.y + 2 }
+      if (b.kind === 'thimble' && b.phase === 3) {
+        const block = this.slumps[0]
+        const cut = block?.cells
+          .flatMap((c) => [
+            { x: c.x - 1, y: c.y },
+            { x: c.x + 1, y: c.y },
+            { x: c.x, y: c.y + 1 },
+          ])
+          .find(
+            (c) =>
+              this.inField(c.x, c.y) &&
+              !this.solidAt(c.x, c.y) &&
+              !this.isDug(c.x, c.y),
+          )
+        target = cut ?? { x: 5, y: 8 }
+      } else if (b.kind === 'kettle' && b.phase === 2) {
+        const missing = [4, 5, 6, 7].find((y) => !this.isDug(b.x, y))
+        target =
+          missing === undefined ? { x: b.x - 2, y: 8 } : { x: b.x, y: missing }
+      } else {
+        if (b.kind === 'kettle' && b.phase === 1 && b.steamRow === target.y)
+          target.y++
+        if (me.tx === target.x && me.ty === target.y) {
+          if (this.pumpCooldown === 0) held.up = true
+          held.a = true
+          return frame
+        }
+      }
+      const todo = [{ x: me.tx, y: me.ty, dir: null as Dir | null }]
+      const seen = new Set([cellKey(me.tx, me.ty)])
+      for (let i = 0; i < todo.length; i++) {
+        const c = todo[i]!
+        if (c.x === target.x && c.y === target.y) {
+          if (c.dir !== null) held[names[c.dir]] = true
+          return frame
+        }
+        for (let d = 0 as Dir; d < 4; d = (d + 1) as Dir) {
+          const x = c.x + DX[d]!
+          const y = c.y + DY[d]!
+          const key = cellKey(x, y)
+          if (
+            !this.inField(x, y) ||
+            seen.has(key) ||
+            this.solidAt(x, y) ||
+            this.turnipAt(x, y)
+          )
+            continue
+          seen.add(key)
+          todo.push({ x, y, dir: c.dir ?? d })
+        }
+      }
+      return frame
+    }
+    if (!this.enemies.length && !this.objectiveComplete()) {
+      const target =
+        this.plan.objective === 'plant-seeds' && !this.carryingSeed
+          ? { x: me.tx, y: 0 }
+          : this.escorting
+            ? { x: me.tx, y: 0 }
+            : (this.worm ?? this.remainingTargets[0]!)
+      const todo = [{ x: me.tx, y: me.ty, dir: null as Dir | null }]
+      const seen = new Set([cellKey(me.tx, me.ty)])
+      for (let i = 0; i < todo.length; i++) {
+        const c = todo[i]!
+        if (c.x === target.x && c.y === target.y) {
+          if (c.dir !== null) held[names[c.dir]] = true
+          return frame
+        }
+        for (let d = 0 as Dir; d < 4; d = (d + 1) as Dir) {
+          const x = c.x + DX[d]!
+          const y = c.y + DY[d]!
+          const key = cellKey(x, y)
+          if (!this.inField(x, y) || seen.has(key)) continue
+          if (this.solidAt(x, y) || this.turnipAt(x, y)) continue
+          seen.add(key)
+          todo.push({ x, y, dir: c.dir ?? d })
+        }
+      }
+      return frame
+    }
     // Otherwise line up with the nearest grub two or three tiles out, then
     // dig toward it to break into its tunnel (and puff next frame).
     const away = (c: { tx: number; ty: number }) =>
@@ -2166,8 +2666,19 @@ class BurrowBuddy implements ArcadeGameInstance {
   // --- render -------------------------------------------------------------------
 
   render(g: CanvasRenderingContext2D) {
-    const set = (this.level - 1) % SOIL_SETS.length
+    const set =
+      this.plan.season === 'spring'
+        ? 0
+        : this.plan.season === 'summer'
+          ? 1
+          : (this.level - 1) % SOIL_SETS.length
     this.renderGarden(g, set)
+    for (const [k, until] of this.slime) {
+      if (until <= this.tick) continue
+      const p = centre(k % COLS, Math.floor(k / COLS))
+      g.fillStyle = rgba(RAMPS.teal[3], 0.7)
+      g.fillRect(p.x - 6, p.y + 5, 12, 2)
+    }
     for (const s of this.slumps) this.renderSlump(g, s, set)
     for (const [k, stone] of this.stones) this.renderStone(g, k, stone)
     for (const t of this.turnips) this.renderTurnip(g, t)
@@ -2204,8 +2715,145 @@ class BurrowBuddy implements ArcadeGameInstance {
         outline: INK,
       })
     }
+    this.renderSeasonFeatures(g)
+    this.renderBoss(g)
     vignette(g, W, H, 0.25)
     this.renderHud(g)
+  }
+
+  private renderBoss(g: CanvasRenderingContext2D) {
+    const b = this.boss
+    if (!b) return
+    const q = centre(b.x, b.y)
+    const queen = b.kind === 'thimble'
+    if (!queen && b.phase === 1 && kettleSteam(b) !== 'quiet') {
+      const hot = kettleSteam(b) === 'active'
+      const y = centre(0, b.steamRow).y
+      g.fillStyle = hot ? 'rgba(255,230,210,0.72)' : 'rgba(255,160,50,0.32)'
+      g.fillRect(0, y - 7, W, 14)
+      if (hot)
+        for (let x = 0; x < W; x += 18) glow(g, x, y, 11, RAMPS.cream[4], 0.5)
+    }
+    if (!queen && b.phase === 3 && kettleCharge(b) !== 'stunned') {
+      g.fillStyle = 'rgba(255,115,45,0.28)'
+      g.fillRect(0, q.y - 9, W, 18)
+    }
+    if (queen && (b.phase === 3 || !queenSurfaced(b))) {
+      glow(g, q.x, q.y, 25, RAMPS.purple[4], 0.55)
+      for (let i = 0; i < 4; i++)
+        shadedOrb(
+          g,
+          q.x - 15 + i * 10,
+          q.y + Math.sin(this.tick / 8 + i) * 4,
+          6,
+          RAMPS.purple,
+          { outline: INK },
+        )
+    } else {
+      glow(g, q.x, q.y, 29, queen ? RAMPS.pink[3] : RAMPS.ember[3], 0.4)
+      shadedOrb(g, q.x, q.y, 20, queen ? RAMPS.pink : RAMPS.steel, {
+        outline: INK,
+      })
+      shadedOrb(g, q.x - 9, q.y - 4, 5, RAMPS.cream, { outline: INK })
+      shadedOrb(g, q.x + 9, q.y - 4, 5, RAMPS.cream, { outline: INK })
+      g.fillStyle = INK
+      g.fillRect(q.x - 10, q.y - 4, 3, 3)
+      g.fillRect(q.x + 8, q.y - 4, 3, 3)
+      if (queen) {
+        for (let i = -1; i <= 1; i++)
+          shadedOrb(g, q.x + i * 9, q.y - 18, 5, RAMPS.gold, { outline: INK })
+      } else if (b.phase === 2) {
+        bevel(g, q.x - 18, q.y - 15, 36, 9, RAMPS.steel, { depth: 2 })
+      } else if (b.phase === 3 && kettleCharge(b) === 'stunned') {
+        glow(g, q.x, q.y + 15, 12, RAMPS.gold[4], 0.65)
+      }
+    }
+    hudPanel(g, 68, FY + 2, 120, 21, queen ? RAMPS.pink : RAMPS.ember)
+    drawText(g, BOSS_NAMES[b.kind] + ' ' + b.phase + '/3', W / 2, FY + 5, {
+      align: 'center',
+      color: RAMPS.cream[4],
+      outline: INK,
+    })
+    const max = queen ? [12, 4, 1][b.phase - 1]! : [6, 2, 6][b.phase - 1]!
+    g.fillStyle = INK
+    g.fillRect(79, FY + 14, 98, 5)
+    g.fillStyle = queen ? RAMPS.pink[3] : RAMPS.ember[3]
+    g.fillRect(80, FY + 15, (96 * b.hp) / max, 3)
+  }
+
+  private renderSeasonFeatures(g: CanvasRenderingContext2D) {
+    const lanterns = [
+      ...this.plan.lanterns,
+      ...[...this.litLanterns]
+        .map((k) => ({
+          x: k % COLS,
+          y: Math.floor(k / COLS),
+        }))
+        .filter(
+          (c) => !this.plan.lanterns.some((l) => l.x === c.x && l.y === c.y),
+        ),
+    ]
+    for (const c of lanterns) {
+      const p = centre(c.x, c.y)
+      const lit = this.litLanterns.has(cellKey(c.x, c.y))
+      if (lit) glow(g, p.x, p.y, 4 * T, RAMPS.gold[3], 0.25)
+      g.fillStyle = lit ? RAMPS.gold[4] : RAMPS.teal[2]
+      g.fillRect(p.x - 2, p.y - 4, 4, 8)
+      g.fillStyle = INK
+      g.fillRect(p.x - 3, p.y - 5, 6, 2)
+    }
+    const targets =
+      this.plan.objective === 'worm-escort'
+        ? this.worm
+          ? [this.worm]
+          : []
+        : this.remainingTargets
+    for (const c of targets) {
+      const p = centre(c.x, c.y)
+      const colour =
+        this.plan.objective === 'plant-seeds'
+          ? RAMPS.leaf[4]
+          : this.plan.objective === 'worm-escort'
+            ? RAMPS.pink[3]
+            : RAMPS.gold[3]
+      glow(g, p.x, p.y, 10, colour, 0.4)
+      g.fillStyle = colour
+      if (this.plan.objective === 'worm-escort') {
+        for (let i = 0; i < 4; i++)
+          shadedOrb(g, p.x - 5 + i * 3, p.y + (i % 2), 3, RAMPS.pink, {
+            outline: INK,
+          })
+        g.fillStyle = INK
+        g.fillRect(p.x + 4, p.y - 1, 1, 1)
+      } else {
+        g.fillRect(p.x - 3, p.y - 3, 6, 6)
+        g.fillStyle = RAMPS.cream[4]
+        g.fillRect(p.x - 1, p.y - 1, 2, 2)
+      }
+    }
+    const p = at(this.player)
+    if (this.carryingSeed) {
+      g.fillStyle = RAMPS.leaf[4]
+      g.fillRect(p.x - 2, p.y - 12, 4, 4)
+    }
+    for (let y = 1; y < ROWS; y++) {
+      for (let x = 0; x < COLS; x++) {
+        if (!this.plan.dark.some((patch) => inPatch(patch, x, y))) continue
+        const c = centre(x, y)
+        const radius = this.lightRadius() + (this.fireflyNearBuddy() ? 1 : 0)
+        if (Math.hypot(c.x - p.x, c.y - p.y) <= radius * T) continue
+        if (
+          lanterns.some(
+            (l) =>
+              this.litLanterns.has(cellKey(l.x, l.y)) &&
+              Math.hypot(l.x - x, l.y - y) <= 4,
+          )
+        )
+          continue
+        g.fillStyle = 'rgba(6, 9, 23, 0.88)'
+        g.fillRect(x * T, FY + y * T, T, T)
+      }
+    }
   }
 
   private renderGarden(g: CanvasRenderingContext2D, set: number) {
@@ -2463,6 +3111,7 @@ class BurrowBuddy implements ArcadeGameInstance {
       drawSprite(g, PILLBUG_BALL_SPRITE, p.x + rock, p.y + 1)
       return
     }
+    if (e.kind === 'firefly') glow(g, p.x, p.y, 14, RAMPS.gold[4], 0.45)
     const mood = this.grumpMood(e)
     const hot = e.fireWarn > 0 && Math.floor(this.tick / 4) % 2 === 0
     const sprites = hot
@@ -2738,6 +3387,29 @@ class BurrowBuddy implements ArcadeGameInstance {
       color: RAMPS.gold[3],
       shadow: INK,
     })
+    if (this.plan.objective !== 'puff-them-all') {
+      const completed = this.plan.targets.length - this.remainingTargets.length
+      const label =
+        this.plan.objective === 'plant-seeds'
+          ? this.carryingSeed
+            ? 'PLANT SEED'
+            : 'SURFACE SEED'
+          : this.plan.objective === 'worm-escort'
+            ? this.escorting
+              ? 'TO SURFACE'
+              : 'FIND WORM'
+            : 'KEEPSAKES'
+      drawText(g, label, W / 2, 3, {
+        align: 'center',
+        color: RAMPS.gold[3],
+        outline: INK,
+      })
+      drawText(g, `${completed}/${this.plan.targets.length}`, W / 2, 11, {
+        align: 'center',
+        color: RAMPS.leaf[3],
+        outline: INK,
+      })
+    }
     const hi = `HI ${Math.max(this.hiScore, this.score)}`
     const garden = `GARDEN ${this.level}`
     const pw = Math.max(measureText(hi), measureText(garden)) + 10

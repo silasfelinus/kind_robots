@@ -23,6 +23,7 @@ type NoteAction = 'draft' | 'publish' | 'unpublish'
 export const useTutorialNotesStore = defineStore('tutorialNotesStore', () => {
   const userStore = useUserStore()
   const publicNotes = ref<Record<string, string>>({})
+  const publishedDates = ref<Record<string, string | null>>({})
   const loadedPaths = ref<Record<string, boolean>>({})
   const overrides = ref<Record<string, boolean>>({})
   const editorNotes = ref<Record<string, EditorNote>>({})
@@ -41,6 +42,7 @@ export const useTutorialNotesStore = defineStore('tutorialNotesStore', () => {
         throw new Error(response.message || 'Could not load developer note.')
       }
       publicNotes.value[path] = response.data.text
+      publishedDates.value[path] = response.data.publishedAt
       overrides.value[path] = response.data.hasRecord
       loadedPaths.value[path] = true
     } catch {
@@ -95,6 +97,7 @@ export const useTutorialNotesStore = defineStore('tutorialNotesStore', () => {
       }
       editorNotes.value[path] = response.data
       publicNotes.value[path] = response.data.publishedText ?? ''
+      publishedDates.value[path] = response.data.publishedAt
       overrides.value[path] = true
       loadedPaths.value[path] = true
       notice.value = response.message || 'Developer note saved.'
@@ -109,6 +112,7 @@ export const useTutorialNotesStore = defineStore('tutorialNotesStore', () => {
 
   return {
     publicNotes,
+    publishedDates,
     loadedPaths,
     overrides,
     editorNotes,

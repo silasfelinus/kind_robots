@@ -275,6 +275,78 @@
               >
                 A note from the developer:
               </h2>
+              <button
+                v-if="canEditPostcard"
+                type="button"
+                class="kr-btn-ghost-xs mt-2"
+                data-testid="developer-postcard-edit"
+                :disabled="
+                  tutorialNotesStore.loading || tutorialNotesStore.saving
+                "
+                @click="togglePostcardEditor"
+              >
+                {{ editingPostcard ? 'Close editor' : 'Write / edit' }}
+              </button>
+              <div
+                v-if="canEditPostcard && editingPostcard"
+                class="mt-3 space-y-2"
+              >
+                <label
+                  for="developer-postcard-draft"
+                  class="block text-sm font-bold"
+                >
+                  Your homepage note
+                </label>
+                <textarea
+                  id="developer-postcard-draft"
+                  v-model="postcardDraft"
+                  maxlength="5000"
+                  rows="9"
+                  class="textarea textarea-bordered w-full"
+                />
+                <p class="text-xs text-base-content/65">
+                  {{ postcardDraft.length }}/5000 characters. Drafts are
+                  private. Publishing updates the note and its signature date.
+                </p>
+                <div class="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline"
+                    :disabled="tutorialNotesStore.saving"
+                    data-testid="developer-postcard-save-draft"
+                    @click="savePostcard('draft')"
+                  >
+                    Save draft
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-primary"
+                    :disabled="
+                      tutorialNotesStore.saving || !postcardDraft.trim()
+                    "
+                    data-testid="developer-postcard-publish"
+                    @click="savePostcard('publish')"
+                  >
+                    Publish note
+                  </button>
+                </div>
+              </div>
+              <template v-if="canEditPostcard">
+                <p
+                  v-if="tutorialNotesStore.error"
+                  class="mt-2 text-sm text-error"
+                  role="alert"
+                >
+                  {{ tutorialNotesStore.error }}
+                </p>
+                <p
+                  v-if="tutorialNotesStore.notice"
+                  class="mt-2 text-sm text-success"
+                  role="status"
+                >
+                  {{ tutorialNotesStore.notice }}
+                </p>
+              </template>
               <div class="mt-3 space-y-3">
                 <p
                   v-for="(paragraph, index) in founderNoteParagraphs"
@@ -282,6 +354,12 @@
                   class="whitespace-pre-wrap"
                 >
                   {{ paragraph }}
+                </p>
+                <p
+                  class="font-serif font-bold italic"
+                  data-testid="developer-postcard-signature"
+                >
+                  Silas Knight {{ founderNoteDate }}
                 </p>
               </div>
             </div>
@@ -335,8 +413,10 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useAdvertStore } from '@/stores/advertStore'
+import { useTutorialNotesStore } from '@/stores/tutorialNotesStore'
+import { useUserStore } from '@/stores/userStore'
 import { getAnimationEffectComponent } from '@/components/screenfx/effect-component-registry'
 import {
   DEFAULT_PREFERENCES,
@@ -350,14 +430,69 @@ onMounted(() => void advertStore.loadPublicSelections())
 defineProps<{ admin: boolean }>()
 defineEmits<{ openDashboard: [] }>()
 
-const founderNoteParagraphs =
-  `Kind Robots was founded on the belief that AI can be used to benefit humanity.  Everything on this site is free and under active development.
+const POSTCARD_NOTE_KEY = '/developer-postcard'
+const DEFAULT_POSTCARD_DATE = '11/30/2026'
+const defaultFounderNote = `Kind Robots was founded on the belief that AI can be used to benefit humanity.  Everything on this site is free and under active development.
 
 Our main purpose is to generate funds for Against Malaria (chosen because they were reported to be the mathematically optimal way to turn donations into human lives). Every $2 buys one mosquito net, which helps a family in need for three months. That cost can be a tiny thing for some of us and a large impact for others. Even without a donation, you can help by playing our games, sharing links, and discussing us on social media.
 
 With the current climate being so aggressively anti-ai (with some very valid reasons), I've been hesitant to share this project extensively. But I do believe that LLMs are the inevitable future, and we are the ones with the power to steer it to benefit humanity.
 
-Poke around. Explore. Enjoy this experience, and this life.`.split('\n\n')
+Poke around. Explore. Enjoy this experience, and this life.`
+
+const tutorialNotesStore = useTutorialNotesStore()
+const userStore = useUserStore()
+const canEditPostcard = computed(
+  () => userStore.isAdmin && userStore.userId === 1,
+)
+const editingPostcard = ref(false)
+const postcardDraft = ref('')
+const founderNote = computed(
+  () => tutorialNotesStore.publicNotes[POSTCARD_NOTE_KEY] || defaultFounderNote,
+)
+const founderNoteParagraphs = computed(() => founderNote.value.split('\n\n'))
+const founderNoteDate = computed(() => {
+  const publishedAt = tutorialNotesStore.publishedDates[POSTCARD_NOTE_KEY]
+  if (!publishedAt) return DEFAULT_POSTCARD_DATE
+  const date = new Date(publishedAt)
+  if (!Number.isFinite(date.getTime())) return DEFAULT_POSTCARD_DATE
+  return new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/Los_Angeles',
+    month: 'numeric',
+    day: 'numeric',
+    year: 'numeric',
+  }).format(date)
+})
+
+onMounted(() => void tutorialNotesStore.loadPublic(POSTCARD_NOTE_KEY))
+
+watch(canEditPostcard, (allowed) => {
+  if (allowed) return
+  editingPostcard.value = false
+  postcardDraft.value = ''
+})
+
+async function togglePostcardEditor(): Promise<void> {
+  if (!canEditPostcard.value) return
+  if (editingPostcard.value) {
+    editingPostcard.value = false
+    return
+  }
+  const note = await tutorialNotesStore.loadEditor(POSTCARD_NOTE_KEY)
+  if (!note || !canEditPostcard.value) return
+  postcardDraft.value = note.draftText ?? founderNote.value
+  editingPostcard.value = true
+}
+
+async function savePostcard(action: 'draft' | 'publish'): Promise<void> {
+  if (!canEditPostcard.value) return
+  const success = await tutorialNotesStore.save(
+    POSTCARD_NOTE_KEY,
+    postcardDraft.value,
+    action,
+  )
+  if (success && action === 'publish') editingPostcard.value = false
+}
 
 const preferenceStore = useAnimationPreferenceStore()
 const butterfliesReleased = ref(false)

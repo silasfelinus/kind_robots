@@ -27,6 +27,7 @@ import {
   SOLID_LADDER,
   SOLID_LEDGE,
   SOLID_LOCK,
+  SOLID_SLOPE_DOWN,
   SOLID_SLOPE_UP,
   SOLID_SLUICE,
   SOLID_PIPE,
@@ -52,6 +53,9 @@ import {
   HUSH_DOOR_OFFSETS,
   hushDestination,
   hushDrip,
+  ciderDoorCue,
+  CIDER_GUIDE_CROSSING,
+  CIDER_DECOY_CROSSING,
   enclosedPipeRooms,
   parseStage,
   isSlope,
@@ -161,6 +165,14 @@ const SPRING = -12.2
 /** Low Tide drains its basin in two seconds at 60 Hz. */
 const LOW_TIDE_TICKS = 120
 const RUN = 2.85
+/** A pumpbug's patrol pace. */
+const PUMPBUG_WALK = 0.6
+/** 1-1 downhill rushers: per-tick gain on a ramp, top speed and flat drag. */
+const RUSH_ACCEL = 0.07
+const RUSH_MAX = 3.4
+const RUSH_DRAG = 0.025
+/** Ticks between successive rushers leaving the crest. */
+const RUSH_STAGGER = 34
 /** Campaign top speed while B is held with a direction. */
 const RUN_FAST = 4.2
 /** Crawling speed while ducked in the campaign. */
@@ -325,6 +337,7 @@ type Platform = {
     | 'pier'
     | 'drift'
     | 'spout'
+    | 'planter'
   x: number
   y: number
   w: number
@@ -375,6 +388,11 @@ type Foe = Body & {
    * open tap. `homeX`/`homeY` hold its drift anchor; `y` adds the bob.
    */
   teacup?: { dx: number; dy: number; phase: number }
+  /**
+   * A downhill rusher (StageDef.slopeRush): waits `delay` ticks after she
+   * reaches the hill, then walks at `speed`, which builds on a ramp.
+   */
+  rush?: { delay: number; speed: number }
 }
 
 type BossKind =
@@ -961,6 +979,14 @@ export class PlumberRun implements ArcadeGameInstance {
   private wildwaterSpent = false
   private wildwater: StageDef['wildwater']
   private gearPress: StageDef['gearPress']
+  private slopeRush: StageDef['slopeRush']
+  /** The rusted valve only a kicked rivet roller turns (null if none). */
+  rustValve: {
+    x: number
+    y: number
+    open: boolean
+    ledges: { row: number; from: number; to: number }[]
+  } | null = null
   private stormPanel: StageDef['stormPanel']
   private hushCellar: StageDef['hushCellar']
   stormPanelOpen = false
@@ -975,6 +1001,8 @@ export class PlumberRun implements ArcadeGameInstance {
   private ceilingLoopComplete = false
   /** The Hush House room she is in and the flip lines crossed this visit. */
   private hushRoom = -1
+  private fermentDoors = false
+  private ciderEnteredAt = 0
   private hushCrossed = new Set<number>()
   private hushLastX = 0
   private liftReverseAt: number | null = null
@@ -1738,6 +1766,8 @@ export class PlumberRun implements ArcadeGameInstance {
     this.cottageOutcome = null
     this.pipeRooms = enclosedPipeRooms(stage)
     this.mazeRooms = def.mazeRooms
+    this.fermentDoors = def.fermentDoors === true
+    this.ciderEnteredAt = this.tick
     this.fireflies = def.fireflies ?? []
     this.hushRoom = -1
     this.hushCrossed.clear()
@@ -1800,6 +1830,21 @@ export class PlumberRun implements ArcadeGameInstance {
       }
     }
     this.platforms = []
+    for (const planter of def.planters ?? []) {
+      const x = planter.col * TILE
+      const y = planter.row * TILE
+      this.platforms.push({
+        kind: 'planter',
+        x,
+        y,
+        w: TILE * 4,
+        baseX: x,
+        baseY: y,
+        sign: planter.direction,
+        dx: 0,
+        dy: 0,
+      })
+    }
     // The autopilot and attract demo ride the piers as fixed decks.
     const piers = def.sinkingPiers
     this.piersSink = !!piers && !this.autopilot
@@ -1940,6 +1985,16 @@ export class PlumberRun implements ArcadeGameInstance {
     this.boltsOpened = 0
     this.gear = null
     this.gearPress = def.gearPress
+    this.slopeRush = def.slopeRush
+    let rushers = 0
+    this.rustValve = def.rustValve
+      ? {
+          x: def.rustValve.col * TILE + TILE / 2,
+          y: (def.rustValve.row + 1) * TILE,
+          open: false,
+          ledges: def.rustValve.ledges,
+        }
+      : null
     this.stormPanel = def.stormPanel
     this.stormPanelOpen = !this.stormPanel
     this.hushCellar = def.hushCellar
@@ -2032,7 +2087,12 @@ export class PlumberRun implements ArcadeGameInstance {
         case 'puddle-mimic':
         case 'siphon-sprite':
         case 'chimney-spirit':
-        case 'tea-kettle-knight':
+        case 'tea-kettle-knight': {
+          const rusher =
+            spawn.kind === 'pumpbug' &&
+            !!this.slopeRush &&
+            spawn.col >= this.slopeRush.from &&
+            spawn.col <= this.slopeRush.to
           this.foes.push({
             kind: spawn.kind,
             giant: spawn.giant === true,
@@ -2045,8 +2105,13 @@ export class PlumberRun implements ArcadeGameInstance {
             vx: 0,
             vy: 0,
             dir: -1,
+            rush: rusher
+              ? { delay: rushers++ * RUSH_STAGGER, speed: PUMPBUG_WALK }
+              : undefined,
             state:
-              spawn.kind === 'rivet-roller' || spawn.kind === 'puddle-mimic'
+              rusher ||
+              spawn.kind === 'rivet-roller' ||
+              spawn.kind === 'puddle-mimic'
                 ? 'idle'
                 : 'walk',
             timer:
@@ -2061,6 +2126,7 @@ export class PlumberRun implements ArcadeGameInstance {
             pad: null,
           })
           break
+        }
         case 'raft': {
           const x = spawn.col * TILE - TILE
           const y = spawn.row * TILE + 4
@@ -2601,7 +2667,6 @@ export class PlumberRun implements ArcadeGameInstance {
       return false
     log.state = 'carried'
     this.carrying = true
-    this.score += 20
     this.sound.play('pickup')
     return true
   }
@@ -2869,7 +2934,9 @@ export class PlumberRun implements ArcadeGameInstance {
   }
 
   private get gurgleSurface(): number | null {
-    if (!this.mounted) return null
+    // A floating deck supports Gurgle even when its wake touches his feet.
+    // Do not switch to swimming until he actually leaves the deck.
+    if (!this.mounted || this.riding) return null
     const col = Math.floor(this.hero.x / TILE)
     const feet = this.hero.y + TALL
     let row = Math.floor((feet + 2) / TILE)
@@ -4011,7 +4078,17 @@ export class PlumberRun implements ArcadeGameInstance {
   /** Which way the drips in a Hush House room rise right now. */
   hushDripNow(index: number): 'left' | 'right' {
     const room = this.mazeRooms![index]!
+    if (this.fermentDoors) return this.ciderCue(index).forward
     return hushDrip(room, index === this.hushRoom ? this.hushCrossed.size : 0)
+  }
+
+  ciderCue(index: number) {
+    return ciderDoorCue(
+      this.mazeRooms![index]!,
+      index === this.hushRoom
+        ? Math.max(0, this.tick - this.ciderEnteredAt)
+        : 0,
+    )
   }
 
   /** Reverse a room's drips the first time she crosses each of its flip lines. */
@@ -4021,6 +4098,7 @@ export class PlumberRun implements ArcadeGameInstance {
     const index = this.hushRoomAt(x)
     if (index !== this.hushRoom) {
       this.hushRoom = index
+      this.ciderEnteredAt = this.tick
       this.hushCrossed.clear()
       this.hushLastX = x
       return
@@ -4051,12 +4129,18 @@ export class PlumberRun implements ArcadeGameInstance {
     for (const side of ['left', 'right'] as const) {
       const x = (room.col + HUSH_DOOR_OFFSETS[side]) * TILE + TILE / 2
       if (Math.abs(this.hero.x - x) > 10) continue
-      const destination = hushDestination(
+      let destination = hushDestination(
         rooms,
         index,
         side,
         this.hushDripNow(index),
       )
+      if (
+        this.fermentDoors &&
+        side !== this.hushDripNow(index) &&
+        this.ciderCue(index).decoyScrambled
+      )
+        destination = Math.max(0, index - 2)
       if (destination === 'normal' && !ceiling) {
         this.stageClear()
         return true
@@ -4069,6 +4153,7 @@ export class PlumberRun implements ArcadeGameInstance {
         : HUSH_FLOOR_ROW * TILE - TALL
       this.hero.vx = this.hero.vy = 0
       this.hushRoom = rooms.indexOf(target)
+      this.ciderEnteredAt = this.tick
       this.hushCrossed.clear()
       this.hushLastX = this.hero.x
       this.jumpBuffer = 0
@@ -4770,6 +4855,26 @@ export class PlumberRun implements ArcadeGameInstance {
     playPlumberCue(this.sound, 'gear')
   }
 
+  /**
+   * A kicked rivet roller slamming the rusted valve turns it: the gutter
+   * ledges unfold, and the roller is spent against the valve.
+   */
+  private strikeRustValve(roller: Foe) {
+    const valve = this.rustValve
+    if (!valve || valve.open) return
+    if (Math.abs(roller.x - valve.x) > 18 || Math.abs(roller.y - valve.y) > 12)
+      return
+    valve.open = true
+    for (const ledge of valve.ledges)
+      for (let col = ledge.from; col <= ledge.to; col++)
+        if (!this.solidAt(col, ledge.row))
+          this.setSolid(col, ledge.row, SOLID_LEDGE)
+    roller.fade = 20
+    this.score += 500
+    this.sound.play('extra')
+    playPlumberCue(this.sound, 'portal')
+  }
+
   get gearPressOpen(): boolean {
     const press = this.gearPress
     return !press || this.tick % press.period >= press.period - press.open
@@ -5205,6 +5310,40 @@ export class PlumberRun implements ArcadeGameInstance {
     foe.y = foe.homeY + Math.sin(foe.timer / 20 + cup.phase) * TEACUP_BOB
   }
 
+  /** Downhill direction of the ramp under a foe's feet, or 0 off a ramp. */
+  private rampDownhill(foe: Foe): number {
+    const col = Math.floor(foe.x / TILE)
+    for (const row of [
+      Math.floor((foe.y - 1) / TILE),
+      Math.floor((foe.y + 1) / TILE),
+    ]) {
+      const tile = this.solidAt(col, row)
+      if (tile === SOLID_SLOPE_UP) return -1
+      if (tile === SOLID_SLOPE_DOWN) return 1
+    }
+    return 0
+  }
+
+  /**
+   * 1-1's downhill finish: a crest pumpbug waits until she reaches the hill,
+   * then charges. On a ramp it turns downhill and gains speed up to RUSH_MAX;
+   * on the flat it bleeds speed back to a normal patrol.
+   */
+  private moveRusher(foe: Foe, rush: NonNullable<Foe['rush']>) {
+    if (foe.state === 'idle') {
+      if (this.hero.x >= this.slopeRush!.wake * TILE && rush.delay-- <= 0)
+        foe.state = 'walk'
+      this.walkFoe(foe, 0, false)
+      return
+    }
+    const downhill = foe.vy === 0 ? this.rampDownhill(foe) : 0
+    if (downhill) {
+      foe.dir = downhill
+      rush.speed = Math.min(RUSH_MAX, rush.speed + RUSH_ACCEL)
+    } else rush.speed = Math.max(PUMPBUG_WALK, rush.speed - RUSH_DRAG)
+    this.walkFoe(foe, rush.speed, rush.speed <= PUMPBUG_WALK)
+  }
+
   private moveFoe(foe: Foe) {
     const hero = this.hero
     if (foe.teacup) {
@@ -5240,6 +5379,10 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     switch (foe.kind) {
       case 'pumpbug': {
+        if (foe.rush) {
+          this.moveRusher(foe, foe.rush)
+          return
+        }
         const tilt = this.wildwaterActive && this.wildwater?.tilt
         const downhill =
           tilt &&
@@ -5250,7 +5393,7 @@ export class PlumberRun implements ArcadeGameInstance {
         } else if (foe === this.tiltRoller && foe.x < TILE * 2) {
           foe.state = 'gone'
         } else {
-          this.walkFoe(foe, 0.6, true)
+          this.walkFoe(foe, PUMPBUG_WALK, true)
         }
         return
       }
@@ -5472,6 +5615,8 @@ export class PlumberRun implements ArcadeGameInstance {
         foe.state = 'gone'
         continue
       }
+      if (foe.state === 'kicked' && foe.kind === 'rivet-roller')
+        this.strikeRustValve(foe)
       if (foe.state === 'kicked')
         for (const other of this.foes)
           if (
@@ -6563,6 +6708,15 @@ export class PlumberRun implements ArcadeGameInstance {
   }
 
   platformAt(p: Platform, t: number): { x: number; y: number } {
+    if (p.kind === 'planter') {
+      if (this.wildwaterActive && this.wildwater?.greenhouseSpin)
+        return { x: p.baseX, y: p.baseY }
+      const angle = p.sign * Math.sin((t * Math.PI * 2) / 180) * 0.55
+      return {
+        x: p.baseX + Math.sin(angle) * 48,
+        y: p.baseY + (Math.cos(angle) - 1) * 48,
+      }
+    }
     if (p.kind === 'assembly')
       return {
         x: p.baseX + p.sign * 8 * Math.sin((t * Math.PI * 2) / 100),
@@ -8293,16 +8447,19 @@ export class PlumberRun implements ArcadeGameInstance {
     for (const [index, room] of (this.mazeRooms ?? []).entries()) {
       const center = (room.col + HUSH_ROOM_WIDTH / 2) * TILE
       this.text(g, room.name.toUpperCase(), center, 9 * TILE, 13)
-      this.text(
-        g,
-        this.hushDripNow(index) === 'left'
-          ? '← RISING DRIPS'
-          : 'RISING DRIPS →',
-        center,
-        11 * TILE,
-        12,
-        '#b6f1ff',
-      )
+      if (this.fermentDoors) {
+        this.renderCiderHaunts(g, index)
+      } else
+        this.text(
+          g,
+          this.hushDripNow(index) === 'left'
+            ? '← RISING DRIPS'
+            : 'RISING DRIPS →',
+          center,
+          11 * TILE,
+          12,
+          '#b6f1ff',
+        )
       for (const flip of room.flips ?? []) {
         const crossed = index === this.hushRoom && this.hushCrossed.has(flip)
         const x = (room.col + flip) * TILE
@@ -8327,8 +8484,37 @@ export class PlumberRun implements ArcadeGameInstance {
         drawSprite(g, PLUMBER_ART.prop('goal-valve'), x, y, 48)
         if (ceiling) g.restore()
         this.text(g, '↓ DOOR', x, y + (ceiling ? 58 : -52), 11)
+        if (this.fermentDoors && side === this.hushDripNow(index)) {
+          g.fillStyle = '#f8c76f'
+          g.fillRect(x - 12, y - 58, 24, 3)
+        }
       }
     }
+  }
+
+  private renderCiderHaunts(g: CanvasRenderingContext2D, index: number) {
+    const room = this.mazeRooms![index]!
+    const cue = this.ciderCue(index)
+    const center = (room.col + 12.5) * TILE
+    const doorX = (side: 'left' | 'right') =>
+      (room.col + HUSH_DOOR_OFFSETS[side] + 0.5) * TILE
+    const other = cue.next === 'left' ? 'right' : 'left'
+    const progress = Math.min(1, cue.phase / CIDER_GUIDE_CROSSING)
+    const decoyProgress = Math.min(1, cue.phase / CIDER_DECOY_CROSSING)
+    const x = center + (doorX(cue.next) - center) * progress
+    const decoy = center + (doorX(other) - center) * decoyProgress
+    const y = 16 * TILE + Math.sin(this.tick / 12) * 2
+    drawTeacup(g, decoy, y - 25, other === 'left' ? -1 : 1, this.tick, 0.55)
+    drawTeacup(g, x, y, cue.next === 'left' ? -1 : 1, this.tick, 1)
+    // A missing chip in the golden rim distinguishes the real guide.
+    g.fillStyle = '#f8c76f'
+    g.fillRect(x - 8, y - 15, 16, 2)
+    g.fillStyle = '#3d3354'
+    g.fillRect(x + 3, y - 15, 4, 3)
+    this.text(g, 'CHIPPED CUP', x, y - 29, 9, '#f8c76f')
+    this.text(g, 'FOLLOW ITS LAST DOOR', center, 11 * TILE, 11, '#f8c76f')
+    if (index === 3)
+      this.text(g, '↓ ATTIC STILL', (room.col + 9.5) * TILE, 19 * TILE, 10)
   }
 
   /** Hide the surrounding course while a sealed chamber has the camera. */
@@ -8804,6 +8990,25 @@ export class PlumberRun implements ArcadeGameInstance {
     const t = this.tick
     for (const p of this.platforms) {
       if (p.kind === 'lantern' || p.kind === 'cargo') continue
+      if (p.kind === 'planter') {
+        const fixed = this.wildwaterActive && this.wildwater?.greenhouseSpin
+        const center = p.x + p.w / 2
+        g.strokeStyle = '#e0c483'
+        g.lineWidth = 2
+        g.beginPath()
+        g.moveTo(p.baseX + p.w / 2, p.baseY - 48)
+        g.lineTo(center, p.y)
+        g.stroke()
+        g.fillStyle = fixed ? '#e8bd63' : '#aa684a'
+        g.fillRect(p.x, p.y, p.w, 8)
+        g.fillStyle = '#75ab53'
+        for (let col = 6; col < p.w; col += 12) {
+          g.beginPath()
+          g.ellipse(p.x + col, p.y - 4, 7, 5, -0.5, 0, Math.PI * 2)
+          g.fill()
+        }
+        continue
+      }
       if (p.kind === 'assembly') {
         for (let k = 0; k < 2; k++)
           drawSprite(
@@ -9031,6 +9236,38 @@ export class PlumberRun implements ArcadeGameInstance {
         g.font = 'bold 9px system-ui'
         g.textAlign = 'center'
         g.fillText(valve.open ? 'ON' : 'AIR', 0, -30)
+      }
+      g.restore()
+    }
+    if (this.rustValve) {
+      // The rusted valve: the same switch art, dulled until a roller turns it.
+      const valve = this.rustValve
+      g.save()
+      g.translate(valve.x, valve.y)
+      if (
+        !drawSprite(
+          g,
+          '/images/arcade/save-the-plumber/props/valve-switch.webp',
+          0,
+          0,
+          24,
+        )
+      ) {
+        g.fillStyle = valve.open ? '#2f9a7f' : '#8a4b2a'
+        g.fillRect(-3, -14, 6, 14)
+        g.rotate(valve.open ? 0.8 : 0)
+        g.strokeStyle = valve.open ? '#8ad66b' : '#b5653a'
+        g.lineWidth = 3
+        g.beginPath()
+        g.arc(0, -16, 7, 0, Math.PI * 2)
+        g.stroke()
+      }
+      if (!valve.open) {
+        g.fillStyle = 'rgba(150, 78, 38, 0.5)'
+        g.beginPath()
+        g.arc(0, -14, 10, 0, Math.PI * 2)
+        g.fill()
+        this.text(g, 'RUSTED', 0, -30, 9, '#e8a46f')
       }
       g.restore()
     }
@@ -9847,7 +10084,10 @@ export class PlumberRun implements ArcadeGameInstance {
       }
       return
     }
-    if (this.stage.code === '3-f' && boss.state === 'tell') {
+    if (
+      (this.stage.code === '3-f' || this.stage.code === '3-4') &&
+      boss.state === 'tell'
+    ) {
       g.fillStyle = '#f4bb61'
       for (let i = 0; i < 5; i++) {
         const x = boss.x - 22 + i * 11

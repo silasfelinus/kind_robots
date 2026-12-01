@@ -29,6 +29,8 @@ export const GRUMP_KINDS = [
   'pillbug',
   'cricket',
   'mimic',
+  'snail',
+  'firefly',
 ] as const
 export type GrumpKind = (typeof GRUMP_KINDS)[number]
 
@@ -43,7 +45,19 @@ export const TOOL_KINDS = [
 export type ToolKind = (typeof TOOL_KINDS)[number]
 
 /** Slice 1 runs today's rule; the Seasons add Plant the Seeds, Keepsakes and the rest. */
-export type GardenObjective = 'puff-them-all'
+export type GardenObjective =
+  'puff-them-all' | 'plant-seeds' | 'keepsakes' | 'worm-escort'
+export type GardenSeason = 'spring' | 'summer' | 'endless'
+export type TerrainPatch = {
+  x: number
+  y: number
+  width: number
+  height: number
+}
+
+export function inPatch(p: TerrainPatch, x: number, y: number): boolean {
+  return x >= p.x && x < p.x + p.width && y >= p.y && y < p.y + p.height
+}
 
 export type Burrow = { at: Cell; kind: GrumpKind; across: boolean }
 
@@ -58,6 +72,11 @@ export type GardenPlan = {
   slumps: Cell[][]
   burrows: Burrow[]
   objective: GardenObjective
+  season: GardenSeason
+  targets: Cell[]
+  clay: TerrainPatch[]
+  dark: TerrainPatch[]
+  lanterns: Cell[]
   /** Seconds a tidy dig takes. */
   par: number
   /** Ticks before the last grump left runs for the surface. */
@@ -72,6 +91,12 @@ export type GardenLayout = {
   carried?: readonly { x: number; y: number; item: 'turnip' | 'stone' }[]
   par: number
   escapeAfter?: number
+  objective?: GardenObjective
+  season?: GardenSeason
+  targets?: readonly Cell[]
+  clay?: readonly TerrainPatch[]
+  dark?: readonly TerrainPatch[]
+  lanterns?: readonly Cell[]
 }
 
 export const ESCAPE_AFTER = 300
@@ -99,6 +124,8 @@ const GRUMP_LETTERS: Record<string, GrumpKind> = {
   p: 'pillbug',
   c: 'cricket',
   m: 'mimic',
+  n: 'snail',
+  f: 'firefly',
 }
 
 export const cellKey = (x: number, y: number) => y * COLS + x
@@ -116,7 +143,12 @@ export function parseGarden(layout: GardenLayout): GardenPlan {
     turnips: [],
     slumps: [],
     burrows: [],
-    objective: 'puff-them-all',
+    objective: layout.objective ?? 'puff-them-all',
+    season: layout.season ?? 'spring',
+    targets: (layout.targets ?? []).map((c) => ({ ...c })),
+    clay: (layout.clay ?? []).map((p) => ({ ...p })),
+    dark: (layout.dark ?? []).map((p) => ({ ...p })),
+    lanterns: (layout.lanterns ?? []).map((c) => ({ ...c })),
     par: layout.par,
     escapeAfter: layout.escapeAfter ?? ESCAPE_AFTER,
   }
@@ -168,6 +200,33 @@ export function parseGarden(layout: GardenLayout): GardenPlan {
     const at = { x: item.x, y: item.y }
     if (item.item === 'turnip') plan.turnips.push(at)
     else plan.stones.push(at)
+  }
+  for (const c of [...plan.targets, ...plan.lanterns]) {
+    if (c.x < 0 || c.x >= COLS || c.y < 1 || c.y >= ROWS)
+      throw new Error(`${layout.id}: target outside the field`)
+    if (
+      plan.stones.some((s) => s.x === c.x && s.y === c.y) ||
+      plan.turnips.some((t) => t.x === c.x && t.y === c.y) ||
+      plan.cracked.some(({ at }) => at.x === c.x && at.y === c.y)
+    )
+      throw new Error(`${layout.id}: blocked target`)
+  }
+  if (plan.objective === 'plant-seeds' && !plan.targets.length)
+    throw new Error(`${layout.id}: planting needs seed beds`)
+  if (plan.objective === 'worm-escort' && plan.targets.length !== 1)
+    throw new Error(`${layout.id}: one worm required`)
+  if (plan.objective === 'keepsakes' && plan.targets.length !== 5)
+    throw new Error(`${layout.id}: five keepsakes required`)
+  for (const p of [...plan.clay, ...plan.dark]) {
+    if (
+      p.x < 0 ||
+      p.y < 1 ||
+      p.width < 1 ||
+      p.height < 1 ||
+      p.x + p.width > COLS ||
+      p.y + p.height > ROWS
+    )
+      throw new Error(`${layout.id}: terrain outside the field`)
   }
   return plan
 }
@@ -223,6 +282,12 @@ export const GARDEN_LAYOUTS: readonly GardenLayout[] = [
     id: 'pill-bug-patch',
     name: 'PILL BUG PATCH',
     par: 90,
+    objective: 'plant-seeds',
+    targets: [
+      { x: 4, y: 10 },
+      { x: 12, y: 8 },
+      { x: 7, y: 11 },
+    ],
     tools: ['wide', 'drill'],
     rows: [
       '.......#........',
@@ -259,6 +324,225 @@ export const GARDEN_LAYOUTS: readonly GardenLayout[] = [
       '...S............',
       '.#c#......#b#...',
       '......#g#.......',
+    ],
+  },
+  {
+    id: 'root-ribbons',
+    name: 'ROOT RIBBONS',
+    par: 110,
+    tools: ['long'],
+    rows: [
+      '.......#........',
+      '.......#....#g#.',
+      '.....T.#.#p#....',
+      '..11...#........',
+      '..11C..#.....T..',
+      '.......@........',
+      '................',
+      '..#g#......22...',
+      '...........22...',
+      '.T.......S......',
+      '...........#b#..',
+      '....#c#.........',
+      '................',
+    ],
+  },
+  {
+    id: 'thimble-gate',
+    name: 'THIMBLE GATE',
+    par: 125,
+    tools: ['quick', 'wide'],
+    rows: [
+      '........#.......',
+      '......T.##g#....',
+      '..111...#...C...',
+      '..111...#.....T.',
+      '........#..#m#..',
+      '........@.......',
+      '.#p#.......22...',
+      '...........22...',
+      '.....S..........',
+      '..T...C....#b#..',
+      '..........S.....',
+      '...#c#..........',
+      '................',
+    ],
+  },
+  {
+    id: 'clay-crossing',
+    name: 'CLAY CROSSING',
+    par: 110,
+    season: 'summer',
+    clay: [{ x: 0, y: 2, width: 8, height: 11 }],
+    tools: ['drill'],
+    rows: [
+      '........#.......',
+      '........#.......',
+      '...T....#..#c#T.',
+      '......C.#.......',
+      '........@.......',
+      '..#n#......11...',
+      '...........11...',
+      '......S.........',
+      '................',
+      '.S........T#p#..',
+      '....#b#.........',
+      '................',
+      '................',
+    ],
+  },
+  {
+    id: 'lantern-lane',
+    name: 'LANTERN LANE',
+    par: 125,
+    season: 'summer',
+    clay: [{ x: 0, y: 2, width: 6, height: 8 }],
+    dark: [{ x: 0, y: 6, width: 16, height: 8 }],
+    lanterns: [
+      { x: 7, y: 6 },
+      { x: 9, y: 9 },
+      { x: 13, y: 12 },
+    ],
+    tools: ['headlamp'],
+    rows: [
+      '.......#........',
+      '.......#..#c#...',
+      '..T....#........',
+      '.......#...11...',
+      '.....C.#...11...',
+      '.......@........',
+      '..#n#.........T.',
+      '...........#f#..',
+      '...S.....#......',
+      '................',
+      '.....T......#m#.',
+      '...#p.....S..#..',
+      '................',
+    ],
+  },
+  {
+    id: 'keepsake-cavern',
+    name: 'KEEPSAKE CAVERN',
+    par: 150,
+    season: 'summer',
+    clay: [{ x: 5, y: 2, width: 3, height: 7 }],
+    dark: [{ x: 0, y: 4, width: 16, height: 10 }],
+    lanterns: [
+      { x: 9, y: 6 },
+      { x: 4, y: 8 },
+      { x: 14, y: 10 },
+    ],
+    objective: 'keepsakes',
+    targets: [
+      { x: 2, y: 7 },
+      { x: 11, y: 10 },
+      { x: 1, y: 3 },
+      { x: 6, y: 12 },
+      { x: 14, y: 13 },
+    ],
+    tools: ['headlamp', 'long'],
+    rows: [
+      '........#.......',
+      '...#p#T.#.......',
+      '........#.#f#.T.',
+      '..11....#.......',
+      '..11..C.#....C..',
+      '........@#......',
+      '...........22...',
+      '....#......22...',
+      '..#n#...........',
+      '......T.......#.',
+      '.S.........#b#..',
+      '....#m#...S.....',
+      '................',
+    ],
+  },
+  {
+    id: 'worm-tunnel',
+    name: 'WORM TUNNEL',
+    par: 140,
+    objective: 'worm-escort',
+    targets: [{ x: 14, y: 12 }],
+    season: 'summer',
+    clay: [{ x: 0, y: 2, width: 6, height: 8 }],
+    dark: [{ x: 0, y: 8, width: 16, height: 6 }],
+    lanterns: [
+      { x: 8, y: 8 },
+      { x: 13, y: 10 },
+    ],
+    tools: ['sprinkler'],
+    rows: [
+      '.......#........',
+      '..T....#..#g#T..',
+      '.......#........',
+      '.....C.#..111...',
+      '.......@..111...',
+      '..#n#...........',
+      '................',
+      '........#...#f#.',
+      '.....S..........',
+      '.............#..',
+      '..T.....#m#.....',
+      '...#c#......S...',
+      '................',
+    ],
+  },
+  {
+    id: 'ember-chambers',
+    name: 'EMBER CHAMBERS',
+    par: 145,
+    season: 'summer',
+    clay: [{ x: 5, y: 2, width: 3, height: 8 }],
+    dark: [{ x: 0, y: 5, width: 16, height: 9 }],
+    lanterns: [
+      { x: 9, y: 7 },
+      { x: 4, y: 10 },
+      { x: 14, y: 12 },
+    ],
+    tools: ['quick', 'headlamp'],
+    rows: [
+      '........#.......',
+      '...#n#..#.......',
+      '......T.#....T..',
+      '..11....#.......',
+      '..11.C..#.......',
+      '........#.S#f#..',
+      '........@#......',
+      '..#b#.......22..',
+      '.S..........22..',
+      '....#.....C.....',
+      '...T............',
+      '....#c#...#m#.#.',
+      '................',
+    ],
+  },
+  {
+    id: 'kettle-gate',
+    name: 'KETTLE GATE',
+    par: 160,
+    season: 'summer',
+    clay: [{ x: 5, y: 3, width: 3, height: 7 }],
+    dark: [{ x: 0, y: 6, width: 16, height: 8 }],
+    lanterns: [
+      { x: 8, y: 6 },
+      { x: 5, y: 9 },
+      { x: 14, y: 11 },
+    ],
+    tools: ['drill', 'wide'],
+    rows: [
+      '.......#........',
+      '.....T.#.#b#....',
+      '.#n#...#.....T..',
+      '.......#..S.....',
+      '..11.C.#...#m#..',
+      '..11...@#.......',
+      '................',
+      '...........22...',
+      '..#f##...C.22...',
+      '....S...........',
+      '......T....#b##.',
+      '...#c#..........',
+      '................',
     ],
   },
 ]
@@ -393,6 +677,11 @@ export function generateGarden(level: number, rng: () => number): GardenPlan {
     slumps,
     burrows,
     objective: 'puff-them-all',
+    season: 'endless',
+    targets: [],
+    clay: [],
+    dark: [],
+    lanterns: [],
     par: 60 + Math.min(60, level * 4),
     escapeAfter: ESCAPE_AFTER,
   }

@@ -216,7 +216,7 @@ export const UNDERTOW_EVOLUTIONS: Record<string, CardEvolution> = {
   // left behind dies to an ordinary strike.
   's3-undertow-interrogation-eel': {
     levelOneText: 'A snaring eel that keeps the rival line off balance.',
-    stats: { 3: { attack: -2, hp: -12 } },
+    stats: { 3: { attack: -3, hp: -15 } },
     2: stage('Live Wire', [on('hit', damage(1, 'adjacentFoes'))]),
     3: stage('Shock Net', [on('enter', damage(2, 'allFoes', true))]),
   },
@@ -228,7 +228,10 @@ export const UNDERTOW_EVOLUTIONS: Record<string, CardEvolution> = {
   's3-undertow-quiet-listener': {
     levelOneText: 'A tough REGEN listener that waits out early raids.',
     2: stage('Soundproofed', [on('turnStart', guard(1, 'self'))]),
-    3: stage('The Long Game', [on('turnStart', sharpen(1, 'self'))]),
+    3: stage('The Long Game', [
+      on('enter', stun('strongestFoe')),
+      on('turnStart', sharpen(1, 'self')),
+    ]),
   },
   // Arc: an operative who brings the rain -> a cloudburst of needles on
   // arrival -> the monsoon pins down everyone beside the target.

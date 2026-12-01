@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict'
 import { clashDeck, CLASH_DECK_SIZE } from '../slimeCity/clash'
 import { CARDS, TEAMS, cardById } from '../slimeCity/prototypes'
+import { MYTHIC_CARDS } from '../slimeCity/mythicCards'
 
 const rows = TEAMS.map((team) => {
   const ids = clashDeck(team.id)
@@ -65,6 +66,10 @@ for (const [crew, gear] of [
 ] as const)
   assert.ok(!clashDeck(crew).includes(gear), crew + ' folded ' + gear)
 assert.equal(TEAMS.length, 6, 'six playable crews')
-assert.equal(CARDS.length, 300, 'preserve the 300-card catalog')
+assert.equal(
+  CARDS.length,
+  300 + MYTHIC_CARDS.length,
+  'preserve the 300-card catalog plus the t-080 mythic wave',
+)
 console.table(rows)
 console.log('Starter audit: fighters first, gear folded into fighters.')

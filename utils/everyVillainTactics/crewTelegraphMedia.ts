@@ -2,6 +2,8 @@
  * Source: Conductor ONE-HIT-CREW-TELEGRAPHS-2026-11-20.yaml.
  * Matching dimensions are a technical check, not artistic approval.
  */
+import { ACCIDENT_CREW_MEDIA_DIMENSIONS } from './accidentCrewArt'
+
 export const CREW_TELEGRAPH_MEDIA_DIMENSIONS: Readonly<
   Record<number, readonly [number, number]>
 > = {
@@ -24,6 +26,8 @@ export function matchesCrewTelegraphDimensions(
   width: number,
   height: number,
 ): boolean {
-  const expected = CREW_TELEGRAPH_MEDIA_DIMENSIONS[imageId]
+  const expected =
+    CREW_TELEGRAPH_MEDIA_DIMENSIONS[imageId] ??
+    ACCIDENT_CREW_MEDIA_DIMENSIONS[imageId]
   return !expected || (width === expected[0] && height === expected[1])
 }

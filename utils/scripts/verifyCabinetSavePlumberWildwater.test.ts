@@ -740,3 +740,50 @@ assert.deepEqual(
   ['3-3'],
 )
 console.log('Save the Plumber Firefly Canopies Lights On: OK')
+
+const conservatory = CAMPAIGN.find((course) => course.code === '3-4')!
+const spin = conservatory.wildwater!
+assert.equal(spin.name, 'Greenhouse Spin')
+assert.ok(WILDWATER_COURSE_CODES.includes('3-4'))
+const greenhouseRun = new PlumberRun(options, { customLevel: conservatory })
+frame(greenhouseRun)
+const planters = greenhouseRun.platforms.filter(
+  (platform) => platform.kind === 'planter',
+)
+assert.equal(planters.length, 2)
+assert.notDeepEqual(
+  greenhouseRun.platformAt(planters[0]!, 0),
+  greenhouseRun.platformAt(planters[0]!, 45),
+  'planters swing on their chains before the tap',
+)
+walkTo(greenhouseRun, 8)
+frame(greenhouseRun, [], ['down'])
+assert.ok(greenhouseRun.activePipeRoom)
+walkTo(greenhouseRun, spin.tap.col)
+frame(greenhouseRun, [], ['x'])
+assert.ok(greenhouseRun.wildwaterActive)
+for (const planter of planters) {
+  assert.deepEqual(greenhouseRun.platformAt(planter, 0), {
+    x: planter.baseX,
+    y: planter.baseY,
+  })
+  assert.deepEqual(
+    greenhouseRun.platformAt(planter, 45),
+    greenhouseRun.platformAt(planter, 0),
+    'the tap aligns the moving planters as stairs',
+  )
+}
+jumpTo(greenhouseRun, 29, 8)
+jumpTo(greenhouseRun, 35, 5)
+// Walk to the planter's far end before the short jump under the low roof.
+walkTo(greenhouseRun, 37)
+jumpTo(greenhouseRun, 39, 4)
+walkTo(greenhouseRun, spin.pearl.col)
+assert.ok(greenhouseRun.pearls.has('3-4'))
+assert.equal(greenhouseRun.wildwaterActive, false)
+assert.notDeepEqual(
+  greenhouseRun.platformAt(planters[0]!, 0),
+  greenhouseRun.platformAt(planters[0]!, 45),
+)
+assert.equal(greenhouseRun.deaths, 0)
+console.log('Save the Plumber Greenhouse Spin planters: OK')

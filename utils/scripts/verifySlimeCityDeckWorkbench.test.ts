@@ -13,11 +13,14 @@ import {
 import { RESERVE_CARDS } from '../slimeCity/reserveCards'
 import { newSlimeCityStory, validSlimeCityStory } from '../slimeCity/storySave'
 import { RARE_COUNT, buyPack, newProgression } from '../slimeCity/progression'
+import { MYTHIC_ANSWER_RARE_IDS, MYTHIC_CARDS } from '../slimeCity/mythicCards'
 
 assert.equal(TEAMS.length, 6)
 assert.equal(RESERVE_CARDS.length, 12)
-assert.equal(CARDS.length, 300)
-assert.equal(RARE_COUNT * 3, CARDS.length)
+// The 300-card core keeps one rare per three cards; the t-080 mythic wave
+// adds 14 mythics and 6 rare answers on top of it.
+assert.equal(CARDS.length, 300 + MYTHIC_CARDS.length)
+assert.equal((RARE_COUNT - MYTHIC_ANSWER_RARE_IDS.size) * 3, 300)
 assert.equal(new Set(CARDS.map((card) => card.id)).size, CARDS.length)
 assert.equal(new Set(CARDS.map((card) => card.name)).size, CARDS.length)
 assert.ok(CARDS.filter((card) => card.kind === 'creature').length >= 62)

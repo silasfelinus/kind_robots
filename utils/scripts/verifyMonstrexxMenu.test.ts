@@ -51,7 +51,9 @@ assert.doesNotMatch(front + scene + nav + kit, /MONSTREXX|Monstrexx/)
 assert.match(scene, /data-testid="monstrique-use-held"/)
 assert.match(scene, /data-testid="monstrique-graces"/)
 assert.match(nav, /requiredRole: ADMIN/)
-assert.match(nav, /requiredPermission: mature/)
+// Silas 2026-12-01: the admin keeps the link with mature off; the page and
+// its API still require mature (verifyMonstressPreviewAccess).
+assert.match(nav, /requiredPermission: adult/)
 assert.match(nav, /route: \/admin\/monstrique/)
 assert.doesNotMatch(nav, /route: \/play\//)
 

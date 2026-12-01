@@ -8,6 +8,7 @@ import {
   TILE,
 } from '../arcade/games/savePlumberLevels'
 import { HERO_TALL, PlumberRun } from '../arcade/games/savePlumberPreview'
+import { readPlumberFile } from '../arcade/games/savePlumberSave'
 import { emptyInput, type ArcadeButton } from '../arcade/types'
 
 // Glassboat Boneyard 2-3 (Gen-1 stage 2-2): the secret Golden Gear sits in a
@@ -75,8 +76,29 @@ function jump(steer: ArcadeButton[] = []) {
   return top
 }
 /** Stand on the shore beside the resting log, foes cleared. */
-function atShore() {
-  run = new PlumberRun(options, { customLevel: def })
+function atShore(mounted = false) {
+  if (mounted) {
+    const index = CAMPAIGN.findIndex((stage) => stage.code === def.code)
+    const resume = readPlumberFile({
+      v: 3,
+      active: 0,
+      slots: [
+        {
+          heroine: 3,
+          stage: index,
+          node: '2-3',
+          score: 0,
+          lives: 3,
+          tokens: 0,
+          gurgle: true,
+        },
+      ],
+    })
+    run = new PlumberRun({ ...options, resume })
+    run.loadStage(index)
+    run.mode = 'play'
+    assert.equal(run.gurgle?.state, 'mounted')
+  } else run = new PlumberRun(options, { customLevel: def })
   frame()
   run.foes.length = 0
   run.hero.x = 100 * TILE + TILE / 2
@@ -98,8 +120,10 @@ assert.equal(run.gear!.taken, false)
 atShore()
 assert.equal(log().state, 'rest')
 walkTo(spout.log.col)
+const pickupScore = run.score
 frame([], ['x'])
 assert.equal(log().state, 'carried', 'X lifts the driftwood log')
+assert.equal(run.score, pickupScore, 'a reusable log is not a score pickup')
 assert.equal(run.carrying, true)
 
 // Thrown short onto the shore it washes back to its resting place.
@@ -171,6 +195,35 @@ assert.equal(log().state, 'carried')
 run.carrying = false
 frame()
 assert.equal(log().state, 'rest', 'a dropped log washes ashore')
+
+// With Gurgle from the previous course, the same driftwood puzzle is
+// playable without dismounting or sacrificing the saved companion.
+atShore(true)
+walkTo(spout.log.col)
+frame([], ['x'])
+assert.equal(log().state, 'carried', 'Gurgle can carry the log')
+walkTo(101)
+face('right')
+frame([], ['x'])
+for (let i = 0; i < 60 && log().state !== 'spout'; i++) frame()
+assert.equal(log().state, 'spout', 'mounted throw reaches the spout')
+const mountedDeck = run.waterspout!.deck!
+walkTo(107)
+for (let i = 0; i < 90 && run.riding !== mountedDeck; i++)
+  frame(run.hero.x < mountedDeck.x + mountedDeck.w / 2 ? ['right'] : [])
+assert.equal(run.riding, mountedDeck, 'Gurgle boards the log')
+rest(2)
+for (let i = 0; i < 400 && run.waterspout!.phase !== 'hold'; i++) {
+  frame()
+  assert.equal(run.riding, mountedDeck, 'Gurgle stays on the rising deck')
+}
+assert.equal(run.waterspout!.phase, 'hold')
+for (let i = 0; i < 40; i++) frame(['a', 'right'], i === 0 ? ['a'] : [])
+walkTo(114)
+assert.equal(run.gear!.taken, true, 'Gurgle reaches the nest Gear')
+assert.equal(run.gurgle?.state, 'mounted')
+assert.equal(run.deaths, 0)
+assert.ok(run.save?.slots[0]?.gurgle, 'the companion remains in the save')
 
 // The autopilot route is unaffected: the spout and log never trip it.
 const pilot = new PlumberRun(

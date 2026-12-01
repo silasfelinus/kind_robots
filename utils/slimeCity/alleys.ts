@@ -22,6 +22,7 @@ import {
   type Side,
   type TeamId,
 } from './prototypes'
+import { MYTHIC_WAVE_IDS } from './mythicCards'
 
 export const ALLEY_LANES = 5
 export const ALLEY_BOSS_HP = 20
@@ -154,8 +155,12 @@ function spread<T>(items: T[], count: number): T[] {
 export function alleyDeck(team: TeamId): string[] {
   const crew = teamById(team)
   const founders = [...crew.creatures, ...crew.special]
+  // The mythic wave (t-080) is a pack unlock and never joins a default deck.
   const pool = CARDS.filter(
-    (card) => card.team === team && !founders.includes(card.id),
+    (card) =>
+      card.team === team &&
+      !founders.includes(card.id) &&
+      !MYTHIC_WAVE_IDS.has(card.id),
   ).sort((a, b) => a.cost - b.cost || a.id.localeCompare(b.id))
   const creatures = spread(
     pool.filter((card) => card.kind === 'creature'),

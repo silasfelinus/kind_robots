@@ -54,6 +54,7 @@ import {
   veggieForGarden,
 } from '../arcade/burrowBuddy/rules'
 import type { SlumpWorld } from '../arcade/burrowBuddy/rules'
+import { bossArena, type SeasonBoss } from '../arcade/burrowBuddy/bosses'
 import { LADDER_HAS_ART, VEGGIE_SPRITES } from '../arcade/burrowBuddy/art'
 import { ARCADE_GAMES } from '../arcade/games'
 import { emptyInput, type InputFrame } from '../arcade/types'
@@ -61,6 +62,7 @@ import { emptyInput, type InputFrame } from '../arcade/types'
 type Mover = { tx: number; ty: number; nx: number; ny: number; p: number }
 type Enemy = {
   kind: GrumpKind
+  facing: number
   m: Mover
   spawn: { tx: number; ty: number }
   ghost: boolean
@@ -92,6 +94,8 @@ type Game = {
   lives: number
   over: boolean
   levelTick: number
+  boss: SeasonBoss | null
+  bossDefeated: boolean
   dug: Uint8Array
   links: Set<number>
   plan: GardenPlan
@@ -105,6 +109,16 @@ type Game = {
   tools: Record<ToolKind, number>
   veggie: { ticks: number; prize: { name: string; points: number } } | null
   dropped: number
+  remainingTargets: Cell[]
+  carryingSeed: boolean
+  litLanterns: Set<number>
+  slime: Map<number, number>
+  worm: Cell | null
+  escorting: boolean
+  updateWorm(x: number, y: number): void
+  checkWormDanger(): void
+  grumpGoal(): { x: number; y: number }
+  objectiveComplete(): boolean
   lastSlump: { crushed: number; chain: number; bonus: number } | null
   update(input: InputFrame): void
   render(g: CanvasRenderingContext2D): void
@@ -195,12 +209,12 @@ const BUDDY = '..........@.....'
 
 // --- the garden format ----------------------------------------------------------------------------
 {
-  assert.equal(AUTHORED_GARDENS.length, 4, 'four authored opening gardens')
+  assert.equal(AUTHORED_GARDENS.length, 12, 'two authored seasons')
   for (const plan of AUTHORED_GARDENS) {
     const dug = new Set(plan.tunnels.map((c) => cellKey(c.x, c.y)))
     assert.ok(dug.has(cellKey(plan.start.x, plan.start.y)), `${plan.id}: start`)
     assert.ok(plan.par > 0 && plan.escapeAfter > 0)
-    assert.equal(plan.objective, 'puff-them-all')
+    assert.ok(plan.objective === 'puff-them-all' || plan.targets.length > 0)
     for (const b of plan.burrows)
       assert.ok(dug.has(cellKey(b.at.x, b.at.y)), `${plan.id}: burrows`)
     const blockCells = new Set(plan.slumps.flat().map((c) => cellKey(c.x, c.y)))
@@ -290,7 +304,11 @@ const BUDDY = '..........@.....'
   )
   assert.equal(gardenFor(1, mulberry32(1)).id, 'first-dig')
   assert.equal(gardenFor(4, mulberry32(1)).id, 'crickets-corner')
-  assert.equal(gardenFor(5, mulberry32(1)).id, 'garden-5')
+  assert.equal(gardenFor(5, mulberry32(1)).id, 'root-ribbons')
+  assert.equal(gardenFor(13, mulberry32(1)).id, 'garden-13')
+  assert.deepEqual(gardenFor(9, mulberry32(1)), gardenFor(9, mulberry32(2)))
+  assert.equal(gardenFor(3, mulberry32(1)).objective, 'plant-seeds')
+  assert.equal(gardenFor(9, mulberry32(1)).targets.length, 5)
 
   // The game lays every garden out from its plan, and the beetle comes in garden 2.
   const game = play(2)
@@ -305,8 +323,177 @@ const BUDDY = '..........@.....'
     'three stones, one set in a block, one cracked',
   )
   game.startLevel(7)
-  assert.equal(game.plan.id, 'garden-7')
+  assert.equal(game.plan.id, 'clay-crossing')
+  assert.equal(game.plan.season, 'summer')
+  assert.ok(game.plan.clay.length > 0)
   assert.ok(game.enemies.length >= 4)
+}
+
+// Objectives stay active even when the last grump has left the garden.
+{
+  const game = play(3)
+  game.startLevel(3)
+  game.enemies = []
+  for (const c of game.plan.targets) {
+    place(game, 7, 0)
+    game.update(frame())
+    assert.ok(game.carryingSeed)
+    place(game, c.x, c.y)
+    game.update(frame())
+    assert.equal(game.carryingSeed, false)
+  }
+  assert.ok(game.objectiveComplete())
+  idle(game, 145)
+  assert.equal(game.level, 4)
+}
+{
+  const game = play(3)
+  game.startLevel(9)
+  game.enemies = []
+  for (const c of game.plan.targets) {
+    place(game, c.x, c.y)
+    game.update(frame())
+  }
+  assert.ok(game.objectiveComplete())
+  game.render(stub)
+}
+{
+  const game = play(3)
+  game.startLevel(8)
+  const lantern = game.plan.lanterns[0]!
+  place(game, lantern.x, lantern.y - 1, 2)
+  game.update(frame({}, { a: true }))
+  assert.ok(game.litLanterns.has(cellKey(lantern.x, lantern.y)))
+  game.render(stub)
+}
+{
+  const timeToDig = (clay: boolean) => {
+    const game = garden([SKY, BUDDY, '..............g.'])
+    if (clay) game.plan.clay = [{ x: 4, y: 6, width: 1, height: 1 }]
+    place(game, 3, 6)
+    let ticks = 0
+    while (game.player.tx === 3 && ticks < 70) {
+      game.update(frame({ right: true }))
+      ticks++
+    }
+    return ticks
+  }
+  assert.ok(timeToDig(true) > timeToDig(false) * 1.7)
+}
+
+// Summer enemies and escort: a harmless firefly becomes a light, a snail
+// blocks a head-on puff, and a worm must follow Buddy all the way to the lawn.
+{
+  const game = garden([SKY, BUDDY, '................', '..#n##f#........'])
+  const snail = game.enemies[0]!
+  place(game, 2, 4, 1)
+  snail.facing = 3
+  game.update(frame({}, { a: true }))
+  assert.equal(snail.inflate, 0, 'snail shell deflects head-on puff')
+  snail.m = { tx: 3, ty: 4, nx: 3, ny: 4, p: 0 }
+  snail.facing = 1
+  game.update(frame({}, { a: true }))
+  assert.equal(snail.inflate, 1, 'puff from behind sticks')
+  game.render(stub)
+}
+{
+  const game = garden([SKY, BUDDY, '................', '..##f#..........'])
+  const firefly = game.enemies[0]!
+  place(game, 3, 4, 1)
+  const lives = game.lives
+  game.update(frame({}, { a: true }))
+  assert.ok(!game.enemies.includes(firefly))
+  assert.ok(game.litLanterns.has(cellKey(4, 4)))
+  assert.equal(game.lives, lives)
+  game.render(stub)
+}
+{
+  const game = play(3)
+  game.startLevel(10)
+  const start = game.plan.targets[0]!
+  assert.equal(game.plan.objective, 'worm-escort')
+  game.enemies = []
+  place(game, start.x, start.y)
+  game.update(frame())
+  assert.equal(game.escorting, true)
+  for (let y = start.y - 1; y >= 0; y--) {
+    place(game, start.x, y)
+    game.dug[cellKey(start.x, y)] = 1
+    game.dug[cellKey(start.x, y + 1)] = 1
+    game.update(frame())
+  }
+  assert.ok(game.objectiveComplete(), 'worm follows Buddy to the surface')
+  assert.equal(game.worm, null)
+}
+{
+  const game = play(3)
+  game.startLevel(10)
+  const start = game.plan.targets[0]!
+  place(game, start.x, start.y)
+  game.updateWorm(start.x, start.y)
+  assert.equal(game.escorting, true)
+  const enemy = game.enemies.find((e) => e.kind !== 'firefly')!
+  enemy.m = { tx: start.x, ty: start.y, nx: start.x, ny: start.y, p: 0 }
+  game.checkWormDanger()
+  assert.equal(game.escorting, false)
+  assert.deepEqual(game.worm, start, 'a caught worm returns to the burrow')
+  assert.equal(game.objectiveComplete(), false)
+}
+
+// Boss gates, real puff lines, real falling turnips and a real falling slump.
+{
+  const game = play(3)
+  game.startLevel(6)
+  game.enemies = []
+  game.update(frame())
+  assert.equal(game.boss?.kind, 'thimble')
+  assert.equal(game.level, 6)
+  assert.equal(game.plan.id, bossArena('thimble').id)
+  idle(game, 50)
+  place(game, 8, 9, 0)
+  for (let i = 0; i < 12; i++) game.update(frame({}, { a: true }))
+  assert.equal(game.boss?.phase, 2)
+  assert.equal(game.enemies.length, 3)
+  game.update(frame({}, { a: true }))
+  assert.equal(game.boss?.hp, 4, 'grublets protect the queen')
+  game.enemies = []
+  place(game, 8, 9, 0)
+  for (let i = 0; i < 4; i++) game.update(frame({}, { a: true }))
+  assert.equal(game.boss?.phase, 3)
+  place(game, 4, 10)
+  for (const y of [3, 4]) for (const x of [6, 10]) game.dug[cellKey(x, y)] = 1
+  for (const x of [7, 8, 9]) game.dug[cellKey(x, 5)] = 1
+  idle(game, 100)
+  assert.ok(game.bossDefeated, 'physical slump finishes the queen')
+  assert.equal(game.boss, null)
+  idle(game, 160)
+  assert.equal(game.level, 7)
+  game.render(stub)
+}
+{
+  const game = play(3)
+  game.startLevel(12)
+  game.enemies = []
+  game.update(frame())
+  assert.equal(game.boss?.kind, 'kettle')
+  assert.equal(game.level, 12)
+  place(game, 8, 9, 0)
+  for (let i = 0; i < 6; i++) game.update(frame({}, { a: true }))
+  assert.equal(game.boss?.phase, 2)
+  place(game, 8, 10)
+  for (const x of [4, 11])
+    for (let y = 4; y <= 10; y++) game.dug[cellKey(x, y)] = 1
+  idle(game, 120)
+  assert.equal(game.boss?.phase, 3, 'falling turnips break both plates')
+  const boss = game.boss!
+  boss.ticks = 105
+  game.update(frame())
+  place(game, Math.round(boss.x), 9, 0)
+  for (let i = 0; i < 6; i++) game.update(frame({}, { a: true }))
+  assert.ok(game.bossDefeated, 'underside bubble puffs finish the kettle')
+  assert.equal(game.boss, null)
+  idle(game, 160)
+  assert.equal(game.level, 13)
 }
 
 // --- slump rules ----------------------------------------------------------------------------------

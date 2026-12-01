@@ -203,13 +203,20 @@ for (const route of STANDALONE_GAME_PATHS) {
 }
 // Every arcade tab backed by its own play page is in the sitemap, so a new
 // public game can't ship invisible to search (Slime City, Monstrique and
-// Hybridizer were missing until 2026-11-21 PT).
+// Hybridizer were missing until 2026-11-21 PT). A role-gated tab is the
+// opposite: an admin-only game must not be advertised (Monstrique, 2026-12-01).
 for (const file of readdirSync(repoPath('content/channels/arcade'))) {
   const slug = file.replace(/\.md$/, '')
   if (!existsSync(repoPath(`pages/play/${slug}.vue`))) continue
-  assert.ok(
+  const gated = /^requiredRole:\s*\S/m.test(
+    readFileSync(repoPath(`content/channels/arcade/${file}`), 'utf8'),
+  )
+  assert.equal(
     locs.includes(`https://kindrobots.org/play/${slug}`),
-    `arcade game /play/${slug} must be listed in the sitemap`,
+    !gated,
+    gated
+      ? `role-gated arcade game /play/${slug} must stay out of the sitemap`
+      : `arcade game /play/${slug} must be listed in the sitemap`,
   )
 }
 // The navigation map is in the sitemap; its share copy says what it is.

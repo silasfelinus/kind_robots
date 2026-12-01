@@ -23,6 +23,7 @@ function read(path: string): string {
 function context(
   showMature: boolean,
   isAdmin: boolean,
+  isAdult = true,
 ): NavigationAccessContext {
   return {
     role: isAdmin ? 'ADMIN' : 'USER',
@@ -34,6 +35,7 @@ function context(
       isFamily: false,
       showMature,
       isAdmin,
+      isAdult,
     }),
   }
 }
@@ -63,8 +65,11 @@ for (const legacy of [
 const tab = read('content/channels/admin/monstress-convention.md')
 const launcher = read('components/navigation/channel-select.vue')
 const matureToggle = read('components/navigation/maturity-toggle.vue')
+// Silas 2026-12-01: the Studio LINK stays for a mature-off admin; the gate is
+// on the content (page mayPlay and the access API above), not the link.
 assert.match(tab, /requiredRole: ADMIN/)
-assert.match(tab, /requiredPermission: mature/)
+assert.match(tab, /requiredPermission: adult/)
+assert.doesNotMatch(tab, /requiredPermission: mature/)
 assert.doesNotMatch(tab, /route: \/play\//)
 assert.match(tab, /route: \/admin\/monstrique/)
 assert.equal(
@@ -82,7 +87,7 @@ assert.match(
 )
 assert.match(launcher, /!userStore\.isMaturityRestricted/)
 assert.match(launcher, /!userStore\.showMature/)
-assert.match(launcher, /Mature studios are hidden/)
+assert.match(launcher, /Mature previews are off/)
 assert.doesNotMatch(
   launcher,
   /Monstrique|monstress-convention/,
@@ -123,36 +128,38 @@ const childAdmin = {
 }
 assert.equal(effectiveShowMature(childAdmin), false)
 const childAdminContext: NavigationAccessContext = {
-  ...context(effectiveShowMature(childAdmin), true),
+  ...context(effectiveShowMature(childAdmin), true, false),
   roles: childAdmin.roles,
 }
 const childAdminVisible = visibleFor(childAdminContext)
 
-assert.equal(
-  navigationDestinations(adultAdmin[0]!).some(
-    (entry) =>
-      entry.label === 'Monstrique Studio' &&
-      entry.route === '/admin/monstrique',
-  ),
-  true,
-  'the Admin launcher must expose a clickable Monstrique destination',
-)
-for (const filtered of [matureOffAdmin, adultNonAdmin, childAdminVisible]) {
+for (const admin of [adultAdmin, matureOffAdmin]) {
+  assert.equal(
+    navigationDestinations(admin[0]!).some(
+      (entry) =>
+        entry.label === 'Monstrique Studio' &&
+        entry.route === '/admin/monstrique',
+    ),
+    true,
+    'the Admin launcher must expose a clickable Monstrique destination, mature on or off',
+  )
+  assert.equal(
+    evaluateNavigationRouteAccess(actualChannels, admin, {
+      path: '/admin/monstrique',
+    }).allowed,
+    true,
+  )
+}
+for (const filtered of [adultNonAdmin, childAdminVisible]) {
   assert.equal(
     filtered.some((channel) =>
       channel.tabs.some((entry) => entry.route === '/admin/monstrique'),
     ),
     false,
-    'Monstrique must not appear to mature-off, non-admin or CHILD viewers',
+    'Monstrique must not appear to non-admin or CHILD viewers',
   )
 }
-assert.equal(
-  evaluateNavigationRouteAccess(actualChannels, adultAdmin, {
-    path: '/admin/monstrique',
-  }).allowed,
-  true,
-)
-for (const filtered of [matureOffAdmin, adultNonAdmin, childAdminVisible]) {
+for (const filtered of [adultNonAdmin, childAdminVisible]) {
   const result = evaluateNavigationRouteAccess(actualChannels, filtered, {
     path: '/admin/monstrique',
   })

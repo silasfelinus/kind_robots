@@ -3,6 +3,7 @@
 // advantage; rotating legal 20-card decks expose weak cards and neutral synergies.
 import assert from 'node:assert/strict'
 import { CARDS, TEAMS, type TeamId } from '../slimeCity/prototypes'
+import { MYTHIC_WAVE_IDS } from '../slimeCity/mythicCards'
 import {
   applyClashCommand,
   chooseClashCpu,
@@ -14,12 +15,14 @@ import { sweepAlliance } from './slimeCityAllianceBalanceReport'
 import { CPU_REACH_VIA_CONSTRUCTED_ONLY } from './lib/slimeCityCpuReach'
 
 const crews = TEAMS.map((t) => t.id)
-const mercenaries = CARDS.filter((c) => c.team === 'mercenary').map((c) => c.id)
-assert.equal(CARDS.length, 300)
+// The 300-card core; the t-080 mythic wave has its own deck sweep.
+const core = CARDS.filter((c) => !MYTHIC_WAVE_IDS.has(c.id))
+const mercenaries = core.filter((c) => c.team === 'mercenary').map((c) => c.id)
+assert.equal(core.length, 300)
 assert.equal(mercenaries.length, 60)
 
 const roster = Object.fromEntries(
-  crews.map((team) => [team, CARDS.filter((card) => card.team === team)]),
+  crews.map((team) => [team, core.filter((card) => card.team === team)]),
 ) as Record<TeamId, typeof CARDS>
 for (const team of crews) assert.equal(roster[team].length, 40, team)
 
@@ -168,17 +171,21 @@ for (const [id, evolution] of Object.entries(CLASH_EVOLUTIONS)) {
 const duplicateJourneys = [...signatureGroups.values()].filter(
   (ids) => ids.length > 1,
 )
-const notPlayed = CARDS.filter((card) => !observed.has(card.id)).map(
-  (card) => card.name,
-)
+const notPlayed = core
+  .filter((card) => !observed.has(card.id))
+  .map((card) => card.name)
 // slime-city/t-041 closeout: no card may sit unplayed here unless the
 // constructed suite fields it and proves it played (lib/slimeCityCpuReach).
 // Before 2026-11-19 PT, Reveal the Ledger and Secondhand Halo were played by
 // no CPU in any suite; each now has a level-one payoff.
-const unplayedWithoutProof = CARDS.filter(
-  (card) =>
-    !observed.has(card.id) && !CPU_REACH_VIA_CONSTRUCTED_ONLY.includes(card.id),
-).map((card) => card.id)
+// The mythic wave proves its CPU plays in verifySlimeCityMythics.
+const unplayedWithoutProof = core
+  .filter(
+    (card) =>
+      !observed.has(card.id) &&
+      !CPU_REACH_VIA_CONSTRUCTED_ONLY.includes(card.id),
+  )
+  .map((card) => card.id)
 assert.deepEqual(
   unplayedWithoutProof,
   [],

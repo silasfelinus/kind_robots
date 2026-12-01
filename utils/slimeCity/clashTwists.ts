@@ -2,10 +2,10 @@
 export const CLASH_TWISTS: Record<string, [string, string, string]> = {
   calico: [
     '',
-    'REGEN. At the end of every round, heal adjacent allies for 1 life.',
-    'REGEN. Never attacks. At the end of every round, heal adjacent allies for 2 life.',
+    'Round end: adjacent allies heal 1.',
+    'Never attacks. Round end: adjacent allies heal 2.',
   ],
-  chimera: ['', '', 'Apex: +2 ATK, +3 LIFE; REGEN to weakest neighbor.'],
+  chimera: ['', '', 'Gives REGEN to her weakest neighbor.'],
   sprite: [
     '',
     'On arrival, summon a weak dancer into one empty adjacent alley.',
@@ -35,7 +35,7 @@ export const CLASH_TWISTS: Record<string, [string, string, string]> = {
   watcher: [
     '',
     'While present, the rival across its alley loses 1 strike power.',
-    'Never attacks. Rivals across its alley and both neighbors lose 1 strike power.',
+    'Never attacks. Rivals across and beside it lose 1 power.',
   ],
   frogtrooper: [
     '',
@@ -49,8 +49,8 @@ export const CLASH_TWISTS: Record<string, [string, string, string]> = {
   ],
   collector: [
     '',
-    'Whenever a rival fighter dies, gain +1 attack (max 10).',
-    'Whenever a rival fighter dies, gain +1 attack (max 10) and heal 1.',
+    'Any rival death: +1 attack (max 10).',
+    'Any rival death: +1 attack (max 10) and heal 1.',
   ],
   'merc-roof-dentist': [
     '',
@@ -70,8 +70,8 @@ export const CLASH_TWISTS: Record<string, [string, string, string]> = {
   // Second wave: earned level-three transformations, not merely stat budgets.
   lynx: [
     '',
-    'AMBUSH. Arriving across an empty alley permanently adds +1 attack.',
-    'AMBUSH. Arriving across an empty alley adds +1 attack; also summon a fragile decoy in a free neighboring alley.',
+    'Arriving facing no foe: +1 attack for good.',
+    'Arriving facing no foe: +1 attack and a fragile decoy beside it.',
   ],
   pounce: [
     "Boost a fighter's power this round and refresh its AMBUSH strike.",
@@ -96,7 +96,7 @@ export const CLASH_TWISTS: Record<string, [string, string, string]> = {
   razor: [
     '',
     'When a strike damages a rival, heal adjacent allies 1 life.',
-    'When a strike damages a rival, heal all friendly fighters 1 life.',
+    'Its damaging hits heal every ally 1.',
   ],
   mosh: [
     'Damage a rival and the fighters next to it.',
@@ -141,7 +141,7 @@ export const CLASH_TWISTS: Record<string, [string, string, string]> = {
   oracle: [
     '',
     'At each friendly turn start, gain 2 temporary shield.',
-    'At each friendly turn start, give itself and adjacent allies 2 shield.',
+    'Turn start: 2 shield to it and neighbors.',
   ],
   tripwire: [
     'Lays a hidden stun trap.',
@@ -186,8 +186,8 @@ export const CLASH_TWISTS: Record<string, [string, string, string]> = {
   // Wave three: every journey branches into a mechanic, not a larger number.
   mau: [
     '',
-    'AMBUSH. Strike with +1 power against a wounded defender.',
-    'AMBUSH. Strike with +2 power against wounded defenders; damaging hits splash 2 onto one adjacent rival.',
+    '+1 power against a wounded defender.',
+    '+2 vs wounded foes; damaging hits splash 2 to an adjacent rival.',
   ],
   scentmine: [
     'Hidden trap: damage and stun the first rival entering this alley.',
@@ -287,7 +287,7 @@ export const CLASH_TWISTS: Record<string, [string, string, string]> = {
   'merc-discount-angel': [
     '',
     'When an allied fighter dies, heals nearby friends for 2.',
-    "Once per round, an allied fighter's death summons a fragile rescued echo.",
+    "Once a round, an ally's death summons a fragile echo.",
   ],
   // Final eleven from the first seventy-card evolution manifesto.
   shredders: [
@@ -337,8 +337,8 @@ export const CLASH_TWISTS: Record<string, [string, string, string]> = {
   ],
   'merc-bribe-rat': [
     '',
-    "On a blocked strike, 50% chance to prevent the rival's counterattack.",
-    'Against a blocker, 75% chance to stop retaliation; a weak defeated foe joins as a fragile echo.',
+    'Vs a blocker: 50% no counterattack.',
+    'Vs a blocker: 75% no counterattack; a weak foe it kills joins as an echo.',
   ],
   'merc-grease-oracle': [
     '',

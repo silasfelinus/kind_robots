@@ -747,6 +747,8 @@ export const ARCADE_GAMES: ArcadeGameMeta[] = [
       'JUMP THE CRATERS',
       'BIG ROCKS TAKE 2',
       'BEAT THE PAR TIME',
+      'OUTPOSTS: BUY PODS',
+      'CARRY CARE CRATES',
     ],
     width: 320,
     height: 240,

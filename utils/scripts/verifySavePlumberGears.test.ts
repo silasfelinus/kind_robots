@@ -1,5 +1,5 @@
 // Save the Plumber's Golden Gears: one per leg, each one (and every power and
-// heart) reachable with plain moves (buoy-chain and waterspout gears: provably out of reach) (walk, run, jump, pipe doors; no specials
+// heart) reachable with plain moves (buoy-chain, waterspout and rust-valve gears: provably out of reach) (walk, run, jump, pipe doors; no specials
 // or powers), higher each world, counted once and kept across runs in the
 // cabinet save.
 import assert from 'node:assert/strict'
@@ -150,10 +150,12 @@ CAMPAIGN.forEach((def, index) => {
   // fall short. verifyCabinetSavePlumberBuoyGear.test.ts reaches the buoy
   // chain with a spout hop; verifyCabinetSavePlumberWaterspout.test.ts rides
   // a thrown driftwood log up the waterspout to the crow's nest.
-  if (def.buoyGear || def.waterspout)
+  // A rust-valve Gear (1-1's gutter) waits on ledges a kicked rivet roller
+  // raises; verifyCabinetSavePlumberRustValve.test.ts plays that throw.
+  if (def.buoyGear || def.waterspout || def.rustValve)
     assert.ok(
       !touched[gear.row * cols + gear.col],
-      `${def.code}'s ${def.buoyGear ? 'buoy-chain' : 'waterspout'} Golden Gear is out of plain reach`,
+      `${def.code}'s ${def.buoyGear ? 'buoy-chain' : def.waterspout ? 'waterspout' : 'rust-valve'} Golden Gear is out of plain reach`,
     )
   else
     assert.ok(

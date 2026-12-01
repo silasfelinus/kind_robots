@@ -1,6 +1,10 @@
 <!-- One Clash card face, authored at full size: art, plays, badge, name, rules. -->
 <template>
-  <span class="ccf" :class="'lv-' + level">
+  <span
+    class="ccf"
+    :class="['lv-' + level, { 'is-mythic': mythic }]"
+    :data-rarity="rarity"
+  >
     <SlimeCityArtwork
       class="ccf-art"
       :image-id="slimeCardArtId(card.id, level, pick ?? 0)"
@@ -57,6 +61,9 @@
         ></span
       >
       <em v-if="stageTitle && level > 1" class="ccf-stage">{{ stageTitle }}</em>
+      <em v-if="hasTap" class="ccf-tap" data-testid="clash-card-tap"
+        >↷ TAP ABILITY</em
+      >
     </span>
     <!--
       Silas, 2026-11-24 PT: "We need easier to read cards." Rules sit on a
@@ -64,9 +71,19 @@
       label ("Armor:", "Arrive:") picked out, at a larger size.
     -->
     <span class="ccf-rules">
-      <small>{{ kind }}</small>
+      <small
+        >{{ kind
+        }}<b v-if="mythic" class="ccf-mythic" data-testid="mythic-badge"
+          >✦ MYTHIC</b
+        ></small
+      >
       <span v-if="rules" class="ccf-text">
-        <span v-for="(line, i) in ruleLines" :key="i" class="ccf-line">
+        <span
+          v-for="(line, i) in ruleLines"
+          :key="i"
+          class="ccf-line"
+          :class="{ 'is-tap': isTapLine(line) }"
+        >
           <template v-for="(part, j) in line" :key="j">
             <span
               v-if="part.entry"
@@ -126,7 +143,10 @@ import {
   clashPlayCost,
 } from '~/utils/slimeCity/clash'
 import { useSlimeCityStore } from '~/stores/slimeCity'
+import { rarityOf } from '~/utils/slimeCity/progression'
 import {
+  clashEvolutionChoice,
+  clashEvolutionStage,
   clashStageTitle,
   type EvoPick,
 } from '~/utils/slimeCity/clashEvolutions'
@@ -160,10 +180,31 @@ const props = withDefaults(
 const maxLevel = CLASH_MAX_LEVEL
 const lab = useSlimeCityStore()
 const card = computed(() => cardById(props.cardId))
+const rarity = computed(() => rarityOf(card.value))
+const mythic = computed(() => rarity.value === 'mythic')
 /** Evolved stage name (Solforge-style): what this card becomes at its level. */
 const stageTitle = computed(() =>
   clashStageTitle(props.cardId, props.level, props.pick),
 )
+/**
+ * Silas, 2026-12-01 PT: "We still aren't playing well with tap effects." A
+ * card whose stage at this level carries a tap ability says so up front.
+ */
+const hasTap = computed(() => {
+  if (card.value.kind !== 'creature') return false
+  const stages =
+    props.pick === undefined
+      ? (clashEvolutionChoice(props.cardId, props.level) ?? [
+          clashEvolutionStage(props.cardId, props.level),
+        ])
+      : [clashEvolutionStage(props.cardId, props.level, props.pick)]
+  return stages.some((stage) =>
+    stage?.abilities.some((ability) => ability.when === 'tap'),
+  )
+})
+function isTapLine(line: { label: boolean; text: string }[]): boolean {
+  return line.some((part) => part.label && /^Tap\b/.test(part.text))
+}
 const balance = computed(() =>
   clashBalance(card.value, props.level, props.balanceVersion),
 )
@@ -264,6 +305,55 @@ const kind = computed(() =>
   box-shadow:
     0 0 26px #ffb80066,
     0 10px 22px #000a;
+}
+/*
+  Mythic frame (t-080): a gilded double edge and a slow shimmer in the
+  theme's warning and accent tokens, distinct from every level glow.
+*/
+.ccf.is-mythic {
+  border: 3px solid var(--color-warning);
+  box-shadow:
+    inset 0 0 0 2px var(--color-accent),
+    0 0 26px color-mix(in oklab, var(--color-warning) 55%, transparent),
+    0 10px 22px #000a;
+}
+.ccf.is-mythic::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(
+    115deg,
+    transparent 35%,
+    color-mix(in oklab, var(--color-warning) 30%, transparent) 50%,
+    transparent 65%
+  );
+  background-size: 250% 100%;
+  animation: ccf-mythic-shimmer 4.5s linear infinite;
+}
+@keyframes ccf-mythic-shimmer {
+  from {
+    background-position: 125% 0;
+  }
+  to {
+    background-position: -125% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ccf.is-mythic::after {
+    animation: none;
+  }
+}
+.ccf-mythic {
+  margin-left: 2cqw;
+  padding: 0.4cqw 2cqw;
+  border-radius: 2cqw;
+  background: var(--color-warning);
+  color: var(--color-warning-content);
+  font-weight: 950;
+  letter-spacing: 0.06em;
 }
 .ccf-art {
   position: absolute;
@@ -454,6 +544,28 @@ const kind = computed(() =>
 }
 .ccf-line {
   display: block;
+}
+.ccf-line.is-tap {
+  margin: 0.6cqw -1.2cqw;
+  padding: 0.6cqw 1.2cqw;
+  border-radius: 1.6cqw;
+  background: #d7ff8924;
+  box-shadow: inset 0.8cqw 0 0 #d7ff89;
+}
+.ccf-line.is-tap .ccf-label {
+  color: #d7ff89;
+}
+.ccf-tap {
+  padding: 0.8cqw 2.4cqw;
+  border-radius: 2.4cqw;
+  border: 1px solid #d7ff89;
+  background: #071a20e6;
+  color: #d7ff89;
+  font-size: 5.4cqw;
+  font-style: normal;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  line-height: 1.15;
 }
 .ccf-label {
   font-weight: 900;

@@ -2157,7 +2157,6 @@ export const SLUICEGATE_STEPS: StageDef = {
     }
     if (row === 12) {
       line[44] = 'K'
-      line[50] = 's'
     }
     if (row === 13) line[47] = 'D'
     // An optional dry inspection room inside the dam, reached from the spillway.
@@ -2186,7 +2185,8 @@ export const SLUICEGATE_STEPS: StageDef = {
       for (let col = 54; col <= 61; col++) line[col] = '='
     }
     if (row === 8) {
-      for (const col of [35, 37, 39, 55, 57, 59]) line[col] = 'o'
+      for (const col of [35, 39, 55, 57, 59]) line[col] = 'o'
+      line[37] = 's'
     }
     if (row === 6) {
       for (let col = 62; col <= 67; col++) line[col] = '='

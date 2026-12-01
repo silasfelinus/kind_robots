@@ -4792,7 +4792,9 @@ export class PlumberRun implements ArcadeGameInstance {
 
   private stopWildwater() {
     if (this.wildwater?.harvestWind)
-      this.springs = this.springs.filter((spring) => spring.harvest === undefined)
+      this.springs = this.springs.filter(
+        (spring) => spring.harvest === undefined,
+      )
     if (this.tiltRoller) {
       this.foes = this.foes.filter((foe) => foe !== this.tiltRoller)
       this.tiltRoller = null
@@ -9123,9 +9125,16 @@ export class PlumberRun implements ArcadeGameInstance {
       }
       if (spring.harvest !== undefined) {
         if (
-          !drawSprite(g, PLUMBER_ART.prop('springfruit'), spring.x, spring.y, 18, {
-            squash,
-          })
+          !drawSprite(
+            g,
+            PLUMBER_ART.prop('springfruit'),
+            spring.x,
+            spring.y,
+            18,
+            {
+              squash,
+            },
+          )
         )
           drawSpringfruit(g, spring.x, spring.y, squash)
         continue

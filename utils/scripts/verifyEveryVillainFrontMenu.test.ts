@@ -1386,14 +1386,18 @@ assert.deepEqual(
     .flatMap((stage) => [stage + ':hero', stage + ':villain'])
     .sort(),
 )
+const expectedLairReceipts = POWER_ORIGINS.flatMap((origin) =>
+  lairStages(origin.id).map((stage) => stage.id),
+)
+assert.equal(expectedLairReceipts.length, 48)
 assert.deepEqual(
   Object.keys(VERIFIED_EVT_ARENA_RECEIPTS).sort(),
-  Object.keys(ORIGIN_STAGE_LEADS).sort(),
+  [...Object.keys(ORIGIN_STAGE_LEADS), ...expectedLairReceipts].sort(),
 )
 assert.equal(
   new Set(Object.values(VERIFIED_EVT_ARENA_RECEIPTS).map((r) => r.imageId))
     .size,
-  48,
+  96,
 )
 assert.ok(originRuns.every((run) => run.actions > 0))
 console.log('Origin earned coverage: ' + JSON.stringify(originRuns))

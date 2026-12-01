@@ -31,8 +31,9 @@ export const CLASH_NOTE_FIGHTERS: Record<
   'splice-runner': { attack: [3, 5, 7], hp: [3, 8, 16] },
   // "Attack should be higher at levels 2 and 3"
   'union-millwright': { attack: [2, 4, 6], hp: [6, 9, 15] },
-  // "Slightly higher powers on last two versions."
-  'audit-fiend': { attack: [3, 5, 7], hp: [3, 7, 13] },
+  // "Slightly higher powers on last two versions." Level two stays 4/6:
+  // 5/7 dropped Riot's worst head-to-head (vs Exchange) under the 30% floor.
+  'audit-fiend': { attack: [3, 4, 7], hp: [3, 6, 13] },
   // "Stat boosts across all levels."
   's1-riot-choir': { attack: [4, 5, 7], hp: [2, 5, 11] },
   // "Should have more attack at each level". Level one stays at 2: a third
@@ -46,7 +47,7 @@ export const CLASH_NOTE_FIGHTERS: Record<
   // "Stats should be higher."
   's1-blue-ink-deadfall': { attack: [3, 4, 6], hp: [6, 9, 16] },
   // "Stats should be higher on two and three."
-  's1-executive-repo': { attack: [3, 5, 8], hp: [3, 8, 15] },
+  's1-executive-repo': { attack: [3, 5, 7], hp: [3, 7, 13] },
   // Volatile fighters whose burst the notes raise keep their own stats
   // pinned here so a bigger burst is not charged against their life.
   'spark-diver': { attack: [4, 5, 7], hp: [2, 5, 11] },
@@ -77,7 +78,7 @@ export const CLASH_NOTE_POWER: Record<string, Triple> = {
   // the shared curve at every level; bigger jumps pushed four two-slot crew
   // cards under the 3% CPU-selection floor in the constructed-field sweep.
   // "This damage is way too small on every level" (rolls 1 to this).
-  firestorm: [4, 5, 8],
+  firestorm: [5, 7, 10],
   // "This damage needs to be much higher at each level"
   confetti: [3, 5, 7],
   // "Damage ... should be higher at all levels"

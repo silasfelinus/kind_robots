@@ -3316,9 +3316,16 @@ function techCrewLanding(state: TrainingState, enemy: Unit, center: Cell) {
   return steps === 2 && !rivalHazardAt(state, center)
 }
 
-function techCrewAlly(state: TrainingState, enemy: Unit, center: Cell, reach: number) {
+function techCrewAlly(
+  state: TrainingState,
+  enemy: Unit,
+  center: Cell,
+  reach: number,
+) {
   const ally = actorAt(state, center)
-  return ally && ally.team === enemy.team && ally.id !== enemy.id &&
+  return ally &&
+    ally.team === enemy.team &&
+    ally.id !== enemy.id &&
     gridDistance(ally, enemy) <= reach &&
     lineOfSight(state.map, enemy, ally)
     ? ally
@@ -3345,10 +3352,14 @@ export function techCrewPlan(state: TrainingState, enemy: Unit): boolean {
     else if (kind === 'tech-fire') {
       const wet = cells.some((cell) =>
         state.rules?.hazards.some(
-          (hazard) => hazard.kind === 'water' && gridDistance(cell, hazard) === 0,
+          (hazard) =>
+            hazard.kind === 'water' && gridDistance(cell, hazard) === 0,
         ),
       )
-      if (wet || (occupant?.team === 'squad' && occupant.statuses.includes('guarded')))
+      if (
+        wet ||
+        (occupant?.team === 'squad' && occupant.statuses.includes('guarded'))
+      )
         note(state, aliasFor(enemy) + ' has its slag quenched.')
       else {
         for (const prop of state.rules?.props ?? [])
@@ -3358,17 +3369,25 @@ export function techCrewPlan(state: TrainingState, enemy: Unit): boolean {
       }
     } else if (kind === 'tech-air') {
       for (const hero of heroes)
-        if (cells.some((cell) => gridDistance(cell, hero) === 0) &&
-          !hero.statuses.includes('sealed'))
+        if (
+          cells.some((cell) => gridDistance(cell, hero) === 0) &&
+          !hero.statuses.includes('sealed')
+        )
           hero.statuses.push('sealed')
       note(state, aliasFor(enemy) + ' grounds signature powers in the lane.')
     } else if (kind === 'tech-earth') {
       if (!occupant) {
         enemy.techCrewActive = center
         note(state, aliasFor(enemy) + ' raises the temporary barricade.')
-      } else note(state, aliasFor(enemy) + ' cannot build on an occupied permit.')
+      } else
+        note(state, aliasFor(enemy) + ' cannot build on an occupied permit.')
     } else if (kind === 'tech-water' || kind === 'tech-birthright') {
-      const ally = techCrewAlly(state, enemy, center, kind === 'tech-water' ? 1 : 3)
+      const ally = techCrewAlly(
+        state,
+        enemy,
+        center,
+        kind === 'tech-water' ? 1 : 3,
+      )
       if (ally) {
         if (!ally.statuses.includes('guarded')) ally.statuses.push('guarded')
         if (kind === 'tech-water') {
@@ -3377,13 +3396,25 @@ export function techCrewPlan(state: TrainingState, enemy: Unit): boolean {
           ally.overwatch = false
         } else ally.moved = true
       }
-      note(state, aliasFor(enemy) + (ally
-        ? kind === 'tech-water' ? ' inflates the rescue bubble.' : ' issues the cover warranty.'
-        : ' loses the protected partner.'))
+      note(
+        state,
+        aliasFor(enemy) +
+          (ally
+            ? kind === 'tech-water'
+              ? ' inflates the rescue bubble.'
+              : ' issues the cover warranty.'
+            : ' loses the protected partner.'),
+      )
     } else if (kind === 'tech-discipline') {
       const ally = techCrewAlly(state, enemy, center, 1)
       const advanced = ally && magicCrewEncore(state, enemy, center)
-      note(state, aliasFor(enemy) + (advanced ? ' completes the ribbon sprint.' : ' loses the ribbon relay.'))
+      note(
+        state,
+        aliasFor(enemy) +
+          (advanced
+            ? ' completes the ribbon sprint.'
+            : ' loses the ribbon relay.'),
+      )
     } else if (kind === 'tech-genius') {
       if (techCrewLanding(state, enemy, center)) {
         enemy.x = center.x
@@ -3399,9 +3430,14 @@ export function techCrewPlan(state: TrainingState, enemy: Unit): boolean {
         for (const watcher of heroes) {
           // Use the real reaction resolver, but never damage the actual crew
           // or add the ephemeral projection to the canonical save roster.
-          const reaction = resolveOverwatch(state, state.map, watcher, { ...decoy })
+          const reaction = resolveOverwatch(state, state.map, watcher, {
+            ...decoy,
+          })
           if (reaction)
-            note(state, aliasFor(watcher) + ' spends overwatch on false footage.')
+            note(
+              state,
+              aliasFor(watcher) + ' spends overwatch on false footage.',
+            )
         }
       }
       note(state, aliasFor(enemy) + ' ends the false broadcast.')
@@ -3417,26 +3453,29 @@ export function techCrewPlan(state: TrainingState, enemy: Unit): boolean {
   let candidates: Cell[] = heroes
   if (support) {
     candidates = partners.filter(
-      (unit) => gridDistance(enemy, unit) <= (kind === 'tech-birthright' ? 3 : 1),
+      (unit) =>
+        gridDistance(enemy, unit) <= (kind === 'tech-birthright' ? 3 : 1),
     )
   } else if (kind === 'tech-fire') {
     candidates = (state.rules?.props ?? []).filter((prop) =>
       state.field?.props.some((live) => live.id === prop.id && live.hp > 0),
     )
   } else if (kind === 'tech-earth' || kind === 'tech-social') {
-    candidates = heroes.flatMap((hero) =>
-      MAGIC_CROSS.filter((offset) => offset.x || offset.y).map(
-        (offset) => ({ x: hero.x + offset.x, y: hero.y + offset.y }),
-      ),
-    ).filter((point) => !actorAt(state, point))
+    candidates = heroes
+      .flatMap((hero) =>
+        MAGIC_CROSS.filter((offset) => offset.x || offset.y).map((offset) => ({
+          x: hero.x + offset.x,
+          y: hero.y + offset.y,
+        })),
+      )
+      .filter((point) => !actorAt(state, point))
   } else if (kind === 'tech-genius') {
     candidates = reachableCells(state.map, state.units, enemy).filter(
       (point) => point.steps === 2 && !rivalHazardAt(state, point),
     )
   }
-  const distance = (point: Cell) => Math.min(
-    ...heroes.map((hero) => gridDistance(point, hero)),
-  )
+  const distance = (point: Cell) =>
+    Math.min(...heroes.map((hero) => gridDistance(point, hero)))
   const target = candidates
     .filter(
       (point) =>
@@ -3446,13 +3485,23 @@ export function techCrewPlan(state: TrainingState, enemy: Unit): boolean {
         lineOfSight(state.map, enemy, point) &&
         !techCrewWarningAt(state, point),
     )
-    .sort((a, b) => distance(a) - distance(b) ||
-      gridDistance(enemy, a) - gridDistance(enemy, b) ||
-      a.y - b.y || a.x - b.x)[0]
+    .sort(
+      (a, b) =>
+        distance(a) - distance(b) ||
+        gridDistance(enemy, a) - gridDistance(enemy, b) ||
+        a.y - b.y ||
+        a.x - b.x,
+    )[0]
   if (target) {
     enemy.techCrewTarget = { x: target.x, y: target.y }
-    note(state, aliasFor(enemy) + ' marks ' + TECH_CREW_TELLS[kind].warning + '. ' +
-      TECH_CREW_TELLS[kind].tell)
+    note(
+      state,
+      aliasFor(enemy) +
+        ' marks ' +
+        TECH_CREW_TELLS[kind].warning +
+        '. ' +
+        TECH_CREW_TELLS[kind].tell,
+    )
   } else magicCrewApproach(state, enemy, support ? partners : heroes)
   enemy.ap = 0
   return true
@@ -3782,16 +3831,15 @@ export function endTurn(state: TrainingState) {
     if (state.phase !== 'active') break
     if (enemy.hp <= 0) continue
     const tech = techCrewKind(enemy)
-    if (
-      magicCrewKind(enemy) === 'magic-social' &&
-      enemy.magicCrewTarget
-    ) {
+    if (magicCrewKind(enemy) === 'magic-social' && enemy.magicCrewTarget) {
       magicCrewPlan(state, enemy)
       encoreResolved.add(enemy.id)
     } else if (
       enemy.techCrewTarget &&
-      (tech === 'tech-water' || tech === 'tech-discipline' ||
-        tech === 'tech-birthright' || tech === 'tech-social')
+      (tech === 'tech-water' ||
+        tech === 'tech-discipline' ||
+        tech === 'tech-birthright' ||
+        tech === 'tech-social')
     ) {
       // Support and decoys must resolve before their allies spend AP.
       techCrewPlan(state, enemy)

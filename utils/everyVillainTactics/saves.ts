@@ -727,12 +727,14 @@ function validateSave(save: EvtSave, migrated: boolean): LoadResult {
       if (
         !kind ||
         (key === 'techCrewActive' &&
-          kind !== 'tech-earth' && kind !== 'tech-genius') ||
-        (point !== null && !(
-          Number.isInteger(point.x) &&
-          Number.isInteger(point.y) &&
-          inside(state.map, point)
-        ))
+          kind !== 'tech-earth' &&
+          kind !== 'tech-genius') ||
+        (point !== null &&
+          !(
+            Number.isInteger(point.x) &&
+            Number.isInteger(point.y) &&
+            inside(state.map, point)
+          ))
       )
         return reject(unit.id + ' technology crew tile is invalid.')
     }

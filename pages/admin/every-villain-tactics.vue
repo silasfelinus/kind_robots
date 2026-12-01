@@ -2685,8 +2685,12 @@ function baseCellDescription(cell: Cell) {
   const unit = actorAt(store.state, cell)
   const techWarning = techCrewWarningAt(store.state, cell)
   if (techWarning)
-    return techWarning + '. ' + techCrewWarningDescription(techWarning) +
+    return (
+      techWarning +
+      '. ' +
+      techCrewWarningDescription(techWarning) +
       (unit ? ' Occupied by ' + unitName(unit) + '.' : '')
+    )
   const magicWarning = magicCrewWarningAt(store.state, cell)
   if (magicWarning)
     return (

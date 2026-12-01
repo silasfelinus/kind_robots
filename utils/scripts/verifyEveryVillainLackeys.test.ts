@@ -946,16 +946,26 @@ function magicFixture(
 // All canonical Technology crews have original dialogue and one-hit
 // specialist behavior. Exercise their exact roster and persisted warnings.
 const TECH_SIGNATURES = [
-  'tech-fire', 'tech-air', 'tech-earth', 'tech-water',
-  'tech-discipline', 'tech-genius', 'tech-birthright', 'tech-social',
+  'tech-fire',
+  'tech-air',
+  'tech-earth',
+  'tech-water',
+  'tech-discipline',
+  'tech-genius',
+  'tech-birthright',
+  'tech-social',
 ] as const
 for (const signature of TECH_SIGNATURES) {
   const stage = clonePreset('lair-' + signature)
   const species = henchmanForVillain(signature)
   assert.ok(species.loyalty && species.defection)
   const battle = trainingState(31, stage, { lead: 'magic-fire' })
-  const captain = battle.units.find((unit) => unit.henchmanName === species.captain)!
-  const member = battle.units.find((unit) => unit.henchmanName === species.name)!
+  const captain = battle.units.find(
+    (unit) => unit.henchmanName === species.captain,
+  )!
+  const member = battle.units.find(
+    (unit) => unit.henchmanName === species.name,
+  )!
   assert.equal(techCrewKind(captain), signature)
   assert.equal(henchmanTell(member)?.type, signature)
   assert.equal(captain.maxHp, 1)
@@ -974,7 +984,8 @@ for (const signature of TECH_SIGNATURES) {
   const loaded = loadSave(serializeSave(save))
   assert.ok(loaded.ok, stage.id)
   assert.deepEqual(
-    loaded.save.state.units.find((unit) => unit.id === captain.id)?.techCrewTarget,
+    loaded.save.state.units.find((unit) => unit.id === captain.id)
+      ?.techCrewTarget,
     captain.techCrewTarget,
   )
   captain.hp = 0
@@ -996,7 +1007,14 @@ function techFixture(signature: (typeof TECH_SIGNATURES)[number]) {
   battle.units = [hero, captain, boss]
   Object.assign(hero, { x: 4, y: 4, hp: 3, statuses: [], ap: 2 })
   Object.assign(captain, { x: 4, y: 1, techCrewTarget: { x: 4, y: 4 } })
-  Object.assign(boss, { x: 4, y: 2, ap: 2, moved: false, fired: false, statuses: [] })
+  Object.assign(boss, {
+    x: 4,
+    y: 2,
+    ap: 2,
+    moved: false,
+    fired: false,
+    statuses: [],
+  })
   return { battle, captain, hero, boss }
 }
 {

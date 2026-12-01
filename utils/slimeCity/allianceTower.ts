@@ -23,14 +23,70 @@ export interface TowerRoute {
   reward: string
 }
 export const TOWER_MODIFIERS = [
-  { id: 'extra-meat', name: 'Extra Meat', good: true, axis: 'playerLife', amount: 6, text: '+6 starting boss life' },
-  { id: 'rival-debt', name: 'Rival Debt', good: true, axis: 'enemyLife', amount: -4, text: 'Rival starts with 4 less life' },
-  { id: 'second-helping', name: 'Second Helping', good: true, axis: 'playerHand', amount: 1, text: '+1 opening card' },
-  { id: 'empty-rival-pockets', name: 'Pickpocket', good: true, axis: 'enemyHand', amount: -1, text: 'Rival opens with one fewer card' },
-  { id: 'bad-blood', name: 'Bad Blood', good: false, axis: 'playerLife', amount: -6, text: '-6 starting boss life' },
-  { id: 'rival-rations', name: 'Rival Rations', good: false, axis: 'enemyLife', amount: 4, text: 'Rival starts with 4 extra life' },
-  { id: 'empty-pockets', name: 'Empty Pockets', good: false, axis: 'playerHand', amount: -1, text: '-1 opening card' },
-  { id: 'stacked-deal', name: 'Stacked Deal', good: false, axis: 'enemyHand', amount: 1, text: 'Rival opens with one extra card' },
+  {
+    id: 'extra-meat',
+    name: 'Extra Meat',
+    good: true,
+    axis: 'playerLife',
+    amount: 6,
+    text: '+6 starting boss life',
+  },
+  {
+    id: 'rival-debt',
+    name: 'Rival Debt',
+    good: true,
+    axis: 'enemyLife',
+    amount: -4,
+    text: 'Rival starts with 4 less life',
+  },
+  {
+    id: 'second-helping',
+    name: 'Second Helping',
+    good: true,
+    axis: 'playerHand',
+    amount: 1,
+    text: '+1 opening card',
+  },
+  {
+    id: 'empty-rival-pockets',
+    name: 'Pickpocket',
+    good: true,
+    axis: 'enemyHand',
+    amount: -1,
+    text: 'Rival opens with one fewer card',
+  },
+  {
+    id: 'bad-blood',
+    name: 'Bad Blood',
+    good: false,
+    axis: 'playerLife',
+    amount: -6,
+    text: '-6 starting boss life',
+  },
+  {
+    id: 'rival-rations',
+    name: 'Rival Rations',
+    good: false,
+    axis: 'enemyLife',
+    amount: 4,
+    text: 'Rival starts with 4 extra life',
+  },
+  {
+    id: 'empty-pockets',
+    name: 'Empty Pockets',
+    good: false,
+    axis: 'playerHand',
+    amount: -1,
+    text: '-1 opening card',
+  },
+  {
+    id: 'stacked-deal',
+    name: 'Stacked Deal',
+    good: false,
+    axis: 'enemyHand',
+    amount: 1,
+    text: 'Rival opens with one extra card',
+  },
 ] as const
 
 export type TowerModifier = (typeof TOWER_MODIFIERS)[number]
@@ -221,7 +277,10 @@ export function towerBosses(run: TowerRun): {
       20,
       Math.min(
         60,
-        40 - run.scars + run.guard + (hazard === 'rest' ? 6 : 0) +
+        40 -
+          run.scars +
+          run.guard +
+          (hazard === 'rest' ? 6 : 0) +
           modifierAmount(run, 'playerLife'),
       ),
     ),
@@ -229,7 +288,9 @@ export function towerBosses(run: TowerRun): {
       20,
       Math.min(
         60,
-        32 + run.floor * 2 + (hazard === 'snare' ? 6 : 0) +
+        32 +
+          run.floor * 2 +
+          (hazard === 'snare' ? 6 : 0) +
           modifierAmount(run, 'enemyLife'),
       ),
     ),

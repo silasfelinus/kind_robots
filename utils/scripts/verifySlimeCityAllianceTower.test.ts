@@ -66,10 +66,12 @@ for (let seed = 0; seed < 100; seed++) {
   mods.forEach((m) => seenModifiers.add(m.id))
   assert.deepEqual(startTower(deck, seed).modifiers, run.modifiers)
   assert.ok(validTowerSave({ run, meta: freshTower().meta }))
-  assert.ok(!validTowerSave({
-    run: { ...run, modifiers: ['extra-meat'] },
-    meta: freshTower().meta,
-  }))
+  assert.ok(
+    !validTowerSave({
+      run: { ...run, modifiers: ['extra-meat'] },
+      meta: freshTower().meta,
+    }),
+  )
   const legacy = { ...run }
   delete legacy.version
   delete legacy.modifiers
@@ -311,7 +313,7 @@ for (const general of crews.slice(0, 3)) {
       seed,
       alliance: route.deck,
       bosses: towerBosses(route),
-    openingHand: towerOpeningHand(route),
+      openingHand: towerOpeningHand(route),
     },
     commands: [...live.commands],
   }

@@ -146,7 +146,7 @@ export const ACCIDENT_CREW_MEDIA_DIMENSIONS: Readonly<Record<number, readonly [n
     Object.values(ACCIDENT_CREW_ART).flatMap((beats) =>
       Object.entries(beats).map(([beat, receipt]) => [
         receipt.imageId,
-        beat === 'warning' ? [768, 768] : beat === 'captain' ? [768, 1024] : [1344, 768],
+        beat === 'warning' ? ([768, 768] as const) : beat === 'captain' ? ([768, 1024] as const) : ([1344, 768] as const),
       ]),
     ),
   )

@@ -376,7 +376,9 @@ export function createArcadeSoundtrack(
     for (const node of activeCues) {
       try {
         node.stop()
-      } catch {}
+      } catch {
+        // The cue may have already ended; still disconnect its node below.
+      }
       node.disconnect()
     }
     activeCues.clear()

@@ -10,17 +10,19 @@ import {
   loadoutProblems,
   type Fighter,
 } from '../slimeCity/prototypes'
+import { MYTHIC_ANSWER_RARE_IDS, MYTHIC_CARDS } from '../slimeCity/mythicCards'
 import { GUTTER_CROWN_WAVE_TWO } from '../slimeCity/gutterCrownWaveTwo'
 import {
   RARE_COUNT,
   buyPack,
+  isRareOrBetter,
   newProgression,
   rarityOf,
 } from '../slimeCity/progression'
 
 assert.equal(GUTTER_CROWN_WAVE_TWO.length, 36)
-assert.equal(CARDS.length, 300)
-assert.equal(RARE_COUNT, 100)
+assert.equal(CARDS.length, 300 + MYTHIC_CARDS.length)
+assert.equal(RARE_COUNT, 100 + MYTHIC_ANSWER_RARE_IDS.size)
 assert.equal(new Set(CARDS.map((card) => card.id)).size, CARDS.length)
 assert.equal(new Set(CARDS.map((card) => card.name)).size, CARDS.length)
 assert.equal(
@@ -196,10 +198,9 @@ assert.ok(advance(enemyTrap).stats.trapsSprung >= 1)
 let wallet = { ...newProgression(), meat: CARDS.length * 1000 }
 for (let i = 0; i < 1500 && wallet.cards.length < CARDS.length; i++) {
   wallet = buyPack(wallet, 5700 + wallet.opened)
-  assert.equal(
-    rarityOf(cardById(wallet.lastPack[0]!)),
-    'rare',
-    'Every pack leads with a rare',
+  assert.ok(
+    isRareOrBetter(cardById(wallet.lastPack[0]!)),
+    'Every pack leads with a rare (or, now and then, a mythic)',
   )
   assert.equal(new Set(wallet.cards).size, wallet.cards.length)
 }

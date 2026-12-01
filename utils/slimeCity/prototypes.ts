@@ -10,6 +10,7 @@ import { GUTTER_CROWN_WAVE_THREE } from './gutterCrownWaveThree'
 import { GUTTER_CROWN_FINALE_A } from './gutterCrownFinaleA'
 import { GUTTER_CROWN_FINALE_B } from './gutterCrownFinaleB'
 import { MERCENARY_CARDS } from './mercenaryCards'
+import { MYTHIC_CARDS } from './mythicCards'
 
 export type Color = 'red' | 'blue' | 'purple' | 'green' | 'gold'
 export type TeamId =
@@ -1434,6 +1435,7 @@ export const CARDS: Card[] = [
   ...GUTTER_CROWN_FINALE_A,
   ...GUTTER_CROWN_FINALE_B,
   ...MERCENARY_CARDS,
+  ...MYTHIC_CARDS,
 ]
 
 export const DISTRICTS = [

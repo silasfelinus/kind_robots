@@ -7,6 +7,7 @@ import {
   type AllianceDeck,
 } from './alliance'
 import { CARDS, TEAMS, seededHash, type TeamId } from './prototypes'
+import { MYTHIC_WAVE_IDS } from './mythicCards'
 import { rarityOf } from './progression'
 import { TOWER_BEATS } from './towerBeats'
 
@@ -209,6 +210,7 @@ export function towerSpoils(
       (card.team === run.deck.general ||
         card.team === run.deck.ally ||
         card.team === 'mercenary') &&
+      !MYTHIC_WAVE_IDS.has(card.id) &&
       !meta.cards.includes(card.id),
   )
   if (available.length < 2) return null

@@ -50,12 +50,16 @@ import {
   PACK_DUPLICATE_REFUND,
   PACK_POOL,
   pacificPeriod,
+  MYTHIC_COUNT,
+  MYTHIC_PACK_ODDS,
+  packRollsMythic,
   RARE_COUNT,
   rarityOf,
   recordChallengeBattle,
   refreshPeriods,
   restoreProgression,
 } from '../slimeCity/progression'
+import { MYTHIC_ANSWER_RARE_IDS, MYTHIC_IDS } from '../slimeCity/mythicCards'
 const pt = (s: string) => new Date(s)
 const now = pt('2026-10-30T20:00:00Z')
 assert.equal(pacificPeriod(pt('2026-10-31T06:59:00Z'), 'daily'), '2026-10-30')
@@ -110,8 +114,20 @@ assert.equal(slimeBoardReadyCount(funded, now, false), 0)
 assert.equal(slimeBoardReadyCount(buyPack(funded, 123), now, true), 0)
 // Every account starts owning the base collection (Silas, 2026-11-10 PT).
 assert.equal(fresh.cards.length, BASE_CARD_IDS.length)
-assert.equal(RARE_COUNT * 3, CARDS.length)
-assert.equal(CARDS.filter((c) => rarityOf(c) !== 'rare').length, RARE_COUNT * 2)
+// The 300-card core is one rare in three; the t-080 wave adds mythics and
+// their rare answers on top, and every other card stays common or uncommon.
+assert.equal((RARE_COUNT - MYTHIC_ANSWER_RARE_IDS.size) * 3, 300)
+assert.equal(
+  CARDS.filter((c) => rarityOf(c) !== 'rare' && rarityOf(c) !== 'mythic')
+    .length,
+  (RARE_COUNT - MYTHIC_ANSWER_RARE_IDS.size) * 2,
+)
+assert.equal(MYTHIC_COUNT, MYTHIC_IDS.size)
+assert.ok(MYTHIC_COUNT >= 14, 'two mythics per crew and two mercenaries')
+assert.ok(
+  [...MYTHIC_IDS].every((id) => !BASE_CARD_IDS.includes(id)),
+  'mythics are pack unlocks, never base cards',
+)
 assert.equal(new Set(CARDS.map((c) => c.id)).size, CARDS.length)
 assert.equal(TEAMS.length, 6)
 
@@ -392,7 +408,7 @@ assert.match(slimeBoard, /'slime-pack-status-' \+ id/)
 assert.match(slimeBoard, /'slime-pack-rarity-' \+ id/)
 assert.match(slimeBoard, /'slime-pack-faction-' \+ id/)
 assert.match(slimeBoard, /rarityOf\(cardById\(id\)\)/)
-for (const rarity of ['common', 'uncommon', 'rare'])
+for (const rarity of ['common', 'uncommon', 'rare', 'mythic'])
   assert.ok(slimeBoard.includes('.sb-pack-tag.rarity-' + rarity))
 const revealFace = slimeBoard.match(/\.sb-pack-inspect \{([^}]+)\}/)?.[1] ?? ''
 assert.match(revealFace, /position: relative/)
@@ -409,16 +425,29 @@ let wallet = { ...fresh, meat: 1500 * PACK_COST }
 let refunded = 0
 let fighters = 0
 let sawDuplicate = false
+let mythicPacks = 0
 for (let i = 0; i < 1500; i++) {
   assert.equal(canBuyPack(wallet), true, 'packs never sell out')
   const next = buyPack(wallet, 91823 + i)
   assert.equal(next.lastPack.length, PACK_SIZE)
   assert.equal(new Set(next.lastPack).size, PACK_SIZE, 'three different cards')
   assert.ok(next.lastPack.every((id) => !fresh.cards.includes(id)))
+  const lead = rarityOf(CARDS.find((c) => c.id === next.lastPack[0])!)
+  assert.ok(
+    lead === 'rare' || lead === 'mythic',
+    'every pack leads with a rare or a mythic',
+  )
   assert.equal(
-    rarityOf(CARDS.find((c) => c.id === next.lastPack[0])!),
-    'rare',
-    'every pack leads with a rare',
+    lead === 'mythic',
+    packRollsMythic(91823 + i, wallet.opened),
+    'the lead upgrades to mythic exactly when its seeded roll says so',
+  )
+  if (lead === 'mythic') mythicPacks++
+  assert.ok(
+    next.lastPack
+      .slice(1)
+      .every((id) => rarityOf(CARDS.find((c) => c.id === id)!) !== 'mythic'),
+    'mythics only come in the lead slot',
   )
   assert.equal(
     CARDS.find((c) => c.id === next.lastPack[1])!.kind,
@@ -453,6 +482,15 @@ assert.ok(
   'at least half of all pack cards are fighters',
 )
 assert.ok(sawDuplicate && refunded > 0, 'duplicates come back as Meat')
+assert.ok(
+  Math.abs(mythicPacks / 1500 - MYTHIC_PACK_ODDS) < 0.03,
+  'about one pack in eight leads with a mythic: ' + mythicPacks + ' of 1500',
+)
+assert.deepEqual(
+  buyPack({ ...fresh, meat: PACK_COST }, 777).lastPack,
+  buyPack({ ...fresh, meat: PACK_COST }, 777).lastPack,
+  'pack draws, mythic roll included, are seeded and deterministic',
+)
 const packed = buyPack({ ...wallet, meat: PACK_COST }, 42)
 assert.equal(lastPackSummary(packed), packed.lastReward)
 assert.equal(

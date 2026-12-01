@@ -10,19 +10,26 @@ import {
   type Fighter,
 } from '../slimeCity/prototypes'
 import {
+  MYTHIC_ANSWER_RARE_IDS,
+  MYTHIC_CARDS,
+  MYTHIC_WAVE_IDS,
+} from '../slimeCity/mythicCards'
+import {
   GUTTER_CROWN_WAVE_THREE,
   GUTTER_CROWN_WAVE_THREE_RARE_IDS,
 } from '../slimeCity/gutterCrownWaveThree'
 import { RARE_COUNT, rarityOf } from '../slimeCity/progression'
 
 assert.equal(GUTTER_CROWN_WAVE_THREE.length, 36)
-assert.equal(CARDS.length, 300)
-assert.equal(RARE_COUNT, 100)
+assert.equal(CARDS.length, 300 + MYTHIC_CARDS.length)
+assert.equal(RARE_COUNT, 100 + MYTHIC_ANSWER_RARE_IDS.size)
 assert.equal(GUTTER_CROWN_WAVE_THREE_RARE_IDS.size, 12)
 assert.equal(new Set(CARDS.map((card) => card.id)).size, CARDS.length)
 assert.equal(new Set(CARDS.map((card) => card.name)).size, CARDS.length)
-assert.equal(CARDS.filter((card) => rarityOf(card) === 'rare').length, 100)
-assert.equal(CARDS.filter((card) => rarityOf(card) !== 'rare').length, 200)
+// The 300-card core keeps its 100/200 rarity split under the mythic wave.
+const core = CARDS.filter((card) => !MYTHIC_WAVE_IDS.has(card.id))
+assert.equal(core.filter((card) => rarityOf(card) === 'rare').length, 100)
+assert.equal(core.filter((card) => rarityOf(card) !== 'rare').length, 200)
 assert.equal(
   GUTTER_CROWN_WAVE_THREE.filter((card) => rarityOf(card) === 'rare').length,
   12,

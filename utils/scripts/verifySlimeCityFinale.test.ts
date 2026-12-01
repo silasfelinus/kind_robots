@@ -19,12 +19,20 @@ import {
 } from '../slimeCity/gutterCrownFinaleB'
 import {
   PACK_COST,
+  MYTHIC_COUNT,
   RARE_COUNT,
   buyPack,
   canBuyPack,
+  isRareOrBetter,
   newProgression,
   rarityOf,
 } from '../slimeCity/progression'
+import {
+  MYTHIC_ANSWER_RARE_IDS,
+  MYTHIC_CARDS,
+  MYTHIC_IDS,
+  MYTHIC_WAVE_IDS,
+} from '../slimeCity/mythicCards'
 
 const additions = [...GUTTER_CROWN_FINALE_A, ...GUTTER_CROWN_FINALE_B]
 const rarityCodes = new Set([
@@ -33,12 +41,20 @@ const rarityCodes = new Set([
 ])
 assert.equal(additions.length, 96)
 assert.equal(rarityCodes.size, 32)
-assert.equal(CARDS.length, 300)
-assert.equal(RARE_COUNT, 100)
-assert.equal(new Set(CARDS.map((c) => c.id)).size, 300)
-assert.equal(new Set(CARDS.map((c) => c.name)).size, 300)
-assert.equal(CARDS.filter((c) => rarityOf(c) === 'rare').length, 100)
-assert.equal(CARDS.filter((c) => rarityOf(c) !== 'rare').length, 200)
+// The complete core is 300 cards; the t-080 mythic wave sits on top of it.
+const core = CARDS.filter((c) => !MYTHIC_WAVE_IDS.has(c.id))
+assert.equal(core.length, 300)
+assert.equal(CARDS.length, 300 + MYTHIC_CARDS.length)
+assert.equal(RARE_COUNT, 100 + MYTHIC_ANSWER_RARE_IDS.size)
+assert.equal(MYTHIC_COUNT, MYTHIC_IDS.size)
+assert.equal(new Set(CARDS.map((c) => c.id)).size, CARDS.length)
+assert.equal(new Set(CARDS.map((c) => c.name)).size, CARDS.length)
+assert.equal(core.filter((c) => rarityOf(c) === 'rare').length, 100)
+assert.equal(core.filter((c) => rarityOf(c) !== 'rare').length, 200)
+assert.ok(
+  core.every((c) => rarityOf(c) !== 'mythic'),
+  'no core mythics',
+)
 assert.equal(additions.filter((c) => rarityOf(c) === 'rare').length, 32)
 
 function unit(
@@ -67,7 +83,7 @@ function unit(
 }
 
 for (const crew of TEAMS) {
-  const faction = CARDS.filter((card) => card.team === crew.id)
+  const faction = core.filter((card) => card.team === crew.id)
   const wave = additions.filter((card) => card.team === crew.id)
   const kinds = {
     creature: wave.filter((c) => c.kind === 'creature'),
@@ -206,16 +222,18 @@ for (const crew of TEAMS) {
 // Packs reach every card beyond the base collection (Silas, 2026-11-11 PT:
 // the pool is all non-starter cards; duplicates refund Meat).
 let wallet = { ...newProgression(), meat: 1000 * PACK_COST }
-for (let i = 0; i < 1500 && wallet.cards.length < 300; i++) {
+for (let i = 0; i < 1500 && wallet.cards.length < CARDS.length; i++) {
   assert.equal(canBuyPack(wallet), true, 'Pack ' + (i + 1) + ' is available')
   const next = buyPack(wallet, 20261102 + i * 187)
   assert.notEqual(next, wallet)
-  assert.equal(rarityOf(cardById(next.lastPack[0]!)), 'rare')
+  assert.ok(isRareOrBetter(cardById(next.lastPack[0]!)), 'pack leads rare')
   wallet = next
 }
-assert.equal(wallet.cards.length, 300)
-assert.equal(new Set(wallet.cards).size, 300)
+assert.equal(wallet.cards.length, CARDS.length)
+assert.equal(new Set(wallet.cards).size, CARDS.length)
 
 console.log(
-  'Slime City complete core: 300 distinct cards, six 40-card crews, 32 new rares, 96 real casts, 18 legal archetypes, packs reach all 300 PASS',
+  'Slime City complete core: 300 distinct core cards, six 40-card crews, 32 new rares, 96 real casts, 18 legal archetypes, packs reach all ' +
+    CARDS.length +
+    ' PASS',
 )

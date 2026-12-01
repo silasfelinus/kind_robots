@@ -2253,7 +2253,14 @@ function casualties(s: ClashState): void {
     )
     if (has(u, 'volatile')) {
       const foe = unitAt(s, opponent(u.side), u.lane)
-      const burst = clamp(cardById(u.cardId).burst ?? 1, 1, 2)
+      const ringmaster = s.units.some(
+        (v) =>
+          v.side === u.side &&
+          v.hp > 0 &&
+          evoStatics(v).some((r) => r.doubleBurst),
+      )
+      const burst =
+        clamp(cardById(u.cardId).burst ?? 1, 1, 2) * (ringmaster ? 2 : 1)
       if (foe) damage(foe, burst)
       else s.boss[opponent(u.side)] -= burst
     }
@@ -2326,14 +2333,15 @@ export function playClash(
         casualties(s)
       } else {
         s.units = s.units.filter((u) => u.uid !== old.uid)
-        if (!old.token) s.discards[side].push(old.cardId)
+        // A charmed rival's card goes home, never into this pile.
+        if (!old.token) s.discards[old.owner ?? side].push(old.cardId)
       }
       // A death-triggered rescue could have occupied the lane. The broker
       // still buys that slot, but an echo never enters the regular discard.
       const echo = unitAt(s, side, lane)
       if (echo) {
         s.units = s.units.filter((u) => u.uid !== echo.uid)
-        if (!echo.token) s.discards[side].push(echo.cardId)
+        if (!echo.token) s.discards[echo.owner ?? side].push(echo.cardId)
       }
       note(s, nameOf(old) + ' makes way for ' + card.name + '.', 'play', lane)
     }

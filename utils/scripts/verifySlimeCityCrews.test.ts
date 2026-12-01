@@ -33,8 +33,13 @@ import {
   type ModeId,
   type Side,
 } from '../slimeCity/prototypes'
+import { MYTHIC_CARDS, MYTHIC_WAVE_IDS } from '../slimeCity/mythicCards'
 import { chooseCpuAction } from '../slimeCity/cpu'
 import { playHeadless } from '../slimeCity/playtest'
+
+// Crew reviews cover each crew's core 40; the t-080 mythic wave has its
+// own suite (verifySlimeCityMythics).
+const coreCards = CARDS.filter((card) => !MYTHIC_WAVE_IDS.has(card.id))
 import { RIOT_EVOLUTIONS } from '../slimeCity/evolutions/riot'
 
 const classicBlackout = (
@@ -93,7 +98,10 @@ function arena(
 const at = (s: MatchState, id: number) => s.units.find((u) => u.id === id)
 
 // --- Six legal, distinct crew decks
-assert.equal(CARDS.length, TEAMS.length * (DECK_SIZE + 30) + 60)
+assert.equal(
+  CARDS.length,
+  TEAMS.length * (DECK_SIZE + 30) + 60 + MYTHIC_CARDS.length,
+)
 assert.equal(new Set(CARDS.map((c) => c.id)).size, CARDS.length)
 assert.equal(new Set(CARDS.map((c) => c.name)).size, CARDS.length)
 const crewKeywords = new Map<string, string>()
@@ -779,7 +787,7 @@ const EXCHANGE_ROSTER: Record<string, string> = {
   's3-exchange-ledger-greaves': 'Pallbearer Greaves',
   's3-exchange-collection-badge': 'Bone Tithe Sigil',
 }
-const exchangeCards = CARDS.filter((card) => card.team === 'exchange')
+const exchangeCards = coreCards.filter((card) => card.team === 'exchange')
 assert.equal(exchangeCards.length, 40, 'the Exchange fields 40 cards')
 assert.deepEqual(
   exchangeCards.map((card) => card.id).sort(),
@@ -846,7 +854,7 @@ const ANARKISS_IDS = [
   's3-riot-charred-sneakers',
   's3-riot-posthumous-saint',
 ]
-const anarkiss = CARDS.filter((card) => card.team === 'riot')
+const anarkiss = coreCards.filter((card) => card.team === 'riot')
 assert.deepEqual(
   anarkiss.map((card) => card.id).sort(),
   [...ANARKISS_IDS].sort(),

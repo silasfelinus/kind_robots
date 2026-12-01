@@ -3,6 +3,7 @@
 // advantage; rotating legal 20-card decks expose weak cards and neutral synergies.
 import assert from 'node:assert/strict'
 import { CARDS, TEAMS, type TeamId } from '../slimeCity/prototypes'
+import { MYTHIC_WAVE_IDS } from '../slimeCity/mythicCards'
 import {
   applyClashCommand,
   chooseClashCpu,
@@ -14,12 +15,14 @@ import { sweepAlliance } from './slimeCityAllianceBalanceReport'
 import { CPU_REACH_VIA_CONSTRUCTED_ONLY } from './lib/slimeCityCpuReach'
 
 const crews = TEAMS.map((t) => t.id)
-const mercenaries = CARDS.filter((c) => c.team === 'mercenary').map((c) => c.id)
-assert.equal(CARDS.length, 300)
+// The 300-card core; the t-080 mythic wave has its own deck sweep.
+const core = CARDS.filter((c) => !MYTHIC_WAVE_IDS.has(c.id))
+const mercenaries = core.filter((c) => c.team === 'mercenary').map((c) => c.id)
+assert.equal(core.length, 300)
 assert.equal(mercenaries.length, 60)
 
 const roster = Object.fromEntries(
-  crews.map((team) => [team, CARDS.filter((card) => card.team === team)]),
+  crews.map((team) => [team, core.filter((card) => card.team === team)]),
 ) as Record<TeamId, typeof CARDS>
 for (const team of crews) assert.equal(roster[team].length, 40, team)
 

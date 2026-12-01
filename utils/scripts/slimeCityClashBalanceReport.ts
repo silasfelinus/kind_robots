@@ -1,7 +1,16 @@
 // Slime City CLASH balance sweep: CPU vs CPU on every crew pairing, both seats.
 // Usage: npx tsx utils/scripts/slimeCityClashBalanceReport.ts [seedsPerPairing]
-import { CARDS, TEAMS, cardById, type Side } from '../slimeCity/prototypes'
 import {
+  CARDS,
+  TEAMS,
+  cardById,
+  type Side,
+  type TeamId,
+} from '../slimeCity/prototypes'
+import { MYTHIC_CARDS } from '../slimeCity/mythicCards'
+import {
+  CLASH_FIGHTERS_FIRST,
+  CLASH_GUESTS,
   CLASH_ROUND_LIMIT,
   applyClashCommand,
   chooseClashCpu,
@@ -30,18 +39,73 @@ export interface ClashSweep {
   cards: Record<string, { played: number; wins: number }>
 }
 
+/** Builds a crew's sweep deck; absent means the default Clash deck. */
+export type SweepDecks = (team: TeamId) => string[]
+
+/**
+ * A crew's default Clash deck with its mythic wave swapped in (t-080): both
+ * crew mythics and its rare answer each replace the last plain card of the
+ * same kind, and one mercenary mythic replaces the crew's mercenary guest.
+ * Signatures and the fighters earlier sweeps tuned in (CLASH_FIGHTERS_FIRST)
+ * stay, so the deck keeps its shape and its calibrated core.
+ */
+export function mythicClashDeck(team: TeamId): string[] {
+  const deck = clashDeck(team)
+  const crew = MYTHIC_CARDS.filter((card) => card.team === team)
+  const mercs = MYTHIC_CARDS.filter((card) => card.team === 'mercenary')
+  const merc = mercs[TEAMS.findIndex((t) => t.id === team) % mercs.length]!
+  const tuned = new Set(CLASH_FIGHTERS_FIRST[team]?.in ?? [])
+  const guest = deck.indexOf(CLASH_GUESTS[team])
+  const additions = [...crew, merc].map((card) => card.id)
+  if (guest >= 0) deck[guest] = merc.id
+  for (const id of additions) {
+    if (deck.includes(id)) continue
+    const kind = cardById(id).kind
+    const open = (want?: string) =>
+      deck.findLastIndex((old) => {
+        const card = cardById(old)
+        return (
+          !card.signature &&
+          !tuned.has(old) &&
+          !additions.includes(old) &&
+          (!want || card.kind === want)
+        )
+      })
+    const at = open(kind) >= 0 ? open(kind) : open()
+    deck[at] = id
+  }
+  return deck
+}
+
 export function playClashCpuGame(
   player: string,
   enemy: string,
   seed: number,
+  decks?: SweepDecks,
 ): ClashState {
-  let s = createClash(player as never, enemy as never, seed)
+  let s = createClash(
+    player as never,
+    enemy as never,
+    seed,
+    decks
+      ? {
+          decks: {
+            player: decks(player as TeamId),
+            enemy: decks(enemy as TeamId),
+          },
+        }
+      : {},
+  )
   for (let step = 0; !s.victor && step < 600; step++)
     s = applyClashCommand(s, chooseClashCpu(s, s.active))
   return s
 }
 
-export function sweepClash(seeds: number, offset = 1): ClashSweep {
+export function sweepClash(
+  seeds: number,
+  offset = 1,
+  decks?: SweepDecks,
+): ClashSweep {
   const out: ClashSweep = {
     games: 0,
     firstSeatWins: 0,
@@ -58,7 +122,7 @@ export function sweepClash(seeds: number, offset = 1): ClashSweep {
     for (const b of TEAMS) {
       if (a.id === b.id) continue
       for (let seed = offset; seed < offset + seeds; seed++) {
-        const s = playClashCpuGame(a.id, b.id, seed)
+        const s = playClashCpuGame(a.id, b.id, seed, decks)
         out.games++
         rounds += s.round
         if (s.victor === 'player') out.firstSeatWins++
@@ -194,8 +258,16 @@ if (process.argv[1]?.includes('slimeCityClashBalanceReport')) {
     )
     process.exit(0)
   }
-  const seeds = Number(process.argv[2] ?? 20)
-  const r = sweepClash(seeds, Number(process.argv[3] ?? 1))
+  // --mythics: every crew runs its mythic-wave deck (t-080).
+  const mythics = process.argv.includes('--mythics')
+  const args = process.argv.slice(2).filter((arg) => arg !== '--mythics')
+  const seeds = Number(args[0] ?? 20)
+  const r = sweepClash(
+    seeds,
+    Number(args[1] ?? 1),
+    mythics ? mythicClashDeck : undefined,
+  )
+  if (mythics) console.log('mythic-wave decks on both sides')
   console.log(
     'games ' +
       r.games +

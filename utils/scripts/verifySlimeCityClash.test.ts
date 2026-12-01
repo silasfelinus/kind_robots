@@ -11,6 +11,7 @@ import { alleyDeck } from '../slimeCity/alleys'
 import { CLASH_GLOSSARY, clashGlossaryParts } from '../slimeCity/glossary'
 import { CLASH_TWISTS } from '../slimeCity/clashTwists'
 import { CARDS, TEAMS, cardById, type Side } from '../slimeCity/prototypes'
+import { MYTHIC_CARDS } from '../slimeCity/mythicCards'
 import {
   CLASH_BOSS_HP,
   CLASH_DECK_SIZE,
@@ -78,17 +79,22 @@ const editorialCopy = CARDS.flatMap((card) => {
     })
   return faces
 })
-assert.equal(CARDS.length, 300, 'exactly 300 catalog cards are audited')
+assert.equal(
+  CARDS.length,
+  300 + MYTHIC_CARDS.length,
+  'the 300 core cards and the 20-card mythic wave are all audited',
+)
+assert.equal(MYTHIC_CARDS.length, 20)
 assert.equal(
   new Set([...Object.keys(CLASH_TWISTS), ...Object.keys(CLASH_EVOLUTIONS)])
     .size,
-  300,
-  'all 300 belong to a bespoke twist or authored evolution',
+  CARDS.length,
+  'every catalog card belongs to a bespoke twist or authored evolution',
 )
 assert.equal(
   editorialCopy.length,
-  922,
-  '300 x 3 plus 22 distinct level-three forks',
+  CARDS.length * 3 + 22,
+  'every card x 3 plus 22 distinct level-three forks',
 )
 for (const face of editorialCopy) {
   assert.ok(
@@ -135,7 +141,11 @@ assert.match(
   /clashCardText\(selectedCard,\s*3,\s*i === 1 \? 1 : 0\)/,
 )
 console.log(
-  'Slime City editorial audit: 300 cards, 922 independent card faces and 22 choice pairs PASS',
+  'Slime City editorial audit: ' +
+    CARDS.length +
+    ' cards, ' +
+    editorialCopy.length +
+    ' independent card faces and 22 choice pairs PASS',
 )
 
 function follower(
@@ -550,9 +560,11 @@ for (const card of CARDS) {
     assert.equal(b.level, level)
     assert.ok(b.plays === 1 || b.plays === 2)
     if (card.kind === 'creature') {
+      // Cold Clutch Egg (t-080) is the 0-power late bloomer at level 1.
       const nonattacker =
-        level === 3 &&
-        ['calico', 'watcher', 'merc-roof-dentist'].includes(card.id)
+        (level === 3 &&
+          ['calico', 'watcher', 'merc-roof-dentist'].includes(card.id)) ||
+        (level === 1 && card.id === 'm1-ironjaw-cold-clutch-egg')
       const hatchling =
         level === 1 && ['chimera', 'juggernaut'].includes(card.id)
       const clawSupport =

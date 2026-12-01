@@ -13,6 +13,7 @@ import {
   type Fighter,
   type TeamId,
 } from '../slimeCity/prototypes'
+import { MYTHIC_ANSWER_RARE_IDS } from '../slimeCity/mythicCards'
 import {
   MERCENARY_CARDS,
   MERCENARY_RARE_IDS,
@@ -38,8 +39,10 @@ assert.equal(
 assert.equal(new Set(CARDS.map((card) => card.id)).size, CARDS.length)
 assert.equal(new Set(CARDS.map((card) => card.name)).size, CARDS.length)
 assert.equal(
-  CARDS.filter((card) => rarityOf(card) !== 'rare').length,
-  RARE_COUNT * 2,
+  CARDS.filter(
+    (card) => rarityOf(card) !== 'rare' && rarityOf(card) !== 'mythic',
+  ).length,
+  (RARE_COUNT - MYTHIC_ANSWER_RARE_IDS.size) * 2,
 )
 assert.ok(
   MERCENARY_CARDS.every((card) => card.team === 'mercenary' && !card.signature),

@@ -1,6 +1,10 @@
 <!-- One Clash card face, authored at full size: art, plays, badge, name, rules. -->
 <template>
-  <span class="ccf" :class="'lv-' + level">
+  <span
+    class="ccf"
+    :class="['lv-' + level, { 'is-mythic': mythic }]"
+    :data-rarity="rarity"
+  >
     <SlimeCityArtwork
       class="ccf-art"
       :image-id="slimeCardArtId(card.id, level, pick ?? 0)"
@@ -64,7 +68,12 @@
       label ("Armor:", "Arrive:") picked out, at a larger size.
     -->
     <span class="ccf-rules">
-      <small>{{ kind }}</small>
+      <small
+        >{{ kind
+        }}<b v-if="mythic" class="ccf-mythic" data-testid="mythic-badge"
+          >✦ MYTHIC</b
+        ></small
+      >
       <span v-if="rules" class="ccf-text">
         <span v-for="(line, i) in ruleLines" :key="i" class="ccf-line">
           <template v-for="(part, j) in line" :key="j">
@@ -126,6 +135,7 @@ import {
   clashPlayCost,
 } from '~/utils/slimeCity/clash'
 import { useSlimeCityStore } from '~/stores/slimeCity'
+import { rarityOf } from '~/utils/slimeCity/progression'
 import {
   clashStageTitle,
   type EvoPick,
@@ -160,6 +170,8 @@ const props = withDefaults(
 const maxLevel = CLASH_MAX_LEVEL
 const lab = useSlimeCityStore()
 const card = computed(() => cardById(props.cardId))
+const rarity = computed(() => rarityOf(card.value))
+const mythic = computed(() => rarity.value === 'mythic')
 /** Evolved stage name (Solforge-style): what this card becomes at its level. */
 const stageTitle = computed(() =>
   clashStageTitle(props.cardId, props.level, props.pick),
@@ -264,6 +276,55 @@ const kind = computed(() =>
   box-shadow:
     0 0 26px #ffb80066,
     0 10px 22px #000a;
+}
+/*
+  Mythic frame (t-080): a gilded double edge and a slow shimmer in the
+  theme's warning and accent tokens, distinct from every level glow.
+*/
+.ccf.is-mythic {
+  border: 3px solid var(--color-warning);
+  box-shadow:
+    inset 0 0 0 2px var(--color-accent),
+    0 0 26px color-mix(in oklab, var(--color-warning) 55%, transparent),
+    0 10px 22px #000a;
+}
+.ccf.is-mythic::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(
+    115deg,
+    transparent 35%,
+    color-mix(in oklab, var(--color-warning) 30%, transparent) 50%,
+    transparent 65%
+  );
+  background-size: 250% 100%;
+  animation: ccf-mythic-shimmer 4.5s linear infinite;
+}
+@keyframes ccf-mythic-shimmer {
+  from {
+    background-position: 125% 0;
+  }
+  to {
+    background-position: -125% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ccf.is-mythic::after {
+    animation: none;
+  }
+}
+.ccf-mythic {
+  margin-left: 2cqw;
+  padding: 0.4cqw 2cqw;
+  border-radius: 2cqw;
+  background: var(--color-warning);
+  color: var(--color-warning-content);
+  font-weight: 950;
+  letter-spacing: 0.06em;
 }
 .ccf-art {
   position: absolute;

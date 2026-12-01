@@ -2841,8 +2841,12 @@ class BurrowBuddy implements ArcadeGameInstance {
       })
       if (c.dir !== null && !dangerous) {
         const cost =
-          c.dist + (forStone ? Math.abs(distance - 1) * 4
-            : firingLane ? 0 : Math.abs(distance - 2) * 3 + 6)
+          c.dist +
+          (forStone
+            ? Math.abs(distance - 1) * 4
+            : firingLane
+              ? 0
+              : Math.abs(distance - 2) * 3 + 6)
         if (!best || cost < best.cost) best = { dir: c.dir, cost }
       }
       if (c.dist >= 14 || (dangerous && c.dir !== null)) continue
@@ -2856,8 +2860,12 @@ class BurrowBuddy implements ArcadeGameInstance {
       }
     }
     const toward: Dir = dx === 0 ? (dy > 0 ? 2 : 0) : dx > 0 ? 1 : 3
-    if (!forStone && (dx === 0 || dy === 0) && dist > 1 &&
-        !blocked(me.tx + DX[toward]!, me.ty + DY[toward]!)) {
+    if (
+      !forStone &&
+      (dx === 0 || dy === 0) &&
+      dist > 1 &&
+      !blocked(me.tx + DX[toward]!, me.ty + DY[toward]!)
+    ) {
       held[names[toward]] = true
     } else if (best) held[names[best.dir]] = true
     else if (dist <= 1) {

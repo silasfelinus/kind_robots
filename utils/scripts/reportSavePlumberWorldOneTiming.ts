@@ -114,7 +114,10 @@ const sluicegateRoute: Route = (game, step) => {
   for (let i = 0; i < LIMIT_TICKS && game.mode === 'play'; i++) {
     const frame = emptyInput()
     frame.held.right = true
-    const valve = game.valves.find((v) => !v.open)
+    // Spawn order is row-major; the highest (last) valve is first in the array.
+    const valve = game.valves
+      .filter((v) => !v.open)
+      .sort((a, b) => a.x - b.x)[0]
     if (valve && valve.x - game.hero.x <= 48) frame.pressed.x = true
     const next = [68, 88].find(
       (col) => game.hero.x < col * TILE && col * TILE - game.hero.x < 32,

@@ -210,82 +210,82 @@
         >
           <span aria-hidden="true" class="text-2xl leading-none">×</span>
         </button>
-      <section
-        aria-label="Against Malaria Foundation"
-        class="visitor-mission mx-auto w-full overflow-hidden"
-      >
-        <div class="visitor-mission-ribbon" aria-hidden="true" />
-        <div class="visitor-mission-letter">
-          <div class="visitor-mission-sender">
-            <div class="visitor-mission-stamp">
-              <user-avatar
-                :user-id="1"
-                username="Silas Knight"
-                class="size-full"
-              />
-            </div>
-            <div
-              class="visitor-mission-actions"
-              role="group"
-              aria-label="Postcard actions"
-            >
-              <button
-                type="button"
-                class="visitor-mission-action"
-                :aria-pressed="butterfliesReleased"
-                :aria-label="
-                  butterfliesReleased
-                    ? 'Let the butterflies rest'
-                    : 'Release the butterflies'
-                "
-                :title="
-                  butterfliesReleased
-                    ? 'Let the butterflies rest'
-                    : 'Release the butterflies'
-                "
-                @click="toggleAmiButterflies"
-              >
-                <icon
-                  name="kind-icon:butterfly"
-                  class="size-8"
-                  aria-hidden="true"
+        <section
+          aria-label="Against Malaria Foundation"
+          class="visitor-mission mx-auto w-full overflow-hidden"
+        >
+          <div class="visitor-mission-ribbon" aria-hidden="true" />
+          <div class="visitor-mission-letter">
+            <div class="visitor-mission-sender">
+              <div class="visitor-mission-stamp">
+                <user-avatar
+                  :user-id="1"
+                  username="Silas Knight"
+                  class="size-full"
                 />
-              </button>
-              <a
-                href="https://www.againstmalaria.com/amibot"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="visitor-mission-action"
-                aria-label="Fight malaria: Donate directly (opens in a new tab)"
-                title="Donate directly to Against Malaria"
+              </div>
+              <div
+                class="visitor-mission-actions"
+                role="group"
+                aria-label="Postcard actions"
               >
-                <icon
-                  name="kind-icon:hand-heart"
-                  class="size-8"
-                  aria-hidden="true"
-                />
-              </a>
+                <button
+                  type="button"
+                  class="visitor-mission-action"
+                  :aria-pressed="butterfliesReleased"
+                  :aria-label="
+                    butterfliesReleased
+                      ? 'Let the butterflies rest'
+                      : 'Release the butterflies'
+                  "
+                  :title="
+                    butterfliesReleased
+                      ? 'Let the butterflies rest'
+                      : 'Release the butterflies'
+                  "
+                  @click="toggleAmiButterflies"
+                >
+                  <icon
+                    name="kind-icon:butterfly"
+                    class="size-8"
+                    aria-hidden="true"
+                  />
+                </button>
+                <a
+                  href="https://www.againstmalaria.com/amibot"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="visitor-mission-action"
+                  aria-label="Fight malaria: Donate directly (opens in a new tab)"
+                  title="Donate directly to Against Malaria"
+                >
+                  <icon
+                    name="kind-icon:hand-heart"
+                    class="size-8"
+                    aria-hidden="true"
+                  />
+                </a>
+              </div>
             </div>
-          </div>
-          <div class="visitor-mission-copy min-w-0">
-            <h2
+            <div class="visitor-mission-copy min-w-0">
+              <h2
                 id="visitor-mission-title"
                 class="font-serif text-2xl font-black leading-tight"
               >
-              A note from the developer:
-            </h2>
-            <div class="mt-3 space-y-3">
-              <p
-                v-for="(paragraph, index) in founderNoteParagraphs"
-                :key="index"
-                class="whitespace-pre-wrap"
-              >
-                {{ paragraph }}
-              </p>
+                A note from the developer:
+              </h2>
+              <div class="mt-3 space-y-3">
+                <p
+                  v-for="(paragraph, index) in founderNoteParagraphs"
+                  :key="index"
+                  class="whitespace-pre-wrap"
+                >
+                  {{ paragraph }}
+                </p>
+              </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
       </div>
     </dialog>
     <dialog
@@ -680,7 +680,7 @@ function featureStyle(feature: FeaturedExperience) {
 }
 
 .visitor-mission-invitation {
-  width: clamp(5rem, 24%, 8rem);
+  width: clamp(6rem, 36%, 11rem);
   aspect-ratio: 16 / 9;
 }
 

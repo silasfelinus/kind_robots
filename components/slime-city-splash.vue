@@ -49,14 +49,19 @@
     <div class="scs-content">
       <header class="scs-head">
         <h1 id="slime-splash-title" class="scs-title">
-          <span
-            v-for="(letter, i) in TITLE"
-            :key="i"
-            class="scs-letter"
-            :class="{ gap: letter === ' ' }"
-            :style="{ animationDelay: 0.08 + i * 0.05 + 's' }"
-            >{{ letter }}</span
-          >
+          <span class="scs-wordmark">
+            SLIME CITY
+            <span
+              v-for="(position, i) in DRIP_POSITIONS"
+              :key="position"
+              class="scs-title-drip"
+              aria-hidden="true"
+              :style="{
+                left: position + '%',
+                animationDelay: 0.08 + i * 0.15 + 's',
+              }"
+            ></span>
+          </span>
         </h1>
         <span class="scs-toxic" aria-hidden="true">TOXIC BY DESIGN</span>
         <p class="scs-tagline">
@@ -347,7 +352,7 @@ onMounted(() => {
   backgroundScene.value = chooseGutterScene()
 })
 
-const TITLE = 'SLIME CITY'.split('')
+const DRIP_POSITIONS = [5, 16, 36, 62, 91]
 
 const TONES: Record<Team['color'], string> = {
   red: '#fe6657',
@@ -639,29 +644,25 @@ onBeforeUnmount(() => clearTimeout(timer))
   font-size: clamp(2.4rem, min(9cqw, 15cqh), 7rem);
   font-weight: 1000;
   font-style: italic;
-  line-height: 0.9;
-  letter-spacing: -0.06em;
+  line-height: 1.05;
+  letter-spacing: -0.015em;
   white-space: nowrap;
+  overflow: visible;
   color: #c5ff59;
   text-shadow:
     0 0.06em 0 #4f8a1c,
     0 0 0.4em #c5ff5966,
     0 0 1.2em #ff538144;
 }
-.scs-letter {
+.scs-wordmark {
   display: inline-block;
   position: relative;
-  animation: scs-drop 0.55s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  animation: scs-drop 0.55s cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
 }
-.scs-letter.gap {
-  width: 0.28em;
-}
-.scs-letter:nth-child(3n + 1)::after,
-.scs-letter:nth-child(4n + 2)::after {
-  content: '';
+.scs-title-drip {
   position: absolute;
-  left: 42%;
-  top: 86%;
+  pointer-events: none;
+  top: 80%;
   width: 0.09em;
   height: 0.22em;
   border-radius: 0 0 999px 999px;
@@ -669,10 +670,6 @@ onBeforeUnmount(() => clearTimeout(timer))
   box-shadow: 0 0 6px #c5ff59aa;
   transform-origin: top;
   animation: scs-drip 3.6s ease-in infinite;
-  animation-delay: inherit;
-}
-.scs-letter.gap::after {
-  display: none;
 }
 .scs-tagline {
   margin: 0;
@@ -1049,8 +1046,8 @@ onBeforeUnmount(() => clearTimeout(timer))
 
 @media (prefers-reduced-motion: reduce) {
   .scs,
-  .scs-letter,
-  .scs-letter::after,
+  .scs-wordmark,
+  .scs-title-drip,
   .scs-pool,
   .scs-backdrop,
   .scs-tile,
@@ -1111,7 +1108,7 @@ onBeforeUnmount(() => clearTimeout(timer))
   position: relative;
   z-index: 1;
   max-width: 100%;
-  padding: 0.12em 0.22em 0.2em;
+  padding: 0.14em 0.28em 0.26em;
   background:
     radial-gradient(circle, #ff299e55 0.8px, transparent 1px) 0 0 / 5px 5px,
     #140e1b;
@@ -1119,7 +1116,7 @@ onBeforeUnmount(() => clearTimeout(timer))
   color: #d5ff22;
   font-family: Impact, 'Arial Black', system-ui, sans-serif;
   font-size: clamp(2.5rem, min(11cqw, 15cqh), 8rem);
-  letter-spacing: -0.045em;
+  letter-spacing: -0.015em;
   text-shadow: 0.045em 0.055em #9a237f;
   transform: rotate(-2deg);
 }
@@ -1232,7 +1229,7 @@ onBeforeUnmount(() => clearTimeout(timer))
     padding-top: 0;
   }
   .scs-title {
-    font-size: clamp(2rem, min(12cqw, 11cqh), 7rem);
+    font-size: clamp(2rem, min(11.5cqw, 11cqh), 7rem);
   }
   .scs-toxic,
   .scs-tagline {

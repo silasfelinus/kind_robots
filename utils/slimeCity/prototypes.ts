@@ -4632,7 +4632,7 @@ const PARITY_KEYWORD_WORTH: Record<Keyword, number> = {
   pierce: 1,
   snare: 1,
   collect: 1,
-  prowl: 1,
+  prowl: 0,
 }
 
 /** What a creature is worth beyond its hp, attack and armor. */

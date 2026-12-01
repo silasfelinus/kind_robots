@@ -444,7 +444,7 @@ export const CLASH_TRAIT_TEXT: Record<Keyword, string> = {
   pierce: 'Pierce: ignores 1 armor.',
   snare: 'Snare: struck rivals skip a strike.',
   collect: 'Collect: gains +1 power on a kill.',
-  prowl: 'Prowl: once a turn, may step to an empty adjacent alley.',
+  prowl: 'Prowl: may sidestep.',
 }
 /**
  * A fighter's own trait line. Volatile names the card's printed burst

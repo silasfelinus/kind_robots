@@ -1502,20 +1502,13 @@ assert.equal(
   48,
 )
 assert.ok(originRuns.every((run) => run.actions > 0))
-const unresolvedOrigins = new Set([
-  'ferris-wheel',
-  'bell-and-the-door',
-  'probability-of-panic',
-  'equation-that-escaped',
-])
-assert.ok(
-  originRuns.every(
-    (run) => unresolvedOrigins.has(run.stage) || run.outcome === 'victory',
-  ),
-  'previously earned origin victories must not regress',
-)
 console.log('Origin earned coverage: ' + JSON.stringify(originRuns))
 console.log('Origin alternative attempts: ' + JSON.stringify(originRetries))
+assert.deepEqual(
+  originRuns.filter((run) => run.outcome !== 'victory'),
+  [],
+  'all 48 origins must have an earned victory in both allegiances',
+)
 
 // Identity-locked rescue scenarios cannot strand someone without the needed
 // power, even if a saved menu or scripted call bypasses the visual filter.

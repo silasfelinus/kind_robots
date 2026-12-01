@@ -1,10 +1,10 @@
 <template>
   <form
-    class="flex flex-col gap-3"
+    class="@container flex flex-col gap-3"
     data-testid="slime-radio-editor"
     @submit.prevent="save"
   >
-    <div class="grid gap-2 sm:grid-cols-2">
+    <div class="grid gap-2 @md:grid-cols-2">
       <label class="form-control">
         <span class="label-text text-xs font-bold">Title</span>
         <input

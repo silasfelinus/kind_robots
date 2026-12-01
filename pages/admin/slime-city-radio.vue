@@ -37,9 +37,9 @@
 
     <section
       v-else
-      class="grid min-h-0 flex-1 gap-3 p-3 md:grid-cols-[minmax(16rem,22rem)_1fr]"
+      class="kr-panes gap-3 p-3 md:grid-cols-[minmax(16rem,22rem)_1fr]"
     >
-      <aside class="flex min-h-0 flex-col gap-2">
+      <aside class="kr-pane gap-2">
         <div class="flex flex-wrap gap-1" role="tablist" aria-label="Stations">
           <button
             type="button"
@@ -105,7 +105,7 @@
 
         <p v-if="radio.loading" class="text-sm" role="status">Tuning in…</p>
         <ul
-          class="kr-scroll min-h-0 flex-1 space-y-1 overflow-y-auto pr-1"
+          class="kr-pane-scroll space-y-1 pr-1"
           data-testid="slime-radio-list"
         >
           <li v-for="entry in radio.filtered" :key="entry.id">
@@ -155,7 +155,7 @@
 
       <article
         v-if="radio.selected"
-        class="kr-scroll flex min-h-0 flex-col gap-3 overflow-y-auto rounded-2xl bg-base-200 p-3"
+        class="kr-pane-scroll flex flex-col gap-3 rounded-2xl bg-base-200 p-3"
       >
         <div
           v-if="radio.error"

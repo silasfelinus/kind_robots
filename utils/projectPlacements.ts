@@ -27,6 +27,11 @@ export const PROJECT_PLACEMENTS: Record<string, ProjectPlacement> = {
     tabKey: 'chessweeper',
     route: '/play/chessweeper',
   },
+  'bespoke-abode': {
+    channelKey: 'arcade',
+    tabKey: 'bespoke-abode',
+    route: '/play/bespoke-abode',
+  },
   'hopeful-hues': {
     channelKey: 'arcade',
     tabKey: 'hopeful-hues',

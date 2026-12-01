@@ -131,6 +131,13 @@ export const SHARE_PREVIEWS: readonly SharePreview[] = [
       'A hopecore rainbow match-three with Superkate and the Kind Robots, and a Back button.',
   },
   {
+    route: '/play/bespoke-abode',
+    image: '/bespoke-abode/front/link-preview.webp',
+    title: 'Bespoke Abode',
+    description:
+      'Design, dye and arrange dream rooms in six styles, share your homes and enter weekly themed contests.',
+  },
+  {
     route: '/play/ruler-hooked',
     image: '/ruler-hooked/hero.webp',
     title: 'The Ruler Is Hooked',

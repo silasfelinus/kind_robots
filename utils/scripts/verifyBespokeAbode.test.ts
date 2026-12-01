@@ -551,12 +551,40 @@ check(
 )
 
 check(
-  'admin route, tab, chat room and store are wired; components never fetch',
+  'public Play route, tab, chat room and store are wired; components never fetch',
   () => {
-    const tab = read('content/channels/admin/bespoke-abode.md')
-    assert.match(tab, /route: \/admin\/bespoke-abode/)
-    assert.match(tab, /requiredRole: ADMIN/)
-    const page = read('pages/admin/bespoke-abode.vue')
+    const tab = read('content/channels/arcade/bespoke-abode.md')
+    assert.match(tab, /channelKey: arcade/)
+    assert.match(tab, /route: \/play\/bespoke-abode/)
+    assert.doesNotMatch(tab, /requiredRole/)
+    assert.ok(!exists('pages/admin/bespoke-abode.vue'))
+    assert.match(
+      read('nuxt.config.ts'),
+      /'\/admin\/bespoke-abode': \{\s*redirect: \{ to: '\/play\/bespoke-abode'/,
+    )
+    assert.match(
+      read('utils/projectPlacements.ts'),
+      /route: '\/play\/bespoke-abode'/,
+    )
+    for (const art of [
+      'splash',
+      'highlight',
+      'link-preview',
+      'tutorial',
+      'icon',
+    ]) {
+      assert.ok(exists(`public/bespoke-abode/front/${art}.webp`), art)
+    }
+    assert.match(tab, /image: \/bespoke-abode\/front\/splash\.webp/)
+    assert.match(
+      read('components/home/home-visitor-directory.vue'),
+      /image: '\/bespoke-abode\/front\/highlight\.webp'/,
+    )
+    assert.match(
+      read('utils/sharePreview.ts'),
+      /image: '\/bespoke-abode\/front\/link-preview\.webp'/,
+    )
+    const page = read('pages/play/bespoke-abode.vue')
     assert.match(page, /class="kr-surface/)
     assert.match(page, /<header-page-bar/)
     for (const name of [

@@ -42,6 +42,7 @@ const publicRoutes = [
   '/play/mandarin',
   '/play/chessweeper',
   '/play/hopeful-hues',
+  '/play/bespoke-abode',
   '/play/ruler-hooked',
   '/storybook',
   '/art',

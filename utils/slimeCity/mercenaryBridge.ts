@@ -1,5 +1,4 @@
 import {
-  STARTER_CARD_IDS,
   allianceProblems,
   allianceStarterWithMix,
   type AllianceDeck,
@@ -7,8 +6,10 @@ import {
 import { CLASH_GUESTS } from './clash'
 import { CARDS, cardById, type Card, type TeamId } from './prototypes'
 
-/** Crew-neutral tactical tools. Use free mercenaries, not faction-specific buffs.
- * Availability is equal across crews; strategic benefit must still be measured. */
+/** Crew-neutral tactical tools: mercenaries, not faction-specific buffs.
+ * Since the 2026-12-01 collection reset these are pack unlocks rather than
+ * free cards, but availability is still equal across crews; strategic
+ * benefit must still be measured. */
 export type MercenaryBridgePlan = 'control' | 'synergy'
 
 const PREFERENCES: Record<
@@ -55,10 +56,7 @@ const PREFERENCES: Record<
 
 const existingStarterGuests = new Set(Object.values(CLASH_GUESTS))
 const baseMercenaries = CARDS.filter(
-  (card) =>
-    card.team === 'mercenary' &&
-    STARTER_CARD_IDS.has(card.id) &&
-    !existingStarterGuests.has(card.id),
+  (card) => card.team === 'mercenary' && !existingStarterGuests.has(card.id),
 )
 
 function choose(

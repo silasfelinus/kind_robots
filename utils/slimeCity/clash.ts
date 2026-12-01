@@ -420,10 +420,21 @@ export const CLASH_TRAIT_TEXT: Record<Keyword, string> = {
   swarm: 'Swarm: +1 power next to an ally.',
   leech: 'Leech: heals 1 when it hits.',
   bulldoze: 'Bulldoze: extra damage hits boss.',
-  volatile: 'Volatile: bursts on defeat.',
+  volatile: 'Volatile 1: deals 1 when it dies.',
   pierce: 'Pierce: ignores 1 armor.',
   snare: 'Snare: struck rivals skip a strike.',
   collect: 'Collect: gains +1 power on a kill.',
+}
+/**
+ * A fighter's own trait line. Volatile names the card's printed burst
+ * (Silas, 2026-12-01 PT: "Their volatility effect is not clearly spelled out
+ * currently"). The burst is fixed per card; level and power boosts do not
+ * change it.
+ */
+export function clashTraitText(card: Card, keyword: Keyword): string {
+  if (keyword !== 'volatile') return CLASH_TRAIT_TEXT[keyword]
+  const burst = clamp(card.burst ?? 1, 1, 2)
+  return 'Volatile ' + burst + ': deals ' + burst + ' when it dies.'
 }
 /** No changes to CARDS or the legacy battle engines. */
 export function clashBalance(
@@ -690,7 +701,7 @@ export function clashCardText(
       : evolvedText
   if (card.kind === 'creature')
     return [
-      ...(card.keywords ?? []).map((k) => CLASH_TRAIT_TEXT[k]),
+      ...(card.keywords ?? []).map((k) => clashTraitText(card, k)),
       clashTwistText(card.id, level),
       clashEvolutionText(card, level, pick),
     ]

@@ -149,7 +149,7 @@ export const CLASH_GLOSSARY: ClashGlossaryEntry[] = [
     term: 'Volatile',
     icon: '✹',
     definition:
-      'When defeated, the fighter deals 1 damage (2 for some cards) to the opposing fighter in its lane, or the rival boss if empty. Removing Volatile prevents that explosion.',
+      'When it falls, the fighter deals its Volatile number (1, or 2 on a few cards) to the rival fighter across its alley, or to the rival boss if that alley is empty. The number is printed on the card and does not grow with level or power boosts. Removing Volatile prevents the explosion.',
     aliases: ['volatile'],
   },
 ]

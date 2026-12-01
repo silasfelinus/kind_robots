@@ -83,7 +83,7 @@ assert.ok(
   'bridge kits must not duplicate pre-owned faction guest mercenaries',
 )
 for (const pkg of [control, synergy]) {
-  assert.ok(pkg.every((id) => STARTER_CARD_IDS.has(id)))
+  assert.ok(pkg.every((id) => cardById(id).team === 'mercenary'))
   assert.equal(pkg.filter((id) => cardById(id).kind === 'creature').length, 2)
   assert.equal(pkg.filter((id) => cardById(id).kind !== 'creature').length, 2)
 }
@@ -109,7 +109,12 @@ for (const general of crews)
         'add four new neutral cards, preserving existing mercenary guests',
       )
       assert.ok(required.every((id) => deck.cards.includes(id)))
-      assert.ok(deck.cards.every((id) => STARTER_CARD_IDS.has(id)))
+      assert.ok(
+        deck.cards.every(
+          (id) =>
+            STARTER_CARD_IDS.has(id) || cardById(id).team === 'mercenary',
+        ),
+      )
       assert.deepEqual(
         deck.cards.filter((id) => cardById(id).team === ally),
         baseline.cards.filter((id) => cardById(id).team === ally),

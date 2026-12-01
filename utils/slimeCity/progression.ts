@@ -3,7 +3,12 @@
 // The real-money/cash-out path is deliberately absent.
 import { FACTION_CAMPAIGNS } from './campaign'
 import { MERCENARY_RARE_IDS } from './mercenaryCards'
-import { BASE_CARD_IDS, BASE_CARD_SET } from './baseCollection'
+import {
+  BASE_CARD_IDS,
+  BASE_CARD_SET,
+  COLLECTION_EDITION,
+  RELOCKED_CARD_SET,
+} from './baseCollection'
 import { GUTTER_CROWN_WAVE_THREE_RARE_IDS } from './gutterCrownWaveThree'
 import { GUTTER_CROWN_FINALE_A_RARE_IDS } from './gutterCrownFinaleA'
 import { GUTTER_CROWN_FINALE_B_RARE_IDS } from './gutterCrownFinaleB'
@@ -88,6 +93,12 @@ export interface Progression {
   weekly: ChallengeWindow
   evergreen: EvergreenLedger
   lastReward: string
+  /**
+   * Collection edition this save was restored under. Absent on saves from
+   * before the 2026-12-01 collection reset, which still hold the relocked
+   * formerly free cards; restore strips those once and stamps the edition.
+   */
+  collection?: typeof COLLECTION_EDITION
 }
 /**
  * Permanent missions (Conductor slime-city/t-010): claimed once ever, paid
@@ -724,6 +735,7 @@ export function newProgression(now = new Date()): Progression {
     evergreen: newEvergreen(),
     lastReward:
       'Win CPU battles to earn virtual Meat. In Slime City, Meat is money.',
+    collection: COLLECTION_EDITION,
   }
 }
 export function refreshPeriods(
@@ -1235,18 +1247,46 @@ export function canBuyPack(progress: Progression): boolean {
  * per pack. Every purchase uses the same permanent non-starter pool.
  * Previously acquired non-starters can repeat; each refunds
  * PACK_DUPLICATE_REFUND Meat.
+ *
+ * Fighters first (Silas, 2026-12-01 PT, after a dozen packs: "most of them
+ * have felt like gear, and it's underwhelming ... we need funner gear and a
+ * better gear/character ratio"). The pool is mostly specials, so a flat draw
+ * dealt a fighter about one card in seven. Now the rare slot is a fighter two
+ * packs in three and the middle slot is always a fighter while the pool has
+ * one; the last slot stays open to any card.
  */
+export const PACK_SLOTS: readonly PackSlot[] = [
+  { rare: true, fighterOdds: 2 / 3 },
+  { rare: false, fighterOdds: 1 },
+  { rare: false, fighterOdds: 0 },
+]
+export interface PackSlot {
+  rare: boolean
+  /** Chance this slot insists on a fighter; 0 leaves it open to any card. */
+  fighterOdds: number
+}
 export function buyPack(original: Progression, entropy: number): Progression {
   if (!canBuyPack(original)) return original
   let pool = [...PACK_POOL]
   const gained: string[] = []
   for (let slot = 0; slot < PACK_SIZE && pool.length; slot++) {
-    const wantRare = slot === 0
-    const preferred = pool.filter((c) => (rarityOf(c) === 'rare') === wantRare)
+    const rule = PACK_SLOTS[slot] ?? { rare: false, fighterOdds: 0 }
+    const index = original.opened * 3 + slot
+    const roll = (seededHash(entropy, index, 0x9ac4) % 1000) / 1000
+    const wantFighter = roll < rule.fighterOdds
+    const tiers = [
+      pool.filter(
+        (c) =>
+          (rarityOf(c) === 'rare') === rule.rare &&
+          (!wantFighter || c.kind === 'creature'),
+      ),
+      pool.filter((c) => (rarityOf(c) === 'rare') === rule.rare),
+      pool,
+    ]
     const card = chooseOne(
-      preferred.length ? preferred : pool,
+      tiers.find((tier) => tier.length) ?? pool,
       entropy,
-      original.opened * 3 + slot,
+      index,
     )
     gained.push(card.id)
     pool = pool.filter((c) => c.id !== card.id)
@@ -1334,13 +1374,19 @@ export function restoreProgression(
   )
     return blank
   const ids = new Set(CARDS.map((c) => c.id))
+  // Pre-reset saves hold the relocked cards only because they were free;
+  // packs never dealt base cards, so nothing a player opened is lost.
+  const resetPending = p.collection !== COLLECTION_EDITION
   // Every account owns the base collection (Silas, 2026-11-10 PT), whatever
   // an older save recorded.
   const cards = [
     ...new Set([
       ...BASE_CARD_IDS,
       ...p.cards.filter(
-        (id): id is string => typeof id === 'string' && ids.has(id),
+        (id): id is string =>
+          typeof id === 'string' &&
+          ids.has(id) &&
+          !(resetPending && RELOCKED_CARD_SET.has(id)),
       ),
     ]),
   ]
@@ -1451,6 +1497,7 @@ export function restoreProgression(
       daily: cleanWin(p.daily, 'daily'),
       weekly: cleanWin(p.weekly, 'weekly'),
       evergreen: restoreEvergreen(p.evergreen),
+      collection: COLLECTION_EDITION,
     },
     now,
   )

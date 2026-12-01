@@ -277,7 +277,7 @@
         <div class="sb-pack-copy">
           <strong>STREET PACK</strong>
           <p>
-            3 cards · 1 rare · duplicates refund
+            3 cards · 1 rare · 1+ fighter · duplicates refund
             <SlimeCityMeatIcon class="sb-inline-meat" />{{
               PACK_DUPLICATE_REFUND
             }}

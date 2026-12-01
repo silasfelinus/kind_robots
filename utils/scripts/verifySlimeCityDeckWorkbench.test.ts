@@ -95,14 +95,11 @@ for (const team of TEAMS) {
   )
 }
 
-// Silas, 2026-11-10 PT: every account owns the base collection from the
-// start (each crew's 20-card starter plus 20 mercenaries); packs only ever
-// add cards beyond it.
+// Collection reset (Silas, 2026-12-01 PT): every account owns exactly the six
+// crews' starter decks; the cards that once padded the base are pack unlocks
+// again, and packs only ever add cards beyond the base.
 assert.equal(newProgression().cards.length, BASE_CARD_IDS.length)
-assert.ok(BASE_CARD_IDS.length >= 120 && BASE_CARD_IDS.length < CARDS.length)
-// Starters change (fighters first, gear folded into fighters) but a card
-// anyone was ever dealt stays in the base: an older saved deck must still
-// pass the server's ownership check instead of failing every story save.
+assert.equal(BASE_CARD_IDS.length, 120)
 for (const id of [
   'laser',
   's3-catgirls-garrote',
@@ -114,9 +111,9 @@ for (const id of [
   's1-forge-spark',
   's2-exchange-executive-health-coverage',
 ])
-  assert.ok(BASE_CARD_SET.has(id), id + ' stays in the base collection')
+  assert.ok(!BASE_CARD_SET.has(id), id + ' is a pack unlock again')
 let wallet = { ...newProgression(), meat: CARDS.length * 1000 }
-for (let i = 0; i < 400 && wallet.cards.length < CARDS.length; i++) {
+for (let i = 0; i < 1500 && wallet.cards.length < CARDS.length; i++) {
   const next = buyPack(wallet, 1234 + wallet.opened)
   assert.ok(next.lastPack.every((id) => !BASE_CARD_SET.has(id)))
   wallet = next

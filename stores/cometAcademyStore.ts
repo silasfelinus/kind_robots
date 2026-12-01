@@ -52,6 +52,7 @@ import {
   advanceRivalArena,
   tacticalResultFor,
 } from '~/utils/cometAcademy/tacticalInterlude'
+import { choosePromCrossfireAlliance } from '~/utils/cometAcademy/promCrossfireAlliance'
 import type {
   SocialActionId,
   TriadArcId,
@@ -410,6 +411,12 @@ export const useCometAcademyStore = defineStore('cometAcademy', () => {
     persist()
   }
 
+  function chooseCrossfirePartner(signature: string) {
+    if (!run.value) return
+    run.value = choosePromCrossfireAlliance(run.value, signature)
+    persist()
+  }
+
   function startBattle() {
     if (!run.value || run.value.campaignOptions?.tacticalMissions === false)
       return false
@@ -610,6 +617,7 @@ export const useCometAcademyStore = defineStore('cometAcademy', () => {
     novelNight,
     dispatch,
     recommendRival,
+    chooseCrossfirePartner,
     startBattle,
     battleMode,
     battleClick,

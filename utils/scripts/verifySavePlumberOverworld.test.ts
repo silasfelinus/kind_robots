@@ -1426,7 +1426,13 @@ const beforeEscape = sluice.deaths
 for (let i = 0; i < 1500 && sluice.mode === 'play'; i++) {
   const move = emptyInput()
   move.held.right = true
-  move.pressed.x = true
+  const valve = sluice.valves.find((v) => !v.open)
+  if (valve && Math.abs(valve.x - sluice.hero.x) < 80) {
+    const error = valve.x - 16 - sluice.hero.x - sluice.hero.vx * 5
+    move.held.right = error > 3
+    move.held.left = error < -3
+    move.pressed.x = Math.abs(valve.x - sluice.hero.x) < 32
+  }
   const next = steps.find(
     (col) =>
       sluice.hero.x < col * TILE &&

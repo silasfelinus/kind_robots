@@ -103,16 +103,37 @@ const dripParlourRoute: Route = (game, step) => {
   }
 }
 
-/** Walk to the dam ladder, climb it, then hold right to the exit. */
+/** Climb the dam and escape the three-gate reservoir before it floods. */
 const sluicegateRoute: Route = (game, step) => {
   walkTo(game, step, 29)
   const up = emptyInput()
   up.held.up = true
   step(up)
   for (let i = 0; i < 200 && game.climbing; i++) step(up)
-  const right = emptyInput()
-  right.held.right = true
-  for (let i = 0; i < LIMIT_TICKS && game.mode === 'play'; i++) step(right)
+  let hold = 0
+  for (let i = 0; i < LIMIT_TICKS && game.mode === 'play'; i++) {
+    const frame = emptyInput()
+    frame.held.right = true
+    const valve = game.valves.find((v) => !v.open)
+    if (valve && Math.abs(valve.x - game.hero.x) < 80) {
+      const error = valve.x - 16 - game.hero.x - game.hero.vx * 5
+      frame.held.right = error > 3
+      frame.held.left = error < -3
+      frame.pressed.x = Math.abs(valve.x - game.hero.x) < 32
+    }
+    const next = [68, 88].find(
+      (col) => game.hero.x < col * TILE && col * TILE - game.hero.x < 24,
+    )
+    if (hold > 0) {
+      frame.held.a = true
+      hold--
+    } else if (next !== undefined && game.ground) {
+      frame.held.a = true
+      frame.pressed.a = true
+      hold = 16
+    }
+    step(frame)
+  }
 }
 
 /** Both key chambers, then stun rollers and kick them into Flange's axle. */

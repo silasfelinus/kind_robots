@@ -718,8 +718,8 @@ const featuredPanel =
   visitorDirectorySource.split('id="visitor-featured"')[1] ?? ''
 assert.match(
   featuredPanel,
-  /class="kr-pane-scroll min-h-0 pr-1 pb-16"[\s\S]*?aria-label="Against Malaria Foundation"[\s\S]*?Featured experiences[\s\S]*?visitor-featured-grid/,
-  'the founder mission, heading, and gallery must share the one bounded scroll owner',
+  /class="kr-pane-scroll min-h-0 pr-1 pb-16"[\s\S]*?data-testid="visitor-mission-trigger"[\s\S]*?Featured experiences[\s\S]*?visitor-featured-grid/,
+  'the compact mission invitation and gallery must share the bounded scroll owner',
 )
 assert.doesNotMatch(
   featuredPanel,
@@ -729,7 +729,7 @@ assert.doesNotMatch(
 assert.match(
   featuredPanel,
   /visitor-mission[\s\S]*?https:\/\/www\.againstmalaria\.com\/amibot[\s\S]*?Fight malaria/,
-  'the malaria fundraiser must remain visible ahead of the games',
+  'the malaria fundraiser must remain available in the note dialog',
 )
 assert.match(
   visitorDirectorySource,
@@ -768,6 +768,21 @@ assert.match(
   /A note from the developer:[\s\S]*?founderNoteParagraphs/,
   'the postcard must display the developer note',
 )
+assert.match(
+  featuredPanel,
+  /data-testid="visitor-mission-trigger"[\s\S]*?@click="missionDialog\?\.showModal\(\)"[\s\S]*?src="\/images\/home\/developer-note-invitation\.webp"[\s\S]*?@error="missionArtUnavailable = true"/,
+  'the generated invitation must open the dialog and retain a missing-art fallback',
+)
+assert.match(
+  featuredPanel,
+  /<dialog\s+ref="missionDialog"[\s\S]*?@click.self="missionDialog\?\.close\(\)"[\s\S]*?aria-label="Close developer note"[\s\S]*?founderNoteParagraphs[\s\S]*?<\/dialog>/,
+  'the full note must be inside a dismissible native dialog',
+)
+assert.doesNotMatch(
+  featuredPanel.split('Featured experiences')[0] ?? '',
+  /founderNoteParagraphs/,
+  'the full note must not consume the homepage viewport',
+)
 const founderNote = visitorDirectorySource.match(
   /const founderNoteParagraphs\s*=\s*`([\s\S]*?)`\.split/,
 )?.[1]
@@ -795,7 +810,7 @@ assert.match(
 )
 assert.match(
   featuredPanel,
-  /visitor-mission mx-auto mb-5 w-full/,
+  /visitor-mission mx-auto w-full/,
   'the postcard must be centered',
 )
 assert.match(
@@ -811,7 +826,7 @@ assert.match(
 )
 assert.match(
   featuredPanel,
-  /:aria-pressed="butterfliesReleased"[\s\S]*?@click="toggleAmiButterflies"[\s\S]*?v-if="butterfliesReleased && amiButterflyEffect"/,
+  /v-if="butterfliesReleased && amiButterflyEffect"[\s\S]*?:aria-pressed="butterfliesReleased"[\s\S]*?@click="toggleAmiButterflies"/,
   'the butterfly action must be a reversible accessible toggle',
 )
 

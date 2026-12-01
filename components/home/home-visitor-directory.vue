@@ -7,79 +7,30 @@
         class="visitor-featured relative flex min-h-0 flex-col overflow-hidden rounded-2xl border border-base-300 bg-base-100/95 p-3"
       >
         <div class="kr-pane-scroll min-h-0 pr-1 pb-16">
-          <section
-            aria-label="Against Malaria Foundation"
-            class="visitor-mission mx-auto mb-5 w-full overflow-hidden"
+          <button
+            type="button"
+            class="visitor-mission-trigger group mx-auto mb-3 flex w-full items-center overflow-hidden rounded-xl border border-primary/40 bg-base-200 text-left shadow-sm transition hover:border-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+            aria-haspopup="dialog"
+            aria-label="A note from the developer, supporting Against Malaria Foundation"
+            data-testid="visitor-mission-trigger"
+            @click="missionDialog?.showModal()"
           >
-            <div class="visitor-mission-ribbon" aria-hidden="true" />
-            <div class="visitor-mission-letter">
-              <div class="visitor-mission-sender">
-                <div class="visitor-mission-stamp">
-                  <user-avatar
-                    :user-id="1"
-                    username="Silas Knight"
-                    class="size-full"
-                  />
-                </div>
-                <div
-                  class="visitor-mission-actions"
-                  role="group"
-                  aria-label="Postcard actions"
-                >
-                  <button
-                    type="button"
-                    class="visitor-mission-action"
-                    :aria-pressed="butterfliesReleased"
-                    :aria-label="
-                      butterfliesReleased
-                        ? 'Let the butterflies rest'
-                        : 'Release the butterflies'
-                    "
-                    :title="
-                      butterfliesReleased
-                        ? 'Let the butterflies rest'
-                        : 'Release the butterflies'
-                    "
-                    @click="toggleAmiButterflies"
-                  >
-                    <icon
-                      name="kind-icon:butterfly"
-                      class="size-8"
-                      aria-hidden="true"
-                    />
-                  </button>
-                  <a
-                    href="https://www.againstmalaria.com/amibot"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="visitor-mission-action"
-                    aria-label="Fight malaria: Donate directly (opens in a new tab)"
-                    title="Donate directly to Against Malaria"
-                  >
-                    <icon
-                      name="kind-icon:hand-heart"
-                      class="size-8"
-                      aria-hidden="true"
-                    />
-                  </a>
-                </div>
-              </div>
-              <div class="visitor-mission-copy min-w-0">
-                <h2 class="font-serif text-2xl font-black leading-tight">
-                  A note from the developer:
-                </h2>
-                <div class="mt-3 space-y-3">
-                  <p
-                    v-for="(paragraph, index) in founderNoteParagraphs"
-                    :key="index"
-                    class="whitespace-pre-wrap"
-                  >
-                    {{ paragraph }}
-                  </p>
-                </div>
-              </div>
-            </div>
-          </section>
+            <img
+              v-if="!missionArtUnavailable"
+              src="/images/home/developer-note-invitation.webp"
+              alt=""
+              class="visitor-mission-invitation shrink-0 object-cover"
+              @error="missionArtUnavailable = true"
+            />
+            <span class="min-w-0 px-3 py-2">
+              <span class="block font-serif text-lg font-black leading-tight">
+                A note from the developer
+              </span>
+              <span class="text-xs text-base-content/75">
+                Why Kind Robots exists · Read the letter
+              </span>
+            </span>
+          </button>
           <Teleport to="body">
             <component
               :is="amiButterflyEffect"
@@ -244,6 +195,100 @@
       </section>
     </div>
     <dialog
+      ref="missionDialog"
+      class="visitor-mission-dialog"
+      aria-labelledby="visitor-mission-title"
+      data-testid="visitor-mission-dialog"
+      @click.self="missionDialog?.close()"
+    >
+      <div class="relative">
+        <button
+          type="button"
+          class="btn btn-circle btn-ghost absolute top-2 right-2 z-10"
+          aria-label="Close developer note"
+          @click="missionDialog?.close()"
+        >
+          <span aria-hidden="true" class="text-2xl leading-none">×</span>
+        </button>
+        <section
+          aria-label="Against Malaria Foundation"
+          class="visitor-mission mx-auto w-full overflow-hidden"
+        >
+          <div class="visitor-mission-ribbon" aria-hidden="true" />
+          <div class="visitor-mission-letter">
+            <div class="visitor-mission-sender">
+              <div class="visitor-mission-stamp">
+                <user-avatar
+                  :user-id="1"
+                  username="Silas Knight"
+                  class="size-full"
+                />
+              </div>
+              <div
+                class="visitor-mission-actions"
+                role="group"
+                aria-label="Postcard actions"
+              >
+                <button
+                  type="button"
+                  class="visitor-mission-action"
+                  :aria-pressed="butterfliesReleased"
+                  :aria-label="
+                    butterfliesReleased
+                      ? 'Let the butterflies rest'
+                      : 'Release the butterflies'
+                  "
+                  :title="
+                    butterfliesReleased
+                      ? 'Let the butterflies rest'
+                      : 'Release the butterflies'
+                  "
+                  @click="toggleAmiButterflies"
+                >
+                  <icon
+                    name="kind-icon:butterfly"
+                    class="size-8"
+                    aria-hidden="true"
+                  />
+                </button>
+                <a
+                  href="https://www.againstmalaria.com/amibot"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="visitor-mission-action"
+                  aria-label="Fight malaria: Donate directly (opens in a new tab)"
+                  title="Donate directly to Against Malaria"
+                >
+                  <icon
+                    name="kind-icon:hand-heart"
+                    class="size-8"
+                    aria-hidden="true"
+                  />
+                </a>
+              </div>
+            </div>
+            <div class="visitor-mission-copy min-w-0">
+              <h2
+                id="visitor-mission-title"
+                class="font-serif text-2xl font-black leading-tight"
+              >
+                A note from the developer:
+              </h2>
+              <div class="mt-3 space-y-3">
+                <p
+                  v-for="(paragraph, index) in founderNoteParagraphs"
+                  :key="index"
+                  class="whitespace-pre-wrap"
+                >
+                  {{ paragraph }}
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </dialog>
+    <dialog
       ref="launchDialog"
       class="visitor-poster-dialog"
       aria-labelledby="visitor-launch-title"
@@ -315,6 +360,8 @@ Poke around. Explore. Enjoy this experience, and this life.`.split('\n\n')
 
 const preferenceStore = useAnimationPreferenceStore()
 const butterfliesReleased = ref(false)
+const missionDialog = ref<HTMLDialogElement | null>(null)
+const missionArtUnavailable = ref(false)
 const amiButterflyEffect = getAnimationEffectComponent('butterfly-animation')
 
 function toggleAmiButterflies(): void {
@@ -324,6 +371,7 @@ function toggleAmiButterflies(): void {
     })
   }
   butterfliesReleased.value = !butterfliesReleased.value
+  missionDialog.value?.close()
 }
 
 const showPosters = ref(false)
@@ -635,6 +683,34 @@ function featureStyle(feature: FeaturedExperience) {
   grid-template-rows: minmax(0, 1fr);
 }
 
+.visitor-mission-trigger {
+  max-width: 32rem;
+  min-height: 4.5rem;
+}
+
+.visitor-mission-invitation {
+  width: clamp(6rem, 36%, 11rem);
+  aspect-ratio: 16 / 9;
+}
+
+.visitor-mission-dialog {
+  position: fixed;
+  inset: 0;
+  width: min(calc(100% - 1.5rem), 64rem);
+  max-height: calc(100% - 2rem);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0.75rem;
+  overflow: auto;
+  background: transparent;
+  color: inherit;
+}
+
+.visitor-mission-dialog::backdrop {
+  background: rgb(0 0 0 / 70%);
+}
+
 .visitor-mission {
   max-width: 64rem;
   border: 1px solid
@@ -660,6 +736,7 @@ function featureStyle(feature: FeaturedExperience) {
   display: grid;
   gap: 1rem;
   padding: clamp(0.85rem, 2.5cqi, 1.75rem);
+  padding-top: 3rem;
   background: radial-gradient(
     ellipse at top left,
     color-mix(in srgb, var(--color-primary) 8%, transparent),

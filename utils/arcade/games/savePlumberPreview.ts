@@ -931,6 +931,10 @@ export class PlumberRun implements ArcadeGameInstance {
   goal: { x: number; y: number } | null = null
   secretGoal: { x: number; y: number } | null = null
   private clearExit: 'normal' | 'secret' = 'normal'
+  /** Which exit ended the stage now clearing. */
+  get clearedExit(): 'normal' | 'secret' {
+    return this.clearExit
+  }
   valves: { x: number; y: number; open: boolean }[] = []
   /** Scale plates: each is down while Ballast Boots, a parked Gurgle, a set-down crate or a resting springfruit weighs it. */
   plates: { x: number; y: number; down: boolean }[] = []
@@ -1006,6 +1010,9 @@ export class PlumberRun implements ArcadeGameInstance {
   private fermentDoors = false
   private lighthouseLens = false
   private lensTurns = 0
+  private lighthouseHatch: StageDef['lighthouseHatch'] = undefined
+  /** The lighthouse roof hatch stays open once the beam has turned enough. */
+  lighthouseHatchOpen = false
   private ciderEnteredAt = 0
   private hushCrossed = new Set<number>()
   private hushLastX = 0
@@ -1773,6 +1780,8 @@ export class PlumberRun implements ArcadeGameInstance {
     this.fermentDoors = def.fermentDoors === true
     this.lighthouseLens = def.lighthouseLens === true
     this.lensTurns = 0
+    this.lighthouseHatch = def.lighthouseHatch
+    this.lighthouseHatchOpen = false
     this.ciderEnteredAt = this.tick
     this.fireflies = def.fireflies ?? []
     this.hushRoom = -1
@@ -5049,6 +5058,20 @@ export class PlumberRun implements ArcadeGameInstance {
         this.lensTurns++
         gust.life = 0
         playPlumberCue(this.sound, 'portal')
+        const hatch = this.lighthouseHatch
+        if (
+          hatch &&
+          !this.lighthouseHatchOpen &&
+          this.hushRoom === hatch.room &&
+          this.lensTurns >= hatch.turns
+        ) {
+          // The beam's third sweep unseals the roof: the rungs run on through.
+          this.lighthouseHatchOpen = true
+          this.setSolid(hatch.col - 1, hatch.row, 0)
+          this.setSolid(hatch.col, hatch.row, SOLID_LADDER)
+          this.setSolid(hatch.col + 1, hatch.row, 0)
+          playPlumberCue(this.sound, 'checkpoint')
+        }
       } else if (
         gust.life > 0 &&
         panel &&
@@ -8495,6 +8518,21 @@ export class PlumberRun implements ArcadeGameInstance {
         g.arc(lensX, lensY, 6, 0, Math.PI * 2)
         g.fill()
         this.text(g, 'X: STORM THE LENS', center, 11 * TILE, 11, '#ffe289')
+        const hatch = this.lighthouseHatch
+        if (hatch && hatch.room === index) {
+          const turns =
+            index === this.hushRoom ? Math.min(this.lensTurns, hatch.turns) : 0
+          this.text(
+            g,
+            this.lighthouseHatchOpen
+              ? '↑ HATCH OPEN'
+              : `HATCH ${turns}/${hatch.turns}`,
+            (hatch.col + 0.5) * TILE,
+            (hatch.row + 2) * TILE,
+            10,
+            '#ffe289',
+          )
+        }
       } else if (this.fermentDoors) {
         this.renderCiderHaunts(g, index)
       } else

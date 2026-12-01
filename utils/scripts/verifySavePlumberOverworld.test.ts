@@ -6,13 +6,17 @@
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import { PlumberCloud } from '../../stores/helpers/plumberCloud'
-import { emptyInput } from '../arcade/types'
-import { createSavePlumberPreview } from '../arcade/games/savePlumberPreview'
+import { emptyInput, type ArcadeButton } from '../arcade/types'
+import {
+  createSavePlumberPreview,
+  PlumberRun,
+} from '../arcade/games/savePlumberPreview'
 import {
   CAMPAIGN,
   CHAPEL_COURSES,
   GEAR_COURSE_CODES,
   DRIP_PARLOUR,
+  LIGHTHOUSE_HUSH,
   RUSTBOLT_KEEP,
   PRESSROOM_KEEP,
   SLUICEGATE_STEPS,
@@ -1652,3 +1656,68 @@ assert.equal(optionalCourseAtNode('3-h')?.name, 'Hollow Cider House')
 assert.equal(stageNode('3-h')?.id, '3-h')
 assert.ok(!nodeReachable('3-3', { done: ['3-1', '3-2'] }))
 assert.ok(nodeReachable('3-3', { done: ['3-1', '3-2', '3-h'] }))
+
+assert.ok(nodeBuilt(mapNode('2-h')))
+assert.equal(optionalCourseAtNode('2-h'), LIGHTHOUSE_HUSH)
+assert.equal(stageNode('2-h')?.id, '2-h')
+assert.ok(GEAR_COURSE_CODES.includes('2-h'))
+assert.ok(!nodeReachable('2-4', { done: ['2-1', '2-2', '2-3'] }))
+assert.ok(nodeReachable('2-4', { done: ['2-1', '2-2', '2-3', '2-h'] }))
+
+// A real-input tour through the lighthouse's four lens chambers.
+{
+  const rooms = LIGHTHOUSE_HUSH.mazeRooms!
+  const lighthouse = new PlumberRun(
+    { rng: () => 0.5, sound: { play() {} }, demo: false, hiScore: 0 },
+    { customLevel: LIGHTHOUSE_HUSH },
+  )
+  function frame(held: ArcadeButton[] = [], pressed: ArcadeButton[] = []) {
+    const input = emptyInput()
+    for (const key of held) input.held[key] = true
+    for (const key of pressed) input.pressed[key] = true
+    lighthouse.update(input)
+  }
+  function rest(ticks = 24) {
+    for (let i = 0; i < ticks; i++) frame()
+  }
+  function walk(col: number) {
+    const x = (col + 0.5) * TILE
+    for (let i = 0; i < 300; i++) {
+      const error = x - lighthouse.hero.x - lighthouse.hero.vx * 3
+      if (Math.abs(error) < 2) break
+      frame([error > 0 ? 'right' : 'left'])
+    }
+    rest()
+    assert.ok(Math.abs(lighthouse.hero.x - x) < 8, 'reaches tile ' + col)
+    assert.ok(lighthouse.ground)
+  }
+  function door(room: number, side: 'left' | 'right') {
+    walk(rooms[room]!.col + HUSH_DOOR_OFFSETS[side])
+    frame(['down'], ['down'])
+    rest()
+  }
+  rest()
+  walk(10)
+  assert.equal(lighthouse.power, 'bottled-storm')
+  for (const [index, room] of rooms.entries()) {
+    const forward = room.drip
+    const back = forward === 'right' ? 'left' : 'right'
+    assert.equal(lighthouse.hushDripNow(index), back)
+    door(index, forward)
+    assert.equal(Math.floor(lighthouse.hero.x / (24 * TILE)), index)
+    walk(room.col + 12)
+    frame(['right'])
+    rest()
+    frame([], ['x'])
+    rest(30)
+    assert.equal(lighthouse.hushDripNow(index), forward, 'storm turns lens')
+    door(index, forward)
+    if (index < rooms.length - 1) {
+      assert.equal(Math.floor(lighthouse.hero.x / (24 * TILE)), index + 1)
+    } else {
+      assert.ok(lighthouse.cleared.includes('2-h'))
+    }
+  }
+  assert.ok(lighthouse.checkpoints[0]?.reached, 'keeper study checkpoint')
+  assert.equal(lighthouse.deaths, 0)
+}

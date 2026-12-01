@@ -228,6 +228,8 @@ export type StageDef = {
   mazeRooms?: readonly MazeRoom[]
   /** Cider House doors ferment when the chipped haunt reaches its door. */
   fermentDoors?: true
+  /** Storm gusts rotate a lighthouse room's lens to illuminate its doors. */
+  lighthouseLens?: true
   /** A forced-scroll stretch, in tile columns, with speed in pixels per tick. */
   autoScroll?: { from: number; to: number; speed: number }
   /** Optional solid steps powered by a cleared Valve Chapel. */
@@ -1882,6 +1884,58 @@ export const HOLLOW_CIDER_HOUSE: StageDef = {
   }),
 }
 
+const LIGHTHOUSE_ROOMS: readonly MazeRoom[] = [
+  { name: 'Breakwater Vestibule', col: 0, drip: 'right' },
+  { name: "Keeper's Study", col: 24, drip: 'left' },
+  { name: 'Spiral Stair Chamber', col: 48, drip: 'right' },
+  { name: 'Lantern Gallery', col: 72, drip: 'left' },
+]
+
+export const LIGHTHOUSE_LENS_OFFSET = 15
+
+/** The lighthouse beam initially illuminates the way back, not onward. */
+export const LIGHTHOUSE_HUSH: StageDef = {
+  code: '2-h',
+  name: 'The Lighthouse Hush',
+  mazeRooms: LIGHTHOUSE_ROOMS,
+  lighthouseLens: true,
+  gurgleWaits: true,
+  rows: Array.from({ length: 24 }, (_, row) => {
+    const line: string[] = Array.from({ length: 120 }, (_, col) => {
+      if (row >= HUSH_FLOOR_ROW || row === 7) return 'B'
+      if (
+        row >= HUSH_CEILING_ROW &&
+        (col % HUSH_ROOM_WIDTH === 0 || col % HUSH_ROOM_WIDTH === 23)
+      )
+        return 'B'
+      return '.'
+    })
+    if (row === 20) {
+      line[12] = '@'
+      line[10] = '2'
+      line[36] = 'K'
+      line[34] = '2'
+      line[58] = '2'
+      line[82] = '2'
+      for (const col of [8, 31, 54, 79]) line[col] = 'o'
+    }
+    // An optional oil cellar below the spiral stair's service hatch.
+    if (row === HUSH_FLOOR_ROW) {
+      line[64] = 'D'
+      line[100] = 'E'
+    }
+    if (row >= 15 && row <= 20) line[108] = '|'
+    if (row === 15)
+      for (let col = 109; col <= 115; col++) line[col] = '='
+    if (row === 14) {
+      line[110] = 'o'
+      line[112] = '*'
+      line[114] = 'o'
+    }
+    return line.join('')
+  }),
+}
+
 /** Rustbolt's two key chambers and Foreman Flange's roller arena. */
 export const RUSTBOLT_KEEP: StageDef = {
   code: '1-f',
@@ -2375,6 +2429,7 @@ const NODE_COURSES: ReadonlyMap<string, StageDef> = new Map([
 export function optionalCourse(code: string | undefined): StageDef | undefined {
   if (code === DRIP_PARLOUR.code) return DRIP_PARLOUR
   if (code === HOLLOW_CIDER_HOUSE.code) return HOLLOW_CIDER_HOUSE
+  if (code === LIGHTHOUSE_HUSH.code) return LIGHTHOUSE_HUSH
   if (code === RUSTBOLT_KEEP.code) return RUSTBOLT_KEEP
   if (code === PRESSROOM_KEEP.code) return PRESSROOM_KEEP
   for (const course of NODE_COURSES.values())
@@ -2418,6 +2473,7 @@ export const GEAR_COURSE_CODES: readonly string[] = [
   ...CAMPAIGN.map((stage) => stage.code),
   DRIP_PARLOUR.code,
   HOLLOW_CIDER_HOUSE.code,
+  LIGHTHOUSE_HUSH.code,
   RUSTBOLT_KEEP.code,
   PRESSROOM_KEEP.code,
   SLUICEGATE_STEPS.code,

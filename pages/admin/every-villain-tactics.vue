@@ -182,6 +182,13 @@
                     >◷</span
                   >
                   <span
+                    v-if="techCrewWarningAt(store.state, cell)"
+                    class="evt-cinder-stamp"
+                    data-testid="tactics-tech-crew-warning"
+                    aria-hidden="true"
+                    >{{ techCrewWarningAt(store.state, cell) }}</span
+                  >
+                  <span
                     v-if="magicCrewWarningAt(store.state, cell)"
                     class="evt-cinder-stamp"
                     data-testid="tactics-magic-crew-warning"
@@ -2120,6 +2127,8 @@ import {
   henchmanTell,
   magicCrewWarningAt,
   magicCrewWarningDescription,
+  techCrewWarningAt,
+  techCrewWarningDescription,
   personFor,
   type Cell,
   type Unit,
@@ -2674,6 +2683,10 @@ function baseCellDescription(cell: Cell) {
       ? 'KITCHEN HOOD, column 5, row 3. Vented. The cook can now be evacuated.'
       : 'KITCHEN HOOD, column 5, row 3. Aim Backdraft Flare through this tile to vent the smoke before rescuing Mara.'
   const unit = actorAt(store.state, cell)
+  const techWarning = techCrewWarningAt(store.state, cell)
+  if (techWarning)
+    return techWarning + '. ' + techCrewWarningDescription(techWarning) +
+      (unit ? ' Occupied by ' + unitName(unit) + '.' : '')
   const magicWarning = magicCrewWarningAt(store.state, cell)
   if (magicWarning)
     return (

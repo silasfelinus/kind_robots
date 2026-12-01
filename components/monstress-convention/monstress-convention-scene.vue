@@ -42,7 +42,13 @@
           data-testid="monstress-start"
           @click="begin"
         >
-          <Icon name="kind-icon:home" class="size-5" />
+          <img
+            v-if="art('menu:new-game')"
+            :src="art('menu:new-game')!"
+            alt=""
+            class="mc-button-art"
+          />
+          <Icon v-else name="kind-icon:home" class="size-5" />
           CHECK IN
         </button>
       </div>
@@ -327,7 +333,14 @@
             @click="tapHotspot(hotspot, $event)"
           >
             <span class="mc-hotspot-pip"
-              ><Icon name="kind-icon:search" class="size-4"
+              ><img
+                v-if="art('button:hotspot')"
+                :src="art('button:hotspot')!"
+                alt=""
+                class="mc-pip-art" /><Icon
+                v-else
+                name="kind-icon:search"
+                class="size-4"
             /></span>
             <span class="mc-hotspot-name">{{ hotspot.label }}</span>
           </button>
@@ -348,6 +361,12 @@
             data-testid="monstrique-score"
             :title="'Score: ' + score + ' of ' + scoreMax"
           >
+            <img
+              v-if="art('button:score')"
+              :src="art('button:score')!"
+              alt=""
+              class="mc-row-art"
+            />
             <small class="hidden @2xl:inline">SCORE</small>
             <strong>{{ score }}</strong
             ><span class="hidden @md:inline">/{{ scoreMax }}</span>
@@ -383,14 +402,29 @@
               class="mc-hunch"
               data-testid="monstrique-norb-hunch"
             >
-              <Icon name="kind-icon:lightbulb" class="size-3" />
+              <img
+                v-if="art('button:hunch')"
+                :src="art('button:hunch')!"
+                alt=""
+                class="size-full object-contain"
+              />
+              <Icon v-else name="kind-icon:lightbulb" class="size-3" />
               <span class="sr-only">Norb has a hunch in this room</span>
             </span>
             <span class="hidden text-left @lg:block">
               <strong>{{
                 story.state.actor === 'iris' ? 'IRIS' : 'NORB'
               }}</strong>
-              <small>SWAP <span aria-hidden="true">⇄</span></small>
+              <small class="flex items-center gap-1"
+                >SWAP
+                <img
+                  v-if="art('button:swap')"
+                  :src="art('button:swap')!"
+                  alt=""
+                  class="size-3.5 object-contain"
+                />
+                <span v-else aria-hidden="true">⇄</span></small
+              >
             </span>
           </button>
           <button
@@ -501,7 +535,13 @@
               aria-label="Put it away"
               @click="held = null"
             >
-              <Icon name="kind-icon:close" class="size-5" />
+              <img
+                v-if="art('button:close')"
+                :src="art('button:close')!"
+                alt=""
+                class="mc-close-art"
+              />
+              <Icon v-else name="kind-icon:close" class="size-5" />
             </button>
           </div>
         </div>
@@ -546,7 +586,13 @@
               aria-label="Close drawer"
               @click="drawer = null"
             >
-              <Icon name="kind-icon:close" class="size-5" />
+              <img
+                v-if="art('button:close')"
+                :src="art('button:close')!"
+                alt=""
+                class="mc-close-art"
+              />
+              <Icon v-else name="kind-icon:close" class="size-5" />
             </button>
           </header>
           <div class="kr-scroll min-h-0 flex-1 overflow-y-auto p-3">
@@ -604,7 +650,16 @@
                     :class="{ 'is-found': fact.found }"
                     data-testid="monstrique-filing-fact"
                   >
+                    <img
+                      v-if="art(fact.found ? 'button:filed' : 'button:unfiled')"
+                      :src="
+                        art(fact.found ? 'button:filed' : 'button:unfiled')!
+                      "
+                      alt=""
+                      class="mc-row-art"
+                    />
                     <Icon
+                      v-else
                       :name="
                         fact.found
                           ? 'kind-icon:check-circle'
@@ -641,7 +696,15 @@
                     data-testid="monstrique-clue"
                     @click="pickClue(clue)"
                   >
+                    <img
+                      v-if="clueArt(clue)"
+                      :src="clueArt(clue)!"
+                      alt=""
+                      class="mc-clue-art"
+                      data-testid="monstrique-clue-art"
+                    />
                     <Icon
+                      v-else
                       :name="
                         pinned === clue ? 'kind-icon:link' : 'kind-icon:camera'
                       "
@@ -667,7 +730,14 @@
               </h3>
               <ul class="mc-note-list" data-testid="monstrique-deductions">
                 <li v-for="id in deductions" :key="id">
+                  <img
+                    v-if="art(deductionArt(id))"
+                    :src="art(deductionArt(id))!"
+                    alt=""
+                    class="mc-row-art"
+                  />
                   <Icon
+                    v-else
                     :name="deductionIcon(id)"
                     class="mc-deduction-icon size-4 shrink-0"
                   />
@@ -685,7 +755,17 @@
                   :key="topic.id"
                   :class="{ 'is-spent': topic.spent }"
                 >
-                  <Icon name="kind-icon:book-open" class="size-4 shrink-0" />
+                  <img
+                    v-if="art('button:topic')"
+                    :src="art('button:topic')!"
+                    alt=""
+                    class="mc-row-art"
+                  />
+                  <Icon
+                    v-else
+                    name="kind-icon:book-open"
+                    class="size-4 shrink-0"
+                  />
                   <span class="min-w-0 flex-1">{{
                     TOPICS[topic.id] ?? topic.id
                   }}</span>
@@ -701,7 +781,13 @@
                 data-testid="monstrique-graces"
               >
                 <li v-for="(grace, who) in GRACES" :key="who">
-                  <Icon name="kind-icon:heart" class="size-4 shrink-0" />
+                  <img
+                    v-if="art('button:graces')"
+                    :src="art('button:graces')!"
+                    alt=""
+                    class="mc-row-art"
+                  />
+                  <Icon v-else name="kind-icon:heart" class="size-4 shrink-0" />
                   <span class="flex-1">{{ grace.name }}</span>
                   <span
                     class="mc-hearts"
@@ -720,7 +806,13 @@
                   </span>
                 </li>
                 <li>
-                  <Icon name="kind-icon:hand" class="size-4 shrink-0" />
+                  <img
+                    v-if="art('button:rebuffs')"
+                    :src="art('button:rebuffs')!"
+                    alt=""
+                    class="mc-row-art"
+                  />
+                  <Icon v-else name="kind-icon:hand" class="size-4 shrink-0" />
                   <span class="flex-1">Times Norb said no</span>
                   <strong>{{ story.state.rebuffs }}</strong>
                 </li>
@@ -736,7 +828,13 @@
                   class="mc-exit"
                   @click="go(exit)"
                 >
-                  <Icon name="kind-icon:map" class="size-4" />
+                  <img
+                    v-if="art('button:exits')"
+                    :src="art('button:exits')!"
+                    alt=""
+                    class="mc-row-art"
+                  />
+                  <Icon v-else name="kind-icon:map" class="size-4" />
                   {{ HOTEL_ROOMS[exit].label }}
                 </button>
               </div>
@@ -753,7 +851,13 @@
                     class="mc-exit"
                     @click="shortcutTo(shortcut)"
                   >
-                    <Icon name="kind-icon:map" class="size-4" />
+                    <img
+                      v-if="art('button:map')"
+                      :src="art('button:map')!"
+                      alt=""
+                      class="mc-row-art"
+                    />
+                    <Icon v-else name="kind-icon:map" class="size-4" />
                     {{ HOTEL_ROOMS[shortcut].label }}
                   </button>
                 </div>
@@ -764,7 +868,13 @@
                 data-testid="monstrique-drawer-title"
                 @click="emit('menu')"
               >
-                <Icon name="kind-icon:home" class="size-4" />
+                <img
+                  v-if="art('button:title')"
+                  :src="art('button:title')!"
+                  alt=""
+                  class="mc-row-art"
+                />
+                <Icon v-else name="kind-icon:home" class="size-4" />
                 Title screen
               </button>
             </template>
@@ -924,6 +1034,7 @@ import {
   figureFor,
   martaInvisible,
   portraitFor,
+  speakerMood as moodOfLine,
   uiIconArt,
 } from '~/utils/monstrique/stageArt'
 import {
@@ -1199,9 +1310,10 @@ const norbMade = computed(
   () => deductions.value.filter((id) => NORB_IDS.has(id)).length,
 )
 const hunch = computed(() => norbHunch(story.value.state))
-const actorPortrait = computed(() =>
-  portraitFor(story.value.state.actor === 'iris' ? 'iris' : 'norb'),
-)
+const actorPortrait = computed(() => {
+  const lead = story.value.state.actor === 'iris' ? 'iris' : 'norb'
+  return uiIconArt('avatar:' + lead) ?? portraitFor(lead)
+})
 const stageOptions = computed<StageOption[]>(() =>
   activeHotspot.value
     ? hotspotOptions({
@@ -1216,11 +1328,19 @@ const stageOptions = computed<StageOption[]>(() =>
       })
     : [],
 )
+function art(key: string): string | null {
+  return uiIconArt(key)?.src ?? null
+}
 function buttonArt(name: string): string | null {
-  return uiIconArt('button:' + name)?.src ?? null
+  return art('button:' + name)
+}
+function clueArt(clue: string): string | null {
+  return pinned.value === clue
+    ? art('button:deduction-link')
+    : (art('evidence:' + clue) ?? art('button:evidence'))
 }
 function itemArt(item: string): string | null {
-  return uiIconArt('item:' + item)?.src ?? null
+  return art('item:' + item) ?? art('button:use-held')
 }
 const pinned = ref<string | null>(null)
 watch(
@@ -1237,6 +1357,12 @@ function pickClue(clue: string): void {
   pinned.value = pinned.value === clue ? null : clue
 }
 
+function deductionArt(id: string): string {
+  const kind = DEDUCTIONS[id]?.kind
+  if (kind === 'norb') return 'button:deduction-norb'
+  if (kind === 'reactive') return 'button:deduction-reactive'
+  return 'button:deduction-link'
+}
 function deductionIcon(id: string): string {
   const kind = DEDUCTIONS[id]?.kind
   if (kind === 'norb') return 'kind-icon:lightbulb'
@@ -1257,20 +1383,9 @@ watch(score, (now, before) => {
 const speaker = computed<MonstriqueCharacterId | null>(
   () => speakerOf(story.value.currentLine)?.id ?? null,
 )
-const speakerMood = computed(() => {
-  const line = story.value.currentLine
-  if (speaker.value === 'norb')
-    return /not|never|biohazard|contaminat|germ|wash/i.test(line)
-      ? 'recoil'
-      : 'deduce'
-  if (/!/.test(line)) return 'shock'
-  if (/zero dollars|royalt|licens|ain’t me|harker music/i.test(line))
-    return 'grudge'
-  if (/darling|honey|sweet|cute|kiss|therapy/i.test(line)) return 'smirk'
-  if (/1964|remember|five knives|long ago|’7\d|\bearl\b|\blord\b/i.test(line))
-    return 'wistful'
-  return 'neutral'
-})
+const speakerMood = computed(() =>
+  moodOfLine(speaker.value, story.value.currentLine ?? ''),
+)
 
 const backdrop = computed(() => backdropFor(story.value.state.room))
 const speakerPortrait = computed(() => {
@@ -2108,8 +2223,30 @@ function toggleDrawer(value: Drawer): void {
 .mc-button-art {
   width: 1.75rem;
   height: 1.75rem;
-  border-radius: 0.4rem;
-  object-fit: cover;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+.mc-row-art {
+  width: 1.5rem;
+  height: 1.5rem;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+.mc-clue-art {
+  width: 2.25rem;
+  height: 2.25rem;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+.mc-pip-art {
+  width: 1.9rem;
+  height: 1.9rem;
+  object-fit: contain;
+}
+.mc-close-art {
+  width: 1.5rem;
+  height: 1.5rem;
+  object-fit: contain;
 }
 .mc-hud {
   position: absolute;
@@ -2176,10 +2313,9 @@ function toggleDrawer(value: Drawer): void {
   white-space: normal;
 }
 .mc-item-art {
-  width: 3rem;
-  height: 3rem;
-  border-radius: 0.5rem;
-  object-fit: cover;
+  width: 3.5rem;
+  height: 3.5rem;
+  object-fit: contain;
 }
 .mc-count {
   position: absolute;

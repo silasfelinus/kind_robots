@@ -52,6 +52,62 @@ export interface StagePortrait {
 const ROOMS = '/monstress-convention/rooms/'
 const CAST = '/monstress-convention/cast/'
 const PORTRAITS = '/monstress-convention/portraits/'
+const UI = '/monstress-convention/ui/'
+
+/**
+ * Painted dialogue busts for the two leads (UI-PORTRAITS-R1, task t-029),
+ * one per mood, cut to the same 256px square as the other portraits. The
+ * numbers are the delivered krea2 ArtImages. Norb's lens is over his right
+ * eye in every one; Iris's lips are retouched to berry (RETOUCHED_ART).
+ */
+export const IRIS_PORTRAIT_MOODS = [
+  'neutral',
+  'sass',
+  'laughing',
+  'double-take',
+  'annoyed',
+  'rueful',
+  'curious',
+  'brave',
+  'flirt',
+  'disgust',
+] as const
+export const NORB_PORTRAIT_MOODS = [
+  'neutral',
+  'unblinking',
+  'recoil',
+  'deduce',
+  'double-take',
+  'annoyed',
+  'deadpan',
+] as const
+export const IRIS_PORTRAIT_ART: Record<
+  (typeof IRIS_PORTRAIT_MOODS)[number],
+  number
+> = {
+  neutral: 283647,
+  sass: 283648,
+  laughing: 283649,
+  'double-take': 283650,
+  annoyed: 283651,
+  rueful: 283652,
+  curious: 283653,
+  brave: 283654,
+  flirt: 283655,
+  disgust: 283656,
+}
+export const NORB_PORTRAIT_ART: Record<
+  (typeof NORB_PORTRAIT_MOODS)[number],
+  number
+> = {
+  neutral: 283657,
+  unblinking: 283658,
+  recoil: 283659,
+  deduce: 283660,
+  'double-take': 283661,
+  annoyed: 283662,
+  deadpan: 283663,
+}
 
 export const ROOM_BACKDROPS: Partial<Record<RoomId, StageBackdrop>> = {
   'motel-exterior': {
@@ -328,6 +384,46 @@ export const RETOUCHED_ART: readonly RetouchedArt[] = [
     artImageId: 281784,
     retouch: 'the Countess’s black lips recoloured her canonical red',
   })),
+  ...IRIS_PORTRAIT_MOODS.map((mood) => ({
+    file: PORTRAITS + 'iris-' + mood + '.webp',
+    artImageId: IRIS_PORTRAIT_ART[mood],
+    retouch:
+      'Iris’s black upper lip and peach lower lip recoloured her canonical berry',
+  })),
+  {
+    file: UI + 'avatar-iris.webp',
+    artImageId: 283665,
+    retouch:
+      'Iris’s black upper lip and peach lower lip recoloured her canonical berry',
+  },
+  {
+    file: UI + 'evidence/call-sheet.webp',
+    artImageId: 283752,
+    retouch:
+      'garbled heading (FILEM STUDEIO) relettered CALL SHEET; garbled column heads and margin scrawl painted out',
+  },
+  {
+    file: UI + 'evidence/prop-invoice.webp',
+    artImageId: 283750,
+    retouch:
+      'garbled heading (STODIO) relettered INVOICE and the stamp (OVERDE) relettered OVERDUE',
+  },
+  {
+    file: UI + 'items/invoice-sheet.webp',
+    artImageId: 283681,
+    retouch:
+      'garbled total (70E1) and seal lettering (OVERDE) painted out; the seal is plain red',
+  },
+  {
+    file: UI + 'items/comeback-invite.webp',
+    artImageId: 283687,
+    retouch: 'garbled engraving (Cartle) painted out; the silver card is bare',
+  },
+  {
+    file: UI + 'items/plastic-fangs.webp',
+    artImageId: 283678,
+    retouch: 'garbled rental-tag lettering (RAN) painted out',
+  },
 ]
 
 export const CAST_FIGURES: Partial<Record<MonstriqueCharacterId, StageFigure>> =
@@ -537,9 +633,27 @@ export const STAGE_MARKS: Record<string, StageMark> = {
   'countess-crypt': { x: 38, y: 86 },
 }
 
+function leadPortraits(
+  id: 'iris' | 'norb',
+  name: string,
+  moods: readonly string[],
+): Record<string, StagePortrait> {
+  return Object.fromEntries(
+    moods.map((mood) => [
+      mood,
+      {
+        src: PORTRAITS + id + '-' + mood + '.webp',
+        alt: mood === 'neutral' ? name : name + ', ' + mood.replace('-', ' '),
+      },
+    ]),
+  )
+}
+
 export const CAST_PORTRAITS: Partial<
   Record<MonstriqueCharacterId, Record<string, StagePortrait>>
 > = {
+  iris: leadPortraits('iris', 'Iris', IRIS_PORTRAIT_MOODS),
+  norb: leadPortraits('norb', 'Norb', NORB_PORTRAIT_MOODS),
   odette: {
     neutral: { src: PORTRAITS + 'odette-neutral.webp', alt: 'Odette' },
     scheming: {
@@ -646,6 +760,10 @@ export const CAST_PORTRAITS: Partial<
       src: PORTRAITS + 'draculina-double-take.webp',
       alt: 'The Countess, gasping with delight',
     },
+    laughing: {
+      src: PORTRAITS + 'draculina-laughing.webp',
+      alt: 'The Countess, laughing with delight',
+    },
   },
   vespa: {
     neutral: { src: PORTRAITS + 'vespa-neutral.webp', alt: 'Vespa' },
@@ -687,11 +805,58 @@ export const CAST_PORTRAITS: Partial<
 
 const EXPRESSIONS_FOR_MOOD: Record<string, string[]> = {
   shock: ['double-take'],
-  smirk: ['scheming', 'laughing'],
-  recoil: ['annoyed', 'deadpan'],
-  deduce: ['deadpan', 'annoyed'],
+  smirk: ['scheming', 'sass', 'laughing'],
+  flirt: ['flirt', 'scheming', 'laughing'],
+  recoil: ['recoil', 'annoyed', 'deadpan'],
+  deduce: ['deduce', 'deadpan', 'annoyed'],
   wistful: ['rueful', 'weary'],
   grudge: ['annoyed'],
+  disgust: ['disgust', 'annoyed'],
+  brave: ['brave'],
+  curious: ['curious', 'unblinking'],
+}
+
+/** Every mood speakerMood can give a line. */
+export const SPEAKER_MOODS = [
+  'neutral',
+  'shock',
+  'smirk',
+  'flirt',
+  'recoil',
+  'deduce',
+  'wistful',
+  'grudge',
+  'disgust',
+  'brave',
+  'curious',
+] as const
+
+/**
+ * The mood a spoken line is read in, from its wording. Norb never smirks:
+ * he recoils from germs, does a double take, stares at questions through
+ * his lens and otherwise deduces or keeps his small polite smile.
+ */
+export function speakerMood(speaker: string | null, line: string): string {
+  if (speaker === 'norb') {
+    if (/not|never|biohazard|contaminat|germ|wash/i.test(line)) return 'recoil'
+    if (/!/.test(line)) return 'shock'
+    if (/deduc|therefore|which means|clue|evidence|proves|obvious/i.test(line))
+      return 'deduce'
+    if (/\?/.test(line)) return 'curious'
+    return 'neutral'
+  }
+  if (/!/.test(line)) return 'shock'
+  if (/zero dollars|royalt|licens|ain’t me|harker music/i.test(line))
+    return 'grudge'
+  if (/\b(cute|handsome|gorgeous|kiss)/i.test(line)) return 'flirt'
+  if (/darling|honey|sweet|therapy/i.test(line)) return 'smirk'
+  if (/1964|remember|five knives|long ago|’7\d|\bearl\b|\blord\b/i.test(line))
+    return 'wistful'
+  if (/\b(ew+|gross|yuck|stink|reek)\b/i.test(line)) return 'disgust'
+  if (/let[’']s go|follow me|stand back|watch me|i[’']ll go first/i.test(line))
+    return 'brave'
+  if (/\?/.test(line)) return 'curious'
+  return 'neutral'
 }
 
 export function backdropFor(room: RoomId): StageBackdrop | null {
@@ -719,12 +884,149 @@ export function portraitFor(
 
 /**
  * Painted UI icons (task t-029: UI-ICONS-R1, UI-EVIDENCE-ICONS-R1 and
- * UI-PLACES-AND-SCRAPBOOK-R1), keyed `verb:<verb>`, `item:<item>` or
- * `button:<name>`. On-stage controls draw the painted icon when one is here
+ * UI-PLACES-AND-SCRAPBOOK-R1), keyed `verb:<verb>`, `item:<item>`,
+ * `button:<name>`, `menu:<name>`, `evidence:<clue>` or `avatar:<lead>`, each
+ * a 128px transparent cut-out with a cream sticker rim so it reads on the
+ * dark UI at 44-64px. On-stage controls draw the painted icon when one is here
  * and keep their vector glyph only until it is delivered.
  */
-export const UI_ICON_ART: Partial<Record<string, StagePortrait>> = {}
+export interface UiIconArt extends StagePortrait {
+  artImageId: number
+}
 
-export function uiIconArt(key: string): StagePortrait | null {
+/** Delivered krea2 ArtImage ids, by icon, for UI-ICONS-R1 and UI-EVIDENCE-ICONS-R1. */
+const VERB_ICON_ART: Record<string, number> = {
+  walk: 283667,
+  look: 283668,
+  talk: 283669,
+  take: 283670,
+  use: 283671,
+  photograph: 283672,
+  ask: 283673,
+  flirt: 283674,
+}
+const ITEM_ICON_ART: Record<string, number> = {
+  camera: 283675,
+  'motel-key': 283676,
+  'odette-purse': 283677,
+  'plastic-fangs': 283678,
+  'garlic-protection': 283679,
+  'reel-can': 283680,
+  'invoice-sheet': 283681,
+  'fish-stick-box': 283682,
+  'pawn-ticket': 283683,
+  'hand-steamer': 283684,
+  'motel-ice': 283685,
+  'printers-proof': 283686,
+  'comeback-invite': 283687,
+  'pack-master': 283688,
+  'manor-tape': 283689,
+  'costume-wig': 283690,
+  drumsticks: 283691,
+}
+const BUTTON_ICON_ART: Record<string, number> = {
+  swap: 283692,
+  notebook: 283693,
+  map: 283694,
+  exits: 283695,
+  title: 283696,
+  close: 283697,
+  chat: 283698,
+  hunch: 283699,
+  hotspot: 283700,
+  'use-held': 283701,
+  'hang-out': 283702,
+  'romance-yes': 283703,
+  'romance-no': 283704,
+  topic: 283705,
+  'deduction-norb': 283706,
+  'deduction-reactive': 283707,
+  'deduction-link': 283708,
+  filed: 283709,
+  unfiled: 283710,
+  locked: 283711,
+  score: 283712,
+  evidence: 283713,
+  graces: 283714,
+  rebuffs: 283715,
+}
+const MENU_ICON_ART: Record<string, number> = {
+  'new-game': 283716,
+  continue: 283717,
+  trailer: 283718,
+  settings: 283719,
+  scrapbook: 283720,
+  achievements: 283721,
+  'chapter-two': 283722,
+  'chapter-three': 283723,
+  'chapter-four': 283724,
+  'chapter-five': 283725,
+  'chapter-six': 283726,
+}
+const EVIDENCE_ICON_ART: Record<string, number> = {
+  'motel-photo': 283727,
+  'guest-ledger': 283728,
+  'double-murder': 283729,
+  'knife-photo': 283730,
+  'odette-photo': 283731,
+  'violet-photo': 283732,
+  'ice-timing': 283733,
+  'neighbor-testimony': 283734,
+  'ghost-odette': 283735,
+  'ghost-violet': 283736,
+  'odette-floating': 283737,
+  'fan-photo': 283738,
+  'fan-exonerated': 283739,
+  'knife-prop-mark': 283740,
+  'idol-poster': 283741,
+  'harker-file': 283742,
+  'shrine-photo': 283743,
+  'ice-ring': 283744,
+  'makeup-smear': 283745,
+  'violet-scent': 283746,
+  'fangs-detail': 283747,
+  'compact-shade': 283748,
+  'reel-1964': 283749,
+  'prop-invoice': 283750,
+  'sleeve-face': 283751,
+  'call-sheet': 283752,
+  'remaster-credit': 283753,
+  'merch-license': 283754,
+  'five-blueprint': 283755,
+}
+
+function iconSet(
+  prefix: string,
+  dir: string,
+  ids: Record<string, number>,
+): [string, UiIconArt][] {
+  return Object.entries(ids).map(([name, artImageId]) => [
+    prefix + ':' + name,
+    {
+      src: UI + dir + '/' + name + '.webp',
+      alt: name.replace(/-/g, ' '),
+      artImageId,
+    },
+  ])
+}
+
+export const UI_ICON_ART: Partial<Record<string, UiIconArt>> =
+  Object.fromEntries([
+    ...iconSet('verb', 'verbs', VERB_ICON_ART),
+    ...iconSet('item', 'items', ITEM_ICON_ART),
+    ...iconSet('button', 'buttons', BUTTON_ICON_ART),
+    ...iconSet('menu', 'menu', MENU_ICON_ART),
+    ...iconSet('evidence', 'evidence', EVIDENCE_ICON_ART),
+    [
+      'avatar:iris',
+      { src: UI + 'avatar-iris.webp', alt: 'Iris', artImageId: 283665 },
+    ],
+    [
+      'avatar:norb',
+      { src: UI + 'avatar-norb.webp', alt: 'Norb', artImageId: 283666 },
+    ],
+  ])
+
+export function uiIconArt(key: string): UiIconArt | null {
   return UI_ICON_ART[key] ?? null
 }

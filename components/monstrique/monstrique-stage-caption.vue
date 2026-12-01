@@ -12,7 +12,8 @@
       data-testid="monstrique-caption-show"
       @click="folded = false"
     >
-      <Icon name="kind-icon:chat" class="size-5" />
+      <img v-if="chatArt" :src="chatArt" alt="" class="size-6" />
+      <Icon v-else name="kind-icon:chat" class="size-5" />
       <span>{{ name }}</span>
     </button>
     <template v-else>
@@ -34,6 +35,12 @@
           bust
           :character="speaker"
           :mood="mood"
+        />
+        <img
+          v-else-if="narratorArt"
+          :src="narratorArt"
+          alt=""
+          class="size-4/5 object-contain"
         />
         <Icon v-else name="kind-icon:book-open" class="size-7" />
       </div>
@@ -67,7 +74,7 @@ import {
   CHARACTER_MODELS,
   type MonstriqueCharacterId,
 } from '~/utils/monstrique/characterModels'
-import type { StagePortrait } from '~/utils/monstrique/stageArt'
+import { uiIconArt, type StagePortrait } from '~/utils/monstrique/stageArt'
 
 const props = defineProps<{
   line: string
@@ -77,6 +84,8 @@ const props = defineProps<{
   inline?: boolean
 }>()
 
+const chatArt = uiIconArt('button:chat')?.src ?? null
+const narratorArt = uiIconArt('button:notebook')?.src ?? null
 const folded = ref(false)
 watch(
   () => props.line,
@@ -156,6 +165,16 @@ const text = computed(() =>
 .mq-caption.is-inline .mq-caption-line {
   max-height: clamp(4.5rem, 22cqh, 10rem);
   font-size: clamp(0.95rem, 1.6cqw, 1.05rem);
+}
+@container (max-width: 30rem) {
+  .mq-caption.is-inline {
+    gap: 0.6rem;
+  }
+  .mq-caption.is-inline .mq-caption-line {
+    max-height: clamp(4.25rem, 19cqh, 8rem);
+    font-size: 0.92rem;
+    line-height: 1.35;
+  }
 }
 .mq-caption-fold,
 .mq-caption-unfold {

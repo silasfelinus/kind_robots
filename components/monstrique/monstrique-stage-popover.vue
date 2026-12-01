@@ -11,7 +11,8 @@
     @keydown.stop="onKey"
   >
     <header class="mq-popover-head">
-      <Icon name="kind-icon:search" class="size-4 shrink-0 opacity-70" />
+      <img v-if="lookArt" :src="lookArt" alt="" class="mq-popover-head-art" />
+      <Icon v-else name="kind-icon:search" class="size-4 shrink-0 opacity-70" />
       <strong class="mq-popover-title">{{ title }}</strong>
       <button
         type="button"
@@ -20,7 +21,8 @@
         data-testid="monstrique-popover-close"
         @click="emit('close')"
       >
-        <Icon name="kind-icon:close" class="size-5" />
+        <img v-if="closeArt" :src="closeArt" alt="" class="size-6" />
+        <Icon v-else name="kind-icon:close" class="size-5" />
       </button>
     </header>
     <div v-if="$slots.default" class="mq-popover-line">
@@ -90,6 +92,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import type { StageOption } from '~/utils/monstrique/stageActions'
+import { uiIconArt } from '~/utils/monstrique/stageArt'
 
 const props = defineProps<{
   title: string
@@ -99,6 +102,8 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ choose: [option: StageOption]; close: [] }>()
 
+const lookArt = uiIconArt('button:hotspot')?.src ?? null
+const closeArt = uiIconArt('button:close')?.src ?? null
 const card = ref<HTMLElement | null>(null)
 const body = ref<HTMLElement | null>(null)
 const commands = computed(() =>
@@ -289,11 +294,16 @@ watch(
   flex: 1;
 }
 .mq-option-art {
-  width: 1.75rem;
-  height: 1.75rem;
+  width: 2rem;
+  height: 2rem;
   flex-shrink: 0;
-  border-radius: 0.4rem;
-  object-fit: cover;
+  object-fit: contain;
+}
+.mq-popover-head-art {
+  width: 1.5rem;
+  height: 1.5rem;
+  flex-shrink: 0;
+  object-fit: contain;
 }
 .mq-option.is-held {
   grid-column: 1 / -1;
@@ -327,6 +337,30 @@ watch(
   letter-spacing: 0.08em;
   text-transform: uppercase;
   opacity: 0.8;
+}
+@container (max-width: 30rem) {
+  .mq-popover-line {
+    padding: 0.5rem 0.6rem 0;
+  }
+  .mq-popover-line + .mq-popover-body {
+    margin-top: 0.5rem;
+  }
+  .mq-popover-body {
+    gap: 0.45rem;
+    padding: 0.5rem 0.6rem 0.6rem;
+  }
+  .mq-popover-commands {
+    grid-template-columns: repeat(auto-fill, minmax(6.75rem, 1fr));
+    gap: 0.4rem;
+  }
+  .mq-popover-topics {
+    gap: 0.35rem;
+  }
+  .mq-option {
+    min-height: 2.75rem;
+    padding: 0.35rem 0.55rem;
+    font-size: 0.85rem;
+  }
 }
 @media (hover: hover) {
   .mq-option:hover:not(:disabled) {

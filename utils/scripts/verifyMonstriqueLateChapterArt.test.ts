@@ -284,8 +284,12 @@ assert.ok(portraitFor('albina', 'shock')?.src.endsWith('double-take.webp'))
 assert.ok(portraitFor('albina', 'smirk')?.src.endsWith('albina-laughing.webp'))
 assert.deepEqual(
   Object.keys(CAST_PORTRAITS.draculina ?? {}).sort(),
-  ['deadpan', 'double-take', 'neutral'],
-  'the Countess is never sly before her unmasking, crypt included',
+  ['deadpan', 'double-take', 'laughing', 'neutral'],
+  'the Countess is never sly before her unmasking, crypt included: sweet, bored, delighted or laughing, never scheming',
+)
+assert.ok(
+  portraitFor('draculina', 'smirk')?.src.endsWith('draculina-laughing.webp'),
+  'her darling-and-honey lines get the delighted laugh (UI-PORTRAITS-R1)',
 )
 
 // Invisible Marta: Chapter Six until she is heard, then her own rig.

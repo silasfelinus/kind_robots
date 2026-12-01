@@ -1555,6 +1555,11 @@ jobs:
       - name: Monstrique art fixes, retouch sources and Norb's right-eye lens
         run: npx tsx utils/scripts/verifyMonstriqueArtFixes.test.ts
 
+      # t-029: painted busts for Iris and Norb in every mood, painted avatars,
+      # verb, item, button, title-menu and clue icons in place of glyphs.
+      - name: Monstrique painted UI portraits and icons
+        run: npx tsx utils/scripts/verifyMonstriqueUiArt.test.ts
+
       - name: Monstrique nav links admin-only, mature-off admin keeps them, CHILD never
         run: npx tsx utils/scripts/verifyMonstriqueNavVisibility.test.ts
 

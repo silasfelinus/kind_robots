@@ -72,6 +72,7 @@ import {
 } from './opponents'
 import { GUEST_IDENTITIES } from './guestIdentities'
 import { campaignStagesFor } from './identityCampaignStages'
+import { validPromCrossfireAlliance, type PromCrossfireAlliance } from './promCrossfireAlliance'
 import {
   recommendedRivalFor,
   validTacticalInterlude,
@@ -704,6 +705,7 @@ export type AcademyRun = {
   guestPlan?: 'open' | 'private' | 'duplicate'
   mastermind?: string
   opponentSignature?: SignaturePowerId
+  crossfireAlliance?: PromCrossfireAlliance
   tacticalBattle?: TacticalInterlude | null
   tacticalResult?: TacticalOutcome | null
   tacticalHistory?: TacticalOutcome[]
@@ -966,6 +968,7 @@ export function chooseRecommendedRival(run: AcademyRun): AcademyRun {
     run.phase !== 'map' ||
     run.day !== 1 ||
     !run.signature ||
+    run.crossfireAlliance ||
     run.tacticalBattle ||
     run.tacticalHistory?.length
   )
@@ -3484,5 +3487,6 @@ export function restoreAcademy(raw: unknown): AcademyRun | null {
         )))
   )
     return null
+  if (data.crossfireAlliance !== undefined && !validPromCrossfireAlliance(data.crossfireAlliance, data as AcademyRun)) return null
   return data as AcademyRun
 }

@@ -14,8 +14,35 @@ import { fieldFor } from '../cometAcademy/identityArcs'
 import { expandedMissionFor } from '../cometAcademy/expandedNightCases'
 import { UNANSWERED_NAMES } from '../cometAcademy/missionOffers'
 import { newTacticalInterlude } from '../cometAcademy/tacticalInterlude'
+import { choosePromCrossfireAlliance, promCrossfireChoices } from '../cometAcademy/promCrossfireAlliance'
+import { chooseRecommendedRival } from '../cometAcademy/rules'
 
 const lead = 'accident-fire'
+for (const tacticalMissions of [false, true]) {
+  const base = startFullAcademy(fieldFor('alien-earth'), 21987, 'alien-earth', 'shelter', 'student', { tacticalMissions, nightPatrols: false })
+  const choices = promCrossfireChoices(base)
+  assert.deepEqual(choices.map((person) => person.signature), ['psychic-earth', 'tech-birthright'])
+  assert.equal(choosePromCrossfireAlliance(base, 'accident-earth'), base)
+  for (const choice of choices) {
+    const selected = choosePromCrossfireAlliance(base, choice.signature)
+    assert.equal(selected.opponentSignature, 'accident-earth')
+    assert.equal(selected.crossfireAlliance?.chosen, choice.signature)
+    assert.equal(selected.crossfireAlliance?.opposing, choices.find((person) => person.signature !== choice.signature)?.signature)
+    assert.equal(selected.relationships, base.relationships)
+    assert.equal(selected.contacts, base.contacts)
+    assert.equal(selected.day, base.day)
+    assert.equal(selected.phase, base.phase)
+    assert.equal(chooseRecommendedRival(selected), selected)
+    assert.equal(choosePromCrossfireAlliance(selected, selected.crossfireAlliance!.opposing), selected)
+    assert.deepEqual(restoreAcademy(JSON.parse(JSON.stringify(selected)))?.crossfireAlliance, selected.crossfireAlliance)
+    assert.equal(restoreAcademy({ ...selected, crossfireAlliance: { ...selected.crossfireAlliance, opposing: choice.signature } }), null)
+    assert.equal(restoreAcademy({ ...selected, opponentSignature: 'accident-fire' }), null)
+  }
+  assert.equal(promCrossfireChoices({ ...base, day: 4 }).length, 0)
+  assert.equal(promCrossfireChoices({ ...base, day: 2, opponentSignature: 'accident-fire' }).length, 0)
+  assert.ok(restoreAcademy(JSON.parse(JSON.stringify(base))))
+}
+
 const power = fieldFor(lead)
 for (const tacticalMissions of [false, true]) {
   for (const nightPatrols of [false, true]) {

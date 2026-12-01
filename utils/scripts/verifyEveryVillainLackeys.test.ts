@@ -1056,10 +1056,15 @@ function techFixture(signature: (typeof TECH_SIGNATURES)[number]) {
 }
 {
   const { battle, captain } = techFixture('tech-genius')
+  // The authored lair has live fire at (5, 2), which must block a leap.
   captain.techCrewTarget = { x: 5, y: 2 }
   techCrewPlan(battle, captain)
-  assert.deepEqual({ x: captain.x, y: captain.y }, { x: 5, y: 2 })
-  assert.equal(techCrewObstacleAt(battle, { x: 5, y: 3 }), 'STICKY')
+  assert.deepEqual({ x: captain.x, y: captain.y }, { x: 4, y: 1 })
+  assert.equal(captain.techCrewActive, undefined)
+  captain.techCrewTarget = { x: 5, y: 0 }
+  techCrewPlan(battle, captain)
+  assert.deepEqual({ x: captain.x, y: captain.y }, { x: 5, y: 0 })
+  assert.equal(techCrewObstacleAt(battle, { x: 5, y: 1 }), 'STICKY')
 }
 {
   const { battle, captain, boss } = techFixture('tech-birthright')

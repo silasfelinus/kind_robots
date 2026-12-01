@@ -192,7 +192,7 @@ export const CLASH_TWISTS: Record<string, [string, string, string]> = {
   scentmine: [
     'Hidden trap: damage and stun the first rival entering this alley.',
     'Spring: damage and stun the intruder; stun a neighboring rival too.',
-    'Spring: damage and stun the intruder; stun both neighboring foes and deal 1 damage to each.',
+    'Spring: damage and stun the intruder; stun both neighboring foes, 1 damage each.',
   ],
   ninthlife: [
     'Arrive beside an ally: it gains REGEN.',
@@ -266,8 +266,8 @@ export const CLASH_TWISTS: Record<string, [string, string, string]> = {
   ],
   debttrap: [
     'Set a hidden debt trap in one alley.',
-    'Arm a debt trap here and a weak lien in one empty adjacent alley.',
-    'Arm a debt trap here and weak liens in both empty adjacent alleys.',
+    'Arm it here and a weak lien in one empty adjacent alley.',
+    'Arm it here and weak liens in both empty adjacent alleys.',
   ],
   hushmoney: [
     'Heal a friendly fighter.',
@@ -322,8 +322,8 @@ export const CLASH_TWISTS: Record<string, [string, string, string]> = {
   ],
   fuse: [
     "Permanently boost a friendly fighter's attack.",
-    "Boost a friendly fighter's attack permanently; it takes 1 recoil damage.",
-    'Boost a friendly fighter; sacrifice the weakest adjacent ally for +4 attack, or take 2 recoil.',
+    'Boost a fighter for good; 1 recoil.',
+    'Boost; burn the weakest adjacent ally for +4, else 2 recoil.',
   ],
   visor: [
     'Grant a fighter PIERCE, which ignores 1 armor.',

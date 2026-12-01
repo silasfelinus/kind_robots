@@ -794,7 +794,7 @@ assert.doesNotMatch(
   'the full note must not consume the homepage viewport',
 )
 const founderNote = visitorDirectorySource.match(
-  /const founderNoteParagraphs\s*=\s*`([\s\S]*?)`\.split/,
+  /const defaultFounderNote\s*=\s*`([\s\S]*?)`/,
 )?.[1]
 assert.equal(
   founderNote,
@@ -807,6 +807,41 @@ With the current climate being so aggressively anti-ai (with some very valid rea
 Poke around. Explore. Enjoy this experience, and this life.`,
   'preserve the developer’s approved wording and paragraph breaks',
 )
+
+assert.match(
+  visitorDirectorySource,
+  /const POSTCARD_NOTE_KEY = '\/developer-postcard'/,
+  'postcard edits must not overwrite the homepage tutorial note',
+)
+assert.match(
+  visitorDirectorySource,
+  /userStore.isAdmin && userStore.userId === 1/,
+  'only the developer account sees the postcard editor',
+)
+assert.match(
+  featuredPanel,
+  /v-if="canEditPostcard"[\s\S]*?data-testid="developer-postcard-edit"[\s\S]*?@click="togglePostcardEditor"/,
+)
+assert.match(
+  featuredPanel,
+  /data-testid="developer-postcard-save-draft"[\s\S]*?savePostcard\('draft'\)[\s\S]*?data-testid="developer-postcard-publish"[\s\S]*?savePostcard\('publish'\)/,
+  'draft and explicit publish are distinct actions',
+)
+assert.match(
+  visitorDirectorySource,
+  /tutorialNotesStore.publicNotes\[POSTCARD_NOTE_KEY\] \|\| defaultFounderNote/,
+  'unpublished drafts must never replace the public letter',
+)
+assert.match(
+  visitorDirectorySource,
+  /tutorialNotesStore.publishedDates\[POSTCARD_NOTE_KEY\]/,
+  'the signature date comes from publication, not draft edits',
+)
+assert.match(
+  featuredPanel,
+  /data-testid="developer-postcard-signature"[\s\S]*?Silas Knight \{\{ founderNoteDate \}\}/,
+)
+assert.match(visitorDirectorySource, /DEFAULT_POSTCARD_DATE = '11\/30\/2026'/)
 
 assert.match(
   featuredPanel,

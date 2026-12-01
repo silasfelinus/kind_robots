@@ -913,6 +913,8 @@ export class PlumberRun implements ArcadeGameInstance {
   private mazeRooms: StageDef['mazeRooms']
   fireflies: NonNullable<StageDef['fireflies']> = []
   private autoScroll: StageDef['autoScroll']
+  private reservoir: StageDef['reservoir']
+  reservoirTicks = -1
   scrollRail: number | null = null
   private scrollFinished = false
   private scrollWarned = false
@@ -1797,6 +1799,8 @@ export class PlumberRun implements ArcadeGameInstance {
       })
     }
     this.autoScroll = def.autoScroll
+    this.reservoir = def.reservoir
+    this.reservoirTicks = -1
     this.seaCurrents =
       def.code === '4-c' && this.done.has(def.code)
         ? []
@@ -2830,6 +2834,38 @@ export class PlumberRun implements ArcadeGameInstance {
     return 0
   }
 
+  private openValveGate(x: number) {
+    const reservoir = this.reservoir
+    if (reservoir) {
+      const gate = reservoir.gates[Math.floor(x / TILE)]
+      if (gate === undefined) return
+      for (let row = 0; row < this.stage.rows; row++)
+        if (this.solidAt(gate, row) === SOLID_GATE) this.setSolid(gate, row, 0)
+      return
+    }
+    for (let i = 0; i < this.solid.length; i++)
+      if (this.solid[i] === SOLID_GATE) this.solid[i] = 0
+  }
+
+  private updateReservoir() {
+    const reservoir = this.reservoir
+    if (!reservoir || this.activePipeRoom) return
+    if (this.reservoirTicks < 0) {
+      if (this.hero.x < reservoir.from * TILE) return
+      this.reservoirTicks = 0
+      this.sound.play('warn')
+    }
+    const row = Math.max(
+      reservoir.topRow,
+      reservoir.startRow -
+        Math.floor(this.reservoirTicks / reservoir.ticksPerRow),
+    )
+    for (let col = reservoir.from; col <= reservoir.to; col++)
+      for (let r = row; r < this.stage.rows; r++)
+        if (!this.solidAt(col, r)) this.setSolid(col, r, SOLID_WATER)
+    this.reservoirTicks++
+  }
+
   private waterAt(y: number): boolean {
     return (
       this.solidAt(Math.floor(this.hero.x / TILE), Math.floor(y / TILE)) ===
@@ -3092,6 +3128,7 @@ export class PlumberRun implements ArcadeGameInstance {
     if (this.upsideParlour) return this.updateCeilingLoop(keys)
     this.updatePlatforms()
     this.updateLowTide()
+    this.updateReservoir()
     this.updateHarvestWind()
     if (this.immune) this.immune--
     if (this.cooldown) this.cooldown--
@@ -3801,8 +3838,7 @@ export class PlumberRun implements ArcadeGameInstance {
       if (!valve.open && Math.hypot(valve.x - x, valve.y - 8 - y) < radius) {
         valve.open = true
         this.score += 200
-        for (let i = 0; i < this.solid.length; i++)
-          if (this.solid[i] === SOLID_GATE) this.solid[i] = 0
+        this.openValveGate(valve.x)
         this.sound.play('extra')
       }
     const boss = this.boss
@@ -4290,8 +4326,7 @@ export class PlumberRun implements ArcadeGameInstance {
         valve.open = true
         struck = true
         this.score += 200
-        for (let i = 0; i < this.solid.length; i++)
-          if (this.solid[i] === SOLID_GATE) this.solid[i] = 0
+        this.openValveGate(valve.x)
         this.sound.play('extra')
       }
     const rowTop = Math.floor(box.top / TILE)
@@ -5123,8 +5158,7 @@ export class PlumberRun implements ArcadeGameInstance {
         ) {
           valve.open = true
           this.score += 200
-          for (let i = 0; i < this.solid.length; i++)
-            if (this.solid[i] === SOLID_GATE) this.solid[i] = 0
+          this.openValveGate(valve.x)
           this.sound.play('extra')
         }
       const boss = this.boss
@@ -8439,6 +8473,17 @@ export class PlumberRun implements ArcadeGameInstance {
     this.renderRoomMask(g)
     this.renderScrollHazard(g)
     this.renderHud(g)
+    if (this.reservoirTicks >= 0 && this.reservoir) {
+      const opened = this.valves.filter((valve) => valve.open).length
+      this.text(
+        g,
+        `RESERVOIR RISING · GATES ${opened}/3`,
+        W / 2,
+        H - 12,
+        12,
+        '#b6f1ff',
+      )
+    }
     if (this.stage.space) {
       g.fillStyle = 'rgba(7, 14, 33, 0.84)'
       g.fillRect(8, H - 29, 265, 21)

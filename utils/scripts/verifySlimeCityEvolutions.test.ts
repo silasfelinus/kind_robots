@@ -9,6 +9,7 @@ import {
   type Side,
   type TeamId,
 } from '../slimeCity/prototypes'
+import { MYTHIC_CARDS, MYTHIC_WAVE_IDS } from '../slimeCity/mythicCards'
 import { CLASH_TWISTS } from '../slimeCity/clashTwists'
 import { EXCHANGE_EVOLUTIONS } from '../slimeCity/evolutions/exchange'
 import {
@@ -41,6 +42,10 @@ import {
 } from '../slimeCity/clash'
 import { slimeCardArtId, slimeArtId } from '../slimeCity/artManifest'
 
+// Crew reviews cover each crew's core 40; the t-080 mythic wave has its
+// own suite (verifySlimeCityMythics).
+const coreCards = CARDS.filter((card) => !MYTHIC_WAVE_IDS.has(card.id))
+
 /** A card crafted wholly in evolutions/*.ts, not one of the first seventy's
  * twist fighters with a layered stage (slime-city/t-081). */
 const crafted = (id: string) => !!CLASH_EVOLUTIONS[id] && !CLASH_TWISTS[id]
@@ -66,7 +71,7 @@ for (const card of CARDS)
     CLASH_TWISTS[card.id] || CLASH_EVOLUTIONS[card.id],
     card.id + ' has a crafted evolution',
   )
-assert.equal(CARDS.length, 300)
+assert.equal(CARDS.length, 300 + MYTHIC_CARDS.length)
 
 // Meat Exchange evolution faces are occult, not generic corporate paperwork.
 // The mechanical abilities are still exercised by the full evolution suite below.
@@ -267,7 +272,7 @@ const mine = (s: ClashState, id: string) =>
 // including the ten original hand-built twists. Spells cannot trigger combat
 // hooks; their upgraded on-cast text must describe real actions.
 {
-  const cards = CARDS.filter((card) => card.team === 'bloodfairies')
+  const cards = coreCards.filter((card) => card.team === 'bloodfairies')
   assert.equal(cards.length, 40, 'all 40 Bloodfairies cards are covered')
   assert.equal(cards.filter((card) => CLASH_TWISTS[card.id]).length, 10)
   assert.equal(cards.filter((card) => crafted(card.id)).length, 30)
@@ -432,7 +437,7 @@ function bloodBoard(units: ClashUnit[]): ClashState {
 // Only units can tap or trigger combat abilities. A spell with an on-hit
 // ability prints plausible rules but can NEVER perform it; catch that here.
 {
-  const cards = CARDS.filter((card) => card.team === 'catgirls')
+  const cards = coreCards.filter((card) => card.team === 'catgirls')
   assert.equal(cards.length, 40, 'the complete Gene Riot inventory')
   assert.equal(cards.filter((card) => CLASH_TWISTS[card.id]).length, 10)
   assert.equal(cards.filter((card) => crafted(card.id)).length, 30)
@@ -1125,7 +1130,7 @@ for (const id of Object.keys(CLASH_EVOLUTIONS)) {
 // --- Ironjaw: thirty authored L1 jobs, eight retained L3 interactions.
 // Real Clash plays catch stages that look good in copy but never execute.
 {
-  const cards = CARDS.filter((card) => card.team === 'ironjaw')
+  const cards = coreCards.filter((card) => card.team === 'ironjaw')
   assert.equal(cards.length, 40)
   assert.equal(cards.filter((card) => CLASH_TWISTS[card.id]).length, 10)
   assert.equal(cards.filter((card) => crafted(card.id)).length, 30)
@@ -1234,7 +1239,7 @@ const ironWorker = (lane: number, uid: number) =>
 
 // --- Undertow: thirty authored L1 jobs, four L3s that keep their L2 job.
 {
-  const cards = CARDS.filter((card) => card.team === 'undertow')
+  const cards = coreCards.filter((card) => card.team === 'undertow')
   assert.equal(cards.length, 40)
   assert.equal(cards.filter((card) => CLASH_TWISTS[card.id]).length, 10)
   assert.equal(cards.filter((card) => crafted(card.id)).length, 30)
@@ -1256,7 +1261,7 @@ const ironWorker = (lane: number, uid: number) =>
 // --- Riot: thirty authored L1 jobs. Eleven fighters, gear and spells share
 // the bare VOLATILE line, so each needs its own strategic role.
 {
-  const cards = CARDS.filter((card) => card.team === 'riot')
+  const cards = coreCards.filter((card) => card.team === 'riot')
   assert.equal(cards.length, 40)
   assert.equal(cards.filter((card) => CLASH_TWISTS[card.id]).length, 10)
   assert.equal(cards.filter((card) => crafted(card.id)).length, 30)
@@ -1279,7 +1284,7 @@ const ironWorker = (lane: number, uid: number) =>
 // line, five spells "Deal N and stun" and five traps the next-foe template, so
 // each needs its own strategic role.
 {
-  const cards = CARDS.filter((card) => card.team === 'exchange')
+  const cards = coreCards.filter((card) => card.team === 'exchange')
   assert.equal(cards.length, 40)
   assert.equal(cards.filter((card) => CLASH_TWISTS[card.id]).length, 10)
   assert.equal(cards.filter((card) => crafted(card.id)).length, 30)
@@ -1302,7 +1307,7 @@ const ironWorker = (lane: number, uid: number) =>
 // (three "+1 power for good", fifteen "Next foe" traps, repeated swarm,
 // ambush and armor lines), so each card names the job a crew hires it for.
 {
-  const cards = CARDS.filter((card) => card.team === 'mercenary')
+  const cards = coreCards.filter((card) => card.team === 'mercenary')
   const roles = new Set<string>()
   let authored = 0
   for (const card of cards) {

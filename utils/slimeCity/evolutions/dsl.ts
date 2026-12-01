@@ -149,6 +149,8 @@ export interface EvoStatic {
   flanked?: number
   /** +n power against a stunned blocker. */
   bully?: number
+  /** Allied Volatile bursts deal double while it stands (t-080). */
+  doubleBurst?: boolean
 }
 
 export interface EvoStage {
@@ -541,6 +543,7 @@ function staticText(r: EvoStatic, kind: Kind): string[] {
   if (r.flanked)
     out.push(it + ' has +' + r.flanked + ' power with an ally on each side.')
   if (r.bully) out.push(it + ' has +' + r.bully + ' power vs stunned foes.')
+  if (r.doubleBurst) out.push('Ally Volatile bursts deal double.')
   return out
 }
 /** Rules text for a stage, generated from the same data the engine runs. */

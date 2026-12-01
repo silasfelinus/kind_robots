@@ -2499,7 +2499,14 @@ function casualties(s: ClashState): void {
     )
     if (has(u, 'volatile')) {
       const foe = unitAt(s, opponent(u.side), u.lane)
-      const burst = clashVolatileBurst(cardById(u.cardId), u.level)
+      const ringmaster = s.units.some(
+        (v) =>
+          v.side === u.side &&
+          v.hp > 0 &&
+          evoStatics(v).some((r) => r.doubleBurst),
+      )
+      const burst =
+        clashVolatileBurst(cardById(u.cardId), u.level) * (ringmaster ? 2 : 1)
       if (foe) damage(foe, burst)
       else s.boss[opponent(u.side)] -= burst
     }

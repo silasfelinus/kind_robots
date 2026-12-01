@@ -19,6 +19,7 @@ import { EXCHANGE_EVOLUTIONS } from './evolutions/exchange'
 import { MERCENARY_A_EVOLUTIONS } from './evolutions/mercenaryA'
 import { MERCENARY_B_EVOLUTIONS } from './evolutions/mercenaryB'
 import { FIRST_SEVENTY_FIGHTER_EVOLUTIONS } from './evolutions/firstSeventy'
+import { MYTHIC_EVOLUTIONS } from './evolutions/mythics'
 
 export const CLASH_EVOLUTIONS: Record<string, CardEvolution> = {
   ...CATGIRL_EVOLUTIONS,
@@ -30,6 +31,7 @@ export const CLASH_EVOLUTIONS: Record<string, CardEvolution> = {
   ...MERCENARY_A_EVOLUTIONS,
   ...MERCENARY_B_EVOLUTIONS,
   ...FIRST_SEVENTY_FIGHTER_EVOLUTIONS,
+  ...MYTHIC_EVOLUTIONS,
 }
 
 /** Which level-three option a play picks: 0 is the card's main level

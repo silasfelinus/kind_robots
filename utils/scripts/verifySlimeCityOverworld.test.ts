@@ -93,6 +93,7 @@ import {
   PLAYER_MODES,
   TEAMS,
 } from '../slimeCity/prototypes'
+import { MYTHIC_WAVE_IDS } from '../slimeCity/mythicCards'
 import {
   slimeArtId,
   SLIME_CITY_ART,
@@ -239,15 +240,18 @@ assert.equal(
   60,
   'Six ten-card founder decks',
 )
+// The t-080 mythic wave joins the 300 core cards; its paintings are queued
+// through the art ledger and it shows crew art in the meantime.
+const coreCards = CARDS.filter((card) => !MYTHIC_WAVE_IDS.has(card.id))
 assert.equal(
-  CARDS.length,
+  coreCards.length,
   300,
   '48 Gutter Crown faction cards and 60 neutral mercenaries are playable',
 )
 assert.equal(
-  CARDS.filter((card) => slimeArtId('cards', card.id)).length,
-  CARDS.length,
-  'every playable card has an illustration',
+  coreCards.filter((card) => slimeArtId('cards', card.id)).length,
+  coreCards.length,
+  'every core card has an illustration',
 )
 assert.equal(
   TEAMS.flatMap((team) => [...team.creatures, ...team.special]).filter(
@@ -257,9 +261,9 @@ assert.equal(
   'every founder card is illustrated',
 )
 assert.equal(
-  CARDS.filter((card) => !slimeArtId('cards', card.id)).length,
+  coreCards.filter((card) => !slimeArtId('cards', card.id)).length,
   0,
-  'no playable card is left on an image-shaped fallback',
+  'no core card is left on an image-shaped fallback',
 )
 assert.ok(slimeArtId('cards', 'calico'), 'curation redo replaced Calico')
 // t-044: Foundry Plating repainted with a lizard crew (IRONJAW-LIZARDS-ROUND-2).

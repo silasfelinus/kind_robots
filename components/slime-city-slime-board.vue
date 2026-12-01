@@ -277,7 +277,7 @@
         <div class="sb-pack-copy">
           <strong>STREET PACK</strong>
           <p>
-            3 cards · 1 rare · 1+ fighter · duplicates refund
+            3 cards · 1 rare (sometimes mythic) · 1+ fighter · duplicates refund
             <SlimeCityMeatIcon class="sb-inline-meat" />{{
               PACK_DUPLICATE_REFUND
             }}
@@ -1301,6 +1301,16 @@ async function buyPack(): Promise<void> {
   letter-spacing: 0.08em;
   text-shadow: 0 0 0.4rem #ffc44b88;
   box-shadow: 0 0 0.55rem #ffc44b55;
+}
+.sb-pack-tag.rarity-mythic {
+  color: var(--color-warning-content);
+  background: var(--color-warning);
+  border-color: var(--color-accent);
+  font-weight: 1000;
+  letter-spacing: 0.1em;
+  box-shadow:
+    0 0 0 1px var(--color-accent),
+    0 0 0.8rem color-mix(in oklab, var(--color-warning) 70%, transparent);
 }
 .sb-pack-tag.is-new {
   color: #152510;

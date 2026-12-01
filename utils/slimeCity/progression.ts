@@ -3,6 +3,7 @@
 // The real-money/cash-out path is deliberately absent.
 import { FACTION_CAMPAIGNS } from './campaign'
 import { MERCENARY_RARE_IDS } from './mercenaryCards'
+import { MYTHIC_ANSWER_RARE_IDS, MYTHIC_IDS } from './mythicCards'
 import {
   BASE_CARD_IDS,
   BASE_CARD_SET,
@@ -26,7 +27,7 @@ import {
 export const PACK_COST = 100
 export const PACK_SIZE = 3
 export const DAILY_PAID_BATTLES = 10
-export type Rarity = 'common' | 'uncommon' | 'rare'
+export type Rarity = 'common' | 'uncommon' | 'rare' | 'mythic'
 export type ChallengePeriod = 'daily' | 'weekly'
 export type ChallengeMetric =
   | 'battles'
@@ -602,9 +603,16 @@ const RARE_IDS = new Set([
   's1-executive-repo',
   's1-margin-call',
 ])
+/**
+ * Mythic is the tier above rare (Silas, 2026-12-01 PT, Conductor
+ * slime-city/t-080: "Mythics should really feel like mythics"). Only the
+ * mythic wave holds it; its rare answers stay rare.
+ */
 export function rarityOf(card: Card): Rarity {
+  if (MYTHIC_IDS.has(card.id)) return 'mythic'
   if (
     RARE_IDS.has(card.id) ||
+    MYTHIC_ANSWER_RARE_IDS.has(card.id) ||
     MERCENARY_RARE_IDS.has(card.id) ||
     GUTTER_CROWN_WAVE_THREE_RARE_IDS.has(card.id) ||
     GUTTER_CROWN_FINALE_A_RARE_IDS.has(card.id) ||
@@ -616,6 +624,14 @@ export function rarityOf(card: Card): Rarity {
 export const RARE_COUNT = CARDS.filter(
   (card) => rarityOf(card) === 'rare',
 ).length
+export const MYTHIC_COUNT = CARDS.filter(
+  (card) => rarityOf(card) === 'mythic',
+).length
+/** Rare and mythic both fill a pack's lead slot. */
+export function isRareOrBetter(card: Card): boolean {
+  const rarity = rarityOf(card)
+  return rarity === 'rare' || rarity === 'mythic'
+}
 
 /** Calendar windows reset at midnight MONDAY (weekly) and midnight daily in Pacific time. */
 export function pacificPeriod(date: Date, period: ChallengePeriod): string {
@@ -1254,7 +1270,8 @@ export function canBuyPack(progress: Progression): boolean {
   return progress.meat >= PACK_COST && PACK_POOL.length >= PACK_SIZE
 }
 /**
- * One rare and two non-rares from the non-starter pool, three different cards
+ * One rare (a mythic about one pack in eight) and two non-rares from the
+ * non-starter pool, three different cards
  * per pack. Every purchase uses the same permanent non-starter pool.
  * Previously acquired non-starters can repeat; each refunds
  * PACK_DUPLICATE_REFUND Meat.
@@ -1276,22 +1293,43 @@ export interface PackSlot {
   /** Chance this slot insists on a fighter; 0 leaves it open to any card. */
   fighterOdds: number
 }
+/**
+ * Chance the rare slot upgrades to a mythic (t-080): about one pack in
+ * eight, from its own seeded roll so the fighter odds stay as they were.
+ */
+export const MYTHIC_PACK_ODDS = 1 / 8
+type PackTier = 'mythic' | 'rare' | 'normal'
+function packTier(card: Card): PackTier {
+  const rarity = rarityOf(card)
+  return rarity === 'mythic' || rarity === 'rare' ? rarity : 'normal'
+}
+/** Whether a pack bought with this entropy at this count leads with a mythic. */
+export function packRollsMythic(entropy: number, opened: number): boolean {
+  return (seededHash(entropy, opened, 0x3e7a) % 1000) / 1000 < MYTHIC_PACK_ODDS
+}
 export function buyPack(original: Progression, entropy: number): Progression {
   if (!canBuyPack(original)) return original
   let pool = [...PACK_POOL]
   const gained: string[] = []
+  const mythic = packRollsMythic(entropy, original.opened)
   for (let slot = 0; slot < PACK_SIZE && pool.length; slot++) {
     const rule = PACK_SLOTS[slot] ?? { rare: false, fighterOdds: 0 }
     const index = original.opened * 3 + slot
     const roll = (seededHash(entropy, index, 0x9ac4) % 1000) / 1000
     const wantFighter = roll < rule.fighterOdds
+    const wanted: PackTier[] = rule.rare
+      ? mythic
+        ? ['mythic', 'rare']
+        : ['rare']
+      : ['normal']
     const tiers = [
-      pool.filter(
-        (c) =>
-          (rarityOf(c) === 'rare') === rule.rare &&
-          (!wantFighter || c.kind === 'creature'),
-      ),
-      pool.filter((c) => (rarityOf(c) === 'rare') === rule.rare),
+      ...wanted.flatMap((tier) => [
+        pool.filter(
+          (c) =>
+            packTier(c) === tier && (!wantFighter || c.kind === 'creature'),
+        ),
+        pool.filter((c) => packTier(c) === tier),
+      ]),
       pool,
     ]
     const card = chooseOne(

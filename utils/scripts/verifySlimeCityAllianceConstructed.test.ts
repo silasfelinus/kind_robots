@@ -3,6 +3,7 @@
 // CPU-vs-CPU sweeps are diagnostic, not evidence of human fun acceptance.
 import assert from 'node:assert/strict'
 import { CARDS, TEAMS, type Card, type TeamId } from '../slimeCity/prototypes'
+import { MYTHIC_WAVE_IDS } from '../slimeCity/mythicCards'
 import {
   ALLIANCE_DECK_SIZE,
   allianceProblems,
@@ -20,11 +21,12 @@ import {
 } from '../slimeCity/clash'
 
 const crews = TEAMS.map((team) => team.id)
+// The 300-card core; the t-080 mythic wave has its own deck sweep.
 const pool = (team: TeamId | 'mercenary'): Card[] =>
-  CARDS.filter((card) => card.team === team)
+  CARDS.filter((card) => card.team === team && !MYTHIC_WAVE_IDS.has(card.id))
 const mercs = pool('mercenary')
 assert.equal(crews.length, 6)
-assert.equal(CARDS.length, 300)
+assert.equal(CARDS.length - MYTHIC_WAVE_IDS.size, 300)
 assert.equal(mercs.length, 60)
 
 // Rotating whole catalog slices avoids testing the same ten founders repeatedly.

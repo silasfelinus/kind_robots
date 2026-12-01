@@ -43,6 +43,7 @@ import {
   type ModeId,
   type Side,
 } from '../slimeCity/prototypes'
+import { MYTHIC_CARDS } from '../slimeCity/mythicCards'
 import { chooseCpuAction } from '../slimeCity/cpu'
 import { playHeadless } from '../slimeCity/playtest'
 
@@ -113,7 +114,7 @@ assert.ok(
 assert.ok(
   TEAMS.some((team) => team.id === 'ironjaw' && team.name.includes('LIZARDS')),
 )
-assert.equal(CARDS.length, 300)
+assert.equal(CARDS.length, 300 + MYTHIC_CARDS.length)
 // Silas, 2026-11-09 PT: "we should have lizard people instead of orcs."
 // Card and crew ids stay for saves; no player-visible ogre, orc or troll.
 {

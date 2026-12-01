@@ -5,6 +5,7 @@ import {
 } from './alliance'
 import { CLASH_GUESTS } from './clash'
 import { CARDS, cardById, type Card, type TeamId } from './prototypes'
+import { MYTHIC_WAVE_IDS } from './mythicCards'
 
 /** Crew-neutral tactical tools: mercenaries, not faction-specific buffs.
  * Since the 2026-12-01 collection reset these are pack unlocks rather than
@@ -56,7 +57,10 @@ const PREFERENCES: Record<
 
 const existingStarterGuests = new Set(Object.values(CLASH_GUESTS))
 const baseMercenaries = CARDS.filter(
-  (card) => card.team === 'mercenary' && !existingStarterGuests.has(card.id),
+  (card) =>
+    card.team === 'mercenary' &&
+    !existingStarterGuests.has(card.id) &&
+    !MYTHIC_WAVE_IDS.has(card.id),
 )
 
 function choose(

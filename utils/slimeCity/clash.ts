@@ -23,6 +23,9 @@ import {
   CORSET_BURST,
   FIRESTORM_SPLASH,
   HIDE_HEAL,
+  CONGA_SPLASH,
+  REPRIEVE_SPLASH,
+  clashNoteTrap,
   clashNoteBossRestore,
   clashNoteVolatile,
 } from './clashCardNotes'
@@ -558,11 +561,12 @@ export function clashBalance(
       // Traps spend a play on nothing visible, so they hit harder than zaps.
       power:
         card.kind === 'trap'
-          ? clamp(
+          ? ((tempo ? clashNoteTrap(card.id, lv) : undefined) ??
+            clamp(
               Math.max(1, card.power ?? 2) + 1 + ramp + (tempo ? 2 : 0),
               2,
               (heavy ? 10 : 8) + (tempo ? 2 : 0),
-            )
+            ))
           : ((tempo ? clashNotePower(card.id, lv) : undefined) ??
             clamp(
               Math.max(1, card.power ?? 2) +
@@ -770,9 +774,13 @@ export function clashCardBadge(
     case 'blast':
       if (card.id === 'confetti' && version === 2)
         return b.power + ' DMG +' + CONFETTI_SPLASH[b.level - 1]
+      if (card.id === 'firebreak-parade' && version === 2)
+        return b.power + ' DMG +' + CONGA_SPLASH[b.level - 1] + ' ALL'
       return b.power + ' DMG +1'
     case 'snare':
     case 'debt':
+      if (card.id === 'debt-holiday' && version === 2)
+        return b.power + ' DMG STUN +' + REPRIEVE_SPLASH[b.level - 1]
       return b.power + ' DMG STUN'
     default:
       return b.power + ' DMG'
@@ -888,8 +896,24 @@ function clashBaseText(
       )
     case 'snare':
     case 'debt':
+      if (card.id === 'debt-holiday' && version === 2)
+        return (
+          'Deal ' +
+          b.power +
+          ' and stun the fighter, plus ' +
+          REPRIEVE_SPLASH[b.level - 1] +
+          ' to its neighbors.'
+        )
       return 'Deal ' + b.power + ' and stun the fighter.'
     case 'blast':
+      if (card.id === 'firebreak-parade' && version === 2)
+        return (
+          'Deal ' +
+          b.power +
+          ', plus ' +
+          CONGA_SPLASH[b.level - 1] +
+          ' to every other rival fighter.'
+        )
       return 'Deal ' + b.power + ', plus 1 to its neighbors.'
     default:
       return 'Deal ' + b.power + ' to a rival fighter.'
@@ -3267,6 +3291,11 @@ export function playClash(
         case 'debt':
           damage(target, power)
           stun(target)
+          if (id === 'debt-holiday')
+            for (const rival of s.units.filter(
+              (u) => u.side === foe && Math.abs(u.lane - lane) === 1,
+            ))
+              damage(rival, REPRIEVE_SPLASH[level - 1]!)
           if (id === 'foreclosure' && level >= 2 && target.hp <= 0) {
             s.boss[side] = Math.min(clashBossCap(s, side), s.boss[side] + 2)
             if (level === 3) {
@@ -3367,11 +3396,18 @@ export function playClash(
               damage(nearby, power)
           } else if (card.effect === 'blast') {
             for (const nearby of s.units.filter(
-              (u) => u.side === foe && Math.abs(u.lane - lane) === 1,
+              (u) =>
+                u.side === foe &&
+                u.uid !== target.uid &&
+                (id === 'firebreak-parade' || Math.abs(u.lane - lane) === 1),
             ))
               damage(
                 nearby,
-                id === 'confetti' ? CONFETTI_SPLASH[level - 1]! : 1,
+                id === 'confetti'
+                  ? CONFETTI_SPLASH[level - 1]!
+                  : id === 'firebreak-parade'
+                    ? CONGA_SPLASH[level - 1]!
+                    : 1,
               )
             // splash:'all' blasts ("including your own") also catch the
             // caster's fighters beside the target. Confetti authors its own
@@ -4644,10 +4680,18 @@ function cpuBlastSplashValue(
       .sort((a, b) => b - a)
     return (level === 3 ? hits : hits.slice(0, 1)).reduce((a, b) => a + b, 0)
   }
+  const conga = id === 'firebreak-parade'
   const rivalSplash =
-    id === 'confetti' ? CONFETTI_SPLASH[clamp(level, 1, 3) - 1]! : 1
+    id === 'confetti'
+      ? CONFETTI_SPLASH[clamp(level, 1, 3) - 1]!
+      : conga
+        ? CONGA_SPLASH[clamp(level, 1, 3) - 1]!
+        : 1
   for (const u of s.units)
-    if (u.side === foeSide && Math.abs(u.lane - lane) === 1)
+    if (
+      u.side === foeSide &&
+      (conga ? u.lane !== lane : Math.abs(u.lane - lane) === 1)
+    )
       value += pop(u, rivalSplash)
   for (const u of s.units) {
     if (u.side !== side) continue

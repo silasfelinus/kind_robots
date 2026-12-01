@@ -14,6 +14,7 @@ import {
   type ClashState,
   type ClashUnit,
 } from '../slimeCity/clash'
+import { CLASH_EVOLUTIONS } from '../slimeCity/clashEvolutions'
 
 function fighter(
   side: Side,
@@ -271,6 +272,57 @@ assert.doesNotMatch(clashCardText(cardById('rat'), 2), /Riot Rat|max \+3/)
   for (const uid of [11, 12, 13]) assert.equal(at(boom, uid).hp, 15)
 }
 
+// --- Second batch remainder (Todos #1367-#1386, slime-city/t-087 pass 2)
+{
+  // Tripwire #1367: "Damage should be much higher."
+  assert.deepEqual(
+    [1, 2, 3].map((level) => clashBalance(cardById('tripwire'), level).power),
+    [6, 8, 10],
+  )
+  // Torchlight Conga #1383: 4 to the target plus 1 to every other rival at
+  // level one, rising from there.
+  for (const [level, main, splash] of [
+    [1, 4, 1],
+    [2, 5, 2],
+  ] as const) {
+    const s = board([
+      fighter('enemy', 0, 21),
+      fighter('enemy', 2, 22),
+      fighter('enemy', 4, 23),
+    ])
+    const next = cast(s, 'firebreak-parade', 2, level)
+    assert.equal(at(next, 22).hp, 20 - main, 'Conga L' + level + ' target')
+    for (const uid of [21, 23])
+      assert.equal(at(next, uid).hp, 20 - splash, 'Conga L' + level + ' far')
+    assert.match(
+      clashCardText(cardById('firebreak-parade'), level),
+      /every other rival/,
+    )
+  }
+  // Drowned Reprieve #1386: smaller damage to the debtor's neighbors.
+  {
+    const s = board([
+      fighter('enemy', 1, 31),
+      fighter('enemy', 2, 32),
+      fighter('enemy', 3, 33),
+      fighter('enemy', 4, 34),
+    ])
+    const next = cast(s, 'debt-holiday', 2, 3)
+    assert.equal(at(next, 32).rooted, true)
+    for (const uid of [31, 33]) assert.equal(at(next, uid).hp, 18)
+    assert.equal(at(next, 34).hp, 20, 'two alleys out is not nearby')
+  }
+  // Mutual Aid Serum #1379: the second choice draws two.
+  assert.match(
+    JSON.stringify(CLASH_EVOLUTIONS['mutual-aid']!.choice),
+    /"do":"draw","n":2/,
+  )
+  // Pipe Seer #1384: the draw at every level and on both level-three paths.
+  const seer = CLASH_EVOLUTIONS['pipe-seer']!
+  for (const stage of [seer[1], seer[2], seer[3], seer.choice?.stage])
+    assert.match(JSON.stringify(stage), /"do":"draw"/)
+}
+
 console.log(
-  'Slime City card review notes (Todos #1337-#1357): numbers, reworked fighters, Mosh, Feedback, Overdrive, Reknit, Sprite, Collar Rep, Sniper, Glitter Rat, Kaboom PASS',
+  'Slime City card review notes (Todos #1337-#1357): numbers, reworked fighters, Mosh, Feedback, Overdrive, Reknit, Sprite, Collar Rep, Sniper, Glitter Rat, Kaboom; Tripwire, Conga, Reprieve, Mutual Aid, Pipe Seer PASS',
 )

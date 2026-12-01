@@ -55,6 +55,17 @@ export const CLASH_NOTE_POWER: Record<string, Triple> = {
   // Knock-on, not a note: with Glitter Cannon at 3/5/7 the CPU stopped
   // casting Wrong Side of the Curtain (3/4/6) at all.
   's3-riot-wrong-side-of-blast': [4, 6, 8],
+  // Torchlight Conga: "Deal 4 damage, plus 1 to all lanes at level 1,
+  // increase from there" (CONGA_SPLASH).
+  'firebreak-parade': [4, 5, 7],
+}
+
+/** Trap damage by level. Tripwire: "Damage should be much higher." */
+export const CLASH_NOTE_TRAP: Record<string, Triple> = {
+  tripwire: [6, 8, 10],
+}
+export function clashNoteTrap(id: string, level: number): number | undefined {
+  return CLASH_NOTE_TRAP[id]?.[tier(level)]
 }
 
 /** Permanent bonus by level (sharpen gear). "Bonus should be higher." */
@@ -145,3 +156,10 @@ export function clashNoteVolatile(
 ): number | undefined {
   return VOLATILE_BY_LEVEL[id]?.[tier(level)]
 }
+
+// ---- open remainder of #1358-#1387 (slime-city/t-087, pass 2) ----
+/** Torchlight Conga: damage to every other rival fighter, by level. */
+export const CONGA_SPLASH: Triple = [1, 2, 3]
+/** Drowned Reprieve: "Damage should extend to nearby lanes at smaller
+ * damage." Damage to each rival beside the debtor, by level. */
+export const REPRIEVE_SPLASH: Triple = [1, 1, 2]

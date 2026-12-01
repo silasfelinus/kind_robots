@@ -144,7 +144,9 @@ export const CATGIRL_EVOLUTIONS: Record<string, CardEvolution> = {
     // Choose one: or open the Emergency Ward and patch up the whole crew.
     // The CPU opens the ward once two or more allies are hurt.
     choice: {
-      stage: stage('Emergency Ward', [on('enter', heal(2, 'allies'))]),
+      // Silas, #1379: "The level choices aren't fair. Second choice should
+      // include draw 2."
+      stage: stage('Emergency Ward', [on('enter', heal(2, 'allies'), draw(2))]),
       cpu: 'crewWhole',
     },
   },

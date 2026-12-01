@@ -1310,6 +1310,20 @@ export type ArcadeCabinetSave = Prisma.ArcadeCabinetSaveModel
  */
 export type SiteStatDaily = Prisma.SiteStatDailyModel
 /**
+ * Model SlimeRadioEntry
+ * Slime City Radio (conductor slime-city/t-082): admin-authored radio
+ * entries. A song renders on ACE-Step through the ArtJob queue (audioJobId,
+ * audioArtImageId); a segment is voiced line by line with voice cards and its
+ * assembled WAV lives in SlimeRadioAudio. Kind-specific content (lyrics or
+ * script) is a JSON `doc` validated by utils/slimeCity/radio/doc.ts.
+ */
+export type SlimeRadioEntry = Prisma.SlimeRadioEntryModel
+/**
+ * Model SlimeRadioAudio
+ * The assembled WAV for a voiced segment, one row per entry.
+ */
+export type SlimeRadioAudio = Prisma.SlimeRadioAudioModel
+/**
  * Model TzaddikCandidate
  * 
  */

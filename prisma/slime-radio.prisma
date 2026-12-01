@@ -1,0 +1,42 @@
+/// Slime City Radio (conductor slime-city/t-082): admin-authored radio
+/// entries. A song renders on ACE-Step through the ArtJob queue (audioJobId,
+/// audioArtImageId); a segment is voiced line by line with voice cards and its
+/// assembled WAV lives in SlimeRadioAudio. Kind-specific content (lyrics or
+/// script) is a JSON `doc` validated by utils/slimeCity/radio/doc.ts.
+model SlimeRadioEntry {
+  id              Int      @id @default(autoincrement())
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @default(now()) @updatedAt
+  slug            String   @unique @db.VarChar(128)
+  kind            String   @db.VarChar(16)
+  segmentType     String?  @db.VarChar(32)
+  station         String   @db.VarChar(64)
+  title           String   @db.VarChar(255)
+  artist          String   @default("") @db.VarChar(255)
+  pitch           String   @db.Text
+  genre           String   @default("") @db.VarChar(255)
+  styleTags       String   @db.Text
+  doc             String   @db.LongText
+  sortOrder       Int      @default(0)
+  isActive        Boolean  @default(true)
+  audioStatus     String   @default("NONE") @db.VarChar(16)
+  audioJobId      Int?
+  audioArtImageId Int?
+  audioError      String?  @db.Text
+  audioUpdatedAt  DateTime?
+
+  @@index([station, sortOrder])
+  @@index([kind, isActive])
+}
+
+/// The assembled WAV for a voiced segment, one row per entry.
+model SlimeRadioAudio {
+  entryId     Int      @id
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @default(now()) @updatedAt
+  contentType String   @db.VarChar(64)
+  byteLength  Int
+  durationSec Float
+  recipe      String   @db.VarChar(255)
+  audioData   Bytes    @db.MediumBlob
+}

@@ -1,4 +1,5 @@
 import { identityFor } from '../cometAcademy/identityArcs'
+import type { SignaturePowerId } from '../cometAcademy/specialPowers'
 import { personalPartnerCast } from './personalCasts'
 import type { SceneNode } from './sceneGraph'
 
@@ -326,7 +327,7 @@ const GROUNDTRUTH_VILLAIN: ChapterVoices = [
 
 export type StorytellerBeat = 'opening' | 'pressure' | Outcome | 'defeat'
 export type StorytellerLine = {
-  signature: string
+  signature: SignaturePowerId
   speaker: string
   role: 'sidekick' | 'henchman'
   text: string
@@ -348,7 +349,7 @@ export function crossfireStorytellers(
   if (!cast) return []
   const opposite: View = perspective === 'hero' ? 'villain' : 'hero'
   const line = (
-    signature: string,
+    signature: SignaturePowerId,
     view: View,
     allied: boolean,
   ): StorytellerLine | null => {

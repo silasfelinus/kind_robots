@@ -55,6 +55,7 @@ import {
 import { incomingSpawns } from '../everyVillainTactics/stageRules'
 import {
   ACCIDENT_LAIR_PRESETS,
+  STAGE_PRESETS,
   clonePreset,
   stageProblems,
 } from '../everyVillainTactics/studio'
@@ -880,8 +881,9 @@ assert.match(page, /data-testid="tactics-accident-art-gallery"/)
 // Earned, bounded lair playthroughs. Never grant objective progress, move a
 // fighter by direct assignment, or force a closing phase to claim acceptance.
 // Report any unmet case explicitly so a subsequent repair can reproduce it.
-const ACCIDENT_EARNED_MATRIX: string[] = []
-for (const raw of ACCIDENT_LAIR_PRESETS) {
+function earnedCrewMatrix(stages: typeof ACCIDENT_LAIR_PRESETS, family: string) {
+const matrix: string[] = []
+for (const raw of stages) {
   const stage = clonePreset(raw.id)
   for (const perspective of ['hero', 'villain'] as const) {
     const lead = perspective === 'hero' ? 'accident-air' : 'magic-fire'
@@ -896,16 +898,20 @@ for (const raw of ACCIDENT_LAIR_PRESETS) {
     ] as const) {
       const battle = trainingState(seed, stage, { lead })
       const goal = battle.rules?.victory
-      assert.ok(goal?.kind === 'hold-zone', stage.id)
+      assert.ok(goal?.kind === 'hold-zone' || goal?.kind === 'rescue', stage.id)
       const onZone = (point: { x: number; y: number }) =>
-        goal.cells.some((cell) => gridDistance(cell, point) === 0)
-      const distance = (point: { x: number; y: number }) =>
-        Math.min(
-          99,
-          ...goal.cells.map((cell) =>
-            pathDistance(battle.map, [], point, cell),
-          ),
-        )
+        goal.kind === 'hold-zone' && goal.cells.some((cell) => gridDistance(cell, point) === 0)
+      const waiting = () => (battle.civilians ?? []).filter((civilian) => civilian.status === 'waiting')
+      const distance = (point: { x: number; y: number }) => {
+        if (goal.kind === 'hold-zone')
+          return Math.min(99, ...goal.cells.map((cell) => pathDistance(battle.map, [], point, cell)))
+        // Rescue is an adjacent one-AP action. Target a legal approach, not
+        // the civilian's occupied square, and recalculate after every rescue.
+        return Math.min(99, ...waiting().flatMap((civilian) => [
+          {x: civilian.x - 1, y: civilian.y}, {x: civilian.x + 1, y: civilian.y},
+          {x: civilian.x, y: civilian.y - 1}, {x: civilian.x, y: civilian.y + 1},
+        ].map((cell) => pathDistance(battle.map, [], point, cell))))
+      }
       for (
         let round = 0;
         round < (stage.turnLimit ?? 12) + 2 && battle.phase === 'active';
@@ -921,6 +927,7 @@ for (const raw of ACCIDENT_LAIR_PRESETS) {
             unit.ap > 0;
             action++
           ) {
+            if (goal.kind === 'rescue' && rescueTargets(battle).length && rescueSelected(battle)) continue
             const shot = bestShot(battle, unit)
             const power = selectedPowerTargets(battle)
               .map((target) => ({
@@ -957,7 +964,7 @@ for (const raw of ACCIDENT_LAIR_PRESETS) {
               continue
             if (
               shot &&
-              (onZone(unit) || stance === 'fight' || shot.shot.hit >= 80) &&
+              (onZone(unit) || stance === 'fight' || (goal.kind !== 'rescue' && shot.shot.hit >= 80)) &&
               fireSelected(battle, shot.target)
             )
               continue
@@ -974,6 +981,7 @@ for (const raw of ACCIDENT_LAIR_PRESETS) {
                 return (
                   distance(cell) * -15 +
                   (onZone(cell) ? 80 : 0) +
+                  (goal.kind === 'rescue' && distance(cell) === 0 ? 55 - cell.cost * 15 : 0) +
                   (cover ? 5 : 0) -
                   (fire ? 40 : 0) -
                   (water ? 12 : 0) -
@@ -981,7 +989,7 @@ for (const raw of ACCIDENT_LAIR_PRESETS) {
                 )
               }
               const next = reachableCells(battle.map, battle.units, unit)
-                .filter((cell) => availableMove(battle, cell))
+                .filter((cell) => availableMove(battle, cell) && !waiting().some((civilian) => gridDistance(civilian, cell) === 0))
                 .sort(
                   (a, b) => score(b) - score(a) || a.y - b.y || a.x - b.x,
                 )[0]
@@ -1023,21 +1031,21 @@ for (const raw of ACCIDENT_LAIR_PRESETS) {
         )
       }
       assert.notEqual(battle.phase, 'active', stage.id + ' terminal outcome')
-      const held = battle.field?.held ?? 0
+      const held = goal.kind === 'rescue' ? (battle.civilians ?? []).filter((civilian) => civilian.status === 'rescued').length : battle.field?.held ?? 0
       bestHeld = Math.max(bestHeld, held)
       if (battle.phase === 'victory') {
-        assert.ok(held >= goal.rounds, stage.id + ' earned objective')
+        assert.ok(held >= (goal.kind === 'rescue' ? goal.count : goal.rounds), stage.id + ' earned objective')
         wins++
       }
       results.push(seed + ':' + battle.phase + ':' + held)
     }
-    ACCIDENT_EARNED_MATRIX.push(
+    matrix.push(
       stage.id +
         ' ' +
         perspective +
         ' wins=' +
         wins +
-        '/4 held=' +
+        '/4 progress=' +
         bestHeld +
         ' [' +
         results.join(', ') +
@@ -1045,5 +1053,12 @@ for (const raw of ACCIDENT_LAIR_PRESETS) {
     )
   }
 }
-assert.equal(ACCIDENT_EARNED_MATRIX.length, 16)
-console.log('ACCIDENT_EARNED_MATRIX\\n' + ACCIDENT_EARNED_MATRIX.join('\\n'))
+assert.equal(matrix.length, 16)
+console.log(family + '_EARNED_MATRIX\n' + matrix.join('\n'))
+return matrix
+}
+const accidentMatrix = earnedCrewMatrix(ACCIDENT_LAIR_PRESETS, 'ACCIDENT')
+assert.ok(accidentMatrix.every((row) => !row.includes('wins=0/4')), 'Every previously accepted Accident lair must remain winnable')
+const magicStages = STAGE_PRESETS.filter((stage) => stage.id.startsWith('lair-magic-'))
+assert.equal(magicStages.length, 8)
+earnedCrewMatrix(magicStages, 'MAGIC')

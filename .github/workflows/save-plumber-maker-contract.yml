@@ -35,6 +35,7 @@ on:
       - 'utils/scripts/verifyCabinetSavePlumberWaterspout.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberCottage.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberRustValve.test.ts'
+      - 'utils/scripts/verifyCabinetSavePlumberDownhill.test.ts'
       - '.github/workflows/save-plumber-maker-contract.yml'
 permissions:
   contents: read
@@ -100,3 +101,5 @@ jobs:
         run: npx tsx utils/scripts/verifyCabinetSavePlumberCottage.test.ts
       - name: Verify Rainy Courtyard rust valve raises the gutter Gear route
         run: npx tsx utils/scripts/verifyCabinetSavePlumberRustValve.test.ts
+      - name: Verify Rainy Courtyard downhill finish with rushing pumpbugs
+        run: npx tsx utils/scripts/verifyCabinetSavePlumberDownhill.test.ts

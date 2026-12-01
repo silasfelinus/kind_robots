@@ -191,8 +191,13 @@ assert.ok(verbs > 100 && topics > 50 && askable.size > 20)
 
 // --- 2. Painted icons slot in; vector glyphs are only the fallback ------
 
-assert.equal(uiIconArt('verb:photograph'), null)
-UI_ICON_ART['verb:photograph'] = { src: '/painted/photograph.webp', alt: '' }
+const paintedPhotograph = uiIconArt('verb:photograph')
+assert.ok(paintedPhotograph, 'the photograph verb has delivered painted art')
+UI_ICON_ART['verb:photograph'] = {
+  src: '/painted/photograph.webp',
+  alt: '',
+  artImageId: 0,
+}
 {
   const [photo] = hotspotOptions({
     hotspot: { id: 'x', verbs: ['look', 'photograph'] },
@@ -206,7 +211,7 @@ UI_ICON_ART['verb:photograph'] = { src: '/painted/photograph.webp', alt: '' }
   })
   assert.equal(photo?.art, '/painted/photograph.webp')
 }
-delete UI_ICON_ART['verb:photograph']
+UI_ICON_ART['verb:photograph'] = paintedPhotograph
 
 // --- 3. The scene plays on one full stage --------------------------------
 
@@ -259,7 +264,7 @@ assert.match(caption, /aria-live="polite"/)
 assert.match(caption, /v-if="portrait"[\s\S]*?:src="portrait\.src"/)
 assert.match(caption, /<MonstriqueCharacterSprite\s+v-else-if="speaker"/)
 assert.match(scene, /:portrait="speakerPortrait"/)
-assert.match(scene, /portraitFor\(story\.value\.state\.actor === 'iris'/)
+assert.match(scene, /uiIconArt\('avatar:' \+ lead\) \?\? portraitFor\(lead\)/)
 
 // --- 4. Touch-first: 44px targets and no hover-only affordance ------------
 

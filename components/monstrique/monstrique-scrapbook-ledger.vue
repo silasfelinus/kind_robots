@@ -55,7 +55,13 @@
                 : 'Not yet found'
             }}</strong>
             <span class="ml-text ml-hint">
-              <Icon name="kind-icon:lock" class="size-3.5 shrink-0" />
+              <img
+                v-if="lockArt"
+                :src="lockArt"
+                alt=""
+                class="size-5 shrink-0 object-contain"
+              />
+              <Icon v-else name="kind-icon:lock" class="size-3.5 shrink-0" />
               {{ page.hint }}
             </span>
           </template>
@@ -94,7 +100,13 @@
           </dl>
         </template>
         <p v-else class="ml-text ml-hint">
-          <Icon name="kind-icon:lock" class="size-3.5 shrink-0" />
+          <img
+            v-if="lockArt"
+            :src="lockArt"
+            alt=""
+            class="size-5 shrink-0 object-contain"
+          />
+          <Icon v-else name="kind-icon:lock" class="size-3.5 shrink-0" />
           {{ front.hint }}
         </p>
       </li>
@@ -120,9 +132,11 @@ import {
   epilogueEthic,
   epilogueFor,
 } from '~/utils/monstressConvention/epilogues'
-import { portraitFor } from '~/utils/monstrique/stageArt'
+import { portraitFor, uiIconArt } from '~/utils/monstrique/stageArt'
 import { MONSTRESS_CONVENTION } from '~/utils/playbookKit/games/monstressConvention'
 import type { KitArt, KitTone } from '~/utils/playbookKit/types'
+
+const lockArt = uiIconArt('button:locked')?.src ?? null
 
 type LedgerTab = LedgerSection | 'aftermath'
 

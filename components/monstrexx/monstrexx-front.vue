@@ -61,7 +61,14 @@
           @click="startNew"
         >
           <span class="mx-choice-icon"
-            ><Icon name="kind-icon:play" class="size-6"
+            ><img
+              v-if="menuArt('new-game')"
+              :src="menuArt('new-game')!"
+              alt=""
+              class="mx-choice-art" /><Icon
+              v-else
+              name="kind-icon:play"
+              class="size-6"
           /></span>
           <span class="min-w-0 flex-1 text-left">
             <strong>{{ confirming ? 'START OVER?' : 'NEW GAME' }}</strong>
@@ -80,7 +87,14 @@
           @click="chooseContinue"
         >
           <span class="mx-choice-icon"
-            ><Icon name="kind-icon:arrow-right" class="size-6"
+            ><img
+              v-if="menuArt('continue')"
+              :src="menuArt('continue')!"
+              alt=""
+              class="mx-choice-art" /><Icon
+              v-else
+              name="kind-icon:arrow-right"
+              class="size-6"
           /></span>
           <span class="min-w-0 flex-1 text-left">
             <strong>CONTINUE</strong>
@@ -99,7 +113,14 @@
           @click="startChapterTwo"
         >
           <span class="mx-choice-icon"
-            ><Icon name="kind-icon:movie" class="size-6"
+            ><img
+              v-if="menuArt('chapter-two')"
+              :src="menuArt('chapter-two')!"
+              alt=""
+              class="mx-choice-art" /><Icon
+              v-else
+              name="kind-icon:movie"
+              class="size-6"
           /></span>
           <span class="min-w-0 flex-1 text-left">
             <strong>{{
@@ -120,7 +141,14 @@
           @click="startChapterThree"
         >
           <span class="mx-choice-icon"
-            ><Icon name="kind-icon:map-pin" class="size-6"
+            ><img
+              v-if="menuArt('chapter-three')"
+              :src="menuArt('chapter-three')!"
+              alt=""
+              class="mx-choice-art" /><Icon
+              v-else
+              name="kind-icon:map-pin"
+              class="size-6"
           /></span>
           <span class="min-w-0 flex-1 text-left">
             <strong>{{
@@ -141,7 +169,14 @@
           @click="startChapterFour"
         >
           <span class="mx-choice-icon"
-            ><Icon name="kind-icon:map-pin" class="size-6"
+            ><img
+              v-if="menuArt('chapter-four')"
+              :src="menuArt('chapter-four')!"
+              alt=""
+              class="mx-choice-art" /><Icon
+              v-else
+              name="kind-icon:map-pin"
+              class="size-6"
           /></span>
           <span class="min-w-0 flex-1 text-left">
             <strong>{{
@@ -162,7 +197,14 @@
           @click="startChapterFive"
         >
           <span class="mx-choice-icon"
-            ><Icon name="kind-icon:map-pin" class="size-6"
+            ><img
+              v-if="menuArt('chapter-five')"
+              :src="menuArt('chapter-five')!"
+              alt=""
+              class="mx-choice-art" /><Icon
+              v-else
+              name="kind-icon:map-pin"
+              class="size-6"
           /></span>
           <span class="min-w-0 flex-1 text-left">
             <strong>{{
@@ -183,7 +225,14 @@
           @click="startChapterSix"
         >
           <span class="mx-choice-icon"
-            ><Icon name="kind-icon:map-pin" class="size-6"
+            ><img
+              v-if="menuArt('chapter-six')"
+              :src="menuArt('chapter-six')!"
+              alt=""
+              class="mx-choice-art" /><Icon
+              v-else
+              name="kind-icon:map-pin"
+              class="size-6"
           /></span>
           <span class="min-w-0 flex-1 text-left">
             <strong>{{
@@ -203,7 +252,14 @@
           @click="kit.playTrailer()"
         >
           <span class="mx-choice-icon"
-            ><Icon name="kind-icon:movie" class="size-6"
+            ><img
+              v-if="menuArt('trailer')"
+              :src="menuArt('trailer')!"
+              alt=""
+              class="mx-choice-art" /><Icon
+              v-else
+              name="kind-icon:movie"
+              class="size-6"
           /></span>
           <span class="min-w-0 flex-1 text-left">
             <strong>TRAILER</strong>
@@ -217,7 +273,14 @@
           @click="openPanel('settings')"
         >
           <span class="mx-choice-icon"
-            ><Icon name="kind-icon:settings" class="size-6"
+            ><img
+              v-if="menuArt('settings')"
+              :src="menuArt('settings')!"
+              alt=""
+              class="mx-choice-art" /><Icon
+              v-else
+              name="kind-icon:settings"
+              class="size-6"
           /></span>
           <span class="min-w-0 flex-1 text-left">
             <strong>SETTINGS</strong>
@@ -235,7 +298,14 @@
           @click="openPanel('scrapbook')"
         >
           <span class="mx-choice-icon"
-            ><Icon name="kind-icon:book-open" class="size-6"
+            ><img
+              v-if="menuArt('scrapbook')"
+              :src="menuArt('scrapbook')!"
+              alt=""
+              class="mx-choice-art" /><Icon
+              v-else
+              name="kind-icon:book-open"
+              class="size-6"
           /></span>
           <span class="min-w-0 flex-1 text-left">
             <strong>SCRAPBOOK</strong>
@@ -258,7 +328,14 @@
           @click="openPanel('achievements')"
         >
           <span class="mx-choice-icon"
-            ><Icon name="kind-icon:star" class="size-6"
+            ><img
+              v-if="menuArt('achievements')"
+              :src="menuArt('achievements')!"
+              alt=""
+              class="mx-choice-art" /><Icon
+              v-else
+              name="kind-icon:star"
+              class="size-6"
           /></span>
           <span class="min-w-0 flex-1 text-left">
             <strong>ACHIEVEMENTS</strong>
@@ -299,7 +376,14 @@
         "
       >
         <div class="mx-sheet-header flex shrink-0 items-center gap-3">
+          <img
+            v-if="menuArt(panel)"
+            :src="menuArt(panel)!"
+            alt=""
+            class="mx-choice-art"
+          />
           <Icon
+            v-else
             :name="
               panel === 'settings'
                 ? 'kind-icon:settings'
@@ -328,7 +412,13 @@
             aria-label="Back to main menu"
             @click="closePanel"
           >
-            <Icon name="kind-icon:close" class="size-5" />
+            <img
+              v-if="closeArt"
+              :src="closeArt"
+              alt=""
+              class="size-6 object-contain"
+            />
+            <Icon v-else name="kind-icon:close" class="size-5" />
           </button>
         </div>
         <div class="kr-scroll mx-sheet-scroll min-h-0 flex-1 overflow-y-auto">
@@ -725,6 +815,7 @@ import {
 } from '~/utils/monstressConvention/runHistory'
 import { ENDING_TONES } from '~/utils/playbookKit/view'
 import { LEDGER_PAGES } from '~/utils/monstressConvention/scrapbookLedger'
+import { uiIconArt } from '~/utils/monstrique/stageArt'
 import {
   IDOL_ARCS,
   IDOL_CARDS,
@@ -993,6 +1084,11 @@ function startChapterSix(): void {
   emit('continue')
 }
 
+function menuArt(name: string | null): string | null {
+  return name ? (uiIconArt('menu:' + name)?.src ?? null) : null
+}
+const closeArt = uiIconArt('button:close')?.src ?? null
+
 function openPanel(value: Exclude<FrontPanel, null>): void {
   confirming.value = false
   confirmingErase.value = false
@@ -1233,6 +1329,12 @@ function stepSetting(key: KitSettingKey, direction: number): void {
 .mx-new {
   border-left-color: #ff9dbb;
   background: linear-gradient(120deg, #9b3f72eb, #3b214cea);
+}
+.mx-choice-art {
+  width: 100%;
+  height: 100%;
+  padding: 0.15rem;
+  object-fit: contain;
 }
 .mx-choice-icon {
   display: grid;

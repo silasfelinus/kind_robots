@@ -39,6 +39,7 @@ import {
   CAST_PORTRAITS,
   RETOUCHED_ART,
   ROOM_BACKDROPS,
+  UI_ICON_ART,
 } from '../monstrique/stageArt'
 import { castRigFor } from '../monstrique/castRigs'
 import { GENERAL_CUTSCENE_PANELS } from '../monstrique/cutscenePanels'
@@ -70,6 +71,22 @@ const EXPECTED: Record<string, number> = {
   '/monstress-convention/portraits/draculina-neutral.webp': 281784,
   '/monstress-convention/portraits/draculina-deadpan.webp': 281784,
   '/monstress-convention/portraits/draculina-double-take.webp': 281784,
+  '/monstress-convention/portraits/iris-neutral.webp': 283647,
+  '/monstress-convention/portraits/iris-sass.webp': 283648,
+  '/monstress-convention/portraits/iris-laughing.webp': 283649,
+  '/monstress-convention/portraits/iris-double-take.webp': 283650,
+  '/monstress-convention/portraits/iris-annoyed.webp': 283651,
+  '/monstress-convention/portraits/iris-rueful.webp': 283652,
+  '/monstress-convention/portraits/iris-curious.webp': 283653,
+  '/monstress-convention/portraits/iris-brave.webp': 283654,
+  '/monstress-convention/portraits/iris-flirt.webp': 283655,
+  '/monstress-convention/portraits/iris-disgust.webp': 283656,
+  '/monstress-convention/ui/avatar-iris.webp': 283665,
+  '/monstress-convention/ui/evidence/call-sheet.webp': 283752,
+  '/monstress-convention/ui/evidence/prop-invoice.webp': 283750,
+  '/monstress-convention/ui/items/invoice-sheet.webp': 283681,
+  '/monstress-convention/ui/items/comeback-invite.webp': 283687,
+  '/monstress-convention/ui/items/plastic-fangs.webp': 283678,
 }
 
 assert.deepEqual(
@@ -84,13 +101,16 @@ const portraits = Object.values(CAST_PORTRAITS).flatMap((moods) =>
   Object.values(moods ?? {}).map((portrait) => portrait!.src),
 )
 const figures = Object.values(CAST_FIGURES)
+const icons = Object.values(UI_ICON_ART)
 for (const art of RETOUCHED_ART) {
   assert.ok(committed(art.file), art.file + ' is committed')
   assert.ok(art.retouch.length > 20, art.file + ' says what was retouched')
   const backdrop = backdrops.find((room) => room!.src === art.file)
   const figure = figures.find((cast) => cast!.src === art.file)
+  const icon = icons.find((ui) => ui!.src === art.file)
   if (backdrop) assert.equal(backdrop.artImageId, art.artImageId, art.file)
   else if (figure) assert.equal(figure.artImageId, art.artImageId, art.file)
+  else if (icon) assert.equal(icon.artImageId, art.artImageId, art.file)
   else
     assert.ok(
       plates.includes(art.file) ||

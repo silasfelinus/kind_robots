@@ -87,7 +87,13 @@
         <p class="ma-clue">{{ selected.collectible }}</p>
       </div>
       <div v-else class="ma-sealed">
-        <Icon name="kind-icon:lock" class="size-4" />
+        <img
+          v-if="lockArt"
+          :src="lockArt"
+          alt=""
+          class="size-6 object-contain"
+        />
+        <Icon v-else name="kind-icon:lock" class="size-4" />
         The original pressing and revised contract have not been compared yet.
       </div>
     </article>
@@ -101,6 +107,9 @@ import { useMonstriquePublicStore } from '~/stores/monstriquePublicStore'
 import { usePlaybookKitStore } from '~/stores/playbookKitStore'
 import { MONSTRIQUE_ALBUMS } from '~/utils/monstrique/albumHistory'
 import { eraPageId } from '~/utils/monstressConvention/scrapbookLedger'
+import { uiIconArt } from '~/utils/monstrique/stageArt'
+
+const lockArt = uiIconArt('button:locked')?.src ?? null
 
 const props = withDefaults(
   defineProps<{ creatorMode?: boolean; publicEdition?: boolean }>(),

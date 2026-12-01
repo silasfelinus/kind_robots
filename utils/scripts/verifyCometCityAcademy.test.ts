@@ -22,6 +22,12 @@ import {
 } from '../cometAcademy/patrolArtReceipts'
 import { PROM_ART_PROMPTS } from '../cometAcademy/artPrompts'
 import {
+  RELATIONSHIP_ART_RECEIPTS,
+  relationshipArtReceipt,
+  socialChoiceArtKey,
+  triadChoiceArtKey,
+} from '../cometAcademy/relationshipArtReceipts'
+import {
   IDENTITY_VISUAL_SIGNATURES,
   visualSignatureFor,
 } from '../cometAcademy/identityVisualSignatures'
@@ -4374,6 +4380,48 @@ assert.ok(patrolArtStore.includes('patrolOutcomeArtReceipt(key)'))
   assert.equal(images.size, 40)
   assert.equal(endingArtReceipt('__proto__'), null)
   assert.ok(page.includes('endingArtwork(ending, patrolArt.locationImageFor)'))
+}
+
+// Every eligible milestone has its own verified painting, not another choice's.
+{
+  const keys = new Set<string>()
+  for (const profile of SOCIAL_CAST) {
+    for (const [action, eligible] of [
+      ['date', profile.romanceable],
+      ['sidekick', profile.sidekickEligible],
+    ] as const) {
+      const key = socialChoiceArtKey(profile.id, action)
+      assert.equal(key, eligible ? `social/${profile.id}/${action}` : null)
+      if (key) keys.add(key)
+    }
+    assert.equal(socialChoiceArtKey(profile.id, 'release'), null)
+  }
+  for (const arc of TRIAD_ARCS) {
+    const final = arc.beats.at(-1)!
+    for (const option of final.options) {
+      const key = triadChoiceArtKey(arc.id, option.id)
+      assert.equal(key, `triads/${arc.id}/${option.id}`)
+      keys.add(key!)
+    }
+    for (const beat of arc.beats.slice(0, -1))
+      for (const option of beat.options)
+        assert.equal(triadChoiceArtKey(arc.id, option.id), null)
+  }
+  assert.equal(keys.size, 19)
+  assert.deepEqual([...keys].sort(), Object.keys(RELATIONSHIP_ART_RECEIPTS).sort())
+  assert.deepEqual(
+    Object.values(RELATIONSHIP_ART_RECEIPTS),
+    Array.from({ length: 19 }, (_, index) => ({
+      artJobId: 79819 + index,
+      artImageId: 283262 + index,
+    })),
+  )
+  assert.equal(relationshipArtReceipt('__proto__'), null)
+  assert.equal(triadChoiceArtKey('night-shift', 'la-commit'), null)
+  assert.equal(socialChoiceArtKey('unknown', 'date'), null)
+  assert.ok(page.includes('patrolArt.relationshipImageFor(key)'))
+  assert.ok(page.includes('patrolArt.loadFor([], [], [], keys)'))
+  assert.ok(patrolArtStore.includes('relationshipArtReceipt(key)'))
 }
 
 // Every permanent person has a distinct physical contract across all three forms.

@@ -582,9 +582,7 @@ export const TEAMS: Team[] = [
       's1-blood-mic',
       's2-bloodfairies-roadie-megaphone',
       'feedback',
-      // Review batch 1 (Todo #1346): Safety-Pin Stab became the Pinprick
-      // Pixie fighter, so Confetti Shrapnel Cannon holds its legacy spell slot.
-      's1-confetti-cannon',
+      'pinprick',
       'bloodwire',
     ],
     army: ['pogo', 'pogo', 'razor', 'razor', 'queen'],
@@ -782,12 +780,12 @@ export const CARDS: Card[] = [
   },
   {
     id: 'ninthlife',
-    name: 'Nine-Lives Upline',
+    name: 'Ninth Life Collar',
     kind: 'creature',
     team: 'catgirls',
     cost: 2,
     attack: 1,
-    text: 'Hey hun! She sells nine-lives collars door to door, and every recruit in her downline gets a spare life.',
+    text: 'A belled alley stray whose bell rings when her neighbors should already be dead.',
     symbol: '◎',
   },
   {
@@ -822,11 +820,7 @@ export const CARDS: Card[] = [
     kind: 'creature',
     team: 'bloodfairies',
     cost: 1,
-    // t-021 founder balance: was 2 (Bloodfairies 34% → 47%). Review batch 1:
-    // Safety-Pin Stab left the legacy list as a fighter, so 3 → 5 (founder
-    // spread 0.117 → 0.086; at 4 one Bloodfairy campaign chapter lost every
-    // seeded win). Legacy and FIVE ALLEYS read this; CLASH does not.
-    hp: 5,
+    hp: 3, // t-021 founder balance: was 2 (Bloodfairies 34% → 47%)
     attack: 1,
     armor: 0,
     ap: 2,
@@ -888,33 +882,34 @@ export const CARDS: Card[] = [
   },
   {
     id: 'spurs',
-    name: 'The Briar Duchess',
+    name: 'Razor Spurs',
     kind: 'creature',
     team: 'bloodfairies',
     cost: 2,
     attack: 1,
-    text: 'A thorn-crowned fairy duchess in razor-spurred boots. Fans lean in to kiss her ring and leave bleeding and devoted.',
+    text: 'A razor-heeled stage-diver who kicks the band next to her into high gear.',
     symbol: '✧',
   },
   {
     id: 'pinprick',
-    name: 'Pinprick Pixie',
-    kind: 'creature',
+    name: 'Safety-Pin Stab',
+    kind: 'spell',
     team: 'bloodfairies',
     cost: 1,
-    attack: 1,
-    text: 'A pocket-sized pixie in the rafters, flicking sharpened safety pins at whoever the band points at.',
+    effect: 'zap',
+    power: 2,
+    text: 'A cheap shot from nowhere: 2 damage to an enemy.',
     symbol: '⟊',
   },
   {
     id: 'choker',
-    name: 'Cherry Chokehold',
+    name: 'Spiked Choker',
     kind: 'creature',
     team: 'bloodfairies',
     cost: 1,
     attack: 1,
     keywords: ['swarm'],
-    text: 'The hype singer in the spiked choker. She screams the front row stiff, then drags it into the pit.',
+    text: 'A spike-collared backup singer who drags whoever stands next to her into the pit.',
     symbol: '⊛',
   },
   {

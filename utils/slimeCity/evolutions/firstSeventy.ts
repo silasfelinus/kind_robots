@@ -60,35 +60,17 @@ export const FIRST_SEVENTY_FIGHTER_EVOLUTIONS: Record<string, CardEvolution> = {
     2: stage('Splice Matron', [on('enter', grant('prowl', 'adjacentAllies'))]),
     3: stage('The Pride Hunts', [on('enter', power(2, 'otherAllies'))]),
   },
-  // A patent-stealing claw smith whose last invention outlives her
-  // (Todo #1339: "start a little beefier ... plus 3 and pierce on neighbors.
-  // +2 when dead").
+  // A patent-stealing claw smith whose last invention outlives her.
   shredders: {
     levelOneText: 'A claw smith who files patents on her own talons.',
-    1: stage('Patent Shredder', [on('enter', power(2, 'adjacentAllies'))]),
-    2: stage('Patent Pending', [
-      on(
-        'enter',
-        power(3, 'adjacentAllies'),
-        grant('pierce', 'adjacentAllies'),
-      ),
-      on('death', sharpen(2, 'adjacentAllies')),
-    ]),
-    3: stage('Open-Source Claws', [
-      on(
-        'enter',
-        power(4, 'adjacentAllies'),
-        grant('pierce', 'adjacentAllies'),
-      ),
-      on('death', sharpen(2, 'allies')),
-    ]),
+    2: stage('Patent Pending', [on('death', sharpen(1, 'adjacentAllies'))]),
+    3: stage('Open-Source Claws', [on('death', sharpen(1, 'allies'))]),
   },
-  // A nine-lives collar saleswoman (Todo #1340: "make it a 9 life collar
-  // MLM"). Her REGEN and spare lives are hand-built in clash.ts.
+  // A belled stray who keeps coming back, and brings a friend.
   ninthlife: {
-    levelOneText: 'Hey hun! Every recruit in her downline gets a spare life.',
-    2: stage('Diamond Downline', []),
-    3: stage('Pyramid of Nine', []),
+    levelOneText: 'A belled stray on her ninth life, and lending spares.',
+    2: stage('Lucky Bell', [on('death', draw(1))]),
+    3: stage('Ninth Life', [on('death', revive(2, 3))]),
   },
   // ---------------------------------------------------------- bloodfairies
   // The opening act: earns the crowd, then the whole pit dances.
@@ -117,40 +99,17 @@ export const FIRST_SEVENTY_FIGHTER_EVOLUTIONS: Record<string, CardEvolution> = {
     ]),
     3: stage('Coronation Riot', [on('enter', grant('leech', 'allies'))]),
   },
-  // A thorn-crowned fairy duchess, sharp but alluring (Todo #1345): her
-  // court kicks harder, and rival fans cross the floor to kneel.
+  // A stage-diver who kicks the crowd, then drags a fan onstage.
   spurs: {
-    levelOneText:
-      'A thorn-crowned fairy duchess. Kiss the ring, bleed a little.',
-    2: stage('Thorn Court', [on('enter', charm('weakestFoe', 2))]),
-    3: stage('Briar Coronation', [on('enter', charm('weakestFoe', 4))]),
+    levelOneText: 'A stage-diver who kicks the front row on the way down.',
+    2: stage('Crowd Kick', [on('death', draw(1))]),
+    3: stage('Mosh Pit Crush', [on('enter', charm('weakestFoe', 3))]),
   },
-  // The hype singer (Todo #1347, character first): she screams the front
-  // row stiff, then the whole crew joins the pit.
+  // The hype-singer: her collar pulls the front row forward.
   choker: {
-    levelOneText: 'The hype singer who screams the front row stiff.',
-    base: 'Cherry Chokehold',
-    1: stage('Cherry Chokehold', [
-      on('enter', grant('swarm', 'adjacentAllies')),
-    ]),
-    2: stage('Hype Scream', [
-      on('enter', grant('swarm', 'adjacentAllies')),
-      on('tap', stun('across'), power(1, 'adjacentAllies')),
-    ]),
-    3: stage(
-      'Front Row Frenzy',
-      [on('enter', grant('swarm', 'allies')), on('tap', stun('laneFoes'))],
-      { aura: { n: 1, to: 'adjacentAllies' } },
-    ),
-  },
-  // A new fighter (Todo #1346: "Instead of attacking, it can do 1 2 or 4
-  // damage to any target"). Taps have no target picker, so she pins the
-  // rival with the least life.
-  pinprick: {
-    levelOneText: 'A pocket-sized pixie flicking safety pins from the rafters.',
-    1: stage('Pinprick Pixie', [on('tap', damage(1, 'weakestFoe'))]),
-    2: stage('Pin Cushion', [on('tap', damage(2, 'weakestFoe'))]),
-    3: stage('Iron Maiden Pixie', [on('tap', damage(4, 'weakestFoe'))]),
+    levelOneText: 'The hype singer whose spiked collar starts the swarm.',
+    2: stage('Hype Collar', [on('death', draw(1))]),
+    3: stage('Front Row Frenzy', [on('enter', power(2, 'adjacentAllies'))]),
   },
   // ---------------------------------------------------------- ironjaw
   // A chrome-scaled scrapper who plates the line, then the whole crew.
@@ -194,12 +153,13 @@ export const FIRST_SEVENTY_FIGHTER_EVOLUTIONS: Record<string, CardEvolution> = {
     2: stage('Torch Song', [on('enter', damage(1, 'weakestFoe'))]),
     3: stage('Firebrand Finale', [on('death', damage(2, 'laneFoes'))]),
   },
-  // The jackhammer percussionist (Todo #1357): every Volatile death feeds
-  // her drill, and her level three brings the house down.
+  // The jackhammer percussionist: his overture cracks the front row.
   kaboom: {
     levelOneText: 'The jackhammer percussionist of the midnight troupe.',
-    2: stage('Jackhammer Solo', []),
-    3: stage('Wrecking Overture', [on('enter', damage(5, 'allFoes'))]),
+    2: stage('Jackhammer Solo', [on('kill', damage(1, 'adjacentFoes'))]),
+    3: stage('Wrecking Overture', [
+      on('enter', damage(2, 'across', true), grant('volatile', 'self')),
+    ]),
   },
   // The big top's detonator: a countdown the troupe can trigger early.
   bomber: {

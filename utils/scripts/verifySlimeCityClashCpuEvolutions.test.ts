@@ -629,12 +629,6 @@ for (const [left, right] of [
     chooseClashCpuPlay([...pair, { ...heavyFighter, score: 11 }])?.card,
     'a',
   )
-  // Review batch 1: a share of the partner play (CLASH_CPU_TWO_SLOT_FIGHTER_PAIR)
-  // softens the doubled bar, so 11.5 now clears it.
-  assert.equal(
-    chooseClashCpuPlay([...pair, { ...heavyFighter, score: 11.5 }])?.card,
-    'big',
-  )
   // With no one-slot option the best two-slot play is still taken.
   assert.equal(chooseClashCpuPlay([special(1)])?.card, 'heavy-spell')
   assert.equal(chooseClashCpuPlay([]), undefined)

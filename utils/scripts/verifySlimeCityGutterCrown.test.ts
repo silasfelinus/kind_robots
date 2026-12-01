@@ -46,14 +46,10 @@ for (const crew of TEAMS) {
     assert.ok(card.cost >= 1 && card.cost <= 4)
     assert.equal(card.signature, undefined, 'Founders keep their signature')
     const deck = [...starter]
-    // Review batch 1: Confetti Shrapnel Cannon holds a Bloodfairies legacy
-    // slot, so it keeps its own seat instead of displacing a second copy.
-    const victim = deck.includes(card.id)
-      ? card.id
-      : deck.find((id) => {
-          const original = cardById(id)
-          return original.kind === card.kind && !original.signature
-        })
+    const victim = deck.find((id) => {
+      const original = cardById(id)
+      return original.kind === card.kind && !original.signature
+    })
     assert.ok(victim, card.id + ' has a legal deck slot')
     deck[deck.indexOf(victim!)] = card.id
     assert.deepEqual(

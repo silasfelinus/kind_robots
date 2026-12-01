@@ -316,7 +316,7 @@ const WHO: Record<EvoScope, string> = {
   allies: 'all allies',
   otherAllies: 'other allies',
   adjacentFoes: 'adjacent foes',
-  laneFoes: 'the foe across and its two neighbors',
+  laneFoes: 'the 3 facing foes',
   allFoes: 'all foes',
   randomFoe: 'a random foe',
   weakestFoe: 'the weakest foe',
@@ -532,7 +532,7 @@ function staticText(r: EvoStatic, kind: Kind): string[] {
     )
   if (r.hex)
     out.push(
-      (r.hex.to === 'across' ? 'Foe across' : 'Foe across and its neighbors') +
+      (r.hex.to === 'across' ? 'Foe across' : '3 facing foes') +
         ' -' +
         r.hex.n +
         ' power.',

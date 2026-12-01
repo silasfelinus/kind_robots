@@ -23,9 +23,9 @@ export const CLASH_TWISTS: Record<string, [string, string, string]> = {
   ],
   juggernaut: ['', '', 'Arrive: adjacent allies gain +1 armor.'],
   rat: [
-    'Any rat death, either side: +1 attack for good (no cap).',
-    'Any rat death, either side: +1 attack for good (no cap).',
-    'Any rat death, either side: +1 attack for good (no cap). Its death hits adjacent foes for 2.',
+    'Every knockout adds +1 attack to later copies, up to +3.',
+    'Each prior Riot Rat death adds +1 attack (max +3). Explodes on defeat.',
+    'Each prior Riot Rat death adds +1 attack (max +3); death blasts adjacent foes for 2.',
   ],
   firebrand: [
     '',
@@ -74,19 +74,19 @@ export const CLASH_TWISTS: Record<string, [string, string, string]> = {
     'Arriving facing no foe: +1 attack and a fragile decoy beside it.',
   ],
   pounce: [
-    'Your fighter gets +4 power this round and re-arms AMBUSH: its next strike gets the +1 again. Not an extra strike.',
-    'Your fighter gets +8 power this round; it and one adjacent ally (+2 power) re-arm AMBUSH: next strike +1 again, not an extra strike.',
-    'Your fighter gets +12 power this round; it and both adjacent allies (+4 power) re-arm AMBUSH: next strike +1 again, not an extra strike.',
+    "Boost a fighter's power this round and refresh its AMBUSH strike.",
+    'Boost the target and refresh AMBUSH; one adjacent ally gains +1 power this round and refreshes AMBUSH.',
+    'Boost the target and refresh AMBUSH; both adjacent allies gain +2 power this round and refresh AMBUSH.',
   ],
   reknit: [
-    'Heal a friendly fighter 6.',
-    'Heal a friendly fighter 7, and its most hurt neighbor 7.',
-    'Heal a friendly fighter and both its neighbors 9; your last fallen ally returns as a 3/2 echo in a free alley.',
+    'Heal one friendly fighter.',
+    'Heal the chosen fighter and restore 2 life to its wounded neighbors.',
+    'Heal the target and adjacent wounded allies for 2; revive your last fallen ally as a fragile echo in a free lane.',
   ],
   laser: [
-    'Stun a rival fighter and deal 1 damage to it.',
-    'Stun a rival fighter and one rival beside it; deal 3 to the target.',
-    'Stun a rival fighter and both rivals beside it; deal 5 to the target.',
+    'Stun a rival fighter in the chosen alley.',
+    'Stun the target and one neighboring rival; damage the target for 1.',
+    'Stun the target and both neighboring rivals; damage the target for 2.',
   ],
   pogo: [
     '',
@@ -99,9 +99,9 @@ export const CLASH_TWISTS: Record<string, [string, string, string]> = {
     'Its damaging hits heal every ally 1.',
   ],
   mosh: [
-    'Deal 3 to a rival and to the stronger rival beside it.',
-    'Deal 5 to a rival and to the stronger rival beside it.',
-    'Deal 8 to a rival and to both rivals beside it.',
+    'Damage a rival and the fighters next to it.',
+    'Blast target and neighbors; foes two alleys away take 1.',
+    'Blast target and nearby foes; distant rivals and every ally take 1.',
   ],
   scrapper: [
     '',
@@ -120,13 +120,13 @@ export const CLASH_TWISTS: Record<string, [string, string, string]> = {
   ],
   bomber: [
     '',
-    'On defeat, explode: 2 to adjacent rivals.',
-    'On defeat: 2 to all rivals, 1 to adjacent allies.',
+    'On defeat, explode and deal 2 to rivals in adjacent alleys.',
+    'On defeat, deal 2 to all rivals and 1 to adjacent allies.',
   ],
   kaboom: [
-    'Each allied Volatile death: +1 attack for good.',
-    'Each allied Volatile death: +2 attack for good.',
-    'Each allied Volatile death: +3 attack for good.',
+    '',
+    'Gains +1 attack when a friendly Volatile fighter dies.',
+    'Gains +2 attack on allied Volatile death and strikes the rival boss for 1.',
   ],
   confetti: [
     'Blast a rival and its neighboring enemies.',
@@ -195,24 +195,29 @@ export const CLASH_TWISTS: Record<string, [string, string, string]> = {
     'Spring: damage and stun the intruder; stun both neighboring foes, 1 damage each.',
   ],
   ninthlife: [
-    'Arrive: adjacent allies get REGEN 2 (heal 2 each round).',
-    'Arrive: adjacent allies get REGEN 3 and survive their next lethal hit at 1 life.',
-    'Arrive: every ally, her too, gets REGEN 3 and survives its next lethal hit at 1 life.',
+    'Arrive beside an ally: it gains REGEN.',
+    'Arrive: one neighboring ally gains REGEN and survives its next lethal hit at 1 life.',
+    'Arrive: both neighboring allies gain REGEN and survive their next lethal hit at 1 life.',
   ],
   bloodwire: [
     'Hidden razor floss punishes one intruder.',
     'Spring: damage intruder and one neighboring rival for 1.',
     'Spring: damage intruder and both neighboring rivals for 2.',
   ],
+  pinprick: [
+    'Damage one rival fighter.',
+    'Double the hit if its victim was already wounded.',
+    'Double the hit; a wounded victim splashes 2 to adjacent foes.',
+  ],
   feedback: [
-    'Deal 5 to a rival fighter.',
-    'Deal 8 to a rival; if you hold an alley beside it, the foes beside it take 3.',
-    'Deal 25 to a rival. With 4 fighters out, every other rival takes 5; else, if you hold an alley beside it, foes beside it take 3.',
+    'Damage one rival fighter.',
+    'Blast the target; with a friendly neighbor, hit adjacent foes for 1.',
+    'Blast the target; with 4 friendly fighters, hit all other rivals for 2.',
   ],
   overclock: [
-    'Your fighter gets +5 power this round.',
-    'Your fighter gets +9 power this round and takes 1 recoil.',
-    'Your fighter gets +15 power this round and takes 3 recoil; rivals beside it take 3.',
+    'Give the target fighter a temporary power boost.',
+    'Grant extra temporary power to the target fighter; it takes 1 recoil damage.',
+    'Grant the target fighter +4 temporary power; it takes 3 recoil and nearby foes take 2.',
   ],
   shocktrap: [
     'Hidden plate damages and stuns its visitor (no attack or counterattack).',
@@ -220,9 +225,9 @@ export const CLASH_TWISTS: Record<string, [string, string, string]> = {
     'When sprung, stun its visitor and deal 2 damage and stun to both adjacent rivals.',
   ],
   ducttape: [
-    'Heal a friendly fighter 5.',
-    'Heal a friendly fighter 8; it gains +2 armor for good (max 3).',
-    'Heal a friendly fighter 11, +3 armor (max 3); your last fallen ally returns as a 4/3 scrap echo with 2 armor.',
+    'Repair one friendly fighter.',
+    'Repair and permanently add 1 armor.',
+    'Repair, add armor and rebuild a fallen ally as a weak armored scrap echo.',
   ],
   firestorm: [
     'Roll seeded damage against one rival fighter.',
@@ -285,20 +290,30 @@ export const CLASH_TWISTS: Record<string, [string, string, string]> = {
     "Once a round, an ally's death summons a fragile echo.",
   ],
   // Final eleven from the first seventy-card evolution manifesto.
+  shredders: [
+    'Arrive beside an ally: give it +1 power this round.',
+    'Arrive beside an ally: permanently sharpen that neighbor by +1 attack.',
+    'Arrive: both neighboring allies gain +1 lasting attack and PIERCE.',
+  ],
   spurs: [
     'Arrive beside an ally: it strikes +1 this round.',
     'Arrive: both neighboring allies strike +1 this round.',
     'Arrive: both neighboring allies gain +1 lasting attack.',
   ],
+  choker: [
+    'Arrive beside an ally: it gains SWARM.',
+    'Arrive: both neighboring allies gain SWARM.',
+    'Arrive: neighbors gain SWARM; while she stands, adjacent SWARM allies strike +1.',
+  ],
   wreckingfist: [
-    'Your fighter gains +3 attack for good.',
-    'Your fighter gains +5 attack for good and BULLDOZE (extra damage hits boss).',
-    '+7 attack for good, BULLDOZE; a hit on a blocker deals 2 to boss and 1 to a rival beside it.',
+    'Permanently sharpen a friendly fighter.',
+    'Permanently sharpen a fighter and grant BULLDOZE (extra damage hits boss).',
+    'Sharpen and grant BULLDOZE; damaging a blocker deals 2 to boss and 1 to an adjacent rival.',
   ],
   slap: [
-    'Deal 4 to a rival fighter.',
-    'Deal 7 to a rival fighter; if 2+ lands, stun it.',
-    'Deal 11 to a rival. If 2+ lands: stun it, and rivals beside it take 4 and are stunned.',
+    'Damage one selected rival fighter.',
+    'Damage and stun one selected rival fighter.',
+    'Damage and stun a rival and each adjacent rival for 2.',
   ],
   badluck: [
     'Arm an unpredictable grenade in one alley.',

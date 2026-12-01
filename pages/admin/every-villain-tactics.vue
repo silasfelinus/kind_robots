@@ -182,6 +182,13 @@
                     >◷</span
                   >
                   <span
+                    v-if="alienCrewWarningAt(store.state, cell)"
+                    class="evt-cinder-stamp"
+                    data-testid="tactics-alien-crew-warning"
+                    aria-hidden="true"
+                    >{{ alienCrewWarningAt(store.state, cell) }}</span
+                  >
+                  <span
                     v-if="techCrewWarningAt(store.state, cell)"
                     class="evt-cinder-stamp"
                     data-testid="tactics-tech-crew-warning"
@@ -2104,6 +2111,10 @@ import {
 } from '~/utils/everyVillainTactics/sound'
 import { paintedMapArtId } from '~/utils/everyVillainTactics/mapArt'
 import {
+  alienCrewWarningAt,
+  alienCrewWarningDescription,
+} from '~/utils/everyVillainTactics/alienCrews'
+import {
   mutantCrewWarningAt,
   mutantCrewWarningDescription,
 } from '~/utils/everyVillainTactics/mutantCrews'
@@ -2694,6 +2705,14 @@ function baseCellDescription(cell: Cell) {
       ? 'KITCHEN HOOD, column 5, row 3. Vented. The cook can now be evacuated.'
       : 'KITCHEN HOOD, column 5, row 3. Aim Backdraft Flare through this tile to vent the smoke before rescuing Mara.'
   const unit = actorAt(store.state, cell)
+  const alienWarning = alienCrewWarningAt(store.state, cell)
+  if (alienWarning)
+    return (
+      alienWarning +
+      '. ' +
+      alienCrewWarningDescription(alienWarning) +
+      (unit ? ' Occupied by ' + unitName(unit) + '.' : '')
+    )
   const techWarning = techCrewWarningAt(store.state, cell)
   if (techWarning)
     return (

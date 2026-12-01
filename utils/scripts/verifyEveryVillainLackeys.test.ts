@@ -8,6 +8,11 @@ import {
   tileAt,
 } from '../everyVillainTactics/combat'
 import { henchmanForVillain } from '../cometAcademy/villainHenchmen'
+import {
+  alienCrewKind,
+  alienCrewWarningAt,
+  alienMovementSurcharge,
+} from '../everyVillainTactics/alienCrews'
 import { createStory } from '../everyVillainTactics/firstBellStory'
 import { powerBlocker } from '../everyVillainTactics/powers'
 import {
@@ -23,6 +28,8 @@ import {
 } from '../everyVillainTactics/studio'
 import {
   applyCrewDefections,
+  alienCrewPlan,
+  availableMove,
   magicCrewKind,
   techCrewKind,
   techCrewPlan,
@@ -813,12 +820,16 @@ for (const [encounter, signature, type] of ACCIDENT_CREWS) {
   assert.deepEqual(applyCrewDefections(alone.state), [])
 }
 assert.equal(defectionLines.size, ACCIDENT_CREWS.length)
-// Crews without authored beats keep their existing behavior.
+// Ronin retain the phase plan and now have an authored captain defection.
 const roninCrew = trainingState(31, clonePreset('quad-portal-watch'))
 roninCrew.units.find(
   (u) => u.team === 'rival' && u.henchmanType === 'phase',
 )!.hp = 0
-assert.deepEqual(applyCrewDefections(roninCrew), [])
+const roninSpecies = henchmanForVillain('alien-discipline')
+assert.deepEqual(applyCrewDefections(roninCrew), [
+  roninSpecies.captain + ': ' + roninSpecies.loyalty,
+  'Ronin Initiate: ' + roninSpecies.defection,
+])
 // Every new Magic specialist is identity-bound, and its pending warning
 // round-trips through actual canonical lair saves without changing roster stats.
 for (const signature of [
@@ -1120,6 +1131,175 @@ for (const signature of TECH_SIGNATURES) {
   hero.overwatch = true
   techCrewPlan(battle, captain)
   assert.equal(hero.overwatch, true)
+}
+
+const ALIEN_SIGNATURES = [
+  'alien-fire',
+  'alien-air',
+  'alien-earth',
+  'alien-water',
+  'alien-discipline',
+  'alien-genius',
+  'alien-birthright',
+  'alien-social',
+] as const
+for (const signature of ALIEN_SIGNATURES) {
+  const stage = clonePreset('lair-' + signature)
+  const species = henchmanForVillain(signature)
+  assert.ok(species.loyalty && species.defection)
+  const battle = trainingState(31, stage, { lead: 'accident-fire' })
+  const captain = battle.units.find(
+    (unit) => unit.henchmanName === species.captain,
+  )!
+  const member = battle.units.find(
+    (unit) => unit.henchmanName === species.name,
+  )!
+  assert.equal(captain.maxHp, 1)
+  assert.equal(member.maxHp, 1)
+  if (signature === 'alien-discipline') {
+    assert.equal(captain.henchmanType, 'phase')
+  } else {
+    assert.equal(alienCrewKind(captain), signature)
+    assert.equal(henchmanTell(member)?.type, signature)
+    const hero = battle.units.find((unit) => unit.team === 'squad')!
+    captain.alienCrewTarget = { x: hero.x, y: hero.y }
+    if (
+      ['alien-air', 'alien-earth', 'alien-birthright', 'alien-social'].includes(
+        signature,
+      )
+    ) {
+      const other = battle.units.find(
+        (unit) => unit.team === 'squad' && unit.id !== hero.id,
+      )!
+      captain.alienCrewCounter = { x: other.x, y: other.y }
+    }
+    assert.ok(alienCrewWarningAt(battle, hero))
+    const save = createSave({
+      slot: 'slot-1',
+      perspective: 'hero',
+      leadSignature: 'accident-fire',
+      stage,
+      state: battle,
+      story: { ...createStory(), current: null },
+    })
+    const loaded = loadSave(serializeSave(save))
+    assert.ok(loaded.ok, signature)
+    assert.deepEqual(
+      loaded.save.state.units.find((unit) => unit.id === captain.id)
+        ?.alienCrewTarget,
+      captain.alienCrewTarget,
+    )
+  }
+  captain.hp = 0
+  assert.deepEqual(applyCrewDefections(battle), [
+    species.captain + ': ' + species.loyalty,
+    species.name + ': ' + species.defection,
+  ])
+  assert.equal(member.crewDefected, true)
+}
+function alienFixture(
+  signature: Exclude<(typeof ALIEN_SIGNATURES)[number], 'alien-discipline'>,
+) {
+  const battle = trainingState(31, clonePreset('lair-' + signature), {
+    lead: 'accident-fire',
+  })
+  battle.map = { width: 9, height: 9, tiles: {} }
+  const captain = battle.units.find(
+    (unit) => alienCrewKind(unit) === signature,
+  )!
+  const [hero, partner] = battle.units.filter((unit) => unit.team === 'squad')
+  const boss = battle.units.find((unit) => unit.lairMastermind)!
+  battle.units = [hero!, partner!, captain, boss]
+  battle.selected = hero!.id
+  Object.assign(hero!, { x: 4, y: 4, hp: 3, ap: 2, moved: false, statuses: [] })
+  Object.assign(partner!, {
+    x: 5,
+    y: 4,
+    hp: 3,
+    ap: 2,
+    moved: false,
+    statuses: [],
+  })
+  Object.assign(captain, { x: 4, y: 2, ap: 2, alienCrewTarget: { x: 4, y: 4 } })
+  Object.assign(boss, { x: 7, y: 7 })
+  return { battle, captain, hero: hero!, partner: partner! }
+}
+{
+  const { battle, captain, hero, partner } = alienFixture('alien-fire')
+  partner.statuses.push('guarded')
+  alienCrewPlan(battle, captain)
+  assert.equal(hero.hp, 2)
+  assert.equal(partner.hp, 3)
+}
+{
+  const { battle, captain, hero } = alienFixture('alien-air')
+  captain.alienCrewTarget = { x: 3, y: 4 }
+  captain.alienCrewCounter = { x: 3, y: 3 }
+  const before = movementCost(battle, hero, captain.alienCrewTarget)
+  alienCrewPlan(battle, captain)
+  assert.equal(alienCrewWarningAt(battle, { x: 3, y: 4 }), 'ANNEXED')
+  assert.equal(movementCost(battle, hero, { x: 3, y: 4 }), before + 1)
+}
+{
+  const { battle, captain, hero, partner } = alienFixture('alien-earth')
+  captain.alienCrewCounter = { x: 3, y: 4 }
+  alienCrewPlan(battle, captain)
+  assert.equal(alienCrewWarningAt(battle, hero), 'CASED')
+  assert.equal(availableMove(battle, { x: 4, y: 5 }), false)
+  captain.hp = 0
+  assert.equal(availableMove(battle, { x: 4, y: 5 }), true)
+  captain.hp = 1
+  captain.alienCrewTarget = { x: hero.x, y: hero.y }
+  captain.alienCrewCounter = { x: partner.x, y: partner.y }
+  alienCrewPlan(battle, captain)
+  assert.equal(captain.alienCrewActive, null)
+}
+{
+  const { battle, captain, hero } = alienFixture('alien-water')
+  battle.rules!.hazards = [{ id: 'test-water', kind: 'water', x: 4, y: 6 }]
+  alienCrewPlan(battle, captain)
+  assert.deepEqual({ x: hero.x, y: hero.y }, { x: 4, y: 5 })
+}
+{
+  const { battle, captain, hero } = alienFixture('alien-water')
+  hero.statuses.push('guarded')
+  alienCrewPlan(battle, captain)
+  assert.equal(hero.y, 4)
+}
+{
+  const { battle, captain, hero } = alienFixture('alien-genius')
+  hero.power = 'mutant-earth'
+  hero.powerSpent = false
+  hero.powerCooldown = 1
+  alienCrewPlan(battle, captain)
+  assert.equal(hero.powerCooldown, 2)
+}
+{
+  const { battle, captain, partner } = alienFixture('alien-birthright')
+  captain.alienCrewTarget = { x: 3, y: 4 }
+  captain.alienCrewCounter = { x: 4, y: 5 }
+  partner.x = 3
+  partner.y = 4
+  alienCrewPlan(battle, captain)
+  assert.deepEqual({ x: captain.x, y: captain.y }, { x: 4, y: 2 })
+  partner.x = 5
+  captain.ap = 2
+  captain.alienCrewTarget = { x: 3, y: 4 }
+  captain.alienCrewCounter = { x: 4, y: 5 }
+  battle.field!.fire = []
+  battle.rules!.hazards = []
+  alienCrewPlan(battle, captain)
+  assert.deepEqual({ x: captain.x, y: captain.y }, { x: 4, y: 5 })
+}
+{
+  const { battle, captain, hero, partner } = alienFixture('alien-social')
+  captain.alienCrewCounter = { x: partner.x, y: partner.y }
+  alienCrewPlan(battle, captain)
+  assert.deepEqual(captain.alienCrewLink, [hero.id, partner.id])
+  assert.equal(alienMovementSurcharge(battle, hero, { x: 3, y: 4 }), 1)
+  assert.equal(alienMovementSurcharge(battle, hero, { x: 5, y: 4 }), 0)
+  captain.hp = 0
+  assert.equal(alienMovementSurcharge(battle, hero, { x: 3, y: 4 }), 0)
 }
 
 console.log(

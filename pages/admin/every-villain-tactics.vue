@@ -2699,8 +2699,12 @@ function baseCellDescription(cell: Cell) {
     )
   const mutantWarning = mutantCrewWarningAt(store.state, cell)
   if (mutantWarning)
-    return mutantWarning + '. ' + mutantCrewWarningDescription(mutantWarning) +
+    return (
+      mutantWarning +
+      '. ' +
+      mutantCrewWarningDescription(mutantWarning) +
       (unit ? ' Occupied by ' + unitName(unit) + '.' : '')
+    )
   if (store.isSeismicWarning(cell))
     return (
       'SEISMIC WARNING, column ' +

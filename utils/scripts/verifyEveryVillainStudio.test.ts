@@ -1550,8 +1550,14 @@ console.log(
 )
 
 const MUTANT_SIGNATURES = [
-  'mutant-fire', 'mutant-air', 'mutant-earth', 'mutant-water',
-  'mutant-discipline', 'mutant-genius', 'mutant-birthright', 'mutant-social',
+  'mutant-fire',
+  'mutant-air',
+  'mutant-earth',
+  'mutant-water',
+  'mutant-discipline',
+  'mutant-genius',
+  'mutant-birthright',
+  'mutant-social',
 ] as const
 for (const signature of MUTANT_SIGNATURES) {
   const stage = clonePreset('lair-' + signature)
@@ -1559,8 +1565,12 @@ for (const signature of MUTANT_SIGNATURES) {
   assert.ok(species.loyalty && species.defection)
   for (const perspective of ['hero', 'villain'] as const) {
     const battle = trainingState(31, stage, { lead: 'accident-fire' })
-    const captain = battle.units.find((unit) => unit.henchmanName === species.captain)!
-    const member = battle.units.find((unit) => unit.henchmanName === species.name)!
+    const captain = battle.units.find(
+      (unit) => unit.henchmanName === species.captain,
+    )!
+    const member = battle.units.find(
+      (unit) => unit.henchmanName === species.name,
+    )!
     const hero = battle.units.find((unit) => unit.team === 'squad')!
     assert.equal(mutantCrewKind(captain), signature)
     assert.equal(captain.maxHp, 1)
@@ -1577,8 +1587,11 @@ for (const signature of MUTANT_SIGNATURES) {
     })
     const loaded = loadSave(JSON.stringify(saved))
     assert.ok(loaded.ok, signature)
-    assert.deepEqual(loaded.save.state.units.find((unit) => unit.id === captain.id)?.mutantCrewTarget,
-      captain.mutantCrewTarget)
+    assert.deepEqual(
+      loaded.save.state.units.find((unit) => unit.id === captain.id)
+        ?.mutantCrewTarget,
+      captain.mutantCrewTarget,
+    )
     captain.hp = 0
     assert.deepEqual(applyCrewDefections(battle), [
       species.captain + ': ' + species.loyalty,
@@ -1588,15 +1601,32 @@ for (const signature of MUTANT_SIGNATURES) {
   }
 }
 function mutantFixture(signature: (typeof MUTANT_SIGNATURES)[number]) {
-  const battle = trainingState(31, clonePreset('lair-' + signature), { lead: 'accident-fire' })
+  const battle = trainingState(31, clonePreset('lair-' + signature), {
+    lead: 'accident-fire',
+  })
   battle.map = { width: 9, height: 9, tiles: {} }
-  const captain = battle.units.find((unit) => mutantCrewKind(unit) === signature)!
+  const captain = battle.units.find(
+    (unit) => mutantCrewKind(unit) === signature,
+  )!
   const hero = battle.units.find((unit) => unit.team === 'squad')!
   const boss = battle.units.find((unit) => unit.lairMastermind)!
   battle.units = [hero, captain, boss]
   battle.selected = hero.id
-  Object.assign(hero, { x: 4, y: 4, hp: 3, ap: 2, moved: false, fired: false, statuses: [] })
-  Object.assign(captain, { x: 4, y: 2, ap: 2, mutantCrewTarget: { x: 4, y: 4 } })
+  Object.assign(hero, {
+    x: 4,
+    y: 4,
+    hp: 3,
+    ap: 2,
+    moved: false,
+    fired: false,
+    statuses: [],
+  })
+  Object.assign(captain, {
+    x: 4,
+    y: 2,
+    ap: 2,
+    mutantCrewTarget: { x: 4, y: 4 },
+  })
   Object.assign(boss, { x: 4, y: 1 })
   return { battle, captain, hero, boss }
 }
@@ -1606,8 +1636,14 @@ function mutantFixture(signature: (typeof MUTANT_SIGNATURES)[number]) {
   mutantCrewPlan(battle, captain)
   assert.equal(tileAt(mutantShotMap(battle), { x: 4, y: 3 }).wall, true)
   assert.equal(tileAt(battle.map, { x: 4, y: 3 }).wall, undefined)
-  assert.equal(lineOfSight(mutantShotMap(battle), { x: 4, y: 4 }, { x: 4, y: 1 }), false)
-  assert.equal(lineOfSight(mutantShotMap(battle), { x: 0, y: 4 }, { x: 0, y: 1 }), true)
+  assert.equal(
+    lineOfSight(mutantShotMap(battle), { x: 4, y: 4 }, { x: 4, y: 1 }),
+    false,
+  )
+  assert.equal(
+    lineOfSight(mutantShotMap(battle), { x: 0, y: 4 }, { x: 0, y: 1 }),
+    true,
+  )
   captain.hp = 0
   assert.equal(mutantShotMap(battle), battle.map)
 }

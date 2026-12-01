@@ -726,9 +726,12 @@ function validateSave(save: EvtSave, migrated: boolean): LoadResult {
       const kind = mutantCrewKind(unit)
       if (
         !kind ||
-        (key === 'mutantCrewActive' && kind !== 'mutant-fire' &&
-          kind !== 'mutant-water' && kind !== 'mutant-discipline' &&
-          kind !== 'mutant-genius' && kind !== 'mutant-birthright' &&
+        (key === 'mutantCrewActive' &&
+          kind !== 'mutant-fire' &&
+          kind !== 'mutant-water' &&
+          kind !== 'mutant-discipline' &&
+          kind !== 'mutant-genius' &&
+          kind !== 'mutant-birthright' &&
           kind !== 'mutant-social') ||
         (point !== null && !inside(state.map, point))
       )

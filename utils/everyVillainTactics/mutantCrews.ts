@@ -57,9 +57,13 @@ export type MutantCrewKind = keyof typeof MUTANT_CREW_TELLS
 
 export function mutantCrewKind(unit: Unit): MutantCrewKind | null {
   if (
-    unit.team !== 'rival' || unit.maxHp !== 1 || !unit.henchmanName ||
-    unit.lieutenantName || unit.henchmanType
-  ) return null
+    unit.team !== 'rival' ||
+    unit.maxHp !== 1 ||
+    !unit.henchmanName ||
+    unit.lieutenantName ||
+    unit.henchmanType
+  )
+    return null
   return Object.prototype.hasOwnProperty.call(MUTANT_CREW_TELLS, unit.identity)
     ? (unit.identity as MutantCrewKind)
     : null
@@ -71,11 +75,13 @@ export function mutantCrewCells(
   center: Cell,
 ): Cell[] {
   if (!inside(state.map, center) || tileAt(state.map, center).wall) return []
-  const offsets = kind === 'mutant-fire' || kind === 'mutant-genius'
-    ? [-1, 0, 1]
-    : [0]
-  return offsets.map((dx) => ({ x: center.x + dx, y: center.y }))
-    .filter((point) => inside(state.map, point) && !tileAt(state.map, point).wall)
+  const offsets =
+    kind === 'mutant-fire' || kind === 'mutant-genius' ? [-1, 0, 1] : [0]
+  return offsets
+    .map((dx) => ({ x: center.x + dx, y: center.y }))
+    .filter(
+      (point) => inside(state.map, point) && !tileAt(state.map, point).wall,
+    )
 }
 
 export function mutantActiveAt(
@@ -83,11 +89,14 @@ export function mutantActiveAt(
   kind: MutantCrewKind,
   point: Cell,
 ): Unit | undefined {
-  return state.units.find((unit) =>
-    unit.hp > 0 && mutantCrewKind(unit) === kind && unit.mutantCrewActive &&
-    mutantCrewCells(state, kind, unit.mutantCrewActive).some(
-      (cell) => gridDistance(cell, point) === 0,
-    ),
+  return state.units.find(
+    (unit) =>
+      unit.hp > 0 &&
+      mutantCrewKind(unit) === kind &&
+      unit.mutantCrewActive &&
+      mutantCrewCells(state, kind, unit.mutantCrewActive).some(
+        (cell) => gridDistance(cell, point) === 0,
+      ),
   )
 }
 
@@ -95,8 +104,12 @@ export function mutantCrewWarningAt(state: TrainingState, point: Cell) {
   for (const unit of state.units) {
     const kind = mutantCrewKind(unit)
     if (unit.hp <= 0 || !kind) continue
-    if (unit.mutantCrewActive && mutantCrewCells(state, kind, unit.mutantCrewActive)
-      .some((cell) => gridDistance(cell, point) === 0)) {
+    if (
+      unit.mutantCrewActive &&
+      mutantCrewCells(state, kind, unit.mutantCrewActive).some(
+        (cell) => gridDistance(cell, point) === 0,
+      )
+    ) {
       if (kind === 'mutant-fire') return 'SMOKE'
       if (kind === 'mutant-water') return 'ROOTED'
       if (kind === 'mutant-discipline') return 'DISARMED'
@@ -104,8 +117,12 @@ export function mutantCrewWarningAt(state: TrainingState, point: Cell) {
       if (kind === 'mutant-social') return 'FRIEND?'
       if (kind === 'mutant-genius') return 'STUN'
     }
-    if (unit.mutantCrewTarget && mutantCrewCells(state, kind, unit.mutantCrewTarget)
-      .some((cell) => gridDistance(cell, point) === 0))
+    if (
+      unit.mutantCrewTarget &&
+      mutantCrewCells(state, kind, unit.mutantCrewTarget).some(
+        (cell) => gridDistance(cell, point) === 0,
+      )
+    )
       return MUTANT_CREW_TELLS[kind].warning
   }
   return null
@@ -113,22 +130,30 @@ export function mutantCrewWarningAt(state: TrainingState, point: Cell) {
 
 export function mutantCrewWarningDescription(warning: string): string {
   const active: Record<string, string> = {
-    SMOKE: 'Smoke blocks ordinary shots through this tile. Change firing angle.',
+    SMOKE:
+      'Smoke blocks ordinary shots through this tile. Change firing angle.',
     ROOTED: 'Anchor cable prevents a basic move from this tile. Rout the crab.',
-    DISARMED: 'Fourfold flourish prevents basic fire from this tile. Step away.',
+    DISARMED:
+      'Fourfold flourish prevents basic fire from this tile. Step away.',
     SHIELD: 'A live cherub intercepts a basic shot from its side of this tile.',
-    'FRIEND?': 'Counterfeit badge. Approach within one tile to reveal the target.',
+    'FRIEND?':
+      'Counterfeit badge. Approach within one tile to reveal the target.',
     STUN: 'Domino chain has reduced the action points of heroes caught here.',
   }
-  return active[warning] ??
-    Object.values(MUTANT_CREW_TELLS).find((tell) => tell.warning === warning)?.tell ??
+  return (
+    active[warning] ??
+    Object.values(MUTANT_CREW_TELLS).find((tell) => tell.warning === warning)
+      ?.tell ??
     ''
+  )
 }
 
 /** Derived only for sight checks. Movement and save terrain remain unchanged. */
 export function mutantShotMap(state: TrainingState): TacticalMap {
   const smoke = state.units.flatMap((unit) =>
-    unit.hp > 0 && mutantCrewKind(unit) === 'mutant-fire' && unit.mutantCrewActive
+    unit.hp > 0 &&
+    mutantCrewKind(unit) === 'mutant-fire' &&
+    unit.mutantCrewActive
       ? mutantCrewCells(state, 'mutant-fire', unit.mutantCrewActive)
       : [],
   )
@@ -144,17 +169,25 @@ export function mutantBadgeBlocks(
   shooter: Cell & { team?: string },
   target: Unit,
 ): boolean {
-  return shooter.team === 'squad' && target.team === 'rival' &&
+  return (
+    shooter.team === 'squad' &&
+    target.team === 'rival' &&
     gridDistance(shooter, target) > 1 &&
     !!mutantActiveAt(state, 'mutant-social', target)
+  )
 }
 
-export function mutantShieldFor(state: TrainingState, shooter: Unit, target: Unit) {
+export function mutantShieldFor(
+  state: TrainingState,
+  shooter: Unit,
+  target: Unit,
+) {
   if (shooter.team !== 'squad' || target.team !== 'rival') return null
   const guard = mutantActiveAt(state, 'mutant-birthright', target)
   if (!guard || guard.id === target.id || gridDistance(guard, target) > 2)
     return null
-  const dot = (guard.x - target.x) * (shooter.x - target.x) +
+  const dot =
+    (guard.x - target.x) * (shooter.x - target.x) +
     (guard.y - target.y) * (shooter.y - target.y)
   return dot > 0 ? guard : null
 }

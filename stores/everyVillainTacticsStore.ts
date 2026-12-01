@@ -1432,7 +1432,10 @@ export const useEveryVillainTacticsStore = defineStore(
       const selected = active.value
       const point = hovered.value
       if (!selected || !point) return []
-      if (mode.value === 'fire' && mutantActiveAt(state.value, 'mutant-discipline', selected))
+      if (
+        mode.value === 'fire' &&
+        mutantActiveAt(state.value, 'mutant-discipline', selected)
+      )
         return []
       const from =
         mode.value === 'move' && movePossible.value
@@ -1457,7 +1460,10 @@ export const useEveryVillainTacticsStore = defineStore(
       )
         return []
       return enemies.value
-        .filter((enemy) => enemy.hp > 0 && !mutantBadgeBlocks(state.value, shooter, enemy))
+        .filter(
+          (enemy) =>
+            enemy.hp > 0 && !mutantBadgeBlocks(state.value, shooter, enemy),
+        )
         .map((enemy) => ({
           ...previewShot(shooter, enemy, mutantShotMap(state.value)),
           name: aliasFor(enemy),

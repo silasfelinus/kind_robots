@@ -1134,9 +1134,16 @@ function attack(
     statuses: [...defender.statuses],
     overwatch: defender.overwatch,
   }
-  const result = resolveAttack(state, mutantShotMap(state), attacker, defender, damage, {
-    reachBonus: jingleReachBonus(state, attacker),
-  })
+  const result = resolveAttack(
+    state,
+    mutantShotMap(state),
+    attacker,
+    defender,
+    damage,
+    {
+      reachBonus: jingleReachBonus(state, attacker),
+    },
+  )
   if (!result) return null
   if (result.hit && guard) {
     defender.hp = prior.hp
@@ -1207,7 +1214,13 @@ export function fireSelected(state: TrainingState, target: Unit): boolean {
   if (!result) return false
   if (result.intercepted) {
     recordImpact(state, shooter, result.intercepted, true)
-    note(state, aliasFor(result.intercepted) + ' intercepts the shot meant for ' + aliasFor(target) + '.')
+    note(
+      state,
+      aliasFor(result.intercepted) +
+        ' intercepts the shot meant for ' +
+        aliasFor(target) +
+        '.',
+    )
     updateOutcome(state)
     return true
   }
@@ -1643,9 +1656,14 @@ function bestShot(state: TrainingState, shooter: Unit, from: Point = shooter) {
     .filter((u) => u.team !== shooter.team && u.hp > 0)
     .map((target) => ({
       target,
-      chance: chanceFrom(mutantShotMap(state), { ...shooter, ...from }, target, {
-        reachBonus: jingleReachBonus(state, shooter, from),
-      }),
+      chance: chanceFrom(
+        mutantShotMap(state),
+        { ...shooter, ...from },
+        target,
+        {
+          reachBonus: jingleReachBonus(state, shooter, from),
+        },
+      ),
     }))
     .filter((choice) => choice.chance.hit > 0)
     .sort(
@@ -1660,23 +1678,34 @@ export function mutantCrewPlan(state: TrainingState, enemy: Unit): boolean {
   if (!kind) return false
   if (enemy.hp <= 0) return true
   if (enemy.mutantCrewActive) enemy.mutantCrewActive = null
-  const heroes = state.units.filter((unit) => unit.team === 'squad' && unit.hp > 0)
-  const partners = state.units.filter((unit) =>
-    unit.team === enemy.team && unit.id !== enemy.id && unit.hp > 0,
+  const heroes = state.units.filter(
+    (unit) => unit.team === 'squad' && unit.hp > 0,
+  )
+  const partners = state.units.filter(
+    (unit) => unit.team === enemy.team && unit.id !== enemy.id && unit.hp > 0,
   )
   const center = enemy.mutantCrewTarget
   const support = kind === 'mutant-birthright' || kind === 'mutant-social'
-  const zone = state.rules?.victory.kind === 'hold-zone' ? state.rules.victory.cells : []
+  const zone =
+    state.rules?.victory.kind === 'hold-zone' ? state.rules.victory.cells : []
   if (center) {
     enemy.mutantCrewTarget = null
     const cells = mutantCrewCells(state, kind, center)
     const occupant = actorAt(state, center)
-    const victims = heroes.filter((hero) => cells.some((cell) => gridDistance(cell, hero) === 0))
+    const victims = heroes.filter((hero) =>
+      cells.some((cell) => gridDistance(cell, hero) === 0),
+    )
     if (!cells.length) note(state, aliasFor(enemy) + ' loses the marked tile.')
     else if (kind === 'mutant-air') {
       const steps = pathDistance(state.map, state.units, enemy, center)
-      if (!occupant && steps <= (enemy.mobility ?? 3) && !rivalHazardAt(state, center) &&
-        state.field && zone.length && state.field.held > 0) {
+      if (
+        !occupant &&
+        steps <= (enemy.mobility ?? 3) &&
+        !rivalHazardAt(state, center) &&
+        state.field &&
+        zone.length &&
+        state.field.held > 0
+      ) {
         enemy.x = center.x
         enemy.y = center.y
         enemy.moved = true
@@ -1687,61 +1716,105 @@ export function mutantCrewPlan(state: TrainingState, enemy: Unit): boolean {
         }
       } else note(state, aliasFor(enemy) + ' loses the escape perch.')
     } else if (kind === 'mutant-earth') {
-      const prop = state.rules?.props.find((entry) => gridDistance(entry, center) === 0)
+      const prop = state.rules?.props.find(
+        (entry) => gridDistance(entry, center) === 0,
+      )
       const live = state.field?.props.find((entry) => entry.id === prop?.id)
-      if (prop && live && live.hp > 0 && gridDistance(enemy, center) <= 3 &&
-        lineOfSight(state.map, enemy, center)) {
+      if (
+        prop &&
+        live &&
+        live.hp > 0 &&
+        gridDistance(enemy, center) <= 3 &&
+        lineOfSight(state.map, enemy, center)
+      ) {
         const blows = live.hp
-        for (let index = 0; index < blows; index++) damageProp(state, prop.id, 'cracks under the charge')
+        for (let index = 0; index < blows; index++)
+          damageProp(state, prop.id, 'cracks under the charge')
         for (const victim of victims) hurtUnit(state, victim, 1)
         note(state, aliasFor(enemy) + ' smashes the marked cover.')
       }
     } else if (support) {
-      if (occupant && occupant.team === enemy.team && occupant.id !== enemy.id &&
-        gridDistance(enemy, occupant) <= 2 && lineOfSight(state.map, enemy, occupant)) {
+      if (
+        occupant &&
+        occupant.team === enemy.team &&
+        occupant.id !== enemy.id &&
+        gridDistance(enemy, occupant) <= 2 &&
+        lineOfSight(state.map, enemy, occupant)
+      ) {
         enemy.mutantCrewActive = center
-        note(state, aliasFor(enemy) + ' activates ' + MUTANT_CREW_TELLS[kind].label + '.')
+        note(
+          state,
+          aliasFor(enemy) + ' activates ' + MUTANT_CREW_TELLS[kind].label + '.',
+        )
       } else note(state, aliasFor(enemy) + ' loses the marked partner.')
-    } else if (kind === 'mutant-fire' || kind === 'mutant-genius' || victims.length) {
+    } else if (
+      kind === 'mutant-fire' ||
+      kind === 'mutant-genius' ||
+      victims.length
+    ) {
       enemy.mutantCrewActive = center
-      note(state, aliasFor(enemy) + ' activates ' + MUTANT_CREW_TELLS[kind].warning + '.')
+      note(
+        state,
+        aliasFor(enemy) + ' activates ' + MUTANT_CREW_TELLS[kind].warning + '.',
+      )
     } else note(state, aliasFor(enemy) + ' loses the marked hero.')
     enemy.ap = 0
     updateOutcome(state)
     return true
   }
   let candidates: Cell[] = heroes
-  if (support) candidates = partners.filter((unit) => gridDistance(enemy, unit) <= 2)
+  if (support)
+    candidates = partners.filter((unit) => gridDistance(enemy, unit) <= 2)
   else if (kind === 'mutant-earth')
     candidates = (state.rules?.props ?? []).filter((prop) =>
       state.field?.props.some((live) => live.id === prop.id && live.hp > 0),
     )
   else if (kind === 'mutant-air') {
-    candidates = (state.field?.held ?? 0) > 0
-      ? reachableCells(state.map, state.units, enemy).filter((point) =>
-          point.steps > 0 && point.steps <= (enemy.mobility ?? 3) &&
-          zone.some((cell) => gridDistance(cell, point) === 1) &&
-          !rivalHazardAt(state, point),
-        )
-      : []
+    candidates =
+      (state.field?.held ?? 0) > 0
+        ? reachableCells(state.map, state.units, enemy).filter(
+            (point) =>
+              point.steps > 0 &&
+              point.steps <= (enemy.mobility ?? 3) &&
+              zone.some((cell) => gridDistance(cell, point) === 1) &&
+              !rivalHazardAt(state, point),
+          )
+        : []
   } else if (kind === 'mutant-fire') {
-    candidates = heroes.flatMap((hero) =>
-      [-1, 1].map((dy) => ({ x: hero.x, y: hero.y + dy })),
-    ).filter((point) => !actorAt(state, point))
+    candidates = heroes
+      .flatMap((hero) => [-1, 1].map((dy) => ({ x: hero.x, y: hero.y + dy })))
+      .filter((point) => !actorAt(state, point))
   }
-  const distance = (point: Cell) => Math.min(...heroes.map((hero) => gridDistance(point, hero)))
-  const reach = kind === 'mutant-discipline' ? 2 : kind === 'mutant-earth' ? 3 : 4
-  const target = candidates.filter((point) =>
-    inside(state.map, point) && !tileAt(state.map, point).wall &&
-    gridDistance(enemy, point) <= reach &&
-    lineOfSight(state.map, enemy, point) && !mutantCrewWarningAt(state, point),
-  ).sort((a, b) => distance(a) - distance(b) ||
-    gridDistance(enemy, a) - gridDistance(enemy, b) ||
-    a.y - b.y || a.x - b.x)[0]
+  const distance = (point: Cell) =>
+    Math.min(...heroes.map((hero) => gridDistance(point, hero)))
+  const reach =
+    kind === 'mutant-discipline' ? 2 : kind === 'mutant-earth' ? 3 : 4
+  const target = candidates
+    .filter(
+      (point) =>
+        inside(state.map, point) &&
+        !tileAt(state.map, point).wall &&
+        gridDistance(enemy, point) <= reach &&
+        lineOfSight(state.map, enemy, point) &&
+        !mutantCrewWarningAt(state, point),
+    )
+    .sort(
+      (a, b) =>
+        distance(a) - distance(b) ||
+        gridDistance(enemy, a) - gridDistance(enemy, b) ||
+        a.y - b.y ||
+        a.x - b.x,
+    )[0]
   if (target) {
     enemy.mutantCrewTarget = { x: target.x, y: target.y }
-    note(state, aliasFor(enemy) + ' marks ' + MUTANT_CREW_TELLS[kind].warning + '. ' +
-      MUTANT_CREW_TELLS[kind].tell)
+    note(
+      state,
+      aliasFor(enemy) +
+        ' marks ' +
+        MUTANT_CREW_TELLS[kind].warning +
+        '. ' +
+        MUTANT_CREW_TELLS[kind].tell,
+    )
   } else magicCrewApproach(state, enemy, support ? partners : heroes)
   enemy.ap = 0
   return true
@@ -1749,8 +1822,11 @@ export function mutantCrewPlan(state: TrainingState, enemy: Unit): boolean {
 
 export function applyMutantStuns(state: TrainingState) {
   for (const hero of state.units)
-    if (hero.team === 'squad' && hero.hp > 0 &&
-      mutantActiveAt(state, 'mutant-genius', hero))
+    if (
+      hero.team === 'squad' &&
+      hero.hp > 0 &&
+      mutantActiveAt(state, 'mutant-genius', hero)
+    )
       hero.ap = Math.max(0, hero.ap - 1)
 }
 

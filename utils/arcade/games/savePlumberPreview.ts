@@ -9778,7 +9778,9 @@ export class PlumberRun implements ArcadeGameInstance {
       drawSprite(
         g,
         PLUMBER_ART.prop(
-          barrel.hatched ? 'wharves-rain-barrel-empty' : 'wharves-rain-barrel-full',
+          barrel.hatched
+            ? 'wharves-rain-barrel-empty'
+            : 'wharves-rain-barrel-full',
         ),
         x,
         y,

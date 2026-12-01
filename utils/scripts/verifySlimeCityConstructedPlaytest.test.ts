@@ -80,10 +80,12 @@ for (const crew of TEAMS) {
   const spells = roster.filter((c) => c.kind === 'spell')
   const equipment = roster.filter((c) => c.kind === 'equipment')
   const traps = roster.filter((c) => c.kind === 'trap')
+  // t-079: where a crew's newer gear or traps became fighters, the support
+  // and control plans invest in one more fighter instead.
   const plans: Card[][] = [
     [creatures[0]!, creatures[2]!, spells[0]!],
-    [creatures[4]!, spells[3]!, equipment[0]!],
-    [creatures[5]!, spells[4]!, traps[2]!],
+    [creatures[4]!, spells[3]!, equipment[0] ?? creatures[6]!],
+    [creatures[5]!, spells[4]!, traps[2] ?? creatures[7]!],
   ]
   const aggregate = {
     matches: 0,

@@ -578,6 +578,7 @@ import {
   endClashTurn,
   nextClashStrike,
   clashSummoningSick,
+  clashTapStage,
   passClash,
   playClash,
   strikeClash,
@@ -597,7 +598,6 @@ import { bossQuip, type BossMood } from '~/utils/slimeCity/bossReactions'
 import { factionPower } from '~/utils/slimeCity/factionPowers'
 import {
   clashEvolutionChoice,
-  clashEvolutionStage,
   type EvoPick,
 } from '~/utils/slimeCity/clashEvolutions'
 import {
@@ -998,10 +998,7 @@ const selectedCard = computed<Card | null>(() => {
 })
 /** The selected fighter's real on-demand ability, not a passive combat trigger. */
 function tapStage(u: ClashUnit) {
-  const current = clashEvolutionStage(u.cardId, u.level, u.evoChoice ?? 0)
-  return current?.abilities.some((ability) => ability.when === 'tap')
-    ? current
-    : undefined
+  return clashTapStage(u)
 }
 /**
  * Silas, 2026-12-01 PT: "We still aren't playing well with tap effects." A

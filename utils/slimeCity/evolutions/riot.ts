@@ -13,7 +13,6 @@ import {
   on,
   once,
   power,
-  rearm,
   retreat,
   sharpen,
   stage,
@@ -346,10 +345,10 @@ export const RIOT_EVOLUTIONS: Record<string, CardEvolution> = {
   // Trajectory: STEADY (a cheap trap that widens). Counterplay: scan it;
   // its clap singes the trapper's own neighbors.
   's1-fuse-alley': {
-    levelOneText: 'A cheap fuse that defuses a rival bomb before it blows.',
-    2: stage('Rumble Cue', [on('spring', chance(50, damage(3, 'target')))]),
+    levelOneText: 'A stagehand whose thunder is real.',
+    2: stage('Rumble Cue', [on('hit', chance(50, damage(3, 'target')))]),
     3: stage('Thunderclap', [
-      on('spring', damage(2, 'adjacentFoes'), damage(1, 'adjacentAllies')),
+      on('enter', damage(2, 'adjacentFoes'), damage(1, 'adjacentAllies')),
     ]),
   },
   // Arc: powder-packed footlights -> the fuse chains to the next alley ->
@@ -357,10 +356,10 @@ export const RIOT_EVOLUTIONS: Record<string, CardEvolution> = {
   // Trajectory: LATE BLOOMER. Counterplay: scan it; its show burns both
   // crews, so a wide, healthy board takes it best.
   's2-riot-fusebox-fireworks': {
-    levelOneText: 'A powder trap that stalls a runner and spends its fuse.',
-    2: stage('Chain Fuse', [on('spring', damage(1, 'adjacentFoes'))]),
+    levelOneText: 'A pyro tech who lights up the stage lip.',
+    2: stage('Chain Fuse', [on('enter', damage(1, 'adjacentFoes'))]),
     3: stage('Grand Footlight Show', [
-      on('spring', damage(1, 'allFoes'), damage(1, 'allies')),
+      on('enter', damage(1, 'allFoes'), damage(1, 'allies')),
     ]),
   },
   // Arc: a fishnet strung across the alley -> every strand binds a pursuer
@@ -368,10 +367,10 @@ export const RIOT_EVOLUTIONS: Record<string, CardEvolution> = {
   // Trajectory: EARLY BLOOMER (a sure control trap becomes a gamble).
   // Counterplay: scan it; the gamble misses half the time.
   's3-riot-fusewire': {
-    levelOneText: 'A one-drop wire that stalls the first raider a turn.',
-    2: stage('Caught in Fishnet', [on('spring', stun('adjacentFoes'))]),
+    levelOneText: 'A fuse-strung aerialist who goes out with a pop.',
+    2: stage('Caught in Fishnet', [on('enter', stun('adjacentFoes'))]),
     3: stage('Hail of Sequins', [
-      on('spring', chance(50, damage(3, 'allFoes'))),
+      on('enter', chance(50, damage(3, 'allFoes'))),
     ]),
   },
   // Arc: a rocket under a theater seat -> its smoke trail runs to the
@@ -379,11 +378,11 @@ export const RIOT_EVOLUTIONS: Record<string, CardEvolution> = {
   // Trajectory: LATE BLOOMER. Counterplay: scan it; the barrage scatters
   // at random, so many small fighters soak it.
   's3-riot-night-market-rocket': {
-    levelOneText: 'A hidden rocket that hits the first intruder hardest.',
-    2: stage('Smoke Trail', [on('spring', boss(2))]),
+    levelOneText: 'A rocket-riding usher who strikes on arrival.',
+    2: stage('Smoke Trail', [on('enter', boss(2))]),
     3: stage('Late Show Barrage', [
       on(
-        'spring',
+        'enter',
         damage(2, 'weakestFoe'),
         damage(2, 'weakestFoe'),
         damage(2, 'weakestFoe'),
@@ -395,9 +394,12 @@ export const RIOT_EVOLUTIONS: Record<string, CardEvolution> = {
   // Trajectory: EARNED (its second spring needs a second intruder).
   // Counterplay: scan it, or send a cheap runner in to spend each spring.
   's3-riot-confession-booth': {
-    levelOneText: 'A costly booth that stalls a heavy raider and burns it.',
-    2: stage('Who Goes Backstage', [on('spring', stun('strongestFoe'))]),
-    3: stage('Places, Please', [on('spring', rearm())]),
+    levelOneText: 'A diva who makes intruders pay.',
+    2: stage('Who Goes Backstage', [on('enter', stun('strongestFoe'))]),
+    3: stage('Places, Please', [
+      on('enter', stun('strongestFoe')),
+      on('death', damage(2, 'adjacentFoes')),
+    ]),
   },
   // --------------------------------------------------------------- equipment
   // Arc: an audience volunteer's sash -> the usher captain who leads the
@@ -406,7 +408,7 @@ export const RIOT_EVOLUTIONS: Record<string, CardEvolution> = {
   // two ticking volunteers). Counterplay: fill the alleys beside the
   // wearer so the brigade has nowhere to stand.
   's1-volunteer-vest': {
-    levelOneText: 'A sash that turns any fighter into a walking bomb.',
+    levelOneText: 'A front-row volunteer wired for the finale.',
     2: stage('Usher Captain', [], { aura: { n: 1, to: 'adjacentAllies' } }),
     3: stage('Whole House Volunteers', [
       on('death', summon('neighbors', 1, 1, ['volatile'])),
@@ -417,7 +419,7 @@ export const RIOT_EVOLUTIONS: Record<string, CardEvolution> = {
   // Trajectory: EARNED ONE-SHOT. Counterplay: high-life or armored
   // blockers deny the knockout; stun the wearer before it lands one.
   's2-riot-last-stand-matchbook': {
-    levelOneText: 'A matchbook that makes the wearer too costly to kill.',
+    levelOneText: 'A fire-eater whose last breath is a fireball.',
     2: stage('Torch Juggler', [on('hit', damage(1, 'adjacentFoes'))]),
     3: stage('Last Stand', [once('kill', damage(2, 'allFoes'))]),
   },
@@ -426,7 +428,7 @@ export const RIOT_EVOLUTIONS: Record<string, CardEvolution> = {
   // Trajectory: EARLY BLOOMER (the shoes trade growth for tempo).
   // Counterplay: a strong foe across wins the extra lap; stun it first.
   's3-riot-charred-sneakers': {
-    levelOneText: 'Sneakers that give a fighter a permanent extra punch.',
+    levelOneText: 'A platform-booted dancer who kicks first.',
     2: stage('Hot Feet', [on('enter', grant('ambush', 'self'))]),
     3: stage('Extra Lap', [on('enter', duel('across'))]),
   },
@@ -435,7 +437,7 @@ export const RIOT_EVOLUTIONS: Record<string, CardEvolution> = {
   // Trajectory: PRICE (it only pays when the wearer dies).
   // Counterplay: stun the wearer and leave it standing.
   's3-riot-posthumous-saint': {
-    levelOneText: 'A medal that makes a fallen fighter go out with a bang.',
+    levelOneText: 'The headliner whose last bow brings the house down.',
     2: stage('Burning Ribbon', [
       on('death', damage(2, 'adjacentFoes'), damage(1, 'adjacentAllies')),
     ]),

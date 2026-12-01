@@ -16,6 +16,7 @@
 // Dependency-free and DOM-free apart from the injected loader, so the unit
 // tests drive it with a fake AudioContext.
 
+import { CUE_FALLBACK } from './eventCue'
 import {
   clampVolume,
   presetSeconds,
@@ -33,6 +34,7 @@ import {
   type ArcadeEventCue,
   type ArcadeMusicScene,
 } from './soundtrackBriefs'
+export { CUE_FALLBACK } from './eventCue'
 
 export type SoundtrackLoader = (url: string) => Promise<ArrayBuffer | null>
 
@@ -85,14 +87,6 @@ export const DUCKING_SOUNDS: ReadonlySet<ArcadeSoundName> = new Set([
   'zuzuDeath',
 ])
 
-/** The oscillator preset an event cue falls back to. */
-export const CUE_FALLBACK: Record<ArcadeEventCue, ArcadeSoundName> = {
-  pickup: 'pickup',
-  danger: 'warn',
-  impact: 'boom',
-  victory: 'level',
-}
-
 /** Music level: the player's volume, the track's level, ducking and mute. */
 export function arcadeMusicGain(input: {
   volume: number
@@ -140,6 +134,8 @@ export function createArcadeSoundtrack(
   let ctx: AudioContext | null = null
   let recordedBus: GainNode | null = null
   let oscillatorBus: GainNode | null = null
+  let cueBus: GainNode | null = null
+  const activeCues = new Set<AudioBufferSourceNode>()
   let current: Playing | null = null
   let duckUntil = 0
   const tails = new Set<Playing>()
@@ -167,6 +163,11 @@ export function createArcadeSoundtrack(
     base.setVolume(volume * theme.sfx * mix.effects)
     if (!ctx) return
     const now = ctx.currentTime
+    if (cueBus)
+      cueBus.gain.setValueAtTime(
+        base.muted ? 0 : clampVolume(volume * theme.sfx * mix.effects, 0),
+        now,
+      )
     const ducked = now < duckUntil
     for (const [bus, recorded] of buses()) {
       if (!bus) continue
@@ -200,7 +201,7 @@ export function createArcadeSoundtrack(
   /** Adopt the base object's context, which exists only after a gesture. */
   const ensureBuses = (): boolean => {
     if (disposed) return false
-    if (ctx && recordedBus && oscillatorBus) return true
+    if (ctx && recordedBus && oscillatorBus && cueBus) return true
     const audio = base.context()
     if (!audio) return false
     ctx = audio
@@ -208,6 +209,8 @@ export function createArcadeSoundtrack(
     recordedBus.connect(audio.destination)
     oscillatorBus = audio.createGain()
     oscillatorBus.connect(audio.destination)
+    cueBus = audio.createGain()
+    cueBus.connect(audio.destination)
     base.routeMusic(oscillatorBus)
     syncLevels()
     return true
@@ -369,17 +372,26 @@ export function createArcadeSoundtrack(
     source = 'silent'
   }
 
-  const playCueBuffer = (buffer: AudioBuffer) => {
-    if (!ctx) return
-    const node = ctx.createBufferSource()
-    const gain = ctx.createGain()
-    gain.gain.value = clampVolume(volume * theme.sfx * mix.effects, 0)
-    node.buffer = buffer
-    node.connect(gain)
-    gain.connect(ctx.destination)
-    node.onended = () => {
+  const stopCues = () => {
+    for (const node of activeCues) {
+      try {
+        node.stop()
+      } catch {
+        // The cue may have already ended; still disconnect its node below.
+      }
       node.disconnect()
-      gain.disconnect()
+    }
+    activeCues.clear()
+  }
+  const playCueBuffer = (buffer: AudioBuffer) => {
+    if (!ctx || !cueBus) return
+    const node = ctx.createBufferSource()
+    node.buffer = buffer
+    node.connect(cueBus)
+    activeCues.add(node)
+    node.onended = () => {
+      activeCues.delete(node)
+      node.disconnect()
     }
     node.start()
     duck(buffer.duration)
@@ -405,7 +417,10 @@ export function createArcadeSoundtrack(
     play,
     playNotes: (notes) => base.playNotes(notes),
     startMusic: (loop) => startCabinetMusic('level', loop),
-    stopMusic: stopCabinetMusic,
+    stopMusic: () => {
+      stopCabinetMusic()
+      stopCues()
+    },
     startCabinetMusic,
     stopCabinetMusic,
     playCue(cue) {
@@ -453,6 +468,7 @@ export function createArcadeSoundtrack(
     setGame(next) {
       if (next === game) return
       stopCabinetMusic()
+      stopCues()
       game = next
       theme = arcadeAudioTheme(game)
       syncLevels()
@@ -475,9 +491,12 @@ export function createArcadeSoundtrack(
     dispose() {
       if (disposed) return
       stopCabinetMusic()
+      stopCues()
       disposed = true
       recordedBus?.disconnect()
       oscillatorBus?.disconnect()
+      cueBus?.disconnect()
+      cueBus = null
       recordedBus = null
       oscillatorBus = null
       ctx = null

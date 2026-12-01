@@ -4408,7 +4408,10 @@ assert.ok(patrolArtStore.includes('patrolOutcomeArtReceipt(key)'))
         assert.equal(triadChoiceArtKey(arc.id, option.id), null)
   }
   assert.equal(keys.size, 19)
-  assert.deepEqual([...keys].sort(), Object.keys(RELATIONSHIP_ART_RECEIPTS).sort())
+  assert.deepEqual(
+    [...keys].sort(),
+    Object.keys(RELATIONSHIP_ART_RECEIPTS).sort(),
+  )
   assert.deepEqual(
     Object.values(RELATIONSHIP_ART_RECEIPTS),
     Array.from({ length: 19 }, (_, index) => ({

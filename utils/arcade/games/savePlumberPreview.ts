@@ -8342,6 +8342,14 @@ export class PlumberRun implements ArcadeGameInstance {
     g.translate(-Math.round(this.camera), -Math.round(this.cameraY))
     if (this.cottageRun) this.renderCottagePipes(g)
     if (this.cottageRun && this.cottageKeeper) this.renderCottageKeeper(g)
+    if (this.stage.code === '2-1' && this.rainBarrel && !this.highContrast)
+      drawSprite(
+        g,
+        PLUMBER_ART.prop('wharves-market-stall'),
+        this.rainBarrel.x - 32,
+        this.rainBarrel.y,
+        64,
+      )
     this.renderTiles(g)
     if (this.highContrast) this.renderContrastEdges(g)
     if (this.stage.space) this.renderSpaceFeatures(g)
@@ -9766,6 +9774,25 @@ export class PlumberRun implements ArcadeGameInstance {
     barrel: { x: number; y: number; hatched: boolean },
   ) {
     const { x, y } = barrel
+    if (
+      drawSprite(
+        g,
+        PLUMBER_ART.prop(
+          barrel.hatched
+            ? 'wharves-rain-barrel-empty'
+            : 'wharves-rain-barrel-full',
+        ),
+        x,
+        y,
+        22,
+      )
+    ) {
+      if (!barrel.hatched && this.tick % 60 < 12) {
+        g.fillStyle = 'rgba(139, 223, 255, 0.8)'
+        g.fillRect(x - 1, y - 26 - ((this.tick % 60) >> 2), 2, 2)
+      }
+      return
+    }
     g.fillStyle = '#7a5532'
     g.fillRect(x - 8, y - 20, 16, 20)
     g.fillStyle = '#946a40'

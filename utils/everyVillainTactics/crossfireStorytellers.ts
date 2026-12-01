@@ -238,7 +238,7 @@ export function crossfireStorytellers(
   const cast = personalPartnerCast(lead, partner)
   if (!cast) return []
   const opposite: View = perspective === 'hero' ? 'villain' : 'hero'
-  const line = (signature: string, view: View): StorytellerLine | null => {
+  const line = (signature: string, view: View, allied: boolean): StorytellerLine | null => {
     const table =
       signature === 'tech-birthright'
         ? view === 'hero'
@@ -247,8 +247,13 @@ export function crossfireStorytellers(
         : view === 'hero'
           ? GROUNDTRUTH_HERO
           : GROUNDTRUTH_VILLAIN
-    const text = table[chapter]?.[beat]
-    if (!text) return null
+    const authored = table[chapter]?.[beat]
+    if (!authored) return null
+    const text = beat === 'defeat' && !allied
+      ? signature === 'tech-birthright'
+        ? 'The other patrol lost. I wanted to put that on a trophy, but it seemed a bit rude.'
+        : 'The other patrol failed. That is not proof that our side was right.'
+      : authored
     return {
       signature,
       speaker: identityFor(signature).hero.alias,
@@ -256,8 +261,8 @@ export function crossfireStorytellers(
       text,
     }
   }
-  const ally = line(cast.allies[0], perspective)
-  const rival = line(cast.rivals[1], opposite)
+  const ally = line(cast.allies[0], perspective, true)
+  const rival = line(cast.rivals[1], opposite, false)
   if (!ally || !rival) return []
   // The opposing heroic idiot tells the villain/Groundtruth run.
   return perspective === 'villain' && rival.signature === 'tech-birthright'

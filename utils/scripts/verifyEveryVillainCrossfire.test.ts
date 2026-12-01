@@ -463,6 +463,7 @@ for (const { signature } of pilotCandidates) {
         const nodes = storytellerSceneNodes(voices)
         assert.ok(nodes.every((node) => node.next === null && !node.choices && !node.branch))
         assert.ok(voices.every((line) => line.text.length > 20))
+        if (beat === 'defeat') assert.match(voices.find((line) => line.signature === cast.rivals[1])!.text, /other patrol/)
       }
     }
     const wrong = createSave({

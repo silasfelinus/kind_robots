@@ -981,7 +981,7 @@ export const useEveryVillainTacticsStore = defineStore(
     const sceneLines = computed(() => {
       const scene = scriptScene.value
       const journal = crossfire.value
-      const framing = crossfireActive.value && !previewSceneId.value && scene && journal && sceneWalk.value?.nodes.length
+      const framing = crossfireActive.value && !previewSceneId.value && scene && journal && sceneWalk.value?.nodes.length && (scene.trigger.kind !== 'closing' || state.value.phase === 'defeat')
         ? storytellerSceneNodes(crossfireStorytellers(
             journal.lead,
             state.value.crossfirePartner,

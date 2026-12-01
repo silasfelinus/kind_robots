@@ -121,9 +121,10 @@ export const FIRST_SEVENTY_FIGHTER_EVOLUTIONS: Record<string, CardEvolution> = {
   // The lab welder: seals a wound, then forges a field hospital.
   welder: {
     levelOneText: 'The lab welder who seals wounds with a hot seam.',
-    2: stage('Hot Seam', [on('enter', armor(1, 'woundedAlly'))]),
+    // Review note (Silas, 2026-12-01 PT): "Add to armor at both high levels."
+    2: stage('Hot Seam', [on('enter', armor(2, 'woundedAlly'))]),
     3: stage('Arc Forge', [
-      on('enter', heal(3, 'woundedAllies'), armor(1, 'adjacentAllies')),
+      on('enter', heal(3, 'woundedAllies'), armor(2, 'adjacentAllies')),
     ]),
   },
   // A bulldozer lizard who rams the gate, then pierces whatever stands.
@@ -156,9 +157,12 @@ export const FIRST_SEVENTY_FIGHTER_EVOLUTIONS: Record<string, CardEvolution> = {
   // The jackhammer percussionist: his overture cracks the front row.
   kaboom: {
     levelOneText: 'The jackhammer percussionist of the midnight troupe.',
-    2: stage('Jackhammer Solo', [on('kill', damage(1, 'adjacentFoes'))]),
+    // Review note (Silas, 2026-12-01 PT): keep the Volatile-death power
+    // bonus, drop the knockout, and make the level three "more explosive.
+    // Five to all enemies."
+    2: stage('Jackhammer Solo', [on('enter', grant('volatile', 'self'))]),
     3: stage('Wrecking Overture', [
-      on('enter', damage(2, 'across', true), grant('volatile', 'self')),
+      on('enter', damage(5, 'allFoes'), grant('volatile', 'self')),
     ]),
   },
   // The big top's detonator: a countdown the troupe can trigger early.
@@ -187,6 +191,8 @@ export const FIRST_SEVENTY_FIGHTER_EVOLUTIONS: Record<string, CardEvolution> = {
   // An eel courier who shocks a straggler and slips away with the mail.
   eel: {
     levelOneText: 'An eel courier who shocks stragglers on the route.',
+    // Review note (Silas, 2026-12-01 PT): "Higher level 2 and 3 stats."
+    stats: { 2: { attack: 1, hp: 1 }, 3: { attack: 1, hp: 2 } },
     2: stage('Undercurrent', [on('tap', damage(2, 'weakestFoe'))]),
     3: stage('Riptide Courier', [on('tap', damage(3, 'weakestFoe'), draw(1))]),
   },

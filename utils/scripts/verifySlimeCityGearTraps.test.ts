@@ -365,7 +365,7 @@ function strikeLane(s: ClashState, side: Side, lane: number): ClashState {
       lone,
       lone.units.find((u) => u.uid === scout.uid)!,
     ),
-    alone - 1,
+    alone - 3,
     'the visor pays off only with no ally beside it',
   )
 }

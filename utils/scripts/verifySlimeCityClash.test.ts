@@ -1277,7 +1277,7 @@ assert.ok(
   pounced.units.every((u) => !u.ambushUsed),
   'the entire ambush chorus rearms',
 )
-assert.ok(pounced.units.filter((u) => u.lane !== 2).every((u) => u.surge === 2))
+assert.ok(pounced.units.filter((u) => u.lane !== 2).every((u) => u.surge === 4))
 const reknitStage = evolved('catgirls', 'reknit')
 reknitStage.units = [{ ...follower('player', 2, 904, 8), hp: 2 }]
 reknitStage.fallen!.player.push('mau')
@@ -1362,19 +1362,41 @@ assert.equal(
 assert.equal(clashSpectacle(razorStage, vampiric)?.effect, 'heal')
 const moshStage = evolved('bloodfairies', 'mosh')
 moshStage.units = [
-  follower('enemy', 2, 950, 10),
-  follower('enemy', 0, 951, 10),
+  follower('enemy', 2, 950, 20),
+  follower('enemy', 1, 951, 20),
+  follower('enemy', 3, 953, 20),
+  follower('enemy', 0, 954, 20),
   follower('player', 4, 952, 10),
 ]
+// Review note (Silas, 2026-12-01 PT): "3 damage to two lanes at level 1 ...
+// then 5 to 2, then 8 to three". L3 lands 8 on the target and both neighbors.
 const wholePit = playClash(moshStage, 'player', 'mosh', 2)
-assert.ok(
-  wholePit.units.find((u) => u.uid === 951)!.hp < 10,
-  'L3 mosh reaches far lanes',
-)
+for (const uid of [950, 951, 953])
+  assert.equal(
+    wholePit.units.find((u) => u.uid === uid)?.hp,
+    12,
+    'L3 mosh hits three lanes for 8',
+  )
+assert.equal(wholePit.units.find((u) => u.uid === 954)?.hp, 20)
 assert.equal(
   wholePit.units.find((u) => u.uid === 952)?.hp,
-  9,
-  'mosh can hurt friends',
+  10,
+  'mosh spares friends',
+)
+const smallPit = evolved('bloodfairies', 'mosh', 1)
+smallPit.units = [
+  follower('enemy', 2, 960, 20),
+  follower('enemy', 1, 961, 20),
+  follower('enemy', 3, 962, 20),
+]
+smallPit.units[2]!.hp = 19
+const smallPitAfter = playClash(smallPit, 'player', 'mosh', 2)
+assert.deepEqual(
+  [960, 961, 962].map(
+    (uid) => smallPitAfter.units.find((u) => u.uid === uid)?.hp,
+  ),
+  [17, 17, 19],
+  'L1 mosh hits the target and the toughest neighbor for 3',
 )
 const shieldStage = evolved('ironjaw', 'scrapper')
 shieldStage.active = 'enemy'
@@ -1472,7 +1494,7 @@ confettiStage.units = [
   follower('player', 4, 999, 8),
 ]
 const rainbowDamage = playClash(confettiStage, 'player', 'confetti', 2)
-assert.equal(rainbowDamage.units.find((u) => u.uid === 998)?.hp, 8)
+assert.equal(rainbowDamage.units.find((u) => u.uid === 998)?.hp, 7)
 assert.equal(rainbowDamage.units.find((u) => u.uid === 999)?.hp, 7)
 // splash:'all' blasts say "including your own": the caster's fighters beside
 // the target take the 1 splash too, while splash:'enemies' blasts spare them.
@@ -2031,8 +2053,8 @@ feedback.units = [
   follower('enemy', 4, 2059, 10),
 ]
 const feedbackHit = playClash(feedback, 'player', 'feedback', 2)
-assert.equal(feedbackHit.units.find((u) => u.uid === 2058)?.hp, 8)
-assert.equal(feedbackHit.units.find((u) => u.uid === 2059)?.hp, 8)
+assert.equal(feedbackHit.units.find((u) => u.uid === 2058)?.hp, 6)
+assert.equal(feedbackHit.units.find((u) => u.uid === 2059)?.hp, 6)
 const clock = third('ironjaw', 'overclock')
 clock.units = [
   follower('player', 2, 2060, 12),
@@ -2078,7 +2100,7 @@ storm.units = [
   follower('player', 1, 2094, 12),
 ]
 const stormHit = playClash(storm, 'player', 'firestorm', 2)
-assert.equal(stormHit.units.find((u) => u.uid === 2091)?.hp, 10)
+assert.equal(stormHit.units.find((u) => u.uid === 2091)?.hp, 9)
 assert.equal(stormHit.units.find((u) => u.uid === 2094)?.hp, 11)
 assert.deepEqual(
   stormHit,
@@ -2116,7 +2138,7 @@ const signal = third('undertow', 'blackout')
 signal.units = [1, 2, 3].map((lane) => follower('enemy', lane, 2130 + lane, 12))
 const blackedOut = playClash(signal, 'player', 'blackout', 2)
 assert.equal(blackedOut.units.filter((u) => u.rooted).length, 3)
-assert.equal(blackedOut.units.find((u) => u.lane === 1)?.hp, 11)
+assert.equal(blackedOut.units.find((u) => u.lane === 1)?.hp, 10)
 const drain = createClash('catgirls', 'ironjaw', 964)
 drain.round = 2
 drain.hands.player = ['lynx']
@@ -2143,7 +2165,7 @@ debt.units = [
   follower('enemy', 2, 2162, 20),
 ]
 const collected = playClash(debt, 'player', 'collection', 2)
-assert.equal(collected.boss.player, 32)
+assert.equal(collected.boss.player, 33)
 assert.equal(collected.units.find((u) => u.uid === 2161)?.attack, 3)
 const fees = third('exchange', 'debttrap')
 const linkedFees = playClash(fees, 'player', 'debttrap', 2)
@@ -2165,7 +2187,7 @@ assert.equal(
 const hush = third('exchange', 'hushmoney')
 hush.units = [{ ...follower('player', 2, 2172, 12), hp: 4 }]
 const funded = playClash(hush, 'player', 'hushmoney', 2)
-assert.equal(funded.boss.player, 32)
+assert.equal(funded.boss.player, 33)
 assert.equal(funded.units[0]?.guard, 2)
 const driver = third('catgirls', 'merc-bus-driver')
 driver.units = [follower('player', 1, 2181), follower('player', 3, 2183)]

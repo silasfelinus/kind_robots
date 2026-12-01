@@ -46,7 +46,7 @@ export type EvoScope =
 
 export type EvoSummonWhere = 'neighbors' | 'nearest' | 'everyEmpty'
 /** Relocation is adjacent and needs an unoccupied friendly alley. */
-export type EvoShiftWhere = 'safe' | 'engage'
+export type EvoShiftWhere = 'safe' | 'engage' | 'free'
 
 export type EvoAction =
   | { do: 'damage'; n: number; to: EvoScope; pierce?: boolean }
@@ -460,9 +460,11 @@ export function evoActionText(a: EvoAction, subject: 'it' | 'self'): string {
     case 'shift':
       return (
         (a.to === 'self' ? 'sidestep' : 'shift the target') +
-        (a.where === 'safe'
-          ? ' to a free adjacent alley with no foe across'
-          : ' to a free adjacent alley across from a foe')
+        (a.where === 'free'
+          ? ' to a free adjacent alley'
+          : a.where === 'safe'
+            ? ' to a free adjacent alley with no foe across'
+            : ' to a free adjacent alley across from a foe')
       )
     case 'duel':
       return (

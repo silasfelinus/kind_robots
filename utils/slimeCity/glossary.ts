@@ -62,6 +62,12 @@ export const CLASH_GLOSSARY: ClashGlossaryEntry[] = [
     aliases: ['evolution', 'evolve', 'evolves'],
   },
   {
+    term: 'Facing foes',
+    definition:
+      'The rival fighter across from this card plus the rival fighters in the two alleys beside it: up to three foes.',
+    aliases: ['facing foes'],
+  },
+  {
     term: 'Faction power',
     definition: "A crew's special ability, usable once per match.",
     aliases: ['faction power', 'faction powers'],
@@ -180,6 +186,12 @@ export const CLASH_GLOSSARY: ClashGlossaryEntry[] = [
     term: 'Toughness / life',
     definition: 'Damage a fighter can still take. At zero life it is defeated.',
     aliases: ['toughness', 'life', 'hp'],
+  },
+  {
+    term: 'Trash',
+    definition:
+      'Remove cards from the top of a deck for the rest of the match. They are not drawn, played or shuffled back.',
+    aliases: ['trash', 'trashes'],
   },
   {
     term: 'Trap',

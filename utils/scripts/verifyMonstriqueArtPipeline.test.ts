@@ -859,7 +859,11 @@ assert.match(
   scene,
   /data-testid="monstrique-stage-figure"[\s\S]*?:src="actor\.figure\.src"/,
 )
-assert.match(scene, /v-if="speakerPortrait"[\s\S]*?:src="speakerPortrait\.src"/)
+assert.match(scene, /:portrait="speakerPortrait"/)
+assert.match(
+  repoFile('components/monstrique/monstrique-stage-caption.vue'),
+  /v-if="portrait"[\s\S]*?:src="portrait\.src"/,
+)
 
 console.log(
   'Monstrique art pipeline: model sheets, multi-style prompts, LoRA datasets, dual-medium cutscenes, score and narrator passed',

@@ -716,3 +716,15 @@ export function portraitFor(
   )
   return set[expression ?? 'neutral'] ?? null
 }
+
+/**
+ * Painted UI icons (task t-029: UI-ICONS-R1, UI-EVIDENCE-ICONS-R1 and
+ * UI-PLACES-AND-SCRAPBOOK-R1), keyed `verb:<verb>`, `item:<item>` or
+ * `button:<name>`. On-stage controls draw the painted icon when one is here
+ * and keep their vector glyph only until it is delivered.
+ */
+export const UI_ICON_ART: Partial<Record<string, StagePortrait>> = {}
+
+export function uiIconArt(key: string): StagePortrait | null {
+  return UI_ICON_ART[key] ?? null
+}

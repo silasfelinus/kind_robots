@@ -1036,10 +1036,23 @@ class BurrowBuddy implements ArcadeGameInstance {
       // Put the spare in undug soil, away from existing props and objectives.
       outer: for (let y = 2; y < ROWS - 2; y++) {
         for (let x = 1; x < COLS - 1; x++) {
-          if (this.isDug(x, y) || this.solidAt(x, y) || this.turnipAt(x, y) ||
-              this.isDug(x, y + 1) || this.solidAt(x, y + 1) ||
-              this.plan.targets.some((c) => c.x === x && c.y === y)) continue
-          this.turnips.push({ tx: x, ty: y, state: 'idle', t: 0, drop: 0, crushed: 0 })
+          if (
+            this.isDug(x, y) ||
+            this.solidAt(x, y) ||
+            this.turnipAt(x, y) ||
+            this.isDug(x, y + 1) ||
+            this.solidAt(x, y + 1) ||
+            this.plan.targets.some((c) => c.x === x && c.y === y)
+          )
+            continue
+          this.turnips.push({
+            tx: x,
+            ty: y,
+            state: 'idle',
+            t: 0,
+            drop: 0,
+            crushed: 0,
+          })
           break outer
         }
       }
@@ -1054,8 +1067,11 @@ class BurrowBuddy implements ArcadeGameInstance {
       this.shedChoice = (this.shedChoice + count - 1) % count
     if (input.pressed.down || input.pressed.right)
       this.shedChoice = (this.shedChoice + 1) % count
-    if (input.pressed.b || input.pressed.start ||
-        (input.pressed.a && this.shedChoice === SHED_ITEMS.length)) {
+    if (
+      input.pressed.b ||
+      input.pressed.start ||
+      (input.pressed.a && this.shedChoice === SHED_ITEMS.length)
+    ) {
       this.shed = false
       // Save the purchased supplies BEFORE consuming them. A season retry
       // restores the same loadout, never charges a player a second time.
@@ -1658,7 +1674,9 @@ class BurrowBuddy implements ArcadeGameInstance {
       const pace =
         drill || (this.isDug(m.nx, m.ny) && this.linked(m.tx, m.ty, m.nx, m.ny))
           ? WALK_SPEED
-          : DIG_SPEED * (1 + this.gloves * 0.15) * (this.isClay(m.nx, m.ny) ? 0.5 : 1)
+          : DIG_SPEED *
+            (1 + this.gloves * 0.15) *
+            (this.isClay(m.nx, m.ny) ? 0.5 : 1)
       const slippery = (this.slime.get(cellKey(m.nx, m.ny)) ?? 0) > this.tick
       m.p += pace * (slippery ? 0.55 : 1)
       if (m.p >= 1) {
@@ -2560,7 +2578,8 @@ class BurrowBuddy implements ArcadeGameInstance {
     this.levelClear = LEVEL_CLEAR_TICKS
     if (this.level <= 24 && this.level > this.restored) {
       this.restored = this.level
-      if (!this.demo) this.seeds = Math.min(999, this.seeds + (this.bossDefeated ? 4 : 2))
+      if (!this.demo)
+        this.seeds = Math.min(999, this.seeds + (this.bossDefeated ? 4 : 2))
     }
     this.pumpTarget = null
     const p = at(this.player)
@@ -2740,12 +2759,18 @@ class BurrowBuddy implements ArcadeGameInstance {
       // Cut their supports instead of trying to walk through solid soil.
       const block = this.blockAt(target.x, target.y)
       if (block) {
-        const cut = block.cells.flatMap((c) => [
-          { x: c.x - 1, y: c.y },
-          { x: c.x + 1, y: c.y },
-          { x: c.x, y: c.y + 1 },
-        ]).find((c) => this.inField(c.x, c.y) &&
-          !this.solidAt(c.x, c.y) && !this.isDug(c.x, c.y))
+        const cut = block.cells
+          .flatMap((c) => [
+            { x: c.x - 1, y: c.y },
+            { x: c.x + 1, y: c.y },
+            { x: c.x, y: c.y + 1 },
+          ])
+          .find(
+            (c) =>
+              this.inField(c.x, c.y) &&
+              !this.solidAt(c.x, c.y) &&
+              !this.isDug(c.x, c.y),
+          )
         target = cut ?? { x: this.start.tx, y: this.start.ty }
       }
       const todo = [{ x: me.tx, y: me.ty, dir: null as Dir | null }]
@@ -2883,31 +2908,64 @@ class BurrowBuddy implements ArcadeGameInstance {
   }
 
   private renderSurface(g: CanvasRenderingContext2D) {
-    bandedGradient(g, 0, 0, W, H, [RAMPS.sky[1], RAMPS.sky[3], RAMPS.leaf[2], RAMPS.earth[1]], 12)
+    bandedGradient(
+      g,
+      0,
+      0,
+      W,
+      H,
+      [RAMPS.sky[1], RAMPS.sky[3], RAMPS.leaf[2], RAMPS.earth[1]],
+      12,
+    )
     glow(g, W - 35, 23, 25, RAMPS.gold[3], 0.65)
     shadedOrb(g, W - 35, 23, 9, RAMPS.gold, { outline: INK })
     for (const c of CLOUDS) drawCloud(g, c.x, c.y, c.size)
     hudPanel(g, 12, 7, W - 24, 27, RAMPS.leaf)
     drawText(g, this.shed ? 'POTTING SHED' : 'SURFACE GARDEN', W / 2, 11, {
-      scale: 2, align: 'center', color: RAMPS.cream[4], outline: INK,
+      scale: 2,
+      align: 'center',
+      color: RAMPS.cream[4],
+      outline: INK,
     })
-    drawText(g, `${this.restored}/24 PATCHES   ${this.seeds} SEEDS`, W / 2, 25, {
-      align: 'center', color: RAMPS.gold[4], outline: INK,
-    })
+    drawText(
+      g,
+      `${this.restored}/24 PATCHES   ${this.seeds} SEEDS`,
+      W / 2,
+      25,
+      {
+        align: 'center',
+        color: RAMPS.gold[4],
+        outline: INK,
+      },
+    )
     for (let season = 0; season < 4; season++) {
       const y = 42 + season * (this.shed ? 24 : 44)
       const ramp = [RAMPS.leaf, RAMPS.gold, RAMPS.rust, RAMPS.sky][season]!
-      drawText(g, SEASON_NAMES[season]!, 10, y + 5, { color: ramp[4], outline: INK })
+      drawText(g, SEASON_NAMES[season]!, 10, y + 5, {
+        color: ramp[4],
+        outline: INK,
+      })
       for (let patch = 0; patch < PATCHES_PER_SEASON; patch++) {
         const garden = season * PATCHES_PER_SEASON + patch + 1
         const x = 65 + patch * 30
         const done = garden <= this.restored
         const current = garden === this.restored + 1
-        bevel(g, x, y, 26, this.shed ? 20 : 35, done ? ramp : RAMPS.earth, { depth: 2 })
+        bevel(g, x, y, 26, this.shed ? 20 : 35, done ? ramp : RAMPS.earth, {
+          depth: 2,
+        })
         if (done) {
-          drawSprite(g, FLOWER_SPRITES[season]!, x + 13, y + (this.shed ? 12 : 20))
+          drawSprite(
+            g,
+            FLOWER_SPRITES[season]!,
+            x + 13,
+            y + (this.shed ? 12 : 20),
+          )
         } else {
-          drawText(g, String(garden), x + 13, y + 5, { align: 'center', color: RAMPS.cream[3], outline: INK })
+          drawText(g, String(garden), x + 13, y + 5, {
+            align: 'center',
+            color: RAMPS.cream[3],
+            outline: INK,
+          })
         }
         if (current) {
           g.strokeStyle = RAMPS.cream[4]
@@ -2919,9 +2977,17 @@ class BurrowBuddy implements ArcadeGameInstance {
     }
     if (!this.shed) {
       hudPanel(g, 18, 225, W - 36, 24, RAMPS.leaf)
-      drawText(g, this.bossDefeated ? 'SEASON RESTORED!' : 'A NEW PATCH BLOOMS!', W / 2, 233, {
-        align: 'center', color: RAMPS.cream[4], outline: INK,
-      })
+      drawText(
+        g,
+        this.bossDefeated ? 'SEASON RESTORED!' : 'A NEW PATCH BLOOMS!',
+        W / 2,
+        233,
+        {
+          align: 'center',
+          color: RAMPS.cream[4],
+          outline: INK,
+        },
+      )
       return
     }
     hudPanel(g, 7, 141, W - 14, 114, RAMPS.earth)
@@ -2929,25 +2995,51 @@ class BurrowBuddy implements ArcadeGameInstance {
       const y = 147 + i * 16
       const selected = this.shedChoice === i
       if (selected) bevel(g, 11, y - 2, W - 22, 15, RAMPS.leaf, { depth: 1 })
-      const icon = item.id === 'buddy' ? LIFE_SPRITE
-        : item.id === 'tool' ? TOOL_ICONS.long
-          : item.id === 'dig' ? TOOL_ICONS.drill
-            : item.id === 'turnip' ? TURNIP_SPRITE
-              : FLOWER_SPRITES[1]
+      const icon =
+        item.id === 'buddy'
+          ? LIFE_SPRITE
+          : item.id === 'tool'
+            ? TOOL_ICONS.long
+            : item.id === 'dig'
+              ? TOOL_ICONS.drill
+              : item.id === 'turnip'
+                ? TURNIP_SPRITE
+                : FLOWER_SPRITES[1]
       if (icon) drawSprite(g, icon, 23, y + 5)
       drawText(g, item.label, 36, y + 2, {
-        color: this.canBuy(item.id) ? RAMPS.cream[4] : RAMPS.steel[3], outline: INK,
+        color: this.canBuy(item.id) ? RAMPS.cream[4] : RAMPS.steel[3],
+        outline: INK,
       })
-      drawText(g, String(shedPrice(item.id, this.level)) + ' SEEDS', W - 19, y + 2, {
-        align: 'right', color: RAMPS.gold[4], outline: INK,
-      })
+      drawText(
+        g,
+        String(shedPrice(item.id, this.level)) + ' SEEDS',
+        W - 19,
+        y + 2,
+        {
+          align: 'right',
+          color: RAMPS.gold[4],
+          outline: INK,
+        },
+      )
     })
     const leaving = this.shedChoice === SHED_ITEMS.length
     if (leaving) bevel(g, 11, 225, W - 22, 13, RAMPS.leaf, { depth: 1 })
-    drawText(g, 'CONTINUE TO GARDEN ' + this.level, W / 2, 228, { align: 'center', color: RAMPS.cream[4], outline: INK })
-    drawText(g, leaving ? 'A LEAVE' : SHED_ITEMS[this.shedChoice]!.detail, W / 2, 244, {
-      align: 'center', color: RAMPS.gold[4], outline: INK,
+    drawText(g, 'CONTINUE TO GARDEN ' + this.level, W / 2, 228, {
+      align: 'center',
+      color: RAMPS.cream[4],
+      outline: INK,
     })
+    drawText(
+      g,
+      leaving ? 'A LEAVE' : SHED_ITEMS[this.shedChoice]!.detail,
+      W / 2,
+      244,
+      {
+        align: 'center',
+        color: RAMPS.gold[4],
+        outline: INK,
+      },
+    )
   }
 
   private renderBoss(g: CanvasRenderingContext2D) {

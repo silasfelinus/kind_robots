@@ -55,7 +55,11 @@ import {
 } from '../arcade/burrowBuddy/rules'
 import type { SlumpWorld } from '../arcade/burrowBuddy/rules'
 import { bossArena, type SeasonBoss } from '../arcade/burrowBuddy/bosses'
-import { readBurrowSave, shedPrice, type BurrowSave } from '../arcade/burrowBuddy/progression'
+import {
+  readBurrowSave,
+  shedPrice,
+  type BurrowSave,
+} from '../arcade/burrowBuddy/progression'
 import { sanitizeSaves, withSave } from '../arcade/saves'
 import { LADDER_HAS_ART, VEGGIE_SPRITES } from '../arcade/burrowBuddy/art'
 import { ARCADE_GAMES } from '../arcade/games'
@@ -363,7 +367,11 @@ const BUDDY = '..........@.....'
   const buried = game.plan.targets[0]!
   place(game, buried.x, buried.y)
   game.update(frame())
-  assert.equal(game.remainingTargets.length, 5, 'solid slump protects the keepsake')
+  assert.equal(
+    game.remainingTargets.length,
+    5,
+    'solid slump protects the keepsake',
+  )
   place(game, 8, 6)
   for (const block of game.slumps) {
     for (const c of block.cells) {
@@ -523,14 +531,15 @@ const BUDDY = '..........@.....'
 
 // Season saves are small immutable snapshots, and purchases persist before departure.
 {
-  const start = (resume?: unknown, demo = false) => burrowBuddy.create({
-    rng: mulberry32(3),
-    sound: { play: () => {} },
-    demo,
-    hiScore: 0,
-    selectScreen: true,
-    resume,
-  }) as unknown as Game
+  const start = (resume?: unknown, demo = false) =>
+    burrowBuddy.create({
+      rng: mulberry32(3),
+      sound: { play: () => {} },
+      demo,
+      hiScore: 0,
+      selectScreen: true,
+      resume,
+    }) as unknown as Game
   const game = start()
   assert.equal(game.save?.garden, 1)
   game.startLevel(6)
@@ -558,7 +567,9 @@ const BUDDY = '..........@.....'
   game.shedChoice = 3
   game.update(frame({}, { a: true }))
   assert.equal(game.gloves, 1)
-  const kept = sanitizeSaves(withSave({ other: { v: 2 } }, 'burrow-buddy', game.save))
+  const kept = sanitizeSaves(
+    withSave({ other: { v: 2 } }, 'burrow-buddy', game.save),
+  )
   const resumed = start(kept['burrow-buddy'])
   assert.equal(resumed.menuOpen, true)
   assert.equal(resumed.level, 7)
@@ -996,7 +1007,9 @@ const BUDDY = '..........@.....'
     assert.ok(game.score > 0 && game.score < MAX_SCORE)
     if (game.level > 1) cleared++
     furthest = Math.max(furthest, game.level)
-    console.log(`Burrow Buddy pilot seed ${seed}: garden ${game.level}, ${game.score} points, ${t} ticks`)
+    console.log(
+      `Burrow Buddy pilot seed ${seed}: garden ${game.level}, ${game.score} points, ${t} ticks`,
+    )
   }
   console.log(`Burrow Buddy unstaged pilot furthest garden: ${furthest}`)
   assert.ok(cleared >= 3, `the pilot still clears gardens (${cleared})`)

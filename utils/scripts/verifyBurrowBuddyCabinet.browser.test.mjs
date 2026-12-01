@@ -2,7 +2,11 @@ import assert from 'node:assert/strict'
 import { mkdirSync } from 'node:fs'
 import path from 'node:path'
 import { chromium } from 'playwright'
-import { bundleCabinetFixture, openCabinet, wait } from './arcadeCabinetFixture.mjs'
+import {
+  bundleCabinetFixture,
+  openCabinet,
+  wait,
+} from './arcadeCabinetFixture.mjs'
 
 // Render the actual cabinet at all three viewport sizes. Gardens are staged by
 // their authored level loader; these screenshots are not evidence of a full run.
@@ -14,16 +18,26 @@ const browser = await chromium.launch({
 const shots = process.env.BURROW_BUDDY_SHOTS
 if (shots) mkdirSync(shots, { recursive: true })
 try {
-  for (const [width, height] of [[390, 844], [768, 1024], [1440, 900]]) {
+  for (const [width, height] of [
+    [390, 844],
+    [768, 1024],
+    [1440, 900],
+  ]) {
     const { page, context, errors } = await openCabinet(browser, fixture, {
-      slug: 'burrow-buddy', width, height,
+      slug: 'burrow-buddy',
+      width,
+      height,
     })
     try {
       await page.keyboard.press('Enter')
-      await page.waitForFunction(() => window.__burrows?.some((entry) => !entry.demo))
+      await page.waitForFunction(() =>
+        window.__burrows?.some((entry) => !entry.demo),
+      )
       for (let garden = 1; garden <= 12; garden++) {
         await page.evaluate((garden) => {
-          const game = window.__burrows.filter((entry) => !entry.demo).at(-1).game
+          const game = window.__burrows
+            .filter((entry) => !entry.demo)
+            .at(-1).game
           game.startLevel(garden)
           game.banner = null
           game.levelClear = 0
@@ -34,7 +48,10 @@ try {
         const rect = await canvas.boundingBox()
         assert.ok(rect && rect.width > 0 && rect.height > 0)
         assert.ok(rect.x >= -1 && rect.x + rect.width <= width + 1)
-        if (shots) await canvas.screenshot({ path: path.join(shots, `garden-${garden}-${width}.png`) })
+        if (shots)
+          await canvas.screenshot({
+            path: path.join(shots, `garden-${garden}-${width}.png`),
+          })
       }
       await page.evaluate(() => {
         const game = window.__burrows.filter((entry) => !entry.demo).at(-1).game
@@ -44,11 +61,19 @@ try {
         game.shed = true
       })
       await wait(100)
-      if (shots) await page.locator('#cabinet canvas').first().screenshot({ path: path.join(shots, `shed-${width}.png`) })
+      if (shots)
+        await page
+          .locator('#cabinet canvas')
+          .first()
+          .screenshot({ path: path.join(shots, `shed-${width}.png`) })
       await page.keyboard.down('Space')
       await wait(80)
       await page.keyboard.up('Space')
-      await page.waitForFunction(() => window.__burrows.filter((entry) => !entry.demo).at(-1).game.seeds === 10)
+      await page.waitForFunction(
+        () =>
+          window.__burrows.filter((entry) => !entry.demo).at(-1).game.seeds ===
+          10,
+      )
       assert.deepEqual(errors, [])
     } finally {
       await context.close()

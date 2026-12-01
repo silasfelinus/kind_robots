@@ -7,7 +7,12 @@ export const SHED_ITEMS = [
   { id: 'tool', label: 'LONG PUFF', cost: 3, detail: 'START WITH LONG REACH' },
   { id: 'turnip', label: 'EXTRA TURNIP', cost: 2, detail: 'NEXT GARDEN ONLY' },
   { id: 'dig', label: 'DIGGING GLOVES', cost: 4, detail: 'FASTER DIGGING' },
-  { id: 'hint', label: 'GOLDEN SEED MAP', cost: 2, detail: 'MARK SPECIAL PATCH' },
+  {
+    id: 'hint',
+    label: 'GOLDEN SEED MAP',
+    cost: 2,
+    detail: 'MARK SPECIAL PATCH',
+  },
 ] as const
 export type ShedItem = (typeof SHED_ITEMS)[number]['id']
 
@@ -33,24 +38,52 @@ export function isSeasonStart(garden: number) {
 }
 
 export function shedPrice(item: ShedItem, garden: number) {
-  return SHED_ITEMS.find((entry) => entry.id === item)!.cost + seasonIndex(garden)
+  return (
+    SHED_ITEMS.find((entry) => entry.id === item)!.cost + seasonIndex(garden)
+  )
 }
 
 export function readBurrowSave(raw: unknown): BurrowSave | null {
   const bytes = serializedSaveBytes(raw)
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw) ||
-      bytes === null || bytes > MAX_SAVE_BYTES) return null
+  if (
+    !raw ||
+    typeof raw !== 'object' ||
+    Array.isArray(raw) ||
+    bytes === null ||
+    bytes > MAX_SAVE_BYTES
+  )
+    return null
   const v = raw as Partial<BurrowSave>
   const integer = (value: unknown, min: number, max: number): value is number =>
-    typeof value === 'number' && Number.isInteger(value) && value >= min && value <= max
-  if (v.v !== 1 || !integer(v.garden, 1, 25) || !isSeasonStart(v.garden) ||
-      !integer(v.score, 0, 5_000_000) || !integer(v.lives, 1, 99) ||
-      !integer(v.seeds, 0, 999) || !integer(v.gloves, 0, 3) ||
-      typeof v.tool !== 'boolean' || typeof v.turnip !== 'boolean' ||
-      typeof v.hint !== 'boolean' || typeof v.shed !== 'boolean' ||
-      (v.shed && v.garden === 1)) return null
+    typeof value === 'number' &&
+    Number.isInteger(value) &&
+    value >= min &&
+    value <= max
+  if (
+    v.v !== 1 ||
+    !integer(v.garden, 1, 25) ||
+    !isSeasonStart(v.garden) ||
+    !integer(v.score, 0, 5_000_000) ||
+    !integer(v.lives, 1, 99) ||
+    !integer(v.seeds, 0, 999) ||
+    !integer(v.gloves, 0, 3) ||
+    typeof v.tool !== 'boolean' ||
+    typeof v.turnip !== 'boolean' ||
+    typeof v.hint !== 'boolean' ||
+    typeof v.shed !== 'boolean' ||
+    (v.shed && v.garden === 1)
+  )
+    return null
   return {
-    v: 1, garden: v.garden, score: v.score, lives: v.lives, seeds: v.seeds,
-    gloves: v.gloves, tool: v.tool, turnip: v.turnip, hint: v.hint, shed: v.shed,
+    v: 1,
+    garden: v.garden,
+    score: v.score,
+    lives: v.lives,
+    seeds: v.seeds,
+    gloves: v.gloves,
+    tool: v.tool,
+    turnip: v.turnip,
+    hint: v.hint,
+    shed: v.shed,
   }
 }

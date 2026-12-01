@@ -1,6 +1,12 @@
 import { OUTPOSTS, SECTION_COUNT } from './course'
 
-export const POD_TYPES = ['turret', 'shield', 'spring'] as const
+export const POD_TYPES = [
+  'turret',
+  'shield',
+  'spring',
+  'lamp',
+  'magnet',
+] as const
 export type PodKind = (typeof POD_TYPES)[number]
 export type Pod = { kind: PodKind; cargo: boolean }
 export type TrailPoint = { x: number; alt: number }
@@ -12,7 +18,12 @@ export const GARAGE_ITEMS = [
   'TURRET POD',
   'SHIELD POD',
   'SPRING POD',
+  'LAMP POD',
+  'MAGNET POD',
   'SPARE ROVER',
+  'WIDE TYRES',
+  'PAINT JOB',
+  'ROUTE SCOUT',
   'DEPART',
 ] as const
 
@@ -51,6 +62,9 @@ export type RallySave = {
   lives: number
   goodwill: number
   garage: boolean
+  tyres: boolean
+  paint: number
+  scout: boolean
   pods: Pod[]
 }
 
@@ -81,6 +95,9 @@ export function readRallySave(raw: unknown): RallySave | null {
     lives: s.lives,
     goodwill: s.goodwill,
     garage: s.garage === true && s.section > 1,
+    tyres: s.tyres === true,
+    paint: integer(s.paint, 0, 2) ? s.paint : 0,
+    scout: s.scout === true,
     pods: s.pods.map((p) => ({ kind: p.kind, cargo: p.cargo })),
   }
 }

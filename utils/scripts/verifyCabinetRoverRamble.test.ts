@@ -35,6 +35,15 @@ import {
   type Pod,
   type RallySave,
 } from '../arcade/roverRamble/train'
+import {
+  guardianForSection,
+  hitGuardian,
+  newGuardian,
+  terrainFor,
+  thermalPhase,
+  throttleGrip,
+  type Guardian,
+} from '../arcade/roverRamble/terrain'
 import { emptyInput } from '../arcade/types'
 import type { InputFrame } from '../arcade/types'
 
@@ -82,7 +91,7 @@ type Inner = {
   bombs: { wx: number; y: number }[]
   pursuers: { x: number; passed: boolean; gone: boolean }[]
   fwd: { x: number; y: number; ox: number } | null
-  ups: { x: number; y: number }[]
+  ups: { x: number; y: number; ox?: number }[]
   airBonus: boolean
   report: { data: { moon: number; bonus: number } } | null
   won: boolean
@@ -94,6 +103,10 @@ type Inner = {
   garageChoice: number
   save: RallySave | null | undefined
   airSpring: boolean
+  tyres: boolean
+  guardian: Guardian | null
+  guardianCleared: boolean
+  damageGuardian(): void
   update(input: InputFrame): void
   startSection(section: number, rewind?: boolean): void
 }
@@ -733,4 +746,77 @@ assert.ok(lost.level <= 2, 'an idle player does not get far')
   assert.deepEqual(resumed.pods, save.pods)
   assert.equal(resumed.score, save.score)
 }
-console.log('Rover Ramble course, Moon 1 and Tow Train: ok')
+// Moon-specific terrain and mandatory Guardian progression.
+{
+  const rime = COURSE.slice(5, 10).flatMap((s, i) =>
+    terrainFor(1, layoutSection(s, sectionStart(i + 5), mulberry32(11)).places),
+  )
+  const cinder = COURSE.slice(10, 15).flatMap((s, i) =>
+    terrainFor(
+      2,
+      layoutSection(s, sectionStart(i + 10), mulberry32(11)).places,
+    ),
+  )
+  assert.ok(rime.some((p) => p.kind === 'bridge'))
+  assert.ok(rime.some((p) => p.kind === 'icicle'))
+  for (const kind of ['geyser', 'vent', 'lava'])
+    assert.ok(cinder.some((p) => p.kind === kind))
+  assert.equal(throttleGrip(1, false), 0.32)
+  assert.ok(throttleGrip(1, true) > throttleGrip(1, false))
+  assert.equal(thermalPhase(74), 'quiet')
+  assert.equal(thermalPhase(85), 'warning')
+  assert.equal(thermalPhase(110), 'active')
+  assert.equal(thermalPhase(150), 'quiet')
+}
+{
+  const g = bare()
+  g.startSection(6)
+  g.obstacles = []
+  g.cues = []
+  g.speed = 1.6
+  g.update(press('right'))
+  const icy = g.speed
+  g.tyres = true
+  g.speed = 1.6
+  g.update(press('right'))
+  assert.ok(g.speed > icy)
+  g.tyres = false
+  g.speed = 1
+  g.obstacles = [ob('bridge', g.wx - 5, 30)]
+  run(g, 8, () => press('left'))
+  assert.equal(g.obstacles[0]!.kind, 'crater', 'slow speed cracks the bridge')
+}
+{
+  const g = bare()
+  g.startSection(11)
+  g.cues = []
+  g.obstacles = [ob('geyser', g.wx + 5, 18)]
+  run(g, 25)
+  assert.ok(g.alt > 20, 'geyser throws the rover upward')
+}
+for (const section of [10, 15]) {
+  const g = bare()
+  g.startSection(section)
+  g.obstacles = []
+  g.cues = []
+  g.wx = g.sectionStart + g.sectionLen - 2
+  run(g, 5)
+  assert.equal(g.level, section, 'outpost cannot be passed before its guardian')
+  assert.equal(g.guardian?.kind, guardianForSection(section))
+  const initial = g.guardian!
+  g.ups = [{ x: g.camera + initial.x + 2, y: initial.y + 5, ox: 0 }]
+  g.update(idle())
+  assert.equal(g.guardian?.health, 2, 'a real up-shot hits the opening phase')
+  for (let i = 0; i < 12 && g.guardian; i++) g.damageGuardian()
+  assert.equal(g.guardian, null)
+  assert.equal(g.level, section + 1)
+  assert.equal(g.save?.section, section + 1)
+  assert.ok(g.wx < g.sectionStart + 60, 'next moon begins at its checkpoint')
+}
+{
+  const b = newGuardian('kiln')
+  for (let i = 0; i < 3; i++) assert.equal(hitGuardian(b), false)
+  assert.equal(b.phase, 2)
+  assert.equal(b.health, 4)
+}
+console.log('Rover Ramble course, Tow Train, Rime and Cinder: ok')

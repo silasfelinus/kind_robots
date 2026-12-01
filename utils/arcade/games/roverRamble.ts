@@ -675,7 +675,10 @@ class RoverRamble implements ArcadeGameInstance {
       this.goodwill = saved.goodwill
       this.pods = saved.pods
       this.nextExtra =
-        EXTRA_AT + Math.max(0, Math.ceil((this.score - EXTRA_AT + 1) / (EXTRA_AT * 2))) * EXTRA_AT * 2
+        EXTRA_AT +
+        Math.max(0, Math.ceil((this.score - EXTRA_AT + 1) / (EXTRA_AT * 2))) *
+          EXTRA_AT *
+          2
     }
     this.startSection(saved?.section ?? 1)
     this.garage = this.interactiveGarage && saved?.garage === true
@@ -725,7 +728,11 @@ class RoverRamble implements ArcadeGameInstance {
       this.goodwill -= POD_COST
       this.pods.push({ kind, cargo: false })
       this.sound.play('extra')
-    } else if (this.garageChoice === 3 && this.goodwill >= ROVER_COST && this.lives < 99) {
+    } else if (
+      this.garageChoice === 3 &&
+      this.goodwill >= ROVER_COST &&
+      this.lives < 99
+    ) {
       this.goodwill -= ROVER_COST
       this.lives++
       this.sound.play('extra')
@@ -1395,7 +1402,11 @@ class RoverRamble implements ArcadeGameInstance {
       const delivered = this.pods.filter((p) => p.cargo).length
       this.goodwill = Math.min(999, this.goodwill + 3 + delivered * 2)
       for (const pod of this.pods) pod.cargo = false
-      if (!this.pods.length && !this.interactiveGarage && this.level < SECTION_COUNT) {
+      if (
+        !this.pods.length &&
+        !this.interactiveGarage &&
+        this.level < SECTION_COUNT
+      ) {
         this.pods.push({ kind: 'turret', cargo: false })
       }
       this.moonTicks = 0

@@ -17,7 +17,10 @@ export const GARAGE_ITEMS = [
 ] as const
 
 export function resetTrail(x: number): TrailPoint[] {
-  return [{ x: x - POD_SPACING * POD_LIMIT, alt: 0 }, { x, alt: 0 }]
+  return [
+    { x: x - POD_SPACING * POD_LIMIT, alt: 0 },
+    { x, alt: 0 },
+  ]
 }
 
 export function recordTrail(trail: TrailPoint[], point: TrailPoint): void {
@@ -67,10 +70,7 @@ export function readRallySave(raw: unknown): RallySave | null {
     !Array.isArray(s.pods) ||
     s.pods.length > POD_LIMIT ||
     s.pods.some(
-      (p) =>
-        !p ||
-        !POD_TYPES.includes(p.kind) ||
-        typeof p.cargo !== 'boolean',
+      (p) => !p || !POD_TYPES.includes(p.kind) || typeof p.cargo !== 'boolean',
     )
   )
     return null

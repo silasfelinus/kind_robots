@@ -701,7 +701,11 @@ assert.ok(lost.level <= 2, 'an idle player does not get far')
     selectScreen: true,
     resume: g.save,
   }) as unknown as Inner
-  assert.equal(parked.garage, true, 'resume preserves an unfinished garage visit')
+  assert.equal(
+    parked.garage,
+    true,
+    'resume preserves an unfinished garage visit',
+  )
   const stopped = g.wx
   run(g, 30)
   assert.equal(g.wx, stopped, 'garage pauses the race')

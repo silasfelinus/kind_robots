@@ -67,7 +67,7 @@ for (const crew of TEAMS) {
   assert.equal(wave.filter((card) => card.kind === 'equipment').length, 1)
   assert.equal(wave.filter((card) => rarityOf(card) === 'rare').length, 2)
   assert.equal(
-    CARDS.filter((card) => card.team === crew.id).length,
+    core.filter((card) => card.team === crew.id).length,
     40,
     'Each crew now has exactly 24 of its target 40 cards',
   )

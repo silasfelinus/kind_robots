@@ -957,6 +957,13 @@ export class PlumberRun implements ArcadeGameInstance {
   private wildwaterSpent = false
   private wildwater: StageDef['wildwater']
   private gearPress: StageDef['gearPress']
+  /** The rusted valve only a kicked rivet roller turns (null if none). */
+  rustValve: {
+    x: number
+    y: number
+    open: boolean
+    ledges: { row: number; from: number; to: number }[]
+  } | null = null
   private stormPanel: StageDef['stormPanel']
   private hushCellar: StageDef['hushCellar']
   stormPanelOpen = false
@@ -1954,6 +1961,14 @@ export class PlumberRun implements ArcadeGameInstance {
     this.boltsOpened = 0
     this.gear = null
     this.gearPress = def.gearPress
+    this.rustValve = def.rustValve
+      ? {
+          x: def.rustValve.col * TILE + TILE / 2,
+          y: (def.rustValve.row + 1) * TILE,
+          open: false,
+          ledges: def.rustValve.ledges,
+        }
+      : null
     this.stormPanel = def.stormPanel
     this.stormPanelOpen = !this.stormPanel
     this.hushCellar = def.hushCellar
@@ -4776,6 +4791,26 @@ export class PlumberRun implements ArcadeGameInstance {
     playPlumberCue(this.sound, 'gear')
   }
 
+  /**
+   * A kicked rivet roller slamming the rusted valve turns it: the gutter
+   * ledges unfold, and the roller is spent against the valve.
+   */
+  private strikeRustValve(roller: Foe) {
+    const valve = this.rustValve
+    if (!valve || valve.open) return
+    if (Math.abs(roller.x - valve.x) > 18 || Math.abs(roller.y - valve.y) > 12)
+      return
+    valve.open = true
+    for (const ledge of valve.ledges)
+      for (let col = ledge.from; col <= ledge.to; col++)
+        if (!this.solidAt(col, ledge.row))
+          this.setSolid(col, ledge.row, SOLID_LEDGE)
+    roller.fade = 20
+    this.score += 500
+    this.sound.play('extra')
+    playPlumberCue(this.sound, 'portal')
+  }
+
   get gearPressOpen(): boolean {
     const press = this.gearPress
     return !press || this.tick % press.period >= press.period - press.open
@@ -5478,6 +5513,8 @@ export class PlumberRun implements ArcadeGameInstance {
         foe.state = 'gone'
         continue
       }
+      if (foe.state === 'kicked' && foe.kind === 'rivet-roller')
+        this.strikeRustValve(foe)
       if (foe.state === 'kicked')
         for (const other of this.foes)
           if (
@@ -9088,6 +9125,38 @@ export class PlumberRun implements ArcadeGameInstance {
         g.font = 'bold 9px system-ui'
         g.textAlign = 'center'
         g.fillText(valve.open ? 'ON' : 'AIR', 0, -30)
+      }
+      g.restore()
+    }
+    if (this.rustValve) {
+      // The rusted valve: the same switch art, dulled until a roller turns it.
+      const valve = this.rustValve
+      g.save()
+      g.translate(valve.x, valve.y)
+      if (
+        !drawSprite(
+          g,
+          '/images/arcade/save-the-plumber/props/valve-switch.webp',
+          0,
+          0,
+          24,
+        )
+      ) {
+        g.fillStyle = valve.open ? '#2f9a7f' : '#8a4b2a'
+        g.fillRect(-3, -14, 6, 14)
+        g.rotate(valve.open ? 0.8 : 0)
+        g.strokeStyle = valve.open ? '#8ad66b' : '#b5653a'
+        g.lineWidth = 3
+        g.beginPath()
+        g.arc(0, -16, 7, 0, Math.PI * 2)
+        g.stroke()
+      }
+      if (!valve.open) {
+        g.fillStyle = 'rgba(150, 78, 38, 0.5)'
+        g.beginPath()
+        g.arc(0, -14, 10, 0, Math.PI * 2)
+        g.fill()
+        this.text(g, 'RUSTED', 0, -30, 9, '#e8a46f')
       }
       g.restore()
     }

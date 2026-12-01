@@ -345,6 +345,7 @@ type Platform = {
   baseX: number
   baseY: number
   sign: number
+  phase?: number
   dx: number
   dy: number
 }
@@ -2288,6 +2289,7 @@ export class PlumberRun implements ArcadeGameInstance {
             baseX: x,
             baseY: y,
             sign: spawn.kind === 'lift' ? (lift++ % 2 ? -1 : 1) : 1,
+            phase: def.pistonPhases?.[spawn.col],
             dx: 0,
             dy: 0,
           })
@@ -6775,7 +6777,9 @@ export class PlumberRun implements ArcadeGameInstance {
     if (p.kind === 'piston')
       return {
         x: p.baseX,
-        y: p.baseY + 64 * (0.5 - 0.5 * Math.cos((t * Math.PI * 2) / 220)),
+        y:
+          p.baseY +
+          64 * (0.5 - 0.5 * Math.cos(((t + (p.phase ?? 0)) * Math.PI * 2) / 220)),
       }
     const phase =
       (this.liftReverseAt === null ? t : 2 * this.liftReverseAt - t) +

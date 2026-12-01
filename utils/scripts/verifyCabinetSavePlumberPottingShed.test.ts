@@ -7,7 +7,7 @@ import {
   SOLID_LADDER,
   TILE,
 } from '../arcade/games/savePlumberLevels'
-import { PlumberRun } from '../arcade/games/savePlumberPreview'
+import { HERO_TALL, PlumberRun } from '../arcade/games/savePlumberPreview'
 import { emptyInput, type ArcadeButton } from '../arcade/types'
 
 const def = CAMPAIGN.find((stage) => stage.code === '1-2')!
@@ -133,3 +133,79 @@ assert.equal(run.deaths, 0)
 assert.equal(run.lives, 3)
 
 console.log('Save the Plumber Copper Greenhouses shed and chimney: OK')
+
+// The final greenhouse Test replaces the old static stepping stones with
+// three independently timed pistons over a steam-lined recovery trench.
+{
+  const crossing = new PlumberRun(
+    { rng: () => 0.5, sound: { play() {} }, demo: false, hiScore: 0 },
+    { customLevel: def },
+  )
+  crossing.update(emptyInput())
+  const decks = crossing.platforms.filter(
+    (p) => p.kind === 'piston' && p.baseX >= 300 * TILE,
+  )
+  assert.equal(decks.length, 3)
+  assert.equal(new Set(decks.map((p) => p.phase)).size, 3)
+  assert.equal(
+    crossing.vents.filter((v) => v.x >= 300 * TILE).length,
+    4,
+  )
+  for (const deck of decks) {
+    const heights = Array.from(
+      { length: 220 },
+      (_, tick) => crossing.platformAt(deck, tick).y,
+    )
+    assert.equal(Math.min(...heights), deck.baseY)
+    assert.equal(Math.max(...heights), deck.baseY + 64)
+  }
+  // Start just before the authored Test; no fixture modifies the terrain,
+  // motion, collision or steam. All crossing movement is actual input.
+  crossing.hero.x = 298.5 * TILE
+  crossing.hero.y = 14 * TILE - HERO_TALL
+  crossing.hero.vx = crossing.hero.vy = 0
+  crossing.ground = true
+  function step(held: ArcadeButton[] = [], pressed: ArcadeButton[] = []) {
+    const input = emptyInput()
+    for (const key of held) input.held[key] = true
+    for (const key of pressed) input.pressed[key] = true
+    crossing.update(input)
+    assert.equal(crossing.mode, 'play')
+  }
+  const hearts = crossing.hearts
+  for (const deck of decks) {
+    // Wait until the next deck will be near its crest at landing. The
+    // current deck moves during the wait, so read both live heights.
+    for (let i = 0; i < 220; i++) {
+      const future = crossing.platformAt(deck, crossing.tick + 35).y
+      if (future >= crossing.hero.y + HERO_TALL - 45) break
+      step()
+    }
+    const x = deck.baseX + deck.w / 2
+    for (let i = 0; i < 100; i++) {
+      const error = x - crossing.hero.x - crossing.hero.vx * 5
+      const held: ArcadeButton[] = ['a']
+      if (error > 3) held.push('right')
+      if (error < -3) held.push('left')
+      step(held, i === 0 ? ['a'] : [])
+      if (crossing.riding === deck && crossing.ground) break
+    }
+    assert.equal(crossing.riding, deck, 'boards each moving piston')
+    for (let i = 0; i < 8; i++) step()
+    assert.equal(crossing.riding, deck)
+  }
+  // Wait for the final piston to lift her within reach of the far bank.
+  for (
+    let i = 0;
+    i < 220 && crossing.hero.y + HERO_TALL > 14 * TILE + 24;
+    i++
+  )
+    step()
+  for (let i = 0; i < 120; i++) {
+    step(['right', 'a'], i === 0 ? ['a'] : [])
+    if (crossing.ground && crossing.hero.x > 318 * TILE) break
+  }
+  assert.ok(crossing.ground && crossing.hero.x > 318 * TILE)
+  assert.equal(crossing.hearts, hearts, 'clears without steam damage')
+  assert.equal(crossing.deaths, 0)
+}

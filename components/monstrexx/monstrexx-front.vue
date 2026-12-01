@@ -380,7 +380,8 @@
             v-if="menuArt(panel)"
             :src="menuArt(panel)!"
             alt=""
-            class="mx-choice-art"
+            class="mx-sheet-art"
+            data-testid="monstrexx-sheet-art"
           />
           <Icon
             v-else
@@ -1388,6 +1389,12 @@ function stepSetting(key: KitSettingKey, direction: number): void {
   border-bottom: 2px solid #954b78;
   padding: 1rem;
   background: linear-gradient(90deg, #6c335a, #25203c);
+}
+.mx-sheet-art {
+  width: 2.75rem;
+  height: 2.75rem;
+  flex-shrink: 0;
+  object-fit: contain;
 }
 .mx-sheet-header h2 {
   font:

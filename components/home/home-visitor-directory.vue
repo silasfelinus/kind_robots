@@ -9,26 +9,27 @@
         <div class="kr-pane-scroll min-h-0 pr-1 pb-16">
           <button
             type="button"
-            class="visitor-mission-trigger group mx-auto mb-3 flex w-full items-center overflow-hidden rounded-xl border border-primary/40 bg-base-200 text-left shadow-sm transition hover:border-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+            class="visitor-mission-trigger group mx-auto mb-3 flex w-full cursor-pointer items-center justify-center rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
             aria-haspopup="dialog"
             aria-label="A note from the developer, supporting Against Malaria Foundation"
+            title="Open the developer's note"
             data-testid="visitor-mission-trigger"
             @click="missionDialog?.showModal()"
           >
             <img
               v-if="!missionArtUnavailable"
-              src="/images/home/developer-note-invitation.webp"
+              src="/images/home/developer-envelope.png"
               alt=""
-              class="visitor-mission-invitation shrink-0 object-cover"
+              width="1536"
+              height="1024"
+              class="visitor-mission-invitation object-contain"
               @error="missionArtUnavailable = true"
             />
-            <span class="min-w-0 px-3 py-2">
-              <span class="block font-serif text-lg font-black leading-tight">
-                A note from the developer
-              </span>
-              <span class="text-xs text-base-content/75">
-                Why Kind Robots exists · Read the letter
-              </span>
+            <span
+              v-else
+              class="rounded-xl border border-primary/40 bg-base-200 px-4 py-3 text-center font-serif font-bold text-primary"
+            >
+              A note from the developer
             </span>
           </button>
           <Teleport to="body">
@@ -684,13 +685,30 @@ function featureStyle(feature: FeaturedExperience) {
 }
 
 .visitor-mission-trigger {
-  max-width: 32rem;
-  min-height: 4.5rem;
+  max-width: 13rem;
+  min-height: 2.75rem;
 }
 
 .visitor-mission-invitation {
-  width: clamp(6rem, 36%, 11rem);
-  aspect-ratio: 16 / 9;
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0.35rem;
+  filter: drop-shadow(0 0.25rem 0.35rem rgb(0 0 0 / 25%));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .visitor-mission-invitation {
+    transition:
+      transform 180ms ease,
+      filter 180ms ease;
+  }
+
+  .visitor-mission-trigger:hover .visitor-mission-invitation,
+  .visitor-mission-trigger:focus-visible .visitor-mission-invitation {
+    transform: translateY(-2px) rotate(-2deg);
+    filter: drop-shadow(0 0.4rem 0.55rem rgb(0 0 0 / 30%));
+  }
 }
 
 .visitor-mission-dialog {

@@ -16,6 +16,11 @@ on:
       - 'utils/scripts/verifySavePlumberAudio.test.ts'
       - 'utils/scripts/verifyCabinetBurrowBuddySoil.test.ts'
       - 'utils/scripts/verifyBurrowBuddySpring.test.ts'
+      - 'utils/scripts/verifyCabinetRepairRampage.test.ts'
+      - 'utils/scripts/verifyCabinetRepairRampageWindows.test.ts'
+      - 'utils/scripts/verifyCabinetRepairRampagePilot.test.ts'
+      - 'utils/scripts/verifyCabinetRepairRampageRegions.test.ts'
+      - 'utils/scripts/verifyRepairRampageHarbour.test.ts'
       - 'utils/scripts/verifySavePlumberFrontPage.test.ts'
       - 'utils/scripts/verifySavePlumberBossTaunts.test.ts'
       - 'utils/scripts/verifySavePlumberReading.test.ts'
@@ -152,6 +157,23 @@ jobs:
         run: node utils/scripts/verifyBurrowBuddyCabinet.browser.test.mjs
         env:
           BURROW_BUDDY_SHOTS: cabinet-contract-shots/burrow-buddy
+      - name: Repair Rampage — actual town, windows, pilot and region regressions
+        if: always()
+        run: |
+          npx tsx utils/scripts/verifyCabinetRepairRampage.test.ts
+          npx tsx utils/scripts/verifyCabinetRepairRampageWindows.test.ts
+          npx tsx utils/scripts/verifyCabinetRepairRampagePilot.test.ts
+          npx tsx utils/scripts/verifyCabinetRepairRampageRegions.test.ts
+      - name: Repair Rampage — continuous Harbourside input replay
+        if: always()
+        run: npx tsx utils/scripts/verifyRepairRampageHarbour.test.ts
+        env:
+          REPAIR_HARBOUR_REPLAY: cabinet-contract-shots/repair-rampage/harbourside-replay.json
+      - name: Repair Rampage — ten towns and region bosses at 390/768/1440
+        if: always()
+        run: node utils/scripts/verifyRepairRampageCabinet.browser.test.mjs
+        env:
+          REPAIR_RAMPAGE_SHOTS: cabinet-contract-shots/repair-rampage
       - name: Preserve cabinet states
         if: always()
         uses: actions/upload-artifact@v4

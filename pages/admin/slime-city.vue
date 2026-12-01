@@ -324,8 +324,8 @@
                 <legend>RESET PROGRESS</legend>
                 <template v-if="lab.canResetJourney">
                   <label for="slime-reset-confirm">
-                    Erase this device's guest progress: Tower, decks and saves. Type
-                    RESET to confirm.
+                    Erase this device's guest progress: Tower, decks and saves.
+                    Type RESET to confirm.
                   </label>
                   <input
                     id="slime-reset-confirm"
@@ -344,9 +344,12 @@
                   </button>
                 </template>
                 <p v-else>
-                  Signed-in progress is saved to your account and is not reset here.
+                  Signed-in progress is saved to your account and is not reset
+                  here.
                 </p>
-                <p v-if="lab.resetMessage" role="status">{{ lab.resetMessage }}</p>
+                <p v-if="lab.resetMessage" role="status">
+                  {{ lab.resetMessage }}
+                </p>
               </fieldset>
             </div>
           </div>

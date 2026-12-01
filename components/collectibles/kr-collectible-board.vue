@@ -2,9 +2,12 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useCollectibleStore, type OpenedCard } from '~/stores/collectibleStore'
 import { useUserStore } from '~/stores/userStore'
-import type { CollectibleRarity } from '~/utils/collectibles/types'
+import type {
+  CollectibleBoardIcons,
+  CollectibleRarity,
+} from '~/utils/collectibles/types'
 
-const props = defineProps<{ set: string }>()
+const props = defineProps<{ set: string; icons?: CollectibleBoardIcons }>()
 const emit = defineEmits<{
   claimed: [streak: number]
   opened: [cards: OpenedCard[]]
@@ -123,16 +126,46 @@ watch(
     >
       <template v-if="player && economy">
         <span class="badge badge-lg gap-1 font-bold">
-          {{ economy.currencyGlyph }} {{ player.balance }}
+          <img
+            v-if="icons?.currency"
+            :src="icons.currency.src"
+            :alt="icons.currency.alt"
+            class="kr-board-icon"
+            width="20"
+            height="20"
+          />
+          <template v-else>{{ economy.currencyGlyph }}</template>
+          {{ player.balance }}
           <span class="font-normal opacity-70">{{ economy.currencyName }}</span>
         </span>
-        <span v-if="player.packTickets" class="badge badge-warning badge-lg">
-          🎟 {{ player.packTickets }} free pack{{
+        <span
+          v-if="player.packTickets"
+          class="badge badge-warning badge-lg gap-1"
+        >
+          <img
+            v-if="icons?.packPass"
+            :src="icons.packPass.src"
+            :alt="icons.packPass.alt"
+            class="kr-board-icon"
+            width="20"
+            height="20"
+          />
+          <template v-else>🎟</template>
+          {{ player.packTickets }} free pack{{
             player.packTickets > 1 ? 's' : ''
           }}
         </span>
-        <span class="badge badge-ghost badge-lg">
-          🔥 {{ player.streak }}-day streak
+        <span class="badge badge-ghost badge-lg gap-1">
+          <img
+            v-if="icons?.streak"
+            :src="icons.streak.src"
+            :alt="icons.streak.alt"
+            class="kr-board-icon"
+            width="20"
+            height="20"
+          />
+          <template v-else>🔥</template>
+          {{ player.streak }}-day streak
         </span>
         <span class="badge badge-ghost badge-lg">
           {{ ownedCount }} / {{ catalog?.cards.length }} cards
@@ -218,7 +251,15 @@ watch(
         <div
           class="tarot-pack-stage grid place-items-center gap-2 rounded-2xl p-4 text-center"
         >
-          <div class="kr-pack" aria-hidden="true">
+          <img
+            v-if="icons?.pack"
+            :src="icons.pack.src"
+            :alt="icons.pack.alt"
+            class="kr-pack-art"
+            width="120"
+            height="120"
+          />
+          <div v-else class="kr-pack" aria-hidden="true">
             <span>✦</span>
           </div>
           <p class="text-sm font-black">
@@ -298,6 +339,7 @@ watch(
             :subtitle="card.subtitle"
             :rarity="card.rarity"
             :image-url="artFor(card.key)"
+            :mark-src="icons?.mark?.src ?? null"
             :locked="!player?.owned[card.key]"
             :count="player?.owned[card.key] ?? 0"
           />
@@ -323,6 +365,7 @@ watch(
               :title="back.title"
               rarity="back"
               :image-url="artFor(back.key)"
+              :mark-src="icons?.mark?.src ?? null"
               :locked="!player?.backs.includes(back.key)"
             />
             <span
@@ -386,6 +429,7 @@ watch(
               :title="titleFor(card.key)"
               :rarity="card.rarity"
               :image-url="artFor(card.key)"
+              :mark-src="icons?.mark?.src ?? null"
             />
             <kr-collectible-card v-else title="" rarity="back" locked />
             <span
@@ -467,6 +511,23 @@ watch(
   animation: kr-pack-bob 3s ease-in-out infinite;
 }
 
+.kr-board-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 9999px;
+  object-fit: cover;
+}
+
+.kr-pack-art {
+  width: 120px;
+  height: 120px;
+  border-radius: 9999px;
+  object-fit: cover;
+  box-shadow: 0 10px 30px
+    color-mix(in oklch, var(--color-secondary) 40%, transparent);
+  animation: kr-pack-bob 3s ease-in-out infinite;
+}
+
 .kr-pack-slot.is-revealed {
   animation: kr-pack-pop 0.35s ease-out;
 }
@@ -485,6 +546,7 @@ watch(
 
 @media (prefers-reduced-motion: reduce) {
   .kr-pack,
+  .kr-pack-art,
   .kr-pack-slot.is-revealed {
     animation: none;
   }

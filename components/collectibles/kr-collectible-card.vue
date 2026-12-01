@@ -10,8 +10,17 @@ const props = withDefaults(
     imageUrl?: string | null
     locked?: boolean
     count?: number
+    /** Generated mark shown on an unlocked card that has no art yet (replaces the ✦ glyph). */
+    markSrc?: string | null
   }>(),
-  { subtitle: '', rarity: 'common', imageUrl: null, locked: false, count: 0 },
+  {
+    subtitle: '',
+    rarity: 'common',
+    imageUrl: null,
+    locked: false,
+    count: 0,
+    markSrc: null,
+  },
 )
 
 const RARITY_LABEL: Record<string, string> = {
@@ -47,7 +56,15 @@ const label = computed(() => RARITY_LABEL[props.rarity] ?? '')
         v-else
         class="kr-collectible-fallback absolute inset-0 grid place-items-center p-2 text-center"
       >
-        <span class="text-3xl" aria-hidden="true">{{
+        <img
+          v-if="!locked && markSrc"
+          :src="markSrc"
+          alt=""
+          class="h-12 w-12 rounded-full object-cover"
+          width="48"
+          height="48"
+        />
+        <span v-else class="text-3xl" aria-hidden="true">{{
           locked ? '?' : '✦'
         }}</span>
       </div>

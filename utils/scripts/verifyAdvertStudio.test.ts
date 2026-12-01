@@ -425,10 +425,15 @@ assert.match(
   /overrides.value\[path\] = response.data.hasRecord/,
 )
 assert.match(tutorialNotesStore, /overrides.value\[path\] = true/)
-assert.equal(normalizeTutorialPath('/developer-postcard'), '/developer-postcard')
+assert.equal(
+  normalizeTutorialPath('/developer-postcard'),
+  '/developer-postcard',
+)
 assert.notEqual(tutorialPageKey('/developer-postcard'), tutorialPageKey('/'))
 assert.equal(
-  tutorialNotesStore.match(/publishedDates.value\[path\] = response.data.publishedAt/g)?.length,
+  tutorialNotesStore.match(
+    /publishedDates.value\[path\] = response.data.publishedAt/g,
+  )?.length,
   2,
   'public load and save both preserve the server publication timestamp',
 )

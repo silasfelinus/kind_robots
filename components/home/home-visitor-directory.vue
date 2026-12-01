@@ -280,7 +280,9 @@
                 type="button"
                 class="kr-btn-ghost-xs mt-2"
                 data-testid="developer-postcard-edit"
-                :disabled="tutorialNotesStore.loading || tutorialNotesStore.saving"
+                :disabled="
+                  tutorialNotesStore.loading || tutorialNotesStore.saving
+                "
                 @click="togglePostcardEditor"
               >
                 {{ editingPostcard ? 'Close editor' : 'Write / edit' }}
@@ -289,7 +291,10 @@
                 v-if="canEditPostcard && editingPostcard"
                 class="mt-3 space-y-2"
               >
-                <label for="developer-postcard-draft" class="block text-sm font-bold">
+                <label
+                  for="developer-postcard-draft"
+                  class="block text-sm font-bold"
+                >
                   Your homepage note
                 </label>
                 <textarea
@@ -300,8 +305,8 @@
                   class="textarea textarea-bordered w-full"
                 />
                 <p class="text-xs text-base-content/65">
-                  {{ postcardDraft.length }}/5000 characters. Drafts are private.
-                  Publishing updates the note and its signature date.
+                  {{ postcardDraft.length }}/5000 characters. Drafts are
+                  private. Publishing updates the note and its signature date.
                 </p>
                 <div class="flex flex-wrap gap-2">
                   <button
@@ -316,7 +321,9 @@
                   <button
                     type="button"
                     class="btn btn-sm btn-primary"
-                    :disabled="tutorialNotesStore.saving || !postcardDraft.trim()"
+                    :disabled="
+                      tutorialNotesStore.saving || !postcardDraft.trim()
+                    "
                     data-testid="developer-postcard-publish"
                     @click="savePostcard('publish')"
                   >
@@ -325,10 +332,18 @@
                 </div>
               </div>
               <template v-if="canEditPostcard">
-                <p v-if="tutorialNotesStore.error" class="mt-2 text-sm text-error" role="alert">
+                <p
+                  v-if="tutorialNotesStore.error"
+                  class="mt-2 text-sm text-error"
+                  role="alert"
+                >
                   {{ tutorialNotesStore.error }}
                 </p>
-                <p v-if="tutorialNotesStore.notice" class="mt-2 text-sm text-success" role="status">
+                <p
+                  v-if="tutorialNotesStore.notice"
+                  class="mt-2 text-sm text-success"
+                  role="status"
+                >
                   {{ tutorialNotesStore.notice }}
                 </p>
               </template>
@@ -340,7 +355,10 @@
                 >
                   {{ paragraph }}
                 </p>
-                <p class="font-serif font-bold italic" data-testid="developer-postcard-signature">
+                <p
+                  class="font-serif font-bold italic"
+                  data-testid="developer-postcard-signature"
+                >
                   Silas Knight {{ founderNoteDate }}
                 </p>
               </div>
@@ -414,8 +432,7 @@ defineEmits<{ openDashboard: [] }>()
 
 const POSTCARD_NOTE_KEY = '/developer-postcard'
 const DEFAULT_POSTCARD_DATE = '11/30/2026'
-const defaultFounderNote =
-  `Kind Robots was founded on the belief that AI can be used to benefit humanity.  Everything on this site is free and under active development.
+const defaultFounderNote = `Kind Robots was founded on the belief that AI can be used to benefit humanity.  Everything on this site is free and under active development.
 
 Our main purpose is to generate funds for Against Malaria (chosen because they were reported to be the mathematically optimal way to turn donations into human lives). Every $2 buys one mosquito net, which helps a family in need for three months. That cost can be a tiny thing for some of us and a large impact for others. Even without a donation, you can help by playing our games, sharing links, and discussing us on social media.
 

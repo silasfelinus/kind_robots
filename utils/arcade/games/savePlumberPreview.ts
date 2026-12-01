@@ -6779,7 +6779,8 @@ export class PlumberRun implements ArcadeGameInstance {
         x: p.baseX,
         y:
           p.baseY +
-          64 * (0.5 - 0.5 * Math.cos(((t + (p.phase ?? 0)) * Math.PI * 2) / 220)),
+          64 *
+            (0.5 - 0.5 * Math.cos(((t + (p.phase ?? 0)) * Math.PI * 2) / 220)),
       }
     const phase =
       (this.liftReverseAt === null ? t : 2 * this.liftReverseAt - t) +

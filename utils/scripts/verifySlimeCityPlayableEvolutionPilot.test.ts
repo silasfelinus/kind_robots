@@ -94,12 +94,12 @@ const find = (s: ReturnType<typeof createClash>, side: Side, lane: number) =>
   answer.active = 'enemy'
   answer.phase = 'play'
   answer.plays.enemy = 0
-  answer.hands.enemy = ['pinprick']
-  assert.equal(canClashPlay(answer, 'enemy', 'pinprick', 1), true)
-  const counter = playClash(answer, 'enemy', 'pinprick', 1)
+  answer.hands.enemy = ['feedback']
+  assert.equal(canClashPlay(answer, 'enemy', 'feedback', 1), true)
+  const counter = playClash(answer, 'enemy', 'feedback', 1)
   assert.equal(find(counter, 'player', 1), undefined, 'apprentice is fragile')
   assert.ok(find(counter, 'player', 2), 'the original defender did a job')
-  assert.deepEqual(playClash(answer, 'enemy', 'pinprick', 1), counter)
+  assert.deepEqual(playClash(answer, 'enemy', 'feedback', 1), counter)
 }
 {
   const s = first(bridge, 2)

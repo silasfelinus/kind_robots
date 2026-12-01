@@ -27,6 +27,7 @@ import {
   stun,
   summon,
   trash,
+  when,
   type CardEvolution,
 } from './dsl'
 
@@ -63,12 +64,13 @@ export const FIRST_SEVENTY_FIGHTER_EVOLUTIONS: Record<string, CardEvolution> = {
   // A patent-stealing claw smith whose last invention outlives her.
   shredders: {
     levelOneText: 'A claw smith who files patents on her own talons.',
-    2: stage('Patent Pending', [on('death', sharpen(1, 'adjacentAllies'))]),
-    3: stage('Open-Source Claws', [on('death', sharpen(1, 'allies'))]),
+    2: stage('Patent Pending', [on('death', sharpen(2, 'adjacentAllies'))]),
+    3: stage('Open-Source Claws', [on('death', sharpen(2, 'allies'))]),
   },
-  // A belled stray who keeps coming back, and brings a friend.
+  // A belled stray selling nine-life collars: her downline keeps coming back.
   ninthlife: {
-    levelOneText: 'A belled stray on her ninth life, and lending spares.',
+    levelOneText:
+      'A collar rep on her ninth life, selling spares to the block.',
     2: stage('Lucky Bell', [on('death', draw(1))]),
     3: stage('Ninth Life', [on('death', revive(2, 3))]),
   },
@@ -99,17 +101,57 @@ export const FIRST_SEVENTY_FIGHTER_EVOLUTIONS: Record<string, CardEvolution> = {
     ]),
     3: stage('Coronation Riot', [on('enter', grant('leech', 'allies'))]),
   },
-  // A stage-diver who kicks the crowd, then drags a fan onstage.
+  // Titania Razorspur, fairy queen of the pit: sharp, then alluring.
   spurs: {
-    levelOneText: 'A stage-diver who kicks the front row on the way down.',
+    levelOneText: 'The fairy queen of the pit, all thorns and glamour.',
     2: stage('Crowd Kick', [on('death', draw(1))]),
     3: stage('Mosh Pit Crush', [on('enter', charm('weakestFoe', 3))]),
   },
-  // The hype-singer: her collar pulls the front row forward.
+  // Vesper Choke, hype screamer: her scream freezes whoever she hits, then
+  // the whole front row.
   choker: {
-    levelOneText: 'The hype singer whose spiked collar starts the swarm.',
-    2: stage('Hype Collar', [on('death', draw(1))]),
-    3: stage('Front Row Frenzy', [on('enter', power(2, 'adjacentAllies'))]),
+    levelOneText:
+      'The hype screamer: whoever she hits is too stunned to swing.',
+    2: stage('Car Alarm Voice', [on('death', draw(1))]),
+    3: stage('Front Row Freeze', [on('enter', stun('laneFoes'))]),
+  },
+  // Safety-Pin Sniper (Silas, 2026-12-01 PT: "Instead of attacking, it can
+  // do 1 2 or 4 damage to any target"). Never strikes; the tap is the shot.
+  pinprick: {
+    levelOneText: 'A roadie up on the lighting rig with a pocket full of pins.',
+    1: stage(
+      'Pin Flick',
+      [
+        on(
+          'tap',
+          when('foesPresent', damage(1, 'weakestFoe')),
+          when('noFoes', boss(1)),
+        ),
+      ],
+      { pacifist: true },
+    ),
+    2: stage(
+      'Cue Light Sniper',
+      [
+        on(
+          'tap',
+          when('foesPresent', damage(2, 'weakestFoe')),
+          when('noFoes', boss(2)),
+        ),
+      ],
+      { pacifist: true },
+    ),
+    3: stage(
+      'Follow-Spot Assassin',
+      [
+        on(
+          'tap',
+          when('foesPresent', damage(4, 'weakestFoe')),
+          when('noFoes', boss(4)),
+        ),
+      ],
+      { pacifist: true },
+    ),
   },
   // ---------------------------------------------------------- ironjaw
   // A chrome-scaled scrapper who plates the line, then the whole crew.
@@ -154,12 +196,12 @@ export const FIRST_SEVENTY_FIGHTER_EVOLUTIONS: Record<string, CardEvolution> = {
     3: stage('Firebrand Finale', [on('death', damage(2, 'laneFoes'))]),
   },
   // The jackhammer percussionist: his overture cracks the front row.
+  // Silas, 2026-12-01 PT: keep the Volatile feed at every level, drop the
+  // knockout, and make level three "more explosive. Five to all enemies."
   kaboom: {
     levelOneText: 'The jackhammer percussionist of the midnight troupe.',
-    2: stage('Jackhammer Solo', [on('kill', damage(1, 'adjacentFoes'))]),
-    3: stage('Wrecking Overture', [
-      on('enter', damage(2, 'across', true), grant('volatile', 'self')),
-    ]),
+    2: stage('Jackhammer Solo', []),
+    3: stage('Kaboom Finale', [on('enter', damage(5, 'allFoes'))]),
   },
   // The big top's detonator: a countdown the troupe can trigger early.
   bomber: {

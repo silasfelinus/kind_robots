@@ -23,9 +23,9 @@ export const CLASH_TWISTS: Record<string, [string, string, string]> = {
   ],
   juggernaut: ['', '', 'Arrive: adjacent allies gain +1 armor.'],
   rat: [
-    'Every knockout adds +1 attack to later copies, up to +3.',
-    'Each prior Riot Rat death adds +1 attack (max +3). Explodes on defeat.',
-    'Each prior Riot Rat death adds +1 attack (max +3); death blasts adjacent foes for 2.',
+    'Every rat that falls, either side, gives Glitter Rats +1 attack, now and later.',
+    'Every rat that falls, either side, gives Glitter Rats +1 attack, now and later.',
+    'Every rat that falls gives Glitter Rats +1 attack; her death blasts adjacent foes for 2.',
   ],
   firebrand: [
     '',
@@ -74,19 +74,19 @@ export const CLASH_TWISTS: Record<string, [string, string, string]> = {
     'Arriving facing no foe: +1 attack and a fragile decoy beside it.',
   ],
   pounce: [
-    "Boost a fighter's power this round and refresh its AMBUSH strike.",
-    'Boost the target and refresh AMBUSH; one adjacent ally gains +1 power this round and refreshes AMBUSH.',
-    'Boost the target and refresh AMBUSH; both adjacent allies gain +2 power this round and refresh AMBUSH.',
+    'Your fighter gets the power this round and can strike even if it just arrived.',
+    'Same for the target and one adjacent ally, who gets +2 power this round.',
+    'Same for the target and both adjacent allies, who get +3 power this round.',
   ],
   reknit: [
     'Heal one friendly fighter.',
-    'Heal the chosen fighter and restore 2 life to its wounded neighbors.',
-    'Heal the target and adjacent wounded allies for 2; revive your last fallen ally as a fragile echo in a free lane.',
+    'Heal the target and its most hurt neighbor by the full amount.',
+    'Heal the target and both hurt neighbors fully; revive your last fallen ally as a fragile echo.',
   ],
   laser: [
-    'Stun a rival fighter in the chosen alley.',
-    'Stun the target and one neighboring rival; damage the target for 1.',
-    'Stun the target and both neighboring rivals; damage the target for 2.',
+    'Stun a rival fighter and deal 1 to it.',
+    'Stun the target and one neighboring rival; deal 2 to the target.',
+    'Stun the target and both neighboring rivals; deal 4 to the target.',
   ],
   pogo: [
     '',
@@ -99,9 +99,9 @@ export const CLASH_TWISTS: Record<string, [string, string, string]> = {
     'Its damaging hits heal every ally 1.',
   ],
   mosh: [
-    'Damage a rival and the fighters next to it.',
-    'Blast target and neighbors; foes two alleys away take 1.',
-    'Blast target and nearby foes; distant rivals and every ally take 1.',
+    'Deal 3 to a rival and to its hardest-hitting neighbor.',
+    'Deal 5 to a rival and to its hardest-hitting neighbor.',
+    'Deal 8 to a rival and to both its neighbors.',
   ],
   scrapper: [
     '',
@@ -124,9 +124,9 @@ export const CLASH_TWISTS: Record<string, [string, string, string]> = {
     'On defeat, deal 2 to all rivals and 1 to adjacent allies.',
   ],
   kaboom: [
-    '',
-    'Gains +1 attack when a friendly Volatile fighter dies.',
-    'Gains +2 attack on allied Volatile death and strikes the rival boss for 1.',
+    'Gains +1 attack for good when a friendly Volatile fighter dies.',
+    'Gains +1 attack for good when a friendly Volatile fighter dies.',
+    'Gains +2 attack for good when a friendly Volatile fighter dies.',
   ],
   confetti: [
     'Blast a rival and its neighboring enemies.',
@@ -195,29 +195,28 @@ export const CLASH_TWISTS: Record<string, [string, string, string]> = {
     'Spring: damage and stun the intruder; stun both neighboring foes, 1 damage each.',
   ],
   ninthlife: [
-    'Arrive beside an ally: it gains REGEN.',
-    'Arrive: one neighboring ally gains REGEN and survives its next lethal hit at 1 life.',
-    'Arrive: both neighboring allies gain REGEN and survive their next lethal hit at 1 life.',
+    'Arrive: both neighbors gain REGEN 2.',
+    'Arrive: both neighbors gain REGEN 3 and survive their next lethal hit at 1 life.',
+    'Arrive: every ally gains REGEN 3 and survives its next lethal hit at 1 life.',
   ],
   bloodwire: [
     'Hidden razor floss punishes one intruder.',
     'Spring: damage intruder and one neighboring rival for 1.',
     'Spring: damage intruder and both neighboring rivals for 2.',
   ],
-  pinprick: [
-    'Damage one rival fighter.',
-    'Double the hit if its victim was already wounded.',
-    'Double the hit; a wounded victim splashes 2 to adjacent foes.',
-  ],
+  // Safety-Pin Sniper (was the Safety-Pin Stab spell; Silas's card review,
+  // 2026-12-01 PT): a first-seventy fighter whose rules are its authored
+  // stages in evolutions/firstSeventy.ts.
+  pinprick: ['', '', ''],
   feedback: [
-    'Damage one rival fighter.',
-    'Blast the target; with a friendly neighbor, hit adjacent foes for 1.',
-    'Blast the target; with 4 friendly fighters, hit all other rivals for 2.',
+    'Hit a rival; its neighbors take 1.',
+    'Hit a rival; its neighbors take 2.',
+    'Hit a rival for 25; every other rival fighter takes 3.',
   ],
   overclock: [
     'Give the target fighter a temporary power boost.',
-    'Grant extra temporary power to the target fighter; it takes 1 recoil damage.',
-    'Grant the target fighter +4 temporary power; it takes 3 recoil and nearby foes take 2.',
+    'Boost the target fighter this round; it takes 1 recoil damage.',
+    'Boost the target fighter this round; it takes 3 recoil and nearby foes take 2.',
   ],
   shocktrap: [
     'Hidden plate damages and stuns its visitor (no attack or counterattack).',
@@ -227,7 +226,7 @@ export const CLASH_TWISTS: Record<string, [string, string, string]> = {
   ducttape: [
     'Repair one friendly fighter.',
     'Repair and permanently add 1 armor.',
-    'Repair, add armor and rebuild a fallen ally as a weak armored scrap echo.',
+    'Repair, add 2 armor and rebuild a fallen ally as a weak armored scrap echo.',
   ],
   firestorm: [
     'Roll seeded damage against one rival fighter.',
@@ -291,9 +290,9 @@ export const CLASH_TWISTS: Record<string, [string, string, string]> = {
   ],
   // Final eleven from the first seventy-card evolution manifesto.
   shredders: [
-    'Arrive beside an ally: give it +1 power this round.',
+    'Arrive: both neighboring allies strike +2 this round.',
     'Arrive beside an ally: permanently sharpen that neighbor by +1 attack.',
-    'Arrive: both neighboring allies gain +1 lasting attack and PIERCE.',
+    'Arrive: both neighboring allies gain +3 lasting attack and PIERCE.',
   ],
   spurs: [
     'Arrive beside an ally: it strikes +1 this round.',
@@ -303,7 +302,7 @@ export const CLASH_TWISTS: Record<string, [string, string, string]> = {
   choker: [
     'Arrive beside an ally: it gains SWARM.',
     'Arrive: both neighboring allies gain SWARM.',
-    'Arrive: neighbors gain SWARM; while she stands, adjacent SWARM allies strike +1.',
+    'Neighbors gain SWARM; adjacent SWARM allies strike +1 while she stands.',
   ],
   wreckingfist: [
     'Permanently sharpen a friendly fighter.',
@@ -313,7 +312,7 @@ export const CLASH_TWISTS: Record<string, [string, string, string]> = {
   slap: [
     'Damage one selected rival fighter.',
     'Damage and stun one selected rival fighter.',
-    'Damage and stun a rival and each adjacent rival for 2.',
+    'Damage and stun a rival; each adjacent rival takes 4 and is stunned.',
   ],
   badluck: [
     'Arm an unpredictable grenade in one alley.',

@@ -115,7 +115,9 @@ for (const crew of TEAMS) {
       return old.kind === card.kind && !old.signature
     })
     assert.ok(slot, card.id + ' has a legal deck slot')
-    deck[deck.indexOf(slot!)] = card.id
+    // A wave card already in the legacy starter (Feedback Burst, since the
+    // 2026-12-01 card review) is tested in place.
+    if (!deck.includes(card.id)) deck[deck.indexOf(slot!)] = card.id
     assert.deepEqual(loadoutProblems(crew.id, deck), [], card.id + ' legal')
     const base = createMatch('blackout', crew.id, foe.id, 900, {}, deck)
     assert.deepEqual(
@@ -206,7 +208,7 @@ for (const crew of TEAMS) {
         (id) => cardById(id).kind === card.kind && !cardById(id).signature,
       )
       assert.ok(slot, crew.id + ' archetype ' + index)
-      deck[deck.indexOf(slot!)] = card.id
+      if (!deck.includes(card.id)) deck[deck.indexOf(slot!)] = card.id
     }
     assert.deepEqual(
       loadoutProblems(crew.id, deck),

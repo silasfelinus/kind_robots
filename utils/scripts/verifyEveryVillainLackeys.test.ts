@@ -1092,6 +1092,36 @@ function techFixture(signature: (typeof TECH_SIGNATURES)[number]) {
   assert.equal(live.hp, before - 1)
 }
 
+// Verify the AI actually chooses its own legal telegraph, rather than
+// only testing effects with a manually injected warning.
+for (const signature of TECH_SIGNATURES) {
+  const { battle, captain } = techFixture(signature)
+  captain.techCrewTarget = null
+  captain.ap = 2
+  assert.equal(techCrewPlan(battle, captain), true, signature)
+  assert.ok(captain.techCrewTarget, signature)
+  assert.ok(techCrewWarningAt(battle, captain.techCrewTarget), signature)
+  assert.equal(captain.ap, 0, signature)
+}
+{
+  const { battle, captain, hero } = techFixture('tech-fire')
+  const prop = battle.rules!.props[0]!
+  Object.assign(hero, { x: prop.x, y: prop.y })
+  hero.statuses.push('guarded')
+  captain.techCrewTarget = { x: prop.x, y: prop.y }
+  const live = battle.field!.props.find((entry) => entry.id === prop.id)!
+  const before = live.hp
+  techCrewPlan(battle, captain)
+  assert.equal(live.hp, before)
+}
+{
+  const { battle, captain, hero } = techFixture('tech-social')
+  captain.techCrewTarget = { x: hero.x, y: hero.y }
+  hero.overwatch = true
+  techCrewPlan(battle, captain)
+  assert.equal(hero.overwatch, true)
+}
+
 console.log(
   'Every Villain lackeys: teleporting Wombat Ronin exits and jams, wind-up Licensed Legends swarm and seals, one-hit SPECIES crews, Accident captain loyalty/defection beats, saves and studio line-ups verified.',
 )

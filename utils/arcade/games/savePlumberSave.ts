@@ -78,6 +78,8 @@ export type PlumberSlot = {
   toolRoll?: PlumberPower[]
   /** World 1 courses cleared when she last picked a Tinker's Cottage pipe. */
   cottage?: number
+  /** The stock on which Madame Pressure re-pressurized a missed pick. */
+  cottageRetry?: number
   gurgle?: true
 }
 
@@ -465,6 +467,9 @@ export function readPlumberSlot(
     ...(chapelCaches.length ? { chapelCaches } : {}),
     ...(toolRoll.length ? { toolRoll } : {}),
     ...(count(r.cottage, 99) && r.cottage > 0 ? { cottage: r.cottage } : {}),
+    ...(count(r.cottageRetry, 99) && r.cottageRetry > 0
+      ? { cottageRetry: r.cottageRetry }
+      : {}),
     ...(r.gurgle === true ? { gurgle: true as const } : {}),
   }
 }

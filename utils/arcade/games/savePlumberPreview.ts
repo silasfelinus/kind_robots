@@ -9386,7 +9386,7 @@ export class PlumberRun implements ArcadeGameInstance {
     g.fillRect(x - 7, y - 21 + ripple, 14, 2)
     if (this.tick % 60 < 12) {
       g.fillStyle = 'rgba(139, 223, 255, 0.8)'
-      g.fillRect(x - 1, y - 26 - (this.tick % 60 >> 2), 2, 2)
+      g.fillRect(x - 1, y - 26 - ((this.tick % 60) >> 2), 2, 2)
     }
   }
 

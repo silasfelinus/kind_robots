@@ -67,8 +67,8 @@ export function clashSpectacle(
         ? `${newlySummoned} fighters take the field`
         : isReplacement && card.id === 'broker' && level > 1
           ? 'A sacrifice pays for a stronger body'
-          : clashTwistText(card.id, level) ||
-            clashEvolutionStage(card.id, level)?.title ||
+          : clashEvolutionStage(card.id, level)?.title ||
+            clashTwistText(card.id, level) ||
             clashCardText(card, level) ||
             'A new challenger enters the arena'
     const effect: ClashSpectacleEffect =

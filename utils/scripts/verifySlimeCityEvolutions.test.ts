@@ -41,6 +41,9 @@ import {
 } from '../slimeCity/clash'
 import { slimeCardArtId, slimeArtId } from '../slimeCity/artManifest'
 
+/** A card crafted wholly in evolutions/*.ts, not one of the first seventy's
+ * twist fighters with a layered stage (slime-city/t-081). */
+const crafted = (id: string) => !!CLASH_EVOLUTIONS[id] && !CLASH_TWISTS[id]
 const PILOT = [
   'splice-runner',
   's1-roof-phantom',
@@ -92,7 +95,12 @@ for (const title of [
 // Every crafted card, every faction: real stages that fit the card face.
 for (const id of Object.keys(CLASH_EVOLUTIONS)) {
   const card = cardById(id)
-  assert.ok(!CLASH_TWISTS[id], id + ' is not a hand-built twist too')
+  // slime-city/t-081: the first seventy's fighters layer an authored stage
+  // on top of their hand-built twist; spells, traps and gear never do.
+  assert.ok(
+    !CLASH_TWISTS[id] || card.kind === 'creature',
+    id + ' is not a hand-built twist too',
+  )
   // A trap springs on the rival's turn, and "power now" ends with the round,
   // so a sprung trap may only grant lasting power.
   for (const st of [
@@ -180,7 +188,7 @@ assert.match(
     assert.ok(CLASH_TWISTS[id] || CLASH_EVOLUTIONS[id], id + ' evolves')
   }
   assert.equal(deck.filter((id) => CLASH_TWISTS[id]).length, 8)
-  assert.equal(deck.filter((id) => CLASH_EVOLUTIONS[id]).length, 12)
+  assert.equal(deck.filter((id) => crafted(id)).length, 12)
   assert.ok(!deck.includes('s3-catgirls-pounce-rig'))
   assert.ok(!deck.includes('ninthlife'))
   const fighters = deck.filter((id) => cardById(id).kind === 'creature')
@@ -262,9 +270,9 @@ const mine = (s: ClashState, id: string) =>
   const cards = CARDS.filter((card) => card.team === 'bloodfairies')
   assert.equal(cards.length, 40, 'all 40 Bloodfairies cards are covered')
   assert.equal(cards.filter((card) => CLASH_TWISTS[card.id]).length, 10)
-  assert.equal(cards.filter((card) => CLASH_EVOLUTIONS[card.id]).length, 30)
+  assert.equal(cards.filter((card) => crafted(card.id)).length, 30)
   for (const card of cards) {
-    const evo = CLASH_EVOLUTIONS[card.id]
+    const evo = crafted(card.id) ? CLASH_EVOLUTIONS[card.id] : undefined
     for (const level of [1, 2, 3] as const)
       assert.ok(
         clashCardText(card, level).length <= 160,
@@ -427,7 +435,7 @@ function bloodBoard(units: ClashUnit[]): ClashState {
   const cards = CARDS.filter((card) => card.team === 'catgirls')
   assert.equal(cards.length, 40, 'the complete Gene Riot inventory')
   assert.equal(cards.filter((card) => CLASH_TWISTS[card.id]).length, 10)
-  assert.equal(cards.filter((card) => CLASH_EVOLUTIONS[card.id]).length, 30)
+  assert.equal(cards.filter((card) => crafted(card.id)).length, 30)
   for (const card of cards) {
     assert.ok(CLASH_TWISTS[card.id] || CLASH_EVOLUTIONS[card.id], card.id)
     for (const level of [1, 2, 3])
@@ -435,7 +443,7 @@ function bloodBoard(units: ClashUnit[]): ClashState {
         clashCardText(card, level).length <= 160,
         card.id + ' level ' + level + ' rules fit',
       )
-    const evo = CLASH_EVOLUTIONS[card.id]
+    const evo = crafted(card.id) ? CLASH_EVOLUTIONS[card.id] : undefined
     if (!evo) continue
     assert.ok(evo.levelOneText, card.id + ' has an authored L1 role')
     assert.equal(
@@ -1120,9 +1128,9 @@ for (const id of Object.keys(CLASH_EVOLUTIONS)) {
   const cards = CARDS.filter((card) => card.team === 'ironjaw')
   assert.equal(cards.length, 40)
   assert.equal(cards.filter((card) => CLASH_TWISTS[card.id]).length, 10)
-  assert.equal(cards.filter((card) => CLASH_EVOLUTIONS[card.id]).length, 30)
+  assert.equal(cards.filter((card) => crafted(card.id)).length, 30)
   for (const card of cards) {
-    const evo = CLASH_EVOLUTIONS[card.id]
+    const evo = crafted(card.id) ? CLASH_EVOLUTIONS[card.id] : undefined
     if (!evo) continue
     assert.ok(evo.levelOneText, card.id + ' needs a real L1 job')
     assert.equal(clashCardFlavor(card.id), evo.levelOneText)
@@ -1229,10 +1237,10 @@ const ironWorker = (lane: number, uid: number) =>
   const cards = CARDS.filter((card) => card.team === 'undertow')
   assert.equal(cards.length, 40)
   assert.equal(cards.filter((card) => CLASH_TWISTS[card.id]).length, 10)
-  assert.equal(cards.filter((card) => CLASH_EVOLUTIONS[card.id]).length, 30)
+  assert.equal(cards.filter((card) => crafted(card.id)).length, 30)
   const roles = new Set<string>()
   for (const card of cards) {
-    const evo = CLASH_EVOLUTIONS[card.id]
+    const evo = crafted(card.id) ? CLASH_EVOLUTIONS[card.id] : undefined
     if (!evo) continue
     assert.ok(evo.levelOneText, card.id + ' needs a real L1 job')
     assert.equal(clashCardFlavor(card.id), evo.levelOneText)
@@ -1251,10 +1259,10 @@ const ironWorker = (lane: number, uid: number) =>
   const cards = CARDS.filter((card) => card.team === 'riot')
   assert.equal(cards.length, 40)
   assert.equal(cards.filter((card) => CLASH_TWISTS[card.id]).length, 10)
-  assert.equal(cards.filter((card) => CLASH_EVOLUTIONS[card.id]).length, 30)
+  assert.equal(cards.filter((card) => crafted(card.id)).length, 30)
   const roles = new Set<string>()
   for (const card of cards) {
-    const evo = CLASH_EVOLUTIONS[card.id]
+    const evo = crafted(card.id) ? CLASH_EVOLUTIONS[card.id] : undefined
     if (!evo) continue
     assert.ok(evo.levelOneText, card.id + ' needs a real L1 job')
     assert.equal(clashCardFlavor(card.id), evo.levelOneText)
@@ -1274,10 +1282,10 @@ const ironWorker = (lane: number, uid: number) =>
   const cards = CARDS.filter((card) => card.team === 'exchange')
   assert.equal(cards.length, 40)
   assert.equal(cards.filter((card) => CLASH_TWISTS[card.id]).length, 10)
-  assert.equal(cards.filter((card) => CLASH_EVOLUTIONS[card.id]).length, 30)
+  assert.equal(cards.filter((card) => crafted(card.id)).length, 30)
   const roles = new Set<string>()
   for (const card of cards) {
-    const evo = CLASH_EVOLUTIONS[card.id]
+    const evo = crafted(card.id) ? CLASH_EVOLUTIONS[card.id] : undefined
     if (!evo) continue
     assert.ok(evo.levelOneText, card.id + ' needs a real L1 job')
     assert.equal(clashCardFlavor(card.id), evo.levelOneText)
@@ -1298,7 +1306,7 @@ const ironWorker = (lane: number, uid: number) =>
   const roles = new Set<string>()
   let authored = 0
   for (const card of cards) {
-    const evo = CLASH_EVOLUTIONS[card.id]
+    const evo = crafted(card.id) ? CLASH_EVOLUTIONS[card.id] : undefined
     if (!evo || CLASH_TWISTS[card.id]) continue
     authored++
     assert.ok(evo.levelOneText, card.id + ' needs a real L1 job')
@@ -1346,7 +1354,7 @@ const tideFoe = (lane: number, uid: number, extra: Partial<ClashUnit> = {}) =>
 // Basement Watchdog: off the leash at L3, its last bark still holds the door.
 // The duel goes badly against a brute across, and the dying bark roots it.
 {
-  const s = tideBoard([tideFoe(2, 64, { hp: 30, maxHp: 30, attack: 12 })])
+  const s = tideBoard([tideFoe(2, 64, { hp: 30, maxHp: 30, attack: 16 })])
   const after = tidePlay(s, 's3-undertow-basement-watchdog', 2)
   assert.equal(mine(after, 's3-undertow-basement-watchdog'), undefined)
   assert.equal(at(after, 64)!.rooted, true, 'L3 keeps the Alarm Bark')

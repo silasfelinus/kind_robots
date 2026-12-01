@@ -363,15 +363,21 @@ export function clashPlayCost(card: Card): 1 | 2 {
  * Stat budget by play tier, then by level 1-3. Silas, 2026-11-07 PT: "there
  * needs to be real ramping of power between levels 1-3. we want it to be
  * appealing to upgrade in most cases." Level 3 is roughly double level 1.
+ * slime-city/t-081 (Silas, 2026-12-01 PT): "we want to see a bit more
+ * widening between evolves, so threes are more impressive statwise." Level
+ * three's budget rose 22 -> 26 and 38 -> 44, with two more points of power
+ * and life caps 18/25: the median fighter's L3 is now ~2.5x its L1 (~2.1x).
  */
 export const CLASH_FOLLOWER_BUDGET: Record<1 | 2, [number, number, number]> = {
-  1: [11, 16, 22],
-  2: [21, 29, 38],
+  1: [11, 16, 26],
+  2: [21, 29, 44],
 }
 const LIFE_CAP: Record<1 | 2, [number, number, number]> = {
-  1: [8, 12, 16],
-  2: [12, 17, 22],
+  1: [8, 12, 18],
+  2: [12, 17, 25],
 }
+/** Attack each level adds over level 1, and its cap lift. */
+const ATTACK_RAMP: [number, number, number] = [0, 1, 3]
 /** Spell, trap and heal power added at each level over level 1. */
 const POWER_RAMP: [number, number, number] = [0, 1, 3]
 export const CLASH_TRAIT_COST: Record<Keyword, number> = {
@@ -426,6 +432,12 @@ type CrewLifeTuning = {
 const CLASH_V2_CREW_ADJUSTMENT: CrewLifeTuning = {
   base: {
     ironjaw: [-0.5, 0, 0],
+    // slime-city/t-081: after the wider level three, the first seventy's
+    // authored stages and the CPU's fuller tap scoring, the Undertow read
+    // 55.3%. A point off its level-two life (with the Catgirls' own stage
+    // tuning) holds every crew at 46.7-54.6% over four seed sets, 13,800
+    // games.
+    undertow: [0, -1, 0],
     riot: [0, 0.5, 0.5],
     exchange: [-0.5, -0.5, -0.5],
   },
@@ -459,14 +471,31 @@ export const CLASH_TRAIT_TEXT: Record<Keyword, string> = {
   prowl: 'Prowl: may sidestep.',
 }
 /**
- * A fighter's own trait line. Volatile names the card's printed burst
- * (Silas, 2026-12-01 PT: "Their volatility effect is not clearly spelled out
- * currently"). The burst is fixed per card; level and power boosts do not
- * change it.
+ * Volatile burst at a level (slime-city/t-081). Silas, 2026-12-01 PT: Anarkiss
+ * "still needs some more wow cards. Their volatility effect is not clearly
+ * spelled out ... Are cards affecting the power of those effects?" An
+ * Anarkiss fighter's burst grows by 1 at each level (max 3), paid for out of
+ * its stat budget; every other crew's burst stays the printed 1 or 2.
+ * Decided by 6,000-game CPU sweep: scaled and paid, Riot 50.5% (fixed burst
+ * 50.4%); scaled for free, Riot 53.4% and the Catgirls slid to 44.3%.
  */
-export function clashTraitText(card: Card, keyword: Keyword): string {
+export function clashVolatileBurst(card: Card, level = 1): number {
+  const printed = clamp(card.burst ?? 1, 1, 2)
+  if (card.team !== 'riot') return printed
+  return Math.min(3, printed + clamp(Math.round(level), 1, 3) - 1)
+}
+/**
+ * A fighter's own trait line. Volatile names the card's burst at its level
+ * (Silas, 2026-12-01 PT: "Their volatility effect is not clearly spelled out
+ * currently"). Power boosts never change it.
+ */
+export function clashTraitText(
+  card: Card,
+  keyword: Keyword,
+  level = 1,
+): string {
   if (keyword !== 'volatile') return CLASH_TRAIT_TEXT[keyword]
-  const burst = clamp(card.burst ?? 1, 1, 2)
+  const burst = clashVolatileBurst(card, level)
   return 'Volatile ' + burst + ': deals ' + burst + ' when it dies.'
 }
 /** No changes to CARDS or the legacy battle engines. */
@@ -514,15 +543,15 @@ export function clashBalance(
     }
   const armor = clamp(card.armor ?? 0, 0, 1)
   const attack = clamp(
-    (card.attack ?? 2) + (heavy ? 2 : 1) + (lv - 1),
+    (card.attack ?? 2) + (heavy ? 2 : 1) + ATTACK_RAMP[tier],
     2,
-    (heavy ? 6 : 4) + (lv - 1),
+    (heavy ? 6 : 4) + ATTACK_RAMP[tier],
   )
   const keywords = card.keywords ?? []
   const traits =
     keywords.reduce((sum, k) => sum + CLASH_TRAIT_COST[k], 0) +
     (keywords.includes('volatile')
-      ? (clamp(card.burst ?? 1, 1, 2) - 1) * CLASH_BURST_COST
+      ? (clashVolatileBurst(card, lv) - 1) * CLASH_BURST_COST
       : 0)
   const hp = clamp(
     Math.round(
@@ -552,13 +581,13 @@ export function clashBalance(
   if (card.id === 'chimera') {
     if (lv === 1) evolvedAttack = 1
     if (lv === 3) {
-      evolvedAttack = Math.min(8, attack + 2)
-      evolvedHp = Math.min(22, hp + 3)
+      evolvedAttack = Math.min(9, attack + 2)
+      evolvedHp = Math.min(LIFE_CAP[plays][2], hp + 3)
     }
   }
   if (card.id === 'juggernaut') {
     if (lv === 1) evolvedAttack = 1
-    if (lv === 3) evolvedAttack = Math.min(8, attack + 2)
+    if (lv === 3) evolvedAttack = Math.min(9, attack + 2)
   }
   if (
     lv === 3 &&
@@ -747,7 +776,7 @@ export function clashCardText(
       .join(' ')
   if (card.kind === 'creature')
     return [
-      ...(card.keywords ?? []).map((k) => clashTraitText(card, k)),
+      ...(card.keywords ?? []).map((k) => clashTraitText(card, k, level)),
       clashTwistText(card.id, level),
       clashEvolutionText(card, level, pick),
     ]
@@ -2470,7 +2499,7 @@ function casualties(s: ClashState): void {
     )
     if (has(u, 'volatile')) {
       const foe = unitAt(s, opponent(u.side), u.lane)
-      const burst = clamp(cardById(u.cardId).burst ?? 1, 1, 2)
+      const burst = clashVolatileBurst(cardById(u.cardId), u.level)
       if (foe) damage(foe, burst)
       else s.boss[opponent(u.side)] -= burst
     }
@@ -4245,13 +4274,30 @@ function cpuTapPayoff(s: ClashState, u: ClashUnit, action: EvoAction): number {
     level: u.level,
     self: u,
   }
+  const targets = (to: EvoScope) => evoScope(s, ctx, to)
+  // slime-city/t-081: Silas, 2026-12-01 PT: "We still aren't playing well
+  // with tap effects." The CPU weighs every tap action, not only heals and
+  // damage, so tap fighters actually tap when the effect beats a strike.
+  // Allies that still strike this turn turn a power surge into damage.
+  const striking = (v: ClashUnit) =>
+    v.side === u.side &&
+    v.uid !== u.uid &&
+    !v.attacked &&
+    !v.rooted &&
+    !v.fresh &&
+    clashPower(s, v) > 0
   switch (action.do) {
     case 'if':
       return evoCondition(s, ctx, action.cond)
         ? action.then.reduce((value, a) => value + cpuTapPayoff(s, u, a), 0)
         : 0
+    case 'chance':
+      return (
+        (action.p / 100) *
+        action.then.reduce((value, a) => value + cpuTapPayoff(s, u, a), 0)
+      )
     case 'heal':
-      return evoScope(s, ctx, action.to).reduce(
+      return targets(action.to).reduce(
         (value, target) => value + Math.min(action.n, target.maxHp - target.hp),
         0,
       )
@@ -4260,37 +4306,62 @@ function cpuTapPayoff(s: ClashState, u: ClashUnit, action: EvoAction): number {
     case 'mend':
       return Math.min(action.n, clashBossCap(s, u.side) - s.boss[u.side])
     case 'damage':
-      return evoScope(s, ctx, action.to).reduce(
+      return targets(action.to).reduce((value, target) => {
+        if (target.side === u.side) return value - action.n
+        const dealt = Math.max(
+          0,
+          action.n - (action.pierce ? 0 : target.armor) - (target.guard ?? 0),
+        )
+        if (dealt >= target.hp) return value + target.hp + 2 + target.attack
+        return value + dealt
+      }, 0)
+    case 'guard':
+      return targets(action.to).length * action.n * 0.5
+    case 'armor':
+      return targets(action.to).length * action.n * 1.2
+    case 'draw':
+      return action.n * 1.5
+    case 'trash':
+      return action.whose === 'rival' ? action.n * 0.4 : -action.n * 0.2
+    case 'stun':
+      return targets(action.to).reduce(
         (value, target) =>
-          value +
-          (target.side !== u.side ? Math.min(action.n, target.hp) : -action.n),
+          target.side === u.side || target.rooted
+            ? value
+            : value + clashPower(s, target) * 0.8 + 0.5,
         0,
       )
-    case 'guard':
-      return evoScope(s, ctx, action.to).length * action.n * 0.5
-    case 'draw':
-      return action.n * 1.6
-    case 'stun':
-      return evoScope(s, ctx, action.to).reduce(
+    case 'power':
+      return targets(action.to).reduce(
         (value, target) =>
-          value +
-          (target.side !== u.side && !target.rooted
-            ? clashPower(s, target) * 0.3
-            : 0),
+          action.lasting
+            ? value + action.n * 1.5
+            : striking(target)
+              ? value +
+                action.n * (unitAt(s, opponent(u.side), target.lane) ? 0.8 : 1)
+              : value,
+        0,
+      )
+    case 'devolve':
+      return targets(action.to).reduce(
+        (value, target) =>
+          target.side !== u.side && target.level >= 2 ? value + 3 : value,
         0,
       )
     case 'charm':
+      // A charm with no free alley to land in does nothing.
       return nearestFreeAlley(s, u.side, u.lane) < 0
         ? 0
-        : evoScope(s, ctx, action.to).reduce(
+        : targets(action.to).reduce(
             (value, target) =>
-              value +
-              (target.side !== u.side &&
+              target.side !== u.side &&
               (action.maxLife === undefined || target.hp <= action.maxLife)
-                ? 3 + clashPower(s, target) * 1.5 + target.hp * 0.3
-                : 0),
+                ? value + clashPower(s, target) + target.hp * 0.3
+                : value,
             0,
           )
+    case 'summon':
+      return (action.attack + action.hp) * 0.4
     case 'pounce':
       return clashPower(s, u) * (unitAt(s, opponent(u.side), u.lane) ? 1 : 0)
     case 'duel':

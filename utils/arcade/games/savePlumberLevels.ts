@@ -1822,6 +1822,7 @@ export const HOLLOW_CIDER_HOUSE: StageDef = {
     }
     if (row === HUSH_FLOOR_ROW) {
       line[81] = 'D'
+      for (let col = 145; col < 167; col++) line[col] = '#'
       line[147] = 'E'
     }
     if (row >= 17 && row <= 20) line[155] = '|'

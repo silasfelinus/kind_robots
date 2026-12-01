@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import {
   chooseNovelNight,
+  chooseRecommendedRival,
   finishAcademy,
   incidentsFor,
   openingNightFriend,
@@ -15,7 +16,6 @@ import { expandedMissionFor } from '../cometAcademy/expandedNightCases'
 import { UNANSWERED_NAMES } from '../cometAcademy/missionOffers'
 import { newTacticalInterlude } from '../cometAcademy/tacticalInterlude'
 import { choosePromCrossfireAlliance, promCrossfireChoices } from '../cometAcademy/promCrossfireAlliance'
-import { chooseRecommendedRival } from '../cometAcademy/rules'
 
 const lead = 'accident-fire'
 for (const tacticalMissions of [false, true]) {

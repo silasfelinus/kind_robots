@@ -14,6 +14,8 @@ on:
       - 'utils/scripts/arcadeCabinetFixture.mjs'
       - 'utils/scripts/*Cabinet.browser.test.mjs'
       - 'utils/scripts/verifySavePlumberAudio.test.ts'
+      - 'utils/scripts/verifyCabinetRoverRamble.test.ts'
+      - 'utils/scripts/verifyRoverRambleRally.test.ts'
       - 'utils/scripts/verifyCabinetBurrowBuddySoil.test.ts'
       - 'utils/scripts/verifyBurrowBuddySpring.test.ts'
       - 'utils/scripts/verifySavePlumberFrontPage.test.ts'
@@ -139,6 +141,19 @@ jobs:
       - name: Superkate Spectrum — two devices, one account (guest adoption, 409 merge, switch, outage)
         if: always()
         run: node utils/scripts/verifySuperkateSpectrumAccounts.browser.test.mjs
+      - name: Rover Ramble — terrain, train, garage and guardian regressions
+        if: always()
+        run: npx tsx utils/scripts/verifyCabinetRoverRamble.test.ts
+      - name: Rover Ramble — continuous Rime and Cinder input replay
+        if: always()
+        run: npx tsx utils/scripts/verifyRoverRambleRally.test.ts
+        env:
+          ROVER_RALLY_REPLAY: cabinet-contract-shots/rover-ramble/rally-replay.json
+      - name: Rover Ramble — ten sections, garage and Guardians at 390/768/1440
+        if: always()
+        run: node utils/scripts/verifyRoverRambleCabinet.browser.test.mjs
+        env:
+          ROVER_RALLY_SHOTS: cabinet-contract-shots/rover-ramble
       - name: Burrow Buddy — actual soil, boss and season-save regressions
         if: always()
         run: npx tsx utils/scripts/verifyCabinetBurrowBuddySoil.test.ts

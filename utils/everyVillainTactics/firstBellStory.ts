@@ -12,6 +12,7 @@ import {
   type SupportAction,
 } from './supportAgency'
 import { recordTrigger, type TrainingState } from './training'
+import { personalPartnerCast } from './personalCasts'
 
 export type Perspective = 'hero' | 'villain' | 'henchman' | 'sidekick'
 export type Beat = 'arrival' | 'alarm' | 'reckoning' | 'victory' | 'defeat'
@@ -623,6 +624,28 @@ export function storyMoment(
           '.',
       ),
     )
+  }
+  if (beat === 'arrival' && state?.crossfirePartner) {
+    const cast = personalPartnerCast(lead, state.crossfirePartner)
+    if (cast) {
+      const chosen = cast.allies[0]
+      const opposing = cast.rivals[1]
+      const sterling = chosen === 'tech-birthright'
+      lines.unshift(
+        a(
+          identityFor(chosen).hero.alias,
+          sterling
+            ? 'I knew it was an emergency because the bell said so. Anyway, I put on my emergency trousers.'
+            : 'The bell was an alarm. I joined Monolith because I wanted the truth about who locked those doors.',
+        ),
+        a(
+          identityFor(opposing).hero.alias,
+          sterling
+            ? 'I chose Cornerstone. A person who holds up a city deserves someone who will ask why it fell.'
+            : 'Cornerstone needed backup. I brought my backup armor, which is the regular armor but with a backup charger.',
+        ),
+      )
+    }
   }
   if (personal && person && beat === 'arrival' && lead !== 'accident-fire') {
     lines.push(

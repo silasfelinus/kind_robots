@@ -11,7 +11,7 @@
 import { alienCrewKind } from './alienCrews'
 import { psychicCrewKind } from './psychicCrews'
 import { mutantCrewKind } from './mutantCrews'
-import { personalCastFor } from './personalCasts'
+import { personalCastFor, personalPartnerCast } from './personalCasts'
 import { environmentalOrigin } from './environmentalOrigins'
 import { IDENTITY_ARCS } from '../cometAcademy/identityArcs'
 import type { SignaturePowerId } from '../cometAcademy/specialPowers'
@@ -637,11 +637,19 @@ function validateSave(save: EvtSave, migrated: boolean): LoadResult {
       (save.stage && !isCrossfireFoilStage(save.stage)))
   )
     return reject('Personal Crossfire cast does not match the campaign.')
+  if (
+    state.crossfirePartner !== undefined &&
+    (state.crossfireCast !== 2 ||
+      !['hero', 'villain'].includes(save.perspective) ||
+      !personalPartnerCast(save.leadSignature, state.crossfirePartner))
+  )
+    return reject('Crossfire partner choice does not match the preset.')
   const reference = trainingState(1, save.stage ?? undefined, {
     lead: save.leadSignature,
     foil: save.foilSignature,
     roles: !legacy,
     crossfireCast: state.crossfireCast,
+    crossfirePartner: state.crossfirePartner,
   })
   // Reinforcements join the reference roster only once they have arrived.
   for (const id of state.field?.reinforced ?? []) {

@@ -26,8 +26,7 @@ export function promCrossfireChoices(run: AcademyRun) {
   )
     return []
   const cast = personalCastFor(run.signature)
-  if (!cast || (run.day !== 1 && run.opponentSignature !== cast.foil))
-    return []
+  if (!cast || (run.day !== 1 && run.opponentSignature !== cast.foil)) return []
   return personalPartnerChoices(run.signature)
 }
 
@@ -59,7 +58,8 @@ export function validPromCrossfireAlliance(
 ): raw is PromCrossfireAlliance {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return false
   const choice = raw as Partial<PromCrossfireAlliance>
-  const cast = run.signature && personalPartnerCast(run.signature, choice.chosen)
+  const cast =
+    run.signature && personalPartnerCast(run.signature, choice.chosen)
   return Boolean(
     run.flowVersion === 3 &&
     cast &&

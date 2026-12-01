@@ -72,7 +72,10 @@ import {
 } from './opponents'
 import { GUEST_IDENTITIES } from './guestIdentities'
 import { campaignStagesFor } from './identityCampaignStages'
-import { validPromCrossfireAlliance, type PromCrossfireAlliance } from './promCrossfireAlliance'
+import {
+  validPromCrossfireAlliance,
+  type PromCrossfireAlliance,
+} from './promCrossfireAlliance'
 import {
   recommendedRivalFor,
   validTacticalInterlude,
@@ -3487,6 +3490,10 @@ export function restoreAcademy(raw: unknown): AcademyRun | null {
         )))
   )
     return null
-  if (data.crossfireAlliance !== undefined && !validPromCrossfireAlliance(data.crossfireAlliance, data as AcademyRun)) return null
+  if (
+    data.crossfireAlliance !== undefined &&
+    !validPromCrossfireAlliance(data.crossfireAlliance, data as AcademyRun)
+  )
+    return null
   return data as AcademyRun
 }

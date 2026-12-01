@@ -193,7 +193,12 @@
               </span>
             </p>
             <div
-              v-if="run.flowVersion === 3 && run.signature && run.day === 1 && !run.crossfireAlliance"
+              v-if="
+                run.flowVersion === 3 &&
+                run.signature &&
+                run.day === 1 &&
+                !run.crossfireAlliance
+              "
               class="cca-report-mini"
               data-testid="academy-recommended-rival"
             >
@@ -226,9 +231,17 @@
                 }}
               </button>
             </div>
-            <div v-if="crossfireHand.length" class="cca-report-mini" data-testid="academy-crossfire-partner">
+            <div
+              v-if="crossfireHand.length"
+              class="cca-report-mini"
+              data-testid="academy-crossfire-partner"
+            >
               <strong>SCRIPTED RIVALRY · {{ crossfireRival }}</strong>
-              <span>Choose your story ally. The other joins your rival. This choice is independent of romance and does not change your available patrol assignments.</span>
+              <span
+                >Choose your story ally. The other joins your rival. This choice
+                is independent of romance and does not change your available
+                patrol assignments.</span
+              >
               <KrChoiceHand
                 class="cca-hand"
                 :choices="crossfireHand"
@@ -237,9 +250,24 @@
                 @play="(choice) => store.chooseCrossfirePartner(choice.id)"
               />
             </div>
-            <div v-else-if="run.crossfireAlliance" class="cca-report-mini" data-testid="academy-crossfire-alliance">
-              <strong>STORY ALLY · {{ identityFor(run.crossfireAlliance.chosen).hero.alias }}</strong>
-              <span>{{ identityFor(run.crossfireAlliance.opposing).hero.alias }} stands with {{ opponent?.hero.alias }}. Romance remains your choice.</span>
+            <div
+              v-else-if="run.crossfireAlliance"
+              class="cca-report-mini"
+              data-testid="academy-crossfire-alliance"
+            >
+              <strong
+                >STORY ALLY ·
+                {{
+                  identityFor(run.crossfireAlliance.chosen).hero.alias
+                }}</strong
+              >
+              <span
+                >{{
+                  identityFor(run.crossfireAlliance.opposing).hero.alias
+                }}
+                stands with {{ opponent?.hero.alias }}. Romance remains your
+                choice.</span
+              >
             </div>
             <div
               v-if="run.playerEvolution"
@@ -1909,7 +1937,9 @@ const crossfireHand = computed<KrHandChoice[]>(() =>
     id: candidate.signature,
     label: identityFor(candidate.signature).hero.alias,
     hint: candidate.offer,
-    image: reviewedIdentityArtwork('identities/' + candidate.signature + '/student'),
+    image: reviewedIdentityArtwork(
+      'identities/' + candidate.signature + '/student',
+    ),
     icon: '🤝',
   })),
 )

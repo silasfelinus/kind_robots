@@ -20,10 +20,26 @@ const power = (id: string) =>
 
 // Shared-curve numbers these cards had before the notes (balance v2).
 const beforeStats: Record<string, number[][]> = {
-  's1-riot-choir': [[3, 2], [4, 5], [6, 10]],
-  's1-scrap-welder': [[2, 7], [3, 9], [5, 15]],
-  's1-bolt-clamp': [[2, 5], [3, 8], [5, 14]],
-  's1-blue-ink-deadfall': [[2, 6], [3, 8], [5, 14]],
+  's1-riot-choir': [
+    [3, 2],
+    [4, 5],
+    [6, 10],
+  ],
+  's1-scrap-welder': [
+    [2, 7],
+    [3, 9],
+    [5, 15],
+  ],
+  's1-bolt-clamp': [
+    [2, 5],
+    [3, 8],
+    [5, 14],
+  ],
+  's1-blue-ink-deadfall': [
+    [2, 6],
+    [3, 8],
+    [5, 14],
+  ],
 }
 // "Stat boosts across all levels" / "Slight increases at each level" /
 // "Stats should be higher": attack or life up, nothing down, every level.
@@ -39,10 +55,16 @@ for (const [id, old] of Object.entries(beforeStats)) {
   }
 }
 // "Should have more attack at each level" (L1 held: see clashCardNotes.ts).
-assert.deepEqual(stats('s1-scrap-welder').map((r) => r[0]), [2, 4, 6])
+assert.deepEqual(
+  stats('s1-scrap-welder').map((r) => r[0]),
+  [2, 4, 6],
+)
 // "Stats should be higher on level 3" / "on two and three".
 assert.deepEqual(stats('s1-basement-ghost')[2], [8, 14])
-assert.deepEqual(stats('s1-executive-repo').slice(1), [[5, 7], [7, 13]])
+assert.deepEqual(stats('s1-executive-repo').slice(1), [
+  [5, 7],
+  [7, 13],
+])
 assert.deepEqual(stats('s1-mime-fuse')[2], [7, 14])
 
 // Spells: higher than the shared curve at every level.

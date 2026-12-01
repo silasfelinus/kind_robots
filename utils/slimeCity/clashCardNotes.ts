@@ -28,16 +28,18 @@ export const CLASH_NOTE_FIGHTERS: Record<
   // ---- #1388-#1417 (slime-city/t-090) ----
   // "Stat boosts across all levels."
   's1-riot-choir': { attack: [4, 5, 7], hp: [2, 6, 11] },
-  // "Should have more attack at each level"
-  's1-scrap-welder': { attack: [2, 4, 6], hp: [7, 9, 15] },
+  // "Should have more attack at each level". L1/L2 attack held: 3/4 put the
+  // worst head-to-head (ironjaw>undertow) at the 30% guard.
+  's1-scrap-welder': { attack: [2, 3, 6], hp: [7, 9, 15] },
   // "Slight increases to stats at each level"
   's1-bolt-clamp': { attack: [3, 4, 6], hp: [5, 8, 14] },
   // "Stats should be higher on level 3"
   's1-basement-ghost': { attack: [3, 4, 8], hp: [2, 4, 14] },
   // "Stats should be higher."
   's1-blue-ink-deadfall': { attack: [3, 4, 6], hp: [6, 9, 16] },
-  // "Stats should be higher on two and three."
-  's1-executive-repo': { attack: [3, 5, 7], hp: [3, 7, 13] },
+  // "Stats should be higher on two and three." L2 attack held at 4: 5 put
+  // riot>exchange at the 30% guard.
+  's1-executive-repo': { attack: [3, 4, 7], hp: [3, 7, 13] },
   // "Stats should be higher level 3"
   's1-mime-fuse': { attack: [3, 4, 7], hp: [5, 7, 14] },
   // Pinned so its bigger burst is not charged against its life.

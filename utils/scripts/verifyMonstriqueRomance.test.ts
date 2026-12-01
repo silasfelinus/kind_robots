@@ -778,7 +778,10 @@ assert.match(
   /romanceChoices\(story\.value\.state, selected\.value, romanceOn\.value\)/,
 )
 assert.match(scene, /data-testid="monstrique-banter"/)
-assert.match(scene, /data-testid="monstrique-hang-out"/)
+assert.match(
+  read('utils/monstrique/stageActions.ts'),
+  /testid: 'monstrique-hang-out'/,
+)
 assert.match(publicStore, /romance: kit\.settings\.romance !== 'off'/)
 assert.match(adminStore, /romance: kit\.settings\.romance !== 'off'/)
 assert.match(publicStore, /sideKeepsakes\(result\.state, audience\.value\)/)

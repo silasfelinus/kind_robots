@@ -111,7 +111,7 @@ export const CLASH_GLOSSARY: ClashGlossaryEntry[] = [
   {
     term: 'Snare',
     icon: '⌗',
-    definition: 'A struck rival skips a strike.',
+    definition: 'Stuns the rival it hits.',
     aliases: ['snare'],
   },
   {
@@ -166,8 +166,16 @@ export const CLASH_GLOSSARY: ClashGlossaryEntry[] = [
   {
     term: 'Swarm',
     icon: '✣',
-    definition: 'Gain 1 attack when beside an ally.',
+    definition:
+      'Gain 1 attack when beside an ally (Bloodsprite: 1, 2 or 3 by level).',
     aliases: ['swarm'],
+  },
+  {
+    term: 'Foe across + sides',
+    icon: '⇶',
+    definition:
+      'The rival fighter in the alley across from this one and the rival fighters in the two alleys beside that one: up to three foes.',
+    aliases: ['foe across + sides', 'across + sides'],
   },
   {
     term: 'Tap',
@@ -180,6 +188,12 @@ export const CLASH_GLOSSARY: ClashGlossaryEntry[] = [
     term: 'Toughness / life',
     definition: 'Damage a fighter can still take. At zero life it is defeated.',
     aliases: ['toughness', 'life', 'hp'],
+  },
+  {
+    term: 'Trash',
+    definition:
+      'Remove cards from the top of a deck for the rest of the match. They are not drawn, played or shuffled back.',
+    aliases: ['trash', 'trashes'],
   },
   {
     term: 'Trap',

@@ -60,7 +60,7 @@ import {
   psychicShotMap,
 } from './psychicCrews'
 import type { StageDraft } from './studio'
-import { personalCastFor } from './personalCasts'
+import { personalCastFor, personalPartnerCast } from './personalCasts'
 import { environmentalOrigin } from './environmentalOrigins'
 import {
   chooseFireSpread,
@@ -191,6 +191,7 @@ export type TrainingState = {
   damageTaken?: number
   /** New Crossfire roster; absent in historical saves and standalone battles. */
   crossfireCast?: 1 | 2
+  crossfirePartner?: string
   impact: {
     attacker: string
     target: string
@@ -541,6 +542,7 @@ export type TrainingOptions = {
    * so their saved battles and balance stay exactly as shipped. */
   roles?: boolean
   crossfireCast?: 1 | 2
+  crossfirePartner?: string
 }
 export function trainingState(
   seed = 0x53a1b7,
@@ -626,15 +628,21 @@ export function trainingState(
       }
     }
   }
-  const cast = personalCastFor(lead.identity)
+  const cast =
+    options.crossfirePartner === undefined
+      ? personalCastFor(lead.identity)
+      : personalPartnerCast(lead.identity, options.crossfirePartner)
   if (
     (options.crossfireCast === 1 || options.crossfireCast === 2) &&
+    (options.crossfirePartner === undefined || options.crossfireCast === 2) &&
     options.roles !== false &&
     cast &&
     options.foil === cast.foil &&
     (!stage || isCrossfireFoilStage(stage))
   ) {
     state.crossfireCast = options.crossfireCast
+    if (options.crossfireCast === 2 && options.crossfirePartner !== undefined)
+      state.crossfirePartner = options.crossfirePartner
     // Version 1 preserves the original First Bell roster for existing saves.
     // Version 2 fields the personal cast from the first battle onward.
     if (stage || options.crossfireCast === 2) {

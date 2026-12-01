@@ -219,6 +219,7 @@ function validChapterSave(
     save.leadSignature !== journal.lead ||
     save.perspective !== journal.perspective ||
     save.state.crossfireCast !== journal.active.state.crossfireCast ||
+    save.state.crossfirePartner !== journal.active.state.crossfirePartner ||
     (save.foilSignature !== undefined && save.foilSignature !== journal.foil)
   )
     return false
@@ -355,6 +356,7 @@ function openingCrossfireSave(
     lead: journal.lead,
     foil: journal.foil ?? undefined,
     crossfireCast: journal.active.state.crossfireCast,
+    crossfirePartner: journal.active.state.crossfirePartner,
   })
   const previous = completed[chapter - 1]
   if (previous) applyCrossfireCarryover(state, previous, chapter - 1)

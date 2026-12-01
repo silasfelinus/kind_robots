@@ -434,8 +434,8 @@ export const GARDEN_LAYOUTS: readonly GardenLayout[] = [
     ],
     objective: 'keepsakes',
     targets: [
-      { x: 2, y: 7 },
-      { x: 11, y: 10 },
+      { x: 2, y: 4 },
+      { x: 11, y: 7 },
       { x: 1, y: 3 },
       { x: 6, y: 12 },
       { x: 14, y: 13 },

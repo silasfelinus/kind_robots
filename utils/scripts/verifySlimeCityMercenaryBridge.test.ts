@@ -98,9 +98,11 @@ for (const general of crews)
       const deck = mercenaryBridgeDeck(general, ally, plan)
       assert.deepEqual(allianceProblems(deck), [])
       assert.equal(deck.cards.length, 20)
+      // The bridge swaps two fighters for two neutral fighters: the count
+      // holds (12, or 13 with the Safety-Pin Sniper since 2026-12-01).
       assert.equal(
         deck.cards.filter((id) => cardById(id).kind === 'creature').length,
-        12,
+        baseline.cards.filter((id) => cardById(id).kind === 'creature').length,
       )
       assert.equal(
         deck.cards.filter((id) => cardById(id).team === 'mercenary').length,

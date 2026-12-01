@@ -218,9 +218,17 @@ export const BLOODFAIRY_EVOLUTIONS: Record<string, CardEvolution> = {
   // Trajectory: SITUATIONAL (crowd payoff). Counterplay: keep the crew
   // under three; stun the wearer before it lands a hit.
   's2-bloodfairies-roadie-megaphone': {
-    levelOneText: 'Amplify a fighter who can stay on stage.',
-    2: stage('Bullhorn', [on('hit', power(1, 'adjacentAllies'))]),
-    3: stage('Riot Call', [on('hit', power(1, 'allies'))]),
+    levelOneText: 'Amplify a fighter for every friend on stage.',
+    // "Should have a draw +1 added as well" (Silas, card review #1426).
+    1: stage('Soundcheck', [on('enter', draw(1))]),
+    2: stage('Bullhorn', [
+      on('enter', draw(1)),
+      on('hit', power(1, 'adjacentAllies')),
+    ]),
+    3: stage('Riot Call', [
+      on('enter', draw(1)),
+      on('hit', power(1, 'allies')),
+    ]),
   },
   // Arc: a tour van radio playing for one solo star -> the solo-star FM hour
   // -> a pirate broadcast that puts the whole crew on the same song.
@@ -276,11 +284,18 @@ export const BLOODFAIRY_EVOLUTIONS: Record<string, CardEvolution> = {
   's2-bloodfairies-glitterglass-flood': {
     levelOneText:
       'Cut the rival and the rows beside it; the band sits this first one out.',
+    // "Damage should be higher. Add a draw +1 effect" (Silas, #1422).
+    1: stage('Broken Window', [on('enter', draw(1))]),
     2: stage('Shard Frenzy', [
-      on('enter', damage(1, 'adjacentAllies'), power(2, 'adjacentAllies')),
+      on(
+        'enter',
+        damage(1, 'adjacentAllies'),
+        power(2, 'adjacentAllies'),
+        draw(1),
+      ),
     ]),
     3: stage('Glitter Flood', [
-      on('enter', damage(2, 'allFoes'), damage(1, 'adjacentAllies')),
+      on('enter', damage(3, 'allFoes'), damage(1, 'adjacentAllies'), draw(1)),
     ]),
   },
   // Arc: flyer bandages -> the smallest fairy gets patched first -> nobody
@@ -288,12 +303,15 @@ export const BLOODFAIRY_EVOLUTIONS: Record<string, CardEvolution> = {
   // Trajectory: SITUATIONAL (a hurt crew). Counterplay: kill outright rather
   // than chip; the leech only matters on a fighter that lands hits.
   's2-bloodfairies-afterparty-first-aid': {
-    levelOneText: 'One wounded fan, one stolen bandage.',
+    levelOneText:
+      'One wounded fan first, then a bandage for every hurt friend.',
+    // "Increase the heal to every hurt ally" (Silas, card review #1423).
+    1: stage('Flyer Bandages', [on('enter', heal(1, 'woundedAllies'))]),
     2: stage('Smallest Fairy First', [
-      on('enter', heal(2, 'woundedAlly'), grant('leech', 'woundedAlly')),
+      on('enter', heal(2, 'woundedAllies'), grant('leech', 'woundedAlly')),
     ]),
     3: stage('Nobody Goes Home', [
-      on('enter', grant('leech', 'woundedAllies'), heal(1, 'woundedAllies')),
+      on('enter', grant('leech', 'woundedAllies'), heal(3, 'woundedAllies')),
     ]),
   },
   // Arc: a feedback note -> the mic squeal pumps up the band beside it ->
@@ -412,7 +430,9 @@ export const BLOODFAIRY_EVOLUTIONS: Record<string, CardEvolution> = {
   // Trajectory: LATE BLOOMER (an alley-wide freeze). Counterplay: the stun
   // lasts one strike; scan or bait it with a runner.
   's2-bloodfairies-earworm-feedback': {
-    levelOneText: 'A backup singer whose hook stops rivals cold.',
+    // "We need a consistent phrase for stun the foe across" (#1424): Snare
+    // now reads "stuns the rival it hits", the glossary's Stun.
+    levelOneText: 'A backup singer whose hook stuns the rival it hits.',
     2: stage('Catchy Hook', [on('enter', damage(1, 'adjacentFoes'))]),
     3: stage('Earworm Epidemic', [on('enter', stun('laneFoes'))]),
   },

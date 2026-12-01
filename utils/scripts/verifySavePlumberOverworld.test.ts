@@ -6,13 +6,18 @@
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import { PlumberCloud } from '../../stores/helpers/plumberCloud'
-import { emptyInput } from '../arcade/types'
-import { createSavePlumberPreview } from '../arcade/games/savePlumberPreview'
+import { emptyInput, type ArcadeButton, type InputFrame } from '../arcade/types'
+import {
+  createSavePlumberPreview,
+  HERO_TALL,
+  PlumberRun,
+} from '../arcade/games/savePlumberPreview'
 import {
   CAMPAIGN,
   CHAPEL_COURSES,
   GEAR_COURSE_CODES,
   DRIP_PARLOUR,
+  LIGHTHOUSE_HUSH,
   RUSTBOLT_KEEP,
   PRESSROOM_KEEP,
   SLUICEGATE_STEPS,
@@ -153,6 +158,7 @@ assert.equal(
       ...everything.map((c) => stageNode(c)!.id),
       ...CHAPEL_COURSES.map((c) => c.code),
       DRIP_PARLOUR.code,
+      LIGHTHOUSE_HUSH.code,
       '3-h',
       RUSTBOLT_KEEP.code,
       PRESSROOM_KEEP.code,
@@ -564,6 +570,9 @@ assert.equal(hidden.stage.code, '1-3')
 assert.equal(hidden.mode, 'play')
 assert.ok(SECRET_EXITS_READY.has('1-3'))
 assert.ok(!nodeReachable('1-c', hidden.progress))
+const wheel = hidden.keys.find((key) => key.wheel)!
+assert.ok(wheel, 'the meter room contains a valve wheel')
+assert.equal(wheel.state, 'waiting')
 const meterRoom = parseStage(CAMPAIGN.find((stage) => stage.code === '1-3')!)
 assert.equal(meterRoom.doors.length, 2)
 assert.deepEqual(meterRoom.doors, [
@@ -589,6 +598,18 @@ function walkMeterTo(col: number) {
   assert.ok(Math.abs(hidden.hero.x - target) <= 3, 'meter route is reachable')
 }
 
+// The bypass valve is reachable but does not open without its wheel.
+const exit = hidden.secretGoal!
+const startHero = { ...hidden.hero }
+hidden.hero = { x: exit.x, y: exit.y - 20, vx: 0, vy: 0 }
+hidden.ground = true
+press(hidden, 'down')
+assert.equal(hidden.mode, 'play', 'the empty bypass valve refuses Down')
+assert.equal(wheel.state, 'waiting')
+assert.ok(!nodeReachable('1-c', hidden.progress))
+hidden.hero = startHero
+hidden.ground = true
+
 walkMeterTo(9)
 assert.ok(hidden.ground)
 press(hidden, 'down')
@@ -599,6 +620,8 @@ walkMeterTo(55)
 for (let i = 0; i < 20; i++) hidden.update(emptyInput())
 assert.equal(hidden.hero.y + 20, 9 * TILE, 'descent reaches the meter floor')
 assert.equal(hidden.tokens, meterTokens + 2)
+assert.equal(hidden.heldKey, wheel, 'walking into the wheel picks it up')
+assert.equal(wheel.state, 'held')
 walkMeterTo(45)
 const climbInput = emptyInput()
 climbInput.held.up = true
@@ -614,15 +637,56 @@ assert.equal(hidden.activePipeRoom, undefined)
 assert.equal(hidden.deaths, 0)
 assert.equal(hidden.mode, 'play')
 assert.ok(!nodeReachable('1-c', hidden.progress))
+assert.equal(hidden.heldKey, wheel, 'wheel survives the ladder and return pipe')
 
-const exit = hidden.secretGoal!
-hidden.foes.length = 0
-hidden.hero = { x: exit.x, y: exit.y - 64, vx: 0, vy: 0 }
-hidden.ground = false
-press(hidden, 'down')
-assert.equal(hidden.mode, 'play', 'airborne Down cannot activate the exit')
-hidden.hero = { x: exit.x, y: exit.y - 20, vx: 0, vy: 0 }
-hidden.ground = true
+// Carry the wheel the whole long way to the bypass with real input: the test
+// pilot's predicted frames (the same ones the attract demo plays) run the
+// course to the foot of the ledge stair, then hand-fed hops climb the three
+// ledges to the bypass valve. Nothing is teleported.
+const routePilot = hidden as unknown as { pilotInput(): InputFrame }
+for (let frame = 0; frame < 3000 && hidden.hero.x < 150 * TILE; frame++) {
+  hidden.update(routePilot.pilotInput())
+  assert.equal(hidden.mode, 'play', 'the long meter route is survivable')
+}
+assert.ok(hidden.hero.x >= 150 * TILE, 'the pilot reaches the ledge stair')
+assert.equal(hidden.deaths, 0)
+assert.equal(hidden.heldKey, wheel, 'the wheel rides the whole route')
+walkMeterTo(153)
+let airborneDown = false
+function hopMeterTo(col: number, row: number) {
+  const target = col * TILE + TILE / 2
+  const takeoff = emptyInput()
+  takeoff.pressed.a = takeoff.held.a = true
+  hidden.update(takeoff)
+  for (let frame = 0; frame < 120; frame++) {
+    const air = emptyInput()
+    air.held.a = true
+    // Steer only once she is above the ledge, so she lands on top of it.
+    if (hidden.hero.y + HERO_TALL < row * TILE - 4) {
+      if (hidden.hero.x < target - 3) air.held.right = true
+      else if (hidden.hero.x > target + 3) air.held.left = true
+    }
+    hidden.update(air)
+    // Down mid-air is not the bypass press.
+    if (row === 7 && !hidden.ground && frame === 10) {
+      press(hidden, 'down')
+      airborneDown = true
+    }
+    assert.equal(hidden.mode, 'play', 'airborne Down cannot activate the exit')
+    if (hidden.ground) break
+  }
+  assert.ok(hidden.ground, `lands on the row ${row} ledge`)
+  assert.equal(hidden.hero.y + HERO_TALL, row * TILE)
+}
+hopMeterTo(156, 13)
+hopMeterTo(160, 10)
+hopMeterTo(164, 7)
+assert.ok(airborneDown, 'Down was pressed mid-air on the last hop')
+const exitCol = Math.floor(exit.x / TILE)
+walkMeterTo(exitCol)
+assert.ok(Math.abs(hidden.hero.x - exit.x) <= 3, 'standing at the bypass valve')
+assert.equal(hidden.hero.y + HERO_TALL, exit.y)
+assert.ok(hidden.ground)
 hidden.update(input)
 assert.equal(hidden.mode, 'play', 'touching the secret exit does not clear')
 input.held.down = true
@@ -631,6 +695,8 @@ input.held.down = false
 assert.equal(hidden.mode, 'play', 'holding Down is not a fresh exit press')
 press(hidden, 'down')
 assert.equal(hidden.mode, 'clear')
+assert.equal(wheel.state, 'used', 'the bypass consumes the wheel')
+assert.equal(hidden.heldKey, null)
 for (let i = 0; i < 200 && hidden.modeTimer; i++) hidden.update(input)
 assert.equal(hidden.mode, 'map')
 assert.ok(hidden.secrets.has('1-3'))
@@ -1652,3 +1718,152 @@ assert.equal(optionalCourseAtNode('3-h')?.name, 'Hollow Cider House')
 assert.equal(stageNode('3-h')?.id, '3-h')
 assert.ok(!nodeReachable('3-3', { done: ['3-1', '3-2'] }))
 assert.ok(nodeReachable('3-3', { done: ['3-1', '3-2', '3-h'] }))
+
+assert.ok(nodeBuilt(mapNode('2-h')))
+assert.equal(optionalCourseAtNode('2-h'), LIGHTHOUSE_HUSH)
+assert.equal(stageNode('2-h')?.id, '2-h')
+assert.ok(GEAR_COURSE_CODES.includes('2-h'))
+assert.ok(!nodeReachable('2-4', { done: ['2-1', '2-2', '2-3'] }))
+assert.ok(nodeReachable('2-4', { done: ['2-1', '2-2', '2-3', '2-h'] }))
+
+// A real-input tour through the lighthouse's four lens chambers.
+{
+  const rooms = LIGHTHOUSE_HUSH.mazeRooms!
+  const lighthouse = new PlumberRun(
+    { rng: () => 0.5, sound: { play() {} }, demo: false, hiScore: 0 },
+    { customLevel: LIGHTHOUSE_HUSH },
+  )
+  function frame(held: ArcadeButton[] = [], pressed: ArcadeButton[] = []) {
+    const input = emptyInput()
+    for (const key of held) input.held[key] = true
+    for (const key of pressed) input.pressed[key] = true
+    lighthouse.update(input)
+  }
+  function rest(ticks = 24) {
+    for (let i = 0; i < ticks; i++) frame()
+  }
+  function walk(col: number) {
+    const x = (col + 0.5) * TILE
+    for (let i = 0; i < 300; i++) {
+      const error = x - lighthouse.hero.x - lighthouse.hero.vx * 3
+      if (Math.abs(error) < 2) break
+      frame([error > 0 ? 'right' : 'left'])
+    }
+    rest()
+    assert.ok(Math.abs(lighthouse.hero.x - x) < 8, 'reaches tile ' + col)
+    assert.ok(lighthouse.ground)
+  }
+  function door(room: number, side: 'left' | 'right') {
+    walk(rooms[room]!.col + HUSH_DOOR_OFFSETS[side])
+    frame(['down'], ['down'])
+    rest()
+  }
+  rest()
+  walk(10)
+  assert.equal(lighthouse.power, 'bottled-storm')
+  for (const [index, room] of rooms.entries()) {
+    const forward = room.drip
+    const back = forward === 'right' ? 'left' : 'right'
+    assert.equal(lighthouse.hushDripNow(index), back)
+    door(index, forward)
+    assert.equal(Math.floor(lighthouse.hero.x / (24 * TILE)), index)
+    walk(room.col + 12)
+    frame(['right'])
+    rest()
+    frame([], ['x'])
+    rest(30)
+    assert.equal(lighthouse.hushDripNow(index), forward, 'storm turns lens')
+    door(index, forward)
+    if (index < rooms.length - 1) {
+      assert.equal(Math.floor(lighthouse.hero.x / (24 * TILE)), index + 1)
+    } else {
+      assert.ok(lighthouse.cleared.includes('2-h'))
+    }
+  }
+  assert.ok(lighthouse.checkpoints[0]?.reached, 'keeper study checkpoint')
+  assert.equal(lighthouse.deaths, 0)
+}
+
+// The Lighthouse secret: the Lantern Gallery's third beam turn unseals the
+// roof hatch, and the rungs climb past the lamp to the Bypass Valve (⇢ sky-1).
+{
+  assert.ok(SECRET_EXITS_READY.has('2-h'))
+  const hatch = LIGHTHOUSE_HUSH.lighthouseHatch!
+  const rooms = LIGHTHOUSE_HUSH.mazeRooms!
+  const gallery = rooms[hatch.room]!
+  const run = new PlumberRun(
+    { rng: () => 0.5, sound: { play() {} }, demo: false, hiScore: 0 },
+    { customLevel: LIGHTHOUSE_HUSH },
+  )
+  function frame(held: ArcadeButton[] = [], pressed: ArcadeButton[] = []) {
+    const input = emptyInput()
+    for (const key of held) input.held[key] = true
+    for (const key of pressed) input.pressed[key] = true
+    run.update(input)
+  }
+  function rest(ticks = 24) {
+    for (let i = 0; i < ticks; i++) frame()
+  }
+  function walk(col: number) {
+    const x = (col + 0.5) * TILE
+    for (let i = 0; i < 300; i++) {
+      const error = x - run.hero.x - run.hero.vx * 3
+      if (Math.abs(error) < 2) break
+      frame([error > 0 ? 'right' : 'left'])
+    }
+    rest()
+    assert.ok(Math.abs(run.hero.x - x) < 8, 'reaches tile ' + col)
+    assert.ok(run.ground)
+  }
+  function door(room: number, side: 'left' | 'right') {
+    walk(rooms[room]!.col + HUSH_DOOR_OFFSETS[side])
+    frame(['down'], ['down'])
+    rest()
+  }
+  function stormLens(room: number) {
+    walk(rooms[room]!.col + 12)
+    frame(['right'])
+    rest()
+    frame([], ['x'])
+    rest(30)
+  }
+  function climb(ticks: number) {
+    for (let i = 0; i < ticks; i++) frame(['up'])
+    rest()
+  }
+  rest()
+  walk(10)
+  for (let index = 0; index < hatch.room; index++) {
+    stormLens(index)
+    door(index, rooms[index]!.drip)
+  }
+  assert.equal(Math.floor(run.hero.x / (24 * TILE)), hatch.room)
+  const floorY = run.hero.y
+  // Sealed: the rungs end under the roof and she cannot get out.
+  walk(hatch.col)
+  climb(240)
+  assert.ok(run.hero.y >= (hatch.row + 1) * TILE, 'hatch holds her inside')
+  frame([], ['a'])
+  rest(60)
+  assert.equal(run.hero.y, floorY)
+  // Two turns are not enough; the third opens the hatch.
+  stormLens(hatch.room)
+  stormLens(hatch.room)
+  assert.equal(run.lighthouseHatchOpen, false)
+  stormLens(hatch.room)
+  assert.equal(run.lighthouseHatchOpen, true)
+  // Gallery doors still follow the beam: three turns lights the way onward.
+  assert.equal(run.hushDripNow(hatch.room), gallery.drip)
+  walk(hatch.col)
+  climb(320)
+  assert.ok(run.hero.y < hatch.row * TILE, 'stands on the lantern roof')
+  assert.ok(run.ground)
+  const tokens = run.tokens
+  walk(LIGHTHOUSE_HUSH.secretExit!.col)
+  assert.ok(run.tokens > tokens, 'gallery token trail')
+  frame(['down'], ['down'])
+  assert.equal(run.mode, 'clear', 'deliberate Bypass Valve clear')
+  assert.equal(run.clearedExit, 'secret')
+  assert.ok(run.cleared.includes('2-h'))
+  assert.equal(run.deaths, 0)
+}

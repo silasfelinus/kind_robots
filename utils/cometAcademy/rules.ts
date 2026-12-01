@@ -1704,6 +1704,10 @@ export function assignPlayerCase(run: AcademyRun, caseId: string): AcademyRun {
   }
 }
 
+function followerAssignmentLimit(day: number): number {
+  return day <= 7 ? 1 : day <= 14 ? 2 : 3
+}
+
 /** Narrative-first nights retain exactly the same incident deck, seeded
  * resolution, contacts, injuries, evidence and thirty-day finale. Only the
  * manual roster/patrol board is replaced by one consequential story choice. */
@@ -1755,14 +1759,16 @@ export function chooseNovelNight(
     // Contacts volunteer for the remaining emergencies rather than vanishing
     // just because the player chose the visual-novel interface.
     const others = cases.filter((incident) => incident.id !== caseId)
+    const limit = followerAssignmentLimit(run.day)
     // Coordination reserves a partner before staffing the other calls.
     const offset = choice === 'coordinate' && available.length ? 1 : 0
     if (offset) assignments.push({ caseId, students: [available[0]!] })
     for (const [index, incident] of others.entries()) {
+      if (assignments.length >= limit) break
       const friend = available[index + offset]
       if (friend) assignments.push({ caseId: incident.id, students: [friend] })
     }
-    if (!offset) {
+    if (!offset && assignments.length < limit) {
       const leadSupport = available[others.length]
       if (leadSupport) assignments.push({ caseId, students: [leadSupport] })
     }
@@ -1813,7 +1819,7 @@ export function assignTeam(
   if (
     run.flowVersion === 3 &&
     selected.length &&
-    remaining.length >= (run.day <= 7 ? 1 : run.day <= 14 ? 2 : 3)
+    remaining.length >= followerAssignmentLimit(run.day)
   )
     return run
   return {

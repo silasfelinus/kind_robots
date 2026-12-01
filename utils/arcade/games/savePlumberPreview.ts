@@ -56,6 +56,7 @@ import {
   ciderDoorCue,
   CIDER_GUIDE_CROSSING,
   CIDER_DECOY_CROSSING,
+  LIGHTHOUSE_LENS_OFFSET,
   enclosedPipeRooms,
   parseStage,
   isSlope,
@@ -344,6 +345,7 @@ type Platform = {
   baseX: number
   baseY: number
   sign: number
+  phase?: number
   dx: number
   dy: number
 }
@@ -528,7 +530,13 @@ export function solarGustPhase(gust: SolarGust, tick: number) {
 }
 
 /** A spring pad; `fish` marks a Low Tide fish flopping on the dry bed. */
-type Spring = { x: number; y: number; squash: number; fish?: boolean }
+type Spring = {
+  x: number
+  y: number
+  squash: number
+  fish?: boolean
+  harvest?: number
+}
 type Token = { x: number; y: number; taken: boolean }
 type Checkpoint = { x: number; y: number; reached: boolean }
 type Wave = { x: number; y: number; dir: number }
@@ -551,6 +559,7 @@ export const RESERVE_DROP_FRAMES = 300
 type Gust = { x: number; y: number; dir: number; life: number }
 /** A brass key: carried one at a time, it opens one padlocked bolt. */
 export type BrassKey = {
+  wheel?: boolean
   x: number
   y: number
   homeX: number
@@ -916,11 +925,18 @@ export class PlumberRun implements ArcadeGameInstance {
   snowballs: Snowball[] = []
   fragileIce = new Map<number, number>()
   springs: Spring[] = []
+  private harvestStartedAt = 0
+  harvestBounces = 0
   tokensOnMap: Token[] = []
   checkpoints: Checkpoint[] = []
   goal: { x: number; y: number } | null = null
   secretGoal: { x: number; y: number } | null = null
+  private secretWheelRequired = false
   private clearExit: 'normal' | 'secret' = 'normal'
+  /** Which exit ended the stage now clearing. */
+  get clearedExit(): 'normal' | 'secret' {
+    return this.clearExit
+  }
   valves: { x: number; y: number; open: boolean }[] = []
   /** Scale plates: each is down while Ballast Boots, a parked Gurgle, a set-down crate or a resting springfruit weighs it. */
   plates: { x: number; y: number; down: boolean }[] = []
@@ -994,6 +1010,11 @@ export class PlumberRun implements ArcadeGameInstance {
   /** The Hush House room she is in and the flip lines crossed this visit. */
   private hushRoom = -1
   private fermentDoors = false
+  private lighthouseLens = false
+  private lensTurns = 0
+  private lighthouseHatch: StageDef['lighthouseHatch'] = undefined
+  /** The lighthouse roof hatch stays open once the beam has turned enough. */
+  lighthouseHatchOpen = false
   private ciderEnteredAt = 0
   private hushCrossed = new Set<number>()
   private hushLastX = 0
@@ -1759,6 +1780,10 @@ export class PlumberRun implements ArcadeGameInstance {
     this.pipeRooms = enclosedPipeRooms(stage)
     this.mazeRooms = def.mazeRooms
     this.fermentDoors = def.fermentDoors === true
+    this.lighthouseLens = def.lighthouseLens === true
+    this.lensTurns = 0
+    this.lighthouseHatch = def.lighthouseHatch
+    this.lighthouseHatchOpen = false
     this.ciderEnteredAt = this.tick
     this.fireflies = def.fireflies ?? []
     this.hushRoom = -1
@@ -1792,6 +1817,7 @@ export class PlumberRun implements ArcadeGameInstance {
       this.autopilot || this.demo || this.endless ? undefined : def.wildwater
     this.wildwaterActive = false
     this.wildwaterSpent = false
+    this.harvestBounces = 0
     this.ceilingLoopComplete = false
     this.wildwaterCells.clear()
     this.drainedCells.clear()
@@ -2018,6 +2044,7 @@ export class PlumberRun implements ArcadeGameInstance {
       : null
     this.windy = new Uint8Array(stage.cols)
     this.goal = null
+    this.secretWheelRequired = !!def.secretWheel
     this.secretGoal = def.secretExit
       ? {
           x: def.secretExit.col * TILE + TILE / 2,
@@ -2225,6 +2252,9 @@ export class PlumberRun implements ArcadeGameInstance {
           break
         case 'key':
           this.keys.push({
+            wheel:
+              def.secretWheel?.col === spawn.col &&
+              def.secretWheel.row === spawn.row,
             x: cx,
             y: bottom - 8,
             homeX: cx,
@@ -2274,6 +2304,7 @@ export class PlumberRun implements ArcadeGameInstance {
             baseX: x,
             baseY: y,
             sign: spawn.kind === 'lift' ? (lift++ % 2 ? -1 : 1) : 1,
+            phase: def.pistonPhases?.[spawn.col],
             dx: 0,
             dy: 0,
           })
@@ -2658,7 +2689,6 @@ export class PlumberRun implements ArcadeGameInstance {
       return false
     log.state = 'carried'
     this.carrying = true
-    this.score += 20
     this.sound.play('pickup')
     return true
   }
@@ -2926,7 +2956,9 @@ export class PlumberRun implements ArcadeGameInstance {
   }
 
   private get gurgleSurface(): number | null {
-    if (!this.mounted) return null
+    // A floating deck supports Gurgle even when its wake touches his feet.
+    // Do not switch to swimming until he actually leaves the deck.
+    if (!this.mounted || this.riding) return null
     const col = Math.floor(this.hero.x / TILE)
     const feet = this.hero.y + TALL
     let row = Math.floor((feet + 2) / TILE)
@@ -3060,6 +3092,7 @@ export class PlumberRun implements ArcadeGameInstance {
     if (this.upsideParlour) return this.updateCeilingLoop(keys)
     this.updatePlatforms()
     this.updateLowTide()
+    this.updateHarvestWind()
     if (this.immune) this.immune--
     if (this.cooldown) this.cooldown--
     if (this.swing) this.swing--
@@ -3327,8 +3360,16 @@ export class PlumberRun implements ArcadeGameInstance {
       this.ground &&
       Math.abs(this.secretGoal.x - hero.x) < 12 &&
       Math.abs(hero.y + TALL - this.secretGoal.y) < 4
-    )
-      return this.stageClear('secret')
+    ) {
+      if (!this.secretWheelRequired || this.heldKey?.wheel) {
+        if (this.secretWheelRequired && this.heldKey) {
+          this.heldKey.state = 'used'
+          this.heldKey = null
+        }
+        return this.stageClear('secret')
+      }
+      this.sound.play('blip')
+    }
     if (
       this.goal &&
       Math.abs(this.goal.x - hero.x) < 16 &&
@@ -3936,6 +3977,7 @@ export class PlumberRun implements ArcadeGameInstance {
         this.ground = false
         this.riding = null
         spring.squash = 12
+        if (spring.harvest !== undefined) this.harvestBounces++
         playPlumberCue(this.sound, 'spring')
       }
     }
@@ -4067,6 +4109,8 @@ export class PlumberRun implements ArcadeGameInstance {
   hushDripNow(index: number): 'left' | 'right' {
     const room = this.mazeRooms![index]!
     if (this.fermentDoors) return this.ciderCue(index).forward
+    if (this.lighthouseLens)
+      return hushDrip(room, index === this.hushRoom ? this.lensTurns + 1 : 1)
     return hushDrip(room, index === this.hushRoom ? this.hushCrossed.size : 0)
   }
 
@@ -4086,6 +4130,7 @@ export class PlumberRun implements ArcadeGameInstance {
     const index = this.hushRoomAt(x)
     if (index !== this.hushRoom) {
       this.hushRoom = index
+      this.lensTurns = 0
       this.ciderEnteredAt = this.tick
       this.hushCrossed.clear()
       this.hushLastX = x
@@ -4117,11 +4162,15 @@ export class PlumberRun implements ArcadeGameInstance {
     for (const side of ['left', 'right'] as const) {
       const x = (room.col + HUSH_DOOR_OFFSETS[side]) * TILE + TILE / 2
       if (Math.abs(this.hero.x - x) > 10) continue
+      if (this.lighthouseLens && side !== this.hushDripNow(index)) {
+        this.sound.play('warn')
+        return true
+      }
       let destination = hushDestination(
         rooms,
         index,
         side,
-        this.hushDripNow(index),
+        this.lighthouseLens ? room.drip : this.hushDripNow(index),
       )
       if (
         this.fermentDoors &&
@@ -4141,6 +4190,7 @@ export class PlumberRun implements ArcadeGameInstance {
         : HUSH_FLOOR_ROW * TILE - TALL
       this.hero.vx = this.hero.vy = 0
       this.hushRoom = rooms.indexOf(target)
+      this.lensTurns = 0
       this.ciderEnteredAt = this.tick
       this.hushCrossed.clear()
       this.hushLastX = this.hero.x
@@ -4592,6 +4642,13 @@ export class PlumberRun implements ArcadeGameInstance {
       return true
     }
     this.wildwaterActive = true
+    if (wild.harvestWind) {
+      this.harvestStartedAt = this.tick
+      this.harvestBounces = 0
+      for (let i = 0; i < 4; i++)
+        this.springs.push({ x: 0, y: 0, squash: 0, harvest: i })
+      this.updateHarvestWind()
+    }
     if (wild.assembly) {
       this.assemblyFoes = this.foes
       this.foes = []
@@ -4757,7 +4814,25 @@ export class PlumberRun implements ArcadeGameInstance {
       .every((platform) => platform.sign === 0)
   }
 
+  private updateHarvestWind() {
+    const wind = this.wildwaterActive && this.wildwater?.harvestWind
+    if (!wind) return
+    const period = 320
+    for (const fruit of this.springs) {
+      if (fruit.harvest === undefined) continue
+      const elapsed = this.tick - this.harvestStartedAt
+      const progress = ((elapsed + fruit.harvest * 80) % period) / period
+      fruit.x = (wind.from + 0.5 + (wind.to - wind.from) * progress) * TILE
+      const descent = Math.min(1, progress * 2)
+      fruit.y = (wind.top + (wind.bottom - wind.top) * descent) * TILE
+    }
+  }
+
   private stopWildwater() {
+    if (this.wildwater?.harvestWind)
+      this.springs = this.springs.filter(
+        (spring) => spring.harvest === undefined,
+      )
     if (this.tiltRoller) {
       this.foes = this.foes.filter((foe) => foe !== this.tiltRoller)
       this.tiltRoller = null
@@ -4802,6 +4877,7 @@ export class PlumberRun implements ArcadeGameInstance {
     if (!wild || !this.wildwaterActive) return
     if (wild.ceilingLoop && !this.ceilingLoopComplete) return
     if (wild.assembly && !this.assemblyReady) return
+    if (wild.harvestWind && !this.harvestBounces) return
     const x = wild.pearl.col * TILE + TILE / 2
     const y = wild.pearl.row * TILE - 10
     if (
@@ -4900,6 +4976,7 @@ export class PlumberRun implements ArcadeGameInstance {
       held.x = hero.x
       held.y =
         hero.y - (this.carrying || this.heldRoller || this.heldFruit ? 28 : 8)
+      if (held.wheel) return
       const left = Math.floor((hero.x - HALF - 2) / TILE)
       const right = Math.floor((hero.x + HALF + 2) / TILE)
       const top = Math.floor((hero.y - 2) / TILE)
@@ -4920,7 +4997,7 @@ export class PlumberRun implements ArcadeGameInstance {
       if (key.y < hero.y - 10 || key.y > hero.y + TALL + 8) continue
       key.state = 'held'
       this.heldKey = key
-      this.score += 50
+      if (!key.wheel) this.score += 50
       playPlumberCue(this.sound, 'key')
       return
     }
@@ -4985,7 +5062,32 @@ export class PlumberRun implements ArcadeGameInstance {
       const row = Math.floor(gust.y / TILE)
       const s = this.solidAt(col, row)
       const panel = this.stormPanel
+      const room = this.mazeRooms?.[this.hushRoom]
       if (
+        this.lighthouseLens &&
+        room &&
+        gust.life > 0 &&
+        col === room.col + LIGHTHOUSE_LENS_OFFSET &&
+        row === HUSH_FLOOR_ROW - 1
+      ) {
+        this.lensTurns++
+        gust.life = 0
+        playPlumberCue(this.sound, 'portal')
+        const hatch = this.lighthouseHatch
+        if (
+          hatch &&
+          !this.lighthouseHatchOpen &&
+          this.hushRoom === hatch.room &&
+          this.lensTurns >= hatch.turns
+        ) {
+          // The beam's third sweep unseals the roof: the rungs run on through.
+          this.lighthouseHatchOpen = true
+          this.setSolid(hatch.col - 1, hatch.row, 0)
+          this.setSolid(hatch.col, hatch.row, SOLID_LADDER)
+          this.setSolid(hatch.col + 1, hatch.row, 0)
+          playPlumberCue(this.sound, 'checkpoint')
+        }
+      } else if (
         gust.life > 0 &&
         panel &&
         !this.stormPanelOpen &&
@@ -6713,7 +6815,10 @@ export class PlumberRun implements ArcadeGameInstance {
     if (p.kind === 'piston')
       return {
         x: p.baseX,
-        y: p.baseY + 64 * (0.5 - 0.5 * Math.cos((t * Math.PI * 2) / 220)),
+        y:
+          p.baseY +
+          64 *
+            (0.5 - 0.5 * Math.cos(((t + (p.phase ?? 0)) * Math.PI * 2) / 220)),
       }
     const phase =
       (this.liftReverseAt === null ? t : 2 * this.liftReverseAt - t) +
@@ -8411,7 +8516,39 @@ export class PlumberRun implements ArcadeGameInstance {
     for (const [index, room] of (this.mazeRooms ?? []).entries()) {
       const center = (room.col + HUSH_ROOM_WIDTH / 2) * TILE
       this.text(g, room.name.toUpperCase(), center, 9 * TILE, 13)
-      if (this.fermentDoors) {
+      if (this.lighthouseLens) {
+        const side = this.hushDripNow(index)
+        const lensX = (room.col + LIGHTHOUSE_LENS_OFFSET + 0.5) * TILE
+        const lensY = (HUSH_FLOOR_ROW - 0.5) * TILE
+        const doorX = (room.col + HUSH_DOOR_OFFSETS[side] + 0.5) * TILE
+        g.fillStyle = 'rgba(255, 226, 137, 0.22)'
+        g.beginPath()
+        g.moveTo(lensX, lensY)
+        g.lineTo(doorX, lensY - 54)
+        g.lineTo(doorX, lensY + 8)
+        g.closePath()
+        g.fill()
+        g.fillStyle = '#ffe289'
+        g.beginPath()
+        g.arc(lensX, lensY, 6, 0, Math.PI * 2)
+        g.fill()
+        this.text(g, 'X: STORM THE LENS', center, 11 * TILE, 11, '#ffe289')
+        const hatch = this.lighthouseHatch
+        if (hatch && hatch.room === index) {
+          const turns =
+            index === this.hushRoom ? Math.min(this.lensTurns, hatch.turns) : 0
+          this.text(
+            g,
+            this.lighthouseHatchOpen
+              ? '↑ HATCH OPEN'
+              : `HATCH ${turns}/${hatch.turns}`,
+            (hatch.col + 0.5) * TILE,
+            (hatch.row + 2) * TILE,
+            10,
+            '#ffe289',
+          )
+        }
+      } else if (this.fermentDoors) {
         this.renderCiderHaunts(g, index)
       } else
         this.text(
@@ -8448,7 +8585,10 @@ export class PlumberRun implements ArcadeGameInstance {
         drawSprite(g, PLUMBER_ART.prop('goal-valve'), x, y, 48)
         if (ceiling) g.restore()
         this.text(g, '↓ DOOR', x, y + (ceiling ? 58 : -52), 11)
-        if (this.fermentDoors && side === this.hushDripNow(index)) {
+        if (
+          (this.fermentDoors || this.lighthouseLens) &&
+          side === this.hushDripNow(index)
+        ) {
           g.fillStyle = '#f8c76f'
           g.fillRect(x - 12, y - 58, 24, 3)
         }
@@ -9085,6 +9225,22 @@ export class PlumberRun implements ArcadeGameInstance {
         this.drawFloppingFish(g, spring.x, spring.y, squash)
         continue
       }
+      if (spring.harvest !== undefined) {
+        if (
+          !drawSprite(
+            g,
+            PLUMBER_ART.prop('springfruit'),
+            spring.x,
+            spring.y,
+            18,
+            {
+              squash,
+            },
+          )
+        )
+          drawSpringfruit(g, spring.x, spring.y, squash)
+        continue
+      }
       if (
         drawSprite(g, PLUMBER_ART.prop('springstep'), spring.x, spring.y, 20, {
           squash,
@@ -9253,7 +9409,12 @@ export class PlumberRun implements ArcadeGameInstance {
     if (this.secretGoal && this.stormPanelOpen) {
       const { x, y } = this.secretGoal
       drawSprite(g, PLUMBER_ART.prop('goal-valve'), x, y, 30)
-      this.text(g, '↓ SECRET EXIT', x, y - 34, 10, '#ff9fd6')
+      const label = this.secretWheelRequired
+        ? this.heldKey?.wheel
+          ? '↓ FIT WHEEL'
+          : 'FIND VALVE WHEEL'
+        : '↓ SECRET EXIT'
+      this.text(g, label, x, y - 34, 10, '#ff9fd6')
     }
     if (
       this.goal &&
@@ -9515,6 +9676,7 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     if (wild.ceilingLoop && !this.ceilingLoopComplete) return
     if (wild.assembly && !this.assemblyReady) return
+    if (wild.harvestWind && !this.harvestBounces) return
     const x = wild.pearl.col * TILE + TILE / 2
     const y = wild.pearl.row * TILE - 10
     g.fillStyle = '#e8fbff'
@@ -9734,7 +9896,18 @@ export class PlumberRun implements ArcadeGameInstance {
       if (key.state === 'used') continue
       if (key.state === 'held' && this.mode !== 'play') continue
       const bob = key.state === 'waiting' ? Math.sin(t / 14 + key.x) * 2 : 0
-      drawBrassKey(g, key.x, key.y + bob)
+      if (key.wheel) {
+        if (
+          !drawSprite(
+            g,
+            PLUMBER_ART.prop('goal-valve'),
+            key.x,
+            key.y + bob + 10,
+            24,
+          )
+        )
+          drawBrassKey(g, key.x, key.y + bob)
+      } else drawBrassKey(g, key.x, key.y + bob)
     }
   }
 

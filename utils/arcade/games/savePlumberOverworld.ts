@@ -22,6 +22,7 @@ import GEN2 from './savePlumberGen2Worlds.json'
 import {
   CAMPAIGN,
   DRIP_PARLOUR,
+  LIGHTHOUSE_HUSH,
   GEAR_COURSE_CODES,
   nodeOfCourse,
   optionalCourse,
@@ -280,6 +281,7 @@ export const SECRET_EXITS_READY: ReadonlySet<string> = new Set([
     (def) => BY_STAGE.get(def.code)!.id,
   ),
   DRIP_PARLOUR.code,
+  LIGHTHOUSE_HUSH.code,
 ])
 
 export function mapNode(id: string | undefined): MapNode | undefined {

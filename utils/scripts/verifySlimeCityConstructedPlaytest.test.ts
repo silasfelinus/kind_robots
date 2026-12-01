@@ -109,7 +109,9 @@ for (const crew of TEAMS) {
       )
       assert.ok(slot >= 0, crew.id + '/' + card.name + ' has a valid swap')
       founderSlots.add(slot)
-      deck[slot] = card.id
+      // A plan card already in the legacy starter (Feedback Burst since the
+      // 2026-12-01 card review) keeps its own slot.
+      if (!deck.includes(card.id)) deck[slot] = card.id
     }
     assert.deepEqual(
       loadoutProblems(crew.id, deck),

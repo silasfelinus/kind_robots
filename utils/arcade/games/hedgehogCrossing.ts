@@ -36,6 +36,12 @@ import {
 } from '../hedgehogCrossing/lanes'
 import type { Bot, LaneKind, LaneSpec, Touch } from '../hedgehogCrossing/lanes'
 import {
+  crossingMusic,
+  specialFor,
+  sweepFruit,
+  type SpecialCrossing,
+} from '../hedgehogCrossing/legOne'
+import {
   DASH_COOLDOWN,
   DASH_ROWS,
   DASH_TICKS,
@@ -1169,6 +1175,9 @@ class HedgehogCrossing implements ArcadeGameInstance {
   private foxTimer = 0
   private ladybug: { burrow: number; ticks: number } | null = null
   private ladybugTimer = 600
+  private special: SpecialCrossing | null = null
+  private wormSnack: { x: number; ticks: number } | null = null
+  private magpie: { x: number; ticks: number } | null = null
   private snakes: Snake[] = []
   private snakeSpeed = 0.5
   /** Hoglets standing on the median, waiting for a hedgehog to lead them (x of each). */
@@ -1202,10 +1211,17 @@ class HedgehogCrossing implements ArcadeGameInstance {
     this.startLevel(1)
   }
 
+  get music() {
+    return crossingMusic(this.level, this.row < MEDIAN_ROW)
+  }
+
   // --- setup -------------------------------------------------------------------
 
   private startLevel(level: number) {
     this.level = level
+    this.special = specialFor(level)
+    this.wormSnack = null
+    this.magpie = null
     this.home = new Array(BURROWS).fill(false)
     const esc = escalation(level)
     // The board is data: Park Lane with this level's remixes, built lane by lane by its kind.
@@ -1258,7 +1274,12 @@ class HedgehogCrossing implements ArcadeGameInstance {
       text: crossing
         ? `${crossing.region} ${crossing.crossing}/5`
         : `LEVEL ${level}`,
-      sub: 'WALK THEM HOME',
+      sub:
+        this.special?.kind === 'ladybugs'
+          ? 'CARRY FIVE LADYBUGS HOME'
+          : this.special?.kind === 'fruit'
+            ? 'COLLECT FRUIT BEFORE THE SWEEPER'
+            : 'WALK THEM HOME',
       ticks: 90,
     }
     this.bannerQueue = this.introsFor(level)
@@ -1336,6 +1357,7 @@ class HedgehogCrossing implements ArcadeGameInstance {
     this.updateSnakes()
     this.updateVisitors()
     this.updateHeron()
+    if (this.dead === 0 && this.levelClear === 0) this.updateSpecial()
 
     if (this.levelClear > 0) {
       if (--this.levelClear === 0) this.startLevel(this.level + 1)
@@ -1385,6 +1407,17 @@ class HedgehogCrossing implements ArcadeGameInstance {
 
   /** Waiting hoglets on the median and the lost hoglet on its log join the line when reached. */
   private pickUp() {
+    this.pickUpSpecial()
+    if (
+      this.row === MEDIAN_ROW &&
+      this.wormSnack &&
+      Math.abs(this.hx - this.wormSnack.x) < 12
+    ) {
+      this.addScore(300, this.hx, rowY(MEDIAN_ROW))
+      this.wormSnack = null
+      this.magpie = null
+      this.sound.play('pickup')
+    }
     if (this.parade.length >= MAX_PARADE) return
     if (this.row === MEDIAN_ROW) {
       const i = this.waiting.findIndex((x) => Math.abs(x - this.hx) < 14)
@@ -1537,7 +1570,65 @@ class HedgehogCrossing implements ArcadeGameInstance {
     }
   }
 
+  private updateSpecial() {
+    if (!this.special) return
+    if (sweepFruit(this.special)) {
+      this.banner = {
+        text: 'STALL SWEPT!',
+        sub: 'FRESH FRUIT IS READY',
+        ticks: 75,
+      }
+      this.sound.play('warn')
+    }
+  }
+
+  private pickUpSpecial() {
+    const s = this.special
+    if (!s || this.row !== MEDIAN_ROW) return
+    if (s.kind === 'ladybugs' && s.carried !== null) return
+    const index = s.waiting.findIndex((x) => Math.abs(x - this.hx) < 13)
+    if (index < 0) return
+    const x = s.waiting.splice(index, 1)[0]!
+    if (s.kind === 'ladybugs') s.carried = x
+    else {
+      s.delivered++
+      if (s.delivered === 5) {
+        this.addScore(1000, this.hx, rowY(MEDIAN_ROW))
+        this.banner = {
+          text: 'FRUIT SAVED!',
+          sub: 'TAKE THE FAMILY HOME',
+          ticks: 90,
+        }
+      }
+    }
+    this.sound.play('pickup')
+    this.fx.burst(this.hx, rowY(MEDIAN_ROW) + 10, this.fxRng, { count: 9 })
+  }
+
   private updateVisitors() {
+    if (this.level >= 2 && this.level <= 10) {
+      if (!this.wormSnack && this.tick % 780 === 0) {
+        this.wormSnack = {
+          x: 50 + (Math.floor(this.tick / 780) % 5) * 50,
+          ticks: 420,
+        }
+      }
+      if (this.wormSnack) {
+        this.wormSnack.ticks--
+        if (this.wormSnack.ticks === 120) {
+          this.magpie = { x: -20, ticks: 120 }
+          this.sound.play('warn')
+        }
+        if (this.magpie) {
+          this.magpie.x += (this.wormSnack.x - this.magpie.x) * 0.055
+          this.magpie.ticks--
+        }
+        if (this.wormSnack.ticks <= 0) {
+          this.wormSnack = null
+          this.magpie = null
+        }
+      }
+    }
     if (this.fox && --this.fox.ticks <= 0) this.fox = null
     if (this.ladybug && --this.ladybug.ticks <= 0) this.ladybug = null
     const empty = this.home
@@ -1639,6 +1730,27 @@ class HedgehogCrossing implements ArcadeGameInstance {
     if (this.fox?.burrow === burrow) {
       this.die('bonk', 'THE FOX WOKE UP')
       return
+    }
+    const special = this.special
+    if (
+      special &&
+      (special.kind === 'ladybugs'
+        ? special.carried === null
+        : special.delivered < 5)
+    ) {
+      this.banner = {
+        text:
+          special.kind === 'ladybugs' ? 'FIND A LADYBUG!' : 'SAVE THE FRUIT!',
+        sub: 'BACK TO THE MEDIAN',
+        ticks: 90,
+      }
+      this.resetHedgehog()
+      return
+    }
+    if (special?.kind === 'ladybugs') {
+      special.delivered++
+      special.carried = null
+      this.addScore(LADYBUG_POINTS, burrowX(burrow), rowY(1))
     }
     this.home[burrow] = true
     const timeBonus = 10 * Math.floor(this.time / 30)
@@ -1761,6 +1873,10 @@ class HedgehogCrossing implements ArcadeGameInstance {
   }
 
   private die(kind: 'splash' | 'bonk', text: string) {
+    if (this.special?.carried !== null && this.special?.carried !== undefined) {
+      this.special.waiting.push(this.special.carried)
+      this.special.carried = null
+    }
     this.lives--
     this.dead = DEATH_TICKS
     this.deathKind = kind
@@ -1912,6 +2028,24 @@ class HedgehogCrossing implements ArcadeGameInstance {
       : this.row === MEDIAN_ROW
         ? !this.snakeNear(this.hx)
         : !this.creekDanger()
+    const special = this.special
+    if (
+      this.row === MEDIAN_ROW &&
+      special &&
+      special.waiting.length &&
+      (special.kind === 'fruit' || special.carried === null)
+    ) {
+      const target = [...special.waiting].sort(
+        (a, b) => Math.abs(a - this.hx) - Math.abs(b - this.hx),
+      )[0]!
+      const step = target < this.hx ? -TILE : TILE
+      if (Math.abs(target - this.hx) < 13) return frame
+      if (this.safeLanding(this.row, x + step)) {
+        if (step < 0) held.left = true
+        else held.right = true
+      }
+      return frame
+    }
     if (this.safeLanding(this.row - 1, x)) {
       held.up = true
       return frame
@@ -1973,6 +2107,7 @@ class HedgehogCrossing implements ArcadeGameInstance {
     this.renderBurrows(g)
     this.renderSnakes(g)
     this.renderHoglets(g)
+    this.renderSpecial(g)
     if (this.dead === 0 && !this.over && this.levelClear === 0) {
       this.renderHedgehog(g)
     } else if (this.dead > 0) {
@@ -1997,6 +2132,47 @@ class HedgehogCrossing implements ArcadeGameInstance {
     }
     vignette(g, W, H, 0.28)
     this.renderHud(g)
+  }
+
+  private renderSpecial(g: CanvasRenderingContext2D) {
+    const y = rowY(MEDIAN_ROW) + 10
+    const s = this.special
+    if (s) {
+      for (const x of s.waiting) {
+        const ramp = s.kind === 'ladybugs' ? RAMPS.ember : RAMPS.gold
+        glow(g, x, y, 10, ramp[4], 0.35)
+        shadedOrb(g, x, y, 5, ramp, { outline: INK })
+        g.fillStyle = s.kind === 'ladybugs' ? INK : RAMPS.leaf[4]
+        g.fillRect(x - 2, y - 2, 2, 2)
+        g.fillRect(x + 1, y + 1, 2, 2)
+      }
+      if (s.carried !== null) {
+        shadedOrb(g, this.hx + 8, rowY(this.row) + 3, 4, RAMPS.ember, {
+          outline: INK,
+        })
+      }
+      if (s.kind === 'fruit' && s.delivered < 5 && s.sweep < 180) {
+        const x = Math.min(W, ((180 - s.sweep) * W) / 180)
+        glow(g, x, y, 15, RAMPS.gold[4], 0.45)
+        bevel(g, x - 7, y - 6, 14, 12, RAMPS.steel, { depth: 2 })
+        g.fillStyle = RAMPS.ember[4]
+        g.fillRect(x - 4, y - 2, 8, 2)
+      }
+    }
+    if (this.wormSnack) {
+      for (let i = 0; i < 3; i++)
+        shadedOrb(g, this.wormSnack.x - 4 + i * 4, y + (i % 2), 3, RAMPS.pink, {
+          outline: INK,
+        })
+    }
+    if (this.magpie) {
+      const x = this.magpie.x
+      shadedOrb(g, x, y - 8, 6, RAMPS.steel, { outline: INK })
+      g.fillStyle = RAMPS.cream[4]
+      g.fillRect(x - 3, y - 10, 6, 3)
+      g.fillStyle = RAMPS.gold[3]
+      g.fillRect(x + 5, y - 8, 4, 2)
+    }
   }
 
   private renderGround(g: CanvasRenderingContext2D) {
@@ -2546,6 +2722,30 @@ class HedgehogCrossing implements ArcadeGameInstance {
       color: RAMPS.gold[3],
       outline: INK,
     })
+    if (this.special) {
+      const s = this.special
+      const label = s.kind === 'ladybugs' ? 'LADYBUGS' : 'FRUIT'
+      drawText(g, `${label} ${s.delivered}/5`, W / 2, 5, {
+        align: 'center',
+        color: RAMPS.gold[4],
+        outline: INK,
+      })
+      drawText(
+        g,
+        s.carried !== null
+          ? 'CARRY HOME'
+          : s.kind === 'fruit' && s.delivered < 5
+            ? `SWEEP ${Math.ceil(s.sweep / 60)}S`
+            : 'MEDIAN',
+        W / 2,
+        14,
+        {
+          align: 'center',
+          color: RAMPS.cream[4],
+          outline: INK,
+        },
+      )
+    }
     // Spare hedgehogs waiting on the lawn.
     const base = rowY(START_ROW + 1)
     hudPanel(g, 3, base + 4, 102, 24, RAMPS.earth)

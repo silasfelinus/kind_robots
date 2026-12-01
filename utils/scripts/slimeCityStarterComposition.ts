@@ -45,9 +45,11 @@ const rows = TEAMS.map((team) => {
 // crew past 58% in CPU sweeps. 2026-12-01 (t-079): Earworm Feedback, a
 // Bloodfairies starter trap, became a snare backup singer, so that starter
 // fields 15 (held-out sweep: Bloodfairies 50.7%, every crew 45-54%).
+// 2026-12-01 card review: Safety-Pin Stab became the Safety-Pin Sniper
+// fighter ("We can use more fighters"), so it fields 16.
 const FIGHTERS: Record<string, number> = {
   catgirls: 14,
-  bloodfairies: 15,
+  bloodfairies: 16,
   ironjaw: 13,
   riot: 14,
   undertow: 14,

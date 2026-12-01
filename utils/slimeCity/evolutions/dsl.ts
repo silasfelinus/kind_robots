@@ -46,7 +46,7 @@ export type EvoScope =
 
 export type EvoSummonWhere = 'neighbors' | 'nearest' | 'everyEmpty'
 /** Relocation is adjacent and needs an unoccupied friendly alley. */
-export type EvoShiftWhere = 'safe' | 'engage'
+export type EvoShiftWhere = 'safe' | 'engage' | 'free'
 
 export type EvoAction =
   | { do: 'damage'; n: number; to: EvoScope; pierce?: boolean }
@@ -123,6 +123,7 @@ export type EvoCondition =
   | 'targetHeavy'
   | 'crowd'
   | 'foesPresent'
+  | 'noFoes'
   | 'crewWhole'
 
 export interface EvoAbility {
@@ -316,7 +317,7 @@ const WHO: Record<EvoScope, string> = {
   allies: 'all allies',
   otherAllies: 'other allies',
   adjacentFoes: 'adjacent foes',
-  laneFoes: 'the 3 facing foes',
+  laneFoes: 'the foe across + sides',
   allFoes: 'all foes',
   randomFoe: 'a random foe',
   weakestFoe: 'the weakest foe',
@@ -460,9 +461,11 @@ export function evoActionText(a: EvoAction, subject: 'it' | 'self'): string {
     case 'shift':
       return (
         (a.to === 'self' ? 'sidestep' : 'shift the target') +
-        (a.where === 'safe'
-          ? ' to a free adjacent alley with no foe across'
-          : ' to a free adjacent alley across from a foe')
+        (a.where === 'free'
+          ? ' to a free adjacent alley'
+          : a.where === 'safe'
+            ? ' to a free adjacent alley with no foe across'
+            : ' to a free adjacent alley across from a foe')
       )
     case 'duel':
       return (
@@ -495,6 +498,7 @@ const COND: Record<EvoCondition, string> = {
   targetHeavy: 'if the target is a 2-play fighter',
   crowd: 'with 2+ allies on the field',
   foesPresent: 'if a foe is on the field',
+  noFoes: 'if no foe is on the field',
   crewWhole: 'with under 2 hurt allies',
 }
 const WHEN: Record<EvoTrigger, string> = {
@@ -532,7 +536,7 @@ function staticText(r: EvoStatic, kind: Kind): string[] {
     )
   if (r.hex)
     out.push(
-      (r.hex.to === 'across' ? 'Foe across' : '3 facing foes') +
+      (r.hex.to === 'across' ? 'Foe across' : 'Foe across + sides') +
         ' -' +
         r.hex.n +
         ' power.',

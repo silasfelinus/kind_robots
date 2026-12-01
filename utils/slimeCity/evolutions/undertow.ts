@@ -34,6 +34,8 @@ export const UNDERTOW_EVOLUTIONS: Record<string, CardEvolution> = {
   // or in reserve.
   'pipe-seer': {
     levelOneText: 'A piercing lookout that reads the drains for its crew.',
+    // Silas, #1384: "Include the draw effect with all levels and choices."
+    1: stage('Drain Listener', [on('enter', draw(1))]),
     2: stage('Reading the Flow', [on('enter', draw(1))]),
     3: stage('Oracle of the Drains', [on('turnStart', draw(1))], {
       pacifist: true,
@@ -42,7 +44,7 @@ export const UNDERTOW_EVOLUTIONS: Record<string, CardEvolution> = {
     // retires into the oracle only when two allies can carry the fighting.
     choice: {
       stage: stage('Pressure Point', [
-        on('enter', damage(3, 'strongestFoe', true)),
+        on('enter', damage(3, 'strongestFoe', true), draw(1)),
       ]),
       cpu: 'crowd',
     },

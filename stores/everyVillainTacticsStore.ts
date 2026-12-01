@@ -16,7 +16,11 @@ import {
 } from '~/utils/everyVillainTactics/privateDrafts'
 import { computed, ref, watch } from 'vue'
 import { IDENTITY_ARCS } from '~/utils/cometAcademy/identityArcs'
-import { personalCastFor } from '~/utils/everyVillainTactics/personalCasts'
+import {
+  personalCastFor,
+  personalPartnerCast,
+  personalPartnerChoices,
+} from '~/utils/everyVillainTactics/personalCasts'
 import { personalScienceNode } from '~/utils/everyVillainTactics/personalScienceScenes'
 import { personalRooftopNode } from '~/utils/everyVillainTactics/personalRooftopScenes'
 import { personalCrosswalkNode } from '~/utils/everyVillainTactics/personalCrosswalkScenes'
@@ -633,6 +637,7 @@ export const useEveryVillainTacticsStore = defineStore(
       lead: string,
       foil: string | null = null,
       crossfireCast?: 1 | 2,
+      crossfirePartner?: string,
     ) {
       if (!roster.some((u) => u.signature === lead)) return false
       const assignedFoil = foil ?? scriptedFoilFor(lead)
@@ -642,14 +647,21 @@ export const useEveryVillainTacticsStore = defineStore(
       perspective.value = view
       leadSignature.value = lead
       foilSignature.value = assignedFoil
-      resetBattle(crossfireCast)
+      resetBattle(crossfireCast, crossfirePartner)
       openScreen(null)
       return true
     }
-    function startCrossfire(view: TacticalPerspective, lead: string) {
+    function startCrossfire(
+      view: TacticalPerspective,
+      lead: string,
+      partner?: string,
+    ) {
       if (!['hero', 'villain'].includes(view)) return false
+      if (personalPartnerChoices(lead).length || partner !== undefined) {
+        if (!personalPartnerCast(lead, partner)) return false
+      }
       const cast = personalCastFor(lead)
-      if (!cast || !startStory(view, lead, cast.foil, 2)) return false
+      if (!cast || !startStory(view, lead, cast.foil, 2, partner)) return false
       const first = createSave({
         slot: 'auto',
         perspective: perspective.value,
@@ -1542,7 +1554,7 @@ export const useEveryVillainTacticsStore = defineStore(
     function reset() {
       resetBattle()
     }
-    function resetBattle(crossfireCast?: 1 | 2) {
+    function resetBattle(crossfireCast?: 1 | 2, crossfirePartner?: string) {
       state.value = trainingState(
         0x53a1b7,
         isPlaytest.value ? draft.value : undefined,
@@ -1550,6 +1562,7 @@ export const useEveryVillainTacticsStore = defineStore(
           lead: leadSignature.value,
           foil: foilSignature.value ?? undefined,
           crossfireCast,
+          crossfirePartner,
         },
       )
       story.value = createStory()

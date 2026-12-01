@@ -41,7 +41,9 @@ export const IRONJAW_EVOLUTIONS: Record<string, CardEvolution> = {
   'union-millwright': {
     levelOneText:
       'An armored millwright advances even when the line is jammed.',
-    stats: { 3: { attack: -1 } },
+    // Review note (Silas, 2026-12-01 PT): "Attack should be higher at levels
+    // 2 and 3."
+    stats: { 2: { attack: 1 }, 3: { attack: 1 } },
     2: stage('Keeps the Line Running', [
       on('turnStart', heal(2, 'woundedAlly')),
     ]),
@@ -85,7 +87,9 @@ export const IRONJAW_EVOLUTIONS: Record<string, CardEvolution> = {
   // strike the pacifist bridge before its next guard window.
   's2-ironjaw-union-bridgebearer': {
     levelOneText: 'A tough bridge makes a fragile picket on arrival.',
-    stats: { 3: { hp: 4 } },
+    // "Higher toughness at level 3. Add +2 power at level 3" (Silas, #1427).
+    // The L3 bridge is a pacifist, so the +2 power rides its aura.
+    stats: { 3: { hp: 8 } },
     1: stage('Night Shift Crossing', [on('enter', summon('nearest', 1, 2))]),
     2: stage('Load-Bearing Shift', [on('enter', summon('nearest', 1, 3))], {
       aura: { n: 1, to: 'adjacentAllies' },
@@ -96,7 +100,7 @@ export const IRONJAW_EVOLUTIONS: Record<string, CardEvolution> = {
         on('enter', summon('neighbors', 1, 4)),
         on('turnStart', guard(1, 'adjacentAllies')),
       ],
-      { pacifist: true, aura: { n: 1, to: 'adjacentAllies' } },
+      { pacifist: true, aura: { n: 3, to: 'adjacentAllies' } },
     ),
   },
   // Arc: a lion forged from the last working crane -> its crane arms swipe

@@ -49,6 +49,7 @@ import {
   backdropFor,
   figureFor,
   portraitFor,
+  speakerMood,
 } from '../monstrique/stageArt'
 import {
   CHAPTER_TWO_ROOMS,
@@ -554,7 +555,7 @@ assert.equal(
   portraitFor('francesca', 'wistful')?.src.endsWith('francesca-rueful.webp'),
   true,
 )
-assert.match(scene, /return 'wistful'/)
+assert.equal(speakerMood('francesca', 'I remember 1964.'), 'wistful')
 
 // Chapter Three stage art (t-023): seven rooms from round CH3-BRINE-BOTTOMS-R1,
 // the puzzle props pinned to their painted props, Laguna, Delta, Cherie and
@@ -653,7 +654,7 @@ assert.equal(
   true,
   'Francesca keeps her rueful look',
 )
-assert.match(scene, /return 'grudge'/)
+assert.equal(speakerMood('laguna', 'Zero dollars in royalties.'), 'grudge')
 for (const id of Object.keys(CHARACTER_MODELS))
   assert.doesNotMatch(
     id,
@@ -789,10 +790,15 @@ assert.equal(
 )
 assert.deepEqual(
   Object.keys(CAST_PORTRAITS.draculina ?? {}).sort(),
-  ['deadpan', 'double-take', 'neutral'],
+  ['deadpan', 'double-take', 'laughing', 'neutral'],
   'the Countess is sweet, bored or delighted; never sly before Chapter Six',
 )
-for (const mood of ['smirk', 'neutral', 'grudge', 'wistful'])
+assert.equal(
+  portraitFor('draculina', 'smirk')?.src.endsWith('draculina-laughing.webp'),
+  true,
+  'the Countess laughs with delight at her darling-and-honey lines',
+)
+for (const mood of ['neutral', 'grudge', 'wistful'])
   assert.equal(
     portraitFor('draculina', mood)?.src.endsWith('draculina-neutral.webp'),
     true,
@@ -843,7 +849,12 @@ assert.equal(
   portraitFor('marta', 'shock')?.src.endsWith('marta-neutral.webp'),
   true,
 )
-assert.equal(portraitFor('iris', 'neutral'), null)
+assert.equal(
+  portraitFor('iris', 'neutral')?.src,
+  '/monstress-convention/portraits/iris-neutral.webp',
+  'Iris has a painted bust (UI-PORTRAITS-R1, t-029)',
+)
+assert.equal(portraitFor('pip', 'neutral'), null)
 assert.match(
   scene,
   /v-if="backdrop"[\s\S]*?:src="backdrop\.src"[\s\S]*?:alt="backdrop\.alt"[\s\S]*?<svg\s+v-else[\s\S]*?data-testid="monstrique-room-fallback"/,
@@ -859,7 +870,11 @@ assert.match(
   scene,
   /data-testid="monstrique-stage-figure"[\s\S]*?:src="actor\.figure\.src"/,
 )
-assert.match(scene, /v-if="speakerPortrait"[\s\S]*?:src="speakerPortrait\.src"/)
+assert.match(scene, /:portrait="speakerPortrait"/)
+assert.match(
+  repoFile('components/monstrique/monstrique-stage-caption.vue'),
+  /v-if="portrait"[\s\S]*?:src="portrait\.src"/,
+)
 
 console.log(
   'Monstrique art pipeline: model sheets, multi-style prompts, LoRA datasets, dual-medium cutscenes, score and narrator passed',

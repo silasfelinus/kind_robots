@@ -1542,6 +1542,11 @@ jobs:
       - name: Monstrique finale epilogues, scrapbook ledger, title trailer and Saga budget
         run: npx tsx utils/scripts/verifyMonstriqueEndingsScrapbook.test.ts
 
+      # t-028: one tap looks, options and captions on the stage, every
+      # hotspot, verb and topic reachable in both editions.
+      - name: Monstrique touch stage, on-stage options and captions
+        run: npx tsx utils/scripts/verifyMonstriqueTouchUi.test.ts
+
       # Chapters Five and Six art lives in the lightest shard; shard 1 is at
       # its time limit.
       - name: Monstrique Chapters Five and Six paintings, cast, plates and crypt panel
@@ -1549,6 +1554,11 @@ jobs:
 
       - name: Monstrique art fixes, retouch sources and Norb's right-eye lens
         run: npx tsx utils/scripts/verifyMonstriqueArtFixes.test.ts
+
+      # t-029: painted busts for Iris and Norb in every mood, painted avatars,
+      # verb, item, button, title-menu and clue icons in place of glyphs.
+      - name: Monstrique painted UI portraits and icons
+        run: npx tsx utils/scripts/verifyMonstriqueUiArt.test.ts
 
       - name: Monstrique nav links admin-only, mature-off admin keeps them, CHILD never
         run: npx tsx utils/scripts/verifyMonstriqueNavVisibility.test.ts

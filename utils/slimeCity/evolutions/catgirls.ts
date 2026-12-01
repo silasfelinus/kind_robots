@@ -38,7 +38,8 @@ export const CATGIRL_EVOLUTIONS: Record<string, CardEvolution> = {
   // fragile; with no fallen ally its arrival brings no one back.
   'splice-runner': {
     levelOneText: 'A rooftop courier who can carry the injured out.',
-    stats: { 3: { hp: 4 } },
+    // Review note (Silas, 2026-12-01 PT): "Second level should be beefier. 5/8."
+    stats: { 2: { attack: 1, hp: 2 }, 3: { hp: 4 } },
     2: stage('Contraband Courier', [
       on('enter', heal(2, 'woundedAlly'), cleanse('woundedAlly')),
     ]),
@@ -60,10 +61,10 @@ export const CATGIRL_EVOLUTIONS: Record<string, CardEvolution> = {
   // fill neighboring alleys or root her to deny the escape.
   's1-roof-phantom': {
     levelOneText: 'A light rooftop scout: open lanes are her route.',
-    2: stage('Chimney Leap', [on('tap', when('acrossEmpty', boss(2)))]),
-    3: stage('Skyline Specter', [
-      on('tap', when('acrossEmpty', boss(2)), shift('self', 'safe')),
-    ]),
+    // Review note (Silas, 2026-12-01 PT): "Remove the 'no foe across'
+    // limitation."
+    2: stage('Chimney Leap', [on('tap', boss(2))]),
+    3: stage('Skyline Specter', [on('tap', boss(2), shift('self', 'free'))]),
   },
   // Arc: a back-alley vet who stitched her own tail -> night shifts for
   // strays -> the saint who passes her needle on.
@@ -88,7 +89,8 @@ export const CATGIRL_EVOLUTIONS: Record<string, CardEvolution> = {
   // and the kitten dies to almost anything.
   's2-catgirls-parapet-ghost-kitten': {
     levelOneText: 'A tiny rooftop terror; let it hold the parapet.',
-    stats: { 3: { attack: -3, hp: -15 } },
+    // "Should have higher toughness" (Silas, card review #1418).
+    stats: { 1: { hp: 2 }, 2: { hp: 2 }, 3: { attack: -3, hp: -9 } },
     2: stage('Gargoyle Stillness', [
       on('turnStart', guard(2, 'self')),
       on('death', stun('across')),
@@ -143,7 +145,9 @@ export const CATGIRL_EVOLUTIONS: Record<string, CardEvolution> = {
     // Choose one: or open the Emergency Ward and patch up the whole crew.
     // The CPU opens the ward once two or more allies are hurt.
     choice: {
-      stage: stage('Emergency Ward', [on('enter', heal(2, 'allies'))]),
+      // Silas, #1379: "The level choices aren't fair. Second choice should
+      // include draw 2."
+      stage: stage('Emergency Ward', [on('enter', heal(2, 'allies'), draw(2))]),
       cpu: 'crewWhole',
     },
   },
@@ -230,12 +234,15 @@ export const CATGIRL_EVOLUTIONS: Record<string, CardEvolution> = {
   // Trajectory: ROLE SHIFT (a heal that becomes a strike). Counterplay:
   // leave the alley across empty and the husk hits nothing.
   's2-catgirls-emergency-molt': {
-    levelOneText: 'One large heal; later the skin fights back.',
+    levelOneText:
+      'One large heal and a fresh card; later the skin fights back.',
+    // "Add a draw + 1 effect" (Silas, card review #1419).
+    1: stage('Fresh Skin', [on('enter', draw(1))]),
     2: stage('Tougher Hide', [
-      on('enter', armor(1, 'target'), cleanse('target')),
+      on('enter', armor(1, 'target'), cleanse('target'), draw(1)),
     ]),
     3: stage('Husk Burst', [
-      on('enter', armor(1, 'target'), damage(3, 'across')),
+      on('enter', armor(1, 'target'), damage(3, 'across'), draw(1)),
     ]),
   },
   // Arc: one stolen stealth trick -> the trick spreads down the line -> the

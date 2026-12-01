@@ -14,6 +14,8 @@ on:
       - 'utils/scripts/arcadeCabinetFixture.mjs'
       - 'utils/scripts/*Cabinet.browser.test.mjs'
       - 'utils/scripts/verifySavePlumberAudio.test.ts'
+      - 'utils/scripts/verifyCabinetBurrowBuddySoil.test.ts'
+      - 'utils/scripts/verifyBurrowBuddySpring.test.ts'
       - 'utils/scripts/verifySavePlumberFrontPage.test.ts'
       - 'utils/scripts/verifySavePlumberBossTaunts.test.ts'
       - 'utils/scripts/verifySavePlumberReading.test.ts'
@@ -137,6 +139,19 @@ jobs:
       - name: Superkate Spectrum — two devices, one account (guest adoption, 409 merge, switch, outage)
         if: always()
         run: node utils/scripts/verifySuperkateSpectrumAccounts.browser.test.mjs
+      - name: Burrow Buddy — actual soil, boss and season-save regressions
+        if: always()
+        run: npx tsx utils/scripts/verifyCabinetBurrowBuddySoil.test.ts
+      - name: Burrow Buddy — continuous Spring input replay
+        if: always()
+        run: npx tsx utils/scripts/verifyBurrowBuddySpring.test.ts
+        env:
+          BURROW_SPRING_REPLAY: cabinet-contract-shots/burrow-buddy/spring-replay.json
+      - name: Burrow Buddy — twelve gardens and Potting Shed at 390/768/1440
+        if: always()
+        run: node utils/scripts/verifyBurrowBuddyCabinet.browser.test.mjs
+        env:
+          BURROW_BUDDY_SHOTS: cabinet-contract-shots/burrow-buddy
       - name: Preserve cabinet states
         if: always()
         uses: actions/upload-artifact@v4

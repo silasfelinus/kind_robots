@@ -23,9 +23,9 @@ export const CLASH_TWISTS: Record<string, [string, string, string]> = {
   ],
   juggernaut: ['', '', 'Arrive: adjacent allies gain +1 armor.'],
   rat: [
-    'Every knockout adds +1 attack to later copies, up to +3.',
-    'Each prior Riot Rat death adds +1 attack (max +3). Explodes on defeat.',
-    'Each prior Riot Rat death adds +1 attack (max +3); death blasts adjacent foes for 2.',
+    'Every rat that falls, either side, gives Glitter Rats +1 attack, now and later.',
+    'Every rat that falls, either side, gives Glitter Rats +1 attack, now and later.',
+    'Every rat that falls gives Glitter Rats +1 attack; her death blasts adjacent foes for 2.',
   ],
   firebrand: [
     '',
@@ -44,13 +44,13 @@ export const CLASH_TWISTS: Record<string, [string, string, string]> = {
   ],
   broker: [
     '',
-    'When replacing an allied fighter, kill it and gain +2 attack and +2 life.',
-    'When replacing an allied fighter, kill it and gain +3 attack and +4 life.',
+    'When it replaces an allied fighter, gain +2 attack and +2 life.',
+    'When it replaces an allied fighter, gain +3 attack and +4 life.',
   ],
   collector: [
     '',
-    'Any rival death: +1 attack (max 10).',
-    'Any rival death: +1 attack (max 10) and heal 1.',
+    'Any rival death: +1 attack.',
+    'Any rival death: +1 attack and heal 1.',
   ],
   'merc-roof-dentist': [
     '',
@@ -74,19 +74,19 @@ export const CLASH_TWISTS: Record<string, [string, string, string]> = {
     'Arriving facing no foe: +1 attack and a fragile decoy beside it.',
   ],
   pounce: [
-    "Boost a fighter's power this round and refresh its AMBUSH strike.",
-    'Boost the target and refresh AMBUSH; one adjacent ally gains +1 power this round and refreshes AMBUSH.',
-    'Boost the target and refresh AMBUSH; both adjacent allies gain +2 power this round and refresh AMBUSH.',
+    'Your fighter gets the power this round and can strike even if it just arrived.',
+    'Same for the target and one adjacent ally, who gets +2 power this round.',
+    'Same for the target and both adjacent allies, who get +3 power this round.',
   ],
   reknit: [
     'Heal one friendly fighter.',
-    'Heal the chosen fighter and restore 2 life to its wounded neighbors.',
-    'Heal the target and adjacent wounded allies for 2; revive your last fallen ally as a fragile echo in a free lane.',
+    'Heal the target and its most hurt neighbor by the full amount.',
+    'Heal the target and both hurt neighbors fully; revive your last fallen ally as a fragile echo.',
   ],
   laser: [
-    'Stun a rival fighter in the chosen alley.',
-    'Stun the target and one neighboring rival; damage the target for 1.',
-    'Stun the target and both neighboring rivals; damage the target for 2.',
+    'Stun a rival fighter and deal 1 to it.',
+    'Stun the target and one neighboring rival; deal 2 to the target.',
+    'Stun the target and both neighboring rivals; deal 4 to the target.',
   ],
   pogo: [
     '',
@@ -99,9 +99,9 @@ export const CLASH_TWISTS: Record<string, [string, string, string]> = {
     'Its damaging hits heal every ally 1.',
   ],
   mosh: [
-    'Damage a rival and the fighters next to it.',
-    'Blast target and neighbors; foes two alleys away take 1.',
-    'Blast target and nearby foes; distant rivals and every ally take 1.',
+    'Deal 3 to a rival and to its hardest-hitting neighbor.',
+    'Deal 5 to a rival and to its hardest-hitting neighbor.',
+    'Deal 8 to a rival and to both its neighbors.',
   ],
   scrapper: [
     '',
@@ -124,14 +124,14 @@ export const CLASH_TWISTS: Record<string, [string, string, string]> = {
     'On defeat, deal 2 to all rivals and 1 to adjacent allies.',
   ],
   kaboom: [
-    '',
-    'Gains +1 attack when a friendly Volatile fighter dies.',
-    'Gains +2 attack on allied Volatile death and strikes the rival boss for 1.',
+    'Gains +1 attack for good when a friendly Volatile fighter dies.',
+    'Gains +1 attack for good when a friendly Volatile fighter dies.',
+    'Gains +2 attack for good when a friendly Volatile fighter dies.',
   ],
   confetti: [
-    'Blast a rival and its neighboring enemies.',
-    'Blast a rival and neighboring foes for 2; friendly neighbors take 1.',
-    'Blast the whole rival row; distant foes take 2 and every friendly fighter takes 1.',
+    'Blast a rival; its neighboring rivals take 2.',
+    'Blast a rival and neighboring foes for 3; friendly neighbors take 1.',
+    'Blast the whole rival row; nearby and distant foes take 3 and every friendly fighter takes 1.',
   ],
   eel: [
     '',
@@ -164,7 +164,7 @@ export const CLASH_TWISTS: Record<string, [string, string, string]> = {
     'All collectors gain +1 attack; a collector knockout heals your boss 1.',
   ],
   handshake: [
-    'Give one friend Collect.',
+    'Gain COLLECT.',
     'Give the target fighter COLLECT and grant it to adjacent allies.',
     'Give every friendly fighter COLLECT.',
   ],
@@ -195,29 +195,28 @@ export const CLASH_TWISTS: Record<string, [string, string, string]> = {
     'Spring: damage and stun the intruder; stun both neighboring foes, 1 damage each.',
   ],
   ninthlife: [
-    'Arrive beside an ally: it gains REGEN.',
-    'Arrive: one neighboring ally gains REGEN and survives its next lethal hit at 1 life.',
-    'Arrive: both neighboring allies gain REGEN and survive their next lethal hit at 1 life.',
+    'Arrive: both neighbors gain REGEN 2.',
+    'Arrive: both neighbors gain REGEN 3 and survive their next lethal hit at 1 life.',
+    'Arrive: every ally gains REGEN 3 and survives its next lethal hit at 1 life.',
   ],
   bloodwire: [
     'Hidden razor floss punishes one intruder.',
     'Spring: damage intruder and one neighboring rival for 1.',
     'Spring: damage intruder and both neighboring rivals for 2.',
   ],
-  pinprick: [
-    'Damage one rival fighter.',
-    'Double the hit if its victim was already wounded.',
-    'Double the hit; a wounded victim splashes 2 to adjacent foes.',
-  ],
+  // Safety-Pin Sniper (was the Safety-Pin Stab spell; Silas's card review,
+  // 2026-12-01 PT): a first-seventy fighter whose rules are its authored
+  // stages in evolutions/firstSeventy.ts.
+  pinprick: ['', '', ''],
   feedback: [
-    'Damage one rival fighter.',
-    'Blast the target; with a friendly neighbor, hit adjacent foes for 1.',
-    'Blast the target; with 4 friendly fighters, hit all other rivals for 2.',
+    'Hit a rival; its neighbors take 1.',
+    'Hit a rival; its neighbors take 2.',
+    'Hit a rival for 25; every other rival fighter takes 3.',
   ],
   overclock: [
     'Give the target fighter a temporary power boost.',
-    'Grant extra temporary power to the target fighter; it takes 1 recoil damage.',
-    'Grant the target fighter +4 temporary power; it takes 3 recoil and nearby foes take 2.',
+    'Boost the target fighter this round; it takes 1 recoil damage.',
+    'Boost the target fighter this round; it takes 3 recoil and nearby foes take 2.',
   ],
   shocktrap: [
     'Hidden plate damages and stuns its visitor (no attack or counterattack).',
@@ -227,27 +226,27 @@ export const CLASH_TWISTS: Record<string, [string, string, string]> = {
   ducttape: [
     'Repair one friendly fighter.',
     'Repair and permanently add 1 armor.',
-    'Repair, add armor and rebuild a fallen ally as a weak armored scrap echo.',
+    'Repair, add 2 armor and rebuild a fallen ally as a weak armored scrap echo.',
   ],
   firestorm: [
-    'Roll seeded damage against one rival fighter.',
-    'Roll seeded damage against a rival; reroll a weak result and keep the higher roll.',
-    'Roll seeded damage, reroll weak damage; deal 2 to neighboring rivals and 1 to friendly neighbors.',
+    'Roll random damage against one rival fighter.',
+    'Roll random damage against a rival; reroll a weak result and keep the higher roll.',
+    'Roll random damage, reroll weak damage; deal 3 to neighboring rivals and 1 to friendly neighbors.',
   ],
   fusevest: [
-    'Equip a fighter with VOLATILE: it explodes when defeated.',
-    "Grant VOLATILE; on defeat, deal 1 to the wearer's adjacent foes.",
-    'Grant VOLATILE; on defeat, deal 1 to all rivals and neighboring allies.',
+    'Grant VOLATILE 2: the wearer deals 2 when defeated.',
+    "Grant VOLATILE 4; on defeat, also deal 1 to the wearer's adjacent foes.",
+    'Grant VOLATILE 6; on defeat, also deal 1 to all rivals and neighboring allies.',
   ],
   drink: [
     'Temporarily boost the power of a friendly fighter.',
-    'Seeded 50% chance to gain +2 extra surge; otherwise 1 recoil.',
-    'Seeded 75% chance to gain +6 extra surge; otherwise 2 recoil.',
+    '50% chance: +2 more ⚔ this round. Otherwise the fighter takes 1 damage itself.',
+    '75% chance: +6 more ⚔ this round. Otherwise the fighter takes 2 damage itself.',
   ],
   blackout: [
-    'Stun a rival fighter.',
-    'Stun target and one adjacent rival; deal 1 to the target.',
-    'Stun target and both adjacent rivals; deal 2 to target and 1 to each neighbor.',
+    'Stun a rival fighter and deal 1 to it.',
+    'Stun target and one adjacent rival; deal 2 to the target.',
+    'Stun target and both adjacent rivals; deal 3 to target and 2 to each neighbor.',
   ],
   grate: [
     'Hidden grate wounds one intruder.',
@@ -260,19 +259,19 @@ export const CLASH_TWISTS: Record<string, [string, string, string]> = {
     'Wearer and adjacent friends each ignore their next stun.',
   ],
   collection: [
-    'Damage one rival fighter.',
-    'Damage a rival fighter; if damage lands, heal your boss for 1.',
-    'Damage a rival; on a hit, heal your boss 2 and grant nearby COLLECT allies +1 attack.',
+    'Damage one rival fighter; if damage lands, heal your boss for 1.',
+    'Damage a rival fighter; if damage lands, heal your boss for 2.',
+    'Damage a rival; on a hit, heal your boss 3 and grant nearby COLLECT allies +1 attack.',
   ],
   debttrap: [
     'Set a hidden debt trap in one alley.',
-    'Arm it here and a weak lien in one empty adjacent alley.',
-    'Arm it here and weak liens in both empty adjacent alleys.',
+    'Arm it here and a full copy in one empty adjacent alley.',
+    'Arm it here and full copies in both empty adjacent alleys.',
   ],
   hushmoney: [
-    'Heal a friendly fighter.',
     'Heal a friendly fighter and restore 1 life to your boss.',
-    'Heal a friendly fighter, restore 2 life to your boss, and give the fighter 2 shield.',
+    'Heal a friendly fighter and restore 2 life to your boss.',
+    'Heal a friendly fighter, restore 3 life to your boss, and give the fighter 2 shield.',
   ],
   'merc-bus-driver': [
     '',
@@ -291,9 +290,9 @@ export const CLASH_TWISTS: Record<string, [string, string, string]> = {
   ],
   // Final eleven from the first seventy-card evolution manifesto.
   shredders: [
-    'Arrive beside an ally: give it +1 power this round.',
+    'Arrive: both neighboring allies strike +2 this round.',
     'Arrive beside an ally: permanently sharpen that neighbor by +1 attack.',
-    'Arrive: both neighboring allies gain +1 lasting attack and PIERCE.',
+    'Arrive: both neighboring allies gain +3 lasting attack and PIERCE.',
   ],
   spurs: [
     'Arrive beside an ally: it strikes +1 this round.',
@@ -303,7 +302,7 @@ export const CLASH_TWISTS: Record<string, [string, string, string]> = {
   choker: [
     'Arrive beside an ally: it gains SWARM.',
     'Arrive: both neighboring allies gain SWARM.',
-    'Arrive: neighbors gain SWARM; while she stands, adjacent SWARM allies strike +1.',
+    'Neighbors gain SWARM; adjacent SWARM allies strike +1 while she stands.',
   ],
   wreckingfist: [
     'Permanently sharpen a friendly fighter.',
@@ -313,17 +312,17 @@ export const CLASH_TWISTS: Record<string, [string, string, string]> = {
   slap: [
     'Damage one selected rival fighter.',
     'Damage and stun one selected rival fighter.',
-    'Damage and stun a rival and each adjacent rival for 2.',
+    'Damage and stun a rival; each adjacent rival takes 4 and is stunned.',
   ],
   badluck: [
     'Arm an unpredictable grenade in one alley.',
-    'When sprung, a seeded 50% chance blasts a neighboring rival for 2.',
-    'Each neighboring rival independently has a 50% chance to take 3.',
+    'When sprung, a 50% chance blasts a neighboring rival for the full trap damage.',
+    'Each neighboring rival independently has a 50% chance to take the full trap damage.',
   ],
   fuse: [
     "Permanently boost a friendly fighter's attack.",
-    'Boost a fighter for good; 1 recoil.',
-    'Boost; burn the weakest adjacent ally for +4, else 2 recoil.',
+    'Boost a fighter for good; 3 damage to itself.',
+    'Boost; burn weakest adjacent ally for +4, else 4 to itself.',
   ],
   visor: [
     'Grant a fighter PIERCE, which ignores 1 armor.',

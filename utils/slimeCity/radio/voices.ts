@@ -64,9 +64,9 @@ export const RADIO_VOICES: RadioVoiceCard[] = [
     name: 'Saint Kaboom',
     role: 'Ringmaster of ANARKISS and host of Big Top Pirate FM',
     crew: 'riot',
-    voice: 'verse',
+    voice: 'alloy',
     instructions:
-      'A theatrical, glam ringmaster emcee. Grand, velvety, delighted by danger, rolling the R sounds, building every sentence toward a punchline or an explosion. Camp, warm and a little unhinged.',
+      'A theatrical, gender-fluid glam ringmaster emcee (she/they). Grand, velvety, delighted by danger, rolling the R sounds, building every sentence toward a punchline or an explosion. Camp, warm and a little unhinged.',
   },
   {
     id: 'queen-pin',
@@ -145,7 +145,7 @@ export const RADIO_VOICES: RadioVoiceCard[] = [
     name: 'The Man in the Drain',
     role: 'Anonymous caller who phones in from below the street',
     crew: null,
-    voice: 'alloy',
+    voice: 'verse',
     instructions:
       'A calm, eerie, polite caller speaking very slowly, as if from the bottom of a well. Childlike wonder about disturbing things. Dreamlike and unsettling, never loud.',
   },

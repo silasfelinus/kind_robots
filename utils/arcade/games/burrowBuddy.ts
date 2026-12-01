@@ -114,6 +114,29 @@ import {
   veggieForGarden,
 } from '../burrowBuddy/rules'
 import type { Mood, SlumpWorld, Veggie } from '../burrowBuddy/rules'
+import {
+  PATCHES_PER_SEASON,
+  SEASON_NAMES,
+  SHED_ITEMS,
+  isSeasonStart,
+  readBurrowSave,
+  seasonIndex,
+  shedPrice,
+  type BurrowSave,
+  type ShedItem,
+} from '../burrowBuddy/progression'
+import {
+  BOSS_HINTS,
+  BOSS_NAMES,
+  bossArena,
+  bossForGarden,
+  kettleCharge,
+  kettleSteam,
+  newSeasonBoss,
+  queenSurfaced,
+  type SeasonBoss,
+  type SeasonBossKind,
+} from '../burrowBuddy/bosses'
 
 export { BURROW_CURVES, VEGGIE_LADDER, veggieForGarden }
 
@@ -904,6 +927,19 @@ class BurrowBuddy implements ArcadeGameInstance {
   private veggie: { ticks: number; prize: Veggie } | null = null
   private dead = 0
   private levelClear = 0
+  private boss: SeasonBoss | null = null
+  private bossDefeated = false
+  private bossTurnips = new WeakSet<Turnip>()
+  private seeds = 0
+  private restored = 0
+  private gloves = 0
+  private startingTool = false
+  private extraTurnip = false
+  private mapHint = false
+  private shed = false
+  private shedChoice = 0
+  private interactiveShed: boolean
+  private checkpointSave?: BurrowSave
   private nextExtra = EXTRA_EVERY
   private floating: Floating[] = []
   private floaters: Floater[] = []
@@ -923,7 +959,139 @@ class BurrowBuddy implements ArcadeGameInstance {
     this.sound = options.sound
     this.demo = options.demo
     this.hiScore = options.hiScore
-    this.startLevel(1)
+    this.interactiveShed = !options.demo && options.selectScreen === true
+    const saved = this.demo ? null : readBurrowSave(options.resume)
+    if (saved) {
+      this.score = saved.score
+      this.lives = saved.lives
+      this.seeds = saved.seeds
+      this.restored = saved.garden - 1
+      this.gloves = saved.gloves
+      this.mapHint = saved.hint
+      this.nextExtra = (Math.floor(this.score / EXTRA_EVERY) + 1) * EXTRA_EVERY
+    }
+    this.startLevel(saved?.garden ?? 1)
+    this.startingTool = saved?.tool ?? false
+    this.extraTurnip = saved?.turnip ?? false
+    this.shed = this.interactiveShed && saved?.shed === true
+    this.saveCheckpoint()
+    if (!this.shed) this.applyShedSupplies()
+  }
+
+  get save(): BurrowSave | undefined {
+    return this.demo ? undefined : this.checkpointSave
+  }
+
+  get menuOpen(): boolean {
+    return this.shed
+  }
+
+  get touchActions() {
+    return this.shed ? { a: 'BUY', b: 'LEAVE' } : undefined
+  }
+
+  private saveCheckpoint() {
+    if (this.demo || !isSeasonStart(this.level)) return
+    this.checkpointSave = {
+      v: 1,
+      garden: this.level,
+      score: Math.min(5_000_000, this.score),
+      lives: Math.max(1, Math.min(99, this.lives)),
+      seeds: this.seeds,
+      gloves: this.gloves,
+      tool: this.startingTool,
+      turnip: this.extraTurnip,
+      hint: this.mapHint,
+      shed: this.shed,
+    }
+  }
+
+  private canBuy(item: ShedItem) {
+    if (this.seeds < shedPrice(item, this.level)) return false
+    if (item === 'buddy') return this.lives < 99
+    if (item === 'tool') return !this.startingTool
+    if (item === 'turnip') return !this.extraTurnip
+    if (item === 'dig') return this.gloves < 3
+    return !this.mapHint
+  }
+
+  private buySupply(item: ShedItem) {
+    if (!this.canBuy(item)) {
+      this.sound.play('warn')
+      return
+    }
+    this.seeds -= shedPrice(item, this.level)
+    if (item === 'buddy') this.lives++
+    else if (item === 'tool') this.startingTool = true
+    else if (item === 'turnip') this.extraTurnip = true
+    else if (item === 'dig') this.gloves++
+    else this.mapHint = true
+    this.saveCheckpoint()
+    this.sound.play('pickup')
+  }
+
+  private applyShedSupplies() {
+    if (this.startingTool) this.tools.long = TOOLS.long.ticks
+    if (this.extraTurnip) {
+      // Put the spare in undug soil, away from existing props and objectives.
+      outer: for (let y = 2; y < ROWS - 2; y++) {
+        for (let x = 1; x < COLS - 1; x++) {
+          if (
+            this.isDug(x, y) ||
+            this.solidAt(x, y) ||
+            this.turnipAt(x, y) ||
+            this.isDug(x, y + 1) ||
+            this.solidAt(x, y + 1) ||
+            this.plan.targets.some((c) => c.x === x && c.y === y)
+          )
+            continue
+          this.turnips.push({
+            tx: x,
+            ty: y,
+            state: 'idle',
+            t: 0,
+            drop: 0,
+            crushed: 0,
+          })
+          break outer
+        }
+      }
+    }
+    this.startingTool = false
+    this.extraTurnip = false
+  }
+
+  private updateShed(input: InputFrame) {
+    const count = SHED_ITEMS.length + 1
+    if (input.pressed.up || input.pressed.left)
+      this.shedChoice = (this.shedChoice + count - 1) % count
+    if (input.pressed.down || input.pressed.right)
+      this.shedChoice = (this.shedChoice + 1) % count
+    if (
+      input.pressed.b ||
+      input.pressed.start ||
+      (input.pressed.a && this.shedChoice === SHED_ITEMS.length)
+    ) {
+      this.shed = false
+      // Save the purchased supplies BEFORE consuming them. A season retry
+      // restores the same loadout, never charges a player a second time.
+      this.saveCheckpoint()
+      this.applyShedSupplies()
+      return
+    }
+    if (input.pressed.a) {
+      const item = SHED_ITEMS[this.shedChoice]
+      if (item) this.buySupply(item.id)
+    }
+  }
+
+  private nextGarden() {
+    this.startLevel(this.level + 1)
+    if (!isSeasonStart(this.level)) return
+    this.mapHint = false
+    this.shed = this.interactiveShed
+    this.shedChoice = 0
+    this.saveCheckpoint()
   }
 
   // --- the garden -------------------------------------------------------------------
@@ -1024,6 +1192,8 @@ class BurrowBuddy implements ArcadeGameInstance {
 
   private startLevel(level: number) {
     this.level = level
+    this.boss = null
+    this.bossDefeated = false
     this.levelTick = 0
     this.loadGarden(gardenFor(level, this.rng))
     this.dropped = 0
@@ -1131,22 +1301,11 @@ class BurrowBuddy implements ArcadeGameInstance {
     if (this.banner && --this.banner.ticks <= 0) this.banner = null
     if (this.over) return
     const controls = this.demo ? this.demoInput() : input
+    if (this.shed) {
+      this.updateShed(controls)
+      return
+    }
 
-    if (this.levelClear > 0) {
-      this.updateTurnips()
-      if (--this.levelClear === 0) this.startLevel(this.level + 1)
-      return
-    }
-    if (this.enemies.length === 0 && this.objectiveComplete()) {
-      // Let a falling turnip or slump land (and pay its bonus) before the garden clears.
-      this.updateTurnips()
-      this.updateSlumps()
-      const settling =
-        this.turnips.some((t) => t.state === 'fall') ||
-        this.slumps.some((s) => s.state === 'fall')
-      if (!settling) this.clearLevel()
-      return
-    }
     if (this.dead > 0) {
       if (--this.dead === 0) {
         if (this.lives <= 0) {
@@ -1159,6 +1318,26 @@ class BurrowBuddy implements ArcadeGameInstance {
       }
       return
     }
+
+    if (this.levelClear > 0) {
+      this.updateTurnips()
+      if (--this.levelClear === 0) this.nextGarden()
+      return
+    }
+    if (!this.boss && this.enemies.length === 0 && this.objectiveComplete()) {
+      // Let a falling turnip or slump land (and pay its bonus) before the garden clears.
+      this.updateTurnips()
+      this.updateSlumps()
+      const settling =
+        this.turnips.some((t) => t.state === 'fall') ||
+        this.slumps.some((s) => s.state === 'fall')
+      if (!settling) {
+        const kind = bossForGarden(this.level)
+        if (kind && !this.bossDefeated) this.beginBoss(kind)
+        else this.clearLevel()
+      }
+      return
+    }
     this.levelTick++
     this.updateTools()
     this.updatePlayer(controls)
@@ -1166,8 +1345,168 @@ class BurrowBuddy implements ArcadeGameInstance {
     for (const e of [...this.enemies]) this.updateEnemy(e)
     this.updateTurnips()
     this.updateSlumps()
+    this.updateBoss()
     this.checkWormDanger()
     this.updateVeggie()
+  }
+
+  private beginBoss(kind: SeasonBossKind) {
+    this.boss = newSeasonBoss(kind)
+    this.bossTurnips = new WeakSet()
+    this.loadGarden(bossArena(kind))
+    this.veggie = null
+    this.resetPlayer()
+    this.announceBoss()
+  }
+
+  private announceBoss() {
+    const b = this.boss!
+    this.banner = {
+      text: BOSS_NAMES[b.kind],
+      sub: BOSS_HINTS[b.kind][b.phase - 1],
+      ticks: 120,
+    }
+    this.sound.play('warn')
+  }
+
+  private advanceBoss() {
+    const b = this.boss!
+    if (b.phase === 3) {
+      const p = centre(b.x, b.y)
+      this.addScore(3500, p.x, p.y)
+      this.fx.burst(p.x, p.y, this.fxRng, { count: 40, speed: 3 })
+      this.boss = null
+      this.bossDefeated = true
+      this.sound.play('level')
+      return
+    }
+    b.phase = b.phase === 1 ? 2 : 3
+    b.ticks = 0
+    b.lastPuff = 0
+    b.x = 8
+    b.y = 7
+    if (b.kind === 'thimble' && b.phase === 2) {
+      b.hp = 4
+      this.enemies = [
+        { x: 3, y: 7 },
+        { x: 12, y: 7 },
+        { x: 8, y: 10 },
+      ].map((c) => this.newEnemy('grub', c, true))
+    } else if (b.kind === 'thimble') {
+      b.hp = 1
+      // Restore the uncut block for the finale even if it fell earlier.
+      this.loadGarden(bossArena(b.kind))
+      this.resetPlayer()
+    } else if (b.phase === 2) {
+      b.hp = 2
+      b.x = 4
+      // The two shell plates each have their own drop shaft.
+      this.loadGarden(bossArena(b.kind))
+      this.resetPlayer()
+      this.bossTurnips = new WeakSet()
+    } else {
+      b.hp = 6
+      b.x = 2
+    }
+    this.announceBoss()
+  }
+
+  private updateBoss() {
+    const b = this.boss
+    if (!b || this.dead > 0) return
+    b.ticks++
+    const p = at(this.player)
+    if (b.kind === 'thimble') {
+      if (b.phase === 1) {
+        // A visible ripple traces the next burrow, then she surfaces.
+        const cycle = Math.floor(b.ticks / 240)
+        b.x = [8, 5, 11][cycle % 3]!
+        if (b.hp < 12 && b.ticks - b.lastPuff > 48) {
+          b.hp++
+          b.lastPuff = b.ticks
+        }
+      }
+      if (b.phase !== 3 && queenSurfaced(b)) {
+        const q = centre(b.x, b.y)
+        if (Math.hypot(p.x - q.x, p.y - q.y) < 19) this.die('THIMBLE BUMP!')
+      }
+      return
+    }
+    if (b.phase === 1) {
+      if (b.ticks % 180 === 1) {
+        b.steamRow = Math.max(1, this.playerTile().ty)
+        this.sound.play('warn')
+      }
+      if (
+        kettleSteam(b) === 'active' &&
+        Math.abs(p.y - centre(0, b.steamRow).y) < 7
+      )
+        this.die('STEAMED!')
+    } else if (b.phase === 2) {
+      // A missed turnip is replaced; an already-dug shaft remains useful.
+      if (!this.turnips.some((t) => t.tx === b.x && t.state !== 'broken'))
+        this.turnips.push({
+          tx: b.x,
+          ty: 3,
+          state: 'idle',
+          t: 0,
+          drop: 0,
+          crushed: 0,
+        })
+    } else {
+      const cycle = Math.floor(b.ticks / 240)
+      const from = cycle % 2 === 0 ? 2 : 13
+      const to = 15 - from
+      const step = b.ticks % 240
+      b.x =
+        step < 65
+          ? from
+          : step < 100
+            ? from + (to - from) * ((step - 65) / 35)
+            : to
+      if (
+        kettleCharge(b) === 'charge' &&
+        Math.abs(p.y - centre(0, b.y).y) < 12 &&
+        Math.abs(p.x - centre(b.x, b.y).x) < 22
+      )
+        this.die('KETTLE CHARGE!')
+    }
+  }
+
+  /** Normal bubble lines hit a boss only in the appropriate phase/window. */
+  private puffBoss(tx: number, ty: number, from: { tx: number; ty: number }) {
+    const b = this.boss
+    if (!b || Math.abs(tx - b.x) > 0.75 || ty !== b.y) return false
+    const vulnerable =
+      b.kind === 'thimble'
+        ? b.phase !== 3 &&
+          queenSurfaced(b) &&
+          (b.phase === 1 || this.enemies.length === 0)
+        : b.phase === 1 ||
+          (b.phase === 3 &&
+            kettleCharge(b) === 'stunned' &&
+            this.facing === 0 &&
+            from.ty > b.y)
+    if (vulnerable) {
+      b.hp--
+      b.lastPuff = b.ticks
+      this.sound.play('blip')
+      if (b.hp <= 0) this.advanceBoss()
+    } else this.sound.play('shoot')
+    return true
+  }
+
+  private bossDrop(t: Turnip, x: number, top: number) {
+    const b = this.boss
+    if (!b || b.kind !== 'kettle' || b.phase !== 2 || this.bossTurnips.has(t))
+      return
+    const q = centre(b.x, b.y)
+    if (Math.abs(q.x - x) >= 12 || q.y <= top + 4 || q.y >= top + T + 6) return
+    this.bossTurnips.add(t)
+    b.hp--
+    this.sound.play('boom')
+    if (b.hp === 0) this.advanceBoss()
+    else b.x = 11
   }
 
   private isClay(x: number, y: number): boolean {
@@ -1188,7 +1527,7 @@ class BurrowBuddy implements ArcadeGameInstance {
     if (this.plan.objective === 'plant-seeds' && y === 0)
       this.carryingSeed = true
     const matches = (c: Cell) => c.x === x && c.y === y
-    if (!this.remainingTargets.some(matches)) return
+    if (!this.remainingTargets.some(matches) || this.solidAt(x, y)) return
     if (this.plan.objective === 'plant-seeds' && !this.carryingSeed) return
     this.remainingTargets = this.remainingTargets.filter((c) => !matches(c))
     this.carryingSeed = false
@@ -1336,7 +1675,9 @@ class BurrowBuddy implements ArcadeGameInstance {
       const pace =
         drill || (this.isDug(m.nx, m.ny) && this.linked(m.tx, m.ty, m.nx, m.ny))
           ? WALK_SPEED
-          : DIG_SPEED * (this.isClay(m.nx, m.ny) ? 0.5 : 1)
+          : DIG_SPEED *
+            (1 + this.gloves * 0.15) *
+            (this.isClay(m.nx, m.ny) ? 0.5 : 1)
       const slippery = (this.slime.get(cellKey(m.nx, m.ny)) ?? 0) > this.tick
       m.p += pace * (slippery ? 0.55 : 1)
       if (m.p >= 1) {
@@ -1447,6 +1788,10 @@ class BurrowBuddy implements ArcadeGameInstance {
         this.litLanterns.add(cellKey(tx, ty))
         this.sound.play('pickup')
         this.fx.burst(here.x, here.y, this.fxRng, { count: 8 })
+      }
+      if (!hits.length && this.puffBoss(tx, ty, from)) {
+        this.stream = { x0: start.x, y0: start.y, x1: end.x, y1: end.y, t: 8 }
+        return
       }
       const target = this.enemies.find(
         (e) => !hits.includes(e) && this.puffable(e) && this.near(e, here),
@@ -2009,6 +2354,7 @@ class BurrowBuddy implements ArcadeGameInstance {
   private crushUnder(t: Turnip) {
     const x = t.tx * T + T / 2
     const top = FY + t.ty * T + t.drop
+    this.bossDrop(t, x, top)
     for (const e of [...this.enemies]) {
       const p = this.enemyPos(e)
       if (e.ghost && !e.fleeing) continue
@@ -2140,6 +2486,12 @@ class BurrowBuddy implements ArcadeGameInstance {
       const x = c.x * T + T / 2
       const top = FY + c.y * T
       const edge = top + s.drop
+      const b = this.boss
+      if (b?.kind === 'thimble' && b.phase === 3) {
+        const q = centre(b.x, b.y)
+        if (Math.abs(q.x - x) < 20 && q.y >= top - 4 && q.y <= edge + 6)
+          this.advanceBoss()
+      }
       for (const e of [...this.enemies]) {
         if (e.ghost && !e.fleeing) continue
         const p = this.enemyPos(e)
@@ -2225,6 +2577,11 @@ class BurrowBuddy implements ArcadeGameInstance {
 
   private clearLevel() {
     this.levelClear = LEVEL_CLEAR_TICKS
+    if (this.level <= 24 && this.level > this.restored) {
+      this.restored = this.level
+      if (!this.demo)
+        this.seeds = Math.min(999, this.seeds + (this.bossDefeated ? 4 : 2))
+    }
     this.pumpTarget = null
     const p = at(this.player)
     this.fx.burst(p.x, p.y, this.fxRng, { count: 20, speed: 2.4 })
@@ -2336,13 +2693,87 @@ class BurrowBuddy implements ArcadeGameInstance {
       }
     }
     if (moving(this.player)) return frame
+    if (this.boss && !this.enemies.length) {
+      const b = this.boss
+      let target: Cell = { x: Math.round(b.x), y: b.y + 2 }
+      if (b.kind === 'thimble' && b.phase === 3) {
+        const block = this.slumps[0]
+        const cut = block?.cells
+          .flatMap((c) => [
+            { x: c.x - 1, y: c.y },
+            { x: c.x + 1, y: c.y },
+            { x: c.x, y: c.y + 1 },
+          ])
+          .find(
+            (c) =>
+              this.inField(c.x, c.y) &&
+              !this.solidAt(c.x, c.y) &&
+              !this.isDug(c.x, c.y),
+          )
+        target = cut ?? { x: 5, y: 8 }
+      } else if (b.kind === 'kettle' && b.phase === 2) {
+        const missing = [4, 5, 6, 7].find((y) => !this.isDug(b.x, y))
+        target =
+          missing === undefined ? { x: b.x - 2, y: 8 } : { x: b.x, y: missing }
+      } else {
+        if (b.kind === 'kettle' && b.phase === 1 && b.steamRow === target.y)
+          target.y++
+        if (me.tx === target.x && me.ty === target.y) {
+          if (this.pumpCooldown === 0) held.up = true
+          held.a = true
+          return frame
+        }
+      }
+      const todo = [{ x: me.tx, y: me.ty, dir: null as Dir | null }]
+      const seen = new Set([cellKey(me.tx, me.ty)])
+      for (let i = 0; i < todo.length; i++) {
+        const c = todo[i]!
+        if (c.x === target.x && c.y === target.y) {
+          if (c.dir !== null) held[names[c.dir]] = true
+          return frame
+        }
+        for (let d = 0 as Dir; d < 4; d = (d + 1) as Dir) {
+          const x = c.x + DX[d]!
+          const y = c.y + DY[d]!
+          const key = cellKey(x, y)
+          if (
+            !this.inField(x, y) ||
+            seen.has(key) ||
+            this.solidAt(x, y) ||
+            this.turnipAt(x, y)
+          )
+            continue
+          seen.add(key)
+          todo.push({ x, y, dir: c.dir ?? d })
+        }
+      }
+      return frame
+    }
     if (!this.enemies.length && !this.objectiveComplete()) {
-      const target =
+      let target =
         this.plan.objective === 'plant-seeds' && !this.carryingSeed
           ? { x: me.tx, y: 0 }
           : this.escorting
             ? { x: me.tx, y: 0 }
             : (this.worm ?? this.remainingTargets[0]!)
+      // The first two Keepsakes lie in the top row of actual slump blocks.
+      // Cut their supports instead of trying to walk through solid soil.
+      const block = this.blockAt(target.x, target.y)
+      if (block) {
+        const cut = block.cells
+          .flatMap((c) => [
+            { x: c.x - 1, y: c.y },
+            { x: c.x + 1, y: c.y },
+            { x: c.x, y: c.y + 1 },
+          ])
+          .find(
+            (c) =>
+              this.inField(c.x, c.y) &&
+              !this.solidAt(c.x, c.y) &&
+              !this.isDug(c.x, c.y),
+          )
+        target = cut ?? { x: this.start.tx, y: this.start.ty }
+      }
       const todo = [{ x: me.tx, y: me.ty, dir: null as Dir | null }]
       const seen = new Set([cellKey(me.tx, me.ty)])
       for (let i = 0; i < todo.length; i++) {
@@ -2387,37 +2818,74 @@ class BurrowBuddy implements ArcadeGameInstance {
       held[names[dx === 0 ? (dy > 0 ? 2 : 0) : dx > 0 ? 1 : 3]] = true
       return frame
     }
-    const step = (dir: Dir) => {
-      const nx = me.tx + DX[dir]!
-      const ny = me.ty + DY[dir]!
-      if (nx < 0 || nx >= COLS || ny < 1 || ny >= ROWS) return false
-      if (this.turnipAt(nx, ny) || this.blockAt(nx, ny)) return false
-      // Plain stones are in the way; a cracked one is worth pushing open.
-      const stone = this.stoneAt(nx, ny)
-      if (stone && !stone.cracked) return false
-      held[names[dir]] = true
-      return true
+    const blocked = (x: number, y: number) =>
+      !this.inField(x, y) || this.turnipAt(x, y) || this.solidAt(x, y)
+    const queue = [{ x: me.tx, y: me.ty, dir: null as Dir | null, dist: 0 }]
+    const seen = new Set([cellKey(me.tx, me.ty)])
+    let best: { dir: Dir; cost: number } | null = null
+    for (let i = 0; i < queue.length; i++) {
+      const c = queue[i]!
+      const distance = Math.abs(c.x - target.tx) + Math.abs(c.y - target.ty)
+      const aligned = c.x === target.tx || c.y === target.ty
+      let firingLane = aligned && distance >= 2 && distance <= reach
+      if (firingLane) {
+        const sx = Math.sign(target.tx - c.x)
+        const sy = Math.sign(target.ty - c.y)
+        for (let n = 1; n < distance; n++)
+          if (blocked(c.x + sx * n, c.y + sy * n)) firingLane = false
+      }
+      const dangerous = this.enemies.some((e) => {
+        if (e.ghost || e.inflate > 0 || e.kind === 'firefly') return false
+        const q = this.enemyTile(e)
+        return Math.abs(q.tx - c.x) + Math.abs(q.ty - c.y) <= 1
+      })
+      if (c.dir !== null && !dangerous) {
+        const cost =
+          c.dist +
+          (forStone
+            ? Math.abs(distance - 1) * 4
+            : firingLane
+              ? 0
+              : Math.abs(distance - 2) * 3 + 6)
+        if (!best || cost < best.cost) best = { dir: c.dir, cost }
+      }
+      if (c.dist >= 14 || (dangerous && c.dir !== null)) continue
+      for (let d = 0 as Dir; d < 4; d = (d + 1) as Dir) {
+        const x = c.x + DX[d]!
+        const y = c.y + DY[d]!
+        const k = cellKey(x, y)
+        if (y < 1 || blocked(x, y) || seen.has(k)) continue
+        seen.add(k)
+        queue.push({ x, y, dir: c.dir ?? d, dist: c.dist + 1 })
+      }
     }
-    if (dist <= 1) {
-      step(((this.facing + 2) % 4) as Dir)
-      return frame
+    const toward: Dir = dx === 0 ? (dy > 0 ? 2 : 0) : dx > 0 ? 1 : 3
+    if (
+      !forStone &&
+      (dx === 0 || dy === 0) &&
+      dist > 1 &&
+      !blocked(me.tx + DX[toward]!, me.ty + DY[toward]!)
+    ) {
+      held[names[toward]] = true
+    } else if (best) held[names[best.dir]] = true
+    else if (dist <= 1) {
+      for (const d of [((this.facing + 2) % 4) as Dir, 0, 1, 2, 3] as Dir[]) {
+        if (!blocked(me.tx + DX[d]!, me.ty + DY[d]!)) {
+          held[names[d]] = true
+          break
+        }
+      }
     }
-    if (dx === 0 || dy === 0) {
-      const toward: Dir = dx === 0 ? (dy > 0 ? 2 : 0) : dx > 0 ? 1 : 3
-      step(toward)
-      return frame
-    }
-    // Close the smaller gap first so the grub ends up in a straight line.
-    const alignX = Math.abs(dx) <= Math.abs(dy)
-    const first: Dir = alignX ? (dx > 0 ? 1 : 3) : dy > 0 ? 2 : 0
-    const second: Dir = alignX ? (dy > 0 ? 2 : 0) : dx > 0 ? 1 : 3
-    if (!step(first)) step(second)
     return frame
   }
 
   // --- render -------------------------------------------------------------------
 
   render(g: CanvasRenderingContext2D) {
+    if (this.shed || (this.levelClear > 0 && this.level <= 24)) {
+      this.renderSurface(g)
+      return
+    }
     const set =
       this.plan.season === 'spring'
         ? 0
@@ -2468,8 +2936,204 @@ class BurrowBuddy implements ArcadeGameInstance {
       })
     }
     this.renderSeasonFeatures(g)
+    this.renderBoss(g)
     vignette(g, W, H, 0.25)
     this.renderHud(g)
+  }
+
+  private renderSurface(g: CanvasRenderingContext2D) {
+    bandedGradient(
+      g,
+      0,
+      0,
+      W,
+      H,
+      [RAMPS.sky[1], RAMPS.sky[3], RAMPS.leaf[2], RAMPS.earth[1]],
+      12,
+    )
+    glow(g, W - 35, 23, 25, RAMPS.gold[3], 0.65)
+    shadedOrb(g, W - 35, 23, 9, RAMPS.gold, { outline: INK })
+    for (const c of CLOUDS) drawCloud(g, c.x, c.y, c.size)
+    hudPanel(g, 12, 7, W - 24, 27, RAMPS.leaf)
+    drawText(g, this.shed ? 'POTTING SHED' : 'SURFACE GARDEN', W / 2, 11, {
+      scale: 2,
+      align: 'center',
+      color: RAMPS.cream[4],
+      outline: INK,
+    })
+    drawText(
+      g,
+      `${this.restored}/24 PATCHES   ${this.seeds} SEEDS`,
+      W / 2,
+      25,
+      {
+        align: 'center',
+        color: RAMPS.gold[4],
+        outline: INK,
+      },
+    )
+    for (let season = 0; season < 4; season++) {
+      const y = 42 + season * (this.shed ? 24 : 44)
+      const ramp = [RAMPS.leaf, RAMPS.gold, RAMPS.rust, RAMPS.sky][season]!
+      drawText(g, SEASON_NAMES[season]!, 10, y + 5, {
+        color: ramp[4],
+        outline: INK,
+      })
+      for (let patch = 0; patch < PATCHES_PER_SEASON; patch++) {
+        const garden = season * PATCHES_PER_SEASON + patch + 1
+        const x = 65 + patch * 30
+        const done = garden <= this.restored
+        const current = garden === this.restored + 1
+        bevel(g, x, y, 26, this.shed ? 20 : 35, done ? ramp : RAMPS.earth, {
+          depth: 2,
+        })
+        if (done) {
+          drawSprite(
+            g,
+            FLOWER_SPRITES[season]!,
+            x + 13,
+            y + (this.shed ? 12 : 20),
+          )
+        } else {
+          drawText(g, String(garden), x + 13, y + 5, {
+            align: 'center',
+            color: RAMPS.cream[3],
+            outline: INK,
+          })
+        }
+        if (current) {
+          g.strokeStyle = RAMPS.cream[4]
+          g.strokeRect(x - 1, y - 1, 28, this.shed ? 22 : 37)
+        }
+        if (this.mapHint && season === seasonIndex(this.level) && patch === 2)
+          shadedOrb(g, x + 22, y + 4, 3, RAMPS.gold, { outline: INK })
+      }
+    }
+    if (!this.shed) {
+      hudPanel(g, 18, 225, W - 36, 24, RAMPS.leaf)
+      drawText(
+        g,
+        this.bossDefeated ? 'SEASON RESTORED!' : 'A NEW PATCH BLOOMS!',
+        W / 2,
+        233,
+        {
+          align: 'center',
+          color: RAMPS.cream[4],
+          outline: INK,
+        },
+      )
+      return
+    }
+    hudPanel(g, 7, 141, W - 14, 114, RAMPS.earth)
+    SHED_ITEMS.forEach((item, i) => {
+      const y = 147 + i * 16
+      const selected = this.shedChoice === i
+      if (selected) bevel(g, 11, y - 2, W - 22, 15, RAMPS.leaf, { depth: 1 })
+      const icon =
+        item.id === 'buddy'
+          ? LIFE_SPRITE
+          : item.id === 'tool'
+            ? TOOL_ICONS.long
+            : item.id === 'dig'
+              ? TOOL_ICONS.drill
+              : item.id === 'turnip'
+                ? TURNIP_SPRITE
+                : FLOWER_SPRITES[1]
+      if (icon) drawSprite(g, icon, 23, y + 5)
+      drawText(g, item.label, 36, y + 2, {
+        color: this.canBuy(item.id) ? RAMPS.cream[4] : RAMPS.steel[3],
+        outline: INK,
+      })
+      drawText(
+        g,
+        String(shedPrice(item.id, this.level)) + ' SEEDS',
+        W - 19,
+        y + 2,
+        {
+          align: 'right',
+          color: RAMPS.gold[4],
+          outline: INK,
+        },
+      )
+    })
+    const leaving = this.shedChoice === SHED_ITEMS.length
+    if (leaving) bevel(g, 11, 225, W - 22, 13, RAMPS.leaf, { depth: 1 })
+    drawText(g, 'CONTINUE TO GARDEN ' + this.level, W / 2, 228, {
+      align: 'center',
+      color: RAMPS.cream[4],
+      outline: INK,
+    })
+    drawText(
+      g,
+      leaving ? 'A LEAVE' : SHED_ITEMS[this.shedChoice]!.detail,
+      W / 2,
+      244,
+      {
+        align: 'center',
+        color: RAMPS.gold[4],
+        outline: INK,
+      },
+    )
+  }
+
+  private renderBoss(g: CanvasRenderingContext2D) {
+    const b = this.boss
+    if (!b) return
+    const q = centre(b.x, b.y)
+    const queen = b.kind === 'thimble'
+    if (!queen && b.phase === 1 && kettleSteam(b) !== 'quiet') {
+      const hot = kettleSteam(b) === 'active'
+      const y = centre(0, b.steamRow).y
+      g.fillStyle = hot ? 'rgba(255,230,210,0.72)' : 'rgba(255,160,50,0.32)'
+      g.fillRect(0, y - 7, W, 14)
+      if (hot)
+        for (let x = 0; x < W; x += 18) glow(g, x, y, 11, RAMPS.cream[4], 0.5)
+    }
+    if (!queen && b.phase === 3 && kettleCharge(b) !== 'stunned') {
+      g.fillStyle = 'rgba(255,115,45,0.28)'
+      g.fillRect(0, q.y - 9, W, 18)
+    }
+    if (queen && (b.phase === 3 || !queenSurfaced(b))) {
+      glow(g, q.x, q.y, 25, RAMPS.purple[4], 0.55)
+      for (let i = 0; i < 4; i++)
+        shadedOrb(
+          g,
+          q.x - 15 + i * 10,
+          q.y + Math.sin(this.tick / 8 + i) * 4,
+          6,
+          RAMPS.purple,
+          { outline: INK },
+        )
+    } else {
+      glow(g, q.x, q.y, 29, queen ? RAMPS.pink[3] : RAMPS.ember[3], 0.4)
+      shadedOrb(g, q.x, q.y, 20, queen ? RAMPS.pink : RAMPS.steel, {
+        outline: INK,
+      })
+      shadedOrb(g, q.x - 9, q.y - 4, 5, RAMPS.cream, { outline: INK })
+      shadedOrb(g, q.x + 9, q.y - 4, 5, RAMPS.cream, { outline: INK })
+      g.fillStyle = INK
+      g.fillRect(q.x - 10, q.y - 4, 3, 3)
+      g.fillRect(q.x + 8, q.y - 4, 3, 3)
+      if (queen) {
+        for (let i = -1; i <= 1; i++)
+          shadedOrb(g, q.x + i * 9, q.y - 18, 5, RAMPS.gold, { outline: INK })
+      } else if (b.phase === 2) {
+        bevel(g, q.x - 18, q.y - 15, 36, 9, RAMPS.steel, { depth: 2 })
+      } else if (b.phase === 3 && kettleCharge(b) === 'stunned') {
+        glow(g, q.x, q.y + 15, 12, RAMPS.gold[4], 0.65)
+      }
+    }
+    hudPanel(g, 68, FY + 2, 120, 21, queen ? RAMPS.pink : RAMPS.ember)
+    drawText(g, BOSS_NAMES[b.kind] + ' ' + b.phase + '/3', W / 2, FY + 5, {
+      align: 'center',
+      color: RAMPS.cream[4],
+      outline: INK,
+    })
+    const max = queen ? [12, 4, 1][b.phase - 1]! : [6, 2, 6][b.phase - 1]!
+    g.fillStyle = INK
+    g.fillRect(79, FY + 14, 98, 5)
+    g.fillStyle = queen ? RAMPS.pink[3] : RAMPS.ember[3]
+    g.fillRect(80, FY + 15, (96 * b.hp) / max, 3)
   }
 
   private renderSeasonFeatures(g: CanvasRenderingContext2D) {

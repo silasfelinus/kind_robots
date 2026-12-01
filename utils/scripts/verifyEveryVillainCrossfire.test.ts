@@ -34,7 +34,11 @@ import {
   personalFoilEnding,
 } from '../everyVillainTactics/personalFoilEndings'
 import { IDENTITY_ARCS, identityFor } from '../cometAcademy/identityArcs'
-import { crossfireStorytellers, crossfireStorytellerFinale, storytellerSceneNodes } from '../everyVillainTactics/crossfireStorytellers'
+import {
+  crossfireStorytellers,
+  crossfireStorytellerFinale,
+  storytellerSceneNodes,
+} from '../everyVillainTactics/crossfireStorytellers'
 import {
   ACCIDENT_SCIENCE_LINES,
   MAGIC_SCIENCE_LINES,
@@ -416,8 +420,20 @@ assert.deepEqual(
 )
 assert.equal(personalPartnerCast(pilotLead, pilotFoil), undefined)
 assert.equal(personalPartnerCast(pilotLead, undefined), undefined)
-assert.deepEqual(crossfireStorytellers(pilotLead, undefined, 'hero', 0, 'opening'), [])
-assert.deepEqual(crossfireStorytellers('accident-fire', 'tech-birthright', 'hero', 0, 'opening'), [])
+assert.deepEqual(
+  crossfireStorytellers(pilotLead, undefined, 'hero', 0, 'opening'),
+  [],
+)
+assert.deepEqual(
+  crossfireStorytellers(
+    'accident-fire',
+    'tech-birthright',
+    'hero',
+    0,
+    'opening',
+  ),
+  [],
+)
 for (const { signature } of pilotCandidates) {
   const cast = personalPartnerCast(pilotLead, signature)!
   const expected = [pilotLead, ...cast.allies, pilotFoil, ...cast.rivals]
@@ -451,23 +467,72 @@ for (const { signature } of pilotCandidates) {
       opening.story,
       opening.state,
     )
-    const openingVoices = crossfireStorytellers(pilotLead, signature, perspective, 0, 'opening')
-    assert.deepEqual(arrival.lines.slice(0, 2).map((line) => line.speaker), openingVoices.map((line) => line.speaker))
-    assert.equal(openingVoices[0]?.signature, perspective === 'villain' && signature === 'psychic-earth' ? 'tech-birthright' : signature)
-    const finales = [0, 1, 2, 3].map((ending) => crossfireStorytellerFinale(pilotLead, signature, perspective, ending))
+    const openingVoices = crossfireStorytellers(
+      pilotLead,
+      signature,
+      perspective,
+      0,
+      'opening',
+    )
+    assert.deepEqual(
+      arrival.lines.slice(0, 2).map((line) => line.speaker),
+      openingVoices.map((line) => line.speaker),
+    )
+    assert.equal(
+      openingVoices[0]?.signature,
+      perspective === 'villain' && signature === 'psychic-earth'
+        ? 'tech-birthright'
+        : signature,
+    )
+    const finales = [0, 1, 2, 3].map((ending) =>
+      crossfireStorytellerFinale(pilotLead, signature, perspective, ending),
+    )
     assert.ok(finales.every((lines) => lines.length === 2))
-    assert.equal(new Set(finales.flatMap((lines) => lines.map((line) => line.text))).size, 8)
-    assert.deepEqual(crossfireStorytellerFinale(pilotLead, signature, perspective, 4), [])
+    assert.equal(
+      new Set(finales.flatMap((lines) => lines.map((line) => line.text))).size,
+      8,
+    )
+    assert.deepEqual(
+      crossfireStorytellerFinale(pilotLead, signature, perspective, 4),
+      [],
+    )
     for (let chapter = 0; chapter < 6; chapter++) {
-      for (const beat of ['opening', 'pressure', 'rescue', 'evidence', 'command', 'defeat'] as const) {
-        const voices = crossfireStorytellers(pilotLead, signature, perspective, chapter, beat)
+      for (const beat of [
+        'opening',
+        'pressure',
+        'rescue',
+        'evidence',
+        'command',
+        'defeat',
+      ] as const) {
+        const voices = crossfireStorytellers(
+          pilotLead,
+          signature,
+          perspective,
+          chapter,
+          beat,
+        )
         assert.equal(voices.length, 2)
-        assert.deepEqual(new Set(voices.map((line) => line.signature)), new Set([signature, cast.rivals[1]]))
-        assert.equal(voices.find((line) => line.signature === signature)?.role, perspective === 'hero' ? 'sidekick' : 'henchman')
+        assert.deepEqual(
+          new Set(voices.map((line) => line.signature)),
+          new Set([signature, cast.rivals[1]]),
+        )
+        assert.equal(
+          voices.find((line) => line.signature === signature)?.role,
+          perspective === 'hero' ? 'sidekick' : 'henchman',
+        )
         const nodes = storytellerSceneNodes(voices)
-        assert.ok(nodes.every((node) => node.next === null && !node.choices && !node.branch))
+        assert.ok(
+          nodes.every(
+            (node) => node.next === null && !node.choices && !node.branch,
+          ),
+        )
         assert.ok(voices.every((line) => line.text.length > 20))
-        if (beat === 'defeat') assert.match(voices.find((line) => line.signature === cast.rivals[1])!.text, /other patrol/)
+        if (beat === 'defeat')
+          assert.match(
+            voices.find((line) => line.signature === cast.rivals[1])!.text,
+            /other patrol/,
+          )
       }
     }
     const wrong = createSave({

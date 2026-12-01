@@ -21,7 +21,10 @@ import {
   personalPartnerCast,
   personalPartnerChoices,
 } from '~/utils/everyVillainTactics/personalCasts'
-import { crossfireStorytellers, storytellerSceneNodes } from '~/utils/everyVillainTactics/crossfireStorytellers'
+import {
+  crossfireStorytellers,
+  storytellerSceneNodes,
+} from '~/utils/everyVillainTactics/crossfireStorytellers'
 import { personalScienceNode } from '~/utils/everyVillainTactics/personalScienceScenes'
 import { personalRooftopNode } from '~/utils/everyVillainTactics/personalRooftopScenes'
 import { personalCrosswalkNode } from '~/utils/everyVillainTactics/personalCrosswalkScenes'
@@ -981,62 +984,79 @@ export const useEveryVillainTacticsStore = defineStore(
     const sceneLines = computed(() => {
       const scene = scriptScene.value
       const journal = crossfire.value
-      const framing = crossfireActive.value && !previewSceneId.value && scene && journal && sceneWalk.value?.nodes.length && (scene.trigger.kind !== 'closing' || state.value.phase === 'defeat')
-        ? storytellerSceneNodes(crossfireStorytellers(
-            journal.lead,
-            state.value.crossfirePartner,
-            journal.perspective,
-            journal.chapter,
-            scene.trigger.kind === 'opening' ? 'opening' : state.value.phase === 'defeat' ? 'defeat' : 'pressure',
-          ))
-        : []
-      const dialogue = (sceneWalk.value?.nodes ?? []).map((source: SceneNode) => {
-        const scienceNode = personalScienceNode(
-          source,
-          leadSignature.value,
-          draft.value.id,
-          crossfireActive.value && !previewSceneId.value,
-          state.value,
-        )
-        const rooftopNode = personalRooftopNode(
-          scienceNode,
-          leadSignature.value,
-          draft.value.id,
-          crossfireActive.value && !previewSceneId.value,
-          state.value,
-        )
-        const crosswalkNode = personalCrosswalkNode(
-          rooftopNode,
-          leadSignature.value,
-          draft.value.id,
-          crossfireActive.value && !previewSceneId.value,
-          state.value,
-        )
-        const breachNode = personalBreachNode(
-          crosswalkNode,
-          leadSignature.value,
-          draft.value.id,
-          crossfireActive.value && !previewSceneId.value,
-          state.value,
-        )
-        const node = personalFinaleNode(
-          breachNode,
-          leadSignature.value,
-          draft.value.id,
-          crossfireActive.value && !previewSceneId.value,
-          state.value,
-        )
-        return {
+      const framing =
+        crossfireActive.value &&
+        !previewSceneId.value &&
+        scene &&
+        journal &&
+        sceneWalk.value?.nodes.length &&
+        (scene.trigger.kind !== 'closing' || state.value.phase === 'defeat')
+          ? storytellerSceneNodes(
+              crossfireStorytellers(
+                journal.lead,
+                state.value.crossfirePartner,
+                journal.perspective,
+                journal.chapter,
+                scene.trigger.kind === 'opening'
+                  ? 'opening'
+                  : state.value.phase === 'defeat'
+                    ? 'defeat'
+                    : 'pressure',
+              ),
+            )
+          : []
+      const dialogue = (sceneWalk.value?.nodes ?? []).map(
+        (source: SceneNode) => {
+          const scienceNode = personalScienceNode(
+            source,
+            leadSignature.value,
+            draft.value.id,
+            crossfireActive.value && !previewSceneId.value,
+            state.value,
+          )
+          const rooftopNode = personalRooftopNode(
+            scienceNode,
+            leadSignature.value,
+            draft.value.id,
+            crossfireActive.value && !previewSceneId.value,
+            state.value,
+          )
+          const crosswalkNode = personalCrosswalkNode(
+            rooftopNode,
+            leadSignature.value,
+            draft.value.id,
+            crossfireActive.value && !previewSceneId.value,
+            state.value,
+          )
+          const breachNode = personalBreachNode(
+            crosswalkNode,
+            leadSignature.value,
+            draft.value.id,
+            crossfireActive.value && !previewSceneId.value,
+            state.value,
+          )
+          const node = personalFinaleNode(
+            breachNode,
+            leadSignature.value,
+            draft.value.id,
+            crossfireActive.value && !previewSceneId.value,
+            state.value,
+          )
+          return {
+            ...node,
+            name: speakerName(node.speaker, state.value),
+            art: speakerArt(node.speaker, node.emotion, state.value),
+          }
+        },
+      )
+      return [
+        ...framing.map((node) => ({
           ...node,
           name: speakerName(node.speaker, state.value),
           art: speakerArt(node.speaker, node.emotion, state.value),
-        }
-      })
-      return [...framing.map((node) => ({
-        ...node,
-        name: speakerName(node.speaker, state.value),
-        art: speakerArt(node.speaker, node.emotion, state.value),
-      })), ...dialogue]
+        })),
+        ...dialogue,
+      ]
     })
     const sceneBlocking = computed(
       () =>

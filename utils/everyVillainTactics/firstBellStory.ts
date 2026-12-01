@@ -631,7 +631,11 @@ export function storyMoment(
       state.crossfirePartner,
       role,
       0,
-      beat === 'arrival' ? 'opening' : beat === 'defeat' ? 'defeat' : 'pressure',
+      beat === 'arrival'
+        ? 'opening'
+        : beat === 'defeat'
+          ? 'defeat'
+          : 'pressure',
     )
     if (beat === 'arrival' || beat === 'alarm' || beat === 'defeat')
       lines.unshift(...narration.map((line) => a(line.speaker, line.text)))

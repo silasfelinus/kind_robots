@@ -11,7 +11,11 @@ import { PSYCHIC_CAMPAIGNS } from './personalPsychicCampaigns'
 import { personalFoilEnding } from './personalFoilEndings'
 import type { StoryRun } from './firstBellStory'
 import type { TrainingState } from './training'
-import { crossfireStorytellers, crossfireStorytellerFinale, storytellerAccount } from './crossfireStorytellers'
+import {
+  crossfireStorytellers,
+  crossfireStorytellerFinale,
+  storytellerAccount,
+} from './crossfireStorytellers'
 
 export const PERSONAL_CAMPAIGNS = {
   ...ACCIDENT_CAMPAIGNS,
@@ -23,7 +27,10 @@ export const PERSONAL_CAMPAIGNS = {
 }
 
 type BattleEvidence = {
-  state: Pick<TrainingState, 'phase' | 'flags' | 'crossfireCast' | 'crossfirePartner'>
+  state: Pick<
+    TrainingState,
+    'phase' | 'flags' | 'crossfireCast' | 'crossfirePartner'
+  >
   story: Pick<StoryRun, 'mercy' | 'civilians' | 'evidence'>
 }
 
@@ -134,7 +141,15 @@ export function crossfireChapterBeat(
     perspective === 'villain'
       ? `${speaker} takes responsibility for what the squad ordered. ${opponent} will not let the story become a simple victory speech.`
       : `${speaker} stays until the last witnesses finish speaking. ${opponent} has a different account of the same night.`
-  const testimony = storytellerAccount(crossfireStorytellers(lead, battle.state.crossfirePartner, perspective, index, choice))
+  const testimony = storytellerAccount(
+    crossfireStorytellers(
+      lead,
+      battle.state.crossfirePartner,
+      perspective,
+      index,
+      choice,
+    ),
+  )
   return {
     title: `${personal?.[0] ?? chapter?.title ?? 'Crossfire'} · ${choice === 'rescue' ? 'People First' : choice === 'evidence' ? 'The Record Survives' : 'Orders and Consequences'}`,
     text: `${reported} ${account}${testimony ? ' ' + testimony : ''}`,
@@ -175,8 +190,20 @@ export function crossfireFinale(
       current.state.crossfireCast,
     )
     const response = reply ? ' ' + opponent + ': “' + reply + '”' : ''
-    const testimony = storytellerAccount(crossfireStorytellerFinale(journal.lead, current.state.crossfirePartner, journal.perspective, index))
-    return text + response + (personal ? ' ' + personal[index] : '') + (testimony ? ' ' + testimony : '')
+    const testimony = storytellerAccount(
+      crossfireStorytellerFinale(
+        journal.lead,
+        current.state.crossfirePartner,
+        journal.perspective,
+        index,
+      ),
+    )
+    return (
+      text +
+      response +
+      (personal ? ' ' + personal[index] : '') +
+      (testimony ? ' ' + testimony : '')
+    )
   }
   if (last === 'rescue' && network.squadGuarded)
     return {

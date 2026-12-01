@@ -2540,7 +2540,7 @@ class BurrowBuddy implements ArcadeGameInstance {
         if (b.kind === 'kettle' && b.phase === 1 && b.steamRow === target.y)
           target.y++
         if (me.tx === target.x && me.ty === target.y) {
-          held.up = true
+          if (this.pumpCooldown === 0) held.up = true
           held.a = true
           return frame
         }

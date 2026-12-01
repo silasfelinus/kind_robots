@@ -451,20 +451,17 @@ const BUDDY = '..........@.....'
   assert.equal(game.plan.id, bossArena('thimble').id)
   idle(game, 50)
   place(game, 8, 9, 0)
-  for (let i = 0; i < 12; i++)
-    game.update(frame({}, { a: true }))
+  for (let i = 0; i < 12; i++) game.update(frame({}, { a: true }))
   assert.equal(game.boss?.phase, 2)
   assert.equal(game.enemies.length, 3)
   game.update(frame({}, { a: true }))
   assert.equal(game.boss?.hp, 4, 'grublets protect the queen')
   game.enemies = []
   place(game, 8, 9, 0)
-  for (let i = 0; i < 4; i++)
-    game.update(frame({}, { a: true }))
+  for (let i = 0; i < 4; i++) game.update(frame({}, { a: true }))
   assert.equal(game.boss?.phase, 3)
   place(game, 4, 10)
-  for (const y of [3, 4])
-    for (const x of [6, 10]) game.dug[cellKey(x, y)] = 1
+  for (const y of [3, 4]) for (const x of [6, 10]) game.dug[cellKey(x, y)] = 1
   for (const x of [7, 8, 9]) game.dug[cellKey(x, 5)] = 1
   idle(game, 100)
   assert.ok(game.bossDefeated, 'physical slump finishes the queen')
@@ -481,8 +478,7 @@ const BUDDY = '..........@.....'
   assert.equal(game.boss?.kind, 'kettle')
   assert.equal(game.level, 12)
   place(game, 8, 9, 0)
-  for (let i = 0; i < 6; i++)
-    game.update(frame({}, { a: true }))
+  for (let i = 0; i < 6; i++) game.update(frame({}, { a: true }))
   assert.equal(game.boss?.phase, 2)
   place(game, 8, 10)
   for (const x of [4, 11])
@@ -493,8 +489,7 @@ const BUDDY = '..........@.....'
   boss.ticks = 105
   game.update(frame())
   place(game, Math.round(boss.x), 9, 0)
-  for (let i = 0; i < 6; i++)
-    game.update(frame({}, { a: true }))
+  for (let i = 0; i < 6; i++) game.update(frame({}, { a: true }))
   assert.ok(game.bossDefeated, 'underside bubble puffs finish the kettle')
   assert.equal(game.boss, null)
   idle(game, 160)

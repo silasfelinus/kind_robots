@@ -81,8 +81,7 @@ export function bossArena(kind: SeasonBossKind): GardenPlan {
   }
   set(8, 10, '@')
   if (kind === 'thimble') {
-    for (const y of [3, 4])
-      for (const x of [7, 8, 9]) set(x, y, '1')
+    for (const y of [3, 4]) for (const x of [7, 8, 9]) set(x, y, '1')
   } else {
     set(4, 3, 'T')
     set(11, 3, 'T')

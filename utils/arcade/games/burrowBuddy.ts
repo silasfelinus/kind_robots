@@ -1270,8 +1270,7 @@ class BurrowBuddy implements ArcadeGameInstance {
       }
       if (b.phase !== 3 && queenSurfaced(b)) {
         const q = centre(b.x, b.y)
-        if (Math.hypot(p.x - q.x, p.y - q.y) < 19)
-          this.die('THIMBLE BUMP!')
+        if (Math.hypot(p.x - q.x, p.y - q.y) < 19) this.die('THIMBLE BUMP!')
       }
       return
     }
@@ -1289,16 +1288,24 @@ class BurrowBuddy implements ArcadeGameInstance {
       // A missed turnip is replaced; an already-dug shaft remains useful.
       if (!this.turnips.some((t) => t.tx === b.x && t.state !== 'broken'))
         this.turnips.push({
-          tx: b.x, ty: 3, state: 'idle', t: 0, drop: 0, crushed: 0,
+          tx: b.x,
+          ty: 3,
+          state: 'idle',
+          t: 0,
+          drop: 0,
+          crushed: 0,
         })
     } else {
       const cycle = Math.floor(b.ticks / 240)
       const from = cycle % 2 === 0 ? 2 : 13
       const to = 15 - from
       const step = b.ticks % 240
-      b.x = step < 65 ? from : step < 100
-        ? from + (to - from) * ((step - 65) / 35)
-        : to
+      b.x =
+        step < 65
+          ? from
+          : step < 100
+            ? from + (to - from) * ((step - 65) / 35)
+            : to
       if (
         kettleCharge(b) === 'charge' &&
         Math.abs(p.y - centre(0, b.y).y) < 12 &&
@@ -1312,13 +1319,16 @@ class BurrowBuddy implements ArcadeGameInstance {
   private puffBoss(tx: number, ty: number, from: { tx: number; ty: number }) {
     const b = this.boss
     if (!b || Math.abs(tx - b.x) > 0.75 || ty !== b.y) return false
-    const vulnerable = b.kind === 'thimble'
-      ? b.phase !== 3 && queenSurfaced(b) &&
-        (b.phase === 1 || this.enemies.length === 0)
-      : b.phase === 1 || (
-        b.phase === 3 && kettleCharge(b) === 'stunned' &&
-        this.facing === 0 && from.ty > b.y
-      )
+    const vulnerable =
+      b.kind === 'thimble'
+        ? b.phase !== 3 &&
+          queenSurfaced(b) &&
+          (b.phase === 1 || this.enemies.length === 0)
+        : b.phase === 1 ||
+          (b.phase === 3 &&
+            kettleCharge(b) === 'stunned' &&
+            this.facing === 0 &&
+            from.ty > b.y)
     if (vulnerable) {
       b.hp--
       b.lastPuff = b.ticks
@@ -1330,11 +1340,10 @@ class BurrowBuddy implements ArcadeGameInstance {
 
   private bossDrop(t: Turnip, x: number, top: number) {
     const b = this.boss
-    if (!b || b.kind !== 'kettle' || b.phase !== 2 ||
-        this.bossTurnips.has(t)) return
-    const q = centre(b.x, b.y)
-    if (Math.abs(q.x - x) >= 12 || q.y <= top + 4 || q.y >= top + T + 6)
+    if (!b || b.kind !== 'kettle' || b.phase !== 2 || this.bossTurnips.has(t))
       return
+    const q = centre(b.x, b.y)
+    if (Math.abs(q.x - x) >= 12 || q.y <= top + 4 || q.y >= top + T + 6) return
     this.bossTurnips.add(t)
     b.hp--
     this.sound.play('boom')
@@ -2524,18 +2533,23 @@ class BurrowBuddy implements ArcadeGameInstance {
       let target: Cell = { x: Math.round(b.x), y: b.y + 2 }
       if (b.kind === 'thimble' && b.phase === 3) {
         const block = this.slumps[0]
-        const cut = block?.cells.flatMap((c) => [
-          { x: c.x - 1, y: c.y },
-          { x: c.x + 1, y: c.y },
-          { x: c.x, y: c.y + 1 },
-        ]).find((c) =>
-          this.inField(c.x, c.y) && !this.solidAt(c.x, c.y) &&
-          !this.isDug(c.x, c.y),
-        )
+        const cut = block?.cells
+          .flatMap((c) => [
+            { x: c.x - 1, y: c.y },
+            { x: c.x + 1, y: c.y },
+            { x: c.x, y: c.y + 1 },
+          ])
+          .find(
+            (c) =>
+              this.inField(c.x, c.y) &&
+              !this.solidAt(c.x, c.y) &&
+              !this.isDug(c.x, c.y),
+          )
         target = cut ?? { x: 5, y: 8 }
       } else if (b.kind === 'kettle' && b.phase === 2) {
         const missing = [4, 5, 6, 7].find((y) => !this.isDug(b.x, y))
-        target = missing === undefined ? { x: b.x - 2, y: 8 } : { x: b.x, y: missing }
+        target =
+          missing === undefined ? { x: b.x - 2, y: 8 } : { x: b.x, y: missing }
       } else {
         if (b.kind === 'kettle' && b.phase === 1 && b.steamRow === target.y)
           target.y++
@@ -2557,8 +2571,13 @@ class BurrowBuddy implements ArcadeGameInstance {
           const x = c.x + DX[d]!
           const y = c.y + DY[d]!
           const key = cellKey(x, y)
-          if (!this.inField(x, y) || seen.has(key) ||
-              this.solidAt(x, y) || this.turnipAt(x, y)) continue
+          if (
+            !this.inField(x, y) ||
+            seen.has(key) ||
+            this.solidAt(x, y) ||
+            this.turnipAt(x, y)
+          )
+            continue
           seen.add(key)
           todo.push({ x, y, dir: c.dir ?? d })
         }
@@ -2712,8 +2731,8 @@ class BurrowBuddy implements ArcadeGameInstance {
       const y = centre(0, b.steamRow).y
       g.fillStyle = hot ? 'rgba(255,230,210,0.72)' : 'rgba(255,160,50,0.32)'
       g.fillRect(0, y - 7, W, 14)
-      if (hot) for (let x = 0; x < W; x += 18)
-        glow(g, x, y, 11, RAMPS.cream[4], 0.5)
+      if (hot)
+        for (let x = 0; x < W; x += 18) glow(g, x, y, 11, RAMPS.cream[4], 0.5)
     }
     if (!queen && b.phase === 3 && kettleCharge(b) !== 'stunned') {
       g.fillStyle = 'rgba(255,115,45,0.28)'
@@ -2722,11 +2741,19 @@ class BurrowBuddy implements ArcadeGameInstance {
     if (queen && (b.phase === 3 || !queenSurfaced(b))) {
       glow(g, q.x, q.y, 25, RAMPS.purple[4], 0.55)
       for (let i = 0; i < 4; i++)
-        shadedOrb(g, q.x - 15 + i * 10, q.y + Math.sin(this.tick / 8 + i) * 4,
-          6, RAMPS.purple, { outline: INK })
+        shadedOrb(
+          g,
+          q.x - 15 + i * 10,
+          q.y + Math.sin(this.tick / 8 + i) * 4,
+          6,
+          RAMPS.purple,
+          { outline: INK },
+        )
     } else {
       glow(g, q.x, q.y, 29, queen ? RAMPS.pink[3] : RAMPS.ember[3], 0.4)
-      shadedOrb(g, q.x, q.y, 20, queen ? RAMPS.pink : RAMPS.steel, { outline: INK })
+      shadedOrb(g, q.x, q.y, 20, queen ? RAMPS.pink : RAMPS.steel, {
+        outline: INK,
+      })
       shadedOrb(g, q.x - 9, q.y - 4, 5, RAMPS.cream, { outline: INK })
       shadedOrb(g, q.x + 9, q.y - 4, 5, RAMPS.cream, { outline: INK })
       g.fillStyle = INK
@@ -2743,13 +2770,15 @@ class BurrowBuddy implements ArcadeGameInstance {
     }
     hudPanel(g, 68, FY + 2, 120, 21, queen ? RAMPS.pink : RAMPS.ember)
     drawText(g, BOSS_NAMES[b.kind] + ' ' + b.phase + '/3', W / 2, FY + 5, {
-      align: 'center', color: RAMPS.cream[4], outline: INK,
+      align: 'center',
+      color: RAMPS.cream[4],
+      outline: INK,
     })
     const max = queen ? [12, 4, 1][b.phase - 1]! : [6, 2, 6][b.phase - 1]!
     g.fillStyle = INK
     g.fillRect(79, FY + 14, 98, 5)
     g.fillStyle = queen ? RAMPS.pink[3] : RAMPS.ember[3]
-    g.fillRect(80, FY + 15, 96 * b.hp / max, 3)
+    g.fillRect(80, FY + 15, (96 * b.hp) / max, 3)
   }
 
   private renderSeasonFeatures(g: CanvasRenderingContext2D) {

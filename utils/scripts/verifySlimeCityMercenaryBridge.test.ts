@@ -111,8 +111,7 @@ for (const general of crews)
       assert.ok(required.every((id) => deck.cards.includes(id)))
       assert.ok(
         deck.cards.every(
-          (id) =>
-            STARTER_CARD_IDS.has(id) || cardById(id).team === 'mercenary',
+          (id) => STARTER_CARD_IDS.has(id) || cardById(id).team === 'mercenary',
         ),
       )
       assert.deepEqual(

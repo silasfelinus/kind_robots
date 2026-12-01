@@ -6,7 +6,7 @@ import {
   RELOCKED_CARD_IDS,
   RELOCKED_CARD_SET,
 } from '../slimeCity/baseCollection'
-import { clashDeck } from '../slimeCity/clash'
+import { clashDeck, createClash, playClash } from '../slimeCity/clash'
 import { allianceStarterWithMix, soloStarter } from '../slimeCity/alliance'
 import assert from 'node:assert/strict'
 import {
@@ -17,7 +17,6 @@ import {
 } from '../slimeCity/prototypes'
 import { readFileSync } from 'node:fs'
 import { slimeArtId, slimeBountyArtId } from '../slimeCity/artManifest'
-import { createClash, playClash } from '../slimeCity/clash'
 import { clashOutcome } from '../slimeCity/clashRewards'
 import {
   awardBattle,

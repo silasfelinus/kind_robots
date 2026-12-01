@@ -2362,7 +2362,10 @@ for (const uid of [3121, 3123])
 const quietSinger = structuredClone(chokers)
 quietSinger.units.find((u) => u.cardId === 'choker')!.level = 2
 const anthemPower = (state: typeof chokers, uid: number) =>
-  clashPower(state, state.units.find((u) => u.uid === uid)!)
+  clashPower(
+    state,
+    state.units.find((u) => u.uid === uid)!,
+  )
 assert.equal(
   anthemPower(chokers, 3121),
   anthemPower(quietSinger, 3121) + 1,

@@ -1925,8 +1925,7 @@ export const LIGHTHOUSE_HUSH: StageDef = {
       line[100] = 'E'
     }
     if (row >= 15 && row <= 20) line[108] = '|'
-    if (row === 15)
-      for (let col = 109; col <= 115; col++) line[col] = '='
+    if (row === 15) for (let col = 109; col <= 115; col++) line[col] = '='
     if (row === 14) {
       line[110] = 'o'
       line[112] = '*'

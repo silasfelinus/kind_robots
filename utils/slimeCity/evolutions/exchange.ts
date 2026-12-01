@@ -5,6 +5,7 @@
 import {
   boss,
   damage,
+  devolve,
   draw,
   duel,
   grant,
@@ -75,7 +76,7 @@ export const EXCHANGE_EVOLUTIONS: Record<string, CardEvolution> = {
   's1-guild-clerk': {
     levelOneText: 'A one-drop temp who snowballs off cheap kills.',
     2: stage('Ink Drawn from Blood', [on('hit', boss(1))]),
-    3: stage('The Eternal Night Clerk', [on('roundEnd', boss(1))], {
+    3: stage('The Eternal Night Clerk', [on('roundEnd', boss(1), mend(1))], {
       pacifist: true,
     }),
   },
@@ -125,7 +126,7 @@ export const EXCHANGE_EVOLUTIONS: Record<string, CardEvolution> = {
   // almost anything once the sale is over; keep your boss topped up.
   's2-exchange-bargain-rate-collector': {
     levelOneText: 'A mid-cost collector that cashes in once it lands a kill.',
-    stats: { 3: { attack: -2, hp: -8 } },
+    stats: { 3: { attack: -3, hp: -10 } },
     2: stage('A Whisper from the Hook', [on('strike', mend(1))]),
     3: stage('Everything Must Be Flesh', [on('enter', boss(3), mend(3))]),
   },
@@ -245,7 +246,10 @@ export const EXCHANGE_EVOLUTIONS: Record<string, CardEvolution> = {
   's3-exchange-seizure-executive': {
     levelOneText: 'A five-drop armored wall that seizes what it kills.',
     2: stage('The Stillness of the Crypt', [], { hex: { n: 1, to: 'across' } }),
-    3: stage('The Choir Takes Another', [on('kill', summon('nearest', 2, 2))]),
+    3: stage('The Choir Takes Another', [
+      on('enter', devolve('across')),
+      on('kill', summon('nearest', 2, 2)),
+    ]),
   },
   // Arc: a street enforcer -> every fighter it flattens pays protection
   // money -> the hostile takeover: one open door and the boss signs over
@@ -265,7 +269,9 @@ export const EXCHANGE_EVOLUTIONS: Record<string, CardEvolution> = {
   's3-exchange-golden-foreclosure': {
     levelOneText: 'A slow vault on legs: armored, self-healing, hard to drop.',
     2: stage('The Vault Begins to Breathe', [on('roundEnd', mend(1))]),
-    3: stage('The Ossuary Opens', [on('enter', sharpen(1, 'adjacentAllies'))]),
+    3: stage('The Ossuary Opens', [
+      on('enter', sharpen(1, 'otherAllies'), mend(2)),
+    ]),
   },
   // Arc: a polite envelope -> the second notice bills the boss -> sent to
   // collections: the whole crew swings this round.

@@ -7,6 +7,7 @@
 // (Glitter Riot Choir, Riot Karaoke Oracle, Encore or Die).
 import {
   boss,
+  charm,
   damage,
   draw,
   duel,
@@ -116,7 +117,7 @@ export const BLOODFAIRY_EVOLUTIONS: Record<string, CardEvolution> = {
   // cloud; the firefly itself dies to almost anything.
   's3-bloodfairies-mosh-firefly': {
     levelOneText: 'A bright, brittle scout for the front row.',
-    stats: { 3: { attack: -2, hp: -7 } },
+    stats: { 3: { attack: -3, hp: -9 } },
     2: stage('Dazzling Glow', [on('tap', power(1, 'adjacentAllies'))], {
       hex: { n: 1, to: 'across' },
     }),
@@ -149,7 +150,7 @@ export const BLOODFAIRY_EVOLUTIONS: Record<string, CardEvolution> = {
       on('kill', mend(1)),
     ]),
     3: stage('Turned', [
-      on('hit', life(1, 'self')),
+      on('enter', charm('weakestFoe', 3)),
       on('kill', summon('nearest', 2, 2, ['leech'])),
     ]),
   },

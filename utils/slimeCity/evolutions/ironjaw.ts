@@ -192,7 +192,7 @@ export const IRONJAW_EVOLUTIONS: Record<string, CardEvolution> = {
   // gifts land only on fighters already standing; the weak body falls.
   's3-ironjaw-bridgebreaker': {
     levelOneText: 'A heavy BULLDOZE monitor punches a route for the crew.',
-    stats: { 3: { attack: -3, hp: -6 } },
+    stats: { 3: { attack: -4, hp: -9 } },
     2: stage('Route Punched Through', [on('boss', boss(2))]),
     3: stage('Bridge of Its Own Back', [
       on('enter', armor(1, 'otherAllies'), sharpen(1, 'otherAllies')),
@@ -207,7 +207,7 @@ export const IRONJAW_EVOLUTIONS: Record<string, CardEvolution> = {
     levelOneText: 'A quick plated racer threatens an open boss lane.',
     2: stage('Full Steam', [on('enter', grant('ambush', 'self'))]),
     3: stage('Runaway Freight', [
-      on('enter', grant('ambush', 'self')),
+      on('enter', grant('ambush', 'self'), damage(2, 'across', true)),
       on('boss', retreat()),
     ]),
   },

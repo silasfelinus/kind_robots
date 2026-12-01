@@ -57,6 +57,9 @@
         ></span
       >
       <em v-if="stageTitle && level > 1" class="ccf-stage">{{ stageTitle }}</em>
+      <em v-if="hasTap" class="ccf-tap" data-testid="clash-card-tap"
+        >↷ TAP ABILITY</em
+      >
     </span>
     <!--
       Silas, 2026-11-24 PT: "We need easier to read cards." Rules sit on a
@@ -66,7 +69,12 @@
     <span class="ccf-rules">
       <small>{{ kind }}</small>
       <span v-if="rules" class="ccf-text">
-        <span v-for="(line, i) in ruleLines" :key="i" class="ccf-line">
+        <span
+          v-for="(line, i) in ruleLines"
+          :key="i"
+          class="ccf-line"
+          :class="{ 'is-tap': isTapLine(line) }"
+        >
           <template v-for="(part, j) in line" :key="j">
             <span
               v-if="part.entry"
@@ -127,6 +135,8 @@ import {
 } from '~/utils/slimeCity/clash'
 import { useSlimeCityStore } from '~/stores/slimeCity'
 import {
+  clashEvolutionChoice,
+  clashEvolutionStage,
   clashStageTitle,
   type EvoPick,
 } from '~/utils/slimeCity/clashEvolutions'
@@ -164,6 +174,25 @@ const card = computed(() => cardById(props.cardId))
 const stageTitle = computed(() =>
   clashStageTitle(props.cardId, props.level, props.pick),
 )
+/**
+ * Silas, 2026-12-01 PT: "We still aren't playing well with tap effects." A
+ * card whose stage at this level carries a tap ability says so up front.
+ */
+const hasTap = computed(() => {
+  if (card.value.kind !== 'creature') return false
+  const stages =
+    props.pick === undefined
+      ? (clashEvolutionChoice(props.cardId, props.level) ?? [
+          clashEvolutionStage(props.cardId, props.level),
+        ])
+      : [clashEvolutionStage(props.cardId, props.level, props.pick)]
+  return stages.some((stage) =>
+    stage?.abilities.some((ability) => ability.when === 'tap'),
+  )
+})
+function isTapLine(line: { label: boolean; text: string }[]): boolean {
+  return line.some((part) => part.label && /^Tap\b/.test(part.text))
+}
 const balance = computed(() =>
   clashBalance(card.value, props.level, props.balanceVersion),
 )
@@ -454,6 +483,28 @@ const kind = computed(() =>
 }
 .ccf-line {
   display: block;
+}
+.ccf-line.is-tap {
+  margin: 0.6cqw -1.2cqw;
+  padding: 0.6cqw 1.2cqw;
+  border-radius: 1.6cqw;
+  background: #d7ff8924;
+  box-shadow: inset 0.8cqw 0 0 #d7ff89;
+}
+.ccf-line.is-tap .ccf-label {
+  color: #d7ff89;
+}
+.ccf-tap {
+  padding: 0.8cqw 2.4cqw;
+  border-radius: 2.4cqw;
+  border: 1px solid #d7ff89;
+  background: #071a20e6;
+  color: #d7ff89;
+  font-size: 5.4cqw;
+  font-style: normal;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  line-height: 1.15;
 }
 .ccf-label {
   font-weight: 900;

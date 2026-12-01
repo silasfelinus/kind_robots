@@ -563,14 +563,16 @@ for (const card of CARDS) {
           ? b.attack === 0
           : hatchling || clawSupport
             ? b.attack === 1
-            : b.attack >= 2 && b.attack <= (b.plays === 2 ? 8 : 6),
+            : b.attack >= 2 && b.attack <= (b.plays === 2 ? 9 : 7),
         card.id,
       )
-      assert.ok(b.hp >= 2 && b.hp <= (b.plays === 2 ? 22 : 16), card.id)
+      // slime-city/t-081: the level-three budget widened (26/44) with life
+      // caps 18/25 and two more points of power at level three.
+      assert.ok(b.hp >= 2 && b.hp <= (b.plays === 2 ? 25 : 18), card.id)
       assert.ok(b.armor >= 0 && b.armor <= 1)
       for (const k of card.keywords ?? [])
         assert.ok(
-          clashCardText(card, level).includes(clashTraitText(card, k)),
+          clashCardText(card, level).includes(clashTraitText(card, k, level)),
           card.id + k,
         )
     } else assert.ok(b.power >= 1 && b.power <= 12, card.id)

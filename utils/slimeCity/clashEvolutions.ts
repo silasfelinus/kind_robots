@@ -1,8 +1,9 @@
 // Registry of data-driven Clash evolutions (see evolutions/dsl.ts). The first
 // seventy cards keep their hand-built twists in clashTwists.ts; every other card
-// evolves through a CardEvolution authored per faction in evolutions/*.ts.
+// evolves through a CardEvolution authored per faction in evolutions/*.ts. The
+// first seventy's fighters also carry an authored stage (firstSeventy.ts) that
+// runs on top of their twist (slime-city/t-081).
 import { CARDS, type Card } from './prototypes'
-import { CLASH_TWISTS } from './clashTwists'
 import {
   evoStageText,
   type CardEvolution,
@@ -17,6 +18,7 @@ import { UNDERTOW_EVOLUTIONS } from './evolutions/undertow'
 import { EXCHANGE_EVOLUTIONS } from './evolutions/exchange'
 import { MERCENARY_A_EVOLUTIONS } from './evolutions/mercenaryA'
 import { MERCENARY_B_EVOLUTIONS } from './evolutions/mercenaryB'
+import { FIRST_SEVENTY_FIGHTER_EVOLUTIONS } from './evolutions/firstSeventy'
 
 export const CLASH_EVOLUTIONS: Record<string, CardEvolution> = {
   ...CATGIRL_EVOLUTIONS,
@@ -27,6 +29,7 @@ export const CLASH_EVOLUTIONS: Record<string, CardEvolution> = {
   ...EXCHANGE_EVOLUTIONS,
   ...MERCENARY_A_EVOLUTIONS,
   ...MERCENARY_B_EVOLUTIONS,
+  ...FIRST_SEVENTY_FIGHTER_EVOLUTIONS,
 }
 
 /** Which level-three option a play picks: 0 is the card's main level
@@ -38,14 +41,14 @@ export function clashEvolutionChoice(
   id: string,
   level: number,
 ): [EvoStage, EvoStage] | undefined {
-  if (level < 3 || CLASH_TWISTS[id]) return undefined
+  if (level < 3) return undefined
   const evo = CLASH_EVOLUTIONS[id]
   return evo?.choice ? [evo[3], evo.choice.stage] : undefined
 }
 
 /** The condition under which the CPU takes the main level three. */
 export function clashEvolutionCpuPick(id: string): EvoCondition | undefined {
-  return CLASH_TWISTS[id] ? undefined : CLASH_EVOLUTIONS[id]?.choice?.cpu
+  return CLASH_EVOLUTIONS[id]?.choice?.cpu
 }
 
 /** The authored stage at level 1, 2 or 3 (if present). A level-one
@@ -56,7 +59,6 @@ export function clashEvolutionStage(
   level: number,
   pick: EvoPick = 0,
 ): EvoStage | undefined {
-  if (CLASH_TWISTS[id]) return undefined
   const evo = CLASH_EVOLUTIONS[id]
   if (!evo) return undefined
   if (level < 2) return evo[1]
@@ -69,7 +71,6 @@ export function clashEvolutionStats(
   id: string,
   level: number,
 ): { attack?: number; hp?: number } | undefined {
-  if (CLASH_TWISTS[id]) return undefined
   const lv = (level >= 3 ? 3 : level <= 1 ? 1 : 2) as 1 | 2 | 3
   return CLASH_EVOLUTIONS[id]?.stats?.[lv]
 }
@@ -97,7 +98,7 @@ export function clashEvolutionText(
  * face shows it on its own line only when asked (`flavor`).
  */
 export function clashCardFlavor(id: string): string {
-  return CLASH_TWISTS[id] ? '' : (CLASH_EVOLUTIONS[id]?.levelOneText ?? '')
+  return CLASH_EVOLUTIONS[id]?.levelOneText ?? ''
 }
 
 /** The stage name a card wears at a level: its own name at level 1. */
@@ -106,7 +107,7 @@ export function clashStageTitle(
   level: number,
   pick?: EvoPick,
 ): string {
-  const evo = CLASH_TWISTS[id] ? undefined : CLASH_EVOLUTIONS[id]
+  const evo = CLASH_EVOLUTIONS[id]
   if (!evo) return ''
   if (level < 2) return evo.base ?? CARDS.find((c) => c.id === id)?.name ?? ''
   if (level < 3) return evo[2].title

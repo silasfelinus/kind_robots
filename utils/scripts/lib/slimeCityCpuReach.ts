@@ -3,7 +3,7 @@
  * QA (conductor slime-city/t-041).
  *
  * verifySlimeCityEvolutionMatchups fields all 300 cards across two independent
- * 1,080-match seed families. The six historical coverage exceptions below
+ * 1,080-match seed families. The historical coverage exceptions below
  * must still be fielded and played in verifySlimeCityClashConstructed, even
  * when the expanded matchup field also reaches some of them. Together the
  * suites retain the claim:
@@ -16,4 +16,9 @@ export const CPU_REACH_VIA_CONSTRUCTED_ONLY: readonly string[] = [
   's3-catgirls-spare-lives',
   's3-ironjaw-furnace-overdrive',
   's3-exchange-acquisition-clause',
+  // slime-city/t-081: Grand Finale Kiss, a two-slot blast the CPU casts in
+  // about 3 of 888 held turns on main and on this branch alike; the wider
+  // level three moved the matchup seeds off its rare casts. The Riot heavy
+  // build fields and plays it in the constructed suite.
+  's3-riot-final-benediction',
 ]

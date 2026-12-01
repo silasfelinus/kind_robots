@@ -91,7 +91,7 @@ export const RIOT_EVOLUTIONS: Record<string, CardEvolution> = {
     levelOneText: 'A cheap runner whose fall still hurts the foe across.',
     2: stage('Signature Required', [on('boss', boss(1))]),
     3: stage('Final Delivery', [
-      on('death', summon('nearest', 2, 1, ['volatile'])),
+      on('death', summon('nearest', 3, 2, ['volatile'])),
     ]),
   },
   // Arc: the city canceled the parade -> the float marches anyway, glowing
@@ -187,7 +187,7 @@ export const RIOT_EVOLUTIONS: Record<string, CardEvolution> = {
   // fragile; keep fighters spread so the crater hits fewer of them.
   's3-riot-thermite-archangel': {
     levelOneText: 'A big piercing finisher who cracks armored walls.',
-    stats: { 3: { hp: -10 } },
+    stats: { 3: { hp: -11 } },
     2: stage('Burns Through', [
       on('hit', damage(1, 'adjacentFoes'), damage(1, 'adjacentAllies')),
     ]),

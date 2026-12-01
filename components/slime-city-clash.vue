@@ -45,6 +45,7 @@
                   selected: selectedUnit === unit(side, lane)?.uid,
                   lunge: lunge?.side === side && lunge.lane === lane,
                   hit: floater(side, lane) !== null,
+                  'tap-ready': tapReady(side, lane),
                 }"
                 :disabled="!targetable(side, lane) && !unit(side, lane)"
                 :aria-label="slotLabel(side, lane)"
@@ -125,9 +126,17 @@
                     <span
                       v-if="tapStage(unit(side, lane)!)"
                       class="clash-tag is-tap"
+                      :class="{ ready: tapReady(side, lane) }"
                       :title="evoTapText(tapStage(unit(side, lane)!)!)"
+                      :data-testid="
+                        tapReady(side, lane) ? 'clash-tap-ready' : undefined
+                      "
                       >{{
-                        unit(side, lane)!.attacked ? '↷ USED' : '↷ TAP'
+                        tapReady(side, lane)
+                          ? '↷ TAP READY'
+                          : unit(side, lane)!.attacked
+                            ? '↷ USED'
+                            : '↷ TAP'
                       }}</span
                     >
                   </span>
@@ -452,6 +461,16 @@
                 @click="tapSelected"
               >
                 ↷ TAP
+              </button>
+              <button
+                v-else-if="readyTaps.length"
+                type="button"
+                class="clash-reset clash-tap"
+                data-testid="clash-tap-hint"
+                title="Fighters that can tap instead of striking this turn"
+                @click="showReadyTap"
+              >
+                ↷ {{ readyTaps.length }} READY
               </button>
               <button
                 v-for="step in selectedProwl"
@@ -983,6 +1002,33 @@ function tapStage(u: ClashUnit) {
   return current?.abilities.some((ability) => ability.when === 'tap')
     ? current
     : undefined
+}
+/**
+ * Silas, 2026-12-01 PT: "We still aren't playing well with tap effects." A
+ * fighter that can tap right now glows on the board, so the choice between
+ * its strike and its ability is visible without selecting it first.
+ */
+function tapReady(side: Side, lane: number): boolean {
+  const fighter = unit(side, lane)
+  return (
+    side === 'player' &&
+    !!fighter &&
+    canClashActivate(game.value, 'player', fighter.uid)
+  )
+}
+const readyTaps = computed(() =>
+  game.value.units
+    .filter(
+      (u) =>
+        u.side === 'player' && canClashActivate(game.value, 'player', u.uid),
+    )
+    .sort((a, b) => a.lane - b.lane),
+)
+function showReadyTap(): void {
+  const first = readyTaps.value[0]
+  if (!first) return
+  heldIndex.value = null
+  selectedUnit.value = first.uid
 }
 const selectedTap = computed(() => {
   const fighter = game.value.units.find(
@@ -1648,6 +1694,29 @@ function forecast(lane: number): string {
   border-radius: 0.25rem;
   background: #03141af0;
   color: #d7ff89;
+}
+.clash-tag.is-tap.ready {
+  background: #d7ff89;
+  color: #03141a;
+  box-shadow: 0 0 0.6rem #d7ff89aa;
+}
+.clash-slot.tap-ready {
+  box-shadow:
+    0 0 0 2px #d7ff89,
+    0 0 1rem #d7ff8988;
+  animation: clash-tap-ready 1.6s ease-in-out infinite;
+}
+@keyframes clash-tap-ready {
+  50% {
+    box-shadow:
+      0 0 0 2px #d7ff89,
+      0 0 0.3rem #d7ff8944;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .clash-slot.tap-ready {
+    animation: none;
+  }
 }
 .clash-empty {
   color: #c6dcd4;

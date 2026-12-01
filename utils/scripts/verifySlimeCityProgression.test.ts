@@ -102,10 +102,7 @@ assert.equal(slimeBoardReadyCount(fresh, now, true), 0)
 const funded = { ...fresh, meat: PACK_COST }
 assert.equal(slimeBoardReadyCount(funded, now, true), 1)
 assert.equal(slimeBoardReadyCount(funded, now, false), 0)
-assert.equal(
-  slimeBoardReadyCount(buyPack(funded, 123), now, true),
-  0,
-)
+assert.equal(slimeBoardReadyCount(buyPack(funded, 123), now, true), 0)
 // Every account starts owning the base collection (Silas, 2026-11-10 PT).
 assert.equal(fresh.cards.length, BASE_CARD_IDS.length)
 assert.equal(RARE_COUNT * 3, CARDS.length)

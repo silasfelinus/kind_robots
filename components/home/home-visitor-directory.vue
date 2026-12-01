@@ -688,7 +688,7 @@ function featureStyle(feature: FeaturedExperience) {
   position: fixed;
   inset: 0;
   width: min(calc(100% - 1.5rem), 64rem);
-  max-height: calc(100dvh - 2rem);
+  max-height: calc(100% - 2rem);
   margin: auto;
   padding: 0;
   border: 0;

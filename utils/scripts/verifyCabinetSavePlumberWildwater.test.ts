@@ -775,7 +775,9 @@ for (const planter of planters) {
 }
 jumpTo(greenhouseRun, 29, 8)
 jumpTo(greenhouseRun, 35, 5)
-jumpTo(greenhouseRun, 42, 4)
+// Walk to the planter's far end before the short jump under the low roof.
+walkTo(greenhouseRun, 37)
+jumpTo(greenhouseRun, 39, 4)
 walkTo(greenhouseRun, spin.pearl.col)
 assert.ok(greenhouseRun.pearls.has('3-4'))
 assert.equal(greenhouseRun.wildwaterActive, false)

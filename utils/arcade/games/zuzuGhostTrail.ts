@@ -1216,7 +1216,7 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
         fresh++
       })
       if (fresh && e.title) this.banner = { text: e.title, ticks: 80 }
-      if (fresh && e.lock) playEventCue(this.sound,'danger')
+      if (fresh && e.lock) playEventCue(this.sound, 'danger')
     }
     if (!this.pending.length) return
     const ctx = this.foeCtx()
@@ -1573,7 +1573,7 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
         this.boss = null
         this.bossDone = true
         this.banner = { text: 'THE WAY IS OPEN', ticks: 90 }
-        playEventCue(this.sound,'victory')
+        playEventCue(this.sound, 'victory')
       }
       return
     }
@@ -1602,7 +1602,7 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
       this.keep()
     }
     this.banner = { text: def.name, sub: def.title, ticks: 100 }
-    playEventCue(this.sound,'danger')
+    playEventCue(this.sound, 'danger')
     this.sfx('toll')
   }
 
@@ -1625,7 +1625,7 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
     this.bolts = []
     this.foes = []
     this.addScore(BOSS_POINTS * this.act.stage, b.x, b.y - 50)
-    playEventCue(this.sound,'impact')
+    playEventCue(this.sound, 'impact')
   }
 
   // --- pickups, hits and progress ---------------------------------------------------
@@ -1651,7 +1651,7 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
           this.sound.play('extra')
         } else if (p.kind === 'nugget' || p.kind === 'coin') {
           this.addScore(p.kind === 'nugget' ? 500 : 200, p.x, p.y - 14)
-          playEventCue(this.sound,'pickup')
+          playEventCue(this.sound, 'pickup')
         } else {
           this.weapon = p.kind
           this.throwCooldown = 0
@@ -1661,7 +1661,7 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
             text: WEAPONS[p.kind].label,
             life: 50,
           })
-          playEventCue(this.sound,'pickup')
+          playEventCue(this.sound, 'pickup')
         }
       }
     }
@@ -1686,7 +1686,7 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
       this.vx = -this.facing * 0.6
       this.onGround = false
       this.riding = null
-      playEventCue(this.sound,'danger')
+      playEventCue(this.sound, 'danger')
       return
     }
     this.die('STRUCK DOWN')
@@ -1742,7 +1742,7 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
       sub: `BONUS ${bonus}`,
       ticks: CLEAR_TICKS,
     }
-    playEventCue(this.sound,'victory')
+    playEventCue(this.sound, 'victory')
   }
 
   /** After the clear interlude: the next act, a stage's closing page, or the ending. */

@@ -124,7 +124,11 @@ window.__app = app
 
 /** Games whose instances the fixture records on `window`, so a test can read (and stage) them. */
 const exposed = [
-  {file:/games\/gloomInvaders\.ts$/,ctor:'GloomInvaders',list:'__glooms'},
+  {
+    file: /games\/gloomInvaders\.ts$/,
+    ctor: 'GloomInvaders',
+    list: '__glooms',
+  },
   { file: /games\/brickBloom\.ts$/, ctor: 'BrickBloom', list: '__blooms' },
   { file: /games\/rescueRally\.ts$/, ctor: 'RescueRally', list: '__rallies' },
   { file: /games\/batteryMaze\.ts$/, ctor: 'BatteryMaze', list: '__batteries' },

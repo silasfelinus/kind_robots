@@ -527,11 +527,16 @@ for (const broken of [false, true]) {
   assert.deepEqual(base.played, ['warn'])
   mixer.playCue('pickup')
   assert.deepEqual(base.played, ['warn', 'pickup'])
-  const bus=[...cue.outputs][0] as FakeGain
-  mixer.setVolume(0.4);mixer.setMix({music:1,effects:0.5});assert.equal(bus.gain.value,0.4*mixer.theme.sfx*0.5)
-  mixer.setMuted(true);assert.equal(bus.gain.value,0)
-  mixer.setMuted(false);assert.ok(bus.gain.value>0)
-  mixer.stopMusic();assert.equal(cue.playing,false,'retiring a run cuts the stinger')
+  const bus = [...cue.outputs][0] as FakeGain
+  mixer.setVolume(0.4)
+  mixer.setMix({ music: 1, effects: 0.5 })
+  assert.equal(bus.gain.value, 0.4 * mixer.theme.sfx * 0.5)
+  mixer.setMuted(true)
+  assert.equal(bus.gain.value, 0)
+  mixer.setMuted(false)
+  assert.ok(bus.gain.value > 0)
+  mixer.stopMusic()
+  assert.equal(cue.playing, false, 'retiring a run cuts the stinger')
   mixer.dispose()
 }
 
@@ -592,11 +597,18 @@ for (const broken of [false, true]) {
 }
 
 {
-  const fallback:ArcadeSoundName[]=[]
-  const recorded:string[]=[]
-  playEventCue({play:n=>fallback.push(n)},'danger')
-  playEventCue({play:n=>fallback.push(n),playCue:n=>recorded.push(n)},'victory')
-  assert.deepEqual(fallback,['warn'])
-  assert.deepEqual(recorded,['victory'],'a full mixer gets the cue, not a duplicated preset')
+  const fallback: ArcadeSoundName[] = []
+  const recorded: string[] = []
+  playEventCue({ play: (n) => fallback.push(n) }, 'danger')
+  playEventCue(
+    { play: (n) => fallback.push(n), playCue: (n) => recorded.push(n) },
+    'victory',
+  )
+  assert.deepEqual(fallback, ['warn'])
+  assert.deepEqual(
+    recorded,
+    ['victory'],
+    'a full mixer gets the cue, not a duplicated preset',
+  )
 }
 console.log('verifyArcadeSoundtrackMixer: ok')

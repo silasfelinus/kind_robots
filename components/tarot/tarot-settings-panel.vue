@@ -194,6 +194,19 @@ function reset() {
         />
         High contrast
       </label>
+      <label class="flex items-center gap-3">
+        <input
+          type="checkbox"
+          class="toggle toggle-sm"
+          :checked="store.settings.sceneArt"
+          @change="
+            store.updateSettings({
+              sceneArt: ($event.target as HTMLInputElement).checked,
+            })
+          "
+        />
+        Painted scene art above each view
+      </label>
     </fieldset>
 
     <fieldset class="grid gap-2">

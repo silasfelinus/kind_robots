@@ -67,6 +67,7 @@ import {
   parseTarotAccountSave,
   sanitizeSettings,
 } from '../tarot/accountSave'
+import { TAROT_HERO, TAROT_VIEW_ART } from '../tarot/interfaceArt'
 import { BIRTH_CITIES } from '../astrology/cities'
 import { ZODIAC_SIGNS, decanCardKey, signAt } from '../astrology/zodiac'
 
@@ -628,5 +629,34 @@ assert.equal(
   new Set(ORACLE_READER_LIST.map((entry) => entry.portrait.src)).size,
   ORACLE_READER_LIST.length,
 )
+
+// --- Interface art (t-018): a hero and a painted header for every view ---
+{
+  const views = [
+    'readings',
+    'horoscope',
+    'chart',
+    'deck',
+    'collection',
+    'circle',
+    'journal',
+    'achievements',
+    'settings',
+  ] as const
+  const art = [TAROT_HERO, ...views.map((id) => TAROT_VIEW_ART[id])]
+  for (const entry of art) {
+    assert.match(entry.src, /^\/images\/generated\/.+\.webp$/)
+    assert.ok(entry.alt.length > 30, entry.src)
+    assert.doesNotMatch(entry.alt, /\bcards?\b/i, entry.src)
+  }
+  assert.deepEqual(Object.keys(TAROT_VIEW_ART).sort(), [...views].sort())
+  assert.equal(
+    new Set(views.slice(0, 7).map((id) => TAROT_VIEW_ART[id].src)).size,
+    7,
+  )
+  assert.equal(DEFAULT_TAROT_SETTINGS.sceneArt, true)
+  assert.equal(sanitizeSettings({ sceneArt: false }).sceneArt, false)
+  assert.equal(sanitizeSettings({ sceneArt: 'no' }).sceneArt, true)
+}
 
 console.log('verifyTarotReader: ok')

@@ -30,6 +30,8 @@ export type TarotSettings = {
   revealSpeed: 'slow' | 'normal' | 'fast'
   reducedMotion: boolean
   highContrast: boolean
+  /** Painted header art above each reader view (t-018). */
+  sceneArt: boolean
   /** Keep birth charts and progress in the signed-in account. */
   accountSync: boolean
   /** Which tarot reader voices the readings (kind-tarot t-019). */
@@ -45,6 +47,7 @@ export const DEFAULT_TAROT_SETTINGS: TarotSettings = {
   revealSpeed: 'normal',
   reducedMotion: false,
   highContrast: false,
+  sceneArt: true,
   accountSync: true,
   reader: 'kind',
 }
@@ -100,6 +103,7 @@ export function sanitizeSettings(value: unknown): TarotSettings {
     ),
     reducedMotion: bool(raw.reducedMotion, d.reducedMotion),
     highContrast: bool(raw.highContrast, d.highContrast),
+    sceneArt: bool(raw.sceneArt, d.sceneArt),
     accountSync: bool(raw.accountSync, d.accountSync),
     reader: pick(raw.reader, [...ORACLE_READER_IDS], d.reader),
   }

@@ -837,6 +837,8 @@ export class PlumberRun implements ArcadeGameInstance {
   tideKick = 0
   tideKickCooldown = 0
   private travelWithGurgle = false
+  /** Where a traveling Gurgle sits out a course he will not enter. */
+  gurgleWaiting: { x: number; y: number } | null = null
   /** The rain barrel Gurgle hatches from; it stays behind, empty, once hatched. */
   rainBarrel: { x: number; y: number; hatched: boolean } | null = null
   /** Glassboat Boneyard's lagoon waterspout and its driftwood log. */
@@ -1663,7 +1665,8 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     const node = stageNode(this.stage.code)
     if (node) this.mapNodeId = node.id
-    if (!this.stage.space) this.travelWithGurgle = this.mounted
+    if (!this.stage.space && !this.gurgleWaiting)
+      this.travelWithGurgle = this.mounted
     const before = this.progress
     ;(exit === 'secret' ? this.secrets : this.done).add(
       node?.id ?? this.stage.code,
@@ -1874,9 +1877,20 @@ export class PlumberRun implements ArcadeGameInstance {
     this.tideKickCooldown = 0
     const traveling =
       this.travelWithGurgle && !this.customLevel && !this.autopilot
+    // He waits on the start ledge, asleep, until she clears the course.
+    this.gurgleWaiting =
+      traveling && def.gurgleWaits && !this.endless && !def.space
+        ? {
+            x: (stage.start.col + 1) * TILE + TILE / 2,
+            y: (stage.start.row + 1) * TILE,
+          }
+        : null
     const barrel = def.gurgleBarrel
     this.gurgle =
-      (traveling || barrel) && !this.autopilot && !this.endless && !def.space
+      ((traveling && !def.gurgleWaits) || barrel) &&
+      !this.autopilot &&
+      !this.endless &&
+      !def.space
         ? {
             x: (traveling ? stage.start.col : barrel!.col) * TILE + TILE / 2,
             y: ((traveling ? stage.start.row : barrel!.row) + 1) * TILE,
@@ -8081,6 +8095,13 @@ export class PlumberRun implements ArcadeGameInstance {
     this.renderFoes(g)
     if (this.rainBarrel) this.drawRainBarrel(g, this.rainBarrel)
     if (this.waterspout) this.renderWaterspout(g, this.waterspout)
+    if (this.gurgleWaiting) {
+      const { x, y } = this.gurgleWaiting
+      if (!drawSprite(g, PLUMBER_ART.cast('gurgle-idle'), x, y, 23))
+        this.text(g, 'GURGLE', x, y - 4, 9, '#8bdfff')
+      if (Math.floor(this.tick / 40) % 2 === 0)
+        this.text(g, 'z', x + 9, y - 22, 9, '#8bdfff')
+    }
     const gurgle = this.gurgle
     if (gurgle) {
       const x = this.mounted ? this.hero.x : gurgle.x

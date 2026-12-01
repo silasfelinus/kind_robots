@@ -104,8 +104,10 @@ export const BLOODFAIRY_EVOLUTIONS: Record<string, CardEvolution> = {
   's2-bloodfairies-bassquake-colossus': {
     levelOneText: 'A walking amplifier with a vulnerable crew.',
     2: stage('Sub-Bass Rumble', [on('hit', damage(1, 'adjacentFoes'))]),
+    // Review batch 1 (Todo #1343) spelled out its scope as "the foe across
+    // and its two neighbors"; the friendly 1 left so the face fits.
     3: stage('The Bass Drop', [
-      on('enter', damage(2, 'laneFoes'), damage(1, 'adjacentAllies')),
+      on('enter', damage(2, 'laneFoes')),
       on('tap', stun('across')),
     ]),
   },

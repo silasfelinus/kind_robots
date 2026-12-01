@@ -98,10 +98,13 @@ for (const general of crews)
       const deck = mercenaryBridgeDeck(general, ally, plan)
       assert.deepEqual(allianceProblems(deck), [])
       assert.equal(deck.cards.length, 20)
-      assert.equal(
-        deck.cards.filter((id) => cardById(id).kind === 'creature').length,
-        12,
-      )
+      // Fighter-forward fields 12 fighters; a crew short on specials (the
+      // Bloodfairies since the Pinprick Pixie, review batch 1) fills the gap
+      // with fighters. The bridge keeps whatever the starter fields.
+      const fighters = (ids: string[]) =>
+        ids.filter((id) => cardById(id).kind === 'creature').length
+      assert.ok(fighters(baseline.cards) >= 12)
+      assert.equal(fighters(deck.cards), fighters(baseline.cards))
       assert.equal(
         deck.cards.filter((id) => cardById(id).team === 'mercenary').length,
         baseline.cards.filter((id) => cardById(id).team === 'mercenary')

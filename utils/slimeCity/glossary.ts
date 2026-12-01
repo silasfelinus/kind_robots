@@ -99,7 +99,8 @@ export const CLASH_GLOSSARY: ClashGlossaryEntry[] = [
   {
     term: 'Regen',
     icon: '✿',
-    definition: 'Heal 1 life after each round.',
+    definition:
+      'Heal 1 life after each round. REGEN 2 or REGEN 3 heals that much instead.',
     aliases: ['regen'],
   },
   {
@@ -166,7 +167,8 @@ export const CLASH_GLOSSARY: ClashGlossaryEntry[] = [
   {
     term: 'Swarm',
     icon: '✣',
-    definition: 'Gain 1 attack when beside an ally.',
+    definition:
+      'Gain 1 attack when beside an ally. Swarm 2 or Swarm 3 gains that much instead.',
     aliases: ['swarm'],
   },
   {

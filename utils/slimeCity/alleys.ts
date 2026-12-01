@@ -578,9 +578,13 @@ export const ALLEY_CREW_HP: Record<TeamId, number> = {
   // spread 0.238 -> 0.038, every crew 47-57%. 2026-11-18 (t-051): Ninth Life
   // Collar became a fighter, reshuffling the Catgirls pool, so Catgirls go
   // 0.25 -> 1.25 (guard seeds 0.152 -> 0.087; 20 held-out seeds 0.101 -> 0.055).
-  catgirls: 1.25,
-  bloodfairies: 1.25,
-  ironjaw: -1.75,
+  // 2026-12-01 (review batch 1): Safety-Pin Stab became the Pinprick Pixie
+  // fighter and the reviewed bodies moved the pool again: Catgirls 1.25 ->
+  // 0.75, Bloodfairies 1.25 -> 1.5, Ironjaw -1.75 -> -1.25 (guard seeds
+  // 0.127 -> 0.053; 20 held-out seeds 0.098 -> 0.024).
+  catgirls: 0.75,
+  bloodfairies: 1.5,
+  ironjaw: -1.25,
   riot: 0.25,
   undertow: 0,
   exchange: -0.125,

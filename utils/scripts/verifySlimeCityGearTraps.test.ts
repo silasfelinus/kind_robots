@@ -283,8 +283,8 @@ function strikeLane(s: ClashState, side: Side, lane: number): ClashState {
   const brute = fighter(s, 'player', 1, { hp: 30, maxHp: 30 })
   const across = fighter(s, 'enemy', 1, { hp: 9, maxHp: 9, attack: 1 })
   const star = fighter(s, 'enemy', 4, {
-    hp: 20,
-    maxHp: 20,
+    hp: 40,
+    maxHp: 40,
     attack: 6,
     armor: 0,
   })
@@ -294,14 +294,14 @@ function strikeLane(s: ClashState, side: Side, lane: number): ClashState {
   assert.ok(canClashActivate(fisted, 'player', brute.uid))
   const power = clashPower(fisted, at(fisted, 'player', 1)!)
   const swung = activateClash(fisted, 'player', brute.uid)
-  assert.equal(swung.units.find((u) => u.uid === star.uid)!.hp, 20 - power)
+  assert.equal(swung.units.find((u) => u.uid === star.uid)!.hp, 40 - power)
   assert.equal(swung.units.find((u) => u.uid === across.uid)!.hp, 9)
   assert.ok(swung.units.find((u) => u.uid === brute.uid)!.attacked)
 }
 {
   // Cannonball Booster: the wearer's power hits the rival boss, at a cost.
   const s = ready('riot', 'catgirls')
-  const flyer = fighter(s, 'player', 3)
+  const flyer = fighter(s, 'player', 3, { hp: 12, maxHp: 12 })
   fighter(s, 'enemy', 3)
   give(s, 'player', 'fuse')
   const loaded = playClash(s, 'player', 'fuse', 3)

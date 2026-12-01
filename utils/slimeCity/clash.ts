@@ -120,8 +120,10 @@ export interface ClashUnit {
   gear: string[]
   /** Authored equipment levels are recorded on the wearer, not the catalog. */
   gearLevels?: Record<string, number>
-  /** One triggered near-death reversal from Ninth Life Collar. */
+  /** One triggered near-death reversal from the Nine-Lives Upline. */
   ninthLife?: 2 | 3
+  /** REGEN heals this much each round instead of 1 (Nine-Lives Upline). */
+  regenAmount?: number
   /** The next stun/root is ignored, then this ward is consumed. */
   snareWard?: boolean
   /** Clockwork Grandmother saves one adjacent fighter per copy, per match. */
@@ -348,6 +350,9 @@ export function clashPlayCost(card: Card): 1 | 2 {
   // It must be a usable 1-slot support choice, not a two-slot blank upgrade
   // tax. This override is CLASH-only; legacy mana cost stays unchanged.
   if (card.id === 's3-bloodfairies-encore') return 1
+  // Secondhand Halo, the same way: once review batch 1 (2026-12-01 PT) made
+  // the crews' one-slot cards much stronger, no CPU cast a two-slot halo.
+  if (card.id === 'merc-secondhand-halo') return 1
   return card.signature || card.cost >= 4 ? 2 : 1
 }
 /**
@@ -430,16 +435,23 @@ type CrewLifeTuning = {
   cardLife?: Partial<Record<string, [number, number, number]>>
 }
 const CLASH_V2_CREW_ADJUSTMENT: CrewLifeTuning = {
+  // slime-city/t-081: after the wider level three, the first seventy's
+  // authored stages and the CPU's fuller tap scoring, the Undertow read
+  // 55.3%; a point came off its level-two life. Silas's review batch 1
+  // (2026-12-01 PT, Todos #1337-#1357) buffed 21 Catgirl, Bloodfairy,
+  // Ironjaw and Anarkiss cards on purpose (Bloodfairies 58.6%, Ironjaw
+  // 57.1%, Undertow 42.5% untuned). Those buffs stay; crew-wide life
+  // elsewhere (with the opening-life points in cardLife below and the CPU's
+  // CLASH_CPU_TWO_SLOT_FIGHTER_PAIR) hold every crew at 46.0-54.3% over four
+  // base and two mythic seed sets (27,000 games), worst pairing 31.3%; the
+  // 40 acceptance seeds read 44.8-55.3%.
   base: {
-    ironjaw: [-0.5, 0, 0],
-    // slime-city/t-081: after the wider level three, the first seventy's
-    // authored stages and the CPU's fuller tap scoring, the Undertow read
-    // 55.3%. A point off its level-two life (with the Catgirls' own stage
-    // tuning) holds every crew at 46.7-54.6% over four seed sets, 13,800
-    // games.
-    undertow: [0, -1, 0],
-    riot: [0, 0.5, 0.5],
-    exchange: [-0.5, -0.5, -0.5],
+    catgirls: [0, 0.5, 0],
+    bloodfairies: [0, -0.5, 0],
+    ironjaw: [-1, -1, 0],
+    undertow: [0, 0.5, 0.5],
+    riot: [0, 1.5, 0.5],
+    exchange: [0, 1, 0],
   },
   opening: {
     ironjaw: [0, 0.5],
@@ -447,7 +459,19 @@ const CLASH_V2_CREW_ADJUSTMENT: CrewLifeTuning = {
   },
   // Two supporting fighters get an extra point of opening durability so
   // they can establish a plated line before the ambush-heavy crews strike.
-  cardLife: { welder: [1, 0, 0], 's1-scrap-welder': [1, 0, 0] },
+  // Review batch 1 (2026-12-01 PT): a point of opening life on three
+  // Undertow one-play fighters (mythic-deck Undertow read 38.1% on the
+  // mythic suite's 16 seeds), Night Shift Welder (ironjaw>undertow sat at
+  // 30.0% on the 40 acceptance seeds) and Calico (Catgirls 44.8%).
+  cardLife: {
+    welder: [1, 0, 0],
+    's1-scrap-welder': [1, 0, 0],
+    eel: [1, 0, 0],
+    'pipe-seer': [1, 0, 0],
+    's3-undertow-quiet-listener': [1, 0, 0],
+    's3-ironjaw-night-welder': [1, 0, 0],
+    calico: [1, 0, 0],
+  },
 }
 // Two-slot damage specials need a substantial immediate payoff to compete
 // with the two one-slot plays available in the same turn.
@@ -457,6 +481,83 @@ const CLASH_V2_HEAVY_DAMAGE: Partial<Record<string, number>> = {
   's2-bloodfairies-glitterglass-flood': 3,
   's3-bloodfairies-cathedral-noise': 2,
   's2-riot-friendly-fire-rehearsal': 2,
+}
+/**
+ * Silas's card-by-card review, batch 1 (2026-12-01 PT, Todos #1337-#1357):
+ * "These numbers should be increased in upper limits", "massively
+ * underpowered", "crazy damage at 3, 25". Reviewed cards print exact numbers
+ * at each level under balance version 2; version 1 matches keep the shared
+ * curve. Spell and trap power by level:
+ */
+export const CLASH_REVIEW_POWER: Partial<
+  Record<string, [number, number, number]>
+> = {
+  pounce: [4, 8, 12],
+  reknit: [6, 7, 9],
+  laser: [1, 3, 5],
+  mosh: [3, 5, 8],
+  feedback: [5, 8, 25],
+  overclock: [5, 9, 15],
+  ducttape: [5, 8, 11],
+  slap: [4, 7, 11],
+}
+/** Lasting attack a reviewed sharpen gear adds at each level. */
+export const CLASH_REVIEW_BONUS: Partial<
+  Record<string, [number, number, number]>
+> = {
+  wreckingfist: [3, 5, 7],
+}
+/** Reviewed fighter bodies, [attack, life] at each level. */
+export const CLASH_REVIEW_BODY: Partial<
+  Record<string, [[number, number], [number, number], [number, number]]>
+> = {
+  shredders: [
+    [3, 4],
+    [5, 6],
+    [7, 9],
+  ],
+  ninthlife: [
+    [1, 3],
+    [2, 4],
+    [3, 6],
+  ],
+  spurs: [
+    [3, 5],
+    [5, 9],
+    [7, 14],
+  ],
+  pinprick: [
+    [1, 3],
+    [2, 5],
+    [3, 8],
+  ],
+  choker: [
+    [2, 3],
+    [3, 6],
+    [5, 11],
+  ],
+  bulldozer: [
+    [3, 4],
+    [7, 8],
+    [15, 12],
+  ],
+}
+/** Reviewed armor at each level ("add to armor at both high levels"). */
+export const CLASH_REVIEW_ARMOR: Partial<
+  Record<string, [number, number, number]>
+> = {
+  welder: [1, 2, 3],
+}
+/** Bloodsprite's own SWARM bonus grows with its level (Todo #1342). */
+export function clashSwarmBonus(card: Pick<Card, 'id'>, level = 1): number {
+  return card.id === 'sprite' ? clamp(Math.round(level), 1, 3) : 1
+}
+/**
+ * Rat-themed cards (Todo #1355): the Glitter Rat grows from any rat's death,
+ * on either side, tokens included.
+ */
+export function clashIsRat(cardId: string): boolean {
+  return /\brats?\b/i.test(cardById(cardId).name)
 }
 export const CLASH_TRAIT_TEXT: Record<Keyword, string> = {
   ambush: 'Ambush: attacks immediately; +1 first strike.',
@@ -494,6 +595,10 @@ export function clashTraitText(
   keyword: Keyword,
   level = 1,
 ): string {
+  if (keyword === 'swarm' && clashSwarmBonus(card, level) > 1) {
+    const n = clashSwarmBonus(card, level)
+    return 'Swarm ' + n + ': +' + n + ' power next to an ally.'
+  }
   if (keyword !== 'volatile') return CLASH_TRAIT_TEXT[keyword]
   const burst = clashVolatileBurst(card, level)
   return 'Volatile ' + burst + ': deals ' + burst + ' when it dies.'
@@ -511,9 +616,11 @@ export function clashBalance(
   const ramp = POWER_RAMP[tier]
   const tempo = version === 2
   const bonus =
+    (tempo ? CLASH_REVIEW_BONUS[card.id]?.[tier] : undefined) ??
     (heavy ? 2 : 1) +
-    (lv - 1) +
-    (tempo && card.kind !== 'creature' ? (heavy ? 2 : 1) : 0)
+      (lv - 1) +
+      (tempo && card.kind !== 'creature' ? (heavy ? 2 : 1) : 0)
+  const reviewedPower = tempo ? CLASH_REVIEW_POWER[card.id]?.[tier] : undefined
   if (card.kind !== 'creature')
     return {
       plays,
@@ -524,22 +631,24 @@ export function clashBalance(
       bonus,
       // Traps spend a play on nothing visible, so they hit harder than zaps.
       power:
-        card.kind === 'trap'
-          ? clamp(
-              Math.max(1, card.power ?? 2) + 1 + ramp + (tempo ? 2 : 0),
-              2,
-              (heavy ? 10 : 8) + (tempo ? 2 : 0),
-            )
-          : clamp(
-              Math.max(1, card.power ?? 2) +
-                ramp +
-                (tempo && (card.effect === 'heal' || card.effect === 'boost')
-                  ? 2
-                  : 0) +
-                (tempo ? (CLASH_V2_HEAVY_DAMAGE[card.id] ?? 0) : 0),
-              1,
-              (heavy ? 9 : 7) + (tempo ? 2 : 0),
-            ),
+        reviewedPower !== undefined
+          ? reviewedPower
+          : card.kind === 'trap'
+            ? clamp(
+                Math.max(1, card.power ?? 2) + 1 + ramp + (tempo ? 2 : 0),
+                2,
+                (heavy ? 10 : 8) + (tempo ? 2 : 0),
+              )
+            : clamp(
+                Math.max(1, card.power ?? 2) +
+                  ramp +
+                  (tempo && (card.effect === 'heal' || card.effect === 'boost')
+                    ? 2
+                    : 0) +
+                  (tempo ? (CLASH_V2_HEAVY_DAMAGE[card.id] ?? 0) : 0),
+                1,
+                (heavy ? 9 : 7) + (tempo ? 2 : 0),
+              ),
     }
   const armor = clamp(card.armor ?? 0, 0, 1)
   const attack = clamp(
@@ -630,12 +739,14 @@ export function clashBalance(
     evolvedAttack = [1, 1, 2][tier]!
     evolvedHp = [2, 3, 3][tier]!
   }
+  const reviewedBody = tempo ? CLASH_REVIEW_BODY[card.id]?.[tier] : undefined
+  if (reviewedBody) [evolvedAttack, evolvedHp] = reviewedBody
   return {
     plays,
     level: lv,
     attack: evolvedAttack,
     hp: evolvedHp,
-    armor,
+    armor: (tempo ? CLASH_REVIEW_ARMOR[card.id]?.[tier] : undefined) ?? armor,
     power: 0,
     bonus,
   }
@@ -879,7 +990,7 @@ export function clashPower(s: ClashState, u: ClashUnit): number {
         v.uid !== u.uid && v.side === u.side && Math.abs(v.lane - u.lane) === 1,
     )
   )
-    power++
+    power += u.token ? 1 : clashSwarmBonus({ id: u.cardId }, u.level)
   if (
     u.cardId === 'frogtrooper' &&
     u.level >= 2 &&
@@ -893,13 +1004,6 @@ export function clashPower(s: ClashState, u: ClashUnit): number {
       ally.level >= 2 &&
       (ally.cardId === 'queen' || ally.cardId === 'merc-union-owl') &&
       (ally.level === 3 || Math.abs(ally.lane - u.lane) === 1)
-    )
-      power++
-    if (
-      has(u, 'swarm') &&
-      ally.cardId === 'choker' &&
-      ally.level === 3 &&
-      Math.abs(ally.lane - u.lane) === 1
     )
       power++
     if (
@@ -2323,7 +2427,7 @@ function casualties(s: ClashState): void {
         'ninthlife',
         endangered.side,
         endangered.lane,
-        'The Ninth Life Collar rings and pulls ' +
+        'The Nine-Lives Upline cashes in a spare life for ' +
           nameOf(endangered) +
           ' back from a fatal hit!',
         'heal',
@@ -2363,11 +2467,15 @@ function casualties(s: ClashState): void {
       s.discards[home].push(u.cardId)
       ;(s.fallen ??= { player: [], enemy: [] })[home].push(u.cardId)
     }
+    if (clashIsRat(u.cardId)) {
+      for (const side of ['player', 'enemy'] as const)
+        s.deathMarks[side].rat = (s.deathMarks[side].rat ?? 0) + 1
+      for (const glitter of s.units.filter(
+        (v) => v.cardId === 'rat' && !v.token && v.hp > 0,
+      ))
+        glitter.attack += 1
+    }
     if (u.cardId === 'rat' && !u.token) {
-      s.deathMarks[u.side].rat = Math.min(
-        3,
-        (s.deathMarks[u.side].rat ?? 0) + 1,
-      )
       if (u.level === 3) {
         for (const nearby of s.units.filter(
           (v) => v.side !== u.side && Math.abs(v.lane - u.lane) === 1,
@@ -2423,23 +2531,14 @@ function casualties(s: ClashState): void {
           )
         }
       }
-      if (
-        survivor.cardId === 'kaboom' &&
-        survivor.level >= 2 &&
-        has(u, 'volatile')
-      ) {
-        survivor.attack = clamp(
-          survivor.attack + (survivor.level === 3 ? 2 : 1),
-          0,
-          10,
-        )
-        if (survivor.level === 3) s.boss[opponent(u.side)] -= 1
+      if (survivor.cardId === 'kaboom' && has(u, 'volatile')) {
+        survivor.attack += clamp(survivor.level, 1, 3)
         evolutionMoment(
           s,
           'kaboom',
           u.side,
           survivor.lane,
-          'Jackhammer Kaboom feeds the blast into her drill and the rival boss!',
+          'Jackhammer Kaboom feeds the blast into her drill!',
           'blast',
         )
       }
@@ -2652,8 +2751,7 @@ export function playClash(
       level,
       ...(pick ? { evoChoice: 1 as const } : {}),
     }
-    if (id === 'rat')
-      unit.attack = Math.min(10, unit.attack + (s.deathMarks[side].rat ?? 0))
+    if (id === 'rat') unit.attack += s.deathMarks[side].rat ?? 0
     if (id === 'lynx' && level >= 2 && !unitAt(s, foe, lane))
       unit.attack = Math.min(10, unit.attack + 1)
     if (id === 'broker' && level >= 2 && old) {
@@ -2708,29 +2806,6 @@ export function playClash(
           )
         }
       }
-      if (id === 'choker') {
-        const neighbors = s.units
-          .filter(
-            (ally) =>
-              ally.side === side &&
-              ally.uid !== unit.uid &&
-              Math.abs(ally.lane - lane) === 1,
-          )
-          .sort((a, b) => a.lane - b.lane)
-        let joined = 0
-        for (const ally of level === 1 ? neighbors.slice(0, 1) : neighbors)
-          if (!has(ally, 'swarm')) {
-            ally.keywords.push('swarm')
-            joined++
-          }
-        if (joined)
-          note(
-            s,
-            'The Spiked Choker drags her neighbors into the pit: SWARM.',
-            'play',
-            lane,
-          )
-      }
       if (id === 'ninthlife') {
         const neighbors = s.units
           .filter(
@@ -2740,14 +2815,22 @@ export function playClash(
               Math.abs(ally.lane - lane) === 1,
           )
           .sort((a, b) => a.lane - b.lane)
-        for (const ally of level === 3 ? neighbors : neighbors.slice(0, 1)) {
+        const downline =
+          level === 3
+            ? s.units.filter((ally) => ally.side === side && ally.hp > 0)
+            : neighbors
+        for (const ally of downline) {
           if (!ally.keywords.includes('regen')) ally.keywords.push('regen')
+          ally.regenAmount = Math.max(
+            ally.regenAmount ?? 1,
+            level === 1 ? 2 : 3,
+          )
           if (level >= 2 && !ally.ninthLife) ally.ninthLife = 2
         }
-        if (neighbors.length)
+        if (downline.length)
           note(
             s,
-            'The Ninth Life Collar rings: the stray lends her neighbor a spare life.',
+            'The Nine-Lives Upline signs up her downline: a collar and a spare life each.',
             'play',
             lane,
           )
@@ -2768,32 +2851,7 @@ export function playClash(
         if (neighbors.length)
           note(
             s,
-            'Razor Spurs kicks the band next to her into high gear.',
-            'play',
-            lane,
-          )
-      }
-      if (id === 'shredders') {
-        const neighbors = s.units
-          .filter(
-            (ally) =>
-              ally.side === side &&
-              ally.uid !== unit.uid &&
-              Math.abs(ally.lane - lane) === 1,
-          )
-          .sort((a, b) => a.lane - b.lane)
-        for (const ally of level === 3 ? neighbors : neighbors.slice(0, 1)) {
-          if (level === 1) ally.surge += 1
-          else {
-            ally.attack = Math.min(10, ally.attack + 1)
-            if (level === 3 && !has(ally, 'pierce'))
-              ally.keywords.push('pierce')
-          }
-        }
-        if (neighbors.length)
-          note(
-            s,
-            'The Patent Shredder lends her claws next door.',
+            'The Briar Duchess kicks the band next to her into high gear.',
             'play',
             lane,
           )
@@ -2951,30 +3009,35 @@ export function playClash(
             if (level === 3) target.guard = clamp((target.guard ?? 0) + 2, 0, 3)
           }
           if (id === 'ducttape' && level >= 2) {
-            target.armor = clamp(target.armor + 1, 0, 3)
+            target.armor = clamp(target.armor + level, 0, 3)
             if (level === 3) {
               const ledger = s.fallen?.[side] ?? []
               const free = nearestFreeAlley(s, side, lane)
               if (free >= 0 && ledger.length) {
                 const recoveredId = ledger.pop()!
-                summonEcho(s, side, recoveredId, free, 3, 1)
+                summonEcho(s, side, recoveredId, free, 3, 4)
                 const rebuilt = unitAt(s, side, free)
-                if (rebuilt?.token) rebuilt.armor = 1
+                if (rebuilt?.token) rebuilt.armor = 2
               }
             }
           }
           if (id === 'reknit' && level >= 2) {
-            for (const friend of s.units.filter(
-              (u) => u.side === side && Math.abs(u.lane - lane) === 1,
-            ))
-              friend.hp = Math.min(friend.maxHp, friend.hp + 2)
+            const neighbors = s.units
+              .filter((u) => u.side === side && Math.abs(u.lane - lane) === 1)
+              .sort(
+                (a, b) => b.maxHp - b.hp - (a.maxHp - a.hp) || a.lane - b.lane,
+              )
+            for (const friend of level === 3
+              ? neighbors
+              : neighbors.slice(0, 1))
+              friend.hp = Math.min(friend.maxHp, friend.hp + power)
             if (level === 3) {
               const ledger = s.fallen?.[side] ?? []
               const index = ledger.length - 1
               const free = nearestFreeAlley(s, side, lane)
               if (index >= 0 && free >= 0) {
                 const fallen = ledger[index]!
-                summonEcho(s, side, fallen, free, 2, 1)
+                summonEcho(s, side, fallen, free, 2, 3)
                 ledger.splice(index, 1)
               }
             }
@@ -3013,7 +3076,11 @@ export function playClash(
               friend.armor = clamp(friend.armor + 1, 0, 3)
           break
         case 'sharpen':
-          target.attack = clamp(target.attack + profile.bonus, 1, 10)
+          target.attack = clamp(
+            target.attack + profile.bonus,
+            1,
+            id === 'wreckingfist' ? 20 : 10,
+          )
           if (id === 'wreckingfist' && level >= 2) {
             if (!has(target, 'bulldoze')) target.keywords.push('bulldoze')
             if (level === 3) (target.gearLevels ??= {}).wreckingfist = level
@@ -3050,13 +3117,12 @@ export function playClash(
             }
           }
           if (id === 'overclock' && level >= 2) {
-            target.surge += level === 3 ? 4 : 2
             damage(target, level === 3 ? 3 : 1)
             if (level === 3)
               for (const rival of s.units.filter(
                 (u) => u.side === foe && Math.abs(u.lane - lane) === 1,
               ))
-                damage(rival, 2)
+                damage(rival, 3)
           }
           if (id === 'drink' && level >= 2) {
             const success = random(s) < (level === 3 ? 0.75 : 0.5)
@@ -3081,7 +3147,7 @@ export function playClash(
                 ? adjacent
                 : adjacent.slice(0, 1)) {
                 friend.ambushUsed = false
-                friend.surge += level === 3 ? 2 : 1
+                friend.surge += level === 3 ? 4 : 2
               }
             }
           }
@@ -3128,7 +3194,8 @@ export function playClash(
           break
         case 'root':
           stun(target)
-          if (level > 1) damage(target, level - 1)
+          if (id === 'laser') damage(target, power)
+          else if (level > 1) damage(target, level - 1)
           if ((id === 'laser' || id === 'blackout') && level >= 2) {
             const nearby = s.units.filter(
               (u) => u.side === foe && Math.abs(u.lane - lane) === 1,
@@ -3169,43 +3236,24 @@ export function playClash(
           break
         }
         default: {
-          let hit = power
-          const hurt = target.hp < target.maxHp
-          if (id === 'pinprick' && level >= 2) {
-            const critical = level === 3 || hurt
-            if (critical) hit *= 2
-            note(
-              s,
-              critical
-                ? 'Safety-Pin critical connects!'
-                : 'Safety-Pin ordinary hit.',
-              'clash',
-              lane,
-            )
-          }
-          const dealt = damage(target, hit)
+          const dealt = damage(target, power)
           if (id === 'slap' && level >= 2 && dealt >= 2) {
             stun(target)
             if (level === 3)
               for (const rival of s.units.filter(
                 (u) => u.side === foe && Math.abs(u.lane - lane) === 1,
               )) {
-                damage(rival, 2)
+                damage(rival, 4)
                 stun(rival)
               }
           }
-          if (id === 'pinprick' && level === 3 && hurt)
-            for (const rival of s.units.filter(
-              (u) => u.side === foe && Math.abs(u.lane - lane) === 1,
-            ))
-              damage(rival, 2)
           if (id === 'feedback' && level >= 2) {
             const choir = s.units.filter((u) => u.side === side).length
             if (level === 3 && choir >= 4) {
               for (const rival of s.units.filter(
                 (u) => u.side === foe && u.uid !== target.uid,
               ))
-                damage(rival, 2)
+                damage(rival, 5)
             } else if (
               s.units.some(
                 (u) => u.side === side && Math.abs(u.lane - lane) === 1,
@@ -3214,7 +3262,7 @@ export function playClash(
               for (const rival of s.units.filter(
                 (u) => u.side === foe && Math.abs(u.lane - lane) === 1,
               ))
-                damage(rival, 1)
+                damage(rival, 3)
             }
           }
           if (id === 'collection' && level >= 2 && dealt > 0) {
@@ -3232,7 +3280,16 @@ export function playClash(
                 friend.attack = clamp(friend.attack + 1, 0, 10)
             }
           }
-          if (card.effect === 'blast') {
+          if (id === 'mosh') {
+            const beside = s.units
+              .filter((u) => u.side === foe && Math.abs(u.lane - lane) === 1)
+              .sort(
+                (a, b) =>
+                  clashPower(s, b) - clashPower(s, a) || a.lane - b.lane,
+              )
+            for (const rival of level === 3 ? beside : beside.slice(0, 1))
+              damage(rival, power)
+          } else if (card.effect === 'blast') {
             for (const nearby of s.units.filter(
               (u) => u.side === foe && Math.abs(u.lane - lane) === 1,
             ))
@@ -3245,19 +3302,6 @@ export function playClash(
                 (u) => u.side === side && Math.abs(u.lane - lane) === 1,
               ))
                 damage(friend, 1)
-            if (id === 'mosh' && level >= 2) {
-              for (const rival of s.units.filter(
-                (u) =>
-                  u.side === foe &&
-                  (level === 3
-                    ? Math.abs(u.lane - lane) >= 2
-                    : Math.abs(u.lane - lane) === 2),
-              ))
-                damage(rival, 1)
-              if (level === 3)
-                for (const friend of s.units.filter((u) => u.side === side))
-                  damage(friend, 1)
-            }
             if (id === 'confetti') {
               if (level === 3)
                 for (const rival of s.units.filter(
@@ -3758,7 +3802,8 @@ export function endClashTurn(input: ClashState, side: Side): ClashState {
   checkWinner(s)
   if (s.victor) return s
   for (const unit of s.units) {
-    if (has(unit, 'regen')) unit.hp = Math.min(unit.maxHp, unit.hp + 1)
+    if (has(unit, 'regen'))
+      unit.hp = Math.min(unit.maxHp, unit.hp + (unit.regenAmount ?? 1))
     if ((unit.gearLevels?.contract ?? 0) >= 2) {
       s.boss[unit.side] = Math.min(
         clashBossCap(s, unit.side),
@@ -4440,6 +4485,16 @@ function cpuTrapEffectValue(
  * unchanged.
  */
 export const CLASH_CPU_TWO_SLOT_MARGIN = 0
+/**
+ * A two-slot fighter is weighed against twice the best one-slot play; this
+ * share of the second-best one-slot play softens that when the pair is
+ * uneven. Silas's review batch 1 (2026-12-01 PT) made many one-slot cards
+ * much stronger on purpose, and the constructed suite's near-dead two-slot
+ * cards rose 2 -> 7 (Grease Oracle dead on held-out seeds). 0.12 holds the
+ * ceiling with held-out seeds clean, every one-slot card still chosen in 3%+
+ * of its bouts, and every mythic still cast in the mythic suite.
+ */
+export const CLASH_CPU_TWO_SLOT_FIGHTER_PAIR = 0.12
 export function chooseClashCpuPlay<
   T extends {
     score: number
@@ -4468,7 +4523,7 @@ export function chooseClashCpuPlay<
   for (const c of candidates) {
     if (c.slots < 2) continue
     const m = c.fighter
-      ? c.score / 2 - one
+      ? c.score / 2 - one + partner * CLASH_CPU_TWO_SLOT_FIGHTER_PAIR
       : c.score - one - partner - CLASH_CPU_TWO_SLOT_MARGIN
     if (m > margin) {
       best = c
@@ -4483,7 +4538,8 @@ export function chooseClashCpuPlay<
  * resolver. Every blast deals 1 to the rival fighters beside the target
  * (Confetti L2+ deals 2); splash:'all' blasts also deal 1 to the caster's own
  * fighters beside it, and Confetti hits its adjacent allies (every ally at
- * L3; Mosh L2+ reaches rivals two alleys out and L3 hits every ally). Armor and guard soak splash exactly as in damage(). Before this the
+ * L3). Moshpit Massacre (Todo #1344) hits one rival beside the target, both
+ * at L3, for its full power. Armor and guard soak splash exactly as in damage(). Before this the
  * CPU scored a blast on its target alone, so it fired splash:'all' cards into
  * its own wounded fighters and undervalued blasts into a crowded rival line.
  */
@@ -4504,19 +4560,18 @@ function cpuBlastSplashValue(
     return dealt >= u.hp ? 2 + u.attack * 0.5 : dealt * 0.6
   }
   let value = 0
+  if (id === 'mosh') {
+    const n = clashBalance(card, level, s.balanceVersion ?? 1).power
+    const hits = s.units
+      .filter((u) => u.side === foeSide && Math.abs(u.lane - lane) === 1)
+      .map((u) => pop(u, n))
+      .sort((a, b) => b - a)
+    return hits.slice(0, level === 3 ? 2 : 1).reduce((sum, hit) => sum + hit, 0)
+  }
   const rivalSplash = id === 'confetti' && level >= 2 ? 2 : 1
   for (const u of s.units)
     if (u.side === foeSide && Math.abs(u.lane - lane) === 1)
       value += pop(u, rivalSplash)
-  if (id === 'mosh' && level >= 2)
-    for (const u of s.units)
-      if (
-        u.side === foeSide &&
-        (level === 3
-          ? Math.abs(u.lane - lane) >= 2
-          : Math.abs(u.lane - lane) === 2)
-      )
-        value += pop(u, 1)
   for (const u of s.units) {
     if (u.side !== side) continue
     const beside = Math.abs(u.lane - lane) === 1
@@ -4524,7 +4579,6 @@ function cpuBlastSplashValue(
     if (id === 'confetti') {
       if (level === 3 || beside) hits++
     } else if (clashSplashHitsAllies(card, id, level) && beside) hits++
-    if (id === 'mosh' && level === 3) hits++
     if (hits) value -= pop(u, hits) * 1.2
   }
   return value
@@ -4766,7 +4820,9 @@ export function chooseClashCpu(
             card.kind === 'equipment'
               ? Math.min(b.bonus, Math.max(0, 10 - mine.attack)) * 1.8
               : across
-                ? b.power * 0.7
+                ? // A surge past what the blocker can absorb is wasted (review
+                  // batch 1 printed +12 and +15 surges).
+                  Math.min(b.power, across.hp + across.armor) * 0.7
                 : 0
         if (
           (s.format !== 'alliance' || card.kind === 'equipment') &&

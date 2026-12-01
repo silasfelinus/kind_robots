@@ -12,6 +12,7 @@ import {
 import { MYTHIC_CARDS, MYTHIC_WAVE_IDS } from '../slimeCity/mythicCards'
 import { CLASH_TWISTS } from '../slimeCity/clashTwists'
 import { EXCHANGE_EVOLUTIONS } from '../slimeCity/evolutions/exchange'
+import { FIRST_SEVENTY_FIGHTER_EVOLUTIONS } from '../slimeCity/evolutions/firstSeventy'
 import {
   CLASH_EVOLUTIONS,
   clashCardFlavor,
@@ -48,7 +49,14 @@ const coreCards = CARDS.filter((card) => !MYTHIC_WAVE_IDS.has(card.id))
 
 /** A card crafted wholly in evolutions/*.ts, not one of the first seventy's
  * twist fighters with a layered stage (slime-city/t-081). */
-const crafted = (id: string) => !!CLASH_EVOLUTIONS[id] && !CLASH_TWISTS[id]
+const crafted = (id: string) =>
+  !!CLASH_EVOLUTIONS[id] &&
+  !CLASH_TWISTS[id] &&
+  !FIRST_SEVENTY_FIGHTER_EVOLUTIONS[id]
+/** One of the first seventy: a hand-built twist, or (since review batch 1)
+ * a first-seventy fighter running on authored stages alone. */
+const firstSeventy = (id: string) =>
+  !!CLASH_TWISTS[id] || !!FIRST_SEVENTY_FIGHTER_EVOLUTIONS[id]
 const PILOT = [
   'splice-runner',
   's1-roof-phantom',
@@ -192,7 +200,14 @@ assert.match(
     assert.equal(cardById(id).team, 'catgirls', id)
     assert.ok(CLASH_TWISTS[id] || CLASH_EVOLUTIONS[id], id + ' evolves')
   }
-  assert.equal(deck.filter((id) => CLASH_TWISTS[id]).length, 8)
+  // Review batch 1 moved Patent Shredder from a twist onto authored stages;
+  // she is still one of the first seventy.
+  assert.equal(
+    deck.filter(
+      (id) => CLASH_TWISTS[id] || FIRST_SEVENTY_FIGHTER_EVOLUTIONS[id],
+    ).length,
+    8,
+  )
   assert.equal(deck.filter((id) => crafted(id)).length, 12)
   assert.ok(!deck.includes('s3-catgirls-pounce-rig'))
   assert.ok(!deck.includes('ninthlife'))
@@ -274,7 +289,7 @@ const mine = (s: ClashState, id: string) =>
 {
   const cards = coreCards.filter((card) => card.team === 'bloodfairies')
   assert.equal(cards.length, 40, 'all 40 Bloodfairies cards are covered')
-  assert.equal(cards.filter((card) => CLASH_TWISTS[card.id]).length, 10)
+  assert.equal(cards.filter((card) => firstSeventy(card.id)).length, 10)
   assert.equal(cards.filter((card) => crafted(card.id)).length, 30)
   for (const card of cards) {
     const evo = crafted(card.id) ? CLASH_EVOLUTIONS[card.id] : undefined
@@ -439,7 +454,7 @@ function bloodBoard(units: ClashUnit[]): ClashState {
 {
   const cards = coreCards.filter((card) => card.team === 'catgirls')
   assert.equal(cards.length, 40, 'the complete Gene Riot inventory')
-  assert.equal(cards.filter((card) => CLASH_TWISTS[card.id]).length, 10)
+  assert.equal(cards.filter((card) => firstSeventy(card.id)).length, 10)
   assert.equal(cards.filter((card) => crafted(card.id)).length, 30)
   for (const card of cards) {
     assert.ok(CLASH_TWISTS[card.id] || CLASH_EVOLUTIONS[card.id], card.id)
@@ -1132,7 +1147,7 @@ for (const id of Object.keys(CLASH_EVOLUTIONS)) {
 {
   const cards = coreCards.filter((card) => card.team === 'ironjaw')
   assert.equal(cards.length, 40)
-  assert.equal(cards.filter((card) => CLASH_TWISTS[card.id]).length, 10)
+  assert.equal(cards.filter((card) => firstSeventy(card.id)).length, 10)
   assert.equal(cards.filter((card) => crafted(card.id)).length, 30)
   for (const card of cards) {
     const evo = crafted(card.id) ? CLASH_EVOLUTIONS[card.id] : undefined
@@ -1241,7 +1256,7 @@ const ironWorker = (lane: number, uid: number) =>
 {
   const cards = coreCards.filter((card) => card.team === 'undertow')
   assert.equal(cards.length, 40)
-  assert.equal(cards.filter((card) => CLASH_TWISTS[card.id]).length, 10)
+  assert.equal(cards.filter((card) => firstSeventy(card.id)).length, 10)
   assert.equal(cards.filter((card) => crafted(card.id)).length, 30)
   const roles = new Set<string>()
   for (const card of cards) {
@@ -1263,7 +1278,7 @@ const ironWorker = (lane: number, uid: number) =>
 {
   const cards = coreCards.filter((card) => card.team === 'riot')
   assert.equal(cards.length, 40)
-  assert.equal(cards.filter((card) => CLASH_TWISTS[card.id]).length, 10)
+  assert.equal(cards.filter((card) => firstSeventy(card.id)).length, 10)
   assert.equal(cards.filter((card) => crafted(card.id)).length, 30)
   const roles = new Set<string>()
   for (const card of cards) {
@@ -1286,7 +1301,7 @@ const ironWorker = (lane: number, uid: number) =>
 {
   const cards = coreCards.filter((card) => card.team === 'exchange')
   assert.equal(cards.length, 40)
-  assert.equal(cards.filter((card) => CLASH_TWISTS[card.id]).length, 10)
+  assert.equal(cards.filter((card) => firstSeventy(card.id)).length, 10)
   assert.equal(cards.filter((card) => crafted(card.id)).length, 30)
   const roles = new Set<string>()
   for (const card of cards) {

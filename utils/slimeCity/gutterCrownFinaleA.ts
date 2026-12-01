@@ -12,7 +12,7 @@ export const GUTTER_CROWN_FINALE_A: Card[] = [
     attack: 1,
     armor: 0,
     ap: 3,
-    keywords: ['ambush'],
+    keywords: ['ambush', 'prowl'],
     text: "A stolen glasswalker's kit makes AMBUSH land before the guard can turn. One clean counterhit ends the act.",
     symbol: '🪟',
   },

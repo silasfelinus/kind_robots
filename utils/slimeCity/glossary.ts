@@ -122,6 +122,20 @@ export const CLASH_GLOSSARY: ClashGlossaryEntry[] = [
     aliases: ['stun', 'stuns', 'stunned', 'root', 'roots', 'rooted', 'rooting'],
   },
   {
+    term: 'Charm',
+    icon: '♥',
+    definition:
+      'The charmed rival fighter crosses to an empty alley on your side, enamored: stunned and at 0 power until your next turn, then it fights for you. It keeps its life and level. If no alley on your side is empty, the charm fails. When it falls or leaves, its card goes back to its owner.',
+    aliases: ['charm', 'charms', 'charmed', 'enamored'],
+  },
+  {
+    term: 'Prowl',
+    icon: '⇆',
+    definition:
+      'Once on each of your turns, before it strikes, a prowler may step into an empty adjacent alley on your side. Moving does not spend a card play or its strike. A stunned fighter cannot prowl, and a rival trap in the new alley still springs.',
+    aliases: ['prowl', 'prowls', 'prowler'],
+  },
+  {
     term: 'Swarm',
     icon: '✣',
     definition: 'Gain 1 attack when beside an ally.',

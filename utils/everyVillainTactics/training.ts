@@ -34,6 +34,16 @@ import {
   type TacticalMap,
 } from './combat'
 import {
+  MUTANT_CREW_TELLS,
+  mutantActiveAt,
+  mutantBadgeBlocks,
+  mutantCrewCells,
+  mutantCrewKind,
+  mutantCrewWarningAt,
+  mutantShieldFor,
+  mutantShotMap,
+} from './mutantCrews'
+import {
   ALIEN_CREW_TELLS,
   alienActiveAt,
   alienCrewCells,
@@ -105,6 +115,8 @@ export type Unit = Fighter & {
   alienCrewCounter?: Cell | null
   alienCrewActive?: Cell | null
   alienCrewLink?: [string, string] | null
+  mutantCrewTarget?: Cell | null
+  mutantCrewActive?: Cell | null
   hushTarget?: Cell | null
   burrowTarget?: Cell | null
   /** Clock-face exit a teleporting ronin will phase into next turn. */
@@ -412,6 +424,8 @@ export function henchmanTell(unit: Unit) {
   if (alien) return { type: alien, ...ALIEN_CREW_TELLS[alien] }
   const magic = magicCrewKind(unit)
   if (magic) return { type: magic, ...MAGIC_CREW_TELLS[magic] }
+  const mutant = mutantCrewKind(unit)
+  if (mutant) return { type: mutant, ...MUTANT_CREW_TELLS[mutant] }
   if (!unit.henchmanType || unit.lieutenantName || unit.maxHp !== 1) return null
   return { type: unit.henchmanType, ...HENCHMAN_TELLS[unit.henchmanType] }
 }
@@ -467,6 +481,7 @@ export function exposureAt(
         u.team !== unit.team &&
         u.hp > 0 &&
         !magicCrewKind(u) &&
+        !mutantCrewKind(u) &&
         !techCrewKind(u) &&
         !alienCrewKind(u) &&
         u.henchmanType !== 'windup' &&
@@ -482,7 +497,7 @@ export function exposureAt(
     .map((u) => ({
       shooter: u.id,
       ...chanceFrom(
-        state.map,
+        mutantShotMap(state),
         u,
         { ...unit, x: point.x, y: point.y },
         { reachBonus: jingleReachBonus(state, u) },
@@ -986,6 +1001,7 @@ export function availableMove(state: TrainingState, to: Cell) {
     unit.moved ||
     unit.ap < 1 ||
     actorAt(state, to) ||
+    mutantActiveAt(state, 'mutant-water', unit) ||
     alienActiveAt(state, 'alien-earth', unit) ||
     state.phase !== 'active'
   )
@@ -1054,6 +1070,8 @@ const CREW_TELEGRAPHS = [
   'alienCrewActive',
   'alienCrewLink',
   'hushTarget',
+  'mutantCrewTarget',
+  'mutantCrewActive',
   'errorTarget',
   'countdownMid',
   'countdownFinish',
@@ -1199,18 +1217,47 @@ function attack(
   defender: Unit,
   damage: number,
 ) {
-  const result = resolveAttack(state, state.map, attacker, defender, damage, {
-    reachBonus: jingleReachBonus(state, attacker),
-  })
-  if (result) strikeProp(state, defender, result.chance.cover)
-  return result
+  if (
+    attacker.team === 'squad' &&
+    (mutantActiveAt(state, 'mutant-discipline', attacker) ||
+      mutantBadgeBlocks(state, attacker, defender))
+  )
+    return null
+  const guard = mutantShieldFor(state, attacker, defender)
+  const prior = {
+    hp: defender.hp,
+    statuses: [...defender.statuses],
+    overwatch: defender.overwatch,
+  }
+  const result = resolveAttack(
+    state,
+    mutantShotMap(state),
+    attacker,
+    defender,
+    damage,
+    {
+      reachBonus: jingleReachBonus(state, attacker),
+    },
+  )
+  if (!result) return null
+  if (result.hit && guard) {
+    defender.hp = prior.hp
+    defender.statuses = prior.statuses
+    defender.overwatch = prior.overwatch
+    guard.hp = 0
+    guard.mutantCrewActive = null
+    return { ...result, intercepted: guard }
+  }
+  strikeProp(state, defender, result.chance.cover)
+  return { ...result, intercepted: null }
 }
 function triggerReactions(state: TrainingState, moved: Unit) {
   // Reactions happen before the mover gets their next action.
   for (const enemy of state.units.filter(
     (u) => u.team !== moved.team && u.hp > 0 && u.overwatch,
   )) {
-    const result = resolveOverwatch(state, state.map, enemy, moved, {
+    if (mutantBadgeBlocks(state, enemy, moved)) continue
+    const result = resolveOverwatch(state, mutantShotMap(state), enemy, moved, {
       reachBonus: jingleReachBonus(state, enemy),
     })
     if (!result) continue
@@ -1260,6 +1307,18 @@ export function fireSelected(state: TrainingState, target: Unit): boolean {
   if (!shooter || state.phase !== 'active') return false
   const result = attack(state, shooter, target, 2)
   if (!result) return false
+  if (result.intercepted) {
+    recordImpact(state, shooter, result.intercepted, true)
+    note(
+      state,
+      aliasFor(result.intercepted) +
+        ' intercepts the shot meant for ' +
+        aliasFor(target) +
+        '.',
+    )
+    updateOutcome(state)
+    return true
+  }
   recordImpact(state, shooter, target, result.hit)
   note(
     state,
@@ -1692,9 +1751,14 @@ function bestShot(state: TrainingState, shooter: Unit, from: Point = shooter) {
     .filter((u) => u.team !== shooter.team && u.hp > 0)
     .map((target) => ({
       target,
-      chance: chanceFrom(state.map, { ...shooter, ...from }, target, {
-        reachBonus: jingleReachBonus(state, shooter, from),
-      }),
+      chance: chanceFrom(
+        mutantShotMap(state),
+        { ...shooter, ...from },
+        target,
+        {
+          reachBonus: jingleReachBonus(state, shooter, from),
+        },
+      ),
     }))
     .filter((choice) => choice.chance.hit > 0)
     .sort(
@@ -1704,6 +1768,163 @@ function bestShot(state: TrainingState, shooter: Unit, from: Point = shooter) {
         a.target.id.localeCompare(b.target.id),
     )[0]
 }
+export function mutantCrewPlan(state: TrainingState, enemy: Unit): boolean {
+  const kind = mutantCrewKind(enemy)
+  if (!kind) return false
+  if (enemy.hp <= 0) return true
+  if (enemy.mutantCrewActive) enemy.mutantCrewActive = null
+  const heroes = state.units.filter(
+    (unit) => unit.team === 'squad' && unit.hp > 0,
+  )
+  const partners = state.units.filter(
+    (unit) => unit.team === enemy.team && unit.id !== enemy.id && unit.hp > 0,
+  )
+  const center = enemy.mutantCrewTarget
+  const support = kind === 'mutant-birthright' || kind === 'mutant-social'
+  const zone =
+    state.rules?.victory.kind === 'hold-zone' ? state.rules.victory.cells : []
+  if (center) {
+    enemy.mutantCrewTarget = null
+    const cells = mutantCrewCells(state, kind, center)
+    const occupant = actorAt(state, center)
+    const victims = heroes.filter((hero) =>
+      cells.some((cell) => gridDistance(cell, hero) === 0),
+    )
+    if (!cells.length) note(state, aliasFor(enemy) + ' loses the marked tile.')
+    else if (kind === 'mutant-air') {
+      const steps = pathDistance(state.map, state.units, enemy, center)
+      if (
+        !occupant &&
+        steps <= (enemy.mobility ?? 3) &&
+        !rivalHazardAt(state, center) &&
+        state.field &&
+        zone.length &&
+        state.field.held > 0
+      ) {
+        enemy.x = center.x
+        enemy.y = center.y
+        enemy.moved = true
+        triggerReactions(state, enemy)
+        if (enemy.hp > 0) {
+          state.field.held--
+          note(state, aliasFor(enemy) + ' steals one relay progress token.')
+        }
+      } else note(state, aliasFor(enemy) + ' loses the escape perch.')
+    } else if (kind === 'mutant-earth') {
+      const prop = state.rules?.props.find(
+        (entry) => gridDistance(entry, center) === 0,
+      )
+      const live = state.field?.props.find((entry) => entry.id === prop?.id)
+      if (
+        prop &&
+        live &&
+        live.hp > 0 &&
+        gridDistance(enemy, center) <= 3 &&
+        lineOfSight(state.map, enemy, center)
+      ) {
+        const blows = live.hp
+        for (let index = 0; index < blows; index++)
+          damageProp(state, prop.id, 'cracks under the charge')
+        for (const victim of victims) hurtUnit(state, victim, 1)
+        note(state, aliasFor(enemy) + ' smashes the marked cover.')
+      }
+    } else if (support) {
+      if (
+        occupant &&
+        occupant.team === enemy.team &&
+        occupant.id !== enemy.id &&
+        gridDistance(enemy, occupant) <= 2 &&
+        lineOfSight(state.map, enemy, occupant)
+      ) {
+        enemy.mutantCrewActive = center
+        note(
+          state,
+          aliasFor(enemy) + ' activates ' + MUTANT_CREW_TELLS[kind].label + '.',
+        )
+      } else note(state, aliasFor(enemy) + ' loses the marked partner.')
+    } else if (
+      kind === 'mutant-fire' ||
+      kind === 'mutant-genius' ||
+      victims.length
+    ) {
+      enemy.mutantCrewActive = center
+      note(
+        state,
+        aliasFor(enemy) + ' activates ' + MUTANT_CREW_TELLS[kind].warning + '.',
+      )
+    } else note(state, aliasFor(enemy) + ' loses the marked hero.')
+    enemy.ap = 0
+    updateOutcome(state)
+    return true
+  }
+  let candidates: Cell[] = heroes
+  if (support)
+    candidates = partners.filter((unit) => gridDistance(enemy, unit) <= 2)
+  else if (kind === 'mutant-earth')
+    candidates = (state.rules?.props ?? []).filter((prop) =>
+      state.field?.props.some((live) => live.id === prop.id && live.hp > 0),
+    )
+  else if (kind === 'mutant-air') {
+    candidates =
+      (state.field?.held ?? 0) > 0
+        ? reachableCells(state.map, state.units, enemy).filter(
+            (point) =>
+              point.steps > 0 &&
+              point.steps <= (enemy.mobility ?? 3) &&
+              zone.some((cell) => gridDistance(cell, point) === 1) &&
+              !rivalHazardAt(state, point),
+          )
+        : []
+  } else if (kind === 'mutant-fire') {
+    candidates = heroes
+      .flatMap((hero) => [-1, 1].map((dy) => ({ x: hero.x, y: hero.y + dy })))
+      .filter((point) => !actorAt(state, point))
+  }
+  const distance = (point: Cell) =>
+    Math.min(...heroes.map((hero) => gridDistance(point, hero)))
+  const reach =
+    kind === 'mutant-discipline' ? 2 : kind === 'mutant-earth' ? 3 : 4
+  const target = candidates
+    .filter(
+      (point) =>
+        inside(state.map, point) &&
+        !tileAt(state.map, point).wall &&
+        gridDistance(enemy, point) <= reach &&
+        lineOfSight(state.map, enemy, point) &&
+        !mutantCrewWarningAt(state, point),
+    )
+    .sort(
+      (a, b) =>
+        distance(a) - distance(b) ||
+        gridDistance(enemy, a) - gridDistance(enemy, b) ||
+        a.y - b.y ||
+        a.x - b.x,
+    )[0]
+  if (target) {
+    enemy.mutantCrewTarget = { x: target.x, y: target.y }
+    note(
+      state,
+      aliasFor(enemy) +
+        ' marks ' +
+        MUTANT_CREW_TELLS[kind].warning +
+        '. ' +
+        MUTANT_CREW_TELLS[kind].tell,
+    )
+  } else magicCrewApproach(state, enemy, support ? partners : heroes)
+  enemy.ap = 0
+  return true
+}
+
+export function applyMutantStuns(state: TrainingState) {
+  for (const hero of state.units)
+    if (
+      hero.team === 'squad' &&
+      hero.hp > 0 &&
+      mutantActiveAt(state, 'mutant-genius', hero)
+    )
+      hero.ap = Math.max(0, hero.ap - 1)
+}
+
 function burrowPlan(state: TrainingState, enemy: Unit): boolean {
   if (enemy.henchmanType !== 'burrow') return false
   const to = enemy.burrowTarget
@@ -2189,7 +2410,7 @@ function rivalExposure(state: TrainingState, enemy: Unit, point: Point) {
   const threats = state.units
     .filter((unit) => unit.team !== enemy.team && unit.hp > 0)
     .map((unit) => ({
-      hit: chanceFrom(state.map, unit, { ...enemy, ...point }).hit,
+      hit: chanceFrom(mutantShotMap(state), unit, { ...enemy, ...point }).hit,
       overwatch: unit.overwatch,
     }))
   return {
@@ -3763,6 +3984,7 @@ export function alienCrewPlan(state: TrainingState, enemy: Unit): boolean {
 
 function enemyPlan(state: TrainingState, enemy: Unit) {
   if (
+    mutantCrewPlan(state, enemy) ||
     signatureLieutenantPlan(state, enemy) ||
     lieutenantPlan(state, enemy) ||
     burrowPlan(state, enemy) ||
@@ -4120,6 +4342,7 @@ export function endTurn(state: TrainingState) {
   arriveWaves(state)
   refreshTurn(state.units, 'squad')
   tickPowerCooldowns(state.units, 'squad')
+  applyMutantStuns(state)
   if (!selectedUnit(state))
     state.selected = state.units.find((u) => u.team === 'squad' && u.hp > 0)!.id
   const warnings = state.units.filter(

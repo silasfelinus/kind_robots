@@ -9,6 +9,7 @@
 // rejected when an immutable field (identity, max HP, role stats, power) or a
 // rule invariant (bounds, walls, overlaps, cooldown range) does not hold.
 import { alienCrewKind } from './alienCrews'
+import { mutantCrewKind } from './mutantCrews'
 import { personalCastFor } from './personalCasts'
 import { environmentalOrigin } from './environmentalOrigins'
 import { IDENTITY_ARCS } from '../cometAcademy/identityArcs'
@@ -302,6 +303,8 @@ const MUTABLE = new Set<string>([
   'alienCrewActive',
   'alienCrewLink',
   'hushTarget',
+  'mutantCrewTarget',
+  'mutantCrewActive',
   'jingleMutedUntil',
   'errorTarget',
   'countdownMid',
@@ -725,6 +728,23 @@ function validateSave(save: EvtSave, migrated: boolean): LoadResult {
       !unit.magicCrewRule
     )
       return reject(unit.id + ' magic crew house rule is missing.')
+    for (const key of ['mutantCrewTarget', 'mutantCrewActive'] as const) {
+      const point = unit[key]
+      if (point === undefined) continue
+      const kind = mutantCrewKind(unit)
+      if (
+        !kind ||
+        (key === 'mutantCrewActive' &&
+          kind !== 'mutant-fire' &&
+          kind !== 'mutant-water' &&
+          kind !== 'mutant-discipline' &&
+          kind !== 'mutant-genius' &&
+          kind !== 'mutant-birthright' &&
+          kind !== 'mutant-social') ||
+        (point !== null && !inside(state.map, point))
+      )
+        return reject(unit.id + ' mutant crew tile is invalid.')
+    }
     for (const key of ['techCrewTarget', 'techCrewActive'] as const) {
       const point = unit[key]
       if (point === undefined) continue

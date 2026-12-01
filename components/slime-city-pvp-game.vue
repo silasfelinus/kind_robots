@@ -627,6 +627,18 @@
             ↷ TAP
           </button>
           <button
+            v-for="step in pinnedProwl"
+            :key="'prowl-' + step.lane"
+            type="button"
+            class="scpvp-tap"
+            :disabled="!canAct"
+            :title="'Prowl into alley ' + (step.lane + 1)"
+            :data-testid="'slime-pvp-prowl-' + step.lane"
+            @click="prowlFighter(step.uid, step.lane)"
+          >
+            {{ step.label }}
+          </button>
+          <button
             type="button"
             class="scpvp-log-toggle"
             :aria-expanded="showLog"
@@ -719,6 +731,7 @@ import {
   CLASH_LANES,
   CLASH_ROUND_LIMIT,
   canClashActivate,
+  canClashMove,
   clashBossCap,
   canClashPlay,
   canClashPower,
@@ -1060,6 +1073,19 @@ const pinnedTap = computed(() => {
     ready: canClashActivate(view.value, seat.value, fighter.uid),
   }
 })
+const pinnedProwl = computed(() => {
+  const fighter = board.value?.units.find(
+    (u) => u.uid === pinnedUid.value && u.side === seat.value,
+  )
+  if (!fighter || !view.value) return []
+  return [fighter.lane - 1, fighter.lane + 1]
+    .filter((lane) => canClashMove(view.value!, seat.value, fighter.uid, lane))
+    .map((lane) => ({
+      uid: fighter.uid,
+      lane,
+      label: lane < fighter.lane ? '◀ PROWL' : 'PROWL ▶',
+    }))
+})
 function powerReady(team: TeamId): boolean {
   if (!canPlay.value || !view.value) return false
   return lanes.some((lane) =>
@@ -1217,6 +1243,9 @@ async function takeBack() {
   pinnedUid.value = null
   powerArmed.value = null
   await pvp.send({ t: 'undo' })
+}
+async function prowlFighter(uid: number, lane: number) {
+  await pvp.send({ t: 'move', uid, lane })
 }
 async function tapFighter(uid: number) {
   if (await pvp.send({ t: 'activate', uid })) pinnedUid.value = null

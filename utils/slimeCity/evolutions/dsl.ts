@@ -74,8 +74,24 @@ export type EvoAction =
   /** Your boss heals n (up to its cap). */
   | { do: 'mend'; n: number }
   | { do: 'draw'; n: number }
-  /** Upgrade another card already owned in hand/deck, never beyond level 3. */
-  | { do: 'promote'; zone: 'hand' | 'deck' }
+  /** Upgrade another card already owned in hand/deck, never beyond level 3.
+   * From the discard pile, the promoted card also returns to your hand. */
+  | { do: 'promote'; zone: 'hand' | 'deck' | 'discard' }
+  /** Card fun pass (Silas, 2026-12-01 PT; slime-city/t-078). */
+  /** Take a rival fighter into an empty friendly alley, stunned and at 0
+   * power until your next turn ("enamored"). Only rivals at or under
+   * `maxLife` remaining life, when given. Fails with no empty alley. */
+  | { do: 'charm'; to: EvoScope; maxLife?: number }
+  /** The top n cards of a deck leave the match unplayed. */
+  | { do: 'trash'; n: number; whose: 'own' | 'rival' }
+  /** A side draws to n more (or fewer) cards each turn for the rest of the
+   * match. The hand stays between 3 and 8. */
+  | { do: 'handSize'; n: number; whose: 'own' | 'rival' }
+  /** Fighters leave the match: no last breath, no discard, no revive. */
+  | { do: 'banish'; to: EvoScope }
+  /** Fighters drop one level (never below 1), losing that stage's stats and
+   * abilities. */
+  | { do: 'devolve'; to: EvoScope }
   /** Knock out an already-wounded rival at or below this remaining life. */
   | { do: 'execute'; threshold: number; to: 'target' }
   /** A seeded gamble: `p` percent chance to run `then`. */
@@ -228,10 +244,24 @@ export const summon = (
 export const boss = (n: number): EvoAction => ({ do: 'boss', n })
 export const mend = (n: number): EvoAction => ({ do: 'mend', n })
 export const draw = (n: number): EvoAction => ({ do: 'draw', n })
-export const promote = (zone: 'hand' | 'deck'): EvoAction => ({
+export const promote = (zone: 'hand' | 'deck' | 'discard'): EvoAction => ({
   do: 'promote',
   zone,
 })
+export const charm = (to: EvoScope, maxLife?: number): EvoAction =>
+  maxLife === undefined ? { do: 'charm', to } : { do: 'charm', to, maxLife }
+export const trash = (n: number, whose: 'own' | 'rival'): EvoAction => ({
+  do: 'trash',
+  n,
+  whose,
+})
+export const handSize = (n: number, whose: 'own' | 'rival'): EvoAction => ({
+  do: 'handSize',
+  n,
+  whose,
+})
+export const banish = (to: EvoScope): EvoAction => ({ do: 'banish', to })
+export const devolve = (to: EvoScope): EvoAction => ({ do: 'devolve', to })
 export const execute = (threshold: number): EvoAction => ({
   do: 'execute',
   threshold,
@@ -302,6 +332,7 @@ const KEYWORD: Record<Keyword, string> = {
   pierce: 'PIERCE',
   snare: 'SNARE',
   collect: 'COLLECT',
+  prowl: 'PROWL',
 }
 export function evoActionText(a: EvoAction, subject: 'it' | 'self'): string {
   const who = (to: EvoScope) =>
@@ -354,8 +385,42 @@ export function evoActionText(a: EvoAction, subject: 'it' | 'self'): string {
     case 'draw':
       return 'draw ' + a.n
     case 'promote':
+      return a.zone === 'discard'
+        ? 'return the lowest-level card in your discard to hand, one level up (max L3)'
+        : 'level up the lowest-level other card in your ' + a.zone + ' (max L3)'
+    case 'charm':
       return (
-        'level up the lowest-level other card in your ' + a.zone + ' (max L3)'
+        'charm ' +
+        who(a.to) +
+        (a.maxLife === undefined ? '' : ' (life ' + a.maxLife + ' or less)') +
+        ' to your side, stunned at 0 power'
+      )
+    case 'trash':
+      return (
+        'trash the top ' +
+        (a.n === 1 ? 'card' : a.n + ' cards') +
+        ' of ' +
+        (a.whose === 'own' ? 'your' : 'the rival') +
+        ' deck'
+      )
+    case 'handSize':
+      return (
+        (a.whose === 'own' ? 'you draw ' : 'the rival draws ') +
+        Math.abs(a.n) +
+        (a.n < 0 ? ' fewer' : ' more') +
+        (Math.abs(a.n) === 1 ? ' card' : ' cards') +
+        ' each turn'
+      )
+    case 'banish':
+      return 'banish ' + who(a.to) + ' (no last breath, no return)'
+    case 'devolve':
+      return (
+        who(a.to) +
+        ' drop' +
+        (PLURAL.includes(a.to) || a.to === 'allies' || a.to === 'otherAllies'
+          ? ''
+          : 's') +
+        ' one level'
       )
     case 'execute':
       return (

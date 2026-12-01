@@ -13,7 +13,7 @@ export const RESERVE_CARDS: Card[] = [
     attack: 2,
     armor: 0,
     ap: 2,
-    keywords: ['regen'],
+    keywords: ['regen', 'prowl'],
     text: 'A rooftop courier carrying contraband bandages. Heals between fights and refuses to leave anyone behind.',
     symbol: '✚',
   },

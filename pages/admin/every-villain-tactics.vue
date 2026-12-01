@@ -203,6 +203,13 @@
                     >{{ magicCrewWarningAt(store.state, cell) }}</span
                   >
                   <span
+                    v-if="mutantCrewWarningAt(store.state, cell)"
+                    class="evt-cinder-stamp"
+                    data-testid="tactics-mutant-crew-warning"
+                    aria-hidden="true"
+                    >{{ mutantCrewWarningAt(store.state, cell) }}</span
+                  >
+                  <span
                     v-if="store.isCinderWarning(cell)"
                     class="evt-cinder-stamp"
                     data-testid="tactics-cinder-warning"
@@ -2108,6 +2115,10 @@ import {
   alienCrewWarningDescription,
 } from '~/utils/everyVillainTactics/alienCrews'
 import {
+  mutantCrewWarningAt,
+  mutantCrewWarningDescription,
+} from '~/utils/everyVillainTactics/mutantCrews'
+import {
   paintedCrewArtId,
   paintedRevealArtId,
 } from '~/utils/everyVillainTactics/revealArt'
@@ -2720,6 +2731,14 @@ function baseCellDescription(cell: Cell) {
       (cell.y + 1) +
       '. ' +
       magicCrewWarningDescription(magicWarning) +
+      (unit ? ' Occupied by ' + unitName(unit) + '.' : '')
+    )
+  const mutantWarning = mutantCrewWarningAt(store.state, cell)
+  if (mutantWarning)
+    return (
+      mutantWarning +
+      '. ' +
+      mutantCrewWarningDescription(mutantWarning) +
       (unit ? ' Occupied by ' + unitName(unit) + '.' : '')
     )
   if (store.isSeismicWarning(cell))

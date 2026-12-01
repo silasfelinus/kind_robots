@@ -828,7 +828,7 @@ roninCrew.units.find(
 const roninSpecies = henchmanForVillain('alien-discipline')
 assert.deepEqual(applyCrewDefections(roninCrew), [
   roninSpecies.captain + ': ' + roninSpecies.loyalty,
-  roninSpecies.name + ': ' + roninSpecies.defection,
+  'Ronin Initiate: ' + roninSpecies.defection,
 ])
 // Every new Magic specialist is identity-bound, and its pending warning
 // round-trips through actual canonical lair saves without changing roster stats.

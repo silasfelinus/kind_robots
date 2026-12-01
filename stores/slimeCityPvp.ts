@@ -16,6 +16,7 @@ export type PvpInput =
   | { t: 'play'; card: string; lane: number; choice?: 1 }
   | { t: 'power'; lane: number; team?: TeamId }
   | { t: 'activate'; uid: number }
+  | { t: 'move'; uid: number; lane: number }
   | { t: 'pass' | 'strike' | 'end' }
   | { t: 'undo' }
 

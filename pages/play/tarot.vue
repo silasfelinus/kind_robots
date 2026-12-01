@@ -27,7 +27,9 @@ import {
 import {
   TAROT_SCENE_HEIGHT,
   TAROT_SCENE_WIDTH,
+  TAROT_COLLECTIBLE_ICONS,
   TAROT_HERO,
+  TAROT_STAR_MARK,
   TAROT_VIEW_ART,
 } from '~/utils/tarot/interfaceArt'
 
@@ -237,8 +239,17 @@ onBeforeUnmount(() => {
   >
     <header-page-bar>
       <div class="flex min-w-0 flex-wrap items-center gap-2 px-2 py-1">
-        <strong class="mr-1 text-sm tracking-widest text-primary">
-          ✦ KIND TAROT
+        <strong
+          class="mr-1 flex items-center gap-1 text-sm tracking-widest text-primary"
+        >
+          <img
+            :src="TAROT_STAR_MARK.src"
+            :alt="TAROT_STAR_MARK.alt"
+            class="h-5 w-5 rounded-full object-cover"
+            width="20"
+            height="20"
+          />
+          KIND TAROT
         </strong>
         <div
           class="flex max-w-full flex-wrap gap-1 sm:join sm:flex-nowrap sm:gap-0"
@@ -769,6 +780,7 @@ onBeforeUnmount(() => {
     >
       <kr-collectible-board
         :set="TAROT_COLLECTION"
+        :icons="TAROT_COLLECTIBLE_ICONS"
         @claimed="store.noteClaimed"
         @opened="store.notePackOpened"
         @backs="store.noteBacksUnlocked"

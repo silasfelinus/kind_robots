@@ -510,7 +510,13 @@ export function solarGustPhase(gust: SolarGust, tick: number) {
 }
 
 /** A spring pad; `fish` marks a Low Tide fish flopping on the dry bed. */
-type Spring = { x: number; y: number; squash: number; fish?: boolean }
+type Spring = {
+  x: number
+  y: number
+  squash: number
+  fish?: boolean
+  harvest?: number
+}
 type Token = { x: number; y: number; taken: boolean }
 type Checkpoint = { x: number; y: number; reached: boolean }
 type Wave = { x: number; y: number; dir: number }
@@ -898,6 +904,8 @@ export class PlumberRun implements ArcadeGameInstance {
   snowballs: Snowball[] = []
   fragileIce = new Map<number, number>()
   springs: Spring[] = []
+  private harvestStartedAt = 0
+  harvestBounces = 0
   tokensOnMap: Token[] = []
   checkpoints: Checkpoint[] = []
   goal: { x: number; y: number } | null = null
@@ -1762,6 +1770,7 @@ export class PlumberRun implements ArcadeGameInstance {
       this.autopilot || this.demo || this.endless ? undefined : def.wildwater
     this.wildwaterActive = false
     this.wildwaterSpent = false
+    this.harvestBounces = 0
     this.ceilingLoopComplete = false
     this.wildwaterCells.clear()
     this.drainedCells.clear()
@@ -2994,6 +3003,7 @@ export class PlumberRun implements ArcadeGameInstance {
     if (this.upsideParlour) return this.updateCeilingLoop(keys)
     this.updatePlatforms()
     this.updateLowTide()
+    this.updateHarvestWind()
     if (this.immune) this.immune--
     if (this.cooldown) this.cooldown--
     if (this.swing) this.swing--
@@ -3870,6 +3880,7 @@ export class PlumberRun implements ArcadeGameInstance {
         this.ground = false
         this.riding = null
         spring.squash = 12
+        if (spring.harvest !== undefined) this.harvestBounces++
         playPlumberCue(this.sound, 'spring')
       }
     }
@@ -4508,6 +4519,13 @@ export class PlumberRun implements ArcadeGameInstance {
       return true
     }
     this.wildwaterActive = true
+    if (wild.harvestWind) {
+      this.harvestStartedAt = this.tick
+      this.harvestBounces = 0
+      for (let i = 0; i < 4; i++)
+        this.springs.push({ x: 0, y: 0, squash: 0, harvest: i })
+      this.updateHarvestWind()
+    }
     if (wild.assembly) {
       this.assemblyFoes = this.foes
       this.foes = []
@@ -4673,7 +4691,23 @@ export class PlumberRun implements ArcadeGameInstance {
       .every((platform) => platform.sign === 0)
   }
 
+  private updateHarvestWind() {
+    const wind = this.wildwaterActive && this.wildwater?.harvestWind
+    if (!wind) return
+    const period = 320
+    for (const fruit of this.springs) {
+      if (fruit.harvest === undefined) continue
+      const elapsed = this.tick - this.harvestStartedAt
+      const progress = ((elapsed + fruit.harvest * 80) % period) / period
+      fruit.x = (wind.from + 0.5 + (wind.to - wind.from) * progress) * TILE
+      const descent = Math.min(1, progress * 2)
+      fruit.y = (wind.top + (wind.bottom - wind.top) * descent) * TILE
+    }
+  }
+
   private stopWildwater() {
+    if (this.wildwater?.harvestWind)
+      this.springs = this.springs.filter((spring) => spring.harvest === undefined)
     if (this.tiltRoller) {
       this.foes = this.foes.filter((foe) => foe !== this.tiltRoller)
       this.tiltRoller = null
@@ -4718,6 +4752,7 @@ export class PlumberRun implements ArcadeGameInstance {
     if (!wild || !this.wildwaterActive) return
     if (wild.ceilingLoop && !this.ceilingLoopComplete) return
     if (wild.assembly && !this.assemblyReady) return
+    if (wild.harvestWind && !this.harvestBounces) return
     const x = wild.pearl.col * TILE + TILE / 2
     const y = wild.pearl.row * TILE - 10
     if (
@@ -8881,6 +8916,15 @@ export class PlumberRun implements ArcadeGameInstance {
         this.drawFloppingFish(g, spring.x, spring.y, squash)
         continue
       }
+      if (spring.harvest !== undefined) {
+        if (
+          !drawSprite(g, PLUMBER_ART.prop('springfruit'), spring.x, spring.y, 18, {
+            squash,
+          })
+        )
+          drawSpringfruit(g, spring.x, spring.y, squash)
+        continue
+      }
       if (
         drawSprite(g, PLUMBER_ART.prop('springstep'), spring.x, spring.y, 20, {
           squash,
@@ -9279,6 +9323,7 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     if (wild.ceilingLoop && !this.ceilingLoopComplete) return
     if (wild.assembly && !this.assemblyReady) return
+    if (wild.harvestWind && !this.harvestBounces) return
     const x = wild.pearl.col * TILE + TILE / 2
     const y = wild.pearl.row * TILE - 10
     g.fillStyle = '#e8fbff'

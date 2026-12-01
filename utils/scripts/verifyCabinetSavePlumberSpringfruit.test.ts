@@ -318,14 +318,14 @@ const plainPeak = (() => {
 {
   const apricot = CAMPAIGN.find((stage) => stage.code === '3-1')!
   const stage = parseStage(apricot)
-  assert.equal(stage.doors.length, 2)
+  assert.equal(stage.doors.length, 4)
   const [entrance, trunk] = stage.doors
   assert.ok(entrance && trunk)
   assert.equal(entrance.col, 9)
   assert.equal(trunk.col, 32)
   assert.equal(trunk.row, 12)
   const rooms = enclosedPipeRooms(stage)
-  assert.equal(rooms.length, 1)
+  assert.equal(rooms.length, 2)
 
   const run = labRun(apricot)
   walkTo(run, entrance.col)
@@ -366,3 +366,45 @@ const plainPeak = (() => {
 }
 
 console.log('save-the-plumber springfruit ok')
+
+/** Harvest Wind: activate a rolling fruit wave, bounce, claim and restore. */
+{
+  const apricot = CAMPAIGN.find((stage) => stage.code === '3-1')!
+  const wind = apricot.wildwater!
+  assert.equal(wind.name, 'Harvest Wind')
+  const run = labRun(apricot)
+  const ordinarySprings = run.springs.length
+  walkTo(run, 12)
+  frame(run, [], ['down'])
+  assert.ok(run.activePipeRoom)
+  assert.equal(run.hero.x, 77 * TILE + TILE / 2)
+  walkTo(run, wind.tap.col)
+  frame(run, [], ['x'])
+  assert.ok(run.wildwaterActive)
+  assert.equal(run.springs.length, ordinarySprings + 4)
+  const wave = run.springs.filter((spring) => spring.harvest !== undefined)
+  const first = wave[0]!
+  const initial = { x: first.x, y: first.y }
+  settle(run, 40)
+  assert.ok(first.x > initial.x, 'fruit rolls downhill')
+  assert.ok(first.y > initial.y, 'fruit descends')
+  assert.ok(!run.pearls.has('3-1'))
+  const waitX = 96 * TILE + TILE / 2
+  for (let i = 0; i < 800 && run.harvestBounces === 0; i++) {
+    const error = waitX - run.hero.x - run.hero.vx * 5
+    frame(run, error > 3 ? ['right'] : error < -3 ? ['left'] : [])
+    assert.equal(run.mode, 'play')
+  }
+  assert.ok(run.harvestBounces > 0, 'rolling fruit launches the heroine')
+  const pearlX = wind.pearl.col * TILE + TILE / 2
+  for (let i = 0; i < 1600 && run.wildwaterActive; i++) {
+    const error = pearlX - run.hero.x - run.hero.vx * 5
+    frame(run, error > 3 ? ['right'] : error < -3 ? ['left'] : [])
+    assert.equal(run.mode, 'play')
+  }
+  assert.ok(run.pearls.has('3-1'))
+  assert.equal(run.wildwaterActive, false)
+  assert.equal(run.springs.length, ordinarySprings)
+  assert.equal(run.fruits.length, 3, 'the ordinary orchard fruit survives')
+  assert.equal(run.deaths, 0)
+}

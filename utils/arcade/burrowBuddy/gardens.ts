@@ -45,15 +45,15 @@ export type ToolKind = (typeof TOOL_KINDS)[number]
 /** Slice 1 runs today's rule; the Seasons add Plant the Seeds, Keepsakes and the rest. */
 export type GardenObjective = 'puff-them-all' | 'plant-seeds' | 'keepsakes'
 export type GardenSeason = 'spring' | 'summer' | 'endless'
-export type TerrainPatch = { x: number; y: number; width: number; height: number }
+export type TerrainPatch = {
+  x: number
+  y: number
+  width: number
+  height: number
+}
 
 export function inPatch(p: TerrainPatch, x: number, y: number): boolean {
-  return (
-    x >= p.x &&
-    x < p.x + p.width &&
-    y >= p.y &&
-    y < p.y + p.height
-  )
+  return x >= p.x && x < p.x + p.width && y >= p.y && y < p.y + p.height
 }
 
 export type Burrow = { at: Cell; kind: GrumpKind; across: boolean }
@@ -366,9 +366,7 @@ export const GARDEN_LAYOUTS: readonly GardenLayout[] = [
     name: 'CLAY CROSSING',
     par: 110,
     season: 'summer',
-    clay: [
-      { x: 0, y: 2, width: 8, height: 11 },
-    ],
+    clay: [{ x: 0, y: 2, width: 8, height: 11 }],
     tools: ['drill'],
     rows: [
       '........#.......',
@@ -391,12 +389,8 @@ export const GARDEN_LAYOUTS: readonly GardenLayout[] = [
     name: 'LANTERN LANE',
     par: 125,
     season: 'summer',
-    clay: [
-      { x: 0, y: 2, width: 6, height: 8 },
-    ],
-    dark: [
-      { x: 0, y: 6, width: 16, height: 8 },
-    ],
+    clay: [{ x: 0, y: 2, width: 6, height: 8 }],
+    dark: [{ x: 0, y: 6, width: 16, height: 8 }],
     lanterns: [
       { x: 7, y: 6 },
       { x: 9, y: 9 },
@@ -424,12 +418,8 @@ export const GARDEN_LAYOUTS: readonly GardenLayout[] = [
     name: 'KEEPSAKE CAVERN',
     par: 150,
     season: 'summer',
-    clay: [
-      { x: 5, y: 2, width: 3, height: 7 },
-    ],
-    dark: [
-      { x: 0, y: 4, width: 16, height: 10 },
-    ],
+    clay: [{ x: 5, y: 2, width: 3, height: 7 }],
+    dark: [{ x: 0, y: 4, width: 16, height: 10 }],
     lanterns: [
       { x: 9, y: 6 },
       { x: 4, y: 8 },
@@ -465,12 +455,8 @@ export const GARDEN_LAYOUTS: readonly GardenLayout[] = [
     name: 'WORM TUNNEL',
     par: 140,
     season: 'summer',
-    clay: [
-      { x: 0, y: 2, width: 6, height: 8 },
-    ],
-    dark: [
-      { x: 0, y: 8, width: 16, height: 6 },
-    ],
+    clay: [{ x: 0, y: 2, width: 6, height: 8 }],
+    dark: [{ x: 0, y: 8, width: 16, height: 6 }],
     lanterns: [
       { x: 8, y: 8 },
       { x: 13, y: 10 },
@@ -497,12 +483,8 @@ export const GARDEN_LAYOUTS: readonly GardenLayout[] = [
     name: 'EMBER CHAMBERS',
     par: 145,
     season: 'summer',
-    clay: [
-      { x: 5, y: 2, width: 3, height: 8 },
-    ],
-    dark: [
-      { x: 0, y: 5, width: 16, height: 9 },
-    ],
+    clay: [{ x: 5, y: 2, width: 3, height: 8 }],
+    dark: [{ x: 0, y: 5, width: 16, height: 9 }],
     lanterns: [
       { x: 9, y: 7 },
       { x: 4, y: 10 },
@@ -530,12 +512,8 @@ export const GARDEN_LAYOUTS: readonly GardenLayout[] = [
     name: 'KETTLE GATE',
     par: 160,
     season: 'summer',
-    clay: [
-      { x: 5, y: 3, width: 3, height: 7 },
-    ],
-    dark: [
-      { x: 0, y: 6, width: 16, height: 8 },
-    ],
+    clay: [{ x: 5, y: 3, width: 3, height: 7 }],
+    dark: [{ x: 0, y: 6, width: 16, height: 8 }],
     lanterns: [
       { x: 8, y: 6 },
       { x: 5, y: 9 },

@@ -2265,9 +2265,7 @@ class BurrowBuddy implements ArcadeGameInstance {
     for (const c of this.remainingTargets) {
       const p = centre(c.x, c.y)
       const colour =
-        this.plan.objective === 'plant-seeds'
-          ? RAMPS.leaf[4]
-          : RAMPS.gold[3]
+        this.plan.objective === 'plant-seeds' ? RAMPS.leaf[4] : RAMPS.gold[3]
       glow(g, p.x, p.y, 10, colour, 0.4)
       g.fillStyle = colour
       g.fillRect(p.x - 3, p.y - 3, 6, 6)
@@ -2283,8 +2281,7 @@ class BurrowBuddy implements ArcadeGameInstance {
       for (let x = 0; x < COLS; x++) {
         if (!this.plan.dark.some((patch) => inPatch(patch, x, y))) continue
         const c = centre(x, y)
-        if (Math.hypot(c.x - p.x, c.y - p.y) <= this.lightRadius() * T)
-          continue
+        if (Math.hypot(c.x - p.x, c.y - p.y) <= this.lightRadius() * T) continue
         if (
           this.plan.lanterns.some(
             (l) =>

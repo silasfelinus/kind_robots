@@ -187,7 +187,7 @@ frame(garden)
 const pistons = garden.platforms.filter(
   (platform) => platform.kind === 'piston',
 )
-assert.equal(pistons.length, 3)
+assert.equal(pistons.length, 6)
 assert.notEqual(
   garden.platformAt(pistons[0]!, 0).y,
   garden.platformAt(pistons[0]!, 110).y,

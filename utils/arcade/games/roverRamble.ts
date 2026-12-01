@@ -1888,13 +1888,20 @@ class RoverRamble implements ArcadeGameInstance {
       for (let i = segments; i > 0; i--)
         shadedOrb(g, b.x + i * 11, b.y + Math.sin((b.ticks + i * 12) / 20) * 13, 9, ramp)
     }
-    glow(g, b.x, b.y, 22, ramp[3], 0.5)
+    const attackEvery = b.kind === 'grinder' ? 108 : 92
+    const warning = b.ticks % attackEvery >= attackEvery - 24
+    glow(g, b.x, b.y, warning ? 30 : 22, warning ? RAMPS.gold[4] : ramp[3], 0.5)
     bevel(g, b.x - 15, b.y - 11, 30, 22, ramp, { depth: 2 })
     g.fillStyle = '#ffffff'
     g.fillRect(b.x - 8, b.y - 5, 5, 4)
     g.fillRect(b.x + 3, b.y - 5, 5, 4)
     if (b.kind === 'grinder' && b.phase === 3)
       bevel(g, b.x - 24, b.y + 4, 12, 8, RAMPS.steel, { depth: 1 })
+    if (warning && !(b.kind === 'grinder' && b.phase === 2)) {
+      const targetX = b.phase === 3 ? this.roverX + 92 : this.roverX + 45
+      glow(g, targetX, GROUND - 2, 12, RAMPS.gold[4], 0.55)
+      drawText(g, '!', targetX, GROUND - 16, { align: 'center', color: RAMPS.gold[4], outline: INK })
+    }
     hudPanel(g, 82, 45, 156, 30)
     drawText(g, `${GUARDIAN_NAME[b.kind]} ${b.phase}/3`, W / 2, 50, { align: 'center', color: ramp[4], outline: INK })
     gauge(g, 100, 64, 120, 4, b.health / (b.kind === 'kiln' && b.phase === 2 ? 4 : 3), ramp)
@@ -2176,15 +2183,17 @@ class RoverRamble implements ArcadeGameInstance {
         break
       }
       case 'tank': {
-        const lifting = o.t > TANK_CYCLE - TANK_LIFT && o.t < TANK_CYCLE
+        const cycle = this.moon === 2 ? 130 : this.moon === 1 ? 150 : TANK_CYCLE
+        const lifting = o.t > cycle - TANK_LIFT && o.t < cycle
         dropShadow(g, sx, GROUND, 14, 2, 0.45)
         g.fillStyle = INK
         g.fillRect(sx - 14, GROUND - 11, 28, 11)
         g.fillStyle = RAMPS.steel[1]
         g.fillRect(sx - 13, GROUND - 4, 26, 4)
-        g.fillStyle = RAMPS.purple[2]
+        const tankRamp = this.moon === 1 ? RAMPS.sky : this.moon === 2 ? RAMPS.ember : RAMPS.purple
+        g.fillStyle = tankRamp[2]
         g.fillRect(sx - 12, GROUND - 10, 24, 6)
-        g.fillStyle = RAMPS.purple[4]
+        g.fillStyle = tankRamp[4]
         g.fillRect(sx - 12, GROUND - 10, 24, 1)
         for (let i = 0; i < 4; i++) {
           g.fillStyle = RAMPS.steel[3]
@@ -2198,7 +2207,7 @@ class RoverRamble implements ArcadeGameInstance {
         // The turret and its barrel, which lifts before a shell goes out.
         g.fillStyle = INK
         g.fillRect(sx - 6, GROUND - 17, 13, 7)
-        g.fillStyle = RAMPS.purple[3]
+        g.fillStyle = tankRamp[3]
         g.fillRect(sx - 5, GROUND - 16, 11, 5)
         const lift = lifting ? 5 : 0
         g.fillStyle = INK

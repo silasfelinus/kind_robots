@@ -91,7 +91,7 @@ type Inner = {
   bombs: { wx: number; y: number }[]
   pursuers: { x: number; passed: boolean; gone: boolean }[]
   fwd: { x: number; y: number; ox: number } | null
-  ups: { x: number; y: number }[]
+  ups: { x: number; y: number; ox?: number }[]
   airBonus: boolean
   report: { data: { moon: number; bonus: number } } | null
   won: boolean
@@ -800,6 +800,10 @@ for (const section of [10, 15]) {
   run(g, 5)
   assert.equal(g.level, section, 'outpost cannot be passed before its guardian')
   assert.equal(g.guardian?.kind, guardianForSection(section))
+  const initial = g.guardian!
+  g.ups = [{ x: g.camera + initial.x + 2, y: initial.y + 5, ox: 0 }]
+  g.update(idle())
+  assert.equal(g.guardian?.health, 2, 'a real up-shot hits the opening phase')
   for (let i = 0; i < 12 && g.guardian; i++) g.damageGuardian()
   assert.equal(g.guardian, null)
   assert.equal(g.level, section + 1)

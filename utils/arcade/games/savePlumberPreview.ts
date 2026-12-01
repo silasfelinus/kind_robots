@@ -2658,7 +2658,6 @@ export class PlumberRun implements ArcadeGameInstance {
       return false
     log.state = 'carried'
     this.carrying = true
-    this.score += 20
     this.sound.play('pickup')
     return true
   }
@@ -2926,7 +2925,9 @@ export class PlumberRun implements ArcadeGameInstance {
   }
 
   private get gurgleSurface(): number | null {
-    if (!this.mounted) return null
+    // A floating deck supports Gurgle even when its wake touches his feet.
+    // Do not switch to swimming until he actually leaves the deck.
+    if (!this.mounted || this.riding) return null
     const col = Math.floor(this.hero.x / TILE)
     const feet = this.hero.y + TALL
     let row = Math.floor((feet + 2) / TILE)

@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { useArtJobStore } from '~/stores/artJobStore'
 import { useUserStore } from '~/stores/userStore'
 import { identityContextReceipt } from '~/utils/cometAcademy/identityContextArt'
+import { relationshipArtReceipt } from '~/utils/cometAcademy/relationshipArtReceipts'
 import {
   patrolArtReceipt,
   patrolOutcomeArtReceipt,
@@ -20,6 +21,7 @@ export const usePromPatrolArtStore = defineStore('promPatrolArt', () => {
     caseIds: readonly string[],
     outcomeKeys: readonly string[] = [],
     locationKeys: readonly string[] = [],
+    relationshipKeys: readonly string[] = [],
   ): Promise<void> {
     if (!user.isAdmin) return
     const imageIds = new Set([
@@ -33,6 +35,10 @@ export const usePromPatrolArtStore = defineStore('promPatrolArt', () => {
       }),
       ...locationKeys.flatMap((key) => {
         const receipt = locationArtReceipt(key) ?? endingArtReceipt(key)
+        return receipt ? [receipt.artImageId] : []
+      }),
+      ...relationshipKeys.flatMap((key) => {
+        const receipt = relationshipArtReceipt(key)
         return receipt ? [receipt.artImageId] : []
       }),
     ])
@@ -54,6 +60,12 @@ export const usePromPatrolArtStore = defineStore('promPatrolArt', () => {
   function locationImageFor(key: string): string | null {
     if (!user.isAdmin) return null
     const receipt = locationArtReceipt(key) ?? endingArtReceipt(key)
+    return receipt ? artJobs.imageSrcById[receipt.artImageId] || null : null
+  }
+
+  function relationshipImageFor(key: string): string | null {
+    if (!user.isAdmin) return null
+    const receipt = relationshipArtReceipt(key)
     return receipt ? artJobs.imageSrcById[receipt.artImageId] || null : null
   }
 
@@ -79,6 +91,7 @@ export const usePromPatrolArtStore = defineStore('promPatrolArt', () => {
     imageFor,
     outcomeImageFor,
     locationImageFor,
+    relationshipImageFor,
     loadIdentityContexts,
     identityContextImageFor,
   }

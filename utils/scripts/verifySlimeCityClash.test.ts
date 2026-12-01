@@ -1819,12 +1819,14 @@ assert.equal(
 )
 // One-play snares are an answer to armor, not a dead draw into Ironjaw.
 // Check real fighter entry, armor stripping, deterministic replay and trap cleanup.
-const armoredWire = createClash('ironjaw', 'bloodfairies', 1962, {
+const armoredWire = createClash('ironjaw', 'undertow', 1962, {
   balanceVersion: 1,
 })
 armoredWire.round = 2
 armoredWire.hands.player = ['scrapper']
-armoredWire.traps = [{ side: 'enemy', lane: 2, cardId: 'bloodwire', level: 1 }]
+// Bloodwire now charms a victim it leaves low (t-079), so the plain
+// armor-cutting fixture uses the Undertow tripwire.
+armoredWire.traps = [{ side: 'enemy', lane: 2, cardId: 'tripwire', level: 1 }]
 const baselineWire = structuredClone(armoredWire)
 baselineWire.traps = []
 const plainScrapper = playClash(baselineWire, 'player', 'scrapper', 2)
@@ -1857,15 +1859,17 @@ assert.deepEqual(
   'armor-cutting snare must replay deterministically',
 )
 
-// The six lowest-performing cheap snares must all remain useful against plating.
-// Resolve catalog IDs by name to cover every faction's actual printed card.
+// Cheap snares must all remain useful against plating. Resolve catalog IDs
+// by name to cover every faction's actual printed card. t-079: Moshpit
+// Tripcord, Reliquary Snare, Culvert Tollwire and Floodgate Clamp became
+// fighters, and Bloodwire and Scent Mine now move their victim (charm, push),
+// so the snares that hold the victim in its alley stand in.
 for (const name of [
-  'Moshpit Tripcord',
-  'Bloodwire',
+  'Tripwire',
   'Leech Grate',
-  'Reliquary Snare',
-  'Culvert Tollwire',
-  'Floodgate Clamp',
+  'Shock Plate',
+  'Red-Tape Sensor',
+  'Hungry Sigil',
 ]) {
   const trap = CARDS.find((card) => card.name === name)
   assert.ok(trap, `missing weak-snare fixture: ${name}`)
@@ -1906,12 +1910,12 @@ for (const name of [
 
 // One-play snares also defuse (slime-city/t-048): a VOLATILE fighter caught by
 // one loses its death burst, while a two-play snare leaves the fuse lit.
-const fuseWire = createClash('riot', 'bloodfairies', 1963, {
+const fuseWire = createClash('riot', 'undertow', 1963, {
   balanceVersion: 1,
 })
 fuseWire.round = 2
 fuseWire.hands.player = ['firebrand']
-fuseWire.traps = [{ side: 'enemy', lane: 1, cardId: 'bloodwire', level: 1 }]
+fuseWire.traps = [{ side: 'enemy', lane: 1, cardId: 'tripwire', level: 1 }]
 const defused = playClash(fuseWire, 'player', 'firebrand', 1)
 const snipped = defused.units.find((u) => u.side === 'player' && u.lane === 1)
 assert.ok(snipped, 'Firebrand must survive a two-damage snare')

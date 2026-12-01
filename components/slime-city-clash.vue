@@ -454,6 +454,17 @@
                 ↷ TAP
               </button>
               <button
+                v-for="step in selectedProwl"
+                :key="'prowl-' + step.lane"
+                type="button"
+                class="clash-reset clash-tap clash-prowl"
+                :data-testid="'clash-prowl-' + step.lane"
+                :title="'Prowl into alley ' + (step.lane + 1)"
+                @click="prowlSelected(step.lane)"
+              >
+                {{ step.label }}
+              </button>
+              <button
                 v-if="!game.victor"
                 type="button"
                 class="clash-reset clash-undo"
@@ -531,6 +542,8 @@ import {
   canClashPower,
   canClashActivate,
   activateClash,
+  canClashMove,
+  moveClash,
   useClashPower,
   clashPlayLimit,
   canClashPlay,
@@ -546,6 +559,7 @@ import {
   endClashTurn,
   nextClashStrike,
   clashSummoningSick,
+  clashTapStage,
   passClash,
   playClash,
   strikeClash,
@@ -565,7 +579,6 @@ import { bossQuip, type BossMood } from '~/utils/slimeCity/bossReactions'
 import { factionPower } from '~/utils/slimeCity/factionPowers'
 import {
   clashEvolutionChoice,
-  clashEvolutionStage,
   type EvoPick,
 } from '~/utils/slimeCity/clashEvolutions'
 import {
@@ -966,10 +979,7 @@ const selectedCard = computed<Card | null>(() => {
 })
 /** The selected fighter's real on-demand ability, not a passive combat trigger. */
 function tapStage(u: ClashUnit) {
-  const current = clashEvolutionStage(u.cardId, u.level, u.evoChoice ?? 0)
-  return current?.abilities.some((ability) => ability.when === 'tap')
-    ? current
-    : undefined
+  return clashTapStage(u)
 }
 const selectedTap = computed(() => {
   const fighter = game.value.units.find(
@@ -980,6 +990,24 @@ const selectedTap = computed(() => {
     ? { uid: fighter.uid, title: evoTapText(stage) }
     : null
 })
+const selectedProwl = computed(() => {
+  const fighter = game.value.units.find(
+    (u) => u.uid === selectedUnit.value && u.side === 'player',
+  )
+  if (!fighter) return []
+  return [fighter.lane - 1, fighter.lane + 1]
+    .filter((lane) => canClashMove(game.value, 'player', fighter.uid, lane))
+    .map((lane) => ({
+      lane,
+      label: lane < fighter.lane ? '◀ PROWL' : 'PROWL ▶',
+    }))
+})
+function prowlSelected(lane: number): void {
+  if (selectedUnit.value === null) return
+  const next = moveClash(game.value, 'player', selectedUnit.value, lane)
+  if (next === game.value) return
+  commit(next)
+}
 function tapSelected(): void {
   if (!selectedTap.value) return
   const next = activateClash(game.value, 'player', selectedTap.value.uid)
@@ -1244,7 +1272,10 @@ const undoAt = computed(() => {
     if (c.t === 'end' || c.t === 'pass' || c.t === 'strike') return -1
     if (
       c.side === 'player' &&
-      (c.t === 'play' || c.t === 'power' || c.t === 'activate')
+      (c.t === 'play' ||
+        c.t === 'power' ||
+        c.t === 'activate' ||
+        c.t === 'move')
     )
       return i
   }

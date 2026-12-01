@@ -117,7 +117,9 @@
       "counter": "Use wind or take a different firing angle",
       "story": "Smudge secretly archives the names Ashborn wants erased.",
       "facetType": "SPECIES",
-      "hp": 1
+      "hp": 1,
+      "loyalty": "The names are in the archive, not in the ashes. Take the list.",
+      "defection": "Smudge kept our names alive. I will not burn another record."
     },
     {
       "signature": "mutant-air",
@@ -128,7 +130,9 @@
       "counter": "Intercept the perch or trade an innocuous secret",
       "story": "Grackle refuses to expose children's private correspondence for Kestrel.",
       "facetType": "SPECIES",
-      "hp": 1
+      "hp": 1,
+      "loyalty": "The children's letters stay sealed. You can have the relay key.",
+      "defection": "Grackle never read the children's letters. I'm carrying these keys back to them."
     },
     {
       "signature": "mutant-earth",
@@ -139,7 +143,9 @@
       "counter": "Reposition before their scrape-and-charge windup",
       "story": "Mabel insists Groundswell's demolition hit only the empty holdings of predatory landlords.",
       "facetType": "SPECIES",
-      "hp": 1
+      "hp": 1,
+      "loyalty": "The tenant union wrote this demolition plan. Stop at the occupied homes.",
+      "defection": "Mabel never wanted a brick through a tenant's window. I'm laying mine down."
     },
     {
       "signature": "mutant-water",
@@ -150,7 +156,9 @@
       "counter": "Sever the cable or leave the shoreline",
       "story": "Clack enforces Harbormaster's docking tolls but shelters displaced fishers.",
       "facetType": "SPECIES",
-      "hp": 1
+      "hp": 1,
+      "loyalty": "The fishing families have my spare berth key. Get them to shelter.",
+      "defection": "Clack sheltered us when the harbor froze. I'm hauling the anchor back in."
     },
     {
       "signature": "mutant-discipline",
@@ -161,7 +169,9 @@
       "counter": "Dodge the flourish or strike the ribbon knot",
       "story": "Lotus Guard built teachers, but Madame Practice keeps correcting the opposition's stance.",
       "facetType": "SPECIES",
-      "hp": 1
+      "hp": 1,
+      "loyalty": "I signed up to teach balance, not obedience. Let the students go.",
+      "defection": "Madame Practice always corrected our stance. I'm practicing walking away."
     },
     {
       "signature": "mutant-genius",
@@ -172,7 +182,9 @@
       "counter": "Step outside the lighted dots or knock one tile sideways",
       "story": "Seventh Pip removes pieces of Contingency's predictions to save strangers.",
       "facetType": "SPECIES",
-      "hp": 1
+      "hp": 1,
+      "loyalty": "There was another outcome. I took the piece out myself.",
+      "defection": "Seventh Pip left a gap in the prediction. I'm not filling it."
     },
     {
       "signature": "mutant-birthright",
@@ -183,7 +195,9 @@
       "counter": "Flank the halo's shield line or ring the shelter bell",
       "story": "Pennywing knows the names of people The Guardian treats as a loyal army.",
       "facetType": "SPECIES",
-      "hp": 1
+      "hp": 1,
+      "loyalty": "The shelter keys belong to the residents. Take them.",
+      "defection": "Pennywing kept the residents' names. I'm returning their keys."
     },
     {
       "signature": "mutant-social",
@@ -194,7 +208,9 @@
       "counter": "Inspect the peeling badge to reveal the nonexistent precinct",
       "story": "Grinny longs to be liked without Common Ground's chemical charm.",
       "facetType": "SPECIES",
-      "hp": 1
+      "hp": 1,
+      "loyalty": "I don't want a handshake that someone had to fake. Let them leave.",
+      "defection": "Grinny was the first one to smile without being told. I'm taking off the badge."
     },
     {
       "signature": "tech-fire",
@@ -413,7 +429,9 @@
       "counter": "Move into shade before the sail charges",
       "story": "Little Sol refuses Daystar's orders if they put refugees in danger.",
       "facetType": "SPECIES",
-      "hp": 1
+      "hp": 1,
+      "loyalty": "My sail was raised for sanctuary, not a blockade. Take the refugee route.",
+      "defection": "Little Sol taught us to steer by kindness. I'm furling the sail."
     },
     {
       "signature": "alien-air",
@@ -424,7 +442,9 @@
       "counter": "Counter-sign at the nearby flag or wait for the cloud to drift",
       "story": "Mist files humane exceptions to The Envoy's annexation treaty.",
       "facetType": "SPECIES",
-      "hp": 1
+      "hp": 1,
+      "loyalty": "The exception clause is signed. No family has to surrender its home.",
+      "defection": "Mist filed the exception. I'm withdrawing the annexation."
     },
     {
       "signature": "alien-earth",
@@ -435,7 +455,9 @@
       "counter": "Strike the projected corner clamp before the exhibit seals",
       "story": "Chip catalogues stolen objects so Monolith's victims can eventually reclaim them.",
       "facetType": "SPECIES",
-      "hp": 1
+      "hp": 1,
+      "loyalty": "The return ledger names every owner. These exhibits belong to them.",
+      "defection": "Chip left the original labels intact. I'm opening the cases."
     },
     {
       "signature": "alien-water",
@@ -446,7 +468,9 @@
       "counter": "Cover the pearl or move out of hearing",
       "story": "Alto Clam disobeys Lighthouse when a listener cannot swim.",
       "facetType": "SPECIES",
-      "hp": 1
+      "hp": 1,
+      "loyalty": "The tide is too strong for those listeners. Lead them onto dry ground.",
+      "defection": "Alto Clam never sang anyone into danger on purpose. I'm closing my shell."
     },
     {
       "signature": "alien-discipline",
@@ -457,7 +481,9 @@
       "counter": "Protect the marked civilian or interrupt the portal watch before the phase completes",
       "story": "Lieutenant Teakettle still obeys Zuzu's ancient guild out of loyalty, while secretly hiding the names of civilians from the execution warrants.",
       "facetType": "SPECIES",
-      "hp": 1
+      "hp": 1,
+      "loyalty": "The execution warrants are missing names for a reason. Keep the civilians safe.",
+      "defection": "Teakettle hid the warrants. I'll take the long road home."
     },
     {
       "signature": "alien-genius",
@@ -468,7 +494,9 @@
       "counter": "Present its original inventor or void the displayed claim",
       "story": "Provisional One is beginning to recognize Uplift's progress as theft.",
       "facetType": "SPECIES",
-      "hp": 1
+      "hp": 1,
+      "loyalty": "The original inventors are listed on the back. Don't let Uplift erase them.",
+      "defection": "Provisional One kept the prior art. I'm voiding the stolen claim."
     },
     {
       "signature": "alien-birthright",
@@ -479,7 +507,9 @@
       "counter": "Cover either sparkling mirror before emergence",
       "story": "Squire Reverse wants proof The Exile actually inherited the throne.",
       "facetType": "SPECIES",
-      "hp": 1
+      "hp": 1,
+      "loyalty": "I found no deed that grants the Exile this throne. Take the mirror.",
+      "defection": "Reverse never saw proof of the inheritance. I'm reflecting my own face now."
     },
     {
       "signature": "alien-social",
@@ -490,7 +520,9 @@
       "counter": "Call each individual's real name to dissolve the tether",
       "story": "Hob remembers the people who asked Assembly to leave them separate.",
       "facetType": "SPECIES",
-      "hp": 1
+      "hp": 1,
+      "loyalty": "They asked to stay separate. I remember every name.",
+      "defection": "Hob knew a welcome isn't a summons. I'm letting go."
     },
     {
       "signature": "psychic-fire",

@@ -17,7 +17,6 @@ import {
   on,
   power,
   promote,
-  rearm,
   sharpen,
   stage,
   stun,
@@ -54,9 +53,9 @@ export const UNDERTOW_EVOLUTIONS: Record<string, CardEvolution> = {
   // Counterplay: scan it; at L3 lead with a cheap runner while your strongest
   // fighter is off the board.
   'snitch-grate': {
-    levelOneText: 'A hidden grate that stalls the first intruder cold.',
-    2: stage('Tip-Off', [on('spring', sharpen(1, 'adjacentAllies'))]),
-    3: stage('Snitch Network', [on('spring', damage(2, 'strongestFoe', true))]),
+    levelOneText: 'A drain-cover informant who springs on arrival.',
+    2: stage('Tip-Off', [on('enter', sharpen(1, 'adjacentAllies'))]),
+    3: stage('Snitch Network', [on('enter', damage(2, 'strongestFoe', true))]),
   },
   // Arc: a sniper in the sewer vents -> a cold spot that picks off the weak
   // -> the haunting: when it is finally caught, the whole alley freezes.
@@ -110,9 +109,9 @@ export const UNDERTOW_EVOLUTIONS: Record<string, CardEvolution> = {
   // Trajectory: ROLE SHIFT (single trap -> cover -> citywide sting).
   // Counterplay: scan it; the sting is only 1, so sturdy fighters shrug it.
   's1-blue-ink-deadfall': {
-    levelOneText: 'An ink-loaded deadfall that stalls the first raider.',
-    2: stage('Ink Cloud', [on('spring', guard(2, 'adjacentAllies'))]),
-    3: stage('Blackwater Bloom', [on('spring', damage(1, 'allFoes', true))]),
+    levelOneText: 'An ink lurker whose hits pin rivals down.',
+    2: stage('Ink Cloud', [on('enter', guard(2, 'adjacentAllies'))]),
+    3: stage('Blackwater Bloom', [on('enter', damage(1, 'allFoes', true))]),
   },
   // Arc: an antenna of needle-wire -> it jams the fighter across on install
   // -> the threaded needle runs through every seam beside the target too.
@@ -120,7 +119,7 @@ export const UNDERTOW_EVOLUTIONS: Record<string, CardEvolution> = {
   // Counterplay: spread out so the needle finds no neighbors; strike the
   // wearer before it lands a hit.
   's1-needle-wire': {
-    levelOneText: 'An antenna that lets one fighter cut through plating.',
+    levelOneText: 'A needle scout who slips through armor.',
     2: stage('Relay Spike', [on('enter', stun('across'))]),
     3: stage('Threaded Needle', [on('hit', damage(1, 'adjacentFoes', true))]),
   },
@@ -183,16 +182,16 @@ export const UNDERTOW_EVOLUTIONS: Record<string, CardEvolution> = {
   // Trajectory: STEADY (sustain, then a second toll). Counterplay: scan it,
   // or spend it with a cheap runner twice.
   's2-undertow-culvert-tollwire': {
-    levelOneText: 'A costly wire that stops a heavy raider in its tracks.',
-    2: stage('Toll Collected', [on('spring', mend(2))]),
-    3: stage('Toll Plaza', [on('spring', mend(2), rearm())]),
+    levelOneText: 'A toll collector who stops rivals in their tracks.',
+    2: stage('Toll Collected', [on('enter', mend(2))]),
+    3: stage('Toll Plaza', [on('enter', mend(2), stun('across'))]),
   },
   // Arc: spikes with a microphone inside -> the live feed arrives with the
   // install -> the party line taps every fighter beside the wearer.
   // Trajectory: ROLE SHIFT (one snare -> information -> crew-wide snares).
   // Counterplay: armor blunts snare; kill the wearer's neighbors first.
   's2-undertow-wiretap-spikes': {
-    levelOneText: 'Spikes that turn any fighter into a snaring blocker.',
+    levelOneText: 'An eavesdropper whose spiked claws hold rivals fast.',
     2: stage('Live Feed', [on('enter', draw(1))]),
     3: stage('Party Line', [on('enter', grant('snare', 'adjacentAllies'))]),
   },
@@ -358,20 +357,20 @@ export const UNDERTOW_EVOLUTIONS: Record<string, CardEvolution> = {
   // Trajectory: SITUATIONAL (anti-heavy, then area). Counterplay: take the
   // wider route; send a cheap runner first.
   's3-undertow-floodgate-clamp': {
-    levelOneText: 'A hidden clamp that bites hard on the first intruder.',
+    levelOneText: 'A gatekeeper who holds the crossing.',
     2: stage('Clamp Down', [
-      on('spring', when('targetHeavy', damage(2, 'target'))),
+      on('hit', when('targetHeavy', damage(2, 'target'))),
     ]),
-    3: stage('Floodgates Open', [on('spring', damage(2, 'laneFoes'))]),
+    3: stage('Floodgates Open', [on('enter', damage(2, 'laneFoes'))]),
   },
   // Arc: an invisible invoice -> the late fee stops the runner cold -> the
   // bill is forwarded to the rival boss.
   // Trajectory: ROLE SHIFT (damage -> stall -> boss pressure). Counterplay:
   // scan it; at L3 the runner walks on unharmed.
   's3-undertow-anonymous-invoice': {
-    levelOneText: 'A hidden bill that hits the first intruder hard.',
-    2: stage('Late Fee', [on('spring', stun('target'))]),
-    3: stage('Billed to the Boss', [on('spring', boss(3))]),
+    levelOneText: 'An invisible collector who strikes first.',
+    2: stage('Late Fee', [on('hit', stun('target'))]),
+    3: stage('Billed to the Boss', [on('enter', boss(3))]),
   },
   // Arc: a periscope lens spots the seams -> it spots for the fighters
   // beside the wearer -> a knockout hands it a firing solution on the
@@ -379,7 +378,7 @@ export const UNDERTOW_EVOLUTIONS: Record<string, CardEvolution> = {
   // Trajectory: EARNED (the L3 shot needs a knockout). Counterplay: armor
   // and big life deny the knockout; spread out to dodge the spotter.
   's3-undertow-periscope-lens': {
-    levelOneText: 'A lens that lets one fighter see through armor.',
+    levelOneText: 'A periscope sniper who finds the weak seam.',
     2: stage('Spotter', [], { aura: { n: 1, to: 'adjacentAllies' } }),
     // L3 keeps spotting for its neighbors; spreading out still dodges it.
     3: stage('Firing Solution', [on('kill', damage(3, 'strongestFoe', true))], {
@@ -391,7 +390,7 @@ export const UNDERTOW_EVOLUTIONS: Record<string, CardEvolution> = {
   // Trajectory: PRICE (the L3 duel can cost the wearer). Counterplay: a
   // stronger foe wins the duel; stun-proof heavies shrug the barbs.
   's3-undertow-tunnel-harpoon': {
-    levelOneText: 'A barbed harpoon that makes its wearer a snaring hunter.',
+    levelOneText: 'A harpooner whose catch cannot strike back.',
     2: stage('Barbed Line', [], { bully: 2 }),
     // L3 keeps the barbs, so stun-proof heavies still shrug them.
     3: stage("Whaler's Gamble", [on('enter', duel('strongestFoe'))], {

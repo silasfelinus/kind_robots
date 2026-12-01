@@ -124,6 +124,11 @@ window.__app = app
 
 /** Games whose instances the fixture records on `window`, so a test can read (and stage) them. */
 const exposed = [
+  {
+    file: /games\/gloomInvaders\.ts$/,
+    ctor: 'GloomInvaders',
+    list: '__glooms',
+  },
   { file: /games\/brickBloom\.ts$/, ctor: 'BrickBloom', list: '__blooms' },
   { file: /games\/rescueRally\.ts$/, ctor: 'RescueRally', list: '__rallies' },
   { file: /games\/batteryMaze\.ts$/, ctor: 'BatteryMaze', list: '__batteries' },
@@ -259,7 +264,7 @@ export async function bundleCabinetFixture({ realArcadeStore = false } = {}) {
         return {
           contents:
             source.replace(marker, 'function createArcadeSoundtrackInner(') +
-            '\nexport function createArcadeSoundtrack(base: ArcadeSound, options: SoundtrackOptions): ArcadeSoundtrack {\n  const mixer = createArcadeSoundtrackInner(base, options)\n  ;(window.__soundtracks ||= []).push(mixer)\n  return mixer\n}\n',
+            '\nexport function createArcadeSoundtrack(base: ArcadeSound, options: SoundtrackOptions): ArcadeSoundtrack {\n  const mixer = createArcadeSoundtrackInner(base, options)\n  ;(window.__soundtracks ||= []).push(mixer)\n  const start = mixer.startCabinetMusic\n  mixer.startCabinetMusic = (scene, fallback) => { (window.__musicScenes ||= []).push(scene); start(scene, fallback) }\n  return mixer\n}\n',
           loader: 'ts',
           resolveDir: path.dirname(file),
         }

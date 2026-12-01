@@ -627,6 +627,18 @@
             ↷ TAP
           </button>
           <button
+            v-for="step in pinnedProwl"
+            :key="'prowl-' + step.lane"
+            type="button"
+            class="scpvp-tap"
+            :disabled="!canAct"
+            :title="'Prowl into alley ' + (step.lane + 1)"
+            :data-testid="'slime-pvp-prowl-' + step.lane"
+            @click="prowlFighter(step.uid, step.lane)"
+          >
+            {{ step.label }}
+          </button>
+          <button
             type="button"
             class="scpvp-log-toggle"
             :aria-expanded="showLog"
@@ -711,20 +723,19 @@ import {
   type Side,
   type TeamId,
 } from '~/utils/slimeCity/prototypes'
-import {
-  clashEvolutionChoice,
-  clashEvolutionStage,
-} from '~/utils/slimeCity/clashEvolutions'
+import { clashEvolutionChoice } from '~/utils/slimeCity/clashEvolutions'
 import {
   CLASH_LANES,
   CLASH_ROUND_LIMIT,
   canClashActivate,
+  canClashMove,
   clashBossCap,
   canClashPlay,
   canClashPower,
   clashCardText,
   clashEffectivePlayCost,
   clashPlayLimit,
+  clashTapStage,
   clashSummoningSick,
   type ClashStrike,
 } from '~/utils/slimeCity/clash'
@@ -968,14 +979,7 @@ function trapAt(side: Side, lane: number) {
 }
 type BoardUnit = NonNullable<ReturnType<typeof unit>>
 function tapStage(fighter: BoardUnit) {
-  const stage = clashEvolutionStage(
-    fighter.cardId,
-    fighter.level,
-    fighter.evoChoice ?? 0,
-  )
-  return stage?.abilities.some((ability) => ability.when === 'tap')
-    ? stage
-    : undefined
+  return clashTapStage(fighter)
 }
 /** Silas: "we should see if the card can have a skill to use, or doesn't attack on turn one". */
 function fighterTags(
@@ -1059,6 +1063,19 @@ const pinnedTap = computed(() => {
     title: evoTapText(stage),
     ready: canClashActivate(view.value, seat.value, fighter.uid),
   }
+})
+const pinnedProwl = computed(() => {
+  const fighter = board.value?.units.find(
+    (u) => u.uid === pinnedUid.value && u.side === seat.value,
+  )
+  if (!fighter || !view.value) return []
+  return [fighter.lane - 1, fighter.lane + 1]
+    .filter((lane) => canClashMove(view.value!, seat.value, fighter.uid, lane))
+    .map((lane) => ({
+      uid: fighter.uid,
+      lane,
+      label: lane < fighter.lane ? '◀ PROWL' : 'PROWL ▶',
+    }))
 })
 function powerReady(team: TeamId): boolean {
   if (!canPlay.value || !view.value) return false
@@ -1217,6 +1234,9 @@ async function takeBack() {
   pinnedUid.value = null
   powerArmed.value = null
   await pvp.send({ t: 'undo' })
+}
+async function prowlFighter(uid: number, lane: number) {
+  await pvp.send({ t: 'move', uid, lane })
 }
 async function tapFighter(uid: number) {
   if (await pvp.send({ t: 'activate', uid })) pinnedUid.value = null

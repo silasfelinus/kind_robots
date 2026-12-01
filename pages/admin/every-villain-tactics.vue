@@ -182,6 +182,13 @@
                     >◷</span
                   >
                   <span
+                    v-if="alienCrewWarningAt(store.state, cell)"
+                    class="evt-cinder-stamp"
+                    data-testid="tactics-alien-crew-warning"
+                    aria-hidden="true"
+                    >{{ alienCrewWarningAt(store.state, cell) }}</span
+                  >
+                  <span
                     v-if="techCrewWarningAt(store.state, cell)"
                     class="evt-cinder-stamp"
                     data-testid="tactics-tech-crew-warning"
@@ -194,6 +201,13 @@
                     data-testid="tactics-magic-crew-warning"
                     aria-hidden="true"
                     >{{ magicCrewWarningAt(store.state, cell) }}</span
+                  >
+                  <span
+                    v-if="mutantCrewWarningAt(store.state, cell)"
+                    class="evt-cinder-stamp"
+                    data-testid="tactics-mutant-crew-warning"
+                    aria-hidden="true"
+                    >{{ mutantCrewWarningAt(store.state, cell) }}</span
                   >
                   <span
                     v-if="store.isCinderWarning(cell)"
@@ -2097,6 +2111,14 @@ import {
 } from '~/utils/everyVillainTactics/sound'
 import { paintedMapArtId } from '~/utils/everyVillainTactics/mapArt'
 import {
+  alienCrewWarningAt,
+  alienCrewWarningDescription,
+} from '~/utils/everyVillainTactics/alienCrews'
+import {
+  mutantCrewWarningAt,
+  mutantCrewWarningDescription,
+} from '~/utils/everyVillainTactics/mutantCrews'
+import {
   paintedCrewArtId,
   paintedRevealArtId,
 } from '~/utils/everyVillainTactics/revealArt'
@@ -2683,6 +2705,14 @@ function baseCellDescription(cell: Cell) {
       ? 'KITCHEN HOOD, column 5, row 3. Vented. The cook can now be evacuated.'
       : 'KITCHEN HOOD, column 5, row 3. Aim Backdraft Flare through this tile to vent the smoke before rescuing Mara.'
   const unit = actorAt(store.state, cell)
+  const alienWarning = alienCrewWarningAt(store.state, cell)
+  if (alienWarning)
+    return (
+      alienWarning +
+      '. ' +
+      alienCrewWarningDescription(alienWarning) +
+      (unit ? ' Occupied by ' + unitName(unit) + '.' : '')
+    )
   const techWarning = techCrewWarningAt(store.state, cell)
   if (techWarning)
     return (
@@ -2701,6 +2731,14 @@ function baseCellDescription(cell: Cell) {
       (cell.y + 1) +
       '. ' +
       magicCrewWarningDescription(magicWarning) +
+      (unit ? ' Occupied by ' + unitName(unit) + '.' : '')
+    )
+  const mutantWarning = mutantCrewWarningAt(store.state, cell)
+  if (mutantWarning)
+    return (
+      mutantWarning +
+      '. ' +
+      mutantCrewWarningDescription(mutantWarning) +
       (unit ? ' Occupied by ' + unitName(unit) + '.' : '')
     )
   if (store.isSeismicWarning(cell))

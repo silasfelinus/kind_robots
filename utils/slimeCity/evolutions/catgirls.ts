@@ -19,7 +19,6 @@ import {
   on,
   pounce,
   power,
-  rearm,
   rescue,
   revive,
   sharpen,
@@ -165,11 +164,11 @@ export const CATGIRL_EVOLUTIONS: Record<string, CardEvolution> = {
   // Trajectory: SITUATIONAL (anti-heavy), then a second spring.
   // Counterplay: scan it; send a cheap runner first to spend each spring.
   's3-catgirls-garrote': {
-    levelOneText: 'Place this hidden wire where a bruiser will tread.',
+    levelOneText: 'A rooftop assassin who strikes the moment she lands.',
     2: stage('Heavy Drop', [
-      on('spring', when('targetHeavy', damage(2, 'target'))),
+      on('hit', when('targetHeavy', damage(2, 'target'))),
     ]),
-    3: stage("Hangman's Line", [on('spring', rearm())]),
+    3: stage("Hangman's Line", [on('enter', duel('strongestFoe'))]),
   },
   // Arc: a medic whose donor list has one name (her own) -> every hit she
   // lands buys a stitch for someone else -> the last donation: when she
@@ -188,7 +187,7 @@ export const CATGIRL_EVOLUTIONS: Record<string, CardEvolution> = {
   // Trajectory: EARNED ONE-SHOT payoff on a knockout. Counterplay: armored
   // blockers deny the knockout; stun the wearer before it lands one.
   's3-catgirls-pounce-rig': {
-    levelOneText: 'Fit a pack hunter; lonely gear wins little.',
+    levelOneText: 'A rigged tiger who stalks to the best alley and pounces.',
     2: stage('Spring-Loaded', [], { pack: 1 }),
     3: stage('Second Pounce', [on('kill', pounce())]),
   },
@@ -208,10 +207,10 @@ export const CATGIRL_EVOLUTIONS: Record<string, CardEvolution> = {
   // Trajectory: LATE BLOOMER. Counterplay: scan it, or send the trap's
   // victim down an alley with no empty neighbors for the strays.
   's1-catnip-tripwire': {
-    levelOneText: 'A hidden alley lure for an impatient attacker.',
-    2: stage('Long Lure', [on('spring', damage(1, 'adjacentFoes'))]),
+    levelOneText: 'A rooftop lure-layer who never stays put.',
+    2: stage('Long Lure', [on('enter', damage(1, 'adjacentFoes'))]),
     3: stage('Catnip Stampede', [
-      on('spring', summon('neighbors', 1, 2, ['swarm'])),
+      on('enter', summon('neighbors', 1, 2, ['swarm'])),
     ]),
   },
   // Arc: piercing tools stolen from the lab -> clean incisions through any
@@ -219,7 +218,7 @@ export const CATGIRL_EVOLUTIONS: Record<string, CardEvolution> = {
   // Trajectory: STEADY into SNOWBALL. Counterplay: unarmored blockers make
   // the incision moot; deny the knockout and the heart stays put.
   's1-surgical-piercers': {
-    levelOneText: 'Stolen tools make armored blockers vulnerable.',
+    levelOneText: 'A needle artist who finds every gap in armor.',
     2: stage('Clean Incision', [on('hit', armor(-1, 'target'))]),
     3: stage('Open-Heart Theft', [
       on('hit', armor(-1, 'target')),
@@ -255,9 +254,9 @@ export const CATGIRL_EVOLUTIONS: Record<string, CardEvolution> = {
   // Trajectory: STEADY. Counterplay: scan it; spread out so the quarantine
   // catches only one fighter.
   's2-catgirls-sterile-alley-wire': {
-    levelOneText: "Hide the hospital's perimeter in plain sight.",
-    2: stage('Sterile Field', [on('spring', heal(2, 'adjacentAllies'))]),
-    3: stage('Quarantine Line', [on('spring', stun('laneFoes'))]),
+    levelOneText: 'A suture nurse who ties down whatever she hits.',
+    2: stage('Sterile Field', [on('enter', heal(2, 'adjacentAllies'))]),
+    3: stage('Quarantine Line', [on('enter', stun('laneFoes'))]),
   },
   // Arc: an atlas with every weakness in red -> the wearer exploits each one
   // -> when the runner falls, the atlas passes to the next.
@@ -403,19 +402,19 @@ export const CATGIRL_EVOLUTIONS: Record<string, CardEvolution> = {
   // Trajectory: ROLE SHIFT (damage to a blocker). Counterplay: scan it; the
   // barricade never strikes and can be knocked down.
   's3-catgirls-suture-line': {
-    levelOneText: 'Hidden thread turns one alley into a choke point.',
-    2: stage('Stitched to the Street', [on('spring', sharpen(-1, 'target'))]),
-    3: stage('Sew the Alley Shut', [on('spring', summon('nearest', 0, 6))]),
+    levelOneText: 'A runaway who stitches herself back together.',
+    2: stage('Stitched to the Street', [on('hit', sharpen(-1, 'target'))]),
+    3: stage('Sew the Alley Shut', [on('enter', summon('nearest', 0, 6))]),
   },
   // Arc: a free-clinic sign that's a toll booth -> the victim pays a copay
   // to our boss -> collections come for the rival boss itself.
   // Trajectory: STEADY into REACH. Counterplay: scan the sign; a cheap
   // runner springs it for the smallest bill.
   's3-catgirls-false-clinic': {
-    levelOneText: 'The sign promises free care, then charges a toll.',
-    2: stage('Copay', [on('spring', mend(2), when('targetHeavy', boss(1)))]),
+    levelOneText: 'A fake clinic doctor who takes her fee in blood.',
+    2: stage('Copay', [on('hit', mend(1), when('targetHeavy', boss(1)))]),
     3: stage('Collections Department', [
-      on('spring', mend(2), boss(3), when('targetHeavy', stun('target'))),
+      on('hit', mend(2), when('targetHeavy', stun('target'))),
     ]),
   },
   // Arc: a hollow blade -> a serum reservoir that feeds the wielder -> the
@@ -425,9 +424,6 @@ export const CATGIRL_EVOLUTIONS: Record<string, CardEvolution> = {
   's3-catgirls-hollow-scalpel': {
     levelOneText: 'Fit piercing steel to a fighter who can finish.',
     2: stage('Serum Reservoir', [on('enter', grant('leech', 'self'))]),
-    3: stage('Blade That Mends', [
-      on('enter', grant('leech', 'self')),
-      on('kill', heal(2, 'allies')),
-    ]),
+    3: stage('Blade That Mends', [on('kill', heal(2, 'allies'))]),
   },
 }

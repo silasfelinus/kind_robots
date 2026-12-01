@@ -74,8 +74,24 @@ export type EvoAction =
   /** Your boss heals n (up to its cap). */
   | { do: 'mend'; n: number }
   | { do: 'draw'; n: number }
-  /** Upgrade another card already owned in hand/deck, never beyond level 3. */
-  | { do: 'promote'; zone: 'hand' | 'deck' }
+  /** Upgrade another card already owned in hand/deck, never beyond level 3.
+   * From the discard pile, the promoted card also returns to your hand. */
+  | { do: 'promote'; zone: 'hand' | 'deck' | 'discard' }
+  /** Card fun pass (Silas, 2026-12-01 PT; slime-city/t-078). */
+  /** Take a rival fighter into an empty friendly alley, stunned and at 0
+   * power until your next turn ("enamored"). Only rivals at or under
+   * `maxLife` remaining life, when given. Fails with no empty alley. */
+  | { do: 'charm'; to: EvoScope; maxLife?: number }
+  /** The top n cards of a deck leave the match unplayed. */
+  | { do: 'trash'; n: number; whose: 'own' | 'rival' }
+  /** A side draws to n more (or fewer) cards each turn for the rest of the
+   * match. The hand stays between 3 and 8. */
+  | { do: 'handSize'; n: number; whose: 'own' | 'rival' }
+  /** Fighters leave the match: no last breath, no discard, no revive. */
+  | { do: 'banish'; to: EvoScope }
+  /** Fighters drop one level (never below 1), losing that stage's stats and
+   * abilities. */
+  | { do: 'devolve'; to: EvoScope }
   /** Knock out an already-wounded rival at or below this remaining life. */
   | { do: 'execute'; threshold: number; to: 'target' }
   /** A seeded gamble: `p` percent chance to run `then`. */
@@ -90,6 +106,9 @@ export type EvoAction =
   | { do: 'duel'; to: EvoScope }
   /** The next lethal hit leaves them at 1 life instead (once each). */
   | { do: 'rescue'; to: EvoScope }
+  /** Shove rivals into a free adjacent alley on their own side, preferring
+   * one where your fighter waits across (slime-city/t-079 traps). */
+  | { do: 'push'; to: EvoScope }
   /** Move an existing fighter one alley. It keeps its life, gear and turn state. */
   | { do: 'shift'; to: 'self' | 'target'; where: EvoShiftWhere }
   /** A sprung trap arms again in the same alley (once). */
@@ -126,6 +145,8 @@ export interface EvoStatic {
   pack?: number
   /** +n power while it stands with no friend next door. */
   lone?: number
+  /** +n power while it stands with a friend on each side. */
+  flanked?: number
   /** +n power against a stunned blocker. */
   bully?: number
 }
@@ -228,10 +249,24 @@ export const summon = (
 export const boss = (n: number): EvoAction => ({ do: 'boss', n })
 export const mend = (n: number): EvoAction => ({ do: 'mend', n })
 export const draw = (n: number): EvoAction => ({ do: 'draw', n })
-export const promote = (zone: 'hand' | 'deck'): EvoAction => ({
+export const promote = (zone: 'hand' | 'deck' | 'discard'): EvoAction => ({
   do: 'promote',
   zone,
 })
+export const charm = (to: EvoScope, maxLife?: number): EvoAction =>
+  maxLife === undefined ? { do: 'charm', to } : { do: 'charm', to, maxLife }
+export const trash = (n: number, whose: 'own' | 'rival'): EvoAction => ({
+  do: 'trash',
+  n,
+  whose,
+})
+export const handSize = (n: number, whose: 'own' | 'rival'): EvoAction => ({
+  do: 'handSize',
+  n,
+  whose,
+})
+export const banish = (to: EvoScope): EvoAction => ({ do: 'banish', to })
+export const devolve = (to: EvoScope): EvoAction => ({ do: 'devolve', to })
 export const execute = (threshold: number): EvoAction => ({
   do: 'execute',
   threshold,
@@ -261,6 +296,7 @@ export const shift = (
 export const duel = (to: EvoScope): EvoAction => ({ do: 'duel', to })
 export const rescue = (to: EvoScope): EvoAction => ({ do: 'rescue', to })
 export const rearm = (): EvoAction => ({ do: 'rearm' })
+export const push = (to: EvoScope): EvoAction => ({ do: 'push', to })
 export const pounce = (): EvoAction => ({ do: 'pounce' })
 
 // ------------------------------------------------------------------- text
@@ -302,6 +338,7 @@ const KEYWORD: Record<Keyword, string> = {
   pierce: 'PIERCE',
   snare: 'SNARE',
   collect: 'COLLECT',
+  prowl: 'PROWL',
 }
 export function evoActionText(a: EvoAction, subject: 'it' | 'self'): string {
   const who = (to: EvoScope) =>
@@ -354,8 +391,42 @@ export function evoActionText(a: EvoAction, subject: 'it' | 'self'): string {
     case 'draw':
       return 'draw ' + a.n
     case 'promote':
+      return a.zone === 'discard'
+        ? 'return the lowest-level card in your discard to hand, one level up (max L3)'
+        : 'level up the lowest-level other card in your ' + a.zone + ' (max L3)'
+    case 'charm':
       return (
-        'level up the lowest-level other card in your ' + a.zone + ' (max L3)'
+        'charm ' +
+        who(a.to) +
+        (a.maxLife === undefined ? '' : ' (life ' + a.maxLife + ' or less)') +
+        ' to your side, stunned at 0 power'
+      )
+    case 'trash':
+      return (
+        'trash the top ' +
+        (a.n === 1 ? 'card' : a.n + ' cards') +
+        ' of ' +
+        (a.whose === 'own' ? 'your' : 'the rival') +
+        ' deck'
+      )
+    case 'handSize':
+      return (
+        (a.whose === 'own' ? 'you draw ' : 'the rival draws ') +
+        Math.abs(a.n) +
+        (a.n < 0 ? ' fewer' : ' more') +
+        (Math.abs(a.n) === 1 ? ' card' : ' cards') +
+        ' each turn'
+      )
+    case 'banish':
+      return 'banish ' + who(a.to) + ' (no last breath, no return)'
+    case 'devolve':
+      return (
+        who(a.to) +
+        ' drop' +
+        (PLURAL.includes(a.to) || a.to === 'allies' || a.to === 'otherAllies'
+          ? ''
+          : 's') +
+        ' one level'
       )
     case 'execute':
       return (
@@ -406,6 +477,8 @@ export function evoActionText(a: EvoAction, subject: 'it' | 'self'): string {
       )
     case 'rearm':
       return 'it arms again here (once)'
+    case 'push':
+      return 'push ' + who(a.to) + ' into an adjacent alley'
     case 'pounce':
       return (
         (subject === 'it' ? 'its' : "the wearer's") +
@@ -465,6 +538,8 @@ function staticText(r: EvoStatic, kind: Kind): string[] {
   if (r.pack) out.push(it + ' has +' + r.pack + ' power beside an ally.')
   if (r.lone)
     out.push(it + ' has +' + r.lone + ' power with no ally beside it.')
+  if (r.flanked)
+    out.push(it + ' has +' + r.flanked + ' power with an ally on each side.')
   if (r.bully) out.push(it + ' has +' + r.bully + ' power vs stunned foes.')
   return out
 }

@@ -153,6 +153,10 @@ const SHAPES: Record<string, (c: Record<string, unknown>) => boolean> = {
     Number.isSafeInteger(c.lane) &&
     (c.team === undefined || typeof c.team === 'string'),
   activate: (c) => Number.isSafeInteger(c.uid) && Number(c.uid) > 0,
+  move: (c) =>
+    Number.isSafeInteger(c.uid) &&
+    Number(c.uid) > 0 &&
+    Number.isSafeInteger(c.lane),
   pass: () => true,
   strike: () => true,
   end: () => true,

@@ -3531,22 +3531,36 @@ export function techCrewPlan(state: TrainingState, enemy: Unit): boolean {
 function alienNeighbors(state: TrainingState, point: Cell): Cell[] {
   return MAGIC_CROSS.filter((offset) => offset.x !== 0 || offset.y !== 0)
     .map((offset) => ({ x: point.x + offset.x, y: point.y + offset.y }))
-    .filter((cell) => inside(state.map, cell) && !tileAt(state.map, cell).wall &&
-      !actorAt(state, cell))
+    .filter(
+      (cell) =>
+        inside(state.map, cell) &&
+        !tileAt(state.map, cell).wall &&
+        !actorAt(state, cell),
+    )
     .sort((a, b) => a.y - b.y || a.x - b.x)
 }
 function alienWaterPull(state: TrainingState, enemy: Unit, hero: Unit) {
   if (hero.statuses.includes('guarded') || tileAt(state.map, hero).cover)
     return false
-  const edge = (state.rules?.hazards ?? [])
-    .filter((hazard) => hazard.kind === 'water')
-    .sort((a, b) => gridDistance(hero, a) - gridDistance(hero, b) ||
-      a.y - b.y || a.x - b.x)[0] ?? enemy
-  const to = alienNeighbors(state, hero).filter((cell) =>
-    gridDistance(cell, edge) < gridDistance(hero, edge) &&
-    pathDistance(state.map, state.units, hero, cell) === 1,
-  ).sort((a, b) => gridDistance(a, edge) - gridDistance(b, edge) ||
-    a.y - b.y || a.x - b.x)[0]
+  const edge =
+    (state.rules?.hazards ?? [])
+      .filter((hazard) => hazard.kind === 'water')
+      .sort(
+        (a, b) =>
+          gridDistance(hero, a) - gridDistance(hero, b) ||
+          a.y - b.y ||
+          a.x - b.x,
+      )[0] ?? enemy
+  const to = alienNeighbors(state, hero)
+    .filter(
+      (cell) =>
+        gridDistance(cell, edge) < gridDistance(hero, edge) &&
+        pathDistance(state.map, state.units, hero, cell) === 1,
+    )
+    .sort(
+      (a, b) =>
+        gridDistance(a, edge) - gridDistance(b, edge) || a.y - b.y || a.x - b.x,
+    )[0]
   if (!to) return false
   hero.x = to.x
   hero.y = to.y
@@ -3554,12 +3568,19 @@ function alienWaterPull(state: TrainingState, enemy: Unit, hero: Unit) {
   return true
 }
 function alienSkiffRetreat(state: TrainingState, enemy: Unit) {
-  const edge = (point: Cell) => Math.min(point.x, point.y,
-    state.map.width - 1 - point.x, state.map.height - 1 - point.y)
+  const edge = (point: Cell) =>
+    Math.min(
+      point.x,
+      point.y,
+      state.map.width - 1 - point.x,
+      state.map.height - 1 - point.y,
+    )
   const to = reachableCells(state.map, state.units, { ...enemy, ap: 1 })
     .filter((cell) => !rivalHazardAt(state, cell))
-    .sort((a, b) => edge(a) - edge(b) || a.steps - b.steps ||
-      a.y - b.y || a.x - b.x)[0]
+    .sort(
+      (a, b) =>
+        edge(a) - edge(b) || a.steps - b.steps || a.y - b.y || a.x - b.x,
+    )[0]
   if (!to || edge(to) >= edge(enemy)) return
   enemy.x = to.x
   enemy.y = to.y
@@ -3573,7 +3594,9 @@ export function alienCrewPlan(state: TrainingState, enemy: Unit): boolean {
   if (enemy.hp <= 0) return true
   if (enemy.alienCrewActive) enemy.alienCrewActive = null
   if (enemy.alienCrewLink) enemy.alienCrewLink = null
-  const heroes = state.units.filter((unit) => unit.team === 'squad' && unit.hp > 0)
+  const heroes = state.units.filter(
+    (unit) => unit.team === 'squad' && unit.hp > 0,
+  )
   const center = enemy.alienCrewTarget
   const counter = enemy.alienCrewCounter
   if (center) {
@@ -3587,8 +3610,11 @@ export function alienCrewPlan(state: TrainingState, enemy: Unit): boolean {
     if (!cells.length) note(state, aliasFor(enemy) + ' loses its target.')
     else if (kind === 'alien-fire') {
       for (const hero of heroes)
-        if (cells.some((cell) => gridDistance(cell, hero) === 0) &&
-          !tileAt(state.map, hero).cover && !hero.statuses.includes('guarded'))
+        if (
+          cells.some((cell) => gridDistance(cell, hero) === 0) &&
+          !tileAt(state.map, hero).cover &&
+          !hero.statuses.includes('guarded')
+        )
           hurtUnit(state, hero, 1)
       note(state, aliasFor(enemy) + ' sweeps the marked row with sunlight.')
       updateOutcome(state)
@@ -3596,17 +3622,30 @@ export function alienCrewPlan(state: TrainingState, enemy: Unit): boolean {
     } else if (kind === 'alien-air' || kind === 'alien-earth') {
       if (!blocked && (kind === 'alien-air' || victim)) {
         enemy.alienCrewActive = center
-        note(state, aliasFor(enemy) + (kind === 'alien-air'
-          ? ' annexes the marked tile.' : ' closes the glass display case.'))
+        note(
+          state,
+          aliasFor(enemy) +
+            (kind === 'alien-air'
+              ? ' annexes the marked tile.'
+              : ' closes the glass display case.'),
+        )
       } else note(state, aliasFor(enemy) + ' has the marked claim interrupted.')
     } else if (kind === 'alien-water') {
-      if (victim && gridDistance(enemy, victim) <= 4 &&
-        lineOfSight(state.map, enemy, victim) && alienWaterPull(state, enemy, victim))
+      if (
+        victim &&
+        gridDistance(enemy, victim) <= 4 &&
+        lineOfSight(state.map, enemy, victim) &&
+        alienWaterPull(state, enemy, victim)
+      )
         note(state, aliasFor(enemy) + ' pulls a listener toward the water.')
       else note(state, aliasFor(enemy) + ' loses the listener.')
     } else if (kind === 'alien-genius') {
-      if (victim?.power && !victim.powerSpent && (victim.powerCooldown ?? 0) > 0 &&
-        !victim.statuses.includes('guarded')) {
+      if (
+        victim?.power &&
+        !victim.powerSpent &&
+        (victim.powerCooldown ?? 0) > 0 &&
+        !victim.statuses.includes('guarded')
+      ) {
         const max = tacticFor(victim.power)?.cooldown ?? 0
         if (max > (victim.powerCooldown ?? 0))
           victim.powerCooldown = Math.min(max, (victim.powerCooldown ?? 0) + 1)
@@ -3638,42 +3677,82 @@ export function alienCrewPlan(state: TrainingState, enemy: Unit): boolean {
     updateOutcome(state)
     return true
   }
-  const distance = (cell: Cell) => Math.min(...heroes.map((hero) => gridDistance(hero, cell)))
-  const candidates: Cell[] = kind === 'alien-air'
-    ? heroes.flatMap((hero) => alienNeighbors(state, hero))
-    : kind === 'alien-genius'
-      ? heroes.filter((hero) => hero.power && !hero.powerSpent &&
-        (hero.powerCooldown ?? 0) > 0 && (hero.powerCooldown ?? 0) < (tacticFor(hero.power)?.cooldown ?? 0))
-      : heroes
-  const targets = candidates.filter((cell) => gridDistance(enemy, cell) <= 4 &&
-    lineOfSight(state.map, enemy, cell) && !alienCrewWarningAt(state, cell))
-    .sort((a, b) => distance(a) - distance(b) ||
-      gridDistance(enemy, a) - gridDistance(enemy, b) || a.y - b.y || a.x - b.x)
+  const distance = (cell: Cell) =>
+    Math.min(...heroes.map((hero) => gridDistance(hero, cell)))
+  const candidates: Cell[] =
+    kind === 'alien-air'
+      ? heroes.flatMap((hero) => alienNeighbors(state, hero))
+      : kind === 'alien-genius'
+        ? heroes.filter(
+            (hero) =>
+              hero.power &&
+              !hero.powerSpent &&
+              (hero.powerCooldown ?? 0) > 0 &&
+              (hero.powerCooldown ?? 0) <
+                (tacticFor(hero.power)?.cooldown ?? 0),
+          )
+        : heroes
+  const targets = candidates
+    .filter(
+      (cell) =>
+        gridDistance(enemy, cell) <= 4 &&
+        lineOfSight(state.map, enemy, cell) &&
+        !alienCrewWarningAt(state, cell),
+    )
+    .sort(
+      (a, b) =>
+        distance(a) - distance(b) ||
+        gridDistance(enemy, a) - gridDistance(enemy, b) ||
+        a.y - b.y ||
+        a.x - b.x,
+    )
   for (const target of targets) {
     let first: Cell = target
     let second: Cell | null = null
     if (kind === 'alien-air' || kind === 'alien-earth') {
-      second = alienNeighbors(state, target).find((cell) =>
-        lineOfSight(state.map, enemy, cell) && !alienCrewWarningAt(state, cell)) ?? null
+      second =
+        alienNeighbors(state, target).find(
+          (cell) =>
+            lineOfSight(state.map, enemy, cell) &&
+            !alienCrewWarningAt(state, cell),
+        ) ?? null
       if (!second) continue
     } else if (kind === 'alien-social') {
-      second = heroes.filter((hero) => gridDistance(hero, target) > 0 &&
-        gridDistance(hero, target) <= 3 && gridDistance(hero, enemy) <= 4 &&
-        lineOfSight(state.map, enemy, hero) && !alienCrewWarningAt(state, hero))
-        .sort((a, b) => gridDistance(a, target) - gridDistance(b, target) ||
-          a.id.localeCompare(b.id))[0] ?? null
+      second =
+        heroes
+          .filter(
+            (hero) =>
+              gridDistance(hero, target) > 0 &&
+              gridDistance(hero, target) <= 3 &&
+              gridDistance(hero, enemy) <= 4 &&
+              lineOfSight(state.map, enemy, hero) &&
+              !alienCrewWarningAt(state, hero),
+          )
+          .sort(
+            (a, b) =>
+              gridDistance(a, target) - gridDistance(b, target) ||
+              a.id.localeCompare(b.id),
+          )[0] ?? null
       if (!second) continue
     } else if (kind === 'alien-birthright') {
-      const mirrors = alienNeighbors(state, target).filter((cell) =>
-        !rivalHazardAt(state, cell) && !alienCrewWarningAt(state, cell))
+      const mirrors = alienNeighbors(state, target).filter(
+        (cell) =>
+          !rivalHazardAt(state, cell) && !alienCrewWarningAt(state, cell),
+      )
       if (mirrors.length < 2) continue
       first = mirrors[0]!
       second = mirrors[1]!
     }
     enemy.alienCrewTarget = { x: first.x, y: first.y }
     if (second) enemy.alienCrewCounter = { x: second.x, y: second.y }
-    note(state, aliasFor(enemy) + ' marks ' + ALIEN_CREW_TELLS[kind].warning +
-      '. ' + ALIEN_CREW_TELLS[kind].tell)
+    note(
+      state,
+      aliasFor(enemy) +
+        ' marks ' +
+        ALIEN_CREW_TELLS[kind].warning +
+        '. ' +
+        ALIEN_CREW_TELLS[kind].tell,
+    )
     enemy.ap = 0
     return true
   }

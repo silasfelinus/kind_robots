@@ -1134,16 +1134,26 @@ for (const signature of TECH_SIGNATURES) {
 }
 
 const ALIEN_SIGNATURES = [
-  'alien-fire', 'alien-air', 'alien-earth', 'alien-water',
-  'alien-discipline', 'alien-genius', 'alien-birthright', 'alien-social',
+  'alien-fire',
+  'alien-air',
+  'alien-earth',
+  'alien-water',
+  'alien-discipline',
+  'alien-genius',
+  'alien-birthright',
+  'alien-social',
 ] as const
 for (const signature of ALIEN_SIGNATURES) {
   const stage = clonePreset('lair-' + signature)
   const species = henchmanForVillain(signature)
   assert.ok(species.loyalty && species.defection)
   const battle = trainingState(31, stage, { lead: 'accident-fire' })
-  const captain = battle.units.find((unit) => unit.henchmanName === species.captain)!
-  const member = battle.units.find((unit) => unit.henchmanName === species.name)!
+  const captain = battle.units.find(
+    (unit) => unit.henchmanName === species.captain,
+  )!
+  const member = battle.units.find(
+    (unit) => unit.henchmanName === species.name,
+  )!
   assert.equal(captain.maxHp, 1)
   assert.equal(member.maxHp, 1)
   if (signature === 'alien-discipline') {
@@ -1153,8 +1163,14 @@ for (const signature of ALIEN_SIGNATURES) {
     assert.equal(henchmanTell(member)?.type, signature)
     const hero = battle.units.find((unit) => unit.team === 'squad')!
     captain.alienCrewTarget = { x: hero.x, y: hero.y }
-    if (['alien-air', 'alien-earth', 'alien-birthright', 'alien-social'].includes(signature)) {
-      const other = battle.units.find((unit) => unit.team === 'squad' && unit.id !== hero.id)!
+    if (
+      ['alien-air', 'alien-earth', 'alien-birthright', 'alien-social'].includes(
+        signature,
+      )
+    ) {
+      const other = battle.units.find(
+        (unit) => unit.team === 'squad' && unit.id !== hero.id,
+      )!
       captain.alienCrewCounter = { x: other.x, y: other.y }
     }
     assert.ok(alienCrewWarningAt(battle, hero))
@@ -1168,8 +1184,11 @@ for (const signature of ALIEN_SIGNATURES) {
     })
     const loaded = loadSave(serializeSave(save))
     assert.ok(loaded.ok, signature)
-    assert.deepEqual(loaded.save.state.units.find((unit) => unit.id === captain.id)?.alienCrewTarget,
-      captain.alienCrewTarget)
+    assert.deepEqual(
+      loaded.save.state.units.find((unit) => unit.id === captain.id)
+        ?.alienCrewTarget,
+      captain.alienCrewTarget,
+    )
   }
   captain.hp = 0
   assert.deepEqual(applyCrewDefections(battle), [
@@ -1178,16 +1197,29 @@ for (const signature of ALIEN_SIGNATURES) {
   ])
   assert.equal(member.crewDefected, true)
 }
-function alienFixture(signature: Exclude<(typeof ALIEN_SIGNATURES)[number], 'alien-discipline'>) {
-  const battle = trainingState(31, clonePreset('lair-' + signature), { lead: 'accident-fire' })
+function alienFixture(
+  signature: Exclude<(typeof ALIEN_SIGNATURES)[number], 'alien-discipline'>,
+) {
+  const battle = trainingState(31, clonePreset('lair-' + signature), {
+    lead: 'accident-fire',
+  })
   battle.map = { width: 9, height: 9, tiles: {} }
-  const captain = battle.units.find((unit) => alienCrewKind(unit) === signature)!
+  const captain = battle.units.find(
+    (unit) => alienCrewKind(unit) === signature,
+  )!
   const [hero, partner] = battle.units.filter((unit) => unit.team === 'squad')
   const boss = battle.units.find((unit) => unit.lairMastermind)!
   battle.units = [hero!, partner!, captain, boss]
   battle.selected = hero!.id
   Object.assign(hero!, { x: 4, y: 4, hp: 3, ap: 2, moved: false, statuses: [] })
-  Object.assign(partner!, { x: 5, y: 4, hp: 3, ap: 2, moved: false, statuses: [] })
+  Object.assign(partner!, {
+    x: 5,
+    y: 4,
+    hp: 3,
+    ap: 2,
+    moved: false,
+    statuses: [],
+  })
   Object.assign(captain, { x: 4, y: 2, ap: 2, alienCrewTarget: { x: 4, y: 4 } })
   Object.assign(boss, { x: 7, y: 7 })
   return { battle, captain, hero: hero!, partner: partner! }

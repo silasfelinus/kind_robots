@@ -48,32 +48,70 @@ export const ALIEN_CREW_TELLS = {
 export type AlienCrewKind = keyof typeof ALIEN_CREW_TELLS
 export function alienCrewKind(unit: Unit): AlienCrewKind | null {
   if (
-    unit.team !== 'rival' || unit.maxHp !== 1 || !unit.henchmanName ||
-    unit.lieutenantName || unit.henchmanType
-  ) return null
+    unit.team !== 'rival' ||
+    unit.maxHp !== 1 ||
+    !unit.henchmanName ||
+    unit.lieutenantName ||
+    unit.henchmanType
+  )
+    return null
   return Object.prototype.hasOwnProperty.call(ALIEN_CREW_TELLS, unit.identity)
-    ? (unit.identity as AlienCrewKind) : null
+    ? (unit.identity as AlienCrewKind)
+    : null
 }
-export function alienCrewCells(state: TrainingState, kind: AlienCrewKind, center: Cell) {
+export function alienCrewCells(
+  state: TrainingState,
+  kind: AlienCrewKind,
+  center: Cell,
+) {
   if (!inside(state.map, center) || tileAt(state.map, center).wall) return []
   return (kind === 'alien-fire' ? [-2, -1, 0, 1, 2] : [0])
     .map((dx) => ({ x: center.x + dx, y: center.y }))
-    .filter((cell) => inside(state.map, cell) && !tileAt(state.map, cell).wall &&
-      (gridDistance(center, cell) === 0 || lineOfSight(state.map, center, cell)))
+    .filter(
+      (cell) =>
+        inside(state.map, cell) &&
+        !tileAt(state.map, cell).wall &&
+        (gridDistance(center, cell) === 0 ||
+          lineOfSight(state.map, center, cell)),
+    )
 }
-export function alienActiveAt(state: TrainingState, kind: AlienCrewKind, point: Cell) {
-  return state.units.find((unit) => unit.hp > 0 && alienCrewKind(unit) === kind &&
-    unit.alienCrewActive && gridDistance(unit.alienCrewActive, point) === 0)
+export function alienActiveAt(
+  state: TrainingState,
+  kind: AlienCrewKind,
+  point: Cell,
+) {
+  return state.units.find(
+    (unit) =>
+      unit.hp > 0 &&
+      alienCrewKind(unit) === kind &&
+      unit.alienCrewActive &&
+      gridDistance(unit.alienCrewActive, point) === 0,
+  )
 }
-export function alienMovementSurcharge(state: TrainingState, unit: Unit, destination: Cell) {
+export function alienMovementSurcharge(
+  state: TrainingState,
+  unit: Unit,
+  destination: Cell,
+) {
   if (unit.team !== 'squad') return 0
   let cost = alienActiveAt(state, 'alien-air', destination) ? 1 : 0
   for (const source of state.units) {
-    if (source.hp <= 0 || alienCrewKind(source) !== 'alien-social' ||
-      !source.alienCrewLink?.includes(unit.id)) continue
-    const partner = state.units.find((other) => other.hp > 0 && other.id !== unit.id &&
-      source.alienCrewLink?.includes(other.id))
-    if (partner && gridDistance(destination, partner) > gridDistance(unit, partner)) {
+    if (
+      source.hp <= 0 ||
+      alienCrewKind(source) !== 'alien-social' ||
+      !source.alienCrewLink?.includes(unit.id)
+    )
+      continue
+    const partner = state.units.find(
+      (other) =>
+        other.hp > 0 &&
+        other.id !== unit.id &&
+        source.alienCrewLink?.includes(other.id),
+    )
+    if (
+      partner &&
+      gridDistance(destination, partner) > gridDistance(unit, partner)
+    ) {
       cost++
       break
     }
@@ -86,17 +124,31 @@ export function alienCrewWarningAt(state: TrainingState, point: Cell) {
     if (!kind || unit.hp <= 0) continue
     if (unit.alienCrewActive && gridDistance(unit.alienCrewActive, point) === 0)
       return kind === 'alien-air' ? 'ANNEXED' : 'CASED'
-    if (unit.alienCrewLink && state.units.some((hero) => hero.hp > 0 &&
-      unit.alienCrewLink?.includes(hero.id) && gridDistance(hero, point) === 0))
+    if (
+      unit.alienCrewLink &&
+      state.units.some(
+        (hero) =>
+          hero.hp > 0 &&
+          unit.alienCrewLink?.includes(hero.id) &&
+          gridDistance(hero, point) === 0,
+      )
+    )
       return 'TETHER'
-    if (unit.alienCrewCounter && gridDistance(unit.alienCrewCounter, point) === 0) {
+    if (
+      unit.alienCrewCounter &&
+      gridDistance(unit.alienCrewCounter, point) === 0
+    ) {
       if (kind === 'alien-air') return 'FLAG'
       if (kind === 'alien-earth') return 'CLAMP'
       if (kind === 'alien-social') return 'LINK'
       if (kind === 'alien-birthright') return 'MIRROR'
     }
-    if (unit.alienCrewTarget && alienCrewCells(state, kind, unit.alienCrewTarget)
-      .some((cell) => gridDistance(cell, point) === 0))
+    if (
+      unit.alienCrewTarget &&
+      alienCrewCells(state, kind, unit.alienCrewTarget).some(
+        (cell) => gridDistance(cell, point) === 0,
+      )
+    )
       return ALIEN_CREW_TELLS[kind].warning
   }
   return null
@@ -104,11 +156,17 @@ export function alienCrewWarningAt(state: TrainingState, point: Cell) {
 export function alienCrewWarningDescription(warning: string): string {
   const active: Record<string, string> = {
     ANNEXED: 'Entering this annexed tile costs one extra movement AP.',
-    CASED: 'The glass case prevents a basic move from this tile. Rout its goblin to release it.',
-    TETHER: 'Moving farther from the linked partner costs one extra movement AP.',
+    CASED:
+      'The glass case prevents a basic move from this tile. Rout its goblin to release it.',
+    TETHER:
+      'Moving farther from the linked partner costs one extra movement AP.',
     FLAG: 'Stand on this flag before the claim resolves to counter-sign.',
     CLAMP: 'Stand on this corner clamp before the glass case seals.',
   }
-  return active[warning] ?? Object.values(ALIEN_CREW_TELLS).find((tell) =>
-    tell.warning === warning)?.tell ?? ''
+  return (
+    active[warning] ??
+    Object.values(ALIEN_CREW_TELLS).find((tell) => tell.warning === warning)
+      ?.tell ??
+    ''
+  )
 }

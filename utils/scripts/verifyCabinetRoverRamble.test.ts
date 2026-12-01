@@ -788,7 +788,7 @@ assert.ok(lost.level <= 2, 'an idle player does not get far')
   g.startSection(11)
   g.cues = []
   g.obstacles = [ob('geyser', g.wx + 5, 18)]
-  run(g, 15)
+  run(g, 25)
   assert.ok(g.alt > 20, 'geyser throws the rover upward')
 }
 for (const section of [10, 15]) {

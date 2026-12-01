@@ -1,0 +1,27 @@
+---
+contentType: tab
+channelKey: admin
+tabKey: slime-city-radio
+label: Slime City Radio
+title: Slime City Radio
+subtitle: Songs, commercials, news and skits for six stations
+summary: 'Edit and render the Slime City radio sets.'
+description: Admin studio for Slime City Radio. Each song and each scene is its own entry, with a pitch, lyrics or script, genre and generated audio.
+icon: kind-icon:music
+image: /images/slime-city/slime-city-01-radioactive-gutter-desktop.webp
+route: /admin/slime-city-radio
+sort: 149
+requiredRole: ADMIN
+tutorial:
+  image: /images/slime-city/slime-city-01-radioactive-gutter-desktop.webp
+  title: Slime City Radio
+  body: >-
+    Pick a station, then a song or a scene. Songs have a pitch, a genre,
+    ACE-Step style tags and a line-by-line lyric editor; Render song queues
+    a private ACE-Step ArtJob and the status updates on its own. Scenes have
+    a pitch and a script cast from the voice cards; Voice segment speaks every
+    line with that character's voice and stitches in the sound effects. Save
+    before rendering. Station mode plays every ready entry in order.
+---
+
+Six Slime City stations of crafted songs and scenes.

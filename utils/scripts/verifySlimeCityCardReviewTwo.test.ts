@@ -1,5 +1,5 @@
 // Silas's card-review notes #1388-#1417 (2026-12-01 PT, admin card review
-// portal; slime-city/t-090): the numeric notes, checked through the real
+// portal; slime-city/t-088): the numeric notes, checked through the real
 // Clash engine. #1358-#1387 are covered by kind_robots#6313 (t-087).
 import assert from 'node:assert/strict'
 import { cardById } from '../slimeCity/prototypes'
@@ -42,29 +42,29 @@ const beforeStats: Record<string, number[][]> = {
   ],
 }
 // "Stat boosts across all levels" / "Slight increases at each level" /
-// "Stats should be higher": attack or life up, nothing down, every level.
+// "Stats should be higher": nothing goes down, and levels two and three get
+// stronger (level ones are held for the CPU balance guards; see
+// clashCardNotes.ts).
 for (const [id, old] of Object.entries(beforeStats)) {
   const now = stats(id)
   for (const i of [0, 1, 2]) {
     assert.ok(now[i]![0]! >= old[i]![0]! && now[i]![1]! >= old[i]![1]!, id)
-    if (id !== 's1-scrap-welder' || i > 0)
+    if (i > 0)
       assert.ok(
         now[i]![0]! + now[i]![1]! > old[i]![0]! + old[i]![1]!,
         id + ' L' + (i + 1) + ' is stronger',
       )
   }
 }
-// "Should have more attack at each level" (L1 held: see clashCardNotes.ts).
+// "Should have more attack at each level" (level one held).
 assert.deepEqual(
   stats('s1-scrap-welder').map((r) => r[0]),
   [2, 4, 6],
 )
-// "Stats should be higher on level 3" / "on two and three".
+// "Stats should be higher on level 3" / "on two and three" (Relic Reaper's
+// raise lands at level three; see clashCardNotes.ts).
 assert.deepEqual(stats('s1-basement-ghost')[2], [8, 14])
-assert.deepEqual(stats('s1-executive-repo').slice(1), [
-  [5, 7],
-  [7, 13],
-])
+assert.deepEqual(stats('s1-executive-repo')[2], [7, 13])
 assert.deepEqual(stats('s1-mime-fuse')[2], [7, 14])
 
 // Spells: higher than the shared curve at every level.

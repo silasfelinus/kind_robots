@@ -25,19 +25,23 @@ export const CLASH_NOTE_FIGHTERS: Record<
   welder: { attack: [3, 4, 6], hp: [4, 7, 13], armor: [1, 2, 3] },
   // "Def needs higher damage at high level. 15/12."
   bulldozer: { attack: [3, 7, 15], hp: [4, 8, 12] },
-  // ---- #1388-#1417 (slime-city/t-090) ----
+  // ---- #1388-#1417 (slime-city/t-088) ----
+  // Level ones stay on the shared curve and Relic Reaper's raise lands at
+  // level three: stronger one-play openers pushed two-slot crew cards under
+  // the 3% CPU-selection floor (constructed sweep) and Riot vs Exchange
+  // to 30%. The sizes below were picked by those sweeps.
   // "Stat boosts across all levels."
-  's1-riot-choir': { attack: [4, 5, 7], hp: [2, 6, 11] },
+  's1-riot-choir': { attack: [3, 5, 7], hp: [2, 6, 11] },
   // "Should have more attack at each level"
   's1-scrap-welder': { attack: [2, 4, 6], hp: [7, 9, 15] },
   // "Slight increases to stats at each level"
-  's1-bolt-clamp': { attack: [3, 4, 6], hp: [5, 8, 14] },
+  's1-bolt-clamp': { attack: [2, 4, 6], hp: [5, 8, 14] },
   // "Stats should be higher on level 3"
   's1-basement-ghost': { attack: [3, 4, 8], hp: [2, 4, 14] },
   // "Stats should be higher."
-  's1-blue-ink-deadfall': { attack: [3, 4, 6], hp: [6, 9, 16] },
+  's1-blue-ink-deadfall': { attack: [2, 4, 6], hp: [6, 9, 16] },
   // "Stats should be higher on two and three."
-  's1-executive-repo': { attack: [3, 5, 7], hp: [3, 7, 13] },
+  's1-executive-repo': { attack: [3, 4, 7], hp: [3, 6, 13] },
   // "Stats should be higher level 3"
   's1-mime-fuse': { attack: [3, 4, 7], hp: [5, 7, 14] },
   // Pinned so its bigger burst is not charged against its life.
@@ -62,7 +66,7 @@ export const CLASH_NOTE_POWER: Record<string, Triple> = {
   ducttape: [5, 7, 10],
   // "Damage must be higher at each level."
   slap: [4, 6, 9],
-  // ---- #1388-#1417 (slime-city/t-090) ----
+  // ---- #1388-#1417 (slime-city/t-088) ----
   // "Bonuses should be higher at all levels"
   's1-nine-lives': [5, 6, 8],
   // "Damage should be higher at each level"

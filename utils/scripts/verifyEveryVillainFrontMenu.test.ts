@@ -82,6 +82,7 @@ import {
   isValidFoil,
   scriptedFoilFor,
   fireSelected,
+  hunkerSelected,
   previewShot,
   moveSelected,
   rescueSelected,
@@ -799,25 +800,35 @@ assert.ok(
 // The orchard requires standing on the root; the greenhouse uses a
 // clear remote sightline. Neither ritual can be repeated or skipped.
 // Separate from the coordinate fixtures: earn outcomes from actual spawns.
-const originRuns: Array<{
+type OriginPlan = 'direct' | 'cover' | 'fight'
+type OriginAttempt = {
   stage: string
   perspective: string
   outcome: string
   intervention: boolean
   evacuated: number
   actions: number
-}> = []
+  seed: number
+  plan: OriginPlan
+  turn: number
+  survivors: number
+}
 
-function playOrigin(
+const originRuns: OriginAttempt[] = []
+const originRetries: OriginAttempt[] = []
+
+function attemptOrigin(
   stageId: string,
   lead: string,
   target: { x: number; y: number },
   start: { x: number; y: number },
   flag: string,
   perspective: 'hero' | 'villain',
-) {
+  seed: number,
+  plan: OriginPlan,
+): OriginAttempt {
   const stage = clonePreset(stageId)
-  const live = trainingState(41, stage, { lead })
+  const live = trainingState(seed, stage, { lead })
   const script = stage.script!
   assert.ok(script)
   let actions = 0
@@ -875,11 +886,34 @@ function playOrigin(
               : unlocked && waiting.length
                 ? waiting
                 : rivals
-          const distance = (point: { x: number; y: number }) =>
-            Math.min(
+          const distance = (point: { x: number; y: number }) => {
+            if (plan !== 'direct' && unlocked && waiting.length) {
+              const rescueCells = waiting.flatMap((civilian) => [
+                civilian,
+                { x: civilian.x - 1, y: civilian.y },
+                { x: civilian.x + 1, y: civilian.y },
+                { x: civilian.x, y: civilian.y - 1 },
+                { x: civilian.x, y: civilian.y + 1 },
+              ])
+              return Math.min(
+                100,
+                ...rescueCells.map((cell) =>
+                  pathDistance(live.map, [], point, cell),
+                ),
+              )
+            }
+            return Math.min(
               100,
               ...goals.map((goal) => pathDistance(live.map, [], point, goal)),
             )
+          }
+          const danger = (point: { x: number; y: number }) =>
+            exposureAt(live, unit, point).reduce(
+              (total, threat) => total + threat.hit,
+              0,
+            )
+          const score = (point: { x: number; y: number }) =>
+            distance(point) * 20 + danger(point) / 5
           const shot = rivals
             .map((rival) => ({
               rival,
@@ -887,17 +921,38 @@ function playOrigin(
             }))
             .filter((entry) => entry.hit > 0)
             .sort((a, b) => b.hit - a.hit)[0]
+          const protectingIntervention = !unlocked && unit.identity === lead
+          const shotFirst =
+            plan !== 'direct' &&
+            !protectingIntervention &&
+            shot &&
+            shot.hit >= (plan === 'fight' ? 35 : 65)
           const move = reachableCells(live.map, live.units, unit)
-            .filter((cell) => distance(cell) < distance(unit))
+            .filter((cell) =>
+              plan === 'direct'
+                ? distance(cell) < distance(unit)
+                : score(cell) < score(unit) &&
+                  (!protectingIntervention ||
+                    distance(cell) <= distance(unit)),
+            )
             .sort(
               (a, b) =>
-                distance(a) - distance(b) ||
+                (plan === 'direct'
+                  ? distance(a) - distance(b)
+                  : score(a) - score(b)) ||
                 a.cost - b.cost ||
                 a.y - b.y ||
                 a.x - b.x,
             )[0]
-          if (move && moveSelected(live, move)) actions++
-          else if (shot && fireSelected(live, shot.rival)) actions++
+          if (shotFirst && fireSelected(live, shot.rival)) actions++
+          else if (move && moveSelected(live, move)) actions++
+          else if (
+            shot &&
+            (plan === 'direct' || !protectingIntervention) &&
+            fireSelected(live, shot.rival)
+          )
+            actions++
+          else if (plan !== 'direct' && hunkerSelected(live)) actions++
           else break
         }
         drain()
@@ -922,14 +977,67 @@ function playOrigin(
     })
     assert.ok(loadSave(JSON.stringify(earnedSave)).ok, stageId)
   }
-  originRuns.push({
+  return {
     stage: stageId,
     perspective,
     outcome: live.phase,
     intervention: !!live.flags?.includes(flag),
     evacuated,
     actions,
-  })
+    seed,
+    plan,
+    turn: live.turn,
+    survivors: live.units.filter((u) => u.team === 'squad' && u.hp > 0)
+      .length,
+  }
+}
+
+function playOrigin(
+  stageId: string,
+  lead: string,
+  target: { x: number; y: number },
+  start: { x: number; y: number },
+  flag: string,
+  perspective: 'hero' | 'villain',
+) {
+  const direct = attemptOrigin(
+    stageId,
+    lead,
+    target,
+    start,
+    flag,
+    perspective,
+    41,
+    'direct',
+  )
+  if (direct.outcome === 'victory') {
+    originRuns.push(direct)
+    return
+  }
+  originRetries.push(direct)
+  // An unsuccessful greedy run is not proof that a level is unwinnable.
+  // Try distinct, reproducible tactics using only legal player actions.
+  // Keep the original result and every failed alternative in the report.
+  for (const seed of [41, 73, 127, 241]) {
+    for (const plan of ['cover', 'fight'] as const) {
+      const attempt = attemptOrigin(
+        stageId,
+        lead,
+        target,
+        start,
+        flag,
+        perspective,
+        seed,
+        plan,
+      )
+      originRetries.push(attempt)
+      if (attempt.outcome === 'victory') {
+        originRuns.push(attempt)
+        return
+      }
+    }
+  }
+  originRuns.push(direct)
 }
 
 for (const [stageId, lead, target, start, flag] of [
@@ -1396,7 +1504,21 @@ assert.equal(
   48,
 )
 assert.ok(originRuns.every((run) => run.actions > 0))
+const unresolvedOrigins = new Set([
+  'ferris-wheel',
+  'bell-and-the-door',
+  'probability-of-panic',
+  'equation-that-escaped',
+])
+assert.ok(
+  originRuns.every(
+    (run) =>
+      unresolvedOrigins.has(run.stage) || run.outcome === 'victory',
+  ),
+  'previously earned origin victories must not regress',
+)
 console.log('Origin earned coverage: ' + JSON.stringify(originRuns))
+console.log('Origin alternative attempts: ' + JSON.stringify(originRetries))
 
 // Identity-locked rescue scenarios cannot strand someone without the needed
 // power, even if a saved menu or scripted call bypasses the visual filter.

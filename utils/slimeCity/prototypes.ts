@@ -14,30 +14,14 @@ import { MYTHIC_CARDS } from './mythicCards'
 
 export type Color = 'red' | 'blue' | 'purple' | 'green' | 'gold'
 export type TeamId =
-  | 'catgirls'
-  | 'bloodfairies'
-  | 'ironjaw'
-  | 'riot'
-  | 'undertow'
-  | 'exchange'
+  'catgirls' | 'bloodfairies' | 'ironjaw' | 'riot' | 'undertow' | 'exchange'
 export type ModeId = 'blackout' | 'gridiron' | 'bloodrush' | 'turf'
 export type CardKind = 'creature' | 'spell' | 'trap' | 'equipment'
 export type Side = 'player' | 'enemy'
 export type AttackStyle =
-  | 'claw'
-  | 'arrow'
-  | 'spell'
-  | 'sword'
-  | 'hammer'
-  | 'blast'
+  'claw' | 'arrow' | 'spell' | 'sword' | 'hammer' | 'blast'
 export type WinPath =
-  | 'flag'
-  | 'score'
-  | 'rout'
-  | 'time'
-  | 'monster'
-  | 'base'
-  | 'territory'
+  'flag' | 'score' | 'rout' | 'time' | 'monster' | 'base' | 'territory'
 /**
  * Arena orders (Silas, 2026-11-02): creatures fight on their own, so the
  * player's only board decision is whether each one pushes for the enemy base

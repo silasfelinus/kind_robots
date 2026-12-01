@@ -44,6 +44,9 @@ export interface ClashGearRule {
   rig?: ClashRig
   /** When the wearer falls, it jumps to the ally beside it with most life. */
   relay?: true
+  /** The wearer's SWARM counts every ally on its side, +1 each, instead of
+   * a flat +1 beside an ally (Roadie Megaphone, Silas #1425). */
+  swarmEach?: true
   /** CLASH-only keywords it hands its wearer beside the printed grants. */
   grants?: Keyword[]
   /** Abilities the wearer carries by level (hand-built twist gear only). */
@@ -53,7 +56,8 @@ export interface ClashGearRule {
 export const CLASH_GEAR_RULES: Record<string, ClashGearRule> = {
   's3-catgirls-hollow-scalpel': { relay: true },
   's2-catgirls-lab-escape-atlas': { grants: ['prowl'] },
-  's2-bloodfairies-roadie-megaphone': { relay: true },
+  // "Swarm should be for each ally." (Silas, card review #1425)
+  's2-bloodfairies-roadie-megaphone': { relay: true, swarmEach: true },
   's3-bloodfairies-van-radio': { rig: { attack: [0, 0, 1], hp: [4, 5, 6] } },
   plating: { relay: true },
   wreckingfist: {

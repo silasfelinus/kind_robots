@@ -89,7 +89,8 @@ export const CATGIRL_EVOLUTIONS: Record<string, CardEvolution> = {
   // and the kitten dies to almost anything.
   's2-catgirls-parapet-ghost-kitten': {
     levelOneText: 'A tiny rooftop terror; let it hold the parapet.',
-    stats: { 3: { attack: -3, hp: -15 } },
+    // "Should have higher toughness" (Silas, card review #1418).
+    stats: { 1: { hp: 2 }, 2: { hp: 2 }, 3: { attack: -3, hp: -9 } },
     2: stage('Gargoyle Stillness', [
       on('turnStart', guard(2, 'self')),
       on('death', stun('across')),
@@ -233,12 +234,15 @@ export const CATGIRL_EVOLUTIONS: Record<string, CardEvolution> = {
   // Trajectory: ROLE SHIFT (a heal that becomes a strike). Counterplay:
   // leave the alley across empty and the husk hits nothing.
   's2-catgirls-emergency-molt': {
-    levelOneText: 'One large heal; later the skin fights back.',
+    levelOneText:
+      'One large heal and a fresh card; later the skin fights back.',
+    // "Add a draw + 1 effect" (Silas, card review #1419).
+    1: stage('Fresh Skin', [on('enter', draw(1))]),
     2: stage('Tougher Hide', [
-      on('enter', armor(1, 'target'), cleanse('target')),
+      on('enter', armor(1, 'target'), cleanse('target'), draw(1)),
     ]),
     3: stage('Husk Burst', [
-      on('enter', armor(1, 'target'), damage(3, 'across')),
+      on('enter', armor(1, 'target'), damage(3, 'across'), draw(1)),
     ]),
   },
   // Arc: one stolen stealth trick -> the trick spreads down the line -> the

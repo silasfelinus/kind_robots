@@ -399,8 +399,10 @@ for (const [left, right] of [
     activateClash(endClashTurn(exposed, 'enemy'), 'player', 61).units.find(
       (u) => u.uid === 61,
     )?.lane,
-    3,
-    'a lane with an opposing blocker is not a safe escape',
+    1,
+    // Review note (Silas, 2026-12-01 PT): the phantom's sidestep no longer
+    // needs an empty alley across.
+    'the phantom may slip in front of an opposing blocker',
   )
 }
 
@@ -536,7 +538,9 @@ for (const [left, right] of [
   const blocked = structuredClone(s)
   blocked.units.push(fighter('enemy', 2, 72))
   const escaped = activateClash(blocked, 'player', 70)
-  assert.equal(escaped.boss.enemy, blocked.boss.enemy)
+  // Review note (Silas, 2026-12-01 PT): the boss tap no longer needs an
+  // empty alley across.
+  assert.equal(escaped.boss.enemy, blocked.boss.enemy - 2)
   assert.equal(escaped.units.find((u) => u.uid === 70)?.lane, 1)
   const surrounded = structuredClone(blocked)
   surrounded.units.push(fighter('player', 1, 73))

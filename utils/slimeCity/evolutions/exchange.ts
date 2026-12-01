@@ -32,13 +32,16 @@ export const EXCHANGE_EVOLUTIONS: Record<string, CardEvolution> = {
   // so trade a cheap fighter into it before the interest compounds.
   'audit-fiend': {
     levelOneText: 'An armored duelist that grows fat on every kill.',
+    // Review note (Silas, 2026-12-01 PT): "Slightly higher powers on last two
+    // versions. Include the tap power to boss at level one."
+    1: stage('Ledger Clerk', [on('tap', boss(1))]),
     2: stage('The Flesh Ledger Opens', [
       on('hit', sharpen(1, 'self')),
-      on('tap', boss(1)),
+      on('tap', boss(2)),
     ]),
     3: stage('The Choir of Unpaid Bones', [
-      on('enter', damage(1, 'allFoes')),
-      on('tap', boss(2)),
+      on('enter', damage(2, 'allFoes')),
+      on('tap', boss(3)),
     ]),
   },
   // Arc: a delayed payment -> the payment holiday banks a little interest

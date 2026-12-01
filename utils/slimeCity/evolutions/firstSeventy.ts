@@ -229,6 +229,8 @@ export const FIRST_SEVENTY_FIGHTER_EVOLUTIONS: Record<string, CardEvolution> = {
   // An eel courier who shocks a straggler and slips away with the mail.
   eel: {
     levelOneText: 'An eel courier who shocks stragglers on the route.',
+    // Review note (Silas, 2026-12-01 PT): "Higher level 2 and 3 stats."
+    stats: { 2: { attack: 1, hp: 1 }, 3: { attack: 1, hp: 2 } },
     2: stage('Undercurrent', [on('tap', damage(2, 'weakestFoe'))]),
     3: stage('Riptide Courier', [on('tap', damage(3, 'weakestFoe'), draw(1))]),
   },

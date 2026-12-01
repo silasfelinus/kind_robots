@@ -190,6 +190,12 @@ export const CLASH_GLOSSARY: ClashGlossaryEntry[] = [
     aliases: ['toughness', 'life', 'hp'],
   },
   {
+    term: 'Trash',
+    definition:
+      'Remove cards from the top of a deck for the rest of the match. They are not drawn, played or shuffled back.',
+    aliases: ['trash', 'trashes'],
+  },
+  {
     term: 'Trap',
     icon: '◇',
     definition:

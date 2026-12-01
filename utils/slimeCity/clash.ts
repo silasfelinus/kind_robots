@@ -16,6 +16,15 @@ import {
   POUNCE_SPLASH,
   SLAP_SPLASH,
   SPRITE_SWARM,
+  BLACKOUT_DAMAGE,
+  BLACKOUT_SPLASH,
+  CANNONBALL_SELF,
+  CONFETTI_SPLASH,
+  CORSET_BURST,
+  FIRESTORM_SPLASH,
+  HIDE_HEAL,
+  clashNoteBossRestore,
+  clashNoteVolatile,
 } from './clashCardNotes'
 import {
   clashEvolutionStage,
@@ -442,19 +451,24 @@ type CrewLifeTuning = {
   opening: Partial<Record<TeamId, [number, number]>>
   cardLife?: Partial<Record<string, [number, number, number]>>
 }
-const CLASH_V2_CREW_ADJUSTMENT: CrewLifeTuning = {
+export const CLASH_V2_CREW_ADJUSTMENT: CrewLifeTuning = {
   base: {
     // Silas's card review (2026-12-01 PT) raised 21 cards' numbers; these
     // offsets on the crews' other fighters hold every crew at 48.5-52.5%
     // on the acceptance seeds (from Bloodfairies 59.8%, Undertow 43.0%).
     catgirls: [-0.5, 0, 0],
     ironjaw: [-1, -1, -0.5],
-    bloodfairies: [-1, -0.5, -0.5],
-    undertow: [0, -0.5, 0],
-    riot: [0, 0.5, 0.5],
-    exchange: [-0.5, -0.5, -0.5],
+    // Notes #1358-#1387 (slime-city/t-087) raised Anarkiss spells, gear and
+    // bursts and the Exchange's boss healing; re-tuned by CPU sweep over
+    // three 40-seed sets (3,600 games): every crew 45.3-55.3% (acceptance
+    // 46.5-52.3%, worst head-to-head 31.3%) and 46.3-51.9% with mythic decks.
+    bloodfairies: [-0.5, 0, -0.5],
+    undertow: [0, -1, -0.5],
+    riot: [-0.5, 0, 0],
+    exchange: [0, -0.5, -0.5],
   },
   opening: {
+    exchange: [0, 0.5],
     ironjaw: [0, 0.5],
     riot: [0, 0.5],
   },
@@ -493,6 +507,8 @@ export const CLASH_TRAIT_TEXT: Record<Keyword, string> = {
  * 50.4%); scaled for free, Riot 53.4% and the Catgirls slid to 44.3%.
  */
 export function clashVolatileBurst(card: Card, level = 1): number {
+  const authored = clashNoteVolatile(card.id, level)
+  if (authored !== undefined) return authored
   const printed = clamp(card.burst ?? 1, 1, 2)
   if (card.team !== 'riot') return printed
   return Math.min(3, printed + clamp(Math.round(level), 1, 3) - 1)
@@ -568,7 +584,8 @@ export function clashBalance(
   const keywords = card.keywords ?? []
   const traits =
     keywords.reduce((sum, k) => sum + CLASH_TRAIT_COST[k], 0) +
-    (keywords.includes('volatile')
+    (keywords.includes('volatile') &&
+    clashNoteVolatile(card.id, lv) === undefined
       ? (clashVolatileBurst(card, lv) - 1) * CLASH_BURST_COST
       : 0)
   const hp = clamp(
@@ -681,14 +698,21 @@ export function clashArmorGain(
 ): number {
   return Math.min(
     3,
-    (level >= 3 ? 2 : 1) + (id === 'drysuit' ? 1 : 0) + (version === 2 ? 1 : 0),
+    (level >= 3 ? 2 : 1) +
+      (id === 'drysuit' ? 1 : 0) +
+      (version === 2 ? 1 : 0) +
+      // Spare Pistons (t-087): "a slight boost to armor bonus on 2 and 3".
+      (version === 2 && id === 'spare-pistons' && level >= 2 ? 1 : 0),
   )
 }
 export function clashArmorHeal(
   level: number,
   version: ClashBalanceVersion,
+  id = '',
 ): number {
-  return (level - 1) * 2 + (version === 2 ? 2 : 0)
+  const hide =
+    version === 2 && id === 'contract' ? HIDE_HEAL[clamp(level, 1, 3) - 1]! : 0
+  return (level - 1) * 2 + (version === 2 ? 2 : 0) + hide
 }
 export function clashGrantPower(
   level: number,
@@ -713,8 +737,8 @@ export function clashCardBadge(
         '+' +
         clashArmorGain(card.id, b.level, version) +
         ' ARMOR' +
-        (clashArmorHeal(b.level, version)
-          ? ' +' + clashArmorHeal(b.level, version) + ' ♥'
+        (clashArmorHeal(b.level, version, card.id)
+          ? ' +' + clashArmorHeal(b.level, version, card.id) + ' ♥'
           : '')
       )
     case 'sharpen':
@@ -732,11 +756,20 @@ export function clashCardBadge(
       )
     case 'scan':
       return b.level > 1 ? 'DISARM +' + (b.level - 1) : 'DISARM'
-    case 'root':
-      return b.level > 1 ? 'STUN ' + (b.level - 1) : 'STUN'
+    case 'root': {
+      const hit =
+        card.id === 'laser'
+          ? LASER_DAMAGE[b.level - 1]!
+          : card.id === 'blackout' && version === 2
+            ? BLACKOUT_DAMAGE[b.level - 1]!
+            : b.level - 1
+      return hit > 0 ? 'STUN ' + hit : 'STUN'
+    }
     case 'chaos':
       return '1–' + b.power + ' DMG'
     case 'blast':
+      if (card.id === 'confetti' && version === 2)
+        return b.power + ' DMG +' + CONFETTI_SPLASH[b.level - 1]
       return b.power + ' DMG +1'
     case 'snare':
     case 'debt':
@@ -816,8 +849,8 @@ function clashBaseText(
         'Your fighter gains +' +
         clashArmorGain(card.id, b.level, version) +
         ' armor' +
-        (clashArmorHeal(b.level, version)
-          ? ' and heals ' + clashArmorHeal(b.level, version) + '.'
+        (clashArmorHeal(b.level, version, card.id)
+          ? ' and heals ' + clashArmorHeal(b.level, version, card.id) + '.'
           : '.')
       )
     case 'sharpen':
@@ -1552,7 +1585,12 @@ function springTrap(s: ClashState, trap: ClashTrap, victim: ClashUnit): number {
         ? neighbors
         : neighbors.slice(0, 1)) {
         if (random(s) < 0.5) {
-          damage(neighbor, trap.level === 3 ? 3 : 2)
+          // Trapdoor Surprise (t-087): "the percentage chance to take the
+          // same damage, no reduction".
+          damage(
+            neighbor,
+            clashBalance(card, trap.level, s.balanceVersion ?? 1).power,
+          )
           hit++
         }
       }
@@ -2014,7 +2052,10 @@ function evoAct(s: ClashState, ctx: EvoContext, a: EvoAction): void {
         (lane) =>
           inside(lane) &&
           !unitAt(s, mover.side, lane) &&
-          (a.where === 'safe' ? !unitAt(s, foe, lane) : !!unitAt(s, foe, lane)),
+          (a.where === 'free' ||
+            (a.where === 'safe'
+              ? !unitAt(s, foe, lane)
+              : !!unitAt(s, foe, lane))),
       )
       const destination = candidates[0]
       if (destination === undefined) return
@@ -2405,11 +2446,8 @@ function casualties(s: ClashState): void {
     for (const collector of s.units.filter(
       (v) => v.side !== u.side && v.cardId === 'collector' && v.level >= 2,
     )) {
-      collector.attack = clamp(
-        collector.attack + 1,
-        0,
-        Math.max(10, collector.attack),
-      )
+      // Tithe-Bell Ringer (t-087): "No max 10."
+      collector.attack += 1
       if (collector.level === 3)
         collector.hp = Math.min(collector.maxHp, collector.hp + 1)
     }
@@ -2531,8 +2569,13 @@ function casualties(s: ClashState): void {
           v.hp > 0 &&
           evoStatics(v).some((r) => r.doubleBurst),
       )
+      // Sparkler Corset (t-087): its wearer bursts for at least 2/4/6.
+      const vest = u.gearLevels?.fusevest ?? 0
       const burst =
-        clashVolatileBurst(cardById(u.cardId), u.level) * (ringmaster ? 2 : 1)
+        Math.max(
+          clashVolatileBurst(cardById(u.cardId), u.level),
+          vest ? CORSET_BURST[clamp(vest, 1, 3) - 1]! : 0,
+        ) * (ringmaster ? 2 : 1)
       if (foe) damage(foe, burst)
       else s.boss[opponent(u.side)] -= burst
     }
@@ -2990,10 +3033,10 @@ export function playClash(
       switch (card.effect) {
         case 'heal':
           target.hp = Math.min(target.maxHp, target.hp + power)
-          if (id === 'hushmoney' && level >= 2) {
+          if (id === 'hushmoney') {
             s.boss[side] = Math.min(
               clashBossCap(s, side),
-              s.boss[side] + (level === 3 ? 2 : 1),
+              s.boss[side] + clashNoteBossRestore(id, level),
             )
             if (level === 3) target.guard = clamp((target.guard ?? 0) + 2, 0, 3)
           }
@@ -3047,7 +3090,7 @@ export function playClash(
             (target.gearLevels ??= {}).contract = level
           target.hp = Math.min(
             target.maxHp,
-            target.hp + clashArmorHeal(level, s.balanceVersion ?? 1),
+            target.hp + clashArmorHeal(level, s.balanceVersion ?? 1, id),
           )
           if (id === 'drysuit' && level >= 2) {
             target.snareWard = true
@@ -3115,7 +3158,7 @@ export function playClash(
               )
               casualties(s)
             } else {
-              damage(target, level === 3 ? 2 : 1)
+              damage(target, CANNONBALL_SELF[level - 1]!)
             }
           }
           if (id === 'overclock' && level >= 2) {
@@ -3169,8 +3212,7 @@ export function playClash(
             1,
             10,
           )
-          if (id === 'fusevest' && level >= 2)
-            (target.gearLevels ??= {})[id] = level
+          if (id === 'fusevest') (target.gearLevels ??= {})[id] = level
           if (id === 'visor' && level >= 2) {
             target.attack = clamp(
               target.attack + 1,
@@ -3207,6 +3249,8 @@ export function playClash(
         case 'root':
           stun(target)
           if (id === 'laser') damage(target, LASER_DAMAGE[level - 1]!)
+          else if (id === 'blackout')
+            damage(target, BLACKOUT_DAMAGE[level - 1]!)
           else if (level > 1) damage(target, level - 1)
           if ((id === 'laser' || id === 'blackout') && level >= 2) {
             const nearby = s.units.filter(
@@ -3214,7 +3258,8 @@ export function playClash(
             )
             for (const rival of level === 3 ? nearby : nearby.slice(0, 1)) {
               stun(rival)
-              if (id === 'blackout' && level === 3) damage(rival, 1)
+              if (id === 'blackout' && level === 3)
+                damage(rival, BLACKOUT_SPLASH)
             }
           }
           break
@@ -3239,7 +3284,7 @@ export function playClash(
             for (const rival of s.units.filter(
               (u) => u.side === foe && Math.abs(u.lane - lane) === 1,
             ))
-              damage(rival, 2)
+              damage(rival, FIRESTORM_SPLASH)
             for (const friend of s.units.filter(
               (u) => u.side === side && Math.abs(u.lane - lane) === 1,
             ))
@@ -3289,10 +3334,10 @@ export function playClash(
             ))
               damage(rival, FEEDBACK_SPLASH[level - 1]!)
           }
-          if (id === 'collection' && level >= 2 && dealt > 0) {
+          if (id === 'collection' && dealt > 0) {
             s.boss[side] = Math.min(
               clashBossCap(s, side),
-              s.boss[side] + (level === 3 ? 2 : 1),
+              s.boss[side] + clashNoteBossRestore(id, level),
             )
             if (level === 3) {
               for (const friend of s.units.filter(
@@ -3324,7 +3369,10 @@ export function playClash(
             for (const nearby of s.units.filter(
               (u) => u.side === foe && Math.abs(u.lane - lane) === 1,
             ))
-              damage(nearby, id === 'confetti' && level >= 2 ? 2 : 1)
+              damage(
+                nearby,
+                id === 'confetti' ? CONFETTI_SPLASH[level - 1]! : 1,
+              )
             // splash:'all' blasts ("including your own") also catch the
             // caster's fighters beside the target. Confetti authors its own
             // friendly-fire pattern below, so it is skipped here.
@@ -3338,7 +3386,7 @@ export function playClash(
                 for (const rival of s.units.filter(
                   (u) => u.side === foe && Math.abs(u.lane - lane) >= 2,
                 ))
-                  damage(rival, 2)
+                  damage(rival, CONFETTI_SPLASH[2])
               for (const friend of s.units.filter(
                 (u) =>
                   u.side === side &&
@@ -4285,9 +4333,10 @@ function cpuEvolutionPayoff(
           (destination) =>
             inside(destination) &&
             !unitAt(s, side, destination) &&
-            (a.where === 'safe'
-              ? !unitAt(s, foe, destination)
-              : !!unitAt(s, foe, destination)),
+            (a.where === 'free' ||
+              (a.where === 'safe'
+                ? !unitAt(s, foe, destination)
+                : !!unitAt(s, foe, destination))),
         )
           ? 1.5
           : 0
@@ -4595,7 +4644,8 @@ function cpuBlastSplashValue(
       .sort((a, b) => b - a)
     return (level === 3 ? hits : hits.slice(0, 1)).reduce((a, b) => a + b, 0)
   }
-  const rivalSplash = id === 'confetti' && level >= 2 ? 2 : 1
+  const rivalSplash =
+    id === 'confetti' ? CONFETTI_SPLASH[clamp(level, 1, 3) - 1]! : 1
   for (const u of s.units)
     if (u.side === foeSide && Math.abs(u.lane - lane) === 1)
       value += pop(u, rivalSplash)
@@ -4861,7 +4911,7 @@ export function chooseClashCpu(
                   Math.max(0, 3 - mine.armor),
                 ) *
                   2 +
-                Math.min(clashArmorHeal(b.level, 2), mine.maxHp - mine.hp)
+                Math.min(clashArmorHeal(b.level, 2, id), mine.maxHp - mine.hp)
               : Math.max(0, 3 - mine.armor) * 2
       } else
         score =

@@ -1488,7 +1488,7 @@ confettiStage.units = [
   follower('player', 4, 999, 8),
 ]
 const rainbowDamage = playClash(confettiStage, 'player', 'confetti', 2)
-assert.equal(rainbowDamage.units.find((u) => u.uid === 998)?.hp, 8)
+assert.equal(rainbowDamage.units.find((u) => u.uid === 998)?.hp, 7)
 assert.equal(rainbowDamage.units.find((u) => u.uid === 999)?.hp, 7)
 // splash:'all' blasts say "including your own": the caster's fighters beside
 // the target take the 1 splash too, while splash:'enemies' blasts spare them.
@@ -2078,7 +2078,7 @@ storm.units = [
   follower('player', 1, 2094, 12),
 ]
 const stormHit = playClash(storm, 'player', 'firestorm', 2)
-assert.equal(stormHit.units.find((u) => u.uid === 2091)?.hp, 10)
+assert.equal(stormHit.units.find((u) => u.uid === 2091)?.hp, 9)
 assert.equal(stormHit.units.find((u) => u.uid === 2094)?.hp, 11)
 assert.deepEqual(
   stormHit,
@@ -2116,7 +2116,7 @@ const signal = third('undertow', 'blackout')
 signal.units = [1, 2, 3].map((lane) => follower('enemy', lane, 2130 + lane, 12))
 const blackedOut = playClash(signal, 'player', 'blackout', 2)
 assert.equal(blackedOut.units.filter((u) => u.rooted).length, 3)
-assert.equal(blackedOut.units.find((u) => u.lane === 1)?.hp, 11)
+assert.equal(blackedOut.units.find((u) => u.lane === 1)?.hp, 10)
 const drain = createClash('catgirls', 'ironjaw', 964)
 drain.round = 2
 drain.hands.player = ['lynx']
@@ -2143,7 +2143,7 @@ debt.units = [
   follower('enemy', 2, 2162, 20),
 ]
 const collected = playClash(debt, 'player', 'collection', 2)
-assert.equal(collected.boss.player, 32)
+assert.equal(collected.boss.player, 33)
 assert.equal(collected.units.find((u) => u.uid === 2161)?.attack, 3)
 const fees = third('exchange', 'debttrap')
 const linkedFees = playClash(fees, 'player', 'debttrap', 2)
@@ -2165,7 +2165,7 @@ assert.equal(
 const hush = third('exchange', 'hushmoney')
 hush.units = [{ ...follower('player', 2, 2172, 12), hp: 4 }]
 const funded = playClash(hush, 'player', 'hushmoney', 2)
-assert.equal(funded.boss.player, 32)
+assert.equal(funded.boss.player, 33)
 assert.equal(funded.units[0]?.guard, 2)
 const driver = third('catgirls', 'merc-bus-driver')
 driver.units = [follower('player', 1, 2181), follower('player', 3, 2183)]

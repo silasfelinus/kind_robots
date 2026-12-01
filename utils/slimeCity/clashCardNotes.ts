@@ -1,5 +1,5 @@
 // Silas's card-by-card review notes (2026-12-01 PT, admin card review portal,
-// Todos #1337-#1357). Each entry is the owner's own number for a card at
+// Todos #1337-#1357, then #1358-#1387 in slime-city/t-087). Each entry is the owner's own number for a card at
 // levels 1-3 and replaces the shared Clash curve for that card. The rules
 // changes that go with them live at the card's handler in clash.ts and its
 // text in clashTwists.ts. No imports from clash.ts (no cycles).
@@ -45,11 +45,24 @@ export const CLASH_NOTE_POWER: Record<string, Triple> = {
   ducttape: [5, 7, 10],
   // "Damage must be higher at each level."
   slap: [4, 6, 9],
+  // #1358-#1387 (t-087).
+  // Glitter Cannon: "This damage needs to be much higher at each level."
+  confetti: [3, 5, 7],
+  // Unrehearsed Pyro Cue: "This damage is way too small on every level."
+  firestorm: [3, 5, 8],
+  // Summons of the Butchers: "Damage and life gain should be higher."
+  collection: [3, 4, 6],
+  // Knock-on, not a note: with Glitter Cannon at 3/5/7 the CPU stopped
+  // casting Wrong Side of the Curtain (3/4/6) at all.
+  's3-riot-wrong-side-of-blast': [4, 6, 8],
 }
 
 /** Permanent bonus by level (sharpen gear). "Bonus should be higher." */
 export const CLASH_NOTE_BONUS: Record<string, Triple> = {
   wreckingfist: [3, 4, 6],
+  // Cannonball Booster: "The boost at all levels should be higher, but the
+  // damage to self needs to be close to it" (CANNONBALL_SELF).
+  fuse: [3, 5, 7],
 }
 
 const tier = (level: number) =>
@@ -94,3 +107,41 @@ export const SPRITE_SWARM: Triple = [1, 2, 3]
 export const KABOOM_FEED: Triple = [1, 1, 2]
 /** Jackhammer Kaboom level three: damage to every rival fighter on arrival. */
 export const KABOOM_FINALE = 5
+
+// ---- #1358-#1387 (slime-city/t-087) ----
+/** Signal Blackout damage to the stunned target ("a little higher on each
+ * level"); level three also deals BLACKOUT_SPLASH to each stunned neighbor. */
+export const BLACKOUT_DAMAGE: Triple = [1, 2, 3]
+export const BLACKOUT_SPLASH = 2
+/** Glitter Cannon splash to neighboring rivals, by level (level three also
+ * hits distant rivals for the same). */
+export const CONFETTI_SPLASH: Triple = [2, 3, 3]
+/** Unrehearsed Pyro Cue level three: damage to each neighboring rival. */
+export const FIRESTORM_SPLASH = 3
+/** Boss life restored by level: Merciful Altar ("life restore to boss should
+ * be higher at each level") and Summons of the Butchers (on a hit). */
+export const BOSS_RESTORE: Record<string, Triple> = {
+  hushmoney: [1, 2, 3],
+  collection: [1, 2, 3],
+}
+export function clashNoteBossRestore(id: string, level: number): number {
+  return BOSS_RESTORE[id]?.[tier(level)] ?? 0
+}
+/** Drowned Saint's Hide extra heal over ordinary armor gear ("Health gain
+ * should be higher at each level"). */
+export const HIDE_HEAL: Triple = [1, 2, 3]
+/** Cannonball Booster self-damage at levels two and three. */
+export const CANNONBALL_SELF: Triple = [0, 3, 4]
+/** Sparkler Corset: its wearer's Volatile burst by level ("2/4/6"). */
+export const CORSET_BURST: Triple = [2, 4, 6]
+/** Authored Volatile bursts. Flaming High Diver: "3/6/9", paid from her
+ * life rather than her stat budget. */
+export const VOLATILE_BY_LEVEL: Record<string, Triple> = {
+  'spark-diver': [3, 6, 9],
+}
+export function clashNoteVolatile(
+  id: string,
+  level: number,
+): number | undefined {
+  return VOLATILE_BY_LEVEL[id]?.[tier(level)]
+}

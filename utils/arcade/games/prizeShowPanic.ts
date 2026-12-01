@@ -54,6 +54,7 @@
 // Sparkle sprays wherever it points. On the map the arrows pick a door and
 // A goes through it.
 
+import { playEventCue } from '../eventCue'
 import { levelCurve } from '../curve'
 import { drawText, measureText } from '../font'
 import {
@@ -2169,11 +2170,11 @@ class PrizeShowPanic implements ArcadeGameInstance {
       return
     }
     if (!open) {
-      this.sound.play('warn')
+      playEventCue(this.sound,'danger')
     } else if (entry === 'medals') {
       m.board = true
       m.ticks = 0
-      this.sound.play('pickup')
+      playEventCue(this.sound,'pickup')
     } else {
       this.startMode(entry, m.episode)
     }
@@ -2226,7 +2227,7 @@ class PrizeShowPanic implements ArcadeGameInstance {
       }
       if ((f.pressed.a || f.pressed.start) && !taken(p.cursor[seat]!, seat)) {
         p.locked[seat] = true
-        this.sound.play('pickup')
+        playEventCue(this.sound,'pickup')
       }
     })
     if (!p.locked.every(Boolean) && p.ticks < PICK_AUTO) return
@@ -2547,7 +2548,7 @@ class PrizeShowPanic implements ArcadeGameInstance {
       sub = 'A STAGEHAND RE-DRESSES THE SET'
     }
     this.banner = { text: 'PLOT TWIST!', sub, ticks: 100 }
-    this.sound.play('warn')
+    playEventCue(this.sound,'danger')
   }
 
   /** Who the crowd chases: Sparkle, or her cardboard cutout while it stands. */
@@ -2603,7 +2604,7 @@ class PrizeShowPanic implements ArcadeGameInstance {
     if (this.script.challenge === 'all-prizes') this.prizeMissed = true
     this.haulMissed = true
     this.burst(prize.x, prize.y - 20, 8, RAMPS.sky[3])
-    this.sound.play('warn')
+    playEventCue(this.sound,'danger')
   }
 
   /** Off the set without a cheer (a popper that burst, a hatched timer, a mic's passenger). */
@@ -2728,7 +2729,7 @@ class PrizeShowPanic implements ArcadeGameInstance {
       const option = map.options[map.cursor]!
       this.riskyRoute = this.isRichPick(map.options, map.cursor)
       this.map = null
-      this.sound.play('level')
+      playEventCue(this.sound,'victory')
       this.enterRoom(option.id, ((option.side + 2) % 4) as Side)
     }
   }
@@ -2758,7 +2759,7 @@ class PrizeShowPanic implements ArcadeGameInstance {
       paid: 0,
     }
     this.banner = null
-    this.sound.play('level')
+    playEventCue(this.sound,'victory')
   }
 
   private updateTally(input: InputFrame) {
@@ -2774,7 +2775,7 @@ class PrizeShowPanic implements ArcadeGameInstance {
       const row = tally.rows[tally.paid]!
       if (row.points) this.addScore(row.points, CX, 60 + tally.paid * 22)
       tally.paid++
-      this.sound.play('pickup')
+      playEventCue(this.sound,'pickup')
     }
     if (skip) tally.ticks = Math.max(tally.ticks, tally.rows.length * TALLY_ROW)
     const finished = tally.ticks >= tally.rows.length * TALLY_ROW + 90
@@ -2833,7 +2834,7 @@ class PrizeShowPanic implements ArcadeGameInstance {
 
   private buy(id: SwapId) {
     if (!this.canBuy(id)) {
-      this.sound.play('warn')
+      playEventCue(this.sound,'danger')
       return
     }
     const offer = SWAP_OFFERS.find((o) => o.id === id)!
@@ -2862,7 +2863,7 @@ class PrizeShowPanic implements ArcadeGameInstance {
     this.banner = null
     this.cutQueue = []
     this.speak('host', "WE'LL BE RIGHT BACK... AFTER YOU PLAY THIS!")
-    this.sound.play('level')
+    playEventCue(this.sound,'victory')
   }
 
   private updateCommercial(inputs: readonly InputFrame[]) {
@@ -2989,7 +2990,7 @@ class PrizeShowPanic implements ArcadeGameInstance {
     this.cutQueue = []
     this.speak('host', ENDING_LINES[kind])
     this.audienceCheer = 240
-    this.sound.play('level')
+    playEventCue(this.sound,'victory')
   }
 
   /** The party crashers, one of every kind, in the studio audience (the true ending). */
@@ -3917,14 +3918,14 @@ class PrizeShowPanic implements ArcadeGameInstance {
           )
       }
     }
-    if (wave.doors === 'all') this.sound.play('warn')
+    if (wave.doors === 'all') playEventCue(this.sound,'danger')
     if (wave.kind === 'mascot') {
       this.banner = {
         text: 'MASCOT!',
         sub: 'DODGE THE CHARGE, HIT ITS BACK',
         ticks: 100,
       }
-      this.sound.play('warn')
+      playEventCue(this.sound,'danger')
     }
   }
 
@@ -4285,7 +4286,7 @@ class PrizeShowPanic implements ArcadeGameInstance {
           )
         if (stepped) {
           m.fuse = CUSHION_FUSE
-          this.sound.play('warn')
+          playEventCue(this.sound,'danger')
         }
         continue
       }
@@ -4530,7 +4531,7 @@ class PrizeShowPanic implements ArcadeGameInstance {
       if (k === boom.every - BOOM_TELL) {
         boom.x = this.px
         boom.y = this.py
-        this.sound.play('warn')
+        playEventCue(this.sound,'danger')
       }
       if (k !== boom.every - 1) continue
       this.burst(boom.x, boom.y, 6, RAMPS.steel[3])
@@ -4691,7 +4692,7 @@ class PrizeShowPanic implements ArcadeGameInstance {
       ticks: 120,
     }
     this.audienceCheer = Math.max(this.audienceCheer, 90)
-    this.sound.play('level')
+    playEventCue(this.sound,'victory')
     for (let i = 0; i < 3; i++)
       this.dropPrize(clampX(b.x + (i - 1) * 24, 12), clampY(b.y + 20, 12))
     // Everything the Mothership beamed up rains back down.
@@ -4750,7 +4751,7 @@ class PrizeShowPanic implements ArcadeGameInstance {
         text: PRIZE_NAMES[p.kind],
         life: 45,
       })
-      this.sound.play('pickup')
+      playEventCue(this.sound,'pickup')
     }
     this.prizes = this.prizes.filter((p) => p.life > 0)
     this.cur = this.lead()
@@ -4909,7 +4910,7 @@ class PrizeShowPanic implements ArcadeGameInstance {
       this.audienceCheer = EPISODE_TICKS
       this.next = { to: 'episode' }
       this.transition = EPISODE_TICKS
-      this.sound.play('level')
+      playEventCue(this.sound,'victory')
     }
   }
 
@@ -4981,7 +4982,7 @@ class PrizeShowPanic implements ArcadeGameInstance {
       sub: timeBonus ? `TIME BONUS ${timeBonus}` : undefined,
       ticks: TRANSITION_TICKS,
     }
-    this.sound.play('level')
+    playEventCue(this.sound,'victory')
   }
 
   /** A vault or secret room's countdown ran out: the set closes behind Sparkle. */
@@ -4990,7 +4991,7 @@ class PrizeShowPanic implements ArcadeGameInstance {
     this.next = { to: 'map', side: null }
     this.transition = TRANSITION_TICKS
     this.banner = { text: 'THE SET CLOSES!', ticks: TRANSITION_TICKS }
-    this.sound.play('warn')
+    playEventCue(this.sound,'danger')
   }
 
   private touching(x: number, y: number, r: number): boolean {
@@ -5013,7 +5014,7 @@ class PrizeShowPanic implements ArcadeGameInstance {
         count: 10,
         colours: [RAMPS.teal[4], RAMPS.teal[3], '#ffffff'],
       })
-      this.sound.play('warn')
+      playEventCue(this.sound,'danger')
       return
     }
     if (who.guard) {
@@ -5028,7 +5029,7 @@ class PrizeShowPanic implements ArcadeGameInstance {
         text: 'GUARD!',
         life: 30,
       })
-      this.sound.play('warn')
+      playEventCue(this.sound,'danger')
       return
     }
     if (this.team.length > 1) {

@@ -22,6 +22,7 @@
 // bloom into helpers (garden.ts); drops that land wilt them. A heartbeat loop
 // quickens with the march. Classic Sky keeps the original rules.
 
+import { playEventCue } from '../eventCue'
 import { levelCurve } from '../curve'
 import { drawText, measureText } from '../font'
 import {
@@ -1534,7 +1535,7 @@ class GloomInvaders implements ArcadeGameInstance {
       if (this.rainbowCheers % 4 === 0) {
         this.prismShots++
         this.floatText('RAINBOW PRISM!', cx, cloud.y - 12)
-        this.sound.play('pickup')
+        playEventCue(this.sound,'pickup')
       }
     }
     if (cloud.kind === 'splitter') this.split(cloud)
@@ -1582,7 +1583,7 @@ class GloomInvaders implements ArcadeGameInstance {
         count: 12,
         colours: RAINBOW,
       })
-      this.sound.play('pickup')
+      playEventCue(this.sound,'pickup')
     }
     if (result.berry && !this.demo) {
       this.lives++
@@ -1604,7 +1605,7 @@ class GloomInvaders implements ArcadeGameInstance {
       speed: 2.2,
     })
     this.kite = null
-    this.sound.play('pickup')
+    playEventCue(this.sound,'pickup')
   }
 
   private updateCourier() {
@@ -1621,7 +1622,7 @@ class GloomInvaders implements ArcadeGameInstance {
       dir,
       power: COURIER_POWERS[this.couriersCollected % COURIER_POWERS.length]!,
     }
-    this.sound.play('warn')
+    playEventCue(this.sound,'danger')
   }
 
   private collectCourier(power: CourierPower) {
@@ -1655,7 +1656,7 @@ class GloomInvaders implements ArcadeGameInstance {
       count: 18,
       colours: RAINBOW,
     })
-    this.sound.play('pickup')
+    playEventCue(this.sound,'pickup')
   }
 
   private aliveClouds(): Cloud[] {
@@ -1748,7 +1749,7 @@ class GloomInvaders implements ArcadeGameInstance {
       dive.phase = 'swoop'
       dive.t = 0
       dive.targetX = this.px
-      this.sound.play('warn')
+      playEventCue(this.sound,'danger')
     }
     dive.t++
     const p = swoopPoint(diving, dive)
@@ -1911,7 +1912,7 @@ class GloomInvaders implements ArcadeGameInstance {
             source: shooter,
             stopY: GROUND_Y,
           })
-          this.sound.play('warn')
+          playEventCue(this.sound,'danger')
           return
         }
         break
@@ -1938,7 +1939,7 @@ class GloomInvaders implements ArcadeGameInstance {
 
   private strike(s: ActiveStrike) {
     s.flash = STRIKE_FLASH
-    this.sound.play('boom')
+    playEventCue(this.sound,'impact')
     // The highest umbrella cell under the bolt takes it.
     for (let y = UMBRELLA_Y; y < UMBRELLA_Y + UMB_ROWS * UMB_CELL; y++) {
       for (let dx = -STRIKE_HALF; dx <= STRIKE_HALF; dx += 2) {
@@ -2039,7 +2040,7 @@ class GloomInvaders implements ArcadeGameInstance {
           })
           spendPumpkin(plot)
           this.floatText('PUMPKIN UP!', cx, GROUND_Y - 30)
-          this.sound.play('boom')
+          playEventCue(this.sound,'impact')
           return
         }
         case 'beanVine':
@@ -2084,7 +2085,7 @@ class GloomInvaders implements ArcadeGameInstance {
     if (this.aliveClouds().length < 8) return
     const dir = this.rng() < 0.5 ? 1 : -1
     this.kite = { x: dir === 1 ? -14 : W + 14, dir }
-    this.sound.play('warn')
+    playEventCue(this.sound,'danger')
   }
 
   private clearWave() {
@@ -2119,7 +2120,7 @@ class GloomInvaders implements ArcadeGameInstance {
       sub: 'THE GARDEN GETS RAIN',
       ticks: WAVE_CLEAR_TICKS,
     }
-    this.sound.play('level')
+    playEventCue(this.sound,'victory')
   }
 
   // --- umbrellas ----------------------------------------------------------------

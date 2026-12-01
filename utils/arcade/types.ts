@@ -5,6 +5,7 @@
 // a canvas) plus a lazily imported module that creates playable instances.
 
 import type { ArcadeSound, MusicLoop } from './sound'
+import type { ArcadeEventCue,ArcadeMusicScene } from './soundtrackBriefs'
 
 /** Every cabinet has these; games build frames from them. */
 export type CoreButton = 'up' | 'down' | 'left' | 'right' | 'a' | 'b' | 'start'
@@ -260,7 +261,7 @@ export const ARCADE_DIFFICULTIES: readonly ArcadeDifficulty[] = [
  * optionally its own notes (a stub may leave `playNotes` out, so games must fall back to `play`).
  */
 export type ArcadeSoundLike = Pick<ArcadeSound, 'play'> &
-  Partial<Pick<ArcadeSound, 'playNotes'>>
+  Partial<Pick<ArcadeSound, 'playNotes'>> & {playCue?(cue:ArcadeEventCue):void}
 
 /**
  * One row of ArcadeGameInstance.readout: a label, its value, and an optional colour (a pilot's). A spoken row is
@@ -317,6 +318,7 @@ export interface ArcadeGameInstance {
    * null, on game over and when the game leaves. Return the same object while it should go on.
    */
   readonly music?: MusicLoop | null
+  readonly musicScene?:ArcadeMusicScene
   /**
    * A twin-stick game showing its own menu mid-play (a mode list, a shop): while true the cabinet
    * gives the arrow keys back to moving the cursor instead of aiming (kr-arcade t-147).

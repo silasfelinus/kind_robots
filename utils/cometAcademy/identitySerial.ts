@@ -62,9 +62,9 @@ function hasOtherRomanticCommitment(run: AcademyRun): boolean {
   const social = run.relationships
   return Boolean(
     social?.romance ||
-      Object.values(social?.connections ?? {}).some((bond) => bond.romance) ||
+      Object.values(social?.connections ?? {}).some((bond) => bond?.romance) ||
       Object.values(social?.triads ?? {}).some(
-        (triad) => triad.status === 'committed' || triad.status === 'negotiating',
+        (triad) => triad?.status === 'committed' || triad?.status === 'negotiating',
       ),
   )
 }

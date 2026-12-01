@@ -58,46 +58,140 @@ function unpack(mask: number): InputFrame {
   return f
 }
 
-function attempt(seed: number): Run {
+const MAX_TICKS = 60 * 60 * 12
+const HELD = (1 << buttons.length) - 1
+
+type Override = { start: number; len: number; held: number }
+type Sim = {
+  game: Game
+  inputs: number[]
+  deathTick: number | null
+  phases: Set<string>
+  visits: Set<number>
+}
+
+// Drive the engine from fresh: replay a recorded prefix, then let the pilot
+// steer, optionally holding one fixed controller state for a short window.
+// Only genuine rising edges become presses, so holding obeys the normal engine
+// cooldowns rather than the attract pilot's rapid synthetic presses. Stops at
+// the first death beyond `allowedDeaths`, at Summer, at game over or `until`.
+function simulate(
+  seed: number,
+  prefix: number[],
+  allowedDeaths: number,
+  override?: Override,
+  until = MAX_TICKS,
+): Sim {
   const game = create(seed)
   const inputs: number[] = []
-  const visits = new Set<number>([1])
   const phases = new Set<string>()
-  let previous = emptyInput()
+  const visits = new Set<number>([1])
+  let deaths = 0
+  let lives = game.lives
+  let previous = 0
+  let deathTick: number | null = null
   for (
     let tick = 0;
-    tick < 60 * 60 * 12 && !game.over && game.level < 7;
+    tick < Math.min(until, MAX_TICKS) && !game.over && game.level < 7;
     tick++
   ) {
-    const proposed = game.demoInput()
-    // Only a genuine rising edge becomes a press; holding uses normal
-    // engine cooldowns, not the attract pilot's rapid synthetic presses.
-    const f = emptyInput()
-    for (const key of buttons) {
-      f.held[key] = proposed.held[key] || proposed.pressed[key]
-      f.pressed[key] = f.held[key] && !previous.held[key]
+    let mask: number
+    if (tick < prefix.length) mask = prefix[tick]!
+    else {
+      let held = 0
+      if (
+        override &&
+        tick >= override.start &&
+        tick < override.start + override.len
+      )
+        held = override.held
+      else {
+        const proposed = game.demoInput()
+        buttons.forEach((key, i) => {
+          if (proposed.held[key] || proposed.pressed[key]) held |= 1 << i
+        })
+      }
+      mask = held | ((held & ~previous) << buttons.length)
     }
-    previous = f
-    inputs.push(pack(f))
-    game.update(f)
+    previous = mask & HELD
+    inputs.push(mask)
+    game.update(unpack(mask))
     visits.add(game.level)
     if (game.boss) phases.add(game.boss.kind + ':' + game.boss.phase)
+    if (
+      game.lives < lives &&
+      ++deaths > allowedDeaths &&
+      tick >= prefix.length
+    ) {
+      deathTick = tick
+      break
+    }
+    lives = game.lives
+  }
+  return { game, inputs, deathTick, phases, visits }
+}
+
+// A held state the search may try: nothing, one direction, or one direction
+// with the pump (a) or tool (b) button. All are ordinary controller states.
+const CHOICES = [0]
+for (let d = 0; d < 4; d++) CHOICES.push(1 << d, (1 << d) | 16, (1 << d) | 32)
+
+// Deterministic backtracking search over legitimate controller input. The
+// pilot steers; when Buddy would lose a life, rewind a little and try a short
+// held-input detour, keeping it only if Buddy then survives well past the
+// point of the old death. A death no detour avoids is accepted.
+function attempt(seed: number, budget: { left: number }): Run {
+  const pick = mulberry32(seed * 7919 + 17)
+  let allowed = 0
+  let floor = 0
+  let cur = simulate(seed, [], allowed)
+  while (cur.deathTick !== null && budget.left > 0) {
+    const death = cur.deathTick
+    let fixed: Sim | null = null
+    for (let tries = 0; tries < 160 && budget.left > 0; tries++) {
+      budget.left--
+      const span = Math.max(1, Math.min(360, death - floor))
+      const start = Math.max(floor, death - 8 - Math.floor(pick() * span))
+      const override = {
+        start,
+        len: 4 + Math.floor(pick() * 44),
+        held: CHOICES[Math.floor(pick() * CHOICES.length)]!,
+      }
+      const trial = simulate(
+        seed,
+        cur.inputs.slice(0, start),
+        allowed,
+        override,
+        death + 300,
+      )
+      if (trial.deathTick === null && !trial.game.over) {
+        fixed = trial
+        break
+      }
+    }
+    if (fixed) cur = simulate(seed, fixed.inputs, allowed)
+    else {
+      allowed++
+      floor = death + 1
+      cur = simulate(seed, cur.inputs, allowed)
+    }
   }
   return {
     seed,
-    inputs,
-    level: game.level,
-    score: game.score,
-    lives: game.lives,
-    restored: game.restored,
-    phases: [...phases],
-    visits: [...visits],
+    inputs: cur.inputs,
+    level: cur.game.level,
+    score: cur.game.score,
+    lives: cur.game.lives,
+    restored: cur.game.restored,
+    phases: [...cur.phases],
+    visits: [...cur.visits].sort((a, b) => a - b),
   }
 }
 
 let best: Run | undefined
-for (let seed = 1; seed <= 24; seed++) {
-  const run = attempt(seed)
+const budget = { left: 6000 }
+for (let seed = 1; seed <= 24 && budget.left > 0; seed++) {
+  const run = attempt(seed, budget)
   console.log('Spring probe', {
     seed,
     level: run.level,
@@ -105,6 +199,7 @@ for (let seed = 1; seed <= 24; seed++) {
     restored: run.restored,
     phases: run.phases,
     ticks: run.inputs.length,
+    budgetLeft: budget.left,
   })
   if (
     !best ||

@@ -315,9 +315,8 @@ const MAIN_GAMES: AchievementGame[] = [
     key: 'bespoke-abode',
     title: 'Bespoke Abode',
     section: 'bespoke-abode',
-    route: '/admin/bespoke-abode',
+    route: '/play/bespoke-abode',
     arcade: false,
-    adminOnly: true,
     main: true,
   },
   {

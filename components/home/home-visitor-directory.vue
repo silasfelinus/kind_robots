@@ -397,6 +397,15 @@ const features: FeaturedExperience[] = [
       'Restore color to a grey world by matching tiles, with the freedom to undo moves.',
   },
   {
+    title: 'Bespoke Abode',
+    tag: 'Isometric decorating',
+    category: 'play',
+    route: '/play/bespoke-abode',
+    image: '/bespoke-abode/front/highlight.webp',
+    description:
+      'Design, dye and arrange dream rooms in six styles, then enter weekly themed contests.',
+  },
+  {
     title: 'Prom of Doom',
     posterSlug: 'prom-of-doom',
     tag: 'Superhero adventure',

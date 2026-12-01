@@ -11,6 +11,15 @@
   >
     <header-page-bar compact>
       <div class="abode-bar">
+        <img
+          v-if="iconAvailable"
+          src="/bespoke-abode/front/icon.webp"
+          alt=""
+          width="28"
+          height="28"
+          class="abode-bar-icon"
+          @error="iconAvailable = false"
+        />
         <span class="abode-bar-chip">
           {{
             abode.screen === 'designer'
@@ -56,6 +65,7 @@ import {
 } from '@/stores/bespokeAbodeStore'
 
 const abode = useBespokeAbodeStore()
+const iconAvailable = ref(true)
 let unlocked = false
 
 function onGesture() {
@@ -94,6 +104,13 @@ onBeforeUnmount(() => {
   flex-wrap: wrap;
   gap: 0.35rem;
   align-items: center;
+}
+.abode-bar-icon {
+  width: 1.75rem;
+  height: 1.75rem;
+  flex-shrink: 0;
+  border-radius: 0.5rem;
+  object-fit: cover;
 }
 .abode-bar-chip {
   padding: 0.15rem 0.6rem;

@@ -1,6 +1,6 @@
 // /utils/achievements/catalog/main/bespoke-abode.ts
 //
-// Bespoke Abode (/admin/bespoke-abode). The designer store awards these from
+// Bespoke Abode (/play/bespoke-abode). The designer store awards these from
 // utils/bespokeAbode/achievements.ts after each deed, comparing against the
 // codes already recorded in the player's progress so a load never re-awards.
 

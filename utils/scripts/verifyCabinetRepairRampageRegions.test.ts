@@ -53,9 +53,9 @@ type Probe = {
   letters: number
   wanda: boolean
   girder: boolean
-  girderDrop:{tower:number;x:number;y:number}|null
-  x:number
-  updateGirderDelivery():void
+  girderDrop: { tower: number; x: number; y: number } | null
+  x: number
+  updateGirderDelivery(): void
   save: unknown
   upgrades: Set<Upgrade>
   towers: Tower[]
@@ -123,14 +123,20 @@ assert.equal(loaded.level, 6)
 assert.equal(loaded.wanda, true)
 const t = loaded.towers[0]!
 t.standing = false
-for(let i=0;i<t.rows;i++){
-  loaded.mode='ground';loaded.x=t.x+t.width/2
-  for(let n=0;n<100;n++)loaded.updateGirderDelivery()
+for (let i = 0; i < t.rows; i++) {
+  loaded.mode = 'ground'
+  loaded.x = t.x + t.width / 2
+  for (let n = 0; n < 100; n++) loaded.updateGirderDelivery()
   assert.ok(loaded.girderDrop)
-  loaded.rebuildTower(0);assert.ok(loaded.girder)
-  loaded.rebuildTower(0);assert.equal(t.rebuild,i,'cannot rebuild on the street')
-  loaded.mode='climb';loaded.tower=0;loaded.row=i
-  loaded.rebuildTower(0);assert.equal(t.rebuild,i+1)
+  loaded.rebuildTower(0)
+  assert.ok(loaded.girder)
+  loaded.rebuildTower(0)
+  assert.equal(t.rebuild, i, 'cannot rebuild on the street')
+  loaded.mode = 'climb'
+  loaded.tower = 0
+  loaded.row = i
+  loaded.rebuildTower(0)
+  assert.equal(t.rebuild, i + 1)
 }
 assert.ok(t.standing)
 assert.ok(t.windows.every((w) => !w))
@@ -151,7 +157,11 @@ for (let i = 0; i < 30 && loaded.boss; i++) {
   loaded.fixBossTarget()
 }
 assert.equal(loaded.boss, null)
-assert.equal(loaded.towers.length,3,'restore original town after church encounter')
+assert.equal(
+  loaded.towers.length,
+  3,
+  'restore original town after church encounter',
+)
 assert.equal(readRepairSave({ ...save, city: 7 }), null)
 console.log(
   'Repair Rampage first two regions: variable towers, transport, scripted harbour clear, two three-phase bosses, upgrades and checkpoints',

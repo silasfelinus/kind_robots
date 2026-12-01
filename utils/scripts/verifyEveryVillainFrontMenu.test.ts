@@ -932,8 +932,7 @@ function attemptOrigin(
               plan === 'direct'
                 ? distance(cell) < distance(unit)
                 : score(cell) < score(unit) &&
-                  (!protectingIntervention ||
-                    distance(cell) <= distance(unit)),
+                  (!protectingIntervention || distance(cell) <= distance(unit)),
             )
             .sort(
               (a, b) =>
@@ -987,8 +986,7 @@ function attemptOrigin(
     seed,
     plan,
     turn: live.turn,
-    survivors: live.units.filter((u) => u.team === 'squad' && u.hp > 0)
-      .length,
+    survivors: live.units.filter((u) => u.team === 'squad' && u.hp > 0).length,
   }
 }
 
@@ -1512,8 +1510,7 @@ const unresolvedOrigins = new Set([
 ])
 assert.ok(
   originRuns.every(
-    (run) =>
-      unresolvedOrigins.has(run.stage) || run.outcome === 'victory',
+    (run) => unresolvedOrigins.has(run.stage) || run.outcome === 'victory',
   ),
   'previously earned origin victories must not regress',
 )

@@ -120,6 +120,13 @@ export type StageDef = {
   }
   gurgleBarrel?: { col: number; row: number }
   /**
+   * Gurgle will not come along on this course (GEN2-WORLDS: he waits at the
+   * node). A traveling Gurgle sits on the start ledge instead of carrying
+   * her, can't be mounted, and rejoins her after the clear. Used where his
+   * surface swim would skate over a course built for diving.
+   */
+  gurgleWaits?: true
+  /**
    * The Golden Gear hangs on a mooring buoy's chain, above plain-jump reach:
    * only a Gurgle spout hop (jump, then A again in the air with a charged
    * Gurgle) gets her there. Exempt from the plain-move gear check, which
@@ -2034,6 +2041,9 @@ const VENTS = KELP_VENTS
 export const KELPGLASS_SHALLOWS: StageDef = {
   code: '2-kelp',
   name: 'Kelpglass Shallows',
+  // A deep-water course that introduces the Tidecoat: Gurgle only swims the
+  // surface, which would skate him over the kelp, bell, wreck and vents.
+  gurgleWaits: true,
   switchBlocks: [{ chapel: '4-c', row: 20, from: 44, to: 53 }],
   // The sea fills the basin from row 9 to the seabed, except the air bell.
   flooded: [

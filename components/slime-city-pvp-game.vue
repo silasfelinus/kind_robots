@@ -723,10 +723,7 @@ import {
   type Side,
   type TeamId,
 } from '~/utils/slimeCity/prototypes'
-import {
-  clashEvolutionChoice,
-  clashEvolutionStage,
-} from '~/utils/slimeCity/clashEvolutions'
+import { clashEvolutionChoice } from '~/utils/slimeCity/clashEvolutions'
 import {
   CLASH_LANES,
   CLASH_ROUND_LIMIT,
@@ -738,6 +735,7 @@ import {
   clashCardText,
   clashEffectivePlayCost,
   clashPlayLimit,
+  clashTapStage,
   clashSummoningSick,
   type ClashStrike,
 } from '~/utils/slimeCity/clash'
@@ -981,14 +979,7 @@ function trapAt(side: Side, lane: number) {
 }
 type BoardUnit = NonNullable<ReturnType<typeof unit>>
 function tapStage(fighter: BoardUnit) {
-  const stage = clashEvolutionStage(
-    fighter.cardId,
-    fighter.level,
-    fighter.evoChoice ?? 0,
-  )
-  return stage?.abilities.some((ability) => ability.when === 'tap')
-    ? stage
-    : undefined
+  return clashTapStage(fighter)
 }
 /** Silas: "we should see if the card can have a skill to use, or doesn't attack on turn one". */
 function fighterTags(

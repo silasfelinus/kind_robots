@@ -369,10 +369,10 @@ function bloodBoard(units: ClashUnit[]): ClashState {
     'tapping forfeits the strike',
   )
 }
-// A hidden bouncer charges the boss and conditionally adds a dancer when
-// the trap is sprung, not on its owner turn when set.
+// A hidden lot raises a tenant when the trap is sprung, not on its owner
+// turn when set (t-079: the Bouncer Banana Peel that did this is a fighter).
 {
-  const id = 's3-bloodfairies-banana-bouncer'
+  const id = 'merc-ghoul-et-lot'
   const armed = cast(
     bloodBoard([
       fighter('player', 0, 1, { cardId: 'sprite' }),
@@ -385,7 +385,7 @@ function bloodBoard(units: ClashUnit[]): ClashState {
   assert.equal(
     armed.units.filter((unit) => unit.side === 'player' && unit.token).length,
     0,
-    'arming a trap does not summon a dancer',
+    'arming a trap does not summon a tenant',
   )
   const intrusion = structuredClone(armed)
   intrusion.active = 'enemy'
@@ -396,11 +396,7 @@ function bloodBoard(units: ClashUnit[]): ClashState {
   assert.notEqual(triggered, intrusion, 'the rival enters the trapped alley')
   assert.ok(
     triggered.units.some((unit) => unit.side === 'player' && unit.token),
-    'the crowded pit recruits a SWARM fan on spring',
-  )
-  assert.ok(
-    triggered.boss.enemy < intrusion.boss.enemy,
-    'the bouncer also collects its boss toll',
+    'the lot raises a ghoul on spring',
   )
 }
 
@@ -732,21 +728,15 @@ function bloodBoard(units: ClashUnit[]): ClashState {
   assert.ok(!at(e, 2)!.lastChance, 'and is spent')
   assert.match(e.lastEvolution!.detail, /No refunds/)
 }
-// Catwalk Garrote: +2 against a 2-play victim; at L3 it springs twice.
+// Catwalk Garrote is a fighter since t-079: at L3 she drops onto the
+// strongest foe the moment she lands.
 {
-  let s = cast(board([]), 's3-catgirls-garrote', 2)
-  assert.equal(s.traps.filter((t) => t.lane === 2).length, 1)
-  s = passClash(s, 'player')
-  s = endClashTurn(s, 'player')
-  s.hands.enemy = ['spark-diver']
-  s.levels.enemy['spark-diver'] = 1
-  s = playClash(s, 'enemy', 'spark-diver', 2)
-  assert.equal(
-    s.traps.filter((t) => t.lane === 2 && t.side === 'player').length,
-    1,
-    "Hangman's Line arms again",
+  const s = cast(
+    board([fighter('enemy', 4, 9, { hp: 30, maxHp: 30, attack: 1 })]),
+    's3-catgirls-garrote',
+    2,
   )
-  assert.ok(s.traps.find((t) => t.lane === 2)!.token, 'only once')
+  assert.ok(at(s, 9)!.hp < 30, "Hangman's Line hunts the strongest foe")
 }
 // Second Pounce Rig L3: a knockout sends the wearer's power into the boss.
 {
@@ -1212,51 +1202,26 @@ const ironWorker = (lane: number, uid: number) =>
   assert.ok(welder.keywords.includes('pierce'))
 }
 
-// Forklift Chock keeps L2 armor coverage when L3 rearms for a second intruder.
+// Forklift Chock is a plated lizard since t-079: at L3 she wedges armor
+// and a shield onto the worker beside her as she arrives.
 {
   const s = ironBoard([ironWorker(1, 80)])
+  const before = s.units.find((unit) => unit.uid === 80)!.armor
   const armed = ironPlay(s, 's3-ironjaw-forklift-chock')
-  assert.equal(armed.traps.filter((trap) => trap.side === 'player').length, 1)
-  const attack = structuredClone(armed)
-  attack.active = 'enemy'
-  attack.phase = 'play'
-  attack.plays.enemy = 0
-  attack.hands.enemy = ['sprite']
-  assert.ok(
-    canClashPlay(attack, 'enemy', 'sprite', 2),
-    'Bloodfairies opponent must have a legal trap-triggering play',
-  )
-  const sprung = playClash(attack, 'enemy', 'sprite', 2)
-  assert.notEqual(sprung, attack)
-  assert.ok(at(sprung, 80)!.armor > at(armed, 80)!.armor)
-  assert.equal(
-    sprung.traps.filter((trap) => trap.side === 'player' && trap.lane === 2)
-      .length,
-    1,
-    'L3 rearms once after its first spring',
-  )
+  assert.ok(at(armed, 80)!.armor > before)
+  assert.equal(at(armed, 80)!.guard, 1)
 }
 
-// Union Bolt Clamp continues sheltering the home line at the final lockout.
+// Union Bolt Clamp still shelters the home line and locks out the rival
+// next door, now on arrival as a fighter (t-079).
 {
   const s = ironBoard([
     ironWorker(1, 81),
     fighter('enemy', 3, 82, { cardId: 'pogo' }),
   ])
   const armed = ironPlay(s, 's1-bolt-clamp')
-  const attack = structuredClone(armed)
-  attack.active = 'enemy'
-  attack.phase = 'play'
-  attack.plays.enemy = 0
-  attack.hands.enemy = ['sprite']
-  assert.ok(
-    canClashPlay(attack, 'enemy', 'sprite', 2),
-    'Bloodfairies opponent must have a legal trap-triggering play',
-  )
-  const sprung = playClash(attack, 'enemy', 'sprite', 2)
-  assert.notEqual(sprung, attack)
-  assert.equal(at(sprung, 81)!.guard, 1)
-  assert.equal(at(sprung, 82)!.rooted, true)
+  assert.equal(at(armed, 81)!.guard, 1)
+  assert.equal(at(armed, 82)!.rooted, true)
 }
 
 // --- Undertow: thirty authored L1 jobs, four L3s that keep their L2 job.
@@ -1409,16 +1374,14 @@ const tideFoe = (lane: number, uid: number, extra: Partial<ClashUnit> = {}) =>
 
 // Tunnel Harpoon keeps its barbs: +2 power against a stunned foe at L3.
 {
-  const s = tideBoard([
-    fighter('player', 2, 68, { fresh: false, hp: 20, maxHp: 20 }),
-    tideFoe(2, 69, { hp: 30, maxHp: 30, attack: 1 }),
-  ])
+  const s = tideBoard([tideFoe(2, 69, { hp: 30, maxHp: 30, attack: 1 })])
   const after = tidePlay(s, 's3-undertow-tunnel-harpoon', 2)
+  const harpoon = mine(after, 's3-undertow-tunnel-harpoon')!
   const pinned = structuredClone(after)
   at(pinned, 69)!.rooted = true
   assert.equal(
-    clashPower(pinned, at(pinned, 68)!),
-    clashPower(after, at(after, 68)!) + 2,
+    clashPower(pinned, mine(pinned, 's3-undertow-tunnel-harpoon')!),
+    clashPower(after, harpoon) + 2,
     'barbs bite a stunned foe at L3',
   )
 }

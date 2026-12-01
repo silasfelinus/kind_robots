@@ -14,16 +14,26 @@ import {
   clashEvolutionCpuPick,
   type EvoPick,
 } from './clashEvolutions'
-import type {
-  EvoAction,
-  EvoCondition,
-  EvoScope,
-  EvoStage,
-  EvoStatic,
-  EvoTrigger,
+import {
+  evoStageText,
+  type EvoAction,
+  type EvoCondition,
+  type EvoScope,
+  type EvoStage,
+  type EvoStatic,
+  type EvoTrigger,
 } from './evolutions/dsl'
 import type { AllianceDeck } from './alliance'
 import { factionPower } from './factionPowers'
+import {
+  clashGearRule,
+  clashGearRuleText,
+  clashGearStage,
+  clashRigBody,
+  clashTrapEffects,
+  clashTrapRule,
+  clashTrapRuleText,
+} from './clashGear'
 import {
   cardById,
   type Card,
@@ -134,6 +144,8 @@ export interface ClashUnit {
   enamored?: boolean
   /** Last round this PROWL fighter stepped to another alley. */
   prowledRound?: number
+  /** A piece of gear standing in its own alley, wearing itself (t-079). */
+  rig?: boolean
 }
 export interface ClashTrap {
   side: Side
@@ -716,10 +728,23 @@ export function clashCardText(
   // Named spells, traps and gear now evolve their RULES as well as their stats.
   // The active level's promise must match its actual Clash handler.
   const evolvedText = clashTwistText(card.id, level)
+  // t-079: what this gear or trap adds beyond its printed effect.
+  const gearStage = clashGearStage(card.id, level)
+  const rules = [
+    clashGearRuleText(card.id, level),
+    gearStage ? evoStageText(gearStage, card.kind) : '',
+    clashTrapRuleText(card.id, level),
+  ]
+    .filter(Boolean)
+    .join(' ')
   if (card.kind !== 'creature' && evolvedText)
-    return isArmorCutterSnare(card)
-      ? evolvedText + ' Cuts armor; removes Volatile.'
-      : evolvedText
+    return [
+      evolvedText,
+      isArmorCutterSnare(card) ? 'Cuts armor; removes Volatile.' : '',
+      rules,
+    ]
+      .filter(Boolean)
+      .join(' ')
   if (card.kind === 'creature')
     return [
       ...(card.keywords ?? []).map((k) => clashTraitText(card, k)),
@@ -728,9 +753,13 @@ export function clashCardText(
     ]
       .filter(Boolean)
       .join(' ')
-  const evolution = clashEvolutionText(card, level, pick)
-  if (evolution) return clashBaseText(card, level, version) + ' ' + evolution
-  return clashBaseText(card, level, version)
+  return [
+    clashBaseText(card, level, version),
+    rules,
+    clashEvolutionText(card, level, pick),
+  ]
+    .filter(Boolean)
+    .join(' ')
 }
 /** A spell, trap or gear card's base Clash rules at `level`. */
 function clashBaseText(
@@ -767,7 +796,9 @@ function clashBaseText(
         : 'Your fighter gains +' + b.power + ' power this round.'
     case 'grant':
       return (
-        (card.grants ?? []).map((k) => CLASH_TRAIT_TEXT[k] ?? k).join(' ') +
+        [...(card.grants ?? []), ...(clashGearRule(card.id)?.grants ?? [])]
+          .map((k) => CLASH_TRAIT_TEXT[k] ?? k)
+          .join(' ') +
         (clashGrantPower(b.level, version)
           ? ' Grants +' +
             clashGrantPower(b.level, version) +
@@ -854,7 +885,13 @@ export function clashPower(s: ClashState, u: ClashUnit): number {
     (v) =>
       v.uid !== u.uid && v.side === u.side && Math.abs(v.lane - u.lane) === 1,
   )
+  const flanked = [u.lane - 1, u.lane + 1].every((lane) =>
+    s.units.some(
+      (v) => v.uid !== u.uid && v.side === u.side && v.lane === lane,
+    ),
+  )
   for (const r of statics) {
+    if (r.flanked && flanked) power += r.flanked
     if (r.pack && beside) power += r.pack
     if (r.lone && !beside) power += r.lone
     if (r.bully && unitAt(s, opponent(u.side), u.lane)?.rooted) power += r.bully
@@ -1087,16 +1124,129 @@ export const CLASH_FIGHTERS_FIRST: Partial<
     in: ['audit-fiend', 's3-exchange-mortgage-minotaur'],
   },
 }
+/**
+ * Each crew's 19 alley-pool cards as the CLASH starters were swept
+ * (frozen 2026-12-01, slime-city/t-079). Converting surplus gear and traps
+ * into fighters reshuffles alleyDeck's kind-based pool picks, so CLASH reads
+ * the roster it was balanced on and FIVE ALLEYS keeps its own pool rule.
+ */
+export const CLASH_ALLEY_ROSTERS: Partial<Record<TeamId, string[]>> = {
+  bloodfairies: [
+    'sprite',
+    'pogo',
+    'razor',
+    'queen',
+    'mosh',
+    's1-blood-mic',
+    's2-bloodfairies-roadie-megaphone',
+    'feedback',
+    'pinprick',
+    'bloodwire',
+    's1-pocket-punk',
+    'pogo-punk',
+    's3-bloodfairies-backstage-vamp',
+    's1-riot-choir',
+    's3-bloodfairies-pollen-queen',
+    's3-bloodfairies-karaoke-oracle',
+    's3-bloodfairies-tripcord',
+    's3-bloodfairies-banana-bouncer',
+    's1-confetti-cannon',
+  ],
+  ironjaw: [
+    'scrapper',
+    'welder',
+    'bulldozer',
+    'juggernaut',
+    'overclock',
+    'shocktrap',
+    'plating',
+    'wreckingfist',
+    'ducttape',
+    'slap',
+    's3-ironjaw-night-welder',
+    's3-ironjaw-union-cook',
+    's3-ironjaw-coal-racer',
+    's1-walking-foundry',
+    's3-ironjaw-dreadnought',
+    's3-ironjaw-matriarch',
+    's1-forge-spark',
+    's3-ironjaw-bonus-plate',
+    'spare-pistons',
+  ],
+  riot: [
+    'rat',
+    'firebrand',
+    'kaboom',
+    'bomber',
+    'firestorm',
+    'badluck',
+    'fuse',
+    'confetti',
+    'fusevest',
+    'drink',
+    's1-mime-fuse',
+    's2-riot-fuse-lit-bicycle-courier',
+    'spark-diver',
+    's3-riot-riot-bike-messenger',
+    's3-riot-detonation-deacon',
+    's3-riot-thermite-archangel',
+    's3-riot-low-budget-grenade',
+    's2-riot-homemade-bottle-rocket',
+    'firebreak-parade',
+  ],
+  undertow: [
+    'watcher',
+    'frogtrooper',
+    'eel',
+    'oracle',
+    'blackout',
+    'tripwire',
+    'visor',
+    'grate',
+    'sonar',
+    'drysuit',
+    's3-undertow-drain-sniper',
+    's2-undertow-drainpipe-interrogator',
+    'pipe-seer',
+    's3-undertow-basement-watchdog',
+    's2-undertow-subsurface-warden',
+    's3-undertow-sewer-leviathan',
+    's3-undertow-red-tape-sensor',
+    's3-undertow-floodgate-clamp',
+    's2-undertow-culvert-tollwire',
+  ],
+  exchange: [
+    'repo',
+    'collector',
+    'broker',
+    'mogul',
+    'collection',
+    'debttrap',
+    'contract',
+    'foreclosure',
+    'handshake',
+    'hushmoney',
+    's1-guild-clerk',
+    's3-exchange-retainer-clerk',
+    's1-executive-repo',
+    's3-exchange-hostile-takeover-goon',
+    's3-exchange-seizure-executive',
+    's3-exchange-golden-foreclosure',
+    'debt-holiday',
+    's3-exchange-escrow-snare',
+    's2-exchange-executive-health-coverage',
+  ],
+}
 export function clashDeck(team: TeamId): string[] {
   const crafted = CLASH_CRAFTED_DECKS[team]
   if (crafted) return [...crafted]
   const swap = CLASH_FIGHTERS_FIRST[team]
-  const roster = alleyDeck(team)
-    .slice(0, 19)
-    .map((id) => {
-      const at = swap?.out.indexOf(id) ?? -1
-      return at < 0 ? id : swap!.in[at]!
-    })
+  const roster = (
+    CLASH_ALLEY_ROSTERS[team] ?? alleyDeck(team).slice(0, 19)
+  ).map((id) => {
+    const at = swap?.out.indexOf(id) ?? -1
+    return at < 0 ? id : swap!.in[at]!
+  })
   return [...roster, CLASH_GUESTS[team]]
 }
 /**
@@ -1261,6 +1411,8 @@ function placementLegal(
   if (card.kind === 'trap')
     return !s.traps.some((t) => t.side === side && t.lane === lane)
   if (card.effect === 'scan') return true
+  // A rig stands in an empty friendly alley as its own small fighter.
+  if (card.kind === 'equipment' && clashGearRule(card.id)?.rig) return true
   // The Secondhand Life L2/L3 revive must remain usable after a total
   // wipeout. Its L1 remains an ordinary heal requiring a living target.
   if (
@@ -1288,6 +1440,25 @@ function stun(u: ClashUnit): void {
 function isArmorCutterSnare(card: Card): boolean {
   return (
     card.kind === 'trap' && card.effect === 'snare' && clashPlayCost(card) === 1
+  )
+}
+/**
+ * The trap a rival fighter arriving in `lane` springs: the trap in that alley,
+ * else a PERIMETER trap in either alley beside it (slime-city/t-079).
+ */
+function arrivalTrap(
+  s: ClashState,
+  owner: Side,
+  lane: number,
+): ClashTrap | undefined {
+  return (
+    s.traps.find((t) => t.side === owner && t.lane === lane) ??
+    s.traps.find(
+      (t) =>
+        t.side === owner &&
+        Math.abs(t.lane - lane) === 1 &&
+        clashTrapRule(t.cardId)?.trigger === 'perimeter',
+    )
   )
 }
 /** Central trap detonation, including network copies which never enter a draw pile. */
@@ -1386,6 +1557,28 @@ function springTrap(s: ClashState, trap: ClashTrap, victim: ClashUnit): number {
     }
   }
   note(s, card.name + ' springs on ' + nameOf(victim) + '!', 'trap', trap.lane)
+  // t-079: what the trap does to its victim beyond the hit.
+  const rule = clashTrapRule(trap.cardId)
+  if (rule?.devour && victim.hp <= 0 && s.units.includes(victim)) {
+    s.units = s.units.filter((u) => u !== victim)
+    if (!victim.token)
+      (s.trashed ??= { player: [], enemy: [] })[
+        victim.owner ?? victim.side
+      ].push(victim.cardId)
+    note(s, card.name + ' devours ' + nameOf(victim) + '!', 'death', trap.lane)
+  }
+  const effects = clashTrapEffects(trap.cardId, trap.level)
+  if (effects.length && victim.hp > 0 && s.units.includes(victim)) {
+    const ctx: EvoContext = {
+      side: trap.side,
+      lane: trap.lane,
+      cardId: trap.cardId,
+      level: trap.level,
+      target: victim,
+      trap,
+    }
+    for (const action of effects) evoAct(s, ctx, action)
+  }
   const evolved = clashEvolutionStage(trap.cardId, trap.level)
   if (evolved)
     runEvoStage(s, evolved, 'spring', {
@@ -1436,7 +1629,7 @@ function summonEcho(
     'play',
     lane,
   )
-  const trap = s.traps.find((t) => t.side === opponent(side) && t.lane === lane)
+  const trap = arrivalTrap(s, opponent(side), lane)
   if (trap) {
     springTrap(s, trap, unit)
     casualties(s)
@@ -1469,15 +1662,24 @@ function evoStages(
   u: ClashUnit,
 ): { id: string; level: number; st: EvoStage }[] {
   const out: { id: string; level: number; st: EvoStage }[] = []
-  if (!u.token) {
+  // A rig carries its own stage as worn gear, never twice.
+  if (!u.token && !u.rig) {
     const st = clashEvolutionStage(u.cardId, u.level, u.evoChoice ?? 0)
     if (st) out.push({ id: u.cardId, level: u.level, st })
   }
   for (const [id, level] of Object.entries(u.gearLevels ?? {})) {
     const st = clashEvolutionStage(id, level)
     if (st) out.push({ id, level, st })
+    const rule = clashGearStage(id, level)
+    if (rule) out.push({ id, level, st: rule })
   }
   return out
+}
+/** The tap a fighter can use now, from its own stage or its gear. */
+export function clashTapStage(u: ClashUnit): EvoStage | undefined {
+  return evoStages(u).find(({ st }) =>
+    st.abilities.some((ability) => ability.when === 'tap'),
+  )?.st
 }
 function evoStatics(u: ClashUnit): EvoStatic[] {
   return evoStages(u).flatMap(({ st }) => (st.static ? [st.static] : []))
@@ -1570,9 +1772,7 @@ function charmUnit(
     'play',
     lane,
   )
-  const trap = s.traps.find(
-    (t) => t.side === opponent(ctx.side) && t.lane === lane,
-  )
+  const trap = arrivalTrap(s, opponent(ctx.side), lane)
   if (trap) springTrap(s, trap, u)
 }
 /** Drop a fighter one level: the stats and stage of the level it loses go. */
@@ -1781,9 +1981,7 @@ function evoAct(s: ClashState, ctx: EvoContext, a: EvoAction): void {
         'play',
         destination,
       )
-      const hazard = s.traps.find(
-        (trap) => trap.side === foe && trap.lane === destination,
-      )
+      const hazard = arrivalTrap(s, foe, destination)
       if (hazard) {
         springTrap(s, hazard, mover)
         casualties(s)
@@ -1815,6 +2013,26 @@ function evoAct(s: ClashState, ctx: EvoContext, a: EvoAction): void {
     case 'rearm':
       if (ctx.trap && !ctx.trap.token)
         s.traps.push({ ...ctx.trap, token: true })
+      return
+    case 'push':
+      for (const u of evoScope(s, ctx, a.to)) {
+        if (u.side === ctx.side || u.hp <= 0) continue
+        const open = [u.lane - 1, u.lane + 1].filter(
+          (lane) => inside(lane) && !unitAt(s, u.side, lane),
+        )
+        const destination =
+          open.find((lane) => unitAt(s, ctx.side, lane)) ?? open[0]
+        if (destination === undefined) continue
+        u.lane = destination
+        note(
+          s,
+          nameOf(u) + ' is shoved into alley ' + (destination + 1) + '!',
+          'trap',
+          destination,
+        )
+        const hazard = arrivalTrap(s, ctx.side, destination)
+        if (hazard) springTrap(s, hazard, u)
+      }
       return
     case 'pounce': {
       const u = ctx.self
@@ -1995,9 +2213,7 @@ export function moveClash(
   unit.lane = lane
   unit.prowledRound = s.round
   note(s, nameOf(unit) + ' prowls into alley ' + (lane + 1) + '.', 'play', lane)
-  const hazard = s.traps.find(
-    (trap) => trap.side === opponent(side) && trap.lane === lane,
-  )
+  const hazard = arrivalTrap(s, opponent(side), lane)
   if (hazard) springTrap(s, hazard, unit)
   casualties(s)
   checkWinner(s)
@@ -2112,6 +2328,7 @@ function casualties(s: ClashState): void {
   s.units = s.units.filter((u) => u.hp > 0)
   for (const u of fallen) {
     unitEvo(s, u, 'death')
+    relayGear(s, u)
     if (!u.token) {
       const home = u.owner ?? u.side
       s.discards[home].push(u.cardId)
@@ -2281,6 +2498,48 @@ function casualties(s: ClashState): void {
   }
   if (s.units.some((u) => u.hp <= 0)) casualties(s)
 }
+/**
+ * RELAY gear (t-079) jumps from a fallen wearer to the ally beside it with
+ * the most life, so a gear play is not lost with its wearer. The heir gains
+ * the gear's own wearer effect at the level it was played; area effects from
+ * the original install do not repeat.
+ */
+function relayGear(s: ClashState, fallen: ClashUnit): void {
+  for (const id of fallen.gear) {
+    if (!clashGearRule(id)?.relay || (fallen.rig && id === fallen.cardId))
+      continue
+    const heir = s.units
+      .filter(
+        (v) =>
+          v.side === fallen.side &&
+          v.hp > 0 &&
+          Math.abs(v.lane - fallen.lane) === 1,
+      )
+      .sort((a, b) => b.hp - a.hp || a.lane - b.lane)[0]
+    if (!heir) continue
+    const level = fallen.gearLevels?.[id] ?? 1
+    const card = cardById(id)
+    const version = s.balanceVersion ?? 1
+    if (card.effect === 'armor')
+      heir.armor = clamp(heir.armor + clashArmorGain(id, level, version), 0, 3)
+    else if (card.effect === 'sharpen' || card.effect === 'boost')
+      heir.attack = clamp(
+        heir.attack + clashBalance(card, level, version).bonus,
+        1,
+        10,
+      )
+    else if (card.effect === 'grant') {
+      for (const keyword of card.grants ?? [])
+        if (!has(heir, keyword)) heir.keywords.push(keyword)
+      heir.attack = clamp(heir.attack + clashGrantPower(level, version), 1, 10)
+    }
+    for (const keyword of clashGearRule(id)?.grants ?? [])
+      if (!has(heir, keyword)) heir.keywords.push(keyword)
+    heir.gear.push(id)
+    ;(heir.gearLevels ??= {})[id] = level
+    note(s, card.name + ' jumps to ' + nameOf(heir) + '!', 'play', heir.lane)
+  }
+}
 function checkWinner(s: ClashState): void {
   if (s.boss.player <= 0 && s.boss.enemy <= 0) s.victor = 'draw'
   else if (s.boss.player <= 0) s.victor = 'enemy'
@@ -2326,14 +2585,15 @@ export function playClash(
         casualties(s)
       } else {
         s.units = s.units.filter((u) => u.uid !== old.uid)
-        if (!old.token) s.discards[side].push(old.cardId)
+        // A charmed rival's card goes home, never into this crew's pile.
+        if (!old.token) s.discards[old.owner ?? side].push(old.cardId)
       }
       // A death-triggered rescue could have occupied the lane. The broker
       // still buys that slot, but an echo never enters the regular discard.
       const echo = unitAt(s, side, lane)
       if (echo) {
         s.units = s.units.filter((u) => u.uid !== echo.uid)
-        if (!echo.token) s.discards[side].push(echo.cardId)
+        if (!echo.token) s.discards[echo.owner ?? side].push(echo.cardId)
       }
       note(s, nameOf(old) + ' makes way for ' + card.name + '.', 'play', lane)
     }
@@ -2384,7 +2644,7 @@ export function playClash(
       ))
         ally.armor = Math.min(3, ally.armor + 1)
     }
-    const trap = s.traps.find((t) => t.side === foe && t.lane === lane)
+    const trap = arrivalTrap(s, foe, lane)
     if (trap) {
       springTrap(s, trap, unit)
       casualties(s)
@@ -2548,9 +2808,7 @@ export function playClash(
           'play',
           destination,
         )
-        const hazard = s.traps.find(
-          (t) => t.side === foe && t.lane === destination,
-        )
+        const hazard = arrivalTrap(s, foe, destination)
         if (hazard) {
           springTrap(s, hazard, passenger)
           casualties(s)
@@ -2596,6 +2854,39 @@ export function playClash(
       }
     }
   } else {
+    // A rig (t-079): gear played into an empty friendly alley stands there
+    // as a small fighter and installs itself on its own body.
+    const rigBody =
+      card.kind === 'equipment' && !unitAt(s, side, lane)
+        ? clashRigBody(id, level)
+        : undefined
+    if (rigBody) {
+      s.units.push({
+        uid: s.nextUid++,
+        cardId: id,
+        side,
+        lane,
+        hp: rigBody.hp,
+        maxHp: rigBody.hp,
+        attack: rigBody.attack,
+        armor: 0,
+        keywords: [],
+        surge: 0,
+        rooted: false,
+        ambushUsed: false,
+        attacked: false,
+        fresh: true,
+        gear: [],
+        level,
+        rig: true,
+      })
+      note(s, card.name + ' rolls into alley ' + (lane + 1) + '.', 'play', lane)
+      const trap = arrivalTrap(s, foe, lane)
+      if (trap) {
+        springTrap(s, trap, unitAt(s, side, lane)!)
+        casualties(s)
+      }
+    }
     const target = unitAt(s, aim(card) === 'own' ? side : foe, lane)
     const power = profile.power
     if (card.effect === 'scan') {
@@ -2948,7 +3239,12 @@ export function playClash(
           break
         }
       }
-      if (card.kind === 'equipment') target.gear.push(id)
+      if (card.kind === 'equipment') {
+        target.gear.push(id)
+        ;(target.gearLevels ??= {})[id] = level
+        for (const keyword of clashGearRule(id)?.grants ?? [])
+          if (!has(target, keyword)) target.keywords.push(keyword)
+      }
     }
     const evolved = clashEvolutionStage(id, level, pick)
     if (evolved && card.kind === 'equipment' && target) {
@@ -2971,7 +3267,8 @@ export function playClash(
       })
     note(s, card.name + ' played in alley ' + (lane + 1) + '.', 'play', lane)
     casualties(s)
-    s.discards[side].push(id)
+    // A rig is on the board (or already fell into the discard pile).
+    if (!rigBody) s.discards[side].push(id)
   }
   if (level < CLASH_MAX_LEVEL) {
     s.levels[side][id] = level + 1
@@ -3341,8 +3638,20 @@ export function strikeClash(input: ClashState, side: Side): ClashState {
     }
     strike.attackerFell = attacker.hp <= 0
     strike.defenderFell = defender.hp <= 0
+    // A GUARD trap (t-079) waits behind its own fighter for the foe across.
+    const guarded = s.traps.find(
+      (t) =>
+        t.side === foeSide &&
+        t.lane === lane &&
+        clashTrapRule(t.cardId)?.trigger === 'guard',
+    )
+    if (guarded && attacker.hp > 0) {
+      springTrap(s, guarded, attacker)
+      strike.trap = guarded.cardId
+      strike.attackerFell = attacker.hp <= 0
+    }
   }
-  if (defender && attacker.hp > 0) {
+  if (defender && attacker.hp > 0 && s.units.includes(attacker)) {
     if (strike.dealt > 0) unitEvo(s, attacker, 'hit', defender)
     if (defender.hp <= 0) unitEvo(s, attacker, 'kill', defender)
   }
@@ -3805,6 +4114,8 @@ function cpuEvolutionPayoff(
           : 0
       case 'rearm':
         return 2.6
+      case 'push':
+        return scopeCount(a.to) * 1.2
       case 'retreat':
         return 1
       case 'pounce':
@@ -3957,9 +4268,76 @@ function cpuTapPayoff(s: ClashState, u: ClashUnit, action: EvoAction): number {
       )
     case 'guard':
       return evoScope(s, ctx, action.to).length * action.n * 0.5
+    case 'draw':
+      return action.n * 1.6
+    case 'stun':
+      return evoScope(s, ctx, action.to).reduce(
+        (value, target) =>
+          value +
+          (target.side !== u.side && !target.rooted
+            ? clashPower(s, target) * 0.3
+            : 0),
+        0,
+      )
+    case 'charm':
+      return nearestFreeAlley(s, u.side, u.lane) < 0
+        ? 0
+        : evoScope(s, ctx, action.to).reduce(
+            (value, target) =>
+              value +
+              (target.side !== u.side &&
+              (action.maxLife === undefined || target.hp <= action.maxLife)
+                ? 3 + clashPower(s, target) * 1.5 + target.hp * 0.3
+                : 0),
+            0,
+          )
+    case 'pounce':
+      return clashPower(s, u) * (unitAt(s, opponent(u.side), u.lane) ? 1 : 0)
+    case 'duel':
+      return evoScope(s, ctx, action.to).reduce((value, target) => {
+        const mine = clashPower(s, u)
+        return (
+          value +
+          (mine >= target.hp + target.armor ? 3 + target.attack : mine * 0.4) -
+          (clashPower(s, target) >= u.hp + u.armor ? 3 : 0)
+        )
+      }, 0)
+    case 'shift': {
+      const across = unitAt(s, opponent(u.side), u.lane)
+      return across && clashPower(s, across) >= u.hp + u.armor ? 2 : 0
+    }
     default:
       return 0
   }
+}
+/** t-079: a hand-built trap's effect on the foe expected to spring it. */
+function cpuTrapEffectValue(
+  s: ClashState,
+  side: Side,
+  card: Card,
+  level: number,
+  lane: number,
+  foe: ClashUnit,
+  power: number,
+): number {
+  const rule = clashTrapRule(card.id)
+  const left = foe.hp - Math.max(0, power - foe.armor)
+  let value =
+    rule?.devour && left <= 0 ? 1.5 + (has(foe, 'volatile') ? 1 : 0) : 0
+  if (left <= 0) return value
+  for (const a of clashTrapEffects(card.id, level)) {
+    if (a.do === 'push') value += 1.2
+    if (a.do === 'devolve' && foe.level > 1) value += 3
+    if (a.do === 'trash') value += a.n * 0.6
+    if (a.do === 'promote') value += 1.2
+    if (
+      a.do === 'charm' &&
+      (a.maxLife === undefined || left <= a.maxLife) &&
+      nearestFreeAlley(s, side, lane) >= 0
+    )
+      value += 3 + clashPower(s, foe) * 1.5 + left * 0.3
+  }
+  return value
 }
 
 /**
@@ -4162,8 +4540,31 @@ export function chooseClashCpu(
       if (!canClashPlay(s, side, id, lane)) continue
       const mine = unitAt(s, side, lane)
       const foe = unitAt(s, foeSide, lane)
+      const rig =
+        card.kind === 'equipment' && !mine
+          ? clashRigBody(id, b.level)
+          : undefined
       let score: number
-      if (card.kind === 'creature') {
+      if (rig) {
+        // A rig is judged as the small fighter it becomes.
+        const version = s.balanceVersion ?? 1
+        const attack =
+          rig.attack +
+          (card.effect === 'grant'
+            ? clashGrantPower(b.level, version)
+            : card.effect === 'sharpen' || card.effect === 'boost'
+              ? b.bonus
+              : 0)
+        const plating =
+          card.effect === 'armor' ? clashArmorGain(id, b.level, version) : 0
+        score = 0.5 + attack * 1.2 + rig.hp * 0.4 + plating * 1.2
+        if (foe) {
+          const foePower = clashPower(s, foe)
+          if (attack >= foe.hp + foe.armor) score += 3 + foe.attack
+          if (foePower >= rig.hp + plating) score -= 2.5
+          score += foePower * 0.6
+        } else score += attack * 0.9
+      } else if (card.kind === 'creature') {
         score = 2 + b.attack * 1.2 + b.hp * 0.5 + b.armor * 1.5
         if (mine) score -= 3 + mine.attack * 1.2 + mine.hp * 0.5
         if (foe) {
@@ -4188,6 +4589,28 @@ export function chooseClashCpu(
             : mine
               ? 0.4
               : 1.4
+        const trapRule = clashTrapRule(id)
+        // A GUARD trap behind our fighter springs on the foe that strikes it.
+        if (foe && mine && trapRule?.trigger === 'guard' && !foe.rooted)
+          score =
+            1.6 +
+            Math.min(b.power, foe.hp) +
+            (b.power >= foe.hp + foe.armor ? 2 : 0)
+        if (!foe && trapRule?.trigger === 'perimeter')
+          score +=
+            [lane - 1, lane + 1].filter(
+              (next) => inside(next) && !unitAt(s, foeSide, next),
+            ).length * 0.4
+        if (foe && (!mine || trapRule?.trigger === 'guard'))
+          score += cpuTrapEffectValue(
+            s,
+            side,
+            card,
+            b.level,
+            lane,
+            foe,
+            b.power,
+          )
         // Value the snare's real payoff on the fighter that will spring it.
         if (foe && !mine) {
           if (isArmorCutterSnare(card)) {
@@ -4238,6 +4661,23 @@ export function chooseClashCpu(
           // immediate spell. Reward protecting a healthy, productive fighter.
           score +=
             1.8 + Math.min(mine.attack, 6) * 0.55 + (mine.hp >= 6 ? 1 : 0)
+          // t-079: what the gear asks of its placement.
+          const rule = clashGearRule(id)
+          const neighbors = s.units.filter(
+            (u) => u.side === side && Math.abs(u.lane - lane) === 1,
+          ).length
+          if (rule?.relay) score += neighbors ? 0.6 : 0
+          if (rule?.grants?.some((k) => !has(mine, k))) score += 1
+          for (const st of [
+            clashGearStage(id, b.level),
+            clashEvolutionStage(id, b.level),
+          ]) {
+            if (!st) continue
+            if (st.abilities.some((a) => a.when === 'tap')) score += 0.5
+            const r = st.static
+            if (r?.lone) score += neighbors ? 0 : r.lone * 1.1
+            if (r?.flanked) score += neighbors === 2 ? r.flanked * 1.1 : 0
+          }
         }
         if (
           (s.format !== 'alliance' || card.kind === 'equipment') &&

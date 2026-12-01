@@ -54,10 +54,10 @@ const unit = (
 for (const crew of TEAMS) {
   const wave = GUTTER_CROWN_WAVE_THREE.filter((card) => card.team === crew.id)
   assert.equal(wave.length, 6, crew.id + ' has six distinct new cards')
-  assert.equal(wave.filter((card) => card.kind === 'creature').length, 2)
+  // t-079 (2026-12-01): surplus gear and traps became fighters.
+  assert.ok(wave.filter((card) => card.kind === 'creature').length >= 2)
   assert.equal(wave.filter((card) => card.kind === 'spell').length, 2)
-  assert.equal(wave.filter((card) => card.kind === 'trap').length, 1)
-  assert.equal(wave.filter((card) => card.kind === 'equipment').length, 1)
+  assert.equal(wave.filter((card) => card.kind !== 'spell').length, 4)
   assert.equal(wave.filter((card) => rarityOf(card) === 'rare').length, 2)
   assert.equal(
     CARDS.filter((card) => card.team === crew.id).length,

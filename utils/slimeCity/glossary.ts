@@ -136,6 +136,34 @@ export const CLASH_GLOSSARY: ClashGlossaryEntry[] = [
     aliases: ['prowl', 'prowls', 'prowler'],
   },
   {
+    term: 'Rig',
+    icon: '⚙',
+    definition:
+      'Gear with a rig can be played into an empty alley on your side, where it stands as a small fighter wearing itself. On an ally it is ordinary gear. A rig that falls goes to your discard pile.',
+    aliases: ['rig', 'rigs'],
+  },
+  {
+    term: 'Relay',
+    icon: '⇢',
+    definition:
+      'When the fighter wearing relay gear falls, the gear jumps to the ally beside it with the most life and gives that ally its own effect, so the play is not lost with its wearer.',
+    aliases: ['relay', 'relays'],
+  },
+  {
+    term: 'Push',
+    icon: '⇥',
+    definition:
+      'Shoves a rival fighter into an empty adjacent alley on its own side, preferring one where your fighter waits across. A trap there springs.',
+    aliases: ['push', 'pushes', 'herds', 'shoved'],
+  },
+  {
+    term: 'Devour',
+    icon: '☠',
+    definition:
+      'A fighter the trap knocks out is banished: no last breath, no discard, no revive.',
+    aliases: ['devour', 'devours'],
+  },
+  {
     term: 'Swarm',
     icon: '✣',
     definition: 'Gain 1 attack when beside an ally.',
@@ -156,7 +184,8 @@ export const CLASH_GLOSSARY: ClashGlossaryEntry[] = [
   {
     term: 'Trap',
     icon: '◇',
-    definition: 'A hidden card that triggers when its condition is met.',
+    definition:
+      'A hidden card that springs on the next rival fighter to enter its alley or strike through it unblocked. Some also spring on a foe that strikes your fighter there, or on a rival arriving next door, and each does something of its own to its victim.',
     aliases: ['trap', 'traps'],
   },
   {

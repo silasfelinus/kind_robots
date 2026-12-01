@@ -263,10 +263,11 @@ for (const [left, right] of [
   assert.notDeepEqual(a[3].abilities, b[3].abilities, left + ' / ' + right)
 }
 
-// A Bloodfairy trap becomes a crowd encore; a stunned Undertow debtor
+// A foreclosed lot raises ghouls when sprung (the Bouncer Banana Peel that
+// once did this became a fighter in t-079); a stunned Undertow debtor
 // freezes neighboring witnesses. These are real battle effects.
 {
-  const id = 's3-bloodfairies-banana-bouncer'
+  const id = 'merc-ghoul-et-lot'
   const s = createClash('bloodfairies', 'ironjaw', 811)
   s.active = 'enemy'
   s.round = 5
@@ -278,9 +279,9 @@ for (const [left, right] of [
   assert.notEqual(battle, s)
   assert.ok(
     battle.units.some(
-      (u) => u.side === 'player' && u.token && u.keywords.includes('swarm'),
+      (u) => u.side === 'player' && u.token && u.keywords.includes('leech'),
     ),
-    'Banana Bouncer L3 starts a new SWARM fighter',
+    'Ghoul-Et-Lot L3 raises LEECH ghouls',
   )
 }
 {

@@ -97,7 +97,8 @@ export const ACCIDENT_CREW_ART: Readonly<
   },
   countdown: {
     warning: {
-      artKey: 'every-villain-tactics/henchmen/accident-discipline/tells/warning',
+      artKey:
+        'every-villain-tactics/henchmen/accident-discipline/tells/warning',
       title: 'Ninety-Seconders | warning',
       jobId: 80002,
       imageId: 283416,
@@ -109,13 +110,15 @@ export const ACCIDENT_CREW_ART: Readonly<
       imageId: 283417,
     },
     counter: {
-      artKey: 'every-villain-tactics/henchmen/accident-discipline/tells/counter',
+      artKey:
+        'every-villain-tactics/henchmen/accident-discipline/tells/counter',
       title: 'Ninety-Seconders | counter',
       jobId: 80004,
       imageId: 283418,
     },
     captain: {
-      artKey: 'every-villain-tactics/henchmen/accident-discipline/tells/captain',
+      artKey:
+        'every-villain-tactics/henchmen/accident-discipline/tells/captain',
       title: 'Ninety-Seconders | Ticky Tuesday',
       jobId: 80005,
       imageId: 283419,

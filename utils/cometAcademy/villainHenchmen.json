@@ -117,7 +117,9 @@
       "counter": "Use wind or take a different firing angle",
       "story": "Smudge secretly archives the names Ashborn wants erased.",
       "facetType": "SPECIES",
-      "hp": 1
+      "hp": 1,
+      "loyalty": "The names are in the archive, not in the ashes. Take the list.",
+      "defection": "Smudge kept our names alive. I will not burn another record."
     },
     {
       "signature": "mutant-air",
@@ -128,7 +130,9 @@
       "counter": "Intercept the perch or trade an innocuous secret",
       "story": "Grackle refuses to expose children's private correspondence for Kestrel.",
       "facetType": "SPECIES",
-      "hp": 1
+      "hp": 1,
+      "loyalty": "The children's letters stay sealed. You can have the relay key.",
+      "defection": "Grackle never read the children's letters. I'm carrying these keys back to them."
     },
     {
       "signature": "mutant-earth",
@@ -139,7 +143,9 @@
       "counter": "Reposition before their scrape-and-charge windup",
       "story": "Mabel insists Groundswell's demolition hit only the empty holdings of predatory landlords.",
       "facetType": "SPECIES",
-      "hp": 1
+      "hp": 1,
+      "loyalty": "The tenant union wrote this demolition plan. Stop at the occupied homes.",
+      "defection": "Mabel never wanted a brick through a tenant's window. I'm laying mine down."
     },
     {
       "signature": "mutant-water",
@@ -150,7 +156,9 @@
       "counter": "Sever the cable or leave the shoreline",
       "story": "Clack enforces Harbormaster's docking tolls but shelters displaced fishers.",
       "facetType": "SPECIES",
-      "hp": 1
+      "hp": 1,
+      "loyalty": "The fishing families have my spare berth key. Get them to shelter.",
+      "defection": "Clack sheltered us when the harbor froze. I'm hauling the anchor back in."
     },
     {
       "signature": "mutant-discipline",
@@ -161,7 +169,9 @@
       "counter": "Dodge the flourish or strike the ribbon knot",
       "story": "Lotus Guard built teachers, but Madame Practice keeps correcting the opposition's stance.",
       "facetType": "SPECIES",
-      "hp": 1
+      "hp": 1,
+      "loyalty": "I signed up to teach balance, not obedience. Let the students go.",
+      "defection": "Madame Practice always corrected our stance. I'm practicing walking away."
     },
     {
       "signature": "mutant-genius",
@@ -172,7 +182,9 @@
       "counter": "Step outside the lighted dots or knock one tile sideways",
       "story": "Seventh Pip removes pieces of Contingency's predictions to save strangers.",
       "facetType": "SPECIES",
-      "hp": 1
+      "hp": 1,
+      "loyalty": "There was another outcome. I took the piece out myself.",
+      "defection": "Seventh Pip left a gap in the prediction. I'm not filling it."
     },
     {
       "signature": "mutant-birthright",
@@ -183,7 +195,9 @@
       "counter": "Flank the halo's shield line or ring the shelter bell",
       "story": "Pennywing knows the names of people The Guardian treats as a loyal army.",
       "facetType": "SPECIES",
-      "hp": 1
+      "hp": 1,
+      "loyalty": "The shelter keys belong to the residents. Take them.",
+      "defection": "Pennywing kept the residents' names. I'm returning their keys."
     },
     {
       "signature": "mutant-social",
@@ -194,7 +208,9 @@
       "counter": "Inspect the peeling badge to reveal the nonexistent precinct",
       "story": "Grinny longs to be liked without Common Ground's chemical charm.",
       "facetType": "SPECIES",
-      "hp": 1
+      "hp": 1,
+      "loyalty": "I don't want a handshake that someone had to fake. Let them leave.",
+      "defection": "Grinny was the first one to smile without being told. I'm taking off the badge."
     },
     {
       "signature": "tech-fire",

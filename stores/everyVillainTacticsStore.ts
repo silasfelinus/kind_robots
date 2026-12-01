@@ -1,4 +1,9 @@
 import { defineStore } from 'pinia'
+import {
+  mutantActiveAt,
+  mutantBadgeBlocks,
+  mutantShotMap,
+} from '~/utils/everyVillainTactics/mutantCrews'
 import { performFetch } from '~/stores/utils'
 import { useUserStore } from '~/stores/userStore'
 import {
@@ -1432,8 +1437,8 @@ export const useEveryVillainTacticsStore = defineStore(
           ? { ...selected, x: point.x, y: point.y }
           : selected
       return enemies.value
-        .filter((u) => u.hp > 0)
-        .map((u) => previewShot(from, u, state.value.map))
+        .filter((u) => u.hp > 0 && !mutantBadgeBlocks(state.value, from, u))
+        .map((u) => previewShot(from, u, mutantShotMap(state.value)))
         .filter((shot) => shot.hit > 0)
         .sort((a, b) => b.hit - a.hit || a.target.localeCompare(b.target))
     })
@@ -1445,13 +1450,14 @@ export const useEveryVillainTacticsStore = defineStore(
         !shooter ||
         state.value.phase !== 'active' ||
         shooter.ap < 1 ||
-        shooter.fired
+        shooter.fired ||
+        mutantActiveAt(state.value, 'mutant-discipline', shooter)
       )
         return []
       return enemies.value
-        .filter((enemy) => enemy.hp > 0)
+        .filter((enemy) => enemy.hp > 0 && !mutantBadgeBlocks(state.value, shooter, enemy))
         .map((enemy) => ({
-          ...previewShot(shooter, enemy, state.value.map),
+          ...previewShot(shooter, enemy, mutantShotMap(state.value)),
           name: aliasFor(enemy),
         }))
         .filter((target) => target.hit > 0)
@@ -1464,6 +1470,8 @@ export const useEveryVillainTacticsStore = defineStore(
         return 'No action points left. End the turn or select another hero.'
       if (shooter.fired)
         return 'This hero has already fired this turn. Choose another hero.'
+      if (mutantActiveAt(state.value, 'mutant-discipline', shooter))
+        return 'Disarmed by the Fourfold Foils. Step off the marked tile.'
       return 'No clear shot from this position. Move to a better angle, or choose another hero.'
     })
     const aimedTarget = computed(() => {

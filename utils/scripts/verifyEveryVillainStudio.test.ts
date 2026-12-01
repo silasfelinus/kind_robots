@@ -4,6 +4,13 @@ import { henchmanForVillain } from '../cometAcademy/villainHenchmen'
 import { importStage, exportStage } from '../everyVillainTactics/stageShare'
 import { createStory } from '../everyVillainTactics/firstBellStory'
 import {
+  mutantCrewKind,
+  mutantCrewWarningAt,
+  mutantShotMap,
+  mutantBadgeBlocks,
+  mutantShieldFor,
+} from '../everyVillainTactics/mutantCrews'
+import {
   PAINTED_EVT_SUPPORT_ART,
   paintedCrewArtId,
 } from '../everyVillainTactics/revealArt'
@@ -25,6 +32,8 @@ import {
 } from '../everyVillainTactics/studio'
 import {
   applyCrewDefections,
+  applyMutantStuns,
+  mutantCrewPlan,
   availableMove,
   magicCrewCells,
   magicCrewKind,
@@ -1539,6 +1548,129 @@ assert.match(page, /Quarry lieutenant/)
 console.log(
   'Every Villain Studio: preset maps, paint, spawns, LOS, timer and real-rules playtest verified.',
 )
+
+const MUTANT_SIGNATURES = [
+  'mutant-fire', 'mutant-air', 'mutant-earth', 'mutant-water',
+  'mutant-discipline', 'mutant-genius', 'mutant-birthright', 'mutant-social',
+] as const
+for (const signature of MUTANT_SIGNATURES) {
+  const stage = clonePreset('lair-' + signature)
+  const species = henchmanForVillain(signature)
+  assert.ok(species.loyalty && species.defection)
+  for (const perspective of ['hero', 'villain'] as const) {
+    const battle = trainingState(31, stage, { lead: 'accident-fire' })
+    const captain = battle.units.find((unit) => unit.henchmanName === species.captain)!
+    const member = battle.units.find((unit) => unit.henchmanName === species.name)!
+    const hero = battle.units.find((unit) => unit.team === 'squad')!
+    assert.equal(mutantCrewKind(captain), signature)
+    assert.equal(captain.maxHp, 1)
+    assert.equal(member.maxHp, 1)
+    captain.mutantCrewTarget = { x: hero.x, y: hero.y }
+    assert.ok(mutantCrewWarningAt(battle, hero), signature)
+    const saved = createSave({
+      slot: 'auto',
+      perspective,
+      leadSignature: 'accident-fire',
+      stage,
+      state: battle,
+      story: { ...createStory(), current: null },
+    })
+    const loaded = loadSave(JSON.stringify(saved))
+    assert.ok(loaded.ok, signature)
+    assert.deepEqual(loaded.save.state.units.find((unit) => unit.id === captain.id)?.mutantCrewTarget,
+      captain.mutantCrewTarget)
+    captain.hp = 0
+    assert.deepEqual(applyCrewDefections(battle), [
+      species.captain + ': ' + species.loyalty,
+      species.name + ': ' + species.defection,
+    ])
+    assert.equal(member.crewDefected, true)
+  }
+}
+function mutantFixture(signature: (typeof MUTANT_SIGNATURES)[number]) {
+  const battle = trainingState(31, clonePreset('lair-' + signature), { lead: 'accident-fire' })
+  battle.map = { width: 9, height: 9, tiles: {} }
+  const captain = battle.units.find((unit) => mutantCrewKind(unit) === signature)!
+  const hero = battle.units.find((unit) => unit.team === 'squad')!
+  const boss = battle.units.find((unit) => unit.lairMastermind)!
+  battle.units = [hero, captain, boss]
+  battle.selected = hero.id
+  Object.assign(hero, { x: 4, y: 4, hp: 3, ap: 2, moved: false, fired: false, statuses: [] })
+  Object.assign(captain, { x: 4, y: 2, ap: 2, mutantCrewTarget: { x: 4, y: 4 } })
+  Object.assign(boss, { x: 4, y: 1 })
+  return { battle, captain, hero, boss }
+}
+{
+  const { battle, captain } = mutantFixture('mutant-fire')
+  captain.mutantCrewTarget = { x: 4, y: 3 }
+  mutantCrewPlan(battle, captain)
+  assert.equal(tileAt(mutantShotMap(battle), { x: 4, y: 3 }).wall, true)
+  assert.equal(tileAt(battle.map, { x: 4, y: 3 }).wall, undefined)
+  captain.hp = 0
+  assert.equal(mutantShotMap(battle), battle.map)
+}
+{
+  const { battle, captain, hero } = mutantFixture('mutant-water')
+  mutantCrewPlan(battle, captain)
+  assert.equal(mutantCrewWarningAt(battle, hero), 'ROOTED')
+  assert.equal(availableMove(battle, { x: 5, y: 4 }), false)
+  captain.hp = 0
+  assert.equal(availableMove(battle, { x: 5, y: 4 }), true)
+}
+{
+  const { battle, captain, boss, hero } = mutantFixture('mutant-discipline')
+  mutantCrewPlan(battle, captain)
+  assert.equal(fireSelected(battle, boss), false)
+  assert.equal(moveSelected(battle, { x: 5, y: 4 }), true)
+  assert.equal(mutantCrewWarningAt(battle, hero), null)
+}
+{
+  const { battle, captain, hero } = mutantFixture('mutant-genius')
+  mutantCrewPlan(battle, captain)
+  applyMutantStuns(battle)
+  assert.equal(hero.ap, 1)
+}
+{
+  const { battle, captain, hero, boss } = mutantFixture('mutant-birthright')
+  captain.mutantCrewTarget = { x: boss.x, y: boss.y }
+  mutantCrewPlan(battle, captain)
+  assert.equal(mutantShieldFor(battle, hero, boss)?.id, captain.id)
+  assert.equal(mutantShieldFor(battle, { ...hero, x: 4, y: 0 }, boss), null)
+  battle.seed = 1
+  const hp = boss.hp
+  assert.ok(fireSelected(battle, boss))
+  assert.equal(boss.hp, hp)
+  assert.equal(captain.hp, 0)
+}
+{
+  const { battle, captain, hero, boss } = mutantFixture('mutant-social')
+  captain.mutantCrewTarget = { x: boss.x, y: boss.y }
+  mutantCrewPlan(battle, captain)
+  assert.equal(mutantBadgeBlocks(battle, hero, boss), true)
+  assert.equal(fireSelected(battle, boss), false)
+  assert.equal(mutantBadgeBlocks(battle, { ...hero, x: 3, y: 1 }, boss), false)
+}
+{
+  const { battle, captain, hero } = mutantFixture('mutant-earth')
+  const prop = battle.rules!.props[0]!
+  const live = battle.field!.props.find((entry) => entry.id === prop.id)!
+  captain.mutantCrewTarget = { x: prop.x, y: prop.y }
+  Object.assign(hero, { x: prop.x, y: prop.y })
+  mutantCrewPlan(battle, captain)
+  assert.equal(live.hp, 0)
+  assert.equal(hero.hp, 2)
+}
+{
+  const { battle, captain } = mutantFixture('mutant-air')
+  battle.field!.held = 1
+  captain.x = 5
+  captain.y = 1
+  captain.mutantCrewTarget = { x: 6, y: 0 }
+  mutantCrewPlan(battle, captain)
+  assert.equal(battle.field!.held, 0)
+  assert.deepEqual({ x: captain.x, y: captain.y }, { x: 6, y: 0 })
+}
+assert.match(page, /data-testid="tactics-mutant-crew-warning"/)
 
 const shelfTime = '2026-11-28T11:43:00.000Z'
 const shelf = newPrivateDraftArchive()

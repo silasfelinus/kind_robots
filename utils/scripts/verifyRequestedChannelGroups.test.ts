@@ -227,6 +227,7 @@ for (const path of [
   'arcade/slime-city-duels',
   'admin/slime-city',
   'admin/slime-city-review',
+  'admin/slime-city-radio',
 ]) {
   const tab = nav(path)
   const cover =

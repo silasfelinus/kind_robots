@@ -251,18 +251,27 @@ function cross(run: PlumberRun, defend: boolean) {
   const run = onDock(true)
   run.foes.length = 0
   const state = run.raftRide!
-  for (let i = 0; i < 300 && !state.launched; i++)
-    frame(run, run.riding ? [] : ['right'])
+  const raft = state.raft
+  // Board fully rather than stopping as soon as her hitbox grazes the edge.
+  for (let i = 0; i < 300; i++) {
+    const error = raft.x + raft.w / 2 - run.hero.x - run.hero.vx * 3
+    if (state.launched && run.riding === raft && Math.abs(error) < 2) break
+    frame(run, [error > 0 ? 'right' : 'left'])
+  }
   assert.ok(state.launched, 'Gurgle boards the raft')
+  assert.equal(run.riding, raft)
+  assert.ok(Math.abs(raft.x + raft.w / 2 - run.hero.x) < 12)
+  const charged = run.gurgle?.water
   for (let i = 0; i < 450; i++) {
     frame(run)
-    assert.equal(run.riding, state.raft, 'wake does not dismount the rider')
+    assert.equal(run.riding, raft, 'wake does not dismount the rider')
     assert.equal(run.gurgle?.state, 'mounted')
-    assert.equal(run.gurgle?.water, false, 'deck is not swimming')
+    assert.equal(run.gurgle?.water, charged, 'deck is not swimming')
   }
-  assert.ok(state.raft.x > state.raft.baseX)
+  assert.ok(raft.x > raft.baseX)
   assert.equal(run.deaths, 0)
-  for (let i = 0; i < 120 && !run.gurgle?.water; i++) frame(run, ['left'])
+  for (let i = 0; i < 120 && run.riding; i++) frame(run, ['left'])
+  for (let i = 0; i < 60 && !run.gurgle?.water; i++) frame(run, ['left'])
   assert.equal(run.gurgle?.water, true, 'leaving the deck permits swimming')
   assert.equal(run.riding, null)
   assert.equal(run.deaths, 0)

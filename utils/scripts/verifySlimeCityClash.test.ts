@@ -255,6 +255,11 @@ assert.equal(
   'exactly one title screen',
 )
 assert.match(gamePage, /data-testid="slime-settings"/)
+assert.match(gamePage, /SlimeCitySoundToggle[\s\S]*?data-testid="slime-settings-tab"/)
+assert.doesNotMatch(splash, /slime-splash-settings/)
+assert.match(gamePage, /class="sc-settings-body kr-scroll"/)
+assert.match(gamePage, /settingsPane === 'audio'/)
+assert.match(gamePage, /settingsPane === 'account'/)
 assert.match(gamePage, /data-testid="slime-card-inspector"/)
 // Silas, 2026-11-11 PT: "Practice is redundant ... change it entirely to Vs."
 assert.match(gamePage, /data-testid="slime-vs-tab"/)

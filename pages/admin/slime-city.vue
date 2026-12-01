@@ -85,6 +85,24 @@
               >
             </button>
             <SlimeCitySoundToggle class="sc-tab-sound" />
+            <button
+              type="button"
+              class="sc-settings-tab"
+              :class="{ active: lab.view === 'settings' }"
+              aria-label="Game settings"
+              title="Game settings"
+              data-testid="slime-settings-tab"
+              @click="openSettings"
+            >
+              <SlimeCityArtwork
+                class="sc-settings-icon"
+                :image-id="slimeArtId('ui', 'settings-control')"
+                :fallback-image-id="slimeArtId('cards', 'overclock')"
+                alt=""
+                fallback="Settings"
+                compact
+              />
+            </button>
             <SlimeCityRadioToggle class="sc-tab-radio" />
           </nav>
           <div
@@ -142,188 +160,196 @@
         <SlimeCitySplash v-if="lab.view === 'home'" data-testid="slime-home" />
         <section
           v-else-if="lab.view === 'settings'"
-          class="sc-stage sc-settings kr-scroll"
+          class="sc-stage sc-settings"
           aria-label="Slime City settings"
           data-testid="slime-settings"
         >
-          <h2 class="sc-settings-heading">GAME SETTINGS</h2>
-          <p>
-            Choose how the next Clash starts. Your choice is remembered on this
-            device. Your current fight is not affected.
-          </p>
-          <fieldset>
-            <legend>DEFAULT CLASH DECK</legend>
+          <div class="sc-settings-top">
+            <h2 class="sc-settings-heading">GAME SETTINGS</h2>
             <button
               type="button"
-              :aria-pressed="lab.clashFormat === 'solo'"
-              @click="setDefaultFormat('solo')"
+              class="sc-settings-back"
+              @click="closeSettings"
             >
-              SOLO · 20 CARDS
+              DONE
             </button>
+          </div>
+          <nav class="sc-settings-nav" aria-label="Settings sections">
             <button
+              v-for="pane in settingsPanes"
+              :key="pane.id"
               type="button"
-              :aria-pressed="lab.clashFormat === 'alliance'"
-              @click="setDefaultFormat('alliance')"
+              :aria-pressed="settingsPane === pane.id"
+              @click="settingsPane = pane.id"
             >
-              ALLIANCE · 20 CARDS
+              {{ pane.label }}
             </button>
-          </fieldset>
-          <fieldset data-testid="slime-settings-sound">
-            <legend>SOUND</legend>
-            <button
-              type="button"
-              :aria-pressed="sound.sound"
-              data-testid="slime-settings-sound-all"
-              @click="sound.setSound(!sound.sound)"
-            >
-              ALL SOUND · {{ sound.sound ? 'ON' : 'OFF' }}
-            </button>
-            <button
-              type="button"
-              :aria-pressed="sound.music"
-              :disabled="!sound.sound"
-              data-testid="slime-settings-music"
-              @click="sound.setMusic(!sound.music)"
-            >
-              MUSIC · {{ sound.music ? 'ON' : 'OFF' }}
-            </button>
-            <button
-              type="button"
-              :aria-pressed="sound.effects"
-              :disabled="!sound.sound"
-              data-testid="slime-settings-effects"
-              @click="sound.setEffects(!sound.effects)"
-            >
-              EFFECTS · {{ sound.effects ? 'ON' : 'OFF' }}
-            </button>
-          </fieldset>
-          <fieldset data-testid="slime-settings-radio">
-            <legend>RADIO</legend>
-            <button
-              type="button"
-              :aria-pressed="!sound.radioStation"
-              data-testid="slime-settings-radio-off"
-              @click="sound.tuneRadio(null)"
-            >
-              OFF · CHIPTUNES
-            </button>
-            <button
-              v-for="station in onAirStations"
-              :key="station.id"
-              type="button"
-              :aria-pressed="sound.radioStation === station.id"
-              :title="station.tagline"
-              :data-testid="`slime-settings-radio-${station.id}`"
-              @click="sound.tuneRadio(station.id)"
-            >
-              {{ station.name.toUpperCase() }} · {{ station.dial }}
-            </button>
-            <button
-              v-if="sound.radioStation && sound.nowPlaying"
-              type="button"
-              data-testid="slime-settings-radio-skip"
-              @click="sound.skipRadio()"
-            >
-              NEXT · {{ sound.nowPlaying.title.toUpperCase() }}
-            </button>
-            <p v-if="sound.radioStatus === 'unavailable'" role="status">
-              Slime City Radio needs a signed-in account.
-            </p>
-          </fieldset>
-          <fieldset data-testid="slime-settings-motion">
-            <legend>MOTION</legend>
-            <button
-              type="button"
-              :aria-pressed="lab.reducedMotion"
-              data-testid="slime-settings-reduced-motion"
-              @click="lab.setReducedMotion(!lab.reducedMotion)"
-            >
-              REDUCED MOTION · {{ lab.reducedMotion ? 'ON' : 'OFF' }}
-            </button>
-          </fieldset>
-          <fieldset data-testid="slime-settings-clash-speed">
-            <legend>CLASH SPEED</legend>
-            <button
-              v-for="speed in CLASH_SPEEDS"
-              :key="speed"
-              type="button"
-              :aria-pressed="lab.clashSpeed === speed"
-              :data-testid="`slime-settings-speed-${speed}`"
-              @click="lab.setClashSpeed(speed)"
-            >
-              {{ speed.toUpperCase() }}
-            </button>
-          </fieldset>
-          <fieldset data-testid="slime-settings-text">
-            <legend>TEXT</legend>
-            <button
-              type="button"
-              :aria-pressed="lab.largeText"
-              data-testid="slime-settings-large-text"
-              @click="lab.setLargeText(!lab.largeText)"
-            >
-              LARGE TEXT · {{ lab.largeText ? 'ON' : 'OFF' }}
-            </button>
-            <button
-              type="button"
-              :aria-pressed="lab.highContrast"
-              data-testid="slime-settings-high-contrast"
-              @click="lab.setHighContrast(!lab.highContrast)"
-            >
-              HIGH CONTRAST · {{ lab.highContrast ? 'ON' : 'OFF' }}
-            </button>
-          </fieldset>
-          <fieldset>
-            <legend>DASHBOARD</legend>
-            <GameHeaderPin
-              game-route="/play/slime-city"
-              :default-pinned="pvp.pendingTurns > 0"
-            />
-          </fieldset>
-          <fieldset data-testid="slime-settings-reset">
-            <legend>RESET PROGRESS</legend>
-            <template v-if="lab.canResetJourney">
-              <label for="slime-reset-confirm">
-                Erase this device's guest progress: Tower, decks and saves. Type
-                RESET to confirm.
-              </label>
-              <input
-                id="slime-reset-confirm"
-                v-model="resetTyped"
-                type="text"
-                autocomplete="off"
-                data-testid="slime-settings-reset-input"
-              />
-              <button
-                type="button"
-                :disabled="resetTyped.trim().toUpperCase() !== 'RESET'"
-                data-testid="slime-settings-reset-confirm"
-                @click="confirmReset"
-              >
-                RESET PROGRESS
-              </button>
-            </template>
-            <p v-else>
-              Signed-in progress is saved to your account and is not reset here.
-            </p>
-            <p v-if="lab.resetMessage" role="status">{{ lab.resetMessage }}</p>
-          </fieldset>
-          <p class="sc-settings-collection">
-            Everyone starts with {{ lab.baseCollectionSize }} base cards: each
-            crew's twenty-card starter deck and twenty mercenaries. Every other
-            card is earned in play or from Meat packs.
-          </p>
-          <p>
-            Tap a collection card to inspect its rules and evolutions. Every
-            Clash deck contains exactly 20 unique cards.
-          </p>
-          <button
-            type="button"
-            class="sc-settings-back"
-            @click="lab.view = 'home'"
-          >
-            BACK TO TITLE
-          </button>
+          </nav>
+          <div class="sc-settings-body kr-scroll">
+            <div v-if="settingsPane === 'game'" class="sc-settings-grid">
+              <fieldset>
+                <legend>DEFAULT CLASH DECK</legend>
+                <button
+                  type="button"
+                  :aria-pressed="lab.clashFormat === 'solo'"
+                  @click="setDefaultFormat('solo')"
+                >
+                  SOLO · 20 CARDS
+                </button>
+                <button
+                  type="button"
+                  :aria-pressed="lab.clashFormat === 'alliance'"
+                  @click="setDefaultFormat('alliance')"
+                >
+                  ALLIANCE · 20 CARDS
+                </button>
+              </fieldset>
+              <fieldset data-testid="slime-settings-motion">
+                <legend>MOTION</legend>
+                <button
+                  type="button"
+                  :aria-pressed="lab.reducedMotion"
+                  data-testid="slime-settings-reduced-motion"
+                  @click="lab.setReducedMotion(!lab.reducedMotion)"
+                >
+                  REDUCED MOTION · {{ lab.reducedMotion ? 'ON' : 'OFF' }}
+                </button>
+              </fieldset>
+              <fieldset data-testid="slime-settings-clash-speed">
+                <legend>CLASH SPEED</legend>
+                <button
+                  v-for="speed in CLASH_SPEEDS"
+                  :key="speed"
+                  type="button"
+                  :aria-pressed="lab.clashSpeed === speed"
+                  :data-testid="`slime-settings-speed-${speed}`"
+                  @click="lab.setClashSpeed(speed)"
+                >
+                  {{ speed.toUpperCase() }}
+                </button>
+              </fieldset>
+              <fieldset data-testid="slime-settings-text">
+                <legend>TEXT</legend>
+                <button
+                  type="button"
+                  :aria-pressed="lab.largeText"
+                  data-testid="slime-settings-large-text"
+                  @click="lab.setLargeText(!lab.largeText)"
+                >
+                  LARGE TEXT · {{ lab.largeText ? 'ON' : 'OFF' }}
+                </button>
+                <button
+                  type="button"
+                  :aria-pressed="lab.highContrast"
+                  data-testid="slime-settings-high-contrast"
+                  @click="lab.setHighContrast(!lab.highContrast)"
+                >
+                  HIGH CONTRAST · {{ lab.highContrast ? 'ON' : 'OFF' }}
+                </button>
+              </fieldset>
+            </div>
+            <div v-if="settingsPane === 'audio'" class="sc-settings-grid">
+              <fieldset data-testid="slime-settings-sound">
+                <legend>SOUND</legend>
+                <button
+                  type="button"
+                  :aria-pressed="sound.sound"
+                  data-testid="slime-settings-sound-all"
+                  @click="sound.setSound(!sound.sound)"
+                >
+                  ALL SOUND · {{ sound.sound ? 'ON' : 'OFF' }}
+                </button>
+                <button
+                  type="button"
+                  :aria-pressed="sound.music"
+                  :disabled="!sound.sound"
+                  data-testid="slime-settings-music"
+                  @click="sound.setMusic(!sound.music)"
+                >
+                  MUSIC · {{ sound.music ? 'ON' : 'OFF' }}
+                </button>
+                <button
+                  type="button"
+                  :aria-pressed="sound.effects"
+                  :disabled="!sound.sound"
+                  data-testid="slime-settings-effects"
+                  @click="sound.setEffects(!sound.effects)"
+                >
+                  EFFECTS · {{ sound.effects ? 'ON' : 'OFF' }}
+                </button>
+              </fieldset>
+              <fieldset data-testid="slime-settings-radio">
+                <legend>RADIO</legend>
+                <button
+                  type="button"
+                  :aria-pressed="!sound.radioStation"
+                  data-testid="slime-settings-radio-off"
+                  @click="sound.tuneRadio(null)"
+                >
+                  OFF · CHIPTUNES
+                </button>
+                <button
+                  v-for="station in onAirStations"
+                  :key="station.id"
+                  type="button"
+                  :aria-pressed="sound.radioStation === station.id"
+                  :title="station.tagline"
+                  :data-testid="`slime-settings-radio-${station.id}`"
+                  @click="sound.tuneRadio(station.id)"
+                >
+                  {{ station.name.toUpperCase() }} · {{ station.dial }}
+                </button>
+                <button
+                  v-if="sound.radioStation && sound.nowPlaying"
+                  type="button"
+                  data-testid="slime-settings-radio-skip"
+                  @click="sound.skipRadio()"
+                >
+                  NEXT · {{ sound.nowPlaying.title.toUpperCase() }}
+                </button>
+                <p v-if="sound.radioStatus === 'unavailable'" role="status">
+                  Slime City Radio needs a signed-in account.
+                </p>
+              </fieldset>
+            </div>
+            <div v-if="settingsPane === 'account'" class="sc-settings-grid">
+              <fieldset>
+                <legend>DASHBOARD</legend>
+                <GameHeaderPin
+                  game-route="/play/slime-city"
+                  :default-pinned="pvp.pendingTurns > 0"
+                />
+              </fieldset>
+              <fieldset data-testid="slime-settings-reset">
+                <legend>RESET PROGRESS</legend>
+                <template v-if="lab.canResetJourney">
+                  <label for="slime-reset-confirm">
+                    Erase this device's guest progress: Tower, decks and saves. Type
+                    RESET to confirm.
+                  </label>
+                  <input
+                    id="slime-reset-confirm"
+                    v-model="resetTyped"
+                    type="text"
+                    autocomplete="off"
+                    data-testid="slime-settings-reset-input"
+                  />
+                  <button
+                    type="button"
+                    :disabled="resetTyped.trim().toUpperCase() !== 'RESET'"
+                    data-testid="slime-settings-reset-confirm"
+                    @click="confirmReset"
+                  >
+                    RESET PROGRESS
+                  </button>
+                </template>
+                <p v-else>
+                  Signed-in progress is saved to your account and is not reset here.
+                </p>
+                <p v-if="lab.resetMessage" role="status">{{ lab.resetMessage }}</p>
+              </fieldset>
+            </div>
+          </div>
         </section>
         <section
           v-else-if="lab.view === 'city'"
@@ -1329,6 +1355,22 @@ const activeMode = computed(() => {
 /** Settings: the format the next Clash and the deck builder start in. */
 function setDefaultFormat(format: 'solo' | 'alliance'): void {
   lab.setDefaultClashFormat(format)
+}
+const settingsPanes = [
+  { id: 'game', label: 'GAME & ACCESSIBILITY' },
+  { id: 'audio', label: 'SOUND & RADIO' },
+  { id: 'account', label: 'DASHBOARD & SAVE' },
+] as const
+const settingsPane = ref<(typeof settingsPanes)[number]['id']>('game')
+const previousSettingsView = ref<typeof lab.view>('home')
+function openSettings(): void {
+  if (lab.view === 'settings') return closeSettings()
+  previousSettingsView.value = lab.view
+  settingsPane.value = 'game'
+  lab.view = 'settings'
+}
+function closeSettings(): void {
+  lab.view = previousSettingsView.value
 }
 const resetTyped = ref('')
 async function confirmReset(): Promise<void> {
@@ -3166,33 +3208,80 @@ onUnmounted(() => {
   }
 }
 
+.sc-tabs .sc-settings-tab {
+  display: grid;
+  place-items: center;
+  min-width: 2.3rem;
+  padding: 0.2rem;
+}
+.sc-settings-icon {
+  width: 1.8rem;
+  height: 1.8rem;
+}
 .sc-settings {
-  padding: clamp(1rem, 4vw, 3rem);
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  min-height: 0;
+  gap: 0.5rem;
+  padding: clamp(0.55rem, 2cqw, 1.1rem);
   background: radial-gradient(ellipse at 50% 0%, #273f41, #0a101b 70%);
-  overflow: auto;
+  overflow: hidden;
+}
+.sc-settings-top,
+.sc-settings-nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.sc-settings-top {
+  justify-content: space-between;
 }
 .sc-settings-heading {
-  font-size: clamp(1.5rem, 4vw, 3rem);
+  font-size: clamp(1.2rem, 3cqw, 2rem);
   font-weight: 950;
   color: #c5ff59;
 }
+.sc-settings-nav button,
+.sc-settings-back {
+  padding: 0.35rem 0.65rem;
+  font-weight: 800;
+  font-size: 0.75rem;
+  border: 1px solid #638478;
+  border-radius: 0.4rem;
+}
+.sc-settings-body {
+  min-height: 0;
+  overflow: auto;
+}
+.sc-settings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  align-items: start;
+  gap: 0.5rem;
+}
 .sc-settings p {
   color: #d6e6dd;
-  max-width: 42rem;
-  margin: 0.8rem 0 1.3rem;
+  margin: 0.2rem 0;
+  font-size: 0.85rem;
 }
 .sc-settings fieldset {
+  min-width: 0;
   border: 1px solid #638478;
-  border-radius: 1rem;
-  padding: 1rem;
-  margin-bottom: 1rem;
+  border-radius: 0.65rem;
+  padding: 0.55rem;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.7rem;
+  gap: 0.4rem;
+}
+.sc-settings fieldset button {
+  padding: 0.35rem 0.55rem;
+  font-size: 0.75rem;
 }
 .sc-settings legend {
-  padding: 0 0.5rem;
+  padding: 0 0.35rem;
   font-weight: 900;
+  font-size: 0.8rem;
 }
 .sc-settings button[aria-pressed='true'] {
   background: #c5ff59;

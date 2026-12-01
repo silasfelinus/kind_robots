@@ -4,6 +4,8 @@
  * projects/tarot-studio/art/UI-1.yaml (krea2 watercolor, 1344x768). The other
  * hero candidate (artimage 283290, the hilltop observatory) stays in the archive.
  */
+import type { CollectibleBoardIcons } from '../collectibles/types'
+
 export type TarotInterfaceArt = { src: string; alt: string }
 
 export type TarotArtView =
@@ -56,4 +58,33 @@ export const TAROT_VIEW_ART: Record<TarotArtView, TarotInterfaceArt> = {
   },
   achievements: TAROT_HERO,
   settings: TAROT_HERO,
+}
+
+/**
+ * Thematic icons (conductor projects/tarot-studio/art/UI-ICONS-1.yaml, krea2 watercolor on violet), replacing
+ * the Moonbeam glyph, the free-pack and streak emoji, the CSS-drawn pack and the ✦ marks.
+ */
+export const TAROT_STAR_MARK: TarotInterfaceArt = {
+  src: '/images/generated/2026/12/artimage-283407-a26018ba.webp',
+  alt: '',
+}
+
+export const TAROT_COLLECTIBLE_ICONS: CollectibleBoardIcons = {
+  currency: {
+    src: '/images/generated/2026/12/artimage-283405-2c9dc0e6.webp',
+    alt: 'Moonbeams',
+  },
+  packPass: {
+    src: '/images/generated/2026/12/artimage-283392-0254ede6.webp',
+    alt: 'Free pack pass',
+  },
+  streak: {
+    src: '/images/generated/2026/12/artimage-283406-54b67c1c.webp',
+    alt: 'Daily streak',
+  },
+  pack: {
+    src: '/images/generated/2026/12/artimage-283395-278ff272.webp',
+    alt: 'A sealed Kind Tarot pack glowing at its edges',
+  },
+  mark: TAROT_STAR_MARK,
 }

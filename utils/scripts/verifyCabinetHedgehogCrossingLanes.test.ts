@@ -43,6 +43,7 @@ import {
   stepHeron,
 } from '../arcade/hedgehogCrossing/rules'
 import type { Heron } from '../arcade/hedgehogCrossing/rules'
+import { crossingMusic, specialFor, sweepFruit, type SpecialCrossing } from '../arcade/hedgehogCrossing/legOne'
 import { RAMPS } from '../arcade/snes'
 import { emptyInput, type InputFrame } from '../arcade/types'
 
@@ -70,6 +71,10 @@ function hoglet(x: number, row: number): Hoglet {
 type Banner = { text: string; sub?: string; ticks: number }
 type Game = {
   score: number
+  special: SpecialCrossing | null
+  home: boolean[]
+  pickUp(): void
+  arriveAtHedge(): void
   level: number
   lives: number
   over: boolean
@@ -533,6 +538,44 @@ const CREEK = [1, 2, 3, 4, 5]
   idle(game, 91)
   assert.equal(game.banner?.text, 'SNAPPING LOG', 'then the newcomer')
   assert.ok(game.banner?.sub && game.banner.sub.length <= 44, 'fits the board')
+}
+
+// Special crossings: delivery is required, not just an ornamental bonus.
+{
+  const game = calm(play(3, 3))
+  assert.equal(game.special?.kind, 'ladybugs')
+  stand(game, 150, 0)
+  game.arriveAtHedge()
+  assert.equal(game.home.some(Boolean), false, 'empty-handed arrival does not clear a home')
+  stand(game, 150, 6)
+  game.pickUp()
+  assert.equal(game.special?.carried, 150)
+  stand(game, 150, 0)
+  game.arriveAtHedge()
+  assert.equal(game.special?.delivered, 1)
+  assert.equal(game.special?.carried, null)
+  assert.ok(game.home[2])
+}
+{
+  const s = specialFor(8)!
+  s.waiting.pop()
+  s.delivered = 1
+  s.sweep = 1
+  assert.ok(sweepFruit(s))
+  assert.equal(s.waiting.length, 5)
+  assert.equal(s.delivered, 0)
+  const game = calm(play(3, 8))
+  for (const x of [50, 90, 150, 210, 250]) {
+    stand(game, x, 6)
+    game.pickUp()
+  }
+  assert.equal(game.special?.delivered, 5)
+  stand(game, 150, 0)
+  game.arriveAtHedge()
+  assert.ok(game.home[2])
+  assert.notEqual(crossingMusic(1, false), crossingMusic(1, true))
+  assert.notEqual(crossingMusic(1, false), crossingMusic(6, false))
+  assert.equal(crossingMusic(6, true), crossingMusic(6, true))
 }
 
 // --- the pilot from level 6 up: runs still end, the attract demo scores nothing --------------------

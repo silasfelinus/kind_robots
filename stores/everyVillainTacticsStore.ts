@@ -1,5 +1,8 @@
 import { defineStore } from 'pinia'
-import { psychicDecoyFor, psychicShotMap } from '~/utils/everyVillainTactics/psychicCrews'
+import {
+  psychicDecoyFor,
+  psychicShotMap,
+} from '~/utils/everyVillainTactics/psychicCrews'
 import {
   mutantActiveAt,
   mutantBadgeBlocks,
@@ -1443,7 +1446,14 @@ export const useEveryVillainTacticsStore = defineStore(
           : selected
       return enemies.value
         .filter((u) => u.hp > 0 && !mutantBadgeBlocks(state.value, from, u))
-        .map((u) => ({ ...previewShot(from, psychicDecoyFor(state.value, from, u) ?? u, psychicShotMap(state.value)), target: u.id }))
+        .map((u) => ({
+          ...previewShot(
+            from,
+            psychicDecoyFor(state.value, from, u) ?? u,
+            psychicShotMap(state.value),
+          ),
+          target: u.id,
+        }))
         .filter((shot) => shot.hit > 0)
         .sort((a, b) => b.hit - a.hit || a.target.localeCompare(b.target))
     })
@@ -1467,9 +1477,14 @@ export const useEveryVillainTacticsStore = defineStore(
         .map((enemy) => {
           const decoy = psychicDecoyFor(state.value, shooter, enemy)
           return {
-            ...previewShot(shooter, decoy ?? enemy, psychicShotMap(state.value)),
+            ...previewShot(
+              shooter,
+              decoy ?? enemy,
+              psychicShotMap(state.value),
+            ),
             target: enemy.id,
-            name: aliasFor(enemy) + (decoy ? ' (via ' + aliasFor(decoy) + ')' : ''),
+            name:
+              aliasFor(enemy) + (decoy ? ' (via ' + aliasFor(decoy) + ')' : ''),
           }
         })
         .filter((target) => target.hit > 0)

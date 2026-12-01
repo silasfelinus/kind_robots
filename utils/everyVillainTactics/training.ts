@@ -1037,7 +1037,9 @@ export function movementCost(state: TrainingState, unit: Unit, to: Cell) {
     (drytapSlickAt(state, to) ? 1 : 0) +
     (unit.team === 'squad' && techCrewObstacleAt(state, to) ? 1 : 0) +
     alienMovementSurcharge(state, unit, to) +
-    (unit.team === 'squad' && psychicActiveAt(state, 'psychic-water', to) ? 1 : 0)
+    (unit.team === 'squad' && psychicActiveAt(state, 'psychic-water', to)
+      ? 1
+      : 0)
   )
 }
 function note(state: TrainingState, message: string) {
@@ -1275,9 +1277,15 @@ function triggerReactions(state: TrainingState, moved: Unit) {
     (u) => u.team !== moved.team && u.hp > 0 && u.overwatch,
   )) {
     if (mutantBadgeBlocks(state, enemy, moved)) continue
-    const result = resolveOverwatch(state, psychicShotMap(state), enemy, moved, {
-      reachBonus: jingleReachBonus(state, enemy),
-    })
+    const result = resolveOverwatch(
+      state,
+      psychicShotMap(state),
+      enemy,
+      moved,
+      {
+        reachBonus: jingleReachBonus(state, enemy),
+      },
+    )
     if (!result) continue
     strikeProp(state, moved, result.chance.cover)
     recordImpact(state, enemy, moved, result.hit)
@@ -1330,7 +1338,13 @@ export function fireSelected(state: TrainingState, target: Unit): boolean {
   const result = attack(state, shooter, target, 2)
   if (!result) return false
   if (original.id !== target.id)
-    note(state, aliasFor(target) + ' diverts the shot aimed at ' + aliasFor(original) + '.')
+    note(
+      state,
+      aliasFor(target) +
+        ' diverts the shot aimed at ' +
+        aliasFor(original) +
+        '.',
+    )
   if (result.intercepted) {
     recordImpact(state, shooter, result.intercepted, true)
     note(
@@ -4012,9 +4026,15 @@ export function psychicOnMove(state: TrainingState, unit: Unit) {
     hurtUnit(state, unit, 1)
     note(state, aliasFor(unit) + ' steps into a nightmare flame.')
   }
-  if (state.units.some((enemy) => enemy.hp > 0 &&
-      psychicCrewKind(enemy) === 'psychic-genius' && enemy.psychicCrewTarget &&
-      gridDistance(enemy.psychicCrewTarget, unit) === 0)) {
+  if (
+    state.units.some(
+      (enemy) =>
+        enemy.hp > 0 &&
+        psychicCrewKind(enemy) === 'psychic-genius' &&
+        enemy.psychicCrewTarget &&
+        gridDistance(enemy.psychicCrewTarget, unit) === 0,
+    )
+  ) {
     if (!unit.statuses.includes('marked')) unit.statuses.push('marked')
     note(state, aliasFor(unit) + ' walks into the predicted square.')
   }
@@ -4025,9 +4045,12 @@ export function psychicCrewPlan(state: TrainingState, enemy: Unit): boolean {
   if (!kind) return false
   if (enemy.hp <= 0) return true
   if (enemy.psychicCrewActive) enemy.psychicCrewActive = null
-  const heroes = state.units.filter((unit) => unit.team === 'squad' && unit.hp > 0)
-  const partners = state.units.filter((unit) =>
-    unit.team === enemy.team && unit.hp > 0 && unit.id !== enemy.id)
+  const heroes = state.units.filter(
+    (unit) => unit.team === 'squad' && unit.hp > 0,
+  )
+  const partners = state.units.filter(
+    (unit) => unit.team === enemy.team && unit.hp > 0 && unit.id !== enemy.id,
+  )
   const center = enemy.psychicCrewTarget
   const counter = enemy.psychicCrewCounter
   if (center) {
@@ -4038,21 +4061,31 @@ export function psychicCrewPlan(state: TrainingState, enemy: Unit): boolean {
     if (!inside(state.map, center) || tileAt(state.map, center).wall)
       note(state, aliasFor(enemy) + ' loses the marked square.')
     else if (kind === 'psychic-fire') {
-      const soothed = state.civilians?.some((civilian) =>
-        civilian.status === 'rescued' && gridDistance(civilian, center) <= 2)
+      const soothed = state.civilians?.some(
+        (civilian) =>
+          civilian.status === 'rescued' && gridDistance(civilian, center) <= 2,
+      )
       if (!soothed) {
         enemy.psychicCrewActive = center
-        if (victim && !victim.statuses.includes('guarded')) hurtUnit(state, victim, 1)
+        if (victim && !victim.statuses.includes('guarded'))
+          hurtUnit(state, victim, 1)
         note(state, aliasFor(enemy) + ' ignites the nightmare.')
       } else note(state, aliasFor(enemy) + ' has the nightmare soothed.')
     } else if (kind === 'psychic-air') {
-      if (counter && !actorAt(state, counter) && tileAt(state.map, center).cover) {
+      if (
+        counter &&
+        !actorAt(state, counter) &&
+        tileAt(state.map, center).cover
+      ) {
         enemy.psychicCrewActive = center
         note(state, aliasFor(enemy) + ' suspends the cover.')
       } else note(state, aliasFor(enemy) + ' loses the receipt.')
     } else if (kind === 'psychic-earth') {
-      if (victim && !victim.statuses.includes('guarded') &&
-        !victim.statuses.includes('suppressed')) {
+      if (
+        victim &&
+        !victim.statuses.includes('guarded') &&
+        !victim.statuses.includes('suppressed')
+      ) {
         victim.statuses.push('suppressed')
         note(state, aliasFor(enemy) + ' broadcasts the buried secret.')
       }
@@ -4062,28 +4095,52 @@ export function psychicCrewPlan(state: TrainingState, enemy: Unit): boolean {
         note(state, aliasFor(enemy) + ' leaves a pool of grief.')
       } else note(state, aliasFor(enemy) + ' has the letter intercepted.')
     } else if (kind === 'psychic-discipline') {
-      if (psychicShelfLandings(state, enemy).some((cell) => gridDistance(cell, center) === 0) &&
-        !rivalHazardAt(state, center)) {
+      if (
+        psychicShelfLandings(state, enemy).some(
+          (cell) => gridDistance(cell, center) === 0,
+        ) &&
+        !rivalHazardAt(state, center)
+      ) {
         enemy.x = center.x
         enemy.y = center.y
         enemy.moved = true
         triggerReactions(state, enemy)
-        const nearby = heroes.filter((hero) => hero.hp > 0 &&
-          gridDistance(enemy, hero) <= 2 && lineOfSight(state.map, enemy, hero))
-          .sort((a,b) => gridDistance(enemy,a) - gridDistance(enemy,b) || a.id.localeCompare(b.id))[0]
+        const nearby = heroes
+          .filter(
+            (hero) =>
+              hero.hp > 0 &&
+              gridDistance(enemy, hero) <= 2 &&
+              lineOfSight(state.map, enemy, hero),
+          )
+          .sort(
+            (a, b) =>
+              gridDistance(enemy, a) - gridDistance(enemy, b) ||
+              a.id.localeCompare(b.id),
+          )[0]
         if (enemy.hp > 0 && nearby && !nearby.statuses.includes('suppressed'))
           nearby.statuses.push('suppressed')
         note(state, aliasFor(enemy) + ' slips through the shelf.')
       } else note(state, aliasFor(enemy) + ' has the landing blocked.')
     } else if (kind === 'psychic-genius') {
-      if (victim && !victim.statuses.includes('guarded') && !victim.statuses.includes('suppressed'))
+      if (
+        victim &&
+        !victim.statuses.includes('guarded') &&
+        !victim.statuses.includes('suppressed')
+      )
         victim.statuses.push('suppressed')
-      note(state, aliasFor(enemy) + (victim ? ' confirms the prediction.' : ' predicted incorrectly.'))
+      note(
+        state,
+        aliasFor(enemy) +
+          (victim ? ' confirms the prediction.' : ' predicted incorrectly.'),
+      )
     } else if (kind === 'psychic-birthright') {
       if (victim && !victim.statuses.includes('guarded')) {
-        const landing = alienNeighbors(state, victim).filter((cell) =>
-          !rivalHazardAt(state, cell) && gridDistance(enemy, cell) <= 4 &&
-          lineOfSight(state.map, enemy, cell))[0]
+        const landing = alienNeighbors(state, victim).filter(
+          (cell) =>
+            !rivalHazardAt(state, cell) &&
+            gridDistance(enemy, cell) <= 4 &&
+            lineOfSight(state.map, enemy, cell),
+        )[0]
         if (landing) {
           enemy.x = landing.x
           enemy.y = landing.y
@@ -4093,7 +4150,11 @@ export function psychicCrewPlan(state: TrainingState, enemy: Unit): boolean {
         }
         note(state, aliasFor(enemy) + ' swoops on the forecast.')
       } else note(state, aliasFor(enemy) + ' has the forecast invalidated.')
-    } else if (occupant && occupant.team === enemy.team && occupant.id !== enemy.id) {
+    } else if (
+      occupant &&
+      occupant.team === enemy.team &&
+      occupant.id !== enemy.id
+    ) {
       enemy.psychicCrewActive = center
       note(state, aliasFor(enemy) + ' circulates the false accusation.')
     }
@@ -4101,34 +4162,62 @@ export function psychicCrewPlan(state: TrainingState, enemy: Unit): boolean {
     updateOutcome(state)
     return true
   }
-  const distance = (cell: Cell) => Math.min(...heroes.map((hero) => gridDistance(hero, cell)))
+  const distance = (cell: Cell) =>
+    Math.min(...heroes.map((hero) => gridDistance(hero, cell)))
   const nearby = heroes.flatMap((hero) => alienNeighbors(state, hero))
   let candidates: Cell[] = heroes
-  if (kind === 'psychic-fire' || kind === 'psychic-water' || kind === 'psychic-genius')
+  if (
+    kind === 'psychic-fire' ||
+    kind === 'psychic-water' ||
+    kind === 'psychic-genius'
+  )
     candidates = nearby
   else if (kind === 'psychic-air')
-    candidates = Object.entries(state.map.tiles).filter(([,tile]) => !!tile.cover)
-      .map(([key]) => { const [x,y] = key.split(',').map(Number); return { x: x!, y: y! } })
+    candidates = Object.entries(state.map.tiles)
+      .filter(([, tile]) => !!tile.cover)
+      .map(([key]) => {
+        const [x, y] = key.split(',').map(Number)
+        return { x: x!, y: y! }
+      })
   else if (kind === 'psychic-discipline')
-    candidates = psychicShelfLandings(state, enemy).filter((cell) =>
-      !rivalHazardAt(state, cell) && distance(cell) <= 2)
+    candidates = psychicShelfLandings(state, enemy).filter(
+      (cell) => !rivalHazardAt(state, cell) && distance(cell) <= 2,
+    )
   else if (kind === 'psychic-social') candidates = partners
-  const targets = candidates.filter((cell) => inside(state.map, cell) &&
-    !tileAt(state.map, cell).wall && gridDistance(enemy, cell) <= 4 &&
-    (kind === 'psychic-discipline' || lineOfSight(state.map, enemy, cell)) &&
-    !psychicCrewWarningAt(state, cell))
-    .sort((a,b) => distance(a) - distance(b) ||
-      gridDistance(enemy,a) - gridDistance(enemy,b) || a.y-b.y || a.x-b.x)
+  const targets = candidates
+    .filter(
+      (cell) =>
+        inside(state.map, cell) &&
+        !tileAt(state.map, cell).wall &&
+        gridDistance(enemy, cell) <= 4 &&
+        (kind === 'psychic-discipline' ||
+          lineOfSight(state.map, enemy, cell)) &&
+        !psychicCrewWarningAt(state, cell),
+    )
+    .sort(
+      (a, b) =>
+        distance(a) - distance(b) ||
+        gridDistance(enemy, a) - gridDistance(enemy, b) ||
+        a.y - b.y ||
+        a.x - b.x,
+    )
   for (const target of targets) {
     if (kind === 'psychic-air') {
-      const receipt = alienNeighbors(state, target).find((cell) =>
-        !psychicCrewWarningAt(state, cell))
+      const receipt = alienNeighbors(state, target).find(
+        (cell) => !psychicCrewWarningAt(state, cell),
+      )
       if (!receipt) continue
       enemy.psychicCrewCounter = { x: receipt.x, y: receipt.y }
     }
     enemy.psychicCrewTarget = { x: target.x, y: target.y }
-    note(state, aliasFor(enemy) + ' marks ' + PSYCHIC_CREW_TELLS[kind].warning +
-      '. ' + PSYCHIC_CREW_TELLS[kind].tell)
+    note(
+      state,
+      aliasFor(enemy) +
+        ' marks ' +
+        PSYCHIC_CREW_TELLS[kind].warning +
+        '. ' +
+        PSYCHIC_CREW_TELLS[kind].tell,
+    )
     enemy.ap = 0
     return true
   }

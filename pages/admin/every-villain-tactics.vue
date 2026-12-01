@@ -2718,8 +2718,12 @@ function baseCellDescription(cell: Cell) {
   const unit = actorAt(store.state, cell)
   const psychicWarning = psychicCrewWarningAt(store.state, cell)
   if (psychicWarning)
-    return psychicWarning + '. ' + psychicCrewWarningDescription(psychicWarning) +
+    return (
+      psychicWarning +
+      '. ' +
+      psychicCrewWarningDescription(psychicWarning) +
       (unit ? ' Occupied by ' + unitName(unit) + '.' : '')
+    )
   const alienWarning = alienCrewWarningAt(store.state, cell)
   if (alienWarning)
     return (

@@ -569,6 +569,9 @@ assert.equal(hidden.stage.code, '1-3')
 assert.equal(hidden.mode, 'play')
 assert.ok(SECRET_EXITS_READY.has('1-3'))
 assert.ok(!nodeReachable('1-c', hidden.progress))
+const wheel = hidden.keys.find((key) => key.wheel)!
+assert.ok(wheel, 'the meter room contains a valve wheel')
+assert.equal(wheel.state, 'waiting')
 const meterRoom = parseStage(CAMPAIGN.find((stage) => stage.code === '1-3')!)
 assert.equal(meterRoom.doors.length, 2)
 assert.deepEqual(meterRoom.doors, [
@@ -594,6 +597,18 @@ function walkMeterTo(col: number) {
   assert.ok(Math.abs(hidden.hero.x - target) <= 3, 'meter route is reachable')
 }
 
+// The bypass valve is reachable but does not open without its wheel.
+const exit = hidden.secretGoal!
+const startHero = { ...hidden.hero }
+hidden.hero = { x: exit.x, y: exit.y - 20, vx: 0, vy: 0 }
+hidden.ground = true
+press(hidden, 'down')
+assert.equal(hidden.mode, 'play', 'the empty bypass valve refuses Down')
+assert.equal(wheel.state, 'waiting')
+assert.ok(!nodeReachable('1-c', hidden.progress))
+hidden.hero = startHero
+hidden.ground = true
+
 walkMeterTo(9)
 assert.ok(hidden.ground)
 press(hidden, 'down')
@@ -604,6 +619,8 @@ walkMeterTo(55)
 for (let i = 0; i < 20; i++) hidden.update(emptyInput())
 assert.equal(hidden.hero.y + 20, 9 * TILE, 'descent reaches the meter floor')
 assert.equal(hidden.tokens, meterTokens + 2)
+assert.equal(hidden.heldKey, wheel, 'walking into the wheel picks it up')
+assert.equal(wheel.state, 'held')
 walkMeterTo(45)
 const climbInput = emptyInput()
 climbInput.held.up = true
@@ -619,8 +636,10 @@ assert.equal(hidden.activePipeRoom, undefined)
 assert.equal(hidden.deaths, 0)
 assert.equal(hidden.mode, 'play')
 assert.ok(!nodeReachable('1-c', hidden.progress))
+assert.equal(hidden.heldKey, wheel, 'wheel survives the ladder and return pipe')
 
-const exit = hidden.secretGoal!
+// Existing exit fixture starts near the bypass; the intervening long route
+// still needs a continuous input replay.
 hidden.foes.length = 0
 hidden.hero = { x: exit.x, y: exit.y - 64, vx: 0, vy: 0 }
 hidden.ground = false
@@ -636,6 +655,8 @@ input.held.down = false
 assert.equal(hidden.mode, 'play', 'holding Down is not a fresh exit press')
 press(hidden, 'down')
 assert.equal(hidden.mode, 'clear')
+assert.equal(wheel.state, 'used', 'the bypass consumes the wheel')
+assert.equal(hidden.heldKey, null)
 for (let i = 0; i < 200 && hidden.modeTimer; i++) hidden.update(input)
 assert.equal(hidden.mode, 'map')
 assert.ok(hidden.secrets.has('1-3'))

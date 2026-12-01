@@ -559,6 +559,7 @@ export const RESERVE_DROP_FRAMES = 300
 type Gust = { x: number; y: number; dir: number; life: number }
 /** A brass key: carried one at a time, it opens one padlocked bolt. */
 export type BrassKey = {
+  wheel?: boolean
   x: number
   y: number
   homeX: number
@@ -930,6 +931,7 @@ export class PlumberRun implements ArcadeGameInstance {
   checkpoints: Checkpoint[] = []
   goal: { x: number; y: number } | null = null
   secretGoal: { x: number; y: number } | null = null
+  private secretWheelRequired = false
   private clearExit: 'normal' | 'secret' = 'normal'
   /** Which exit ended the stage now clearing. */
   get clearedExit(): 'normal' | 'secret' {
@@ -2042,6 +2044,7 @@ export class PlumberRun implements ArcadeGameInstance {
       : null
     this.windy = new Uint8Array(stage.cols)
     this.goal = null
+    this.secretWheelRequired = !!def.secretWheel
     this.secretGoal = def.secretExit
       ? {
           x: def.secretExit.col * TILE + TILE / 2,
@@ -2249,6 +2252,9 @@ export class PlumberRun implements ArcadeGameInstance {
           break
         case 'key':
           this.keys.push({
+            wheel:
+              def.secretWheel?.col === spawn.col &&
+              def.secretWheel.row === spawn.row,
             x: cx,
             y: bottom - 8,
             homeX: cx,
@@ -3354,8 +3360,16 @@ export class PlumberRun implements ArcadeGameInstance {
       this.ground &&
       Math.abs(this.secretGoal.x - hero.x) < 12 &&
       Math.abs(hero.y + TALL - this.secretGoal.y) < 4
-    )
-      return this.stageClear('secret')
+    ) {
+      if (!this.secretWheelRequired || this.heldKey?.wheel) {
+        if (this.secretWheelRequired && this.heldKey) {
+          this.heldKey.state = 'used'
+          this.heldKey = null
+        }
+        return this.stageClear('secret')
+      }
+      this.sound.play('blip')
+    }
     if (
       this.goal &&
       Math.abs(this.goal.x - hero.x) < 16 &&
@@ -4962,6 +4976,7 @@ export class PlumberRun implements ArcadeGameInstance {
       held.x = hero.x
       held.y =
         hero.y - (this.carrying || this.heldRoller || this.heldFruit ? 28 : 8)
+      if (held.wheel) return
       const left = Math.floor((hero.x - HALF - 2) / TILE)
       const right = Math.floor((hero.x + HALF + 2) / TILE)
       const top = Math.floor((hero.y - 2) / TILE)
@@ -4982,7 +4997,7 @@ export class PlumberRun implements ArcadeGameInstance {
       if (key.y < hero.y - 10 || key.y > hero.y + TALL + 8) continue
       key.state = 'held'
       this.heldKey = key
-      this.score += 50
+      if (!key.wheel) this.score += 50
       playPlumberCue(this.sound, 'key')
       return
     }
@@ -9394,7 +9409,12 @@ export class PlumberRun implements ArcadeGameInstance {
     if (this.secretGoal && this.stormPanelOpen) {
       const { x, y } = this.secretGoal
       drawSprite(g, PLUMBER_ART.prop('goal-valve'), x, y, 30)
-      this.text(g, '↓ SECRET EXIT', x, y - 34, 10, '#ff9fd6')
+      const label = this.secretWheelRequired
+        ? this.heldKey?.wheel
+          ? '↓ FIT WHEEL'
+          : 'FIND VALVE WHEEL'
+        : '↓ SECRET EXIT'
+      this.text(g, label, x, y - 34, 10, '#ff9fd6')
     }
     if (
       this.goal &&
@@ -9876,7 +9896,18 @@ export class PlumberRun implements ArcadeGameInstance {
       if (key.state === 'used') continue
       if (key.state === 'held' && this.mode !== 'play') continue
       const bob = key.state === 'waiting' ? Math.sin(t / 14 + key.x) * 2 : 0
-      drawBrassKey(g, key.x, key.y + bob)
+      if (key.wheel) {
+        if (
+          !drawSprite(
+            g,
+            PLUMBER_ART.prop('goal-valve'),
+            key.x,
+            key.y + bob + 10,
+            24,
+          )
+        )
+          drawBrassKey(g, key.x, key.y + bob)
+      } else drawBrassKey(g, key.x, key.y + bob)
     }
   }
 

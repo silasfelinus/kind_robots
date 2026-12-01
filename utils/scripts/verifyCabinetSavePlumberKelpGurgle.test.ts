@@ -23,6 +23,9 @@ const options = {
   hiScore: 0,
 }
 
+/** The run's mode, unnarrowed: frames change it between checks. */
+const modeOf = (run: PlumberRun): string => run.mode
+
 function frame(
   run: PlumberRun,
   held: ArcadeButton[] = [],
@@ -75,9 +78,9 @@ assert.equal(travelingFile.slots[0]?.gurgle, true)
 function enterKelpglass(): PlumberRun {
   const run = new PlumberRun({ ...options, resume: travelingFile })
   frame(run, [], ['start'])
-  for (let i = 0; i < 6 && run.mode !== 'play'; i++) {
+  for (let i = 0; i < 6 && modeOf(run) !== 'play'; i++) {
     frame(run, [], ['a'])
-    for (let t = 0; t < 240 && run.mode !== 'play'; t++) frame(run)
+    for (let t = 0; t < 240 && modeOf(run) !== 'play'; t++) frame(run)
   }
   assert.equal(run.mode, 'play')
   assert.equal(run.stage.code, KELPGLASS_SHALLOWS.code)
@@ -120,7 +123,7 @@ assert.equal(
 const lives = run.lives
 run.hero.y = run.stage.rows * TILE + 60
 for (let t = 0; t < 600 && run.lives === lives; t++) frame(run)
-for (let t = 0; t < 400 && run.mode !== 'play'; t++) frame(run)
+for (let t = 0; t < 400 && modeOf(run) !== 'play'; t++) frame(run)
 assert.equal(run.lives, lives - 1, 'the fall costs a life')
 assert.equal(run.mode, 'play')
 assert.equal(run.stage.code, KELPGLASS_SHALLOWS.code)
@@ -129,7 +132,7 @@ assert.ok(run.gurgleWaiting, 'respawn keeps him waiting')
 
 // Clearing the course does not cost her the companion: he rejoins her.
 ;(run as unknown as { stageClear(): void }).stageClear()
-for (let t = 0; t < 600 && run.mode !== 'map'; t++) frame(run)
+for (let t = 0; t < 600 && modeOf(run) !== 'map'; t++) frame(run)
 assert.equal(run.mode, 'map')
 const clearedFile = readPlumberFile(run.save)
 assert.equal(clearedFile.slots[0]?.gurgle, true, 'he travels on after 2-2')
@@ -147,9 +150,9 @@ const alone = new PlumberRun({
   },
 })
 frame(alone, [], ['start'])
-for (let i = 0; i < 6 && alone.mode !== 'play'; i++) {
+for (let i = 0; i < 6 && modeOf(alone) !== 'play'; i++) {
   frame(alone, [], ['a'])
-  for (let t = 0; t < 240 && alone.mode !== 'play'; t++) frame(alone)
+  for (let t = 0; t < 240 && modeOf(alone) !== 'play'; t++) frame(alone)
 }
 assert.equal(alone.stage.code, KELPGLASS_SHALLOWS.code)
 assert.equal(alone.gurgleWaiting, null)

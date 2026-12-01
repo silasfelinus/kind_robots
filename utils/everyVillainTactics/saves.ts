@@ -9,6 +9,7 @@
 // rejected when an immutable field (identity, max HP, role stats, power) or a
 // rule invariant (bounds, walls, overlaps, cooldown range) does not hold.
 import { alienCrewKind } from './alienCrews'
+import { psychicCrewKind } from './psychicCrews'
 import { mutantCrewKind } from './mutantCrews'
 import { personalCastFor } from './personalCasts'
 import { environmentalOrigin } from './environmentalOrigins'
@@ -302,6 +303,9 @@ const MUTABLE = new Set<string>([
   'alienCrewCounter',
   'alienCrewActive',
   'alienCrewLink',
+  'psychicCrewTarget',
+  'psychicCrewCounter',
+  'psychicCrewActive',
   'hushTarget',
   'mutantCrewTarget',
   'mutantCrewActive',
@@ -810,6 +814,38 @@ function validateSave(save: EvtSave, migrated: boolean): LoadResult {
           unit.alienCrewCounter.y === unit.alienCrewTarget.y))
     )
       return reject(unit.id + ' alien crew warning is missing its second tile.')
+    for (const key of [
+      'psychicCrewTarget',
+      'psychicCrewCounter',
+      'psychicCrewActive',
+    ] as const) {
+      const point = unit[key]
+      if (point === undefined) continue
+      const kind = psychicCrewKind(unit)
+      if (
+        !kind ||
+        (key === 'psychicCrewCounter' && kind !== 'psychic-air') ||
+        (key === 'psychicCrewActive' &&
+          ![
+            'psychic-fire',
+            'psychic-air',
+            'psychic-water',
+            'psychic-social',
+          ].includes(kind)) ||
+        (point !== null && !inside(state.map, point))
+      )
+        return reject(unit.id + ' psychic crew tile is invalid.')
+    }
+    if (unit.psychicCrewCounter && !unit.psychicCrewTarget)
+      return reject(unit.id + ' psychic receipt has no warning.')
+    if (
+      psychicCrewKind(unit) === 'psychic-air' &&
+      unit.psychicCrewTarget &&
+      (!unit.psychicCrewCounter ||
+        (unit.psychicCrewTarget.x === unit.psychicCrewCounter.x &&
+          unit.psychicCrewTarget.y === unit.psychicCrewCounter.y))
+    )
+      return reject(unit.id + ' psychic lift lacks a distinct receipt.')
     if (
       unit.cinderTarget !== undefined &&
       (unit.henchmanType !== 'cinder' ||

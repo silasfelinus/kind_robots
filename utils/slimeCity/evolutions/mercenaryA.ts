@@ -3,6 +3,7 @@
 // Mercenaries are wandering hired help: one weird city-life joke each,
 // gentler numbers, and stages that stay crew-neutral (any crew can hire them).
 import {
+  armor,
   boss,
   cleanse,
   damage,
@@ -146,7 +147,9 @@ export const MERCENARY_A_EVOLUTIONS: Record<string, CardEvolution> = {
   'merc-living-scaffold': {
     levelOneText: 'A five-drop building that soaks a whole round of hits.',
     2: stage('Load-Bearing', [on('enter', life(2, 'adjacentAllies'))]),
-    3: stage('New Wings', [on('enter', summon('neighbors', 0, 4))]),
+    3: stage('New Wings', [
+      on('enter', summon('neighbors', 0, 4), armor(1, 'adjacentAllies')),
+    ]),
   },
   // Arc: a mime who is silent, obvious and somehow behind you -> walks
   // against the wind alone and hits harder for it -> traps the biggest foe

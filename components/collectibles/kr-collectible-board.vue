@@ -213,7 +213,17 @@ watch(
               Claimed for today. Come back tomorrow to grow your streak.
             </p>
             <p v-else-if="player?.nextClaim" class="text-xs opacity-75">
-              Today: {{ economy?.currencyGlyph }}{{ player.nextClaim.reward }}
+              Today:
+              <img
+                v-if="icons?.currency"
+                :src="icons.currency.src"
+                :alt="icons.currency.alt"
+                class="kr-board-icon kr-board-icon-inline"
+                width="16"
+                height="16"
+              />
+              <template v-else>{{ economy?.currencyGlyph }}</template
+              >{{ player.nextClaim.reward }}
               <template v-if="player.nextClaim.tickets">
                 and {{ player.nextClaim.tickets }} free pack
               </template>
@@ -241,8 +251,17 @@ watch(
                   player?.tasksDone.includes(task.key) ? '✓' : '○'
                 }}</span>
                 <span class="flex-1">{{ task.label }}</span>
-                <span class="opacity-70">
-                  +{{ task.reward }} {{ economy?.currencyGlyph }}
+                <span class="inline-flex items-center gap-1 opacity-70">
+                  +{{ task.reward }}
+                  <img
+                    v-if="icons?.currency"
+                    :src="icons.currency.src"
+                    :alt="icons.currency.alt"
+                    class="kr-board-icon kr-board-icon-inline"
+                    width="16"
+                    height="16"
+                  />
+                  <template v-else>{{ economy?.currencyGlyph }}</template>
                 </span>
               </li>
             </ul>
@@ -516,6 +535,13 @@ watch(
   height: 1.25rem;
   border-radius: 9999px;
   object-fit: cover;
+}
+
+.kr-board-icon-inline {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  vertical-align: -0.2em;
 }
 
 .kr-pack-art {

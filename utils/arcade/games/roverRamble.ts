@@ -21,6 +21,19 @@
 
 import { drawText } from '../font'
 import {
+  GARAGE_ITEMS,
+  POD_COST,
+  POD_LIMIT,
+  POD_TYPES,
+  ROVER_COST,
+  podPosition,
+  readRallySave,
+  recordTrail,
+  resetTrail,
+  type Pod,
+  type RallySave,
+} from '../roverRamble/train'
+import {
   COURSE,
   LETTERS,
   MOONS,
@@ -606,6 +619,16 @@ class RoverRamble implements ArcadeGameInstance {
   private demo: boolean
   private hiScore: number
 
+  private pods: Pod[] = []
+  private trail = resetTrail(40)
+  private goodwill = 0
+  private crateX: number | null = null
+  private airSpring = false
+  private turretClock = 0
+  private garage = false
+  private garageChoice = 0
+  private interactiveGarage: boolean
+  private checkpointSave: RallySave | null = null
   private tick = 0
   private wx = 40
   private speed = BASE_SPEED
@@ -644,11 +667,149 @@ class RoverRamble implements ArcadeGameInstance {
     this.sound = options.sound
     this.demo = options.demo
     this.hiScore = options.hiScore
-    this.startSection(1)
+    this.interactiveGarage = options.selectScreen === true
+    const saved = this.demo ? null : readRallySave(options.resume)
+    if (saved) {
+      this.score = saved.score
+      this.lives = saved.lives
+      this.goodwill = saved.goodwill
+      this.pods = saved.pods
+      this.nextExtra =
+        EXTRA_AT +
+        Math.max(0, Math.ceil((this.score - EXTRA_AT + 1) / (EXTRA_AT * 2))) *
+          EXTRA_AT *
+          2
+    }
+    this.startSection(saved?.section ?? 1)
+    this.garage = this.interactiveGarage && saved?.garage === true
+    this.saveCheckpoint()
+  }
+
+  get save(): RallySave | null | undefined {
+    return this.demo ? undefined : this.won ? null : this.checkpointSave
+  }
+
+  get menuOpen(): boolean {
+    return this.garage
+  }
+
+  private saveCheckpoint() {
+    if (this.demo) return
+    this.checkpointSave = {
+      v: 1,
+      section: this.level,
+      score: this.score,
+      lives: Math.min(this.lives, 99),
+      goodwill: this.goodwill,
+      garage: this.garage,
+      pods: this.pods.map((p) => ({ ...p })),
+    }
+  }
+
+  private departGarage() {
+    this.garage = false
+    this.report = null
+    this.saveCheckpoint()
+  }
+
+  private updateGarage(input: InputFrame) {
+    const count = GARAGE_ITEMS.length
+    if (input.pressed.up || input.pressed.left)
+      this.garageChoice = (this.garageChoice + count - 1) % count
+    if (input.pressed.down || input.pressed.right)
+      this.garageChoice = (this.garageChoice + 1) % count
+    if (input.pressed.b || input.pressed.start) {
+      this.departGarage()
+      return
+    }
+    if (!input.pressed.a) return
+    const kind = POD_TYPES[this.garageChoice]
+    if (kind && this.pods.length < POD_LIMIT && this.goodwill >= POD_COST) {
+      this.goodwill -= POD_COST
+      this.pods.push({ kind, cargo: false })
+      this.sound.play('extra')
+    } else if (
+      this.garageChoice === 3 &&
+      this.goodwill >= ROVER_COST &&
+      this.lives < 99
+    ) {
+      this.goodwill -= ROVER_COST
+      this.lives++
+      this.sound.play('extra')
+    } else if (this.garageChoice === count - 1) {
+      this.departGarage()
+      return
+    } else {
+      this.sound.play('warn')
+    }
+    this.saveCheckpoint()
+  }
+
+  private updateTrain() {
+    recordTrail(this.trail, { x: this.wx, alt: this.alt })
+    if (
+      this.crateX !== null &&
+      Math.abs(this.wx - this.crateX) < 13 &&
+      this.alt < 12
+    ) {
+      const empty = this.pods.find((p) => !p.cargo)
+      if (empty) {
+        empty.cargo = true
+        this.crateX = null
+        this.sound.play('extra')
+        this.floaters.push({
+          x: this.roverX,
+          y: GROUND - 40,
+          text: 'CARE CRATE',
+          life: 60,
+        })
+      }
+    }
+    for (let i = 0; i < this.pods.length; i++) {
+      const p = podPosition(this.trail, this.wx, i)
+      if (
+        p.alt < 5 &&
+        this.obstacles.some(
+          (o) =>
+            o.kind === 'crater' &&
+            !o.gone &&
+            p.x > o.x + 4 &&
+            p.x < o.x + o.w - 4,
+        )
+      ) {
+        this.pods.splice(i)
+        this.sparks(p.x - this.camera, GROUND - 5, '#fbbf24', 10)
+        this.sound.play('warn')
+        this.floaters.push({
+          x: p.x - this.camera,
+          y: GROUND - 22,
+          text: 'POD LOST',
+          life: 60,
+        })
+        break
+      }
+    }
+    if (++this.turretClock < 45) return
+    this.turretClock = 0
+    if (!this.pods.some((p) => p.kind === 'turret')) return
+    const pursuer = this.pursuers.find(
+      (p) => !p.gone && p.x < this.wx && p.x > this.wx - 100,
+    )
+    if (pursuer) {
+      pursuer.gone = true
+      this.addScore(PURSUER_POINTS, pursuer.x - this.camera, GROUND - 24)
+      this.sparks(pursuer.x - this.camera, GROUND - 8, '#c4b5fd', 12)
+      this.sound.play('shoot')
+      return
+    }
+    const sprite = this.sprites.find(
+      (s) => s.y > HUD_H && Math.abs(s.x - this.roverX) < 36,
+    )
+    if (sprite) this.killSprite(sprite)
   }
 
   private get roverX(): number {
-    return 60 + (this.speed - MIN_SPEED) * 26
+    return 60 + this.pods.length * 9 + (this.speed - MIN_SPEED) * 26
   }
 
   private get camera(): number {
@@ -671,7 +832,10 @@ class RoverRamble implements ArcadeGameInstance {
       this.alt = 0
       this.vy = 0
       this.airBonus = false
+      this.airSpring = false
+      this.trail = resetTrail(this.wx)
     }
+    this.crateX = start + 140
     this.fwd = null
     this.ups = []
     this.sprites = []
@@ -698,6 +862,10 @@ class RoverRamble implements ArcadeGameInstance {
     this.updateEffects()
     if (this.banner && --this.banner.ticks <= 0) this.banner = null
     if (this.over) return
+    if (this.garage) {
+      this.updateGarage(input)
+      return
+    }
     if (this.crash > 0) {
       if (--this.crash === 0) {
         if (this.lives <= 0) {
@@ -716,6 +884,8 @@ class RoverRamble implements ArcadeGameInstance {
     this.moonTicks++
     this.drive(controls)
     this.updateObstacles()
+    if (this.crash > 0) return
+    this.updateTrain()
     this.updateCues()
     this.updateShots()
     this.updateSprites()
@@ -737,6 +907,16 @@ class RoverRamble implements ArcadeGameInstance {
     ) {
       this.vy = JUMP_V
       this.alt = 0.01
+      this.airSpring = false
+      this.sound.play('blip')
+    } else if (
+      this.alt > 0 &&
+      !this.airSpring &&
+      (input.pressed.up || input.pressed.b) &&
+      this.pods.some((p) => p.kind === 'spring')
+    ) {
+      this.airSpring = true
+      this.vy = JUMP_V
       this.sound.play('blip')
     }
     if (this.alt > 0) {
@@ -747,6 +927,7 @@ class RoverRamble implements ArcadeGameInstance {
       if (this.alt <= 0) {
         this.alt = 0
         this.vy = 0
+        this.airSpring = false
         this.land()
       }
     }
@@ -1170,6 +1351,13 @@ class RoverRamble implements ArcadeGameInstance {
         p.y > top &&
         p.y < GROUND - this.alt
       ) {
+        const shield = this.pods.findIndex((pod) => pod.kind === 'shield')
+        if (shield >= 0) {
+          this.pods.splice(shield, 1)
+          p.y = H + 99
+          this.sound.play('warn')
+          continue
+        }
         this.crashRover('HIT BY A PEBBLE')
         return
       }
@@ -1211,6 +1399,16 @@ class RoverRamble implements ArcadeGameInstance {
       })
       this.addScore(data.bonus, W / 2, 140)
       this.report = { data, ticks: REPORT_TICKS }
+      const delivered = this.pods.filter((p) => p.cargo).length
+      this.goodwill = Math.min(999, this.goodwill + 3 + delivered * 2)
+      for (const pod of this.pods) pod.cargo = false
+      if (
+        !this.pods.length &&
+        !this.interactiveGarage &&
+        this.level < SECTION_COUNT
+      ) {
+        this.pods.push({ kind: 'turret', cargo: false })
+      }
       this.moonTicks = 0
       this.moonCrashes = 0
     }
@@ -1227,6 +1425,11 @@ class RoverRamble implements ArcadeGameInstance {
       return
     }
     this.startSection(this.level + 1, false)
+    if (isOutpost(index)) {
+      this.garage = !this.demo && this.interactiveGarage
+      this.garageChoice = 0
+      this.saveCheckpoint()
+    }
     this.banner = {
       text: `CHECKPOINT ${def.letter}!`,
       sub,
@@ -1443,6 +1646,7 @@ class RoverRamble implements ArcadeGameInstance {
       g.fillStyle = '#ffffff'
       g.fillRect(x, y - 3, 1, 5)
     }
+    this.renderTrain(g)
     if (this.crash === 0 || this.crash > CRASH_TICKS - 8) this.renderRover(g)
     if (this.crash > CRASH_TICKS - 40) {
       const t = (CRASH_TICKS - this.crash) / 40
@@ -1467,6 +1671,83 @@ class RoverRamble implements ArcadeGameInstance {
       })
     vignette(g, W, H, 0.3)
     this.renderHud(g)
+    if (this.garage) this.renderGarage(g)
+  }
+
+  private renderTrain(g: CanvasRenderingContext2D) {
+    if (this.crateX !== null) {
+      const x = Math.round(this.crateX - this.camera)
+      if (x > -12 && x < W + 12) {
+        bevel(g, x - 5, GROUND - 11, 11, 10, RAMPS.gold, { depth: 1 })
+        g.fillStyle = RAMPS.leaf[3]
+        g.fillRect(x - 1, GROUND - 9, 2, 6)
+        g.fillRect(x - 3, GROUND - 7, 6, 2)
+      }
+    }
+    let lastX = this.roverX - 11
+    let lastY = GROUND - this.alt - 7
+    for (const [i, pod] of this.pods.entries()) {
+      const point = podPosition(this.trail, this.wx, i)
+      const x = Math.round(point.x - this.camera)
+      const y = Math.round(GROUND - point.alt)
+      g.strokeStyle = RAMPS.steel[3]
+      g.beginPath()
+      g.moveTo(lastX, lastY)
+      g.lineTo(x + 7, y - 7)
+      g.stroke()
+      const ramp =
+        pod.kind === 'turret'
+          ? RAMPS.ember
+          : pod.kind === 'shield'
+            ? RAMPS.sky
+            : RAMPS.leaf
+      bevel(g, x - 8, y - 15, 16, 10, ramp, { depth: 1 })
+      if (pod.cargo) bevel(g, x - 5, y - 21, 10, 7, RAMPS.gold, { depth: 1 })
+      drawSprite(g, WHEEL_SPRITES[0], x - 7, y - 7, { anchor: 'topleft' })
+      drawSprite(g, WHEEL_SPRITES[1], x + 1, y - 7, { anchor: 'topleft' })
+      lastX = x - 8
+      lastY = y - 7
+    }
+  }
+
+  private renderGarage(g: CanvasRenderingContext2D) {
+    hudPanel(g, 46, 43, 228, 155)
+    drawText(g, 'OUTPOST GARAGE', W / 2, 51, {
+      align: 'center',
+      color: RAMPS.gold[4],
+      scale: 2,
+      outline: INK,
+    })
+    drawText(
+      g,
+      `GOODWILL ${this.goodwill}   PODS ${this.pods.length}/${POD_LIMIT}`,
+      W / 2,
+      71,
+      { align: 'center', color: RAMPS.teal[4], outline: INK },
+    )
+    GARAGE_ITEMS.forEach((item, i) => {
+      const selected = i === this.garageChoice
+      const cost = i < 3 ? POD_COST : i === 3 ? ROVER_COST : 0
+      if (selected) {
+        g.fillStyle = RAMPS.night[3]
+        g.fillRect(54, 85 + i * 18, 212, 16)
+      }
+      drawText(g, `${selected ? '>' : ' '} ${item}`, 60, 89 + i * 18, {
+        color: selected ? '#ffffff' : RAMPS.steel[4],
+        outline: INK,
+      })
+      if (cost)
+        drawText(g, String(cost), 258, 89 + i * 18, {
+          align: 'right',
+          color: this.goodwill >= cost ? RAMPS.gold[4] : RAMPS.ember[4],
+          outline: INK,
+        })
+    })
+    drawText(g, 'A BUY   B DEPART', W / 2, 184, {
+      align: 'center',
+      color: RAMPS.teal[4],
+      outline: INK,
+    })
   }
 
   private renderSky(g: CanvasRenderingContext2D) {
@@ -2014,6 +2295,11 @@ class RoverRamble implements ArcadeGameInstance {
       outline: INK,
     })
     this.renderRearView(g)
+    drawText(g, `GW ${this.goodwill}  POD ${this.pods.length}`, W - 6, 30, {
+      align: 'right',
+      color: RAMPS.gold[4],
+      outline: INK,
+    })
     this.renderReport(g)
     if (this.banner) {
       drawText(g, this.banner.text, W / 2, this.report ? 42 : 84, {

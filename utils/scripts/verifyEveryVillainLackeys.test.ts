@@ -9,6 +9,12 @@ import {
 } from '../everyVillainTactics/combat'
 import { henchmanForVillain } from '../cometAcademy/villainHenchmen'
 import {
+  psychicCrewKind,
+  psychicCrewWarningAt,
+  psychicShotMap,
+  psychicDecoyFor,
+} from '../everyVillainTactics/psychicCrews'
+import {
   alienCrewKind,
   alienCrewWarningAt,
   alienMovementSurcharge,
@@ -28,6 +34,8 @@ import {
 } from '../everyVillainTactics/studio'
 import {
   applyCrewDefections,
+  psychicCrewPlan,
+  psychicOnMove,
   alienCrewPlan,
   availableMove,
   magicCrewKind,
@@ -1300,6 +1308,170 @@ function alienFixture(
   assert.equal(alienMovementSurcharge(battle, hero, { x: 5, y: 4 }), 0)
   captain.hp = 0
   assert.equal(alienMovementSurcharge(battle, hero, { x: 3, y: 4 }), 0)
+}
+
+const PSYCHIC_SIGNATURES = [
+  'psychic-fire',
+  'psychic-air',
+  'psychic-earth',
+  'psychic-water',
+  'psychic-discipline',
+  'psychic-genius',
+  'psychic-birthright',
+  'psychic-social',
+] as const
+for (const signature of PSYCHIC_SIGNATURES) {
+  const stage = clonePreset('lair-' + signature)
+  const species = henchmanForVillain(signature)
+  assert.ok(species.loyalty && species.defection)
+  const battle = trainingState(31, stage, { lead: 'accident-fire' })
+  const captain = battle.units.find(
+    (unit) => unit.henchmanName === species.captain,
+  )!
+  const member = battle.units.find(
+    (unit) => unit.henchmanName === species.name,
+  )!
+  const hero = battle.units.find((unit) => unit.team === 'squad')!
+  assert.equal(captain.maxHp, 1)
+  assert.equal(member.maxHp, 1)
+  assert.equal(psychicCrewKind(captain), signature)
+  assert.equal(henchmanTell(member)?.type, signature)
+  captain.psychicCrewTarget = { x: hero.x, y: hero.y }
+  if (signature === 'psychic-air') {
+    const other = battle.units.find(
+      (unit) => unit.team === 'squad' && unit.id !== hero.id,
+    )!
+    captain.psychicCrewCounter = { x: other.x, y: other.y }
+  }
+  assert.ok(psychicCrewWarningAt(battle, hero))
+  const save = createSave({
+    slot: 'slot-1',
+    perspective: 'hero',
+    leadSignature: 'accident-fire',
+    stage,
+    state: battle,
+    story: { ...createStory(), current: null },
+  })
+  const loaded = loadSave(serializeSave(save))
+  assert.ok(loaded.ok, signature)
+  assert.deepEqual(
+    loaded.save.state.units.find((unit) => unit.id === captain.id)
+      ?.psychicCrewTarget,
+    captain.psychicCrewTarget,
+  )
+  captain.hp = 0
+  assert.deepEqual(applyCrewDefections(battle), [
+    species.captain + ': ' + species.loyalty,
+    species.name + ': ' + species.defection,
+  ])
+  assert.equal(member.crewDefected, true)
+}
+function psychicFixture(signature: (typeof PSYCHIC_SIGNATURES)[number]) {
+  const battle = trainingState(31, clonePreset('lair-' + signature), {
+    lead: 'accident-fire',
+  })
+  battle.map = { width: 9, height: 9, tiles: {} }
+  const captain = battle.units.find(
+    (unit) => psychicCrewKind(unit) === signature,
+  )!
+  const [hero, partner] = battle.units.filter((unit) => unit.team === 'squad')
+  const boss = battle.units.find((unit) => unit.lairMastermind)!
+  battle.units = [hero!, partner!, captain, boss]
+  battle.selected = hero!.id
+  Object.assign(hero!, { x: 4, y: 4, hp: 3, ap: 2, moved: false, statuses: [] })
+  Object.assign(partner!, {
+    x: 5,
+    y: 4,
+    hp: 3,
+    ap: 2,
+    moved: false,
+    statuses: [],
+  })
+  Object.assign(captain, {
+    x: 4,
+    y: 2,
+    ap: 2,
+    psychicCrewTarget: { x: 4, y: 4 },
+  })
+  Object.assign(boss, { x: 7, y: 7 })
+  battle.field!.fire = []
+  battle.rules!.hazards = []
+  return { battle, captain, hero: hero!, partner: partner!, boss }
+}
+{
+  const { battle, captain, hero } = psychicFixture('psychic-fire')
+  battle.civilians = []
+  psychicCrewPlan(battle, captain)
+  assert.equal(hero.hp, 2)
+  assert.equal(psychicCrewWarningAt(battle, hero), 'BURNING')
+  psychicOnMove(battle, hero)
+  assert.equal(hero.hp, 1)
+}
+{
+  const { battle, captain, hero } = psychicFixture('psychic-fire')
+  battle.civilians = [
+    { id: 'witness', name: 'Witness', x: 4, y: 5, status: 'rescued' },
+  ]
+  psychicCrewPlan(battle, captain)
+  assert.equal(hero.hp, 3)
+  assert.equal(captain.psychicCrewActive ?? null, null)
+}
+{
+  const { battle, captain, hero } = psychicFixture('psychic-air')
+  battle.map = {
+    ...battle.map,
+    tiles: { '4,4': { elevation: 0, cover: { north: 'full' } } },
+  }
+  captain.psychicCrewCounter = { x: 3, y: 4 }
+  psychicCrewPlan(battle, captain)
+  assert.equal(tileAt(psychicShotMap(battle), hero).cover, undefined)
+  assert.ok(tileAt(battle.map, hero).cover)
+  captain.hp = 0
+  assert.ok(tileAt(psychicShotMap(battle), hero).cover)
+}
+{
+  const { battle, captain, hero } = psychicFixture('psychic-earth')
+  psychicCrewPlan(battle, captain)
+  assert.ok(hero.statuses.includes('suppressed'))
+}
+{
+  const { battle, captain, hero } = psychicFixture('psychic-water')
+  captain.psychicCrewTarget = { x: 3, y: 4 }
+  const before = movementCost(battle, hero, captain.psychicCrewTarget)
+  psychicCrewPlan(battle, captain)
+  assert.equal(movementCost(battle, hero, { x: 3, y: 4 }), before + 1)
+  assert.equal(psychicCrewWarningAt(battle, { x: 3, y: 4 }), 'GRIEF')
+}
+{
+  const { battle, captain, hero } = psychicFixture('psychic-discipline')
+  battle.map = { ...battle.map, tiles: { '4,3': { elevation: 0, wall: true } } }
+  captain.psychicCrewTarget = { x: 4, y: 4 }
+  hero.x = 3
+  psychicCrewPlan(battle, captain)
+  assert.deepEqual({ x: captain.x, y: captain.y }, { x: 4, y: 4 })
+  assert.ok(hero.statuses.includes('suppressed'))
+}
+{
+  const { battle, captain, hero } = psychicFixture('psychic-genius')
+  psychicOnMove(battle, hero)
+  assert.ok(hero.statuses.includes('marked'))
+  psychicCrewPlan(battle, captain)
+  assert.ok(hero.statuses.includes('suppressed'))
+}
+{
+  const { battle, captain, hero } = psychicFixture('psychic-birthright')
+  psychicCrewPlan(battle, captain)
+  assert.equal(hero.hp, 2)
+}
+{
+  const { battle, captain, hero, boss } = psychicFixture('psychic-social')
+  Object.assign(boss, { x: 4, y: 1 })
+  captain.psychicCrewTarget = { x: boss.x, y: boss.y }
+  psychicCrewPlan(battle, captain)
+  assert.equal(psychicDecoyFor(battle, hero, boss)?.id, captain.id)
+  const hp = boss.hp
+  assert.ok(fireSelected(battle, boss))
+  assert.equal(boss.hp, hp)
 }
 
 console.log(

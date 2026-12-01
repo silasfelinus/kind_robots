@@ -88,7 +88,7 @@ export const CATGIRL_EVOLUTIONS: Record<string, CardEvolution> = {
   // and the kitten dies to almost anything.
   's2-catgirls-parapet-ghost-kitten': {
     levelOneText: 'A tiny rooftop terror; let it hold the parapet.',
-    stats: { 3: { attack: -2, hp: -12 } },
+    stats: { 3: { attack: -3, hp: -15 } },
     2: stage('Gargoyle Stillness', [
       on('turnStart', guard(2, 'self')),
       on('death', stun('across')),

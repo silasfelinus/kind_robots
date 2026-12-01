@@ -816,7 +816,7 @@ export function campaignPlotEvent(
   if (accomplice) {
     const investigation = ACCOMPLICE_VIGNETTES[accomplice.id]!
     return {
-      title: `The ${villain.name} Network: ${accomplice.name}`,
+      title: `${villain.name} Network: ${accomplice.name}`,
       location: investigation.location,
       scene: `${accomplice.name} ${accomplice.sabotage}, while insisting they must ${accomplice.motive}. ${investigation.evidence} ${villain.clue}`,
       options: [

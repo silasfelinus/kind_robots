@@ -914,6 +914,10 @@ for (const policy of finalePolicies) {
       const ending = roundTrip(finishAcademy(run, order))
       assert.equal(ending.phase, 'ending')
       assert.ok(realTitles.some((title) => title === ending.ending))
+      assert.ok(
+        !ending.log.some((line) => /\bThe The\b/.test(line)),
+        'Campaign transcripts must not repeat the mastermind’s title article',
+      )
       if (!endingWitnesses.has(ending.ending!))
         endingWitnesses.set(ending.ending!, {
           seed,

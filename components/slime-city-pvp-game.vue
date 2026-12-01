@@ -346,6 +346,7 @@
                 healed: slotFlash(side, lane) === 'healed',
                 buffed: slotFlash(side, lane) === 'buffed',
                 entered: slotFlash(side, lane) === 'entered',
+                'tap-ready': !!unit(side, lane) && tapReady(unit(side, lane)!),
               }"
               :aria-label="slotLabel(side, lane)"
               :disabled="!targetable(side, lane) && !unit(side, lane)"
@@ -625,6 +626,16 @@
             @click="tapFighter(pinnedTap.uid)"
           >
             ↷ TAP
+          </button>
+          <button
+            v-else-if="readyTaps.length"
+            type="button"
+            class="scpvp-tap"
+            title="Fighters that can tap instead of striking this turn"
+            data-testid="slime-pvp-tap-hint"
+            @click="showReadyTap"
+          >
+            ↷ {{ readyTaps.length }} READY
           </button>
           <button
             v-for="step in pinnedProwl"
@@ -981,6 +992,29 @@ type BoardUnit = NonNullable<ReturnType<typeof unit>>
 function tapStage(fighter: BoardUnit) {
   return clashTapStage(fighter)
 }
+/**
+ * Silas, 2026-12-01 PT: "We still aren't playing well with tap effects." Your
+ * fighters that can tap right now glow on the board.
+ */
+function tapReady(fighter: BoardUnit): boolean {
+  return (
+    !!view.value &&
+    canAct.value &&
+    fighter.side === seat.value &&
+    canClashActivate(view.value, seat.value, fighter.uid)
+  )
+}
+const readyTaps = computed(() =>
+  (board.value?.units ?? [])
+    .filter((u) => tapReady(u))
+    .sort((a, b) => a.lane - b.lane),
+)
+function showReadyTap() {
+  const first = readyTaps.value[0]
+  if (!first) return
+  heldIndex.value = null
+  pinnedUid.value = first.uid
+}
 /** Silas: "we should see if the card can have a skill to use, or doesn't attack on turn one". */
 function fighterTags(
   fighter: BoardUnit,
@@ -1001,9 +1035,10 @@ function fighterTags(
   const stage = tapStage(fighter)
   if (stage && !fighter.token)
     tags.push({
-      kind: 'tap',
-      text:
-        fighter.attacked || fighter.activatedRound === board.value?.round
+      kind: tapReady(fighter) ? 'tap ready' : 'tap',
+      text: tapReady(fighter)
+        ? '↷ TAP READY'
+        : fighter.attacked || fighter.activatedRound === board.value?.round
           ? '↷ USED'
           : '↷ TAP',
       title: evoTapText(stage),
@@ -2116,6 +2151,27 @@ watch(
 .scpvp-tag.is-tap {
   background: #c9ee5a;
   color: #10200b;
+}
+.scpvp-tag.is-tap.ready {
+  box-shadow: 0 0 0.5rem #c9ee5aaa;
+}
+.scpvp-slot.tap-ready {
+  box-shadow:
+    0 0 0 2px #c9ee5a,
+    0 0 1rem #c9ee5a88;
+  animation: scpvp-tap-ready 1.6s ease-in-out infinite;
+}
+@keyframes scpvp-tap-ready {
+  50% {
+    box-shadow:
+      0 0 0 2px #c9ee5a,
+      0 0 0.3rem #c9ee5a44;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scpvp-slot.tap-ready {
+    animation: none;
+  }
 }
 .scpvp-tag.is-ambush {
   color: #ffe08a;

@@ -52,6 +52,9 @@ import {
   HUSH_DOOR_OFFSETS,
   hushDestination,
   hushDrip,
+  ciderDoorCue,
+  CIDER_GUIDE_CROSSING,
+  CIDER_DECOY_CROSSING,
   enclosedPipeRooms,
   parseStage,
   isSlope,
@@ -325,6 +328,7 @@ type Platform = {
     | 'pier'
     | 'drift'
     | 'spout'
+    | 'planter'
   x: number
   y: number
   w: number
@@ -967,6 +971,8 @@ export class PlumberRun implements ArcadeGameInstance {
   private ceilingLoopComplete = false
   /** The Hush House room she is in and the flip lines crossed this visit. */
   private hushRoom = -1
+  private fermentDoors = false
+  private ciderEnteredAt = 0
   private hushCrossed = new Set<number>()
   private hushLastX = 0
   private liftReverseAt: number | null = null
@@ -1730,6 +1736,8 @@ export class PlumberRun implements ArcadeGameInstance {
     this.cottageOutcome = null
     this.pipeRooms = enclosedPipeRooms(stage)
     this.mazeRooms = def.mazeRooms
+    this.fermentDoors = def.fermentDoors === true
+    this.ciderEnteredAt = this.tick
     this.fireflies = def.fireflies ?? []
     this.hushRoom = -1
     this.hushCrossed.clear()
@@ -1791,6 +1799,21 @@ export class PlumberRun implements ArcadeGameInstance {
       }
     }
     this.platforms = []
+    for (const planter of def.planters ?? []) {
+      const x = planter.col * TILE
+      const y = planter.row * TILE
+      this.platforms.push({
+        kind: 'planter',
+        x,
+        y,
+        w: TILE * 4,
+        baseX: x,
+        baseY: y,
+        sign: planter.direction,
+        dx: 0,
+        dy: 0,
+      })
+    }
     // The autopilot and attract demo ride the piers as fixed decks.
     const piers = def.sinkingPiers
     this.piersSink = !!piers && !this.autopilot
@@ -4000,7 +4023,17 @@ export class PlumberRun implements ArcadeGameInstance {
   /** Which way the drips in a Hush House room rise right now. */
   hushDripNow(index: number): 'left' | 'right' {
     const room = this.mazeRooms![index]!
+    if (this.fermentDoors) return this.ciderCue(index).forward
     return hushDrip(room, index === this.hushRoom ? this.hushCrossed.size : 0)
+  }
+
+  ciderCue(index: number) {
+    return ciderDoorCue(
+      this.mazeRooms![index]!,
+      index === this.hushRoom
+        ? Math.max(0, this.tick - this.ciderEnteredAt)
+        : 0,
+    )
   }
 
   /** Reverse a room's drips the first time she crosses each of its flip lines. */
@@ -4010,6 +4043,7 @@ export class PlumberRun implements ArcadeGameInstance {
     const index = this.hushRoomAt(x)
     if (index !== this.hushRoom) {
       this.hushRoom = index
+      this.ciderEnteredAt = this.tick
       this.hushCrossed.clear()
       this.hushLastX = x
       return
@@ -4040,12 +4074,18 @@ export class PlumberRun implements ArcadeGameInstance {
     for (const side of ['left', 'right'] as const) {
       const x = (room.col + HUSH_DOOR_OFFSETS[side]) * TILE + TILE / 2
       if (Math.abs(this.hero.x - x) > 10) continue
-      const destination = hushDestination(
+      let destination = hushDestination(
         rooms,
         index,
         side,
         this.hushDripNow(index),
       )
+      if (
+        this.fermentDoors &&
+        side !== this.hushDripNow(index) &&
+        this.ciderCue(index).decoyScrambled
+      )
+        destination = Math.max(0, index - 2)
       if (destination === 'normal' && !ceiling) {
         this.stageClear()
         return true
@@ -4058,6 +4098,7 @@ export class PlumberRun implements ArcadeGameInstance {
         : HUSH_FLOOR_ROW * TILE - TALL
       this.hero.vx = this.hero.vy = 0
       this.hushRoom = rooms.indexOf(target)
+      this.ciderEnteredAt = this.tick
       this.hushCrossed.clear()
       this.hushLastX = this.hero.x
       this.jumpBuffer = 0
@@ -6528,6 +6569,15 @@ export class PlumberRun implements ArcadeGameInstance {
   }
 
   platformAt(p: Platform, t: number): { x: number; y: number } {
+    if (p.kind === 'planter') {
+      if (this.wildwaterActive && this.wildwater?.greenhouseSpin)
+        return { x: p.baseX, y: p.baseY }
+      const angle = p.sign * Math.sin((t * Math.PI * 2) / 180) * 0.55
+      return {
+        x: p.baseX + Math.sin(angle) * 48,
+        y: p.baseY + (Math.cos(angle) - 1) * 48,
+      }
+    }
     if (p.kind === 'assembly')
       return {
         x: p.baseX + p.sign * 8 * Math.sin((t * Math.PI * 2) / 100),
@@ -8258,16 +8308,19 @@ export class PlumberRun implements ArcadeGameInstance {
     for (const [index, room] of (this.mazeRooms ?? []).entries()) {
       const center = (room.col + HUSH_ROOM_WIDTH / 2) * TILE
       this.text(g, room.name.toUpperCase(), center, 9 * TILE, 13)
-      this.text(
-        g,
-        this.hushDripNow(index) === 'left'
-          ? '← RISING DRIPS'
-          : 'RISING DRIPS →',
-        center,
-        11 * TILE,
-        12,
-        '#b6f1ff',
-      )
+      if (this.fermentDoors) {
+        this.renderCiderHaunts(g, index)
+      } else
+        this.text(
+          g,
+          this.hushDripNow(index) === 'left'
+            ? '← RISING DRIPS'
+            : 'RISING DRIPS →',
+          center,
+          11 * TILE,
+          12,
+          '#b6f1ff',
+        )
       for (const flip of room.flips ?? []) {
         const crossed = index === this.hushRoom && this.hushCrossed.has(flip)
         const x = (room.col + flip) * TILE
@@ -8292,8 +8345,37 @@ export class PlumberRun implements ArcadeGameInstance {
         drawSprite(g, PLUMBER_ART.prop('goal-valve'), x, y, 48)
         if (ceiling) g.restore()
         this.text(g, '↓ DOOR', x, y + (ceiling ? 58 : -52), 11)
+        if (this.fermentDoors && side === this.hushDripNow(index)) {
+          g.fillStyle = '#f8c76f'
+          g.fillRect(x - 12, y - 58, 24, 3)
+        }
       }
     }
+  }
+
+  private renderCiderHaunts(g: CanvasRenderingContext2D, index: number) {
+    const room = this.mazeRooms![index]!
+    const cue = this.ciderCue(index)
+    const center = (room.col + 12.5) * TILE
+    const doorX = (side: 'left' | 'right') =>
+      (room.col + HUSH_DOOR_OFFSETS[side] + 0.5) * TILE
+    const other = cue.next === 'left' ? 'right' : 'left'
+    const progress = Math.min(1, cue.phase / CIDER_GUIDE_CROSSING)
+    const decoyProgress = Math.min(1, cue.phase / CIDER_DECOY_CROSSING)
+    const x = center + (doorX(cue.next) - center) * progress
+    const decoy = center + (doorX(other) - center) * decoyProgress
+    const y = 16 * TILE + Math.sin(this.tick / 12) * 2
+    drawTeacup(g, decoy, y - 25, other === 'left' ? -1 : 1, this.tick, 0.55)
+    drawTeacup(g, x, y, cue.next === 'left' ? -1 : 1, this.tick, 1)
+    // A missing chip in the golden rim distinguishes the real guide.
+    g.fillStyle = '#f8c76f'
+    g.fillRect(x - 8, y - 15, 16, 2)
+    g.fillStyle = '#3d3354'
+    g.fillRect(x + 3, y - 15, 4, 3)
+    this.text(g, 'CHIPPED CUP', x, y - 29, 9, '#f8c76f')
+    this.text(g, 'FOLLOW ITS LAST DOOR', center, 11 * TILE, 11, '#f8c76f')
+    if (index === 3)
+      this.text(g, '↓ ATTIC STILL', (room.col + 9.5) * TILE, 19 * TILE, 10)
   }
 
   /** Hide the surrounding course while a sealed chamber has the camera. */
@@ -8769,6 +8851,25 @@ export class PlumberRun implements ArcadeGameInstance {
     const t = this.tick
     for (const p of this.platforms) {
       if (p.kind === 'lantern' || p.kind === 'cargo') continue
+      if (p.kind === 'planter') {
+        const fixed = this.wildwaterActive && this.wildwater?.greenhouseSpin
+        const center = p.x + p.w / 2
+        g.strokeStyle = '#e0c483'
+        g.lineWidth = 2
+        g.beginPath()
+        g.moveTo(p.baseX + p.w / 2, p.baseY - 48)
+        g.lineTo(center, p.y)
+        g.stroke()
+        g.fillStyle = fixed ? '#e8bd63' : '#aa684a'
+        g.fillRect(p.x, p.y, p.w, 8)
+        g.fillStyle = '#75ab53'
+        for (let col = 6; col < p.w; col += 12) {
+          g.beginPath()
+          g.ellipse(p.x + col, p.y - 4, 7, 5, -0.5, 0, Math.PI * 2)
+          g.fill()
+        }
+        continue
+      }
       if (p.kind === 'assembly') {
         for (let k = 0; k < 2; k++)
           drawSprite(
@@ -9802,7 +9903,10 @@ export class PlumberRun implements ArcadeGameInstance {
       }
       return
     }
-    if (this.stage.code === '3-f' && boss.state === 'tell') {
+    if (
+      (this.stage.code === '3-f' || this.stage.code === '3-4') &&
+      boss.state === 'tell'
+    ) {
       g.fillStyle = '#f4bb61'
       for (let i = 0; i < 5; i++) {
         const x = boss.x - 22 + i * 11

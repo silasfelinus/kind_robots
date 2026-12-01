@@ -39,16 +39,8 @@ function create(seed: number): Game {
   }) as Game
 }
 
-// Pack controller frames. Replaying these requires no private engine mutation.
-function pack(frame: InputFrame) {
-  let mask = 0
-  buttons.forEach((key, i) => {
-    if (frame.held[key]) mask |= 1 << i
-    if (frame.pressed[key]) mask |= 1 << (i + 6)
-  })
-  return mask
-}
-
+// Controller frames are packed as held bits 0-5 and press bits 6-11. Replaying
+// them requires no private engine mutation.
 function unpack(mask: number): InputFrame {
   const f = emptyInput()
   buttons.forEach((key, i) => {

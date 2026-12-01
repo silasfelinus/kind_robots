@@ -8,8 +8,11 @@ import {
   restoreAcademy,
   resolveDispatch,
   startFullAcademy,
+  STUDENTS,
 } from '../cometAcademy/rules'
 import { fieldFor } from '../cometAcademy/identityArcs'
+import { expandedMissionFor } from '../cometAcademy/expandedNightCases'
+import { UNANSWERED_NAMES } from '../cometAcademy/missionOffers'
 import { newTacticalInterlude } from '../cometAcademy/tacticalInterlude'
 
 const lead = 'accident-fire'
@@ -65,6 +68,49 @@ for (const day of [1, 2, 4, 8, 15, 23, 30]) {
   const prepared = chooseNovelNight(night, caseId, 'rescue')
   assert.equal(prepared.playerCaseId, caseId)
   assert.equal(resolveDispatch(prepared).phase, 'debrief')
+}
+for (const [day, limit] of [
+  [4, 1],
+  [7, 1],
+  [8, 2],
+  [14, 2],
+  [15, 3],
+  [21, 3],
+  [22, 3],
+  [28, 3],
+] as const) {
+  for (let seed = 1; seed <= 12; seed++) {
+    const night = {
+      ...novel,
+      seed,
+      day,
+      phase: 'dispatch' as const,
+      contacts: STUDENTS.map((student) => student.id),
+    }
+    const cases = incidentsFor(night)
+    const caseId =
+      cases.find((incident) => expandedMissionFor(incident.id))?.id ??
+      cases[0]!.id
+    for (const approach of ['rescue', 'investigate', 'coordinate'] as const) {
+      if (approach !== 'rescue' && !expandedMissionFor(caseId)) continue
+      const prepared = chooseNovelNight(night, caseId, approach)
+      assert.equal(prepared.playerCaseId, caseId)
+      assert.equal(prepared.assignments.length, limit)
+      const staffed = prepared.assignments.map((entry) => entry.caseId)
+      const volunteers = prepared.assignments.flatMap((entry) => entry.students)
+      assert.equal(new Set(staffed).size, staffed.length)
+      assert.equal(new Set(volunteers).size, volunteers.length)
+      assert.equal(staffed.includes(caseId), approach === 'coordinate')
+      assert.ok(restoreAcademy(JSON.parse(JSON.stringify(prepared))))
+      const resolved = resolveDispatch(prepared)
+      assert.equal(resolved.phase, 'debrief')
+      assert.equal(
+        resolved.reports.filter((report) => report.names === UNANSWERED_NAMES)
+          .length,
+        cases.length - new Set([...staffed, caseId]).size,
+      )
+    }
+  }
 }
 const friend = openingNightFriend(novel.seed)
 const third = {

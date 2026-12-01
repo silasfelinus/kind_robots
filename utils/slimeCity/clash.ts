@@ -484,7 +484,8 @@ export const CLASH_V2_CREW_ADJUSTMENT: CrewLifeTuning = {
 const CLASH_V2_HEAVY_DAMAGE: Partial<Record<string, number>> = {
   's2-exchange-compound-interest-notice': 3,
   's3-exchange-compound-notice': 3,
-  's2-bloodfairies-glitterglass-flood': 3,
+  // Glitterglass Flood: "Damage should be higher." (Silas, #1422; was 3)
+  's2-bloodfairies-glitterglass-flood': 4,
   's3-bloodfairies-cathedral-noise': 2,
   's2-riot-friendly-fire-rehearsal': 2,
 }
@@ -496,7 +497,7 @@ export const CLASH_TRAIT_TEXT: Record<Keyword, string> = {
   bulldoze: 'Bulldoze: extra damage hits boss.',
   volatile: 'Volatile 1: deals 1 when it dies.',
   pierce: 'Pierce: ignores 1 armor.',
-  snare: 'Snare: struck rivals skip a strike.',
+  snare: 'Snare: stuns the rival it hits.',
   collect: 'Collect: gains +1 power on a kill.',
   prowl: 'Prowl: may sidestep.',
 }
@@ -526,6 +527,8 @@ export function clashTraitText(
   keyword: Keyword,
   level = 1,
 ): string {
+  if (keyword === 'swarm' && clashGearRule(card.id)?.swarmEach)
+    return 'Swarm: +1 per ally.'
   const swarm = keyword === 'swarm' ? clashNoteSwarm(card.id, level) : undefined
   if (swarm !== undefined) {
     const n = swarm
@@ -871,7 +874,11 @@ function clashBaseText(
     case 'grant':
       return (
         [...(card.grants ?? []), ...(clashGearRule(card.id)?.grants ?? [])]
-          .map((k) => CLASH_TRAIT_TEXT[k] ?? k)
+          .map((k) =>
+            k === 'swarm' && clashGearRule(card.id)?.swarmEach
+              ? clashTraitText(card, k, level)
+              : (CLASH_TRAIT_TEXT[k] ?? k),
+          )
           .join(' ') +
         (clashGrantPower(b.level, version)
           ? ' Grants +' +
@@ -940,7 +947,12 @@ export function clashPower(s: ClashState, u: ClashUnit): number {
     return 0
   let power = u.attack + u.surge
   if (has(u, 'ambush') && !u.ambushUsed) power++
-  if (
+  const swarmEach =
+    has(u, 'swarm') && u.gear.some((id) => clashGearRule(id)?.swarmEach)
+  if (swarmEach)
+    // Roadie Megaphone: "Swarm should be for each ally." (Silas, #1425)
+    power += s.units.filter((v) => v.uid !== u.uid && v.side === u.side).length
+  else if (
     has(u, 'swarm') &&
     s.units.some(
       (v) =>

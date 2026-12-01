@@ -2935,7 +2935,7 @@ for (const version of [1, 2] as const) {
 for (const [id, extra] of [
   ['s2-exchange-compound-interest-notice', 3],
   ['s3-exchange-compound-notice', 3],
-  ['s2-bloodfairies-glitterglass-flood', 3],
+  ['s2-bloodfairies-glitterglass-flood', 4],
   ['s3-bloodfairies-cathedral-noise', 2],
   ['s2-riot-friendly-fire-rehearsal', 2],
 ] as const) {

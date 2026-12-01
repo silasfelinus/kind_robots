@@ -111,7 +111,7 @@ export const CLASH_GLOSSARY: ClashGlossaryEntry[] = [
   {
     term: 'Snare',
     icon: '⌗',
-    definition: 'A struck rival skips a strike.',
+    definition: 'Stuns the rival it hits.',
     aliases: ['snare'],
   },
   {

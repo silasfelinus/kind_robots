@@ -54,6 +54,7 @@ import {
   veggieForGarden,
 } from '../arcade/burrowBuddy/rules'
 import type { SlumpWorld } from '../arcade/burrowBuddy/rules'
+import { bossArena, type SeasonBoss } from '../arcade/burrowBuddy/bosses'
 import { LADDER_HAS_ART, VEGGIE_SPRITES } from '../arcade/burrowBuddy/art'
 import { ARCADE_GAMES } from '../arcade/games'
 import { emptyInput, type InputFrame } from '../arcade/types'
@@ -93,6 +94,8 @@ type Game = {
   lives: number
   over: boolean
   levelTick: number
+  boss: SeasonBoss | null
+  bossDefeated: boolean
   dug: Uint8Array
   links: Set<number>
   plan: GardenPlan
@@ -435,6 +438,67 @@ const BUDDY = '..........@.....'
   assert.equal(game.escorting, false)
   assert.deepEqual(game.worm, start, 'a caught worm returns to the burrow')
   assert.equal(game.objectiveComplete(), false)
+}
+
+// Boss gates, real puff lines, real falling turnips and a real falling slump.
+{
+  const game = play(3)
+  game.startLevel(6)
+  game.enemies = []
+  game.update(frame())
+  assert.equal(game.boss?.kind, 'thimble')
+  assert.equal(game.level, 6)
+  assert.equal(game.plan.id, bossArena('thimble').id)
+  idle(game, 50)
+  place(game, 8, 9, 0)
+  for (let i = 0; i < 12; i++)
+    game.update(frame({}, { a: true }))
+  assert.equal(game.boss?.phase, 2)
+  assert.equal(game.enemies.length, 3)
+  game.update(frame({}, { a: true }))
+  assert.equal(game.boss?.hp, 4, 'grublets protect the queen')
+  game.enemies = []
+  place(game, 8, 9, 0)
+  for (let i = 0; i < 4; i++)
+    game.update(frame({}, { a: true }))
+  assert.equal(game.boss?.phase, 3)
+  place(game, 4, 10)
+  for (const y of [3, 4])
+    for (const x of [6, 10]) game.dug[cellKey(x, y)] = 1
+  for (const x of [7, 8, 9]) game.dug[cellKey(x, 5)] = 1
+  idle(game, 100)
+  assert.ok(game.bossDefeated, 'physical slump finishes the queen')
+  assert.equal(game.boss, null)
+  idle(game, 160)
+  assert.equal(game.level, 7)
+  game.render(stub)
+}
+{
+  const game = play(3)
+  game.startLevel(12)
+  game.enemies = []
+  game.update(frame())
+  assert.equal(game.boss?.kind, 'kettle')
+  assert.equal(game.level, 12)
+  place(game, 8, 9, 0)
+  for (let i = 0; i < 6; i++)
+    game.update(frame({}, { a: true }))
+  assert.equal(game.boss?.phase, 2)
+  place(game, 8, 10)
+  for (const x of [4, 11])
+    for (let y = 4; y <= 10; y++) game.dug[cellKey(x, y)] = 1
+  idle(game, 120)
+  assert.equal(game.boss?.phase, 3, 'falling turnips break both plates')
+  const boss = game.boss!
+  boss.ticks = 105
+  game.update(frame())
+  place(game, Math.round(boss.x), 9, 0)
+  for (let i = 0; i < 6; i++)
+    game.update(frame({}, { a: true }))
+  assert.ok(game.bossDefeated, 'underside bubble puffs finish the kettle')
+  assert.equal(game.boss, null)
+  idle(game, 160)
+  assert.equal(game.level, 13)
 }
 
 // --- slump rules ----------------------------------------------------------------------------------

@@ -603,8 +603,10 @@ function bloodBoard(units: ClashUnit[]): ClashState {
       'player',
       mine(blockedReady, 's1-roof-phantom')!.uid,
     ).boss.enemy,
-    before,
-    'a blocked alley gains no boss damage',
+    before - 2,
+    // Review note (Silas, 2026-12-01 PT): "Remove the 'no foe across'
+    // limitation."
+    'Chimney Leap fires with a foe across too',
   )
   // L3 chooses when to move. It does not sidestep without a tap command.
   let k = cast(board([fighter('enemy', 1, 9)]), 's1-roof-phantom', 1)

@@ -42,6 +42,7 @@ import {
   tileAt,
 } from '../everyVillainTactics/combat'
 import { createStory } from '../everyVillainTactics/firstBellStory'
+import { signatureThreatCells } from '../everyVillainTactics/signatureLieutenant'
 import {
   dismissPicnicScene,
   pendingPicnicScene,
@@ -63,11 +64,13 @@ import {
   ACCIDENT_LAIR_PRESETS,
   STAGE_PRESETS,
   clonePreset,
+  cloneLieutenantLair,
   stageProblems,
 } from '../everyVillainTactics/studio'
 import {
   HENCHMAN_TELLS,
   availableMove,
+  counterSignatureLieutenant,
   endTurn,
   fireSelected,
   henchmanTell,
@@ -1196,3 +1199,204 @@ for (const family of ['mutant', 'alien', 'psychic'] as const) {
   assert.equal(stages.length, 8, family)
   earnedCrewMatrix(stages, family.toUpperCase(), true)
 }
+
+const lieutenantResults: Array<{
+  signature: string
+  perspective: string
+  choice: number
+  seed: number
+  outcome: string
+  actions: number
+  counters: number
+  bossHp: number
+}> = []
+for (const identity of IDENTITY_ARCS) {
+  const signature = identity.signature
+  const stage = cloneLieutenantLair('lair-' + signature)!
+  for (const perspective of ['hero', 'villain'] as const) {
+    const lead = perspective === 'hero' ? 'accident-air' : 'magic-fire'
+    for (const choice of [0, 1]) {
+      for (const seed of [31, 73, 127, 241]) {
+        const battle = trainingState(seed, stage, { lead })
+        const boss = battle.units.find((unit) => unit.signatureBoss)!
+        const script = stage.script!
+        let actions = 0
+        let counters = 0
+        const drain = () => {
+          for (let guard = 0; guard <= script.scenes.length; guard++) {
+            latchScenes(battle, script, stage)
+            const scene = pendingScriptScene(battle, script)
+            if (!scene) return
+            const path =
+              scene.trigger.kind === 'closing' &&
+              scene.trigger.outcome === 'victory'
+                ? [choice]
+                : []
+            const walk = walkScene(scene, path, { state: battle, perspective })
+            assert.ok(walk?.done, scene.id)
+            assert.ok(finishScene(battle, scene, path, perspective))
+            assert.equal(finishScene(battle, scene, path, perspective), false)
+            if (
+              scene.trigger.kind === 'closing' &&
+              scene.trigger.outcome === 'victory'
+            ) {
+              assert.equal(
+                walk.nodes.at(-1)?.id,
+                choice === 0 ? 'mercy' : 'custody',
+              )
+              assert.ok(
+                battle.flags?.includes(
+                  signature + (choice === 0 ? '-lt-mercy' : '-lt-custody'),
+                ),
+              )
+              assert.ok(
+                !battle.flags?.includes(
+                  signature + (choice === 0 ? '-lt-custody' : '-lt-mercy'),
+                ),
+              )
+            }
+          }
+          assert.fail(stage.id + ': lieutenant scene queue')
+        }
+        drain()
+        for (
+          let round = 0;
+          round < (stage.turnLimit ?? 12) + 2 && battle.phase === 'active';
+          round++
+        ) {
+          for (const unit of living(battle, 'squad')) {
+            battle.selected = unit.id
+            for (
+              let step = 0;
+              step < 4 &&
+              battle.phase === 'active' &&
+              unit.hp > 0 &&
+              unit.ap > 0;
+              step++
+            ) {
+              const power = selectedPowerTargets(battle)
+                .map((target) => ({
+                  target,
+                  value:
+                    previewSelectedPower(battle, target)?.effects.reduce(
+                      (sum, effect) =>
+                        sum +
+                        (effect.side === 'enemy'
+                          ? effect.damage * (effect.id === boss.id ? 50 : 20)
+                          : effect.heal * 15),
+                      0,
+                    ) ?? 0,
+                }))
+                .sort((a, b) => b.value - a.value)[0]
+              if (
+                power &&
+                power.value >= 40 &&
+                useSelectedPower(battle, power.target)
+              ) {
+                actions++
+                continue
+              }
+              const shot = !unit.fired
+                ? living(battle, 'rival')
+                    .map((target) => ({
+                      target,
+                      shot: previewShot(unit, target, battle.map),
+                    }))
+                    .filter(
+                      (option) => option.shot.clear && option.shot.hit > 0,
+                    )
+                    .sort(
+                      (a, b) =>
+                        b.shot.hit +
+                        (b.target.id === boss.id ? 20 : 0) -
+                        (a.shot.hit + (a.target.id === boss.id ? 20 : 0)),
+                    )[0]
+                : undefined
+              if (
+                shot &&
+                shot.shot.hit >= (seed === 31 ? 55 : 35) &&
+                fireSelected(battle, shot.target)
+              ) {
+                actions++
+                continue
+              }
+              if (boss.signatureTarget && counterSignatureLieutenant(battle)) {
+                counters++
+                actions++
+                continue
+              }
+              const danger =
+                boss.signatureBoss && boss.signatureTarget
+                  ? signatureThreatCells(
+                      battle.map,
+                      boss.signatureBoss,
+                      boss.signatureTarget,
+                    )
+                  : []
+              const score = (cell: { x: number; y: number }) =>
+                -gridDistance(cell, boss) * 12 +
+                previewShot(cell, boss, battle.map).hit +
+                (tileAt(battle.map, cell).cover ? 8 : 0) -
+                (danger.some((point) => gridDistance(point, cell) === 0)
+                  ? 25
+                  : 0) -
+                (battle.field?.fire.some(
+                  (point) => gridDistance(point, cell) === 0,
+                )
+                  ? 40
+                  : 0)
+              const next = reachableCells(battle.map, battle.units, unit)
+                .filter(
+                  (cell) =>
+                    availableMove(battle, cell) && score(cell) > score(unit),
+                )
+                .sort((a, b) => score(b) - score(a) || a.cost - b.cost)[0]
+              if (next && moveSelected(battle, next)) actions++
+              else if (shot && fireSelected(battle, shot.target)) actions++
+              else if (hunkerSelected(battle)) actions++
+              else break
+              drain()
+            }
+          }
+          endTurn(battle)
+          drain()
+          const saved = createSave({
+            slot: 'auto',
+            perspective,
+            leadSignature: lead,
+            stage,
+            state: battle,
+            story: { ...createStory(), current: null },
+          })
+          const loaded = loadSave(serializeSave(saved))
+          assert.ok(
+            loaded.ok,
+            signature + ': ' + (loaded.ok ? '' : loaded.reason),
+          )
+          assert.deepEqual(loaded.save.state, battle)
+        }
+        assert.notEqual(battle.phase, 'active', signature)
+        if (battle.phase === 'victory') {
+          assert.equal(boss.hp, 0, signature)
+          assert.ok(
+            battle.fired?.includes(
+              'seen:scene:' + stage.id + '-lieutenant-victory',
+            ),
+          )
+        }
+        lieutenantResults.push({
+          signature,
+          perspective,
+          choice,
+          seed,
+          outcome: battle.phase,
+          actions,
+          counters,
+          bossHp: boss.hp,
+        })
+        if (battle.phase === 'victory') break
+      }
+    }
+  }
+}
+console.log('Lieutenant earned coverage: ' + JSON.stringify(lieutenantResults))

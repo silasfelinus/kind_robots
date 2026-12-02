@@ -1,4 +1,9 @@
 import { henchmanForVillain } from '../cometAcademy/villainHenchmen'
+import {
+  MAGIC_CREW_ART,
+  magicCrewPortrait,
+  magicWarningKind,
+} from '../everyVillainTactics/magicCrewArt'
 // One-hit henchmen and Picnic Panic encounter timing, adversarially
 // playtested. Seeded bots (stand-still, shooter, rescuer, balanced and a
 // random fuzzer that also fires signature powers) play the real engine for
@@ -88,6 +93,30 @@ import {
   type TrainingState,
   type Unit,
 } from '../everyVillainTactics/training'
+
+const magicArtIds = Object.values(MAGIC_CREW_ART).flatMap((beats) =>
+  Object.values(beats).map((receipt) => receipt.imageId),
+)
+assert.equal(magicArtIds.length, 32)
+assert.equal(new Set(magicArtIds).size, 32)
+for (const signature of Object.keys(MAGIC_CREW_ART) as Array<
+  keyof typeof MAGIC_CREW_ART
+>) {
+  const state = trainingState(31, clonePreset('lair-' + signature))
+  const captain = henchmanForVillain(signature).captain
+  for (const unit of state.units) {
+    const expected =
+      unit.team === 'rival' && unit.maxHp === 1 && unit.henchmanName
+        ? MAGIC_CREW_ART[signature][
+            unit.henchmanName === captain ? 'captain' : 'action'
+          ].imageId
+        : null
+    assert.equal(magicCrewPortrait(unit)?.imageId ?? null, expected, signature)
+  }
+}
+assert.equal(magicWarningKind('VERTEX'), 'magic-genius')
+assert.equal(magicWarningKind('NO FIRE'), 'magic-birthright')
+assert.equal(magicWarningKind(null), null)
 
 const picnic = clonePreset('picnic-plaza')
 assert.deepEqual(stageProblems(picnic), [])

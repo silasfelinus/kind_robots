@@ -3639,8 +3639,8 @@ export function cloneLieutenantLair(id: string): StageDraft | null {
   if (!preset?.lairOwner) return null
   const stage = deepClone(preset)
   const profile = campaignStagesFor(stage.lairOwner!).lieutenant
-  const mercy = stage.lairOwner + '-lieutenant-mercy'
-  const custody = stage.lairOwner + '-lieutenant-custody'
+  const mercy = stage.lairOwner + '-lt-mercy'
+  const custody = stage.lairOwner + '-lt-custody'
   return {
     ...stage,
     lieutenantChallenge: true,

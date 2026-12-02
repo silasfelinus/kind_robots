@@ -203,7 +203,7 @@ for (const [city, kind] of [
   [25, 'storm'],
 ] as const) {
   loaded.startCity(city)
-  const original = loaded.towers.length
+  const original: number = loaded.towers.length
   loaded.beginBoss(kind)
   for (let i = 0; i < 40 && loaded.boss; i++) {
     const p = loaded.bossTargets[0]!

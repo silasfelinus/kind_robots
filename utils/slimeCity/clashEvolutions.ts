@@ -20,6 +20,7 @@ import { MERCENARY_A_EVOLUTIONS } from './evolutions/mercenaryA'
 import { MERCENARY_B_EVOLUTIONS } from './evolutions/mercenaryB'
 import { FIRST_SEVENTY_FIGHTER_EVOLUTIONS } from './evolutions/firstSeventy'
 import { MYTHIC_EVOLUTIONS } from './evolutions/mythics'
+import { DESIGN_PASS_EVOLUTIONS } from './evolutions/designPass'
 
 export const CLASH_EVOLUTIONS: Record<string, CardEvolution> = {
   ...CATGIRL_EVOLUTIONS,
@@ -32,6 +33,7 @@ export const CLASH_EVOLUTIONS: Record<string, CardEvolution> = {
   ...MERCENARY_B_EVOLUTIONS,
   ...FIRST_SEVENTY_FIGHTER_EVOLUTIONS,
   ...MYTHIC_EVOLUTIONS,
+  ...DESIGN_PASS_EVOLUTIONS,
 }
 
 /** Which level-three option a play picks: 0 is the card's main level

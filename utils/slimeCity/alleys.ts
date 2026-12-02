@@ -22,7 +22,7 @@ import {
   type Side,
   type TeamId,
 } from './prototypes'
-import { MYTHIC_WAVE_IDS } from './mythicCards'
+import { PACK_WAVE_IDS } from './mythicCards'
 
 export const ALLEY_LANES = 5
 export const ALLEY_BOSS_HP = 20
@@ -160,7 +160,7 @@ export function alleyDeck(team: TeamId): string[] {
     (card) =>
       card.team === team &&
       !founders.includes(card.id) &&
-      !MYTHIC_WAVE_IDS.has(card.id),
+      !PACK_WAVE_IDS.has(card.id),
   ).sort((a, b) => a.cost - b.cost || a.id.localeCompare(b.id))
   const creatures = spread(
     pool.filter((card) => card.kind === 'creature'),

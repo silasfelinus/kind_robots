@@ -17,6 +17,7 @@ import {
   restoreCase,
   switchInvestigator,
   travel,
+  trimTranscript,
   type CaseAction,
   type CaseState,
   type RoomId,
@@ -171,8 +172,9 @@ export const useMonstressConventionStore = defineStore(
       }
     }
 
-    function commit(next: CaseState): void {
+    function commit(given: CaseState): void {
       if (!authorized.value) return
+      const next = trimTranscript(given)
       const prev = state.value
       activeCutscene.value =
         cutsceneTriggeredBy(state.value, next, 'mature') ?? activeCutscene.value

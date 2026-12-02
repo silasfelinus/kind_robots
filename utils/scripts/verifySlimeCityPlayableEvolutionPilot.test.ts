@@ -29,6 +29,7 @@ import {
 } from '../slimeCity/alliance'
 import { cardById, CARDS, type Side } from '../slimeCity/prototypes'
 import { MYTHIC_CARDS } from '../slimeCity/mythicCards'
+import { FUSION_PART_CARDS } from '../slimeCity/fusionCards'
 
 const bridge = 's2-ironjaw-union-bridgebearer'
 const dread = 's3-ironjaw-dreadnought'
@@ -265,7 +266,7 @@ alliance.cards = includeCards(alliance.cards, [bridge, dread, encore])
 assert.deepEqual(allianceProblems(alliance), [])
 assert.equal(
   CARDS.length,
-  300 + MYTHIC_CARDS.length,
+  300 + MYTHIC_CARDS.length + FUSION_PART_CARDS.length,
   'no additional collectible identities beyond the mythic wave',
 )
 for (const format of ['standard', 'alliance'] as const) {

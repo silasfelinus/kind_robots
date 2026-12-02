@@ -213,7 +213,7 @@ assert.notDeepEqual(
   'Iris arrives at the door she used',
 )
 assert.ok(
-  Math.abs(figureHeight('city-map', 70) - 52 * depthScale(70)) < 1e-9,
+  Math.abs(figureHeight('convention-center', 70) - 52 * depthScale(70)) < 1e-9,
   'rooms without a painting keep the vector-set scale',
 )
 

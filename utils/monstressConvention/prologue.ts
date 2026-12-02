@@ -353,6 +353,12 @@ export interface CaseState {
    * saves from before the notebook could compare clues.
    */
   deductions?: string[]
+  /**
+   * Lines trimmed from the front of `transcript` (trimTranscript), so move
+   * counts and the narrator's rotation stay true. Absent until a case first
+   * outgrows TRANSCRIPT_KEEP.
+   */
+  earlier?: number
 }
 export interface CaseAction {
   /**
@@ -642,6 +648,7 @@ export const HOTEL_ROOMS: Record<RoomId, HotelRoom> = {
   'city-map': {
     id: 'city-map',
     label: 'Midnight City Map',
+    district: 'MIDNIGHT CITY',
     floor: 0,
     caption:
       'Midnight City by night, which is the only way it comes: a convention hall, a joke shop, a vampire’s mansion, a drive-in by the beach and something under the drains.',
@@ -665,29 +672,29 @@ export const HOTEL_ROOMS: Record<RoomId, HotelRoom> = {
       {
         id: 'drive-in',
         label: 'Starlite Drive-In, Hexwater Beach',
-        x: 18,
-        y: 70,
+        x: 9,
+        y: 52,
         verbs: ['look'],
       },
       {
         id: 'joke-shop',
         label: 'Hex & Giggles joke shop',
-        x: 35,
-        y: 49,
+        x: 36,
+        y: 51,
         verbs: ['look'],
       },
       {
         id: 'mansion',
         label: 'Draculina’s mansion',
-        x: 78,
+        x: 83,
         y: 22,
         verbs: ['look'],
       },
       {
         id: 'sewers',
         label: 'Sewer entrance',
-        x: 66,
-        y: 82,
+        x: 87,
+        y: 57,
         verbs: ['look'],
       },
     ],
@@ -695,6 +702,7 @@ export const HOTEL_ROOMS: Record<RoomId, HotelRoom> = {
   'convention-center': {
     id: 'convention-center',
     label: 'MONSTRIQUE Convention Center',
+    district: 'DOWNTOWN',
     floor: 1,
     caption:
       'Sixty years of Monstrique under one roof: idols, dolls, contracts and fans who should have showered. Cleo Pappatra signs headshots at a table draped in her own spare bandages.',
@@ -965,22 +973,22 @@ function pressLine(state: CaseState): string {
 /** The sardonic narrator who answers when nothing sensible happens. */
 const NARRATOR: Record<'look' | 'take' | 'use' | 'talk' | 'other', string[]> = {
   look: [
-    'You look at the {t}. The {t} does not look back. Small mercies.',
+    'You look at {t}. {T} does not look back. Small mercies.',
     'It is exactly as seedy as everything else at the Last Call.',
   ],
   take: [
-    'You can’t take the {t}. Well, you could, but Marta keeps a shotgun under the counter and a grudge in her heart.',
-    'Iris reaches for the {t}. Somewhere, Norb feels a disturbance in the hygiene.',
-    'Even by your standards, pocketing the {t} would be a lot.',
+    'You can’t take {t}. Well, you could, but Marta keeps a shotgun under the counter and a grudge in her heart.',
+    'Iris reaches for {t}. Somewhere, Norb feels a disturbance in the hygiene.',
+    'Even by your standards, pocketing {t} would be a lot.',
   ],
   use: [
-    'You use the {t}. Nothing happens, which is the Last Call’s house speciality.',
-    'Iris fiddles with the {t}. Norb sighs from a safe distance.',
-    'That is not what the {t} is for. Probably. Nobody here reads instructions.',
+    'You use {t}. Nothing happens, which is the Last Call’s house speciality.',
+    'Iris fiddles with {t}. Norb sighs from a safe distance.',
+    'That is not what {t} is for. Probably. Nobody here reads instructions.',
   ],
   talk: [
-    'You make conversation with the {t}. It is the best listener you’ve met tonight.',
-    'The {t} has nothing to say. Rare, in this motel.',
+    'You make conversation with {t}. It is the best listener you’ve met tonight.',
+    '{T} has nothing to say. Rare, in this motel.',
   ],
   other: [
     'Good idea. Wrong motel.',
@@ -989,13 +997,54 @@ const NARRATOR: Record<'look' | 'take' | 'use' | 'talk' | 'other', string[]> = {
   ],
 }
 
+/**
+ * Sentence-case labels whose first word is a proper name, so the narrator
+ * keeps its capital: "the Beach Hex shrine", "the Tesla coil in a bell jar".
+ */
+const PROPER_OPENERS = new Set([
+  'Beach',
+  'Hex',
+  'Last',
+  'Midnight',
+  'Six',
+  'Starlite',
+  'Tesla',
+])
+
+/**
+ * A hotspot or item label as it reads inside a sentence (conductor
+ * monstress-convention t-012). Labels are sentence-case captions, so the old
+ * `"the " + label.toLowerCase()` read "the the forty-foot screen", "the dee
+ * dee, carhop on roller skates", "the odette’s purse" and "the a scoop of
+ * motel ice". People are named ("Gavin", "Dee Dee"), possessives and "a"
+ * keep no extra article ("Odette’s purse", "a scoop of motel ice"), a label
+ * that already starts with "The" keeps its own ("the Pack’s master reel"),
+ * and proper names keep their capitals ("the 1964 Beach Hex sleeve").
+ */
+export function inlineName(label: string): string {
+  const own = /^The (.+)$/.exec(label)?.[1]
+  if (own) return 'the ' + own
+  if (/^an? /i.test(label)) return label[0]!.toLowerCase() + label.slice(1)
+  const named = /^([A-Z“][^,]*), /.exec(label)?.[1]
+  if (named && named.split(' ').every((word) => /^[A-Z“"0-9]/.test(word)))
+    return named
+  if (/^(?:[A-Z][\w.]*\s)*[A-Z][\w.]*’s\s/.test(label)) return label
+  const first = label.split(' ')[0]!
+  if (PROPER_OPENERS.has(first) || /^[A-Z0-9]{2,}\b/.test(first))
+    return 'the ' + label
+  return 'the ' + label[0]!.toLowerCase() + label.slice(1)
+}
+
 function narrate(state: CaseState, verb: Verb, label: string): string {
   const pool =
     verb === 'look' || verb === 'take' || verb === 'use' || verb === 'talk'
       ? NARRATOR[verb]
       : NARRATOR.other
-  const line = pool[(state.transcript.length + state.seed) % pool.length]!
-  return line.replaceAll('{t}', label.toLowerCase())
+  const line = pool[(linesPlayed(state) + state.seed) % pool.length]!
+  const name = inlineName(label)
+  return line
+    .replaceAll('{T}', name[0]!.toUpperCase() + name.slice(1))
+    .replaceAll('{t}', name)
 }
 
 /** Every wrong combination gets a joke (Thimbleweed rule). */
@@ -1094,6 +1143,32 @@ function thank(state: CaseState, who: string): void {
   const max = GRACES[who]?.max ?? 0
   state.gratitude[who] = Math.min(max, grace(state, who) + 1)
 }
+/**
+ * How many transcript lines a case keeps. Only the last line is ever shown,
+ * but every move appends one, and a six-chapter case played to the end grew
+ * past the 512 KB account-save limit (accountSave.ts), so cross-device sync
+ * quietly stopped late in the game (conductor monstress-convention t-012).
+ */
+export const TRANSCRIPT_KEEP = 200
+
+/** Every line the case has produced, including any trimmed from the front. */
+export function linesPlayed(
+  state: Pick<CaseState, 'transcript' | 'earlier'>,
+): number {
+  return (state.earlier ?? 0) + state.transcript.length
+}
+
+/** Keeps the last TRANSCRIPT_KEEP lines and counts the rest in `earlier`. */
+export function trimTranscript(state: CaseState): CaseState {
+  const extra = state.transcript.length - TRANSCRIPT_KEEP
+  if (extra <= 0) return state
+  return {
+    ...state,
+    transcript: state.transcript.slice(extra),
+    earlier: (state.earlier ?? 0) + extra,
+  }
+}
+
 function withLine(state: CaseState, line: string, changed = true): CaseResult {
   if (!changed) return { state, line, changed: false }
   return {
@@ -1793,8 +1868,8 @@ function useItem(state: CaseState, item: string, target: string): CaseResult {
   if (joke) return withLine(state, joke, false)
   return withLine(
     state,
-    'Iris tries the ' +
-      (ITEMS[item] ?? item).toLowerCase() +
+    'Iris tries ' +
+      inlineName(ITEMS[item] ?? item) +
       ' on it. Nothing happens, except Norb sighing.',
     false,
   )
@@ -1896,7 +1971,7 @@ function compareClues(
     return withLine(
       state,
       COMPARE_MISSES[
-        (state.transcript.length + state.seed) % COMPARE_MISSES.length
+        (linesPlayed(state) + state.seed) % COMPARE_MISSES.length
       ]!,
       false,
     )
@@ -1996,10 +2071,10 @@ function combineItems(
     return photographCompact(state)
   return withLine(
     state,
-    'Iris tries the ' +
-      (ITEMS[first] ?? first).toLowerCase() +
-      ' with the ' +
-      (ITEMS[second] ?? second).toLowerCase() +
+    'Iris tries ' +
+      inlineName(ITEMS[first] ?? first) +
+      ' with ' +
+      inlineName(ITEMS[second] ?? second) +
       '. The laws of chemistry and comedy decline to cooperate.',
     false,
   )
@@ -2633,6 +2708,11 @@ export function restoreCase(value: unknown): CaseState | null {
   )
     return null
   if (!Number.isInteger(raw.seed)) return null
+  if (
+    raw.earlier !== undefined &&
+    (!Number.isInteger(raw.earlier) || (raw.earlier as number) < 0)
+  )
+    return null
   const gratitude: Record<string, number> = {}
   if (raw.version === 3) {
     if (!raw.gratitude || typeof raw.gratitude !== 'object') return null
@@ -2643,14 +2723,18 @@ export function restoreCase(value: unknown): CaseState | null {
     }
     if (!Number.isInteger(raw.rebuffs) || (raw.rebuffs ?? -1) < 0) return null
   }
-  return repairCase(
-    copyState({
-      ...(raw as CaseState),
-      ending: legacyEnding ? null : (raw.ending as CaseEnding | null),
-      version: 3,
-      gratitude,
-      rebuffs: raw.version === 3 ? (raw.rebuffs as number) : 0,
-    }),
+  // A save that grew past the limit before transcripts were trimmed comes
+  // back trimmed, with its move count intact.
+  return trimTranscript(
+    repairCase(
+      copyState({
+        ...(raw as CaseState),
+        ending: legacyEnding ? null : (raw.ending as CaseEnding | null),
+        version: 3,
+        gratitude,
+        rebuffs: raw.version === 3 ? (raw.rebuffs as number) : 0,
+      }),
+    ),
   )
 }
 

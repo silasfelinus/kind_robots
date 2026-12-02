@@ -120,6 +120,11 @@ import {
 import {
   freshTower,
   startTower,
+  awardTowerVictory,
+  towerDeckWithLegacy,
+  towerRelicSelectionValid,
+  towerLevelTwoCards,
+  type TowerRelicId,
   towerRoutes,
   towerBosses,
   towerOpeningHand,
@@ -319,6 +324,7 @@ export interface ClashLaunch {
   /** City and Story terms moved onto the bosses. */
   bosses?: Record<Side, number>
   openingHand?: Record<Side, number>
+  towerLevelTwo?: string[]
   /** The crew dealt as the player; defaults to the active crew. */
   player?: TeamId
   /** Moves already played, replayed onto the deal (a resumed fight). */
@@ -2131,6 +2137,9 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
         alliance: launch.alliance,
         ...(launch.bosses ? { bosses: launch.bosses } : {}),
         ...(launch.openingHand ? { openingHand: launch.openingHand } : {}),
+        ...(launch.towerLevelTwo
+          ? { towerLevelTwo: launch.towerLevelTwo }
+          : {}),
       },
       commands: [...commands],
     })
@@ -2254,6 +2263,8 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     if (launch.bosses) options.bosses = launch.bosses
     if (launch.kind === 'tower' && launch.openingHand)
       options.openingHand = launch.openingHand
+    if (launch.kind === 'tower' && launch.towerLevelTwo)
+      options.towerLevelTwo = launch.towerLevelTwo
     return {
       player: launch.player ?? activeTeam.value,
       enemy: launch.enemy,
@@ -2296,10 +2307,10 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
       void finishCpuBattle(launch.rewardId, [...state.commands])
     if (launch.kind === 'tower' && towerRun.value?.phase === 'battle') {
       clearTowerBout()
-      towerSave.value = {
+      towerSave.value = awardTowerVictory({
         ...towerSave.value,
         run: resolveTowerBattle(towerRun.value, state.victor),
-      }
+      })
       persistStory()
       return
     }
@@ -2560,13 +2571,28 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     view.value = 'vs'
   }
 
-  function beginTower(): void {
+  function beginTower(relic?: TowerRelicId, cards: string[] = []): void {
     if (!storyEditable()) return
     if (towerRun.value) return showTower()
     if (allianceProblems(playAlliance.value).length) return
+    if (
+      !towerRelicSelectionValid(
+        towerDeckWithLegacy(playAlliance.value, towerMeta.value),
+        towerMeta.value,
+        relic,
+        cards,
+      )
+    )
+      return
     towerSave.value = {
       ...towerSave.value,
-      run: startTower(playAlliance.value, rollSeed(), towerMeta.value),
+      run: startTower(
+        playAlliance.value,
+        rollSeed(),
+        towerMeta.value,
+        relic,
+        cards,
+      ),
     }
     persistStory()
     showTower()
@@ -2589,6 +2615,7 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
       seed: (next.seed + next.floor * 997 + 13) >>> 0,
       bosses: towerBosses(next),
       openingHand: towerOpeningHand(next),
+      towerLevelTwo: towerLevelTwoCards(next),
     })
   }
 

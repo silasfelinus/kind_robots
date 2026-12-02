@@ -4,6 +4,7 @@
 // automatically after the second play." Once a side's card plays are spent, its
 // fighters strike straight across their own alley, left to right, one strike
 // command per alley so the board can animate each blow.
+import { FUSION_RECIPES, fusionRecipeOf } from './fusionCards'
 import { alleyDeck } from './alleys'
 import { clashTwistText } from './clashTwists'
 import {
@@ -171,6 +172,14 @@ export interface ClashUnit {
   prowledRound?: number
   /** A piece of gear standing in its own alley, wearing itself (t-079). */
   rig?: boolean
+  /** Countdown counters, by the card that carries the countdown. */
+  counters?: Record<string, number>
+  /** A fused form's segment: the uid of the form's anchor segment. */
+  fusion?: number
+  /** The fused form's shared life pool as of the last sync. */
+  fusionPool?: number
+  /** On the anchor: the part cards that fused, for the discard. */
+  fusedFrom?: string[]
 }
 export interface ClashTrap {
   side: Side
@@ -254,6 +263,7 @@ export interface ClashOptions {
    * -2 to +3. Omitted for every older match.
    */
   openingHand?: Partial<Record<Side, number>>
+  towerLevelTwo?: readonly string[]
 }
 
 export interface ClashState {
@@ -368,11 +378,22 @@ const evolutionMoment = (
  * A card's old mana cost becomes a balance tier, NOT a second resource.
  * Signature cards and 4+-tier cards are power plays, consuming both slots.
  */
+/**
+ * One play versus two (Silas, 2026-12-01 PT: "I did not do a great job of
+ * considering 1 versus 2 card plays. Please feel free to adjust anything for
+ * balance"). A seeded audit over all 300 core cards (the matchup suite's deck
+ * plans, 6,480 CPU games) found two-play spells, traps and gear chosen in a
+ * median 3% of the games they sat in, and their side won 39% of the games
+ * they were cast; hitting 1.5x harder only moved them to 2%. So a special
+ * always costs one play, as Encore or Die already did; only fighters that
+ * cost 4+ and crew signatures take both. CLASH-only: legacy mana costs stay.
+ */
+/** A trap sweep that finds nothing still draws (one-vs-two-play pass: once
+ * every special cost one play, the sweeps sat dead in hand, chosen in about
+ * 2% of the bouts they were dealt). */
+export const CLASH_SCAN_CONSOLATION = ' No trap: draw 1.'
 export function clashPlayCost(card: Card): 1 | 2 {
-  // Encore or Die grants one vulnerable singer LEECH on its first play.
-  // It must be a usable 1-slot support choice, not a two-slot blank upgrade
-  // tax. This override is CLASH-only; legacy mana cost stays unchanged.
-  if (card.id === 's3-bloodfairies-encore') return 1
+  if (card.kind !== 'creature') return 1
   return card.signature || card.cost >= 4 ? 2 : 1
 }
 /**
@@ -459,28 +480,87 @@ export const CLASH_V2_CREW_ADJUSTMENT: CrewLifeTuning = {
     // Silas's card review (2026-12-01 PT) raised 21 cards' numbers; these
     // offsets on the crews' other fighters hold every crew at 48.5-52.5%
     // on the acceptance seeds (from Bloodfairies 59.8%, Undertow 43.0%).
-    catgirls: [-0.5, 0, 0],
+    // One play versus two (2026-12-01 PT): specials always cost one play
+    // and the CPU weighs two-play fighters more fairly, which lifted
+    // Undertow's big fighters (60.9%) and sank the Catgirls (39.2%). These
+    // offsets (with the opening and cardLife entries below) hold every crew
+    // at 45.7-54.1% over four base and two mythic seed sets (27,000 games),
+    // worst pairing 32.0%; the 40 acceptance seeds read 47.0-55.3%.
+    catgirls: [0, 0.5, 0],
     ironjaw: [-1, -1, -0.5],
     // Notes #1358-#1387 (slime-city/t-087) raised Anarkiss spells, gear and
     // bursts and the Exchange's boss healing; re-tuned by CPU sweep over
     // three 40-seed sets (3,600 games): every crew 45.3-55.3% (acceptance
     // 46.5-52.3%, worst head-to-head 31.3%) and 46.3-51.9% with mythic decks.
-    bloodfairies: [-0.5, 0, -0.5],
-    undertow: [0, -1, -0.5],
+    // Design pass (2026-12-02 PT): the fighters rewritten from gear, plus
+    // the merge from main, moved Bloodfairies to 63% and Undertow to 44%.
+    // Re-tuned with the cardLife entries below: every crew 47.0-54.0% and
+    // worst head-to-head 31.3% on the acceptance seeds; 45.4-56.0% on two
+    // 150-seed sets (worst 28.0%) and 40.6-53.8% with mythic decks.
+    bloodfairies: [-1.5, -0.5, -0.5],
+    undertow: [-0.5, -1, -0.5],
     riot: [-0.5, 0, 0],
-    exchange: [0, -0.5, -0.5],
+    exchange: [0, 0, -0.5],
   },
   opening: {
-    exchange: [0, 0.5],
-    ironjaw: [0, 0.5],
+    ironjaw: [0, 1],
     riot: [0, 0.5],
   },
   // Two supporting fighters get an extra point of opening durability so
   // they can establish a plated line before the ambush-heavy crews strike.
-  cardLife: { welder: [1, 0, 0], 's1-scrap-welder': [1, 0, 0] },
+  // Calico's point: the one-vs-two-play retune (Catgirls 44.3% on one seed
+  // set without it).
+  cardLife: {
+    welder: [1, 0, 0],
+    's1-scrap-welder': [1, 0, 0],
+    calico: [1, 0, 0],
+    // Design pass: Ironjaw's racer holds against Undertow's stuns, and the
+    // Leviathan stops sweeping the Exchange.
+    's3-ironjaw-coal-racer': [1, 1, 0],
+    's3-undertow-sewer-leviathan': [-1, -1, 0],
+    // Constructed field (design pass): the gear Ironjaw turned into plated
+    // fighters made its all-fighter decks win 91%. Its non-starter fighters
+    // give up 3.5 life and the Bloodfairies' and Undertow's non-starter
+    // fighters gain 0.5, which holds constructed crews at 43.1-56.4% with
+    // the starter archetype at 51.2%. Starter decks never field these
+    // cards, so the starter tuning above holds.
+    'union-millwright': [-3.5, -3.5, -3.5],
+    's1-bolt-clamp': [-3.5, -3.5, -3.5],
+    's1-union-plate': [-3.5, -3.5, -3.5],
+    's2-ironjaw-union-bridgebearer': [-3.5, -3.5, -3.5],
+    's2-ironjaw-hydraulic-lockjaw': [-3.5, -3.5, -3.5],
+    's2-ironjaw-overtime-pistons': [-3.5, -3.5, -3.5],
+    's3-ironjaw-bridgebreaker': [-3.5, -3.5, -3.5],
+    's3-ironjaw-forklift-chock': [-3.5, -3.5, -3.5],
+    's3-ironjaw-slag-spill': [-3.5, -3.5, -3.5],
+    's3-ironjaw-overtime-toll': [-3.5, -3.5, -3.5],
+    's3-ironjaw-toe-pistons': [-3.5, -3.5, -3.5],
+    's3-ironjaw-foreman-crowbar': [-3.5, -3.5, -3.5],
+    'amp-tripwire': [0.5, 0.5, 0.5],
+    's1-riot-choir': [0.5, 0.5, 0.5],
+    's1-feedback-wire': [0.5, 0.5, 0.5],
+    's2-bloodfairies-mosquito-disc-jockey': [0.5, 0.5, 0.5],
+    's3-bloodfairies-pollen-queen': [0.5, 0.5, 0.5],
+    's3-bloodfairies-karaoke-oracle': [0.5, 0.5, 0.5],
+    's3-bloodfairies-tripcord': [0.5, 0.5, 0.5],
+    's3-bloodfairies-amp-socket': [0.5, 0.5, 0.5],
+    's3-bloodfairies-banana-bouncer': [0.5, 0.5, 0.5],
+    's3-bloodfairies-encore-boots': [0.5, 0.5, 0.5],
+    'snitch-grate': [0.5, 0.5, 0.5],
+    's1-basement-ghost': [0.5, 0.5, 0.5],
+    's1-blue-ink-deadfall': [0.5, 0.5, 0.5],
+    's1-needle-wire': [0.5, 0.5, 0.5],
+    's2-undertow-culvert-tollwire': [0.5, 0.5, 0.5],
+    's2-undertow-wiretap-spikes': [0.5, 0.5, 0.5],
+    's3-undertow-interrogation-eel': [0.5, 0.5, 0.5],
+    's3-undertow-floodgate-clamp': [0.5, 0.5, 0.5],
+    's3-undertow-anonymous-invoice': [0.5, 0.5, 0.5],
+    's3-undertow-periscope-lens': [0.5, 0.5, 0.5],
+    's3-undertow-tunnel-harpoon': [0.5, 0.5, 0.5],
+  },
 }
-// Two-slot damage specials need a substantial immediate payoff to compete
-// with the two one-slot plays available in the same turn.
+// Damage specials that once cost two plays keep their extra punch now that
+// every special costs one (see clashPlayCost).
 const CLASH_V2_HEAVY_DAMAGE: Partial<Record<string, number>> = {
   's2-exchange-compound-interest-notice': 3,
   's3-exchange-compound-notice': 3,
@@ -488,6 +568,9 @@ const CLASH_V2_HEAVY_DAMAGE: Partial<Record<string, number>> = {
   's2-bloodfairies-glitterglass-flood': 4,
   's3-bloodfairies-cathedral-noise': 2,
   's2-riot-friendly-fire-rehearsal': 2,
+  // The Chapel's Tithe hit for 1 and sat near-dead (2.7% of its bouts)
+  // once every special cost one play.
+  foreclosure: 1,
 }
 export const CLASH_TRAIT_TEXT: Record<Keyword, string> = {
   ambush: 'Ambush: attacks immediately; +1 first strike.',
@@ -545,7 +628,9 @@ export function clashBalance(
   version: ClashBalanceVersion = CLASH_BALANCE_VERSION,
 ): ClashCardBalance {
   const plays = clashPlayCost(card)
-  const heavy = plays === 2
+  // A special's numbers still scale with its printed cost: every special
+  // costs one play, but a cost-4+ special keeps its bigger curve.
+  const heavy = plays === 2 || (card.kind !== 'creature' && card.cost >= 4)
   const lv = clamp(Math.round(level), 1, CLASH_MAX_LEVEL)
   const tier = (lv - 1) as 0 | 1 | 2
   const ramp = POWER_RAMP[tier]
@@ -893,7 +978,8 @@ function clashBaseText(
           ? ' and draw two cards.'
           : b.level > 1
             ? ' and draw a card.'
-            : '.')
+            : '.') +
+        CLASH_SCAN_CONSOLATION
       )
     case 'chaos':
       return 'Deal 1–' + b.power + ' to a rival fighter.'
@@ -938,6 +1024,8 @@ export function clashPower(s: ClashState, u: ClashUnit): number {
   if (u.enamored) return 0
   const statics = evoStatics(u)
   if (statics.some((r) => r.pacifist)) return 0
+  const kin = statics.reduce((sum, r) => sum + (r.kin ?? 0), 0)
+  const recipe = kin ? fusionRecipeOf(u.cardId) : undefined
   if (
     u.level === 3 &&
     (u.cardId === 'calico' ||
@@ -946,6 +1034,15 @@ export function clashPower(s: ClashState, u: ClashUnit): number {
   )
     return 0
   let power = u.attack + u.surge
+  if (recipe)
+    power +=
+      kin *
+      s.units.filter(
+        (v) =>
+          v.side === u.side &&
+          v.uid !== u.uid &&
+          recipe.parts.includes(v.cardId),
+      ).length
   if (has(u, 'ambush') && !u.ambushUsed) power++
   const swarmEach =
     has(u, 'swarm') && u.gear.some((id) => clashGearRule(id)?.swarmEach)
@@ -972,7 +1069,7 @@ export function clashPower(s: ClashState, u: ClashUnit): number {
   )) {
     if (
       ally.level >= 2 &&
-      (ally.cardId === 'queen' || ally.cardId === 'merc-union-owl') &&
+      ally.cardId === 'merc-union-owl' &&
       (ally.level === 3 || Math.abs(ally.lane - u.lane) === 1)
     )
       power++
@@ -1088,8 +1185,6 @@ function startTurn(s: ClashState, side: Side): void {
     )
     let guarded: ClashUnit[] = []
     let shield = 1
-    if (guardian.cardId === 'scrapper')
-      guarded = guardian.level === 3 ? friends : adjacent
     if (guardian.cardId === 'oracle') {
       guarded = guardian.level === 3 ? [guardian, ...adjacent] : [guardian]
       shield = 2
@@ -1202,7 +1297,9 @@ export const CLASH_FIGHTERS_FIRST: Partial<
       's3-bloodfairies-headliner',
       's3-bloodfairies-mosh-firefly',
       's2-bloodfairies-earworm-feedback',
-      's3-bloodfairies-van-radio',
+      // Starter refresh: Festival Triage for Van Radio (the CPU sweep's
+      // Bloodfairies starter gained about ten points without the radio).
+      's3-bloodfairies-festival-triage',
     ],
   },
   ironjaw: {
@@ -1210,11 +1307,18 @@ export const CLASH_FIGHTERS_FIRST: Partial<
     in: ['s2-ironjaw-foundry-lion', 's1-scrap-welder'],
   },
   riot: {
-    out: ['s2-riot-homemade-bottle-rocket', 'firebreak-parade', 'fusevest'],
+    out: [
+      's2-riot-homemade-bottle-rocket',
+      'firebreak-parade',
+      'fusevest',
+      's3-riot-low-budget-grenade',
+    ],
     in: [
       's3-riot-alley-prophet',
       's1-blast-radius',
       's2-riot-radioactive-parade-float',
+      // Starter refresh: Wrong Side of the Blast for Pocket Squib.
+      's3-riot-wrong-side-of-blast',
     ],
   },
   undertow: {
@@ -1222,16 +1326,28 @@ export const CLASH_FIGHTERS_FIRST: Partial<
       's3-undertow-floodgate-clamp',
       's2-undertow-culvert-tollwire',
       'drysuit',
+      'blackout',
     ],
     in: [
       's1-static-listener',
       's3-undertow-quiet-listener',
       's3-undertow-needle-rain-agent',
+      // Starter refresh: Long Drain Sting for Signal Blackout.
+      's3-undertow-long-drain-sting',
     ],
   },
   exchange: {
-    out: ['s3-exchange-escrow-snare', 's2-exchange-executive-health-coverage'],
-    in: ['audit-fiend', 's3-exchange-mortgage-minotaur'],
+    out: [
+      's3-exchange-escrow-snare',
+      's2-exchange-executive-health-coverage',
+      'debt-holiday',
+    ],
+    in: [
+      'audit-fiend',
+      's3-exchange-mortgage-minotaur',
+      // Starter refresh: Compound Notice for Drowned Reprieve.
+      's3-exchange-compound-notice',
+    ],
   },
 }
 /**
@@ -1435,6 +1551,9 @@ export function createClash(
     s,
     alliance?.enemy.cards ?? options.decks?.enemy ?? clashDeck(enemy),
   )
+  for (const id of options.towerLevelTwo ?? []) {
+    if (s.decks.player.includes(id)) s.levels.player[id] = 2
+  }
   startTurn(s, 'player')
   if (s.dealEarly) {
     const owed = s.pendingDraw?.enemy ?? 0
@@ -1517,7 +1636,11 @@ function placementLegal(
     card.team !== s.allies?.[side]
   )
     return false
-  if (card.kind === 'creature') return true // Friendly replacement allowed.
+  // Friendly replacement allowed, except over a fused form's segment.
+  if (card.kind === 'creature')
+    return !s.units.some(
+      (u) => u.side === side && u.lane === lane && u.fusion !== undefined,
+    )
   if (card.kind === 'trap')
     return !s.traps.some((t) => t.side === side && t.lane === lane)
   if (card.effect === 'scan') return true
@@ -1548,9 +1671,7 @@ function stun(u: ClashUnit): void {
 }
 /** One-play snares are armor-cutters (see springTrap). */
 function isArmorCutterSnare(card: Card): boolean {
-  return (
-    card.kind === 'trap' && card.effect === 'snare' && clashPlayCost(card) === 1
-  )
+  return card.kind === 'trap' && card.effect === 'snare' && card.cost < 4
 }
 /**
  * The trap a rival fighter arriving in `lane` springs: the trap in that alley,
@@ -1777,6 +1898,8 @@ function evoStages(
   u: ClashUnit,
 ): { id: string; level: number; st: EvoStage }[] {
   const out: { id: string; level: number; st: EvoStage }[] = []
+  // A fused form acts once, through its anchor segment.
+  if (u.fusion !== undefined && u.fusion !== u.uid) return out
   // A rig carries its own stage as worn gear, never twice.
   if (!u.token && !u.rig) {
     const st = clashEvolutionStage(u.cardId, u.level, u.evoChoice ?? 0)
@@ -1799,7 +1922,21 @@ export function clashTapStage(u: ClashUnit): EvoStage | undefined {
 function evoStatics(u: ClashUnit): EvoStatic[] {
   return evoStages(u).flatMap(({ st }) => (st.static ? [st.static] : []))
 }
+/** A fused form is one fighter: a multi-target effect touches it once. */
 function evoScope(s: ClashState, ctx: EvoContext, to: EvoScope): ClashUnit[] {
+  const seen = new Set<number>()
+  return evoScopeSegments(s, ctx, to).filter((u) => {
+    if (u.fusion === undefined) return true
+    if (seen.has(u.fusion)) return false
+    seen.add(u.fusion)
+    return true
+  })
+}
+function evoScopeSegments(
+  s: ClashState,
+  ctx: EvoContext,
+  to: EvoScope,
+): ClashUnit[] {
   const foe = opponent(ctx.side)
   const alive = (u: ClashUnit) => u.hp > 0
   const mine = s.units.filter((u) => u.side === ctx.side && alive(u))
@@ -1870,6 +2007,7 @@ function charmUnit(
   maxLife?: number,
 ): void {
   if (u.side === ctx.side || u.hp <= 0 || !s.units.includes(u)) return
+  if (u.fusion !== undefined) return
   if (maxLife !== undefined && u.hp > maxLife) return
   const lane = nearestFreeAlley(s, ctx.side, u.lane)
   if (lane < 0) return
@@ -1892,7 +2030,7 @@ function charmUnit(
 }
 /** Drop a fighter one level: the stats and stage of the level it loses go. */
 function devolveUnit(s: ClashState, u: ClashUnit): void {
-  if (u.level <= 1 || u.hp <= 0) return
+  if (u.level <= 1 || u.hp <= 0 || u.fusion !== undefined) return
   const card = cardById(u.cardId)
   const before = clashBalance(card, u.level, s.balanceVersion ?? 1)
   const after = clashBalance(card, u.level - 1, s.balanceVersion ?? 1)
@@ -1903,9 +2041,177 @@ function devolveUnit(s: ClashState, u: ClashUnit): void {
   u.evoChoice = undefined
   note(s, nameOf(u) + ' devolves to level ' + u.level + '.', 'play', u.lane)
 }
+/** One fighter, counting every segment of a fused form. */
+function sameFighter(u: ClashUnit, v: ClashUnit): boolean {
+  return v === u || (u.fusion !== undefined && v.fusion === u.fusion)
+}
+/** The cards a fighter returns when it leaves without dying. */
+function fighterCards(s: ClashState, u: ClashUnit): string[] {
+  if (u.fusion === undefined) return u.token ? [] : [u.cardId]
+  return s.units.find((v) => v.uid === u.fusion)?.fusedFrom ?? []
+}
+/**
+ * Fused forms share one life pool (fusionCards.ts). Damage and healing land
+ * on whichever segment they hit; this folds every segment's change into the
+ * pool and writes the pool back to all of them.
+ */
+function syncFusions(s: ClashState): void {
+  const groups = new Map<number, ClashUnit[]>()
+  for (const u of s.units)
+    if (u.fusion !== undefined)
+      groups.set(u.fusion, [...(groups.get(u.fusion) ?? []), u])
+  for (const segments of groups.values()) {
+    const pool = segments[0]!.fusionPool ?? segments[0]!.hp
+    const change = segments.reduce((sum, u) => sum + (u.hp - pool), 0)
+    const next = Math.min(segments[0]!.maxHp, pool + change)
+    // One stun stops every segment's strike.
+    const rooted = segments.some((u) => u.rooted)
+    for (const u of segments) {
+      u.hp = next
+      u.fusionPool = next
+      u.rooted = rooted
+    }
+  }
+}
+/** When every part of a recipe stands side by side, the parts fuse. */
+function fuseCheck(s: ClashState, side: Side): void {
+  for (const recipe of FUSION_RECIPES) {
+    const parts = recipe.parts.map((id) =>
+      s.units.find(
+        (u) =>
+          u.side === side &&
+          u.cardId === id &&
+          !u.token &&
+          !u.owner &&
+          u.fusion === undefined &&
+          u.hp > 0,
+      ),
+    )
+    if (parts.some((part) => !part)) continue
+    const found = (parts as ClashUnit[]).sort((a, b) => a.lane - b.lane)
+    if (found.some((part, i) => i > 0 && part.lane !== found[i - 1]!.lane + 1))
+      continue
+    const level = Math.min(...found.map((part) => part.level))
+    const form = cardById(recipe.form)
+    const pool =
+      found.reduce((sum, part) => sum + Math.max(1, part.hp), 0) +
+      recipe.bonusLife[level - 1]!
+    const anchor = s.nextUid
+    s.units = s.units.filter((u) => !found.includes(u))
+    for (const part of found)
+      s.units.push({
+        uid: s.nextUid++,
+        cardId: recipe.form,
+        side,
+        lane: part.lane,
+        hp: pool,
+        maxHp: pool,
+        attack: recipe.attack[level - 1]!,
+        armor: clamp(form.armor ?? 0, 0, 3),
+        keywords: [...(form.keywords ?? [])],
+        surge: 0,
+        rooted: false,
+        ambushUsed: part.ambushUsed,
+        attacked: part.attacked,
+        fresh: part.fresh,
+        gear: [],
+        level,
+        fusion: anchor,
+        fusionPool: pool,
+        ...(part === found[0] ? { fusedFrom: found.map((f) => f.cardId) } : {}),
+      })
+    evolutionMoment(
+      s,
+      recipe.form,
+      side,
+      found[0]!.lane,
+      form.name + ' assembles across ' + found.length + ' alleys!',
+      'summon',
+    )
+    const head = s.units.find((u) => u.uid === anchor)!
+    unitEvo(s, head, 'enter')
+    casualties(s)
+  }
+}
+/** The CPU builds toward a fusion: a part placed beside a sibling scores,
+ * and the play that completes a recipe scores big. */
+function cpuFusionBonus(
+  s: ClashState,
+  side: Side,
+  id: string,
+  lane: number,
+): number {
+  const recipe = fusionRecipeOf(id)
+  if (!recipe) return 0
+  const mine = s.units.filter(
+    (u) =>
+      u.side === side &&
+      u.fusion === undefined &&
+      recipe.parts.includes(u.cardId) &&
+      u.cardId !== id,
+  )
+  const lanes = new Set([lane, ...mine.map((u) => u.lane)])
+  const present = new Set(mine.map((u) => u.cardId)).size + 1
+  const contiguous =
+    lanes.size === present &&
+    Math.max(...lanes) - Math.min(...lanes) === lanes.size - 1
+  if (present === recipe.parts.length && contiguous) return 12
+  const beside = mine.some((u) => Math.abs(u.lane - lane) === 1)
+  return beside ? 1.5 * present : 0
+}
+/** Raise a fighter one level now: the inverse of devolveUnit. */
+function levelUpUnit(s: ClashState, u: ClashUnit): void {
+  if (u.level >= CLASH_MAX_LEVEL || u.hp <= 0 || u.token) return
+  if (u.fusion !== undefined) return
+  const card = cardById(u.cardId)
+  const before = clashBalance(card, u.level, s.balanceVersion ?? 1)
+  const after = clashBalance(card, u.level + 1, s.balanceVersion ?? 1)
+  u.level += 1
+  u.attack = clamp(u.attack + (after.attack - before.attack), 0, 20)
+  const gain = Math.max(0, after.hp - before.hp)
+  u.maxHp += gain
+  u.hp += gain
+  note(s, nameOf(u) + ' rises to level ' + u.level + '!', 'play', u.lane)
+}
 function evoAct(s: ClashState, ctx: EvoContext, a: EvoAction): void {
   const foe = opponent(ctx.side)
   switch (a.do) {
+    case 'levelUp':
+      for (const u of evoScope(s, ctx, a.to)) levelUpUnit(s, u)
+      return
+    case 'bounce':
+      for (const u of evoScope(s, ctx, a.to)) {
+        if (u.side === ctx.side || !s.units.includes(u)) continue
+        const cards = fighterCards(s, u)
+        s.units = s.units.filter((v) => !sameFighter(u, v))
+        s.decks[u.owner ?? u.side].unshift(...cards)
+        note(
+          s,
+          nameOf(u) + ' is sent packing to the top of its deck!',
+          'play',
+          u.lane,
+        )
+      }
+      return
+    case 'countdown': {
+      const u = ctx.self
+      if (!u) return
+      const counters = (u.counters ??= {})
+      const now = (counters[ctx.cardId] ?? 0) + 1
+      if (now < a.n) {
+        counters[ctx.cardId] = now
+        note(
+          s,
+          nameOf(u) + ' counts down: ' + now + '/' + a.n + '.',
+          'play',
+          u.lane,
+        )
+        return
+      }
+      counters[ctx.cardId] = 0
+      for (const next of a.then) evoAct(s, ctx, next)
+      return
+    }
     case 'damage':
       for (const u of evoScope(s, ctx, a.to)) damage(u, a.n, a.pierce ? 9 : 0)
       return
@@ -1980,11 +2286,12 @@ function evoAct(s: ClashState, ctx: EvoContext, a: EvoAction): void {
     }
     case 'banish':
       for (const u of evoScope(s, ctx, a.to)) {
-        s.units = s.units.filter((v) => v !== u)
-        if (!u.token)
-          (s.trashed ??= { player: [], enemy: [] })[u.owner ?? u.side].push(
-            u.cardId,
-          )
+        if (!s.units.includes(u)) continue
+        const cards = fighterCards(s, u)
+        s.units = s.units.filter((v) => !sameFighter(u, v))
+        ;(s.trashed ??= { player: [], enemy: [] })[u.owner ?? u.side].push(
+          ...cards,
+        )
         note(s, nameOf(u) + ' is banished from the city!', 'death', u.lane)
       }
       return
@@ -2076,6 +2383,7 @@ function evoAct(s: ClashState, ctx: EvoContext, a: EvoAction): void {
       const mover = a.to === 'self' ? ctx.self : ctx.target
       if (
         !mover ||
+        mover.fusion !== undefined ||
         mover.side !== ctx.side ||
         mover.rooted ||
         mover.hp <= 0 ||
@@ -2109,7 +2417,8 @@ function evoAct(s: ClashState, ctx: EvoContext, a: EvoAction): void {
     }
     case 'retreat': {
       const u = ctx.self
-      if (!u || u.token || !s.units.includes(u)) return
+      if (!u || u.token || u.fusion !== undefined || !s.units.includes(u))
+        return
       s.units = s.units.filter((v) => v !== u)
       s.decks[u.owner ?? u.side].unshift(u.cardId)
       note(s, nameOf(u) + ' vanishes over the rooftops.', 'play', u.lane)
@@ -2135,7 +2444,7 @@ function evoAct(s: ClashState, ctx: EvoContext, a: EvoAction): void {
       return
     case 'push':
       for (const u of evoScope(s, ctx, a.to)) {
-        if (u.side === ctx.side || u.hp <= 0) continue
+        if (u.side === ctx.side || u.hp <= 0 || u.fusion !== undefined) continue
         const open = [u.lane - 1, u.lane + 1].filter(
           (lane) => inside(lane) && !unitAt(s, u.side, lane),
         )
@@ -2313,6 +2622,7 @@ export function canClashMove(
   return (
     !!unit &&
     unit.hp > 0 &&
+    unit.fusion === undefined &&
     has(unit, 'prowl') &&
     !unit.rooted &&
     !unit.attacked &&
@@ -2337,6 +2647,7 @@ export function moveClash(
   const hazard = arrivalTrap(s, opponent(side), lane)
   if (hazard) springTrap(s, hazard, unit)
   casualties(s)
+  fuseCheck(s, side)
   checkWinner(s)
   s.commands.push({ t: 'move', side, uid, lane })
   return s
@@ -2384,6 +2695,7 @@ export function activateClash(
 }
 
 function casualties(s: ClashState): void {
+  syncFusions(s)
   // A rescue must happen before the death ledger, explosion, and discard.
   // No fighter can be rescued twice by the same collar or grandmother.
   for (const endangered of s.units.filter((u) => u.hp <= 0)) {
@@ -2450,12 +2762,19 @@ function casualties(s: ClashState): void {
       )
     }
   }
+  syncFusions(s)
   const fallen = s.units.filter((u) => u.hp <= 0)
   s.units = s.units.filter((u) => u.hp > 0)
   for (const u of fallen) {
+    // A fused form falls once: its anchor speaks for every segment.
+    if (u.fusion !== undefined && u.fusion !== u.uid) continue
     unitEvo(s, u, 'death')
     relayGear(s, u)
-    if (!u.token) {
+    if (u.fusedFrom) {
+      const home = u.owner ?? u.side
+      s.discards[home].push(...u.fusedFrom)
+      ;(s.fallen ??= { player: [], enemy: [] })[home].push(...u.fusedFrom)
+    } else if (!u.token) {
       const home = u.owner ?? u.side
       s.discards[home].push(u.cardId)
       ;(s.fallen ??= { player: [], enemy: [] })[home].push(u.cardId)
@@ -2780,43 +3099,12 @@ export function playClash(
     }
     s.units.push(unit)
     note(s, card.name + ' enters alley ' + (lane + 1) + '.', 'play', lane)
-    if (id === 'juggernaut' && level === 3) {
-      for (const ally of s.units.filter(
-        (u) =>
-          u.side === side &&
-          u.uid !== unit.uid &&
-          Math.abs(u.lane - lane) === 1,
-      ))
-        ally.armor = Math.min(3, ally.armor + 1)
-    }
     const trap = arrivalTrap(s, foe, lane)
     if (trap) {
       springTrap(s, trap, unit)
       casualties(s)
     }
     if (unit.hp > 0) {
-      // Madame Chimera's final form becomes a field medic as well as an apex
-      // predator. She lends her regeneration to the most injured neighboring
-      // friend once on arrival; an isolated Chimera earns no support bonus.
-      if (id === 'chimera' && level === 3) {
-        const patient = s.units
-          .filter(
-            (u) =>
-              u.side === side &&
-              u.uid !== unit.uid &&
-              Math.abs(u.lane - lane) === 1,
-          )
-          .sort((a, b) => a.hp - b.hp || a.lane - b.lane)[0]
-        if (patient && !has(patient, 'regen')) {
-          patient.keywords.push('regen')
-          note(
-            s,
-            'Madame Chimera shares her regenerative genome.',
-            'play',
-            lane,
-          )
-        }
-      }
       if (id === 'choker') {
         const neighbors = s.units
           .filter(
@@ -3063,6 +3351,7 @@ export function playClash(
       for (const trap of removed)
         if (!trap.token) s.discards[foe].push(trap.cardId)
       if (level > 1) draw(s, side, id === 'sonar' ? level - 1 : level - 2)
+      if (!removed.length) draw(s, side, 1)
     } else if (target) {
       switch (card.effect) {
         case 'heal':
@@ -3492,6 +3781,7 @@ export function playClash(
       ? { t: 'play', side, card: id, lane, choice: 1 }
       : { t: 'play', side, card: id, lane },
   )
+  fuseCheck(s, side)
   checkWinner(s)
   return s
 }
@@ -3543,13 +3833,6 @@ export function strikeClash(input: ClashState, side: Side): ClashState {
   const foeSide = opponent(side)
   const defender = unitAt(s, foeSide, lane)
   let attackPower = clashPower(s, attacker)
-  if (
-    attacker.cardId === 'mau' &&
-    attacker.level >= 2 &&
-    defender &&
-    defender.hp < defender.maxHp
-  )
-    attackPower += attacker.level === 3 ? 2 : 1
   if (attacker.cardId === 'firebrand' && attacker.level >= 2) {
     const failed = random(s) < (attacker.level === 2 ? 0.5 : 0.25)
     attackPower = failed ? 0 : attackPower * 2
@@ -3713,30 +3996,6 @@ export function strikeClash(input: ClashState, side: Side): ClashState {
         'Bulldozard drives through the blocker for 2 boss damage!',
         'blast',
       )
-    }
-    if (
-      dealt > 0 &&
-      attacker.cardId === 'mau' &&
-      attacker.level === 3 &&
-      defender.hp < defender.maxHp
-    ) {
-      const victim = s.units.find(
-        (u) =>
-          u.side === foeSide &&
-          u.uid !== defender.uid &&
-          Math.abs(u.lane - lane) === 1,
-      )
-      if (victim) {
-        damage(victim, 2)
-        evolutionMoment(
-          s,
-          'mau',
-          side,
-          lane,
-          'Mau-77 follows through into the neighboring alley!',
-          'strike',
-        )
-      }
     }
     if (dealt > 0 && has(attacker, 'snare')) stun(defender)
     if (
@@ -4314,6 +4573,22 @@ function cpuEvolutionPayoff(
           (sum, u) => sum + (u.level > 1 ? (u.side === foe ? 3 : -3) : 0),
           0,
         )
+      case 'levelUp':
+        return cpuTargets(a.to).reduce(
+          (sum, u) =>
+            sum + (u.level < CLASH_MAX_LEVEL ? (u.side === foe ? -3 : 3) : 0),
+          0,
+        )
+      case 'bounce':
+        return cpuTargets(a.to).reduce(
+          (sum, u) => sum + (u.side === foe ? 2.5 + u.level : 0),
+          0,
+        )
+      case 'countdown':
+        return (
+          a.then.reduce((sum, next) => sum + evaluate(next), 0) /
+          Math.max(1, a.n)
+        )
       case 'execute':
         return cpuTargets(a.to).some(
           (u) =>
@@ -4460,7 +4735,11 @@ function cpuTapPayoff(s: ClashState, u: ClashUnit, action: EvoAction): number {
     level: u.level,
     self: u,
   }
-  const targets = (to: EvoScope) => evoScope(s, ctx, to)
+  // randomFoe rolls the match RNG in the engine; an estimate must not.
+  const targets = (to: EvoScope) =>
+    to === 'randomFoe'
+      ? s.units.filter((v) => v.side !== u.side && v.hp > 0).slice(0, 1)
+      : evoScope(s, ctx, to)
   // slime-city/t-081: Silas, 2026-12-01 PT: "We still aren't playing well
   // with tap effects." The CPU weighs every tap action, not only heals and
   // damage, so tap fighters actually tap when the effect beats a strike.
@@ -4534,6 +4813,31 @@ function cpuTapPayoff(s: ClashState, u: ClashUnit, action: EvoAction): number {
           target.side !== u.side && target.level >= 2 ? value + 3 : value,
         0,
       )
+    case 'levelUp':
+      return targets(action.to).reduce(
+        (value, target) =>
+          target.side === u.side && target.level < CLASH_MAX_LEVEL
+            ? value + 3
+            : value,
+        0,
+      )
+    case 'bounce':
+      return targets(action.to).reduce(
+        (value, target) =>
+          target.side !== u.side
+            ? value + clashPower(s, target) + target.level
+            : value,
+        0,
+      )
+    case 'countdown': {
+      const done = (u.counters?.[u.cardId] ?? 0) + 1 >= action.n
+      return done
+        ? action.then.reduce(
+            (value, next) => value + cpuTapPayoff(s, u, next),
+            0,
+          )
+        : 1
+    }
     case 'charm':
       // A charm with no free alley to land in does nothing.
       return nearestFreeAlley(s, u.side, u.lane) < 0
@@ -4551,7 +4855,7 @@ function cpuTapPayoff(s: ClashState, u: ClashUnit, action: EvoAction): number {
     case 'pounce':
       return clashPower(s, u) * (unitAt(s, opponent(u.side), u.lane) ? 1 : 0)
     case 'duel':
-      return evoScope(s, ctx, action.to).reduce((value, target) => {
+      return targets(action.to).reduce((value, target) => {
         const mine = clashPower(s, u)
         return (
           value +
@@ -4619,6 +4923,13 @@ function cpuTrapEffectValue(
  * unchanged.
  */
 export const CLASH_CPU_TWO_SLOT_MARGIN = 0
+/**
+ * A two-play fighter is weighed against twice the best one-play option;
+ * this share of the second-best one-play option softens that when the pair
+ * is uneven (the one-vs-two-play audit, 2026-12-01 PT: two-play fighters
+ * were chosen in a median 16% of the games they sat in).
+ */
+export const CLASH_CPU_TWO_SLOT_FIGHTER_PAIR = 0.12
 export function chooseClashCpuPlay<
   T extends {
     score: number
@@ -4647,7 +4958,7 @@ export function chooseClashCpuPlay<
   for (const c of candidates) {
     if (c.slots < 2) continue
     const m = c.fighter
-      ? c.score / 2 - one
+      ? c.score / 2 - one + partner * CLASH_CPU_TWO_SLOT_FIGHTER_PAIR
       : c.score - one - partner - CLASH_CPU_TWO_SLOT_MARGIN
     if (m > margin) {
       best = c
@@ -4837,6 +5148,13 @@ export function chooseClashCpu(
           // Blocking also shields our boss from that fighter's next strike.
           score += foePower * 0.6
         } else score += b.attack * 0.9
+        // A pacifist tapper's value is its tap: it never strikes at all.
+        const stage = clashEvolutionStage(id, b.level)
+        if (
+          stage?.static?.pacifist &&
+          stage.abilities.some((a) => a.when === 'tap')
+        )
+          score += 1.5
         if ((card.keywords ?? []).includes('swarm'))
           score += s.units.some(
             (u) => u.side === side && Math.abs(u.lane - lane) === 1,
@@ -4883,9 +5201,10 @@ export function chooseClashCpu(
           if (card.roots && !foe.snareWard) score += clashPower(s, foe) * 0.4
         }
       } else if (card.effect === 'scan')
+        // With no trap to disarm a scan still draws a card.
         score = s.traps.some((t) => t.side === foeSide && t.lane === lane)
           ? 5
-          : 0.5
+          : 4
       else if (aim(card) === 'own') {
         const across = unitAt(s, foeSide, lane)
         score =
@@ -4974,6 +5293,13 @@ export function chooseClashCpu(
             ? 5 + foe.attack
             : b.power * 0.8) +
           (foe && !mine ? 1 : 0) +
+          // Stunning a big hitter silences its next strike and counterattack.
+          (card.effect === 'root' &&
+          foe &&
+          !foe.rooted &&
+          clashPower(s, foe) >= 5
+            ? clashPower(s, foe) * 0.3
+            : 0) +
           (card.effect === 'blast'
             ? cpuBlastSplashValue(s, side, card, id, b.level, lane)
             : 0)
@@ -5015,6 +5341,7 @@ export function chooseClashCpu(
           score +=
             Math.max(0, cpuEvolutionPayoff(s, side, card, lane, 2, 0)) * 0.2
       }
+      if (card.kind === 'creature') score += cpuFusionBonus(s, side, id, lane)
       candidates.push({
         score,
         card: id,

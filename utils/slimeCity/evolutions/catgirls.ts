@@ -17,7 +17,6 @@ import {
   life,
   mend,
   on,
-  pounce,
   power,
   rescue,
   revive,
@@ -119,17 +118,6 @@ export const CATGIRL_EVOLUTIONS: Record<string, CardEvolution> = {
       cpu: 'foesPresent',
     },
   },
-  // Arc: a glasswalker busking on broken bottles -> the crowd gathers as
-  // shards fly -> the Glasswalk finale, where nothing can cut her.
-  // Trajectory: ROLE SHIFT (scout to showstopper defender). Counterplay:
-  // the shield ends on her next turn; with no crowd, there is no roar.
-  's3-catgirls-glasswalker': {
-    levelOneText: 'A fragile ambusher who needs room for her act.',
-    2: stage('Barefoot on Shards', [on('hit', damage(1, 'adjacentFoes'))]),
-    3: stage('The Glasswalk', [
-      on('enter', guard(3, 'self'), when('crowd', power(1, 'allies'))),
-    ]),
-  },
   // Arc: three points of treatment, no invoice -> free clinic night ->
   // the People's Pharmacy, where the healthy get stronger.
   // Trajectory: SITUATIONAL. Counterplay: keep the crew hurt; chip damage
@@ -163,17 +151,6 @@ export const CATGIRL_EVOLUTIONS: Record<string, CardEvolution> = {
     ]),
     3: stage('No Refunds', [on('enter', rescue('allies'))]),
   },
-  // Arc: a wire across the catwalk -> it catches the heavy ones hardest ->
-  // the hangman's line, which waits for a second victim.
-  // Trajectory: SITUATIONAL (anti-heavy), then a second spring.
-  // Counterplay: scan it; send a cheap runner first to spend each spring.
-  's3-catgirls-garrote': {
-    levelOneText: 'A rooftop assassin who strikes the moment she lands.',
-    2: stage('Heavy Drop', [
-      on('hit', when('targetHeavy', damage(2, 'target'))),
-    ]),
-    3: stage("Hangman's Line", [on('enter', duel('strongestFoe'))]),
-  },
   // Arc: a medic whose donor list has one name (her own) -> every hit she
   // lands buys a stitch for someone else -> the last donation: when she
   // falls, the most hurt ally walks away with her strength.
@@ -185,15 +162,6 @@ export const CATGIRL_EVOLUTIONS: Record<string, CardEvolution> = {
     3: stage('Last Donation', [
       on('death', life(4, 'woundedAlly'), sharpen(1, 'woundedAlly')),
     ]),
-  },
-  // Arc: a stolen spring-loaded rig -> tuned for pack hunting -> the
-  // second pounce that carries straight through to the boss.
-  // Trajectory: EARNED ONE-SHOT payoff on a knockout. Counterplay: armored
-  // blockers deny the knockout; stun the wearer before it lands one.
-  's3-catgirls-pounce-rig': {
-    levelOneText: 'A rigged tiger who stalks to the best alley and pounces.',
-    2: stage('Spring-Loaded', [], { pack: 1 }),
-    3: stage('Second Pounce', [on('kill', pounce())]),
   },
   // Arc: a miracle in the medical dumpster -> a bin of spare parts -> the
   // clone vat that rebuilds a real fallen comrade from what was thrown away.
@@ -329,6 +297,7 @@ export const CATGIRL_EVOLUTIONS: Record<string, CardEvolution> = {
   // it out and strike then.
   's3-catgirls-sidewalk-stitches': {
     levelOneText: 'A fast stitch for a fighter still standing.',
+    1: stage('Quick Stitch', [on('enter', heal(2, 'adjacentAllies'))]),
     2: stage('Running Stitch', [
       on('enter', heal(1, 'adjacentAllies'), cleanse('adjacentAllies')),
     ]),
@@ -402,26 +371,6 @@ export const CATGIRL_EVOLUTIONS: Record<string, CardEvolution> = {
     ]),
     3: stage('Lives for Everyone', [
       on('enter', rescue('adjacentAllies'), heal(2, 'woundedAllies')),
-    ]),
-  },
-  // Arc: a surgical thread -> it stitches the victim to the street -> the
-  // alley sewn shut with a barricade of sutures.
-  // Trajectory: ROLE SHIFT (damage to a blocker). Counterplay: scan it; the
-  // barricade never strikes and can be knocked down.
-  's3-catgirls-suture-line': {
-    levelOneText: 'A runaway who stitches herself back together.',
-    2: stage('Stitched to the Street', [on('hit', sharpen(-1, 'target'))]),
-    3: stage('Sew the Alley Shut', [on('enter', summon('nearest', 0, 6))]),
-  },
-  // Arc: a free-clinic sign that's a toll booth -> the victim pays a copay
-  // to our boss -> collections come for the rival boss itself.
-  // Trajectory: STEADY into REACH. Counterplay: scan the sign; a cheap
-  // runner springs it for the smallest bill.
-  's3-catgirls-false-clinic': {
-    levelOneText: 'A fake clinic doctor who takes her fee in blood.',
-    2: stage('Copay', [on('hit', mend(1), when('targetHeavy', boss(1)))]),
-    3: stage('Collections Department', [
-      on('hit', mend(2), when('targetHeavy', stun('target'))),
     ]),
   },
   // Arc: a hollow blade -> a serum reservoir that feeds the wielder -> the

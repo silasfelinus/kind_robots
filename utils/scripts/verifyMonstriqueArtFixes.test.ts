@@ -52,6 +52,7 @@ const read = (path: string) => readFileSync(new URL(path, root), 'utf8')
 const committed = (src: string) => existsSync(new URL('public' + src, root))
 
 const EXPECTED: Record<string, number> = {
+  '/monstress-convention/rooms/city-map.webp': 280964,
   '/monstress-convention/rooms/couture-house.webp': 281775,
   '/monstress-convention/rooms/hot-tub.webp': 281780,
   '/monstress-convention/rooms/exhibit-hall.webp': 282005,

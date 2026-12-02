@@ -10,6 +10,11 @@
 //
 // From here on the base is append-only again: when a starter recipe needs a
 // new card, append its ID here rather than moving a free card into packs.
+// Exception, the one-vs-two-play starter refresh (2026-12-02 PT): four
+// starters swapped one card each, so Van Radio, Low-Budget Grenade, Blackout
+// and Debt Holiday gave their slots to the new starter cards. Saves that own
+// them keep them (load never drops an owned card); new accounts find them in
+// packs.
 export const BASE_CARD_IDS: readonly string[] = [
   // catgirls
   'calico',
@@ -49,7 +54,7 @@ export const BASE_CARD_IDS: readonly string[] = [
   's3-bloodfairies-headliner',
   's3-bloodfairies-mosh-firefly',
   's3-bloodfairies-tour-bus',
-  's3-bloodfairies-van-radio',
+  's3-bloodfairies-festival-triage',
   'sprite',
   'spurs',
   // ironjaw
@@ -88,12 +93,12 @@ export const BASE_CARD_IDS: readonly string[] = [
   's2-riot-radioactive-parade-float',
   's3-riot-alley-prophet',
   's3-riot-detonation-deacon',
-  's3-riot-low-budget-grenade',
+  's3-riot-wrong-side-of-blast',
   's3-riot-riot-bike-messenger',
   's3-riot-thermite-archangel',
   'spark-diver',
   // undertow
-  'blackout',
+  's3-undertow-long-drain-sting',
   'eel',
   'frogtrooper',
   'grate',
@@ -118,7 +123,7 @@ export const BASE_CARD_IDS: readonly string[] = [
   'collection',
   'collector',
   'contract',
-  'debt-holiday',
+  's3-exchange-compound-notice',
   'debttrap',
   'foreclosure',
   'handshake',

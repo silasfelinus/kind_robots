@@ -75,6 +75,8 @@
         >{{ kind
         }}<b v-if="mythic" class="ccf-mythic" data-testid="mythic-badge"
           >✦ MYTHIC</b
+        ><b v-if="fusionForm" class="ccf-fusion" data-testid="fusion-badge"
+          >⧉ FUSES INTO {{ fusionForm }}</b
         ></small
       >
       <span v-if="rules" class="ccf-text">
@@ -144,6 +146,7 @@ import {
 } from '~/utils/slimeCity/clash'
 import { useSlimeCityStore } from '~/stores/slimeCity'
 import { rarityOf } from '~/utils/slimeCity/progression'
+import { fusionRecipeOf } from '~/utils/slimeCity/fusionCards'
 import {
   clashEvolutionChoice,
   clashEvolutionStage,
@@ -182,6 +185,11 @@ const lab = useSlimeCityStore()
 const card = computed(() => cardById(props.cardId))
 const rarity = computed(() => rarityOf(card.value))
 const mythic = computed(() => rarity.value === 'mythic')
+/** A fusion set piece names the giant its set becomes (fusionCards.ts). */
+const fusionForm = computed(() => {
+  const recipe = fusionRecipeOf(props.cardId)
+  return recipe ? cardById(recipe.form).name.toUpperCase() : ''
+})
 /** Evolved stage name (Solforge-style): what this card becomes at its level. */
 const stageTitle = computed(() =>
   clashStageTitle(props.cardId, props.level, props.pick),
@@ -352,6 +360,15 @@ const kind = computed(() =>
   border-radius: 2cqw;
   background: var(--color-warning);
   color: var(--color-warning-content);
+  font-weight: 950;
+  letter-spacing: 0.06em;
+}
+.ccf-fusion {
+  margin-left: 2cqw;
+  padding: 0.4cqw 2cqw;
+  border-radius: 2cqw;
+  background: var(--color-info);
+  color: var(--color-info-content);
   font-weight: 950;
   letter-spacing: 0.06em;
 }

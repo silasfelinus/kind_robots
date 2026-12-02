@@ -33,7 +33,7 @@ import {
   type Side,
   type TeamId,
 } from '../slimeCity/prototypes'
-import { MYTHIC_WAVE_IDS } from '../slimeCity/mythicCards'
+import { MYTHIC_WAVE_IDS, PACK_WAVE_IDS } from '../slimeCity/mythicCards'
 
 const CREWS: TeamId[] = [
   'catgirls',
@@ -49,7 +49,7 @@ const CREWS: TeamId[] = [
 // the same fighters-first rule as a whole, with no gear or traps.
 for (const crew of CREWS) {
   const crewCards = CARDS.filter((card) => card.team === crew)
-  const cards = crewCards.filter((card) => !MYTHIC_WAVE_IDS.has(card.id))
+  const cards = crewCards.filter((card) => !PACK_WAVE_IDS.has(card.id))
   const count = (kind: string) =>
     crewCards.filter((c) => c.kind === kind).length
   assert.equal(cards.length, 40, crew + ' still holds 40 core cards')

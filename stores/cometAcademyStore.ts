@@ -51,8 +51,14 @@ import {
   reconcileTacticalVictory,
   advanceRivalArena,
   tacticalResultFor,
+  tacticalRoleFor,
 } from '~/utils/cometAcademy/tacticalInterlude'
 import { choosePromCrossfireAlliance } from '~/utils/cometAcademy/promCrossfireAlliance'
+import {
+  finishPromCrossfireScene,
+  promCrossfirePending,
+  syncPromCrossfireScenes,
+} from '~/utils/cometAcademy/promCrossfireEncounter'
 import type {
   SocialActionId,
   TriadArcId,
@@ -427,6 +433,19 @@ export const useCometAcademyStore = defineStore('cometAcademy', () => {
     return true
   }
 
+  function battleScene(choice?: number) {
+    const active = run.value
+    const battle = active?.tacticalBattle
+    if (
+      !active ||
+      !battle ||
+      !finishPromCrossfireScene(battle, tacticalRoleFor(active), choice)
+    )
+      return false
+    persist()
+    return true
+  }
+
   function battleMode(mode: 'move' | 'fire') {
     const fight = run.value?.tacticalBattle?.state
     if (!fight || fight.phase !== 'active') return
@@ -438,7 +457,13 @@ export const useCometAcademyStore = defineStore('cometAcademy', () => {
   function battleClick(x: number, y: number) {
     const battle = run.value?.tacticalBattle
     const fight = battle?.state
-    if (!battle || !fight || fight.phase !== 'active') return
+    if (
+      !battle ||
+      !fight ||
+      fight.phase !== 'active' ||
+      promCrossfirePending(battle)
+    )
+      return
     const point = { x, y }
     const arena = battle.arena
     if (
@@ -463,6 +488,7 @@ export const useCometAcademyStore = defineStore('cometAcademy', () => {
     } else if (!unit && fight.mode === 'move') {
       if (moveSelected(fight, point)) discoverRivalSecret(battle)
     }
+    syncPromCrossfireScenes(battle)
     persist()
   }
 
@@ -491,19 +517,34 @@ export const useCometAcademyStore = defineStore('cometAcademy', () => {
   function battleTurn() {
     const battle = run.value?.tacticalBattle
     const fight = battle?.state
-    if (!battle || !fight || fight.phase !== 'active') return
+    if (
+      !battle ||
+      !fight ||
+      fight.phase !== 'active' ||
+      promCrossfirePending(battle)
+    )
+      return
     endTurn(fight)
     reconcileTacticalVictory(battle)
     advanceRivalArena(battle)
+    syncPromCrossfireScenes(battle)
     persist()
   }
 
   function battleRetreat() {
-    const fight = run.value?.tacticalBattle?.state
-    if (!fight || fight.phase !== 'active') return
+    const battle = run.value?.tacticalBattle
+    const fight = battle?.state
+    if (
+      !battle ||
+      !fight ||
+      fight.phase !== 'active' ||
+      promCrossfirePending(battle)
+    )
+      return
     fight.phase = 'defeat'
     fight.log =
       'You order a retreat. Your team survives, but the rival wins the ground.'
+    syncPromCrossfireScenes(battle)
     persist()
   }
 
@@ -620,6 +661,7 @@ export const useCometAcademyStore = defineStore('cometAcademy', () => {
     chooseCrossfirePartner,
     startBattle,
     battleMode,
+    battleScene,
     battleClick,
     battleCounter,
     battleParley,

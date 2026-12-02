@@ -9,7 +9,7 @@ assert.equal(new Set(REPAIR_TOWNS.map((town) => town.region)).size, 5)
 for (const [index, town] of REPAIR_TOWNS.entries()) {
   assert.equal(repairTownForCity(index + 1), town)
   assert.ok(town.towerCount >= 2 && town.towerCount <= 4)
-  assert.ok(town.maxRows >= 4 && town.maxRows <= 11)
+  assert.ok(town.maxRows >= 4 && town.maxRows <= 12)
   assert.ok(town.damage > 0 && town.damage < 1)
   assert.ok(town.threats.includes('news-drone'))
   assert.ok(

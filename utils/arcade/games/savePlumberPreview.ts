@@ -1015,6 +1015,8 @@ export class PlumberRun implements ArcadeGameInstance {
   private lighthouseLens = false
   private lensTurns = 0
   private lighthouseHatch: StageDef['lighthouseHatch'] = undefined
+  private lighthouseStair: StageDef['lighthouseStair'] = undefined
+  lensStairUntil = 0
   /** The lighthouse roof hatch stays open once the beam has turned enough. */
   lighthouseHatchOpen = false
   private ciderEnteredAt = 0
@@ -1785,6 +1787,8 @@ export class PlumberRun implements ArcadeGameInstance {
     this.lighthouseLens = def.lighthouseLens === true
     this.lensTurns = 0
     this.lighthouseHatch = def.lighthouseHatch
+    this.lighthouseStair = def.lighthouseStair
+    this.lensStairUntil = 0
     this.lighthouseHatchOpen = false
     this.ciderEnteredAt = this.tick
     this.fireflies = def.fireflies ?? []
@@ -3129,6 +3133,8 @@ export class PlumberRun implements ArcadeGameInstance {
     this.updatePlatforms()
     this.updateLowTide()
     this.updateReservoir()
+    if (this.lensStairUntil && this.tick >= this.lensStairUntil)
+      this.clearLensStair()
     this.updateHarvestWind()
     if (this.immune) this.immune--
     if (this.cooldown) this.cooldown--
@@ -4165,6 +4171,7 @@ export class PlumberRun implements ArcadeGameInstance {
     const x = this.hero.x
     const index = this.hushRoomAt(x)
     if (index !== this.hushRoom) {
+      this.clearLensStair()
       this.hushRoom = index
       this.lensTurns = 0
       this.ciderEnteredAt = this.tick
@@ -4183,21 +4190,51 @@ export class PlumberRun implements ArcadeGameInstance {
     this.hushLastX = x
   }
 
+  private hushDoorRow(index: number, side: 'left' | 'right'): number {
+    const stair = this.lighthouseStair
+    if (stair?.room === index && side === this.mazeRooms?.[index]?.drip)
+      return stair.steps[stair.steps.length - 1]!.row
+    return this.upsideParlour ? HUSH_CEILING_ROW : HUSH_FLOOR_ROW
+  }
+
+  private clearLensStair() {
+    if (!this.lensStairUntil) return
+    for (const step of this.lighthouseStair?.steps ?? [])
+      for (let col = step.from; col <= step.to; col++)
+        this.setSolid(col, step.row, 0)
+    this.lensStairUntil = 0
+  }
+
+  private lightLensStair() {
+    const stair = this.lighthouseStair
+    if (!stair || stair.room !== this.hushRoom) return
+    for (const step of stair.steps)
+      for (let col = step.from; col <= step.to; col++)
+        this.setSolid(col, step.row, SOLID_LEDGE)
+    this.lensStairUntil = this.tick + stair.ticks
+  }
+
   private tryHushDoor(): boolean {
     const rooms = this.mazeRooms
     const ceiling = this.upsideParlour
-    if (
-      !rooms ||
-      Math.round(ceiling ? this.hero.y : this.hero.y + TALL) !==
-        (ceiling ? HUSH_CEILING_ROW : HUSH_FLOOR_ROW) * TILE
-    )
-      return false
+    if (!rooms) return false
     const index = this.hushRoomAt(this.hero.x)
     if (index < 0) return false
     const room = rooms[index]!
     for (const side of ['left', 'right'] as const) {
       const x = (room.col + HUSH_DOOR_OFFSETS[side]) * TILE + TILE / 2
       if (Math.abs(this.hero.x - x) > 10) continue
+      const row = this.hushDoorRow(index, side)
+      if (Math.round(ceiling ? this.hero.y : this.hero.y + TALL) !== row * TILE)
+        continue
+      if (
+        this.lighthouseStair?.room === index &&
+        side === room.drip &&
+        !this.lensStairUntil
+      ) {
+        this.sound.play('warn')
+        return true
+      }
       if (this.lighthouseLens && side !== this.hushDripNow(index)) {
         this.sound.play('warn')
         return true
@@ -4225,6 +4262,7 @@ export class PlumberRun implements ArcadeGameInstance {
         ? HUSH_CEILING_ROW * TILE
         : HUSH_FLOOR_ROW * TILE - TALL
       this.hero.vx = this.hero.vy = 0
+      this.clearLensStair()
       this.hushRoom = rooms.indexOf(target)
       this.lensTurns = 0
       this.ciderEnteredAt = this.tick
@@ -5106,6 +5144,7 @@ export class PlumberRun implements ArcadeGameInstance {
         row === HUSH_FLOOR_ROW - 1
       ) {
         this.lensTurns++
+        this.lightLensStair()
         gust.life = 0
         playPlumberCue(this.sound, 'portal')
         const hatch = this.lighthouseHatch
@@ -8586,6 +8625,19 @@ export class PlumberRun implements ArcadeGameInstance {
         g.arc(lensX, lensY, 6, 0, Math.PI * 2)
         g.fill()
         this.text(g, 'X: STORM THE LENS', center, 11 * TILE, 11, '#ffe289')
+        if (this.lighthouseStair?.room === index) {
+          const remaining = Math.max(0, this.lensStairUntil - this.tick)
+          this.text(
+            g,
+            remaining
+              ? `LIGHT STEPS · ${(remaining / 60).toFixed(1)}s`
+              : 'LIGHT STEPS · STORM THE LENS',
+            center,
+            13 * TILE,
+            10,
+            '#ffe289',
+          )
+        }
         const hatch = this.lighthouseHatch
         if (hatch && hatch.room === index) {
           const turns =
@@ -8629,7 +8681,7 @@ export class PlumberRun implements ArcadeGameInstance {
       for (const side of ['left', 'right'] as const) {
         const x = (room.col + HUSH_DOOR_OFFSETS[side]) * TILE + TILE / 2
         const ceiling = this.upsideParlour
-        const y = (ceiling ? HUSH_CEILING_ROW : HUSH_FLOOR_ROW) * TILE
+        const y = this.hushDoorRow(index, side) * TILE
         if (ceiling) {
           g.save()
           g.translate(0, y * 2)

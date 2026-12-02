@@ -40,26 +40,11 @@ export const FIRST_SEVENTY_FIGHTER_EVOLUTIONS: Record<string, CardEvolution> = {
     2: stage('Rooftop Stalker', [on('enter', grant('prowl', 'self'))]),
     3: stage('Apex Lynx', [on('kill', pounce())]),
   },
-  // A tracking-chip catgirl: scents blood, then her kills spray the pack.
-  mau: {
-    levelOneText: 'A tracking-chipped stray who never loses a blood trail.',
-    2: stage('Scent Locked', [
-      on('enter', grant('prowl', 'self')),
-      on('kill', heal(1, 'self')),
-    ]),
-    3: stage('Bloodhound Protocol', [on('kill', damage(2, 'adjacentFoes'))]),
-  },
   // The clinic cat: patches one ally, then guards the whole ward.
   calico: {
     levelOneText: 'The crew clinic cat: stitches first, questions later.',
     2: stage('Night Nurse', [on('enter', heal(2, 'woundedAllies'))]),
     3: stage('Clinic Saint', [on('enter', rescue('adjacentAllies'))]),
-  },
-  // The pride's matriarch: her arrival sends the whole crew hunting.
-  chimera: {
-    levelOneText: 'The spliced matriarch every escapee answers to.',
-    2: stage('Splice Matron', [on('enter', grant('prowl', 'adjacentAllies'))]),
-    3: stage('The Pride Hunts', [on('enter', power(2, 'otherAllies'))]),
   },
   // A patent-stealing claw smith whose last invention outlives her.
   shredders: {
@@ -92,14 +77,6 @@ export const FIRST_SEVENTY_FIGHTER_EVOLUTIONS: Record<string, CardEvolution> = {
     levelOneText: 'A razor-winged backup singer who drinks the encore.',
     2: stage('Backing Vocals', [on('boss', mend(1))]),
     3: stage('Encore Bloodwing', [on('enter', charm('weakestFoe', 4))]),
-  },
-  // The band's queen: pins her neighbors, then crowns the whole crew.
-  queen: {
-    levelOneText: 'The band queen, pinned together and crowned in safety pins.',
-    2: stage('Safety Pin Sermon', [
-      on('enter', grant('swarm', 'adjacentAllies')),
-    ]),
-    3: stage('Coronation Riot', [on('enter', grant('leech', 'allies'))]),
   },
   // Titania Razorspur, fairy queen of the pit: sharp, then alluring.
   spurs: {
@@ -153,13 +130,6 @@ export const FIRST_SEVENTY_FIGHTER_EVOLUTIONS: Record<string, CardEvolution> = {
       { pacifist: true },
     ),
   },
-  // ---------------------------------------------------------- ironjaw
-  // A chrome-scaled scrapper who plates the line, then the whole crew.
-  scrapper: {
-    levelOneText: 'A chrome-scaled lizard who bolts plates onto friends.',
-    2: stage('Scrap Plating', [on('death', armor(1, 'adjacentAllies'))]),
-    3: stage('Chrome Bastion', [on('enter', armor(1, 'allies'))]),
-  },
   // The lab welder: seals a wound, then forges a field hospital.
   welder: {
     levelOneText: 'The lab welder who seals wounds with a hot seam.',
@@ -173,12 +143,6 @@ export const FIRST_SEVENTY_FIGHTER_EVOLUTIONS: Record<string, CardEvolution> = {
     levelOneText: 'A bulldozer lizard who rams the gate and keeps going.',
     2: stage('Scrap Ram', [on('kill', boss(1))]),
     3: stage('Demolition Run', [on('enter', damage(3, 'across', true))]),
-  },
-  // The cold war machine: it wakes, then its arrival hits the whole row.
-  juggernaut: {
-    levelOneText: 'A cold war machine, slow to wake and slower to stop.',
-    2: stage('Maw Awakening', [on('enter', guard(2, 'adjacentAllies'))]),
-    3: stage('Maw Unleashed', [on('enter', damage(3, 'laneFoes'))]),
   },
   // ---------------------------------------------------------- anarkiss
   // A glitter rat who lights the troupe's fuses, then goes out big.

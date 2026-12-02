@@ -36,6 +36,7 @@ import {
   HERON_SWEEP,
   OLD_PLATEAU,
   TILE,
+  W,
   escalation,
   heronEvery,
   heronStrikes,
@@ -204,8 +205,8 @@ const CREEK = [1, 2, 3, 4, 5]
       assert.ok(spec.count >= 1 && spec.len >= 1 && spec.speed > 0)
     }
     assert.ok(
-      board.some((s) => s.kind === 'log'),
-      `level ${level}: a log for the lost hoglet`,
+      board.some((s) => s.kind === 'log' || s.kind === 'crate'),
+      `level ${level}: a safe platform for the lost hoglet`,
     )
     assert.ok(
       board.some((s) => s.kind === 'turtles'),
@@ -223,12 +224,17 @@ const CREEK = [1, 2, 3, 4, 5]
     !boardLanes(4).some((s) => s.kind === 'tractor'),
     'the tractor lane gives way',
   )
-  assert.equal(kindAt(7, 1), 'log')
+  assert.equal(kindAt(7, 1), 'crate')
   assert.equal(kindAt(8, 1), 'snapper', 'row 1 snaps from level 8')
-  assert.deepEqual(
-    boardLanes(OLD_PLATEAU),
-    boardLanes(OLD_PLATEAU - 1),
-    'no parity remix before the old plateau',
+  assert.equal(
+    kindAt(OLD_PLATEAU, 8),
+    'racer',
+    'the parity remix is still inactive',
+  )
+  assert.equal(
+    kindAt(OLD_PLATEAU - 1, 8),
+    'shopper',
+    'the last Market Day board',
   )
   const even = boardLanes(OLD_PLATEAU + 1)
   const odd = boardLanes(OLD_PLATEAU + 2)
@@ -246,7 +252,8 @@ const CREEK = [1, 2, 3, 4, 5]
 
   assert.deepEqual(newArrivals(3), ['snapper'])
   assert.deepEqual(newArrivals(4), ['bot'])
-  for (const level of [2, 5, 6, 7, 8, 12, 13, 30])
+  assert.deepEqual(newArrivals(6), ['shopper', 'barrel', 'crate'])
+  for (const level of [2, 5, 7, 8, 12, 13, 30])
     assert.deepEqual(newArrivals(level), [], `nothing new on level ${level}`)
 
   // The game builds its lanes from the board, through each kind's spawn.
@@ -273,7 +280,8 @@ const CREEK = [1, 2, 3, 4, 5]
       const cars = laneAt(game, 9)
       assert.ok(bots.things.every((t) => t.bot?.at === 10))
       assert.equal(Math.sign(bots.vx), Math.sign(cars.vx), 'same way')
-      assert.ok(Math.abs(bots.vx) > Math.abs(cars.vx), 'in a hurry')
+      if (cars.kind !== 'barrel')
+        assert.ok(Math.abs(bots.vx) > Math.abs(cars.vx), 'in a hurry')
     }
   }
 }
@@ -536,10 +544,15 @@ const CREEK = [1, 2, 3, 4, 5]
   assert.deepEqual(intro(3), ['SNAPPING LOG'])
   assert.deepEqual(intro(4), ['DELIVERY BOT'])
   assert.deepEqual(intro(5), [])
-  assert.deepEqual(intro(6), ['HERON!'])
+  assert.deepEqual(intro(6), [
+    'MARKET CROWD',
+    'ROLLING BARRELS',
+    'CANAL CRATES',
+    'HERON!',
+  ])
   assert.deepEqual(intro(12), [])
   const game = play(1, 3)
-  assert.equal(game.banner?.text, 'LEVEL 3', 'the level banner first')
+  assert.equal(game.banner?.text, 'PARK LANE 3/5', 'the level banner first')
   idle(game, 91)
   assert.equal(game.banner?.text, 'SNAPPING LOG', 'then the newcomer')
   assert.ok(game.banner?.sub && game.banner.sub.length <= 44, 'fits the board')
@@ -549,7 +562,7 @@ const CREEK = [1, 2, 3, 4, 5]
 {
   const game = calm(play(3, 3))
   assert.equal(game.special?.kind, 'ladybugs')
-  stand(game, 150, 0)
+  stand(game, W / 2, 0)
   game.arriveAtHedge()
   assert.equal(
     game.home.some(Boolean),
@@ -559,7 +572,7 @@ const CREEK = [1, 2, 3, 4, 5]
   stand(game, 150, 6)
   game.pickUp()
   assert.equal(game.special?.carried, 150)
-  stand(game, 150, 0)
+  stand(game, W / 2, 0)
   game.arriveAtHedge()
   assert.equal(game.special?.delivered, 1)
   assert.equal(game.special?.carried, null)
@@ -579,7 +592,7 @@ const CREEK = [1, 2, 3, 4, 5]
     game.pickUp()
   }
   assert.equal(game.special?.delivered, 5)
-  stand(game, 150, 0)
+  stand(game, W / 2, 0)
   game.arriveAtHedge()
   assert.ok(game.home[2])
   assert.notEqual(crossingMusic(1, false), crossingMusic(1, true))

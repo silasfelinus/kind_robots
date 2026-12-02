@@ -1149,6 +1149,18 @@ function covers(lane: Lane, row: number): boolean {
   return lane.row === row || lane.pair === row
 }
 
+const PIGEON_TELL_TICKS = 24
+const PIGEON_FLIGHT_TICKS = 40
+
+type PigeonFlock = { perch: number; ticks: number; direction: -1 | 1 }
+
+function flockX(flock: PigeonFlock) {
+  const flight = flock.ticks - PIGEON_TELL_TICKS
+  return flight > 0
+    ? flock.perch + flock.direction * (22 + flight * 5)
+    : flock.perch
+}
+
 class HedgehogCrossing implements ArcadeGameInstance {
   score = 0
   level = 1
@@ -1178,11 +1190,12 @@ class HedgehogCrossing implements ArcadeGameInstance {
   private special: SpecialCrossing | null = null
   private wormSnack: { x: number; ticks: number } | null = null
   private magpie: { x: number; ticks: number } | null = null
+  private pigeons: PigeonFlock | null = null
   private snakes: Snake[] = []
   private snakeSpeed = 0.5
   /** Hoglets standing on the median, waiting for a hedgehog to lead them (x of each). */
   private waiting: number[] = []
-  /** A lost hoglet riding a log, until a hedgehog on that log picks it up. */
+  /** A lost hoglet riding a canal platform, until a hedgehog picks it up. */
   private lost: Lost | null = null
   private parade: Hoglet[] = []
   /** Hoglets already walked home this level (they do not come back). */
@@ -1222,6 +1235,10 @@ class HedgehogCrossing implements ArcadeGameInstance {
     this.special = specialFor(level)
     this.wormSnack = null
     this.magpie = null
+    this.pigeons =
+      legOneCrossing(level)?.region === 'MARKET DAY'
+        ? { perch: level % 2 === 0 ? 90 : 210, ticks: 0, direction: 1 }
+        : null
     this.home = new Array(BURROWS).fill(false)
     const esc = escalation(level)
     // The board is data: Park Lane with this level's remixes, built lane by lane by its kind.
@@ -1258,9 +1275,11 @@ class HedgehogCrossing implements ArcadeGameInstance {
     this.waiting = []
     this.parade = []
     this.lost = null
-    const logs = this.lanes.filter((lane) => lane.kind === 'log')
-    if (esc.lostHoglet && logs.length > 0) {
-      const lane = logs[Math.floor(this.rng() * logs.length)]!
+    const platforms = this.lanes.filter(
+      (lane) => lane.kind === 'log' || lane.kind === 'crate',
+    )
+    if (esc.lostHoglet && platforms.length > 0) {
+      const lane = platforms[Math.floor(this.rng() * platforms.length)]!
       const thing = Math.floor(this.rng() * lane.things.length)
       this.lost = {
         row: lane.row,
@@ -1381,6 +1400,7 @@ class HedgehogCrossing implements ArcadeGameInstance {
       return
     }
     if (this.dashCool > 0) this.dashCool--
+    this.updatePigeons()
     if (this.hop) {
       this.advanceHop()
     } else {
@@ -1393,11 +1413,30 @@ class HedgehogCrossing implements ArcadeGameInstance {
     if (this.dead === 0 && this.levelClear === 0) this.updateParade()
   }
 
+  private updatePigeons() {
+    const flock = this.pigeons
+    if (!flock) return
+    if (flock.ticks > 0) {
+      if (++flock.ticks > PIGEON_TELL_TICKS + PIGEON_FLIGHT_TICKS)
+        this.pigeons = null
+      return
+    }
+    if (
+      this.hop ||
+      this.row !== MEDIAN_ROW ||
+      Math.abs(this.hx - flock.perch) > 28
+    )
+      return
+    flock.direction = this.hx < flock.perch ? 1 : -1
+    flock.ticks = 1
+    this.sound.play('warn')
+  }
+
   private updateSnakes() {
     for (const snake of this.snakes) stepSnake(snake, this.snakeSpeed, this.rng)
   }
 
-  /** The x of the lost hoglet riding its log, or null once it has been picked up. */
+  /** The x of the lost hoglet riding its platform, or null once it has been picked up. */
   private lostX(): number | null {
     if (!this.lost) return null
     const lane = this.laneAt(this.lost.row)
@@ -1405,7 +1444,7 @@ class HedgehogCrossing implements ArcadeGameInstance {
     return thing ? thing.x + this.lost.off : null
   }
 
-  /** Waiting hoglets on the median and the lost hoglet on its log join the line when reached. */
+  /** Waiting hoglets on the median and the lost hoglet on its platform join the line when reached. */
   private pickUp() {
     this.pickUpSpecial()
     if (
@@ -1847,6 +1886,13 @@ class HedgehogCrossing implements ArcadeGameInstance {
       const hit = this.touches(x, row).find((t) => t.touch === 'hit')
       if (hit) return { kind: 'bonk', text: LANE_KINDS[hit.kind].bonk }
     }
+    if (
+      row === MEDIAN_ROW &&
+      this.pigeons &&
+      this.pigeons.ticks > PIGEON_TELL_TICKS &&
+      Math.abs(flockX(this.pigeons) - x) < 17
+    )
+      return { kind: 'bonk', text: 'FLAP! WAIT FOR THE FLOCK' }
     if (row === MEDIAN_ROW && this.snakes.some((snake) => snakeBites(snake, x)))
       return { kind: 'bonk', text: 'HISS! A SNAKE' }
     if (isCreek(row) && this.heron && heronStrikes(this.heron, x))
@@ -2021,6 +2067,7 @@ class HedgehogCrossing implements ArcadeGameInstance {
     }
     const frame: InputFrame = { held, pressed: { ...held } }
     if (this.hop || this.hopWait > 0 || this.dead > 0) return frame
+    if (this.row === MEDIAN_ROW && this.pigeons?.ticks) return frame
     const drift = isCreek(this.row) ? this.laneAt(this.row)!.vx * HOP_TICKS : 0
     const x = this.hx + drift
     const hereSafe = isRoad(this.row)
@@ -2108,6 +2155,7 @@ class HedgehogCrossing implements ArcadeGameInstance {
     this.renderSnakes(g)
     this.renderHoglets(g)
     this.renderSpecial(g)
+    this.renderPigeons(g)
     if (this.dead === 0 && !this.over && this.levelClear === 0) {
       this.renderHedgehog(g)
     } else if (this.dead > 0) {
@@ -2132,6 +2180,36 @@ class HedgehogCrossing implements ArcadeGameInstance {
     }
     vignette(g, W, H, 0.28)
     this.renderHud(g)
+  }
+
+  private renderPigeons(g: CanvasRenderingContext2D) {
+    const flock = this.pigeons
+    if (!flock) return
+    const flying = flock.ticks > PIGEON_TELL_TICKS
+    const warning = flock.ticks > 0 && !flying
+    const x = flockX(flock)
+    const y = rowY(MEDIAN_ROW) + (flying ? 8 : 3)
+    if (warning) {
+      drawText(g, 'WAIT', x, y - 12, {
+        align: 'center',
+        color: RAMPS.gold[4],
+        outline: INK,
+      })
+    }
+    for (let i = -1; i <= 1; i++) {
+      const px = Math.round(x + i * 9)
+      const flap =
+        (flying || warning) && Math.floor(this.tick / 4 + i) % 2 === 0
+      const py = y + Math.abs(i) * 3 - (flap ? 3 : 0)
+      const neck = px + flock.direction * 3
+      shadedOrb(g, px, py, 4, RAMPS.steel, { outline: INK })
+      g.fillStyle = RAMPS.water[3]
+      g.fillRect(neck - 1, py - 4, 3, 4)
+      g.fillStyle = RAMPS.gold[3]
+      g.fillRect(neck + flock.direction * 2, py - 3, 2, 1)
+      g.fillStyle = RAMPS.cream[3]
+      g.fillRect(px - 2, py + (flap ? -3 : 0), 3, 2)
+    }
   }
 
   private renderSpecial(g: CanvasRenderingContext2D) {
@@ -2617,7 +2695,7 @@ class HedgehogCrossing implements ArcadeGameInstance {
     }
   }
 
-  /** Hoglets waiting on the median, the lost one riding its log, and the line behind the leader. */
+  /** Hoglets waiting on the median, the lost one riding its platform, and the line behind the leader. */
   private renderHoglets(g: CanvasRenderingContext2D) {
     const hop = (phase: number) => Math.max(0, Math.sin(this.tick / 6 + phase))
     const medianY = rowY(MEDIAN_ROW) + TILE / 2
@@ -2796,7 +2874,8 @@ class HedgehogCrossing implements ArcadeGameInstance {
       RAMPS.gold,
     )
     if (this.banner) {
-      drawText(g, this.banner.text, W / 2, rowY(MEDIAN_ROW) + 3, {
+      const bannerY = rowY(this.pigeons?.ticks ? MEDIAN_ROW - 2 : MEDIAN_ROW)
+      drawText(g, this.banner.text, W / 2, bannerY + 3, {
         scale: 2,
         align: 'center',
         color: '#ffffff',
@@ -2804,7 +2883,7 @@ class HedgehogCrossing implements ArcadeGameInstance {
         shadow: RAMPS.purple[1],
       })
       if (this.banner.sub) {
-        drawText(g, this.banner.sub, W / 2, rowY(MEDIAN_ROW) + 22, {
+        drawText(g, this.banner.sub, W / 2, bannerY + 22, {
           align: 'center',
           color: RAMPS.gold[3],
           outline: INK,

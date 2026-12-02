@@ -493,9 +493,9 @@ export const CLASH_V2_CREW_ADJUSTMENT: CrewLifeTuning = {
     // 46.5-52.3%, worst head-to-head 31.3%) and 46.3-51.9% with mythic decks.
     // Design pass (2026-12-02 PT): the fighters rewritten from gear, plus
     // the merge from main, moved Bloodfairies to 63% and Undertow to 44%.
-    // Re-tuned with the two cardLife entries below: every crew 47.5-54.5%
-    // and worst head-to-head 31.3% on the acceptance seeds; 45.0-56.5% on
-    // two 150-seed sets and 45.0-54.4% with mythic decks.
+    // Re-tuned with the cardLife entries below: every crew 47.0-54.0% and
+    // worst head-to-head 31.3% on the acceptance seeds; 45.4-56.0% on two
+    // 150-seed sets (worst 28.0%) and 40.6-53.8% with mythic decks.
     bloodfairies: [-1.5, -0.5, -0.5],
     undertow: [-0.5, -1, -0.5],
     riot: [-0.5, 0, 0],

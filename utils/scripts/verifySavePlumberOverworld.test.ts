@@ -576,10 +576,12 @@ const wheel = hidden.keys.find((key) => key.wheel)!
 assert.ok(wheel, 'the meter room contains a valve wheel')
 assert.equal(wheel.state, 'waiting')
 const meterRoom = parseStage(CAMPAIGN.find((stage) => stage.code === '1-3')!)
-assert.equal(meterRoom.doors.length, 2)
+assert.equal(meterRoom.doors.length, 4)
 assert.deepEqual(meterRoom.doors, [
   { col: 9, row: 21, to: 1 },
   { col: 38, row: 4, to: 0 },
+  { col: 34, row: 21, to: 3 },
+  { col: 192, row: 8, to: 2 },
 ])
 for (let row = 4; row <= 8; row++)
   assert.equal(hidden.solidAt(45, row), SOLID_LADDER)

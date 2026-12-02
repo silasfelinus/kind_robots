@@ -153,25 +153,29 @@ try {
       touch: true,
     })
     try {
+      // Repair Rampage selects its local seats on the cabinet title screen.
+      const seatSwitch = 'button[title="Same-device co-op: adjust seats here"]'
+      await page.click(seatSwitch)
+      await page.click(seatSwitch)
+      await page
+        .getByRole('button', { name: '3 players', exact: true })
+        .waitFor()
       await page.keyboard.press('Enter')
       await page.waitForFunction(() =>
         window.__repairs?.some((entry) => !entry.demo),
       )
-      await page.keyboard.press('Space')
+      await page.keyboard.down('Space')
+      await wait(80)
+      await page.keyboard.up('Space')
       await page.waitForFunction(
         () =>
           !window.__repairs.filter((entry) => !entry.demo).at(-1).game.menuOpen,
       )
-      await page.keyboard.press('KeyP')
-      const seatSwitch = 'button[title="Same-device co-op: adjust seats here"]'
-      await page.click(seatSwitch)
-      await page.click(seatSwitch)
       await page.waitForFunction(
         () =>
           window.__repairs.filter((entry) => !entry.demo).at(-1).game.crew
             .length === 2,
       )
-      await page.keyboard.press('KeyP')
       await page.waitForFunction(
         () => document.querySelectorAll('.cabinet-dpad').length === 3,
       )

@@ -110,7 +110,6 @@ type Probe = {
   withCrew(seat: number, run: () => void): void
   update(input: InputFrame, players?: InputFrame[]): void
   rushPressure: number
-  update(input: InputFrame): void
 }
 const game = create({
   rng: mulberry32(3),

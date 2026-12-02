@@ -395,8 +395,9 @@ export const IRONJAW_EVOLUTIONS: Record<string, CardEvolution> = {
   's1-union-plate': {
     levelOneText: 'A plated steward who stands for the whole local.',
     2: stage('Seat at the Table', [], { aura: { n: 1, to: 'adjacentAllies' } }),
+    // "Level three should be all allies get +1 power" (card review #1401).
     3: stage('Ironclad Contract', [on('enter', rescue('self'))], {
-      aura: { n: 1, to: 'adjacentAllies' },
+      aura: { n: 1, to: 'otherAllies' },
     }),
   },
 }

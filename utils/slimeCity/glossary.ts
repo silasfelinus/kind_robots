@@ -178,6 +178,14 @@ export const CLASH_GLOSSARY: ClashGlossaryEntry[] = [
     aliases: ['foe across + sides', 'across + sides'],
   },
   {
+    // Silas, card review #1403 (Madame Blast Radius): "What are adjacent
+    // foes? Facing or those next to them as well?"
+    term: 'Adjacent',
+    definition:
+      'The two alleys right beside this one. Adjacent foes are the rival fighters beside the one across, not the foe directly across; Foe across + sides covers all three. Adjacent allies are your fighters in the alleys beside this one.',
+    aliases: ['adjacent foes', 'adjacent foe', 'adjacent allies', 'adjacent'],
+  },
+  {
     term: 'Tap',
     icon: '↷',
     definition:

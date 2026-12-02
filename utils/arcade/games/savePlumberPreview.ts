@@ -47,10 +47,10 @@ import {
   TINKERS_COTTAGE,
   optionalCourse,
   optionalCourseAtNode,
-  HUSH_ROOM_WIDTH,
+  hushRoomWidth,
+  hushDoorOffset,
   HUSH_CEILING_ROW,
   HUSH_FLOOR_ROW,
-  HUSH_DOOR_OFFSETS,
   hushDestination,
   hushDrip,
   ciderDoorCue,
@@ -1797,7 +1797,7 @@ export class PlumberRun implements ArcadeGameInstance {
     for (const room of this.mazeRooms ?? []) {
       this.pipeRooms.push({
         left: room.col * TILE,
-        right: (room.col + HUSH_ROOM_WIDTH) * TILE,
+        right: (room.col + hushRoomWidth(room)) * TILE,
         top: 7 * TILE,
         bottom: (HUSH_FLOOR_ROW + 1) * TILE,
       })
@@ -4143,7 +4143,7 @@ export class PlumberRun implements ArcadeGameInstance {
 
   private hushRoomAt(x: number): number {
     return (this.mazeRooms ?? []).findIndex(
-      (room) => x >= room.col * TILE && x < (room.col + HUSH_ROOM_WIDTH) * TILE,
+      (room) => x >= room.col * TILE && x < (room.col + hushRoomWidth(room)) * TILE,
     )
   }
 
@@ -4222,7 +4222,7 @@ export class PlumberRun implements ArcadeGameInstance {
     if (index < 0) return false
     const room = rooms[index]!
     for (const side of ['left', 'right'] as const) {
-      const x = (room.col + HUSH_DOOR_OFFSETS[side]) * TILE + TILE / 2
+      const x = (room.col + hushDoorOffset(room, side)) * TILE + TILE / 2
       if (Math.abs(this.hero.x - x) > 10) continue
       const row = this.hushDoorRow(index, side)
       if (Math.round(ceiling ? this.hero.y : this.hero.y + TALL) !== row * TILE)
@@ -4257,7 +4257,7 @@ export class PlumberRun implements ArcadeGameInstance {
       }
       if (destination === 'normal') this.ceilingLoopComplete = true
       const target = rooms[destination === 'normal' ? 0 : destination]!
-      this.hero.x = (target.col + 12) * TILE + TILE / 2
+      this.hero.x = (target.col + (target.entry ?? 12)) * TILE + TILE / 2
       this.hero.y = ceiling
         ? HUSH_CEILING_ROW * TILE
         : HUSH_FLOOR_ROW * TILE - TALL
@@ -8654,13 +8654,20 @@ export class PlumberRun implements ArcadeGameInstance {
       )
     }
     for (const [index, room] of (this.mazeRooms ?? []).entries()) {
-      const center = (room.col + HUSH_ROOM_WIDTH / 2) * TILE
+      const width = hushRoomWidth(room)
+      const center =
+        width > 24
+          ? Math.max(
+              (room.col + 12) * TILE,
+              Math.min((room.col + width - 12) * TILE, this.camera + W / 2),
+            )
+          : (room.col + width / 2) * TILE
       this.text(g, room.name.toUpperCase(), center, 9 * TILE, 13)
       if (this.lighthouseLens) {
         const side = this.hushDripNow(index)
         const lensX = (room.col + LIGHTHOUSE_LENS_OFFSET + 0.5) * TILE
         const lensY = (HUSH_FLOOR_ROW - 0.5) * TILE
-        const doorX = (room.col + HUSH_DOOR_OFFSETS[side] + 0.5) * TILE
+        const doorX = (room.col + hushDoorOffset(room, side) + 0.5) * TILE
         g.fillStyle = 'rgba(255, 226, 137, 0.22)'
         g.beginPath()
         g.moveTo(lensX, lensY)
@@ -8727,7 +8734,7 @@ export class PlumberRun implements ArcadeGameInstance {
         this.text(g, '⇄', x, 13 * TILE, 12, '#b6f1ff')
       }
       for (const side of ['left', 'right'] as const) {
-        const x = (room.col + HUSH_DOOR_OFFSETS[side]) * TILE + TILE / 2
+        const x = (room.col + hushDoorOffset(room, side)) * TILE + TILE / 2
         const ceiling = this.upsideParlour
         const y = this.hushDoorRow(index, side) * TILE
         if (ceiling) {
@@ -8754,7 +8761,7 @@ export class PlumberRun implements ArcadeGameInstance {
     const cue = this.ciderCue(index)
     const center = (room.col + 12.5) * TILE
     const doorX = (side: 'left' | 'right') =>
-      (room.col + HUSH_DOOR_OFFSETS[side] + 0.5) * TILE
+      (room.col + hushDoorOffset(room, side) + 0.5) * TILE
     const other = cue.next === 'left' ? 'right' : 'left'
     const progress = Math.min(1, cue.phase / CIDER_GUIDE_CROSSING)
     const decoyProgress = Math.min(1, cue.phase / CIDER_DECOY_CROSSING)

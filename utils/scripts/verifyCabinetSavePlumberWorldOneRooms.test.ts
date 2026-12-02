@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { walkDripGalleries } from './walkSavePlumberDripGalleries'
 import {
   CAMPAIGN,
   DRIP_PARLOUR,
@@ -262,8 +263,8 @@ function leave(run: PlumberRun, col: number, exit: number) {
   const run = new PlumberRun(options, { customLevel: DRIP_PARLOUR })
   for (let i = 0; i < 8; i++) frame(run)
   const rooms = DRIP_PARLOUR.mazeRooms!
-  assert.equal(rooms.length, 4)
-  assert.deepEqual(rooms[3]!.flips, [15, 8])
+  assert.equal(rooms.length, 7)
+  assert.deepEqual(rooms[6]!.flips, [15, 8])
   const hallway = 108 * TILE + TILE / 2
   const throughHouse = () => {
     walkTo(run, 18)
@@ -273,24 +274,26 @@ function leave(run: PlumberRun, col: number, exit: number) {
     assert.equal(run.hero.x, 60 * TILE + TILE / 2)
     walkTo(run, 66)
     frame(run, [], ['down'])
-    assert.equal(run.hero.x, hallway, 'the attic door opens on the hallway')
+    walkDripGalleries(run)
+    assert.equal(run.hero.x, hallway, 'the galleries lead to the hallway')
   }
   throughHouse()
-  assert.equal(run.hushDripNow(3), 'right', 'drips first rise right')
+  assert.equal(run.hushDripNow(6), 'right', 'drips first rise right')
   walkTo(run, 114)
-  assert.equal(run.hushDripNow(3), 'left', 'rushing right flips them')
+  assert.equal(run.hushDripNow(6), 'left', 'rushing right flips them')
   frame(run, [], ['down'])
-  assert.equal(run.hero.x, 60 * TILE + TILE / 2, 'the stale door loops back')
-  walkTo(run, 66)
-  frame(run, [], ['down'])
+  assert.equal(run.hero.x, (920 + 12) * TILE + TILE / 2, 'the stale door loops back')
+  // The same real-input wing traversal returns to the hallway. A stale door
+  // is a real setback, not a teleport to the exit.
+  walkDripGalleries(run, undefined, 2)
   assert.equal(run.hero.x, hallway)
-  assert.equal(run.hushDripNow(3), 'right', 'a new visit resets the drips')
+  assert.equal(run.hushDripNow(6), 'right', 'a new visit resets the drips')
   walkTo(run, 102)
-  assert.equal(run.hushDripNow(3), 'left', 'first flip')
+  assert.equal(run.hushDripNow(6), 'left', 'first flip')
   walkTo(run, 107)
-  assert.equal(run.hushDripNow(3), 'left', 'a crossed line stays spent')
+  assert.equal(run.hushDripNow(6), 'left', 'a crossed line stays spent')
   walkTo(run, 114)
-  assert.equal(run.hushDripNow(3), 'right', 'second flip')
+  assert.equal(run.hushDripNow(6), 'right', 'second flip')
   assert.equal(run.deaths, 0)
   const input = emptyInput()
   input.pressed.down = true

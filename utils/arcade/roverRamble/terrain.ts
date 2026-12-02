@@ -80,13 +80,13 @@ export function guardianForSection(section: number): GuardianKind | null {
     ? 'tumble'
     : section === 10
       ? 'grinder'
-    : section === 15
-      ? 'kiln'
-      : section === 20
-        ? 'geode'
-        : section === 26
-          ? 'mischief'
-          : null
+      : section === 15
+        ? 'kiln'
+        : section === 20
+          ? 'geode'
+          : section === 26
+            ? 'mischief'
+            : null
 }
 
 export function newGuardian(kind: GuardianKind): Guardian {
@@ -104,7 +104,11 @@ export function hitGuardian(b: Guardian): boolean {
 }
 
 export const GUARDIAN_HINTS = {
-  tumble: ['ZAP THE KNEES ON THE WIND-UP', 'THREE ROLLERS - ZAP OR JUMP', 'STAY LOW UNDER THE BOUNCE'],
+  tumble: [
+    'ZAP THE KNEES ON THE WIND-UP',
+    'THREE ROLLERS - ZAP OR JUMP',
+    'STAY LOW UNDER THE BOUNCE',
+  ],
   grinder: ['ZAP THE HEADLAMPS', 'JUMP THE CREVASSES', 'ZAP THE PLOUGH BLADE'],
   geode: [
     'JUMP AND ZAP THE FACETS',

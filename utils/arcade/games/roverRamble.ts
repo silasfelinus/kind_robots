@@ -1399,7 +1399,11 @@ class RoverRamble implements ArcadeGameInstance {
         case 'rock':
         case 'big':
         case 'roller': {
-          if (o.kind === 'roller') o.x -= this.guardian?.kind === 'tumble' && this.guardian.phase === 2 ? o.dir : 0.6
+          if (o.kind === 'roller')
+            o.x -=
+              this.guardian?.kind === 'tumble' && this.guardian.phase === 2
+                ? o.dir
+                : 0.6
           const r = rockR(o)
           if (Math.abs(o.x - this.wx) < ROVER_HALF + r - 3) {
             // Coming down on top of a boulder is a stunt: the rover bounces off it.
@@ -2003,8 +2007,10 @@ class RoverRamble implements ArcadeGameInstance {
     b.x = rx + 115 - travel * 165
     b.y = GROUND - 15 - Math.sin(travel * Math.PI) * 61
     if (b.ticks === 1) this.sound.play('warn')
-    if (Math.abs(b.x - rx) < 17 &&
-        Math.abs(b.y - (GROUND - 12 - this.alt)) < 25) {
+    if (
+      Math.abs(b.x - rx) < 17 &&
+      Math.abs(b.y - (GROUND - 12 - this.alt)) < 25
+    ) {
       this.crashRover('TUMBLE BOUNCE')
       return
     }
@@ -2302,7 +2308,8 @@ class RoverRamble implements ArcadeGameInstance {
       this.alt === 0
     )
       jump()
-    if (this.guardian?.kind === 'tumble' && this.guardian.phase === 3) return frame
+    if (this.guardian?.kind === 'tumble' && this.guardian.phase === 3)
+      return frame
     // A pebble coming down on the rover: change pace to slip out from under it.
     const rx = this.roverX
     const danger = this.pebbles.find(
@@ -2570,12 +2577,12 @@ class RoverRamble implements ArcadeGameInstance {
       b.kind === 'tumble'
         ? RAMPS.earth
         : b.kind === 'grinder'
-        ? RAMPS.sky
-        : b.kind === 'geode'
-          ? RAMPS.purple
-          : b.kind === 'mischief'
-            ? RAMPS.teal
-            : RAMPS.ember
+          ? RAMPS.sky
+          : b.kind === 'geode'
+            ? RAMPS.purple
+            : b.kind === 'mischief'
+              ? RAMPS.teal
+              : RAMPS.ember
     if (b.kind === 'kiln' && b.phase < 3) {
       const segments = b.phase === 1 ? 5 : 3
       for (let i = segments; i > 0; i--)
@@ -2602,7 +2609,13 @@ class RoverRamble implements ArcadeGameInstance {
       } else if (b.phase === 3) {
         shadedOrb(g, b.x, b.y, 19, ramp)
         const angle = b.ticks / 8
-        shadedOrb(g, b.x + Math.cos(angle) * 9, b.y + Math.sin(angle) * 9, 6, RAMPS.gold)
+        shadedOrb(
+          g,
+          b.x + Math.cos(angle) * 9,
+          b.y + Math.sin(angle) * 9,
+          6,
+          RAMPS.gold,
+        )
       }
     } else {
       bevel(g, b.x - 15, b.y - 11, 30, 22, ramp, { depth: 2 })

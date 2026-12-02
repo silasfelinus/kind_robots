@@ -144,24 +144,45 @@ try {
       await context.close()
     }
   }
-  for (const [width, height] of [[390, 844], [768, 1024], [1440, 900]]) {
+  for (const [width, height] of [
+    [390, 844],
+    [768, 1024],
+    [1440, 900],
+  ]) {
     const { page, context, errors } = await openCabinet(browser, fixture, {
-      slug: 'rover-ramble', width, height,
-      storage: { 'kr-arcade-saves': { 'rover-ramble': {
-        ...save, section: 1, garage: false, rallyCleared: true,
-        gems: Array.from({ length: 25 }, (_, i) => i + 1),
-        splits: { 'time:1': 420 }, stamps: { 'time:1': 7 },
-      } } },
+      slug: 'rover-ramble',
+      width,
+      height,
+      storage: {
+        'kr-arcade-saves': {
+          'rover-ramble': {
+            ...save,
+            section: 1,
+            garage: false,
+            rallyCleared: true,
+            gems: Array.from({ length: 25 }, (_, i) => i + 1),
+            splits: { 'time:1': 420 },
+            stamps: { 'time:1': 7 },
+          },
+        },
+      },
     })
     try {
       await page.keyboard.press('Enter')
-      await page.waitForFunction(() => window.__rovers?.some((entry) => !entry.demo && entry.game.modeMenu !== null))
+      await page.waitForFunction(() =>
+        window.__rovers?.some(
+          (entry) => !entry.demo && entry.game.modeMenu !== null,
+        ),
+      )
       const canvas = page.locator('#cabinet canvas').first()
       const snapshot = async (name) => {
         await wait(60)
         const rect = await canvas.boundingBox()
         assert.ok(rect && rect.x >= -1 && rect.x + rect.width <= width + 1)
-        if (shots) await canvas.screenshot({ path: path.join(shots, name + '-' + width + '.png') })
+        if (shots)
+          await canvas.screenshot({
+            path: path.join(shots, name + '-' + width + '.png'),
+          })
       }
       const key = async (name) => {
         await page.keyboard.down(name)
@@ -172,28 +193,61 @@ try {
       await snapshot('mode-menu')
       await key('ArrowUp')
       await key('Space')
-      await page.waitForFunction(() => window.__rovers.filter((entry) => !entry.demo).at(-1).game.medalPicker === 0)
+      await page.waitForFunction(
+        () =>
+          window.__rovers.filter((entry) => !entry.demo).at(-1).game
+            .medalPicker === 0,
+      )
       await key('ArrowLeft')
       await key('ArrowRight')
       await snapshot('medal-board')
       await key('KeyX')
-      await page.waitForFunction(() => window.__rovers.filter((entry) => !entry.demo).at(-1).game.modeMenu === 5)
+      await page.waitForFunction(
+        () =>
+          window.__rovers.filter((entry) => !entry.demo).at(-1).game
+            .modeMenu === 5,
+      )
       await key('ArrowUp')
       await key('ArrowUp')
       await key('Space')
-      await page.waitForFunction(() => window.__rovers.filter((entry) => !entry.demo).at(-1).game.moonPicker === 0)
+      await page.waitForFunction(
+        () =>
+          window.__rovers.filter((entry) => !entry.demo).at(-1).game
+            .moonPicker === 0,
+      )
       await snapshot('moon-picker')
       await key('Space')
-      await page.waitForFunction(() => window.__rovers.filter((entry) => !entry.demo).at(-1).game.runMode === 'time')
-      assert.equal(await page.evaluate(() => window.__rovers.filter((entry) => !entry.demo).at(-1).game.pods.length), 3)
+      await page.waitForFunction(
+        () =>
+          window.__rovers.filter((entry) => !entry.demo).at(-1).game.runMode ===
+          'time',
+      )
+      assert.equal(
+        await page.evaluate(
+          () =>
+            window.__rovers.filter((entry) => !entry.demo).at(-1).game.pods
+              .length,
+        ),
+        3,
+      )
       await snapshot('time-attack')
-      for (const [menu, mode] of [[2, 'championship'], [4, 'endless']]) {
+      for (const [menu, mode] of [
+        [2, 'championship'],
+        [4, 'endless'],
+      ]) {
         await page.evaluate((menu) => {
-          const game = window.__rovers.filter((entry) => !entry.demo).at(-1).game
+          const game = window.__rovers
+            .filter((entry) => !entry.demo)
+            .at(-1).game
           game.modeMenu = menu
         }, menu)
         await key('Space')
-        await page.waitForFunction((mode) => window.__rovers.filter((entry) => !entry.demo).at(-1).game.runMode === mode, mode)
+        await page.waitForFunction(
+          (mode) =>
+            window.__rovers.filter((entry) => !entry.demo).at(-1).game
+              .runMode === mode,
+          mode,
+        )
         await snapshot(mode)
       }
       await page.evaluate(() => {
@@ -203,7 +257,10 @@ try {
         game.guardianCleared = true
         game.checkpoint()
       })
-      await page.waitForFunction(() => window.__rovers.filter((entry) => !entry.demo).at(-1).game.trueEnding)
+      await page.waitForFunction(
+        () =>
+          window.__rovers.filter((entry) => !entry.demo).at(-1).game.trueEnding,
+      )
       await snapshot('golden-ending')
       assert.deepEqual(errors, [])
     } finally {

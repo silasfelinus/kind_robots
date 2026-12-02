@@ -1083,7 +1083,11 @@ console.log(
   g.update(press('a'))
   g.update(press('a'))
   g.splitTicks = 420
-  assert.equal(g.pods.length, 3, 'full train stamp is attainable in Time Attack')
+  assert.equal(
+    g.pods.length,
+    3,
+    'full train stamp is attainable in Time Attack',
+  )
   g.checkpoint()
   assert.equal(g.save?.stamps?.['time:1'], 7)
   assert.equal(readRallySave(g.save)?.splits?.['time:1'], 420)
@@ -1115,7 +1119,10 @@ console.log(
   assert.equal(b.phase, 2, 'Tumble knees take real forward shots')
   g.update(idle())
   assert.equal(g.obstacles.filter((o) => o.kind === 'roller').length, 3)
-  assert.deepEqual(g.obstacles.map((o) => o.dir), [0.35, 0.6, 0.9])
+  assert.deepEqual(
+    g.obstacles.map((o) => o.dir),
+    [0.35, 0.6, 0.9],
+  )
   for (let wave = 0; wave < 3; wave++) {
     for (const o of g.obstacles) o.gone = true
     g.update(idle())

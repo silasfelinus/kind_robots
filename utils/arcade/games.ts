@@ -372,7 +372,7 @@ export const ARCADE_GAMES: ArcadeGameMeta[] = [
     title: 'Repair Rampage',
     riffsOn: 'Rampage',
     blurb:
-      'A storm has wrecked the city. Bolt, a giant friendly robot, climbs the towers and fixes them window by window, rescues kittens from the ledges and shoos the news drones whose flashbulbs dazzle it off the wall. Broken towers wobble and fall if you dawdle, and every dazzle, long drop and fallen tower costs charge.',
+      'Join Bolt, Rivet and Gizmo on the Big Fix Tour: rebuild 25 storm-damaged towns, rescue kittens, restore rooftop powers and face five storm bosses. Play solo or with up to three robots, steady towers together, race in Fix-Off, chase Rush Hour scores or collect Postcard Run best times.',
     howTo: [
       'LEFT/RIGHT  WALK',
       'UP AT A TOWER  CLIMB',
@@ -380,6 +380,9 @@ export const ARCADE_GAMES: ArcadeGameMeta[] = [
       'A BY A DRONE  SHOO IT',
       'FIX THE WINDOW = KITTEN',
       'WOBBLING TOWERS FALL!',
+      'LEFT/RIGHT IN MENU: CHOOSE BOT',
+      '2 BOTS HOLD A AT BASE: TEAM LIFT',
+      'FIX-OFF: MOST WINDOWS WINS',
     ],
     width: 320,
     height: 240,
@@ -387,7 +390,8 @@ export const ARCADE_GAMES: ArcadeGameMeta[] = [
     titleArt: '/images/arcade/games/repair-rampage-title.webp',
     accent: '#f87171',
     shelf: 'growing',
-    controls: 'Climb, fix, shoo',
+    maxPlayers: 3,
+    controls: 'Climb, fix, shoo; 1-3 robots',
   },
   {
     slug: 'kindness-gauntlet',

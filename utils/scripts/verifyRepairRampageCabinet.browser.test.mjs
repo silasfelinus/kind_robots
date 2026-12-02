@@ -145,6 +145,101 @@ try {
       await context.close()
     }
   }
+  {
+    const { page, context, errors } = await openCabinet(browser, fixture, {
+      slug: 'repair-rampage',
+      width: 1024,
+      height: 768,
+      touch: true,
+    })
+    try {
+      // Repair Rampage selects its local seats on the cabinet title screen.
+      const seatSwitch = 'button[title="Same-device co-op: adjust seats here"]'
+      await page.click(seatSwitch)
+      await page.click(seatSwitch)
+      await page
+        .getByRole('button', { name: '3 players', exact: true })
+        .waitFor()
+      await page.keyboard.press('Enter')
+      await page.waitForFunction(() =>
+        window.__repairs?.some((entry) => !entry.demo),
+      )
+      await page.keyboard.down('Space')
+      await wait(80)
+      await page.keyboard.up('Space')
+      await page.waitForFunction(
+        () =>
+          !window.__repairs.filter((entry) => !entry.demo).at(-1).game.menuOpen,
+      )
+      await page.waitForFunction(
+        () =>
+          window.__repairs.filter((entry) => !entry.demo).at(-1).game.crew
+            .length === 2,
+      )
+      await page.waitForFunction(
+        () => document.querySelectorAll('.cabinet-dpad').length === 3,
+      )
+      const positions = () =>
+        page.evaluate(() => {
+          const game = window.__repairs
+            .filter((entry) => !entry.demo)
+            .at(-1).game
+          return [game.x, ...game.crew.map((bot) => bot.x)]
+        })
+      const before = await positions()
+      const touch = (type, seat, pointerId, fx) =>
+        page.evaluate(
+          ({ type, seat, pointerId, fx }) => {
+            const pad = document.querySelectorAll('.cabinet-dpad')[seat]
+            const rect = pad.getBoundingClientRect()
+            pad.dispatchEvent(
+              new PointerEvent(type, {
+                pointerId,
+                pointerType: 'touch',
+                clientX: rect.left + rect.width * fx,
+                clientY: rect.top + rect.height / 2,
+                bubbles: true,
+                cancelable: true,
+              }),
+            )
+          },
+          { type, seat, pointerId, fx },
+        )
+      await touch('pointerdown', 1, 41, 0.92)
+      await touch('pointerdown', 2, 42, 0.08)
+      await wait(350)
+      await touch('pointerup', 1, 41, 0.92)
+      await touch('pointerup', 2, 42, 0.08)
+      const after = await positions()
+      assert.equal(after[0], before[0], 'seat one is stationary')
+      assert.ok(after[1] > before[1] + 5, 'Rivet moves right')
+      assert.ok(after[2] < before[2] - 5, 'Gizmo moves left')
+      // Multi-seat cabinets move the screen out of #cabinet into the seat deck.
+      if (shots)
+        await page
+          .locator('.cabinet-screen canvas')
+          .first()
+          .screenshot({ path: path.join(shots, 'three-seat-team.png') })
+      await page.evaluate(() => {
+        const game = window.__repairs.filter((entry) => !entry.demo).at(-1).game
+        game.menu = game.menuItems.indexOf('FIX-OFF')
+      })
+      await page.keyboard.press('Space')
+      await page.waitForFunction(
+        () =>
+          window.__repairs.filter((entry) => !entry.demo).at(-1).game
+            .runMode === 'fixoff',
+      )
+      if (shots)
+        await page
+          .locator('.cabinet-screen canvas')
+          .first()
+          .screenshot({ path: path.join(shots, 'fix-off.png') })
+      assert.deepEqual(errors, [])
+    } finally {
+      await context.close()
+    }
+  }
 } finally {
   await browser.close()
 }

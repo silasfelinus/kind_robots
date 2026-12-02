@@ -93,9 +93,23 @@ type Probe = {
   clear: number
   menu: number | null
   trialPicker: number | null
-  runMode: 'tour' | 'rush' | 'postcard'
+  runMode: 'tour' | 'rush' | 'postcard' | 'fixoff'
+  primaryKind: number
+  crew: {
+    x: number
+    y: number
+    mode: string
+    charge: number
+    tower: number
+    row: number
+    col: number
+  }[]
+  crewFixes: number[]
+  setPlayers(count: number): void
+  swing(): void
+  withCrew(seat: number, run: () => void): void
+  update(input: InputFrame, players?: InputFrame[]): void
   rushPressure: number
-  update(input: InputFrame): void
 }
 const game = create({
   rng: mulberry32(3),
@@ -380,3 +394,88 @@ const replay = () =>
   assert.equal(readRepairSave(faster.save)?.trialBest?.[firstTown], 800)
 }
 console.log('Repair Rampage Rush Hour and Postcard Run: ok')
+
+{
+  const team = create({
+    ...medalOptions,
+    players: 3,
+    selectScreen: true,
+  }) as unknown as Probe
+  team.update(replayInput('a'))
+  assert.equal(team.crew.length, 2)
+  const before = team.crew[0]!.x
+  const right = emptyInput()
+  right.held.right = true
+  team.update(emptyInput(), [emptyInput(), right, emptyInput()])
+  assert.ok(team.crew[0]!.x > before, 'seat two moves independently')
+  assert.equal(team.crew[1]!.x, 60, 'seat three stays put')
+  const tower = team.towers.find((t) => t.cols > 1)!
+  const index = team.towers.indexOf(tower)
+  tower.windows.fill(false)
+  team.withCrew(2, () => {
+    team.tower = index
+    team.mode = 'climb'
+    team.row = 0
+    team.col = 0
+    team.swing()
+  })
+  assert.equal(team.crewFixes[2], 2, 'Gizmo repairs two adjacent windows')
+  assert.ok(tower.windows[0] && tower.windows[1])
+  team.x = tower.x + tower.width / 2
+  team.mode = 'ground'
+  team.crew[0]!.x = team.x
+  team.crew[0]!.mode = 'ground'
+  tower.stability = 50
+  const lift = emptyInput()
+  lift.held.a = true
+  team.update(lift, [lift, lift, emptyInput()])
+  assert.ok(tower.stability > 600, 'two seats steady a wobbling tower')
+  const versus = create({
+    ...medalOptions,
+    players: 2,
+    selectScreen: true,
+    resume: replaySave,
+  }) as unknown as Probe
+  versus.update(replayInput('up'))
+  versus.update(replayInput('up'))
+  versus.update(replayInput('a'))
+  assert.equal(versus.runMode, 'fixoff')
+  assert.equal(versus.scoreBoard, null)
+  versus.crewFixes = [4, 5, 0]
+  for (const t of versus.towers) t.windows.fill(true)
+  versus.checkClear()
+  assert.equal(versus.over, true)
+  assert.deepEqual(
+    readRepairSave(versus.save),
+    replaySave,
+    'versus preserves tour',
+  )
+}
+console.log('Repair Rampage three seats, Gizmo, Team Lift and Fix-Off: ok')
+
+{
+  const solo = create({
+    ...medalOptions,
+    selectScreen: true,
+  }) as unknown as Probe
+  solo.update(replayInput('right'))
+  assert.equal(solo.primaryKind, 1, 'Rivet is selectable solo')
+  solo.update(replayInput('right'))
+  assert.equal(solo.primaryKind, 2, 'Gizmo is selectable solo')
+  solo.update(replayInput('a'))
+  assert.equal(solo.runMode, 'tour')
+  const team = create({ ...medalOptions, players: 3 }) as unknown as Probe
+  team.crew[0]!.charge = 0
+  team.charge = 0
+  const before = team.crew[1]!.x
+  const right = emptyInput()
+  right.held.right = true
+  team.update(emptyInput(), [emptyInput(), emptyInput(), right])
+  assert.ok(team.crew[1]!.x > before, 'remaining robot can keep playing')
+  assert.equal(team.over, false)
+  team.startCity(2)
+  assert.ok(
+    team.charge > 0 && team.crew[0]!.charge > 0,
+    'crew returns next town',
+  )
+}

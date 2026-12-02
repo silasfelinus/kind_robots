@@ -132,7 +132,11 @@ import {
   epilogueEthic,
   epilogueFor,
 } from '~/utils/monstressConvention/epilogues'
-import { portraitFor, uiIconArt } from '~/utils/monstrique/stageArt'
+import {
+  portraitFor,
+  scrapbookArt,
+  uiIconArt,
+} from '~/utils/monstrique/stageArt'
 import { MONSTRESS_CONVENTION } from '~/utils/playbookKit/games/monstressConvention'
 import type { KitArt, KitTone } from '~/utils/playbookKit/types'
 
@@ -205,12 +209,12 @@ const current = computed(
 )
 
 function artFor(page: LedgerPage): KitArt {
-  const portrait =
-    page.character && kit.isUnlocked('moments', page.id)
-      ? portraitFor(page.character)
-      : null
-  return portrait
-    ? { brief: page.title, src: portrait.src, alt: portrait.alt }
+  if (!kit.isUnlocked('moments', page.id)) return { brief: page.title }
+  const painted = page.character
+    ? portraitFor(page.character)
+    : scrapbookArt(page.id)
+  return painted
+    ? { brief: page.title, src: painted.src, alt: painted.alt }
     : { brief: page.title }
 }
 </script>
@@ -257,7 +261,7 @@ function artFor(page: LedgerPage): KitArt {
 }
 .ml-page {
   display: grid;
-  grid-template-columns: 4.5rem minmax(0, 1fr);
+  grid-template-columns: 5.5rem minmax(0, 1fr);
   gap: 0.6rem;
   border: 1px solid #e2a5ba55;
   border-radius: 1rem;
@@ -285,7 +289,8 @@ function artFor(page: LedgerPage): KitArt {
   font:
     800 1rem/1 Georgia,
     serif;
-  color: #fff6;
+  color: #fffc;
+  text-shadow: 0 1px 4px #000d;
 }
 .ml-copy {
   display: flex;

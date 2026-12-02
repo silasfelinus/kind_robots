@@ -38,6 +38,8 @@ import {
   crossfireStorytellers,
   crossfireStorytellerFinale,
   storytellerSceneNodes,
+  storytellerRelationshipTestimony,
+  type StorytellerRelationship,
 } from '../everyVillainTactics/crossfireStorytellers'
 import {
   ACCIDENT_SCIENCE_LINES,
@@ -484,6 +486,67 @@ for (const { signature } of pilotCandidates) {
         ? 'tech-birthright'
         : signature,
     )
+    const relationships: StorytellerRelationship[] = [
+      'unmet',
+      'platonic',
+      'interested',
+      'reciprocated',
+      'partnered',
+      'declined',
+      'separated',
+      'non-monogamous',
+    ]
+    const relationshipTexts = new Set<string>()
+    for (const relationship of relationships) {
+      const context = { partner: signature, relationship }
+      const testimony = storytellerRelationshipTestimony(
+        pilotLead,
+        signature,
+        context,
+      )
+      assert.ok(testimony.length > 20)
+      relationshipTexts.add(testimony)
+      const framed = crossfireStorytellers(
+        pilotLead,
+        signature,
+        perspective,
+        0,
+        'opening',
+        context,
+      )
+      assert.equal(
+        framed
+          .find((line) => line.signature === signature)
+          ?.text.endsWith(testimony),
+        true,
+      )
+      assert.deepEqual(
+        framed.find((line) => line.signature === cast.rivals[1]),
+        openingVoices.find((line) => line.signature === cast.rivals[1]),
+      )
+      assert.deepEqual(
+        crossfireStorytellers(pilotLead, signature, perspective, 0, 'opening', {
+          ...context,
+          partner: cast.rivals[1],
+        }),
+        openingVoices,
+      )
+      for (const ending of [0, 1, 2, 3]) {
+        const endingVoices = crossfireStorytellerFinale(
+          pilotLead,
+          signature,
+          perspective,
+          ending,
+          context,
+        )
+        assert.ok(
+          endingVoices
+            .find((line) => line.signature === signature)
+            ?.text.endsWith(testimony),
+        )
+      }
+    }
+    assert.equal(relationshipTexts.size, relationships.length)
     const finales = [0, 1, 2, 3].map((ending) =>
       crossfireStorytellerFinale(pilotLead, signature, perspective, ending),
     )
@@ -2699,6 +2762,105 @@ function playCombat(
     assert.notEqual(state.phase, 'active', tag + ': expired mission')
   return { save: roundSave(), actions, outcome: state.phase }
 }
+
+const pilotEarnedRuns: {
+  partner: string
+  perspective: CombatPerspective
+  chapters: number
+  actions: number
+  outcome: CombatOutcome
+  ending: string | null
+}[] = []
+for (const { signature: partner } of pilotCandidates) {
+  for (const perspective of ['hero', 'villain'] as const) {
+    const opening = createSave({
+      slot: 'auto',
+      perspective,
+      leadSignature: pilotLead,
+      foilSignature: pilotFoil,
+      stage: null,
+      state: trainingState(0x53a1b7, undefined, {
+        lead: pilotLead,
+        foil: pilotFoil,
+        crossfireCast: 2,
+        crossfirePartner: partner,
+      }),
+      story: createStory(),
+    })
+    let journal = newCrossfireJournal(opening)!
+    assert.ok(journal)
+    let actions = 0
+    let outcome: CombatOutcome = 'active'
+    for (let index = 0; index < CROSSFIRE_CHAPTERS.length; index++) {
+      const active = journal.active
+      let result = playCombat(active, perspective)
+      actions += result.actions
+      for (const policy of [
+        'objective',
+        'adaptive',
+        'breach',
+        'triage',
+        'mission',
+      ] as const) {
+        if (result.outcome === 'victory') break
+        const lost = snapshotCrossfire(journal, result.save)
+        assert.ok(lost)
+        assert.equal(advanceCrossfire(lost), null)
+        const retry = retryCrossfire(lost)
+        assert.ok(retry)
+        assert.equal(retry.active.state.crossfirePartner, partner)
+        assert.deepEqual(retry.active.state, active.state)
+        result = playCombat(retry.active, perspective, policy)
+        actions += result.actions
+      }
+      outcome = result.outcome
+      const checkpoint = snapshotCrossfire(journal, result.save)
+      assert.ok(checkpoint)
+      assert.ok(readCrossfireJournal(JSON.stringify(checkpoint)))
+      if (outcome !== 'victory') break
+      const beat = crossfireChapterBeat(
+        index,
+        result.save,
+        pilotLead,
+        pilotFoil,
+        perspective,
+      )
+      const narrators = crossfireStorytellers(
+        pilotLead,
+        partner,
+        perspective,
+        index,
+        beat.choice,
+      )
+      for (const narrator of narrators)
+        assert.ok(beat.text.includes(narrator.text))
+      const next = advanceCrossfire(checkpoint)
+      assert.ok(next)
+      journal = next
+      assert.equal(journal.active.state.crossfirePartner, partner)
+      if (journal.finished) {
+        assert.equal(journal.completed.length, 6)
+        const ending = crossfireFinale(journal, journal.active)
+        assert.ok(ending)
+        for (const narrator of narrators)
+          assert.ok(ending.text.includes(narrator.speaker))
+      }
+    }
+    assert.ok(actions > 0)
+    pilotEarnedRuns.push({
+      partner,
+      perspective,
+      chapters: journal.completed.length,
+      actions,
+      outcome,
+      ending: journal.finished
+        ? (crossfireFinale(journal, journal.active)?.path ?? null)
+        : null,
+    })
+  }
+}
+assert.equal(pilotEarnedRuns.length, 4)
+console.log(JSON.stringify({ pilotEarnedRuns }))
 
 const combatCoverage = CROSSFIRE_CHAPTERS.map((chapter) => ({
   chapter: chapter.id,

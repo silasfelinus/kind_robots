@@ -1,0 +1,1107 @@
+{
+  "UI-PORTRAITS-R1": [
+    {
+      "key": "mc-ui-iris-portrait-neutral",
+      "artImageId": 283647,
+      "asset": "/monstress-convention/portraits/iris-neutral.webp"
+    },
+    {
+      "key": "mc-ui-iris-portrait-sass",
+      "artImageId": 283648,
+      "asset": "/monstress-convention/portraits/iris-sass.webp"
+    },
+    {
+      "key": "mc-ui-iris-portrait-laughing",
+      "artImageId": 283649,
+      "asset": "/monstress-convention/portraits/iris-laughing.webp"
+    },
+    {
+      "key": "mc-ui-iris-portrait-double-take",
+      "artImageId": 283650,
+      "asset": "/monstress-convention/portraits/iris-double-take.webp"
+    },
+    {
+      "key": "mc-ui-iris-portrait-annoyed",
+      "artImageId": 283651,
+      "asset": "/monstress-convention/portraits/iris-annoyed.webp"
+    },
+    {
+      "key": "mc-ui-iris-portrait-rueful",
+      "artImageId": 283652,
+      "asset": "/monstress-convention/portraits/iris-rueful.webp"
+    },
+    {
+      "key": "mc-ui-iris-portrait-curious",
+      "artImageId": 283653,
+      "asset": "/monstress-convention/portraits/iris-curious.webp"
+    },
+    {
+      "key": "mc-ui-iris-portrait-brave",
+      "artImageId": 283654,
+      "asset": "/monstress-convention/portraits/iris-brave.webp"
+    },
+    {
+      "key": "mc-ui-iris-portrait-flirt",
+      "artImageId": 283655,
+      "asset": "/monstress-convention/portraits/iris-flirt.webp"
+    },
+    {
+      "key": "mc-ui-iris-portrait-disgust",
+      "artImageId": 283656,
+      "asset": "/monstress-convention/portraits/iris-disgust.webp"
+    },
+    {
+      "key": "mc-ui-norb-portrait-neutral",
+      "artImageId": 283657,
+      "asset": "/monstress-convention/portraits/norb-neutral.webp"
+    },
+    {
+      "key": "mc-ui-norb-portrait-unblinking",
+      "artImageId": 283658,
+      "asset": "/monstress-convention/portraits/norb-unblinking.webp"
+    },
+    {
+      "key": "mc-ui-norb-portrait-recoil",
+      "artImageId": 283659,
+      "asset": "/monstress-convention/portraits/norb-recoil.webp"
+    },
+    {
+      "key": "mc-ui-norb-portrait-deduce",
+      "artImageId": 283660,
+      "asset": "/monstress-convention/portraits/norb-deduce.webp"
+    },
+    {
+      "key": "mc-ui-norb-portrait-double-take",
+      "artImageId": 283661,
+      "asset": "/monstress-convention/portraits/norb-double-take.webp"
+    },
+    {
+      "key": "mc-ui-norb-portrait-annoyed",
+      "artImageId": 283662,
+      "asset": "/monstress-convention/portraits/norb-annoyed.webp"
+    },
+    {
+      "key": "mc-ui-norb-portrait-deadpan",
+      "artImageId": 283663,
+      "asset": "/monstress-convention/portraits/norb-deadpan.webp"
+    },
+    {
+      "key": "mc-ui-draculina-portrait-laughing",
+      "artImageId": 283664,
+      "asset": "/monstress-convention/portraits/draculina-laughing.webp"
+    },
+    {
+      "key": "mc-ui-iris-avatar",
+      "artImageId": 283665,
+      "asset": "/monstress-convention/ui/avatar-iris.webp"
+    },
+    {
+      "key": "mc-ui-norb-avatar",
+      "artImageId": 283666,
+      "asset": "/monstress-convention/ui/avatar-norb.webp"
+    }
+  ],
+  "UI-ICONS-R1": [
+    {
+      "key": "mc-ui-verb-walk",
+      "artImageId": 283667,
+      "asset": "/monstress-convention/ui/verbs/walk.webp"
+    },
+    {
+      "key": "mc-ui-verb-look",
+      "artImageId": 283668,
+      "asset": "/monstress-convention/ui/verbs/look.webp"
+    },
+    {
+      "key": "mc-ui-verb-talk",
+      "artImageId": 283669,
+      "asset": "/monstress-convention/ui/verbs/talk.webp"
+    },
+    {
+      "key": "mc-ui-verb-take",
+      "artImageId": 283670,
+      "asset": "/monstress-convention/ui/verbs/take.webp"
+    },
+    {
+      "key": "mc-ui-verb-use",
+      "artImageId": 283671,
+      "asset": "/monstress-convention/ui/verbs/use.webp"
+    },
+    {
+      "key": "mc-ui-verb-photograph",
+      "artImageId": 283672,
+      "asset": "/monstress-convention/ui/verbs/photograph.webp"
+    },
+    {
+      "key": "mc-ui-verb-ask",
+      "artImageId": 283673,
+      "asset": "/monstress-convention/ui/verbs/ask.webp"
+    },
+    {
+      "key": "mc-ui-verb-flirt",
+      "artImageId": 283674,
+      "asset": "/monstress-convention/ui/verbs/flirt.webp"
+    },
+    {
+      "key": "mc-ui-item-camera",
+      "artImageId": 283675,
+      "asset": "/monstress-convention/ui/items/camera.webp"
+    },
+    {
+      "key": "mc-ui-item-motel-key",
+      "artImageId": 283676,
+      "asset": "/monstress-convention/ui/items/motel-key.webp"
+    },
+    {
+      "key": "mc-ui-item-odette-purse",
+      "artImageId": 283677,
+      "asset": "/monstress-convention/ui/items/odette-purse.webp"
+    },
+    {
+      "key": "mc-ui-item-plastic-fangs",
+      "artImageId": 283678,
+      "asset": "/monstress-convention/ui/items/plastic-fangs.webp"
+    },
+    {
+      "key": "mc-ui-item-garlic-protection",
+      "artImageId": 283679,
+      "asset": "/monstress-convention/ui/items/garlic-protection.webp"
+    },
+    {
+      "key": "mc-ui-item-reel-can",
+      "artImageId": 283680,
+      "asset": "/monstress-convention/ui/items/reel-can.webp"
+    },
+    {
+      "key": "mc-ui-item-invoice-sheet",
+      "artImageId": 283681,
+      "asset": "/monstress-convention/ui/items/invoice-sheet.webp"
+    },
+    {
+      "key": "mc-ui-item-fish-stick-box",
+      "artImageId": 283682,
+      "asset": "/monstress-convention/ui/items/fish-stick-box.webp"
+    },
+    {
+      "key": "mc-ui-item-pawn-ticket",
+      "artImageId": 283683,
+      "asset": "/monstress-convention/ui/items/pawn-ticket.webp"
+    },
+    {
+      "key": "mc-ui-item-hand-steamer",
+      "artImageId": 283684,
+      "asset": "/monstress-convention/ui/items/hand-steamer.webp"
+    },
+    {
+      "key": "mc-ui-item-motel-ice",
+      "artImageId": 283685,
+      "asset": "/monstress-convention/ui/items/motel-ice.webp"
+    },
+    {
+      "key": "mc-ui-item-printers-proof",
+      "artImageId": 283686,
+      "asset": "/monstress-convention/ui/items/printers-proof.webp"
+    },
+    {
+      "key": "mc-ui-item-comeback-invite",
+      "artImageId": 283687,
+      "asset": "/monstress-convention/ui/items/comeback-invite.webp"
+    },
+    {
+      "key": "mc-ui-item-pack-master",
+      "artImageId": 283688,
+      "asset": "/monstress-convention/ui/items/pack-master.webp"
+    },
+    {
+      "key": "mc-ui-item-manor-tape",
+      "artImageId": 283689,
+      "asset": "/monstress-convention/ui/items/manor-tape.webp"
+    },
+    {
+      "key": "mc-ui-item-costume-wig",
+      "artImageId": 283690,
+      "asset": "/monstress-convention/ui/items/costume-wig.webp"
+    },
+    {
+      "key": "mc-ui-item-drumsticks",
+      "artImageId": 283691,
+      "asset": "/monstress-convention/ui/items/drumsticks.webp"
+    },
+    {
+      "key": "mc-ui-button-swap",
+      "artImageId": 283692,
+      "asset": "/monstress-convention/ui/buttons/swap.webp"
+    },
+    {
+      "key": "mc-ui-button-notebook",
+      "artImageId": 283693,
+      "asset": "/monstress-convention/ui/buttons/notebook.webp"
+    },
+    {
+      "key": "mc-ui-button-map",
+      "artImageId": 283694,
+      "asset": "/monstress-convention/ui/buttons/map.webp"
+    },
+    {
+      "key": "mc-ui-button-exits",
+      "artImageId": 283695,
+      "asset": "/monstress-convention/ui/buttons/exits.webp"
+    },
+    {
+      "key": "mc-ui-button-title",
+      "artImageId": 283696,
+      "asset": "/monstress-convention/ui/buttons/title.webp"
+    },
+    {
+      "key": "mc-ui-button-close",
+      "artImageId": 283697,
+      "asset": "/monstress-convention/ui/buttons/close.webp"
+    },
+    {
+      "key": "mc-ui-button-chat",
+      "artImageId": 283698,
+      "asset": "/monstress-convention/ui/buttons/chat.webp"
+    },
+    {
+      "key": "mc-ui-button-hunch",
+      "artImageId": 283699,
+      "asset": "/monstress-convention/ui/buttons/hunch.webp"
+    },
+    {
+      "key": "mc-ui-button-hotspot",
+      "artImageId": 283700,
+      "asset": "/monstress-convention/ui/buttons/hotspot.webp"
+    },
+    {
+      "key": "mc-ui-button-use-held",
+      "artImageId": 283701,
+      "asset": "/monstress-convention/ui/buttons/use-held.webp"
+    },
+    {
+      "key": "mc-ui-button-hang-out",
+      "artImageId": 283702,
+      "asset": "/monstress-convention/ui/buttons/hang-out.webp"
+    },
+    {
+      "key": "mc-ui-button-romance-yes",
+      "artImageId": 283703,
+      "asset": "/monstress-convention/ui/buttons/romance-yes.webp"
+    },
+    {
+      "key": "mc-ui-button-romance-no",
+      "artImageId": 283704,
+      "asset": "/monstress-convention/ui/buttons/romance-no.webp"
+    },
+    {
+      "key": "mc-ui-button-topic",
+      "artImageId": 283705,
+      "asset": "/monstress-convention/ui/buttons/topic.webp"
+    },
+    {
+      "key": "mc-ui-button-deduction-norb",
+      "artImageId": 283706,
+      "asset": "/monstress-convention/ui/buttons/deduction-norb.webp"
+    },
+    {
+      "key": "mc-ui-button-deduction-reactive",
+      "artImageId": 283707,
+      "asset": "/monstress-convention/ui/buttons/deduction-reactive.webp"
+    },
+    {
+      "key": "mc-ui-button-deduction-link",
+      "artImageId": 283708,
+      "asset": "/monstress-convention/ui/buttons/deduction-link.webp"
+    },
+    {
+      "key": "mc-ui-button-filed",
+      "artImageId": 283709,
+      "asset": "/monstress-convention/ui/buttons/filed.webp"
+    },
+    {
+      "key": "mc-ui-button-unfiled",
+      "artImageId": 283710,
+      "asset": "/monstress-convention/ui/buttons/unfiled.webp"
+    },
+    {
+      "key": "mc-ui-button-locked",
+      "artImageId": 283711,
+      "asset": "/monstress-convention/ui/buttons/locked.webp"
+    },
+    {
+      "key": "mc-ui-button-score",
+      "artImageId": 283712,
+      "asset": "/monstress-convention/ui/buttons/score.webp"
+    },
+    {
+      "key": "mc-ui-button-evidence",
+      "artImageId": 283713,
+      "asset": "/monstress-convention/ui/buttons/evidence.webp"
+    },
+    {
+      "key": "mc-ui-button-graces",
+      "artImageId": 283714,
+      "asset": "/monstress-convention/ui/buttons/graces.webp"
+    },
+    {
+      "key": "mc-ui-button-rebuffs",
+      "artImageId": 283715,
+      "asset": "/monstress-convention/ui/buttons/rebuffs.webp"
+    },
+    {
+      "key": "mc-ui-menu-new-game",
+      "artImageId": 283716,
+      "asset": "/monstress-convention/ui/menu/new-game.webp"
+    },
+    {
+      "key": "mc-ui-menu-continue",
+      "artImageId": 283717,
+      "asset": "/monstress-convention/ui/menu/continue.webp"
+    },
+    {
+      "key": "mc-ui-menu-trailer",
+      "artImageId": 283718,
+      "asset": "/monstress-convention/ui/menu/trailer.webp"
+    },
+    {
+      "key": "mc-ui-menu-settings",
+      "artImageId": 283719,
+      "asset": "/monstress-convention/ui/menu/settings.webp"
+    },
+    {
+      "key": "mc-ui-menu-scrapbook",
+      "artImageId": 283720,
+      "asset": "/monstress-convention/ui/menu/scrapbook.webp"
+    },
+    {
+      "key": "mc-ui-menu-achievements",
+      "artImageId": 283721,
+      "asset": "/monstress-convention/ui/menu/achievements.webp"
+    },
+    {
+      "key": "mc-ui-menu-chapter-two",
+      "artImageId": 283722,
+      "asset": "/monstress-convention/ui/menu/chapter-two.webp"
+    },
+    {
+      "key": "mc-ui-menu-chapter-three",
+      "artImageId": 283723,
+      "asset": "/monstress-convention/ui/menu/chapter-three.webp"
+    },
+    {
+      "key": "mc-ui-menu-chapter-four",
+      "artImageId": 283724,
+      "asset": "/monstress-convention/ui/menu/chapter-four.webp"
+    },
+    {
+      "key": "mc-ui-menu-chapter-five",
+      "artImageId": 283725,
+      "asset": "/monstress-convention/ui/menu/chapter-five.webp"
+    },
+    {
+      "key": "mc-ui-menu-chapter-six",
+      "artImageId": 283726,
+      "asset": "/monstress-convention/ui/menu/chapter-six.webp"
+    }
+  ],
+  "UI-ICONS-R2": [
+    {
+      "key": "mc-ui-button-bag",
+      "artImageId": 283878,
+      "asset": "/monstress-convention/ui/buttons/bag.webp"
+    }
+  ],
+  "UI-EVIDENCE-ICONS-R1": [
+    {
+      "key": "mc-ui-evidence-motel-photo",
+      "artImageId": 283727,
+      "asset": "/monstress-convention/ui/evidence/motel-photo.webp"
+    },
+    {
+      "key": "mc-ui-evidence-guest-ledger",
+      "artImageId": 283728,
+      "asset": "/monstress-convention/ui/evidence/guest-ledger.webp"
+    },
+    {
+      "key": "mc-ui-evidence-double-murder",
+      "artImageId": 283729,
+      "asset": "/monstress-convention/ui/evidence/double-murder.webp"
+    },
+    {
+      "key": "mc-ui-evidence-knife-photo",
+      "artImageId": 283730,
+      "asset": "/monstress-convention/ui/evidence/knife-photo.webp"
+    },
+    {
+      "key": "mc-ui-evidence-odette-photo",
+      "artImageId": 283731,
+      "asset": "/monstress-convention/ui/evidence/odette-photo.webp"
+    },
+    {
+      "key": "mc-ui-evidence-violet-photo",
+      "artImageId": 283732,
+      "asset": "/monstress-convention/ui/evidence/violet-photo.webp"
+    },
+    {
+      "key": "mc-ui-evidence-ice-timing",
+      "artImageId": 283733,
+      "asset": "/monstress-convention/ui/evidence/ice-timing.webp"
+    },
+    {
+      "key": "mc-ui-evidence-neighbor-testimony",
+      "artImageId": 283734,
+      "asset": "/monstress-convention/ui/evidence/neighbor-testimony.webp"
+    },
+    {
+      "key": "mc-ui-evidence-ghost-odette",
+      "artImageId": 283735,
+      "asset": "/monstress-convention/ui/evidence/ghost-odette.webp"
+    },
+    {
+      "key": "mc-ui-evidence-ghost-violet",
+      "artImageId": 283736,
+      "asset": "/monstress-convention/ui/evidence/ghost-violet.webp"
+    },
+    {
+      "key": "mc-ui-evidence-odette-floating",
+      "artImageId": 283737,
+      "asset": "/monstress-convention/ui/evidence/odette-floating.webp"
+    },
+    {
+      "key": "mc-ui-evidence-fan-photo",
+      "artImageId": 283738,
+      "asset": "/monstress-convention/ui/evidence/fan-photo.webp"
+    },
+    {
+      "key": "mc-ui-evidence-fan-exonerated",
+      "artImageId": 283739,
+      "asset": "/monstress-convention/ui/evidence/fan-exonerated.webp"
+    },
+    {
+      "key": "mc-ui-evidence-knife-prop-mark",
+      "artImageId": 283740,
+      "asset": "/monstress-convention/ui/evidence/knife-prop-mark.webp"
+    },
+    {
+      "key": "mc-ui-evidence-idol-poster",
+      "artImageId": 283741,
+      "asset": "/monstress-convention/ui/evidence/idol-poster.webp"
+    },
+    {
+      "key": "mc-ui-evidence-harker-file",
+      "artImageId": 283742,
+      "asset": "/monstress-convention/ui/evidence/harker-file.webp"
+    },
+    {
+      "key": "mc-ui-evidence-shrine-photo",
+      "artImageId": 283743,
+      "asset": "/monstress-convention/ui/evidence/shrine-photo.webp"
+    },
+    {
+      "key": "mc-ui-evidence-ice-ring",
+      "artImageId": 283744,
+      "asset": "/monstress-convention/ui/evidence/ice-ring.webp"
+    },
+    {
+      "key": "mc-ui-evidence-makeup-smear",
+      "artImageId": 283745,
+      "asset": "/monstress-convention/ui/evidence/makeup-smear.webp"
+    },
+    {
+      "key": "mc-ui-evidence-violet-scent",
+      "artImageId": 283746,
+      "asset": "/monstress-convention/ui/evidence/violet-scent.webp"
+    },
+    {
+      "key": "mc-ui-evidence-fangs-detail",
+      "artImageId": 283747,
+      "asset": "/monstress-convention/ui/evidence/fangs-detail.webp"
+    },
+    {
+      "key": "mc-ui-evidence-compact-shade",
+      "artImageId": 283748,
+      "asset": "/monstress-convention/ui/evidence/compact-shade.webp"
+    },
+    {
+      "key": "mc-ui-evidence-reel-1964",
+      "artImageId": 283749,
+      "asset": "/monstress-convention/ui/evidence/reel-1964.webp"
+    },
+    {
+      "key": "mc-ui-evidence-prop-invoice",
+      "artImageId": 283750,
+      "asset": "/monstress-convention/ui/evidence/prop-invoice.webp"
+    },
+    {
+      "key": "mc-ui-evidence-sleeve-face",
+      "artImageId": 283751,
+      "asset": "/monstress-convention/ui/evidence/sleeve-face.webp"
+    },
+    {
+      "key": "mc-ui-evidence-call-sheet",
+      "artImageId": 283752,
+      "asset": "/monstress-convention/ui/evidence/call-sheet.webp"
+    },
+    {
+      "key": "mc-ui-evidence-remaster-credit",
+      "artImageId": 283753,
+      "asset": "/monstress-convention/ui/evidence/remaster-credit.webp"
+    },
+    {
+      "key": "mc-ui-evidence-merch-license",
+      "artImageId": 283754,
+      "asset": "/monstress-convention/ui/evidence/merch-license.webp"
+    },
+    {
+      "key": "mc-ui-evidence-five-blueprint",
+      "artImageId": 283755,
+      "asset": "/monstress-convention/ui/evidence/five-blueprint.webp"
+    },
+    {
+      "key": "mc-ui-evidence-empty-case",
+      "artImageId": 283769,
+      "asset": "/monstress-convention/ui/evidence/empty-case.webp"
+    },
+    {
+      "key": "mc-ui-evidence-harker-file-2",
+      "artImageId": 283770,
+      "asset": "/monstress-convention/ui/evidence/harker-file-2.webp"
+    },
+    {
+      "key": "mc-ui-evidence-pommel-five",
+      "artImageId": 283771,
+      "asset": "/monstress-convention/ui/evidence/pommel-five.webp"
+    },
+    {
+      "key": "mc-ui-evidence-reversed-credit",
+      "artImageId": 283772,
+      "asset": "/monstress-convention/ui/evidence/reversed-credit.webp"
+    },
+    {
+      "key": "mc-ui-evidence-lagoon-lass",
+      "artImageId": 283773,
+      "asset": "/monstress-convention/ui/evidence/lagoon-lass.webp"
+    },
+    {
+      "key": "mc-ui-evidence-lookalike-contract",
+      "artImageId": 283774,
+      "asset": "/monstress-convention/ui/evidence/lookalike-contract.webp"
+    },
+    {
+      "key": "mc-ui-evidence-pawned-hexblade",
+      "artImageId": 283775,
+      "asset": "/monstress-convention/ui/evidence/pawned-hexblade.webp"
+    },
+    {
+      "key": "mc-ui-evidence-pawn-ledger",
+      "artImageId": 283776,
+      "asset": "/monstress-convention/ui/evidence/pawn-ledger.webp"
+    },
+    {
+      "key": "mc-ui-evidence-latex-gills",
+      "artImageId": 283777,
+      "asset": "/monstress-convention/ui/evidence/latex-gills.webp"
+    },
+    {
+      "key": "mc-ui-evidence-tabloid-2017",
+      "artImageId": 283778,
+      "asset": "/monstress-convention/ui/evidence/tabloid-2017.webp"
+    },
+    {
+      "key": "mc-ui-evidence-harker-file-3",
+      "artImageId": 283779,
+      "asset": "/monstress-convention/ui/evidence/harker-file-3.webp"
+    },
+    {
+      "key": "mc-ui-evidence-billing-1986",
+      "artImageId": 283780,
+      "asset": "/monstress-convention/ui/evidence/billing-1986.webp"
+    },
+    {
+      "key": "mc-ui-evidence-no-shade",
+      "artImageId": 283781,
+      "asset": "/monstress-convention/ui/evidence/no-shade.webp"
+    },
+    {
+      "key": "mc-ui-evidence-alibi-tape",
+      "artImageId": 283782,
+      "asset": "/monstress-convention/ui/evidence/alibi-tape.webp"
+    },
+    {
+      "key": "mc-ui-evidence-tub-statement",
+      "artImageId": 283783,
+      "asset": "/monstress-convention/ui/evidence/tub-statement.webp"
+    },
+    {
+      "key": "mc-ui-evidence-shade-accounts",
+      "artImageId": 283784,
+      "asset": "/monstress-convention/ui/evidence/shade-accounts.webp"
+    },
+    {
+      "key": "mc-ui-evidence-alibi-still",
+      "artImageId": 283785,
+      "asset": "/monstress-convention/ui/evidence/alibi-still.webp"
+    },
+    {
+      "key": "mc-ui-evidence-tour-insert",
+      "artImageId": 283786,
+      "asset": "/monstress-convention/ui/evidence/tour-insert.webp"
+    },
+    {
+      "key": "mc-ui-evidence-telegram-1986",
+      "artImageId": 283787,
+      "asset": "/monstress-convention/ui/evidence/telegram-1986.webp"
+    },
+    {
+      "key": "mc-ui-evidence-empty-dresses",
+      "artImageId": 283788,
+      "asset": "/monstress-convention/ui/evidence/empty-dresses.webp"
+    },
+    {
+      "key": "mc-ui-evidence-harker-file-4",
+      "artImageId": 283789,
+      "asset": "/monstress-convention/ui/evidence/harker-file-4.webp"
+    },
+    {
+      "key": "mc-ui-evidence-pack-alibi",
+      "artImageId": 283790,
+      "asset": "/monstress-convention/ui/evidence/pack-alibi.webp"
+    },
+    {
+      "key": "mc-ui-evidence-roadshow-program",
+      "artImageId": 283791,
+      "asset": "/monstress-convention/ui/evidence/roadshow-program.webp"
+    },
+    {
+      "key": "mc-ui-evidence-hexblade-tally",
+      "artImageId": 283792,
+      "asset": "/monstress-convention/ui/evidence/hexblade-tally.webp"
+    },
+    {
+      "key": "mc-ui-evidence-hatch-bucket",
+      "artImageId": 283793,
+      "asset": "/monstress-convention/ui/evidence/hatch-bucket.webp"
+    },
+    {
+      "key": "mc-ui-evidence-deluxe-insert",
+      "artImageId": 283794,
+      "asset": "/monstress-convention/ui/evidence/deluxe-insert.webp"
+    },
+    {
+      "key": "mc-ui-evidence-painted-1963",
+      "artImageId": 283795,
+      "asset": "/monstress-convention/ui/evidence/painted-1963.webp"
+    },
+    {
+      "key": "mc-ui-evidence-cut-photocards",
+      "artImageId": 283796,
+      "asset": "/monstress-convention/ui/evidence/cut-photocards.webp"
+    },
+    {
+      "key": "mc-ui-evidence-shrine-replicas",
+      "artImageId": 283797,
+      "asset": "/monstress-convention/ui/evidence/shrine-replicas.webp"
+    },
+    {
+      "key": "mc-ui-evidence-harker-file-5",
+      "artImageId": 283798,
+      "asset": "/monstress-convention/ui/evidence/harker-file-5.webp"
+    },
+    {
+      "key": "mc-ui-evidence-mist-photo",
+      "artImageId": 283799,
+      "asset": "/monstress-convention/ui/evidence/mist-photo.webp"
+    },
+    {
+      "key": "mc-ui-evidence-tape-dubbed",
+      "artImageId": 283800,
+      "asset": "/monstress-convention/ui/evidence/tape-dubbed.webp"
+    },
+    {
+      "key": "mc-ui-evidence-marta-testimony",
+      "artImageId": 283801,
+      "asset": "/monstress-convention/ui/evidence/marta-testimony.webp"
+    },
+    {
+      "key": "mc-ui-evidence-costume-order",
+      "artImageId": 283802,
+      "asset": "/monstress-convention/ui/evidence/costume-order.webp"
+    },
+    {
+      "key": "mc-ui-evidence-nice-wig",
+      "artImageId": 283803,
+      "asset": "/monstress-convention/ui/evidence/nice-wig.webp"
+    },
+    {
+      "key": "mc-ui-evidence-glove-slit",
+      "artImageId": 283804,
+      "asset": "/monstress-convention/ui/evidence/glove-slit.webp"
+    },
+    {
+      "key": "mc-ui-evidence-stairs-log",
+      "artImageId": 283805,
+      "asset": "/monstress-convention/ui/evidence/stairs-log.webp"
+    },
+    {
+      "key": "mc-ui-evidence-grave-soil",
+      "artImageId": 283806,
+      "asset": "/monstress-convention/ui/evidence/grave-soil.webp"
+    },
+    {
+      "key": "mc-ui-evidence-standing-invite",
+      "artImageId": 283807,
+      "asset": "/monstress-convention/ui/evidence/standing-invite.webp"
+    },
+    {
+      "key": "mc-ui-evidence-auction-lot",
+      "artImageId": 283808,
+      "asset": "/monstress-convention/ui/evidence/auction-lot.webp"
+    },
+    {
+      "key": "mc-ui-evidence-fog-test",
+      "artImageId": 283809,
+      "asset": "/monstress-convention/ui/evidence/fog-test.webp"
+    },
+    {
+      "key": "mc-ui-evidence-harker-file-6",
+      "artImageId": 283810,
+      "asset": "/monstress-convention/ui/evidence/harker-file-6.webp"
+    }
+  ],
+  "UI-PLACES-AND-SCRAPBOOK-R1": [
+    {
+      "key": "mc-ui-place-motel-exterior",
+      "artImageId": 283811,
+      "asset": "/monstress-convention/ui/places/motel-exterior.webp"
+    },
+    {
+      "key": "mc-ui-place-front-office",
+      "artImageId": 283812,
+      "asset": "/monstress-convention/ui/places/front-office.webp"
+    },
+    {
+      "key": "mc-ui-place-ice-alcove",
+      "artImageId": 283813,
+      "asset": "/monstress-convention/ui/places/ice-alcove.webp"
+    },
+    {
+      "key": "mc-ui-place-balcony",
+      "artImageId": 283814,
+      "asset": "/monstress-convention/ui/places/balcony.webp"
+    },
+    {
+      "key": "mc-ui-place-investigators-room",
+      "artImageId": 283815,
+      "asset": "/monstress-convention/ui/places/investigators-room.webp"
+    },
+    {
+      "key": "mc-ui-place-neighbor-room",
+      "artImageId": 283816,
+      "asset": "/monstress-convention/ui/places/neighbor-room.webp"
+    },
+    {
+      "key": "mc-ui-place-odette-room",
+      "artImageId": 283817,
+      "asset": "/monstress-convention/ui/places/odette-room.webp"
+    },
+    {
+      "key": "mc-ui-place-city-map",
+      "artImageId": 283818,
+      "asset": "/monstress-convention/ui/places/city-map.webp"
+    },
+    {
+      "key": "mc-ui-place-convention-center",
+      "artImageId": 283819,
+      "asset": "/monstress-convention/ui/places/convention-center.webp"
+    },
+    {
+      "key": "mc-ui-place-drive-in",
+      "artImageId": 283820,
+      "asset": "/monstress-convention/ui/places/drive-in.webp"
+    },
+    {
+      "key": "mc-ui-place-projection-booth",
+      "artImageId": 283821,
+      "asset": "/monstress-convention/ui/places/projection-booth.webp"
+    },
+    {
+      "key": "mc-ui-place-snack-bar",
+      "artImageId": 283822,
+      "asset": "/monstress-convention/ui/places/snack-bar.webp"
+    },
+    {
+      "key": "mc-ui-place-starlite-office",
+      "artImageId": 283823,
+      "asset": "/monstress-convention/ui/places/starlite-office.webp"
+    },
+    {
+      "key": "mc-ui-place-science-cinema",
+      "artImageId": 283824,
+      "asset": "/monstress-convention/ui/places/science-cinema.webp"
+    },
+    {
+      "key": "mc-ui-place-francesca-lab",
+      "artImageId": 283825,
+      "asset": "/monstress-convention/ui/places/francesca-lab.webp"
+    },
+    {
+      "key": "mc-ui-place-brine-bottoms",
+      "artImageId": 283826,
+      "asset": "/monstress-convention/ui/places/brine-bottoms.webp"
+    },
+    {
+      "key": "mc-ui-place-laguna-trailer",
+      "artImageId": 283827,
+      "asset": "/monstress-convention/ui/places/laguna-trailer.webp"
+    },
+    {
+      "key": "mc-ui-place-bait-shop",
+      "artImageId": 283828,
+      "asset": "/monstress-convention/ui/places/bait-shop.webp"
+    },
+    {
+      "key": "mc-ui-place-airboat-dock",
+      "artImageId": 283829,
+      "asset": "/monstress-convention/ui/places/airboat-dock.webp"
+    },
+    {
+      "key": "mc-ui-place-gator-bait-bar",
+      "artImageId": 283830,
+      "asset": "/monstress-convention/ui/places/gator-bait-bar.webp"
+    },
+    {
+      "key": "mc-ui-place-velvet-crypt",
+      "artImageId": 283831,
+      "asset": "/monstress-convention/ui/places/velvet-crypt.webp"
+    },
+    {
+      "key": "mc-ui-place-crypt-dressing-room",
+      "artImageId": 283832,
+      "asset": "/monstress-convention/ui/places/crypt-dressing-room.webp"
+    },
+    {
+      "key": "mc-ui-place-couture-house",
+      "artImageId": 283833,
+      "asset": "/monstress-convention/ui/places/couture-house.webp"
+    },
+    {
+      "key": "mc-ui-place-couture-atelier",
+      "artImageId": 283834,
+      "asset": "/monstress-convention/ui/places/couture-atelier.webp"
+    },
+    {
+      "key": "mc-ui-place-mansion-parlour",
+      "artImageId": 283835,
+      "asset": "/monstress-convention/ui/places/mansion-parlour.webp"
+    },
+    {
+      "key": "mc-ui-place-mansion-screening",
+      "artImageId": 283836,
+      "asset": "/monstress-convention/ui/places/mansion-screening.webp"
+    },
+    {
+      "key": "mc-ui-place-mansion-vanity",
+      "artImageId": 283837,
+      "asset": "/monstress-convention/ui/places/mansion-vanity.webp"
+    },
+    {
+      "key": "mc-ui-place-hot-tub",
+      "artImageId": 283838,
+      "asset": "/monstress-convention/ui/places/hot-tub.webp"
+    },
+    {
+      "key": "mc-ui-place-exhibit-hall",
+      "artImageId": 283839,
+      "asset": "/monstress-convention/ui/places/exhibit-hall.webp"
+    },
+    {
+      "key": "mc-ui-place-next-stage",
+      "artImageId": 283840,
+      "asset": "/monstress-convention/ui/places/next-stage.webp"
+    },
+    {
+      "key": "mc-ui-place-pack-dive-bar",
+      "artImageId": 283841,
+      "asset": "/monstress-convention/ui/places/pack-dive-bar.webp"
+    },
+    {
+      "key": "mc-ui-place-sewer-tunnel",
+      "artImageId": 283842,
+      "asset": "/monstress-convention/ui/places/sewer-tunnel.webp"
+    },
+    {
+      "key": "mc-ui-place-sewer-dressing-room",
+      "artImageId": 283843,
+      "asset": "/monstress-convention/ui/places/sewer-dressing-room.webp"
+    },
+    {
+      "key": "mc-ui-place-hex-giggles",
+      "artImageId": 283844,
+      "asset": "/monstress-convention/ui/places/hex-giggles.webp"
+    },
+    {
+      "key": "mc-ui-place-hex-giggles-back",
+      "artImageId": 283845,
+      "asset": "/monstress-convention/ui/places/hex-giggles-back.webp"
+    },
+    {
+      "key": "mc-ui-place-mansion-crypt",
+      "artImageId": 283846,
+      "asset": "/monstress-convention/ui/places/mansion-crypt.webp"
+    },
+    {
+      "key": "mc-ui-scrapbook-era-roadshow-1963",
+      "artImageId": 283847,
+      "asset": "/monstress-convention/ui/scrapbook/era-roadshow-1963.webp"
+    },
+    {
+      "key": "mc-ui-scrapbook-era-beach-hex",
+      "artImageId": 283848,
+      "asset": "/monstress-convention/ui/scrapbook/era-beach-hex.webp"
+    },
+    {
+      "key": "mc-ui-scrapbook-era-velvet-crypt",
+      "artImageId": 283849,
+      "asset": "/monstress-convention/ui/scrapbook/era-velvet-crypt.webp"
+    },
+    {
+      "key": "mc-ui-scrapbook-era-night-creatures",
+      "artImageId": 283850,
+      "asset": "/monstress-convention/ui/scrapbook/era-night-creatures.webp"
+    },
+    {
+      "key": "mc-ui-scrapbook-era-silver-bite",
+      "artImageId": 283851,
+      "asset": "/monstress-convention/ui/scrapbook/era-silver-bite.webp"
+    },
+    {
+      "key": "mc-ui-scrapbook-era-back-from-the-grave",
+      "artImageId": 283852,
+      "asset": "/monstress-convention/ui/scrapbook/era-back-from-the-grave.webp"
+    },
+    {
+      "key": "mc-ui-scrapbook-era-blood-moon",
+      "artImageId": 283853,
+      "asset": "/monstress-convention/ui/scrapbook/era-blood-moon.webp"
+    },
+    {
+      "key": "mc-ui-scrapbook-era-six-decades",
+      "artImageId": 283854,
+      "asset": "/monstress-convention/ui/scrapbook/era-six-decades.webp"
+    },
+    {
+      "key": "mc-ui-scrapbook-secret-file-1",
+      "artImageId": 283855,
+      "asset": "/monstress-convention/ui/scrapbook/secret-file-1.webp"
+    },
+    {
+      "key": "mc-ui-scrapbook-secret-fifth-dent",
+      "artImageId": 283856,
+      "asset": "/monstress-convention/ui/scrapbook/secret-fifth-dent.webp"
+    },
+    {
+      "key": "mc-ui-scrapbook-secret-file-2",
+      "artImageId": 283857,
+      "asset": "/monstress-convention/ui/scrapbook/secret-file-2.webp"
+    },
+    {
+      "key": "mc-ui-scrapbook-secret-file-3",
+      "artImageId": 283858,
+      "asset": "/monstress-convention/ui/scrapbook/secret-file-3.webp"
+    },
+    {
+      "key": "mc-ui-scrapbook-secret-file-4",
+      "artImageId": 283859,
+      "asset": "/monstress-convention/ui/scrapbook/secret-file-4.webp"
+    },
+    {
+      "key": "mc-ui-scrapbook-secret-file-5",
+      "artImageId": 283860,
+      "asset": "/monstress-convention/ui/scrapbook/secret-file-5.webp"
+    },
+    {
+      "key": "mc-ui-scrapbook-secret-nobody",
+      "artImageId": 283861,
+      "asset": "/monstress-convention/ui/scrapbook/secret-nobody.webp"
+    },
+    {
+      "key": "mc-ui-scrapbook-secret-mist",
+      "artImageId": 283862,
+      "asset": "/monstress-convention/ui/scrapbook/secret-mist.webp"
+    },
+    {
+      "key": "mc-ui-scrapbook-secret-standing-invite",
+      "artImageId": 283863,
+      "asset": "/monstress-convention/ui/scrapbook/secret-standing-invite.webp"
+    },
+    {
+      "key": "mc-ui-scrapbook-secret-file-6",
+      "artImageId": 283864,
+      "asset": "/monstress-convention/ui/scrapbook/secret-file-6.webp"
+    },
+    {
+      "key": "mc-ui-scrapbook-secret-unmasked",
+      "artImageId": 283865,
+      "asset": "/monstress-convention/ui/scrapbook/secret-unmasked.webp"
+    },
+    {
+      "key": "mc-ui-scrapbook-deal-violet-booking",
+      "artImageId": 283866,
+      "asset": "/monstress-convention/ui/scrapbook/deal-violet-booking.webp"
+    },
+    {
+      "key": "mc-ui-scrapbook-deal-prop-invoice",
+      "artImageId": 283867,
+      "asset": "/monstress-convention/ui/scrapbook/deal-prop-invoice.webp"
+    },
+    {
+      "key": "mc-ui-scrapbook-deal-replicas",
+      "artImageId": 283868,
+      "asset": "/monstress-convention/ui/scrapbook/deal-replicas.webp"
+    },
+    {
+      "key": "mc-ui-scrapbook-deal-lagoon-lullaby",
+      "artImageId": 283869,
+      "asset": "/monstress-convention/ui/scrapbook/deal-lagoon-lullaby.webp"
+    },
+    {
+      "key": "mc-ui-scrapbook-deal-lagoon-lass",
+      "artImageId": 283870,
+      "asset": "/monstress-convention/ui/scrapbook/deal-lagoon-lass.webp"
+    },
+    {
+      "key": "mc-ui-scrapbook-deal-lookalike",
+      "artImageId": 283871,
+      "asset": "/monstress-convention/ui/scrapbook/deal-lookalike.webp"
+    },
+    {
+      "key": "mc-ui-scrapbook-deal-barcode",
+      "artImageId": 283872,
+      "asset": "/monstress-convention/ui/scrapbook/deal-barcode.webp"
+    },
+    {
+      "key": "mc-ui-scrapbook-deal-tour-insert",
+      "artImageId": 283873,
+      "asset": "/monstress-convention/ui/scrapbook/deal-tour-insert.webp"
+    },
+    {
+      "key": "mc-ui-scrapbook-deal-deluxe-insert",
+      "artImageId": 283874,
+      "asset": "/monstress-convention/ui/scrapbook/deal-deluxe-insert.webp"
+    },
+    {
+      "key": "mc-ui-scrapbook-deal-roadshow",
+      "artImageId": 283875,
+      "asset": "/monstress-convention/ui/scrapbook/deal-roadshow.webp"
+    },
+    {
+      "key": "mc-ui-scrapbook-deal-lot-five",
+      "artImageId": 283876,
+      "asset": "/monstress-convention/ui/scrapbook/deal-lot-five.webp"
+    },
+    {
+      "key": "mc-ui-scrapbook-deal-drums",
+      "artImageId": 283877,
+      "asset": "/monstress-convention/ui/scrapbook/deal-drums.webp"
+    }
+  ]
+}

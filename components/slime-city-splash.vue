@@ -157,23 +157,6 @@
           >
             <icon name="kind-icon:book-open" class="h-6 w-6" />
           </button>
-          <button
-            type="button"
-            class="scs-settings"
-            aria-label="Settings"
-            title="Settings"
-            data-testid="slime-splash-settings"
-            @click="go(() => (lab.view = 'settings'))"
-          >
-            <SlimeCityArtwork
-              class="scs-control-art"
-              :image-id="slimeArtId('ui', 'settings-control')"
-              :fallback-image-id="slimeArtId('cards', 'overclock')"
-              alt=""
-              fallback="Settings"
-              compact
-            />
-          </button>
         </div>
         <NuxtLink
           v-if="userStore.isLoggedIn && userStore.isAdmin"

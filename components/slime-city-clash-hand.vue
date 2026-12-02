@@ -1057,6 +1057,22 @@ function tap(index: number): void {
     padding: 0.2rem 0.45rem;
   }
 }
+@media (min-width: 1280px) and (orientation: landscape) {
+  @container clash (min-width: 75rem) and (min-aspect-ratio: 1 / 1) {
+    .cxh {
+      --W: calc((100cqh - 3rem) * 4 / 15);
+    }
+    .cxh.open .cxh-card:not(.big):not(.dragging) {
+      --rest: 0.5;
+      --peek: 1;
+      --s: var(--rest);
+      --y: calc(-0.25rem - var(--drop));
+    }
+    .cxh.open .cxh-card:hover:not(.big):not(.dragging) {
+      --s: var(--rest);
+    }
+  }
+}
 @media (max-width: 700px) {
   .cxh-toggle {
     width: 3rem;

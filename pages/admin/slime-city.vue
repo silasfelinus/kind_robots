@@ -13,12 +13,23 @@
       }"
       data-testid="slime-city-shell"
     >
-      <header-page-bar
-        v-if="!(lab.view === 'clash' && narrowScreen)"
-        console-theme="slime-city"
-      >
+      <header-page-bar console-theme="slime-city">
         <div class="sc-header" data-testid="slime-city-header">
-          <nav class="sc-tabs" aria-label="Slime City modes">
+          <nav
+            class="sc-tabs"
+            :class="{ 'compact-fight': lab.view === 'clash' && narrowScreen }"
+            aria-label="Slime City modes"
+          >
+            <button
+              type="button"
+              class="sc-vs-back"
+              aria-label="Back to VS"
+              title="Back to VS"
+              data-testid="slime-vs-back"
+              @click="lab.showVs()"
+            >
+              ← VS
+            </button>
             <button
               type="button"
               class="sc-logo-tab"
@@ -108,6 +119,7 @@
             </div>
           </nav>
           <div
+            v-if="!(lab.view === 'clash' && narrowScreen)"
             class="sc-hud"
             :title="
               lab.progressLoaded
@@ -1239,8 +1251,8 @@ onMounted(() => {
 onUnmounted(() => clearInterval(boardClock))
 /**
  * Silas, 2026-11-11 PT, on an iPhone: in battle mode "there should be at most
- * one row of a header". On a phone the fight drops the mode bar (the fight's
- * own strip has the way back out), so only the site header remains.
+ * one row of a header". On a phone the fight keeps only the VS return
+ * control in the docked mode bar.
  */
 const narrowScreen = ref(false)
 let narrowQuery: MediaQueryList | null = null
@@ -1653,6 +1665,13 @@ onUnmounted(() => {
   font-weight: 900;
   letter-spacing: 0.12em;
   color: #afb8c5;
+}
+.sc-tabs.compact-fight > :not(.sc-vs-back) {
+  display: none;
+}
+.sc-tabs .sc-vs-back {
+  min-width: 0;
+  color: #c3ff55;
 }
 .sc-tab-audio {
   display: flex;

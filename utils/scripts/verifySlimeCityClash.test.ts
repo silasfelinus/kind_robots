@@ -1057,7 +1057,7 @@ assert.equal(
 assert.match(clashCardText(cardById('queen'), 2), /charm/i)
 assert.match(
   clashCardText(cardById('queen'), 3),
-  /countdown 2, then .*strongest/i,
+  /countdown 3, then .*strongest/i,
 )
 const spy = createClash('undertow', 'ironjaw', 226)
 spy.units = [

@@ -210,11 +210,11 @@ export const DESIGN_PASS_EVOLUTIONS: Record<string, CardEvolution> = {
     2: stage('Building the Drop', [
       on(
         'turnStart',
-        countdown(3, damage(4, 'laneFoes'), damage(1, 'adjacentAllies')),
+        countdown(3, damage(3, 'laneFoes'), damage(1, 'adjacentAllies')),
       ),
     ]),
     3: stage('The Bass Drop', [
-      on('turnStart', countdown(2, damage(6, 'laneFoes'))),
+      on('turnStart', countdown(3, damage(5, 'laneFoes'))),
       on('tap', stun('across')),
     ]),
   },
@@ -224,7 +224,7 @@ export const DESIGN_PASS_EVOLUTIONS: Record<string, CardEvolution> = {
     base: 'Queen Safety Pin',
     2: stage('Safety Pin Sermon', [on('enter', charm('weakestFoe', 3))]),
     3: stage('Coronation Riot', [
-      on('turnStart', countdown(2, charm('strongestFoe'))),
+      on('turnStart', countdown(3, charm('strongestFoe'))),
     ]),
   },
   // Mosquito Disc Jockey
@@ -665,7 +665,8 @@ export const DESIGN_PASS_EVOLUTIONS: Record<string, CardEvolution> = {
   },
   // ---------------------------------------------------------- the Unclaimed (five-part fusion)
   'merc-colossus-umbrella-desk': {
-    levelOneText: 'A clerk who opens umbrellas over the allies beside her.',
+    levelOneText:
+      'Lost-umbrella clerk. Five Lost and Found clerks side by side fuse.',
     1: stage('Lost Umbrella', [on('enter', guard(1, 'adjacentAllies'))], {
       kin: 1,
     }),
@@ -679,7 +680,8 @@ export const DESIGN_PASS_EVOLUTIONS: Record<string, CardEvolution> = {
     ),
   },
   'merc-colossus-key-desk': {
-    levelOneText: 'A key clerk whose tap picks the lock on the foe across.',
+    levelOneText:
+      'Lost-key clerk. Five Lost and Found clerks side by side fuse.',
     1: stage('Skeleton Key', [on('tap', damage(2, 'across', true))], {
       kin: 1,
     }),
@@ -693,7 +695,8 @@ export const DESIGN_PASS_EVOLUTIONS: Record<string, CardEvolution> = {
     }),
   },
   'merc-colossus-sock-desk': {
-    levelOneText: 'A sock clerk who patches up every hurt ally at round end.',
+    levelOneText:
+      'Lost-sock clerk. Five Lost and Found clerks side by side fuse.',
     1: stage('Warm Pair', [on('roundEnd', heal(1, 'woundedAllies'))], {
       kin: 1,
     }),
@@ -707,7 +710,8 @@ export const DESIGN_PASS_EVOLUTIONS: Record<string, CardEvolution> = {
     ),
   },
   'merc-colossus-denture-desk': {
-    levelOneText: 'A denture clerk who bites the foe across on arrival.',
+    levelOneText:
+      'Lost-denture clerk. Five Lost and Found clerks side by side fuse.',
     1: stage('Snapping Test', [on('enter', duel('across'))], { kin: 1 }),
     2: stage(
       'Gnash',
@@ -724,7 +728,8 @@ export const DESIGN_PASS_EVOLUTIONS: Record<string, CardEvolution> = {
     ),
   },
   'merc-colossus-leash-desk': {
-    levelOneText: 'A leash clerk whose tap ties up the foe across.',
+    levelOneText:
+      'Lost-leash clerk. Five Lost and Found clerks side by side fuse.',
     1: stage('Short Leash', [on('tap', stun('across'), damage(1, 'across'))], {
       kin: 1,
     }),

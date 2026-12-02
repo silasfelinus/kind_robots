@@ -203,6 +203,36 @@ export const CLASH_GLOSSARY: ClashGlossaryEntry[] = [
     aliases: ['trap', 'traps'],
   },
   {
+    term: 'Countdown',
+    definition:
+      'Ticks once at the start of each of your turns. When it reaches its number the effect fires, and the count starts over.',
+    aliases: ['countdown'],
+  },
+  {
+    term: 'Gain a level',
+    definition:
+      'The fighter jumps straight to its next evolution stage, stats and abilities included. Level 3 is the top.',
+    aliases: ['gain a level', 'gains a level'],
+  },
+  {
+    term: 'Top of the deck',
+    definition:
+      "The fighter leaves the battlefield and goes back on top of its owner's deck, so it is that side's next draw.",
+    aliases: ["top of its owner's deck"],
+  },
+  {
+    term: 'Kin',
+    definition:
+      'A set piece gets stronger for every other piece of its set its side has out.',
+    aliases: ['kin'],
+  },
+  {
+    term: 'Fusion',
+    definition:
+      'When every piece of a set stands side by side in neighboring alleys, they fuse into one giant fighter that strikes from all of those alleys and shares one life pool. It falls as one, and charm, push and swap effects cannot split it.',
+    aliases: ['fusion', 'fused', 'fuse into'],
+  },
+  {
     term: 'Volatile',
     icon: '✹',
     definition:

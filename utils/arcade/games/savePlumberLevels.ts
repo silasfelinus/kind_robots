@@ -1446,32 +1446,74 @@ export const WORLD_EIGHT: StageDef[] = [
 export const VERDIGRIS_CHAPEL: StageDef = {
   code: '1-c',
   name: 'Verdigris Chapel',
-  rows: [
-    '....................................................',
-    '....................................................',
-    '....................................................',
-    '....................................................',
-    '....................................................',
-    '....................................................',
-    '....................................................',
-    '....................................................',
-    '....................................................',
-    '....................................................',
-    '....................................................',
-    '....................................................',
-    '....................................................',
-    '....................................................',
-    '....................................................',
-    '....................................................',
-    '....................................................',
-    '....................................................',
-    '..............................oo....................',
-    '............oo................BB....................',
-    '..@.........BB.......K........BB..............G.....',
-    '####################################################',
-    '####################################################',
-    '####################################################',
+  // The dormant green stairs preview the reward without blocking the nave.
+  switchBlocks: [
+    { chapel: '1-c', row: 18, from: 30, to: 38 },
+    { chapel: '1-c', row: 15, from: 39, to: 47 },
+    { chapel: '1-c', row: 12, from: 48, to: 56 },
+    { chapel: '1-c', row: 17, from: 174, to: 183 },
+    { chapel: '1-c', row: 14, from: 184, to: 193 },
+    { chapel: '1-c', row: 18, from: 322, to: 329 },
+    { chapel: '1-c', row: 15, from: 330, to: 337 },
+    { chapel: '1-c', row: 12, from: 338, to: 345 },
+    { chapel: '1-c', row: 18, from: 574, to: 584 },
+    { chapel: '1-c', row: 15, from: 585, to: 595 },
+    { chapel: '1-c', row: 12, from: 596, to: 606 },
   ],
+  rows: Array.from({ length: 24 }, (_, row) => {
+    const line = Array.from({ length: 680 }, () => '.')
+    if (row >= 21) line.fill('#')
+    if (row < 21) line[679] = 'B'
+    if (row === 20) {
+      line[2] = '@'
+      for (const col of [155, 315, 510]) line[col] = 'K'
+      line[672] = 'G'
+    }
+    // Four distinct sections of the mossy nave: low courtyard steps,
+    // a hanging gallery, the garden's stepped balconies, and the altar.
+    if (row === 18) {
+      for (let col = 65; col <= 75; col++) line[col] = '='
+      for (let col = 228; col <= 237; col++) line[col] = '='
+      for (let col = 361; col <= 374; col++) line[col] = '='
+      for (let col = 620; col <= 630; col++) line[col] = '='
+    }
+    if (row === 17) {
+      for (const col of [
+        66, 70, 74, 229, 233, 236, 362, 368, 373, 621, 625, 629,
+      ])
+        line[col] = 'o'
+    }
+    if (row === 15) {
+      for (let col = 78; col <= 88; col++) line[col] = '='
+      for (let col = 377; col <= 388; col++) line[col] = '='
+      for (let col = 632; col <= 643; col++) line[col] = '='
+    }
+    if (row === 14) {
+      for (const col of [79, 83, 87, 378, 383, 387, 633, 638, 642])
+        line[col] = 'o'
+    }
+    if (row === 12) {
+      for (let col = 92; col <= 103; col++) line[col] = '='
+      for (let col = 391; col <= 405; col++) line[col] = '='
+      for (let col = 646; col <= 658; col++) line[col] = '='
+    }
+    if (row === 11) {
+      for (const col of [94, 98, 102, 393, 399, 404, 647, 652, 657])
+        line[col] = 'o'
+    }
+    if (row === 10) {
+      for (let col = 244; col <= 278; col++) line[col] = 'B'
+      for (let col = 430; col <= 462; col++) line[col] = 'B'
+    }
+    if (row === 20) {
+      for (const col of [
+        18, 22, 113, 117, 121, 202, 206, 210, 294, 298, 350, 354, 418, 422, 477,
+        481, 485, 535, 539, 543, 664, 668,
+      ])
+        line[col] = 'o'
+    }
+    return line.join('')
+  }),
 }
 
 /** Optional chapel courses share the same save and respawn rules. */

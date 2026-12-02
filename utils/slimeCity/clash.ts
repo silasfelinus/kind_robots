@@ -517,6 +517,45 @@ export const CLASH_V2_CREW_ADJUSTMENT: CrewLifeTuning = {
     // Leviathan stops sweeping the Exchange.
     's3-ironjaw-coal-racer': [1, 1, 0],
     's3-undertow-sewer-leviathan': [-1, -1, 0],
+    // Constructed field (design pass): the gear Ironjaw turned into plated
+    // fighters made its all-fighter decks win 91%. Its non-starter fighters
+    // give up 3.5 life and the Bloodfairies' and Undertow's non-starter
+    // fighters gain 0.5, which holds constructed crews at 43.1-56.4% with
+    // the starter archetype at 51.2%. Starter decks never field these
+    // cards, so the starter tuning above holds.
+    'union-millwright': [-3.5, -3.5, -3.5],
+    's1-bolt-clamp': [-3.5, -3.5, -3.5],
+    's1-union-plate': [-3.5, -3.5, -3.5],
+    's2-ironjaw-union-bridgebearer': [-3.5, -3.5, -3.5],
+    's2-ironjaw-hydraulic-lockjaw': [-3.5, -3.5, -3.5],
+    's2-ironjaw-overtime-pistons': [-3.5, -3.5, -3.5],
+    's3-ironjaw-bridgebreaker': [-3.5, -3.5, -3.5],
+    's3-ironjaw-forklift-chock': [-3.5, -3.5, -3.5],
+    's3-ironjaw-slag-spill': [-3.5, -3.5, -3.5],
+    's3-ironjaw-overtime-toll': [-3.5, -3.5, -3.5],
+    's3-ironjaw-toe-pistons': [-3.5, -3.5, -3.5],
+    's3-ironjaw-foreman-crowbar': [-3.5, -3.5, -3.5],
+    'amp-tripwire': [0.5, 0.5, 0.5],
+    's1-riot-choir': [0.5, 0.5, 0.5],
+    's1-feedback-wire': [0.5, 0.5, 0.5],
+    's2-bloodfairies-mosquito-disc-jockey': [0.5, 0.5, 0.5],
+    's3-bloodfairies-pollen-queen': [0.5, 0.5, 0.5],
+    's3-bloodfairies-karaoke-oracle': [0.5, 0.5, 0.5],
+    's3-bloodfairies-tripcord': [0.5, 0.5, 0.5],
+    's3-bloodfairies-amp-socket': [0.5, 0.5, 0.5],
+    's3-bloodfairies-banana-bouncer': [0.5, 0.5, 0.5],
+    's3-bloodfairies-encore-boots': [0.5, 0.5, 0.5],
+    'snitch-grate': [0.5, 0.5, 0.5],
+    's1-basement-ghost': [0.5, 0.5, 0.5],
+    's1-blue-ink-deadfall': [0.5, 0.5, 0.5],
+    's1-needle-wire': [0.5, 0.5, 0.5],
+    's2-undertow-culvert-tollwire': [0.5, 0.5, 0.5],
+    's2-undertow-wiretap-spikes': [0.5, 0.5, 0.5],
+    's3-undertow-interrogation-eel': [0.5, 0.5, 0.5],
+    's3-undertow-floodgate-clamp': [0.5, 0.5, 0.5],
+    's3-undertow-anonymous-invoice': [0.5, 0.5, 0.5],
+    's3-undertow-periscope-lens': [0.5, 0.5, 0.5],
+    's3-undertow-tunnel-harpoon': [0.5, 0.5, 0.5],
   },
 }
 // Damage specials that once cost two plays keep their extra punch now that
@@ -5105,6 +5144,13 @@ export function chooseClashCpu(
           // Blocking also shields our boss from that fighter's next strike.
           score += foePower * 0.6
         } else score += b.attack * 0.9
+        // A pacifist tapper's value is its tap: it never strikes at all.
+        const stage = clashEvolutionStage(id, b.level)
+        if (
+          stage?.static?.pacifist &&
+          stage.abilities.some((a) => a.when === 'tap')
+        )
+          score += 1.5
         if ((card.keywords ?? []).includes('swarm'))
           score += s.units.some(
             (u) => u.side === side && Math.abs(u.lane - lane) === 1,
@@ -5151,9 +5197,10 @@ export function chooseClashCpu(
           if (card.roots && !foe.snareWard) score += clashPower(s, foe) * 0.4
         }
       } else if (card.effect === 'scan')
+        // With no trap to disarm a scan still draws a card.
         score = s.traps.some((t) => t.side === foeSide && t.lane === lane)
           ? 5
-          : 2
+          : 4
       else if (aim(card) === 'own') {
         const across = unitAt(s, foeSide, lane)
         score =
@@ -5242,6 +5289,13 @@ export function chooseClashCpu(
             ? 5 + foe.attack
             : b.power * 0.8) +
           (foe && !mine ? 1 : 0) +
+          // Stunning a big hitter silences its next strike and counterattack.
+          (card.effect === 'root' &&
+          foe &&
+          !foe.rooted &&
+          clashPower(s, foe) >= 5
+            ? clashPower(s, foe) * 0.3
+            : 0) +
           (card.effect === 'blast'
             ? cpuBlastSplashValue(s, side, card, id, b.level, lane)
             : 0)

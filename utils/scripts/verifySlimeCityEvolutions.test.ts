@@ -1398,18 +1398,20 @@ const tideFoe = (lane: number, uid: number, extra: Partial<ClashUnit> = {}) =>
   assert.equal(at(fired, 65)!.hp, 9, 'the weaker rival is spared')
 }
 
-// Tunnel Harpoon keeps its barbs: +2 power against a stunned foe at L3.
+// Captain Ishmaela Barb (was Tunnel Harpoon; design pass, 2026-12-02 PT):
+// at L3 she reels the biggest rival under, back on top of its owner's deck,
+// and draws a card.
 {
-  const s = tideBoard([tideFoe(2, 69, { hp: 30, maxHp: 30, attack: 1 })])
+  const s = tideBoard([
+    tideFoe(1, 68, { hp: 9, maxHp: 9, attack: 1 }),
+    tideFoe(2, 69, { hp: 30, maxHp: 30, attack: 6, cardId: 'rat' }),
+  ])
   const after = tidePlay(s, 's3-undertow-tunnel-harpoon', 2)
-  const harpoon = mine(after, 's3-undertow-tunnel-harpoon')!
-  const pinned = structuredClone(after)
-  at(pinned, 69)!.rooted = true
-  assert.equal(
-    clashPower(pinned, mine(pinned, 's3-undertow-tunnel-harpoon')!),
-    clashPower(after, harpoon) + 2,
-    'barbs bite a stunned foe at L3',
-  )
+  assert.equal(at(after, 69), undefined, 'Reel It Under bounces the biggest')
+  assert.equal(after.decks.enemy[0], 'rat', 'it goes back on top of the deck')
+  assert.ok(at(after, 68), 'the smaller rival stays')
+  // tidePlay leaves her alone in hand, so the card drawn is all that's left.
+  assert.equal(after.hands.player.length, 1, 'and she draws a card')
 }
 
 // --- Evolution art: a level shows its painting once wired, else falls back.

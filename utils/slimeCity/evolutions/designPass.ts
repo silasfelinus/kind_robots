@@ -442,14 +442,14 @@ export const DESIGN_PASS_EVOLUTIONS: Record<string, CardEvolution> = {
   // Quiet Room Listener
   's3-undertow-quiet-listener': {
     levelOneText:
-      'A REGEN listener who waits out raids and builds to a lockdown.',
+      'A REGEN listener who builds to a feedback shriek that hits every foe.',
     base: 'Quiet Room Listener',
     2: stage('Long Silence', [
-      on('turnStart', countdown(3, stun('strongestFoe'), draw(1))),
+      on('turnStart', countdown(3, damage(1, 'allFoes'), draw(1))),
     ]),
     3: stage('The Long Game', [
       on('enter', stun('strongestFoe')),
-      on('turnStart', countdown(2, stun('laneFoes'), draw(2))),
+      on('turnStart', countdown(2, damage(1, 'allFoes'), draw(1))),
     ]),
   },
   // Subsurface Warden
@@ -560,22 +560,18 @@ export const DESIGN_PASS_EVOLUTIONS: Record<string, CardEvolution> = {
   },
   // Queenie Buzzcut (was Bag of Very Angry Bees)
   'merc-angry-bees': {
-    levelOneText: 'A beekeeper who shakes her bag to sting random foes.',
+    levelOneText:
+      'A beekeeper whose bees sting the weakest and strongest foes.',
     base: 'Queenie Buzzcut',
     1: stage('Shake the Bag', [
-      on('tap', damage(1, 'randomFoe'), damage(1, 'randomFoe')),
+      on('tap', damage(1, 'weakestFoe'), damage(1, 'strongestFoe')),
     ]),
     2: stage('Hive Mind', [
       on('turnStart', summon('nearest', 1, 2, ['swarm'])),
     ]),
     3: stage("The Queen's Grudge", [
       on('enter', summon('everyEmpty', 2, 2, ['swarm'])),
-      on(
-        'tap',
-        damage(2, 'randomFoe'),
-        damage(2, 'randomFoe'),
-        damage(2, 'randomFoe'),
-      ),
+      on('tap', damage(1, 'allFoes'), damage(2, 'weakestFoe')),
     ]),
   },
   // Mx. Wobblesby (was Squeaky Wheel)
@@ -856,18 +852,13 @@ export const DESIGN_PASS_EVOLUTIONS: Record<string, CardEvolution> = {
   // Gloria Glowboat, Parade Queen (was Glowing Showboat Float)
   's2-riot-radioactive-parade-float': {
     levelOneText:
-      'A slow parade queen who pelts random foes with flaming beads.',
-    1: stage('Throw Me Something', [on('roundEnd', damage(1, 'randomFoe'))]),
+      'A slow parade queen who pelts the weakest foe with flaming beads.',
+    1: stage('Throw Me Something', [on('roundEnd', damage(1, 'weakestFoe'))]),
     2: stage('Flaming Beads', [
-      on(
-        'roundEnd',
-        damage(1, 'randomFoe'),
-        damage(1, 'randomFoe'),
-        damage(1, 'randomFoe'),
-      ),
+      on('roundEnd', damage(1, 'weakestFoe'), damage(1, 'strongestFoe')),
     ]),
     3: stage('The Parade Never Ends', [
-      on('roundEnd', damage(2, 'randomFoe')),
+      on('roundEnd', damage(2, 'weakestFoe')),
       on('turnStart', countdown(2, summon('everyEmpty', 1, 1, ['volatile']))),
     ]),
   },
@@ -1006,9 +997,9 @@ export const DESIGN_PASS_EVOLUTIONS: Record<string, CardEvolution> = {
     levelOneText:
       'Back half of a horse costume, full of fireworks. Fuses with the front.',
     1: stage('Backfire', [on('death', damage(1, 'adjacentFoes'))]),
-    2: stage('Sparkler Tail', [on('roundEnd', damage(1, 'randomFoe'))]),
+    2: stage('Sparkler Tail', [on('roundEnd', damage(1, 'weakestFoe'))]),
     3: stage('Rocket Rump', [
-      on('roundEnd', damage(1, 'randomFoe'), damage(1, 'randomFoe')),
+      on('roundEnd', damage(1, 'weakestFoe'), damage(1, 'strongestFoe')),
       on('death', damage(2, 'adjacentFoes')),
     ]),
   },

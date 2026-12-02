@@ -17,7 +17,6 @@ import {
   on,
   power,
   promote,
-  sharpen,
   stage,
   stun,
   when,
@@ -218,6 +217,7 @@ export const UNDERTOW_EVOLUTIONS: Record<string, CardEvolution> = {
   // Counterplay: spread fighters out; the flood holds one strike only.
   's3-undertow-weep-holes': {
     levelOneText: 'Seeps through one wall to spoil a hidden trap.',
+    1: stage('Damp Patch', [on('enter', damage(1, 'across'))]),
     2: stage('Seepage', [on('enter', damage(1, 'laneFoes'))]),
     3: stage('The Wall Weeps Open', [on('enter', stun('laneFoes'))]),
   },

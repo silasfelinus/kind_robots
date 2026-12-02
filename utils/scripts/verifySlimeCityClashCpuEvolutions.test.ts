@@ -656,8 +656,8 @@ console.log(
   'Slime City CLASH CPU evolved decision-making, heavy gear, distinct faction payoff fixtures PASS',
 )
 
-// Weighing a random-target tap (Queenie Buzzcut's Shake the Bag) must never
-// roll the match RNG: CPU evaluation stays read-only, so replays hold.
+// Weighing a tap fighter's options (here Queenie Buzzcut's stings) must
+// never touch the match: CPU evaluation stays read-only, so replays hold.
 {
   const s = createClash('catgirls', 'exchange', 13713)
   s.round = 4

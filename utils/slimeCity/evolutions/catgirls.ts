@@ -17,7 +17,6 @@ import {
   life,
   mend,
   on,
-  pounce,
   power,
   rescue,
   revive,
@@ -298,6 +297,7 @@ export const CATGIRL_EVOLUTIONS: Record<string, CardEvolution> = {
   // it out and strike then.
   's3-catgirls-sidewalk-stitches': {
     levelOneText: 'A fast stitch for a fighter still standing.',
+    1: stage('Quick Stitch', [on('enter', heal(2, 'adjacentAllies'))]),
     2: stage('Running Stitch', [
       on('enter', heal(1, 'adjacentAllies'), cleanse('adjacentAllies')),
     ]),

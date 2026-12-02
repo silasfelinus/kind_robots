@@ -1134,7 +1134,7 @@ for (let level = 19; level <= 24; level++) {
   }
 }
 {
-  const game = garden([SKY, BUDDY, '...11...........', '..#..#q#........'])
+  const game = garden([SKY, BUDDY, '..#11...........', '..#..#q#........'])
   const queen = game.enemies.find((e) => e.queen)!
   assert.equal(game.enemies.length, 3, 'one queen and two workers')
   const worker = game.enemies.find((e) => !e.queen)!

@@ -58,6 +58,10 @@ import {
   rarityOf,
   refreshPeriods,
   restoreProgression,
+  claimTowerVictory,
+  towerVictoryProblem,
+  TOWER_VICTORY_MEAT,
+  TOWER_RUN_MEMORY,
 } from '../slimeCity/progression'
 import {
   awardTowerVictory,
@@ -717,7 +721,11 @@ assert.deepEqual(
   const server = readFileSync('server/utils/slimeCityProgress.ts', 'utf8')
   assert.match(server, /claimChallenge\(state, id\)/)
   assert.match(server, /where: \{ userId, version: row\.version \}/)
-  assert.match(server, /clashOutcome\(id, verified as never, match\.mode\)/)
+  assert.match(
+    server,
+    /clashOutcome\(\s*id,\s*verified as never,\s*match\.mode,\s*\(match\.commands/,
+  )
+  assert.match(server, /claimTowerVictory\(state, seed as number/)
   const fight = createClash('catgirls', 'riot', 77)
   fight.victor = 'player'
   fight.levels.player = { lynx: 2, mau: 3 }
@@ -1075,6 +1083,54 @@ assert.deepEqual(
       slimeBountyArtId('ever-tower-starter-' + team.id),
       slimeArtId('crews', team.id),
     )
+}
+
+// t-106: a full Tower climb pays once, only from floors the server recorded.
+{
+  const now = new Date('2026-12-02T20:00:00Z')
+  const towerWin = (
+    floor: number,
+    seed = 4242,
+    victor: 'player' | 'enemy' = 'player',
+  ) => ({
+    victor,
+    receipt: JSON.stringify(['clash', 'tower-' + seed + '-' + floor + victor]),
+    mode: 'clash',
+    teamId: 'catgirls' as const,
+    plays: ['lynx'],
+    bout: 'tower',
+    towerRun: { seed, floor },
+  })
+  let state = newProgression(now)
+  assert.ok(towerVictoryProblem(state, 4242), 'nothing verified yet')
+  state = awardOutcome(state, towerWin(11), now)
+  assert.match(towerVictoryProblem(state, 4242), /too few/)
+  state = awardOutcome(state, towerWin(5, 4242, 'enemy'), now)
+  assert.deepEqual(state.towerRuns?.[0]?.floors, [11], 'a loss records nothing')
+  for (const floor of [0, 3, 6, 9])
+    state = awardOutcome(state, towerWin(floor), now)
+  assert.equal(towerVictoryProblem(state, 4242), '')
+  assert.ok(towerVictoryProblem(state, 9999), 'another climb is not verified')
+  const paid = claimTowerVictory(state, 4242, 77)
+  assert.equal(paid.meat, state.meat + TOWER_VICTORY_MEAT)
+  assert.equal(paid.cards.length, state.cards.length + 1)
+  assert.ok(paid.lastTowerCard && !state.cards.includes(paid.lastTowerCard))
+  assert.equal(claimTowerVictory(paid, 4242, 78), paid, 'paid once per climb')
+  assert.match(towerVictoryProblem(paid, 4242), /already/)
+  // Restore keeps the verified floors and the awarded card.
+  const restored = restoreProgression(JSON.parse(JSON.stringify(paid)), now)
+  assert.deepEqual(restored.towerRuns, paid.towerRuns)
+  assert.equal(restored.lastTowerCard, paid.lastTowerCard)
+  // A full collection doubles the Meat instead.
+  const complete = { ...state, cards: CARDS.map((card) => card.id) }
+  const bonus = claimTowerVictory(complete, 4242, 5)
+  assert.equal(bonus.meat, complete.meat + TOWER_VICTORY_MEAT * 2)
+  assert.equal(bonus.lastTowerCard, null)
+  // Only the last few climbs are remembered.
+  let many = newProgression(now)
+  for (let seed = 1; seed <= TOWER_RUN_MEMORY + 3; seed++)
+    many = awardOutcome(many, towerWin(11, seed), now)
+  assert.equal(many.towerRuns?.length, TOWER_RUN_MEMORY)
 }
 
 console.log(

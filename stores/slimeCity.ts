@@ -332,6 +332,8 @@ export interface ClashLaunch {
   /** Tower slot reels: N/N Rat echoes per side, rival's level-2 first draws. */
   openingEchoes?: Record<Side, number>
   enemyLevelTwo?: number
+  /** t-106: the climb and floor this Tower fight is, for the full-climb reward. */
+  towerRunTerm?: { seed: number; floor: number }
   /** The crew dealt as the player; defaults to the active crew. */
   player?: TeamId
   /** Moves already played, replayed onto the deal (a resumed fight). */
@@ -2351,6 +2353,7 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
         : {}),
       ...(launch.openingEchoes ? { echoes: launch.openingEchoes } : {}),
       ...(launch.enemyLevelTwo ? { enemyLevelTwo: launch.enemyLevelTwo } : {}),
+      ...(launch.towerRunTerm ? { run: launch.towerRunTerm } : {}),
     }
   }
   /** createClash arguments for the current launch. */
@@ -2773,6 +2776,7 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
       towerLevelTwo: towerLevelTwoCards(next),
       ...(echoes.player || echoes.enemy ? { openingEchoes: echoes } : {}),
       ...(enemyLevelTwo ? { enemyLevelTwo } : {}),
+      towerRunTerm: { seed: next.seed, floor: next.floor },
     })
   }
 
@@ -3207,6 +3211,12 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
           meat: after.meat - before.meat,
           capped: after.lastReward.includes('cap reached'),
         }
+        if (
+          towerSeed !== undefined &&
+          towerRun.value?.seed === towerSeed &&
+          towerRun.value.phase === 'complete'
+        )
+          void claimTowerVictory(towerSeed)
         if (towerSeed !== undefined)
           towerClimbMeat.value = {
             seed: towerSeed,
@@ -3225,6 +3235,50 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     }
   }
 
+  /**
+   * t-106: the full-climb reward. The server pays it only from floor wins it
+   * replayed itself, once per climb; the screen shows the card it chose.
+   */
+  const towerVictoryClaim = ref<{
+    seed: number
+    status: 'claiming' | 'claimed' | 'refused'
+    card: string | null
+    message: string
+  } | null>(null)
+  async function claimTowerVictory(seed: number): Promise<void> {
+    if (towerVictoryClaim.value?.seed === seed) return
+    towerVictoryClaim.value = {
+      seed,
+      status: 'claiming',
+      card: null,
+      message: '',
+    }
+    try {
+      const response = await performFetch<Progression>(
+        '/api/slime-city/tower-victory',
+        { method: 'POST', body: JSON.stringify({ seed }) },
+      )
+      if (!response.success || !response.data)
+        throw new Error(response.message || 'The Tower reward was refused.')
+      if (correctAccount()) progress.value = response.data
+      towerVictoryClaim.value = {
+        seed,
+        status: 'claimed',
+        card: response.data.lastTowerCard ?? null,
+        message: response.data.lastReward,
+      }
+    } catch (error) {
+      towerVictoryClaim.value = {
+        seed,
+        status: 'refused',
+        card: null,
+        message:
+          error instanceof Error
+            ? error.message
+            : 'The Tower reward was refused.',
+      }
+    }
+  }
   /** Once a rival, contract or campaign bout ends, update only its ledger. */
   function settleBout(victor: Side | 'draw' | null = match.value.victor): void {
     if (!victor) return
@@ -3569,6 +3623,7 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     boutUnrewarded,
     lastPayout,
     towerClimbMeat,
+    towerVictoryClaim,
     clashResult,
     clashSetup,
     playClashFormat,

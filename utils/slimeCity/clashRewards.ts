@@ -19,7 +19,11 @@ import {
 } from './clash'
 import { validTowerDeck } from './allianceTower'
 import { clashMatchReport, reportMeat } from './matchReport'
-import type { BattleOutcome } from './progression'
+import {
+  TOWER_BOSS_FLOOR,
+  towerFloorMinEnemyLife,
+  type BattleOutcome,
+} from './progression'
 import { CARDS, TEAMS, type Side, type TeamId } from './prototypes'
 
 export type ClashRewardFormat = 'solo' | 'alliance'
@@ -62,12 +66,15 @@ export interface ClashTowerTerms {
   levelTwo?: string[]
   echoes?: Record<Side, number>
   enemyLevelTwo?: number
+  /** t-106: which climb and floor this fight is, for the full-climb reward. */
+  run?: { seed: number; floor: number }
 }
 
 /** Why Tower run terms are out of bounds, or ''. */
 export function clashTowerTermsProblem(
   raw: unknown,
   cards: readonly string[],
+  enemyLife = CLASH_BOSS_RANGE[1],
 ): string {
   if (raw === undefined) return ''
   if (!raw || typeof raw !== 'object' || Array.isArray(raw))
@@ -103,6 +110,22 @@ export function clashTowerTermsProblem(
       !v.levelTwo.every((id) => typeof id === 'string' && cards.includes(id)))
   )
     return 'Tower upgrades must be cards in the run deck.'
+  if (v.run !== undefined) {
+    const run = v.run as Record<string, unknown> | null
+    if (
+      !run ||
+      typeof run !== 'object' ||
+      !Number.isSafeInteger(run.seed) ||
+      (run.seed as number) < 0 ||
+      (run.seed as number) > 4294967295 ||
+      !Number.isSafeInteger(run.floor) ||
+      (run.floor as number) < 0 ||
+      (run.floor as number) > TOWER_BOSS_FLOOR
+    )
+      return 'Malformed Tower run.'
+    if (enemyLife < towerFloorMinEnemyLife(run.floor as number))
+      return 'That rival is too soft for this Tower floor.'
+  }
   return ''
 }
 
@@ -171,7 +194,11 @@ export function clashRewardSetupProblem(
     if (tower) {
       // A Tower run deck grows and shrinks on the climb (12 to 36 cards).
       if (!validTowerDeck(deck)) return 'Malformed Tower run deck.'
-      return clashTowerTermsProblem(v.tower, deck.cards)
+      return clashTowerTermsProblem(
+        v.tower,
+        deck.cards,
+        (v.bout as ClashBoutTerms).bosses.enemy,
+      )
     }
     if (v.tower !== undefined) return 'Only Tower bouts carry Tower terms.'
     const problems = allianceProblems(deck)
@@ -290,7 +317,9 @@ export function clashOutcome(
   matchId: string,
   s: ClashState,
   storedMode = '',
+  setup?: ClashRewardSetup,
 ): BattleOutcome {
+  const towerRun = storedMode === 'clash-tower' ? setup?.tower?.run : undefined
   const bout = CLASH_BOUT_KINDS.find((kind) => storedMode === 'clash-' + kind)
   return {
     victor: s.victor!,
@@ -308,6 +337,9 @@ export function clashOutcome(
       .map((c) => c.card),
     meat: reportMeat(clashMatchReport(s)),
     ...(bout ? { bout } : {}),
+    ...(towerRun
+      ? { towerRun: { seed: towerRun.seed, floor: towerRun.floor } }
+      : {}),
     topLevel: Math.max(1, ...Object.values(s.levels?.player ?? {})),
   }
 }

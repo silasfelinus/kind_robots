@@ -95,6 +95,30 @@ export interface Progression {
    * formerly free cards; restore strips those once and stamps the edition.
    */
   collection?: typeof COLLECTION_EDITION
+  /**
+   * t-106: Tower floors the server itself verified as won, by run seed (the
+   * last TOWER_RUN_MEMORY runs). Only these can earn the full-climb reward.
+   */
+  towerRuns?: TowerRunRecord[]
+  /** The card the last verified full Tower climb awarded, for its screen. */
+  lastTowerCard?: string | null
+}
+export interface TowerRunRecord {
+  seed: number
+  floors: number[]
+}
+export const TOWER_RUN_MEMORY = 8
+/** The final Tower floor is always the boss. */
+export const TOWER_BOSS_FLOOR = 11
+/** Every complete climb fights at least this many floors (authored map). */
+export const TOWER_MIN_FIGHT_FLOORS = 5
+/** Owner-authorized full-climb bonus, paid once per verified run. */
+export const TOWER_VICTORY_MEAT = 150
+/** Rival boss life a floor fight must at least carry, so floors cannot be
+ * claimed with easier terms than any real run deals (32 + 2/floor, minus the
+ * strongest life blessing). */
+export function towerFloorMinEnemyLife(floor: number): number {
+  return Math.max(20, 28 + floor * 2)
 }
 /**
  * Permanent missions (Conductor slime-city/t-010): claimed once ever, paid
@@ -978,6 +1002,8 @@ export interface BattleOutcome {
   /** Actual plays made at level 3, not cards that merely reached that level. */
   levelThreePlays?: number
   foeId?: TeamId
+  /** A Tower floor fight: its run seed and floor, bounded by the server. */
+  towerRun?: { seed: number; floor: number }
 }
 export function awardBattle(
   original: Progression,
@@ -1166,6 +1192,9 @@ export function awardOutcome(
     losses: state.losses + Number(outcome.victor === 'enemy'),
     draws: state.draws + Number(draw),
     receipts: [...state.receipts.slice(-255), receipt],
+    ...(victory && outcome.towerRun
+      ? { towerRuns: recordTowerFloor(state.towerRuns, outcome.towerRun) }
+      : {}),
     daily: updateWindow(state.daily),
     weekly: updateWindow(state.weekly),
     evergreen,
@@ -1350,6 +1379,67 @@ function packTier(card: Card): PackTier {
 export function packRollsMythic(entropy: number, opened: number): boolean {
   return (seededHash(entropy, opened, 0x3e7a) % 1000) / 1000 < MYTHIC_PACK_ODDS
 }
+function recordTowerFloor(
+  runs: readonly TowerRunRecord[] = [],
+  won: { seed: number; floor: number },
+): TowerRunRecord[] {
+  const current = runs.find((run) => run.seed === won.seed)
+  const floors = [...new Set([...(current?.floors ?? []), won.floor])].sort(
+    (a, b) => a - b,
+  )
+  return [
+    ...runs.filter((run) => run.seed !== won.seed),
+    { seed: won.seed, floors },
+  ].slice(-TOWER_RUN_MEMORY)
+}
+
+/** Why a verified Tower climb cannot be claimed yet, or ''. */
+export function towerVictoryProblem(state: Progression, seed: number): string {
+  if (state.receipts.includes(towerVictoryReceipt(seed)))
+    return 'This climb was already rewarded.'
+  const run = state.towerRuns?.find((entry) => entry.seed === seed)
+  if (!run?.floors.includes(TOWER_BOSS_FLOOR))
+    return 'The server has not verified a boss-floor win for this climb.'
+  if (run.floors.length < TOWER_MIN_FIGHT_FLOORS)
+    return 'The server verified too few floor fights for a full climb.'
+  return ''
+}
+export const towerVictoryReceipt = (seed: number) =>
+  JSON.stringify(['tower-victory', seed])
+
+/**
+ * t-106 (owner-authorized): a full Tower climb the server verified pays a
+ * Meat bonus and one random card the account does not own yet, Mythics
+ * included. With the whole catalog owned, the bonus is doubled instead.
+ */
+export function claimTowerVictory(
+  original: Progression,
+  seed: number,
+  entropy: number,
+): Progression {
+  if (towerVictoryProblem(original, seed)) return original
+  const missing = PACK_POOL.filter((card) => !original.cards.includes(card.id))
+  const card = missing.length
+    ? missing[seededHash(entropy, seed, 0x70e2) % missing.length]!
+    : null
+  const meat = card ? TOWER_VICTORY_MEAT : TOWER_VICTORY_MEAT * 2
+  return {
+    ...original,
+    meat: original.meat + meat,
+    earned: original.earned + meat,
+    cards: card ? [...original.cards, card.id] : original.cards,
+    receipts: [...original.receipts.slice(-255), towerVictoryReceipt(seed)],
+    lastTowerCard: card?.id ?? null,
+    lastReward: card
+      ? 'Tower conquered · +' +
+        meat +
+        ' Meat and ' +
+        card.name +
+        ' joins your collection.'
+      : 'Tower conquered · your collection is complete, so +' + meat + ' Meat.',
+  }
+}
+
 export function buyPack(original: Progression, entropy: number): Progression {
   if (!canBuyPack(original)) return original
   let pool = [...PACK_POOL]
@@ -1444,6 +1534,34 @@ export function restoreEarned(raw: {
   return Math.max(wholeCount(raw.xp) ?? 0, meat)
 }
 /** Validate database JSON snapshots; the API owns all writes. */
+function restoreTowerRuns(raw: unknown): TowerRunRecord[] {
+  if (!Array.isArray(raw)) return []
+  return raw
+    .filter(
+      (run): run is TowerRunRecord =>
+        !!run &&
+        typeof run === 'object' &&
+        Number.isSafeInteger(run.seed) &&
+        run.seed >= 0 &&
+        run.seed <= 4294967295 &&
+        Array.isArray(run.floors),
+    )
+    .map((run) => ({
+      seed: run.seed,
+      floors: [
+        ...new Set(
+          run.floors.filter(
+            (floor) =>
+              Number.isSafeInteger(floor) &&
+              floor >= 0 &&
+              floor <= TOWER_BOSS_FLOOR,
+          ),
+        ),
+      ].sort((a, b) => a - b),
+    }))
+    .slice(-TOWER_RUN_MEMORY)
+}
+
 export function restoreProgression(
   raw: unknown,
   now = new Date(),
@@ -1587,6 +1705,11 @@ export function restoreProgression(
       weekly: cleanWin(p.weekly, 'weekly'),
       evergreen: restoreEvergreen(p.evergreen),
       collection: COLLECTION_EDITION,
+      towerRuns: restoreTowerRuns(p.towerRuns),
+      lastTowerCard:
+        typeof p.lastTowerCard === 'string' && cards.includes(p.lastTowerCard)
+          ? p.lastTowerCard
+          : null,
     },
     now,
   )

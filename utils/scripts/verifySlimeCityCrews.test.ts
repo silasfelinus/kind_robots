@@ -3,6 +3,7 @@
 // every keyword and special effect resolving as its card text says, mana
 // debt, roots, and the optional monster / rout / momentum / sudden-death /
 // tiebreak / initiative rules, each replayable from its command record.
+import { FUSION_PART_CARDS } from '../slimeCity/fusionCards'
 import assert from 'node:assert/strict'
 import {
   advance,
@@ -33,14 +34,14 @@ import {
   type ModeId,
   type Side,
 } from '../slimeCity/prototypes'
-import { MYTHIC_CARDS, MYTHIC_WAVE_IDS } from '../slimeCity/mythicCards'
+import { MYTHIC_CARDS, PACK_WAVE_IDS } from '../slimeCity/mythicCards'
 import { chooseCpuAction } from '../slimeCity/cpu'
 import { playHeadless } from '../slimeCity/playtest'
 import { RIOT_EVOLUTIONS } from '../slimeCity/evolutions/riot'
 
 // Crew reviews cover each crew's core 40; the t-080 mythic wave has its
 // own suite (verifySlimeCityMythics).
-const coreCards = CARDS.filter((card) => !MYTHIC_WAVE_IDS.has(card.id))
+const coreCards = CARDS.filter((card) => !PACK_WAVE_IDS.has(card.id))
 
 const classicBlackout = (
   team: Parameters<typeof createMatch>[1],
@@ -100,7 +101,10 @@ const at = (s: MatchState, id: number) => s.units.find((u) => u.id === id)
 // --- Six legal, distinct crew decks
 assert.equal(
   CARDS.length,
-  TEAMS.length * (DECK_SIZE + 30) + 60 + MYTHIC_CARDS.length,
+  TEAMS.length * (DECK_SIZE + 30) +
+    60 +
+    MYTHIC_CARDS.length +
+    FUSION_PART_CARDS.length,
 )
 assert.equal(new Set(CARDS.map((c) => c.id)).size, CARDS.length)
 assert.equal(new Set(CARDS.map((c) => c.name)).size, CARDS.length)
@@ -762,30 +766,30 @@ const EXCHANGE_ROSTER: Record<string, string> = {
   's1-guild-clerk': 'Novice Grave-Scrivener',
   's1-margin-call': 'Call of the Tithe',
   's1-buy-silence': 'Vow of Silence',
-  's1-debt-garnish': 'Tithe Flagstone',
-  's1-golden-handshake': 'Gilded Hand of the Deep',
+  's1-debt-garnish': 'Widow Ossory, Reader of Wills',
+  's1-golden-handshake': 'Brother Goldpalm, Seller of Indulgences',
   's2-exchange-bargain-rate-collector': 'Hook-Hand Almsman',
   's2-exchange-golden-bailiff': 'Brass Summoner of the Deep',
   's2-exchange-compound-interest-notice': 'Breeding Hunger',
   's2-exchange-contract-amendment': 'The Thirty-Seventh Page',
-  's2-exchange-invisible-lien': 'Unseen Hook',
+  's2-exchange-invisible-lien': 'Hookmother Gristle',
   's2-exchange-executive-health-coverage': "Embalmer's Blessing",
-  's3-exchange-wage-garnisher': 'Vein-Tithe Novice',
+  's3-exchange-wage-garnisher': 'Little Brother Lancet, Choirboy',
   's3-exchange-mortgage-minotaur': 'Ossuary Minotaur',
   's3-exchange-retainer-clerk': 'Nameless Vigil-Keeper',
   's3-exchange-seizure-executive': 'Crypt Warden',
-  's3-exchange-hostile-takeover-goon': 'Altar-Guard Butcher',
+  's3-exchange-hostile-takeover-goon': 'Brother Cleaver, Altar Butcher',
   's3-exchange-golden-foreclosure': 'Breathing Ossuary Vault',
   's3-exchange-payment-reminder': 'The First Knell',
   's3-exchange-compound-notice': 'Twin Omens',
   's3-exchange-executive-incentive': 'Whetstone Blessing',
   's3-exchange-golden-parachute': 'Gilded Shroud',
   's3-exchange-acquisition-clause': 'Mark of the Procession',
-  's3-exchange-late-fee-sticker': 'Bleeding Glyph',
-  's3-exchange-escrow-snare': 'Reliquary Snare',
-  's3-exchange-repossession-notice': 'Bone-Cart Summons',
-  's3-exchange-ledger-greaves': 'Pallbearer Greaves',
-  's3-exchange-collection-badge': 'Bone Tithe Sigil',
+  's3-exchange-late-fee-sticker': 'Sister Scab, Glyph Acolyte',
+  's3-exchange-escrow-snare': 'Deacon Rattlechain, Reliquary Keeper',
+  's3-exchange-repossession-notice': 'Mortimer Cartwright, Bone-Cart Driver',
+  's3-exchange-ledger-greaves': 'Brother Hearse, Pallbearer',
+  's3-exchange-collection-badge': 'Bishop Marrowmere, Keeper of the Tithe',
 }
 const exchangeCards = coreCards.filter((card) => card.team === 'exchange')
 assert.equal(exchangeCards.length, 40, 'the Exchange fields 40 cards')

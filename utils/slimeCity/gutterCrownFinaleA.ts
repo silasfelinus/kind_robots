@@ -352,7 +352,7 @@ export const GUTTER_CROWN_FINALE_A: Card[] = [
   },
   {
     id: 's3-bloodfairies-tripcord',
-    name: 'Minnow',
+    name: 'Minnow of the Pit',
     kind: 'creature',
     team: 'bloodfairies',
     cost: 1,

@@ -93,7 +93,7 @@ import {
   PLAYER_MODES,
   TEAMS,
 } from '../slimeCity/prototypes'
-import { MYTHIC_WAVE_IDS } from '../slimeCity/mythicCards'
+import { PACK_WAVE_IDS } from '../slimeCity/mythicCards'
 import {
   slimeArtId,
   SLIME_CITY_ART,
@@ -242,7 +242,7 @@ assert.equal(
 )
 // The t-080 mythic wave joins the 300 core cards; its paintings are queued
 // through the art ledger and it shows crew art in the meantime.
-const coreCards = CARDS.filter((card) => !MYTHIC_WAVE_IDS.has(card.id))
+const coreCards = CARDS.filter((card) => !PACK_WAVE_IDS.has(card.id))
 assert.equal(
   coreCards.length,
   300,

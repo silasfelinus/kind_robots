@@ -8,9 +8,7 @@ import {
   clashPower,
   clashPlayCost,
   createClash,
-  endClashTurn,
   playClash,
-  replayClash,
   strikeClash,
   type ClashState,
   type ClashUnit,
@@ -23,7 +21,7 @@ import {
   PANTO_PARTS,
   UNCLAIMED_PARTS,
 } from '../slimeCity/fusionCards'
-import { MYTHIC_WAVE_IDS } from '../slimeCity/mythicCards'
+import { PACK_WAVE_IDS } from '../slimeCity/mythicCards'
 import { clashEvolutionStage } from '../slimeCity/clashEvolutions'
 
 function fighter(
@@ -74,7 +72,7 @@ const segments = (s: ClashState, form: string) =>
 for (const card of FUSION_PART_CARDS) {
   assert.equal(card.kind, 'creature', card.id)
   assert.equal(clashPlayCost(card), 1, card.id + ' is a one-play part')
-  assert.ok(MYTHIC_WAVE_IDS.has(card.id), card.id + ' stays out of the core')
+  assert.ok(PACK_WAVE_IDS.has(card.id), card.id + ' stays out of the core')
   for (const level of [1, 2, 3])
     assert.ok(clashEvolutionStage(card.id, level), card.id + ' L' + level)
 }

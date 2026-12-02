@@ -533,7 +533,7 @@ export const MERCENARY_CARDS: Card[] = [
     attack: 2,
     armor: 0,
     ap: 2,
-    text: 'A bridge troll with a ticket punch and a grudge. Everyone pays. Big rigs pay double.',
+    text: 'A bridge crone with a ticket punch and a grudge. Everyone pays. Big rigs pay double.',
     symbol: '🪙',
   },
   {

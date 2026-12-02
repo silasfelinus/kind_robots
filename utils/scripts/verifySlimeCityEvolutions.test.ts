@@ -9,9 +9,8 @@ import {
   type Side,
   type TeamId,
 } from '../slimeCity/prototypes'
-import { MYTHIC_CARDS, MYTHIC_WAVE_IDS } from '../slimeCity/mythicCards'
+import { MYTHIC_CARDS, PACK_WAVE_IDS } from '../slimeCity/mythicCards'
 import { CLASH_TWISTS } from '../slimeCity/clashTwists'
-import { EXCHANGE_EVOLUTIONS } from '../slimeCity/evolutions/exchange'
 import {
   CLASH_EVOLUTIONS,
   clashCardFlavor,
@@ -41,10 +40,11 @@ import {
   type ClashUnit,
 } from '../slimeCity/clash'
 import { slimeCardArtId, slimeArtId } from '../slimeCity/artManifest'
+import { FUSION_PART_CARDS } from '../slimeCity/fusionCards'
 
 // Crew reviews cover each crew's core 40; the t-080 mythic wave has its
 // own suite (verifySlimeCityMythics).
-const coreCards = CARDS.filter((card) => !MYTHIC_WAVE_IDS.has(card.id))
+const coreCards = CARDS.filter((card) => !PACK_WAVE_IDS.has(card.id))
 
 /** A card crafted wholly in evolutions/*.ts, not one of the first seventy's
  * twist fighters with a layered stage (slime-city/t-081). */
@@ -71,18 +71,22 @@ for (const card of CARDS)
     CLASH_TWISTS[card.id] || CLASH_EVOLUTIONS[card.id],
     card.id + ' has a crafted evolution',
   )
-assert.equal(CARDS.length, 300 + MYTHIC_CARDS.length)
+assert.equal(CARDS.length, 300 + MYTHIC_CARDS.length + FUSION_PART_CARDS.length)
 
 // Meat Exchange evolution faces are occult, not generic corporate paperwork.
 // The mechanical abilities are still exercised by the full evolution suite below.
-const exchangeStages = Object.values(EXCHANGE_EVOLUTIONS).flatMap((e) => [
-  e[2].title,
-  e[3].title,
-  ...(e.choice ? [e.choice.stage.title] : []),
-])
+// The design pass re-homed some Exchange stages (designPass.ts), so the check
+// reads every Exchange card's registered evolution.
+const exchangeStages = Object.entries(CLASH_EVOLUTIONS)
+  .filter(([id]) => cardById(id).team === 'exchange')
+  .flatMap(([, e]) => [
+    e[2].title,
+    e[3].title,
+    ...(e.choice ? [e.choice.stage.title] : []),
+  ])
 assert.equal(
   exchangeStages.length,
-  63,
+  77,
   'all Exchange stages have authored titles',
 )
 assert.equal(new Set(exchangeStages).size, exchangeStages.length)
@@ -180,7 +184,8 @@ assert.match(
 )
 
 // --- The pilot is a full Solo Clash side: twenty Catgirls, every one with
-// its own level-two and level-three story (eight twists + twelve crafted, with
+// its own level-two and level-three story (six twists + fourteen crafted since
+// the design pass rewrote Mau and the Queen as crafted characters, with
 // the crafted Second Pounce Rig left to the deck builder). Silas, 2026-11-11
 // PT, "yes on gear to fighters": the Ninth Life Collar folds into the Alley
 // Veterinarian, a fighter born with its Regen.
@@ -192,8 +197,8 @@ assert.match(
     assert.equal(cardById(id).team, 'catgirls', id)
     assert.ok(CLASH_TWISTS[id] || CLASH_EVOLUTIONS[id], id + ' evolves')
   }
-  assert.equal(deck.filter((id) => CLASH_TWISTS[id]).length, 8)
-  assert.equal(deck.filter((id) => crafted(id)).length, 12)
+  assert.equal(deck.filter((id) => CLASH_TWISTS[id]).length, 6)
+  assert.equal(deck.filter((id) => crafted(id)).length, 14)
   assert.ok(!deck.includes('s3-catgirls-pounce-rig'))
   assert.ok(!deck.includes('ninthlife'))
   const fighters = deck.filter((id) => cardById(id).kind === 'creature')
@@ -269,13 +274,14 @@ const mine = (s: ClashState, id: string) =>
   s.units.find((u) => u.side === 'player' && u.cardId === id && !u.token)
 
 // Bloodfairies editorial: review every one of the 40 faction identities,
-// including the ten original hand-built twists. Spells cannot trigger combat
+// including the original hand-built twists. Spells cannot trigger combat
 // hooks; their upgraded on-cast text must describe real actions.
 {
   const cards = coreCards.filter((card) => card.team === 'bloodfairies')
   assert.equal(cards.length, 40, 'all 40 Bloodfairies cards are covered')
-  assert.equal(cards.filter((card) => CLASH_TWISTS[card.id]).length, 10)
-  assert.equal(cards.filter((card) => crafted(card.id)).length, 30)
+  // The design pass rewrote the Queen's twist as a crafted character.
+  assert.equal(cards.filter((card) => CLASH_TWISTS[card.id]).length, 9)
+  assert.equal(cards.filter((card) => crafted(card.id)).length, 31)
   for (const card of cards) {
     const evo = crafted(card.id) ? CLASH_EVOLUTIONS[card.id] : undefined
     for (const level of [1, 2, 3] as const)
@@ -413,18 +419,17 @@ function bloodBoard(units: ClashUnit[]): ClashState {
   )
 }
 
-// The former stat-only Chimera apex now shares REGEN with a hurt neighbor.
+// Madame Chimera (design pass, 2026-12-02 PT) upgrades the escapees around
+// her: at L3 her arrival levels up every other ally and patches them up.
 {
   const helped = cast(
-    board([fighter('player', 1, 1, { hp: 2 })]),
+    board([fighter('player', 1, 1, { hp: 2, level: 1 })]),
     'chimera',
     2,
     3,
   )
-  assert.ok(
-    at(helped, 1)!.keywords.includes('regen'),
-    'apex mutation lends regenerative DNA to an adjacent friend',
-  )
+  assert.equal(at(helped, 1)!.level, 2, 'The Pride Evolves levels up an ally')
+  assert.ok(at(helped, 1)!.hp > 2, 'and patches the ally up')
   const isolated = cast(board([]), 'chimera', 2, 3)
   assert.equal(
     isolated.units.filter((unit) => unit.side === 'player').length,
@@ -433,14 +438,15 @@ function bloodBoard(units: ClashUnit[]): ClashState {
   )
 }
 
-// --- Catgirls full-faction review: 10 legacy arcs + 30 data-authored arcs.
+// --- Catgirls full-faction review: 8 legacy arcs + 32 data-authored arcs.
 // Only units can tap or trigger combat abilities. A spell with an on-hit
 // ability prints plausible rules but can NEVER perform it; catch that here.
 {
   const cards = coreCards.filter((card) => card.team === 'catgirls')
   assert.equal(cards.length, 40, 'the complete Gene Riot inventory')
-  assert.equal(cards.filter((card) => CLASH_TWISTS[card.id]).length, 10)
-  assert.equal(cards.filter((card) => crafted(card.id)).length, 30)
+  // The design pass rewrote Mau and the Chimera as crafted characters.
+  assert.equal(cards.filter((card) => CLASH_TWISTS[card.id]).length, 8)
+  assert.equal(cards.filter((card) => crafted(card.id)).length, 32)
   for (const card of cards) {
     assert.ok(CLASH_TWISTS[card.id] || CLASH_EVOLUTIONS[card.id], card.id)
     for (const level of [1, 2, 3])
@@ -694,17 +700,18 @@ function bloodBoard(units: ClashUnit[]): ClashState {
   assert.equal(at(s, 7)!.hp, 9, 'not the weaker one')
   assert.ok(tiger.hp < tiger.maxHp, 'and takes a hit back')
 }
-// Gutterglass Scout L3: the shield always; the roar only with a crowd.
+// Gutterglass Scout L3 (design pass, 2026-12-02 PT): she leads the breakout,
+// teaching every ally PROWL on arrival; a lone scout summons nobody.
 {
   const lonely = cast(board([]), 's3-catgirls-glasswalker', 2)
-  assert.equal(mine(lonely, 's3-catgirls-glasswalker')!.guard, 3)
+  assert.equal(lonely.units.filter((unit) => unit.side === 'player').length, 1)
   const crowd = cast(
     board([fighter('player', 0, 1), fighter('player', 4, 2)]),
     's3-catgirls-glasswalker',
     2,
   )
-  assert.equal(at(crowd, 1)!.surge, 1, 'the crowd roars')
-  assert.equal(at(lonely, 1), undefined)
+  for (const uid of [1, 2])
+    assert.ok(at(crowd, uid)!.keywords.includes('prowl'), 'the crowd prowls')
 }
 // Mutual Aid L3: the healthy get stronger for good, the hurt are healed.
 {
@@ -753,20 +760,18 @@ function bloodBoard(units: ClashUnit[]): ClashState {
   )
   assert.ok(at(s, 9)!.hp < 30, "Hangman's Line hunts the strongest foe")
 }
-// Second Pounce Rig L3: a knockout sends the wearer's power into the boss.
+// Juniper Two-Leap (was Second Pounce Rig; design pass, 2026-12-02 PT): at
+// L3 the loner leaps at the rival boss at the start of every turn.
 {
-  let s = cast(
-    board([
-      fighter('player', 1, 1, { attack: 4 }),
-      fighter('enemy', 1, 9, { hp: 1, attack: 1 }),
-    ]),
-    's3-catgirls-pounce-rig',
-    1,
-  )
+  const finishTurn = (k: ClashState, side: 'player' | 'enemy') => {
+    k = passClash(k, side)
+    while (nextClashStrike(k, side) >= 0) k = strikeClash(k, side)
+    return endClashTurn(k, side)
+  }
+  let s = finishTurn(cast(board([]), 's3-catgirls-pounce-rig', 2), 'player')
   const before = s.boss.enemy
-  s = passClash(s, 'player')
-  while (nextClashStrike(s, 'player') >= 0) s = strikeClash(s, 'player')
-  assert.ok(s.boss.enemy < before, 'the second pounce lands on the boss')
+  s = finishTurn(s, 'enemy')
+  assert.ok(s.boss.enemy < before, 'the second leap lands on the boss')
 }
 
 // Black Market Run (Splice Runner's other level three): draws two, and the
@@ -1134,8 +1139,9 @@ for (const id of Object.keys(CLASH_EVOLUTIONS)) {
 {
   const cards = coreCards.filter((card) => card.team === 'ironjaw')
   assert.equal(cards.length, 40)
-  assert.equal(cards.filter((card) => CLASH_TWISTS[card.id]).length, 10)
-  assert.equal(cards.filter((card) => crafted(card.id)).length, 30)
+  // The design pass rewrote Scrapper and Juggernaut as crafted characters.
+  assert.equal(cards.filter((card) => CLASH_TWISTS[card.id]).length, 8)
+  assert.equal(cards.filter((card) => crafted(card.id)).length, 32)
   for (const card of cards) {
     const evo = crafted(card.id) ? CLASH_EVOLUTIONS[card.id] : undefined
     if (!evo) continue
@@ -1217,14 +1223,17 @@ const ironWorker = (lane: number, uid: number) =>
   assert.ok(welder.keywords.includes('pierce'))
 }
 
-// Forklift Chock is a plated lizard since t-079: at L3 she wedges armor
-// and a shield onto the worker beside her as she arrives.
+// Chockie Pimm (was Forklift Chock; design pass, 2026-12-02 PT): at L3 she
+// throws herself in front of the whole dock, giving every ally a last chance.
 {
-  const s = ironBoard([ironWorker(1, 80)])
-  const before = s.units.find((unit) => unit.uid === 80)!.armor
+  const s = ironBoard([ironWorker(1, 80), ironWorker(4, 81)])
   const armed = ironPlay(s, 's3-ironjaw-forklift-chock')
-  assert.ok(at(armed, 80)!.armor > before)
-  assert.equal(at(armed, 80)!.guard, 1)
+  for (const uid of [80, 81])
+    assert.equal(
+      at(armed, uid)!.lastChance,
+      's3-ironjaw-forklift-chock',
+      'Whole Dock Covered rescues ally ' + uid,
+    )
 }
 
 // Union Bolt Clamp still shelters the home line and locks out the rival
@@ -1371,20 +1380,22 @@ const tideFoe = (lane: number, uid: number, extra: Partial<ClashUnit> = {}) =>
   )
 }
 
-// Periscope Lens keeps spotting for both neighbors at L3.
+// Pip Ogle (was Periscope Lens; design pass, 2026-12-02 PT): at L3 her tap
+// snipes the strongest rival anywhere on the board and stuns it.
 {
   const s = tideBoard([
-    fighter('player', 1, 65, { fresh: false }),
-    fighter('player', 2, 66, { fresh: false }),
-    fighter('player', 3, 67, { fresh: false }),
+    tideFoe(0, 65, { attack: 1, hp: 9, maxHp: 9 }),
+    tideFoe(4, 66, { attack: 6, hp: 9, maxHp: 9 }),
   ])
-  const after = tidePlay(s, 's3-undertow-periscope-lens', 2)
-  for (const uid of [65, 67])
-    assert.equal(
-      clashPower(after, at(after, uid)!),
-      clashPower(s, at(s, uid)!) + 1,
-      'spotter aura survives L3',
-    )
+  const landed = tidePlay(s, 's3-undertow-periscope-lens', 2)
+  const ready = structuredClone(landed)
+  ready.plays.player = 0
+  const pip = mine(ready, 's3-undertow-periscope-lens')!
+  pip.fresh = false
+  const fired = activateClash(ready, 'player', pip.uid)
+  assert.ok(at(fired, 66)!.hp < 9, 'Firing Solution hits the strongest')
+  assert.ok(at(fired, 66)!.rooted, 'and pins it down')
+  assert.equal(at(fired, 65)!.hp, 9, 'the weaker rival is spared')
 }
 
 // Tunnel Harpoon keeps its barbs: +2 power against a stunned foe at L3.

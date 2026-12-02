@@ -510,19 +510,6 @@ export const CLASH_V2_CREW_ADJUSTMENT: CrewLifeTuning = {
     calico: [1, 0, 0],
   },
 }
-// TEMP-TUNE
-if (typeof process !== 'undefined' && process.env?.KR_TUNE)
-  Object.assign(CLASH_V2_CREW_ADJUSTMENT.base, JSON.parse(process.env.KR_TUNE))
-if (typeof process !== 'undefined' && process.env?.KR_CARD)
-  Object.assign(
-    CLASH_V2_CREW_ADJUSTMENT.cardLife!,
-    JSON.parse(process.env.KR_CARD),
-  )
-if (typeof process !== 'undefined' && process.env?.KR_OPEN)
-  Object.assign(
-    CLASH_V2_CREW_ADJUSTMENT.opening,
-    JSON.parse(process.env.KR_OPEN),
-  )
 // Damage specials that once cost two plays keep their extra punch now that
 // every special costs one (see clashPlayCost).
 const CLASH_V2_HEAVY_DAMAGE: Partial<Record<string, number>> = {

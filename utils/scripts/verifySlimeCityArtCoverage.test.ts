@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { CARDS } from '../slimeCity/prototypes'
-import { MYTHIC_WAVE_IDS } from '../slimeCity/mythicCards'
+import { PACK_WAVE_IDS } from '../slimeCity/mythicCards'
 import {
   SLIME_CITY_ART,
   slimeArtId,
@@ -12,8 +12,8 @@ import {
 // borrowed by two different slots, or an evolution key for a card that no
 // longer exists would each ship as a visible defect.
 
-// 1. Every catalog card has its own base painting. The t-080 mythic wave is
-// the one exception while its art ledger renders: a wave card without a
+// 1. Every catalog card has its own base painting. The pack waves (the t-080
+// mythic wave and the fusion parts) are the one exception while its art ledger renders: a wave card without a
 // painting shows its crew art in an image-shaped slot until it lands, and
 // once it lands it is held to every check below.
 const cardIds = new Set(CARDS.map((card) => card.id))
@@ -21,12 +21,12 @@ assert.equal(cardIds.size, CARDS.length, 'card ids are unique')
 const awaitingArt = new Set(
   CARDS.filter(
     (card) =>
-      MYTHIC_WAVE_IDS.has(card.id) && slimeArtId('cards', card.id) === null,
+      PACK_WAVE_IDS.has(card.id) && slimeArtId('cards', card.id) === null,
   ).map((card) => card.id),
 )
 const illustrated = CARDS.filter((card) => !awaitingArt.has(card.id))
 assert.equal(
-  CARDS.length - MYTHIC_WAVE_IDS.size,
+  CARDS.length - PACK_WAVE_IDS.size,
   300,
   'CLASH catalog keeps all 300 core card ids',
 )
@@ -97,7 +97,7 @@ const PENDING_EVOLUTION_ART_BASELINE: Record<string, number> = {
   mercenary: 0,
 }
 const pending: Record<string, string[]> = {}
-for (const card of CARDS.filter((c) => !MYTHIC_WAVE_IDS.has(c.id))) {
+for (const card of CARDS.filter((c) => !PACK_WAVE_IDS.has(c.id))) {
   const team = String((card as { team?: string }).team ?? 'none')
   const missing =
     slimeArtId('evolutions', card.id + '@2') === null ||
@@ -122,5 +122,5 @@ for (const [team, baseline] of Object.entries(PENDING_EVOLUTION_ART_BASELINE)) {
 console.log(
   `Slime City art coverage verified: 300/300 core base cards, ${owner.size} unique ArtImages, ` +
     `${300 - total}/300 cards with L2 and L3 paintings (${total} pending); ` +
-    `mythic wave awaiting art: ${awaitingArt.size}/${MYTHIC_WAVE_IDS.size}`,
+    `pack waves awaiting art: ${awaitingArt.size}/${PACK_WAVE_IDS.size}`,
 )

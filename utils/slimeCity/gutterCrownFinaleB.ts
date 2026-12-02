@@ -199,7 +199,7 @@ export const GUTTER_CROWN_FINALE_B: Card[] = [
   },
   {
     id: 's3-riot-posthumous-saint',
-    name: 'Saint Ignatia, the Last Bow',
+    name: 'Ignatia Ashgrave, the Last Bow',
     kind: 'creature',
     team: 'riot',
     cost: 4,

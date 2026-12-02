@@ -44,7 +44,14 @@ export const MYTHIC_ANSWER_RARE_IDS: ReadonlySet<string> = new Set([
 export const MYTHIC_WAVE_IDS: ReadonlySet<string> = new Set([
   ...MYTHIC_IDS,
   ...MYTHIC_ANSWER_RARE_IDS,
-  // The fusion wave (fusionCards.ts) is pack-only beyond the core 300 too.
+])
+
+/**
+ * Every pack-only card beyond the core 300: the mythic wave plus the fusion
+ * wave (fusionCards.ts). Story, tower and alley rewards leave all of it out.
+ */
+export const PACK_WAVE_IDS: ReadonlySet<string> = new Set([
+  ...MYTHIC_WAVE_IDS,
   ...FUSION_WAVE_IDS,
 ])
 

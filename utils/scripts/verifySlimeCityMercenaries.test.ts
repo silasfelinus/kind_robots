@@ -1,3 +1,4 @@
+import { FUSION_WAVE_IDS } from '../slimeCity/fusionCards'
 import assert from 'node:assert/strict'
 import {
   CARDS,
@@ -41,8 +42,13 @@ assert.equal(
 assert.equal(new Set(CARDS.map((card) => card.id)).size, CARDS.length)
 assert.equal(new Set(CARDS.map((card) => card.name)).size, CARDS.length)
 assert.equal(
+  // Fusion parts (fusionCards.ts) are commons and uncommons outside the
+  // one-rare-in-three core.
   CARDS.filter(
-    (card) => rarityOf(card) !== 'rare' && rarityOf(card) !== 'mythic',
+    (card) =>
+      !FUSION_WAVE_IDS.has(card.id) &&
+      rarityOf(card) !== 'rare' &&
+      rarityOf(card) !== 'mythic',
   ).length,
   (RARE_COUNT - MYTHIC_ANSWER_RARE_IDS.size) * 2,
 )

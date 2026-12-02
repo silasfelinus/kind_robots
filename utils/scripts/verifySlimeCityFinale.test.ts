@@ -31,8 +31,9 @@ import {
   MYTHIC_ANSWER_RARE_IDS,
   MYTHIC_CARDS,
   MYTHIC_IDS,
-  MYTHIC_WAVE_IDS,
+  PACK_WAVE_IDS,
 } from '../slimeCity/mythicCards'
+import { FUSION_PART_CARDS } from '../slimeCity/fusionCards'
 
 const additions = [...GUTTER_CROWN_FINALE_A, ...GUTTER_CROWN_FINALE_B]
 const rarityCodes = new Set([
@@ -42,9 +43,9 @@ const rarityCodes = new Set([
 assert.equal(additions.length, 96)
 assert.equal(rarityCodes.size, 32)
 // The complete core is 300 cards; the t-080 mythic wave sits on top of it.
-const core = CARDS.filter((c) => !MYTHIC_WAVE_IDS.has(c.id))
+const core = CARDS.filter((c) => !PACK_WAVE_IDS.has(c.id))
 assert.equal(core.length, 300)
-assert.equal(CARDS.length, 300 + MYTHIC_CARDS.length)
+assert.equal(CARDS.length, 300 + MYTHIC_CARDS.length + FUSION_PART_CARDS.length)
 assert.equal(RARE_COUNT, 100 + MYTHIC_ANSWER_RARE_IDS.size)
 assert.equal(MYTHIC_COUNT, MYTHIC_IDS.size)
 assert.equal(new Set(CARDS.map((c) => c.id)).size, CARDS.length)

@@ -6,7 +6,6 @@
 // character with its own move, and a few samey fighters got new stages.
 // Registered last in clashEvolutions.ts, so these replace older stages.
 import {
-  armor,
   boss,
   bounce,
   charm,
@@ -118,7 +117,7 @@ export const DESIGN_PASS_EVOLUTIONS: Record<string, CardEvolution> = {
       on('kill', shift('self', 'engage'), heal(2, 'self')),
     ]),
     3: stage('Bloodhound Protocol', [
-      on('kill', shift('self', 'engage'), duel('across')),
+      on('kill', shift('self', 'engage'), duel('weakestFoe')),
     ]),
   },
   // Madame Chimera
@@ -145,10 +144,10 @@ export const DESIGN_PASS_EVOLUTIONS: Record<string, CardEvolution> = {
       on('tap', power(3, 'adjacentAllies')),
     ]),
   },
-  // Minnow (was Moshpit Tripcord)
+  // Minnow of the Pit (was Moshpit Tripcord)
   's3-bloodfairies-tripcord': {
     levelOneText: 'A pit kid who always has friends waiting to fill her spot.',
-    base: 'Minnow',
+    base: 'Minnow of the Pit',
     1: stage('Pulled Back Up', [
       on('death', summon('nearest', 1, 1, ['swarm'])),
     ]),
@@ -215,10 +214,8 @@ export const DESIGN_PASS_EVOLUTIONS: Record<string, CardEvolution> = {
       ),
     ]),
     3: stage('The Bass Drop', [
-      on(
-        'turnStart',
-        countdown(2, damage(6, 'laneFoes'), damage(1, 'adjacentAllies')),
-      ),
+      on('turnStart', countdown(2, damage(6, 'laneFoes'))),
+      on('tap', stun('across')),
     ]),
   },
   // Queen Safety Pin
@@ -298,7 +295,7 @@ export const DESIGN_PASS_EVOLUTIONS: Record<string, CardEvolution> = {
     levelOneText:
       "A crowbar forewoman who levers blockers out of the crew's way.",
     base: 'Ida Crowbarrow',
-    stats: { 3: { attack: 2 } },
+    stats: { 3: { attack: 1 } },
     2: stage('Leverage', [on('hit', push('target'))]),
     3: stage('Pry the Office Door', [
       on('hit', push('target'), when('acrossEmpty', pounce())),
@@ -485,7 +482,7 @@ export const DESIGN_PASS_EVOLUTIONS: Record<string, CardEvolution> = {
   },
   // Grizelda Tollmother (was Concealed Tollbooth)
   'merc-concealed-tollbooth': {
-    levelOneText: 'A troll whose every hit also tolls the rival boss.',
+    levelOneText: 'A toll crone whose every hit also tolls the rival boss.',
     base: 'Grizelda Tollmother',
     1: stage('Exact Change', [on('hit', boss(1))]),
     2: stage('Rush Hour Rates', [on('hit', boss(2), mend(1))]),
@@ -499,7 +496,7 @@ export const DESIGN_PASS_EVOLUTIONS: Record<string, CardEvolution> = {
     levelOneText:
       'A chef whose tap feeds her neighbors and plates the foe across.',
     base: 'Chef Ricochet',
-    stats: { 3: { attack: 4, hp: 10 } },
+    stats: { 3: { attack: 1, hp: 10 } },
     1: stage('Plate Returns', [
       on('tap', heal(2, 'adjacentAllies'), damage(2, 'across')),
     ]),
@@ -537,7 +534,7 @@ export const DESIGN_PASS_EVOLUTIONS: Record<string, CardEvolution> = {
     levelOneText:
       'An electrician who hums, then blows the alley every few turns.',
     base: 'Dunleavy Sparks',
-    stats: { 3: { attack: 4, hp: 11 } },
+    stats: { 3: { attack: 1, hp: 11 } },
     1: stage('Hum in the Walls', [
       on('turnStart', countdown(3, damage(3, 'laneFoes'))),
     ]),
@@ -553,7 +550,7 @@ export const DESIGN_PASS_EVOLUTIONS: Record<string, CardEvolution> = {
   'merc-dog-eared-mine': {
     levelOneText: 'A veteran drill sergeant who levels up your other cards.',
     base: 'Sergeant Bookmark',
-    stats: { 3: { attack: 4, hp: 12 } },
+    stats: { 3: { attack: 1, hp: 12 } },
     1: stage('Field Manual', [on('enter', promote('hand'))]),
     2: stage('Drill Sergeant', [on('enter', levelUp('adjacentAllies'))]),
     3: stage('Final Exam', [
@@ -585,7 +582,7 @@ export const DESIGN_PASS_EVOLUTIONS: Record<string, CardEvolution> = {
   'merc-squeaky-wheel': {
     levelOneText: 'A unicycling complainer who rolls to a new alley on a tap.',
     base: 'Mx. Wobblesby',
-    stats: { 3: { attack: 3, hp: 7 } },
+    stats: { 3: { attack: 1, hp: 7 } },
     1: stage('Pedal Over', [on('tap', shift('self', 'free'), heal(2, 'self'))]),
     2: stage('Formal Complaint', [
       on('tap', shift('self', 'engage'), stun('across')),
@@ -611,7 +608,7 @@ export const DESIGN_PASS_EVOLUTIONS: Record<string, CardEvolution> = {
   'merc-emergency-wings': {
     levelOneText: 'A daredevil who dives the rival boss over an empty alley.',
     base: 'Iris Updraft',
-    stats: { 3: { attack: 5, hp: 8 } },
+    stats: { 3: { attack: 1, hp: 8 } },
     1: stage('Ramp Jump', [on('enter', when('acrossEmpty', pounce()))]),
     2: stage('Crowd Goes Wild', [
       on('enter', pounce()),
@@ -641,7 +638,7 @@ export const DESIGN_PASS_EVOLUTIONS: Record<string, CardEvolution> = {
     levelOneText:
       'A cut-rate saint whose tap heals your most hurt ally and your boss.',
     base: 'Saint Dimity',
-    stats: { 3: { attack: 4, hp: 12 } },
+    stats: { 3: { attack: 1, hp: 12 } },
     1: stage('Small Mercies', [on('tap', heal(3, 'woundedAlly'), mend(1))]),
     2: stage('Patron of Lost Causes', [
       on('tap', heal(3, 'woundedAllies')),
@@ -655,7 +652,7 @@ export const DESIGN_PASS_EVOLUTIONS: Record<string, CardEvolution> = {
   'merc-union-suit': {
     levelOneText: 'A union heavy who hits hardest with workers on both sides.',
     base: 'Big Ruthie Flannelgut',
-    stats: { 3: { attack: 4, hp: 13 } },
+    stats: { 3: { attack: 1, hp: 13 } },
     1: stage('Picket Shift', [on('enter', guard(1, 'adjacentAllies'))], {
       flanked: 2,
     }),
@@ -741,6 +738,7 @@ export const DESIGN_PASS_EVOLUTIONS: Record<string, CardEvolution> = {
   // The fused leviathan: its level is its lowest piece's level.
   'merc-colossus-unclaimed': {
     levelOneText: 'Everything the city ever lost, come looking for its owners.',
+    base: 'The Unclaimed',
     1: stage('Lost and Found Announcement', [
       on('enter', bounce('strongestFoe'), damage(2, 'allFoes')),
       on('turnStart', countdown(3, banish('strongestFoe'))),
@@ -775,7 +773,6 @@ export const DESIGN_PASS_EVOLUTIONS: Record<string, CardEvolution> = {
   // Fifi Fishnet, the Slow Fuse (was Fishnet Fusewire)
   's3-riot-fusewire': {
     levelOneText: 'A one-drop fuse that burns toward a lane-wide pop.',
-    base: 'Fifi Fishnet',
     1: stage('Lit at Both Ends', [
       on('turnStart', countdown(3, damage(2, 'laneFoes'))),
     ]),
@@ -792,7 +789,6 @@ export const DESIGN_PASS_EVOLUTIONS: Record<string, CardEvolution> = {
   // Roxie Roman-Candle, Head Usher (was Late Show Rocket)
   's3-riot-night-market-rocket': {
     levelOneText: 'An usher who shoves the foe across out of her aisle.',
-    base: 'Roxie Roman-Candle',
     1: stage('This Way, Please', [on('enter', push('across'))]),
     2: stage('Seated by Force', [
       on('enter', push('across'), when('acrossEmpty', power(2, 'self'))),
@@ -805,7 +801,6 @@ export const DESIGN_PASS_EVOLUTIONS: Record<string, CardEvolution> = {
   's3-riot-confession-booth': {
     levelOneText:
       'A diva who survives one killing blow, then brings the house down.',
-    base: 'Desdemona Brimstone',
     1: stage('Not Before My Aria', [on('enter', rescue('self'))]),
     2: stage('The Diva Glare', [
       on('enter', rescue('self'), stun('strongestFoe')),
@@ -818,7 +813,6 @@ export const DESIGN_PASS_EVOLUTIONS: Record<string, CardEvolution> = {
   // Tallulah Hotfoot, Tap Dancer (was Scorched Platform Boots)
   's3-riot-charred-sneakers': {
     levelOneText: 'A tap dancer who skips her strike to kick sparks and slide.',
-    base: 'Tallulah Hotfoot',
     1: stage('Hotfoot Shuffle', [
       on('tap', damage(1, 'across'), shift('self', 'free')),
     ]),
@@ -829,11 +823,10 @@ export const DESIGN_PASS_EVOLUTIONS: Record<string, CardEvolution> = {
       on('tap', damage(2, 'laneFoes'), countdown(3, damage(4, 'allFoes'))),
     ]),
   },
-  // Saint Ignatia, the Last Bow (was Curtain-Call Medal)
+  // Ignatia Ashgrave, the Last Bow (was Curtain-Call Medal)
   's3-riot-posthumous-saint': {
     levelOneText:
       'The headliner: a heavy who makes the whole troupe burn brighter.',
-    base: 'Saint Ignatia',
     1: stage('Headliner', [], { aura: { n: 1, to: 'adjacentAllies' } }),
     2: stage('Top Billing', [on('death', sharpen(2, 'adjacentAllies'))], {
       aura: { n: 1, to: 'adjacentAllies' },
@@ -850,7 +843,6 @@ export const DESIGN_PASS_EVOLUTIONS: Record<string, CardEvolution> = {
   // Madame Cinders, Fortune-Teller (was Fortune-Teller of Sparks)
   's3-riot-alley-prophet': {
     levelOneText: 'A sturdy two-drop who dares the rival to strike her.',
-    base: 'Madame Cinders',
     2: stage('Crossed Palm', [on('tap', promote('hand'), damage(1, 'self'))]),
     3: stage('The Tower Card', [
       on('tap', promote('hand'), chance(50, damage(3, 'allFoes'))),
@@ -860,7 +852,6 @@ export const DESIGN_PASS_EVOLUTIONS: Record<string, CardEvolution> = {
   's2-riot-radioactive-parade-float': {
     levelOneText:
       'A slow parade queen who pelts random foes with flaming beads.',
-    base: 'Gloria Glowboat',
     1: stage('Throw Me Something', [on('roundEnd', damage(1, 'randomFoe'))]),
     2: stage('Flaming Beads', [
       on(
@@ -880,7 +871,6 @@ export const DESIGN_PASS_EVOLUTIONS: Record<string, CardEvolution> = {
   's1-golden-handshake': {
     levelOneText:
       'A friar who sells your neighbors strength for a little of their blood.',
-    base: 'Brother Goldpalm',
     1: stage('Small Indulgence', [
       on('tap', damage(1, 'adjacentAllies'), mend(2)),
     ]),
@@ -912,7 +902,6 @@ export const DESIGN_PASS_EVOLUTIONS: Record<string, CardEvolution> = {
   's3-exchange-late-fee-sticker': {
     levelOneText:
       'A one-drop acolyte whose mark makes the foe across hit softer.',
-    base: 'Sister Scab',
     1: stage('First Glyph', [], { hex: { n: 1, to: 'across' } }),
     2: stage("The Debtor's Mark", [on('death', devolve('across'))], {
       hex: { n: 1, to: 'across' },
@@ -926,7 +915,6 @@ export const DESIGN_PASS_EVOLUTIONS: Record<string, CardEvolution> = {
   // Deacon Rattlechain, Reliquary Keeper (was Reliquary Snare)
   's3-exchange-escrow-snare': {
     levelOneText: 'A chain-swinging deacon who stuns the rival he hits.',
-    base: 'Deacon Rattlechain',
     2: stage('Chain of Custody', [
       on('turnStart', countdown(3, bounce('across'))),
     ]),
@@ -937,17 +925,13 @@ export const DESIGN_PASS_EVOLUTIONS: Record<string, CardEvolution> = {
   // Mortimer Cartwright, Bone-Cart Driver (was Bone-Cart Summons)
   's3-exchange-repossession-notice': {
     levelOneText: 'A cart driver who grows stronger with every knockout.',
-    base: 'Mortimer Cartwright',
     2: stage('Bring Out Your Dead', [on('kill', promote('discard'))]),
-    3: stage('The Cart Comes Round', [
-      on('roundEnd', promote('discard'), mend(1)),
-    ]),
+    3: stage('The Bone Cart', [on('roundEnd', promote('discard'), mend(1))]),
   },
   // Brother Hearse, Pallbearer (was Pallbearer Greaves)
   's3-exchange-ledger-greaves': {
     levelOneText:
       'A pallbearer who catches a falling ally before the last blow.',
-    base: 'Brother Hearse',
     1: stage('Steady Shoulders', [on('enter', rescue('woundedAlly'))]),
     2: stage('Carried Out Feet First', [
       on('enter', rescue('adjacentAllies')),
@@ -962,7 +946,6 @@ export const DESIGN_PASS_EVOLUTIONS: Record<string, CardEvolution> = {
   's3-exchange-collection-badge': {
     levelOneText:
       'A heavy bishop who tithes your whole crew to heal your boss.',
-    base: 'Bishop Marrowmere',
     1: stage('Collection Plate', [
       on('tap', damage(1, 'otherAllies'), mend(3)),
     ]),
@@ -979,7 +962,6 @@ export const DESIGN_PASS_EVOLUTIONS: Record<string, CardEvolution> = {
   's1-debt-garnish': {
     levelOneText:
       'A sturdy widow who gives her own level away to her neighbors.',
-    base: 'Widow Ossory',
     2: stage('Early Inheritance', [
       on('tap', devolve('self'), levelUp('adjacentAllies')),
     ]),
@@ -991,7 +973,6 @@ export const DESIGN_PASS_EVOLUTIONS: Record<string, CardEvolution> = {
   // Brother Cleaver, Altar Butcher (was Altar-Guard Butcher)
   's3-exchange-hostile-takeover-goon': {
     levelOneText: 'A butcher who gets stronger with each knockout.',
-    base: 'Brother Cleaver',
     2: stage('Drag to the Altar', [on('tap', duel('weakestFoe'))]),
     3: stage('The Holy Cut', [
       on('tap', duel('strongestFoe')),
@@ -1001,7 +982,6 @@ export const DESIGN_PASS_EVOLUTIONS: Record<string, CardEvolution> = {
   // Little Brother Lancet, Choirboy (was Vein-Tithe Novice)
   's3-exchange-wage-garnisher': {
     levelOneText: 'A one-drop choirboy whose hits feed your boss.',
-    base: 'Little Brother Lancet',
     1: stage('First Draw of Blood', [on('hit', mend(1))]),
     2: stage('Hymn of the Lancet', [
       on('hit', mend(1)),
@@ -1030,6 +1010,7 @@ export const DESIGN_PASS_EVOLUTIONS: Record<string, CardEvolution> = {
   // The fused war-mare: her level is her lower half's level.
   'riot-panto-warhorse': {
     levelOneText: 'Two performers, one costume, two alleys of fireworks.',
+    base: 'Dame Gallopa',
     1: stage('Oh Yes It Is!', [
       on('turnStart', countdown(2, damage(2, 'laneFoes'), boss(2))),
     ]),

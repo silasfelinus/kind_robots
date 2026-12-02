@@ -39,11 +39,11 @@ import {
   type Side,
   type TeamId,
 } from '../slimeCity/prototypes'
-import { MYTHIC_WAVE_IDS } from '../slimeCity/mythicCards'
+import { PACK_WAVE_IDS } from '../slimeCity/mythicCards'
 
 // Constructed archetypes draw from each crew's core 40; the t-080 mythic wave
 // has its own deck sweep (verifySlimeCityMythics).
-const coreCards = CARDS.filter((c) => !MYTHIC_WAVE_IDS.has(c.id))
+const coreCards = CARDS.filter((c) => !PACK_WAVE_IDS.has(c.id))
 
 const ARCHETYPES = [
   'starter',

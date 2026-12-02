@@ -343,10 +343,10 @@ export const DESIGN_PASS_EVOLUTIONS: Record<string, CardEvolution> = {
     levelOneText: 'A slow war machine whose boiler builds toward a blast.',
     base: 'Maw-9000',
     1: stage('Cold Start', [
-      on('turnStart', countdown(4, damage(3, 'across'))),
+      on('turnStart', countdown(3, damage(3, 'across'))),
     ]),
     2: stage('Boiler Warming', [
-      on('turnStart', countdown(3, damage(4, 'laneFoes'))),
+      on('turnStart', countdown(2, damage(3, 'laneFoes'))),
     ]),
     3: stage('Maw Unleashed', [
       on('enter', damage(3, 'laneFoes')),

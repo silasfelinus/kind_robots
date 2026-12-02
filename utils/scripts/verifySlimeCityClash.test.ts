@@ -2940,8 +2940,10 @@ for (const version of [1, 2] as const) {
   )
 }
 
-// Constructed heavy removal competes with two separate plays. V1 keeps its
-// original power; actual V2 damage and the printed rules must agree.
+// Heavy removal once competed with two separate plays. Since the
+// one-vs-two-play audit (2026-12-01 PT) every special costs one play and
+// keeps its V2 punch. V1 keeps its original power; actual V2 damage and the
+// printed rules must agree.
 for (const [id, extra] of [
   ['s2-exchange-compound-interest-notice', 3],
   ['s3-exchange-compound-notice', 3],
@@ -2951,7 +2953,7 @@ for (const [id, extra] of [
 ] as const) {
   const card = cardById(id)
   assert.equal(card.kind, 'spell')
-  assert.equal(clashPlayCost(card), 2)
+  assert.equal(clashPlayCost(card), 1)
   for (const level of [1, 2, 3])
     assert.equal(
       clashBalance(card, level, 2).power,

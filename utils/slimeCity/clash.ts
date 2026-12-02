@@ -491,10 +491,15 @@ export const CLASH_V2_CREW_ADJUSTMENT: CrewLifeTuning = {
     // bursts and the Exchange's boss healing; re-tuned by CPU sweep over
     // three 40-seed sets (3,600 games): every crew 45.3-55.3% (acceptance
     // 46.5-52.3%, worst head-to-head 31.3%) and 46.3-51.9% with mythic decks.
-    bloodfairies: [-0.5, 0, -0.5],
-    undertow: [-0.5, -1.5, -0.5],
+    // Design pass (2026-12-02 PT): the fighters rewritten from gear, plus
+    // the merge from main, moved Bloodfairies to 63% and Undertow to 44%.
+    // Re-tuned with the two cardLife entries below: every crew 47.5-54.5%
+    // and worst head-to-head 31.3% on the acceptance seeds; 45.0-56.5% on
+    // two 150-seed sets and 45.0-54.4% with mythic decks.
+    bloodfairies: [-1.5, -0.5, -0.5],
+    undertow: [-0.5, -1, -0.5],
     riot: [-0.5, 0, 0],
-    exchange: [0, -0.5, -0.5],
+    exchange: [0, 0, -0.5],
   },
   opening: {
     ironjaw: [0, 1],
@@ -508,6 +513,10 @@ export const CLASH_V2_CREW_ADJUSTMENT: CrewLifeTuning = {
     welder: [1, 0, 0],
     's1-scrap-welder': [1, 0, 0],
     calico: [1, 0, 0],
+    // Design pass: Ironjaw's racer holds against Undertow's stuns, and the
+    // Leviathan stops sweeping the Exchange.
+    's3-ironjaw-coal-racer': [1, 1, 0],
+    's3-undertow-sewer-leviathan': [-1, -1, 0],
   },
 }
 // Damage specials that once cost two plays keep their extra punch now that

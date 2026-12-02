@@ -18,6 +18,9 @@ const RAINBOW = 'rainbow-bullet-hell-space-princess'
 const PLUMBER = 'save-the-plumber'
 const GHOST = 'zuzu-ghost-trail'
 const BRICK = 'brick-bloom'
+const RAIN = 'rain-catcher'
+const HEDGEHOG = 'hedgehog-crossing'
+const clearCabinets = [RAIN, HEDGEHOG]
 // Conductor rainbow t-063: the smallest phone portrait still draws every hostile pellet body at least this many
 // CSS px across (and its dark halo larger still), so a bullet never shrinks below a readable dot.
 const HOSTILE_SHOT_MIN_CSS_PX = 8
@@ -27,6 +30,11 @@ const cases = [
   { slug: RAINBOW, width: 390, height: 844, touch: true },
   { slug: RAINBOW, width: 844, height: 390, touch: true },
   { slug: GHOST, width: 768, height: 1024, touch: true },
+  { slug: RAIN, width: 390, height: 844, touch: true },
+  { slug: RAIN, width: 667, height: 375, touch: true },
+  { slug: HEDGEHOG, width: 390, height: 844, touch: true },
+  { slug: HEDGEHOG, width: 667, height: 375, touch: true },
+  { slug: HEDGEHOG, width: 810, height: 1016, touch: true },
   { slug: BRICK, width: 390, height: 844, touch: true },
   { slug: BRICK, width: 768, height: 1024, touch: true },
   { slug: BRICK, width: 1024, height: 1366, touch: true },
@@ -139,6 +147,10 @@ try {
           await page.mouse.up()
           assert.equal(await page.locator('.cabinet-dpad').count(), 0)
         }
+        if (clearCabinets.includes(testCase.slug)) {
+          await page.keyboard.press('Enter')
+          await page.waitForSelector('.cabinet-overlay--clear')
+        }
         if (testCase.slug === RAINBOW) {
           await startRainbowRun(page)
           if (testCase.seats === 4)
@@ -161,7 +173,7 @@ try {
           const canvas = document.querySelector('.cabinet-canvas')
           const controls = [
             ...document.querySelectorAll(
-              '.cabinet-overlay .cabinet-dpad, .cabinet-overlay .cabinet-ball, .cabinet-pause-chip',
+              '.cabinet-overlay .cabinet-dpad, .cabinet-overlay .cabinet-ball, .cabinet-pause-chip, .cabinet-corner-chips',
             ),
           ].map(rect)
           return {
@@ -216,6 +228,26 @@ try {
             assert.ok(
               visibleWithin(rect, testCase.width, testCase.height),
               `${label}: control ${index} is reachable: ${JSON.stringify(rect)}`,
+            )
+          }
+        }
+        if (clearCabinets.includes(testCase.slug)) {
+          const stage = metrics.stage
+          assert.ok(
+            metrics.controls.length >= 4,
+            `${label}: controls are present`,
+          )
+          for (const control of metrics.controls) {
+            assert.ok(
+              visibleWithin(control, testCase.width, testCase.height),
+              `${label}: control stays reachable ${JSON.stringify(control)}`,
+            )
+            assert.ok(
+              control.right <= stage.left + 1 ||
+                control.left >= stage.right - 1 ||
+                control.bottom <= stage.top + 1 ||
+                control.top >= stage.bottom - 1,
+              `${label}: control does not cover the playfield ${JSON.stringify(control)}`,
             )
           }
         }

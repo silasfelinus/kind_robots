@@ -318,6 +318,8 @@ export const ARCADE_GAMES: ArcadeGameMeta[] = [
     accent: '#86efac',
     shelf: 'growing',
     controls: 'Hop, dash',
+    touchClearStage: true,
+    touchClearMinShare: 0,
   },
   {
     slug: 'ribbon-riders',
@@ -508,6 +510,8 @@ export const ARCADE_GAMES: ArcadeGameMeta[] = [
     accent: '#38bdf8',
     shelf: 'growing',
     controls: 'Aim, burst',
+    touchClearStage: true,
+    touchClearMinShare: 0,
   },
   {
     slug: 'brick-bloom',

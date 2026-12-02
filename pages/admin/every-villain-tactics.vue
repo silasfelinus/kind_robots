@@ -638,9 +638,7 @@
                       :key="beat"
                       class="evt-crew-beat"
                       role="listitem"
-                      :data-art-image-id="
-                        magicCrewReceipt(kind, beat)?.imageId
-                      "
+                      :data-art-image-id="magicCrewReceipt(kind, beat)?.imageId"
                     >
                       <div class="evt-crew-beat-image">
                         <img
@@ -2820,7 +2818,10 @@ function unitPortrait(unit: Unit): string | null {
     const id = paintedLieutenantArtId(unit)
     return id ? (paintedArt.images[id]?.src ?? null) : null
   }
-  const crew = crewUnitArtReceipt(unit) ?? accidentCrewPortrait(unit) ?? magicCrewPortrait(unit)
+  const crew =
+    crewUnitArtReceipt(unit) ??
+    accidentCrewPortrait(unit) ??
+    magicCrewPortrait(unit)
   const combat = crewCombatReceipt(unit, store.state.impact)
   const groupId = paintedCrewArtId(unit)
   const group = groupId ? paintedArt.images[groupId]?.src : null

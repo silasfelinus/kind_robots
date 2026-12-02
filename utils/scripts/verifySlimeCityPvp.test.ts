@@ -980,8 +980,13 @@ console.log('Slime City Chromebook duel layout contract PASS')
   )
   // Silas, 2026-11-24 PT: "Most of that header for slime city can be
   // deleted entirely. Forfeit is a button in settings control." The site
-  // header is the only header; back and forfeit live in the console gear.
-  assert.doesNotMatch(duel, /<header-page-bar/)
+  // header is the only header; the owner now requests a docked VS link.
+  assert.equal(duel.match(/<header-page-bar\b/g)?.length, 1)
+  assert.match(
+    duel,
+    /<header-page-bar[^>]*>[\s\S]*?to="\/play\/slime-city\?vs=1"[\s\S]*?data-testid="slime-pvp-header-back"[\s\S]*?<\/header-page-bar>/,
+    'back to VS is docked in the shared site header',
+  )
   assert.match(
     duel,
     /<SlimeCityQuickSettings[^>]*>[\s\S]*?data-testid="slime-pvp-forfeit"[\s\S]*?<\/SlimeCityQuickSettings>/,

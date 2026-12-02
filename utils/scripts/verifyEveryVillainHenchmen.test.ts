@@ -1227,43 +1227,96 @@ for (const identity of IDENTITY_ARCS) {
             latchScenes(battle, script, stage)
             const scene = pendingScriptScene(battle, script)
             if (!scene) return
-            const path = scene.trigger.kind === 'closing' &&
-              scene.trigger.outcome === 'victory' ? [choice] : []
+            const path =
+              scene.trigger.kind === 'closing' &&
+              scene.trigger.outcome === 'victory'
+                ? [choice]
+                : []
             const walk = walkScene(scene, path, { state: battle, perspective })
             assert.ok(walk?.done, scene.id)
             assert.ok(finishScene(battle, scene, path, perspective))
             assert.equal(finishScene(battle, scene, path, perspective), false)
-            if (scene.trigger.kind === 'closing' && scene.trigger.outcome === 'victory') {
-              assert.equal(walk.nodes.at(-1)?.id, choice === 0 ? 'mercy' : 'custody')
-              assert.ok(battle.flags?.includes(signature + (choice === 0 ? '-lt-mercy' : '-lt-custody')))
-              assert.ok(!battle.flags?.includes(signature + (choice === 0 ? '-lt-custody' : '-lt-mercy')))
+            if (
+              scene.trigger.kind === 'closing' &&
+              scene.trigger.outcome === 'victory'
+            ) {
+              assert.equal(
+                walk.nodes.at(-1)?.id,
+                choice === 0 ? 'mercy' : 'custody',
+              )
+              assert.ok(
+                battle.flags?.includes(
+                  signature + (choice === 0 ? '-lt-mercy' : '-lt-custody'),
+                ),
+              )
+              assert.ok(
+                !battle.flags?.includes(
+                  signature + (choice === 0 ? '-lt-custody' : '-lt-mercy'),
+                ),
+              )
             }
           }
           assert.fail(stage.id + ': lieutenant scene queue')
         }
         drain()
-        for (let round = 0; round < (stage.turnLimit ?? 12) + 2 && battle.phase === 'active'; round++) {
+        for (
+          let round = 0;
+          round < (stage.turnLimit ?? 12) + 2 && battle.phase === 'active';
+          round++
+        ) {
           for (const unit of living(battle, 'squad')) {
             battle.selected = unit.id
-            for (let step = 0; step < 4 && battle.phase === 'active' && unit.hp > 0 && unit.ap > 0; step++) {
+            for (
+              let step = 0;
+              step < 4 &&
+              battle.phase === 'active' &&
+              unit.hp > 0 &&
+              unit.ap > 0;
+              step++
+            ) {
               const power = selectedPowerTargets(battle)
                 .map((target) => ({
                   target,
-                  value: previewSelectedPower(battle, target)?.effects.reduce(
-                    (sum, effect) => sum + (effect.side === 'enemy' ? effect.damage * (effect.id === boss.id ? 50 : 20) : effect.heal * 15),
-                    0,
-                  ) ?? 0,
+                  value:
+                    previewSelectedPower(battle, target)?.effects.reduce(
+                      (sum, effect) =>
+                        sum +
+                        (effect.side === 'enemy'
+                          ? effect.damage * (effect.id === boss.id ? 50 : 20)
+                          : effect.heal * 15),
+                      0,
+                    ) ?? 0,
                 }))
                 .sort((a, b) => b.value - a.value)[0]
-              if (power && power.value >= 40 && useSelectedPower(battle, power.target)) {
+              if (
+                power &&
+                power.value >= 40 &&
+                useSelectedPower(battle, power.target)
+              ) {
                 actions++
                 continue
               }
-              const shot = !unit.fired ? living(battle, 'rival')
-                .map((target) => ({ target, shot: previewShot(unit, target, battle.map) }))
-                .filter((option) => option.shot.clear && option.shot.hit > 0)
-                .sort((a, b) => (b.shot.hit + (b.target.id === boss.id ? 20 : 0)) - (a.shot.hit + (a.target.id === boss.id ? 20 : 0)))[0] : undefined
-              if (shot && shot.shot.hit >= (seed === 31 ? 55 : 35) && fireSelected(battle, shot.target)) {
+              const shot = !unit.fired
+                ? living(battle, 'rival')
+                    .map((target) => ({
+                      target,
+                      shot: previewShot(unit, target, battle.map),
+                    }))
+                    .filter(
+                      (option) => option.shot.clear && option.shot.hit > 0,
+                    )
+                    .sort(
+                      (a, b) =>
+                        b.shot.hit +
+                        (b.target.id === boss.id ? 20 : 0) -
+                        (a.shot.hit + (a.target.id === boss.id ? 20 : 0)),
+                    )[0]
+                : undefined
+              if (
+                shot &&
+                shot.shot.hit >= (seed === 31 ? 55 : 35) &&
+                fireSelected(battle, shot.target)
+              ) {
                 actions++
                 continue
               }
@@ -1272,17 +1325,31 @@ for (const identity of IDENTITY_ARCS) {
                 actions++
                 continue
               }
-              const danger = boss.signatureBoss && boss.signatureTarget
-                ? signatureThreatCells(battle.map, boss.signatureBoss, boss.signatureTarget)
-                : []
+              const danger =
+                boss.signatureBoss && boss.signatureTarget
+                  ? signatureThreatCells(
+                      battle.map,
+                      boss.signatureBoss,
+                      boss.signatureTarget,
+                    )
+                  : []
               const score = (cell: { x: number; y: number }) =>
                 -gridDistance(cell, boss) * 12 +
                 previewShot(cell, boss, battle.map).hit +
                 (tileAt(battle.map, cell).cover ? 8 : 0) -
-                (danger.some((point) => gridDistance(point, cell) === 0) ? 25 : 0) -
-                (battle.field?.fire.some((point) => gridDistance(point, cell) === 0) ? 40 : 0)
+                (danger.some((point) => gridDistance(point, cell) === 0)
+                  ? 25
+                  : 0) -
+                (battle.field?.fire.some(
+                  (point) => gridDistance(point, cell) === 0,
+                )
+                  ? 40
+                  : 0)
               const next = reachableCells(battle.map, battle.units, unit)
-                .filter((cell) => availableMove(battle, cell) && score(cell) > score(unit))
+                .filter(
+                  (cell) =>
+                    availableMove(battle, cell) && score(cell) > score(unit),
+                )
                 .sort((a, b) => score(b) - score(a) || a.cost - b.cost)[0]
               if (next && moveSelected(battle, next)) actions++
               else if (shot && fireSelected(battle, shot.target)) actions++
@@ -1302,13 +1369,20 @@ for (const identity of IDENTITY_ARCS) {
             story: { ...createStory(), current: null },
           })
           const loaded = loadSave(serializeSave(saved))
-          assert.ok(loaded.ok, signature + ': ' + (loaded.ok ? '' : loaded.reason))
+          assert.ok(
+            loaded.ok,
+            signature + ': ' + (loaded.ok ? '' : loaded.reason),
+          )
           assert.deepEqual(loaded.save.state, battle)
         }
         assert.notEqual(battle.phase, 'active', signature)
         if (battle.phase === 'victory') {
           assert.equal(boss.hp, 0, signature)
-          assert.ok(battle.fired?.includes('seen:scene:' + stage.id + '-lieutenant-victory'))
+          assert.ok(
+            battle.fired?.includes(
+              'seen:scene:' + stage.id + '-lieutenant-victory',
+            ),
+          )
         }
         lieutenantResults.push({
           signature,

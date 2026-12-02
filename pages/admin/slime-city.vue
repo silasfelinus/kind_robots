@@ -13,7 +13,7 @@
       }"
       data-testid="slime-city-shell"
     >
-      <header-page-bar console-theme="slime-city">
+      <header-page-bar v-if="lab.view !== 'home'" console-theme="slime-city">
         <div class="sc-header" data-testid="slime-city-header">
           <nav
             class="sc-tabs"
@@ -33,7 +33,6 @@
             <button
               type="button"
               class="sc-logo-tab"
-              :class="{ active: lab.view === 'home' }"
               aria-label="Slime City title screen"
               data-testid="slime-home-tab"
               @click="lab.view = 'home'"
@@ -171,7 +170,11 @@
       </header-page-bar>
 
       <div class="sc-main">
-        <SlimeCitySplash v-if="lab.view === 'home'" data-testid="slime-home" />
+        <SlimeCitySplash
+          v-if="lab.view === 'home'"
+          data-testid="slime-home"
+          @open-settings="openSettings"
+        />
         <section
           v-else-if="lab.view === 'settings'"
           class="sc-stage sc-settings"

@@ -13,11 +13,11 @@ import {
 // Rainbow engine in Chromium: in flight on a touch screen no d-pad, face button or chip sits on the stage (the
 // boss lane on its right included), the stage keeps most of its size, an upright phone gets a large-type status
 // readout and a turn-sideways prompt under the stage, and on a short page the settings fold into one pop-over so the title screen grows.
-// Other cabinets keep their floating controls and full switch row. Synthetic pointers and a stubbed page
+// Cabinets without clear-stage opt-in keep their floating controls and full switch row. Synthetic pointers and a stubbed page
 // header, not physical-device evidence.
 
 const RAINBOW = 'rainbow-bullet-hell-space-princess'
-const GENERIC = 'hedgehog-crossing'
+const GENERIC = 'ribbon-riders'
 /** The Rainbow page hides the cabinet's marquee, title plate and keyboard hint (pages/play/...). */
 const PAGE_CHROME =
   '#cabinet .cabinet-marquee, #cabinet .cabinet-title-plate, #cabinet .cabinet-hint { display: none }'
@@ -466,7 +466,7 @@ try {
     )
   }
 
-  // Every other cabinet: floating touch controls and the full switch row, as before.
+  // A cabinet without clear-stage opt-in retains floating controls and the full switch row.
   {
     const { page, context } = await openCabinet(browser, fixture, {
       slug: GENERIC,
@@ -491,7 +491,7 @@ try {
     assert.equal(
       await page.locator('.cabinet-overlay--clear').count(),
       0,
-      'other cabinets keep floating touch controls',
+      'non-opted-in cabinets keep floating touch controls',
     )
     await context.close()
     summary.push('other cabinets unchanged')

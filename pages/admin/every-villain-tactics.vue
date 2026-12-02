@@ -209,6 +209,14 @@
                     aria-hidden="true"
                     >{{ techCrewWarningAt(store.state, cell) }}</span
                   >
+                  <img
+                    v-if="magicWarningImage(cell)"
+                    :src="magicWarningImage(cell)"
+                    class="evt-creature-warning-art"
+                    alt=""
+                    aria-hidden="true"
+                    data-testid="tactics-painted-magic-warning"
+                  />
                   <span
                     v-if="magicCrewWarningAt(store.state, cell)"
                     class="evt-cinder-stamp"
@@ -607,6 +615,64 @@
                         @click="
                           paintedArt.retry(
                             accidentCrewReceipt(kind, beat)?.imageId ?? null,
+                          )
+                        "
+                      >
+                        RETRY ART
+                      </button>
+                    </figure>
+                  </div>
+                </div>
+              </details>
+              <details
+                v-if="encounteredMagicKinds.length"
+                class="evt-crew-art-gallery"
+                data-testid="tactics-magic-art-gallery"
+              >
+                <summary>MAGIC CREWS · WARNING &amp; COUNTERS</summary>
+                <div v-for="kind in encounteredMagicKinds" :key="kind">
+                  <p class="evt-crew-beat">{{ magicCrewName(kind) }}</p>
+                  <div class="evt-crew-art-strip" role="list">
+                    <figure
+                      v-for="beat in CREW_TELL_BEATS"
+                      :key="beat"
+                      class="evt-crew-beat"
+                      role="listitem"
+                      :data-art-image-id="
+                        magicCrewReceipt(kind, beat)?.imageId
+                      "
+                    >
+                      <div class="evt-crew-beat-image">
+                        <img
+                          v-if="magicBeatImage(kind, beat)"
+                          :src="magicBeatImage(kind, beat)"
+                          :alt="magicCrewReceipt(kind, beat)?.title ?? beat"
+                          data-testid="tactics-magic-beat-loaded"
+                        />
+                        <p v-else aria-live="polite">
+                          {{
+                            !magicCrewReceipt(kind, beat)
+                              ? 'Painting in production'
+                              : magicBeatStatus(kind, beat) === 'failed'
+                                ? 'Private art unavailable'
+                                : 'Loading original art…'
+                          }}
+                        </p>
+                      </div>
+                      <figcaption>
+                        <strong>{{ beat.toUpperCase() }}</strong>
+                        <span>{{
+                          magicCrewReceipt(kind, beat)?.title ??
+                          magicCrewName(kind)
+                        }}</span>
+                      </figcaption>
+                      <button
+                        v-if="magicBeatStatus(kind, beat) === 'failed'"
+                        type="button"
+                        class="evt-crew-art-retry"
+                        @click="
+                          paintedArt.retry(
+                            magicCrewReceipt(kind, beat)?.imageId ?? null,
                           )
                         "
                       >
@@ -2231,6 +2297,13 @@ import {
   type AccidentCrewKind,
 } from '~/utils/everyVillainTactics/accidentCrewArt'
 import {
+  magicCrewName,
+  magicCrewPortrait,
+  magicCrewReceipt,
+  magicWarningKind,
+  type MagicCrewArtKind,
+} from '~/utils/everyVillainTactics/magicCrewArt'
+import {
   alienCrewWarningAt,
   alienCrewWarningDescription,
 } from '~/utils/everyVillainTactics/alienCrews'
@@ -2268,6 +2341,7 @@ import {
   displayUnitAt,
   aliasFor,
   henchmanTell,
+  magicCrewKind,
   magicCrewWarningAt,
   magicCrewWarningDescription,
   techCrewWarningAt,
@@ -2377,6 +2451,36 @@ function accidentBeatStatus(kind: AccidentCrewKind, beat: CrewTellBeat) {
   return receipt
     ? (paintedArt.images[receipt.imageId]?.status ?? 'loading')
     : null
+}
+const encounteredMagicKinds = computed(() => [
+  ...new Set(
+    store.state.units
+      .map(magicCrewKind)
+      .filter((kind): kind is MagicCrewArtKind => kind !== null),
+  ),
+])
+watch(
+  [encounteredMagicKinds, () => viewer.token],
+  ([kinds]) => {
+    for (const kind of kinds)
+      for (const beat of CREW_TELL_BEATS)
+        void paintedArt.ensure(magicCrewReceipt(kind, beat)?.imageId ?? null)
+  },
+  { immediate: true },
+)
+function magicBeatImage(kind: MagicCrewArtKind, beat: CrewTellBeat): string {
+  const receipt = magicCrewReceipt(kind, beat)
+  return receipt ? (paintedArt.images[receipt.imageId]?.src ?? '') : ''
+}
+function magicBeatStatus(kind: MagicCrewArtKind, beat: CrewTellBeat) {
+  const receipt = magicCrewReceipt(kind, beat)
+  return receipt
+    ? (paintedArt.images[receipt.imageId]?.status ?? 'loading')
+    : null
+}
+function magicWarningImage(cell: Cell): string {
+  const kind = magicWarningKind(magicCrewWarningAt(store.state, cell))
+  return kind ? magicBeatImage(kind, 'warning') : ''
 }
 function accidentWarningImage(cell: Cell): string {
   const kind = store.isCinderWarning(cell)
@@ -2716,7 +2820,7 @@ function unitPortrait(unit: Unit): string | null {
     const id = paintedLieutenantArtId(unit)
     return id ? (paintedArt.images[id]?.src ?? null) : null
   }
-  const crew = crewUnitArtReceipt(unit) ?? accidentCrewPortrait(unit)
+  const crew = crewUnitArtReceipt(unit) ?? accidentCrewPortrait(unit) ?? magicCrewPortrait(unit)
   const combat = crewCombatReceipt(unit, store.state.impact)
   const groupId = paintedCrewArtId(unit)
   const group = groupId ? paintedArt.images[groupId]?.src : null

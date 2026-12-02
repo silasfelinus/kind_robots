@@ -4715,6 +4715,27 @@ export class PlumberRun implements ArcadeGameInstance {
       return true
     }
     this.wildwaterActive = true
+    for (const shade of wild.lampOut?.shades ?? []) {
+      const x = shade.col * TILE + TILE / 2
+      const y = shade.row * TILE
+      this.foes.push({
+        kind: 'siphon-sprite',
+        wallpaperShade: true,
+        x,
+        y,
+        vx: 0,
+        vy: 0,
+        dir: -1,
+        state: 'walk',
+        timer: 0,
+        fade: 0,
+        flipped: false,
+        homeX: x,
+        homeY: y,
+        carry: 0,
+        pad: null,
+      })
+    }
     if (wild.harvestWind) {
       this.harvestStartedAt = this.tick
       this.harvestBounces = 0
@@ -4902,6 +4923,8 @@ export class PlumberRun implements ArcadeGameInstance {
   }
 
   private stopWildwater() {
+    if (this.wildwater?.lampOut)
+      this.foes = this.foes.filter((foe) => !foe.wallpaperShade)
     if (this.wildwater?.harvestWind)
       this.springs = this.springs.filter(
         (spring) => spring.harvest === undefined,
@@ -8843,9 +8866,14 @@ export class PlumberRun implements ArcadeGameInstance {
     }
   }
 
+  get lampOutActive(): boolean {
+    return this.wildwaterActive && !!this.wildwater?.lampOut
+  }
+
   get darknessActive(): boolean {
     return (
-      this.stage.dark && !(this.wildwaterActive && this.wildwater?.lightsOn)
+      this.lampOutActive ||
+      (this.stage.dark && !(this.wildwaterActive && this.wildwater?.lightsOn))
     )
   }
 
@@ -8892,6 +8920,30 @@ export class PlumberRun implements ArcadeGameInstance {
       s.beginPath()
       s.arc(x, y, r, 0, Math.PI * 2)
       s.fill()
+    }
+    if (this.lampOutActive) {
+      const x = this.hero.x - cam
+      const y = this.hero.y + 6 - camY
+      light(x, this.hero.y + 6, this.highContrast ? 92 : 66)
+      g.drawImage(shade, 0, 0)
+      g.save()
+      g.strokeStyle = '#d1f5ff'
+      g.lineWidth = 2
+      for (const foe of this.foes) {
+        if (!foe.wallpaperShade || foe.fade || foe.state === 'gone') continue
+        g.beginPath()
+        g.ellipse(foe.x - cam, foe.y - 10 - camY, 9, 12, 0, 0, Math.PI * 2)
+        g.stroke()
+      }
+      g.shadowColor = '#ffc879'
+      g.shadowBlur = 10
+      g.strokeStyle = '#ffe2a1'
+      g.beginPath()
+      g.moveTo(x - 6, y)
+      g.lineTo(x + 6, y + 2)
+      g.stroke()
+      g.restore()
+      return
     }
     light(this.hero.x - cam, this.hero.y + 12, 92)
     for (const swarm of this.fireflies)
@@ -10254,6 +10306,7 @@ export class PlumberRun implements ArcadeGameInstance {
         : this.foes
     for (const foe of visibleFoes) {
       if (foe.state === 'gone') continue
+      if (this.lampOutActive && foe.wallpaperShade) continue
       if (foe.kind === 'minnow' && foe.y >= foe.homeY && !foe.fade) {
         g.fillStyle = 'rgba(220, 245, 255, 0.7)'
         g.fillRect(

@@ -695,7 +695,12 @@
                 data-testid="academy-novel-tactical"
                 @click="store.startBattle()"
               >
-                {{ availablePromCrossfireStage(run) ? 'OPTIONAL: PLAY CROSSFIRE · ROOFTOP BROADCAST' : 'OPTIONAL: PLAY THIS BATTLE TACTICALLY' }} ↗
+                {{
+                  availablePromCrossfireStage(run)
+                    ? 'OPTIONAL: PLAY CROSSFIRE · ROOFTOP BROADCAST'
+                    : 'OPTIONAL: PLAY THIS BATTLE TACTICALLY'
+                }}
+                ↗
               </button>
               <button
                 type="button"
@@ -1341,7 +1346,11 @@
                 <span>
                   ✦ PLAY THE TACTICAL FIGHT ·
                   {{
-                    availablePromCrossfireStage(run) ? 'CROSSFIRE · ROOFTOP BROADCAST' : run.day < 15 ? 'YOUR ORIGIN MISSION' : opponent?.hero.alias
+                    availablePromCrossfireStage(run)
+                      ? 'CROSSFIRE · ROOFTOP BROADCAST'
+                      : run.day < 15
+                        ? 'YOUR ORIGIN MISSION'
+                        : opponent?.hero.alias
                   }}
                   <small
                     >Move your squad on a cover-and-line-of-sight battlefield.

@@ -52,7 +52,8 @@ export function availablePromCrossfireStage(run: AcademyRun) {
         assignment.caseId === run.playerCaseId && assignment.students.length,
     ) ||
     run.tacticalHistory?.some(
-      (result) => result.stageId === PROM_ROOFTOP_STAGE || result.lieutenantParley,
+      (result) =>
+        result.stageId === PROM_ROOFTOP_STAGE || result.lieutenantParley,
     ) ||
     run.identityHistory?.some(
       (entry) => entry.choice === 'distance' || entry.choice === 'leverage',
@@ -63,15 +64,22 @@ export function availablePromCrossfireStage(run: AcademyRun) {
 }
 
 const perspectiveFor = (run: AcademyRun) =>
-  run.playerEvolution?.form === 'villain' ? 'villain' as const : 'hero' as const
+  run.playerEvolution?.form === 'villain'
+    ? ('villain' as const)
+    : ('hero' as const)
 
 export function createPromCrossfireBattle(
   run: AcademyRun,
   seed: number,
 ): TacticalInterlude | null {
   const stageId = availablePromCrossfireStage(run)
-  if (!stageId || !run.signature || !run.opponentSignature ||
-      !run.playerCaseId || !run.crossfireAlliance)
+  if (
+    !stageId ||
+    !run.signature ||
+    !run.opponentSignature ||
+    !run.playerCaseId ||
+    !run.crossfireAlliance
+  )
     return null
   const stage = clonePreset(stageId)
   const state = trainingState(seed, stage, {
@@ -126,10 +134,16 @@ export function promCrossfireSceneView(
   if (!scene || !battle.crossfireStage) return null
   const walk = walkScene(scene, [], { state: battle.state, perspective: role })
   if (!walk) return null
-  const lead = battle.state.units.find((unit) => unit.id === 'backdraft')?.identity
+  const lead = battle.state.units.find(
+    (unit) => unit.id === 'backdraft',
+  )?.identity
   const lines = walk.nodes.map((source) => {
     const node = personalRooftopNode(
-      source, lead ?? '', battle.crossfireStage!, true, battle.state,
+      source,
+      lead ?? '',
+      battle.crossfireStage!,
+      true,
+      battle.state,
     )
     return {
       id: node.id,
@@ -139,21 +153,46 @@ export function promCrossfireSceneView(
     }
   })
   const choices = walk.nodes.at(-1)?.choices ?? []
-  const frame = battle.state.phase === 'defeat' ? 'defeat'
-    : battle.state.flags?.includes('roof-warning') ? 'rescue'
-    : battle.state.flags?.includes('roof-jammed') ? 'evidence' : 'command'
-  const testimony = scene.trigger.kind === 'closing'
-    ? storytellerAccount(crossfireStorytellers(lead ?? '', battle.state.crossfirePartner, role, 3, frame))
-    : ''
-  return { id: scene.id, title: scene.title, lines, choices, testimony, done: walk.done }
+  const frame =
+    battle.state.phase === 'defeat'
+      ? 'defeat'
+      : battle.state.flags?.includes('roof-warning')
+        ? 'rescue'
+        : battle.state.flags?.includes('roof-jammed')
+          ? 'evidence'
+          : 'command'
+  const testimony =
+    scene.trigger.kind === 'closing'
+      ? storytellerAccount(
+          crossfireStorytellers(
+            lead ?? '',
+            battle.state.crossfirePartner,
+            role,
+            3,
+            frame,
+          ),
+        )
+      : ''
+  return {
+    id: scene.id,
+    title: scene.title,
+    lines,
+    choices,
+    testimony,
+    done: walk.done,
+  }
 }
 
 export function promCrossfireOpening(run: AcademyRun): string {
   if (!run.signature || !run.crossfireAlliance) return ''
   return storytellerAccount(
     crossfireStorytellers(
-      run.signature, run.crossfireAlliance.chosen, perspectiveFor(run), 3,
-      'opening', promCrossfireRelationshipContext(run),
+      run.signature,
+      run.crossfireAlliance.chosen,
+      perspectiveFor(run),
+      3,
+      'opening',
+      promCrossfireRelationshipContext(run),
     ),
   )
 }
@@ -179,15 +218,17 @@ export function validPromCrossfireBattle(
   try {
     const story = createStory()
     story.current = null
-    return loadSave(createSave({
-      slot: 'auto',
-      perspective: perspectiveFor(run),
-      leadSignature: run.signature,
-      foilSignature: run.opponentSignature,
-      stage: clonePreset(battle.crossfireStage),
-      state: battle.state,
-      story,
-    })).ok
+    return loadSave(
+      createSave({
+        slot: 'auto',
+        perspective: perspectiveFor(run),
+        leadSignature: run.signature,
+        foilSignature: run.opponentSignature,
+        stage: clonePreset(battle.crossfireStage),
+        state: battle.state,
+        story,
+      }),
+    ).ok
   } catch {
     return false
   }

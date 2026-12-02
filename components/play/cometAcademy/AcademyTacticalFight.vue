@@ -8,10 +8,18 @@
       <span class="atf-overline"
         >NIGHT {{ battle.day }} · TACTICAL INTERLUDE</span
       >
-      <h2>{{ battle.crossfireStage ? 'Crossfire · Rooftop Broadcast' : (battle.arena?.title ?? mission) }}</h2>
+      <h2>
+        {{
+          battle.crossfireStage
+            ? 'Crossfire · Rooftop Broadcast'
+            : (battle.arena?.title ?? mission)
+        }}
+      </h2>
       <p class="atf-venue">{{ battle.arena?.venue ?? mission }}</p>
       <p>{{ opening }}</p>
-      <p v-if="battle.crossfireStage" class="atf-lair">{{ objectiveProgress }} · Keep rivals off the highlighted antenna pads.</p>
+      <p v-if="battle.crossfireStage" class="atf-lair">
+        {{ objectiveProgress }} · Keep rivals off the highlighted antenna pads.
+      </p>
       <p v-if="battle.arena" class="atf-lair" data-testid="academy-unique-lair">
         {{ battle.arena.objective }}
       </p>
@@ -111,17 +119,41 @@
         {{ alliedPreview.cells.length }} highlighted tiles
       </p>
     </aside>
-    <section v-if="scriptScene" class="kr-scroll atf-script" data-testid="academy-crossfire-scene">
+    <section
+      v-if="scriptScene"
+      class="kr-scroll atf-script"
+      data-testid="academy-crossfire-scene"
+    >
       <h3>{{ scriptScene.title }}</h3>
       <p v-if="scriptScene.testimony">{{ scriptScene.testimony }}</p>
-      <div v-for="line in scriptScene.lines" :key="line.id" class="atf-script-line">
+      <div
+        v-for="line in scriptScene.lines"
+        :key="line.id"
+        class="atf-script-line"
+      >
         <img v-if="line.art" :src="line.art" alt="" />
-        <p><strong>{{ line.speaker }}</strong> {{ line.text }}</p>
+        <p>
+          <strong>{{ line.speaker }}</strong> {{ line.text }}
+        </p>
       </div>
-      <KrChoiceHand v-if="sceneHand.length" :choices="sceneHand" :deal-key="scriptScene.id" testid-prefix="academy-crossfire-scene-choice" @play="(choice) => $emit('scene', Number(choice.id))" />
-      <button v-else-if="scriptScene.done" class="atf-continue" type="button" @click="$emit('scene')">CONTINUE ↗</button>
+      <KrChoiceHand
+        v-if="sceneHand.length"
+        :choices="sceneHand"
+        :deal-key="scriptScene.id"
+        testid-prefix="academy-crossfire-scene-choice"
+        @play="(choice) => $emit('scene', Number(choice.id))"
+      />
+      <button
+        v-else-if="scriptScene.done"
+        class="atf-continue"
+        type="button"
+        @click="$emit('scene')"
+      >
+        CONTINUE ↗
+      </button>
     </section>
-    <div v-else
+    <div
+      v-else
       class="atf-grid"
       :style="{
         gridTemplateColumns: 'repeat(' + state.map.width + ', minmax(0, 1fr))',
@@ -141,7 +173,8 @@
           'atf-rival': unitAt(cell)?.team === 'rival',
           'atf-selected': selected?.x === cell.x && selected?.y === cell.y,
           'atf-reachable': state.mode === 'move' && availableMove(state, cell),
-          'atf-objective': atPoint(cell, battle.arena?.objectivePoint) || isAntenna(cell),
+          'atf-objective':
+            atPoint(cell, battle.arena?.objectivePoint) || isAntenna(cell),
           'atf-secret':
             atPoint(cell, battle.arena?.secretPoint) &&
             !battle.arena?.discovered,
@@ -371,10 +404,25 @@ defineEmits<{
 }>()
 const state = computed(() => props.battle.state)
 const selected = computed(() => selectedUnit(state.value))
-const scriptScene = computed(() => promCrossfireSceneView(props.battle, props.role))
-const sceneHand = computed<KrHandChoice[]>(() => (scriptScene.value?.choices ?? []).map((choice, index) => ({ id: String(index), label: choice.label, image: scriptScene.value?.lines.at(-1)?.art, icon: index === 0 ? '📻' : '⚡' })))
-const objectiveProgress = computed(() => victoryLine(state.value.rules, state.value.field, state.value.turn))
-const isAntenna = (cell: Cell) => state.value.rules?.victory.kind === 'hold-zone' && state.value.rules.victory.cells.some((point) => point.x === cell.x && point.y === cell.y)
+const scriptScene = computed(() =>
+  promCrossfireSceneView(props.battle, props.role),
+)
+const sceneHand = computed<KrHandChoice[]>(() =>
+  (scriptScene.value?.choices ?? []).map((choice, index) => ({
+    id: String(index),
+    label: choice.label,
+    image: scriptScene.value?.lines.at(-1)?.art,
+    icon: index === 0 ? '📻' : '⚡',
+  })),
+)
+const objectiveProgress = computed(() =>
+  victoryLine(state.value.rules, state.value.field, state.value.turn),
+)
+const isAntenna = (cell: Cell) =>
+  state.value.rules?.victory.kind === 'hold-zone' &&
+  state.value.rules.victory.cells.some(
+    (point) => point.x === cell.x && point.y === cell.y,
+  )
 const allied = computed(() =>
   state.value.units.find((unit) => unit.id === 'allied-lieutenant'),
 )
@@ -591,11 +639,29 @@ function cellLabel(cell: Cell) {
   min-width: 0;
   color: #f5f3ff;
 }
-.atf-script { display: grid; gap: .5rem; max-height: 55vh; overflow-y: auto; }
-.atf-script-line { display: flex; align-items: center; gap: .5rem; }
-.atf-script-line img { width: 3rem; aspect-ratio: 2 / 3; object-fit: cover; border-radius: .5rem; }
-.atf-script-line p { font-size: .85rem; }
-.atf-script-line strong { display: block; }
+.atf-script {
+  display: grid;
+  gap: 0.5rem;
+  max-height: 55vh;
+  overflow-y: auto;
+}
+.atf-script-line {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.atf-script-line img {
+  width: 3rem;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 0.5rem;
+}
+.atf-script-line p {
+  font-size: 0.85rem;
+}
+.atf-script-line strong {
+  display: block;
+}
 .atf-header {
   display: grid;
   gap: 0.35rem;

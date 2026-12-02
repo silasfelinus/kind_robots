@@ -3,8 +3,11 @@ import { identityFor } from './identityArcs'
 import { personalCounterpart } from './identitySerial'
 import { promCrossfireTestimony } from './promCrossfireAlliance'
 import {
-  createPromCrossfireBattle, mappedPromCrossfireStage,
-  promCrossfireOpening, promCrossfirePending, validPromCrossfireBattle,
+  createPromCrossfireBattle,
+  mappedPromCrossfireStage,
+  promCrossfireOpening,
+  promCrossfirePending,
+  validPromCrossfireBattle,
   type PromCrossfireStage,
 } from './promCrossfireEncounter'
 import { henchmanForVillain } from './villainHenchmen'
@@ -111,7 +114,10 @@ export function newTacticalInterlude(
   )
     return null
 
-  const scripted = createPromCrossfireBattle(run, battleSeed(run, run.playerCaseId))
+  const scripted = createPromCrossfireBattle(
+    run,
+    battleSeed(run, run.playerCaseId),
+  )
   if (scripted) return scripted
   const originMission = run.day < 15
   const arena = originMission
@@ -445,8 +451,11 @@ export function validTacticalOutcome(
     result.fallen! >= 0 &&
     result.fallen! <= 4 &&
     (result.stageId === undefined ||
-      (result.stageId === mappedPromCrossfireStage(run, result.caseId!, result.day!) &&
-        result.secured === undefined && result.discovered === undefined && result.lieutenantParley === undefined) ||
+      (result.stageId ===
+        mappedPromCrossfireStage(run, result.caseId!, result.day!) &&
+        result.secured === undefined &&
+        result.discovered === undefined &&
+        result.lieutenantParley === undefined) ||
       result.stageId ===
         (result.day! < 15
           ? 'hero-origin-' + run.signature
@@ -471,7 +480,11 @@ export function validTacticalInterlude(
   if (battle.crossfireStage !== undefined)
     return validPromCrossfireBattle(battle as TacticalInterlude, run)
   const state = battle.state
-  if (state?.crossfirePartner !== undefined || state?.stageId === 'rooftop-broadcast') return false
+  if (
+    state?.crossfirePartner !== undefined ||
+    state?.stageId === 'rooftop-broadcast'
+  )
+    return false
   return (
     run.flowVersion === 3 &&
     run.phase === 'dispatch' &&

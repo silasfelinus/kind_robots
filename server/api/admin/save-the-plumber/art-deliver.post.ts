@@ -9,7 +9,7 @@ import { requireAdminApiUser } from '~/server/utils/authGuard'
 import { readArtImageBytes } from '~/server/utils/artImageBytes'
 import { mediaShareRootIsMounted } from '~/server/utils/artImageOffload'
 import {
-  BLUEBELL_GEN2_ART,
+  PLUMBER_DELIVERY_ART,
   parsePlumberKeeperKeys,
   plumberKeeperShareRelative,
 } from '~/utils/arcade/games/savePlumberArtDelivery'
@@ -94,7 +94,7 @@ export default defineEventHandler(async (event) => {
       })
     }
 
-    const keepers = keys.map((key) => ({ key, ...BLUEBELL_GEN2_ART[key] }))
+    const keepers = keys.map((key) => ({ key, ...PLUMBER_DELIVERY_ART[key] }))
     const [jobs, images] = await Promise.all([
       prisma.artJob.findMany({
         where: { id: { in: keepers.map((k) => k.job) }, status: 'DONE' },

@@ -3,6 +3,8 @@ import { readFileSync } from 'node:fs'
 import {
   BLUEBELL_GEN2_ART as DELIVERY_KEEPERS,
   BLUEBELL_KEEPER_KEYS,
+  FOREMAN_DELIVERY_CANDIDATES,
+  PLUMBER_DELIVERY_ART,
   parsePlumberKeeperKeys,
   plumberKeeperShareRelative,
 } from '../arcade/games/savePlumberArtDelivery'
@@ -242,13 +244,41 @@ for (const pose of ['idle', 'puddle'])
 assert.equal(DELIVERY_KEEPERS, BLUEBELL_GEN2_ART)
 assert.deepEqual(parsePlumberKeeperKeys(undefined), BLUEBELL_KEEPER_KEYS)
 assert.deepEqual(parsePlumberKeeperKeys(['sky', 'hush']), ['sky', 'hush'])
+assert.deepEqual(parsePlumberKeeperKeys(['foremanIdle', 'foremanTell']), [
+  'foremanIdle',
+  'foremanTell',
+])
+assert.ok(!parsePlumberKeeperKeys(undefined).includes('foremanIdle'))
+assert.ok(!parsePlumberKeeperKeys(undefined).includes('foremanTell'))
+assert.equal(FOREMAN_DELIVERY_CANDIDATES.foremanIdle.job, 77542)
+assert.equal(FOREMAN_DELIVERY_CANDIDATES.foremanTell.job, 77543)
+assert.equal(FOREMAN_DELIVERY_CANDIDATES.foremanIdle.image, 280876)
+assert.equal(FOREMAN_DELIVERY_CANDIDATES.foremanTell.image, 280877)
+assert.equal(
+  FOREMAN_DELIVERY_CANDIDATES.foremanIdle.path,
+  PLUMBER_ART.boss('foreman-flange', 'idle'),
+)
+assert.equal(
+  FOREMAN_DELIVERY_CANDIDATES.foremanTell.path,
+  PLUMBER_ART.boss('foreman-flange', 'tell'),
+)
+assert.equal(
+  plumberKeeperShareRelative(FOREMAN_DELIVERY_CANDIDATES.foremanTell),
+  'arcade/save-the-plumber/bosses/foreman-flange-tell.webp',
+)
+assert.equal(
+  new Set(Object.values(PLUMBER_DELIVERY_ART).map((art) => art.path)).size,
+  Object.keys(PLUMBER_DELIVERY_ART).length,
+)
 for (const bad of [
   [],
   ['sky', 'sky'],
   ['../etc'],
+  ['__proto__'],
+  ['constructor'],
   [1],
   'sky',
-  Array(BLUEBELL_KEEPER_KEYS.length + 1).fill('sky'),
+  Array(Object.keys(PLUMBER_DELIVERY_ART).length + 1).fill('sky'),
 ]) {
   assert.throws(() => parsePlumberKeeperKeys(bad))
 }

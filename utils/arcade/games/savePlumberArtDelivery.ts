@@ -50,7 +50,27 @@ export const BLUEBELL_GEN2_ART = {
   vista8: { path: `${ROOT}/vistas/world-8.webp`, job: 43433, image: 251346 },
 } as const satisfies Record<string, PlumberKeeper>
 
+export const FOREMAN_DELIVERY_CANDIDATES = {
+  foremanIdle: {
+    path: `${ROOT}/bosses/foreman-flange-idle.webp`,
+    job: 77542,
+    image: 280876,
+  },
+  foremanTell: {
+    path: `${ROOT}/bosses/foreman-flange-tell.webp`,
+    job: 77543,
+    image: 280877,
+  },
+} as const satisfies Record<string, PlumberKeeper>
+
+export const PLUMBER_DELIVERY_ART = {
+  ...BLUEBELL_GEN2_ART,
+  ...FOREMAN_DELIVERY_CANDIDATES,
+} as const
+
 export type BluebellKeeperKey = keyof typeof BLUEBELL_GEN2_ART
+
+export type PlumberDeliveryKey = keyof typeof PLUMBER_DELIVERY_ART
 
 export const BLUEBELL_KEEPER_KEYS = Object.keys(
   BLUEBELL_GEN2_ART,
@@ -60,30 +80,23 @@ export const BLUEBELL_KEEPER_KEYS = Object.keys(
  * Select which pinned keepers to deliver. Callers may only name keys; the
  * destination path and ArtImage source are fixed in source, so no request can
  * write an arbitrary file or bind a different image to a runtime slot.
- * Omitted input means every keeper.
+ * Omitted input means every approved background keeper; review candidates
+ * must be selected explicitly.
  */
-export function parsePlumberKeeperKeys(input: unknown): BluebellKeeperKey[] {
+export function parsePlumberKeeperKeys(input: unknown): PlumberDeliveryKey[] {
   if (typeof input === 'undefined') return [...BLUEBELL_KEEPER_KEYS]
-  if (
-    !Array.isArray(input) ||
-    input.length < 1 ||
-    input.length > BLUEBELL_KEEPER_KEYS.length
-  ) {
-    throw new Error(
-      `Expected 1-${BLUEBELL_KEEPER_KEYS.length} Save the Plumber keeper keys.`,
-    )
+  const keys = Object.keys(PLUMBER_DELIVERY_ART)
+  if (!Array.isArray(input) || input.length < 1 || input.length > keys.length) {
+    throw new Error(`Expected 1-${keys.length} Save the Plumber keeper keys.`)
   }
   const seen = new Set<string>()
   return input.map((key) => {
-    if (
-      typeof key !== 'string' ||
-      !BLUEBELL_KEEPER_KEYS.includes(key as BluebellKeeperKey)
-    ) {
+    if (typeof key !== 'string' || !Object.hasOwn(PLUMBER_DELIVERY_ART, key)) {
       throw new Error(`Unknown Save the Plumber keeper: ${String(key)}.`)
     }
     if (seen.has(key)) throw new Error(`Duplicate keeper: ${key}.`)
     seen.add(key)
-    return key as BluebellKeeperKey
+    return key as PlumberDeliveryKey
   })
 }
 

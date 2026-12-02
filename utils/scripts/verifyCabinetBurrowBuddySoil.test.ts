@@ -553,8 +553,12 @@ const BUDDY = '..........@.....'
   game.beginBoss('tangle')
   assert.equal(game.boss?.hp, 2)
   place(game, 8, 10)
-  for (const [left, right] of [[2, 6], [9, 13]]) {
-    for (const y of [3, 4]) for (const x of [left, right]) game.dug[cellKey(x, y)] = 1
+  for (const [left, right] of [
+    [2, 6],
+    [9, 13],
+  ]) {
+    for (const y of [3, 4])
+      for (const x of [left, right]) game.dug[cellKey(x, y)] = 1
     for (let x = left + 1; x < right; x++) game.dug[cellKey(x, 5)] = 1
   }
   idle(game, 100)
@@ -591,7 +595,10 @@ const BUDDY = '..........@.....'
   for (const y of [3, 4]) for (const x of [6, 10]) game.dug[cellKey(x, y)] = 1
   for (const x of [7, 8, 9]) game.dug[cellKey(x, 5)] = 1
   idle(game, 100)
-  assert.ok(game.bossDefeated, 'the recovery window permits a physical slump finish')
+  assert.ok(
+    game.bossDefeated,
+    'the recovery window permits a physical slump finish',
+  )
   game.render(stub)
 }
 

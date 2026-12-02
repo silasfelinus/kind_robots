@@ -113,10 +113,21 @@ export function bossArena(kind: SeasonBossKind): GardenPlan {
   return parseGarden({
     id: kind + '-arena',
     name: BOSS_NAMES[kind],
-    season: { thimble: 'spring', kettle: 'summer', tangle: 'autumn', glacier: 'winter' }[kind] as GardenPlan['season'],
+    season: {
+      thimble: 'spring',
+      kettle: 'summer',
+      tangle: 'autumn',
+      glacier: 'winter',
+    }[kind] as GardenPlan['season'],
     springs: kind === 'tangle' ? [{ x: 8, y: 2 }] : [],
     frost: kind === 'glacier' ? [{ x: 2, y: 2, width: 12, height: 4 }] : [],
-    icicles: kind === 'glacier' ? [{ x: 4, y: 6 }, { x: 11, y: 6 }] : [],
+    icicles:
+      kind === 'glacier'
+        ? [
+            { x: 4, y: 6 },
+            { x: 11, y: 6 },
+          ]
+        : [],
     par: 180,
     escapeAfter: 1_000_000,
     rows: rows.map((row) => row.join('')),

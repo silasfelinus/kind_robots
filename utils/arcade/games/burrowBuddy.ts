@@ -1585,7 +1585,12 @@ class BurrowBuddy implements ArcadeGameInstance {
       } else {
         const step = b.ticks % 240
         b.x = step < 70 ? 2 : step < 170 ? 2 + (step - 70) * 0.06 : 8
-        if (step >= 70 && step < 170 && Math.abs(p.x - centre(b.x, b.y).x) < 18 && Math.abs(p.y - centre(0, b.y).y) < 12)
+        if (
+          step >= 70 &&
+          step < 170 &&
+          Math.abs(p.x - centre(b.x, b.y).x) < 18 &&
+          Math.abs(p.y - centre(0, b.y).y) < 12
+        )
           this.die('GLACIER ROLL!')
       }
       return
@@ -1657,14 +1662,14 @@ class BurrowBuddy implements ArcadeGameInstance {
         : b.kind === 'glacier'
           ? b.phase < 3
           : b.kind === 'thimble'
-        ? b.phase !== 3 &&
-          queenSurfaced(b) &&
-          (b.phase === 1 || this.enemies.length === 0)
-        : b.phase === 1 ||
-          (b.phase === 3 &&
-            kettleCharge(b) === 'stunned' &&
-            this.facing === 0 &&
-            from.ty > b.y)
+            ? b.phase !== 3 &&
+              queenSurfaced(b) &&
+              (b.phase === 1 || this.enemies.length === 0)
+            : b.phase === 1 ||
+              (b.phase === 3 &&
+                kettleCharge(b) === 'stunned' &&
+                this.facing === 0 &&
+                from.ty > b.y)
     if (vulnerable) {
       b.hp--
       b.lastPuff = b.ticks
@@ -2924,7 +2929,12 @@ class BurrowBuddy implements ArcadeGameInstance {
       const top = FY + c.y * T
       const edge = top + s.drop
       const b = this.boss
-      if (b && ((b.kind === 'thimble' && b.phase === 3) || (b.kind === 'tangle' && b.phase === 1) || (b.kind === 'glacier' && b.phase === 3))) {
+      if (
+        b &&
+        ((b.kind === 'thimble' && b.phase === 3) ||
+          (b.kind === 'tangle' && b.phase === 1) ||
+          (b.kind === 'glacier' && b.phase === 3))
+      ) {
         const q = centre(b.x, b.y)
         if (Math.abs(q.x - x) < 20 && q.y >= top - 4 && q.y <= edge + 6) {
           if (b.kind === 'tangle' && b.hp === 2) {
@@ -3149,8 +3159,13 @@ class BurrowBuddy implements ArcadeGameInstance {
       if (b.kind === 'tangle' && b.phase === 2) {
         const y = [3, 4, 5, 6, 7, 8, 9, 10].find((row) => !this.isDug(8, row))
         target = { x: 8, y: y ?? 11 }
-      } else if ((b.kind === 'thimble' && b.phase === 3) || (b.kind === 'tangle' && b.phase === 1) || (b.kind === 'glacier' && b.phase === 3)) {
-        const block = b.kind === 'tangle' && b.hp === 1 ? this.slumps[1] : this.slumps[0]
+      } else if (
+        (b.kind === 'thimble' && b.phase === 3) ||
+        (b.kind === 'tangle' && b.phase === 1) ||
+        (b.kind === 'glacier' && b.phase === 3)
+      ) {
+        const block =
+          b.kind === 'tangle' && b.hp === 1 ? this.slumps[1] : this.slumps[0]
         const cut = block?.cells
           .flatMap((c) => [
             { x: c.x - 1, y: c.y },
@@ -3543,7 +3558,10 @@ class BurrowBuddy implements ArcadeGameInstance {
       const ramp = root ? RAMPS.leaf : RAMPS.sky
       const phaseTick = b.ticks % (b.phase === 2 && !root ? 200 : 240)
       if ((root && b.phase === 1) || (!root && b.phase === 2)) {
-        g.fillStyle = phaseTick >= 100 && phaseTick < 135 ? rgba(ramp[4], 0.75) : rgba(ramp[3], 0.22)
+        g.fillStyle =
+          phaseTick >= 100 && phaseTick < 135
+            ? rgba(ramp[4], 0.75)
+            : rgba(ramp[3], 0.22)
         if (phaseTick < 135) g.fillRect(b.strikeCol * T, FY, T, H - FY)
       } else if (!root && b.phase === 1 && phaseTick < 100) {
         g.fillStyle = rgba(ramp[3], 0.35)
@@ -3555,13 +3573,28 @@ class BurrowBuddy implements ArcadeGameInstance {
       glow(g, q.x, q.y, 28, ramp[4], 0.5)
       shadedOrb(g, q.x, q.y, 20, ramp, { outline: INK })
       for (let i = -2; i <= 2; i++)
-        shadedOrb(g, q.x + i * 8, q.y + 12 + Math.sin(this.tick / 8 + i) * 4, 6, ramp, { outline: INK })
+        shadedOrb(
+          g,
+          q.x + i * 8,
+          q.y + 12 + Math.sin(this.tick / 8 + i) * 4,
+          6,
+          ramp,
+          { outline: INK },
+        )
       if (root && b.phase === 3)
         for (let i = -1; i <= 1; i++)
           shadedOrb(g, q.x + i * 10, q.y - 17, 7, RAMPS.pink, { outline: INK })
       hudPanel(g, 50, FY + 2, 156, 21, ramp)
-      drawText(g, BOSS_NAMES[b.kind] + ' ' + b.phase + '/3', W / 2, FY + 5, { align: 'center', color: RAMPS.cream[4], outline: INK })
-      drawText(g, BOSS_HINTS[b.kind][b.phase - 1]!, W / 2, FY + 14, { align: 'center', color: RAMPS.cream[4], outline: INK })
+      drawText(g, BOSS_NAMES[b.kind] + ' ' + b.phase + '/3', W / 2, FY + 5, {
+        align: 'center',
+        color: RAMPS.cream[4],
+        outline: INK,
+      })
+      drawText(g, BOSS_HINTS[b.kind][b.phase - 1]!, W / 2, FY + 14, {
+        align: 'center',
+        color: RAMPS.cream[4],
+        outline: INK,
+      })
       return
     }
     if (!queen && b.phase === 1 && kettleSteam(b) !== 'quiet') {

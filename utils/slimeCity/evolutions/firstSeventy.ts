@@ -22,6 +22,7 @@ import {
   rescue,
   revive,
   sharpen,
+  life,
   shift,
   stage,
   stun,
@@ -280,14 +281,19 @@ export const FIRST_SEVENTY_FIGHTER_EVOLUTIONS: Record<string, CardEvolution> = {
   // swarm buff and a level-three bloom still read 60% with mythics.)
   'merc-smog-moth': {
     levelOneText:
-      'A moth that lays a stronger moth when it falls, and grows the swarm.',
-    1: stage('Smog Moth', [on('death', duplicate(3, true))]),
+      'A moth that grows the swarm, and lays a stronger moth once it evolves.',
+    // Silas, 2026-12-02 PT: "What if the moth only duplicates at levels 2
+    // and three?" Level one only pumps the swarm; from level two a falling
+    // moth lays an egg under your deck.
+    1: stage('Smog Moth', [on('enter', sharpen(1, 'kin'))]),
     2: stage('Courier Swarm', [
       on('enter', sharpen(1, 'kin')),
       on('death', duplicate(3, true)),
     ]),
-    // Full grown: no more eggs, just the swarm's last push.
-    3: stage('Smog Bloom', [on('enter', sharpen(1, 'kin'))]),
+    3: stage('Smog Bloom', [
+      on('enter', sharpen(1, 'kin'), life(1, 'kin')),
+      on('death', duplicate(3, true)),
+    ]),
   },
   'merc-grease-oracle': {
     levelOneText: 'A grease oracle whose slick visions sharpen allies.',

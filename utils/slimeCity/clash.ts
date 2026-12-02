@@ -534,10 +534,6 @@ export const CLASH_V2_CREW_ADJUSTMENT: CrewLifeTuning = {
     // Leviathan stops sweeping the Exchange.
     's3-ironjaw-coal-racer': [1, 1, 0],
     's3-undertow-sewer-leviathan': [-1, -1, 0],
-    // Smog Moth's egg (2026-12-02 PT) returns a card each time a moth falls;
-    // a thinner body pays for it (with mythics Bloodfairies read 60.6%; the
-    // undertow head-to-head floor needs the higher stages thinner still).
-    'merc-smog-moth': [0, -2, -2],
     // Constructed field (design pass): the gear Ironjaw turned into plated
     // fighters made its all-fighter decks win 91%. Its non-starter fighters
     // give up 3.5 life and the Bloodfairies' and Undertow's non-starter

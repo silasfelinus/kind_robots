@@ -459,7 +459,7 @@ export function evoActionText(a: EvoAction, subject: 'it' | 'self'): string {
       )
     case 'duplicate':
       return (
-        'a copy a level up goes ' +
+        'a copy (next level) goes ' +
         (a.bottom ? 'under' : 'into') +
         ' your deck (max ' +
         a.max +

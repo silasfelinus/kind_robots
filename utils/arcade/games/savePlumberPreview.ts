@@ -4225,10 +4225,7 @@ export class PlumberRun implements ArcadeGameInstance {
       const x = (room.col + HUSH_DOOR_OFFSETS[side]) * TILE + TILE / 2
       if (Math.abs(this.hero.x - x) > 10) continue
       const row = this.hushDoorRow(index, side)
-      if (
-        Math.round(ceiling ? this.hero.y : this.hero.y + TALL) !==
-        row * TILE
-      )
+      if (Math.round(ceiling ? this.hero.y : this.hero.y + TALL) !== row * TILE)
         continue
       if (
         this.lighthouseStair?.room === index &&
@@ -8632,7 +8629,9 @@ export class PlumberRun implements ArcadeGameInstance {
           const remaining = Math.max(0, this.lensStairUntil - this.tick)
           this.text(
             g,
-            remaining ? `LIGHT STEPS · ${(remaining / 60).toFixed(1)}s` : 'LIGHT STEPS · STORM THE LENS',
+            remaining
+              ? `LIGHT STEPS · ${(remaining / 60).toFixed(1)}s`
+              : 'LIGHT STEPS · STORM THE LENS',
             center,
             13 * TILE,
             10,

@@ -1839,7 +1839,11 @@ assert.ok(nodeReachable('2-4', { done: ['2-1', '2-2', '2-3', '2-h'] }))
       for (const step of stair.steps)
         assert.equal(lighthouse.solidAt(step.from, step.row), 0)
       door(index, forward)
-      assert.equal(lighthouse.mode, 'play', 'floor exit cannot bypass the stair')
+      assert.equal(
+        lighthouse.mode,
+        'play',
+        'floor exit cannot bypass the stair',
+      )
       // A new turn recreates the steps even on the return-facing sweep;
       // the next forward sweep refreshes the entire two-second window.
       walk(room.col + 12)

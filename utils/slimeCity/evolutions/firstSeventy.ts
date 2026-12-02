@@ -29,6 +29,8 @@ import {
   trash,
   when,
   type CardEvolution,
+  cull,
+  duplicate,
 } from './dsl'
 
 export const FIRST_SEVENTY_FIGHTER_EVOLUTIONS: Record<string, CardEvolution> = {
@@ -237,10 +239,15 @@ export const FIRST_SEVENTY_FIGHTER_EVOLUTIONS: Record<string, CardEvolution> = {
     2: stage('Night Route', [on('enter', guard(1, 'adjacentAllies'))]),
     3: stage('Last Bus Home', [on('enter', revive(2, 3))]),
   },
+  // Deck manipulation (Silas, 2026-12-02 PT): "a card that deletes a card
+  // from the deck for that game when played, but otherwise isn't that great.
+  // Probably a mercenary." A 1/2 body that pays your dead weight to leave.
   'merc-bribe-rat': {
-    levelOneText: 'A rat who takes bribes from both sides of every fight.',
-    2: stage('Greased Palm', [on('kill', draw(1))]),
-    3: stage('Paid in Full', [on('enter', stun('strongestFoe'))]),
+    levelOneText: 'A rat who pays your weakest card to leave the deck.',
+    1: stage('Hush Money', [on('enter', cull('own'))]),
+    2: stage('Greased Palm', [on('enter', cull('own')), on('kill', draw(1))]),
+    // Bribes from both sides: your dead weight and the rival's ace.
+    3: stage('Paid in Full', [on('enter', cull('own'), cull('rival'))]),
   },
   'merc-roof-dentist': {
     levelOneText: 'A rooftop dentist who mends more than teeth.',
@@ -261,10 +268,17 @@ export const FIRST_SEVENTY_FIGHTER_EVOLUTIONS: Record<string, CardEvolution> = {
     2: stage('Tick Tock', [on('enter', draw(1))]),
     3: stage('Grandfather Clock', [on('tap', heal(3, 'woundedAllies'))]),
   },
+  // Deck manipulation (Silas, 2026-12-02 PT): "There should be a card that
+  // duplicates itself in a deck." Every moth that lands leaves another in the
+  // deck, up to four in the match.
   'merc-smog-moth': {
-    levelOneText: 'A smog moth courier trailing a cloud of helpers.',
-    2: stage('Courier Swarm', [on('death', draw(1))]),
-    3: stage('Smog Bloom', [on('enter', damage(1, 'allFoes'))]),
+    levelOneText: 'A smog moth that leaves another moth in your deck.',
+    1: stage('Smog Moth', [on('enter', duplicate(4))]),
+    2: stage('Courier Swarm', [
+      on('enter', duplicate(4)),
+      on('death', draw(1)),
+    ]),
+    3: stage('Smog Bloom', [on('enter', duplicate(4), damage(1, 'allFoes'))]),
   },
   'merc-grease-oracle': {
     levelOneText: 'A grease oracle whose slick visions sharpen allies.',

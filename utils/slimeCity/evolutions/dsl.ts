@@ -84,6 +84,19 @@ export type EvoAction =
   | { do: 'charm'; to: EvoScope; maxLife?: number }
   /** The top n cards of a deck leave the match unplayed. */
   | { do: 'trash'; n: number; whose: 'own' | 'rival' }
+  /**
+   * Deck manipulation (Silas, 2026-12-02 PT: "There should be a card that
+   * duplicates itself in a deck"): a copy of the playing card shuffles into
+   * its owner's deck for this match, while fewer than `max` copies of it are
+   * left across deck, hand and discard.
+   */
+  | { do: 'duplicate'; max: number }
+  /**
+   * "...and a card that deletes a card from the deck for that game when
+   * played": one card leaves a deck for the rest of the match. From your own
+   * deck the weakest goes (a leaner draw); from the rival's, the strongest.
+   */
+  | { do: 'cull'; whose: 'own' | 'rival' }
   /** A side draws to n more (or fewer) cards each turn for the rest of the
    * match. The hand stays between 3 and 8. */
   | { do: 'handSize'; n: number; whose: 'own' | 'rival' }
@@ -277,6 +290,11 @@ export const trash = (n: number, whose: 'own' | 'rival'): EvoAction => ({
   n,
   whose,
 })
+export const duplicate = (max = 4): EvoAction => ({ do: 'duplicate', max })
+export const cull = (whose: 'own' | 'rival'): EvoAction => ({
+  do: 'cull',
+  whose,
+})
 export const handSize = (n: number, whose: 'own' | 'rival'): EvoAction => ({
   do: 'handSize',
   n,
@@ -433,6 +451,12 @@ export function evoActionText(a: EvoAction, subject: 'it' | 'self'): string {
         (a.whose === 'own' ? 'your' : 'the rival') +
         ' deck'
       )
+    case 'duplicate':
+      return 'shuffle a copy of this card into your deck (up to ' + a.max + ')'
+    case 'cull':
+      return a.whose === 'own'
+        ? 'your weakest card left in your deck leaves the match'
+        : "the rival's strongest card left in its deck leaves the match"
     case 'handSize':
       return (
         (a.whose === 'own' ? 'you draw ' : 'the rival draws ') +

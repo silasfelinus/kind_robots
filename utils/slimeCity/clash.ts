@@ -1172,6 +1172,20 @@ function random(state: ClashState): number {
   n ^= n + Math.imul(n ^ (n >>> 7), n | 61)
   return ((n ^ (n >>> 14)) >>> 0) / 4294967296
 }
+/**
+ * How much a card is worth for a cull: its play cost first, then its body,
+ * then rarer cards over plainer ones. Ties keep the earlier deck position.
+ */
+export function clashCardWorth(card: Card): number {
+  const rarity = card.signature ? 3 : 0
+  return (
+    card.cost * 10 +
+    (card.attack ?? 0) +
+    (card.hp ?? 0) +
+    (card.power ?? 0) +
+    rarity
+  )
+}
 function shuffle(s: ClashState, list: string[]): string[] {
   const out = [...list]
   for (let i = out.length - 1; i > 0; i--) {
@@ -2334,6 +2348,46 @@ function evoAct(s: ClashState, ctx: EvoContext, a: EvoAction): void {
           ' deck loses ' +
           gone.map((id) => cardById(id).name).join(', ') +
           '.',
+        'play',
+        ctx.lane,
+      )
+      return
+    }
+    case 'duplicate': {
+      const deck = s.decks[ctx.side]
+      const copies = [
+        ...deck,
+        ...s.hands[ctx.side],
+        ...s.discards[ctx.side],
+      ].filter((id) => id === ctx.cardId).length
+      if (copies >= a.max) return
+      deck.splice(Math.floor(random(s) * (deck.length + 1)), 0, ctx.cardId)
+      note(
+        s,
+        cardById(ctx.cardId).name + ' slips a copy of itself into your deck.',
+        'play',
+        ctx.lane,
+      )
+      return
+    }
+    case 'cull': {
+      const whose = a.whose === 'own' ? ctx.side : foe
+      const deck = s.decks[whose]
+      if (!deck.length) return
+      const worth = (id: string) => clashCardWorth(cardById(id))
+      let pick = 0
+      for (let i = 1; i < deck.length; i++) {
+        const better = worth(deck[i]!) - worth(deck[pick]!)
+        if (a.whose === 'own' ? better < 0 : better > 0) pick = i
+      }
+      const [gone] = deck.splice(pick, 1)
+      ;(s.trashed ??= { player: [], enemy: [] })[whose].push(gone!)
+      note(
+        s,
+        cardById(gone!).name +
+          (whose === ctx.side
+            ? ' is paid off and leaves your deck.'
+            : ' is bribed out of the rival deck.'),
         'play',
         ctx.lane,
       )

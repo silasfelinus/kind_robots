@@ -390,7 +390,11 @@ for (let seed = 0; seed < 100; seed++) {
   for (let floor = 0; floor < TOWER_FLOORS; floor++) {
     const route = towerRoutes(run)![seed % 2]!
     run = chooseTowerRoute(run, route.id)
-    assert.ok(validTowerSave(JSON.parse(JSON.stringify({ run, meta: freshTower().meta }))))
+    assert.ok(
+      validTowerSave(
+        JSON.parse(JSON.stringify({ run, meta: freshTower().meta })),
+      ),
+    )
     if (run.phase === 'battle') {
       fights++
       run = resolveTowerBattle(run, 'player')
@@ -400,14 +404,19 @@ for (let seed = 0; seed < 100; seed++) {
       assert.equal(run.phase, 'encounter')
       assert.equal(resolveTowerBattle(run, 'player'), run)
       const choices = towerEncounterChoices(run)
-      assert.deepEqual(choices, towerEncounterChoices(JSON.parse(JSON.stringify(run))))
+      assert.deepEqual(
+        choices,
+        towerEncounterChoices(JSON.parse(JSON.stringify(run))),
+      )
       const choice = choices.find((entry) => !entry.disabled)!
       const before = run.currency ?? 0
       const next = resolveTowerEncounter(run, choice.id)
       assert.equal(next.currency, before - choice.cost)
       assert.equal(resolveTowerEncounter(next, choice.id), next)
-      if (choice.action === 'buy') assert.equal(next.deck.cards.length, run.deck.cards.length + 1)
-      if (choice.action === 'remove') assert.equal(next.deck.cards.length, run.deck.cards.length - 1)
+      if (choice.action === 'buy')
+        assert.equal(next.deck.cards.length, run.deck.cards.length + 1)
+      if (choice.action === 'remove')
+        assert.equal(next.deck.cards.length, run.deck.cards.length - 1)
       run = next
     }
     assert.equal(run.floor, floor + 1)

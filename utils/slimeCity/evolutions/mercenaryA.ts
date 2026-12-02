@@ -3,7 +3,6 @@
 // Mercenaries are wandering hired help: one weird city-life joke each,
 // gentler numbers, and stages that stay crew-neutral (any crew can hire them).
 import {
-  armor,
   boss,
   cleanse,
   damage,

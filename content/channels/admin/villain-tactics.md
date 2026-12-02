@@ -5,7 +5,7 @@ tabKey: villain-tactics
 label: Villain Tactics
 title: Villain Tactics
 subtitle: Capes & Tassels card battler
-summary: Secret plans, three quests a round, cards that evolve.
+summary: Secret plans, evolving cards, quests.
 description: 'Internal preview of Villain Tactics, the quest card battler that merges Prom of Doom and Every Villain Tactics: Versus and the Road to Graduation campus run.'
 icon: kind-icon:swords
 route: /admin/villain-tactics

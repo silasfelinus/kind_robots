@@ -328,7 +328,10 @@ export const EVERGREEN_MISSIONS: EvergreenMission[] = [
   ...TEAMS.map((team): EvergreenMission => ({
     id: 'ever-tower-starter-' + team.id,
     title: team.name + ' Ascent',
-    description: 'Clear all twelve Tower floors with the ' + team.name + ' faction starter.',
+    description:
+      'Clear all twelve Tower floors with the ' +
+      team.name +
+      ' faction starter.',
     metric: 'towerStarterVictory',
     team: team.id,
     target: 1,
@@ -904,14 +907,17 @@ export function towerStarterMissionTeam(id: string): TeamId | undefined {
   )?.team
 }
 
-export function currentEvergreen(progress: Progression, tower?: TowerStarterLedger) {
+export function currentEvergreen(
+  progress: Progression,
+  tower?: TowerStarterLedger,
+) {
   return EVERGREEN_MISSIONS.map((m) => {
     const starter = m.metric === 'towerStarterVictory' ? m.team : undefined
     const value = starter
       ? Number(tower?.starterVictories?.includes(starter) ?? false)
       : evergreenValue(progress, m.metric, m.team)
     const claimed = starter
-      ? tower?.starterClaims?.includes(starter) ?? false
+      ? (tower?.starterClaims?.includes(starter) ?? false)
       : progress.evergreen.claimed.includes(m.id)
     return {
       ...m,
@@ -1275,7 +1281,9 @@ function restoreEvergreen(raw: unknown): EvergreenLedger {
         ? Math.min(3, e.topLevel as number)
         : 0,
     claimed: list(e.claimed).filter((id) =>
-      [...EVERGREEN_MISSIONS, ...SHELVED_JOURNEY_MISSIONS].some((m) => m.id === id && m.metric !== 'towerStarterVictory'),
+      [...EVERGREEN_MISSIONS, ...SHELVED_JOURNEY_MISSIONS].some(
+        (m) => m.id === id && m.metric !== 'towerStarterVictory',
+      ),
     ),
   }
 }

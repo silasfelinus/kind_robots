@@ -401,8 +401,15 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     accountPreviewOnly.value ? SLIME_CITY_LOCAL_PLAY_NOTICE : '',
   )
   const challengeList = computed(() => currentChallenges(progress.value))
-  const evergreenList = computed(() => currentEvergreen(progress.value, towerMeta.value))
-  const towerStarterReadyCount = computed(() => currentEvergreen(progress.value, towerMeta.value).filter((mission) => mission.metric === 'towerStarterVictory' && mission.ready).length)
+  const evergreenList = computed(() =>
+    currentEvergreen(progress.value, towerMeta.value),
+  )
+  const towerStarterReadyCount = computed(
+    () =>
+      currentEvergreen(progress.value, towerMeta.value).filter(
+        (mission) => mission.metric === 'towerStarterVictory' && mission.ready,
+      ).length,
+  )
   const level = computed(() => levelFor(progress.value.earned))
   const nextLevel = computed(() => nextLevelMeat(progress.value.earned))
   const levelFloor = computed(() => levelFloorMeat(progress.value.earned))
@@ -2583,7 +2590,11 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     view.value = 'vs'
   }
 
-  function beginTower(relic?: TowerRelicId, cards: string[] = [], starter?: TeamId): void {
+  function beginTower(
+    relic?: TowerRelicId,
+    cards: string[] = [],
+    starter?: TeamId,
+  ): void {
     if (!storyEditable()) return
     if (towerRun.value) return showTower()
     const deck = starter ? towerFactionStarter(starter) : playAlliance.value

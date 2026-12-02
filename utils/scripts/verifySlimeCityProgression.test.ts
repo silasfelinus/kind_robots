@@ -62,7 +62,15 @@ import {
   refreshPeriods,
   restoreProgression,
 } from '../slimeCity/progression'
-import { awardTowerVictory, claimTowerStarterMission, freshTower, startTower, towerFactionStarter, validTowerSave, TOWER_FLOORS } from '../slimeCity/allianceTower'
+import {
+  awardTowerVictory,
+  claimTowerStarterMission,
+  freshTower,
+  startTower,
+  towerFactionStarter,
+  validTowerSave,
+  TOWER_FLOORS,
+} from '../slimeCity/allianceTower'
 import { MYTHIC_ANSWER_RARE_IDS, MYTHIC_IDS } from '../slimeCity/mythicCards'
 const pt = (s: string) => new Date(s)
 const now = pt('2026-10-30T20:00:00Z')
@@ -546,7 +554,11 @@ assert.deepEqual(
     'mission ids never collide with bounty ids',
   )
   assert.ok(
-    EVERGREEN_MISSIONS.every((m) => m.metric === 'towerStarterVictory' ? m.meat === 0 : m.meat > 0 && m.meat <= 150),
+    EVERGREEN_MISSIONS.every((m) =>
+      m.metric === 'towerStarterVictory'
+        ? m.meat === 0
+        : m.meat > 0 && m.meat <= 150,
+    ),
     'evergreen rewards stay modest',
   )
   assert.deepEqual(fresh.evergreen, {
@@ -843,7 +855,9 @@ assert.deepEqual(
     currentEvergreen(completed).find((m) => m.id === id)
   assert.equal(mission('ever-journey-catgirls'), undefined)
   assert.equal(mission('ever-journey-ironjaw'), undefined)
-  assert.ok(SHELVED_JOURNEY_MISSIONS.some((m) => m.id === 'ever-journey-catgirls'))
+  assert.ok(
+    SHELVED_JOURNEY_MISSIONS.some((m) => m.id === 'ever-journey-catgirls'),
+  )
   assert.equal(mission('ever-tower-starter-catgirls')?.ready, false)
   assert.equal(mission('ever-tower-regular')?.ready, true)
   assert.equal(mission('ever-tower-veteran')?.ready, true)
@@ -863,9 +877,15 @@ assert.deepEqual(
     assert.equal(run.starterFaction, team.id)
     assert.deepEqual(run.deck.cards, soloStarter(team.id))
     assert.equal(claimTowerStarterMission(save, id), save)
-    const lost = awardTowerVictory({ ...save, run: { ...run, phase: 'failed' } })
+    const lost = awardTowerVictory({
+      ...save,
+      run: { ...run, phase: 'failed' },
+    })
     assert.equal(lost.meta.starterVictories?.includes(team.id) ?? false, false)
-    save = awardTowerVictory({ ...save, run: { ...run, floor: TOWER_FLOORS, phase: 'complete' } })
+    save = awardTowerVictory({
+      ...save,
+      run: { ...run, floor: TOWER_FLOORS, phase: 'complete' },
+    })
     const mission = currentEvergreen(fresh, save.meta).find((m) => m.id === id)!
     assert.equal(mission.ready, true)
     assert.equal(claimChallenge(fresh, id, now), fresh)
@@ -873,7 +893,10 @@ assert.deepEqual(
     const paid = claimTowerStarterMission(save, id)
     assert.equal(paid.meta.cinders, before + TOWER_STARTER_CINDERS)
     assert.equal(claimTowerStarterMission(paid, id), paid)
-    assert.equal(currentEvergreen(fresh, paid.meta).find((m) => m.id === id)?.claimed, true)
+    assert.equal(
+      currentEvergreen(fresh, paid.meta).find((m) => m.id === id)?.claimed,
+      true,
+    )
     save = { ...paid, run: null }
     assert.ok(validTowerSave(JSON.parse(JSON.stringify(save))))
   }

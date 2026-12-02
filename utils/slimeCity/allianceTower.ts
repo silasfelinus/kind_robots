@@ -10,7 +10,11 @@ import {
 } from './alliance'
 import { CARDS, TEAMS, seededHash, type TeamId } from './prototypes'
 import { PACK_WAVE_IDS } from './mythicCards'
-import { rarityOf, TOWER_STARTER_CINDERS, towerStarterMissionTeam } from './progression'
+import {
+  rarityOf,
+  TOWER_STARTER_CINDERS,
+  towerStarterMissionTeam,
+} from './progression'
 import { TOWER_BEATS } from './towerBeats'
 
 export const TOWER_FLOORS = 12
@@ -336,13 +340,22 @@ export function towerStartingDeck(
   meta: TowerMeta,
   starter?: TeamId,
 ): AllianceDeck {
-  return starter ? towerFactionStarter(starter) : towerDeckWithLegacy(deck, meta)
+  return starter
+    ? towerFactionStarter(starter)
+    : towerDeckWithLegacy(deck, meta)
 }
 
-export function claimTowerStarterMission(save: TowerSave, id: string): TowerSave {
+export function claimTowerStarterMission(
+  save: TowerSave,
+  id: string,
+): TowerSave {
   const team = towerStarterMissionTeam(id)
-  if (!team || !save.meta.starterVictories?.includes(team) ||
-    save.meta.starterClaims?.includes(team)) return save
+  if (
+    !team ||
+    !save.meta.starterVictories?.includes(team) ||
+    save.meta.starterClaims?.includes(team)
+  )
+    return save
   return {
     ...save,
     meta: {
@@ -412,10 +425,12 @@ export function startTower(
     throw new Error('Build a legal ' + ALLIANCE_DECK_SIZE + '-card Alliance.')
   const startingDeck = towerStartingDeck(deck, meta, starter)
   const canonical = towerFactionStarter(startingDeck.general)
-  const starterFaction = startingDeck.ally === canonical.ally &&
+  const starterFaction =
+    startingDeck.ally === canonical.ally &&
     startingDeck.cards.length === canonical.cards.length &&
     canonical.cards.every((id) => startingDeck.cards.includes(id))
-    ? startingDeck.general : undefined
+      ? startingDeck.general
+      : undefined
   if (!towerRelicSelectionValid(startingDeck, meta, relic, cards))
     throw new Error('Choose an unlocked relic and its required cards.')
   const preparedDeck =
@@ -428,7 +443,9 @@ export function startTower(
   return {
     version: 3,
     currency: 0,
-    ...(branching ? { path: [], ...(starterFaction ? { starterFaction } : {}) } : {}),
+    ...(branching
+      ? { path: [], ...(starterFaction ? { starterFaction } : {}) }
+      : {}),
     modifiers: rollTowerModifiers(seed >>> 0),
     seed: seed >>> 0,
     floor: 0,
@@ -757,9 +774,13 @@ export function awardTowerVictory(save: TowerSave): TowerSave {
   )
     return save
   const starterVictories = save.meta.starterVictories ?? []
-  const meta = run.starterFaction && !starterVictories.includes(run.starterFaction)
-    ? { ...save.meta, starterVictories: [...starterVictories, run.starterFaction] }
-    : save.meta
+  const meta =
+    run.starterFaction && !starterVictories.includes(run.starterFaction)
+      ? {
+          ...save.meta,
+          starterVictories: [...starterVictories, run.starterFaction],
+        }
+      : save.meta
   const owned = meta.victoryRelics ?? []
   const pool = TOWER_VICTORY_RELICS.filter((relic) => !owned.includes(relic.id))
   const awarded = pool.length
@@ -767,9 +788,7 @@ export function awardTowerVictory(save: TowerSave): TowerSave {
     : null
   return {
     run: { ...run, victoryRelicAwarded: awarded },
-    meta: awarded
-      ? { ...meta, victoryRelics: [...owned, awarded] }
-      : meta,
+    meta: awarded ? { ...meta, victoryRelics: [...owned, awarded] } : meta,
   }
 }
 
@@ -848,13 +867,20 @@ export function validTowerSave(raw: unknown): raw is TowerSave {
   )
     return false
   const validTeams = (value: unknown): value is TeamId[] =>
-    Array.isArray(value) && new Set(value).size === value.length &&
+    Array.isArray(value) &&
+    new Set(value).size === value.length &&
     value.every((id) => TEAMS.some((team) => team.id === id))
-  if (meta.starterVictories !== undefined && !validTeams(meta.starterVictories)) return false
-  if (meta.starterClaims !== undefined &&
+  if (meta.starterVictories !== undefined && !validTeams(meta.starterVictories))
+    return false
+  if (
+    meta.starterClaims !== undefined &&
     (!validTeams(meta.starterClaims) ||
       !validTeams(meta.starterVictories) ||
-      meta.starterClaims.some((id) => !(meta.starterVictories as TeamId[]).includes(id)))) return false
+      meta.starterClaims.some(
+        (id) => !(meta.starterVictories as TeamId[]).includes(id),
+      ))
+  )
+    return false
   if (raw.run === null) return true
   if (!record(raw.run)) return false
   const run = raw.run
@@ -902,7 +928,13 @@ export function validTowerSave(raw: unknown): raw is TowerSave {
       return false
   } else if (run.phase === 'encounter') return false
   const deck = run.deck as AllianceDeck
-  if (run.starterFaction !== undefined && (run.version !== 3 || run.starterFaction !== deck.general || deck.ally !== towerFactionStarter(deck.general).ally)) return false
+  if (
+    run.starterFaction !== undefined &&
+    (run.version !== 3 ||
+      run.starterFaction !== deck.general ||
+      deck.ally !== towerFactionStarter(deck.general).ally)
+  )
+    return false
   const owned = (meta.victoryRelics ?? []) as TowerRelicId[]
   if (run.equippedRelic !== undefined) {
     if (!isRelic(run.equippedRelic) || !owned.includes(run.equippedRelic))

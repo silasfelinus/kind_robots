@@ -131,6 +131,23 @@
           >
         </div>
         <div class="scs-corner" data-testid="slime-splash-console">
+          <button
+            type="button"
+            class="scs-settings"
+            aria-label="Game settings"
+            title="Game settings"
+            data-testid="slime-splash-settings"
+            @click="emit('openSettings')"
+          >
+            <SlimeCityArtwork
+              class="scs-control-art"
+              :image-id="slimeArtId('ui', 'settings-control')"
+              :fallback-image-id="slimeArtId('cards', 'overclock')"
+              alt=""
+              fallback="Settings"
+              compact
+            />
+          </button>
           <SlimeCitySoundToggle />
           <SlimeCityRadioToggle />
           <button
@@ -332,6 +349,7 @@ import {
 
 type Destination = 'clash' | 'campaign' | 'tower' | 'collection'
 
+const emit = defineEmits<{ openSettings: [] }>()
 const lab = useSlimeCityStore()
 const userStore = useUserStore()
 const focused = ref(false)

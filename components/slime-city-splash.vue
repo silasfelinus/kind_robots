@@ -58,7 +58,7 @@
     >
       <icon
         :name="focused ? 'kind-icon:close' : 'kind-icon:fullscreen'"
-        class="size-5"
+        class="size-4"
       />
     </button>
     <div class="scs-content">
@@ -80,7 +80,7 @@
         </h1>
         <span class="scs-toxic" aria-hidden="true">TOXIC BY DESIGN</span>
         <p class="scs-tagline">
-          Six rival crews. Seven districts. One radioactive megacity.
+          Six crews. Seven districts. One radioactive megacity.
         </p>
         <button
           v-if="lab.journeyOpen && canContinue"
@@ -130,96 +130,96 @@
             not changed.</small
           >
         </div>
-        <div class="scs-corner" data-testid="slime-splash-console">
+        <div class="scs-actions">
+          <div class="scs-corner" data-testid="slime-splash-console">
+            <button
+              type="button"
+              class="scs-settings"
+              aria-label="Game settings"
+              title="Game settings"
+              data-testid="slime-splash-settings"
+              @click="emit('openSettings')"
+            >
+              <SlimeCityArtwork
+                class="scs-control-art"
+                :image-id="slimeArtId('ui', 'settings-control')"
+                alt=""
+                fallback="Settings"
+                compact
+              />
+            </button>
+            <SlimeCitySoundToggle />
+            <SlimeCityRadioToggle />
+            <button
+              type="button"
+              class="scs-settings"
+              aria-label="Achievements"
+              title="Achievements"
+              :aria-expanded="achievementsOpen"
+              aria-controls="slime-splash-achievements-panel"
+              data-testid="slime-splash-achievements"
+              @click="achievementsOpen = !achievementsOpen"
+            >
+              <SlimeCityArtwork
+                class="scs-control-art"
+                :image-id="slimeArtId('ui', 'achievements-control')"
+                alt=""
+                fallback="Achievements"
+                compact
+              />
+            </button>
+            <button
+              v-if="lab.journeyOpen"
+              type="button"
+              class="scs-settings"
+              aria-label="Scrapbook and endings"
+              title="Scrapbook and endings"
+              :disabled="leaving"
+              data-testid="slime-splash-scrapbook"
+              @click="openScrapbook"
+            >
+              <icon name="kind-icon:book-open" class="h-6 w-6" />
+            </button>
+          </div>
           <button
             type="button"
-            class="scs-settings"
-            aria-label="Game settings"
-            title="Game settings"
-            data-testid="slime-splash-settings"
-            @click="emit('openSettings')"
-          >
-            <SlimeCityArtwork
-              class="scs-control-art"
-              :image-id="slimeArtId('ui', 'settings-control')"
-              :fallback-image-id="slimeArtId('cards', 'overclock')"
-              alt=""
-              fallback="Settings"
-              compact
-            />
-          </button>
-          <SlimeCitySoundToggle />
-          <SlimeCityRadioToggle />
-          <button
-            type="button"
-            class="scs-settings"
-            aria-label="Achievements"
-            title="Achievements"
-            :aria-expanded="achievementsOpen"
-            aria-controls="slime-splash-achievements-panel"
-            data-testid="slime-splash-achievements"
-            @click="achievementsOpen = !achievementsOpen"
-          >
-            <SlimeCityArtwork
-              class="scs-control-art"
-              :image-id="slimeArtId('ui', 'achievements-control')"
-              :fallback-image-id="slimeArtId('rewards', 'ever-tower')"
-              alt=""
-              fallback="Achievements"
-              compact
-            />
-          </button>
-          <button
-            v-if="lab.journeyOpen"
-            type="button"
-            class="scs-settings"
-            aria-label="Scrapbook and endings"
-            title="Scrapbook and endings"
+            class="scs-board-link"
+            data-testid="slime-splash-board"
             :disabled="leaving"
-            data-testid="slime-splash-scrapbook"
-            @click="openScrapbook"
+            :aria-label="
+              boardReady
+                ? 'Slime Board, ' + boardReady + ' available actions'
+                : 'Slime Board'
+            "
+            @click="go(() => lab.showRewards())"
           >
-            <icon name="kind-icon:book-open" class="h-6 w-6" />
+            SLIME BOARD
+            <span v-if="lab.progressLoaded" class="scs-board-meat">
+              <SlimeCityMeatIcon class="size-4" />
+              {{ lab.progress.meat }}
+            </span>
+            <span v-if="boardReady" class="scs-board-badge">
+              {{ boardReady }}
+            </span>
           </button>
+          <button
+            v-if="lab.storyError"
+            type="button"
+            class="scs-board-link"
+            :title="lab.storyError"
+            @click="lab.hydrateStory()"
+          >
+            STORY SYNC ERROR · RELOAD
+          </button>
+          <NuxtLink
+            v-if="userStore.isLoggedIn && userStore.isAdmin"
+            to="/admin/slime-city-review"
+            class="btn btn-xs btn-outline"
+            data-testid="slime-admin-review-link"
+          >
+            Admin portal
+          </NuxtLink>
         </div>
-        <button
-          type="button"
-          class="scs-board-link"
-          data-testid="slime-splash-board"
-          :disabled="leaving"
-          :aria-label="
-            boardReady
-              ? 'Slime Board, ' + boardReady + ' available actions'
-              : 'Slime Board'
-          "
-          @click="go(() => lab.showRewards())"
-        >
-          SLIME BOARD
-          <span v-if="lab.progressLoaded" class="scs-board-meat">
-            <SlimeCityMeatIcon class="size-4" />
-            {{ lab.progress.meat }}
-          </span>
-          <span v-if="boardReady" class="scs-board-badge">
-            {{ boardReady }}
-          </span>
-        </button>
-        <button
-          v-if="lab.storyError"
-          type="button"
-          class="scs-board-link"
-          :title="lab.storyError"
-          @click="lab.hydrateStory()"
-        >
-          STORY SYNC ERROR · RELOAD
-        </button>
-        <NuxtLink
-          v-if="userStore.isLoggedIn && userStore.isAdmin"
-          to="/admin/slime-city-review"
-          class="btn btn-xs btn-outline self-start"
-          data-testid="slime-admin-review-link"
-        >
-          Admin portal
-        </NuxtLink>
       </header>
 
       <section
@@ -1306,16 +1306,10 @@ onBeforeUnmount(() => {
   overflow-wrap: anywhere;
 }
 .scs-settings:has(.scs-control-art) {
-  width: clamp(2.8rem, 6cqw, 4.2rem);
-  height: clamp(2.8rem, 6cqw, 4.2rem);
+  width: clamp(2.5rem, min(6cqw, 9cqh), 3.6rem);
+  height: clamp(2.5rem, min(6cqw, 9cqh), 3.6rem);
   overflow: hidden;
 }
-@container slime-splash (max-height: 28rem) {
-  .scs-tagline {
-    display: none;
-  }
-}
-
 /* The title screen owns its mode links. The teleport target stays mounted. */
 :global(.kr-shell:has([data-testid='slime-city-splash']) [data-kr-page-row]) {
   display: none;
@@ -1332,9 +1326,10 @@ onBeforeUnmount(() => {
   place-items: center;
   width: 2.75rem;
   height: 2.75rem;
-  border: 2px solid #d5ff22;
-  background: #140e1b;
-  color: #d5ff22;
+  border: 0;
+  border-radius: 0.5rem;
+  background: #140e1b66;
+  color: #fff4d9;
   cursor: pointer;
 }
 .scs-focus-toggle:focus-visible {
@@ -1342,18 +1337,35 @@ onBeforeUnmount(() => {
   outline-offset: 2px;
 }
 .scs-content {
-  grid-template-rows: minmax(auto, 1fr) auto;
-  padding-top: 3.5rem;
-  overflow-y: auto;
+  grid-template-rows: minmax(0, 1fr) minmax(0, 36%);
+  text-align: center;
 }
 .scs-head {
+  min-height: 0;
   padding-top: 0;
+  align-items: center;
+  justify-content: center;
+}
+.scs-toxic,
+.scs-tagline,
+.scs-continue,
+.scs-import {
+  align-self: center;
+}
+.scs-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: clamp(0.25rem, 1cqh, 0.55rem);
+  max-width: 100%;
 }
 .scs-corner {
   position: static;
   order: 0;
-  align-self: inherit;
+  align-self: center;
   align-items: center;
+  justify-content: center;
   flex-wrap: wrap;
 }
 .scs-board-link {
@@ -1380,6 +1392,69 @@ onBeforeUnmount(() => {
   color: #140e1b;
 }
 .scs-modes {
-  align-self: end;
+  align-self: stretch;
+  align-items: stretch;
+  min-height: 0;
+  width: min(100%, 78rem);
+  margin-inline: auto;
+}
+.scs-modes.no-journey {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.scs-tile {
+  height: 100%;
+  min-height: 0;
+  max-height: none;
+  aspect-ratio: auto;
+  gap: clamp(0.15rem, 0.7cqh, 0.35rem);
+}
+.scs-tile-icon {
+  width: clamp(1rem, 5cqh, 2.8rem);
+  height: clamp(1rem, 5cqh, 2.8rem);
+}
+@container slime-splash (max-aspect-ratio: 5 / 4) {
+  .scs-content {
+    grid-template-rows: minmax(0, 1fr) minmax(0, 30%);
+  }
+}
+@container slime-splash (min-aspect-ratio: 5 / 4) and (max-height: 34rem) {
+  .scs-content {
+    padding: 0.55rem 1rem;
+    gap: 0.45rem;
+  }
+  .scs-head {
+    gap: 0.2rem;
+  }
+  .scs-title {
+    font-size: clamp(1.5rem, min(9cqw, 13cqh), 4.5rem);
+    padding-block: 0.1em 0.2em;
+  }
+  .scs-tagline {
+    display: block;
+    font-size: clamp(0.65rem, 2.4cqh, 0.9rem);
+    padding: 0.15rem 0.45rem;
+  }
+  .scs-tile {
+    padding: 0.35rem 0.65rem;
+  }
+  .scs-tile strong {
+    font-size: clamp(0.7rem, 5cqh, 1.8rem);
+  }
+  .scs-tile.primary strong {
+    font-size: clamp(1rem, 8cqh, 2.8rem);
+  }
+  .scs-tile-caption {
+    font-size: clamp(0.5rem, 2.5cqh, 0.8rem);
+  }
+  .scs-focus-toggle {
+    top: 0.15rem;
+    left: 0.15rem;
+  }
+}
+@container slime-splash (min-aspect-ratio: 5 / 4) and (max-height: 18rem) {
+  .scs-tile-icon,
+  .scs-tagline {
+    display: none;
+  }
 }
 </style>

@@ -621,6 +621,8 @@ export const SLIME_CITY_ART = {
   ui: {
     'card-back': 260371,
     'title-splash': 272640,
+    'achievements-control': 283383,
+    'settings-control': 283384,
   } as Readonly<Record<string, number>>,
   /**
    * Slime Board reward art (kind_robots#6091), keyed by the canonical bounty
@@ -1790,4 +1792,4 @@ export function slimeBoardArtId(district: string, mode: string): number | null {
   )
 }
 
-export const SLIME_CITY_ART_COUNT = 848
+export const SLIME_CITY_ART_COUNT = 850

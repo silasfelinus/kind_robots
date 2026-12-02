@@ -301,7 +301,12 @@ const RAINY_GARDENS = [
   { floors: [21, 19, 19, 20, 21], ramps: [1, 3, 4], foes: [66], vent: 0 },
   { floors: [21, 21, 18, 18, 21], ramps: [2, 4], foes: [18, 96], vent: 0 },
   { floors: [21, 18, 20, 17, 21], ramps: [2, 4], foes: [69], vent: 112 },
-  { floors: [21, 20, 17, 19, 21], ramps: [1, 2, 3, 4], foes: [12, 74], vent: 0 },
+  {
+    floors: [21, 20, 17, 19, 21],
+    ramps: [1, 2, 3, 4],
+    foes: [12, 74],
+    vent: 0,
+  },
   { floors: [21, 19, 21, 18, 21], ramps: [1, 2, 4], foes: [72], vent: 119 },
   { floors: [21, 18, 18, 20, 21], ramps: [2, 3, 4], foes: [70], vent: 0 },
 ] as const

@@ -72,6 +72,11 @@ export type RallySave = {
   gems?: number[]
   rallyCleared?: boolean
   usedTandem?: boolean
+  championship?: boolean
+  championshipCleared?: boolean
+  trueEnding?: boolean
+  splits?: Record<string, number>
+  stamps?: Record<string, number>
 }
 
 const integer = (n: unknown, min: number, max: number): n is number =>
@@ -94,6 +99,17 @@ export function readRallySave(raw: unknown): RallySave | null {
     )
   )
     return null
+  const splits: Record<string, number> = {}
+  const stamps: Record<string, number> = {}
+  for (const course of ['rally', 'championship', 'time']) {
+    for (let section = 1; section <= SECTION_COUNT; section++) {
+      const key = course + ':' + section
+      const ticks = s.splits?.[key]
+      const stamp = s.stamps?.[key]
+      if (integer(ticks, 1, 360000)) splits[key] = ticks
+      if (integer(stamp, 1, 7)) stamps[key] = stamp
+    }
+  }
   return {
     v: 1,
     section: s.section,
@@ -111,5 +127,18 @@ export function readRallySave(raw: unknown): RallySave | null {
       : {}),
     ...(s.rallyCleared === true ? { rallyCleared: true } : {}),
     ...(s.usedTandem === true ? { usedTandem: true } : {}),
+    ...(s.rallyCleared === true && s.championship === true ? { championship: true } : {}),
+    ...(s.rallyCleared === true && s.championshipCleared === true
+      ? { championshipCleared: true }
+      : {}),
+    ...(s.rallyCleared === true &&
+    s.championshipCleared === true &&
+    s.trueEnding === true &&
+    Array.isArray(s.gems) &&
+    new Set(s.gems.filter((n) => integer(n, 1, 25))).size === 25
+      ? { trueEnding: true }
+      : {}),
+    ...(Object.keys(splits).length ? { splits } : {}),
+    ...(Object.keys(stamps).length ? { stamps } : {}),
   }
 }

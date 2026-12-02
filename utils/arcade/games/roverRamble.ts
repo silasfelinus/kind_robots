@@ -19,6 +19,7 @@
 //
 // Right speeds up, left slows down, Up or B jumps, A zaps ahead and overhead.
 
+import { mulberry32 } from '../curve'
 import { drawText } from '../font'
 import {
   GUARDIAN_HINTS,
@@ -53,6 +54,8 @@ import {
   MOONS,
   SECTION_COUNT,
   checkpointReport,
+  championshipSection,
+  moonRange,
   isOutpost,
   layoutSection,
   moonPar,
@@ -649,6 +652,17 @@ class RoverRamble implements ArcadeGameInstance {
   private gemAlt = 0
   private flareTicks = 0
   private rallyCleared = false
+  private championshipCleared = false
+  private trueEnding = false
+  private runMode: 'rally' | 'championship' | 'time' | 'endless' = 'rally'
+  private modeMenu: number | null = null
+  private moonPicker: number | null = null
+  private medalPicker: number | null = null
+  private endlessLap = 0
+  private splits: Record<string, number> = {}
+  private stamps: Record<string, number> = {}
+  private splitTicks = 0
+  private splitCrashes = 0
   private liftedPods: Pod[] = []
   private guardianCleared = false
   private crateX: number | null = null
@@ -701,6 +715,11 @@ class RoverRamble implements ArcadeGameInstance {
     this.interactiveGarage = options.selectScreen === true
     const saved = this.demo ? null : readRallySave(options.resume)
     if (saved) {
+      this.runMode = saved.championship ? 'championship' : 'rally'
+      this.championshipCleared = saved.championshipCleared === true
+      this.trueEnding = saved.trueEnding === true
+      this.splits = { ...saved.splits }
+      this.stamps = { ...saved.stamps }
       this.score = saved.score
       this.lives = saved.lives
       this.goodwill = saved.goodwill
@@ -721,6 +740,8 @@ class RoverRamble implements ArcadeGameInstance {
     this.startSection(saved?.section ?? 1)
     this.garage = this.interactiveGarage && saved?.garage === true
     this.saveCheckpoint()
+    if (!this.demo && this.interactiveGarage && !this.garage)
+      this.modeMenu = 0
   }
 
   get save(): RallySave | null | undefined {
@@ -728,14 +749,14 @@ class RoverRamble implements ArcadeGameInstance {
   }
 
   get scoreBoard(): string | null {
-    return this.usedTandem ? null : 'rover-ramble'
+    return !this.usedTandem && this.runMode === 'endless' ? 'rover-ramble' : null
   }
 
   setPlayers(count: number) {
     if (this.demo) return
     this.tandem = count === 2
     this.usedTandem ||= this.tandem
-    if (this.usedTandem && this.checkpointSave)
+    if (this.usedTandem && this.checkpointSave && this.campaignMode)
       this.checkpointSave = { ...this.checkpointSave, usedTandem: true }
   }
 
@@ -752,11 +773,101 @@ class RoverRamble implements ArcadeGameInstance {
   }
 
   get menuOpen(): boolean {
-    return this.garage
+    return this.garage || this.modeMenu !== null || this.moonPicker !== null || this.medalPicker !== null
+  }
+
+  private get campaignMode() {
+    return this.runMode === 'rally' || this.runMode === 'championship'
+  }
+
+  private get modeItems() {
+    return ['CONTINUE', 'NEW RALLY', 'CHAMPIONSHIP', 'TIME ATTACK', 'ENDLESS RAMBLE', 'MEDAL BOARD']
+  }
+
+  private get activeSection() {
+    const def = COURSE[this.level - 1]!
+    return this.runMode === 'championship' || this.endlessLap > 0
+      ? championshipSection(def, this.endlessLap)
+      : def
+  }
+
+  private startMode(mode: 'rally' | 'championship' | 'time' | 'endless', moon = 0) {
+    this.runMode = mode
+    this.modeMenu = null
+    this.moonPicker = null
+    this.endlessLap = 0
+    this.usedTandem = this.tandem
+    this.score = 0
+    this.lives = START_LIVES
+    this.goodwill = 0
+    this.pods = mode === 'time' || mode === 'endless' ? [{ kind: 'turret', cargo: false }] : []
+    this.liftedPods = []
+    this.tyres = false
+    this.scout = false
+    this.paint = this.trueEnding ? 2 : 0
+    this.route = mode === 'championship' ? 'ridge' : undefined
+    this.crash = 0
+    this.won = false
+    this.over = false
+    this.garage = false
+    this.report = null
+    this.moonTicks = 0
+    this.moonCrashes = 0
+    this.splitTicks = 0
+    this.splitCrashes = 0
+    this.nextExtra = EXTRA_AT
+    this.tick = 0
+    this.startSection(mode === 'time' ? moonRange(moon)[0] + 1 : 1)
+    this.saveCheckpoint()
+  }
+
+  private updateModeMenu(input: InputFrame) {
+    const items = this.modeItems
+    if (input.pressed.up)
+      this.modeMenu = (this.modeMenu! + items.length - 1) % items.length
+    else if (input.pressed.down)
+      this.modeMenu = (this.modeMenu! + 1) % items.length
+    else if (input.pressed.a || input.pressed.start) {
+      const item = items[this.modeMenu!]
+      if (item === 'CONTINUE') this.modeMenu = null
+      else if (item === 'NEW RALLY') this.startMode('rally')
+      else if (item === 'CHAMPIONSHIP') {
+        if (this.rallyCleared) this.startMode('championship')
+        else this.sound.play('warn')
+      } else if (item === 'TIME ATTACK') {
+        this.modeMenu = null
+        this.moonPicker = 0
+      } else if (item === 'ENDLESS RAMBLE') this.startMode('endless')
+      else if (item === 'MEDAL BOARD') {
+        this.modeMenu = null
+        this.medalPicker = 0
+      }
+    }
+  }
+
+  private recordSplit(par: number): number | undefined {
+    if (this.demo || this.runMode === 'endless' || this.usedTandem) return
+    const key = this.runMode + ':' + this.level
+    const time = this.splitTicks
+    const best = this.splits[key]
+    if (time > 0 && time <= 360000 && (!best || time < best))
+      this.splits[key] = time
+    const mask =
+      (time > 0 && time <= par ? 1 : 0) |
+      (this.splitCrashes === 0 ? 2 : 0) |
+      (this.pods.length === POD_LIMIT ? 4 : 0)
+    if (mask) this.stamps[key] = (this.stamps[key] ?? 0) | mask
+    if (this.checkpointSave)
+      this.checkpointSave = {
+        ...this.checkpointSave,
+        splits: { ...this.splits },
+        stamps: { ...this.stamps },
+      }
+    return best
   }
 
   private saveCheckpoint() {
-    if (this.demo) return
+    if (this.demo || !this.campaignMode) return
     this.checkpointSave = {
       v: 1,
       section: this.level,
@@ -772,6 +883,11 @@ class RoverRamble implements ArcadeGameInstance {
       ...(this.gems.size ? { gems: [...this.gems] } : {}),
       ...(this.rallyCleared ? { rallyCleared: true } : {}),
       ...(this.usedTandem ? { usedTandem: true } : {}),
+      ...(this.runMode === 'championship' ? { championship: true } : {}),
+      ...(this.championshipCleared ? { championshipCleared: true } : {}),
+      ...(this.trueEnding ? { trueEnding: true } : {}),
+      ...(Object.keys(this.splits).length ? { splits: { ...this.splits } } : {}),
+      ...(Object.keys(this.stamps).length ? { stamps: { ...this.stamps } } : {}),
     }
   }
 
@@ -911,15 +1027,16 @@ class RoverRamble implements ArcadeGameInstance {
 
   /** Lays section `section` (1 is A) on the track; `rewind` puts the rover back at its start. */
   private startSection(section: number, rewind = true) {
-    const def = COURSE[section - 1]!
     const start = sectionStart(section - 1)
     this.level = section
+    const def = this.activeSection
+    if (this.runMode === 'time') this.rng = mulberry32(31271 + section)
     this.guardian = null
     this.guardianCleared = false
     if (this.liftedPods.length) this.pods.push(...this.liftedPods)
     this.liftedPods = []
     this.flareTicks = 0
-    this.gemX = section <= 25 && !this.gems.has(section) ? start + 195 : null
+    this.gemX = this.campaignMode && section <= 25 && !this.gems.has(section) ? start + 195 : null
     this.gemAlt = this.route === 'ridge' ? 38 : this.route === 'canyon' ? 4 : 22
     this.sectionStart = start
     this.sectionLen = def.len
@@ -986,11 +1103,39 @@ class RoverRamble implements ArcadeGameInstance {
     this.updateEffects()
     if (this.banner && --this.banner.ticks <= 0) this.banner = null
     if (this.over) return
+    if (this.modeMenu !== null) {
+      this.updateModeMenu(input)
+      return
+    }
+    if (this.moonPicker !== null) {
+      if (input.pressed.b) {
+        this.moonPicker = null
+        this.modeMenu = 3
+      } else if (input.pressed.a || input.pressed.start) {
+        this.startMode('time', this.moonPicker)
+      } else if (input.pressed.up)
+        this.moonPicker = (this.moonPicker + 4) % 5
+      else if (input.pressed.down)
+        this.moonPicker = (this.moonPicker + 1) % 5
+      return
+    }
+    if (this.medalPicker !== null) {
+      if (input.pressed.b) {
+        this.medalPicker = null
+        this.modeMenu = 5
+      } else if (input.pressed.left)
+        this.medalPicker = (this.medalPicker + 14) % 15
+      else if (input.pressed.right)
+        this.medalPicker = (this.medalPicker + 1) % 15
+      return
+    }
     if (this.garage) {
       this.updateGarage(input)
       return
     }
     if (this.crash > 0) {
+      this.splitTicks++
+      this.moonTicks++
       if (--this.crash === 0) {
         if (this.lives <= 0) {
           this.over = true
@@ -1005,6 +1150,7 @@ class RoverRamble implements ArcadeGameInstance {
     }
     const controls = this.demo ? this.demoInput() : input
     this.sectionTicks++
+    this.splitTicks++
     this.moonTicks++
     const gunner = this.tandem ? players?.[1] : undefined
     this.drive(controls)
@@ -1855,10 +2001,11 @@ class RoverRamble implements ArcadeGameInstance {
       return
     }
     const guardianCleared = this.guardianCleared
-    const def = COURSE[this.level - 1]!
+    const def = this.activeSection
     const index = this.level - 1
     const par = routePar(def, this.route) * 60
-    const spare = Math.max(0, Math.round((par - this.sectionTicks) / 60))
+    const best = this.recordSplit(par)
+    const spare = Math.max(0, Math.round((par - this.splitTicks) / 60))
     const bonus = CHECKPOINT_POINTS * this.level + spare * 100
     this.addScore(bonus, W / 2, 120)
     this.cheer(this.roverX, GROUND - 20, 24)
@@ -1868,8 +2015,9 @@ class RoverRamble implements ArcadeGameInstance {
       16,
     )
     this.sound.play('level')
-    const sub =
-      spare > 0 ? `${spare} SECONDS UNDER PAR  +${bonus}` : `+${bonus}`
+    const sub = best
+      ? `TIME ${(this.splitTicks / 60).toFixed(1)}S / BEST ${(best / 60).toFixed(1)}S`
+      : spare > 0 ? `${spare} SECONDS UNDER PAR  +${bonus}` : `+${bonus}`
     if (isOutpost(index)) {
       const data = checkpointReport(
         def.moon,
@@ -1878,6 +2026,7 @@ class RoverRamble implements ArcadeGameInstance {
           crashes: this.moonCrashes,
         },
         this.route,
+        this.runMode === 'championship' || this.endlessLap > 0,
       )
       this.addScore(data.bonus, W / 2, 140)
       this.report = { data, ticks: REPORT_TICKS }
@@ -1894,10 +2043,32 @@ class RoverRamble implements ArcadeGameInstance {
       this.moonTicks = 0
       this.moonCrashes = 0
     }
+    if (this.runMode === 'time' && isOutpost(index)) {
+      this.over = true
+      this.banner = {
+        text: 'TIME ATTACK COMPLETE',
+        sub: 'SPLITS SAVED TO MEDAL BOARD',
+        ticks: 9999,
+      }
+      return
+    }
+    this.splitTicks = 0
+    this.splitCrashes = 0
+    if (this.runMode === 'endless' && this.level >= SECTION_COUNT) {
+      this.endlessLap++
+      this.startSection(1)
+      this.banner = { text: 'LAP ' + (this.endlessLap + 1), ticks: 100 }
+      return
+    }
     if (this.level >= SECTION_COUNT) {
       this.won = true
       this.over = true
       this.rallyCleared = true
+      if (this.runMode === 'championship') {
+        this.championshipCleared = true
+        this.trueEnding ||= this.gems.size === 25
+        if (this.trueEnding) this.paint = 2
+      }
       this.addScore(FINISH_POINTS, W / 2, 130)
       this.sound.play('extra')
       this.saveCheckpoint()
@@ -1905,10 +2076,19 @@ class RoverRamble implements ArcadeGameInstance {
         this.checkpointSave = {
           ...this.checkpointSave,
           section: 1,
+          score: 0,
+          lives: START_LIVES,
+          goodwill: 0,
           garage: false,
+          tyres: false,
+          scout: false,
+          pods: [],
+          route: undefined,
+          usedTandem: undefined,
+          championship: undefined,
         }
       this.banner = {
-        text: 'RALLY COMPLETE!',
+        text: this.trueEnding ? 'GOLDEN ROVER!' : this.runMode === 'championship' ? 'CHAMPION!' : 'RALLY COMPLETE!',
         sub: `THE FIVE MOONS ARE YOURS  +${FINISH_POINTS}`,
         ticks: 9999,
       }
@@ -1916,7 +2096,7 @@ class RoverRamble implements ArcadeGameInstance {
     }
     this.startSection(this.level + 1, guardianCleared)
     if (isOutpost(index)) {
-      this.garage = !this.demo && this.interactiveGarage
+      this.garage = !this.demo && this.interactiveGarage && this.campaignMode
       this.garageChoice = 0
       this.saveCheckpoint()
     }
@@ -1931,6 +2111,7 @@ class RoverRamble implements ArcadeGameInstance {
     if (this.crash > 0) return
     this.lives--
     this.moonCrashes++
+    this.splitCrashes++
     this.crash = CRASH_TICKS
     this.sparks(this.roverX, GROUND - 8 - this.alt, '#fb923c', 20)
     this.sparks(this.roverX, GROUND - 8 - this.alt, '#e2e8f0', 10)
@@ -1948,7 +2129,7 @@ class RoverRamble implements ArcadeGameInstance {
     if (this.demo || points <= 0) return
     this.score += points
     this.floaters.push({ x, y, text: String(points), life: 45 })
-    if (this.score >= this.nextExtra) {
+    if (this.score >= this.nextExtra && this.runMode !== 'time') {
       this.nextExtra += EXTRA_AT * 2
       this.lives++
       this.cheer(this.roverX, GROUND - 16 - this.alt, 20)
@@ -1958,14 +2139,14 @@ class RoverRamble implements ArcadeGameInstance {
 
   private sparks(x: number, y: number, color: string, count: number) {
     for (let i = 0; i < count; i++) {
-      const a = this.rng() * Math.PI * 2
-      const s = 0.4 + this.rng() * 1.6
+      const a = this.fxRng() * Math.PI * 2
+      const s = 0.4 + this.fxRng() * 1.6
       this.particles.push({
         x,
         y,
         vx: Math.cos(a) * s,
         vy: Math.sin(a) * s - 0.8,
-        life: 22 + Math.floor(this.rng() * 14),
+        life: 22 + Math.floor(this.fxRng() * 14),
         color,
       })
     }
@@ -2118,6 +2299,10 @@ class RoverRamble implements ArcadeGameInstance {
 
   render(g: CanvasRenderingContext2D) {
     this.renderSky(g)
+    if (this.modeMenu !== null || this.moonPicker !== null || this.medalPicker !== null) {
+      this.renderModeMenu(g)
+      return
+    }
     this.renderGround(g)
     for (const o of this.obstacles)
       if (!o.gone && o.kind !== 'crater') this.renderOb(g, o)
@@ -2252,7 +2437,7 @@ class RoverRamble implements ArcadeGameInstance {
       color: RAMPS.teal[4],
       outline: INK,
     })
-    drawText(g, 'RALLY CLEARED - CHAMPIONSHIP UNLOCKED', W / 2, 184, {
+    drawText(g, this.trueEnding ? 'GOLDEN ROVER - ALL GEMS!' : this.championshipCleared ? 'CHAMPIONSHIP CLEARED' : 'RALLY CLEARED - CHAMPIONSHIP UNLOCKED', W / 2, 184, {
       align: 'center',
       color: RAMPS.gold[4],
       outline: INK,
@@ -2375,6 +2560,39 @@ class RoverRamble implements ArcadeGameInstance {
     }
   }
 
+  private renderModeMenu(g: CanvasRenderingContext2D) {
+    hudPanel(g, 22, 33, 276, 194)
+    const text = this.medalPicker !== null ? 'MEDAL BOARD' : this.moonPicker !== null ? 'TIME ATTACK' : 'FIVE MOONS RALLY'
+    drawText(g, text, W / 2, 44, { scale: 2, align: 'center', color: RAMPS.gold[4], outline: INK })
+    if (this.medalPicker !== null) {
+      const mode = (['rally', 'championship', 'time'] as const)[Math.floor(this.medalPicker / 5)]!
+      const moon = this.medalPicker % 5
+      const [first, last] = moonRange(moon)
+      drawText(g, mode.toUpperCase() + ' / ' + MOONS[moon], W / 2, 65, { align: 'center', color: RAMPS.teal[4], outline: INK })
+      drawText(g, 'TIME      PAR  CLEAN  TRAIN', 91, 83, { color: RAMPS.cream[4], outline: INK })
+      for (let i = first; i <= last; i++) {
+        const key = mode + ':' + (i + 1)
+        const best = this.splits[key]
+        const mask = this.stamps[key] ?? 0
+        const y = 98 + (i - first) * 15
+        drawText(g, LETTERS[i]!, 42, y, { color: RAMPS.teal[4], outline: INK })
+        drawText(g, best ? (best / 60).toFixed(2) + 'S' : '--', 80, y, { color: '#ffffff', outline: INK })
+        for (let bit = 0; bit < 3; bit++)
+          drawText(g, mask & (1 << bit) ? '*' : '-', 150 + bit * 43, y, { color: mask & (1 << bit) ? RAMPS.gold[4] : RAMPS.steel[3], outline: INK })
+      }
+      drawText(g, 'LEFT / RIGHT PAGE   B BACK', W / 2, 211, { align: 'center', color: RAMPS.cream[4], outline: INK })
+      return
+    }
+    const items = this.moonPicker !== null ? MOONS : this.modeItems
+    const choice = this.moonPicker ?? this.modeMenu
+    items.forEach((item, i) => {
+      const y = 71 + i * 21
+      hudPanel(g, 49, y, W - 98, 19, choice === i ? RAMPS.gold : RAMPS.purple)
+      drawText(g, item === 'CHAMPIONSHIP' && !this.rallyCleared ? 'CHAMPIONSHIP - LOCKED' : item, W / 2, y + 6, { align: 'center', color: '#ffffff', outline: INK })
+    })
+    drawText(g, this.moonPicker !== null ? 'A RACE   B BACK' : 'UP / DOWN   A SELECT', W / 2, 211, { align: 'center', color: RAMPS.teal[4], outline: INK })
+  }
+
   private renderGarage(g: CanvasRenderingContext2D) {
     hudPanel(g, 26, 39, 268, 178)
     drawText(g, 'OUTPOST GARAGE', W / 2, 51, {
@@ -2426,8 +2644,8 @@ class RoverRamble implements ArcadeGameInstance {
     drawText(
       g,
       this.scout
-        ? `${routeHint} / PAR ${moonPar(this.moon, preview)}S`
-        : `FORK PAR ${moonPar(this.moon, 'ridge')}S / ${moonPar(this.moon, 'canyon')}S`,
+        ? `${routeHint} / PAR ${moonPar(this.moon, preview, this.runMode === 'championship')}S`
+        : `FORK PAR ${moonPar(this.moon, 'ridge', this.runMode === 'championship')}S / ${moonPar(this.moon, 'canyon', this.runMode === 'championship')}S`,
       W / 2,
       187,
       {
@@ -2453,7 +2671,9 @@ class RoverRamble implements ArcadeGameInstance {
     // The banded night, the galaxy, the horizon glow and the blue world: painted once.
     const moon = this.moon
     const sky =
-      moon === 1
+      this.runMode === 'championship'
+        ? ['#030313', '#11142e', '#26204a', '#49385e']
+        : moon === 1
         ? ['#051928', '#14364a', '#2c617d', '#75b7ce', '#b2e4f2']
         : moon === 2
           ? ['#210c16', '#521726', '#8b2d2a', '#c55a38', '#f39b61']
@@ -2462,7 +2682,7 @@ class RoverRamble implements ArcadeGameInstance {
             : moon === 4
               ? ['#030313', '#080c22', '#121a36', '#1f2750']
               : SKY_BANDS
-    cachedLayer(g, `rover-ramble-sky-${moon}`, W, H, (k) => {
+    cachedLayer(g, `rover-ramble-sky-${moon}-${this.runMode === 'championship'}`, W, H, (k) => {
       bandedGradient(k, 0, 0, W, GROUND, sky, 6)
       for (let i = 0; i < 9; i++) {
         const t = i / 8
@@ -3040,8 +3260,8 @@ class RoverRamble implements ArcadeGameInstance {
     drawSprite(g, ROVER_SPRITES[beacon]!, x - 12, y - 25 - bounce, {
       anchor: 'topleft',
     })
-    if (this.paint) {
-      g.fillStyle = this.paint === 1 ? RAMPS.teal[3] : RAMPS.pink[3]
+    if (this.paint || this.trueEnding) {
+      g.fillStyle = this.trueEnding ? RAMPS.gold[3] : this.paint === 1 ? RAMPS.teal[3] : RAMPS.pink[3]
       g.fillRect(x - 9, y - 12 - bounce, 18, 3)
     }
     const spin = Math.floor(this.wx / 4) % 2
@@ -3070,7 +3290,7 @@ class RoverRamble implements ArcadeGameInstance {
     // Time against par, and the course gauge from this checkpoint to the next.
     hudPanel(g, 86, 2, 104, 19)
     const secs = Math.floor(this.sectionTicks / 60)
-    const par = routePar(COURSE[this.level - 1]!, this.route)
+    const par = routePar(this.activeSection, this.route)
     drawText(g, `TIME ${secs}  PAR ${par}`, 92, 4, {
       color: secs <= par ? RAMPS.leaf[4] : RAMPS.ember[4],
       outline: INK,
@@ -3104,6 +3324,8 @@ class RoverRamble implements ArcadeGameInstance {
       outline: INK,
     })
     this.renderRearView(g)
+    if (this.runMode === 'endless')
+      drawText(g, 'LAP ' + (this.endlessLap + 1), 145, 42, { color: RAMPS.gold[4], outline: INK })
     if (this.tandem)
       drawText(g, 'P1 DRIVE  P2 GUN', W / 2, H - 12, {
         align: 'center',

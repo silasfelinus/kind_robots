@@ -7,7 +7,7 @@ title: Villain Tactics
 subtitle: Capes & Tassels card battler
 summary: Three-evolution superhero card battles.
 description: 'Internal preview of Villain Tactics, the card battler that merges Prom of Doom and Every Villain Tactics. Versus mode is playable; the Road to Graduation campus run is still being built.'
-icon: kind-icon:cards
+icon: kind-icon:swords
 route: /admin/villain-tactics
 sort: 145
 requiredRole: ADMIN

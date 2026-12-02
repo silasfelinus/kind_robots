@@ -1,6 +1,6 @@
 <template>
   <section
-    class="flex h-full min-h-0 flex-col gap-2 p-2"
+    class="@container flex h-full min-h-0 flex-col gap-2 p-2"
     data-testid="villain-tactics-versus"
   >
     <div class="flex flex-wrap items-center gap-2">
@@ -45,7 +45,7 @@
         <p class="mb-1 text-xs font-bold uppercase tracking-widest opacity-60">
           {{ originName(origin) }}
         </p>
-        <div class="grid grid-cols-4 gap-1.5 sm:grid-cols-8">
+        <div class="grid grid-cols-4 gap-1.5 @min-[40rem]:grid-cols-8">
           <button
             v-for="fighter in byOrigin[origin]"
             :key="fighter.signature"

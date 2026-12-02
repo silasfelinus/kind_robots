@@ -1,6 +1,6 @@
 <template>
   <section
-    class="kr-scroll flex h-full min-h-0 flex-col gap-3 overflow-y-auto p-3"
+    class="@container kr-scroll flex h-full min-h-0 flex-col gap-3 overflow-y-auto p-3"
     data-testid="villain-tactics-title"
   >
     <div
@@ -30,7 +30,7 @@
       </div>
     </div>
 
-    <div class="grid gap-2 sm:grid-cols-3">
+    <div class="grid gap-2 @min-[40rem]:grid-cols-3">
       <button
         v-if="store.canResume"
         type="button"

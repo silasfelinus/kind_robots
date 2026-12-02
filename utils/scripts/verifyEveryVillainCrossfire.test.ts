@@ -487,22 +487,63 @@ for (const { signature } of pilotCandidates) {
         : signature,
     )
     const relationships: StorytellerRelationship[] = [
-      'unmet', 'platonic', 'interested', 'reciprocated', 'partnered',
-      'declined', 'separated', 'non-monogamous',
+      'unmet',
+      'platonic',
+      'interested',
+      'reciprocated',
+      'partnered',
+      'declined',
+      'separated',
+      'non-monogamous',
     ]
     const relationshipTexts = new Set<string>()
     for (const relationship of relationships) {
       const context = { partner: signature, relationship }
-      const testimony = storytellerRelationshipTestimony(pilotLead, signature, context)
+      const testimony = storytellerRelationshipTestimony(
+        pilotLead,
+        signature,
+        context,
+      )
       assert.ok(testimony.length > 20)
       relationshipTexts.add(testimony)
-      const framed = crossfireStorytellers(pilotLead, signature, perspective, 0, 'opening', context)
-      assert.equal(framed.find((line) => line.signature === signature)?.text.endsWith(testimony), true)
-      assert.deepEqual(framed.find((line) => line.signature === cast.rivals[1]), openingVoices.find((line) => line.signature === cast.rivals[1]))
-      assert.deepEqual(crossfireStorytellers(pilotLead, signature, perspective, 0, 'opening', { ...context, partner: cast.rivals[1] }), openingVoices)
+      const framed = crossfireStorytellers(
+        pilotLead,
+        signature,
+        perspective,
+        0,
+        'opening',
+        context,
+      )
+      assert.equal(
+        framed
+          .find((line) => line.signature === signature)
+          ?.text.endsWith(testimony),
+        true,
+      )
+      assert.deepEqual(
+        framed.find((line) => line.signature === cast.rivals[1]),
+        openingVoices.find((line) => line.signature === cast.rivals[1]),
+      )
+      assert.deepEqual(
+        crossfireStorytellers(pilotLead, signature, perspective, 0, 'opening', {
+          ...context,
+          partner: cast.rivals[1],
+        }),
+        openingVoices,
+      )
       for (const ending of [0, 1, 2, 3]) {
-        const endingVoices = crossfireStorytellerFinale(pilotLead, signature, perspective, ending, context)
-        assert.ok(endingVoices.find((line) => line.signature === signature)?.text.endsWith(testimony))
+        const endingVoices = crossfireStorytellerFinale(
+          pilotLead,
+          signature,
+          perspective,
+          ending,
+          context,
+        )
+        assert.ok(
+          endingVoices
+            .find((line) => line.signature === signature)
+            ?.text.endsWith(testimony),
+        )
       }
     }
     assert.equal(relationshipTexts.size, relationships.length)
@@ -2722,7 +2763,6 @@ function playCombat(
   return { save: roundSave(), actions, outcome: state.phase }
 }
 
-
 const pilotEarnedRuns: {
   partner: string
   perspective: CombatPerspective
@@ -2755,7 +2795,13 @@ for (const { signature: partner } of pilotCandidates) {
       const active = journal.active
       let result = playCombat(active, perspective)
       actions += result.actions
-      for (const policy of ['objective', 'adaptive', 'breach', 'triage', 'mission'] as const) {
+      for (const policy of [
+        'objective',
+        'adaptive',
+        'breach',
+        'triage',
+        'mission',
+      ] as const) {
         if (result.outcome === 'victory') break
         const lost = snapshotCrossfire(journal, result.save)
         assert.ok(lost)
@@ -2772,9 +2818,22 @@ for (const { signature: partner } of pilotCandidates) {
       assert.ok(checkpoint)
       assert.ok(readCrossfireJournal(JSON.stringify(checkpoint)))
       if (outcome !== 'victory') break
-      const beat = crossfireChapterBeat(index, result.save, pilotLead, pilotFoil, perspective)
-      const narrators = crossfireStorytellers(pilotLead, partner, perspective, index, beat.choice)
-      for (const narrator of narrators) assert.ok(beat.text.includes(narrator.text))
+      const beat = crossfireChapterBeat(
+        index,
+        result.save,
+        pilotLead,
+        pilotFoil,
+        perspective,
+      )
+      const narrators = crossfireStorytellers(
+        pilotLead,
+        partner,
+        perspective,
+        index,
+        beat.choice,
+      )
+      for (const narrator of narrators)
+        assert.ok(beat.text.includes(narrator.text))
       const next = advanceCrossfire(checkpoint)
       assert.ok(next)
       journal = next
@@ -2783,7 +2842,8 @@ for (const { signature: partner } of pilotCandidates) {
         assert.equal(journal.completed.length, 6)
         const ending = crossfireFinale(journal, journal.active)
         assert.ok(ending)
-        for (const narrator of narrators) assert.ok(ending.text.includes(narrator.speaker))
+        for (const narrator of narrators)
+          assert.ok(ending.text.includes(narrator.speaker))
       }
     }
     assert.ok(actions > 0)
@@ -2793,7 +2853,9 @@ for (const { signature: partner } of pilotCandidates) {
       chapters: journal.completed.length,
       actions,
       outcome,
-      ending: journal.finished ? crossfireFinale(journal, journal.active)?.path ?? null : null,
+      ending: journal.finished
+        ? (crossfireFinale(journal, journal.active)?.path ?? null)
+        : null,
     })
   }
 }

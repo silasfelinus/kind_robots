@@ -390,7 +390,10 @@ export function storytellerRelationshipTestimony(
   if (!context || context.partner !== chosen) return ''
   const cast = personalPartnerCast(lead, chosen)
   if (!cast || cast.allies[0] !== context.partner) return ''
-  if (context.partner !== 'tech-birthright' && context.partner !== 'psychic-earth')
+  if (
+    context.partner !== 'tech-birthright' &&
+    context.partner !== 'psychic-earth'
+  )
     return ''
   const table = RELATIONSHIP_TESTIMONY[context.partner]
   return Object.hasOwn(table, context.relationship)
@@ -531,9 +534,12 @@ export function crossfireStorytellerFinale(
     const table =
       FINALE_TESTIMONY[line.signature as keyof typeof FINALE_TESTIMONY]
     const text = table?.[line.role][ending]
-    const bond = line.signature === partner
-      ? storytellerRelationshipTestimony(lead, partner, context)
-      : ''
-    return text ? [{ ...line, text: [text, bond].filter(Boolean).join(' ') }] : []
+    const bond =
+      line.signature === partner
+        ? storytellerRelationshipTestimony(lead, partner, context)
+        : ''
+    return text
+      ? [{ ...line, text: [text, bond].filter(Boolean).join(' ') }]
+      : []
   })
 }

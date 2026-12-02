@@ -29,6 +29,7 @@ import {
 import { PlumberRun } from '../arcade/games/savePlumberPreview'
 import { emptyInput, type InputFrame } from '../arcade/types'
 import { measureClearTime } from './reportSavePlumberClearTimes'
+import { walkDripGalleries } from './walkSavePlumberDripGalleries'
 
 export interface WorldOneTiming {
   node: string
@@ -92,8 +93,6 @@ const dripParlourRoute: Route = (game, step) => {
     [0, 'right'],
     [1, 'left'],
     [2, 'right'],
-    // Walking left crosses the hallway's flip line, so the left door is true.
-    [3, 'left'],
   ]
   for (const [room, side] of doors) {
     walkTo(game, step, rooms[room]!.col + HUSH_DOOR_OFFSETS[side])
@@ -101,6 +100,12 @@ const dripParlourRoute: Route = (game, step) => {
     frame.pressed.down = true
     step(frame)
   }
+  walkDripGalleries(game, step)
+  // Walking left crosses the hallway's first flip line.
+  walkTo(game, step, rooms[rooms.length - 1]!.col + HUSH_DOOR_OFFSETS.left)
+  const exit = emptyInput()
+  exit.pressed.down = true
+  step(exit)
 }
 
 /** Climb the dam and escape the three-gate reservoir before it floods. */

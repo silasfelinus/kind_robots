@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { walkDripGalleries } from './walkSavePlumberDripGalleries'
 import {
   CAMPAIGN,
   DRIP_PARLOUR,
@@ -346,11 +347,12 @@ frame(parlour, [], ['down'])
 assert.equal(parlour.hero.x, 60 * TILE + TILE / 2)
 walkTo(parlour, 66)
 frame(parlour, [], ['down'])
+walkDripGalleries(parlour)
 assert.equal(parlour.hero.x, 108 * TILE + TILE / 2, 'final hallway ceiling')
 walkTo(parlour, 102)
-assert.equal(parlour.hushDripNow(3), 'left')
+assert.equal(parlour.hushDripNow(6), 'left')
 walkTo(parlour, 114)
-assert.equal(parlour.hushDripNow(3), 'right')
+assert.equal(parlour.hushDripNow(6), 'right')
 frame(parlour, [], ['down'])
 assert.equal(parlour.hero.x, 12 * TILE + TILE / 2)
 assert.equal(parlour.mode, 'play', 'ceiling exit loops rather than clearing')

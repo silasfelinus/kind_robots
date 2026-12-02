@@ -50,8 +50,12 @@ export const TILE = 16
 
 export type MazeRoom = {
   name: string
-  /** First column of a 24-tile room, with two doors and a central arrival. */
+  /** First column of a room; compact rooms retain their original layout. */
   col: number
+  width?: number
+  entry?: number
+  /** Paired floor/ceiling obstacles in the long Drip Parlour galleries. */
+  hops?: readonly number[]
   drip: 'left' | 'right'
   /**
    * Room-relative columns where the drips reverse. Each line flips the
@@ -1829,6 +1833,14 @@ export const HUSH_FLOOR_ROW = 21
 export const HUSH_CEILING_ROW = 8
 export const HUSH_DOOR_OFFSETS = { left: 5, right: 18 } as const
 
+export function hushRoomWidth(room: MazeRoom): number {
+  return room.width ?? HUSH_ROOM_WIDTH
+}
+
+export function hushDoorOffset(room: MazeRoom, side: 'left' | 'right'): number {
+  return side === 'left' ? HUSH_DOOR_OFFSETS.left : hushRoomWidth(room) - 6
+}
+
 /** A false door loops backwards; the last correct door is the normal exit. */
 export function hushDestination(
   rooms: readonly MazeRoom[],
@@ -1846,10 +1858,44 @@ export function hushDrip(room: MazeRoom, crossed: number): 'left' | 'right' {
   return room.drip === 'left' ? 'right' : 'left'
 }
 
+/** Three long wings connect the attic to the final hallway. Each direction
+ * cue changes along the way, and the furniture also obstructs inverted travel.
+ */
+export const DRIP_GALLERIES: readonly MazeRoom[] = [
+  {
+    name: 'Clock Gallery',
+    col: 120,
+    width: 400,
+    entry: 12,
+    drip: 'left',
+    flips: [182],
+    hops: [39, 76, 114, 158, 205, 243, 291, 334, 370],
+  },
+  {
+    name: 'Mirror Gallery',
+    col: 520,
+    width: 400,
+    entry: 388,
+    drip: 'right',
+    flips: [218],
+    hops: [34, 79, 121, 159, 207, 246, 284, 327, 363],
+  },
+  {
+    name: 'Rain Gallery',
+    col: 920,
+    width: 400,
+    entry: 12,
+    drip: 'right',
+    flips: [125, 271],
+    hops: [46, 88, 139, 177, 225, 266, 305, 349, 376],
+  },
+]
+
 const DRIP_ROOMS: readonly MazeRoom[] = [
   { name: 'Entrance Hall', col: 0, drip: 'right' },
   { name: 'Music Room', col: 24, drip: 'left' },
   { name: 'Attic Passage', col: 48, drip: 'right' },
+  ...DRIP_GALLERIES,
   // The test: rushing right flips the drips left; turning back flips them
   // right again, so she must read the ceiling at the door, not on arrival.
   { name: 'Final Hallway', col: 96, drip: 'right', flips: [15, 8] },
@@ -1877,13 +1923,35 @@ export const DRIP_PARLOUR: StageDef = {
     shades: [81, 88],
   },
   rows: Array.from({ length: 24 }, (_, row) => {
-    const line: string[] = Array.from({ length: 120 }, (_, col) => {
+    const line: string[] = Array.from({ length: 1320 }, (_, col) => {
       if (row >= HUSH_FLOOR_ROW || row === 7) return 'B'
-      if (
-        row >= 8 &&
-        (col % HUSH_ROOM_WIDTH === 0 || col % HUSH_ROOM_WIDTH === 23)
-      )
-        return 'B'
+      if (row < 8) return '.'
+      if (col < 120)
+        return col % HUSH_ROOM_WIDTH === 0 || col % HUSH_ROOM_WIDTH === 23
+          ? 'B'
+          : '.'
+      const room = DRIP_GALLERIES.find(
+        (wing) => col >= wing.col && col < wing.col + hushRoomWidth(wing),
+      )!
+      const local = col - room.col
+      if (local === 0 || local === hushRoomWidth(room) - 1) return 'B'
+      if (room.hops?.includes(local) && (row === 20 || row === 8)) return 'B'
+      // Each piece of furniture has its own optional token balcony. Clock
+      // shelves, mirror frames and rain gutters rise in different patterns.
+      for (const hop of room.hops ?? []) {
+        const shelf =
+          room.name === 'Clock Gallery'
+            ? 17
+            : room.name === 'Mirror Gallery'
+              ? 15
+              : 16
+        if (local >= hop + 5 && local <= hop + 11) {
+          if (row === shelf) return '='
+          if (row === shelf - 1 && (local - hop) % 3 === 2) return 'o'
+        }
+      }
+      if (row === 20 && local > 20 && local < 380 && local % 13 === 0)
+        return 'o'
       return '.'
     })
     if (row === 20) {

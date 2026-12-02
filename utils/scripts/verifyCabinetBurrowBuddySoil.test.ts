@@ -613,23 +613,31 @@ const BUDDY = '..........@.....'
 
 // Late seasons: water advances one connected cell per step and drains when interrupted.
 {
-  const open = new Set([cellKey(7,2),cellKey(7,3),cellKey(7,4),cellKey(8,4)])
-  const world = { open:(x:number,y:number)=>open.has(cellKey(x,y)), linked:()=>true }
-  let wet = flowWater(new Set(), [{x:7,y:2}], world)
-  assert.equal(wet.size,1)
-  wet=flowWater(wet,[{x:7,y:2}],world)
-  assert.equal(wet.size,2)
-  for(let i=0;i<4;i++)wet=flowWater(wet,[{x:7,y:2}],world)
-  assert.equal(wet.size,4)
-  open.delete(cellKey(7,3))
-  assert.equal(flowWater(wet,[{x:7,y:2}],world).size,1)
-  assert.equal(gardenFor(15,mulberry32(1)).objective,'water-roots')
-  assert.equal(gardenFor(21,mulberry32(1)).objective,'rescue-moles')
-  for(let level=13;level<=24;level++){
-    const game=play(3)
+  const open = new Set([
+    cellKey(7, 2),
+    cellKey(7, 3),
+    cellKey(7, 4),
+    cellKey(8, 4),
+  ])
+  const world = {
+    open: (x: number, y: number) => open.has(cellKey(x, y)),
+    linked: () => true,
+  }
+  let wet = flowWater(new Set(), [{ x: 7, y: 2 }], world)
+  assert.equal(wet.size, 1)
+  wet = flowWater(wet, [{ x: 7, y: 2 }], world)
+  assert.equal(wet.size, 2)
+  for (let i = 0; i < 4; i++) wet = flowWater(wet, [{ x: 7, y: 2 }], world)
+  assert.equal(wet.size, 4)
+  open.delete(cellKey(7, 3))
+  assert.equal(flowWater(wet, [{ x: 7, y: 2 }], world).size, 1)
+  assert.equal(gardenFor(15, mulberry32(1)).objective, 'water-roots')
+  assert.equal(gardenFor(21, mulberry32(1)).objective, 'rescue-moles')
+  for (let level = 13; level <= 24; level++) {
+    const game = play(3)
     game.startLevel(level)
-    assert.equal(game.plan.season, level<=18?'autumn':'winter')
-    assert.ok(game.enemies.length>=3)
+    assert.equal(game.plan.season, level <= 18 ? 'autumn' : 'winter')
+    assert.ok(game.enemies.length >= 3)
     game.render(stub)
   }
 }

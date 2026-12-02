@@ -47,7 +47,12 @@ export type ToolKind = (typeof TOOL_KINDS)[number]
 
 /** Slice 1 runs today's rule; the Seasons add Plant the Seeds, Keepsakes and the rest. */
 export type GardenObjective =
-  'puff-them-all' | 'plant-seeds' | 'keepsakes' | 'worm-escort' | 'water-roots' | 'rescue-moles'
+  | 'puff-them-all'
+  | 'plant-seeds'
+  | 'keepsakes'
+  | 'worm-escort'
+  | 'water-roots'
+  | 'rescue-moles'
 export type GardenSeason = 'spring' | 'summer' | 'autumn' | 'winter' | 'endless'
 export type TerrainPatch = {
   x: number
@@ -160,11 +165,11 @@ export function parseGarden(layout: GardenLayout): GardenPlan {
     clay: (layout.clay ?? []).map((p) => ({ ...p })),
     dark: (layout.dark ?? []).map((p) => ({ ...p })),
     lanterns: (layout.lanterns ?? []).map((c) => ({ ...c })),
-    roots: (layout.roots ?? []).map(c => ({...c})),
-    springs: (layout.springs ?? []).map(c => ({...c})),
-    frost: (layout.frost ?? []).map(p => ({...p})),
-    ice: (layout.ice ?? []).map(c => ({...c})),
-    icicles: (layout.icicles ?? []).map(c => ({...c})),
+    roots: (layout.roots ?? []).map((c) => ({ ...c })),
+    springs: (layout.springs ?? []).map((c) => ({ ...c })),
+    frost: (layout.frost ?? []).map((p) => ({ ...p })),
+    ice: (layout.ice ?? []).map((c) => ({ ...c })),
+    icicles: (layout.icicles ?? []).map((c) => ({ ...c })),
     par: layout.par,
     escapeAfter: layout.escapeAfter ?? ESCAPE_AFTER,
   }
@@ -233,10 +238,21 @@ export function parseGarden(layout: GardenLayout): GardenPlan {
     throw new Error(`${layout.id}: one worm required`)
   if (plan.objective === 'keepsakes' && plan.targets.length !== 5)
     throw new Error(`${layout.id}: five keepsakes required`)
-  if (plan.objective === 'water-roots' && (!plan.springs?.length || !plan.targets.length)) throw new Error(layout.id + ': water needs a spring and roots')
-  if (plan.objective === 'rescue-moles' && !plan.targets.length) throw new Error(layout.id + ': nursery needs moles')
-  for (const c of [...(plan.roots ?? []), ...(plan.springs ?? []), ...(plan.ice ?? []), ...(plan.icicles ?? [])]) {
-    if(c.x < 0 || c.x >= COLS || c.y < 1 || c.y >= ROWS) throw new Error(layout.id + ': late terrain out of bounds')
+  if (
+    plan.objective === 'water-roots' &&
+    (!plan.springs?.length || !plan.targets.length)
+  )
+    throw new Error(layout.id + ': water needs a spring and roots')
+  if (plan.objective === 'rescue-moles' && !plan.targets.length)
+    throw new Error(layout.id + ': nursery needs moles')
+  for (const c of [
+    ...(plan.roots ?? []),
+    ...(plan.springs ?? []),
+    ...(plan.ice ?? []),
+    ...(plan.icicles ?? []),
+  ]) {
+    if (c.x < 0 || c.x >= COLS || c.y < 1 || c.y >= ROWS)
+      throw new Error(layout.id + ': late terrain out of bounds')
   }
   for (const p of [...plan.clay, ...plan.dark, ...(plan.frost ?? [])]) {
     if (
@@ -568,8 +584,10 @@ export const GARDEN_LAYOUTS: readonly GardenLayout[] = [
   },
 ]
 
-export const AUTHORED_GARDENS: readonly GardenPlan[] =
-  [...GARDEN_LAYOUTS, ...LATE_GARDENS].map(parseGarden)
+export const AUTHORED_GARDENS: readonly GardenPlan[] = [
+  ...GARDEN_LAYOUTS,
+  ...LATE_GARDENS,
+].map(parseGarden)
 
 const DEFAULT_START = { x: 7, y: 6 }
 

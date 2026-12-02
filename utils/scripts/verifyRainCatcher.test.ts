@@ -32,6 +32,8 @@ type TestGame = {
   readonly level: number
   readonly score: number
   readonly over: boolean
+  readonly menuOpen: boolean
+  readonly save: unknown
   makeHail(x: number, y: number, sprite?: boolean, kind?: RainWeather): Falling
   land(hail: Falling): void
   catchHail(hail: Falling, bloom: Bloom): void
@@ -47,12 +49,19 @@ type TestGame = {
   update(input: ReturnType<typeof emptyInput>): void
 }
 
-function gameFor(seed: number, demo = false): TestGame {
+function gameFor(
+  seed: number,
+  demo = false,
+  resume?: unknown,
+  selectScreen = false,
+): TestGame {
   return create({
     rng: mulberry32(seed),
     sound: { play: () => undefined },
     demo,
     hiScore: 0,
+    resume,
+    selectScreen,
   }) as unknown as TestGame
 }
 
@@ -219,6 +228,54 @@ for (const seed of [5, 15, 42]) {
     `seed ${seed}: clear all five Orchard Hills waves`,
   )
   assert.ok(shots > 0 && game.score > 0, `seed ${seed}: active scoring run`)
+}
+
+{
+  const game = gameFor(5)
+  for (let tick = 0; tick < 18_000 && game.level < 6 && !game.over; tick++) {
+    game.update(game.demoInput())
+    if (game.level < 5) assert.equal(game.save, null)
+  }
+  const saved = {
+    v: 1,
+    wave: 6,
+    score: game.score,
+    beds: [...game.beds],
+    bonusBeds: 0,
+  }
+  assert.deepEqual(game.save, saved)
+  game.beds[0] = 0
+  game.waveClear()
+  assert.deepEqual(
+    game.save,
+    saved,
+    'inside a garden, keep its entry checkpoint',
+  )
+
+  const resumed = gameFor(5, false, saved, true)
+  assert.equal(resumed.menuOpen, true)
+  resumed.update(emptyInput())
+  assert.equal(resumed.level, 1, 'weather waits for the resume decision')
+  const select = emptyInput()
+  select.pressed.a = true
+  resumed.update(select)
+  assert.equal(resumed.menuOpen, false)
+  assert.equal(resumed.level, 6)
+  assert.deepEqual(resumed.beds, saved.beds)
+  assert.equal(resumed.score, saved.score)
+  assert.equal(resumed.barrels.length, 3)
+
+  const restarted = gameFor(5, false, saved, true)
+  const down = emptyInput()
+  down.pressed.down = true
+  restarted.update(down)
+  restarted.update(select)
+  assert.equal(restarted.level, 1)
+  assert.equal(restarted.score, 0)
+  assert.equal(restarted.save, null, 'new tour clears the old checkpoint')
+  assert.equal(gameFor(5, false, saved).level, 6)
+  assert.equal(gameFor(5, false, { ...saved, wave: 7 }, true).menuOpen, false)
+  assert.equal(gameFor(5, true, saved, true).save, undefined)
 }
 
 console.log(

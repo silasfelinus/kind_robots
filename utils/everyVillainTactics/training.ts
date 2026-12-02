@@ -4425,7 +4425,10 @@ function roundEnd(state: TrainingState) {
         boss.signatureTarget = null
         boss.signatureCounter = null
         boss.signatureCooldown = true
-        note(state, aliasFor(boss) + ' loses the marked station as the floor collapses.')
+        note(
+          state,
+          aliasFor(boss) + ' loses the marked station as the floor collapses.',
+        )
       }
     }
     const victim = actorAt(state, hazard)

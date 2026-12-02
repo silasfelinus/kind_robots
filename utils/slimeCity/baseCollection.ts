@@ -140,8 +140,8 @@ export const BASE_CARD_IDS: readonly string[] = [
   // mercenary
   'merc-bribe-rat',
   'merc-debt-slug',
+  'merc-escape-crab',
   'merc-fungal-bouncer',
-  'merc-sewer-sommelier',
   'merc-union-owl',
 ]
 export const BASE_CARD_SET: ReadonlySet<string> = new Set(BASE_CARD_IDS)
@@ -194,7 +194,6 @@ export const RELOCKED_CARD_IDS: readonly string[] = [
   'merc-counterfeit-license',
   'merc-cursed-sign',
   'merc-edible-kevlar',
-  'merc-escape-crab',
   'merc-flashmob-diversion',
   'merc-homebrew-antidote',
   'merc-invisible-bump',
@@ -203,6 +202,7 @@ export const RELOCKED_CARD_IDS: readonly string[] = [
   'merc-misaddressed-parcel',
   'merc-parking-meter',
   'merc-roof-dentist',
+  'merc-sewer-sommelier',
   'merc-spark-midwife',
   'merc-squeaky-wheel',
   'merc-tourist-trapdoor',

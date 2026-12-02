@@ -511,9 +511,9 @@ export const CLASH_V2_CREW_ADJUSTMENT: CrewLifeTuning = {
     // Re-tuned with the cardLife entries below: every crew 47.0-54.0% and
     // worst head-to-head 31.3% on the acceptance seeds; 45.4-56.0% on two
     // 150-seed sets (worst 28.0%) and 40.6-53.8% with mythic decks.
-    // Smog Moth's evolving swarm: the 40-seed starter sweep measured a
-    // 32.5% worst pairing with another half point off stage-two crew life.
-    bloodfairies: [-1.5, -1, -0.5],
+    // (A half point came off stage two while Smog Moth was the Bloodfairies
+    // guest; the moth left the starter for packs, so it is restored.)
+    bloodfairies: [-1.5, -0.5, -0.5],
     undertow: [-0.5, -1, -0.5],
     riot: [-0.5, 0, 0],
     exchange: [0, 0, -0.5],
@@ -1281,8 +1281,10 @@ function startTurn(s: ClashState, side: Side): void {
 export const CLASH_GUESTS: Record<TeamId, string> = {
   catgirls: 'merc-roof-dentist',
   // Smog Moth left the starter for packs (Silas, 2026-12-02 PT: "Move the
-  // moth out of the default"); the Sewer Sommelier is the blood-sipping guest.
-  bloodfairies: 'merc-sewer-sommelier',
+  // moth out of the default"). The Escape Crab, first to snap the turn it
+  // lands, held the Undertow head-to-head (31.3%) where the Sewer Sommelier
+  // (30.0%), Skate Taxidermist (27.5%) and the moth itself (28.8%) did not.
+  bloodfairies: 'merc-escape-crab',
   ironjaw: 'merc-union-owl',
   riot: 'merc-bribe-rat',
   undertow: 'merc-fungal-bouncer',

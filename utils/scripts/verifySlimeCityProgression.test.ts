@@ -363,13 +363,13 @@ assert.deepEqual(
   new Set(TEAMS.flatMap((team) => clashDeck(team.id))),
   'the base is exactly the six starter decks',
 )
-// Sewer Sommelier left this list for the base when it became the
-// Bloodfairies guest (2026-12-02 PT); Smog Moth went the other way.
+// Escape Crab left this list for the base when it became the Bloodfairies
+// guest (2026-12-02 PT); Smog Moth went the other way.
 assert.equal(RELOCKED_CARD_IDS.length, 49)
 assert.ok(RELOCKED_CARD_IDS.every((id) => !BASE_CARD_SET.has(id)))
-// Sewer Sommelier is a starter again (the Bloodfairies guest, 2026-12-02 PT).
+// Escape Crab is a starter again (the Bloodfairies guest, 2026-12-02 PT).
 const stillRelocked = historicalStarters.filter(
-  (id) => id !== 'merc-sewer-sommelier',
+  (id) => id !== 'merc-escape-crab',
 )
 assert.ok(stillRelocked.every((id) => RELOCKED_CARD_SET.has(id)))
 assert.ok(stillRelocked.every((id) => !fresh.cards.includes(id)))

@@ -177,7 +177,6 @@ import {
 } from '../utils/slimeCity/previewGate'
 import {
   ALLIANCE_DECK_SIZE,
-  STARTER_MATCHUPS,
   SOLO_DECK_SIZE,
   STARTER_CARD_IDS,
   allianceCardPool,
@@ -646,7 +645,7 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
    * Which deck the COLLECTION armory is editing: the Alliance library by
    * default; 'solo' only when the SOLO story opens its crew deck.
    */
-  const deckFormat = ref<DeckFormat>('alliance')
+  const deckFormat = ref<DeckFormat>('solo')
   /** Which deck the CLASH tab deals: Solo (one faction) or Alliance (two). */
   const clashFormat = ref<DeckFormat>('alliance')
   function hydrateClashFormat(): void {
@@ -1610,39 +1609,80 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
       card.name + ' joins the alliance.',
     )
   }
-  function libraryName(deck: AllianceDeck): string {
-    return (
-      teamById(deck.general).name.split(' ')[0] +
-      ' + ' +
-      teamById(deck.ally).name.split(' ')[0]
-    )
+  function libraryName(deck: { general: TeamId; ally: TeamId | null }): string {
+    const lead = teamById(deck.general).name.split(' ')[0]!
+    return deck.ally
+      ? lead + ' + ' + teamById(deck.ally).name.split(' ')[0]
+      : lead + ' deck'
   }
   function newLibraryId(): string {
     return 'd' + Date.now().toString(36) + rollSeed().toString(36)
   }
-  /** Older saves: their saved Alliance decks become the first library. */
+  /**
+   * Older saves: their saved Alliance decks become the first library, and
+   * each crew's customized one-faction deck joins it (slime-city/t-103: one
+   * deck shelf). Never duplicates a deck already on the shelf.
+   */
   function seedLibrary(): void {
-    if (library.value.length) return
-    const seeds = Object.values(savedAlliances.value).filter(
-      (deck): deck is AllianceDeck => !!deck,
-    )
-    if (!seeds.length) seeds.push(playAlliance.value)
-    library.value = seeds
-      .slice(0, LIBRARY_MAX_DECKS)
-      .map((deck) => libraryDeck(deck, newLibraryId(), libraryName(deck)))
-    persistStory()
+    let changed = false
+    if (!library.value.length) {
+      library.value = Object.values(savedAlliances.value)
+        .filter((deck): deck is AllianceDeck => !!deck)
+        .slice(0, LIBRARY_MAX_DECKS)
+        .map((deck) => libraryDeck(deck, newLibraryId(), libraryName(deck)))
+      changed = true
+    }
+    for (const team of TEAMS.map((t) => t.id)) {
+      const cards = savedSolo.value[team]
+      if (
+        !cards ||
+        sameCards(cards, soloStarter(team)) ||
+        library.value.length >= LIBRARY_MAX_DECKS ||
+        library.value.some(
+          (deck) =>
+            deck.general === team && !deck.ally && sameCards(deck.cards, cards),
+        )
+      )
+        continue
+      const deck = { general: team, ally: null, cards }
+      if (libraryDeckProblem(libraryDeck(deck, 'probe', 'probe'))) continue
+      library.value = [
+        ...library.value,
+        libraryDeck(deck, newLibraryId(), libraryName(deck)),
+      ]
+      changed = true
+    }
+    if (changed) persistStory()
   }
   /** Pick a library deck: it becomes the deck Clash, Campaign and Tower deal. */
   function selectLibraryDeck(id: string): void {
     const entry = library.value.find((item) => item.id === id)
     if (!entry) return
+    if (entry.general !== activeTeam.value) chooseTeam(entry.general)
+    libraryId.value = id
+    if (!entry.ally) {
+      deckFormat.value = 'solo'
+      clashFormat.value = 'solo'
+      const cards = [...entry.cards]
+      soloDrafts.value = { ...soloDrafts.value, [entry.general]: cards }
+      if (!soloProblems(entry.general, cards).length) {
+        savedSolo.value = { ...savedSolo.value, [entry.general]: cards }
+        deckMessage.value = entry.name + ' is your deck.'
+        persistStory()
+      } else
+        deckMessage.value =
+          entry.name +
+          ' needs ' +
+          (SOLO_DECK_SIZE - cards.length) +
+          ' more cards before it can play.'
+      return
+    }
     const deck: AllianceDeck = {
       general: entry.general,
       ally: entry.ally,
       cards: [...entry.cards],
     }
-    if (entry.general !== activeTeam.value) chooseTeam(entry.general)
-    libraryId.value = id
+    deckFormat.value = 'alliance'
     clashFormat.value = 'alliance'
     allianceDrafts.value = { ...allianceDrafts.value, [deck.general]: deck }
     if (!allianceProblems(deck).length) {
@@ -1661,12 +1701,12 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
       deckMessage.value = 'The library holds ' + LIBRARY_MAX_DECKS + ' decks.'
       return
     }
-    const deck = allianceStarter(
-      activeTeam.value,
-      defaultAlly(activeTeam.value),
-    )
     const entry = libraryDeck(
-      { ...deck, cards: deck.cards.filter((id) => isCardUnlocked(id)) },
+      {
+        general: activeTeam.value,
+        ally: null,
+        cards: soloStarter(activeTeam.value).filter((id) => isCardUnlocked(id)),
+      },
       newLibraryId(),
       'New deck ' + (library.value.length + 1),
     )
@@ -1683,6 +1723,17 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     persistStory()
   }
   function deleteLibraryDeck(id: string): void {
+    const gone = library.value.find((item) => item.id === id)
+    // A deleted one-faction deck must not come back from its older save slot.
+    if (
+      gone &&
+      !gone.ally &&
+      savedSolo.value[gone.general] &&
+      sameCards(savedSolo.value[gone.general]!, gone.cards)
+    ) {
+      const { [gone.general]: _dropped, ...rest } = savedSolo.value
+      savedSolo.value = rest
+    }
     library.value = library.value.filter((item) => item.id !== id)
     if (libraryId.value === id) {
       libraryId.value = null
@@ -1711,7 +1762,7 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
   const selectedJourneyAlliance = computed<AllianceDeck>(() => {
     const entry = library.value.find((item) => item.id === journeyDeckId.value)
     if (
-      entry &&
+      entry?.ally &&
       libraryDeckReady(entry.id) &&
       entry.general === activeTeam.value
     )
@@ -1776,63 +1827,24 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
    * faction solo and a smattering of matchups." Every crew's Solo starter,
    * plus six Alliance pairings, each general leading once.
    */
-  const starterDecks = computed(() => [
-    ...TEAMS.map((team) => ({
+  // One deck system (slime-city/t-103): exactly the six faction starters.
+  // The mixed STARTER_MATCHUPS stay CPU opponents, not player starters.
+  const starterDecks = computed(() =>
+    TEAMS.map((team) => ({
       id: 'solo-' + team.id,
       general: team.id,
       ally: null as TeamId | null,
       name: team.name.split(' ')[0]!,
     })),
-    ...STARTER_MATCHUPS.map(([general, ally]) => ({
-      id: 'mix-' + general + '-' + ally,
-      general,
-      ally: ally as TeamId | null,
-      name: libraryName({ general, ally, cards: [] }),
-    })),
-  ])
+  )
   /** The starter deck the builder is showing, when no library deck is. */
   const activeStarterId = computed(() =>
-    libraryId.value
-      ? null
-      : deckFormat.value === 'solo'
-        ? sameCards(currentSolo.value, soloStarter(activeTeam.value))
-          ? 'solo-' + activeTeam.value
-          : null
-        : STARTER_MATCHUPS.some(
-              ([general, ally]) =>
-                general === activeTeam.value &&
-                ally === currentAlliance.value.ally &&
-                sameCards(
-                  currentAlliance.value.cards,
-                  allianceStarter(general, ally).cards,
-                ),
-            )
-          ? 'mix-' + activeTeam.value + '-' + currentAlliance.value.ally
-          : null,
-  )
-  /**
-   * Silas, 2026-11-11 PT: "Still not seeing how to create/edit solo decks
-   * from this screen." Each crew keeps one Solo deck; once it differs from
-   * the starter it sits on the YOUR DECKS shelf.
-   */
-  const customSoloTeams = computed(() =>
-    TEAMS.map((team) => team.id).filter((team) => {
-      const cards = soloDrafts.value[team] ?? savedSolo.value[team]
-      return !!cards && !sameCards(cards, soloStarter(team))
-    }),
-  )
-  const activeSoloDeck = computed<TeamId | null>(() =>
-    deckFormat.value === 'solo' &&
     !libraryId.value &&
-    customSoloTeams.value.includes(activeTeam.value)
-      ? activeTeam.value
+    deckFormat.value === 'solo' &&
+    sameCards(currentSolo.value, soloStarter(activeTeam.value))
+      ? 'solo-' + activeTeam.value
       : null,
   )
-  function selectSoloDeck(team: TeamId): void {
-    if (team !== activeTeam.value) chooseTeam(team)
-    libraryId.value = null
-    setDeckAlly(null)
-  }
   /** Deal a prebuilt deck into the builder (and into play). */
   function dealStarterDeck(general: TeamId, ally: TeamId | null): void {
     if (general !== activeTeam.value) chooseTeam(general)
@@ -1842,7 +1854,7 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
       clashFormat.value = 'solo'
       commitSolo(
         soloStarter(general),
-        teamById(general).name + ' Solo starter is your deck.',
+        teamById(general).name + ' starter is your deck.',
       )
       return
     }
@@ -1853,15 +1865,42 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
       libraryName({ general, ally, cards: [] }) + ' starter is your deck.',
     )
   }
-  /** SOLO, or a second faction for an Alliance deck. */
+  /**
+   * The optional second faction (slime-city/t-103). Dropping it keeps the
+   * primary faction's and mercenary cards; adding one keeps every card and
+   * fills any open slots from that faction's starter, never forcing a splash.
+   */
   function setDeckAlly(ally: TeamId | null): void {
+    const team = activeTeam.value
     if (!ally) {
-      deckFormat.value = 'solo'
-      clashFormat.value = 'solo'
+      if (deckFormat.value === 'alliance') {
+        const kept = currentAlliance.value.cards.filter(
+          (id) => cardById(id).team !== currentAlliance.value.ally,
+        )
+        deckFormat.value = 'solo'
+        clashFormat.value = 'solo'
+        commitSolo(kept, 'One faction and the mercenaries.')
+      }
       return
     }
-    deckFormat.value = 'alliance'
-    clashFormat.value = 'alliance'
+    if (ally === team) return
+    if (deckFormat.value === 'solo') {
+      const cards = [...currentSolo.value]
+      for (const id of allianceStarter(team, ally).cards)
+        if (
+          cards.length < ALLIANCE_DECK_SIZE &&
+          cardById(id).team === ally &&
+          isCardUnlocked(id)
+        )
+          cards.push(id)
+      deckFormat.value = 'alliance'
+      clashFormat.value = 'alliance'
+      commitAlliance(
+        { general: team, ally, cards },
+        teamById(ally).name + ' are your second faction.',
+      )
+      return
+    }
     setAlly(ally)
   }
   /** Keep the deck on screen as a named library deck you can edit. */
@@ -1874,7 +1913,10 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
       deckMessage.value = 'The library holds ' + LIBRARY_MAX_DECKS + ' decks.'
       return
     }
-    const deck = currentAlliance.value
+    const deck =
+      deckFormat.value === 'solo'
+        ? { general: activeTeam.value, ally: null, cards: currentSolo.value }
+        : currentAlliance.value
     const entry = libraryDeck(
       { ...deck, cards: deck.cards.filter((id) => isCardUnlocked(id)) },
       newLibraryId(),
@@ -1939,7 +1981,8 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
         libraryDeckReady(item.id) &&
         item.cards.every(isCardUnlocked),
     )
-    return entry
+    if (!entry) return null
+    return entry.ally
       ? {
           format: 'alliance',
           deck: {
@@ -1948,13 +1991,26 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
             cards: [...entry.cards],
           },
         }
-      : null
+      : { format: 'solo', cards: [...entry.cards] }
   }
   const soloCards = computed(() => soloCardPool(activeTeam.value))
   function commitSolo(cards: string[], done: string): void {
     const team = activeTeam.value
     const problems = soloProblems(team, cards)
     soloDrafts.value = { ...soloDrafts.value, [team]: cards }
+    const entry = library.value.find((item) => item.id === libraryId.value)
+    if (entry && entry.general === team) {
+      library.value = library.value.map((item) =>
+        item.id === entry.id
+          ? libraryDeck(
+              { general: team, ally: null, cards },
+              item.id,
+              item.name,
+            )
+          : item,
+      )
+      persistStory()
+    }
     if (problems.length) {
       deckMessage.value =
         done + ' Draft not in play until legal: ' + problems.join(' · ')
@@ -2718,9 +2774,11 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
   function showCards(): void {
     stop()
     collectionPane.value = 'gallery'
-    deckFormat.value = 'alliance'
-    if (!libraryId.value && library.value[0])
-      selectLibraryDeck(library.value[0].id)
+    // One deck system (t-103): open on a saved deck, else the crew's own
+    // starter, never an unasked-for second faction.
+    if (libraryId.value) selectLibraryDeck(libraryId.value)
+    else if (library.value[0]) selectLibraryDeck(library.value[0].id)
+    else deckFormat.value = 'solo'
     view.value = 'cards'
   }
   function showRewards(): void {
@@ -3413,9 +3471,6 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     dealStarterDeck,
     setDeckAlly,
     copyCurrentDeck,
-    customSoloTeams,
-    activeSoloDeck,
-    selectSoloDeck,
     playAllianceClash,
     currentSolo,
     currentSoloProblems,

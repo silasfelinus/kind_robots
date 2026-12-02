@@ -122,9 +122,9 @@ const cards = computed<string[]>(() =>
 )
 const size = ALLIANCE_DECK_SIZE
 const title = computed(() => {
-  if (!alliance.value) return lab.team.name.split(' ')[0] + ' · SOLO'
   const named = lab.library.find((deck) => deck.id === lab.libraryId)
   if (named) return named.name
+  if (!alliance.value) return lab.team.name.split(' ')[0] + ' deck'
   const ally = lab.teams.find((team) => team.id === lab.currentAlliance.ally)
   return (
     lab.team.name.split(' ')[0] + ' + ' + (ally?.name.split(' ')[0] ?? 'ALLY')

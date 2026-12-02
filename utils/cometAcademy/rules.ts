@@ -3500,6 +3500,10 @@ export function restoreAcademy(raw: unknown): AcademyRun | null {
     !validPromCrossfireAlliance(data.crossfireAlliance, data as AcademyRun)
   )
     return null
-  if (data.crossfireBond !== undefined && !validPromCrossfireBond(data.crossfireBond, data as AcademyRun)) return null
+  if (
+    data.crossfireBond !== undefined &&
+    !validPromCrossfireBond(data.crossfireBond, data as AcademyRun)
+  )
+    return null
   return data as AcademyRun
 }

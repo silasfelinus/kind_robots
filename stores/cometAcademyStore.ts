@@ -52,7 +52,10 @@ import {
   advanceRivalArena,
   tacticalResultFor,
 } from '~/utils/cometAcademy/tacticalInterlude'
-import { choosePromCrossfireBond, choosePromCrossfireAlliance } from '~/utils/cometAcademy/promCrossfireAlliance'
+import {
+  choosePromCrossfireBond,
+  choosePromCrossfireAlliance,
+} from '~/utils/cometAcademy/promCrossfireAlliance'
 import type {
   SocialActionId,
   TriadArcId,

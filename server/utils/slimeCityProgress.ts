@@ -26,7 +26,7 @@ import {
   replayClashTranscript,
   type ClashRewardSetup,
 } from '~/utils/slimeCity/clashRewards'
-import { STARTER_CARD_IDS } from '~/utils/slimeCity/alliance'
+import { unusableDeckCards } from '~/utils/slimeCity/alliance'
 import {
   awardBattle,
   awardOutcome,
@@ -233,10 +233,10 @@ export async function startSlimeCityCpuMatch(
   })
   {
     const owned = new Set(restoreProgression(account?.data).cards)
+    const lead = clash.format === 'alliance' ? clash.deck.general : team
     if (
-      clashRewardCards(clash).some(
-        (id) => !STARTER_CARD_IDS.has(id) && !owned.has(id),
-      )
+      unusableDeckCards(lead, clashRewardCards(clash), (id) => owned.has(id))
+        .length
     )
       throw createError({
         statusCode: 403,
@@ -495,20 +495,35 @@ export async function saveSlimeCityStory(
     })
     const current = storyFromAccount(row.data)
     const ownedCards = new Set(restoreProgression(row.data).cards)
-    // Silas, 2026-11-10 PT: everyone, admin included, builds from the base
-    // collection plus the cards they unlock. Decks are always ownership-gated.
+    // Collection purge (Silas, 2026-12-02 PT): a deck's own faction starter
+    // is free and every other card must be opened. Decks are always
+    // ownership-gated, admin included.
+    const keyed = (decks: Partial<Record<string, string[]>> | undefined) =>
+      Object.entries(decks ?? {}).map(([team, cards]) => ({
+        general: team as TeamId,
+        cards,
+      }))
     const allDecks = [
-      ...Object.values(proposed.decks ?? {}),
-      ...Object.values(proposed.soloDecks ?? {}),
-      ...Object.values(proposed.alliances ?? {}).map((deck) => deck?.cards),
-      ...(proposed.library ?? []).map((deck) => deck?.cards),
+      ...keyed(proposed.decks),
+      ...keyed(proposed.soloDecks),
+      ...Object.values(proposed.alliances ?? {}).map((deck) => ({
+        general: deck?.general as TeamId,
+        cards: deck?.cards,
+      })),
+      ...(proposed.library ?? []).map((deck) => ({
+        general: deck.general,
+        cards: deck.cards,
+      })),
     ]
     for (const deck of allDecks) {
-      if (deck?.some((id) => !STARTER_CARD_IDS.has(id) && !ownedCards.has(id)))
+      if (
+        deck.cards &&
+        unusableDeckCards(deck.general, deck.cards, (id) => ownedCards.has(id))
+          .length
+      )
         throw createError({
           statusCode: 403,
-          message:
-            'Unlock reserve or mercenary cards before adding them to a deck.',
+          message: 'Open a card in a pack before adding it to a deck.',
         })
     }
     if (proposed.revision !== current.revision)

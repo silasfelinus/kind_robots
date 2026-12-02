@@ -78,7 +78,7 @@ const decks = computed(() => [
     (deck) =>
       deck.general === props.team &&
       lab.libraryDeckReady(deck.id) &&
-      deck.cards.every(lab.isCardUnlocked),
+      deck.cards.every((id) => lab.isCardUnlocked(id, deck.general)),
   ),
   ...lab.starterDecks
     .filter(

@@ -1,4 +1,4 @@
-import { BASE_CARD_IDS, BASE_CARD_SET } from '../slimeCity/baseCollection'
+import { BASE_CARD_IDS } from '../slimeCity/baseCollection'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import {
@@ -107,39 +107,24 @@ for (const team of TEAMS) {
   )
 }
 
-// Collection reset (Silas, 2026-12-01 PT): every account owns exactly the six
-// crews' starter decks; the cards that once padded the base are pack unlocks
-// again, and packs only ever add cards beyond the base.
-assert.equal(newProgression().cards.length, BASE_CARD_IDS.length)
+// Collection purge (Silas, 2026-12-02 PT): "The users entire collection
+// starts at zero. Any card can be opened in a pack." The six starters stay
+// free to play; packs can deal any card, so the whole catalog can be earned.
+assert.equal(newProgression().cards.length, 0)
 assert.equal(BASE_CARD_IDS.length, 120)
-for (const id of [
-  'laser',
-  's3-catgirls-garrote',
-  'ninthlife',
-  'fusevest',
-  'drysuit',
-  's3-bloodfairies-tripcord',
-  's2-bloodfairies-roadie-megaphone',
-  's1-forge-spark',
-  's2-exchange-executive-health-coverage',
-])
-  assert.ok(!BASE_CARD_SET.has(id), id + ' is a pack unlock again')
 let wallet = { ...newProgression(), meat: CARDS.length * 1000 }
-for (let i = 0; i < 1500 && wallet.cards.length < CARDS.length; i++) {
-  const next = buyPack(wallet, 1234 + wallet.opened)
-  assert.ok(next.lastPack.every((id) => !BASE_CARD_SET.has(id)))
-  wallet = next
-}
+for (let i = 0; i < 4000 && wallet.cards.length < CARDS.length; i++)
+  wallet = buyPack(wallet, 1234 + wallet.opened)
 assert.equal(
   wallet.cards.length,
   CARDS.length,
-  'Every extra remains available without paid upsell',
+  'Every card, starters included, can be opened without paid upsell',
 )
 
 const service = readFileSync('server/utils/slimeCityProgress.ts', 'utf8')
 const store = readFileSync('stores/slimeCity.ts', 'utf8')
 const ui = readFileSync('pages/admin/slime-city.vue', 'utf8')
-assert.match(service, /STARTER_CARD_IDS\.has\(id\)/)
+assert.match(service, /unusableDeckCards\(/)
 assert.match(service, /ownedCards/)
 assert.match(store, /persistStory\(\)/)
 // Silas, 2026-11-08 PT: the armory builds SOLO and ALLIANCE Clash decks (both

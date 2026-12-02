@@ -20,7 +20,6 @@
 // SOLO CLASH is its own format: one faction's 20-card deck, built from that
 // faction and the mercenaries. It is what City and Story bouts deal. Pure data
 // and legality only; the power effects run in clash.ts.
-import { BASE_CARD_SET } from './baseCollection'
 import { CLASH_DECK_SIZE, clashDeck } from './clash'
 import { CARDS, TEAMS, cardById, type Card, type TeamId } from './prototypes'
 export {
@@ -45,10 +44,27 @@ export const ALLIANCE_DECK_SIZE = CLASH_DECK_SIZE
 export const SOLO_DECK_SIZE = CLASH_DECK_SIZE
 
 /**
- * Permanent starter entitlement (baseCollection.ts), including former
- * starter cards. Every current starter deck fits inside it.
+ * Collection purge (Silas, 2026-12-02 PT): "The users entire collection
+ * starts at zero. Any card can be opened in a pack. Any starter deck can be
+ * augmented with an opened card ... max of two factions, the starter faction
+ * still determines faction power." A deck's own faction starter is always
+ * free; every other card must be opened first.
  */
-export const STARTER_CARD_IDS: ReadonlySet<string> = BASE_CARD_SET
+export function deckCardUsable(
+  general: TeamId,
+  id: string,
+  owned: (id: string) => boolean,
+): boolean {
+  return clashDeck(general).includes(id) || owned(id)
+}
+/** The cards in a deck its owner may not field yet. */
+export function unusableDeckCards(
+  general: TeamId,
+  cards: readonly string[],
+  owned: (id: string) => boolean,
+): string[] {
+  return cards.filter((id) => !deckCardUsable(general, id, owned))
+}
 
 export interface AllianceDeck {
   /** The leading crew. Its faction power is the deck's power. */

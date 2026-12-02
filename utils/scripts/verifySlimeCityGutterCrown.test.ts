@@ -198,7 +198,9 @@ assert.ok(advance(enemyTrap).stats.trapsSprung >= 1)
 // Every account owns the base collection (Silas, 2026-11-10 PT); packs add
 // the rest, a rare leading every pack (2026-11-11: duplicates refund Meat).
 let wallet = { ...newProgression(), meat: CARDS.length * 1000 }
-for (let i = 0; i < 1500 && wallet.cards.length < CARDS.length; i++) {
+// The pool is the whole catalog since the collection purge (2026-12-02 PT),
+// so collecting all of it takes more packs.
+for (let i = 0; i < 4000 && wallet.cards.length < CARDS.length; i++) {
   wallet = buyPack(wallet, 5700 + wallet.opened)
   assert.ok(
     isRareOrBetter(cardById(wallet.lastPack[0]!)),

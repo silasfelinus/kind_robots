@@ -178,7 +178,7 @@ import {
 import {
   ALLIANCE_DECK_SIZE,
   SOLO_DECK_SIZE,
-  STARTER_CARD_IDS,
+  deckCardUsable,
   allianceCardPool,
   allianceProblems,
   allianceStarter,
@@ -198,6 +198,7 @@ import type {
   ClashOptions,
   ClashState,
 } from '../utils/slimeCity/clash'
+import { clashDeck } from '../utils/slimeCity/clash'
 import {
   clearTowerBout,
   readTowerBout,
@@ -1414,11 +1415,23 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
   const currentDeckProblems = computed(() =>
     loadoutProblems(activeTeam.value, currentDeck.value),
   )
-  function isStarterCard(id: string): boolean {
-    return STARTER_CARD_IDS.has(id)
+  /** In this crew's free starter deck (the active crew unless named). */
+  function isStarterCard(id: string, team: TeamId = activeTeam.value): boolean {
+    return clashDeck(team).includes(id)
   }
-  function isCardUnlocked(id: string): boolean {
-    return isStarterCard(id) || progress.value.cards.includes(id)
+  /** Opened in a pack: the collection itself (purged to zero 2026-12-02). */
+  function isCardOwned(id: string): boolean {
+    return progress.value.cards.includes(id)
+  }
+  /**
+   * Collection purge (Silas, 2026-12-02 PT): a deck led by `team` may field
+   * that crew's starter cards for free and any other card once opened.
+   */
+  function isCardUnlocked(
+    id: string,
+    team: TeamId = activeTeam.value,
+  ): boolean {
+    return deckCardUsable(team, id, isCardOwned)
   }
   /**
    * Silas, 2026-11-10 PT: "everyone, including me as admin, should be
@@ -1436,7 +1449,7 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     ): Partial<Record<TeamId, T>> => {
       const kept: Partial<Record<TeamId, T>> = {}
       for (const [team, deck] of Object.entries(saved) as [TeamId, T][])
-        if (deck && cardsOf(deck).every((id) => isCardUnlocked(id)))
+        if (deck && cardsOf(deck).every((id) => isCardUnlocked(id, team)))
           kept[team] = deck
         else reset++
       return kept
@@ -1448,7 +1461,7 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     // so a save never carries a card the server will refuse.
     let trimmed = 0
     const owned = library.value.map((deck) => {
-      const cards = deck.cards.filter((id) => isCardUnlocked(id))
+      const cards = deck.cards.filter((id) => isCardUnlocked(id, deck.general))
       if (cards.length === deck.cards.length) return deck
       trimmed++
       return { ...deck, cards }
@@ -1961,7 +1974,7 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
       const cards = savedSolo.value[team]
       return cards &&
         !soloProblems(team, cards).length &&
-        cards.every(isCardUnlocked)
+        cards.every((id) => isCardUnlocked(id, team))
         ? { format: 'solo', cards: [...cards] }
         : null
     }
@@ -1970,7 +1983,8 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     )
     if (starter?.ally) {
       const deck = allianceStarter(team, starter.ally)
-      return !allianceProblems(deck).length && deck.cards.every(isCardUnlocked)
+      return !allianceProblems(deck).length &&
+        deck.cards.every((id) => isCardUnlocked(id, team))
         ? { format: 'alliance', deck }
         : null
     }
@@ -1979,7 +1993,7 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
         item.id === deckId &&
         item.general === team &&
         libraryDeckReady(item.id) &&
-        item.cards.every(isCardUnlocked),
+        item.cards.every((id) => isCardUnlocked(id, team)),
     )
     if (!entry) return null
     return entry.ally
@@ -2268,7 +2282,8 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
       launchClash(next)
       return
     }
-    if (!cards.every((id) => isCardUnlocked(id))) {
+    const lead = alliance?.general ?? activeTeam.value
+    if (!cards.every((id) => isCardUnlocked(id, lead))) {
       boutUnrewarded.value =
         'Unrewarded: this deck borrows cards you have not unlocked.'
       launchClash(next)
@@ -3415,6 +3430,7 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     replacingCard,
     deckMessage,
     isStarterCard,
+    isCardOwned,
     isCardUnlocked,
     selectDeckCard,
     restoreFounderDeck,

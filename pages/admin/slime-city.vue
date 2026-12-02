@@ -933,8 +933,22 @@
                 </button>
               </div>
             </div>
+            <div
+              v-if="collectionPane === 'gallery' && !galleryCards.length"
+              class="sc-binder-empty"
+              data-testid="slime-binder-empty"
+            >
+              <b>YOUR BINDER IS EMPTY</b>
+              <p>
+                Every card turns up in Street Packs. Your six starter decks are
+                always free to play, and a card you open can join them.
+              </p>
+              <button type="button" class="sc-pack-cta" @click="openPackShop">
+                OPEN A PACK
+              </button>
+            </div>
             <ul
-              v-if="collectionPane === 'gallery'"
+              v-else-if="collectionPane === 'gallery'"
               class="sc-collection-grid"
               aria-label="Card gallery"
               data-testid="slime-card-gallery"
@@ -943,7 +957,7 @@
                 v-for="card in galleryCards"
                 :key="card.id"
                 class="sc-collect"
-                :class="{ 'is-locked': !lab.isCardUnlocked(card.id) }"
+                :class="{ 'is-locked': !lab.isCardOwned(card.id) }"
               >
                 <span class="sc-clash-tile">
                   <SlimeCityClashCardFace
@@ -951,7 +965,7 @@
                     :level="evolutionLevel"
                   />
                   <span class="sc-collect-ribbon">
-                    {{ lab.isCardUnlocked(card.id) ? 'OWNED' : 'LOCKED' }}
+                    {{ lab.isCardOwned(card.id) ? 'OWNED' : 'LOCKED' }}
                   </span>
                 </span>
                 <p v-if="clashCardFlavor(card.id)" class="sc-collect-flavor">
@@ -1418,21 +1432,21 @@ const filterCards = (cards: Card[]): Card[] =>
   )
 const galleryCards = computed(() =>
   CARDS.filter(
-    (card) =>
-      byFilter(card) && (showLocked.value || lab.isCardUnlocked(card.id)),
+    (card) => byFilter(card) && (showLocked.value || lab.isCardOwned(card.id)),
   ),
 )
-const lockedCount = computed(
-  () =>
-    (collectionPane.value === 'gallery'
-      ? CARDS
-      : lab.deckFormat === 'alliance'
+const lockedCount = computed(() =>
+  collectionPane.value === 'gallery'
+    ? CARDS.filter((card) => byFilter(card) && !lab.isCardOwned(card.id)).length
+    : (lab.deckFormat === 'alliance'
         ? lab.allianceCards
         : lab.soloCards
-    ).filter(
-      (card) =>
-        byFilter(card) && !lab.isCardUnlocked(card.id) && !inCurrentDeck(card),
-    ).length,
+      ).filter(
+        (card) =>
+          byFilter(card) &&
+          !lab.isCardUnlocked(card.id) &&
+          !inCurrentDeck(card),
+      ).length,
 )
 const filteredAllianceCards = computed(() => filterCards(lab.allianceCards))
 const filteredSoloCards = computed(() => filterCards(lab.soloCards))
@@ -3269,6 +3283,21 @@ onUnmounted(() => {
 .sc-settings button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+.sc-binder-empty {
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+  margin: 2rem auto;
+  max-width: 28rem;
+  padding: 1.25rem;
+  border: 1px solid #ffffff22;
+  border-radius: 1rem;
+  text-align: center;
+}
+.sc-binder-empty p {
+  margin: 0;
+  opacity: 0.85;
 }
 </style>
 

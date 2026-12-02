@@ -53,6 +53,34 @@ try {
             path: path.join(shots, `garden-${garden}-${width}.png`),
           })
       }
+      for (const [garden, kind] of [
+        [18, 'tangle'],
+        [24, 'glacier'],
+      ]) {
+        for (const phase of [1, 2, 3]) {
+          await page.evaluate(({ garden, kind, phase }) => {
+            const game = window.__burrows
+              .filter((entry) => !entry.demo)
+              .at(-1).game
+            game.startLevel(garden)
+            game.dead = 0
+            game.levelClear = 0
+            game.beginBoss(kind)
+            for (let p = 1; p < phase; p++) game.advanceBoss()
+            game.banner = null
+            game.boss.ticks = 20
+          }, { garden, kind, phase })
+          await wait(60)
+          const canvas = page.locator('#cabinet canvas').first()
+          const rect = await canvas.boundingBox()
+          assert.ok(rect && rect.width > 0 && rect.height > 0)
+          assert.ok(rect.x >= -1 && rect.x + rect.width <= width + 1)
+          if (shots)
+            await canvas.screenshot({
+              path: path.join(shots, `${kind}-phase-${phase}-${width}.png`),
+            })
+        }
+      }
       await page.evaluate(() => {
         const game = window.__burrows.filter((entry) => !entry.demo).at(-1).game
         game.startLevel(7)
@@ -82,4 +110,4 @@ try {
 } finally {
   await browser.close()
 }
-console.log('Burrow Buddy: 24 authored gardens and shed at 390/768/1440')
+console.log('Burrow Buddy: 24 gardens, six late boss phases and shed at 390/768/1440')

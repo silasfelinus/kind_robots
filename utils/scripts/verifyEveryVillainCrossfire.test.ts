@@ -2899,6 +2899,8 @@ function playEmbeddedRooftop(
     playerEvolution: {
       ...alliance.playerEvolution!,
       form: perspective,
+      protect: perspective === 'hero' ? 2 : 0,
+      exploit: perspective === 'villain' ? 2 : 0,
       milestones: [{ day: 16 as const, form: perspective }],
     },
   }

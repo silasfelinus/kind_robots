@@ -3,7 +3,6 @@ import type { SignaturePowerId } from '../cometAcademy/specialPowers'
 export type VtSide = 'player' | 'rival'
 export type VtAllegiance = 'hero' | 'villain'
 export type VtLevel = 1 | 2 | 3
-export type VtCardKind = 'fighter' | 'move'
 export type VtCardTier = 'basic' | 'lead' | 'partner' | 'crew' | 'bond'
 export type VtFamily =
   | 'blaze'
@@ -15,47 +14,42 @@ export type VtFamily =
   | 'aegis'
   | 'rally'
 
-/** Who an effect touches, relative to the lane the card was played into. */
-export type VtScope =
-  | 'target'
-  | 'lane'
-  | 'adjacentFoes'
-  | 'allFoes'
-  | 'allies'
-  | 'adjacentAllies'
-  | 'weakestFoe'
-  | 'strongestFoe'
-  | 'randomFoe'
-  | 'woundedAlly'
+/** Silas, 2026-12-02 PT: cards attack the opponent's plans or support
+ * something. Raids beat schemes, guards beat raids, schemes beat idle guards;
+ * monsters make a quest harder; tricks improve your own deck. */
+export type VtRole = 'raid' | 'guard' | 'scheme' | 'monster' | 'trick'
 
-export type VtEffect =
-  | { do: 'damage'; n: number; to: VtScope }
-  | { do: 'heal'; n: number; to: VtScope }
-  | { do: 'guard'; n: number; to: VtScope }
-  | { do: 'power'; n: number; to: VtScope }
-  | { do: 'stun'; to: VtScope }
-  | { do: 'leader'; n: number }
-  | { do: 'mend'; n: number }
+/** A card's bonus fires when its role succeeds: a raid that lands, a guard
+ * that blocks, a scheme on a met quest, a monster on a failed quest, and a
+ * trick always. */
+export type VtBonus =
   | { do: 'draw'; n: number }
-  | { do: 'promote'; n: number }
-  | { do: 'summon'; name: string; attack: number; hp: number }
+  | { do: 'evolve'; n: number }
+  | { do: 'trim'; n: number }
+  | { do: 'renown'; n: number }
+  | { do: 'steal'; n: number }
 
 export interface VtStage {
-  attack?: number
-  hp?: number
-  effects: VtEffect[]
+  power: number
+  bonus: VtBonus[]
 }
 
 export interface VtCard {
   id: string
   name: string
-  kind: VtCardKind
+  role: VtRole
   tier: VtCardTier
   family?: VtFamily
   owner?: SignaturePowerId
   art: string | null
   flavor: string
   stages: [VtStage, VtStage, VtStage]
+}
+
+export interface VtInstance {
+  uid: number
+  cardId: string
+  level: VtLevel
 }
 
 export interface VtFighter {
@@ -70,56 +64,74 @@ export interface VtFighter {
   art: string | null
 }
 
-export interface VtUnit {
-  uid: number
-  cardId: string
-  name: string
-  level: VtLevel
-  attack: number
-  hp: number
-  maxHp: number
-  guard: number
-  stunned: boolean
+export type VtQuestNeed = 'scheme' | 'guard' | 'raid'
+
+export interface VtQuest {
+  id: string
+  title: string
+  text: string
   art: string | null
-  token: boolean
+  need: VtQuestNeed
+  requirement: number
+  reward: number
+  penalty: number
+  success: string
+  failure: string
+}
+
+export interface VtAllocation {
+  uid: number
+  quest: number
 }
 
 export interface VtSideState {
   lead: VtFighter
   partner: VtFighter
   bond: boolean
-  life: number
-  maxLife: number
-  deck: string[]
-  hand: string[]
-  discard: string[]
-  lanes: (VtUnit | null)[]
-  levels: Record<string, VtLevel>
+  renown: number
+  handSize: number
+  deck: VtInstance[]
+  hand: VtInstance[]
+  discard: VtInstance[]
+  trimmed: VtInstance[]
 }
 
-export interface VtStrike {
-  side: VtSide
-  lane: number
-  attacker: string
-  target: string
-  damage: number
-  defeated: boolean
+export interface VtQuestResult {
+  quest: VtQuest
+  played: Record<VtSide, VtInstance[]>
+  contribution: Record<VtSide, number>
+  monsters: number
+  met: boolean
+  top: VtSide | 'tie' | null
+  renown: Record<VtSide, number>
+  notes: string[]
+}
+
+/** Gadget-driven tweaks for one side of a fight. */
+export interface VtMods {
+  raidPower: number
+  guardPower: number
+  schemePower: number
+  openingActions: number
+  handSize: number
 }
 
 export interface VtBattle {
-  version: 1
+  version: 2
   seed: number
   rng: number
   round: number
-  turn: VtSide
-  first: VtSide
-  playsLeft: number
+  maxRounds: number
+  target: number
+  quests: VtQuest[]
+  questDeck: string[]
   sides: Record<VtSide, VtSideState>
   cards: Record<string, VtCard>
   log: string[]
-  strikes: VtStrike[]
+  results: VtQuestResult[]
   winner: VtSide | 'draw' | null
   nextUid: number
+  mods: Record<VtSide, VtMods>
 }
 
 export interface VtTeam {
@@ -131,8 +143,11 @@ export interface VtTeam {
 
 export interface VtBattleOptions {
   startLevels?: Partial<Record<VtSide, Record<string, VtLevel>>>
-  lifeBonus?: Partial<Record<VtSide, number>>
+  startRenown?: Partial<Record<VtSide, number>>
   deckOverride?: Partial<Record<VtSide, string[]>>
   extraCards?: VtCard[]
-  first?: VtSide
+  mods?: Partial<Record<VtSide, Partial<VtMods>>>
+  questPool?: string[]
+  maxRounds?: number
+  target?: number
 }

@@ -23,9 +23,9 @@
           Villain Tactics
         </h1>
         <p class="mt-1 max-w-xl text-sm opacity-85">
-          Forty-eight people, every one of them somebody's villain. Build a
-          deck, pick a partner, and evolve your cards in the middle of the
-          fight.
+          Forty-eight people, every one of them somebody's villain. Three quests
+          a round, cards played in secret, and every card you play comes back
+          stronger.
         </p>
       </div>
     </div>
@@ -51,17 +51,21 @@
           Hero &amp; sidekick vs villain &amp; henchman
         </span>
       </button>
-      <div
-        class="flex min-h-16 flex-col justify-center rounded-2xl border-2 border-dashed border-base-300 px-3 py-2 text-center"
-        aria-disabled="true"
+      <button
+        type="button"
+        class="btn btn-warning h-auto min-h-16 flex-col gap-0 py-2"
+        data-testid="villain-tactics-open-graduation"
+        @click="store.runActive ? store.resumeRun() : store.open('graduation')"
       >
-        <span class="flex items-center justify-center gap-1 font-black">
-          <Icon name="kind-icon:lock" class="size-4" /> Road to Graduation
+        <span class="text-base font-black">Road to Graduation</span>
+        <span class="text-xs font-normal opacity-80">
+          {{
+            store.runActive
+              ? 'Continue your semester'
+              : 'Mysteries, monsters and a mad science lab'
+          }}
         </span>
-        <span class="text-xs opacity-70">
-          Campus run with the mad science lab · in development
-        </span>
-      </div>
+      </button>
     </div>
 
     <div class="flex flex-wrap gap-2 text-xs">
@@ -69,6 +73,9 @@
       <span class="badge">Losses {{ store.record.losses }}</span>
       <span v-if="store.record.draws" class="badge">
         Draws {{ store.record.draws }}
+      </span>
+      <span v-if="store.runMeta.graduations" class="badge badge-warning">
+        Graduations {{ store.runMeta.graduations }}
       </span>
     </div>
   </section>
@@ -99,6 +106,5 @@ const resumeLabel = computed(() => {
 
 function resume() {
   store.open('battle')
-  if (store.battle?.turn === 'rival') store.runCpu()
 }
 </script>

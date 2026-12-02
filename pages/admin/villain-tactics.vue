@@ -34,6 +34,16 @@
             Versus
           </button>
           <button
+            type="button"
+            role="tab"
+            class="btn btn-xs"
+            :class="store.screen === 'graduation' ? 'btn-primary' : 'btn-ghost'"
+            :aria-selected="store.screen === 'graduation'"
+            @click="store.open('graduation')"
+          >
+            Graduation
+          </button>
+          <button
             v-if="store.battle"
             type="button"
             role="tab"
@@ -50,6 +60,7 @@
     <div class="min-h-0 flex-1">
       <villain-tactics-title v-if="store.screen === 'title'" />
       <villain-tactics-versus v-else-if="store.screen === 'versus'" />
+      <villain-tactics-graduation v-else-if="store.screen === 'graduation'" />
       <villain-tactics-board v-else-if="store.battle" />
     </div>
   </main>

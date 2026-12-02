@@ -1,35 +1,73 @@
-// Villain Tactics battle rules (Silas, 2026-12-02 PT): a three-evolution card
-// battler on Slime City's Clash shape. Five lanes, two plays a turn, fighters
-// strike straight across, and every copy of a card evolves L1 -> L2 -> L3 each
-// time one is played. Pure, seeded commands so CPU, replay and saves agree.
+// Villain Tactics quest battles (Silas, 2026-12-02 PT, replacing the earlier
+// SolForge / Slime City lane prototype): "each round is a series of
+// quest/encounters. The two players play ... their cards, which are upgraded
+// to the next level 1/2/3, on the three quests as they see fit. The
+// allocations are revealed. If an encounter isn't met, something bad happens.
+// Good things may happen to finished quests, and whoever allocated the
+// biggest reward gets the biggest benefit."
+//
+// Rock-paper-scissors: raids knock work off the rival's schemes, guards block
+// raids (and only pay off when they do), schemes do the quest work an idle
+// guard can't. Same against same, the bigger numbers win. Pure and seeded.
 import { identityFor } from '../cometAcademy/identityArcs'
 import { vtStageOf, vtStarterDeck } from './cards'
+import { VT_QUEST_IDS, vtQuestTemplate } from './quests'
 import { vtFighter } from './roster'
 import type {
+  VtAllocation,
   VtBattle,
   VtBattleOptions,
+  VtBonus,
   VtCard,
-  VtEffect,
+  VtInstance,
   VtLevel,
-  VtScope,
+  VtMods,
+  VtQuest,
+  VtQuestResult,
+  VtRole,
   VtSide,
   VtSideState,
   VtTeam,
-  VtUnit,
 } from './types'
 
-export const VT_LANES = 5
+export const VT_QUESTS_PER_ROUND = 3
 export const VT_HAND_SIZE = 5
-export const VT_PLAYS = 2
-export const VT_ROUND_LIMIT = 18
+export const VT_ROUNDS = 9
+export const VT_TARGET = 20
 export const VT_MAX_LEVEL: VtLevel = 3
-export const VT_MAX_GUARD = 6
-export const VT_BASE_LIFE = 32
-/** Life the second seat starts with to offset the first strike. */
-export const VT_SECOND_SEAT_LIFE = 4
+export const VT_MIN_FIGHT_DECK = 8
+export const VT_START_RENOWN = 5
+/** Heroes start with public trust; villains have to steal it. */
+export const VT_HERO_TRUST = 3
+/** Renown both sides lose when nobody even tried a quest. */
+export const VT_IGNORED_PENALTY = 1
+
+export const VT_NO_MODS: VtMods = {
+  raidPower: 0,
+  guardPower: 0,
+  schemePower: 0,
+  openingActions: 0,
+  handSize: 0,
+}
 
 export const vtOther = (side: VtSide): VtSide =>
   side === 'player' ? 'rival' : 'player'
+
+/** One action in round 1, two through round 5, three from round 6, four from
+ * round 8, five from round 10. */
+export function vtActionsForRound(round: number): number {
+  if (round <= 1) return 1
+  if (round <= 5) return 2
+  return Math.min(5, 3 + Math.floor((round - 6) / 2))
+}
+
+export function vtActions(state: VtBattle, side: VtSide): number {
+  const bonus = state.round === 1 ? state.mods[side].openingActions : 0
+  return Math.min(
+    state.sides[side].hand.length,
+    vtActionsForRound(state.round) + bonus,
+  )
+}
 
 function nextRandom(state: VtBattle): number {
   state.rng = (state.rng + 0x6d2b79f5) | 0
@@ -47,24 +85,71 @@ function shuffle<T>(state: VtBattle, items: T[]): T[] {
   return items
 }
 
-export function vtLeaderLife(team: VtTeam): number {
-  return VT_BASE_LIFE + identityFor(team.lead).student.stats.grit
+/** A little starting renown from the lead's heart: famous people start famous. */
+export function vtLeaderRenown(team: VtTeam): number {
+  return (
+    VT_START_RENOWN +
+    (team.allegiance === 'hero' ? VT_HERO_TRUST : 0) +
+    Math.floor(identityFor(team.lead).student.stats.heart / 2)
+  )
 }
 
-function sideState(team: VtTeam, deck: string[], bonus: number): VtSideState {
-  const life = vtLeaderLife(team) + bonus
+function sideState(team: VtTeam, handSize: number): VtSideState {
   return {
     lead: vtFighter(team.lead, team.allegiance),
     partner: vtFighter(team.partner, team.allegiance, true),
     bond: team.bond,
-    life,
-    maxLife: life,
-    deck,
+    renown: 0,
+    handSize,
+    deck: [],
     hand: [],
     discard: [],
-    lanes: Array.from({ length: VT_LANES }, () => null),
-    levels: {},
+    trimmed: [],
   }
+}
+
+function questFor(state: VtBattle, id: string): VtQuest {
+  const template = vtQuestTemplate(id)
+  if (!template) throw new Error(`Unknown quest ${id}`)
+  return {
+    id: `${id}-r${state.round}`,
+    title: template.title,
+    text: template.text,
+    art: template.art,
+    need: template.need,
+    requirement:
+      Math.max(2, template.base - 2) + vtActionsForRound(state.round) - 1,
+    reward: template.reward,
+    penalty: template.penalty,
+    success: template.success,
+    failure: template.failure,
+  }
+}
+
+function dealQuests(state: VtBattle) {
+  const quests: VtQuest[] = []
+  for (let i = 0; i < VT_QUESTS_PER_ROUND; i++) {
+    if (!state.questDeck.length)
+      state.questDeck = shuffle(state, [...VT_QUEST_IDS])
+    quests.push(questFor(state, state.questDeck.pop()!))
+  }
+  state.quests = quests
+}
+
+function draw(state: VtBattle, side: VtSide, count: number) {
+  const own = state.sides[side]
+  for (let i = 0; i < count; i++) {
+    if (!own.deck.length) {
+      if (!own.discard.length) return
+      own.deck = shuffle(state, own.discard.splice(0))
+    }
+    own.hand.push(own.deck.pop()!)
+  }
+}
+
+function refill(state: VtBattle, side: VtSide) {
+  const own = state.sides[side]
+  draw(state, side, Math.max(0, own.handSize - own.hand.length))
 }
 
 export function createVtBattle(
@@ -82,393 +167,343 @@ export function createVtBattle(
     ...(options.extraCards ?? []),
   ])
     cards[found.id] = found
+  const mods = {
+    player: { ...VT_NO_MODS, ...(options.mods?.player ?? {}) },
+    rival: { ...VT_NO_MODS, ...(options.mods?.rival ?? {}) },
+  }
   const state: VtBattle = {
-    version: 1,
+    version: 2,
     seed,
     rng: seed | 0,
     round: 1,
-    turn: 'player',
-    first: 'player',
-    playsLeft: 1,
+    maxRounds: options.maxRounds ?? VT_ROUNDS,
+    target: options.target ?? VT_TARGET,
+    quests: [],
+    questDeck: options.questPool ? [...options.questPool] : [],
     sides: {
-      player: sideState(
-        player,
-        [...(options.deckOverride?.player ?? mine.deck)],
-        options.lifeBonus?.player ?? 0,
-      ),
-      rival: sideState(
-        rival,
-        [...(options.deckOverride?.rival ?? theirs.deck)],
-        options.lifeBonus?.rival ?? 0,
-      ),
+      player: sideState(player, VT_HAND_SIZE + mods.player.handSize),
+      rival: sideState(rival, VT_HAND_SIZE + mods.rival.handSize),
     },
     cards,
     log: [],
-    strikes: [],
+    results: [],
     winner: null,
     nextUid: 1,
+    mods,
+  }
+  const decks = {
+    player: options.deckOverride?.player ?? mine.deck,
+    rival: options.deckOverride?.rival ?? theirs.deck,
   }
   for (const side of ['player', 'rival'] as VtSide[]) {
     const own = state.sides[side]
-    own.levels = { ...(options.startLevels?.[side] ?? {}) }
+    const levels = options.startLevels?.[side] ?? {}
+    own.deck = decks[side].map((cardId) => ({
+      uid: state.nextUid++,
+      cardId,
+      level: levels[cardId] ?? 1,
+    }))
+    own.renown =
+      vtLeaderRenown(side === 'player' ? player : rival) +
+      (options.startRenown?.[side] ?? 0)
     shuffle(state, own.deck)
   }
-  state.first = options.first ?? (nextRandom(state) < 0.5 ? 'player' : 'rival')
-  state.turn = state.first
-  const second = state.sides[vtOther(state.first)]
-  second.life += VT_SECOND_SEAT_LIFE
-  second.maxLife += VT_SECOND_SEAT_LIFE
-  startTurn(state)
-  state.playsLeft = 1
+  if (options.questPool) shuffle(state, state.questDeck)
+  dealQuests(state)
+  refill(state, 'player')
+  refill(state, 'rival')
   return state
 }
 
-export function vtLevel(state: VtBattle, side: VtSide, cardId: string) {
-  return (state.sides[side].levels[cardId] ?? 1) as VtLevel
+export function vtCard(state: VtBattle, instance: VtInstance): VtCard {
+  const found = state.cards[instance.cardId]
+  if (!found) throw new Error(`Unknown card ${instance.cardId}`)
+  return found
 }
 
-function draw(state: VtBattle, side: VtSide, count: number) {
-  const own = state.sides[side]
-  for (let i = 0; i < count; i++) {
-    if (!own.deck.length) {
-      if (!own.discard.length) return
-      own.deck = shuffle(state, own.discard.splice(0))
-    }
-    own.hand.push(own.deck.pop()!)
-  }
-}
-
-function startTurn(state: VtBattle) {
-  const own = state.sides[state.turn]
-  for (const found of own.lanes) if (found) found.guard = 0
-  draw(state, state.turn, Math.max(0, VT_HAND_SIZE - own.hand.length))
-  state.playsLeft = VT_PLAYS
-  state.strikes = []
-}
-
-function laneUnits(state: VtBattle, side: VtSide): VtUnit[] {
-  return state.sides[side].lanes.filter((found): found is VtUnit => !!found)
-}
-
-function pickUnits(
+export function vtPower(
   state: VtBattle,
   side: VtSide,
-  lane: number,
-  scope: VtScope,
-): VtUnit[] {
-  const foe = vtOther(side)
-  const foes = state.sides[foe].lanes
-  const allies = state.sides[side].lanes
-  const near = (lanes: (VtUnit | null)[]) =>
-    [lanes[lane - 1], lanes[lane + 1]].filter(
-      (found): found is VtUnit => !!found,
-    )
-  const living = laneUnits(state, foe)
-  switch (scope) {
-    case 'target':
-      return foes[lane] ? [foes[lane]!] : []
-    case 'lane':
-      return allies[lane] ? [allies[lane]!] : []
-    case 'adjacentFoes':
-      return near(foes)
-    case 'adjacentAllies':
-      return near(allies)
-    case 'allFoes':
-      return living
-    case 'allies':
-      return laneUnits(state, side)
-    case 'weakestFoe':
-      return living.length
-        ? [[...living].sort((a, b) => a.hp - b.hp || a.uid - b.uid)[0]!]
-        : []
-    case 'strongestFoe':
-      return living.length
-        ? [
-            [...living].sort(
-              (a, b) => b.attack + b.hp - (a.attack + a.hp) || a.uid - b.uid,
-            )[0]!,
-          ]
-        : []
-    case 'randomFoe':
-      return living.length
-        ? [living[Math.floor(nextRandom(state) * living.length)]!]
-        : []
-    case 'woundedAlly': {
-      const hurt = laneUnits(state, side).filter(
-        (found) => found.hp < found.maxHp,
-      )
-      return hurt.length
-        ? [hurt.sort((a, b) => a.hp - a.maxHp - (b.hp - b.maxHp))[0]!]
-        : []
-    }
-  }
+  instance: VtInstance,
+): number {
+  const found = vtCard(state, instance)
+  if (found.role === 'trick') return 0
+  const stage = vtStageOf(found, instance.level)
+  const mods = state.mods[side]
+  const bonus =
+    found.role === 'raid'
+      ? mods.raidPower
+      : found.role === 'guard'
+        ? mods.guardPower
+        : found.role === 'scheme'
+          ? mods.schemePower
+          : 0
+  return stage.power + bonus
 }
 
-function hurtUnit(state: VtBattle, side: VtSide, target: VtUnit, n: number) {
-  const blocked = Math.min(target.guard, n)
-  target.guard -= blocked
-  target.hp -= n - blocked
-  if (target.hp <= 0) {
-    const lanes = state.sides[side].lanes
-    const lane = lanes.indexOf(target)
-    if (lane >= 0) lanes[lane] = null
-    state.log.push(`${target.name} is knocked out.`)
-    return true
-  }
-  return false
-}
-
-function hurtLeader(state: VtBattle, side: VtSide, n: number) {
-  const own = state.sides[side]
-  own.life = Math.max(0, own.life - n)
-  if (own.life <= 0 && !state.winner) state.winner = vtOther(side)
-}
-
-function summonUnit(
-  state: VtBattle,
-  side: VtSide,
-  lane: number,
-  name: string,
-  attack: number,
-  hp: number,
-) {
-  const lanes = state.sides[side].lanes
-  const order = Array.from({ length: VT_LANES }, (_, i) => i).sort(
-    (a, b) => Math.abs(a - lane) - Math.abs(b - lane) || a - b,
-  )
-  const open = order.find((i) => !lanes[i])
-  if (open === undefined) return
-  lanes[open] = {
-    uid: state.nextUid++,
-    cardId: `token-${name}`,
-    name,
-    level: 1,
-    attack,
-    hp,
-    maxHp: hp,
-    guard: 0,
-    stunned: false,
-    art: null,
-    token: true,
-  }
-}
-
-function promoteHand(state: VtBattle, side: VtSide, n: number, except: string) {
-  const own = state.sides[side]
-  let left = n
-  for (const id of own.hand) {
-    if (left <= 0) return
-    if (id === except) continue
-    const level = vtLevel(state, side, id)
-    if (level < VT_MAX_LEVEL) {
-      own.levels[id] = (level + 1) as VtLevel
-      left--
-    }
-  }
-}
-
-function applyEffect(
-  state: VtBattle,
-  side: VtSide,
-  lane: number,
-  effect: VtEffect,
-  source: VtUnit | null,
-  cardId: string,
-) {
-  const foe = vtOther(side)
-  const own = state.sides[side]
-  switch (effect.do) {
-    case 'damage': {
-      const targets = pickUnits(state, side, lane, effect.to)
-      if (!targets.length && effect.to === 'target' && !source)
-        hurtLeader(state, foe, effect.n)
-      for (const target of targets) hurtUnit(state, foe, target, effect.n)
-      return
-    }
-    case 'heal':
-      for (const target of pickUnits(state, side, lane, effect.to))
-        target.hp = Math.min(target.maxHp, target.hp + effect.n)
-      return
-    case 'guard':
-      for (const target of pickUnits(state, side, lane, effect.to))
-        target.guard = Math.min(VT_MAX_GUARD, target.guard + effect.n)
-      return
-    case 'power':
-      for (const target of pickUnits(state, side, lane, effect.to))
-        target.attack += effect.n
-      return
-    case 'stun':
-      for (const target of pickUnits(state, side, lane, effect.to))
-        target.stunned = true
-      return
-    case 'leader':
-      hurtLeader(state, foe, effect.n)
-      return
-    case 'mend':
-      own.life = Math.min(own.maxLife, own.life + effect.n)
-      return
-    case 'draw':
-      draw(state, side, effect.n)
-      return
-    case 'promote':
-      promoteHand(state, side, effect.n, cardId)
-      return
-    case 'summon':
-      summonUnit(state, side, lane, effect.name, effect.attack, effect.hp)
-  }
-}
-
-export interface VtPlayCheck {
+export interface VtPlanCheck {
   ok: boolean
   reason?: string
 }
 
-export function vtCanPlay(
+export function vtCheckPlan(
   state: VtBattle,
   side: VtSide,
-  handIndex: number,
-  lane: number,
-): VtPlayCheck {
+  plan: VtAllocation[],
+): VtPlanCheck {
   if (state.winner) return { ok: false, reason: 'The fight is over.' }
-  if (state.turn !== side) return { ok: false, reason: 'Not your turn.' }
-  if (state.playsLeft <= 0) return { ok: false, reason: 'No plays left.' }
-  const id = state.sides[side].hand[handIndex]
-  if (!id) return { ok: false, reason: 'No such card.' }
-  if (lane < 0 || lane >= VT_LANES)
-    return { ok: false, reason: 'No such lane.' }
-  const found = state.cards[id]
-  if (!found) return { ok: false, reason: 'Unknown card.' }
-  if (found.kind === 'fighter' && state.sides[side].lanes[lane])
-    return { ok: false, reason: 'That lane is already held.' }
+  const actions = vtActions(state, side)
+  if (plan.length > actions)
+    return {
+      ok: false,
+      reason: `Only ${actions} action${actions === 1 ? '' : 's'} this round.`,
+    }
+  const hand = new Set(state.sides[side].hand.map((entry) => entry.uid))
+  const seen = new Set<number>()
+  for (const entry of plan) {
+    if (!hand.has(entry.uid)) return { ok: false, reason: 'Not in your hand.' }
+    if (seen.has(entry.uid))
+      return { ok: false, reason: 'A card can only go to one quest.' }
+    if (entry.quest < 0 || entry.quest >= state.quests.length)
+      return { ok: false, reason: 'No such quest.' }
+    seen.add(entry.uid)
+  }
   return { ok: true }
+}
+
+function sumRole(
+  state: VtBattle,
+  side: VtSide,
+  cards: VtInstance[],
+  role: VtRole,
+): number {
+  return cards
+    .filter((entry) => vtCard(state, entry).role === role)
+    .reduce((sum, entry) => sum + vtPower(state, side, entry), 0)
+}
+
+function applyBonus(
+  state: VtBattle,
+  side: VtSide,
+  bonus: VtBonus,
+  gains: Record<VtSide, number>,
+) {
+  const own = state.sides[side]
+  const foe = vtOther(side)
+  switch (bonus.do) {
+    case 'draw':
+      draw(state, side, bonus.n)
+      return
+    case 'evolve': {
+      const ready = own.hand.filter((entry) => entry.level < VT_MAX_LEVEL)
+      for (const entry of ready.slice(0, bonus.n))
+        entry.level = (entry.level + 1) as VtLevel
+      return
+    }
+    case 'trim': {
+      for (let i = 0; i < bonus.n; i++) {
+        const total = own.deck.length + own.discard.length + own.hand.length
+        if (total <= VT_MIN_FIGHT_DECK) return
+        const pool = [...own.deck, ...own.discard].sort(
+          (a, b) =>
+            a.level - b.level ||
+            Number(vtCard(state, b).tier === 'basic') -
+              Number(vtCard(state, a).tier === 'basic') ||
+            a.uid - b.uid,
+        )
+        const weakest = pool[0]
+        if (!weakest) return
+        own.deck = own.deck.filter((entry) => entry.uid !== weakest.uid)
+        own.discard = own.discard.filter((entry) => entry.uid !== weakest.uid)
+        own.trimmed.push(weakest)
+      }
+      return
+    }
+    case 'renown':
+      gains[side] += bonus.n
+      return
+    case 'steal': {
+      const available = Math.max(0, state.sides[foe].renown + gains[foe])
+      const taken = Math.min(bonus.n, available)
+      gains[foe] -= taken
+      gains[side] += taken
+    }
+  }
+}
+
+export interface VtQuestOutcome extends VtQuestResult {
+  fired: { side: VtSide; bonus: VtBonus }[]
+}
+
+/** Pure scoring of one quest for a given set of revealed cards. */
+export function vtQuestOutcome(
+  state: VtBattle,
+  quest: VtQuest,
+  played: Record<VtSide, VtInstance[]>,
+): VtQuestOutcome {
+  const sides: VtSide[] = ['player', 'rival']
+  const power = (side: VtSide, role: VtRole) =>
+    sumRole(state, side, played[side], role)
+  const raid = {
+    player: power('player', 'raid'),
+    rival: power('rival', 'raid'),
+  }
+  const guard = {
+    player: power('player', 'guard'),
+    rival: power('rival', 'guard'),
+  }
+  const scheme = {
+    player: power('player', 'scheme'),
+    rival: power('rival', 'scheme'),
+  }
+  const monsters = power('player', 'monster') + power('rival', 'monster')
+  const notes: string[] = []
+  const contribution = { player: 0, rival: 0 }
+  const landed = { player: false, rival: false }
+  const blocked = { player: false, rival: false }
+  for (const side of sides) {
+    const foe = vtOther(side)
+    if (quest.need === 'raid') {
+      const stopped = Math.min(guard[foe], raid[side])
+      if (stopped > 0) blocked[foe] = true
+      contribution[side] = raid[side] - stopped
+      if (contribution[side] > 0) landed[side] = true
+    } else {
+      const incoming = Math.max(0, raid[foe] - raid[side])
+      const stopped = Math.min(guard[side], incoming)
+      if (stopped > 0) blocked[side] = true
+      const through = incoming - stopped
+      if (through > 0) landed[foe] = true
+      contribution[side] =
+        quest.need === 'guard'
+          ? guard[side]
+          : Math.max(0, scheme[side] - through)
+    }
+  }
+  const total = contribution.player + contribution.rival
+  const met = total >= quest.requirement + monsters
+  const renown = { player: 0, rival: 0 }
+  let top: VtSide | 'tie' | null = null
+  if (contribution.player > contribution.rival) top = 'player'
+  else if (contribution.rival > contribution.player) top = 'rival'
+  else if (contribution.player > 0) top = 'tie'
+  if (met) {
+    notes.push(quest.success)
+    for (const side of sides) {
+      if (top === side) renown[side] += quest.reward
+      else if (top === 'tie') renown[side] += Math.max(1, quest.reward - 1)
+      else if (contribution[side] > 0) renown[side] += 1
+    }
+    if (monsters > 0 && top && top !== 'tie') {
+      renown[top] += 1
+      notes.push('The monster is driven off.')
+    }
+  } else {
+    notes.push(quest.failure)
+    const lurking = {
+      player: power('player', 'monster') > 0,
+      rival: power('rival', 'monster') > 0,
+    }
+    if (lurking.player !== lurking.rival) {
+      const victim: VtSide = lurking.player ? 'rival' : 'player'
+      renown[victim] -= Math.ceil(quest.penalty / 2)
+      notes.push('The monster wrecks the plan.')
+    } else if (lurking.player) {
+      notes.push('Two monsters, one wrecked quest.')
+    } else if (top === null) {
+      for (const side of sides) renown[side] -= VT_IGNORED_PENALTY
+    } else {
+      const losers: VtSide[] =
+        top === 'player' ? ['rival'] : top === 'rival' ? ['player'] : sides
+      for (const side of losers) renown[side] -= quest.penalty
+    }
+  }
+  const fired: { side: VtSide; bonus: VtBonus }[] = []
+  for (const side of sides) {
+    for (const entry of played[side]) {
+      const found = vtCard(state, entry)
+      const fires =
+        found.role === 'trick' ||
+        (found.role === 'raid' && landed[side]) ||
+        (found.role === 'guard' && blocked[side]) ||
+        (found.role === 'scheme' && met) ||
+        (found.role === 'monster' && !met)
+      if (!fires) continue
+      for (const bonus of vtStageOf(found, entry.level).bonus)
+        fired.push({ side, bonus })
+    }
+  }
+  return {
+    quest,
+    played,
+    contribution,
+    monsters,
+    met,
+    top,
+    renown,
+    notes,
+    fired,
+  }
 }
 
 function cloneBattle(state: VtBattle): VtBattle {
   return JSON.parse(JSON.stringify(state)) as VtBattle
 }
 
-export function vtPlay(
+/** Both allocations are locked: reveal and resolve the whole round. */
+export function vtResolveRound(
   input: VtBattle,
-  side: VtSide,
-  handIndex: number,
-  lane: number,
+  plans: Record<VtSide, VtAllocation[]>,
 ): VtBattle {
-  const check = vtCanPlay(input, side, handIndex, lane)
-  if (!check.ok) throw new Error(check.reason)
+  for (const side of ['player', 'rival'] as VtSide[]) {
+    const check = vtCheckPlan(input, side, plans[side])
+    if (!check.ok) throw new Error(check.reason)
+  }
   const state = cloneBattle(input)
-  const own = state.sides[side]
-  const id = own.hand.splice(handIndex, 1)[0]!
-  const found = state.cards[id]!
-  const level = vtLevel(state, side, id)
-  const stage = vtStageOf(found, level)
-  let source: VtUnit | null = null
-  if (found.kind === 'fighter') {
-    source = {
-      uid: state.nextUid++,
-      cardId: id,
-      name: found.name,
-      level,
-      attack: stage.attack ?? 0,
-      hp: stage.hp ?? 1,
-      maxHp: stage.hp ?? 1,
-      guard: 0,
-      stunned: false,
-      art: found.art,
-      token: false,
-    }
-    own.lanes[lane] = source
-  }
-  state.log.push(
-    `${side === 'player' ? 'You' : own.lead.alias} played ${found.name} (L${level}).`,
-  )
-  for (const effect of stage.effects) {
-    applyEffect(state, side, lane, effect, source, id)
-    if (state.winner) break
-  }
-  own.discard.push(id)
-  if (level < VT_MAX_LEVEL) {
-    own.levels[id] = (level + 1) as VtLevel
-    state.log.push(`${found.name} evolves to L${level + 1}.`)
-  }
-  state.playsLeft -= 1
-  return state
-}
-
-function strike(state: VtBattle, side: VtSide) {
-  const foe = vtOther(side)
-  const lanes = state.sides[side].lanes
-  for (let lane = 0; lane < VT_LANES; lane++) {
-    const attacker = lanes[lane]
-    if (!attacker || state.winner) continue
-    if (attacker.stunned) {
-      attacker.stunned = false
-      continue
-    }
-    if (attacker.attack <= 0) continue
-    const defender = state.sides[foe].lanes[lane]
-    if (defender) {
-      const defeated = hurtUnit(state, foe, defender, attacker.attack)
-      state.strikes.push({
-        side,
-        lane,
-        attacker: attacker.name,
-        target: defender.name,
-        damage: attacker.attack,
-        defeated,
-      })
-    } else {
-      hurtLeader(state, foe, attacker.attack)
-      state.strikes.push({
-        side,
-        lane,
-        attacker: attacker.name,
-        target: state.sides[foe].lead.alias,
-        damage: attacker.attack,
-        defeated: state.sides[foe].life <= 0,
-      })
+  const sides: VtSide[] = ['player', 'rival']
+  const playedAt = state.quests.map(() => ({
+    player: [] as VtInstance[],
+    rival: [] as VtInstance[],
+  }))
+  for (const side of sides) {
+    const own = state.sides[side]
+    for (const entry of plans[side]) {
+      const index = own.hand.findIndex((found) => found.uid === entry.uid)
+      const [instance] = own.hand.splice(index, 1)
+      playedAt[entry.quest]![side].push(instance!)
     }
   }
-}
-
-function settleRoundLimit(state: VtBattle) {
-  if (state.winner || state.round <= VT_ROUND_LIMIT) return
-  const share = (side: VtSide) =>
-    state.sides[side].life / state.sides[side].maxLife
-  const diff = share('player') - share('rival')
-  state.winner = diff > 0 ? 'player' : diff < 0 ? 'rival' : 'draw'
-  state.log.push('The bell rings: the fight goes to the judges.')
-}
-
-/** Strike, discard the hand, and hand the turn to the other side. */
-export function vtEndTurn(input: VtBattle): VtBattle {
-  if (input.winner) return input
-  const state = cloneBattle(input)
-  const side = state.turn
-  state.strikes = []
-  strike(state, side)
-  const own = state.sides[side]
-  own.discard.push(...own.hand.splice(0))
-  if (state.winner) return state
-  state.turn = vtOther(side)
-  if (state.turn === state.first) state.round += 1
-  settleRoundLimit(state)
-  if (state.winner) return state
-  const strikes = state.strikes
-  startTurn(state)
-  state.strikes = strikes
-  return state
-}
-
-export function vtLegalPlays(
-  state: VtBattle,
-  side: VtSide,
-): { handIndex: number; lane: number }[] {
-  const plays: { handIndex: number; lane: number }[] = []
-  const hand = state.sides[side].hand
-  hand.forEach((_, handIndex) => {
-    for (let lane = 0; lane < VT_LANES; lane++)
-      if (vtCanPlay(state, side, handIndex, lane).ok)
-        plays.push({ handIndex, lane })
+  const gains = { player: 0, rival: 0 }
+  const bonuses: { side: VtSide; bonus: VtBonus }[] = []
+  state.results = state.quests.map((quest, index) => {
+    const { fired, ...result } = vtQuestOutcome(state, quest, playedAt[index]!)
+    for (const side of sides) gains[side] += result.renown[side]
+    bonuses.push(...fired)
+    return result
   })
-  return plays
+  for (const { side, bonus } of bonuses) applyBonus(state, side, bonus, gains)
+  for (const side of sides) {
+    const own = state.sides[side]
+    own.renown = Math.max(0, own.renown + gains[side])
+    for (const slot of playedAt)
+      for (const instance of slot[side]) {
+        instance.level = Math.min(VT_MAX_LEVEL, instance.level + 1) as VtLevel
+        own.discard.push(instance)
+      }
+  }
+  const lead = (side: VtSide) => state.sides[side].lead.alias
+  state.log.push(
+    `Round ${state.round}: ${lead('player')} ${state.sides.player.renown}, ${lead('rival')} ${state.sides.rival.renown}.`,
+  )
+  const reached = sides.some((side) => state.sides[side].renown >= state.target)
+  if (reached || state.round >= state.maxRounds) {
+    const diff = state.sides.player.renown - state.sides.rival.renown
+    state.winner = diff > 0 ? 'player' : diff < 0 ? 'rival' : 'draw'
+    return state
+  }
+  state.round += 1
+  dealQuests(state)
+  refill(state, 'player')
+  refill(state, 'rival')
+  return state
 }

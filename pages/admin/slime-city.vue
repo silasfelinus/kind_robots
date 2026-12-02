@@ -33,7 +33,6 @@
             <button
               type="button"
               class="sc-logo-tab"
-              :class="{ active: lab.view === 'home' }"
               aria-label="Slime City title screen"
               data-testid="slime-home-tab"
               @click="lab.view = 'home'"

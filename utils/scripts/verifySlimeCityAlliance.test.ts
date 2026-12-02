@@ -741,6 +741,50 @@ const at = (st: ClashState, uid: number) => st.units.find((u) => u.uid === uid)
   )
 }
 
+// t-106: a Tower bout names its climb and floor; the floor cannot be claimed
+// with a softer rival than any real run deals, and settlement records it.
+{
+  const runDeck = {
+    ...allianceStarter('riot', 'exchange'),
+    cards: allianceStarter('riot', 'exchange').cards.slice(0, 14),
+  }
+  const boss: ClashRewardSetup = {
+    format: 'alliance',
+    deck: runDeck,
+    bout: { kind: 'tower', bosses: { player: 40, enemy: 54 } },
+    tower: { run: { seed: 777001, floor: 11 } },
+  }
+  assert.equal(clashRewardSetupProblem('riot', boss), '')
+  assert.ok(
+    clashRewardSetupProblem('riot', {
+      ...boss,
+      bout: { kind: 'tower', bosses: { player: 40, enemy: 30 } },
+    }),
+    'a boss floor needs boss-floor rival life',
+  )
+  assert.ok(
+    clashRewardSetupProblem('riot', {
+      ...boss,
+      tower: { run: { seed: 1, floor: 12 } },
+    }),
+  )
+  assert.ok(
+    clashRewardSetupProblem('riot', {
+      ...boss,
+      tower: { run: { seed: -1, floor: 0 } },
+    }),
+  )
+  let g = clashRewardStart('riot', 'undertow', 99, boss)
+  for (let i = 0; !g.victor && i < 1500; i++)
+    g = applyClashCommand(g, chooseClashCpu(g, g.active))
+  const outcome = clashOutcome('m-tower', g, 'clash-tower', boss)
+  assert.deepEqual(outcome.towerRun, { seed: 777001, floor: 11 })
+  assert.equal(
+    clashOutcome('m-x', g, 'clash-campaign', boss).towerRun,
+    undefined,
+  )
+}
+
 // COLLECTION's deck library (Silas, 2026-11-10 PT): named Alliance decks
 // that may be unfinished while being built, but never break the format.
 {

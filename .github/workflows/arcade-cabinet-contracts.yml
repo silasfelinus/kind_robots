@@ -14,6 +14,7 @@ on:
       - 'utils/scripts/arcadeCabinetFixture.mjs'
       - 'utils/scripts/*Cabinet.browser.test.mjs'
       - 'utils/scripts/verifySavePlumberAudio.test.ts'
+      - 'utils/scripts/verifyRainCatcher.test.ts'
       - 'utils/scripts/verifyCabinetRoverRamble.test.ts'
       - 'utils/scripts/verifyRoverRambleRally.test.ts'
       - 'utils/scripts/verifyCabinetBurrowBuddySoil.test.ts'
@@ -202,6 +203,13 @@ jobs:
         run: node utils/scripts/verifyRepairRampageCabinet.browser.test.mjs
         env:
           REPAIR_RAMPAGE_SHOTS: cabinet-contract-shots/repair-rampage
+      - name: Rain Catcher — first two gardens and Storm Spirits
+        if: always()
+        run: |
+          npx tsx utils/scripts/verifyRainCatcher.test.ts
+          node utils/scripts/verifyRainCatcherCabinet.browser.test.mjs
+        env:
+          RAIN_CATCHER_SHOTS: cabinet-contract-shots/rain-catcher
       - name: Cocoa Counter — orders and continuous tour through Moonbase and Clocktower
         if: always()
         run: |

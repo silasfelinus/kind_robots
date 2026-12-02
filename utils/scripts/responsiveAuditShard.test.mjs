@@ -155,12 +155,20 @@ test('live visual viewport repairs stale height without pinch shrink', () => {
   assert.match(app, /height: var\(--kr-layout-height, 100dvh\)/)
 })
 
-test('Slime City reserves the flexible row above its bottom navigation', () => {
+test('Slime City bounds the centered splash and its mode tiles', () => {
   const splash = readFileSync(
     new URL('../../components/slime-city-splash.vue', import.meta.url),
     'utf8',
   )
-  assert.match(splash, /grid-template-rows: minmax\(auto, 1fr\) auto;/)
-  assert.match(splash, /\.scs-modes \{\s*align-self: end;/)
-  assert.doesNotMatch(splash, /\.scs-modes \{\s*align-self: start;/)
+  assert.match(splash, /grid-template-rows: minmax\(0, 1fr\) minmax\(0, 36%\);/)
+  assert.match(splash, /\.scs-modes \{\s*align-self: stretch;/)
+  assert.match(splash, /\.scs-head \{[^}]*justify-content: center;/)
+  assert.match(splash, /\.scs-focus-toggle \{\s*position: absolute;/)
+  assert.doesNotMatch(splash, /padding-top: 3\.5rem;/)
+  assert.doesNotMatch(splash, /\.scs-content \{[^}]*overflow-y: auto;/)
+  assert.match(
+    splash,
+    /Six crews\. Seven districts\. One radioactive megacity\./,
+  )
+  assert.doesNotMatch(splash, /Six rival crews/)
 })

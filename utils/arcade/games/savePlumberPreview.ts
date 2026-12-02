@@ -9387,17 +9387,19 @@ export class PlumberRun implements ArcadeGameInstance {
         continue
       }
       if (this.isBloom(p)) {
-        g.fillStyle = '#529c50'
-        g.fillRect(p.x + p.w / 2 - 3, p.y + 5, 6, TILE * 4)
+        const painted = drawSprite(
+          g,
+          PLUMBER_ART.prop('bluebell-bloom'),
+          p.x + p.w / 2,
+          p.y + TILE * 4,
+          TILE * 4,
+        )
+        if (!painted) {
+          g.fillStyle = '#529c50'
+          g.fillRect(p.x + p.w / 2 - 3, p.y + 5, 6, TILE * 4)
+        }
         g.fillStyle = '#79b8f8'
         g.fillRect(p.x, p.y, p.w, 5)
-        drawSprite(
-          g,
-          PLUMBER_ART.prop('springstep'),
-          p.x + p.w / 2,
-          p.y + 5,
-          20,
-        )
         continue
       }
       if (p.kind === 'piston') {
@@ -10398,10 +10400,27 @@ export class PlumberRun implements ArcadeGameInstance {
       }
       const alpha = foe.fade ? Math.min(1, foe.fade / 12) : 1
       if (foe.teacup) {
-        // No painted teacup sheet yet: the haunts are drawn by hand.
-        drawTeacup(g, foe.x, foe.y, foe.dir, this.tick, alpha)
+        if (
+          !drawSprite(g, PLUMBER_ART.enemy('teacup-haunt'), foe.x, foe.y, 24, {
+            flipX: foe.dir < 0,
+            alpha,
+          })
+        )
+          drawTeacup(g, foe.x, foe.y, foe.dir, this.tick, alpha)
         continue
       }
+      if (
+        foe.wallpaperShade &&
+        drawSprite(
+          g,
+          PLUMBER_ART.enemy('wallpaper-shade'),
+          foe.x,
+          foe.y + 2,
+          sizes[foe.kind],
+          { flipX: foe.dir < 0, alpha },
+        )
+      )
+        continue
       const anim = ENEMY_ANIMATIONS[FOE_ANIMATION[foe.kind]]!
       const frame = this.foeFrame(foe)
       const tall = sizes[foe.kind] * (foe.giant ? 2 : 1)

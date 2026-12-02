@@ -38,6 +38,9 @@
 // EXCHANGE-OCCULT-REDO-1 (2026-11-16 PT contact sheet): invisible-lien card,
 // wage-garnisher card and wage-garnisher@2 kept (273424/273425/273427); the
 // other 4 still showed sign lettering (or pointed hoods) and keep current art.
+// 2026-12-02 PT ANARKISS-VS-NOIR-ROUND-4 (slime-city/t-102): the four Saint
+// Kaboom VS reactions repainted as one queer neo-noir femme-fatale set
+// (ArtImages 284249-284252), contact-sheet reviewed as a set.
 // 2026-12-02 PT design pass (conductor DESIGN-PASS-CHARACTERS-ROUND-1.yaml):
 // 216 of 221 renders (ArtImages 284125-284383) wired: named-character card
 // faces, their L2/L3 evolution stages, the five Colossus desks, the panto
@@ -618,6 +621,8 @@ export const SLIME_CITY_ART = {
   ui: {
     'card-back': 260371,
     'title-splash': 272640,
+    'achievements-control': 283383,
+    'settings-control': 283384,
   } as Readonly<Record<string, number>>,
   /**
    * Slime Board reward art (kind_robots#6091), keyed by the canonical bounty
@@ -675,10 +680,10 @@ export const SLIME_CITY_ART = {
     'undertow/beaten': 267811,
     // ANARKISS-ROUND-1: the glam midnight-musical ringmaster (supersedes the
     // circus-daredevil Riot boss and the round-one pre-Anarkiss Riot portraits).
-    'riot/ready': 267978,
-    'riot/hit': 267979,
-    'riot/gloat': 267980,
-    'riot/beaten': 267981,
+    'riot/ready': 284249,
+    'riot/hit': 284250,
+    'riot/gloat': 284251,
+    'riot/beaten': 284252,
     // FACTION-IDENTITY-ROUND-1: the occult Meat Exchange and the lab-mutant
     // Ironjaw lizard. Ironjaw 'ready' (267992) was rejected for a misspelled
     // painted sign; its IRONJAW-LIZARDS-ROUND-2 re-render is wired below.
@@ -1787,4 +1792,4 @@ export function slimeBoardArtId(district: string, mode: string): number | null {
   )
 }
 
-export const SLIME_CITY_ART_COUNT = 848
+export const SLIME_CITY_ART_COUNT = 850

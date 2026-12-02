@@ -372,7 +372,7 @@ export const ARCADE_GAMES: ArcadeGameMeta[] = [
     title: 'Repair Rampage',
     riffsOn: 'Rampage',
     blurb:
-      'A storm has wrecked the city. Bolt, a giant friendly robot, climbs the towers and fixes them window by window, rescues kittens from the ledges and shoos the news drones whose flashbulbs dazzle it off the wall. Broken towers wobble and fall if you dawdle, and every dazzle, long drop and fallen tower costs charge.',
+      'Join Bolt, Rivet and Gizmo on the Big Fix Tour: rebuild 25 storm-damaged towns, rescue kittens, restore rooftop powers and face five storm bosses. Play solo or with up to three robots, steady towers together, race in Fix-Off, chase Rush Hour scores or collect Postcard Run best times.',
     howTo: [
       'LEFT/RIGHT  WALK',
       'UP AT A TOWER  CLIMB',

@@ -105,7 +105,9 @@ export function readRallySave(raw: unknown): RallySave | null {
     scout: s.scout === true,
     pods: s.pods.map((p) => ({ kind: p.kind, cargo: p.cargo })),
     ...(s.route === 'ridge' || s.route === 'canyon' ? { route: s.route } : {}),
-    ...(Array.isArray(s.gems) ? { gems: [...new Set(s.gems.filter((n) => integer(n, 1, 25)))] } : {}),
+    ...(Array.isArray(s.gems)
+      ? { gems: [...new Set(s.gems.filter((n) => integer(n, 1, 25)))] }
+      : {}),
     ...(s.rallyCleared === true ? { rallyCleared: true } : {}),
   }
 }

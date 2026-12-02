@@ -927,7 +927,9 @@ class RoverRamble implements ArcadeGameInstance {
     for (const o of this.obstacles)
       if (o.kind === 'devil') o.dir = o.x % 20 < 10 ? 1 : -1
     if (this.route === 'ridge') {
-      const rocks = this.obstacles.filter((o) => o.kind === 'rock' || o.kind === 'big')
+      const rocks = this.obstacles.filter(
+        (o) => o.kind === 'rock' || o.kind === 'big',
+      )
       for (const o of rocks.filter((_, i) => i % 3 === 0)) {
         o.gone = true
         layout.cues.push({ kind: 'zig', x: o.x - 120 })
@@ -1024,7 +1026,10 @@ class RoverRamble implements ArcadeGameInstance {
       // Holding the jump button on the way up carries the rover a little higher.
       const held = input.held.up || input.held.b
       this.alt += this.vy
-      this.vy -= GRAVITY * (this.moon === 3 ? 0.58 : 1) * (held && this.vy > 0 ? 0.88 : 1)
+      this.vy -=
+        GRAVITY *
+        (this.moon === 3 ? 0.58 : 1) *
+        (held && this.vy > 0 ? 0.88 : 1)
       if (this.alt <= 0) {
         this.alt = 0
         this.vy = 0
@@ -1072,7 +1077,8 @@ class RoverRamble implements ArcadeGameInstance {
           }
           if (!o.passed && dx < -18) {
             o.passed = true
-            if (this.guardian?.kind === 'geode' && this.guardian.phase === 2) this.damageGuardian()
+            if (this.guardian?.kind === 'geode' && this.guardian.phase === 2)
+              this.damageGuardian()
           }
           break
         case 'well':
@@ -1096,7 +1102,12 @@ class RoverRamble implements ArcadeGameInstance {
             if (this.pods.length) {
               this.pods.pop()
               this.sound.play('warn')
-              this.floaters.push({ x: this.roverX, y: GROUND - 30, text: 'MIMIC!', life: 60 })
+              this.floaters.push({
+                x: this.roverX,
+                y: GROUND - 30,
+                text: 'MIMIC!',
+                life: 60,
+              })
             }
           }
           break
@@ -1273,8 +1284,10 @@ class RoverRamble implements ArcadeGameInstance {
   private updateGem() {
     if (this.gemX === null) return
     const magnet = this.pods.some((p) => p.kind === 'magnet')
-    if (Math.abs(this.wx - this.gemX) < (magnet ? 56 : 13) &&
-        Math.abs(this.alt - this.gemAlt) < (magnet ? 52 : 14)) {
+    if (
+      Math.abs(this.wx - this.gemX) < (magnet ? 56 : 13) &&
+      Math.abs(this.alt - this.gemAlt) < (magnet ? 52 : 14)
+    ) {
       this.gems.add(this.level)
       this.gemX = null
       this.addScore(500, this.roverX, GROUND - this.alt - 20)
@@ -1342,18 +1355,27 @@ class RoverRamble implements ArcadeGameInstance {
     if (this.fwd) {
       const shot = this.fwd
       shot.x += SHOT_SPEED
-      const crystal = this.obstacles.find((o) => o.kind === 'crystal' && !o.gone && Math.abs(o.x - shot.x) < 10)
+      const crystal = this.obstacles.find(
+        (o) => o.kind === 'crystal' && !o.gone && Math.abs(o.x - shot.x) < 10,
+      )
       if (crystal) {
         this.ups.push({ x: shot.x, y: shot.y, ox: 0 })
         this.fwd = null
         this.sound.play('blip')
       }
-      const floating = this.obstacles.find((o) => o.kind === 'floating' && !o.gone && Math.abs(o.x - shot.x) < 12 && Math.abs(shot.y - (GROUND - 50)) < 15)
+      const floating = this.obstacles.find(
+        (o) =>
+          o.kind === 'floating' &&
+          !o.gone &&
+          Math.abs(o.x - shot.x) < 12 &&
+          Math.abs(shot.y - (GROUND - 50)) < 15,
+      )
       if (floating) {
         floating.gone = true
         this.fwd = null
         this.addScore(100, floating.x - this.camera, GROUND - 50)
-        if (this.guardian?.kind === 'geode' && this.guardian.phase === 2) this.damageGuardian()
+        if (this.guardian?.kind === 'geode' && this.guardian.phase === 2)
+          this.damageGuardian()
       }
       const target = this.obstacles.find(
         (o) =>
@@ -1491,7 +1513,12 @@ class RoverRamble implements ArcadeGameInstance {
             : high
               ? ZIG_HIGH
               : ZIG_LOW
-        sp.y += ((sp.kind === 'prism' ? GROUND - 52 + Math.sin(this.tick / 24) * 12 : target) - sp.y) * 0.2
+        sp.y +=
+          ((sp.kind === 'prism'
+            ? GROUND - 52 + Math.sin(this.tick / 24) * 12
+            : target) -
+            sp.y) *
+          0.2
         sp.baseY = sp.y
         if (
           Math.abs(sp.x - this.roverX) < ROVER_HALF + 5 &&
@@ -1553,7 +1580,9 @@ class RoverRamble implements ArcadeGameInstance {
     // Pursuers close in from behind; jump as one passes under the rover.
     for (const p of this.pursuers) {
       if (p.gone) continue
-      p.x += this.speed + (this.moon === 1 ? 1.8 : this.moon === 4 ? 1.9 : PURSUER_CLOSE)
+      p.x +=
+        this.speed +
+        (this.moon === 1 ? 1.8 : this.moon === 4 ? 1.9 : PURSUER_CLOSE)
       const dx = p.x - this.wx
       if (!p.passed && Math.abs(dx) < ROVER_HALF + 7) {
         if (this.alt < 12) {
@@ -1712,8 +1741,12 @@ class RoverRamble implements ArcadeGameInstance {
   private updateLateGuardian(b: Guardian) {
     const rx = this.roverX
     const forwardHit = () => {
-      if (!this.fwd || Math.abs(this.fwd.x - this.camera - b.x) >= 16 ||
-          Math.abs(this.fwd.y - b.y) >= 16) return false
+      if (
+        !this.fwd ||
+        Math.abs(this.fwd.x - this.camera - b.x) >= 16 ||
+        Math.abs(this.fwd.y - b.y) >= 16
+      )
+        return false
       this.fwd = null
       return true
     }
@@ -1723,7 +1756,8 @@ class RoverRamble implements ArcadeGameInstance {
       if (b.phase === 1) {
         if (forwardHit()) this.damageGuardian()
       } else if (b.phase === 2) {
-        if (b.ticks % 100 === 1) this.obstacles.push(newOb('floating', this.wx + 150, 0))
+        if (b.ticks % 100 === 1)
+          this.obstacles.push(newOb('floating', this.wx + 150, 0))
       } else {
         if (b.ticks % 130 === 1) {
           this.obstacles.push(newOb('well', this.wx + 45, 0))
@@ -1748,9 +1782,11 @@ class RoverRamble implements ArcadeGameInstance {
       b.y = GROUND - 78
       if (b.ticks % 110 === 1 && this.pods.length && !this.liftedPods.length)
         this.liftedPods = this.pods.splice(0)
-      const shot = this.ups.find((s) =>
-        Math.abs(s.x - this.camera - (rx - 15)) < 24 &&
-        Math.abs(s.y - (b.y + 20)) < 15)
+      const shot = this.ups.find(
+        (s) =>
+          Math.abs(s.x - this.camera - (rx - 15)) < 24 &&
+          Math.abs(s.y - (b.y + 20)) < 15,
+      )
       if (shot || forwardHit()) {
         if (shot) this.ups = this.ups.filter((s) => s !== shot)
         this.pods.push(...this.liftedPods)
@@ -1821,7 +1857,12 @@ class RoverRamble implements ArcadeGameInstance {
       this.addScore(FINISH_POINTS, W / 2, 130)
       this.sound.play('extra')
       this.saveCheckpoint()
-      if (this.checkpointSave) this.checkpointSave = { ...this.checkpointSave, section: 1, garage: false }
+      if (this.checkpointSave)
+        this.checkpointSave = {
+          ...this.checkpointSave,
+          section: 1,
+          garage: false,
+        }
       this.banner = {
         text: 'RALLY COMPLETE!',
         sub: `THE FIVE MOONS ARE YOURS  +${FINISH_POINTS}`,
@@ -1934,7 +1975,12 @@ class RoverRamble implements ArcadeGameInstance {
       held.a = true
       frame.pressed.a = true
     }
-    if (this.guardian?.kind === 'geode' && this.guardian.phase !== 2 && this.alt === 0) jump()
+    if (
+      this.guardian?.kind === 'geode' &&
+      this.guardian.phase !== 2 &&
+      this.alt === 0
+    )
+      jump()
     // A pebble coming down on the rover: change pace to slip out from under it.
     const rx = this.roverX
     const danger = this.pebbles.find(
@@ -2124,22 +2170,62 @@ class RoverRamble implements ArcadeGameInstance {
 
   private renderCredits(g: CanvasRenderingContext2D) {
     hudPanel(g, 24, 43, 272, 160)
-    drawText(g, 'THE FIVE MOONS RALLY', W / 2, 54, { scale: 2, align: 'center', color: RAMPS.gold[4], outline: INK })
+    drawText(g, 'THE FIVE MOONS RALLY', W / 2, 54, {
+      scale: 2,
+      align: 'center',
+      color: RAMPS.gold[4],
+      outline: INK,
+    })
     for (let i = 0; i < 5; i++) {
       const x = 54 + i * 53
-      shadedOrb(g, x, 98, 15, [RAMPS.steel, RAMPS.sky, RAMPS.ember, RAMPS.purple, RAMPS.night][i]!)
-      drawText(g, '*', x, 96, { align: 'center', color: RAMPS.gold[4], outline: INK })
+      shadedOrb(
+        g,
+        x,
+        98,
+        15,
+        [RAMPS.steel, RAMPS.sky, RAMPS.ember, RAMPS.purple, RAMPS.night][i]!,
+      )
+      drawText(g, '*', x, 96, {
+        align: 'center',
+        color: RAMPS.gold[4],
+        outline: INK,
+      })
     }
-    drawText(g, 'THE SPRITES DELIVERED THE LAST CRATES', W / 2, 125, { align: 'center', color: RAMPS.cream[4], outline: INK })
-    drawText(g, `MOON GEMS ${this.gems.size}/25   SCORE ${this.score}`, W / 2, 142, { align: 'center', color: RAMPS.gold[4], outline: INK })
-    drawText(g, 'A KIND ROBOTS ARCADE GAME', W / 2, 166, { align: 'center', color: RAMPS.teal[4], outline: INK })
-    drawText(g, 'RALLY CLEARED - CHAMPIONSHIP UNLOCKED', W / 2, 184, { align: 'center', color: RAMPS.gold[4], outline: INK })
+    drawText(g, 'THE SPRITES DELIVERED THE LAST CRATES', W / 2, 125, {
+      align: 'center',
+      color: RAMPS.cream[4],
+      outline: INK,
+    })
+    drawText(
+      g,
+      `MOON GEMS ${this.gems.size}/25   SCORE ${this.score}`,
+      W / 2,
+      142,
+      { align: 'center', color: RAMPS.gold[4], outline: INK },
+    )
+    drawText(g, 'A KIND ROBOTS ARCADE GAME', W / 2, 166, {
+      align: 'center',
+      color: RAMPS.teal[4],
+      outline: INK,
+    })
+    drawText(g, 'RALLY CLEARED - CHAMPIONSHIP UNLOCKED', W / 2, 184, {
+      align: 'center',
+      color: RAMPS.gold[4],
+      outline: INK,
+    })
   }
 
   private renderGuardian(g: CanvasRenderingContext2D) {
     const b = this.guardian
     if (!b) return
-    const ramp = b.kind === 'grinder' ? RAMPS.sky : b.kind === 'geode' ? RAMPS.purple : b.kind === 'mischief' ? RAMPS.teal : RAMPS.ember
+    const ramp =
+      b.kind === 'grinder'
+        ? RAMPS.sky
+        : b.kind === 'geode'
+          ? RAMPS.purple
+          : b.kind === 'mischief'
+            ? RAMPS.teal
+            : RAMPS.ember
     if (b.kind === 'kiln' && b.phase < 3) {
       const segments = b.phase === 1 ? 5 : 3
       for (let i = segments; i > 0; i--)
@@ -2159,11 +2245,15 @@ class RoverRamble implements ArcadeGameInstance {
     g.fillRect(b.x - 8, b.y - 5, 5, 4)
     g.fillRect(b.x + 3, b.y - 5, 5, 4)
     if (b.kind === 'geode') {
-      for (const dx of [-20, 0, 20]) shadedOrb(g, b.x + dx, b.y - 12, 8, RAMPS.purple)
+      for (const dx of [-20, 0, 20])
+        shadedOrb(g, b.x + dx, b.y - 12, 8, RAMPS.purple)
     }
     if (b.kind === 'mischief' && b.phase === 2) {
       glow(g, this.roverX - 15, GROUND - 42, 38, RAMPS.teal[3], 0.5)
-      for (let i = 0; i < this.liftedPods.length; i++) bevel(g, this.roverX - 20 - i * 12, b.y + 28, 11, 8, RAMPS.gold, { depth: 1 })
+      for (let i = 0; i < this.liftedPods.length; i++)
+        bevel(g, this.roverX - 20 - i * 12, b.y + 28, 11, 8, RAMPS.gold, {
+          depth: 1,
+        })
     }
     if (b.kind === 'grinder' && b.phase === 3)
       bevel(g, b.x - 24, b.y + 4, 12, 8, RAMPS.steel, { depth: 1 })
@@ -2277,11 +2367,17 @@ class RoverRamble implements ArcadeGameInstance {
           outline: INK,
         })
     })
-    drawText(g, `A BUY   B DEPART   ${(this.route ?? 'STANDARD').toUpperCase()}`, W / 2, 199, {
-      align: 'center',
-      color: RAMPS.teal[4],
-      outline: INK,
-    })
+    drawText(
+      g,
+      `A BUY   B DEPART   ${(this.route ?? 'STANDARD').toUpperCase()}`,
+      W / 2,
+      199,
+      {
+        align: 'center',
+        color: RAMPS.teal[4],
+        outline: INK,
+      },
+    )
   }
 
   private renderSky(g: CanvasRenderingContext2D) {
@@ -2292,7 +2388,11 @@ class RoverRamble implements ArcadeGameInstance {
         ? ['#051928', '#14364a', '#2c617d', '#75b7ce', '#b2e4f2']
         : moon === 2
           ? ['#210c16', '#521726', '#8b2d2a', '#c55a38', '#f39b61']
-          : moon === 3 ? ['#160a35','#4c2475','#904ba0','#4da1aa','#b6e7dc'] : moon === 4 ? ['#030313','#080c22','#121a36','#1f2750'] : SKY_BANDS
+          : moon === 3
+            ? ['#160a35', '#4c2475', '#904ba0', '#4da1aa', '#b6e7dc']
+            : moon === 4
+              ? ['#030313', '#080c22', '#121a36', '#1f2750']
+              : SKY_BANDS
     cachedLayer(g, `rover-ramble-sky-${moon}`, W, H, (k) => {
       bandedGradient(k, 0, 0, W, GROUND, sky, 6)
       for (let i = 0; i < 9; i++) {
@@ -2440,7 +2540,8 @@ class RoverRamble implements ArcadeGameInstance {
         shadedOrb(g, sx, GROUND - 50, 8, RAMPS.purple)
         break
       case 'well':
-        for (let i = 1; i <= 3; i++) glow(g, sx, GROUND - i * 9, 9 + i * 5, RAMPS.teal[3], 0.35)
+        for (let i = 1; i <= 3; i++)
+          glow(g, sx, GROUND - i * 9, 9 + i * 5, RAMPS.teal[3], 0.35)
         break
       case 'crystal':
         for (const dx of [-12, 12]) {
@@ -2934,7 +3035,10 @@ class RoverRamble implements ArcadeGameInstance {
       outline: INK,
     })
     this.renderRearView(g)
-    drawText(g, `GEMS ${this.gems.size}/25`, 65, 30, { color: RAMPS.purple[4], outline: INK })
+    drawText(g, `GEMS ${this.gems.size}/25`, 65, 30, {
+      color: RAMPS.purple[4],
+      outline: INK,
+    })
     drawText(g, `GW ${this.goodwill}  POD ${this.pods.length}`, W - 6, 30, {
       align: 'right',
       color: RAMPS.gold[4],

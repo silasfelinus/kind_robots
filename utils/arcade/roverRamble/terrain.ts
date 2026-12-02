@@ -2,8 +2,17 @@ import type { MusicLoop } from '../sound'
 import type { PlaceKind, Placement } from './course'
 
 export type TerrainKind =
-  PlaceKind | 'bridge' | 'icicle' | 'vent' | 'geyser' | 'lava'
-  | 'crystal' | 'floating' | 'well' | 'flare' | 'mimic'
+  | PlaceKind
+  | 'bridge'
+  | 'icicle'
+  | 'vent'
+  | 'geyser'
+  | 'lava'
+  | 'crystal'
+  | 'floating'
+  | 'well'
+  | 'flare'
+  | 'mimic'
 export type TerrainPlace = Omit<Placement, 'kind'> & { kind: TerrainKind }
 
 export function terrainFor(
@@ -66,7 +75,15 @@ export const GUARDIAN_NAME = {
 } as const
 
 export function guardianForSection(section: number): GuardianKind | null {
-  return section === 10 ? 'grinder' : section === 15 ? 'kiln' : section === 20 ? 'geode' : section === 26 ? 'mischief' : null
+  return section === 10
+    ? 'grinder'
+    : section === 15
+      ? 'kiln'
+      : section === 20
+        ? 'geode'
+        : section === 26
+          ? 'mischief'
+          : null
 }
 
 export function newGuardian(kind: GuardianKind): Guardian {
@@ -85,8 +102,16 @@ export function hitGuardian(b: Guardian): boolean {
 
 export const GUARDIAN_HINTS = {
   grinder: ['ZAP THE HEADLAMPS', 'JUMP THE CREVASSES', 'ZAP THE PLOUGH BLADE'],
-  geode: ['JUMP AND ZAP THE FACETS', 'DODGE THE FLOATING SHARDS', 'RIDE THE GRAVITY AND ZAP'],
-  mischief: ['JUMP THE BOMB CRATERS', 'ZAP THE TRACTOR BEAM', 'FULL SPEED ONTO THE RAMP'],
+  geode: [
+    'JUMP AND ZAP THE FACETS',
+    'DODGE THE FLOATING SHARDS',
+    'RIDE THE GRAVITY AND ZAP',
+  ],
+  mischief: [
+    'JUMP THE BOMB CRATERS',
+    'ZAP THE TRACTOR BEAM',
+    'FULL SPEED ONTO THE RAMP',
+  ],
   kiln: [
     'ZAP THE GLOWING SEGMENTS',
     'SHORTER ARCS - ZAP UP',
@@ -118,8 +143,16 @@ const CINDER = music(
   'E4 G4 . E4 B4 . A4 G4 E4 . G4 B4 . A4 G4 .',
   'E3 . E3 . G2 . A2 . E3 . E3 . B2 . A2 .',
 )
-const PRISM = music(92, 'E5 . G5 . B5 . G5 . F#5 . A5 . E5 . D5 .', 'E3 - . . B2 - . . A2 - . . B2 - . .')
-const DARK = music(104, 'A3 . E4 . C4 . G4 . A4 . E4 . G4 . E4 .', 'A2 - . . E2 - . . F2 - . . E2 - . .')
+const PRISM = music(
+  92,
+  'E5 . G5 . B5 . G5 . F#5 . A5 . E5 . D5 .',
+  'E3 - . . B2 - . . A2 - . . B2 - . .',
+)
+const DARK = music(
+  104,
+  'A3 . E4 . C4 . G4 . A4 . E4 . G4 . E4 .',
+  'A2 - . . E2 - . . F2 - . . E2 - . .',
+)
 const GUARDIAN = music(
   148,
   'C4 . C4 D#4 . G4 F4 . C4 . D#4 G4 . F4 D#4 .',
@@ -127,5 +160,15 @@ const GUARDIAN = music(
 )
 
 export function rallyMusic(moon: number, guardian: boolean): MusicLoop {
-  return guardian ? GUARDIAN : moon === 1 ? RIME : moon === 2 ? CINDER : moon === 3 ? PRISM : moon === 4 ? DARK : PEBBLE
+  return guardian
+    ? GUARDIAN
+    : moon === 1
+      ? RIME
+      : moon === 2
+        ? CINDER
+        : moon === 3
+          ? PRISM
+          : moon === 4
+            ? DARK
+            : PEBBLE
 }

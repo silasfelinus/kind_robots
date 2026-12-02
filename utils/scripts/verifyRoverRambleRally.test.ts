@@ -234,7 +234,12 @@ for (let seed = 1; seed <= 24 && budget.left > 0; seed++) {
     (run.level === best.level && run.phases.length > best.phases.length)
   )
     best = run
-  if ((late ? run.over && readRallySave(run.save)?.rallyCleared : run.level === 16) && run.lives > 0) {
+  if (
+    (late
+      ? run.over && readRallySave(run.save)?.rallyCleared
+      : run.level === 16) &&
+    run.lives > 0
+  ) {
     best = run
     break
   }
@@ -257,30 +262,47 @@ if (process.env.ROVER_RALLY_REPLAY) {
 if (late) {
   assert.equal(best.level, 26)
   assert.equal(best.over, true)
-  assert.equal(readRallySave(best.save)?.rallyCleared, true, 'earned the Rally finish')
-  assert.deepEqual(best.visits, Array.from({ length: 11 }, (_, i) => 16 + i))
-  assert.deepEqual(best.phases, ['geode:1', 'geode:2', 'geode:3', 'mischief:1', 'mischief:2', 'mischief:3'])
+  assert.equal(
+    readRallySave(best.save)?.rallyCleared,
+    true,
+    'earned the Rally finish',
+  )
+  assert.deepEqual(
+    best.visits,
+    Array.from({ length: 11 }, (_, i) => 16 + i),
+  )
+  assert.deepEqual(best.phases, [
+    'geode:1',
+    'geode:2',
+    'geode:3',
+    'mischief:1',
+    'mischief:2',
+    'mischief:3',
+  ])
   assert.deepEqual(best.garages, [16, 21])
   assert.ok(best.lives > 0)
-  console.log('Rover Ramble Prism/Far Side replay: verified', best.seed, best.inputs.length)
+  console.log(
+    'Rover Ramble Prism/Far Side replay: verified',
+    best.seed,
+    best.inputs.length,
+  )
 } else {
-assert.equal(best.level, 16, 'Rime and Cinder cleared continuously')
-assert.deepEqual(best.visits, [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16])
-assert.deepEqual(best.phases, [
-  'grinder:1',
-  'grinder:2',
-  'grinder:3',
-  'kiln:1',
-  'kiln:2',
-  'kiln:3',
-])
-assert.deepEqual(best.garages, [6, 11, 16])
-assert.equal(readRallySave(best.save)?.section, 16)
-assert.ok(best.lives > 0)
-console.log(
-  'Rover Ramble Rime/Cinder replay: verified',
-  best.seed,
-  best.inputs.length,
-)
-
+  assert.equal(best.level, 16, 'Rime and Cinder cleared continuously')
+  assert.deepEqual(best.visits, [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16])
+  assert.deepEqual(best.phases, [
+    'grinder:1',
+    'grinder:2',
+    'grinder:3',
+    'kiln:1',
+    'kiln:2',
+    'kiln:3',
+  ])
+  assert.deepEqual(best.garages, [6, 11, 16])
+  assert.equal(readRallySave(best.save)?.section, 16)
+  assert.ok(best.lives > 0)
+  console.log(
+    'Rover Ramble Rime/Cinder replay: verified',
+    best.seed,
+    best.inputs.length,
+  )
 }

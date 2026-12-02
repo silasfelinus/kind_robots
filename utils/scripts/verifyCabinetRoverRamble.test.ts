@@ -824,7 +824,10 @@ for (const section of [10, 15]) {
 }
 {
   const p = COURSE.slice(15, 20).flatMap((section, i) =>
-    terrainFor(3, layoutSection(section, sectionStart(i + 15), mulberry32(3)).places),
+    terrainFor(
+      3,
+      layoutSection(section, sectionStart(i + 15), mulberry32(3)).places,
+    ),
   )
   for (const kind of ['crystal', 'floating', 'well'])
     assert.ok(p.some((o) => o.kind === kind))
@@ -841,4 +844,6 @@ for (const section of [10, 15]) {
   run(normal, 25)
   assert.ok(low.alt > normal.alt, 'Prism has lower gravity')
 }
-console.log('Rover Ramble course, Tow Train, Rime, Cinder, Prism and Far Side: ok')
+console.log(
+  'Rover Ramble course, Tow Train, Rime, Cinder, Prism and Far Side: ok',
+)

@@ -111,7 +111,9 @@ try {
       })
       await wait(60)
       if (shots)
-        await canvas.screenshot({ path: path.join(shots, `credits-${width}.png`) })
+        await canvas.screenshot({
+          path: path.join(shots, `credits-${width}.png`),
+        })
       assert.deepEqual(errors, [])
     } finally {
       await context.close()

@@ -83,6 +83,9 @@ type Enemy = {
   awake: number
   winterClock: number
   surfacing: Cell | null
+  segments: number
+  queen: boolean
+  chewTarget: Cell | null
 }
 type Slump = {
   cells: Cell[]
@@ -148,6 +151,8 @@ type Game = {
   loadGarden(plan: GardenPlan): void
   startLevel(level: number): void
   land(t: Turnip): void
+  puff(e: Enemy): void
+  updateEnemy(e: Enemy): void
   isDug(x: number, y: number): boolean
   linkKey(ax: number, ay: number, bx: number, by: number): number
 }
@@ -1108,6 +1113,48 @@ for (let level = 19; level <= 24; level++) {
   const game = play(3)
   game.startLevel(level)
   assert.ok(game.enemies.some((e) => e.kind === 'spider' || e.kind === 'vole'))
+  game.render(stub)
+}
+
+// Autumn enemies have independently testable tactics.
+{
+  const game = garden([SKY, BUDDY, '................', '..####w#........'])
+  const worm = game.enemies[0]!
+  assert.equal(worm.kind, 'rootworm')
+  assert.equal(worm.segments, 3)
+  for (let segment = 2; segment >= 0; segment--) {
+    for (let puff = 0; puff < 3; puff++) game.puff(worm)
+    assert.ok(game.enemies.includes(worm), 'each segment needs four puffs')
+    game.puff(worm)
+    if (segment) {
+      assert.equal(worm.segments, segment)
+      assert.ok(game.enemies.includes(worm))
+      game.render(stub)
+    } else assert.ok(!game.enemies.includes(worm))
+  }
+}
+{
+  const game = garden([SKY, BUDDY, '...11...........', '..#..#q#........'])
+  const queen = game.enemies.find((e) => e.queen)!
+  assert.equal(game.enemies.length, 3, 'one queen and two workers')
+  const worker = game.enemies.find((e) => !e.queen)!
+  worker.winterClock = 1
+  worker.m = { tx: 2, ty: 4, nx: 2, ny: 4, p: 0 }
+  game.updateEnemy(worker)
+  assert.deepEqual(worker.chewTarget, { x: 3, y: 4 })
+  assert.equal(game.isDug(3, 4), false, 'warning before chewing')
+  game.render(stub)
+  for (let i = 0; i < 45; i++) game.updateEnemy(worker)
+  assert.equal(game.isDug(3, 4), true, 'worker chews a real support cell')
+  game.puff(queen)
+  game.puff(queen)
+  game.puff(queen)
+  assert.equal(game.enemies.length, 0, 'puff the queen and the crew scatters')
+}
+for (let level = 13; level <= 18; level++) {
+  const game = play(3)
+  game.startLevel(level)
+  assert.ok(game.enemies.some((e) => e.kind === 'rootworm' || e.kind === 'termite'))
   game.render(stub)
 }
 

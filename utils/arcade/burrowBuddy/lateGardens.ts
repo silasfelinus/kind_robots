@@ -148,7 +148,7 @@ export const LATE_GARDENS: readonly GardenLayout[] = [
       [12, 6],
     ],
     turnips: [
-      [5, 2],
+      [6, 2],
       [10, 10],
     ],
     springs: [c(8, 2), c(14, 2)],
@@ -173,8 +173,8 @@ export const LATE_GARDENS: readonly GardenLayout[] = [
       [11, 6],
     ],
     turnips: [
-      [5, 2],
-      [13, 3],
+      [6, 2],
+      [14, 3],
       [8, 11],
     ],
     springs: [c(7, 2)],
@@ -242,7 +242,7 @@ export const LATE_GARDENS: readonly GardenLayout[] = [
     ],
     turnips: [
       [5, 2],
-      [13, 2],
+      [14, 2],
     ],
     frost: [p(0, 9, 6, 5), p(10, 9, 6, 5)],
     ice: [c(8, 7), c(8, 8), c(8, 9), c(8, 10)],
@@ -292,7 +292,7 @@ export const LATE_GARDENS: readonly GardenLayout[] = [
       [12, 7],
     ],
     turnips: [
-      [5, 2],
+      [6, 2],
       [10, 9],
     ],
     frost: [p(1, 8, 6, 6), p(11, 9, 5, 5)],

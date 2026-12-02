@@ -21,6 +21,83 @@ export const PLUMBER_ART = {
   anim: (key: string) => `${ROOT}/anim/${key}.webp`,
 }
 
+// Approved GEN2-ROUND-1 keepers. These destinations are the delivery
+// contract, not proof of media shipment. Each retains a loaded-image fallback.
+export const BLUEBELL_GEN2_ART = {
+  sky: { path: `${ROOT}/skies/world-1.webp`, job: 43389, image: 251324 },
+  vista: { path: `${ROOT}/vistas/world-1.webp`, job: 43391, image: 251325 },
+  fortress: {
+    path: `${ROOT}/level-types/fortress.webp`,
+    job: 43435,
+    image: 251347,
+  },
+  hush: {
+    path: `${ROOT}/level-types/hush-house.webp`,
+    job: 43438,
+    image: 251373,
+  },
+  chapel: {
+    path: `${ROOT}/level-types/valve-chapel.webp`,
+    job: 43440,
+    image: 251374,
+  },
+} as const
+
+export function bluebellInteriorArt(code: string): string | null {
+  if (code === '1-f' || code === '1-4') return BLUEBELL_GEN2_ART.fortress.path
+  if (code === '1-h') return BLUEBELL_GEN2_ART.hush.path
+  if (code === '1-c') return BLUEBELL_GEN2_ART.chapel.path
+  return null
+}
+
+export function bluebellSkyArt(code: string): string | null {
+  return ['1-1', '1-2', '1-3', '1-sluice'].includes(code)
+    ? BLUEBELL_GEN2_ART.sky.path
+    : null
+}
+
+/** Blend the distant cloud plate into the top of the opaque stage backdrop.
+ * The foreground remains untouched; the sky pans at one third of stage speed.
+ */
+export function drawBluebellFarSky(
+  g: CanvasRenderingContext2D,
+  sky: HTMLImageElement | null,
+  pan: number,
+  width: number,
+  height: number,
+) {
+  if (!sky || !sky.naturalWidth || !sky.naturalHeight) return
+  const scale =
+    Math.max(width / sky.naturalWidth, height / sky.naturalHeight) * 1.18
+  const imageWidth = sky.naturalWidth * scale
+  const sourceX = (Math.max(0, Math.min(1, pan)) * (imageWidth - width)) / 3
+  const opaque = Math.floor(height * 0.2)
+  const bottom = Math.floor(height * 0.48)
+  const strips = 12
+  g.save()
+  const alpha = g.globalAlpha
+  for (let i = 0; i <= strips; i++) {
+    const top =
+      i === 0 ? 0 : opaque + Math.floor(((bottom - opaque) * (i - 1)) / strips)
+    const end =
+      i === 0 ? opaque : opaque + Math.floor(((bottom - opaque) * i) / strips)
+    if (end <= top) continue
+    g.globalAlpha = alpha * (i === 0 ? 1 : 1 - (i - 0.5) / strips)
+    g.drawImage(
+      sky,
+      sourceX / scale,
+      top / scale,
+      width / scale,
+      (end - top) / scale,
+      0,
+      top,
+      width,
+      end - top,
+    )
+  }
+  g.restore()
+}
+
 export function plumberStageSlug(name: string): string {
   return name
     .toLowerCase()

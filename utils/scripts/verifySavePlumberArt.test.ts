@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict'
 import {
   PLUMBER_ART,
+  BLUEBELL_GEN2_ART,
+  bluebellInteriorArt,
+  bluebellSkyArt,
+  drawBluebellFarSky,
   keyOutBackground,
   keyedSprite,
   plumberHeroine,
@@ -59,6 +63,64 @@ assert.equal(
   PLUMBER_ART.tile(1),
   '/images/arcade/save-the-plumber/tiles/world-1-ground.webp',
 )
+
+// GEN2-ROUND-1 curated art must be selected without changing any other
+// world's existing stage plate or breaking headless fallback.
+assert.equal(bluebellSkyArt('1-1'), BLUEBELL_GEN2_ART.sky.path)
+assert.equal(bluebellSkyArt('1-sluice'), BLUEBELL_GEN2_ART.sky.path)
+assert.equal(bluebellSkyArt('1-h'), null)
+assert.equal(bluebellSkyArt('2-1'), null)
+assert.equal(bluebellInteriorArt('1-h'), BLUEBELL_GEN2_ART.hush.path)
+assert.equal(bluebellInteriorArt('1-c'), BLUEBELL_GEN2_ART.chapel.path)
+assert.equal(bluebellInteriorArt('1-f'), BLUEBELL_GEN2_ART.fortress.path)
+assert.equal(bluebellInteriorArt('1-4'), BLUEBELL_GEN2_ART.fortress.path)
+assert.equal(bluebellInteriorArt('1-1'), null)
+assert.equal(bluebellInteriorArt('2-h'), null)
+assert.equal(BLUEBELL_GEN2_ART.sky.image, 251324)
+assert.equal(BLUEBELL_GEN2_ART.hush.image, 251373)
+for (const art of Object.values(BLUEBELL_GEN2_ART)) {
+  assert.match(art.path, /^\/images\/arcade\/save-the-plumber\/.+\.webp$/)
+  assert.ok(art.job > 0 && art.image > 0)
+  assert.equal(stagePlate(art.path), null)
+}
+
+{
+  const slices: { x: number; y: number; height: number; alpha: number }[] = []
+  let prior = 1
+  const context = {
+    globalAlpha: 1,
+    save() {
+      prior = this.globalAlpha
+    },
+    restore() {
+      this.globalAlpha = prior
+    },
+    drawImage(
+      _image: HTMLImageElement,
+      x: number,
+      _sy: number,
+      _sw: number,
+      _sh: number,
+      _dx: number,
+      y: number,
+      _dw: number,
+      height: number,
+    ) {
+      slices.push({ x, y, height, alpha: this.globalAlpha })
+    },
+  }
+  const g = context as unknown as CanvasRenderingContext2D
+  drawBluebellFarSky(g, null, 1, 480, 270)
+  assert.equal(slices.length, 0, 'missing sky leaves the existing plate alone')
+  const sky = { naturalWidth: 1344, naturalHeight: 768 } as HTMLImageElement
+  drawBluebellFarSky(g, sky, 1, 480, 270)
+  assert.equal(slices.length, 13)
+  assert.ok(slices[0]!.x > 0, 'distant sky pans')
+  assert.equal(slices[0]!.alpha, 1)
+  assert.ok(slices[slices.length - 1]!.alpha < 0.1)
+  assert.ok(slices.every((slice) => slice.y + slice.height <= 130))
+  assert.equal(context.globalAlpha, 1, 'restores canvas state')
+}
 
 function sprite(width: number, height: number) {
   const data = new Uint8ClampedArray(width * height * 4).fill(255)

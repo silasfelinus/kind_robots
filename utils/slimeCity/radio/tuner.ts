@@ -75,3 +75,42 @@ export function parseRadioTuning(raw: unknown): string | null {
     ? station
     : null
 }
+
+export type RadioAnnouncement = {
+  /** Increments on every announcement so the same track can show again. */
+  seq: number
+  /** 'track' when a station or skip starts something, 'off' for the chiptunes. */
+  kind: 'track' | 'off'
+  station: string
+  channel: string
+  label: 'Song' | 'On air'
+  title: string
+  artist: string
+}
+
+/** What the now-playing card says for a station and the entry it just started. */
+export function radioAnnouncement(
+  seq: number,
+  station: TunerStation | null,
+  entry: TunerEntry | null,
+): RadioAnnouncement {
+  if (!station || !entry)
+    return {
+      seq,
+      kind: 'off',
+      station: 'Slime City Radio',
+      channel: 'Off',
+      label: 'On air',
+      title: 'Back to the chiptunes',
+      artist: '',
+    }
+  return {
+    seq,
+    kind: 'track',
+    station: 'Slime City Radio',
+    channel: `${station.name} · ${station.dial}`,
+    label: entry.kind === 'song' ? 'Song' : 'On air',
+    title: entry.title,
+    artist: entry.artist,
+  }
+}

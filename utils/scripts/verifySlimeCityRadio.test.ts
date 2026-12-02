@@ -26,6 +26,7 @@ import {
   nextRadioIndex,
   nextRadioStation,
   parseRadioTuning,
+  radioAnnouncement,
   radioRotation,
   radioVolume,
   type TunerEntry,
@@ -253,6 +254,33 @@ assert.ok(
   radioVolume('song') < radioVolume('segment'),
   'loud songs sit under scenes',
 )
+
+// Picking a channel shows: Now playing: Slime City Radio, Channel, Song.
+const kslm = dial.find((station) => station.id === 'kslm') ?? null
+const sung = radioAnnouncement(1, kslm, onAir[0] ?? null)
+assert.equal(sung.kind, 'track')
+assert.equal(sung.station, 'Slime City Radio')
+assert.equal(sung.channel, 'KSLM The Ooze · 66.6 FM')
+assert.equal(sung.label, 'Song')
+assert.equal(sung.title, 'B')
+assert.equal(
+  radioAnnouncement(2, kslm, onAir[1] ?? null).label,
+  'On air',
+  'scenes are not songs',
+)
+assert.equal(
+  radioAnnouncement(3, null, null).kind,
+  'off',
+  'turning it off says so',
+)
+const toggle = readFileSync('components/slime-city-radio-toggle.vue', 'utf8')
+assert.match(
+  toggle,
+  /data-testid="slime-radio-now-playing"/,
+  'the dial shows a now-playing card',
+)
+assert.match(toggle, /role="status"/, 'the card is announced to screen readers')
+assert.match(toggle, /setTimeout\(/, 'the card is temporary')
 
 const page = readFileSync('pages/admin/slime-city.vue', 'utf8')
 assert.match(

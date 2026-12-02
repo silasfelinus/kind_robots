@@ -23,8 +23,10 @@ import {
   nextRadioIndex,
   nextRadioStation,
   parseRadioTuning,
+  radioAnnouncement,
   radioRotation,
   radioVolume,
+  type RadioAnnouncement,
   type TunerEntry,
   type TunerStation,
 } from '~/utils/slimeCity/radio/tuner'
@@ -110,6 +112,8 @@ export const useSlimeCitySoundStore = defineStore('slimeCitySound', () => {
   const radioStatus = ref<
     'off' | 'loading' | 'playing' | 'paused' | 'unavailable'
   >('off')
+  /** The temporary now-playing card: set when a pick or skip starts a track. */
+  const announcement = ref<RadioAnnouncement | null>(null)
 
   let engine: ArcadeSound | null = null
   let playing: SlimeMusic | null = null
@@ -121,6 +125,15 @@ export const useSlimeCitySoundStore = defineStore('slimeCitySound', () => {
   let radioTurn = 0
   let radioFailures = 0
   let radioLoad: Promise<boolean> | null = null
+  let announceNext = false
+  let announceSeq = 0
+
+  function announce(entry: TunerEntry | null): void {
+    const station = entry
+      ? (radioStations.value.find((item) => item.id === entry.station) ?? null)
+      : null
+    announcement.value = radioAnnouncement(++announceSeq, station, entry)
+  }
 
   function load(): void {
     if (loaded.value) return
@@ -275,6 +288,10 @@ export const useSlimeCitySoundStore = defineStore('slimeCitySound', () => {
     if (!entry) return
     radioStatus.value = 'loading'
     nowPlaying.value = entry
+    if (announceNext) {
+      announceNext = false
+      announce(entry)
+    }
     try {
       const res = await fetch(`/api/slime-radio/${entry.id}/audio`, {
         headers: authHeaders(),
@@ -352,6 +369,8 @@ export const useSlimeCitySoundStore = defineStore('slimeCitySound', () => {
     releaseRadioUrl()
     radioAudio?.pause()
     radioStatus.value = station ? 'paused' : 'off'
+    announceNext = Boolean(station)
+    if (!station) announce(null)
     if (station) {
       primeRadio()
       if (!sound.value) setSound(true)
@@ -380,6 +399,7 @@ export const useSlimeCitySoundStore = defineStore('slimeCitySound', () => {
   function skipRadio(): void {
     if (!radioStation.value) return
     radioFailures = 0
+    announceNext = true
     void playNextOnRadio()
   }
 
@@ -404,7 +424,10 @@ export const useSlimeCitySoundStore = defineStore('slimeCitySound', () => {
     load()
     attached += 1
     if (typeof window === 'undefined') return
-    if (attached === 1 && radioStation.value) syncRadio()
+    if (attached === 1 && radioStation.value) {
+      announceNext = true
+      syncRadio()
+    }
     for (const name of UNLOCK_EVENTS)
       window.addEventListener(name, unlock, { capture: true, passive: true })
   }
@@ -480,6 +503,7 @@ export const useSlimeCitySoundStore = defineStore('slimeCitySound', () => {
     radioStations,
     radioEntries,
     nowPlaying,
+    announcement,
     radioStatus,
     tuneRadio,
     nextStation,

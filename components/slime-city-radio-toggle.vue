@@ -24,14 +24,64 @@
     >
       <Icon name="kind-icon:skip-next" class="sc-radio-icon" />
     </button>
+    <Teleport to="body">
+      <Transition name="sc-now">
+        <div
+          v-if="card"
+          :key="card.seq"
+          class="sc-now-playing"
+          role="status"
+          aria-live="polite"
+          data-testid="slime-radio-now-playing"
+        >
+          <Icon name="kind-icon:boombox" class="sc-now-icon" />
+          <div class="sc-now-text">
+            <p class="sc-now-heading">
+              {{ card.kind === 'off' ? 'Radio off' : 'Now playing' }}:
+              {{ card.station }}
+            </p>
+            <p class="sc-now-line">
+              <span class="sc-now-key">Channel:</span> {{ card.channel }}
+            </p>
+            <p class="sc-now-line">
+              <span class="sc-now-key">{{ card.label }}:</span>
+              <strong>{{ card.title }}</strong>
+              <span v-if="card.artist" class="sc-now-artist">
+                · {{ card.artist }}</span
+              >
+            </p>
+          </div>
+        </div>
+      </Transition>
+    </Teleport>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onUnmounted, ref, watch } from 'vue'
 import { useSlimeCitySoundStore } from '~/stores/slimeCitySound'
+import type { RadioAnnouncement } from '~/utils/slimeCity/radio/tuner'
 
 const sound = useSlimeCitySoundStore()
+
+/** Silas, 2026-12-01 PT: picking a channel shows a temporary now-playing card. */
+const NOW_PLAYING_MS = 5000
+const card = ref<RadioAnnouncement | null>(null)
+let cardTimer: ReturnType<typeof setTimeout> | null = null
+watch(
+  () => sound.announcement,
+  (next) => {
+    if (!next) return
+    card.value = next
+    if (cardTimer) clearTimeout(cardTimer)
+    cardTimer = setTimeout(() => {
+      card.value = null
+    }, NOW_PLAYING_MS)
+  },
+)
+onUnmounted(() => {
+  if (cardTimer) clearTimeout(cardTimer)
+})
 
 const station = computed(
   () =>
@@ -99,6 +149,82 @@ const dialTitle = computed(() => {
 .sc-radio-icon {
   width: 1rem;
   height: 1rem;
+}
+.sc-now-playing {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 4.25rem);
+  left: 50%;
+  z-index: 80;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  width: max-content;
+  max-width: min(32rem, calc(100vw - 2rem));
+  padding: 0.6rem 0.85rem;
+  border: 1px solid #ff7ad9aa;
+  border-radius: 0.5rem;
+  background: #1a0f1acc;
+  color: #ffe6f8;
+  box-shadow:
+    0 0 0 1px #00000088,
+    0 10px 30px #000000aa,
+    0 0 24px #ff7ad944;
+  backdrop-filter: blur(6px);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.sc-now-icon {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-top: 0.1rem;
+  color: #ff7ad9;
+}
+.sc-now-text {
+  min-width: 0;
+}
+.sc-now-text p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.sc-now-heading {
+  font-size: 0.62rem;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #c3ff55;
+}
+.sc-now-line {
+  font-size: 0.8rem;
+  line-height: 1.3;
+}
+.sc-now-key {
+  color: #ffb3ec;
+  font-weight: 700;
+}
+.sc-now-artist {
+  color: #d8c3d3;
+}
+.sc-now-enter-active,
+.sc-now-leave-active {
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s ease;
+}
+.sc-now-enter-from,
+.sc-now-leave-to {
+  opacity: 0;
+  transform: translate(-50%, -0.5rem);
+}
+@media (prefers-reduced-motion: reduce) {
+  .sc-now-enter-active,
+  .sc-now-leave-active {
+    transition: opacity 0.15s linear;
+  }
+  .sc-now-enter-from,
+  .sc-now-leave-to {
+    transform: translateX(-50%);
+  }
 }
 @container (max-width: 760px) {
   .sc-radio-word {

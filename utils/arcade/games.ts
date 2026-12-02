@@ -58,12 +58,12 @@ export const ARCADE_GAMES: ArcadeGameMeta[] = [
     blurb:
       'Superkate, the rainbow-haired stylist and color alchemist, saves Kind Robots City from a Prism Sorter that insists everyone should be the same shade. Aim and bank colorful orbs, match three to release them, and drop dangling clusters for spectacular chain bonuses. Travel through six neighborhoods and 30 stages, rescue the forgotten palettes, and prove every shade belongs.',
     howTo: [
-      'LEFT/RIGHT  AIM THE COLOR CANNON',
-      'A  SHOOT  B  SWAP NEXT COLOR',
-      'MATCH 3+ TO POP THE CLUSTER',
-      'DETACH GROUPS FOR CASCADE POINTS',
-      'BANK SHOTS OFF THE SIDE WALLS',
-      'THE CEILING ADVANCES AS YOU PLAY',
+      'LEFT/RIGHT  AIM',
+      'A FIRE  B SWAP COLOR',
+      'MATCH 3+ TO POP',
+      'DROP GROUPS TO CHAIN',
+      'BANK SHOTS OFF WALLS',
+      'THE CEILING DESCENDS',
       'SIX CHAPTERS  30 STAGES',
       'EVERY SHADE BELONGS',
     ],
@@ -331,7 +331,8 @@ export const ARCADE_GAMES: ArcadeGameMeta[] = [
       'DONT BUMP A RIBBON',
       'CLOSE A LOOP = WRAP',
       'RIDE CLOSE = CHAIN',
-      'MEDALS: WRAP, 10 WHISKERS, NO BRAKES',
+      'MEDALS: WRAP, BRAKELESS',
+      'MEDAL: 10 WHISKERS',
       'MARATHON = RANKED',
     ],
     width: 288,
@@ -515,7 +516,7 @@ export const ARCADE_GAMES: ArcadeGameMeta[] = [
     blurb:
       'Restore five branching glasshouses and the secret Moonflower Conservatory in the Glasshouse Grand Tour. Curl the pollen ball, plant the Bloom Bed, chain crates and defeat each house boss. Share a lane in two-player co-op, challenge a friend in Pollen Duel, tackle Endless Greenhouse and Daily Wall, or race a cleared house in Time Attack. Earn golden seeds and lifetime wall medals.',
     howTo: [
-      'LEFT/RIGHT OR DRAG  MOVE',
+      'ARROWS OR DRAG  MOVE',
       'A  LAUNCH THE BALL',
       'EDGES ANGLE IT',
       'SEEDS  W S M C +',
@@ -716,9 +717,9 @@ export const ARCADE_GAMES: ArcadeGameMeta[] = [
     howTo: [
       'LEFT/RIGHT  MOVE',
       'A  BEAM',
-      'B HOLD: WELCOME GLOW',
+      'HOLD B: GLOW',
       'B TAP: HOMECOMING',
-      'DUET: TOUCH TO LINK',
+      'DUET: TOUCH LINKS',
       'DODGE THE DUST',
       'SHUN THE GLOW',
       'SAVE A LANTERN',
@@ -740,8 +741,7 @@ export const ARCADE_GAMES: ArcadeGameMeta[] = [
     blurb:
       'Roll a six-wheeled rover across a bumpy moon. Jump the craters, zap the boulders ahead, and shoot up at the meteor sprites that swoop overhead dropping pebbles. Reach each lettered checkpoint under par for a bigger bonus; from section 4, boulders roll in to meet you.',
     howTo: [
-      'RIGHT  FASTER',
-      'LEFT  SLOWER',
+      'RIGHT FASTER  LEFT SLOWER',
       'UP JUMP  B TOOL (OR JUMP)',
       'A  ZAP AHEAD + UP',
       'JUMP THE CRATERS',

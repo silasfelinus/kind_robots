@@ -3,7 +3,7 @@
 import {
   ALLIANCE_DECK_SIZE,
   STARTER_MATCHUPS,
-  allianceStarter,
+  soloStarter,
   allianceProblems,
   validAllianceDeck,
   type AllianceDeck,
@@ -328,7 +328,7 @@ export function towerDeckWithLegacy(
 export function towerFactionStarter(team: TeamId): AllianceDeck {
   const pair = STARTER_MATCHUPS.find(([general]) => general === team)
   if (!pair) throw new Error('Unknown faction starter.')
-  return allianceStarter(pair[0], pair[1])
+  return { general: team, ally: pair[1], cards: soloStarter(team) }
 }
 
 export function towerStartingDeck(

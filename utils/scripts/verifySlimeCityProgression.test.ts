@@ -861,7 +861,7 @@ assert.deepEqual(
     const id = 'ever-tower-starter-' + team.id
     const run = startTower(starter, 42, save.meta, undefined, [], true, team.id)
     assert.equal(run.starterFaction, team.id)
-    assert.deepEqual(run.deck.cards, starter.cards)
+    assert.deepEqual(run.deck.cards, soloStarter(team.id))
     assert.equal(claimTowerStarterMission(save, id), save)
     const lost = awardTowerVictory({ ...save, run: { ...run, phase: 'failed' } })
     assert.equal(lost.meta.starterVictories?.includes(team.id) ?? false, false)

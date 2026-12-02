@@ -360,7 +360,7 @@ const WHO: Record<EvoScope, string> = {
   adjacentAllies: 'adjacent allies',
   allies: 'all allies',
   otherAllies: 'other allies',
-  kin: 'your other copies',
+  kin: 'other copies',
   adjacentFoes: 'adjacent foes',
   laneFoes: 'the foe across + sides',
   allFoes: 'all foes',
@@ -459,9 +459,9 @@ export function evoActionText(a: EvoAction, subject: 'it' | 'self'): string {
       )
     case 'duplicate':
       return (
-        'seed a copy one level up ' +
-        (a.bottom ? 'under your deck' : 'in your deck') +
-        ' (max ' +
+        'a copy a level up goes ' +
+        (a.bottom ? 'under' : 'into') +
+        ' your deck (max ' +
         a.max +
         ')'
       )

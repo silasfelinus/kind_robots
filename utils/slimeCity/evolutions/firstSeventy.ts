@@ -276,22 +276,18 @@ export const FIRST_SEVENTY_FIGHTER_EVOLUTIONS: Record<string, CardEvolution> = {
   // are they playing it?" A falling moth lays an egg: a copy goes under your
   // deck, and since each play raises the card's level, that copy hatches as
   // the next stage. Each moth that lands pumps every moth already out, and
-  // the third stage blooms over the whole rival line. (A copy on arrival, or
-  // shuffled in, pushed Bloodfairies from 53% to 62-80% in CPU sweeps.)
+  // the third stage hardens the whole swarm. (A copy on arrival, or shuffled
+  // in, pushed Bloodfairies from 53% to 62-80% in CPU sweeps; a level-one
+  // swarm buff and a level-three bloom still read 60% with mythics.)
   'merc-smog-moth': {
     levelOneText:
-      'A moth that pumps the swarm and lays a stronger moth when it falls.',
-    1: stage('Smog Moth', [
+      'A moth that lays a stronger moth when it falls, and grows the swarm.',
+    1: stage('Smog Moth', [on('death', duplicate(3, true))]),
+    2: stage('Courier Swarm', [
       on('enter', sharpen(1, 'kin')),
       on('death', duplicate(3, true)),
     ]),
-    2: stage('Courier Swarm', [
-      on('enter', sharpen(1, 'kin'), life(1, 'kin')),
-      on('death', duplicate(3, true)),
-    ]),
-    3: stage('Smog Bloom', [
-      on('enter', sharpen(1, 'kin'), damage(1, 'allFoes')),
-    ]),
+    3: stage('Smog Bloom', [on('enter', sharpen(1, 'kin'), life(1, 'kin'))]),
   },
   'merc-grease-oracle': {
     levelOneText: 'A grease oracle whose slick visions sharpen allies.',

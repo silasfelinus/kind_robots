@@ -206,9 +206,14 @@ function record(a: Deck, b: Deck, s: ClashState, mirror: boolean): void {
       if (level >= 2) reachedL2.set(id, (reachedL2.get(id) ?? 0) + 1)
       if (level >= 3) reachedL3.set(id, (reachedL3.get(id) ?? 0) + 1)
     }
-    // No card is duplicated across draw pile, hand and spent pile.
+    // No card is duplicated across draw pile, hand and spent pile, except a
+    // card that copies itself (Smog Moth's eggs, 2026-12-02 PT), capped by
+    // its own rule.
     const zones = [...s.decks[side], ...s.hands[side], ...s.discards[side]]
-    assert.equal(new Set(zones).size, zones.length, 'no duplicated card')
+    const copiers = zones.filter((id) => id === 'merc-smog-moth')
+    assert.ok(copiers.length <= 3, 'moth eggs stay within their cap')
+    const others = zones.filter((id) => id !== 'merc-smog-moth')
+    assert.equal(new Set(others).size, others.length, 'no duplicated card')
     assert.ok(
       zones.every((id) => deck.cards.includes(id)),
       'no foreign card',

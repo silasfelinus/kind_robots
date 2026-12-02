@@ -1,9 +1,6 @@
 // Slime City local progression and pack prototype contract.
 import { FUSION_WAVE_IDS } from '../slimeCity/fusionCards'
-import {
-  BASE_CARD_IDS,
-  COLLECTION_EDITION,
-} from '../slimeCity/baseCollection'
+import { BASE_CARD_IDS, COLLECTION_EDITION } from '../slimeCity/baseCollection'
 import { clashDeck, createClash, playClash } from '../slimeCity/clash'
 import {
   allianceStarterWithMix,

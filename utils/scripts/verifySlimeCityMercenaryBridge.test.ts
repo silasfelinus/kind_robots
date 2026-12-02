@@ -3,10 +3,7 @@ import { BASE_CARD_SET } from '../slimeCity/baseCollection'
 // role-specific candidate; symmetric mirrors check whether everyone has the
 // same neutral counterplay. CPU results are not human balance acceptance.
 import assert from 'node:assert/strict'
-import {
-  allianceProblems,
-  allianceStarterWithMix,
-} from '../slimeCity/alliance'
+import { allianceProblems, allianceStarterWithMix } from '../slimeCity/alliance'
 import {
   mercenaryBridgeDeck,
   mercenaryBridgePackage,

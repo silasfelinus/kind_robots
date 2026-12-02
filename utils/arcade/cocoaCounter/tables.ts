@@ -9,10 +9,19 @@
 /** How an order is poured: tap A, hold A, or hold A and press B. Each venue's menu names the drinks. */
 export type Topping = 'plain' | 'marshmallow' | 'swirl'
 
-export type DrinkId = 'cocoa' | 'marshmallow' | 'peppermint' | 'berry' | 'mango'
+export type DrinkId =
+  | 'cocoa'
+  | 'marshmallow'
+  | 'peppermint'
+  | 'berry'
+  | 'mango'
+  | 'milk'
+  | 'stardust'
+  | 'tea'
 
 /** A counter's surface: how a mug travels along it. */
-export type CounterFeatureId = 'polished' | 'boardwalk'
+export type CounterFeatureId =
+  'polished' | 'boardwalk' | 'gravity' | 'beltFast' | 'beltSlow' | 'turntable'
 
 export type PatronId =
   | 'thirsty'
@@ -23,12 +32,17 @@ export type PatronId =
   | 'vip'
   | 'golem'
   | 'crab'
+  | 'blob'
+  | 'teleporter'
+  | 'gear'
+  | 'cuckoo'
+  | 'critic'
+  | 'mothership'
+  | 'clock'
 
-export type VenueId = 'snowdrop' | 'seaside'
-
-export type BossId = 'golem' | 'crab'
-
-export type BonusId = 'mixup' | 'coconuts'
+export type VenueId = 'snowdrop' | 'seaside' | 'moonbase' | 'clocktower'
+export type BossId = 'golem' | 'crab' | 'mothership' | 'clock'
+export type BonusId = 'mixup' | 'coconuts' | 'stack' | 'leaves'
 
 export type UpgradeId = 'pour' | 'mop' | 'sticky' | 'cozy' | 'card'
 
@@ -96,6 +110,9 @@ export const DRINKS: Record<DrinkId, DrinkDef> = {
   peppermint: { id: 'peppermint', name: 'PEPPERMINT SWIRL', rim: '#2dd4bf' },
   berry: { id: 'berry', name: 'BERRY SMOOTHIE', rim: '#c026d3' },
   mango: { id: 'mango', name: 'MANGO SMOOTHIE', rim: '#f59e0b' },
+  milk: { id: 'milk', name: 'MOON MILK', rim: '#dbeafe' },
+  stardust: { id: 'stardust', name: 'STARDUST SHAKE', rim: '#c084fc' },
+  tea: { id: 'tea', name: 'TEA', rim: '#84cc16' },
 }
 
 export type CounterFeature = {
@@ -123,6 +140,34 @@ export const COUNTER_FEATURES: Record<CounterFeatureId, CounterFeature> = {
     mugSpeed: 1.05,
     emptySpeed: 1,
     friction: 1 / 380,
+  },
+  gravity: {
+    id: 'gravity',
+    name: 'LOW GRAVITY',
+    mugSpeed: 0.88,
+    emptySpeed: 0.85,
+    friction: 0,
+  },
+  beltFast: {
+    id: 'beltFast',
+    name: 'FAST BELT',
+    mugSpeed: 1.28,
+    emptySpeed: 1.2,
+    friction: 0,
+  },
+  beltSlow: {
+    id: 'beltSlow',
+    name: 'SLOW BELT',
+    mugSpeed: 0.76,
+    emptySpeed: 0.8,
+    friction: 0,
+  },
+  turntable: {
+    id: 'turntable',
+    name: 'TURNTABLE',
+    mugSpeed: 1,
+    emptySpeed: 1,
+    friction: 0,
   },
 }
 
@@ -282,6 +327,70 @@ export const PATRONS: Record<PatronId, PatronDef> = {
     tipChance: 0.01,
     boss: true,
   },
+  blob: {
+    ...PATRON_BASE,
+    id: 'blob',
+    name: 'BLOB ALIEN',
+    short: 'BLOB',
+    tell: 'JIGGLES BEFORE DIVIDING',
+    answer: 'SERVE BOTH SMALL BLOBS',
+    push: 0.35,
+    walk: 0.8,
+  },
+  teleporter: {
+    ...PATRON_BASE,
+    id: 'teleporter',
+    name: 'TELEPORTER-BOT',
+    short: 'BLINK',
+    tell: 'SPARKLES BEFORE BLINKING',
+    answer: 'SERVE BEFORE THE FLASH',
+    walk: 0.75,
+  },
+  gear: {
+    ...PATRON_BASE,
+    id: 'gear',
+    name: 'GRUMPY GEAR',
+    short: 'GEAR',
+    tell: 'ONLY ORDERS TEA IN THE TEA ROOM',
+    answer: 'READ THE GREEN BUBBLE',
+    walk: 0.85,
+  },
+  cuckoo: {
+    ...PATRON_BASE,
+    id: 'cuckoo',
+    name: 'CUCKOO-BOT',
+    short: 'CUCKOO',
+    tell: 'THE CLOCK CHIMES EVERY 15 SECONDS',
+    answer: 'CATCH THE EXTRA EMPTY',
+    walk: 0.65,
+  },
+  critic: {
+    ...PATRON_BASE,
+    id: 'critic',
+    name: 'CRITIC-BOT',
+    short: 'CRITIC',
+    tell: 'THE REVIEWER WATCHES EVERY POUR',
+    answer: 'WRONG DRINKS DRAIN COZY',
+    tipChance: 0.45,
+  },
+  mothership: {
+    ...PATRON_BASE,
+    id: 'mothership',
+    name: 'THE MOTHERSHIP PATRON',
+    short: 'SAUCER',
+    tell: 'A BEAM WARNS BEFORE PATRONS DROP',
+    answer: 'SERVE THE BEAMED GUESTS',
+    boss: true,
+  },
+  clock: {
+    ...PATRON_BASE,
+    id: 'clock',
+    name: 'GRANDFATHER CLOCK',
+    short: 'CLOCK',
+    tell: 'A PENDULUM SWINGS FAST AND SLOW',
+    answer: 'SERVE ON THE SLOW SWING',
+    boss: true,
+  },
 }
 
 export type ShiftDef = {
@@ -322,6 +431,22 @@ export const BOSSES: Record<BossId, BossDef> = {
     crowd: 5,
     intro: '3 BERRY SMOOTHIES ON ONE ROW, 3 TIMES!',
   },
+  mothership: {
+    id: 'mothership',
+    name: 'THE MOTHERSHIP PATRON',
+    hp: [3, 4, 4],
+    bonus: 10000,
+    crowd: 4,
+    intro: 'WATCH THE BEAM; KEEP THE URNS GROUNDED!',
+  },
+  clock: {
+    id: 'clock',
+    name: 'GRANDFATHER CLOCK',
+    hp: [3, 3, 4],
+    bonus: 12000,
+    crowd: 4,
+    intro: 'POUR ON THE SLOW SWING!',
+  },
 }
 
 export type BonusDef = {
@@ -345,6 +470,19 @@ export const BONUSES: Record<BonusId, BonusDef> = {
     lines: [
       'CATCH FALLING COCONUTS IN THE MUG.',
       'GOLDEN ONES PAY INTO THE CAFE FUND.',
+    ],
+  },
+  stack: {
+    id: 'stack',
+    name: 'STACK THE MUGS',
+    lines: ['A DROPS THE MOVING MUG.', 'ALIGN EACH MUG WITH THE TOWER!'],
+  },
+  leaves: {
+    id: 'leaves',
+    name: 'TEA LEAF READING',
+    lines: [
+      'WATCH THE FOUR LEAF SYMBOLS.',
+      'REPEAT THE SEQUENCE WITH DIRECTIONS.',
     ],
   },
 }
@@ -440,6 +578,104 @@ export const VENUES: readonly VenueDef[] = [
     bonus: 'coconuts',
     golden: 'THE SEASHELL MUG',
   },
+  {
+    id: 'moonbase',
+    name: 'MOONBASE MILK BAR',
+    tagline: 'MILK SHAKES IN LOW GRAVITY',
+    counters: [
+      { feature: 'gravity' },
+      { feature: 'gravity' },
+      { feature: 'gravity' },
+      { feature: 'gravity' },
+    ],
+    menu: { plain: 'milk', marshmallow: 'stardust' },
+    patrons: ['blob', 'teleporter', 'critic'],
+    shifts: [
+      {
+        patrons: ['thirsty', 'blob'],
+        orders: ['plain', 'marshmallow'],
+        news: 'BLOB ALIENS SPLIT INTO TWO!',
+      },
+      {
+        patrons: ['thirsty', 'blob', 'teleporter'],
+        orders: ['plain', 'marshmallow'],
+        news: 'SPARKLES WARN OF A TELEPORT',
+      },
+      {
+        patrons: [
+          'thirsty',
+          'toddler',
+          'trio',
+          'surfer',
+          'seagull',
+          'vip',
+          'blob',
+          'teleporter',
+          'critic',
+        ],
+        orders: ['plain', 'marshmallow'],
+        news: 'CRITICS DRAIN COZY ON WRONG ORDERS',
+      },
+      {
+        patrons: ['thirsty', 'blob', 'teleporter', 'critic', 'vip'],
+        orders: ['plain', 'marshmallow'],
+        news: 'THE MOTHERSHIP IS COMING',
+      },
+    ],
+    boss: 'mothership',
+    bonus: 'stack',
+    golden: 'THE STARLIGHT MUG',
+  },
+  {
+    id: 'clocktower',
+    name: 'CLOCKTOWER TEA ROOM',
+    tagline: 'TEA BEFORE THE NEXT CHIME',
+    counters: [
+      { feature: 'beltFast' },
+      { feature: 'turntable' },
+      { feature: 'beltSlow' },
+      { feature: 'turntable' },
+    ],
+    menu: { plain: 'tea', marshmallow: 'cocoa' },
+    patrons: ['gear', 'cuckoo'],
+    shifts: [
+      {
+        patrons: ['thirsty', 'gear'],
+        orders: ['plain', 'marshmallow'],
+        news: 'GEARS ONLY WANT TEA; WATCH THE BELTS',
+      },
+      {
+        patrons: ['thirsty', 'gear', 'cuckoo'],
+        orders: ['plain', 'marshmallow'],
+        news: 'CUCKOOS SEND AN EXTRA EMPTY ON THE CHIME',
+      },
+      {
+        patrons: [
+          'thirsty',
+          'toddler',
+          'trio',
+          'surfer',
+          'seagull',
+          'vip',
+          'blob',
+          'teleporter',
+          'critic',
+          'gear',
+          'cuckoo',
+        ],
+        orders: ['plain', 'marshmallow'],
+        news: 'TURNTABLES SEND EMPTIES TO THE NEXT ROW',
+      },
+      {
+        patrons: ['gear', 'cuckoo', 'critic', 'teleporter', 'vip'],
+        orders: ['plain', 'marshmallow'],
+        news: 'GRANDFATHER CLOCK IS ALMOST HERE',
+      },
+    ],
+    boss: 'clock',
+    bonus: 'leaves',
+    golden: 'THE PENDULUM MUG',
+  },
 ]
 
 export type UpgradeDef = {
@@ -509,6 +745,11 @@ export const ENDLESS_LADDER: readonly Unlock[] = [
   { kind: 'patron', patron: 'surfer', banner: 'NEW: SURFER-BOTS' },
   { kind: 'patron', patron: 'seagull', banner: 'NEW: SEAGULL-BOTS' },
   { kind: 'patron', patron: 'vip', banner: 'NEW: VIPS' },
+  { kind: 'patron', patron: 'blob', banner: 'NEW: BLOB ALIEN' },
+  { kind: 'patron', patron: 'teleporter', banner: 'NEW: TELEPORTER-BOT' },
+  { kind: 'patron', patron: 'gear', banner: 'NEW: GRUMPY GEAR' },
+  { kind: 'patron', patron: 'cuckoo', banner: 'NEW: CUCKOO-BOT' },
+  { kind: 'patron', patron: 'critic', banner: 'NEW: CRITIC-BOT' },
 ]
 
 /** The round the old curves stopped climbing at. */

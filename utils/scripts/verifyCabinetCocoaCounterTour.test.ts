@@ -17,11 +17,14 @@ import {
   CatchTheCoconuts,
   MIXUP,
   MarshmallowMixup,
+  StackTheMugs,
+  TeaLeafReading,
 } from '../arcade/cocoaCounter/bonus'
 import {
   RUSH_HOUR,
   followCup,
   mugPace,
+  mugLift,
   readCocoaSave,
   shiftRules,
   shuffleSwaps,
@@ -117,7 +120,12 @@ type Game = {
   roundClear(): void
   spawn(): void
   makeRobot(row: number, x: number, patron: PatronId, color: string): Robot
-  spawnBoss(kind: 'golem' | 'crab'): void
+  spawnBoss(kind: 'golem' | 'crab' | 'mothership' | 'clock'): void
+  updateRobots(): void
+  updateMugs(): void
+  serve(robot: Robot, mug: Mug): void
+  handBack(robot: Robot, mug: Mug): void
+  bossCatch(robot: Robot, mug: Mug): void
 }
 
 const TAP_X = 284
@@ -196,7 +204,7 @@ function pour(game: Game, topping: Topping, row = game.row) {
 {
   assert.deepEqual(
     VENUES.map((v) => v.id),
-    ['snowdrop', 'seaside'],
+    ['snowdrop', 'seaside', 'moonbase', 'clocktower'],
   )
   for (const v of VENUES) {
     assert.equal(v.shifts.length, 4, `${v.id}: four shifts`)
@@ -651,7 +659,8 @@ function pour(game: Game, topping: Topping, row = game.row) {
     'tour:shop:0',
     'tour:title:1',
     'tour:bonus:1',
-    'tour:tourEnd:1',
+    'tour:shop:1',
+    'tour:title:2',
   ])
     assert.ok(one.stages.has(s), `the pilot reaches ${s}`)
   console.log(
@@ -664,3 +673,66 @@ function pour(game: Game, topping: Topping, row = game.row) {
 }
 
 console.log('verifyCabinetCocoaCounterTour: ok')
+
+{
+  assert.equal(mugLift(0), 0)
+  assert.ok(mugLift(56) > mugLift(140))
+  assert.ok(mugLift(140) > 0)
+  assert.equal(mugLift(180), 0)
+  const moon = shiftAt(2, 1)
+  const blob = moon.makeRobot(0, 140, 'blob', '#38bdf8')
+  moon.robots.push(blob)
+  const mug = {
+    row: 0,
+    x: 140,
+    full: true,
+    topping: blob.order,
+    back: false,
+    from: TAP_X,
+  }
+  moon.serve(blob, mug)
+  assert.equal(moon.robots.length, 2)
+  moon.serve(moon.robots[1]!, { ...mug, x: 120 })
+  assert.equal(moon.robots.length, 2, 'blobs divide just once')
+  const clock = shiftAt(3, 1)
+  const gear = clock.makeRobot(0, 100, 'gear', '#38bdf8')
+  assert.equal(gear.order, 'plain')
+  clock.mugs.push({
+    row: 1,
+    x: TAP_X - 26,
+    full: false,
+    topping: 'plain',
+    back: false,
+    from: 100,
+  })
+  clock.updateMugs()
+  assert.equal(clock.mugs[0]?.row, 2)
+  for (const [index, kind] of [
+    [2, 'mothership'],
+    [3, 'clock'],
+  ] as const) {
+    const game = shiftAt(index, RUSH_HOUR)
+    game.spawnBoss(kind)
+    const boss = game.robots[0]!
+    game.tick = 220
+    for (let i = 0; i < 20 && boss.state !== 'leave'; i++)
+      game.bossCatch(boss, {
+        row: boss.row,
+        x: boss.x,
+        full: true,
+        topping: boss.order,
+        back: false,
+        from: TAP_X,
+      })
+    assert.equal(boss.state, 'leave', kind + ' has a reachable finale')
+    game.render(fakeCtx())
+  }
+  for (const bonus of [
+    new StackTheMugs(mulberry32(7)),
+    new TeaLeafReading(mulberry32(7)),
+  ]) {
+    for (let i = 0; i < 1500 && !bonus.done; i++) bonus.update(bonus.pilot())
+    assert.ok(bonus.done && bonus.result!.points > 0)
+    bonus.render(fakeCtx(), 0)
+  }
+}

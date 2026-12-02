@@ -1022,12 +1022,12 @@ const PROPER_OPENERS = new Set([
  * and proper names keep their capitals ("the 1964 Beach Hex sleeve").
  */
 export function inlineName(label: string): string {
-  const own = /^The (.+)$/.exec(label)
-  if (own) return 'the ' + own[1]!
+  const own = /^The (.+)$/.exec(label)?.[1]
+  if (own) return 'the ' + own
   if (/^an? /i.test(label)) return label[0]!.toLowerCase() + label.slice(1)
-  const named = /^([A-Z“][^,]*), /.exec(label)
-  if (named && named[1]!.split(' ').every((word) => /^[A-Z“"0-9]/.test(word)))
-    return named[1]!
+  const named = /^([A-Z“][^,]*), /.exec(label)?.[1]
+  if (named && named.split(' ').every((word) => /^[A-Z“"0-9]/.test(word)))
+    return named
   if (/^(?:[A-Z][\w.]*\s)*[A-Z][\w.]*’s\s/.test(label)) return label
   const first = label.split(' ')[0]!
   if (PROPER_OPENERS.has(first) || /^[A-Z0-9]{2,}\b/.test(first))

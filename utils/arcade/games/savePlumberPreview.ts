@@ -10,10 +10,10 @@ import {
   drawSprite,
   plumberHeroine,
   plumberStageArt,
-  BLUEBELL_GEN2_ART,
   bluebellInteriorArt,
   bluebellSkyArt,
   drawBluebellFarSky,
+  gen2VistaArt,
   loopingVideo,
   stagePlate,
   tilePattern,
@@ -8082,13 +8082,12 @@ export class PlumberRun implements ArcadeGameInstance {
   }
 
   private renderIntro(g: CanvasRenderingContext2D) {
-    if (
-      this.stage.code === '1-1' &&
-      !this.customLevel &&
-      !this.endless &&
-      !this.highContrast
-    ) {
-      const vista = stagePlate(BLUEBELL_GEN2_ART.vista.path)
+    const vistaPath =
+      !this.customLevel && !this.endless && !this.highContrast
+        ? gen2VistaArt(this.stage.code)
+        : null
+    if (vistaPath) {
+      const vista = stagePlate(vistaPath)
       if (vista) {
         const scale = Math.max(W / vista.naturalWidth, H / vista.naturalHeight)
         const width = vista.naturalWidth * scale

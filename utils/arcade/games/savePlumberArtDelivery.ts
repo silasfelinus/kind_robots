@@ -34,6 +34,20 @@ export const BLUEBELL_GEN2_ART = {
     job: 43440,
     image: 251374,
   },
+  // Later worlds' curated Krea 2 keepers. Skies 2 and 4 are still in the
+  // GEN2-ROUND-1-FIXES review, so those worlds keep their painted plates only.
+  sky3: { path: `${ROOT}/skies/world-3.webp`, job: 43401, image: 251330 },
+  sky5: { path: `${ROOT}/skies/world-5.webp`, job: 43413, image: 251336 },
+  sky6: { path: `${ROOT}/skies/world-6.webp`, job: 43419, image: 251339 },
+  sky7: { path: `${ROOT}/skies/world-7.webp`, job: 43425, image: 251342 },
+  sky8: { path: `${ROOT}/skies/world-8.webp`, job: 43431, image: 251345 },
+  vista2: { path: `${ROOT}/vistas/world-2.webp`, job: 43397, image: 251328 },
+  vista3: { path: `${ROOT}/vistas/world-3.webp`, job: 43403, image: 251331 },
+  vista4: { path: `${ROOT}/vistas/world-4.webp`, job: 43409, image: 251334 },
+  vista5: { path: `${ROOT}/vistas/world-5.webp`, job: 43415, image: 251337 },
+  vista6: { path: `${ROOT}/vistas/world-6.webp`, job: 43421, image: 251340 },
+  vista7: { path: `${ROOT}/vistas/world-7.webp`, job: 43427, image: 251343 },
+  vista8: { path: `${ROOT}/vistas/world-8.webp`, job: 43433, image: 251346 },
 } as const satisfies Record<string, PlumberKeeper>
 
 export type BluebellKeeperKey = keyof typeof BLUEBELL_GEN2_ART

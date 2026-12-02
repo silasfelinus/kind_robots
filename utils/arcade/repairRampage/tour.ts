@@ -17,6 +17,25 @@ export const TOWN_HALL = [
   },
 ] as const
 export type Upgrade = (typeof TOWN_HALL)[number]['id']
+export const TOWN_MEDALS = [
+  { bit: 1, label: 'ALL STANDING' },
+  { bit: 2, label: 'LONG CHAIN' },
+  { bit: 4, label: 'UNDER PAR' },
+] as const
+const ALL_MEDALS = TOWN_MEDALS.reduce((mask, medal) => mask | medal.bit, 0)
+
+export function townMedals(
+  allStanding: boolean,
+  chain: number,
+  underPar: boolean,
+) {
+  return (
+    (allStanding ? TOWN_MEDALS[0].bit : 0) |
+    (chain >= 5 ? TOWN_MEDALS[1].bit : 0) |
+    (underPar ? TOWN_MEDALS[2].bit : 0)
+  )
+}
+
 export type RepairSave = {
   v: 1
   city: number
@@ -26,6 +45,7 @@ export type RepairSave = {
   letters: number
   upgrades: Upgrade[]
   postcards: Record<string, 1 | 2>
+  medals?: Record<string, number>
   wanda: boolean
   tourCleared?: boolean
   trueEnding?: boolean
@@ -51,9 +71,12 @@ export function readRepairSave(raw: unknown): RepairSave | null {
     ? TOWN_HALL.filter((u) => s.upgrades!.includes(u.id)).map((u) => u.id)
     : []
   const postcards: RepairSave['postcards'] = {}
+  const medals: NonNullable<RepairSave['medals']> = {}
   for (const t of REPAIR_TOWNS) {
     const n = s.postcards?.[t.id]
     if (n === 1 || n === 2) postcards[t.id] = n
+    const mask = s.medals?.[t.id]
+    if (int(mask, 1, ALL_MEDALS)) medals[t.id] = mask
   }
   return {
     v: 1,
@@ -64,6 +87,7 @@ export function readRepairSave(raw: unknown): RepairSave | null {
     letters: s.letters,
     upgrades,
     postcards,
+    ...(Object.keys(medals).length ? { medals } : {}),
     wanda: s.wanda === true && s.city >= 6,
     ...(s.tourCleared === true ? { tourCleared: true } : {}),
     ...(s.tourCleared === true &&

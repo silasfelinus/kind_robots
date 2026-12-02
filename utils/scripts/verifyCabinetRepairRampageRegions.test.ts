@@ -10,12 +10,14 @@ import {
 } from '../arcade/repairRampage/regions'
 import {
   readRepairSave,
+  townMedals,
   newStormBoss,
   nextBossPhase,
   type BossName,
   type BossState,
   type Upgrade,
 } from '../arcade/repairRampage/tour'
+import { repairTownForCity } from '../arcade/repairRampage/towns'
 import { repairHazardForCity } from '../arcade/repairRampage/hazards'
 assert.equal(FIRST_TOWNS.length, 10)
 assert.equal(TOUR_SCENES.length, 25)
@@ -82,6 +84,8 @@ type Probe = {
   tryTransport(dir: 1 | -1): boolean
   updateTransport(): void
   checkClear(): void
+  repairWindow(row: number, col: number): void
+  townTick: number
 }
 const game = create({
   rng: mulberry32(3),
@@ -218,3 +222,49 @@ for (const [city, kind] of [
 console.log(
   'Repair Rampage first two regions: variable towers, transport, scripted harbour clear, two three-phase bosses, upgrades and checkpoints',
 )
+
+// Medals accumulate independently, persist before the next checkpoint, and
+// survive loading an existing Tour without awarding any medals retroactively.
+const medalOptions = {
+  rng: mulberry32(3),
+  sound: { play: () => {} },
+  demo: false,
+  hiScore: 0,
+}
+const medalRun = create(medalOptions) as unknown as Probe
+const firstTown = repairTownForCity(1).id
+const secondTown = repairTownForCity(2).id
+assert.equal(readRepairSave(medalRun.save)?.medals, undefined)
+const finishRepairs = () => {
+  for (const tower of medalRun.towers) tower.windows.fill(true)
+  medalRun.checkClear()
+}
+medalRun.townTick = sceneFor(1)!.par
+finishRepairs()
+assert.deepEqual(readRepairSave(medalRun.save)?.medals, { [firstTown]: 1 })
+medalRun.startCity(1)
+medalRun.tower = medalRun.towers.findIndex((tower) => tower.windows.length >= 5)
+const chainTower = medalRun.towers[medalRun.tower]!
+chainTower.windows.fill(false)
+for (let index = 0; index < 5; index++) {
+  medalRun.repairWindow(
+    Math.floor(index / chainTower.cols),
+    index % chainTower.cols,
+  )
+}
+finishRepairs()
+assert.equal(readRepairSave(medalRun.save)?.medals?.[firstTown], 7)
+medalRun.startCity(2)
+finishRepairs()
+const earned = { [firstTown]: 7, [secondTown]: 5 }
+assert.deepEqual(readRepairSave(medalRun.save)?.medals, earned)
+const restoredMedals = create({
+  ...medalOptions,
+  resume: {
+    ...readRepairSave(medalRun.save)!,
+    medals: { ...earned, invalid: 8 },
+  },
+})
+assert.ok('save' in restoredMedals)
+assert.deepEqual(readRepairSave(restoredMedals.save)?.medals, earned)
+assert.equal(townMedals(false, 4, false), 0)

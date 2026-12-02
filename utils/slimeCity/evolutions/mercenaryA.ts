@@ -144,12 +144,13 @@ export const MERCENARY_A_EVOLUTIONS: Record<string, CardEvolution> = {
   // Trajectory: ROLE SHIFT (anchor, then support, then architect).
   // Counterplay: the wings never strike (0 power), so ignore them; fill the
   // alleys beside it first and there is nowhere to build.
+  // Silas, 2026-12-02 PT: "There should also be a good card that never
+  // upgrades." Scaffolding that is never finished: it never levels, but it
+  // lands with level-2 numbers and its load-bearing beam from the start.
   'merc-living-scaffold': {
-    levelOneText: 'A five-drop building that soaks a whole round of hits.',
-    2: stage('Load-Bearing', [on('enter', life(2, 'adjacentAllies'))]),
-    3: stage('New Wings', [
-      on('enter', summon('neighbors', 0, 4), armor(1, 'adjacentAllies')),
-    ]),
+    levelOneText:
+      'Never upgrades. Lands at full strength and props up the fighters beside it.',
+    1: stage('Permanent Scaffolding', [on('enter', life(2, 'adjacentAllies'))]),
   },
   // Arc: a mime who is silent, obvious and somehow behind you -> walks
   // against the wind alone and hits harder for it -> traps the biggest foe

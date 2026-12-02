@@ -645,8 +645,11 @@ export function clashBalance(
   // A special's numbers still scale with its printed cost: every special
   // costs one play, but a cost-4+ special keeps its bigger curve.
   const heavy = plays === 2 || (card.kind !== 'creature' && card.cost >= 4)
-  const lv = clamp(Math.round(level), 1, CLASH_MAX_LEVEL)
-  const tier = (lv - 1) as 0 | 1 | 2
+  const lv = CLASH_NEVER_UPGRADES.has(card.id)
+    ? 1
+    : clamp(Math.round(level), 1, CLASH_MAX_LEVEL)
+  // A never-upgrading card spends the level-2 budget at level 1.
+  const tier = (CLASH_NEVER_UPGRADES.has(card.id) ? 1 : lv - 1) as 0 | 1 | 2
   const ramp = POWER_RAMP[tier]
   const tempo = version === 2
   const bonus =
@@ -790,7 +793,17 @@ export function clashSplashHitsAllies(
   if (card.splash !== 'all' || id === 'confetti') return false
   return !(level <= 1 && CLASH_L1_CLEAN_SPLASH.has(id))
 }
+/**
+ * Silas, 2026-12-02 PT: "There should also be a good card that never
+ * upgrades." These cards stay level 1 for the whole match (plays, promotes,
+ * level-ups and Tower upgrades all pass them by) but carry the level-2 stat
+ * budget from the first brick.
+ */
+export const CLASH_NEVER_UPGRADES: ReadonlySet<string> = new Set([
+  'merc-living-scaffold',
+])
 export function clashLevel(s: ClashState, side: Side, id: string): number {
+  if (CLASH_NEVER_UPGRADES.has(id)) return 1
   return s.levels?.[side]?.[id] ?? 1
 }
 /** Armor an armor card adds at a level. Rubber Drysuit (slime-city/t-041,
@@ -2243,6 +2256,7 @@ function cpuFusionBonus(
 /** Raise a fighter one level now: the inverse of devolveUnit. */
 function levelUpUnit(s: ClashState, u: ClashUnit): void {
   if (u.level >= CLASH_MAX_LEVEL || u.hp <= 0 || u.token) return
+  if (CLASH_NEVER_UPGRADES.has(u.cardId)) return
   if (u.fusion !== undefined) return
   const card = cardById(u.cardId)
   const before = clashBalance(card, u.level, s.balanceVersion ?? 1)
@@ -2309,7 +2323,9 @@ function evoAct(s: ClashState, ctx: EvoContext, a: EvoAction): void {
       const target = [...cards]
         .filter(
           (id) =>
-            id !== ctx.cardId && clashLevel(s, ctx.side, id) < CLASH_MAX_LEVEL,
+            id !== ctx.cardId &&
+            !CLASH_NEVER_UPGRADES.has(id) &&
+            clashLevel(s, ctx.side, id) < CLASH_MAX_LEVEL,
         )
         .sort(
           (left, right) =>
@@ -3938,7 +3954,7 @@ export function playClash(
     // A rig is on the board (or already fell into the discard pile).
     if (!rigBody) s.discards[side].push(id)
   }
-  if (level < CLASH_MAX_LEVEL) {
+  if (level < CLASH_MAX_LEVEL && !CLASH_NEVER_UPGRADES.has(id)) {
     s.levels[side][id] = level + 1
     note(s, card.name + ' levels up to ' + (level + 1) + '!', 'play', lane)
   }

@@ -1620,7 +1620,11 @@ watch(
   ([id, next], [previousId, prev]) => {
     if (!next || !prev || !pvp.duel || id !== previousId) return
     sound.cue(
-      clashSoundCues(pvpSoundView(prev), pvpSoundView(next), pvp.duel.seat),
+      clashSoundCues(
+        pvpSoundView(prev, pvp.duel.seat),
+        pvpSoundView(next, pvp.duel.seat),
+        pvp.duel.seat,
+      ),
     )
   },
 )

@@ -5,9 +5,9 @@
 // wheel shuts them all. Played with real inputs from the main-route blocks.
 import assert from 'node:assert/strict'
 import { CAMPAIGN, SOLID_WATER, TILE } from '../arcade/games/savePlumberLevels'
+import type { PlumberRun } from '../arcade/games/savePlumberPreview'
 import {
   HERO_TALL,
-  PlumberRun,
   createSavePlumberPreview,
 } from '../arcade/games/savePlumberPreview'
 import { readPlumberSave } from '../arcade/games/savePlumberSave'

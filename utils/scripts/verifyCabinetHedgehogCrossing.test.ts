@@ -14,6 +14,7 @@ import {
   DASH_COOLDOWN,
   DASH_TICKS,
   MAX_PARADE,
+  MEDIAN_ROW,
   OLD_PLATEAU,
   SNAKE_FLICK,
   TILE,
@@ -61,6 +62,8 @@ type Game = {
   foxTimer: number
   ladybug: unknown
   ladybugTimer: number
+  pigeons: { perch: number; ticks: number; direction: -1 | 1 } | null
+  startLevel(level: number): void
   update(input: InputFrame): void
   demoInput(): InputFrame
   joinParade(x: number, row: number, home: number): void
@@ -120,6 +123,43 @@ function idle(game: Game, ticks: number) {
 function hopOnce(game: Game, dir: 'up' | 'left' | 'right' | 'down') {
   game.update(frame({ [dir]: true }, { [dir]: true }))
   idle(game, 14)
+}
+
+// Market Day's flock warns first and the landing that startled it stays safe.
+{
+  const game = play()
+  assert.equal(game.pigeons, null)
+  game.startLevel(6)
+  assert.ok(game.lost)
+  assert.equal(
+    game.lanes.find((lane) => lane.row === game.lost!.row)?.kind,
+    'crate',
+  )
+  calm(game)
+  const flock = game.pigeons!
+  stand(game, flock.perch - TILE, MEDIAN_ROW + 1)
+  const lives = game.lives
+  hopOnce(game, 'up')
+  assert.equal(game.row, MEDIAN_ROW)
+  assert.ok(flock.ticks > 0 && flock.ticks < 24)
+  assert.equal(game.lives, lives)
+  assert.equal(flock.direction, 1)
+  idle(game, 64)
+  assert.equal(game.lives, lives, 'waiting on the landing is safe')
+  assert.equal(game.pigeons, null, 'the flock leaves the board')
+
+  game.startLevel(7)
+  calm(game)
+  const secondFlock = game.pigeons!
+  stand(game, secondFlock.perch + TILE, MEDIAN_ROW)
+  idle(game, 1)
+  assert.equal(secondFlock.direction, -1)
+  idle(game, 23)
+  stand(game, secondFlock.perch - 27, MEDIAN_ROW)
+  idle(game, 1)
+  assert.equal(game.lives, lives - 1, 'a hedgehog in the flight path is bumped')
+  game.startLevel(11)
+  assert.equal(game.pigeons, null, 'the encounter belongs to Market Day')
 }
 
 // --- the escalation table: every level asks for something, with no plateau ---------------

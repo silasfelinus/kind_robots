@@ -367,21 +367,21 @@ export const CHALLENGES: Challenge[] = [
     meat: 25,
   },
   {
-    id: 'daily-faction-win',
+    id: 'daily-crew-win',
     period: 'daily',
     title: 'Crew Cut',
-    description: 'Win 3 Faction matches.',
-    metric: 'factionWins',
+    description: 'Win 3 matches leading any crew.',
+    metric: 'wins',
     target: 3,
     meat: 25,
   },
   {
-    id: 'daily-alliance-win',
+    id: 'daily-fighters',
     period: 'daily',
     title: 'Double Chop',
-    description: 'Win 3 Alliance matches.',
-    metric: 'allianceWins',
-    target: 3,
+    description: 'Play 5 fighters in eligible matches.',
+    metric: 'creatures',
+    target: 5,
     meat: 25,
   },
   {
@@ -394,21 +394,21 @@ export const CHALLENGES: Challenge[] = [
     meat: 30,
   },
   {
-    id: 'weekly-faction-wins',
+    id: 'weekly-crew-wins',
     period: 'weekly',
     title: 'House Specialty',
-    description: 'Win 10 Faction matches.',
-    metric: 'factionWins',
+    description: 'Win 10 matches leading any crew.',
+    metric: 'wins',
     target: 10,
     meat: 60,
   },
   {
-    id: 'weekly-alliance-wins',
+    id: 'weekly-fighters',
     period: 'weekly',
-    title: 'Mixed Meat Syndicate',
-    description: 'Win 10 Alliance matches.',
-    metric: 'allianceWins',
-    target: 10,
+    title: 'Pit Full of Teeth',
+    description: 'Play 20 fighters in eligible matches.',
+    metric: 'creatures',
+    target: 20,
     meat: 60,
   },
   {
@@ -471,6 +471,25 @@ function alternatives(base: Challenge): Challenge[] {
     metric,
     ...(team ? { team } : {}),
   })
+  if (base.id === 'daily-crew-win' || base.id === 'weekly-crew-wins') {
+    return [
+      {
+        ...base,
+        team: TEAMS[0]!.id,
+        description: `Win ${base.target} matches leading ${TEAMS[0]!.name}.`,
+      },
+      ...TEAMS.slice(1).map((team) =>
+        variant(
+          team.id,
+          team.name,
+          `Win ${base.target} matches leading ${team.name}.`,
+          base.target,
+          'wins',
+          team.id,
+        ),
+      ),
+    ]
+  }
   switch (base.metric) {
     case 'battles':
       return [
@@ -510,22 +529,12 @@ function alternatives(base: Challenge): Challenge[] {
           'levelThreePlays',
         ),
       ]
-    case 'factionWins':
-    case 'allianceWins':
+    case 'creatures':
       return [
         base,
-        ...TEAMS.map((team) => {
-          const n = daily ? 3 : 10
-          const mode = base.metric === 'factionWins' ? 'Faction' : 'Alliance'
-          return variant(
-            team.id,
-            team.name,
-            `Win ${n} ${mode} matches leading ${team.name}.`,
-            n,
-            base.metric,
-            team.id,
-          )
-        }),
+        ...[daily ? 3 : 12, daily ? 4 : 16].map((n) =>
+          variant('fighters-' + n, 'Pit Crew', `Play ${n} fighters.`, n),
+        ),
       ]
     case 'crews':
       return [
@@ -577,7 +586,9 @@ function legacySlots(
 ): ChallengeSlot[] {
   return CHALLENGES.filter((quest) => quest.period === period).map((quest) => ({
     id: quest.id,
-    value: Math.min(quest.target, challengeValue(win, quest.metric)),
+    value: quest.team
+      ? 0
+      : Math.min(quest.target, challengeValue(win, quest.metric)),
     crews: quest.metric === 'crews' ? [...new Set(win.crews)] : [],
   }))
 }
@@ -809,7 +820,7 @@ const METRIC_UNITS: Record<
   blackoutWins: ['CLASH WIN', 'CLASH WINS'],
   factionWins: ['FACTION WIN', 'FACTION WINS'],
   allianceWins: ['ALLIANCE WIN', 'ALLIANCE WINS'],
-  creatures: ['CREATURE', 'CREATURES'],
+  creatures: ['FIGHTER PLAYED', 'FIGHTERS PLAYED'],
   levelThreePlays: ['LEVEL 3 PLAY', 'LEVEL 3 PLAYS'],
   plays: ['CARD PLAYED', 'CARDS PLAYED'],
   crews: ['CREW', 'DIFFERENT CREWS'],

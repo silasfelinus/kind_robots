@@ -7,12 +7,20 @@
       class="relative grid min-h-48 flex-1 grid-cols-4 overflow-hidden rounded-3xl bg-base-300"
     >
       <img
-        v-for="face in splash"
-        :key="face.signature"
-        :src="face.art ?? undefined"
-        :alt="face.alias"
-        class="size-full object-cover object-top"
+        v-if="splashArt"
+        :src="splashArt"
+        alt="Backdraft and Dr. Frog face Sterling across the academy quad"
+        class="col-span-4 size-full object-cover"
       />
+      <template v-else>
+        <img
+          v-for="face in splash"
+          :key="face.signature"
+          :src="face.art ?? undefined"
+          :alt="face.alias"
+          class="size-full object-cover object-top"
+        />
+      </template>
       <div
         class="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-base-300 via-base-300/40 to-transparent p-4"
       >
@@ -82,12 +90,21 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onMounted } from 'vue'
+import { useEveryVillainTacticsArtStore } from '~/stores/everyVillainTacticsArtStore'
+import { vtArtId } from '~/utils/villainTactics/artManifest'
 import { useVillainTacticsStore } from '~/stores/villainTacticsStore'
 import { vtFighter } from '~/utils/villainTactics/roster'
 import type { SignaturePowerId } from '~/utils/cometAcademy/specialPowers'
 
 const store = useVillainTacticsStore()
+const artStore = useEveryVillainTacticsArtStore()
+const splashId = vtArtId('key-art/title-splash')
+onMounted(() => artStore.ensure(splashId))
+const splashArt = computed(() => {
+  const loaded = splashId ? artStore.images[splashId] : null
+  return loaded?.status === 'loaded' ? loaded.src : null
+})
 const SPLASH: [SignaturePowerId, 'hero' | 'villain'][] = [
   ['accident-fire', 'hero'],
   ['tech-birthright', 'villain'],

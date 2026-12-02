@@ -1347,8 +1347,7 @@ class BurrowBuddy implements ArcadeGameInstance {
       const workers = [-1, 1].map((dx) => {
         const x = b.at.x + dx
         const y = b.at.y
-        const spawn =
-          this.isDug(x, y) && !this.solidAt(x, y) ? { x, y } : b.at
+        const spawn = this.isDug(x, y) && !this.solidAt(x, y) ? { x, y } : b.at
         const worker = this.newEnemy('termite', spawn, true)
         worker.crew = enemy.crew
         return worker
@@ -2235,8 +2234,7 @@ class BurrowBuddy implements ArcadeGameInstance {
   }
 
   private updateEnemy(e: Enemy) {
-    if (e.kind === 'rootworm' && e.segments < 3 && this.pumpTarget === e)
-      return
+    if (e.kind === 'rootworm' && e.segments < 3 && this.pumpTarget === e) return
     if (e.inflate > 0) {
       if (this.pumpTarget !== e && --e.deflate <= 0) {
         e.inflate--
@@ -3878,7 +3876,9 @@ class BurrowBuddy implements ArcadeGameInstance {
       for (let i = e.segments - 2; i >= 0; i--) {
         const cell = e.inflate === 0 ? e.trail[i] : undefined
         if (cell && this.solidAt(cell.x, cell.y)) continue
-        const q = cell ? centre(cell.x, cell.y) : { x: p.x + (i + 1) * 4, y: p.y + 4 }
+        const q = cell
+          ? centre(cell.x, cell.y)
+          : { x: p.x + (i + 1) * 4, y: p.y + 4 }
         shadedOrb(g, q.x, q.y, 6, RAMPS.leaf)
       }
     }
@@ -3887,7 +3887,7 @@ class BurrowBuddy implements ArcadeGameInstance {
       glow(g, q.x, q.y, 10, RAMPS.gold[3], 0.45)
       for (let i = 0; i < 5; i++) {
         g.fillStyle = RAMPS.earth[3]
-        g.fillRect(q.x - 5 + i * 2, q.y - (this.tick + i * 3) % 9, 2, 2)
+        g.fillRect(q.x - 5 + i * 2, q.y - ((this.tick + i * 3) % 9), 2, 2)
       }
     }
     if (e.inflate > 0) {

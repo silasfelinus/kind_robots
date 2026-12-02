@@ -139,7 +139,13 @@ export const GRUMPS: Record<GrumpKind, GrumpRules> = {
   },
   vole: { name: 'SNOW VOLE', popAt: 4, ghosts: false, pace: 1.1, worth: 2 },
   rootworm: { name: 'ROOT WORM', popAt: 4, ghosts: false, pace: 0.7, worth: 3 },
-  termite: { name: 'TERMITE CREW', popAt: 3, ghosts: false, pace: 0.9, worth: 1 },
+  termite: {
+    name: 'TERMITE CREW',
+    popAt: 3,
+    ghosts: false,
+    pace: 0.9,
+    worth: 1,
+  },
 }
 
 export type Mood = 'calm' | 'restless' | 'ghost'

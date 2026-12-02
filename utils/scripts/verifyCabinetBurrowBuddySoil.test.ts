@@ -1154,7 +1154,9 @@ for (let level = 19; level <= 24; level++) {
 for (let level = 13; level <= 18; level++) {
   const game = play(3)
   game.startLevel(level)
-  assert.ok(game.enemies.some((e) => e.kind === 'rootworm' || e.kind === 'termite'))
+  assert.ok(
+    game.enemies.some((e) => e.kind === 'rootworm' || e.kind === 'termite'),
+  )
   game.render(stub)
 }
 

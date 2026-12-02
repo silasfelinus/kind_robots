@@ -131,6 +131,7 @@ import {
   towerDraftCards,
   resolveTowerDraft,
   chooseTowerRoute,
+  resolveTowerEncounter,
   resolveTowerBattle,
   towerSpoils,
   claimTowerSpoil,
@@ -2592,6 +2593,7 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
         towerMeta.value,
         relic,
         cards,
+        true,
       ),
     }
     persistStory()
@@ -2605,6 +2607,7 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     if (next === run || !next.chosen) return
     towerSave.value = { ...towerSave.value, run: next }
     persistStory()
+    if (next.phase !== 'battle') return
     boutUnrewarded.value = ''
     launchClash({
       kind: 'tower',
@@ -2617,6 +2620,15 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
       openingHand: towerOpeningHand(next),
       towerLevelTwo: towerLevelTwoCards(next),
     })
+  }
+
+  function takeTowerEncounter(id: string): void {
+    const run = towerRun.value
+    if (!storyEditable() || !run) return
+    const next = resolveTowerEncounter(run, id)
+    if (next === run) return
+    towerSave.value = { ...towerSave.value, run: next }
+    persistStory()
   }
 
   function takeTowerDraft(cardId: string | null): void {
@@ -3299,6 +3311,7 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     towerRewards,
     towerDraft,
     takeTowerDraft,
+    takeTowerEncounter,
     beginTower,
     chooseTowerFloor,
     takeTowerSpoil,

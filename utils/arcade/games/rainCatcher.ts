@@ -24,7 +24,8 @@ import {
   type GreenhouseSave,
   type Harvest,
 } from '../rainCatcher/greenhouse'
-import { RAIN_CATCHER_MUSIC } from '../rainCatcher/music'
+import { RAIN_CATCHER_MUSIC, TERRACE_MUSIC, SPIRIT_MUSIC } from '../rainCatcher/music'
+import { SPIRITS, newSpirit, nextSpiritPhase, onThunderBeat, spiritForWave, type Spirit } from '../rainCatcher/spirits'
 import { rainWaveForLevel, weatherForVolley } from '../rainCatcher/waves'
 import type { RainWave, RainWeather } from '../rainCatcher/waves'
 import type { MusicLoop } from '../sound'
@@ -615,6 +616,7 @@ class RainCatcher implements ArcadeGameInstance {
   private barrels = BARRELS.map(() => 0)
   private chain = 0
   private forecast: RainWave = rainWaveForLevel(1)
+  private spirit: Spirit | null = null
   private ammo: number[] = LAUNCHERS.map(() => AMMO)
   private soaked: boolean[] = LAUNCHERS.map(() => false)
   private hail: Hail[] = []
@@ -638,7 +640,9 @@ class RainCatcher implements ArcadeGameInstance {
   private fxRng = backdropRng(37)
 
   get music(): MusicLoop | null {
-    return this.over ? null : RAIN_CATCHER_MUSIC
+    if (this.over) return null
+    if (this.spirit) return SPIRIT_MUSIC
+    return this.forecast.garden === 'Terrace Paddies' ? TERRACE_MUSIC : RAIN_CATCHER_MUSIC
   }
 
   constructor(options: ArcadeGameOptions) {
@@ -790,6 +794,13 @@ class RainCatcher implements ArcadeGameInstance {
       Math.round(levelCurve(wave, RAIN_CURVES.sprites)),
     )
     this.volleyTimer = 30
+    const kind = spiritForWave(wave)
+    this.spirit = kind ? newSpirit(kind) : null
+    if (this.spirit) {
+      this.toRelease = 0
+      this.geeseLeft = 0
+      this.spritesLeft = 0
+    }
     this.ready = WAVE_READY_TICKS
     this.banner = {
       text: this.forecast.localWave === 3 ? this.forecast.name : `WAVE ${wave}`,
@@ -803,6 +814,21 @@ class RainCatcher implements ArcadeGameInstance {
               : 'CATCH HAIL • LET RAIN FALL',
       ticks: WAVE_READY_TICKS,
     }
+    if (this.spirit) this.announceSpirit()
+  }
+
+  private announceSpirit() {
+    const spirit = this.spirit!
+    const def = SPIRITS[spirit.kind]
+    this.banner = { text: def.name + ' ' + spirit.phase + '/3', sub: def.hints[spirit.phase - 1], ticks: 120 }
+    this.sound.play('warn')
+  }
+
+  private get wind() {
+    const spirit = this.spirit
+    if (spirit?.kind === 'nimbus' && spirit.phase === 2)
+      return Math.floor(spirit.ticks / 120) % 2 === 0 ? 0.25 : -0.25
+    return this.forecast.wind
   }
 
   /** Something on the ground for a hailstone to aim at: a growing bed or a launcher. */
@@ -827,7 +853,7 @@ class RainCatcher implements ArcadeGameInstance {
   }
 
   private rainTarget() {
-    if (this.forecast.name === 'FIRST BLOOM')
+    if (this.forecast.name === 'FIRST BLOOM' || this.spirit?.kind === 'nimbus')
       return BEDS[this.rainIndex++ % BEDS.length]!
     if (this.forecast.name === 'FILL THE PADDIES')
       return this.barrelSites[this.rainIndex++ % this.barrelSites.length]!
@@ -949,7 +975,8 @@ class RainCatcher implements ArcadeGameInstance {
       return
     }
     if (controls.pressed.a || controls.pressed.b) this.fire()
-    this.release()
+    if (this.spirit) this.updateSpirit()
+    else this.release()
     this.updateGeese()
     this.updateShots()
     this.updateBlooms()
@@ -972,7 +999,76 @@ class RainCatcher implements ArcadeGameInstance {
       !this.spritesLeft &&
       !this.shots.length &&
       !this.blooms.length
-    if (quiet) this.waveClear()
+    if (quiet && !this.spirit) this.waveClear()
+  }
+
+  private updateSpirit() {
+    const spirit = this.spirit!
+    const def = SPIRITS[spirit.kind]
+    spirit.ticks++
+    if (spirit.lightning) {
+      const bolt = spirit.lightning
+      if (--bolt.ticks <= 0) {
+        const x = LAUNCHERS[bolt.launcher]!
+        const protectedLauncher = this.blooms.some((b) =>
+          Math.hypot(b.x - x, b.y - SIGHT_MAX_Y) <= this.bloomRadius(b) + 4,
+        )
+        if (protectedLauncher) {
+          this.addScore(250 * this.multiplier, x, SIGHT_MAX_Y - 14)
+          this.floaters.push({ x, y: SIGHT_MAX_Y - 20, text: 'GROUNDED!', life: 60 })
+        } else {
+          this.soaked[bolt.launcher] = true
+          this.ammo[bolt.launcher] = 0
+        }
+        this.fx.burst(x, SIGHT_MAX_Y, this.fxRng, { count: 18, colours: RAMPS.gold })
+        this.sound.play(protectedLauncher ? 'extra' : 'boom')
+        spirit.lightning = null
+      }
+    }
+    if (spirit.volley >= def.volleys[spirit.phase - 1]!) {
+      if (this.hail.length || spirit.lightning) return
+      if (nextSpiritPhase(spirit)) {
+        this.spirit = null
+        const waterBonus = spirit.kind === 'nimbus' ? spirit.watered * 100 : 0
+        this.addScore(2000 * this.multiplier + waterBonus, W / 2, 100)
+        this.banner = { text: def.name + ' CHEERS!', sub: 'THE GARDEN IS SAFE', ticks: 100 }
+        this.sound.play('extra')
+      } else {
+        // Refill a modest reserve between phases, including a soaked launcher.
+        // No player can become stuck with a live Spirit and no way to defend.
+        for (let i = 0; i < LAUNCHERS.length; i++) {
+          this.soaked[i] = false
+          this.ammo[i] = Math.max(this.ammo[i]!, 4)
+        }
+        this.announceSpirit()
+      }
+      return
+    }
+    if (--spirit.cooldown > 0 || spirit.lightning) return
+    const volley = spirit.volley++
+    spirit.cooldown = def.intervals[spirit.phase - 1]!
+    if (spirit.kind === 'nimbus') {
+      if (spirit.phase === 3) {
+        for (let i = 0; i < 4; i++) this.launchHail(62 + i * 65, 48, false, 'rain')
+      } else {
+        for (let i = 0; i < 4; i++) {
+          const pattern = volley % 3
+          const x = pattern === 2 ? 160 + Math.cos(i * Math.PI / 2) * 45 : 64 + i * 64
+          const y = pattern === 0 ? 50 : pattern === 1 ? 42 + Math.abs(1.5 - i) * 12 : 50 + Math.sin(i * Math.PI / 2) * 18
+          this.launchHail(x, y)
+        }
+        if (spirit.phase === 2) this.sound.play('warn')
+      }
+    } else if (spirit.phase === 1) {
+      spirit.lightning = { launcher: volley % LAUNCHERS.length, ticks: 80 }
+      this.sound.play('warn')
+    } else if (spirit.phase === 2) {
+      for (const x of [76, 244]) this.launchHail(x, 48, false, 'snowball')
+      this.sound.play('boom')
+    } else {
+      for (const x of [82, 160, 238]) this.launchHail(x, 52)
+      this.sound.play('boom')
+    }
   }
 
   private moveSight(input: InputFrame) {
@@ -1032,7 +1128,7 @@ class RainCatcher implements ArcadeGameInstance {
 
   private updateShots() {
     for (const s of this.shots) {
-      s.x += s.vx + this.forecast.wind
+      s.x += s.vx + this.wind
       s.y += s.vy
       if ((s.tx - s.x) * s.vx + (s.ty - s.y) * s.vy <= 0) {
         this.blooms.push({ x: s.tx, y: s.ty, t: 0 })
@@ -1098,6 +1194,7 @@ class RainCatcher implements ArcadeGameInstance {
           BARREL_CAPACITY - Number(this.upgrades.has('pump'))
         ) {
           this.barrels[barrel] = 0
+          if (this.spirit?.kind === 'nimbus') this.spirit.watered++
           this.filledBarrels.add(barrel)
           const launcher =
             this.barrelSites.length === 3 ? barrel : barrel === 0 ? 0 : 2
@@ -1127,7 +1224,7 @@ class RainCatcher implements ArcadeGameInstance {
     const points =
       (h.sprite ? SPRITE_POINTS : HAIL_POINTS) *
       this.multiplier *
-      Math.min(6, this.chain)
+      Math.min(6, this.chain) * (onThunderBeat(this.spirit) ? 2 : 1)
     this.addScore(points, h.x, h.y - 8)
     if (this.chain > 1) {
       this.floaters.push({
@@ -1171,7 +1268,7 @@ class RainCatcher implements ArcadeGameInstance {
         continue
       }
       if (h.sprite) this.swerve(h)
-      h.x += h.vx + (h.kind === 'rain' ? 0 : this.forecast.wind)
+      h.x += h.vx + (h.kind === 'rain' ? 0 : this.wind)
       h.y += h.vy
       // Midway down, a stone may split in two (once).
       if (
@@ -1230,6 +1327,7 @@ class RainCatcher implements ArcadeGameInstance {
     if (h.kind === 'rain') {
       if (bed >= 0 && this.beds[bed]! > 0) {
         this.beds[bed] = Math.min(MAX_BED_STAGE, this.beds[bed]! + 1)
+        if (this.spirit?.kind === 'nimbus') this.spirit.watered++
         this.floaters.push({
           x: BEDS[bed]!,
           y: GROUND - 25,
@@ -1399,6 +1497,18 @@ class RainCatcher implements ArcadeGameInstance {
         (b) =>
           b.t < BLOOM_GROW + BLOOM_HOLD && Math.hypot(b.x - x, b.y - y) < 14,
       ) || this.shots.some((s) => Math.hypot(s.tx - x, s.ty - y) < 14)
+    const bolt = this.spirit?.lightning
+    if (bolt) {
+      const x = LAUNCHERS[bolt.launcher]!
+      const dx = x - this.sightX
+      const dy = SIGHT_MAX_Y - this.sightY
+      held.left = dx < -2
+      held.right = dx > 2
+      held.up = dy < -2
+      held.down = dy > 2
+      if (Math.abs(dx) < 5 && Math.abs(dy) < 5 && bolt.ticks <= 22 && bolt.ticks >= 12 && !covered(x, SIGHT_MAX_Y)) frame.pressed.a = true
+      return frame
+    }
     const threats = this.hail
       .filter((h) => h.kind !== 'rain')
       .map((h) => ({ h, eta: (h.ty - h.y) / Math.max(0.01, h.vy) }))
@@ -1436,6 +1546,7 @@ class RainCatcher implements ArcadeGameInstance {
   render(g: CanvasRenderingContext2D) {
     this.renderSky(g)
     this.renderGround(g)
+    if (this.spirit) this.renderSpirit(g, this.spirit)
     for (const goose of this.geese) this.renderGoose(g, goose)
     this.hail.forEach((h, i) => this.renderHail(g, h, i))
     for (const s of this.shots) this.renderShot(g, s)
@@ -1463,6 +1574,50 @@ class RainCatcher implements ArcadeGameInstance {
       this.renderSelection(g, this.checkpoint)
     else if (this.harvest && this.clear === 0)
       this.renderHarvest(g, this.harvest)
+  }
+
+  private renderSpirit(g: CanvasRenderingContext2D, spirit: Spirit) {
+    const x = W / 2 + Math.sin(spirit.ticks / 45) * 28
+    const y = 55 + Math.sin(spirit.ticks / 18) * 3
+    const drummer = spirit.kind === 'drummer'
+    const ramp = drummer ? RAMPS.purple : RAMPS.sky
+    glow(g, x, y, 35, ramp[3], 0.4)
+    for (const [dx, dy, radius] of [[-22, 0, 16], [-9, -12, 19], [13, -11, 20], [25, 0, 14]] as const)
+      shadedOrb(g, x + dx, y + dy, radius, ramp)
+    g.fillStyle = INK
+    g.fillRect(x - 12, y - 3, 4, 6)
+    g.fillRect(x + 8, y - 3, 4, 6)
+    if (spirit.phase === 3 && !drummer) {
+      g.fillRect(x - 6, y + 9, 12, 2)
+      for (const dx of [-14, 14]) shadedOrb(g, x + dx, y + 14 + spirit.ticks % 15, 3, RAMPS.water)
+    } else g.fillRect(x - 5, y + 10, 10, 2)
+    if (drummer) {
+      for (const dx of [-24, 24]) {
+        const hit = onThunderBeat(spirit) || (spirit.lightning && spirit.lightning.ticks < 30)
+        bevel(g, x + dx - 9, y + 18, 18, 11, hit ? RAMPS.gold : RAMPS.earth)
+        const stick = Math.sin(spirit.ticks / 8 + dx) * 7
+        g.fillStyle = RAMPS.gold[4]
+        g.fillRect(x + dx - 1, y + 3 + stick, 3, 14)
+      }
+      if (spirit.lightning) {
+        const boltX = LAUNCHERS[spirit.lightning.launcher]!
+        glow(g, boltX, SIGHT_MAX_Y, 21, RAMPS.gold[4], 0.65)
+        g.strokeStyle = RAMPS.gold[4]
+        g.beginPath()
+        g.moveTo(boltX, SIGHT_MAX_Y - 22)
+        g.lineTo(boltX, SIGHT_MAX_Y + 3)
+        g.stroke()
+        drawText(g, 'BLOOM!', boltX, SIGHT_MAX_Y - 27, { align: 'center', color: RAMPS.gold[4], outline: INK })
+      }
+    } else if (spirit.phase === 2) {
+      for (let i = 0; i < 7; i++) {
+        const wx = (spirit.ticks * this.wind * 4 + i * 49 + W * 10) % W
+        g.fillStyle = rgba(RAMPS.cream[4], 0.5)
+        g.fillRect(wx, 80 + i * 13, 14, 1)
+      }
+    }
+    hudPanel(g, 88, 24, 144, 16, ramp)
+    drawText(g, SPIRITS[spirit.kind].name + ' ' + spirit.phase + '/3', W / 2, 29, { align: 'center', color: '#ffffff', outline: INK })
   }
 
   private renderHarvest(g: CanvasRenderingContext2D, harvest: Harvest) {

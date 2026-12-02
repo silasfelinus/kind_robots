@@ -6,6 +6,7 @@ import {
   readGreenhouse,
 } from '../arcade/rainCatcher/greenhouse'
 import { emptyInput } from '../arcade/types'
+import { onThunderBeat, spiritForWave, type Spirit } from '../arcade/rainCatcher/spirits'
 import { rainWaveForLevel, weatherForVolley } from '../arcade/rainCatcher/waves'
 import type { RainWeather } from '../arcade/rainCatcher/waves'
 
@@ -26,6 +27,9 @@ type TestGame = {
   soaked: boolean[]
   shots: Array<{ x: number; y: number; vx: number; vy: number }>
   ready: number
+  spirit: Spirit | null
+  updateSpirit(): void
+  terraceHeight(x: number): number
   tick: number
   netBed: number
   bloomRadius(bloom: Bloom): number
@@ -380,3 +384,74 @@ for (const seed of [5, 15, 42]) {
 console.log(
   'Rain Catcher: bed growth, barrels, petal chains, snowballs and pilot',
 )
+
+{
+  assert.equal(spiritForWave(5), 'nimbus')
+  assert.equal(spiritForWave(10), 'drummer')
+  assert.equal(spiritForWave(9), null)
+  const nimbus = gameFor(23)
+  nimbus.startWave(5)
+  const spirit = nimbus.spirit!
+  assert.equal(spirit.kind, 'nimbus')
+  spirit.cooldown = 1
+  nimbus.updateSpirit()
+  assert.equal(nimbus.hail.length, 4)
+  assert.ok(nimbus.hail.every((h) => h.kind === 'hail'))
+  nimbus.hail = []
+  spirit.volley = 3
+  nimbus.updateSpirit()
+  assert.equal(spirit.phase, 2)
+  spirit.volley = 3
+  nimbus.updateSpirit()
+  assert.equal(spirit.phase, 3)
+  spirit.cooldown = 1
+  nimbus.updateSpirit()
+  assert.ok(nimbus.hail.every((h) => h.kind === 'rain'))
+  const tear = nimbus.hail[0]!
+  tear.x = tear.tx
+  nimbus.land(tear)
+  assert.equal(spirit.watered, 1)
+  nimbus.hail = []
+  spirit.volley = 3
+  nimbus.updateSpirit()
+  assert.equal(nimbus.spirit, null)
+
+  const drummer = gameFor(24)
+  drummer.startWave(10)
+  const drum = drummer.spirit!
+  assert.equal(drum.kind, 'drummer')
+  assert.ok(drummer.terraceHeight(266) > drummer.terraceHeight(54))
+  drum.cooldown = 1
+  drummer.updateSpirit()
+  assert.equal(drum.lightning?.launcher, 0)
+  drum.lightning!.ticks = 1
+  drummer.blooms.push({ x: 22, y: 196, t: 18 })
+  drummer.updateSpirit()
+  assert.equal(drummer.soaked[0], false)
+  drum.cooldown = 1
+  drummer.updateSpirit()
+  drum.lightning!.ticks = 1
+  drummer.updateSpirit()
+  assert.equal(drummer.soaked[1], true)
+  drum.volley = 3
+  drummer.updateSpirit()
+  assert.equal(drum.phase, 2)
+  drum.cooldown = 1
+  drummer.updateSpirit()
+  assert.equal(drummer.hail.length, 2)
+  assert.ok(drummer.hail.every((h) => h.kind === 'snowball' && h.hits === 2))
+  drummer.hail = []
+  drum.volley = 3
+  drummer.updateSpirit()
+  assert.equal(drum.phase, 3)
+  drum.ticks = 90
+  assert.equal(onThunderBeat(drum), true)
+  const before = drummer.score
+  drummer.catchHail(drummer.makeHail(100, 80), { x: 100, y: 80, t: 18 })
+  const onBeat = drummer.score - before
+  drum.ticks = 45
+  const off = drummer.score
+  drummer.catchHail(drummer.makeHail(100, 80), { x: 100, y: 80, t: 18 })
+  assert.equal(onBeat, 2 * (drummer.score - off))
+}
+console.log('Rain Catcher: Nimbus and Monsoon Drummer phase contracts')

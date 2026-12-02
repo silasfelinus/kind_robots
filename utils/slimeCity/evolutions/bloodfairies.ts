@@ -17,7 +17,6 @@ import {
   mend,
   on,
   power,
-  retreat,
   revive,
   sharpen,
   stage,
@@ -78,35 +77,6 @@ export const BLOODFAIRY_EVOLUTIONS: Record<string, CardEvolution> = {
     3: stage('Picks a Fight', [
       on('enter', grant('ambush', 'self'), duel('weakestFoe')),
       on('kill', grant('swarm', 'adjacentAllies')),
-    ]),
-  },
-  // Arc: a mosquito spinning records -> the request line passes the sip to
-  // the dancers beside the booth -> the DJ stays behind the decks while the
-  // whole floor learns to drink.
-  // Trajectory: EARLY BLOOMER (gives up its own strikes at L3).
-  // Counterplay: armor and big single hits outpace a 1-life sip; kill the
-  // crew before the leech adds up.
-  's2-bloodfairies-mosquito-disc-jockey': {
-    levelOneText: 'One booth, one bite; the crowd comes later.',
-    2: stage('Request Line', [on('enter', grant('leech', 'adjacentAllies'))]),
-    3: stage(
-      'Behind the Decks',
-      [on('enter', grant('leech', 'allies'), power(1, 'allies'))],
-      { pacifist: true },
-    ),
-  },
-  // Arc: a walking speaker stack -> its sub-bass rattles the fighters beside
-  // its victim -> the bass drop, a shockwave that shakes three alleys and
-  // the band standing next to it.
-  // Trajectory: ROLE SHIFT (bruiser, then an arrival shockwave).
-  // Counterplay: spread out of its three alleys; its own neighbors take the
-  // drop too, so a crowded band pays for it.
-  's2-bloodfairies-bassquake-colossus': {
-    levelOneText: 'A walking amplifier with a vulnerable crew.',
-    2: stage('Sub-Bass Rumble', [on('hit', damage(1, 'adjacentFoes'))]),
-    3: stage('The Bass Drop', [
-      on('enter', damage(2, 'laneFoes'), damage(1, 'adjacentAllies')),
-      on('tap', stun('across')),
     ]),
   },
   // Arc: a tiny scout that glows in the dark -> its light dazzles the rival
@@ -238,19 +208,6 @@ export const BLOODFAIRY_EVOLUTIONS: Record<string, CardEvolution> = {
     levelOneText: 'A lonely lead singer needs a backing band.',
     2: stage('Solo Star FM', [], { lone: 2 }),
     3: stage('Pirate Broadcast', [on('enter', grant('swarm', 'allies'))]),
-  },
-  // Arc: enchanted boots that pinch (a price paid in blisters as they go
-  // on) -> an awkward fast dancer that fights the moment it laces up -> the
-  // last encore: after a knockout it takes a bow and returns for one more.
-  // Trajectory: PRICE (the boots cost life). Counterplay: a strong foe across
-  // wins the sprint; deny the knockout and the encore never comes.
-  's3-bloodfairies-encore-boots': {
-    levelOneText: 'A sprinting dancer who hits before the song starts.',
-    2: stage('Blister Sprint', [on('enter', duel('across'))]),
-    3: stage('The Last Encore', [
-      on('enter', life(5, 'self')),
-      on('kill', retreat()),
-    ]),
   },
 
   // ----------------------------------------------------------- spells
@@ -400,22 +357,6 @@ export const BLOODFAIRY_EVOLUTIONS: Record<string, CardEvolution> = {
     ]),
   },
 
-  // ----------------------------------------------------------- traps
-  // Arc: a tripwire that plays a terrible chord -> the chord is the band's
-  // cue to swing -> a power-chord avalanche that hits every rival.
-  // Trajectory: ROLE SHIFT (cue, then area chord). Counterplay: scan it or
-  // send a cheap runner first.
-  'amp-tripwire': {
-    levelOneText: 'A roadie who fights best with the band beside her.',
-    2: stage('Cue the Band', [
-      on(
-        'enter',
-        sharpen(1, 'adjacentAllies'),
-        grant('swarm', 'adjacentAllies'),
-      ),
-    ]),
-    3: stage('Power Chord Avalanche', [on('enter', damage(1, 'allFoes'))]),
-  },
   // Arc: a hidden amplifier lead -> it siphons current into your boss ->
   // a blood amplifier that patches the whole band.
   // Trajectory: ROLE SHIFT (boss drain to crew heal). Counterplay: scan it;
@@ -435,40 +376,5 @@ export const BLOODFAIRY_EVOLUTIONS: Record<string, CardEvolution> = {
     levelOneText: 'A backup singer whose hook stuns the rival it hits.',
     2: stage('Catchy Hook', [on('enter', damage(1, 'adjacentFoes'))]),
     3: stage('Earworm Epidemic', [on('enter', stun('laneFoes'))]),
-  },
-  // Arc: a bootlace across the dance floor -> pickpockets patch a friend
-  // while the victim is down -> the whole pit piles on.
-  // Trajectory: SITUATIONAL (pile-on needs a crowd). Counterplay: watch that
-  // entryway: scan it, or strike when the crew is thin.
-  's3-bloodfairies-tripcord': {
-    levelOneText: 'A pit kid who is brave in a crowd.',
-    2: stage('Pit Pickpockets', [
-      on('enter', heal(2, 'woundedAlly'), grant('leech', 'woundedAlly')),
-    ]),
-    3: stage('Pile-On', [on('hit', when('crowd', damage(3, 'target')))]),
-  },
-  // Arc: a hidden live amp -> it arcs to a random rival -> it stays live
-  // and arms again for the next fool.
-  // Trajectory: EARNED ONE-SHOT (a second spring). Counterplay: scan it, or
-  // spend both springs with cheap runners.
-  's3-bloodfairies-amp-socket': {
-    levelOneText: 'A live-wire bassist whose notes cut through plate.',
-    2: stage('Arc Flash', [on('enter', damage(2, 'weakestFoe'))]),
-    3: stage('Still Live', [
-      on('enter', damage(2, 'weakestFoe'), damage(2, 'strongestFoe')),
-    ]),
-  },
-  // Arc: the bouncer slips -> it owes the cover charge -> the whole pit
-  // erupts, and a new dancer climbs onstage in the emptied alley.
-  // Trajectory: ROLE SHIFT (boss chip, then a fresh crowd fighter).
-  // Counterplay: scan it; fill their remaining alleys to deny the encore.
-  's3-bloodfairies-banana-bouncer': {
-    levelOneText: 'A clumsy bouncer who soaks up the rush.',
-    2: stage('Cover Charge', [
-      on('enter', boss(2), when('crowd', summon('nearest', 1, 1, ['swarm']))),
-    ]),
-    3: stage('The Pit Wants an Encore', [
-      on('enter', boss(2), summon('nearest', 2, 3, ['swarm'])),
-    ]),
   },
 }

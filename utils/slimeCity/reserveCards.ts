@@ -44,7 +44,7 @@ export const RESERVE_CARDS: Card[] = [
   },
   {
     id: 'amp-tripwire',
-    name: 'Amp Tripwire',
+    name: 'Rhonda Restring',
     kind: 'creature',
     team: 'bloodfairies',
     cost: 2,
@@ -53,7 +53,7 @@ export const RESERVE_CARDS: Card[] = [
     armor: 0,
     ap: 2,
     keywords: ['swarm'],
-    text: 'A cable-tangled roadie who plays one terrible power chord and trips anyone who rushes the stage.',
+    text: 'The roadie who knows every pedal by smell. She plugs the band in, tunes them up, and somehow they sound better.',
     symbol: '♫',
   },
   {
@@ -124,7 +124,7 @@ export const RESERVE_CARDS: Card[] = [
   },
   {
     id: 'snitch-grate',
-    name: 'Snitch Grate',
+    name: 'Gutterlip Gus',
     kind: 'creature',
     team: 'undertow',
     cost: 2,
@@ -133,7 +133,7 @@ export const RESERVE_CARDS: Card[] = [
     armor: 0,
     ap: 2,
     keywords: ['ambush'],
-    text: 'A suspiciously polished informant who lives under a drain cover and trips whoever steps on it.',
+    text: 'Lives under a polished drain cover and sells what he hears. Rates are reasonable. Loyalty is not.',
     symbol: '⌗',
   },
   {

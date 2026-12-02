@@ -1563,6 +1563,11 @@ jobs:
       - name: Monstrique nav links admin-only, mature-off admin keeps them, CHILD never
         run: npx tsx utils/scripts/verifyMonstriqueNavVisibility.test.ts
 
+      # t-012: whole-campaign playthroughs at full score with a reload after
+      # every step, reload softlock fuzz and clean lines (~40s).
+      - name: Monstrique end-to-end playthroughs, reloads and clean lines
+        run: npx tsx utils/scripts/verifyMonstriquePlaythrough.test.ts
+
       - name: Front door link previews, sign-in titles and hub routes
         run: |
           npx tsx utils/scripts/verifyGameLinkPreview.test.ts

@@ -4,7 +4,7 @@ import { CARDS, TEAMS, seededHash, type TeamId } from './prototypes'
 import { rarityOf } from './progression'
 import type { CampaignSave } from './campaign'
 import { soloProblems } from './alliance'
-import { MYTHIC_WAVE_IDS } from './mythicCards'
+import { PACK_WAVE_IDS } from './mythicCards'
 
 const FEATURED = [
   'Backwater IOU',
@@ -28,7 +28,7 @@ function candidates(team: TeamId, claimed: string[]) {
   return CARDS.filter(
     (card) =>
       (card.team === team || card.team === 'mercenary') &&
-      !MYTHIC_WAVE_IDS.has(card.id) &&
+      !PACK_WAVE_IDS.has(card.id) &&
       !claimed.includes(card.id) &&
       // The ten permanent founders need no story unlock.
       !TEAMS.find((crew) => crew.id === card.team)?.creatures.includes(

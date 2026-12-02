@@ -39,11 +39,11 @@ import {
   type Side,
   type TeamId,
 } from '../slimeCity/prototypes'
-import { MYTHIC_WAVE_IDS } from '../slimeCity/mythicCards'
+import { PACK_WAVE_IDS } from '../slimeCity/mythicCards'
 
 // Constructed archetypes draw from each crew's core 40; the t-080 mythic wave
 // has its own deck sweep (verifySlimeCityMythics).
-const coreCards = CARDS.filter((c) => !MYTHIC_WAVE_IDS.has(c.id))
+const coreCards = CARDS.filter((c) => !PACK_WAVE_IDS.has(c.id))
 
 const ARCHETYPES = [
   'starter',
@@ -98,8 +98,10 @@ export function constructedDecks(team: TeamId): Deck[] {
     while (mercs.includes(hired[next]!)) next++
     mercs[i] = hired[next++]!
   }
+  // Every special costs one play since the one-vs-two-play pass, so heavy
+  // means two-play fighters, then the costliest cards.
   const heavyFirst = [...pool]
-    .sort((a, b) => clashPlayCost(b) - clashPlayCost(a))
+    .sort((a, b) => clashPlayCost(b) - clashPlayCost(a) || b.cost - a.cost)
     .map((c) => c.id)
   return [
     { team, name: 'starter', cards: starter },
@@ -121,7 +123,7 @@ export function constructedDecks(team: TeamId): Deck[] {
       cards: fill(team, [...starterFighters.slice(0, 8), ...specials]),
     },
     { team, name: 'mercs', cards: mercs },
-    // Every two-slot card in the crew first.
+    // Every two-play fighter in the crew first, then the costliest cards.
     { team, name: 'heavy', cards: fill(team, heavyFirst) },
   ]
 }

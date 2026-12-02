@@ -1103,5 +1103,12 @@
       "artImageId": 283877,
       "asset": "/monstress-convention/ui/scrapbook/deal-drums.webp"
     }
+  ],
+  "UI-PORTRAITS-R2": [
+    {
+      "key": "mc-ui-pip-portrait-neutral",
+      "artImageId": 284076,
+      "asset": "/monstress-convention/portraits/pip-neutral.webp"
+    }
   ]
 }

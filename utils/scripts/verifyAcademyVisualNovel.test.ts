@@ -17,8 +17,19 @@ import { UNANSWERED_NAMES } from '../cometAcademy/missionOffers'
 import {
   newTacticalInterlude,
   tacticalOpening,
+  tacticalResultFor,
+  validTacticalInterlude,
+  validTacticalOutcome,
 } from '../cometAcademy/tacticalInterlude'
 import { personalEncounter } from '../cometAcademy/identitySerial'
+import {
+  availablePromCrossfireStage,
+  finishPromCrossfireScene,
+  promCrossfirePending,
+  syncPromCrossfireScenes,
+  promCrossfireSceneView,
+} from '../cometAcademy/promCrossfireEncounter'
+import { endTurn } from '../everyVillainTactics/training'
 import {
   choosePromCrossfireAlliance,
   choosePromCrossfireBond,
@@ -225,6 +236,118 @@ for (const tacticalMissions of [false, true]) {
   assert.ok(restoreAcademy(JSON.parse(JSON.stringify(base))))
 }
 
+for (const partner of ['psychic-earth', 'tech-birthright'] as const) {
+  const base = Array.from({ length: 60 }, (_, index) =>
+    startFullAcademy(
+      fieldFor('alien-earth'),
+      index + 1,
+      'alien-earth',
+      'shelter',
+      'student',
+      { tacticalMissions: true, nightPatrols: false },
+    ),
+  )
+    .map((run) => ({
+      ...choosePromCrossfireAlliance(run, partner),
+      day: 12,
+      phase: 'dispatch' as const,
+    }))
+    .find((run) =>
+      incidentsFor(run).some((incident) => incident.id === 'broadcast'),
+    )!
+  assert.ok(base)
+  const night = chooseNovelNight(base, 'broadcast', 'rescue')
+  assert.equal(availablePromCrossfireStage(night), 'rooftop-broadcast')
+  const battle = newTacticalInterlude(night)!
+  assert.equal(battle.crossfireStage, 'rooftop-broadcast')
+  assert.equal(
+    battle.state.units.find((unit) => unit.id === 'priya')?.identity,
+    partner,
+  )
+  assert.equal(
+    battle.state.units.find((unit) => unit.id === 'remy')?.identity,
+    night.crossfireAlliance?.opposing,
+  )
+  assert.equal(battle.state.rules?.victory.kind, 'hold-zone')
+  assert.ok(validTacticalInterlude(battle, night))
+  assert.ok(
+    restoreAcademy(
+      JSON.parse(JSON.stringify({ ...night, tacticalBattle: battle })),
+    ),
+  )
+  assert.equal(promCrossfirePending(battle)?.id, 'roof-opening')
+  assert.ok(promCrossfireSceneView(battle, 'hero')?.lines.length)
+  assert.ok(finishPromCrossfireScene(battle, 'hero'))
+  assert.equal(finishPromCrossfireScene(battle, 'hero'), false)
+  endTurn(battle.state)
+  syncPromCrossfireScenes(battle)
+  assert.equal(promCrossfirePending(battle)?.id, 'roof-choice')
+  assert.equal(finishPromCrossfireScene(battle, 'hero'), false)
+  assert.ok(
+    finishPromCrossfireScene(
+      battle,
+      'hero',
+      partner === 'psychic-earth' ? 0 : 1,
+    ),
+  )
+  assert.ok(
+    battle.state.flags?.includes(
+      partner === 'psychic-earth' ? 'roof-warning' : 'roof-jammed',
+    ),
+  )
+  assert.ok(validTacticalInterlude(battle, night))
+  while (promCrossfirePending(battle))
+    assert.ok(finishPromCrossfireScene(battle, 'hero'))
+  battle.state.phase = 'defeat'
+  syncPromCrossfireScenes(battle)
+  assert.equal(tacticalResultFor({ ...night, tacticalBattle: battle }), null)
+  while (promCrossfirePending(battle))
+    assert.ok(finishPromCrossfireScene(battle, 'hero'))
+  const outcome = tacticalResultFor({ ...night, tacticalBattle: battle })!
+  assert.equal(outcome.grade, 'failed')
+  assert.equal(outcome.stageId, 'rooftop-broadcast')
+  assert.ok(validTacticalOutcome(outcome, night))
+  assert.equal(
+    validTacticalOutcome({ ...outcome, caseId: 'museum' }, night),
+    false,
+  )
+  const resolved = resolveDispatch({
+    ...night,
+    tacticalBattle: null,
+    tacticalResult: outcome,
+    tacticalHistory: [outcome],
+  })
+  assert.equal(resolved.phase, 'debrief')
+  assert.equal(resolved.day, night.day)
+  assert.equal(
+    resolved.reports.find((report) => report.caseId === 'broadcast')?.grade,
+    'failed',
+  )
+  assert.ok(restoreAcademy(JSON.parse(JSON.stringify(resolved))))
+  assert.equal(resolveDispatch(resolved), resolved)
+  assert.equal(
+    newTacticalInterlude({
+      ...night,
+      campaignOptions: { tacticalMissions: false, nightPatrols: false },
+    }),
+    null,
+  )
+  assert.equal(
+    availablePromCrossfireStage({ ...night, playerCaseId: 'museum' }),
+    undefined,
+  )
+  assert.equal(
+    availablePromCrossfireStage({
+      ...night,
+      assignments: [{ caseId: 'broadcast', students: ['mina'] }],
+    }),
+    undefined,
+  )
+  assert.equal(
+    availablePromCrossfireStage({ ...night, tacticalHistory: [outcome] }),
+    undefined,
+  )
+}
 const power = fieldFor(lead)
 for (const tacticalMissions of [false, true]) {
   for (const nightPatrols of [false, true]) {

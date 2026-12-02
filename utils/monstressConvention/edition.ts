@@ -420,6 +420,9 @@ export const MONSTRIQUE_GENERAL_SPEC = {
           ? {
               brief:
                 'A witty adult ghost dressed in a rented theatrical vampire cape, illustrated noir adventure portrait',
+              // The same general-safe bust her lines use on stage.
+              src: person.portrait.src,
+              alt: person.portrait.alt,
             }
           : person.portrait,
     })),

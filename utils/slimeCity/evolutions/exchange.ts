@@ -12,10 +12,8 @@ import {
   life,
   mend,
   on,
-  once,
   power,
   rescue,
-  retreat,
   revive,
   sharpen,
   stage,
@@ -102,25 +100,6 @@ export const EXCHANGE_EVOLUTIONS: Record<string, CardEvolution> = {
     2: stage('The Price of Silence', [on('enter', mend(2))]),
     3: stage('The Confessional Web', [on('enter', draw(2))]),
   },
-  // Arc: a tax tile on the floor -> it garnishes the trespasser's wages ->
-  // a garnishment order that follows the next one in, too.
-  // Trajectory: LATE BLOOMER (a second spring at L3). Counterplay: scan
-  // it; send a cheap runner first to pay both bills.
-  's1-debt-garnish': {
-    levelOneText: 'A tithe collector who grows with every kill.',
-    2: stage("The Butcher's Due", [on('enter', boss(1))]),
-    3: stage('The Unending Tithe', [on('enter', boss(2), mend(1))]),
-  },
-  // Arc: a golden handshake -> an iron grip that bills on contact -> the
-  // golden exit: take the bounty and walk out before anyone notices.
-  // Trajectory: PRICE (the payoff takes the wearer off the board).
-  // Counterplay: deny the knockout with big blockers; when it walks, the
-  // alley it leaves is open for a counter-swing.
-  's1-golden-handshake': {
-    levelOneText: 'A gilded broker who profits from knockouts.',
-    2: stage('The Hand Beneath the Counter', [on('hit', boss(1))]),
-    3: stage('The Last Rites of Commerce', [on('kill', mend(2), retreat())]),
-  },
   // Arc: a polite collector with a bill stapled to its fist -> every swing
   // is invoiced -> the clearance sale: everything must go, even its bulk.
   // Trajectory: EARLY BLOOMER, the Exchange's one weaker level three: a
@@ -179,17 +158,6 @@ export const EXCHANGE_EVOLUTIONS: Record<string, CardEvolution> = {
       cpu: 'crowd',
     },
   },
-  // Arc: a hidden parking fee -> the lien attaches to the boss's accounts
-  // -> a lien on the whole block.
-  // Trajectory: ROLE SHIFT (single bill to a block-wide charge).
-  // Counterplay: scan it, or walk an armored fighter in: armor eats the 1.
-  's2-exchange-invisible-lien': {
-    levelOneText: 'A hook butcher who strikes from below.',
-    2: stage('The Hook Takes Hold', [on('enter', boss(2))]),
-    3: stage('The Hook Claims the Street', [
-      on('enter', damage(1, 'laneFoes'), boss(1)),
-    ]),
-  },
   // Arc: the insurance pays out to someone dangerous -> claims are paid to
   // the boss -> the big payout: the policy funds the next wave.
   // Trajectory: PRICE (the payoff needs the wearer to fall). Counterplay:
@@ -198,18 +166,6 @@ export const EXCHANGE_EVOLUTIONS: Record<string, CardEvolution> = {
     levelOneText: 'An embalmer who keeps the meat fresh.',
     2: stage('The Undertaker Pays', [on('death', mend(2))]),
     3: stage('The Beneficiary Below', [on('death', draw(2), mend(3))]),
-  },
-  // Arc: a junior agent who bills only real hits -> garnishes paychecks
-  // into your vault -> garnishes at the source: every rival nearby is paid
-  // less before it swings.
-  // Trajectory: ROLE SHIFT (collector to suppressor). Counterplay: kill it
-  // and the garnish ends; pierce and big hits still get through.
-  's3-exchange-wage-garnisher': {
-    levelOneText: 'A one-drop junior agent: early blocker, paid per kill.',
-    2: stage('The Vein-Tithe', [on('hit', mend(1))]),
-    3: stage('The Veins Run Dry', [on('hit', mend(1))], {
-      hex: { n: 1, to: 'laneFoes' },
-    }),
   },
   // Arc: a mortgaged bull in armor -> the down payment clears -> the loan
   // comes due: one crushing balloon payment, or thirty years of interest.
@@ -252,17 +208,6 @@ export const EXCHANGE_EVOLUTIONS: Record<string, CardEvolution> = {
       on('enter', devolve('across')),
       on('kill', summon('nearest', 2, 2)),
     ]),
-  },
-  // Arc: a street enforcer -> every fighter it flattens pays protection
-  // money -> the hostile takeover: one open door and the boss signs over
-  // the deed, a bill paid out of both vaults at once.
-  // Trajectory: EARNED ONE-SHOT (L3 needs an empty alley, and fires once).
-  // Counterplay: always keep a blocker across it; the takeover happens
-  // once, and a goon that never lands a knockout collects nothing.
-  's3-exchange-hostile-takeover-goon': {
-    levelOneText: 'A street enforcer who toughens up with each flattened foe.',
-    2: stage("The Butcher's Protection", [on('kill', mend(1))]),
-    3: stage('The Altar Changes Hands', [once('boss', boss(2), mend(2))]),
   },
   // Arc: a bank vault on legs -> its interest pays the boss every round ->
   // the vault opens and every neighbor gets a cut for good.
@@ -337,65 +282,5 @@ export const EXCHANGE_EVOLUTIONS: Record<string, CardEvolution> = {
     3: stage('The Night Procession', [
       on('enter', sharpen(2, 'target'), grant('bulldoze', 'target')),
     ]),
-  },
-  // Arc: a late-fee sticker -> the fee is collected on the spot -> fees on
-  // fees: the bigger the vehicle, the bigger the boot.
-  // Trajectory: SITUATIONAL (anti-heavy). Counterplay: send a cheap
-  // fighter in first; a scan voids every fee.
-  's3-exchange-late-fee-sticker': {
-    levelOneText: 'A glyph acolyte who marks debtors.',
-    2: stage('The First Drop of Blood', [on('enter', mend(2))]),
-    3: stage('The Blood Keeps Flowing', [
-      on('enter', mend(2)),
-      on('hit', when('targetHeavy', boss(3))),
-    ]),
-  },
-  // Arc: a concealed escrow cord -> the funds are held for your boss ->
-  // the escrow agent arrives in person to collect from the rooted debtor.
-  // Trajectory: ROLE SHIFT (trap to recruiter). Counterplay: scan it; the
-  // agent is a small echo that a real fighter brushes aside.
-  's3-exchange-escrow-snare': {
-    levelOneText: 'A reliquary keeper whose chain holds debtors.',
-    2: stage('The Sealed Reliquary', [on('enter', mend(1))]),
-    3: stage("The Reliquary's Keeper", [on('enter', summon('nearest', 2, 2))]),
-  },
-  // Arc: a legal notice in the alley -> a flank clause that catches the
-  // fighters trying to go around -> the repo truck hauls off the boss's
-  // things.
-  // Trajectory: STEADY (anti-flank, then a boss drain). Counterplay: scan
-  // it; armored flankers shrug the 1.
-  's3-exchange-repossession-notice': {
-    levelOneText: 'A bone-cart driver who collects what is owed.',
-    2: stage('The Side Door to the Crypt', [
-      on('enter', damage(1, 'adjacentFoes')),
-    ]),
-    3: stage('The Bone Cart', [
-      on('enter', damage(1, 'adjacentFoes'), boss(2)),
-    ]),
-  },
-  // Arc: courier greaves for the ledger runner -> paperwork moves first ->
-  // hand-delivered debt: an open alley bills the boss at the door.
-  // Trajectory: LATE BLOOMER (situational at L3). Counterplay: keep a
-  // blocker across the wearer; ambush spends its edge on the first strike.
-  's3-exchange-ledger-greaves': {
-    levelOneText: 'A fast pallbearer who arrives swinging.',
-    2: stage('The Swiftest Funeral', [on('enter', grant('ambush', 'self'))]),
-    3: stage('A Summons at the Door', [
-      on('enter', grant('ambush', 'self')),
-      on('boss', boss(2)),
-    ]),
-  },
-  // Arc: a collection badge -> deputized: knockouts pay the boss -> the
-  // marshal's badge: the whole street fights harder beside the wearer.
-  // Trajectory: ROLE SHIFT (hunter to leader). Counterplay: kill the
-  // wearer and the aura ends; keep its neighbors' alleys clear.
-  's3-exchange-collection-badge': {
-    levelOneText: 'A sigil priest who feeds on every knockout.',
-    2: stage('Anointed in Tallow', [on('kill', mend(2))]),
-    3: stage(
-      'Marshal of the Bone Tithe',
-      [on('enter', grant('collect', 'adjacentAllies'))],
-      { aura: { n: 1, to: 'adjacentAllies' } },
-    ),
   },
 }

@@ -19,6 +19,7 @@ import {
   newChapterTwo,
   restoreCase,
   switchInvestigator,
+  trimTranscript,
   type CaseAction,
   type CaseResult,
   type CaseState,
@@ -487,11 +488,12 @@ export const useMonstriquePublicStore = defineStore('monstriquePublic', () => {
     scheduleAccountSave(mode)
   }
 
-  function commit(result: CaseResult): void {
-    if (!result.changed) {
-      feedback.value = result.line
+  function commit(given: CaseResult): void {
+    if (!given.changed) {
+      feedback.value = given.line
       return
     }
+    const result = { ...given, state: trimTranscript(given.state) }
     const prev = state.value
     activeCutscene.value =
       cutsceneTriggeredBy(state.value, result.state, audience.value) ??

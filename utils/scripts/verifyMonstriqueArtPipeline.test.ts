@@ -440,6 +440,8 @@ const deliveredArt = (id: number) =>
   (id >= ART_FIXES_ART.low && id <= ART_FIXES_ART.high) ||
   id === 282288 ||
   id === 282992 ||
+  // The Midnight City map, CH1-CITY-AND-CONVENTION-R1 (t-012).
+  id === 280964 ||
   (id >= CHAPTER_ONE_ART.low && id <= CHAPTER_ONE_ART.high) ||
   (id >= CHAPTER_TWO_ART.low && id <= CHAPTER_TWO_ART.high) ||
   (id >= CHAPTER_THREE_ART.low && id <= CHAPTER_THREE_ART.high) ||
@@ -449,6 +451,7 @@ assert.deepEqual(
   painted.sort(),
   [
     'balcony',
+    'city-map',
     ...CHAPTER_TWO_ROOM_IDS,
     ...CHAPTER_THREE_ROOM_IDS,
     ...CHAPTER_FOUR_ROOM_IDS,
@@ -484,7 +487,11 @@ for (const room of painted) {
         )
     }
 }
-assert.ok(!ROOM_BACKDROPS['city-map'] && !ROOM_BACKDROPS['convention-center'])
+// The convention center's delivered painting (280966) put male monsters on
+// a monster-women franchise's banner and men's headshots on Cleo's table, so
+// it is not wired: it needs a re-render, and keeps the vector stage until
+// one is delivered (t-012).
+assert.ok(!ROOM_BACKDROPS['convention-center'])
 for (const [id, figure] of Object.entries(CAST_FIGURES)) {
   assert.match(figure.src, /^\/monstress-convention\/cast\/[a-z]+\.webp$/)
   assert.ok(publicFile(figure.src), figure.src + ' is committed')
@@ -854,7 +861,11 @@ assert.equal(
   '/monstress-convention/portraits/iris-neutral.webp',
   'Iris has a painted bust (UI-PORTRAITS-R1, t-029)',
 )
-assert.equal(portraitFor('pip', 'neutral'), null)
+assert.equal(
+  portraitFor('pip', 'neutral')?.src,
+  '/monstress-convention/portraits/pip-neutral.webp',
+  'Pip has a painted bust for his scrapbook page (UI-PORTRAITS-R2, t-012)',
+)
 assert.match(
   scene,
   /v-if="backdrop"[\s\S]*?:src="backdrop\.src"[\s\S]*?:alt="backdrop\.alt"[\s\S]*?<svg\s+v-else[\s\S]*?data-testid="monstrique-room-fallback"/,

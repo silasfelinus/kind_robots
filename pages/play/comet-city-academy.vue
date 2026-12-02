@@ -138,7 +138,7 @@
             v-else-if="store.tactical && run"
             :battle="store.tactical"
             :rival-name="
-              run.day < 15
+              run.day < 15 && !store.tactical.crossfireStage
                 ? 'UNKNOWN CHALLENGER'
                 : (opponent?.hero.alias ?? 'THE RIVAL')
             "
@@ -157,6 +157,7 @@
             @support="store.battleSupport"
             @retreat="store.battleRetreat"
             @finish="store.battleResolve"
+            @scene="store.battleScene"
           />
           <template v-else-if="!store.loaded">
             <p class="cca-muted">Loading your academy record…</p>
@@ -710,7 +711,12 @@
                 data-testid="academy-novel-tactical"
                 @click="store.startBattle()"
               >
-                OPTIONAL: PLAY THIS BATTLE TACTICALLY ↗
+                {{
+                  availablePromCrossfireStage(run)
+                    ? 'OPTIONAL: PLAY CROSSFIRE · ROOFTOP BROADCAST'
+                    : 'OPTIONAL: PLAY THIS BATTLE TACTICALLY'
+                }}
+                ↗
               </button>
               <button
                 type="button"
@@ -1356,7 +1362,11 @@
                 <span>
                   ✦ PLAY THE TACTICAL FIGHT ·
                   {{
-                    run.day < 15 ? 'YOUR ORIGIN MISSION' : opponent?.hero.alias
+                    availablePromCrossfireStage(run)
+                      ? 'CROSSFIRE · ROOFTOP BROADCAST'
+                      : run.day < 15
+                        ? 'YOUR ORIGIN MISSION'
+                        : opponent?.hero.alias
                   }}
                   <small
                     >Move your squad on a cover-and-line-of-sight battlefield.
@@ -1736,6 +1746,7 @@ import {
   promCrossfireChoices,
   promCrossfireBondChoices,
 } from '~/utils/cometAcademy/promCrossfireAlliance'
+import { availablePromCrossfireStage } from '~/utils/cometAcademy/promCrossfireEncounter'
 import { personalCastFor } from '~/utils/everyVillainTactics/personalCasts'
 import type { PlayerForm } from '~/utils/cometAcademy/protagonistEvolution'
 import { campaignVillain } from '~/utils/cometAcademy/campaign'

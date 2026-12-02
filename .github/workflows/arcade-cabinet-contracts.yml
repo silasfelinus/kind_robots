@@ -190,7 +190,13 @@ jobs:
         run: npx tsx utils/scripts/verifyRepairRampageHarbour.test.ts
         env:
           REPAIR_HARBOUR_REPLAY: cabinet-contract-shots/repair-rampage/harbourside-replay.json
-      - name: Repair Rampage — ten towns and region bosses at 390/768/1440
+      - name: Repair Rampage — continuous full tour input replay
+        if: always()
+        run: npx tsx utils/scripts/verifyRepairRampageHarbour.test.ts
+        env:
+          REPAIR_FULL: '1'
+          REPAIR_HARBOUR_REPLAY: cabinet-contract-shots/repair-rampage/full-tour-replay.json
+      - name: Repair Rampage — 25 towns and region bosses at 390/768/1440
         if: always()
         run: node utils/scripts/verifyRepairRampageCabinet.browser.test.mjs
         env:

@@ -56,7 +56,7 @@ export function thermalPhase(tick: number): 'quiet' | 'warning' | 'active' {
   return phase < 75 ? 'quiet' : phase < 105 ? 'warning' : 'active'
 }
 
-export type GuardianKind = 'grinder' | 'kiln' | 'geode' | 'mischief'
+export type GuardianKind = 'tumble' | 'grinder' | 'kiln' | 'geode' | 'mischief'
 export type Guardian = {
   kind: GuardianKind
   phase: 1 | 2 | 3
@@ -68,6 +68,7 @@ export type Guardian = {
 }
 
 export const GUARDIAN_NAME = {
+  tumble: 'THE BIG TUMBLE',
   grinder: 'GLACIER GRINDER',
   kiln: 'KILN CRAWLER',
   geode: 'GEODE MATRIARCH',
@@ -75,15 +76,17 @@ export const GUARDIAN_NAME = {
 } as const
 
 export function guardianForSection(section: number): GuardianKind | null {
-  return section === 10
-    ? 'grinder'
-    : section === 15
-      ? 'kiln'
-      : section === 20
-        ? 'geode'
-        : section === 26
-          ? 'mischief'
-          : null
+  return section === 5
+    ? 'tumble'
+    : section === 10
+      ? 'grinder'
+      : section === 15
+        ? 'kiln'
+        : section === 20
+          ? 'geode'
+          : section === 26
+            ? 'mischief'
+            : null
 }
 
 export function newGuardian(kind: GuardianKind): Guardian {
@@ -101,6 +104,11 @@ export function hitGuardian(b: Guardian): boolean {
 }
 
 export const GUARDIAN_HINTS = {
+  tumble: [
+    'ZAP THE KNEES ON THE WIND-UP',
+    'THREE ROLLERS - ZAP OR JUMP',
+    'STAY LOW UNDER THE BOUNCE',
+  ],
   grinder: ['ZAP THE HEADLAMPS', 'JUMP THE CREVASSES', 'ZAP THE PLOUGH BLADE'],
   geode: [
     'JUMP AND ZAP THE FACETS',

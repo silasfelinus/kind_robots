@@ -747,7 +747,7 @@ export const ARCADE_GAMES: ArcadeGameMeta[] = [
     title: 'Rover Ramble',
     riffsOn: 'Moon Patrol',
     blurb:
-      'Roll a six-wheeled rover across a bumpy moon. Jump the craters, zap the boulders ahead, and shoot up at the meteor sprites that swoop overhead dropping pebbles. Reach each lettered checkpoint under par for a bigger bonus; from section 4, boulders roll in to meet you.',
+      'Drive the Five Moons Rally from A to Z, towing care crates through ice, lava, crystal arches and the dark Far Side. Collect 25 gems, face five Guardians, unlock Championship and the golden rover, then race your best moon splits or take on Endless Ramble. Tandem pairs a driver with a gunner.',
     howTo: [
       'RIGHT FASTER  LEFT SLOWER',
       'UP JUMP  B TOOL (OR JUMP)',
@@ -760,6 +760,10 @@ export const ARCADE_GAMES: ArcadeGameMeta[] = [
       'TANDEM: P1 DRIVES',
       'P2 A ZAP, UP/LEFT AIM',
       'P2 B TURRET POD',
+      'RALLY CLEAR UNLOCKS CHAMPIONSHIP',
+      '25 GEMS + CHAMPIONSHIP = GOLD',
+      'TIME ATTACK: BEST SPLITS + STAMPS',
+      'ENDLESS RAMBLE: RANKED SOLO',
     ],
     width: 320,
     height: 240,

@@ -10,7 +10,7 @@
 //   npx tsx utils/scripts/reportSavePlumberClearTimes.ts 2-1 2-2  # some
 //   npx tsx utils/scripts/reportSavePlumberClearTimes.ts --json
 import { TICK_MS } from '../arcade/loop'
-import { CAMPAIGN } from '../arcade/games/savePlumberLevels'
+import { CAMPAIGN, TILE } from '../arcade/games/savePlumberLevels'
 import { createSavePlumberPreview } from '../arcade/games/savePlumberPreview'
 import { emptyInput } from '../arcade/types'
 
@@ -35,11 +35,26 @@ export function measureClearTime(index: number): ClearTime {
   const input = emptyInput()
   let ticks = 0
   let deaths = 0
+  let furthestX = game.hero.x
+  const deathPositions = new Map<string, number>()
   while (!game.cleared.length && ticks < LIMIT_TICKS) {
     const before = game.mode
+    const { x, y } = game.hero
     game.update(input)
-    if (game.mode === 'dying' && before !== 'dying') deaths++
+    furthestX = Math.max(furthestX, game.hero.x)
+    if (game.mode === 'dying' && before !== 'dying') {
+      deaths++
+      const position = `${Math.floor(x / TILE)},${Math.floor(y / TILE)}`
+      deathPositions.set(position, (deathPositions.get(position) ?? 0) + 1)
+    }
     ticks++
+  }
+  if (!game.cleared.includes(def.code)) {
+    console.error(
+      `${def.code} replay: furthest column ${Math.floor(furthestX / TILE)}, ` +
+        `final column ${Math.floor(game.hero.x / TILE)}, mode ${game.mode}; ` +
+        `death tiles: ${JSON.stringify(Object.fromEntries(deathPositions))}`,
+    )
   }
   return {
     code: def.code,

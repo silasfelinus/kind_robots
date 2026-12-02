@@ -2,7 +2,8 @@
 import { COLS, ROWS, parseGarden } from './gardens'
 import type { GardenPlan } from './gardens'
 
-export type SeasonBossKind = 'thimble' | 'kettle' | 'tangle' | 'glacier'
+export type SeasonBossKind =
+  'thimble' | 'kettle' | 'tangle' | 'glacier' | 'wiggleworth'
 export type SeasonBoss = {
   kind: SeasonBossKind
   phase: 1 | 2 | 3
@@ -20,6 +21,7 @@ export const BOSS_NAMES = {
   kettle: 'OLD KETTLE',
   tangle: 'THE TANGLE',
   glacier: 'GRANDMOTHER GLACIER',
+  wiggleworth: 'WIGGLEWORTH',
 } as const
 
 export const BOSS_HINTS = {
@@ -43,13 +45,24 @@ export const BOSS_HINTS = {
     'DODGE ICICLES AND PUFF',
     'SLUMP THE ROLLING ICE BALL',
   ],
+  wiggleworth: [
+    'PUFF EACH GLOWING RING',
+    'CLEAR THE FOUR SEASONS',
+    'SING WITH LULLABY BUBBLES',
+  ],
 } as const
 
 export function bossForGarden(level: number): SeasonBossKind | null {
   return (
-    ({ 6: 'thimble', 12: 'kettle', 18: 'tangle', 24: 'glacier' } as const)[
-      level as 6 | 12 | 18 | 24
-    ] ?? null
+    (
+      {
+        6: 'thimble',
+        12: 'kettle',
+        18: 'tangle',
+        24: 'glacier',
+        25: 'wiggleworth',
+      } as const
+    )[level as 6 | 12 | 18 | 24 | 25] ?? null
   )
 }
 
@@ -59,7 +72,7 @@ export function newSeasonBoss(kind: SeasonBossKind): SeasonBoss {
     phase: 1,
     hp: kind === 'thimble' ? 12 : kind === 'tangle' ? 2 : 6,
     ticks: 0,
-    x: kind === 'tangle' ? 4 : 8,
+    x: kind === 'tangle' ? 4 : kind === 'wiggleworth' ? 2 : 8,
     y: 7,
     lastPuff: 0,
     steamRow: 7,
@@ -106,6 +119,10 @@ export function bossArena(kind: SeasonBossKind): GardenPlan {
       for (const x of [10, 11, 12]) set(x, y, '2')
     }
     set(8, 2, '#')
+  } else if (kind === 'wiggleworth') {
+    set(4, 3, 'T')
+    set(11, 3, 'T')
+    set(3, 2, '#')
   } else {
     set(4, 3, 'T')
     set(11, 3, 'T')
@@ -118,9 +135,22 @@ export function bossArena(kind: SeasonBossKind): GardenPlan {
       kettle: 'summer',
       tangle: 'autumn',
       glacier: 'winter',
+      wiggleworth: 'autumn',
     }[kind] as GardenPlan['season'],
-    springs: kind === 'tangle' ? [{ x: 8, y: 2 }] : [],
-    frost: kind === 'glacier' ? [{ x: 2, y: 2, width: 12, height: 4 }] : [],
+    springs:
+      kind === 'tangle'
+        ? [{ x: 8, y: 2 }]
+        : kind === 'wiggleworth'
+          ? [{ x: 3, y: 2 }]
+          : [],
+    clay: kind === 'wiggleworth' ? [{ x: 1, y: 2, width: 3, height: 8 }] : [],
+    dark: kind === 'wiggleworth' ? [{ x: 11, y: 6, width: 4, height: 5 }] : [],
+    frost:
+      kind === 'glacier'
+        ? [{ x: 2, y: 2, width: 12, height: 4 }]
+        : kind === 'wiggleworth'
+          ? [{ x: 11, y: 2, width: 4, height: 4 }]
+          : [],
     icicles:
       kind === 'glacier'
         ? [

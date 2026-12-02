@@ -56,6 +56,7 @@ import {
 } from '../arcade/burrowBuddy/rules'
 import type { SlumpWorld } from '../arcade/burrowBuddy/rules'
 import { bossArena, type SeasonBoss } from '../arcade/burrowBuddy/bosses'
+import { WarmDeep } from '../arcade/burrowBuddy/finale'
 import {
   readBurrowSave,
   shedPrice,
@@ -108,6 +109,10 @@ type Game = {
   levelTick: number
   boss: SeasonBoss | null
   bossDefeated: boolean
+  deep: WarmDeep | null
+  golden: number
+  year: number
+  ending: 'normal' | 'true' | null
   water: Set<number>
   beginBoss(kind: SeasonBoss['kind']): void
   advanceBoss(): void
@@ -600,6 +605,104 @@ const BUDDY = '..........@.....'
     'the recovery window permits a physical slump finish',
   )
   game.render(stub)
+}
+
+// Both directions are continuous input-only journeys through the same
+// 48-row shaft. No position changes outside the controller.
+for (const escape of [false, true]) {
+  const deep = new WarmDeep(escape)
+  for (let tick = 0; tick < 5000 && !deep.done && !deep.failed; tick++)
+    deep.update(deep.pilot())
+  assert.ok(
+    deep.done && !deep.failed,
+    'the authored vertical route is traversable',
+  )
+}
+{
+  const game = play(7)
+  game.startLevel(25)
+  for (let tick = 0; tick < 5000 && game.deep; tick++)
+    game.update(game.demoInput())
+  assert.equal(game.boss?.kind, 'wiggleworth')
+  // Stage the ring-hit windows, then use actual bubble inputs.
+  for (let i = 0; i < 6; i++) {
+    game.boss!.ticks = 120
+    place(game, Math.round(game.boss!.x), 9, 0)
+    game.update(frame({}, { a: true }))
+  }
+  assert.equal(game.boss?.phase, 2)
+  game.enemies = []
+  game.updateBoss()
+  assert.equal(game.boss?.phase, 3)
+  place(game, 8, 9, 0)
+  for (let i = 0; i < 8; i++) game.update(frame({}, { a: true }))
+  assert.ok(game.deep?.escape)
+  game.golden = 15
+  for (let tick = 0; tick < 5000 && game.deep; tick++)
+    game.update(game.demoInput())
+  assert.equal(game.level, 26)
+  assert.equal(game.plan.id, 'moonlit-greenhouse')
+  assert.equal(game.remainingTargets.length, 12)
+  game.enemies = []
+  for (let tick = 0; tick < 12000 && !game.ending; tick++)
+    game.update(game.demoInput())
+  assert.equal(
+    game.remainingTargets.length,
+    0,
+    'collect every greenhouse prize',
+  )
+  assert.equal(game.ending, 'true')
+  assert.equal(game.save?.ending, 'true')
+  game.render(stub)
+  game.update(frame({}, { a: true }))
+  assert.equal(game.year, 2)
+  assert.equal(game.level, 1)
+  assert.equal(game.golden, 0)
+  assert.equal(game.save?.year, 2)
+}
+{
+  const game = play(7)
+  game.startLevel(3)
+  game.enemies = []
+  game.remainingTargets = []
+  game.update(frame())
+  assert.equal(game.golden, 1, 'a clean special patch under par earns its seed')
+  idle(game, 150)
+  game.startLevel(9)
+  game.levelTick = game.plan.par * 60 + 1
+  game.enemies = []
+  game.remainingTargets = []
+  game.update(frame())
+  assert.equal(game.golden, 1, 'an over-par patch cannot earn gold')
+}
+{
+  const game = play(7)
+  game.startLevel(25)
+  game.beginBoss('wiggleworth')
+  game.deep = null
+  game.advanceBoss()
+  game.advanceBoss()
+  game.advanceBoss()
+  for (let tick = 0; tick < 5000 && game.deep; tick++)
+    game.update(game.demoInput())
+  assert.equal(game.ending, 'normal', 'no four seeds means the normal ending')
+  const saved = game.save!
+  assert.equal(saved.ending, 'normal')
+  const resumed = burrowBuddy.create({
+    rng: mulberry32(7),
+    sound: { play: () => {} },
+    demo: false,
+    hiScore: 0,
+    resume: saved,
+  }) as unknown as Game
+  assert.equal(resumed.ending, 'normal')
+  assert.equal(
+    resumed.score,
+    saved.score,
+    'resuming credits does not repay them',
+  )
+  assert.equal(readBurrowSave({ ...saved, golden: 16 }), null)
+  assert.equal(readBurrowSave({ ...saved, year: 3 }), null)
 }
 
 // Season saves are small immutable snapshots, and purchases persist before departure.

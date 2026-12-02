@@ -51,6 +51,7 @@ import {
   PERSONAL_CASTS,
   personalCastFor,
   personalPartnerCast,
+  allocatePersonalPartner,
   personalPartnerChoices,
 } from '../everyVillainTactics/personalCasts'
 import {
@@ -62,6 +63,7 @@ import {
   crossfireStorytellerFinale,
   storytellerSceneNodes,
   storytellerRelationshipTestimony,
+  storytellerRouteFor,
   type StorytellerRelationship,
 } from '../everyVillainTactics/crossfireStorytellers'
 import {
@@ -439,6 +441,77 @@ for (const person of IDENTITY_ARCS) {
 const pilotLead = 'alien-earth'
 const pilotFoil = 'accident-earth'
 const pilotCandidates = personalPartnerChoices(pilotLead)
+const pilotRegistry = storytellerRouteFor(pilotLead)!
+assert.ok(pilotRegistry)
+assert.deepEqual(
+  Object.keys(pilotRegistry.profiles).sort(),
+  pilotCandidates.map((candidate) => candidate.signature).sort(),
+)
+for (const candidate of pilotCandidates) {
+  const profile = pilotRegistry.profiles[candidate.signature]!
+  assert.ok(profile)
+  for (const view of ['hero', 'villain'] as const) {
+    assert.equal(profile.chapters[view].length, 6)
+    assert.ok(
+      profile.chapters[view].every(
+        (chapter) =>
+          Object.values(chapter).length === 6 &&
+          Object.values(chapter).every((line) => line.length > 20),
+      ),
+    )
+  }
+  assert.equal(Object.keys(profile.relationships).length, 8)
+  assert.equal(profile.finale.sidekick.length, 4)
+  assert.equal(profile.finale.henchman.length, 4)
+}
+assert.equal(storytellerRouteFor('accident-fire'), undefined)
+assert.equal(storytellerRouteFor('__proto__'), undefined)
+assert.deepEqual(
+  crossfireStorytellers(pilotLead, 'psychic-earth', 'hero', -1, 'opening'),
+  [],
+)
+assert.deepEqual(
+  crossfireStorytellers(pilotLead, 'psychic-earth', 'hero', 0.5, 'opening'),
+  [],
+)
+const canonicalPilotCast = personalCastFor(pilotLead)!
+assert.equal(
+  allocatePersonalPartner(
+    pilotLead,
+    canonicalPilotCast,
+    [pilotCandidates[0]!, pilotCandidates[0]!],
+    'psychic-earth',
+  ),
+  undefined,
+)
+assert.equal(
+  allocatePersonalPartner(
+    pilotLead,
+    canonicalPilotCast,
+    [pilotCandidates[0]!, { signature: pilotFoil, offer: 'invalid' }],
+    'psychic-earth',
+  ),
+  undefined,
+)
+assert.equal(
+  allocatePersonalPartner(
+    pilotLead,
+    canonicalPilotCast,
+    [pilotCandidates[0]!, { signature: 'magic-earth', offer: 'invalid' }],
+    'psychic-earth',
+  ),
+  undefined,
+)
+assert.equal(
+  allocatePersonalPartner(
+    pilotLead,
+    canonicalPilotCast,
+    [pilotCandidates[0]!, { signature: pilotLead, offer: 'invalid' }],
+    'psychic-earth',
+  ),
+  undefined,
+)
+
 assert.deepEqual(
   pilotCandidates.map((candidate) => candidate.signature),
   ['psychic-earth', 'tech-birthright'],

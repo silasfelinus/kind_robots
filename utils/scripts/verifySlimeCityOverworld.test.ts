@@ -114,12 +114,12 @@ const artIds = [
 ]
 assert.equal(
   SLIME_CITY_ART_COUNT,
-  848,
-  '233 curated ids plus the 2026-11-07 art pass: 542 verified renders (217 cards, 263 board tokens, 60 story plates, 2 attacks), plus 11 new Ironjaw board-token moods from the 2026-11-09 ogre redo, plus the lizard Union Cook (2026-11-10), plus the title key art and two re-rendered cards (2026-11-11), plus 17 journey epilogue plates (2026-11-12) and the Ironjaw journey-left redo (2026-11-14), plus 16 key journey scene plates (2026-11-14) and the riot curfew-on-joy and exchange closing-of-the-book redos (2026-11-14), plus five redo-3 cards and the Clash playmat (2026-11-14), plus two redo-4 cards, the exchange chapter-5 defeat plate and the registered TURF court (2026-11-14), plus three lizard Union Lunch Lady board tokens (2026-11-15), plus nine design-pass cards (five Colossus desks, two panto halves and the two fused forms, 2026-12-02)',
+  850,
+  '233 curated ids plus the 2026-11-07 art pass: 542 verified renders (217 cards, 263 board tokens, 60 story plates, 2 attacks), plus 11 new Ironjaw board-token moods from the 2026-11-09 ogre redo, plus the lizard Union Cook (2026-11-10), plus the title key art and two re-rendered cards (2026-11-11), plus 17 journey epilogue plates (2026-11-12) and the Ironjaw journey-left redo (2026-11-14), plus 16 key journey scene plates (2026-11-14) and the riot curfew-on-joy and exchange closing-of-the-book redos (2026-11-14), plus five redo-3 cards and the Clash playmat (2026-11-14), plus two redo-4 cards, the exchange chapter-5 defeat plate and the registered TURF court (2026-11-14), plus three lizard Union Lunch Lady board tokens (2026-11-15), plus nine design-pass cards (five Colossus desks, two panto halves and the two fused forms, 2026-12-02), plus two dedicated title controls',
 )
 // 23 boss mood portraits (2026-11-11 PT) plus the lizard Forewoman Rivet
 // 'ready' portrait (2026-11-15 PT) sit outside SLIME_CITY_ART_COUNT.
-assert.equal(artIds.length, 848 + 24)
+assert.equal(artIds.length, SLIME_CITY_ART_COUNT + 24)
 // Boss reactions for the Clash versus console: every key is
 // '<crew>/<ready|hit|gloat|beaten>' for a real crew.
 for (const key of Object.keys(SLIME_CITY_ART.bosses)) {
@@ -140,6 +140,8 @@ assert.equal(
   'lizard Forewoman Rivet',
 )
 assert.ok(slimeArtId('ui', 'title-splash'), 'Generated title key art')
+assert.equal(slimeArtId('ui', 'achievements-control'), 283383)
+assert.equal(slimeArtId('ui', 'settings-control'), 283384)
 // Evolution paintings (2026-11-11 PT curation of the Krea escalation ledgers):
 // every key names a real card and level, and no painting is reused.
 const evolutionKeys = Object.keys(SLIME_CITY_ART.evolutions)

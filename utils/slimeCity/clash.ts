@@ -270,6 +270,14 @@ export interface ClashOptions {
    */
   openingHand?: Partial<Record<Side, number>>
   towerLevelTwo?: readonly string[]
+  /**
+   * Silas, 2026-12-02 PT, Tower slot reels: "Start with 1/1 creature in each
+   * lane." An N/N Rat echo (1 to 3) stands in every alley on that side before
+   * the first turn. Echoes are battlefield-only, never deck cards.
+   */
+  openingEchoes?: Partial<Record<Side, number>>
+  /** Tower curse: the rival's first N draws (top of the deck) are level 2. */
+  enemyLevelTwo?: number
 }
 
 export interface ClashState {
@@ -1582,6 +1590,17 @@ export function createClash(
   )
   for (const id of options.towerLevelTwo ?? []) {
     if (s.decks.player.includes(id)) s.levels.player[id] = 2
+  }
+  for (const id of s.decks.enemy.slice(
+    0,
+    clamp(Math.round(options.enemyLevelTwo ?? 0), 0, 6),
+  ))
+    s.levels.enemy[id] = Math.max(2, s.levels.enemy[id] ?? 1)
+  for (const side of ['player', 'enemy'] as const) {
+    const size = clamp(Math.round(options.openingEchoes?.[side] ?? 0), 0, 3)
+    if (!size) continue
+    for (let lane = 0; lane < CLASH_LANES; lane++)
+      summonEcho(s, side, 'rat', lane, size, size)
   }
   startTurn(s, 'player')
   if (s.dealEarly) {

@@ -75,16 +75,12 @@ assert.equal(
 reloadedPins.setPinned('/admin/slime-city', true)
 assert.equal(reloadedPins.isPinned('/admin/slime-city'), false)
 
-lab.setDefaultClashFormat('solo')
-assert.equal(preferences.get('kr-slime-city-clash-format-v1'), 'solo')
-lab.clashFormat = 'alliance'
-lab.deckFormat = 'alliance'
-lab.hydrateClashFormat()
+// One deck system (t-104): there is no saved Solo/Alliance preference; a
+// crew's free starter is the default deck on every device.
 assert.equal(lab.clashFormat, 'solo')
 assert.equal(lab.deckFormat, 'solo')
-preferences.set('kr-slime-city-clash-format-v1', 'invalid')
-lab.hydrateClashFormat()
-assert.equal(lab.clashFormat, 'solo', 'Invalid saved preferences are ignored')
+assert.equal('setDefaultClashFormat' in lab, false)
+assert.equal('hydrateClashFormat' in lab, false)
 assert.equal(lab.reducedMotion, false)
 lab.setReducedMotion(true)
 assert.equal(preferences.get('kr-slime-city-reduced-motion-v1'), 'on')
@@ -145,8 +141,6 @@ Object.defineProperty(globalThis, 'window', {
     },
   },
 })
-assert.doesNotThrow(() => lab.hydrateClashFormat())
-assert.doesNotThrow(() => lab.setDefaultClashFormat('alliance'))
 assert.doesNotThrow(() => lab.hydrateReducedMotion())
 assert.doesNotThrow(() => lab.setReducedMotion(true))
 assert.equal(lab.reducedMotion, true)
@@ -163,7 +157,7 @@ assert.doesNotThrow(() => lab.hydrateClashSpeed())
 assert.doesNotThrow(() => lab.setClashSpeed('relaxed'))
 assert.equal(lab.clashSpeed, 'relaxed')
 lab.setClashSpeed('normal')
-assert.equal(lab.clashFormat, 'alliance')
+assert.equal(lab.clashFormat, 'solo')
 delete (globalThis as { window?: unknown }).window
 
 const journeys = new Map<string, string>()

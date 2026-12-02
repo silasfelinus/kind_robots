@@ -114,12 +114,12 @@ const artIds = [
 ]
 assert.equal(
   SLIME_CITY_ART_COUNT,
-  839,
-  '233 curated ids plus the 2026-11-07 art pass: 542 verified renders (217 cards, 263 board tokens, 60 story plates, 2 attacks), plus 11 new Ironjaw board-token moods from the 2026-11-09 ogre redo, plus the lizard Union Cook (2026-11-10), plus the title key art and two re-rendered cards (2026-11-11), plus 17 journey epilogue plates (2026-11-12) and the Ironjaw journey-left redo (2026-11-14), plus 16 key journey scene plates (2026-11-14) and the riot curfew-on-joy and exchange closing-of-the-book redos (2026-11-14), plus five redo-3 cards and the Clash playmat (2026-11-14), plus two redo-4 cards, the exchange chapter-5 defeat plate and the registered TURF court (2026-11-14), plus three lizard Union Lunch Lady board tokens (2026-11-15)',
+  848,
+  '233 curated ids plus the 2026-11-07 art pass: 542 verified renders (217 cards, 263 board tokens, 60 story plates, 2 attacks), plus 11 new Ironjaw board-token moods from the 2026-11-09 ogre redo, plus the lizard Union Cook (2026-11-10), plus the title key art and two re-rendered cards (2026-11-11), plus 17 journey epilogue plates (2026-11-12) and the Ironjaw journey-left redo (2026-11-14), plus 16 key journey scene plates (2026-11-14) and the riot curfew-on-joy and exchange closing-of-the-book redos (2026-11-14), plus five redo-3 cards and the Clash playmat (2026-11-14), plus two redo-4 cards, the exchange chapter-5 defeat plate and the registered TURF court (2026-11-14), plus three lizard Union Lunch Lady board tokens (2026-11-15), plus nine design-pass cards (five Colossus desks, two panto halves and the two fused forms, 2026-12-02)',
 )
 // 23 boss mood portraits (2026-11-11 PT) plus the lizard Forewoman Rivet
 // 'ready' portrait (2026-11-15 PT) sit outside SLIME_CITY_ART_COUNT.
-assert.equal(artIds.length, 839 + 24)
+assert.equal(artIds.length, 848 + 24)
 // Boss reactions for the Clash versus console: every key is
 // '<crew>/<ready|hit|gloat|beaten>' for a real crew.
 for (const key of Object.keys(SLIME_CITY_ART.bosses)) {
@@ -145,8 +145,8 @@ assert.ok(slimeArtId('ui', 'title-splash'), 'Generated title key art')
 const evolutionKeys = Object.keys(SLIME_CITY_ART.evolutions)
 assert.equal(
   evolutionKeys.length,
-  425 + 56 + 3 + 4 + 2 + 130 + 2,
-  '425 curated L2/L3 evolution paintings plus 56 Ironjaw lizard stages, 3 redo-1, 4 redo-2 and 2 redo-3 keepers (t-044), 130 EVOLUTIONS-REMAINING keepers and 2 rerender keepers (t-012)',
+  425 + 56 + 3 + 4 + 2 + 130 + 2 + 14,
+  '425 curated L2/L3 evolution paintings plus 56 Ironjaw lizard stages, 3 redo-1, 4 redo-2 and 2 redo-3 keepers (t-044), 130 EVOLUTIONS-REMAINING keepers and 2 rerender keepers (t-012), 14 design-pass stages for the Colossus desks and panto halves (2026-12-02)',
 )
 // ANARKISS round 2 replaces art, rather than adding catalog or evolution keys.
 // A missing ledger ID leaves a card or stage painted in the retired Riot style.
@@ -156,20 +156,26 @@ const anarkissCards = Object.values(SLIME_CITY_ART.cards).filter(
 const anarkissEvolutions = Object.values(SLIME_CITY_ART.evolutions).filter(
   (id) => id >= 269730 && id <= 269791,
 )
-assert.equal(anarkissCards.length, 40, 'all 40 Anarkiss base cards repainted')
+// The 2026-12-02 design pass repaints 8 Anarkiss cards and 15 of their stages
+// as named characters (ArtImages 284125-284383); the rest keep round two.
+assert.equal(
+  anarkissCards.length,
+  40 - 8,
+  'Anarkiss base cards not yet design-passed',
+)
 assert.equal(
   anarkissEvolutions.length,
-  62,
-  'all 62 round-two Anarkiss evolution paintings mapped',
+  62 - 15,
+  'round-two Anarkiss evolution paintings not yet design-passed',
 )
-assert.deepEqual(
-  [...anarkissCards, ...anarkissEvolutions].sort((a, b) => a - b),
-  Array.from({ length: 102 }, (_, index) => 269690 + index),
-  'each finished Anarkiss ledger ArtImage mapped exactly once',
+assert.equal(
+  new Set([...anarkissCards, ...anarkissEvolutions]).size,
+  anarkissCards.length + anarkissEvolutions.length,
+  'each Anarkiss ledger ArtImage mapped at most once',
 )
 assert.equal(slimeArtId('cards', 'rat'), 269690)
 assert.equal(slimeArtId('cards', 'firebrand'), 269691)
-assert.equal(slimeArtId('evolutions', 's3-riot-posthumous-saint@3'), 269791)
+assert.equal(slimeArtId('evolutions', 's3-riot-posthumous-saint@3'), 284245)
 const cardIds = new Set(CARDS.map((c) => c.id))
 for (const key of evolutionKeys) {
   const [cardId = '', level = ''] = key.split('@')
@@ -233,8 +239,9 @@ assert.equal(
 // 291 since the lizard round painted Union Cook (2026-11-10 PT); 293 with
 // Pocket-Sized Problem and Long Drain Sting (2026-11-11 PT); 298 with the five
 // curation redo-3 cards (2026-11-14 PT); 300 with the two redo-4 cards, so every
-// playable card is now illustrated.
-assert.equal(Object.keys(SLIME_CITY_ART.cards).length, 300)
+// playable card is now illustrated. 309 with the 2026-12-02 design pass: five
+// Colossus desks, two panto halves and the two fused forms.
+assert.equal(Object.keys(SLIME_CITY_ART.cards).length, 309)
 assert.equal(
   TEAMS.flatMap((team) => [...team.creatures, ...team.special]).length,
   60,

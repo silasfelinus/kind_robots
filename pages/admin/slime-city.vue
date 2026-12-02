@@ -53,7 +53,7 @@
               type="button"
               :class="{ active: activeMode === 'journey' }"
               data-testid="slime-journey-tab"
-              title="One branching story, your choice of Solo or Alliance deck, with a city to explore"
+              title="One branching story, your choice of deck, with a city to explore"
               @click="lab.showCampaign()"
             >
               JOURNEY
@@ -204,23 +204,6 @@
           </nav>
           <div class="sc-settings-body kr-scroll">
             <div v-if="settingsPane === 'game'" class="sc-settings-grid">
-              <fieldset>
-                <legend>DEFAULT CLASH DECK</legend>
-                <button
-                  type="button"
-                  :aria-pressed="lab.clashFormat === 'solo'"
-                  @click="setDefaultFormat('solo')"
-                >
-                  SOLO · 20 CARDS
-                </button>
-                <button
-                  type="button"
-                  :aria-pressed="lab.clashFormat === 'alliance'"
-                  @click="setDefaultFormat('alliance')"
-                >
-                  ALLIANCE · 20 CARDS
-                </button>
-              </fieldset>
               <fieldset data-testid="slime-settings-motion">
                 <legend>MOTION</legend>
                 <button
@@ -1201,7 +1184,6 @@ function syncNarrow(): void {
 const navStore = useNavStore()
 let themeId = 0
 onMounted(() => {
-  lab.hydrateClashFormat()
   lab.hydrateReducedMotion()
   lab.hydrateClashSpeed()
   lab.hydrateLargeText()
@@ -1308,9 +1290,6 @@ const activeMode = computed(() => {
   return view
 })
 /** Settings: the format the next Clash and the deck builder start in. */
-function setDefaultFormat(format: 'solo' | 'alliance'): void {
-  lab.setDefaultClashFormat(format)
-}
 const settingsPanes = [
   { id: 'game', label: 'GAME & ACCESSIBILITY' },
   { id: 'audio', label: 'SOUND & RADIO' },

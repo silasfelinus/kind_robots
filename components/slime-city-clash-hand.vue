@@ -1057,20 +1057,25 @@ function tap(index: number): void {
     padding: 0.2rem 0.45rem;
   }
 }
-@media (min-width: 1280px) and (orientation: landscape) {
-  @container clash (min-width: 75rem) and (min-aspect-ratio: 1 / 1) {
-    .cxh {
-      --W: calc((100cqh - 3rem) * 4 / 15);
-    }
-    .cxh.open .cxh-card:not(.big):not(.dragging) {
-      --rest: 0.5;
-      --peek: 1;
-      --s: var(--rest);
-      --y: calc(-0.25rem - var(--drop));
-    }
-    .cxh.open .cxh-card:hover:not(.big):not(.dragging) {
-      --s: var(--rest);
-    }
+/*
+ * Silas, 2026-12-01/02 PT: a fanned hand card rests at 40% of a lower lane's
+ * height and an inspected card fills 80% of it, "across the board". Any
+ * landscape board tall enough to read the cards (tablets in landscape,
+ * laptops, desktops, XL) uses lane-proportional sizing; phones and portrait
+ * boards keep their own larger hand, where 40% of a lane would be unreadable.
+ */
+@container clash (min-aspect-ratio: 1 / 1) and (min-height: 26rem) {
+  .cxh {
+    --W: calc((100cqh - 3rem) * 4 / 15);
+  }
+  .cxh.open .cxh-card:not(.big):not(.dragging) {
+    --rest: 0.5;
+    --peek: 1;
+    --s: var(--rest);
+    --y: calc(-0.25rem - var(--drop));
+  }
+  .cxh.open .cxh-card:hover:not(.big):not(.dragging) {
+    --s: var(--rest);
   }
 }
 @media (max-width: 700px) {

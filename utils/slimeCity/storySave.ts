@@ -418,7 +418,7 @@ function withoutRetiredAlliances(raw: unknown): unknown {
   const tower = raw.tower
   if (record(tower) && record(tower.run)) {
     const normalized =
-      tower.run.version === 3
+      tower.run.version === 3 || tower.run.version === 4
         ? validTowerDeck(tower.run.deck)
           ? tower.run.deck
           : undefined

@@ -12,6 +12,23 @@ const manifest = readFileSync(
   new URL('../slimeCity/artManifest.ts', import.meta.url),
   'utf8',
 )
+// The 2026-12-02 PT design pass (designPassArt.json) repaints some slots with
+// reviewed named-character art; such a slot must carry that painting instead.
+const designPass = JSON.parse(
+  readFileSync(
+    new URL('../slimeCity/designPassArt.json', import.meta.url),
+    'utf8',
+  ),
+).supersedes
+const superseded = (asset) => {
+  const id = designPass[asset]
+  if (!id) return false
+  const key = asset.split('/').at(-1)
+  return (
+    manifest.includes("'" + key + "': " + id + ',') ||
+    manifest.includes(' ' + key + ': ' + id + ',')
+  )
+}
 
 // Check the actual token key, not merely whether an image ID happens to
 // appear elsewhere in the manifest (for example as a card or crew image).
@@ -88,9 +105,8 @@ test('Ironjaw lizard art intake tracks every plate and only verified token keepe
       const isCrew = entry.asset.startsWith('slime-city/crews/')
       const key = entry.asset.split('/').at(-1)
       const mapped = isCrew ? crewIds.get(key) : cardIds.get(key)
-      assert.equal(
-        mapped,
-        entry.imageId,
+      assert.ok(
+        mapped === entry.imageId || superseded(entry.asset),
         entry.asset + ' must retain its exact curated image mapping',
       )
     }
@@ -111,7 +127,7 @@ test('Ironjaw lizard redo rounds wire only reviewed keepers at their exact slot'
       const slot = "'" + key + "': " + entry.imageId + ','
       if (entry.verdict === 'keep') {
         assert.ok(
-          manifest.includes(slot),
+          manifest.includes(slot) || superseded(entry.asset),
           entry.asset + ' keeper must be wired',
         )
       } else {

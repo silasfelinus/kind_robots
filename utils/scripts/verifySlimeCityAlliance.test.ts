@@ -673,6 +673,74 @@ const at = (st: ClashState, uid: number) => st.units.find((u) => u.uid === uid)
   )
 }
 
+// Silas, 2026-12-02 PT: "The tower should grant some meat even for a failed
+// run." Tower floor fights are server bouts on the run deck (12 to 36 cards,
+// run-only drafts) with bounded slot-reel terms that the replay deals exactly.
+{
+  const runDeck = {
+    ...allianceStarter('riot', 'exchange'),
+    cards: allianceStarter('riot', 'exchange').cards.slice(0, 14),
+  }
+  const climb: ClashRewardSetup = {
+    format: 'alliance',
+    deck: runDeck,
+    bout: { kind: 'tower', bosses: { player: 44, enemy: 40 } },
+    tower: {
+      openingHand: { player: 1, enemy: 0 },
+      levelTwo: runDeck.cards.slice(0, 2),
+      echoes: { player: 1, enemy: 0 },
+      enemyLevelTwo: 3,
+    },
+  }
+  assert.equal(clashRewardSetupProblem('riot', climb), '')
+  const start = clashRewardStart('riot', 'undertow', 4242, climb)
+  assert.equal(
+    start.units.filter((u) => u.side === 'player' && u.token).length,
+    5,
+    'Rat Parade deals a 1/1 in every alley',
+  )
+  assert.equal(start.levels.player[runDeck.cards[0]!], 2)
+  let g = start
+  for (let i = 0; !g.victor && i < 1500; i++)
+    g = applyClashCommand(g, chooseClashCpu(g, g.active))
+  assert.ok(
+    'state' in
+      replayClashTranscript(
+        clashRewardStart('riot', 'undertow', 4242, climb),
+        JSON.parse(JSON.stringify(g.commands)),
+      ),
+    'a Tower bout with reels replays on the server',
+  )
+  // Without the terms it is not the same fight.
+  const { tower: _terms, ...bare } = climb
+  assert.notDeepEqual(
+    clashRewardStart('riot', 'undertow', 4242, bare as ClashRewardSetup).units,
+    start.units,
+  )
+  const out = (tower: unknown) =>
+    clashRewardSetupProblem('riot', { ...climb, tower })
+  assert.ok(out({ echoes: { player: 3, enemy: 0 } }), 'echoes bounded')
+  assert.ok(out({ openingHand: { player: 3, enemy: 0 } }), 'hands bounded')
+  assert.ok(out({ enemyLevelTwo: 9 }), 'rival upgrades bounded')
+  assert.ok(out({ levelTwo: ['rat'] }), 'upgrades must be run-deck cards')
+  assert.ok(
+    clashRewardSetupProblem('riot', {
+      ...climb,
+      deck: { ...runDeck, cards: runDeck.cards.slice(0, 8) },
+    }),
+    'run decks keep the Tower minimum',
+  )
+  assert.ok(
+    clashRewardSetupProblem('riot', {
+      format: 'alliance',
+      deck: allianceStarter('riot', 'exchange'),
+      bout: { kind: 'campaign', bosses: { player: 40, enemy: 40 } },
+      tower: {},
+    }),
+    'only Tower bouts carry Tower terms',
+  )
+}
+
 // COLLECTION's deck library (Silas, 2026-11-10 PT): named Alliance decks
 // that may be unfinished while being built, but never break the format.
 {
@@ -759,9 +827,11 @@ assert.ok(
 )
 // The legacy <SlimeCityCard> face, not <SlimeCityCardEvolutions> and the like.
 assert.ok(!/<SlimeCityCard[\s/>]/.test(page), 'no legacy card faces left')
+// One deck system (Silas, 2026-12-01 PT, slime-city/t-104): no SOLO /
+// ALLIANCE switch or format label in battle.
+assert.ok(!/clash-format-solo|clash-format-alliance/.test(view))
+assert.ok(!/'ALLIANCE'|'SOLO'/.test(view), 'no format label in battle')
 for (const id of [
-  'clash-format-solo',
-  'clash-format-alliance',
   'clash-power-portrait-',
   'clash-kind',
   'clash-back',

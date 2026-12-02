@@ -231,7 +231,9 @@ export async function startSlimeCityCpuMatch(
   const account = await prisma.slimeCityAccount.findUnique({
     where: { userId },
   })
-  {
+  // Tower run decks hold run-only drafts, never account cards, so only the
+  // bounded Tower terms are checked; every other bout needs owned cards.
+  if (clash.bout?.kind !== 'tower') {
     const owned = new Set(restoreProgression(account?.data).cards)
     const lead = clash.format === 'alliance' ? clash.deck.general : team
     if (

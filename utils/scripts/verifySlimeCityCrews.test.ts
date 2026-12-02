@@ -774,7 +774,7 @@ const EXCHANGE_ROSTER: Record<string, string> = {
   's2-exchange-contract-amendment': 'The Thirty-Seventh Page',
   's2-exchange-invisible-lien': 'Hookmother Gristle',
   's2-exchange-executive-health-coverage': "Embalmer's Blessing",
-  's3-exchange-wage-garnisher': 'Little Brother Lancet, Choirboy',
+  's3-exchange-wage-garnisher': 'Little Brother Lancet, Chorister',
   's3-exchange-mortgage-minotaur': 'Ossuary Minotaur',
   's3-exchange-retainer-clerk': 'Nameless Vigil-Keeper',
   's3-exchange-seizure-executive': 'Crypt Warden',

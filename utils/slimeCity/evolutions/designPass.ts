@@ -984,7 +984,7 @@ export const DESIGN_PASS_EVOLUTIONS: Record<string, CardEvolution> = {
       on('kill', mend(3)),
     ]),
   },
-  // Little Brother Lancet, Choirboy (was Vein-Tithe Novice)
+  // Little Brother Lancet, Chorister (was Vein-Tithe Novice)
   's3-exchange-wage-garnisher': {
     levelOneText: 'A one-drop choirboy whose hits feed your boss.',
     1: stage('First Draw of Blood', [on('hit', mend(1))]),

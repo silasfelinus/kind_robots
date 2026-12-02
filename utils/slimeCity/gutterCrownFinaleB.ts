@@ -419,7 +419,7 @@ export const GUTTER_CROWN_FINALE_B: Card[] = [
   },
   {
     id: 's3-exchange-wage-garnisher',
-    name: 'Little Brother Lancet, Choirboy',
+    name: 'Little Brother Lancet, Chorister',
     kind: 'creature',
     team: 'exchange',
     cost: 1,

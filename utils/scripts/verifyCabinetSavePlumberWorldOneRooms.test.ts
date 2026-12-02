@@ -149,7 +149,9 @@ function leave(run: PlumberRun, col: number, exit: number) {
   assert.equal(enclosedPipeRooms(stage).length, 2)
   // Start at the optional crawlway's entrance, not inside the room.
   const rows = meter.rows.map((row, index) =>
-    index === 20 ? row.replace('@', '.').slice(0, 34) + '@' + row.slice(35) : row,
+    index === 20
+      ? row.replace('@', '.').slice(0, 34) + '@' + row.slice(35)
+      : row,
   )
   const run = new PlumberRun(options, { customLevel: { ...meter, rows } })
   for (let i = 0; i < 8; i++) frame(run)

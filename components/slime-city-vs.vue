@@ -617,7 +617,14 @@ onMounted(() => {
 }
 .vs-crew span {
   min-width: 0;
-  overflow-wrap: anywhere;
+  /* Break between words; a crew name never splits mid-word (QA t-107). */
+  overflow-wrap: break-word;
+}
+@media (max-width: 480px) {
+  .vs-crew span {
+    font-size: 0.55rem;
+    letter-spacing: -0.01em;
+  }
 }
 .vs-left {
   min-width: 0;

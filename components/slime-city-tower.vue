@@ -3,8 +3,11 @@
     <SlimeCityArtwork
       class="tower-poster"
       :image-id="
-        slimeArtId('crews', lab.towerRun?.deck.general ?? lab.activeTeam)
+        lab.towerRun?.phase === 'encounter' && lab.towerRun.chosen
+          ? routeArt(lab.towerRun.chosen)
+          : slimeArtId('crews', lab.towerRun?.deck.general ?? lab.activeTeam)
       "
+      :fallback-image-id="slimeArtId('crews', lab.towerRun?.deck.general ?? lab.activeTeam)"
       alt="The Alliance general enters the rising Grand Pit"
       :fallback="lab.team.insignia"
     />
@@ -253,6 +256,7 @@
           <SlimeCityArtwork
             v-else
             :image-id="routeArt(lab.towerRun!.chosen!)"
+            :fallback-image-id="slimeArtId('crews', lab.activeTeam)"
             :alt="choice.label"
             fallback="✦"
             compact
@@ -370,6 +374,7 @@ import {
   type TowerRelicId,
 } from '~/utils/slimeCity/allianceTower'
 import { rarityOf } from '~/utils/slimeCity/progression'
+import { towerEncounterArtId } from '~/utils/slimeCity/towerEncounters'
 import { slimeArtId, slimeCardArtId } from '~/utils/slimeCity/artManifest'
 import { cardById, type TeamId } from '~/utils/slimeCity/prototypes'
 import type { KrHandChoice } from '~/components/narrative/kr-choice-hand.vue'
@@ -472,11 +477,15 @@ function routeArt(route: TowerRoute) {
     destroyer: 'foundry',
     clinic: 'chimera',
     modifier: 'needles',
+    narrative: 'redline',
+    gift: 'crown',
+    upgrade: 'foundry',
   } as const
   const kind = towerNodeKind(route)
-  return kind === 'battle' || kind === 'boss'
-    ? slimeArtId('crews', route.foe)
-    : slimeArtId('districts', districts[kind])
+  return towerEncounterArtId(route.encounterKey) ??
+    (kind === 'battle' || kind === 'boss'
+      ? slimeArtId('crews', route.foe)
+      : slimeArtId('districts', districts[kind]))
 }
 function routeChoiceArt(id: string) {
   const route = lab.towerOptions?.find((entry) => entry.id === id)

@@ -32,6 +32,7 @@ import {
 } from '../slimeCity/allianceTower'
 import { newSlimeCityStory, validSlimeCityStory } from '../slimeCity/storySave'
 import { TOWER_BEATS } from '../slimeCity/towerBeats'
+import { TOWER_STORIES, towerEncounterArtId } from '../slimeCity/towerEncounters'
 import {
   createClash,
   clashLevel,
@@ -411,7 +412,13 @@ for (let seed = 0; seed < 100; seed++) {
       const choice = choices.find((entry) => !entry.disabled)!
       const before = run.currency ?? 0
       const next = resolveTowerEncounter(run, choice.id)
-      assert.equal(next.currency, before - choice.cost)
+      assert.equal(next.currency, before - choice.cost + (choice.gain ?? 0))
+      if (choice.action === 'upgrade')
+        assert.ok(towerLevelTwoCards(next).includes(choice.cardId!))
+      if (choice.action === 'story') {
+        assert.equal(next.guard, Math.max(0, Math.min(8, run.guard + (choice.guard ?? 0))))
+        assert.equal(next.scars, Math.max(0, Math.min(1000, run.scars + (choice.scars ?? 0))))
+      }
       assert.equal(resolveTowerEncounter(next, choice.id), next)
       if (choice.action === 'buy')
         assert.equal(next.deck.cards.length, run.deck.cards.length + 1)
@@ -427,6 +434,67 @@ for (let seed = 0; seed < 100; seed++) {
   assert.equal(run.phase, 'complete')
   assert.equal(deck.cards.length, ALLIANCE_DECK_SIZE)
 }
+
+// Every fresh path has three distinct illustrated stories and at least
+// two deck encounters. Older branching saves retain their original map.
+assert.equal(TOWER_STORIES.length, 12)
+assert.equal(new Set(TOWER_STORIES.map((scene) => scene.art)).size, 12)
+assert.ok(TOWER_STORIES.every((scene) => scene.actions.length >= 2 && scene.actions.length <= 3))
+const seenScenes = new Set<string>()
+const seenDeckScenes = new Set<string>()
+for (let seed = 0; seed < 100; seed++) {
+  const deck = allianceStarter('catgirls', 'undertow')
+  const fresh = startTower(deck, seed, freshTower().meta, undefined, [], true)
+  const map = towerMap(fresh)
+  const stories = map.flat().filter((route) => route.kind === 'narrative')
+  assert.equal(stories.length, 6)
+  assert.equal(new Set(stories.map((route) => route.encounterKey)).size, 6)
+  for (const route of map.flat()) {
+    if (!route.encounterKey) continue
+    assert.ok(towerEncounterArtId(route.encounterKey))
+    const at = { ...fresh, floor: Number(route.id.split(':')[0]) }
+    const chosen = chooseTowerRoute(at, route.id)
+    const actions = towerEncounterChoices(chosen)
+    assert.deepEqual(actions, towerEncounterChoices(JSON.parse(JSON.stringify(chosen))))
+    if (route.kind === 'narrative') {
+      seenScenes.add(route.encounterKey)
+      assert.ok(actions.length >= 2 && actions.length <= 3)
+      for (const choice of actions) {
+        const funded = { ...chosen, currency: 10, scars: 6 }
+        const next = resolveTowerEncounter(funded, choice.id)
+        assert.equal(next.floor, at.floor + 1)
+        assert.equal(resolveTowerEncounter(next, choice.id), next)
+        assert.equal(next.deck, funded.deck)
+      }
+    } else {
+      seenDeckScenes.add(route.encounterKey)
+      if (route.kind === 'gift') {
+        assert.ok(actions.filter((choice) => choice.action === 'buy').length >= 2)
+        assert.ok(actions.every((choice) => choice.cost === 0))
+      }
+      if (route.kind === 'upgrade') {
+        const funded = { ...chosen, currency: 10 }
+        const option = towerEncounterChoices(funded).find((choice) => choice.action === 'upgrade')!
+        const upgraded = resolveTowerEncounter(funded, option.id)
+        assert.ok(towerLevelTwoCards(upgraded).includes(option.cardId!))
+        assert.equal(upgraded.deck, funded.deck)
+        const match = createClash('catgirls', 'ironjaw', seed, {
+          alliance: { player: upgraded.deck, enemy: allianceStarter('ironjaw', 'riot') },
+          towerLevelTwo: towerLevelTwoCards(upgraded),
+        })
+        assert.equal(clashLevel(match, 'player', option.cardId!), 2)
+      }
+    }
+  }
+  const old = { ...fresh }
+  delete old.authoredEncounters
+  assert.ok(validTowerSave({ run: old, meta: freshTower().meta }))
+  assert.ok(towerMap(old).flat().every((route) => !route.encounterKey))
+  const savedOld = chooseTowerRoute({ ...old, floor: 1, path: [{ route: '0:0', action: 'victory', result: 'Battle won' }] }, '1:0')
+  assert.ok(validTowerSave({ run: savedOld, meta: freshTower().meta }))
+}
+assert.equal(seenScenes.size, 12)
+assert.equal(seenDeckScenes.size, 8)
 
 // Losing before clearing one floor is never a free card faucet.
 {

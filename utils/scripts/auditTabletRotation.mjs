@@ -9,7 +9,7 @@ const VIEWPORTS = [
 
 export function rotationProblems(metrics, viewport, portraitColumns) {
   if (!metrics) return ['Missing arcade or workspace geometry']
-  const { width } = viewport
+  const { width, height } = viewport
   const problems = []
   if (Math.abs(metrics.viewportWidth - width) > 2) {
     problems.push('Layout viewport did not follow the rotation')
@@ -35,6 +35,16 @@ export function rotationProblems(metrics, viewport, portraitColumns) {
       problems.push(`${name} does not fill the available viewport`)
     }
   }
+  if (
+    Math.abs(metrics.viewportHeight - height) > 2 ||
+    Math.abs(metrics.visualHeight - height) > 2 ||
+    !metrics.shell ||
+    Math.abs(metrics.shell.height - height) > 2 ||
+    Math.abs(metrics.shell.top) > 2 ||
+    Math.abs(metrics.shell.bottom - height) > 2
+  ) {
+    problems.push('Workspace height did not follow the viewport')
+  }
   if (metrics.scrollWidth > width + 2) {
     problems.push('Document scrolls sideways')
   }
@@ -58,7 +68,14 @@ function measure() {
   const box = (selector) => {
     const rect = document.querySelector(selector)?.getBoundingClientRect()
     return rect
-      ? { left: rect.left, right: rect.right, width: rect.width }
+      ? {
+          left: rect.left,
+          right: rect.right,
+          width: rect.width,
+          top: rect.top,
+          bottom: rect.bottom,
+          height: rect.height,
+        }
       : null
   }
   const grid = document.querySelector('.arcade-row')
@@ -66,6 +83,8 @@ function measure() {
   return {
     viewportWidth: window.innerWidth,
     visualWidth: window.visualViewport?.width ?? window.innerWidth,
+    viewportHeight: window.innerHeight,
+    visualHeight: window.visualViewport?.height ?? window.innerHeight,
     scrollWidth: document.documentElement.scrollWidth,
     shell: box('.kr-shell'),
     header: box('.kr-system-bar'),
@@ -128,7 +147,11 @@ async function main() {
             '--kr-layout-width',
             '834px',
           )
-          window.dispatchEvent(new Event('resize'))
+          document.documentElement.style.setProperty(
+            '--kr-layout-height',
+            '1194px',
+          )
+          window.dispatchEvent(new Event('focus'))
         })
         await page.waitForFunction(
           (width) =>

@@ -1342,7 +1342,7 @@ onBeforeUnmount(() => {
   outline-offset: 2px;
 }
 .scs-content {
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: minmax(auto, 1fr) auto;
   padding-top: 3.5rem;
   overflow-y: auto;
 }
@@ -1380,11 +1380,6 @@ onBeforeUnmount(() => {
   color: #140e1b;
 }
 .scs-modes {
-  align-self: start;
-}
-@container slime-splash (max-height: 28rem) {
-  .scs-content {
-    grid-template-rows: auto auto;
-  }
+  align-self: end;
 }
 </style>

@@ -9,10 +9,19 @@
 /** How an order is poured: tap A, hold A, or hold A and press B. Each venue's menu names the drinks. */
 export type Topping = 'plain' | 'marshmallow' | 'swirl'
 
-export type DrinkId = 'cocoa' | 'marshmallow' | 'peppermint' | 'berry' | 'mango' | 'milk' | 'stardust' | 'tea'
+export type DrinkId =
+  | 'cocoa'
+  | 'marshmallow'
+  | 'peppermint'
+  | 'berry'
+  | 'mango'
+  | 'milk'
+  | 'stardust'
+  | 'tea'
 
 /** A counter's surface: how a mug travels along it. */
-export type CounterFeatureId = 'polished' | 'boardwalk' | 'gravity' | 'beltFast' | 'beltSlow' | 'turntable'
+export type CounterFeatureId =
+  'polished' | 'boardwalk' | 'gravity' | 'beltFast' | 'beltSlow' | 'turntable'
 
 export type PatronId =
   | 'thirsty'
@@ -132,10 +141,34 @@ export const COUNTER_FEATURES: Record<CounterFeatureId, CounterFeature> = {
     emptySpeed: 1,
     friction: 1 / 380,
   },
-  gravity: { id: 'gravity', name: 'LOW GRAVITY', mugSpeed: 0.88, emptySpeed: 0.85, friction: 0 },
-  beltFast: { id: 'beltFast', name: 'FAST BELT', mugSpeed: 1.28, emptySpeed: 1.2, friction: 0 },
-  beltSlow: { id: 'beltSlow', name: 'SLOW BELT', mugSpeed: 0.76, emptySpeed: 0.8, friction: 0 },
-  turntable: { id: 'turntable', name: 'TURNTABLE', mugSpeed: 1, emptySpeed: 1, friction: 0 },
+  gravity: {
+    id: 'gravity',
+    name: 'LOW GRAVITY',
+    mugSpeed: 0.88,
+    emptySpeed: 0.85,
+    friction: 0,
+  },
+  beltFast: {
+    id: 'beltFast',
+    name: 'FAST BELT',
+    mugSpeed: 1.28,
+    emptySpeed: 1.2,
+    friction: 0,
+  },
+  beltSlow: {
+    id: 'beltSlow',
+    name: 'SLOW BELT',
+    mugSpeed: 0.76,
+    emptySpeed: 0.8,
+    friction: 0,
+  },
+  turntable: {
+    id: 'turntable',
+    name: 'TURNTABLE',
+    mugSpeed: 1,
+    emptySpeed: 1,
+    friction: 0,
+  },
 }
 
 /** A full mug must still be going this fast (times its counter's start) to clear a boardwalk gap. */
@@ -294,13 +327,70 @@ export const PATRONS: Record<PatronId, PatronDef> = {
     tipChance: 0.01,
     boss: true,
   },
-  blob: { ...PATRON_BASE, id: 'blob', name: 'BLOB ALIEN', short: 'BLOB', tell: 'JIGGLES BEFORE DIVIDING', answer: 'SERVE BOTH SMALL BLOBS', push: 0.35, walk: 0.8 },
-  teleporter: { ...PATRON_BASE, id: 'teleporter', name: 'TELEPORTER-BOT', short: 'BLINK', tell: 'SPARKLES BEFORE BLINKING', answer: 'SERVE BEFORE THE FLASH', walk: 0.75 },
-  gear: { ...PATRON_BASE, id: 'gear', name: 'GRUMPY GEAR', short: 'GEAR', tell: 'ONLY ORDERS TEA IN THE TEA ROOM', answer: 'READ THE GREEN BUBBLE', walk: 0.85 },
-  cuckoo: { ...PATRON_BASE, id: 'cuckoo', name: 'CUCKOO-BOT', short: 'CUCKOO', tell: 'THE CLOCK CHIMES EVERY 15 SECONDS', answer: 'CATCH THE EXTRA EMPTY', walk: 0.65 },
-  critic: { ...PATRON_BASE, id: 'critic', name: 'CRITIC-BOT', short: 'CRITIC', tell: 'THE REVIEWER WATCHES EVERY POUR', answer: 'WRONG DRINKS DRAIN COZY', tipChance: 0.45 },
-  mothership: { ...PATRON_BASE, id: 'mothership', name: 'THE MOTHERSHIP PATRON', short: 'SAUCER', tell: 'A BEAM WARNS BEFORE PATRONS DROP', answer: 'SERVE THE BEAMED GUESTS', boss: true },
-  clock: { ...PATRON_BASE, id: 'clock', name: 'GRANDFATHER CLOCK', short: 'CLOCK', tell: 'A PENDULUM SWINGS FAST AND SLOW', answer: 'SERVE ON THE SLOW SWING', boss: true },
+  blob: {
+    ...PATRON_BASE,
+    id: 'blob',
+    name: 'BLOB ALIEN',
+    short: 'BLOB',
+    tell: 'JIGGLES BEFORE DIVIDING',
+    answer: 'SERVE BOTH SMALL BLOBS',
+    push: 0.35,
+    walk: 0.8,
+  },
+  teleporter: {
+    ...PATRON_BASE,
+    id: 'teleporter',
+    name: 'TELEPORTER-BOT',
+    short: 'BLINK',
+    tell: 'SPARKLES BEFORE BLINKING',
+    answer: 'SERVE BEFORE THE FLASH',
+    walk: 0.75,
+  },
+  gear: {
+    ...PATRON_BASE,
+    id: 'gear',
+    name: 'GRUMPY GEAR',
+    short: 'GEAR',
+    tell: 'ONLY ORDERS TEA IN THE TEA ROOM',
+    answer: 'READ THE GREEN BUBBLE',
+    walk: 0.85,
+  },
+  cuckoo: {
+    ...PATRON_BASE,
+    id: 'cuckoo',
+    name: 'CUCKOO-BOT',
+    short: 'CUCKOO',
+    tell: 'THE CLOCK CHIMES EVERY 15 SECONDS',
+    answer: 'CATCH THE EXTRA EMPTY',
+    walk: 0.65,
+  },
+  critic: {
+    ...PATRON_BASE,
+    id: 'critic',
+    name: 'CRITIC-BOT',
+    short: 'CRITIC',
+    tell: 'THE REVIEWER WATCHES EVERY POUR',
+    answer: 'WRONG DRINKS DRAIN COZY',
+    tipChance: 0.45,
+  },
+  mothership: {
+    ...PATRON_BASE,
+    id: 'mothership',
+    name: 'THE MOTHERSHIP PATRON',
+    short: 'SAUCER',
+    tell: 'A BEAM WARNS BEFORE PATRONS DROP',
+    answer: 'SERVE THE BEAMED GUESTS',
+    boss: true,
+  },
+  clock: {
+    ...PATRON_BASE,
+    id: 'clock',
+    name: 'GRANDFATHER CLOCK',
+    short: 'CLOCK',
+    tell: 'A PENDULUM SWINGS FAST AND SLOW',
+    answer: 'SERVE ON THE SLOW SWING',
+    boss: true,
+  },
 }
 
 export type ShiftDef = {
@@ -341,8 +431,22 @@ export const BOSSES: Record<BossId, BossDef> = {
     crowd: 5,
     intro: '3 BERRY SMOOTHIES ON ONE ROW, 3 TIMES!',
   },
-  mothership: { id: 'mothership', name: 'THE MOTHERSHIP PATRON', hp: [3, 4, 4], bonus: 10000, crowd: 4, intro: 'WATCH THE BEAM; KEEP THE URNS GROUNDED!' },
-  clock: { id: 'clock', name: 'GRANDFATHER CLOCK', hp: [3, 3, 4], bonus: 12000, crowd: 4, intro: 'POUR ON THE SLOW SWING!' },
+  mothership: {
+    id: 'mothership',
+    name: 'THE MOTHERSHIP PATRON',
+    hp: [3, 4, 4],
+    bonus: 10000,
+    crowd: 4,
+    intro: 'WATCH THE BEAM; KEEP THE URNS GROUNDED!',
+  },
+  clock: {
+    id: 'clock',
+    name: 'GRANDFATHER CLOCK',
+    hp: [3, 3, 4],
+    bonus: 12000,
+    crowd: 4,
+    intro: 'POUR ON THE SLOW SWING!',
+  },
 }
 
 export type BonusDef = {
@@ -368,8 +472,19 @@ export const BONUSES: Record<BonusId, BonusDef> = {
       'GOLDEN ONES PAY INTO THE CAFE FUND.',
     ],
   },
-  stack: { id: 'stack', name: 'STACK THE MUGS', lines: ['A DROPS THE MOVING MUG.', 'ALIGN EACH MUG WITH THE TOWER!'] },
-  leaves: { id: 'leaves', name: 'TEA LEAF READING', lines: ['WATCH THE FOUR LEAF SYMBOLS.', 'REPEAT THE SEQUENCE WITH DIRECTIONS.'] },
+  stack: {
+    id: 'stack',
+    name: 'STACK THE MUGS',
+    lines: ['A DROPS THE MOVING MUG.', 'ALIGN EACH MUG WITH THE TOWER!'],
+  },
+  leaves: {
+    id: 'leaves',
+    name: 'TEA LEAF READING',
+    lines: [
+      'WATCH THE FOUR LEAF SYMBOLS.',
+      'REPEAT THE SEQUENCE WITH DIRECTIONS.',
+    ],
+  },
 }
 
 export type VenueDef = {
@@ -467,14 +582,45 @@ export const VENUES: readonly VenueDef[] = [
     id: 'moonbase',
     name: 'MOONBASE MILK BAR',
     tagline: 'MILK SHAKES IN LOW GRAVITY',
-    counters: [{ feature: 'gravity' }, { feature: 'gravity' }, { feature: 'gravity' }, { feature: 'gravity' }],
+    counters: [
+      { feature: 'gravity' },
+      { feature: 'gravity' },
+      { feature: 'gravity' },
+      { feature: 'gravity' },
+    ],
     menu: { plain: 'milk', marshmallow: 'stardust' },
     patrons: ['blob', 'teleporter', 'critic'],
     shifts: [
-      { patrons: ['thirsty', 'blob'], orders: ['plain', 'marshmallow'], news: 'BLOB ALIENS SPLIT INTO TWO!' },
-      { patrons: ['thirsty', 'blob', 'teleporter'], orders: ['plain', 'marshmallow'], news: 'SPARKLES WARN OF A TELEPORT' },
-      { patrons: ['thirsty', 'toddler', 'trio', 'surfer', 'seagull', 'vip', 'blob', 'teleporter', 'critic'], orders: ['plain', 'marshmallow'], news: 'CRITICS DRAIN COZY ON WRONG ORDERS' },
-      { patrons: ['thirsty', 'blob', 'teleporter', 'critic', 'vip'], orders: ['plain', 'marshmallow'], news: 'THE MOTHERSHIP IS COMING' },
+      {
+        patrons: ['thirsty', 'blob'],
+        orders: ['plain', 'marshmallow'],
+        news: 'BLOB ALIENS SPLIT INTO TWO!',
+      },
+      {
+        patrons: ['thirsty', 'blob', 'teleporter'],
+        orders: ['plain', 'marshmallow'],
+        news: 'SPARKLES WARN OF A TELEPORT',
+      },
+      {
+        patrons: [
+          'thirsty',
+          'toddler',
+          'trio',
+          'surfer',
+          'seagull',
+          'vip',
+          'blob',
+          'teleporter',
+          'critic',
+        ],
+        orders: ['plain', 'marshmallow'],
+        news: 'CRITICS DRAIN COZY ON WRONG ORDERS',
+      },
+      {
+        patrons: ['thirsty', 'blob', 'teleporter', 'critic', 'vip'],
+        orders: ['plain', 'marshmallow'],
+        news: 'THE MOTHERSHIP IS COMING',
+      },
     ],
     boss: 'mothership',
     bonus: 'stack',
@@ -484,14 +630,47 @@ export const VENUES: readonly VenueDef[] = [
     id: 'clocktower',
     name: 'CLOCKTOWER TEA ROOM',
     tagline: 'TEA BEFORE THE NEXT CHIME',
-    counters: [{ feature: 'beltFast' }, { feature: 'turntable' }, { feature: 'beltSlow' }, { feature: 'turntable' }],
+    counters: [
+      { feature: 'beltFast' },
+      { feature: 'turntable' },
+      { feature: 'beltSlow' },
+      { feature: 'turntable' },
+    ],
     menu: { plain: 'tea', marshmallow: 'cocoa' },
     patrons: ['gear', 'cuckoo'],
     shifts: [
-      { patrons: ['thirsty', 'gear'], orders: ['plain', 'marshmallow'], news: 'GEARS ONLY WANT TEA; WATCH THE BELTS' },
-      { patrons: ['thirsty', 'gear', 'cuckoo'], orders: ['plain', 'marshmallow'], news: 'CUCKOOS SEND AN EXTRA EMPTY ON THE CHIME' },
-      { patrons: ['thirsty', 'toddler', 'trio', 'surfer', 'seagull', 'vip', 'blob', 'teleporter', 'critic', 'gear', 'cuckoo'], orders: ['plain', 'marshmallow'], news: 'TURNTABLES SEND EMPTIES TO THE NEXT ROW' },
-      { patrons: ['gear', 'cuckoo', 'critic', 'teleporter', 'vip'], orders: ['plain', 'marshmallow'], news: 'GRANDFATHER CLOCK IS ALMOST HERE' },
+      {
+        patrons: ['thirsty', 'gear'],
+        orders: ['plain', 'marshmallow'],
+        news: 'GEARS ONLY WANT TEA; WATCH THE BELTS',
+      },
+      {
+        patrons: ['thirsty', 'gear', 'cuckoo'],
+        orders: ['plain', 'marshmallow'],
+        news: 'CUCKOOS SEND AN EXTRA EMPTY ON THE CHIME',
+      },
+      {
+        patrons: [
+          'thirsty',
+          'toddler',
+          'trio',
+          'surfer',
+          'seagull',
+          'vip',
+          'blob',
+          'teleporter',
+          'critic',
+          'gear',
+          'cuckoo',
+        ],
+        orders: ['plain', 'marshmallow'],
+        news: 'TURNTABLES SEND EMPTIES TO THE NEXT ROW',
+      },
+      {
+        patrons: ['gear', 'cuckoo', 'critic', 'teleporter', 'vip'],
+        orders: ['plain', 'marshmallow'],
+        news: 'GRANDFATHER CLOCK IS ALMOST HERE',
+      },
     ],
     boss: 'clock',
     bonus: 'leaves',

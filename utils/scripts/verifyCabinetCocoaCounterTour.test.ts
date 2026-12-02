@@ -682,7 +682,14 @@ console.log('verifyCabinetCocoaCounterTour: ok')
   const moon = shiftAt(2, 1)
   const blob = moon.makeRobot(0, 140, 'blob', '#38bdf8')
   moon.robots.push(blob)
-  const mug = { row: 0, x: 140, full: true, topping: blob.order, back: false, from: TAP_X }
+  const mug = {
+    row: 0,
+    x: 140,
+    full: true,
+    topping: blob.order,
+    back: false,
+    from: TAP_X,
+  }
   moon.serve(blob, mug)
   assert.equal(moon.robots.length, 2)
   moon.serve(moon.robots[1]!, { ...mug, x: 120 })
@@ -690,20 +697,40 @@ console.log('verifyCabinetCocoaCounterTour: ok')
   const clock = shiftAt(3, 1)
   const gear = clock.makeRobot(0, 100, 'gear', '#38bdf8')
   assert.equal(gear.order, 'plain')
-  clock.mugs.push({ row: 1, x: TAP_X - 26, full: false, topping: 'plain', back: false, from: 100 })
+  clock.mugs.push({
+    row: 1,
+    x: TAP_X - 26,
+    full: false,
+    topping: 'plain',
+    back: false,
+    from: 100,
+  })
   clock.updateMugs()
   assert.equal(clock.mugs[0]?.row, 2)
-  for (const [index, kind] of [[2, 'mothership'], [3, 'clock']] as const) {
+  for (const [index, kind] of [
+    [2, 'mothership'],
+    [3, 'clock'],
+  ] as const) {
     const game = shiftAt(index, RUSH_HOUR)
     game.spawnBoss(kind)
     const boss = game.robots[0]!
     game.tick = 220
     for (let i = 0; i < 20 && boss.state !== 'leave'; i++)
-      game.bossCatch(boss, { row: boss.row, x: boss.x, full: true, topping: boss.order, back: false, from: TAP_X })
+      game.bossCatch(boss, {
+        row: boss.row,
+        x: boss.x,
+        full: true,
+        topping: boss.order,
+        back: false,
+        from: TAP_X,
+      })
     assert.equal(boss.state, 'leave', kind + ' has a reachable finale')
     game.render(fakeCtx())
   }
-  for (const bonus of [new StackTheMugs(mulberry32(7)), new TeaLeafReading(mulberry32(7))]) {
+  for (const bonus of [
+    new StackTheMugs(mulberry32(7)),
+    new TeaLeafReading(mulberry32(7)),
+  ]) {
     for (let i = 0; i < 1500 && !bonus.done; i++) bonus.update(bonus.pilot())
     assert.ok(bonus.done && bonus.result!.points > 0)
     bonus.render(fakeCtx(), 0)

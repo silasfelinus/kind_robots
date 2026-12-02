@@ -309,8 +309,8 @@ export function mugPace(counter: CounterDef, travelled: number): number {
 /** One long low-gravity arc and a smaller rebound. */
 export function mugLift(travelled: number): number {
   const x = Math.max(0, travelled)
-  if (x < 112) return Math.sin(x / 112 * Math.PI) * 9
-  if (x < 168) return Math.sin((x - 112) / 56 * Math.PI) * 4
+  if (x < 112) return Math.sin((x / 112) * Math.PI) * 9
+  if (x < 168) return Math.sin(((x - 112) / 56) * Math.PI) * 4
   return 0
 }
 

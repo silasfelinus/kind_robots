@@ -727,7 +727,11 @@ press(chapel, 'a')
 assert.equal(chapel.stage.code, VERDIGRIS_CHAPEL.code)
 assert.equal(chapel.mode, 'play')
 assert.ok(!chapel.done.has('1-c'), 'entry alone does not press the valve')
-assert.equal(chapel.solidAt(30, 18), 0, 'the chapel previews dormant green stairs')
+assert.equal(
+  chapel.solidAt(30, 18),
+  0,
+  'the chapel previews dormant green stairs',
+)
 const chapelWalk = emptyInput()
 chapelWalk.held.right = true
 let chapelTicks = 0
@@ -736,10 +740,17 @@ while (chapel.mode === 'play' && chapelTicks < 5400) {
   chapelTicks++
 }
 assert.equal(chapel.mode, 'clear', 'the complete nave clears with real input')
-assert.ok(chapelTicks >= 3600, 'the nave takes at least a minute at walking speed')
+assert.ok(
+  chapelTicks >= 3600,
+  'the nave takes at least a minute at walking speed',
+)
 assert.ok(chapel.checkpoints.every((flag) => flag.reached))
 assert.equal(chapel.deaths, 0)
-assert.equal(chapel.solidAt(30, 18), SOLID_BLOCK, 'the great valve powers the green stairs')
+assert.equal(
+  chapel.solidAt(30, 18),
+  SOLID_BLOCK,
+  'the great valve powers the green stairs',
+)
 for (let i = 0; i < 200 && chapel.modeTimer; i++) chapel.update(input)
 assert.equal(chapel.mode, 'map')
 assert.ok(chapel.done.has('1-c'))

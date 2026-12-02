@@ -1477,7 +1477,9 @@ export const VERDIGRIS_CHAPEL: StageDef = {
       for (let col = 620; col <= 630; col++) line[col] = '='
     }
     if (row === 17) {
-      for (const col of [66, 70, 74, 229, 233, 236, 362, 368, 373, 621, 625, 629])
+      for (const col of [
+        66, 70, 74, 229, 233, 236, 362, 368, 373, 621, 625, 629,
+      ])
         line[col] = 'o'
     }
     if (row === 15) {
@@ -1503,7 +1505,10 @@ export const VERDIGRIS_CHAPEL: StageDef = {
       for (let col = 430; col <= 462; col++) line[col] = 'B'
     }
     if (row === 20) {
-      for (const col of [18, 22, 113, 117, 121, 202, 206, 210, 294, 298, 350, 354, 418, 422, 477, 481, 485, 535, 539, 543, 664, 668])
+      for (const col of [
+        18, 22, 113, 117, 121, 202, 206, 210, 294, 298, 350, 354, 418, 422, 477,
+        481, 485, 535, 539, 543, 664, 668,
+      ])
         line[col] = 'o'
     }
     return line.join('')

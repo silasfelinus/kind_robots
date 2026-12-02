@@ -412,6 +412,26 @@ assert.ok(
   'AcademyOpening declares currentSignature before its watcher reads it',
 )
 
+// Phones: the mode, allegiance and vow cards must not scroll inside
+// themselves. The list is the one scroll pane, each card keeps its full
+// height, and only the chosen card shows its long description.
+const phoneRoutes = opening.slice(
+  opening.lastIndexOf('@media (max-width: 640px)'),
+)
+assert.match(
+  phoneRoutes,
+  /\.prom-routes \{[^}]*grid-auto-rows: max-content;[^}]*overflow-y: auto;/,
+)
+assert.match(
+  phoneRoutes,
+  /\.prom-routes button \{[^}]*min-height: 0;[^}]*overflow: visible;/,
+)
+assert.match(
+  phoneRoutes,
+  /\.prom-routes button\.active p,\n\s*\.prom-routes button\.active small \{\n\s*display: block;/,
+)
+assert.match(opening, /<p class="prom-eyebrow">05 \/ THREE STORIES\./)
+
 console.log(
   `Prom of Doom console screens: hero, crew, case file, scrapbook and settings read real saves; ${CAMPAIGN_VILLAINS.length} seeded masterminds with omens, interference and accusations verified.`,
 )

@@ -3,6 +3,8 @@ import { create } from '../arcade/games/repairRampage'
 import { mulberry32 } from '../arcade/curve'
 import {
   FIRST_TOWNS,
+  TOUR_SCENES,
+  sceneFor,
   columnsFor,
   dayPhase,
 } from '../arcade/repairRampage/regions'
@@ -15,6 +17,10 @@ import {
 } from '../arcade/repairRampage/tour'
 import { repairHazardForCity } from '../arcade/repairRampage/hazards'
 assert.equal(FIRST_TOWNS.length, 10)
+assert.equal(TOUR_SCENES.length,25)
+assert.equal(sceneFor(15)?.special,'pylons')
+assert.equal(sceneFor(20)?.special,'marquee')
+for(let city=11;city<=25;city++)assert.ok(sceneFor(city)?.transport)
 assert.equal(columnsFor('lighthouse'), 1)
 assert.equal(FIRST_TOWNS[4]!.special, 'lamps')
 assert.equal(FIRST_TOWNS[9]!.special, 'bells')
@@ -163,6 +169,20 @@ assert.equal(
   'restore original town after church encounter',
 )
 assert.equal(readRepairSave({ ...save, city: 7 }), null)
+for(let city=11;city<=25;city++){
+  loaded.startCity(city)
+  assert.equal(loaded.towers.length,sceneFor(city)!.buildings.length)
+  assert.ok(loaded.towers.every(t=>t.rows>=4&&t.windows.length===t.rows*t.cols))
+  if(city>=16&&city<=20)assert.ok(loaded.towers.some(t=>t.kind==='glass'&&t.rows===12))
+  loaded.tower=0;loaded.row=loaded.towers[0]!.rows-1;loaded.col=loaded.towers[0]!.cols-1;loaded.mode='climb'
+  assert.equal(loaded.tryTransport(1),true)
+  for(let i=0;i<40;i++)loaded.updateTransport()
+  assert.equal(loaded.tower,1)
+}
+for(const [city,kinds] of [[11,['goat','runaway-cart','mud-slide','lightning']],[16,['searchlight','lightning']]] as const){
+  const seen=new Set(Array.from({length:20},(_,i)=>repairHazardForCity(city,i,3)?.kind))
+  for(const kind of kinds)assert.ok(seen.has(kind))
+}
 console.log(
   'Repair Rampage first two regions: variable towers, transport, scripted harbour clear, two three-phase bosses, upgrades and checkpoints',
 )

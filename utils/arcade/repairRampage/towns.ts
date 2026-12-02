@@ -45,7 +45,7 @@ const regions = [
       'Cable Car Rescue',
     ],
     weather: 'clear',
-    threats: ['news-drone', 'gust', 'runaway-cart'],
+    threats: ['news-drone', 'gust', 'runaway-cart', 'goat', 'mud-slide', 'lightning'],
   },
   {
     name: 'Neon Downtown',
@@ -57,7 +57,7 @@ const regions = [
       'Opening Night',
     ],
     weather: 'snow',
-    threats: ['news-drone', 'paparazzi-blimp', 'searchlight'],
+    threats: ['news-drone', 'paparazzi-blimp', 'searchlight', 'lightning'],
   },
   {
     name: 'Eye of the Storm',
@@ -69,7 +69,7 @@ const regions = [
       'Sunrise Square',
     ],
     weather: 'storm',
-    threats: ['news-drone', 'gust', 'paparazzi-blimp'],
+    threats: ['news-drone', 'gust', 'paparazzi-blimp', 'goat', 'runaway-cart', 'searchlight', 'lightning', 'wave', 'mud-slide'],
   },
 ] as const
 
@@ -83,7 +83,7 @@ export const REPAIR_TOWNS: readonly RepairTown[] = regions.flatMap(
       objective:
         townIndex === 4 ? 'relight' : townIndex === 2 ? 'rescue' : 'repair',
       towerCount: Math.min(4, 2 + Math.floor((regionIndex + townIndex) / 3)),
-      maxRows: Math.min(11, 6 + regionIndex + Math.floor(townIndex / 2)),
+      maxRows: regionIndex === 3 ? 12 : Math.min(11, 6 + regionIndex + Math.floor(townIndex / 2)),
       damage: Math.min(0.9, 0.45 + regionIndex * 0.07 + townIndex * 0.02),
       threats: region.threats,
     })),

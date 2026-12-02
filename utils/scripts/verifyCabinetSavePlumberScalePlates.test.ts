@@ -16,9 +16,11 @@ import {
   SOLID_WATER,
   STAGE_GLYPHS,
   TILE,
+  WILDWATER_COURSE_CODES,
   type StageDef,
 } from '../arcade/games/savePlumberLevels'
 import { MAKER_TILES } from '../arcade/games/savePlumberMaker'
+import { readPlumberFile } from '../arcade/games/savePlumberSave'
 import { emptyInput, type ArcadeButton } from '../arcade/types'
 
 const options = {
@@ -509,6 +511,104 @@ for (const mounted of [false, true]) {
     frame(run, [], ['down'])
     assert.equal(run.activePipeRoom, undefined)
   }
+}
+
+// Moonpool Inversion: jump into a ceiling sea and swim to the Pearl.
+{
+  const wild = moonpool.wildwater!
+  assert.equal(wild.name, 'Moonpool Inversion')
+  assert.ok(WILDWATER_COURSE_CODES.includes('2-3'))
+  const rows = moonpool.rows.map((row, index) =>
+    index === 20
+      ? row.replace('@', '.').slice(0, 159) + '@' + row.slice(160)
+      : row,
+  )
+  const run = labRun({ ...moonpool, rows })
+  frame(run, [], ['down'])
+  assert.equal(run.hero.x, 158 * TILE + TILE / 2)
+  walkTo(run, 162)
+  assert.equal(run.power, 'tidecoat')
+  assert.equal(run.solidAt(169, 3), 0)
+  assert.equal(run.solidAt(169, 8), SOLID_WATER)
+  run.power = null
+  frame(run, [], ['x'])
+  assert.equal(run.wildwaterActive, false, 'a swimmer must turn the tap')
+  run.power = 'tidecoat'
+  frame(run, [], ['x'])
+  assert.ok(run.wildwaterActive)
+  for (let col = 164; col <= 172; col++)
+    for (let row = 2; row <= 9; row++)
+      assert.equal(run.solidAt(col, row), row < 6 ? SOLID_WATER : 0)
+
+  let enteredWater = false
+  const target = wild.pearl.col * TILE + TILE / 2
+  for (let tick = 0; tick < 240 && run.wildwaterActive; tick++) {
+    const held: ArcadeButton[] = ['a']
+    const error = target - run.hero.x - run.hero.vx * 4
+    if (error > 3) held.push('right')
+    if (error < -3) held.push('left')
+    frame(run, held, tick === 0 ? ['a'] : [])
+    assert.equal(run.mode, 'play')
+    if (
+      run.solidAt(
+        Math.floor(run.hero.x / TILE),
+        Math.floor((run.hero.y + HERO_TALL - 6) / TILE),
+      ) === SOLID_WATER
+    )
+      enteredWater = true
+  }
+  assert.ok(enteredWater, 'the heroine swims in the ceiling sea')
+  assert.ok(run.pearls.has('2-3'))
+  assert.equal(run.wildwaterActive, false)
+  for (let col = 164; col <= 172; col++)
+    for (let row = 2; row <= 9; row++)
+      assert.equal(run.solidAt(col, row), row >= 6 ? SOLID_WATER : 0)
+
+  for (
+    let tick = 0;
+    tick < 300 && !(run.ground && run.hero.x < 164 * TILE);
+    tick++
+  )
+    frame(run, ['left', 'a'])
+  walkTo(run, 162)
+  assert.ok(run.ground)
+  frame(run, [], ['x'])
+  assert.equal(run.wildwaterActive, false, 'the Pearl cannot be farmed')
+  walkTo(run, 158)
+  frame(run, [], ['down'])
+  assert.equal(run.activePipeRoom, undefined)
+  assert.equal(run.deaths, 0)
+  assert.deepEqual(
+    readPlumberFile({
+      v: 3,
+      active: 0,
+      slots: [
+        {
+          heroine: 3,
+          stage: 6,
+          node: '2-4',
+          score: 0,
+          lives: 3,
+          tokens: 0,
+          pearls: ['2-3'],
+        },
+        null,
+        null,
+      ],
+    }).slots[0]?.pearls,
+    ['2-3'],
+  )
+
+  const retry = labRun({ ...moonpool, rows })
+  frame(retry, [], ['down'])
+  walkTo(retry, 162)
+  frame(retry, [], ['x'])
+  assert.ok(retry.wildwaterActive)
+  ;(retry as unknown as { die(): void }).die()
+  assert.equal(retry.wildwaterActive, false)
+  assert.equal(retry.solidAt(169, 3), 0)
+  assert.equal(retry.solidAt(169, 8), SOLID_WATER)
+  assert.equal(retry.pearls.size, 0)
 }
 
 {

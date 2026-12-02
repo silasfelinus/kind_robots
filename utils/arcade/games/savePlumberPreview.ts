@@ -4705,6 +4705,10 @@ export class PlumberRun implements ArcadeGameInstance {
       return false
     if (wild.ceilingLoop && this.mounted) return false
     if (wild.assembly && this.heldRoller) return false
+    if (wild.inversion && (this.power !== 'tidecoat' || this.mounted)) {
+      this.sound.play('warn')
+      return true
+    }
     if (
       (wild.tide || wild.drain) &&
       this.power !== 'tidecoat' &&
@@ -4815,6 +4819,19 @@ export class PlumberRun implements ArcadeGameInstance {
       for (let col = from; col <= to; col++)
         for (let r = row; r < this.stage.rows; r++)
           this.addWildwaterTile(col, r, SOLID_WATER)
+    }
+    if (wild.inversion) {
+      const { from, to, top, bottom, depth } = wild.inversion
+      for (let col = from; col <= to; col++) {
+        for (let row = bottom - depth + 1; row <= bottom; row++) {
+          if (this.solidAt(col, row) !== SOLID_WATER) continue
+          const cell = row * this.stage.cols + col
+          this.drainedCells.add(cell)
+          this.setSolid(col, row, 0)
+        }
+        for (let row = top; row < top + depth; row++)
+          this.addWildwaterTile(col, row, SOLID_WATER)
+      }
     }
     if (wild.drain) this.drainTicks = 0
     playPlumberCue(this.sound, 'portal')
@@ -4957,7 +4974,7 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     for (const cell of this.wildwaterCells) this.solid[cell] = 0
     this.wildwaterCells.clear()
-    // Low Tide ends: the sea floods back and the fish swim off.
+    // Low Tide or Moonpool Inversion ends: the original basin refills.
     for (const cell of this.drainedCells)
       if (!this.solid[cell]) this.solid[cell] = SOLID_WATER
     this.drainedCells.clear()
@@ -9824,6 +9841,27 @@ export class PlumberRun implements ArcadeGameInstance {
       drawSprite(g, PLUMBER_ART.prop('valve-switch'), x, y, 24)
       this.text(g, 'WILD TAP · X', x, y - 30, 10, '#99f5ff')
       return
+    }
+    if (wild.inversion) {
+      const { from, to, top, depth } = wild.inversion
+      const y = (top + depth) * TILE
+      g.strokeStyle = '#a2eeff'
+      g.lineWidth = 2
+      g.beginPath()
+      for (let x = from * TILE; x <= (to + 1) * TILE; x += 4) {
+        const wave = y + Math.sin(x / 7 + this.tick / 9) * 2
+        if (x === from * TILE) g.moveTo(x, wave)
+        else g.lineTo(x, wave)
+      }
+      g.stroke()
+      this.text(
+        g,
+        'SWIM UP TO THE PEARL',
+        ((from + to + 1) / 2) * TILE,
+        y + 18,
+        10,
+        '#99f5ff',
+      )
     }
     for (const sheet of wild.escalators ?? []) {
       const sx = sheet.col * TILE

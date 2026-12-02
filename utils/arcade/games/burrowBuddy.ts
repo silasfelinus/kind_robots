@@ -23,6 +23,7 @@
 // ladder, and a five-grump crush brings out the Golden Beet. B runs the sprinkler.
 
 import { levelCurve } from '../curve'
+import { flowWater } from '../burrowBuddy/water'
 import { drawText, measureText } from '../font'
 import {
   INK,
@@ -287,6 +288,8 @@ const SOIL_SETS: readonly SoilSet[] = [
   [TOPSOIL, RAMPS.earth, CLAY, BEDROCK],
   [SAND, CLAY, RAMPS.earth, DEEP_TEAL],
   [TOPSOIL, CLAY, BEDROCK, DEEP_TEAL],
+  [RAMPS.earth, RAMPS.ember, TOPSOIL, BEDROCK],
+  [RAMPS.sky, RAMPS.water, DEEP_TEAL, BEDROCK],
 ]
 
 /** Shades a tunnel wears in each stratum: dark channels with lit lips. */
@@ -1149,7 +1152,11 @@ class BurrowBuddy implements ArcadeGameInstance {
 
   /** Stones and slump blocks: Buddy can't dig them and nothing crawls through them. */
   private solidAt(tx: number, ty: number): boolean {
-    return !!this.stoneAt(tx, ty) || !!this.blockAt(tx, ty)
+    return (
+      !!this.stoneAt(tx, ty) ||
+      !!this.blockAt(tx, ty) ||
+      (this.inField(tx, ty) && this.roots.has(cellKey(tx, ty)))
+    )
   }
 
   private indexSlumps() {
@@ -1163,8 +1170,8 @@ class BurrowBuddy implements ArcadeGameInstance {
     open: (x, y) =>
       this.inField(x, y) &&
       y >= 1 &&
-      this.dug[cellKey(x, y)] === 1 &&
-      !this.solidAt(x, y) &&
+      (this.roots.has(cellKey(x, y)) ||
+        (this.dug[cellKey(x, y)] === 1 && !this.solidAt(x, y))) &&
       !this.turnipAt(x, y) &&
       !this.isClay(x, y),
   }
@@ -1209,8 +1216,19 @@ class BurrowBuddy implements ArcadeGameInstance {
   }
 
   /** Lay a garden plan out on the field: the one loader every garden runs through. */
+  private roots = new Set<number>()
+  private thawed = new Set<number>()
+  private water = new Set<number>()
+  private moleDeadline = 0
+  private icicleWarnings = new Map<number, number>()
+
   private loadGarden(plan: GardenPlan) {
     this.plan = plan
+    this.roots = new Set((plan.roots ?? []).map((c) => cellKey(c.x, c.y)))
+    this.thawed.clear()
+    this.water.clear()
+    this.icicleWarnings.clear()
+    this.moleDeadline = plan.par * 60
     this.remainingTargets = plan.targets.map((c) => ({ ...c }))
     this.carryingSeed = false
     this.litLanterns.clear()
@@ -1341,6 +1359,7 @@ class BurrowBuddy implements ArcadeGameInstance {
     this.levelTick++
     this.updateTools()
     this.updatePlayer(controls)
+    this.updateLateTerrain()
     this.updateObjective()
     for (const e of [...this.enemies]) this.updateEnemy(e)
     this.updateTurnips()
@@ -1513,12 +1532,90 @@ class BurrowBuddy implements ArcadeGameInstance {
     return this.plan.clay.some((p) => inPatch(p, x, y))
   }
 
+  private frozen(x: number, y: number) {
+    return (
+      (this.plan.frost ?? []).some((p) => inPatch(p, x, y)) &&
+      !this.thawed.has(cellKey(x, y)) &&
+      !this.isDug(x, y)
+    )
+  }
+  private icy(x: number, y: number) {
+    return (this.plan.ice ?? []).some((c) => c.x === x && c.y === y)
+  }
+  private updateLateTerrain() {
+    if (this.levelTick % 8 === 0 && this.plan.springs?.length) {
+      this.water = flowWater(this.water, this.plan.springs, {
+        open: (x, y) =>
+          this.isDug(x, y) && !this.solidAt(x, y) && !this.turnipAt(x, y),
+        linked: (ax, ay, bx, by) => this.linked(ax, ay, bx, by),
+      })
+      for (const e of this.enemies) {
+        const c = this.enemyTile(e)
+        if (!this.water.has(cellKey(c.tx, c.ty))) continue
+        e.fire = 0
+        e.fireWarn = 0
+        if (
+          !e.ghost &&
+          !moving(e.m) &&
+          this.water.has(cellKey(c.tx, c.ty + 1)) &&
+          this.linked(c.tx, c.ty, c.tx, c.ty + 1)
+        ) {
+          e.m.nx = c.tx
+          e.m.ny = c.ty + 1
+        }
+      }
+    }
+    if (
+      this.plan.objective === 'rescue-moles' &&
+      this.remainingTargets.length &&
+      --this.moleDeadline <= 0
+    ) {
+      this.remainingTargets = this.plan.targets.map((c) => ({ ...c }))
+      this.moleDeadline = this.plan.par * 60
+      this.die('FROST SEALED THE MOLES!')
+    }
+    for (const c of this.plan.icicles ?? []) {
+      const k = cellKey(c.x, c.y)
+      const cycle = (this.levelTick + c.y * 13 + c.x * 17) % 240
+      if (cycle === 160) {
+        this.icicleWarnings.set(k, 80)
+        this.sound.play('warn')
+      }
+      const remaining = this.icicleWarnings.get(k)
+      if (remaining === undefined) continue
+      if (remaining <= 0) {
+        this.icicleWarnings.delete(k)
+        continue
+      }
+      this.icicleWarnings.set(k, remaining - 1)
+      if (remaining > 35) continue
+      const y = c.y + Math.floor((35 - remaining) / 4)
+      if (!this.isDug(c.x, y) || this.solidAt(c.x, y)) {
+        this.icicleWarnings.delete(k)
+        continue
+      }
+      const p = this.playerTile()
+      if (p.tx === c.x && p.ty === y) this.die('FALLING ICICLE!')
+    }
+  }
   private objectiveComplete(): boolean {
     return this.remainingTargets.length === 0
   }
 
   private updateObjective() {
-    if (moving(this.player) || this.objectiveComplete()) return
+    if (this.objectiveComplete()) return
+    if (this.plan.objective === 'water-roots') {
+      const before = this.remainingTargets.length
+      this.remainingTargets = this.remainingTargets.filter(
+        (c) => !this.water.has(cellKey(c.x, c.y)),
+      )
+      if (before !== this.remainingTargets.length) {
+        this.addScore((before - this.remainingTargets.length) * 500)
+        this.sound.play('pickup')
+      }
+      return
+    }
+    if (moving(this.player)) return
     const { tx: x, ty: y } = this.player
     if (this.plan.objective === 'worm-escort') {
       this.updateWorm(x, y)
@@ -1678,8 +1775,10 @@ class BurrowBuddy implements ArcadeGameInstance {
           : DIG_SPEED *
             (1 + this.gloves * 0.15) *
             (this.isClay(m.nx, m.ny) ? 0.5 : 1)
-      const slippery = (this.slime.get(cellKey(m.nx, m.ny)) ?? 0) > this.tick
-      m.p += pace * (slippery ? 0.55 : 1)
+      const slippery =
+        (this.slime.get(cellKey(m.nx, m.ny)) ?? 0) > this.tick ||
+        this.water.has(cellKey(m.nx, m.ny))
+      m.p += pace * (slippery ? 0.55 : this.icy(m.nx, m.ny) ? 1.5 : 1)
       if (m.p >= 1) {
         this.dig(m.nx, m.ny, m.tx, m.ty)
         const ax = m.nx + (m.nx - m.tx)
@@ -1687,6 +1786,23 @@ class BurrowBuddy implements ArcadeGameInstance {
         m.tx = m.nx
         m.ty = m.ny
         m.p = 0
+        if (
+          this.icy(m.tx, m.ty) &&
+          this.icy(ax, ay) &&
+          this.linked(m.tx, m.ty, ax, ay) &&
+          !this.solidAt(ax, ay) &&
+          !this.turnipAt(ax, ay)
+        ) {
+          const exits = DX.filter(
+            (dx, i) =>
+              this.inField(m.tx + dx, m.ty + DY[i]!) &&
+              this.linked(m.tx, m.ty, m.tx + dx, m.ty + DY[i]!),
+          ).length
+          if (exits <= 2) {
+            m.nx = ax
+            m.ny = ay
+          }
+        }
         // Digging right up to a tunnel breaks through the last thin wall.
         if (ay >= 1 && this.isDug(ax, ay) && !this.turnipAt(ax, ay)) {
           this.links.add(this.linkKey(m.tx, m.ty, ax, ay))
@@ -1701,7 +1817,12 @@ class BurrowBuddy implements ArcadeGameInstance {
       const inside = nx >= 0 && ny >= 0 && nx < COLS && ny < ROWS
       const stone = this.stoneAt(nx, ny)
       if (stone?.cracked) this.pushStone(stone, nx, ny)
-      if (inside && !this.turnipAt(nx, ny) && !this.solidAt(nx, ny)) {
+      if (
+        inside &&
+        !this.turnipAt(nx, ny) &&
+        !this.solidAt(nx, ny) &&
+        !this.frozen(nx, ny)
+      ) {
         m.nx = nx
         m.ny = ny
         m.p = 0
@@ -1778,6 +1899,13 @@ class BurrowBuddy implements ArcadeGameInstance {
     for (let step = 0; step < stats.reach; step++) {
       const nx = tx + DX[this.facing]!
       const ny = ty + DY[this.facing]!
+      if (this.frozen(nx, ny)) {
+        this.thawed.add(cellKey(nx, ny))
+        end = centre(nx, ny)
+        this.fx.burst(end.x, end.y, this.fxRng, { count: 6 })
+        this.sound.play('blip')
+        break
+      }
       if (!this.isDug(nx, ny) || !this.linked(tx, ty, nx, ny)) break
       tx = nx
       ty = ny
@@ -2261,6 +2389,12 @@ class BurrowBuddy implements ArcadeGameInstance {
 
   /** Beetles stop, glow, then breathe a short flame along their row. */
   private breathe(e: Enemy) {
+    const c = this.enemyTile(e)
+    if (this.water.has(cellKey(c.tx, c.ty))) {
+      e.fire = 0
+      e.fireWarn = 0
+      return
+    }
     if (e.fire > 0) {
       e.fire--
       return
@@ -2519,6 +2653,7 @@ class BurrowBuddy implements ArcadeGameInstance {
     const moved = s.cells.map((c) => ({ x: c.x, y: c.y + 1 }))
     const after = new Set(moved.map((c) => cellKey(c.x, c.y)))
     for (const c of moved) {
+      this.roots.delete(cellKey(c.x, c.y))
       if (before.has(cellKey(c.x, c.y))) continue
       this.dug[cellKey(c.x, c.y)] = 0
       for (let d = 0; d < 4; d++)
@@ -2891,7 +3026,11 @@ class BurrowBuddy implements ArcadeGameInstance {
         ? 0
         : this.plan.season === 'summer'
           ? 1
-          : (this.level - 1) % SOIL_SETS.length
+          : this.plan.season === 'autumn'
+            ? 3
+            : this.plan.season === 'winter'
+              ? 4
+              : (this.level - 1) % 3
     this.renderGarden(g, set)
     for (const [k, until] of this.slime) {
       if (until <= this.tick) continue
@@ -3137,6 +3276,50 @@ class BurrowBuddy implements ArcadeGameInstance {
   }
 
   private renderSeasonFeatures(g: CanvasRenderingContext2D) {
+    for (const k of this.roots) {
+      const p = centre(k % COLS, Math.floor(k / COLS))
+      bevel(g, p.x - 7, p.y - 7, 14, 14, RAMPS.earth, { depth: 2 })
+      g.fillStyle = RAMPS.leaf[3]
+      g.fillRect(p.x - 5, p.y - 2, 10, 3)
+    }
+    for (const k of this.water) {
+      const p = centre(k % COLS, Math.floor(k / COLS))
+      g.fillStyle = rgba(RAMPS.water[3], 0.65)
+      g.fillRect(p.x - 7, p.y + 2, 14, 5)
+      g.fillStyle = RAMPS.sky[4]
+      g.fillRect(p.x - 5 + (this.tick % 4), p.y + 2, 5, 1)
+    }
+    for (const c of this.plan.springs ?? []) {
+      const p = centre(c.x, c.y)
+      glow(g, p.x, p.y, 12, RAMPS.sky[3], 0.65)
+      shadedOrb(g, p.x, p.y, 4, RAMPS.water)
+    }
+    for (const c of this.plan.ice ?? []) {
+      const p = centre(c.x, c.y)
+      g.fillStyle = RAMPS.sky[3]
+      g.fillRect(p.x - 6, p.y + 5, 12, 2)
+    }
+    for (const patch of this.plan.frost ?? [])
+      for (let y = patch.y; y < patch.y + patch.height; y++)
+        for (let x = patch.x; x < patch.x + patch.width; x++) {
+          if (!this.frozen(x, y)) continue
+          const p = centre(x, y)
+          g.fillStyle = rgba(RAMPS.sky[4], 0.45)
+          g.fillRect(p.x - 5, p.y - 5, 10, 1)
+          g.fillRect(p.x, p.y - 5, 1, 10)
+        }
+    for (const [k, remaining] of this.icicleWarnings) {
+      const x = k % COLS,
+        y = Math.floor(k / COLS)
+      const p = centre(
+        x,
+        y + (remaining > 35 ? 0 : Math.floor((35 - remaining) / 4)),
+      )
+      glow(g, p.x, p.y, 11, RAMPS.sky[4], 0.6)
+      g.fillStyle = RAMPS.sky[4]
+      g.fillRect(p.x - 2, p.y - 6, 4, 8)
+      g.fillRect(p.x - 1, p.y + 2, 2, 5)
+    }
     const lanterns = [
       ...this.plan.lanterns,
       ...[...this.litLanterns]
@@ -3753,17 +3936,29 @@ class BurrowBuddy implements ArcadeGameInstance {
             ? this.escorting
               ? 'TO SURFACE'
               : 'FIND WORM'
-            : 'KEEPSAKES'
+            : this.plan.objective === 'water-roots'
+              ? 'WATER ROOTS'
+              : this.plan.objective === 'rescue-moles'
+                ? 'RESCUE MOLES'
+                : 'KEEPSAKES'
       drawText(g, label, W / 2, 3, {
         align: 'center',
         color: RAMPS.gold[3],
         outline: INK,
       })
-      drawText(g, `${completed}/${this.plan.targets.length}`, W / 2, 11, {
-        align: 'center',
-        color: RAMPS.leaf[3],
-        outline: INK,
-      })
+      drawText(
+        g,
+        this.plan.objective === 'rescue-moles'
+          ? `${completed}/${this.plan.targets.length} ${Math.ceil(this.moleDeadline / 60)}S`
+          : `${completed}/${this.plan.targets.length}`,
+        W / 2,
+        11,
+        {
+          align: 'center',
+          color: RAMPS.leaf[3],
+          outline: INK,
+        },
+      )
     }
     const hi = `HI ${Math.max(this.hiScore, this.score)}`
     const garden = `GARDEN ${this.level}`

@@ -33,7 +33,7 @@ try {
       await page.waitForFunction(() =>
         window.__burrows?.some((entry) => !entry.demo),
       )
-      for (let garden = 1; garden <= 12; garden++) {
+      for (let garden = 1; garden <= 24; garden++) {
         await page.evaluate((garden) => {
           const game = window.__burrows
             .filter((entry) => !entry.demo)
@@ -82,4 +82,4 @@ try {
 } finally {
   await browser.close()
 }
-console.log('Burrow Buddy: 12 authored gardens and shed at 390/768/1440')
+console.log('Burrow Buddy: 24 authored gardens and shed at 390/768/1440')

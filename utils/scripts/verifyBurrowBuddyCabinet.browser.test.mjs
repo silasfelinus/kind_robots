@@ -84,8 +84,34 @@ try {
             })
         }
       }
+      for (const stage of ['descent', 'wiggleworth', 'escape', 'greenhouse', 'ending']) {
+        await page.evaluate((stage) => {
+          const game = window.__burrows.filter((entry) => !entry.demo).at(-1).game
+          game.startLevel(25)
+          game.dead = 0
+          game.levelClear = 0
+          game.banner = null
+          if (stage === 'wiggleworth' || stage === 'escape') {
+            game.deep = null
+            game.beginBoss('wiggleworth')
+            if (stage === 'escape') {
+              game.advanceBoss()
+              game.advanceBoss()
+              game.advanceBoss()
+            }
+          }
+          if (stage === 'greenhouse') game.startLevel(26)
+          if (stage === 'ending') game.finishYear('true')
+        }, stage)
+        await wait(80)
+        if (shots)
+          await page.locator('#cabinet canvas').first().screenshot({
+            path: path.join(shots, stage + '-' + width + '.png'),
+          })
+      }
       await page.evaluate(() => {
         const game = window.__burrows.filter((entry) => !entry.demo).at(-1).game
+        game.ending = null
         game.startLevel(7)
         game.restored = 6
         game.seeds = 14

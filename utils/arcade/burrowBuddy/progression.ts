@@ -27,6 +27,9 @@ export type BurrowSave = {
   turnip: boolean
   hint: boolean
   shed: boolean
+  golden?: number
+  year?: number
+  ending?: 'normal' | 'true'
 }
 
 export function seasonIndex(garden: number) {
@@ -74,6 +77,9 @@ export function readBurrowSave(raw: unknown): BurrowSave | null {
     (v.shed && v.garden === 1)
   )
     return null
+  if (v.golden !== undefined && !integer(v.golden, 0, 15)) return null
+  if (v.year !== undefined && !integer(v.year, 1, 2)) return null
+  if (v.ending !== undefined && v.ending !== 'normal' && v.ending !== 'true') return null
   return {
     v: 1,
     garden: v.garden,
@@ -85,5 +91,8 @@ export function readBurrowSave(raw: unknown): BurrowSave | null {
     turnip: v.turnip,
     hint: v.hint,
     shed: v.shed,
+    ...(v.golden !== undefined ? { golden: v.golden } : {}),
+    ...(v.year !== undefined ? { year: v.year } : {}),
+    ...(v.ending !== undefined ? { ending: v.ending } : {}),
   }
 }

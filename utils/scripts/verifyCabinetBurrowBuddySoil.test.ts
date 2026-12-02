@@ -56,6 +56,7 @@ import {
 } from '../arcade/burrowBuddy/rules'
 import type { SlumpWorld } from '../arcade/burrowBuddy/rules'
 import { bossArena, type SeasonBoss } from '../arcade/burrowBuddy/bosses'
+import { WarmDeep } from '../arcade/burrowBuddy/finale'
 import {
   readBurrowSave,
   shedPrice,
@@ -108,6 +109,11 @@ type Game = {
   levelTick: number
   boss: SeasonBoss | null
   bossDefeated: boolean
+  deep: WarmDeep | null
+  golden: number
+  year: number
+  ending: 'normal' | 'true' | null
+  finishYear(ending: 'normal' | 'true'): void
   water: Set<number>
   beginBoss(kind: SeasonBoss['kind']): void
   advanceBoss(): void
@@ -600,6 +606,50 @@ const BUDDY = '..........@.....'
     'the recovery window permits a physical slump finish',
   )
   game.render(stub)
+}
+
+// Both directions are continuous input-only journeys through the same
+// 48-row shaft. No position changes outside the controller.
+for (const escape of [false, true]) {
+  const deep = new WarmDeep(escape)
+  for (let tick = 0; tick < 5000 && !deep.done && !deep.failed; tick++)
+    deep.update(deep.pilot())
+  assert.ok(deep.done && !deep.failed, 'the authored vertical route is traversable')
+}
+{
+  const game = play(7)
+  game.startLevel(25)
+  for (let tick = 0; tick < 5000 && game.deep; tick++)
+    game.update(game.demoInput())
+  assert.equal(game.boss?.kind, 'wiggleworth')
+  // Stage the ring-hit windows, then use actual bubble inputs.
+  for (let i = 0; i < 6; i++) {
+    game.boss!.ticks = 120
+    place(game, Math.round(game.boss!.x), 9, 0)
+    game.update(frame({}, { a: true }))
+  }
+  assert.equal(game.boss?.phase, 2)
+  game.enemies = []
+  game.updateBoss()
+  assert.equal(game.boss?.phase, 3)
+  place(game, 8, 9, 0)
+  for (let i = 0; i < 8; i++) game.update(frame({}, { a: true }))
+  assert.ok(game.deep?.escape)
+  game.golden = 15
+  for (let tick = 0; tick < 5000 && game.deep; tick++)
+    game.update(game.demoInput())
+  assert.equal(game.level, 26)
+  assert.equal(game.plan.id, 'moonlit-greenhouse')
+  assert.equal(game.remainingTargets.length, 12)
+  game.finishYear('true')
+  assert.equal(game.ending, 'true')
+  assert.equal(game.save?.ending, 'true')
+  game.render(stub)
+  game.update(frame({}, { a: true }))
+  assert.equal(game.year, 2)
+  assert.equal(game.level, 1)
+  assert.equal(game.golden, 0)
+  assert.equal(game.save?.year, 2)
 }
 
 // Season saves are small immutable snapshots, and purchases persist before departure.

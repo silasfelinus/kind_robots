@@ -193,6 +193,23 @@ export const COURSE: SectionDef[] = SCRIPTS.map((script, i) =>
   build(LETTERS[i]!, i, script),
 )
 
+/** Remix the same lettered map without widening its mandatory jumps. */
+export function championshipSection(def: SectionDef, lap = 0): SectionDef {
+  const beats = def.beats.flatMap<Beat>((beat, index) =>
+    beat === 'rest'
+      ? ['bomber', 'pursuer']
+      : index % 5 === 3 && beat === 'rock'
+        ? ['big', 'zig']
+        : [beat],
+  )
+  return {
+    ...def,
+    beats,
+    gap: Math.max(90, Math.round(def.gap * Math.max(0.65, 0.85 - lap * 0.04))),
+    par: Math.round(def.par * 0.9),
+  }
+}
+
 /** Where section `index` (0-based) begins, in track pixels from the start. */
 export function sectionStart(index: number): number {
   let x = 0
@@ -324,10 +341,17 @@ export function routePar(section: SectionDef, route?: RallyRoute): number {
   return Math.max(1, Math.round(section.par * factor))
 }
 
-export function moonPar(moon: number, route?: RallyRoute): number {
+export function moonPar(
+  moon: number,
+  route?: RallyRoute,
+  remix = false,
+): number {
   const [first, last] = moonRange(moon)
   let par = 0
-  for (let i = first; i <= last; i++) par += routePar(COURSE[i]!, route)
+  for (let i = first; i <= last; i++) {
+    const def = COURSE[i]!
+    par += routePar(remix ? championshipSection(def) : def, route)
+  }
   return par
 }
 
@@ -336,8 +360,9 @@ export function checkpointReport(
   moon: number,
   run: MoonRun,
   route?: RallyRoute,
+  remix = false,
 ): Report {
-  const par = moonPar(moon, route)
+  const par = moonPar(moon, route, remix)
   const seconds = Math.round(run.ticks / 60)
   const underPar = seconds <= par
   const noScrape = run.crashes === 0

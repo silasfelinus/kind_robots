@@ -20,6 +20,7 @@ import {
   RAMP_W,
   SECTION_COUNT,
   checkpointReport,
+  championshipSection,
   courseProblems,
   isOutpost,
   layoutSection,
@@ -113,6 +114,12 @@ type Inner = {
   guardian: Guardian | null
   guardianCleared: boolean
   scoreBoard: string | null
+  runMode: 'rally' | 'championship' | 'time' | 'endless'
+  moonPicker: number | null
+  endlessLap: number
+  splitTicks: number
+  trueEnding: boolean
+  checkpoint(): void
   setPlayers(count: number): void
   damageGuardian(): void
   update(input: InputFrame, players?: InputFrame[]): void
@@ -130,7 +137,7 @@ function make(seed = 7, demo = false): Inner {
 
 const idle = () => emptyInput()
 function press(
-  ...buttons: ('up' | 'a' | 'b' | 'left' | 'right')[]
+  ...buttons: ('up' | 'down' | 'a' | 'b' | 'left' | 'right')[]
 ): InputFrame {
   const f = emptyInput()
   for (const b of buttons) {
@@ -709,6 +716,7 @@ assert.ok(lost.level <= 2, 'an idle player does not get far')
     hiScore: 0,
     selectScreen: true,
   }) as unknown as Inner
+  g.update(press('a'))
   g.startSection(5)
   g.obstacles = []
   g.cues = []
@@ -981,3 +989,105 @@ for (const section of [10, 15]) {
 console.log(
   'Rover Ramble course, Tow Train, Rime, Cinder, Prism, Far Side and Tandem: ok',
 )
+
+const modes = (cleared = false) =>
+  roverRamble.create({
+    rng: mulberry32(7),
+    sound: { play: () => {} },
+    demo: false,
+    hiScore: 0,
+    selectScreen: true,
+    resume: {
+      v: 1,
+      section: 1,
+      score: 123,
+      lives: 3,
+      goodwill: 3,
+      garage: false,
+      tyres: false,
+      paint: 0,
+      scout: false,
+      pods: [],
+      rallyCleared: cleared,
+      gems: cleared ? Array.from({ length: 25 }, (_, i) => i + 1) : [],
+    },
+  }) as unknown as Inner
+{
+  const g = modes()
+  g.update(press('down'))
+  g.update(press('down'))
+  g.update(press('a'))
+  assert.equal(g.runMode, 'rally', 'Championship stays locked')
+  g.update(press('down'))
+  g.update(press('a'))
+  assert.equal(g.moonPicker, 0)
+  g.update(press('down'))
+  g.update(press('a'))
+  assert.equal(g.level, 6)
+  assert.equal(g.runMode, 'time')
+  assert.equal(g.scoreBoard, null)
+  g.splitTicks = 300
+  g.checkpoint()
+  assert.equal(g.save?.splits?.['time:6'], 300)
+  assert.equal(g.save?.score, 123)
+  g.startSection(10)
+  g.guardianCleared = true
+  g.splitTicks = 400
+  g.checkpoint()
+  assert.equal(g.over, true)
+}
+{
+  const g = modes(true)
+  g.update(press('down'))
+  g.update(press('down'))
+  g.update(press('a'))
+  assert.equal(g.runMode, 'championship')
+  assert.equal(g.save?.championship, true)
+  assert.ok(championshipSection(COURSE[0]!).gap < COURSE[0]!.gap)
+  g.startSection(26)
+  g.guardianCleared = true
+  g.checkpoint()
+  assert.ok(g.trueEnding)
+  assert.equal(readRallySave(g.save)?.trueEnding, true)
+}
+{
+  const g = modes()
+  for (let i = 0; i < 4; i++) g.update(press('down'))
+  g.update(press('a'))
+  assert.equal(g.runMode, 'endless')
+  assert.equal(g.scoreBoard, 'rover-ramble')
+  g.startSection(26)
+  g.guardianCleared = true
+  g.checkpoint()
+  assert.equal(g.level, 1)
+  assert.equal(g.endlessLap, 1)
+  assert.equal(g.over, false)
+  assert.equal(g.save?.score, 123)
+  g.setPlayers(2)
+  assert.equal(g.scoreBoard, null)
+}
+console.log(
+  'Rover Ramble Championship, Time Attack, Endless and medal persistence: ok',
+)
+
+{
+  const g = modes()
+  g.update(press('down'))
+  g.update(press('down'))
+  g.update(press('down'))
+  g.update(press('a'))
+  g.update(press('a'))
+  g.splitTicks = 420
+  g.pods = [
+    { kind: 'turret', cargo: false },
+    { kind: 'shield', cargo: false },
+    { kind: 'magnet', cargo: false },
+  ]
+  g.checkpoint()
+  assert.equal(g.save?.stamps?.['time:1'], 7)
+  assert.equal(readRallySave(g.save)?.splits?.['time:1'], 420)
+  g.setPlayers(2)
+  g.splitTicks = 100
+  g.checkpoint()
+  assert.equal(g.save?.splits?.['time:2'], undefined)
+}

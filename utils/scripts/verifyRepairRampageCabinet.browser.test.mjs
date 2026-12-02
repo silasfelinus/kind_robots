@@ -214,9 +214,10 @@ try {
       assert.equal(after[0], before[0], 'seat one is stationary')
       assert.ok(after[1] > before[1] + 5, 'Rivet moves right')
       assert.ok(after[2] < before[2] - 5, 'Gizmo moves left')
+      // Multi-seat cabinets move the screen out of #cabinet into the seat deck.
       if (shots)
         await page
-          .locator('#cabinet canvas')
+          .locator('.cabinet-screen canvas')
           .first()
           .screenshot({ path: path.join(shots, 'three-seat-team.png') })
       await page.evaluate(() => {
@@ -231,7 +232,7 @@ try {
       )
       if (shots)
         await page
-          .locator('#cabinet canvas')
+          .locator('.cabinet-screen canvas')
           .first()
           .screenshot({ path: path.join(shots, 'fix-off.png') })
       assert.deepEqual(errors, [])

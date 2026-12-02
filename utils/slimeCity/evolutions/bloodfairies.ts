@@ -17,7 +17,6 @@ import {
   mend,
   on,
   power,
-  retreat,
   revive,
   sharpen,
   stage,

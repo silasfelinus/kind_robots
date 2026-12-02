@@ -473,7 +473,11 @@ function alternatives(base: Challenge): Challenge[] {
   })
   if (base.id === 'daily-crew-win' || base.id === 'weekly-crew-wins') {
     return [
-      { ...base, team: TEAMS[0]!.id, description: `Win ${base.target} matches leading ${TEAMS[0]!.name}.` },
+      {
+        ...base,
+        team: TEAMS[0]!.id,
+        description: `Win ${base.target} matches leading ${TEAMS[0]!.name}.`,
+      },
       ...TEAMS.slice(1).map((team) =>
         variant(
           team.id,
@@ -582,7 +586,9 @@ function legacySlots(
 ): ChallengeSlot[] {
   return CHALLENGES.filter((quest) => quest.period === period).map((quest) => ({
     id: quest.id,
-    value: quest.team ? 0 : Math.min(quest.target, challengeValue(win, quest.metric)),
+    value: quest.team
+      ? 0
+      : Math.min(quest.target, challengeValue(win, quest.metric)),
     crews: quest.metric === 'crews' ? [...new Set(win.crews)] : [],
   }))
 }

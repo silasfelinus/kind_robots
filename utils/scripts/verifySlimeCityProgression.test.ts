@@ -58,7 +58,6 @@ import {
   packRollsMythic,
   RARE_COUNT,
   rarityOf,
-  recordChallengeBattle,
   refreshPeriods,
   restoreProgression,
 } from '../slimeCity/progression'
@@ -273,21 +272,44 @@ assert.equal(capped.daily.paidBattles, DAILY_PAID_BATTLES)
     teamId: 'catgirls' as const,
     plays: ['lynx'],
   }
-  const solo = awardOutcome(state, { ...outcome, format: 'solo', receipt: 'solo-1' }, now)
-  const mixed = awardOutcome(solo, { ...outcome, format: 'alliance', receipt: 'mixed-1' }, now)
-  const wrongCrew = awardOutcome(mixed, { ...outcome, teamId: 'ironjaw', format: 'alliance', receipt: 'mixed-2' }, now)
-  const value = (progress: typeof fresh) => currentChallenges(progress, now).find((quest) => quest.id === crewQuest.id)?.value
+  const solo = awardOutcome(
+    state,
+    { ...outcome, format: 'solo', receipt: 'solo-1' },
+    now,
+  )
+  const mixed = awardOutcome(
+    solo,
+    { ...outcome, format: 'alliance', receipt: 'mixed-1' },
+    now,
+  )
+  const wrongCrew = awardOutcome(
+    mixed,
+    { ...outcome, teamId: 'ironjaw', format: 'alliance', receipt: 'mixed-2' },
+    now,
+  )
+  const value = (progress: typeof fresh) =>
+    currentChallenges(progress, now).find((quest) => quest.id === crewQuest.id)
+      ?.value
   assert.equal(value(solo), 1)
   assert.equal(value(mixed), 2)
   assert.equal(value(wrongCrew), 2)
-  const ready = awardOutcome(wrongCrew, { ...outcome, format: 'alliance', receipt: 'mixed-3' }, now)
+  const ready = awardOutcome(
+    wrongCrew,
+    { ...outcome, format: 'alliance', receipt: 'mixed-3' },
+    now,
+  )
   const paid = claimChallenge(ready, crewQuest.id, now)
   assert.equal(paid.meat, ready.meat + crewQuest.meat)
   assert.equal(claimChallenge(paid, crewQuest.id, now), paid)
   for (const quest of CHALLENGES) {
     assert.ok(!['factionWins', 'allianceWins'].includes(quest.metric))
   }
-  for (const id of ['daily-faction-win', 'daily-alliance-win', 'weekly-faction-wins', 'weekly-alliance-wins']) {
+  for (const id of [
+    'daily-faction-win',
+    'daily-alliance-win',
+    'weekly-faction-wins',
+    'weekly-alliance-wins',
+  ]) {
     assert.equal(claimChallenge(paid, id, now), paid)
   }
   const legacy = JSON.parse(JSON.stringify(paid))

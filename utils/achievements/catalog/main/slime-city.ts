@@ -68,7 +68,8 @@ const ALL_SLIME_CITY_ACHIEVEMENTS: GameAchievementDef[] = [
     message: 'Twenty cards, one plan, your own deck.',
     tooltip:
       'In Slime City, save a legal custom 20-card deck in the Collection.',
-    subtleHint: 'One primary crew, optional reinforcements, twenty unique cards.',
+    subtleHint:
+      'One primary crew, optional reinforcements, twenty unique cards.',
     icon: 'kind-icon:handshake',
     rule: { kind: 'event' },
     artPrompt: `Two rival crew leaders, a chrome-jawed lizard welder and a tiny punk fairy with amplifier wings, clasp hands over a workbench covered in sorted trading cards, their crew colours mixing into one deck in a swirl of neon light. ${STYLE}`,
@@ -282,8 +283,7 @@ const ALL_SLIME_CITY_ACHIEVEMENTS: GameAchievementDef[] = [
     tier: 3,
     label: 'Top of the Tower',
     message: 'All twelve floors cleared. Slime City spreads out below you.',
-    tooltip:
-      'In Slime City, clear all 12 floors of the Tower in one run.',
+    tooltip: 'In Slime City, clear all 12 floors of the Tower in one run.',
     subtleHint: 'Twelve floors, one deck, and no reloading a lost fight.',
     icon: 'kind-icon:crown',
     rule: { kind: 'event' },

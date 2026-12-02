@@ -2,7 +2,11 @@ import assert from 'node:assert/strict'
 import { mkdirSync } from 'node:fs'
 import path from 'node:path'
 import { chromium } from 'playwright'
-import { bundleCabinetFixture, openCabinet, wait } from './arcadeCabinetFixture.mjs'
+import {
+  bundleCabinetFixture,
+  openCabinet,
+  wait,
+} from './arcadeCabinetFixture.mjs'
 
 const fixture = await bundleCabinetFixture({ realArcadeStore: true })
 const browser = await chromium.launch({
@@ -12,20 +16,31 @@ const browser = await chromium.launch({
 const shots = process.env.RAIN_CATCHER_SHOTS
 if (shots) mkdirSync(shots, { recursive: true })
 try {
-  for (const [width, height] of [[390, 844], [768, 1024], [1440, 900]]) {
+  for (const [width, height] of [
+    [390, 844],
+    [768, 1024],
+    [1440, 900],
+  ]) {
     const { page, context, errors } = await openCabinet(browser, fixture, {
-      slug: 'rain-catcher', width, height,
+      slug: 'rain-catcher',
+      width,
+      height,
     })
     try {
       await page.keyboard.press('Enter')
-      await page.waitForFunction(() => window.__rains?.some((entry) => !entry.demo))
+      await page.waitForFunction(() =>
+        window.__rains?.some((entry) => !entry.demo),
+      )
       const canvas = page.locator('#cabinet canvas').first()
       const snapshot = async (name) => {
         await wait(100)
         const rect = await canvas.boundingBox()
         assert.ok(rect && rect.width > 0 && rect.height > 0)
         assert.ok(rect.x >= -1 && rect.x + rect.width <= width + 1)
-        if (shots) await canvas.screenshot({ path: path.join(shots, name + '-' + width + '.png') })
+        if (shots)
+          await canvas.screenshot({
+            path: path.join(shots, name + '-' + width + '.png'),
+          })
       }
       for (let wave = 1; wave <= 10; wave++) {
         await page.evaluate((wave) => {
@@ -38,7 +53,9 @@ try {
         if (wave === 5 || wave === 10) {
           for (const phase of [1, 2, 3]) {
             const kind = await page.evaluate((phase) => {
-              const game = window.__rains.filter((entry) => !entry.demo).at(-1).game
+              const game = window.__rains
+                .filter((entry) => !entry.demo)
+                .at(-1).game
               game.spirit.phase = phase
               game.spirit.cooldown = 1
               game.spirit.volley = 0
@@ -63,4 +80,6 @@ try {
 } finally {
   await browser.close()
 }
-console.log('Rain Catcher: ten waves and six Storm Spirit phases at 390/768/1440')
+console.log(
+  'Rain Catcher: ten waves and six Storm Spirit phases at 390/768/1440',
+)

@@ -6,7 +6,11 @@ import {
   readGreenhouse,
 } from '../arcade/rainCatcher/greenhouse'
 import { emptyInput } from '../arcade/types'
-import { onThunderBeat, spiritForWave, type Spirit } from '../arcade/rainCatcher/spirits'
+import {
+  onThunderBeat,
+  spiritForWave,
+  type Spirit,
+} from '../arcade/rainCatcher/spirits'
 import { rainWaveForLevel, weatherForVolley } from '../arcade/rainCatcher/waves'
 import type { RainWeather } from '../arcade/rainCatcher/waves'
 

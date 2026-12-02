@@ -260,7 +260,7 @@ const AUTHORED_NODE_PAIRS: readonly (readonly [TowerNodeKind, TowerNodeKind])[] 
   ['destroyer', 'upgrade'],
   ['narrative', 'narrative'],
   ['battle', 'battle'],
-  ['gift', 'upgrade'],
+  ['clinic', 'modifier'],
   ['narrative', 'narrative'],
   ['battle', 'battle'],
   ['battle', 'merchant'],

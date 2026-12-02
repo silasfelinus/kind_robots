@@ -494,7 +494,7 @@ for (let seed = 0; seed < 100; seed++) {
   assert.ok(validTowerSave({ run: savedOld, meta: freshTower().meta }))
 }
 assert.equal(seenScenes.size, 12)
-assert.equal(seenDeckScenes.size, 8)
+assert.equal(seenDeckScenes.size, 10)
 
 // Losing before clearing one floor is never a free card faucet.
 {

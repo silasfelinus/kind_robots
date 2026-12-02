@@ -169,6 +169,7 @@
           >
             <SlimeCityArtwork
               :image-id="routeArt(route)"
+              :fallback-image-id="slimeArtId('crews', route.foe)"
               :alt="route.title"
               fallback="✦"
               compact
@@ -223,6 +224,7 @@
           <template #art="{ choice }">
             <SlimeCityArtwork
               :image-id="routeChoiceArt(choice.id)"
+              :fallback-image-id="slimeArtId('crews', routeFoe(choice.id))"
               :alt="choice.label"
               :fallback="crewSymbol(routeFoe(choice.id))"
               compact
@@ -252,6 +254,8 @@
           <SlimeCityClashCardFace
             v-if="encounterCard(choice.id)"
             :card-id="encounterCard(choice.id)!"
+            :level="lab.towerRun.chosen?.kind === 'upgrade' ? 2 : 1"
+            :preview="lab.towerRun.chosen?.kind === 'upgrade'"
           />
           <SlimeCityArtwork
             v-else

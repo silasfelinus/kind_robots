@@ -396,6 +396,28 @@ interface TowerDeckScene {
 }
 
 const DECK_SCENES: Record<string, readonly TowerDeckScene[]> = {
+  clinic: [
+    {
+      key: 'rest-clinic',
+      title: 'Patchwork Clinic',
+      scene: 'A tired backstreet medic waves you toward a reinforced examination table.',
+      art: 284117,
+      reward: 'Recover scars or spend Scrap for guard',
+      cost: 0,
+      count: 0,
+    },
+  ],
+  modifier: [
+    {
+      key: 'modifier-vault',
+      title: 'Modifier Vault',
+      scene: 'A sealed vault contains a protective graft with a very personal price tag.',
+      art: 284118,
+      reward: 'Trade scars for guard or leave',
+      cost: 0,
+      count: 0,
+    },
+  ],
   merchant: [
     { key: 'merchant-scrap', title: 'Scrap Merchant', scene: 'A wheeled stall of salvaged fighters rattles beside the stairs.', art: 284109, reward: 'Buy one run card for 3 Scrap or decline', cost: 3, count: 3 },
     { key: 'merchant-velvet', title: 'Velvet Merchant', scene: 'An usher flips open a velvet case of illicit collectibles.', art: 284110, reward: 'Buy one run card for 2 Scrap or decline', cost: 2, count: 3 },

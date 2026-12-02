@@ -67,15 +67,24 @@ const BRICK_NIGHT: MusicLoop = {
   ],
 }
 const lateLoop = (base: MusicLoop, bpm: number, steps: string): MusicLoop => ({
-  ...base, bpm, tracks: [{steps,type:'triangle',vol:0.035}, ...base.tracks.slice(1)],
+  ...base,
+  bpm,
+  tracks: [{ steps, type: 'triangle', vol: 0.035 }, ...base.tracks.slice(1)],
 })
-const HILL = lateLoop(BRICK,106,'G4 . B4 D5 . B4 A4 . G4 . E4 G4 . B4 A4 .')
-const NEON = lateLoop(REPAIR_RAMPAGE_MUSIC,132,'A4 C5 E5 . G5 . E5 C5 A4 . G4 . E4 G4 A4 .')
-const STORM = lateLoop(BRICK,86,'D4 - A3 . F4 - D4 . E4 - C4 . A3 - D4 .')
-const LATE_MUSIC = [HILL,NEON,STORM].map(day=>[day,{...day,bpm:day.bpm-16}])
+const HILL = lateLoop(BRICK, 106, 'G4 . B4 D5 . B4 A4 . G4 . E4 G4 . B4 A4 .')
+const NEON = lateLoop(
+  REPAIR_RAMPAGE_MUSIC,
+  132,
+  'A4 C5 E5 . G5 . E5 C5 A4 . G4 . E4 G4 A4 .',
+)
+const STORM = lateLoop(BRICK, 86, 'D4 - A3 . F4 - D4 . E4 - C4 . A3 - D4 .')
+const LATE_MUSIC = [HILL, NEON, STORM].map((day) => [
+  day,
+  { ...day, bpm: day.bpm - 16 },
+])
 export function repairRegionMusic(city: number, night: boolean): MusicLoop {
-  const region=Math.floor(((city-1)%25)/5)
-  if(region>=2)return LATE_MUSIC[region-2]![night?1:0]!
+  const region = Math.floor(((city - 1) % 25) / 5)
+  if (region >= 2) return LATE_MUSIC[region - 2]![night ? 1 : 0]!
   const brick = region === 1
   return brick
     ? night

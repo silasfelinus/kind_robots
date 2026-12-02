@@ -1,5 +1,6 @@
 import type { Ramp } from '../snes'
-export type BuildingKind = 'tower' | 'lighthouse' | 'chimney' | 'clock' | 'pylon' | 'glass' | 'cinema'
+export type BuildingKind =
+  'tower' | 'lighthouse' | 'chimney' | 'clock' | 'pylon' | 'glass' | 'cinema'
 export type TownScene = {
   buildings: readonly BuildingKind[]
   palette: Ramp
@@ -88,30 +89,160 @@ export const FIRST_TOWNS: readonly TownScene[] = [
     'bells',
   ),
 ]
-const hill: Ramp = ['#233c33','#42604a','#678259','#96ae75','#e0e3a5']
-const neon: Ramp = ['#24214c','#3d4081','#5269b1','#8fc5d9','#e0f9f3']
-const storm: Ramp = ['#252843','#424767','#636e91','#94a2c3','#d9e2ed']
-const late = (buildings: BuildingKind[], palette: Ramp, sky: string[], par: number,
-  transport: TownScene['transport'], special: TownScene['special']=null, slope=false, mud=false): TownScene =>
-  ({buildings,palette,sky,par,transport,special,slope,mud,crane:false,lines:false})
+const hill: Ramp = ['#233c33', '#42604a', '#678259', '#96ae75', '#e0e3a5']
+const neon: Ramp = ['#24214c', '#3d4081', '#5269b1', '#8fc5d9', '#e0f9f3']
+const storm: Ramp = ['#252843', '#424767', '#636e91', '#94a2c3', '#d9e2ed']
+const late = (
+  buildings: BuildingKind[],
+  palette: Ramp,
+  sky: string[],
+  par: number,
+  transport: TownScene['transport'],
+  special: TownScene['special'] = null,
+  slope = false,
+  mud = false,
+): TownScene => ({
+  buildings,
+  palette,
+  sky,
+  par,
+  transport,
+  special,
+  slope,
+  mud,
+  crane: false,
+  lines: false,
+})
 export const LATE_TOWNS: readonly TownScene[] = [
-  late(['tower','pylon','tower'],hill,['#3f766c','#88b58b','#b9d1a3','#f4e3a5'],4200,'cable',null,true,true),
-  late(['pylon','tower','pylon'],hill,['#4e8b91','#96bfb2','#cbd9b1','#f0deaa'],4400,'cable',null,true,true),
-  late(['chimney','pylon','tower'],hill,['#4c6b6c','#8d9e83','#b9c296','#e1dcb0'],4600,'cable',null,true,true),
-  late(['pylon','clock','tower'],hill,['#475a72','#9aa998','#d7c6a6','#eed1a1'],4800,'cable',null,true,true),
-  late(['pylon','tower','pylon'],hill,['#334e61','#718f86','#b3c49d','#e2d8a6'],5200,'cable','pylons',true,true),
-  late(['glass','glass','cinema'],neon,['#201d50','#54438c','#a462b4','#f0a3c5'],5000,'bridge'),
-  late(['cinema','glass','glass'],neon,['#25214c','#58407d','#b15f95','#f4bbaf'],5200,'gondola'),
-  late(['glass','glass','glass'],neon,['#171f4d','#405b8a','#7ca8c5','#bfe9dd'],5400,'bridge'),
-  late(['glass','cinema','glass'],neon,['#10132f','#22284f','#514b92','#946db9'],5700,'gondola'),
-  late(['glass','cinema','glass'],neon,['#241744','#6d3d84','#cf688d','#ffd1b0'],6000,'bridge','marquee'),
-  late(['tower','pylon','glass'],storm,['#181a34','#343b5d','#536384','#8ca9ba'],5600,'cable',null,true,true),
-  late(['glass','clock','glass'],storm,['#11152e','#2e3555','#626d8e','#b3c0d0'],5800,'gondola'),
-  late(['cinema','glass','chimney'],storm,['#0c1129','#2a3455','#495575','#8292b1'],6100,'bridge'),
-  late(['lighthouse','pylon','glass'],storm,['#111935','#384563','#677f96','#aac2c9'],6400,'cable',null,true,true),
-  late(['lighthouse','glass','clock'],storm,['#1f2546','#48416b','#977896','#efc3a2'],6700,'bridge'),
+  late(
+    ['tower', 'pylon', 'tower'],
+    hill,
+    ['#3f766c', '#88b58b', '#b9d1a3', '#f4e3a5'],
+    4200,
+    'cable',
+    null,
+    true,
+    true,
+  ),
+  late(
+    ['pylon', 'tower', 'pylon'],
+    hill,
+    ['#4e8b91', '#96bfb2', '#cbd9b1', '#f0deaa'],
+    4400,
+    'cable',
+    null,
+    true,
+    true,
+  ),
+  late(
+    ['chimney', 'pylon', 'tower'],
+    hill,
+    ['#4c6b6c', '#8d9e83', '#b9c296', '#e1dcb0'],
+    4600,
+    'cable',
+    null,
+    true,
+    true,
+  ),
+  late(
+    ['pylon', 'clock', 'tower'],
+    hill,
+    ['#475a72', '#9aa998', '#d7c6a6', '#eed1a1'],
+    4800,
+    'cable',
+    null,
+    true,
+    true,
+  ),
+  late(
+    ['pylon', 'tower', 'pylon'],
+    hill,
+    ['#334e61', '#718f86', '#b3c49d', '#e2d8a6'],
+    5200,
+    'cable',
+    'pylons',
+    true,
+    true,
+  ),
+  late(
+    ['glass', 'glass', 'cinema'],
+    neon,
+    ['#201d50', '#54438c', '#a462b4', '#f0a3c5'],
+    5000,
+    'bridge',
+  ),
+  late(
+    ['cinema', 'glass', 'glass'],
+    neon,
+    ['#25214c', '#58407d', '#b15f95', '#f4bbaf'],
+    5200,
+    'gondola',
+  ),
+  late(
+    ['glass', 'glass', 'glass'],
+    neon,
+    ['#171f4d', '#405b8a', '#7ca8c5', '#bfe9dd'],
+    5400,
+    'bridge',
+  ),
+  late(
+    ['glass', 'cinema', 'glass'],
+    neon,
+    ['#10132f', '#22284f', '#514b92', '#946db9'],
+    5700,
+    'gondola',
+  ),
+  late(
+    ['glass', 'cinema', 'glass'],
+    neon,
+    ['#241744', '#6d3d84', '#cf688d', '#ffd1b0'],
+    6000,
+    'bridge',
+    'marquee',
+  ),
+  late(
+    ['tower', 'pylon', 'glass'],
+    storm,
+    ['#181a34', '#343b5d', '#536384', '#8ca9ba'],
+    5600,
+    'cable',
+    null,
+    true,
+    true,
+  ),
+  late(
+    ['glass', 'clock', 'glass'],
+    storm,
+    ['#11152e', '#2e3555', '#626d8e', '#b3c0d0'],
+    5800,
+    'gondola',
+  ),
+  late(
+    ['cinema', 'glass', 'chimney'],
+    storm,
+    ['#0c1129', '#2a3455', '#495575', '#8292b1'],
+    6100,
+    'bridge',
+  ),
+  late(
+    ['lighthouse', 'pylon', 'glass'],
+    storm,
+    ['#111935', '#384563', '#677f96', '#aac2c9'],
+    6400,
+    'cable',
+    null,
+    true,
+    true,
+  ),
+  late(
+    ['lighthouse', 'glass', 'clock'],
+    storm,
+    ['#1f2546', '#48416b', '#977896', '#efc3a2'],
+    6700,
+    'bridge',
+  ),
 ]
-export const TOUR_SCENES = [...FIRST_TOWNS,...LATE_TOWNS]
+export const TOUR_SCENES = [...FIRST_TOWNS, ...LATE_TOWNS]
 export const sceneFor = (city: number) => TOUR_SCENES[(city - 1) % 25] ?? null
 export const dayPhase = (tick: number, par: number) =>
   Math.min(3, Math.floor((Math.max(0, tick) * 4) / Math.max(1, par)))

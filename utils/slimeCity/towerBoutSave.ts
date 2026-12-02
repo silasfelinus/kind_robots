@@ -23,6 +23,7 @@ export interface TowerBoutLaunch {
   rewardId?: string
   alliance: AllianceDeck
   bosses?: Record<Side, number>
+  openingHand?: Record<Side, number>
 }
 export interface TowerBoutSave {
   version: 1
@@ -94,6 +95,10 @@ export function validTowerBout(raw: unknown): raw is TowerBoutSave {
       (record(launch.bosses) &&
         uint(launch.bosses.player, 1000) &&
         uint(launch.bosses.enemy, 1000))) &&
+    (launch.openingHand === undefined ||
+      (record(launch.openingHand) &&
+        [-1, 0, 1].includes(launch.openingHand.player as number) &&
+        [-1, 0, 1].includes(launch.openingHand.enemy as number))) &&
     Array.isArray(raw.commands) &&
     raw.commands.length <= TOWER_BOUT_MAX_COMMANDS &&
     raw.commands.every(validClashCommand)

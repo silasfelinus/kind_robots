@@ -265,5 +265,6 @@ const restoredMedals = create({
     medals: { ...earned, invalid: 8 },
   },
 })
+assert.ok('save' in restoredMedals)
 assert.deepEqual(readRepairSave(restoredMedals.save)?.medals, earned)
 assert.equal(townMedals(false, 4, false), 0)

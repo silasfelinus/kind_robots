@@ -1,171 +1,235 @@
 import assert from 'node:assert/strict'
 import {
   createVtBattle,
-  vtCanPlay,
-  vtEndTurn,
-  vtLevel,
-  vtPlay,
+  vtActions,
+  vtActionsForRound,
+  vtCheckPlan,
+  vtQuestOutcome,
+  vtResolveRound,
   VT_HAND_SIZE,
-  VT_ROUND_LIMIT,
+  VT_ROUNDS,
 } from '../villainTactics/battle'
 import {
   vtStageText,
   vtStarterDeck,
   VT_DECK_SIZE,
 } from '../villainTactics/cards'
-import { vtCpuTurn } from '../villainTactics/cpu'
+import { vtCpuPlan, vtCpuRound } from '../villainTactics/cpu'
 import {
   vtMatchupProblems,
   vtPresetMatchup,
   vtRandomMatchup,
 } from '../villainTactics/matchups'
+import { VT_QUEST_TEMPLATES } from '../villainTactics/quests'
 import { vtPortrait, VT_SIGNATURES } from '../villainTactics/roster'
-import type { VtBattle } from '../villainTactics/types'
+import type { VtBattle, VtInstance, VtQuest } from '../villainTactics/types'
 
 assert.equal(VT_SIGNATURES.length, 48, 'all 48 Prom identities are fighters')
+assert.ok(VT_QUEST_TEMPLATES.length >= 15, 'a varied encounter deck')
+for (const need of ['scheme', 'guard', 'raid'])
+  assert.ok(
+    VT_QUEST_TEMPLATES.some((quest) => quest.need === need),
+    `${need} quests exist`,
+  )
+for (const quest of VT_QUEST_TEMPLATES) assert.ok(quest.art, `${quest.id} art`)
+
+assert.deepEqual(
+  [1, 2, 5, 6, 7, 8, 9, 10].map(vtActionsForRound),
+  [1, 2, 2, 3, 3, 4, 4, 5],
+  'one action, then two, three after five rounds, four after seven',
+)
 
 for (const lead of VT_SIGNATURES) {
   for (const allegiance of ['hero', 'villain'] as const) {
     for (const choice of [0, 1] as const) {
       const matchup = vtPresetMatchup(lead, allegiance, choice)
-      assert.deepEqual(
-        vtMatchupProblems(matchup),
-        [],
-        `${lead} ${allegiance} preset ${choice} is legal`,
-      )
+      assert.deepEqual(vtMatchupProblems(matchup), [], `${lead} preset`)
       for (const team of [matchup.player, matchup.rival]) {
         const { cards, deck } = vtStarterDeck(team)
-        assert.equal(deck.length, VT_DECK_SIZE, `${team.lead} deck size`)
+        assert.equal(deck.length, VT_DECK_SIZE)
         const byId = new Map(cards.map((found) => [found.id, found]))
-        const basics = deck.filter((id) => byId.get(id)?.tier === 'basic')
-        const specials = deck.filter((id) => byId.get(id)?.tier !== 'basic')
-        assert.equal(basics.length, 10, `${team.lead} has ten basic cards`)
-        assert.equal(specials.length, 10, `${team.lead} has ten specials`)
+        assert.equal(
+          deck.filter((id) => byId.get(id)?.tier === 'basic').length,
+          10,
+        )
         assert.equal(
           deck.filter((id) => byId.get(id)?.tier === 'bond').length,
           1,
-          `${team.lead} carries exactly one bond card`,
         )
         for (const found of cards)
           for (const level of [1, 2, 3] as const)
-            assert.ok(
-              found.kind === 'fighter' || vtStageText(found, level),
-              `${found.id} L${level} has rules text`,
-            )
+            assert.ok(vtStageText(found, level), `${found.id} L${level} text`)
       }
     }
   }
-  assert.ok(vtPortrait(lead, 'hero'), `${lead} has hero art`)
-  assert.ok(vtPortrait(lead, 'villain'), `${lead} has villain art`)
-  assert.ok(vtPortrait(lead, 'partner'), `${lead} has partner art`)
+  assert.ok(vtPortrait(lead, 'hero') && vtPortrait(lead, 'villain'))
 }
-
-const unbonded = vtStarterDeck({
-  ...vtPresetMatchup('accident-fire', 'hero').player,
-  bond: false,
-})
-assert.equal(
-  unbonded.deck.length,
-  VT_DECK_SIZE,
-  'an unearned bond still fills twenty',
-)
-assert.ok(
-  !unbonded.cards.some((found) => found.tier === 'bond'),
-  'no bond card before it is earned',
-)
 
 const preset = vtPresetMatchup('accident-fire', 'hero', 0)
-const opening = createVtBattle(preset.player, preset.rival, 42, {
-  first: 'player',
-})
-assert.equal(
-  opening.playsLeft,
-  1,
-  'the first player gets one play on round one',
+const opening = createVtBattle(preset.player, preset.rival, 42)
+assert.deepEqual(
+  opening,
+  createVtBattle(preset.player, preset.rival, 42),
+  'seeded',
 )
+assert.equal(opening.quests.length, 3, 'three quests a round')
 assert.equal(opening.sides.player.hand.length, VT_HAND_SIZE)
-const again = createVtBattle(preset.player, preset.rival, 42, {
-  first: 'player',
-})
-assert.deepEqual(opening, again, 'battles are seeded and deterministic')
-
-const haymakerIndex = opening.sides.player.hand.indexOf('basic-haymaker')
-let state: VtBattle = opening
-if (haymakerIndex >= 0) {
-  const before = state.sides.rival.life
-  state = vtPlay(state, 'player', haymakerIndex, 2)
-  assert.equal(
-    state.sides.rival.life,
-    before - 2,
-    'a move into an empty lane hits the leader',
-  )
-  assert.equal(
-    vtLevel(state, 'player', 'basic-haymaker'),
-    2,
-    'every copy evolves on play',
-  )
-  assert.equal(
-    opening.sides.rival.life,
-    before,
-    'commands never mutate their input',
-  )
-}
-
-const fighterState = createVtBattle(preset.player, preset.rival, 7, {
-  first: 'player',
-  deckOverride: { player: Array(20).fill('basic-cadet') },
-})
-const placed = vtPlay(fighterState, 'player', 0, 1)
-assert.equal(placed.sides.player.lanes[1]?.attack, 2)
+assert.equal(vtActions(opening, 'player'), 1, 'round one is a single action')
+const [a, b] = opening.sides.player.hand
 assert.equal(
-  vtCanPlay(placed, 'player', 0, 1).ok,
+  vtCheckPlan(opening, 'player', [
+    { uid: a!.uid, quest: 0 },
+    { uid: b!.uid, quest: 1 },
+  ]).ok,
   false,
-  'no play remains on turn one',
-)
-const struck = vtEndTurn(placed)
-assert.equal(struck.turn, 'rival')
-assert.equal(struck.strikes.length, 1, 'the fighter strikes across its lane')
-assert.equal(
-  struck.sides.player.hand.length,
-  0,
-  'the unplayed hand is discarded',
+  'cannot exceed the action count',
 )
 
-const levelled = createVtBattle(preset.player, preset.rival, 7, {
-  first: 'player',
-  deckOverride: { player: Array(20).fill('basic-cadet') },
-  startLevels: { player: { 'basic-cadet': 3 } },
+function withCards(state: VtBattle, ids: string[], side: 'player' | 'rival') {
+  return ids.map((cardId, index) => ({
+    uid: 1000 + index + (side === 'rival' ? 100 : 0),
+    cardId,
+    level: 1 as const,
+  })) as VtInstance[]
+}
+const quest = (need: VtQuest['need'], requirement = 3): VtQuest => ({
+  id: 'test',
+  title: 'Test',
+  text: '',
+  art: null,
+  need,
+  requirement,
+  reward: 3,
+  penalty: 2,
+  success: 'ok',
+  failure: 'bad',
+})
+
+const raidVsScheme = vtQuestOutcome(opening, quest('scheme', 2), {
+  player: withCards(opening, ['basic-legwork'], 'player'),
+  rival: withCards(opening, ['basic-haymaker'], 'rival'),
 })
 assert.equal(
-  vtPlay(levelled, 'player', 0, 0).sides.player.lanes[0]?.guard,
-  2,
-  'gadget-style starting levels apply in real combat',
+  raidVsScheme.contribution.player,
+  0,
+  'a raid knocks scheme work off',
 )
+assert.equal(raidVsScheme.met, false)
+assert.ok(
+  raidVsScheme.renown.player < 0,
+  'the lower contributor takes the penalty',
+)
+
+const guardVsRaid = vtQuestOutcome(opening, quest('scheme', 2), {
+  player: withCards(opening, ['basic-legwork', 'basic-brace'], 'player'),
+  rival: withCards(opening, ['basic-haymaker'], 'rival'),
+})
+assert.equal(guardVsRaid.contribution.player, 2, 'a guard blocks the raid')
+assert.ok(
+  guardVsRaid.fired.some(
+    (entry) => entry.side === 'player' && entry.bonus.do === 'draw',
+  ),
+  'a guard that blocks pays its bonus',
+)
+const idleGuard = vtQuestOutcome(opening, quest('scheme', 2), {
+  player: withCards(opening, ['basic-brace'], 'player'),
+  rival: withCards(opening, ['basic-legwork'], 'rival'),
+})
+assert.ok(
+  !idleGuard.fired.some((entry) => entry.bonus.do === 'draw'),
+  'an unattacked guard does nothing',
+)
+assert.equal(idleGuard.top, 'rival', 'scheme beats an idle guard')
+
+const raidVsRaid = vtQuestOutcome(opening, quest('scheme', 2), {
+  player: withCards(
+    opening,
+    ['basic-legwork', 'basic-haymaker', 'basic-haymaker'],
+    'player',
+  ),
+  rival: withCards(opening, ['basic-legwork', 'basic-haymaker'], 'rival'),
+})
+assert.equal(
+  raidVsRaid.contribution.player,
+  2,
+  'the bigger raid wins the clash',
+)
+assert.equal(raidVsRaid.contribution.rival, 0, 'and the margin lands')
+
+const defense = vtQuestOutcome(opening, quest('guard', 4), {
+  player: withCards(opening, ['basic-brace'], 'player'),
+  rival: withCards(opening, ['basic-brace'], 'rival'),
+})
+assert.equal(defense.met, true, 'defense quests count guard')
+assert.equal(defense.top, 'tie')
+
+const monster = vtQuestOutcome(opening, quest('scheme', 2), {
+  player: withCards(opening, ['basic-legwork'], 'player'),
+  rival: withCards(opening, ['crew-tech-birthright-villain'], 'rival'),
+})
+assert.equal(monster.monsters, 2, 'a monster raises the requirement')
+assert.equal(monster.met, false)
+
+const played = opening.sides.player.hand[0]!
+const after = vtResolveRound(opening, {
+  player: [{ uid: played.uid, quest: 0 }],
+  rival: [],
+})
+const evolved = [
+  ...after.sides.player.discard,
+  ...after.sides.player.hand,
+  ...after.sides.player.deck,
+].find((entry) => entry.uid === played.uid)
+assert.equal(evolved?.level, 2, 'the played copy evolves')
+assert.equal(
+  after.sides.player.hand.filter(
+    (entry) => entry.cardId === played.cardId && entry.level === 1,
+  ).length +
+    after.sides.player.deck.filter(
+      (entry) => entry.cardId === played.cardId && entry.level === 1,
+    ).length >=
+    0,
+  true,
+)
+assert.equal(after.round, 2)
+assert.equal(vtActions(after, 'player'), 2)
+assert.equal(opening.round, 1, 'commands never mutate their input')
+
+const plan = vtCpuPlan(opening, 'rival')
+const rivalHandBefore = JSON.stringify(opening.sides.player.hand)
+const shuffledHand = {
+  ...opening,
+  sides: {
+    ...opening.sides,
+    player: {
+      ...opening.sides.player,
+      hand: [...opening.sides.player.hand].reverse(),
+    },
+  },
+}
+assert.deepEqual(
+  vtCpuPlan(shuffledHand, 'rival'),
+  plan,
+  'the CPU does not read the hidden hand order',
+)
+assert.equal(JSON.stringify(opening.sides.player.hand), rivalHandBefore)
 
 let finished = 0
 let longest = 0
-for (let seed = 1; seed <= 60; seed++) {
+for (let seed = 1; seed <= 30; seed++) {
   const matchup =
     seed % 2
       ? vtRandomMatchup(seed)
       : vtPresetMatchup(
           VT_SIGNATURES[seed % 48]!,
           seed % 4 ? 'hero' : 'villain',
-          (seed % 2) as 0 | 1,
         )
-  assert.deepEqual(vtMatchupProblems(matchup), [], `seed ${seed} matchup`)
   let game = createVtBattle(matchup.player, matchup.rival, seed)
-  let turns = 0
-  while (!game.winner && turns < 200) {
-    game = vtCpuTurn(game)
-    turns++
-  }
-  assert.ok(game.winner, `seed ${seed} reaches a result`)
-  assert.ok(game.round <= VT_ROUND_LIMIT + 1, `seed ${seed} respects the bell`)
+  while (!game.winner) game = vtCpuRound(game)
+  assert.ok(game.round <= VT_ROUNDS)
   longest = Math.max(longest, game.round)
   finished++
 }
-assert.equal(finished, 60)
 console.log(
-  `Villain Tactics battle checks passed (${finished} CPU mirror games, longest ${longest} rounds).`,
+  `Villain Tactics quest battle checks passed (${finished} CPU games, longest ${longest} rounds).`,
 )

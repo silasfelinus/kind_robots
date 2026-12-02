@@ -1,20 +1,20 @@
 import { identityFor } from '../cometAcademy/identityArcs'
 import type { PowerOriginId } from '../cometAcademy/specialPowers'
 import {
+  vtAffinity,
   vtCrewName,
   vtFighter,
   vtOrigin,
   vtPersona,
   VT_FAMILY_BY_AFFINITY,
-  vtAffinity,
 } from './roster'
 import type {
   VtAllegiance,
+  VtBonus,
   VtCard,
-  VtEffect,
   VtFamily,
   VtLevel,
-  VtScope,
+  VtRole,
   VtStage,
   VtTeam,
 } from './types'
@@ -24,110 +24,101 @@ export const VT_BASIC_COUNT = 10
 export const VT_SPECIAL_COUNT = 10
 
 type Stages = [VtStage, VtStage, VtStage]
+type Curve = [number, number, number]
+type Bonuses = [VtBonus[], VtBonus[], VtBonus[]]
 
-const move = (...effects: VtEffect[]): VtStage => ({ effects })
-const unit = (attack: number, hp: number, ...effects: VtEffect[]) => ({
-  attack,
-  hp,
-  effects,
-})
-const damage = (n: number, to: VtScope = 'target'): VtEffect => ({
-  do: 'damage',
-  n,
-  to,
-})
-const heal = (n: number, to: VtScope = 'lane'): VtEffect => ({
-  do: 'heal',
-  n,
-  to,
-})
-const guard = (n: number, to: VtScope = 'lane'): VtEffect => ({
-  do: 'guard',
-  n,
-  to,
-})
-const power = (n: number, to: VtScope = 'lane'): VtEffect => ({
-  do: 'power',
-  n,
-  to,
-})
-const stun = (to: VtScope = 'target'): VtEffect => ({ do: 'stun', to })
-const leader = (n: number): VtEffect => ({ do: 'leader', n })
-const mend = (n: number): VtEffect => ({ do: 'mend', n })
-const draw = (n: number): VtEffect => ({ do: 'draw', n })
-const promote = (n: number): VtEffect => ({ do: 'promote', n })
-const summon = (name: string, attack: number, hp: number): VtEffect => ({
-  do: 'summon',
-  name,
-  attack,
-  hp,
-})
+const none: Bonuses = [[], [], []]
+const draw = (n: number): VtBonus => ({ do: 'draw', n })
+const evolve = (n: number): VtBonus => ({ do: 'evolve', n })
+const trim = (n: number): VtBonus => ({ do: 'trim', n })
+const renown = (n: number): VtBonus => ({ do: 'renown', n })
+const steal = (n: number): VtBonus => ({ do: 'steal', n })
+
+function stages(power: Curve, bonus: Bonuses = none): Stages {
+  return [
+    { power: power[0], bonus: bonus[0] },
+    { power: power[1], bonus: bonus[1] },
+    { power: power[2], bonus: bonus[2] },
+  ]
+}
 
 function card(
   id: string,
   name: string,
-  kind: VtCard['kind'],
+  role: VtRole,
   tier: VtCard['tier'],
-  stages: Stages,
+  built: Stages,
   extra: Partial<VtCard> = {},
 ): VtCard {
-  return { id, name, kind, tier, art: null, flavor: '', stages, ...extra }
+  return {
+    id,
+    name,
+    role,
+    tier,
+    art: null,
+    flavor: '',
+    stages: built,
+    ...extra,
+  }
+}
+
+export const VT_ROLE_LABEL: Record<VtRole, string> = {
+  raid: 'Raid',
+  guard: 'Guard',
+  scheme: 'Scheme',
+  monster: 'Monster',
+  trick: 'Trick',
+}
+
+export const VT_ROLE_GLYPH: Record<VtRole, string> = {
+  raid: '⚔',
+  guard: '🛡',
+  scheme: '✦',
+  monster: '👹',
+  trick: '✧',
 }
 
 export function vtBasicCards(allegiance: VtAllegiance): VtCard[] {
-  const recruit =
-    allegiance === 'hero'
-      ? { id: 'basic-cadet', name: 'Hall Monitor Cadet' }
-      : { id: 'basic-goon', name: 'Rented Goon' }
   return [
     card(
       'basic-haymaker',
       'Haymaker',
-      'move',
+      'raid',
       'basic',
-      [
-        move(damage(2)),
-        move(damage(3)),
-        move(damage(3), damage(1, 'adjacentFoes')),
-      ],
+      stages([2, 3, 4], [[], [], [steal(1)]]),
       { flavor: 'Every fight starts with somebody swinging first.' },
     ),
     card(
       'basic-brace',
       'Brace',
-      'move',
+      'guard',
       'basic',
-      [
-        move(guard(2), heal(1)),
-        move(guard(3), heal(2)),
-        move(guard(2, 'allies'), heal(1, 'allies')),
-      ],
+      stages([2, 3, 4], [[draw(1)], [draw(1)], [draw(1), evolve(1)]]),
       { flavor: 'Knees bent. Chin down. Hold the line.' },
     ),
     card(
-      recruit.id,
-      recruit.name,
-      'fighter',
+      'basic-legwork',
+      allegiance === 'hero' ? 'Legwork' : 'Groundwork',
+      'scheme',
       'basic',
-      [unit(2, 3), unit(3, 4), unit(4, 5, guard(2))],
+      stages([2, 3, 4], [[], [], [renown(1)]]),
       {
         flavor:
           allegiance === 'hero'
-            ? 'Volunteered for extra credit. Regrets nothing yet.'
-            : 'Paid by the hour, plus hazard pay, minus the hazard.',
+            ? 'Knock on doors. Ask the second question.'
+            : 'Every master plan starts with somebody casing the building.',
       },
     ),
     card(
-      'basic-second-wind',
-      'Second Wind',
-      'move',
+      'basic-study-hall',
+      'Study Hall',
+      'trick',
       'basic',
-      [
-        move(draw(2)),
-        move(draw(2), mend(2)),
-        move(draw(2), mend(2), promote(1)),
-      ],
-      { flavor: 'A deep breath between explosions.' },
+      stages(
+        [0, 0, 0],
+        [[draw(1)], [draw(1), evolve(1)], [trim(1), evolve(1)]],
+      ),
+      { flavor: 'An hour of quiet, a stack of notes, and one good idea.' },
     ),
   ]
 }
@@ -135,118 +126,104 @@ export function vtBasicCards(allegiance: VtAllegiance): VtCard[] {
 const BASIC_COPIES: Record<string, number> = {
   'basic-haymaker': 3,
   'basic-brace': 2,
-  'basic-cadet': 3,
-  'basic-goon': 3,
-  'basic-second-wind': 2,
+  'basic-legwork': 3,
+  'basic-study-hall': 2,
 }
 
-export const VT_FAMILY_SIGNATURE: Record<VtFamily, Stages> = {
-  blaze: [
-    move(damage(3)),
-    move(damage(3), damage(1, 'adjacentFoes')),
-    move(damage(4), damage(2, 'adjacentFoes')),
-  ],
-  glide: [
-    move(damage(2), draw(1)),
-    move(damage(2), leader(1), draw(1)),
-    move(damage(3), leader(2), draw(1)),
-  ],
-  bulwark: [
-    move(guard(3), mend(2)),
-    move(guard(2, 'allies'), mend(2)),
-    move(guard(3, 'allies'), mend(3)),
-  ],
-  undertow: [
-    move(stun(), damage(1)),
-    move(stun(), damage(2)),
-    move(stun(), stun('adjacentFoes'), damage(2)),
-  ],
-  strike: [move(damage(4)), move(damage(5)), move(damage(6), leader(2))],
-  analyze: [
-    move(damage(2, 'weakestFoe'), draw(1)),
-    move(damage(3, 'weakestFoe'), draw(1), promote(1)),
-    move(damage(4, 'strongestFoe'), draw(2), promote(1)),
-  ],
-  aegis: [
-    move(heal(3, 'woundedAlly'), guard(2)),
-    move(heal(2, 'allies'), guard(2)),
-    move(heal(3, 'allies'), guard(2, 'allies')),
-  ],
-  rally: [
-    move(power(1), summon('Fan Club', 1, 2)),
-    move(power(1, 'allies')),
-    move(power(1, 'allies'), summon('Fan Club', 2, 2)),
-  ],
+/** Each affinity family has a role and an evolution curve for its signature. */
+export const VT_FAMILY_SIGNATURE: Record<
+  VtFamily,
+  { role: VtRole; stages: Stages }
+> = {
+  blaze: {
+    role: 'raid',
+    stages: stages([3, 4, 6], [[], [steal(1)], [steal(2)]]),
+  },
+  strike: {
+    role: 'raid',
+    stages: stages([4, 5, 6], [[], [], [renown(1), steal(1)]]),
+  },
+  glide: {
+    role: 'scheme',
+    stages: stages([3, 4, 5], [[draw(1)], [draw(1)], [draw(2)]]),
+  },
+  rally: {
+    role: 'scheme',
+    stages: stages([2, 3, 4], [[renown(1)], [renown(1)], [renown(2)]]),
+  },
+  bulwark: {
+    role: 'guard',
+    stages: stages([3, 5, 6], [[renown(1)], [renown(1)], [renown(1), draw(1)]]),
+  },
+  aegis: {
+    role: 'guard',
+    stages: stages([3, 4, 5], [[evolve(1)], [evolve(1)], [evolve(2)]]),
+  },
+  undertow: {
+    role: 'monster',
+    stages: stages([2, 3, 4], [[renown(1)], [renown(1)], [renown(2)]]),
+  },
+  analyze: {
+    role: 'trick',
+    stages: stages(
+      [0, 0, 0],
+      [[draw(2)], [draw(1), evolve(2)], [trim(1), evolve(2), draw(1)]],
+    ),
+  },
 }
 
-const ORIGIN_TRICK: Record<PowerOriginId, { name: string; stages: Stages }> = {
+const ORIGIN_TRICK: Record<
+  PowerOriginId,
+  { name: string; role: VtRole; stages: Stages }
+> = {
   accident: {
     name: 'Freak Accident',
-    stages: [
-      move(damage(3, 'randomFoe')),
-      move(damage(2, 'randomFoe'), damage(2, 'randomFoe')),
-      move(
-        damage(2, 'randomFoe'),
-        damage(2, 'randomFoe'),
-        damage(2, 'randomFoe'),
-      ),
-    ],
+    role: 'monster',
+    stages: stages([2, 3, 5], [[], [renown(1)], [renown(1), steal(1)]]),
   },
   mutant: {
     name: 'Growth Spurt',
-    stages: [
-      move(power(1), heal(2)),
-      move(power(2), heal(3)),
-      move(power(1, 'allies'), heal(2, 'allies')),
-    ],
+    role: 'trick',
+    stages: stages([0, 0, 0], [[evolve(1)], [evolve(2)], [evolve(2), trim(1)]]),
   },
   tech: {
     name: 'Deploy Drone',
-    stages: [
-      move(summon('Drone', 1, 2)),
-      move(summon('Drone', 2, 2), guard(1, 'allies')),
-      move(summon('Drone', 2, 3), summon('Drone', 2, 3)),
-    ],
+    role: 'scheme',
+    stages: stages([2, 3, 5], [[], [draw(1)], [draw(1)]]),
   },
   magic: {
     name: 'Hex Circle',
-    stages: [
-      move(damage(1, 'allFoes')),
-      move(damage(2, 'allFoes')),
-      move(damage(2, 'allFoes'), mend(2)),
-    ],
+    role: 'guard',
+    stages: stages([2, 4, 5], [[steal(1)], [steal(1)], [steal(2)]]),
   },
   alien: {
     name: 'Orbital Drop',
-    stages: [
-      move(leader(2), draw(1)),
-      move(leader(3), draw(1)),
-      move(leader(4), draw(2)),
-    ],
+    role: 'raid',
+    stages: stages([3, 4, 5], [[], [draw(1)], [draw(1), steal(1)]]),
   },
   psychic: {
     name: 'Mind Lock',
-    stages: [
-      move(stun('strongestFoe')),
-      move(stun('strongestFoe'), draw(1)),
-      move(stun('strongestFoe'), stun('weakestFoe'), draw(1)),
-    ],
+    role: 'trick',
+    stages: stages(
+      [0, 0, 0],
+      [[steal(1)], [steal(1), draw(1)], [steal(2), draw(1)]],
+    ),
   },
 }
 
-function partnerUnitStages(
-  might: number,
-  grit: number,
-  family: VtFamily,
-): Stages {
-  const attack = 1 + Math.ceil(might / 2)
-  const hp = 2 + grit
-  const flourish = VT_FAMILY_SIGNATURE[family][0].effects[0]!
-  return [
-    unit(attack, hp),
-    unit(attack + 1, hp + 1, guard(2, 'lane')),
-    unit(attack + 2, hp + 2, guard(2, 'lane'), flourish),
-  ]
+function partnerStages(might: number, family: VtFamily): Stages {
+  const base = 1 + Math.ceil(might / 2)
+  const role = VT_FAMILY_SIGNATURE[family].role
+  if (role === 'trick')
+    return stages(
+      [0, 0, 0],
+      [[draw(1)], [draw(1), evolve(1)], [draw(2), evolve(1)]],
+    )
+  return stages([base, base + 1, base + 2], [[], [], [renown(1)]])
+}
+
+function partnerRole(family: VtFamily): VtRole {
+  return VT_FAMILY_SIGNATURE[family].role
 }
 
 export function vtTeamCards(team: VtTeam): VtCard[] {
@@ -260,13 +237,15 @@ export function vtTeamCards(team: VtTeam): VtCard[] {
   const origin = ORIGIN_TRICK[vtOrigin(team.lead)]
   const crew = vtCrewName(team.lead, allegiance)
   const partnerFamily = VT_FAMILY_BY_AFFINITY[vtAffinity(team.partner)]
+  const signature = VT_FAMILY_SIGNATURE[lead.family]
+  const partnerSignature = VT_FAMILY_SIGNATURE[partnerFamily]
   const cards: VtCard[] = [
     card(
       `sig-${team.lead}`,
       lead.power,
-      'move',
+      signature.role,
       'lead',
-      VT_FAMILY_SIGNATURE[lead.family],
+      signature.stages,
       {
         family: lead.family,
         owner: team.lead,
@@ -274,36 +253,41 @@ export function vtTeamCards(team: VtTeam): VtCard[] {
         flavor: leadPersona.method,
       },
     ),
-    card(`origin-${team.lead}`, origin.name, 'move', 'lead', origin.stages, {
-      owner: team.lead,
-      art: lead.art,
-      flavor: leadArc.backstory,
-    }),
     card(
-      `finisher-${team.lead}-${allegiance}`,
-      allegiance === 'hero' ? 'The Hard Choice' : 'The Master Plan',
-      'move',
+      `origin-${team.lead}`,
+      origin.name,
+      origin.role,
       'lead',
-      [move(leader(3)), move(leader(4), mend(2)), move(leader(6), mend(3))],
+      origin.stages,
       {
         owner: team.lead,
         art: lead.art,
-        flavor:
-          allegiance === 'hero'
-            ? leadArc.heroDecision
-            : leadArc.villainDecision,
+        flavor: leadArc.backstory,
       },
     ),
+    allegiance === 'hero'
+      ? card(
+          `finisher-${team.lead}-hero`,
+          'The Hard Choice',
+          'scheme',
+          'lead',
+          stages([4, 5, 7], [[renown(1)], [renown(1)], [renown(2)]]),
+          { owner: team.lead, art: lead.art, flavor: leadArc.heroDecision },
+        )
+      : card(
+          `finisher-${team.lead}-villain`,
+          'The Master Plan',
+          'raid',
+          'lead',
+          stages([4, 5, 7], [[steal(1)], [steal(1)], [steal(2)]]),
+          { owner: team.lead, art: lead.art, flavor: leadArc.villainDecision },
+        ),
     card(
       `partner-${team.partner}`,
       partner.alias,
-      'fighter',
+      partnerRole(partnerFamily),
       'partner',
-      partnerUnitStages(
-        partnerArc.student.stats.might,
-        partnerArc.student.stats.grit,
-        partnerFamily,
-      ),
+      partnerStages(partnerArc.student.stats.might, partnerFamily),
       {
         family: partnerFamily,
         owner: team.partner,
@@ -314,9 +298,9 @@ export function vtTeamCards(team: VtTeam): VtCard[] {
     card(
       `sig-${team.partner}`,
       partner.power,
-      'move',
+      partnerSignature.role,
       'partner',
-      VT_FAMILY_SIGNATURE[partnerFamily],
+      partnerSignature.stages,
       {
         family: partnerFamily,
         owner: team.partner,
@@ -324,31 +308,35 @@ export function vtTeamCards(team: VtTeam): VtCard[] {
         flavor: partnerPersona.method,
       },
     ),
-    card(
-      `crew-${team.lead}-${allegiance}`,
-      crew.name,
-      'fighter',
-      'crew',
-      [
-        unit(2, 2),
-        unit(2, 3, summon(crew.name, 1, 1)),
-        unit(3, 3, summon(crew.captain, 2, 2)),
-      ],
-      { owner: team.lead, flavor: `Led by ${crew.captain}.` },
-    ),
+    allegiance === 'villain'
+      ? card(
+          `crew-${team.lead}-villain`,
+          crew.name,
+          'monster',
+          'crew',
+          stages([2, 3, 4], [[], [], [renown(1)]]),
+          { owner: team.lead, flavor: `Led by ${crew.captain}. Surprise!` },
+        )
+      : card(
+          `crew-${team.lead}-hero`,
+          crew.name,
+          'guard',
+          'crew',
+          stages([2, 3, 4], [[draw(1)], [draw(1)], [draw(1), renown(1)]]),
+          { owner: team.lead, flavor: `Led by ${crew.captain}.` },
+        ),
   ]
   if (team.bond) {
     cards.push(
       card(
         `bond-${team.partner}`,
         `${partner.alias}'s Promise`,
-        'move',
+        'scheme',
         'bond',
-        [
-          move(heal(3), mend(2)),
-          move(heal(3), guard(2), mend(3)),
-          move(heal(2, 'allies'), mend(4), draw(1)),
-        ],
+        stages(
+          [3, 4, 5],
+          [[renown(1)], [renown(1), evolve(1)], [renown(2), evolve(1)]],
+        ),
         { owner: team.partner, art: partner.art, flavor: partnerArc.romance },
       ),
     )
@@ -356,24 +344,16 @@ export function vtTeamCards(team: VtTeam): VtCard[] {
   return cards
 }
 
-const SPECIAL_COPIES: Record<VtCard['tier'], number> = {
-  basic: 0,
-  lead: 0,
-  partner: 0,
-  crew: 2,
-  bond: 1,
-}
-
 function specialCopies(found: VtCard): number {
-  if (found.tier === 'crew' || found.tier === 'bond')
-    return SPECIAL_COPIES[found.tier]
+  if (found.tier === 'crew') return 2
+  if (found.tier === 'bond') return 1
   if (found.id.startsWith('sig-') && found.tier === 'lead') return 2
-  if (found.tier === 'partner' && found.kind === 'fighter') return 2
+  if (found.tier === 'partner' && found.id.startsWith('partner-')) return 2
   return 1
 }
 
 /** Ten basic cards (duplicates allowed) plus ten specials, one of them the
- * partner's bond card when the bond has been earned. */
+ * partner's bond card once the bond has been earned. */
 export function vtStarterDeck(team: VtTeam): {
   cards: VtCard[]
   deck: string[]
@@ -389,62 +369,85 @@ export function vtStarterDeck(team: VtTeam): {
   return { cards: [...basics, ...specials], deck: deck.slice(0, VT_DECK_SIZE) }
 }
 
-const SCOPE_TEXT: Record<VtScope, string> = {
-  target: 'the rival in this lane',
-  lane: 'your fighter in this lane',
-  adjacentFoes: 'rivals in neighboring lanes',
-  allFoes: 'every rival fighter',
-  allies: 'all your fighters',
-  adjacentAllies: 'your fighters in neighboring lanes',
-  weakestFoe: 'the weakest rival',
-  strongestFoe: 'the strongest rival',
-  randomFoe: 'a random rival',
-  woundedAlly: 'your most wounded fighter',
-}
-
-export function vtEffectText(effect: VtEffect, fighter = false): string {
-  const scope = (to: VtScope) =>
-    fighter && to === 'lane'
-      ? 'itself'
-      : fighter && to === 'target'
-        ? 'the rival across'
-        : SCOPE_TEXT[to]
-  switch (effect.do) {
-    case 'damage':
-      return effect.to === 'target' && !fighter
-        ? `Deal ${effect.n} to the rival in this lane (or their leader if it is empty)`
-        : `Deal ${effect.n} to ${scope(effect.to)}`
-    case 'heal':
-      return `Heal ${effect.n} on ${scope(effect.to)}`
-    case 'guard':
-      return `Give ${scope(effect.to)} ${effect.n} guard`
-    case 'power':
-      return `Give ${scope(effect.to)} +${effect.n} attack`
-    case 'stun':
-      return `Stun ${scope(effect.to)}`
-    case 'leader':
-      return `Hit the rival leader for ${effect.n}`
-    case 'mend':
-      return `Your leader recovers ${effect.n}`
-    case 'draw':
-      return `Draw ${effect.n}`
-    case 'promote':
-      return effect.n === 1
-        ? 'Evolve another card in your hand'
-        : `Evolve ${effect.n} other cards in your hand`
-    case 'summon':
-      return `Call ${effect.name} (${effect.attack}/${effect.hp}) to the nearest empty lane`
-  }
-}
-
 export function vtStageOf(found: VtCard, level: VtLevel): VtStage {
   return found.stages[level - 1]!
 }
 
+const WHEN: Record<VtRole, string> = {
+  raid: 'If it lands',
+  guard: 'If it blocks a raid',
+  scheme: 'If the quest is met',
+  monster: 'If the quest fails',
+  trick: 'When revealed',
+}
+
+export function vtBonusText(bonus: VtBonus): string {
+  switch (bonus.do) {
+    case 'draw':
+      return `draw ${bonus.n}`
+    case 'evolve':
+      return bonus.n === 1
+        ? 'evolve a card in your hand'
+        : `evolve ${bonus.n} cards in your hand`
+    case 'trim':
+      return bonus.n === 1
+        ? 'trim your weakest card from the deck'
+        : `trim your ${bonus.n} weakest cards from the deck`
+    case 'renown':
+      return `+${bonus.n} renown`
+    case 'steal':
+      return `steal ${bonus.n} renown`
+  }
+}
+
+const ROLE_TEXT: Record<VtRole, (power: number) => string> = {
+  raid: (power) => `Raid ${power}: knocks ${power} off the rival's scheme here`,
+  guard: (power) => `Guard ${power}: blocks up to ${power} raid here`,
+  scheme: (power) => `Scheme ${power}: works the quest`,
+  monster: (power) => `Monster ${power}: the quest needs ${power} more`,
+  trick: () => 'Trick',
+}
+
 export function vtStageText(found: VtCard, level: VtLevel): string {
   const stage = vtStageOf(found, level)
-  const fighter = found.kind === 'fighter'
-  const parts = stage.effects.map((effect) => vtEffectText(effect, fighter))
-  if (fighter && parts.length) return `Arrives: ${parts.join('. ')}.`
-  return parts.length ? `${parts.join('. ')}.` : ''
+  const head = ROLE_TEXT[found.role](stage.power)
+  if (!stage.bonus.length)
+    return found.role === 'trick'
+      ? 'Does nothing yet. Evolves when played.'
+      : `${head}.`
+  const bonus = stage.bonus.map(vtBonusText).join(', ')
+  return found.role === 'trick'
+    ? `${bonus.charAt(0).toUpperCase()}${bonus.slice(1)}.`
+    : `${head}. ${WHEN[found.role]}: ${bonus}.`
+}
+
+export const VT_PAPERWORK_ID = 'campus-paperwork'
+export const VT_MUMMY_ID = 'campus-mummy'
+
+/** Cards a Graduation run can pick up on campus rather than from a fighter. */
+export function vtCampusCards(): VtCard[] {
+  return [
+    card(
+      VT_PAPERWORK_ID,
+      'Paperwork',
+      'trick',
+      'basic',
+      stages([0, 0, 0], [[], [draw(1)], [draw(1), evolve(1)]]),
+      {
+        flavor:
+          'Form 27-B, in triplicate. It does nothing until someone files it.',
+      },
+    ),
+    card(
+      VT_MUMMY_ID,
+      'Museum Mummy',
+      'monster',
+      'crew',
+      stages([3, 4, 5], [[], [renown(1)], [renown(2)]]),
+      {
+        flavor:
+          'The campus museum mummy was a robot all along. It would like a hobby.',
+      },
+    ),
+  ]
 }

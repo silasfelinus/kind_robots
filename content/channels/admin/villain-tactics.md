@@ -5,25 +5,28 @@ tabKey: villain-tactics
 label: Villain Tactics
 title: Villain Tactics
 subtitle: Capes & Tassels card battler
-summary: Three-evolution superhero card battles.
-description: 'Internal preview of Villain Tactics, the card battler that merges Prom of Doom and Every Villain Tactics. Versus mode is playable; the Road to Graduation campus run is still being built.'
+summary: Secret plans, evolving cards, quests.
+description: 'Internal preview of Villain Tactics, the quest card battler that merges Prom of Doom and Every Villain Tactics: Versus and the Road to Graduation campus run.'
 icon: kind-icon:swords
 route: /admin/villain-tactics
 sort: 145
 requiredRole: ADMIN
 tutorial:
-  title: Villain Tactics · versus
+  title: Villain Tactics · quests and secret plans
   body: >-
-    Pick Versus, choose Hero + Sidekick or Villain + Henchman, then a preset
-    (the person's authored rival and partners), a random brawl or a custom
-    four-person matchup. In battle, tap a card and then a lane. Fighters hold
-    a lane and strike straight across when you end your turn; moves fire at
-    once and hit the rival leader if their lane is empty. Every time you play
-    a card, all copies of it evolve to the next level, up to level 3. You
-    get two plays a turn (one on the very first turn), and your unplayed hand
-    is discarded at the end of each turn. Drop the rival leader to zero.
+    Every round three quests turn face up. Tap a card, then a quest, to send
+    it there; you get one action in round one, two from round two, three
+    after five rounds and four after seven. Lock in and both plans are
+    revealed together. Raids knock work off the rival's schemes, guards
+    block raids (and only pay off if a raid came), schemes do the quest
+    work. A quest names the work it needs and how much. Met quests pay
+    renown, most to the biggest contributor; failed quests cost whoever put
+    in less, and a monster makes a quest harder and dumps the failure on
+    the other side. Every card you play comes back one level stronger. Road
+    to Graduation strings fights, mysteries, the Mad Science Lab, shops and
+    date nights into a three-act run; gadgets shrink your deck, auto-evolve
+    cards and power you up.
 ---
 
-A card-battler preview built on Slime City's Clash shape, using the 48
-Capes & Tassels identities, their authored rivals and partners, and the
-existing Prom of Doom portraits.
+A quest card battler preview using the 48 Capes & Tassels identities, their
+authored rivals and partners, and the existing Prom of Doom art.

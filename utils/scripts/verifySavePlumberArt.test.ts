@@ -12,6 +12,7 @@ import {
   bluebellInteriorArt,
   bluebellSkyArt,
   drawBluebellFarSky,
+  gen2VistaArt,
   keyOutBackground,
   keyedSprite,
   plumberHeroine,
@@ -76,7 +77,36 @@ assert.equal(
 assert.equal(bluebellSkyArt('1-1'), BLUEBELL_GEN2_ART.sky.path)
 assert.equal(bluebellSkyArt('1-sluice'), BLUEBELL_GEN2_ART.sky.path)
 assert.equal(bluebellSkyArt('1-h'), null)
-assert.equal(bluebellSkyArt('2-1'), null)
+assert.equal(bluebellSkyArt('2-1'), null, 'world 2 sky is still under review')
+assert.equal(bluebellSkyArt('4-1'), null, 'world 4 sky is still under review')
+assert.equal(bluebellSkyArt('3-1'), BLUEBELL_GEN2_ART.sky3.path)
+assert.equal(bluebellSkyArt('3-2'), null, 'dark Rootcellar keeps its plate')
+assert.equal(bluebellSkyArt('5-3'), BLUEBELL_GEN2_ART.sky5.path)
+assert.equal(bluebellSkyArt('5-4'), null, 'fortress keeps its plate')
+assert.equal(bluebellSkyArt('6-1'), BLUEBELL_GEN2_ART.sky6.path)
+assert.equal(bluebellSkyArt('6-2'), null)
+assert.equal(bluebellSkyArt('7-2'), BLUEBELL_GEN2_ART.sky7.path)
+assert.equal(bluebellSkyArt('8-2'), null, 'Pump Archives is interior')
+assert.equal(bluebellSkyArt('8-3'), BLUEBELL_GEN2_ART.sky8.path)
+assert.equal(bluebellSkyArt('toString'), null)
+assert.equal(gen2VistaArt('1-1'), BLUEBELL_GEN2_ART.vista.path)
+for (let world = 2; world <= 8; world++) {
+  const path = gen2VistaArt(`${world}-1`)
+  assert.equal(
+    path,
+    `/images/arcade/save-the-plumber/vistas/world-${world}.webp`,
+  )
+  assert.equal(gen2VistaArt(`${world}-2`), null)
+}
+assert.equal(gen2VistaArt('constructor'), null)
+assert.equal(BLUEBELL_GEN2_ART.vista8.image, 251346)
+assert.equal(BLUEBELL_GEN2_ART.sky5.job, 43413)
+{
+  const images = Object.values(BLUEBELL_GEN2_ART).map((art) => art.image)
+  const paths = Object.values(BLUEBELL_GEN2_ART).map((art) => art.path)
+  assert.equal(new Set(images).size, images.length, 'one image per keeper')
+  assert.equal(new Set(paths).size, paths.length, 'one path per keeper')
+}
 assert.equal(bluebellInteriorArt('1-h'), BLUEBELL_GEN2_ART.hush.path)
 assert.equal(bluebellInteriorArt('1-c'), BLUEBELL_GEN2_ART.chapel.path)
 assert.equal(bluebellInteriorArt('1-f'), BLUEBELL_GEN2_ART.fortress.path)
@@ -218,7 +248,7 @@ for (const bad of [
   ['../etc'],
   [1],
   'sky',
-  Array(6).fill('sky'),
+  Array(BLUEBELL_KEEPER_KEYS.length + 1).fill('sky'),
 ]) {
   assert.throws(() => parsePlumberKeeperKeys(bad))
 }

@@ -33,9 +33,44 @@ export function bluebellInteriorArt(code: string): string | null {
   return null
 }
 
+// Exterior stages that show a world's far-sky keeper. Dark, interior and
+// fortress stages keep their own plates.
+const GEN2_SKY_STAGES: Record<string, string> = {
+  '1-1': BLUEBELL_GEN2_ART.sky.path,
+  '1-2': BLUEBELL_GEN2_ART.sky.path,
+  '1-3': BLUEBELL_GEN2_ART.sky.path,
+  '1-sluice': BLUEBELL_GEN2_ART.sky.path,
+  '3-1': BLUEBELL_GEN2_ART.sky3.path,
+  '5-1': BLUEBELL_GEN2_ART.sky5.path,
+  '5-2': BLUEBELL_GEN2_ART.sky5.path,
+  '5-3': BLUEBELL_GEN2_ART.sky5.path,
+  '6-1': BLUEBELL_GEN2_ART.sky6.path,
+  '7-1': BLUEBELL_GEN2_ART.sky7.path,
+  '7-2': BLUEBELL_GEN2_ART.sky7.path,
+  '7-3': BLUEBELL_GEN2_ART.sky7.path,
+  '8-1': BLUEBELL_GEN2_ART.sky8.path,
+  '8-3': BLUEBELL_GEN2_ART.sky8.path,
+}
+
 export function bluebellSkyArt(code: string): string | null {
-  return ['1-1', '1-2', '1-3', '1-sluice'].includes(code)
-    ? BLUEBELL_GEN2_ART.sky.path
+  return Object.hasOwn(GEN2_SKY_STAGES, code) ? GEN2_SKY_STAGES[code]! : null
+}
+
+// Arrival vista behind the intro card of each world's first stage.
+const GEN2_VISTA_STAGES: Record<string, string> = {
+  '1-1': BLUEBELL_GEN2_ART.vista.path,
+  '2-1': BLUEBELL_GEN2_ART.vista2.path,
+  '3-1': BLUEBELL_GEN2_ART.vista3.path,
+  '4-1': BLUEBELL_GEN2_ART.vista4.path,
+  '5-1': BLUEBELL_GEN2_ART.vista5.path,
+  '6-1': BLUEBELL_GEN2_ART.vista6.path,
+  '7-1': BLUEBELL_GEN2_ART.vista7.path,
+  '8-1': BLUEBELL_GEN2_ART.vista8.path,
+}
+
+export function gen2VistaArt(code: string): string | null {
+  return Object.hasOwn(GEN2_VISTA_STAGES, code)
+    ? GEN2_VISTA_STAGES[code]!
     : null
 }
 

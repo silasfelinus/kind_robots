@@ -1898,6 +1898,14 @@ assert.ok(nodeReachable('2-4', { done: ['2-1', '2-2', '2-3', '2-h'] }))
       rest()
       assert.equal(lighthouse.hero.x, 64 * TILE + TILE / 2)
       assert.equal(lighthouse.deaths, 0)
+      // Returning from the cellar resets the beam to the room's entry state.
+      // Turn it again before taking the onward door.
+      walk(room.col + 12)
+      frame(['right'])
+      rest()
+      frame([], ['x'])
+      rest(30)
+      assert.equal(lighthouse.hushDripNow(index), forward)
     }
     if (index < rooms.length - 1) {
       door(index, forward)

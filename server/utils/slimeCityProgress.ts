@@ -33,6 +33,8 @@ import {
   buyPack,
   canBuyPack,
   claimChallenge,
+  claimTowerVictory,
+  towerVictoryProblem,
   cancelChallenge,
   newProgression,
   mergeVerifiedBouts,
@@ -150,6 +152,26 @@ export async function buySlimeCityPack(userId: number): Promise<Progression> {
           'Not enough virtual Meat, or no complete rare-guaranteed packs remain.',
       })
     return buyPack(state, randomInt(1, 0x7fffffff))
+  })
+}
+/**
+ * t-106: pay a full Tower climb once, only from floor wins this server
+ * replayed and recorded itself (never a client story flag).
+ */
+export async function claimSlimeCityTowerVictory(
+  userId: number,
+  seed: unknown,
+): Promise<Progression> {
+  if (
+    !Number.isSafeInteger(seed) ||
+    (seed as number) < 0 ||
+    (seed as number) > 4294967295
+  )
+    throw createError({ statusCode: 400, message: 'Invalid Tower run.' })
+  return changeAccount(userId, (state) => {
+    const problem = towerVictoryProblem(state, seed as number)
+    if (problem) throw createError({ statusCode: 409, message: problem })
+    return claimTowerVictory(state, seed as number, randomInt(1, 0x7fffffff))
   })
 }
 export async function claimSlimeCityChallenge(
@@ -440,7 +462,12 @@ export async function finishSlimeCityCpuMatch(
     const after = clash
       ? awardOutcome(
           before,
-          clashOutcome(id, verified as never, match.mode),
+          clashOutcome(
+            id,
+            verified as never,
+            match.mode,
+            (match.commands as { setup?: ClashRewardSetup } | null)?.setup,
+          ),
           now,
         )
       : awardBattle(before, verified as never, now)

@@ -387,6 +387,23 @@
         <p class="tower-meat" data-testid="slime-tower-climb-meat">
           {{ climbMeatLine }}
         </p>
+        <div
+          v-if="victoryClaim"
+          class="tower-victory-card"
+          data-testid="slime-tower-victory-card"
+        >
+          <SlimeCityClashCardFace
+            v-if="victoryClaim.card"
+            :card-id="victoryClaim.card"
+          />
+          <p>
+            {{
+              victoryClaim.status === 'claiming'
+                ? 'The Tower is checking your climb…'
+                : victoryClaim.message
+            }}
+          </p>
+        </div>
         <small
           >{{ lab.towerRun.sparks }} CINDERS EARNED ·
           {{ lab.towerRun.relics.join(', ') || 'NO RELICS' }}</small
@@ -506,6 +523,13 @@ const modifiers = computed(() =>
  * The slot reels spin once per climb, before the first fork. Only the reveal
  * is remembered on this device; the modifiers themselves are already saved.
  */
+/** t-106: the full-climb card, once the server verifies the climb. */
+const victoryClaim = computed(() =>
+  lab.towerRun?.phase === 'complete' &&
+  lab.towerVictoryClaim?.seed === lab.towerRun.seed
+    ? lab.towerVictoryClaim
+    : null,
+)
 /** Every floor fight is a server bout, so even a failed climb pays Meat. */
 const climbMeatLine = computed(() => {
   const climb = lab.towerClimbMeat
@@ -679,6 +703,18 @@ function openArmory() {
   line-height: 1;
 }
 .tower-banner small,
+.tower-victory-card {
+  display: grid;
+  grid-template-columns: minmax(0, 7rem) minmax(0, 1fr);
+  gap: 0.6rem;
+  align-items: center;
+  margin: 0.4rem 0;
+  padding: 0.5rem;
+  border: 2px solid #ffd34d;
+  border-radius: 0.6rem;
+  background: #1f1a08;
+  color: #ffe9a8;
+}
 .tower-meat {
   margin: 0.3rem 0;
   color: #ffd34d;

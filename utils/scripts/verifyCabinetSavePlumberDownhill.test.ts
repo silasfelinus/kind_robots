@@ -16,7 +16,7 @@ import {
   HERO_TALL,
   createSavePlumberPreview,
 } from '../arcade/games/savePlumberPreview'
-import { emptyInput, type ArcadeButton } from '../arcade/types'
+import { emptyInput, type ArcadeButton, type InputFrame } from '../arcade/types'
 
 type Game = ReturnType<typeof createSavePlumberPreview>
 type Rusher = Game['foes'][number] & { rush: { delay: number; speed: number } }
@@ -196,3 +196,67 @@ function standAt(game: Game, col: number) {
 console.log(
   'Save the Plumber 1-1 downhill finish: three crest pumpbugs wake in turn, accelerate down the wet slope, hurt, bop, and a real-input run crests the hill to the goal',
 )
+
+// Buried Meter: the final moving-step descent sits over an actual ramp,
+// with three rivet rollers climbing toward the heroine from below.
+{
+  const game = createSavePlumberPreview(options())
+  game.loadStage(2)
+  game.mode = 'play'
+  assert.equal(game.stage.code, '1-3')
+  assert.equal(game.stage.cols, 420)
+  const decks = game.platforms
+    .filter((p) => p.kind === 'lift' && p.baseX > 340 * TILE)
+    .sort((a, b) => a.baseX - b.baseX)
+  assert.equal(decks.length, 3)
+  assert.ok(decks[0]!.baseY < decks[1]!.baseY)
+  assert.ok(decks[1]!.baseY < decks[2]!.baseY)
+  for (const deck of decks) {
+    assert.notEqual(game.platformAt(deck, 0).x, game.platformAt(deck, 70).x)
+    for (let tick = 0; tick < 280; tick++) {
+      const at = game.platformAt(deck, tick)
+      for (
+        let col = Math.floor(at.x / TILE);
+        col < Math.ceil((at.x + deck.w) / TILE);
+        col++
+      )
+        assert.equal(game.solidAt(col, at.y / TILE), 0)
+    }
+  }
+  const rollers = game.foes
+    .filter((f) => f.kind === 'rivet-roller' && f.homeX > 350 * TILE)
+    .sort((a, b) => a.homeX - b.homeX)
+  assert.equal(rollers.length, 3)
+  game.foes.splice(0, game.foes.length, ...rollers)
+  game.hero.x = 349 * TILE + TILE / 2
+  game.hero.y = 14 * TILE - HERO_TALL
+  game.hero.vx = game.hero.vy = 0
+  game.ground = true
+  const roller = rollers[0]!
+  const home = roller.y
+  for (let tick = 0; tick < 140 && roller.y > home - 16; tick++) frame(game)
+  assert.ok(roller.x < roller.homeX, 'roller approaches from below')
+  assert.ok(roller.y <= home - 16, 'roller climbs the downhill ramp')
+}
+
+// Replay the normal-route finish from the upper bank, with every authored
+// lift and roller live. The predictive pilot supplies input frames only.
+{
+  const game = createSavePlumberPreview(options())
+  game.loadStage(2)
+  game.mode = 'play'
+  game.hero.x = 347 * TILE + TILE / 2
+  game.hero.y = 14 * TILE - HERO_TALL
+  game.hero.vx = game.hero.vy = 0
+  game.ground = true
+  const pilot = game as unknown as { pilotInput(): InputFrame }
+  for (let tick = 0; tick < 2400 && game.mode === 'play'; tick++)
+    game.update(pilot.pilotInput())
+  assert.equal(
+    game.mode,
+    'clear',
+    `meter descent x=${game.hero.x} y=${game.hero.y} deaths=${game.deaths}`,
+  )
+  assert.equal(game.deaths, 0)
+}
+console.log('Save the Plumber Buried Meter moving-step descent: OK')

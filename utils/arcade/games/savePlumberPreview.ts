@@ -6593,7 +6593,13 @@ export class PlumberRun implements ArcadeGameInstance {
           foe.state === 'kicked' && Math.sign(foe.vx) === Math.sign(-dx)
         if (dx < (coming ? -56 : -10) || dx > 110) continue
         if (Math.abs(foe.y - feet) > 34) continue
-        if (foe.state === 'walk' && !this.cooldown && dx < 76)
+        if (
+          foe.state === 'walk' &&
+          !this.cooldown &&
+          dx <= 48 &&
+          dx >= 0 &&
+          foe.y - feet <= 26
+        )
           input.pressed.x = true
         else if (
           !jump &&
@@ -6833,6 +6839,8 @@ export class PlumberRun implements ArcadeGameInstance {
       const s = this.solidAt(col, row)
       if (isWall(s) || s === SOLID_LEDGE || s === SOLID_BRIDGE) return true
     }
+    if (this.rampFloor(x, 0.5, feet - TILE, feet + TILE * 2) !== undefined)
+      return true
     return this.platforms.some(
       (p) => x >= p.x && x <= p.x + p.w && Math.abs(p.y - feet) < 6,
     )

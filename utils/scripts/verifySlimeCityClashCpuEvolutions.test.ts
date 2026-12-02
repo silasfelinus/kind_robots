@@ -12,9 +12,7 @@ import {
   chooseClashCpuPlay,
   createClash,
   endClashTurn,
-  nextClashStrike,
   playClash,
-  strikeClash,
   type ClashUnit,
 } from '../slimeCity/clash'
 import { CLASH_EVOLUTIONS } from '../slimeCity/clashEvolutions'
@@ -45,7 +43,7 @@ const fighter = (
   ...extras,
 })
 
-// Previously the CPU never selected two-play utility gear in the
+// Previously the CPU never selected two-play utility cards in the
 // 1,230-match audit, even when all five alleys already had strong fighters.
 // Preserve the choice to invest in an existing unit over replacing a friend.
 {
@@ -54,17 +52,17 @@ const fighter = (
   s.units = Array.from({ length: 5 }, (_, lane) =>
     fighter('player', lane, lane + 1),
   )
-  s.hands.player = ['merc-emergency-wings', 'mau']
+  s.hands.player = ['merc-angry-bees', 'mau']
   s.plays.player = 0
   // Isolate the play heuristic from the one-time faction power (every Clash
   // side has one since 2026-11-10; five full alleys overcharge it).
   s.powersUsed = { player: ['catgirls'], enemy: ['riot'] }
-  assert.ok(canClashPlay(s, 'player', 'merc-emergency-wings', 2))
+  assert.ok(canClashPlay(s, 'player', 'merc-angry-bees', 2))
   const cmd = chooseClashCpu(s, 'player')
   assert.deepEqual(cmd, {
     t: 'play',
     side: 'player',
-    card: 'merc-emergency-wings',
+    card: 'merc-angry-bees',
     lane: 0,
   })
   const played = applyClashCommand(s, cmd)
@@ -156,50 +154,33 @@ const fighter = (
   )
 }
 
-// Broken Halo used to drop its L2 Second-Hand Grace at L3, so the evolved
-// halo did nothing for the crew until its wearer fell. The miracle is now
-// an extra payoff: a living wearer's landed hit still heals both
-// neighbors, a stunned wearer heals nobody, and the strike replays exactly.
+// Broken Halo became Saint Dimity, a fighter (design pass, 2026-12-02 PT).
+// Her L3 entrance still pays the whole crew: every ally heals 4, capped at
+// its max, and the play replays exactly. Her L2 tap heals each wounded ally.
 {
   const id = 'merc-broken-halo'
   const s = createClash('catgirls', 'riot', 202618)
   s.round = 5
-  s.active = 'player'
-  s.phase = 'attack'
-  s.cursor = 0
   s.powersUsed = { player: ['catgirls'], enemy: ['riot'] }
+  s.hands.player = [id]
+  s.levels.player[id] = 3
   s.units = [
-    fighter('player', 1, 81, { hp: 5, attacked: true }),
-    fighter('player', 2, 82, {
-      gear: [id],
-      gearLevels: { [id]: 3 },
-      keywords: ['leech'],
-    }),
-    fighter('player', 3, 83, { hp: 5, attacked: true }),
-    fighter('enemy', 2, 84, { hp: 20, maxHp: 20, armor: 0 }),
+    fighter('player', 1, 81, { hp: 5 }),
+    fighter('player', 3, 83, { hp: 11 }),
   ]
-  assert.equal(nextClashStrike(s, 'player'), 2)
-  const graced = strikeClash(s, 'player')
-  for (const uid of [81, 83])
-    assert.equal(
-      graced.units.find((unit) => unit.uid === uid)!.hp,
-      6,
-      'One Last Miracle keeps Second-Hand Grace for neighbor ' + uid,
-    )
-  assert.deepEqual(strikeClash(s, 'player'), graced, 'the hit replays')
-  assert.ok(
-    clashCardText(cardById(id), 3).includes('Hit: heal adjacent allies 1'),
+  const blessed = playClash(s, 'player', id, 2)
+  assert.equal(blessed.units.find((unit) => unit.uid === 81)!.hp, 9)
+  assert.equal(
+    blessed.units.find((unit) => unit.uid === 83)!.hp,
+    12,
+    'One Last Miracle heals no ally past its max',
   )
-
-  const stunned = structuredClone(s)
-  stunned.units.find((unit) => unit.uid === 82)!.rooted = true
-  const quiet = strikeClash(stunned, 'player')
-  for (const uid of [81, 83])
-    assert.equal(
-      quiet.units.find((unit) => unit.uid === uid)!.hp,
-      5,
-      'a stunned wearer spills no grace',
-    )
+  assert.deepEqual(playClash(s, 'player', id, 2), blessed, 'the play replays')
+  assert.match(clashCardText(cardById(id), 3), /heal all allies 4/i)
+  assert.match(
+    clashCardText(cardById(id), 2),
+    /Tap \(skip strike\): heal every hurt ally 3/,
+  )
 }
 
 // A situational L3 still chooses by the *actual* board: one wounded
@@ -674,3 +655,22 @@ for (const [left, right] of [
 console.log(
   'Slime City CLASH CPU evolved decision-making, heavy gear, distinct faction payoff fixtures PASS',
 )
+
+// Weighing a tap fighter's options (here Queenie Buzzcut's stings) must
+// never touch the match: CPU evaluation stays read-only, so replays hold.
+{
+  const s = createClash('catgirls', 'exchange', 13713)
+  s.round = 4
+  s.active = 'enemy'
+  s.phase = 'play'
+  s.plays.enemy = 2
+  s.powersUsed = { player: ['catgirls'], enemy: ['exchange'] }
+  s.units = [
+    fighter('enemy', 2, 90, { cardId: 'merc-angry-bees', fresh: false }),
+    fighter('player', 0, 91),
+    fighter('player', 4, 92),
+  ]
+  const before = structuredClone(s)
+  chooseClashCpu(s, 'enemy')
+  assert.deepEqual(s, before, 'the CPU decision leaves the match untouched')
+}

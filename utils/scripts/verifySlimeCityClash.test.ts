@@ -66,6 +66,7 @@ import {
 } from './slimeCityClashBalanceReport'
 import { clashSpectacle } from '../slimeCity/clashSpectacle'
 import { reportCalibrationCandidates } from './slimeCityCalibrationDiagnostic'
+import { FUSED_FORM_CARDS, FUSION_PART_CARDS } from '../slimeCity/fusionCards'
 
 // Canonical editorial contract: every currently playable card renders complete
 // level-specific text. Choice A and B are separately inspectable; no branch
@@ -86,16 +87,19 @@ const editorialCopy = CARDS.flatMap((card) => {
 })
 assert.equal(
   CARDS.length,
-  300 + MYTHIC_CARDS.length,
-  'the 300 core cards and the 20-card mythic wave are all audited',
+  300 + MYTHIC_CARDS.length + FUSION_PART_CARDS.length,
+  'the 300 core cards, the mythic wave and the fusion parts are all audited',
 )
 assert.equal(MYTHIC_CARDS.length, 20)
+// Fused forms (fusionCards.ts) evolve too but are never catalog cards.
+const fusedIds = new Set(FUSED_FORM_CARDS.map((card) => card.id))
 assert.equal(
   new Set([...Object.keys(CLASH_TWISTS), ...Object.keys(CLASH_EVOLUTIONS)])
     .size,
-  CARDS.length,
+  CARDS.length + fusedIds.size,
   'every catalog card belongs to a bespoke twist or authored evolution',
 )
+assert.ok([...fusedIds].every((id) => CLASH_EVOLUTIONS[id]))
 assert.equal(
   editorialCopy.length,
   CARDS.length * 3 + 22,
@@ -678,8 +682,10 @@ assert.ok(
 assert.equal(clashPlayCost(cardById('lynx')), 1)
 assert.equal(
   Object.keys(CLASH_TWISTS).length,
-  70,
-  'the first 70 curated evolution arcs are playable',
+  65,
+  // The design pass (2026-12-02 PT) rewrote five twists (Mau, Chimera, the
+  // Queen, Scrapper, Juggernaut) as crafted characters in designPass.ts.
+  'the first 70 curated evolution arcs, less the five rewritten, are playable',
 )
 // Stat-only fighter evolutions belong on the combat badges, not in filler prose.
 function evolutionFace(card: ReturnType<typeof cardById>, level: number) {
@@ -1062,15 +1068,13 @@ assert.equal(
   'L3 clinic heals neighbor for two',
 )
 
-const band = createClash('bloodfairies', 'ironjaw', 225)
-band.units = [
-  { ...follower('player', 1, 1), cardId: 'queen', level: 3 },
-  { ...follower('player', 4, 2), cardId: 'sprite', keywords: ['swarm'] },
-]
-assert.equal(
-  clashPower(band, band.units[1]!),
-  3,
-  'L3 queen gives a global ally anthem',
+// Queen Safety Pin (design pass, 2026-12-02 PT) traded her flat anthem for
+// a choice that builds: L2 charms a weak rival on arrival, and L3 counts
+// down to charming the strongest rival on the board.
+assert.match(clashCardText(cardById('queen'), 2), /charm/i)
+assert.match(
+  clashCardText(cardById('queen'), 3),
+  /countdown 3, then .*strongest/i,
 )
 const spy = createClash('undertow', 'ironjaw', 226)
 spy.units = [
@@ -1260,7 +1264,10 @@ const evoIds = [
 ]
 for (const id of evoIds) {
   const card = cardById(id)
-  assert.ok(CLASH_TWISTS[id], id + ' has authored stage text')
+  assert.ok(
+    CLASH_TWISTS[id] || CLASH_EVOLUTIONS[id],
+    id + ' has authored stage text',
+  )
   const stages = [1, 2, 3].map((level) => clashCardText(card, level))
   assert.ok(
     stages.every(
@@ -1409,18 +1416,22 @@ assert.equal(
   10,
   'mosh spares friends',
 )
-const shieldStage = evolved('ironjaw', 'scrapper')
-shieldStage.active = 'enemy'
-shieldStage.phase = 'attack'
-shieldStage.units = [
-  { ...follower('player', 2, 960), cardId: 'scrapper', level: 3 },
-  follower('player', 4, 961),
+// Chrome Scrapper (design pass, 2026-12-02 PT) picks on the big one: at L3
+// her arrival duels the strongest rival instead of handing out shields.
+const duelStage = evolved('ironjaw', 'scrapper')
+duelStage.units = [
+  follower('enemy', 0, 960, 10, 1),
+  follower('enemy', 4, 961, 10, 5),
 ]
-const shielded = endClashTurn(shieldStage, 'enemy')
+const dueled = playClash(duelStage, 'player', 'scrapper', 2)
+assert.ok(
+  dueled.units.find((u) => u.uid === 961)!.hp < 10,
+  'L3 Scrapper duels the strongest rival',
+)
 assert.equal(
-  shielded.units.find((u) => u.uid === 961)?.guard,
-  1,
-  'L3 Scrapper protects distant friends each turn',
+  dueled.units.find((u) => u.uid === 960)?.hp,
+  10,
+  'and leaves the weaker one alone',
 )
 const dozeStage = evolved('ironjaw', 'bulldozer')
 dozeStage.phase = 'attack'
@@ -1726,7 +1737,10 @@ const waveThreeIds = [
 assert.equal(waveThreeIds.length, 20)
 for (const id of waveThreeIds) {
   const card = cardById(id)
-  assert.ok(CLASH_TWISTS[id], id + ' has explicit authored evolution rules')
+  assert.ok(
+    CLASH_TWISTS[id] || CLASH_EVOLUTIONS[id],
+    id + ' has explicit authored evolution rules',
+  )
   const texts = [1, 2, 3].map((lv) => clashCardText(card, lv))
   assert.ok(
     texts.every(
@@ -1749,29 +1763,24 @@ function third(team: Parameters<typeof createClash>[0], id: string) {
   s.boss.player = 30
   return s
 }
+// Mau-77 (design pass, 2026-12-02 PT) never loses a blood trail: at L3 a
+// knockout moves her to engage the next rival and duel it.
 const mauFight = third('catgirls', 'mau')
 mauFight.phase = 'attack'
 mauFight.units = [
-  {
-    ...follower('player', 2, 2000, 12, 3),
-    cardId: 'mau',
-    level: 3,
-    keywords: ['ambush'],
-    ambushUsed: true,
-  },
-  { ...follower('enemy', 2, 2001, 15, 0), hp: 12 },
+  { ...follower('player', 2, 2000, 12, 6), cardId: 'mau', level: 3 },
+  { ...follower('enemy', 2, 2001, 3, 0) },
   follower('enemy', 3, 2002, 12, 0),
 ]
 const mauHit = strikeClash(mauFight, 'player')
 assert.equal(
-  mauHit.strike?.dealt,
-  5,
-  'Mau L3 strikes harder against an already wounded defender',
+  mauHit.units.find((u) => u.uid === 2001),
+  undefined,
+  'Mau L3 knocks out the defender',
 )
-assert.equal(
-  mauHit.units.find((u) => u.uid === 2002)?.hp,
-  10,
-  'Mau L3 follows into a neighboring alley',
+assert.ok(
+  mauHit.units.find((u) => u.uid === 2002)!.hp < 12,
+  'Mau L3 follows the blood trail into the next rival',
 )
 const scentMine = createClash('catgirls', 'ironjaw', 961)
 scentMine.round = 2
@@ -2242,7 +2251,8 @@ for (const id of finalEleven) {
   const faces = [1, 2, 3].map((level) => evolutionFace(card, level))
   assert.equal(new Set(faces).size, 3, id + ' must evolve in three steps')
 }
-assert.equal(Object.keys(CLASH_TWISTS).length, 70)
+// Five twists became crafted characters in the design pass (2026-12-02 PT).
+assert.equal(Object.keys(CLASH_TWISTS).length, 65)
 
 // Patent Shredder is a real fighter: no ally is required to field her,
 // but positioning between teammates unlocks the L3 two-sided claw handoff.
@@ -2947,8 +2957,10 @@ for (const version of [1, 2] as const) {
   )
 }
 
-// Constructed heavy removal competes with two separate plays. V1 keeps its
-// original power; actual V2 damage and the printed rules must agree.
+// Heavy removal once competed with two separate plays. Since the
+// one-vs-two-play audit (2026-12-01 PT) every special costs one play and
+// keeps its V2 punch. V1 keeps its original power; actual V2 damage and the
+// printed rules must agree.
 for (const [id, extra] of [
   ['s2-exchange-compound-interest-notice', 3],
   ['s3-exchange-compound-notice', 3],
@@ -2958,7 +2970,7 @@ for (const [id, extra] of [
 ] as const) {
   const card = cardById(id)
   assert.equal(card.kind, 'spell')
-  assert.equal(clashPlayCost(card), 2)
+  assert.equal(clashPlayCost(card), 1)
   for (const level of [1, 2, 3])
     assert.equal(
       clashBalance(card, level, 2).power,

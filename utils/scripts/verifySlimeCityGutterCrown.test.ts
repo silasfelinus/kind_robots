@@ -19,9 +19,10 @@ import {
   newProgression,
   rarityOf,
 } from '../slimeCity/progression'
+import { FUSION_PART_CARDS } from '../slimeCity/fusionCards'
 
 assert.equal(GUTTER_CROWN_WAVE_TWO.length, 36)
-assert.equal(CARDS.length, 300 + MYTHIC_CARDS.length)
+assert.equal(CARDS.length, 300 + MYTHIC_CARDS.length + FUSION_PART_CARDS.length)
 assert.equal(RARE_COUNT, 100 + MYTHIC_ANSWER_RARE_IDS.size)
 assert.equal(new Set(CARDS.map((card) => card.id)).size, CARDS.length)
 assert.equal(new Set(CARDS.map((card) => card.name)).size, CARDS.length)

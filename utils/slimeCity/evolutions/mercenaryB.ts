@@ -19,16 +19,11 @@ import {
   life,
   mend,
   on,
-  once,
-  pounce,
   power,
   promote,
   push,
-  retreat,
-  revive,
   sharpen,
   stage,
-  stun,
   summon,
   trash,
   when,
@@ -91,15 +86,6 @@ export const MERCENARY_B_EVOLUTIONS: Record<string, CardEvolution> = {
       cpu: 'crowd',
     },
   },
-  // Arc: the tiniest chime in the sewer -> its ring leaves the alley's ears
-  // buzzing -> the echo chamber, where the chime answers itself.
-  // Trajectory: ROLE SHIFT (alarm to crowd-maker). Counterplay: send a lone
-  // runner into an empty block so nothing is beside it; the echoes are 1/2.
-  'merc-glass-echo': {
-    levelOneText: 'A busker whose chime rings out.',
-    2: stage('Ringing Ears', [on('enter', stun('adjacentFoes'))]),
-    3: stage('Echo Chamber', [on('enter', summon('neighbors', 1, 2))]),
-  },
   // Arc: a hole under every postcard -> the gift shop sells whatever fell
   // in -> the whole tour group follows the guide down.
   // Trajectory: SITUATIONAL (L3 pays off against a crowded rival line).
@@ -112,60 +98,6 @@ export const MERCENARY_B_EVOLUTIONS: Record<string, CardEvolution> = {
       on('spring', trash(3, 'rival'), damage(2, 'adjacentFoes')),
     ]),
   },
-  // Arc: a hidden tollbooth -> surge pricing for the big rigs -> gridlock:
-  // the toll lands on the boss and the queue behind stops dead.
-  // Trajectory: SITUATIONAL (anti-heavy), then a jam. Counterplay: send a
-  // cheap 1-play runner first; the jam lasts one strike.
-  'merc-concealed-tollbooth': {
-    levelOneText: 'An attendant who charges every passerby.',
-    2: stage('Surge Pricing', [on('hit', when('targetHeavy', boss(3)))]),
-    3: stage('Gridlock at the Gate', [
-      on('enter', boss(2), stun('adjacentFoes')),
-    ]),
-  },
-  // Arc: the all-you-can-eat sign flies -> leftovers land on your crew ->
-  // it comes back around for seconds.
-  // Trajectory: LATE BLOOMER (a heavy trap that springs twice at L3).
-  // Counterplay: spring it with a token or cheap runner, twice; it heals
-  // only allies beside it.
-  'merc-boomerang-buffet': {
-    levelOneText: 'A chef whose plates come back around.',
-    2: stage('Buffet Line', [on('enter', heal(2, 'adjacentAllies'))]),
-    3: stage('It Comes Back Around', [
-      on('enter', heal(2, 'adjacentAllies'), damage(2, 'across')),
-    ]),
-  },
-  // Arc: an invisible speed bump -> the road crew puts out a cone wall ->
-  // road works declare their own republic and barricade every open alley.
-  // Trajectory: ROLE SHIFT (damage to defense). Counterplay: the cones never
-  // strike; splash and area damage clear them, and full alleys get none.
-  'merc-invisible-bump': {
-    levelOneText: 'A road worker who blocks the way.',
-    2: stage('Cone Zone', [on('enter', summon('nearest', 0, 3))]),
-    3: stage('Road Works Republic', [on('enter', summon('everyEmpty', 0, 2))]),
-  },
-  // Arc: a tripwire between market stalls -> the victim drops its bargains
-  // -> everything must go, and the crew next door kits up.
-  // Trajectory: STEADY into a SITUATIONAL L3 (needs allies beside it).
-  // Counterplay: scan it, or trip it where no ally of the setter stands.
-  'merc-market-tripwire': {
-    levelOneText: 'A haggler whose trips stop rivals.',
-    2: stage('Dropped Bargains', [on('enter', draw(1))]),
-    3: stage('Everything Must Go', [
-      on('enter', draw(1), sharpen(1, 'adjacentAllies')),
-    ]),
-  },
-  // Arc: one flooded socket -> the puddle goes live next door -> ten blocks
-  // dark: every rival is shocked, and your own crew feels it too.
-  // Trajectory: PRICE (the blackout zaps your crew). Counterplay: spread
-  // thin so the puddle misses; punish the setter's hurt crew after.
-  'merc-flooded-fusebox': {
-    levelOneText: 'An electrician who takes the block down with him.',
-    2: stage('Live Puddle', [on('enter', damage(2, 'adjacentFoes'))]),
-    3: stage('Ten-Block Blackout', [
-      on('enter', damage(2, 'allFoes'), damage(1, 'allies')),
-    ]),
-  },
   // Arc: a hostile meter -> it writes a ticket and pockets the coins ->
   // clamped and towed: the victim cannot move and the boss pays the fine.
   // Trajectory: LATE BLOOMER (small boss swing that grows into a lockdown).
@@ -174,17 +106,6 @@ export const MERCENARY_B_EVOLUTIONS: Record<string, CardEvolution> = {
     levelOneText: 'A cheap meter that defuses the next volatile arrival.',
     2: stage('Ticketed', [on('spring', boss(1), mend(1))]),
     3: stage('Clamped and Towed', [on('spring', boss(2), mend(2))]),
-  },
-  // Arc: a discarded war manual -> the footnotes are shrapnel -> required
-  // reading: the blast teaches you something.
-  // Trajectory: STEADY (the file's one plain scaler). Counterplay: scan it,
-  // or step in with no neighbors.
-  'merc-dog-eared-mine': {
-    levelOneText: 'A veteran who reads the field.',
-    2: stage('Footnote Shrapnel', [on('enter', damage(1, 'adjacentFoes'))]),
-    3: stage('Required Reading', [
-      on('enter', damage(2, 'adjacentFoes'), draw(1)),
-    ]),
   },
   // Arc: a detour sign planned by a vengeful committee -> its curse wanders
   // the block -> the committee convenes and condemns the biggest name.
@@ -220,19 +141,6 @@ export const MERCENARY_B_EVOLUTIONS: Record<string, CardEvolution> = {
       ),
     ]),
   },
-  // Arc: never ask about the bag -> it tears and the bees scatter -> the
-  // queen's grudge: the whole block is stung still.
-  // Trajectory: LATE BLOOMER (a big L3 moment). Counterplay: scan it; the
-  // stun lasts one strike, so hold your best striker back a turn.
-  'merc-angry-bees': {
-    levelOneText: 'A beekeeper whose swarm stings harder in a crowd.',
-    2: stage('Bees Everywhere', [
-      on('enter', damage(1, 'weakestFoe'), damage(1, 'strongestFoe')),
-    ]),
-    3: stage("The Queen's Grudge", [
-      on('enter', damage(1, 'allFoes'), stun('laneFoes')),
-    ]),
-  },
   // Arc: borrowed kneepads -> passed down when the wearer falls -> a family
   // heirloom that toughens the whole alley.
   // Trajectory: PRICE (the payoff needs the wearer to fall). Counterplay:
@@ -241,51 +149,6 @@ export const MERCENARY_B_EVOLUTIONS: Record<string, CardEvolution> = {
     levelOneText: 'One-cost pads that blunt chip damage on a frontliner.',
     2: stage('Pass It Down', [on('death', life(2, 'adjacentAllies'))]),
     3: stage('Family Heirloom', [on('death', armor(1, 'adjacentAllies'))]),
-  },
-  // Arc: the squeaky wheel -> gets the oil every night -> runs the
-  // complaint department, and the rival across is too annoyed to aim.
-  // Trajectory: ROLE SHIFT (to a durable annoyance). Counterplay: burst the
-  // wearer in one round; the heal only lands at round end.
-  'merc-squeaky-wheel': {
-    levelOneText: 'A complainer who keeps rolling.',
-    2: stage('Gets the Oil', [on('roundEnd', heal(2, 'self'))]),
-    3: stage('Complaint Department', [on('roundEnd', heal(2, 'self'))], {
-      hex: { n: 1, to: 'across' },
-    }),
-  },
-  // Arc: armor you can eat -> the wearer snacks on it once when the night
-  // gets long -> the potluck, where everyone gets a bite.
-  // Trajectory: ROLE SHIFT (selfish snack to shared meal). Counterplay: the
-  // snack only lands at round end, so finish the wearer before it; the
-  // potluck heals only what is already hurt.
-  'merc-edible-kevlar': {
-    levelOneText: 'A courier whose sticky hits stop rivals.',
-    2: stage('Midnight Snack', [once('roundEnd', heal(3, 'self'))]),
-    3: stage('Kevlar Potluck', [
-      on('enter', heal(2, 'allies'), guard(1, 'adjacentAllies')),
-    ]),
-  },
-  // Arc: cardboard wings and confidence -> a glide over an empty alley ->
-  // the emergency exit: one dive at the boss, then gone to try again.
-  // Trajectory: PRICE (the L3 dive leaves the board). Counterplay: the
-  // wearer is gone after the dive; block every alley at L2.
-  'merc-emergency-wings': {
-    levelOneText: 'A cardboard daredevil who flies with the crowd.',
-    2: stage('Gliding In', [on('enter', when('acrossEmpty', pounce()))]),
-    3: stage('Emergency Exit', [on('enter', pounce(), retreat())]),
-  },
-  // Arc: scissors for the paperwork -> they snip a stuck fighter loose ->
-  // the grand ribbon-cutting frees and fires up the whole crew.
-  // Trajectory: SITUATIONAL (best against stuns). Counterplay: do not
-  // bother stunning; the surge lasts one round.
-  'merc-red-tape-scissors': {
-    levelOneText: 'A clerk who cuts through armor and red tape.',
-    2: stage('Snip the Forms', [
-      on('enter', cleanse('self'), cleanse('adjacentAllies')),
-    ]),
-    3: stage('Grand Ribbon-Cutting', [
-      on('enter', cleanse('allies'), power(1, 'allies')),
-    ]),
   },
   // Arc: a whole clinic in one locked case -> house calls up and down the
   // alley -> the case opens and the neighbors get their own kits.
@@ -326,33 +189,5 @@ export const MERCENARY_B_EVOLUTIONS: Record<string, CardEvolution> = {
     3: stage('Every Rooftop Known', [
       on('enter', grant('ambush', 'adjacentAllies')),
     ]),
-  },
-  // Arc: an obsolete saint's halo -> its grace spills onto the neighbors ->
-  // when the wearer falls, the halo works one last miracle.
-  // Trajectory: EARNED ONE-SHOT (the miracle needs the wearer to fall and
-  // someone to bring back). The L3 halo keeps spilling its L2 grace on
-  // every landed hit while the wearer lives; the miracle (the echo) is the
-  // extra payoff, not a replacement. The old death-time crew heal was
-  // traded for the kept grace so the face stays legible and the L3 budget
-  // stays flat. Counterplay: stun the wearer instead of killing it, which
-  // denies both the grace and the miracle; the echo is fragile.
-  'merc-broken-halo': {
-    levelOneText: 'A fallen saint who heals with every hit.',
-    2: stage('Second-Hand Grace', [on('hit', heal(1, 'adjacentAllies'))]),
-    3: stage('One Last Miracle', [
-      on('hit', heal(1, 'adjacentAllies')),
-      on('death', revive(2, 3)),
-    ]),
-  },
-  // Arc: collective long underwear -> flannel layers against the cold ->
-  // the shop steward, organizing the alley around it.
-  // Trajectory: ROLE SHIFT (bruiser to organizer). Counterplay: kill its
-  // neighbors; the shield ends on its turn.
-  'merc-union-suit': {
-    levelOneText: 'A union heavy who shoves through blockers.',
-    2: stage('Flannel Layers', [on('turnStart', guard(1, 'self'))]),
-    3: stage('Shop Steward', [on('turnStart', guard(1, 'self'))], {
-      aura: { n: 1, to: 'adjacentAllies' },
-    }),
   },
 }

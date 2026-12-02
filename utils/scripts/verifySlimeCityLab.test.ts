@@ -46,6 +46,7 @@ import {
 import { MYTHIC_CARDS } from '../slimeCity/mythicCards'
 import { chooseCpuAction } from '../slimeCity/cpu'
 import { playHeadless } from '../slimeCity/playtest'
+import { FUSION_PART_CARDS } from '../slimeCity/fusionCards'
 
 const classicBlackout = (
   team: Parameters<typeof createMatch>[1],
@@ -114,7 +115,7 @@ assert.ok(
 assert.ok(
   TEAMS.some((team) => team.id === 'ironjaw' && team.name.includes('LIZARDS')),
 )
-assert.equal(CARDS.length, 300 + MYTHIC_CARDS.length)
+assert.equal(CARDS.length, 300 + MYTHIC_CARDS.length + FUSION_PART_CARDS.length)
 // Silas, 2026-11-09 PT: "we should have lizard people instead of orcs."
 // Card and crew ids stay for saves; no player-visible ogre, orc or troll.
 {

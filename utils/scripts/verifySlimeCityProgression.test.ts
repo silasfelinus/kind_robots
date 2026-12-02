@@ -1,4 +1,5 @@
 // Slime City local progression and pack prototype contract.
+import { FUSION_WAVE_IDS } from '../slimeCity/fusionCards'
 import {
   BASE_CARD_IDS,
   BASE_CARD_SET,
@@ -118,8 +119,14 @@ assert.equal(fresh.cards.length, BASE_CARD_IDS.length)
 // their rare answers on top, and every other card stays common or uncommon.
 assert.equal((RARE_COUNT - MYTHIC_ANSWER_RARE_IDS.size) * 3, 300)
 assert.equal(
-  CARDS.filter((c) => rarityOf(c) !== 'rare' && rarityOf(c) !== 'mythic')
-    .length,
+  // Fusion parts (fusionCards.ts) are commons and uncommons outside the
+  // one-rare-in-three core.
+  CARDS.filter(
+    (card) =>
+      !FUSION_WAVE_IDS.has(card.id) &&
+      rarityOf(card) !== 'rare' &&
+      rarityOf(card) !== 'mythic',
+  ).length,
   (RARE_COUNT - MYTHIC_ANSWER_RARE_IDS.size) * 2,
 )
 assert.equal(MYTHIC_COUNT, MYTHIC_IDS.size)

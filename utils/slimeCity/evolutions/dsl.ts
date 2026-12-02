@@ -115,6 +115,14 @@ export type EvoAction =
   | { do: 'rearm' }
   /** The fighter's current power hits the rival boss. */
   | { do: 'pounce' }
+  /** Design pass (Silas, 2026-12-02 PT: "Cards that upgrade"): fighters gain
+   * one level now (max 3), taking that level's stats and abilities. */
+  | { do: 'levelUp'; to: EvoScope }
+  /** Rival fighters return to the top of their owner's deck (no last breath). */
+  | { do: 'bounce'; to: EvoScope }
+  /** "Cards that build to something cool": each firing adds a counter; at n
+   * the actions run once and the count starts over. */
+  | { do: 'countdown'; n: number; then: EvoAction[] }
 
 /** Board facts a situational payoff can check. */
 export type EvoCondition =
@@ -152,6 +160,9 @@ export interface EvoStatic {
   bully?: number
   /** Allied Volatile bursts deal double while it stands (t-080). */
   doubleBurst?: boolean
+  /** +n power for each other piece of its fusion set standing on its side
+   * (fusionCards.ts; the design pass, 2026-12-02 PT). */
+  kin?: number
 }
 
 export interface EvoStage {
@@ -301,6 +312,13 @@ export const rescue = (to: EvoScope): EvoAction => ({ do: 'rescue', to })
 export const rearm = (): EvoAction => ({ do: 'rearm' })
 export const push = (to: EvoScope): EvoAction => ({ do: 'push', to })
 export const pounce = (): EvoAction => ({ do: 'pounce' })
+export const levelUp = (to: EvoScope): EvoAction => ({ do: 'levelUp', to })
+export const bounce = (to: EvoScope): EvoAction => ({ do: 'bounce', to })
+export const countdown = (n: number, ...then: EvoAction[]): EvoAction => ({
+  do: 'countdown',
+  n,
+  then,
+})
 
 // ------------------------------------------------------------------- text
 const PLURAL: EvoScope[] = [
@@ -489,6 +507,23 @@ export function evoActionText(a: EvoAction, subject: 'it' | 'self'): string {
         (subject === 'it' ? 'its' : "the wearer's") +
         ' power hits the rival boss'
       )
+    case 'levelUp':
+      return (
+        who(a.to) +
+        (PLURAL.includes(a.to) || a.to === 'allies' || a.to === 'otherAllies'
+          ? ' gain'
+          : ' gains') +
+        ' a level (max L3)'
+      )
+    case 'bounce':
+      return 'put ' + who(a.to) + " on top of its owner's deck"
+    case 'countdown':
+      return (
+        'countdown ' +
+        a.n +
+        ', then ' +
+        a.then.map((x) => evoActionText(x, subject)).join(', ')
+      )
   }
 }
 
@@ -548,6 +583,7 @@ function staticText(r: EvoStatic, kind: Kind): string[] {
     out.push(it + ' has +' + r.flanked + ' power with an ally on each side.')
   if (r.bully) out.push(it + ' has +' + r.bully + ' power vs stunned foes.')
   if (r.doubleBurst) out.push('Ally Volatile bursts deal double.')
+  if (r.kin) out.push('Kin: +' + r.kin + ' power per other set piece out.')
   return out
 }
 /** Rules text for a stage, generated from the same data the engine runs. */

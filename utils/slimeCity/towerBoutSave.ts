@@ -3,10 +3,10 @@
 // record is the launch plus the command log; Clash commands are seeded and
 // pure, so replaying them rebuilds the fight move for move. Rewarded bouts are
 // still settled by the server's own replay, so this record grants nothing.
-import { validAllianceDeck, type AllianceDeck } from './alliance'
+import type { AllianceDeck } from './alliance'
 import type { ClashCommand } from './clash'
 import { TEAMS, type Side, type TeamId } from './prototypes'
-import type { TowerRun } from './allianceTower'
+import { validTowerDeck, type TowerRun } from './allianceTower'
 
 export const TOWER_BOUT_KEY = 'kr-slime-city-tower-bout-v1'
 /** Far above any real fight; a cap keeps a tampered record from stalling replay. */
@@ -90,7 +90,7 @@ export function validTowerBout(raw: unknown): raw is TowerBoutSave {
     uint(launch.seed) &&
     (launch.rewardId === undefined ||
       (typeof launch.rewardId === 'string' && launch.rewardId.length <= 128)) &&
-    validAllianceDeck(launch.alliance) &&
+    validTowerDeck(launch.alliance) &&
     (launch.bosses === undefined ||
       (record(launch.bosses) &&
         uint(launch.bosses.player, 1000) &&
@@ -117,7 +117,11 @@ export function towerBoutMatches(
     run.phase === 'battle' &&
     bout.account === account &&
     bout.runSeed === run.seed &&
-    bout.floor === run.floor
+    bout.floor === run.floor &&
+    bout.launch.alliance.general === run.deck.general &&
+    bout.launch.alliance.ally === run.deck.ally &&
+    JSON.stringify(bout.launch.alliance.cards) ===
+      JSON.stringify(run.deck.cards)
   )
 }
 

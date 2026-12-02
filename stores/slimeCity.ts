@@ -123,6 +123,8 @@ import {
   towerRoutes,
   towerBosses,
   towerOpeningHand,
+  towerDraftCards,
+  resolveTowerDraft,
   chooseTowerRoute,
   resolveTowerBattle,
   towerSpoils,
@@ -597,6 +599,9 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
   const towerMeta = computed(() => towerSave.value.meta)
   const towerOptions = computed(() =>
     towerRun.value ? towerRoutes(towerRun.value) : null,
+  )
+  const towerDraft = computed(() =>
+    towerRun.value ? towerDraftCards(towerRun.value) : [],
   )
   const towerRewards = computed(() =>
     towerRun.value ? towerSpoils(towerRun.value, towerSave.value.meta) : null,
@@ -2587,6 +2592,15 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     })
   }
 
+  function takeTowerDraft(cardId: string | null): void {
+    const run = towerRun.value
+    if (!storyEditable() || !run) return
+    const next = resolveTowerDraft(run, cardId)
+    if (next === run) return
+    towerSave.value = { ...towerSave.value, run: next }
+    persistStory()
+  }
+
   function takeTowerSpoil(cardId: string): void {
     if (!storyEditable()) return
     const next = claimTowerSpoil(towerSave.value, cardId)
@@ -3256,6 +3270,8 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     towerMeta,
     towerOptions,
     towerRewards,
+    towerDraft,
+    takeTowerDraft,
     beginTower,
     chooseTowerFloor,
     takeTowerSpoil,

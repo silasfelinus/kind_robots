@@ -216,6 +216,15 @@ for (const testid of [
 // the vs." The title screen is the front door and main menu; crews are picked
 // where they are played, so HOME no longer carries its own crew roster.
 assert.doesNotMatch(splash, /slime-splash-crews|lab\.chooseTeam/)
+assert.doesNotMatch(splash, /slime-alpha|alphaDialog|scs-alpha/)
+const tutorialSheet = readFileSync(
+  'components/navigation/workspace-sheet.vue',
+  'utf8',
+)
+assert.match(
+  tutorialSheet,
+  /:src="pageTutorial\.image"[\s\S]*?v-if="tutorialLocation\?\.tab\?\.tabKey === 'slime-city'"[\s\S]*?data-testid="slime-alpha-notice"[\s\S]*?to="\/play\/slime-city-feedback"[\s\S]*?\{\{ pageTutorial\.title \}\}/,
+)
 assert.match(
   gamePage,
   /class="sc-logo-tab"[\s\S]*?data-testid="slime-home-tab"/,
@@ -259,6 +268,14 @@ assert.equal(
   'exactly one title screen',
 )
 assert.match(gamePage, /data-testid="slime-settings"/)
+assert.match(
+  gamePage,
+  /data-testid="slime-settings-tab"[\s\S]*?<\/button>\s*<SlimeCitySoundToggle/,
+)
+assert.doesNotMatch(splash, /slime-splash-settings/)
+assert.match(gamePage, /class="sc-settings-body kr-scroll"/)
+assert.match(gamePage, /settingsPane === 'audio'/)
+assert.match(gamePage, /settingsPane === 'account'/)
 assert.match(gamePage, /data-testid="slime-card-inspector"/)
 // Silas, 2026-11-11 PT: "Practice is redundant ... change it entirely to Vs."
 assert.match(gamePage, /data-testid="slime-vs-tab"/)

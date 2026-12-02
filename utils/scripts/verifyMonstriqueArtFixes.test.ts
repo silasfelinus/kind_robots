@@ -37,8 +37,10 @@ import { CHAPTER_SIX_ROOMS } from '../monstressConvention/chapterSix'
 import {
   CAST_FIGURES,
   CAST_PORTRAITS,
+  PLACE_ART,
   RETOUCHED_ART,
   ROOM_BACKDROPS,
+  SCRAPBOOK_ART,
   UI_ICON_ART,
 } from '../monstrique/stageArt'
 import { castRigFor } from '../monstrique/castRigs'
@@ -87,6 +89,22 @@ const EXPECTED: Record<string, number> = {
   '/monstress-convention/ui/items/invoice-sheet.webp': 283681,
   '/monstress-convention/ui/items/comeback-invite.webp': 283687,
   '/monstress-convention/ui/items/plastic-fangs.webp': 283678,
+  '/monstress-convention/ui/evidence/lookalike-contract.webp': 283774,
+  '/monstress-convention/ui/evidence/tour-insert.webp': 283786,
+  '/monstress-convention/ui/evidence/roadshow-program.webp': 283791,
+  '/monstress-convention/ui/evidence/tape-dubbed.webp': 283800,
+  '/monstress-convention/ui/evidence/shade-accounts.webp': 283784,
+  '/monstress-convention/ui/evidence/harker-file-3.webp': 283779,
+  '/monstress-convention/ui/evidence/harker-file-2.webp': 283770,
+  '/monstress-convention/ui/evidence/standing-invite.webp': 283807,
+  '/monstress-convention/ui/evidence/deluxe-insert.webp': 283794,
+  '/monstress-convention/ui/places/exhibit-hall.webp': 283839,
+  '/monstress-convention/ui/places/sewer-dressing-room.webp': 283843,
+  '/monstress-convention/ui/scrapbook/deal-tour-insert.webp': 283873,
+  '/monstress-convention/ui/scrapbook/deal-drums.webp': 283877,
+  '/monstress-convention/ui/scrapbook/deal-prop-invoice.webp': 283867,
+  '/monstress-convention/ui/scrapbook/deal-roadshow.webp': 283875,
+  '/monstress-convention/ui/scrapbook/deal-deluxe-insert.webp': 283874,
 }
 
 assert.deepEqual(
@@ -101,7 +119,11 @@ const portraits = Object.values(CAST_PORTRAITS).flatMap((moods) =>
   Object.values(moods ?? {}).map((portrait) => portrait!.src),
 )
 const figures = Object.values(CAST_FIGURES)
-const icons = Object.values(UI_ICON_ART)
+const icons = [
+  ...Object.values(UI_ICON_ART),
+  ...Object.values(PLACE_ART),
+  ...Object.values(SCRAPBOOK_ART),
+]
 for (const art of RETOUCHED_ART) {
   assert.ok(committed(art.file), art.file + ' is committed')
   assert.ok(art.retouch.length > 20, art.file + ' says what was retouched')

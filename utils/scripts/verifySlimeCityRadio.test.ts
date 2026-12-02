@@ -24,8 +24,8 @@ import {
 } from '../slimeCity/radio/wav'
 import {
   nextRadioIndex,
-  nextRadioStation,
   parseRadioTuning,
+  radioAnnouncement,
   radioRotation,
   radioVolume,
   type TunerEntry,
@@ -230,22 +230,6 @@ const dial = RADIO_STATIONS.map(({ id, dial, name, tagline }) => ({
   name,
   tagline,
 }))
-assert.equal(
-  nextRadioStation(dial, onAir, null),
-  'kslm',
-  'tap one: first station on air',
-)
-assert.equal(
-  nextRadioStation(dial, onAir, 'kslm'),
-  'purr-fm',
-  'silent stations are skipped',
-)
-assert.equal(
-  nextRadioStation(dial, onAir, 'purr-fm'),
-  null,
-  'the last tap turns it off',
-)
-assert.equal(nextRadioStation(dial, [], null), null, 'no audio, no radio')
 assert.equal(parseRadioTuning({ station: 'kslm' }), 'kslm')
 assert.equal(parseRadioTuning({ station: '<script>' }), null)
 assert.equal(parseRadioTuning('junk'), null)
@@ -254,11 +238,53 @@ assert.ok(
   'loud songs sit under scenes',
 )
 
+// Picking a channel shows: Now playing: Slime City Radio, Channel, Song.
+const kslm = dial.find((station) => station.id === 'kslm') ?? null
+const sung = radioAnnouncement(1, kslm, onAir[0] ?? null)
+assert.equal(sung.kind, 'track')
+assert.equal(sung.station, 'Slime City Radio')
+assert.equal(sung.channel, 'KSLM The Ooze · 66.6 FM')
+assert.equal(sung.label, 'Song')
+assert.equal(sung.title, 'B')
+assert.equal(
+  radioAnnouncement(2, kslm, onAir[1] ?? null).label,
+  'On air',
+  'scenes are not songs',
+)
+assert.equal(
+  radioAnnouncement(3, null, null).kind,
+  'off',
+  'turning it off says so',
+)
+const toggle = readFileSync('components/slime-city-radio-toggle.vue', 'utf8')
+assert.match(
+  toggle,
+  /data-testid="slime-radio-now-playing"/,
+  'the dial shows a now-playing card',
+)
+assert.match(toggle, /role="status"/, 'the card is announced to screen readers')
+assert.match(toggle, /setTimeout\(/, 'the card is temporary')
+assert.match(
+  toggle,
+  /data-testid="slime-radio-stop"/,
+  'a playing station has a stop button',
+)
+assert.match(
+  toggle,
+  /data-testid="slime-radio-off"/,
+  'the station list starts with stop',
+)
+assert.match(
+  toggle,
+  /data-testid="slime-radio-skip"/,
+  'a playing station can skip',
+)
+
 const page = readFileSync('pages/admin/slime-city.vue', 'utf8')
 assert.match(
   page,
-  /<SlimeCitySoundToggle[\s\S]{0,120}<SlimeCityRadioToggle/,
-  'radio sits beside mute',
+  /<div class="sc-tab-audio">[\s\S]*?<SlimeCitySoundToggle[^>]*\/>\s*<SlimeCityRadioToggle[^>]*\/>\s*<\/div>/,
+  'settings, mute and radio share one cell, so phones keep two tab rows',
 )
 assert.match(
   page,

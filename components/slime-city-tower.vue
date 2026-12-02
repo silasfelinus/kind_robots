@@ -14,9 +14,11 @@
         <small>CLASH ALLIANCE · THE GRAND PIT</small>
         <h2>THE ASCENT</h2>
         <p v-if="lab.towerRun">
-          FLOOR {{ lab.towerRun.floor + 1 }} / {{ TOWER_FLOORS }} ·
-          {{ lab.towerRun.deck.general.toUpperCase() }} +
-          {{ lab.towerRun.deck.ally.toUpperCase() }}
+          FLOOR {{ Math.min(lab.towerRun.floor + 1, TOWER_FLOORS) }} /
+          {{ TOWER_FLOORS }} · {{ lab.towerRun.deck.general.toUpperCase() }} +
+          {{ lab.towerRun.deck.ally.toUpperCase() }} ·
+          {{ lab.towerRun.deck.cards.length }} CARDS ·
+          {{ lab.towerRun.currency ?? 0 }} SCRAP
         </p>
         <p v-else>Two crews. One general. Twelve dangerous floors.</p>
       </div>
@@ -110,6 +112,34 @@
       </KrChoiceHand>
     </div>
 
+    <div v-else-if="lab.towerRun.phase === 'draft'" class="tower-content">
+      <div class="tower-copy">
+        <span class="tower-eyebrow">VICTORY · SCAVENGE THE ARENA</span>
+        <h3>TAKE ONE CARD OR WALK AWAY</h3>
+        <small>Cards join this ascent only. Scrap pays at Tower shops.</small>
+      </div>
+      <KrChoiceHand
+        v-if="draftChoices.length"
+        :choices="draftChoices"
+        :deal-key="'draft:' + lab.towerRun.seed + ':' + lab.towerRun.floor"
+        question="CHOOSE YOUR SPOILS"
+        testid-prefix="slime-tower-draft"
+        @play="chooseDraft"
+      >
+        <template #art="{ choice }">
+          <SlimeCityClashCardFace :card-id="choice.id" />
+        </template>
+      </KrChoiceHand>
+      <button
+        type="button"
+        class="tower-action secondary"
+        data-testid="slime-tower-draft-skip"
+        @click="lab.takeTowerDraft(null)"
+      >
+        SKIP CARD
+      </button>
+    </div>
+
     <div v-else-if="lab.towerRun.phase === 'battle'" class="tower-content">
       <article class="tower-card">
         <span class="tower-eyebrow">FIGHT IN PROGRESS</span>
@@ -199,6 +229,17 @@ const routeChoices = computed<KrHandChoice[]>(() =>
     details: [route.scene],
   })),
 )
+const draftChoices = computed<KrHandChoice[]>(() =>
+  lab.towerDraft.map((card) => ({
+    id: card.id,
+    label: card.name,
+    chip: rarityOf(card).toUpperCase(),
+    details: [card.text],
+  })),
+)
+function chooseDraft(choice: KrHandChoice) {
+  lab.takeTowerDraft(choice.id)
+}
 const spoilChoices = computed<KrHandChoice[]>(() =>
   (lab.towerRewards ?? []).map((card) => ({
     id: card.id,

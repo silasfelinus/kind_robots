@@ -325,6 +325,82 @@ const GROUNDTRUTH_VILLAIN: ChapterVoices = [
   },
 ]
 
+export type StorytellerRelationship =
+  | 'unmet'
+  | 'platonic'
+  | 'interested'
+  | 'reciprocated'
+  | 'partnered'
+  | 'declined'
+  | 'separated'
+  | 'non-monogamous'
+
+export type StorytellerRelationshipContext = {
+  partner: SignaturePowerId
+  relationship: StorytellerRelationship
+}
+
+const RELATIONSHIP_TESTIMONY: Record<
+  'tech-birthright' | 'psychic-earth',
+  Record<StorytellerRelationship, string>
+> = {
+  'tech-birthright': {
+    unmet:
+      'I had not met them yet. I had already rehearsed a very impressive introduction, which was not an introduction to anybody.',
+    platonic:
+      'We were friends. I was proud of that, even if friendship did not come with a matching set of armor.',
+    interested:
+      'I rather hoped there might be a date. I was careful not to put one in both our calendars before asking.',
+    reciprocated:
+      'We both wanted to see where this might go. I suggested a map. Apparently that was not the kind of where.',
+    partnered:
+      'Being together did not mean agreeing about everything. Otherwise we could have saved a lot of money on radios.',
+    declined:
+      'They said no to dating. That is a very short word, and even I know exactly what it means.',
+    separated:
+      'We were no longer together. I could still respect their decisions without trying to make that a reason to get back together.',
+    'non-monogamous':
+      'Everyone had agreed to the arrangement. I remembered that agreement was something each person gave, not something one person could issue to the whole group.',
+  },
+  'psychic-earth': {
+    unmet:
+      'We had not met at that point. I will not turn a later familiarity into evidence of an earlier connection.',
+    platonic:
+      'Our friendship was not a lesser version of a romance. It had its own obligations and pleasures.',
+    interested:
+      'I knew what I hoped for. I did not yet know what the other person wanted, and I owed them the freedom to tell me.',
+    reciprocated:
+      'We had admitted a mutual interest. An invitation to discover something is not a promise that it must become something.',
+    partnered:
+      'We were together. Affection did not relieve me of the duty to question their decisions, or them of the right to question mine.',
+    declined:
+      'They declined the invitation. There was nothing ambiguous about that answer and no debt created by it.',
+    separated:
+      'The relationship had ended. I could remember it without treating the memory as permission to resume it.',
+    'non-monogamous':
+      'The agreement was freely made by everyone involved. None of us was entitled to turn another person’s consent into an unlimited authorization.',
+  },
+}
+
+export function storytellerRelationshipTestimony(
+  lead: string,
+  chosen: unknown,
+  context?: StorytellerRelationshipContext,
+): string {
+  if (!context || context.partner !== chosen) return ''
+  const cast = personalPartnerCast(lead, chosen)
+  if (!cast || cast.allies[0] !== context.partner) return ''
+  if (
+    context.partner !== 'tech-birthright' &&
+    context.partner !== 'psychic-earth'
+  )
+    return ''
+  const table = RELATIONSHIP_TESTIMONY[context.partner]
+  return Object.hasOwn(table, context.relationship)
+    ? table[context.relationship]
+    : ''
+}
+
 export type StorytellerBeat = 'opening' | 'pressure' | Outcome | 'defeat'
 export type StorytellerLine = {
   signature: SignaturePowerId
@@ -339,6 +415,7 @@ export function crossfireStorytellers(
   perspective: string,
   chapter: number,
   beat: StorytellerBeat,
+  context?: StorytellerRelationshipContext,
 ): StorytellerLine[] {
   if (
     lead !== 'alien-earth' ||
@@ -373,7 +450,12 @@ export function crossfireStorytellers(
       signature,
       speaker: identityFor(signature).hero.alias,
       role: view === 'hero' ? 'sidekick' : 'henchman',
-      text,
+      text:
+        allied && beat === 'opening'
+          ? [text, storytellerRelationshipTestimony(lead, partner, context)]
+              .filter(Boolean)
+              .join(' ')
+          : text,
     }
   }
   const ally = line(cast.allies[0], perspective, true)
@@ -439,6 +521,7 @@ export function crossfireStorytellerFinale(
   partner: unknown,
   perspective: string,
   ending: number,
+  context?: StorytellerRelationshipContext,
 ): StorytellerLine[] {
   if (!Number.isInteger(ending) || ending < 0 || ending > 3) return []
   return crossfireStorytellers(
@@ -451,6 +534,12 @@ export function crossfireStorytellerFinale(
     const table =
       FINALE_TESTIMONY[line.signature as keyof typeof FINALE_TESTIMONY]
     const text = table?.[line.role][ending]
-    return text ? [{ ...line, text }] : []
+    const bond =
+      line.signature === partner
+        ? storytellerRelationshipTestimony(lead, partner, context)
+        : ''
+    return text
+      ? [{ ...line, text: [text, bond].filter(Boolean).join(' ') }]
+      : []
   })
 }

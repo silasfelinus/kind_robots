@@ -12,7 +12,9 @@ import { rarityOf } from './progression'
 import { TOWER_BEATS } from './towerBeats'
 
 export const TOWER_FLOORS = 12
-export type TowerPhase = 'route' | 'battle' | 'failed' | 'complete'
+export type TowerPhase = 'route' | 'battle' | 'draft' | 'failed' | 'complete'
+export const TOWER_MIN_DECK = 12
+export const TOWER_MAX_DECK = 36
 export type TowerHazard = 'snare' | 'riot' | 'rest' | 'vault'
 export interface TowerRoute {
   id: string
@@ -108,7 +110,8 @@ export function rollTowerModifiers(seed: number): TowerModifierId[] {
 
 export interface TowerRun {
   /** Unversioned runs predate starting modifiers. */
-  version?: 2
+  version?: 2 | 3
+  currency?: number
   modifiers?: TowerModifierId[]
   seed: number
   floor: number
@@ -224,7 +227,8 @@ export function startTower(
   if (allianceProblems(deck).length)
     throw new Error('Build a legal ' + ALLIANCE_DECK_SIZE + '-card Alliance.')
   return {
-    version: 2,
+    version: 3,
+    currency: 0,
     modifiers: rollTowerModifiers(seed >>> 0),
     seed: seed >>> 0,
     floor: 0,
@@ -235,6 +239,59 @@ export function startTower(
     guard: Math.min(6, Math.floor(meta.cinders / 12)),
     relics: [],
     sparks: 0,
+  }
+}
+
+export function validTowerDeck(raw: unknown): raw is AllianceDeck {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return false
+  const deck = raw as AllianceDeck
+  return (
+    Array.isArray(deck.cards) &&
+    deck.cards.length >= TOWER_MIN_DECK &&
+    deck.cards.length <= TOWER_MAX_DECK &&
+    deck.cards.every((id) => typeof id === 'string') &&
+    allianceProblems(deck).every(
+      (problem) =>
+        problem === 'Requires exactly ' + ALLIANCE_DECK_SIZE + ' cards',
+    )
+  )
+}
+
+export function towerDraftCards(run: TowerRun): (typeof CARDS)[number][] {
+  if (run.phase !== 'draft' || run.deck.cards.length >= TOWER_MAX_DECK)
+    return []
+  const pool = CARDS.filter(
+    (card) =>
+      (card.team === run.deck.general ||
+        card.team === run.deck.ally ||
+        card.team === 'mercenary') &&
+      !run.deck.cards.includes(card.id),
+  )
+  const chosen: (typeof CARDS)[number][] = []
+  for (let index = 0; index < 3 && pool.length; index++) {
+    const at = seededHash(run.seed, run.floor, 1501, index) % pool.length
+    chosen.push(pool.splice(at, 1)[0]!)
+  }
+  return chosen
+}
+
+export function resolveTowerDraft(
+  run: TowerRun,
+  cardId: string | null,
+): TowerRun {
+  if (run.phase !== 'draft') return run
+  if (
+    cardId !== null &&
+    !towerDraftCards(run).some((card) => card.id === cardId)
+  )
+    return run
+  return {
+    ...run,
+    phase: 'route',
+    deck:
+      cardId === null
+        ? run.deck
+        : { ...run.deck, cards: [...run.deck.cards, cardId] },
   }
 }
 
@@ -302,7 +359,7 @@ export function resolveTowerBattle(
   result: 'player' | 'enemy' | 'draw',
 ): TowerRun {
   if (run.phase !== 'battle' || !run.chosen) return run
-  if (result !== 'player') return { ...run, phase: 'failed' }
+  if (result !== 'player') return { ...run, phase: 'failed', chosen: null }
   const cleared = run.floor + 1
   const relic =
     run.chosen.hazard === 'vault' && !run.relics.includes('BRASS WARD')
@@ -319,7 +376,18 @@ export function resolveTowerBattle(
     guard: Math.min(8, run.guard + (relic.length ? 2 : 0)),
     relics: [...run.relics, ...relic],
     chosen: null,
-    phase: cleared >= TOWER_FLOORS ? 'complete' : 'route',
+    ...(run.version === 3
+      ? {
+          currency:
+            (run.currency ?? 0) + (run.chosen.hazard === 'riot' ? 5 : 3),
+        }
+      : {}),
+    phase:
+      cleared >= TOWER_FLOORS
+        ? 'complete'
+        : run.version === 3
+          ? 'draft'
+          : 'route',
   }
 }
 
@@ -395,13 +463,19 @@ export function validTowerSave(raw: unknown): raw is TowerSave {
     !integer(run.seed, 4294967295) ||
     (run.version === undefined
       ? run.modifiers !== undefined
-      : run.version !== 2 ||
+      : (run.version !== 2 && run.version !== 3) ||
         !Array.isArray(run.modifiers) ||
         JSON.stringify(run.modifiers) !==
           JSON.stringify(rollTowerModifiers(run.seed as number))) ||
     !integer(run.floor, TOWER_FLOORS) ||
-    !validAllianceDeck(run.deck) ||
-    !['route', 'battle', 'failed', 'complete'].includes(run.phase as string) ||
+    (run.version === 3
+      ? !validTowerDeck(run.deck) || !integer(run.currency, 1000000)
+      : !validAllianceDeck(run.deck) || run.currency !== undefined) ||
+    !['route', 'battle', 'draft', 'failed', 'complete'].includes(
+      run.phase as string,
+    ) ||
+    (run.phase === 'draft' &&
+      (run.version !== 3 || run.floor === 0 || run.floor >= TOWER_FLOORS)) ||
     !integer(run.scars, 1000) ||
     !integer(run.guard, 8) ||
     !integer(run.sparks, 1000) ||

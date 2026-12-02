@@ -247,6 +247,11 @@ export type StageDef = {
   lighthouseLens?: true
   /** A roof hatch over a lens room that opens on the beam's nth turn. */
   lighthouseHatch?: { room: number; col: number; row: number; turns: number }
+  lighthouseStair?: {
+    room: number
+    ticks: number
+    steps: { row: number; from: number; to: number }[]
+  }
   /** A forced-scroll stretch, in tile columns, with speed in pixels per tick. */
   autoScroll?: { from: number; to: number; speed: number }
   /** Optional solid steps powered by a cleared Valve Chapel. */
@@ -1930,6 +1935,16 @@ export const LIGHTHOUSE_HUSH: StageDef = {
   // the roof hatch; the rungs climb past the lamp onto the outside gallery,
   // where the Bypass Valve in the lens housing waits.
   lighthouseHatch: { room: 3, col: 92, row: 7, turns: 3 },
+  // Two steps of solid light lead to the elevated normal exit. Each turn
+  // lights them for two seconds; the roof secret remains a separate route.
+  lighthouseStair: {
+    room: 3,
+    ticks: 120,
+    steps: [
+      { row: 18, from: 80, to: 83 },
+      { row: 15, from: 76, to: 79 },
+    ],
+  },
   secretExit: { col: 85, row: 6 },
   rows: Array.from({ length: 24 }, (_, row) => {
     const line: string[] = Array.from({ length: 120 }, (_, col) => {

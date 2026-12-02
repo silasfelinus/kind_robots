@@ -29,6 +29,7 @@ import {
   parseStage,
   SOLID_BLOCK,
   SOLID_GATE,
+  SOLID_LEDGE,
   SOLID_LOCK,
   SOLID_LADDER,
   SOLID_WATER,
@@ -1826,10 +1827,52 @@ assert.ok(nodeReachable('2-4', { done: ['2-1', '2-2', '2-3', '2-h'] }))
     frame([], ['x'])
     rest(30)
     assert.equal(lighthouse.hushDripNow(index), forward, 'storm turns lens')
-    door(index, forward)
     if (index < rooms.length - 1) {
+      door(index, forward)
       assert.equal(Math.floor(lighthouse.hero.x / (24 * TILE)), index + 1)
     } else {
+      const stair = LIGHTHOUSE_HUSH.lighthouseStair!
+      for (const step of stair.steps)
+        assert.equal(lighthouse.solidAt(step.from, step.row), SOLID_LEDGE)
+      rest(stair.ticks)
+      assert.equal(lighthouse.lensStairUntil, 0)
+      for (const step of stair.steps)
+        assert.equal(lighthouse.solidAt(step.from, step.row), 0)
+      door(index, forward)
+      assert.equal(
+        lighthouse.mode,
+        'play',
+        'floor exit cannot bypass the stair',
+      )
+      // A new turn recreates the steps even on the return-facing sweep;
+      // the next forward sweep refreshes the entire two-second window.
+      walk(room.col + 12)
+      frame(['right'])
+      rest()
+      frame([], ['x'])
+      rest(30)
+      rest(20)
+      frame([], ['x'])
+      for (let i = 0; i < 30 && lighthouse.hushDripNow(index) !== forward; i++)
+        frame()
+      assert.equal(lighthouse.hushDripNow(index), forward)
+      assert.ok(lighthouse.lensStairUntil > lighthouse.tick)
+      function hop(col: number, row: number) {
+        const target = (col + 0.5) * TILE
+        for (let i = 0; i < 65; i++) {
+          const error = target - lighthouse.hero.x - lighthouse.hero.vx * 5
+          const held: ArcadeButton[] = ['a']
+          if (error > 3) held.push('right')
+          if (error < -3) held.push('left')
+          frame(held, i === 0 ? ['a'] : [])
+          if (i > 0 && lighthouse.ground) break
+        }
+        assert.equal(lighthouse.hero.y + HERO_TALL, row * TILE)
+      }
+      hop(82, 18)
+      hop(room.col + HUSH_DOOR_OFFSETS[forward], 15)
+      assert.ok(lighthouse.lensStairUntil > lighthouse.tick)
+      frame(['down'], ['down'])
       assert.ok(lighthouse.cleared.includes('2-h'))
     }
   }

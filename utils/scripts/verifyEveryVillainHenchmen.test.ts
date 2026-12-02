@@ -1215,7 +1215,7 @@ for (const identity of IDENTITY_ARCS) {
   const stage = cloneLieutenantLair('lair-' + signature)!
   for (const perspective of ['hero', 'villain'] as const) {
     const lead = perspective === 'hero' ? 'accident-air' : 'magic-fire'
-    for (const choice of [0, 1]) {
+    for (const choice of [0, 1, 2]) {
       for (const seed of [31, 73, 127, 241]) {
         const battle = trainingState(seed, stage, { lead })
         const boss = battle.units.find((unit) => unit.signatureBoss)!
@@ -1242,17 +1242,12 @@ for (const identity of IDENTITY_ARCS) {
             ) {
               assert.equal(
                 walk.nodes.at(-1)?.id,
-                choice === 0 ? 'mercy' : 'custody',
+                ['mercy', 'custody', 'defection'][choice],
               )
-              assert.ok(
-                battle.flags?.includes(
-                  signature + (choice === 0 ? '-lt-mercy' : '-lt-custody'),
-                ),
-              )
-              assert.ok(
-                !battle.flags?.includes(
-                  signature + (choice === 0 ? '-lt-custody' : '-lt-mercy'),
-                ),
+              const flags = ['-lt-mercy', '-lt-custody', '-lt-defect']
+              assert.deepEqual(
+                flags.map((suffix) => battle.flags?.includes(signature + suffix) ?? false),
+                flags.map((_, index) => index === choice),
               )
             }
           }
@@ -1274,6 +1269,27 @@ for (const identity of IDENTITY_ARCS) {
               unit.ap > 0;
               step++
             ) {
+              if (choice === 2 && counters === 0) {
+                if (counterSignatureLieutenant(battle)) {
+                  counters++
+                  actions++
+                  continue
+                }
+                const station = boss.signatureCounter
+                if (station) {
+                  const approach = reachableCells(battle.map, battle.units, unit)
+                    .filter((cell) => availableMove(battle, cell) && gridDistance(cell, station) <= 1 && cell.cost < unit.ap)
+                    .sort((a, b) => a.cost - b.cost)[0]
+                  if (approach && moveSelected(battle, approach)) {
+                    actions++
+                    continue
+                  }
+                } else if (battle.turn === 1) {
+                  if (hunkerSelected(battle)) actions++
+                  else break
+                  continue
+                }
+              }
               const power = selectedPowerTargets(battle)
                 .map((target) => ({
                   target,

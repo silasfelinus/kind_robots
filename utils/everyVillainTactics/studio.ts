@@ -5,6 +5,7 @@ import { MUTANT_LAIR_PRESETS } from './mutantLairs'
 import { TECH_LAIR_PRESETS } from './techLairs'
 import { MAGIC_LAIR_PRESETS } from './magicLairs'
 import { campaignStagesFor } from '../cometAcademy/identityCampaignStages'
+import { LIEUTENANT_TERMS } from './lieutenantTerms'
 import type { SignaturePowerId } from '../cometAcademy/specialPowers'
 import {
   FIRST_BELL_MAP,
@@ -3641,6 +3642,8 @@ export function cloneLieutenantLair(id: string): StageDraft | null {
   const profile = campaignStagesFor(stage.lairOwner!).lieutenant
   const mercy = stage.lairOwner + '-lt-mercy'
   const custody = stage.lairOwner + '-lt-custody'
+  const defection = stage.lairOwner + '-lt-defect'
+  const terms = LIEUTENANT_TERMS[stage.lairOwner!]
   return {
     ...stage,
     lieutenantChallenge: true,
@@ -3685,11 +3688,11 @@ export function cloneLieutenantLair(id: string): StageDraft | null {
               speaker: 'pip',
               emotion: 'afraid',
               camera: 'close',
-              text: 'My fight is over. What happens to my people now?',
+              text: profile.agenda + ' Will you honor my terms?',
               next: null,
               choices: [
                 {
-                  label: 'Offer a negotiated surrender',
+                  label: terms.offer,
                   next: 'mercy',
                   effects: [{ kind: 'flag', flag: mercy }],
                 },
@@ -3698,14 +3701,19 @@ export function cloneLieutenantLair(id: string): StageDraft | null {
                   next: 'custody',
                   effects: [{ kind: 'flag', flag: custody }],
                 },
+                {
+                  label: 'Ask for voluntary testimony and defection',
+                  next: 'defection',
+                  effects: [{ kind: 'flag', flag: defection }],
+                },
               ],
             },
             {
               id: 'mercy',
-              speaker: 'narrator',
+              speaker: 'pip',
               emotion: 'neutral',
               camera: 'wide',
-              text: profile.name + ' accepts the offer to stand down.',
+              text: terms.surrender,
               next: null,
             },
             {
@@ -3716,6 +3724,14 @@ export function cloneLieutenantLair(id: string): StageDraft | null {
               text:
                 profile.name +
                 ' is taken into custody to answer for the attack.',
+              next: null,
+            },
+            {
+              id: 'defection',
+              speaker: 'pip',
+              emotion: 'determined',
+              camera: 'close',
+              text: terms.defection,
               next: null,
             },
           ],

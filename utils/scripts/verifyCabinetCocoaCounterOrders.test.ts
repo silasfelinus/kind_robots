@@ -268,9 +268,15 @@ function pour(game: Game, topping: Topping) {
   const rng = mulberry32(5)
   for (let i = 0; i < 200; i++)
     assert.equal(pickOrder(rng, shiftRules(1)), 'plain')
-  const seen = new Set<Topping>()
-  for (let i = 0; i < 300; i++) seen.add(pickOrder(rng, shiftRules(10)))
-  assert.deepEqual([...seen].sort(), ['marshmallow', 'plain', 'swirl'])
+  for (const [round, venue, expected] of [
+    [10, 'moonbase', ['marshmallow', 'plain']],
+    [17, 'snowdrop', ['marshmallow', 'plain', 'swirl']],
+  ] as const) {
+    assert.equal(venueForRound(round).id, venue)
+    const seen = new Set<Topping>()
+    for (let i = 0; i < 300; i++) seen.add(pickOrder(rng, shiftRules(round)))
+    assert.deepEqual([...seen].sort(), expected, `${venue}: Endless orders`)
+  }
 
   // The old curves stopped at round 12; the shift keeps climbing past it.
   assert.equal(RUSH_AFTER, Math.max(OLD_PLATEAU, ENDLESS_LADDER.length))

@@ -131,6 +131,7 @@ const exposed = [
   },
   { file: /games\/brickBloom\.ts$/, ctor: 'BrickBloom', list: '__blooms' },
   { file: /games\/burrowBuddy\.ts$/, ctor: 'BurrowBuddy', list: '__burrows' },
+  { file: /games\/cocoaCounter\.ts$/, ctor: 'CocoaCounter', list: '__cocoas' },
   {
     file: /games\/repairRampage\.ts$/,
     ctor: 'RepairRampage',

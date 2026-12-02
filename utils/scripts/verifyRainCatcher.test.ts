@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict'
 import { mulberry32 } from '../arcade/curve'
 import { create } from '../arcade/games/rainCatcher'
+import {
+  GREENHOUSE_UPGRADES,
+  readGreenhouse,
+} from '../arcade/rainCatcher/greenhouse'
 import { emptyInput } from '../arcade/types'
 import { rainWaveForLevel, weatherForVolley } from '../arcade/rainCatcher/waves'
 import type { RainWeather } from '../arcade/rainCatcher/waves'
@@ -20,8 +24,11 @@ type TestGame = {
   beds: number[]
   ammo: number[]
   soaked: boolean[]
-  shots: Array<{ x: number; y: number }>
+  shots: Array<{ x: number; y: number; vx: number; vy: number }>
   ready: number
+  tick: number
+  netBed: number
+  bloomRadius(bloom: Bloom): number
   sightX: number
   sightY: number
   barrels: number[]
@@ -243,12 +250,17 @@ for (const seed of [5, 15, 42]) {
     beds: [...game.beds],
     bonusBeds: 0,
   }
-  assert.deepEqual(game.save, saved)
+  const reward = readGreenhouse(
+    (game.save as { greenhouse: unknown }).greenhouse,
+  )
+  assert.ok(reward && reward.seeds >= 5, 'each cleared wave earns seeds')
+  assert.deepEqual(reward.upgrades, [])
+  assert.deepEqual(game.save, { ...saved, greenhouse: reward })
   game.beds[0] = 0
   game.waveClear()
   assert.deepEqual(
     game.save,
-    saved,
+    { ...saved, greenhouse: reward },
     'inside a garden, keep its entry checkpoint',
   )
 
@@ -276,6 +288,93 @@ for (const seed of [5, 15, 42]) {
   assert.equal(gameFor(5, false, saved).level, 6)
   assert.equal(gameFor(5, false, { ...saved, wave: 7 }, true).menuOpen, false)
   assert.equal(gameFor(5, true, saved, true).save, undefined)
+}
+
+{
+  const played = gameFor(5, false, undefined, true)
+  for (
+    let tick = 0;
+    tick < 18_000 && !played.menuOpen && !played.over;
+    tick++
+  ) {
+    played.update(played.demoInput())
+  }
+  assert.equal(played.level, 5, 'the Greenhouse sits before the next garden')
+  assert.equal(played.menuOpen, true)
+  const earned = readGreenhouse(
+    (played.save as { greenhouse: unknown }).greenhouse,
+  )
+  assert.equal(earned?.harvest?.screen, 'greenhouse')
+  assert.equal(earned?.harvest?.earned, earned?.seeds)
+
+  const saved = {
+    v: 1,
+    wave: 6,
+    score: 0,
+    beds: [2, 5, 3, 4, 5, 2],
+    bonusBeds: 0,
+    greenhouse: {
+      seeds: 8,
+      upgrades: [],
+      harvest: { screen: 'greenhouse', earned: 8 },
+    },
+  }
+  const game = gameFor(7, false, saved, true)
+  const select = emptyInput()
+  select.pressed.a = true
+  game.update(select)
+  assert.equal(game.level, 5, 'resume the pending interlude')
+  assert.equal(game.menuOpen, true)
+  game.update(select)
+  game.update(select)
+  const purchase = game.save as typeof saved
+  assert.equal(purchase.greenhouse.seeds, 3, 'buy once and save immediately')
+  assert.deepEqual(purchase.greenhouse.upgrades, ['wide'])
+  const back = emptyInput()
+  back.pressed.b = true
+  game.update(back)
+  const atHarvest = game.save as typeof saved
+  assert.equal(atHarvest.greenhouse.harvest.screen, 'harvest')
+  assert.equal(purchase.greenhouse.harvest.screen, 'greenhouse')
+  const reloaded = gameFor(7, false, atHarvest, true)
+  reloaded.update(select)
+  reloaded.update(select)
+  assert.equal(reloaded.level, 6)
+  assert.equal(reloaded.menuOpen, false)
+  assert.equal((reloaded.save as typeof saved).greenhouse.harvest, undefined)
+  assert.equal(reloaded.bloomRadius({ x: 10, y: 10, t: 21 }), 20)
+
+  const upgraded = gameFor(7, false, {
+    ...saved,
+    greenhouse: { seeds: 0, upgrades: GREENHOUSE_UPGRADES.map(({ id }) => id) },
+  })
+  assert.deepEqual(upgraded.ammo, [14, 14, 14])
+  upgraded.ready = 0
+  upgraded.update(select)
+  const shot = upgraded.shots[0]!
+  assert.equal(Math.hypot(shot.vx, shot.vy), 6.5 * 1.25)
+  assert.equal(upgraded.netBed, 0)
+  const hit = () => {
+    const hail = upgraded.makeHail(54, 10)
+    hail.x = 54
+    upgraded.land(hail)
+  }
+  hit()
+  assert.equal(upgraded.netBed, -1)
+  assert.equal(upgraded.beds[0], 2, 'net shields one hit')
+  hit()
+  assert.equal(upgraded.beds[0], 2, 'sunflower shields another hit')
+  hit()
+  assert.equal(upgraded.beds[0], 1, 'sunflower must recharge')
+  upgraded.tick += 300
+  hit()
+  assert.equal(upgraded.beds[0], 1, 'sunflower recharges after five seconds')
+  for (let i = 0; i < 2; i++) {
+    const rain = upgraded.makeHail(70, 20, false, 'rain')
+    upgraded.catchHail(rain, { x: 70, y: 180, t: 18 })
+  }
+  assert.equal(upgraded.barrels[0], 0, 'pump fills a barrel after two drops')
+  assert.equal(upgraded.ammo[0], 16)
 }
 
 console.log(

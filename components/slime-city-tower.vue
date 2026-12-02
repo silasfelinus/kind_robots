@@ -7,7 +7,9 @@
           ? routeArt(lab.towerRun.chosen)
           : slimeArtId('crews', lab.towerRun?.deck.general ?? lab.activeTeam)
       "
-      :fallback-image-id="slimeArtId('crews', lab.towerRun?.deck.general ?? lab.activeTeam)"
+      :fallback-image-id="
+        slimeArtId('crews', lab.towerRun?.deck.general ?? lab.activeTeam)
+      "
       alt="The Alliance general enters the rising Grand Pit"
       :fallback="lab.team.insignia"
     />
@@ -486,10 +488,12 @@ function routeArt(route: TowerRoute) {
     upgrade: 'foundry',
   } as const
   const kind = towerNodeKind(route)
-  return towerEncounterArtId(route.encounterKey) ??
+  return (
+    towerEncounterArtId(route.encounterKey) ??
     (kind === 'battle' || kind === 'boss'
       ? slimeArtId('crews', route.foe)
       : slimeArtId('districts', districts[kind]))
+  )
 }
 function routeChoiceArt(id: string) {
   const route = lab.towerOptions?.find((entry) => entry.id === id)

@@ -22,13 +22,15 @@ export const TOWER_STORIES: readonly TowerStory[] = [
   {
     key: 'runaway-experiment',
     title: 'The Runaway Experiment',
-    scene: 'A lab escapee with a cracked tracking collar begs you to hide them beneath your coat. The retrieval squad is one landing behind.',
+    scene:
+      'A lab escapee with a cracked tracking collar begs you to hide them beneath your coat. The retrieval squad is one landing behind.',
     art: 284097,
     actions: [
       {
         label: 'Smash the collar',
         chip: '+2 guard · +2 scars',
-        result: 'The collar bursts. Your new friend welds a shield to your jacket.',
+        result:
+          'The collar bursts. Your new friend welds a shield to your jacket.',
         cost: 0,
         scars: 2,
         guard: 2,
@@ -36,7 +38,8 @@ export const TOWER_STORIES: readonly TowerStory[] = [
       {
         label: 'Sell the tracking code',
         chip: '+4 Scrap · +1 scar',
-        result: 'The bounty terminal pays out. The escapee claws you and vanishes.',
+        result:
+          'The bounty terminal pays out. The escapee claws you and vanishes.',
         cost: 0,
         gain: 4,
         scars: 1,
@@ -53,13 +56,15 @@ export const TOWER_STORIES: readonly TowerStory[] = [
   {
     key: 'bootleg-encore',
     title: 'Bootleg Encore',
-    scene: 'A Bloodfairy bootlegger offers a forbidden encore on a cassette that hums through its plastic shell.',
+    scene:
+      'A Bloodfairy bootlegger offers a forbidden encore on a cassette that hums through its plastic shell.',
     art: 284098,
     actions: [
       {
         label: 'Crank it to eleven',
         chip: '+3 guard · +2 scars',
-        result: 'The feedback welds a protective shell around you and burns your ears.',
+        result:
+          'The feedback welds a protective shell around you and burns your ears.',
         cost: 0,
         guard: 3,
         scars: 2,
@@ -83,7 +88,8 @@ export const TOWER_STORIES: readonly TowerStory[] = [
   {
     key: 'scrap-surgeon',
     title: 'Scrap Surgeon',
-    scene: 'An Ironjaw surgeon offers a replacement rib cage. The previous owner is still arguing over the warranty.',
+    scene:
+      'An Ironjaw surgeon offers a replacement rib cage. The previous owner is still arguing over the warranty.',
     art: 284099,
     actions: [
       {
@@ -113,13 +119,15 @@ export const TOWER_STORIES: readonly TowerStory[] = [
   {
     key: 'drowned-mailbag',
     title: 'The Drowned Mailbag',
-    scene: 'An Undertow courier has lost a bag of love letters in the flooded stairwell. Something in the water is opening them.',
+    scene:
+      'An Undertow courier has lost a bag of love letters in the flooded stairwell. Something in the water is opening them.',
     art: 284100,
     actions: [
       {
         label: 'Dive for the letters',
         chip: '+3 Scrap · +2 scars',
-        result: 'The courier pays you. The water leaves tooth-shaped souvenirs.',
+        result:
+          'The courier pays you. The water leaves tooth-shaped souvenirs.',
         cost: 0,
         gain: 3,
         scars: 2,
@@ -134,7 +142,8 @@ export const TOWER_STORIES: readonly TowerStory[] = [
       {
         label: 'Help rewrite the letters',
         chip: 'Heal 2 scars',
-        result: 'You rest at the post office while the courier reconstructs every message.',
+        result:
+          'You rest at the post office while the courier reconstructs every message.',
         cost: 0,
         scars: -2,
       },
@@ -143,13 +152,15 @@ export const TOWER_STORIES: readonly TowerStory[] = [
   {
     key: 'velvet-toll',
     title: 'The Velvet Toll',
-    scene: 'An Anarkiss usher blocks a secret stair with a velvet rope. Admission requires a confession or something shiny.',
+    scene:
+      'An Anarkiss usher blocks a secret stair with a velvet rope. Admission requires a confession or something shiny.',
     art: 284101,
     actions: [
       {
         label: 'Confess your worst encore',
         chip: '+2 guard · +1 scar',
-        result: 'The usher applauds your honesty and pins a steel rose through your lapel.',
+        result:
+          'The usher applauds your honesty and pins a steel rose through your lapel.',
         cost: 0,
         guard: 2,
         scars: 1,
@@ -157,7 +168,8 @@ export const TOWER_STORIES: readonly TowerStory[] = [
       {
         label: 'Buy a backstage pass',
         chip: '2 Scrap · heal 5 scars',
-        result: 'You spend the intermission in the dressing room with a first-aid kit.',
+        result:
+          'You spend the intermission in the dressing room with a first-aid kit.',
         cost: 2,
         scars: -5,
       },
@@ -173,7 +185,8 @@ export const TOWER_STORIES: readonly TowerStory[] = [
   {
     key: 'meat-tithe',
     title: 'The Meat Tithe',
-    scene: 'A Meat Exchange priest counts offerings beside a hungry altar. Its collection plate has several rows of teeth.',
+    scene:
+      'A Meat Exchange priest counts offerings beside a hungry altar. Its collection plate has several rows of teeth.',
     art: 284102,
     actions: [
       {
@@ -204,13 +217,15 @@ export const TOWER_STORIES: readonly TowerStory[] = [
   {
     key: 'last-elevator',
     title: 'The Last Elevator',
-    scene: 'The last functioning elevator can carry you or a trapped maintenance crew. Its motor is smoking.',
+    scene:
+      'The last functioning elevator can carry you or a trapped maintenance crew. Its motor is smoking.',
     art: 284103,
     actions: [
       {
         label: 'Send the crew up first',
         chip: '+3 guard · +2 scars',
-        result: 'You climb the shaft. The crew lowers a plate of protective steel.',
+        result:
+          'You climb the shaft. The crew lowers a plate of protective steel.',
         cost: 0,
         guard: 3,
         scars: 2,
@@ -218,14 +233,16 @@ export const TOWER_STORIES: readonly TowerStory[] = [
       {
         label: 'Take the ride alone',
         chip: 'Heal 4 scars',
-        result: 'You catch your breath in the lift as the crew heads for the stairs.',
+        result:
+          'You catch your breath in the lift as the crew heads for the stairs.',
         cost: 0,
         scars: -4,
       },
       {
         label: 'Repair the motor',
         chip: '2 Scrap · +2 guard · heal 2 scars',
-        result: 'Everyone rides safely, and the crew reinforces your equipment.',
+        result:
+          'Everyone rides safely, and the crew reinforces your equipment.',
         cost: 2,
         guard: 2,
         scars: -2,
@@ -235,13 +252,15 @@ export const TOWER_STORIES: readonly TowerStory[] = [
   {
     key: 'stray-signal',
     title: 'Stray Signal',
-    scene: 'A broken radio repeats a rival crew’s distress signal. A second voice offers payment for silence.',
+    scene:
+      'A broken radio repeats a rival crew’s distress signal. A second voice offers payment for silence.',
     art: 284104,
     actions: [
       {
         label: 'Relay the distress call',
         chip: '+2 guard · +1 scar',
-        result: 'A rescue crew repays you with armor; the jammer singes your hand.',
+        result:
+          'A rescue crew repays you with armor; the jammer singes your hand.',
         cost: 0,
         guard: 2,
         scars: 1,
@@ -249,14 +268,16 @@ export const TOWER_STORIES: readonly TowerStory[] = [
       {
         label: 'Take the hush money',
         chip: '+4 Scrap',
-        result: 'The station goes quiet. The promised payment appears in the chute.',
+        result:
+          'The station goes quiet. The promised payment appears in the chute.',
         cost: 0,
         gain: 4,
       },
       {
         label: 'Jam both frequencies',
         chip: '1 Scrap · heal 3 scars',
-        result: 'The quiet lets you sleep without the tower shouting in your ear.',
+        result:
+          'The quiet lets you sleep without the tower shouting in your ear.',
         cost: 1,
         scars: -3,
       },
@@ -265,7 +286,8 @@ export const TOWER_STORIES: readonly TowerStory[] = [
   {
     key: 'union-picket',
     title: 'Union Picket',
-    scene: 'Foundry workers block a staircase with broken machinery. Their strike kitchen is running out of fuel.',
+    scene:
+      'Foundry workers block a staircase with broken machinery. Their strike kitchen is running out of fuel.',
     art: 284105,
     actions: [
       {
@@ -278,7 +300,8 @@ export const TOWER_STORIES: readonly TowerStory[] = [
       {
         label: 'Help hold the line',
         chip: '+3 Scrap · +2 scars',
-        result: 'You earn a shift’s pay and a few bruises when the overseer arrives.',
+        result:
+          'You earn a shift’s pay and a few bruises when the overseer arrives.',
         cost: 0,
         gain: 3,
         scars: 2,
@@ -286,7 +309,8 @@ export const TOWER_STORIES: readonly TowerStory[] = [
       {
         label: 'Take a quiet break',
         chip: 'Heal 3 scars',
-        result: 'Nobody objects when you sit down with the exhausted night shift.',
+        result:
+          'Nobody objects when you sit down with the exhausted night shift.',
         cost: 0,
         scars: -3,
       },
@@ -295,13 +319,15 @@ export const TOWER_STORIES: readonly TowerStory[] = [
   {
     key: 'mirror-tax',
     title: 'Mirror Tax',
-    scene: 'An occult mirror demands payment from every reflection. Yours is carrying considerably more Scrap than you are.',
+    scene:
+      'An occult mirror demands payment from every reflection. Yours is carrying considerably more Scrap than you are.',
     art: 284106,
     actions: [
       {
         label: 'Trade reflections',
         chip: '+4 Scrap · +2 scars',
-        result: 'Your reflection hands over its purse and takes two bites in return.',
+        result:
+          'Your reflection hands over its purse and takes two bites in return.',
         cost: 0,
         gain: 4,
         scars: 2,
@@ -325,7 +351,8 @@ export const TOWER_STORIES: readonly TowerStory[] = [
   {
     key: 'gutter-feast',
     title: 'Gutter Feast',
-    scene: 'A Catgirl cook has laid out a banquet beneath a leaking pipe. The guests are arguing about who deserves seconds.',
+    scene:
+      'A Catgirl cook has laid out a banquet beneath a leaking pipe. The guests are arguing about who deserves seconds.',
     art: 284107,
     actions: [
       {
@@ -355,13 +382,15 @@ export const TOWER_STORIES: readonly TowerStory[] = [
   {
     key: 'false-summit',
     title: 'False Summit',
-    scene: 'A fraudulent summit announcer sells medals to exhausted climbers. A real staircase is hidden behind the podium.',
+    scene:
+      'A fraudulent summit announcer sells medals to exhausted climbers. A real staircase is hidden behind the podium.',
     art: 284108,
     actions: [
       {
         label: 'Expose the scam',
         chip: '+3 guard · +2 scars',
-        result: 'The crowd tears down the podium and gives you its reinforced panels.',
+        result:
+          'The crowd tears down the podium and gives you its reinforced panels.',
         cost: 0,
         guard: 3,
         scars: 2,
@@ -369,14 +398,16 @@ export const TOWER_STORIES: readonly TowerStory[] = [
       {
         label: 'Buy the souvenir',
         chip: '2 Scrap · heal 4 scars',
-        result: 'The overpriced medal comes with a surprisingly comfortable bench.',
+        result:
+          'The overpriced medal comes with a surprisingly comfortable bench.',
         cost: 2,
         scars: -4,
       },
       {
         label: 'Run the ticket booth',
         chip: '+3 Scrap · +1 scar',
-        result: 'You earn a commission before an angry climber punches the booth.',
+        result:
+          'You earn a commission before an angry climber punches the booth.',
         cost: 0,
         gain: 3,
         scars: 1,
@@ -400,7 +431,8 @@ const DECK_SCENES: Record<string, readonly TowerDeckScene[]> = {
     {
       key: 'rest-clinic',
       title: 'Patchwork Clinic',
-      scene: 'A tired backstreet medic waves you toward a reinforced examination table.',
+      scene:
+        'A tired backstreet medic waves you toward a reinforced examination table.',
       art: 284117,
       reward: 'Recover scars or spend Scrap for guard',
       cost: 0,
@@ -411,7 +443,8 @@ const DECK_SCENES: Record<string, readonly TowerDeckScene[]> = {
     {
       key: 'modifier-vault',
       title: 'Modifier Vault',
-      scene: 'A sealed vault contains a protective graft with a very personal price tag.',
+      scene:
+        'A sealed vault contains a protective graft with a very personal price tag.',
       art: 284118,
       reward: 'Trade scars for guard or leave',
       cost: 0,
@@ -419,20 +452,86 @@ const DECK_SCENES: Record<string, readonly TowerDeckScene[]> = {
     },
   ],
   merchant: [
-    { key: 'merchant-scrap', title: 'Scrap Merchant', scene: 'A wheeled stall of salvaged fighters rattles beside the stairs.', art: 284109, reward: 'Buy one run card for 3 Scrap or decline', cost: 3, count: 3 },
-    { key: 'merchant-velvet', title: 'Velvet Merchant', scene: 'An usher flips open a velvet case of illicit collectibles.', art: 284110, reward: 'Buy one run card for 2 Scrap or decline', cost: 2, count: 3 },
+    {
+      key: 'merchant-scrap',
+      title: 'Scrap Merchant',
+      scene: 'A wheeled stall of salvaged fighters rattles beside the stairs.',
+      art: 284109,
+      reward: 'Buy one run card for 3 Scrap or decline',
+      cost: 3,
+      count: 3,
+    },
+    {
+      key: 'merchant-velvet',
+      title: 'Velvet Merchant',
+      scene: 'An usher flips open a velvet case of illicit collectibles.',
+      art: 284110,
+      reward: 'Buy one run card for 2 Scrap or decline',
+      cost: 2,
+      count: 3,
+    },
   ],
   destroyer: [
-    { key: 'destroyer-shredder', title: 'Card Shredder', scene: 'A rusted machine chews through a stack of unwanted cards.', art: 284111, reward: 'Remove one run card for 1 Scrap or decline', cost: 1, count: 3 },
-    { key: 'destroyer-furnace', title: 'Card Furnace', scene: 'A furnace operator offers to incinerate your excess baggage.', art: 284112, reward: 'Remove one run card for free or decline', cost: 0, count: 3 },
+    {
+      key: 'destroyer-shredder',
+      title: 'Card Shredder',
+      scene: 'A rusted machine chews through a stack of unwanted cards.',
+      art: 284111,
+      reward: 'Remove one run card for 1 Scrap or decline',
+      cost: 1,
+      count: 3,
+    },
+    {
+      key: 'destroyer-furnace',
+      title: 'Card Furnace',
+      scene: 'A furnace operator offers to incinerate your excess baggage.',
+      art: 284112,
+      reward: 'Remove one run card for free or decline',
+      cost: 0,
+      count: 3,
+    },
   ],
   gift: [
-    { key: 'gift-cache', title: 'Hidden Cache', scene: 'Two intact cards glint inside a forgotten wall safe.', art: 284113, reward: 'Choose one of two free run cards or decline', cost: 0, count: 2 },
-    { key: 'gift-stranger', title: 'Stranger’s Gift', scene: 'A stranger in a raincoat fans three cards and refuses payment.', art: 284114, reward: 'Choose one of three free run cards or decline', cost: 0, count: 3 },
+    {
+      key: 'gift-cache',
+      title: 'Hidden Cache',
+      scene: 'Two intact cards glint inside a forgotten wall safe.',
+      art: 284113,
+      reward: 'Choose one of two free run cards or decline',
+      cost: 0,
+      count: 2,
+    },
+    {
+      key: 'gift-stranger',
+      title: 'Stranger’s Gift',
+      scene: 'A stranger in a raincoat fans three cards and refuses payment.',
+      art: 284114,
+      reward: 'Choose one of three free run cards or decline',
+      cost: 0,
+      count: 3,
+    },
   ],
   upgrade: [
-    { key: 'upgrade-clinic', title: 'Evolution Clinic', scene: 'A medic with a portable mutagen kit offers a permanent run treatment.', art: 284115, reward: 'Evolve one run card to level 2 for 2 Scrap or decline', cost: 2, count: 3 },
-    { key: 'upgrade-forge', title: 'Evolution Forge', scene: 'An Ironjaw smith stokes a furnace that transforms cards instead of destroying them.', art: 284116, reward: 'Evolve one run card to level 2 for 3 Scrap or decline', cost: 3, count: 3 },
+    {
+      key: 'upgrade-clinic',
+      title: 'Evolution Clinic',
+      scene:
+        'A medic with a portable mutagen kit offers a permanent run treatment.',
+      art: 284115,
+      reward: 'Evolve one run card to level 2 for 2 Scrap or decline',
+      cost: 2,
+      count: 3,
+    },
+    {
+      key: 'upgrade-forge',
+      title: 'Evolution Forge',
+      scene:
+        'An Ironjaw smith stokes a furnace that transforms cards instead of destroying them.',
+      art: 284116,
+      reward: 'Evolve one run card to level 2 for 3 Scrap or decline',
+      cost: 3,
+      count: 3,
+    },
   ],
 }
 
@@ -441,7 +540,9 @@ export function towerStory(key: string | undefined) {
 }
 
 export function towerDeckScene(key: string | undefined) {
-  return Object.values(DECK_SCENES).flat().find((entry) => entry.key === key)
+  return Object.values(DECK_SCENES)
+    .flat()
+    .find((entry) => entry.key === key)
 }
 
 export function towerAuthoredScene(
@@ -454,10 +555,17 @@ export function towerAuthoredScene(
     const pool = [...TOWER_STORIES]
     const order = []
     while (pool.length)
-      order.push(pool.splice(seededHash(seed, 2101, pool.length) % pool.length, 1)[0]!)
+      order.push(
+        pool.splice(seededHash(seed, 2101, pool.length) % pool.length, 1)[0]!,
+      )
     const slot = [2, 5, 8].indexOf(floor) * 2 + index
     const scene = order[slot]
-    return scene && { ...scene, reward: 'Choose an action with lasting run consequences' }
+    return (
+      scene && {
+        ...scene,
+        reward: 'Choose an action with lasting run consequences',
+      }
+    )
   }
   const variants = DECK_SCENES[kind]
   return variants?.[(seededHash(seed, floor, 2201) + index) % variants.length]

@@ -16,7 +16,11 @@ import {
   towerStarterMissionTeam,
 } from './progression'
 import { TOWER_BEATS } from './towerBeats'
-import { towerAuthoredScene, towerStory, towerDeckScene } from './towerEncounters'
+import {
+  towerAuthoredScene,
+  towerStory,
+  towerDeckScene,
+} from './towerEncounters'
 
 export const TOWER_FLOORS = 12
 export type TowerPhase =
@@ -252,7 +256,10 @@ const NODE_PAIRS: readonly (readonly [TowerNodeKind, TowerNodeKind])[] = [
   ['battle', 'merchant'],
   ['boss', 'boss'],
 ]
-const AUTHORED_NODE_PAIRS: readonly (readonly [TowerNodeKind, TowerNodeKind])[] = [
+const AUTHORED_NODE_PAIRS: readonly (readonly [
+  TowerNodeKind,
+  TowerNodeKind,
+])[] = [
   ['battle', 'battle'],
   ['merchant', 'gift'],
   ['narrative', 'narrative'],
@@ -310,14 +317,21 @@ export function towerRoutes(run: TowerRun): [TowerRoute, TowerRoute] | null {
     const beat = TOWER_BEATS[run.floor]!
     const route = beat.routes[index]!
     const foe = ids[(run.floor + (roll % ids.length) + index) % ids.length]!
-    const pair = (run.authoredEncounters ? AUTHORED_NODE_PAIRS : NODE_PAIRS)[run.floor]!
+    const pair = (run.authoredEncounters ? AUTHORED_NODE_PAIRS : NODE_PAIRS)[
+      run.floor
+    ]!
     const kind = run.path ? pair[(index + (roll % 2)) % 2]! : undefined
-    const authored = run.authoredEncounters && kind
-      ? towerAuthoredScene(run.seed, run.floor, index, kind)
-      : undefined
+    const authored =
+      run.authoredEncounters && kind
+        ? towerAuthoredScene(run.seed, run.floor, index, kind)
+        : undefined
     const copy = authored
       ? [authored.title, authored.scene, authored.reward]
-      : kind && (kind === 'merchant' || kind === 'destroyer' || kind === 'clinic' || kind === 'modifier')
+      : kind &&
+          (kind === 'merchant' ||
+            kind === 'destroyer' ||
+            kind === 'clinic' ||
+            kind === 'modifier')
         ? NODE_COPY[kind]
         : undefined
     return {
@@ -476,7 +490,11 @@ export function startTower(
     version: 3,
     currency: 0,
     ...(branching
-      ? { path: [], authoredEncounters: true, ...(starterFaction ? { starterFaction } : {}) }
+      ? {
+          path: [],
+          authoredEncounters: true,
+          ...(starterFaction ? { starterFaction } : {}),
+        }
       : {}),
     modifiers: rollTowerModifiers(seed >>> 0),
     seed: seed >>> 0,
@@ -563,7 +581,15 @@ export interface TowerEncounterChoice {
   chip: string
   cardId?: string
   disabled?: boolean
-  action: 'buy' | 'remove' | 'rest' | 'treatment' | 'graft' | 'skip' | 'upgrade' | 'story'
+  action:
+    | 'buy'
+    | 'remove'
+    | 'rest'
+    | 'treatment'
+    | 'graft'
+    | 'skip'
+    | 'upgrade'
+    | 'story'
   cost: number
   gain?: number
   scars?: number
@@ -589,7 +615,10 @@ export function towerEncounterChoices(run: TowerRun): TowerEncounterChoice[] {
   }
   if (kind === 'merchant' || kind === 'gift') {
     const cost = scene?.cost ?? 3
-    for (const card of towerDraftCards({ ...run, phase: 'draft' }).slice(0, scene?.count ?? 3)) {
+    for (const card of towerDraftCards({ ...run, phase: 'draft' }).slice(
+      0,
+      scene?.count ?? 3,
+    )) {
       choices.push({
         id: prefix + card.id,
         label: card.name,
@@ -602,9 +631,10 @@ export function towerEncounterChoices(run: TowerRun): TowerEncounterChoice[] {
     }
   } else if (kind === 'destroyer' || kind === 'upgrade') {
     const cost = scene?.cost ?? 1
-    const pool = kind === 'upgrade'
-      ? run.deck.cards.filter((id) => !towerLevelTwoCards(run).includes(id))
-      : [...run.deck.cards]
+    const pool =
+      kind === 'upgrade'
+        ? run.deck.cards.filter((id) => !towerLevelTwoCards(run).includes(id))
+        : [...run.deck.cards]
     for (let i = 0; i < 3 && pool.length; i++) {
       const id = pool.splice(
         seededHash(run.seed, run.floor, 1641, i) % pool.length,
@@ -613,11 +643,17 @@ export function towerEncounterChoices(run: TowerRun): TowerEncounterChoice[] {
       choices.push({
         id: prefix + id,
         label: CARDS.find((card) => card.id === id)!.name,
-        chip: (kind === 'upgrade' ? 'Level 2' : 'Destroy') + ' · ' + cost + ' Scrap',
+        chip:
+          (kind === 'upgrade' ? 'Level 2' : 'Destroy') +
+          ' · ' +
+          cost +
+          ' Scrap',
         cardId: id,
         action: kind === 'upgrade' ? 'upgrade' : 'remove',
         cost,
-        disabled: scrap < cost || (kind === 'destroyer' && run.deck.cards.length <= TOWER_MIN_DECK),
+        disabled:
+          scrap < cost ||
+          (kind === 'destroyer' && run.deck.cards.length <= TOWER_MIN_DECK),
       })
     }
   } else if (kind === 'clinic') {
@@ -662,7 +698,13 @@ export function resolveTowerEncounter(run: TowerRun, id: string): TowerRun {
   if (!run.path || !run.chosen || run.phase !== 'encounter') return run
   const choice = towerEncounterChoices(run).find((entry) => entry.id === id)
   if (!choice || choice.disabled) return run
-  let next = { ...run, currency: Math.min(1000000, (run.currency ?? 0) - choice.cost + (choice.gain ?? 0)) }
+  let next = {
+    ...run,
+    currency: Math.min(
+      1000000,
+      (run.currency ?? 0) - choice.cost + (choice.gain ?? 0),
+    ),
+  }
   if (choice.action === 'buy' && choice.cardId)
     next = {
       ...next,
@@ -699,7 +741,14 @@ export function resolveTowerEncounter(run: TowerRun, id: string): TowerRun {
         route: run.chosen.id,
         action: choice.id,
         result: choice.result
-          ? choice.result + ' · ' + (next.currency - (run.currency ?? 0)) + ' Scrap · ' + (next.scars - run.scars) + ' scars · ' + (next.guard - run.guard) + ' guard'
+          ? choice.result +
+            ' · ' +
+            (next.currency - (run.currency ?? 0)) +
+            ' Scrap · ' +
+            (next.scars - run.scars) +
+            ' scars · ' +
+            (next.guard - run.guard) +
+            ' guard'
           : choice.label + ' · ' + choice.chip,
       },
     ],
@@ -969,7 +1018,11 @@ export function validTowerSave(raw: unknown): raw is TowerSave {
     (run.phase === 'route' && run.floor >= TOWER_FLOORS)
   )
     return false
-  if (run.authoredEncounters !== undefined && (run.authoredEncounters !== true || !Array.isArray(run.path))) return false
+  if (
+    run.authoredEncounters !== undefined &&
+    (run.authoredEncounters !== true || !Array.isArray(run.path))
+  )
+    return false
   if (run.path !== undefined) {
     if (
       run.version !== 3 ||

@@ -1225,13 +1225,13 @@ const pvp = useSlimeCityPvpStore()
 const boardNow = ref(new Date())
 let boardClock: ReturnType<typeof setInterval> | undefined
 const slimeBoardReady = computed(() =>
-  lab.progressLoaded
+  (lab.progressLoaded
     ? slimeBoardReadyCount(
         lab.progress,
         boardNow.value,
         lab.unlockMode === 'trickle',
       )
-    : 0,
+    : 0) + lab.towerStarterReadyCount,
 )
 onMounted(() => {
   boardClock = setInterval(() => (boardNow.value = new Date()), 30_000)

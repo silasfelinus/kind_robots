@@ -225,23 +225,25 @@
             v-if="quest.ready"
             type="button"
             class="sb-claim"
-            :disabled="lab.progressBusy || !lab.progressLoaded"
+            :disabled="lab.progressBusy || (towerStarterMissionTeam(quest.id) ? !lab.storyLoaded : !lab.progressLoaded)"
             :data-testid="'slime-claim-' + quest.id"
-            :aria-label="'Claim ' + quest.meat + ' Meat for ' + quest.title"
+            :aria-label="'Claim ' + rewardLabel(quest) + ' for ' + quest.title"
             @click="claim(quest.id, $event)"
           >
             <span>CLAIM</span>
-            <b><SlimeCityMeatIcon class="sb-claim-meat" />{{ quest.meat }}</b>
+            <b v-if="towerStarterMissionTeam(quest.id)">{{ TOWER_STARTER_CINDERS }} CINDERS</b>
+            <b v-else><SlimeCityMeatIcon class="sb-claim-meat" />{{ quest.meat }}</b>
           </button>
           <span v-else-if="quest.cancelled" class="sb-reward">NEXT RESET</span>
           <span
             v-else
             class="sb-reward"
             :aria-label="
-              (quest.claimed ? 'Claimed: ' : 'Pays ') + quest.meat + ' Meat'
+              (quest.claimed ? 'Claimed: ' : 'Pays ') + rewardLabel(quest)
             "
           >
-            <SlimeCityMeatIcon class="sb-reward-meat" />{{ quest.meat }}
+            <template v-if="towerStarterMissionTeam(quest.id)">{{ TOWER_STARTER_CINDERS }} CINDERS</template>
+            <template v-else><SlimeCityMeatIcon class="sb-reward-meat" />{{ quest.meat }}</template>
           </span>
         </li>
       </TransitionGroup>
@@ -403,6 +405,8 @@ import {
   rarityOf,
   msUntilReset,
   PACK_DUPLICATE_REFUND,
+  TOWER_STARTER_CINDERS,
+  towerStarterMissionTeam,
 } from '~/utils/slimeCity/progression'
 
 const PIP_LIMIT = 6
@@ -579,7 +583,19 @@ function tileHue(id: string): number {
   return HUES[Math.max(0, at) % HUES.length]!
 }
 
+function rewardLabel(quest: { id: string; meat: number }): string {
+  return towerStarterMissionTeam(quest.id) ? TOWER_STARTER_CINDERS + ' Cinders' : quest.meat + ' Meat'
+}
+
 async function claim(id: string, event: MouseEvent): Promise<void> {
+  if (towerStarterMissionTeam(id)) {
+    await lab.claimReward(id)
+    if (lab.evergreenList.find((quest) => quest.id === id)?.claimed) {
+      claimAnnouncement.value = 'Tower mission claimed: +' + TOWER_STARTER_CINDERS + ' Cinders.'
+      sound.cue('bell')
+    }
+    return
+  }
   const origin = (event.currentTarget as HTMLElement | null)
     ?.closest('.sb-tile')
     ?.getBoundingClientRect()

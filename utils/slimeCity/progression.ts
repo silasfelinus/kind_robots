@@ -130,6 +130,7 @@ export type EvergreenMetric =
   | 'towerWins'
   | 'towerFights'
   | 'campaignChapters'
+  | 'towerStarterVictory'
   | 'owned'
   | 'topLevel'
   | 'unlocked'
@@ -155,6 +156,60 @@ export const SHELVED_JOURNEY_MISSIONS: EvergreenMission[] = [
     metric: 'rivalWins',
     target: 1,
     meat: 40,
+  },
+  {
+    id: 'ever-journey-catgirls',
+    title: 'Nine Lives, All Free',
+    description: 'Win all five Gene Riot Catgirls Journey chapter battles.',
+    metric: 'campaignChapters',
+    team: 'catgirls',
+    target: FACTION_CAMPAIGNS.catgirls.chapters.length,
+    meat: 150,
+  },
+  {
+    id: 'ever-journey-bloodfairies',
+    title: 'The Final Encore',
+    description: 'Win all five Bloodfairies Journey chapter battles.',
+    metric: 'campaignChapters',
+    team: 'bloodfairies',
+    target: FACTION_CAMPAIGNS.bloodfairies.chapters.length,
+    meat: 150,
+  },
+  {
+    id: 'ever-journey-ironjaw',
+    title: 'Unchained Chrome',
+    description: 'Win all five Ironjaw Journey chapter battles.',
+    metric: 'campaignChapters',
+    team: 'ironjaw',
+    target: FACTION_CAMPAIGNS.ironjaw.chapters.length,
+    meat: 150,
+  },
+  {
+    id: 'ever-journey-riot',
+    title: 'The Beautiful Catastrophe',
+    description: 'Win all five Anarkiss Journey chapter battles.',
+    metric: 'campaignChapters',
+    team: 'riot',
+    target: FACTION_CAMPAIGNS.riot.chapters.length,
+    meat: 150,
+  },
+  {
+    id: 'ever-journey-undertow',
+    title: 'The City That Listens',
+    description: 'Win all five Undertow Journey chapter battles.',
+    metric: 'campaignChapters',
+    team: 'undertow',
+    target: FACTION_CAMPAIGNS.undertow.chapters.length,
+    meat: 150,
+  },
+  {
+    id: 'ever-journey-exchange',
+    title: 'Paid in Full',
+    description: 'Win all five Meat Exchange Journey chapter battles.',
+    metric: 'campaignChapters',
+    team: 'exchange',
+    target: FACTION_CAMPAIGNS.exchange.chapters.length,
+    meat: 150,
   },
 ]
 export const EVERGREEN_MISSIONS: EvergreenMission[] = [
@@ -270,60 +325,15 @@ export const EVERGREEN_MISSIONS: EvergreenMission[] = [
     target: 100,
     meat: 150,
   },
-  {
-    id: 'ever-journey-catgirls',
-    title: 'Nine Lives, All Free',
-    description: 'Win all five Gene Riot Catgirls Journey chapter battles.',
-    metric: 'campaignChapters',
-    team: 'catgirls',
-    target: FACTION_CAMPAIGNS.catgirls.chapters.length,
-    meat: 150,
-  },
-  {
-    id: 'ever-journey-bloodfairies',
-    title: 'The Final Encore',
-    description: 'Win all five Bloodfairies Journey chapter battles.',
-    metric: 'campaignChapters',
-    team: 'bloodfairies',
-    target: FACTION_CAMPAIGNS.bloodfairies.chapters.length,
-    meat: 150,
-  },
-  {
-    id: 'ever-journey-ironjaw',
-    title: 'Unchained Chrome',
-    description: 'Win all five Ironjaw Journey chapter battles.',
-    metric: 'campaignChapters',
-    team: 'ironjaw',
-    target: FACTION_CAMPAIGNS.ironjaw.chapters.length,
-    meat: 150,
-  },
-  {
-    id: 'ever-journey-riot',
-    title: 'The Beautiful Catastrophe',
-    description: 'Win all five Anarkiss Journey chapter battles.',
-    metric: 'campaignChapters',
-    team: 'riot',
-    target: FACTION_CAMPAIGNS.riot.chapters.length,
-    meat: 150,
-  },
-  {
-    id: 'ever-journey-undertow',
-    title: 'The City That Listens',
-    description: 'Win all five Undertow Journey chapter battles.',
-    metric: 'campaignChapters',
-    team: 'undertow',
-    target: FACTION_CAMPAIGNS.undertow.chapters.length,
-    meat: 150,
-  },
-  {
-    id: 'ever-journey-exchange',
-    title: 'Paid in Full',
-    description: 'Win all five Meat Exchange Journey chapter battles.',
-    metric: 'campaignChapters',
-    team: 'exchange',
-    target: FACTION_CAMPAIGNS.exchange.chapters.length,
-    meat: 150,
-  },
+  ...TEAMS.map((team): EvergreenMission => ({
+    id: 'ever-tower-starter-' + team.id,
+    title: team.name + ' Ascent',
+    description: 'Clear all twelve Tower floors with the ' + team.name + ' faction starter.',
+    metric: 'towerStarterVictory',
+    team: team.id,
+    target: 1,
+    meat: 0,
+  })),
 ]
 export const CHALLENGES: Challenge[] = [
   {
@@ -806,6 +816,7 @@ const METRIC_UNITS: Record<
   towerWins: ['TOWER WIN', 'TOWER WINS'],
   towerFights: ['TOWER FIGHT', 'TOWER FIGHTS'],
   campaignChapters: ['CHAPTER WON', 'CHAPTERS WON'],
+  towerStarterVictory: ['FULL ASCENT', 'FULL ASCENTS'],
   owned: ['UNIQUE CARD', 'UNIQUE CARDS'],
   topLevel: ['LEVEL', 'TOP LEVEL'],
   unlocked: ['CARD UNLOCKED', 'CARDS UNLOCKED'],
@@ -868,6 +879,8 @@ export function evergreenValue(
       return ever.towerWins
     case 'towerFights':
       return ever.towerFights
+    case 'towerStarterVictory':
+      return 0
     case 'campaignChapters':
       return team ? (ever.campaignRivals[team]?.length ?? 0) : 0
     case 'owned':
@@ -878,10 +891,28 @@ export function evergreenValue(
       return progress.cards.filter((id) => !BASE_CARD_SET.has(id)).length
   }
 }
-export function currentEvergreen(progress: Progression) {
+export const TOWER_STARTER_CINDERS = 12
+
+export interface TowerStarterLedger {
+  starterVictories?: TeamId[]
+  starterClaims?: TeamId[]
+}
+
+export function towerStarterMissionTeam(id: string): TeamId | undefined {
+  return EVERGREEN_MISSIONS.find(
+    (mission) => mission.id === id && mission.metric === 'towerStarterVictory',
+  )?.team
+}
+
+export function currentEvergreen(progress: Progression, tower?: TowerStarterLedger) {
   return EVERGREEN_MISSIONS.map((m) => {
-    const value = evergreenValue(progress, m.metric, m.team)
-    const claimed = progress.evergreen.claimed.includes(m.id)
+    const starter = m.metric === 'towerStarterVictory' ? m.team : undefined
+    const value = starter
+      ? Number(tower?.starterVictories?.includes(starter) ?? false)
+      : evergreenValue(progress, m.metric, m.team)
+    const claimed = starter
+      ? tower?.starterClaims?.includes(starter) ?? false
+      : progress.evergreen.claimed.includes(m.id)
     return {
       ...m,
       value: Math.min(value, m.target),
@@ -1185,7 +1216,7 @@ export function claimEvergreen(
   now = new Date(),
 ): Progression {
   const m = EVERGREEN_MISSIONS.find((item) => item.id === id)
-  if (!m) return original
+  if (!m || m.metric === 'towerStarterVictory') return original
   const state = refreshPeriods(original, now)
   if (
     state.evergreen.claimed.includes(id) ||
@@ -1244,7 +1275,7 @@ function restoreEvergreen(raw: unknown): EvergreenLedger {
         ? Math.min(3, e.topLevel as number)
         : 0,
     claimed: list(e.claimed).filter((id) =>
-      EVERGREEN_MISSIONS.some((m) => m.id === id),
+      [...EVERGREEN_MISSIONS, ...SHELVED_JOURNEY_MISSIONS].some((m) => m.id === id && m.metric !== 'towerStarterVictory'),
     ),
   }
 }

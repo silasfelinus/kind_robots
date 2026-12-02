@@ -121,7 +121,9 @@ import {
   freshTower,
   startTower,
   awardTowerVictory,
-  towerDeckWithLegacy,
+  towerStartingDeck,
+  towerFactionStarter,
+  claimTowerStarterMission,
   towerRelicSelectionValid,
   towerLevelTwoCards,
   type TowerRelicId,
@@ -399,7 +401,8 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     accountPreviewOnly.value ? SLIME_CITY_LOCAL_PLAY_NOTICE : '',
   )
   const challengeList = computed(() => currentChallenges(progress.value))
-  const evergreenList = computed(() => currentEvergreen(progress.value))
+  const evergreenList = computed(() => currentEvergreen(progress.value, towerMeta.value))
+  const towerStarterReadyCount = computed(() => currentEvergreen(progress.value, towerMeta.value).filter((mission) => mission.metric === 'towerStarterVictory' && mission.ready).length)
   const level = computed(() => levelFor(progress.value.earned))
   const nextLevel = computed(() => nextLevelMeat(progress.value.earned))
   const levelFloor = computed(() => levelFloorMeat(progress.value.earned))
@@ -476,6 +479,14 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     }
   }
   async function claimReward(id: string): Promise<void> {
+    if (id.startsWith('ever-tower-starter-')) {
+      if (!storyEditable()) return
+      const next = claimTowerStarterMission(towerSave.value, id)
+      if (next === towerSave.value) return
+      towerSave.value = next
+      persistStory()
+      return
+    }
     if (!correctAccount() || !progressLoaded.value || progressBusy.value) return
     progressBusy.value = true
     progressError.value = ''
@@ -2572,13 +2583,14 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     view.value = 'vs'
   }
 
-  function beginTower(relic?: TowerRelicId, cards: string[] = []): void {
+  function beginTower(relic?: TowerRelicId, cards: string[] = [], starter?: TeamId): void {
     if (!storyEditable()) return
     if (towerRun.value) return showTower()
-    if (allianceProblems(playAlliance.value).length) return
+    const deck = starter ? towerFactionStarter(starter) : playAlliance.value
+    if (allianceProblems(deck).length) return
     if (
       !towerRelicSelectionValid(
-        towerDeckWithLegacy(playAlliance.value, towerMeta.value),
+        towerStartingDeck(deck, towerMeta.value, starter),
         towerMeta.value,
         relic,
         cards,
@@ -2588,12 +2600,13 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     towerSave.value = {
       ...towerSave.value,
       run: startTower(
-        playAlliance.value,
+        deck,
         rollSeed(),
         towerMeta.value,
         relic,
         cards,
         true,
+        starter,
       ),
     }
     persistStory()
@@ -3279,6 +3292,7 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     startCpuBattle,
     challengeList,
     evergreenList,
+    towerStarterReadyCount,
     level,
     nextLevel,
     levelFloor,

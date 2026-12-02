@@ -338,13 +338,13 @@ const focused = ref(false)
 const boardNow = ref(new Date())
 let boardClock: ReturnType<typeof setInterval> | undefined
 const boardReady = computed(() =>
-  lab.progressLoaded
+  (lab.progressLoaded
     ? slimeBoardReadyCount(
         lab.progress,
         boardNow.value,
         lab.unlockMode === 'trickle',
       )
-    : 0,
+    : 0) + lab.towerStarterReadyCount,
 )
 
 const backgroundScene = ref<GutterScene | null>(null)

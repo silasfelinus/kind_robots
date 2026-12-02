@@ -12,7 +12,7 @@
 // climb with the arrows, A fixes the window you're on (or shoos a drone right
 // beside you). Dazzles and long falls cost charge; run out and it's game over.
 
-import { levelCurve } from '../curve'
+import { levelCurve, mulberry32 } from '../curve'
 import { repairRegionMusic } from '../repairRampage/music'
 import { REPAIR_TOOL_LABELS, toolboxTool } from '../repairRampage/powerups'
 import type { RepairTool } from '../repairRampage/powerups'
@@ -682,6 +682,10 @@ class RepairRampage implements ArcadeGameInstance {
   private medals: NonNullable<RepairSave['medals']> = {}
   private saveData: RepairSave | null = null
   private stored: RepairSave | null = null
+  private runMode: 'tour' | 'rush' | 'postcard' = 'tour'
+  private trialPicker: number | null = null
+  private trialBest: Record<string, number> = {}
+  private trialFinished = false
   private selectEnabled = false
   private menu: number | null = null
   private hall: { cursor: number; next: number } | null = null
@@ -701,8 +705,22 @@ class RepairRampage implements ArcadeGameInstance {
   get save() {
     return this.demo ? undefined : this.saveData
   }
+  get scoreBoard(): string | null {
+    return this.runMode === 'rush' ? 'repair-rampage' : null
+  }
   get menuOpen() {
-    return this.menu !== null || this.hall !== null || this.album !== null
+    return (
+      this.menu !== null ||
+      this.hall !== null ||
+      this.album !== null ||
+      this.trialPicker !== null
+    )
+  }
+  private get rushLap() {
+    return this.runMode === 'rush' ? Math.floor((this.level - 1) / 25) : 0
+  }
+  private get rushPressure() {
+    return Math.max(0.5, 1 - this.rushLap * 0.08)
   }
   private wanda = false
   private ironjaw = false
@@ -786,6 +804,7 @@ class RepairRampage implements ArcadeGameInstance {
     if (this.stored) {
       this.postcards = { ...this.stored.postcards }
       this.medals = { ...this.stored.medals }
+      this.trialBest = { ...this.stored.trialBest }
       this.tourCleared = this.stored.tourCleared === true
       this.trueEnding = this.stored.trueEnding === true
     }
@@ -801,10 +820,12 @@ class RepairRampage implements ArcadeGameInstance {
       'NEW TOUR',
       ...(this.tourCleared ? ['ENCORE TOUR'] : []),
       'POSTCARD ALBUM',
+      'RUSH HOUR',
+      'POSTCARD RUN',
     ]
   }
   private checkpoint() {
-    if (this.demo) return
+    if (this.demo || this.runMode !== 'tour') return
     this.saveData = {
       v: 1,
       city: this.credits ? 1 : this.level,
@@ -816,6 +837,9 @@ class RepairRampage implements ArcadeGameInstance {
       postcards: { ...this.postcards },
       ...(Object.keys(this.medals).length
         ? { medals: { ...this.medals } }
+        : {}),
+      ...(Object.keys(this.trialBest).length
+        ? { trialBest: { ...this.trialBest } }
         : {}),
       wanda: this.wanda && !this.credits,
       ...(this.ironjaw && !this.credits ? { ironjaw: true } : {}),
@@ -837,6 +861,7 @@ class RepairRampage implements ArcadeGameInstance {
     this.stored = this.saveData
   }
   private resumeTour(s: RepairSave) {
+    this.runMode = 'tour'
     this.menu = null
     this.score = s.score
     this.lives = s.lives
@@ -855,6 +880,7 @@ class RepairRampage implements ArcadeGameInstance {
     this.checkpoint()
   }
   private newTour(encore = false) {
+    this.runMode = 'tour'
     this.menu = null
     this.encore = encore && this.tourCleared
     this.credits = false
@@ -895,8 +921,74 @@ class RepairRampage implements ArcadeGameInstance {
       else if (item === 'POSTCARD ALBUM') {
         this.menu = null
         this.album = 0
+      } else if (item === 'RUSH HOUR') this.startReplay('rush', 1)
+      else if (item === 'POSTCARD RUN') {
+        this.menu = null
+        this.trialPicker = 0
       } else this.newTour(item === 'ENCORE TOUR')
     }
+  }
+  private startReplay(mode: 'rush' | 'postcard', city: number) {
+    this.runMode = mode
+    this.menu = null
+    this.trialPicker = null
+    this.trialFinished = false
+    this.credits = false
+    this.encore = false
+    this.wanda = false
+    this.ironjaw = false
+    this.score = 0
+    this.lives = mode === 'rush' ? 4 : 1
+    this.charge = MAX_CHARGE
+    this.letters = 0
+    this.upgrades.clear()
+    this.tools = []
+    this.protection = null
+    this.over = false
+    this.tick = 0
+    if (mode === 'postcard') this.rng = mulberry32(27481 + city)
+    this.startCity(city)
+  }
+  private updateTrialPicker(input: InputFrame) {
+    const cursor = this.trialPicker!
+    if (input.pressed.b) {
+      this.trialPicker = null
+      this.menu = this.menuItems.indexOf('POSTCARD RUN')
+    } else if (input.pressed.a || input.pressed.start)
+      this.startReplay('postcard', cursor + 1)
+    else {
+      const step = input.pressed.left
+        ? -5
+        : input.pressed.right
+          ? 5
+          : input.pressed.up
+            ? -1
+            : input.pressed.down
+              ? 1
+              : 0
+      this.trialPicker = (cursor + step + REPAIR_TOWNS.length) % REPAIR_TOWNS.length
+    }
+  }
+  private recordTrial(ticks: number) {
+    const id = repairTownForCity(this.level).id
+    if (ticks <= 0 || ticks > 360000) return
+    if (this.trialBest[id] && this.trialBest[id]! <= ticks) return
+    this.trialBest[id] = ticks
+    // Preserve the campaign checkpoint, or create an untouched first-town save
+    // when a visitor starts with time trials rather than the Tour.
+    const base: RepairSave = this.saveData ?? {
+      v: 1,
+      city: 1,
+      score: 0,
+      lives: 4,
+      charge: MAX_CHARGE,
+      letters: 0,
+      upgrades: [],
+      postcards: {},
+      wanda: false,
+    }
+    this.saveData = { ...base, trialBest: { ...this.trialBest } }
+    this.stored = this.saveData
   }
   private buyUpgrade(id: Upgrade) {
     const item = TOWN_HALL.find((u) => u.id === id)!
@@ -1402,6 +1494,10 @@ class RepairRampage implements ArcadeGameInstance {
     )
   }
   private renderTourMenu(g: CanvasRenderingContext2D) {
+    if (this.trialPicker !== null) {
+      this.renderTrialPicker(g)
+      return
+    }
     const title = this.hall
       ? 'TOWN HALL'
       : this.album !== null
@@ -1495,21 +1591,61 @@ class RepairRampage implements ArcadeGameInstance {
       })
     } else
       this.menuItems.forEach((item, i) => {
-        const y = 67 + i * 37
+        const y = 60 + i * 26
         hudPanel(
           g,
           40,
           y,
           W - 80,
-          32,
+          23,
           this.menu === i ? RAMPS.gold : RAMPS.purple,
         )
-        drawText(g, item, W / 2, y + 12, {
+        drawText(g, item, W / 2, y + 8, {
           align: 'center',
           color: '#ffffff',
           outline: INK,
         })
       })
+  }
+
+  private renderTrialPicker(g: CanvasRenderingContext2D) {
+    const cursor = this.trialPicker!
+    const page = Math.floor(cursor / 5) * 5
+    drawText(g, 'POSTCARD RUN', W / 2, 34, {
+      scale: 2,
+      align: 'center',
+      color: RAMPS.gold[4],
+      outline: INK,
+    })
+    drawText(g, REPAIR_TOWNS[page]!.region.toUpperCase(), W / 2, 54, {
+      align: 'center',
+      color: RAMPS.teal[4],
+      outline: INK,
+    })
+    for (let i = page; i < page + 5; i++) {
+      const town = REPAIR_TOWNS[i]!
+      const y = 66 + (i - page) * 28
+      hudPanel(g, 22, y, W - 44, 25, cursor === i ? RAMPS.gold : RAMPS.purple)
+      drawText(g, town.name.toUpperCase(), 29, y + 5, {
+        color: '#ffffff',
+        outline: INK,
+      })
+      const best = this.trialBest[town.id]
+      drawText(g, best ? 'BEST ' + (best / 60).toFixed(2) + 'S' : 'NO RECORD', 29, y + 15, {
+        color: RAMPS.teal[4],
+        outline: INK,
+      })
+    }
+    drawText(g, 'UP/DOWN TOWN  LEFT/RIGHT REGION', W / 2, 211, {
+      align: 'center',
+      color: RAMPS.cream[4],
+      outline: INK,
+    })
+    drawText(g, 'A RACE  B BACK', W / 2, 222, {
+      align: 'center',
+      color: RAMPS.gold[4],
+      outline: INK,
+    })
   }
 
   // --- setup -------------------------------------------------------------------
@@ -1554,11 +1690,15 @@ class RepairRampage implements ArcadeGameInstance {
       Array.from({ length: town.towerCount }, () => 'tower' as const)
     const count = kinds.length
     const tallest = town.maxRows
-    const broken = Math.min(0.95, town.damage + (this.encore ? 0.07 : 0))
+    const broken = Math.min(
+      0.95,
+      town.damage + (this.encore ? 0.07 : 0) + this.rushLap * 0.025,
+    )
     const perWindow =
       levelCurve(city, RAMPAGE_CURVES.holdPerWindow) *
       60 *
-      (this.encore ? 0.85 : 1)
+      (this.encore ? 0.85 : 1) *
+      this.rushPressure
     const widths = kinds.map((kind) => columnsFor(kind) * CELL + 8)
     const gap = (W - widths.reduce((a, b) => a + b, 0)) / (count + 1)
     let nextX = gap
@@ -1642,6 +1782,10 @@ class RepairRampage implements ArcadeGameInstance {
       this.updateMenu(controls)
       return
     }
+    if (this.trialPicker !== null) {
+      this.updateTrialPicker(controls)
+      return
+    }
     if (this.album !== null) {
       if (controls.pressed.b || controls.pressed.a) {
         this.album = null
@@ -1662,12 +1806,20 @@ class RepairRampage implements ArcadeGameInstance {
 
     if (this.clear > 0) {
       if (--this.clear === 0) {
-        if (this.level === 25 && !this.demo) {
+        if (this.runMode === 'postcard') {
+          this.over = true
+          return
+        }
+        if (this.level === 25 && !this.demo && this.runMode === 'tour') {
           this.finishTour()
           return
         }
         const next = this.level + 1
-        if (this.level % 5 === 0 && this.selectEnabled)
+        if (
+          this.level % 5 === 0 &&
+          this.selectEnabled &&
+          this.runMode === 'tour'
+        )
           this.hall = { cursor: 0, next }
         else this.advanceTown(next)
       }
@@ -2454,7 +2606,7 @@ class RepairRampage implements ArcadeGameInstance {
         )
         .every((t) => t.powered)
     if (wonSpecial) this.addScore(2500, W / 2, 82)
-    if (!this.demo) {
+    if (!this.demo && this.runMode === 'tour') {
       const town = repairTownForCity(this.level)
       const gold =
         standing.length === this.towers.length && !this.objectiveFailed
@@ -2501,6 +2653,18 @@ class RepairRampage implements ArcadeGameInstance {
           ? `${standing.length} TOWERS STANDING`
           : 'ON TO THE NEXT',
       ticks: CLEAR_TICKS,
+    }
+    if (this.runMode === 'postcard') {
+      this.trialFinished = standing.length === this.towers.length
+      const ticks = this.townTick + this.bossTicks
+      if (this.trialFinished) this.recordTrial(ticks)
+      this.banner = {
+        text: this.trialFinished ? 'POSTCARD COMPLETE!' : 'TRIAL FAILED',
+        sub: this.trialFinished
+          ? (ticks / 60).toFixed(2) + ' SECONDS'
+          : 'KEEP EVERY TOWER STANDING',
+        ticks: CLEAR_TICKS,
+      }
     }
     this.sound.play('level')
   }
@@ -2558,10 +2722,11 @@ class RepairRampage implements ArcadeGameInstance {
         this.towers.length,
         dayPhase(this.townTick, sceneFor(this.level)?.par ?? 3600) === 3,
       )
-      this.hazardTimer =
-        dayPhase(this.townTick, sceneFor(this.level)?.par ?? 3600) === 3
+      this.hazardTimer = Math.round(
+        (dayPhase(this.townTick, sceneFor(this.level)?.par ?? 3600) === 3
           ? 200
-          : 280
+          : 280) * this.rushPressure,
+      )
       if (this.hazard) this.sound.play('warn')
       return
     }
@@ -2874,7 +3039,7 @@ class RepairRampage implements ArcadeGameInstance {
   private updateDrones() {
     if (--this.droneTimer <= 0) {
       this.droneTimer = Math.round(
-        levelCurve(this.level, RAMPAGE_CURVES.droneEvery),
+        levelCurve(this.level, RAMPAGE_CURVES.droneEvery) * this.rushPressure,
       )
       if (
         this.drones.length <
@@ -3128,7 +3293,7 @@ class RepairRampage implements ArcadeGameInstance {
 
   render(g: CanvasRenderingContext2D) {
     this.renderSky(g)
-    if (this.menu !== null || this.album !== null || this.hall) {
+    if (this.menuOpen) {
       this.renderTourMenu(g)
       return
     }
@@ -3916,6 +4081,18 @@ class RepairRampage implements ArcadeGameInstance {
       outline: INK,
     })
     const scene = sceneFor(this.level)
+    if (this.runMode === 'postcard')
+      drawText(g, 'TIME ' + ((this.townTick + this.bossTicks) / 60).toFixed(1) + 'S', W / 2, H - 22, {
+        align: 'center',
+        color: RAMPS.gold[4],
+        outline: INK,
+      })
+    else if (this.runMode === 'rush')
+      drawText(g, 'RUSH HOUR  LAP ' + (this.rushLap + 1), W / 2, H - 22, {
+        align: 'center',
+        color: RAMPS.gold[4],
+        outline: INK,
+      })
     if (this.upgrades.has('hint'))
       drawText(g, 'GOLD: ALL TOWERS + OBJECTIVE', W / 2, H - 22, {
         align: 'center',

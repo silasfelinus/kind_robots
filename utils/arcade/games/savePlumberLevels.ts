@@ -2129,11 +2129,77 @@ export const LIGHTHOUSE_HUSH: StageDef = {
   }),
 }
 
+const RUSTBOLT_APPROACH_START = 68
+const RUSTBOLT_BAY_WIDTH = 144
+const RUSTBOLT_BAYS = [
+  { floors: [21, 19, 17, 19, 21], decks: ['P', 'L'], belt: '>' },
+  { floors: [21, 20, 18, 16, 21], decks: ['L', 'P'], belt: '<' },
+  { floors: [21, 18, 20, 17, 21], decks: ['P', 'P'], belt: '>' },
+  { floors: [21, 19, 16, 18, 21], decks: ['L', 'P'], belt: '>' },
+  { floors: [21, 18, 18, 16, 21], decks: ['P', 'L'], belt: '<' },
+  { floors: [21, 20, 17, 19, 21], decks: ['L', 'L'], belt: '>' },
+  { floors: [21, 19, 21, 18, 21], decks: ['P', 'P'], belt: '<' },
+  { floors: [21, 18, 16, 19, 21], decks: ['P', 'P'], belt: '>' },
+] as const
+const RUSTBOLT_BAY_CUTS = [0, 28, 56, 84, 112] as const
+const RUSTBOLT_APPROACH_LENGTH = RUSTBOLT_BAYS.length * RUSTBOLT_BAY_WIDTH
+export const RUSTBOLT_APPROACH_RISES = RUSTBOLT_BAYS.flatMap((bay, index) =>
+  RUSTBOLT_BAY_CUTS.slice(1).flatMap((cut, step) =>
+    bay.floors[step + 1]! < bay.floors[step]!
+      ? [RUSTBOLT_APPROACH_START + index * RUSTBOLT_BAY_WIDTH + cut]
+      : [],
+  ),
+)
+
+function rustboltApproachRow(row: number): string {
+  return Array.from({ length: RUSTBOLT_APPROACH_LENGTH }, (_, index) => {
+    const bayIndex = Math.floor(index / RUSTBOLT_BAY_WIDTH)
+    const bay = RUSTBOLT_BAYS[bayIndex]!
+    const local = index % RUSTBOLT_BAY_WIDTH
+    const step = Math.min(4, Math.floor(local / 28))
+    const floor = bay.floors[step]!
+    if (row >= floor) {
+      if (row === floor && local >= 4 && local <= 10) return bay.belt
+      return '#'
+    }
+    if (row === floor - 1) {
+      if ([2, 5].includes(bayIndex) && local === 126) return 'K'
+      if (local > 12 && local < 136 && (local + bayIndex * 3) % 13 === 0)
+        return 'o'
+    }
+    for (const [deck, offset] of [14, 70].entries()) {
+      const base = bay.floors[Math.floor(offset / 28)]!
+      if (local === offset && row === base - 4) return bay.decks[deck]!
+      if (local >= offset + 6 && local <= offset + 10) {
+        if (row === base - 5) return '='
+        if (row === base - 6 && local % 2 === 0) return 'o'
+      }
+      if (bayIndex % 2 === 1 && local === offset + 9 && row === base - 6)
+        return '^'
+    }
+    return '.'
+  }).join('')
+}
+
 /** Rustbolt's two key chambers and Foreman Flange's roller arena. */
 export const RUSTBOLT_KEEP: StageDef = {
   code: '1-f',
   name: 'Rustbolt Keep',
   gearPress: { period: 180, open: 60 },
+  pistonPhases: Object.fromEntries(
+    RUSTBOLT_BAYS.flatMap((bay, index) =>
+      [14, 70].flatMap((offset, deck) =>
+        bay.decks[deck] === 'P'
+          ? [
+              [
+                RUSTBOLT_APPROACH_START + index * RUSTBOLT_BAY_WIDTH + offset,
+                (index * 37 + deck * 73) % 220,
+              ],
+            ]
+          : [],
+      ),
+    ),
+  ),
   wildwater: {
     name: 'Assembly Line',
     tap: { col: 33, row: 7 },
@@ -2209,7 +2275,11 @@ export const RUSTBOLT_KEEP: StageDef = {
         line[43] = 'o'
       }
     }
-    return line.join('')
+    return (
+      line.slice(0, RUSTBOLT_APPROACH_START).join('') +
+      rustboltApproachRow(row) +
+      line.slice(RUSTBOLT_APPROACH_START).join('')
+    )
   }),
 }
 

@@ -15,6 +15,7 @@
 //
 //   npx tsx utils/scripts/reportSavePlumberWorldOneTiming.ts
 //   npx tsx utils/scripts/reportSavePlumberWorldOneTiming.ts --json
+import { walkRustboltApproach } from './walkSavePlumberRustboltApproach'
 import { TICK_MS } from '../arcade/loop'
 import {
   CAMPAIGN,
@@ -144,10 +145,7 @@ const sluicegateRoute: Route = (game, step) => {
 
 /** Both key chambers, then stun rollers and kick them into Flange's axle. */
 const rustboltRoute: Route = (game, step) => {
-  const right = emptyInput()
-  right.held.right = true
-  for (let i = 0; i < LIMIT_TICKS && !game.locked && game.mode === 'play'; i++)
-    step(right)
+  walkRustboltApproach(game, step)
   for (let i = 0; i < LIMIT_TICKS && game.mode === 'play'; i++) {
     const frame = emptyInput()
     const boss = game.boss

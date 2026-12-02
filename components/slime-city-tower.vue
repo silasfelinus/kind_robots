@@ -116,53 +116,123 @@
       </article>
     </div>
 
-    <div v-else-if="lab.towerRun.phase === 'route'" class="tower-content">
-      <div class="tower-copy">
-        <span class="tower-eyebrow">THE NEXT FORK</span>
-        <h3>{{ floorName }}</h3>
-        <p>
-          {{
-            lab.towerRun.relics.length
-              ? 'Brass Ward follows you upward. The crowd has noticed.'
-              : 'Two stairways lead to different trouble. Pick the obstacle you want to face.'
-          }}
-        </p>
-        <small
-          >SCARS {{ lab.towerRun.scars }} · GUARD {{ lab.towerRun.guard }} ·
-          SPARKS {{ lab.towerRun.sparks }}</small
-        >
-      </div>
-      <p v-if="activeRelic" class="tower-eyebrow">
-        {{ activeRelic.name }} · {{ activeRelic.text }}
-      </p>
+    <div
+      v-else-if="lab.towerRun.phase === 'route'"
+      class="tower-content tower-route-content"
+    >
       <div
-        v-if="modifiers.length"
-        class="tower-modifiers"
-        aria-label="Starting run modifiers"
-        data-testid="slime-tower-modifiers"
+        v-if="lab.towerRun.path"
+        class="tower-map kr-scroll"
+        aria-label="Twelve floor ascent"
       >
-        <article
-          v-for="modifier in modifiers"
-          :key="modifier.id"
-          class="tower-modifier"
-          :class="{ harmful: !modifier.good }"
+        <div
+          v-for="(floor, index) in mapFloors"
+          :key="index"
+          class="tower-map-row"
+          :class="{ current: index === lab.towerRun.floor }"
         >
-          <strong>{{ modifier.name }}</strong>
-          <small>{{ modifier.text }}</small>
-        </article>
+          <small>{{ index + 1 }}</small>
+          <div
+            v-for="route in floor"
+            :key="route.id"
+            class="tower-map-node"
+            :class="{
+              visited: visitedRoutes.has(route.id),
+              locked: index > lab.towerRun.floor,
+            }"
+            :title="route.title"
+          >
+            <SlimeCityArtwork
+              :image-id="routeArt(route)"
+              :alt="route.title"
+              fallback="✦"
+              compact
+            />
+            <small>{{ towerNodeKind(route) }}</small>
+          </div>
+        </div>
+      </div>
+      <div class="tower-route-main">
+        <p v-if="lastVisit" class="tower-eyebrow">{{ lastVisit.result }}</p>
+        <div class="tower-copy">
+          <span class="tower-eyebrow">THE NEXT FORK</span>
+          <h3>{{ floorName }}</h3>
+          <p>
+            {{
+              lab.towerRun.relics.length
+                ? 'Brass Ward follows you upward. The crowd has noticed.'
+                : 'Two stairways lead to different trouble. Pick the obstacle you want to face.'
+            }}
+          </p>
+          <small
+            >SCARS {{ lab.towerRun.scars }} · GUARD {{ lab.towerRun.guard }} ·
+            SPARKS {{ lab.towerRun.sparks }}</small
+          >
+        </div>
+        <p v-if="activeRelic" class="tower-eyebrow">
+          {{ activeRelic.name }} · {{ activeRelic.text }}
+        </p>
+        <div
+          v-if="modifiers.length"
+          class="tower-modifiers"
+          aria-label="Starting run modifiers"
+          data-testid="slime-tower-modifiers"
+        >
+          <article
+            v-for="modifier in modifiers"
+            :key="modifier.id"
+            class="tower-modifier"
+            :class="{ harmful: !modifier.good }"
+          >
+            <strong>{{ modifier.name }}</strong>
+            <small>{{ modifier.text }}</small>
+          </article>
+        </div>
+        <KrChoiceHand
+          :choices="routeChoices"
+          :deal-key="String(lab.towerRun.seed) + ':' + lab.towerRun.floor"
+          question="CHOOSE YOUR NEXT FLOOR"
+          testid-prefix="slime-tower-route"
+          @play="chooseRoute"
+        >
+          <template #art="{ choice }">
+            <SlimeCityArtwork
+              :image-id="routeChoiceArt(choice.id)"
+              :alt="choice.label"
+              :fallback="crewSymbol(routeFoe(choice.id))"
+              compact
+            />
+          </template>
+        </KrChoiceHand>
+      </div>
+    </div>
+
+    <div v-else-if="lab.towerRun.phase === 'encounter'" class="tower-content">
+      <div class="tower-copy">
+        <span class="tower-eyebrow"
+          >{{ lab.towerRun.chosen?.kind }} ·
+          {{ lab.towerRun.currency ?? 0 }} SCRAP</span
+        >
+        <h3>{{ lab.towerRun.chosen?.title }}</h3>
+        <p>{{ lab.towerRun.chosen?.scene }}</p>
       </div>
       <KrChoiceHand
-        :choices="routeChoices"
-        :deal-key="String(lab.towerRun.seed) + ':' + lab.towerRun.floor"
-        question="CHOOSE THE NEXT ARENA"
-        testid-prefix="slime-tower-route"
-        @play="chooseRoute"
+        :choices="encounterChoices"
+        :deal-key="'encounter:' + lab.towerRun.seed + ':' + lab.towerRun.floor"
+        question="CHOOSE AN ACTION"
+        testid-prefix="slime-tower-encounter"
+        @play="chooseEncounter"
       >
         <template #art="{ choice }">
+          <SlimeCityClashCardFace
+            v-if="encounterCard(choice.id)"
+            :card-id="encounterCard(choice.id)!"
+          />
           <SlimeCityArtwork
-            :image-id="slimeArtId('crews', routeFoe(choice.id))"
+            v-else
+            :image-id="routeArt(lab.towerRun!.chosen!)"
             :alt="choice.label"
-            :fallback="crewSymbol(routeFoe(choice.id))"
+            fallback="✦"
             compact
           />
         </template>
@@ -269,6 +339,10 @@ import {
   TOWER_FLOORS,
   TOWER_VICTORY_RELICS,
   towerModifiers,
+  towerMap,
+  towerNodeKind,
+  towerEncounterChoices,
+  type TowerRoute,
   towerDeckWithLegacy,
   towerRelicSelectionValid,
   type TowerRelicId,
@@ -329,7 +403,7 @@ const routeChoices = computed<KrHandChoice[]>(() =>
   (lab.towerOptions ?? []).map((route) => ({
     id: route.id,
     label: route.title,
-    badge: route.hazard.toUpperCase(),
+    badge: (route.kind ?? route.hazard).toUpperCase(),
     chip: route.reward,
     details: [route.scene],
   })),
@@ -342,6 +416,45 @@ const draftChoices = computed<KrHandChoice[]>(() =>
     details: [card.text],
   })),
 )
+const mapFloors = computed(() => (lab.towerRun ? towerMap(lab.towerRun) : []))
+const visitedRoutes = computed(
+  () => new Set(lab.towerRun?.path?.map((visit) => visit.route) ?? []),
+)
+const lastVisit = computed(() => lab.towerRun?.path?.at(-1))
+const encounterOptions = computed(() =>
+  lab.towerRun ? towerEncounterChoices(lab.towerRun) : [],
+)
+const encounterChoices = computed<KrHandChoice[]>(() =>
+  encounterOptions.value.map((choice) => ({
+    id: choice.id,
+    label: choice.label,
+    chip: choice.chip,
+    disabled: choice.disabled,
+    hint: choice.disabled ? 'Unavailable' : undefined,
+  })),
+)
+function encounterCard(id: string) {
+  return encounterOptions.value.find((choice) => choice.id === id)?.cardId
+}
+function chooseEncounter(choice: KrHandChoice) {
+  lab.takeTowerEncounter(choice.id)
+}
+function routeArt(route: TowerRoute) {
+  const districts = {
+    merchant: 'redline',
+    destroyer: 'foundry',
+    clinic: 'chimera',
+    modifier: 'needles',
+  } as const
+  const kind = towerNodeKind(route)
+  return kind === 'battle' || kind === 'boss'
+    ? slimeArtId('crews', route.foe)
+    : slimeArtId('districts', districts[kind])
+}
+function routeChoiceArt(id: string) {
+  const route = lab.towerOptions?.find((entry) => entry.id === id)
+  return route ? routeArt(route) : null
+}
 function chooseDraft(choice: KrHandChoice) {
   lab.takeTowerDraft(choice.id)
 }
@@ -444,6 +557,74 @@ function openArmory() {
   justify-content: end;
   padding: clamp(0.7rem, 2cqw, 1.3rem);
   gap: 0.75rem;
+}
+.tower-route-content {
+  display: grid;
+  grid-template-columns: minmax(110px, 22%) minmax(0, 1fr);
+  align-items: stretch;
+}
+.tower-route-main {
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  gap: 0.6rem;
+}
+.tower-map {
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.25rem;
+  padding: 0.35rem;
+  background: #081019db;
+  border-radius: 0.8rem;
+}
+.tower-map-row {
+  display: grid;
+  grid-template-columns: 1.1rem 1fr 1fr;
+  align-items: center;
+  gap: 0.2rem;
+  flex-shrink: 0;
+}
+.tower-map-node {
+  position: relative;
+  height: 2.4rem;
+  border: 1px solid #65736a;
+  border-radius: 0.35rem;
+  overflow: hidden;
+}
+.tower-map-node small {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #081019df;
+  font-size: 0.55rem;
+  text-align: center;
+}
+.tower-map-node.locked {
+  opacity: 0.45;
+}
+.tower-map-node.visited {
+  border-color: #bdfc7a;
+}
+.tower-map-row.current {
+  outline: 2px solid #ceff72;
+}
+@media (max-width: 600px) {
+  .tower-route-content {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 4rem) minmax(0, 1fr);
+  }
+  .tower-map {
+    flex-direction: row;
+    overflow-x: auto;
+  }
+  .tower-map-row {
+    width: 6rem;
+  }
 }
 .tower-copy,
 .tower-card {

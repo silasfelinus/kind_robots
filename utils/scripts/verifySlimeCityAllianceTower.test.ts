@@ -9,6 +9,10 @@ import {
   towerLevelTwoCards,
   removeTowerCards,
   chooseTowerRoute,
+  towerEncounterChoices,
+  resolveTowerEncounter,
+  towerIsFight,
+  towerMap,
   claimTowerSpoil,
   freshTower,
   leaveEmptyTower,
@@ -372,6 +376,56 @@ assert.equal(legacyHazards.size, 4, 'all four original hazard scenes exercised')
   )
   const failure = { run: lost, meta: freshTower().meta }
   assert.equal(awardTowerVictory(failure), failure)
+}
+
+// Branching runs guarantee repeated real fights and noncombat nodes.
+for (let seed = 0; seed < 100; seed++) {
+  const deck = allianceStarter('catgirls', 'undertow')
+  let run = startTower(deck, seed, freshTower().meta, undefined, [], true)
+  const map = towerMap(run)
+  assert.equal(map.length, TOWER_FLOORS)
+  assert.ok(map[11]!.every(towerIsFight))
+  let fights = 0
+  let events = 0
+  for (let floor = 0; floor < TOWER_FLOORS; floor++) {
+    const route = towerRoutes(run)![seed % 2]!
+    run = chooseTowerRoute(run, route.id)
+    assert.ok(
+      validTowerSave(
+        JSON.parse(JSON.stringify({ run, meta: freshTower().meta })),
+      ),
+    )
+    if (run.phase === 'battle') {
+      fights++
+      run = resolveTowerBattle(run, 'player')
+      if (run.phase === 'draft') run = resolveTowerDraft(run, null)
+    } else {
+      events++
+      assert.equal(run.phase, 'encounter')
+      assert.equal(resolveTowerBattle(run, 'player'), run)
+      const choices = towerEncounterChoices(run)
+      assert.deepEqual(
+        choices,
+        towerEncounterChoices(JSON.parse(JSON.stringify(run))),
+      )
+      const choice = choices.find((entry) => !entry.disabled)!
+      const before = run.currency ?? 0
+      const next = resolveTowerEncounter(run, choice.id)
+      assert.equal(next.currency, before - choice.cost)
+      assert.equal(resolveTowerEncounter(next, choice.id), next)
+      if (choice.action === 'buy')
+        assert.equal(next.deck.cards.length, run.deck.cards.length + 1)
+      if (choice.action === 'remove')
+        assert.equal(next.deck.cards.length, run.deck.cards.length - 1)
+      run = next
+    }
+    assert.equal(run.floor, floor + 1)
+    assert.equal(run.path?.length, floor + 1)
+    assert.ok(validTowerSave({ run, meta: freshTower().meta }))
+  }
+  assert.ok(fights >= 5 && events >= 6)
+  assert.equal(run.phase, 'complete')
+  assert.equal(deck.cards.length, ALLIANCE_DECK_SIZE)
 }
 
 // Losing before clearing one floor is never a free card faucet.

@@ -11,6 +11,8 @@ import {
   resolveTowerBattle,
   startTower,
   towerBosses,
+  towerOpeningHand,
+  towerModifiers,
   towerRoutes,
   towerSpoils,
   validTowerSave,
@@ -51,6 +53,45 @@ assert.equal(
   new Set(authored.map((route) => route.scene)).size,
   authored.length,
 )
+
+// Starting modifiers are deterministic, distinct, and never cancel on one axis.
+const seenModifiers = new Set<string>()
+for (let seed = 0; seed < 100; seed++) {
+  const deck = allianceStarter('catgirls', 'undertow')
+  const run = startTower(deck, seed)
+  const mods = towerModifiers(run)
+  assert.equal(mods.length, 3)
+  assert.equal(mods.filter((m) => m.good).length, 2)
+  assert.equal(new Set(mods.map((m) => m.axis)).size, 3)
+  mods.forEach((m) => seenModifiers.add(m.id))
+  assert.deepEqual(startTower(deck, seed).modifiers, run.modifiers)
+  assert.ok(validTowerSave({ run, meta: freshTower().meta }))
+  assert.ok(
+    !validTowerSave({
+      run: { ...run, modifiers: ['extra-meat'] },
+      meta: freshTower().meta,
+    }),
+  )
+  const legacy = { ...run }
+  delete legacy.version
+  delete legacy.modifiers
+  assert.ok(validTowerSave({ run: legacy, meta: freshTower().meta }))
+  const sum = (axis: string) =>
+    mods.filter((m) => m.axis === axis).reduce((n, m) => n + m.amount, 0)
+  assert.equal(towerBosses(run).player, 40 + sum('playerLife'))
+  assert.equal(towerBosses(run).enemy, 32 + sum('enemyLife'))
+  assert.deepEqual(towerOpeningHand(run), {
+    player: sum('playerHand'),
+    enemy: sum('enemyHand'),
+  })
+  const clash = createClash('catgirls', 'undertow', seed, {
+    bosses: towerBosses(run),
+    openingHand: towerOpeningHand(run),
+  })
+  assert.equal(clash.boss.player, towerBosses(run).player)
+  assert.equal(clash.hands.player.length, 5 + sum('playerHand'))
+}
+assert.equal(seenModifiers.size, 8)
 
 const crews = TEAMS.map((crew) => crew.id)
 for (const general of crews) {
@@ -209,6 +250,7 @@ for (const general of crews.slice(0, 3)) {
       ),
     },
     bosses: towerBosses(route),
+    openingHand: towerOpeningHand(route),
   })
   const opts = {
     alliance: {
@@ -219,6 +261,7 @@ for (const general of crews.slice(0, 3)) {
       ),
     },
     bosses: towerBosses(route),
+    openingHand: towerOpeningHand(route),
   }
   for (let turn = 0; !match.victor && turn < 1800; turn++)
     match = applyClashCommand(match, chooseClashCpu(match, match.active))
@@ -250,6 +293,7 @@ for (const general of crews.slice(0, 3)) {
       enemy: allianceStarter(route.chosen!.foe, foeAlly),
     },
     bosses: towerBosses(route),
+    openingHand: towerOpeningHand(route),
   }
   const seed = (route.seed + route.floor * 997 + 13) >>> 0
   let live = createClash(general, route.chosen!.foe, seed, opts)
@@ -269,6 +313,7 @@ for (const general of crews.slice(0, 3)) {
       seed,
       alliance: route.deck,
       bosses: towerBosses(route),
+      openingHand: towerOpeningHand(route),
     },
     commands: [...live.commands],
   }

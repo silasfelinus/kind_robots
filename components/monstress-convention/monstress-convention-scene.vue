@@ -829,10 +829,11 @@
                   @click="go(exit)"
                 >
                   <img
-                    v-if="art('button:exits')"
-                    :src="art('button:exits')!"
+                    v-if="roomArt(exit, 'exits')"
+                    :src="roomArt(exit, 'exits')!"
                     alt=""
-                    class="mc-row-art"
+                    class="mc-place-art"
+                    data-testid="monstrique-place-art"
                   />
                   <Icon v-else name="kind-icon:map" class="size-4" />
                   {{ HOTEL_ROOMS[exit].label }}
@@ -852,10 +853,11 @@
                     @click="shortcutTo(shortcut)"
                   >
                     <img
-                      v-if="art('button:map')"
-                      :src="art('button:map')!"
+                      v-if="roomArt(shortcut, 'map')"
+                      :src="roomArt(shortcut, 'map')!"
                       alt=""
-                      class="mc-row-art"
+                      class="mc-place-art"
+                      data-testid="monstrique-place-art"
                     />
                     <Icon v-else name="kind-icon:map" class="size-4" />
                     {{ HOTEL_ROOMS[shortcut].label }}
@@ -1033,6 +1035,7 @@ import {
   backdropFor,
   figureFor,
   martaInvisible,
+  placeArt,
   portraitFor,
   speakerMood as moodOfLine,
   uiIconArt,
@@ -1338,6 +1341,9 @@ function clueArt(clue: string): string | null {
   return pinned.value === clue
     ? art('button:deduction-link')
     : (art('evidence:' + clue) ?? art('button:evidence'))
+}
+function roomArt(room: RoomId, button: string): string | null {
+  return placeArt(room)?.src ?? art('button:' + button)
 }
 function itemArt(item: string): string | null {
   return art('item:' + item) ?? art('button:use-held')
@@ -2229,6 +2235,12 @@ function toggleDrawer(value: Drawer): void {
 .mc-row-art {
   width: 1.5rem;
   height: 1.5rem;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+.mc-place-art {
+  width: 3.25rem;
+  height: 3.25rem;
   flex-shrink: 0;
   object-fit: contain;
 }

@@ -438,4 +438,10 @@ const dialTitle = computed(() => {
     display: none;
   }
 }
+@container (max-width: 600px) {
+  .sc-radio-dial {
+    min-width: 0;
+    padding-inline: 0.3rem;
+  }
+}
 </style>

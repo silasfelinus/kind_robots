@@ -283,8 +283,8 @@ assert.match(
 const page = readFileSync('pages/admin/slime-city.vue', 'utf8')
 assert.match(
   page,
-  /<div class="sc-tab-audio">\s*<SlimeCitySoundToggle[^>]*\/>\s*<SlimeCityRadioToggle[^>]*\/>\s*<\/div>/,
-  'radio shares the mute button cell, so phones keep two tab rows',
+  /<div class="sc-tab-audio">[\s\S]*?<SlimeCitySoundToggle[^>]*\/>\s*<SlimeCityRadioToggle[^>]*\/>\s*<\/div>/,
+  'settings, mute and radio share one cell, so phones keep two tab rows',
 )
 assert.match(
   page,

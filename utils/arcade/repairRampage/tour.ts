@@ -46,6 +46,7 @@ export type RepairSave = {
   upgrades: Upgrade[]
   postcards: Record<string, 1 | 2>
   medals?: Record<string, number>
+  trialBest?: Record<string, number>
   wanda: boolean
   tourCleared?: boolean
   trueEnding?: boolean
@@ -72,11 +73,14 @@ export function readRepairSave(raw: unknown): RepairSave | null {
     : []
   const postcards: RepairSave['postcards'] = {}
   const medals: NonNullable<RepairSave['medals']> = {}
+  const trialBest: Record<string, number> = {}
   for (const t of REPAIR_TOWNS) {
     const n = s.postcards?.[t.id]
     if (n === 1 || n === 2) postcards[t.id] = n
     const mask = s.medals?.[t.id]
     if (int(mask, 1, ALL_MEDALS)) medals[t.id] = mask
+    const best = s.trialBest?.[t.id]
+    if (int(best, 1, 360000)) trialBest[t.id] = best
   }
   return {
     v: 1,
@@ -88,6 +92,7 @@ export function readRepairSave(raw: unknown): RepairSave | null {
     upgrades,
     postcards,
     ...(Object.keys(medals).length ? { medals } : {}),
+    ...(Object.keys(trialBest).length ? { trialBest } : {}),
     wanda: s.wanda === true && s.city >= 6,
     ...(s.tourCleared === true ? { tourCleared: true } : {}),
     ...(s.tourCleared === true &&

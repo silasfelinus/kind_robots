@@ -368,45 +368,6 @@ export const IRONJAW_EVOLUTIONS: Record<string, CardEvolution> = {
       on('enter', guard(1, 'adjacentAllies'), stun('adjacentFoes')),
     ]),
   },
-  // Arc: a hidden jaw buys the foundry another shift -> the shift is spent
-  // well (a card) -> the jaw remembers the fallen and bites to the bone.
-  // Trajectory: EARNED ONE-SHOT (L3's bite needs a fallen ally).
-  // Counterplay: scan it; avoid trading before you cross it.
-  's2-ironjaw-hydraulic-lockjaw': {
-    levelOneText: 'A lockjaw lizard whose bite stops rivals cold.',
-    2: stage('Another Shift Bought', [on('enter', draw(1))]),
-    3: stage('The Jaw Remembers', [
-      on('hit', draw(1), when('allyFell', damage(3, 'target', true))),
-    ]),
-  },
-  // Arc: a rusty wheel chock -> pallets stacked as cover for the crew ->
-  // the forklift sets the chock down again.
-  // Trajectory: ROLE SHIFT (a snare -> cover -> a second snare).
-  // Counterplay: send a cheap runner through twice, or scan it.
-  's3-ironjaw-forklift-chock': {
-    levelOneText: 'A stubby lizard who jams the line.',
-    2: stage('Pallet Cover', [on('enter', armor(1, 'adjacentAllies'))]),
-    3: stage('Back on the Forks', [
-      on('enter', armor(1, 'adjacentAllies'), guard(1, 'adjacentAllies')),
-    ]),
-  },
-  // Arc: a hidden bucket of slag -> it spreads to the alleys beside ->
-  // the furnace floods the whole block.
-  // Trajectory: LATE BLOOMER. Counterplay: scan it; keep the front thin.
-  's3-ironjaw-slag-spill': {
-    levelOneText: 'A slag-spitter who melts through armor.',
-    2: stage('Slag Spreads', [on('enter', damage(1, 'adjacentFoes'))]),
-    3: stage('Slag Flood', [on('enter', damage(2, 'laneFoes', true))]),
-  },
-  // Arc: the union's hidden toll -> the toll is billed to the boss -> payday:
-  // the toll goes straight to the crew's fists.
-  // Trajectory: ROLE SHIFT (a snare -> a boss toll -> crew payday).
-  // Counterplay: scan it; the payday surge ends at round end.
-  's3-ironjaw-overtime-toll': {
-    levelOneText: 'A gate lizard who makes rivals pay to pass.',
-    2: stage('Toll Billed Upstairs', [on('enter', boss(2))]),
-    3: stage('Union Payday', [on('enter', boss(2), mend(2))]),
-  },
 
   // ----------------------------------------------------------- equipment
   // Arc: reclaimed hydraulic parts -> shock absorbers brace every turn ->
@@ -439,35 +400,6 @@ export const IRONJAW_EVOLUTIONS: Record<string, CardEvolution> = {
     2: stage('Seat at the Table', [], { aura: { n: 1, to: 'adjacentAllies' } }),
     3: stage('Ironclad Contract', [on('enter', rescue('self'))], {
       aura: { n: 1, to: 'adjacentAllies' },
-    }),
-  },
-  // Arc: management's 'efficiency' pistons -> mandatory overtime: the
-  // wearer swings the moment it lands -> the double shift: it swings twice.
-  // Trajectory: PRICE (two trades means taking the return blow twice).
-  // Counterplay: a heavy blocker punishes the second trade; stun it.
-  's2-ironjaw-overtime-pistons': {
-    levelOneText: 'A piston-legged worker who hits the floor running.',
-    2: stage('Mandatory Overtime', [on('enter', grant('ambush', 'self'))]),
-    3: stage('Double Shift', [on('strike', duel('across'))]),
-  },
-  // Arc: fitted pistons -> the guard patrols a second tile -> the night
-  // patrol walks the whole floor and picks off the weakest intruder.
-  // Trajectory: LATE BLOOMER. Counterplay: keep no weak fighter on the
-  // board; a strong patroller can still be stunned.
-  's3-ironjaw-toe-pistons': {
-    levelOneText: 'A guard lizard with piston feet.',
-    2: stage('Two-Tile Patrol', [on('hit', damage(1, 'adjacentFoes'))]),
-    3: stage('Night Patrol', [on('turnStart', duel('weakestFoe'))]),
-  },
-  // Arc: the foreman's crowbar -> it levers stunned blockers aside -> the
-  // first knockout pries open the boss's office door.
-  // Trajectory: EARNED ONE-SHOT (one knockout). Counterplay: armored
-  // blockers deny the knockout; stun the wearer before it lands one.
-  's3-ironjaw-foreman-crowbar': {
-    levelOneText: 'The foreman who pries open every blocked lane.',
-    2: stage('Leverage', [], { bully: 2 }),
-    3: stage('Pry the Office Door', [once('kill', boss(5))], {
-      bully: 2,
     }),
   },
 }

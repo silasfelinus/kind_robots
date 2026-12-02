@@ -107,7 +107,7 @@ export const GUTTER_CROWN_WAVE_THREE: Card[] = [
     armor: 0,
     ap: 3,
     keywords: ['swarm', 'leech'],
-    text: 'Keeps the mosh pit alive by stealing a little back on each hit. SWARM boosts the noise when allies crowd in.',
+    text: 'Spins records with her proboscis. Every beat drains a little from the crowd and pours it into the band.',
     symbol: '🎧',
   },
   {
@@ -121,7 +121,7 @@ export const GUTTER_CROWN_WAVE_THREE: Card[] = [
     armor: 0,
     ap: 2,
     keywords: ['swarm', 'volatile'],
-    text: 'A walking speaker-stack. Friends turn the bass up, but on death its VOLATILE final note hits anyone close by.',
+    text: 'A walking speaker stack who hums before every drop. Fans know to step back. Rivals never do.',
     symbol: '🔊',
   },
   {
@@ -222,7 +222,7 @@ export const GUTTER_CROWN_WAVE_THREE: Card[] = [
   },
   {
     id: 's2-ironjaw-hydraulic-lockjaw',
-    name: 'Hydraulic Lockjaw',
+    name: 'Lockjaw Lou',
     kind: 'creature',
     team: 'ironjaw',
     cost: 2,
@@ -231,12 +231,12 @@ export const GUTTER_CROWN_WAVE_THREE: Card[] = [
     armor: 1,
     ap: 2,
     keywords: ['snare'],
-    text: 'A lizard with a hydraulic jaw graft that clamps down on anything crossing the lane.',
+    text: "Bit a scab's crowbar in half in '09. Hasn't unclenched his jaw since. Nobody crosses his line.",
     symbol: '⚙',
   },
   {
     id: 's2-ironjaw-overtime-pistons',
-    name: 'Overtime Pistons',
+    name: 'Ottilie Brassfoot',
     kind: 'creature',
     team: 'ironjaw',
     cost: 3,
@@ -244,7 +244,7 @@ export const GUTTER_CROWN_WAVE_THREE: Card[] = [
     attack: 1,
     armor: 1,
     ap: 2,
-    text: 'A piston-legged lizard on her third shift. Management calls her efficient.',
+    text: 'Works the bench after the whistle, retrofitting the crew one bolt at a time. Unpaid. For now.',
     symbol: '🦿',
   },
   {
@@ -263,7 +263,7 @@ export const GUTTER_CROWN_WAVE_THREE: Card[] = [
   },
   {
     id: 's2-riot-radioactive-parade-float',
-    name: 'Glowing Showboat Float',
+    name: 'Gloria Glowboat, Parade Queen',
     kind: 'creature',
     team: 'riot',
     cost: 5,
@@ -272,7 +272,7 @@ export const GUTTER_CROWN_WAVE_THREE: Card[] = [
     armor: 0,
     ap: 2,
     keywords: ['volatile'],
-    text: 'The city canceled the midnight parade, so the showboat float rolled out anyway, glowing and singing. A VOLATILE five-cost bruiser that hurts allies when it dies.',
+    text: 'The city canceled the parade. Gloria is the parade. She throws flaming beads and never, ever stops marching.',
     symbol: '🎈',
   },
   {
@@ -300,7 +300,7 @@ export const GUTTER_CROWN_WAVE_THREE: Card[] = [
   },
   {
     id: 's2-riot-fusebox-fireworks',
-    name: 'Footlight Fireworks',
+    name: 'Lulu Limelight',
     kind: 'creature',
     team: 'riot',
     cost: 2,
@@ -309,7 +309,7 @@ export const GUTTER_CROWN_WAVE_THREE: Card[] = [
     armor: 0,
     ap: 2,
     keywords: ['volatile'],
-    text: 'The footlight pyro tech, packing powder along the lip of the stage between numbers.',
+    text: 'The footlight girl. She lights every bulb on the stage lip, and every fuse on every friend who stands too close.',
     symbol: '🧨',
   },
   {
@@ -338,7 +338,7 @@ export const GUTTER_CROWN_WAVE_THREE: Card[] = [
     armor: 0,
     ap: 2,
     keywords: ['snare'],
-    text: "The detective's questions are so long they stop you walking. Hits SNARE the target, though a fast foe may hit first.",
+    text: "The detective's questions are so long they stop you walking. Every answer costs you a page of your plans.",
     symbol: '🔍',
   },
   {
@@ -351,8 +351,7 @@ export const GUTTER_CROWN_WAVE_THREE: Card[] = [
     attack: 2,
     armor: 1,
     ap: 1,
-    keywords: ['snare', 'regen'],
-    text: 'Deep beneath the city, a slow watchman traps intruders and REGENs between fights. Armor piercing still ruins his shift.',
+    text: 'A slow watchman deep under the city. Nobody remembers who locked the cells. He just keeps the keys.',
     symbol: '🗝',
   },
   {
@@ -379,7 +378,7 @@ export const GUTTER_CROWN_WAVE_THREE: Card[] = [
   },
   {
     id: 's2-undertow-culvert-tollwire',
-    name: 'Culvert Tollwire',
+    name: 'Madame Tollwick',
     kind: 'creature',
     team: 'undertow',
     cost: 3,
@@ -388,12 +387,12 @@ export const GUTTER_CROWN_WAVE_THREE: Card[] = [
     armor: 0,
     ap: 2,
     keywords: ['snare'],
-    text: "The culvert's toll collector, with very literal fine print and a wire to enforce it.",
+    text: "Runs contraband through the culvert. Can't pay the toll? She ships you back where you came from.",
     symbol: '🚧',
   },
   {
     id: 's2-undertow-wiretap-spikes',
-    name: 'Wiretap Spikes',
+    name: 'Needlefinger Nell',
     kind: 'creature',
     team: 'undertow',
     cost: 3,
@@ -402,7 +401,7 @@ export const GUTTER_CROWN_WAVE_THREE: Card[] = [
     armor: 0,
     ap: 2,
     keywords: ['snare'],
-    text: 'An eavesdropper with listening spikes for claws. Every hit is a wiretap.',
+    text: 'Her claws are listening spikes. She hears your plan through the pipes before you finish thinking it.',
     symbol: '📻',
   },
   {
@@ -457,7 +456,7 @@ export const GUTTER_CROWN_WAVE_THREE: Card[] = [
   },
   {
     id: 's2-exchange-invisible-lien',
-    name: 'Unseen Hook',
+    name: 'Hookmother Gristle',
     kind: 'creature',
     team: 'exchange',
     cost: 3,
@@ -466,7 +465,7 @@ export const GUTTER_CROWN_WAVE_THREE: Card[] = [
     armor: 0,
     ap: 2,
     keywords: ['ambush'],
-    text: 'A hook-handed butcher who waits beneath the cobbles for a buyer to step close.',
+    text: 'She waits under the cobbles with her hook and her ledger. What she drags down, she keeps: a little of its years.',
     symbol: '🪙',
   },
   {

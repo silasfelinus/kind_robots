@@ -160,6 +160,9 @@ export interface EvoStatic {
   bully?: number
   /** Allied Volatile bursts deal double while it stands (t-080). */
   doubleBurst?: boolean
+  /** +n power for each other piece of its fusion set standing on its side
+   * (fusionCards.ts; the design pass, 2026-12-02 PT). */
+  kin?: number
 }
 
 export interface EvoStage {
@@ -580,6 +583,7 @@ function staticText(r: EvoStatic, kind: Kind): string[] {
     out.push(it + ' has +' + r.flanked + ' power with an ally on each side.')
   if (r.bully) out.push(it + ' has +' + r.bully + ' power vs stunned foes.')
   if (r.doubleBurst) out.push('Ally Volatile bursts deal double.')
+  if (r.kin) out.push('Kin: +' + r.kin + ' power per other set piece out.')
   return out
 }
 /** Rules text for a stage, generated from the same data the engine runs. */

@@ -96,20 +96,6 @@ export const RIOT_EVOLUTIONS: Record<string, CardEvolution> = {
       on('death', summon('nearest', 3, 2, ['volatile'])),
     ]),
   },
-  // Arc: the city canceled the parade -> the float marches anyway, glowing
-  // -> the parade eats the city, crushing the street as it rolls in.
-  // Trajectory: PRICE. Its glow burns neighbors on both sides; its arrival
-  // shakes every ally. Counterplay: fight it from the far alleys; at L3,
-  // keep your fighters out of the three alleys it faces.
-  's2-riot-radioactive-parade-float': {
-    levelOneText: 'A slow heavy float that makes every blocker pay.',
-    2: stage('Glowing Procession', [
-      on('roundEnd', damage(1, 'adjacentFoes'), damage(1, 'adjacentAllies')),
-    ]),
-    3: stage('The Parade Ate the City', [
-      on('enter', damage(3, 'laneFoes'), damage(1, 'allies')),
-    ]),
-  },
   // Arc: a showgirl with bottle rockets on her skates -> a first spark now
   // and then -> curtain launch: she finally rides the rocket into the rival
   // boss. Trajectory: LATE BLOOMER (a 2-power skater until her fall matters).
@@ -134,19 +120,6 @@ export const RIOT_EVOLUTIONS: Record<string, CardEvolution> = {
     ]),
     3: stage('Deafening Crash', [
       on('enter', stun('adjacentFoes'), damage(1, 'adjacentAllies')),
-    ]),
-  },
-  // Arc: a fortune-teller who foresees an explosion -> palm readings that
-  // sometimes spark -> the fortune he volunteers to fulfill.
-  // Trajectory: LATE BLOOMER (a lottery each turn, paid for in his own
-  // life). Counterplay: kill him fast; the odds favor patience.
-  's3-riot-alley-prophet': {
-    levelOneText: 'A sturdy two-drop who dares the rival to strike him.',
-    2: stage('Palm Reading', [
-      on('turnStart', chance(50, damage(1, 'across'))),
-    ]),
-    3: stage('Fire Foretold', [
-      on('turnStart', damage(1, 'self'), chance(25, damage(3, 'allFoes'))),
     ]),
   },
   // Arc: a strongman with a fireworks launcher -> leads a parade of the
@@ -354,56 +327,6 @@ export const RIOT_EVOLUTIONS: Record<string, CardEvolution> = {
       on('enter', damage(2, 'adjacentFoes'), damage(1, 'adjacentAllies')),
     ]),
   },
-  // Arc: powder-packed footlights -> the fuse chains to the next alley ->
-  // the grand footlight show, sparks raining on everyone.
-  // Trajectory: LATE BLOOMER. Counterplay: scan it; its show burns both
-  // crews, so a wide, healthy board takes it best.
-  's2-riot-fusebox-fireworks': {
-    levelOneText: 'A pyro tech who lights up the stage lip.',
-    2: stage('Chain Fuse', [on('enter', damage(1, 'adjacentFoes'))]),
-    3: stage('Grand Footlight Show', [
-      on('enter', damage(1, 'allFoes'), damage(1, 'allies')),
-    ]),
-  },
-  // Arc: a fishnet strung across the alley -> every strand binds a pursuer
-  // -> a hail of sequins: one gamble that the whole street goes up.
-  // Trajectory: EARLY BLOOMER (a sure control trap becomes a gamble).
-  // Counterplay: scan it; the gamble misses half the time.
-  's3-riot-fusewire': {
-    levelOneText: 'A fuse-strung aerialist who goes out with a pop.',
-    2: stage('Caught in Fishnet', [on('enter', stun('adjacentFoes'))]),
-    3: stage('Hail of Sequins', [
-      on('enter', chance(50, damage(3, 'allFoes'))),
-    ]),
-  },
-  // Arc: a rocket under a theater seat -> its smoke trail runs to the
-  // rival boss -> the whole late show goes up in a barrage.
-  // Trajectory: LATE BLOOMER. Counterplay: scan it; the barrage scatters
-  // at random, so many small fighters soak it.
-  's3-riot-night-market-rocket': {
-    levelOneText: 'A rocket-riding usher who strikes on arrival.',
-    2: stage('Smoke Trail', [on('enter', boss(2))]),
-    3: stage('Late Show Barrage', [
-      on(
-        'enter',
-        damage(2, 'weakestFoe'),
-        damage(2, 'weakestFoe'),
-        damage(2, 'weakestFoe'),
-      ),
-    ]),
-  },
-  // Arc: a booby-trapped dressing room -> the biggest intruder is made to
-  // kneel -> 'places, please': the room arms itself again.
-  // Trajectory: EARNED (its second spring needs a second intruder).
-  // Counterplay: scan it, or send a cheap runner in to spend each spring.
-  's3-riot-confession-booth': {
-    levelOneText: 'A diva who makes intruders pay.',
-    2: stage('Who Goes Backstage', [on('enter', stun('strongestFoe'))]),
-    3: stage('Places, Please', [
-      on('enter', stun('strongestFoe')),
-      on('death', damage(2, 'adjacentFoes')),
-    ]),
-  },
   // --------------------------------------------------------------- equipment
   // Arc: an audience volunteer's sash -> the usher captain who leads the
   // crowd -> the whole house volunteers when it falls.
@@ -425,29 +348,5 @@ export const RIOT_EVOLUTIONS: Record<string, CardEvolution> = {
     levelOneText: 'A fire-eater whose last breath is a fireball.',
     2: stage('Torch Juggler', [on('hit', damage(1, 'adjacentFoes'))]),
     3: stage('Last Stand', [once('kill', damage(2, 'allFoes'))]),
-  },
-  // Arc: fireproof platform boots -> hot feet: the wearer can charge at
-  // once -> the extra lap: it fights the foe across once they are laced.
-  // Trajectory: EARLY BLOOMER (the shoes trade growth for tempo).
-  // Counterplay: a strong foe across wins the extra lap; stun it first.
-  's3-riot-charred-sneakers': {
-    levelOneText: 'A platform-booted dancer who kicks first.',
-    2: stage('Hot Feet', [on('enter', grant('ambush', 'self'))]),
-    3: stage('Extra Lap', [on('enter', duel('across'))]),
-  },
-  // Arc: a medal for the last curtain call -> the ribbon burns as the
-  // wearer falls -> legend of the big top: the crew rises as it burns.
-  // Trajectory: PRICE (it only pays when the wearer dies).
-  // Counterplay: stun the wearer and leave it standing.
-  's3-riot-posthumous-saint': {
-    levelOneText: 'The headliner whose last bow brings the house down.',
-    2: stage('Burning Ribbon', [
-      on('death', damage(2, 'adjacentFoes'), damage(1, 'adjacentAllies')),
-    ]),
-    // (Gear cannot carry a choose-one: an installed medal would forget the
-    // pick, so the ribbon's flame and the legend share one stage.)
-    3: stage('Legend of the Big Top', [
-      on('death', sharpen(1, 'allies'), damage(1, 'allFoes')),
-    ]),
   },
 }

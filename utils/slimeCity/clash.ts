@@ -4,7 +4,7 @@
 // automatically after the second play." Once a side's card plays are spent, its
 // fighters strike straight across their own alley, left to right, one strike
 // command per alley so the board can animate each blow.
-import { FUSION_RECIPES } from './fusionCards'
+import { FUSION_RECIPES, fusionRecipeOf } from './fusionCards'
 import { alleyDeck } from './alleys'
 import { clashTwistText } from './clashTwists'
 import {
@@ -988,6 +988,8 @@ export function clashPower(s: ClashState, u: ClashUnit): number {
   if (u.enamored) return 0
   const statics = evoStatics(u)
   if (statics.some((r) => r.pacifist)) return 0
+  const kin = statics.reduce((sum, r) => sum + (r.kin ?? 0), 0)
+  const recipe = kin ? fusionRecipeOf(u.cardId) : undefined
   if (
     u.level === 3 &&
     (u.cardId === 'calico' ||
@@ -996,6 +998,15 @@ export function clashPower(s: ClashState, u: ClashUnit): number {
   )
     return 0
   let power = u.attack + u.surge
+  if (recipe)
+    power +=
+      kin *
+      s.units.filter(
+        (v) =>
+          v.side === u.side &&
+          v.uid !== u.uid &&
+          recipe.parts.includes(v.cardId),
+      ).length
   if (has(u, 'ambush') && !u.ambushUsed) power++
   const swarmEach =
     has(u, 'swarm') && u.gear.some((id) => clashGearRule(id)?.swarmEach)
@@ -1022,7 +1033,7 @@ export function clashPower(s: ClashState, u: ClashUnit): number {
   )) {
     if (
       ally.level >= 2 &&
-      (ally.cardId === 'queen' || ally.cardId === 'merc-union-owl') &&
+      ally.cardId === 'merc-union-owl' &&
       (ally.level === 3 || Math.abs(ally.lane - u.lane) === 1)
     )
       power++
@@ -1138,8 +1149,6 @@ function startTurn(s: ClashState, side: Side): void {
     )
     let guarded: ClashUnit[] = []
     let shield = 1
-    if (guardian.cardId === 'scrapper')
-      guarded = guardian.level === 3 ? friends : adjacent
     if (guardian.cardId === 'oracle') {
       guarded = guardian.level === 3 ? [guardian, ...adjacent] : [guardian]
       shield = 2
@@ -1874,7 +1883,21 @@ export function clashTapStage(u: ClashUnit): EvoStage | undefined {
 function evoStatics(u: ClashUnit): EvoStatic[] {
   return evoStages(u).flatMap(({ st }) => (st.static ? [st.static] : []))
 }
+/** A fused form is one fighter: a multi-target effect touches it once. */
 function evoScope(s: ClashState, ctx: EvoContext, to: EvoScope): ClashUnit[] {
+  const seen = new Set<number>()
+  return evoScopeSegments(s, ctx, to).filter((u) => {
+    if (u.fusion === undefined) return true
+    if (seen.has(u.fusion)) return false
+    seen.add(u.fusion)
+    return true
+  })
+}
+function evoScopeSegments(
+  s: ClashState,
+  ctx: EvoContext,
+  to: EvoScope,
+): ClashUnit[] {
   const foe = opponent(ctx.side)
   const alive = (u: ClashUnit) => u.hp > 0
   const mine = s.units.filter((u) => u.side === ctx.side && alive(u))
@@ -2002,9 +2025,12 @@ function syncFusions(s: ClashState): void {
     const pool = segments[0]!.fusionPool ?? segments[0]!.hp
     const change = segments.reduce((sum, u) => sum + (u.hp - pool), 0)
     const next = Math.min(segments[0]!.maxHp, pool + change)
+    // One stun stops every segment's strike.
+    const rooted = segments.some((u) => u.rooted)
     for (const u of segments) {
       u.hp = next
       u.fusionPool = next
+      u.rooted = rooted
     }
   }
 }
@@ -2068,6 +2094,32 @@ function fuseCheck(s: ClashState, side: Side): void {
     casualties(s)
   }
 }
+/** The CPU builds toward a fusion: a part placed beside a sibling scores,
+ * and the play that completes a recipe scores big. */
+function cpuFusionBonus(
+  s: ClashState,
+  side: Side,
+  id: string,
+  lane: number,
+): number {
+  const recipe = fusionRecipeOf(id)
+  if (!recipe) return 0
+  const mine = s.units.filter(
+    (u) =>
+      u.side === side &&
+      u.fusion === undefined &&
+      recipe.parts.includes(u.cardId) &&
+      u.cardId !== id,
+  )
+  const lanes = new Set([lane, ...mine.map((u) => u.lane)])
+  const present = new Set(mine.map((u) => u.cardId)).size + 1
+  const contiguous =
+    lanes.size === present &&
+    Math.max(...lanes) - Math.min(...lanes) === lanes.size - 1
+  if (present === recipe.parts.length && contiguous) return 12
+  const beside = mine.some((u) => Math.abs(u.lane - lane) === 1)
+  return beside ? 1.5 * present : 0
+}
 /** Raise a fighter one level now: the inverse of devolveUnit. */
 function levelUpUnit(s: ClashState, u: ClashUnit): void {
   if (u.level >= CLASH_MAX_LEVEL || u.hp <= 0 || u.token) return
@@ -2091,8 +2143,8 @@ function evoAct(s: ClashState, ctx: EvoContext, a: EvoAction): void {
     case 'bounce':
       for (const u of evoScope(s, ctx, a.to)) {
         if (u.side === ctx.side || !s.units.includes(u)) continue
-        s.units = s.units.filter((v) => !sameFighter(u, v))
         const cards = fighterCards(s, u)
+        s.units = s.units.filter((v) => !sameFighter(u, v))
         s.decks[u.owner ?? u.side].unshift(...cards)
         note(
           s,
@@ -3008,43 +3060,12 @@ export function playClash(
     }
     s.units.push(unit)
     note(s, card.name + ' enters alley ' + (lane + 1) + '.', 'play', lane)
-    if (id === 'juggernaut' && level === 3) {
-      for (const ally of s.units.filter(
-        (u) =>
-          u.side === side &&
-          u.uid !== unit.uid &&
-          Math.abs(u.lane - lane) === 1,
-      ))
-        ally.armor = Math.min(3, ally.armor + 1)
-    }
     const trap = arrivalTrap(s, foe, lane)
     if (trap) {
       springTrap(s, trap, unit)
       casualties(s)
     }
     if (unit.hp > 0) {
-      // Madame Chimera's final form becomes a field medic as well as an apex
-      // predator. She lends her regeneration to the most injured neighboring
-      // friend once on arrival; an isolated Chimera earns no support bonus.
-      if (id === 'chimera' && level === 3) {
-        const patient = s.units
-          .filter(
-            (u) =>
-              u.side === side &&
-              u.uid !== unit.uid &&
-              Math.abs(u.lane - lane) === 1,
-          )
-          .sort((a, b) => a.hp - b.hp || a.lane - b.lane)[0]
-        if (patient && !has(patient, 'regen')) {
-          patient.keywords.push('regen')
-          note(
-            s,
-            'Madame Chimera shares her regenerative genome.',
-            'play',
-            lane,
-          )
-        }
-      }
       if (id === 'choker') {
         const neighbors = s.units
           .filter(
@@ -3773,13 +3794,6 @@ export function strikeClash(input: ClashState, side: Side): ClashState {
   const foeSide = opponent(side)
   const defender = unitAt(s, foeSide, lane)
   let attackPower = clashPower(s, attacker)
-  if (
-    attacker.cardId === 'mau' &&
-    attacker.level >= 2 &&
-    defender &&
-    defender.hp < defender.maxHp
-  )
-    attackPower += attacker.level === 3 ? 2 : 1
   if (attacker.cardId === 'firebrand' && attacker.level >= 2) {
     const failed = random(s) < (attacker.level === 2 ? 0.5 : 0.25)
     attackPower = failed ? 0 : attackPower * 2
@@ -3943,30 +3957,6 @@ export function strikeClash(input: ClashState, side: Side): ClashState {
         'Bulldozard drives through the blocker for 2 boss damage!',
         'blast',
       )
-    }
-    if (
-      dealt > 0 &&
-      attacker.cardId === 'mau' &&
-      attacker.level === 3 &&
-      defender.hp < defender.maxHp
-    ) {
-      const victim = s.units.find(
-        (u) =>
-          u.side === foeSide &&
-          u.uid !== defender.uid &&
-          Math.abs(u.lane - lane) === 1,
-      )
-      if (victim) {
-        damage(victim, 2)
-        evolutionMoment(
-          s,
-          'mau',
-          side,
-          lane,
-          'Mau-77 follows through into the neighboring alley!',
-          'strike',
-        )
-      }
     }
     if (dealt > 0 && has(attacker, 'snare')) stun(defender)
     if (
@@ -5293,6 +5283,7 @@ export function chooseClashCpu(
           score +=
             Math.max(0, cpuEvolutionPayoff(s, side, card, lane, 2, 0)) * 0.2
       }
+      if (card.kind === 'creature') score += cpuFusionBonus(s, side, id, lane)
       candidates.push({
         score,
         card: id,

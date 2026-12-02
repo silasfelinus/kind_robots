@@ -705,7 +705,7 @@ export const CARDS: Card[] = [
     armor: 0,
     ap: 2,
     keywords: ['ambush'],
-    text: 'Designer-claw enforcer. The first scratch is the one you remember.',
+    text: 'Designer-claw enforcer with a tracking chip she turned around. Now she follows the blood trail, not the lab.',
     symbol: '◉',
   },
   {
@@ -734,7 +734,7 @@ export const CARDS: Card[] = [
     ap: 2,
     keywords: ['ambush', 'regen'],
     signature: true,
-    text: 'Nine life signatures. She pounces first and stitches herself up after.',
+    text: 'Nine life signatures and a needle for each of her kits. Every escapee she touches comes out stronger.',
     symbol: '✹',
   },
   {
@@ -857,7 +857,7 @@ export const CARDS: Card[] = [
     ap: 2,
     keywords: ['swarm', 'leech'],
     signature: true,
-    text: 'Frontwoman and union leader of the damned. Never crowd-surfs alone.',
+    text: 'Frontwoman and union leader of the damned. Rivals come to boo her and leave singing the chorus.',
     symbol: '✷',
   },
   {
@@ -939,7 +939,7 @@ export const CARDS: Card[] = [
     attack: 1,
     armor: 1,
     ap: 1,
-    text: 'Scrap-metal fist fighter. Dents are a personality.',
+    text: 'Scrap-metal fist fighter. Every dent is a story, and she tells them loudly, with her fists.',
     symbol: '⬡',
   },
   {
@@ -981,7 +981,7 @@ export const CARDS: Card[] = [
     ap: 1,
     keywords: ['bulldoze'],
     signature: true,
-    text: 'A tank with opinions, and the opinion is: move.',
+    text: 'A tank with opinions. It takes a while to warm up, and then the opinion is: move.',
     symbol: '⬢',
   },
   {

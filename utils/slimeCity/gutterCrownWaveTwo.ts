@@ -448,7 +448,7 @@ export const GUTTER_CROWN_WAVE_TWO: Card[] = [
   },
   {
     id: 's1-debt-garnish',
-    name: 'Tithe Flagstone',
+    name: 'Widow Ossory, Reader of Wills',
     kind: 'creature',
     team: 'exchange',
     cost: 2,
@@ -456,13 +456,12 @@ export const GUTTER_CROWN_WAVE_TWO: Card[] = [
     attack: 1,
     armor: 0,
     ap: 2,
-    keywords: ['collect'],
-    text: 'A stone-faced tithe collector who stands on the chapel flagstone and takes her cut of every fight.',
+    text: 'She reads the will before anyone has died. Her own estate she gives away early, one heirloom level at a time.',
     symbol: '⌗',
   },
   {
     id: 's1-golden-handshake',
-    name: 'Gilded Hand of the Deep',
+    name: 'Brother Goldpalm, Seller of Indulgences',
     kind: 'creature',
     team: 'exchange',
     cost: 2,
@@ -471,7 +470,7 @@ export const GUTTER_CROWN_WAVE_TWO: Card[] = [
     armor: 0,
     ap: 2,
     keywords: ['collect'],
-    text: 'A broker in a gilded glove that grips back. Every deal costs a little more than meat.',
+    text: 'Sins forgiven at reasonable rates. Payment in blood, gristle or gold. His gilded glove never lets go first.',
     symbol: '✧',
   },
 ]

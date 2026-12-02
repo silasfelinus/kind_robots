@@ -49,16 +49,6 @@ export const UNDERTOW_EVOLUTIONS: Record<string, CardEvolution> = {
       cpu: 'crowd',
     },
   },
-  // Arc: a suspiciously polished drain cover -> it tips off the crew about
-  // who just fell in -> the snitch network fingers the rival's top enforcer.
-  // Trajectory: ROLE SHIFT (trap -> crew buff -> assassination tip).
-  // Counterplay: scan it; at L3 lead with a cheap runner while your strongest
-  // fighter is off the board.
-  'snitch-grate': {
-    levelOneText: 'A drain-cover informant who springs on arrival.',
-    2: stage('Tip-Off', [on('enter', sharpen(1, 'adjacentAllies'))]),
-    3: stage('Snitch Network', [on('enter', damage(2, 'strongestFoe', true))]),
-  },
   // Arc: a sniper in the sewer vents -> a cold spot that picks off the weak
   // -> the haunting: when it is finally caught, the whole alley freezes.
   // Trajectory: PRICE (the L3 payoff needs it to fall). Counterplay: stun it
@@ -125,32 +115,6 @@ export const UNDERTOW_EVOLUTIONS: Record<string, CardEvolution> = {
     2: stage('Relay Spike', [on('enter', stun('across'))]),
     3: stage('Threaded Needle', [on('hit', damage(1, 'adjacentFoes', true))]),
   },
-  // Arc: a drainpipe detective whose questions stop you walking -> good cop
-  // slows the suspect across -> the confession: the first knockout names
-  // the rival's strongest fighter.
-  // Trajectory: EARNED (the L3 confession needs a knockout). Counterplay:
-  // armor up the suspect across; without a knockout nobody is named.
-  's2-undertow-drainpipe-interrogator': {
-    levelOneText: 'A sturdy questioner that keeps its suspect from swinging.',
-    2: stage('Good Cop', [], { hex: { n: 1, to: 'across' } }),
-    3: stage('The Confession', [
-      on('enter', stun('across')),
-      on('kill', stun('strongestFoe')),
-    ]),
-  },
-  // Arc: a slow watchman deep under the city -> the night shift keeps his
-  // neighbors covered -> the jailer of the deep stops fighting and locks the
-  // cell across every night.
-  // Trajectory: PRICE (the L3 jailer never strikes). Counterplay: leave the
-  // alley across empty or feed it a cheap decoy, and race its lane: it no
-  // longer hits back.
-  's2-undertow-subsurface-warden': {
-    levelOneText: 'A slow armored warden that outlasts a long siege.',
-    2: stage('Night Shift', [on('turnStart', guard(1, 'adjacentAllies'))]),
-    3: stage('Jailer of the Deep', [on('roundEnd', stun('across'))], {
-      pacifist: true,
-    }),
-  },
   // Arc: the surveillance ledger left on the wrong desk -> an open alley
   // reads it aloud to the rival boss -> a burned informant's whistleblower
   // file goes public.
@@ -179,24 +143,6 @@ export const UNDERTOW_EVOLUTIONS: Record<string, CardEvolution> = {
       on('enter', stun('adjacentFoes'), promote('hand'), draw(1)),
     ]),
   },
-  // Arc: a checkpoint wire with literal fine print -> every toll feeds the
-  // boss -> the toll plaza resets for the next car.
-  // Trajectory: STEADY (sustain, then a second toll). Counterplay: scan it,
-  // or spend it with a cheap runner twice.
-  's2-undertow-culvert-tollwire': {
-    levelOneText: 'A toll collector who stops rivals in their tracks.',
-    2: stage('Toll Collected', [on('enter', mend(2))]),
-    3: stage('Toll Plaza', [on('enter', mend(2), stun('across'))]),
-  },
-  // Arc: spikes with a microphone inside -> the live feed arrives with the
-  // install -> the party line taps every fighter beside the wearer.
-  // Trajectory: ROLE SHIFT (one snare -> information -> crew-wide snares).
-  // Counterplay: armor blunts snare; kill the wearer's neighbors first.
-  's2-undertow-wiretap-spikes': {
-    levelOneText: 'An eavesdropper whose spiked claws hold rivals fast.',
-    2: stage('Live Feed', [on('enter', draw(1))]),
-    3: stage('Party Line', [on('enter', grant('snare', 'adjacentAllies'))]),
-  },
   // Arc: a patient drainpipe sniper -> a lone perch with nobody to give it
   // away -> overwatch: it stops trading blows and fires every morning.
   // Trajectory: EARLY BLOOMER (a sharper L1; at L3 it gives up striking for
@@ -221,19 +167,6 @@ export const UNDERTOW_EVOLUTIONS: Record<string, CardEvolution> = {
     stats: { 3: { attack: -3, hp: -15 } },
     2: stage('Live Wire', [on('hit', damage(1, 'adjacentFoes'))]),
     3: stage('Shock Net', [on('enter', damage(2, 'allFoes', true))]),
-  },
-  // Arc: a watcher in a hidden room -> soundproofed walls blunt each raid ->
-  // the long game: every night it survives, it knows more.
-  // Trajectory: LATE BLOOMER (patience payoff; L3 trades the L2 shield for
-  // growth). Counterplay: raid early and hard; regen loses to burst, and the
-  // L3 listener has no shield left.
-  's3-undertow-quiet-listener': {
-    levelOneText: 'A tough REGEN listener that waits out early raids.',
-    2: stage('Soundproofed', [on('turnStart', guard(1, 'self'))]),
-    3: stage('The Long Game', [
-      on('enter', stun('strongestFoe')),
-      on('turnStart', sharpen(1, 'self')),
-    ]),
   },
   // Arc: an operative who brings the rain -> a cloudburst of needles on
   // arrival -> the monsoon pins down everyone beside the target.
@@ -356,50 +289,5 @@ export const UNDERTOW_EVOLUTIONS: Record<string, CardEvolution> = {
     levelOneText: 'A cheap sensor that stalls the first runner through.',
     2: stage('Sensor Relay', [on('spring', damage(1, 'adjacentFoes'))]),
     3: stage('Pending Review', [on('spring', stun('adjacentFoes'))]),
-  },
-  // Arc: a hidden clamp on the floodgate -> it bites heavy traffic hardest
-  // -> the floodgates open on the whole crossing.
-  // Trajectory: SITUATIONAL (anti-heavy, then area). Counterplay: take the
-  // wider route; send a cheap runner first.
-  's3-undertow-floodgate-clamp': {
-    levelOneText: 'A gatekeeper who holds the crossing.',
-    2: stage('Clamp Down', [
-      on('hit', when('targetHeavy', damage(2, 'target'))),
-    ]),
-    3: stage('Floodgates Open', [on('enter', damage(2, 'laneFoes'))]),
-  },
-  // Arc: an invisible invoice -> the late fee stops the runner cold -> the
-  // bill is forwarded to the rival boss.
-  // Trajectory: ROLE SHIFT (damage -> stall -> boss pressure). Counterplay:
-  // scan it; at L3 the runner walks on unharmed.
-  's3-undertow-anonymous-invoice': {
-    levelOneText: 'An invisible collector who strikes first.',
-    2: stage('Late Fee', [on('hit', stun('target'))]),
-    3: stage('Billed to the Boss', [on('enter', boss(3))]),
-  },
-  // Arc: a periscope lens spots the seams -> it spots for the fighters
-  // beside the wearer -> a knockout hands it a firing solution on the
-  // strongest foe.
-  // Trajectory: EARNED (the L3 shot needs a knockout). Counterplay: armor
-  // and big life deny the knockout; spread out to dodge the spotter.
-  's3-undertow-periscope-lens': {
-    levelOneText: 'A periscope sniper who finds the weak seam.',
-    2: stage('Spotter', [], { aura: { n: 1, to: 'adjacentAllies' } }),
-    // L3 keeps spotting for its neighbors; spreading out still dodges it.
-    3: stage('Firing Solution', [on('kill', damage(3, 'strongestFoe', true))], {
-      aura: { n: 1, to: 'adjacentAllies' },
-    }),
-  },
-  // Arc: a tunnel harpoon on a barbed line -> it punishes a pinned foe ->
-  // the whaler's gamble: fire at the biggest thing in the sewer.
-  // Trajectory: PRICE (the L3 duel can cost the wearer). Counterplay: a
-  // stronger foe wins the duel; stun-proof heavies shrug the barbs.
-  's3-undertow-tunnel-harpoon': {
-    levelOneText: 'A harpooner whose catch cannot strike back.',
-    2: stage('Barbed Line', [], { bully: 2 }),
-    // L3 keeps the barbs, so stun-proof heavies still shrug them.
-    3: stage("Whaler's Gamble", [on('enter', duel('strongestFoe'))], {
-      bully: 2,
-    }),
   },
 }

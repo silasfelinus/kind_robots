@@ -5,23 +5,16 @@ export const CLASH_TWISTS: Record<string, [string, string, string]> = {
     'Round end: adjacent allies heal 1.',
     'Never attacks. Round end: adjacent allies heal 2.',
   ],
-  chimera: ['', '', 'Gives REGEN to her weakest neighbor.'],
   sprite: [
     '',
     'On arrival, summon a weak dancer into one empty adjacent alley.',
     'On arrival, summon SWARM dancers into both empty adjacent alleys.',
-  ],
-  queen: [
-    '',
-    'While present, adjacent friendly fighters gain +1 power.',
-    'While present, every friendly fighter gains +1 power.',
   ],
   welder: [
     '',
     'Mends adjacent friends for 1 life after each full round.',
     'Mends adjacent friends for 2 life after each full round.',
   ],
-  juggernaut: ['', '', 'Arrive: adjacent allies gain +1 armor.'],
   rat: [
     'Every rat that falls, either side, gives Glitter Rats +1 attack, now and later.',
     'Every rat that falls, either side, gives Glitter Rats +1 attack, now and later.',
@@ -103,11 +96,6 @@ export const CLASH_TWISTS: Record<string, [string, string, string]> = {
     'Deal 5 to a rival and to its hardest-hitting neighbor.',
     'Deal 8 to a rival and to both its neighbors.',
   ],
-  scrapper: [
-    '',
-    'Adjacent friends gain 1 shield at the start of each friendly turn.',
-    'Every friendly fighter starts its turn with 1 fresh shield.',
-  ],
   bulldozer: [
     '',
     'Ignores one extra armor on a blocked strike.',
@@ -184,11 +172,6 @@ export const CLASH_TWISTS: Record<string, [string, string, string]> = {
     'At each friendly turn start, give 2 shield to both adjacent allies.',
   ],
   // Wave three: every journey branches into a mechanic, not a larger number.
-  mau: [
-    '',
-    '+1 power against a wounded defender.',
-    '+2 vs wounded foes; damaging hits splash 2 to an adjacent rival.',
-  ],
   scentmine: [
     'Hidden trap: damage and stun the first rival entering this alley.',
     'Spring: damage and stun the intruder; stun a neighboring rival too.',

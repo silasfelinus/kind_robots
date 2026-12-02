@@ -131,7 +131,13 @@ const exposed = [
   },
   { file: /games\/brickBloom\.ts$/, ctor: 'BrickBloom', list: '__blooms' },
   { file: /games\/burrowBuddy\.ts$/, ctor: 'BurrowBuddy', list: '__burrows' },
+  {
+    file: /games\/repairRampage\.ts$/,
+    ctor: 'RepairRampage',
+    list: '__repairs',
+  },
   { file: /games\/rescueRally\.ts$/, ctor: 'RescueRally', list: '__rallies' },
+  { file: /games\/roverRamble\.ts$/, ctor: 'RoverRamble', list: '__rovers' },
   { file: /games\/batteryMaze\.ts$/, ctor: 'BatteryMaze', list: '__batteries' },
   {
     file: /games\/bumperBubbles\.ts$/,

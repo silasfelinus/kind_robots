@@ -122,6 +122,7 @@ import {
   startTower,
   towerRoutes,
   towerBosses,
+  towerOpeningHand,
   chooseTowerRoute,
   resolveTowerBattle,
   towerSpoils,
@@ -315,6 +316,7 @@ export interface ClashLaunch {
   alliance?: AllianceDeck
   /** City and Story terms moved onto the bosses. */
   bosses?: Record<Side, number>
+  openingHand?: Record<Side, number>
   /** The crew dealt as the player; defaults to the active crew. */
   player?: TeamId
   /** Moves already played, replayed onto the deal (a resumed fight). */
@@ -2123,6 +2125,7 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
         ...(launch.rewardId ? { rewardId: launch.rewardId } : {}),
         alliance: launch.alliance,
         ...(launch.bosses ? { bosses: launch.bosses } : {}),
+        ...(launch.openingHand ? { openingHand: launch.openingHand } : {}),
       },
       commands: [...commands],
     })
@@ -2244,6 +2247,8 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     options.balanceVersion = launch.balanceVersion ?? 2
     options.powerVersion = launch.powerVersion ?? 2
     if (launch.bosses) options.bosses = launch.bosses
+    if (launch.kind === 'tower' && launch.openingHand)
+      options.openingHand = launch.openingHand
     return {
       player: launch.player ?? activeTeam.value,
       enemy: launch.enemy,
@@ -2569,7 +2574,8 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     if (next === run || !next.chosen) return
     towerSave.value = { ...towerSave.value, run: next }
     persistStory()
-    void launchBout({
+    boutUnrewarded.value = ''
+    launchClash({
       kind: 'tower',
       format: 'alliance',
       player: next.deck.general,
@@ -2577,6 +2583,7 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
       enemy: next.chosen.foe,
       seed: (next.seed + next.floor * 997 + 13) >>> 0,
       bosses: towerBosses(next),
+      openingHand: towerOpeningHand(next),
     })
   }
 

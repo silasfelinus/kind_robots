@@ -28,6 +28,7 @@ import {
   hushDestination,
   parseStage,
   SOLID_BLOCK,
+  SOLID_GATE,
   SOLID_LOCK,
   SOLID_LADDER,
   SOLID_WATER,
@@ -1403,8 +1404,60 @@ assert.equal(sluice.stage.code, SLUICEGATE_STEPS.code)
 assert.equal(sluice.mode, 'play')
 assert.equal(sluice.hero.x, sluice.checkpoint.x)
 assert.ok(sluice.checkpoints[0]!.reached)
-for (let i = 0; i < 1000 && sluice.mode === 'play'; i++) sluice.update(damInput)
-assert.equal(sluice.mode, 'clear')
+// The reservoir is dormant until the final terrace, then fills from below.
+// Standing still at the first gate is fatal; the midpoint resets the flood.
+walkDamTo(54)
+assert.ok(sluice.reservoirTicks >= 0)
+assert.equal(sluice.valves.filter((v) => v.open).length, 0)
+const beforeFlood = sluice.lives
+for (let i = 0; i < 900 && sluice.lives === beforeFlood; i++)
+  sluice.update(emptyInput())
+assert.equal(
+  sluice.lives,
+  beforeFlood - 1,
+  'the rising reservoir catches idling',
+)
+assert.equal(sluice.mode, 'play')
+assert.equal(sluice.reservoirTicks, -1)
+assert.equal(sluice.hero.x, sluice.checkpoint.x)
+
+// Open each gate with the wrench, climb the two terraces and reach the
+// upper spillway before the rising water. No position fixtures on this route.
+const gates = [61, 81, 99]
+const steps = [68, 88]
+let hold = 0
+const beforeEscape = sluice.deaths
+for (let i = 0; i < 1500 && sluice.mode === 'play'; i++) {
+  const move = emptyInput()
+  move.held.right = true
+  // Spawn order is row-major; the highest (last) valve is first in the array.
+  const valve = sluice.valves
+    .filter((v) => !v.open)
+    .sort((a, b) => a.x - b.x)[0]
+  if (valve && valve.x - sluice.hero.x <= 48) move.pressed.x = true
+  const next = steps.find(
+    (col) => sluice.hero.x < col * TILE && col * TILE - sluice.hero.x < 32,
+  )
+  if (hold > 0) {
+    move.held.a = true
+    hold--
+  } else if (next !== undefined && sluice.ground) {
+    move.held.a = true
+    move.pressed.a = true
+    hold = 16
+  }
+  sluice.update(move)
+  const opened = sluice.valves.filter((v) => v.open).length
+  for (let index = opened; index < gates.length; index++)
+    assert.equal(sluice.solidAt(gates[index]!, 0), SOLID_GATE)
+}
+assert.equal(
+  sluice.mode,
+  'clear',
+  `escape: x=${sluice.hero.x.toFixed(1)} y=${sluice.hero.y.toFixed(1)} flood=${sluice.reservoirTicks} gates=${sluice.valves.map((v) => v.open).join(',')} ground=${sluice.ground}`,
+)
+assert.equal(sluice.valves.filter((v) => v.open).length, 3)
+assert.equal(sluice.deaths, beforeEscape, 'the timed escape is survivable')
 for (let i = 0; i < 200 && sluice.modeTimer; i++) sluice.update(input)
 assert.equal(sluice.mode, 'map')
 assert.ok(sluice.done.has('1-4'))

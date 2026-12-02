@@ -76,6 +76,22 @@
           SPARKS {{ lab.towerRun.sparks }}</small
         >
       </div>
+      <div
+        v-if="modifiers.length"
+        class="tower-modifiers"
+        aria-label="Starting run modifiers"
+        data-testid="slime-tower-modifiers"
+      >
+        <article
+          v-for="modifier in modifiers"
+          :key="modifier.id"
+          class="tower-modifier"
+          :class="{ harmful: !modifier.good }"
+        >
+          <strong>{{ modifier.name }}</strong>
+          <small>{{ modifier.text }}</small>
+        </article>
+      </div>
       <KrChoiceHand
         :choices="routeChoices"
         :deal-key="String(lab.towerRun.seed) + ':' + lab.towerRun.floor"
@@ -158,13 +174,16 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useSlimeCityStore } from '~/stores/slimeCity'
-import { TOWER_FLOORS } from '~/utils/slimeCity/allianceTower'
+import { TOWER_FLOORS, towerModifiers } from '~/utils/slimeCity/allianceTower'
 import { rarityOf } from '~/utils/slimeCity/progression'
 import { slimeArtId } from '~/utils/slimeCity/artManifest'
 import type { TeamId } from '~/utils/slimeCity/prototypes'
 import type { KrHandChoice } from '~/components/narrative/kr-choice-hand.vue'
 
 const lab = useSlimeCityStore()
+const modifiers = computed(() =>
+  lab.towerRun ? towerModifiers(lab.towerRun) : [],
+)
 const floorName = computed(
   () =>
     ['THE UNDERCITY', 'THE FOUNDRY', 'THE SPIRE'][
@@ -306,6 +325,24 @@ function openArmory() {
 .tower-hint {
   color: #d0e7c1;
   font-size: 0.76rem;
+}
+.tower-modifiers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+.tower-modifier {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.5rem;
+  border: 1px solid #bdfc7a;
+  background: #10201e;
+  border-radius: 0.5rem;
+  font-size: 0.8rem;
+}
+.tower-modifier.harmful {
+  border-color: #ff429d;
+  background: #371529;
 }
 .tower-actions {
   display: flex;

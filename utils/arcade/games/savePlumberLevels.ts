@@ -210,6 +210,15 @@ export type StageDef = {
   gearPress?: { period: number; open: number }
   /** Authored piston phase offsets in ticks, keyed by spawn column. */
   pistonPhases?: Record<number, number>
+  /** Final dam escape: a rising reservoir and individually linked gates. */
+  reservoir?: {
+    from: number
+    to: number
+    startRow: number
+    topRow: number
+    ticksPerRow: number
+    gates: Record<number, number>
+  }
   /**
    * A rusted valve (GEN2-WORLDS.md 1-1): the wrench and gusts can't budge
    * it; only a kicked or thrown rivet roller striking it turns it, raising
@@ -2119,6 +2128,14 @@ export const SLUICEGATE_NODE_ID = '1-4'
 export const SLUICEGATE_STEPS: StageDef = {
   code: '1-sluice',
   name: 'Sluicegate Steps',
+  reservoir: {
+    from: 52,
+    to: 115,
+    startRow: 16,
+    topRow: 7,
+    ticksPerRow: 90,
+    gates: { 58: 61, 77: 81, 95: 99 },
+  },
   wildwater: {
     name: 'Spillway Opens',
     tap: { col: 38, row: 13 },
@@ -2128,7 +2145,7 @@ export const SLUICEGATE_STEPS: StageDef = {
     escalators: [{ col: 42, width: 2, top: 2, bottom: 12 }],
   },
   rows: Array.from({ length: 24 }, (_, row) => {
-    const line = Array.from({ length: 76 }, () => '.')
+    const line = Array.from({ length: 116 }, () => '.')
     if (row >= 21) line.fill('#')
     if (row >= 13 && row < 21) {
       for (let col = 30; col < line.length; col++) line[col] = '#'
@@ -2140,8 +2157,6 @@ export const SLUICEGATE_STEPS: StageDef = {
     }
     if (row === 12) {
       line[44] = 'K'
-      line[50] = 's'
-      line[71] = 'G'
     }
     if (row === 13) line[47] = 'D'
     // An optional dry inspection room inside the dam, reached from the spillway.
@@ -2170,7 +2185,8 @@ export const SLUICEGATE_STEPS: StageDef = {
       for (let col = 54; col <= 61; col++) line[col] = '='
     }
     if (row === 8) {
-      for (const col of [35, 37, 39, 55, 57, 59]) line[col] = 'o'
+      for (const col of [35, 39, 55, 57, 59]) line[col] = 'o'
+      line[37] = 's'
     }
     if (row === 6) {
       for (let col = 62; col <= 67; col++) line[col] = '='
@@ -2180,6 +2196,21 @@ export const SLUICEGATE_STEPS: StageDef = {
       line[65] = 'o'
       line[67] = 'o'
     }
+    for (const [from, floor] of [
+      [68, 11],
+      [88, 9],
+    ] as const)
+      if (row >= floor)
+        for (let col = from; col < line.length; col++) line[col] = '#'
+    for (const [col, gate, floor] of [
+      [58, 61, 13],
+      [77, 81, 11],
+      [95, 99, 9],
+    ] as const) {
+      if (row === floor - 1) line[col] = 'v'
+      if (row < floor) line[gate] = 'g'
+    }
+    if (row === 8) line[113] = 'G'
     return line.join('')
   }),
 }

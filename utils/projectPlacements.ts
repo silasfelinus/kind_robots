@@ -12,6 +12,11 @@ export type ProjectPlacement = {
 }
 
 export const PROJECT_PLACEMENTS: Record<string, ProjectPlacement> = {
+  'villain-tactics': {
+    channelKey: 'admin',
+    tabKey: 'villain-tactics',
+    route: '/admin/villain-tactics',
+  },
   'every-villain-tactics': {
     channelKey: 'admin',
     tabKey: 'every-villain-tactics',

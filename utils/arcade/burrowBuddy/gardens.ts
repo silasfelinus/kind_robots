@@ -17,6 +17,7 @@
 //   'g' grub   'b' beetle   'p' pill bug   'c' mole cricket   'm' mimic turnip (each in a tunnel)
 
 import { levelCurve } from '../curve'
+import { LATE_GARDENS } from './lateGardens'
 
 export const COLS = 16
 export const ROWS = 14
@@ -46,8 +47,8 @@ export type ToolKind = (typeof TOOL_KINDS)[number]
 
 /** Slice 1 runs today's rule; the Seasons add Plant the Seeds, Keepsakes and the rest. */
 export type GardenObjective =
-  'puff-them-all' | 'plant-seeds' | 'keepsakes' | 'worm-escort'
-export type GardenSeason = 'spring' | 'summer' | 'endless'
+  'puff-them-all' | 'plant-seeds' | 'keepsakes' | 'worm-escort' | 'water-roots' | 'rescue-moles'
+export type GardenSeason = 'spring' | 'summer' | 'autumn' | 'winter' | 'endless'
 export type TerrainPatch = {
   x: number
   y: number
@@ -77,6 +78,11 @@ export type GardenPlan = {
   clay: TerrainPatch[]
   dark: TerrainPatch[]
   lanterns: Cell[]
+  roots?: Cell[]
+  springs?: Cell[]
+  frost?: TerrainPatch[]
+  ice?: Cell[]
+  icicles?: Cell[]
   /** Seconds a tidy dig takes. */
   par: number
   /** Ticks before the last grump left runs for the surface. */
@@ -97,6 +103,11 @@ export type GardenLayout = {
   clay?: readonly TerrainPatch[]
   dark?: readonly TerrainPatch[]
   lanterns?: readonly Cell[]
+  roots?: readonly Cell[]
+  springs?: readonly Cell[]
+  frost?: readonly TerrainPatch[]
+  ice?: readonly Cell[]
+  icicles?: readonly Cell[]
 }
 
 export const ESCAPE_AFTER = 300
@@ -149,6 +160,11 @@ export function parseGarden(layout: GardenLayout): GardenPlan {
     clay: (layout.clay ?? []).map((p) => ({ ...p })),
     dark: (layout.dark ?? []).map((p) => ({ ...p })),
     lanterns: (layout.lanterns ?? []).map((c) => ({ ...c })),
+    roots: (layout.roots ?? []).map(c => ({...c})),
+    springs: (layout.springs ?? []).map(c => ({...c})),
+    frost: (layout.frost ?? []).map(p => ({...p})),
+    ice: (layout.ice ?? []).map(c => ({...c})),
+    icicles: (layout.icicles ?? []).map(c => ({...c})),
     par: layout.par,
     escapeAfter: layout.escapeAfter ?? ESCAPE_AFTER,
   }
@@ -217,7 +233,12 @@ export function parseGarden(layout: GardenLayout): GardenPlan {
     throw new Error(`${layout.id}: one worm required`)
   if (plan.objective === 'keepsakes' && plan.targets.length !== 5)
     throw new Error(`${layout.id}: five keepsakes required`)
-  for (const p of [...plan.clay, ...plan.dark]) {
+  if (plan.objective === 'water-roots' && (!plan.springs?.length || !plan.targets.length)) throw new Error(layout.id + ': water needs a spring and roots')
+  if (plan.objective === 'rescue-moles' && !plan.targets.length) throw new Error(layout.id + ': nursery needs moles')
+  for (const c of [...(plan.roots ?? []), ...(plan.springs ?? []), ...(plan.ice ?? []), ...(plan.icicles ?? [])]) {
+    if(c.x < 0 || c.x >= COLS || c.y < 1 || c.y >= ROWS) throw new Error(layout.id + ': late terrain out of bounds')
+  }
+  for (const p of [...plan.clay, ...plan.dark, ...(plan.frost ?? [])]) {
     if (
       p.x < 0 ||
       p.y < 1 ||
@@ -548,7 +569,7 @@ export const GARDEN_LAYOUTS: readonly GardenLayout[] = [
 ]
 
 export const AUTHORED_GARDENS: readonly GardenPlan[] =
-  GARDEN_LAYOUTS.map(parseGarden)
+  [...GARDEN_LAYOUTS, ...LATE_GARDENS].map(parseGarden)
 
 const DEFAULT_START = { x: 7, y: 6 }
 

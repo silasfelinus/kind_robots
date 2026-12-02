@@ -11,6 +11,7 @@
 
 import assert from 'node:assert/strict'
 import { levelCurve, mulberry32 } from '../arcade/curve'
+import { flowWater } from '../arcade/burrowBuddy/water'
 import burrowBuddy from '../arcade/games/burrowBuddy'
 import {
   AUTHORED_GARDENS,
@@ -225,7 +226,7 @@ const BUDDY = '..........@.....'
 
 // --- the garden format ----------------------------------------------------------------------------
 {
-  assert.equal(AUTHORED_GARDENS.length, 12, 'two authored seasons')
+  assert.equal(AUTHORED_GARDENS.length, 24, 'four authored seasons')
   for (const plan of AUTHORED_GARDENS) {
     const dug = new Set(plan.tunnels.map((c) => cellKey(c.x, c.y)))
     assert.ok(dug.has(cellKey(plan.start.x, plan.start.y)), `${plan.id}: start`)
@@ -608,6 +609,29 @@ const BUDDY = '..........@.....'
   assert.equal(game.over, true)
   assert.equal(game.level, 1)
   assert.equal(game.levelClear, 0)
+}
+
+// Late seasons: water advances one connected cell per step and drains when interrupted.
+{
+  const open = new Set([cellKey(7,2),cellKey(7,3),cellKey(7,4),cellKey(8,4)])
+  const world = { open:(x:number,y:number)=>open.has(cellKey(x,y)), linked:()=>true }
+  let wet = flowWater(new Set(), [{x:7,y:2}], world)
+  assert.equal(wet.size,1)
+  wet=flowWater(wet,[{x:7,y:2}],world)
+  assert.equal(wet.size,2)
+  for(let i=0;i<4;i++)wet=flowWater(wet,[{x:7,y:2}],world)
+  assert.equal(wet.size,4)
+  open.delete(cellKey(7,3))
+  assert.equal(flowWater(wet,[{x:7,y:2}],world).size,1)
+  assert.equal(gardenFor(15,mulberry32(1)).objective,'water-roots')
+  assert.equal(gardenFor(21,mulberry32(1)).objective,'rescue-moles')
+  for(let level=13;level<=24;level++){
+    const game=play(3)
+    game.startLevel(level)
+    assert.equal(game.plan.season, level<=18?'autumn':'winter')
+    assert.ok(game.enemies.length>=3)
+    game.render(stub)
+  }
 }
 
 // --- slump rules ----------------------------------------------------------------------------------

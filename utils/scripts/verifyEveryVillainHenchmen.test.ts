@@ -1246,7 +1246,10 @@ for (const identity of IDENTITY_ARCS) {
               )
               const flags = ['-lt-mercy', '-lt-custody', '-lt-defect']
               assert.deepEqual(
-                flags.map((suffix) => battle.flags?.includes(signature + suffix) ?? false),
+                flags.map(
+                  (suffix) =>
+                    battle.flags?.includes(signature + suffix) ?? false,
+                ),
                 flags.map((_, index) => index === choice),
               )
             }
@@ -1277,8 +1280,17 @@ for (const identity of IDENTITY_ARCS) {
                 }
                 const station = boss.signatureCounter
                 if (station) {
-                  const approach = reachableCells(battle.map, battle.units, unit)
-                    .filter((cell) => availableMove(battle, cell) && gridDistance(cell, station) <= 1 && cell.cost < unit.ap)
+                  const approach = reachableCells(
+                    battle.map,
+                    battle.units,
+                    unit,
+                  )
+                    .filter(
+                      (cell) =>
+                        availableMove(battle, cell) &&
+                        gridDistance(cell, station) <= 1 &&
+                        cell.cost < unit.ap,
+                    )
                     .sort((a, b) => a.cost - b.cost)[0]
                   if (approach && moveSelected(battle, approach)) {
                     actions++

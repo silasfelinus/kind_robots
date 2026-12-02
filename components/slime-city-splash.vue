@@ -68,16 +68,6 @@
           Six rival crews. Seven districts. One radioactive megacity.
         </p>
         <button
-          type="button"
-          class="scs-alpha-trigger"
-          aria-haspopup="dialog"
-          aria-controls="slime-alpha-dialog"
-          data-testid="slime-alpha-trigger"
-          @click="alphaDialog?.showModal()"
-        >
-          Alpha
-        </button>
-        <button
           v-if="lab.journeyOpen && canContinue"
           type="button"
           class="scs-continue"
@@ -276,38 +266,6 @@
         </button>
       </nav>
     </div>
-    <dialog
-      id="slime-alpha-dialog"
-      ref="alphaDialog"
-      class="scs-alpha"
-      aria-labelledby="slime-alpha-heading"
-      data-testid="slime-alpha-notice"
-      @click.self="alphaDialog?.close()"
-    >
-      <div class="scs-alpha-inner">
-        <div class="scs-alpha-heading">
-          <strong id="slime-alpha-heading">Alpha</strong>
-          <button
-            type="button"
-            class="scs-trophies-close"
-            aria-label="Close Alpha notice"
-            @click="alphaDialog?.close()"
-          >
-            CLOSE
-          </button>
-        </div>
-        <p>
-          This game is in Alpha and in highly active development. Any cards and
-          rules are subject to change.
-        </p>
-        <p>
-          Feedback, Requests, Extortion letters and Death Threats can be sent
-          <NuxtLink to="/play/slime-city-feedback" @click="alphaDialog?.close()"
-            >here</NuxtLink
-          >.
-        </p>
-      </div>
-    </dialog>
   </section>
 </template>
 
@@ -471,7 +429,6 @@ const slimeCityFallbacks: Readonly<Record<string, number | null>> = {
 }
 
 const achievementsOpen = ref(false)
-const alphaDialog = ref<HTMLDialogElement | null>(null)
 
 /** Title-console Scrapbook: open the Journey on its endings gallery. */
 function openScrapbook(): void {
@@ -1257,82 +1214,6 @@ onBeforeUnmount(() => clearTimeout(timer))
   .scs-toxic {
     display: none;
   }
-}
-.scs-alpha-trigger {
-  align-self: center;
-  min-height: 2rem;
-  padding: 0.35rem 1.1rem;
-  background: #d5ff22;
-  color: #140e1b;
-  font-weight: 950;
-  font-style: italic;
-  letter-spacing: 0.08em;
-  clip-path: polygon(
-    4% 0,
-    24% 8%,
-    42% 0,
-    64% 8%,
-    97% 0,
-    94% 31%,
-    100% 52%,
-    93% 76%,
-    97% 100%,
-    67% 92%,
-    42% 100%,
-    18% 93%,
-    0 100%,
-    5% 66%,
-    0 43%
-  );
-  cursor: pointer;
-}
-.scs-alpha-trigger:hover,
-.scs-alpha-trigger:focus-visible {
-  background: #fff4d9;
-  color: #140e1b;
-}
-.scs-alpha {
-  position: fixed;
-  inset: 0;
-  margin: auto;
-  width: min(34rem, calc(100% - 2rem));
-  max-height: calc(100% - 2rem);
-  padding: 0;
-  overflow: auto;
-  border: 2px solid #d5ff22;
-  background: #140e1b;
-  color: #fff4d9;
-  font-size: 1rem;
-  line-height: 1.5;
-  text-align: left;
-  box-shadow: 5px 5px 0 #ff299e;
-}
-.scs-alpha::backdrop {
-  background: #08060ad9;
-}
-.scs-alpha-inner {
-  padding: 1rem;
-}
-.scs-alpha-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-}
-.scs-alpha strong {
-  color: #d5ff22;
-  font-weight: 1000;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-.scs-alpha p {
-  margin: 0.6rem 0;
-}
-.scs-alpha a {
-  color: #d5ff22;
-  font-weight: 800;
-  text-decoration: underline;
-  text-underline-offset: 0.15em;
 }
 .scs-control-art {
   border-radius: 0;

@@ -1,6 +1,10 @@
 // Silas, 2026-12-01 PT: "We seem to have fully lost the link to [Monstrique]
 // even on admin accounts. It should only be visible on admin accounts, but I
 // should see it and the links."
+// Silas, 2026-12-02 PT, after the t-013 handoff: "We should be public and
+// ready to go" -> everyone, listed under Play, no promotion. The Play game is
+// open to every viewer (general edition; mature stays adult + opt-in, never
+// CHILD). The Studio preview stays admin-only.
 //
 // Pins the navigation matrix for both MONSTRIQUE tabs through the same
 // pipeline channelContentStore.visibleChannels runs: role filter, permission
@@ -89,42 +93,45 @@ function navRoutes(user: Viewer): string[] {
   )
 }
 
-const viewers: Record<string, { user: Viewer; sees: boolean }> = {
-  guest: { user: null, sees: false },
+const viewers: Record<string, { user: Viewer; studio: boolean }> = {
+  guest: { user: null, studio: false },
   user: {
     user: { Role: 'USER', roles: ['USER'], showMature: false },
-    sees: false,
+    studio: false,
   },
   'mature user': {
     user: { Role: 'USER', roles: ['USER'], showMature: true },
-    sees: false,
+    studio: false,
   },
   child: {
     user: { Role: 'CHILD', roles: ['CHILD'], showMature: false },
-    sees: false,
+    studio: false,
   },
   'admin, mature on': {
     user: { Role: 'ADMIN', roles: ['ADMIN'], showMature: true },
-    sees: true,
+    studio: true,
   },
   'admin, mature off': {
     user: { Role: 'ADMIN', roles: ['ADMIN'], showMature: false },
-    sees: true,
+    studio: true,
   },
   'CHILD+ADMIN, mature on': {
     user: { Role: 'ADMIN', roles: ['ADMIN', 'CHILD'], showMature: true },
-    sees: false,
+    studio: false,
   },
   'CHILD+ADMIN (primary CHILD)': {
     user: { Role: 'CHILD', roles: ['CHILD', 'ADMIN'], showMature: false },
-    sees: false,
+    studio: false,
   },
 }
 
-for (const [name, { user, sees }] of Object.entries(viewers)) {
+for (const [name, { user, studio }] of Object.entries(viewers)) {
   const routes = navRoutes(user)
   const visible = visibleFor(user)
-  for (const route of [GAME, STUDIO]) {
+  for (const [route, sees, role] of [
+    [GAME, true, ''],
+    [STUDIO, studio, 'ADMIN'],
+  ] as const) {
     assert.equal(
       routes.includes(route),
       sees,
@@ -139,7 +146,7 @@ for (const [name, { user, sees }] of Object.entries(viewers)) {
       sees,
       `${name}: direct route ${route} should be ${sees ? 'open' : 'guarded'}`,
     )
-    assert.equal(access.requiredRole, 'ADMIN')
+    assert.equal(access.requiredRole || '', role)
   }
 }
 
@@ -148,7 +155,11 @@ const game = channels
   ?.tabs.find((tab) => tab.route === GAME)
 assert.ok(game, 'the Play tab for the general edition exists')
 assert.equal(game.navigation, true)
-assert.equal(game.requiredPermission, 'adult')
+assert.ok(!game.requiredRole, 'the Play tab is public: no requiredRole')
+assert.ok(
+  !game.requiredPermission,
+  'the Play tab is public: the edition, not the link, is mature-gated',
+)
 const studio = channels
   .find((channel) => channel.channelKey === 'admin')
   ?.tabs.find((tab) => tab.route === STUDIO)
@@ -183,5 +194,5 @@ assert.match(
 )
 
 console.log(
-  'Monstrique nav visibility: admins see the game and Studio links with mature on or off; guests, users, CHILD and CHILD+ADMIN see neither and are route-guarded',
+  'Monstrique nav visibility: every viewer sees and can open the Play game; admins see the Studio with mature on or off; guests, users, CHILD and CHILD+ADMIN are kept out of the Studio',
 )

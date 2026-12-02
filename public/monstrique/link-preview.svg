@@ -48,10 +48,10 @@
     <rect x="30" y="196" width="540" height="6" fill="url(#neon)"/>
     <text x="30" y="258" font-family="Georgia, serif" font-style="italic" font-size="36" fill="#2c2b3b">Fame. Fangs. Very bad contracts.</text>
     <text x="30" y="324" font-family="Helvetica, Arial, sans-serif" font-size="25" fill="#2c2b3b">A Midnight City mystery game.</text>
-    <text x="30" y="360" font-family="Helvetica, Arial, sans-serif" font-size="25" fill="#2c2b3b">In private preview for now.</text>
+    <text x="30" y="360" font-family="Helvetica, Arial, sans-serif" font-size="25" fill="#2c2b3b">Free in your browser, no account needed.</text>
     <g transform="translate(490 400) rotate(-10)">
-      <rect x="-85" y="-30" width="170" height="60" rx="8" fill="none" stroke="#c0304f" stroke-width="5"/>
-      <text x="0" y="12" text-anchor="middle" font-family="Courier New, monospace" font-weight="bold" font-size="30" fill="#c0304f">PRIVATE</text>
+      <rect x="-70" y="-30" width="140" height="60" rx="8" fill="none" stroke="#c0304f" stroke-width="5"/>
+      <text x="0" y="12" text-anchor="middle" font-family="Courier New, monospace" font-weight="bold" font-size="30" fill="#c0304f">OPEN</text>
     </g>
   </g>
   <text x="1140" y="600" text-anchor="end" font-family="Helvetica, Arial, sans-serif" font-size="22" fill="#8ce0e2" letter-spacing="2">kindrobots.org</text>

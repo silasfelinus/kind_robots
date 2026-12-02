@@ -62,11 +62,10 @@ assert.match(api, /Cache-Control', 'private, no-store'/)
 assert.doesNotMatch(api, /getQuery\(|showMature=true/)
 assert.match(launcher, /channelKey: arcade/)
 assert.match(launcher, /route: \/play\/monstrique/)
-// Silas 2026-12-01 supersedes the public Play route (#4903): admin accounts
-// only, never CHILD, and the edition itself is not mature-gated.
-assert.match(launcher, /^requiredRole: ADMIN$/m)
-assert.match(launcher, /^requiredPermission: adult$/m)
-assert.doesNotMatch(launcher, /requiredPermission: mature/)
+// Silas 2026-12-02 PT ("We should be public and ready to go") reopens the
+// public Play route (#4903) that 2026-12-01 had made admin-only. The edition,
+// not the link, is mature-gated.
+assert.doesNotMatch(launcher, /requiredPermission: mature|requiredRole: ADMIN/)
 assert.match(page, /<MonstrexxFront[\s\S]*public-edition/)
 assert.match(page, /<MonstressConventionScene[\s\S]*public-edition/)
 assert.match(

@@ -71,6 +71,7 @@ export type RallySave = {
   route?: 'ridge' | 'canyon'
   gems?: number[]
   rallyCleared?: boolean
+  usedTandem?: boolean
 }
 
 const integer = (n: unknown, min: number, max: number): n is number =>
@@ -109,5 +110,6 @@ export function readRallySave(raw: unknown): RallySave | null {
       ? { gems: [...new Set(s.gems.filter((n) => integer(n, 1, 25)))] }
       : {}),
     ...(s.rallyCleared === true ? { rallyCleared: true } : {}),
+    ...(s.usedTandem === true ? { usedTandem: true } : {}),
   }
 }

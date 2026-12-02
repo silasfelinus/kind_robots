@@ -92,7 +92,7 @@ type Inner = {
   shells: { x: number }[]
   bombs: { wx: number; y: number }[]
   pursuers: { x: number; passed: boolean; gone: boolean }[]
-  fwd: { x: number; y: number; ox: number } | null
+  fwd: { x: number; y: number; ox: number; dir?: -1 | 1 } | null
   ups: { x: number; y: number; ox?: number }[]
   airBonus: boolean
   report: { data: { moon: number; bonus: number } } | null
@@ -112,8 +112,10 @@ type Inner = {
   tyres: boolean
   guardian: Guardian | null
   guardianCleared: boolean
+  scoreBoard: string | null
+  setPlayers(count: number): void
   damageGuardian(): void
-  update(input: InputFrame): void
+  update(input: InputFrame, players?: InputFrame[]): void
   startSection(section: number, rewind?: boolean): void
 }
 
@@ -914,6 +916,64 @@ for (const section of [10, 15]) {
   canyon.startSection(16)
   assert.equal(canyon.gemX, null, 'collected gem does not respawn on retry')
 }
+// Tandem: seat one drives; seat two chooses shot direction and operates the turret.
+{
+  const g = roverRamble.create({
+    rng: mulberry32(17),
+    sound: { play: () => {} },
+    demo: false,
+    hiScore: 0,
+    players: 2,
+  }) as unknown as Inner
+  g.obstacles = []
+  g.cues = []
+  g.update(press('right', 'a'), [press('right', 'a'), idle()])
+  assert.ok(g.speed > 1.6)
+  assert.equal(g.fwd, null, 'the driver cannot fire the gunner weapon')
+  assert.equal(g.ups.length, 0)
+  const speed = g.speed
+  g.update(idle(), [idle(), press('up', 'a')])
+  assert.equal(g.alt, 0, 'gunner aim does not jump the rover')
+  assert.equal(g.fwd, null)
+  assert.equal(g.ups.length, 1)
+  assert.ok(g.speed < speed, 'gunner does not steer the throttle')
+  g.update(idle(), [idle(), press('left', 'a')])
+  const shot = () => g.fwd
+  assert.equal(shot()?.dir, -1)
+  const x = shot()!.x
+  g.update(idle(), [idle(), idle()])
+  assert.ok(shot()!.x < x, 'rear zap travels backward')
+  g.fwd = null
+  g.update(idle(), [idle(), press('a')])
+  assert.equal(shot()?.dir, 1)
+  assert.equal(g.scoreBoard, null, 'Tandem is not ranked as a solo run')
+  g.setPlayers(1)
+  assert.equal(g.scoreBoard, null, 'dropping a seat cannot restore ranking')
+  assert.equal(readRallySave(g.save)?.usedTandem, true)
+  const resumed = roverRamble.create({
+    rng: mulberry32(17),
+    sound: { play: () => {} },
+    demo: false,
+    hiScore: 0,
+    resume: g.save,
+  }) as unknown as Inner
+  assert.equal(resumed.scoreBoard, null, 'resuming cannot launder a co-op score')
+}
+{
+  const g = bare()
+  g.setPlayers(2)
+  g.pods = [{ kind: 'turret', cargo: false }]
+  run(g, 50)
+  g.pursuers = [{ x: g.wx - 65, passed: false, gone: false }]
+  g.update(idle(), [idle(), idle()])
+  assert.equal(g.pursuers[0]?.gone, false, 'Tandem turret waits for its gunner')
+  g.update(idle(), [idle(), press('b')])
+  assert.ok(
+    g.pursuers.length === 0 || g.pursuers[0]?.gone,
+    'gunner activates the turret against a pursuer',
+  )
+}
+
 console.log(
-  'Rover Ramble course, Tow Train, Rime, Cinder, Prism and Far Side: ok',
+  'Rover Ramble course, Tow Train, Rime, Cinder, Prism, Far Side and Tandem: ok',
 )

@@ -153,7 +153,7 @@ type Ob = {
   t: number
   dir: number
 }
-type Shot = { x: number; y: number; ox: number }
+type Shot = { x: number; y: number; ox: number; dir?: -1 | 1 }
 type SpriteKind = 'sprite' | 'zig' | 'bomber' | 'prism'
 type Sprite = {
   kind: SpriteKind
@@ -633,6 +633,8 @@ class RoverRamble implements ArcadeGameInstance {
   private sound: ArcadeGameOptions['sound']
   private demo: boolean
   private hiScore: number
+  private tandem: boolean
+  private usedTandem: boolean
 
   private pods: Pod[] = []
   private trail = resetTrail(40)
@@ -694,6 +696,8 @@ class RoverRamble implements ArcadeGameInstance {
     this.sound = options.sound
     this.demo = options.demo
     this.hiScore = options.hiScore
+    this.tandem = !this.demo && options.players === 2
+    this.usedTandem = this.tandem
     this.interactiveGarage = options.selectScreen === true
     const saved = this.demo ? null : readRallySave(options.resume)
     if (saved) {
@@ -707,6 +711,7 @@ class RoverRamble implements ArcadeGameInstance {
       this.route = saved.route
       this.gems = new Set(saved.gems ?? [])
       this.rallyCleared = saved.rallyCleared === true
+      this.usedTandem ||= saved.usedTandem === true
       this.nextExtra =
         EXTRA_AT +
         Math.max(0, Math.ceil((this.score - EXTRA_AT + 1) / (EXTRA_AT * 2))) *
@@ -720,6 +725,18 @@ class RoverRamble implements ArcadeGameInstance {
 
   get save(): RallySave | null | undefined {
     return this.demo ? undefined : this.checkpointSave
+  }
+
+  get scoreBoard(): string | null {
+    return this.usedTandem ? null : 'rover-ramble'
+  }
+
+  setPlayers(count: number) {
+    if (this.demo) return
+    this.tandem = count === 2
+    this.usedTandem ||= this.tandem
+    if (this.usedTandem && this.checkpointSave)
+      this.checkpointSave = { ...this.checkpointSave, usedTandem: true }
   }
 
   private get moon(): number {
@@ -754,6 +771,7 @@ class RoverRamble implements ArcadeGameInstance {
       ...(this.route ? { route: this.route } : {}),
       ...(this.gems.size ? { gems: [...this.gems] } : {}),
       ...(this.rallyCleared ? { rallyCleared: true } : {}),
+      ...(this.usedTandem ? { usedTandem: true } : {}),
     }
   }
 
@@ -812,7 +830,7 @@ class RoverRamble implements ArcadeGameInstance {
     this.saveCheckpoint()
   }
 
-  private updateTrain() {
+  private updateTrain(gunnerTurret = false) {
     recordTrail(this.trail, { x: this.wx, alt: this.alt })
     if (
       this.crateX !== null &&
@@ -857,9 +875,10 @@ class RoverRamble implements ArcadeGameInstance {
         break
       }
     }
-    if (++this.turretClock < 45) return
-    this.turretClock = 0
+    this.turretClock = Math.min(45, this.turretClock + 1)
+    if (this.turretClock < 45 || (this.tandem && !gunnerTurret)) return
     if (!this.pods.some((p) => p.kind === 'turret')) return
+    this.turretClock = 0
     if (this.guardian?.kind === 'grinder' && this.guardian.phase === 1) {
       this.damageGuardian()
       return
@@ -962,7 +981,7 @@ class RoverRamble implements ArcadeGameInstance {
 
   // --- update ------------------------------------------------------------------
 
-  update(input: InputFrame) {
+  update(input: InputFrame, players?: InputFrame[]) {
     this.tick++
     this.updateEffects()
     if (this.banner && --this.banner.ticks <= 0) this.banner = null
@@ -987,10 +1006,20 @@ class RoverRamble implements ArcadeGameInstance {
     const controls = this.demo ? this.demoInput() : input
     this.sectionTicks++
     this.moonTicks++
+    const gunner = this.tandem ? players?.[1] : undefined
     this.drive(controls)
+    if (gunner?.pressed.a) {
+      this.fire(
+        gunner.held.up
+          ? 'up'
+          : gunner.held.left
+            ? 'back'
+            : 'forward',
+      )
+    }
     this.updateObstacles()
     if (this.crash > 0) return
-    this.updateTrain()
+    this.updateTrain(gunner?.held.b || gunner?.pressed.b)
     this.updateGem()
     if (this.flareTicks > 0) this.flareTicks--
     this.updateCues()
@@ -1046,7 +1075,7 @@ class RoverRamble implements ArcadeGameInstance {
         this.land()
       }
     }
-    if (input.pressed.a) this.fire()
+    if (!this.tandem && input.pressed.a) this.fire()
   }
 
   private land() {
@@ -1057,17 +1086,22 @@ class RoverRamble implements ArcadeGameInstance {
     this.sound.play('extra')
   }
 
-  private fire() {
+  private fire(direction: 'both' | 'forward' | 'up' | 'back' = 'both') {
     let fired = false
-    if (!this.fwd) {
+    if (direction !== 'up' && !this.fwd) {
+      const dir = direction === 'back' ? -1 : 1
       this.fwd = {
-        x: this.wx + ROVER_HALF,
+        x: this.wx + ROVER_HALF * dir,
         y: GROUND - 8 - this.alt,
         ox: this.wx,
+        dir,
       }
       fired = true
     }
-    if (this.ups.length < MAX_UP_SHOTS) {
+    if (
+      (direction === 'both' || direction === 'up') &&
+      this.ups.length < MAX_UP_SHOTS
+    ) {
       this.ups.push({ x: this.wx - 4, y: GROUND - 14 - this.alt, ox: 0 })
       fired = true
     }
@@ -1363,7 +1397,7 @@ class RoverRamble implements ArcadeGameInstance {
   private updateShots() {
     if (this.fwd) {
       const shot = this.fwd
-      shot.x += SHOT_SPEED
+      shot.x += SHOT_SPEED * (shot.dir ?? 1)
       const crystal = this.obstacles.find(
         (o) => o.kind === 'crystal' && !o.gone && Math.abs(o.x - shot.x) < 10,
       )
@@ -1401,7 +1435,10 @@ class RoverRamble implements ArcadeGameInstance {
           Math.abs(sp.y - shot.y) < 9,
       )
       const chaser = this.pursuers.find(
-        (p) => p.passed && !p.gone && Math.abs(p.x - shot.x) < 12,
+        (p) =>
+          (shot.dir === -1 ? !p.passed : p.passed) &&
+          !p.gone &&
+          Math.abs(p.x - shot.x) < 12,
       )
       if (target) {
         this.zapGround(target)
@@ -1415,7 +1452,7 @@ class RoverRamble implements ArcadeGameInstance {
         this.sparks(sx, GROUND - 8, '#c4b5fd', 14)
         this.sound.play('boom')
         this.fwd = null
-      } else if (shot.x - shot.ox > SHOT_RANGE) this.fwd = null
+      } else if (Math.abs(shot.x - shot.ox) > SHOT_RANGE) this.fwd = null
     }
     for (const s of this.ups) {
       s.y -= SHOT_SPEED
@@ -2107,7 +2144,7 @@ class RoverRamble implements ArcadeGameInstance {
       const y = Math.round(this.fwd.y)
       glow(g, x, y, 10, RAMPS.gold[3], 0.6)
       g.fillStyle = rgba(RAMPS.gold[2], 0.55)
-      g.fillRect(x - 10, y - 1, 7, 2)
+      g.fillRect(this.fwd.dir === -1 ? x + 3 : x - 10, y - 1, 7, 2)
       g.fillStyle = RAMPS.gold[3]
       g.fillRect(x - 4, y - 1, 8, 3)
       g.fillStyle = '#ffffff'
@@ -3073,6 +3110,12 @@ class RoverRamble implements ArcadeGameInstance {
       outline: INK,
     })
     this.renderRearView(g)
+    if (this.tandem)
+      drawText(g, 'P1 DRIVE  P2 GUN', W / 2, H - 12, {
+        align: 'center',
+        color: RAMPS.teal[4],
+        outline: INK,
+      })
     if (this.route)
       drawText(g, this.route === 'ridge' ? '^ RIDGE' : 'V CANYON', 147, 30, {
         color: RAMPS.teal[4],

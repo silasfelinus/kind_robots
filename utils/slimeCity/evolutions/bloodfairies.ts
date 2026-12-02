@@ -43,11 +43,16 @@ export const BLOODFAIRY_EVOLUTIONS: Record<string, CardEvolution> = {
   // Trajectory: EARLY BLOOMER / ROLE SHIFT. The glass-cannon striker trades
   // its own hits for a band-wide amp. Counterplay: area blasts flatten the
   // backup singers; the wall never strikes, so ignore it and hit the band.
+  // Card review #1391 (Silas, 2026-12-01 PT): "Swarm minions should be
+  // stronger. Create a 1/1 3/3 two 5/5's": a backup singer at every level.
   's1-riot-choir': {
     levelOneText: 'A fragile harmony that needs other voices.',
-    2: stage('Three-Part Harmony', [], {
-      aura: { n: 1, to: 'adjacentAllies' },
-    }),
+    1: stage('Open Harmony', [on('enter', summon('nearest', 1, 1, ['swarm']))]),
+    2: stage(
+      'Three-Part Harmony',
+      [on('enter', summon('nearest', 3, 3, ['swarm']))],
+      { aura: { n: 1, to: 'adjacentAllies' } },
+    ),
     3: stage('Wall of Sound', [], {
       pacifist: true,
       aura: { n: 1, to: 'otherAllies' },
@@ -57,7 +62,7 @@ export const BLOODFAIRY_EVOLUTIONS: Record<string, CardEvolution> = {
     choice: {
       stage: stage(
         'Backup Singers',
-        [on('enter', summon('neighbors', 1, 1, ['swarm']))],
+        [on('enter', summon('neighbors', 5, 5, ['swarm']))],
         { aura: { n: 1, to: 'adjacentAllies' } },
       ),
       cpu: 'crowd',
@@ -179,8 +184,10 @@ export const BLOODFAIRY_EVOLUTIONS: Record<string, CardEvolution> = {
   // striking and lure a worn-down rival across the alley to its side.
   's1-blood-mic': {
     levelOneText: 'This borrowed microphone drinks from hits.',
-    1: stage('Open Mic', [on('tap', charm('across', 2))]),
-    2: stage('Pass the Mic', [on('tap', charm('across', 3))]),
+    // Card review #1396: "Stunned at -5 power for each": read as a charm
+    // reach of 5 life or less at every level (it was 2/3/5).
+    1: stage('Open Mic', [on('tap', charm('across', 5))]),
+    2: stage('Pass the Mic', [on('tap', charm('across', 5))]),
     3: stage('Blood Karaoke Finale', [on('tap', charm('across', 5))]),
   },
   // Arc: a roadie with a megaphone -> each hit calls the neighbors in ->

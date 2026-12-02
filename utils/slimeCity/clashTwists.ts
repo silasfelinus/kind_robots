@@ -149,9 +149,9 @@ export const CLASH_TWISTS: Record<string, [string, string, string]> = {
     'Arm a trap here and in each empty neighboring alley.',
   ],
   sonar: [
-    'Disarm a rival trap in one alley.',
-    'Disarm rival traps in this and adjacent alleys; draw one card.',
-    'Disarm rival traps in all five alleys; draw two cards.',
+    'Disarm a rival trap in one alley. No trap: draw 1.',
+    'Disarm rival traps in this and adjacent alleys; draw one card. No trap: draw 1.',
+    'Disarm rival traps in all five alleys; draw two cards. No trap: draw 1.',
   ],
   repo: [
     '',

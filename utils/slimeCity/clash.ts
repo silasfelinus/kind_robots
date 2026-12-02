@@ -368,11 +368,22 @@ const evolutionMoment = (
  * A card's old mana cost becomes a balance tier, NOT a second resource.
  * Signature cards and 4+-tier cards are power plays, consuming both slots.
  */
+/**
+ * One play versus two (Silas, 2026-12-01 PT: "I did not do a great job of
+ * considering 1 versus 2 card plays. Please feel free to adjust anything for
+ * balance"). A seeded audit over all 300 core cards (the matchup suite's deck
+ * plans, 6,480 CPU games) found two-play spells, traps and gear chosen in a
+ * median 3% of the games they sat in, and their side won 39% of the games
+ * they were cast; hitting 1.5x harder only moved them to 2%. So a special
+ * always costs one play, as Encore or Die already did; only fighters that
+ * cost 4+ and crew signatures take both. CLASH-only: legacy mana costs stay.
+ */
+/** A trap sweep that finds nothing still draws (one-vs-two-play pass: once
+ * every special cost one play, the sweeps sat dead in hand, chosen in about
+ * 2% of the bouts they were dealt). */
+export const CLASH_SCAN_CONSOLATION = ' No trap: draw 1.'
 export function clashPlayCost(card: Card): 1 | 2 {
-  // Encore or Die grants one vulnerable singer LEECH on its first play.
-  // It must be a usable 1-slot support choice, not a two-slot blank upgrade
-  // tax. This override is CLASH-only; legacy mana cost stays unchanged.
-  if (card.id === 's3-bloodfairies-encore') return 1
+  if (card.kind !== 'creature') return 1
   return card.signature || card.cost >= 4 ? 2 : 1
 }
 /**
@@ -459,28 +470,39 @@ export const CLASH_V2_CREW_ADJUSTMENT: CrewLifeTuning = {
     // Silas's card review (2026-12-01 PT) raised 21 cards' numbers; these
     // offsets on the crews' other fighters hold every crew at 48.5-52.5%
     // on the acceptance seeds (from Bloodfairies 59.8%, Undertow 43.0%).
-    catgirls: [-0.5, 0, 0],
+    // One play versus two (2026-12-01 PT): specials always cost one play
+    // and the CPU weighs two-play fighters more fairly, which lifted
+    // Undertow's big fighters (60.9%) and sank the Catgirls (39.2%). These
+    // offsets (with the opening and cardLife entries below) hold every crew
+    // at 45.7-54.1% over four base and two mythic seed sets (27,000 games),
+    // worst pairing 32.0%; the 40 acceptance seeds read 47.0-55.3%.
+    catgirls: [0, 0.5, 0],
     ironjaw: [-1, -1, -0.5],
     // Notes #1358-#1387 (slime-city/t-087) raised Anarkiss spells, gear and
     // bursts and the Exchange's boss healing; re-tuned by CPU sweep over
     // three 40-seed sets (3,600 games): every crew 45.3-55.3% (acceptance
     // 46.5-52.3%, worst head-to-head 31.3%) and 46.3-51.9% with mythic decks.
     bloodfairies: [-0.5, 0, -0.5],
-    undertow: [0, -1, -0.5],
+    undertow: [-0.5, -1.5, -0.5],
     riot: [-0.5, 0, 0],
     exchange: [0, -0.5, -0.5],
   },
   opening: {
-    exchange: [0, 0.5],
-    ironjaw: [0, 0.5],
+    ironjaw: [0, 1],
     riot: [0, 0.5],
   },
   // Two supporting fighters get an extra point of opening durability so
   // they can establish a plated line before the ambush-heavy crews strike.
-  cardLife: { welder: [1, 0, 0], 's1-scrap-welder': [1, 0, 0] },
+  // Calico's point: the one-vs-two-play retune (Catgirls 44.3% on one seed
+  // set without it).
+  cardLife: {
+    welder: [1, 0, 0],
+    's1-scrap-welder': [1, 0, 0],
+    calico: [1, 0, 0],
+  },
 }
-// Two-slot damage specials need a substantial immediate payoff to compete
-// with the two one-slot plays available in the same turn.
+// Damage specials that once cost two plays keep their extra punch now that
+// every special costs one (see clashPlayCost).
 const CLASH_V2_HEAVY_DAMAGE: Partial<Record<string, number>> = {
   's2-exchange-compound-interest-notice': 3,
   's3-exchange-compound-notice': 3,
@@ -488,6 +510,9 @@ const CLASH_V2_HEAVY_DAMAGE: Partial<Record<string, number>> = {
   's2-bloodfairies-glitterglass-flood': 4,
   's3-bloodfairies-cathedral-noise': 2,
   's2-riot-friendly-fire-rehearsal': 2,
+  // The Chapel's Tithe hit for 1 and sat near-dead (2.7% of its bouts)
+  // once every special cost one play.
+  foreclosure: 1,
 }
 export const CLASH_TRAIT_TEXT: Record<Keyword, string> = {
   ambush: 'Ambush: attacks immediately; +1 first strike.',
@@ -545,7 +570,9 @@ export function clashBalance(
   version: ClashBalanceVersion = CLASH_BALANCE_VERSION,
 ): ClashCardBalance {
   const plays = clashPlayCost(card)
-  const heavy = plays === 2
+  // A special's numbers still scale with its printed cost: every special
+  // costs one play, but a cost-4+ special keeps its bigger curve.
+  const heavy = plays === 2 || (card.kind !== 'creature' && card.cost >= 4)
   const lv = clamp(Math.round(level), 1, CLASH_MAX_LEVEL)
   const tier = (lv - 1) as 0 | 1 | 2
   const ramp = POWER_RAMP[tier]
@@ -893,7 +920,8 @@ function clashBaseText(
           ? ' and draw two cards.'
           : b.level > 1
             ? ' and draw a card.'
-            : '.')
+            : '.') +
+        CLASH_SCAN_CONSOLATION
       )
     case 'chaos':
       return 'Deal 1–' + b.power + ' to a rival fighter.'
@@ -1202,7 +1230,9 @@ export const CLASH_FIGHTERS_FIRST: Partial<
       's3-bloodfairies-headliner',
       's3-bloodfairies-mosh-firefly',
       's2-bloodfairies-earworm-feedback',
-      's3-bloodfairies-van-radio',
+      // Starter refresh: Festival Triage for Van Radio (the CPU sweep's
+      // Bloodfairies starter gained about ten points without the radio).
+      's3-bloodfairies-festival-triage',
     ],
   },
   ironjaw: {
@@ -1210,11 +1240,18 @@ export const CLASH_FIGHTERS_FIRST: Partial<
     in: ['s2-ironjaw-foundry-lion', 's1-scrap-welder'],
   },
   riot: {
-    out: ['s2-riot-homemade-bottle-rocket', 'firebreak-parade', 'fusevest'],
+    out: [
+      's2-riot-homemade-bottle-rocket',
+      'firebreak-parade',
+      'fusevest',
+      's3-riot-low-budget-grenade',
+    ],
     in: [
       's3-riot-alley-prophet',
       's1-blast-radius',
       's2-riot-radioactive-parade-float',
+      // Starter refresh: Wrong Side of the Blast for Pocket Squib.
+      's3-riot-wrong-side-of-blast',
     ],
   },
   undertow: {
@@ -1222,16 +1259,28 @@ export const CLASH_FIGHTERS_FIRST: Partial<
       's3-undertow-floodgate-clamp',
       's2-undertow-culvert-tollwire',
       'drysuit',
+      'blackout',
     ],
     in: [
       's1-static-listener',
       's3-undertow-quiet-listener',
       's3-undertow-needle-rain-agent',
+      // Starter refresh: Long Drain Sting for Signal Blackout.
+      's3-undertow-long-drain-sting',
     ],
   },
   exchange: {
-    out: ['s3-exchange-escrow-snare', 's2-exchange-executive-health-coverage'],
-    in: ['audit-fiend', 's3-exchange-mortgage-minotaur'],
+    out: [
+      's3-exchange-escrow-snare',
+      's2-exchange-executive-health-coverage',
+      'debt-holiday',
+    ],
+    in: [
+      'audit-fiend',
+      's3-exchange-mortgage-minotaur',
+      // Starter refresh: Compound Notice for Drowned Reprieve.
+      's3-exchange-compound-notice',
+    ],
   },
 }
 /**
@@ -1548,9 +1597,7 @@ function stun(u: ClashUnit): void {
 }
 /** One-play snares are armor-cutters (see springTrap). */
 function isArmorCutterSnare(card: Card): boolean {
-  return (
-    card.kind === 'trap' && card.effect === 'snare' && clashPlayCost(card) === 1
-  )
+  return card.kind === 'trap' && card.effect === 'snare' && card.cost < 4
 }
 /**
  * The trap a rival fighter arriving in `lane` springs: the trap in that alley,
@@ -3063,6 +3110,7 @@ export function playClash(
       for (const trap of removed)
         if (!trap.token) s.discards[foe].push(trap.cardId)
       if (level > 1) draw(s, side, id === 'sonar' ? level - 1 : level - 2)
+      if (!removed.length) draw(s, side, 1)
     } else if (target) {
       switch (card.effect) {
         case 'heal':
@@ -4619,6 +4667,13 @@ function cpuTrapEffectValue(
  * unchanged.
  */
 export const CLASH_CPU_TWO_SLOT_MARGIN = 0
+/**
+ * A two-play fighter is weighed against twice the best one-play option;
+ * this share of the second-best one-play option softens that when the pair
+ * is uneven (the one-vs-two-play audit, 2026-12-01 PT: two-play fighters
+ * were chosen in a median 16% of the games they sat in).
+ */
+export const CLASH_CPU_TWO_SLOT_FIGHTER_PAIR = 0.12
 export function chooseClashCpuPlay<
   T extends {
     score: number
@@ -4647,7 +4702,7 @@ export function chooseClashCpuPlay<
   for (const c of candidates) {
     if (c.slots < 2) continue
     const m = c.fighter
-      ? c.score / 2 - one
+      ? c.score / 2 - one + partner * CLASH_CPU_TWO_SLOT_FIGHTER_PAIR
       : c.score - one - partner - CLASH_CPU_TWO_SLOT_MARGIN
     if (m > margin) {
       best = c
@@ -4885,7 +4940,7 @@ export function chooseClashCpu(
       } else if (card.effect === 'scan')
         score = s.traps.some((t) => t.side === foeSide && t.lane === lane)
           ? 5
-          : 0.5
+          : 2
       else if (aim(card) === 'own') {
         const across = unitAt(s, foeSide, lane)
         score =

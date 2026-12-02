@@ -138,6 +138,13 @@ export const BASE_CARD_IDS: readonly string[] = [
   'merc-fungal-bouncer',
   'merc-smog-moth',
   'merc-union-owl',
+  // One-vs-two-play starter refresh (2026-12-01 PT): once every special cost
+  // one play, these joined four starters. Appended; the cards they replaced
+  // stay owned.
+  's3-bloodfairies-festival-triage',
+  's3-riot-wrong-side-of-blast',
+  's3-undertow-long-drain-sting',
+  's3-exchange-compound-notice',
 ]
 export const BASE_CARD_SET: ReadonlySet<string> = new Set(BASE_CARD_IDS)
 

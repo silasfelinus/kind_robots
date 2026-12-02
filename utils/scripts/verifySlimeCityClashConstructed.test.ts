@@ -98,8 +98,10 @@ export function constructedDecks(team: TeamId): Deck[] {
     while (mercs.includes(hired[next]!)) next++
     mercs[i] = hired[next++]!
   }
+  // Every special costs one play since the one-vs-two-play pass, so heavy
+  // means two-play fighters, then the costliest cards.
   const heavyFirst = [...pool]
-    .sort((a, b) => clashPlayCost(b) - clashPlayCost(a))
+    .sort((a, b) => clashPlayCost(b) - clashPlayCost(a) || b.cost - a.cost)
     .map((c) => c.id)
   return [
     { team, name: 'starter', cards: starter },
@@ -121,7 +123,7 @@ export function constructedDecks(team: TeamId): Deck[] {
       cards: fill(team, [...starterFighters.slice(0, 8), ...specials]),
     },
     { team, name: 'mercs', cards: mercs },
-    // Every two-slot card in the crew first.
+    // Every two-play fighter in the crew first, then the costliest cards.
     { team, name: 'heavy', cards: fill(team, heavyFirst) },
   ]
 }

@@ -490,7 +490,9 @@ function pick(team: TeamId): void {
   font-size: clamp(0.6rem, 1.2vw, 0.8rem);
   font-weight: 850;
   line-height: 1.15;
-  overflow-wrap: anywhere;
+  /* Break between words; a crew name never splits mid-word (QA t-107). */
+  overflow-wrap: break-word;
+  hyphens: manual;
 }
 .scs-crew[aria-pressed='true'] {
   border-color: #b9f151;
@@ -650,6 +652,12 @@ function pick(team: TeamId): void {
   }
   .scs-copy {
     overflow: visible;
+  }
+}
+@media (max-width: 480px) {
+  .scs-crew span {
+    font-size: 0.55rem;
+    letter-spacing: -0.01em;
   }
 }
 </style>

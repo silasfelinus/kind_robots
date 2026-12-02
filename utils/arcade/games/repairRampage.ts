@@ -966,7 +966,8 @@ class RepairRampage implements ArcadeGameInstance {
             : input.pressed.down
               ? 1
               : 0
-      this.trialPicker = (cursor + step + REPAIR_TOWNS.length) % REPAIR_TOWNS.length
+      this.trialPicker =
+        (cursor + step + REPAIR_TOWNS.length) % REPAIR_TOWNS.length
     }
   }
   private recordTrial(ticks: number) {
@@ -1631,10 +1632,16 @@ class RepairRampage implements ArcadeGameInstance {
         outline: INK,
       })
       const best = this.trialBest[town.id]
-      drawText(g, best ? 'BEST ' + (best / 60).toFixed(2) + 'S' : 'NO RECORD', 29, y + 15, {
-        color: RAMPS.teal[4],
-        outline: INK,
-      })
+      drawText(
+        g,
+        best ? 'BEST ' + (best / 60).toFixed(2) + 'S' : 'NO RECORD',
+        29,
+        y + 15,
+        {
+          color: RAMPS.teal[4],
+          outline: INK,
+        },
+      )
     }
     drawText(g, 'UP/DOWN TOWN  LEFT/RIGHT REGION', W / 2, 211, {
       align: 'center',
@@ -4082,11 +4089,17 @@ class RepairRampage implements ArcadeGameInstance {
     })
     const scene = sceneFor(this.level)
     if (this.runMode === 'postcard')
-      drawText(g, 'TIME ' + ((this.townTick + this.bossTicks) / 60).toFixed(1) + 'S', W / 2, H - 22, {
-        align: 'center',
-        color: RAMPS.gold[4],
-        outline: INK,
-      })
+      drawText(
+        g,
+        'TIME ' + ((this.townTick + this.bossTicks) / 60).toFixed(1) + 'S',
+        W / 2,
+        H - 22,
+        {
+          align: 'center',
+          color: RAMPS.gold[4],
+          outline: INK,
+        },
+      )
     else if (this.runMode === 'rush')
       drawText(g, 'RUSH HOUR  LAP ' + (this.rushLap + 1), W / 2, H - 22, {
         align: 'center',

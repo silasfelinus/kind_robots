@@ -7,9 +7,13 @@
  *   Journey streets, BATTLE for a Clash, and SHOWDOWN once either boss is low.
  * - Regular effects every fight uses: a bell, plays, spells, traps, gear,
  *   strikes, knockouts, boss hits, the turn chime and the final result.
- * - Unique effects: each crew has its own voice for a summon, a strike and its
- *   one-time faction power, each attack style its own hit, and each evolution
- *   moment its own flourish.
+ * - Unique effects: each crew has its own voice for a summon, a strike, a hurt
+ *   and its one-time faction power, each attack style its own hit, and each
+ *   evolution moment its own flourish.
+ * - Card level (Silas, 2026-12-01 PT: "sound effects when character cards come
+ *   out and take damage/hit opponent, with adjustments for level"): a fighter
+ *   entering, landing a hit or taking one sounds heavier at level 2 and like a
+ *   legend at level 3. A cue carries its level as `@2` or `@3`.
  *
  * `clashSoundCues` is a pure diff of two board views, so the rules engine never
  * knows sound exists and replays stay silent and deterministic.
@@ -31,6 +35,9 @@ import {
 export type SlimeMusic = 'title' | 'city' | 'battle' | 'showdown'
 export type Crew = TeamId | 'mercenary'
 
+/** A fighter's card level as a cue suffix; level 1 has none. */
+export type SlimeCueLevel = '' | '@2' | '@3'
+
 export type SlimeCue =
   | 'nav'
   | 'select'
@@ -48,9 +55,10 @@ export type SlimeCue =
   | 'victory'
   | 'defeat'
   | 'draw'
-  | `summon-${Crew}`
-  | `strike-${Crew}`
-  | `style-${AttackStyle}`
+  | `summon-${Crew}${SlimeCueLevel}`
+  | `strike-${Crew}${SlimeCueLevel}`
+  | `hurt-${Crew}${SlimeCueLevel}`
+  | `style-${AttackStyle}${SlimeCueLevel}`
   | `power-${TeamId}`
   | `evo-${ClashEvolutionMoment['effect']}`
 
@@ -343,6 +351,34 @@ const CREW_STRIKE: Record<Crew, Note[]> = {
   mercenary: [hit(0.08, 0.11), n(300, 0.1, 'triangle', 0.06, 0, 150)],
 }
 
+/** Each crew taking a hit and living: its own yelp, crack or splat. */
+const CREW_HURT: Record<Crew, Note[]> = {
+  // A spitting hiss and a yelp.
+  catgirls: [hit(0.12, 0.1), n(1100, 0.14, 'square', 0.06, 0.02, 520)],
+  // Glass wings cracking.
+  bloodfairies: [
+    n(2349, 0.07, 'triangle', 0.08, 0, 1568),
+    hit(0.05, 0.1, 0.03),
+    n(1245, 0.14, 'triangle', 0.065, 0.06, 830),
+  ],
+  // Scales clanging and a gravel grunt.
+  ironjaw: [
+    n(330, 0.05, 'square', 0.05),
+    n(117, 0.22, 'sawtooth', 0.07, 0.03, 82),
+  ],
+  // A busted amp crunch.
+  riot: [hit(0.09, 0.1), n(247, 0.16, 'square', 0.05, 0.02, 147)],
+  // A wet splat.
+  undertow: [n(360, 0.18, 'sine', 0.09, 0, 90), hit(0.06, 0.06, 0.02)],
+  // Spilled coins and a ledger thud.
+  exchange: [
+    n(2637, 0.04, 'square', 0.035),
+    n(2349, 0.04, 'square', 0.035, 0.05),
+    n(98, 0.2, 'sawtooth', 0.06, 0.04),
+  ],
+  mercenary: [hit(0.07, 0.08), n(420, 0.14, 'triangle', 0.06, 0.02, 250)],
+}
+
 const STYLE_STRIKE: Record<AttackStyle, Note[]> = {
   claw: [hit(0.05, 0.1), hit(0.05, 0.09, 0.05), hit(0.06, 0.08, 0.1)],
   arrow: [n(2400, 0.12, 'sine', 0.05, 0, 900), hit(0.05, 0.1, 0.12)],
@@ -483,13 +519,78 @@ const GENERAL: Record<string, Note[]> = {
   draw: [n(440, 0.3, 'triangle', 0.06), n(415, 0.5, 'triangle', 0.06, 0.3)],
 }
 
+const MAX_VOL = 0.2
+const MAX_SECONDS = 2
+const capVol = (vol: number) => Math.min(MAX_VOL, Math.round(vol * 1000) / 1000)
+
+/**
+ * A fighter's sound at its card level. Level 1 is the crew's own voice;
+ * level 2 adds weight (an octave-down double and a crack) and lands a touch
+ * louder; level 3 adds a sub thump and a bright shimmer on top, the sound of a
+ * legend arriving. Everything stays inside the never-loud, two-second budget.
+ */
+export function slimeLevelNotes(notes: readonly Note[], level: number): Note[] {
+  const tier = Math.max(1, Math.min(3, Math.round(level)))
+  if (tier === 1 || !notes.length) return [...notes]
+  const boost = tier === 3 ? 1.35 : 1.2
+  const stretch = tier === 3 ? 1.2 : 1.1
+  const base = notes.map((note) => ({
+    ...note,
+    vol: capVol((note.vol ?? 0) * boost),
+    dur: Math.round(note.dur * stretch * 1000) / 1000,
+  }))
+  const tonal = notes.filter((note) => !note.noise)
+  const first = tonal[0]
+  const last = tonal[tonal.length - 1]
+  const layers: Note[] = [hit(0.04, tier === 3 ? 0.09 : 0.06)]
+  if (first && first.freq / 2 >= 30)
+    layers.push({
+      ...first,
+      freq: Math.round(first.freq / 2),
+      ...(first.to ? { to: Math.max(30, Math.round(first.to / 2)) } : {}),
+      vol: capVol((first.vol ?? 0) * 0.7),
+      dur: Math.round(first.dur * stretch * 1000) / 1000,
+    })
+  if (tier === 3) {
+    layers.push(n(55, 0.32, 'sine', 0.11))
+    if (last && last.freq * 2 <= 4000)
+      layers.push(
+        n(last.freq * 2, 0.3, 'triangle', 0.035, (last.at ?? 0) + 0.04),
+      )
+  }
+  return [...base, ...layers].map((note) => {
+    const at = note.at ?? 0
+    return at + note.dur > MAX_SECONDS
+      ? { ...note, dur: Math.max(0.02, MAX_SECONDS - at) }
+      : note
+  })
+}
+
+/** The card level a cue carries (`summon-riot@3` is 3), else 1. */
+export function slimeCueLevel(cue: SlimeCue): number {
+  const level = Number(cue.split('@')[1])
+  return level === 2 || level === 3 ? level : 1
+}
+
+/** A cue's suffix for a fighter's level (level 1 has none). */
+export function slimeLevelSuffix(level: number | undefined): SlimeCueLevel {
+  return level && level >= 3 ? '@3' : level === 2 ? '@2' : ''
+}
+
 /** The notes a cue plays (empty for an unknown cue, never a throw). */
 export function slimeCueNotes(cue: SlimeCue): Note[] {
-  const [head, ...rest] = cue.split('-')
+  const [bare] = cue.split('@')
+  const [head, ...rest] = (bare ?? '').split('-')
   const tail = rest.join('-')
-  if (head === 'summon') return CREW_SUMMON[tail as Crew] ?? []
-  if (head === 'strike') return CREW_STRIKE[tail as Crew] ?? []
-  if (head === 'style') return STYLE_STRIKE[tail as AttackStyle] ?? []
+  const level = slimeCueLevel(cue)
+  if (head === 'summon')
+    return slimeLevelNotes(CREW_SUMMON[tail as Crew] ?? [], level)
+  if (head === 'strike')
+    return slimeLevelNotes(CREW_STRIKE[tail as Crew] ?? [], level)
+  if (head === 'hurt')
+    return slimeLevelNotes(CREW_HURT[tail as Crew] ?? [], level)
+  if (head === 'style')
+    return slimeLevelNotes(STYLE_STRIKE[tail as AttackStyle] ?? [], level)
   if (head === 'power') return POWER[tail as TeamId] ?? []
   if (head === 'evo')
     return EVOLUTION[tail as ClashEvolutionMoment['effect']] ?? []
@@ -553,12 +654,17 @@ export function clashSoundView(s: ClashState): ClashSoundView {
   }
 }
 
-/** A PvP seat's board (hidden hands and rival traps are already redacted). */
+/**
+ * A PvP seat's board (hidden hands and rival traps are already redacted). The
+ * seat's own card levels shape its fighters' sounds; the rival's stay hidden,
+ * so rival fighters always sound at level 1.
+ */
 export function pvpSoundView(
   board: Pick<
     ClashState,
     'active' | 'victor' | 'boss' | 'units' | 'traps' | 'strike' | 'powersUsed'
-  > & { commandCount: number },
+  > & { commandCount: number; levels?: Record<string, number> },
+  seat?: Side,
 ): ClashSoundView {
   return {
     commandCount: board.commandCount,
@@ -570,6 +676,7 @@ export function pvpSoundView(
     traps: board.traps,
     strike: board.strike,
     powersUsed: board.powersUsed,
+    ...(seat && board.levels ? { levels: { [seat]: board.levels } } : {}),
   }
 }
 
@@ -618,18 +725,30 @@ export function clashSoundCues(
   if (command?.t === 'play') {
     const before = prev.levels?.[command.side]?.[command.card] ?? 1
     const kind = kindOf(command.card)
-    if (kind === 'creature') cues.push(`summon-${crewOf(command.card)}`)
-    else if (kind === 'trap') cues.push('trap-set')
-    else if (kind === 'equipment') cues.push('gear')
-    else cues.push('spell')
-    if (before >= 3) cues.push('legend')
-    else if (before === 2) cues.push('evolve')
+    if (kind === 'creature')
+      cues.push(`summon-${crewOf(command.card)}${slimeLevelSuffix(before)}`)
+    else {
+      if (kind === 'trap') cues.push('trap-set')
+      else if (kind === 'equipment') cues.push('gear')
+      else cues.push('spell')
+      if (before >= 3) cues.push('legend')
+      else if (before === 2) cues.push('evolve')
+    }
   } else if (!command) {
     const landed = next.units.filter(
       (u) => !prev.units.some((old) => old.uid === u.uid),
     )
-    const crews = [...new Set(landed.map((u) => crewOf(u.cardId)))]
-    for (const crew of crews.slice(0, 2)) cues.push(`summon-${crew}`)
+    const arrivals = [
+      ...new Set(
+        landed.map(
+          (u): SlimeCue =>
+            `summon-${crewOf(u.cardId)}${slimeLevelSuffix(
+              next.levels?.[u.side]?.[u.cardId],
+            )}`,
+        ),
+      ),
+    ]
+    cues.push(...arrivals.slice(0, 2))
     if (next.traps.length > prev.traps.length) cues.push('trap-set')
   }
 
@@ -645,7 +764,28 @@ export function clashSoundCues(
   if (struck && next.strike) {
     const strike = next.strike
     const style = styleOf(strike.attacker)
-    cues.push(style ? `style-${style}` : `strike-${crewOf(strike.attacker)}`)
+    const rival: Side = strike.side === 'player' ? 'enemy' : 'player'
+    const attackerLevel = slimeLevelSuffix(
+      next.levels?.[strike.side]?.[strike.attacker],
+    )
+    cues.push(
+      style
+        ? `style-${style}${attackerLevel}`
+        : `strike-${crewOf(strike.attacker)}${attackerLevel}`,
+    )
+    if (
+      strike.target === 'unit' &&
+      strike.defender &&
+      strike.dealt > 0 &&
+      !strike.defenderFell
+    )
+      cues.push(
+        `hurt-${crewOf(strike.defender)}${slimeLevelSuffix(
+          next.levels?.[rival]?.[strike.defender],
+        )}`,
+      )
+    if (strike.returned > 0 && !strike.attackerFell)
+      cues.push(`hurt-${crewOf(strike.attacker)}${attackerLevel}`)
     if (strike.trap) cues.push('trap-spring')
     if (strike.target === 'boss' && strike.dealt > 0) cues.push('boss-hit')
     if (strike.defenderFell || strike.attackerFell) cues.push('ko')

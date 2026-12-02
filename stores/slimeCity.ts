@@ -1875,7 +1875,7 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     clashFormat.value = 'alliance'
     commitAlliance(
       allianceStarter(general, ally),
-      libraryName({ general, ally, cards: [] }) + ' starter is your deck.',
+      libraryName({ general, ally }) + ' starter is your deck.',
     )
   }
   /**

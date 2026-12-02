@@ -2,7 +2,11 @@ import stories from './identitySerial.json'
 import { identityFor, IDENTITY_ARCS } from './identityArcs'
 import type { SignaturePowerId } from './specialPowers'
 import type { AcademyRun } from './rules'
-import { promCrossfireTestimony } from './promCrossfireAlliance'
+import {
+  crossfireBondEnding,
+  hasOtherRomanticCommitment,
+  promCrossfireTestimony,
+} from './promCrossfireAlliance'
 
 export type PersonalChapterDay = 4 | 12 | 21 | 27
 export type PersonalChoice =
@@ -57,18 +61,6 @@ export function personalStoryPartner(run: AcademyRun) {
   return run.crossfireAlliance
     ? identityFor(run.crossfireAlliance.chosen)
     : personalCounterpart(run.signature)
-}
-
-function hasOtherRomanticCommitment(run: AcademyRun): boolean {
-  const social = run.relationships
-  return Boolean(
-    social?.romance ||
-    Object.values(social?.connections ?? {}).some((bond) => bond?.romance) ||
-    Object.values(social?.triads ?? {}).some(
-      (triad) =>
-        triad?.status === 'committed' || triad?.status === 'negotiating',
-    ),
-  )
 }
 
 export function isValidPersonalHistory(
@@ -129,7 +121,9 @@ export function personalEncounter(run: AcademyRun) {
       ? committedElsewhere
         ? `${other.realName} will not presume that an existing relationship permits another date. Any new agreement would need a separate conversation and everyone's consent.`
         : proposal
-          ? `${other.realName} freely agrees to explore dating after the crisis, while keeping the right to change their mind.`
+          ? chosen
+            ? `${other.realName} offers to discuss a date after tonight's reckoning. A separate answer is still needed.`
+            : `${other.realName} freely agrees to explore dating after the crisis, while keeping the right to change their mind.`
           : `${other.realName} declines romance for now; their answer is respected and they owe nobody affection.`
       : bond === 'ally'
         ? `${other.realName} remains an independent ally, not a sidekick owned by your decisions.`
@@ -281,7 +275,8 @@ export function personalEnding(run: AcademyRun): string {
         ? `${person.villain.alias} takes the dangerous path: ${person.villainDecision}`
         : `${person.realName} leaves the city's future in the hands of its residents, not a crowned individual.`
   const connection =
-    bond === 'court'
+    crossfireBondEnding(run) ||
+    (bond === 'court'
       ? betrayal === 'leverage'
         ? `${peer.realName} does not owe romance or forgiveness after the betrayal.`
         : run.crossfireAlliance && hasOtherRomanticCommitment(run)
@@ -289,7 +284,7 @@ export function personalEnding(run: AcademyRun): string {
           : `${peer.realName} is free to answer the invitation in their own time; consent is not a prize.`
       : bond === 'ally'
         ? `${peer.realName} can remain a field partner without surrendering an independent future.`
-        : `${peer.realName} remains a distinct person with a separate story.`
+        : `${peer.realName} remains a distinct person with a separate story.`)
   return `${person.realName}: ${core} ${arc.fallout} ${betrayal === 'leverage' ? 'Their broken promise remains part of the public record.' : 'They chose to hear the people affected by their power.'} ${connection}`
 }
 

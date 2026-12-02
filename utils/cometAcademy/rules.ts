@@ -75,6 +75,8 @@ import { campaignStagesFor } from './identityCampaignStages'
 import {
   validPromCrossfireAlliance,
   type PromCrossfireAlliance,
+  type CrossfireBondReceipt,
+  validPromCrossfireBond,
 } from './promCrossfireAlliance'
 import {
   recommendedRivalFor,
@@ -709,6 +711,7 @@ export type AcademyRun = {
   mastermind?: string
   opponentSignature?: SignaturePowerId
   crossfireAlliance?: PromCrossfireAlliance
+  crossfireBond?: CrossfireBondReceipt[]
   tacticalBattle?: TacticalInterlude | null
   tacticalResult?: TacticalOutcome | null
   tacticalHistory?: TacticalOutcome[]
@@ -1566,6 +1569,7 @@ export function socialContextFor(
     run.betrayal.status !== 'reconciled'
   return {
     unavailable: separated,
+    otherDatingAgreement: run.crossfireBond?.at(-1)?.state === 'reciprocated',
     injured,
     onRoster: knownContacts(run).includes(id),
     form: run.playerEvolution?.form,
@@ -1631,6 +1635,7 @@ export function negotiateTriad(
 ): AcademyRun {
   if (run.flowVersion !== 3 || run.phase !== 'map' || !run.relationships)
     return run
+  if (run.crossfireBond?.at(-1)?.state === 'reciprocated') return run
   const result = applyTriadChoice(
     run.relationships,
     arcId,
@@ -3493,6 +3498,11 @@ export function restoreAcademy(raw: unknown): AcademyRun | null {
   if (
     data.crossfireAlliance !== undefined &&
     !validPromCrossfireAlliance(data.crossfireAlliance, data as AcademyRun)
+  )
+    return null
+  if (
+    data.crossfireBond !== undefined &&
+    !validPromCrossfireBond(data.crossfireBond, data as AcademyRun)
   )
     return null
   return data as AcademyRun

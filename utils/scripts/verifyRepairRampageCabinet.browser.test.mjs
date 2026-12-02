@@ -154,29 +154,53 @@ try {
     })
     try {
       await page.keyboard.press('Enter')
-      await page.waitForFunction(() => window.__repairs?.some((entry) => !entry.demo))
+      await page.waitForFunction(() =>
+        window.__repairs?.some((entry) => !entry.demo),
+      )
       await page.keyboard.press('Space')
-      await page.waitForFunction(() => !window.__repairs.filter((entry) => !entry.demo).at(-1).game.menuOpen)
+      await page.waitForFunction(
+        () =>
+          !window.__repairs.filter((entry) => !entry.demo).at(-1).game.menuOpen,
+      )
       await page.keyboard.press('KeyP')
       const seatSwitch = 'button[title="Same-device co-op: adjust seats here"]'
       await page.click(seatSwitch)
       await page.click(seatSwitch)
-      await page.waitForFunction(() => window.__repairs.filter((entry) => !entry.demo).at(-1).game.crew.length === 2)
+      await page.waitForFunction(
+        () =>
+          window.__repairs.filter((entry) => !entry.demo).at(-1).game.crew
+            .length === 2,
+      )
       await page.keyboard.press('KeyP')
-      await page.waitForFunction(() => document.querySelectorAll('.cabinet-dpad').length === 3)
-      const positions = () => page.evaluate(() => {
-        const game = window.__repairs.filter((entry) => !entry.demo).at(-1).game
-        return [game.x, ...game.crew.map((bot) => bot.x)]
-      })
+      await page.waitForFunction(
+        () => document.querySelectorAll('.cabinet-dpad').length === 3,
+      )
+      const positions = () =>
+        page.evaluate(() => {
+          const game = window.__repairs
+            .filter((entry) => !entry.demo)
+            .at(-1).game
+          return [game.x, ...game.crew.map((bot) => bot.x)]
+        })
       const before = await positions()
-      const touch = (type, seat, pointerId, fx) => page.evaluate(({ type, seat, pointerId, fx }) => {
-        const pad = document.querySelectorAll('.cabinet-dpad')[seat]
-        const rect = pad.getBoundingClientRect()
-        pad.dispatchEvent(new PointerEvent(type, {
-          pointerId, pointerType: 'touch', clientX: rect.left + rect.width * fx,
-          clientY: rect.top + rect.height / 2, bubbles: true, cancelable: true,
-        }))
-      }, { type, seat, pointerId, fx })
+      const touch = (type, seat, pointerId, fx) =>
+        page.evaluate(
+          ({ type, seat, pointerId, fx }) => {
+            const pad = document.querySelectorAll('.cabinet-dpad')[seat]
+            const rect = pad.getBoundingClientRect()
+            pad.dispatchEvent(
+              new PointerEvent(type, {
+                pointerId,
+                pointerType: 'touch',
+                clientX: rect.left + rect.width * fx,
+                clientY: rect.top + rect.height / 2,
+                bubbles: true,
+                cancelable: true,
+              }),
+            )
+          },
+          { type, seat, pointerId, fx },
+        )
       await touch('pointerdown', 1, 41, 0.92)
       await touch('pointerdown', 2, 42, 0.08)
       await wait(350)
@@ -186,14 +210,26 @@ try {
       assert.equal(after[0], before[0], 'seat one is stationary')
       assert.ok(after[1] > before[1] + 5, 'Rivet moves right')
       assert.ok(after[2] < before[2] - 5, 'Gizmo moves left')
-      if (shots) await page.locator('#cabinet canvas').first().screenshot({ path: path.join(shots, 'three-seat-team.png') })
+      if (shots)
+        await page
+          .locator('#cabinet canvas')
+          .first()
+          .screenshot({ path: path.join(shots, 'three-seat-team.png') })
       await page.evaluate(() => {
         const game = window.__repairs.filter((entry) => !entry.demo).at(-1).game
         game.menu = game.menuItems.indexOf('FIX-OFF')
       })
       await page.keyboard.press('Space')
-      await page.waitForFunction(() => window.__repairs.filter((entry) => !entry.demo).at(-1).game.runMode === 'fixoff')
-      if (shots) await page.locator('#cabinet canvas').first().screenshot({ path: path.join(shots, 'fix-off.png') })
+      await page.waitForFunction(
+        () =>
+          window.__repairs.filter((entry) => !entry.demo).at(-1).game
+            .runMode === 'fixoff',
+      )
+      if (shots)
+        await page
+          .locator('#cabinet canvas')
+          .first()
+          .screenshot({ path: path.join(shots, 'fix-off.png') })
       assert.deepEqual(errors, [])
     } finally {
       await context.close()

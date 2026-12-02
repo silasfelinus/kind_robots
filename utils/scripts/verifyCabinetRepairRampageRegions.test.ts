@@ -95,7 +95,15 @@ type Probe = {
   trialPicker: number | null
   runMode: 'tour' | 'rush' | 'postcard' | 'fixoff'
   primaryKind: number
-  crew: { x: number; y: number; mode: string; charge: number; tower: number; row: number; col: number }[]
+  crew: {
+    x: number
+    y: number
+    mode: string
+    charge: number
+    tower: number
+    row: number
+    col: number
+  }[]
   crewFixes: number[]
   setPlayers(count: number): void
   swing(): void
@@ -389,7 +397,11 @@ const replay = () =>
 console.log('Repair Rampage Rush Hour and Postcard Run: ok')
 
 {
-  const team = create({ ...medalOptions, players: 3, selectScreen: true }) as unknown as Probe
+  const team = create({
+    ...medalOptions,
+    players: 3,
+    selectScreen: true,
+  }) as unknown as Probe
   team.update(replayInput('a'))
   assert.equal(team.crew.length, 2)
   const before = team.crew[0]!.x
@@ -419,7 +431,12 @@ console.log('Repair Rampage Rush Hour and Postcard Run: ok')
   lift.held.a = true
   team.update(lift, [lift, lift, emptyInput()])
   assert.ok(tower.stability > 600, 'two seats steady a wobbling tower')
-  const versus = create({ ...medalOptions, players: 2, selectScreen: true, resume: replaySave }) as unknown as Probe
+  const versus = create({
+    ...medalOptions,
+    players: 2,
+    selectScreen: true,
+    resume: replaySave,
+  }) as unknown as Probe
   versus.update(replayInput('up'))
   versus.update(replayInput('up'))
   versus.update(replayInput('a'))
@@ -429,12 +446,19 @@ console.log('Repair Rampage Rush Hour and Postcard Run: ok')
   for (const t of versus.towers) t.windows.fill(true)
   versus.checkClear()
   assert.equal(versus.over, true)
-  assert.deepEqual(readRepairSave(versus.save), replaySave, 'versus preserves tour')
+  assert.deepEqual(
+    readRepairSave(versus.save),
+    replaySave,
+    'versus preserves tour',
+  )
 }
 console.log('Repair Rampage three seats, Gizmo, Team Lift and Fix-Off: ok')
 
 {
-  const solo = create({ ...medalOptions, selectScreen: true }) as unknown as Probe
+  const solo = create({
+    ...medalOptions,
+    selectScreen: true,
+  }) as unknown as Probe
   solo.update(replayInput('right'))
   assert.equal(solo.primaryKind, 1, 'Rivet is selectable solo')
   solo.update(replayInput('right'))
@@ -451,5 +475,8 @@ console.log('Repair Rampage three seats, Gizmo, Team Lift and Fix-Off: ok')
   assert.ok(team.crew[1]!.x > before, 'remaining robot can keep playing')
   assert.equal(team.over, false)
   team.startCity(2)
-  assert.ok(team.charge > 0 && team.crew[0]!.charge > 0, 'crew returns next town')
+  assert.ok(
+    team.charge > 0 && team.crew[0]!.charge > 0,
+    'crew returns next town',
+  )
 }

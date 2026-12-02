@@ -512,48 +512,58 @@ function crewSprite(pose: BoltPose, kind: number) {
   const rows = boltRows(pose)
   if (kind === 0) return pixelSprite(rows, BOLT_PALETTE)
   const ramp = kind === 1 ? RAMPS.pink : RAMPS.gold
-  const palette = { ...BOLT_PALETTE, h: ramp[4], H: ramp[3], T: ramp[2], t: ramp[1], d: ramp[0] }
+  const palette = {
+    ...BOLT_PALETTE,
+    h: ramp[4],
+    H: ramp[3],
+    T: ramp[2],
+    t: ramp[1],
+    d: ramp[0],
+  }
   const width = kind === 1 ? 33 : 47
   const height = kind === 1 ? 29 : 36
   const scaled = Array.from({ length: height }, (_, y) => {
-    const row = rows[Math.floor(y * rows.length / height)]!
-    return Array.from({ length: width }, (_, x) => row[Math.floor(x * row.length / width)]!).join('')
+    const row = rows[Math.floor((y * rows.length) / height)]!
+    return Array.from(
+      { length: width },
+      (_, x) => row[Math.floor((x * row.length) / width)]!,
+    ).join('')
   })
   return pixelSprite(scaled, palette)
 }
 function crewSprites(kind: number) {
   const boltSprite = (pose: BoltPose) => crewSprite(pose, kind)
   return {
-  stand: boltSprite({
-    view: 'front',
-    left: 'down',
-    right: 'down',
-    lift: 'none',
-  }),
-  walk: [
-    boltSprite({ view: 'front', left: 'down', right: 'down', lift: 'left' }),
-    boltSprite({ view: 'front', left: 'down', right: 'down', lift: 'right' }),
-  ],
-  climb: [
-    boltSprite({ view: 'back', left: 0, right: 4, lift: 'right' }),
-    boltSprite({ view: 'back', left: 4, right: 0, lift: 'left' }),
-  ],
-  fall: [
-    boltSprite({ view: 'front', left: 1, right: 4, lift: 'left' }),
-    boltSprite({ view: 'front', left: 4, right: 1, lift: 'right' }),
-  ],
-  wind: boltSprite({
-    view: 'front',
-    left: 'down',
-    right: 'wind',
-    lift: 'none',
-  }),
-  strike: boltSprite({
-    view: 'front',
-    left: 'down',
-    right: 'strike',
-    lift: 'left',
-  }),
+    stand: boltSprite({
+      view: 'front',
+      left: 'down',
+      right: 'down',
+      lift: 'none',
+    }),
+    walk: [
+      boltSprite({ view: 'front', left: 'down', right: 'down', lift: 'left' }),
+      boltSprite({ view: 'front', left: 'down', right: 'down', lift: 'right' }),
+    ],
+    climb: [
+      boltSprite({ view: 'back', left: 0, right: 4, lift: 'right' }),
+      boltSprite({ view: 'back', left: 4, right: 0, lift: 'left' }),
+    ],
+    fall: [
+      boltSprite({ view: 'front', left: 1, right: 4, lift: 'left' }),
+      boltSprite({ view: 'front', left: 4, right: 1, lift: 'right' }),
+    ],
+    wind: boltSprite({
+      view: 'front',
+      left: 'down',
+      right: 'wind',
+      lift: 'none',
+    }),
+    strike: boltSprite({
+      view: 'front',
+      left: 'down',
+      right: 'strike',
+      lift: 'left',
+    }),
   } as const
 }
 const CREW_SPRITES = CREW_NAMES.map((_, i) => crewSprites(i))
@@ -726,7 +736,12 @@ class RepairRampage implements ArcadeGameInstance {
   }
   private get climbTicks() {
     const base = this.upgrades.has('climb') ? 6 : CLIMB_TICKS
-    return Math.max(2, Math.round(base * (this.crewKind === 1 ? 0.5 : this.crewKind === 2 ? 1.5 : 1)))
+    return Math.max(
+      2,
+      Math.round(
+        base * (this.crewKind === 1 ? 0.5 : this.crewKind === 2 ? 1.5 : 1),
+      ),
+    )
   }
   private get chainWindow() {
     return CHAIN_WINDOW + (this.upgrades.has('chain') ? 60 : 0)
@@ -850,26 +865,66 @@ class RepairRampage implements ArcadeGameInstance {
 
   private captureCrew() {
     return {
-      charge: this.charge, tools: this.tools, protection: this.protection,
-      rollerTicks: this.rollerTicks, reserveGrace: this.reserveGrace,
-      mode: this.mode, x: this.x, y: this.y, vy: this.vy,
-      fallFrom: this.fallFrom, tower: this.tower, col: this.col, row: this.row,
-      climbWait: this.climbWait, fixCooldown: this.fixCooldown, punch: this.punch,
-      facing: this.facing, transport: this.transport, girder: this.girder,
-      beamTicks: this.beamTicks, pigeonTicks: this.pigeonTicks,
-      pigeonDirection: this.pigeonDirection, pigeonWiggles: this.pigeonWiggles,
-      prevX: this.prevX, fixChain: this.fixChain, lastFixTick: this.lastFixTick,
+      charge: this.charge,
+      tools: this.tools,
+      protection: this.protection,
+      rollerTicks: this.rollerTicks,
+      reserveGrace: this.reserveGrace,
+      mode: this.mode,
+      x: this.x,
+      y: this.y,
+      vy: this.vy,
+      fallFrom: this.fallFrom,
+      tower: this.tower,
+      col: this.col,
+      row: this.row,
+      climbWait: this.climbWait,
+      fixCooldown: this.fixCooldown,
+      punch: this.punch,
+      facing: this.facing,
+      transport: this.transport,
+      girder: this.girder,
+      beamTicks: this.beamTicks,
+      pigeonTicks: this.pigeonTicks,
+      pigeonDirection: this.pigeonDirection,
+      pigeonWiggles: this.pigeonWiggles,
+      prevX: this.prevX,
+      fixChain: this.fixChain,
+      lastFixTick: this.lastFixTick,
     }
   }
 
-  private freshCrew(seat: number, charge = this.maxCharge): ReturnType<RepairRampage['captureCrew']> {
+  private freshCrew(
+    seat: number,
+    charge = this.maxCharge,
+  ): ReturnType<RepairRampage['captureCrew']> {
     return {
-      charge, tools: [], protection: null, rollerTicks: 0, reserveGrace: 0,
-      mode: 'ground', x: 12 + seat * 24, y: GROUND, vy: 0, fallFrom: GROUND,
-      tower: -1, col: 0, row: 0, climbWait: 0, fixCooldown: 0, punch: 0,
-      facing: 1, transport: null, girder: false, beamTicks: 0,
-      pigeonTicks: 0, pigeonDirection: 0, pigeonWiggles: 0,
-      prevX: 12 + seat * 24, fixChain: 0, lastFixTick: -CHAIN_WINDOW,
+      charge,
+      tools: [],
+      protection: null,
+      rollerTicks: 0,
+      reserveGrace: 0,
+      mode: 'ground',
+      x: 12 + seat * 24,
+      y: GROUND,
+      vy: 0,
+      fallFrom: GROUND,
+      tower: -1,
+      col: 0,
+      row: 0,
+      climbWait: 0,
+      fixCooldown: 0,
+      punch: 0,
+      facing: 1,
+      transport: null,
+      girder: false,
+      beamTicks: 0,
+      pigeonTicks: 0,
+      pigeonDirection: 0,
+      pigeonWiggles: 0,
+      prevX: 12 + seat * 24,
+      fixChain: 0,
+      lastFixTick: -CHAIN_WINDOW,
     }
   }
 
@@ -877,9 +932,14 @@ class RepairRampage implements ArcadeGameInstance {
     const next = Math.max(1, Math.min(3, Math.floor(count) || 1))
     if (this.runMode === 'fixoff' && next < 2) {
       this.over = true
-      this.banner = { text: 'FIX-OFF ENDED', sub: 'TWO SEATS REQUIRED', ticks: 9999 }
+      this.banner = {
+        text: 'FIX-OFF ENDED',
+        sub: 'TWO SEATS REQUIRED',
+        ticks: 9999,
+      }
     }
-    while (this.crew.length < next - 1) this.crew.push(this.freshCrew(this.crew.length + 1))
+    while (this.crew.length < next - 1)
+      this.crew.push(this.freshCrew(this.crew.length + 1))
     this.crew.length = next - 1
     this.seatCount = next
     if (next > 1) this.usedCrew = true
@@ -888,7 +948,10 @@ class RepairRampage implements ArcadeGameInstance {
   // Reuse the real movement, tools and repair contracts with a separate robot
   // state per seat. The town, windows, hazards and score remain shared.
   private withCrew(seat: number, run: () => void) {
-    if (seat === 0) { run(); return }
+    if (seat === 0) {
+      run()
+      return
+    }
     const primary = this.captureCrew()
     this.parkedPrimary = primary
     const epoch = this.crewEpoch
@@ -920,14 +983,25 @@ class RepairRampage implements ArcadeGameInstance {
     this.y = GROUND
     this.vy = 0
     this.crew = this.crew.map((bot, i) => ({
-      ...bot, mode: 'ground', tower: -1, transport: null, girder: false,
-      x: 36 + i * 24, y: GROUND, vy: 0, climbWait: 0,
+      ...bot,
+      mode: 'ground',
+      tower: -1,
+      transport: null,
+      girder: false,
+      x: 36 + i * 24,
+      y: GROUND,
+      vy: 0,
+      climbWait: 0,
     }))
   }
 
   private updateCrewSeats() {
     const epoch = this.crewEpoch
-    for (let seat = 1; seat < this.seatCount && !this.over && !this.clear; seat++) {
+    for (
+      let seat = 1;
+      seat < this.seatCount && !this.over && !this.clear;
+      seat++
+    ) {
       this.withCrew(seat, () => {
         if (this.charge <= 0) return
         const input = this.crewInputs[seat] ?? emptyInput()
@@ -938,12 +1012,23 @@ class RepairRampage implements ArcadeGameInstance {
         if (this.beamTicks > 0) this.beamTicks--
         if (this.rollerTicks > 0) this.rollerTicks--
         if (input.pressed.b) this.activateTool()
-        if (!this.boss && this.tick % (this.hasRooftop('lighthouse') ? DRAIN_TICKS + 60 : DRAIN_TICKS) === 0) this.charge--
+        if (
+          !this.boss &&
+          this.tick %
+            (this.hasRooftop('lighthouse') ? DRAIN_TICKS + 60 : DRAIN_TICKS) ===
+            0
+        )
+          this.charge--
         if (this.transport) this.updateTransport()
         else if (this.mode === 'ground') this.walk(input)
         else if (this.mode === 'climb') this.climb(input)
         else this.fall()
-        if (this.mode === 'climb' && this.rollerTicks > 0 && !this.boss && this.towers[this.tower]?.standing)
+        if (
+          this.mode === 'climb' &&
+          this.rollerTicks > 0 &&
+          !this.boss &&
+          this.towers[this.tower]?.standing
+        )
           this.repairWindow(this.row, this.col)
         if (!this.boss) this.updateWindowActors(input, false)
         if (this.charge <= 0) this.chargeOut()
@@ -956,10 +1041,14 @@ class RepairRampage implements ArcadeGameInstance {
     if (this.seatCount < 2 || this.runMode === 'fixoff') return
     const bots = [this.captureCrew(), ...this.crew]
     for (const t of this.towers) {
-      if (!t.standing || t.stability > WOBBLE_AT || t.windows.every(Boolean)) continue
-      const helpers = bots.filter((bot, seat) =>
-        bot.charge > 0 && bot.mode === 'ground' && Math.abs(bot.x - (t.x + t.width / 2)) <= t.width / 2 + 12 &&
-        this.crewInputs[seat]?.held.a,
+      if (!t.standing || t.stability > WOBBLE_AT || t.windows.every(Boolean))
+        continue
+      const helpers = bots.filter(
+        (bot, seat) =>
+          bot.charge > 0 &&
+          bot.mode === 'ground' &&
+          Math.abs(bot.x - (t.x + t.width / 2)) <= t.width / 2 + 12 &&
+          this.crewInputs[seat]?.held.a,
       )
       if (helpers.length < 2) continue
       t.stability = t.maxStability
@@ -974,17 +1063,28 @@ class RepairRampage implements ArcadeGameInstance {
     if (this.runMode === 'fixoff') this.finishFixOff()
     else {
       this.over = true
-      this.banner = { text: 'CREW OUT OF CHARGE', sub: 'GAME OVER', ticks: 9999 }
+      this.banner = {
+        text: 'CREW OUT OF CHARGE',
+        sub: 'GAME OVER',
+        ticks: 9999,
+      }
       this.sound.play('die')
     }
   }
 
   private finishFixOff() {
     const top = Math.max(...this.crewFixes.slice(0, this.seatCount))
-    const winners = this.crewFixes.slice(0, this.seatCount)
-      .map((fixes, seat) => fixes === top ? CREW_NAMES[(this.primaryKind + seat) % 3] : null)
+    const winners = this.crewFixes
+      .slice(0, this.seatCount)
+      .map((fixes, seat) =>
+        fixes === top ? CREW_NAMES[(this.primaryKind + seat) % 3] : null,
+      )
       .filter(Boolean)
-    this.banner = { text: winners.length > 1 ? 'FIX-OFF TIE!' : winners[0] + ' WINS!', sub: top + ' WINDOWS FIXED', ticks: 9999 }
+    this.banner = {
+      text: winners.length > 1 ? 'FIX-OFF TIE!' : winners[0] + ' WINS!',
+      sub: top + ' WINDOWS FIXED',
+      ticks: 9999,
+    }
     this.over = true
     this.sound.play('level')
   }
@@ -1131,7 +1231,8 @@ class RepairRampage implements ArcadeGameInstance {
     this.protection = null
     this.over = false
     this.tick = 0
-    if (mode === 'postcard' || mode === 'fixoff') this.rng = mulberry32(27481 + city)
+    if (mode === 'postcard' || mode === 'fixoff')
+      this.rng = mulberry32(27481 + city)
     this.startCity(city)
   }
   private updateTrialPicker(input: InputFrame) {
@@ -1204,7 +1305,10 @@ class RepairRampage implements ArcadeGameInstance {
   }
   private beginBoss(kind: BossName) {
     this.boss = newStormBoss(kind)
-    this.crew = this.crew.map((bot) => ({ ...bot, charge: bot.charge > 0 ? Math.max(65, bot.charge) : 0 }))
+    this.crew = this.crew.map((bot) => ({
+      ...bot,
+      charge: bot.charge > 0 ? Math.max(65, bot.charge) : 0,
+    }))
     this.bossTown = this.towers.map((t) => ({
       ...t,
       windows: [...t.windows],
@@ -1216,7 +1320,8 @@ class RepairRampage implements ArcadeGameInstance {
     this.rascal = null
     this.bees = []
     this.transport = null
-    if (!this.usedCrew || this.charge > 0) this.charge = Math.max(65, this.charge)
+    if (!this.usedCrew || this.charge > 0)
+      this.charge = Math.max(65, this.charge)
     // Give the boss a solid repair surface even after a town collapse.
     for (const t of this.towers) {
       t.standing = true
@@ -1500,7 +1605,8 @@ class RepairRampage implements ArcadeGameInstance {
       }
       this.eachCrew((seat) => {
         if (this.charge <= 0) return
-        const input = seat === 0 ? controls : this.crewInputs[seat] ?? emptyInput()
+        const input =
+          seat === 0 ? controls : (this.crewInputs[seat] ?? emptyInput())
         const inDanger =
           b.kind === 'blimp' && b.phase === 2
             ? this.row === Math.floor(b.tick / 135) % target.rows
@@ -1792,7 +1898,16 @@ class RepairRampage implements ArcadeGameInstance {
         outline: INK,
       })
     } else {
-      drawText(g, 'LEFT/RIGHT: ' + CREW_NAMES[this.primaryKind] + '  SEATS ' + this.seatCount, W / 2, 51, { align: 'center', color: CREW_COLORS[this.primaryKind], outline: INK })
+      drawText(
+        g,
+        'LEFT/RIGHT: ' +
+          CREW_NAMES[this.primaryKind] +
+          '  SEATS ' +
+          this.seatCount,
+        W / 2,
+        51,
+        { align: 'center', color: CREW_COLORS[this.primaryKind], outline: INK },
+      )
       this.menuItems.forEach((item, i) => {
         const y = 65 + i * 23
         hudPanel(
@@ -1865,7 +1980,14 @@ class RepairRampage implements ArcadeGameInstance {
     this.clear = 0
     if (this.usedCrew) {
       if (this.charge <= 0) this.charge = this.maxCharge
-      this.crew = this.crew.map((bot, i) => this.freshCrew(i + 1, bot.charge <= 0 ? this.maxCharge : Math.min(this.maxCharge, bot.charge + 10)))
+      this.crew = this.crew.map((bot, i) =>
+        this.freshCrew(
+          i + 1,
+          bot.charge <= 0
+            ? this.maxCharge
+            : Math.min(this.maxCharge, bot.charge + 10),
+        ),
+      )
     }
     this.crewEpoch++
     this.boss = null
@@ -2092,7 +2214,8 @@ class RepairRampage implements ArcadeGameInstance {
 
   private walk(input: InputFrame) {
     const pace =
-      WALK_SPEED * (this.crewKind === 1 ? 1.15 : this.crewKind === 2 ? 0.85 : 1) *
+      WALK_SPEED *
+      (this.crewKind === 1 ? 1.15 : this.crewKind === 2 ? 0.85 : 1) *
       (sceneFor(this.level)?.mud && this.hazard?.kind === 'mud-slide'
         ? 0.55
         : 1)
@@ -2268,7 +2391,13 @@ class RepairRampage implements ArcadeGameInstance {
     }
   }
   private updateGirderDelivery() {
-    if (!this.wanda || this.boss || this.girder || this.crew.some((b) => b.girder)) return
+    if (
+      !this.wanda ||
+      this.boss ||
+      this.girder ||
+      this.crew.some((b) => b.girder)
+    )
+      return
     if (this.girderDrop) {
       if (this.towers[this.girderDrop.tower]?.standing) {
         this.girderDrop = null
@@ -2468,7 +2597,9 @@ class RepairRampage implements ArcadeGameInstance {
       drone.warn = 0
       if (this.runMode === 'fixoff') {
         const rivals = [this.parkedPrimary ?? this.captureCrew(), ...this.crew]
-        const rival = rivals.find((bot, seat) => seat !== this.activeSeat && bot.charge > 0)
+        const rival = rivals.find(
+          (bot, seat) => seat !== this.activeSeat && bot.charge > 0,
+        )
         if (rival) {
           drone.y = rival.y - 14
           drone.dir = rival.x > drone.x ? 1 : -1
@@ -2506,7 +2637,11 @@ class RepairRampage implements ArcadeGameInstance {
     this.repairWindow(this.row, this.col)
     if (this.crewKind === 2) {
       const t = this.towers[this.tower]
-      if (t && t.cols > 1) this.repairWindow(this.row, this.col + (this.col === t.cols - 1 ? -1 : 1))
+      if (t && t.cols > 1)
+        this.repairWindow(
+          this.row,
+          this.col + (this.col === t.cols - 1 ? -1 : 1),
+        )
     }
   }
 
@@ -2782,7 +2917,8 @@ class RepairRampage implements ArcadeGameInstance {
         if (this.charge <= 0) return
         this.charge -= TOWER_DOWN_COST
         if (this.mode === 'climb' && this.tower === i) {
-          if (this.reserveGrace === 0 && !this.absorbHit('hard-hat')) this.charge -= COLLAPSE_COST
+          if (this.reserveGrace === 0 && !this.absorbHit('hard-hat'))
+            this.charge -= COLLAPSE_COST
           this.letGo()
         }
       })
@@ -2824,11 +2960,15 @@ class RepairRampage implements ArcadeGameInstance {
     )
       this.objectiveFailed = true
     if (standing.some((t) => !t.windows.every(Boolean))) return
-    if (this.runMode === 'fixoff') { this.finishFixOff(); return }
+    if (this.runMode === 'fixoff') {
+      this.finishFixOff()
+      return
+    }
     if (
       this.wanda &&
       this.towers.some((t) => !t.standing) &&
-      (this.girder || this.crew.some((b) => b.girder) ||
+      (this.girder ||
+        this.crew.some((b) => b.girder) ||
         (this.towers.some((t) => !t.standing && t.rebuild > 0) &&
           this.mode === 'climb'))
     )
@@ -2876,7 +3016,8 @@ class RepairRampage implements ArcadeGameInstance {
     const bonus = 1000 * standing.length * this.level
     if (bonus) this.addScore(bonus, W / 2, 90)
     // A grateful city tops Bolt up for the next one.
-    if (!this.usedCrew || this.charge > 0) this.charge = Math.min(this.maxCharge, this.charge + 10)
+    if (!this.usedCrew || this.charge > 0)
+      this.charge = Math.min(this.maxCharge, this.charge + 10)
     this.clear = CLEAR_TICKS
     for (const t of standing) {
       this.fx.burst(t.x + t.width / 2, windowY(t.rows - 1), this.fxRng, {
@@ -2930,7 +3071,12 @@ class RepairRampage implements ArcadeGameInstance {
       this.eachCrew(() => {
         if (this.charge <= 0) return
         this.charge = Math.min(this.maxCharge, this.charge + 3)
-        this.floaters.push({ x: this.x, y: this.y - 36, text: 'GARDEN +3', life: 55 })
+        this.floaters.push({
+          x: this.x,
+          y: this.y - 36,
+          text: 'GARDEN +3',
+          life: 55,
+        })
       })
     }
     if (this.tick % 300 === 0 && this.hasRooftop('water-tower')) {
@@ -2982,7 +3128,13 @@ class RepairRampage implements ArcadeGameInstance {
     if (--hazard.ticks > 0) return
     this.hazard = null
     if (hazard.kind === 'rascal') this.resolveHazard(hazard, input)
-    else this.eachCrew((seat) => this.resolveHazard(hazard, seat === 0 ? input : this.crewInputs[seat] ?? emptyInput()))
+    else
+      this.eachCrew((seat) =>
+        this.resolveHazard(
+          hazard,
+          seat === 0 ? input : (this.crewInputs[seat] ?? emptyInput()),
+        ),
+      )
   }
 
   private resolveHazard(hazard: RepairHazard, input: InputFrame) {
@@ -3221,8 +3373,14 @@ class RepairRampage implements ArcadeGameInstance {
     for (const bee of this.bees) {
       if (advance) {
         bee.ticks--
-        const bots = [this.captureCrew(), ...this.crew].filter((bot) => bot.charge > 0)
-        const target = bots.sort((a, b) => Math.hypot(a.x - bee.x, a.y - 20 - bee.y) - Math.hypot(b.x - bee.x, b.y - 20 - bee.y))[0]
+        const bots = [this.captureCrew(), ...this.crew].filter(
+          (bot) => bot.charge > 0,
+        )
+        const target = bots.sort(
+          (a, b) =>
+            Math.hypot(a.x - bee.x, a.y - 20 - bee.y) -
+            Math.hypot(b.x - bee.x, b.y - 20 - bee.y),
+        )[0]
         if (target) {
           bee.x += (target.x - bee.x) * 0.035
           bee.y += (target.y - 20 - bee.y) * 0.035
@@ -3331,7 +3489,12 @@ class RepairRampage implements ArcadeGameInstance {
       if (d.leaving) d.y -= 0.6
       const aimed = [this.captureCrew(), ...this.crew].some((bot) => {
         const ahead = (bot.x - d.x) * d.dir
-        return bot.charge > 0 && Math.abs(d.y - (bot.y - 14)) < 14 && ahead > 20 && ahead < 90
+        return (
+          bot.charge > 0 &&
+          Math.abs(d.y - (bot.y - 14)) < 14 &&
+          ahead > 20 &&
+          ahead < 90
+        )
       })
       if (!d.flashed && !d.leaving && aimed) {
         d.warn = this.hasRooftop('billboard') ? 75 : 40
@@ -4285,10 +4448,29 @@ class RepairRampage implements ArcadeGameInstance {
     // The antenna glows teal while there's charge to spare, red when it's low.
     const low = this.charge / this.maxCharge <= 0.2
     glow(g, x, feet - 36, 6, low ? RAMPS.ember[2] : RAMPS.teal[3], 0.7)
-    drawSprite(g, sprite, x, feet + 1, { anchor: 'feet', flipX: flip, alpha: this.charge <= 0 ? 0.45 : 1 })
+    drawSprite(g, sprite, x, feet + 1, {
+      anchor: 'feet',
+      flipX: flip,
+      alpha: this.charge <= 0 ? 0.45 : 1,
+    })
     if (this.seatCount > 1 || this.primaryKind !== 0) {
-      drawText(g, this.charge <= 0 ? 'OIL BREAK' : CREW_NAMES[this.crewKind]!, x, feet - 43, { align: 'center', color: CREW_COLORS[this.crewKind], outline: INK })
-      if (this.seatCount > 1) gauge(g, x - 12, feet - 37, 24, 3, Math.max(0, this.charge) / this.maxCharge, RAMPS.leaf)
+      drawText(
+        g,
+        this.charge <= 0 ? 'OIL BREAK' : CREW_NAMES[this.crewKind]!,
+        x,
+        feet - 43,
+        { align: 'center', color: CREW_COLORS[this.crewKind], outline: INK },
+      )
+      if (this.seatCount > 1)
+        gauge(
+          g,
+          x - 12,
+          feet - 37,
+          24,
+          3,
+          Math.max(0, this.charge) / this.maxCharge,
+          RAMPS.leaf,
+        )
     }
     if (this.girder)
       bevel(g, x - 11, feet - 30, 22, 5, RAMPS.gold, { depth: 1 })
@@ -4355,8 +4537,15 @@ class RepairRampage implements ArcadeGameInstance {
     })
     const scene = sceneFor(this.level)
     if (this.runMode === 'fixoff') {
-      const fixes = this.crewFixes.slice(0, this.seatCount).map((n, i) => CREW_NAMES[(this.primaryKind + i) % 3] + ' ' + n).join('  ')
-      drawText(g, fixes, W / 2, H - 22, { align: 'center', color: RAMPS.gold[4], outline: INK })
+      const fixes = this.crewFixes
+        .slice(0, this.seatCount)
+        .map((n, i) => CREW_NAMES[(this.primaryKind + i) % 3] + ' ' + n)
+        .join('  ')
+      drawText(g, fixes, W / 2, H - 22, {
+        align: 'center',
+        color: RAMPS.gold[4],
+        outline: INK,
+      })
     } else if (this.runMode === 'postcard')
       drawText(
         g,

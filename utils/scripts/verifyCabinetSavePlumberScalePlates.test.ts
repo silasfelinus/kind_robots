@@ -13,6 +13,7 @@ import {
   parseStage,
   SOLID_CRATE,
   SOLID_SLUICE,
+  SOLID_WATER,
   STAGE_GLYPHS,
   TILE,
   type StageDef,
@@ -432,6 +433,82 @@ for (const mounted of [false, true]) {
   assert.equal(run.activePipeRoom, undefined, 'she leaves the lock safely')
   assert.equal(run.deaths, 0)
   assert.equal(run.hearts, 3)
+}
+
+{
+  const stage = parseStage(moonpool)
+  const rooms = enclosedPipeRooms(stage)
+  assert.equal(rooms.length, 3, 'Moonpool has three sealed lock chambers')
+  assert.deepEqual(
+    stage.doors.map((door) => [door.col, door.row]),
+    [
+      [10, 21],
+      [36, 8],
+      [99, 21],
+      [86, 8],
+      [159, 21],
+      [158, 6],
+    ],
+  )
+  assert.equal(stage.solid[8 * stage.cols + 96], SOLID_WATER)
+  assert.equal(stage.solid[7 * stage.cols + 96], 0)
+  assert.equal(stage.solid[6 * stage.cols + 168], SOLID_WATER)
+  assert.equal(stage.solid[9 * stage.cols + 168], SOLID_WATER)
+
+  for (const lock of [
+    { entry: 99, exit: 86, power: 89, left: 93, right: 100, reward: 106 },
+    { entry: 159, exit: 158, power: 161, left: 164, right: 172, reward: 177 },
+  ]) {
+    // Isolate each chamber's actual-input lesson at its main-route entrance.
+    const rows = moonpool.rows.map((row, index) =>
+      index === 20
+        ? row.replace('@', '.').slice(0, lock.entry) +
+          '@' +
+          row.slice(lock.entry + 1)
+        : row,
+    )
+    const run = labRun({ ...moonpool, rows })
+    const before = run.tokens
+    frame(run, [], ['down'])
+    assert.ok(run.activePipeRoom, 'the lock pipe enters its own chamber')
+    assert.equal(run.hero.x, lock.exit * TILE + TILE / 2)
+    walkTo(run, lock.power)
+    assert.equal(run.power, 'tidecoat')
+
+    const cross = (right: boolean) => {
+      const banked = () =>
+        run.ground &&
+        (right
+          ? run.hero.x > (lock.right + 1) * TILE
+          : run.hero.x < lock.left * TILE)
+      for (let tick = 0; tick < 400 && !banked(); tick++) {
+        frame(run, [right ? 'right' : 'left', 'a'])
+        assert.equal(run.mode, 'play')
+      }
+      for (let tick = 0; tick < 30; tick++) frame(run)
+      assert.ok(banked(), 'the Tidecoat climbs out of the lock')
+    }
+    cross(true)
+    walkTo(run, lock.reward)
+    assert.equal(run.tokens, before + 2)
+    cross(false)
+    walkTo(run, lock.exit)
+    frame(run, [], ['down'])
+    assert.equal(run.activePipeRoom, undefined)
+    assert.equal(run.hero.x, lock.entry * TILE + TILE / 2)
+    assert.equal(run.deaths, 0)
+
+    frame(run, [], ['down'])
+    assert.ok(run.activePipeRoom)
+    walkTo(run, lock.power)
+    cross(true)
+    walkTo(run, lock.reward)
+    assert.equal(run.tokens, before + 2, 'lock rewards are not duplicated')
+    cross(false)
+    walkTo(run, lock.exit)
+    frame(run, [], ['down'])
+    assert.equal(run.activePipeRoom, undefined)
+  }
 }
 
 {

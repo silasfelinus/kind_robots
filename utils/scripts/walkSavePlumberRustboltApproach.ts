@@ -12,8 +12,26 @@ export function walkRustboltApproach(
 ) {
   const deaths = run.deaths
   let hold = 0
-  for (let ticks = 0; ticks < 18000 && !run.locked && run.mode === 'play'; ticks++) {
+  for (
+    let ticks = 0;
+    ticks < 18000 && !run.locked && run.mode === 'play';
+    ticks++
+  ) {
     const frame = emptyInput()
+    const vent = run.vents.find(
+      (v) => v.x - run.hero.x > 24 && v.x - run.hero.x < 56,
+    )
+    if (
+      vent &&
+      run.ground &&
+      hold === 0 &&
+      Array.from({ length: 61 }, (_, i) => i).some(
+        (i) => run.ventActiveAt(vent, run.tick + i) === 2,
+      )
+    ) {
+      step(frame)
+      continue
+    }
     frame.held.right = true
     const rise = RUSTBOLT_APPROACH_RISES.find(
       (col) => run.hero.x < col * TILE && col * TILE - run.hero.x < 38,
@@ -28,7 +46,11 @@ export function walkRustboltApproach(
     }
     step(frame)
   }
-  assert.equal(run.mode, 'play', 'the forge approach is traversable')
+  assert.equal(
+    run.mode,
+    'play',
+    `forge approach at col ${Math.round(run.hero.x / TILE)}, tick ${run.tick}, hearts ${run.hearts}`,
+  )
   assert.ok(run.locked, 'the entire forge approach reaches the boss arena')
   assert.equal(run.deaths, deaths, 'no deaths on the forge approach')
   assert.ok(run.checkpoints.every((checkpoint) => checkpoint.reached))

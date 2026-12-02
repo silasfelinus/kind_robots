@@ -15,6 +15,7 @@ import { readFileSync } from 'node:fs'
 import { createPinia, setActivePinia } from 'pinia'
 import { useSlimeCityStore } from '../../stores/slimeCity'
 import { achievementsForGame } from '../achievements/gameAchievements'
+import { TEAMS } from '../slimeCity/prototypes'
 import { SLIME_JOURNEY_OPEN } from '../slimeCity/journeyGate'
 import {
   EVERGREEN_MISSIONS,
@@ -79,12 +80,21 @@ for (const testid of [
   )
 
 assert.ok(
-  EVERGREEN_MISSIONS.every((m) => m.metric !== 'rivalWins'),
+  EVERGREEN_MISSIONS.every(
+    (m) => m.metric !== 'rivalWins' && m.metric !== 'campaignChapters',
+  ),
   'no live quest needs a JOURNEY bout',
 )
 assert.deepEqual(
   SHELVED_JOURNEY_MISSIONS.map((m) => m.id),
-  ['ever-rival'],
+  ['ever-rival', ...TEAMS.map((team) => 'ever-journey-' + team.id)],
+)
+
+assert.deepEqual(
+  EVERGREEN_MISSIONS.filter((m) => m.metric === 'towerStarterVictory').map(
+    (m) => m.id,
+  ),
+  TEAMS.map((team) => 'ever-tower-starter-' + team.id),
 )
 
 assert.ok(

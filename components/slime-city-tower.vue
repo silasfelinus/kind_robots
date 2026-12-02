@@ -32,10 +32,26 @@
       <article class="tower-card tower-intro">
         <span class="tower-eyebrow">THE NEXT RUN</span>
         <h3>{{ lab.team.name }}</h3>
+        <label for="tower-starter" class="tower-eyebrow">STARTING DECK</label>
+        <select
+          id="tower-starter"
+          v-model="starterFaction"
+          class="select select-sm w-full"
+          @change="relicCards = []"
+        >
+          <option value="">Saved Alliance deck</option>
+          <option v-for="team in lab.teams" :key="team.id" :value="team.id">
+            {{ team.name }} faction starter{{
+              lab.towerMeta.starterVictories?.includes(team.id)
+                ? ' · Cleared'
+                : ''
+            }}
+          </option>
+        </select>
         <p>
-          Take your saved 20-card Alliance into the vertical city. Each fork
-          changes the fight. Spoils and surviving relics become advantages for
-          another attempt.
+          Take a saved Alliance or a faction starter into the vertical city.
+          Each fork changes the fight. Spoils and surviving relics become
+          advantages for another attempt.
         </p>
         <p class="tower-hint">
           Each win climbs one floor. Leaving or refreshing a fight forfeits it.
@@ -107,7 +123,13 @@
             class="tower-action"
             data-testid="slime-tower-begin"
             :disabled="!canBegin"
-            @click="lab.beginTower(equippedRelic || undefined, relicCards)"
+            @click="
+              lab.beginTower(
+                equippedRelic || undefined,
+                relicCards,
+                starterFaction || undefined,
+              )
+            "
           >
             ENTER THE PIT ·
             {{ equippedRelic === 'shredders-blessing' ? 17 : 20 }} CARDS
@@ -343,7 +365,7 @@ import {
   towerNodeKind,
   towerEncounterChoices,
   type TowerRoute,
-  towerDeckWithLegacy,
+  towerStartingDeck,
   towerRelicSelectionValid,
   type TowerRelicId,
 } from '~/utils/slimeCity/allianceTower'
@@ -353,6 +375,7 @@ import { cardById, type TeamId } from '~/utils/slimeCity/prototypes'
 import type { KrHandChoice } from '~/components/narrative/kr-choice-hand.vue'
 
 const lab = useSlimeCityStore()
+const starterFaction = ref<TeamId | ''>('')
 const equippedRelic = ref<TowerRelicId | ''>('')
 const relicCards = ref<string[]>([])
 const unlockedRelics = computed(() =>
@@ -374,7 +397,11 @@ const earnedRelic = computed(() =>
   ),
 )
 const selectionDeck = computed(() =>
-  towerDeckWithLegacy(lab.playAlliance, lab.towerMeta),
+  towerStartingDeck(
+    lab.playAlliance,
+    lab.towerMeta,
+    starterFaction.value || undefined,
+  ),
 )
 const canBegin = computed(() =>
   towerRelicSelectionValid(

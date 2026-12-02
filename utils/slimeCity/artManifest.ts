@@ -1703,11 +1703,17 @@ const BOUNTY_CONTEXT_ART: Record<string, [SlimeCityArtGroup, string]> = {
   'ever-wins-50': ['cards', 'firebrand'],
   'ever-fights-100': ['cards', 'juggernaut'],
   'ever-journey-catgirls': ['crews', 'catgirls'],
+  'ever-tower-starter-catgirls': ['crews', 'catgirls'],
   'ever-journey-bloodfairies': ['crews', 'bloodfairies'],
+  'ever-tower-starter-bloodfairies': ['crews', 'bloodfairies'],
   'ever-journey-ironjaw': ['crews', 'ironjaw'],
+  'ever-tower-starter-ironjaw': ['crews', 'ironjaw'],
   'ever-journey-riot': ['crews', 'riot'],
+  'ever-tower-starter-riot': ['crews', 'riot'],
   'ever-journey-undertow': ['crews', 'undertow'],
+  'ever-tower-starter-undertow': ['crews', 'undertow'],
   'ever-journey-exchange': ['crews', 'exchange'],
+  'ever-tower-starter-exchange': ['crews', 'exchange'],
 }
 
 export function slimeBountyArtId(id: string): number | null {

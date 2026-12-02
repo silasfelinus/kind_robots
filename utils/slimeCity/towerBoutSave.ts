@@ -6,7 +6,7 @@
 import type { AllianceDeck } from './alliance'
 import type { ClashCommand } from './clash'
 import { TEAMS, type Side, type TeamId } from './prototypes'
-import { validTowerDeck, type TowerRun } from './allianceTower'
+import { towerLevelTwoCards, validTowerDeck, type TowerRun } from './allianceTower'
 
 export const TOWER_BOUT_KEY = 'kr-slime-city-tower-bout-v1'
 /** Far above any real fight; a cap keeps a tampered record from stalling replay. */
@@ -24,6 +24,7 @@ export interface TowerBoutLaunch {
   alliance: AllianceDeck
   bosses?: Record<Side, number>
   openingHand?: Record<Side, number>
+  towerLevelTwo?: string[]
 }
 export interface TowerBoutSave {
   version: 1
@@ -91,13 +92,16 @@ export function validTowerBout(raw: unknown): raw is TowerBoutSave {
     (launch.rewardId === undefined ||
       (typeof launch.rewardId === 'string' && launch.rewardId.length <= 128)) &&
     validTowerDeck(launch.alliance) &&
+    (launch.towerLevelTwo === undefined || (Array.isArray(launch.towerLevelTwo) &&
+      new Set(launch.towerLevelTwo).size === launch.towerLevelTwo.length &&
+      launch.towerLevelTwo.every((id) => (launch.alliance as AllianceDeck).cards.includes(id)))) &&
     (launch.bosses === undefined ||
       (record(launch.bosses) &&
         uint(launch.bosses.player, 1000) &&
         uint(launch.bosses.enemy, 1000))) &&
     (launch.openingHand === undefined ||
       (record(launch.openingHand) &&
-        [-1, 0, 1].includes(launch.openingHand.player as number) &&
+        [-1, 0, 1, 2].includes(launch.openingHand.player as number) &&
         [-1, 0, 1].includes(launch.openingHand.enemy as number))) &&
     Array.isArray(raw.commands) &&
     raw.commands.length <= TOWER_BOUT_MAX_COMMANDS &&
@@ -121,7 +125,8 @@ export function towerBoutMatches(
     bout.launch.alliance.general === run.deck.general &&
     bout.launch.alliance.ally === run.deck.ally &&
     JSON.stringify(bout.launch.alliance.cards) ===
-      JSON.stringify(run.deck.cards)
+      JSON.stringify(run.deck.cards) &&
+    JSON.stringify(bout.launch.towerLevelTwo ?? []) === JSON.stringify(towerLevelTwoCards(run))
   )
 }
 

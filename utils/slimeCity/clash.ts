@@ -254,6 +254,7 @@ export interface ClashOptions {
    * -2 to +3. Omitted for every older match.
    */
   openingHand?: Partial<Record<Side, number>>
+  towerLevelTwo?: readonly string[]
 }
 
 export interface ClashState {
@@ -1435,6 +1436,9 @@ export function createClash(
     s,
     alliance?.enemy.cards ?? options.decks?.enemy ?? clashDeck(enemy),
   )
+  for (const id of options.towerLevelTwo ?? []) {
+    if (s.decks.player.includes(id)) s.levels.player[id] = 2
+  }
   startTurn(s, 'player')
   if (s.dealEarly) {
     const owed = s.pendingDraw?.enemy ?? 0

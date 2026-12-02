@@ -42,6 +42,27 @@
           Card spoils and Cinders are separate Tower legacy, not Meat or account
           pack cards.
         </p>
+        <div v-if="unlockedRelics.length" class="tower-relic-setup">
+          <label for="tower-relic">VICTORY RELIC · EQUIP ONE</label>
+          <select id="tower-relic" v-model="equippedRelic" class="select select-sm w-full" @change="relicCards = []">
+            <option value="">No relic</option>
+            <option v-for="relic in unlockedRelics" :key="relic.id" :value="relic.id">{{ relic.name }}</option>
+          </select>
+          <p v-if="selectedRelic">{{ selectedRelic.text }}</p>
+          <template v-if="selectedRelic?.count">
+            <small>SELECT {{ selectedRelic.count }} CARDS · {{ relicCards.length }} CHOSEN</small>
+            <div class="tower-relic-cards kr-scroll">
+              <button v-for="id in selectionDeck.cards" :key="id" type="button" class="tower-relic-pick"
+                :aria-pressed="relicCards.includes(id)"
+                :disabled="!relicCards.includes(id) && relicCards.length >= selectedRelic.count"
+                @click="toggleRelicCard(id)">
+                <SlimeCityArtwork :image-id="slimeCardArtId(id, equippedRelic === 'double-exposure' ? 2 : 1)"
+                  :alt="cardById(id).name" :fallback="cardById(id).symbol" compact />
+                <small>{{ cardById(id).name }}</small>
+              </button>
+            </div>
+          </template>
+        </div>
         <div class="tower-actions">
           <button
             type="button"
@@ -54,9 +75,10 @@
             type="button"
             class="tower-action"
             data-testid="slime-tower-begin"
-            @click="lab.beginTower()"
+            :disabled="!canBegin"
+            @click="lab.beginTower(equippedRelic || undefined, relicCards)"
           >
-            ENTER THE PIT · 20 CARDS
+            ENTER THE PIT · {{ equippedRelic === 'shredders-blessing' ? 17 : 20 }} CARDS
           </button>
         </div>
       </article>
@@ -78,6 +100,7 @@
           SPARKS {{ lab.towerRun.sparks }}</small
         >
       </div>
+      <p v-if="activeRelic" class="tower-eyebrow">{{ activeRelic.name }} · {{ activeRelic.text }}</p>
       <div
         v-if="modifiers.length"
         class="tower-modifiers"
@@ -164,6 +187,7 @@
             : 'THE PIT CLAIMS THIS RUN'
         }}</span>
         <h3>{{ lab.towerRun.floor }} FLOORS CLEARED</h3>
+        <p v-if="earnedRelic" class="tower-eyebrow">VICTORY RELIC UNLOCKED · {{ earnedRelic.name }} · {{ earnedRelic.text }}</p>
         <p>
           {{
             lab.towerRewards
@@ -202,15 +226,27 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useSlimeCityStore } from '~/stores/slimeCity'
-import { TOWER_FLOORS, towerModifiers } from '~/utils/slimeCity/allianceTower'
+import { TOWER_FLOORS, TOWER_VICTORY_RELICS, towerModifiers, towerDeckWithLegacy, towerRelicSelectionValid, type TowerRelicId } from '~/utils/slimeCity/allianceTower'
 import { rarityOf } from '~/utils/slimeCity/progression'
-import { slimeArtId } from '~/utils/slimeCity/artManifest'
-import type { TeamId } from '~/utils/slimeCity/prototypes'
+import { slimeArtId, slimeCardArtId } from '~/utils/slimeCity/artManifest'
+import { cardById, type TeamId } from '~/utils/slimeCity/prototypes'
 import type { KrHandChoice } from '~/components/narrative/kr-choice-hand.vue'
 
 const lab = useSlimeCityStore()
+const equippedRelic = ref<TowerRelicId | ''>('')
+const relicCards = ref<string[]>([])
+const unlockedRelics = computed(() => TOWER_VICTORY_RELICS.filter((relic) => lab.towerMeta.victoryRelics?.includes(relic.id)))
+const selectedRelic = computed(() => unlockedRelics.value.find((relic) => relic.id === equippedRelic.value))
+const activeRelic = computed(() => TOWER_VICTORY_RELICS.find((relic) => relic.id === lab.towerRun?.equippedRelic))
+const earnedRelic = computed(() => TOWER_VICTORY_RELICS.find((relic) => relic.id === lab.towerRun?.victoryRelicAwarded))
+const selectionDeck = computed(() => towerDeckWithLegacy(lab.playAlliance, lab.towerMeta))
+const canBegin = computed(() => towerRelicSelectionValid(selectionDeck.value, lab.towerMeta, equippedRelic.value || undefined, relicCards.value))
+function toggleRelicCard(id: string) {
+  if (relicCards.value.includes(id)) relicCards.value = relicCards.value.filter((card) => card !== id)
+  else if (relicCards.value.length < (selectedRelic.value?.count ?? 0)) relicCards.value = [...relicCards.value, id]
+}
 const modifiers = computed(() =>
   lab.towerRun ? towerModifiers(lab.towerRun) : [],
 )
@@ -385,6 +421,12 @@ function openArmory() {
   border-color: #ff429d;
   background: #371529;
 }
+.tower-relic-setup { display: grid; gap: 0.4rem; margin-top: 0.6rem; font-size: 0.8rem; }
+.tower-relic-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); max-height: min(24vh, 10rem); overflow: auto; gap: 0.3rem; }
+.tower-relic-pick { display: grid; gap: 0.2rem; min-width: 0; border: 2px solid transparent; border-radius: 0.5rem; overflow: hidden; background: #142327; }
+.tower-relic-pick > :first-child { aspect-ratio: 4 / 3; }
+.tower-relic-pick[aria-pressed='true'] { border-color: #bdfc7a; }
+.tower-action:disabled, .tower-relic-pick:disabled { opacity: 0.5; cursor: not-allowed; }
 .tower-actions {
   display: flex;
   flex-wrap: wrap;

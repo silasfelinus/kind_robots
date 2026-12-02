@@ -27,6 +27,13 @@
         </p>
         <p v-else>Two crews. One general. Twelve dangerous floors.</p>
       </div>
+      <SlimeCityArtwork
+        class="tower-map-emblem"
+        :image-id="TOWER_MAP_ART"
+        :fallback-image-id="crewArt"
+        alt="The Ascent: the Grand Pit tower"
+        compact
+      />
       <div class="tower-legacy">
         <strong>{{ lab.towerMeta.bestFloor }}/12</strong>
         <small>BEST · {{ lab.towerMeta.cinders }} CINDERS</small>
@@ -80,7 +87,15 @@
               {{ relic.name }}
             </option>
           </select>
-          <p v-if="selectedRelic">{{ selectedRelic.text }}</p>
+          <div v-if="selectedRelic" class="tower-token">
+            <SlimeCityArtwork
+              :image-id="TOWER_TOKEN_ART[selectedRelic.id]"
+              :fallback-image-id="crewArt"
+              :alt="selectedRelic.name"
+              compact
+            />
+            <p>{{ selectedRelic.text }}</p>
+          </div>
           <template v-if="selectedRelic?.count">
             <small
               >SELECT {{ selectedRelic.count }} CARDS ·
@@ -197,9 +212,15 @@
             SPARKS {{ lab.towerRun.sparks }}</small
           >
         </div>
-        <p v-if="activeRelic" class="tower-eyebrow">
-          {{ activeRelic.name }} · {{ activeRelic.text }}
-        </p>
+        <div v-if="activeRelic" class="tower-token tower-eyebrow">
+          <SlimeCityArtwork
+            :image-id="TOWER_TOKEN_ART[activeRelic.id]"
+            :fallback-image-id="crewArt"
+            :alt="activeRelic.name"
+            compact
+          />
+          <span>{{ activeRelic.name }} · {{ activeRelic.text }}</span>
+        </div>
         <div
           v-if="modifiers.length"
           class="tower-modifiers"
@@ -212,8 +233,16 @@
             class="tower-modifier"
             :class="{ harmful: !modifier.good }"
           >
-            <strong>{{ modifier.name }}</strong>
-            <small>{{ modifier.text }}</small>
+            <SlimeCityArtwork
+              :image-id="TOWER_TOKEN_ART[modifier.id]"
+              :fallback-image-id="crewArt"
+              :alt="modifier.name"
+              compact
+            />
+            <div>
+              <strong>{{ modifier.name }}</strong>
+              <small>{{ modifier.text }}</small>
+            </div>
           </article>
         </div>
         <KrChoiceHand
@@ -323,10 +352,18 @@
             : 'THE PIT CLAIMS THIS RUN'
         }}</span>
         <h3>{{ lab.towerRun.floor }} FLOORS CLEARED</h3>
-        <p v-if="earnedRelic" class="tower-eyebrow">
-          VICTORY RELIC UNLOCKED · {{ earnedRelic.name }} ·
-          {{ earnedRelic.text }}
-        </p>
+        <div v-if="earnedRelic" class="tower-token tower-eyebrow">
+          <SlimeCityArtwork
+            :image-id="TOWER_TOKEN_ART[earnedRelic.id]"
+            :fallback-image-id="crewArt"
+            :alt="earnedRelic.name"
+            compact
+          />
+          <span>
+            VICTORY RELIC UNLOCKED · {{ earnedRelic.name }} ·
+            {{ earnedRelic.text }}
+          </span>
+        </div>
         <p>
           {{
             lab.towerRewards
@@ -381,11 +418,15 @@ import {
 } from '~/utils/slimeCity/allianceTower'
 import { rarityOf } from '~/utils/slimeCity/progression'
 import { towerEncounterArtId } from '~/utils/slimeCity/towerEncounters'
+import { TOWER_MAP_ART, TOWER_TOKEN_ART } from '~/utils/slimeCity/towerArt'
 import { slimeArtId, slimeCardArtId } from '~/utils/slimeCity/artManifest'
 import { cardById, type TeamId } from '~/utils/slimeCity/prototypes'
 import type { KrHandChoice } from '~/components/narrative/kr-choice-hand.vue'
 
 const lab = useSlimeCityStore()
+const crewArt = computed(() =>
+  slimeArtId('crews', lab.towerRun?.deck.general ?? lab.activeTeam),
+)
 const starterFaction = ref<TeamId | ''>('')
 const equippedRelic = ref<TowerRelicId | ''>('')
 const relicCards = ref<string[]>([])
@@ -583,6 +624,25 @@ function openArmory() {
   font-size: 0.8rem;
   margin-top: 0.35rem;
 }
+.tower-map-emblem {
+  width: clamp(3rem, 9cqw, 6rem);
+  aspect-ratio: 1;
+  height: auto;
+  border-radius: 0.5rem;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.tower-token {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.tower-token > :first-child {
+  flex: 0 0 3rem;
+  height: 3rem;
+  border-radius: 0.4rem;
+}
 .tower-legacy {
   text-align: right;
   white-space: nowrap;
@@ -704,12 +764,36 @@ function openArmory() {
 }
 .tower-modifier {
   display: grid;
-  gap: 0.2rem;
+  grid-template-columns: minmax(0, 2.5rem) minmax(0, 1fr);
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
   padding: 0.5rem;
   border: 1px solid #bdfc7a;
   background: #10201e;
   border-radius: 0.5rem;
   font-size: 0.8rem;
+}
+.tower-modifier > :first-child {
+  aspect-ratio: 1;
+  height: auto;
+  border-radius: 0.3rem;
+}
+.tower-modifier strong,
+.tower-modifier small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 600px) {
+  .tower-modifier {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tower-modifier > :first-child {
+    width: 2rem;
+  }
+  .tower-map-emblem {
+    width: 2.5rem;
+  }
 }
 .tower-modifier.harmful {
   border-color: #ff429d;

@@ -291,36 +291,71 @@ assert.equal(legacyHazards.size, 4, 'all four original hazard scenes exercised')
 {
   const deck = allianceStarter('catgirls', 'undertow')
   const original = [...deck.cards]
-  const meta = { ...freshTower().meta, victoryRelics: TOWER_VICTORY_RELICS.map((relic) => relic.id) }
+  const meta = {
+    ...freshTower().meta,
+    victoryRelics: TOWER_VICTORY_RELICS.map((relic) => relic.id),
+  }
   for (let seed = 0; seed < 100; seed++) {
-    const removed = startTower(deck, seed, meta, 'shredders-blessing', original.slice(0, 3))
+    const removed = startTower(
+      deck,
+      seed,
+      meta,
+      'shredders-blessing',
+      original.slice(0, 3),
+    )
     assert.equal(removed.deck.cards.length, 17)
-    assert.ok(original.slice(0, 3).every((id) => !removed.deck.cards.includes(id)))
+    assert.ok(
+      original.slice(0, 3).every((id) => !removed.deck.cards.includes(id)),
+    )
     assert.ok(validTowerSave({ run: removed, meta }))
-    const upgraded = startTower(deck, seed, meta, 'double-exposure', original.slice(0, 2))
+    const upgraded = startTower(
+      deck,
+      seed,
+      meta,
+      'double-exposure',
+      original.slice(0, 2),
+    )
     const restored = JSON.parse(JSON.stringify({ run: upgraded, meta }))
     assert.ok(validTowerSave(restored))
     const opts = {
-      alliance: { player: upgraded.deck, enemy: allianceStarter('ironjaw', 'riot') },
+      alliance: {
+        player: upgraded.deck,
+        enemy: allianceStarter('ironjaw', 'riot'),
+      },
       towerLevelTwo: towerLevelTwoCards(restored.run),
       bosses: towerBosses(upgraded),
       openingHand: towerOpeningHand(upgraded),
     }
     const live = createClash('catgirls', 'ironjaw', seed, opts)
-    for (const id of original.slice(0, 2)) assert.equal(clashLevel(live, 'player', id), 2)
+    for (const id of original.slice(0, 2))
+      assert.equal(clashLevel(live, 'player', id), 2)
     assert.equal(clashLevel(live, 'player', original[2]!), 1)
-    assert.deepEqual(replayClash('catgirls', 'ironjaw', seed, live.commands, opts).levels, live.levels)
+    assert.deepEqual(
+      replayClash('catgirls', 'ironjaw', seed, live.commands, opts).levels,
+      live.levels,
+    )
     const trimmed = removeTowerCards(upgraded, [original[0]!])
     assert.deepEqual(towerLevelTwoCards(trimmed), [original[1]!])
     assert.ok(validTowerSave({ run: trimmed, meta }))
     assert.deepEqual(deck.cards, original)
   }
-  assert.throws(() => startTower(deck, 1, freshTower().meta, 'double-exposure', original.slice(0, 2)))
+  assert.throws(() =>
+    startTower(
+      deck,
+      1,
+      freshTower().meta,
+      'double-exposure',
+      original.slice(0, 2),
+    ),
+  )
   let save = freshTower()
   for (let victory = 0; victory < TOWER_VICTORY_RELICS.length; victory++) {
     let run = startTower(deck, victory, save.meta)
     for (let floor = 0; floor < TOWER_FLOORS; floor++) {
-      run = resolveTowerBattle(chooseTowerRoute(run, towerRoutes(run)![0]!.id), 'player')
+      run = resolveTowerBattle(
+        chooseTowerRoute(run, towerRoutes(run)![0]!.id),
+        'player',
+      )
       if (run.phase === 'draft') run = resolveTowerDraft(run, null)
     }
     save = awardTowerVictory({ run, meta: save.meta })
@@ -330,7 +365,10 @@ assert.equal(legacyHazards.size, 4, 'all four original hazard scenes exercised')
     save = claimTowerSpoil(save, towerSpoils(run, save.meta)![0]!.id)
     assert.equal(save.meta.victoryRelics?.length, victory + 1)
   }
-  const lost = resolveTowerBattle(chooseTowerRoute(startTower(deck, 1), '0:0'), 'enemy')
+  const lost = resolveTowerBattle(
+    chooseTowerRoute(startTower(deck, 1), '0:0'),
+    'enemy',
+  )
   const failure = { run: lost, meta: freshTower().meta }
   assert.equal(awardTowerVictory(failure), failure)
 }

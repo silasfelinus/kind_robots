@@ -6,7 +6,11 @@
 import type { AllianceDeck } from './alliance'
 import type { ClashCommand } from './clash'
 import { TEAMS, type Side, type TeamId } from './prototypes'
-import { towerLevelTwoCards, validTowerDeck, type TowerRun } from './allianceTower'
+import {
+  towerLevelTwoCards,
+  validTowerDeck,
+  type TowerRun,
+} from './allianceTower'
 
 export const TOWER_BOUT_KEY = 'kr-slime-city-tower-bout-v1'
 /** Far above any real fight; a cap keeps a tampered record from stalling replay. */
@@ -92,9 +96,12 @@ export function validTowerBout(raw: unknown): raw is TowerBoutSave {
     (launch.rewardId === undefined ||
       (typeof launch.rewardId === 'string' && launch.rewardId.length <= 128)) &&
     validTowerDeck(launch.alliance) &&
-    (launch.towerLevelTwo === undefined || (Array.isArray(launch.towerLevelTwo) &&
-      new Set(launch.towerLevelTwo).size === launch.towerLevelTwo.length &&
-      launch.towerLevelTwo.every((id) => (launch.alliance as AllianceDeck).cards.includes(id)))) &&
+    (launch.towerLevelTwo === undefined ||
+      (Array.isArray(launch.towerLevelTwo) &&
+        new Set(launch.towerLevelTwo).size === launch.towerLevelTwo.length &&
+        launch.towerLevelTwo.every((id) =>
+          (launch.alliance as AllianceDeck).cards.includes(id),
+        ))) &&
     (launch.bosses === undefined ||
       (record(launch.bosses) &&
         uint(launch.bosses.player, 1000) &&
@@ -126,7 +133,8 @@ export function towerBoutMatches(
     bout.launch.alliance.ally === run.deck.ally &&
     JSON.stringify(bout.launch.alliance.cards) ===
       JSON.stringify(run.deck.cards) &&
-    JSON.stringify(bout.launch.towerLevelTwo ?? []) === JSON.stringify(towerLevelTwoCards(run))
+    JSON.stringify(bout.launch.towerLevelTwo ?? []) ===
+      JSON.stringify(towerLevelTwoCards(run))
   )
 }
 

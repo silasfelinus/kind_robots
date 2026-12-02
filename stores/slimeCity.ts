@@ -2137,7 +2137,9 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
         alliance: launch.alliance,
         ...(launch.bosses ? { bosses: launch.bosses } : {}),
         ...(launch.openingHand ? { openingHand: launch.openingHand } : {}),
-        ...(launch.towerLevelTwo ? { towerLevelTwo: launch.towerLevelTwo } : {}),
+        ...(launch.towerLevelTwo
+          ? { towerLevelTwo: launch.towerLevelTwo }
+          : {}),
       },
       commands: [...commands],
     })
@@ -2573,10 +2575,24 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     if (!storyEditable()) return
     if (towerRun.value) return showTower()
     if (allianceProblems(playAlliance.value).length) return
-    if (!towerRelicSelectionValid(towerDeckWithLegacy(playAlliance.value, towerMeta.value), towerMeta.value, relic, cards)) return
+    if (
+      !towerRelicSelectionValid(
+        towerDeckWithLegacy(playAlliance.value, towerMeta.value),
+        towerMeta.value,
+        relic,
+        cards,
+      )
+    )
+      return
     towerSave.value = {
       ...towerSave.value,
-      run: startTower(playAlliance.value, rollSeed(), towerMeta.value, relic, cards),
+      run: startTower(
+        playAlliance.value,
+        rollSeed(),
+        towerMeta.value,
+        relic,
+        cards,
+      ),
     }
     persistStory()
     showTower()

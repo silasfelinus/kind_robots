@@ -61,14 +61,20 @@ try {
           .at(-1)
           .game.pods.some((p) => p.kind === 'turret'),
       )
-      await page.evaluate(() => {
-        const game = window.__rovers.filter((entry) => !entry.demo).at(-1).game
-        game.garageChoice = 11
-        game.scout = true
-      })
-      await page.keyboard.down('Space')
-      await wait(80)
-      await page.keyboard.up('Space')
+      // Let the first A release reach the cabinet poll before the next action.
+      await wait(120)
+      await page.keyboard.down('ArrowUp')
+      await wait(120)
+      await page.keyboard.up('ArrowUp')
+      await page.waitForFunction(
+        () =>
+          window.__rovers.filter((entry) => !entry.demo).at(-1).game
+            .garageChoice === 11,
+      )
+      await wait(120)
+      await page.keyboard.down('KeyZ')
+      await wait(120)
+      await page.keyboard.up('KeyZ')
       await page.waitForFunction(
         () =>
           window.__rovers.filter((entry) => !entry.demo).at(-1).game.route ===

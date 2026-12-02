@@ -4,6 +4,7 @@
 // are cleared, nodes not built yet that never block the road, three save
 // slots keyed by node, and every older save carried forward.
 import assert from 'node:assert/strict'
+import { walkRustboltApproach } from './walkSavePlumberRustboltApproach'
 import { walkDripGalleries } from './walkSavePlumberDripGalleries'
 import { walkSluiceApproach } from './walkSavePlumberSluiceApproach'
 import { existsSync } from 'node:fs'
@@ -1282,9 +1283,7 @@ assert.equal(keep.mode, 'play')
 assert.equal(keep.keys.length, 2)
 assert.equal(keep.solidAt(28, 20), SOLID_LOCK)
 assert.equal(keep.solidAt(64, 20), SOLID_LOCK)
-const keepInput = emptyInput()
-keepInput.held.right = true
-for (let i = 0; i < 2000 && !keep.locked; i++) keep.update(keepInput)
+walkRustboltApproach(keep)
 assert.equal(keep.mode, 'play', 'both key chambers are walkable')
 assert.ok(keep.locked, 'the arena locks behind the player')
 assert.equal(keep.boss?.name, 'Foreman Flange')

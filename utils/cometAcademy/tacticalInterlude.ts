@@ -65,10 +65,12 @@ export function tacticalOpening(run: AcademyRun): string {
   const foe = identityFor(run.opponentSignature)
   const lair = campaignStagesFor(foe.signature)
   const testimony = promCrossfireTestimony(run)
-  const frame = (text: string) => testimony ? text + ' ' + testimony : text
+  const frame = (text: string) => (testimony ? text + ' ' + testimony : text)
   if (run.day < 15) {
     const origin = campaignStagesFor(run.signature).opening
-    return frame(`${player.hero.alias}: ${origin.inciting} ${origin.powerUse} ${origin.choice} An unidentified opponent is already moving to stop you.`)
+    return frame(
+      `${player.hero.alias}: ${origin.inciting} ${origin.powerUse} ${origin.choice} An unidentified opponent is already moving to stop you.`,
+    )
   }
   return frame(
     tacticalRoleFor(run) === 'villain'

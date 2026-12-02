@@ -14,7 +14,10 @@ import {
 import { fieldFor } from '../cometAcademy/identityArcs'
 import { expandedMissionFor } from '../cometAcademy/expandedNightCases'
 import { UNANSWERED_NAMES } from '../cometAcademy/missionOffers'
-import { newTacticalInterlude, tacticalOpening } from '../cometAcademy/tacticalInterlude'
+import {
+  newTacticalInterlude,
+  tacticalOpening,
+} from '../cometAcademy/tacticalInterlude'
 import { personalEncounter } from '../cometAcademy/identitySerial'
 import {
   choosePromCrossfireAlliance,
@@ -50,22 +53,65 @@ for (const tacticalMissions of [false, true]) {
     )
     assert.equal(promCrossfireTestimony(selected), '')
     for (const bond of ['ally', 'court', 'distance'] as const) {
-      const later = { ...selected, day: 21, phase: 'campus' as const, identityHistory: [{ day: 12 as const, choice: bond }] }
+      const later = {
+        ...selected,
+        day: 21,
+        phase: 'campus' as const,
+        identityHistory: [{ day: 12 as const, choice: bond }],
+      }
       const before = JSON.stringify(later)
       const narration = promCrossfireTestimony(later)
       if (bond === 'distance') assert.equal(narration, '')
       else {
-        assert.ok(narration.startsWith(choice.signature === 'tech-birthright' ? 'Sterling:' : 'Groundtruth:'))
+        assert.ok(
+          narration.startsWith(
+            choice.signature === 'tech-birthright'
+              ? 'Sterling:'
+              : 'Groundtruth:',
+          ),
+        )
         assert.ok(personalEncounter(later)?.scene.includes(narration))
         assert.ok(tacticalOpening(later).includes(narration))
-        assert.deepEqual(promCrossfireRelationshipContext(later)?.partner, choice.signature)
-        if (bond === 'court') assert.equal(promCrossfireRelationshipContext(later)?.source, 'player-conversation')
+        assert.deepEqual(
+          promCrossfireRelationshipContext(later)?.partner,
+          choice.signature,
+        )
+        if (bond === 'court')
+          assert.equal(
+            promCrossfireRelationshipContext(later)?.source,
+            'player-conversation',
+          )
       }
       assert.equal(JSON.stringify(later), before)
       assert.equal(promCrossfireTestimony({ ...later, day: 11 }), '')
-      assert.equal(promCrossfireTestimony({ ...later, identityHistory: [...later.identityHistory, { day: 21, choice: 'leverage' }] }), '')
-      assert.equal(promCrossfireTestimony({ ...later, day: 27, identityHistory: [...later.identityHistory, { day: 27, choice: 'villain' }] }), '')
-      assert.equal(promCrossfireTestimony({ ...later, opponentSignature: 'accident-fire' }), '')
+      assert.equal(
+        promCrossfireTestimony({
+          ...later,
+          identityHistory: [
+            ...later.identityHistory,
+            { day: 21, choice: 'leverage' },
+          ],
+        }),
+        '',
+      )
+      assert.equal(
+        promCrossfireTestimony({
+          ...later,
+          day: 27,
+          identityHistory: [
+            ...later.identityHistory,
+            { day: 27, choice: 'villain' },
+          ],
+        }),
+        '',
+      )
+      assert.equal(
+        promCrossfireTestimony({
+          ...later,
+          opponentSignature: 'accident-fire',
+        }),
+        '',
+      )
     }
     assert.equal(selected.relationships, base.relationships)
     assert.equal(selected.contacts, base.contacts)

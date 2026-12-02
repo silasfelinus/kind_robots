@@ -3,7 +3,10 @@ import {
   personalPartnerCast,
   personalPartnerChoices,
 } from '../everyVillainTactics/personalCasts'
-import { storytellerRelationshipTestimony, type StorytellerRelationshipContext } from '../everyVillainTactics/crossfireStorytellers'
+import {
+  storytellerRelationshipTestimony,
+  type StorytellerRelationshipContext,
+} from '../everyVillainTactics/crossfireStorytellers'
 import { identityFor } from './identityArcs'
 import type { AcademyRun } from './rules'
 import type { SignaturePowerId } from './specialPowers'
@@ -108,5 +111,7 @@ export function promCrossfireTestimony(run: AcademyRun): string {
     context.partner,
     context,
   )
-  return text ? identityFor(context.partner).hero.alias + ': “' + text + '”' : ''
+  return text
+    ? identityFor(context.partner).hero.alias + ': “' + text + '”'
+    : ''
 }

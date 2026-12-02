@@ -111,7 +111,7 @@ export function personalEncounter(run: AcademyRun) {
   const other = personalStoryPartner(run)!
   const chosen = run.crossfireAlliance?.chosen
   const testimony = promCrossfireTestimony(run)
-  const frame = (text: string) => testimony ? text + ' ' + testimony : text
+  const frame = (text: string) => (testimony ? text + ' ' + testimony : text)
   const committedElsewhere = Boolean(chosen && hasOtherRomanticCommitment(run))
   const story = personalArcFor(run.signature)
   const history = run.identityHistory ?? []
@@ -207,7 +207,9 @@ export function personalEncounter(run: AcademyRun) {
     return {
       title: `${person.student.alias}: The Price of a Secret`,
       location: 'Comet City / Betrayed Promises',
-      scene: frame(`${person.realName} receives an impossible bargain. ${story.betrayal} The offer echoes ${person.villainDecision} ${other.realName} insists that protecting a friend never means covering up harm to strangers. ${early === 'conceal' ? 'The original withheld evidence is now part of the blackmail.' : 'The public evidence makes the attempted cover-up harder.'}`),
+      scene: frame(
+        `${person.realName} receives an impossible bargain. ${story.betrayal} The offer echoes ${person.villainDecision} ${other.realName} insists that protecting a friend never means covering up harm to strangers. ${early === 'conceal' ? 'The original withheld evidence is now part of the blackmail.' : 'The public evidence makes the attempted cover-up harder.'}`,
+      ),
       options: [
         decision(
           'expose',
@@ -235,7 +237,9 @@ export function personalEncounter(run: AcademyRun) {
   return {
     title: `${person.student.alias}: The Person Behind the Legend`,
     location: 'Comet City / Personal Reckoning',
-    scene: frame(`${person.realName} confronts the person they have become. ${story.fallout} ${person.heroDecision} Or ${person.villainDecision} ${relationshipStatus} ${crisis === 'leverage' ? `${other.realName} has not forgotten the betrayal and will not play a convenient supporting role.` : `${other.realName} recognizes the choice to hear people who were harmed.`}`),
+    scene: frame(
+      `${person.realName} confronts the person they have become. ${story.fallout} ${person.heroDecision} Or ${person.villainDecision} ${relationshipStatus} ${crisis === 'leverage' ? `${other.realName} has not forgotten the betrayal and will not play a convenient supporting role.` : `${other.realName} recognizes the choice to hear people who were harmed.`}`,
+    ),
     options: [
       decision(
         'hero',

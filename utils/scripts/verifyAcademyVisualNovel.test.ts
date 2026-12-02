@@ -237,10 +237,25 @@ for (const partner of ['psychic-earth', 'tech-birthright'] as const) {
   const outcome = tacticalResultFor({ ...night, tacticalBattle: battle })!
   assert.equal(outcome.grade, 'failed')
   assert.equal(outcome.stageId, 'rooftop-broadcast')
-  assert.equal(outcome.crossfireDecision, partner === 'psychic-earth' ? 'warning' : 'jammed')
+  assert.equal(
+    outcome.crossfireDecision,
+    partner === 'psychic-earth' ? 'warning' : 'jammed',
+  )
   assert.ok(validTacticalOutcome(outcome, night))
-  assert.equal(validTacticalOutcome({ ...outcome, crossfireDecision: 'fabricated' }, night), false)
-  assert.equal(validTacticalOutcome({ ...outcome, stageId: 'hero-origin-' + night.signature }, night), false)
+  assert.equal(
+    validTacticalOutcome(
+      { ...outcome, crossfireDecision: 'fabricated' },
+      night,
+    ),
+    false,
+  )
+  assert.equal(
+    validTacticalOutcome(
+      { ...outcome, stageId: 'hero-origin-' + night.signature },
+      night,
+    ),
+    false,
+  )
   const { crossfireDecision: _legacyDecision, ...legacyOutcome } = outcome
   assert.ok(validTacticalOutcome(legacyOutcome, night))
   assert.equal(
@@ -259,12 +274,22 @@ for (const partner of ['psychic-earth', 'tech-birthright'] as const) {
     resolved.reports.find((report) => report.caseId === 'broadcast')?.grade,
     'failed',
   )
-  const rooftopReport = resolved.reports.find((report) => report.caseId === 'broadcast')!.text
+  const rooftopReport = resolved.reports.find(
+    (report) => report.caseId === 'broadcast',
+  )!.text
   assert.match(rooftopReport, /CROSSFIRE · ROOFTOP BROADCAST/)
   assert.match(rooftopReport, /rival retained the transmitter/)
-  assert.match(rooftopReport, partner === 'psychic-earth' ? /evacuation warning went out/ : /kept the engineer anonymous/)
+  assert.match(
+    rooftopReport,
+    partner === 'psychic-earth'
+      ? /evacuation warning went out/
+      : /kept the engineer anonymous/,
+  )
   assert.doesNotMatch(rooftopReport, /RIVAL LAIR:/)
-  assert.deepEqual(restoreAcademy(JSON.parse(JSON.stringify(resolved)))?.tacticalHistory, [outcome])
+  assert.deepEqual(
+    restoreAcademy(JSON.parse(JSON.stringify(resolved)))?.tacticalHistory,
+    [outcome],
+  )
   assert.equal(resolveDispatch(resolved), resolved)
   assert.equal(
     newTacticalInterlude({

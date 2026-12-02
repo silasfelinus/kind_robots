@@ -439,17 +439,23 @@ export function tacticalResultFor(run: AcademyRun): TacticalOutcome | null {
   }
 }
 
-export function crossfirePatrolReport(result: TacticalOutcome): string | undefined {
+export function crossfirePatrolReport(
+  result: TacticalOutcome,
+): string | undefined {
   if (result.stageId !== 'rooftop-broadcast') return undefined
-  const outcome = result.grade === 'failed'
-    ? 'The rival retained the transmitter; your patrol withdrew.'
-    : 'Your patrol held the antenna and secured the transmitter.'
-  const decision = result.crossfireDecision === 'warning'
-    ? 'The evacuation warning went out, exposing the engineer on an open frequency.'
-    : result.crossfireDecision === 'jammed'
-      ? 'Your patrol jammed the rival communications and kept the engineer anonymous; the evacuation warning did not go out.'
-      : ''
-  return ['CROSSFIRE · ROOFTOP BROADCAST:', outcome, decision].filter(Boolean).join(' ')
+  const outcome =
+    result.grade === 'failed'
+      ? 'The rival retained the transmitter; your patrol withdrew.'
+      : 'Your patrol held the antenna and secured the transmitter.'
+  const decision =
+    result.crossfireDecision === 'warning'
+      ? 'The evacuation warning went out, exposing the engineer on an open frequency.'
+      : result.crossfireDecision === 'jammed'
+        ? 'Your patrol jammed the rival communications and kept the engineer anonymous; the evacuation warning did not go out.'
+        : ''
+  return ['CROSSFIRE · ROOFTOP BROADCAST:', outcome, decision]
+    .filter(Boolean)
+    .join(' ')
 }
 
 export function validTacticalOutcome(

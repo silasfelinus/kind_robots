@@ -1,9 +1,28 @@
 import assert from 'node:assert/strict'
-import { chooseNovelNight, incidentsFor, resolveDispatch, restoreAcademy, startFullAcademy } from '../cometAcademy/rules'
-import { fieldFor } from '../cometAcademy/identityArcs'
+import {
+  chooseNovelNight,
+  incidentsFor,
+  resolveDispatch,
+  restoreAcademy,
+  startFullAcademy,
+} from '../cometAcademy/rules'
+import {
+  fieldFor,
+  IDENTITY_ARCS,
+  identityFor,
+} from '../cometAcademy/identityArcs'
 import { choosePromCrossfireAlliance } from '../cometAcademy/promCrossfireAlliance'
-import { newTacticalInterlude, tacticalResultFor, validTacticalOutcome } from '../cometAcademy/tacticalInterlude'
-import { finishPromCrossfireScene, promCrossfirePending, promCrossfireSceneView, syncPromCrossfireScenes } from '../cometAcademy/promCrossfireEncounter'
+import {
+  newTacticalInterlude,
+  tacticalResultFor,
+  validTacticalOutcome,
+} from '../cometAcademy/tacticalInterlude'
+import {
+  finishPromCrossfireScene,
+  promCrossfirePending,
+  promCrossfireSceneView,
+  syncPromCrossfireScenes,
+} from '../cometAcademy/promCrossfireEncounter'
 import { readFileSync } from 'node:fs'
 import {
   MAX_ACTION_POINTS,
@@ -38,7 +57,6 @@ import {
   PERSONAL_FOIL_ENDINGS,
   personalFoilEnding,
 } from '../everyVillainTactics/personalFoilEndings'
-import { IDENTITY_ARCS, identityFor } from '../cometAcademy/identityArcs'
 import {
   crossfireStorytellers,
   crossfireStorytellerFinale,
@@ -2887,7 +2905,11 @@ function playEmbeddedRooftop(
   policy: CombatPolicy,
 ) {
   const initial = startFullAcademy(
-    fieldFor(pilotLead), seed, pilotLead, 'shelter', 'student',
+    fieldFor(pilotLead),
+    seed,
+    pilotLead,
+    'shelter',
+    'student',
     { tacticalMissions: true, nightPatrols: false },
   )
   const alliance = choosePromCrossfireAlliance(initial, partner)
@@ -2917,26 +2939,56 @@ function playEmbeddedRooftop(
     for (let guard = 0; guard < 12 && promCrossfirePending(battle); guard++) {
       const view = promCrossfireSceneView(battle, perspective)!
       assert.ok(view.lines.length)
-      assert.ok(finishPromCrossfireScene(battle, perspective, view.choices.length ? choice : undefined))
+      assert.ok(
+        finishPromCrossfireScene(
+          battle,
+          perspective,
+          view.choices.length ? choice : undefined,
+        ),
+      )
     }
     assert.equal(promCrossfirePending(battle), null)
   }
   const initialDay = night.day
   const checkpoint = () => {
-    const loaded = restoreAcademy(JSON.parse(JSON.stringify({ ...night, tacticalBattle: battle })))
+    const loaded = restoreAcademy(
+      JSON.parse(JSON.stringify({ ...night, tacticalBattle: battle })),
+    )
     assert.ok(loaded?.tacticalBattle, 'embedded rooftop checkpoint restores')
-    assert.deepEqual(loaded.tacticalBattle.state, JSON.parse(JSON.stringify(battle.state)))
+    assert.deepEqual(
+      loaded.tacticalBattle.state,
+      JSON.parse(JSON.stringify(battle.state)),
+    )
     battle = loaded.tacticalBattle
   }
-  for (let round = 0; round < (battle.state.turnLimit ?? 16) + 1 && battle.state.phase === 'active'; round++) {
+  for (
+    let round = 0;
+    round < (battle.state.turnLimit ?? 16) + 1 &&
+    battle.state.phase === 'active';
+    round++
+  ) {
     dialogue()
     const state = battle.state
     const squad = state.units.filter((unit) => unit.team === 'squad')
     if (policy === 'mission') squad.sort((a, b) => b.hp - a.hp || b.ap - a.ap)
-    else if (policy === 'adaptive' || policy === 'triage' || policy === 'breach')
-      squad.sort((a, b) => Number(b.identity.endsWith('-social')) - Number(a.identity.endsWith('-social')) || (policy === 'triage' ? b.hp - a.hp : 0) || Number(b.weapon === 'long') - Number(a.weapon === 'long'))
+    else if (
+      policy === 'adaptive' ||
+      policy === 'triage' ||
+      policy === 'breach'
+    )
+      squad.sort(
+        (a, b) =>
+          Number(b.identity.endsWith('-social')) -
+            Number(a.identity.endsWith('-social')) ||
+          (policy === 'triage' ? b.hp - a.hp : 0) ||
+          Number(b.weapon === 'long') - Number(a.weapon === 'long'),
+      )
     for (const unit of squad) {
-      for (let step = 0; step < 5 && state.phase === 'active' && unit.hp > 0 && unit.ap > 0; step++) {
+      for (
+        let step = 0;
+        step < 5 && state.phase === 'active' && unit.hp > 0 && unit.ap > 0;
+        step++
+      ) {
         if (!combatAct(state, unit, policy)) break
         actions++
         dialogue()
@@ -2953,9 +3005,21 @@ function playEmbeddedRooftop(
   assert.ok(validTacticalOutcome(outcome, night))
   assert.equal(outcome.role, perspective)
   assert.equal(outcome.stageId, 'rooftop-broadcast')
-  assert.equal(outcome.crossfireDecision, battle.state.flags?.includes('roof-warning') ? 'warning' : battle.state.flags?.includes('roof-jammed') ? 'jammed' : undefined)
+  assert.equal(
+    outcome.crossfireDecision,
+    battle.state.flags?.includes('roof-warning')
+      ? 'warning'
+      : battle.state.flags?.includes('roof-jammed')
+        ? 'jammed'
+        : undefined,
+  )
   assert.equal(outcome.grade === 'failed', battle.state.phase === 'defeat')
-  const resolved = resolveDispatch({ ...night, tacticalBattle: null, tacticalResult: outcome, tacticalHistory: [outcome] })
+  const resolved = resolveDispatch({
+    ...night,
+    tacticalBattle: null,
+    tacticalResult: outcome,
+    tacticalHistory: [outcome],
+  })
   assert.equal(resolved.day, initialDay)
   assert.equal(resolved.phase, 'debrief')
   assert.equal(resolved.tacticalHistory?.length, 1)
@@ -2963,18 +3027,38 @@ function playEmbeddedRooftop(
   assert.equal(report.grade, outcome.grade)
   assert.match(report.text, /CROSSFIRE · ROOFTOP BROADCAST/)
   assert.doesNotMatch(report.text, /RIVAL LAIR:/)
-  assert.deepEqual(restoreAcademy(JSON.parse(JSON.stringify(resolved)))?.tacticalHistory, [outcome])
+  assert.deepEqual(
+    restoreAcademy(JSON.parse(JSON.stringify(resolved)))?.tacticalHistory,
+    [outcome],
+  )
   assert.equal(resolveDispatch(resolved), resolved)
-  return { partner, perspective, seed, policy, actions, outcome: battle.state.phase, grade: outcome.grade, turns: outcome.turns, flags: battle.state.flags ?? [] }
+  return {
+    partner,
+    perspective,
+    seed,
+    policy,
+    actions,
+    outcome: battle.state.phase,
+    grade: outcome.grade,
+    turns: outcome.turns,
+    flags: battle.state.flags ?? [],
+  }
 }
 
-const embeddedRooftopAttempts: NonNullable<ReturnType<typeof playEmbeddedRooftop>>[] = []
+const embeddedRooftopAttempts: NonNullable<
+  ReturnType<typeof playEmbeddedRooftop>
+>[] = []
 for (const { signature: partner } of pilotCandidates) {
   for (const perspective of ['hero', 'villain'] as const) {
     let won = false
     let eligible = 0
     for (let seed = 1; seed <= 60 && !won && eligible < 3; seed++) {
-      for (const policy of ['mission', 'standard', 'adaptive', 'triage'] as const) {
+      for (const policy of [
+        'mission',
+        'standard',
+        'adaptive',
+        'triage',
+      ] as const) {
         const attempt = playEmbeddedRooftop(partner, perspective, seed, policy)
         if (!attempt) break
         if (policy === 'mission') eligible++
@@ -2989,9 +3073,18 @@ for (const { signature: partner } of pilotCandidates) {
   }
 }
 console.log(JSON.stringify({ embeddedRooftopAttempts }))
-const embeddedWins = new Set(embeddedRooftopAttempts.filter((attempt) => attempt.outcome === 'victory').map((attempt) => attempt.partner + ':' + attempt.perspective))
-assert.ok(embeddedWins.size > 0, 'at least one legal embedded victory is required')
-console.log(JSON.stringify({ embeddedRooftopWinningConfigurations: embeddedWins.size }))
+const embeddedWins = new Set(
+  embeddedRooftopAttempts
+    .filter((attempt) => attempt.outcome === 'victory')
+    .map((attempt) => attempt.partner + ':' + attempt.perspective),
+)
+assert.ok(
+  embeddedWins.size > 0,
+  'at least one legal embedded victory is required',
+)
+console.log(
+  JSON.stringify({ embeddedRooftopWinningConfigurations: embeddedWins.size }),
+)
 
 const combatCoverage = CROSSFIRE_CHAPTERS.map((chapter) => ({
   chapter: chapter.id,

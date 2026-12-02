@@ -2279,7 +2279,8 @@ export function resolveDispatch(run: AcademyRun): AcademyRun {
       ((((run.flowVersion === 3 || run.flowVersion === 2) && run.day > 2) ||
       run.flowVersion === 3
         ? realNightCase(incident.id)?.consequences[grade]
-        : undefined) ?? trainingText)
+        : undefined) ??
+        trainingText)
     const sabotagedBy =
       villain && activeNetwork
         ? campaignAccomplice(villain, run.day >= 26 ? 2 : run.day >= 17 ? 1 : 0)

@@ -1352,6 +1352,18 @@ export const ANIMATION_EFFECTS = [
     generationSafe: true,
     preferredSurface: 'fullscreen',
   },
+  {
+    id: 'geyser-basin-eruption',
+    label: 'Geyser Basin Eruption',
+    reveal: 'A geyser keeps its schedule and its spray catches a rainbow',
+    icon: 'kind-icon:water',
+    tooltip:
+      'A sinter-cone geyser surges, erupts and steams on its own predicted schedule while hot springs simmer and a bison wanders past ♨️ the pointer is a breeze that leans the plume, click a pool to burst a bubble or the cone to stir it',
+    color: '#5fb3c9',
+    releasedAt: '2026-12-02T14:00:00Z',
+    generationSafe: true,
+    preferredSurface: 'fullscreen',
+  },
 ] as const satisfies readonly AnimationEffectDefinition[]
 
 export type AnimationEffectId = (typeof ANIMATION_EFFECTS)[number]['id']

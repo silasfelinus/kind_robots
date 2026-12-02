@@ -2379,7 +2379,8 @@ function evoAct(s: ClashState, ctx: EvoContext, a: EvoAction): void {
         ...s.discards[ctx.side],
       ].filter((id) => id === ctx.cardId).length
       if (copies >= a.max) return
-      deck.splice(Math.floor(random(s) * (deck.length + 1)), 0, ctx.cardId)
+      if (a.bottom) deck.push(ctx.cardId)
+      else deck.splice(Math.floor(random(s) * (deck.length + 1)), 0, ctx.cardId)
       note(
         s,
         cardById(ctx.cardId).name + ' slips a copy of itself into your deck.',

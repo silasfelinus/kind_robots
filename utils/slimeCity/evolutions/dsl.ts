@@ -88,11 +88,11 @@ export type EvoAction =
   | { do: 'trash'; n: number; whose: 'own' | 'rival' }
   /**
    * Deck manipulation (Silas, 2026-12-02 PT: "There should be a card that
-   * duplicates itself in a deck"): a copy of the playing card shuffles into
-   * its owner's deck for this match, while fewer than `max` copies of it are
-   * left across deck, hand and discard.
+   * duplicates itself in a deck"): a copy of the card goes into its owner's
+   * deck for this match (shuffled in, or under the deck with `bottom`), while
+   * fewer than `max` copies of it are left across deck, hand and discard.
    */
-  | { do: 'duplicate'; max: number }
+  | { do: 'duplicate'; max: number; bottom?: boolean }
   /**
    * "...and a card that deletes a card from hand for that game when played"
    * (corrected from deck the same day): one card in a hand leaves the match.
@@ -293,7 +293,8 @@ export const trash = (n: number, whose: 'own' | 'rival'): EvoAction => ({
   n,
   whose,
 })
-export const duplicate = (max = 4): EvoAction => ({ do: 'duplicate', max })
+export const duplicate = (max = 4, bottom = false): EvoAction =>
+  bottom ? { do: 'duplicate', max, bottom } : { do: 'duplicate', max }
 export const cull = (whose: 'own' | 'rival'): EvoAction => ({
   do: 'cull',
   whose,
@@ -359,7 +360,7 @@ const WHO: Record<EvoScope, string> = {
   adjacentAllies: 'adjacent allies',
   allies: 'all allies',
   otherAllies: 'other allies',
-  kin: 'your other copies in play',
+  kin: 'your other copies',
   adjacentFoes: 'adjacent foes',
   laneFoes: 'the foe across + sides',
   allFoes: 'all foes',
@@ -458,14 +459,16 @@ export function evoActionText(a: EvoAction, subject: 'it' | 'self'): string {
       )
     case 'duplicate':
       return (
-        'shuffle a copy, one level higher, into your deck (up to ' +
+        'seed a copy one level up ' +
+        (a.bottom ? 'under your deck' : 'in your deck') +
+        ' (max ' +
         a.max +
-        ' in the match)'
+        ')'
       )
     case 'cull':
       return a.whose === 'own'
-        ? 'your weakest card in hand leaves the match'
-        : "the rival's strongest card in hand leaves the match"
+        ? 'your weakest hand card leaves the match'
+        : "the rival's best hand card leaves too"
     case 'handSize':
       return (
         (a.whose === 'own' ? 'you draw ' : 'the rival draws ') +

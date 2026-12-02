@@ -3,7 +3,6 @@
 // Mercenaries are wandering hired help: one weird city-life joke each,
 // gentler numbers, and stages that stay crew-neutral (any crew can hire them).
 import {
-  armor,
   boss,
   cleanse,
   damage,
@@ -26,6 +25,10 @@ import {
   when,
   type CardEvolution,
 } from './dsl'
+
+const PERMANENT_SCAFFOLDING = stage('Permanent Scaffolding', [
+  on('enter', life(2, 'adjacentAllies')),
+])
 
 export const MERCENARY_A_EVOLUTIONS: Record<string, CardEvolution> = {
   // Arc: a sommelier who pairs drainwater with landlords' tears -> pours a
@@ -150,7 +153,11 @@ export const MERCENARY_A_EVOLUTIONS: Record<string, CardEvolution> = {
   'merc-living-scaffold': {
     levelOneText:
       'Never upgrades. Lands at full strength and props up the fighters beside it.',
-    1: stage('Permanent Scaffolding', [on('enter', life(2, 'adjacentAllies'))]),
+    1: PERMANENT_SCAFFOLDING,
+    // Never reached (CLASH_NEVER_UPGRADES); kept so every surface that
+    // previews a level shows the same unfinished building.
+    2: PERMANENT_SCAFFOLDING,
+    3: PERMANENT_SCAFFOLDING,
   },
   // Arc: a mime who is silent, obvious and somehow behind you -> walks
   // against the wind alone and hits harder for it -> traps the biggest foe

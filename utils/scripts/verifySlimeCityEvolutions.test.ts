@@ -38,6 +38,8 @@ import {
   strikeClash,
   type ClashState,
   type ClashUnit,
+  CLASH_NEVER_UPGRADES,
+  clashLevel,
 } from '../slimeCity/clash'
 import { slimeCardArtId, slimeArtId } from '../slimeCity/artManifest'
 import { FUSION_PART_CARDS } from '../slimeCity/fusionCards'
@@ -134,8 +136,13 @@ for (const id of Object.keys(CLASH_EVOLUTIONS)) {
     )
   const two = clashEvolutionStage(id, 2)!
   const three = clashEvolutionStage(id, 3)!
-  assert.ok(two.title && three.title && two.title !== three.title, id)
-  assert.notDeepEqual(two, three, id + ' L3 is not the L2 again')
+  // A never-upgrading card (Silas, 2026-12-02 PT) shows one stage at every
+  // level; every other card's L3 is a real new stage.
+  if (CLASH_NEVER_UPGRADES.has(id)) assert.deepEqual(two, three, id)
+  else {
+    assert.ok(two.title && three.title && two.title !== three.title, id)
+    assert.notDeepEqual(two, three, id + ' L3 is not the L2 again')
+  }
   for (const level of [1, 2, 3]) {
     const text = clashCardText(card, level)
     assert.ok(text.length <= 160, id + ' L' + level + ' fits the card face')
@@ -1082,14 +1089,26 @@ function bloodBoard(units: ClashUnit[]): ClashState {
     'full allied board denies deployment before the flashmob can summon',
   )
 
+  // Living Scaffolding never upgrades (Silas, 2026-12-02 PT): even asked
+  // to play at level 3 it lands at level 1, props its neighbors +2 life,
+  // and stays level 1 afterwards.
   const scaffold = cast(
     board([fighter('player', 2, 1)]),
     'merc-living-scaffold',
-    2,
+    3,
   )
-  const wings = scaffold.units.filter((u) => u.side === 'player' && u.token)
-  assert.ok(wings.length > 0, 'scaffold raises at least one wing')
-  assert.ok(wings.every((u) => u.attack === 0 && u.hp === 4))
+  const wall = scaffold.units.find((u) => u.cardId === 'merc-living-scaffold')
+  assert.equal(wall?.level, 1, 'scaffold never upgrades')
+  assert.equal(
+    scaffold.units.filter((u) => u.side === 'player' && u.token).length,
+    0,
+    'no wings: the building is never finished',
+  )
+  assert.equal(
+    clashLevel(scaffold, 'player', 'merc-living-scaffold'),
+    1,
+    'playing it does not raise its level',
+  )
 }
 
 // --- Every crafted card runs through the real engine at every level and
@@ -1314,7 +1333,8 @@ const ironWorker = (lane: number, uid: number) =>
   }
   assert.equal(roles.size, 30, 'shared native text gets distinct L1 roles')
 }
-// --- Mercenaries: fifty authored L1 jobs. Hired help shares keyword lines
+// --- Mercenaries: fifty-two authored L1 jobs (Smog Moth and Bribe Rat traded
+// their hand-built twists for authored deck jobs, 2026-12-02 PT). Hired help shares keyword lines
 // (three "+1 power for good", fifteen "Next foe" traps, repeated swarm,
 // ambush and armor lines), so each card names the job a crew hires it for.
 {
@@ -1334,8 +1354,8 @@ const ironWorker = (lane: number, uid: number) =>
         card.id + ' L' + level + ' must fit the card face',
       )
   }
-  assert.equal(authored, 50)
-  assert.equal(roles.size, 50, 'shared native text gets distinct L1 roles')
+  assert.equal(authored, 52)
+  assert.equal(roles.size, 52, 'shared native text gets distinct L1 roles')
 }
 const tideBoard = (units: ClashUnit[] = []): ClashState => {
   const s = createClash('undertow', 'bloodfairies', 51724)

@@ -2,6 +2,11 @@ import { campaignStagesFor } from './identityCampaignStages'
 import { identityFor } from './identityArcs'
 import { personalCounterpart } from './identitySerial'
 import { promCrossfireTestimony } from './promCrossfireAlliance'
+import {
+  createPromCrossfireBattle, mappedPromCrossfireStage,
+  promCrossfireOpening, promCrossfirePending, validPromCrossfireBattle,
+  type PromCrossfireStage,
+} from './promCrossfireEncounter'
 import { henchmanForVillain } from './villainHenchmen'
 import { rivalArenaFor, originArenaFor, shiftRivalArena } from './rivalArenas'
 import { gridDistance, tileAt, type Point } from '../everyVillainTactics/combat'
@@ -18,6 +23,7 @@ export type TacticalInterlude = {
   caseId: string
   opponent: SignaturePowerId
   state: TrainingState
+  crossfireStage?: PromCrossfireStage
   arena?: {
     kind: 'origin' | 'lair'
     signature: SignaturePowerId
@@ -61,6 +67,7 @@ export function tacticalRoleFor(run: AcademyRun): 'hero' | 'villain' {
 
 export function tacticalOpening(run: AcademyRun): string {
   if (!run.signature || !run.opponentSignature) return ''
+  if (run.tacticalBattle?.crossfireStage) return promCrossfireOpening(run)
   const player = identityFor(run.signature)
   const foe = identityFor(run.opponentSignature)
   const lair = campaignStagesFor(foe.signature)
@@ -104,6 +111,8 @@ export function newTacticalInterlude(
   )
     return null
 
+  const scripted = createPromCrossfireBattle(run, battleSeed(run, run.playerCaseId))
+  if (scripted) return scripted
   const originMission = run.day < 15
   const arena = originMission
     ? originArenaFor(run.signature)
@@ -380,6 +389,7 @@ export function tacticalResultFor(run: AcademyRun): TacticalOutcome | null {
   if (
     !battle ||
     !['victory', 'defeat'].includes(battle.state.phase) ||
+    promCrossfirePending(battle) ||
     (battle.state.phase === 'victory' && battle.arena && !battle.arena.secured)
   )
     return null
@@ -399,6 +409,7 @@ export function tacticalResultFor(run: AcademyRun): TacticalOutcome | null {
           : 'pass',
     turns: battle.state.turn,
     fallen,
+    ...(battle.crossfireStage ? { stageId: battle.crossfireStage } : {}),
     ...(battle.arena
       ? {
           stageId: battle.state.stageId ?? undefined,
@@ -434,6 +445,8 @@ export function validTacticalOutcome(
     result.fallen! >= 0 &&
     result.fallen! <= 4 &&
     (result.stageId === undefined ||
+      (result.stageId === mappedPromCrossfireStage(run, result.caseId!, result.day!) &&
+        result.secured === undefined && result.discovered === undefined && result.lieutenantParley === undefined) ||
       result.stageId ===
         (result.day! < 15
           ? 'hero-origin-' + run.signature
@@ -455,7 +468,10 @@ export function validTacticalInterlude(
 ): raw is TacticalInterlude {
   if (!raw || typeof raw !== 'object') return false
   const battle = raw as Partial<TacticalInterlude>
+  if (battle.crossfireStage !== undefined)
+    return validPromCrossfireBattle(battle as TacticalInterlude, run)
   const state = battle.state
+  if (state?.crossfirePartner !== undefined || state?.stageId === 'rooftop-broadcast') return false
   return (
     run.flowVersion === 3 &&
     run.phase === 'dispatch' &&

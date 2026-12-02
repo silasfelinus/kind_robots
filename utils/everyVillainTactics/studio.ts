@@ -126,6 +126,7 @@ export type StageDraft = {
   encounter?: StageEncounter
   /** Explicit canonical lair roster; absent on older saved stages. */
   lairOwner?: SignaturePowerId
+  lieutenantChallenge?: true
   /** Picnickers and bystanders the squad can evacuate (one-shot objective). */
   civilians?: StageCivilian[]
   /** Authored opening/triggered/final scene set for this one-shot. */
@@ -3632,6 +3633,112 @@ export function setWave(
 export const clonePreset = (id: string): StageDraft =>
   deepClone(STAGE_PRESETS.find((stage) => stage.id === id) ?? STAGE_PRESETS[0]!)
 
+/** A separate challenge preserves existing lair battles and their saved rosters. */
+export function cloneLieutenantLair(id: string): StageDraft | null {
+  const preset = STAGE_PRESETS.find((stage) => stage.id === id)
+  if (!preset?.lairOwner) return null
+  const stage = deepClone(preset)
+  const profile = campaignStagesFor(stage.lairOwner!).lieutenant
+  const mercy = stage.lairOwner + '-lieutenant-mercy'
+  const custody = stage.lairOwner + '-lieutenant-custody'
+  return {
+    ...stage,
+    lieutenantChallenge: true,
+    title: stage.title + ': ' + profile.name,
+    objective: 'Route ' + profile.name + '. ' + profile.counter,
+    victory: { kind: 'defeat-boss', unit: 'pip' },
+    script: {
+      version: 1,
+      scenes: [
+        {
+          id: id + '-lieutenant-opening',
+          title: profile.name,
+          trigger: { kind: 'opening' },
+          start: 'opening',
+          nodes: [
+            {
+              id: 'opening',
+              speaker: 'pip',
+              emotion: 'determined',
+              camera: 'close',
+              text: profile.agenda,
+              next: 'warning',
+            },
+            {
+              id: 'warning',
+              speaker: 'narrator',
+              emotion: 'neutral',
+              camera: 'wide',
+              text: profile.power + ' ' + profile.counter,
+              next: null,
+            },
+          ],
+        },
+        {
+          id: id + '-lieutenant-victory',
+          title: 'Terms of surrender',
+          trigger: { kind: 'closing', outcome: 'victory' },
+          start: 'choice',
+          nodes: [
+            {
+              id: 'choice',
+              speaker: 'pip',
+              emotion: 'afraid',
+              camera: 'close',
+              text: 'My fight is over. What happens to my people now?',
+              next: null,
+              choices: [
+                {
+                  label: 'Offer a negotiated surrender',
+                  next: 'mercy',
+                  effects: [{ kind: 'flag', flag: mercy }],
+                },
+                {
+                  label: 'Demand accountability in custody',
+                  next: 'custody',
+                  effects: [{ kind: 'flag', flag: custody }],
+                },
+              ],
+            },
+            {
+              id: 'mercy',
+              speaker: 'narrator',
+              emotion: 'neutral',
+              camera: 'wide',
+              text: profile.name + ' accepts the offer to stand down.',
+              next: null,
+            },
+            {
+              id: 'custody',
+              speaker: 'narrator',
+              emotion: 'neutral',
+              camera: 'wide',
+              text: profile.name + ' is taken into custody to answer for the attack.',
+              next: null,
+            },
+          ],
+        },
+        {
+          id: id + '-lieutenant-defeat',
+          title: 'The lair holds',
+          trigger: { kind: 'closing', outcome: 'defeat' },
+          start: 'defeat',
+          nodes: [
+            {
+              id: 'defeat',
+              speaker: 'pip',
+              emotion: 'determined',
+              camera: 'close',
+              text: profile.agenda,
+              next: null,
+            },
+          ],
+        },
+      ],
+    },
+  }
+}
+
 export function stageProblems(stage: StageDraft): string[] {
   const issues: string[] = []
   const { map } = stage
@@ -3640,6 +3747,14 @@ export function stageProblems(stage: StageDraft): string[] {
     !IDENTITY_ARCS.some((arc) => arc.signature === stage.lairOwner)
   )
     issues.push('Unknown canonical lair owner.')
+  if (
+    stage.lieutenantChallenge !== undefined &&
+    (stage.lieutenantChallenge !== true ||
+      !stage.lairOwner ||
+      stage.victory?.kind !== 'defeat-boss' ||
+      stage.victory.unit !== 'pip')
+  )
+    issues.push('A lieutenant challenge requires a canonical lair and marked boss.')
   if (
     stage.encounter !== undefined &&
     !STAGE_ENCOUNTERS.some((entry) => entry.id === stage.encounter)

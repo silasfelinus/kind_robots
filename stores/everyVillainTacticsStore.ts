@@ -83,6 +83,8 @@ import {
   rescueTargets,
   selectedPowerTargets,
   selectedUnit,
+  counterSignatureLieutenant,
+  signatureCounterTarget,
   trainingState,
   terrainAt,
   useSelectedPower,
@@ -95,6 +97,7 @@ import {
   achievementsFor,
 } from '~/utils/everyVillainTactics/achievements'
 import { powerBlocker } from '~/utils/everyVillainTactics/powers'
+import { signatureThreatCells } from '~/utils/everyVillainTactics/signatureLieutenant'
 import {
   crossfireCurrentChapter,
   crossfireFinale as earnedCrossfireFinale,
@@ -156,6 +159,7 @@ import {
 import {
   STAGE_PRESETS,
   clonePreset,
+  cloneLieutenantLair,
   paintStage,
   setBoss,
   setVictory,
@@ -908,7 +912,10 @@ export const useEveryVillainTacticsStore = defineStore(
       presetId: string,
       lead: string = leadSignature.value,
       view: TacticalPerspective = perspective.value,
+      lieutenantChallenge = false,
     ) {
+      const challenge = lieutenantChallenge ? cloneLieutenantLair(presetId) : null
+      if (lieutenantChallenge && !challenge) return false
       if (!STAGE_PRESETS.some((stage) => stage.id === presetId)) return false
       if (!roster.some((unit) => unit.signature === lead)) return false
       if (!leadCanStart(lead)) {
@@ -928,7 +935,7 @@ export const useEveryVillainTacticsStore = defineStore(
       leadSignature.value = lead
       perspective.value = view
       accountDraftLoaded = false
-      draft.value = clonePreset(presetId)
+      draft.value = challenge ?? clonePreset(presetId)
       if (!startPlaytest()) return false
       openScreen(null)
       return true
@@ -1054,6 +1061,32 @@ export const useEveryVillainTacticsStore = defineStore(
     }
     function heightAt(point: Cell) {
       return elevationAt(point, state.value.map)
+    }
+    const signatureBoss = computed(() =>
+      state.value.units.find((unit) => unit.hp > 0 && unit.signatureBoss),
+    )
+    const signatureWarningCells = computed(() => {
+      const boss = signatureBoss.value
+      return boss?.signatureBoss && boss.signatureTarget
+        ? signatureThreatCells(state.value.map, boss.signatureBoss, boss.signatureTarget)
+        : []
+    })
+    function signatureWarningAt(point: Cell) {
+      const counter = signatureBoss.value?.signatureCounter
+      if (counter?.x === point.x && counter.y === point.y) return 'COUNTER'
+      return signatureWarningCells.value.some(
+        (cell) => cell.x === point.x && cell.y === point.y,
+      )
+        ? 'DANGER'
+        : null
+    }
+    const canCounterSignature = computed(
+      () => !!signatureCounterTarget(state.value),
+    )
+    function disruptSignature() {
+      if (sceneBlocking.value) return
+      counterSignatureLieutenant(state.value)
+      latch()
     }
     function isSeismicWarning(point: Cell) {
       return state.value.units.some(
@@ -1966,6 +1999,10 @@ export const useEveryVillainTacticsStore = defineStore(
       rescue,
       civilianAt,
       isSeismicWarning,
+      signatureBoss,
+      signatureWarningAt,
+      canCounterSignature,
+      disruptSignature,
       boardCells,
       perspective,
       leadSignature,

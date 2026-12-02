@@ -138,6 +138,13 @@
                   @click="store.click(cell)"
                 >
                   <span
+                    v-if="store.signatureWarningAt(cell)"
+                    class="evt-seismic-ring"
+                    data-testid="tactics-signature-warning"
+                    aria-hidden="true"
+                    >{{ store.signatureWarningAt(cell) }}</span
+                  >
+                  <span
                     v-if="store.isSeismicWarning(cell)"
                     class="evt-seismic-ring"
                     data-testid="tactics-seismic-warning"
@@ -927,6 +934,17 @@
               >
             </button>
 
+            <button
+              v-if="store.signatureBoss?.signatureTarget"
+              type="button"
+              class="evt-rescue"
+              data-testid="tactics-signature-counter"
+              :disabled="!store.canCounterSignature"
+              @click="store.disruptSignature()"
+            >
+              DISRUPT STATION · 1 AP
+              <span>Stand on or beside the marked counter station.</span>
+            </button>
             <button
               v-if="store.hasJingleCrew"
               type="button"
@@ -2839,7 +2857,13 @@ function initials(unit: Unit): string {
   return unitName(unit).slice(0, 2).toUpperCase()
 }
 function cellDescription(cell: Cell) {
-  return baseCellDescription(cell) + fieldDescription(cell)
+  const warning = store.signatureWarningAt(cell)
+  const signal = warning === 'COUNTER'
+    ? ' Lieutenant counter station. Stand within one cell to disrupt. '
+    : warning === 'DANGER'
+      ? ' Incoming lieutenant attack. Move away or interrupt. '
+      : ''
+  return baseCellDescription(cell) + signal + fieldDescription(cell)
 }
 function baseCellDescription(cell: Cell) {
   if (store.state.stageId === 'last-order' && cell.x === 4 && cell.y === 2)

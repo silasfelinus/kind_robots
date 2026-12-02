@@ -1584,7 +1584,7 @@ class BurrowBuddy implements ArcadeGameInstance {
           this.die('ICICLE RAIN!')
       } else {
         const step = b.ticks % 240
-        b.x = step < 70 ? 2 : step < 170 ? 2 + (step - 70) * 0.12 : 14
+        b.x = step < 70 ? 2 : step < 170 ? 2 + (step - 70) * 0.06 : 8
         if (step >= 70 && step < 170 && Math.abs(p.x - centre(b.x, b.y).x) < 18 && Math.abs(p.y - centre(0, b.y).y) < 12)
           this.die('GLACIER ROLL!')
       }
@@ -3016,6 +3016,13 @@ class BurrowBuddy implements ArcadeGameInstance {
     this.lastSlump = { crushed, chain: s.chain, bonus }
     this.checkGoldenBeet(crushed)
     s.crushed = 0
+    if (this.boss?.kind === 'glacier' && this.boss.phase === 3) {
+      // Never strand the player if the only block misses the rolling mole.
+      this.loadGarden(bossArena('glacier'))
+      this.resetPlayer()
+      this.boss.ticks = 0
+      this.announceBoss()
+    }
   }
 
   private clearLevel() {

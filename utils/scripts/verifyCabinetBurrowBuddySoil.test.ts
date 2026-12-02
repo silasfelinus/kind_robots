@@ -586,14 +586,12 @@ const BUDDY = '..........@.....'
   place(game, 8, 9, 0)
   for (let i = 0; i < 6; i++) game.update(frame({}, { a: true }))
   assert.equal(game.boss?.phase, 3)
-  game.boss!.ticks = 110
+  game.boss!.ticks = 170
   place(game, 4, 10)
   for (const y of [3, 4]) for (const x of [6, 10]) game.dug[cellKey(x, y)] = 1
   for (const x of [7, 8, 9]) game.dug[cellKey(x, 5)] = 1
   idle(game, 100)
-  // A rolling target may pass before the block falls; the player gets
-  // another timing window in the next cycle.
-  assert.ok(game.bossDefeated || game.boss?.phase === 3)
+  assert.ok(game.bossDefeated, 'the recovery window permits a physical slump finish')
   game.render(stub)
 }
 

@@ -2,6 +2,7 @@
   <section
     class="scs"
     :class="{ leaving }"
+    :data-slime-focus="focused ? '' : undefined"
     :style="{ '--crew': crewTone(picked.color) }"
     aria-labelledby="slime-splash-title"
     data-testid="slime-city-splash"
@@ -46,6 +47,20 @@
       ></span>
     </div>
 
+    <button
+      type="button"
+      class="scs-focus-toggle"
+      :aria-label="focused ? 'Show dashboard' : 'Hide dashboard'"
+      :aria-pressed="focused"
+      :title="focused ? 'Exit fullscreen' : 'Fullscreen'"
+      data-testid="slime-splash-fullscreen"
+      @click="focused = !focused"
+    >
+      <icon
+        :name="focused ? 'kind-icon:close' : 'kind-icon:fullscreen'"
+        class="size-5"
+      />
+    </button>
     <div class="scs-content">
       <header class="scs-head">
         <h1 id="slime-splash-title" class="scs-title">
@@ -116,6 +131,8 @@
           >
         </div>
         <div class="scs-corner" data-testid="slime-splash-console">
+          <SlimeCitySoundToggle />
+          <SlimeCityRadioToggle />
           <button
             type="button"
             class="scs-settings"
@@ -148,6 +165,36 @@
             <icon name="kind-icon:book-open" class="h-6 w-6" />
           </button>
         </div>
+        <button
+          type="button"
+          class="scs-board-link"
+          data-testid="slime-splash-board"
+          :disabled="leaving"
+          :aria-label="
+            boardReady
+              ? 'Slime Board, ' + boardReady + ' available actions'
+              : 'Slime Board'
+          "
+          @click="go(() => lab.showRewards())"
+        >
+          SLIME BOARD
+          <span v-if="lab.progressLoaded" class="scs-board-meat">
+            <SlimeCityMeatIcon class="size-4" />
+            {{ lab.progress.meat }}
+          </span>
+          <span v-if="boardReady" class="scs-board-badge">
+            {{ boardReady }}
+          </span>
+        </button>
+        <button
+          v-if="lab.storyError"
+          type="button"
+          class="scs-board-link"
+          :title="lab.storyError"
+          @click="lab.hydrateStory()"
+        >
+          STORY SYNC ERROR · RELOAD
+        </button>
         <NuxtLink
           v-if="userStore.isLoggedIn && userStore.isAdmin"
           to="/admin/slime-city-review"
@@ -275,6 +322,7 @@ import { useSlimeCityStore } from '~/stores/slimeCity'
 import { useUserStore } from '~/stores/userStore'
 import { slimeArtId } from '~/utils/slimeCity/artManifest'
 import { CAMPAIGN_DISTRICTS } from '~/utils/slimeCity/city'
+import { slimeBoardReadyCount } from '~/utils/slimeCity/progression'
 import type { Team } from '~/utils/slimeCity/prototypes'
 import {
   chooseGutterScene,
@@ -286,11 +334,24 @@ type Destination = 'clash' | 'campaign' | 'tower' | 'collection'
 
 const lab = useSlimeCityStore()
 const userStore = useUserStore()
+const focused = ref(false)
+const boardNow = ref(new Date())
+let boardClock: ReturnType<typeof setInterval> | undefined
+const boardReady = computed(() =>
+  lab.progressLoaded
+    ? slimeBoardReadyCount(
+        lab.progress,
+        boardNow.value,
+        lab.unlockMode === 'trickle',
+      )
+    : 0,
+)
 
 const backgroundScene = ref<GutterScene | null>(null)
 const backgroundLoaded = ref(false)
 onMounted(() => {
   backgroundScene.value = chooseGutterScene()
+  boardClock = setInterval(() => (boardNow.value = new Date()), 30_000)
 })
 
 const DRIP_POSITIONS = [5, 16, 36, 62, 91]
@@ -447,7 +508,10 @@ function enter(destination: Destination): void {
   })
 }
 
-onBeforeUnmount(() => clearTimeout(timer))
+onBeforeUnmount(() => {
+  clearTimeout(timer)
+  clearInterval(boardClock)
+})
 </script>
 
 <style scoped>
@@ -1230,6 +1294,78 @@ onBeforeUnmount(() => clearTimeout(timer))
 @container slime-splash (max-height: 28rem) {
   .scs-tagline {
     display: none;
+  }
+}
+
+/* The title screen owns its mode links. The teleport target stays mounted. */
+:global(.kr-shell:has([data-testid='slime-city-splash']) [data-kr-page-row]) {
+  display: none;
+}
+:global(.kr-shell:has([data-slime-focus]) .kr-system-bar) {
+  display: none;
+}
+.scs-focus-toggle {
+  position: absolute;
+  top: 0.65rem;
+  left: 0.65rem;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 2px solid #d5ff22;
+  background: #140e1b;
+  color: #d5ff22;
+  cursor: pointer;
+}
+.scs-focus-toggle:focus-visible {
+  outline: 2px solid #fff4d9;
+  outline-offset: 2px;
+}
+.scs-content {
+  grid-template-rows: auto minmax(0, 1fr);
+  padding-top: 3.5rem;
+  overflow-y: auto;
+}
+.scs-head {
+  padding-top: 0;
+}
+.scs-corner {
+  position: static;
+  order: 0;
+  align-self: inherit;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.scs-board-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.25rem;
+  padding: 0.25rem 0.65rem;
+  border: 2px solid #ff299e;
+  background: #140e1b;
+  color: #fff4d9;
+  font-size: 0.75rem;
+  font-weight: 950;
+}
+.scs-board-meat {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+.scs-board-badge {
+  border-radius: 999px;
+  padding: 0.1rem 0.4rem;
+  background: #d5ff22;
+  color: #140e1b;
+}
+.scs-modes {
+  align-self: start;
+}
+@container slime-splash (max-height: 28rem) {
+  .scs-content {
+    grid-template-rows: auto auto;
   }
 }
 </style>

@@ -533,8 +533,9 @@ export const CLASH_V2_CREW_ADJUSTMENT: CrewLifeTuning = {
     's3-ironjaw-coal-racer': [1, 1, 0],
     's3-undertow-sewer-leviathan': [-1, -1, 0],
     // Smog Moth's egg (2026-12-02 PT) returns a card each time a moth falls;
-    // a thinner body pays for it (Bloodfairies 60.6% -> 53.1% with mythics).
-    'merc-smog-moth': [-1, -1, -1],
+    // a thinner body pays for it (with mythics Bloodfairies read 60.6%; the
+    // undertow head-to-head floor needs the higher stages thinner still).
+    'merc-smog-moth': [-1, -2, -2],
     // Constructed field (design pass): the gear Ironjaw turned into plated
     // fighters made its all-fighter decks win 91%. Its non-starter fighters
     // give up 3.5 life and the Bloodfairies' and Undertow's non-starter
@@ -2375,17 +2376,19 @@ function evoAct(s: ClashState, ctx: EvoContext, a: EvoAction): void {
       return
     }
     case 'duplicate': {
-      const deck = s.decks[ctx.side]
+      // The copy goes to the card's owner, even when a charmed copy falls.
+      const owner = ctx.self?.owner ?? ctx.self?.side ?? ctx.side
+      const deck = s.decks[owner]
       // Every copy in the match counts: deck, hand, discard, the board and
       // the copy now falling (counted twice at worst, which keeps the cap safe).
       const copies =
-        [...deck, ...s.hands[ctx.side], ...s.discards[ctx.side]].filter(
+        [...deck, ...s.hands[owner], ...s.discards[owner]].filter(
           (id) => id === ctx.cardId,
         ).length +
         s.units.filter(
           (u) =>
             !u.token &&
-            (u.owner ?? u.side) === ctx.side &&
+            (u.owner ?? u.side) === owner &&
             u.cardId === ctx.cardId,
         ).length +
         // A falling copy has left the board but not yet reached the discard.

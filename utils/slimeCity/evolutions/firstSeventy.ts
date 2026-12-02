@@ -31,7 +31,6 @@ import {
   type CardEvolution,
   cull,
   duplicate,
-  life,
 } from './dsl'
 
 export const FIRST_SEVENTY_FIGHTER_EVOLUTIONS: Record<string, CardEvolution> = {
@@ -287,7 +286,8 @@ export const FIRST_SEVENTY_FIGHTER_EVOLUTIONS: Record<string, CardEvolution> = {
       on('enter', sharpen(1, 'kin')),
       on('death', duplicate(3, true)),
     ]),
-    3: stage('Smog Bloom', [on('enter', sharpen(1, 'kin'), life(1, 'kin'))]),
+    // Full grown: no more eggs, just the swarm's last push.
+    3: stage('Smog Bloom', [on('enter', sharpen(1, 'kin'))]),
   },
   'merc-grease-oracle': {
     levelOneText: 'A grease oracle whose slick visions sharpen allies.',

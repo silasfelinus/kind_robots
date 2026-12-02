@@ -2,7 +2,7 @@
 // 2026-12-01 PT: "we need to generate real images for icons and portraits,
 // no svg or low efforts"). Iris and Norb have a painted dialogue bust for
 // every mood a line can be read in, the swap chip shows painted avatars, and
-// every cell of the five UI ledgers (UI-PORTRAITS-R1, UI-ICONS-R1,
+// every cell of the six UI ledgers (UI-PORTRAITS-R1 and R2, UI-ICONS-R1,
 // UI-ICONS-R2, UI-EVIDENCE-ICONS-R1, UI-PLACES-AND-SCRAPBOOK-R1, mirrored in
 // fixtures/monstriqueUiArtLedgers.json) is a committed file wired where its
 // vector glyph or brief-only tile was: 128px icon cut-outs, 192px map places
@@ -298,8 +298,8 @@ const noPortrait = LEDGER_PAGES.filter(
 ).map((page) => page.id)
 assert.deepEqual(
   noPortrait,
-  ['ledger-cast-pip'],
-  'cast pages show a painted portrait; Pip has no lines and no portrait cell',
+  [],
+  'every cast page shows a painted portrait, Pip included (UI-PORTRAITS-R2)',
 )
 const reveal = scrapbookArt('ledger-secret-unmasked')!
 assert.doesNotMatch(reveal.src + reveal.alt, /dracul|countess/i)
@@ -332,7 +332,7 @@ for (const file of [
   assert.ok(green < info.width * info.height * 0.004, file + ' gator is white')
 }
 
-// --- 5. Every cell of the five UI ledgers is a committed, wired asset ------
+// --- 5. Every cell of the six UI ledgers is a committed, wired asset -------
 
 type LedgerCell = { key: string; artImageId: number; asset: string }
 const ledgers = JSON.parse(
@@ -344,6 +344,7 @@ const LEDGER_SIZES: Record<string, number> = {
   'UI-ICONS-R2': 1,
   'UI-EVIDENCE-ICONS-R1': 71,
   'UI-PLACES-AND-SCRAPBOOK-R1': 67,
+  'UI-PORTRAITS-R2': 1,
 }
 assert.deepEqual(
   Object.fromEntries(
@@ -381,7 +382,7 @@ for (const [name, rows] of Object.entries(ledgers))
       assert.equal(wired.get(cell.asset), cell.artImageId, cell.key)
     else assert.ok(busts.has(cell.asset), cell.key + ' is wired')
   }
-assert.equal(cells, 219)
+assert.equal(cells, 220)
 
 for (const art of RETOUCHED_ART.filter((art) =>
   art.file.startsWith('/monstress-convention/ui/'),

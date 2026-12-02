@@ -84,26 +84,28 @@
                 >{{ slimeBoardReady }}</span
               >
             </button>
-            <button
-              type="button"
-              class="sc-settings-tab"
-              :class="{ active: lab.view === 'settings' }"
-              aria-label="Game settings"
-              title="Game settings"
-              data-testid="slime-settings-tab"
-              @click="openSettings"
-            >
-              <SlimeCityArtwork
-                class="sc-settings-icon"
-                :image-id="slimeArtId('ui', 'settings-control')"
-                :fallback-image-id="slimeArtId('cards', 'overclock')"
-                alt=""
-                fallback="Settings"
-                compact
-              />
-            </button>
-            <SlimeCitySoundToggle class="sc-tab-sound" />
-            <SlimeCityRadioToggle class="sc-tab-radio" />
+            <div class="sc-tab-audio">
+              <button
+                type="button"
+                class="sc-settings-tab"
+                :class="{ active: lab.view === 'settings' }"
+                aria-label="Game settings"
+                title="Game settings"
+                data-testid="slime-settings-tab"
+                @click="openSettings"
+              >
+                <SlimeCityArtwork
+                  class="sc-settings-icon"
+                  :image-id="slimeArtId('ui', 'settings-control')"
+                  :fallback-image-id="slimeArtId('cards', 'overclock')"
+                  alt=""
+                  fallback="Settings"
+                  compact
+                />
+              </button>
+              <SlimeCitySoundToggle class="sc-tab-sound" />
+              <SlimeCityRadioToggle class="sc-tab-radio" />
+            </div>
           </nav>
           <div
             class="sc-hud"
@@ -1652,6 +1654,20 @@ onUnmounted(() => {
   letter-spacing: 0.12em;
   color: #afb8c5;
 }
+.sc-tab-audio {
+  display: flex;
+  align-items: stretch;
+  gap: 0.25rem;
+  min-width: 0;
+}
+.sc-tabs .sc-tab-audio .sc-tab-sound,
+.sc-tab-audio .sc-tab-radio {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.sc-tabs .sc-tab-audio .sc-settings-tab {
+  flex: none;
+}
 .sc-board-badge {
   display: inline-flex;
   align-items: center;
@@ -2861,12 +2877,28 @@ onUnmounted(() => {
     padding: 0.2rem 0.25rem 0.2rem 0.6rem;
     gap: 0.4rem;
   }
+  .sc-tab-audio {
+    gap: 0.15rem;
+  }
+  .sc-tabs .sc-tab-audio .sc-tab-sound,
+  .sc-tab-audio .sc-tab-radio {
+    flex: none;
+    min-width: 1.9rem;
+  }
+  .sc-tabs .sc-tab-audio .sc-settings-tab {
+    min-width: 1.9rem;
+    padding: 0.1rem;
+  }
+  .sc-tab-audio .sc-settings-icon {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
   .sc-hud {
     display: none;
   }
   .sc-tabs {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
     width: 100%;
   }
   .sc-tabs button {

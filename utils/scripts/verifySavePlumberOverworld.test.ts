@@ -4,6 +4,7 @@
 // are cleared, nodes not built yet that never block the road, three save
 // slots keyed by node, and every older save carried forward.
 import assert from 'node:assert/strict'
+import { walkDripGalleries } from './walkSavePlumberDripGalleries'
 import { existsSync } from 'node:fs'
 import { PlumberCloud } from '../../stores/helpers/plumberCloud'
 import { emptyInput, type ArcadeButton, type InputFrame } from '../arcade/types'
@@ -35,6 +36,7 @@ import {
   SOLID_WATER,
   TILE,
   VERDIGRIS_CHAPEL,
+  WILDWATER_COURSE_CODES,
 } from '../arcade/games/savePlumberLevels'
 import { MAP_CLIP_WORLDS } from '../arcade/games/savePlumberMapClips'
 import {
@@ -492,10 +494,11 @@ useHouseDoor(game, 0, 'right')
 useHouseDoor(game, 1, 'left')
 assert.equal(game.hero.x, 60 * TILE + TILE / 2)
 useHouseDoor(game, 2, 'right')
+walkDripGalleries(game)
 assert.equal(game.hero.x, 108 * TILE + TILE / 2, 'on to the final hallway')
 // Stepping to the left door crosses the hallway's left flip line, so the drips
 // now rise left and that door is the way out.
-useHouseDoor(game, 3, 'left')
+useHouseDoor(game, rooms.length - 1, 'left')
 assert.equal(game.mode, 'clear')
 for (let i = 0; i < 200 && game.modeTimer; i++) game.update(input)
 assert.equal(game.mode, 'map')
@@ -727,11 +730,30 @@ press(chapel, 'a')
 assert.equal(chapel.stage.code, VERDIGRIS_CHAPEL.code)
 assert.equal(chapel.mode, 'play')
 assert.ok(!chapel.done.has('1-c'), 'entry alone does not press the valve')
-const chapelGoal = chapel.goal!
-chapel.hero = { x: chapelGoal.x, y: chapelGoal.y - 20, vx: 0, vy: 0 }
-chapel.ground = true
-chapel.update(input)
-assert.equal(chapel.mode, 'clear')
+assert.equal(
+  chapel.solidAt(30, 18),
+  0,
+  'the chapel previews dormant green stairs',
+)
+const chapelWalk = emptyInput()
+chapelWalk.held.right = true
+let chapelTicks = 0
+while (chapel.mode === 'play' && chapelTicks < 5400) {
+  chapel.update(chapelWalk)
+  chapelTicks++
+}
+assert.equal(chapel.mode, 'clear', 'the complete nave clears with real input')
+assert.ok(
+  chapelTicks >= 3600,
+  'the nave takes at least a minute at walking speed',
+)
+assert.ok(chapel.checkpoints.every((flag) => flag.reached))
+assert.equal(chapel.deaths, 0)
+assert.equal(
+  chapel.solidAt(30, 18),
+  SOLID_BLOCK,
+  'the great valve powers the green stairs',
+)
 for (let i = 0; i < 200 && chapel.modeTimer; i++) chapel.update(input)
 assert.equal(chapel.mode, 'map')
 assert.ok(chapel.done.has('1-c'))
@@ -1829,6 +1851,83 @@ assert.ok(nodeReachable('2-4', { done: ['2-1', '2-2', '2-3', '2-h'] }))
     frame([], ['x'])
     rest(30)
     assert.equal(lighthouse.hushDripNow(index), forward, 'storm turns lens')
+    if (index === 2) {
+      const lamp = LIGHTHOUSE_HUSH.wildwater!
+      assert.equal(lamp.name, 'Lamp Out')
+      walk(64)
+      frame(['down'], ['down'])
+      rest()
+      assert.equal(lighthouse.hero.x, 100 * TILE + TILE / 2)
+      assert.equal(lighthouse.darknessActive, false)
+      assert.equal(
+        lighthouse.foes.filter((foe) => foe.wallpaperShade).length,
+        0,
+      )
+      walk(lamp.tap.col)
+      frame([], ['x'])
+      assert.ok(lighthouse.lampOutActive)
+      assert.ok(lighthouse.darknessActive)
+      const shades = lighthouse.foes.filter((foe) => foe.wallpaperShade)
+      assert.equal(shades.length, 2)
+      const home = shades[0]!.x
+      rest(20)
+      assert.ok(shades[0]!.x < home, 'standing still releases a shade')
+      walk(108)
+      for (let i = 0; i < 100 && lighthouse.hero.y + HERO_TALL > 15 * TILE; i++)
+        frame(['up'])
+      assert.ok(lighthouse.ground)
+      assert.equal(lighthouse.hero.y + HERO_TALL, 15 * TILE)
+      walk(lamp.pearl.col)
+      assert.ok(lighthouse.pearls.has('2-h'))
+      assert.ok(WILDWATER_COURSE_CODES.includes('2-h'))
+      assert.deepEqual(
+        readPlumberFile({
+          v: 3,
+          active: 0,
+          slots: [
+            {
+              heroine: 3,
+              stage: 4,
+              node: '2-h',
+              score: 0,
+              lives: 3,
+              tokens: 0,
+              pearls: ['2-h'],
+            },
+            null,
+            null,
+          ],
+        }).slots[0]?.pearls,
+        ['2-h'],
+      )
+      assert.equal(lighthouse.lampOutActive, false)
+      assert.equal(lighthouse.darknessActive, false)
+      assert.equal(
+        lighthouse.foes.filter((foe) => foe.wallpaperShade).length,
+        0,
+      )
+      walk(109)
+      for (
+        let i = 0;
+        i < 180 &&
+        !(lighthouse.ground && lighthouse.hero.y + HERO_TALL === 21 * TILE);
+        i++
+      )
+        frame(['left'])
+      walk(100)
+      frame(['down'], ['down'])
+      rest()
+      assert.equal(lighthouse.hero.x, 64 * TILE + TILE / 2)
+      assert.equal(lighthouse.deaths, 0)
+      // Returning from the cellar resets the beam to the room's entry state.
+      // Turn it again before taking the onward door.
+      walk(room.col + 12)
+      frame(['right'])
+      rest()
+      frame([], ['x'])
+      rest(30)
+      assert.equal(lighthouse.hushDripNow(index), forward)
+    }
     if (index < rooms.length - 1) {
       door(index, forward)
       assert.equal(Math.floor(lighthouse.hero.x / (24 * TILE)), index + 1)

@@ -50,8 +50,12 @@ export const TILE = 16
 
 export type MazeRoom = {
   name: string
-  /** First column of a 24-tile room, with two doors and a central arrival. */
+  /** First column of a room; compact rooms retain their original layout. */
   col: number
+  width?: number
+  entry?: number
+  /** Paired floor/ceiling obstacles in the long Drip Parlour galleries. */
+  hops?: readonly number[]
   drip: 'left' | 'right'
   /**
    * Room-relative columns where the drips reverse. Each line flips the
@@ -72,6 +76,7 @@ export type WildwaterDef = {
   reverseLifts?: boolean
   ceilingLoop?: boolean
   lightsOn?: boolean
+  lampOut?: { shades: { col: number; row: number }[] }
   tilt?: {
     ramps: { col: number; row: number }[]
     supports: { row: number; from: number; to: number }[]
@@ -89,6 +94,14 @@ export type WildwaterDef = {
    * swimmer (Tidecoat or Gurgle) may turn the tap.
    */
   tide?: { row: number; from: number; to: number }
+  /** Moonpool's water moves from the basin to a ceiling band of equal depth. */
+  inversion?: {
+    from: number
+    to: number
+    top: number
+    bottom: number
+    depth: number
+  }
   /**
    * Low Tide: the sea drains out of the rectangle (inclusive tile bounds),
    * one row at a time from the surface down, over two seconds, except inside
@@ -563,6 +576,13 @@ export const WORLD_TWO: StageDef[] = [
   {
     code: '2-3',
     name: 'Moonpool Locks',
+    wildwater: {
+      name: 'Moonpool Inversion',
+      tap: { col: 162, row: 6 },
+      pearl: { col: 169, row: 4 },
+      steps: [],
+      inversion: { from: 164, to: 172, top: 2, bottom: 9, depth: 4 },
+    },
     switchBlocks: [{ chapel: '4-c', row: 21, from: 59, to: 62 }],
     rows: [
       '.............................................................................................................................................................................................................................................................................................................................................................................',
@@ -1445,32 +1465,74 @@ export const WORLD_EIGHT: StageDef[] = [
 export const VERDIGRIS_CHAPEL: StageDef = {
   code: '1-c',
   name: 'Verdigris Chapel',
-  rows: [
-    '....................................................',
-    '....................................................',
-    '....................................................',
-    '....................................................',
-    '....................................................',
-    '....................................................',
-    '....................................................',
-    '....................................................',
-    '....................................................',
-    '....................................................',
-    '....................................................',
-    '....................................................',
-    '....................................................',
-    '....................................................',
-    '....................................................',
-    '....................................................',
-    '....................................................',
-    '....................................................',
-    '..............................oo....................',
-    '............oo................BB....................',
-    '..@.........BB.......K........BB..............G.....',
-    '####################################################',
-    '####################################################',
-    '####################################################',
+  // The dormant green stairs preview the reward without blocking the nave.
+  switchBlocks: [
+    { chapel: '1-c', row: 18, from: 30, to: 38 },
+    { chapel: '1-c', row: 15, from: 39, to: 47 },
+    { chapel: '1-c', row: 12, from: 48, to: 56 },
+    { chapel: '1-c', row: 17, from: 174, to: 183 },
+    { chapel: '1-c', row: 14, from: 184, to: 193 },
+    { chapel: '1-c', row: 18, from: 322, to: 329 },
+    { chapel: '1-c', row: 15, from: 330, to: 337 },
+    { chapel: '1-c', row: 12, from: 338, to: 345 },
+    { chapel: '1-c', row: 18, from: 574, to: 584 },
+    { chapel: '1-c', row: 15, from: 585, to: 595 },
+    { chapel: '1-c', row: 12, from: 596, to: 606 },
   ],
+  rows: Array.from({ length: 24 }, (_, row) => {
+    const line = Array.from({ length: 680 }, () => '.')
+    if (row >= 21) line.fill('#')
+    if (row < 21) line[679] = 'B'
+    if (row === 20) {
+      line[2] = '@'
+      for (const col of [155, 315, 510]) line[col] = 'K'
+      line[672] = 'G'
+    }
+    // Four distinct sections of the mossy nave: low courtyard steps,
+    // a hanging gallery, the garden's stepped balconies, and the altar.
+    if (row === 18) {
+      for (let col = 65; col <= 75; col++) line[col] = '='
+      for (let col = 228; col <= 237; col++) line[col] = '='
+      for (let col = 361; col <= 374; col++) line[col] = '='
+      for (let col = 620; col <= 630; col++) line[col] = '='
+    }
+    if (row === 17) {
+      for (const col of [
+        66, 70, 74, 229, 233, 236, 362, 368, 373, 621, 625, 629,
+      ])
+        line[col] = 'o'
+    }
+    if (row === 15) {
+      for (let col = 78; col <= 88; col++) line[col] = '='
+      for (let col = 377; col <= 388; col++) line[col] = '='
+      for (let col = 632; col <= 643; col++) line[col] = '='
+    }
+    if (row === 14) {
+      for (const col of [79, 83, 87, 378, 383, 387, 633, 638, 642])
+        line[col] = 'o'
+    }
+    if (row === 12) {
+      for (let col = 92; col <= 103; col++) line[col] = '='
+      for (let col = 391; col <= 405; col++) line[col] = '='
+      for (let col = 646; col <= 658; col++) line[col] = '='
+    }
+    if (row === 11) {
+      for (const col of [94, 98, 102, 393, 399, 404, 647, 652, 657])
+        line[col] = 'o'
+    }
+    if (row === 10) {
+      for (let col = 244; col <= 278; col++) line[col] = 'B'
+      for (let col = 430; col <= 462; col++) line[col] = 'B'
+    }
+    if (row === 20) {
+      for (const col of [
+        18, 22, 113, 117, 121, 202, 206, 210, 294, 298, 350, 354, 418, 422, 477,
+        481, 485, 535, 539, 543, 664, 668,
+      ])
+        line[col] = 'o'
+    }
+    return line.join('')
+  }),
 }
 
 /** Optional chapel courses share the same save and respawn rules. */
@@ -1771,6 +1833,14 @@ export const HUSH_FLOOR_ROW = 21
 export const HUSH_CEILING_ROW = 8
 export const HUSH_DOOR_OFFSETS = { left: 5, right: 18 } as const
 
+export function hushRoomWidth(room: MazeRoom): number {
+  return room.width ?? HUSH_ROOM_WIDTH
+}
+
+export function hushDoorOffset(room: MazeRoom, side: 'left' | 'right'): number {
+  return side === 'left' ? HUSH_DOOR_OFFSETS.left : hushRoomWidth(room) - 6
+}
+
 /** A false door loops backwards; the last correct door is the normal exit. */
 export function hushDestination(
   rooms: readonly MazeRoom[],
@@ -1788,10 +1858,44 @@ export function hushDrip(room: MazeRoom, crossed: number): 'left' | 'right' {
   return room.drip === 'left' ? 'right' : 'left'
 }
 
+/** Three long wings connect the attic to the final hallway. Each direction
+ * cue changes along the way, and the furniture also obstructs inverted travel.
+ */
+export const DRIP_GALLERIES: readonly MazeRoom[] = [
+  {
+    name: 'Clock Gallery',
+    col: 120,
+    width: 400,
+    entry: 12,
+    drip: 'left',
+    flips: [182],
+    hops: [39, 76, 114, 158, 205, 243, 291, 334, 370],
+  },
+  {
+    name: 'Mirror Gallery',
+    col: 520,
+    width: 400,
+    entry: 388,
+    drip: 'right',
+    flips: [218],
+    hops: [34, 79, 121, 159, 207, 246, 284, 327, 363],
+  },
+  {
+    name: 'Rain Gallery',
+    col: 920,
+    width: 400,
+    entry: 12,
+    drip: 'right',
+    flips: [125, 271],
+    hops: [46, 88, 139, 177, 225, 266, 305, 349, 376],
+  },
+]
+
 const DRIP_ROOMS: readonly MazeRoom[] = [
   { name: 'Entrance Hall', col: 0, drip: 'right' },
   { name: 'Music Room', col: 24, drip: 'left' },
   { name: 'Attic Passage', col: 48, drip: 'right' },
+  ...DRIP_GALLERIES,
   // The test: rushing right flips the drips left; turning back flips them
   // right again, so she must read the ceiling at the door, not on arrival.
   { name: 'Final Hallway', col: 96, drip: 'right', flips: [15, 8] },
@@ -1819,13 +1923,35 @@ export const DRIP_PARLOUR: StageDef = {
     shades: [81, 88],
   },
   rows: Array.from({ length: 24 }, (_, row) => {
-    const line: string[] = Array.from({ length: 120 }, (_, col) => {
+    const line: string[] = Array.from({ length: 1320 }, (_, col) => {
       if (row >= HUSH_FLOOR_ROW || row === 7) return 'B'
-      if (
-        row >= 8 &&
-        (col % HUSH_ROOM_WIDTH === 0 || col % HUSH_ROOM_WIDTH === 23)
-      )
-        return 'B'
+      if (row < 8) return '.'
+      if (col < 120)
+        return col % HUSH_ROOM_WIDTH === 0 || col % HUSH_ROOM_WIDTH === 23
+          ? 'B'
+          : '.'
+      const room = DRIP_GALLERIES.find(
+        (wing) => col >= wing.col && col < wing.col + hushRoomWidth(wing),
+      )!
+      const local = col - room.col
+      if (local === 0 || local === hushRoomWidth(room) - 1) return 'B'
+      if (room.hops?.includes(local) && (row === 20 || row === 8)) return 'B'
+      // Each piece of furniture has its own optional token balcony. Clock
+      // shelves, mirror frames and rain gutters rise in different patterns.
+      for (const hop of room.hops ?? []) {
+        const shelf =
+          room.name === 'Clock Gallery'
+            ? 17
+            : room.name === 'Mirror Gallery'
+              ? 15
+              : 16
+        if (local >= hop + 5 && local <= hop + 11) {
+          if (row === shelf) return '='
+          if (row === shelf - 1 && (local - hop) % 3 === 2) return 'o'
+        }
+      }
+      if (row === 20 && local > 20 && local < 380 && local % 13 === 0)
+        return 'o'
       return '.'
     })
     if (row === 20) {
@@ -1931,6 +2057,19 @@ export const LIGHTHOUSE_HUSH: StageDef = {
   code: '2-h',
   name: 'The Lighthouse Hush',
   mazeRooms: LIGHTHOUSE_ROOMS,
+  wildwater: {
+    name: 'Lamp Out',
+    tap: { col: 102, row: HUSH_FLOOR_ROW },
+    pearl: { col: 113, row: 15 },
+    steps: [],
+    lampOut: {
+      shades: [
+        { col: 115, row: HUSH_FLOOR_ROW },
+        { col: 117, row: HUSH_FLOOR_ROW },
+      ],
+    },
+  },
+  hushCellar: { entrance: 64, exit: 100, first: 96, last: 119, shades: [] },
   lighthouseLens: true,
   gurgleWaits: true,
   // Secret (⇢ sky-1): the third turn of the Lantern Gallery's beam unseals
@@ -2540,6 +2679,7 @@ export const CAMPAIGN: StageDef[] = [
 export const WILDWATER_COURSE_CODES: readonly string[] = [
   ...CAMPAIGN.filter((course) => course.wildwater).map((course) => course.code),
   DRIP_PARLOUR.code,
+  LIGHTHOUSE_HUSH.code,
   RUSTBOLT_KEEP.code,
   SLUICEGATE_STEPS.code,
   KELPGLASS_SHALLOWS.code,

@@ -10,6 +10,10 @@ import {
   drawSprite,
   plumberHeroine,
   plumberStageArt,
+  BLUEBELL_GEN2_ART,
+  bluebellInteriorArt,
+  bluebellSkyArt,
+  drawBluebellFarSky,
   loopingVideo,
   stagePlate,
   tilePattern,
@@ -47,10 +51,10 @@ import {
   TINKERS_COTTAGE,
   optionalCourse,
   optionalCourseAtNode,
-  HUSH_ROOM_WIDTH,
+  hushRoomWidth,
+  hushDoorOffset,
   HUSH_CEILING_ROW,
   HUSH_FLOOR_ROW,
-  HUSH_DOOR_OFFSETS,
   hushDestination,
   hushDrip,
   ciderDoorCue,
@@ -1797,7 +1801,7 @@ export class PlumberRun implements ArcadeGameInstance {
     for (const room of this.mazeRooms ?? []) {
       this.pipeRooms.push({
         left: room.col * TILE,
-        right: (room.col + HUSH_ROOM_WIDTH) * TILE,
+        right: (room.col + hushRoomWidth(room)) * TILE,
         top: 7 * TILE,
         bottom: (HUSH_FLOOR_ROW + 1) * TILE,
       })
@@ -4143,7 +4147,8 @@ export class PlumberRun implements ArcadeGameInstance {
 
   private hushRoomAt(x: number): number {
     return (this.mazeRooms ?? []).findIndex(
-      (room) => x >= room.col * TILE && x < (room.col + HUSH_ROOM_WIDTH) * TILE,
+      (room) =>
+        x >= room.col * TILE && x < (room.col + hushRoomWidth(room)) * TILE,
     )
   }
 
@@ -4222,7 +4227,7 @@ export class PlumberRun implements ArcadeGameInstance {
     if (index < 0) return false
     const room = rooms[index]!
     for (const side of ['left', 'right'] as const) {
-      const x = (room.col + HUSH_DOOR_OFFSETS[side]) * TILE + TILE / 2
+      const x = (room.col + hushDoorOffset(room, side)) * TILE + TILE / 2
       if (Math.abs(this.hero.x - x) > 10) continue
       const row = this.hushDoorRow(index, side)
       if (Math.round(ceiling ? this.hero.y : this.hero.y + TALL) !== row * TILE)
@@ -4257,7 +4262,7 @@ export class PlumberRun implements ArcadeGameInstance {
       }
       if (destination === 'normal') this.ceilingLoopComplete = true
       const target = rooms[destination === 'normal' ? 0 : destination]!
-      this.hero.x = (target.col + 12) * TILE + TILE / 2
+      this.hero.x = (target.col + (target.entry ?? 12)) * TILE + TILE / 2
       this.hero.y = ceiling
         ? HUSH_CEILING_ROW * TILE
         : HUSH_FLOOR_ROW * TILE - TALL
@@ -4705,6 +4710,10 @@ export class PlumberRun implements ArcadeGameInstance {
       return false
     if (wild.ceilingLoop && this.mounted) return false
     if (wild.assembly && this.heldRoller) return false
+    if (wild.inversion && (this.power !== 'tidecoat' || this.mounted)) {
+      this.sound.play('warn')
+      return true
+    }
     if (
       (wild.tide || wild.drain) &&
       this.power !== 'tidecoat' &&
@@ -4715,6 +4724,27 @@ export class PlumberRun implements ArcadeGameInstance {
       return true
     }
     this.wildwaterActive = true
+    for (const shade of wild.lampOut?.shades ?? []) {
+      const x = shade.col * TILE + TILE / 2
+      const y = shade.row * TILE
+      this.foes.push({
+        kind: 'siphon-sprite',
+        wallpaperShade: true,
+        x,
+        y,
+        vx: 0,
+        vy: 0,
+        dir: -1,
+        state: 'walk',
+        timer: 0,
+        fade: 0,
+        flipped: false,
+        homeX: x,
+        homeY: y,
+        carry: 0,
+        pad: null,
+      })
+    }
     if (wild.harvestWind) {
       this.harvestStartedAt = this.tick
       this.harvestBounces = 0
@@ -4794,6 +4824,19 @@ export class PlumberRun implements ArcadeGameInstance {
       for (let col = from; col <= to; col++)
         for (let r = row; r < this.stage.rows; r++)
           this.addWildwaterTile(col, r, SOLID_WATER)
+    }
+    if (wild.inversion) {
+      const { from, to, top, bottom, depth } = wild.inversion
+      for (let col = from; col <= to; col++) {
+        for (let row = bottom - depth + 1; row <= bottom; row++) {
+          if (this.solidAt(col, row) !== SOLID_WATER) continue
+          const cell = row * this.stage.cols + col
+          this.drainedCells.add(cell)
+          this.setSolid(col, row, 0)
+        }
+        for (let row = top; row < top + depth; row++)
+          this.addWildwaterTile(col, row, SOLID_WATER)
+      }
     }
     if (wild.drain) this.drainTicks = 0
     playPlumberCue(this.sound, 'portal')
@@ -4902,6 +4945,8 @@ export class PlumberRun implements ArcadeGameInstance {
   }
 
   private stopWildwater() {
+    if (this.wildwater?.lampOut)
+      this.foes = this.foes.filter((foe) => !foe.wallpaperShade)
     if (this.wildwater?.harvestWind)
       this.springs = this.springs.filter(
         (spring) => spring.harvest === undefined,
@@ -4934,7 +4979,7 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     for (const cell of this.wildwaterCells) this.solid[cell] = 0
     this.wildwaterCells.clear()
-    // Low Tide ends: the sea floods back and the fish swim off.
+    // Low Tide or Moonpool Inversion ends: the original basin refills.
     for (const cell of this.drainedCells)
       if (!this.solid[cell]) this.solid[cell] = SOLID_WATER
     this.drainedCells.clear()
@@ -7167,7 +7212,12 @@ export class PlumberRun implements ArcadeGameInstance {
     }
   }
 
-  private plate(g: CanvasRenderingContext2D, code: string, pan: number) {
+  private plate(
+    g: CanvasRenderingContext2D,
+    code: string,
+    pan: number,
+    preferred?: string | null,
+  ) {
     const back = g.createLinearGradient(0, 0, 0, H)
     back.addColorStop(0, '#76d8d6')
     back.addColorStop(0.55, '#d6f7dc')
@@ -7175,7 +7225,9 @@ export class PlumberRun implements ArcadeGameInstance {
     g.fillStyle = back
     g.fillRect(0, 0, W, H)
     const path = plumberStageArt(code)
-    const plate = path ? stagePlate(path) : null
+    const plate =
+      (preferred ? stagePlate(preferred) : null) ??
+      (path ? stagePlate(path) : null)
     if (!plate) return
     const cover =
       Math.max(W / plate.naturalWidth, H / plate.naturalHeight) * 1.18
@@ -8030,6 +8082,20 @@ export class PlumberRun implements ArcadeGameInstance {
   }
 
   private renderIntro(g: CanvasRenderingContext2D) {
+    if (
+      this.stage.code === '1-1' &&
+      !this.customLevel &&
+      !this.endless &&
+      !this.highContrast
+    ) {
+      const vista = stagePlate(BLUEBELL_GEN2_ART.vista.path)
+      if (vista) {
+        const scale = Math.max(W / vista.naturalWidth, H / vista.naturalHeight)
+        const width = vista.naturalWidth * scale
+        const height = vista.naturalHeight * scale
+        g.drawImage(vista, (W - width) / 2, (H - height) / 2, width, height)
+      }
+    }
     g.fillStyle = 'rgba(12, 40, 52, 0.72)'
     g.fillRect(0, 86, W, 96)
     this.text(
@@ -8408,7 +8474,16 @@ export class PlumberRun implements ArcadeGameInstance {
         ? `${this.world}-1`
         : this.stage.code,
       this.camera / max,
+      !this.customLevel && !this.endless && !this.highContrast
+        ? bluebellInteriorArt(this.stage.code)
+        : null,
     )
+    const skyPath =
+      !this.customLevel && !this.endless && !this.highContrast
+        ? bluebellSkyArt(this.stage.code)
+        : null
+    if (skyPath)
+      drawBluebellFarSky(g, stagePlate(skyPath), this.camera / max, W, H)
     if (this.stage.space) this.renderSpaceBackdrop(g)
     const wash = g.createLinearGradient(0, 0, 0, H)
     wash.addColorStop(0, 'rgba(214, 247, 236, 0.08)')
@@ -8614,13 +8689,20 @@ export class PlumberRun implements ArcadeGameInstance {
       )
     }
     for (const [index, room] of (this.mazeRooms ?? []).entries()) {
-      const center = (room.col + HUSH_ROOM_WIDTH / 2) * TILE
+      const width = hushRoomWidth(room)
+      const center =
+        width > 24
+          ? Math.max(
+              (room.col + 12) * TILE,
+              Math.min((room.col + width - 12) * TILE, this.camera + W / 2),
+            )
+          : (room.col + width / 2) * TILE
       this.text(g, room.name.toUpperCase(), center, 9 * TILE, 13)
       if (this.lighthouseLens) {
         const side = this.hushDripNow(index)
         const lensX = (room.col + LIGHTHOUSE_LENS_OFFSET + 0.5) * TILE
         const lensY = (HUSH_FLOOR_ROW - 0.5) * TILE
-        const doorX = (room.col + HUSH_DOOR_OFFSETS[side] + 0.5) * TILE
+        const doorX = (room.col + hushDoorOffset(room, side) + 0.5) * TILE
         g.fillStyle = 'rgba(255, 226, 137, 0.22)'
         g.beginPath()
         g.moveTo(lensX, lensY)
@@ -8687,7 +8769,7 @@ export class PlumberRun implements ArcadeGameInstance {
         this.text(g, '⇄', x, 13 * TILE, 12, '#b6f1ff')
       }
       for (const side of ['left', 'right'] as const) {
-        const x = (room.col + HUSH_DOOR_OFFSETS[side]) * TILE + TILE / 2
+        const x = (room.col + hushDoorOffset(room, side)) * TILE + TILE / 2
         const ceiling = this.upsideParlour
         const y = this.hushDoorRow(index, side) * TILE
         if (ceiling) {
@@ -8714,7 +8796,7 @@ export class PlumberRun implements ArcadeGameInstance {
     const cue = this.ciderCue(index)
     const center = (room.col + 12.5) * TILE
     const doorX = (side: 'left' | 'right') =>
-      (room.col + HUSH_DOOR_OFFSETS[side] + 0.5) * TILE
+      (room.col + hushDoorOffset(room, side) + 0.5) * TILE
     const other = cue.next === 'left' ? 'right' : 'left'
     const progress = Math.min(1, cue.phase / CIDER_GUIDE_CROSSING)
     const decoyProgress = Math.min(1, cue.phase / CIDER_DECOY_CROSSING)
@@ -8843,9 +8925,14 @@ export class PlumberRun implements ArcadeGameInstance {
     }
   }
 
+  get lampOutActive(): boolean {
+    return this.wildwaterActive && !!this.wildwater?.lampOut
+  }
+
   get darknessActive(): boolean {
     return (
-      this.stage.dark && !(this.wildwaterActive && this.wildwater?.lightsOn)
+      this.lampOutActive ||
+      (this.stage.dark && !(this.wildwaterActive && this.wildwater?.lightsOn))
     )
   }
 
@@ -8892,6 +8979,30 @@ export class PlumberRun implements ArcadeGameInstance {
       s.beginPath()
       s.arc(x, y, r, 0, Math.PI * 2)
       s.fill()
+    }
+    if (this.lampOutActive) {
+      const x = this.hero.x - cam
+      const y = this.hero.y + 6 - camY
+      light(x, this.hero.y + 6, this.highContrast ? 92 : 66)
+      g.drawImage(shade, 0, 0)
+      g.save()
+      g.strokeStyle = '#d1f5ff'
+      g.lineWidth = 2
+      for (const foe of this.foes) {
+        if (!foe.wallpaperShade || foe.fade || foe.state === 'gone') continue
+        g.beginPath()
+        g.ellipse(foe.x - cam, foe.y - 10 - camY, 9, 12, 0, 0, Math.PI * 2)
+        g.stroke()
+      }
+      g.shadowColor = '#ffc879'
+      g.shadowBlur = 10
+      g.strokeStyle = '#ffe2a1'
+      g.beginPath()
+      g.moveTo(x - 6, y)
+      g.lineTo(x + 6, y + 2)
+      g.stroke()
+      g.restore()
+      return
     }
     light(this.hero.x - cam, this.hero.y + 12, 92)
     for (const swarm of this.fireflies)
@@ -9773,6 +9884,27 @@ export class PlumberRun implements ArcadeGameInstance {
       this.text(g, 'WILD TAP · X', x, y - 30, 10, '#99f5ff')
       return
     }
+    if (wild.inversion) {
+      const { from, to, top, depth } = wild.inversion
+      const y = (top + depth) * TILE
+      g.strokeStyle = '#a2eeff'
+      g.lineWidth = 2
+      g.beginPath()
+      for (let x = from * TILE; x <= (to + 1) * TILE; x += 4) {
+        const wave = y + Math.sin(x / 7 + this.tick / 9) * 2
+        if (x === from * TILE) g.moveTo(x, wave)
+        else g.lineTo(x, wave)
+      }
+      g.stroke()
+      this.text(
+        g,
+        'SWIM UP TO THE PEARL',
+        ((from + to + 1) / 2) * TILE,
+        y + 18,
+        10,
+        '#99f5ff',
+      )
+    }
     for (const sheet of wild.escalators ?? []) {
       const sx = sheet.col * TILE
       const sy = sheet.top * TILE
@@ -10254,6 +10386,7 @@ export class PlumberRun implements ArcadeGameInstance {
         : this.foes
     for (const foe of visibleFoes) {
       if (foe.state === 'gone') continue
+      if (this.lampOutActive && foe.wallpaperShade) continue
       if (foe.kind === 'minnow' && foe.y >= foe.homeY && !foe.fade) {
         g.fillStyle = 'rgba(220, 245, 255, 0.7)'
         g.fillRect(

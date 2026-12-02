@@ -568,11 +568,15 @@ onBeforeUnmount(() => {
 <style scoped>
 .kr-shell {
   width: var(--kr-layout-width, 100vw);
+  height: var(--kr-layout-height, 100vh);
+  min-height: var(--kr-layout-height, 100vh);
 }
 
 @supports (width: 100dvw) {
   .kr-shell {
     width: var(--kr-layout-width, 100dvw);
+    height: var(--kr-layout-height, 100dvh);
+    min-height: var(--kr-layout-height, 100dvh);
   }
 }
 

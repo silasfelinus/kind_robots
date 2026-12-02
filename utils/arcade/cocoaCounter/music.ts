@@ -84,7 +84,42 @@ export const COCOA_MUSIC: {
   rush: MusicLoop
   bonus: MusicLoop
 } = {
-  venues: { snowdrop: SNOWDROP, seaside: SEASIDE },
+  venues: {
+    snowdrop: SNOWDROP,
+    seaside: SEASIDE,
+    moonbase: {
+      bpm: 96,
+      stepsPerBeat: 2,
+      tracks: [
+        {
+          steps: 'A4 . E5 . C5 . G5 . B4 . F5 . E5 . . .',
+          type: 'triangle',
+          vol: 0.045,
+        },
+        {
+          steps: 'A2 - . . C3 - . . G2 - . . E3 - . .',
+          type: 'triangle',
+          vol: 0.04,
+        },
+      ],
+    },
+    clocktower: {
+      bpm: 116,
+      stepsPerBeat: 2,
+      tracks: [
+        {
+          steps: 'C5 . E5 G5 D5 . F5 A5 E5 . G5 C6 B5 . G5 .',
+          type: 'triangle',
+          vol: 0.05,
+        },
+        {
+          steps: 'C3 G3 C3 G3 D3 A3 D3 A3 E3 B3 E3 B3 G2 D3 G2 D3',
+          type: 'square',
+          vol: 0.022,
+        },
+      ],
+    },
+  },
   rush: RUSH,
   bonus: BONUS,
 }

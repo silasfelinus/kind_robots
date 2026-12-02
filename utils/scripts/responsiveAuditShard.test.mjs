@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { parseShard, selectShard } from './responsiveAuditShard.mjs'
 import { rotationProblems } from './auditTabletRotation.mjs'
-import { layoutViewportWidth } from '../layoutViewport.ts'
+import { layoutViewportHeight, layoutViewportWidth } from '../layoutViewport.ts'
 
 const audit = readFileSync(
   new URL('./auditResponsiveLayout.mjs', import.meta.url),
@@ -86,10 +86,15 @@ test('tablet rotation detects a stale portrait-width workspace in landscape', ()
     left: gutter,
     right: width - gutter,
     width: width - gutter * 2,
+    top: gutter,
+    bottom: viewport.height - gutter,
+    height: viewport.height - gutter * 2,
   })
   const metrics = {
     viewportWidth: width,
     visualWidth: width,
+    viewportHeight: viewport.height,
+    visualHeight: viewport.height,
     scrollWidth: width,
     shell: box(0),
     header: box(16),
@@ -100,7 +105,7 @@ test('tablet rotation detects a stale portrait-width workspace in landscape', ()
   assert.deepEqual(rotationProblems(metrics, viewport, 2), [])
   const stale = {
     ...metrics,
-    shell: { left: 0, right: 834, width: 834 },
+    shell: { ...metrics.shell, left: 0, right: 834, width: 834 },
     header: { left: 16, right: 818, width: 802 },
     main: { left: 16, right: 818, width: 802 },
     hall: { left: 32, right: 802, width: 770 },
@@ -108,6 +113,11 @@ test('tablet rotation detects a stale portrait-width workspace in landscape', ()
   }
   assert.equal(rotationProblems(stale, viewport, 2).length, 5)
   assert.ok(rotationProblems(null, viewport, 2).length)
+  const short = {
+    ...metrics,
+    shell: { ...metrics.shell, height: 600, bottom: 600 },
+  }
+  assert.match(rotationProblems(short, viewport, 2).join(' '), /height/)
 })
 
 test('tablet rotation checks the same WebKit tab and the live shell width', () => {
@@ -134,4 +144,23 @@ test('live visual viewport repairs stale layout width without pinch shrink', () 
   assert.equal(layoutViewportWidth(834, null), 834)
   assert.equal(layoutViewportWidth(834, { width: 0, scale: 1 }), 834)
   assert.equal(layoutViewportWidth(0, null), 0)
+})
+
+test('live visual viewport repairs stale height without pinch shrink', () => {
+  assert.equal(layoutViewportHeight(834, { height: 1194, scale: 1 }), 1194)
+  assert.equal(layoutViewportHeight(1194, { height: 597, scale: 2 }), 1194)
+  assert.equal(layoutViewportHeight(1194, null), 1194)
+  assert.equal(layoutViewportHeight(1194, { height: 0, scale: 1 }), 1194)
+  const app = readFileSync(new URL('../../app.vue', import.meta.url), 'utf8')
+  assert.match(app, /height: var\(--kr-layout-height, 100dvh\)/)
+})
+
+test('Slime City reserves the flexible row above its bottom navigation', () => {
+  const splash = readFileSync(
+    new URL('../../components/slime-city-splash.vue', import.meta.url),
+    'utf8',
+  )
+  assert.match(splash, /grid-template-rows: minmax\(auto, 1fr\) auto;/)
+  assert.match(splash, /\.scs-modes \{\s*align-self: end;/)
+  assert.doesNotMatch(splash, /\.scs-modes \{\s*align-self: start;/)
 })

@@ -33,8 +33,13 @@ export class WarmDeep {
   dug = new Set<number>()
   thawed = new Set<number>()
   private cooldown = 0
-  constructor(readonly escape: boolean) {
+  constructor(readonly escape: boolean, descent?: WarmDeep) {
     this.y = escape ? DEEP_ROWS - 1 : 0
+    if (descent) {
+      this.x = descent.x
+      this.dug = new Set(descent.dug)
+      this.thawed = new Set(descent.thawed)
+    }
     this.camera = this.targetCamera()
   }
 

@@ -1005,6 +1005,7 @@ class BurrowBuddy implements ArcadeGameInstance {
   private boss: SeasonBoss | null = null
   private bossDefeated = false
   private deep: WarmDeep | null = null
+  private deepRoute: WarmDeep | null = null
   private golden = 0
   private year = 1
   private ending: 'normal' | 'true' | null = null
@@ -1294,16 +1295,19 @@ class BurrowBuddy implements ArcadeGameInstance {
   private startLevel(level: number) {
     this.level = level
     this.deep = level === 25 ? new WarmDeep(false) : null
+    this.deepRoute = null
     this.cleanDig = true
     this.greenhouseVeggies = []
     this.boss = null
     this.bossDefeated = false
     this.levelTick = 0
-    const authoredLevel = this.year === 2 && level <= 24 ? Math.floor((level - 1) / 6) * 6 + ((level - 1 + 1) % 6) + 1 : level
-    // Second Year rotates ordinary patches but preserves special/boss gates.
-    const patch = (level - 1) % 6
-    this.loadGarden(gardenFor(this.year === 2 && patch !== 2 && patch !== 5 && level < 25 && authoredLevel % 6 !== 3 && authoredLevel % 6 !== 0 ? authoredLevel : level, this.rng))
+    // Second Year remixes ordinary patches but preserves special/boss gates.
+    const order = [2, 1, 3, 5, 4, 6]
+    const authoredLevel = this.year === 2 && level <= 24
+      ? Math.floor((level - 1) / 6) * 6 + order[(level - 1) % 6]!
+      : level
     if (level === 26) this.openGreenhouse()
+    else this.loadGarden(gardenFor(authoredLevel, this.rng))
     this.dropped = 0
     this.veggie = null
     this.tools.headlamp = 0
@@ -1453,6 +1457,8 @@ class BurrowBuddy implements ArcadeGameInstance {
       name: 'MOONLIT GREENHOUSE',
       season: 'winter',
       par: 180,
+      objective: 'keepsakes',
+      targets: VEGGIE_LADDER.map((_, i) => ({ x: 2 + (i % 6) * 2, y: i < 6 ? 5 : 9 })),
       escapeAfter: 1000000,
       rows,
     }))
@@ -1482,11 +1488,13 @@ class BurrowBuddy implements ArcadeGameInstance {
       this.lives--
       this.sound.play('die')
       if (this.lives <= 0) this.over = true
-      else this.deep = new WarmDeep(true)
+      else this.deep = new WarmDeep(true, this.deepRoute ?? undefined)
     } else if (deep.done) {
       this.deep = null
-      if (!deep.escape) this.beginBoss('wiggleworth')
-      else if (this.golden === 15) this.startLevel(26)
+      if (!deep.escape) {
+        this.deepRoute = deep
+        this.beginBoss('wiggleworth')
+      } else if (this.golden === 15) this.startLevel(26)
       else this.finishYear('normal')
     }
   }
@@ -1596,7 +1604,7 @@ class BurrowBuddy implements ArcadeGameInstance {
       this.boss = null
       this.bossDefeated = true
       if (b.kind === 'wiggleworth') {
-        this.deep = new WarmDeep(true)
+        this.deep = new WarmDeep(true, this.deepRoute ?? undefined)
         this.enemies = []
       }
       this.sound.play('level')
@@ -1800,7 +1808,7 @@ class BurrowBuddy implements ArcadeGameInstance {
         b.hp--
         this.sound.play(b.phase === 3 ? 'pickup' : 'blip')
         if (b.hp <= 0) this.advanceBoss()
-        else if (b.phase === 1) b.x = [4, 6, 8, 10, 12, 8][b.hp - 1]!
+        else if (b.phase === 1) b.x = [4, 6, 8, 10, 12][b.hp - 1]!
       }
       return true
     }
@@ -3326,7 +3334,9 @@ class BurrowBuddy implements ArcadeGameInstance {
     if (this.boss && !this.enemies.length) {
       const b = this.boss
       let target: Cell = { x: Math.round(b.x), y: b.y + 2 }
-      if (b.kind === 'tangle' && b.phase === 2) {
+      if (b.kind === 'wiggleworth' && b.phase === 1 && b.ticks % 180 < 110 && me.ty === b.steamRow) {
+        target = { x: me.tx, y: me.ty === ROWS - 1 ? me.ty - 1 : me.ty + 1 }
+      } else if (b.kind === 'tangle' && b.phase === 2) {
         const y = [3, 4, 5, 6, 7, 8, 9, 10].find((row) => !this.isDug(8, row))
         target = { x: 8, y: y ?? 11 }
       } else if (
@@ -3547,6 +3557,11 @@ class BurrowBuddy implements ArcadeGameInstance {
               ? 4
               : (this.level - 1) % 3
     this.renderGarden(g, set)
+    if (this.level === 26) {
+      // Glass soil: reveal the twelve prizes and silhouettes through uncut cells.
+      g.fillStyle = rgba(RAMPS.sky[3], 0.22)
+      g.fillRect(0, FY, W, ROWS * T)
+    }
     for (const [k, until] of this.slime) {
       if (until <= this.tick) continue
       const p = centre(k % COLS, Math.floor(k / COLS))
@@ -4551,7 +4566,7 @@ class BurrowBuddy implements ArcadeGameInstance {
     if (this.plan.objective !== 'puff-them-all') {
       const completed = this.plan.targets.length - this.remainingTargets.length
       const label =
-        this.plan.objective === 'plant-seeds'
+        this.level === 26 ? 'VEGGIE LADDER' : this.plan.objective === 'plant-seeds'
           ? this.carryingSeed
             ? 'PLANT SEED'
             : 'SURFACE SEED'

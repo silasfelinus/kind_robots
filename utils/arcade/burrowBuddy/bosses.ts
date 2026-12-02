@@ -65,7 +65,7 @@ export function newSeasonBoss(kind: SeasonBossKind): SeasonBoss {
     phase: 1,
     hp: kind === 'thimble' ? 12 : kind === 'tangle' ? 2 : 6,
     ticks: 0,
-    x: kind === 'tangle' ? 4 : 8,
+    x: kind === 'tangle' ? 4 : kind === 'wiggleworth' ? 2 : 8,
     y: 7,
     lastPuff: 0,
     steamRow: 7,

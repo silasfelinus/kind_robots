@@ -113,7 +113,6 @@ type Game = {
   golden: number
   year: number
   ending: 'normal' | 'true' | null
-  finishYear(ending: 'normal' | 'true'): void
   water: Set<number>
   beginBoss(kind: SeasonBoss['kind']): void
   advanceBoss(): void
@@ -641,7 +640,10 @@ for (const escape of [false, true]) {
   assert.equal(game.level, 26)
   assert.equal(game.plan.id, 'moonlit-greenhouse')
   assert.equal(game.remainingTargets.length, 12)
-  game.finishYear('true')
+  game.enemies = []
+  for (let tick = 0; tick < 12000 && !game.ending; tick++)
+    game.update(game.demoInput())
+  assert.equal(game.remainingTargets.length, 0, 'collect every greenhouse prize')
   assert.equal(game.ending, 'true')
   assert.equal(game.save?.ending, 'true')
   game.render(stub)

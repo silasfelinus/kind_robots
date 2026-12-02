@@ -616,6 +616,8 @@ assert.equal(checkpointReport(4, { ticks: 1, crashes: 1 }).name, 'THE FAR SIDE')
   g.moonTicks = 100
   g.wx = g.sectionStart + g.sectionLen - 3
   run(g, 5)
+  assert.equal(g.guardian?.kind, 'tumble')
+  for (let i = 0; i < 9; i++) g.damageGuardian()
   assert.equal(g.level, 6, 'clearing E rolls on to F')
   assert.ok(g.report && g.report.data.moon === 0, 'E is the Moon 1 outpost')
   assert.ok(g.moonTicks < 10, 'a new moon starts a fresh split')
@@ -722,6 +724,8 @@ assert.ok(lost.level <= 2, 'an idle player does not get far')
   g.cues = []
   g.wx = g.sectionStart + g.sectionLen - 3
   run(g, 5)
+  assert.equal(g.guardian?.kind, 'tumble')
+  for (let i = 0; i < 9; i++) g.damageGuardian()
   assert.equal(g.level, 6)
   assert.equal(g.garage, true)
   assert.equal(g.goodwill, 3)
@@ -847,6 +851,7 @@ for (const section of [10, 15]) {
   )
   for (const kind of ['crystal', 'floating', 'well'])
     assert.ok(p.some((o) => o.kind === kind))
+  assert.equal(guardianForSection(5), 'tumble')
   assert.equal(guardianForSection(20), 'geode')
   assert.equal(guardianForSection(26), 'mischief')
   const low = bare()
@@ -1078,11 +1083,7 @@ console.log(
   g.update(press('a'))
   g.update(press('a'))
   g.splitTicks = 420
-  g.pods = [
-    { kind: 'turret', cargo: false },
-    { kind: 'shield', cargo: false },
-    { kind: 'magnet', cargo: false },
-  ]
+  assert.equal(g.pods.length, 3, 'full train stamp is attainable in Time Attack')
   g.checkpoint()
   assert.equal(g.save?.stamps?.['time:1'], 7)
   assert.equal(readRallySave(g.save)?.splits?.['time:1'], 420)
@@ -1090,4 +1091,38 @@ console.log(
   g.splitTicks = 100
   g.checkpoint()
   assert.equal(g.save?.splits?.['time:2'], undefined)
+}
+
+{
+  const g = bare()
+  g.startSection(5)
+  g.obstacles = []
+  g.cues = []
+  g.wx = g.sectionStart + g.sectionLen
+  g.checkpoint()
+  assert.equal(g.guardian?.kind, 'tumble')
+  const b = g.guardian!
+  for (let hit = 0; hit < 3; hit++) {
+    b.ticks = 45
+    g.fwd = { x: g.camera + g.roverX + 50 - 5, y: 190, ox: g.wx }
+    g.update(idle())
+    // Forward collision uses world coordinates and the actual muzzle height.
+    if (b.phase === 1 && b.health === 3 - hit) {
+      g.fwd = { x: g.camera + g.roverX + 50, y: 190, ox: g.wx }
+      g.update(idle())
+    }
+  }
+  assert.equal(b.phase, 2, 'Tumble knees take real forward shots')
+  g.update(idle())
+  assert.equal(g.obstacles.filter((o) => o.kind === 'roller').length, 3)
+  assert.deepEqual(g.obstacles.map((o) => o.dir), [0.35, 0.6, 0.9])
+  for (let wave = 0; wave < 3; wave++) {
+    for (const o of g.obstacles) o.gone = true
+    g.update(idle())
+    if (wave < 2) g.update(idle())
+  }
+  assert.equal(b.phase, 3)
+  run(g, 350)
+  assert.equal(g.guardian, null, 'staying low clears the three bounce arcs')
+  assert.equal(g.level, 6)
 }

@@ -817,9 +817,15 @@ class RoverRamble implements ArcadeGameInstance {
     this.lives = START_LIVES
     this.goodwill = 0
     this.pods =
-      mode === 'time' || mode === 'endless'
-        ? [{ kind: 'turret', cargo: false }]
-        : []
+      mode === 'time'
+        ? [
+            { kind: 'turret', cargo: false },
+            { kind: 'shield', cargo: false },
+            { kind: 'magnet', cargo: false },
+          ]
+        : mode === 'endless'
+          ? [{ kind: 'turret', cargo: false }]
+          : []
     this.liftedPods = []
     this.tyres = false
     this.scout = false
@@ -1393,7 +1399,7 @@ class RoverRamble implements ArcadeGameInstance {
         case 'rock':
         case 'big':
         case 'roller': {
-          if (o.kind === 'roller') o.x -= 0.6
+          if (o.kind === 'roller') o.x -= this.guardian?.kind === 'tumble' && this.guardian.phase === 2 ? o.dir : 0.6
           const r = rockR(o)
           if (Math.abs(o.x - this.wx) < ROVER_HALF + r - 3) {
             // Coming down on top of a boulder is a stunt: the rover bounces off it.
@@ -1892,6 +1898,10 @@ class RoverRamble implements ArcadeGameInstance {
     const b = this.guardian!
     b.ticks++
     const rx = this.roverX
+    if (b.kind === 'tumble') {
+      this.updateTumble(b)
+      return
+    }
     if (b.kind === 'geode' || b.kind === 'mischief') {
       this.updateLateGuardian(b)
       return
@@ -1945,6 +1955,62 @@ class RoverRamble implements ArcadeGameInstance {
         this.ups = this.ups.filter((s) => s !== hit)
         this.damageGuardian()
       }
+    }
+  }
+
+  private updateTumble(b: Guardian) {
+    const rx = this.roverX
+    if (b.phase === 1) {
+      const cycle = b.ticks % 132
+      b.x = rx + Math.max(50, 115 - cycle * 1.7)
+      b.y = GROUND - 16
+      if (cycle === 52) this.sound.play('warn')
+      if (cycle === 80) {
+        this.pebbles.push({ x: rx + 43, y: GROUND - 96, vx: 0 })
+        this.sound.play('boom')
+      }
+      if (
+        cycle >= 40 &&
+        this.fwd &&
+        Math.abs(this.fwd.x - this.camera - b.x) < 16 &&
+        Math.abs(this.fwd.y - b.y) < 13
+      ) {
+        this.fwd = null
+        this.damageGuardian()
+      }
+      return
+    }
+    if (b.phase === 2) {
+      b.x = rx + 100
+      b.y = GROUND - 40
+      if (b.gap === null) {
+        b.gap = this.wx
+        for (const [i, pace] of [0.35, 0.6, 0.9].entries()) {
+          const roller = newOb('roller', this.wx + 105 + i * 100, 0)
+          roller.dir = pace
+          this.obstacles.push(roller)
+        }
+        this.sound.play('warn')
+      } else if (this.obstacles.every((o) => o.gone || o.passed)) {
+        this.obstacles = []
+        b.gap = null
+        this.damageGuardian()
+      }
+      return
+    }
+    // Each bounce has a high mid-arc and a low landing outside the rover lane.
+    const travel = Math.min(1, b.ticks / 115)
+    b.x = rx + 115 - travel * 165
+    b.y = GROUND - 15 - Math.sin(travel * Math.PI) * 61
+    if (b.ticks === 1) this.sound.play('warn')
+    if (Math.abs(b.x - rx) < 17 &&
+        Math.abs(b.y - (GROUND - 12 - this.alt)) < 25) {
+      this.crashRover('TUMBLE BOUNCE')
+      return
+    }
+    if (travel === 1) {
+      b.ticks = 0
+      this.damageGuardian()
     }
   }
 
@@ -2061,8 +2127,8 @@ class RoverRamble implements ArcadeGameInstance {
       for (const pod of this.pods) pod.cargo = false
       if (
         !this.pods.length &&
-        !this.interactiveGarage &&
-        this.level < SECTION_COUNT
+        (!this.interactiveGarage || this.runMode === 'endless') &&
+        (this.level < SECTION_COUNT || this.runMode === 'endless')
       ) {
         this.pods.push({ kind: 'turret', cargo: false })
       }
@@ -2236,6 +2302,7 @@ class RoverRamble implements ArcadeGameInstance {
       this.alt === 0
     )
       jump()
+    if (this.guardian?.kind === 'tumble' && this.guardian.phase === 3) return frame
     // A pebble coming down on the rover: change pace to slip out from under it.
     const rx = this.roverX
     const danger = this.pebbles.find(
@@ -2454,6 +2521,14 @@ class RoverRamble implements ArcadeGameInstance {
         outline: INK,
       })
     }
+    if (this.trueEnding) {
+      for (let i = 0; i < 5; i++) {
+        const x = 54 + i * 53
+        const y = 118 + Math.sin(this.tick / 10 + i) * 4
+        shadedOrb(g, x, y, 4, RAMPS.gold)
+        glow(g, x, y, 9, RAMPS.gold[3], 0.5)
+      }
+    }
     drawText(g, 'THE SPRITES DELIVERED THE LAST CRATES', W / 2, 125, {
       align: 'center',
       color: RAMPS.cream[4],
@@ -2492,7 +2567,9 @@ class RoverRamble implements ArcadeGameInstance {
     const b = this.guardian
     if (!b) return
     const ramp =
-      b.kind === 'grinder'
+      b.kind === 'tumble'
+        ? RAMPS.earth
+        : b.kind === 'grinder'
         ? RAMPS.sky
         : b.kind === 'geode'
           ? RAMPS.purple
@@ -2513,10 +2590,26 @@ class RoverRamble implements ArcadeGameInstance {
     const attackEvery = b.kind === 'grinder' ? 108 : 92
     const warning = b.ticks % attackEvery >= attackEvery - 24
     glow(g, b.x, b.y, warning ? 30 : 22, warning ? RAMPS.gold[4] : ramp[3], 0.5)
-    bevel(g, b.x - 15, b.y - 11, 30, 22, ramp, { depth: 2 })
-    g.fillStyle = '#ffffff'
-    g.fillRect(b.x - 8, b.y - 5, 5, 4)
-    g.fillRect(b.x + 3, b.y - 5, 5, 4)
+    if (b.kind === 'tumble') {
+      if (b.phase === 1) {
+        shadedOrb(g, b.x, b.y - 18, 18, ramp)
+        shadedOrb(g, b.x - 18, b.y - 9, 8, ramp)
+        shadedOrb(g, b.x + 18, b.y - 9, 8, ramp)
+        for (const dx of [-10, 10]) {
+          shadedOrb(g, b.x + dx, b.y + 6, 8, ramp)
+          glow(g, b.x + dx, b.y + 5, 9, RAMPS.gold[3], 0.65)
+        }
+      } else if (b.phase === 3) {
+        shadedOrb(g, b.x, b.y, 19, ramp)
+        const angle = b.ticks / 8
+        shadedOrb(g, b.x + Math.cos(angle) * 9, b.y + Math.sin(angle) * 9, 6, RAMPS.gold)
+      }
+    } else {
+      bevel(g, b.x - 15, b.y - 11, 30, 22, ramp, { depth: 2 })
+      g.fillStyle = '#ffffff'
+      g.fillRect(b.x - 8, b.y - 5, 5, 4)
+      g.fillRect(b.x + 3, b.y - 5, 5, 4)
+    }
     if (b.kind === 'geode') {
       for (const dx of [-20, 0, 20])
         shadedOrb(g, b.x + dx, b.y - 12, 8, RAMPS.purple)

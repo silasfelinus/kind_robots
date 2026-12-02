@@ -782,6 +782,19 @@
               {{ option.name }}
             </button>
           </div>
+          <button
+            type="button"
+            :aria-pressed="lieutenantChallenge"
+            data-testid="front-lieutenant-challenge"
+            class="evf-stage"
+            @click="lieutenantChallenge = !lieutenantChallenge"
+          >
+            {{
+              lieutenantChallenge
+                ? 'Powered lieutenant challenge'
+                : 'Villain lair battle'
+            }}
+          </button>
           <div class="evf-stages">
             <button
               v-for="stage in visibleLairs"
@@ -789,7 +802,14 @@
               type="button"
               class="evf-stage"
               :data-testid="'front-' + stage.id"
-              @click="store.startOneShot(stage.id, pickedLead, pickedView)"
+              @click="
+                store.startOneShot(
+                  stage.id,
+                  pickedLead,
+                  pickedView,
+                  lieutenantChallenge,
+                )
+              "
             >
               <img
                 v-if="lairArtwork(stage)"
@@ -801,13 +821,16 @@
               <span class="evf-stage-text">
                 <small class="evf-kicker">{{ stage.ownerAlias }}</small>
                 <strong>{{ stage.title }}</strong>
-                <span>{{ stage.objective }}</span>
+                <span>{{
+                  lieutenantChallenge
+                    ? 'Route the powered lieutenant'
+                    : stage.objective
+                }}</span>
               </span>
             </button>
           </div>
           <p class="evf-lede">
-            Internal encounter preview. Canonical enemy rosters and final arena
-            artwork are still being integrated.
+            Choose a standard lair objective or a four-HP lieutenant challenge.
           </p>
         </template>
         <template v-if="store.screen === 'oneshot'">
@@ -1289,6 +1312,7 @@ const oneShots = computed(() =>
   ),
 )
 const lairOrigin = ref<PowerOriginId>('accident')
+const lieutenantChallenge = ref(false)
 const visibleLairs = computed(() => lairStages(lairOrigin.value))
 watch(
   [visibleLairs, () => store.screen, () => viewer.token],

@@ -551,7 +551,8 @@ export function trainingState(
 ): TrainingState {
   const state = baseTrainingState(seed, stage)
   state.damageTaken = 0
-  if (stage?.lairOwner) fieldLairRoster(state, stage.lairOwner)
+  if (stage?.lairOwner)
+    fieldLairRoster(state, stage.lairOwner, stage.lieutenantChallenge === true)
   else fieldLackeyCrew(state, stage)
   if (stage?.civilians?.length)
     state.civilians = stage.civilians.map((c) => ({
@@ -753,7 +754,11 @@ const LACKEY_CREWS: Partial<
 }
 /** New lair snapshots carry their explicit owner. Legacy saves without
  * this field still reconstruct the old encounter roster exactly. */
-function fieldLairRoster(state: TrainingState, signature: SignaturePowerId) {
+function fieldLairRoster(
+  state: TrainingState,
+  signature: SignaturePowerId,
+  lieutenantChallenge = false,
+) {
   const species = henchmanForVillain(signature)
   const known = Object.values(LACKEY_CREWS).find(
     (crew) => crew.signature === signature,
@@ -764,7 +769,11 @@ function fieldLairRoster(state: TrainingState, signature: SignaturePowerId) {
   state.units = state.units.map((unit): Unit => {
     if (unit.team !== 'rival') return unit
     const mastermind = rank++ === 0
-    const hp = mastermind ? 3 : species.hp
+    const hp = mastermind
+      ? lieutenantChallenge
+        ? campaignStagesFor(signature).lieutenant.hp
+        : 3
+      : species.hp
     const base: Unit = {
       id: unit.id,
       identity: signature,
@@ -779,7 +788,20 @@ function fieldLairRoster(state: TrainingState, signature: SignaturePowerId) {
       overwatch: false,
       statuses: [],
     }
-    if (mastermind) return { ...base, lairMastermind: true }
+    if (mastermind) {
+      if (lieutenantChallenge)
+        return {
+          ...base,
+          lairMastermind: true,
+          lieutenantName: campaignStagesFor(signature).lieutenant.name,
+          signatureBoss: signature,
+          signatureTarget: null,
+          signatureCounter: null,
+          signatureChargeHp: hp,
+          signatureCooldown: false,
+        }
+      return { ...base, lairMastermind: true }
+    }
     return {
       ...base,
       henchmanName: rank === 2 ? species.captain : species.name,
@@ -800,6 +822,11 @@ function fieldLairRoster(state: TrainingState, signature: SignaturePowerId) {
   state.log =
     owner.villain.alias + ' defends the lair with ' + species.name + '.'
   state.events = [species.captain + ': ' + species.story]
+  if (lieutenantChallenge) {
+    const profile = campaignStagesFor(signature).lieutenant
+    state.log = profile.name + ' guards the lair with ' + species.name + '.'
+    state.events.unshift(profile.name + ': ' + profile.agenda)
+  }
 }
 
 function fieldLackeyCrew(state: TrainingState, stage?: StageDraft) {
@@ -2324,19 +2351,26 @@ function signatureLieutenantPlan(state: TrainingState, enemy: Unit): boolean {
 /** A real AP decision: get a living squadmate within one cell of the signal.
  * A legal disruption cancels the next attack and staggers the boss for one
  * enemy phase. No arbitrary chance roll is allowed. */
-export function counterSignatureLieutenant(state: TrainingState): boolean {
-  if (state.phase !== 'active') return false
+export function signatureCounterTarget(state: TrainingState): Unit | null {
+  if (state.phase !== 'active') return null
   const ally = selectedUnit(state)
-  const boss = state.units.find(
-    (unit) => unit.signatureBoss && unit.hp > 0 && unit.signatureTarget,
+  if (!ally || ally.ap < 1) return null
+  return (
+    state.units.find(
+      (unit) =>
+        unit.signatureBoss &&
+        unit.hp > 0 &&
+        unit.signatureTarget &&
+        unit.signatureCounter &&
+        gridDistance(ally, unit.signatureCounter) <= 1,
+    ) ?? null
   )
-  if (
-    !ally ||
-    ally.ap < 1 ||
-    !boss?.signatureCounter ||
-    gridDistance(ally, boss.signatureCounter) > 1
-  )
-    return false
+}
+
+export function counterSignatureLieutenant(state: TrainingState): boolean {
+  const boss = signatureCounterTarget(state)
+  const ally = selectedUnit(state)
+  if (!boss || !ally) return false
   ally.ap--
   boss.signatureTarget = null
   boss.signatureCounter = null

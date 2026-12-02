@@ -10,6 +10,7 @@ import {
 } from '../everyVillainTactics/signatureLieutenant'
 import {
   counterSignatureLieutenant,
+  signatureCounterTarget,
   endTurn,
   fireSelected,
   trainingState,
@@ -20,6 +21,13 @@ import {
   type TacticalMap,
 } from '../everyVillainTactics/combat'
 import { rivalArenaFor } from '../cometAcademy/rivalArenas'
+import {
+  cloneLieutenantLair,
+  clonePreset,
+  stageProblems,
+} from '../everyVillainTactics/studio'
+import { createSave, loadSave } from '../everyVillainTactics/saves'
+import { createStory } from '../everyVillainTactics/firstBellStory'
 
 const cleanMap: TacticalMap = { width: 9, height: 6, tiles: {} }
 const center = { x: 4, y: 3 }
@@ -146,6 +154,54 @@ assert.equal(
   6,
   'all six origin counters must have different physical stations',
 )
+
+// Standalone challenges must spawn the actual named opponent without
+// patching unit stats or replacing the canonical one-hit crew.
+for (const identity of IDENTITY_ARCS) {
+  const signature = identity.signature
+  const stage = cloneLieutenantLair('lair-' + signature)!
+  assert.ok(stage)
+  assert.deepEqual(stageProblems(stage), [], signature)
+  assert.deepEqual(stage.victory, { kind: 'defeat-boss', unit: 'pip' })
+  assert.equal(clonePreset(stage.id).lieutenantChallenge, undefined)
+  for (const perspective of ['hero', 'villain'] as const) {
+    const lead = perspective === 'hero' ? 'accident-air' : 'magic-fire'
+    const battle = trainingState(31, stage, { lead })
+    const boss = battle.units.find((unit) => unit.signatureBoss)!
+    assert.equal(boss.signatureBoss, signature)
+    assert.equal(
+      boss.lieutenantName,
+      campaignStagesFor(signature).lieutenant.name,
+    )
+    assert.equal(boss.hp, 4)
+    assert.equal(boss.maxHp, 4)
+    assert.equal(
+      battle.units.filter((unit) => unit.team === 'rival' && unit.maxHp === 1)
+        .length,
+      2,
+    )
+    assert.equal(signatureCounterTarget(battle), null)
+    endTurn(battle)
+    assert.ok(boss.signatureTarget, signature + ': real warning')
+    assert.ok(boss.signatureCounter, signature + ': real counter')
+    const saved = createSave({
+      slot: 'auto',
+      perspective,
+      leadSignature: lead,
+      stage,
+      state: battle,
+      story: { ...createStory(), current: null },
+    })
+    const loaded = loadSave(JSON.stringify(saved))
+    assert.ok(loaded.ok, signature + ': ' + (loaded.ok ? '' : loaded.reason))
+    assert.deepEqual(loaded.save.state, battle)
+    const forged = JSON.parse(JSON.stringify(saved))
+    forged.state.units.find(
+      (unit: { id: string }) => unit.id === boss.id,
+    ).maxHp = 1
+    assert.equal(loadSave(JSON.stringify(forged)).ok, false)
+  }
+}
 
 const stalled = trainingState(44)
 stalled.units = stalled.units.filter((u) => u.team === 'squad')

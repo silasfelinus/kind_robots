@@ -1,0 +1,77 @@
+/**
+ * Shared save and load for the non-arcade games (Silas, 2026-12-01 PT: "I would
+ * like each game to share save load").
+ *
+ * A game adopts the shared save by REGISTERING here; it does not fork a route
+ * or a store. A registration names the browser-storage keys that make up the
+ * game's progress on a device. The shared layer snapshots those keys into one
+ * envelope, keeps it in the signed-in player's account
+ * (`/api/game-saves/<slug>`, the existing ArcadeCabinetSave table, no schema
+ * change) and restores it on another device. Each game's own loader still
+ * validates what it reads, exactly as it does for its local saves today.
+ *
+ * Games that already keep an account save through their own route (Bespoke
+ * Abode, Crystal Street, Deepheart, MONSTRIQUE, The Ruler Is Hooked, Kind
+ * Tarot, Save the Plumber, Space Couch, Zuzu Gamebook, Slime City,
+ * Cthulhuquarium) are not registered here: they are already saved across
+ * devices, and moving them is a separate, per-game change.
+ */
+import { ORIGIN_GATES_KEY } from '../cometAcademy/originGates'
+import { questStorageKey } from '../quests/registry'
+
+export type GameSaveSpec = {
+  /** Conductor project slug; also the route parameter. */
+  slug: string
+  title: string
+  /** Exact browser-storage keys that hold this game's progress. */
+  keys: readonly string[]
+  /** Key families (save slots, per-item records): every key with this prefix. */
+  prefixes?: readonly string[]
+  /** Upper bound for the whole envelope, in bytes. */
+  maxBytes?: number
+}
+
+export const DEFAULT_GAME_SAVE_BYTES = 512 * 1024
+
+const specs: GameSaveSpec[] = [
+  {
+    slug: 'comet-city-academy',
+    title: 'Prom of Doom',
+    keys: [
+      'comet-city-academy-slice-v1',
+      'comet-city-academy-yearbook-v1',
+      'comet-city-academy-dossiers-v1',
+      'comet-city-academy-terms-v1',
+      'comet-city-academy-settings-v1',
+      ORIGIN_GATES_KEY,
+      questStorageKey('comet-city-academy'),
+    ],
+  },
+  {
+    slug: 'every-villain-tactics',
+    title: 'Every Villain Tactics',
+    keys: [
+      'kr-playbook-kit-every-villain-tactics-v1',
+      ORIGIN_GATES_KEY,
+      questStorageKey('every-villain-tactics'),
+    ],
+    // Save slots, settings, scrapbook, the Crossfire journal and stage drafts.
+    prefixes: ['kr-every-villain-tactics:'],
+  },
+]
+
+export const GAME_SAVES: Readonly<Record<string, GameSaveSpec>> =
+  Object.fromEntries(specs.map((spec) => [spec.slug, spec]))
+
+export const gameSaveBySlug = (slug: string): GameSaveSpec | null =>
+  Object.hasOwn(GAME_SAVES, slug) ? GAME_SAVES[slug]! : null
+
+/**
+ * The account row for a shared save. The prefix keeps it apart from the rows
+ * older per-game routes own under the bare slug. The column holds 40 characters.
+ */
+export const gameSaveAccountSlug = (slug: string) => 'gs:' + slug
+
+export const gameSaveOwnsKey = (spec: GameSaveSpec, key: string): boolean =>
+  spec.keys.includes(key) ||
+  (spec.prefixes ?? []).some((prefix) => key.startsWith(prefix))

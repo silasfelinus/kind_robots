@@ -1,0 +1,354 @@
+// Shared save and load: utils/gameSaves, server/utils/gameSaves.ts and the
+// /api/game-saves/[game] routes.
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import {
+  isExpectedRevision,
+  readAccountSave,
+  writeAccountSave,
+  type AccountSaveRow,
+  type AccountSaveTable,
+} from '../../server/utils/gameSaves'
+import { ORIGIN_GATES_KEY } from '../cometAcademy/originGates'
+import {
+  GAME_SAVE_KIND,
+  chooseGameSync,
+  gameSaveDigest,
+  gameSyncMarkKey,
+  isEmptyGameSave,
+  parseGameSave,
+  readGameSyncMark,
+  restoreGameSave,
+  snapshotGameSave,
+  type KeyedStorage,
+} from '../gameSaves/envelope'
+import {
+  DEFAULT_GAME_SAVE_BYTES,
+  GAME_SAVES,
+  gameSaveAccountSlug,
+  gameSaveBySlug,
+  gameSaveOwnsKey,
+} from '../gameSaves/registry'
+import { questStorageKey } from '../quests/registry'
+
+function memoryStorage(seed: Record<string, string> = {}): KeyedStorage & {
+  dump(): Record<string, string>
+} {
+  const box = new Map(Object.entries(seed))
+  return {
+    get length() {
+      return box.size
+    },
+    key: (index) => [...box.keys()][index] ?? null,
+    getItem: (key) => box.get(key) ?? null,
+    setItem: (key, value) => void box.set(key, value),
+    removeItem: (key) => void box.delete(key),
+    dump: () => Object.fromEntries(box),
+  }
+}
+const NOW = new Date('2026-12-02T04:00:00.000Z')
+
+// --- Registry: slugs fit the account column and name real keys.
+assert.ok(Object.keys(GAME_SAVES).length >= 2)
+for (const spec of Object.values(GAME_SAVES)) {
+  assert.equal(gameSaveBySlug(spec.slug), spec)
+  assert.ok(
+    gameSaveAccountSlug(spec.slug).length <= 40,
+    spec.slug + ' fits ArcadeCabinetSave.gameSlug',
+  )
+  assert.ok(spec.keys.length > 0)
+  assert.ok(
+    gameSaveOwnsKey(spec, questStorageKey(spec.slug)),
+    spec.slug + ' carries its quest progress',
+  )
+  for (const prefix of spec.prefixes ?? [])
+    assert.ok(prefix.length >= 12, 'a prefix must be specific to one game')
+}
+assert.equal(gameSaveBySlug('toString'), null)
+assert.equal(
+  gameSaveBySlug('kr-arcade'),
+  null,
+  'arcade cabinets are out of scope',
+)
+assert.equal(gameSaveAccountSlug('comet-city-academy'), 'gs:comet-city-academy')
+const prom = gameSaveBySlug('comet-city-academy')!
+const tactics = gameSaveBySlug('every-villain-tactics')!
+assert.ok(gameSaveOwnsKey(prom, 'comet-city-academy-slice-v1'))
+assert.ok(gameSaveOwnsKey(prom, ORIGIN_GATES_KEY))
+assert.ok(gameSaveOwnsKey(tactics, 'kr-every-villain-tactics:save:slot-2'))
+assert.ok(gameSaveOwnsKey(tactics, 'kr-every-villain-tactics:crossfire:v1'))
+assert.equal(gameSaveOwnsKey(tactics, 'comet-city-academy-slice-v1'), false)
+assert.equal(
+  gameSaveOwnsKey(tactics, gameSyncMarkKey(tactics.slug)),
+  false,
+  'the sync mark describes a device and is never part of a save',
+)
+assert.equal(gameSaveOwnsKey(prom, gameSyncMarkKey(prom.slug)), false)
+
+// --- Snapshot takes the game's keys and nothing else.
+const device = memoryStorage({
+  'comet-city-academy-slice-v1': '{"day":4}',
+  'comet-city-academy-yearbook-v1': '{}',
+  'kr-every-villain-tactics:save:auto': '{"kind":"evt"}',
+  'some-other-game': 'private',
+  token: 'never-in-a-save',
+})
+const promSave = snapshotGameSave(prom, device, NOW)
+assert.deepEqual(Object.keys(promSave.data), [
+  'comet-city-academy-slice-v1',
+  'comet-city-academy-yearbook-v1',
+])
+assert.equal(promSave.kind, GAME_SAVE_KIND)
+assert.equal(promSave.game, 'comet-city-academy')
+assert.equal(promSave.savedAt, NOW.toISOString())
+assert.deepEqual(Object.keys(snapshotGameSave(tactics, device, NOW).data), [
+  'kr-every-villain-tactics:save:auto',
+])
+assert.equal(
+  isEmptyGameSave(snapshotGameSave(prom, memoryStorage(), NOW)),
+  true,
+)
+
+// --- Parse: round trip, and everything that is not this game's save is refused.
+assert.deepEqual(parseGameSave(prom, JSON.stringify(promSave)), promSave)
+assert.deepEqual(parseGameSave(prom, promSave), promSave)
+const refuse = (source: unknown, why: string) =>
+  assert.throws(() => parseGameSave(prom, source), Error, why)
+refuse(null, 'nothing')
+refuse('{not json', 'broken text')
+refuse([promSave], 'an array')
+refuse({ ...promSave, kind: 'other' }, 'another kind of file')
+refuse({ ...promSave, version: 2 }, 'a future version')
+refuse({ ...promSave, game: 'every-villain-tactics' }, "another game's save")
+refuse({ ...promSave, savedAt: 'yesterday' }, 'no real time')
+refuse({ ...promSave, data: [] }, 'no data object')
+refuse(
+  { ...promSave, data: { ...promSave.data, token: 'x' } },
+  'a key the game does not own',
+)
+refuse(
+  { ...promSave, data: { 'comet-city-academy-slice-v1': { day: 4 } } },
+  'a value that is not text',
+)
+refuse(
+  {
+    ...promSave,
+    data: {
+      'comet-city-academy-slice-v1': 'x'.repeat(DEFAULT_GAME_SAVE_BYTES),
+    },
+  },
+  'an oversized save',
+)
+assert.throws(
+  () => parseGameSave(tactics, promSave),
+  /another game/,
+  'one game can never load another game into its keys',
+)
+
+// --- Restore makes the device match the save and leaves other keys alone.
+const other = memoryStorage({
+  'comet-city-academy-slice-v1': '{"day":20}',
+  'comet-city-academy-dossiers-v1': '["old"]',
+  'kr-every-villain-tactics:save:auto': '{"kind":"evt"}',
+  'some-other-game': 'private',
+})
+restoreGameSave(prom, other, promSave)
+assert.deepEqual(other.dump(), {
+  'comet-city-academy-slice-v1': '{"day":4}',
+  'comet-city-academy-yearbook-v1': '{}',
+  'kr-every-villain-tactics:save:auto': '{"kind":"evt"}',
+  'some-other-game': 'private',
+})
+assert.equal(
+  gameSaveDigest(snapshotGameSave(prom, other, new Date(0))),
+  gameSaveDigest(promSave),
+  'the digest ignores when a snapshot was taken',
+)
+assert.notEqual(
+  gameSaveDigest(promSave),
+  gameSaveDigest({ ...promSave, data: { ...promSave.data, extra: '1' } }),
+)
+
+// --- Sync marks belong to one player on one device.
+const digest = gameSaveDigest(promSave)
+const markText = JSON.stringify({ user: 7, revision: 3, digest })
+assert.deepEqual(readGameSyncMark(markText, 7), {
+  user: 7,
+  revision: 3,
+  digest,
+})
+assert.equal(readGameSyncMark(markText, 8), null, "another player's mark")
+assert.equal(readGameSyncMark('{bad', 7), null)
+assert.equal(readGameSyncMark(null, 7), null)
+assert.equal(
+  readGameSyncMark(JSON.stringify({ user: 7, revision: 'x', digest }), 7),
+  null,
+)
+
+// --- The reconcile decision never drops progress silently.
+const empty = snapshotGameSave(prom, memoryStorage(), NOW)
+const changed = {
+  ...promSave,
+  data: { ...promSave.data, 'comet-city-academy-slice-v1': '{"day":9}' },
+}
+const decide = (input: Parameters<typeof chooseGameSync>[0]) =>
+  chooseGameSync(input)
+assert.equal(
+  decide({ local: empty, remote: null, remoteRevision: null, mark: null }),
+  'same',
+  'nothing anywhere',
+)
+assert.equal(
+  decide({ local: promSave, remote: null, remoteRevision: null, mark: null }),
+  'upload',
+  'guest progress becomes the first account save',
+)
+assert.equal(
+  decide({ local: empty, remote: promSave, remoteRevision: 0, mark: null }),
+  'adopt',
+  'a fresh device takes the account save',
+)
+assert.equal(
+  decide({ local: promSave, remote: promSave, remoteRevision: 0, mark: null }),
+  'same',
+)
+assert.equal(
+  decide({ local: changed, remote: promSave, remoteRevision: 0, mark: null }),
+  'conflict',
+  'two devices that never met: the player chooses',
+)
+const mark = { user: 7, revision: 2, digest }
+assert.equal(
+  decide({ local: changed, remote: promSave, remoteRevision: 2, mark }),
+  'upload',
+  'only this device moved on',
+)
+assert.equal(
+  decide({ local: promSave, remote: changed, remoteRevision: 3, mark }),
+  'adopt',
+  'only the account moved on',
+)
+assert.equal(
+  decide({
+    local: changed,
+    remote: { ...promSave, data: {} },
+    remoteRevision: 3,
+    mark,
+  }),
+  'conflict',
+  'both moved on',
+)
+
+// --- Account rows: compare-and-swap, tested against an in-memory table.
+function memoryTable(): AccountSaveTable & {
+  rows: Map<string, AccountSaveRow>
+} {
+  const rows = new Map<string, AccountSaveRow>()
+  const id = (userId: number, gameSlug: string) => userId + '|' + gameSlug
+  return {
+    rows,
+    findUnique: async ({ where }) =>
+      rows.get(
+        id(where.userId_gameSlug.userId, where.userId_gameSlug.gameSlug),
+      ) ?? null,
+    create: async ({ data }) => {
+      const key = id(data.userId, data.gameSlug)
+      if (rows.has(key))
+        throw Object.assign(new Error('unique'), { code: 'P2002' })
+      rows.set(key, { payload: data.payload, revision: 0, updatedAt: NOW })
+    },
+    updateMany: async ({ where, data }) => {
+      const row = rows.get(id(where.userId, where.gameSlug))
+      if (!row || row.revision !== where.revision) return { count: 0 }
+      row.payload = data.payload
+      row.revision += data.revision.increment
+      return { count: 1 }
+    },
+  }
+}
+const isRevision = (value: unknown) => isExpectedRevision(value)
+assert.ok(isRevision(null) && isRevision(0) && isRevision(12))
+assert.ok(!isRevision(-1) && !isRevision(1.5) && !isRevision('1'))
+assert.ok(!isRevision(undefined) && !isRevision(Number.MAX_VALUE))
+
+void (async () => {
+  const table = memoryTable()
+  const slug = gameSaveAccountSlug(prom.slug)
+  assert.equal(await readAccountSave(table, 7, slug), null)
+  assert.deepEqual(await writeAccountSave(table, 7, slug, 'first', null), {
+    ok: true,
+    revision: 0,
+  })
+  assert.deepEqual(
+    await writeAccountSave(table, 7, slug, 'second device', null),
+    { ok: false, reason: 'conflict' },
+    'a second device cannot create over the first',
+  )
+  assert.deepEqual(await writeAccountSave(table, 7, slug, 'next', 0), {
+    ok: true,
+    revision: 1,
+  })
+  assert.deepEqual(
+    await writeAccountSave(table, 7, slug, 'stale', 0),
+    { ok: false, reason: 'conflict' },
+    'a stale revision never overwrites',
+  )
+  assert.equal((await readAccountSave(table, 7, slug))!.payload, 'next')
+  assert.equal(
+    await readAccountSave(table, 8, slug),
+    null,
+    'rows are per player',
+  )
+  assert.deepEqual(await writeAccountSave(table, 8, slug, 'theirs', null), {
+    ok: true,
+    revision: 0,
+  })
+  assert.equal((await readAccountSave(table, 7, slug))!.payload, 'next')
+  await assert.rejects(
+    writeAccountSave(
+      {
+        ...table,
+        create: async () => {
+          throw new Error('database down')
+        },
+      },
+      9,
+      slug,
+      'x',
+      null,
+    ),
+    /database down/,
+    'only a duplicate row is a conflict; other failures surface',
+  )
+
+  // --- The routes use the shared pieces and the store owns the browser side.
+  const read = (path: string) =>
+    readFileSync(new URL('../../' + path, import.meta.url), 'utf8')
+  for (const method of ['get', 'put']) {
+    const route = read('server/api/game-saves/[game].' + method + '.ts')
+    assert.match(route, /gameSaveBySlug\(getRouterParam\(event, 'game'\)/)
+    assert.match(route, /requireHumanApiUser\(event\)/)
+    assert.match(route, /user\.isGuest \|\| user\.id === 10/)
+    assert.match(route, /gameSaveAccountSlug\(spec\.slug\)/)
+    assert.match(route, /parseGameSave\(spec, /)
+    assert.match(route, /'Cache-Control', 'private, no-store'/)
+  }
+  const put = read('server/api/game-saves/[game].put.ts')
+  assert.match(put, /isExpectedRevision\(input\.expectedRevision\)/)
+  assert.match(put, /statusCode: 409/)
+  const store = read('stores/gameSaveStore.ts')
+  assert.match(store, /chooseGameSync\(/)
+  assert.match(store, /phase: 'conflict'/)
+  assert.match(store, /'\/api\/game-saves\/' \+ spec\.slug/)
+  assert.doesNotMatch(
+    store,
+    /choice === 'conflict'[\s\S]{0,200}restoreGameSave/,
+    'a conflict never restores on its own',
+  )
+  const panel = read('components/saves/kr-save-panel.vue')
+  assert.match(panel, /saves\.resolve\(props\.game, 'device'\)/)
+  assert.match(panel, /saves\.resolve\(props\.game, 'account'\)/)
+  assert.doesNotMatch(panel, /localStorage/, 'the store owns storage')
+
+  console.log('Shared game saves verified.')
+})()

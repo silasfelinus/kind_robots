@@ -100,6 +100,15 @@
         <button
           type="button"
           class="evf-item"
+          data-testid="front-quests"
+          @click="store.openScreen('quests')"
+        >
+          <span class="evf-item-label">Quests</span>
+          <small>{{ questsLine }}</small>
+        </button>
+        <button
+          type="button"
+          class="evf-item"
           data-testid="front-settings"
           @click="store.openScreen('settings')"
         >
@@ -825,10 +834,15 @@
         </template>
       </div>
 
+      <div v-else-if="store.screen === 'quests'" class="evf-body kr-scroll">
+        <kr-quest-board game="every-villain-tactics" />
+      </div>
+
       <div
         v-else-if="store.screen === 'settings'"
         class="evf-body kr-scroll evf-settings"
       >
+        <kr-save-panel game="every-villain-tactics" />
         <fieldset class="evf-field">
           <legend class="evf-label">Animation speed</legend>
           <div
@@ -1101,6 +1115,7 @@ import { identityBattleLedger } from '~/utils/everyVillainTactics/scores'
 import { useEveryVillainTacticsArtStore } from '~/stores/everyVillainTacticsArtStore'
 import { useEveryVillainSoundStore } from '~/stores/everyVillainSoundStore'
 import { useUserStore } from '~/stores/userStore'
+import { useQuestStore } from '~/stores/questStore'
 import { scriptedFoilFor } from '~/utils/everyVillainTactics/training'
 import {
   personalCastFor,
@@ -1165,6 +1180,12 @@ const pickedLead = computed(() => signaturePower.value.id)
 // Origin gates: Freak Accident is the starter roster; a deed here or in Prom
 // of Doom opens each of the others. Tapping a locked origin says how.
 const lockedHint = ref('')
+const questsLine = computed(() => {
+  const ready = useQuestStore().claimable('every-villain-tactics')
+  return ready
+    ? ready + (ready === 1 ? ' quest' : ' quests') + ' ready to claim'
+    : 'Daily, weekly and standing goals'
+})
 const freshOrigins = computed<string[]>(() => newOrigins(store.originGates))
 const openOriginCount = computed(
   () => POWER_ORIGINS.filter((option) => store.originIsOpen(option.id)).length,
@@ -1336,6 +1357,7 @@ const BACKDROPS: Record<string, string> = {
   story: 'encounters/the-fire-drill-that-wasnt',
   oneshot: 'districts/waterfront-market',
   lairs: 'districts/industrial-foundry',
+  quests: 'districts/waterfront-market',
   settings: 'districts/engineering-workshop',
   scrapbook: 'front/splash',
 }
@@ -1398,6 +1420,7 @@ const panelKicker = computed(
       story: 'NEW STORY · MISSION 01 OF 06',
       oneshot: 'ONE-SHOT BATTLES',
       lairs: 'VILLAIN LAIRS · STRONGHOLDS',
+      quests: 'QUESTS · TODAY, THIS WEEK, ANY TIME',
       settings: 'CONSOLE SETTINGS',
       scrapbook: 'SCRAPBOOK · MOMENTS FROM YOUR SAVES',
     })[store.screen as 'story'] ?? '',
@@ -1408,6 +1431,7 @@ const panelTitle = computed(
       story: 'First Bell',
       oneshot: 'Choose a battle',
       lairs: 'Choose a rival lair',
+      quests: 'Quests',
       settings: 'Settings',
       scrapbook: 'Scrapbook',
     })[store.screen as 'story'] ?? '',

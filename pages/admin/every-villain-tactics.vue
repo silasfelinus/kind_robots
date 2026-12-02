@@ -2187,6 +2187,8 @@ import {
 } from '~/utils/cometAcademy/artSlots'
 import type { SignaturePowerId } from '~/utils/cometAcademy/specialPowers'
 import { lockedOriginMessage } from '~/utils/cometAcademy/originGates'
+import { useGameSaveStore } from '~/stores/gameSaveStore'
+import { useQuestStore } from '~/stores/questStore'
 import { EVERY_VILLAIN_TACTICS } from '~/utils/playbookKit/games/everyVillainTactics'
 import { useEveryVillainTacticsStore } from '~/stores/everyVillainTacticsStore'
 import { usePlaybookKitStore } from '~/stores/playbookKitStore'
@@ -3092,12 +3094,18 @@ watch(
     document.querySelector<HTMLButtonElement>('.evt-story-choice')?.focus()
   },
 )
-onMounted(() => {
+const gameSaves = useGameSaveStore()
+onMounted(async () => {
   window.addEventListener('keydown', onKey)
   document.addEventListener('visibilitychange', onAudioVisibility)
-  store.loadPreferences()
   sound.loadMix()
   onAudioVisibility()
+  // A signed-in player on a new device gets their account progress before
+  // the console reads its saves. Guests and offline players start from here.
+  await gameSaves.prepare('every-villain-tactics')
+  store.loadPreferences()
+  useQuestStore().load('every-villain-tactics')
+  gameSaves.watch('every-villain-tactics')
   if (store.moment && !store.screen) {
     nextTick(() =>
       document.querySelector<HTMLButtonElement>('.evt-story-choice')?.focus(),

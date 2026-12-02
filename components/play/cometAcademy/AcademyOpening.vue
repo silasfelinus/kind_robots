@@ -51,6 +51,14 @@
         </button>
         <button
           type="button"
+          data-testid="academy-opening-quests"
+          @click="screen = 'quests'"
+        >
+          QUESTS
+          <small v-if="questsReady">{{ questsReady }} TO CLAIM</small>
+        </button>
+        <button
+          type="button"
           data-testid="academy-opening-settings"
           @click="screen = 'settings'"
         >
@@ -773,10 +781,16 @@
           </div>
         </template>
       </div>
+      <div v-else-if="screen === 'quests'" class="prom-info-room">
+        <p class="prom-eyebrow">QUESTS / TODAY, THIS WEEK, ANY TIME</p>
+        <h2>Something to do before the bell.</h2>
+        <kr-quest-board game="comet-city-academy" />
+      </div>
       <div v-else-if="screen === 'settings'" class="prom-info-room">
         <p class="prom-eyebrow">OPTIONS / BEFORE THE FIRST BELL</p>
         <h2>Make it yours.</h2>
         <AcademySoundMixer />
+        <kr-save-panel game="comet-city-academy" />
         <label class="prom-setting">
           <span>Reduce opening animation</span>
           <input v-model="reducedMotion" type="checkbox" />
@@ -859,6 +873,7 @@ import {
   type AcademyYearbook,
 } from '~/stores/cometAcademyStore'
 import { useUserStore } from '~/stores/userStore'
+import { useQuestStore } from '~/stores/questStore'
 import { newOrigins, originGateHint } from '~/utils/cometAcademy/originGates'
 
 const props = defineProps<{ yearbook: AcademyYearbook }>()
@@ -886,6 +901,7 @@ type Screen =
   | 'yearbook'
   | 'scrapbook'
   | 'yearbook-detail'
+  | 'quests'
   | 'settings'
 const screen = ref<Screen>('title')
 const fromYearbook = ref(false)
@@ -922,6 +938,9 @@ const forms: PlayerForm[] = ['student', 'hero', 'villain']
 // the title; the page swaps to the console as soon as the run exists.
 const store = useCometAcademyStore()
 const userStore = useUserStore()
+const questsReady = computed(() =>
+  useQuestStore().claimable('comet-city-academy'),
+)
 // Origins a deed has opened since the player last looked at the picker.
 const freshOrigins = computed<string[]>(() => newOrigins(store.originGates))
 const openOriginCount = computed(
@@ -1050,6 +1069,7 @@ const chapter = computed(
       yearbook: 'YEARBOOK',
       scrapbook: 'SCRAPBOOK',
       'yearbook-detail': 'YEARBOOK / CHARACTER CARD',
+      quests: 'QUESTS',
       settings: 'SETTINGS',
       title: 'WELCOME',
     })[screen.value],
@@ -1150,6 +1170,7 @@ function back() {
     yearbook: 'title',
     scrapbook: 'title',
     'yearbook-detail': 'yearbook',
+    quests: 'title',
     settings: 'title',
   }
   screen.value = previousScreen[screen.value] ?? 'title'

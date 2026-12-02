@@ -36,6 +36,15 @@
       {{ store.storageWarning }}
     </div>
     <div
+      v-if="saveConflict"
+      class="cca-warning"
+      role="status"
+      data-testid="academy-save-conflict"
+    >
+      This device and your account hold different progress. Open Settings on the
+      title screen to choose which to keep. Nothing has been changed.
+    </div>
+    <div
       v-if="store.originNotice"
       class="cca-origin-notice"
       role="status"
@@ -1747,6 +1756,8 @@ import { useRecruitArtStore } from '~/stores/recruitArtStore'
 import { usePromPatrolArtStore } from '~/stores/promPatrolArtStore'
 import { patrolOutcomeArtKey } from '~/utils/cometAcademy/patrolArtReceipts'
 import { useUserStore } from '~/stores/userStore'
+import { useGameSaveStore } from '~/stores/gameSaveStore'
+import { useQuestStore } from '~/stores/questStore'
 import { realNightCase } from '~/utils/cometAcademy/nightCases'
 import { expandedMissionFor } from '~/utils/cometAcademy/expandedNightCases'
 import {
@@ -2481,14 +2492,24 @@ function startFromOpening(selection: {
     })
 }
 
-onMounted(() => {
-  store.load()
+const gameSaves = useGameSaveStore()
+const saveConflict = computed(
+  () => gameSaves.statusFor('comet-city-academy').phase === 'conflict',
+)
+onMounted(async () => {
   sound.loadMix()
   document.addEventListener('visibilitychange', onPromSoundVisibility)
   onPromSoundVisibility()
+  // A signed-in player on a new device gets their account progress before the
+  // term loads from storage. Guests and offline players start from the device.
+  await gameSaves.prepare('comet-city-academy')
+  store.load()
+  useQuestStore().load('comet-city-academy')
+  gameSaves.watch('comet-city-academy')
 })
 onBeforeUnmount(() => {
   document.removeEventListener('visibilitychange', onPromSoundVisibility)
+  gameSaves.unwatch('comet-city-academy')
   sound.stop()
 })
 useSeoMeta(

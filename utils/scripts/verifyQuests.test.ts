@@ -1,0 +1,323 @@
+// Shared daily, weekly and evergreen quests: utils/quests.
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import {
+  claimQuest,
+  emptyQuestState,
+  msUntilQuestReset,
+  offeredQuests,
+  questBoard,
+  questBookProblems,
+  questDayKey,
+  questWeekKey,
+  readQuestState,
+  recordQuestMetric,
+  rollQuestState,
+} from '../quests/engine'
+import {
+  QUEST_BOOKS,
+  questBookBySlug,
+  questStorageKey,
+} from '../quests/registry'
+import type { QuestBook } from '../quests/types'
+
+// --- Every registered book is well formed and offers all three cadences.
+assert.ok(Object.keys(QUEST_BOOKS).length >= 2)
+for (const book of Object.values(QUEST_BOOKS)) {
+  assert.deepEqual(questBookProblems(book), [], book.game)
+  assert.equal(questBookBySlug(book.game), book)
+  assert.ok(book.daily.length > 3, book.game + ' rotates its dailies')
+  assert.ok(book.weekly.length > 3, book.game + ' rotates its weeklies')
+  assert.ok(book.evergreen.length >= 5)
+}
+assert.equal(questBookBySlug('constructor'), null)
+assert.equal(
+  questBookBySlug('kr-arcade'),
+  null,
+  'arcade cabinets are out of scope',
+)
+assert.equal(
+  questStorageKey('comet-city-academy'),
+  'kr-quests:comet-city-academy',
+)
+assert.deepEqual(
+  questBookProblems({
+    game: 'x',
+    title: 'X',
+    daily: [
+      {
+        id: 'a',
+        title: 'A',
+        description: 'd',
+        metric: 'm',
+        target: 0,
+        stars: 1,
+      },
+      {
+        id: 'a',
+        title: 'A',
+        description: 'd',
+        metric: 'm',
+        target: 1,
+        stars: 0,
+      },
+    ],
+    weekly: [],
+    evergreen: [],
+  }),
+  [
+    'a has no reachable target',
+    'duplicate id a',
+    'a awards no stars',
+    'daily pool is smaller than the number offered',
+    'weekly pool is smaller than the number offered',
+    'no evergreen quests',
+  ],
+)
+
+// --- Days and weeks turn over at midnight Pacific, weeks on Monday.
+const at = (iso: string) => new Date(iso)
+// 2026-12-01 23:59 PST is 2026-12-02 07:59 UTC.
+assert.equal(questDayKey(at('2026-12-02T07:59:59Z')), '2026-12-01')
+assert.equal(questDayKey(at('2026-12-02T08:00:00Z')), '2026-12-02')
+// Summer: PDT is UTC-7.
+assert.equal(questDayKey(at('2026-07-01T06:59:59Z')), '2026-06-30')
+assert.equal(questDayKey(at('2026-07-01T07:00:00Z')), '2026-07-01')
+// Monday 2026-11-30 starts a week; Sunday 2026-12-06 ends it.
+assert.equal(questWeekKey(at('2026-11-30T08:00:00Z')), 'W-2026-11-30')
+assert.equal(questWeekKey(at('2026-12-02T20:00:00Z')), 'W-2026-11-30')
+assert.equal(questWeekKey(at('2026-12-07T07:59:59Z')), 'W-2026-11-30')
+assert.equal(questWeekKey(at('2026-12-07T08:00:00Z')), 'W-2026-12-07')
+assert.equal(questWeekKey(at('2027-01-01T20:00:00Z')), 'W-2026-12-28')
+assert.equal(msUntilQuestReset('daily', at('2026-12-02T07:59:59Z')), 1000)
+assert.equal(msUntilQuestReset('daily', at('2026-12-02T08:00:00Z')), 86_400_000)
+// Wednesday noon Pacific: 12h to midnight plus four more days to Monday.
+assert.equal(
+  msUntilQuestReset('weekly', at('2026-12-02T20:00:00Z')),
+  (12 * 3600 + 4 * 86_400) * 1000,
+)
+assert.equal(
+  msUntilQuestReset('evergreen', at('2026-12-02T20:00:00Z')),
+  Infinity,
+)
+
+// --- The offer is the same everywhere for a day and changes across days.
+const prom = questBookBySlug('comet-city-academy')!
+const noon = at('2026-12-02T20:00:00Z')
+const today = offeredQuests(prom, 'daily', noon)
+assert.equal(today.length, 3)
+assert.equal(new Set(today.map((quest) => quest.id)).size, 3)
+assert.deepEqual(
+  offeredQuests(prom, 'daily', at('2026-12-02T09:00:00Z')),
+  today,
+)
+assert.deepEqual(offeredQuests(prom, 'evergreen', noon), [...prom.evergreen])
+const offers = new Set<string>()
+const seen = new Set<string>()
+for (let day = 0; day < 28; day++) {
+  const picks = offeredQuests(
+    prom,
+    'daily',
+    new Date(noon.getTime() + day * 86_400_000),
+  )
+  offers.add(picks.map((quest) => quest.id).join(','))
+  for (const quest of picks) seen.add(quest.id)
+}
+assert.ok(offers.size > 5, 'the daily offer rotates')
+assert.equal(
+  seen.size,
+  prom.daily.length,
+  'every daily quest comes up in a month',
+)
+assert.equal(offeredQuests(prom, 'weekly', noon).length, 3)
+
+// --- Recording counts once for the day, the week and for good.
+const book: QuestBook = {
+  game: 'test-game',
+  title: 'Test',
+  daily: [
+    {
+      id: 'd1',
+      title: 'D1',
+      description: 'x',
+      metric: 'win',
+      target: 2,
+      stars: 1,
+    },
+    {
+      id: 'd2',
+      title: 'D2',
+      description: 'x',
+      metric: 'play',
+      target: 1,
+      stars: 1,
+    },
+    {
+      id: 'd3',
+      title: 'D3',
+      description: 'x',
+      metric: 'win',
+      target: 1,
+      stars: 2,
+    },
+  ],
+  weekly: [
+    {
+      id: 'w1',
+      title: 'W1',
+      description: 'x',
+      metric: 'win',
+      target: 3,
+      stars: 3,
+    },
+    {
+      id: 'w2',
+      title: 'W2',
+      description: 'x',
+      metric: 'play',
+      target: 2,
+      stars: 3,
+    },
+    {
+      id: 'w3',
+      title: 'W3',
+      description: 'x',
+      metric: 'boss',
+      target: 1,
+      stars: 3,
+    },
+  ],
+  evergreen: [
+    {
+      id: 'e1',
+      title: 'E1',
+      description: 'x',
+      metric: 'win',
+      target: 4,
+      stars: 5,
+    },
+  ],
+}
+assert.deepEqual(questBookProblems(book), [])
+let state = emptyQuestState(noon)
+assert.equal(recordQuestMetric(state, 'win', 0, noon), state)
+assert.equal(recordQuestMetric(state, 'win', -3, noon), state)
+assert.equal(recordQuestMetric(state, '', 1, noon), state)
+assert.equal(recordQuestMetric(state, 'win', Number.NaN, noon), state)
+state = recordQuestMetric(state, 'win', 1, noon)
+state = recordQuestMetric(state, 'win', 1, noon)
+assert.equal(state.daily.counts.win, 2)
+assert.equal(state.weekly.counts.win, 2)
+assert.equal(state.evergreen.counts.win, 2)
+const row = (id: string, s = state, when = noon) =>
+  questBoard(book, s, when).find((entry) => entry.quest.id === id)!
+assert.deepEqual(
+  [row('d1').progress, row('d1').complete, row('d1').claimed],
+  [2, true, false],
+)
+assert.deepEqual([row('w1').progress, row('w1').complete], [2, false])
+assert.deepEqual([row('e1').progress, row('e1').complete], [2, false])
+assert.equal(row('d2').progress, 0)
+
+// --- Claiming: once, only when finished, only when on offer.
+let claim = claimQuest(book, state, 'w1', noon)
+assert.equal(claim.stars, 0, 'an unfinished quest pays nothing')
+claim = claimQuest(book, state, 'nope', noon)
+assert.equal(claim.stars, 0)
+claim = claimQuest(book, state, 'd1', noon)
+assert.equal(claim.stars, 1)
+assert.equal(claim.state.stars, 1)
+state = claim.state
+assert.equal(row('d1').claimed, true)
+assert.equal(claimQuest(book, state, 'd1', noon).stars, 0, 'no double claim')
+claim = claimQuest(book, state, 'd3', noon)
+assert.equal(claim.stars, 2)
+state = claim.state
+assert.equal(state.stars, 3)
+
+// --- Tomorrow: the day is new, the week and the evergreen tally carry on.
+const tomorrow = new Date(noon.getTime() + 86_400_000)
+const rolled = rollQuestState(state, tomorrow)
+assert.equal(rollQuestState(state, noon), state, 'same day, same object')
+assert.deepEqual(rolled.daily, {
+  key: questDayKey(tomorrow),
+  counts: {},
+  claimed: [],
+})
+assert.equal(rolled.weekly.counts.win, 2)
+assert.equal(rolled.evergreen.counts.win, 2)
+assert.equal(rolled.stars, 3)
+assert.equal(
+  row('d1', state, tomorrow).claimed,
+  false,
+  'a daily can be earned again',
+)
+state = recordQuestMetric(state, 'win', 2, tomorrow)
+assert.equal(state.daily.counts.win, 2)
+assert.equal(state.weekly.counts.win, 4)
+assert.equal(row('w1', state, tomorrow).complete, true)
+assert.equal(row('e1', state, tomorrow).complete, true)
+state = claimQuest(book, state, 'e1', tomorrow).state
+assert.equal(state.stars, 8)
+// Next week: weekly resets, evergreen claims stay claimed.
+const nextWeek = new Date(noon.getTime() + 7 * 86_400_000)
+const later = rollQuestState(state, nextWeek)
+assert.deepEqual(later.weekly.counts, {})
+assert.equal(row('e1', later, nextWeek).claimed, true)
+assert.equal(claimQuest(book, later, 'e1', nextWeek).stars, 0)
+
+// --- Stored state is sanitized and survives a round trip.
+assert.deepEqual(
+  readQuestState(JSON.stringify(state), tomorrow),
+  rollQuestState(state, tomorrow),
+)
+assert.deepEqual(readQuestState('{bad', noon), emptyQuestState(noon))
+assert.deepEqual(readQuestState(null, noon), emptyQuestState(noon))
+const dirty = readQuestState(
+  {
+    daily: {
+      key: questDayKey(noon),
+      counts: { win: 'lots', play: 2.9, x: -1 },
+      claimed: ['d2', 'd2', 5],
+    },
+    weekly: { key: 'W-1999-01-04', counts: { win: 99 }, claimed: ['w1'] },
+    evergreen: { counts: { win: 1e12 }, claimed: 'all' },
+    stars: -5,
+  },
+  noon,
+)
+assert.deepEqual(dirty.daily.counts, { play: 2 })
+assert.deepEqual(dirty.daily.claimed, ['d2'])
+assert.deepEqual(dirty.weekly.counts, {}, 'a window from another week is over')
+assert.equal(dirty.evergreen.counts.win, 1_000_000)
+assert.deepEqual(dirty.evergreen.claimed, [])
+assert.equal(dirty.stars, 0)
+
+// --- The two adopted games report the metrics their books watch.
+const read = (path: string) =>
+  readFileSync(new URL('../../' + path, import.meta.url), 'utf8')
+const sources: Record<string, string> = {
+  'comet-city-academy': read('stores/cometAcademyStore.ts'),
+  'every-villain-tactics': read('stores/everyVillainTacticsStore.ts'),
+}
+for (const [game, source] of Object.entries(sources)) {
+  const watched = questBookBySlug(game)!
+  const metrics = new Set(
+    [...watched.daily, ...watched.weekly, ...watched.evergreen].map(
+      (quest) => quest.metric,
+    ),
+  )
+  for (const metric of metrics)
+    assert.ok(
+      source.includes("'" + metric + "'"),
+      game + ' never reports ' + metric,
+    )
+}
+const board = read('components/quests/kr-quest-board.vue')
+assert.match(board, /quests\.claim\(props\.game, /)
+assert.match(board, /data-testid="quest-board"/)
+assert.doesNotMatch(board, /localStorage/, 'the store owns storage')
+const questStore = read('stores/questStore.ts')
+assert.match(questStore, /questStorageKey\(game\)/)
+
+console.log('Shared quests verified.')

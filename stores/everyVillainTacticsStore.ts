@@ -9,6 +9,7 @@ import {
 } from '~/utils/everyVillainTactics/mutantCrews'
 import { performFetch } from '~/stores/utils'
 import { useUserStore } from '~/stores/userStore'
+import { useQuestStore } from '~/stores/questStore'
 import {
   applyTacticsFacts,
   emptyOriginGates,
@@ -226,7 +227,7 @@ import {
 export type TacticalPerspective = Perspective
 /** Front-menu screens; null means the battle console has focus. */
 export type FrontScreen =
-  'title' | 'story' | 'oneshot' | 'lairs' | 'settings' | 'scrapbook'
+  'title' | 'story' | 'oneshot' | 'lairs' | 'quests' | 'settings' | 'scrapbook'
 
 export const PERSPECTIVES: Record<
   TacticalPerspective,
@@ -313,6 +314,17 @@ export const useEveryVillainTacticsStore = defineStore(
       originOpen(originGates.value, origin, gateViewer())
     const leadIsOpen = (signature: string) =>
       signatureOpen(originGates.value, signature, gateViewer())
+    // The menu's Prom transfer picks a lead before the page has loaded
+    // preferences, so a start reads the ledger itself the first time.
+    let gatesRead = false
+    function readOriginGates() {
+      gatesRead = true
+      originGates.value = loadOriginGates(browserStorage())
+    }
+    function leadCanStart(signature: string) {
+      if (!gatesRead) readOriginGates()
+      return leadIsOpen(signature)
+    }
     /**
      * Adds what play has proved and opens the origins it earns. Leads this
      * device already played keep their origin without fanfare.
@@ -377,6 +389,26 @@ export const useEveryVillainTacticsStore = defineStore(
         ...witnessed,
         results: mergeBattleResults(witnessed.results, results),
       }
+      // Quests count a finished battle once: only a live save, and only a
+      // result the scrapbook has not already recorded.
+      if (award) {
+        const known = new Set(before.results.map((result) => result.id))
+        const quests = useQuestStore()
+        const origins = gateFactsFromSaves(saves).originBattles.length
+        let fresh = 0
+        for (const result of results) {
+          if (known.has(result.id)) continue
+          known.add(result.id)
+          fresh++
+          quests.record('every-villain-tactics', 'battle-played')
+          if (result.outcome !== 'victory') continue
+          quests.record('every-villain-tactics', 'battle-won')
+          if (result.mode === 'story')
+            quests.record('every-villain-tactics', 'story-cleared')
+        }
+        if (fresh && origins)
+          quests.record('every-villain-tactics', 'origin-battle-won', origins)
+      }
       if (JSON.stringify(next) !== JSON.stringify(scrapbook.value)) {
         scrapbook.value = next
         storeJson(evtScrapbookKey, next)
@@ -412,7 +444,7 @@ export const useEveryVillainTacticsStore = defineStore(
       scrapbook.value = sanitizeScrapbook(readJson(evtScrapbookKey))
       draftLibrary.value = sanitizeLibrary(readJson(evtDraftsKey))
       crossfire.value = readCrossfireJournal(readJson(evtCrossfireKey))
-      originGates.value = loadOriginGates(browserStorage())
+      readOriginGates()
       recordMoments(crossfireScrapbookSaves(crossfire.value), false, true)
       const saves = readSaves()
       // Play from before the gate existed: its leads and its wins still count.
@@ -721,7 +753,7 @@ export const useEveryVillainTacticsStore = defineStore(
       crossfirePartner?: string,
     ) {
       if (!roster.some((u) => u.signature === lead)) return false
-      if (!leadIsOpen(lead)) {
+      if (!leadCanStart(lead)) {
         saveMessage.value = lockedOriginMessage(lead)
         return false
       }
@@ -842,6 +874,7 @@ export const useEveryVillainTacticsStore = defineStore(
       if (next.finished) {
         saveMessage.value = 'Crossfire cleared: all six chapters earned.'
         syncOriginGates(gateFactsFromCrossfire(next), [next.lead], true)
+        useQuestStore().record('every-villain-tactics', 'crossfire-finished')
         return true
       }
       applySave(next.active)
@@ -878,7 +911,7 @@ export const useEveryVillainTacticsStore = defineStore(
     ) {
       if (!STAGE_PRESETS.some((stage) => stage.id === presetId)) return false
       if (!roster.some((unit) => unit.signature === lead)) return false
-      if (!leadIsOpen(lead)) {
+      if (!leadCanStart(lead)) {
         saveMessage.value = lockedOriginMessage(lead)
         return false
       }
@@ -1701,7 +1734,7 @@ export const useEveryVillainTacticsStore = defineStore(
     function chooseLead(signature: string) {
       const valid = roster.some((u) => u.signature === signature)
       if (!valid) return
-      if (!leadIsOpen(signature)) {
+      if (!leadCanStart(signature)) {
         saveMessage.value = lockedOriginMessage(signature)
         return
       }

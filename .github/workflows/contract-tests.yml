@@ -160,6 +160,12 @@ jobs:
       - name: Shared collectibles, daily rewards and group chat contract
         run: npm run test:collectibles
 
+      - name: Shared game saves and account sync contract
+        run: npm run test:game-saves
+
+      - name: Shared daily, weekly and evergreen quests contract
+        run: npm run test:quests
+
       - name: Art-request YAML indentation contract
         run: npm run test:art-request-yaml
 

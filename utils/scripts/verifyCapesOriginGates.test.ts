@@ -369,11 +369,16 @@ assert.doesNotMatch(
 )
 const tacticsStore = read('stores/everyVillainTacticsStore.ts')
 assert.equal(
-  tacticsStore.match(/if \(!leadIsOpen\((lead|signature)\)\) \{/g)?.length,
+  tacticsStore.match(/if \(!leadCanStart\((lead|signature)\)\) \{/g)?.length,
   3,
   'startStory (and so Crossfire), startOneShot and chooseLead',
 )
 assert.match(tacticsStore, /syncOriginGates\(gateFactsFromCrossfire\(next\)/)
+assert.match(
+  tacticsStore,
+  /function leadCanStart\(signature: string\) \{\n\s+if \(!gatesRead\) readOriginGates\(\)/,
+  'a start reads the ledger even before the page has loaded preferences',
+)
 assert.match(tacticsStore, /gateFactsFromSaves\(saves\)/)
 const tacticsUtils = read('utils/everyVillainTactics/frontMenu.ts')
 assert.doesNotMatch(

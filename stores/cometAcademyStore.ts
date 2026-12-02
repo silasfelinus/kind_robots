@@ -19,6 +19,7 @@ import {
 import { defineStore } from 'pinia'
 import { useAchievementStore } from './achievementStore'
 import { useUserStore } from './userStore'
+import { useQuestStore } from './questStore'
 import {
   applyPromFacts,
   emptyOriginGates,
@@ -212,6 +213,12 @@ export const useCometAcademyStore = defineStore('cometAcademy', () => {
       throw new Error(lockedOriginMessage(signature))
   }
 
+  /** Reports a quest metric when the action actually changed the term. */
+  function quest(metric: string, before: AcademyRun | null) {
+    if (run.value && run.value !== before)
+      useQuestStore().record('comet-city-academy', metric)
+  }
+
   function recordDossier() {
     const current = run.value
     if (
@@ -394,6 +401,7 @@ export const useCometAcademyStore = defineStore('cometAcademy', () => {
       playbookRunKey(run.value),
     )
     persist()
+    useQuestStore().record('comet-city-academy', 'term-started')
     award('comet-city-academy-enrolled')
   }
 
@@ -410,6 +418,7 @@ export const useCometAcademyStore = defineStore('cometAcademy', () => {
       playbookRunKey(run.value),
     )
     persist()
+    useQuestStore().record('comet-city-academy', 'term-started')
     award('comet-city-academy-enrolled')
   }
 
@@ -437,7 +446,9 @@ export const useCometAcademyStore = defineStore('cometAcademy', () => {
 
   function social(id: StudentId, action: SocialActionId) {
     if (!run.value) return
+    const before = run.value
     run.value = socialize(run.value, id, action)
+    quest('classmate-time', before)
     persist()
   }
 
@@ -449,7 +460,9 @@ export const useCometAcademyStore = defineStore('cometAcademy', () => {
 
   function visit(siteId: SiteId) {
     if (!run.value) return
+    const before = run.value
     run.value = visitCitySite(run.value, siteId)
+    quest('place-visited', before)
     persist()
   }
 
@@ -479,7 +492,9 @@ export const useCometAcademyStore = defineStore('cometAcademy', () => {
 
   function patrol(zone: PatrolZoneId, choiceId: string) {
     if (!run.value) return
+    const before = run.value
     run.value = chooseNightPatrol(run.value, zone, choiceId)
+    quest('patrol-run', before)
     persist()
   }
 
@@ -640,12 +655,15 @@ export const useCometAcademyStore = defineStore('cometAcademy', () => {
       tacticalHistory: [...(run.value.tacticalHistory ?? []), result],
     }
     run.value = resolveDispatch(completed)
+    useQuestStore().record('comet-city-academy', 'battle-fought')
     persist()
   }
 
   function dispatch() {
     if (!run.value) return
+    const before = run.value
     run.value = resolveDispatch(run.value)
+    quest('team-dispatched', before)
     persist()
   }
 
@@ -663,13 +681,19 @@ export const useCometAcademyStore = defineStore('cometAcademy', () => {
 
   function next() {
     if (!run.value) return
+    const before = run.value
     run.value = nextSchoolDay(run.value)
+    if (run.value.day > before.day)
+      useQuestStore().record('comet-city-academy', 'day-finished')
     persist()
   }
 
   function end(choice: 'protect' | 'command' | 'share' | 'evacuate') {
     if (!run.value) return
+    const before = run.value
     run.value = finishAcademy(run.value, choice)
+    if (run.value.phase === 'ending' && before.phase !== 'ending')
+      useQuestStore().record('comet-city-academy', 'term-finished')
     persist()
   }
 

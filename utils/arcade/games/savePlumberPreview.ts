@@ -4143,7 +4143,8 @@ export class PlumberRun implements ArcadeGameInstance {
 
   private hushRoomAt(x: number): number {
     return (this.mazeRooms ?? []).findIndex(
-      (room) => x >= room.col * TILE && x < (room.col + hushRoomWidth(room)) * TILE,
+      (room) =>
+        x >= room.col * TILE && x < (room.col + hushRoomWidth(room)) * TILE,
     )
   }
 

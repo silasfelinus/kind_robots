@@ -282,7 +282,11 @@ function leave(run: PlumberRun, col: number, exit: number) {
   walkTo(run, 114)
   assert.equal(run.hushDripNow(6), 'left', 'rushing right flips them')
   frame(run, [], ['down'])
-  assert.equal(run.hero.x, (920 + 12) * TILE + TILE / 2, 'the stale door loops back')
+  assert.equal(
+    run.hero.x,
+    (920 + 12) * TILE + TILE / 2,
+    'the stale door loops back',
+  )
   // The same real-input wing traversal returns to the hallway. A stale door
   // is a real setback, not a teleport to the exit.
   walkDripGalleries(run, undefined, 2)

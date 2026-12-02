@@ -1927,8 +1927,7 @@ export const DRIP_PARLOUR: StageDef = {
       if (row >= HUSH_FLOOR_ROW || row === 7) return 'B'
       if (row < 8) return '.'
       if (col < 120)
-        return col % HUSH_ROOM_WIDTH === 0 ||
-          col % HUSH_ROOM_WIDTH === 23
+        return col % HUSH_ROOM_WIDTH === 0 || col % HUSH_ROOM_WIDTH === 23
           ? 'B'
           : '.'
       const room = DRIP_GALLERIES.find(
@@ -1940,8 +1939,12 @@ export const DRIP_PARLOUR: StageDef = {
       // Each piece of furniture has its own optional token balcony. Clock
       // shelves, mirror frames and rain gutters rise in different patterns.
       for (const hop of room.hops ?? []) {
-        const shelf = room.name === 'Clock Gallery' ? 17 :
-          room.name === 'Mirror Gallery' ? 15 : 16
+        const shelf =
+          room.name === 'Clock Gallery'
+            ? 17
+            : room.name === 'Mirror Gallery'
+              ? 15
+              : 16
         if (local >= hop + 5 && local <= hop + 11) {
           if (row === shelf) return '='
           if (row === shelf - 1 && (local - hop) % 3 === 2) return 'o'

@@ -22,6 +22,7 @@ import {
   HUSH_DOOR_OFFSETS,
   RUSTBOLT_KEEP,
   SLUICEGATE_STEPS,
+  SLUICE_ESCAPE_STEPS,
   TILE,
   VERDIGRIS_CHAPEL,
   type StageDef,
@@ -30,6 +31,7 @@ import { PlumberRun } from '../arcade/games/savePlumberPreview'
 import { emptyInput, type InputFrame } from '../arcade/types'
 import { measureClearTime } from './reportSavePlumberClearTimes'
 import { walkDripGalleries } from './walkSavePlumberDripGalleries'
+import { walkSluiceApproach } from './walkSavePlumberSluiceApproach'
 
 export interface WorldOneTiming {
   node: string
@@ -115,6 +117,7 @@ const sluicegateRoute: Route = (game, step) => {
   up.held.up = true
   step(up)
   for (let i = 0; i < 200 && game.climbing; i++) step(up)
+  walkSluiceApproach(game, step)
   let hold = 0
   for (let i = 0; i < LIMIT_TICKS && game.mode === 'play'; i++) {
     const frame = emptyInput()
@@ -124,7 +127,7 @@ const sluicegateRoute: Route = (game, step) => {
       .filter((v) => !v.open)
       .sort((a, b) => a.x - b.x)[0]
     if (valve && valve.x - game.hero.x <= 48) frame.pressed.x = true
-    const next = [68, 88].find(
+    const next = SLUICE_ESCAPE_STEPS.find(
       (col) => game.hero.x < col * TILE && col * TILE - game.hero.x < 32,
     )
     if (hold > 0) {

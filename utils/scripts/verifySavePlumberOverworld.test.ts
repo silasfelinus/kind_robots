@@ -5,6 +5,7 @@
 // slots keyed by node, and every older save carried forward.
 import assert from 'node:assert/strict'
 import { walkDripGalleries } from './walkSavePlumberDripGalleries'
+import { walkSluiceApproach } from './walkSavePlumberSluiceApproach'
 import { existsSync } from 'node:fs'
 import { PlumberCloud } from '../../stores/helpers/plumberCloud'
 import { emptyInput, type ArcadeButton, type InputFrame } from '../arcade/types'
@@ -22,6 +23,9 @@ import {
   RUSTBOLT_KEEP,
   PRESSROOM_KEEP,
   SLUICEGATE_STEPS,
+  SLUICE_APPROACH_END,
+  SLUICE_ESCAPE_GATES,
+  SLUICE_ESCAPE_STEPS,
   optionalCourse,
   optionalCourseAtNode,
   HUSH_DOOR_OFFSETS,
@@ -1431,7 +1435,24 @@ assert.equal(sluice.hero.x, sluice.checkpoint.x)
 assert.ok(sluice.checkpoints[0]!.reached)
 // The reservoir is dormant until the final terrace, then fills from below.
 // Standing still at the first gate is fatal; the midpoint resets the flood.
-walkDamTo(54)
+const approachTicks = walkSluiceApproach(sluice)
+assert.ok(approachTicks > 6000, 'the dam has a substantial approach')
+assert.ok(sluice.checkpoints.slice(1).every((flag) => flag.reached))
+const approachDecks = sluice.platforms.filter(
+  (deck) => deck.baseX >= 52 * TILE && deck.baseX < SLUICE_APPROACH_END * TILE,
+)
+assert.equal(approachDecks.length, 20)
+assert.ok(approachDecks.some((deck) => deck.kind === 'piston'))
+assert.ok(approachDecks.some((deck) => deck.kind === 'lift'))
+assert.ok(
+  approachDecks.every((deck) => {
+    const at = sluice.platformAt(deck, sluice.tick)
+    const later = sluice.platformAt(deck, sluice.tick + 70)
+    return at.x !== later.x || at.y !== later.y
+  }),
+  'the approach platforms move',
+)
+walkDamTo(SLUICE_APPROACH_END + 2)
 assert.ok(sluice.reservoirTicks >= 0)
 assert.equal(sluice.valves.filter((v) => v.open).length, 0)
 const beforeFlood = sluice.lives
@@ -1448,8 +1469,9 @@ assert.equal(sluice.hero.x, sluice.checkpoint.x)
 
 // Open each gate with the wrench, climb the two terraces and reach the
 // upper spillway before the rising water. No position fixtures on this route.
-const gates = [61, 81, 99]
-const steps = [68, 88]
+walkSluiceApproach(sluice)
+const gates = SLUICE_ESCAPE_GATES
+const steps = SLUICE_ESCAPE_STEPS
 let hold = 0
 const beforeEscape = sluice.deaths
 for (let i = 0; i < 1500 && sluice.mode === 'play'; i++) {

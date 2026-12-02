@@ -13,6 +13,11 @@ import {
   towerBosses,
   towerOpeningHand,
   towerModifiers,
+  towerDraftCards,
+  resolveTowerDraft,
+  validTowerDeck,
+  TOWER_MIN_DECK,
+  TOWER_MAX_DECK,
   towerRoutes,
   towerSpoils,
   validTowerSave,
@@ -75,6 +80,7 @@ for (let seed = 0; seed < 100; seed++) {
   const legacy = { ...run }
   delete legacy.version
   delete legacy.modifiers
+  delete legacy.currency
   assert.ok(validTowerSave({ run: legacy, meta: freshTower().meta }))
   const sum = (axis: string) =>
     mods.filter((m) => m.axis === axis).reduce((n, m) => n + m.amount, 0)
@@ -131,8 +137,28 @@ for (const general of crews) {
       assert.equal(resolveTowerBattle(run, 'player'), run, 'no free wins')
       run = resolveTowerBattle(selected, 'player')
       assert.equal(run.floor, floor + 1)
-      assert.equal(run.phase, floor === TOWER_FLOORS - 1 ? 'complete' : 'route')
+      assert.equal(run.phase, floor === TOWER_FLOORS - 1 ? 'complete' : 'draft')
+      if (run.phase === 'draft') {
+        const offered = towerDraftCards(run)
+        assert.equal(offered.length, 3)
+        assert.deepEqual(towerDraftCards(JSON.parse(JSON.stringify(run))), offered)
+        assert.equal(new Set(offered.map((card) => card.id)).size, 3)
+        assert.ok(offered.every((card) => !run.deck.cards.includes(card.id)))
+        assert.equal(resolveTowerDraft(run, 'forged-id'), run)
+        assert.equal(towerRoutes(run), null)
+        const before = run.deck.cards.length
+        const drafted = resolveTowerDraft(run, offered[0]!.id)
+        assert.equal(drafted.deck.cards.length, before + 1)
+        assert.equal(resolveTowerDraft(drafted, offered[1]!.id), drafted)
+        assert.equal(resolveTowerDraft(run, null).deck.cards.length, before)
+        assert.ok(validTowerSave({ run: drafted, meta: freshTower().meta }))
+        assert.ok(validTowerSave({ run, meta: freshTower().meta }))
+        run = drafted
+      }
     }
+    assert.equal(run.deck.cards.length, ALLIANCE_DECK_SIZE + 11)
+    assert.equal(deck.cards.length, ALLIANCE_DECK_SIZE)
+    assert.ok((run.currency ?? 0) >= 36)
     const options = towerSpoils(run, freshTower().meta)!
     assert.equal(options.length, 2)
     assert.notEqual(options[0]!.id, options[1]!.id)
@@ -218,6 +244,23 @@ for (let seed = 0; seed < 40; seed++) {
 }
 assert.equal(legacyHazards.size, 4, 'all four original hazard scenes exercised')
 
+// Run-only decks obey independent bounds and the actual Clash draw consumes them.
+{
+  const deck = allianceStarter('catgirls', 'undertow')
+  const run = startTower(deck, 12)
+  const won = resolveTowerBattle(chooseTowerRoute(run, towerRoutes(run)![0]!.id), 'player')
+  const card = towerDraftCards(won)[0]!
+  const drafted = resolveTowerDraft(won, card.id)
+  const match = createClash('catgirls', 'undertow', 12, {
+    alliance: { player: drafted.deck, enemy: allianceStarter('ironjaw', 'riot') },
+  })
+  assert.ok([...match.decks.player, ...match.hands.player].includes(card.id))
+  assert.ok(validTowerDeck({ ...deck, cards: deck.cards.slice(0, TOWER_MIN_DECK) }))
+  assert.ok(!validTowerDeck({ ...deck, cards: deck.cards.slice(0, TOWER_MIN_DECK - 1) }))
+  assert.ok(!validTowerDeck({ ...deck, cards: Array(TOWER_MAX_DECK + 1).fill(deck.cards[0]) }))
+  assert.ok(!validTowerDeck({ ...deck, cards: [...deck.cards, deck.cards[0]] }))
+}
+ 
 // Losing before clearing one floor is never a free card faucet.
 {
   const deck = allianceStarter('catgirls', 'undertow')
@@ -225,6 +268,7 @@ assert.equal(legacyHazards.size, 4, 'all four original hazard scenes exercised')
   const route = chooseTowerRoute(ready, towerRoutes(ready)![0]!.id)
   const lost = resolveTowerBattle(route, 'enemy')
   assert.equal(lost.phase, 'failed')
+  assert.ok(validTowerSave({ run: lost, meta: freshTower().meta }))
   assert.equal(towerSpoils(lost, freshTower().meta), null)
   const before = { run: lost, meta: freshTower().meta }
   assert.equal(claimTowerSpoil(before, 'fake'), before)

@@ -22,7 +22,7 @@ import { validRiotJourney } from './campaignRiot'
 import { validUndertowJourney } from './campaignUndertow'
 import { validExchangeJourney } from './campaignExchange'
 import { validAllianceStoryDecisions } from './campaignAllianceJourney'
-import { freshTower, validTowerSave, type TowerSave } from './allianceTower'
+import { freshTower, validTowerDeck, validTowerSave, type TowerSave } from './allianceTower'
 import {
   SCRAPBOOK_LIMIT,
   isEndingId,
@@ -412,7 +412,9 @@ function withoutRetiredAlliances(raw: unknown): unknown {
   }
   const tower = raw.tower
   if (record(tower) && record(tower.run)) {
-    const normalized = normalizeLegacyAllianceDeck(tower.run.deck)
+    const normalized = tower.run.version === 3
+      ? (validTowerDeck(tower.run.deck) ? tower.run.deck : undefined)
+      : normalizeLegacyAllianceDeck(tower.run.deck)
     story = {
       ...story,
       tower: {

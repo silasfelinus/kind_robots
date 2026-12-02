@@ -1009,13 +1009,7 @@ class RoverRamble implements ArcadeGameInstance {
     const gunner = this.tandem ? players?.[1] : undefined
     this.drive(controls)
     if (gunner?.pressed.a) {
-      this.fire(
-        gunner.held.up
-          ? 'up'
-          : gunner.held.left
-            ? 'back'
-            : 'forward',
-      )
+      this.fire(gunner.held.up ? 'up' : gunner.held.left ? 'back' : 'forward')
     }
     this.updateObstacles()
     if (this.crash > 0) return

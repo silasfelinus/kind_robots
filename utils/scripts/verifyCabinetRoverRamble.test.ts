@@ -957,7 +957,11 @@ for (const section of [10, 15]) {
     hiScore: 0,
     resume: g.save,
   }) as unknown as Inner
-  assert.equal(resumed.scoreBoard, null, 'resuming cannot launder a co-op score')
+  assert.equal(
+    resumed.scoreBoard,
+    null,
+    'resuming cannot launder a co-op score',
+  )
 }
 {
   const g = bare()

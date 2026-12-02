@@ -440,12 +440,104 @@ function bonusBackdrop(
   )
 }
 
+export class StackTheMugs implements BonusRound {
+  readonly id = 'stack' as const
+  done = false
+  result: BonusResult | null = null
+  x = 60
+  direction = 1
+  tower = [160]
+  timer = 900
+  cooldown = 0
+  constructor(rng: () => number) { this.direction = rng() < 0.5 ? 1 : -1 }
+  update(input: InputFrame) {
+    if (this.done) return
+    this.x += this.direction * (2 + this.tower.length * 0.35)
+    if (this.x > 270 || this.x < 50) {
+      this.x = Math.max(50, Math.min(270, this.x))
+      this.direction *= -1
+    }
+    if (this.cooldown > 0) this.cooldown--
+    if (input.pressed.a && this.cooldown === 0) {
+      const last = this.tower[this.tower.length - 1]!
+      if (Math.abs(this.x - last) > 13) return this.finish()
+      this.tower.push(this.x)
+      this.cooldown = 18
+    }
+    if (--this.timer <= 0 || this.tower.length >= 7) this.finish()
+  }
+  private finish() {
+    this.done = true
+    const n = this.tower.length - 1
+    this.result = { points: n * 450, coins: Math.floor(n / 2), note: n + ' MUGS STACKED' }
+  }
+  pilot(): InputFrame {
+    const f = emptyInput()
+    if (!this.cooldown && Math.abs(this.x - this.tower[this.tower.length - 1]!) < 4) f.pressed.a = true
+    return f
+  }
+  render(g: CanvasRenderingContext2D, _tick: number) {
+    bonusBackdrop(g, BONUSES.stack.name, BONUSES.stack.lines)
+    this.tower.forEach((x, i) => cupShape(g, x, 216 - i * 19))
+    cupShape(g, this.x, 216 - this.tower.length * 19)
+    drawText(g, 'TIME ' + Math.ceil(this.timer / 60), 14, 94, { color: RAMPS.gold[4] })
+  }
+}
+
+const LEAF_KEYS = ['left', 'up', 'down', 'right'] as const
+export class TeaLeafReading implements BonusRound {
+  readonly id = 'leaves' as const
+  done = false
+  result: BonusResult | null = null
+  sequence: number[]
+  timer = 0
+  cursor = 0
+  constructor(rng: () => number) {
+    this.sequence = Array.from({ length: 6 }, () => Math.floor(rng() * 4))
+  }
+  update(input: InputFrame) {
+    if (this.done) return
+    this.timer++
+    if (this.timer < this.sequence.length * 50) return
+    const key = LEAF_KEYS.findIndex((k) => input.pressed[k])
+    if (key >= 0) {
+      if (key !== this.sequence[this.cursor]) return this.finish()
+      this.cursor++
+      if (this.cursor === this.sequence.length) return this.finish()
+    }
+    if (this.timer > 1200) this.finish()
+  }
+  private finish() {
+    this.done = true
+    this.result = { points: this.cursor * 500, coins: Math.floor(this.cursor / 2), note: this.cursor + ' LEAVES REMEMBERED' }
+  }
+  pilot(): InputFrame {
+    const f = emptyInput()
+    if (!this.done && this.timer >= this.sequence.length * 50 && this.timer % 2 === 0)
+      f.pressed[LEAF_KEYS[this.sequence[this.cursor]!]!] = true
+    return f
+  }
+  render(g: CanvasRenderingContext2D, _tick: number) {
+    bonusBackdrop(g, BONUSES.leaves.name, BONUSES.leaves.lines)
+    const showing = this.timer < this.sequence.length * 50
+    const flash = showing && this.timer % 50 < 38 ? this.sequence[Math.floor(this.timer / 50)] : -1
+    LEAF_KEYS.forEach((key, i) => {
+      const x = 38 + i * 65
+      hudPanel(g, x, 122, 51, 45, i === flash ? RAMPS.gold : RAMPS.leaf)
+      shadedOrb(g, x + 25, 138, 7, i === flash ? RAMPS.gold : RAMPS.leaf)
+      drawText(g, key.toUpperCase(), x + 25, 154, { align: 'center', color: '#ffffff' })
+    })
+    drawText(g, showing ? 'WATCH' : 'REPEAT ' + this.cursor + '/' + this.sequence.length, W / 2, 190, { align: 'center', color: RAMPS.cream[4] })
+  }
+}
+
 export function createBonus(
   id: BonusId,
   rng: () => number,
   level: number,
 ): BonusRound {
-  return id === 'mixup'
-    ? new MarshmallowMixup(rng, level)
-    : new CatchTheCoconuts(rng, level)
+  if (id === 'mixup') return new MarshmallowMixup(rng, level)
+  if (id === 'coconuts') return new CatchTheCoconuts(rng, level)
+  if (id === 'stack') return new StackTheMugs(rng)
+  return new TeaLeafReading(rng)
 }

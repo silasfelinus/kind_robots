@@ -306,6 +306,14 @@ export function mugPace(counter: CounterDef, travelled: number): number {
 }
 
 /** Whether a full mug at `x` going at `pace` sinks into the sand through the counter's gap. */
+/** One long low-gravity arc and a smaller rebound. */
+export function mugLift(travelled: number): number {
+  const x = Math.max(0, travelled)
+  if (x < 112) return Math.sin(x / 112 * Math.PI) * 9
+  if (x < 168) return Math.sin((x - 112) / 56 * Math.PI) * 4
+  return 0
+}
+
 export function sinksAt(counter: CounterDef, x: number, pace: number): boolean {
   const gap = counter.gap
   return !!gap && x >= gap.x && x < gap.x + gap.w && pace < GAP_SPEED

@@ -273,14 +273,14 @@ function pour(game: Game, topping: Topping) {
   assert.deepEqual([...seen].sort(), ['marshmallow', 'plain', 'swirl'])
 
   // The old curves stopped at round 12; the shift keeps climbing past it.
-  assert.equal(RUSH_AFTER, OLD_PLATEAU)
+  assert.equal(RUSH_AFTER, Math.max(OLD_PLATEAU, ENDLESS_LADDER.length))
   const plateau = shiftRules(OLD_PLATEAU)
   assert.equal(
     plateau.robots,
     COCOA_CURVES.robots.limit,
     'round 12 is where the old crowd stopped',
   )
-  for (let r = OLD_PLATEAU + 1; r <= 50; r++) {
+  for (let r = RUSH_AFTER + 1; r <= 50; r++) {
     const a = shiftRules(r - 1)
     const b = shiftRules(r)
     assert.ok(b.news, `round ${r} announces its rush step`)
@@ -297,7 +297,7 @@ function pour(game: Game, topping: Topping) {
   assert.equal(rushCounts(0).last, null)
   assert.equal(rushCounts(1).last, RUSH_STEPS[0]!.id)
   assert.equal(rushCounts(RUSH_STEPS.length + 1).counts.crowd, 2)
-  for (let r = OLD_PLATEAU + 1; r <= 200; r++)
+  for (let r = RUSH_AFTER + 1; r <= 200; r++)
     assert.ok(
       shiftRules(r).robots > shiftRules(r - 1).robots ||
         shiftRules(r).walk > shiftRules(r - 1).walk ||
@@ -313,9 +313,9 @@ function pour(game: Game, topping: Topping) {
   const game = play()
   game.startRound(2)
   assert.equal(game.banner?.note, ENDLESS_LADDER[1]!.banner)
-  game.startRound(OLD_PLATEAU + 1)
+  game.startRound(RUSH_AFTER + 1)
   assert.equal(game.banner?.note, RUSH_STEPS[0]!.banner)
-  assert.equal(game.toSpawn, shiftRules(OLD_PLATEAU + 1).robots)
+  assert.equal(game.toSpawn, shiftRules(RUSH_AFTER + 1).robots)
 }
 
 // --- orders: the right drink is served, the wrong one handed back full ------

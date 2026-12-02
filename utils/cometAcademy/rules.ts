@@ -82,6 +82,7 @@ import {
   recommendedRivalFor,
   validTacticalInterlude,
   validTacticalOutcome,
+  crossfirePatrolReport,
   type TacticalInterlude,
   type TacticalOutcome,
 } from './tacticalInterlude'
@@ -2279,10 +2280,12 @@ export function resolveDispatch(run: AcademyRun): AcademyRun {
         'The exercise collapses into a rescue of the rescuers. Nobody dies here, but the argument about your choices is real.',
     }[grade]
     const baseText =
-      (((run.flowVersion === 3 || run.flowVersion === 2) && run.day > 2) ||
+      (playedBattle && crossfirePatrolReport(playedBattle)) ||
+      ((((run.flowVersion === 3 || run.flowVersion === 2) && run.day > 2) ||
       run.flowVersion === 3
         ? realNightCase(incident.id)?.consequences[grade]
-        : undefined) ?? trainingText
+        : undefined) ??
+        trainingText)
     const sabotagedBy =
       villain && activeNetwork
         ? campaignAccomplice(villain, run.day >= 26 ? 2 : run.day >= 17 ? 1 : 0)
@@ -2360,7 +2363,7 @@ export function resolveDispatch(run: AcademyRun): AcademyRun {
       ...(playedBattle
         ? [
             `TACTICAL ${playedBattle.role.toUpperCase()}: ${playedBattle.grade.toUpperCase()} after ${playedBattle.turns} turns, ${playedBattle.fallen} allies down. Your decisions in the fight determined this mission's result, not the dispatch probability roll.`,
-            ...(playedBattle.stageId
+            ...(playedBattle.stageId && !crossfirePatrolReport(playedBattle)
               ? [
                   playedBattle.stageId.startsWith('hero-origin-') &&
                   run.signature

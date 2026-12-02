@@ -55,6 +55,7 @@ export type TacticalOutcome = {
   turns: number
   fallen: number
   stageId?: string
+  crossfireDecision?: 'warning' | 'jammed'
   secured?: boolean
   discovered?: boolean
   lieutenantParley?: 'ally' | 'truce'
@@ -415,7 +416,16 @@ export function tacticalResultFor(run: AcademyRun): TacticalOutcome | null {
           : 'pass',
     turns: battle.state.turn,
     fallen,
-    ...(battle.crossfireStage ? { stageId: battle.crossfireStage } : {}),
+    ...(battle.crossfireStage
+      ? {
+          stageId: battle.crossfireStage,
+          ...(battle.state.flags?.includes('roof-warning')
+            ? { crossfireDecision: 'warning' as const }
+            : battle.state.flags?.includes('roof-jammed')
+              ? { crossfireDecision: 'jammed' as const }
+              : {}),
+        }
+      : {}),
     ...(battle.arena
       ? {
           stageId: battle.state.stageId ?? undefined,
@@ -427,6 +437,25 @@ export function tacticalResultFor(run: AcademyRun): TacticalOutcome | null {
         }
       : {}),
   }
+}
+
+export function crossfirePatrolReport(
+  result: TacticalOutcome,
+): string | undefined {
+  if (result.stageId !== 'rooftop-broadcast') return undefined
+  const outcome =
+    result.grade === 'failed'
+      ? 'The rival retained the transmitter; your patrol withdrew.'
+      : 'Your patrol held the antenna and secured the transmitter.'
+  const decision =
+    result.crossfireDecision === 'warning'
+      ? 'The evacuation warning went out, exposing the engineer on an open frequency.'
+      : result.crossfireDecision === 'jammed'
+        ? 'Your patrol jammed the rival communications and kept the engineer anonymous; the evacuation warning did not go out.'
+        : ''
+  return ['CROSSFIRE · ROOFTOP BROADCAST:', outcome, decision]
+    .filter(Boolean)
+    .join(' ')
 }
 
 export function validTacticalOutcome(
@@ -460,6 +489,9 @@ export function validTacticalOutcome(
         (result.day! < 15
           ? 'hero-origin-' + run.signature
           : 'rival-lair-' + result.opponent)) &&
+    (result.crossfireDecision === undefined ||
+      (result.stageId === 'rooftop-broadcast' &&
+        ['warning', 'jammed'].includes(result.crossfireDecision))) &&
     (result.secured === undefined || typeof result.secured === 'boolean') &&
     (result.discovered === undefined ||
       typeof result.discovered === 'boolean') &&

@@ -40,7 +40,7 @@ try {
           !window.__repairs.filter((entry) => !entry.demo).at(-1).game.menuOpen,
       )
       const canvas = page.locator('#cabinet canvas').first()
-      for (let town = 1; town <= 10; town++) {
+      for (let town = 1; town <= 25; town++) {
         await page.evaluate((town) => {
           const game = window.__repairs
             .filter((entry) => !entry.demo)
@@ -105,5 +105,5 @@ try {
   await browser.close()
 }
 console.log(
-  'Repair Rampage: ten towns, Wanda, Sulk and Town Hall at 390/768/1440',
+  'Repair Rampage: 25 towns, Wanda, Sulk and Town Hall at 390/768/1440',
 )

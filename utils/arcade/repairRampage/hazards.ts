@@ -8,6 +8,11 @@ export type RepairHazardKind =
   | 'rascal'
   | 'wave'
   | 'flowerpot'
+  | 'goat'
+  | 'runaway-cart'
+  | 'mud-slide'
+  | 'searchlight'
+  | 'lightning'
 
 export type RepairHazard = {
   kind: RepairHazardKind
@@ -26,6 +31,11 @@ const HAZARD_KINDS: readonly RepairHazardKind[] = [
   'rascal',
   'wave',
   'flowerpot',
+  'goat',
+  'runaway-cart',
+  'mud-slide',
+  'searchlight',
+  'lightning',
 ]
 
 export function repairHazardForCity(

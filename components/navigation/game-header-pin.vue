@@ -2,6 +2,7 @@
   <button
     v-if="availableRoute"
     type="button"
+    class="min-h-11"
     :aria-pressed="pinned"
     data-testid="game-header-pin"
     @click="pins.setPinned(availableRoute, !pinned)"

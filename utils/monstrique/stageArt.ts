@@ -116,6 +116,13 @@ export const ROOM_BACKDROPS: Partial<Record<RoomId, StageBackdrop>> = {
     alt: 'Midnight City at night from a rain-wet hillside lookout: the Starlite drive-in screen by the beach, the Hex & Giggles joke shop under a neon mask, a convention banner and a cinema marquee in the streets, a gothic mansion on the hill under the moon, a steaming sewer grate and a coin-operated telescope on the cracked lookout platform.',
     artImageId: 280964,
   },
+  // CH1-CITY-AND-CONVENTION-R2 (ArtJob 80626), the re-render t-012 asked
+  // for: an all-women line-up on the tour sign and Cleo's own headshots.
+  'convention-center': {
+    src: ROOMS + 'convention-center.webp',
+    alt: 'The MONSTRIQUE convention lobby: a gilt-framed Six Decades of Screams tour sign over six glamorous monster-girl silhouettes, magenta velvet banners, glass cases of monster-girl dolls and record sleeves, a popcorn cart and velvet-rope queue at the left, and at the right Cleo’s bandage-draped signing table with her framed headshots, a gold pen, a RESERVED card and an empty gilded chair, over a patterned carpet.',
+    artImageId: 284151,
+  },
   'motel-exterior': {
     src: ROOMS + 'motel-exterior.webp',
     alt: 'The Last Call Motor Lodge at night in the rain: a neon MOTEL LODGE sign, a pin-up billboard, two floors of doors and a rusting sedan in the wet parking lot.',
@@ -302,6 +309,12 @@ export interface RetouchedArt {
 }
 
 export const RETOUCHED_ART: readonly RetouchedArt[] = [
+  {
+    file: ROOMS + 'convention-center.webp',
+    artImageId: 284151,
+    retouch:
+      'the two framed headshots on the signing table (a pale human woman with a black bob) replaced by Cleo’s canonical portrait (281782), in perspective; the garbled tent card relettered RESERVED and the merch sign SALE',
+  },
   {
     file: ROOMS + 'city-map.webp',
     artImageId: 280964,
@@ -525,6 +538,19 @@ export const RETOUCHED_ART: readonly RetouchedArt[] = [
     retouch:
       'the collector card’s human-faced woman replaced by Siobhan’s canonical wolf-headed figure (282288), in perspective',
   },
+  ...(
+    [
+      ['items/fish-stick-box.webp', 283682, 'the box’s'],
+      ['evidence/lagoon-lass.webp', 283773, 'the box’s'],
+      ['scrapbook/deal-lagoon-lass.webp', 283870, 'all seven boxes’'],
+    ] as const
+  ).map(([file, artImageId, where]) => ({
+    file: UI + file,
+    artImageId,
+    retouch:
+      where +
+      ' Lagoon Lass mascot, a green-skinned human pin-up, replaced by Laguna’s canonical fish face and pink fins from her cut-out (281538), in perspective, as on the Chapter 3 trailer boxes',
+  })),
 ]
 
 export const CAST_FIGURES: Partial<Record<MonstriqueCharacterId, StageFigure>> =
@@ -722,6 +748,7 @@ export const STAGE_MARKS: Record<string, StageMark> = {
   cherie: { x: 70, y: 86 },
   coral: { x: 46, y: 75 },
   cleo: { x: 45, y: 88 },
+  'mummy-actress': { x: 80, y: 85, cut: 0.41 },
   draculina: { x: 42, y: 86 },
   vespa: { x: 40, y: 72, cut: 0.4 },
   blobzo: { x: 57, y: 72, cut: 0.45 },

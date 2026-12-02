@@ -52,6 +52,7 @@ const read = (path: string) => readFileSync(new URL(path, root), 'utf8')
 const committed = (src: string) => existsSync(new URL('public' + src, root))
 
 const EXPECTED: Record<string, number> = {
+  '/monstress-convention/rooms/convention-center.webp': 284151,
   '/monstress-convention/rooms/city-map.webp': 280964,
   '/monstress-convention/rooms/couture-house.webp': 281775,
   '/monstress-convention/rooms/hot-tub.webp': 281780,
@@ -106,6 +107,9 @@ const EXPECTED: Record<string, number> = {
   '/monstress-convention/ui/scrapbook/deal-prop-invoice.webp': 283867,
   '/monstress-convention/ui/scrapbook/deal-roadshow.webp': 283875,
   '/monstress-convention/ui/scrapbook/deal-deluxe-insert.webp': 283874,
+  '/monstress-convention/ui/items/fish-stick-box.webp': 283682,
+  '/monstress-convention/ui/evidence/lagoon-lass.webp': 283773,
+  '/monstress-convention/ui/scrapbook/deal-lagoon-lass.webp': 283870,
 }
 
 assert.deepEqual(
@@ -433,6 +437,83 @@ assert.match(norbEyes, /'lid_tint': \{'probe'/)
 assert.match(norbEyes, /'lid_c': \(502, 218\), 'lid_r': \(10, 16\)/)
 assert.equal(cutter.match(/'lid_tint':/g)?.length, 1, 'only Norb tints a lid')
 
+// The convention center's headshots are Cleo's canonical portrait: her
+// blue-and-gold nemes fills the big frame where a black-bobbed human woman was
+// (her painted bob was about 2,000 near-black pixels of this box).
+const headshot = async () => {
+  const { data } = await sharp(
+    new URL('public/monstress-convention/rooms/convention-center.webp', root)
+      .pathname,
+  )
+    .extract({ left: 912, top: 402, width: 66, height: 98 })
+    .raw()
+    .toBuffer({ resolveWithObject: true })
+  let nemesBlue = 0
+  let bob = 0
+  for (let i = 0; i < data.length; i += 3) {
+    const [r, g, b] = [data[i]!, data[i + 1]!, data[i + 2]!]
+    if (b > r + 40 && b > g + 20) nemesBlue++
+    if (r + g + b < 60) bob++
+  }
+  return { nemesBlue, bob }
+}
+const cleoHeadshot = await headshot()
+assert.ok(cleoHeadshot.nemesBlue > 150, 'Cleo’s nemes on her headshot')
+assert.ok(cleoHeadshot.bob < 1200, 'no black bob on Cleo’s headshot')
+
+// The Lagoon Lass mascot is Laguna's own fish face (pink fins, teal head),
+// not the green-skinned human pin-up the icons came back with: every box face
+// shows her salmon-pink fins (the pin-ups had 2 to 26 such pixels, the
+// retouches 65 to 235), and the pin-up's pale green skin (440 to 1470 pixels
+// a box) is gone; Laguna's own head keeps under 200.
+const mascot = async (file: string, box: [number, number, number, number]) => {
+  const [left, top, width, height] = box
+  const { data } = await sharp(new URL('public' + file, root).pathname)
+    .extract({ left, top, width, height })
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true })
+  let fin = 0
+  let pinUpSkin = 0
+  for (let i = 0; i < data.length; i += 4) {
+    const [r, g, b, a] = [data[i]!, data[i + 1]!, data[i + 2]!, data[i + 3]!]
+    if (a < 160) continue
+    if (r > 170 && g >= 95 && g <= 175 && b >= 95 && b <= 180 && r - g > 35)
+      fin++
+    if (g > 150 && g > r + 25 && g > b + 15) pinUpSkin++
+  }
+  return { fin, pinUpSkin }
+}
+const MASCOTS: [string, [number, number, number, number]][] = [
+  ['/monstress-convention/ui/items/fish-stick-box.webp', [44, 30, 66, 80]],
+  ['/monstress-convention/ui/evidence/lagoon-lass.webp', [24, 44, 40, 56]],
+  ...(
+    [
+      [43, 31, 42, 46],
+      [104, 29, 42, 46],
+      [60, 85, 44, 54],
+      [126, 82, 44, 54],
+      [1, 150, 50, 56],
+      [77, 144, 46, 56],
+      [148, 140, 44, 52],
+    ] as [number, number, number, number][]
+  ).map(
+    (box) =>
+      ['/monstress-convention/ui/scrapbook/deal-lagoon-lass.webp', box] as [
+        string,
+        [number, number, number, number],
+      ],
+  ),
+]
+for (const [file, box] of MASCOTS) {
+  const { fin, pinUpSkin } = await mascot(file, box)
+  assert.ok(fin >= 50, `${file} ${box.join(',')} shows Laguna’s pink fins`)
+  assert.ok(
+    pinUpSkin < 200,
+    `${file} ${box.join(',')} keeps none of the pin-up’s green skin`,
+  )
+}
+
 console.log(
-  `Monstrique art fixes: ${RETOUCHED_ART.length} retouched paintings with source ArtImages, five easels, the empty crypt frames, canonical lipstick, Norb's right-eye lens, white, pink-eyed Albina and wolf-headed Siobhan passed`,
+  `Monstrique art fixes: ${RETOUCHED_ART.length} retouched paintings with source ArtImages, five easels, the empty crypt frames, canonical lipstick, Norb's right-eye lens, white, pink-eyed Albina, wolf-headed Siobhan and fish-faced Lagoon Lass boxes passed`,
 )

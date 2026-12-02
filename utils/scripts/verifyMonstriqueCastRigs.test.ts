@@ -345,11 +345,13 @@ assert.equal(leadRigFor('odette'), null)
 // Marks and scale are the cut-outs': nobody moved.
 for (const id of CAST_RIG_IDS) {
   const mark = STAGE_MARKS[HOTSPOTS[id]]
-  if (id === 'cleo') assert.equal(mark, undefined, 'Cleo has no painted room')
-  else assert.ok(mark, id + ' keeps a mark')
+  assert.ok(mark, id + ' keeps a mark')
   if (id !== 'cleo' && id !== 'siobhan')
     assert.ok(figureFor(id), id + ' cut-out kept as fallback')
 }
+// The painted convention center (CH1-CITY-AND-CONVENTION-R2) gave Cleo's
+// signing-table hotspot a mark, behind the table that hides her lower half.
+assert.deepEqual(STAGE_MARKS['mummy-actress'], { x: 80, y: 85, cut: 0.41 })
 assert.deepEqual(STAGE_MARKS.marta, { x: 40, y: 64, cut: 0.3 })
 assert.deepEqual(STAGE_MARKS['odette-ghost'], { x: 21, y: 90 })
 assert.deepEqual(STAGE_MARKS['violet-ghost'], { x: 84, y: 91 })

@@ -142,6 +142,11 @@ export const usePageStore = defineStore('pageStore', () => {
   const lastResolvedPath = ref('')
   const overrideCards = ref<BuilderCard[] | null>(null)
   const initializePromise = ref<Promise<void> | null>(null)
+  const headline = ref<{
+    path: string
+    title: string
+    subtitle: string
+  } | null>(null)
 
   const channelContentStore = useChannelContentStore()
 
@@ -384,6 +389,33 @@ export const usePageStore = defineStore('pageStore', () => {
     navStore.clearDashboardShell()
   }
 
+  /*
+   * A live title and tagline for the header while a page's own state says
+   * more than its frontmatter (MONSTRIQUE's chapter in play). Bound to the
+   * path that set it, so it can never leak onto the next page.
+   */
+  function setHeadline(next: {
+    path: string
+    title: string
+    subtitle: string
+  }): void {
+    headline.value = { ...next }
+  }
+
+  function clearHeadline(path: string): void {
+    if (headline.value?.path === path) headline.value = null
+  }
+
+  function headlineFor(
+    path: string,
+  ): { title: string; subtitle: string } | null {
+    const normalize = (value: string) => value.replace(/\/+$/, '') || '/'
+    const current = headline.value
+    return current && normalize(current.path) === normalize(path)
+      ? current
+      : null
+  }
+
   function setWorkspaceCardKey(cardKey: string): void {
     workspaceCardKey.value = cardKey
   }
@@ -450,6 +482,10 @@ export const usePageStore = defineStore('pageStore', () => {
 
     setPage,
     describesPath,
+    headline,
+    setHeadline,
+    clearHeadline,
+    headlineFor,
     clearPage,
     resetPage,
     setLoading,

@@ -1561,6 +1561,13 @@ jobs:
       - name: Monstrique art fixes, retouch sources and Norb's right-eye lens
         run: npx tsx utils/scripts/verifyMonstriqueArtFixes.test.ts
 
+      - name: Monstrique caption clearance, chapter headlines and the 44px dashboard pin
+        run: npx tsx utils/scripts/verifyMonstriquePolish.test.ts
+
+      # Week-long caching for public/ art, never on HTML, /api or no-store routes.
+      - name: Static art caching for public images, audio and video
+        run: npx tsx utils/scripts/verifyStaticAssetCaching.test.ts
+
       # t-029: painted busts for Iris and Norb in every mood, painted avatars,
       # verb, item, button, title-menu and clue icons in place of glyphs.
       - name: Monstrique painted UI portraits and icons

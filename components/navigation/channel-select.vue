@@ -686,25 +686,30 @@ const activeTab = computed<ResolvedTab | null>(() => {
   )
 })
 
-const currentPageTitle = computed(() =>
-  pageStore.describesPath(route.path)
-    ? pageStore.title ||
-      activeTab.value?.title ||
-      activeTab.value?.label ||
-      activeChannel.value.label
-    : activeTab.value?.title ||
-      activeTab.value?.label ||
-      activeChannel.value.title ||
-      activeChannel.value.label,
+const liveHeadline = computed(() => pageStore.headlineFor(route.path))
+const currentPageTitle = computed(
+  () =>
+    liveHeadline.value?.title ??
+    (pageStore.describesPath(route.path)
+      ? pageStore.title ||
+        activeTab.value?.title ||
+        activeTab.value?.label ||
+        activeChannel.value.label
+      : activeTab.value?.title ||
+        activeTab.value?.label ||
+        activeChannel.value.title ||
+        activeChannel.value.label),
 )
-const currentPageSubtitle = computed(() =>
-  pageStore.describesPath(route.path)
-    ? pageStore.tabMessage ||
-      activeTab.value?.subtitle ||
-      pageStore.subtitle ||
-      activeTab.value?.summary ||
-      ''
-    : activeTab.value?.subtitle || activeTab.value?.summary || '',
+const currentPageSubtitle = computed(
+  () =>
+    liveHeadline.value?.subtitle ??
+    (pageStore.describesPath(route.path)
+      ? pageStore.tabMessage ||
+        activeTab.value?.subtitle ||
+        pageStore.subtitle ||
+        activeTab.value?.summary ||
+        ''
+      : activeTab.value?.subtitle || activeTab.value?.summary || ''),
 )
 
 const previewedChannel = computed<ResolvedChannel | null>(() => {

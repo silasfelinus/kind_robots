@@ -128,10 +128,13 @@ export const WALK_AREAS: Record<RoomId, WalkArea> = {
     entry: { x: 50, y: 92 },
     depth: { farY: 68, far: 50, nearY: 98, near: 72 },
   },
+  // The painted lobby (CH1-CITY-AND-CONVENTION-R2): the open carpet between
+  // the velvet-rope queue and Cleo's signing table.
   'convention-center': {
-    floor: [{ x: 2, y: 66, w: 96, h: 32 }],
-    blocked: [{ x: 64, y: 66, w: 22, h: 8 }],
-    entry: { x: 12, y: 90 },
+    floor: [{ x: 27, y: 74, w: 36, h: 24 }],
+    blocked: [],
+    entry: { x: 40, y: 92 },
+    depth: { farY: 72, far: 27, nearY: 98, near: 56 },
   },
   'drive-in': {
     floor: [

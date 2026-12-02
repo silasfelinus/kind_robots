@@ -511,6 +511,8 @@ export const CLASH_V2_CREW_ADJUSTMENT: CrewLifeTuning = {
     // Re-tuned with the cardLife entries below: every crew 47.0-54.0% and
     // worst head-to-head 31.3% on the acceptance seeds; 45.4-56.0% on two
     // 150-seed sets (worst 28.0%) and 40.6-53.8% with mythic decks.
+    // (A half point came off stage two while Smog Moth was the Bloodfairies
+    // guest; the moth left the starter for packs, so it is restored.)
     bloodfairies: [-1.5, -0.5, -0.5],
     undertow: [-0.5, -1, -0.5],
     riot: [-0.5, 0, 0],
@@ -645,8 +647,11 @@ export function clashBalance(
   // A special's numbers still scale with its printed cost: every special
   // costs one play, but a cost-4+ special keeps its bigger curve.
   const heavy = plays === 2 || (card.kind !== 'creature' && card.cost >= 4)
-  const lv = clamp(Math.round(level), 1, CLASH_MAX_LEVEL)
-  const tier = (lv - 1) as 0 | 1 | 2
+  const lv = CLASH_NEVER_UPGRADES.has(card.id)
+    ? 1
+    : clamp(Math.round(level), 1, CLASH_MAX_LEVEL)
+  // A never-upgrading card spends the level-2 budget at level 1.
+  const tier = (CLASH_NEVER_UPGRADES.has(card.id) ? 1 : lv - 1) as 0 | 1 | 2
   const ramp = POWER_RAMP[tier]
   const tempo = version === 2
   const bonus =
@@ -790,7 +795,17 @@ export function clashSplashHitsAllies(
   if (card.splash !== 'all' || id === 'confetti') return false
   return !(level <= 1 && CLASH_L1_CLEAN_SPLASH.has(id))
 }
+/**
+ * Silas, 2026-12-02 PT: "There should also be a good card that never
+ * upgrades." These cards stay level 1 for the whole match (plays, promotes,
+ * level-ups and Tower upgrades all pass them by) but carry the level-2 stat
+ * budget from the first brick.
+ */
+export const CLASH_NEVER_UPGRADES: ReadonlySet<string> = new Set([
+  'merc-living-scaffold',
+])
 export function clashLevel(s: ClashState, side: Side, id: string): number {
+  if (CLASH_NEVER_UPGRADES.has(id)) return 1
   return s.levels?.[side]?.[id] ?? 1
 }
 /** Armor an armor card adds at a level. Rubber Drysuit (slime-city/t-041,
@@ -1172,6 +1187,20 @@ function random(state: ClashState): number {
   n ^= n + Math.imul(n ^ (n >>> 7), n | 61)
   return ((n ^ (n >>> 14)) >>> 0) / 4294967296
 }
+/**
+ * How much a card is worth for a cull from hand: its play cost first, then its body,
+ * then rarer cards over plainer ones. Ties keep the earlier deck position.
+ */
+export function clashCardWorth(card: Card): number {
+  const rarity = card.signature ? 3 : 0
+  return (
+    card.cost * 10 +
+    (card.attack ?? 0) +
+    (card.hp ?? 0) +
+    (card.power ?? 0) +
+    rarity
+  )
+}
 function shuffle(s: ClashState, list: string[]): string[] {
   const out = [...list]
   for (let i = out.length - 1; i > 0; i--) {
@@ -1251,7 +1280,11 @@ function startTurn(s: ClashState, side: Side): void {
 /** A curated neutral guest per crew keeps mercenary synergies in standard Clash. */
 export const CLASH_GUESTS: Record<TeamId, string> = {
   catgirls: 'merc-roof-dentist',
-  bloodfairies: 'merc-smog-moth',
+  // Smog Moth left the starter for packs (Silas, 2026-12-02 PT: "Move the
+  // moth out of the default"). The Escape Crab, first to snap the turn it
+  // lands, held the Undertow head-to-head (31.3%) where the Sewer Sommelier
+  // (30.0%), Skate Taxidermist (27.5%) and the moth itself (28.8%) did not.
+  bloodfairies: 'merc-escape-crab',
   ironjaw: 'merc-union-owl',
   riot: 'merc-bribe-rat',
   undertow: 'merc-fungal-bouncer',
@@ -2026,6 +2059,8 @@ function evoScopeSegments(
       return mine
     case 'otherAllies':
       return mine.filter((u) => u !== ctx.self)
+    case 'kin':
+      return mine.filter((u) => u !== ctx.self && u.cardId === ctx.cardId)
     case 'adjacentFoes':
       return theirs.filter(near)
     case 'laneFoes':
@@ -2227,6 +2262,7 @@ function cpuFusionBonus(
 /** Raise a fighter one level now: the inverse of devolveUnit. */
 function levelUpUnit(s: ClashState, u: ClashUnit): void {
   if (u.level >= CLASH_MAX_LEVEL || u.hp <= 0 || u.token) return
+  if (CLASH_NEVER_UPGRADES.has(u.cardId)) return
   if (u.fusion !== undefined) return
   const card = cardById(u.cardId)
   const before = clashBalance(card, u.level, s.balanceVersion ?? 1)
@@ -2293,7 +2329,9 @@ function evoAct(s: ClashState, ctx: EvoContext, a: EvoAction): void {
       const target = [...cards]
         .filter(
           (id) =>
-            id !== ctx.cardId && clashLevel(s, ctx.side, id) < CLASH_MAX_LEVEL,
+            id !== ctx.cardId &&
+            !CLASH_NEVER_UPGRADES.has(id) &&
+            clashLevel(s, ctx.side, id) < CLASH_MAX_LEVEL,
         )
         .sort(
           (left, right) =>
@@ -2334,6 +2372,58 @@ function evoAct(s: ClashState, ctx: EvoContext, a: EvoAction): void {
           ' deck loses ' +
           gone.map((id) => cardById(id).name).join(', ') +
           '.',
+        'play',
+        ctx.lane,
+      )
+      return
+    }
+    case 'duplicate': {
+      // The copy goes to the card's owner, even when a charmed copy falls.
+      const owner = ctx.self?.owner ?? ctx.self?.side ?? ctx.side
+      const deck = s.decks[owner]
+      // Every copy in the match counts: deck, hand, discard, the board and
+      // the copy now falling (counted twice at worst, which keeps the cap safe).
+      const copies =
+        [...deck, ...s.hands[owner], ...s.discards[owner]].filter(
+          (id) => id === ctx.cardId,
+        ).length +
+        s.units.filter(
+          (u) =>
+            !u.token &&
+            (u.owner ?? u.side) === owner &&
+            u.cardId === ctx.cardId,
+        ).length +
+        // A falling copy has left the board but not yet reached the discard.
+        (ctx.self && !s.units.includes(ctx.self) ? 1 : 0)
+      if (copies >= a.max) return
+      if (a.bottom) deck.push(ctx.cardId)
+      else deck.splice(Math.floor(random(s) * (deck.length + 1)), 0, ctx.cardId)
+      note(
+        s,
+        cardById(ctx.cardId).name + ' slips a copy of itself into your deck.',
+        'play',
+        ctx.lane,
+      )
+      return
+    }
+    case 'cull': {
+      const whose = a.whose === 'own' ? ctx.side : foe
+      const deck = s.hands[whose]
+      if (!deck.length) return
+      const worth = (id: string) => clashCardWorth(cardById(id))
+      let pick = 0
+      for (let i = 1; i < deck.length; i++) {
+        const better = worth(deck[i]!) - worth(deck[pick]!)
+        if (a.whose === 'own' ? better < 0 : better > 0) pick = i
+      }
+      const [gone] = deck.splice(pick, 1)
+      ;(s.trashed ??= { player: [], enemy: [] })[whose].push(gone!)
+      note(
+        s,
+        cardById(gone!).name +
+          (whose === ctx.side
+            ? ' is paid off and leaves your hand for the match.'
+            : " is bribed out of the rival's hand for the match."),
         'play',
         ctx.lane,
       )
@@ -3333,7 +3423,8 @@ export function playClash(
       }
     }
     if (
-      (id === 'sprite' || id === 'merc-smog-moth') &&
+      // Smog Moth's couriers became its egg-and-swarm rework (2026-12-02 PT).
+      id === 'sprite' &&
       level >= 2 &&
       unit.hp > 0
     ) {
@@ -3882,7 +3973,7 @@ export function playClash(
     // A rig is on the board (or already fell into the discard pile).
     if (!rigBody) s.discards[side].push(id)
   }
-  if (level < CLASH_MAX_LEVEL) {
+  if (level < CLASH_MAX_LEVEL && !CLASH_NEVER_UPGRADES.has(id)) {
     s.levels[side][id] = level + 1
     note(s, card.name + ' levels up to ' + (level + 1) + '!', 'play', lane)
   }
@@ -4615,6 +4706,7 @@ function cpuEvolutionPayoff(
       'self',
       'allies',
       'otherAllies',
+      'kin',
       'adjacentAllies',
       'woundedAlly',
       'woundedAllies',
@@ -4686,6 +4778,10 @@ function cpuEvolutionPayoff(
       }
       case 'trash':
         return a.whose === 'rival' ? a.n * 0.9 : a.n * -0.3
+      case 'duplicate':
+        return 1.2
+      case 'cull':
+        return a.whose === 'rival' ? 2 : 0.6
       case 'handSize':
         return (a.whose === 'own' ? 1 : -1) * a.n * 3
       case 'banish':
@@ -4914,6 +5010,10 @@ function cpuTapPayoff(s: ClashState, u: ClashUnit, action: EvoAction): number {
       return action.n * 1.5
     case 'trash':
       return action.whose === 'rival' ? action.n * 0.4 : -action.n * 0.2
+    case 'duplicate':
+      return 0.8
+    case 'cull':
+      return action.whose === 'rival' ? 1.5 : 0.4
     case 'stun':
       return targets(action.to).reduce(
         (value, target) =>

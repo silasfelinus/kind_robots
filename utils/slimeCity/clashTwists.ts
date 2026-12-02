@@ -50,11 +50,6 @@ export const CLASH_TWISTS: Record<string, [string, string, string]> = {
     'Mends adjacent friends for 1 life after each full round.',
     'Never attacks. Mends adjacent friends for 2 each full round.',
   ],
-  'merc-smog-moth': [
-    '',
-    'On entry, adds a weak courier to an empty neighboring alley.',
-    'On arrival, summon a weak courier in each empty neighboring alley.',
-  ],
   'merc-union-owl': [
     '',
     'Adjacent friendly fighters gain +1 strike power.',
@@ -316,11 +311,6 @@ export const CLASH_TWISTS: Record<string, [string, string, string]> = {
     "Increase a friendly fighter's armor.",
     'Increase armor; if the wearer survives the full round, restore 1 boss life.',
     'Increase armor; at round end, heal boss 1, adjacent allies 1, and shield those allies for 1.',
-  ],
-  'merc-bribe-rat': [
-    '',
-    'Vs a blocker: 50% no counterattack.',
-    'Vs a blocker: 75% no counterattack; a weak foe it kills joins as an echo.',
   ],
   'merc-grease-oracle': [
     '',

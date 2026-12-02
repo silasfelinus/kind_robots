@@ -22,6 +22,7 @@ import {
   rescue,
   revive,
   sharpen,
+  life,
   shift,
   stage,
   stun,
@@ -29,6 +30,8 @@ import {
   trash,
   when,
   type CardEvolution,
+  cull,
+  duplicate,
 } from './dsl'
 
 export const FIRST_SEVENTY_FIGHTER_EVOLUTIONS: Record<string, CardEvolution> = {
@@ -237,10 +240,16 @@ export const FIRST_SEVENTY_FIGHTER_EVOLUTIONS: Record<string, CardEvolution> = {
     2: stage('Night Route', [on('enter', guard(1, 'adjacentAllies'))]),
     3: stage('Last Bus Home', [on('enter', revive(2, 3))]),
   },
+  // Deck manipulation (Silas, 2026-12-02 PT): "a card that deletes a card
+  // from hand for that game when played, but otherwise isn't that great.
+  // Probably a mercenary." A 1/2 body that pays your dead weight to leave.
   'merc-bribe-rat': {
-    levelOneText: 'A rat who takes bribes from both sides of every fight.',
-    2: stage('Greased Palm', [on('kill', draw(1))]),
-    3: stage('Paid in Full', [on('enter', stun('strongestFoe'))]),
+    levelOneText:
+      'A rat who pays your weakest card in hand to leave the match.',
+    1: stage('Hush Money', [on('enter', cull('own'))]),
+    2: stage('Greased Palm', [on('enter', cull('own')), on('kill', draw(1))]),
+    // Bribes from both sides: your dead weight and the rival's ace.
+    3: stage('Paid in Full', [on('enter', cull('own'), cull('rival'))]),
   },
   'merc-roof-dentist': {
     levelOneText: 'A rooftop dentist who mends more than teeth.',
@@ -261,10 +270,30 @@ export const FIRST_SEVENTY_FIGHTER_EVOLUTIONS: Record<string, CardEvolution> = {
     2: stage('Tick Tock', [on('enter', draw(1))]),
     3: stage('Grandfather Clock', [on('tap', heal(3, 'woundedAllies'))]),
   },
+  // Deck manipulation (Silas, 2026-12-02 PT): "There should be a card that
+  // duplicates itself in a deck", then "The moth should duplicate the
+  // upgraded version. And should have some sort of synergy with moths. Why
+  // are they playing it?" A falling moth lays an egg: a copy goes under your
+  // deck, and since each play raises the card's level, that copy hatches as
+  // the next stage. Each moth that lands pumps every moth already out, and
+  // the third stage hardens the whole swarm. (A copy on arrival, or shuffled
+  // in, pushed Bloodfairies from 53% to 62-80% in CPU sweeps; a level-one
+  // swarm buff and a level-three bloom still read 60% with mythics.)
   'merc-smog-moth': {
-    levelOneText: 'A smog moth courier trailing a cloud of helpers.',
-    2: stage('Courier Swarm', [on('death', draw(1))]),
-    3: stage('Smog Bloom', [on('enter', damage(1, 'allFoes'))]),
+    levelOneText:
+      'A moth that grows the swarm, and lays a stronger moth once it evolves.',
+    // Silas, 2026-12-02 PT: "What if the moth only duplicates at levels 2
+    // and three?" Level one only pumps the swarm; from level two a falling
+    // moth lays an egg under your deck.
+    1: stage('Smog Moth', [on('enter', sharpen(1, 'kin'))]),
+    2: stage('Courier Swarm', [
+      on('enter', sharpen(1, 'kin')),
+      on('death', duplicate(3, true)),
+    ]),
+    3: stage('Smog Bloom', [
+      on('enter', sharpen(1, 'kin'), life(1, 'kin')),
+      on('death', duplicate(3, true)),
+    ]),
   },
   'merc-grease-oracle': {
     levelOneText: 'A grease oracle whose slick visions sharpen allies.',

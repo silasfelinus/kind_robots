@@ -3,7 +3,6 @@
 // Mercenaries are wandering hired help: one weird city-life joke each,
 // gentler numbers, and stages that stay crew-neutral (any crew can hire them).
 import {
-  armor,
   boss,
   cleanse,
   damage,
@@ -26,6 +25,10 @@ import {
   when,
   type CardEvolution,
 } from './dsl'
+
+const PERMANENT_SCAFFOLDING = stage('Permanent Scaffolding', [
+  on('enter', life(2, 'adjacentAllies')),
+])
 
 export const MERCENARY_A_EVOLUTIONS: Record<string, CardEvolution> = {
   // Arc: a sommelier who pairs drainwater with landlords' tears -> pours a
@@ -144,12 +147,17 @@ export const MERCENARY_A_EVOLUTIONS: Record<string, CardEvolution> = {
   // Trajectory: ROLE SHIFT (anchor, then support, then architect).
   // Counterplay: the wings never strike (0 power), so ignore them; fill the
   // alleys beside it first and there is nowhere to build.
+  // Silas, 2026-12-02 PT: "There should also be a good card that never
+  // upgrades." Scaffolding that is never finished: it never levels, but it
+  // lands with level-2 numbers and its load-bearing beam from the start.
   'merc-living-scaffold': {
-    levelOneText: 'A five-drop building that soaks a whole round of hits.',
-    2: stage('Load-Bearing', [on('enter', life(2, 'adjacentAllies'))]),
-    3: stage('New Wings', [
-      on('enter', summon('neighbors', 0, 4), armor(1, 'adjacentAllies')),
-    ]),
+    levelOneText:
+      'Never upgrades. Lands at full strength and props up the fighters beside it.',
+    1: PERMANENT_SCAFFOLDING,
+    // Never reached (CLASH_NEVER_UPGRADES); kept so every surface that
+    // previews a level shows the same unfinished building.
+    2: PERMANENT_SCAFFOLDING,
+    3: PERMANENT_SCAFFOLDING,
   },
   // Arc: a mime who is silent, obvious and somehow behind you -> walks
   // against the wind alone and hits harder for it -> traps the biggest foe

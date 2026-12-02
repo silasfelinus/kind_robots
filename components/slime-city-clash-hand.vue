@@ -162,8 +162,14 @@
       aria-label="Preview this card at each level"
       data-testid="clash-level-tabs"
     >
+      <span
+        v-if="CLASH_NEVER_UPGRADES.has(shown.id)"
+        class="cxh-fixed"
+        data-testid="clash-never-upgrades"
+        >NEVER UPGRADES<small>FULL STRENGTH NOW</small></span
+      >
       <button
-        v-for="n in CLASH_MAX_LEVEL"
+        v-for="n in CLASH_NEVER_UPGRADES.has(shown.id) ? 0 : CLASH_MAX_LEVEL"
         :key="n"
         type="button"
         role="tab"
@@ -239,6 +245,7 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { cardById, type Side } from '~/utils/slimeCity/prototypes'
 import {
   CLASH_MAX_LEVEL,
+  CLASH_NEVER_UPGRADES,
   clashPlayLimit,
   clashBalance,
   canClashPlay,
@@ -1099,5 +1106,17 @@ function tap(index: number): void {
     animation-duration: 0.15s;
     animation-delay: 0ms;
   }
+}
+.cxh-fixed {
+  display: grid;
+  place-items: center;
+  padding: 0.2rem 0.6rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  color: #ffd34d;
+}
+.cxh-fixed small {
+  font-size: 0.6em;
+  color: #d9f7c4;
 }
 </style>

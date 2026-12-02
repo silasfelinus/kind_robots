@@ -167,7 +167,7 @@ assert.equal(
 )
 assert.equal(
   anarkissEvolutions.length,
-  62 - 15,
+  62 - 16,
   'round-two Anarkiss evolution paintings not yet design-passed',
 )
 assert.equal(

@@ -58,6 +58,8 @@ import {
   strikeClash,
   type ClashState,
   type ClashUnit,
+  CLASH_NEVER_UPGRADES,
+  CLASH_FOLLOWER_BUDGET,
 } from '../slimeCity/clash'
 import {
   compareCatgirlsStarter,
@@ -597,7 +599,7 @@ for (const team of TEAMS) {
 for (const card of CARDS) {
   for (let level = 1; level <= CLASH_MAX_LEVEL; level++) {
     const b = clashBalance(card, level)
-    assert.equal(b.level, level)
+    assert.equal(b.level, CLASH_NEVER_UPGRADES.has(card.id) ? 1 : level)
     assert.ok(b.plays === 1 || b.plays === 2)
     if (card.kind === 'creature') {
       // Cold Clutch Egg (t-080) is the 0-power late bloomer at level 1.
@@ -651,7 +653,15 @@ for (const card of CARDS) {
       const b = clashBalance(card, lv)
       return b.attack * 2 + b.hp
     }
-    if (['calico', 'watcher', 'merc-roof-dentist'].includes(card.id)) {
+    if (CLASH_NEVER_UPGRADES.has(card.id)) {
+      // Never upgrades (Silas, 2026-12-02 PT): the same body at every level,
+      // already above an ordinary level-1 card of its tier.
+      assert.equal(value(1), value(3), card.id + ' never ramps')
+      assert.ok(
+        value(1) > CLASH_FOLLOWER_BUDGET[clashBalance(card, 1).plays][0],
+        card.id + ' is stronger than a level-1 card of its tier at once',
+      )
+    } else if (['calico', 'watcher', 'merc-roof-dentist'].includes(card.id)) {
       assert.equal(high.attack, 0, card.id + ' becomes a genuine nonattacker')
       assert.ok(high.hp > low.hp, card.id + ' gains real durability')
       assert.match(clashCardText(card, 3), /Never attacks/)
@@ -676,8 +686,13 @@ for (const card of CARDS) {
     (lv) => clashCardText(card, lv) + '|' + clashCardBadge(card, lv),
   )
   assert.ok(
-    faces[0] !== faces[1] && faces[1] !== faces[2],
-    card.id + ' visibly improves at every level',
+    CLASH_NEVER_UPGRADES.has(card.id)
+      ? faces[0] === faces[1] && faces[1] === faces[2]
+      : faces[0] !== faces[1] && faces[1] !== faces[2],
+    card.id +
+      (CLASH_NEVER_UPGRADES.has(card.id)
+        ? ' shows one face at every level'
+        : ' visibly improves at every level'),
   )
   // Silas, 2026-11-07 PT: no power/toughness or next-level stats in the text.
   for (let level = 1; level <= CLASH_MAX_LEVEL; level++) {
@@ -696,10 +711,12 @@ assert.ok(
 assert.equal(clashPlayCost(cardById('lynx')), 1)
 assert.equal(
   Object.keys(CLASH_TWISTS).length,
-  65,
+  63,
   // The design pass (2026-12-02 PT) rewrote five twists (Mau, Chimera, the
-  // Queen, Scrapper, Juggernaut) as crafted characters in designPass.ts.
-  'the first 70 curated evolution arcs, less the five rewritten, are playable',
+  // Queen, Scrapper, Juggernaut) as crafted characters in designPass.ts, and
+  // the deck-manipulation pass the same day traded Smog Moth's and Bribe
+  // Rat's twists for authored duplicate and cull jobs.
+  'the first 70 curated evolution arcs, less the seven rewritten, are playable',
 )
 // Stat-only fighter evolutions belong on the combat badges, not in filler prose.
 function evolutionFace(card: ReturnType<typeof cardById>, level: number) {
@@ -2260,13 +2277,19 @@ const finalEleven = [
   'merc-grease-oracle',
 ]
 for (const id of finalEleven) {
-  assert.ok(CLASH_TWISTS[id], id + ' authored evolution exists')
+  // Bribe Rat's twist became an authored cull job (2026-12-02 PT); its
+  // three steps now come from crafted stages.
+  assert.ok(
+    CLASH_TWISTS[id] || CLASH_EVOLUTIONS[id],
+    id + ' authored evolution exists',
+  )
   const card = cardById(id)
   const faces = [1, 2, 3].map((level) => evolutionFace(card, level))
   assert.equal(new Set(faces).size, 3, id + ' must evolve in three steps')
 }
-// Five twists became crafted characters in the design pass (2026-12-02 PT).
-assert.equal(Object.keys(CLASH_TWISTS).length, 65)
+// Five twists became crafted characters in the design pass (2026-12-02 PT);
+// Smog Moth's and Bribe Rat's became deck-manipulation jobs the same day.
+assert.equal(Object.keys(CLASH_TWISTS).length, 63)
 
 // Patent Shredder is a real fighter: no ally is required to field her,
 // but positioning between teammates unlocks the L3 two-sided claw handoff.

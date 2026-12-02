@@ -34,6 +34,8 @@ export type EvoScope =
   | 'adjacentAllies'
   | 'allies'
   | 'otherAllies'
+  /** Your other fighters of the same card (a moth's swarm). */
+  | 'kin'
   | 'adjacentFoes'
   | 'laneFoes'
   | 'allFoes'
@@ -84,6 +86,20 @@ export type EvoAction =
   | { do: 'charm'; to: EvoScope; maxLife?: number }
   /** The top n cards of a deck leave the match unplayed. */
   | { do: 'trash'; n: number; whose: 'own' | 'rival' }
+  /**
+   * Deck manipulation (Silas, 2026-12-02 PT: "There should be a card that
+   * duplicates itself in a deck"): a copy of the card goes into its owner's
+   * deck for this match (shuffled in, or under the deck with `bottom`), while
+   * fewer than `max` copies of it are left across deck, hand and discard.
+   */
+  | { do: 'duplicate'; max: number; bottom?: boolean }
+  /**
+   * "...and a card that deletes a card from hand for that game when played"
+   * (corrected from deck the same day): one card in a hand leaves the match.
+   * From your own hand the weakest goes, so a dead card never cycles back;
+   * from the rival's hand, the strongest.
+   */
+  | { do: 'cull'; whose: 'own' | 'rival' }
   /** A side draws to n more (or fewer) cards each turn for the rest of the
    * match. The hand stays between 3 and 8. */
   | { do: 'handSize'; n: number; whose: 'own' | 'rival' }
@@ -277,6 +293,12 @@ export const trash = (n: number, whose: 'own' | 'rival'): EvoAction => ({
   n,
   whose,
 })
+export const duplicate = (max = 4, bottom = false): EvoAction =>
+  bottom ? { do: 'duplicate', max, bottom } : { do: 'duplicate', max }
+export const cull = (whose: 'own' | 'rival'): EvoAction => ({
+  do: 'cull',
+  whose,
+})
 export const handSize = (n: number, whose: 'own' | 'rival'): EvoAction => ({
   do: 'handSize',
   n,
@@ -325,6 +347,7 @@ export const countdown = (n: number, ...then: EvoAction[]): EvoAction => ({
 
 // ------------------------------------------------------------------- text
 const PLURAL: EvoScope[] = [
+  'kin',
   'adjacentAllies',
   'adjacentFoes',
   'laneFoes',
@@ -337,6 +360,7 @@ const WHO: Record<EvoScope, string> = {
   adjacentAllies: 'adjacent allies',
   allies: 'all allies',
   otherAllies: 'other allies',
+  kin: 'other copies',
   adjacentFoes: 'adjacent foes',
   laneFoes: 'the foe across + sides',
   allFoes: 'all foes',
@@ -433,6 +457,18 @@ export function evoActionText(a: EvoAction, subject: 'it' | 'self'): string {
         (a.whose === 'own' ? 'your' : 'the rival') +
         ' deck'
       )
+    case 'duplicate':
+      return (
+        'a stronger copy goes ' +
+        (a.bottom ? 'under' : 'into') +
+        ' your deck (max ' +
+        a.max +
+        ')'
+      )
+    case 'cull':
+      return a.whose === 'own'
+        ? 'your weakest hand card leaves the match'
+        : "the rival's best hand card leaves too"
     case 'handSize':
       return (
         (a.whose === 'own' ? 'you draw ' : 'the rival draws ') +

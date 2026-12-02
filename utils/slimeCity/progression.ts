@@ -4,7 +4,11 @@
 import { FACTION_CAMPAIGNS } from './campaign'
 import { MERCENARY_RARE_IDS } from './mercenaryCards'
 import { MYTHIC_ANSWER_RARE_IDS, MYTHIC_IDS } from './mythicCards'
-import { COLLECTION_EDITION } from './baseCollection'
+import {
+  BASE_CARD_IDS,
+  BASE_CARD_SET,
+  COLLECTION_EDITION,
+} from './baseCollection'
 import { GUTTER_CROWN_WAVE_THREE_RARE_IDS } from './gutterCrownWaveThree'
 import { GUTTER_CROWN_FINALE_A_RARE_IDS } from './gutterCrownFinaleA'
 import { GUTTER_CROWN_FINALE_B_RARE_IDS } from './gutterCrownFinaleB'
@@ -784,7 +788,7 @@ export function newProgression(now = new Date()): Progression {
     wins: 0,
     losses: 0,
     draws: 0,
-    cards: [],
+    cards: [...BASE_CARD_IDS],
     receipts: [],
     opened: 0,
     lastPack: [],
@@ -921,7 +925,7 @@ export function evergreenValue(
     case 'topLevel':
       return ever.topLevel
     case 'unlocked':
-      return new Set(progress.cards).size
+      return new Set(progress.cards.filter((id) => !BASE_CARD_SET.has(id))).size
   }
 }
 export const TOWER_STARTER_CINDERS = 12
@@ -1332,10 +1336,13 @@ function chooseOne(pool: Card[], seed: number, index: number): Card {
 /**
  * Silas, 2026-11-11 PT: "we should have the possibility of duplicates ...
  * But duplicates should have a meat recovery bonus. No more than 50% returned
- * if all three are duplicates." Since the collection purge (2026-12-02 PT)
- * "Any card can be opened in a pack": the pool is the whole catalog.
+ * if all three are duplicates." Collection edition 4 (2026-12-02 PT): "the
+ * meat packs again block those starter cards", so the pool is every card
+ * outside the 120-card base.
  */
-export const PACK_POOL: readonly Card[] = CARDS
+export const PACK_POOL: readonly Card[] = CARDS.filter(
+  (card) => !BASE_CARD_SET.has(card.id),
+)
 /** Meat back per duplicate: three duplicates return just under half a pack. */
 export const PACK_DUPLICATE_REFUND = Math.floor(PACK_COST / (2 * PACK_SIZE))
 export function canBuyPack(progress: Progression): boolean {
@@ -1584,19 +1591,17 @@ export function restoreProgression(
   )
     return blank
   const ids = new Set(CARDS.map((c) => c.id))
-  // Collection purge (Silas, 2026-12-02 PT, edition 3): a save from before
-  // it loses every card once; Meat and everything else stay. After that the
-  // collection holds exactly the cards opened in packs.
-  const resetPending = p.collection !== COLLECTION_EDITION
-  const cards = resetPending
-    ? []
-    : [
-        ...new Set(
-          p.cards.filter(
-            (id): id is string => typeof id === 'string' && ids.has(id),
-          ),
-        ),
-      ]
+  // Collection edition 4 (Silas, 2026-12-02 PT): every account owns the
+  // 120-card base. Cards opened under edition 3 (or later) stay; a save from
+  // before the edition-3 purge keeps that purge and starts from the base.
+  const opened =
+    (p.collection as number | undefined) === 3 ||
+    p.collection === COLLECTION_EDITION
+      ? p.cards.filter(
+          (id): id is string => typeof id === 'string' && ids.has(id),
+        )
+      : []
+  const cards = [...new Set([...BASE_CARD_IDS, ...opened])]
   const lastPack = Array.isArray(p.lastPack)
     ? p.lastPack.filter(
         (id): id is string => typeof id === 'string' && cards.includes(id),

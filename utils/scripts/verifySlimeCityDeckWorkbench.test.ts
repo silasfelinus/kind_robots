@@ -107,10 +107,11 @@ for (const team of TEAMS) {
   )
 }
 
-// Collection purge (Silas, 2026-12-02 PT): "The users entire collection
-// starts at zero. Any card can be opened in a pack." The six starters stay
-// free to play; packs can deal any card, so the whole catalog can be earned.
-assert.equal(newProgression().cards.length, 0)
+// Collection edition 4 (Silas, 2026-12-02 PT): "Users should have all start
+// cards. So they have 120 to begin ... and the meat packs again block those
+// starter cards." Packs deal every other card, so the whole catalog can still
+// be earned.
+assert.equal(newProgression().cards.length, 120)
 assert.equal(BASE_CARD_IDS.length, 120)
 let wallet = { ...newProgression(), meat: CARDS.length * 1000 }
 for (let i = 0; i < 4000 && wallet.cards.length < CARDS.length; i++)
@@ -118,7 +119,11 @@ for (let i = 0; i < 4000 && wallet.cards.length < CARDS.length; i++)
 assert.equal(
   wallet.cards.length,
   CARDS.length,
-  'Every card, starters included, can be opened without paid upsell',
+  'Every card can be owned without paid upsell',
+)
+assert.ok(
+  wallet.lastPack.every((id) => !BASE_CARD_IDS.includes(id)),
+  'packs never deal starter cards',
 )
 
 const service = readFileSync('server/utils/slimeCityProgress.ts', 'utf8')

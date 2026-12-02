@@ -232,7 +232,10 @@ export const EXCHANGE_EVOLUTIONS: Record<string, CardEvolution> = {
   // armor blunt the extra power; it lasts one round.
   's3-exchange-payment-reminder': {
     levelOneText: 'A one-cost envelope that freezes a striker on the cheap.',
-    2: stage('The Second Knell', [on('enter', boss(1))]),
+    // Near-dead pass (2026-12-02 PT): picked in 3.4% of its constructed bouts
+    // on main, one bout over the 3% floor; the first notice now bills the boss.
+    1: stage('The First Knell', [on('enter', boss(1))]),
+    2: stage('The Second Knell', [on('enter', boss(2))]),
     3: stage('The Procession of Collectors', [on('enter', power(1, 'allies'))]),
   },
   // Arc: a two-part bill -> the overdue tempo play refunds a card -> cross

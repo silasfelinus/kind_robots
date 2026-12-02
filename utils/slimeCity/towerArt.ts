@@ -16,6 +16,17 @@ export const TOWER_TOKEN_ART = {
   'brass-ward': 284094,
   'stitch-kit': 284095,
   'loaded-draw': 284096,
+  // TOWER-MODIFIERS-ROUND-2 (2026-12-02 PT), contact-sheet reviewed. Cold
+  // Open (a literal leather shoe) re-renders and shows the vault meanwhile.
+  'rat-parade': 284526,
+  'butchers-cut': 284527,
+  'fresh-ink': 284528,
+  'rat-king': 284529,
+  'golden-ticket': 284530,
+  'rival-rat-nest': 284531,
+  'hardened-rivals': 284532,
+  'blood-moon': 284534,
+  'house-always-wins': 284535,
 } as Readonly<Partial<Record<TowerModifierId | TowerRelicId, number>>>
 
 /** The slot machine key art (TOWER-MODIFIERS-ROUND-2); the vault until curated. */

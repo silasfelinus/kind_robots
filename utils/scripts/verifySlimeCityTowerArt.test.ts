@@ -22,10 +22,16 @@ const ids = [
 // Rare and jackpot symbols (round 2) show the vault until curated.
 for (const modifier of TOWER_MODIFIERS)
   assert.ok(towerTokenArt(modifier.id) > 0, modifier.id + ' has a painting')
-assert.equal(
-  towerTokenArt('rat-king'),
-  TOWER_TOKEN_ART['rat-king'] ?? TOWER_SYMBOL_FALLBACK_ART,
+// Round 2 keepers (2026-12-02 PT): nine reel symbols; Cold Open and the slot
+// machine re-render (literal shoe; lettered sign) and show the vault.
+assert.deepEqual(
+  TOWER_MODIFIERS.filter((m) => m.rarity !== 'common')
+    .map((m) => TOWER_TOKEN_ART[m.id])
+    .filter(Boolean)
+    .sort(),
+  [284526, 284527, 284528, 284529, 284530, 284531, 284532, 284534, 284535],
 )
+assert.equal(towerTokenArt('cold-open'), TOWER_SYMBOL_FALLBACK_ART)
 assert.equal(new Set(ids).size, 14)
 assert.deepEqual(
   ids.slice(0, 13).sort((a, b) => a - b),

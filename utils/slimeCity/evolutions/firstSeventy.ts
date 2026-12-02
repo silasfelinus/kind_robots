@@ -240,10 +240,11 @@ export const FIRST_SEVENTY_FIGHTER_EVOLUTIONS: Record<string, CardEvolution> = {
     3: stage('Last Bus Home', [on('enter', revive(2, 3))]),
   },
   // Deck manipulation (Silas, 2026-12-02 PT): "a card that deletes a card
-  // from the deck for that game when played, but otherwise isn't that great.
+  // from hand for that game when played, but otherwise isn't that great.
   // Probably a mercenary." A 1/2 body that pays your dead weight to leave.
   'merc-bribe-rat': {
-    levelOneText: 'A rat who pays your weakest card to leave the deck.',
+    levelOneText:
+      'A rat who pays your weakest card in hand to leave the match.',
     1: stage('Hush Money', [on('enter', cull('own'))]),
     2: stage('Greased Palm', [on('enter', cull('own')), on('kill', draw(1))]),
     // Bribes from both sides: your dead weight and the rival's ace.

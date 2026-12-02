@@ -92,9 +92,10 @@ export type EvoAction =
    */
   | { do: 'duplicate'; max: number }
   /**
-   * "...and a card that deletes a card from the deck for that game when
-   * played": one card leaves a deck for the rest of the match. From your own
-   * deck the weakest goes (a leaner draw); from the rival's, the strongest.
+   * "...and a card that deletes a card from hand for that game when played"
+   * (corrected from deck the same day): one card in a hand leaves the match.
+   * From your own hand the weakest goes, so a dead card never cycles back;
+   * from the rival's hand, the strongest.
    */
   | { do: 'cull'; whose: 'own' | 'rival' }
   /** A side draws to n more (or fewer) cards each turn for the rest of the
@@ -455,8 +456,8 @@ export function evoActionText(a: EvoAction, subject: 'it' | 'self'): string {
       return 'shuffle a copy of this card into your deck (up to ' + a.max + ')'
     case 'cull':
       return a.whose === 'own'
-        ? 'your weakest card left in your deck leaves the match'
-        : "the rival's strongest card left in its deck leaves the match"
+        ? 'your weakest card in hand leaves the match'
+        : "the rival's strongest card in hand leaves the match"
     case 'handSize':
       return (
         (a.whose === 'own' ? 'you draw ' : 'the rival draws ') +

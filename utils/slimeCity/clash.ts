@@ -1173,7 +1173,7 @@ function random(state: ClashState): number {
   return ((n ^ (n >>> 14)) >>> 0) / 4294967296
 }
 /**
- * How much a card is worth for a cull: its play cost first, then its body,
+ * How much a card is worth for a cull from hand: its play cost first, then its body,
  * then rarer cards over plainer ones. Ties keep the earlier deck position.
  */
 export function clashCardWorth(card: Card): number {
@@ -2372,7 +2372,7 @@ function evoAct(s: ClashState, ctx: EvoContext, a: EvoAction): void {
     }
     case 'cull': {
       const whose = a.whose === 'own' ? ctx.side : foe
-      const deck = s.decks[whose]
+      const deck = s.hands[whose]
       if (!deck.length) return
       const worth = (id: string) => clashCardWorth(cardById(id))
       let pick = 0
@@ -2386,8 +2386,8 @@ function evoAct(s: ClashState, ctx: EvoContext, a: EvoAction): void {
         s,
         cardById(gone!).name +
           (whose === ctx.side
-            ? ' is paid off and leaves your deck.'
-            : ' is bribed out of the rival deck.'),
+            ? ' is paid off and leaves your hand for the match.'
+            : " is bribed out of the rival's hand for the match."),
         'play',
         ctx.lane,
       )

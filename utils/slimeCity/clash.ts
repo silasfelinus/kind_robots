@@ -4683,7 +4683,11 @@ function cpuTapPayoff(s: ClashState, u: ClashUnit, action: EvoAction): number {
     level: u.level,
     self: u,
   }
-  const targets = (to: EvoScope) => evoScope(s, ctx, to)
+  // randomFoe rolls the match RNG in the engine; an estimate must not.
+  const targets = (to: EvoScope) =>
+    to === 'randomFoe'
+      ? s.units.filter((v) => v.side !== u.side && v.hp > 0).slice(0, 1)
+      : evoScope(s, ctx, to)
   // slime-city/t-081: Silas, 2026-12-01 PT: "We still aren't playing well
   // with tap effects." The CPU weighs every tap action, not only heals and
   // damage, so tap fighters actually tap when the effect beats a strike.
@@ -4799,7 +4803,7 @@ function cpuTapPayoff(s: ClashState, u: ClashUnit, action: EvoAction): number {
     case 'pounce':
       return clashPower(s, u) * (unitAt(s, opponent(u.side), u.lane) ? 1 : 0)
     case 'duel':
-      return evoScope(s, ctx, action.to).reduce((value, target) => {
+      return targets(action.to).reduce((value, target) => {
         const mine = clashPower(s, u)
         return (
           value +

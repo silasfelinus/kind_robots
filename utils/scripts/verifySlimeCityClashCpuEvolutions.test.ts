@@ -655,3 +655,22 @@ for (const [left, right] of [
 console.log(
   'Slime City CLASH CPU evolved decision-making, heavy gear, distinct faction payoff fixtures PASS',
 )
+
+// Weighing a random-target tap (Queenie Buzzcut's Shake the Bag) must never
+// roll the match RNG: CPU evaluation stays read-only, so replays hold.
+{
+  const s = createClash('catgirls', 'exchange', 13713)
+  s.round = 4
+  s.active = 'enemy'
+  s.phase = 'play'
+  s.plays.enemy = 2
+  s.powersUsed = { player: ['catgirls'], enemy: ['exchange'] }
+  s.units = [
+    fighter('enemy', 2, 90, { cardId: 'merc-angry-bees', fresh: false }),
+    fighter('player', 0, 91),
+    fighter('player', 4, 92),
+  ]
+  const before = structuredClone(s)
+  chooseClashCpu(s, 'enemy')
+  assert.deepEqual(s, before, 'the CPU decision leaves the match untouched')
+}

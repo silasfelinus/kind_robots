@@ -251,7 +251,8 @@ export function validTowerDeck(raw: unknown): raw is AllianceDeck {
     deck.cards.length <= TOWER_MAX_DECK &&
     deck.cards.every((id) => typeof id === 'string') &&
     allianceProblems(deck).every(
-      (problem) => problem === 'Requires exactly ' + ALLIANCE_DECK_SIZE + ' cards',
+      (problem) =>
+        problem === 'Requires exactly ' + ALLIANCE_DECK_SIZE + ' cards',
     )
   )
 }
@@ -274,16 +275,23 @@ export function towerDraftCards(run: TowerRun): (typeof CARDS)[number][] {
   return chosen
 }
 
-export function resolveTowerDraft(run: TowerRun, cardId: string | null): TowerRun {
+export function resolveTowerDraft(
+  run: TowerRun,
+  cardId: string | null,
+): TowerRun {
   if (run.phase !== 'draft') return run
-  if (cardId !== null && !towerDraftCards(run).some((card) => card.id === cardId))
+  if (
+    cardId !== null &&
+    !towerDraftCards(run).some((card) => card.id === cardId)
+  )
     return run
   return {
     ...run,
     phase: 'route',
-    deck: cardId === null
-      ? run.deck
-      : { ...run.deck, cards: [...run.deck.cards, cardId] },
+    deck:
+      cardId === null
+        ? run.deck
+        : { ...run.deck, cards: [...run.deck.cards, cardId] },
   }
 }
 
@@ -369,11 +377,17 @@ export function resolveTowerBattle(
     relics: [...run.relics, ...relic],
     chosen: null,
     ...(run.version === 3
-      ? { currency: (run.currency ?? 0) + (run.chosen.hazard === 'riot' ? 5 : 3) }
+      ? {
+          currency:
+            (run.currency ?? 0) + (run.chosen.hazard === 'riot' ? 5 : 3),
+        }
       : {}),
-    phase: cleared >= TOWER_FLOORS
-      ? 'complete'
-      : run.version === 3 ? 'draft' : 'route',
+    phase:
+      cleared >= TOWER_FLOORS
+        ? 'complete'
+        : run.version === 3
+          ? 'draft'
+          : 'route',
   }
 }
 
@@ -457,7 +471,9 @@ export function validTowerSave(raw: unknown): raw is TowerSave {
     (run.version === 3
       ? !validTowerDeck(run.deck) || !integer(run.currency, 1000000)
       : !validAllianceDeck(run.deck) || run.currency !== undefined) ||
-    !['route', 'battle', 'draft', 'failed', 'complete'].includes(run.phase as string) ||
+    !['route', 'battle', 'draft', 'failed', 'complete'].includes(
+      run.phase as string,
+    ) ||
     (run.phase === 'draft' &&
       (run.version !== 3 || run.floor === 0 || run.floor >= TOWER_FLOORS)) ||
     !integer(run.scars, 1000) ||

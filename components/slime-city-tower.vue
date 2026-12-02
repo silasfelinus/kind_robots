@@ -14,9 +14,11 @@
         <small>CLASH ALLIANCE · THE GRAND PIT</small>
         <h2>THE ASCENT</h2>
         <p v-if="lab.towerRun">
-          FLOOR {{ Math.min(lab.towerRun.floor + 1, TOWER_FLOORS) }} / {{ TOWER_FLOORS }} ·
-          {{ lab.towerRun.deck.general.toUpperCase() }} +
-          {{ lab.towerRun.deck.ally.toUpperCase() }} · {{ lab.towerRun.deck.cards.length }} CARDS · {{ lab.towerRun.currency ?? 0 }} SCRAP
+          FLOOR {{ Math.min(lab.towerRun.floor + 1, TOWER_FLOORS) }} /
+          {{ TOWER_FLOORS }} · {{ lab.towerRun.deck.general.toUpperCase() }} +
+          {{ lab.towerRun.deck.ally.toUpperCase() }} ·
+          {{ lab.towerRun.deck.cards.length }} CARDS ·
+          {{ lab.towerRun.currency ?? 0 }} SCRAP
         </p>
         <p v-else>Two crews. One general. Twelve dangerous floors.</p>
       </div>

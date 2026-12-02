@@ -141,7 +141,10 @@ for (const general of crews) {
       if (run.phase === 'draft') {
         const offered = towerDraftCards(run)
         assert.equal(offered.length, 3)
-        assert.deepEqual(towerDraftCards(JSON.parse(JSON.stringify(run))), offered)
+        assert.deepEqual(
+          towerDraftCards(JSON.parse(JSON.stringify(run))),
+          offered,
+        )
         assert.equal(new Set(offered.map((card) => card.id)).size, 3)
         assert.ok(offered.every((card) => !run.deck.cards.includes(card.id)))
         assert.equal(resolveTowerDraft(run, 'forged-id'), run)
@@ -248,19 +251,37 @@ assert.equal(legacyHazards.size, 4, 'all four original hazard scenes exercised')
 {
   const deck = allianceStarter('catgirls', 'undertow')
   const run = startTower(deck, 12)
-  const won = resolveTowerBattle(chooseTowerRoute(run, towerRoutes(run)![0]!.id), 'player')
+  const won = resolveTowerBattle(
+    chooseTowerRoute(run, towerRoutes(run)![0]!.id),
+    'player',
+  )
   const card = towerDraftCards(won)[0]!
   const drafted = resolveTowerDraft(won, card.id)
   const match = createClash('catgirls', 'undertow', 12, {
-    alliance: { player: drafted.deck, enemy: allianceStarter('ironjaw', 'riot') },
+    alliance: {
+      player: drafted.deck,
+      enemy: allianceStarter('ironjaw', 'riot'),
+    },
   })
   assert.ok([...match.decks.player, ...match.hands.player].includes(card.id))
-  assert.ok(validTowerDeck({ ...deck, cards: deck.cards.slice(0, TOWER_MIN_DECK) }))
-  assert.ok(!validTowerDeck({ ...deck, cards: deck.cards.slice(0, TOWER_MIN_DECK - 1) }))
-  assert.ok(!validTowerDeck({ ...deck, cards: Array(TOWER_MAX_DECK + 1).fill(deck.cards[0]) }))
+  assert.ok(
+    validTowerDeck({ ...deck, cards: deck.cards.slice(0, TOWER_MIN_DECK) }),
+  )
+  assert.ok(
+    !validTowerDeck({
+      ...deck,
+      cards: deck.cards.slice(0, TOWER_MIN_DECK - 1),
+    }),
+  )
+  assert.ok(
+    !validTowerDeck({
+      ...deck,
+      cards: Array(TOWER_MAX_DECK + 1).fill(deck.cards[0]),
+    }),
+  )
   assert.ok(!validTowerDeck({ ...deck, cards: [...deck.cards, deck.cards[0]] }))
 }
- 
+
 // Losing before clearing one floor is never a free card faucet.
 {
   const deck = allianceStarter('catgirls', 'undertow')

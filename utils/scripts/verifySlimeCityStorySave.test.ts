@@ -105,7 +105,10 @@ const expandedTower = {
   tower: { ...base.tower!, run: { ...startTower(legal, 7), deck: retired } },
 }
 assert.ok(validSlimeCityStory(expandedTower))
-assert.equal(storyFromAccount({ story: expandedTower }).tower?.run?.deck.cards.length, 30)
+assert.equal(
+  storyFromAccount({ story: expandedTower }).tower?.run?.deck.cards.length,
+  30,
+)
 assert.deepEqual(migrated.tower?.meta, runningTower.meta)
 assert.deepEqual(
   (accountWithStory(legacyAccount, { meat: 3 }) as { story: unknown }).story,

@@ -120,7 +120,8 @@ export function towerBoutMatches(
     bout.floor === run.floor &&
     bout.launch.alliance.general === run.deck.general &&
     bout.launch.alliance.ally === run.deck.ally &&
-    JSON.stringify(bout.launch.alliance.cards) === JSON.stringify(run.deck.cards)
+    JSON.stringify(bout.launch.alliance.cards) ===
+      JSON.stringify(run.deck.cards)
   )
 }
 

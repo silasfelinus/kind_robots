@@ -65,7 +65,7 @@ try {
         const game = window.__rovers.filter((entry) => !entry.demo).at(-1).game
         game.departGarage()
       })
-      for (let section = 6; section <= 15; section++) {
+      for (let section = 6; section <= 26; section++) {
         await page.evaluate((section) => {
           const game = window.__rovers
             .filter((entry) => !entry.demo)
@@ -85,6 +85,8 @@ try {
       for (const [section, kind] of [
         [10, 'grinder'],
         [15, 'kiln'],
+        [20, 'geode'],
+        [26, 'mischief'],
       ]) {
         await page.evaluate(
           ({ section, kind }) => {
@@ -102,6 +104,16 @@ try {
             path: path.join(shots, `${kind}-${width}.png`),
           })
       }
+      await page.evaluate(() => {
+        const game = window.__rovers.filter((entry) => !entry.demo).at(-1).game
+        game.won = true
+        game.over = true
+      })
+      await wait(60)
+      if (shots)
+        await canvas.screenshot({
+          path: path.join(shots, `credits-${width}.png`),
+        })
       assert.deepEqual(errors, [])
     } finally {
       await context.close()
@@ -111,5 +123,5 @@ try {
   await browser.close()
 }
 console.log(
-  'Rover Ramble: ten sections, garage and two Guardians at 390/768/1440',
+  'Rover Ramble: 21 sections, garage, four Guardians and credits at 390/768/1440',
 )

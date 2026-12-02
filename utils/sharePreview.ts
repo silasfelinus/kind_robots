@@ -168,8 +168,8 @@ export const STANDALONE_GAME_PATHS: readonly string[] = [
   '/play/sliding-tile-gallery',
   // 2026-11-21 PT: three public arcade games had a page, an arcade tab and a
   // link preview but were missing from the sitemap.
-  // 2026-12-01 PT: Monstrique left the list when Silas made it admin-only.
   '/play/slime-city',
+  '/play/monstrique',
   '/play/hybridizer',
 ]
 

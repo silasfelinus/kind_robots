@@ -2254,7 +2254,8 @@ for (const chosen of ['tech-birthright', 'psychic-earth'] as const) {
       selectedSite: 'academy-roof' as const,
     }
     const episode = personalEncounter(campus)
-    assert.ok(episode?.scene.includes(peer.realName))
+    assert.ok(episode)
+    assert.ok(episode.scene.includes(peer.realName))
     assert.ok(!episode.scene.includes(unchosen.realName))
     if (day === 12) {
       const committed = personalEncounter({

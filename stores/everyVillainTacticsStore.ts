@@ -11,23 +11,25 @@ import { performFetch } from '~/stores/utils'
 import { useUserStore } from '~/stores/userStore'
 import { useQuestStore } from '~/stores/questStore'
 import {
-  applyTacticsFacts,
+  FREE_PLAY_HINT,
   emptyOriginGates,
+  freePlayOpen,
   grantVeteranOrigins,
   loadOriginGates,
   lockedOriginMessage,
   markOriginsSeen,
   originOpen,
-  originUnlockNotice,
+  recordRuns,
+  runUnlockNotice,
   saveOriginGates,
+  settleFreePlay,
   signatureOpen,
   type OriginGateLedger,
-  type TacticsGateFacts,
 } from '~/utils/cometAcademy/originGates'
 import {
-  gateFactsFromCrossfire,
-  gateFactsFromResults,
-  gateFactsFromSaves,
+  crossfireRunKeys,
+  isOwnOriginBattle,
+  originBattlesWon,
   playedLeads,
 } from '~/utils/everyVillainTactics/originGateFacts'
 import {
@@ -325,22 +327,39 @@ export const useEveryVillainTacticsStore = defineStore(
       if (!gatesRead) readOriginGates()
       return leadIsOpen(signature)
     }
+    /** Free play: battles and opponents outside the lead's own preset. */
+    const freePlayIsOpen = computed(() =>
+      freePlayOpen(originGates.value, gateViewer()),
+    )
+    function freePlayCanStart() {
+      if (!gatesRead) readOriginGates()
+      return freePlayOpen(originGates.value, gateViewer())
+    }
     /**
-     * Adds what play has proved and opens the origins it earns. Leads this
-     * device already played keep their origin without fanfare.
+     * Counts finished runs and opens what they earn. Leads this device
+     * already played keep their set without fanfare. `veteranFreePlay` is
+     * passed once, when preferences load, so play from before the gate keeps
+     * free play.
      */
     function syncOriginGates(
-      earned: Partial<TacticsGateFacts>,
+      runs: readonly string[],
       played: readonly string[],
       announce: boolean,
+      veteranFreePlay?: boolean,
     ) {
       const now = Date.now()
       const veteran = grantVeteranOrigins(originGates.value, played, now)
-      const next = applyTacticsFacts(veteran.ledger, earned, now)
-      if (next.ledger === originGates.value) return
-      originGates.value = saveOriginGates(browserStorage(), next.ledger)
-      if (announce && next.granted.length)
-        originNotice.value = originUnlockNotice(next.granted)
+      const earned = recordRuns(veteran.ledger, runs, now)
+      const next =
+        veteranFreePlay === undefined
+          ? earned.ledger
+          : settleFreePlay(earned.ledger, veteranFreePlay)
+      if (next === originGates.value) return
+      originGates.value = saveOriginGates(browserStorage(), next)
+      if (announce) {
+        const notice = runUnlockNotice(earned)
+        if (notice) originNotice.value = notice
+      }
     }
     function acknowledgeOrigins(origins?: readonly string[]) {
       const next = markOriginsSeen(originGates.value, origins)
@@ -394,7 +413,7 @@ export const useEveryVillainTacticsStore = defineStore(
       if (award) {
         const known = new Set(before.results.map((result) => result.id))
         const quests = useQuestStore()
-        const origins = gateFactsFromSaves(saves).originBattles.length
+        const origins = originBattlesWon(saves).length
         let fresh = 0
         for (const result of results) {
           if (known.has(result.id)) continue
@@ -414,7 +433,7 @@ export const useEveryVillainTacticsStore = defineStore(
         storeJson(evtScrapbookKey, next)
       }
       syncOriginGates(
-        gateFactsFromSaves(saves),
+        [],
         saves.map((save) => save.leadSignature),
         award,
       )
@@ -447,14 +466,13 @@ export const useEveryVillainTacticsStore = defineStore(
       readOriginGates()
       recordMoments(crossfireScrapbookSaves(crossfire.value), false, true)
       const saves = readSaves()
-      // Play from before the gate existed: its leads and its wins still count.
+      // Play from before the gate existed keeps its leads, its finished
+      // campaign and free play.
       syncOriginGates(
-        {
-          ...gateFactsFromResults(scrapbook.value.results),
-          ...gateFactsFromCrossfire(crossfire.value),
-        },
+        crossfireRunKeys(crossfire.value),
         playedLeads(saves, scrapbook.value.results, crossfire.value),
         false,
+        scrapbook.value.results.length > 0 || saves.length > 0,
       )
     }
     /** Local stage drafts and portable share codes (no server publishing). */
@@ -737,6 +755,10 @@ export const useEveryVillainTacticsStore = defineStore(
           )[0] ?? null,
     )
     function openScreen(next: FrontScreen | null) {
+      if (next === 'lairs' && !freePlayCanStart()) {
+        saveMessage.value = FREE_PLAY_HINT
+        return
+      }
       screen.value = next
       endTurnArmed.value = false
       if (next) {
@@ -754,7 +776,7 @@ export const useEveryVillainTacticsStore = defineStore(
     ) {
       if (!roster.some((u) => u.signature === lead)) return false
       if (!leadCanStart(lead)) {
-        saveMessage.value = lockedOriginMessage(lead)
+        saveMessage.value = lockedOriginMessage(originGates.value, lead)
         return false
       }
       const assignedFoil = foil ?? scriptedFoilFor(lead)
@@ -873,7 +895,7 @@ export const useEveryVillainTacticsStore = defineStore(
       storeJson(evtCrossfireKey, next)
       if (next.finished) {
         saveMessage.value = 'Crossfire cleared: all six chapters earned.'
-        syncOriginGates(gateFactsFromCrossfire(next), [next.lead], true)
+        syncOriginGates(crossfireRunKeys(next), [next.lead], true)
         useQuestStore().record('every-villain-tactics', 'crossfire-finished')
         return true
       }
@@ -912,7 +934,11 @@ export const useEveryVillainTacticsStore = defineStore(
       if (!STAGE_PRESETS.some((stage) => stage.id === presetId)) return false
       if (!roster.some((unit) => unit.signature === lead)) return false
       if (!leadCanStart(lead)) {
-        saveMessage.value = lockedOriginMessage(lead)
+        saveMessage.value = lockedOriginMessage(originGates.value, lead)
+        return false
+      }
+      if (!isOwnOriginBattle(presetId, lead) && !freePlayCanStart()) {
+        saveMessage.value = FREE_PLAY_HINT
         return false
       }
       crossfireActive.value = false
@@ -1735,7 +1761,7 @@ export const useEveryVillainTacticsStore = defineStore(
       const valid = roster.some((u) => u.signature === signature)
       if (!valid) return
       if (!leadCanStart(signature)) {
-        saveMessage.value = lockedOriginMessage(signature)
+        saveMessage.value = lockedOriginMessage(originGates.value, signature)
         return
       }
       crossfireActive.value = false
@@ -2008,6 +2034,7 @@ export const useEveryVillainTacticsStore = defineStore(
       originNotice,
       originIsOpen,
       leadIsOpen,
+      freePlayIsOpen,
       acknowledgeOrigins,
       setFullRoster,
       clearOriginNotice,

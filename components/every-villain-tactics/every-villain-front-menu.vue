@@ -95,7 +95,11 @@
           @click="store.openScreen('lairs')"
         >
           <span class="evf-item-label">Villain Lairs</span>
-          <small>48 rival strongholds · choose your opponent</small>
+          <small>{{
+            store.freePlayIsOpen
+              ? '48 rival strongholds · choose your opponent'
+              : 'Locked · finish a run to choose your opponent'
+          }}</small>
         </button>
         <button
           type="button"
@@ -205,7 +209,7 @@
                 :title="
                   store.originIsOpen(option.id)
                     ? undefined
-                    : originGateHint(option.id)
+                    : originGateHint(store.originGates, option.id)
                 "
                 :data-testid="'front-origin-' + option.id"
                 @click="pickOrigin(option.id)"
@@ -808,6 +812,14 @@
         </template>
         <template v-if="store.screen === 'oneshot'">
           <h3 class="evf-label">04 / Pick a battlefield</h3>
+          <p
+            v-if="!store.freePlayIsOpen"
+            class="evf-gate-line"
+            role="status"
+            data-testid="front-free-play-locked"
+          >
+            {{ FREE_PLAY_HINT }}
+          </p>
           <div class="evf-stages">
             <button
               v-for="stage in oneShots"
@@ -1129,6 +1141,7 @@ import {
   type PowerAffinityId,
 } from '~/utils/cometAcademy/specialPowers'
 import {
+  FREE_PLAY_HINT,
   newOrigins,
   originGateHint,
   originName,
@@ -1202,7 +1215,8 @@ const gateLine = computed(() =>
 )
 function pickOrigin(id: PowerOriginId) {
   if (!store.originIsOpen(id)) {
-    lockedHint.value = originName(id) + ' is locked. ' + originGateHint(id)
+    lockedHint.value =
+      originName(id) + ' is locked. ' + originGateHint(store.originGates, id)
     return
   }
   lockedHint.value = ''

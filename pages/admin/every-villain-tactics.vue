@@ -2135,7 +2135,9 @@
                 v-if="!store.leadIsOpen(inspectedSignature)"
                 class="evt-dossier-locked"
                 data-testid="tactics-dossier-locked"
-                >{{ lockedOriginMessage(inspectedSignature) }}</small
+                >{{
+                  lockedOriginMessage(store.originGates, inspectedSignature)
+                }}</small
               >
               <div
                 class="evt-comic-buttons"

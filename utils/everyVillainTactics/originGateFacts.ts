@@ -1,70 +1,41 @@
 /**
- * What Tactics play proves toward the shared origin gates
+ * What Tactics play proves toward the shared gates
  * (utils/cometAcademy/originGates.ts). Pure: validated saves, the scrapbook's
- * recent results and the Crossfire journal in; sets of earned facts out.
+ * recent results and the Crossfire journal in; facts out.
  */
-import type { TacticsGateFacts } from '~/utils/cometAcademy/originGates'
+import { tacticsRunKey } from '~/utils/cometAcademy/originGates'
 import type { CrossfireJournal } from './crossfireCampaign'
 import { ORIGIN_STAGE_LEADS } from './frontMenu'
 import type { EvtSave } from './saves'
 import { scoreFromSave, type BattleResult } from './scores'
 
-/** Facts carried by saves whose battle (and story, for story saves) is won. */
-export function gateFactsFromSaves(
-  saves: readonly EvtSave[],
-): TacticsGateFacts {
-  const facts: TacticsGateFacts = {
-    winners: [],
-    originBattles: [],
-    storyLeads: [],
-    crossfireLeads: [],
-  }
+/** A finished six-chapter Crossfire campaign is one run for its lead. */
+export function crossfireRunKeys(journal: CrossfireJournal | null): string[] {
+  return journal?.finished ? [tacticsRunKey(journal.lead)] : []
+}
+
+/** Origin battles won by their owner in these saves, by stage id. */
+export function originBattlesWon(saves: readonly EvtSave[]): string[] {
+  const stages: string[] = []
   for (const save of saves) {
-    if (scoreFromSave(save)?.outcome !== 'victory') continue
-    const lead = save.leadSignature
-    if (!facts.winners.includes(lead)) facts.winners.push(lead)
-    if (save.mode === 'story') {
-      if (!facts.storyLeads.includes(lead)) facts.storyLeads.push(lead)
-      continue
-    }
     const stage = save.stage?.id
     if (
+      save.mode === 'oneshot' &&
       stage &&
-      ORIGIN_STAGE_LEADS[stage] === lead &&
-      !facts.originBattles.includes(stage)
+      ORIGIN_STAGE_LEADS[stage] === save.leadSignature &&
+      scoreFromSave(save)?.outcome === 'victory' &&
+      !stages.includes(stage)
     )
-      facts.originBattles.push(stage)
+      stages.push(stage)
   }
-  return facts
+  return stages
 }
 
-/**
- * Wins recorded before the gate existed. The scrapbook keeps a result's stage
- * title, not its id, so an old origin-battle win counts as a win only.
- */
-export function gateFactsFromResults(
-  results: readonly BattleResult[],
-): Partial<TacticsGateFacts> {
-  const won = results.filter((result) => result.outcome === 'victory')
-  return {
-    winners: [...new Set(won.map((result) => result.lead))],
-    storyLeads: [
-      ...new Set(
-        won
-          .filter((result) => result.mode === 'story')
-          .map((result) => result.lead),
-      ),
-    ],
-  }
-}
+/** A hero's own origin battle is part of its preset, not free play. */
+export const isOwnOriginBattle = (stageId: string, lead: string): boolean =>
+  ORIGIN_STAGE_LEADS[stageId] === lead
 
-export function gateFactsFromCrossfire(
-  journal: CrossfireJournal | null,
-): Partial<TacticsGateFacts> {
-  return journal?.finished ? { crossfireLeads: [journal.lead] } : {}
-}
-
-/** Every lead this device has evidence of: its origin stays open. */
+/** Every lead this device has evidence of: its set stays open. */
 export function playedLeads(
   saves: readonly EvtSave[],
   results: readonly BattleResult[],

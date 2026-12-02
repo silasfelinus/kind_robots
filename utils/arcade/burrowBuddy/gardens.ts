@@ -34,6 +34,8 @@ export const GRUMP_KINDS = [
   'firefly',
   'spider',
   'vole',
+  'rootworm',
+  'termite',
 ] as const
 export type GrumpKind = (typeof GRUMP_KINDS)[number]
 
@@ -146,6 +148,8 @@ const GRUMP_LETTERS: Record<string, GrumpKind> = {
   f: 'firefly',
   i: 'spider',
   v: 'vole',
+  w: 'rootworm',
+  q: 'termite',
 }
 
 export const cellKey = (x: number, y: number) => y * COLS + x

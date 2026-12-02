@@ -52,7 +52,7 @@ export const LATE_GARDENS: readonly GardenLayout[] = [
     par: 120,
     start: c(7, 6),
     enemies: [
-      [3, 8, 'g'],
+      [3, 8, 'w'],
       [12, 10, 'b'],
       [11, 3, 'p'],
     ],
@@ -71,7 +71,7 @@ export const LATE_GARDENS: readonly GardenLayout[] = [
     par: 125,
     start: c(8, 5),
     enemies: [
-      [4, 6, 'g'],
+      [4, 6, 'q'],
       [12, 8, 'b'],
       [10, 12, 'c'],
     ],
@@ -90,7 +90,7 @@ export const LATE_GARDENS: readonly GardenLayout[] = [
     par: 150,
     start: c(7, 5),
     enemies: [
-      [3, 8, 'g'],
+      [3, 8, 'w'],
       [12, 9, 'b'],
       [13, 4, 'n'],
     ],
@@ -114,8 +114,8 @@ export const LATE_GARDENS: readonly GardenLayout[] = [
     par: 145,
     start: c(6, 6),
     enemies: [
-      [3, 9, 'c'],
-      [11, 11, 'g'],
+      [3, 9, 'q'],
+      [11, 11, 'w'],
       [13, 5, 'b'],
       [9, 3, 'p'],
     ],
@@ -138,7 +138,7 @@ export const LATE_GARDENS: readonly GardenLayout[] = [
     par: 155,
     start: c(8, 6),
     enemies: [
-      [3, 9, 'g'],
+      [3, 9, 'w'],
       [12, 11, 'b'],
       [11, 4, 'c'],
       [4, 3, 'p'],
@@ -163,8 +163,8 @@ export const LATE_GARDENS: readonly GardenLayout[] = [
     par: 165,
     start: c(7, 6),
     enemies: [
-      [3, 10, 'b'],
-      [12, 11, 'g'],
+      [3, 10, 'q'],
+      [12, 11, 'w'],
       [4, 3, 'c'],
       [12, 4, 'p'],
     ],

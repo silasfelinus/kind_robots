@@ -19,6 +19,8 @@ import type { RepairTool } from '../repairRampage/powerups'
 import type { MusicLoop } from '../sound'
 import {
   TOWN_HALL,
+  TOWN_MEDALS,
+  townMedals,
   readRepairSave,
   newStormBoss,
   nextBossPhase,
@@ -673,9 +675,11 @@ class RepairRampage implements ArcadeGameInstance {
 
   private tick = 0
   private townTick = 0
+  private bossTicks = 0
   private letters = 0
   private upgrades = new Set<Upgrade>()
   private postcards: RepairSave['postcards'] = {}
+  private medals: NonNullable<RepairSave['medals']> = {}
   private saveData: RepairSave | null = null
   private stored: RepairSave | null = null
   private selectEnabled = false
@@ -766,6 +770,7 @@ class RepairRampage implements ArcadeGameInstance {
   private fxRng = backdropRng(47)
   private prevX = this.x
   private fixChain = 0
+  private bestTownChain = 0
   private lastFixTick = -CHAIN_WINDOW
   private glints: Array<{ x: number; y: number; life: number }> = []
   private flashes: Array<{ x: number; y: number; life: number }> = []
@@ -780,6 +785,7 @@ class RepairRampage implements ArcadeGameInstance {
     this.saveData = this.stored
     if (this.stored) {
       this.postcards = { ...this.stored.postcards }
+      this.medals = { ...this.stored.medals }
       this.tourCleared = this.stored.tourCleared === true
       this.trueEnding = this.stored.trueEnding === true
     }
@@ -808,6 +814,9 @@ class RepairRampage implements ArcadeGameInstance {
       letters: this.letters,
       upgrades: [...this.upgrades],
       postcards: { ...this.postcards },
+      ...(Object.keys(this.medals).length
+        ? { medals: { ...this.medals } }
+        : {}),
       wanda: this.wanda && !this.credits,
       ...(this.ironjaw && !this.credits ? { ironjaw: true } : {}),
       ...(this.tourCleared ? { tourCleared: true } : {}),
@@ -816,9 +825,15 @@ class RepairRampage implements ArcadeGameInstance {
     }
     this.stored = this.saveData
   }
-  private keepPostcards() {
+  private keepTownAwards() {
     if (this.demo || !this.saveData) return
-    this.saveData = { ...this.saveData, postcards: { ...this.postcards } }
+    this.saveData = {
+      ...this.saveData,
+      postcards: { ...this.postcards },
+      ...(Object.keys(this.medals).length
+        ? { medals: { ...this.medals } }
+        : {}),
+    }
     this.stored = this.saveData
   }
   private resumeTour(s: RepairSave) {
@@ -829,6 +844,7 @@ class RepairRampage implements ArcadeGameInstance {
     this.letters = s.letters
     this.upgrades = new Set(s.upgrades)
     this.postcards = { ...s.postcards }
+    this.medals = { ...s.medals }
     this.wanda = s.wanda
     this.ironjaw = s.ironjaw === true
     this.encore = s.encore === true
@@ -1447,7 +1463,7 @@ class RepairRampage implements ArcadeGameInstance {
           n = this.postcards[t.id] ?? 0,
           y = 65 + i * 28
         hudPanel(g, 25, y, W - 50, 25, n === 2 ? RAMPS.gold : RAMPS.purple)
-        drawText(g, t.name.toUpperCase(), 35, y + 9, {
+        drawText(g, t.name.toUpperCase(), 35, y + 4, {
           color: '#ffffff',
           outline: INK,
         })
@@ -1455,8 +1471,21 @@ class RepairRampage implements ArcadeGameInstance {
           g,
           n === 2 ? 'GOLD' : n === 1 ? 'SAVED' : 'LOCKED',
           W - 35,
-          y + 9,
+          y + 4,
           { align: 'right', color: RAMPS.cream[4], outline: INK },
+        )
+        const medals = this.medals[t.id] ?? 0
+        TOWN_MEDALS.forEach(({ bit, label }, index) =>
+          drawText(
+            g,
+            `${medals & bit ? '+ ' : '- '}${label}`,
+            35 + index * 92,
+            y + 15,
+            {
+              color: medals & bit ? RAMPS.gold[4] : RAMPS.steel[4],
+              outline: INK,
+            },
+          ),
         )
       }
       drawText(g, 'LEFT / RIGHT   B BACK', W / 2, 219, {
@@ -1496,6 +1525,7 @@ class RepairRampage implements ArcadeGameInstance {
     if (this.upgrades.has('tool') && this.tools.length === 0)
       this.tools.push('super-wrench')
     this.townTick = 0
+    this.bossTicks = 0
     this.transport = null
     this.girder = false
     this.girderDrop = null
@@ -1504,6 +1534,7 @@ class RepairRampage implements ArcadeGameInstance {
     this.beamTicks = 0
     this.neighbourWait.clear()
     this.fixChain = 0
+    this.bestTownChain = 0
     this.lastFixTick = -CHAIN_WINDOW
     this.rollerTicks = 0
     this.grandpas = []
@@ -1624,6 +1655,7 @@ class RepairRampage implements ArcadeGameInstance {
       return
     }
     if (this.boss) {
+      this.bossTicks++
       this.updateBoss(controls)
       return
     }
@@ -2111,6 +2143,7 @@ class RepairRampage implements ArcadeGameInstance {
     this.fixChain =
       this.tick - this.lastFixTick <= this.chainWindow ? this.fixChain + 1 : 1
     this.lastFixTick = this.tick
+    this.bestTownChain = Math.max(this.bestTownChain, this.fixChain)
     t.stability = Math.min(t.maxStability, t.stability + FIX_STEADY)
     const wx = t.x + 4 + col * CELL + CELL / 2
     const wy = windowY(row, t) + CELL / 2
@@ -2430,7 +2463,13 @@ class RepairRampage implements ArcadeGameInstance {
         gold ? 2 : 1,
       ) as 1 | 2
       this.letters = Math.min(999, this.letters + (gold ? 3 : 1))
-      this.keepPostcards()
+      const medals = townMedals(
+        standing.length === this.towers.length,
+        this.bestTownChain,
+        !!scene && this.townTick + this.bossTicks < scene.par,
+      )
+      if (medals) this.medals[town.id] = (this.medals[town.id] ?? 0) | medals
+      this.keepTownAwards()
     }
     const bonus = 1000 * standing.length * this.level
     if (bonus) this.addScore(bonus, W / 2, 90)

@@ -57,7 +57,37 @@ try {
             path: path.join(shots, `town-${town}-${width}.png`),
           })
       }
-      // Capture both encounters using the real boss renderer, not a mock canvas.
+      await page.evaluate(() => {
+        const game = window.__repairs.filter((entry) => !entry.demo).at(-1).game
+        game.startCity(1)
+        for (const tower of game.towers) tower.windows.fill(true)
+        game.checkClear()
+        game.menu = game.menuItems.indexOf('POSTCARD ALBUM')
+      })
+      await page.keyboard.down('Space')
+      await wait(80)
+      await page.keyboard.up('Space')
+      await page.waitForFunction(
+        () =>
+          window.__repairs.filter((entry) => !entry.demo).at(-1).game.album ===
+          0,
+      )
+      const medals = await page.evaluate(() =>
+        Object.values(
+          window.__repairs.filter((entry) => !entry.demo).at(-1).game.save
+            .medals,
+        ),
+      )
+      assert.deepEqual(medals, [5])
+      if (shots)
+        await canvas.screenshot({
+          path: path.join(shots, `medal-board-${width}.png`),
+        })
+      await page.evaluate(() => {
+        window.__repairs.filter((entry) => !entry.demo).at(-1).game.album = null
+      })
+      // Capture encounters using the real boss renderer.
+
       for (const [town, kind] of [
         [5, 'wanda'],
         [10, 'sulk'],

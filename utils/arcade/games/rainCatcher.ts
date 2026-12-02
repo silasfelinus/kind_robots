@@ -84,6 +84,40 @@ const BED_BONUS = 100
 const LAUNCHERS = [22, 160, 298]
 const BEDS = [54, 86, 118, 202, 234, 266]
 
+type RainCheckpoint = {
+  v: 1
+  wave: number
+  score: number
+  beds: number[]
+  bonusBeds: number
+}
+
+function readCheckpoint(raw: unknown): RainCheckpoint | null {
+  if (!raw || typeof raw !== 'object') return null
+  const { v, wave, score, beds, bonusBeds } = raw as RainCheckpoint
+  if (
+    v !== 1 ||
+    !Number.isSafeInteger(wave) ||
+    wave < 6 ||
+    (wave - 1) % 5 !== 0 ||
+    !Number.isSafeInteger(score) ||
+    score < 0 ||
+    !Array.isArray(beds) ||
+    beds.length !== BEDS.length ||
+    !Array.from(beds).every(
+      (stage) =>
+        Number.isInteger(stage) && stage >= 0 && stage <= MAX_BED_STAGE,
+    ) ||
+    !beds.some((stage) => stage > 0) ||
+    !Number.isSafeInteger(bonusBeds) ||
+    bonusBeds < 0 ||
+    bonusBeds > Math.floor(score / BONUS_BED_EVERY)
+  ) {
+    return null
+  }
+  return { v, wave, score, beds: [...beds], bonusBeds }
+}
+
 export const RAIN_CURVES = {
   /** Hailstones per wave (not counting splits or the goose's drops). */
   hail: { start: 10, step: 3, limit: 40 },
@@ -535,6 +569,8 @@ class RainCatcher implements ArcadeGameInstance {
   private sound: ArcadeGameOptions['sound']
   private demo: boolean
   private hiScore: number
+  private checkpoint: RainCheckpoint | null
+  private selection: 'continue' | 'new' | null = null
 
   private tick = 0
   private sightX = W / 2
@@ -579,7 +615,41 @@ class RainCatcher implements ArcadeGameInstance {
     this.sound = options.sound
     this.demo = options.demo
     this.hiScore = options.hiScore
-    this.startWave(1)
+    this.checkpoint = this.demo ? null : readCheckpoint(options.resume)
+    if (!this.checkpoint) this.startWave(1)
+    else if (options.selectScreen) this.selection = 'continue'
+    else this.resumeGarden(this.checkpoint)
+  }
+
+  get save() {
+    return this.demo ? undefined : this.checkpoint
+  }
+
+  get menuOpen() {
+    return this.selection !== null
+  }
+
+  private resumeGarden(checkpoint: RainCheckpoint) {
+    this.score = checkpoint.score
+    this.beds = [...checkpoint.beds]
+    this.bonusBeds = checkpoint.bonusBeds
+    this.nextBonusBed =
+      (Math.floor(this.score / BONUS_BED_EVERY) + 1) * BONUS_BED_EVERY
+    this.startWave(checkpoint.wave)
+  }
+
+  private updateSelection(input: InputFrame) {
+    if (input.pressed.up || input.pressed.down)
+      this.selection = this.selection === 'continue' ? 'new' : 'continue'
+    else if (input.pressed.a || input.pressed.start) {
+      if (this.selection === 'continue' && this.checkpoint)
+        this.resumeGarden(this.checkpoint)
+      else {
+        this.checkpoint = null
+        this.startWave(1)
+      }
+      this.selection = null
+    }
   }
 
   /** Beds still growing (the cabinet shows these as lives). */
@@ -757,6 +827,10 @@ class RainCatcher implements ArcadeGameInstance {
     this.updateEffects()
     if (this.banner && --this.banner.ticks <= 0) this.banner = null
     if (this.over) return
+    if (this.menuOpen) {
+      this.updateSelection(input)
+      return
+    }
     if (this.ending > 0) {
       if (--this.ending === 0) this.over = true
       return
@@ -1108,6 +1182,15 @@ class RainCatcher implements ArcadeGameInstance {
           colours: [RAMPS.leaf[4], RAMPS.gold[4], RAMPS.pink[3]],
         })
     })
+    if (!this.demo && this.forecast.localWave === 5) {
+      this.checkpoint = {
+        v: 1,
+        wave: this.level + 1,
+        score: this.score,
+        beds: [...this.beds],
+        bonusBeds: this.bonusBeds,
+      }
+    }
     this.clear = WAVE_CLEAR_TICKS
     this.banner = {
       text: specialClear ? this.forecast.name + ' CLEAR!' : 'WAVE CLEAR!',
@@ -1239,6 +1322,54 @@ class RainCatcher implements ArcadeGameInstance {
     if (!this.over && this.ending === 0) this.renderSight(g)
     vignette(g, W, H, 0.3)
     this.renderHud(g)
+    if (this.selection && this.checkpoint)
+      this.renderSelection(g, this.checkpoint)
+  }
+
+  private renderSelection(
+    g: CanvasRenderingContext2D,
+    checkpoint: RainCheckpoint,
+  ) {
+    const garden = rainWaveForLevel(checkpoint.wave).garden.toUpperCase()
+    g.fillStyle = 'rgba(9, 17, 35, 0.8)'
+    g.fillRect(0, 0, W, H)
+    drawText(g, 'GARDENS OF THE WORLD', W / 2, 45, {
+      align: 'center',
+      scale: 2,
+      color: RAMPS.leaf[4],
+      outline: INK,
+    })
+    const choices = [
+      { id: 'continue', label: 'CONTINUE GARDEN' },
+      { id: 'new', label: 'NEW TOUR' },
+    ] as const
+    choices.forEach(({ id, label }, index) => {
+      const y = 79 + index * 46
+      const selected = this.selection === id
+      hudPanel(g, 41, y, W - 82, 36, selected ? RAMPS.leaf : RAMPS.steel)
+      drawText(g, label, W / 2, y + 7, {
+        align: 'center',
+        scale: 2,
+        color: '#ffffff',
+        outline: INK,
+      })
+      drawText(
+        g,
+        id === 'continue' ? garden : 'REPLACES CHECKPOINT',
+        W / 2,
+        y + 24,
+        {
+          align: 'center',
+          color: RAMPS.cream[4],
+          outline: INK,
+        },
+      )
+    })
+    drawText(g, 'UP / DOWN   A SELECT', W / 2, 194, {
+      align: 'center',
+      color: RAMPS.cream[4],
+      outline: INK,
+    })
   }
 
   private renderSky(g: CanvasRenderingContext2D) {

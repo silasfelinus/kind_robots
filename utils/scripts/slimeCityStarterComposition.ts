@@ -1,6 +1,7 @@
 // Slime City fighters-first baseline: executable, reproducible starter composition.
 // Run: npx tsx utils/scripts/slimeCityStarterComposition.ts
 // Intentionally diagnostic, not a quota: Silas must approve wholesale card cuts.
+import { FUSION_PART_CARDS } from '../slimeCity/fusionCards'
 import assert from 'node:assert/strict'
 import { clashDeck, CLASH_DECK_SIZE } from '../slimeCity/clash'
 import { CARDS, TEAMS, cardById } from '../slimeCity/prototypes'
@@ -70,8 +71,8 @@ for (const [crew, gear] of [
 assert.equal(TEAMS.length, 6, 'six playable crews')
 assert.equal(
   CARDS.length,
-  300 + MYTHIC_CARDS.length,
-  'preserve the 300-card catalog plus the t-080 mythic wave',
+  300 + MYTHIC_CARDS.length + FUSION_PART_CARDS.length,
+  'preserve the 300-card catalog plus the mythic wave and fusion parts',
 )
 console.table(rows)
 console.log('Starter audit: fighters first, gear folded into fighters.')

@@ -186,6 +186,8 @@ type Enemy = {
   digLeft: number
   /** Mimic turnip: ticks left awake (0 while it pretends to be a turnip). */
   awake: number
+  winterClock: number
+  surfacing: Cell | null
 }
 type Stone = { cracked: ToolKind | null; push: number }
 type Slump = {
@@ -647,6 +649,21 @@ const fireflyFrames = (abdomen: string) => [
 ]
 
 /** Each grump's walk frames in its calm and restless colours. */
+const frostSpiderFrames = (ramp: Ramp) =>
+  ['..d.d.d..dC..', '.d.d.d...d.C.'].map((legs) =>
+    pixelSprite(
+      ['..h.....h....', '.d.h...h.d...', '..hHHHHHh....', 'dhHhHHhHhd...', '.hHwhHwhHh...', 'd.hHHHHHh.d..', '..dhhhhd.....', legs],
+      { d: ramp[1], h: ramp[2], H: ramp[4], w: '#ffffff', C: INK },
+    ),
+  )
+const snowVoleFrames = (ramp: Ramp) =>
+  ['..d..d...d...', '...d...d..d..'].map((feet) =>
+    pixelSprite(
+      ['....hh.hh....', '...hHHhHHh...', '..hHHHHHHHh..', '.hHHwHHwHHhd.', 'dhHHHdHdHHhd.', '.hHHHHHHHhd..', '..dhhhhhh....', feet],
+      { d: ramp[1], h: ramp[2], H: ramp[4], w: '#ffffff' },
+    ),
+  )
+
 const MOOD_SPRITES: Record<
   Exclude<GrumpKind, 'mimic'>,
   { calm: readonly PixelSprite[]; restless: readonly PixelSprite[] }
@@ -660,6 +677,8 @@ const MOOD_SPRITES: Record<
     calm: fireflyFrames(RAMPS.gold[3]),
     restless: fireflyFrames(RAMPS.gold[4]),
   },
+  spider: { calm: frostSpiderFrames(RAMPS.sky), restless: frostSpiderFrames(RAMPS.purple) },
+  vole: { calm: snowVoleFrames(RAMPS.steel), restless: snowVoleFrames(RAMPS.water) },
 }
 
 const PUFF_SHELLS: Record<GrumpKind, Ramp> = {
@@ -670,6 +689,8 @@ const PUFF_SHELLS: Record<GrumpKind, Ramp> = {
   mimic: RAMPS.purple,
   snail: RAMPS.earth,
   firefly: RAMPS.gold,
+  spider: RAMPS.sky,
+  vole: RAMPS.steel,
 }
 
 /** A grump pumped up to stage 1..3: a shaded sphere with a face that worries more. */
@@ -741,6 +762,8 @@ const HAPPY_SPRITES: Record<GrumpKind, PixelSprite> = {
   mimic: happySprite(RAMPS.purple),
   snail: happySprite(RAMPS.teal),
   firefly: happySprite(RAMPS.gold),
+  spider: happySprite(RAMPS.sky),
+  vole: happySprite(RAMPS.steel),
 }
 
 const TURNIP_ROWS = [
@@ -884,6 +907,7 @@ class BurrowBuddy implements ArcadeGameInstance {
   private carryingSeed = false
   private litLanterns = new Set<number>()
   private slime = new Map<number, number>()
+  private iceWebs = new Map<number, number>()
   private worm: Cell | null = null
   private escorting = false
   private lastEscortTile: Cell | null = null
@@ -1233,6 +1257,7 @@ class BurrowBuddy implements ArcadeGameInstance {
     this.carryingSeed = false
     this.litLanterns.clear()
     this.slime.clear()
+    this.iceWebs.clear()
     this.worm =
       plan.objective === 'worm-escort' ? { ...plan.targets[0]! } : null
     this.escorting = false
@@ -1294,6 +1319,8 @@ class BurrowBuddy implements ArcadeGameInstance {
       spray: 0,
       digLeft: 0,
       awake: 0,
+      winterClock: 180,
+      surfacing: null,
     }
   }
 
@@ -1543,6 +1570,8 @@ class BurrowBuddy implements ArcadeGameInstance {
     return (this.plan.ice ?? []).some((c) => c.x === x && c.y === y)
   }
   private updateLateTerrain() {
+    for (const [key, expires] of this.iceWebs)
+      if (expires <= this.tick) this.iceWebs.delete(key)
     if (this.levelTick % 8 === 0 && this.plan.springs?.length) {
       this.water = flowWater(this.water, this.plan.springs, {
         open: (x, y) =>
@@ -1777,7 +1806,8 @@ class BurrowBuddy implements ArcadeGameInstance {
             (this.isClay(m.nx, m.ny) ? 0.5 : 1)
       const slippery =
         (this.slime.get(cellKey(m.nx, m.ny)) ?? 0) > this.tick ||
-        this.water.has(cellKey(m.nx, m.ny))
+        this.water.has(cellKey(m.nx, m.ny)) ||
+        this.iceWebs.has(cellKey(m.nx, m.ny))
       m.p += pace * (slippery ? 0.55 : this.icy(m.nx, m.ny) ? 1.5 : 1)
       if (m.p >= 1) {
         this.dig(m.nx, m.ny, m.tx, m.ty)
@@ -1868,7 +1898,7 @@ class BurrowBuddy implements ArcadeGameInstance {
   // --- bubbles -------------------------------------------------------------------
 
   private puffable(e: Enemy): boolean {
-    return !(e.inflate === 0 && e.ghost && !e.fleeing)
+    return !e.surfacing && !(e.inflate === 0 && e.ghost && !e.fleeing)
   }
 
   private near(e: Enemy, c: { x: number; y: number }, r = 10): boolean {
@@ -1911,6 +1941,11 @@ class BurrowBuddy implements ArcadeGameInstance {
       ty = ny
       end = centre(tx, ty)
       const here = end
+      if (this.iceWebs.delete(cellKey(tx, ty))) {
+        this.fx.burst(here.x, here.y, this.fxRng, { count: 8 })
+        this.sound.play('blip')
+        break
+      }
       const lantern = this.plan.lanterns.find((c) => c.x === tx && c.y === ty)
       if (lantern && !this.litLanterns.has(cellKey(tx, ty))) {
         this.litLanterns.add(cellKey(tx, ty))
@@ -1974,6 +2009,8 @@ class BurrowBuddy implements ArcadeGameInstance {
 
   private puff(e: Enemy) {
     e.inflate++
+    e.surfacing = null
+    e.winterClock = 180
     e.deflate = DEFLATE_TICKS
     e.fireWarn = 0
     e.fire = 0
@@ -2105,6 +2142,8 @@ class BurrowBuddy implements ArcadeGameInstance {
     e.spray = 0
     e.digLeft = 0
     e.awake = 0
+    e.winterClock = 180
+    e.surfacing = null
     e.ghostTimer = this.ghostDelay()
     // A slump may have buried its burrow: then it drifts out as a ghost.
     if (!this.isDug(e.spawn.tx, e.spawn.ty)) this.becomeGhost(e)
@@ -2130,6 +2169,7 @@ class BurrowBuddy implements ArcadeGameInstance {
       e.spray = 0
       e.digLeft = 0
       e.awake = 0
+      e.surfacing = null
       this.becomeGhost(e)
     }
     const lit = this.fireflyNearBuddy()
@@ -2138,6 +2178,7 @@ class BurrowBuddy implements ArcadeGameInstance {
       GRUMPS[e.kind].pace *
       (lit && e.kind !== 'firefly' ? 1.2 : 1)
     if (!e.ghost) {
+      if (e.kind === 'vole' && this.updateVole(e)) return
       if (e.kind === 'pillbug' && this.curled(e)) return
       if (e.kind === 'mimic' && !this.mimicAwake(e)) {
         if (this.dead === 0) this.touchPlayer(e)
@@ -2156,9 +2197,60 @@ class BurrowBuddy implements ArcadeGameInstance {
       this.crawl(e, speed * (flutter ? 1.6 : 1))
       if (e.kind === 'snail' && old !== cellKey(e.m.tx, e.m.ty))
         this.slime.set(old, this.tick + 240)
+      if (
+        e.kind === 'spider' &&
+        --e.winterClock <= 0 &&
+        (old !== cellKey(e.m.tx, e.m.ty) || !moving(e.m))
+      ) {
+        this.iceWebs.set(cellKey(e.m.tx, e.m.ty), this.tick + 360)
+        e.winterClock = 150
+        this.sound.play('warn')
+      }
       if (e.kind === 'beetle') this.breathe(e)
     }
     if (this.dead === 0) this.touchPlayer(e)
+  }
+
+  private updateVole(e: Enemy): boolean {
+    if (e.surfacing) {
+      if (--e.winterClock > 0) return true
+      const { x, y } = e.surfacing
+      e.surfacing = null
+      e.winterClock = 240
+      if (this.isDug(x, y) && !this.solidAt(x, y) && !this.turnipAt(x, y)) {
+        e.m = { tx: x, ty: y, nx: x, ny: y, p: 0 }
+        this.sound.play('blip')
+      }
+      return true
+    }
+    if (--e.winterClock > 0 || moving(e.m)) return false
+    const p = this.playerTile()
+    const choices = DX.map((dx, i) => ({
+      x: p.tx + dx * 2,
+      y: p.ty + DY[i]! * 2,
+    })).filter(
+      ({ x, y }) =>
+        y >= 1 &&
+        this.inField(x, y) &&
+        this.isDug(x, y) &&
+        !this.solidAt(x, y) &&
+        !this.turnipAt(x, y) &&
+        !this.enemies.some(
+          (other) =>
+            other !== e &&
+            this.enemyTile(other).tx === x &&
+            this.enemyTile(other).ty === y,
+        ),
+    )
+    const target = choices[Math.floor(this.rng() * choices.length)]
+    if (!target) {
+      e.winterClock = 60
+      return false
+    }
+    e.surfacing = target
+    e.winterClock = 48
+    this.sound.play('warn')
+    return true
   }
 
   private fireflyNearBuddy(): boolean {
@@ -2435,7 +2527,7 @@ class BurrowBuddy implements ArcadeGameInstance {
         return
       }
     }
-    if (e.ghost || e.curl > 0) return
+    if (e.ghost || e.curl > 0 || e.surfacing) return
     const q = at(e.m)
     if (Math.hypot(p.x - q.x, p.y - q.y) < 11)
       this.die(e.kind === 'mimic' ? 'CHOMPED BY A MIMIC!' : 'CAUGHT!')
@@ -3276,6 +3368,19 @@ class BurrowBuddy implements ArcadeGameInstance {
   }
 
   private renderSeasonFeatures(g: CanvasRenderingContext2D) {
+    for (const k of this.iceWebs.keys()) {
+      const p = centre(k % COLS, Math.floor(k / COLS))
+      g.strokeStyle = RAMPS.sky[4]
+      g.lineWidth = 1
+      g.beginPath()
+      g.moveTo(p.x - 6, p.y - 6)
+      g.lineTo(p.x + 6, p.y + 6)
+      g.moveTo(p.x + 6, p.y - 6)
+      g.lineTo(p.x - 6, p.y + 6)
+      g.moveTo(p.x - 7, p.y)
+      g.lineTo(p.x + 7, p.y)
+      g.stroke()
+    }
     for (const k of this.roots) {
       const p = centre(k % COLS, Math.floor(k / COLS))
       bevel(g, p.x - 7, p.y - 7, 14, 14, RAMPS.earth, { depth: 2 })
@@ -3599,6 +3704,12 @@ class BurrowBuddy implements ArcadeGameInstance {
   }
 
   private renderEnemy(g: CanvasRenderingContext2D, e: Enemy) {
+    if (e.surfacing) {
+      const p = centre(e.surfacing.x, e.surfacing.y)
+      glow(g, p.x, p.y, 12, RAMPS.sky[4], 0.7)
+      shadedOrb(g, p.x, p.y + 4, 6, RAMPS.steel)
+      return
+    }
     const p = this.enemyPos(e)
     // Pixel sprites flip to face the way they last headed across, never rotate.
     let flip = this.lastFlip.get(e) ?? false

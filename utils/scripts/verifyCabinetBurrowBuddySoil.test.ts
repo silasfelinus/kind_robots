@@ -81,6 +81,8 @@ type Enemy = {
   spray: number
   digLeft: number
   awake: number
+  winterClock: number
+  surfacing: Cell | null
 }
 type Slump = {
   cells: Cell[]
@@ -130,6 +132,7 @@ type Game = {
   carryingSeed: boolean
   litLanterns: Set<number>
   slime: Map<number, number>
+  iceWebs: Map<number, number>
   worm: Cell | null
   escorting: boolean
   updateWorm(x: number, y: number): void
@@ -1067,6 +1070,45 @@ const BUDDY = '..........@.....'
     if (t % 600 === 0) attract.render(stub)
   }
   assert.equal(attract.score, 0, 'the attract demo scores 0')
+}
+
+// Winter's grumps change the available tactics, not just the palette.
+{
+  const game = garden([SKY, BUDDY, '................', '..####i#........'])
+  const spider = game.enemies[0]!
+  place(game, 2, 4, 1)
+  spider.winterClock = 1
+  spider.m = { tx: 6, ty: 4, nx: 6, ny: 4, p: 0 }
+  // A spider spins a web when it finishes a step.
+  idle(game, 32)
+  assert.ok(game.iceWebs.size > 0)
+  game.iceWebs.clear()
+  game.iceWebs.set(cellKey(3, 4), 100000)
+  game.update(frame({}, { a: true }))
+  assert.equal(game.iceWebs.has(cellKey(3, 4)), false, 'a puff melts the web')
+  game.render(stub)
+}
+{
+  const game = garden([SKY, BUDDY, '................', '..####v#........'])
+  const vole = game.enemies[0]!
+  place(game, 3, 4, 1)
+  vole.winterClock = 1
+  game.update(frame())
+  assert.deepEqual(vole.surfacing, { x: 5, y: 4 })
+  game.render(stub)
+  idle(game, 47)
+  assert.ok(vole.surfacing, 'the snow hump warns before surfacing')
+  idle(game, 1)
+  assert.equal(vole.surfacing, null)
+  assert.deepEqual([vole.m.tx, vole.m.ty], [5, 4])
+  game.update(frame({}, { a: true }))
+  assert.equal(vole.inflate, 1, 'puff the vole once it surfaces')
+}
+for (let level = 19; level <= 24; level++) {
+  const game = play(3)
+  game.startLevel(level)
+  assert.ok(game.enemies.some((e) => e.kind === 'spider' || e.kind === 'vole'))
+  game.render(stub)
 }
 
 console.log('verifyCabinetBurrowBuddySoil: ok')

@@ -10,6 +10,10 @@ import {
   drawSprite,
   plumberHeroine,
   plumberStageArt,
+  BLUEBELL_GEN2_ART,
+  bluebellInteriorArt,
+  bluebellSkyArt,
+  drawBluebellFarSky,
   loopingVideo,
   stagePlate,
   tilePattern,
@@ -7207,7 +7211,12 @@ export class PlumberRun implements ArcadeGameInstance {
     }
   }
 
-  private plate(g: CanvasRenderingContext2D, code: string, pan: number) {
+  private plate(
+    g: CanvasRenderingContext2D,
+    code: string,
+    pan: number,
+    preferred?: string | null,
+  ) {
     const back = g.createLinearGradient(0, 0, 0, H)
     back.addColorStop(0, '#76d8d6')
     back.addColorStop(0.55, '#d6f7dc')
@@ -7215,7 +7224,9 @@ export class PlumberRun implements ArcadeGameInstance {
     g.fillStyle = back
     g.fillRect(0, 0, W, H)
     const path = plumberStageArt(code)
-    const plate = path ? stagePlate(path) : null
+    const plate =
+      (preferred ? stagePlate(preferred) : null) ??
+      (path ? stagePlate(path) : null)
     if (!plate) return
     const cover =
       Math.max(W / plate.naturalWidth, H / plate.naturalHeight) * 1.18
@@ -8070,6 +8081,20 @@ export class PlumberRun implements ArcadeGameInstance {
   }
 
   private renderIntro(g: CanvasRenderingContext2D) {
+    if (
+      this.stage.code === '1-1' &&
+      !this.customLevel &&
+      !this.endless &&
+      !this.highContrast
+    ) {
+      const vista = stagePlate(BLUEBELL_GEN2_ART.vista.path)
+      if (vista) {
+        const scale = Math.max(W / vista.naturalWidth, H / vista.naturalHeight)
+        const width = vista.naturalWidth * scale
+        const height = vista.naturalHeight * scale
+        g.drawImage(vista, (W - width) / 2, (H - height) / 2, width, height)
+      }
+    }
     g.fillStyle = 'rgba(12, 40, 52, 0.72)'
     g.fillRect(0, 86, W, 96)
     this.text(
@@ -8448,7 +8473,16 @@ export class PlumberRun implements ArcadeGameInstance {
         ? `${this.world}-1`
         : this.stage.code,
       this.camera / max,
+      !this.customLevel && !this.endless && !this.highContrast
+        ? bluebellInteriorArt(this.stage.code)
+        : null,
     )
+    const skyPath =
+      !this.customLevel && !this.endless && !this.highContrast
+        ? bluebellSkyArt(this.stage.code)
+        : null
+    if (skyPath)
+      drawBluebellFarSky(g, stagePlate(skyPath), this.camera / max, W, H)
     if (this.stage.space) this.renderSpaceBackdrop(g)
     const wash = g.createLinearGradient(0, 0, 0, H)
     wash.addColorStop(0, 'rgba(214, 247, 236, 0.08)')

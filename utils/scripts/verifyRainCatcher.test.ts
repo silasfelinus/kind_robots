@@ -46,6 +46,7 @@ type TestGame = {
   readonly lives: number
   readonly level: number
   readonly score: number
+  readonly bonusBeds: number
   readonly over: boolean
   readonly menuOpen: boolean
   readonly save: unknown
@@ -256,8 +257,9 @@ for (const seed of [5, 15, 42]) {
     wave: 6,
     score: game.score,
     beds: [...game.beds],
-    bonusBeds: 0,
+    bonusBeds: game.bonusBeds,
   }
+  assert.ok(saved.bonusBeds > 0, 'the Orchard replay leaves a reserve bed')
   const reward = readGreenhouse(
     (game.save as { greenhouse: unknown }).greenhouse,
   )
@@ -282,6 +284,7 @@ for (const seed of [5, 15, 42]) {
   assert.equal(resumed.menuOpen, false)
   assert.equal(resumed.level, 6)
   assert.deepEqual(resumed.beds, saved.beds)
+  assert.equal(resumed.bonusBeds, saved.bonusBeds)
   assert.equal(resumed.score, saved.score)
   assert.equal(resumed.barrels.length, 3)
 

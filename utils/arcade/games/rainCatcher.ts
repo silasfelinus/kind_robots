@@ -1673,14 +1673,6 @@ class RainCatcher implements ArcadeGameInstance {
         g.fillRect(wx, 80 + i * 13, 14, 1)
       }
     }
-    hudPanel(g, 88, 24, 144, 16, ramp)
-    drawText(
-      g,
-      SPIRITS[spirit.kind].name + ' ' + spirit.phase + '/3',
-      W / 2,
-      29,
-      { align: 'center', color: '#ffffff', outline: INK },
-    )
   }
 
   private renderHarvest(g: CanvasRenderingContext2D, harvest: Harvest) {
@@ -2296,9 +2288,22 @@ class RainCatcher implements ArcadeGameInstance {
       color: RAMPS.teal[3],
       outline: INK,
     })
-    drawText(g, this.forecast.garden.toUpperCase(), W / 2, 29, {
+    const spirit = this.spirit
+    if (spirit)
+      hudPanel(
+        g,
+        88,
+        24,
+        144,
+        16,
+        spirit.kind === 'drummer' ? RAMPS.purple : RAMPS.sky,
+      )
+    const title = spirit
+      ? `${SPIRITS[spirit.kind].name} ${spirit.phase}/3`
+      : this.forecast.garden.toUpperCase()
+    drawText(g, title, W / 2, 29, {
       align: 'center',
-      color: RAMPS.gold[4],
+      color: spirit ? '#ffffff' : RAMPS.gold[4],
       outline: INK,
     })
     if (this.chain > 1) {

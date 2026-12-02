@@ -1838,7 +1838,10 @@ assert.ok(nodeReachable('2-4', { done: ['2-1', '2-2', '2-3', '2-h'] }))
       rest()
       assert.equal(lighthouse.hero.x, 100 * TILE + TILE / 2)
       assert.equal(lighthouse.darknessActive, false)
-      assert.equal(lighthouse.foes.filter((foe) => foe.wallpaperShade).length, 0)
+      assert.equal(
+        lighthouse.foes.filter((foe) => foe.wallpaperShade).length,
+        0,
+      )
       walk(lamp.tap.col)
       frame([], ['x'])
       assert.ok(lighthouse.lampOutActive)
@@ -1861,7 +1864,15 @@ assert.ok(nodeReachable('2-4', { done: ['2-1', '2-2', '2-3', '2-h'] }))
           v: 3,
           active: 0,
           slots: [
-            { heroine: 3, stage: 4, node: '2-h', score: 0, lives: 3, tokens: 0, pearls: ['2-h'] },
+            {
+              heroine: 3,
+              stage: 4,
+              node: '2-h',
+              score: 0,
+              lives: 3,
+              tokens: 0,
+              pearls: ['2-h'],
+            },
             null,
             null,
           ],
@@ -1870,11 +1881,18 @@ assert.ok(nodeReachable('2-4', { done: ['2-1', '2-2', '2-3', '2-h'] }))
       )
       assert.equal(lighthouse.lampOutActive, false)
       assert.equal(lighthouse.darknessActive, false)
-      assert.equal(lighthouse.foes.filter((foe) => foe.wallpaperShade).length, 0)
+      assert.equal(
+        lighthouse.foes.filter((foe) => foe.wallpaperShade).length,
+        0,
+      )
       walk(109)
-      for (let i = 0; i < 180 && !(
-        lighthouse.ground && lighthouse.hero.y + HERO_TALL === 21 * TILE
-      ); i++) frame(['left'])
+      for (
+        let i = 0;
+        i < 180 &&
+        !(lighthouse.ground && lighthouse.hero.y + HERO_TALL === 21 * TILE);
+        i++
+      )
+        frame(['left'])
       walk(100)
       frame(['down'], ['down'])
       rest()

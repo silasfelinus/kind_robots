@@ -1001,6 +1001,19 @@ export class PlumberRun implements ArcadeGameInstance {
     open: boolean
     ledges: { row: number; from: number; to: number }[]
   } | null = null
+  /**
+   * The flooded valve lock (null if none): wheels turned in order drain the
+   * basin a row at a time (`drain` counts ticks, -1 until all are turned),
+   * then the gate opens.
+   */
+  valveLock: {
+    valves: { x: number; y: number; turned: boolean }[]
+    next: number
+    drain: number
+    open: boolean
+    basin: { from: number; to: number; top: number; bottom: number }
+    gate: { col: number; from: number; to: number }
+  } | null = null
   private stormPanel: StageDef['stormPanel']
   private hushCellar: StageDef['hushCellar']
   stormPanelOpen = false
@@ -2022,6 +2035,20 @@ export class PlumberRun implements ArcadeGameInstance {
           y: (def.rustValve.row + 1) * TILE,
           open: false,
           ledges: def.rustValve.ledges,
+        }
+      : null
+    this.valveLock = def.valveLock
+      ? {
+          valves: def.valveLock.valves.map((v) => ({
+            x: v.col * TILE + TILE / 2,
+            y: (v.row + 1) * TILE,
+            turned: false,
+          })),
+          next: 0,
+          drain: -1,
+          open: false,
+          basin: def.valveLock.basin,
+          gate: def.valveLock.gate,
         }
       : null
     this.stormPanel = def.stormPanel
@@ -3356,7 +3383,9 @@ export class PlumberRun implements ArcadeGameInstance {
       if (this.mode !== 'play') return
     }
     const usedTap =
-      keys.pressed.x && (this.turnWildTap() || this.lockAssemblyCrate())
+      keys.pressed.x &&
+      (this.turnWildTap() || this.lockAssemblyCrate() || this.turnLockValve())
+    this.drainValveLock()
     if (
       !usedMount &&
       !usedTap &&
@@ -5011,6 +5040,59 @@ export class PlumberRun implements ArcadeGameInstance {
       if (!this.customLevel && !this.endless) this.remember()
     }
     playPlumberCue(this.sound, 'gear')
+  }
+
+  /** Ticks for each row of a valve lock to drain once every wheel is turned. */
+  static readonly LOCK_DRAIN_TICKS_PER_ROW = 12
+
+  /**
+   * X beside a valve-lock wheel turns it. The right next wheel stays turned;
+   * a wrong one shuts every wheel again. The last wheel starts the drain.
+   */
+  private turnLockValve(): boolean {
+    const lock = this.valveLock
+    if (!lock || lock.drain >= 0 || !this.ground) return false
+    const index = lock.valves.findIndex(
+      (v) =>
+        Math.abs(this.hero.x - v.x) <= 12 &&
+        Math.abs(this.hero.y + TALL - v.y) <= 3,
+    )
+    if (index < 0) return false
+    const valve = lock.valves[index]!
+    if (valve.turned) return true
+    if (index !== lock.next) {
+      for (const v of lock.valves) v.turned = false
+      lock.next = 0
+      this.sound.play('warn')
+      return true
+    }
+    valve.turned = true
+    lock.next++
+    this.sound.play('extra')
+    if (lock.next === lock.valves.length) {
+      lock.drain = 0
+      playPlumberCue(this.sound, 'portal')
+    }
+    return true
+  }
+
+  /** The lock drains from the surface down, then its gate swings open. */
+  private drainValveLock() {
+    const lock = this.valveLock
+    if (!lock || lock.drain < 0 || lock.open) return
+    lock.drain++
+    const { from, to, top, bottom } = lock.basin
+    const per = PlumberRun.LOCK_DRAIN_TICKS_PER_ROW
+    const dry = Math.min(bottom - top + 1, Math.floor(lock.drain / per))
+    for (let row = top; row < top + dry; row++)
+      for (let col = from; col <= to; col++)
+        if (this.solidAt(col, row) === SOLID_WATER) this.setSolid(col, row, 0)
+    if (dry < bottom - top + 1) return
+    lock.open = true
+    for (let row = lock.gate.from; row <= lock.gate.to; row++)
+      this.setSolid(lock.gate.col, row, 0)
+    this.score += 500
+    playPlumberCue(this.sound, 'portal')
   }
 
   /**
@@ -9574,6 +9656,39 @@ export class PlumberRun implements ArcadeGameInstance {
         g.fillText(valve.open ? 'ON' : 'AIR', 0, -30)
       }
       g.restore()
+    }
+    if (this.valveLock) {
+      // Valve-lock wheels, each marked with its moon: crescent, half, full.
+      const lock = this.valveLock
+      lock.valves.forEach((valve, index) => {
+        g.save()
+        g.translate(valve.x, valve.y)
+        g.fillStyle = valve.turned ? '#2f9a7f' : '#4a6a82'
+        g.fillRect(-3, -14, 6, 14)
+        g.rotate(valve.turned ? 0.8 : 0)
+        g.strokeStyle = valve.turned ? '#8ad66b' : '#9fc4dd'
+        g.lineWidth = 3
+        g.beginPath()
+        g.arc(0, -16, 7, 0, Math.PI * 2)
+        g.stroke()
+        g.rotate(valve.turned ? -0.8 : 0)
+        // The moon plate above the wheel.
+        const my = -32
+        g.fillStyle = '#1b2a3a'
+        g.beginPath()
+        g.arc(0, my, 6, 0, Math.PI * 2)
+        g.fill()
+        g.fillStyle = valve.turned ? '#fff4b8' : '#e4ecf4'
+        g.beginPath()
+        if (index >= lock.valves.length - 1) g.arc(0, my, 5, 0, Math.PI * 2)
+        else if (index === 1) g.arc(0, my, 5, -Math.PI / 2, Math.PI / 2)
+        else {
+          g.arc(0, my, 5, -Math.PI / 2, Math.PI / 2)
+          g.arc(-2.5, my, 4.4, Math.PI / 2, -Math.PI / 2, true)
+        }
+        g.fill()
+        g.restore()
+      })
     }
     if (this.rustValve) {
       // The rusted valve: the same switch art, dulled until a roller turns it.

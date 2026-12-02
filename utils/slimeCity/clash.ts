@@ -153,6 +153,9 @@ export interface ClashUnit {
   /** Vow of Silence: a stun that never wears off at turn end; a cleanse
    * still lifts it (Silas, card review #1415). */
   silenced?: boolean
+  /** Extra end-of-turn stuns still owed (Blue-Ink Deadfall level three's
+   * two-strike snare; Silas, card review #1411). A cleanse clears it. */
+  stunHold?: number
   /** Clockwork Grandmother saves one adjacent fighter per copy, per match. */
   grandmaSaveUsed?: boolean
   level: number
@@ -851,6 +854,8 @@ export function clashCardBadge(
           : '')
       )
     case 'scan':
+      if (card.id === FLOODLIGHT_SWEEP)
+        return 'DISARM ALL +' + FLOODLIGHT_LIFE[b.level - 1]! + ' ♥'
       return b.level > 1 ? 'DISARM +' + (b.level - 1) : 'DISARM'
     case 'root': {
       const hit =
@@ -863,6 +868,8 @@ export function clashCardBadge(
       return hit > 0 ? stunTag + ' ' + hit : stunTag
     }
     case 'chaos':
+      if (card.id === GLITTER_BOMB)
+        return glitterBombFloor(b.power) + '–' + b.power + ' DMG ⤳'
       return '1–' + b.power + ' DMG'
     case 'blast':
       if (card.id === 'confetti' && version === 2)
@@ -976,6 +983,14 @@ function clashBaseText(
           : '')
       )
     case 'scan':
+      if (card.id === FLOODLIGHT_SWEEP)
+        return (
+          'Disarm every rival trap, seen or hidden, and restore ' +
+          FLOODLIGHT_LIFE[b.level - 1]! +
+          ' boss life.' +
+          (b.level >= 3 ? ' Draw a card.' : '') +
+          CLASH_SCAN_CONSOLATION
+        )
       return (
         'Disarm a rival trap here' +
         (b.level >= 3
@@ -986,6 +1001,14 @@ function clashBaseText(
         CLASH_SCAN_CONSOLATION
       )
     case 'chaos':
+      if (card.id === GLITTER_BOMB)
+        return (
+          'Deal ' +
+          glitterBombFloor(b.power) +
+          '–' +
+          b.power +
+          ' to a rival. 50%: scatters to another rival alley, repeating at 50%.'
+        )
       return 'Deal 1–' + b.power + ' to a rival fighter.'
     case 'root':
       return (
@@ -1671,6 +1694,21 @@ function damage(u: ClashUnit, amount: number, pierce = 0): number {
   u.hp -= dealt
   return dealt
 }
+/** Floodlight Sweep disarms every rival trap on the street and restores
+ * this much boss life by level (Silas, card review #1409: "I don't know
+ * how they work when traps are invisible. Maybe a deactivate all traps,
+ * gain x life?"). */
+export const FLOODLIGHT_SWEEP = 's1-floodlight-sweep'
+export const FLOODLIGHT_LIFE: [number, number, number] = [3, 4, 5]
+/** Mystery Glitter Bomb (Silas, card review #1405): "Damage needs to be much
+ * higher at all levels. It should have a fifty percent chance to hit another
+ * random lane, and then 50% to repeat again, up to all five lanes." Each hit
+ * rolls from half its power up to its power. */
+export const GLITTER_BOMB = 's1-chaos-firecracker'
+export const GLITTER_BOMB_CHAIN = 0.5
+export function glitterBombFloor(power: number): number {
+  return Math.max(1, Math.ceil(power / 2))
+}
 /** Vow of Silence's stun is permanent (Silas, card review #1415). */
 export const VOW_OF_SILENCE = 's1-buy-silence'
 function stun(u: ClashUnit): void {
@@ -2336,6 +2374,7 @@ function evoAct(s: ClashState, ctx: EvoContext, a: EvoAction): void {
       for (const u of evoScope(s, ctx, a.to)) {
         u.rooted = false
         u.silenced = false
+        u.stunHold = 0
       }
       return
     case 'grant':
@@ -3352,7 +3391,7 @@ export function playClash(
       const removed = s.traps.filter(
         (t) =>
           t.side === foe &&
-          (id === 'sonar' && level >= 3
+          (id === FLOODLIGHT_SWEEP || (id === 'sonar' && level >= 3)
             ? true
             : id === 'sonar' && level === 2
               ? Math.abs(t.lane - lane) <= 1
@@ -3363,6 +3402,22 @@ export function playClash(
         if (!trap.token) s.discards[foe].push(trap.cardId)
       if (level > 1) draw(s, side, id === 'sonar' ? level - 1 : level - 2)
       if (!removed.length) draw(s, side, 1)
+      if (id === FLOODLIGHT_SWEEP) {
+        const life = FLOODLIGHT_LIFE[level - 1]!
+        s.boss[side] = Math.min(clashBossCap(s, side), s.boss[side] + life)
+        note(
+          s,
+          'Floodlight Sweep lights every alley: ' +
+            removed.length +
+            ' trap' +
+            (removed.length === 1 ? '' : 's') +
+            ' disarmed, boss +' +
+            life +
+            ' life.',
+          'play',
+          lane,
+        )
+      }
     } else if (target) {
       switch (card.effect) {
         case 'heal':
@@ -3430,6 +3485,7 @@ export function playClash(
             target.snareWard = true
             target.rooted = false
             target.silenced = false
+            target.stunHold = 0
             if (level === 3)
               for (const friend of s.units.filter(
                 (u) => u.side === side && Math.abs(u.lane - lane) === 1,
@@ -3437,6 +3493,7 @@ export function playClash(
                 friend.snareWard = true
                 friend.rooted = false
                 friend.silenced = false
+                friend.stunHold = 0
               }
           }
           if (id === 'plating' && level >= 2)
@@ -3618,6 +3675,34 @@ export function playClash(
           }
           break
         case 'chaos': {
+          if (id === GLITTER_BOMB) {
+            const floor = glitterBombFloor(power)
+            const roll = () =>
+              floor + Math.floor(random(s) * (power - floor + 1))
+            damage(target, roll())
+            const hit = new Set([lane])
+            while (hit.size < CLASH_LANES && random(s) < GLITTER_BOMB_CHAIN) {
+              const open = s.units.filter(
+                (u) => u.side === foe && u.hp > 0 && !hit.has(u.lane),
+              )
+              if (!open.length) break
+              const next = open[Math.floor(random(s) * open.length)]!
+              hit.add(next.lane)
+              const dealt = roll()
+              damage(next, dealt)
+              note(
+                s,
+                'Glitter Bomb scatters into alley ' +
+                  (next.lane + 1) +
+                  ' for ' +
+                  dealt +
+                  '!',
+                'clash',
+                next.lane,
+              )
+            }
+            break
+          }
           let blast = 1 + Math.floor(random(s) * power)
           if (id === 'firestorm' && level >= 2 && blast <= 2)
             blast = Math.max(blast, 1 + Math.floor(random(s) * power))
@@ -4011,7 +4096,11 @@ export function strikeClash(input: ClashState, side: Side): ClashState {
         'blast',
       )
     }
-    if (dealt > 0 && has(attacker, 'snare')) stun(defender)
+    if (dealt > 0 && has(attacker, 'snare')) {
+      stun(defender)
+      if (defender.rooted && evoStatics(attacker).some((r) => r.longSnare))
+        defender.stunHold = 1
+    }
     if (
       dealt > 0 &&
       attacker.cardId === 'frogtrooper' &&
@@ -4177,7 +4266,9 @@ export function endClashTurn(input: ClashState, side: Side): ClashState {
     ))
       neighbor.guard = clamp((neighbor.guard ?? 0) + 1, 0, 3)
   for (const u of s.units.filter((v) => v.side === side)) {
-    u.rooted = !!u.silenced
+    const held = u.rooted && (u.stunHold ?? 0) > 0
+    if (held) u.stunHold! -= 1
+    u.rooted = !!u.silenced || held
     u.fresh = false
   }
   s.commands.push({ t: 'end', side })
@@ -4352,6 +4443,7 @@ export function useClashPower(
         u.hp = u.maxHp
         u.rooted = false
         u.silenced = false
+        u.stunHold = 0
         u.fresh = false
         u.surge += n
       }

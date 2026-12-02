@@ -104,7 +104,10 @@ export const UNDERTOW_EVOLUTIONS: Record<string, CardEvolution> = {
   's1-blue-ink-deadfall': {
     levelOneText: 'An ink lurker whose hits pin rivals down.',
     2: stage('Ink Cloud', [on('enter', guard(2, 'adjacentAllies'))]),
-    3: stage('Blackwater Bloom', [on('enter', damage(1, 'allFoes', true))]),
+    // "Level three should skip two strikes" (Silas, card review #1411).
+    3: stage('Blackwater Bloom', [on('enter', damage(1, 'allFoes', true))], {
+      longSnare: true,
+    }),
   },
   // Arc: an antenna of needle-wire -> it jams the fighter across on install
   // -> the threaded needle runs through every seam beside the target too.

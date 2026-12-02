@@ -160,6 +160,9 @@ export interface EvoStatic {
   bully?: number
   /** Allied Volatile bursts deal double while it stands (t-080). */
   doubleBurst?: boolean
+  /** Its Snare stun holds for two of the victim's strikes instead of one
+   * (Blue-Ink Deadfall level three; Silas, card review #1411). */
+  longSnare?: boolean
   /** +n power for each other piece of its fusion set standing on its side
    * (fusionCards.ts; the design pass, 2026-12-02 PT). */
   kin?: number
@@ -581,6 +584,11 @@ function staticText(r: EvoStatic, kind: Kind): string[] {
     out.push(it + ' has +' + r.flanked + ' power with an ally on each side.')
   if (r.bully) out.push(it + ' has +' + r.bully + ' power vs stunned foes.')
   if (r.doubleBurst) out.push('Ally Volatile bursts deal double.')
+  if (r.longSnare)
+    out.push(
+      (kind === 'equipment' ? "Wearer's" : 'Its') +
+        ' Snare stuns for two strikes.',
+    )
   if (r.kin) out.push('Kin: +' + r.kin + ' power per other set piece out.')
   return out
 }

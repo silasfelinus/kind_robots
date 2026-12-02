@@ -283,7 +283,7 @@ export const GUTTER_CROWN_WAVE_TWO: Card[] = [
     team: 'riot',
     cost: 1,
     effect: 'chaos',
-    text: 'Deal one to three damage, determined by the match seed. Nobody knows what color glitter is inside.',
+    text: 'Big seeded damage to a rival fighter, and a coin flip each time to scatter into another rival alley. Nobody knows what color glitter is inside.',
     symbol: '❄',
   },
   {
@@ -353,7 +353,7 @@ export const GUTTER_CROWN_WAVE_TWO: Card[] = [
     team: 'undertow',
     cost: 1,
     effect: 'scan',
-    text: 'Scan around a friendly fighter: reveal concealed enemies and disarm enemy traps within two squares.',
+    text: 'Light every alley at once: disarm all rival traps, seen or hidden, and patch up your boss in the glare.',
     symbol: '◎',
   },
   {

@@ -1,0 +1,82 @@
+import assert from 'node:assert/strict'
+import { mkdirSync } from 'node:fs'
+import path from 'node:path'
+import { chromium } from 'playwright'
+import {
+  bundleCabinetFixture,
+  openCabinet,
+  wait,
+} from './arcadeCabinetFixture.mjs'
+
+const fixture = await bundleCabinetFixture({ realArcadeStore: true })
+const browser = await chromium.launch({
+  executablePath: process.env.CHROMIUM_PATH || undefined,
+  args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required'],
+})
+const shots = process.env.PETAL_POST_SHOTS
+if (shots) mkdirSync(shots, { recursive: true })
+try {
+  for (const [width, height] of [
+    [390, 844],
+    [768, 1024],
+    [1440, 900],
+  ]) {
+    const { page, context, errors } = await openCabinet(browser, fixture, {
+      slug: 'petal-post',
+      width,
+      height,
+    })
+    try {
+      await page.keyboard.press('Enter')
+      await page.waitForFunction(() =>
+        window.__petals?.some((entry) => !entry.demo),
+      )
+      const canvas = page.locator('#cabinet canvas').first()
+      const snapshot = async (name) => {
+        await wait(80)
+        const rect = await canvas.boundingBox()
+        assert.ok(rect && rect.width > 0 && rect.height > 0, name)
+        assert.ok(rect.x >= -1 && rect.x + rect.width <= width + 1, name)
+        assert.ok(rect.y >= -1 && rect.y + rect.height <= height + 1, name)
+        if (shots)
+          await canvas.screenshot({
+            path: path.join(shots, name + '-' + width + '.png'),
+          })
+      }
+      // The engine test drives input continuously. Stage each weekday and
+      // newspaper here to inspect the actual cabinet renderer at all sizes.
+      for (let day = 1; day <= 6; day++) {
+        const houses = await page.evaluate((day) => {
+          const game = window.__petals
+            .filter((entry) => !entry.demo)
+            .at(-1).game
+          game.startDay(day)
+          game.banner = null
+          game.dayEnd = 0
+          game.by = game.houses[0].y + 75
+          return game.houses.length
+        }, day)
+        assert.equal(houses, [12, 13, 14, 14, 15, 16][day - 1])
+        await snapshot('day-' + day)
+        await page.evaluate(() => {
+          const game = window.__petals
+            .filter((entry) => !entry.demo)
+            .at(-1).game
+          for (const house of game.houses) {
+            house.subscriber = true
+            house.delivered = true
+            house.bloom = 3
+          }
+          game.endDay()
+        })
+        await snapshot('gazette-' + day)
+      }
+      assert.deepEqual(errors, [])
+    } finally {
+      await context.close()
+    }
+  }
+} finally {
+  await browser.close()
+}
+console.log('Petal Post: six authored routes and Gazettes at 390/768/1440')

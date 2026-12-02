@@ -15,6 +15,7 @@ on:
       - 'utils/scripts/*Cabinet.browser.test.mjs'
       - 'utils/scripts/verifySavePlumberAudio.test.ts'
       - 'utils/scripts/verifyRainCatcher.test.ts'
+      - 'utils/scripts/verifyCabinetPetalPostPrimrose.test.ts'
       - 'utils/scripts/verifyCabinetRoverRamble.test.ts'
       - 'utils/scripts/verifyRoverRambleRally.test.ts'
       - 'utils/scripts/verifyCabinetBurrowBuddySoil.test.ts'
@@ -221,6 +222,13 @@ jobs:
         run: node utils/scripts/verifyCocoaCounterCabinet.browser.test.mjs
         env:
           COCOA_COUNTER_SHOTS: cabinet-contract-shots/cocoa-counter
+      - name: Petal Post — authored street, continuous pilot and six days at 390/768/1440
+        if: always()
+        run: |
+          npx tsx utils/scripts/verifyCabinetPetalPostPrimrose.test.ts
+          node utils/scripts/verifyPetalPostCabinet.browser.test.mjs
+        env:
+          PETAL_POST_SHOTS: cabinet-contract-shots/petal-post
       - name: Preserve cabinet states
         if: always()
         uses: actions/upload-artifact@v4

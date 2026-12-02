@@ -140,6 +140,7 @@ const exposed = [
   { file: /games\/rescueRally\.ts$/, ctor: 'RescueRally', list: '__rallies' },
   { file: /games\/roverRamble\.ts$/, ctor: 'RoverRamble', list: '__rovers' },
   { file: /games\/rainCatcher\.ts$/, ctor: 'RainCatcher', list: '__rains' },
+  { file: /games\/petalPost\.ts$/, ctor: 'PetalPost', list: '__petals' },
   { file: /games\/batteryMaze\.ts$/, ctor: 'BatteryMaze', list: '__batteries' },
   {
     file: /games\/bumperBubbles\.ts$/,

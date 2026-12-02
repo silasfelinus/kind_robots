@@ -26,6 +26,10 @@ import {
   PRIMROSE_DAYS,
   primroseDay,
   primroseLandmarks,
+  primroseStreet,
+  primroseGapY,
+  streetGradeAt,
+  slopeSpeed,
   valleyGazette,
 } from './petalPostPrimrose'
 import type {
@@ -868,6 +872,7 @@ class PetalPost implements ArcadeGameInstance {
   private speed = BASE_SPEED
   private carry = CARRY
   private houses: House[] = []
+  private street: ReturnType<typeof primroseStreet> = []
   private hazards: Hazard[] = []
   private bundles: Array<{ x: number; y: number; gone: boolean }> = []
   private targets: Target[] = []
@@ -900,7 +905,11 @@ class PetalPost implements ArcadeGameInstance {
     this.sound = options.sound
     this.demo = options.demo
     this.hiScore = options.hiScore
-    for (let i = 0; i < HOUSES; i++) {
+    this.startDay(1)
+  }
+
+  private growStreet(count: number) {
+    for (let i = this.houses.length; i < count; i++) {
       const subscriber = this.rng() < SUBSCRIBE_CHANCE || i < 2
       const bloom = this.rng() < 0.5 ? 1 : 2
       this.houses.push({
@@ -914,7 +923,6 @@ class PetalPost implements ArcadeGameInstance {
         color: HOUSE_COLORS[i % HOUSE_COLORS.length]!,
       })
     }
-    this.startDay(1)
   }
 
   private get camera(): number {
@@ -939,9 +947,16 @@ class PetalPost implements ArcadeGameInstance {
     this.inBonus = false
     this.jump = 0
     this.courseCrashed = false
-    this.landmarks = primroseDay(day) ? primroseLandmarks(day) : []
+    const plan = primroseDay(day)
+    this.street = plan ? primroseStreet(day) : []
+    this.growStreet(
+      plan ? this.street.length : Math.max(HOUSES, this.houses.length),
+    )
+    this.landmarks = plan ? primroseLandmarks(day) : []
     this.houses.forEach((h, i) => {
-      h.y = -FIRST_HOUSE - i * HOUSE_GAP
+      const segment = this.street[i]
+      h.y = segment ? -segment.start : -FIRST_HOUSE - i * HOUSE_GAP
+      if (segment) h.side = segment.side
       h.delivered = false
       h.request =
         h.subscriber && (i + day) % 3 === 0
@@ -950,7 +965,9 @@ class PetalPost implements ArcadeGameInstance {
             : 'porch'
           : null
     })
-    this.routeEnd = -FIRST_HOUSE - HOUSES * HOUSE_GAP
+    this.routeEnd = plan
+      ? -this.street[this.street.length - 1]!.end
+      : -FIRST_HOUSE - this.houses.length * HOUSE_GAP
     this.bonusEnd =
       this.routeEnd - (primroseDay(day) ? PARK_LOOP_LENGTH : BONUS_LEN)
     this.hazards = []
@@ -959,14 +976,9 @@ class PetalPost implements ArcadeGameInstance {
     this.ramps = []
     const per = levelCurve(day, POST_CURVES.hazards)
     const traffic = levelCurve(day, POST_CURVES.traffic)
-    const plan = primroseDay(day)
     if (plan) {
       for (const event of plan.encounters) {
-        this.addAuthoredHazard(
-          event.kind,
-          -FIRST_HOUSE - (event.gap + 0.5) * HOUSE_GAP,
-          traffic,
-        )
+        this.addAuthoredHazard(event.kind, primroseGapY(event.gap), traffic)
       }
     }
     for (
@@ -976,7 +988,7 @@ class PetalPost implements ArcadeGameInstance {
     ) {
       if (!plan && this.rng() < per / 2)
         this.addHazard(y - this.rng() * 40, traffic)
-      if (y > this.routeEnd && this.rng() < 0.22)
+      if (!plan && y > this.routeEnd && this.rng() < 0.22)
         this.bundles.push({
           x: MIN_X + 10 + this.rng() * (MAX_X - MIN_X - 20),
           y: y - 30,
@@ -995,7 +1007,11 @@ class PetalPost implements ArcadeGameInstance {
         airborne: t.airborne,
         hit: false,
       }))
-      // The corner shop is a reliable refill on an otherwise seeded route.
+      // Authored centre-lane supply points keep the longer street playable.
+      for (let i = 3; i < this.street.length; i += 4) {
+        this.bundles.push({ x: W / 2, y: primroseGapY(i), gone: false })
+      }
+      // The corner shops offer a reliable alternative refill.
       for (const landmark of this.landmarks) {
         if (landmark.kind !== 'shop') continue
         this.bundles.push({
@@ -1026,7 +1042,7 @@ class PetalPost implements ArcadeGameInstance {
   }
 
   private landmarkY(landmark: StreetLandmark) {
-    return -FIRST_HOUSE - (landmark.gap + 0.5) * HOUSE_GAP
+    return primroseGapY(landmark.gap)
   }
 
   private targetOpen(target: Target) {
@@ -1168,6 +1184,12 @@ class PetalPost implements ArcadeGameInstance {
     else this.speed += (BASE_SPEED - this.speed) * 0.03
     if (input.held.left) this.bx = Math.max(MIN_X, this.bx - STEER)
     if (input.held.right) this.bx = Math.min(MAX_X, this.bx + STEER)
+    this.speed = slopeSpeed(
+      this.speed,
+      streetGradeAt(this.street, this.by),
+      MIN_SPEED,
+      this.weather === 'rainy' ? MAX_SPEED * 0.85 : MAX_SPEED,
+    )
     const previousY = this.by
     this.by -= this.speed
     if (this.jump > 0) this.jump--
@@ -1832,20 +1854,21 @@ class PetalPost implements ArcadeGameInstance {
       align: 'center',
       color: RAMPS.earth[0],
     })
+    const columnWidth = Math.floor(224 / Math.ceil(report.homes.length / 2))
     for (let i = 0; i < report.homes.length; i++) {
       const home = report.homes[i]!
-      const x = 18 + Math.floor(i / 2) * 38
+      const x = 16 + Math.floor(i / 2) * columnWidth
       const y = 100 + (i % 2) * 29
       g.fillStyle = home.subscriber ? RAMPS.leaf[3] : GREY[2]
-      g.fillRect(x, y, 32, 23)
+      g.fillRect(x, y, columnWidth - 3, 23)
       g.fillStyle = home.delivered ? RAMPS.gold[3] : RAMPS.cream[3]
-      g.fillRect(x + 2, y + 2, 28, 19)
+      g.fillRect(x + 2, y + 2, columnWidth - 7, 19)
       drawText(g, String(i + 1), x + 4, y + 4, { color: INK })
       for (let bloom = 0; bloom < home.bloom; bloom++) {
         drawSprite(
           g,
           BLOOM_SPRITES[bloom % BLOOM_SPRITES.length]!,
-          x + 10 + bloom * 6,
+          x + 6 + bloom * 6,
           y + 17,
         )
       }

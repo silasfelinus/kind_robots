@@ -31,7 +31,7 @@ assert.deepEqual(
 )
 assert.equal(repairHazardForCity(1, 2, 2)?.kind, 'wave')
 assert.equal(repairHazardForCity(6, 2, 2)?.kind, 'flowerpot')
-for (const kind of ['wanda', 'sulk','blimp','ironjaw','storm'] as const) {
+for (const kind of ['wanda', 'sulk', 'blimp', 'ironjaw', 'storm'] as const) {
   const b = newStormBoss(kind)
   for (let i = 1; i <= 3; i++) {
     assert.equal(b.phase, i)
@@ -197,17 +197,23 @@ for (const [city, kinds] of [
   )
   for (const kind of kinds) assert.ok(seen.has(kind))
 }
-for(const [city,kind] of [[15,'blimp'],[20,'ironjaw'],[25,'storm']] as const) {
+for (const [city, kind] of [
+  [15, 'blimp'],
+  [20, 'ironjaw'],
+  [25, 'storm'],
+] as const) {
   loaded.startCity(city)
-  const original=loaded.towers.length
+  const original = loaded.towers.length
   loaded.beginBoss(kind)
-  for(let i=0;i<40&&loaded.boss;i++){
-    const p=loaded.bossTargets[0]!
-    loaded.tower=p.tower;loaded.row=p.row;loaded.col=p.col
+  for (let i = 0; i < 40 && loaded.boss; i++) {
+    const p = loaded.bossTargets[0]!
+    loaded.tower = p.tower
+    loaded.row = p.row
+    loaded.col = p.col
     loaded.fixBossTarget()
   }
-  assert.equal(loaded.boss,null)
-  assert.equal(loaded.towers.length,original)
+  assert.equal(loaded.boss, null)
+  assert.equal(loaded.towers.length, original)
 }
 console.log(
   'Repair Rampage first two regions: variable towers, transport, scripted harbour clear, two three-phase bosses, upgrades and checkpoints',

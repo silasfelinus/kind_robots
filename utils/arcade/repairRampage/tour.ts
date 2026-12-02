@@ -66,15 +66,37 @@ export function readRepairSave(raw: unknown): RepairSave | null {
     postcards,
     wanda: s.wanda === true && s.city >= 6,
     ...(s.tourCleared === true ? { tourCleared: true } : {}),
-    ...(s.tourCleared === true && s.trueEnding === true && REPAIR_TOWNS.every(t=>postcards[t.id]===2) ? {trueEnding:true}:{}),
-    ...(s.tourCleared === true && s.encore === true ? {encore:true}:{}),
-    ...(s.ironjaw === true && s.city>=21 ? {ironjaw:true}:{}),
+    ...(s.tourCleared === true &&
+    s.trueEnding === true &&
+    REPAIR_TOWNS.every((t) => postcards[t.id] === 2)
+      ? { trueEnding: true }
+      : {}),
+    ...(s.tourCleared === true && s.encore === true ? { encore: true } : {}),
+    ...(s.ironjaw === true && s.city >= 21 ? { ironjaw: true } : {}),
   }
 }
 export type BossName = 'wanda' | 'sulk' | 'blimp' | 'ironjaw' | 'storm'
-export const BOSS_NAMES: Record<BossName,string> = {wanda:'WRECKING WANDA',sulk:'STORM CLOUD SULK',blimp:'THE BIG BLIMP',ironjaw:'OLD IRONJAW',storm:'THE STORM ITSELF'}
-export function bossForTown(city:number):BossName|null { return ([ 'wanda','sulk','blimp','ironjaw','storm'] as const)[city%5===0?((city-1)%25+1)/5-1:-1]??null }
-const GOALS: Record<BossName,readonly [number,number,number]> = {wanda:[6,4,3],sulk:[5,5,6],blimp:[5,5,4],ironjaw:[6,4,5],storm:[6,5,3]}
+export const BOSS_NAMES: Record<BossName, string> = {
+  wanda: 'WRECKING WANDA',
+  sulk: 'STORM CLOUD SULK',
+  blimp: 'THE BIG BLIMP',
+  ironjaw: 'OLD IRONJAW',
+  storm: 'THE STORM ITSELF',
+}
+export function bossForTown(city: number): BossName | null {
+  return (
+    (['wanda', 'sulk', 'blimp', 'ironjaw', 'storm'] as const)[
+      city % 5 === 0 ? (((city - 1) % 25) + 1) / 5 - 1 : -1
+    ] ?? null
+  )
+}
+const GOALS: Record<BossName, readonly [number, number, number]> = {
+  wanda: [6, 4, 3],
+  sulk: [5, 5, 6],
+  blimp: [5, 5, 4],
+  ironjaw: [6, 4, 5],
+  storm: [6, 5, 3],
+}
 export type BossState = {
   kind: BossName
   phase: 1 | 2 | 3
@@ -102,7 +124,7 @@ export function nextBossPhase(b: BossState): boolean {
   b.tick = 0
   b.progress = 0
   b.warn = 0
-  b.goal = GOALS[b.kind][b.phase-1]!
+  b.goal = GOALS[b.kind][b.phase - 1]!
   return false
 }
 export const BOSS_LABELS = {
@@ -111,9 +133,21 @@ export const BOSS_LABELS = {
     'FIX THE CRANE CAB',
     'CLIMB THE ARM TO THE CONTROLS',
   ],
-  blimp: ['REPAIR THROUGH DRONE WAVES','DODGE THE ROW FLASHES','RIDE UP AND PATCH GAS BAGS'],
-  ironjaw: ['CLIMB BETWEEN STOMPS','REPAIR THE ARM JOINTS','RELIGHT THE CHEST CORE'],
-  storm: ['REPAIR THROUGH THE WEATHER','AVOID THE LIGHTNING MARK','LIGHT EVERY ROOFTOP'],
+  blimp: [
+    'REPAIR THROUGH DRONE WAVES',
+    'DODGE THE ROW FLASHES',
+    'RIDE UP AND PATCH GAS BAGS',
+  ],
+  ironjaw: [
+    'CLIMB BETWEEN STOMPS',
+    'REPAIR THE ARM JOINTS',
+    'RELIGHT THE CHEST CORE',
+  ],
+  storm: [
+    'REPAIR THROUGH THE WEATHER',
+    'AVOID THE LIGHTNING MARK',
+    'LIGHT EVERY ROOFTOP',
+  ],
   sulk: [
     'REPAIR THE RAIN DAMAGE',
     'FIX AFTER LIGHTNING AND GUSTS',

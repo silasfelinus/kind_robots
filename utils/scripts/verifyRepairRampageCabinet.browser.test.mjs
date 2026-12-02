@@ -61,7 +61,9 @@ try {
       for (const [town, kind] of [
         [5, 'wanda'],
         [10, 'sulk'],
-        [15,'blimp'],[20,'ironjaw'],[25,'storm'],
+        [15, 'blimp'],
+        [20, 'ironjaw'],
+        [25, 'storm'],
       ]) {
         await page.evaluate(
           ({ town, kind }) => {
@@ -97,14 +99,17 @@ try {
           .at(-1)
           .game.upgrades.has('battery'),
       )
-      await page.evaluate(()=>{
-        const game=window.__repairs.filter(entry=>!entry.demo).at(-1).game
-        game.hall=null
+      await page.evaluate(() => {
+        const game = window.__repairs.filter((entry) => !entry.demo).at(-1).game
+        game.hall = null
         game.startCity(25)
         game.finishTour()
       })
       await wait(60)
-      if(shots)await canvas.screenshot({path:path.join(shots,`credits-${width}.png`)})
+      if (shots)
+        await canvas.screenshot({
+          path: path.join(shots, `credits-${width}.png`),
+        })
       assert.deepEqual(errors, [])
     } finally {
       await context.close()

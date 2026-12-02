@@ -55,7 +55,8 @@ const DECK_ACTIONS = new Set([
   'setAlly',
   'swapAllianceGeneral',
   'toggleAllianceCard',
-  'dealStarterDeck',
+  'copyCurrentDeck',
+  'newLibraryDeck',
   'restoreAllianceStarter',
 ])
 const CREWS = Object.keys(CAMPAIGN_ACHIEVEMENTS) as TeamId[]

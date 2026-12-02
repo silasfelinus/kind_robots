@@ -250,63 +250,54 @@ assert.equal(
 )
 assert.equal(capped.daily.paidBattles, DAILY_PAID_BATTLES)
 
-// Mode quests use verified format, not the deck's starter/constructed source.
+// A crew's wins count identically for either historical wire format.
 {
-  const faction = {
+  const crewQuest = ROTATING_CHALLENGES.find(
+    (quest) => quest.id === 'daily-crew-win' && quest.team === 'catgirls',
+  )!
+  assert.ok(crewQuest)
+  const state = {
+    ...fresh,
+    daily: {
+      ...fresh.daily,
+      slots: fresh.daily.slots.map((slot) =>
+        challengeTheme(slot.id) === 'daily-crew-win'
+          ? { id: crewQuest.id, value: 0, crews: [] }
+          : slot,
+      ),
+    },
+  }
+  const outcome = {
     victor: 'player' as const,
     mode: 'clash',
-    format: 'solo' as const,
     teamId: 'catgirls' as const,
     plays: ['lynx'],
   }
-  const alliance = {
-    ...faction,
-    format: 'alliance' as const,
-    teamId: 'ironjaw' as const,
+  const solo = awardOutcome(state, { ...outcome, format: 'solo', receipt: 'solo-1' }, now)
+  const mixed = awardOutcome(solo, { ...outcome, format: 'alliance', receipt: 'mixed-1' }, now)
+  const wrongCrew = awardOutcome(mixed, { ...outcome, teamId: 'ironjaw', format: 'alliance', receipt: 'mixed-2' }, now)
+  const value = (progress: typeof fresh) => currentChallenges(progress, now).find((quest) => quest.id === crewQuest.id)?.value
+  assert.equal(value(solo), 1)
+  assert.equal(value(mixed), 2)
+  assert.equal(value(wrongCrew), 2)
+  const ready = awardOutcome(wrongCrew, { ...outcome, format: 'alliance', receipt: 'mixed-3' }, now)
+  const paid = claimChallenge(ready, crewQuest.id, now)
+  assert.equal(paid.meat, ready.meat + crewQuest.meat)
+  assert.equal(claimChallenge(paid, crewQuest.id, now), paid)
+  for (const quest of CHALLENGES) {
+    assert.ok(!['factionWins', 'allianceWins'].includes(quest.metric))
   }
-  const first = awardOutcome(fresh, { ...faction, receipt: 'faction-1' }, now)
-  assert.equal(first.daily.factionWins, 1)
-  assert.equal(first.daily.allianceWins, 0)
-  assert.equal(
-    currentChallenges(first, now).find((c) => c.id === 'daily-faction-win')
-      ?.ready,
-    false,
-  )
-  const both = awardOutcome(first, { ...alliance, receipt: 'alliance-1' }, now)
-  assert.equal(both.daily.allianceWins, 1)
-  assert.equal(both.weekly.crews.length, 2)
-  assert.equal(claimChallenge(both, 'daily-alliance-win', now), both)
-  const second = awardOutcome(both, { ...alliance, receipt: 'alliance-2' }, now)
-  const third = awardOutcome(
-    second,
-    { ...alliance, receipt: 'alliance-3' },
-    now,
-  )
-  const paidQuest = claimChallenge(third, 'daily-alliance-win', now)
-  assert.equal(paidQuest.meat, third.meat + 25)
-  assert.equal(claimChallenge(paidQuest, 'daily-alliance-win', now), paidQuest)
-  const duelWin = recordChallengeBattle(both.daily, alliance)
-  assert.equal(duelWin.allianceWins, 2)
-  assert.equal(duelWin.paidBattles, both.daily.paidBattles)
-  const duelLoss = recordChallengeBattle(duelWin, {
-    ...faction,
-    victor: 'enemy',
-  })
-  assert.equal(duelLoss.factionWins, 1)
-  assert.equal(duelLoss.battles, duelWin.battles + 1)
-  const reset = refreshPeriods(both, pt('2026-10-31T07:01:00Z'))
-  assert.equal(reset.daily.factionWins, 0)
-  assert.equal(reset.daily.allianceWins, 0)
-  assert.equal(reset.weekly.factionWins, 1)
-  assert.equal(reset.weekly.allianceWins, 1)
-  const legacy = JSON.parse(JSON.stringify(both))
-  delete legacy.daily.factionWins
-  delete legacy.daily.allianceWins
+  for (const id of ['daily-faction-win', 'daily-alliance-win', 'weekly-faction-wins', 'weekly-alliance-wins']) {
+    assert.equal(claimChallenge(paid, id, now), paid)
+  }
+  const legacy = JSON.parse(JSON.stringify(paid))
+  legacy.daily.slots = [{ id: 'daily-faction-win', value: 3, crews: [] }]
+  legacy.daily.claimed = ['daily-faction-win']
   const restored = restoreProgression(legacy, now)
-  assert.equal(restored.daily.factionWins, 0)
-  assert.equal(restored.daily.allianceWins, 0)
-  assert.equal(restored.meat, both.meat)
-  assert.equal(restored.daily.wins, both.daily.wins)
+  assert.equal(restored.meat, paid.meat)
+  assert.deepEqual(restored.cards, paid.cards)
+  assert.equal(restored.daily.slots.length, 6)
+  assert.ok(!restored.daily.claimed.includes('daily-faction-win'))
 }
 
 // Silas, 2026-11-11 PT: packs draw from every non-starter card, duplicates

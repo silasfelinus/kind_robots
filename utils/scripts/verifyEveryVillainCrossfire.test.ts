@@ -2953,12 +2953,16 @@ function playEmbeddedRooftop(
   assert.ok(validTacticalOutcome(outcome, night))
   assert.equal(outcome.role, perspective)
   assert.equal(outcome.stageId, 'rooftop-broadcast')
+  assert.equal(outcome.crossfireDecision, battle.state.flags?.includes('roof-warning') ? 'warning' : battle.state.flags?.includes('roof-jammed') ? 'jammed' : undefined)
   assert.equal(outcome.grade === 'failed', battle.state.phase === 'defeat')
   const resolved = resolveDispatch({ ...night, tacticalBattle: null, tacticalResult: outcome, tacticalHistory: [outcome] })
   assert.equal(resolved.day, initialDay)
   assert.equal(resolved.phase, 'debrief')
   assert.equal(resolved.tacticalHistory?.length, 1)
-  assert.equal(resolved.reports.find((report) => report.caseId === 'broadcast')?.grade, outcome.grade)
+  const report = resolved.reports.find((entry) => entry.caseId === 'broadcast')!
+  assert.equal(report.grade, outcome.grade)
+  assert.match(report.text, /CROSSFIRE · ROOFTOP BROADCAST/)
+  assert.doesNotMatch(report.text, /RIVAL LAIR:/)
   assert.deepEqual(restoreAcademy(JSON.parse(JSON.stringify(resolved)))?.tacticalHistory, [outcome])
   assert.equal(resolveDispatch(resolved), resolved)
   return { partner, perspective, seed, policy, actions, outcome: battle.state.phase, grade: outcome.grade, turns: outcome.turns, flags: battle.state.flags ?? [] }

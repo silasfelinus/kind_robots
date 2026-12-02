@@ -1,6 +1,3 @@
-<!-- Shared quest board: daily, weekly and evergreen quests for one game.
-     A game mounts it with its slug; the book comes from utils/quests/registry.
-     Colours inherit from the game around it; override the --kr-quest-* vars. -->
 <template>
   <section
     class="kr-quests"
@@ -215,7 +212,7 @@ onBeforeUnmount(() => {
 .kr-quest-bar i {
   position: absolute;
   inset: 0 auto 0 0;
-  background: var(--kr-quest-fill, #f2b84b);
+  background: var(--kr-quest-fill, var(--color-warning, #f2b84b));
   transition: width 0.3s ease;
 }
 .kr-quest-bar b {
@@ -242,14 +239,14 @@ onBeforeUnmount(() => {
 }
 .is-done:not(.is-claimed) .kr-quest-claim {
   border-color: transparent;
-  background: var(--kr-quest-fill, #f2b84b);
-  color: var(--kr-quest-ink, #20123a);
+  background: var(--kr-quest-fill, var(--color-warning, #f2b84b));
+  color: var(--kr-quest-ink, var(--color-warning-content, #20123a));
 }
 .is-claimed .kr-quest-text {
   opacity: 0.6;
 }
 .kr-quest-claim:focus-visible {
-  outline: 3px solid var(--kr-quest-fill, #f2b84b);
+  outline: 3px solid var(--kr-quest-fill, var(--color-warning, #f2b84b));
   outline-offset: 2px;
 }
 .kr-quests-notice {

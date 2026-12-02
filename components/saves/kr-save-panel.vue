@@ -1,7 +1,3 @@
-<!-- Shared save panel: account sync status, Save Now, the device-or-account
-     choice when the two differ, and a backup file. A game mounts it with its
-     slug; the keys come from utils/gameSaves/registry. After a restore the
-     page reloads so the game reads its storage again. -->
 <template>
   <section
     class="kr-saves"
@@ -169,7 +165,7 @@ async function restore(event: Event) {
   display: grid;
   gap: 0.45rem;
   padding: 0.55rem;
-  border: 2px solid var(--kr-save-accent, #f2b84b);
+  border: 2px solid var(--kr-save-accent, var(--color-warning, #f2b84b));
   border-radius: 8px;
 }
 .kr-saves-choice div,
@@ -202,7 +198,7 @@ async function restore(event: Event) {
 }
 .kr-saves button:focus-visible,
 .kr-saves-file:focus-within {
-  outline: 3px solid var(--kr-save-accent, #f2b84b);
+  outline: 3px solid var(--kr-save-accent, var(--color-warning, #f2b84b));
   outline-offset: 2px;
 }
 </style>

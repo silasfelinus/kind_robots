@@ -21,14 +21,17 @@ import { useAchievementStore } from './achievementStore'
 import { useUserStore } from './userStore'
 import { useQuestStore } from './questStore'
 import {
-  applyPromFacts,
+  FREE_PLAY_HINT,
   emptyOriginGates,
+  freePlayOpen,
   grantVeteranOrigins,
   loadOriginGates,
   lockedOriginMessage,
   markOriginsSeen,
   originOpen,
-  originUnlockNotice,
+  promRunKey,
+  recordRuns,
+  runUnlockNotice,
   saveOriginGates,
   signatureOpen,
   type OriginGateLedger,
@@ -178,22 +181,25 @@ export const useCometAcademyStore = defineStore('cometAcademy', () => {
     const played = Object.keys(yearbook.value)
     if (run.value?.signature) played.push(run.value.signature)
     const veteran = grantVeteranOrigins(originGates.value, played, now)
-    const facts = yearbookFacts(yearbook.value, dossiers.value)
-    const earned = applyPromFacts(
+    // Every finished term is one run. Whether free play predates the gate is
+    // settled by Tactics, which holds that history; here a finished term
+    // opens it.
+    const earned = recordRuns(
       veteran.ledger,
-      {
-        mantles: facts.forms,
-        graduations: facts.graduatedAs,
-        endings: facts.endings,
-        dossiers: facts.dossiers,
-      },
+      termArchive.value.map((page) => promRunKey(page.seed)),
       now,
     )
     if (earned.ledger === originGates.value) return
     originGates.value = saveOriginGates(gateStorage(), earned.ledger)
-    if (announce && earned.granted.length)
-      originNotice.value = originUnlockNotice(earned.granted)
+    if (announce) {
+      const notice = runUnlockNotice(earned)
+      if (notice) originNotice.value = notice
+    }
   }
+  /** Settings outside the preset: the generic alternatives and the old sim. */
+  const freePlayIsOpen = computed(() =>
+    freePlayOpen(originGates.value, gateViewer()),
+  )
   /** The picker calls this once the player has looked at a new origin. */
   function acknowledgeOrigins(origins?: readonly string[]) {
     const next = markOriginsSeen(originGates.value, origins)
@@ -213,7 +219,7 @@ export const useCometAcademyStore = defineStore('cometAcademy', () => {
   }
   function requireOpenOrigin(signature?: SignaturePowerId) {
     if (signature && !signatureOpen(originGates.value, signature, gateViewer()))
-      throw new Error(lockedOriginMessage(signature))
+      throw new Error(lockedOriginMessage(originGates.value, signature))
   }
 
   /** Reports a quest metric when the action actually changed the term. */
@@ -358,7 +364,6 @@ export const useCometAcademyStore = defineStore('cometAcademy', () => {
         'Your previous save could not be loaded. You can begin a new term.'
     }
     originGates.value = loadOriginGates(gateStorage())
-    syncOriginGates(false)
     if (run.value?.phase === 'ending') {
       const count = termArchive.value.length
       recordTerm()
@@ -373,6 +378,7 @@ export const useCometAcademyStore = defineStore('cometAcademy', () => {
         }
       }
     }
+    syncOriginGates(false)
   }
 
   function begin(
@@ -390,13 +396,17 @@ export const useCometAcademyStore = defineStore('cometAcademy', () => {
         'Earn the mantle during a previous campaign before replaying it',
       )
     requireOpenOrigin(signature)
+    // A first run is the preset: both the tactical missions and the night
+    // patrols. Their generic alternatives are free play.
     run.value = startFullAcademy(
       power,
       Date.now(),
       signature,
       vow,
       form,
-      options,
+      freePlayIsOpen.value
+        ? options
+        : { ...options, tacticalMissions: true, nightPatrols: true },
     )
     recordIdentity(true)
     usePlaybookRunReviewStore().begin(
@@ -414,6 +424,7 @@ export const useCometAcademyStore = defineStore('cometAcademy', () => {
     vow?: PowerVowId,
   ) {
     requireOpenOrigin(signature)
+    if (!freePlayIsOpen.value) throw new Error(FREE_PLAY_HINT)
     run.value = startAcademy(power, Date.now(), signature, vow)
     recordIdentity(true)
     usePlaybookRunReviewStore().begin(
@@ -757,6 +768,7 @@ export const useCometAcademyStore = defineStore('cometAcademy', () => {
     originGates,
     originNotice,
     originIsOpen,
+    freePlayIsOpen,
     acknowledgeOrigins,
     setFullRoster,
     clearOriginNotice,

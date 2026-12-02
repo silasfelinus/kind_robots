@@ -187,7 +187,8 @@
               <small
                 v-if="screen === 'origin' && !store.originIsOpen(option.id)"
                 class="prom-option-lock"
-                >LOCKED. {{ originGateHint(option.id) }}</small
+                >LOCKED.
+                {{ originGateHint(store.originGates, option.id) }}</small
               >
               <small v-else>{{
                 'source' in option ? option.source : option.theme
@@ -568,6 +569,13 @@
             The same thirty-day story, relationships and consequences in every
             mode.
           </p>
+          <p
+            v-if="!store.freePlayIsOpen"
+            class="prom-card-note"
+            data-testid="academy-free-play-locked"
+          >
+            {{ FREE_PLAY_HINT }}
+          </p>
           <label class="prom-setting">
             <span
               ><b>Tactical missions</b
@@ -579,7 +587,7 @@
             <input
               v-model="tacticalMissions"
               type="checkbox"
-              :disabled="firstWeek"
+              :disabled="firstWeek || !store.freePlayIsOpen"
               data-testid="academy-new-game-tactical-toggle"
             />
           </label>
@@ -594,7 +602,7 @@
             <input
               v-model="nightPatrols"
               type="checkbox"
-              :disabled="firstWeek"
+              :disabled="firstWeek || !store.freePlayIsOpen"
               data-testid="academy-new-game-patrol-toggle"
             />
           </label>
@@ -803,7 +811,7 @@
           <input
             v-model="firstWeek"
             type="checkbox"
-            :disabled="selectedForm !== 'student'"
+            :disabled="selectedForm !== 'student' || !store.freePlayIsOpen"
           />
         </label>
         <p class="prom-card-note">
@@ -874,7 +882,11 @@ import {
 } from '~/stores/cometAcademyStore'
 import { useUserStore } from '~/stores/userStore'
 import { useQuestStore } from '~/stores/questStore'
-import { newOrigins, originGateHint } from '~/utils/cometAcademy/originGates'
+import {
+  FREE_PLAY_HINT,
+  newOrigins,
+  originGateHint,
+} from '~/utils/cometAcademy/originGates'
 
 const props = defineProps<{ yearbook: AcademyYearbook }>()
 const emit = defineEmits<{

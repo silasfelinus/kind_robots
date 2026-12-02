@@ -90,6 +90,12 @@ export const CLASH_NOTE_POWER: Record<string, Triple> = {
   // Torchlight Conga: "Deal 4 damage, plus 1 to all lanes at level 1,
   // increase from there" (CONGA_SPLASH).
   'firebreak-parade': [4, 5, 7],
+  // Mystery Glitter Bomb: "Damage needs to be much higher at all levels"
+  // (#1405). Rolls from half to full; the 50% scatter is in clash.ts.
+  's1-chaos-firecracker': [6, 9, 12],
+  // Knock-on, not a note: with Mystery Glitter Bomb this strong the CPU
+  // almost stopped casting Low-Budget Grenade (2/3/5).
+  's3-riot-low-budget-grenade': [3, 5, 7],
 }
 
 /** Trap damage by level. Tripwire: "Damage should be much higher." */

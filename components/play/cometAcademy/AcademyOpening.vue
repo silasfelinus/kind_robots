@@ -486,7 +486,7 @@
 
       <div v-else-if="screen === 'vow'" class="prom-route-room">
         <div class="prom-route-heading">
-          <p class="prom-eyebrow">04 / THREE STORIES. ONE IMPOSSIBLE MONTH.</p>
+          <p class="prom-eyebrow">05 / THREE STORIES. ONE IMPOSSIBLE MONTH.</p>
           <h2>What will you do when nobody agrees?</h2>
           <p>
             Each promise draws you into a different series of adventures, allies
@@ -2114,6 +2114,65 @@ function launch() {
   .prom-next {
     font-size: 0.74rem;
     padding: 0.7rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .prom-routes {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: max-content;
+    align-content: start;
+    gap: 0.45rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .prom-routes button {
+    display: grid;
+    grid-template-columns: 5rem minmax(0, 1fr);
+    align-items: center;
+    column-gap: 0.7rem;
+    row-gap: 0.1rem;
+    min-height: 0;
+    overflow: visible;
+    padding: 0.5rem;
+  }
+  .prom-routes .prom-route-art {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+    align-self: stretch;
+    width: 5rem;
+    height: 100%;
+    min-height: 4.6rem;
+    aspect-ratio: auto;
+  }
+  .prom-routes .prom-route-number,
+  .prom-routes h3,
+  .prom-routes strong {
+    grid-column: 2;
+    line-height: 1.15;
+  }
+  .prom-routes .prom-route-number {
+    font-size: 0.95rem;
+  }
+  .prom-routes h3 {
+    font-size: 1.05rem;
+  }
+  .prom-routes strong {
+    font-size: 0.78rem;
+  }
+  .prom-routes p,
+  .prom-routes small {
+    display: none;
+    grid-column: 1 / -1;
+    font-size: 0.74rem;
+    line-height: 1.35;
+  }
+  .prom-routes button.active p,
+  .prom-routes button.active small {
+    display: block;
+  }
+  .prom-routes button.active p {
+    margin-top: 0.4rem;
   }
 }
 </style>

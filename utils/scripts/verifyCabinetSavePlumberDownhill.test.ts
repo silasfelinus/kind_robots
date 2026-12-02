@@ -7,6 +7,8 @@
 // bopped, and a right-and-jump run over the hill reaches the goal.
 import assert from 'node:assert/strict'
 import {
+  RAINY_GARDEN_LENGTH,
+  RAINY_GARDEN_START,
   SOLID_SLOPE_DOWN,
   SOLID_SLOPE_UP,
   TILE,
@@ -17,6 +19,7 @@ import {
   createSavePlumberPreview,
 } from '../arcade/games/savePlumberPreview'
 import { emptyInput, type ArcadeButton, type InputFrame } from '../arcade/types'
+import { measureClearTime } from './reportSavePlumberClearTimes'
 
 type Game = ReturnType<typeof createSavePlumberPreview>
 type Rusher = Game['foes'][number] & { rush: { delay: number; speed: number } }
@@ -83,6 +86,24 @@ function standAt(game: Game, col: number) {
     const col = Math.floor(foe.x / TILE)
     assert.ok(col >= rush.from && col <= rush.to, 'they spawn on the crest')
   }
+}
+
+// The garden expansion is on the normal route, after the gutter secret and
+// before the intact rush. Replay from the actual start, not the hill fixture.
+{
+  const { game } = fresh()
+  assert.equal(game.stage.cols, 322 + RAINY_GARDEN_LENGTH)
+  assert.equal(rush.wake, 272 + RAINY_GARDEN_LENGTH)
+  assert.ok(
+    game.checkpoints.filter(
+      (checkpoint) => checkpoint.x > RAINY_GARDEN_START * TILE,
+    ).length >= 3,
+    'three garden checkpoints',
+  )
+  const clear = measureClearTime(0)
+  assert.ok(clear.cleared, 'the expanded main route clears')
+  assert.equal(clear.deaths, 0, 'expert route clears without deaths')
+  console.log(`Rainy Courtyard full route: ${clear.seconds}s`)
 }
 
 // Before she reaches the hill they stay put.

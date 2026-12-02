@@ -89,6 +89,8 @@ export type WildwaterDef = {
    * swimmer (Tidecoat or Gurgle) may turn the tap.
    */
   tide?: { row: number; from: number; to: number }
+  /** Moonpool's water moves from the basin to a ceiling band of equal depth. */
+  inversion?: { from: number; to: number; top: number; bottom: number; depth: number }
   /**
    * Low Tide: the sea drains out of the rectangle (inclusive tile bounds),
    * one row at a time from the surface down, over two seconds, except inside
@@ -563,6 +565,13 @@ export const WORLD_TWO: StageDef[] = [
   {
     code: '2-3',
     name: 'Moonpool Locks',
+    wildwater: {
+      name: 'Moonpool Inversion',
+      tap: { col: 162, row: 6 },
+      pearl: { col: 169, row: 4 },
+      steps: [],
+      inversion: { from: 164, to: 172, top: 2, bottom: 9, depth: 4 },
+    },
     switchBlocks: [{ chapel: '4-c', row: 21, from: 59, to: 62 }],
     rows: [
       '.............................................................................................................................................................................................................................................................................................................................................................................',

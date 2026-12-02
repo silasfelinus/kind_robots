@@ -317,6 +317,7 @@ assert.equal(legacyHazards.size, 4, 'all four original hazard scenes exercised')
     )
     const restored = JSON.parse(JSON.stringify({ run: upgraded, meta }))
     assert.ok(validTowerSave(restored))
+    assert.ok(restored.run)
     const opts = {
       alliance: {
         player: upgraded.deck,

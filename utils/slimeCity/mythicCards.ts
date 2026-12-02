@@ -1,4 +1,5 @@
 import type { Card } from './prototypes'
+import { FUSION_WAVE_IDS } from './fusionCards'
 
 /**
  * Mythic wave (Conductor slime-city/t-080; Silas, 2026-12-01 PT): "Mythics
@@ -43,6 +44,8 @@ export const MYTHIC_ANSWER_RARE_IDS: ReadonlySet<string> = new Set([
 export const MYTHIC_WAVE_IDS: ReadonlySet<string> = new Set([
   ...MYTHIC_IDS,
   ...MYTHIC_ANSWER_RARE_IDS,
+  // The fusion wave (fusionCards.ts) is pack-only beyond the core 300 too.
+  ...FUSION_WAVE_IDS,
 ])
 
 export const MYTHIC_CARDS: Card[] = [

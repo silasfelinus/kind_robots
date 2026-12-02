@@ -11,6 +11,7 @@ import { GUTTER_CROWN_FINALE_A } from './gutterCrownFinaleA'
 import { GUTTER_CROWN_FINALE_B } from './gutterCrownFinaleB'
 import { MERCENARY_CARDS } from './mercenaryCards'
 import { MYTHIC_CARDS } from './mythicCards'
+import { FUSED_FORM_CARDS, FUSION_PART_CARDS } from './fusionCards'
 
 export type Color = 'red' | 'blue' | 'purple' | 'green' | 'gold'
 export type TeamId =
@@ -1424,6 +1425,7 @@ export const CARDS: Card[] = [
   ...GUTTER_CROWN_FINALE_B,
   ...MERCENARY_CARDS,
   ...MYTHIC_CARDS,
+  ...FUSION_PART_CARDS,
 ]
 
 export const DISTRICTS = [
@@ -1713,7 +1715,10 @@ export function cardAttackRange(card: Card): number {
 }
 
 export function cardById(id: string): Card {
-  const found = CARDS.find((card) => card.id === id)
+  // Fused forms (fusionCards.ts) are never owned, so they sit outside CARDS.
+  const found =
+    CARDS.find((card) => card.id === id) ??
+    FUSED_FORM_CARDS.find((card) => card.id === id)
   if (!found) throw new Error('Unknown Slime City card: ' + id)
   return found
 }

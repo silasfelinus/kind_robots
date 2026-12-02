@@ -4,6 +4,7 @@
 // automatically after the second play." Once a side's card plays are spent, its
 // fighters strike straight across their own alley, left to right, one strike
 // command per alley so the board can animate each blow.
+import { FUSION_RECIPES } from './fusionCards'
 import { alleyDeck } from './alleys'
 import { clashTwistText } from './clashTwists'
 import {
@@ -171,6 +172,14 @@ export interface ClashUnit {
   prowledRound?: number
   /** A piece of gear standing in its own alley, wearing itself (t-079). */
   rig?: boolean
+  /** Countdown counters, by the card that carries the countdown. */
+  counters?: Record<string, number>
+  /** A fused form's segment: the uid of the form's anchor segment. */
+  fusion?: number
+  /** The fused form's shared life pool as of the last sync. */
+  fusionPool?: number
+  /** On the anchor: the part cards that fused, for the discard. */
+  fusedFrom?: string[]
 }
 export interface ClashTrap {
   side: Side
@@ -501,6 +510,19 @@ export const CLASH_V2_CREW_ADJUSTMENT: CrewLifeTuning = {
     calico: [1, 0, 0],
   },
 }
+// TEMP-TUNE
+if (typeof process !== 'undefined' && process.env?.KR_TUNE)
+  Object.assign(CLASH_V2_CREW_ADJUSTMENT.base, JSON.parse(process.env.KR_TUNE))
+if (typeof process !== 'undefined' && process.env?.KR_CARD)
+  Object.assign(
+    CLASH_V2_CREW_ADJUSTMENT.cardLife!,
+    JSON.parse(process.env.KR_CARD),
+  )
+if (typeof process !== 'undefined' && process.env?.KR_OPEN)
+  Object.assign(
+    CLASH_V2_CREW_ADJUSTMENT.opening,
+    JSON.parse(process.env.KR_OPEN),
+  )
 // Damage specials that once cost two plays keep their extra punch now that
 // every special costs one (see clashPlayCost).
 const CLASH_V2_HEAVY_DAMAGE: Partial<Record<string, number>> = {
@@ -1566,7 +1588,11 @@ function placementLegal(
     card.team !== s.allies?.[side]
   )
     return false
-  if (card.kind === 'creature') return true // Friendly replacement allowed.
+  // Friendly replacement allowed, except over a fused form's segment.
+  if (card.kind === 'creature')
+    return !s.units.some(
+      (u) => u.side === side && u.lane === lane && u.fusion !== undefined,
+    )
   if (card.kind === 'trap')
     return !s.traps.some((t) => t.side === side && t.lane === lane)
   if (card.effect === 'scan') return true
@@ -1824,6 +1850,8 @@ function evoStages(
   u: ClashUnit,
 ): { id: string; level: number; st: EvoStage }[] {
   const out: { id: string; level: number; st: EvoStage }[] = []
+  // A fused form acts once, through its anchor segment.
+  if (u.fusion !== undefined && u.fusion !== u.uid) return out
   // A rig carries its own stage as worn gear, never twice.
   if (!u.token && !u.rig) {
     const st = clashEvolutionStage(u.cardId, u.level, u.evoChoice ?? 0)
@@ -1917,6 +1945,7 @@ function charmUnit(
   maxLife?: number,
 ): void {
   if (u.side === ctx.side || u.hp <= 0 || !s.units.includes(u)) return
+  if (u.fusion !== undefined) return
   if (maxLife !== undefined && u.hp > maxLife) return
   const lane = nearestFreeAlley(s, ctx.side, u.lane)
   if (lane < 0) return
@@ -1939,7 +1968,7 @@ function charmUnit(
 }
 /** Drop a fighter one level: the stats and stage of the level it loses go. */
 function devolveUnit(s: ClashState, u: ClashUnit): void {
-  if (u.level <= 1 || u.hp <= 0) return
+  if (u.level <= 1 || u.hp <= 0 || u.fusion !== undefined) return
   const card = cardById(u.cardId)
   const before = clashBalance(card, u.level, s.balanceVersion ?? 1)
   const after = clashBalance(card, u.level - 1, s.balanceVersion ?? 1)
@@ -1950,9 +1979,148 @@ function devolveUnit(s: ClashState, u: ClashUnit): void {
   u.evoChoice = undefined
   note(s, nameOf(u) + ' devolves to level ' + u.level + '.', 'play', u.lane)
 }
+/** One fighter, counting every segment of a fused form. */
+function sameFighter(u: ClashUnit, v: ClashUnit): boolean {
+  return v === u || (u.fusion !== undefined && v.fusion === u.fusion)
+}
+/** The cards a fighter returns when it leaves without dying. */
+function fighterCards(s: ClashState, u: ClashUnit): string[] {
+  if (u.fusion === undefined) return u.token ? [] : [u.cardId]
+  return s.units.find((v) => v.uid === u.fusion)?.fusedFrom ?? []
+}
+/**
+ * Fused forms share one life pool (fusionCards.ts). Damage and healing land
+ * on whichever segment they hit; this folds every segment's change into the
+ * pool and writes the pool back to all of them.
+ */
+function syncFusions(s: ClashState): void {
+  const groups = new Map<number, ClashUnit[]>()
+  for (const u of s.units)
+    if (u.fusion !== undefined)
+      groups.set(u.fusion, [...(groups.get(u.fusion) ?? []), u])
+  for (const segments of groups.values()) {
+    const pool = segments[0]!.fusionPool ?? segments[0]!.hp
+    const change = segments.reduce((sum, u) => sum + (u.hp - pool), 0)
+    const next = Math.min(segments[0]!.maxHp, pool + change)
+    for (const u of segments) {
+      u.hp = next
+      u.fusionPool = next
+    }
+  }
+}
+/** When every part of a recipe stands side by side, the parts fuse. */
+function fuseCheck(s: ClashState, side: Side): void {
+  for (const recipe of FUSION_RECIPES) {
+    const parts = recipe.parts.map((id) =>
+      s.units.find(
+        (u) =>
+          u.side === side &&
+          u.cardId === id &&
+          !u.token &&
+          !u.owner &&
+          u.fusion === undefined &&
+          u.hp > 0,
+      ),
+    )
+    if (parts.some((part) => !part)) continue
+    const found = (parts as ClashUnit[]).sort((a, b) => a.lane - b.lane)
+    if (found.some((part, i) => i > 0 && part.lane !== found[i - 1]!.lane + 1))
+      continue
+    const level = Math.min(...found.map((part) => part.level))
+    const form = cardById(recipe.form)
+    const pool =
+      found.reduce((sum, part) => sum + Math.max(1, part.hp), 0) +
+      recipe.bonusLife[level - 1]!
+    const anchor = s.nextUid
+    s.units = s.units.filter((u) => !found.includes(u))
+    for (const part of found)
+      s.units.push({
+        uid: s.nextUid++,
+        cardId: recipe.form,
+        side,
+        lane: part.lane,
+        hp: pool,
+        maxHp: pool,
+        attack: recipe.attack[level - 1]!,
+        armor: clamp(form.armor ?? 0, 0, 3),
+        keywords: [...(form.keywords ?? [])],
+        surge: 0,
+        rooted: false,
+        ambushUsed: part.ambushUsed,
+        attacked: part.attacked,
+        fresh: part.fresh,
+        gear: [],
+        level,
+        fusion: anchor,
+        fusionPool: pool,
+        ...(part === found[0] ? { fusedFrom: found.map((f) => f.cardId) } : {}),
+      })
+    evolutionMoment(
+      s,
+      recipe.form,
+      side,
+      found[0]!.lane,
+      form.name + ' assembles across ' + found.length + ' alleys!',
+      'summon',
+    )
+    const head = s.units.find((u) => u.uid === anchor)!
+    unitEvo(s, head, 'enter')
+    casualties(s)
+  }
+}
+/** Raise a fighter one level now: the inverse of devolveUnit. */
+function levelUpUnit(s: ClashState, u: ClashUnit): void {
+  if (u.level >= CLASH_MAX_LEVEL || u.hp <= 0 || u.token) return
+  if (u.fusion !== undefined) return
+  const card = cardById(u.cardId)
+  const before = clashBalance(card, u.level, s.balanceVersion ?? 1)
+  const after = clashBalance(card, u.level + 1, s.balanceVersion ?? 1)
+  u.level += 1
+  u.attack = clamp(u.attack + (after.attack - before.attack), 0, 20)
+  const gain = Math.max(0, after.hp - before.hp)
+  u.maxHp += gain
+  u.hp += gain
+  note(s, nameOf(u) + ' rises to level ' + u.level + '!', 'play', u.lane)
+}
 function evoAct(s: ClashState, ctx: EvoContext, a: EvoAction): void {
   const foe = opponent(ctx.side)
   switch (a.do) {
+    case 'levelUp':
+      for (const u of evoScope(s, ctx, a.to)) levelUpUnit(s, u)
+      return
+    case 'bounce':
+      for (const u of evoScope(s, ctx, a.to)) {
+        if (u.side === ctx.side || !s.units.includes(u)) continue
+        s.units = s.units.filter((v) => !sameFighter(u, v))
+        const cards = fighterCards(s, u)
+        s.decks[u.owner ?? u.side].unshift(...cards)
+        note(
+          s,
+          nameOf(u) + ' is sent packing to the top of its deck!',
+          'play',
+          u.lane,
+        )
+      }
+      return
+    case 'countdown': {
+      const u = ctx.self
+      if (!u) return
+      const counters = (u.counters ??= {})
+      const now = (counters[ctx.cardId] ?? 0) + 1
+      if (now < a.n) {
+        counters[ctx.cardId] = now
+        note(
+          s,
+          nameOf(u) + ' counts down: ' + now + '/' + a.n + '.',
+          'play',
+          u.lane,
+        )
+        return
+      }
+      counters[ctx.cardId] = 0
+      for (const next of a.then) evoAct(s, ctx, next)
+      return
+    }
     case 'damage':
       for (const u of evoScope(s, ctx, a.to)) damage(u, a.n, a.pierce ? 9 : 0)
       return
@@ -2027,11 +2195,12 @@ function evoAct(s: ClashState, ctx: EvoContext, a: EvoAction): void {
     }
     case 'banish':
       for (const u of evoScope(s, ctx, a.to)) {
-        s.units = s.units.filter((v) => v !== u)
-        if (!u.token)
-          (s.trashed ??= { player: [], enemy: [] })[u.owner ?? u.side].push(
-            u.cardId,
-          )
+        if (!s.units.includes(u)) continue
+        const cards = fighterCards(s, u)
+        s.units = s.units.filter((v) => !sameFighter(u, v))
+        ;(s.trashed ??= { player: [], enemy: [] })[u.owner ?? u.side].push(
+          ...cards,
+        )
         note(s, nameOf(u) + ' is banished from the city!', 'death', u.lane)
       }
       return
@@ -2123,6 +2292,7 @@ function evoAct(s: ClashState, ctx: EvoContext, a: EvoAction): void {
       const mover = a.to === 'self' ? ctx.self : ctx.target
       if (
         !mover ||
+        mover.fusion !== undefined ||
         mover.side !== ctx.side ||
         mover.rooted ||
         mover.hp <= 0 ||
@@ -2156,7 +2326,8 @@ function evoAct(s: ClashState, ctx: EvoContext, a: EvoAction): void {
     }
     case 'retreat': {
       const u = ctx.self
-      if (!u || u.token || !s.units.includes(u)) return
+      if (!u || u.token || u.fusion !== undefined || !s.units.includes(u))
+        return
       s.units = s.units.filter((v) => v !== u)
       s.decks[u.owner ?? u.side].unshift(u.cardId)
       note(s, nameOf(u) + ' vanishes over the rooftops.', 'play', u.lane)
@@ -2182,7 +2353,7 @@ function evoAct(s: ClashState, ctx: EvoContext, a: EvoAction): void {
       return
     case 'push':
       for (const u of evoScope(s, ctx, a.to)) {
-        if (u.side === ctx.side || u.hp <= 0) continue
+        if (u.side === ctx.side || u.hp <= 0 || u.fusion !== undefined) continue
         const open = [u.lane - 1, u.lane + 1].filter(
           (lane) => inside(lane) && !unitAt(s, u.side, lane),
         )
@@ -2360,6 +2531,7 @@ export function canClashMove(
   return (
     !!unit &&
     unit.hp > 0 &&
+    unit.fusion === undefined &&
     has(unit, 'prowl') &&
     !unit.rooted &&
     !unit.attacked &&
@@ -2384,6 +2556,7 @@ export function moveClash(
   const hazard = arrivalTrap(s, opponent(side), lane)
   if (hazard) springTrap(s, hazard, unit)
   casualties(s)
+  fuseCheck(s, side)
   checkWinner(s)
   s.commands.push({ t: 'move', side, uid, lane })
   return s
@@ -2431,6 +2604,7 @@ export function activateClash(
 }
 
 function casualties(s: ClashState): void {
+  syncFusions(s)
   // A rescue must happen before the death ledger, explosion, and discard.
   // No fighter can be rescued twice by the same collar or grandmother.
   for (const endangered of s.units.filter((u) => u.hp <= 0)) {
@@ -2497,12 +2671,19 @@ function casualties(s: ClashState): void {
       )
     }
   }
+  syncFusions(s)
   const fallen = s.units.filter((u) => u.hp <= 0)
   s.units = s.units.filter((u) => u.hp > 0)
   for (const u of fallen) {
+    // A fused form falls once: its anchor speaks for every segment.
+    if (u.fusion !== undefined && u.fusion !== u.uid) continue
     unitEvo(s, u, 'death')
     relayGear(s, u)
-    if (!u.token) {
+    if (u.fusedFrom) {
+      const home = u.owner ?? u.side
+      s.discards[home].push(...u.fusedFrom)
+      ;(s.fallen ??= { player: [], enemy: [] })[home].push(...u.fusedFrom)
+    } else if (!u.token) {
       const home = u.owner ?? u.side
       s.discards[home].push(u.cardId)
       ;(s.fallen ??= { player: [], enemy: [] })[home].push(u.cardId)
@@ -3540,6 +3721,7 @@ export function playClash(
       ? { t: 'play', side, card: id, lane, choice: 1 }
       : { t: 'play', side, card: id, lane },
   )
+  fuseCheck(s, side)
   checkWinner(s)
   return s
 }
@@ -4362,6 +4544,22 @@ function cpuEvolutionPayoff(
           (sum, u) => sum + (u.level > 1 ? (u.side === foe ? 3 : -3) : 0),
           0,
         )
+      case 'levelUp':
+        return cpuTargets(a.to).reduce(
+          (sum, u) =>
+            sum + (u.level < CLASH_MAX_LEVEL ? (u.side === foe ? -3 : 3) : 0),
+          0,
+        )
+      case 'bounce':
+        return cpuTargets(a.to).reduce(
+          (sum, u) => sum + (u.side === foe ? 2.5 + u.level : 0),
+          0,
+        )
+      case 'countdown':
+        return (
+          a.then.reduce((sum, next) => sum + evaluate(next), 0) /
+          Math.max(1, a.n)
+        )
       case 'execute':
         return cpuTargets(a.to).some(
           (u) =>
@@ -4582,6 +4780,31 @@ function cpuTapPayoff(s: ClashState, u: ClashUnit, action: EvoAction): number {
           target.side !== u.side && target.level >= 2 ? value + 3 : value,
         0,
       )
+    case 'levelUp':
+      return targets(action.to).reduce(
+        (value, target) =>
+          target.side === u.side && target.level < CLASH_MAX_LEVEL
+            ? value + 3
+            : value,
+        0,
+      )
+    case 'bounce':
+      return targets(action.to).reduce(
+        (value, target) =>
+          target.side !== u.side
+            ? value + clashPower(s, target) + target.level
+            : value,
+        0,
+      )
+    case 'countdown': {
+      const done = (u.counters?.[u.cardId] ?? 0) + 1 >= action.n
+      return done
+        ? action.then.reduce(
+            (value, next) => value + cpuTapPayoff(s, u, next),
+            0,
+          )
+        : 1
+    }
     case 'charm':
       // A charm with no free alley to land in does nothing.
       return nearestFreeAlley(s, u.side, u.lane) < 0

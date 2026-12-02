@@ -653,6 +653,40 @@ for (const escape of [false, true]) {
   assert.equal(game.golden, 0)
   assert.equal(game.save?.year, 2)
 }
+{
+  const game = play(7)
+  game.startLevel(3)
+  game.enemies = []
+  game.remainingTargets = []
+  game.update(frame())
+  assert.equal(game.golden, 1, 'a clean special patch under par earns its seed')
+  idle(game, 150)
+  game.startLevel(9)
+  game.levelTick = game.plan.par * 60 + 1
+  game.enemies = []
+  game.remainingTargets = []
+  game.update(frame())
+  assert.equal(game.golden, 1, 'an over-par patch cannot earn gold')
+}
+{
+  const game = play(7)
+  game.startLevel(25)
+  game.beginBoss('wiggleworth')
+  game.deep = null
+  game.advanceBoss()
+  game.advanceBoss()
+  game.advanceBoss()
+  for (let tick = 0; tick < 5000 && game.deep; tick++)
+    game.update(game.demoInput())
+  assert.equal(game.ending, 'normal', 'no four seeds means the normal ending')
+  const saved = game.save!
+  assert.equal(saved.ending, 'normal')
+  const resumed = burrowBuddy.create({ rng: mulberry32(7), sound: { play: () => {} }, demo: false, hiScore: 0, resume: saved }) as unknown as Game
+  assert.equal(resumed.ending, 'normal')
+  assert.equal(resumed.score, saved.score, 'resuming credits does not repay them')
+  assert.equal(readBurrowSave({ ...saved, golden: 16 }), null)
+  assert.equal(readBurrowSave({ ...saved, year: 3 }), null)
+}
 
 // Season saves are small immutable snapshots, and purchases persist before departure.
 {

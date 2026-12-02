@@ -51,7 +51,7 @@ export class WarmDeep {
     if (this.done || this.failed) return
     this.ticks++
     this.camera += (this.targetCamera() - this.camera) * 0.2
-    if (this.escape && this.ticks / 34 >= DEEP_ROWS - this.y) {
+    if (this.escape && Math.max(0, this.ticks - 120) / 34 >= DEEP_ROWS - this.y) {
       this.failed = true
       return
     }
@@ -116,7 +116,7 @@ export class WarmDeep {
       }
     }
     if (this.escape) {
-      const rumble = 20 + (DEEP_ROWS - this.ticks / 34) * TILE - this.camera
+      const rumble = 20 + (DEEP_ROWS - Math.max(0, this.ticks - 120) / 34) * TILE - this.camera
       if (rumble < 244) {
         g.fillStyle = RAMPS.rust[2]
         g.fillRect(0, Math.max(20, rumble), 256, 244 - Math.max(20, rumble))

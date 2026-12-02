@@ -1471,6 +1471,7 @@ class BurrowBuddy implements ArcadeGameInstance {
   }
 
   private finishYear(ending: 'normal' | 'true') {
+    if (this.ending) return
     this.deep = null
     this.ending = ending
     this.shed = false
@@ -3206,8 +3207,10 @@ class BurrowBuddy implements ArcadeGameInstance {
 
   private clearLevel() {
     this.levelClear = LEVEL_CLEAR_TICKS
-    if ([3, 9, 15, 21].includes(this.level) && this.cleanDig && this.levelTick <= this.plan.par * 60) {
-      this.golden |= 1 << seasonIndex(this.level)
+    const seed = 1 << seasonIndex(this.level)
+    const earnsSeed = [3, 9, 15, 21].includes(this.level) && this.cleanDig && this.levelTick <= this.plan.par * 60 && !(this.golden & seed)
+    if (earnsSeed) {
+      this.golden |= seed
       this.sound.play('extra')
     }
     if (this.level <= 24 && this.level > this.restored) {
@@ -3219,8 +3222,8 @@ class BurrowBuddy implements ArcadeGameInstance {
     const p = at(this.player)
     this.fx.burst(p.x, p.y, this.fxRng, { count: 20, speed: 2.4 })
     this.banner = {
-      text: 'GARDEN SAFE!',
-      sub: 'ON TO THE NEXT PATCH',
+      text: earnsSeed ? 'GOLDEN SEED!' : 'GARDEN SAFE!',
+      sub: earnsSeed ? 'CLEAN DIG + UNDER PAR' : 'ON TO THE NEXT PATCH',
       ticks: LEVEL_CLEAR_TICKS,
     }
     this.sound.play('level')
@@ -3534,7 +3537,8 @@ class BurrowBuddy implements ArcadeGameInstance {
       this.renderSurface(g)
       hudPanel(g, 8, 192, W - 16, 62, RAMPS.purple)
       drawText(g, this.ending === 'true' ? 'MOONLIT BLOOM!' : 'THE GARDEN IS SAFE!', W / 2, 198, { align: 'center', color: RAMPS.gold[4] })
-      drawText(g, 'KIND ROBOTS ARCADE', W / 2, 213, { align: 'center', color: RAMPS.cream[4] })
+      drawText(g, 'THE YEAR UNDER THE GARDEN', W / 2, 211, { align: 'center', color: RAMPS.cream[4] })
+      drawText(g, 'A KIND ROBOTS ARCADE GAME', W / 2, 221, { align: 'center', color: RAMPS.cream[4] })
       drawText(g, this.year === 1 ? 'A: SECOND YEAR' : 'A: FINISH', W / 2, 239, { align: 'center', color: RAMPS.gold[4] })
       return
     }
@@ -3687,7 +3691,7 @@ class BurrowBuddy implements ArcadeGameInstance {
       hudPanel(g, 18, 225, W - 36, 24, RAMPS.leaf)
       drawText(
         g,
-        this.bossDefeated ? 'SEASON RESTORED!' : 'A NEW PATCH BLOOMS!',
+        this.ending ? 'ALL SEASONS RESTORED' : this.bossDefeated ? 'SEASON RESTORED!' : 'A NEW PATCH BLOOMS!',
         W / 2,
         233,
         {

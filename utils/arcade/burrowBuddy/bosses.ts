@@ -2,7 +2,8 @@
 import { COLS, ROWS, parseGarden } from './gardens'
 import type { GardenPlan } from './gardens'
 
-export type SeasonBossKind = 'thimble' | 'kettle' | 'tangle' | 'glacier' | 'wiggleworth'
+export type SeasonBossKind =
+  'thimble' | 'kettle' | 'tangle' | 'glacier' | 'wiggleworth'
 export type SeasonBoss = {
   kind: SeasonBossKind
   phase: 1 | 2 | 3
@@ -53,9 +54,15 @@ export const BOSS_HINTS = {
 
 export function bossForGarden(level: number): SeasonBossKind | null {
   return (
-    ({ 6: 'thimble', 12: 'kettle', 18: 'tangle', 24: 'glacier', 25: 'wiggleworth' } as const)[
-      level as 6 | 12 | 18 | 24 | 25
-    ] ?? null
+    (
+      {
+        6: 'thimble',
+        12: 'kettle',
+        18: 'tangle',
+        24: 'glacier',
+        25: 'wiggleworth',
+      } as const
+    )[level as 6 | 12 | 18 | 24 | 25] ?? null
   )
 }
 
@@ -130,10 +137,20 @@ export function bossArena(kind: SeasonBossKind): GardenPlan {
       glacier: 'winter',
       wiggleworth: 'autumn',
     }[kind] as GardenPlan['season'],
-    springs: kind === 'tangle' ? [{ x: 8, y: 2 }] : kind === 'wiggleworth' ? [{ x: 3, y: 2 }] : [],
+    springs:
+      kind === 'tangle'
+        ? [{ x: 8, y: 2 }]
+        : kind === 'wiggleworth'
+          ? [{ x: 3, y: 2 }]
+          : [],
     clay: kind === 'wiggleworth' ? [{ x: 1, y: 2, width: 3, height: 8 }] : [],
     dark: kind === 'wiggleworth' ? [{ x: 11, y: 6, width: 4, height: 5 }] : [],
-    frost: kind === 'glacier' ? [{ x: 2, y: 2, width: 12, height: 4 }] : kind === 'wiggleworth' ? [{ x: 11, y: 2, width: 4, height: 4 }] : [],
+    frost:
+      kind === 'glacier'
+        ? [{ x: 2, y: 2, width: 12, height: 4 }]
+        : kind === 'wiggleworth'
+          ? [{ x: 11, y: 2, width: 4, height: 4 }]
+          : [],
     icicles:
       kind === 'glacier'
         ? [

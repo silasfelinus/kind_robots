@@ -79,7 +79,8 @@ export function readBurrowSave(raw: unknown): BurrowSave | null {
     return null
   if (v.golden !== undefined && !integer(v.golden, 0, 15)) return null
   if (v.year !== undefined && !integer(v.year, 1, 2)) return null
-  if (v.ending !== undefined && v.ending !== 'normal' && v.ending !== 'true') return null
+  if (v.ending !== undefined && v.ending !== 'normal' && v.ending !== 'true')
+    return null
   return {
     v: 1,
     garden: v.garden,

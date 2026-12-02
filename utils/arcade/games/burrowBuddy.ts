@@ -1303,9 +1303,10 @@ class BurrowBuddy implements ArcadeGameInstance {
     this.levelTick = 0
     // Second Year remixes ordinary patches but preserves special/boss gates.
     const order = [2, 1, 3, 5, 4, 6]
-    const authoredLevel = this.year === 2 && level <= 24
-      ? Math.floor((level - 1) / 6) * 6 + order[(level - 1) % 6]!
-      : level
+    const authoredLevel =
+      this.year === 2 && level <= 24
+        ? Math.floor((level - 1) / 6) * 6 + order[(level - 1) % 6]!
+        : level
     if (level === 26) this.openGreenhouse()
     else this.loadGarden(gardenFor(authoredLevel, this.rng))
     this.dropped = 0
@@ -1452,16 +1453,21 @@ class BurrowBuddy implements ArcadeGameInstance {
       '.......#q#......',
       '................',
     ]
-    this.loadGarden(parseGarden({
-      id: 'moonlit-greenhouse',
-      name: 'MOONLIT GREENHOUSE',
-      season: 'winter',
-      par: 180,
-      objective: 'keepsakes',
-      targets: VEGGIE_LADDER.map((_, i) => ({ x: 2 + (i % 6) * 2, y: i < 6 ? 5 : 9 })),
-      escapeAfter: 1000000,
-      rows,
-    }))
+    this.loadGarden(
+      parseGarden({
+        id: 'moonlit-greenhouse',
+        name: 'MOONLIT GREENHOUSE',
+        season: 'winter',
+        par: 180,
+        objective: 'keepsakes',
+        targets: VEGGIE_LADDER.map((_, i) => ({
+          x: 2 + (i % 6) * 2,
+          y: i < 6 ? 5 : 9,
+        })),
+        escapeAfter: 1000000,
+        rows,
+      }),
+    )
     this.greenhouseVeggies = VEGGIE_LADDER.map((prize, i) => ({
       at: { x: 2 + (i % 6) * 2, y: i < 6 ? 5 : 9 },
       prize,
@@ -1928,11 +1934,15 @@ class BurrowBuddy implements ArcadeGameInstance {
   private updateObjective() {
     if (this.level === 26 && !moving(this.player)) {
       const { tx, ty } = this.player
-      const found = this.greenhouseVeggies.find((v) => v.at.x === tx && v.at.y === ty)
+      const found = this.greenhouseVeggies.find(
+        (v) => v.at.x === tx && v.at.y === ty,
+      )
       if (found) {
         this.addScore(found.prize.points)
         this.sound.play('pickup')
-        this.greenhouseVeggies = this.greenhouseVeggies.filter((v) => v !== found)
+        this.greenhouseVeggies = this.greenhouseVeggies.filter(
+          (v) => v !== found,
+        )
         this.remainingTargets = this.greenhouseVeggies.map((v) => v.at)
       }
       return
@@ -3208,7 +3218,11 @@ class BurrowBuddy implements ArcadeGameInstance {
   private clearLevel() {
     this.levelClear = LEVEL_CLEAR_TICKS
     const seed = 1 << seasonIndex(this.level)
-    const earnsSeed = [3, 9, 15, 21].includes(this.level) && this.cleanDig && this.levelTick <= this.plan.par * 60 && !(this.golden & seed)
+    const earnsSeed =
+      [3, 9, 15, 21].includes(this.level) &&
+      this.cleanDig &&
+      this.levelTick <= this.plan.par * 60 &&
+      !(this.golden & seed)
     if (earnsSeed) {
       this.golden |= seed
       this.sound.play('extra')
@@ -3337,7 +3351,12 @@ class BurrowBuddy implements ArcadeGameInstance {
     if (this.boss && !this.enemies.length) {
       const b = this.boss
       let target: Cell = { x: Math.round(b.x), y: b.y + 2 }
-      if (b.kind === 'wiggleworth' && b.phase === 1 && b.ticks % 180 < 110 && me.ty === b.steamRow) {
+      if (
+        b.kind === 'wiggleworth' &&
+        b.phase === 1 &&
+        b.ticks % 180 < 110 &&
+        me.ty === b.steamRow
+      ) {
         target = { x: me.tx, y: me.ty === ROWS - 1 ? me.ty - 1 : me.ty + 1 }
       } else if (b.kind === 'tangle' && b.phase === 2) {
         const y = [3, 4, 5, 6, 7, 8, 9, 10].find((row) => !this.isDug(8, row))
@@ -3536,10 +3555,28 @@ class BurrowBuddy implements ArcadeGameInstance {
     if (this.ending) {
       this.renderSurface(g)
       hudPanel(g, 8, 192, W - 16, 62, RAMPS.purple)
-      drawText(g, this.ending === 'true' ? 'MOONLIT BLOOM!' : 'THE GARDEN IS SAFE!', W / 2, 198, { align: 'center', color: RAMPS.gold[4] })
-      drawText(g, 'THE YEAR UNDER THE GARDEN', W / 2, 211, { align: 'center', color: RAMPS.cream[4] })
-      drawText(g, 'A KIND ROBOTS ARCADE GAME', W / 2, 221, { align: 'center', color: RAMPS.cream[4] })
-      drawText(g, this.year === 1 ? 'A: SECOND YEAR' : 'A: FINISH', W / 2, 239, { align: 'center', color: RAMPS.gold[4] })
+      drawText(
+        g,
+        this.ending === 'true' ? 'MOONLIT BLOOM!' : 'THE GARDEN IS SAFE!',
+        W / 2,
+        198,
+        { align: 'center', color: RAMPS.gold[4] },
+      )
+      drawText(g, 'THE YEAR UNDER THE GARDEN', W / 2, 211, {
+        align: 'center',
+        color: RAMPS.cream[4],
+      })
+      drawText(g, 'A KIND ROBOTS ARCADE GAME', W / 2, 221, {
+        align: 'center',
+        color: RAMPS.cream[4],
+      })
+      drawText(
+        g,
+        this.year === 1 ? 'A: SECOND YEAR' : 'A: FINISH',
+        W / 2,
+        239,
+        { align: 'center', color: RAMPS.gold[4] },
+      )
       return
     }
     if (this.deep) {
@@ -3626,7 +3663,9 @@ class BurrowBuddy implements ArcadeGameInstance {
       0,
       W,
       H,
-      this.ending === 'true' ? [RAMPS.night[0], RAMPS.night[2], RAMPS.purple[2], RAMPS.leaf[1]] : [RAMPS.sky[1], RAMPS.sky[3], RAMPS.leaf[2], RAMPS.earth[1]],
+      this.ending === 'true'
+        ? [RAMPS.night[0], RAMPS.night[2], RAMPS.purple[2], RAMPS.leaf[1]]
+        : [RAMPS.sky[1], RAMPS.sky[3], RAMPS.leaf[2], RAMPS.earth[1]],
       12,
     )
     glow(g, W - 35, 23, 25, RAMPS.gold[3], 0.65)
@@ -3683,7 +3722,11 @@ class BurrowBuddy implements ArcadeGameInstance {
           g.strokeStyle = RAMPS.cream[4]
           g.strokeRect(x - 1, y - 1, 28, this.shed ? 22 : 37)
         }
-        if (patch === 2 && ((this.golden & (1 << season)) || (this.mapHint && season === seasonIndex(this.level))))
+        if (
+          patch === 2 &&
+          (this.golden & (1 << season) ||
+            (this.mapHint && season === seasonIndex(this.level)))
+        )
           shadedOrb(g, x + 22, y + 4, 3, RAMPS.gold, { outline: INK })
       }
     }
@@ -3691,7 +3734,11 @@ class BurrowBuddy implements ArcadeGameInstance {
       hudPanel(g, 18, 225, W - 36, 24, RAMPS.leaf)
       drawText(
         g,
-        this.ending ? 'ALL SEASONS RESTORED' : this.bossDefeated ? 'SEASON RESTORED!' : 'A NEW PATCH BLOOMS!',
+        this.ending
+          ? 'ALL SEASONS RESTORED'
+          : this.bossDefeated
+            ? 'SEASON RESTORED!'
+            : 'A NEW PATCH BLOOMS!',
         W / 2,
         233,
         {
@@ -3762,13 +3809,28 @@ class BurrowBuddy implements ArcadeGameInstance {
     if (b.kind === 'wiggleworth') {
       for (let i = 0; i < 6; i++) {
         const x = 40 + i * 32
-        shadedOrb(g, x, q.y + Math.sin(this.tick / 12 + i) * 5, 13, RAMPS.rust, { outline: INK })
+        shadedOrb(
+          g,
+          x,
+          q.y + Math.sin(this.tick / 12 + i) * 5,
+          13,
+          RAMPS.rust,
+          { outline: INK },
+        )
       }
       glow(g, q.x, q.y, 24, RAMPS.gold[4], 0.6)
-      shadedOrb(g, q.x, q.y, 11, b.phase === 3 ? RAMPS.pink : RAMPS.gold, { outline: INK })
+      shadedOrb(g, q.x, q.y, 11, b.phase === 3 ? RAMPS.pink : RAMPS.gold, {
+        outline: INK,
+      })
       hudPanel(g, 42, FY + 2, 172, 21, RAMPS.rust)
-      drawText(g, 'WIGGLEWORTH ' + b.phase + '/3', W / 2, FY + 5, { align: 'center', color: RAMPS.cream[4] })
-      drawText(g, BOSS_HINTS.wiggleworth[b.phase - 1]!, W / 2, FY + 14, { align: 'center', color: RAMPS.gold[4] })
+      drawText(g, 'WIGGLEWORTH ' + b.phase + '/3', W / 2, FY + 5, {
+        align: 'center',
+        color: RAMPS.cream[4],
+      })
+      drawText(g, BOSS_HINTS.wiggleworth[b.phase - 1]!, W / 2, FY + 14, {
+        align: 'center',
+        color: RAMPS.gold[4],
+      })
       if (b.phase === 1 && b.ticks % 180 < 110) {
         g.fillStyle = rgba(RAMPS.rust[4], 0.3)
         g.fillRect(0, centre(0, b.steamRow).y - 6, W, 12)
@@ -4570,19 +4632,21 @@ class BurrowBuddy implements ArcadeGameInstance {
     if (this.plan.objective !== 'puff-them-all') {
       const completed = this.plan.targets.length - this.remainingTargets.length
       const label =
-        this.level === 26 ? 'VEGGIE LADDER' : this.plan.objective === 'plant-seeds'
-          ? this.carryingSeed
-            ? 'PLANT SEED'
-            : 'SURFACE SEED'
-          : this.plan.objective === 'worm-escort'
-            ? this.escorting
-              ? 'TO SURFACE'
-              : 'FIND WORM'
-            : this.plan.objective === 'water-roots'
-              ? 'WATER ROOTS'
-              : this.plan.objective === 'rescue-moles'
-                ? 'RESCUE MOLES'
-                : 'KEEPSAKES'
+        this.level === 26
+          ? 'VEGGIE LADDER'
+          : this.plan.objective === 'plant-seeds'
+            ? this.carryingSeed
+              ? 'PLANT SEED'
+              : 'SURFACE SEED'
+            : this.plan.objective === 'worm-escort'
+              ? this.escorting
+                ? 'TO SURFACE'
+                : 'FIND WORM'
+              : this.plan.objective === 'water-roots'
+                ? 'WATER ROOTS'
+                : this.plan.objective === 'rescue-moles'
+                  ? 'RESCUE MOLES'
+                  : 'KEEPSAKES'
       drawText(g, label, W / 2, 3, {
         align: 'center',
         color: RAMPS.gold[3],

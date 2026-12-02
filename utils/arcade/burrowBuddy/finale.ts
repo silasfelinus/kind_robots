@@ -33,7 +33,10 @@ export class WarmDeep {
   dug = new Set<number>()
   thawed = new Set<number>()
   private cooldown = 0
-  constructor(readonly escape: boolean, descent?: WarmDeep) {
+  constructor(
+    readonly escape: boolean,
+    descent?: WarmDeep,
+  ) {
     this.y = escape ? DEEP_ROWS - 1 : 0
     if (descent) {
       this.x = descent.x
@@ -44,14 +47,20 @@ export class WarmDeep {
   }
 
   private targetCamera() {
-    return Math.max(0, Math.min(DEEP_ROWS * TILE - VIEW, this.y * TILE - VIEW / 2))
+    return Math.max(
+      0,
+      Math.min(DEEP_ROWS * TILE - VIEW, this.y * TILE - VIEW / 2),
+    )
   }
 
   update(input: InputFrame) {
     if (this.done || this.failed) return
     this.ticks++
     this.camera += (this.targetCamera() - this.camera) * 0.2
-    if (this.escape && Math.max(0, this.ticks - 120) / 34 >= DEEP_ROWS - this.y) {
+    if (
+      this.escape &&
+      Math.max(0, this.ticks - 120) / 34 >= DEEP_ROWS - this.y
+    ) {
       this.failed = true
       return
     }
@@ -74,7 +83,14 @@ export class WarmDeep {
     }
     this.x = nx
     this.y = ny
-    this.cooldown = this.dug.has(key) || soil === 'open' ? 3 : soil === 'clay' ? 9 : soil === 'water' ? 7 : 5
+    this.cooldown =
+      this.dug.has(key) || soil === 'open'
+        ? 3
+        : soil === 'clay'
+          ? 9
+          : soil === 'water'
+            ? 7
+            : 5
     this.dug.add(key)
     this.done = this.escape ? this.y === 0 : this.y === DEEP_ROWS - 1
   }
@@ -84,7 +100,8 @@ export class WarmDeep {
     const ny = this.y + (this.escape ? -1 : 1)
     if (ny < 0 || ny >= DEEP_ROWS) return f
     const gate = ny % 6 === 0 && ny > 0 ? GATES[ny / 6 - 1] : undefined
-    if (gate !== undefined && gate !== this.x) f.held[gate > this.x ? 'right' : 'left'] = true
+    if (gate !== undefined && gate !== this.x)
+      f.held[gate > this.x ? 'right' : 'left'] = true
     else f.held[this.escape ? 'up' : 'down'] = true
     f.held.a = true
     return f
@@ -99,7 +116,14 @@ export class WarmDeep {
         const soil = deepSoil(x, y)
         const key = y * COLS + x
         const sy = Math.round(20 + y * TILE - this.camera)
-        const ramp = soil === 'ice' ? RAMPS.sky : soil === 'water' ? RAMPS.water : soil === 'clay' ? RAMPS.rust : RAMPS.earth
+        const ramp =
+          soil === 'ice'
+            ? RAMPS.sky
+            : soil === 'water'
+              ? RAMPS.water
+              : soil === 'clay'
+                ? RAMPS.rust
+                : RAMPS.earth
         if (soil === 'open' || this.dug.has(key)) {
           g.fillStyle = RAMPS.night[1]
           g.fillRect(x * TILE, sy, TILE, TILE)
@@ -116,7 +140,10 @@ export class WarmDeep {
       }
     }
     if (this.escape) {
-      const rumble = 20 + (DEEP_ROWS - Math.max(0, this.ticks - 120) / 34) * TILE - this.camera
+      const rumble =
+        20 +
+        (DEEP_ROWS - Math.max(0, this.ticks - 120) / 34) * TILE -
+        this.camera
       if (rumble < 244) {
         g.fillStyle = RAMPS.rust[2]
         g.fillRect(0, Math.max(20, rumble), 256, 244 - Math.max(20, rumble))
@@ -131,7 +158,16 @@ export class WarmDeep {
     g.fillStyle = INK
     g.fillRect(0, 0, 256, 20)
     g.fillRect(0, 244, 256, 18)
-    drawText(g, this.escape ? 'RUMBLE! DIG UP!' : 'THE WARM DEEP', 128, 4, { align: 'center', color: RAMPS.gold[4] })
-    drawText(g, 'DEPTH ' + this.y + '/' + (DEEP_ROWS - 1) + '   A THAWS ICE', 128, 249, { align: 'center', color: RAMPS.cream[4] })
+    drawText(g, this.escape ? 'RUMBLE! DIG UP!' : 'THE WARM DEEP', 128, 4, {
+      align: 'center',
+      color: RAMPS.gold[4],
+    })
+    drawText(
+      g,
+      'DEPTH ' + this.y + '/' + (DEEP_ROWS - 1) + '   A THAWS ICE',
+      128,
+      249,
+      { align: 'center', color: RAMPS.cream[4] },
+    )
   }
 }

@@ -652,14 +652,32 @@ const fireflyFrames = (abdomen: string) => [
 const frostSpiderFrames = (ramp: Ramp) =>
   ['..d.d.d..dC..', '.d.d.d...d.C.'].map((legs) =>
     pixelSprite(
-      ['..h.....h....', '.d.h...h.d...', '..hHHHHHh....', 'dhHhHHhHhd...', '.hHwhHwhHh...', 'd.hHHHHHh.d..', '..dhhhhd.....', legs],
+      [
+        '..h.....h....',
+        '.d.h...h.d...',
+        '..hHHHHHh....',
+        'dhHhHHhHhd...',
+        '.hHwhHwhHh...',
+        'd.hHHHHHh.d..',
+        '..dhhhhd.....',
+        legs,
+      ],
       { d: ramp[1], h: ramp[2], H: ramp[4], w: '#ffffff', C: INK },
     ),
   )
 const snowVoleFrames = (ramp: Ramp) =>
   ['..d..d...d...', '...d...d..d..'].map((feet) =>
     pixelSprite(
-      ['....hh.hh....', '...hHHhHHh...', '..hHHHHHHHh..', '.hHHwHHwHHhd.', 'dhHHHdHdHHhd.', '.hHHHHHHHhd..', '..dhhhhhh....', feet],
+      [
+        '....hh.hh....',
+        '...hHHhHHh...',
+        '..hHHHHHHHh..',
+        '.hHHwHHwHHhd.',
+        'dhHHHdHdHHhd.',
+        '.hHHHHHHHhd..',
+        '..dhhhhhh....',
+        feet,
+      ],
       { d: ramp[1], h: ramp[2], H: ramp[4], w: '#ffffff' },
     ),
   )
@@ -677,8 +695,14 @@ const MOOD_SPRITES: Record<
     calm: fireflyFrames(RAMPS.gold[3]),
     restless: fireflyFrames(RAMPS.gold[4]),
   },
-  spider: { calm: frostSpiderFrames(RAMPS.sky), restless: frostSpiderFrames(RAMPS.purple) },
-  vole: { calm: snowVoleFrames(RAMPS.steel), restless: snowVoleFrames(RAMPS.water) },
+  spider: {
+    calm: frostSpiderFrames(RAMPS.sky),
+    restless: frostSpiderFrames(RAMPS.purple),
+  },
+  vole: {
+    calm: snowVoleFrames(RAMPS.steel),
+    restless: snowVoleFrames(RAMPS.water),
+  },
 }
 
 const PUFF_SHELLS: Record<GrumpKind, Ramp> = {

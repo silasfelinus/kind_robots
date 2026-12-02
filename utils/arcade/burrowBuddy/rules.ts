@@ -130,7 +130,13 @@ export const GRUMPS: Record<GrumpKind, GrumpRules> = {
   mimic: { name: 'MIMIC TURNIP', popAt: 2, ghosts: false, pace: 1.1, worth: 1 },
   snail: { name: 'SNAIL', popAt: 4, ghosts: false, pace: 0.55, worth: 1.5 },
   firefly: { name: 'FIREFLY', popAt: 1, ghosts: false, pace: 1.15, worth: 1 },
-  spider: { name: 'FROST SPIDER', popAt: 4, ghosts: false, pace: 0.85, worth: 2 },
+  spider: {
+    name: 'FROST SPIDER',
+    popAt: 4,
+    ghosts: false,
+    pace: 0.85,
+    worth: 2,
+  },
   vole: { name: 'SNOW VOLE', popAt: 4, ghosts: false, pace: 1.1, worth: 2 },
 }
 

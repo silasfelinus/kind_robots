@@ -10,6 +10,10 @@ import {
   PRIMROSE_DAYS,
   primroseDay,
   primroseLandmarks,
+  primroseStreet,
+  primroseGapY,
+  slopeSpeed,
+  streetGradeAt,
   valleyGazette,
 } from '../arcade/games/petalPostPrimrose'
 import type { InputFrame } from '../arcade/types'
@@ -73,6 +77,7 @@ type Probe = {
   dayEnd: number
   startDay(day: number): void
   update(input: InputFrame): void
+  demoInput(): InputFrame
   endDay(): void
   crashBot(why: string, h: Hazard): void
   deliver(
@@ -124,14 +129,17 @@ for (const [index, day] of PRIMROSE_DAYS.entries()) {
   game.startDay(index + 1)
   assert.equal(game.level, index + 1)
   assert.equal(game.weather, day.weather)
-  assert.equal(game.houses.filter((h) => h.side === 'left').length, 6)
-  assert.equal(game.houses.filter((h) => h.side === 'right').length, 6)
+  const street = primroseStreet(index + 1)
+  assert.deepEqual(game.houses.map((h) => h.side), street.map((s) => s.side))
+  assert.deepEqual(game.houses.map((h) => h.y), street.map((s) => -s.start))
+  assert.equal(game.routeEnd, -street[street.length - 1]!.end)
+  assert.ok(street.every((s) => s.grade === 0), 'Primrose is flat')
   for (const encounter of day.encounters) {
     assert.ok(
       game.hazards.some(
         (h) =>
           h.kind === encounter.kind &&
-          h.y === -220 - (encounter.gap + 0.5) * 110,
+          h.y === primroseGapY(encounter.gap),
       ),
       `day ${index + 1} places its authored ${encounter.kind}`,
     )
@@ -183,7 +191,7 @@ assert.ok(PRIMROSE_DAYS[4]!.encounters.some((e) => e.kind === 'puddle'))
   game.houses[0]!.bloom = 1
   game.endDay()
   assert.equal(game.gazette?.cancellations, 1)
-  assert.equal(game.gazette?.subscribers, 11)
+  assert.equal(game.gazette?.subscribers, game.houses.length - 1)
   assert.equal(game.gazette?.homes[0]?.bloom, 0)
   assert.equal(game.dayEnd, 170, 'the Gazette holds on screen')
   const copy = game.gazette!
@@ -335,7 +343,7 @@ for (let day = 1; day <= 6; day++) {
   assert.equal(game.targets.filter((t) => t.airborne).length, 2)
   assert.ok(game.landmarks.some((l) => l.kind === 'park'))
   assert.ok(
-    game.bundles.some((b) => b.y === -220 - (2 + 0.5) * 110 && b.x === 94),
+    game.bundles.some((b) => b.y === primroseGapY(2) && b.x === 94),
     'the seed shop always stocks a route refill',
   )
 }
@@ -430,6 +438,47 @@ for (const crashed of [false, true]) {
   assert.equal(game.score, crashed ? 0 : PARK_GOLDEN_POINTS, 'stamp pays once')
 }
 
+// The same house objects and their bloom survive the route expanding.
+{
+  const game = make(101)
+  const first = game.houses[0]!
+  first.bloom = 3
+  first.subscriber = true
+  for (let day = 2; day <= 6; day++) {
+    game.startDay(day)
+    assert.equal(game.houses[0], first)
+    assert.equal(first.bloom, 3)
+    assert.equal(game.houses.length, primroseStreet(day).length)
+  }
+  assert.equal(game.houses.length, 16)
+  assert.equal(game.houses.filter((h) => h.side === 'left').length, 8)
+  assert.equal(game.houses.filter((h) => h.side === 'right').length, 8)
+  const flat = primroseStreet(1)
+  const graded = flat.map((s, i) => ({ ...s, grade: i === 0 ? 1 as const : s.grade }))
+  assert.equal(streetGradeAt(graded, -graded[0]!.start), 1)
+  assert.equal(streetGradeAt(graded, 0), 0)
+  assert.ok(slopeSpeed(1.3, 1, 0.7, 2.2) > 1.3)
+  assert.ok(slopeSpeed(1.3, -1, 0.7, 2.2) < 1.3)
+  assert.equal(slopeSpeed(2.2, 1, 0.7, 2.2), 2.2)
+}
+
+// A continuous input-only pilot must score and end; replaying the same seed
+// must yield the same result and day-end history without resetting the engine.
+function runWeek(seed: number) {
+  const game = make(seed)
+  const reports: Array<{ day: number; delivered: number; score: number }> = []
+  for (let tick = 0; tick < 60 * 60 * 30 && !game.over; tick++) {
+    game.update(game.demoInput())
+    if (game.gazette && reports.at(-1)?.day !== game.level)
+      reports.push({ day: game.level, delivered: game.gazette.delivered, score: game.score })
+  }
+  return { reports, level: game.level, score: game.score, over: game.over }
+}
+const week = runWeek(11)
+assert.deepEqual(week, runWeek(11), 'continuous seeded week replay')
+assert.ok(week.score > 0, 'the real pilot scores')
+assert.ok(week.over, 'the real pilot run ends')
+console.log('Petal Post continuous pilot:', week)
 console.log(
   'Petal Post Primrose Lane, two-sided deliveries, Park Loop and stamps passed',
 )

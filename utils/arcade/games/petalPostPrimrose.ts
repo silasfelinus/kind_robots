@@ -100,7 +100,7 @@ export type StreetLandmark = {
   opens: number
 }
 
-/** Stable landmarks in the gaps between the twelve persistent homes. */
+/** Stable landmarks in the gaps between persistent homes. */
 export const PRIMROSE_LANDMARKS: readonly StreetLandmark[] = [
   { gap: 0, kind: 'crossing', side: 'right', opens: 1 },
   { gap: 2, kind: 'shop', side: 'left', opens: 1 },
@@ -113,6 +113,66 @@ export const PRIMROSE_LANDMARKS: readonly StreetLandmark[] = [
 
 export const primroseLandmarks = (day: number) =>
   PRIMROSE_LANDMARKS.filter((landmark) => day >= landmark.opens)
+
+/** A street segment owns a home, its approach length, and its grade.
+ * Positive grade is downhill in the direction of travel. Primrose is flat;
+ * future neighbourhoods can reuse the same movement contract.
+ */
+export type StreetSegment = {
+  id: string
+  side: 'left' | 'right'
+  length: number
+  opens: number
+  grade: -1 | 0 | 1
+}
+
+export const PRIMROSE_SEGMENTS: readonly StreetSegment[] = [
+  { id: 'rose', side: 'left', length: 340, opens: 1, grade: 0 },
+  { id: 'violet', side: 'right', length: 360, opens: 1, grade: 0 },
+  { id: 'daisy', side: 'left', length: 390, opens: 1, grade: 0 },
+  { id: 'lily', side: 'right', length: 350, opens: 1, grade: 0 },
+  { id: 'iris', side: 'left', length: 370, opens: 1, grade: 0 },
+  { id: 'poppy', side: 'right', length: 420, opens: 1, grade: 0 },
+  { id: 'tulip', side: 'left', length: 350, opens: 1, grade: 0 },
+  { id: 'aster', side: 'right', length: 380, opens: 1, grade: 0 },
+  { id: 'clover', side: 'left', length: 340, opens: 1, grade: 0 },
+  { id: 'fern', side: 'right', length: 360, opens: 1, grade: 0 },
+  { id: 'mint', side: 'left', length: 390, opens: 1, grade: 0 },
+  { id: 'sage', side: 'right', length: 350, opens: 1, grade: 0 },
+  { id: 'hazel', side: 'left', length: 350, opens: 2, grade: 0 },
+  { id: 'ivy', side: 'right', length: 370, opens: 3, grade: 0 },
+  { id: 'willow', side: 'left', length: 360, opens: 5, grade: 0 },
+  { id: 'holly', side: 'right', length: 400, opens: 6, grade: 0 },
+]
+
+export const PRIMROSE_LEAD_IN = 220
+
+export function primroseStreet(day: number) {
+  let offset = PRIMROSE_LEAD_IN
+  return PRIMROSE_SEGMENTS.filter((segment) => day >= segment.opens).map(
+    (segment) => {
+      const start = offset
+      offset += segment.length
+      return { ...segment, start, end: offset }
+    },
+  )
+}
+
+export const primroseGapY = (gap: number) => {
+  const segment = primroseStreet(6)[gap]!
+  return -(segment.start + segment.length / 2)
+}
+
+export function streetGradeAt(
+  street: ReturnType<typeof primroseStreet>,
+  y: number,
+): StreetSegment['grade'] {
+  return street.find((s) => -y >= s.start && -y < s.end)?.grade ?? 0
+}
+
+export function slopeSpeed(speed: number, grade: number, min: number, max: number) {
+  return Math.max(min, Math.min(max, speed + grade * 0.025))
+}
 
 export type ParkTarget = {
   offset: number

@@ -150,6 +150,9 @@ export interface ClashUnit {
   regenBonus?: number
   /** The next stun/root is ignored, then this ward is consumed. */
   snareWard?: boolean
+  /** Vow of Silence: a stun that never wears off at turn end; a cleanse
+   * still lifts it (Silas, card review #1415). */
+  silenced?: boolean
   /** Clockwork Grandmother saves one adjacent fighter per copy, per match. */
   grandmaSaveUsed?: boolean
   level: number
@@ -856,7 +859,8 @@ export function clashCardBadge(
           : card.id === 'blackout' && version === 2
             ? BLACKOUT_DAMAGE[b.level - 1]!
             : b.level - 1
-      return hit > 0 ? 'STUN ' + hit : 'STUN'
+      const stunTag = card.id === VOW_OF_SILENCE ? 'STUN ∞' : 'STUN'
+      return hit > 0 ? stunTag + ' ' + hit : stunTag
     }
     case 'chaos':
       return '1–' + b.power + ' DMG'
@@ -985,7 +989,9 @@ function clashBaseText(
       return 'Deal 1–' + b.power + ' to a rival fighter.'
     case 'root':
       return (
-        'Stun a rival fighter: no counterattack or next strike.' +
+        (card.id === VOW_OF_SILENCE
+          ? 'Stun a rival fighter for good: it never strikes or counterattacks until cleansed.'
+          : 'Stun a rival fighter: no counterattack or next strike.') +
         (b.level > 1 ? ' Deals ' + (b.level - 1) + '.' : '')
       )
     case 'snare':
@@ -1665,6 +1671,8 @@ function damage(u: ClashUnit, amount: number, pierce = 0): number {
   u.hp -= dealt
   return dealt
 }
+/** Vow of Silence's stun is permanent (Silas, card review #1415). */
+export const VOW_OF_SILENCE = 's1-buy-silence'
 function stun(u: ClashUnit): void {
   if (u.snareWard) u.snareWard = false
   else u.rooted = true
@@ -2325,7 +2333,10 @@ function evoAct(s: ClashState, ctx: EvoContext, a: EvoAction): void {
       for (const u of evoScope(s, ctx, a.to)) stun(u)
       return
     case 'cleanse':
-      for (const u of evoScope(s, ctx, a.to)) u.rooted = false
+      for (const u of evoScope(s, ctx, a.to)) {
+        u.rooted = false
+        u.silenced = false
+      }
       return
     case 'grant':
       for (const u of evoScope(s, ctx, a.to))
@@ -3418,12 +3429,14 @@ export function playClash(
           if (id === 'drysuit' && level >= 2) {
             target.snareWard = true
             target.rooted = false
+            target.silenced = false
             if (level === 3)
               for (const friend of s.units.filter(
                 (u) => u.side === side && Math.abs(u.lane - lane) === 1,
               )) {
                 friend.snareWard = true
                 friend.rooted = false
+                friend.silenced = false
               }
           }
           if (id === 'plating' && level >= 2)
@@ -3571,6 +3584,7 @@ export function playClash(
           break
         case 'root':
           stun(target)
+          if (id === VOW_OF_SILENCE && target.rooted) target.silenced = true
           if (id === 'laser') damage(target, LASER_DAMAGE[level - 1]!)
           else if (id === 'blackout')
             damage(target, BLACKOUT_DAMAGE[level - 1]!)
@@ -4163,7 +4177,7 @@ export function endClashTurn(input: ClashState, side: Side): ClashState {
     ))
       neighbor.guard = clamp((neighbor.guard ?? 0) + 1, 0, 3)
   for (const u of s.units.filter((v) => v.side === side)) {
-    u.rooted = false
+    u.rooted = !!u.silenced
     u.fresh = false
   }
   s.commands.push({ t: 'end', side })
@@ -4337,6 +4351,7 @@ export function useClashPower(
       for (const u of mine) {
         u.hp = u.maxHp
         u.rooted = false
+        u.silenced = false
         u.fresh = false
         u.surge += n
       }

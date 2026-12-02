@@ -785,7 +785,11 @@
             class="evf-stage"
             @click="lieutenantChallenge = !lieutenantChallenge"
           >
-            {{ lieutenantChallenge ? 'Powered lieutenant challenge' : 'Villain lair battle' }}
+            {{
+              lieutenantChallenge
+                ? 'Powered lieutenant challenge'
+                : 'Villain lair battle'
+            }}
           </button>
           <div class="evf-stages">
             <button
@@ -794,7 +798,14 @@
               type="button"
               class="evf-stage"
               :data-testid="'front-' + stage.id"
-              @click="store.startOneShot(stage.id, pickedLead, pickedView, lieutenantChallenge)"
+              @click="
+                store.startOneShot(
+                  stage.id,
+                  pickedLead,
+                  pickedView,
+                  lieutenantChallenge,
+                )
+              "
             >
               <img
                 v-if="lairArtwork(stage)"
@@ -806,7 +817,11 @@
               <span class="evf-stage-text">
                 <small class="evf-kicker">{{ stage.ownerAlias }}</small>
                 <strong>{{ stage.title }}</strong>
-                <span>{{ lieutenantChallenge ? 'Route the powered lieutenant' : stage.objective }}</span>
+                <span>{{
+                  lieutenantChallenge
+                    ? 'Route the powered lieutenant'
+                    : stage.objective
+                }}</span>
               </span>
             </button>
           </div>

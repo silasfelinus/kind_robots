@@ -3713,7 +3713,9 @@ export function cloneLieutenantLair(id: string): StageDraft | null {
               speaker: 'narrator',
               emotion: 'neutral',
               camera: 'wide',
-              text: profile.name + ' is taken into custody to answer for the attack.',
+              text:
+                profile.name +
+                ' is taken into custody to answer for the attack.',
               next: null,
             },
           ],
@@ -3754,7 +3756,9 @@ export function stageProblems(stage: StageDraft): string[] {
       stage.victory?.kind !== 'defeat-boss' ||
       stage.victory.unit !== 'pip')
   )
-    issues.push('A lieutenant challenge requires a canonical lair and marked boss.')
+    issues.push(
+      'A lieutenant challenge requires a canonical lair and marked boss.',
+    )
   if (
     stage.encounter !== undefined &&
     !STAGE_ENCOUNTERS.some((entry) => entry.id === stage.encounter)

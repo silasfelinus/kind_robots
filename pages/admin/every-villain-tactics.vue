@@ -2858,11 +2858,12 @@ function initials(unit: Unit): string {
 }
 function cellDescription(cell: Cell) {
   const warning = store.signatureWarningAt(cell)
-  const signal = warning === 'COUNTER'
-    ? ' Lieutenant counter station. Stand within one cell to disrupt. '
-    : warning === 'DANGER'
-      ? ' Incoming lieutenant attack. Move away or interrupt. '
-      : ''
+  const signal =
+    warning === 'COUNTER'
+      ? ' Lieutenant counter station. Stand within one cell to disrupt. '
+      : warning === 'DANGER'
+        ? ' Incoming lieutenant attack. Move away or interrupt. '
+        : ''
   return baseCellDescription(cell) + signal + fieldDescription(cell)
 }
 function baseCellDescription(cell: Cell) {

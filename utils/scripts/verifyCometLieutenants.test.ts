@@ -21,7 +21,11 @@ import {
   type TacticalMap,
 } from '../everyVillainTactics/combat'
 import { rivalArenaFor } from '../cometAcademy/rivalArenas'
-import { cloneLieutenantLair, clonePreset, stageProblems } from '../everyVillainTactics/studio'
+import {
+  cloneLieutenantLair,
+  clonePreset,
+  stageProblems,
+} from '../everyVillainTactics/studio'
 import { createSave, loadSave } from '../everyVillainTactics/saves'
 import { createStory } from '../everyVillainTactics/firstBellStory'
 
@@ -165,10 +169,17 @@ for (const identity of IDENTITY_ARCS) {
     const battle = trainingState(31, stage, { lead })
     const boss = battle.units.find((unit) => unit.signatureBoss)!
     assert.equal(boss.signatureBoss, signature)
-    assert.equal(boss.lieutenantName, campaignStagesFor(signature).lieutenant.name)
+    assert.equal(
+      boss.lieutenantName,
+      campaignStagesFor(signature).lieutenant.name,
+    )
     assert.equal(boss.hp, 4)
     assert.equal(boss.maxHp, 4)
-    assert.equal(battle.units.filter((unit) => unit.team === 'rival' && unit.maxHp === 1).length, 2)
+    assert.equal(
+      battle.units.filter((unit) => unit.team === 'rival' && unit.maxHp === 1)
+        .length,
+      2,
+    )
     assert.equal(signatureCounterTarget(battle), null)
     endTurn(battle)
     assert.ok(boss.signatureTarget, signature + ': real warning')
@@ -185,7 +196,9 @@ for (const identity of IDENTITY_ARCS) {
     assert.ok(loaded.ok, signature + ': ' + (loaded.ok ? '' : loaded.reason))
     assert.deepEqual(loaded.save.state, battle)
     const forged = JSON.parse(JSON.stringify(saved))
-    forged.state.units.find((unit: { id: string }) => unit.id === boss.id).maxHp = 1
+    forged.state.units.find(
+      (unit: { id: string }) => unit.id === boss.id,
+    ).maxHp = 1
     assert.equal(loadSave(JSON.stringify(forged)).ok, false)
   }
 }

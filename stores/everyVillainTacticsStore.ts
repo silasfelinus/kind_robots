@@ -914,7 +914,9 @@ export const useEveryVillainTacticsStore = defineStore(
       view: TacticalPerspective = perspective.value,
       lieutenantChallenge = false,
     ) {
-      const challenge = lieutenantChallenge ? cloneLieutenantLair(presetId) : null
+      const challenge = lieutenantChallenge
+        ? cloneLieutenantLair(presetId)
+        : null
       if (lieutenantChallenge && !challenge) return false
       if (!STAGE_PRESETS.some((stage) => stage.id === presetId)) return false
       if (!roster.some((unit) => unit.signature === lead)) return false
@@ -1068,7 +1070,11 @@ export const useEveryVillainTacticsStore = defineStore(
     const signatureWarningCells = computed(() => {
       const boss = signatureBoss.value
       return boss?.signatureBoss && boss.signatureTarget
-        ? signatureThreatCells(state.value.map, boss.signatureBoss, boss.signatureTarget)
+        ? signatureThreatCells(
+            state.value.map,
+            boss.signatureBoss,
+            boss.signatureTarget,
+          )
         : []
     })
     function signatureWarningAt(point: Cell) {

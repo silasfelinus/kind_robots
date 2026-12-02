@@ -1,4 +1,6 @@
 import { identityFor } from '../cometAcademy/identityArcs'
+import { PAINTED_EVT_SUPPORT_ART } from '../everyVillainTactics/revealArt'
+import { vtArtId } from './artManifest'
 import type { PowerOriginId } from '../cometAcademy/specialPowers'
 import {
   vtAffinity,
@@ -86,7 +88,10 @@ export function vtBasicCards(allegiance: VtAllegiance): VtCard[] {
       'raid',
       'basic',
       stages([2, 3, 4], [[], [], [steal(1)]]),
-      { flavor: 'Every fight starts with somebody swinging first.' },
+      {
+        flavor: 'Every fight starts with somebody swinging first.',
+        artId: vtArtId('cards/basic-haymaker'),
+      },
     ),
     card(
       'basic-brace',
@@ -94,7 +99,10 @@ export function vtBasicCards(allegiance: VtAllegiance): VtCard[] {
       'guard',
       'basic',
       stages([2, 3, 4], [[draw(1)], [draw(1)], [draw(1), evolve(1)]]),
-      { flavor: 'Knees bent. Chin down. Hold the line.' },
+      {
+        flavor: 'Knees bent. Chin down. Hold the line.',
+        artId: vtArtId('cards/basic-brace'),
+      },
     ),
     card(
       'basic-legwork',
@@ -107,6 +115,11 @@ export function vtBasicCards(allegiance: VtAllegiance): VtCard[] {
           allegiance === 'hero'
             ? 'Knock on doors. Ask the second question.'
             : 'Every master plan starts with somebody casing the building.',
+        artId: vtArtId(
+          allegiance === 'hero'
+            ? 'cards/basic-legwork'
+            : 'cards/basic-groundwork',
+        ),
       },
     ),
     card(
@@ -118,7 +131,10 @@ export function vtBasicCards(allegiance: VtAllegiance): VtCard[] {
         [0, 0, 0],
         [[draw(1)], [draw(1), evolve(1)], [trim(1), evolve(1)]],
       ),
-      { flavor: 'An hour of quiet, a stack of notes, and one good idea.' },
+      {
+        flavor: 'An hour of quiet, a stack of notes, and one good idea.',
+        artId: vtArtId('cards/basic-study-hall'),
+      },
     ),
   ]
 }
@@ -280,6 +296,7 @@ export function vtTeamCards(team: VtTeam): VtCard[] {
       {
         owner: team.lead,
         art: lead.art,
+        artId: vtArtId(`cards/origin-${vtOrigin(team.lead)}`),
         flavor: leadArc.backstory,
       },
     ),
@@ -333,7 +350,11 @@ export function vtTeamCards(team: VtTeam): VtCard[] {
           'monster',
           'crew',
           stages([2, 3, 4], [[], [], [renown(1)]]),
-          { owner: team.lead, flavor: `Led by ${crew.captain}. Surprise!` },
+          {
+            owner: team.lead,
+            artId: PAINTED_EVT_SUPPORT_ART[`${team.lead}:henchman`] ?? null,
+            flavor: `Led by ${crew.captain}. Surprise!`,
+          },
         )
       : card(
           `crew-${team.lead}-hero`,
@@ -341,7 +362,11 @@ export function vtTeamCards(team: VtTeam): VtCard[] {
           'guard',
           'crew',
           stages([2, 3, 4], [[draw(1)], [draw(1)], [draw(1), renown(1)]]),
-          { owner: team.lead, flavor: `Led by ${crew.captain}.` },
+          {
+            owner: team.lead,
+            artId: vtArtId(`cards/crew-${vtOrigin(team.lead)}-hero`),
+            flavor: `Led by ${crew.captain}.`,
+          },
         ),
   ]
   if (team.bond) {
@@ -361,6 +386,7 @@ export function vtTeamCards(team: VtTeam): VtCard[] {
         {
           owner: team.partner,
           art: partner.art,
+          artId: vtArtId(`teamups/${team.lead}--${team.partner}`),
           flavor:
             style === 'romance' ? partnerArc.romance : partnerArc.sidekick,
           teamUp: {
@@ -478,6 +504,7 @@ export function vtCampusCards(): VtCard[] {
       {
         flavor:
           'Form 27-B, in triplicate. It does nothing until someone files it.',
+        artId: vtArtId('cards/campus-paperwork'),
       },
     ),
     card(
@@ -489,6 +516,7 @@ export function vtCampusCards(): VtCard[] {
       {
         flavor:
           'The campus museum mummy was a robot all along. It would like a hobby.',
+        artId: vtArtId('cards/campus-mummy'),
       },
     ),
   ]

@@ -160,9 +160,15 @@
         <span
           v-for="id in run.gadgets"
           :key="id"
-          class="badge badge-sm badge-warning"
+          class="badge badge-sm badge-warning gap-1 py-2.5 pl-0.5"
           :title="gadgetText(id)"
         >
+          <img
+            v-if="gadgetArt(id)"
+            :src="gadgetArt(id)!"
+            alt=""
+            class="size-5 rounded-full object-cover"
+          />
           {{ gadgetName(id) }}
         </span>
       </div>
@@ -291,6 +297,8 @@
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { useEveryVillainTacticsArtStore } from '~/stores/everyVillainTacticsArtStore'
+import { vtArtId } from '~/utils/villainTactics/artManifest'
 import { useVillainTacticsStore } from '~/stores/villainTacticsStore'
 import type { SignaturePowerId } from '~/utils/cometAcademy/specialPowers'
 import {
@@ -404,6 +412,21 @@ watch(
 
 function actName(act: number) {
   return VT_ACTS[act]?.name ?? 'Graduation'
+}
+
+const artStore = useEveryVillainTacticsArtStore()
+watch(
+  () => run.value?.gadgets ?? [],
+  (ids) => {
+    for (const id of ids) artStore.ensure(vtArtId(`gadgets/${id}`))
+  },
+  { immediate: true },
+)
+
+function gadgetArt(id: string) {
+  const artId = vtArtId(`gadgets/${id}`)
+  const loaded = artId ? artStore.images[artId] : null
+  return loaded?.status === 'loaded' ? loaded.src : null
 }
 
 function gadgetName(id: string) {

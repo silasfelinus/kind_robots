@@ -53,6 +53,8 @@ export interface VtCard {
   family?: VtFamily
   owner?: SignaturePowerId
   art: string | null
+  /** Private generated ArtImage, loaded with the viewer's session. */
+  artId?: number | null
   flavor: string
   stages: [VtStage, VtStage, VtStage]
   teamUp?: VtTeamUp

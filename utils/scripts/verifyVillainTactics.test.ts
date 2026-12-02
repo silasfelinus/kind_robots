@@ -65,6 +65,36 @@ for (const lead of VT_SIGNATURES) {
   assert.ok(vtPortrait(lead, 'hero') && vtPortrait(lead, 'villain'))
 }
 
+for (const lead of VT_SIGNATURES.filter((sig) => sig.startsWith('accident-')))
+  for (const choice of [0, 1] as const) {
+    const team = vtPresetMatchup(lead, 'hero', choice).player
+    const bondCard = vtStarterDeck(team).cards.find(
+      (found) => found.tier === 'bond',
+    )
+    assert.ok(
+      bondCard?.artId,
+      `${lead} + ${team.partner} team-up card has its duo painting`,
+    )
+  }
+const heroBasics = vtStarterDeck(
+  vtPresetMatchup('mutant-fire', 'hero').player,
+).cards
+assert.ok(
+  heroBasics.find((found) => found.id === 'basic-haymaker')?.artId,
+  'Haymaker has art',
+)
+assert.equal(
+  heroBasics.find((found) => found.id === 'basic-brace')?.artId ?? null,
+  null,
+  'renders held back for a redo stay unwired',
+)
+assert.ok(
+  vtStarterDeck(vtPresetMatchup('accident-fire', 'villain').player).cards.find(
+    (found) => found.tier === 'crew',
+  )?.artId,
+  'villain crews reuse their henchman paintings',
+)
+
 const preset = vtPresetMatchup('accident-fire', 'hero', 0)
 const opening = createVtBattle(preset.player, preset.rival, 42)
 assert.deepEqual(

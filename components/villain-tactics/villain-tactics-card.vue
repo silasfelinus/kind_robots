@@ -13,8 +13,8 @@
   >
     <div class="relative aspect-[4/3] w-full shrink-0 overflow-hidden">
       <img
-        v-if="card.art"
-        :src="card.art"
+        v-if="src"
+        :src="src"
         :alt="card.name"
         class="size-full object-cover object-top"
         loading="lazy"
@@ -68,7 +68,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
+import { useEveryVillainTacticsArtStore } from '~/stores/everyVillainTacticsArtStore'
 import {
   vtStageOf,
   vtStageText,
@@ -87,6 +88,17 @@ const props = defineProps<{
   teamReady?: boolean
 }>()
 
+const artStore = useEveryVillainTacticsArtStore()
+watch(
+  () => props.card.artId,
+  (id) => artStore.ensure(id ?? null),
+  { immediate: true },
+)
+const src = computed(() => {
+  const id = props.card.artId
+  const loaded = id ? artStore.images[id] : null
+  return loaded?.status === 'loaded' ? loaded.src : props.card.art
+})
 const rules = computed(() => vtStageText(props.card, props.level))
 const teamUpText = computed(() => vtTeamUpText(props.card))
 const power = computed(

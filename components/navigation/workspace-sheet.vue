@@ -40,6 +40,26 @@
         </div>
       </div>
 
+      <div
+        v-if="tutorialLocation?.tab?.tabKey === 'slime-city'"
+        class="flex flex-col gap-2 border-b border-warning/30 bg-warning/10 p-4 text-sm leading-relaxed text-base-content sm:p-5"
+        data-testid="slime-alpha-notice"
+      >
+        <strong class="font-black uppercase tracking-widest">Alpha</strong>
+        <p>
+          This game is in Alpha and in highly active development. Any cards and
+          rules are subject to change.
+        </p>
+        <p>
+          Feedback, Requests, Extortion letters and Death Threats can be sent
+          <NuxtLink
+            to="/play/slime-city-feedback"
+            class="font-bold text-primary underline"
+            >here</NuxtLink
+          >.
+        </p>
+      </div>
+
       <div class="flex flex-col gap-3 p-4 sm:p-5">
         <h2
           class="text-3xl font-black leading-none tracking-tight text-base-content sm:text-4xl"

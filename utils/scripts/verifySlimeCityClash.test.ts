@@ -212,6 +212,15 @@ for (const testid of [
 // the vs." The title screen is the front door and main menu; crews are picked
 // where they are played, so HOME no longer carries its own crew roster.
 assert.doesNotMatch(splash, /slime-splash-crews|lab\.chooseTeam/)
+assert.doesNotMatch(splash, /slime-alpha|alphaDialog|scs-alpha/)
+const tutorialSheet = readFileSync(
+  'components/navigation/workspace-sheet.vue',
+  'utf8',
+)
+assert.match(
+  tutorialSheet,
+  /:src="pageTutorial\.image"[\s\S]*?v-if="tutorialLocation\?\.tab\?\.tabKey === 'slime-city'"[\s\S]*?data-testid="slime-alpha-notice"[\s\S]*?to="\/play\/slime-city-feedback"[\s\S]*?\{\{ pageTutorial\.title \}\}/,
+)
 assert.match(
   gamePage,
   /class="sc-logo-tab"[\s\S]*?data-testid="slime-home-tab"/,

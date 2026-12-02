@@ -1,7 +1,8 @@
 // Crafted evolutions: exchange (CLASH-EVOLUTION-PLAN.md in conductor). Each card is
 // designed one at a time, story first, following evolutions/catgirls.ts.
 // The Meat Exchange owns boss drains, bounties, debt that compounds and
-// buyouts; it never heals its allies and never adds stuns of its own.
+// buyouts; it never heals its allies. Its only stuns are the hold orders
+// Silas asked for (Call of the Tithe, Vow of Silence; card review #1414/#1415).
 import {
   boss,
   damage,
@@ -17,6 +18,7 @@ import {
   revive,
   sharpen,
   stage,
+  stun,
   summon,
   when,
   type CardEvolution,
@@ -80,23 +82,27 @@ export const EXCHANGE_EVOLUTIONS: Record<string, CardEvolution> = {
       pacifist: true,
     }),
   },
-  // Arc: an emergency call -> the margin tightens on the boss -> a cascade
-  // of calls through the whole street.
-  // Trajectory: STEADY (a cheap common that widens). Counterplay: spread
-  // out; the cascade only reaches the target's neighbors.
+  // Arc: an emergency call -> the bell stops the whole street, yours too ->
+  // only the rival crew is left frozen.
+  // Trajectory: STEADY (a pricey hold that widens). Counterplay: strike
+  // before it lands; at level two it freezes the caster's crew as well.
+  // Silas, card review #1414: "Level three should stun all lanes on
+  // opponent. Round two should stun all lanes including your own. No damage
+  // to your side."
   's1-margin-call': {
     levelOneText: 'A pricey hold order that freezes a threat while you build.',
-    2: stage('The Tithe Is Due', [on('enter', boss(2))]),
-    3: stage('The Tithe Spreads', [
-      on('enter', damage(1, 'adjacentFoes'), boss(2)),
+    2: stage('The Tithe Is Due', [
+      on('enter', boss(2), stun('allFoes'), stun('allies')),
     ]),
+    3: stage('The Tithe Spreads', [on('enter', boss(2), stun('allFoes'))]),
   },
   // Arc: hush money changes hands -> the nondisclosure fee lands in your
   // vault -> the hush network: everything they would have said is yours.
   // Trajectory: ROLE SHIFT (control, then treasury, then information).
-  // Counterplay: the stun is one strike; strike before the cards land.
+  // Counterplay: cleanse it (the stun never wears off on its own: Silas,
+  // card review #1415, "Stun should be permanent").
   's1-buy-silence': {
-    levelOneText: 'Hush money that silences a blocker for a full turn.',
+    levelOneText: 'Hush money that silences a blocker for good.',
     2: stage('The Price of Silence', [on('enter', mend(2))]),
     3: stage('The Confessional Web', [on('enter', draw(2))]),
   },

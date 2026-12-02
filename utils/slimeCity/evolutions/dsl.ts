@@ -450,9 +450,7 @@ export function evoActionText(a: EvoAction, subject: 'it' | 'self'): string {
         ' one level'
       )
     case 'execute':
-      return (
-        'knock out a wounded rival target at ' + a.threshold + ' or less life'
-      )
+      return 'knock out a wounded target at ' + a.threshold + ' or less life'
     case 'chance':
       return (
         a.p + '%: ' + a.then.map((x) => evoActionText(x, subject)).join(', ')

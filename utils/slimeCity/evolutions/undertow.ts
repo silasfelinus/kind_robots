@@ -88,11 +88,13 @@ export const UNDERTOW_EVOLUTIONS: Record<string, CardEvolution> = {
   // fighters; the warrant only bites a 2-play target.
   's1-wiretap-order': {
     levelOneText: 'A cheap stun that buys a turn against the biggest threat.',
+    // "Draw 1 should be at all levels" (Silas, card review #1410).
+    1: stage('Tapped Line', [on('enter', draw(1))]),
     2: stage('Transcript', [on('enter', draw(1))]),
     // A proper warrant cannot seize a healthy subject or a cheap decoy.
     // The chosen expensive rival must already be hurt and at 4 life or less.
     3: stage('Big-Fish Warrant', [
-      on('enter', when('targetHeavy', execute(4))),
+      on('enter', draw(1), when('targetHeavy', execute(4))),
     ]),
   },
   // Arc: a deadfall loaded with blue ink -> the ink cloud hides the crew next

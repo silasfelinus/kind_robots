@@ -65,6 +65,8 @@ export const MONSTRESS_CONVENTION: PlaybookKitSpec = {
       portrait: {
         brief:
           'Charming resourceful grown woman photojournalist with camera, practical coat and sharp expression, illustrated retro adventure-game portrait',
+        src: '/monstress-convention/portraits/iris-neutral.webp',
+        alt: 'Iris Quill, black hair with a white streak, berry lipstick and gold hoops, in her rose trench coat',
       },
     },
     {
@@ -76,6 +78,8 @@ export const MONSTRESS_CONVENTION: PlaybookKitSpec = {
       portrait: {
         brief:
           'Very SHORT stocky geeky comic figure: big round head, untidy brown hair greying at the temples, round bulbous pink nose, grey stubble, small round wire spectacles with a thick magnifying lens over his right eye, hot-pink T-shirt under a rumpled charcoal jacket and bow tie, bright yellow rubber gloves. Cartoon caricature, decidedly NOT suave, handsome, muscular or romantic. An original absurd mystery-game sidekick.',
+        src: '/monstress-convention/portraits/norb-neutral.webp',
+        alt: 'Norb Vale in his round glasses with the thick lens over his right eye, hot-pink T-shirt and bow tie',
       },
     },
     {
@@ -87,6 +91,8 @@ export const MONSTRESS_CONVENTION: PlaybookKitSpec = {
       portrait: {
         brief:
           'Spectral woman talent agent with stern glamorous appearance, elegant evening outfit, expressive theatrical noir ghost portrait',
+        src: '/monstress-convention/portraits/odette-neutral.webp',
+        alt: 'Odette Harker’s ghost, pale blue in a grey suit and pearls',
       },
     },
     {
@@ -102,6 +108,8 @@ export const MONSTRESS_CONVENTION: PlaybookKitSpec = {
       portrait: {
         brief:
           'Adult woman ghost with lavender aura in a rented satin vampire cape and plastic fangs, wry observant face, glamorous pin-up noir portrait',
+        src: '/monstress-convention/portraits/violet-neutral.webp',
+        alt: 'Violet Wisp’s ghost in her rented vampire cape',
       },
     },
     {

@@ -1404,8 +1404,8 @@ function stepSetting(key: KitSettingKey, direction: number): void {
 .mx-close {
   display: grid;
   place-items: center;
-  width: 2.65rem;
-  height: 2.65rem;
+  width: 2.75rem;
+  height: 2.75rem;
   flex-shrink: 0;
   border: 1px solid #f1c1ca;
   border-radius: 0.5rem;
@@ -1441,7 +1441,7 @@ function stepSetting(key: KitSettingKey, direction: number): void {
   align-items: center;
   gap: 0.35rem;
   justify-content: space-between;
-  min-width: 10rem;
+  min-width: 11rem;
 }
 .mx-setting-chooser span {
   text-align: center;
@@ -1449,8 +1449,8 @@ function stepSetting(key: KitSettingKey, direction: number): void {
   color: #b9eaec;
 }
 .mx-setting-chooser button {
-  min-width: 2.25rem;
-  min-height: 2.25rem;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
   border-radius: 0.3rem;
   background: #442d4c;
   color: #ffd8e7;

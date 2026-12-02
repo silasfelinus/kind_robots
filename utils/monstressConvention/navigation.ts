@@ -120,10 +120,13 @@ export const WALK_AREAS: Record<RoomId, WalkArea> = {
     entry: { x: 10, y: 94 },
     depth: { farY: 80, far: 66, nearY: 98, near: 82 },
   },
+  // The painted hillside lookout (CH1-CITY-AND-CONVENTION-R1): its cracked
+  // platform, around the coin telescope.
   'city-map': {
-    floor: [{ x: 2, y: 60, w: 96, h: 38 }],
-    blocked: [],
+    floor: [{ x: 16, y: 68, w: 68, h: 30 }],
+    blocked: [{ x: 62, y: 74, w: 9, h: 16 }],
     entry: { x: 50, y: 92 },
+    depth: { farY: 68, far: 50, nearY: 98, near: 72 },
   },
   'convention-center': {
     floor: [{ x: 2, y: 66, w: 96, h: 32 }],

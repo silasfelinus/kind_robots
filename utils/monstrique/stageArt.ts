@@ -110,6 +110,12 @@ export const NORB_PORTRAIT_ART: Record<
 }
 
 export const ROOM_BACKDROPS: Partial<Record<RoomId, StageBackdrop>> = {
+  // CH1-CITY-AND-CONVENTION-R1, delivered 2026-11-28 and wired in t-012.
+  'city-map': {
+    src: ROOMS + 'city-map.webp',
+    alt: 'Midnight City at night from a rain-wet hillside lookout: the Starlite drive-in screen by the beach, the Hex & Giggles joke shop under a neon mask, a convention banner and a cinema marquee in the streets, a gothic mansion on the hill under the moon, a steaming sewer grate and a coin-operated telescope on the cracked lookout platform.',
+    artImageId: 280964,
+  },
   'motel-exterior': {
     src: ROOMS + 'motel-exterior.webp',
     alt: 'The Last Call Motor Lodge at night in the rain: a neon MOTEL LODGE sign, a pin-up billboard, two floors of doors and a rusting sedan in the wet parking lot.',
@@ -296,6 +302,12 @@ export interface RetouchedArt {
 }
 
 export const RETOUCHED_ART: readonly RetouchedArt[] = [
+  {
+    file: ROOMS + 'city-map.webp',
+    artImageId: 280964,
+    retouch:
+      'garbled lettering relettered: the drive-in neon reads STARLITE, its screen is blank, the star sign reads HEX, the banner CONVENTION and the marquee LATE SHOW',
+  },
   {
     file: ROOMS + 'couture-house.webp',
     artImageId: 281775,
@@ -769,6 +781,10 @@ export const CAST_PORTRAITS: Partial<
   },
   marta: {
     neutral: { src: PORTRAITS + 'marta-neutral.webp', alt: 'Marta' },
+  },
+  // UI-PORTRAITS-R2 (ArtImage 284076, t-012): his scrapbook cast page.
+  pip: {
+    neutral: { src: PORTRAITS + 'pip-neutral.webp', alt: 'Pip' },
   },
   dolores: {
     neutral: { src: PORTRAITS + 'dolores-neutral.webp', alt: 'Dolores' },

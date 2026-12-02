@@ -42,6 +42,7 @@
           :class="'is-' + option.kind"
           :data-kind="option.kind"
           :data-answer="option.action.topic"
+          :data-option="option.id"
           :data-testid="option.testid"
           @click="emit('choose', option)"
         >
@@ -69,6 +70,7 @@
           :class="{ 'is-echo': option.tag && !option.disabled }"
           :disabled="option.disabled"
           :data-status="option.disabled ? 'spent' : option.tag ? 'echo' : 'new'"
+          :data-option="option.id"
           :data-testid="option.testid"
           @click="emit('choose', option)"
         >

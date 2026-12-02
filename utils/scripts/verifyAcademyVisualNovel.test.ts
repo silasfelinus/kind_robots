@@ -106,7 +106,7 @@ for (const tacticalMissions of [false, true]) {
             { day: 27, choice: 'villain' },
           ],
         }),
-        '',
+        bond === 'ally' ? narration : '',
       )
       assert.equal(
         promCrossfireTestimony({

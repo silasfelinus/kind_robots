@@ -1569,6 +1569,7 @@ export function socialContextFor(
     run.betrayal.status !== 'reconciled'
   return {
     unavailable: separated,
+    otherDatingAgreement: run.crossfireBond?.at(-1)?.state === 'reciprocated',
     injured,
     onRoster: knownContacts(run).includes(id),
     form: run.playerEvolution?.form,
@@ -1586,7 +1587,7 @@ export function socialize(
   if (run.flowVersion !== 3 || run.phase !== 'map' || !run.relationships)
     return run
   const ctx = socialContextFor(run, id)
-  if (ctx.unavailable || (run.crossfireBond?.at(-1)?.state === 'reciprocated' && choice === 'date')) return run
+  if (ctx.unavailable) return run
   const options = socialChoices(run.relationships, id, run.day, ctx)
   const selection = options.find((option) => option.id === choice)
   if (!selection) return run

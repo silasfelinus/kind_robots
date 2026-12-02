@@ -38,6 +38,7 @@ export type SocialState = {
 
 /** What the person across from you can see about you today. */
 export type SocialContext = {
+  otherDatingAgreement?: boolean
   unavailable?: boolean
   injured?: boolean
   onRoster?: boolean
@@ -837,6 +838,7 @@ export function socialChoices(
   const boundaryOkay = chemistry.chemistry !== 'closed'
   if (
     profile.romanceable &&
+    !opts.otherDatingAgreement &&
     boundaryOkay &&
     current.helped &&
     current.trust >= 2 &&
@@ -854,6 +856,7 @@ export function socialChoices(
     })
   if (
     profile.romanceable &&
+    !opts.otherDatingAgreement &&
     boundaryOkay &&
     current.courtingDay !== undefined &&
     current.courtingDay < day &&

@@ -125,6 +125,7 @@ export function promCrossfireBondChoices(run: AcademyRun) {
     run.day < 27 ||
     run.day > 29 ||
     run.tacticalBattle ||
+    run.tacticalResult ||
     !reckoning(run)
   ) return []
   const name = identityFor(run.crossfireAlliance.chosen).realName
@@ -215,10 +216,10 @@ export function promCrossfireRelationshipContext(
     return { partner: alliance.chosen, relationship: receipt.state, source: receipt.reason === 'partner' ? 'partner-refusal' : receipt.state === 'separated' ? 'agreement-ended' : undefined }
   // A field alliance isn't consent. The personal chapter saves a conversation,
   // not an independent romantic agreement; never reconstruct one from standing.
-  if (crisis === 'leverage' || reckoning) return undefined
+  if (crisis === 'leverage') return undefined
   if (bond === 'ally')
     return { partner: alliance.chosen, relationship: 'platonic' }
-  if (bond === 'court')
+  if (bond === 'court' && !reckoning)
     return {
       partner: alliance.chosen,
       relationship: 'interested',

@@ -549,7 +549,12 @@ for (const mounted of [false, true]) {
     if (error < -3) held.push('left')
     frame(run, held, tick === 0 ? ['a'] : [])
     assert.equal(run.mode, 'play')
-    if (run.solidAt(Math.floor(run.hero.x / TILE), Math.floor((run.hero.y + HERO_TALL - 6) / TILE)) === SOLID_WATER)
+    if (
+      run.solidAt(
+        Math.floor(run.hero.x / TILE),
+        Math.floor((run.hero.y + HERO_TALL - 6) / TILE),
+      ) === SOLID_WATER
+    )
       enteredWater = true
   }
   assert.ok(enteredWater, 'the heroine swims in the ceiling sea')
@@ -559,7 +564,11 @@ for (const mounted of [false, true]) {
     for (let row = 2; row <= 9; row++)
       assert.equal(run.solidAt(col, row), row >= 6 ? SOLID_WATER : 0)
 
-  for (let tick = 0; tick < 300 && !(run.ground && run.hero.x < 164 * TILE); tick++)
+  for (
+    let tick = 0;
+    tick < 300 && !(run.ground && run.hero.x < 164 * TILE);
+    tick++
+  )
     frame(run, ['left', 'a'])
   walkTo(run, 162)
   assert.ok(run.ground)
@@ -574,7 +583,15 @@ for (const mounted of [false, true]) {
       v: 3,
       active: 0,
       slots: [
-        { heroine: 3, stage: 6, node: '2-4', score: 0, lives: 3, tokens: 0, pearls: ['2-3'] },
+        {
+          heroine: 3,
+          stage: 6,
+          node: '2-4',
+          score: 0,
+          lives: 3,
+          tokens: 0,
+          pearls: ['2-3'],
+        },
         null,
         null,
       ],

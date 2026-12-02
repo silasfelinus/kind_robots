@@ -90,7 +90,13 @@ export type WildwaterDef = {
    */
   tide?: { row: number; from: number; to: number }
   /** Moonpool's water moves from the basin to a ceiling band of equal depth. */
-  inversion?: { from: number; to: number; top: number; bottom: number; depth: number }
+  inversion?: {
+    from: number
+    to: number
+    top: number
+    bottom: number
+    depth: number
+  }
   /**
    * Low Tide: the sea drains out of the rectangle (inclusive tile bounds),
    * one row at a time from the surface down, over two seconds, except inside

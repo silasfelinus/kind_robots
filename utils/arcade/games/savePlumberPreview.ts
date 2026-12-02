@@ -9802,7 +9802,14 @@ export class PlumberRun implements ArcadeGameInstance {
         else g.lineTo(x, wave)
       }
       g.stroke()
-      this.text(g, 'SWIM UP TO THE PEARL', ((from + to + 1) / 2) * TILE, y + 18, 10, '#99f5ff')
+      this.text(
+        g,
+        'SWIM UP TO THE PEARL',
+        ((from + to + 1) / 2) * TILE,
+        y + 18,
+        10,
+        '#99f5ff',
+      )
     }
     for (const sheet of wild.escalators ?? []) {
       const sx = sheet.col * TILE

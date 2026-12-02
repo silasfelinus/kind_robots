@@ -272,7 +272,14 @@ assert.match(
   gamePage,
   /data-testid="slime-settings-tab"[\s\S]*?<\/button>\s*<SlimeCitySoundToggle/,
 )
-assert.doesNotMatch(splash, /slime-splash-settings/)
+assert.match(
+  splash,
+  /data-testid="slime-splash-settings"[\s\S]*?@click="emit\('openSettings'\)"[\s\S]*?<\/button>\s*<SlimeCitySoundToggle/,
+)
+assert.match(
+  gamePage,
+  /<SlimeCitySplash\s+v-if="lab.view === 'home'"[\s\S]*?@open-settings="openSettings"/,
+)
 assert.match(gamePage, /class="sc-settings-body kr-scroll"/)
 assert.match(gamePage, /settingsPane === 'audio'/)
 assert.match(gamePage, /settingsPane === 'account'/)
@@ -280,7 +287,10 @@ assert.match(gamePage, /data-testid="slime-card-inspector"/)
 // Silas, 2026-11-11 PT: "Practice is redundant ... change it entirely to Vs."
 assert.match(gamePage, /data-testid="slime-vs-tab"/)
 assert.match(gamePage, /data-testid="slime-vs-back"\s+@click="lab.showVs\(\)"/)
-assert.match(gamePage, /<header-page-bar console-theme="slime-city">/)
+assert.match(
+  gamePage,
+  /<header-page-bar v-if="lab.view !== 'home'" console-theme="slime-city">/,
+)
 assert.doesNotMatch(gamePage, /data-testid="slime-clash-tab"|>\s*PRACTICE\s*</)
 assert.match(gamePage, /<SlimeCityVs v-else-if="lab\.view === 'vs'"/)
 assert.match(gamePage, /data-testid="slime-journey-tab"/)

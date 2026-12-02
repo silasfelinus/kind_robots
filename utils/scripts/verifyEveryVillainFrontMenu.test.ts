@@ -812,10 +812,15 @@ type OriginAttempt = {
   plan: OriginPlan
   turn: number
   survivors: number
+  choice: number
+  choiceFlags: string[]
+  ending: string | null
 }
 
 const originRuns: OriginAttempt[] = []
 const originRetries: OriginAttempt[] = []
+const originAlternativeRuns: OriginAttempt[] = []
+const originAlternativeRetries: OriginAttempt[] = []
 
 function attemptOrigin(
   stageId: string,
@@ -826,12 +831,16 @@ function attemptOrigin(
   perspective: 'hero' | 'villain',
   seed: number,
   plan: OriginPlan,
+  choice: number,
+  requireDecision = false,
 ): OriginAttempt {
   const stage = clonePreset(stageId)
   const live = trainingState(seed, stage, { lead })
   const script = stage.script!
   assert.ok(script)
   let actions = 0
+  const choiceFlags: string[] = []
+  let ending: string | null = null
   const drain = () => {
     for (let guard = 0; guard <= script.scenes.length; guard++) {
       latchScenes(live, script, stage)
@@ -842,11 +851,23 @@ function attemptOrigin(
       while (walk && !walk.done && path.length < 12) {
         const node = walk.nodes.at(-1)
         assert.ok(node?.choices?.length)
-        path.push(perspective === 'villain' && node.choices.length > 1 ? 1 : 0)
+        path.push(node.choices.length > 1 ? choice : 0)
         walk = walkScene(scene, path, { state: live, perspective })
       }
       assert.ok(walk?.done, stageId + ': scene')
       assert.ok(finishScene(live, scene, path, perspective))
+      if (path.length) {
+        for (const effect of walk.effects) {
+          if (effect.kind !== 'flag') continue
+          assert.ok(live.flags?.includes(effect.flag), stageId)
+          choiceFlags.push(effect.flag)
+        }
+        const committed = JSON.stringify(live)
+        assert.equal(finishScene(live, scene, path, perspective), false)
+        assert.equal(JSON.stringify(live), committed, stageId + ': repeated scene')
+      }
+      if (scene.trigger.kind === 'closing')
+        ending = walk.nodes.at(-1)?.id ?? null
     }
     assert.fail(stageId + ': scene queue')
   }
@@ -875,7 +896,9 @@ function attemptOrigin(
           )
           return !!available && useSelectedPower(live, available)
         }
-        if (rescueSelected(live)) {
+        const canFinishRescue =
+          !requireDecision || waiting.length > 1 || choiceFlags.length > 0
+        if (canFinishRescue && rescueSelected(live)) {
           actions++
         } else if (!unlocked && unit.identity === lead && useOriginPower()) {
           actions++
@@ -974,7 +997,11 @@ function attemptOrigin(
       state: live,
       story: { ...createStory(), current: null },
     })
-    assert.ok(loadSave(JSON.stringify(earnedSave)).ok, stageId)
+    const restored = loadSave(JSON.stringify(earnedSave))
+    assert.ok(restored.ok, stageId)
+    assert.deepEqual(restored.save.state.flags, live.flags, stageId)
+    assert.deepEqual(restored.save.state.fired, live.fired, stageId)
+    assert.ok(ending, stageId + ': earned closing scene')
   }
   return {
     stage: stageId,
@@ -987,6 +1014,9 @@ function attemptOrigin(
     plan,
     turn: live.turn,
     survivors: live.units.filter((u) => u.team === 'squad' && u.hp > 0).length,
+    choice,
+    choiceFlags,
+    ending,
   }
 }
 
@@ -998,44 +1028,55 @@ function playOrigin(
   flag: string,
   perspective: 'hero' | 'villain',
 ) {
-  const direct = attemptOrigin(
-    stageId,
-    lead,
-    target,
-    start,
-    flag,
-    perspective,
-    41,
-    'direct',
-  )
-  if (direct.outcome === 'victory') {
-    originRuns.push(direct)
-    return
-  }
-  originRetries.push(direct)
-  // An unsuccessful greedy run is not proof that a level is unwinnable.
-  // Try distinct, reproducible tactics using only legal player actions.
-  // Keep the original result and every failed alternative in the report.
-  for (const seed of [41, 73, 127, 241]) {
-    for (const plan of ['cover', 'fight'] as const) {
-      const attempt = attemptOrigin(
-        stageId,
-        lead,
-        target,
-        start,
-        flag,
-        perspective,
-        seed,
-        plan,
-      )
-      originRetries.push(attempt)
-      if (attempt.outcome === 'victory') {
-        originRuns.push(attempt)
-        return
+  const choose = (
+    choice: number,
+    runs: OriginAttempt[],
+    retries: OriginAttempt[],
+    requireDecision: boolean,
+  ) => {
+    const direct = attemptOrigin(
+      stageId,
+      lead,
+      target,
+      start,
+      flag,
+      perspective,
+      41,
+      'direct',
+      choice,
+      requireDecision,
+    )
+    if (direct.outcome === 'victory') {
+      runs.push(direct)
+      return
+    }
+    retries.push(direct)
+    for (const seed of [41, 73, 127, 241]) {
+      for (const plan of ['cover', 'fight'] as const) {
+        const attempt = attemptOrigin(
+          stageId,
+          lead,
+          target,
+          start,
+          flag,
+          perspective,
+          seed,
+          plan,
+          choice,
+          requireDecision,
+        )
+        retries.push(attempt)
+        if (attempt.outcome === 'victory') {
+          runs.push(attempt)
+          return
+        }
       }
     }
+    runs.push(direct)
   }
-  originRuns.push(direct)
+  const primary = perspective === 'villain' ? 1 : 0
+  choose(primary, originRuns, originRetries, false)
+  choose(1 - primary, originAlternativeRuns, originAlternativeRetries, true)
 }
 
 for (const [stageId, lead, target, start, flag] of [
@@ -1513,6 +1554,33 @@ assert.deepEqual(
   [],
   'all 48 origins must have an earned victory in both allegiances',
 )
+assert.equal(originAlternativeRuns.length, 96)
+assert.deepEqual(
+  originAlternativeRuns.map((run) => run.stage + ':' + run.perspective).sort(),
+  originRuns.map((run) => run.stage + ':' + run.perspective).sort(),
+)
+console.log(
+  'Origin opposite choice coverage: ' + JSON.stringify(originAlternativeRuns),
+)
+console.log(
+  'Origin opposite choice retries: ' + JSON.stringify(originAlternativeRetries),
+)
+for (const opposite of originAlternativeRuns) {
+  const primary = originRuns.find(
+    (run) =>
+      run.stage === opposite.stage && run.perspective === opposite.perspective,
+  )!
+  assert.notEqual(opposite.choice, primary.choice)
+  if (opposite.outcome !== 'victory') continue
+  assert.ok(opposite.choiceFlags.length, opposite.stage + ': choice reached')
+  if (primary.choiceFlags.length) {
+    assert.ok(
+      opposite.choiceFlags.every((flag) => !primary.choiceFlags.includes(flag)),
+      opposite.stage + ': mutually exclusive consequences',
+    )
+    assert.notEqual(opposite.ending, primary.ending, opposite.stage + ': ending')
+  }
+}
 
 // Identity-locked rescue scenarios cannot strand someone without the needed
 // power, even if a saved menu or scripted call bypasses the visual filter.

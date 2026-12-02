@@ -61,8 +61,32 @@ try {
           .at(-1)
           .game.pods.some((p) => p.kind === 'turret'),
       )
+      // Let the first A release reach the cabinet poll before the next action.
+      await wait(120)
+      await page.keyboard.down('ArrowUp')
+      await wait(120)
+      await page.keyboard.up('ArrowUp')
+      await page.waitForFunction(
+        () =>
+          window.__rovers.filter((entry) => !entry.demo).at(-1).game
+            .garageChoice === 11,
+      )
+      await wait(120)
+      await page.keyboard.down('KeyZ')
+      await wait(120)
+      await page.keyboard.up('KeyZ')
+      await page.waitForFunction(
+        () =>
+          window.__rovers.filter((entry) => !entry.demo).at(-1).game.route ===
+          'canyon',
+      )
+      if (shots)
+        await canvas.screenshot({
+          path: path.join(shots, `canyon-fork-${width}.png`),
+        })
       await page.evaluate(() => {
         const game = window.__rovers.filter((entry) => !entry.demo).at(-1).game
+        game.route = undefined
         game.departGarage()
       })
       for (let section = 6; section <= 26; section++) {

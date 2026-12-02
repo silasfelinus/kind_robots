@@ -338,6 +338,7 @@ export type StorytellerRelationship =
 export type StorytellerRelationshipContext = {
   partner: SignaturePowerId
   relationship: StorytellerRelationship
+  source?: 'player-conversation'
 }
 
 const RELATIONSHIP_TESTIMONY: Record<
@@ -395,6 +396,10 @@ export function storytellerRelationshipTestimony(
     context.partner !== 'psychic-earth'
   )
     return ''
+  if (context.relationship === 'interested' && context.source === 'player-conversation')
+    return context.partner === 'tech-birthright'
+      ? 'We had a conversation about feelings. I did not put a date in both calendars. That takes two calendars and two yeses.'
+      : 'We spoke about feelings, not an agreement. I asked for time; neither of us owed the other an answer before we were ready.'
   const table = RELATIONSHIP_TESTIMONY[context.partner]
   return Object.hasOwn(table, context.relationship)
     ? table[context.relationship]

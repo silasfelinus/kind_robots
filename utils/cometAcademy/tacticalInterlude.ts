@@ -1,6 +1,7 @@
 import { campaignStagesFor } from './identityCampaignStages'
 import { identityFor } from './identityArcs'
 import { personalCounterpart } from './identitySerial'
+import { promCrossfireTestimony } from './promCrossfireAlliance'
 import { henchmanForVillain } from './villainHenchmen'
 import { rivalArenaFor, originArenaFor, shiftRivalArena } from './rivalArenas'
 import { gridDistance, tileAt, type Point } from '../everyVillainTactics/combat'
@@ -63,13 +64,17 @@ export function tacticalOpening(run: AcademyRun): string {
   const player = identityFor(run.signature)
   const foe = identityFor(run.opponentSignature)
   const lair = campaignStagesFor(foe.signature)
+  const testimony = promCrossfireTestimony(run)
+  const frame = (text: string) => testimony ? text + ' ' + testimony : text
   if (run.day < 15) {
     const origin = campaignStagesFor(run.signature).opening
-    return `${player.hero.alias}: ${origin.inciting} ${origin.powerUse} ${origin.choice} An unidentified opponent is already moving to stop you.`
+    return frame(`${player.hero.alias}: ${origin.inciting} ${origin.powerUse} ${origin.choice} An unidentified opponent is already moving to stop you.`)
   }
-  return tacticalRoleFor(run) === 'villain'
-    ? `${foe.hero.alias} is defending ${lair.lair.venue} from your raid. ${foe.heroDecision} ${player.villainDecision} Your squad must choose what it is prepared to destroy.`
-    : `${foe.villain.alias} has turned ${lair.lair.venue} into a trap. ${foe.quests.antagonist} ${lair.lair.secret} Your team must choose what it is prepared to save.`
+  return frame(
+    tacticalRoleFor(run) === 'villain'
+      ? `${foe.hero.alias} is defending ${lair.lair.venue} from your raid. ${foe.heroDecision} ${player.villainDecision} Your squad must choose what it is prepared to destroy.`
+      : `${foe.villain.alias} has turned ${lair.lair.venue} into a trap. ${foe.quests.antagonist} ${lair.lair.secret} Your team must choose what it is prepared to save.`,
+  )
 }
 
 function battleSeed(run: AcademyRun, caseId: string): number {

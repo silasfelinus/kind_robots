@@ -3,6 +3,8 @@ import {
   personalPartnerCast,
   personalPartnerChoices,
 } from '../everyVillainTactics/personalCasts'
+import { storytellerRelationshipTestimony, type StorytellerRelationshipContext } from '../everyVillainTactics/crossfireStorytellers'
+import { identityFor } from './identityArcs'
 import type { AcademyRun } from './rules'
 import type { SignaturePowerId } from './specialPowers'
 
@@ -71,4 +73,40 @@ export function validPromCrossfireAlliance(
     choice.opposing === cast.rivals[1] &&
     run.opponentSignature === cast.foil,
   )
+}
+
+export function promCrossfireRelationshipContext(
+  run: AcademyRun,
+): StorytellerRelationshipContext | undefined {
+  const alliance = run.crossfireAlliance
+  if (!alliance || !validPromCrossfireAlliance(alliance, run)) return undefined
+  const history = (run.identityHistory ?? []).filter(
+    (entry) => entry.day <= run.day,
+  )
+  const bond = history.find((entry) => entry.day === 12)?.choice
+  const crisis = history.find((entry) => entry.day === 21)?.choice
+  const reckoning = history.find((entry) => entry.day === 27)
+  // A field alliance isn't consent. The personal chapter saves a conversation,
+  // not an independent romantic agreement; never reconstruct one from standing.
+  if (crisis === 'leverage' || reckoning) return undefined
+  if (bond === 'ally')
+    return { partner: alliance.chosen, relationship: 'platonic' }
+  if (bond === 'court')
+    return {
+      partner: alliance.chosen,
+      relationship: 'interested',
+      source: 'player-conversation',
+    }
+  return undefined
+}
+
+export function promCrossfireTestimony(run: AcademyRun): string {
+  const context = promCrossfireRelationshipContext(run)
+  if (!context || !run.signature) return ''
+  const text = storytellerRelationshipTestimony(
+    run.signature,
+    context.partner,
+    context,
+  )
+  return text ? identityFor(context.partner).hero.alias + ': “' + text + '”' : ''
 }

@@ -939,7 +939,9 @@ class RoverRamble implements ArcadeGameInstance {
     } else if (this.route === 'canyon') {
       layout.cues = layout.cues.filter((_, i) => i % 3 !== 0)
       this.obstacles.push(newOb('mine', start + 230, 0))
-      for (const cue of layout.cues.filter((c) => c.kind === 'bomber').slice(0, 2)) {
+      for (const cue of layout.cues
+        .filter((c) => c.kind === 'bomber')
+        .slice(0, 2)) {
         const x = cue.x + 140
         if (!this.obstacles.some((o) => Math.abs(o.x - x) < 55))
           this.obstacles.push(newOb('mine', x, 0))
@@ -1838,10 +1840,14 @@ class RoverRamble implements ArcadeGameInstance {
     const sub =
       spare > 0 ? `${spare} SECONDS UNDER PAR  +${bonus}` : `+${bonus}`
     if (isOutpost(index)) {
-      const data = checkpointReport(def.moon, {
-        ticks: this.moonTicks,
-        crashes: this.moonCrashes,
-      }, this.route)
+      const data = checkpointReport(
+        def.moon,
+        {
+          ticks: this.moonTicks,
+          crashes: this.moonCrashes,
+        },
+        this.route,
+      )
       this.addScore(data.bonus, W / 2, 140)
       this.report = { data, ticks: REPORT_TICKS }
       const delivered = this.pods.filter((p) => p.cargo).length
@@ -2374,13 +2380,31 @@ class RoverRamble implements ArcadeGameInstance {
           outline: INK,
         })
     })
-    const preview = this.garageChoice === 10 ? 'ridge' : this.garageChoice === 11 ? 'canyon' : this.route
-    const routeHint = preview === 'ridge' ? 'AIR THREATS / HIGH GEMS' : preview === 'canyon' ? 'GROUND THREATS / LOW GEMS' : 'CHOOSE A FORK'
-    drawText(g, this.scout
-      ? `${routeHint} / PAR ${moonPar(this.moon, preview)}S`
-      : `FORK PAR ${moonPar(this.moon, 'ridge')}S / ${moonPar(this.moon, 'canyon')}S`, W / 2, 187, {
-      align: 'center', color: RAMPS.gold[4], outline: INK,
-    })
+    const preview =
+      this.garageChoice === 10
+        ? 'ridge'
+        : this.garageChoice === 11
+          ? 'canyon'
+          : this.route
+    const routeHint =
+      preview === 'ridge'
+        ? 'AIR THREATS / HIGH GEMS'
+        : preview === 'canyon'
+          ? 'GROUND THREATS / LOW GEMS'
+          : 'CHOOSE A FORK'
+    drawText(
+      g,
+      this.scout
+        ? `${routeHint} / PAR ${moonPar(this.moon, preview)}S`
+        : `FORK PAR ${moonPar(this.moon, 'ridge')}S / ${moonPar(this.moon, 'canyon')}S`,
+      W / 2,
+      187,
+      {
+        align: 'center',
+        color: RAMPS.gold[4],
+        outline: INK,
+      },
+    )
     drawText(
       g,
       `A SELECT   B DEPART   ${(this.route ?? 'STANDARD').toUpperCase()}`,
@@ -3049,7 +3073,11 @@ class RoverRamble implements ArcadeGameInstance {
       outline: INK,
     })
     this.renderRearView(g)
-    if (this.route) drawText(g, this.route === 'ridge' ? '^ RIDGE' : 'V CANYON', 147, 30, { color: RAMPS.teal[4], outline: INK })
+    if (this.route)
+      drawText(g, this.route === 'ridge' ? '^ RIDGE' : 'V CANYON', 147, 30, {
+        color: RAMPS.teal[4],
+        outline: INK,
+      })
     drawText(g, `GEMS ${this.gems.size}/25`, 65, 30, {
       color: RAMPS.purple[4],
       outline: INK,

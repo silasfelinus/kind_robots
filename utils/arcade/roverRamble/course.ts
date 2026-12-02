@@ -332,7 +332,11 @@ export function moonPar(moon: number, route?: RallyRoute): number {
 }
 
 /** The time board at an outpost: your time against par, the stamps and what they pay. */
-export function checkpointReport(moon: number, run: MoonRun, route?: RallyRoute): Report {
+export function checkpointReport(
+  moon: number,
+  run: MoonRun,
+  route?: RallyRoute,
+): Report {
   const par = moonPar(moon, route)
   const seconds = Math.round(run.ticks / 60)
   const underPar = seconds <= par

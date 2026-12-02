@@ -170,6 +170,52 @@ const monster = vtQuestOutcome(opening, quest('scheme', 2), {
 assert.equal(monster.monsters, 2, 'a monster raises the requirement')
 assert.equal(monster.met, false)
 
+const bondId = 'bond-tech-genius'
+const bond = opening.cards[bondId]!
+assert.ok(bond.teamUp, 'the bond card is a team-up card')
+assert.ok(bond.teamUp!.partners.includes('partner-tech-genius'))
+assert.ok(bond.teamUp!.partners.includes('sig-accident-fire'))
+const together = vtQuestOutcome(opening, quest('guard', 6), {
+  player: withCards(opening, [bondId, 'partner-tech-genius'], 'player'),
+  rival: withCards(opening, ['basic-haymaker', 'basic-haymaker'], 'rival'),
+})
+assert.equal(
+  together.teamUps.player,
+  bond.teamUp!.move,
+  'the duo fires its move',
+)
+assert.ok(
+  together.contribution.player >= 7,
+  'a scheme duo still works a guard quest, with its bonus',
+)
+assert.equal(together.met, true)
+assert.ok(
+  together.fired.some(
+    (entry) =>
+      entry.side === 'player' && bond.teamUp!.bonus.includes(entry.bonus),
+  ),
+  'the team-up move pays out',
+)
+const raided = vtQuestOutcome(opening, quest('scheme', 4), {
+  player: withCards(opening, [bondId, 'sig-accident-fire'], 'player'),
+  rival: withCards(
+    opening,
+    ['basic-haymaker', 'basic-haymaker', 'basic-haymaker'],
+    'rival',
+  ),
+})
+assert.ok(raided.contribution.player >= 8, 'raids cannot knock a duo down')
+const apart = vtQuestOutcome(opening, quest('scheme', 4), {
+  player: withCards(opening, [bondId], 'player'),
+  rival: [],
+})
+assert.equal(
+  apart.teamUps.player,
+  undefined,
+  'a bond card alone is just a card',
+)
+assert.equal(apart.contribution.player, 3)
+
 const played = opening.sides.player.hand[0]!
 const after = vtResolveRound(opening, {
   player: [{ uid: played.uid, quest: 0 }],

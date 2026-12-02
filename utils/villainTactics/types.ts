@@ -34,6 +34,17 @@ export interface VtStage {
   bonus: VtBonus[]
 }
 
+/** Silas, 2026-12-02 PT: "a special team up card, so the romances work
+ * better when played together to do something cool". The bond card names the
+ * cards it teams up with; played on the same quest as one of them, the pair
+ * becomes a duo move. */
+export interface VtTeamUp {
+  partners: string[]
+  move: string
+  style: 'romance' | 'friendship'
+  bonus: VtBonus[]
+}
+
 export interface VtCard {
   id: string
   name: string
@@ -44,6 +55,7 @@ export interface VtCard {
   art: string | null
   flavor: string
   stages: [VtStage, VtStage, VtStage]
+  teamUp?: VtTeamUp
 }
 
 export interface VtInstance {
@@ -105,6 +117,7 @@ export interface VtQuestResult {
   top: VtSide | 'tie' | null
   renown: Record<VtSide, number>
   notes: string[]
+  teamUps: Partial<Record<VtSide, string>>
 }
 
 /** Gadget-driven tweaks for one side of a fight. */
@@ -139,6 +152,7 @@ export interface VtTeam {
   partner: SignaturePowerId
   allegiance: VtAllegiance
   bond: boolean
+  bondPath?: 'romance' | 'friendship'
 }
 
 export interface VtBattleOptions {

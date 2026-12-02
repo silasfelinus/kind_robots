@@ -117,6 +117,7 @@
         :level="entry.level"
         :power="vtPower(battle, 'player', entry)"
         :selected="store.selectedCard === entry.uid || isPlanned(entry.uid)"
+        :team-ready="teamReady(entry.cardId)"
         :disabled="!store.canPlan"
         @click="store.selectCard(entry.uid)"
       />
@@ -150,6 +151,15 @@ function assignedTo(index: number): VtInstance[] {
       current.sides.player.hand.find((card) => card.uid === entry.uid),
     )
     .filter((entry): entry is VtInstance => !!entry)
+}
+
+function teamReady(cardId: string) {
+  const current = battle.value
+  const teamUp = current?.cards[cardId]?.teamUp
+  if (!current || !teamUp) return false
+  return current.sides.player.hand.some((entry) =>
+    teamUp.partners.includes(entry.cardId),
+  )
 }
 
 function isPlanned(uid: number) {

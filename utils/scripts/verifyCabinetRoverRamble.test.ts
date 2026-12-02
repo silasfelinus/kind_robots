@@ -584,6 +584,9 @@ assert.equal(checkpointReport(4, { ticks: 1, crashes: 1 }).name, 'THE FAR SIDE')
   g.wx = g.sectionStart + g.sectionLen - 3
   const before = g.score
   run(g, 5)
+  assert.equal(g.guardian?.kind, 'mischief', 'Z requires the finale')
+  assert.equal(g.won, false)
+  for (let i = 0; i < 9; i++) g.damageGuardian()
   assert.ok(g.over && g.won, 'finishing Z wins the rally')
   assert.ok(g.lives >= 3, 'with no rover lost')
   assert.ok(g.score - before >= 5000, 'and pays the finish bonus')
@@ -819,4 +822,23 @@ for (const section of [10, 15]) {
   assert.equal(b.phase, 2)
   assert.equal(b.health, 4)
 }
-console.log('Rover Ramble course, Tow Train, Rime and Cinder: ok')
+{
+  const p = COURSE.slice(15, 20).flatMap((section, i) =>
+    terrainFor(3, layoutSection(section, sectionStart(i + 15), mulberry32(3)).places),
+  )
+  for (const kind of ['crystal', 'floating', 'well'])
+    assert.ok(p.some((o) => o.kind === kind))
+  assert.equal(guardianForSection(20), 'geode')
+  assert.equal(guardianForSection(26), 'mischief')
+  const low = bare()
+  low.startSection(16)
+  low.obstacles = []
+  low.cues = []
+  const normal = bare()
+  low.update(press('up'))
+  normal.update(press('up'))
+  run(low, 25)
+  run(normal, 25)
+  assert.ok(low.alt > normal.alt, 'Prism has lower gravity')
+}
+console.log('Rover Ramble course, Tow Train, Rime, Cinder, Prism and Far Side: ok')

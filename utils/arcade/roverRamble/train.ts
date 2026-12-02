@@ -25,6 +25,8 @@ export const GARAGE_ITEMS = [
   'PAINT JOB',
   'ROUTE SCOUT',
   'DEPART',
+  'RIDGE ROAD',
+  'CANYON ROAD',
 ] as const
 
 export function resetTrail(x: number): TrailPoint[] {
@@ -66,6 +68,9 @@ export type RallySave = {
   paint: number
   scout: boolean
   pods: Pod[]
+  route?: 'ridge' | 'canyon'
+  gems?: number[]
+  rallyCleared?: boolean
 }
 
 const integer = (n: unknown, min: number, max: number): n is number =>
@@ -99,5 +104,8 @@ export function readRallySave(raw: unknown): RallySave | null {
     paint: integer(s.paint, 0, 2) ? s.paint : 0,
     scout: s.scout === true,
     pods: s.pods.map((p) => ({ kind: p.kind, cargo: p.cargo })),
+    ...(s.route === 'ridge' || s.route === 'canyon' ? { route: s.route } : {}),
+    ...(Array.isArray(s.gems) ? { gems: [...new Set(s.gems.filter((n) => integer(n, 1, 25)))] } : {}),
+    ...(s.rallyCleared === true ? { rallyCleared: true } : {}),
   }
 }

@@ -23,6 +23,7 @@ on:
       - 'utils/scripts/verifyCabinetRepairRampagePilot.test.ts'
       - 'utils/scripts/verifyCabinetRepairRampageRegions.test.ts'
       - 'utils/scripts/verifyRepairRampageHarbour.test.ts'
+      - 'utils/scripts/verifyCabinetCocoaCounter*.test.ts'
       - 'utils/scripts/verifySavePlumberFrontPage.test.ts'
       - 'utils/scripts/verifySavePlumberBossTaunts.test.ts'
       - 'utils/scripts/verifySavePlumberReading.test.ts'
@@ -201,6 +202,16 @@ jobs:
         run: node utils/scripts/verifyRepairRampageCabinet.browser.test.mjs
         env:
           REPAIR_RAMPAGE_SHOTS: cabinet-contract-shots/repair-rampage
+      - name: Cocoa Counter — orders and continuous tour through Moonbase and Clocktower
+        if: always()
+        run: |
+          npx tsx utils/scripts/verifyCabinetCocoaCounterOrders.test.ts
+          npx tsx utils/scripts/verifyCabinetCocoaCounterTour.test.ts
+      - name: Cocoa Counter — Moonbase and Clocktower at 390/768/1440
+        if: always()
+        run: node utils/scripts/verifyCocoaCounterCabinet.browser.test.mjs
+        env:
+          COCOA_COUNTER_SHOTS: cabinet-contract-shots/cocoa-counter
       - name: Preserve cabinet states
         if: always()
         uses: actions/upload-artifact@v4

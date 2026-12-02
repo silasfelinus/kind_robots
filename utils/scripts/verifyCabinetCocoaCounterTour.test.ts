@@ -1,11 +1,8 @@
 // /utils/scripts/verifyCabinetCocoaCounterTour.test.ts
 //
-// Cocoa Counter depth pass, slice 2 (conductor kr-arcade/t-123), the Snowdrop Cafe and the Seaside
-// Smoothie Shack: the tour's select screen and save/resume per venue, boardwalk gaps that sink slow
-// mugs, the toddler-bot, the trio, the surfer-bot, the seagull-bot and the VIP, the Snow Golem
-// Regular and Captain Crab, the Marshmallow Mix-up and Catch the Coconuts, the Cafe Fund shop and
-// golden mugs 1-2. Ends with a pilot probe that plays the whole tour so far and shows runs still
-// end, under the registry ceiling, with the attract demo still scoring nothing.
+// Cocoa Counter depth pass, slices 2–3 (conductor kr-arcade/t-123 and t-124).
+// The pilot drives every shift and both new regulars with input frames, then
+// checks the handoff to Endless. The attract demo still scores nothing.
 //
 //   npx tsx utils/scripts/verifyCabinetCocoaCounterTour.test.ts
 
@@ -639,13 +636,20 @@ function pour(game: Game, topping: Topping, row = game.row) {
   const tour = (seed: number) => {
     const game = open({ seed, selectScreen: true })
     const stages = new Set<string>()
+    const shifts = new Set<string>()
+    const phases = new Set<string>()
     let ticks = 0
     for (; ticks < 60 * 60 * 60 && !game.over; ticks++) {
       game.update(game.demoInput())
       stages.add(`${game.mode}:${game.stage}:${game.venueIndex}`)
+      if (game.mode === 'tour' && game.stage === 'play') {
+        shifts.add(`${game.venueIndex}:${game.shift}`)
+        for (const robot of game.robots)
+          if (robot.boss) phases.add(`${robot.boss.kind}:${robot.boss.stage}`)
+      }
       if (ticks % 400 === 0) game.render(g)
     }
-    return { game, stages, ticks }
+    return { game, stages, shifts, phases, ticks }
   }
   const one = tour(11)
   const again = tour(11)
@@ -661,8 +665,38 @@ function pour(game: Game, topping: Topping, row = game.row) {
     'tour:bonus:1',
     'tour:shop:1',
     'tour:title:2',
+    'tour:bonus:2',
+    'tour:shop:2',
+    'tour:title:3',
+    'tour:bonus:3',
+    'tour:tourEnd:3',
+    'endless:play:3',
   ])
     assert.ok(one.stages.has(s), `the pilot reaches ${s}`)
+  for (const [index, boss] of [
+    [2, 'mothership'],
+    [3, 'clock'],
+  ] as const) {
+    for (let shift = 1; shift <= RUSH_HOUR; shift++)
+      assert.ok(
+        one.shifts.has(`${index}:${shift}`),
+        `venue ${index}: shift ${shift}`,
+      )
+    for (let stage = 0; stage < BOSSES[boss].hp.length; stage++)
+      assert.ok(
+        one.phases.has(`${boss}:${stage}`),
+        `${boss}: phase ${stage + 1}`,
+      )
+  }
+  assert.deepEqual(
+    [...one.game.golden],
+    VENUES.map(({ id }) => id),
+  )
+  assert.deepEqual(
+    readCocoaSave(one.game.save),
+    { v: 1, golden: VENUES.map(({ id }) => id), tour: null },
+    'completion keeps every golden mug and retires the tour checkpoint',
+  )
   console.log(
     `tour pilot: score ${one.game.score}, ${one.ticks} ticks, golden ${[...one.game.golden]}`,
   )

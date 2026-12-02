@@ -226,6 +226,24 @@ function partnerRole(family: VtFamily): VtRole {
   return VT_FAMILY_SIGNATURE[family].role
 }
 
+/** Extra power a bond duo gets when it teams up. */
+export const VT_TEAM_UP_POWER = 2
+
+/** Each partner family gives the duo its signature move. */
+export const VT_TEAM_UP_MOVES: Record<
+  VtFamily,
+  { move: string; bonus: VtBonus[] }
+> = {
+  blaze: { move: 'Firestorm', bonus: [steal(2)] },
+  strike: { move: 'Double Strike', bonus: [steal(1), renown(1)] },
+  glide: { move: 'Sky Rescue', bonus: [draw(2)] },
+  rally: { move: 'Crowd Goes Wild', bonus: [renown(2)] },
+  bulwark: { move: 'Shield Wall', bonus: [draw(1), evolve(1)] },
+  aegis: { move: 'Guardian Vow', bonus: [evolve(2)] },
+  undertow: { move: 'Riptide Rendezvous', bonus: [steal(1), draw(1)] },
+  analyze: { move: 'Perfect Plan', bonus: [trim(1), evolve(1)] },
+}
+
 export function vtTeamCards(team: VtTeam): VtCard[] {
   const { allegiance } = team
   const lead = vtFighter(team.lead, allegiance)
@@ -327,17 +345,35 @@ export function vtTeamCards(team: VtTeam): VtCard[] {
         ),
   ]
   if (team.bond) {
+    const style = team.bondPath ?? 'romance'
     cards.push(
       card(
         `bond-${team.partner}`,
-        `${partner.alias}'s Promise`,
+        style === 'romance'
+          ? `${partner.alias}'s Promise`
+          : `${partner.alias} Has Your Back`,
         'scheme',
         'bond',
         stages(
           [3, 4, 5],
           [[renown(1)], [renown(1), evolve(1)], [renown(2), evolve(1)]],
         ),
-        { owner: team.partner, art: partner.art, flavor: partnerArc.romance },
+        {
+          owner: team.partner,
+          art: partner.art,
+          flavor:
+            style === 'romance' ? partnerArc.romance : partnerArc.sidekick,
+          teamUp: {
+            partners: [
+              `partner-${team.partner}`,
+              `sig-${team.partner}`,
+              `sig-${team.lead}`,
+            ],
+            move: VT_TEAM_UP_MOVES[partnerFamily].move,
+            style,
+            bonus: VT_TEAM_UP_MOVES[partnerFamily].bonus,
+          },
+        },
       ),
     )
   }
@@ -406,6 +442,12 @@ const ROLE_TEXT: Record<VtRole, (power: number) => string> = {
   scheme: (power) => `Scheme ${power}: works the quest`,
   monster: (power) => `Monster ${power}: the quest needs ${power} more`,
   trick: () => 'Trick',
+}
+
+export function vtTeamUpText(found: VtCard): string {
+  if (!found.teamUp) return ''
+  const bonus = found.teamUp.bonus.map(vtBonusText).join(', ')
+  return `Team-up (${found.teamUp.style === 'romance' ? 'power couple' : 'best friends'}): on the same quest as your partner's card or your signature, the duo works any quest, gains +${VT_TEAM_UP_POWER} and can't be raided. ${found.teamUp.move}: ${bonus}.`
 }
 
 export function vtStageText(found: VtCard, level: VtLevel): string {

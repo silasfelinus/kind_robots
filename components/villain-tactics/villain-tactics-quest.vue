@@ -63,6 +63,13 @@
             >· monster +{{ result.monsters }}</template
           >
         </p>
+        <p
+          v-for="(move, side) in result.teamUps"
+          :key="side"
+          class="badge badge-secondary badge-sm font-bold"
+        >
+          {{ side === 'player' ? 'Your' : 'Rival' }} team-up: {{ move }}
+        </p>
         <p class="text-[0.65rem] leading-snug opacity-80">
           {{ result.notes.join(' ') }}
         </p>

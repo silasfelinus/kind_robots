@@ -10,7 +10,7 @@
 // raids (and only pay off when they do), schemes do the quest work an idle
 // guard can't. Same against same, the bigger numbers win. Pure and seeded.
 import { identityFor } from '../cometAcademy/identityArcs'
-import { vtStageOf, vtStarterDeck } from './cards'
+import { vtStageOf, vtStarterDeck, VT_TEAM_UP_POWER } from './cards'
 import { VT_QUEST_IDS, vtQuestTemplate } from './quests'
 import { vtFighter } from './roster'
 import type {
@@ -342,8 +342,16 @@ export function vtQuestOutcome(
   played: Record<VtSide, VtInstance[]>,
 ): VtQuestOutcome {
   const sides: VtSide[] = ['player', 'rival']
+  const duo = {
+    player: teamUp(state, played.player),
+    rival: teamUp(state, played.rival),
+  }
+  const rest = {
+    player: played.player.filter((entry) => !duo.player?.uids.has(entry.uid)),
+    rival: played.rival.filter((entry) => !duo.rival?.uids.has(entry.uid)),
+  }
   const power = (side: VtSide, role: VtRole) =>
-    sumRole(state, side, played[side], role)
+    sumRole(state, side, rest[side], role)
   const raid = {
     player: power('player', 'raid'),
     rival: power('rival', 'raid'),
@@ -379,6 +387,16 @@ export function vtQuestOutcome(
           ? guard[side]
           : Math.max(0, scheme[side] - through)
     }
+  }
+  const teamUps: Partial<Record<VtSide, string>> = {}
+  for (const side of sides) {
+    const pair = duo[side]
+    if (!pair) continue
+    contribution[side] += pair.power
+    teamUps[side] = pair.move
+    notes.push(
+      `Team-up! ${state.sides[side].lead.alias} and ${state.sides[side].partner.alias}: ${pair.move}.`,
+    )
   }
   const total = contribution.player + contribution.rival
   const met = total >= quest.requirement + monsters
@@ -420,8 +438,15 @@ export function vtQuestOutcome(
   }
   const fired: { side: VtSide; bonus: VtBonus }[] = []
   for (const side of sides) {
+    for (const bonus of duo[side]?.bonus ?? []) fired.push({ side, bonus })
     for (const entry of played[side]) {
       const found = vtCard(state, entry)
+      if (duo[side]?.uids.has(entry.uid)) {
+        if (met)
+          for (const bonus of vtStageOf(found, entry.level).bonus)
+            fired.push({ side, bonus })
+        continue
+      }
       const fires =
         found.role === 'trick' ||
         (found.role === 'raid' && landed[side]) ||
@@ -442,8 +467,50 @@ export function vtQuestOutcome(
     top,
     renown,
     notes,
+    teamUps,
     fired,
   }
+}
+
+interface VtDuo {
+  uids: Set<number>
+  power: number
+  move: string
+  bonus: VtBonus[]
+}
+
+/** A bond card and one of its named partners on the same quest act as one
+ * duo: their power works any quest, gets a bonus and ignores raids. Inside a
+ * duo every member pulls at least its level + 1, tricks included. */
+function teamUp(state: VtBattle, cards: VtInstance[]): VtDuo | null {
+  for (const entry of cards) {
+    const found = vtCard(state, entry)
+    if (!found.teamUp) continue
+    const partners = cards.filter(
+      (other) =>
+        other.uid !== entry.uid &&
+        found.teamUp!.partners.includes(other.cardId),
+    )
+    if (!partners.length) continue
+    const members = [entry, ...partners]
+    const power =
+      members.reduce(
+        (sum, member) =>
+          sum +
+          Math.max(
+            vtStageOf(vtCard(state, member), member.level).power,
+            member.level + 1,
+          ),
+        0,
+      ) + VT_TEAM_UP_POWER
+    return {
+      uids: new Set(members.map((member) => member.uid)),
+      power,
+      move: found.teamUp.move,
+      bonus: found.teamUp.bonus,
+    }
+  }
+  return null
 }
 
 function cloneBattle(state: VtBattle): VtBattle {

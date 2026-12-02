@@ -22,7 +22,7 @@ tutorial:
     work. A quest names the work it needs and how much. Met quests pay
     renown, most to the biggest contributor; failed quests cost whoever put
     in less, and a monster makes a quest harder and dumps the failure on
-    the other side. Every card you play comes back one level stronger. Road
+    the other side. Your partner's bond card is a team-up: send it to the same quest as your partner's card or your signature and the duo works any quest, ignores raids and fires its signature move. Every card you play comes back one level stronger. Road
     to Graduation strings fights, mysteries, the Mad Science Lab, shops and
     date nights into a three-act run; gadgets shrink your deck, auto-evolve
     cards and power you up.

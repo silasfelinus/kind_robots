@@ -598,7 +598,11 @@ function gainGadget(run: VtRun, id: VtGadgetId): string {
 function earnBond(run: VtRun): string {
   if (run.bond.earned || run.bond.points < VT_BOND_TO_EARN) return ''
   run.bond.earned = true
-  run.team = { ...run.team, bond: true }
+  run.team = {
+    ...run.team,
+    bond: true,
+    bondPath: run.bond.path === 'romance' ? 'romance' : 'friendship',
+  }
   const found = vtTeamCards(run.team).find((entry) => entry.tier === 'bond')
   if (!found) return ''
   run.cards[found.id] = found

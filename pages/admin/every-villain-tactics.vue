@@ -2120,10 +2120,23 @@
                 type="button"
                 class="evt-dossier-select"
                 data-testid="tactics-dossier-select"
+                :aria-disabled="
+                  store.leadIsOpen(inspectedSignature) ? undefined : 'true'
+                "
                 @click="store.chooseLead(inspectedSignature)"
               >
-                ASSIGN AS SQUAD LEAD →
+                {{
+                  store.leadIsOpen(inspectedSignature)
+                    ? 'ASSIGN AS SQUAD LEAD →'
+                    : 'ORIGIN LOCKED'
+                }}
               </button>
+              <small
+                v-if="!store.leadIsOpen(inspectedSignature)"
+                class="evt-dossier-locked"
+                data-testid="tactics-dossier-locked"
+                >{{ lockedOriginMessage(inspectedSignature) }}</small
+              >
               <div
                 class="evt-comic-buttons"
                 aria-label="Preview illustrated character introductions"
@@ -2173,6 +2186,7 @@ import {
   reviewedIdentityArtwork,
 } from '~/utils/cometAcademy/artSlots'
 import type { SignaturePowerId } from '~/utils/cometAcademy/specialPowers'
+import { lockedOriginMessage } from '~/utils/cometAcademy/originGates'
 import { EVERY_VILLAIN_TACTICS } from '~/utils/playbookKit/games/everyVillainTactics'
 import { useEveryVillainTacticsStore } from '~/stores/everyVillainTacticsStore'
 import { usePlaybookKitStore } from '~/stores/playbookKitStore'
@@ -4371,6 +4385,17 @@ onBeforeUnmount(() => {
   font-size: 0.68rem;
   line-height: 1.4;
   color: #bbcbda;
+}
+.evt-dossier-select[aria-disabled='true'] {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+.evt-dossier-locked {
+  display: block;
+  padding-top: 4px;
+  font-size: 0.68rem;
+  line-height: 1.4;
+  color: #ffe9a8;
 }
 .evt-dossier-select {
   width: 100%;

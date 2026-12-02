@@ -18,6 +18,20 @@ import {
 } from '~/utils/cometAcademy/specialPowers'
 import { defineStore } from 'pinia'
 import { useAchievementStore } from './achievementStore'
+import { useUserStore } from './userStore'
+import {
+  applyPromFacts,
+  emptyOriginGates,
+  grantVeteranOrigins,
+  loadOriginGates,
+  lockedOriginMessage,
+  markOriginsSeen,
+  originOpen,
+  originUnlockNotice,
+  saveOriginGates,
+  signatureOpen,
+  type OriginGateLedger,
+} from '~/utils/cometAcademy/originGates'
 import {
   NO_ACADEMY_FACTS,
   academyDeedAchievements,
@@ -114,6 +128,10 @@ export const useCometAcademyStore = defineStore('cometAcademy', () => {
   const settings = ref<PromSettings>({ ...DEFAULT_SETTINGS })
   const dossiers = ref<string[]>([])
   const termArchive = ref<AcademyTermPage[]>([])
+  // Which origins the player may start as. Shared with Every Villain Tactics.
+  const originGates = ref<OriginGateLedger>(emptyOriginGates())
+  /** Set when a deed opens an origin mid-term; the page shows and clears it. */
+  const originNotice = ref('')
   // What the term had already earned at the last action, so the next action
   // awards only what it newly earned. A load or import resets it silently.
   let deedFacts = NO_ACADEMY_FACTS
@@ -134,6 +152,64 @@ export const useCometAcademyStore = defineStore('cometAcademy', () => {
       ),
     )
     deedFacts = facts
+  }
+
+  function gateStorage() {
+    try {
+      return typeof localStorage === 'undefined' ? null : localStorage
+    } catch {
+      return null
+    }
+  }
+  const gateViewer = () => ({ admin: useUserStore().isAdmin })
+  const originIsOpen = (origin: string) =>
+    originOpen(originGates.value, origin, gateViewer())
+
+  /**
+   * Opens every origin the Yearbook now proves. Identities already played
+   * keep their origin without fanfare; a deed earned during play is announced.
+   */
+  function syncOriginGates(announce: boolean) {
+    const now = Date.now()
+    const played = Object.keys(yearbook.value)
+    if (run.value?.signature) played.push(run.value.signature)
+    const veteran = grantVeteranOrigins(originGates.value, played, now)
+    const facts = yearbookFacts(yearbook.value, dossiers.value)
+    const earned = applyPromFacts(
+      veteran.ledger,
+      {
+        mantles: facts.forms,
+        graduations: facts.graduatedAs,
+        endings: facts.endings,
+        dossiers: facts.dossiers,
+      },
+      now,
+    )
+    if (earned.ledger === originGates.value) return
+    originGates.value = saveOriginGates(gateStorage(), earned.ledger)
+    if (announce && earned.granted.length)
+      originNotice.value = originUnlockNotice(earned.granted)
+  }
+  /** The picker calls this once the player has looked at a new origin. */
+  function acknowledgeOrigins(origins?: readonly string[]) {
+    const next = markOriginsSeen(originGates.value, origins)
+    if (next === originGates.value) return
+    originGates.value = saveOriginGates(gateStorage(), next)
+  }
+  /** Playtest override; `originOpen` honours it for admins only. */
+  function setFullRoster(open: boolean) {
+    if (originGates.value.fullRoster === open) return
+    originGates.value = saveOriginGates(gateStorage(), {
+      ...originGates.value,
+      fullRoster: open,
+    })
+  }
+  function clearOriginNotice() {
+    originNotice.value = ''
+  }
+  function requireOpenOrigin(signature?: SignaturePowerId) {
+    if (signature && !signatureOpen(originGates.value, signature, gateViewer()))
+      throw new Error(lockedOriginMessage(signature))
   }
 
   function recordDossier() {
@@ -196,6 +272,7 @@ export const useCometAcademyStore = defineStore('cometAcademy', () => {
       storageWarning.value =
         'This browser cannot save your term. Keep the page open to continue.'
     }
+    syncOriginGates(true)
     awardDeeds(before)
   }
 
@@ -270,6 +347,8 @@ export const useCometAcademyStore = defineStore('cometAcademy', () => {
       storageWarning.value =
         'Your previous save could not be loaded. You can begin a new term.'
     }
+    originGates.value = loadOriginGates(gateStorage())
+    syncOriginGates(false)
     if (run.value?.phase === 'ending') {
       const count = termArchive.value.length
       recordTerm()
@@ -300,6 +379,7 @@ export const useCometAcademyStore = defineStore('cometAcademy', () => {
       throw new Error(
         'Earn the mantle during a previous campaign before replaying it',
       )
+    requireOpenOrigin(signature)
     run.value = startFullAcademy(
       power,
       Date.now(),
@@ -322,6 +402,7 @@ export const useCometAcademyStore = defineStore('cometAcademy', () => {
     signature?: SignaturePowerId,
     vow?: PowerVowId,
   ) {
+    requireOpenOrigin(signature)
     run.value = startAcademy(power, Date.now(), signature, vow)
     recordIdentity(true)
     usePlaybookRunReviewStore().begin(
@@ -640,6 +721,12 @@ export const useCometAcademyStore = defineStore('cometAcademy', () => {
     settings,
     dossiers,
     termArchive,
+    originGates,
+    originNotice,
+    originIsOpen,
+    acknowledgeOrigins,
+    setFullRoster,
+    clearOriginNotice,
     load,
     begin,
     beginFirstWeek,

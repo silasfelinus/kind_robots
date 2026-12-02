@@ -35,6 +35,15 @@
     <div v-if="store.storageWarning" class="cca-warning" role="alert">
       {{ store.storageWarning }}
     </div>
+    <div
+      v-if="store.originNotice"
+      class="cca-origin-notice"
+      role="status"
+      data-testid="academy-origin-unlocked"
+    >
+      <span>{{ store.originNotice }}</span>
+      <button type="button" @click="store.clearOriginNotice()">GOT IT</button>
+    </div>
     <AcademyOpening
       v-if="store.loaded && !run"
       :yearbook="store.yearbook"
@@ -2701,6 +2710,27 @@ function toggleStudent(caseId: string, id: StudentId): void {
   background: #7c312e;
   color: #fff;
   font-size: 0.75rem;
+}
+.cca-origin-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.35rem 1rem;
+  background: #ffd45c;
+  color: #20123a;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+.cca-origin-notice button {
+  flex: none;
+  padding: 0.15rem 0.6rem;
+  border: 2px solid #20123a;
+  border-radius: 999px;
+  background: #20123a;
+  color: #ffd45c;
+  font-weight: 900;
+  cursor: pointer;
 }
 .cca-layout {
   display: grid;

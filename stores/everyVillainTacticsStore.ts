@@ -10,6 +10,26 @@ import {
 import { performFetch } from '~/stores/utils'
 import { useUserStore } from '~/stores/userStore'
 import {
+  applyTacticsFacts,
+  emptyOriginGates,
+  grantVeteranOrigins,
+  loadOriginGates,
+  lockedOriginMessage,
+  markOriginsSeen,
+  originOpen,
+  originUnlockNotice,
+  saveOriginGates,
+  signatureOpen,
+  type OriginGateLedger,
+  type TacticsGateFacts,
+} from '~/utils/cometAcademy/originGates'
+import {
+  gateFactsFromCrossfire,
+  gateFactsFromResults,
+  gateFactsFromSaves,
+  playedLeads,
+} from '~/utils/everyVillainTactics/originGateFacts'
+import {
   parsePrivateDraftLibrary,
   type PrivateDraftArchive,
   type PrivateDraftCommand,
@@ -284,6 +304,48 @@ export const useEveryVillainTacticsStore = defineStore(
         // Preferences still apply for this visit when storage is blocked.
       }
     }
+    // Which origins the player may start as. Shared with Prom of Doom.
+    const originGates = ref<OriginGateLedger>(emptyOriginGates())
+    /** Set when a battle opens an origin; the menu shows and clears it. */
+    const originNotice = ref('')
+    const gateViewer = () => ({ admin: useUserStore().isAdmin })
+    const originIsOpen = (origin: string) =>
+      originOpen(originGates.value, origin, gateViewer())
+    const leadIsOpen = (signature: string) =>
+      signatureOpen(originGates.value, signature, gateViewer())
+    /**
+     * Adds what play has proved and opens the origins it earns. Leads this
+     * device already played keep their origin without fanfare.
+     */
+    function syncOriginGates(
+      earned: Partial<TacticsGateFacts>,
+      played: readonly string[],
+      announce: boolean,
+    ) {
+      const now = Date.now()
+      const veteran = grantVeteranOrigins(originGates.value, played, now)
+      const next = applyTacticsFacts(veteran.ledger, earned, now)
+      if (next.ledger === originGates.value) return
+      originGates.value = saveOriginGates(browserStorage(), next.ledger)
+      if (announce && next.granted.length)
+        originNotice.value = originUnlockNotice(next.granted)
+    }
+    function acknowledgeOrigins(origins?: readonly string[]) {
+      const next = markOriginsSeen(originGates.value, origins)
+      if (next === originGates.value) return
+      originGates.value = saveOriginGates(browserStorage(), next)
+    }
+    /** Playtest override; `originOpen` honours it for admins only. */
+    function setFullRoster(open: boolean) {
+      if (originGates.value.fullRoster === open) return
+      originGates.value = saveOriginGates(browserStorage(), {
+        ...originGates.value,
+        fullRoster: open,
+      })
+    }
+    function clearOriginNotice() {
+      originNotice.value = ''
+    }
     function readJson(key: string): string | null {
       try {
         return browserStorage()?.getItem(key) ?? null
@@ -319,6 +381,11 @@ export const useEveryVillainTacticsStore = defineStore(
         scrapbook.value = next
         storeJson(evtScrapbookKey, next)
       }
+      syncOriginGates(
+        gateFactsFromSaves(saves),
+        saves.map((save) => save.leadSignature),
+        award,
+      )
       if (!award) return
       const achievements = useAchievementStore()
       for (const code of achievementsFor(before, scrapbook.value, saves))
@@ -345,8 +412,18 @@ export const useEveryVillainTacticsStore = defineStore(
       scrapbook.value = sanitizeScrapbook(readJson(evtScrapbookKey))
       draftLibrary.value = sanitizeLibrary(readJson(evtDraftsKey))
       crossfire.value = readCrossfireJournal(readJson(evtCrossfireKey))
+      originGates.value = loadOriginGates(browserStorage())
       recordMoments(crossfireScrapbookSaves(crossfire.value), false, true)
-      readSaves()
+      const saves = readSaves()
+      // Play from before the gate existed: its leads and its wins still count.
+      syncOriginGates(
+        {
+          ...gateFactsFromResults(scrapbook.value.results),
+          ...gateFactsFromCrossfire(crossfire.value),
+        },
+        playedLeads(saves, scrapbook.value.results, crossfire.value),
+        false,
+      )
     }
     /** Local stage drafts and portable share codes (no server publishing). */
     const draftLibrary = ref<DraftLibrary>(emptyLibrary())
@@ -644,6 +721,10 @@ export const useEveryVillainTacticsStore = defineStore(
       crossfirePartner?: string,
     ) {
       if (!roster.some((u) => u.signature === lead)) return false
+      if (!leadIsOpen(lead)) {
+        saveMessage.value = lockedOriginMessage(lead)
+        return false
+      }
       const assignedFoil = foil ?? scriptedFoilFor(lead)
       if (!isValidFoil(assignedFoil, lead)) return false
       crossfireActive.value = false
@@ -760,6 +841,7 @@ export const useEveryVillainTacticsStore = defineStore(
       storeJson(evtCrossfireKey, next)
       if (next.finished) {
         saveMessage.value = 'Crossfire cleared: all six chapters earned.'
+        syncOriginGates(gateFactsFromCrossfire(next), [next.lead], true)
         return true
       }
       applySave(next.active)
@@ -796,6 +878,10 @@ export const useEveryVillainTacticsStore = defineStore(
     ) {
       if (!STAGE_PRESETS.some((stage) => stage.id === presetId)) return false
       if (!roster.some((unit) => unit.signature === lead)) return false
+      if (!leadIsOpen(lead)) {
+        saveMessage.value = lockedOriginMessage(lead)
+        return false
+      }
       crossfireActive.value = false
       if (!canStartOneShot(presetId, lead)) {
         const owner = roster.find(
@@ -1615,6 +1701,10 @@ export const useEveryVillainTacticsStore = defineStore(
     function chooseLead(signature: string) {
       const valid = roster.some((u) => u.signature === signature)
       if (!valid) return
+      if (!leadIsOpen(signature)) {
+        saveMessage.value = lockedOriginMessage(signature)
+        return
+      }
       crossfireActive.value = false
       leadSignature.value = signature
       if (foilSignature.value && !isValidFoil(foilSignature.value, signature))
@@ -1881,6 +1971,13 @@ export const useEveryVillainTacticsStore = defineStore(
       powerStatus,
       saveSlots,
       saveMessage,
+      originGates,
+      originNotice,
+      originIsOpen,
+      leadIsOpen,
+      acknowledgeOrigins,
+      setFullRoster,
+      clearOriginNotice,
       screen,
       settings,
       scriptScene,

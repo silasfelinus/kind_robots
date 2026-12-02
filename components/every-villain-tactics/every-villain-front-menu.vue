@@ -131,6 +131,15 @@
       <p v-if="store.saveMessage" class="evf-status" role="status">
         {{ store.saveMessage }}
       </p>
+      <p
+        v-if="store.originNotice"
+        class="evf-status evf-unlocked"
+        role="status"
+        data-testid="front-origin-unlocked"
+      >
+        {{ store.originNotice }}
+        <button type="button" @click="store.clearOriginNotice()">Got it</button>
+      </p>
       <p class="evf-foot">Internal admin preview · not a public release</p>
     </div>
 
@@ -179,9 +188,18 @@
                 type="button"
                 class="evf-power-option"
                 role="radio"
+                :class="{ 'is-locked': !store.originIsOpen(option.id) }"
                 :aria-checked="selectedOrigin === option.id"
+                :aria-disabled="
+                  store.originIsOpen(option.id) ? undefined : 'true'
+                "
+                :title="
+                  store.originIsOpen(option.id)
+                    ? undefined
+                    : originGateHint(option.id)
+                "
                 :data-testid="'front-origin-' + option.id"
-                @click="selectedOrigin = option.id"
+                @click="pickOrigin(option.id)"
               >
                 <img
                   v-if="art('origins/' + option.id)"
@@ -191,8 +209,38 @@
                 />
                 <span v-else aria-hidden="true">{{ option.glyph }}</span>
                 <strong>{{ option.name }}</strong>
+                <small
+                  v-if="!store.originIsOpen(option.id)"
+                  class="evf-power-lock"
+                  >LOCKED</small
+                >
+                <small
+                  v-else-if="freshOrigins.includes(option.id)"
+                  class="evf-power-new"
+                  >NEW</small
+                >
               </button>
             </div>
+            <p
+              class="evf-gate-line"
+              role="status"
+              data-testid="front-origin-gates"
+            >
+              {{ gateLine }}
+              <label v-if="viewer.isAdmin" class="evf-gate-override">
+                <input
+                  type="checkbox"
+                  data-testid="front-origin-full-roster"
+                  :checked="store.originGates.fullRoster"
+                  @change="
+                    store.setFullRoster(
+                      ($event.target as HTMLInputElement).checked,
+                    )
+                  "
+                />
+                Playtest: open all six
+              </label>
+            </p>
           </section>
           <section aria-labelledby="evf-affinity-title">
             <h3 id="evf-affinity-title" class="evf-label">
@@ -1066,6 +1114,11 @@ import {
   type PowerAffinityId,
 } from '~/utils/cometAcademy/specialPowers'
 import {
+  newOrigins,
+  originGateHint,
+  originName,
+} from '~/utils/cometAcademy/originGates'
+import {
   ANIMATION_SPEEDS,
   PERSPECTIVE_ART,
   PLAYABLE_PERSPECTIVES,
@@ -1109,6 +1162,32 @@ const signaturePower = computed(() =>
   signatureFor(selectedOrigin.value, selectedAffinity.value),
 )
 const pickedLead = computed(() => signaturePower.value.id)
+// Origin gates: Freak Accident is the starter roster; a deed here or in Prom
+// of Doom opens each of the others. Tapping a locked origin says how.
+const lockedHint = ref('')
+const freshOrigins = computed<string[]>(() => newOrigins(store.originGates))
+const openOriginCount = computed(
+  () => POWER_ORIGINS.filter((option) => store.originIsOpen(option.id)).length,
+)
+const gateLine = computed(() =>
+  lockedHint.value
+    ? lockedHint.value
+    : openOriginCount.value < POWER_ORIGINS.length
+      ? openOriginCount.value +
+        ' of ' +
+        POWER_ORIGINS.length +
+        ' origins open. Tap a locked origin to see how to unlock it.'
+      : 'All six origins open: 48 identities to lead.',
+)
+function pickOrigin(id: PowerOriginId) {
+  if (!store.originIsOpen(id)) {
+    lockedHint.value = originName(id) + ' is locked. ' + originGateHint(id)
+    return
+  }
+  lockedHint.value = ''
+  selectedOrigin.value = id
+  store.acknowledgeOrigins([id])
+}
 const selectedIdentity = computed(() =>
   store.roster.find((person) => person.signature === pickedLead.value),
 )
@@ -1977,6 +2056,62 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 .evf-power-option:focus-visible {
   outline: 3px solid #88efff;
   outline-offset: 2px;
+}
+.evf-power-option {
+  position: relative;
+}
+.evf-power-option.is-locked {
+  cursor: not-allowed;
+  filter: grayscale(0.9);
+  opacity: 0.6;
+}
+.evf-power-lock,
+.evf-power-new {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 0.6rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+}
+.evf-power-lock {
+  color: #fff7df;
+  background: #1b1238;
+  border: 1px solid #fff7df;
+}
+.evf-power-new {
+  color: #20123a;
+  background: #fff07e;
+}
+.evf-gate-line {
+  margin: 6px 0 0;
+  font-size: 0.72rem;
+  color: #fff7df;
+}
+.evf-gate-override {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 8px;
+  font-weight: 700;
+}
+.evf-unlocked {
+  padding: 4px 8px;
+  border-radius: 6px;
+  color: #20123a;
+  background: #fff07e;
+  font-weight: 800;
+}
+.evf-unlocked button {
+  margin-left: 8px;
+  padding: 0 8px;
+  border: 1px solid #20123a;
+  border-radius: 999px;
+  color: #fff07e;
+  background: #20123a;
+  font-weight: 800;
 }
 .evf-identity-reveal {
   display: grid;

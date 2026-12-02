@@ -17,6 +17,13 @@
 // nearest launcher that still has umbrellas.
 
 import { levelCurve } from '../curve'
+import {
+  GREENHOUSE_UPGRADES,
+  readGreenhouse,
+  type GardenUpgrade,
+  type GreenhouseSave,
+  type Harvest,
+} from '../rainCatcher/greenhouse'
 import { RAIN_CATCHER_MUSIC } from '../rainCatcher/music'
 import { rainWaveForLevel, weatherForVolley } from '../rainCatcher/waves'
 import type { RainWave, RainWeather } from '../rainCatcher/waves'
@@ -90,11 +97,19 @@ type RainCheckpoint = {
   score: number
   beds: number[]
   bonusBeds: number
+  greenhouse?: GreenhouseSave
 }
 
 function readCheckpoint(raw: unknown): RainCheckpoint | null {
   if (!raw || typeof raw !== 'object') return null
-  const { v, wave, score, beds, bonusBeds } = raw as RainCheckpoint
+  const {
+    v,
+    wave,
+    score,
+    beds,
+    bonusBeds,
+    greenhouse: savedGreenhouse,
+  } = raw as RainCheckpoint
   if (
     v !== 1 ||
     !Number.isSafeInteger(wave) ||
@@ -115,7 +130,15 @@ function readCheckpoint(raw: unknown): RainCheckpoint | null {
   ) {
     return null
   }
-  return { v, wave, score, beds: [...beds], bonusBeds }
+  const greenhouse = readGreenhouse(savedGreenhouse)
+  return {
+    v,
+    wave,
+    score,
+    beds: [...beds],
+    bonusBeds,
+    ...(greenhouse && { greenhouse }),
+  }
 }
 
 export const RAIN_CURVES = {
@@ -571,6 +594,14 @@ class RainCatcher implements ArcadeGameInstance {
   private hiScore: number
   private checkpoint: RainCheckpoint | null
   private selection: 'continue' | 'new' | null = null
+  private interactive: boolean
+  private seeds = 0
+  private gardenSeeds = 0
+  private upgrades = new Set<GardenUpgrade>()
+  private harvest: Harvest | null = null
+  private greenhouseCursor = 0
+  private sunflowerReadyAt = 0
+  private netBed = -1
 
   private tick = 0
   private sightX = W / 2
@@ -615,9 +646,10 @@ class RainCatcher implements ArcadeGameInstance {
     this.sound = options.sound
     this.demo = options.demo
     this.hiScore = options.hiScore
+    this.interactive = !!options.selectScreen && !this.demo
     this.checkpoint = this.demo ? null : readCheckpoint(options.resume)
     if (!this.checkpoint) this.startWave(1)
-    else if (options.selectScreen) this.selection = 'continue'
+    else if (this.interactive) this.selection = 'continue'
     else this.resumeGarden(this.checkpoint)
   }
 
@@ -626,16 +658,22 @@ class RainCatcher implements ArcadeGameInstance {
   }
 
   get menuOpen() {
-    return this.selection !== null
+    return (
+      this.selection !== null || (this.harvest !== null && this.clear === 0)
+    )
   }
 
   private resumeGarden(checkpoint: RainCheckpoint) {
     this.score = checkpoint.score
     this.beds = [...checkpoint.beds]
     this.bonusBeds = checkpoint.bonusBeds
+    this.seeds = checkpoint.greenhouse?.seeds ?? 0
+    this.upgrades = new Set(checkpoint.greenhouse?.upgrades)
+    const harvest = checkpoint.greenhouse?.harvest
+    this.harvest = this.interactive && harvest ? { ...harvest } : null
     this.nextBonusBed =
       (Math.floor(this.score / BONUS_BED_EVERY) + 1) * BONUS_BED_EVERY
-    this.startWave(checkpoint.wave)
+    this.startWave(this.harvest ? checkpoint.wave - 1 : checkpoint.wave)
   }
 
   private updateSelection(input: InputFrame) {
@@ -650,6 +688,64 @@ class RainCatcher implements ArcadeGameInstance {
       }
       this.selection = null
     }
+  }
+
+  private saveGarden(wave: number) {
+    this.checkpoint = {
+      v: 1,
+      wave,
+      score: this.score,
+      beds: [...this.beds],
+      bonusBeds: this.bonusBeds,
+      greenhouse: {
+        seeds: this.seeds,
+        upgrades: [...this.upgrades],
+        ...(this.harvest ? { harvest: { ...this.harvest } } : {}),
+      },
+    }
+  }
+
+  private updateHarvest(input: InputFrame, harvest: Harvest) {
+    const next = this.level + 1
+    const last = GREENHOUSE_UPGRADES.length
+    if (harvest.screen === 'harvest') {
+      if (input.pressed.a || input.pressed.start) {
+        this.harvest = null
+        this.saveGarden(next)
+        this.startWave(next)
+      }
+      return
+    }
+    if (input.pressed.up)
+      this.greenhouseCursor = (this.greenhouseCursor + last) % (last + 1)
+    else if (input.pressed.down)
+      this.greenhouseCursor = (this.greenhouseCursor + 1) % (last + 1)
+    else if (
+      input.pressed.b ||
+      input.pressed.start ||
+      (input.pressed.a && this.greenhouseCursor === last)
+    ) {
+      harvest.screen = 'harvest'
+      this.saveGarden(next)
+    } else if (input.pressed.a) {
+      const upgrade = GREENHOUSE_UPGRADES[this.greenhouseCursor]!
+      if (this.upgrades.has(upgrade.id) || this.seeds < upgrade.cost) {
+        this.sound.play('blip')
+        return
+      }
+      this.seeds -= upgrade.cost
+      this.upgrades.add(upgrade.id)
+      this.saveGarden(next)
+      this.sound.play('pickup')
+    }
+  }
+
+  private get baseAmmo(): number {
+    return AMMO + (this.upgrades.has('pockets') ? 3 : 0)
+  }
+
+  private get bloomSize(): number {
+    return BLOOM_RADIUS * (this.upgrades.has('wide') ? 1.25 : 1)
   }
 
   /** Beds still growing (the cabinet shows these as lives). */
@@ -677,8 +773,11 @@ class RainCatcher implements ArcadeGameInstance {
         (bed, index) =>
           Math.abs(x - bed) < 75 && this.beds[index] === MAX_BED_STAGE,
       )
-      return AMMO + (fruit ? 1 : 0)
+      return this.baseAmmo + (fruit ? 1 : 0)
     })
+    this.netBed = this.upgrades.has('net')
+      ? this.beds.indexOf(Math.min(...this.beds.filter((stage) => stage > 0)))
+      : -1
     this.soaked = LAUNCHERS.map(() => false)
     this.hail = []
     this.shots = []
@@ -827,8 +926,12 @@ class RainCatcher implements ArcadeGameInstance {
     this.updateEffects()
     if (this.banner && --this.banner.ticks <= 0) this.banner = null
     if (this.over) return
-    if (this.menuOpen) {
+    if (this.selection) {
       this.updateSelection(input)
+      return
+    }
+    if (this.harvest && this.clear === 0) {
+      this.updateHarvest(input, this.harvest)
       return
     }
     if (this.ending > 0) {
@@ -838,7 +941,7 @@ class RainCatcher implements ArcadeGameInstance {
     const controls = this.demo ? this.demoInput() : input
     this.moveSight(controls)
     if (this.clear > 0) {
-      if (--this.clear === 0) this.startWave(this.level + 1)
+      if (--this.clear === 0 && !this.harvest) this.startWave(this.level + 1)
       return
     }
     if (this.ready > 0) {
@@ -912,7 +1015,9 @@ class RainCatcher implements ArcadeGameInstance {
     const dx = this.sightX - x
     const dy = this.sightY - y
     const d = Math.hypot(dx, dy) || 1
-    const speed = SHOT_SPEED + (best === 1 ? 1.5 : 0)
+    const speed =
+      (SHOT_SPEED + (best === 1 ? 1.5 : 0)) *
+      (this.upgrades.has('quick') ? 1.25 : 1)
     this.shots.push({
       x,
       y,
@@ -940,7 +1045,7 @@ class RainCatcher implements ArcadeGameInstance {
   }
 
   private bloomRadius(b: Bloom): number {
-    const size = b.petal ? BLOOM_RADIUS * 0.7 : BLOOM_RADIUS
+    const size = b.petal ? this.bloomSize * 0.7 : this.bloomSize
     if (b.t < BLOOM_GROW) return (size * b.t) / BLOOM_GROW
     if (b.t < BLOOM_GROW + BLOOM_HOLD) return size
     return (size * (BLOOM_GROW + BLOOM_HOLD + BLOOM_FADE - b.t)) / BLOOM_FADE
@@ -988,12 +1093,18 @@ class RainCatcher implements ArcadeGameInstance {
           text: 'BARREL +1',
           life: 50,
         })
-        if (this.barrels[barrel]! >= BARREL_CAPACITY) {
+        if (
+          this.barrels[barrel]! >=
+          BARREL_CAPACITY - Number(this.upgrades.has('pump'))
+        ) {
           this.barrels[barrel] = 0
           this.filledBarrels.add(barrel)
           const launcher =
             this.barrelSites.length === 3 ? barrel : barrel === 0 ? 0 : 2
-          this.ammo[launcher] = Math.min(AMMO + 3, this.ammo[launcher]! + 5)
+          this.ammo[launcher] = Math.min(
+            this.baseAmmo + 3,
+            this.ammo[launcher]! + 5,
+          )
           this.soaked[launcher] = false
           this.sound.play('extra')
         }
@@ -1096,7 +1207,7 @@ class RainCatcher implements ArcadeGameInstance {
   /** A lightning sprite sidesteps a bloom in its way. */
   private swerve(h: Hail) {
     const near = this.blooms.find(
-      (b) => Math.hypot(h.x - b.x, h.y + 10 - b.y) < BLOOM_RADIUS + 14,
+      (b) => Math.hypot(h.x - b.x, h.y + 10 - b.y) < this.bloomSize + 14,
     )
     if (!near) return
     const away = Math.sign(h.x - near.x) || 1
@@ -1135,6 +1246,19 @@ class RainCatcher implements ArcadeGameInstance {
     }
 
     if (bed >= 0 && this.beds[bed]! > 0) {
+      if (this.netBed === bed) {
+        this.netBed = -1
+        this.protectBed(bed, 'VINE NET')
+        return
+      }
+      if (
+        this.upgrades.has('sunflower') &&
+        this.tick >= this.sunflowerReadyAt
+      ) {
+        this.sunflowerReadyAt = this.tick + 300
+        this.protectBed(bed, 'SUNFLOWER')
+        return
+      }
       this.beds[bed]!--
       this.burst(h.x, GROUND - 4, 14, '#93c5fd')
       this.sound.play(this.beds[bed] ? 'warn' : 'boom')
@@ -1146,6 +1270,14 @@ class RainCatcher implements ArcadeGameInstance {
     } else {
       this.burst(h.x, GROUND - 2, 4, '#bfdbfe')
     }
+  }
+
+  private protectBed(bed: number, text: string) {
+    const x = BEDS[bed]!
+    const y = GROUND - this.terraceHeight(x) - 20
+    this.floaters.push({ x, y, text, life: 50 })
+    this.fx.burst(x, y, this.fxRng, { count: 10, colours: RAMPS.gold })
+    this.sound.play('extra')
   }
 
   private waveClear() {
@@ -1182,13 +1314,18 @@ class RainCatcher implements ArcadeGameInstance {
           colours: [RAMPS.leaf[4], RAMPS.gold[4], RAMPS.pink[3]],
         })
     })
-    if (!this.demo && this.forecast.localWave === 5) {
-      this.checkpoint = {
-        v: 1,
-        wave: this.level + 1,
-        score: this.score,
-        beds: [...this.beds],
-        bonusBeds: this.bonusBeds,
+    if (!this.demo) {
+      const earned =
+        1 + this.beds.filter((stage) => stage === MAX_BED_STAGE).length
+      this.seeds += earned
+      this.gardenSeeds += earned
+      if (this.forecast.localWave === 5) {
+        if (this.interactive) {
+          this.harvest = { earned: this.gardenSeeds, screen: 'greenhouse' }
+          this.greenhouseCursor = 0
+        }
+        this.saveGarden(this.level + 1)
+        this.gardenSeeds = 0
       }
     }
     this.clear = WAVE_CLEAR_TICKS
@@ -1324,6 +1461,66 @@ class RainCatcher implements ArcadeGameInstance {
     this.renderHud(g)
     if (this.selection && this.checkpoint)
       this.renderSelection(g, this.checkpoint)
+    else if (this.harvest && this.clear === 0)
+      this.renderHarvest(g, this.harvest)
+  }
+
+  private renderHarvest(g: CanvasRenderingContext2D, harvest: Harvest) {
+    g.fillStyle = 'rgba(9, 17, 35, 0.92)'
+    g.fillRect(0, 0, W, H)
+    const center = (text: string, y: number, scale = 1) =>
+      drawText(g, text, W / 2, y, {
+        align: 'center',
+        scale,
+        color: RAMPS.cream[4],
+        outline: INK,
+      })
+    if (harvest.screen === 'harvest') {
+      const fruit = this.beds.filter((stage) => stage === MAX_BED_STAGE).length
+      const growth = this.beds.reduce((sum, stage) => sum + stage, 0)
+      center('HARVEST', 40, 3)
+      center(this.forecast.garden.toUpperCase(), 71)
+      hudPanel(g, 40, 90, W - 80, 91, RAMPS.leaf)
+      center(`BEDS GROWING  ${this.lives}/${BEDS.length}`, 102, 2)
+      center(
+        `GROWTH ${growth}/${BEDS.length * MAX_BED_STAGE}   FRUIT ${fruit}`,
+        128,
+      )
+      center(`SEEDS EARNED  ${harvest.earned}`, 150, 2)
+      center('A  NEXT GARDEN', 203, 2)
+      return
+    }
+    center('GREENHOUSE', 14, 2)
+    center(`SEEDS  ${this.seeds}`, 34)
+    GREENHOUSE_UPGRADES.forEach((upgrade, index) => {
+      const y = 46 + index * 24
+      const selected = this.greenhouseCursor === index
+      const owned = this.upgrades.has(upgrade.id)
+      hudPanel(g, 29, y, W - 58, 22, selected ? RAMPS.leaf : RAMPS.steel)
+      drawText(g, upgrade.label, 39, y + 4, { color: '#ffffff', outline: INK })
+      drawText(g, upgrade.effect, 39, y + 13, {
+        color: RAMPS.cream[4],
+        outline: INK,
+      })
+      drawText(g, owned ? 'OWNED' : `${upgrade.cost} SEEDS`, W - 39, y + 4, {
+        align: 'right',
+        color:
+          owned || this.seeds >= upgrade.cost ? RAMPS.gold[4] : RAMPS.steel[4],
+        outline: INK,
+      })
+    })
+    hudPanel(
+      g,
+      29,
+      192,
+      W - 58,
+      22,
+      this.greenhouseCursor === GREENHOUSE_UPGRADES.length
+        ? RAMPS.leaf
+        : RAMPS.steel,
+    )
+    center('CONTINUE TO HARVEST', 199)
+    center('UP / DOWN   A SELECT   B HARVEST', 224)
   }
 
   private renderSelection(
@@ -1510,6 +1707,29 @@ class RainCatcher implements ArcadeGameInstance {
     })
     this.barrelSites.forEach((x, i) => this.renderBarrel(g, x, i))
     LAUNCHERS.forEach((x, i) => this.renderLauncher(g, x, i))
+    if (this.upgrades.has('sunflower')) {
+      const x = 102
+      const y = GROUND - 11
+      g.fillStyle = RAMPS.leaf[3]
+      g.fillRect(x - 1, y, 3, 11)
+      shadedOrb(
+        g,
+        x,
+        y,
+        5,
+        this.tick >= this.sunflowerReadyAt ? RAMPS.gold : RAMPS.earth,
+        {
+          outline: INK,
+        },
+      )
+    }
+    if (this.netBed >= 0) {
+      const x = BEDS[this.netBed]!
+      const y = GROUND - this.terraceHeight(x) - 13
+      g.fillStyle = RAMPS.leaf[4]
+      for (let i = -9; i <= 9; i += 3) g.fillRect(x + i, y, 1, 5)
+      g.fillRect(x - 9, y + 2, 19, 1)
+    }
   }
 
   private renderBarrel(g: CanvasRenderingContext2D, x: number, i: number) {

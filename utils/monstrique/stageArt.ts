@@ -424,6 +424,95 @@ export const RETOUCHED_ART: readonly RetouchedArt[] = [
     artImageId: 283678,
     retouch: 'garbled rental-tag lettering (RAN) painted out',
   },
+  {
+    file: UI + 'evidence/lookalike-contract.webp',
+    artImageId: 283774,
+    retouch: 'garbled heading (CORPPET) relettered CONTRACT',
+  },
+  {
+    file: UI + 'evidence/tour-insert.webp',
+    artImageId: 283786,
+    retouch:
+      'garbled heading (CONSERT) relettered TOUR 1994 and the three garbled stamps relettered CANCELLED',
+  },
+  {
+    file: UI + 'evidence/roadshow-program.webp',
+    artImageId: 283791,
+    retouch:
+      'garbled year (19634) and masthead (BOADSHOW, RONISHOW) relettered 1963 and ROADSHOW; the green alligator recoloured Albina’s canonical milk-white with pink eyes',
+  },
+  {
+    file: UI + 'evidence/tape-dubbed.webp',
+    artImageId: 283800,
+    retouch: 'garbled label lettering (GHOOY SHOPPY CITETOM) painted out',
+  },
+  {
+    file: UI + 'evidence/shade-accounts.webp',
+    artImageId: 283784,
+    retouch: 'garbled heading (OLD-ORDER) relettered ORDERS',
+  },
+  {
+    file: UI + 'evidence/harker-file-3.webp',
+    artImageId: 283779,
+    retouch: 'garbled note heading (LICUNJE) relettered LICENCE',
+  },
+  {
+    file: UI + 'evidence/harker-file-2.webp',
+    artImageId: 283770,
+    retouch: 'garbled price-tag lettering (GA.ISU) painted out',
+  },
+  {
+    file: UI + 'evidence/standing-invite.webp',
+    artImageId: 283807,
+    retouch:
+      'garbled handwriting rewritten as the note itself: Come up to my room anytime. O.',
+  },
+  {
+    file: UI + 'evidence/deluxe-insert.webp',
+    artImageId: 283794,
+    retouch:
+      'the collector card’s human-faced woman with black lips replaced by Siobhan’s canonical wolf-headed portrait (her wolf head sheet)',
+  },
+  {
+    file: UI + 'places/exhibit-hall.webp',
+    artImageId: 283839,
+    retouch: 'garbled album banner (MUXSEME) relettered MONSTRIQUE',
+  },
+  {
+    file: UI + 'places/sewer-dressing-room.webp',
+    artImageId: 283843,
+    retouch: 'garbled playbill mastheads (PLAYILL) painted out',
+  },
+  {
+    file: UI + 'scrapbook/deal-tour-insert.webp',
+    artImageId: 283873,
+    retouch:
+      'garbled scrawl (TUIE, Eitie Frvtiin, 1RIS) replaced with DATES 1994, three CANCELLED stamps and BY MANAGEMENT',
+  },
+  {
+    file: UI + 'scrapbook/deal-drums.webp',
+    artImageId: 283877,
+    retouch:
+      'garbled contract heading (Corrpt) painted out: the contract has no name on it',
+  },
+  {
+    file: UI + 'scrapbook/deal-prop-invoice.webp',
+    artImageId: 283867,
+    retouch:
+      'garbled stamp (OVERDE) relettered OVERDUE and a garbled heading painted out',
+  },
+  {
+    file: UI + 'scrapbook/deal-roadshow.webp',
+    artImageId: 283875,
+    retouch:
+      'the green alligator on the program recoloured Albina’s canonical milk-white',
+  },
+  {
+    file: UI + 'scrapbook/deal-deluxe-insert.webp',
+    artImageId: 283874,
+    retouch:
+      'the collector card’s human-faced woman replaced by Siobhan’s canonical wolf-headed figure (282288), in perspective',
+  },
 ]
 
 export const CAST_FIGURES: Partial<Record<MonstriqueCharacterId, StageFigure>> =
@@ -883,18 +972,19 @@ export function portraitFor(
 }
 
 /**
- * Painted UI icons (task t-029: UI-ICONS-R1, UI-EVIDENCE-ICONS-R1 and
- * UI-PLACES-AND-SCRAPBOOK-R1), keyed `verb:<verb>`, `item:<item>`,
+ * Painted UI icons (task t-029: UI-ICONS-R1, UI-ICONS-R2 and
+ * UI-EVIDENCE-ICONS-R1), keyed `verb:<verb>`, `item:<item>`,
  * `button:<name>`, `menu:<name>`, `evidence:<clue>` or `avatar:<lead>`, each
  * a 128px transparent cut-out with a cream sticker rim so it reads on the
- * dark UI at 44-64px. On-stage controls draw the painted icon when one is here
- * and keep their vector glyph only until it is delivered.
+ * dark UI at 36-64px. Map places and scrapbook pages (UI-PLACES-AND-SCRAPBOOK-R1)
+ * are larger and live in PLACE_ART and SCRAPBOOK_ART below. Every control
+ * draws its painted art; the vector glyph is only the code fallback.
  */
 export interface UiIconArt extends StagePortrait {
   artImageId: number
 }
 
-/** Delivered krea2 ArtImage ids, by icon, for UI-ICONS-R1 and UI-EVIDENCE-ICONS-R1. */
+/** Delivered krea2 ArtImage ids, by icon, for UI-ICONS-R1/R2 and UI-EVIDENCE-ICONS-R1. */
 const VERB_ICON_ART: Record<string, number> = {
   walk: 283667,
   look: 283668,
@@ -949,6 +1039,7 @@ const BUTTON_ICON_ART: Record<string, number> = {
   evidence: 283713,
   graces: 283714,
   rebuffs: 283715,
+  bag: 283878,
 }
 const MENU_ICON_ART: Record<string, number> = {
   'new-game': 283716,
@@ -993,6 +1084,48 @@ const EVIDENCE_ICON_ART: Record<string, number> = {
   'remaster-credit': 283753,
   'merch-license': 283754,
   'five-blueprint': 283755,
+  'empty-case': 283769,
+  'harker-file-2': 283770,
+  'pommel-five': 283771,
+  'reversed-credit': 283772,
+  'lagoon-lass': 283773,
+  'lookalike-contract': 283774,
+  'pawned-hexblade': 283775,
+  'pawn-ledger': 283776,
+  'latex-gills': 283777,
+  'tabloid-2017': 283778,
+  'harker-file-3': 283779,
+  'billing-1986': 283780,
+  'no-shade': 283781,
+  'alibi-tape': 283782,
+  'tub-statement': 283783,
+  'shade-accounts': 283784,
+  'alibi-still': 283785,
+  'tour-insert': 283786,
+  'telegram-1986': 283787,
+  'empty-dresses': 283788,
+  'harker-file-4': 283789,
+  'pack-alibi': 283790,
+  'roadshow-program': 283791,
+  'hexblade-tally': 283792,
+  'hatch-bucket': 283793,
+  'deluxe-insert': 283794,
+  'painted-1963': 283795,
+  'cut-photocards': 283796,
+  'shrine-replicas': 283797,
+  'harker-file-5': 283798,
+  'mist-photo': 283799,
+  'tape-dubbed': 283800,
+  'marta-testimony': 283801,
+  'costume-order': 283802,
+  'nice-wig': 283803,
+  'glove-slit': 283804,
+  'stairs-log': 283805,
+  'grave-soil': 283806,
+  'standing-invite': 283807,
+  'auction-lot': 283808,
+  'fog-test': 283809,
+  'harker-file-6': 283810,
 }
 
 function iconSet(
@@ -1029,4 +1162,119 @@ export const UI_ICON_ART: Partial<Record<string, UiIconArt>> =
 
 export function uiIconArt(key: string): UiIconArt | null {
   return UI_ICON_ART[key] ?? null
+}
+
+/**
+ * Painted map places (UI-PLACES-AND-SCRAPBOOK-R1), one per HOTEL_ROOMS id: a
+ * 192px transparent cut-out with the same cream rim, drawn on the map drawer's
+ * exit and shortcut rows at about 52px.
+ */
+const PLACE_ICON_ART: Record<RoomId, number> = {
+  'motel-exterior': 283811,
+  'front-office': 283812,
+  'ice-alcove': 283813,
+  balcony: 283814,
+  'investigators-room': 283815,
+  'neighbor-room': 283816,
+  'odette-room': 283817,
+  'city-map': 283818,
+  'convention-center': 283819,
+  'drive-in': 283820,
+  'projection-booth': 283821,
+  'snack-bar': 283822,
+  'starlite-office': 283823,
+  'science-cinema': 283824,
+  'francesca-lab': 283825,
+  'brine-bottoms': 283826,
+  'laguna-trailer': 283827,
+  'bait-shop': 283828,
+  'airboat-dock': 283829,
+  'gator-bait-bar': 283830,
+  'velvet-crypt': 283831,
+  'crypt-dressing-room': 283832,
+  'couture-house': 283833,
+  'couture-atelier': 283834,
+  'mansion-parlour': 283835,
+  'mansion-screening': 283836,
+  'mansion-vanity': 283837,
+  'hot-tub': 283838,
+  'exhibit-hall': 283839,
+  'next-stage': 283840,
+  'pack-dive-bar': 283841,
+  'sewer-tunnel': 283842,
+  'sewer-dressing-room': 283843,
+  'hex-giggles': 283844,
+  'hex-giggles-back': 283845,
+  'mansion-crypt': 283846,
+}
+
+export const PLACE_ART: Record<RoomId, UiIconArt> = Object.fromEntries(
+  Object.entries(PLACE_ICON_ART).map(([room, artImageId]) => [
+    room,
+    {
+      src: UI + 'places/' + room + '.webp',
+      alt: room.replace(/-/g, ' '),
+      artImageId,
+    },
+  ]),
+) as Record<RoomId, UiIconArt>
+
+export function placeArt(room: RoomId): UiIconArt | null {
+  return PLACE_ART[room] ?? null
+}
+
+/**
+ * Painted scrapbook pages (UI-PLACES-AND-SCRAPBOOK-R1) for the 31 ledger
+ * pages without a cast portrait (eras, secrets and Odette's deals), keyed by
+ * LEDGER_PAGES id: a 280x360 still life with calm space at the bottom for the
+ * era year. The ledger shows one only once its page is earned, and the one
+ * page that names the killer is a cracked carnival mask.
+ */
+const SCRAPBOOK_PAGE_ART: Record<string, number> = {
+  'era-roadshow-1963': 283847,
+  'era-beach-hex': 283848,
+  'era-velvet-crypt': 283849,
+  'era-night-creatures': 283850,
+  'era-silver-bite': 283851,
+  'era-back-from-the-grave': 283852,
+  'era-blood-moon': 283853,
+  'era-six-decades': 283854,
+  'secret-file-1': 283855,
+  'secret-fifth-dent': 283856,
+  'secret-file-2': 283857,
+  'secret-file-3': 283858,
+  'secret-file-4': 283859,
+  'secret-file-5': 283860,
+  'secret-nobody': 283861,
+  'secret-mist': 283862,
+  'secret-standing-invite': 283863,
+  'secret-file-6': 283864,
+  'secret-unmasked': 283865,
+  'deal-violet-booking': 283866,
+  'deal-prop-invoice': 283867,
+  'deal-replicas': 283868,
+  'deal-lagoon-lullaby': 283869,
+  'deal-lagoon-lass': 283870,
+  'deal-lookalike': 283871,
+  'deal-barcode': 283872,
+  'deal-tour-insert': 283873,
+  'deal-deluxe-insert': 283874,
+  'deal-roadshow': 283875,
+  'deal-lot-five': 283876,
+  'deal-drums': 283877,
+}
+
+export const SCRAPBOOK_ART: Record<string, UiIconArt> = Object.fromEntries(
+  Object.entries(SCRAPBOOK_PAGE_ART).map(([page, artImageId]) => [
+    'ledger-' + page,
+    {
+      src: UI + 'scrapbook/' + page + '.webp',
+      alt: page.replace(/^(era|secret|deal)-/, '').replace(/-/g, ' '),
+      artImageId,
+    },
+  ]),
+)
+
+export function scrapbookArt(pageId: string): UiIconArt | null {
+  return SCRAPBOOK_ART[pageId] ?? null
 }

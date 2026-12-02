@@ -86,21 +86,12 @@ export const BLUEBELL_KEEPER_KEYS = Object.keys(
 export function parsePlumberKeeperKeys(input: unknown): PlumberDeliveryKey[] {
   if (typeof input === 'undefined') return [...BLUEBELL_KEEPER_KEYS]
   const keys = Object.keys(PLUMBER_DELIVERY_ART)
-  if (
-    !Array.isArray(input) ||
-    input.length < 1 ||
-    input.length > keys.length
-  ) {
-    throw new Error(
-      `Expected 1-${keys.length} Save the Plumber keeper keys.`,
-    )
+  if (!Array.isArray(input) || input.length < 1 || input.length > keys.length) {
+    throw new Error(`Expected 1-${keys.length} Save the Plumber keeper keys.`)
   }
   const seen = new Set<string>()
   return input.map((key) => {
-    if (
-      typeof key !== 'string' ||
-      !Object.hasOwn(PLUMBER_DELIVERY_ART, key)
-    ) {
+    if (typeof key !== 'string' || !Object.hasOwn(PLUMBER_DELIVERY_ART, key)) {
       throw new Error(`Unknown Save the Plumber keeper: ${String(key)}.`)
     }
     if (seen.has(key)) throw new Error(`Duplicate keeper: ${key}.`)

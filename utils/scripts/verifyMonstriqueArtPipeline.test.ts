@@ -440,8 +440,10 @@ const deliveredArt = (id: number) =>
   (id >= ART_FIXES_ART.low && id <= ART_FIXES_ART.high) ||
   id === 282288 ||
   id === 282992 ||
-  // The Midnight City map, CH1-CITY-AND-CONVENTION-R1 (t-012).
+  // The Midnight City map, CH1-CITY-AND-CONVENTION-R1 (t-012), and the
+  // convention center's re-render, R2 (ArtJob 80626).
   id === 280964 ||
+  id === 284151 ||
   (id >= CHAPTER_ONE_ART.low && id <= CHAPTER_ONE_ART.high) ||
   (id >= CHAPTER_TWO_ART.low && id <= CHAPTER_TWO_ART.high) ||
   (id >= CHAPTER_THREE_ART.low && id <= CHAPTER_THREE_ART.high) ||
@@ -452,6 +454,7 @@ assert.deepEqual(
   [
     'balcony',
     'city-map',
+    'convention-center',
     ...CHAPTER_TWO_ROOM_IDS,
     ...CHAPTER_THREE_ROOM_IDS,
     ...CHAPTER_FOUR_ROOM_IDS,
@@ -487,11 +490,11 @@ for (const room of painted) {
         )
     }
 }
-// The convention center's delivered painting (280966) put male monsters on
-// a monster-women franchise's banner and men's headshots on Cleo's table, so
-// it is not wired: it needs a re-render, and keeps the vector stage until
-// one is delivered (t-012).
-assert.ok(!ROOM_BACKDROPS['convention-center'])
+// The convention center's first painting (280966) put male monsters on a
+// monster-women franchise's banner and men's headshots on Cleo's table, so it
+// was never wired; its re-render (284151) is, and every room is now painted.
+assert.equal(ROOM_BACKDROPS['convention-center']?.artImageId, 284151)
+assert.equal(painted.length, Object.keys(HOTEL_ROOMS).length)
 for (const [id, figure] of Object.entries(CAST_FIGURES)) {
   assert.match(figure.src, /^\/monstress-convention\/cast\/[a-z]+\.webp$/)
   assert.ok(publicFile(figure.src), figure.src + ' is committed')

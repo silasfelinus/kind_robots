@@ -212,10 +212,23 @@ assert.notDeepEqual(
   entryPoint('balcony', 'front-office'),
   'Iris arrives at the door she used',
 )
-assert.ok(
-  Math.abs(figureHeight('convention-center', 70) - 52 * depthScale(70)) < 1e-9,
-  'rooms without a painting keep the vector-set scale',
-)
+// Every room is painted now, the convention center last (CH1-CITY-AND-
+// CONVENTION-R2): each walks on its painting at its own fitted depth, and
+// Cleo signs from behind her table, off the carpet Iris walks on.
+for (const room of Object.keys(WALK_AREAS) as (keyof typeof WALK_AREAS)[]) {
+  const depth = WALK_AREAS[room].depth
+  assert.ok(ROOM_BACKDROPS[room], room + ' is painted')
+  assert.ok(depth && depth.near > depth.far, room + ' depth fitted')
+  assert.notEqual(
+    figureHeight(room, depth.nearY),
+    52 * depthScale(depth.nearY),
+    room + ' scales to its painting, not the vector set',
+  )
+}
+const signing = STAGE_MARKS['mummy-actress']!
+assert.ok(!isWalkable('convention-center', signing), 'Cleo is behind the table')
+assert.ok((signing.cut ?? 0) > 0.3, 'the table hides her lower half')
+assert.ok(isWalkable('convention-center', entryPoint('convention-center')))
 
 const around = findPath('odette-room', { x: 10, y: 82 }, { x: 90, y: 82 })
 assert.ok(around.length >= 2, 'Iris walks around the bodies, not over them')

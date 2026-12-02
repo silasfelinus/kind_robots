@@ -73,6 +73,7 @@
         ref="sceneEl"
         class="mc-scene relative min-h-0 flex-1 overflow-clip"
         data-testid="monstrique-stage"
+        :style="{ '--caption-clear': captionClear + 'px' }"
         :data-room="story.state.room"
         :aria-label="
           room.label +
@@ -189,12 +190,6 @@
               />
               <circle cx="870" cy="80" r="34" fill="#ffe4bb" opacity=".7" />
               <path d="M0 360H1000" stroke="#c29b99" stroke-width="11" />
-            </g>
-            <g v-if="story.state.room === 'convention-center'">
-              <path d="M0 0H130L170 360H20Z" fill="#842a58" />
-              <path d="M880 0H1000V370H840Z" fill="#842a58" />
-              <rect x="330" y="375" width="420" height="145" fill="#5f314d" />
-              <path d="M320 380H755" stroke="#eabf8d" stroke-width="13" />
             </g>
           </svg>
           <MonstriqueStageObjects
@@ -324,7 +319,7 @@
             type="button"
             class="mc-hotspot absolute"
             :class="{ 'is-selected': selected === hotspot.id }"
-            :style="{ left: hotspot.x + '%', top: hotspot.y + '%' }"
+            :style="hotspotStyle(hotspot)"
             :data-hotspot="hotspot.id"
             aria-haspopup="dialog"
             :aria-expanded="selected === hotspot.id"
@@ -566,6 +561,7 @@
         </MonstriqueStagePopover>
         <MonstriqueStageCaption
           v-else-if="story.currentLine && !drawer"
+          ref="captionDock"
           class="mc-caption-dock"
           :line="story.currentLine"
           :speaker="speaker"
@@ -955,9 +951,12 @@ import {
   ref,
   shallowRef,
   watch,
+  type ComponentPublicInstance,
 } from 'vue'
 import { useMonstressConventionStore } from '~/stores/monstressConventionStore'
 import { useMonstriquePublicStore } from '~/stores/monstriquePublicStore'
+import { usePageStore } from '~/stores/pageStore'
+import { CHAPTER_HEADLINES } from '~/utils/monstressConvention/chapterHeadlines'
 import {
   romanceShown,
   roomForAudience,
@@ -1400,6 +1399,46 @@ const speakerPortrait = computed(() => {
     return MARTA_INVISIBLE_PORTRAIT
   return portraitFor(speaker.value, speakerMood.value)
 })
+const captionDock = ref<ComponentPublicInstance | null>(null)
+const captionClear = ref(0)
+let captionObserver: ResizeObserver | null = null
+function measureCaptionClear(dock: HTMLElement): void {
+  const scene = sceneEl.value
+  if (!scene || !dock.isConnected) return
+  captionClear.value = Math.max(
+    0,
+    Math.ceil(
+      scene.getBoundingClientRect().bottom - dock.getBoundingClientRect().top,
+    ),
+  )
+}
+watch(
+  () => captionDock.value?.$el as HTMLElement | undefined,
+  (dock) => {
+    captionObserver?.disconnect()
+    captionObserver = null
+    if (!dock || typeof ResizeObserver === 'undefined') return
+    captionObserver = new ResizeObserver(() => measureCaptionClear(dock))
+    captionObserver.observe(dock)
+    measureCaptionClear(dock)
+  },
+  { flush: 'post' },
+)
+watch(
+  () => story.value.currentLine,
+  (line) => {
+    if (!line) captionClear.value = 0
+  },
+)
+function hotspotStyle(hotspot: { x: number; y: number }): {
+  left: string
+  top: string
+} {
+  return {
+    left: hotspot.x + '%',
+    top: 'min(' + hotspot.y + '%, var(--pin-ceiling))',
+  }
+}
 const worldStyle = computed(() => ({
   '--focus': String(iris.value.x / 100),
   transitionDuration: walkMs.value + 'ms',
@@ -1696,6 +1735,7 @@ onMounted(() => {
   else if (story.value.state.transcript.length > 1) screen.value = 'stage'
 })
 onBeforeUnmount(() => {
+  captionObserver?.disconnect()
   stopWalking()
   stopTalking()
   clearObjectTimer()
@@ -1733,6 +1773,17 @@ onMounted(() => document.addEventListener('visibilitychange', onVisibility))
 onBeforeUnmount(() =>
   document.removeEventListener('visibilitychange', onVisibility),
 )
+
+const pageStore = usePageStore()
+const headlinePath = useRoute().path
+onMounted(() =>
+  watch(
+    () => CHAPTER_HEADLINES[chapterOf(story.value.state)],
+    (headline) => pageStore.setHeadline({ path: headlinePath, ...headline }),
+    { immediate: true },
+  ),
+)
+onBeforeUnmount(() => pageStore.clearHeadline(headlinePath))
 
 function begin(): void {
   story.value.begin()
@@ -1898,6 +1949,13 @@ function toggleDrawer(value: Drawer): void {
   --world-w: min(calc(100cqw / 0.5), calc(100cqh * 1.75 / 0.94));
   --world-h: calc(var(--world-w) / 1.75);
   --world-o: max(0px, calc(var(--world-w) - 100cqw));
+  --world-top: calc(
+    min(0px, 100cqh - var(--world-h)) + max(0px, (100cqh - var(--world-h)) / 2)
+  );
+  --pin-reach: 2.5rem;
+  --pin-ceiling: calc(
+    100cqh - var(--world-top) - var(--caption-clear, 0px) - var(--pin-reach)
+  );
   width: var(--world-w);
   height: var(--world-h);
   left: calc(
@@ -1908,9 +1966,7 @@ function toggleDrawer(value: Drawer): void {
         calc(var(--world-o) / 2)
       )
   );
-  top: calc(
-    min(0px, 100cqh - var(--world-h)) + max(0px, (100cqh - var(--world-h)) / 2)
-  );
+  top: var(--world-top);
   transition-property: left;
   transition-timing-function: linear;
 }
@@ -2007,6 +2063,7 @@ function toggleDrawer(value: Drawer): void {
 @media (prefers-reduced-motion: reduce) {
   .mc-walker,
   .mc-germ-zone,
+  .mc-hotspot,
   .mc-world {
     transition: none;
   }
@@ -2357,6 +2414,7 @@ function toggleDrawer(value: Drawer): void {
 }
 .mc-hotspot {
   z-index: 4;
+  transition: top 0.2s ease-out;
   border-radius: 999px;
   transform: translate(-50%, -50%);
   display: flex;
@@ -2565,6 +2623,9 @@ function toggleDrawer(value: Drawer): void {
 @container (max-width: 36rem) {
   .mc-hotspot-name {
     display: none;
+  }
+  .mc-world {
+    --pin-reach: 1.6rem;
   }
   .mc-scene {
     --hud-h: 5.1rem;

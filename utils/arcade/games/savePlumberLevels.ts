@@ -2174,7 +2174,7 @@ function rustboltApproachRow(row: number): string {
         if (row === base - 5) return '='
         if (row === base - 6 && local % 2 === 0) return 'o'
       }
-      if (bayIndex % 2 === 1 && local === offset + 10 && row === base - 6)
+      if (bayIndex % 2 === 1 && local === offset + 9 && row === base - 6)
         return '^'
     }
     return '.'

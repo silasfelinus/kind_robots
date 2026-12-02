@@ -2340,7 +2340,8 @@ export const SLUICE_SECTIONS = [
 ] as const
 const SLUICE_FLOOR_CUTS = [0, 28, 56, 84, 112] as const
 const SLUICE_APPROACH_LENGTH = SLUICE_SECTIONS.length * SLUICE_SECTION_WIDTH
-export const SLUICE_APPROACH_END = SLUICE_APPROACH_START + SLUICE_APPROACH_LENGTH
+export const SLUICE_APPROACH_END =
+  SLUICE_APPROACH_START + SLUICE_APPROACH_LENGTH
 export const SLUICE_APPROACH_RISES = SLUICE_SECTIONS.flatMap((section, index) =>
   SLUICE_FLOOR_CUTS.slice(1).flatMap((cut, step) =>
     section.floors[step + 1]! < section.floors[step]!

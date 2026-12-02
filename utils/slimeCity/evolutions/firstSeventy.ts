@@ -31,6 +31,7 @@ import {
   type CardEvolution,
   cull,
   duplicate,
+  life,
 } from './dsl'
 
 export const FIRST_SEVENTY_FIGHTER_EVOLUTIONS: Record<string, CardEvolution> = {
@@ -270,16 +271,22 @@ export const FIRST_SEVENTY_FIGHTER_EVOLUTIONS: Record<string, CardEvolution> = {
     3: stage('Grandfather Clock', [on('tap', heal(3, 'woundedAllies'))]),
   },
   // Deck manipulation (Silas, 2026-12-02 PT): "There should be a card that
-  // duplicates itself in a deck." Every moth that lands leaves another in the
-  // deck, up to four in the match.
+  // duplicates itself in a deck", then "The moth should duplicate the
+  // upgraded version. And should have some sort of synergy with moths."
+  // Each play raises the card's level, so the copy it seeds is the next
+  // stage; each moth that lands pumps every moth already out. The payoff:
+  // a growing, leveling swarm that ends in a Smog Bloom over the rival.
   'merc-smog-moth': {
-    levelOneText: 'A smog moth that leaves another moth in your deck.',
-    1: stage('Smog Moth', [on('enter', duplicate(4))]),
+    levelOneText:
+      'A moth that seeds a stronger copy and pumps every moth already out.',
+    1: stage('Smog Moth', [on('enter', duplicate(4), sharpen(1, 'kin'))]),
     2: stage('Courier Swarm', [
-      on('enter', duplicate(4)),
+      on('enter', duplicate(4), sharpen(1, 'kin'), life(1, 'kin')),
       on('death', draw(1)),
     ]),
-    3: stage('Smog Bloom', [on('enter', duplicate(4), damage(1, 'allFoes'))]),
+    3: stage('Smog Bloom', [
+      on('enter', sharpen(1, 'kin'), life(1, 'kin'), damage(1, 'allFoes')),
+    ]),
   },
   'merc-grease-oracle': {
     levelOneText: 'A grease oracle whose slick visions sharpen allies.',

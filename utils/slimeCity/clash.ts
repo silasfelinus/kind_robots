@@ -2040,6 +2040,8 @@ function evoScopeSegments(
       return mine
     case 'otherAllies':
       return mine.filter((u) => u !== ctx.self)
+    case 'kin':
+      return mine.filter((u) => u !== ctx.self && u.cardId === ctx.cardId)
     case 'adjacentFoes':
       return theirs.filter(near)
     case 'laneFoes':
@@ -4669,6 +4671,7 @@ function cpuEvolutionPayoff(
       'self',
       'allies',
       'otherAllies',
+      'kin',
       'adjacentAllies',
       'woundedAlly',
       'woundedAllies',
@@ -4740,6 +4743,10 @@ function cpuEvolutionPayoff(
       }
       case 'trash':
         return a.whose === 'rival' ? a.n * 0.9 : a.n * -0.3
+      case 'duplicate':
+        return 1.2
+      case 'cull':
+        return a.whose === 'rival' ? 2 : 0.6
       case 'handSize':
         return (a.whose === 'own' ? 1 : -1) * a.n * 3
       case 'banish':
@@ -4968,6 +4975,10 @@ function cpuTapPayoff(s: ClashState, u: ClashUnit, action: EvoAction): number {
       return action.n * 1.5
     case 'trash':
       return action.whose === 'rival' ? action.n * 0.4 : -action.n * 0.2
+    case 'duplicate':
+      return 0.8
+    case 'cull':
+      return action.whose === 'rival' ? 1.5 : 0.4
     case 'stun':
       return targets(action.to).reduce(
         (value, target) =>

@@ -34,6 +34,8 @@ export type EvoScope =
   | 'adjacentAllies'
   | 'allies'
   | 'otherAllies'
+  /** Your other fighters of the same card (a moth's swarm). */
+  | 'kin'
   | 'adjacentFoes'
   | 'laneFoes'
   | 'allFoes'
@@ -344,6 +346,7 @@ export const countdown = (n: number, ...then: EvoAction[]): EvoAction => ({
 
 // ------------------------------------------------------------------- text
 const PLURAL: EvoScope[] = [
+  'kin',
   'adjacentAllies',
   'adjacentFoes',
   'laneFoes',
@@ -356,6 +359,7 @@ const WHO: Record<EvoScope, string> = {
   adjacentAllies: 'adjacent allies',
   allies: 'all allies',
   otherAllies: 'other allies',
+  kin: 'your other copies in play',
   adjacentFoes: 'adjacent foes',
   laneFoes: 'the foe across + sides',
   allFoes: 'all foes',
@@ -453,7 +457,11 @@ export function evoActionText(a: EvoAction, subject: 'it' | 'self'): string {
         ' deck'
       )
     case 'duplicate':
-      return 'shuffle a copy of this card into your deck (up to ' + a.max + ')'
+      return (
+        'shuffle a copy, one level higher, into your deck (up to ' +
+        a.max +
+        ' in the match)'
+      )
     case 'cull':
       return a.whose === 'own'
         ? 'your weakest card in hand leaves the match'

@@ -1184,4 +1184,15 @@ const techStages = STAGE_PRESETS.filter((stage) =>
   stage.id.startsWith('lair-tech-'),
 )
 assert.equal(techStages.length, 8)
-earnedCrewMatrix(techStages, 'TECH', true)
+const techMatrix = earnedCrewMatrix(techStages, 'TECH', true)
+assert.ok(
+  techMatrix.every((row) => !row.includes('wins=0/4')),
+  'Every previously accepted Technology lair must remain winnable',
+)
+for (const family of ['mutant', 'alien', 'psychic'] as const) {
+  const stages = STAGE_PRESETS.filter((stage) =>
+    stage.id.startsWith('lair-' + family + '-'),
+  )
+  assert.equal(stages.length, 8, family)
+  earnedCrewMatrix(stages, family.toUpperCase(), true)
+}

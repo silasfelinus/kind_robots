@@ -51,6 +51,14 @@
         </button>
         <button
           type="button"
+          data-testid="academy-opening-quests"
+          @click="screen = 'quests'"
+        >
+          QUESTS
+          <small v-if="questsReady">{{ questsReady }} TO CLAIM</small>
+        </button>
+        <button
+          type="button"
           data-testid="academy-opening-settings"
           @click="screen = 'settings'"
         >
@@ -147,8 +155,23 @@
                   ? 'academy-origin-option'
                   : 'academy-affinity-option'
               "
+              :aria-disabled="
+                screen === 'origin' && !store.originIsOpen(option.id)
+                  ? 'true'
+                  : undefined
+              "
+              :data-locked="
+                screen === 'origin' && !store.originIsOpen(option.id)
+                  ? 'true'
+                  : undefined
+              "
               @click="selectOption(option.id)"
             >
+              <em
+                v-if="screen === 'origin' && freshOrigins.includes(option.id)"
+                class="prom-option-new"
+                >NEW</em
+              >
               <img
                 class="prom-option-icon"
                 :src="
@@ -161,11 +184,41 @@
                 loading="lazy"
               />
               <strong>{{ option.name }}</strong>
-              <small>{{
+              <small
+                v-if="screen === 'origin' && !store.originIsOpen(option.id)"
+                class="prom-option-lock"
+                >LOCKED. {{ originGateHint(option.id) }}</small
+              >
+              <small v-else>{{
                 'source' in option ? option.source : option.theme
               }}</small>
             </button>
           </div>
+          <p
+            v-if="screen === 'origin'"
+            class="prom-origin-tally"
+            data-testid="academy-origin-tally"
+          >
+            {{ openOriginCount }} of {{ POWER_ORIGINS.length }} origins open.
+            {{
+              openOriginCount < POWER_ORIGINS.length
+                ? 'The rest open as you play, here or in Tactics.'
+                : 'All 48 identities are yours to play.'
+            }}
+            <label v-if="userStore.isAdmin" class="prom-origin-override">
+              <input
+                type="checkbox"
+                data-testid="academy-origin-full-roster"
+                :checked="store.originGates.fullRoster"
+                @change="
+                  store.setFullRoster(
+                    ($event.target as HTMLInputElement).checked,
+                  )
+                "
+              />
+              Playtest: open all six
+            </label>
+          </p>
           <button
             class="prom-next"
             type="button"
@@ -173,6 +226,9 @@
               screen === 'origin'
                 ? 'academy-origin-next'
                 : 'academy-affinity-next'
+            "
+            :disabled="
+              screen === 'origin' && !store.originIsOpen(selectedOrigin)
             "
             @click="screen = screen === 'origin' ? 'affinity' : 'dossier'"
           >
@@ -725,10 +781,16 @@
           </div>
         </template>
       </div>
+      <div v-else-if="screen === 'quests'" class="prom-info-room">
+        <p class="prom-eyebrow">QUESTS / TODAY, THIS WEEK, ANY TIME</p>
+        <h2>Something to do before the bell.</h2>
+        <kr-quest-board game="comet-city-academy" />
+      </div>
       <div v-else-if="screen === 'settings'" class="prom-info-room">
         <p class="prom-eyebrow">OPTIONS / BEFORE THE FIRST BELL</p>
         <h2>Make it yours.</h2>
         <AcademySoundMixer />
+        <kr-save-panel game="comet-city-academy" />
         <label class="prom-setting">
           <span>Reduce opening animation</span>
           <input v-model="reducedMotion" type="checkbox" />
@@ -810,6 +872,9 @@ import {
   useCometAcademyStore,
   type AcademyYearbook,
 } from '~/stores/cometAcademyStore'
+import { useUserStore } from '~/stores/userStore'
+import { useQuestStore } from '~/stores/questStore'
+import { newOrigins, originGateHint } from '~/utils/cometAcademy/originGates'
 
 const props = defineProps<{ yearbook: AcademyYearbook }>()
 const emit = defineEmits<{
@@ -836,6 +901,7 @@ type Screen =
   | 'yearbook'
   | 'scrapbook'
   | 'yearbook-detail'
+  | 'quests'
   | 'settings'
 const screen = ref<Screen>('title')
 const fromYearbook = ref(false)
@@ -871,6 +937,22 @@ const forms: PlayerForm[] = ['student', 'hero', 'villain']
 // A save code exported before NEW TERM (or on another device) can resume from
 // the title; the page swaps to the console as soon as the run exists.
 const store = useCometAcademyStore()
+const userStore = useUserStore()
+const questsReady = computed(() =>
+  useQuestStore().claimable('comet-city-academy'),
+)
+// Origins a deed has opened since the player last looked at the picker.
+const freshOrigins = computed<string[]>(() => newOrigins(store.originGates))
+const openOriginCount = computed(
+  () => POWER_ORIGINS.filter((option) => store.originIsOpen(option.id)).length,
+)
+// Switching the playtest override off must not leave a locked origin picked.
+watch(
+  () => store.originIsOpen(selectedOrigin.value),
+  (open) => {
+    if (!open) selectedOrigin.value = 'accident'
+  },
+)
 const importCode = ref('')
 const importError = ref('')
 watch(importCode, () => (importError.value = ''))
@@ -987,6 +1069,7 @@ const chapter = computed(
       yearbook: 'YEARBOOK',
       scrapbook: 'SCRAPBOOK',
       'yearbook-detail': 'YEARBOOK / CHARACTER CARD',
+      quests: 'QUESTS',
       settings: 'SETTINGS',
       title: 'WELCOME',
     })[screen.value],
@@ -1058,7 +1141,11 @@ function chooseForm(form: PlayerForm) {
   if (form !== 'student') firstWeek.value = false
 }
 function selectOption(id: string) {
-  if (screen.value === 'origin') selectedOrigin.value = id as PowerOriginId
+  if (screen.value === 'origin') {
+    if (!store.originIsOpen(id)) return
+    selectedOrigin.value = id as PowerOriginId
+    store.acknowledgeOrigins([id])
+  }
   if (screen.value === 'affinity')
     selectedAffinity.value = id as PowerAffinityId
   selectedForm.value = 'student'
@@ -1083,6 +1170,7 @@ function back() {
     yearbook: 'title',
     scrapbook: 'title',
     'yearbook-detail': 'yearbook',
+    quests: 'title',
     settings: 'title',
   }
   screen.value = previousScreen[screen.value] ?? 'title'
@@ -1135,6 +1223,47 @@ function launch() {
 .prom-opening button:disabled {
   cursor: not-allowed;
   opacity: 0.42;
+}
+.prom-options button[data-locked] {
+  cursor: not-allowed;
+}
+/* Dim the art and the name, never the line that says how to unlock it. */
+.prom-options button[data-locked] img,
+.prom-options button[data-locked] strong {
+  opacity: 0.5;
+  filter: grayscale(1);
+}
+.prom-option-lock {
+  color: #ffe49e;
+  font-weight: 700;
+}
+.prom-options button {
+  position: relative;
+}
+.prom-option-new {
+  position: absolute;
+  top: 0.3rem;
+  right: 0.3rem;
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+  background: #ffd45c;
+  color: #20123a;
+  font-size: 0.62rem;
+  font-style: normal;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+}
+.prom-origin-tally {
+  margin: 0.35rem 0 0;
+  font-size: 0.78rem;
+  opacity: 0.9;
+}
+.prom-origin-override {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-left: 0.6rem;
+  font-weight: 700;
 }
 .prom-cover {
   position: relative;

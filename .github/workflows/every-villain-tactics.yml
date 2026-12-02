@@ -26,6 +26,8 @@ on:
       - 'utils/scripts/verifyEveryVillainAchievements.test.ts'
       - 'utils/achievements/catalog/main/every-villain-tactics.ts'
       - 'components/every-villain-tactics/**'
+      - 'utils/cometAcademy/originGates.ts'
+      - 'utils/scripts/verifyCapesOriginGates.test.ts'
       - '.github/workflows/every-villain-tactics.yml'
   workflow_dispatch:
 
@@ -77,6 +79,8 @@ jobs:
         run: npx tsx utils/scripts/verifyEveryVillainScenes.test.ts
       - name: Achievements awarded from live saves that grow the scrapbook
         run: npx tsx utils/scripts/verifyEveryVillainAchievements.test.ts
+      - name: Starter roster and origin unlock gates shared with Prom of Doom
+        run: npx tsx utils/scripts/verifyCapesOriginGates.test.ts
       - name: Shared engine keeps Prom of Doom interludes intact
         run: |
           npx tsx utils/scripts/verifyCometTacticalBridge.test.ts

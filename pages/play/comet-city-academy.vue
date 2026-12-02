@@ -35,6 +35,24 @@
     <div v-if="store.storageWarning" class="cca-warning" role="alert">
       {{ store.storageWarning }}
     </div>
+    <div
+      v-if="saveConflict"
+      class="cca-warning"
+      role="status"
+      data-testid="academy-save-conflict"
+    >
+      This device and your account hold different progress. Open Settings on the
+      title screen to choose which to keep. Nothing has been changed.
+    </div>
+    <div
+      v-if="store.originNotice"
+      class="cca-origin-notice"
+      role="status"
+      data-testid="academy-origin-unlocked"
+    >
+      <span>{{ store.originNotice }}</span>
+      <button type="button" @click="store.clearOriginNotice()">GOT IT</button>
+    </div>
     <AcademyOpening
       v-if="store.loaded && !run"
       :yearbook="store.yearbook"
@@ -1762,6 +1780,8 @@ import { useRecruitArtStore } from '~/stores/recruitArtStore'
 import { usePromPatrolArtStore } from '~/stores/promPatrolArtStore'
 import { patrolOutcomeArtKey } from '~/utils/cometAcademy/patrolArtReceipts'
 import { useUserStore } from '~/stores/userStore'
+import { useGameSaveStore } from '~/stores/gameSaveStore'
+import { useQuestStore } from '~/stores/questStore'
 import { realNightCase } from '~/utils/cometAcademy/nightCases'
 import { expandedMissionFor } from '~/utils/cometAcademy/expandedNightCases'
 import {
@@ -2509,14 +2529,24 @@ function startFromOpening(selection: {
     })
 }
 
-onMounted(() => {
-  store.load()
+const gameSaves = useGameSaveStore()
+const saveConflict = computed(
+  () => gameSaves.statusFor('comet-city-academy').phase === 'conflict',
+)
+onMounted(async () => {
   sound.loadMix()
   document.addEventListener('visibilitychange', onPromSoundVisibility)
   onPromSoundVisibility()
+  // A signed-in player on a new device gets their account progress before the
+  // term loads from storage. Guests and offline players start from the device.
+  await gameSaves.prepare('comet-city-academy')
+  store.load()
+  useQuestStore().load('comet-city-academy')
+  gameSaves.watch('comet-city-academy')
 })
 onBeforeUnmount(() => {
   document.removeEventListener('visibilitychange', onPromSoundVisibility)
+  gameSaves.unwatch('comet-city-academy')
   sound.stop()
 })
 useSeoMeta(
@@ -2738,6 +2768,27 @@ function toggleStudent(caseId: string, id: StudentId): void {
   background: #7c312e;
   color: #fff;
   font-size: 0.75rem;
+}
+.cca-origin-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.35rem 1rem;
+  background: #ffd45c;
+  color: #20123a;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+.cca-origin-notice button {
+  flex: none;
+  padding: 0.15rem 0.6rem;
+  border: 2px solid #20123a;
+  border-radius: 999px;
+  background: #20123a;
+  color: #ffd45c;
+  font-weight: 900;
+  cursor: pointer;
 }
 .cca-layout {
   display: grid;

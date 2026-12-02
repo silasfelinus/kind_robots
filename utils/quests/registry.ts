@@ -1,0 +1,19 @@
+/**
+ * Quest books by game. A game adopts quests by adding its book here and
+ * reporting its metrics through the quest store; it does not fork the engine,
+ * the store or the board.
+ */
+import { PROM_QUESTS } from './books/cometCityAcademy'
+import { TACTICS_QUESTS } from './books/everyVillainTactics'
+import type { QuestBook } from './types'
+
+const books: QuestBook[] = [PROM_QUESTS, TACTICS_QUESTS]
+
+export const QUEST_BOOKS: Readonly<Record<string, QuestBook>> =
+  Object.fromEntries(books.map((book) => [book.game, book]))
+
+export const questBookBySlug = (slug: string): QuestBook | null =>
+  Object.hasOwn(QUEST_BOOKS, slug) ? QUEST_BOOKS[slug]! : null
+
+/** Where a game's quest progress lives on a device. Shared saves carry it. */
+export const questStorageKey = (slug: string) => 'kr-quests:' + slug

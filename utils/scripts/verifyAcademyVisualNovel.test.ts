@@ -21,6 +21,9 @@ import {
 import { personalEncounter } from '../cometAcademy/identitySerial'
 import {
   choosePromCrossfireAlliance,
+  choosePromCrossfireBond,
+  promCrossfireBondChoices,
+  validPromCrossfireBond,
   promCrossfireChoices,
   promCrossfireRelationshipContext,
   promCrossfireTestimony,
@@ -113,6 +116,27 @@ for (const tacticalMissions of [false, true]) {
         '',
       )
     }
+    const reckoned = { ...selected, day: 27, phase: 'dispatch' as const, identityHistory: [{day: 12 as const, choice: 'court' as const}, {day: 21 as const, choice: 'listen' as const}, {day: 27 as const, choice: 'hero' as const}] }
+    assert.equal(promCrossfireTestimony(reckoned), '')
+    assert.deepEqual(promCrossfireBondChoices(reckoned).map((c) => c.id), ['accept-date', 'decline-date'])
+    const agreed = choosePromCrossfireBond(reckoned, 'accept-date')
+    assert.equal(agreed.day, reckoned.day)
+    assert.equal(agreed.phase, reckoned.phase)
+    assert.equal(agreed.relationships, reckoned.relationships)
+    assert.equal(promCrossfireRelationshipContext(agreed)?.relationship, 'reciprocated')
+    assert.ok(validPromCrossfireBond(agreed.crossfireBond, agreed))
+    assert.deepEqual(restoreAcademy(JSON.parse(JSON.stringify(agreed)))?.crossfireBond, agreed.crossfireBond)
+    assert.equal(choosePromCrossfireBond(agreed, 'accept-date'), agreed)
+    const ended = choosePromCrossfireBond(agreed, 'separate')
+    assert.equal(promCrossfireRelationshipContext(ended)?.relationship, 'separated')
+    assert.ok(restoreAcademy(JSON.parse(JSON.stringify(ended))))
+    const declined = choosePromCrossfireBond(reckoned, 'decline-date')
+    assert.equal(promCrossfireRelationshipContext(declined)?.relationship, 'declined')
+    const betrayed = { ...reckoned, identityHistory: reckoned.identityHistory.map((entry) => entry.day === 21 ? {day: 21 as const, choice: 'leverage' as const} : entry) }
+    assert.equal(choosePromCrossfireBond(betrayed, 'accept-date'), betrayed)
+    const refused = choosePromCrossfireBond(betrayed, 'hear-answer')
+    assert.equal(promCrossfireRelationshipContext(refused)?.source, 'partner-refusal')
+    assert.equal(restoreAcademy({ ...agreed, crossfireBond: [{ ...agreed.crossfireBond![0], partner: selected.crossfireAlliance!.opposing }] }), null)
     assert.equal(selected.relationships, base.relationships)
     assert.equal(selected.contacts, base.contacts)
     assert.equal(selected.day, base.day)

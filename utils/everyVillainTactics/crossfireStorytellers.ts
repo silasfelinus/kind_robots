@@ -338,7 +338,7 @@ export type StorytellerRelationship =
 export type StorytellerRelationshipContext = {
   partner: SignaturePowerId
   relationship: StorytellerRelationship
-  source?: 'player-conversation'
+  source?: 'player-conversation' | 'partner-refusal' | 'agreement-ended'
 }
 
 const RELATIONSHIP_TESTIMONY: Record<
@@ -403,6 +403,14 @@ export function storytellerRelationshipTestimony(
     return context.partner === 'tech-birthright'
       ? 'We had a conversation about feelings. I did not put a date in both calendars. That takes two calendars and two yeses.'
       : 'We spoke about feelings, not an agreement. I asked for time; neither of us owed the other an answer before we were ready.'
+  if (context.source === 'partner-refusal' && context.relationship === 'declined')
+    return context.partner === 'tech-birthright'
+      ? 'I said no to a date. A remarkably short word for something that deserves a complete answer.'
+      : 'I declined the invitation. I do not owe a romance in exchange for a partnership.'
+  if (context.source === 'agreement-ended' && context.relationship === 'separated')
+    return context.partner === 'tech-birthright'
+      ? 'We cancelled the date, not the entire calendar. There were still other things we could choose to do.'
+      : 'Our agreement to explore dating ended. We were each free to withdraw it.'
   const table = RELATIONSHIP_TESTIMONY[context.partner]
   return Object.hasOwn(table, context.relationship)
     ? table[context.relationship]

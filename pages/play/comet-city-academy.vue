@@ -582,6 +582,10 @@
           </template>
 
           <template v-else-if="run.phase === 'dispatch'">
+            <section v-if="crossfireBondHand.length" class="cca-report-mini" data-testid="academy-crossfire-bond">
+              <strong>AFTER THE RECKONING · A PRIVATE ANSWER</strong>
+              <KrChoiceHand class="cca-hand" :choices="crossfireBondHand" :deal-key="'bond:' + run.day + ':' + (run.crossfireBond?.length ?? 0)" testid-prefix="academy-crossfire-bond-choice" @play="(choice) => store.crossfireBond(choice.id)" />
+            </section>
             <section
               v-if="run.campaignOptions?.nightPatrols === false"
               class="cca-novel-night"
@@ -1409,7 +1413,7 @@
             >
               CHARACTER-LED STORY · {{ run.identityHistory?.length ?? 0 }} / 4
               PRIOR CHAPTERS ·
-              {{ personalCounterpart(run.signature).realName }} HAS THEIR OWN
+              {{ (run.crossfireAlliance ? identityFor(run.crossfireAlliance.chosen) : personalCounterpart(run.signature)).realName }} HAS THEIR OWN
               AGENDA
             </p>
             <p class="cca-story">{{ campusEncounter.scene }}</p>
@@ -1711,7 +1715,7 @@ import {
   tacticalRoleFor,
 } from '~/utils/cometAcademy/tacticalInterlude'
 import { fieldFor, identityFor } from '~/utils/cometAcademy/identityArcs'
-import { promCrossfireChoices } from '~/utils/cometAcademy/promCrossfireAlliance'
+import { promCrossfireChoices, promCrossfireBondChoices } from '~/utils/cometAcademy/promCrossfireAlliance'
 import { personalCastFor } from '~/utils/everyVillainTactics/personalCasts'
 import type { PlayerForm } from '~/utils/cometAcademy/protagonistEvolution'
 import { campaignVillain } from '~/utils/cometAcademy/campaign'
@@ -1943,6 +1947,17 @@ const crossfireHand = computed<KrHandChoice[]>(() =>
     icon: '🤝',
   })),
 )
+const crossfireBondHand = computed<KrHandChoice[]>(() => {
+  const active = run.value
+  if (!active?.crossfireAlliance) return []
+  return promCrossfireBondChoices(active).map((choice) => ({
+    id: choice.id,
+    label: choice.label,
+    hint: choice.text,
+    image: reviewedIdentityArtwork('identities/' + active.crossfireAlliance!.chosen + '/outcomes/partner'),
+    icon: '✦',
+  }))
+})
 const campusChoices = computed<KrHandChoice[]>(() =>
   campusEncounter.value.options.map((option) => {
     const trust =

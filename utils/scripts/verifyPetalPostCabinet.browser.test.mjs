@@ -47,7 +47,9 @@ try {
       // newspaper here to inspect the actual cabinet renderer at all sizes.
       for (let day = 1; day <= 6; day++) {
         const houses = await page.evaluate((day) => {
-          const game = window.__petals.filter((entry) => !entry.demo).at(-1).game
+          const game = window.__petals
+            .filter((entry) => !entry.demo)
+            .at(-1).game
           game.startDay(day)
           game.banner = null
           game.dayEnd = 0
@@ -57,7 +59,9 @@ try {
         assert.equal(houses, [12, 13, 14, 14, 15, 16][day - 1])
         await snapshot('day-' + day)
         await page.evaluate(() => {
-          const game = window.__petals.filter((entry) => !entry.demo).at(-1).game
+          const game = window.__petals
+            .filter((entry) => !entry.demo)
+            .at(-1).game
           for (const house of game.houses) {
             house.subscriber = true
             house.delivered = true

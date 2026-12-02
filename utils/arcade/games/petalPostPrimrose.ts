@@ -170,7 +170,12 @@ export function streetGradeAt(
   return street.find((s) => -y >= s.start && -y < s.end)?.grade ?? 0
 }
 
-export function slopeSpeed(speed: number, grade: number, min: number, max: number) {
+export function slopeSpeed(
+  speed: number,
+  grade: number,
+  min: number,
+  max: number,
+) {
   return Math.max(min, Math.min(max, speed + grade * 0.025))
 }
 

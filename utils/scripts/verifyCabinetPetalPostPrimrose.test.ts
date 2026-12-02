@@ -130,16 +130,23 @@ for (const [index, day] of PRIMROSE_DAYS.entries()) {
   assert.equal(game.level, index + 1)
   assert.equal(game.weather, day.weather)
   const street = primroseStreet(index + 1)
-  assert.deepEqual(game.houses.map((h) => h.side), street.map((s) => s.side))
-  assert.deepEqual(game.houses.map((h) => h.y), street.map((s) => -s.start))
+  assert.deepEqual(
+    game.houses.map((h) => h.side),
+    street.map((s) => s.side),
+  )
+  assert.deepEqual(
+    game.houses.map((h) => h.y),
+    street.map((s) => -s.start),
+  )
   assert.equal(game.routeEnd, -street[street.length - 1]!.end)
-  assert.ok(street.every((s) => s.grade === 0), 'Primrose is flat')
+  assert.ok(
+    street.every((s) => s.grade === 0),
+    'Primrose is flat',
+  )
   for (const encounter of day.encounters) {
     assert.ok(
       game.hazards.some(
-        (h) =>
-          h.kind === encounter.kind &&
-          h.y === primroseGapY(encounter.gap),
+        (h) => h.kind === encounter.kind && h.y === primroseGapY(encounter.gap),
       ),
       `day ${index + 1} places its authored ${encounter.kind}`,
     )
@@ -454,7 +461,10 @@ for (const crashed of [false, true]) {
   assert.equal(game.houses.filter((h) => h.side === 'left').length, 8)
   assert.equal(game.houses.filter((h) => h.side === 'right').length, 8)
   const flat = primroseStreet(1)
-  const graded = flat.map((s, i) => ({ ...s, grade: i === 0 ? 1 as const : s.grade }))
+  const graded = flat.map((s, i) => ({
+    ...s,
+    grade: i === 0 ? (1 as const) : s.grade,
+  }))
   assert.equal(streetGradeAt(graded, -graded[0]!.start), 1)
   assert.equal(streetGradeAt(graded, 0), 0)
   assert.ok(slopeSpeed(1.3, 1, 0.7, 2.2) > 1.3)
@@ -470,7 +480,11 @@ function runWeek(seed: number) {
   for (let tick = 0; tick < 60 * 60 * 30 && !game.over; tick++) {
     game.update(game.demoInput())
     if (game.gazette && reports.at(-1)?.day !== game.level)
-      reports.push({ day: game.level, delivered: game.gazette.delivered, score: game.score })
+      reports.push({
+        day: game.level,
+        delivered: game.gazette.delivered,
+        score: game.score,
+      })
   }
   return { reports, level: game.level, score: game.score, over: game.over }
 }

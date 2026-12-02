@@ -949,7 +949,9 @@ class PetalPost implements ArcadeGameInstance {
     this.courseCrashed = false
     const plan = primroseDay(day)
     this.street = plan ? primroseStreet(day) : []
-    this.growStreet(plan ? this.street.length : Math.max(HOUSES, this.houses.length))
+    this.growStreet(
+      plan ? this.street.length : Math.max(HOUSES, this.houses.length),
+    )
     this.landmarks = plan ? primroseLandmarks(day) : []
     this.houses.forEach((h, i) => {
       const segment = this.street[i]
@@ -976,11 +978,7 @@ class PetalPost implements ArcadeGameInstance {
     const traffic = levelCurve(day, POST_CURVES.traffic)
     if (plan) {
       for (const event of plan.encounters) {
-        this.addAuthoredHazard(
-          event.kind,
-          primroseGapY(event.gap),
-          traffic,
-        )
+        this.addAuthoredHazard(event.kind, primroseGapY(event.gap), traffic)
       }
     }
     for (

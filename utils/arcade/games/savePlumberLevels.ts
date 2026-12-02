@@ -292,6 +292,60 @@ export type StageDef = {
   space?: boolean
 }
 
+// The courtyard's six landscaped stretches connect the original gutter
+// route to the downhill pumpbug finish. Each has a recoverable lower road
+// and a different combination of banks, jumps, hazards and token routes.
+export const RAINY_GARDEN_START = 268
+const RAINY_GARDEN_WIDTH = 156
+const RAINY_GARDENS = [
+  { floors: [21, 19, 19, 20, 21], ramps: [1, 3, 4], foes: [66], vent: 0 },
+  { floors: [21, 21, 18, 18, 21], ramps: [2, 4], foes: [18, 96], vent: 0 },
+  { floors: [21, 18, 20, 17, 21], ramps: [2, 4], foes: [69], vent: 112 },
+  { floors: [21, 20, 17, 19, 21], ramps: [1, 2, 3, 4], foes: [12, 74], vent: 0 },
+  { floors: [21, 19, 21, 18, 21], ramps: [1, 2, 4], foes: [72], vent: 119 },
+  { floors: [21, 18, 18, 20, 21], ramps: [2, 3, 4], foes: [70], vent: 0 },
+] as const
+export const RAINY_GARDEN_LENGTH = RAINY_GARDENS.length * RAINY_GARDEN_WIDTH
+
+function rainyGardenRow(row: number): string {
+  return Array.from({ length: RAINY_GARDEN_LENGTH }, (_, index) => {
+    const gardenIndex = Math.floor(index / RAINY_GARDEN_WIDTH)
+    const garden = RAINY_GARDENS[gardenIndex]!
+    const local = index % RAINY_GARDEN_WIDTH
+    const step = Math.min(4, Math.floor(local / 30))
+    let floor: number = garden.floors[step]!
+    const previous = garden.floors[Math.max(0, step - 1)]!
+    const delta = floor - previous
+    const transition = local - step * 30
+    if (
+      step > 0 &&
+      (garden.ramps as readonly number[]).includes(step) &&
+      transition < Math.abs(delta)
+    ) {
+      floor = delta < 0 ? previous - transition - 1 : previous + transition
+      if (row === floor) return delta < 0 ? '/' : '\\'
+    }
+    if (row >= floor) return '#'
+    if (row === floor - 1) {
+      if ([1, 3, 5].includes(gardenIndex) && local === 138) return 'K'
+      if ((garden.foes as readonly number[]).includes(local)) return 'p'
+      if (garden.vent === local && local > 0) return '^'
+      if (local > 9 && local < 145 && (local + gardenIndex * 3) % 13 === 0)
+        return 'o'
+    }
+    // Elevated garden walls and optional token routes are clear of the
+    // lower-road transitions, leaving enough room to land below them.
+    for (const offset of [12, 78]) {
+      const base = garden.floors[Math.floor(offset / 30)]!
+      if (local >= offset && local <= offset + 6) {
+        if (row === base - 5) return '='
+        if (row === base - 6 && local % 2 === 0) return 'o'
+      }
+    }
+    return '.'
+  }).join('')
+}
+
 export const WORLD_ONE: StageDef[] = [
   {
     code: '1-1',
@@ -321,7 +375,11 @@ export const WORLD_ONE: StageDef[] = [
     },
     // The Test: a wet hill before the goal. Three pumpbugs wait on the crest
     // and rush down the climb at her, faster the further they slide.
-    slopeRush: { from: 288, to: 293, wake: 272 },
+    slopeRush: {
+      from: 288 + RAINY_GARDEN_LENGTH,
+      to: 293 + RAINY_GARDEN_LENGTH,
+      wake: 272 + RAINY_GARDEN_LENGTH,
+    },
     switchBlocks: [
       { chapel: '1-c', row: 18, from: 10, to: 13 },
       { chapel: '1-c', row: 15, from: 19, to: 23 },
@@ -351,7 +409,12 @@ export const WORLD_ONE: StageDef[] = [
       '#####D##################################################################################################################################################..................####################################..BB.............###################################################################################################',
       '########################################################################################################################################################..................####################################.................###################################################################################################',
       '########################################################################################################################################################..................####################################.................###################################################################################################',
-    ],
+    ].map(
+      (line, row) =>
+        line.slice(0, RAINY_GARDEN_START) +
+        rainyGardenRow(row) +
+        line.slice(RAINY_GARDEN_START),
+    ),
   },
   {
     code: '1-2',

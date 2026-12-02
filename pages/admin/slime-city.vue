@@ -84,8 +84,10 @@
                 >{{ slimeBoardReady }}</span
               >
             </button>
-            <SlimeCitySoundToggle class="sc-tab-sound" />
-            <SlimeCityRadioToggle class="sc-tab-radio" />
+            <div class="sc-tab-audio">
+              <SlimeCitySoundToggle class="sc-tab-sound" />
+              <SlimeCityRadioToggle class="sc-tab-radio" />
+            </div>
           </nav>
           <div
             class="sc-hud"
@@ -1606,6 +1608,17 @@ onUnmounted(() => {
   font-weight: 900;
   letter-spacing: 0.12em;
   color: #afb8c5;
+}
+.sc-tab-audio {
+  display: flex;
+  align-items: stretch;
+  gap: 0.25rem;
+  min-width: 0;
+}
+.sc-tabs .sc-tab-audio .sc-tab-sound,
+.sc-tab-audio .sc-tab-radio {
+  flex: 1 1 0;
+  min-width: 0;
 }
 .sc-board-badge {
   display: inline-flex;

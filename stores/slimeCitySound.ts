@@ -21,7 +21,6 @@ import { useUserStore } from '~/stores/userStore'
 import {
   RADIO_TUNER_KEY,
   nextRadioIndex,
-  nextRadioStation,
   parseRadioTuning,
   radioAnnouncement,
   radioRotation,
@@ -379,21 +378,12 @@ export const useSlimeCitySoundStore = defineStore('slimeCitySound', () => {
     syncMusic()
   }
 
-  /** Tap the dial: the next station with something on air, then back off. */
-  async function nextStation(): Promise<void> {
-    // Prime inside the tap, before the first fetch can lose the gesture.
+  /** The radio panel opened: prime inside the tap, then fetch the dial. */
+  async function openRadio(): Promise<boolean> {
     primeRadio(true)
-    if (!(await loadRadio())) {
-      syncMusic()
-      return
-    }
-    tuneRadio(
-      nextRadioStation(
-        radioStations.value,
-        radioEntries.value,
-        radioStation.value,
-      ),
-    )
+    const ok = await loadRadio()
+    if (!ok) syncMusic()
+    return ok
   }
 
   function skipRadio(): void {
@@ -506,7 +496,7 @@ export const useSlimeCitySoundStore = defineStore('slimeCitySound', () => {
     announcement,
     radioStatus,
     tuneRadio,
-    nextStation,
+    openRadio,
     skipRadio,
     loadRadio,
     attach,

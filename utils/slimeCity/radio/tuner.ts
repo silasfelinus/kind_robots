@@ -53,20 +53,6 @@ export function nextRadioIndex(
   return (current + 1) % length
 }
 
-/** Tap the dial: off, then each station that has something on air, then off. */
-export function nextRadioStation(
-  stations: readonly TunerStation[],
-  entries: readonly TunerEntry[],
-  current: string | null,
-): string | null {
-  const onAir = stations
-    .filter((station) => entries.some((entry) => entry.station === station.id))
-    .map((station) => station.id)
-  if (!onAir.length) return null
-  const index = current ? onAir.indexOf(current) : -1
-  return index + 1 < onAir.length ? (onAir[index + 1] ?? null) : null
-}
-
 /** A saved dial position; anything unreadable means the radio is off. */
 export function parseRadioTuning(raw: unknown): string | null {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null

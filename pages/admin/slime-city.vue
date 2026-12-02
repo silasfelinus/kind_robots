@@ -923,9 +923,9 @@
             >
               <b>YOUR BINDER IS EMPTY</b>
               <p>
-                All six starter decks (120 cards) are yours from the start. Street
-                Packs deal every other card, and a card you open can join any
-                deck.
+                All six starter decks (120 cards) are yours from the start.
+                Street Packs deal every other card, and a card you open can join
+                any deck.
               </p>
               <button type="button" class="sc-pack-cta" @click="openPackShop">
                 OPEN A PACK

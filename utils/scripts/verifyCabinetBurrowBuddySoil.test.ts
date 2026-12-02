@@ -108,6 +108,10 @@ type Game = {
   levelTick: number
   boss: SeasonBoss | null
   bossDefeated: boolean
+  water: Set<number>
+  beginBoss(kind: SeasonBoss['kind']): void
+  advanceBoss(): void
+  updateBoss(): void
   dead: number
   levelClear: number
   save: BurrowSave | undefined
@@ -539,6 +543,63 @@ const BUDDY = '..........@.....'
   assert.equal(game.boss, null)
   idle(game, 160)
   assert.equal(game.level, 13)
+}
+
+// Autumn's two real slumps break the tendrils, then a connected spring
+// reaches the heart; the final grumps must be cleared.
+{
+  const game = play(13)
+  game.startLevel(18)
+  game.beginBoss('tangle')
+  assert.equal(game.boss?.hp, 2)
+  place(game, 8, 10)
+  for (const [left, right] of [
+    [2, 6],
+    [9, 13],
+  ] as const) {
+    for (const y of [3, 4])
+      for (const x of [left, right]) game.dug[cellKey(x, y)] = 1
+    for (let x = left + 1; x < right; x++) game.dug[cellKey(x, 5)] = 1
+  }
+  idle(game, 100)
+  assert.equal(game.boss?.phase, 2, 'two physical slumps sever the tendrils')
+  for (let y = 2; y <= 10; y++) game.dug[cellKey(8, y)] = 1
+  for (let y = 2; y < 10; y++) game.links.add(game.linkKey(8, y, 8, y + 1))
+  idle(game, 100)
+  assert.equal(game.boss?.phase, 3, 'water reaches the heart')
+  assert.equal(game.enemies.length, 3)
+  game.enemies = []
+  game.updateBoss()
+  assert.ok(game.bossDefeated)
+  game.render(stub)
+}
+// Winter's ice wave really seals a row and the final rolling boss needs
+// a physical slump, rather than ordinary bubble damage.
+{
+  const game = play(14)
+  game.startLevel(24)
+  game.beginBoss('glacier')
+  place(game, 8, 9, 0)
+  game.boss!.steamRow = 7
+  game.boss!.ticks = 99
+  game.updateBoss()
+  assert.ok(game.iceWebs.has(cellKey(8, 7)))
+  game.iceWebs.clear()
+  for (let i = 0; i < 6; i++) game.update(frame({}, { a: true }))
+  assert.equal(game.boss?.phase, 2)
+  place(game, 8, 9, 0)
+  for (let i = 0; i < 6; i++) game.update(frame({}, { a: true }))
+  assert.equal(game.boss?.phase, 3)
+  game.boss!.ticks = 170
+  place(game, 4, 10)
+  for (const y of [3, 4]) for (const x of [6, 10]) game.dug[cellKey(x, y)] = 1
+  for (const x of [7, 8, 9]) game.dug[cellKey(x, 5)] = 1
+  idle(game, 100)
+  assert.ok(
+    game.bossDefeated,
+    'the recovery window permits a physical slump finish',
+  )
+  game.render(stub)
 }
 
 // Season saves are small immutable snapshots, and purchases persist before departure.

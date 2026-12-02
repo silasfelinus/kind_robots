@@ -1507,6 +1507,24 @@ class BurrowBuddy implements ArcadeGameInstance {
       // Restore the uncut block for the finale even if it fell earlier.
       this.loadGarden(bossArena(b.kind))
       this.resetPlayer()
+    } else if (b.kind === 'tangle') {
+      if (b.phase === 2) {
+        b.hp = 1
+        b.y = 10
+        this.loadGarden(bossArena(b.kind))
+        this.resetPlayer()
+      } else {
+        b.hp = 1
+        this.enemies = [
+          this.newEnemy('rootworm', { x: 3, y: 7 }, true),
+          this.newEnemy('beetle', { x: 12, y: 7 }, true),
+          this.newEnemy('grub', { x: 6, y: 10 }, true),
+        ]
+      }
+    } else if (b.kind === 'glacier') {
+      b.hp = b.phase === 2 ? 6 : 1
+      this.loadGarden(bossArena(b.kind))
+      this.resetPlayer()
     } else if (b.phase === 2) {
       b.hp = 2
       b.x = 4
@@ -1526,6 +1544,57 @@ class BurrowBuddy implements ArcadeGameInstance {
     if (!b || this.dead > 0) return
     b.ticks++
     const p = at(this.player)
+    if (b.kind === 'tangle') {
+      if (b.phase === 1) {
+        // A root traces Buddy's column before breaking into the chamber.
+        const tick = b.ticks % 240
+        if (tick === 1) {
+          b.strikeCol = this.playerTile().tx
+          this.sound.play('warn')
+        }
+        if (tick >= 100 && tick < 135 && this.playerTile().tx === b.strikeCol)
+          this.die('TENDRIL STRIKE!')
+      } else if (b.phase === 2) {
+        if (this.water.has(cellKey(b.x, b.y))) this.advanceBoss()
+      } else if (this.enemies.length === 0) this.advanceBoss()
+      return
+    }
+    if (b.kind === 'glacier') {
+      if (b.phase === 1) {
+        const tick = b.ticks % 240
+        if (tick === 1) {
+          b.steamRow = this.playerTile().ty
+          this.sound.play('warn')
+        }
+        if (tick === 100) {
+          for (let x = 1; x < COLS - 1; x++)
+            if (this.isDug(x, b.steamRow))
+              this.iceWebs.set(cellKey(x, b.steamRow), this.tick + 160)
+          if (this.playerTile().ty === b.steamRow) this.die('FREEZE WAVE!')
+        }
+      } else if (b.phase === 2) {
+        // The existing ice shafts fall on a readable warning, and the
+        // roaming mole adds a third shaft aimed at Buddy.
+        const tick = b.ticks % 200
+        if (tick === 1) {
+          b.strikeCol = this.playerTile().tx
+          this.sound.play('warn')
+        }
+        if (tick >= 100 && tick < 135 && this.playerTile().tx === b.strikeCol)
+          this.die('ICICLE RAIN!')
+      } else {
+        const step = b.ticks % 240
+        b.x = step < 70 ? 2 : step < 170 ? 2 + (step - 70) * 0.06 : 8
+        if (
+          step >= 70 &&
+          step < 170 &&
+          Math.abs(p.x - centre(b.x, b.y).x) < 18 &&
+          Math.abs(p.y - centre(0, b.y).y) < 12
+        )
+          this.die('GLACIER ROLL!')
+      }
+      return
+    }
     if (b.kind === 'thimble') {
       if (b.phase === 1) {
         // A visible ripple traces the next burrow, then she surfaces.
@@ -1588,15 +1657,19 @@ class BurrowBuddy implements ArcadeGameInstance {
     const b = this.boss
     if (!b || Math.abs(tx - b.x) > 0.75 || ty !== b.y) return false
     const vulnerable =
-      b.kind === 'thimble'
-        ? b.phase !== 3 &&
-          queenSurfaced(b) &&
-          (b.phase === 1 || this.enemies.length === 0)
-        : b.phase === 1 ||
-          (b.phase === 3 &&
-            kettleCharge(b) === 'stunned' &&
-            this.facing === 0 &&
-            from.ty > b.y)
+      b.kind === 'tangle'
+        ? false
+        : b.kind === 'glacier'
+          ? b.phase < 3
+          : b.kind === 'thimble'
+            ? b.phase !== 3 &&
+              queenSurfaced(b) &&
+              (b.phase === 1 || this.enemies.length === 0)
+            : b.phase === 1 ||
+              (b.phase === 3 &&
+                kettleCharge(b) === 'stunned' &&
+                this.facing === 0 &&
+                from.ty > b.y)
     if (vulnerable) {
       b.hp--
       b.lastPuff = b.ticks
@@ -2856,10 +2929,20 @@ class BurrowBuddy implements ArcadeGameInstance {
       const top = FY + c.y * T
       const edge = top + s.drop
       const b = this.boss
-      if (b?.kind === 'thimble' && b.phase === 3) {
+      if (
+        b &&
+        ((b.kind === 'thimble' && b.phase === 3) ||
+          (b.kind === 'tangle' && b.phase === 1) ||
+          (b.kind === 'glacier' && b.phase === 3))
+      ) {
         const q = centre(b.x, b.y)
-        if (Math.abs(q.x - x) < 20 && q.y >= top - 4 && q.y <= edge + 6)
-          this.advanceBoss()
+        if (Math.abs(q.x - x) < 20 && q.y >= top - 4 && q.y <= edge + 6) {
+          if (b.kind === 'tangle' && b.hp === 2) {
+            b.hp = 1
+            b.x = 11
+            this.sound.play('boom')
+          } else this.advanceBoss()
+        }
       }
       for (const e of [...this.enemies]) {
         if (e.ghost && !e.fleeing) continue
@@ -2943,6 +3026,13 @@ class BurrowBuddy implements ArcadeGameInstance {
     this.lastSlump = { crushed, chain: s.chain, bonus }
     this.checkGoldenBeet(crushed)
     s.crushed = 0
+    if (this.boss?.kind === 'glacier' && this.boss.phase === 3) {
+      // Never strand the player if the only block misses the rolling mole.
+      this.loadGarden(bossArena('glacier'))
+      this.resetPlayer()
+      this.boss.ticks = 0
+      this.announceBoss()
+    }
   }
 
   private clearLevel() {
@@ -3066,8 +3156,16 @@ class BurrowBuddy implements ArcadeGameInstance {
     if (this.boss && !this.enemies.length) {
       const b = this.boss
       let target: Cell = { x: Math.round(b.x), y: b.y + 2 }
-      if (b.kind === 'thimble' && b.phase === 3) {
-        const block = this.slumps[0]
+      if (b.kind === 'tangle' && b.phase === 2) {
+        const y = [3, 4, 5, 6, 7, 8, 9, 10].find((row) => !this.isDug(8, row))
+        target = { x: 8, y: y ?? 11 }
+      } else if (
+        (b.kind === 'thimble' && b.phase === 3) ||
+        (b.kind === 'tangle' && b.phase === 1) ||
+        (b.kind === 'glacier' && b.phase === 3)
+      ) {
+        const block =
+          b.kind === 'tangle' && b.hp === 1 ? this.slumps[1] : this.slumps[0]
         const cut = block?.cells
           .flatMap((c) => [
             { x: c.x - 1, y: c.y },
@@ -3455,6 +3553,50 @@ class BurrowBuddy implements ArcadeGameInstance {
     if (!b) return
     const q = centre(b.x, b.y)
     const queen = b.kind === 'thimble'
+    if (b.kind === 'tangle' || b.kind === 'glacier') {
+      const root = b.kind === 'tangle'
+      const ramp = root ? RAMPS.leaf : RAMPS.sky
+      const phaseTick = b.ticks % (b.phase === 2 && !root ? 200 : 240)
+      if ((root && b.phase === 1) || (!root && b.phase === 2)) {
+        g.fillStyle =
+          phaseTick >= 100 && phaseTick < 135
+            ? rgba(ramp[4], 0.75)
+            : rgba(ramp[3], 0.22)
+        if (phaseTick < 135) g.fillRect(b.strikeCol * T, FY, T, H - FY)
+      } else if (!root && b.phase === 1 && phaseTick < 100) {
+        g.fillStyle = rgba(ramp[3], 0.35)
+        g.fillRect(0, centre(0, b.steamRow).y - 7, W, 14)
+      } else if (!root && b.phase === 3 && phaseTick < 170) {
+        g.fillStyle = rgba(ramp[3], 0.25)
+        g.fillRect(0, q.y - 10, W, 20)
+      }
+      glow(g, q.x, q.y, 28, ramp[4], 0.5)
+      shadedOrb(g, q.x, q.y, 20, ramp, { outline: INK })
+      for (let i = -2; i <= 2; i++)
+        shadedOrb(
+          g,
+          q.x + i * 8,
+          q.y + 12 + Math.sin(this.tick / 8 + i) * 4,
+          6,
+          ramp,
+          { outline: INK },
+        )
+      if (root && b.phase === 3)
+        for (let i = -1; i <= 1; i++)
+          shadedOrb(g, q.x + i * 10, q.y - 17, 7, RAMPS.pink, { outline: INK })
+      hudPanel(g, 50, FY + 2, 156, 21, ramp)
+      drawText(g, BOSS_NAMES[b.kind] + ' ' + b.phase + '/3', W / 2, FY + 5, {
+        align: 'center',
+        color: RAMPS.cream[4],
+        outline: INK,
+      })
+      drawText(g, BOSS_HINTS[b.kind][b.phase - 1]!, W / 2, FY + 14, {
+        align: 'center',
+        color: RAMPS.cream[4],
+        outline: INK,
+      })
+      return
+    }
     if (!queen && b.phase === 1 && kettleSteam(b) !== 'quiet') {
       const hot = kettleSteam(b) === 'active'
       const y = centre(0, b.steamRow).y

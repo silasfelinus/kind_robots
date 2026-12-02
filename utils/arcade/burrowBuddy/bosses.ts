@@ -2,7 +2,7 @@
 import { COLS, ROWS, parseGarden } from './gardens'
 import type { GardenPlan } from './gardens'
 
-export type SeasonBossKind = 'thimble' | 'kettle'
+export type SeasonBossKind = 'thimble' | 'kettle' | 'tangle' | 'glacier'
 export type SeasonBoss = {
   kind: SeasonBossKind
   phase: 1 | 2 | 3
@@ -12,11 +12,14 @@ export type SeasonBoss = {
   y: number
   lastPuff: number
   steamRow: number
+  strikeCol: number
 }
 
 export const BOSS_NAMES = {
   thimble: 'QUEEN THIMBLE',
   kettle: 'OLD KETTLE',
+  tangle: 'THE TANGLE',
+  glacier: 'GRANDMOTHER GLACIER',
 } as const
 
 export const BOSS_HINTS = {
@@ -30,22 +33,37 @@ export const BOSS_HINTS = {
     'DROP TURNIPS ON PLATES',
     'DODGE THEN PUFF FROM BELOW',
   ],
+  tangle: [
+    'DROP SLUMPS ON THE TENDRILS',
+    'DIG WATER TO THE HEART',
+    'CLEAR THE BLOOM GRUMPS',
+  ],
+  glacier: [
+    'THAW THE ICE AND PUFF',
+    'DODGE ICICLES AND PUFF',
+    'SLUMP THE ROLLING ICE BALL',
+  ],
 } as const
 
 export function bossForGarden(level: number): SeasonBossKind | null {
-  return level === 6 ? 'thimble' : level === 12 ? 'kettle' : null
+  return (
+    ({ 6: 'thimble', 12: 'kettle', 18: 'tangle', 24: 'glacier' } as const)[
+      level as 6 | 12 | 18 | 24
+    ] ?? null
+  )
 }
 
 export function newSeasonBoss(kind: SeasonBossKind): SeasonBoss {
   return {
     kind,
     phase: 1,
-    hp: kind === 'thimble' ? 12 : 6,
+    hp: kind === 'thimble' ? 12 : kind === 'tangle' ? 2 : 6,
     ticks: 0,
-    x: 8,
+    x: kind === 'tangle' ? 4 : 8,
     y: 7,
     lastPuff: 0,
     steamRow: 7,
+    strikeCol: 8,
   }
 }
 
@@ -80,8 +98,14 @@ export function bossArena(kind: SeasonBossKind): GardenPlan {
     set(14, y, '#')
   }
   set(8, 10, '@')
-  if (kind === 'thimble') {
+  if (kind === 'thimble' || kind === 'glacier') {
     for (const y of [3, 4]) for (const x of [7, 8, 9]) set(x, y, '1')
+  } else if (kind === 'tangle') {
+    for (const y of [3, 4]) {
+      for (const x of [3, 4, 5]) set(x, y, '1')
+      for (const x of [10, 11, 12]) set(x, y, '2')
+    }
+    set(8, 2, '#')
   } else {
     set(4, 3, 'T')
     set(11, 3, 'T')
@@ -89,7 +113,21 @@ export function bossArena(kind: SeasonBossKind): GardenPlan {
   return parseGarden({
     id: kind + '-arena',
     name: BOSS_NAMES[kind],
-    season: kind === 'thimble' ? 'spring' : 'summer',
+    season: {
+      thimble: 'spring',
+      kettle: 'summer',
+      tangle: 'autumn',
+      glacier: 'winter',
+    }[kind] as GardenPlan['season'],
+    springs: kind === 'tangle' ? [{ x: 8, y: 2 }] : [],
+    frost: kind === 'glacier' ? [{ x: 2, y: 2, width: 12, height: 4 }] : [],
+    icicles:
+      kind === 'glacier'
+        ? [
+            { x: 4, y: 6 },
+            { x: 11, y: 6 },
+          ]
+        : [],
     par: 180,
     escapeAfter: 1_000_000,
     rows: rows.map((row) => row.join('')),

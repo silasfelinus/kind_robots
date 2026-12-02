@@ -3,6 +3,11 @@
     <SlimeCityArtwork
       class="tower-poster"
       :image-id="
+        lab.towerRun?.phase === 'encounter' && lab.towerRun.chosen
+          ? routeArt(lab.towerRun.chosen)
+          : slimeArtId('crews', lab.towerRun?.deck.general ?? lab.activeTeam)
+      "
+      :fallback-image-id="
         slimeArtId('crews', lab.towerRun?.deck.general ?? lab.activeTeam)
       "
       alt="The Alliance general enters the rising Grand Pit"
@@ -181,6 +186,7 @@
           >
             <SlimeCityArtwork
               :image-id="routeArt(route)"
+              :fallback-image-id="slimeArtId('crews', route.foe)"
               :alt="route.title"
               fallback="✦"
               compact
@@ -249,6 +255,7 @@
           <template #art="{ choice }">
             <SlimeCityArtwork
               :image-id="routeChoiceArt(choice.id)"
+              :fallback-image-id="slimeArtId('crews', routeFoe(choice.id))"
               :alt="choice.label"
               :fallback="crewSymbol(routeFoe(choice.id))"
               compact
@@ -278,10 +285,13 @@
           <SlimeCityClashCardFace
             v-if="encounterCard(choice.id)"
             :card-id="encounterCard(choice.id)!"
+            :level="lab.towerRun.chosen?.kind === 'upgrade' ? 2 : 1"
+            :preview="lab.towerRun.chosen?.kind === 'upgrade'"
           />
           <SlimeCityArtwork
             v-else
             :image-id="routeArt(lab.towerRun!.chosen!)"
+            :fallback-image-id="slimeArtId('crews', lab.activeTeam)"
             :alt="choice.label"
             fallback="✦"
             compact
@@ -407,6 +417,7 @@ import {
   type TowerRelicId,
 } from '~/utils/slimeCity/allianceTower'
 import { rarityOf } from '~/utils/slimeCity/progression'
+import { towerEncounterArtId } from '~/utils/slimeCity/towerEncounters'
 import { TOWER_MAP_ART, TOWER_TOKEN_ART } from '~/utils/slimeCity/towerArt'
 import { slimeArtId, slimeCardArtId } from '~/utils/slimeCity/artManifest'
 import { cardById, type TeamId } from '~/utils/slimeCity/prototypes'
@@ -513,11 +524,17 @@ function routeArt(route: TowerRoute) {
     destroyer: 'foundry',
     clinic: 'chimera',
     modifier: 'needles',
+    narrative: 'redline',
+    gift: 'crown',
+    upgrade: 'foundry',
   } as const
   const kind = towerNodeKind(route)
-  return kind === 'battle' || kind === 'boss'
-    ? slimeArtId('crews', route.foe)
-    : slimeArtId('districts', districts[kind])
+  return (
+    towerEncounterArtId(route.encounterKey) ??
+    (kind === 'battle' || kind === 'boss'
+      ? slimeArtId('crews', route.foe)
+      : slimeArtId('districts', districts[kind]))
+  )
 }
 function routeChoiceArt(id: string) {
   const route = lab.towerOptions?.find((entry) => entry.id === id)

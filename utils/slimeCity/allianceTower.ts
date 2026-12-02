@@ -16,12 +16,25 @@ import {
   towerStarterMissionTeam,
 } from './progression'
 import { TOWER_BEATS } from './towerBeats'
+import {
+  towerAuthoredScene,
+  towerStory,
+  towerDeckScene,
+} from './towerEncounters'
 
 export const TOWER_FLOORS = 12
 export type TowerPhase =
   'route' | 'battle' | 'draft' | 'encounter' | 'failed' | 'complete'
 export type TowerNodeKind =
-  'battle' | 'merchant' | 'destroyer' | 'clinic' | 'modifier' | 'boss'
+  | 'battle'
+  | 'merchant'
+  | 'destroyer'
+  | 'clinic'
+  | 'modifier'
+  | 'boss'
+  | 'narrative'
+  | 'gift'
+  | 'upgrade'
 export interface TowerVisit {
   route: string
   action: string
@@ -38,6 +51,7 @@ export interface TowerRoute {
   foe: TeamId
   reward: string
   kind?: TowerNodeKind
+  encounterKey?: string
 }
 export const TOWER_MODIFIERS = [
   {
@@ -164,6 +178,7 @@ export interface TowerRun {
   version?: 2 | 3
   currency?: number
   path?: TowerVisit[]
+  authoredEncounters?: true
   modifiers?: TowerModifierId[]
   equippedRelic?: TowerRelicId
   relicCards?: string[]
@@ -241,6 +256,23 @@ const NODE_PAIRS: readonly (readonly [TowerNodeKind, TowerNodeKind])[] = [
   ['battle', 'merchant'],
   ['boss', 'boss'],
 ]
+const AUTHORED_NODE_PAIRS: readonly (readonly [
+  TowerNodeKind,
+  TowerNodeKind,
+])[] = [
+  ['battle', 'battle'],
+  ['merchant', 'gift'],
+  ['narrative', 'narrative'],
+  ['battle', 'battle'],
+  ['destroyer', 'upgrade'],
+  ['narrative', 'narrative'],
+  ['battle', 'battle'],
+  ['clinic', 'modifier'],
+  ['narrative', 'narrative'],
+  ['battle', 'battle'],
+  ['battle', 'merchant'],
+  ['boss', 'boss'],
+]
 const NODE_COPY = {
   merchant: [
     'The Scrap Bazaar',
@@ -285,13 +317,27 @@ export function towerRoutes(run: TowerRun): [TowerRoute, TowerRoute] | null {
     const beat = TOWER_BEATS[run.floor]!
     const route = beat.routes[index]!
     const foe = ids[(run.floor + (roll % ids.length) + index) % ids.length]!
-    const pair = NODE_PAIRS[run.floor]!
+    const pair = (run.authoredEncounters ? AUTHORED_NODE_PAIRS : NODE_PAIRS)[
+      run.floor
+    ]!
     const kind = run.path ? pair[(index + (roll % 2)) % 2]! : undefined
-    const copy =
-      kind && kind !== 'battle' && kind !== 'boss' ? NODE_COPY[kind] : undefined
+    const authored =
+      run.authoredEncounters && kind
+        ? towerAuthoredScene(run.seed, run.floor, index, kind)
+        : undefined
+    const copy = authored
+      ? [authored.title, authored.scene, authored.reward]
+      : kind &&
+          (kind === 'merchant' ||
+            kind === 'destroyer' ||
+            kind === 'clinic' ||
+            kind === 'modifier')
+        ? NODE_COPY[kind]
+        : undefined
     return {
       id: String(run.floor) + ':' + index,
       ...(kind ? { kind } : {}),
+      ...(authored ? { encounterKey: authored.key } : {}),
       title:
         run.floor === TOWER_FLOORS - 1
           ? 'THE GRAND PIT · ' + foe.toUpperCase()
@@ -444,7 +490,11 @@ export function startTower(
     version: 3,
     currency: 0,
     ...(branching
-      ? { path: [], ...(starterFaction ? { starterFaction } : {}) }
+      ? {
+          path: [],
+          authoredEncounters: true,
+          ...(starterFaction ? { starterFaction } : {}),
+        }
       : {}),
     modifiers: rollTowerModifiers(seed >>> 0),
     seed: seed >>> 0,
@@ -531,8 +581,20 @@ export interface TowerEncounterChoice {
   chip: string
   cardId?: string
   disabled?: boolean
-  action: 'buy' | 'remove' | 'rest' | 'treatment' | 'graft' | 'skip'
+  action:
+    | 'buy'
+    | 'remove'
+    | 'rest'
+    | 'treatment'
+    | 'graft'
+    | 'skip'
+    | 'upgrade'
+    | 'story'
   cost: number
+  gain?: number
+  scars?: number
+  guard?: number
+  result?: string
 }
 
 export function towerEncounterChoices(run: TowerRun): TowerEncounterChoice[] {
@@ -541,20 +603,38 @@ export function towerEncounterChoices(run: TowerRun): TowerEncounterChoice[] {
   const scrap = run.currency ?? 0
   const kind = towerNodeKind(run.chosen)
   const choices: TowerEncounterChoice[] = []
-  if (kind === 'merchant') {
-    for (const card of towerDraftCards({ ...run, phase: 'draft' })) {
+  const scene = towerDeckScene(run.chosen.encounterKey)
+  const story = towerStory(run.chosen.encounterKey)
+  if (kind === 'narrative' && story) {
+    return story.actions.map((action, index) => ({
+      ...action,
+      id: prefix + 'story-' + index,
+      action: 'story',
+      disabled: scrap < action.cost,
+    }))
+  }
+  if (kind === 'merchant' || kind === 'gift') {
+    const cost = scene?.cost ?? 3
+    for (const card of towerDraftCards({ ...run, phase: 'draft' }).slice(
+      0,
+      scene?.count ?? 3,
+    )) {
       choices.push({
         id: prefix + card.id,
         label: card.name,
-        chip: '3 Scrap',
+        chip: cost ? cost + ' Scrap' : 'Free gift',
         cardId: card.id,
         action: 'buy',
-        cost: 3,
-        disabled: scrap < 3,
+        cost,
+        disabled: scrap < cost,
       })
     }
-  } else if (kind === 'destroyer') {
-    const pool = [...run.deck.cards]
+  } else if (kind === 'destroyer' || kind === 'upgrade') {
+    const cost = scene?.cost ?? 1
+    const pool =
+      kind === 'upgrade'
+        ? run.deck.cards.filter((id) => !towerLevelTwoCards(run).includes(id))
+        : [...run.deck.cards]
     for (let i = 0; i < 3 && pool.length; i++) {
       const id = pool.splice(
         seededHash(run.seed, run.floor, 1641, i) % pool.length,
@@ -563,11 +643,17 @@ export function towerEncounterChoices(run: TowerRun): TowerEncounterChoice[] {
       choices.push({
         id: prefix + id,
         label: CARDS.find((card) => card.id === id)!.name,
-        chip: 'Destroy · 1 Scrap',
+        chip:
+          (kind === 'upgrade' ? 'Level 2' : 'Destroy') +
+          ' · ' +
+          cost +
+          ' Scrap',
         cardId: id,
-        action: 'remove',
-        cost: 1,
-        disabled: scrap < 1 || run.deck.cards.length <= TOWER_MIN_DECK,
+        action: kind === 'upgrade' ? 'upgrade' : 'remove',
+        cost,
+        disabled:
+          scrap < cost ||
+          (kind === 'destroyer' && run.deck.cards.length <= TOWER_MIN_DECK),
       })
     }
   } else if (kind === 'clinic') {
@@ -612,7 +698,13 @@ export function resolveTowerEncounter(run: TowerRun, id: string): TowerRun {
   if (!run.path || !run.chosen || run.phase !== 'encounter') return run
   const choice = towerEncounterChoices(run).find((entry) => entry.id === id)
   if (!choice || choice.disabled) return run
-  let next = { ...run, currency: (run.currency ?? 0) - choice.cost }
+  let next = {
+    ...run,
+    currency: Math.min(
+      1000000,
+      (run.currency ?? 0) - choice.cost + (choice.gain ?? 0),
+    ),
+  }
   if (choice.action === 'buy' && choice.cardId)
     next = {
       ...next,
@@ -623,6 +715,12 @@ export function resolveTowerEncounter(run: TowerRun, id: string): TowerRun {
       ...removeTowerCards(next, [choice.cardId]),
       currency: next.currency,
     }
+  if (choice.action === 'upgrade' && choice.cardId)
+    next.levelTwoCards = [...towerLevelTwoCards(run), choice.cardId]
+  if (choice.action === 'story') {
+    next.scars = Math.max(0, Math.min(1000, run.scars + (choice.scars ?? 0)))
+    next.guard = Math.max(0, Math.min(8, run.guard + (choice.guard ?? 0)))
+  }
   if (choice.action === 'rest') next.scars = Math.max(0, next.scars - 3)
   if (choice.action === 'treatment') {
     next.scars = Math.max(0, next.scars - 5)
@@ -642,7 +740,16 @@ export function resolveTowerEncounter(run: TowerRun, id: string): TowerRun {
       {
         route: run.chosen.id,
         action: choice.id,
-        result: choice.label + ' · ' + choice.chip,
+        result: choice.result
+          ? choice.result +
+            ' · ' +
+            (next.currency - (run.currency ?? 0)) +
+            ' Scrap · ' +
+            (next.scars - run.scars) +
+            ' scars · ' +
+            (next.guard - run.guard) +
+            ' guard'
+          : choice.label + ' · ' + choice.chip,
       },
     ],
   }
@@ -909,6 +1016,11 @@ export function validTowerSave(raw: unknown): raw is TowerSave {
     !run.relics.every((id: unknown) => id === 'BRASS WARD') ||
     (run.phase === 'complete' && run.floor !== TOWER_FLOORS) ||
     (run.phase === 'route' && run.floor >= TOWER_FLOORS)
+  )
+    return false
+  if (
+    run.authoredEncounters !== undefined &&
+    (run.authoredEncounters !== true || !Array.isArray(run.path))
   )
     return false
   if (run.path !== undefined) {

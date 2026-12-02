@@ -4,13 +4,16 @@
     data-layout="console-fixed"
     data-testid="slime-pvp"
   >
-    <!--
-      Silas, 2026-11-24 PT: "Most of that header for slime city can be deleted
-      entirely. Forfeit is a button in settings control. One simple control
-      panel. Art first, minimalist interface." No page bar: the site header
-      is the only header, and the fight's settings, back and forfeit live in
-      one gear at the console.
-    -->
+    <header-page-bar console-theme="slime-city">
+      <NuxtLink
+        to="/play/slime-city?vs=1"
+        class="scpvp-lobby-back"
+        data-testid="slime-pvp-header-back"
+        aria-label="Back to VS"
+      >
+        ← VS
+      </NuxtLink>
+    </header-page-bar>
 
     <div class="scpvp-stage">
       <SlimeCityArtwork
@@ -3091,5 +3094,11 @@ watch(
   bottom: -0.65rem;
   font-size: 0.65rem;
   color: #e5f8aa;
+}
+@media (min-width: 1280px) and (orientation: landscape) {
+  .scpvp-arena :deep(.cxh) {
+    --W: calc((100cqh - 3rem) * 2 / 15);
+    --pvp-preview-width: calc((100cqh - 3rem) * 4 / 15);
+  }
 }
 </style>

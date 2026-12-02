@@ -198,6 +198,8 @@ export function applyCrossfireFinaleNetwork(
 
 export type CrossfireJournal = {
   version: 1
+  /** Original RNG seed; legacy journals retain the canonical default. */
+  openingSeed?: number
   lead: SignaturePowerId
   foil: SignaturePowerId | null
   perspective: 'hero' | 'villain'
@@ -246,6 +248,7 @@ function earnedVictory(save: EvtSave, index: number): boolean {
 export function newCrossfireJournal(save: EvtSave): CrossfireJournal | null {
   const journal: CrossfireJournal = {
     version: 1,
+    openingSeed: save.state.seed,
     lead: save.leadSignature,
     foil: save.foilSignature ?? null,
     perspective: save.perspective === 'villain' ? 'villain' : 'hero',
@@ -270,6 +273,10 @@ export function readCrossfireJournal(raw: unknown): CrossfireJournal | null {
   const journal = value as CrossfireJournal
   if (
     journal.version !== 1 ||
+    (journal.openingSeed !== undefined &&
+      (!Number.isInteger(journal.openingSeed) ||
+        journal.openingSeed < 0 ||
+        journal.openingSeed > 0xffffffff)) ||
     !Number.isInteger(journal.chapter) ||
     journal.chapter < 0 ||
     journal.chapter >= CROSSFIRE_CHAPTERS.length ||
@@ -352,12 +359,16 @@ function openingCrossfireSave(
     chapter === 0 ? null : clonePreset(CROSSFIRE_CHAPTERS[chapter]!.id)
   const story = createStory()
   if (stage) story.current = null
-  const state = trainingState(0x53a1b7 + chapter * 997, stage ?? undefined, {
-    lead: journal.lead,
-    foil: journal.foil ?? undefined,
-    crossfireCast: journal.active.state.crossfireCast,
-    crossfirePartner: journal.active.state.crossfirePartner,
-  })
+  const state = trainingState(
+    ((journal.openingSeed ?? 0x53a1b7) + chapter * 997) >>> 0,
+    stage ?? undefined,
+    {
+      lead: journal.lead,
+      foil: journal.foil ?? undefined,
+      crossfireCast: journal.active.state.crossfireCast,
+      crossfirePartner: journal.active.state.crossfirePartner,
+    },
+  )
   const previous = completed[chapter - 1]
   if (previous) applyCrossfireCarryover(state, previous, chapter - 1)
   if (chapter === CROSSFIRE_CHAPTERS.length - 1)

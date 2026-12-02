@@ -16,11 +16,15 @@ export type {
   StorytellerRelationshipContext,
 } from './crossfireVoiceTypes'
 
-const STORYTELLER_ROUTES: Readonly<Partial<Record<SignaturePowerId, StorytellerRoute>>> = {
+const STORYTELLER_ROUTES: Readonly<
+  Partial<Record<SignaturePowerId, StorytellerRoute>>
+> = {
   'alien-earth': MONOLITH_STORYTELLERS,
 }
 
-export function storytellerRouteFor(lead: string): StorytellerRoute | undefined {
+export function storytellerRouteFor(
+  lead: string,
+): StorytellerRoute | undefined {
   return Object.hasOwn(STORYTELLER_ROUTES, lead)
     ? STORYTELLER_ROUTES[lead as SignaturePowerId]
     : undefined
@@ -36,7 +40,8 @@ export function storytellerRelationshipTestimony(
   if (!cast || cast.allies[0] !== context.partner) return ''
   const profile = storytellerRouteFor(lead)?.profiles[context.partner]
   if (!profile) return ''
-  const override = context.source && profile.relationshipSources?.[context.source]
+  const override =
+    context.source && profile.relationshipSources?.[context.source]
   if (override && override.relationship === context.relationship)
     return override.text
   return Object.hasOwn(profile.relationships, context.relationship)
@@ -79,7 +84,8 @@ export function crossfireStorytellers(
     const profile = route.profiles[signature]
     const authored = profile?.chapters[view][chapter]?.[beat]
     if (!profile || !authored) return null
-    const text = beat === 'defeat' && !allied ? profile.opposingDefeat : authored
+    const text =
+      beat === 'defeat' && !allied ? profile.opposingDefeat : authored
     return {
       signature,
       speaker: identityFor(signature).hero.alias,
@@ -96,7 +102,8 @@ export function crossfireStorytellers(
   const rival = line(cast.rivals[1], opposite, false)
   if (!ally || !rival) return []
   return route.opposingPrimary?.some(
-    (entry) => entry.perspective === perspective && entry.signature === rival.signature,
+    (entry) =>
+      entry.perspective === perspective && entry.signature === rival.signature,
   )
     ? [rival, ally]
     : [ally, rival]
@@ -137,7 +144,9 @@ export function crossfireStorytellerFinale(
       line.signature === partner
         ? storytellerRelationshipTestimony(lead, partner, context)
         : ''
-    return text ? [{ ...line, text: [text, bond].filter(Boolean).join(' ') }] : []
+    return text
+      ? [{ ...line, text: [text, bond].filter(Boolean).join(' ') }]
+      : []
   })
   return result.length === 2 ? result : []
 }

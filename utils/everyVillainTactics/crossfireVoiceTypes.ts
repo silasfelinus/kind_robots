@@ -2,12 +2,7 @@ import type { SignaturePowerId } from '../cometAcademy/specialPowers'
 
 export type StorytellerView = 'hero' | 'villain'
 export type StorytellerBeat =
-  | 'opening'
-  | 'pressure'
-  | 'rescue'
-  | 'evidence'
-  | 'command'
-  | 'defeat'
+  'opening' | 'pressure' | 'rescue' | 'evidence' | 'command' | 'defeat'
 export type StorytellerVoice = Readonly<Record<StorytellerBeat, string>>
 export type ChapterVoices = readonly StorytellerVoice[]
 

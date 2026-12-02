@@ -1066,7 +1066,9 @@ const modes = (cleared = false) =>
   g.setPlayers(2)
   assert.equal(g.scoreBoard, null)
 }
-console.log('Rover Ramble Championship, Time Attack, Endless and medal persistence: ok')
+console.log(
+  'Rover Ramble Championship, Time Attack, Endless and medal persistence: ok',
+)
 
 {
   const g = modes()

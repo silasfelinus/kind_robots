@@ -740,8 +740,7 @@ class RoverRamble implements ArcadeGameInstance {
     this.startSection(saved?.section ?? 1)
     this.garage = this.interactiveGarage && saved?.garage === true
     this.saveCheckpoint()
-    if (!this.demo && this.interactiveGarage && !this.garage)
-      this.modeMenu = 0
+    if (!this.demo && this.interactiveGarage && !this.garage) this.modeMenu = 0
   }
 
   get save(): RallySave | null | undefined {
@@ -749,7 +748,9 @@ class RoverRamble implements ArcadeGameInstance {
   }
 
   get scoreBoard(): string | null {
-    return !this.usedTandem && this.runMode === 'endless' ? 'rover-ramble' : null
+    return !this.usedTandem && this.runMode === 'endless'
+      ? 'rover-ramble'
+      : null
   }
 
   setPlayers(count: number) {
@@ -773,7 +774,12 @@ class RoverRamble implements ArcadeGameInstance {
   }
 
   get menuOpen(): boolean {
-    return this.garage || this.modeMenu !== null || this.moonPicker !== null || this.medalPicker !== null
+    return (
+      this.garage ||
+      this.modeMenu !== null ||
+      this.moonPicker !== null ||
+      this.medalPicker !== null
+    )
   }
 
   private get campaignMode() {
@@ -781,7 +787,14 @@ class RoverRamble implements ArcadeGameInstance {
   }
 
   private get modeItems() {
-    return ['CONTINUE', 'NEW RALLY', 'CHAMPIONSHIP', 'TIME ATTACK', 'ENDLESS RAMBLE', 'MEDAL BOARD']
+    return [
+      'CONTINUE',
+      'NEW RALLY',
+      'CHAMPIONSHIP',
+      'TIME ATTACK',
+      'ENDLESS RAMBLE',
+      'MEDAL BOARD',
+    ]
   }
 
   private get activeSection() {
@@ -791,7 +804,10 @@ class RoverRamble implements ArcadeGameInstance {
       : def
   }
 
-  private startMode(mode: 'rally' | 'championship' | 'time' | 'endless', moon = 0) {
+  private startMode(
+    mode: 'rally' | 'championship' | 'time' | 'endless',
+    moon = 0,
+  ) {
     this.runMode = mode
     this.modeMenu = null
     this.moonPicker = null
@@ -800,7 +816,10 @@ class RoverRamble implements ArcadeGameInstance {
     this.score = 0
     this.lives = START_LIVES
     this.goodwill = 0
-    this.pods = mode === 'time' || mode === 'endless' ? [{ kind: 'turret', cargo: false }] : []
+    this.pods =
+      mode === 'time' || mode === 'endless'
+        ? [{ kind: 'turret', cargo: false }]
+        : []
     this.liftedPods = []
     this.tyres = false
     this.scout = false
@@ -886,8 +905,12 @@ class RoverRamble implements ArcadeGameInstance {
       ...(this.runMode === 'championship' ? { championship: true } : {}),
       ...(this.championshipCleared ? { championshipCleared: true } : {}),
       ...(this.trueEnding ? { trueEnding: true } : {}),
-      ...(Object.keys(this.splits).length ? { splits: { ...this.splits } } : {}),
-      ...(Object.keys(this.stamps).length ? { stamps: { ...this.stamps } } : {}),
+      ...(Object.keys(this.splits).length
+        ? { splits: { ...this.splits } }
+        : {}),
+      ...(Object.keys(this.stamps).length
+        ? { stamps: { ...this.stamps } }
+        : {}),
     }
   }
 
@@ -1036,7 +1059,10 @@ class RoverRamble implements ArcadeGameInstance {
     if (this.liftedPods.length) this.pods.push(...this.liftedPods)
     this.liftedPods = []
     this.flareTicks = 0
-    this.gemX = this.campaignMode && section <= 25 && !this.gems.has(section) ? start + 195 : null
+    this.gemX =
+      this.campaignMode && section <= 25 && !this.gems.has(section)
+        ? start + 195
+        : null
     this.gemAlt = this.route === 'ridge' ? 38 : this.route === 'canyon' ? 4 : 22
     this.sectionStart = start
     this.sectionLen = def.len
@@ -1113,10 +1139,8 @@ class RoverRamble implements ArcadeGameInstance {
         this.modeMenu = 3
       } else if (input.pressed.a || input.pressed.start) {
         this.startMode('time', this.moonPicker)
-      } else if (input.pressed.up)
-        this.moonPicker = (this.moonPicker + 4) % 5
-      else if (input.pressed.down)
-        this.moonPicker = (this.moonPicker + 1) % 5
+      } else if (input.pressed.up) this.moonPicker = (this.moonPicker + 4) % 5
+      else if (input.pressed.down) this.moonPicker = (this.moonPicker + 1) % 5
       return
     }
     if (this.medalPicker !== null) {
@@ -2017,7 +2041,9 @@ class RoverRamble implements ArcadeGameInstance {
     this.sound.play('level')
     const sub = best
       ? `TIME ${(this.splitTicks / 60).toFixed(1)}S / BEST ${(best / 60).toFixed(1)}S`
-      : spare > 0 ? `${spare} SECONDS UNDER PAR  +${bonus}` : `+${bonus}`
+      : spare > 0
+        ? `${spare} SECONDS UNDER PAR  +${bonus}`
+        : `+${bonus}`
     if (isOutpost(index)) {
       const data = checkpointReport(
         def.moon,
@@ -2088,7 +2114,11 @@ class RoverRamble implements ArcadeGameInstance {
           championship: undefined,
         }
       this.banner = {
-        text: this.trueEnding ? 'GOLDEN ROVER!' : this.runMode === 'championship' ? 'CHAMPION!' : 'RALLY COMPLETE!',
+        text: this.trueEnding
+          ? 'GOLDEN ROVER!'
+          : this.runMode === 'championship'
+            ? 'CHAMPION!'
+            : 'RALLY COMPLETE!',
         sub: `THE FIVE MOONS ARE YOURS  +${FINISH_POINTS}`,
         ticks: 9999,
       }
@@ -2299,7 +2329,11 @@ class RoverRamble implements ArcadeGameInstance {
 
   render(g: CanvasRenderingContext2D) {
     this.renderSky(g)
-    if (this.modeMenu !== null || this.moonPicker !== null || this.medalPicker !== null) {
+    if (
+      this.modeMenu !== null ||
+      this.moonPicker !== null ||
+      this.medalPicker !== null
+    ) {
       this.renderModeMenu(g)
       return
     }
@@ -2437,11 +2471,21 @@ class RoverRamble implements ArcadeGameInstance {
       color: RAMPS.teal[4],
       outline: INK,
     })
-    drawText(g, this.trueEnding ? 'GOLDEN ROVER - ALL GEMS!' : this.championshipCleared ? 'CHAMPIONSHIP CLEARED' : 'RALLY CLEARED - CHAMPIONSHIP UNLOCKED', W / 2, 184, {
-      align: 'center',
-      color: RAMPS.gold[4],
-      outline: INK,
-    })
+    drawText(
+      g,
+      this.trueEnding
+        ? 'GOLDEN ROVER - ALL GEMS!'
+        : this.championshipCleared
+          ? 'CHAMPIONSHIP CLEARED'
+          : 'RALLY CLEARED - CHAMPIONSHIP UNLOCKED',
+      W / 2,
+      184,
+      {
+        align: 'center',
+        color: RAMPS.gold[4],
+        outline: INK,
+      },
+    )
   }
 
   private renderGuardian(g: CanvasRenderingContext2D) {
@@ -2562,25 +2606,54 @@ class RoverRamble implements ArcadeGameInstance {
 
   private renderModeMenu(g: CanvasRenderingContext2D) {
     hudPanel(g, 22, 33, 276, 194)
-    const text = this.medalPicker !== null ? 'MEDAL BOARD' : this.moonPicker !== null ? 'TIME ATTACK' : 'FIVE MOONS RALLY'
-    drawText(g, text, W / 2, 44, { scale: 2, align: 'center', color: RAMPS.gold[4], outline: INK })
+    const text =
+      this.medalPicker !== null
+        ? 'MEDAL BOARD'
+        : this.moonPicker !== null
+          ? 'TIME ATTACK'
+          : 'FIVE MOONS RALLY'
+    drawText(g, text, W / 2, 44, {
+      scale: 2,
+      align: 'center',
+      color: RAMPS.gold[4],
+      outline: INK,
+    })
     if (this.medalPicker !== null) {
-      const mode = (['rally', 'championship', 'time'] as const)[Math.floor(this.medalPicker / 5)]!
+      const mode = (['rally', 'championship', 'time'] as const)[
+        Math.floor(this.medalPicker / 5)
+      ]!
       const moon = this.medalPicker % 5
       const [first, last] = moonRange(moon)
-      drawText(g, mode.toUpperCase() + ' / ' + MOONS[moon], W / 2, 65, { align: 'center', color: RAMPS.teal[4], outline: INK })
-      drawText(g, 'TIME      PAR  CLEAN  TRAIN', 91, 83, { color: RAMPS.cream[4], outline: INK })
+      drawText(g, mode.toUpperCase() + ' / ' + MOONS[moon], W / 2, 65, {
+        align: 'center',
+        color: RAMPS.teal[4],
+        outline: INK,
+      })
+      drawText(g, 'TIME      PAR  CLEAN  TRAIN', 91, 83, {
+        color: RAMPS.cream[4],
+        outline: INK,
+      })
       for (let i = first; i <= last; i++) {
         const key = mode + ':' + (i + 1)
         const best = this.splits[key]
         const mask = this.stamps[key] ?? 0
         const y = 98 + (i - first) * 15
         drawText(g, LETTERS[i]!, 42, y, { color: RAMPS.teal[4], outline: INK })
-        drawText(g, best ? (best / 60).toFixed(2) + 'S' : '--', 80, y, { color: '#ffffff', outline: INK })
+        drawText(g, best ? (best / 60).toFixed(2) + 'S' : '--', 80, y, {
+          color: '#ffffff',
+          outline: INK,
+        })
         for (let bit = 0; bit < 3; bit++)
-          drawText(g, mask & (1 << bit) ? '*' : '-', 150 + bit * 43, y, { color: mask & (1 << bit) ? RAMPS.gold[4] : RAMPS.steel[3], outline: INK })
+          drawText(g, mask & (1 << bit) ? '*' : '-', 150 + bit * 43, y, {
+            color: mask & (1 << bit) ? RAMPS.gold[4] : RAMPS.steel[3],
+            outline: INK,
+          })
       }
-      drawText(g, 'LEFT / RIGHT PAGE   B BACK', W / 2, 211, { align: 'center', color: RAMPS.cream[4], outline: INK })
+      drawText(g, 'LEFT / RIGHT PAGE   B BACK', W / 2, 211, {
+        align: 'center',
+        color: RAMPS.cream[4],
+        outline: INK,
+      })
       return
     }
     const items = this.moonPicker !== null ? MOONS : this.modeItems
@@ -2588,9 +2661,23 @@ class RoverRamble implements ArcadeGameInstance {
     items.forEach((item, i) => {
       const y = 71 + i * 21
       hudPanel(g, 49, y, W - 98, 19, choice === i ? RAMPS.gold : RAMPS.purple)
-      drawText(g, item === 'CHAMPIONSHIP' && !this.rallyCleared ? 'CHAMPIONSHIP - LOCKED' : item, W / 2, y + 6, { align: 'center', color: '#ffffff', outline: INK })
+      drawText(
+        g,
+        item === 'CHAMPIONSHIP' && !this.rallyCleared
+          ? 'CHAMPIONSHIP - LOCKED'
+          : item,
+        W / 2,
+        y + 6,
+        { align: 'center', color: '#ffffff', outline: INK },
+      )
     })
-    drawText(g, this.moonPicker !== null ? 'A RACE   B BACK' : 'UP / DOWN   A SELECT', W / 2, 211, { align: 'center', color: RAMPS.teal[4], outline: INK })
+    drawText(
+      g,
+      this.moonPicker !== null ? 'A RACE   B BACK' : 'UP / DOWN   A SELECT',
+      W / 2,
+      211,
+      { align: 'center', color: RAMPS.teal[4], outline: INK },
+    )
   }
 
   private renderGarage(g: CanvasRenderingContext2D) {
@@ -2674,78 +2761,84 @@ class RoverRamble implements ArcadeGameInstance {
       this.runMode === 'championship'
         ? ['#030313', '#11142e', '#26204a', '#49385e']
         : moon === 1
-        ? ['#051928', '#14364a', '#2c617d', '#75b7ce', '#b2e4f2']
-        : moon === 2
-          ? ['#210c16', '#521726', '#8b2d2a', '#c55a38', '#f39b61']
-          : moon === 3
-            ? ['#160a35', '#4c2475', '#904ba0', '#4da1aa', '#b6e7dc']
-            : moon === 4
-              ? ['#030313', '#080c22', '#121a36', '#1f2750']
-              : SKY_BANDS
-    cachedLayer(g, `rover-ramble-sky-${moon}-${this.runMode === 'championship'}`, W, H, (k) => {
-      bandedGradient(k, 0, 0, W, GROUND, sky, 6)
-      for (let i = 0; i < 9; i++) {
-        const t = i / 8
-        glow(
+          ? ['#051928', '#14364a', '#2c617d', '#75b7ce', '#b2e4f2']
+          : moon === 2
+            ? ['#210c16', '#521726', '#8b2d2a', '#c55a38', '#f39b61']
+            : moon === 3
+              ? ['#160a35', '#4c2475', '#904ba0', '#4da1aa', '#b6e7dc']
+              : moon === 4
+                ? ['#030313', '#080c22', '#121a36', '#1f2750']
+                : SKY_BANDS
+    cachedLayer(
+      g,
+      `rover-ramble-sky-${moon}-${this.runMode === 'championship'}`,
+      W,
+      H,
+      (k) => {
+        bandedGradient(k, 0, 0, W, GROUND, sky, 6)
+        for (let i = 0; i < 9; i++) {
+          const t = i / 8
+          glow(
+            k,
+            10 + t * 190,
+            50 + t * 70,
+            26 - Math.abs(t - 0.5) * 14,
+            i % 2 ? RAMPS.pink[2] : RAMPS.purple[3],
+            0.16,
+          )
+        }
+        glow(k, 110, GROUND, 190, RAMPS.pink[2], 0.22)
+        const { x, y, r } = PLANET
+        glow(k, x, y, r + 16, RAMPS.sky[3], 0.4)
+        k.save()
+        k.beginPath()
+        k.arc(x, y, r, 0, Math.PI * 2)
+        k.clip()
+        bandedGradient(
           k,
-          10 + t * 190,
-          50 + t * 70,
-          26 - Math.abs(t - 0.5) * 14,
-          i % 2 ? RAMPS.pink[2] : RAMPS.purple[3],
-          0.16,
+          x - r,
+          y - r,
+          r * 2,
+          r * 2,
+          [RAMPS.water[4], RAMPS.water[3], RAMPS.water[2], RAMPS.water[1]],
+          3,
         )
-      }
-      glow(k, 110, GROUND, 190, RAMPS.pink[2], 0.22)
-      const { x, y, r } = PLANET
-      glow(k, x, y, r + 16, RAMPS.sky[3], 0.4)
-      k.save()
-      k.beginPath()
-      k.arc(x, y, r, 0, Math.PI * 2)
-      k.clip()
-      bandedGradient(
-        k,
-        x - r,
-        y - r,
-        r * 2,
-        r * 2,
-        [RAMPS.water[4], RAMPS.water[3], RAMPS.water[2], RAMPS.water[1]],
-        3,
-      )
-      // Continents, lit along their upper edges.
-      const lands: [number, number, number, number][] = [
-        [-14, -10, 9, 5],
-        [-10, -6, 6, 7],
-        [3, -2, 10, 4],
-        [6, 2, 6, 6],
-        [-6, 8, 7, 4],
-      ]
-      for (const [dx, dy, w, h] of lands) {
-        k.fillStyle = RAMPS.leaf[2]
-        k.fillRect(x + dx, y + dy, w, h)
-        k.fillStyle = RAMPS.leaf[3]
-        k.fillRect(x + dx, y + dy, w - 1, 1)
-      }
-      k.fillStyle = rgba(RAMPS.cream[4], 0.7)
-      k.fillRect(x - 16, y - 2, 12, 1)
-      k.fillRect(x + 2, y - 12, 9, 1)
-      k.fillRect(x - 4, y + 13, 14, 1)
-      // The night side, in two steps.
-      k.fillStyle = rgba(INK, 0.35)
-      k.beginPath()
-      k.arc(x + r * 0.35, y + r * 0.3, r, 0, Math.PI * 2)
-      k.fill()
-      k.fillStyle = rgba(INK, 0.45)
-      k.beginPath()
-      k.arc(x + r * 0.7, y + r * 0.6, r, 0, Math.PI * 2)
-      k.fill()
-      k.restore()
-      k.strokeStyle = RAMPS.sky[4]
-      k.lineWidth = 1
-      k.beginPath()
-      k.arc(x, y, r - 0.5, Math.PI * 0.95, Math.PI * 1.55)
-      k.stroke()
-      shadedOrb(k, 196, HUD_H + 20, 5, RAMPS.cream, { glint: false })
-    })
+        // Continents, lit along their upper edges.
+        const lands: [number, number, number, number][] = [
+          [-14, -10, 9, 5],
+          [-10, -6, 6, 7],
+          [3, -2, 10, 4],
+          [6, 2, 6, 6],
+          [-6, 8, 7, 4],
+        ]
+        for (const [dx, dy, w, h] of lands) {
+          k.fillStyle = RAMPS.leaf[2]
+          k.fillRect(x + dx, y + dy, w, h)
+          k.fillStyle = RAMPS.leaf[3]
+          k.fillRect(x + dx, y + dy, w - 1, 1)
+        }
+        k.fillStyle = rgba(RAMPS.cream[4], 0.7)
+        k.fillRect(x - 16, y - 2, 12, 1)
+        k.fillRect(x + 2, y - 12, 9, 1)
+        k.fillRect(x - 4, y + 13, 14, 1)
+        // The night side, in two steps.
+        k.fillStyle = rgba(INK, 0.35)
+        k.beginPath()
+        k.arc(x + r * 0.35, y + r * 0.3, r, 0, Math.PI * 2)
+        k.fill()
+        k.fillStyle = rgba(INK, 0.45)
+        k.beginPath()
+        k.arc(x + r * 0.7, y + r * 0.6, r, 0, Math.PI * 2)
+        k.fill()
+        k.restore()
+        k.strokeStyle = RAMPS.sky[4]
+        k.lineWidth = 1
+        k.beginPath()
+        k.arc(x, y, r - 0.5, Math.PI * 0.95, Math.PI * 1.55)
+        k.stroke()
+        shadedOrb(k, 196, HUD_H + 20, 5, RAMPS.cream, { glint: false })
+      },
+    )
     // The stars creep by with the course; three ranges of mountains roll past faster.
     const drift = ((this.camera * 0.04) % W) + W
     g.save()
@@ -3261,7 +3354,11 @@ class RoverRamble implements ArcadeGameInstance {
       anchor: 'topleft',
     })
     if (this.paint || this.trueEnding) {
-      g.fillStyle = this.trueEnding ? RAMPS.gold[3] : this.paint === 1 ? RAMPS.teal[3] : RAMPS.pink[3]
+      g.fillStyle = this.trueEnding
+        ? RAMPS.gold[3]
+        : this.paint === 1
+          ? RAMPS.teal[3]
+          : RAMPS.pink[3]
       g.fillRect(x - 9, y - 12 - bounce, 18, 3)
     }
     const spin = Math.floor(this.wx / 4) % 2
@@ -3325,7 +3422,10 @@ class RoverRamble implements ArcadeGameInstance {
     })
     this.renderRearView(g)
     if (this.runMode === 'endless')
-      drawText(g, 'LAP ' + (this.endlessLap + 1), 145, 42, { color: RAMPS.gold[4], outline: INK })
+      drawText(g, 'LAP ' + (this.endlessLap + 1), 145, 42, {
+        color: RAMPS.gold[4],
+        outline: INK,
+      })
     if (this.tandem)
       drawText(g, 'P1 DRIVE  P2 GUN', W / 2, H - 12, {
         align: 'center',

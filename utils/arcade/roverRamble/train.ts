@@ -127,7 +127,9 @@ export function readRallySave(raw: unknown): RallySave | null {
       : {}),
     ...(s.rallyCleared === true ? { rallyCleared: true } : {}),
     ...(s.usedTandem === true ? { usedTandem: true } : {}),
-    ...(s.rallyCleared === true && s.championship === true ? { championship: true } : {}),
+    ...(s.rallyCleared === true && s.championship === true
+      ? { championship: true }
+      : {}),
     ...(s.rallyCleared === true && s.championshipCleared === true
       ? { championshipCleared: true }
       : {}),

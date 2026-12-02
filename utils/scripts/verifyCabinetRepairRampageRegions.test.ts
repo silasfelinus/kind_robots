@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { create } from '../arcade/games/repairRampage'
 import { mulberry32 } from '../arcade/curve'
+import { emptyInput, type InputFrame } from '../arcade/types'
 import {
   FIRST_TOWNS,
   TOUR_SCENES,
@@ -86,6 +87,15 @@ type Probe = {
   checkClear(): void
   repairWindow(row: number, col: number): void
   townTick: number
+  bossTicks: number
+  over: boolean
+  scoreBoard: string | null
+  clear: number
+  menu: number | null
+  trialPicker: number | null
+  runMode: 'tour' | 'rush' | 'postcard'
+  rushPressure: number
+  update(input: InputFrame): void
 }
 const game = create({
   rng: mulberry32(3),
@@ -268,3 +278,105 @@ const restoredMedals = create({
 assert.ok('save' in restoredMedals)
 assert.deepEqual(readRepairSave(restoredMedals.save)?.medals, earned)
 assert.equal(townMedals(false, 4, false), 0)
+
+const replayInput = (button: 'up' | 'down' | 'left' | 'right' | 'a' | 'b') => {
+  const input = emptyInput()
+  input.pressed[button] = true
+  return input
+}
+const replaySave = readRepairSave(restoredMedals.save)!
+const replay = () =>
+  create({
+    ...medalOptions,
+    selectScreen: true,
+    resume: replaySave,
+  }) as unknown as Probe
+{
+  const rush = replay()
+  for (let i = 0; i < 3; i++) rush.update(replayInput('down'))
+  rush.update(replayInput('a'))
+  assert.equal(rush.runMode, 'rush')
+  assert.equal(rush.scoreBoard, 'repair-rampage')
+  rush.startCity(25)
+  const before = rush.rushPressure
+  rush.clear = 1
+  rush.update(emptyInput())
+  assert.equal(rush.level, 26, 'Rush Hour continues past the story finale')
+  assert.ok(rush.rushPressure < before)
+  assert.equal(rush.over, false)
+  assert.deepEqual(readRepairSave(rush.save), replaySave)
+}
+{
+  const trial = replay()
+  trial.update(replayInput('up'))
+  trial.update(replayInput('a'))
+  assert.equal(trial.trialPicker, 0)
+  trial.update(replayInput('right'))
+  assert.equal(trial.trialPicker, 5)
+  trial.update(replayInput('a'))
+  assert.equal(trial.level, 6)
+  assert.equal(trial.runMode, 'postcard')
+  assert.equal(trial.scoreBoard, null)
+  trial.townTick = 600
+  for (const tower of trial.towers) tower.windows.fill(true)
+  trial.checkClear()
+  const record = readRepairSave(trial.save)!
+  assert.equal(record.trialBest?.[repairTownForCity(6).id], 600)
+  assert.deepEqual(record.medals, replaySave.medals)
+  assert.equal(record.city, replaySave.city)
+  assert.equal(record.score, replaySave.score)
+  for (let i = 0; i < 150; i++) trial.update(emptyInput())
+  assert.equal(trial.over, true, 'time trial stops after one town')
+  const reloaded = readRepairSave({
+    ...record,
+    trialBest: { ...record.trialBest, invalid: 1, [firstTown]: -2 },
+  })
+  assert.deepEqual(reloaded?.trialBest, record.trialBest)
+}
+{
+  const startTrial = (seed: number, resume = replaySave) => {
+    const trial = create({
+      ...medalOptions,
+      rng: mulberry32(seed),
+      selectScreen: true,
+      resume,
+    }) as unknown as Probe
+    trial.update(replayInput('up'))
+    trial.update(replayInput('a'))
+    trial.update(replayInput('a'))
+    return trial
+  }
+  const first = startTrial(1)
+  const second = startTrial(99)
+  assert.deepEqual(
+    first.towers.map((tower) => tower.windows),
+    second.towers.map((tower) => tower.windows),
+    'the same postcard town always starts with the same damage',
+  )
+  first.townTick = 900
+  for (const tower of first.towers) tower.windows.fill(true)
+  first.checkClear()
+  const best = readRepairSave(first.save)!
+  assert.equal(best.trialBest?.[firstTown], 900)
+  const slower = startTrial(10, best)
+  slower.townTick = 1200
+  for (const tower of slower.towers) tower.windows.fill(true)
+  slower.checkClear()
+  assert.equal(readRepairSave(slower.save)?.trialBest?.[firstTown], 900)
+  const failed = startTrial(10, best)
+  failed.townTick = 100
+  failed.towers[0]!.standing = false
+  for (const tower of failed.towers) tower.windows.fill(true)
+  failed.checkClear()
+  assert.equal(
+    readRepairSave(failed.save)?.trialBest?.[firstTown],
+    900,
+    'a collapsed tower cannot create a faster record',
+  )
+  const faster = startTrial(10, best)
+  faster.townTick = 800
+  for (const tower of faster.towers) tower.windows.fill(true)
+  faster.checkClear()
+  assert.equal(readRepairSave(faster.save)?.trialBest?.[firstTown], 800)
+}
+console.log('Repair Rampage Rush Hour and Postcard Run: ok')

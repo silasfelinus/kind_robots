@@ -166,6 +166,9 @@ test('Slime City bounds the centered splash and its mode tiles', () => {
   assert.match(splash, /\.scs-focus-toggle \{\s*position: absolute;/)
   assert.doesNotMatch(splash, /padding-top: 3\.5rem;/)
   assert.doesNotMatch(splash, /\.scs-content \{[^}]*overflow-y: auto;/)
-  assert.match(splash, /Six crews\. Seven districts\. One radioactive megacity\./)
+  assert.match(
+    splash,
+    /Six crews\. Seven districts\. One radioactive megacity\./,
+  )
   assert.doesNotMatch(splash, /Six rival crews/)
 })

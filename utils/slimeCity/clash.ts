@@ -511,7 +511,9 @@ export const CLASH_V2_CREW_ADJUSTMENT: CrewLifeTuning = {
     // Re-tuned with the cardLife entries below: every crew 47.0-54.0% and
     // worst head-to-head 31.3% on the acceptance seeds; 45.4-56.0% on two
     // 150-seed sets (worst 28.0%) and 40.6-53.8% with mythic decks.
-    bloodfairies: [-1.5, -0.5, -0.5],
+    // Smog Moth's evolving swarm: the 40-seed starter sweep measured a
+    // 32.5% worst pairing with another half point off stage-two crew life.
+    bloodfairies: [-1.5, -1, -0.5],
     undertow: [-0.5, -1, -0.5],
     riot: [-0.5, 0, 0],
     exchange: [0, 0, -0.5],

@@ -4413,6 +4413,24 @@ function roundEnd(state: TrainingState) {
         (hazard.y + 1) +
         ' gives way into rubble.',
     )
+    // Terrain changes can invalidate a warning that was legal when announced.
+    // Cancel the whole paired telegraph rather than relocate its saved target.
+    for (const boss of state.units) {
+      if (
+        boss.signatureBoss &&
+        [boss.signatureTarget, boss.signatureCounter].some(
+          (point) => point && cellKey(point) === cellKey(hazard),
+        )
+      ) {
+        boss.signatureTarget = null
+        boss.signatureCounter = null
+        boss.signatureCooldown = true
+        note(
+          state,
+          aliasFor(boss) + ' loses the marked station as the floor collapses.',
+        )
+      }
+    }
     const victim = actorAt(state, hazard)
     if (victim) {
       const blocked = new Set(state.units.filter((u) => u.hp > 0).map(cellKey))

@@ -556,7 +556,7 @@ const BUDDY = '..........@.....'
   for (const [left, right] of [
     [2, 6],
     [9, 13],
-  ]) {
+  ] as const) {
     for (const y of [3, 4])
       for (const x of [left, right]) game.dug[cellKey(x, y)] = 1
     for (let x = left + 1; x < right; x++) game.dug[cellKey(x, 5)] = 1

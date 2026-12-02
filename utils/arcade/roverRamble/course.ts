@@ -315,11 +315,25 @@ export type Report = {
 
 export const STAMP_BONUS = 1000
 
-/** The time board at an outpost: your time against par, the stamps and what they pay. */
-export function checkpointReport(moon: number, run: MoonRun): Report {
+export type RallyRoute = 'ridge' | 'canyon'
+
+// Both forks use the same letter checkpoint and world coordinates; the
+// canyon route is a faster timed challenge, the ridge a longer air-threat run.
+export function routePar(section: SectionDef, route?: RallyRoute): number {
+  const factor = route === 'canyon' ? 0.88 : route === 'ridge' ? 1.1 : 1
+  return Math.max(1, Math.round(section.par * factor))
+}
+
+export function moonPar(moon: number, route?: RallyRoute): number {
   const [first, last] = moonRange(moon)
   let par = 0
-  for (let i = first; i <= last; i++) par += COURSE[i]!.par
+  for (let i = first; i <= last; i++) par += routePar(COURSE[i]!, route)
+  return par
+}
+
+/** The time board at an outpost: your time against par, the stamps and what they pay. */
+export function checkpointReport(moon: number, run: MoonRun, route?: RallyRoute): Report {
+  const par = moonPar(moon, route)
   const seconds = Math.round(run.ticks / 60)
   const underPar = seconds <= par
   const noScrape = run.crashes === 0

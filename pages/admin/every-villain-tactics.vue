@@ -2753,9 +2753,11 @@ function speakerPortrait(speaker: string): string | null {
   const role = person.villain.alias.toLowerCase() === name ? 'villain' : 'hero'
   return identityArtwork(person.signature, role)
 }
-function scriptPortrait(
-  line?: { speaker: string; name: string; art: string | null },
-): string | null {
+function scriptPortrait(line?: {
+  speaker: string
+  name: string
+  art: string | null
+}): string | null {
   if (!line) return null
   const unit = store.state.units.find((entry) => entry.id === line.speaker)
   if (unit?.lieutenantName) return unitPortrait(unit)

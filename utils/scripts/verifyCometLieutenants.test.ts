@@ -28,7 +28,10 @@ import {
 } from '../everyVillainTactics/studio'
 import { createSave, loadSave } from '../everyVillainTactics/saves'
 import { createStory } from '../everyVillainTactics/firstBellStory'
-import { paintedLieutenantArtId, paintedCrewArtId } from '../everyVillainTactics/revealArt'
+import {
+  paintedLieutenantArtId,
+  paintedCrewArtId,
+} from '../everyVillainTactics/revealArt'
 
 const cleanMap: TacticalMap = { width: 9, height: 6, tiles: {} }
 const center = { x: 4, y: 3 }

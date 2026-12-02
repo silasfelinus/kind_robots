@@ -53,88 +53,247 @@ export interface TowerRoute {
   kind?: TowerNodeKind
   encounterKey?: string
 }
+/**
+ * Silas, 2026-12-02 PT: "Random upgrades should look like a slot machine, with
+ * generated images for each bonus or negative. Some should be rare and more
+ * intense." Every modifier is one reel symbol: two blessing reels and one
+ * curse reel. Common symbols nudge one number; rare symbols change the board
+ * or the run deck; jackpots stack several effects at once.
+ */
+export type TowerRarity = 'common' | 'rare' | 'jackpot'
+export interface TowerModifierEffects {
+  /** Starting boss life, either side. */
+  playerLife?: number
+  enemyLife?: number
+  /** Opening hand size, either side. */
+  playerHand?: number
+  enemyHand?: number
+  /** An N/N Rat echo starts in every alley on that side, every fight. */
+  playerEchoes?: number
+  enemyEchoes?: number
+  /** Cards cut from the run deck at the start of the climb. */
+  cut?: number
+  /** Run-deck cards that start the climb at level 2. */
+  levelTwo?: number
+  /** The rival's first N draws each fight arrive at level 2. */
+  enemyLevelTwo?: number
+}
+export interface TowerModifierDefinition {
+  id: string
+  name: string
+  good: boolean
+  rarity: TowerRarity
+  effects: TowerModifierEffects
+  text: string
+}
 export const TOWER_MODIFIERS = [
   {
     id: 'extra-meat',
     name: 'Extra Meat',
     good: true,
-    axis: 'playerLife',
-    amount: 6,
+    rarity: 'common',
+    effects: { playerLife: 6 },
     text: '+6 starting boss life',
   },
   {
     id: 'rival-debt',
     name: 'Rival Debt',
     good: true,
-    axis: 'enemyLife',
-    amount: -4,
+    rarity: 'common',
+    effects: { enemyLife: -4 },
     text: 'Rival starts with 4 less life',
   },
   {
     id: 'second-helping',
     name: 'Second Helping',
     good: true,
-    axis: 'playerHand',
-    amount: 1,
+    rarity: 'common',
+    effects: { playerHand: 1 },
     text: '+1 opening card',
   },
   {
     id: 'empty-rival-pockets',
     name: 'Pickpocket',
     good: true,
-    axis: 'enemyHand',
-    amount: -1,
+    rarity: 'common',
+    effects: { enemyHand: -1 },
     text: 'Rival opens with one fewer card',
+  },
+  {
+    id: 'rat-parade',
+    name: 'Rat Parade',
+    good: true,
+    rarity: 'rare',
+    effects: { playerEchoes: 1 },
+    text: 'Every fight starts with a 1/1 Rat in each of your alleys',
+  },
+  {
+    id: 'butchers-cut',
+    name: "Butcher's Cut",
+    good: true,
+    rarity: 'rare',
+    effects: { cut: 4 },
+    text: 'Four cards are cut from your run deck: a leaner draw',
+  },
+  {
+    id: 'fresh-ink',
+    name: 'Fresh Ink',
+    good: true,
+    rarity: 'rare',
+    effects: { levelTwo: 2 },
+    text: 'Two run-deck cards start the climb at level 2',
+  },
+  {
+    id: 'rat-king',
+    name: "The Rat King's Court",
+    good: true,
+    rarity: 'jackpot',
+    effects: { playerEchoes: 2, playerHand: 1 },
+    text: 'A 2/2 Rat in each of your alleys every fight, and +1 opening card',
+  },
+  {
+    id: 'golden-ticket',
+    name: 'Golden Ticket',
+    good: true,
+    rarity: 'jackpot',
+    effects: { levelTwo: 3, cut: 2, playerLife: 4 },
+    text: 'Three cards start at level 2, two cards cut, +4 boss life',
   },
   {
     id: 'bad-blood',
     name: 'Bad Blood',
     good: false,
-    axis: 'playerLife',
-    amount: -6,
+    rarity: 'common',
+    effects: { playerLife: -6 },
     text: '-6 starting boss life',
   },
   {
     id: 'rival-rations',
     name: 'Rival Rations',
     good: false,
-    axis: 'enemyLife',
-    amount: 4,
+    rarity: 'common',
+    effects: { enemyLife: 4 },
     text: 'Rival starts with 4 extra life',
   },
   {
     id: 'empty-pockets',
     name: 'Empty Pockets',
     good: false,
-    axis: 'playerHand',
-    amount: -1,
+    rarity: 'common',
+    effects: { playerHand: -1 },
     text: '-1 opening card',
   },
   {
     id: 'stacked-deal',
     name: 'Stacked Deal',
     good: false,
-    axis: 'enemyHand',
-    amount: 1,
+    rarity: 'common',
+    effects: { enemyHand: 1 },
     text: 'Rival opens with one extra card',
   },
-] as const
+  {
+    id: 'rival-rat-nest',
+    name: 'Rat Nest',
+    good: false,
+    rarity: 'rare',
+    effects: { enemyEchoes: 1 },
+    text: 'Every fight, the rival starts with a 1/1 Rat in each alley',
+  },
+  {
+    id: 'hardened-rivals',
+    name: 'Hardened Rivals',
+    good: false,
+    rarity: 'rare',
+    effects: { enemyLevelTwo: 3 },
+    text: "The rival's first three draws each fight arrive at level 2",
+  },
+  {
+    id: 'cold-open',
+    name: 'Cold Open',
+    good: false,
+    rarity: 'rare',
+    effects: { playerHand: -2 },
+    text: '-2 opening cards',
+  },
+  {
+    id: 'blood-moon',
+    name: 'Blood Moon',
+    good: false,
+    rarity: 'jackpot',
+    effects: { enemyEchoes: 1, enemyLife: 6, enemyHand: 1 },
+    text: 'Rival gets a 1/1 Rat in each alley, +6 life and +1 opening card',
+  },
+  {
+    id: 'house-always-wins',
+    name: 'The House Always Wins',
+    good: false,
+    rarity: 'jackpot',
+    effects: { enemyLevelTwo: 4, enemyLife: 6, playerLife: -4 },
+    text: 'Rival draws four level 2 cards first, +6 rival life, -4 yours',
+  },
+] as const satisfies readonly TowerModifierDefinition[]
 
 export type TowerModifier = (typeof TOWER_MODIFIERS)[number]
 export type TowerModifierId = TowerModifier['id']
+const effectKeys = (modifier: TowerModifierDefinition) =>
+  Object.keys(modifier.effects)
 
-export function rollTowerModifiers(seed: number): TowerModifierId[] {
-  const good = TOWER_MODIFIERS.filter((modifier) => modifier.good)
+/** Version 2 and 3 runs: the original four-axis roll, kept for saved runs. */
+function rollLegacyTowerModifiers(seed: number): TowerModifierId[] {
+  const pool = TOWER_MODIFIERS.filter(
+    (modifier) => modifier.rarity === 'common',
+  )
+  const good = pool.filter((modifier) => modifier.good)
   const first = good[seededHash(seed, 1101) % good.length]!
-  const remaining = good.filter((modifier) => modifier.axis !== first.axis)
+  const firstKeys = effectKeys(first)
+  const remaining = good.filter(
+    (modifier) => !effectKeys(modifier).some((k) => firstKeys.includes(k)),
+  )
   const second = remaining[seededHash(seed, 1102) % remaining.length]!
-  const bad = TOWER_MODIFIERS.filter(
+  const used = [...firstKeys, ...effectKeys(second)]
+  const bad = pool.filter(
     (modifier) =>
-      !modifier.good &&
-      modifier.axis !== first.axis &&
-      modifier.axis !== second.axis,
+      !modifier.good && !effectKeys(modifier).some((k) => used.includes(k)),
   )
   return [first.id, second.id, bad[seededHash(seed, 1103) % bad.length]!.id]
+}
+
+/** Reel odds out of 100: jackpot below 6, rare below 30, else common. */
+export const TOWER_REEL_ODDS = { jackpot: 6, rare: 24 } as const
+export function towerReelRarity(seed: number, reel: number): TowerRarity {
+  const roll = seededHash(seed, 1201, reel) % 100
+  return roll < TOWER_REEL_ODDS.jackpot
+    ? 'jackpot'
+    : roll < TOWER_REEL_ODDS.jackpot + TOWER_REEL_ODDS.rare
+      ? 'rare'
+      : 'common'
+}
+
+/**
+ * Three slot reels: blessing, blessing, curse. No two symbols share an
+ * effect, so a blessing never cancels a curse on the same number.
+ */
+export function rollTowerModifiers(
+  seed: number,
+  version: 2 | 3 | 4 = 4,
+): TowerModifierId[] {
+  if (version !== 4) return rollLegacyTowerModifiers(seed)
+  const picked: TowerModifier[] = []
+  for (const [reel, good] of [true, true, false].entries()) {
+    const used = picked.flatMap(effectKeys)
+    const free = TOWER_MODIFIERS.filter(
+      (modifier) =>
+        modifier.good === good &&
+        !picked.includes(modifier) &&
+        !effectKeys(modifier).some((key) => used.includes(key)),
+    )
+    const rarity = towerReelRarity(seed, reel)
+    const tier = free.filter((modifier) => modifier.rarity === rarity)
+    const common = free.filter((modifier) => modifier.rarity === 'common')
+    const pool = tier.length ? tier : common.length ? common : free
+    picked.push(pool[seededHash(seed, 1211, reel) % pool.length]!)
+  }
+  return picked.map((modifier) => modifier.id)
 }
 
 export const TOWER_VICTORY_RELICS = [
@@ -174,8 +333,10 @@ const isRelic = (id: unknown): id is TowerRelicId =>
   TOWER_VICTORY_RELICS.some((relic) => relic.id === id)
 
 export interface TowerRun {
-  /** Unversioned runs predate starting modifiers. */
-  version?: 2 | 3
+  /** Unversioned runs predate starting modifiers; 4 rolls slot reels. */
+  version?: 2 | 3 | 4
+  /** Cards a cut modifier removed from the run deck at the start. */
+  cutCards?: string[]
   currency?: number
   path?: TowerVisit[]
   authoredEncounters?: true
@@ -458,6 +619,38 @@ export function removeTowerCards(
   }
 }
 
+/**
+ * Deck reels resolve once, at the start of the climb, after any relic setup:
+ * cuts come off first (never below the minimum run deck), then upgrades pick
+ * from what is left. Seeded, so a refresh shows the same cards.
+ */
+export function applyTowerReels(
+  deck: AllianceDeck,
+  seed: number,
+  modifiers: readonly TowerModifierId[],
+  levelTwo: readonly string[] = [],
+): { deck: AllianceDeck; cut: string[]; levelTwo: string[] } {
+  const effects = modifiers.flatMap((id) => {
+    const modifier = TOWER_MODIFIERS.find((entry) => entry.id === id)
+    return modifier ? [modifier.effects as TowerModifierEffects] : []
+  })
+  const total = (key: 'cut' | 'levelTwo') =>
+    effects.reduce((sum, effect) => sum + (effect[key] ?? 0), 0)
+  const pool = [...deck.cards]
+  const cut: string[] = []
+  for (let i = 0; i < total('cut') && pool.length > TOWER_MIN_DECK; i++) {
+    const index = seededHash(seed, 1301, i) % pool.length
+    cut.push(pool.splice(index, 1)[0]!)
+  }
+  const upgraded = levelTwo.filter((id) => pool.includes(id))
+  const eligible = [...new Set(pool)].filter((id) => !upgraded.includes(id))
+  for (let i = 0; i < total('levelTwo') && eligible.length; i++) {
+    const index = seededHash(seed, 1311, i) % eligible.length
+    upgraded.push(eligible.splice(index, 1)[0]!)
+  }
+  return { deck: { ...deck, cards: pool }, cut, levelTwo: upgraded }
+}
+
 export function startTower(
   deck: AllianceDeck,
   seed: number,
@@ -468,7 +661,7 @@ export function startTower(
   starter?: TeamId,
 ): TowerRun {
   if (allianceProblems(deck).length)
-    throw new Error('Build a legal ' + ALLIANCE_DECK_SIZE + '-card Alliance.')
+    throw new Error('Build a legal ' + ALLIANCE_DECK_SIZE + '-card deck.')
   const startingDeck = towerStartingDeck(deck, meta, starter)
   const canonical = towerFactionStarter(startingDeck.general)
   const starterFaction =
@@ -479,15 +672,22 @@ export function startTower(
       : undefined
   if (!towerRelicSelectionValid(startingDeck, meta, relic, cards))
     throw new Error('Choose an unlocked relic and its required cards.')
-  const preparedDeck =
+  const relicDeck =
     relic === 'shredders-blessing'
       ? {
           ...startingDeck,
           cards: startingDeck.cards.filter((id) => !cards.includes(id)),
         }
       : startingDeck
+  const modifiers = rollTowerModifiers(seed >>> 0)
+  const reels = applyTowerReels(
+    relicDeck,
+    seed >>> 0,
+    modifiers,
+    relic === 'double-exposure' ? [...cards] : [],
+  )
   return {
-    version: 3,
+    version: 4,
     currency: 0,
     ...(branching
       ? {
@@ -496,12 +696,13 @@ export function startTower(
           ...(starterFaction ? { starterFaction } : {}),
         }
       : {}),
-    modifiers: rollTowerModifiers(seed >>> 0),
+    modifiers,
     seed: seed >>> 0,
     floor: 0,
-    deck: preparedDeck,
+    deck: reels.deck,
     ...(relic ? { equippedRelic: relic, relicCards: [...cards] } : {}),
-    ...(relic === 'double-exposure' ? { levelTwoCards: [...cards] } : {}),
+    ...(reels.levelTwo.length ? { levelTwoCards: reels.levelTwo } : {}),
+    ...(reels.cut.length ? { cutCards: reels.cut } : {}),
     phase: 'route',
     chosen: null,
     scars: 0,
@@ -770,10 +971,28 @@ export function towerModifiers(run: TowerRun): TowerModifier[] {
   })
 }
 
-function modifierAmount(run: TowerRun, axis: TowerModifier['axis']): number {
-  return towerModifiers(run)
-    .filter((modifier) => modifier.axis === axis)
-    .reduce((sum, modifier) => sum + modifier.amount, 0)
+function modifierAmount(
+  run: TowerRun,
+  key: keyof TowerModifierEffects,
+): number {
+  return towerModifiers(run).reduce(
+    (sum, modifier) =>
+      sum + ((modifier.effects as TowerModifierEffects)[key] ?? 0),
+    0,
+  )
+}
+
+/** Rat echoes each side starts every fight with: 0, or their N/N size. */
+export function towerEchoes(run: TowerRun): { player: number; enemy: number } {
+  return {
+    player: Math.min(3, modifierAmount(run, 'playerEchoes')),
+    enemy: Math.min(3, modifierAmount(run, 'enemyEchoes')),
+  }
+}
+
+/** How many of the rival's first draws arrive at level 2, every fight. */
+export function towerEnemyLevelTwo(run: TowerRun): number {
+  return Math.min(6, modifierAmount(run, 'enemyLevelTwo'))
 }
 
 export function towerOpeningHand(run: TowerRun): {
@@ -856,7 +1075,7 @@ export function resolveTowerBattle(
     guard: Math.min(8, run.guard + (relic.length ? 2 : 0)),
     relics: [...run.relics, ...relic],
     chosen: null,
-    ...(run.version === 3
+    ...((run.version ?? 0) >= 3
       ? {
           currency:
             (run.currency ?? 0) + (run.chosen.hazard === 'riot' ? 5 : 3),
@@ -865,7 +1084,7 @@ export function resolveTowerBattle(
     phase:
       cleared >= TOWER_FLOORS
         ? 'complete'
-        : run.version === 3
+        : (run.version ?? 0) >= 3
           ? 'draft'
           : 'route',
   }
@@ -995,19 +1214,23 @@ export function validTowerSave(raw: unknown): raw is TowerSave {
     !integer(run.seed, 4294967295) ||
     (run.version === undefined
       ? run.modifiers !== undefined
-      : (run.version !== 2 && run.version !== 3) ||
+      : (run.version !== 2 && run.version !== 3 && run.version !== 4) ||
         !Array.isArray(run.modifiers) ||
         JSON.stringify(run.modifiers) !==
-          JSON.stringify(rollTowerModifiers(run.seed as number))) ||
+          JSON.stringify(
+            rollTowerModifiers(run.seed as number, run.version as 2 | 3 | 4),
+          )) ||
     !integer(run.floor, TOWER_FLOORS) ||
-    (run.version === 3
+    (Number(run.version ?? 0) >= 3
       ? !validTowerDeck(run.deck) || !integer(run.currency, 1000000)
       : !validAllianceDeck(run.deck) || run.currency !== undefined) ||
     !['route', 'battle', 'draft', 'encounter', 'failed', 'complete'].includes(
       run.phase as string,
     ) ||
     (run.phase === 'draft' &&
-      (run.version !== 3 || run.floor === 0 || run.floor >= TOWER_FLOORS)) ||
+      (Number(run.version ?? 0) < 3 ||
+        run.floor === 0 ||
+        run.floor >= TOWER_FLOORS)) ||
     !integer(run.scars, 1000) ||
     !integer(run.guard, 8) ||
     !integer(run.sparks, 1000) ||
@@ -1025,7 +1248,7 @@ export function validTowerSave(raw: unknown): raw is TowerSave {
     return false
   if (run.path !== undefined) {
     if (
-      run.version !== 3 ||
+      Number(run.version ?? 0) < 3 ||
       !Array.isArray(run.path) ||
       run.path.length !== run.floor ||
       !run.path.every(
@@ -1042,7 +1265,7 @@ export function validTowerSave(raw: unknown): raw is TowerSave {
   const deck = run.deck as AllianceDeck
   if (
     run.starterFaction !== undefined &&
-    (run.version !== 3 ||
+    (Number(run.version ?? 0) < 3 ||
       run.starterFaction !== deck.general ||
       deck.ally !== towerFactionStarter(deck.general).ally)
   )
@@ -1070,6 +1293,16 @@ export function validTowerSave(raw: unknown): raw is TowerSave {
     )
       return false
   } else if (run.relicCards !== undefined) return false
+  if (
+    run.cutCards !== undefined &&
+    (run.version !== 4 ||
+      !Array.isArray(run.cutCards) ||
+      run.cutCards.length > 6 ||
+      !run.cutCards.every(
+        (id) => typeof id === 'string' && CARDS.some((card) => card.id === id),
+      ))
+  )
+    return false
   if (
     run.levelTwoCards !== undefined &&
     (!Array.isArray(run.levelTwoCards) ||

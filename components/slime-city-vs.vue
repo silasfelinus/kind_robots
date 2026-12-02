@@ -88,10 +88,7 @@
           >
             <p class="vs-note">
               Unfinished match vs {{ teamName(lab.vsBout.launch.enemy) }} ·
-              {{
-                lab.vsBout.launch.format === 'alliance' ? 'ALLIANCE' : 'FACTION'
-              }}
-              · {{ lab.vsBout.commands.length }} moves in
+              {{ lab.vsBout.commands.length }} moves in
             </p>
             <div class="vs-resume-row">
               <button

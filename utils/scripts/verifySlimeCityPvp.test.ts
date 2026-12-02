@@ -1149,23 +1149,22 @@ assert.match(armorView, /:armor="unit\(side, lane\)!\.armor"/)
   }
 }
 
-// Every human duel entry point uses the same four-way deck picker.
+// Every human duel entry point uses the same deck picker. One deck system
+// (Silas, 2026-12-01 PT, slime-city/t-104): one list, the crew's free
+// starter plus every legal saved deck it leads; no Faction/Alliance tabs.
 {
   const picker = readFileSync(
     'components/slime-city-duel-deck-picker.vue',
     'utf8',
   )
-  assert.match(picker, /id: 'faction', name: 'Faction'/)
-  assert.match(picker, /id: 'alliance', name: 'Alliance'/)
-  assert.match(picker, /lab\.clashFormat === 'solo' \? 'faction' : 'alliance'/)
-  assert.match(picker, /lab\.setDefaultClashFormat\(value === 'faction'/)
-  assert.doesNotMatch(
+  assert.doesNotMatch(picker, /'Faction'|'Alliance'|Alliance deck/)
+  assert.doesNotMatch(picker, /setDefaultClashFormat|clashFormat/)
+  assert.match(picker, /<option value="starter">\{\{ starterName \}\} starter/)
+  assert.match(
     picker,
-    /name: 'Faction Classic'|name: 'Faction Constructed'/,
+    /lab\.duelDeck\(props\.team, 'alliance', deckId\.value\)/,
   )
-  assert.match(picker, /v-model="factionDeck"/)
-  assert.match(picker, /Your saved deck/)
-  assert.match(picker, /Faction starter/)
+  assert.match(picker, /lab\.duelDeck\(props\.team, 'faction-classic'\)/)
   for (const path of [
     'components/slime-city-vs.vue',
     'components/slime-city-pvp-game.vue',
@@ -1176,20 +1175,8 @@ assert.match(armorView, /:armor="unit\(side, lane\)!\.armor"/)
     store,
     /mode === 'faction-classic'\)\s*return \{ format: 'solo', cards: soloStarter\(team\) \}/,
   )
-  assert.doesNotMatch(picker, /alliance-classic|alliance-constructed/)
-  assert.doesNotMatch(store, /alliance-classic|alliance-constructed/)
-  assert.match(picker, /name: 'Alliance'/)
-  assert.match(
-    picker,
-    /lab\.setDefaultClashFormat\(value === 'faction' \? 'solo' : 'alliance'\)/,
-  )
-  assert.match(
-    picker,
-    /mode\.value === 'alliance'\s*\? lab\.duelDeck\(props\.team, 'alliance', deckId\.value\)/,
-  )
-  assert.match(picker, /lab\.starterDecks\s*\.filter/)
-  assert.match(picker, /lab\.duelDeck\(props\.team, 'alliance', deck\.id\)/)
-  assert.match(store, /allianceStarter\(team, starter\.ally\)/)
+  // A saved one-faction deck duels as itself; a two-crew deck as a pair.
+  assert.match(store, /: \{ format: 'solo', cards: \[\.\.\.entry\.cards\] \}/)
   // Collection purge (2026-12-02 PT): ownership is judged for the crew
   // that leads the deck, whose own starter is free.
   assert.match(

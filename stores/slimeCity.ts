@@ -2,13 +2,11 @@ import type { ClashRewardSetup } from '~/utils/slimeCity/clashRewards'
 import {
   CLASH_SPEEDS,
   type ClashSpeed,
-  readClashFormatPreference,
   readClashSpeedPreference,
   readHighContrastPreference,
   readLargeTextPreference,
   readReducedMotionPreference,
   readShowPaidPreference,
-  writeClashFormatPreference,
   writeClashSpeedPreference,
   writeHighContrastPreference,
   writeLargeTextPreference,
@@ -126,6 +124,8 @@ import {
   claimTowerStarterMission,
   towerRelicSelectionValid,
   towerLevelTwoCards,
+  towerEchoes,
+  towerEnemyLevelTwo,
   type TowerRelicId,
   towerRoutes,
   towerBosses,
@@ -216,6 +216,7 @@ import { clashBossesFromTerms } from '../utils/slimeCity/clashBouts'
 import {
   CLASH_BOUT_KINDS,
   type ClashBoutKind,
+  type ClashTowerTerms,
 } from '../utils/slimeCity/clashRewards'
 import { computed, ref, shallowRef, watch } from 'vue'
 import {
@@ -328,6 +329,9 @@ export interface ClashLaunch {
   bosses?: Record<Side, number>
   openingHand?: Record<Side, number>
   towerLevelTwo?: string[]
+  /** Tower slot reels: N/N Rat echoes per side, rival's level-2 first draws. */
+  openingEchoes?: Record<Side, number>
+  enemyLevelTwo?: number
   /** The crew dealt as the player; defaults to the active crew. */
   player?: TeamId
   /** Moves already played, replayed onto the deal (a resumed fight). */
@@ -648,19 +652,8 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
    */
   const deckFormat = ref<DeckFormat>('solo')
   /** Which deck the CLASH tab deals: Solo (one faction) or Alliance (two). */
-  const clashFormat = ref<DeckFormat>('alliance')
-  function hydrateClashFormat(): void {
-    const stored = readClashFormatPreference()
-    if (stored) {
-      clashFormat.value = stored
-      deckFormat.value = stored
-    }
-  }
-  function setDefaultClashFormat(format: DeckFormat): void {
-    clashFormat.value = format
-    deckFormat.value = format
-    writeClashFormatPreference(format)
-  }
+  // One deck system (t-103): a crew's free starter is the default deck.
+  const clashFormat = ref<DeckFormat>('solo')
   /** Settings: calm animations on this device, on top of the OS preference. */
   const reducedMotion = ref(false)
   function hydrateReducedMotion(): void {
@@ -1875,7 +1868,7 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     clashFormat.value = 'alliance'
     commitAlliance(
       allianceStarter(general, ally),
-      libraryName({ general, ally, cards: [] }) + ' starter is your deck.',
+      libraryName({ general, ally }) + ' starter is your deck.',
     )
   }
   /**
@@ -2229,6 +2222,12 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
         ...(launch.towerLevelTwo
           ? { towerLevelTwo: launch.towerLevelTwo }
           : {}),
+        ...(launch.openingEchoes
+          ? { openingEchoes: launch.openingEchoes }
+          : {}),
+        ...(launch.enemyLevelTwo
+          ? { enemyLevelTwo: launch.enemyLevelTwo }
+          : {}),
       },
       commands: [...commands],
     })
@@ -2260,6 +2259,12 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
    */
   const lastPayout = ref<{ meat: number; capped: boolean } | null>(null)
   /**
+   * Verified Meat this Tower climb has paid so far, by run seed, so a failed
+   * run still shows what it earned (Silas, 2026-12-02 PT: "The tower should
+   * grant some meat even for a failed run").
+   */
+  const towerClimbMeat = ref<{ seed: number; meat: number } | null>(null)
+  /**
    * Silas, 2026-11-10 PT ("Do it"): SOLO story, CAMPAIGN and TOWER fights pay
    * Meat and count toward bounties, like PRACTICE. Signed in, the
    * server issues the seed and keeps the deck and terms, then replays the
@@ -2283,7 +2288,11 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
       return
     }
     const lead = alliance?.general ?? activeTeam.value
-    if (!cards.every((id) => isCardUnlocked(id, lead))) {
+    // A Tower run deck is run-only: its drafts never need account ownership.
+    if (
+      next.kind !== 'tower' &&
+      !cards.every((id) => isCardUnlocked(id, lead))
+    ) {
       boutUnrewarded.value =
         'Unrewarded: this deck borrows cards you have not unlocked.'
       launchClash(next)
@@ -2312,6 +2321,7 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
               ? { format: 'alliance', deck: alliance }
               : { format: 'solo', cards }),
             bout: { kind: next.kind as ClashBoutKind, bosses: next.bosses },
+            ...(next.kind === 'tower' ? { tower: towerTerms(next) } : {}),
           },
         }),
       })
@@ -2330,6 +2340,17 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
       launchClash(next)
     } finally {
       progressBusy.value = false
+    }
+  }
+  /** The Tower run terms a floor fight carries to the server replay. */
+  function towerTerms(launch: Omit<ClashLaunch, 'id'>): ClashTowerTerms {
+    return {
+      ...(launch.openingHand ? { openingHand: launch.openingHand } : {}),
+      ...(launch.towerLevelTwo?.length
+        ? { levelTwo: launch.towerLevelTwo }
+        : {}),
+      ...(launch.openingEchoes ? { echoes: launch.openingEchoes } : {}),
+      ...(launch.enemyLevelTwo ? { enemyLevelTwo: launch.enemyLevelTwo } : {}),
     }
   }
   /** createClash arguments for the current launch. */
@@ -2355,6 +2376,10 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
       options.openingHand = launch.openingHand
     if (launch.kind === 'tower' && launch.towerLevelTwo)
       options.towerLevelTwo = launch.towerLevelTwo
+    if (launch.kind === 'tower' && launch.openingEchoes)
+      options.openingEchoes = launch.openingEchoes
+    if (launch.kind === 'tower' && launch.enemyLevelTwo)
+      options.enemyLevelTwo = launch.enemyLevelTwo
     return {
       player: launch.player ?? activeTeam.value,
       enemy: launch.enemy,
@@ -2373,7 +2398,8 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     format: DeckFormat = clashFormat.value,
     selected?: ClashRewardSetup,
   ): void {
-    setDefaultClashFormat(format)
+    clashFormat.value = format
+    deckFormat.value = format
     if (progressLoaded.value && correctAccount()) {
       void startCpuBattle(format, selected)
       return
@@ -2394,7 +2420,11 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     clashResult.value = { kind: launch.kind, victor: state.victor }
     if (launch.kind === 'practice' || launch.kind === 'reward') forgetVsBout()
     if (launch.kind !== 'reward' && launch.rewardId)
-      void finishCpuBattle(launch.rewardId, [...state.commands])
+      void finishCpuBattle(
+        launch.rewardId,
+        [...state.commands],
+        launch.kind === 'tower' ? towerRun.value?.seed : undefined,
+      )
     if (launch.kind === 'tower' && towerRun.value?.phase === 'battle') {
       clearTowerBout()
       towerSave.value = awardTowerVictory({
@@ -2661,14 +2691,38 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     view.value = 'vs'
   }
 
+  /**
+   * One deck system (t-104): the Tower takes any legal deck. A faction
+   * starter, or a saved deck by id; a one-faction deck climbs like a starter,
+   * with its crew's usual partner only as the spoils pool's second crew.
+   */
+  function towerDeckById(deckId: string): AllianceDeck | null {
+    const entry = library.value.find((item) => item.id === deckId)
+    if (
+      !entry ||
+      !libraryDeckReady(entry.id) ||
+      !entry.cards.every((id) => isCardUnlocked(id, entry.general))
+    )
+      return null
+    return {
+      general: entry.general,
+      ally: entry.ally ?? towerFactionStarter(entry.general).ally,
+      cards: [...entry.cards],
+    }
+  }
   function beginTower(
     relic?: TowerRelicId,
     cards: string[] = [],
     starter?: TeamId,
+    deckId?: string,
   ): void {
     if (!storyEditable()) return
     if (towerRun.value) return showTower()
-    const deck = starter ? towerFactionStarter(starter) : playAlliance.value
+    const saved = !starter && deckId ? towerDeckById(deckId) : null
+    if (!starter && deckId && !saved) return
+    const deck = starter
+      ? towerFactionStarter(starter)
+      : (saved ?? playAlliance.value)
     if (allianceProblems(deck).length) return
     if (
       !towerRelicSelectionValid(
@@ -2704,7 +2758,10 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     persistStory()
     if (next.phase !== 'battle') return
     boutUnrewarded.value = ''
-    launchClash({
+    const echoes = towerEchoes(next)
+    const enemyLevelTwo = towerEnemyLevelTwo(next)
+    // A server-issued bout, so every floor fight pays Meat, won or lost.
+    void launchBout({
       kind: 'tower',
       format: 'alliance',
       player: next.deck.general,
@@ -2714,6 +2771,8 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
       bosses: towerBosses(next),
       openingHand: towerOpeningHand(next),
       towerLevelTwo: towerLevelTwoCards(next),
+      ...(echoes.player || echoes.enemy ? { openingEchoes: echoes } : {}),
+      ...(enemyLevelTwo ? { enemyLevelTwo } : {}),
     })
   }
 
@@ -3124,7 +3183,11 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     )
   }
 
-  async function finishCpuBattle(id: string, commands: unknown): Promise<void> {
+  async function finishCpuBattle(
+    id: string,
+    commands: unknown,
+    towerSeed?: number,
+  ): Promise<void> {
     progressBusy.value = true
     progressError.value = ''
     try {
@@ -3144,6 +3207,14 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
           meat: after.meat - before.meat,
           capped: after.lastReward.includes('cap reached'),
         }
+        if (towerSeed !== undefined)
+          towerClimbMeat.value = {
+            seed: towerSeed,
+            meat:
+              (towerClimbMeat.value?.seed === towerSeed
+                ? towerClimbMeat.value.meat
+                : 0) + Math.max(0, after.meat - before.meat),
+          }
         progress.value = after
       }
     } catch (error) {
@@ -3411,6 +3482,7 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     takeTowerDraft,
     takeTowerEncounter,
     beginTower,
+    towerDeckById,
     chooseTowerFloor,
     takeTowerSpoil,
     leaveTowerWithoutSpoils,
@@ -3448,8 +3520,6 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     showJourneyDeck,
     libraryMax: LIBRARY_MAX_DECKS,
     clashFormat,
-    hydrateClashFormat,
-    setDefaultClashFormat,
     reducedMotion,
     hydrateReducedMotion,
     setReducedMotion,
@@ -3498,6 +3568,7 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     clashLaunch,
     boutUnrewarded,
     lastPayout,
+    towerClimbMeat,
     clashResult,
     clashSetup,
     playClashFormat,

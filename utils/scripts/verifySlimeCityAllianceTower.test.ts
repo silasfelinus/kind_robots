@@ -4,6 +4,11 @@ import { TEAMS } from '../slimeCity/prototypes'
 import { ALLIANCE_DECK_SIZE, allianceStarter } from '../slimeCity/alliance'
 import {
   TOWER_FLOORS,
+  TOWER_MODIFIERS,
+  rollTowerModifiers,
+  towerEchoes,
+  towerEnemyLevelTwo,
+  type TowerModifierEffects,
   TOWER_VICTORY_RELICS,
   awardTowerVictory,
   towerLevelTwoCards,
@@ -72,17 +77,28 @@ assert.equal(
   authored.length,
 )
 
-// Starting modifiers are deterministic, distinct, and never cancel on one axis.
+// Slot reels (Silas, 2026-12-02 PT): deterministic, two blessings and a curse,
+// no two symbols on the same effect, rare and jackpot tiers really land.
 const seenModifiers = new Set<string>()
-for (let seed = 0; seed < 100; seed++) {
+const rarities = { common: 0, rare: 0, jackpot: 0 }
+for (let seed = 0; seed < 600; seed++) {
   const deck = allianceStarter('catgirls', 'undertow')
   const run = startTower(deck, seed)
   const mods = towerModifiers(run)
+  assert.equal(run.version, 4)
   assert.equal(mods.length, 3)
-  assert.equal(mods.filter((m) => m.good).length, 2)
-  assert.equal(new Set(mods.map((m) => m.axis)).size, 3)
-  mods.forEach((m) => seenModifiers.add(m.id))
+  assert.deepEqual(
+    mods.map((m) => m.good),
+    [true, true, false],
+  )
+  const keys = mods.flatMap((m) => Object.keys(m.effects))
+  assert.equal(new Set(keys).size, keys.length, 'no reel cancels another')
+  mods.forEach((m) => {
+    seenModifiers.add(m.id)
+    rarities[m.rarity]++
+  })
   assert.deepEqual(startTower(deck, seed).modifiers, run.modifiers)
+  assert.deepEqual(startTower(deck, seed).deck, run.deck)
   assert.ok(validTowerSave({ run, meta: freshTower().meta }))
   assert.ok(
     !validTowerSave({
@@ -90,27 +106,72 @@ for (let seed = 0; seed < 100; seed++) {
       meta: freshTower().meta,
     }),
   )
-  const legacy = { ...run }
-  delete legacy.version
-  delete legacy.modifiers
-  delete legacy.currency
-  assert.ok(validTowerSave({ run: legacy, meta: freshTower().meta }))
-  const sum = (axis: string) =>
-    mods.filter((m) => m.axis === axis).reduce((n, m) => n + m.amount, 0)
-  assert.equal(towerBosses(run).player, 40 + sum('playerLife'))
+  const sum = (key: keyof TowerModifierEffects) =>
+    mods.reduce(
+      (n, m) => n + ((m.effects as TowerModifierEffects)[key] ?? 0),
+      0,
+    )
+  // Deck reels resolve once: cuts never go below the run minimum, upgrades
+  // are real run-deck cards.
+  assert.equal(run.cutCards?.length ?? 0, sum('cut'))
+  assert.equal(run.deck.cards.length, deck.cards.length - sum('cut'))
+  assert.ok(run.deck.cards.length >= TOWER_MIN_DECK)
+  assert.equal(towerLevelTwoCards(run).length, sum('levelTwo'))
+  assert.equal(
+    towerBosses(run).player,
+    Math.max(20, Math.min(60, 40 + sum('playerLife'))),
+  )
   assert.equal(towerBosses(run).enemy, 32 + sum('enemyLife'))
   assert.deepEqual(towerOpeningHand(run), {
     player: sum('playerHand'),
     enemy: sum('enemyHand'),
   })
+  assert.deepEqual(towerEchoes(run), {
+    player: sum('playerEchoes'),
+    enemy: sum('enemyEchoes'),
+  })
+  assert.equal(towerEnemyLevelTwo(run), sum('enemyLevelTwo'))
   const clash = createClash('catgirls', 'undertow', seed, {
+    alliance: { player: run.deck, enemy: allianceStarter('undertow', 'riot') },
     bosses: towerBosses(run),
     openingHand: towerOpeningHand(run),
+    towerLevelTwo: towerLevelTwoCards(run),
+    openingEchoes: towerEchoes(run),
+    enemyLevelTwo: towerEnemyLevelTwo(run),
   })
   assert.equal(clash.boss.player, towerBosses(run).player)
   assert.equal(clash.hands.player.length, 5 + sum('playerHand'))
+  // "Start with 1/1 creature in each lane": an N/N Rat echo in every alley.
+  for (const side of ['player', 'enemy'] as const) {
+    const echoes = clash.units.filter((u) => u.side === side && u.token)
+    const size = towerEchoes(run)[side]
+    assert.equal(echoes.length, size ? 5 : 0)
+    assert.ok(echoes.every((u) => u.hp === size && u.attack === size))
+  }
+  for (const id of towerLevelTwoCards(run))
+    assert.equal(clash.levels.player[id], 2)
 }
-assert.equal(seenModifiers.size, 8)
+assert.equal(seenModifiers.size, TOWER_MODIFIERS.length, 'every symbol lands')
+assert.ok(rarities.jackpot > 0 && rarities.jackpot < rarities.rare)
+assert.ok(rarities.rare < rarities.common)
+// Saved version 2 and 3 runs keep their original four-axis roll.
+for (let seed = 0; seed < 50; seed++)
+  assert.ok(
+    rollTowerModifiers(seed, 3).every(
+      (id) => TOWER_MODIFIERS.find((m) => m.id === id)!.rarity === 'common',
+    ),
+  )
+// A rival's first draws arrive at level 2 under Hardened Rivals.
+{
+  const hardened = createClash('catgirls', 'undertow', 77, {
+    enemyLevelTwo: 3,
+  })
+  const firstDraws = [...hardened.hands.enemy, ...hardened.decks.enemy].slice(
+    0,
+    3,
+  )
+  assert.ok(firstDraws.every((id) => hardened.levels.enemy[id] === 2))
+}
 
 const crews = TEAMS.map((crew) => crew.id)
 for (const general of crews) {
@@ -172,7 +233,10 @@ for (const general of crews) {
         run = drafted
       }
     }
-    assert.equal(run.deck.cards.length, ALLIANCE_DECK_SIZE + 11)
+    assert.equal(
+      run.deck.cards.length,
+      ALLIANCE_DECK_SIZE + 11 - (run.cutCards?.length ?? 0),
+    )
     assert.equal(deck.cards.length, ALLIANCE_DECK_SIZE)
     assert.ok((run.currency ?? 0) >= 36)
     const options = towerSpoils(run, freshTower().meta)!
@@ -198,10 +262,14 @@ for (const general of crews) {
     const earnedId = options[0]!.id
     if (!deck.cards.includes(earnedId)) {
       assert.ok(
-        nextRun.deck.cards.includes(earnedId),
+        nextRun.deck.cards.includes(earnedId) ||
+          !!nextRun.cutCards?.includes(earnedId),
         'legacy card joins next run',
       )
-      assert.equal(nextRun.deck.cards.length, ALLIANCE_DECK_SIZE)
+      assert.equal(
+        nextRun.deck.cards.length,
+        ALLIANCE_DECK_SIZE - (nextRun.cutCards?.length ?? 0),
+      )
     }
 
     const story = newSlimeCityStory()
@@ -303,7 +371,31 @@ assert.equal(legacyHazards.size, 4, 'all four original hazard scenes exercised')
     ...freshTower().meta,
     victoryRelics: TOWER_VICTORY_RELICS.map((relic) => relic.id),
   }
-  for (let seed = 0; seed < 100; seed++) {
+  // Seeds whose reels leave the deck alone isolate the relic rules; the
+  // relic-plus-reel composition is checked right after.
+  const deckReels = (seed: number) =>
+    towerModifiers({ modifiers: rollTowerModifiers(seed) } as never).some(
+      (m) => 'cut' in m.effects || 'levelTwo' in m.effects,
+    )
+  const plainSeeds = Array.from({ length: 160 }, (_, i) => i)
+    .filter((seed) => !deckReels(seed))
+    .slice(0, 100)
+  const inkSeed = Array.from({ length: 400 }, (_, i) => i).find((seed) =>
+    rollTowerModifiers(seed).includes('fresh-ink'),
+  )!
+  const inked = startTower(
+    deck,
+    inkSeed,
+    meta,
+    'double-exposure',
+    original.slice(0, 2),
+  )
+  assert.equal(towerLevelTwoCards(inked).length, 4, 'relic and reel stack')
+  assert.ok(
+    original.slice(0, 2).every((id) => towerLevelTwoCards(inked).includes(id)),
+  )
+  assert.ok(validTowerSave({ run: inked, meta }))
+  for (const seed of plainSeeds) {
     const removed = startTower(
       deck,
       seed,

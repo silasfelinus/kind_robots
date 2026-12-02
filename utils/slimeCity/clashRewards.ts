@@ -17,6 +17,7 @@ import {
   type ClashCommand,
   type ClashState,
 } from './clash'
+import { validTowerDeck } from './allianceTower'
 import { clashMatchReport, reportMeat } from './matchReport'
 import type { BattleOutcome } from './progression'
 import { CARDS, TEAMS, type Side, type TeamId } from './prototypes'
@@ -43,7 +44,67 @@ export interface ClashBoutTerms {
 export type ClashRewardSetup = (
   | { format: 'solo'; cards: string[] }
   | { format: 'alliance'; deck: AllianceDeck }
-) & { bout?: ClashBoutTerms; balanceVersion?: 1 | 2; powerVersion?: 1 | 2 }
+) & {
+  bout?: ClashBoutTerms
+  /** Tower bouts only: the run's terms, so the replay deals the same fight. */
+  tower?: ClashTowerTerms
+  balanceVersion?: 1 | 2
+  powerVersion?: 1 | 2
+}
+/**
+ * Silas, 2026-12-02 PT: "The tower should grant some meat even for a failed
+ * run." Each Tower floor fight is a server-issued bout, so a lost floor still
+ * pays the showed-up Meat. The run itself lives on the device, so the server
+ * bounds these terms to what any run can roll instead of trusting them.
+ */
+export interface ClashTowerTerms {
+  openingHand?: Record<Side, number>
+  levelTwo?: string[]
+  echoes?: Record<Side, number>
+  enemyLevelTwo?: number
+}
+
+/** Why Tower run terms are out of bounds, or ''. */
+export function clashTowerTermsProblem(
+  raw: unknown,
+  cards: readonly string[],
+): string {
+  if (raw === undefined) return ''
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw))
+    return 'Malformed Tower terms.'
+  const v = raw as Record<string, unknown>
+  const pair = (value: unknown, low: number, high: number) =>
+    value === undefined ||
+    (!!value &&
+      typeof value === 'object' &&
+      (['player', 'enemy'] as const).every((side) => {
+        const n = (value as Record<string, unknown>)[side]
+        return (
+          Number.isSafeInteger(n) &&
+          (n as number) >= low &&
+          (n as number) <= high
+        )
+      }))
+  if (!pair(v.openingHand, -2, 2))
+    return 'Tower opening hands are out of range.'
+  if (!pair(v.echoes, 0, 2)) return 'Tower echoes are out of range.'
+  if (
+    v.enemyLevelTwo !== undefined &&
+    (!Number.isSafeInteger(v.enemyLevelTwo) ||
+      (v.enemyLevelTwo as number) < 0 ||
+      (v.enemyLevelTwo as number) > 4)
+  )
+    return 'Tower rival upgrades are out of range.'
+  if (
+    v.levelTwo !== undefined &&
+    (!Array.isArray(v.levelTwo) ||
+      v.levelTwo.length > 8 ||
+      new Set(v.levelTwo).size !== v.levelTwo.length ||
+      !v.levelTwo.every((id) => typeof id === 'string' && cards.includes(id)))
+  )
+    return 'Tower upgrades must be cards in the run deck.'
+  return ''
+}
 
 export const CLASH_REWARD_MODES = {
   solo: 'clash',
@@ -66,7 +127,7 @@ export function clashBoutProblem(format: unknown, raw: unknown): string {
   if (!CLASH_BOUT_KINDS.includes(v.kind as ClashBoutKind))
     return 'Unknown bout.'
   if (v.kind === 'tower' && format !== 'alliance')
-    return 'Tower fights deal an Alliance deck.'
+    return 'Tower fights deal a Tower deck.'
   const bosses = v.bosses as Record<string, unknown> | null
   const [low, high] = CLASH_BOSS_RANGE
   const life = (n: unknown) =>
@@ -97,20 +158,26 @@ export function clashRewardSetupProblem(
     if (problem) return problem
   }
   if (v.format === 'solo') {
-    if (!Array.isArray(v.cards) || v.cards.length > 60)
-      return 'Malformed Solo deck.'
+    if (!Array.isArray(v.cards) || v.cards.length > 60) return 'Malformed deck.'
     const problems = soloProblems(teamId, v.cards as string[])
     return problems.length ? problems.join(' · ') : ''
   }
   if (v.format === 'alliance') {
     const deck = v.deck as AllianceDeck | undefined
     if (!deck || typeof deck !== 'object' || !Array.isArray(deck.cards))
-      return 'Malformed Alliance deck.'
+      return 'Malformed two-crew deck.'
     if (deck.general !== teamId) return 'Your general must be your crew.'
+    const tower = (v.bout as { kind?: unknown } | undefined)?.kind === 'tower'
+    if (tower) {
+      // A Tower run deck grows and shrinks on the climb (12 to 36 cards).
+      if (!validTowerDeck(deck)) return 'Malformed Tower run deck.'
+      return clashTowerTermsProblem(v.tower, deck.cards)
+    }
+    if (v.tower !== undefined) return 'Only Tower bouts carry Tower terms.'
     const problems = allianceProblems(deck)
     return problems.length ? problems.join(' · ') : ''
   }
-  return 'Choose SOLO or ALLIANCE.'
+  return 'Choose a deck.'
 }
 
 /** The cards a setup brings, for TRICKLE ownership checks. */
@@ -126,12 +193,27 @@ export function clashRewardStart(
   setup: ClashRewardSetup,
 ): ClashState {
   const bosses = setup.bout ? { bosses: setup.bout.bosses } : {}
+  const tower = setup.tower
+    ? {
+        ...(setup.tower.openingHand
+          ? { openingHand: setup.tower.openingHand }
+          : {}),
+        ...(setup.tower.levelTwo
+          ? { towerLevelTwo: setup.tower.levelTwo }
+          : {}),
+        ...(setup.tower.echoes ? { openingEchoes: setup.tower.echoes } : {}),
+        ...(setup.tower.enemyLevelTwo
+          ? { enemyLevelTwo: setup.tower.enemyLevelTwo }
+          : {}),
+      }
+    : {}
   const balanceVersion = setup.balanceVersion ?? 2
   const powerVersion = setup.powerVersion ?? 2
   return setup.format === 'alliance'
     ? createClash(teamId, foeId, seed, {
         alliance: { player: setup.deck, enemy: cpuAlliance(foeId, seed) },
         ...bosses,
+        ...tower,
         balanceVersion,
         powerVersion,
       })

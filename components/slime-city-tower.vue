@@ -10,22 +10,21 @@
       :fallback-image-id="
         slimeArtId('crews', lab.towerRun?.deck.general ?? lab.activeTeam)
       "
-      alt="The Alliance general enters the rising Grand Pit"
+      alt="Your crew enters the rising Grand Pit"
       :fallback="lab.team.insignia"
     />
     <div class="tower-shade" aria-hidden="true"></div>
     <header class="tower-banner">
       <div>
-        <small>CLASH ALLIANCE · THE GRAND PIT</small>
+        <small>THE GRAND PIT</small>
         <h2>THE ASCENT</h2>
         <p v-if="lab.towerRun">
           FLOOR {{ Math.min(lab.towerRun.floor + 1, TOWER_FLOORS) }} /
-          {{ TOWER_FLOORS }} · {{ lab.towerRun.deck.general.toUpperCase() }} +
-          {{ lab.towerRun.deck.ally.toUpperCase() }} ·
+          {{ TOWER_FLOORS }} · {{ lab.towerRun.deck.general.toUpperCase() }} ·
           {{ lab.towerRun.deck.cards.length }} CARDS ·
           {{ lab.towerRun.currency ?? 0 }} SCRAP
         </p>
-        <p v-else>Two crews. One general. Twelve dangerous floors.</p>
+        <p v-else>One deck. One crew's power. Twelve dangerous floors.</p>
       </div>
       <SlimeCityArtwork
         class="tower-map-emblem"
@@ -47,13 +46,20 @@
         <label for="tower-starter" class="tower-eyebrow">STARTING DECK</label>
         <select
           id="tower-starter"
-          v-model="starterFaction"
+          v-model="towerChoice"
           class="select select-sm w-full"
+          data-testid="slime-tower-deck"
           @change="relicCards = []"
         >
-          <option value="">Saved Alliance deck</option>
-          <option v-for="team in lab.teams" :key="team.id" :value="team.id">
-            {{ team.name }} faction starter{{
+          <option v-for="deck in savedDecks" :key="deck.id" :value="deck.id">
+            {{ deck.name }}
+          </option>
+          <option
+            v-for="team in lab.teams"
+            :key="team.id"
+            :value="'starter:' + team.id"
+          >
+            {{ team.name }} starter{{
               lab.towerMeta.starterVictories?.includes(team.id)
                 ? ' · Cleared'
                 : ''
@@ -61,9 +67,9 @@
           </option>
         </select>
         <p>
-          Take a saved Alliance or a faction starter into the vertical city.
-          Each fork changes the fight. Spoils and surviving relics become
-          advantages for another attempt.
+          Take any of your decks or a crew starter into the vertical city. Each
+          fork changes the fight. Spoils and surviving relics become advantages
+          for another attempt.
         </p>
         <p class="tower-hint">
           Each win climbs one floor. Leaving or refreshing a fight forfeits it.
@@ -89,7 +95,7 @@
           </select>
           <div v-if="selectedRelic" class="tower-token">
             <SlimeCityArtwork
-              :image-id="TOWER_TOKEN_ART[selectedRelic.id]"
+              :image-id="towerTokenArt(selectedRelic.id)"
               :fallback-image-id="crewArt"
               :alt="selectedRelic.name"
               compact
@@ -136,7 +142,7 @@
             class="tower-action secondary"
             @click="openArmory"
           >
-            EDIT ALLIANCE DECK
+            EDIT DECKS
           </button>
           <button
             type="button"
@@ -148,6 +154,7 @@
                 equippedRelic || undefined,
                 relicCards,
                 starterFaction || undefined,
+                starterFaction ? undefined : towerChoice,
               )
             "
           >
@@ -214,15 +221,20 @@
         </div>
         <div v-if="activeRelic" class="tower-token tower-eyebrow">
           <SlimeCityArtwork
-            :image-id="TOWER_TOKEN_ART[activeRelic.id]"
+            :image-id="towerTokenArt(activeRelic.id)"
             :fallback-image-id="crewArt"
             :alt="activeRelic.name"
             compact
           />
           <span>{{ activeRelic.name }} · {{ activeRelic.text }}</span>
         </div>
+        <SlimeCityTowerSlots
+          v-if="slotsOpen"
+          :run="lab.towerRun"
+          @done="closeSlots"
+        />
         <div
-          v-if="modifiers.length"
+          v-else-if="modifiers.length"
           class="tower-modifiers"
           aria-label="Starting run modifiers"
           data-testid="slime-tower-modifiers"
@@ -234,7 +246,7 @@
             :class="{ harmful: !modifier.good }"
           >
             <SlimeCityArtwork
-              :image-id="TOWER_TOKEN_ART[modifier.id]"
+              :image-id="towerTokenArt(modifier.id)"
               :fallback-image-id="crewArt"
               :alt="modifier.name"
               compact
@@ -246,6 +258,7 @@
           </article>
         </div>
         <KrChoiceHand
+          v-if="!slotsOpen"
           :choices="routeChoices"
           :deal-key="String(lab.towerRun.seed) + ':' + lab.towerRun.floor"
           question="CHOOSE YOUR NEXT FLOOR"
@@ -354,7 +367,7 @@
         <h3>{{ lab.towerRun.floor }} FLOORS CLEARED</h3>
         <div v-if="earnedRelic" class="tower-token tower-eyebrow">
           <SlimeCityArtwork
-            :image-id="TOWER_TOKEN_ART[earnedRelic.id]"
+            :image-id="towerTokenArt(earnedRelic.id)"
             :fallback-image-id="crewArt"
             :alt="earnedRelic.name"
             compact
@@ -370,6 +383,9 @@
               ? 'The tower keeps your story in its walls. Take one card for a future ascent.'
               : 'No victories, no spoils. The pit gives nothing away.'
           }}
+        </p>
+        <p class="tower-meat" data-testid="slime-tower-climb-meat">
+          {{ climbMeatLine }}
         </p>
         <small
           >{{ lab.towerRun.sparks }} CINDERS EARNED ·
@@ -418,7 +434,7 @@ import {
 } from '~/utils/slimeCity/allianceTower'
 import { rarityOf } from '~/utils/slimeCity/progression'
 import { towerEncounterArtId } from '~/utils/slimeCity/towerEncounters'
-import { TOWER_MAP_ART, TOWER_TOKEN_ART } from '~/utils/slimeCity/towerArt'
+import { TOWER_MAP_ART, towerTokenArt } from '~/utils/slimeCity/towerArt'
 import { slimeArtId, slimeCardArtId } from '~/utils/slimeCity/artManifest'
 import { cardById, type TeamId } from '~/utils/slimeCity/prototypes'
 import type { KrHandChoice } from '~/components/narrative/kr-choice-hand.vue'
@@ -427,7 +443,20 @@ const lab = useSlimeCityStore()
 const crewArt = computed(() =>
   slimeArtId('crews', lab.towerRun?.deck.general ?? lab.activeTeam),
 )
-const starterFaction = ref<TeamId | ''>('')
+/** One deck list (t-104): saved decks by id, or 'starter:<crew>'. */
+const savedDecks = computed(() =>
+  lab.library.filter((deck) => !!lab.towerDeckById(deck.id)),
+)
+const towerChoice = ref(
+  lab.libraryId && lab.towerDeckById(lab.libraryId)
+    ? lab.libraryId
+    : 'starter:' + lab.activeTeam,
+)
+const starterFaction = computed<TeamId | ''>(() =>
+  towerChoice.value.startsWith('starter:')
+    ? (towerChoice.value.slice('starter:'.length) as TeamId)
+    : '',
+)
 const equippedRelic = ref<TowerRelicId | ''>('')
 const relicCards = ref<string[]>([])
 const unlockedRelics = computed(() =>
@@ -450,7 +479,8 @@ const earnedRelic = computed(() =>
 )
 const selectionDeck = computed(() =>
   towerStartingDeck(
-    lab.playAlliance,
+    (!starterFaction.value && lab.towerDeckById(towerChoice.value)) ||
+      lab.playAlliance,
     lab.towerMeta,
     starterFaction.value || undefined,
   ),
@@ -472,6 +502,43 @@ function toggleRelicCard(id: string) {
 const modifiers = computed(() =>
   lab.towerRun ? towerModifiers(lab.towerRun) : [],
 )
+/**
+ * The slot reels spin once per climb, before the first fork. Only the reveal
+ * is remembered on this device; the modifiers themselves are already saved.
+ */
+/** Every floor fight is a server bout, so even a failed climb pays Meat. */
+const climbMeatLine = computed(() => {
+  const climb = lab.towerClimbMeat
+  const paid = climb && climb.seed === lab.towerRun?.seed ? climb.meat : 0
+  if (lab.progressBusy) return 'Settling this climb’s Meat…'
+  if (paid)
+    return paid + ' MEAT EARNED THIS CLIMB · win or lose, every floor pays'
+  return lab.boutUnrewarded || 'Sign in to earn Meat for every floor you fight.'
+})
+const SLOTS_SEEN_KEY = 'kr-slime-city-tower-slots-seen'
+const slotsSeen = ref<number | null>(null)
+try {
+  const seen = Number(globalThis.localStorage?.getItem(SLOTS_SEEN_KEY))
+  slotsSeen.value = Number.isSafeInteger(seen) ? seen : null
+} catch {
+  slotsSeen.value = null
+}
+const slotsOpen = computed(
+  () =>
+    !!lab.towerRun &&
+    lab.towerRun.version === 4 &&
+    lab.towerRun.phase === 'route' &&
+    lab.towerRun.floor === 0 &&
+    slotsSeen.value !== lab.towerRun.seed,
+)
+function closeSlots() {
+  slotsSeen.value = lab.towerRun?.seed ?? null
+  try {
+    globalThis.localStorage?.setItem(SLOTS_SEEN_KEY, String(slotsSeen.value))
+  } catch {
+    // Private windows keep the reveal for this visit only.
+  }
+}
 const floorName = computed(
   () =>
     ['THE UNDERCITY', 'THE FOUNDRY', 'THE SPIRE'][
@@ -567,7 +634,6 @@ function chooseSpoil(choice: KrHandChoice) {
   lab.takeTowerSpoil(choice.id)
 }
 function openArmory() {
-  lab.deckFormat = 'alliance'
   lab.showCards()
 }
 </script>
@@ -613,6 +679,11 @@ function openArmory() {
   line-height: 1;
 }
 .tower-banner small,
+.tower-meat {
+  margin: 0.3rem 0;
+  color: #ffd34d;
+  font-weight: 800;
+}
 .tower-eyebrow {
   color: #ceff72;
   font-size: 0.68rem;

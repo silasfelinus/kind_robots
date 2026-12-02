@@ -350,33 +350,6 @@
         >
           <h3>BATTLE LOG</h3>
           <div class="clash-log-meta">
-            <div
-              class="clash-format"
-              role="group"
-              aria-label="Clash format"
-              data-testid="clash-format"
-            >
-              <button
-                type="button"
-                :aria-pressed="!alliance"
-                :disabled="inBout"
-                title="SOLO CLASH: your faction's 20-card deck"
-                data-testid="clash-format-solo"
-                @click="lab.playClashFormat('solo')"
-              >
-                SOLO
-              </button>
-              <button
-                type="button"
-                :aria-pressed="alliance"
-                :disabled="inBout"
-                title="ALLIANCE: two factions, 20 cards and your general's one-time power"
-                data-testid="clash-format-alliance"
-                @click="lab.playClashFormat('alliance')"
-              >
-                ALLIANCE
-              </button>
-            </div>
             <button
               v-if="!inBout && !game.victor"
               type="button"
@@ -667,9 +640,7 @@ const kindLabel = computed(
       contract: 'JOURNEY CONTRACT',
       campaign: 'JOURNEY CHAPTER BOUT',
       tower: 'TOWER FIGHT',
-    })[lab.clashLaunch.kind] +
-    ' · ' +
-    (alliance.value ? 'ALLIANCE' : 'SOLO'),
+    })[lab.clashLaunch.kind],
 )
 /** After a City or Story bout ends, head back to where it started. */
 const backTarget = computed(() => {
@@ -717,7 +688,6 @@ const rewardNote = computed(() =>
         ? lab.boutUnrewarded
         : '',
 )
-const alliance = computed(() => game.value.format === 'alliance')
 /** One general power in new matches; legacy duels keep their issued rules. */
 const powerArmed = ref<TeamId | null>(null)
 const powerSide = ref<Side | null>(null)

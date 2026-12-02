@@ -18,7 +18,7 @@ import {
   allianceStarter,
   soloStarter,
 } from '../slimeCity/alliance'
-import { startTower } from '../slimeCity/allianceTower'
+import { rollTowerModifiers, startTower } from '../slimeCity/allianceTower'
 import { TEAMS } from '../slimeCity/prototypes'
 
 const base = newSlimeCityStory()
@@ -72,11 +72,13 @@ const retired = {
 }
 assert.equal(retired.cards.length, 30)
 const travelled = { ...base, city: travel(createCity(), 'chimera') }
+const { cutCards: _cut, levelTwoCards: _ink, ...slotRun } = startTower(legal, 7)
 const runningTower = {
   ...base.tower!,
   run: {
-    ...startTower(legal, 7),
+    ...slotRun,
     version: 2 as const,
+    modifiers: rollTowerModifiers(7, 2),
     currency: undefined,
     deck: retired,
   },

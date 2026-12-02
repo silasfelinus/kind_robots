@@ -29,6 +29,8 @@ export interface TowerBoutLaunch {
   bosses?: Record<Side, number>
   openingHand?: Record<Side, number>
   towerLevelTwo?: string[]
+  openingEchoes?: Record<Side, number>
+  enemyLevelTwo?: number
 }
 export interface TowerBoutSave {
   version: 1
@@ -108,8 +110,13 @@ export function validTowerBout(raw: unknown): raw is TowerBoutSave {
         uint(launch.bosses.enemy, 1000))) &&
     (launch.openingHand === undefined ||
       (record(launch.openingHand) &&
-        [-1, 0, 1, 2].includes(launch.openingHand.player as number) &&
+        [-2, -1, 0, 1, 2].includes(launch.openingHand.player as number) &&
         [-1, 0, 1].includes(launch.openingHand.enemy as number))) &&
+    (launch.openingEchoes === undefined ||
+      (record(launch.openingEchoes) &&
+        uint(launch.openingEchoes.player, 2) &&
+        uint(launch.openingEchoes.enemy, 2))) &&
+    (launch.enemyLevelTwo === undefined || uint(launch.enemyLevelTwo, 4)) &&
     Array.isArray(raw.commands) &&
     raw.commands.length <= TOWER_BOUT_MAX_COMMANDS &&
     raw.commands.every(validClashCommand)

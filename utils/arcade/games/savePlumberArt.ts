@@ -6,6 +6,7 @@ import {
   createHeroine,
   type Heroine,
 } from './savePlumberHeroine'
+import { BLUEBELL_GEN2_ART } from './savePlumberArtDelivery'
 
 const ROOT = '/images/arcade/save-the-plumber'
 
@@ -21,27 +22,9 @@ export const PLUMBER_ART = {
   anim: (key: string) => `${ROOT}/anim/${key}.webp`,
 }
 
-// Approved GEN2-ROUND-1 keepers. These destinations are the delivery
-// contract, not proof of media shipment. Each retains a loaded-image fallback.
-export const BLUEBELL_GEN2_ART = {
-  sky: { path: `${ROOT}/skies/world-1.webp`, job: 43389, image: 251324 },
-  vista: { path: `${ROOT}/vistas/world-1.webp`, job: 43391, image: 251325 },
-  fortress: {
-    path: `${ROOT}/level-types/fortress.webp`,
-    job: 43435,
-    image: 251347,
-  },
-  hush: {
-    path: `${ROOT}/level-types/hush-house.webp`,
-    job: 43438,
-    image: 251373,
-  },
-  chapel: {
-    path: `${ROOT}/level-types/valve-chapel.webp`,
-    job: 43440,
-    image: 251374,
-  },
-} as const
+// Approved GEN2-ROUND-1 keepers live in savePlumberArtDelivery.ts so the
+// admin delivery route can share the pinned paths without loading the game.
+export { BLUEBELL_GEN2_ART }
 
 export function bluebellInteriorArt(code: string): string | null {
   if (code === '1-f' || code === '1-4') return BLUEBELL_GEN2_ART.fortress.path

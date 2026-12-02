@@ -1,4 +1,11 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import {
+  BLUEBELL_GEN2_ART as DELIVERY_KEEPERS,
+  BLUEBELL_KEEPER_KEYS,
+  parsePlumberKeeperKeys,
+  plumberKeeperShareRelative,
+} from '../arcade/games/savePlumberArtDelivery'
 import {
   PLUMBER_ART,
   BLUEBELL_GEN2_ART,
@@ -200,6 +207,53 @@ for (const pose of ['idle', 'puddle'])
     PLUMBER_ART.cast(`gurgle-${pose}`),
     `/images/arcade/save-the-plumber/cast/gurgle-${pose}.webp`,
   )
+
+// The delivery route may only write pinned keepers to pinned paths.
+assert.equal(DELIVERY_KEEPERS, BLUEBELL_GEN2_ART)
+assert.deepEqual(parsePlumberKeeperKeys(undefined), BLUEBELL_KEEPER_KEYS)
+assert.deepEqual(parsePlumberKeeperKeys(['sky', 'hush']), ['sky', 'hush'])
+for (const bad of [
+  [],
+  ['sky', 'sky'],
+  ['../etc'],
+  [1],
+  'sky',
+  Array(6).fill('sky'),
+]) {
+  assert.throws(() => parsePlumberKeeperKeys(bad))
+}
+assert.equal(
+  plumberKeeperShareRelative(BLUEBELL_GEN2_ART.chapel),
+  'arcade/save-the-plumber/level-types/valve-chapel.webp',
+)
+assert.throws(() =>
+  plumberKeeperShareRelative({
+    path: '/images/../secrets.webp',
+    job: 1,
+    image: 1,
+  }),
+)
+assert.throws(() =>
+  plumberKeeperShareRelative({
+    path: '/images/other/x.webp',
+    job: 1,
+    image: 1,
+  }),
+)
+{
+  const route = readFileSync(
+    new URL(
+      '../../server/api/admin/save-the-plumber/art-deliver.post.ts',
+      import.meta.url,
+    ),
+    'utf8',
+  )
+  assert.match(route, /requireAdminApiUser\(event\)/)
+  assert.match(route, /curated !== true/)
+  assert.match(route, /isMature: false/)
+  assert.match(route, /fs\.link\(temporary, destination\)/)
+  assert.doesNotMatch(route, /artJob\.create|artImage\.update|fs\.rename/)
+}
 
 console.log(
   'Save the Plumber art: paths, background keying, heroine handoff and fallbacks verified',

@@ -6,6 +6,7 @@ import {
   parseStage,
   RUSTBOLT_KEEP,
   SOLID_LOCK,
+  SOLID_WATER,
   TILE,
   type StageDef,
 } from '../arcade/games/savePlumberLevels'
@@ -140,6 +141,55 @@ function leave(run: PlumberRun, col: number, exit: number) {
   assert.equal(run.hearts, 2, 'boiler heart cannot be farmed by re-entry')
   assert.equal(run.tokens, tokens + 2)
   leave(run, 28, 7)
+}
+
+{
+  const meter = CAMPAIGN.find((stage) => stage.code === '1-3')!
+  const stage = parseStage(meter)
+  assert.equal(enclosedPipeRooms(stage).length, 2)
+  // Start at the optional crawlway's entrance, not inside the room.
+  const rows = meter.rows.map((row, index) =>
+    index === 20 ? row.replace('@', '.').slice(0, 34) + '@' + row.slice(35) : row,
+  )
+  const run = new PlumberRun(options, { customLevel: { ...meter, rows } })
+  for (let i = 0; i < 8; i++) frame(run)
+  const tokens = run.tokens
+  enter(run, 34, 192)
+  assert.equal(run.solidAt(195, 8), SOLID_WATER)
+  assert.equal(run.solidAt(196, 9), SOLID_WATER)
+
+  const jumpTo = (col: number) => {
+    const target = col * TILE + TILE / 2
+    assert.ok(run.ground)
+    const direction = run.hero.x < target ? 'right' : 'left'
+    frame(run, [direction, 'a'], ['a'])
+    for (let tick = 0; tick < 90 && !run.ground; tick++) {
+      const held: ArcadeButton[] = ['a']
+      if (run.hero.x < target - 3) held.push('right')
+      else if (run.hero.x > target + 3) held.push('left')
+      frame(run, held)
+    }
+    assert.ok(run.ground, 'the flood can be crossed without a Tidecoat')
+    walkTo(run, col)
+  }
+
+  walkTo(run, 193)
+  jumpTo(198)
+  for (let i = 0; i < 60; i++) frame(run, ['right'])
+  assert.ok(run.hero.x < 200 * TILE, 'the standing hitbox stops at the beam')
+  assert.equal(run.tokens, tokens)
+  walkTo(run, 202, true)
+  assert.equal(run.tokens, tokens + 2, 'ducking reaches the hidden tokens')
+  walkTo(run, 198, true)
+  for (let i = 0; i < 8; i++) frame(run)
+  jumpTo(193)
+  leave(run, 192, 34)
+  assert.equal(run.hearts, 3)
+  enter(run, 34, 192)
+  walkTo(run, 193)
+  jumpTo(198)
+  walkTo(run, 202, true)
+  assert.equal(run.tokens, tokens + 2, 'the crawlway cannot farm tokens')
 }
 
 {

@@ -1414,13 +1414,13 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
   function isStarterCard(id: string, team: TeamId = activeTeam.value): boolean {
     return clashDeck(team).includes(id)
   }
-  /** Opened in a pack: the collection itself (purged to zero 2026-12-02). */
+  /** Owned: the 120-card starter base plus cards opened in packs (edition 4). */
   function isCardOwned(id: string): boolean {
     return progress.value.cards.includes(id)
   }
   /**
-   * Collection purge (Silas, 2026-12-02 PT): a deck led by `team` may field
-   * that crew's starter cards for free and any other card once opened.
+   * A deck led by `team` may field that crew's starter cards and any owned
+   * card: since collection edition 4 every account owns all six starters.
    */
   function isCardUnlocked(
     id: string,

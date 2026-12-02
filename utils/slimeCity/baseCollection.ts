@@ -141,7 +141,7 @@ export const BASE_CARD_IDS: readonly string[] = [
   'merc-bribe-rat',
   'merc-debt-slug',
   'merc-fungal-bouncer',
-  'merc-smog-moth',
+  'merc-sewer-sommelier',
   'merc-union-owl',
 ]
 export const BASE_CARD_SET: ReadonlySet<string> = new Set(BASE_CARD_IDS)
@@ -203,7 +203,6 @@ export const RELOCKED_CARD_IDS: readonly string[] = [
   'merc-misaddressed-parcel',
   'merc-parking-meter',
   'merc-roof-dentist',
-  'merc-sewer-sommelier',
   'merc-spark-midwife',
   'merc-squeaky-wheel',
   'merc-tourist-trapdoor',
@@ -213,9 +212,12 @@ export const RELOCKED_CARD_IDS: readonly string[] = [
 export const RELOCKED_CARD_SET: ReadonlySet<string> = new Set(RELOCKED_CARD_IDS)
 /**
  * Progression saves stamped with this have already had the latest reset.
- * Edition 3 is the collection purge (Silas, 2026-12-02 PT): "The users
- * entire collection starts at zero. Any card can be opened in a pack." Every
- * account's opened cards go to zero once; Meat stays. The six faction
- * starters stay free to play (alliance.ts deckCardUsable).
+ * Edition 3 was the collection purge (Silas, 2026-12-02 PT): "The users
+ * entire collection starts at zero. Any card can be opened in a pack."
+ * Edition 4 reverses its starting point the same day: "Users should have all
+ * start cards. So they have 120 to begin (all 20 of their faction cards) and
+ * the meat packs again block those starter cards." Every account owns
+ * BASE_CARD_IDS; cards opened under edition 3 stay; packs deal only the rest.
+ * Saves from before edition 3 keep that purge: they start from the base.
  */
-export const COLLECTION_EDITION = 3 as const
+export const COLLECTION_EDITION = 4 as const

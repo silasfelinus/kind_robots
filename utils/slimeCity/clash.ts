@@ -1284,7 +1284,9 @@ function startTurn(s: ClashState, side: Side): void {
 /** A curated neutral guest per crew keeps mercenary synergies in standard Clash. */
 export const CLASH_GUESTS: Record<TeamId, string> = {
   catgirls: 'merc-roof-dentist',
-  bloodfairies: 'merc-smog-moth',
+  // Smog Moth left the starter for packs (Silas, 2026-12-02 PT: "Move the
+  // moth out of the default"); the Sewer Sommelier is the blood-sipping guest.
+  bloodfairies: 'merc-sewer-sommelier',
   ironjaw: 'merc-union-owl',
   riot: 'merc-bribe-rat',
   undertow: 'merc-fungal-bouncer',
@@ -3423,7 +3425,8 @@ export function playClash(
       }
     }
     if (
-      (id === 'sprite' || id === 'merc-smog-moth') &&
+      // Smog Moth's couriers became its egg-and-swarm rework (2026-12-02 PT).
+      id === 'sprite' &&
       level >= 2 &&
       unit.hp > 0
     ) {

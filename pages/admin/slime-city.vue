@@ -923,8 +923,9 @@
             >
               <b>YOUR BINDER IS EMPTY</b>
               <p>
-                Every card turns up in Street Packs. Your six starter decks are
-                always free to play, and a card you open can join them.
+                All six starter decks (120 cards) are yours from the start. Street
+                Packs deal every other card, and a card you open can join any
+                deck.
               </p>
               <button type="button" class="sc-pack-cta" @click="openPackShop">
                 OPEN A PACK

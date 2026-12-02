@@ -1,12 +1,14 @@
 // Slime City local progression and pack prototype contract.
 import { FUSION_WAVE_IDS } from '../slimeCity/fusionCards'
-import { BASE_CARD_IDS, COLLECTION_EDITION } from '../slimeCity/baseCollection'
-import { clashDeck, createClash, playClash } from '../slimeCity/clash'
 import {
-  allianceStarterWithMix,
-  soloStarter,
-  unusableDeckCards,
-} from '../slimeCity/alliance'
+  BASE_CARD_IDS,
+  BASE_CARD_SET,
+  COLLECTION_EDITION,
+  RELOCKED_CARD_IDS,
+  RELOCKED_CARD_SET,
+} from '../slimeCity/baseCollection'
+import { clashDeck, createClash, playClash } from '../slimeCity/clash'
+import { allianceStarterWithMix, soloStarter } from '../slimeCity/alliance'
 import assert from 'node:assert/strict'
 import {
   createMatch,
@@ -125,8 +127,8 @@ const funded = { ...fresh, meat: PACK_COST }
 assert.equal(slimeBoardReadyCount(funded, now, true), 1)
 assert.equal(slimeBoardReadyCount(funded, now, false), 0)
 assert.equal(slimeBoardReadyCount(buyPack(funded, 123), now, true), 0)
-// The collection starts at zero (purge, Silas 2026-12-02 PT).
-assert.equal(fresh.cards.length, 0)
+// Every account starts owning the base collection (Silas, 2026-11-10 PT).
+assert.equal(fresh.cards.length, BASE_CARD_IDS.length)
 // The 300-card core is one rare in three; the t-080 wave adds mythics and
 // their rare answers on top, and every other card stays common or uncommon.
 assert.equal((RARE_COUNT - MYTHIC_ANSWER_RARE_IDS.size) * 3, 300)
@@ -324,73 +326,81 @@ assert.equal(capped.daily.paidBattles, DAILY_PAID_BATTLES)
   assert.ok(!restored.daily.claimed.includes('daily-faction-win'))
 }
 
-// Collection purge (Silas, 2026-12-02 PT): "The users entire collection
-// starts at zero. Any card can be opened in a pack." Duplicates can come
-// again, and each refunds Meat (at most half a pack when all three are).
-assert.deepEqual(fresh.cards, [])
-assert.equal(PACK_POOL.length, CARDS.length)
+// Silas, 2026-11-11 PT: packs draw from every non-starter card, duplicates
+// can come again, and each duplicate refunds Meat (at most half a pack when
+// all three are duplicates).
+assert.ok(PACK_POOL.every((card) => !fresh.cards.includes(card.id)))
+assert.equal(PACK_POOL.length, CARDS.length - fresh.cards.length)
 assert.ok(PACK_DUPLICATE_REFUND * PACK_SIZE <= PACK_COST / 2)
-// "Any starter deck can be augmented with an opened card ... max of two
-// factions, the starter faction still determines faction power." A crew's
-// own starter is free to it, and only to it; anything else must be opened.
 for (const team of TEAMS) {
-  assert.deepEqual(
-    unusableDeckCards(team.id, clashDeck(team.id), () => false),
-    [],
-  )
-  assert.deepEqual(
-    unusableDeckCards(team.id, soloStarter(team.id), () => false),
-    [],
-  )
-  for (const other of TEAMS.filter((candidate) => candidate.id !== team.id)) {
-    const borrowed = clashDeck(other.id).find(
-      (id) =>
-        !clashDeck(team.id).includes(id) &&
-        CARDS.find((card) => card.id === id)!.team === other.id,
-    )!
-    assert.deepEqual(
-      unusableDeckCards(team.id, [borrowed], () => false),
-      [borrowed],
-    )
-    assert.deepEqual(
-      unusableDeckCards(team.id, [borrowed], (id) => id === borrowed),
-      [],
-      'an opened card from another starter can join',
-    )
-    const mixed = allianceStarterWithMix(team.id, other.id, 'classic')
-    assert.ok(
-      unusableDeckCards(team.id, mixed.cards, () => false).length > 0,
-      'a second faction is earned card by card',
-    )
+  assert.ok(soloStarter(team.id).every((id) => fresh.cards.includes(id)))
+  assert.ok(clashDeck(team.id).every((id) => fresh.cards.includes(id)))
+  for (const ally of TEAMS.filter((candidate) => candidate.id !== team.id)) {
+    for (const mix of ['classic', 'fighter-forward', 'ally-forward'] as const) {
+      const deck = allianceStarterWithMix(team.id, ally.id, mix)
+      assert.ok(deck.cards.every((id) => fresh.cards.includes(id)))
+    }
   }
 }
-// The starter list itself is still exactly the six crews' starter decks.
+// Collection reset (Silas, 2026-12-01 PT): the base is exactly the six crews'
+// starter decks. The 50 cards that padded it moved back into packs; an older
+// save drops them once, keeps every card it opened, and is stamped so a later
+// pack can deal them again.
+const historicalStarters = [
+  'merc-homebrew-antidote',
+  'merc-escape-crab',
+  'merc-sewer-sommelier',
+  'merc-edible-kevlar',
+  'merc-angry-bees',
+  's2-catgirls-parapet-ghost-kitten',
+  's2-catgirls-sterile-alley-wire',
+]
 assert.equal(new Set(BASE_CARD_IDS).size, BASE_CARD_IDS.length)
 assert.ok(BASE_CARD_IDS.every((id) => CARDS.some((card) => card.id === id)))
 assert.equal(BASE_CARD_IDS.length, 120)
 assert.deepEqual(
   new Set(BASE_CARD_IDS),
   new Set(TEAMS.flatMap((team) => clashDeck(team.id))),
-  'the starter list is exactly the six starter decks',
+  'the base is exactly the six starter decks',
 )
+// Sewer Sommelier left this list for the base when it became the
+// Bloodfairies guest (2026-12-02 PT); Smog Moth went the other way.
+assert.equal(RELOCKED_CARD_IDS.length, 49)
+assert.ok(RELOCKED_CARD_IDS.every((id) => !BASE_CARD_SET.has(id)))
+// Sewer Sommelier is a starter again (the Bloodfairies guest, 2026-12-02 PT).
+const stillRelocked = historicalStarters.filter(
+  (id) => id !== 'merc-sewer-sommelier',
+)
+assert.ok(stillRelocked.every((id) => RELOCKED_CARD_SET.has(id)))
+assert.ok(stillRelocked.every((id) => !fresh.cards.includes(id)))
+assert.ok(stillRelocked.every((id) => PACK_POOL.some((card) => card.id === id)))
 assert.equal(fresh.collection, COLLECTION_EDITION)
-assert.equal(COLLECTION_EDITION, 3)
-// A save from before the purge (no stamp, or edition 2) loses every card
-// once and keeps its Meat; after that, opened cards stay owned.
 {
-  const opened = CARDS[0]!.id
-  const { collection: _edition, ...preReset } = fresh
-  for (const older of [preReset, { ...fresh, collection: 2 }]) {
-    const migrated = restoreProgression(
-      { ...older, meat: 777, cards: [...BASE_CARD_IDS, opened] },
-      now,
-    )
-    assert.deepEqual(migrated.cards, [], 'the purge empties the collection')
-    assert.equal(migrated.meat, 777, 'the purge keeps Meat')
-    assert.equal(migrated.collection, COLLECTION_EDITION)
-    const reopened = restoreProgression({ ...migrated, cards: [opened] }, now)
-    assert.deepEqual(reopened.cards, [opened], 'cards opened after it stay')
-  }
+  // Collection edition 4 (Silas, 2026-12-02 PT): every save owns the base.
+  // An edition-3 save keeps what it opened; a save from before the edition-3
+  // purge keeps that purge and starts from the base.
+  const opened = PACK_POOL[0]!.id
+  const { collection: _edition, ...prePurge } = fresh
+  const purged = restoreProgression(
+    { ...prePurge, cards: [...RELOCKED_CARD_IDS, opened] },
+    now,
+  )
+  assert.deepEqual(new Set(purged.cards), new Set(BASE_CARD_IDS))
+  assert.equal(purged.collection, COLLECTION_EDITION)
+  const editionThree = restoreProgression(
+    { ...fresh, collection: 3 as never, cards: [opened] },
+    now,
+  )
+  assert.ok(editionThree.cards.includes(opened), 'edition-3 opens are kept')
+  assert.ok(
+    BASE_CARD_IDS.every((id) => editionThree.cards.includes(id)),
+    'edition-3 saves gain all 120 starter cards',
+  )
+  assert.equal(editionThree.collection, COLLECTION_EDITION)
+  assert.ok(
+    PACK_POOL.every((card) => !BASE_CARD_SET.has(card.id)),
+    'packs never deal starter cards',
+  )
 }
 const legacyFirst = restoreProgression(
   {

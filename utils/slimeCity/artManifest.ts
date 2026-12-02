@@ -46,7 +46,8 @@
 // faces, their L2/L3 evolution stages, the five Colossus desks, the panto
 // halves and both fused forms (Dame Gallopa, The Unclaimed). Five plates with
 // white side bars (Minnow, Gutterlip Gus, Hot Seam L2, Seated by Force L2,
-// Oubliette L3) keep current art until re-rendered.
+// Oubliette L3) were re-rendered full-bleed (DESIGN-PASS-REDO-1, ArtImages
+// 284676-284680) and wired after contact-sheet review.
 export const SLIME_CITY_ART = {
   crews: {
     catgirls: 258339,
@@ -138,7 +139,7 @@ export const SLIME_CITY_ART = {
     's1-stage-dive': 260662,
     's1-static-listener': 260678,
     's1-union-plate': 269652,
-    'snitch-grate': 260650,
+    'snitch-grate': 284678,
     'spare-pistons': 269648,
     'splice-runner': 260641,
     welder: 267365,
@@ -365,7 +366,7 @@ export const SLIME_CITY_ART = {
     // SLIME-CITY-CURATION-REDO-3.yaml): re-rendered cards whose earlier bytes were gone.
     's2-bloodfairies-afterparty-first-aid': 269287,
     's2-ironjaw-spare-rivet-shower': 269288,
-    's3-bloodfairies-tripcord': 269290,
+    's3-bloodfairies-tripcord': 284676,
     's3-ironjaw-weld-patch': 269292,
     's3-undertow-quiet-listener': 284222,
     // Curation redo 4 (2026-11-14 PT, conductor projects/slime-city/art/
@@ -1059,7 +1060,7 @@ export const SLIME_CITY_ART = {
     's3-riot-horrible-idea@3': 269775,
     's3-riot-low-budget-grenade@2': 269770,
     's3-riot-low-budget-grenade@3': 269771,
-    's3-riot-night-market-rocket@2': 269784,
+    's3-riot-night-market-rocket@2': 284680,
     's3-riot-night-market-rocket@3': 284236,
     's3-riot-posthumous-saint@2': 284244,
     's3-riot-posthumous-saint@3': 284245,
@@ -1098,7 +1099,7 @@ export const SLIME_CITY_ART = {
     's2-undertow-floodlight-leak@2': 267014,
     's2-undertow-floodlight-leak@3': 267015,
     's2-undertow-subsurface-warden@2': 284226,
-    's2-undertow-subsurface-warden@3': 267013,
+    's2-undertow-subsurface-warden@3': 284679,
     's2-undertow-wiretap-spikes@2': 284205,
     's2-undertow-wiretap-spikes@3': 284206,
     's3-undertow-anonymous-invoice@2': 284211,
@@ -1201,7 +1202,7 @@ export const SLIME_CITY_ART = {
     's2-ironjaw-hydraulic-lockjaw@2': 284187,
     's2-ironjaw-hydraulic-lockjaw@3': 284188,
     's3-ironjaw-forklift-chock@2': 284172,
-    's3-ironjaw-slag-spill@2': 269629,
+    's3-ironjaw-slag-spill@2': 284677,
     's3-ironjaw-slag-spill@3': 284176,
     's3-ironjaw-overtime-toll@2': 284178,
     's3-ironjaw-overtime-toll@3': 284179,

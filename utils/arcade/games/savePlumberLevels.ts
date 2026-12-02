@@ -2281,17 +2281,137 @@ export const PRESSROOM_KEEP: StageDef = {
 
 // The map's 1-4 node is distinct from the original castle stage code 1-4.
 export const SLUICEGATE_NODE_ID = '1-4'
+// Ten dam-face terraces, with moving high routes above recoverable stairs.
+// The original crest and inspection room stay intact; the final flood
+// sequence moves east of the new approach.
+const SLUICE_APPROACH_START = 52
+const SLUICE_SECTION_WIDTH = 144
+export const SLUICE_SECTIONS = [
+  {
+    name: 'Intake staircase',
+    floors: [13, 11, 9, 11, 13],
+    decks: ['P', 'L'],
+  },
+  {
+    name: 'Counterweight walk',
+    floors: [13, 13, 11, 9, 13],
+    decks: ['L', 'P'],
+  },
+  {
+    name: 'Pump terraces',
+    floors: [13, 10, 12, 9, 13],
+    decks: ['P', 'P'],
+  },
+  {
+    name: 'Spillway catwalk',
+    floors: [13, 11, 13, 10, 13],
+    decks: ['L', 'L'],
+  },
+  {
+    name: 'Sluice gallery',
+    floors: [13, 12, 9, 12, 13],
+    decks: ['P', 'L'],
+  },
+  {
+    name: 'Pressure chamber',
+    floors: [13, 10, 13, 11, 13],
+    decks: ['P', 'P'],
+  },
+  {
+    name: 'Overflow terraces',
+    floors: [13, 12, 10, 11, 13],
+    decks: ['L', 'P'],
+  },
+  {
+    name: 'Upper counterweights',
+    floors: [13, 11, 9, 12, 13],
+    decks: ['L', 'L'],
+  },
+  {
+    name: 'Valve service walk',
+    floors: [13, 10, 12, 10, 13],
+    decks: ['P', 'L'],
+  },
+  {
+    name: 'Reservoir overlook',
+    floors: [13, 11, 13, 10, 13],
+    decks: ['P', 'P'],
+  },
+] as const
+const SLUICE_FLOOR_CUTS = [0, 28, 56, 84, 112] as const
+const SLUICE_APPROACH_LENGTH = SLUICE_SECTIONS.length * SLUICE_SECTION_WIDTH
+export const SLUICE_APPROACH_END = SLUICE_APPROACH_START + SLUICE_APPROACH_LENGTH
+export const SLUICE_APPROACH_RISES = SLUICE_SECTIONS.flatMap((section, index) =>
+  SLUICE_FLOOR_CUTS.slice(1).flatMap((cut, step) =>
+    section.floors[step + 1]! < section.floors[step]!
+      ? [SLUICE_APPROACH_START + index * SLUICE_SECTION_WIDTH + cut]
+      : [],
+  ),
+)
+export const SLUICE_ESCAPE_STEPS = [68, 88].map(
+  (col) => col + SLUICE_APPROACH_LENGTH,
+)
+export const SLUICE_ESCAPE_GATES = [61, 81, 99].map(
+  (col) => col + SLUICE_APPROACH_LENGTH,
+)
+
+function sluiceApproachRow(row: number): string[] {
+  return Array.from({ length: SLUICE_APPROACH_LENGTH }, (_, index) => {
+    const sectionIndex = Math.floor(index / SLUICE_SECTION_WIDTH)
+    const section = SLUICE_SECTIONS[sectionIndex]!
+    const local = index % SLUICE_SECTION_WIDTH
+    const step = Math.min(4, Math.floor(local / 28))
+    const floor = section.floors[step]!
+    if (row >= floor) return '#'
+    if (row === floor - 1) {
+      if ([3, 6, 8].includes(sectionIndex) && local === 120) return 'K'
+      if (local > 4 && local < 138 && (local + sectionIndex * 3) % 13 === 0)
+        return 'o'
+    }
+    // Piston and lateral lift routes over the lower walkway. Their upper
+    // decks reach a token shelf; the lower stairs are always recoverable.
+    for (const [deckIndex, offset] of [14, 70].entries()) {
+      const baseFloor = section.floors[Math.floor(offset / 28)]!
+      if (local === offset && row === baseFloor - 4)
+        return section.decks[deckIndex]!
+      if (local >= offset + 6 && local <= offset + 10) {
+        if (row === baseFloor - 5) return '='
+        if (row === baseFloor - 6 && local % 2 === 0) return 'o'
+      }
+    }
+    return '.'
+  })
+}
+
 export const SLUICEGATE_STEPS: StageDef = {
   code: '1-sluice',
   name: 'Sluicegate Steps',
   reservoir: {
-    from: 52,
-    to: 115,
+    from: SLUICE_APPROACH_END,
+    to: 115 + SLUICE_APPROACH_LENGTH,
     startRow: 16,
     topRow: 7,
     ticksPerRow: 90,
-    gates: { 58: 61, 77: 81, 95: 99 },
+    gates: {
+      [58 + SLUICE_APPROACH_LENGTH]: 61 + SLUICE_APPROACH_LENGTH,
+      [77 + SLUICE_APPROACH_LENGTH]: 81 + SLUICE_APPROACH_LENGTH,
+      [95 + SLUICE_APPROACH_LENGTH]: 99 + SLUICE_APPROACH_LENGTH,
+    },
   },
+  pistonPhases: Object.fromEntries(
+    SLUICE_SECTIONS.flatMap((section, index) =>
+      [14, 70].flatMap((offset, deck) =>
+        section.decks[deck] === 'P'
+          ? [
+              [
+                SLUICE_APPROACH_START + index * SLUICE_SECTION_WIDTH + offset,
+                (index * 37 + deck * 73) % 220,
+              ],
+            ]
+          : [],
+      ),
+    ),
+  ),
   wildwater: {
     name: 'Spillway Opens',
     tap: { col: 38, row: 13 },
@@ -2367,7 +2487,11 @@ export const SLUICEGATE_STEPS: StageDef = {
       if (row < floor) line[gate] = 'g'
     }
     if (row === 8) line[113] = 'G'
-    return line.join('')
+    return [
+      ...line.slice(0, SLUICE_APPROACH_START),
+      ...sluiceApproachRow(row),
+      ...line.slice(SLUICE_APPROACH_START),
+    ].join('')
   }),
 }
 

@@ -108,11 +108,51 @@ export function rollTowerModifiers(seed: number): TowerModifierId[] {
   return [first.id, second.id, bad[seededHash(seed, 1103) % bad.length]!.id]
 }
 
+export const TOWER_VICTORY_RELICS = [
+  {
+    id: 'shredders-blessing',
+    name: "The Shredder's Blessing",
+    text: 'Remove three starting cards.',
+    count: 3,
+  },
+  {
+    id: 'double-exposure',
+    name: 'Double Exposure',
+    text: 'Two chosen cards start each battle at level 2.',
+    count: 2,
+  },
+  {
+    id: 'brass-ward',
+    name: 'Brass Ward',
+    text: '+3 starting boss life.',
+    count: 0,
+  },
+  {
+    id: 'stitch-kit',
+    name: 'Stitch Kit',
+    text: 'Recover two scars per victory.',
+    count: 0,
+  },
+  {
+    id: 'loaded-draw',
+    name: 'Loaded Draw',
+    text: '+1 opening card in each battle.',
+    count: 0,
+  },
+] as const
+export type TowerRelicId = (typeof TOWER_VICTORY_RELICS)[number]['id']
+const isRelic = (id: unknown): id is TowerRelicId =>
+  TOWER_VICTORY_RELICS.some((relic) => relic.id === id)
+
 export interface TowerRun {
   /** Unversioned runs predate starting modifiers. */
   version?: 2 | 3
   currency?: number
   modifiers?: TowerModifierId[]
+  equippedRelic?: TowerRelicId
+  relicCards?: string[]
+  levelTwoCards?: string[]
+  victoryRelicAwarded?: TowerRelicId | null
   seed: number
   floor: number
   deck: AllianceDeck
@@ -129,6 +169,7 @@ export interface TowerMeta {
   bestFloor: number
   cinders: number
   cards: string[]
+  victoryRelics?: TowerRelicId[]
 }
 export interface TowerSave {
   run: TowerRun | null
@@ -219,20 +260,80 @@ export function towerDeckWithLegacy(
     : { ...deck, cards: [...deck.cards] }
 }
 
+export function towerRelicSelectionValid(
+  deck: AllianceDeck,
+  meta: TowerMeta,
+  relic: TowerRelicId | undefined,
+  cards: readonly string[],
+): boolean {
+  if (!relic) return cards.length === 0
+  const definition = TOWER_VICTORY_RELICS.find((entry) => entry.id === relic)
+  return (
+    !!definition &&
+    !!meta.victoryRelics?.includes(relic) &&
+    cards.length === definition.count &&
+    new Set(cards).size === cards.length &&
+    cards.every((id) => deck.cards.includes(id)) &&
+    (relic !== 'shredders-blessing' ||
+      deck.cards.length - cards.length >= TOWER_MIN_DECK)
+  )
+}
+
+export function towerLevelTwoCards(run: TowerRun): string[] {
+  return (run.levelTwoCards ?? []).filter((id) => run.deck.cards.includes(id))
+}
+
+export function removeTowerCards(
+  run: TowerRun,
+  ids: readonly string[],
+): TowerRun {
+  if (
+    !ids.length ||
+    new Set(ids).size !== ids.length ||
+    ids.some((id) => !run.deck.cards.includes(id)) ||
+    run.deck.cards.length - ids.length < TOWER_MIN_DECK
+  )
+    return run
+  return {
+    ...run,
+    deck: {
+      ...run.deck,
+      cards: run.deck.cards.filter((id) => !ids.includes(id)),
+    },
+    ...(run.levelTwoCards
+      ? { levelTwoCards: run.levelTwoCards.filter((id) => !ids.includes(id)) }
+      : {}),
+  }
+}
+
 export function startTower(
   deck: AllianceDeck,
   seed: number,
   meta: TowerMeta = freshTower().meta,
+  relic?: TowerRelicId,
+  cards: readonly string[] = [],
 ): TowerRun {
   if (allianceProblems(deck).length)
     throw new Error('Build a legal ' + ALLIANCE_DECK_SIZE + '-card Alliance.')
+  const startingDeck = towerDeckWithLegacy(deck, meta)
+  if (!towerRelicSelectionValid(startingDeck, meta, relic, cards))
+    throw new Error('Choose an unlocked relic and its required cards.')
+  const preparedDeck =
+    relic === 'shredders-blessing'
+      ? {
+          ...startingDeck,
+          cards: startingDeck.cards.filter((id) => !cards.includes(id)),
+        }
+      : startingDeck
   return {
     version: 3,
     currency: 0,
     modifiers: rollTowerModifiers(seed >>> 0),
     seed: seed >>> 0,
     floor: 0,
-    deck: towerDeckWithLegacy(deck, meta),
+    deck: preparedDeck,
+    ...(relic ? { equippedRelic: relic, relicCards: [...cards] } : {}),
+    ...(relic === 'double-exposure' ? { levelTwoCards: [...cards] } : {}),
     phase: 'route',
     chosen: null,
     scars: 0,
@@ -318,7 +419,9 @@ export function towerOpeningHand(run: TowerRun): {
   enemy: number
 } {
   return {
-    player: modifierAmount(run, 'playerHand'),
+    player:
+      modifierAmount(run, 'playerHand') +
+      (run.equippedRelic === 'loaded-draw' ? 1 : 0),
     enemy: modifierAmount(run, 'enemyHand'),
   }
 }
@@ -337,6 +440,7 @@ export function towerBosses(run: TowerRun): {
         40 -
           run.scars +
           run.guard +
+          (run.equippedRelic === 'brass-ward' ? 3 : 0) +
           (hazard === 'rest' ? 6 : 0) +
           modifierAmount(run, 'playerLife'),
       ),
@@ -369,10 +473,16 @@ export function resolveTowerBattle(
     ...run,
     floor: cleared,
     sparks: run.sparks + 1 + (run.chosen.hazard === 'riot' ? 1 : 0),
-    scars:
-      run.chosen.hazard === 'snare'
-        ? run.scars + 2
-        : Math.max(0, run.scars - (run.chosen.hazard === 'rest' ? 2 : 0)),
+    scars: Math.max(
+      0,
+      run.scars +
+        (run.chosen.hazard === 'snare'
+          ? 2
+          : run.chosen.hazard === 'rest'
+            ? -2
+            : 0) -
+        (run.equippedRelic === 'stitch-kit' ? 2 : 0),
+    ),
     guard: Math.min(8, run.guard + (relic.length ? 2 : 0)),
     relics: [...run.relics, ...relic],
     chosen: null,
@@ -388,6 +498,28 @@ export function resolveTowerBattle(
         : run.version === 3
           ? 'draft'
           : 'route',
+  }
+}
+
+export function awardTowerVictory(save: TowerSave): TowerSave {
+  const run = save.run
+  if (
+    !run ||
+    run.phase !== 'complete' ||
+    run.floor !== TOWER_FLOORS ||
+    run.victoryRelicAwarded !== undefined
+  )
+    return save
+  const owned = save.meta.victoryRelics ?? []
+  const pool = TOWER_VICTORY_RELICS.filter((relic) => !owned.includes(relic.id))
+  const awarded = pool.length
+    ? pool[seededHash(run.seed, 1901) % pool.length]!.id
+    : null
+  return {
+    run: { ...run, victoryRelicAwarded: awarded },
+    meta: awarded
+      ? { ...save.meta, victoryRelics: [...owned, awarded] }
+      : save.meta,
   }
 }
 
@@ -422,9 +554,11 @@ export function claimTowerSpoil(save: TowerSave, cardId: string): TowerSave {
   const run = save.run
   if (!run || !towerSpoils(run, save.meta)?.some((card) => card.id === cardId))
     return save
+  const { meta } = awardTowerVictory(save)
   return {
     run: null,
     meta: {
+      ...meta,
       runs: save.meta.runs + 1,
       bestFloor: Math.max(save.meta.bestFloor, run.floor),
       cinders: save.meta.cinders + run.sparks,
@@ -454,6 +588,13 @@ export function validTowerSave(raw: unknown): raw is TowerSave {
       (id: unknown) =>
         typeof id === 'string' && CARDS.some((card) => card.id === id),
     )
+  )
+    return false
+  if (
+    meta.victoryRelics !== undefined &&
+    (!Array.isArray(meta.victoryRelics) ||
+      new Set(meta.victoryRelics).size !== meta.victoryRelics.length ||
+      !meta.victoryRelics.every(isRelic))
   )
     return false
   if (raw.run === null) return true
@@ -486,6 +627,46 @@ export function validTowerSave(raw: unknown): raw is TowerSave {
     (run.phase === 'route' && run.floor >= TOWER_FLOORS)
   )
     return false
+  const deck = run.deck as AllianceDeck
+  const owned = (meta.victoryRelics ?? []) as TowerRelicId[]
+  if (run.equippedRelic !== undefined) {
+    if (!isRelic(run.equippedRelic) || !owned.includes(run.equippedRelic))
+      return false
+    const definition = TOWER_VICTORY_RELICS.find(
+      (entry) => entry.id === run.equippedRelic,
+    )!
+    if (
+      !Array.isArray(run.relicCards) ||
+      run.relicCards.length !== definition.count ||
+      new Set(run.relicCards).size !== run.relicCards.length ||
+      !run.relicCards.every((id) =>
+        CARDS.some(
+          (card) =>
+            card.id === id &&
+            (card.team === deck.general ||
+              card.team === deck.ally ||
+              card.team === 'mercenary'),
+        ),
+      )
+    )
+      return false
+  } else if (run.relicCards !== undefined) return false
+  if (
+    run.levelTwoCards !== undefined &&
+    (!Array.isArray(run.levelTwoCards) ||
+      new Set(run.levelTwoCards).size !== run.levelTwoCards.length ||
+      !run.levelTwoCards.every((id) => deck.cards.includes(id)))
+  )
+    return false
+  if (
+    run.victoryRelicAwarded !== undefined &&
+    (run.phase !== 'complete' ||
+      (run.victoryRelicAwarded === null
+        ? owned.length !== TOWER_VICTORY_RELICS.length
+        : !isRelic(run.victoryRelicAwarded) ||
+          !owned.includes(run.victoryRelicAwarded)))
+  )
+    return false
   if (run.phase === 'battle') {
     if (!record(run.chosen)) return false
     const routes = towerRoutes({
@@ -509,10 +690,21 @@ export function validTowerSave(raw: unknown): raw is TowerSave {
 
 /** A floor-zero defeat earns no collectible card. No zero-cost reward farming. */
 export function leaveEmptyTower(save: TowerSave): TowerSave {
-  if (!save.run || save.run.phase !== 'failed' || save.run.floor !== 0)
+  const run = save.run
+  if (
+    !run ||
+    (run.phase !== 'failed' && run.phase !== 'complete') ||
+    towerSpoils(run, save.meta)
+  )
     return save
+  const { meta } = awardTowerVictory(save)
   return {
     run: null,
-    meta: { ...save.meta, runs: save.meta.runs + 1 },
+    meta: {
+      ...meta,
+      runs: meta.runs + 1,
+      bestFloor: Math.max(meta.bestFloor, run.floor),
+      cinders: meta.cinders + run.sparks,
+    },
   }
 }

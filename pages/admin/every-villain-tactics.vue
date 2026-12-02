@@ -1951,9 +1951,9 @@
             <h2 id="evt-script-heading">{{ store.scriptScene.title }}</h2>
             <div class="evt-script-frame">
               <img
-                v-if="store.sceneLines.at(-1)?.art"
+                v-if="scriptPortrait(store.sceneLines.at(-1))"
                 class="evt-script-portrait"
-                :src="store.sceneLines.at(-1)!.art!"
+                :src="scriptPortrait(store.sceneLines.at(-1))!"
                 alt=""
               />
               <div class="evt-dialogue" aria-live="polite">
@@ -1965,8 +1965,8 @@
                 >
                   <span class="evt-dialogue-portrait" aria-hidden="true">
                     <img
-                      v-if="line.art || speakerPortrait(line.name)"
-                      :src="line.art || speakerPortrait(line.name)!"
+                      v-if="scriptPortrait(line)"
+                      :src="scriptPortrait(line)!"
                       alt=""
                       loading="lazy"
                     />
@@ -2240,6 +2240,7 @@ import {
 } from '~/utils/everyVillainTactics/mutantCrews'
 import {
   paintedCrewArtId,
+  paintedLieutenantArtId,
   paintedRevealArtId,
 } from '~/utils/everyVillainTactics/revealArt'
 import {
@@ -2338,9 +2339,10 @@ const paintedMapStatus = computed(
 )
 const encounteredCrewPortraitIds = computed(() => [
   ...new Set(
-    store.state.units
-      .map(paintedCrewArtId)
-      .filter((id): id is number => id !== null),
+    [
+      ...store.state.units.map(paintedCrewArtId),
+      ...store.state.units.map(paintedLieutenantArtId),
+    ].filter((id): id is number => id !== null),
   ),
 ])
 watch(
@@ -2710,6 +2712,10 @@ const aftermathArt = computed(() => {
   )
 })
 function unitPortrait(unit: Unit): string | null {
+  if (unit.lieutenantName) {
+    const id = paintedLieutenantArtId(unit)
+    return id ? (paintedArt.images[id]?.src ?? null) : null
+  }
   const crew = crewUnitArtReceipt(unit) ?? accidentCrewPortrait(unit)
   const combat = crewCombatReceipt(unit, store.state.impact)
   const groupId = paintedCrewArtId(unit)
@@ -2733,9 +2739,10 @@ function speakerPortrait(speaker: string): string | null {
   const unit = store.state.units.find(
     (candidate) =>
       candidate.id.toLowerCase() === name ||
-      candidate.henchmanName?.toLowerCase() === name,
+      candidate.henchmanName?.toLowerCase() === name ||
+      candidate.lieutenantName?.toLowerCase() === name,
   )
-  if (unit && !unit.lieutenantName) return unitPortrait(unit)
+  if (unit) return unitPortrait(unit)
   const person = store.roster.find(
     (candidate) =>
       candidate.hero.alias.toLowerCase() === name ||
@@ -2745,6 +2752,16 @@ function speakerPortrait(speaker: string): string | null {
   if (!person) return null
   const role = person.villain.alias.toLowerCase() === name ? 'villain' : 'hero'
   return identityArtwork(person.signature, role)
+}
+function scriptPortrait(line?: {
+  speaker: string
+  name: string
+  art: string | null
+}): string | null {
+  if (!line) return null
+  const unit = store.state.units.find((entry) => entry.id === line.speaker)
+  if (unit?.lieutenantName) return unitPortrait(unit)
+  return line.art || speakerPortrait(line.name)
 }
 function coverEdges(cell: Cell) {
   const cover = store.state.map.tiles[cell.x + ',' + cell.y]?.cover

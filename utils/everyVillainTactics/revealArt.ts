@@ -223,6 +223,15 @@ export function paintedCrewArtId(unit: {
   return PAINTED_EVT_SUPPORT_ART[unit.identity + ':henchman'] ?? null
 }
 
+export function paintedLieutenantArtId(unit: {
+  identity: string
+  maxHp: number
+  lieutenantName?: string
+}): number | null {
+  if (!unit.lieutenantName || unit.maxHp !== 4) return null
+  return PAINTED_EVT_SUPPORT_ART[unit.identity + ':lieutenant'] ?? null
+}
+
 export function paintedRevealArtId(
   intro: Pick<ComicIntro, 'key' | 'role'> | null,
 ): number | null {

@@ -28,6 +28,10 @@ import {
 } from '../everyVillainTactics/studio'
 import { createSave, loadSave } from '../everyVillainTactics/saves'
 import { createStory } from '../everyVillainTactics/firstBellStory'
+import {
+  paintedLieutenantArtId,
+  paintedCrewArtId,
+} from '../everyVillainTactics/revealArt'
 
 const cleanMap: TacticalMap = { width: 9, height: 6, tiles: {} }
 const center = { x: 4, y: 3 }
@@ -155,6 +159,8 @@ assert.equal(
   'all six origin counters must have different physical stations',
 )
 
+const lieutenantPortraits = new Set<number>()
+
 // Standalone challenges must spawn the actual named opponent without
 // patching unit stats or replacing the canonical one-hit crew.
 for (const identity of IDENTITY_ARCS) {
@@ -175,6 +181,12 @@ for (const identity of IDENTITY_ARCS) {
     )
     assert.equal(boss.hp, 4)
     assert.equal(boss.maxHp, 4)
+    const portrait = paintedLieutenantArtId(boss)
+    assert.ok(portrait, signature)
+    lieutenantPortraits.add(portrait)
+    assert.equal(paintedCrewArtId(boss), null)
+    for (const unit of battle.units.filter((unit) => unit.id !== boss.id))
+      assert.equal(paintedLieutenantArtId(unit), null)
     assert.equal(
       battle.units.filter((unit) => unit.team === 'rival' && unit.maxHp === 1)
         .length,
@@ -202,6 +214,8 @@ for (const identity of IDENTITY_ARCS) {
     assert.equal(loadSave(JSON.stringify(forged)).ok, false)
   }
 }
+
+assert.equal(lieutenantPortraits.size, 48)
 
 const stalled = trainingState(44)
 stalled.units = stalled.units.filter((u) => u.team === 'squad')

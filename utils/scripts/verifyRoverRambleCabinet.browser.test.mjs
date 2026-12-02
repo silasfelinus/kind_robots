@@ -63,6 +63,24 @@ try {
       )
       await page.evaluate(() => {
         const game = window.__rovers.filter((entry) => !entry.demo).at(-1).game
+        game.garageChoice = 11
+        game.scout = true
+      })
+      await page.keyboard.down('Space')
+      await wait(80)
+      await page.keyboard.up('Space')
+      await page.waitForFunction(
+        () =>
+          window.__rovers.filter((entry) => !entry.demo).at(-1).game.route ===
+          'canyon',
+      )
+      if (shots)
+        await canvas.screenshot({
+          path: path.join(shots, `canyon-fork-${width}.png`),
+        })
+      await page.evaluate(() => {
+        const game = window.__rovers.filter((entry) => !entry.demo).at(-1).game
+        game.route = undefined
         game.departGarage()
       })
       for (let section = 6; section <= 26; section++) {

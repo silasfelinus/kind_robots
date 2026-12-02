@@ -24,6 +24,8 @@ import {
   isOutpost,
   layoutSection,
   moonRange,
+  moonPar,
+  routePar,
   parseBeats,
   sectionStart,
 } from '../arcade/roverRamble/course'
@@ -101,6 +103,10 @@ type Inner = {
   crateX: number | null
   garage: boolean
   garageChoice: number
+  route?: 'ridge' | 'canyon'
+  gems: Set<number>
+  gemX: number | null
+  gemAlt: number
   save: RallySave | null | undefined
   airSpring: boolean
   tyres: boolean
@@ -843,6 +849,70 @@ for (const section of [10, 15]) {
   run(low, 25)
   run(normal, 25)
   assert.ok(low.alt > normal.alt, 'Prism has lower gravity')
+}
+// Both fork selections are real garage inputs and share the exact displayed,
+// section-award and outpost-report par calculation. Old saves remain valid.
+{
+  const makeFork = () =>
+    roverRamble.create({
+      rng: mulberry32(7),
+      sound: { play: () => {} },
+      demo: false,
+      hiScore: 0,
+      selectScreen: true,
+      resume: {
+        v: 1,
+        section: 16,
+        score: 0,
+        lives: 3,
+        goodwill: 3,
+        garage: true,
+        tyres: false,
+        paint: 0,
+        scout: true,
+        pods: [{ kind: 'magnet', cargo: false }],
+      },
+    }) as unknown as Inner
+  const ridge = makeFork()
+  const canyon = makeFork()
+  ridge.garageChoice = 10
+  canyon.garageChoice = 11
+  ridge.update(press('a'))
+  canyon.update(press('a'))
+  assert.equal(ridge.route, 'ridge')
+  assert.equal(canyon.route, 'canyon')
+  assert.equal(readRallySave(ridge.save)?.route, 'ridge')
+  assert.equal(readRallySave(canyon.save)?.route, 'canyon')
+  assert.ok(ridge.gemAlt > canyon.gemAlt)
+  assert.ok(ridge.cues.length > canyon.cues.length)
+  const section = COURSE[15]!
+  assert.ok(routePar(section, 'canyon') < section.par)
+  assert.ok(routePar(section, 'ridge') > section.par)
+  for (const route of ['ridge', 'canyon'] as const) {
+    const par = moonPar(3, route)
+    assert.equal(
+      checkpointReport(3, { ticks: par * 60, crashes: 0 }, route).par,
+      par,
+    )
+    assert.equal(
+      checkpointReport(3, { ticks: par * 60, crashes: 0 }, route).underPar,
+      true,
+    )
+    assert.equal(
+      checkpointReport(3, { ticks: (par + 1) * 60, crashes: 0 }, route)
+        .underPar,
+      false,
+    )
+  }
+  canyon.update(press('b'))
+  run(canyon, 130)
+  assert.ok(
+    canyon.gems.has(16),
+    'magnet collects the low fork gem in ordinary play',
+  )
+  assert.equal(canyon.gemX, null)
+  canyon.startSection(16)
+  assert.equal(canyon.gemX, null, 'collected gem does not respawn on retry')
 }
 console.log(
   'Rover Ramble course, Tow Train, Rime, Cinder, Prism and Far Side: ok',

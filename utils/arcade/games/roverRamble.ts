@@ -55,6 +55,8 @@ import {
   checkpointReport,
   isOutpost,
   layoutSection,
+  moonPar,
+  routePar,
   sectionStart,
   type CueKind,
   type Report,
@@ -937,6 +939,13 @@ class RoverRamble implements ArcadeGameInstance {
     } else if (this.route === 'canyon') {
       layout.cues = layout.cues.filter((_, i) => i % 3 !== 0)
       this.obstacles.push(newOb('mine', start + 230, 0))
+      for (const cue of layout.cues
+        .filter((c) => c.kind === 'bomber')
+        .slice(0, 2)) {
+        const x = cue.x + 140
+        if (!this.obstacles.some((o) => Math.abs(o.x - x) < 55))
+          this.obstacles.push(newOb('mine', x, 0))
+      }
     }
     this.cues = layout.cues.map((c) => ({ ...c, done: false }))
     this.banner = {
@@ -946,7 +955,7 @@ class RoverRamble implements ArcadeGameInstance {
           ? 'SCOUT: ICE BRIDGES AND ARCHES'
           : this.scout && def.moon === 2
             ? 'SCOUT: VENTS AND GEYSERS'
-            : `${MOONS[def.moon]} MOON  PAR ${def.par} SECONDS`,
+            : `${MOONS[def.moon]} MOON  PAR ${routePar(def, this.route)} SECONDS`,
       ticks: 100,
     }
   }
@@ -1817,7 +1826,7 @@ class RoverRamble implements ArcadeGameInstance {
     const guardianCleared = this.guardianCleared
     const def = COURSE[this.level - 1]!
     const index = this.level - 1
-    const par = def.par * 60
+    const par = routePar(def, this.route) * 60
     const spare = Math.max(0, Math.round((par - this.sectionTicks) / 60))
     const bonus = CHECKPOINT_POINTS * this.level + spare * 100
     this.addScore(bonus, W / 2, 120)
@@ -1831,10 +1840,14 @@ class RoverRamble implements ArcadeGameInstance {
     const sub =
       spare > 0 ? `${spare} SECONDS UNDER PAR  +${bonus}` : `+${bonus}`
     if (isOutpost(index)) {
-      const data = checkpointReport(def.moon, {
-        ticks: this.moonTicks,
-        crashes: this.moonCrashes,
-      })
+      const data = checkpointReport(
+        def.moon,
+        {
+          ticks: this.moonTicks,
+          crashes: this.moonCrashes,
+        },
+        this.route,
+      )
       this.addScore(data.bonus, W / 2, 140)
       this.report = { data, ticks: REPORT_TICKS }
       const delivered = this.pods.filter((p) => p.cargo).length
@@ -2367,9 +2380,34 @@ class RoverRamble implements ArcadeGameInstance {
           outline: INK,
         })
     })
+    const preview =
+      this.garageChoice === 10
+        ? 'ridge'
+        : this.garageChoice === 11
+          ? 'canyon'
+          : this.route
+    const routeHint =
+      preview === 'ridge'
+        ? 'AIR THREATS / HIGH GEMS'
+        : preview === 'canyon'
+          ? 'GROUND THREATS / LOW GEMS'
+          : 'CHOOSE A FORK'
     drawText(
       g,
-      `A BUY   B DEPART   ${(this.route ?? 'STANDARD').toUpperCase()}`,
+      this.scout
+        ? `${routeHint} / PAR ${moonPar(this.moon, preview)}S`
+        : `FORK PAR ${moonPar(this.moon, 'ridge')}S / ${moonPar(this.moon, 'canyon')}S`,
+      W / 2,
+      187,
+      {
+        align: 'center',
+        color: RAMPS.gold[4],
+        outline: INK,
+      },
+    )
+    drawText(
+      g,
+      `A SELECT   B DEPART   ${(this.route ?? 'STANDARD').toUpperCase()}`,
       W / 2,
       199,
       {
@@ -3001,7 +3039,7 @@ class RoverRamble implements ArcadeGameInstance {
     // Time against par, and the course gauge from this checkpoint to the next.
     hudPanel(g, 86, 2, 104, 19)
     const secs = Math.floor(this.sectionTicks / 60)
-    const par = COURSE[this.level - 1]!.par
+    const par = routePar(COURSE[this.level - 1]!, this.route)
     drawText(g, `TIME ${secs}  PAR ${par}`, 92, 4, {
       color: secs <= par ? RAMPS.leaf[4] : RAMPS.ember[4],
       outline: INK,
@@ -3035,6 +3073,11 @@ class RoverRamble implements ArcadeGameInstance {
       outline: INK,
     })
     this.renderRearView(g)
+    if (this.route)
+      drawText(g, this.route === 'ridge' ? '^ RIDGE' : 'V CANYON', 147, 30, {
+        color: RAMPS.teal[4],
+        outline: INK,
+      })
     drawText(g, `GEMS ${this.gems.size}/25`, 65, 30, {
       color: RAMPS.purple[4],
       outline: INK,

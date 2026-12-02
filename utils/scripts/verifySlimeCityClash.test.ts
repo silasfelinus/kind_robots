@@ -257,7 +257,7 @@ assert.equal(
 assert.match(gamePage, /data-testid="slime-settings"/)
 assert.match(
   gamePage,
-  /SlimeCitySoundToggle[\s\S]*?data-testid="slime-settings-tab"/,
+  /data-testid="slime-settings-tab"[\s\S]*?<\/button>\s*<SlimeCitySoundToggle/,
 )
 assert.doesNotMatch(splash, /slime-splash-settings/)
 assert.match(gamePage, /class="sc-settings-body kr-scroll"/)

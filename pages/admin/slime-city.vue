@@ -84,7 +84,6 @@
                 >{{ slimeBoardReady }}</span
               >
             </button>
-            <SlimeCitySoundToggle class="sc-tab-sound" />
             <button
               type="button"
               class="sc-settings-tab"
@@ -103,6 +102,7 @@
                 compact
               />
             </button>
+            <SlimeCitySoundToggle class="sc-tab-sound" />
             <SlimeCityRadioToggle class="sc-tab-radio" />
           </nav>
           <div

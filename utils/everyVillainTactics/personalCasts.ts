@@ -285,14 +285,30 @@ export function personalPartnerCast(
   chosen: unknown,
 ): PersonalCast | undefined {
   const cast = personalCastFor(lead)
-  const candidates = personalPartnerChoices(lead)
+  return allocatePersonalPartner(lead, cast, personalPartnerChoices(lead), chosen)
+}
+
+export function allocatePersonalPartner(
+  lead: string,
+  cast: PersonalCast | undefined,
+  candidates: readonly PersonalPartnerCandidate[],
+  chosen: unknown,
+): PersonalCast | undefined {
   const ally = candidates.find((candidate) => candidate.signature === chosen)
   const rival = candidates.find((candidate) => candidate.signature !== chosen)
   if (!cast || candidates.length !== 2 || !ally || !rival) return undefined
   const pair = candidates.map((candidate) => candidate.signature)
+  if (
+    new Set(pair).size !== 2 ||
+    pair.includes(cast.foil) ||
+    pair.some((id) => id === lead) ||
+    cast.allies.filter((id) => pair.includes(id)).length !== 1 ||
+    cast.rivals.filter((id) => pair.includes(id)).length !== 1
+  )
+    return undefined
   const otherAlly = cast.allies.find((id) => !pair.includes(id))
   const otherRival = cast.rivals.find((id) => !pair.includes(id))
-  if (!otherAlly || !otherRival) return undefined
+  if (!otherAlly || !otherRival || new Set([lead, cast.foil, otherAlly, otherRival, ally.signature, rival.signature]).size !== 6) return undefined
   return {
     foil: cast.foil,
     allies: [ally.signature, otherAlly],

@@ -29,13 +29,15 @@ type Game = ArcadeGameInstance & {
 
 const BUTTONS = ['up', 'down', 'left', 'right', 'a', 'b'] as const
 const HELD = (1 << BUTTONS.length) - 1
-const LIMIT = 60 * 60 * 12
+const LIMIT = 60 * 60 * 16
+const late = process.env.ROVER_LATE === '1'
+const first = late ? 16 : 6
 
 // A normal Rime-start checkpoint, with the minimum goodwill from Pebble.
 // No extra health, invulnerability, removed hazards or injected shots.
 const checkpoint: RallySave = {
   v: 1,
-  section: 6,
+  section: first,
   score: 0,
   lives: 3,
   goodwill: 3,
@@ -99,7 +101,7 @@ function simulate(
 ) {
   const game = fresh(seed)
   const inputs: number[] = []
-  const visits = new Set([6])
+  const visits = new Set([first])
   const phases = new Set<string>()
   const garages = new Set<number>()
   let previous = 0
@@ -107,7 +109,7 @@ function simulate(
   let crashTick: number | null = null
   for (
     let tick = 0;
-    tick < Math.min(until, LIMIT) && !game.over && game.level < 16;
+    tick < Math.min(until, LIMIT) && !game.over && (late || game.level < 16);
     tick++
   ) {
     if (game.garage) garages.add(game.level)
@@ -210,6 +212,7 @@ function result(seed: number, s: Sim) {
     phases: [...s.phases],
     garages: [...s.garages],
     save: s.game.save,
+    over: s.game.over,
   }
 }
 
@@ -217,7 +220,7 @@ let best: ReturnType<typeof result> | undefined
 const budget = { left: 3000 }
 for (let seed = 1; seed <= 24 && budget.left > 0; seed++) {
   const run = result(seed, search(seed, budget))
-  console.log('Rime/Cinder probe', {
+  console.log(late ? 'Prism/Far Side probe' : 'Rime/Cinder probe', {
     seed,
     level: run.level,
     lives: run.lives,
@@ -231,7 +234,7 @@ for (let seed = 1; seed <= 24 && budget.left > 0; seed++) {
     (run.level === best.level && run.phases.length > best.phases.length)
   )
     best = run
-  if (run.level === 16 && run.lives > 0) {
+  if ((late ? run.over && readRallySave(run.save)?.rallyCleared : run.level === 16) && run.lives > 0) {
     best = run
     break
   }
@@ -251,6 +254,16 @@ if (process.env.ROVER_RALLY_REPLAY) {
   mkdirSync(dirname(file), { recursive: true })
   writeFileSync(file, JSON.stringify(best))
 }
+if (late) {
+  assert.equal(best.level, 26)
+  assert.equal(best.over, true)
+  assert.equal(readRallySave(best.save)?.rallyCleared, true, 'earned the Rally finish')
+  assert.deepEqual(best.visits, Array.from({ length: 11 }, (_, i) => 16 + i))
+  assert.deepEqual(best.phases, ['geode:1', 'geode:2', 'geode:3', 'mischief:1', 'mischief:2', 'mischief:3'])
+  assert.deepEqual(best.garages, [16, 21])
+  assert.ok(best.lives > 0)
+  console.log('Rover Ramble Prism/Far Side replay: verified', best.seed, best.inputs.length)
+} else {
 assert.equal(best.level, 16, 'Rime and Cinder cleared continuously')
 assert.deepEqual(best.visits, [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16])
 assert.deepEqual(best.phases, [
@@ -269,3 +282,5 @@ console.log(
   best.seed,
   best.inputs.length,
 )
+
+}

@@ -895,6 +895,7 @@ class RoverRamble implements ArcadeGameInstance {
     this.level = section
     this.guardian = null
     this.guardianCleared = false
+    if (this.liftedPods.length) this.pods.push(...this.liftedPods)
     this.liftedPods = []
     this.flareTicks = 0
     this.gemX = section <= 25 && !this.gems.has(section) ? start + 195 : null

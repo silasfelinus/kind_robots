@@ -154,7 +154,13 @@ jobs:
         run: npx tsx utils/scripts/verifyRoverRambleRally.test.ts
         env:
           ROVER_RALLY_REPLAY: cabinet-contract-shots/rover-ramble/rally-replay.json
-      - name: Rover Ramble — ten sections, garage and Guardians at 390/768/1440
+      - name: Rover Ramble — continuous Prism and Far Side input replay
+        if: always()
+        run: npx tsx utils/scripts/verifyRoverRambleRally.test.ts
+        env:
+          ROVER_LATE: '1'
+          ROVER_RALLY_REPLAY: cabinet-contract-shots/rover-ramble/late-replay.json
+      - name: Rover Ramble — sections, garage and Guardians at 390/768/1440
         if: always()
         run: node utils/scripts/verifyRoverRambleCabinet.browser.test.mjs
         env:

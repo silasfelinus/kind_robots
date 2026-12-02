@@ -4,10 +4,7 @@ import {
   TOWER_MODIFIERS,
   TOWER_VICTORY_RELICS,
 } from '../slimeCity/allianceTower'
-import {
-  TOWER_MAP_ART,
-  TOWER_TOKEN_ART,
-} from '../slimeCity/towerArt'
+import { TOWER_MAP_ART, TOWER_TOKEN_ART } from '../slimeCity/towerArt'
 
 const ids = [
   ...TOWER_MODIFIERS.map((modifier) => TOWER_TOKEN_ART[modifier.id]),

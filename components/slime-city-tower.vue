@@ -83,14 +83,14 @@
             </option>
           </select>
           <div v-if="selectedRelic" class="tower-token">
-          <SlimeCityArtwork
-            :image-id="TOWER_TOKEN_ART[selectedRelic.id]"
-            :fallback-image-id="crewArt"
-            :alt="selectedRelic.name"
-            compact
-          />
-          <p>{{ selectedRelic.text }}</p>
-        </div>
+            <SlimeCityArtwork
+              :image-id="TOWER_TOKEN_ART[selectedRelic.id]"
+              :fallback-image-id="crewArt"
+              :alt="selectedRelic.name"
+              compact
+            />
+            <p>{{ selectedRelic.text }}</p>
+          </div>
           <template v-if="selectedRelic?.count">
             <small
               >SELECT {{ selectedRelic.count }} CARDS ·

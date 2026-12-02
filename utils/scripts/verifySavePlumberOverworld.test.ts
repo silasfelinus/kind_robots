@@ -35,6 +35,7 @@ import {
   SOLID_WATER,
   TILE,
   VERDIGRIS_CHAPEL,
+  WILDWATER_COURSE_CODES,
 } from '../arcade/games/savePlumberLevels'
 import { MAP_CLIP_WORLDS } from '../arcade/games/savePlumberMapClips'
 import {
@@ -1829,6 +1830,57 @@ assert.ok(nodeReachable('2-4', { done: ['2-1', '2-2', '2-3', '2-h'] }))
     frame([], ['x'])
     rest(30)
     assert.equal(lighthouse.hushDripNow(index), forward, 'storm turns lens')
+    if (index === 2) {
+      const lamp = LIGHTHOUSE_HUSH.wildwater!
+      assert.equal(lamp.name, 'Lamp Out')
+      walk(64)
+      frame(['down'], ['down'])
+      rest()
+      assert.equal(lighthouse.hero.x, 100 * TILE + TILE / 2)
+      assert.equal(lighthouse.darknessActive, false)
+      assert.equal(lighthouse.foes.filter((foe) => foe.wallpaperShade).length, 0)
+      walk(lamp.tap.col)
+      frame([], ['x'])
+      assert.ok(lighthouse.lampOutActive)
+      assert.ok(lighthouse.darknessActive)
+      const shades = lighthouse.foes.filter((foe) => foe.wallpaperShade)
+      assert.equal(shades.length, 2)
+      const home = shades[0]!.x
+      rest(20)
+      assert.ok(shades[0]!.x < home, 'standing still releases a shade')
+      walk(108)
+      for (let i = 0; i < 100 && lighthouse.hero.y + HERO_TALL > 15 * TILE; i++)
+        frame(['up'])
+      assert.ok(lighthouse.ground)
+      assert.equal(lighthouse.hero.y + HERO_TALL, 15 * TILE)
+      walk(lamp.pearl.col)
+      assert.ok(lighthouse.pearls.has('2-h'))
+      assert.ok(WILDWATER_COURSE_CODES.includes('2-h'))
+      assert.deepEqual(
+        readPlumberFile({
+          v: 3,
+          active: 0,
+          slots: [
+            { heroine: 3, stage: 4, node: '2-h', score: 0, lives: 3, tokens: 0, pearls: ['2-h'] },
+            null,
+            null,
+          ],
+        }).slots[0]?.pearls,
+        ['2-h'],
+      )
+      assert.equal(lighthouse.lampOutActive, false)
+      assert.equal(lighthouse.darknessActive, false)
+      assert.equal(lighthouse.foes.filter((foe) => foe.wallpaperShade).length, 0)
+      walk(109)
+      for (let i = 0; i < 180 && !(
+        lighthouse.ground && lighthouse.hero.y + HERO_TALL === 21 * TILE
+      ); i++) frame(['left'])
+      walk(100)
+      frame(['down'], ['down'])
+      rest()
+      assert.equal(lighthouse.hero.x, 64 * TILE + TILE / 2)
+      assert.equal(lighthouse.deaths, 0)
+    }
     if (index < rooms.length - 1) {
       door(index, forward)
       assert.equal(Math.floor(lighthouse.hero.x / (24 * TILE)), index + 1)

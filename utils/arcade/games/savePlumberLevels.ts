@@ -72,6 +72,7 @@ export type WildwaterDef = {
   reverseLifts?: boolean
   ceilingLoop?: boolean
   lightsOn?: boolean
+  lampOut?: { shades: { col: number; row: number }[] }
   tilt?: {
     ramps: { col: number; row: number }[]
     supports: { row: number; from: number; to: number }[]
@@ -1931,6 +1932,19 @@ export const LIGHTHOUSE_HUSH: StageDef = {
   code: '2-h',
   name: 'The Lighthouse Hush',
   mazeRooms: LIGHTHOUSE_ROOMS,
+  wildwater: {
+    name: 'Lamp Out',
+    tap: { col: 102, row: HUSH_FLOOR_ROW },
+    pearl: { col: 113, row: 15 },
+    steps: [],
+    lampOut: {
+      shades: [
+        { col: 115, row: HUSH_FLOOR_ROW },
+        { col: 117, row: HUSH_FLOOR_ROW },
+      ],
+    },
+  },
+  hushCellar: { entrance: 64, exit: 100, first: 96, last: 119, shades: [] },
   lighthouseLens: true,
   gurgleWaits: true,
   // Secret (⇢ sky-1): the third turn of the Lantern Gallery's beam unseals
@@ -2540,6 +2554,7 @@ export const CAMPAIGN: StageDef[] = [
 export const WILDWATER_COURSE_CODES: readonly string[] = [
   ...CAMPAIGN.filter((course) => course.wildwater).map((course) => course.code),
   DRIP_PARLOUR.code,
+  LIGHTHOUSE_HUSH.code,
   RUSTBOLT_KEEP.code,
   SLUICEGATE_STEPS.code,
   KELPGLASS_SHALLOWS.code,

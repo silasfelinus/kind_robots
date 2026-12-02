@@ -20,7 +20,6 @@
 // SOLO CLASH is its own format: one faction's 20-card deck, built from that
 // faction and the mercenaries. It is what City and Story bouts deal. Pure data
 // and legality only; the power effects run in clash.ts.
-import { BASE_CARD_SET } from './baseCollection'
 import { CLASH_DECK_SIZE, clashDeck } from './clash'
 import { CARDS, TEAMS, cardById, type Card, type TeamId } from './prototypes'
 export {
@@ -45,10 +44,27 @@ export const ALLIANCE_DECK_SIZE = CLASH_DECK_SIZE
 export const SOLO_DECK_SIZE = CLASH_DECK_SIZE
 
 /**
- * Permanent starter entitlement (baseCollection.ts), including former
- * starter cards. Every current starter deck fits inside it.
+ * Collection purge (Silas, 2026-12-02 PT): "The users entire collection
+ * starts at zero. Any card can be opened in a pack. Any starter deck can be
+ * augmented with an opened card ... max of two factions, the starter faction
+ * still determines faction power." A deck's own faction starter is always
+ * free; every other card must be opened first.
  */
-export const STARTER_CARD_IDS: ReadonlySet<string> = BASE_CARD_SET
+export function deckCardUsable(
+  general: TeamId,
+  id: string,
+  owned: (id: string) => boolean,
+): boolean {
+  return clashDeck(general).includes(id) || owned(id)
+}
+/** The cards in a deck its owner may not field yet. */
+export function unusableDeckCards(
+  general: TeamId,
+  cards: readonly string[],
+  owned: (id: string) => boolean,
+): string[] {
+  return cards.filter((id) => !deckCardUsable(general, id, owned))
+}
 
 export interface AllianceDeck {
   /** The leading crew. Its faction power is the deck's power. */
@@ -255,19 +271,43 @@ export function validSoloDeck(team: unknown, raw: unknown): boolean {
   )
 }
 
+/** Why a deck is not legal, or an empty list: one primary faction, an
+ * optional second faction, mercenaries, exactly 20 distinct cards. */
+export function deckProblems(
+  general: TeamId,
+  ally: TeamId | null,
+  cards: readonly string[],
+): string[] {
+  return ally
+    ? allianceProblems({ general, ally, cards: [...cards] })
+    : soloProblems(general, cards)
+}
+
 /**
  * The COLLECTION deck library (Silas, 2026-11-10 PT): "the user adds, copies,
  * deletes, edits decks ... no other building rules, can be loading into the
- * various game modes as appropriate" and the collection deckbuilder "should be
- * treated as alliance default". A named Alliance deck; it may be unfinished
- * (fewer than 20 cards) while it is being built, and only plays once legal.
+ * various game modes as appropriate". One deck system (Silas, 2026-12-01 PT,
+ * slime-city/t-103): "the faction decks are the start. The user can edit
+ * those decks and add mercenaries and up to one other faction." The second
+ * faction is optional (`ally: null`); a deck may be unfinished (fewer than
+ * 20 cards) while it is being built, and only plays once legal.
  */
-export interface LibraryDeck extends AllianceDeck {
+export interface LibraryDeck {
   id: string
   name: string
+  /** The primary faction: its boss and its one faction power. */
+  general: TeamId
+  /** An optional second faction, never the primary one. */
+  ally: TeamId | null
+  cards: string[]
 }
 export const LIBRARY_MAX_DECKS = 12
 export const LIBRARY_NAME_MAX = 32
+
+/** Cards a deck may hold: its factions' and the mercenaries'. */
+export function deckCardPool(general: TeamId, ally: TeamId | null): Card[] {
+  return ally ? allianceCardPool(general, ally) : soloCardPool(general)
+}
 
 /** Why a library deck is malformed (an unfinished deck is fine), or ''. */
 export function libraryDeckProblem(raw: unknown): string {
@@ -280,7 +320,8 @@ export function libraryDeckProblem(raw: unknown): string {
     v.name.length > LIBRARY_NAME_MAX
   )
     return 'Bad name'
-  if (!isTeam(v.general) || !isTeam(v.ally) || v.general === v.ally)
+  if (!isTeam(v.general)) return 'Choose a faction'
+  if (v.ally !== null && (!isTeam(v.ally) || v.general === v.ally))
     return 'Pick two different factions'
   if (
     !Array.isArray(v.cards) ||
@@ -290,9 +331,13 @@ export function libraryDeckProblem(raw: unknown): string {
     return 'Bad cards'
   const ids = v.cards as string[]
   if (new Set(ids).size !== ids.length) return 'Cannot repeat cards'
-  const pool = new Set(allianceCardPool(v.general, v.ally).map((c) => c.id))
+  const pool = new Set(
+    deckCardPool(v.general, v.ally as TeamId | null).map((c) => c.id),
+  )
   if (ids.some((id) => !pool.has(id)))
-    return 'Cards must come from your two factions or the mercenaries'
+    return v.ally
+      ? 'Cards must come from your two factions or the mercenaries'
+      : 'Cards must come from your faction or the mercenaries'
   return ''
 }
 export function validLibrary(raw: unknown): raw is LibraryDeck[] {
@@ -303,9 +348,9 @@ export function validLibrary(raw: unknown): raw is LibraryDeck[] {
     raw.every((deck) => libraryDeckProblem(deck) === '')
   )
 }
-/** A library entry built from an Alliance deck. */
+/** A library entry built from a deck, with or without a second faction. */
 export function libraryDeck(
-  deck: AllianceDeck,
+  deck: { general: TeamId; ally: TeamId | null; cards: readonly string[] },
   id: string,
   name: string,
 ): LibraryDeck {

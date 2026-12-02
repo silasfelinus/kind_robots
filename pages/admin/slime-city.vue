@@ -597,9 +597,7 @@
               v-if="collectionPane === 'deck'"
               class="sc-builder"
               :class="'tone-' + lab.team.color"
-              :aria-label="
-                lab.deckFormat === 'alliance' ? 'Alliance deck' : 'Solo deck'
-              "
+              aria-label="Deck builder"
               data-testid="slime-deck-builder"
             >
               <div
@@ -614,19 +612,21 @@
               <div
                 class="sc-builder-pick"
                 role="group"
-                aria-label="Solo, or choose a second faction"
+                aria-label="Optional second faction"
                 data-testid="slime-ally-picker"
               >
-                <span class="sc-builder-label">+ SECOND FACTION</span>
+                <span class="sc-builder-label"
+                  >+ SECOND FACTION · OPTIONAL</span
+                >
                 <button
                   type="button"
                   class="sc-face is-solo"
                   :aria-pressed="lab.deckFormat === 'solo'"
-                  title="Solo: one faction and the mercenaries"
+                  title="No second faction: one crew and the mercenaries"
                   data-testid="slime-deck-type-solo"
                   @click="lab.setDeckAlly(null)"
                 >
-                  SOLO
+                  NONE
                 </button>
                 <SlimeCityCrewSelect
                   label="Choose second faction"
@@ -640,18 +640,11 @@
                   @picked="lab.setDeckAlly($event)"
                 />
               </div>
-              <div
-                v-if="lab.deckFormat === 'alliance'"
-                class="sc-builder-bar"
-                data-testid="slime-alliance-workbench"
-              >
+              <div class="sc-builder-bar" data-testid="slime-unified-workbench">
                 <strong
                   class="sc-builder-count"
-                  :class="{
-                    full:
-                      lab.currentAlliance.cards.length === ALLIANCE_DECK_SIZE,
-                  }"
-                  >{{ lab.currentAlliance.cards.length
+                  :class="{ full: deckCards.length === ALLIANCE_DECK_SIZE }"
+                  >{{ deckCards.length
                   }}<small>/{{ ALLIANCE_DECK_SIZE }}</small></strong
                 >
                 <label v-if="libraryEntry" class="sc-active-deck">
@@ -680,22 +673,17 @@
                   <span
                     class="sc-power-chip"
                     :title="generalPower.name + ': ' + generalPower.text"
-                    data-testid="slime-alliance-power"
+                    data-testid="slime-deck-power"
                     >{{ generalPower.symbol }} {{ generalPower.name }}</span
-                  >
-                  <span
-                    class="sc-power-chip"
-                    :title="allyPower.name + ': ' + allyPower.text"
-                    >{{ allyPower.symbol }} {{ allyPower.name }}</span
                   >
                 </span>
                 <small
                   class="sc-builder-note"
-                  :class="{ problem: lab.currentAllianceProblems.length }"
+                  :class="{ problem: deckProblemList.length }"
                   aria-live="polite"
                   >{{
-                    lab.currentAllianceProblems.length
-                      ? lab.currentAllianceProblems.join(' · ')
+                    deckProblemList.length
+                      ? deckProblemList.join(' · ')
                       : lab.deckMessage
                   }}</small
                 >
@@ -721,50 +709,8 @@
                   <button
                     type="button"
                     class="go"
-                    data-testid="slime-alliance-play"
-                    @click="lab.playAllianceClash()"
-                  >
-                    PLAY ›
-                  </button>
-                </span>
-              </div>
-              <div
-                v-else
-                class="sc-builder-bar"
-                data-testid="slime-solo-workbench"
-              >
-                <strong
-                  class="sc-builder-count"
-                  :class="{ full: lab.currentSolo.length === 20 }"
-                  >{{ lab.currentSolo.length }}<small>/20</small></strong
-                >
-                <span class="sc-active-deck">
-                  <small>SELECTED DECK</small>
-                  <b class="sc-builder-name">{{ activeDeckName }}</b>
-                </span>
-                <span class="sc-builder-powers">
-                  <span
-                    class="sc-power-chip"
-                    :title="generalPower.name + ': ' + generalPower.text"
-                    >{{ generalPower.symbol }} {{ generalPower.name }}</span
-                  >
-                </span>
-                <small
-                  class="sc-builder-note"
-                  :class="{ problem: lab.currentSoloProblems.length }"
-                  aria-live="polite"
-                  >{{
-                    lab.currentSoloProblems.length
-                      ? lab.currentSoloProblems.join(' · ')
-                      : lab.deckMessage
-                  }}</small
-                >
-                <span class="sc-builder-actions">
-                  <button
-                    type="button"
-                    class="go"
-                    data-testid="slime-solo-play"
-                    @click="lab.playClashFormat('solo')"
+                    data-testid="slime-unified-play"
+                    @click="lab.playClashFormat(lab.deckFormat)"
                   >
                     PLAY ›
                   </button>
@@ -823,10 +769,7 @@
                     class="sc-shelf-deck"
                     :class="{ chosen: lab.activeStarterId === deck.id }"
                     :aria-pressed="lab.activeStarterId === deck.id"
-                    :title="
-                      deck.name +
-                      (deck.ally ? ' Alliance starter' : ' Solo starter')
-                    "
+                    :title="deck.name + ' starter deck'"
                     :data-testid="'slime-starter-' + deck.id"
                     @click="lab.dealStarterDeck(deck.general, deck.ally)"
                   >
@@ -849,9 +792,7 @@
                       />
                     </span>
                     <b>{{ deck.ally ? deck.name : teamName(deck.general) }}</b>
-                    <small>{{
-                      deck.ally ? 'ALLIANCE · STARTER' : 'FACTION · CLASSIC'
-                    }}</small>
+                    <small>STARTER</small>
                   </button>
                 </div>
               </details>
@@ -880,11 +821,8 @@
                     </span>
                   </span>
                   <span class="sc-shelf-banner-title">
-                    <b>SAVED DECKS</b>
-                    <small>
-                      {{ lab.library.length + lab.customSoloTeams.length }}
-                      CUSTOM DECKS
-                    </small>
+                    <b>YOUR DECKS</b>
+                    <small> {{ lab.library.length }} SAVED </small>
                   </span>
                 </summary>
                 <div class="sc-shelf-group" aria-label="Saved decks">
@@ -899,13 +837,18 @@
                     :data-testid="'slime-library-' + deck.id"
                     @click="lab.selectLibraryDeck(deck.id)"
                   >
-                    <span class="sc-shelf-art" aria-hidden="true">
+                    <span
+                      class="sc-shelf-art"
+                      :class="{ solo: !deck.ally }"
+                      aria-hidden="true"
+                    >
                       <SlimeCityArtwork
                         :image-id="slimeArtId('crews', deck.general)"
                         :alt="teamName(deck.general)"
                         compact
                       />
                       <SlimeCityArtwork
+                        v-if="deck.ally"
                         class="is-ally"
                         :image-id="slimeArtId('crews', deck.ally)"
                         :alt="teamName(deck.ally)"
@@ -914,31 +857,8 @@
                     </span>
                     <b>{{ deck.name }}</b>
                     <small>
-                      ALLIANCE · {{ deck.cards.length }}/{{
-                        ALLIANCE_DECK_SIZE
-                      }}
+                      {{ deck.cards.length }}/{{ ALLIANCE_DECK_SIZE }} CARDS
                     </small>
-                  </button>
-                  <button
-                    v-for="team in lab.customSoloTeams"
-                    :key="'solo-' + team"
-                    type="button"
-                    class="sc-shelf-deck"
-                    :class="{ chosen: lab.activeSoloDeck === team }"
-                    :aria-pressed="lab.activeSoloDeck === team"
-                    :title="'Your ' + teamName(team) + ' Solo deck'"
-                    :data-testid="'slime-solo-deck-' + team"
-                    @click="lab.selectSoloDeck(team)"
-                  >
-                    <span class="sc-shelf-art solo" aria-hidden="true">
-                      <SlimeCityArtwork
-                        :image-id="slimeArtId('crews', team)"
-                        :alt="teamName(team)"
-                        compact
-                      />
-                    </span>
-                    <b>{{ teamName(team) }}</b>
-                    <small>FACTION · CONSTRUCTED</small>
                   </button>
                   <button
                     v-if="lab.library.length < lab.libraryMax"
@@ -949,7 +869,7 @@
                   >
                     <strong aria-hidden="true">＋</strong>
                     <b>NEW DECK</b>
-                    <small>BUILD AN ALLIANCE</small>
+                    <small>START FROM A CREW</small>
                   </button>
                 </div>
               </details>
@@ -1013,8 +933,22 @@
                 </button>
               </div>
             </div>
+            <div
+              v-if="collectionPane === 'gallery' && !galleryCards.length"
+              class="sc-binder-empty"
+              data-testid="slime-binder-empty"
+            >
+              <b>YOUR BINDER IS EMPTY</b>
+              <p>
+                Every card turns up in Street Packs. Your six starter decks are
+                always free to play, and a card you open can join them.
+              </p>
+              <button type="button" class="sc-pack-cta" @click="openPackShop">
+                OPEN A PACK
+              </button>
+            </div>
             <ul
-              v-if="collectionPane === 'gallery'"
+              v-else-if="collectionPane === 'gallery'"
               class="sc-collection-grid"
               aria-label="Card gallery"
               data-testid="slime-card-gallery"
@@ -1023,7 +957,7 @@
                 v-for="card in galleryCards"
                 :key="card.id"
                 class="sc-collect"
-                :class="{ 'is-locked': !lab.isCardUnlocked(card.id) }"
+                :class="{ 'is-locked': !lab.isCardOwned(card.id) }"
               >
                 <span class="sc-clash-tile">
                   <SlimeCityClashCardFace
@@ -1031,7 +965,7 @@
                     :level="evolutionLevel"
                   />
                   <span class="sc-collect-ribbon">
-                    {{ lab.isCardUnlocked(card.id) ? 'OWNED' : 'LOCKED' }}
+                    {{ lab.isCardOwned(card.id) ? 'OWNED' : 'LOCKED' }}
                   </span>
                 </span>
                 <p v-if="clashCardFlavor(card.id)" class="sc-collect-flavor">
@@ -1398,24 +1332,19 @@ async function confirmReset(): Promise<void> {
   if (await lab.resetGuestJourney(resetTyped.value)) resetTyped.value = ''
 }
 /** Phones fold the starter decks behind their label. */
-const classicOpen = ref({ 'faction-classic': false, alliance: false })
+const classicOpen = ref({ 'faction-classic': false })
 const classicDeckGroups = computed(() => [
   {
     id: 'faction-classic' as const,
-    title: 'FACTION CLASSIC',
-    decks: lab.starterDecks.filter((deck) => !deck.ally),
-  },
-  {
-    id: 'alliance' as const,
-    title: 'ALLIANCE',
-    decks: lab.starterDecks.filter((deck) => !!deck.ally),
+    title: 'STARTER DECKS',
+    decks: lab.starterDecks,
   },
 ])
 const savedDeckBanner = computed(() => {
-  const decks = [
-    ...lab.library.map((deck) => ({ general: deck.general, ally: deck.ally })),
-    ...lab.customSoloTeams.map((team) => ({ general: team, ally: null })),
-  ]
+  const decks = lab.library.map((deck) => ({
+    general: deck.general,
+    ally: deck.ally,
+  }))
   return decks.length
     ? decks.slice(0, 4)
     : [{ general: lab.activeTeam, ally: null }]
@@ -1432,15 +1361,22 @@ const collectionPane = computed({
   set: (pane: 'deck' | 'gallery') => (lab.collectionPane = pane),
 })
 const activeDeckName = computed(() => {
-  if (lab.deckFormat === 'solo') return lab.team.name + ' · SOLO'
-  return (
-    libraryEntry.value?.name ??
-    lab.starterDecks.find((deck) => deck.id === lab.activeStarterId)?.name ??
-    lab.team.name.split(' ')[0] +
-      ' + ' +
-      teamName(lab.currentAlliance.ally).split(' ')[0]
-  )
+  if (libraryEntry.value) return libraryEntry.value.name
+  const lead = lab.team.name.split(' ')[0]!
+  if (lab.activeStarterId) return lead + ' starter'
+  return lab.deckFormat === 'solo'
+    ? lead + ' deck'
+    : lead + ' + ' + teamName(lab.currentAlliance.ally).split(' ')[0]
 })
+/** The deck in the builder, whichever factions it holds. */
+const deckCards = computed(() =>
+  lab.deckFormat === 'alliance' ? lab.currentAlliance.cards : lab.currentSolo,
+)
+const deckProblemList = computed(() =>
+  lab.deckFormat === 'alliance'
+    ? lab.currentAllianceProblems
+    : lab.currentSoloProblems,
+)
 /** Deleting a library deck takes two taps. */
 const deleteArmed = ref<string | null>(null)
 function confirmDelete(id: string): void {
@@ -1450,7 +1386,6 @@ function confirmDelete(id: string): void {
   } else deleteArmed.value = id
 }
 const generalPower = computed(() => factionPower(lab.activeTeam))
-const allyPower = computed(() => factionPower(lab.currentAlliance.ally))
 /** Collection cards show their Clash face at the chosen evolution level. */
 const evolutionLevel = ref(1)
 const collectionFilters = [
@@ -1497,21 +1432,21 @@ const filterCards = (cards: Card[]): Card[] =>
   )
 const galleryCards = computed(() =>
   CARDS.filter(
-    (card) =>
-      byFilter(card) && (showLocked.value || lab.isCardUnlocked(card.id)),
+    (card) => byFilter(card) && (showLocked.value || lab.isCardOwned(card.id)),
   ),
 )
-const lockedCount = computed(
-  () =>
-    (collectionPane.value === 'gallery'
-      ? CARDS
-      : lab.deckFormat === 'alliance'
+const lockedCount = computed(() =>
+  collectionPane.value === 'gallery'
+    ? CARDS.filter((card) => byFilter(card) && !lab.isCardOwned(card.id)).length
+    : (lab.deckFormat === 'alliance'
         ? lab.allianceCards
         : lab.soloCards
-    ).filter(
-      (card) =>
-        byFilter(card) && !lab.isCardUnlocked(card.id) && !inCurrentDeck(card),
-    ).length,
+      ).filter(
+        (card) =>
+          byFilter(card) &&
+          !lab.isCardUnlocked(card.id) &&
+          !inCurrentDeck(card),
+      ).length,
 )
 const filteredAllianceCards = computed(() => filterCards(lab.allianceCards))
 const filteredSoloCards = computed(() => filterCards(lab.soloCards))
@@ -3348,6 +3283,21 @@ onUnmounted(() => {
 .sc-settings button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+.sc-binder-empty {
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+  margin: 2rem auto;
+  max-width: 28rem;
+  padding: 1.25rem;
+  border: 1px solid #ffffff22;
+  border-radius: 1rem;
+  text-align: center;
+}
+.sc-binder-empty p {
+  margin: 0;
+  opacity: 0.85;
 }
 </style>
 

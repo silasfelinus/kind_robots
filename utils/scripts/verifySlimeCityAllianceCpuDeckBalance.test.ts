@@ -1,3 +1,4 @@
+import { BASE_CARD_SET } from '../slimeCity/baseCollection'
 // Controlled Alliance CPU/deck investigation: the SAME opponent, seed,
 // lead/ally, and seat across baseline, board-aware CPU and two starter mixes.
 // AI-versus-AI evidence is diagnostic, not a PvP or subjective-fun verdict.
@@ -6,7 +7,6 @@ import {
   allianceProblems,
   allianceStarter,
   allianceStarterWithMix,
-  STARTER_CARD_IDS,
   type AllianceDeck,
 } from '../slimeCity/alliance'
 import {
@@ -78,7 +78,7 @@ for (const general of crews)
         'legal ' + plan + ' ' + general + '/' + ally,
       )
       assert.ok(
-        deck.cards.every((id) => STARTER_CARD_IDS.has(id)),
+        deck.cards.every((id) => BASE_CARD_SET.has(id)),
         'all presets fit the free starter collection',
       )
       assert.equal(new Set(deck.cards).size, 20)

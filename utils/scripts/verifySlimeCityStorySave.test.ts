@@ -1,3 +1,4 @@
+import { BASE_CARD_SET } from '../slimeCity/baseCollection'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import {
@@ -13,7 +14,6 @@ import {
   resolveCampaignBattle,
 } from '../slimeCity/campaign'
 import {
-  STARTER_CARD_IDS,
   allianceCardPool,
   allianceStarter,
   soloStarter,
@@ -55,7 +55,7 @@ for (const team of TEAMS) {
     ...soloStarter(team.id),
     ...allianceStarter(team.id, team.id === 'riot' ? 'exchange' : 'riot').cards,
   ])
-    assert.equal(STARTER_CARD_IDS.has(id), true, team.id + ' starter ' + id)
+    assert.equal(BASE_CARD_SET.has(id), true, team.id + ' starter ' + id)
 }
 // ALLIANCE shrank from 30 to 20 cards (Silas, 2026-11-09 PT): a save holding a
 // legacy decks and live tower runs are downsized without losing progress.

@@ -46,7 +46,7 @@ import {
   clashRewardSetupProblem,
   type ClashRewardSetup,
 } from '~/utils/slimeCity/clashRewards'
-import { STARTER_CARD_IDS } from '~/utils/slimeCity/alliance'
+import { unusableDeckCards } from '~/utils/slimeCity/alliance'
 import type { Side, TeamId } from '~/utils/slimeCity/prototypes'
 
 function fail(statusCode: number, message: string): never {
@@ -182,10 +182,10 @@ async function validateDuelDeck(
   if (setup.bout) return fail(400, 'Story modifiers are not legal in duels.')
   const wallet = await prisma.slimeCityAccount.findUnique({ where: { userId } })
   const owned = new Set(restoreProgression(wallet?.data).cards)
+  const lead = setup.format === 'alliance' ? setup.deck.general : team
   if (
-    clashRewardCards(setup).some(
-      (id) => !STARTER_CARD_IDS.has(id) && !owned.has(id),
-    )
+    unusableDeckCards(lead, clashRewardCards(setup), (id) => owned.has(id))
+      .length
   )
     return fail(403, 'Unlock every card in your duel deck first.')
   return setup.format === 'solo'

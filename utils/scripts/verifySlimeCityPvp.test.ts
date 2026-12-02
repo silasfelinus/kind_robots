@@ -1,3 +1,4 @@
+import { BASE_CARD_SET } from '../slimeCity/baseCollection'
 import assert from 'node:assert/strict'
 import { pvpMeatRewards } from '../slimeCity/pvp'
 import { existsSync, readFileSync } from 'node:fs'
@@ -31,7 +32,6 @@ import { cardById } from '../slimeCity/prototypes'
 import {
   allianceStarter,
   soloStarter,
-  STARTER_CARD_IDS,
   STARTER_MATCHUPS,
 } from '../slimeCity/alliance'
 import {
@@ -1134,7 +1134,7 @@ assert.match(armorView, /:armor="unit\(side, lane\)!\.armor"/)
   for (const [general, ally] of STARTER_MATCHUPS) {
     const deck = allianceStarter(general, ally)
     assert.equal(deck.cards.length, CLASH_DECK_SIZE)
-    assert.ok(deck.cards.every((id) => STARTER_CARD_IDS.has(id)))
+    assert.ok(deck.cards.every((id) => BASE_CARD_SET.has(id)))
     const state = newPvpGame(
       general,
       ally,
@@ -1190,8 +1190,16 @@ assert.match(armorView, /:armor="unit\(side, lane\)!\.armor"/)
   assert.match(picker, /lab\.starterDecks\s*\.filter/)
   assert.match(picker, /lab\.duelDeck\(props\.team, 'alliance', deck\.id\)/)
   assert.match(store, /allianceStarter\(team, starter\.ally\)/)
-  assert.match(store, /deck\.cards\.every\(isCardUnlocked\)/)
-  assert.match(picker, /deck\.cards\.every\(lab\.isCardUnlocked\)/)
+  // Collection purge (2026-12-02 PT): ownership is judged for the crew
+  // that leads the deck, whose own starter is free.
+  assert.match(
+    store,
+    /deck\.cards\.every\(\(id\) => isCardUnlocked\(id, team\)\)/,
+  )
+  assert.match(
+    picker,
+    /deck\.cards\.every\(\(id\) => lab\.isCardUnlocked\(id, deck\.general\)\)/,
+  )
 }
 
 // Turn email is explicit opt-in, authenticated, verified and sent after commit.

@@ -1,4 +1,4 @@
-import { BASE_CARD_IDS, BASE_CARD_SET } from '../slimeCity/baseCollection'
+import { BASE_CARD_IDS } from '../slimeCity/baseCollection'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import {
@@ -15,6 +15,14 @@ import { newSlimeCityStory, validSlimeCityStory } from '../slimeCity/storySave'
 import { RARE_COUNT, buyPack, newProgression } from '../slimeCity/progression'
 import { MYTHIC_ANSWER_RARE_IDS, MYTHIC_CARDS } from '../slimeCity/mythicCards'
 import { FUSION_PART_CARDS } from '../slimeCity/fusionCards'
+import {
+  deckProblems,
+  libraryDeck,
+  libraryDeckProblem,
+  soloStarter,
+  validLibrary,
+} from '../slimeCity/alliance'
+import { clashDeck } from '../slimeCity/clash'
 
 assert.equal(TEAMS.length, 6)
 assert.equal(RESERVE_CARDS.length, 12)
@@ -99,47 +107,36 @@ for (const team of TEAMS) {
   )
 }
 
-// Collection reset (Silas, 2026-12-01 PT): every account owns exactly the six
-// crews' starter decks; the cards that once padded the base are pack unlocks
-// again, and packs only ever add cards beyond the base.
-assert.equal(newProgression().cards.length, BASE_CARD_IDS.length)
+// Collection purge (Silas, 2026-12-02 PT): "The users entire collection
+// starts at zero. Any card can be opened in a pack." The six starters stay
+// free to play; packs can deal any card, so the whole catalog can be earned.
+assert.equal(newProgression().cards.length, 0)
 assert.equal(BASE_CARD_IDS.length, 120)
-for (const id of [
-  'laser',
-  's3-catgirls-garrote',
-  'ninthlife',
-  'fusevest',
-  'drysuit',
-  's3-bloodfairies-tripcord',
-  's2-bloodfairies-roadie-megaphone',
-  's1-forge-spark',
-  's2-exchange-executive-health-coverage',
-])
-  assert.ok(!BASE_CARD_SET.has(id), id + ' is a pack unlock again')
 let wallet = { ...newProgression(), meat: CARDS.length * 1000 }
-for (let i = 0; i < 1500 && wallet.cards.length < CARDS.length; i++) {
-  const next = buyPack(wallet, 1234 + wallet.opened)
-  assert.ok(next.lastPack.every((id) => !BASE_CARD_SET.has(id)))
-  wallet = next
-}
+for (let i = 0; i < 4000 && wallet.cards.length < CARDS.length; i++)
+  wallet = buyPack(wallet, 1234 + wallet.opened)
 assert.equal(
   wallet.cards.length,
   CARDS.length,
-  'Every extra remains available without paid upsell',
+  'Every card, starters included, can be opened without paid upsell',
 )
 
 const service = readFileSync('server/utils/slimeCityProgress.ts', 'utf8')
 const store = readFileSync('stores/slimeCity.ts', 'utf8')
 const ui = readFileSync('pages/admin/slime-city.vue', 'utf8')
-assert.match(service, /STARTER_CARD_IDS\.has\(id\)/)
+assert.match(service, /unusableDeckCards\(/)
 assert.match(service, /ownedCards/)
 assert.match(store, /persistStory\(\)/)
 // Silas, 2026-11-08 PT: the armory builds SOLO and ALLIANCE Clash decks (both
 // 20 cards since 2026-11-09); the 10-card classic workbench is retired.
 assert.match(store, /function toggleSoloCard/)
-assert.match(ui, /data-testid="slime-solo-workbench"/)
-assert.match(ui, /data-testid="slime-solo-play"/)
-assert.match(ui, /data-testid="slime-alliance-workbench"/)
+// One deck system (Silas, 2026-12-01 PT, slime-city/t-103): one workbench
+// whatever factions the deck holds, one PLAY and one faction power.
+assert.match(ui, /data-testid="slime-unified-workbench"/)
+assert.match(ui, /data-testid="slime-unified-play"/)
+assert.match(ui, /@click="lab\.playClashFormat\(lab\.deckFormat\)"/)
+assert.doesNotMatch(ui, /slime-solo-workbench|slime-alliance-workbench/)
+assert.doesNotMatch(ui, /allyPower/)
 assert.match(ui, /data-testid="slime-card-filters"/)
 assert.match(ui, /data-testid="slime-card-inspector"/)
 // Silas, 2026-11-11 PT: owned cards only by default, a clear SOLO / SECOND
@@ -148,7 +145,8 @@ assert.match(ui, /data-testid="slime-deck-type-solo"/)
 assert.match(ui, /data-testid="slime-general-picker"/)
 assert.match(ui, /data-testid="slime-ally-picker"/)
 assert.match(ui, /'slime-starter-' \+ deck\.id/)
-assert.match(store, /STARTER_MATCHUPS/)
+// t-103: the shelf deals exactly the six faction starters; the mixed
+// STARTER_MATCHUPS stay CPU opponents only.
 assert.match(store, /function dealStarterDeck/)
 assert.match(ui, /data-testid="slime-show-locked"/)
 // Silas, 2026-11-11 PT: "Should have the 20 deck cards as an actual hand at
@@ -177,9 +175,12 @@ assert.match(
 )
 assert.match(evolutions, /:level="stage\.level"\s+:pick="stage\.pick"/)
 assert.match(evolutions, /--rules-open: 1/)
-// "Still not seeing how to create/edit solo decks from this screen."
-assert.match(store, /const customSoloTeams = computed/)
-assert.match(ui, /'slime-solo-deck-' \+ team/)
+// "Still not seeing how to create/edit solo decks from this screen." Since
+// t-103 a one-faction deck is an ordinary named library deck: older custom
+// Solo decks join the shelf once, and NEW DECK starts from one crew.
+assert.match(store, /function seedLibrary/)
+assert.doesNotMatch(store, /customSoloTeams/)
+assert.match(ui, /'slime-library-' \+ deck\.id/)
 assert.match(ui, /showLocked\.value \|\|\s+lab\.isCardUnlocked\(card\.id\)/)
 // Silas, 2026-11-11 PT: "Layout issues with the card display." The inspector
 // shows every evolution as a whole card and never repeats the rules beside it.
@@ -209,3 +210,80 @@ assert.match(slimeBoard, /v-else\s+class="sb-stage sb-shop kr-scroll"/)
 console.log(
   'Slime City deck workbench: six legal edited decks, seeded practice, account ownership, base collection, earned unlocks, all packs PASS',
 )
+
+// One deck system (Silas, 2026-12-01 PT, slime-city/t-103): "the faction
+// decks are the start. The user can edit those decks and add mercenaries and
+// up to one other faction." One primary faction, an optional second, owned
+// mercenaries, exactly twenty distinct cards.
+{
+  for (const team of TEAMS)
+    assert.deepEqual(
+      deckProblems(team.id, null, soloStarter(team.id)),
+      [],
+      team.id + ' starter is legal with no second faction',
+    )
+  const catgirls = clashDeck('catgirls')
+  const bloodCard = CARDS.find((card) => card.team === 'bloodfairies')!.id
+  const ironCard = CARDS.find((card) => card.team === 'ironjaw')!.id
+  const merc = CARDS.find(
+    (card) => card.team === 'mercenary' && !catgirls.includes(card.id),
+  )!.id
+  const swap = (cards: string[], id: string) => [...cards.slice(1), id]
+  assert.deepEqual(deckProblems('catgirls', null, swap(catgirls, merc)), [])
+  assert.ok(
+    deckProblems('catgirls', null, swap(catgirls, bloodCard)).length,
+    'a second faction card needs a second faction',
+  )
+  assert.deepEqual(
+    deckProblems('catgirls', 'bloodfairies', swap(catgirls, bloodCard)),
+    [],
+  )
+  assert.deepEqual(
+    deckProblems('catgirls', 'bloodfairies', catgirls),
+    [],
+    'a second faction is never forced into the cards',
+  )
+  assert.ok(
+    deckProblems('catgirls', 'bloodfairies', [
+      ...catgirls.slice(2),
+      bloodCard,
+      ironCard,
+    ]).length,
+    'a third faction is refused',
+  )
+  assert.ok(
+    deckProblems('catgirls', null, [
+      ...catgirls.slice(1),
+      catgirls[0]!,
+      catgirls[0]!,
+    ]).length,
+    'no duplicates',
+  )
+  assert.ok(deckProblems('catgirls', 'catgirls', catgirls).length)
+  const solo = libraryDeck(
+    { general: 'catgirls', ally: null, cards: catgirls },
+    'd1',
+    'Mine',
+  )
+  const pair = libraryDeck(
+    {
+      general: 'catgirls',
+      ally: 'bloodfairies',
+      cards: swap(catgirls, bloodCard),
+    },
+    'd2',
+    'Pair',
+  )
+  assert.equal(libraryDeckProblem(solo), '')
+  assert.equal(libraryDeckProblem(pair), '')
+  assert.equal(
+    libraryDeckProblem({ ...solo, cards: swap(catgirls, bloodCard) }),
+    'Cards must come from your faction or the mercenaries',
+  )
+  assert.ok(validLibrary([solo, pair]))
+  // Older saves (both crews set) stay valid, and a story save carries both.
+  assert.ok(
+    validSlimeCityStory({ ...newSlimeCityStory(), library: [solo, pair] }),
+  )
+}
+console.log('Slime City one deck system: optional second faction OK')

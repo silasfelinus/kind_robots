@@ -1,12 +1,9 @@
+import { BASE_CARD_SET } from '../slimeCity/baseCollection'
 // Crew-neutral mercenary balance study: same opponent/seed/seat for each
 // role-specific candidate; symmetric mirrors check whether everyone has the
 // same neutral counterplay. CPU results are not human balance acceptance.
 import assert from 'node:assert/strict'
-import {
-  STARTER_CARD_IDS,
-  allianceProblems,
-  allianceStarterWithMix,
-} from '../slimeCity/alliance'
+import { allianceProblems, allianceStarterWithMix } from '../slimeCity/alliance'
 import {
   mercenaryBridgeDeck,
   mercenaryBridgePackage,
@@ -113,7 +110,7 @@ for (const general of crews)
       assert.ok(required.every((id) => deck.cards.includes(id)))
       assert.ok(
         deck.cards.every(
-          (id) => STARTER_CARD_IDS.has(id) || cardById(id).team === 'mercenary',
+          (id) => BASE_CARD_SET.has(id) || cardById(id).team === 'mercenary',
         ),
       )
       assert.deepEqual(

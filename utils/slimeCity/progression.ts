@@ -4,12 +4,7 @@
 import { FACTION_CAMPAIGNS } from './campaign'
 import { MERCENARY_RARE_IDS } from './mercenaryCards'
 import { MYTHIC_ANSWER_RARE_IDS, MYTHIC_IDS } from './mythicCards'
-import {
-  BASE_CARD_IDS,
-  BASE_CARD_SET,
-  COLLECTION_EDITION,
-  RELOCKED_CARD_SET,
-} from './baseCollection'
+import { COLLECTION_EDITION } from './baseCollection'
 import { GUTTER_CROWN_WAVE_THREE_RARE_IDS } from './gutterCrownWaveThree'
 import { GUTTER_CROWN_FINALE_A_RARE_IDS } from './gutterCrownFinaleA'
 import { GUTTER_CROWN_FINALE_B_RARE_IDS } from './gutterCrownFinaleB'
@@ -256,7 +251,7 @@ export const EVERGREEN_MISSIONS: EvergreenMission[] = [
   {
     id: 'ever-collector',
     title: "Butcher's Binder",
-    description: 'Unlock 12 cards beyond your base collection.',
+    description: 'Open 12 different cards in packs.',
     metric: 'unlocked',
     target: 12,
     meat: 75,
@@ -765,7 +760,7 @@ export function newProgression(now = new Date()): Progression {
     wins: 0,
     losses: 0,
     draws: 0,
-    cards: [...BASE_CARD_IDS],
+    cards: [],
     receipts: [],
     opened: 0,
     lastPack: [],
@@ -902,7 +897,7 @@ export function evergreenValue(
     case 'topLevel':
       return ever.topLevel
     case 'unlocked':
-      return progress.cards.filter((id) => !BASE_CARD_SET.has(id)).length
+      return new Set(progress.cards).size
   }
 }
 export const TOWER_STARTER_CINDERS = 12
@@ -1306,14 +1301,12 @@ function chooseOne(pool: Card[], seed: number, index: number): Card {
   )[0]!
 }
 /**
- * Silas, 2026-11-11 PT: "we should have the possibility of duplicates, but the
- * pool is all the non-starter cards, so you won't get something that you
- * already had from minute one. But duplicates should have a meat recovery
- * bonus. No more than 50% returned if all three are duplicates."
+ * Silas, 2026-11-11 PT: "we should have the possibility of duplicates ...
+ * But duplicates should have a meat recovery bonus. No more than 50% returned
+ * if all three are duplicates." Since the collection purge (2026-12-02 PT)
+ * "Any card can be opened in a pack": the pool is the whole catalog.
  */
-export const PACK_POOL: readonly Card[] = CARDS.filter(
-  (card) => !BASE_CARD_SET.has(card.id),
-)
+export const PACK_POOL: readonly Card[] = CARDS
 /** Meat back per duplicate: three duplicates return just under half a pack. */
 export const PACK_DUPLICATE_REFUND = Math.floor(PACK_COST / (2 * PACK_SIZE))
 export function canBuyPack(progress: Progression): boolean {
@@ -1321,9 +1314,9 @@ export function canBuyPack(progress: Progression): boolean {
 }
 /**
  * One rare (a mythic about one pack in eight) and two non-rares from the
- * non-starter pool, three different cards
- * per pack. Every purchase uses the same permanent non-starter pool.
- * Previously acquired non-starters can repeat; each refunds
+ * whole-catalog pool, three different cards
+ * per pack. Every purchase uses the same whole-catalog pool.
+ * Previously opened cards can repeat; each refunds
  * PACK_DUPLICATE_REFUND Meat.
  *
  * Fighters first (Silas, 2026-12-01 PT, after a dozen packs: "most of them
@@ -1473,22 +1466,19 @@ export function restoreProgression(
   )
     return blank
   const ids = new Set(CARDS.map((c) => c.id))
-  // Pre-reset saves hold the relocked cards only because they were free;
-  // packs never dealt base cards, so nothing a player opened is lost.
+  // Collection purge (Silas, 2026-12-02 PT, edition 3): a save from before
+  // it loses every card once; Meat and everything else stay. After that the
+  // collection holds exactly the cards opened in packs.
   const resetPending = p.collection !== COLLECTION_EDITION
-  // Every account owns the base collection (Silas, 2026-11-10 PT), whatever
-  // an older save recorded.
-  const cards = [
-    ...new Set([
-      ...BASE_CARD_IDS,
-      ...p.cards.filter(
-        (id): id is string =>
-          typeof id === 'string' &&
-          ids.has(id) &&
-          !(resetPending && RELOCKED_CARD_SET.has(id)),
-      ),
-    ]),
-  ]
+  const cards = resetPending
+    ? []
+    : [
+        ...new Set(
+          p.cards.filter(
+            (id): id is string => typeof id === 'string' && ids.has(id),
+          ),
+        ),
+      ]
   const lastPack = Array.isArray(p.lastPack)
     ? p.lastPack.filter(
         (id): id is string => typeof id === 'string' && cards.includes(id),

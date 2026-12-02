@@ -733,18 +733,17 @@ for (const id of [
   'slime-library-delete',
   'slime-library-name',
   'slime-solo-deck-back',
-  'slime-alliance-workbench',
+  // One deck system (slime-city/t-103): one workbench for every deck.
+  'slime-unified-workbench',
   'slime-ally-picker',
   // Silas, 2026-11-11 PT: faction pictures for general and second faction,
   // and prebuilt starter decks on the shelf.
   'slime-general-picker',
   'slime-starter-',
-  'slime-alliance-power',
-  'slime-alliance-play',
+  'slime-deck-power',
+  'slime-unified-play',
   'slime-alliance-grid',
-  'slime-solo-workbench',
   'slime-solo-grid',
-  'slime-solo-play',
   '<SlimeCitySlimeBoard',
   // Silas, 2026-11-08 PT: "deck display still doesn't have support for
   // evolutions." Collection and pack cards are Clash faces at LV 1-3.
@@ -811,20 +810,14 @@ console.log('Slime City ALLIANCE: decks, powers, replay, balance and saves OK')
   )
 }
 
-// Faction Classic, Alliance starters and saved decks expand independently.
+// Starter decks and your decks expand independently. One deck system
+// (slime-city/t-103): the shelf holds exactly the six faction starters.
 {
   const collection = readFileSync('pages/admin/slime-city.vue', 'utf8')
   assert.match(collection, /id: 'faction-classic' as const/)
-  assert.match(collection, /id: 'alliance' as const/)
+  assert.doesNotMatch(collection, /id: 'alliance' as const/)
   assert.doesNotMatch(collection, /ALLIANCE CLASSIC|alliance-classic/)
-  assert.match(
-    collection,
-    /lab\.starterDecks\.filter\(\(deck\) => !deck\.ally\)/,
-  )
-  assert.match(
-    collection,
-    /lab\.starterDecks\.filter\(\(deck\) => !!deck\.ally\)/,
-  )
+  assert.match(collection, /decks: lab\.starterDecks,/)
   assert.match(collection, /data-testid="slime-saved-decks-toggle"/)
   assert.match(collection, /:open="classicOpen\[group\.id\]"/)
 }

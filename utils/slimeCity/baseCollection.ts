@@ -211,5 +211,11 @@ export const RELOCKED_CARD_IDS: readonly string[] = [
   'merc-whisper-network',
 ]
 export const RELOCKED_CARD_SET: ReadonlySet<string> = new Set(RELOCKED_CARD_IDS)
-/** Progression saves stamped with this have already had the reset applied. */
-export const COLLECTION_EDITION = 2 as const
+/**
+ * Progression saves stamped with this have already had the latest reset.
+ * Edition 3 is the collection purge (Silas, 2026-12-02 PT): "The users
+ * entire collection starts at zero. Any card can be opened in a pack." Every
+ * account's opened cards go to zero once; Meat stays. The six faction
+ * starters stay free to play (alliance.ts deckCardUsable).
+ */
+export const COLLECTION_EDITION = 3 as const

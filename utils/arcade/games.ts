@@ -82,17 +82,17 @@ export const ARCADE_GAMES: ArcadeGameMeta[] = [
       {
         id: 'rainbow-rescue',
         title: 'Rainbow Rescue',
-        hint: 'Drop five floating bubbles in one cascade',
+        hint: 'Drop 5 floating bubbles at once',
       },
       {
         id: 'color-alchemist',
         title: 'Color Alchemist',
-        hint: 'Pop six matching bubbles in one shot',
+        hint: 'Pop 6 matching bubbles in 1 shot',
       },
       {
         id: 'true-spectrum',
         title: 'Every Shade Belongs',
-        hint: 'Restore all six neighborhoods',
+        hint: 'Restore all 6 neighborhoods',
       },
     ],
   },

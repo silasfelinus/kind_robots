@@ -864,7 +864,11 @@ function attemptOrigin(
         }
         const committed = JSON.stringify(live)
         assert.equal(finishScene(live, scene, path, perspective), false)
-        assert.equal(JSON.stringify(live), committed, stageId + ': repeated scene')
+        assert.equal(
+          JSON.stringify(live),
+          committed,
+          stageId + ': repeated scene',
+        )
       }
       if (scene.trigger.kind === 'closing')
         ending = walk.nodes.at(-1)?.id ?? null
@@ -1578,7 +1582,11 @@ for (const opposite of originAlternativeRuns) {
       opposite.choiceFlags.every((flag) => !primary.choiceFlags.includes(flag)),
       opposite.stage + ': mutually exclusive consequences',
     )
-    assert.notEqual(opposite.ending, primary.ending, opposite.stage + ': ending')
+    assert.notEqual(
+      opposite.ending,
+      primary.ending,
+      opposite.stage + ': ending',
+    )
   }
 }
 

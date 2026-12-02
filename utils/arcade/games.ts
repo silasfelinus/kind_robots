@@ -82,7 +82,7 @@ export const ARCADE_GAMES: ArcadeGameMeta[] = [
       {
         id: 'rainbow-rescue',
         title: 'Rainbow Rescue',
-        hint: 'Drop 5 floating bubbles at once',
+        hint: 'Drop 5 floating orbs in a cascade',
       },
       {
         id: 'color-alchemist',

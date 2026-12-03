@@ -172,6 +172,8 @@ try {
       height,
       seats: 2,
       storage: {
+        // The real arcade store seats players from saved preferences.
+        'kr-arcade-prefs': { players: { [slug]: 2 } },
         [saveKey]: {
           [slug]: { v: 1, golden: [], tour: null, bonusUnlocked: ['mixup'] },
         },

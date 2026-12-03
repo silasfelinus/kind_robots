@@ -22,7 +22,14 @@ import {
   vtRandomMatchup,
 } from '../villainTactics/matchups'
 import { VT_QUEST_TEMPLATES } from '../villainTactics/quests'
-import { vtGenericCards, vtSynergy } from '../villainTactics/pools'
+import { vtArtId } from '../villainTactics/artManifest'
+import {
+  vtGenericCards,
+  vtJointCard,
+  vtKindred,
+  vtPoolCards,
+  vtSynergy,
+} from '../villainTactics/pools'
 import { vtPortrait, VT_SIGNATURES } from '../villainTactics/roster'
 import type { VtBattle, VtInstance, VtQuest } from '../villainTactics/types'
 
@@ -107,11 +114,25 @@ assert.ok(
   heroBasics.find((found) => found.id === 'basic-haymaker')?.artId,
   'Haymaker has art',
 )
+assert.ok(
+  heroBasics.find((found) => found.id === 'basic-brace')?.artId,
+  'Brace has its style A painting',
+)
 assert.equal(
-  heroBasics.find((found) => found.id === 'basic-brace')?.artId ?? null,
+  vtArtId('cards/pool-affinity-air-raid'),
   null,
   'renders held back for a redo stay unwired',
 )
+const techRaid = vtPoolCards('origin', 'tech').find(
+  (found) => found.id === 'pool-origin-tech-raid',
+)
+assert.ok(techRaid?.artId, 'pool cards carry their painting')
+assert.equal(
+  vtKindred(techRaid!).artId,
+  techRaid!.artId,
+  'Kindred versions reuse the base painting',
+)
+assert.ok(vtJointCard('tech').artId, 'joint cards carry their painting')
 assert.ok(
   vtStarterDeck(vtPresetMatchup('accident-fire', 'villain').player).cards.find(
     (found) => found.tier === 'crew',

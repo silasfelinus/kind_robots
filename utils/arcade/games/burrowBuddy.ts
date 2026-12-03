@@ -3409,12 +3409,39 @@ class BurrowBuddy implements ArcadeGameInstance {
       ) {
         const block =
           b.kind === 'tangle' && b.hp === 1 ? this.slumps[1] : this.slumps[0]
-        const cut = block?.cells
-          .flatMap((c) => [
-            { x: c.x - 1, y: c.y },
-            { x: c.x + 1, y: c.y },
-            { x: c.x, y: c.y + 1 },
-          ])
+        // Glacier rolls beneath the block late in each 240-tick cycle.
+        // Finish the side cuts first, leaving a support below Buddy to
+        // control the release. Wait beneath the freed block until its
+        // 45-tick warning plus fall time aligns with the rolling boss.
+        if (b.kind === 'glacier' && block) {
+          if (
+            block.state === 'held' &&
+            slumpFree(block.cells, this.slumpWorld) &&
+            leadingCells(block.cells).some((c) => c.x === me.tx && c.y === me.ty)
+          ) {
+            const phase = b.ticks % 240
+            if (phase >= 115 && phase <= 145) held.down = true
+            return frame
+          }
+          if (block.state !== 'held') {
+            if (leadingCells(block.cells).some((c) => c.x === me.tx && c.y >= me.ty))
+              held.left = true
+            return frame
+          }
+        }
+        const cut = (b.kind === 'glacier' && block
+          ? [
+              ...block.cells.flatMap((c) => [
+                { x: c.x - 1, y: c.y },
+                { x: c.x + 1, y: c.y },
+              ]),
+              ...leadingCells(block.cells),
+            ]
+          : block?.cells.flatMap((c) => [
+              { x: c.x - 1, y: c.y },
+              { x: c.x + 1, y: c.y },
+              { x: c.x, y: c.y + 1 },
+            ]))
           .find(
             (c) =>
               this.inField(c.x, c.y) &&

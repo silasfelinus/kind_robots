@@ -9,9 +9,16 @@ import { emptyInput } from '../arcade/types'
 import {
   onThunderBeat,
   spiritForWave,
+  lateSpiritVolley,
   type Spirit,
 } from '../arcade/rainCatcher/spirits'
-import { rainWaveForLevel, weatherForVolley } from '../arcade/rainCatcher/waves'
+import {
+  friendlyWeather,
+  rainWaveForLevel,
+  weatherDrift,
+  weatherForVolley,
+  weatherSpeed,
+} from '../arcade/rainCatcher/waves'
 import type { RainWeather } from '../arcade/rainCatcher/waves'
 
 type Falling = {
@@ -29,6 +36,7 @@ type TestGame = {
   beds: number[]
   ammo: number[]
   soaked: boolean[]
+  iced: boolean[]
   shots: Array<{ x: number; y: number; vx: number; vy: number }>
   ready: number
   spirit: Spirit | null
@@ -462,3 +470,93 @@ console.log(
   assert.equal(onBeat, 2 * (drummer.score - off))
 }
 console.log('Rain Catcher: Nimbus and Monsoon Drummer phase contracts')
+
+{
+  const gardens = new Set<string>()
+  const kinds = new Set<RainWeather>()
+  for (let wave = 11; wave <= 30; wave++) {
+    const forecast = rainWaveForLevel(wave)
+    gardens.add(forecast.garden)
+    assert.equal(forecast.localWave, ((wave - 1) % 5) + 1)
+    for (let i = 0; i < forecast.hailCount; i++)
+      kinds.add(weatherForVolley(forecast, i))
+  }
+  assert.equal(gardens.size, 4)
+  for (const kind of [
+    'dust-devil',
+    'ice-crow',
+    'storm-kite',
+    'sea-spray',
+    'comet',
+    'rainbow-sprite',
+    'festival-kite',
+  ] as const)
+    assert.ok(kinds.has(kind), 'authored volley includes ' + kind)
+  const desert = rainWaveForLevel(13)
+  assert.equal(
+    Array.from({ length: desert.hailCount }, (_, i) =>
+      weatherForVolley(desert, i),
+    ).filter((kind) => kind === 'rain').length,
+    30,
+  )
+  assert.ok(friendlyWeather('festival-kite'))
+  assert.ok(friendlyWeather('rainbow-sprite'))
+  assert.ok(!friendlyWeather('storm-kite'))
+  assert.ok(weatherSpeed('comet') > weatherSpeed('hail'))
+  assert.notEqual(weatherDrift('dust-devil', 15), 0)
+  const game = gameFor(37)
+  game.startWave(25)
+  const bedState = [...game.beds]
+  const friendly = game.makeHail(54, 100, false, 'festival-kite')
+  friendly.x = 54
+  game.land(friendly)
+  assert.deepEqual(game.beds, bedState)
+  const bonus = game.makeHail(22, 100, false, 'rainbow-sprite')
+  game.ammo[0] = 1
+  game.catchHail(bonus, { x: 22, y: 100, t: 18 })
+  assert.equal(game.ammo[0], 6)
+}
+
+{
+  const late = [
+    'dust-bunny',
+    'frost-owl',
+    'squall-whale',
+    'great-storm',
+  ] as const
+  for (const [i, kind] of late.entries()) {
+    const game = gameFor(40 + i)
+    const wave = 15 + i * 5
+    game.startWave(wave)
+    const spirit = game.spirit!
+    assert.equal(spiritForWave(wave), kind)
+    assert.equal(spirit.kind, kind)
+    for (const phase of [1, 2, 3] as const) {
+      spirit.phase = phase
+      spirit.volley = 0
+      spirit.cooldown = 1
+      game.hail = []
+      game.updateSpirit()
+      if (kind === 'frost-owl' && phase === 2) {
+        assert.equal(spirit.lightning?.launcher, 0)
+        spirit.lightning!.ticks = 1
+        game.updateSpirit()
+        assert.equal(game.iced[0], true)
+        game.ready = 0
+        game.sightX = 22
+        game.sightY = 196
+        const ammo = game.ammo[0]
+        const thaw = emptyInput()
+        thaw.pressed.a = true
+        game.update(thaw)
+        assert.equal(game.iced[0], false)
+        assert.equal(game.ammo[0], ammo)
+      } else
+        assert.deepEqual(
+          game.hail.map((h) => h.kind),
+          lateSpiritVolley(kind, phase, 0).map((h) => h.kind),
+        )
+    }
+  }
+  console.log('Rain Catcher: four late gardens and twelve Spirit phases')
+}

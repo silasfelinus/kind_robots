@@ -1,4 +1,45 @@
-export type RainWeather = 'hail' | 'rain' | 'moth' | 'sleet' | 'snowball'
+export type RainWeather =
+  | 'hail'
+  | 'rain'
+  | 'moth'
+  | 'sleet'
+  | 'snowball'
+  | 'dust-devil'
+  | 'ice-crow'
+  | 'storm-kite'
+  | 'sea-spray'
+  | 'comet'
+  | 'rainbow-sprite'
+  | 'festival-kite'
+
+export function friendlyWeather(kind: RainWeather) {
+  return (
+    kind === 'rain' || kind === 'festival-kite' || kind === 'rainbow-sprite'
+  )
+}
+
+export function weatherSpeed(kind: RainWeather) {
+  if (kind === 'comet') return 1.7
+  if (kind === 'sea-spray') return 1.35
+  if (kind === 'ice-crow') return 1.25
+  if (kind === 'dust-devil' || kind === 'storm-kite') return 0.75
+  return 1
+}
+
+export function weatherDrift(kind: RainWeather, age: number) {
+  if (kind === 'dust-devil') return Math.sin(age / 10) * 0.8
+  if (kind === 'storm-kite' || kind === 'festival-kite')
+    return Math.sin(age / 18) * 0.45
+  if (kind === 'ice-crow') return Math.sin(age / 26) * 0.25
+  return 0
+}
+
+export const LATE_GARDEN_SKIES: Record<string, string[]> = {
+  'Desert Oasis': ['#663c41', '#ad6551', '#dc9362', '#efbb7a'],
+  'Mountain Tea Garden': ['#24365c', '#496789', '#83a3ba', '#c9e3e9'],
+  'Seaside Cliffs': ['#133b59', '#24687a', '#5593a0', '#efb09c'],
+  'Aurora Greenhouse': ['#10142c', '#202a54', '#2f636c', '#725393'],
+}
 
 export type RainWave = {
   garden: string
@@ -16,12 +57,31 @@ export type RainWave = {
 const GARDENS = [
   { name: 'Orchard Hills', mix: ['hail', 'rain', 'moth'] },
   { name: 'Terrace Paddies', mix: ['hail', 'rain', 'sleet', 'moth'] },
-  { name: 'Desert Oasis', mix: ['hail', 'rain', 'moth', 'sleet'] },
-  { name: 'Mountain Tea Garden', mix: ['hail', 'rain', 'snowball'] },
-  { name: 'Seaside Cliffs', mix: ['hail', 'rain', 'sleet', 'moth'] },
+  {
+    name: 'Desert Oasis',
+    mix: ['hail', 'rain', 'dust-devil', 'moth'],
+  },
+  {
+    name: 'Mountain Tea Garden',
+    mix: ['hail', 'rain', 'snowball', 'ice-crow'],
+  },
+  {
+    name: 'Seaside Cliffs',
+    mix: ['hail', 'rain', 'storm-kite', 'sea-spray'],
+  },
   {
     name: 'Aurora Greenhouse',
-    mix: ['hail', 'rain', 'snowball', 'sleet', 'moth'],
+    mix: [
+      'hail',
+      'rain',
+      'snowball',
+      'dust-devil',
+      'ice-crow',
+      'storm-kite',
+      'sea-spray',
+      'comet',
+      'rainbow-sprite',
+    ],
   },
 ] as const
 
@@ -36,16 +96,36 @@ export function rainWaveForLevel(level: number): RainWave {
   const mix = garden.mix.filter(
     (kind) => kind !== 'moth' || localWave >= 3 || gardenIndex > 0,
   ) as RainWeather[]
-  const specialName =
-    ['FIRST BLOOM', 'FILL THE PADDIES'][gardenIndex] ?? 'SPECIAL FORECAST'
+  const specialName = [
+    'FIRST BLOOM',
+    'FILL THE PADDIES',
+    'EVERY DROP',
+    'TEA HARVEST',
+    'KITE FESTIVAL',
+    'AURORA WATCH',
+  ][gardenIndex]!
+  const lateWind =
+    gardenIndex === 2
+      ? localWave % 2 === 0
+        ? -0.23
+        : 0.23
+      : gardenIndex === 4
+        ? localWave % 2 === 0
+          ? -0.32
+          : 0.32
+        : 0
   return {
     garden: garden.name,
     name: localWave === 3 ? specialName : 'GARDEN WAVE',
     number: safe,
     localWave,
-    hailCount: Math.min(40, 10 + (safe - 1) * 3),
+    hailCount:
+      localWave === 3 && gardenIndex === 2
+        ? 45
+        : Math.min(40, 10 + (safe - 1) * 3),
     rainShare: gardenIndex === 2 ? 0.12 : 0.24 + (localWave % 3) * 0.06,
-    wind: localWave >= 3 ? (localWave % 2 === 0 ? -0.12 : 0.12) : 0,
+    wind:
+      lateWind || (localWave >= 3 ? (localWave % 2 === 0 ? -0.12 : 0.12) : 0),
     skyBand: Math.floor((safe - 1) / 2) % 6,
     par: Math.round(75 + (safe - 1) * 12),
     threatMix: mix,
@@ -57,6 +137,14 @@ export function weatherForVolley(
   sequence: number,
 ): RainWeather {
   if (wave.name === 'FIRST BLOOM' && sequence % 2 === 0) return 'rain'
+  if (wave.name === 'EVERY DROP')
+    return sequence % 3 !== 2
+      ? 'rain'
+      : sequence % 6 === 2
+        ? 'dust-devil'
+        : 'hail'
+  if (wave.name === 'KITE FESTIVAL')
+    return sequence % 5 === 4 ? 'festival-kite' : 'storm-kite'
   if (wave.garden === 'Terrace Paddies') {
     const beat = sequence % 8
     if (beat < 4) return 'rain'

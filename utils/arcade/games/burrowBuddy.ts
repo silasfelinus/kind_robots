@@ -2217,6 +2217,11 @@ class BurrowBuddy implements ArcadeGameInstance {
     return !e.surfacing && !(e.inflate === 0 && e.ghost && !e.fleeing)
   }
 
+  /** A calm snail facing a puff fired in direction `d`: its shell bounces it back. */
+  private shellFacing(e: Enemy, d: Dir): boolean {
+    return e.kind === 'snail' && e.inflate === 0 && (d + 2) % 4 === e.facing
+  }
+
   private near(e: Enemy, c: { x: number; y: number }, r = 10): boolean {
     const p = this.enemyPos(e)
     return Math.abs(p.x - c.x) < r && Math.abs(p.y - c.y) < r
@@ -3367,7 +3372,11 @@ class BurrowBuddy implements ArcadeGameInstance {
         ty = ny
         const c = centre(tx, ty)
         const hit = this.enemies.some(
-          (e) => this.puffable(e) && e.curl === 0 && this.near(e, c),
+          (e) =>
+            this.puffable(e) &&
+            e.curl === 0 &&
+            !this.shellFacing(e, d) &&
+            this.near(e, c),
         )
         if (hit) {
           held[names[d]] = true
@@ -3500,10 +3509,13 @@ class BurrowBuddy implements ArcadeGameInstance {
     // dig toward it to break into its tunnel (and puff next frame).
     const away = (c: { tx: number; ty: number }) =>
       Math.abs(c.tx - me.tx) + Math.abs(c.ty - me.ty)
-    const grump = this.enemies
+    const grumpEnemy = this.enemies
       .filter((e) => !e.ghost)
-      .map((e) => e.m)
-      .sort((a, b) => away(a) - away(b))[0]
+      .sort((a, b) => away(a.m) - away(b.m))[0]
+    const grump = grumpEnemy?.m
+    // A puff into a calm snail's face bounces off its shell: flank it instead.
+    const shelled = (d: Dir) =>
+      !forStone && !!grumpEnemy && this.shellFacing(grumpEnemy, d)
     // With no grump close by, a cracked stone nearby is worth pushing open for its tool.
     const cracked = [...this.stones]
       .filter(([, s]) => s.cracked)
@@ -3535,6 +3547,8 @@ class BurrowBuddy implements ArcadeGameInstance {
         const sy = Math.sign(target.ty - c.y)
         for (let n = 1; n < distance; n++)
           if (blocked(c.x + sx * n, c.y + sy * n)) firingLane = false
+        const lane: Dir = sx === 0 ? (sy > 0 ? 2 : 0) : sx > 0 ? 1 : 3
+        if (shelled(lane)) firingLane = false
       }
       const dangerous = this.enemies.some((e) => {
         if (e.ghost || e.inflate > 0 || e.kind === 'firefly') return false
@@ -3566,6 +3580,7 @@ class BurrowBuddy implements ArcadeGameInstance {
       !forStone &&
       (dx === 0 || dy === 0) &&
       dist > 1 &&
+      !shelled(toward) &&
       !blocked(me.tx + DX[toward]!, me.ty + DY[toward]!)
     ) {
       held[names[toward]] = true

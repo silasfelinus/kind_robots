@@ -955,6 +955,9 @@ export class PlumberRun implements ArcadeGameInstance {
   /** Sluice gates lift while every scale plate is down (and stay up over the heroine). */
   sluiceOpen = false
   boss: Boss | null = null
+  /** Ordered relief valves in Madame Pressure's final phase. */
+  pressureRelief = 0
+  private pressureRefill: Pickup | null = null
   waves: Wave[] = []
   cargo: Cargo[] = []
   soot: Soot[] = []
@@ -2107,6 +2110,8 @@ export class PlumberRun implements ArcadeGameInstance {
       : null
     this.clearExit = 'normal'
     this.boss = null
+    this.pressureRelief = 0
+    this.pressureRefill = null
     this.bossLine = null
     this.locked = false
     let lift = 0
@@ -5414,6 +5419,7 @@ export class PlumberRun implements ArcadeGameInstance {
         this.strikeFoe(foe)
         gust.life = 0
       }
+      if (this.pressureGust(gust)) continue
       // Only a gust that reaches the valve turns it, not one passing a floor above or below.
       for (const valve of this.valves)
         if (
@@ -6270,6 +6276,94 @@ export class PlumberRun implements ArcadeGameInstance {
     this.bossLine = { words, timer: this.bossLineTicks }
   }
 
+  private get pressureCastle(): boolean {
+    return (
+      this.stage.code === '1-4' &&
+      this.boss?.kind === 'pressure' &&
+      this.stage.gate !== null &&
+      this.stage.cols - this.stage.gate >= 30
+    )
+  }
+
+  private pressureValveXs(): number[] {
+    const gate = this.stage.gate ?? 0
+    return [6, 13, 20].map((offset) => (gate + offset) * TILE + TILE / 2)
+  }
+
+  private pressureVentXs(): number[] {
+    const gate = this.stage.gate ?? 0
+    return [8, 22].map((offset) => (gate + offset) * TILE + TILE / 2)
+  }
+
+  private get pressureRefillX(): number {
+    return ((this.stage.gate ?? 0) + 4) * TILE + TILE / 2
+  }
+
+  /** Only the travelling Storm projectile operates a relief valve. */
+  private pressureGust(gust: Gust): boolean {
+    const boss = this.boss
+    if (
+      !this.pressureCastle ||
+      !this.locked ||
+      !boss ||
+      boss.hp !== 1 ||
+      boss.state === 'hurt' ||
+      !gust.life
+    )
+      return false
+    if (Math.abs(boss.floor - 8 - gust.y) >= 18) return false
+    const index = this.pressureValveXs().findIndex(
+      (x, i) => i >= this.pressureRelief && Math.abs(x - gust.x) < 14,
+    )
+    if (index < 0) return false
+    gust.life = 0
+    if (index !== this.pressureRelief) {
+      this.pressureRelief = 0
+      this.taunt('Wrong valve! Follow the numbers from one.')
+      this.sound.play('warn')
+    } else {
+      this.pressureRelief++
+      if (this.pressureRelief === 3) this.hitBoss()
+      else {
+        this.taunt('Relief valve opened. Next: ' + (this.pressureRelief + 1))
+        playPlumberCue(this.sound, 'portal')
+      }
+    }
+    return true
+  }
+
+  private updatePressureFinale(boss: Boss) {
+    // The governor holds her in place, leaving the floor controls accessible.
+    boss.x = (this.stage.cols - 4) * TILE
+    boss.y = boss.floor
+    if (
+      this.power !== 'bottled-storm' &&
+      (!this.pressureRefill || this.pressureRefill.taken)
+    ) {
+      this.pressureRefill = {
+        x: this.pressureRefillX,
+        y: boss.floor - 8,
+        kind: 'bottled-storm',
+        taken: false,
+      }
+      this.pickups.push(this.pressureRefill)
+    }
+    if (boss.timer > 0) return
+    if (boss.state === 'tell') {
+      boss.state = 'burst'
+      boss.timer = 36
+      this.waves.push({ x: boss.x - 24, y: boss.floor, dir: -1 })
+      this.sound.play('boom')
+    } else if (boss.state === 'burst') {
+      boss.state = 'recover'
+      boss.timer = 150
+    } else {
+      boss.state = 'tell'
+      boss.timer = 60
+      this.sound.play('warn')
+    }
+  }
+
   private updateBoss(prevBottom: number) {
     const boss = this.boss!
     if (this.bossLine && --this.bossLine.timer <= 0) this.bossLine = null
@@ -6277,6 +6371,14 @@ export class PlumberRun implements ArcadeGameInstance {
     boss.timer--
     const left = ((this.stage.gate ?? 0) + 3) * TILE
     const right = (this.stage.cols - 2) * TILE
+    if (
+      this.pressureCastle &&
+      this.locked &&
+      boss.hp === 1 &&
+      boss.state !== 'wait' &&
+      boss.state !== 'hurt'
+    )
+      return this.updatePressureFinale(boss)
     switch (boss.state) {
       case 'wait':
         return
@@ -6342,6 +6444,7 @@ export class PlumberRun implements ArcadeGameInstance {
             boss.timer = 130
           }
         } else if (boss.timer <= 0) {
+          if (this.pressureCastle && boss.hp === 2) boss.y = boss.floor
           boss.state = 'recover'
           boss.timer = boss.kind === 'flange' ? 240 : 120
           if (boss.kind === 'spigot')
@@ -6372,6 +6475,21 @@ export class PlumberRun implements ArcadeGameInstance {
       case 'defeat':
         if (boss.timer <= 0) this.stageClear()
         return
+    }
+    if (this.pressureCastle && boss.hp === 2 && boss.state === 'burst') {
+      // Floor jets lift Madame Pressure into the float zone. Pip can ride
+      // either jet as a short boost; the boss returns to floor on recovery.
+      boss.y = boss.floor - Math.sin((1 - boss.timer / 66) * Math.PI) * 48
+      if (
+        this.ground &&
+        Math.abs(hero.y + TALL - boss.floor) < 3 &&
+        this.pressureVentXs().some((x) => Math.abs(x - hero.x) < 18)
+      ) {
+        hero.vy = -8.8
+        this.ground = false
+        this.riding = null
+        this.sound.play('blip')
+      }
     }
     if (boss.state === 'burst' && boss.kind === 'anchor') {
       const reachA = boss.x
@@ -6461,6 +6579,11 @@ export class PlumberRun implements ArcadeGameInstance {
       }
       this.sound.play('shoot')
     } else if (boss.kind === 'pressure') {
+      if (this.pressureCastle && boss.hp === 2) {
+        boss.timer = 66
+        this.sound.play('boom')
+        return
+      }
       boss.timer = 36
       this.waves.push(
         { x: boss.x - 24, y: boss.y, dir: -1 },
@@ -6506,6 +6629,7 @@ export class PlumberRun implements ArcadeGameInstance {
   private hitBoss(roller = false) {
     const boss = this.boss!
     if (boss.kind === 'flange' && !roller) return
+    if (this.pressureCastle && boss.hp === 1 && this.pressureRelief < 3) return
     boss.hp--
     this.taunt(
       boss.hp > 1
@@ -6514,6 +6638,10 @@ export class PlumberRun implements ArcadeGameInstance {
           ? boss.taunts.hit[1]
           : boss.taunts.defeat,
     )
+    if (this.pressureCastle) {
+      boss.y = boss.floor
+      this.waves = []
+    }
     boss.state = 'hurt'
     boss.timer = 50
     boss.speed *= 1.25
@@ -7236,6 +7364,31 @@ export class PlumberRun implements ArcadeGameInstance {
     const wave = this.waves.find(
       (w) => Math.abs(w.x - hero.x) < 56 && Math.sign(hero.x - w.x) === w.dir,
     )
+    if (this.pressureCastle && boss.hp === 1) {
+      const powered = this.power === 'bottled-storm'
+      const valve = this.pressureValveXs()[this.pressureRelief]
+      const target =
+        powered && valve !== undefined ? valve - 48 : this.pressureRefillX
+      if (hero.x < target - 5) input.held.right = true
+      else if (hero.x > target + 5) input.held.left = true
+      if (wave && this.ground) {
+        input.pressed.a = true
+        input.held.a = true
+      } else if (!this.ground && hero.vy < 0) input.held.a = true
+      else if (
+        powered &&
+        valve !== undefined &&
+        this.ground &&
+        valve - hero.x >= 24 &&
+        valve - hero.x <= 80 &&
+        !this.cooldown
+      ) {
+        input.held.left = false
+        input.held.right = true
+        input.pressed.x = true
+      }
+      return input
+    }
     const keep =
       boss.kind === 'anchor' ? 130 : boss.kind === 'chime' ? 116 : 100
     if (
@@ -10773,6 +10926,51 @@ export class PlumberRun implements ArcadeGameInstance {
 
   private renderBoss(g: CanvasRenderingContext2D) {
     const boss = this.boss!
+    if (this.pressureCastle && this.locked && boss.hp > 0) {
+      const warning = boss.state === 'tell'
+      if (boss.hp === 2) {
+        for (const x of this.pressureVentXs()) {
+          g.fillStyle = warning ? '#f5ad42' : '#69878c'
+          g.fillRect(x - 16, boss.floor - 5, 32, 5)
+          if (boss.state === 'burst') {
+            g.fillStyle = 'rgba(180, 239, 255, 0.46)'
+            g.fillRect(x - 14, boss.floor - 82, 28, 77)
+            g.strokeStyle = '#e9ffff'
+            g.lineWidth = 2
+            for (let k = 0; k < 3; k++) {
+              const y = boss.floor - 10 - ((this.tick * 2 + k * 24) % 72)
+              g.beginPath()
+              g.moveTo(x - 7, y)
+              g.lineTo(x, y - 7)
+              g.lineTo(x + 7, y)
+              g.stroke()
+            }
+          }
+        }
+      }
+      if (boss.hp === 1) {
+        g.save()
+        g.textAlign = 'center'
+        g.font = 'bold 10px monospace'
+        this.pressureValveXs().forEach((x, i) => {
+          const open = i < this.pressureRelief
+          const next = i === this.pressureRelief
+          g.fillStyle = open ? '#72e3b1' : next ? '#ffe08a' : '#ad7159'
+          g.beginPath()
+          g.arc(x, boss.floor - 8, 8, 0, Math.PI * 2)
+          g.fill()
+          g.fillStyle = '#142536'
+          g.fillText(String(i + 1), x, boss.floor - 5)
+          if (next) {
+            g.fillStyle = '#ffe08a'
+            g.fillText('STORM', x, boss.floor - 23)
+          }
+        })
+        g.fillStyle = '#a0dfe9'
+        g.fillText('REFILL', this.pressureRefillX, boss.floor - 24)
+        g.restore()
+      }
+    }
     const anim = bossAnimation(boss.name)
     const frame = {
       wait: 0,
@@ -10949,6 +11147,21 @@ export class PlumberRun implements ArcadeGameInstance {
         g.lineTo(x + boss.dir * 16, y)
         g.stroke()
       }
+    }
+    if (this.pressureCastle && this.locked && boss.hp > 0) {
+      const x = boss.x
+      const y = boss.y - 48
+      const hot = boss.state === 'tell' || boss.state === 'burst'
+      g.fillStyle = '#182c35'
+      g.beginPath()
+      g.arc(x, y, 9, 0, Math.PI * 2)
+      g.fill()
+      g.strokeStyle = hot ? '#ff705b' : '#8ad66b'
+      g.lineWidth = 2
+      g.beginPath()
+      g.moveTo(x, y)
+      g.lineTo(x + (hot ? 6 : -6), y - 5)
+      g.stroke()
     }
     if (this.locked && boss.state !== 'defeat') {
       for (let i = 0; i < 3; i++) {

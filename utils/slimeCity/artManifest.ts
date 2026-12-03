@@ -414,6 +414,10 @@ export const SLIME_CITY_ART = {
     'm1-merc-neutral-exorcist': 283510,
     'm1-bloodfairies-encore-drummer': 284834,
     'm1-riot-vanishing-cabinet': 284836,
+    // CARD-ART-REDO-2-2026-12-03: sign-free interior repaints.
+    'm1-exchange-futures-broker': 284976,
+    'm1-exchange-level-contract': 284977,
+    'm1-exchange-foreclosure': 284979,
   },
   boards: {
     // The five-alley Clash playmat (curation redo 3, 2026-11-14 PT). Registered only: the Clash
@@ -1446,6 +1450,14 @@ export const SLIME_CITY_ART = {
     // CARD-ART-REDO-2026-12-03: white bars and the children in the crowd fixed.
     'm1-merc-graveyard-promoter@3': 284842,
     'm1-merc-neutral-exorcist@3': 284843,
+    // CARD-ART-REDO-2-2026-12-03: sign-free interior repaints.
+    'm1-ironjaw-containment-warden@3': 284973,
+    'm1-riot-vanishing-cabinet@2': 284974,
+    'm1-riot-vanishing-cabinet@3': 284975,
+    'm1-exchange-level-contract@2': 284978,
+    'm1-exchange-foreclosure@2': 284980,
+    'm1-exchange-foreclosure@3': 284981,
+    'm1-merc-graveyard-promoter@2': 284982,
   } as Readonly<Record<string, number>>,
   /**
    * Board tokens: one painted reaction-face portrait per creature and mood,
@@ -1872,4 +1884,4 @@ export function slimeBoardArtId(district: string, mode: string): number | null {
   )
 }
 
-export const SLIME_CITY_ART_COUNT = 874
+export const SLIME_CITY_ART_COUNT = 877

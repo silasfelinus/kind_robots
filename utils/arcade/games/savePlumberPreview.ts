@@ -20,6 +20,7 @@ import {
 } from './savePlumberArt'
 import { ENEMY_ANIMATIONS, bossAnimation } from './savePlumberAnimations'
 import { drawHeroine } from './savePlumberHeroineArt'
+import { drawPipMotion } from './savePlumberPipMotion'
 import {
   SOLID_BELT_LEFT,
   SOLID_BELT_RIGHT,
@@ -10954,6 +10955,32 @@ export class PlumberRun implements ArcadeGameInstance {
         return
       }
     }
+    if (
+      member.key === 'pip' &&
+      !special &&
+      !this.swing &&
+      !this.ducking &&
+      !this.mounted &&
+      !this.carrying &&
+      !this.specialTimer &&
+      drawPipMotion(
+        g,
+        {
+          tick: this.tick,
+          climbing: this.climbing,
+          grounded: this.ground,
+          vx: this.hero.vx,
+          vy: this.hero.vy,
+          landed: this.landed,
+          climbStride: this.climbStride,
+        },
+        x,
+        feet,
+        height,
+        flipX,
+      )
+    )
+      return
     const runReady = keyedSheet(member.run, 6) !== null
     if (keyedSheet(member.actions, 6) !== null) {
       const running = this.ground && Math.abs(this.hero.vx) > 0.4

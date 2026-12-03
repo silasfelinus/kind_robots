@@ -1,5 +1,10 @@
 import assert from 'node:assert/strict'
 import {
+  drawPipMotion,
+  parsePipMotionManifest,
+  pipMotionFrame,
+} from '../arcade/games/savePlumberPipMotion'
+import {
   ENEMY_ANIMATIONS,
   bossAnimation,
 } from '../arcade/games/savePlumberAnimations'
@@ -43,3 +48,97 @@ for (const boss of bosses)
     assert.ok(pose >= 0 && pose < boss.frames)
 
 console.log('save the plumber animations: ok')
+
+const manifest = {
+  status: 'reviewed',
+  asset: 'pip-motion.webp',
+  cell: 160,
+  cols: 12,
+  rows: 10,
+  pivot: [80, 152],
+  clips: {
+    idle: {
+      first: 0,
+      count: 32,
+      fps: 16,
+      loop: true,
+      sourceImageIds: [279510],
+    },
+    run: {
+      first: 32,
+      count: 32,
+      fps: 16,
+      loop: true,
+      sourceImageIds: [279511, 279512],
+    },
+    jump: {
+      first: 64,
+      count: 16,
+      fps: 16,
+      loop: false,
+      sourceImageIds: [279513],
+    },
+    landing: {
+      first: 80,
+      count: 16,
+      fps: 16,
+      loop: false,
+      sourceImageIds: [279514],
+    },
+    climb: {
+      first: 96,
+      count: 24,
+      fps: 16,
+      loop: true,
+      sourceImageIds: [279515],
+    },
+  },
+}
+const atlas = parsePipMotionManifest(manifest)
+assert.ok(atlas)
+assert.equal(
+  parsePipMotionManifest({ ...manifest, status: 'unreviewed' }),
+  null,
+)
+assert.equal(parsePipMotionManifest({ ...manifest, rows: 1 }), null)
+assert.equal(parsePipMotionManifest({ ...manifest, pivot: [0, 0] }), null)
+assert.equal(
+  parsePipMotionManifest({
+    ...manifest,
+    clips: {
+      ...manifest.clips,
+      jump: { ...manifest.clips.jump, sourceImageIds: [1] },
+    },
+  }),
+  null,
+)
+assert.equal(
+  parsePipMotionManifest({
+    ...manifest,
+    clips: { ...manifest.clips, run: { ...manifest.clips.run, first: 31 } },
+  }),
+  null,
+)
+const pose = {
+  tick: 0,
+  climbing: false,
+  grounded: true,
+  vx: 0,
+  vy: 0,
+  landed: 0,
+  climbStride: 0,
+}
+assert.equal(pipMotionFrame(atlas, pose), 0)
+assert.equal(pipMotionFrame(atlas, { ...pose, tick: 60, vx: 2 }), 48)
+assert.equal(pipMotionFrame(atlas, { ...pose, grounded: false, vy: -10 }), 64)
+assert.equal(pipMotionFrame(atlas, { ...pose, grounded: false, vy: 10 }), 79)
+assert.equal(pipMotionFrame(atlas, { ...pose, landed: 6 }), 80)
+assert.equal(
+  pipMotionFrame(atlas, { ...pose, climbing: true, climbStride: 60 }),
+  112,
+)
+assert.equal(
+  drawPipMotion({} as CanvasRenderingContext2D, pose, 0, 0, 36, false),
+  false,
+  'headless retains the existing fallback',
+)

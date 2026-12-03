@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import {
   CAMPAIGN,
+  COPPER_HOUSE_LENGTH,
+  COPPER_HOUSE_START,
   enclosedPipeRooms,
   parseStage,
   SOLID_CRATE,
@@ -9,6 +11,7 @@ import {
 } from '../arcade/games/savePlumberLevels'
 import { HERO_TALL, PlumberRun } from '../arcade/games/savePlumberPreview'
 import { emptyInput, type ArcadeButton } from '../arcade/types'
+import { measureClearTime } from './reportSavePlumberClearTimes'
 
 const def = CAMPAIGN.find((stage) => stage.code === '1-2')!
 const stage = parseStage(def)
@@ -143,11 +146,15 @@ console.log('Save the Plumber Copper Greenhouses shed and chimney: OK')
   )
   crossing.update(emptyInput())
   const decks = crossing.platforms.filter(
-    (p) => p.kind === 'piston' && p.baseX >= 300 * TILE,
+    (p) => p.kind === 'piston' && p.baseX >= (300 + COPPER_HOUSE_LENGTH) * TILE,
   )
   assert.equal(decks.length, 3)
   assert.equal(new Set(decks.map((p) => p.phase)).size, 3)
-  assert.equal(crossing.vents.filter((v) => v.x >= 300 * TILE).length, 4)
+  assert.equal(
+    crossing.vents.filter((v) => v.x >= (300 + COPPER_HOUSE_LENGTH) * TILE)
+      .length,
+    4,
+  )
   for (const deck of decks) {
     const heights = Array.from(
       { length: 220 },
@@ -158,7 +165,7 @@ console.log('Save the Plumber Copper Greenhouses shed and chimney: OK')
   }
   // Start just before the authored Test; no fixture modifies the terrain,
   // motion, collision or steam. All crossing movement is actual input.
-  crossing.hero.x = 298.5 * TILE
+  crossing.hero.x = (298.5 + COPPER_HOUSE_LENGTH) * TILE
   crossing.hero.y = 14 * TILE - HERO_TALL
   crossing.hero.vx = crossing.hero.vy = 0
   crossing.ground = true
@@ -196,9 +203,25 @@ console.log('Save the Plumber Copper Greenhouses shed and chimney: OK')
     step()
   for (let i = 0; i < 120; i++) {
     step(['right', 'a'], i === 0 ? ['a'] : [])
-    if (crossing.ground && crossing.hero.x > 318 * TILE) break
+    if (crossing.ground && crossing.hero.x > (318 + COPPER_HOUSE_LENGTH) * TILE)
+      break
   }
-  assert.ok(crossing.ground && crossing.hero.x > 318 * TILE)
+  assert.ok(
+    crossing.ground && crossing.hero.x > (318 + COPPER_HOUSE_LENGTH) * TILE,
+  )
   assert.equal(crossing.hearts, hearts, 'clears without steam damage')
   assert.equal(crossing.deaths, 0)
+}
+
+{
+  assert.equal(stage.cols, 351 + COPPER_HOUSE_LENGTH)
+  assert.ok(
+    run.checkpoints.filter(
+      (checkpoint) => checkpoint.x > COPPER_HOUSE_START * TILE,
+    ).length >= 3,
+  )
+  const clear = measureClearTime(1)
+  assert.ok(clear.cleared, 'expanded greenhouse main route clears')
+  assert.equal(clear.deaths, 0, 'expert route clears without deaths')
+  console.log(`Copper Greenhouses full route: ${clear.seconds}s`)
 }

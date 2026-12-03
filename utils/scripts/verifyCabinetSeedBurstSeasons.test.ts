@@ -141,6 +141,10 @@ type Gardener = {
   pouch: string[]
   seed: number
   bouncing: boolean
+  gloves: boolean
+  wellies: boolean
+  trellis: number
+  bee: boolean
 }
 type Grump = {
   kind: string
@@ -758,3 +762,60 @@ for (const step of [7, 15]) {
   assert.ok(g.over, 'an idle run ends')
 }
 console.log('seed burst seasons ok')
+
+
+// Equipment is authored as dedicated hidden pickups. Exercise real controls,
+// and keep the two existing season campaigns and their boss probes intact.
+{
+  const g = at(14, 19) as Inner & {
+    pickUp(gd: Gardener): void
+    catchGardener(gd: Gardener, why: string): void
+    canWalk(gd: Gardener, x: number, y: number): boolean
+  }
+  const gd = g.gardeners[0]!
+  for (const item of ['gloves', 'wellies', 'trellis', 'bee'])
+    assert.ok([...g.hidden.values()].includes(item), 'hidden equipment: ' + item)
+  const pickup = (item: string) => {
+    g.powers.set(key(gd.tx, gd.ty), item)
+    g.pickUp(gd)
+  }
+  place(gd, 1, 1)
+  g.grid[key(2, 1)] = 2
+  g.grid[key(3, 1)] = 0
+  gd.facing = { dx: 1, dy: 0 }
+  pickup('gloves')
+  g.update(tap('a'))
+  assert.ok(g.pods.some(p => p.x === 3 && p.y === 1), 'gloves lob over hedge')
+  pickup('trellis')
+  assert.equal(gd.trellis, 1200)
+  assert.ok(g.canWalk(gd, 2, 1))
+  assert.ok(!g.canWalk(gd, 0, 1), 'stone still blocks trellis boots')
+  gd.trellis = 1
+  g.update(empty())
+  assert.equal(gd.trellis, 0)
+  assert.ok(!g.canWalk(gd, 2, 1))
+  pickup('bee')
+  const spares = g.spares
+  gd.safe = 0
+  g.catchGardener(gd, 'TEST BUMP')
+  assert.equal(gd.bee, false)
+  assert.equal(g.spares, spares)
+  assert.equal(gd.down, 0)
+  gd.safe = 0
+  g.catchGardener(gd, 'TEST BUMP')
+  assert.equal(g.spares, spares - 1)
+}
+{
+  const g = at(0) as Inner & { pickUp(gd: Gardener): void }
+  const gd = g.gardeners[0]!
+  place(gd, 1, 1)
+  g.powers.set(key(1, 1), 'wellies')
+  g.pickUp(gd)
+  gd.safe = 0
+  g.update(tap('a'))
+  run(g, FUSE + 4)
+  assert.equal(gd.down, 0, 'wellies protect from own blooms')
+  g.buildStep(1)
+  assert.equal(gd.wellies, false, 'wellies last one plot')
+}
+console.log('Seed Burst: lob gloves, timed trellis, one-hit bee and own-bloom wellies')

@@ -51,6 +51,8 @@ export type GrumpScript = Partial<
 export type BonusKind = 'butterfly-release' | 'sprinkler-dash'
 export type BossKind = 'bramblebeard' | 'hector'
 
+export type GardenUpgrade = 'gloves' | 'wellies' | 'trellis' | 'bee'
+
 export type PlotData = {
   id: string
   name: string
@@ -66,6 +68,8 @@ export type PlotData = {
   bell: readonly [GrumpKind, GrumpKind, GrumpKind]
   /** Seed packets hidden in this plot's hedges, one per variety. */
   offers: readonly Variety[]
+  /** Optional equipment hidden under a dedicated hedge, never replacing the gate. */
+  upgrades?: readonly GardenUpgrade[]
   /** Share of the other hedges hiding a seed packet, fertiliser or quick boots. */
   powers: number
   /** Seconds before the Grumble Cloud rolls in (a Bonus Bed's whole length). */
@@ -503,6 +507,7 @@ const SUMMER: SeasonData = {
       },
       bell: ['bully', 'hopper', 'puffball'],
       offers: ['clover'],
+      upgrades: ['gloves', 'wellies', 'trellis', 'bee'],
       powers: 0.25,
       time: 150,
     },

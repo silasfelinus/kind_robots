@@ -28,6 +28,7 @@ import {
   clashNoteTrap,
   clashNoteBossRestore,
   clashNoteVolatile,
+  clashNoteVolatileShared,
   clashNoteSwarm,
 } from './clashCardNotes'
 import {
@@ -635,6 +636,10 @@ export function clashTraitText(
   }
   if (keyword !== 'volatile') return CLASH_TRAIT_TEXT[keyword]
   const burst = clashVolatileBurst(card, level)
+  if (clashNoteVolatileShared(card.id, level))
+    return (
+      'Volatile ' + burst + ': deals ' + burst + ' to every rival when it dies.'
+    )
   return 'Volatile ' + burst + ': deals ' + burst + ' when it dies.'
 }
 /** No changes to CARDS or the legacy battle engines. */
@@ -3088,7 +3093,11 @@ function casualties(s: ClashState): void {
           clashVolatileBurst(cardById(u.cardId), u.level),
           vest ? CORSET_BURST[clamp(vest, 1, 3) - 1]! : 0,
         ) * (ringmaster ? 2 : 1)
-      if (foe) damage(foe, burst)
+      const shared = clashNoteVolatileShared(u.cardId, u.level)
+        ? s.units.filter((v) => v.side !== u.side && v.hp > 0)
+        : []
+      if (shared.length) for (const v of shared) damage(v, burst)
+      else if (foe) damage(foe, burst)
       else s.boss[opponent(u.side)] -= burst
     }
     const vest = u.gearLevels?.fusevest ?? 0

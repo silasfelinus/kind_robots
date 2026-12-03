@@ -201,6 +201,16 @@ export const VOLATILE_BY_LEVEL: Record<string, Triple> = {
   // "Volatile should be much higher. Make it like 15 on level 3" (#1402, #1406)
   's1-fuse-alley': [3, 7, 15],
 }
+/** Card review #1402 (Greasepaint Fuse Mime): "volatile share should be
+ * all at level 3". From this level the burst hits every rival fighter
+ * instead of only the one across (the boss when the rival side is empty). */
+export const VOLATILE_SHARED_FROM: Record<string, number> = {
+  's1-mime-fuse': 3,
+}
+export function clashNoteVolatileShared(id: string, level: number): boolean {
+  const from = VOLATILE_SHARED_FROM[id]
+  return from !== undefined && level >= from
+}
 export function clashNoteVolatile(
   id: string,
   level: number,

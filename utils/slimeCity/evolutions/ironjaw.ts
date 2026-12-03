@@ -236,15 +236,22 @@ export const IRONJAW_EVOLUTIONS: Record<string, CardEvolution> = {
   // -> everybody clocks in and the whole block of alleys surges.
   // Trajectory: LATE BLOOMER (positional at L3). Counterplay: the surge
   // ends at round end; stun the target or the neighbors before they swing.
+  // Card review #1398 (Silas): "This feels very close to other power ups
+  // ... we usually want to differentiate." Ironjaw's overtime comes with
+  // union safety gear: the worker is plated at every level, unlike the
+  // catgirl and bloodfairy boosts.
   's1-hydraulic-shift': {
     levelOneText: 'Push one worker into an immediate extra-power shift.',
-    2: stage('Time and a Half', [on('enter', sharpen(1, 'target'))]),
+    1: stage('Hard Hat Shift', [on('enter', guard(2, 'target'))]),
+    2: stage('Time and a Half', [
+      on('enter', sharpen(1, 'target'), armor(1, 'target')),
+    ]),
     3: stage('Everybody Clocks In', [
       on(
         'enter',
         sharpen(1, 'target'),
+        armor(1, 'target'),
         power(2, 'adjacentAllies'),
-        guard(1, 'adjacentAllies'),
       ),
     ]),
   },

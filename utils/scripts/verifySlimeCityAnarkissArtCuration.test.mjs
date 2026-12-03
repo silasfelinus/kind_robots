@@ -88,7 +88,7 @@ test('ANARKISS round 3 redesign is curated per slot against the current art', ()
   )
   assert.equal(new Set(roundThree.map((e) => e.asset)).size, 122)
   assert.equal(new Set(roundThree.map((e) => e.imageId)).size, 122)
-  assert.equal(roundThree.filter((e) => e.verdict === 'adopt').length, 91)
+  assert.equal(roundThree.filter((e) => e.verdict === 'adopt').length, 88)
   for (const entry of roundThree) {
     assert.ok(['adopt', 'keep-current'].includes(entry.verdict), entry.asset)
     if (entry.verdict === 'adopt') {

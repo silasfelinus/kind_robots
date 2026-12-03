@@ -6,7 +6,7 @@ label: Superfamous Deck
 title: Superfamous NPC Deck
 subtitle: 48 characters, six roles each
 summary: Review the NPC deck and role powers.
-description: 'Admin console for Superfamous: all 48 NPCs with their art and draft power for each role (Sidekick, Love Interest, Personal Nemesis, Nemesis''s Partner, Super Team and Grand Villain). Edit a role''s power or ask for an art revamp and send it to Conductor.'
+description: "Admin console for Superfamous: all 48 NPCs with their art and draft power for each role (Sidekick, Love Interest, Personal Nemesis, Nemesis's Partner, Super Team and Grand Villain). Edit a role's power or ask for an art revamp and send it to Conductor."
 icon: kind-icon:cards
 route: /admin/superfamous
 sort: 145

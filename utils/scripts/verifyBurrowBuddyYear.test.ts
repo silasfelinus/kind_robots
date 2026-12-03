@@ -29,13 +29,17 @@ const spring = JSON.parse(
   ),
 ) as { seed: number; inputs: number[] }
 function create(): Game {
-  return burrowBuddy.create({
+  const game = burrowBuddy.create({
     rng: mulberry32(spring.seed),
     sound: { play: () => {} },
     demo: false,
     hiScore: 0,
     selectScreen: true,
   }) as Game
+  const select = emptyInput()
+  select.pressed.a = true
+  game.update(select)
+  return game
 }
 function unpack(mask: number): InputFrame {
   const f = emptyInput()

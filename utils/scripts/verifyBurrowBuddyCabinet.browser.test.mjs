@@ -33,6 +33,12 @@ try {
       await page.waitForFunction(() =>
         window.__burrows?.some((entry) => !entry.demo),
       )
+      await wait(80)
+      if (shots)
+        await page.locator('#cabinet canvas').first().screenshot({
+          path: path.join(shots, 'mode-menu-' + width + '.png'),
+        })
+      await page.keyboard.press('Enter')
       await page.evaluate(() => {
         const game = window.__burrows.filter((entry) => !entry.demo).at(-1).game
         game.setPlayers(2)

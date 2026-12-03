@@ -352,13 +352,14 @@ export const ARCADE_GAMES: ArcadeGameMeta[] = [
     title: 'Burrow Buddy',
     riffsOn: 'Dig Dug',
     blurb:
-      'Tunnel through a garden in layers of soil. Puff bubbles at grumpy grubs until they swell up and float gently away, or dig under a turnip and drop it on a whole group for a bonus. Grubs drift through the soil as ghosts when they get bored, beetles breathe fire from the second garden, and two turnips bring out a veggie bonus that grows richer the deeper you dig.',
+      'Restore 24 seasonal gardens, drop turnips and shifting soil blocks, rescue creatures and collect Golden Seeds. Face five bosses and the Warm Deep finale, discover the Moonlit Greenhouse and Second Year. Play with two Buddies, race unlocked garden trials, earn medals or dig ever deeper in ranked Deep Dig.',
     howTo: [
       'ARROWS  DIG',
       'A  PUFF BUBBLES',
-      'PUFF 4 TIMES = POP',
-      'DROP TURNIPS ON GRUBS',
-      'WATCH FOR FIRE',
+      'B  SPRINKLER TOOL',
+      'DROP TURNIPS AND SLUMPS',
+      'DEEP DIG IS RANKED',
+      'TWO BUDDIES SHARE LIVES',
     ],
     width: 256,
     height: 262,

@@ -40,7 +40,15 @@
 
 import { createBonus } from '../cocoaCounter/bonus'
 import { mulberry32 } from '../curve'
-import { COCOA_BONUSES, COCOA_MEDALS, HANDOFF_POINTS, TIP_MEDAL, cocoaMedalMask, dailySpecial, medalKey } from '../cocoaCounter/modes'
+import {
+  COCOA_BONUSES,
+  COCOA_MEDALS,
+  HANDOFF_POINTS,
+  TIP_MEDAL,
+  cocoaMedalMask,
+  dailySpecial,
+  medalKey,
+} from '../cocoaCounter/modes'
 import { emptyInput } from '../types'
 import type { BonusRound } from '../cocoaCounter/bonus'
 import { COCOA_MUSIC } from '../cocoaCounter/music'
@@ -243,10 +251,47 @@ type Gull = {
   y: number
 }
 type Snowball = { row: number; x: number }
-type Stage = 'menu' | 'title' | 'play' | 'bonus' | 'shop' | 'tourEnd' | 'bonusMenu' | 'medals' | 'modeEnd'
-type MenuItem = 'continue' | 'tour' | 'endless' | 'double' | 'daily' | 'bonusBar' | 'medals' | 'battle'
-type Seat = { row: number; x: number; walkFrom: number; pouring: Pour | null; prevUp: boolean; prevDown: boolean; bonked: number; lastPourTick: number; lastCatchTick: number }
-const secondSeat = (): Seat => ({ row: 2, x: TAP_X, walkFrom: TAP_X, pouring: null, prevUp: false, prevDown: false, bonked: 0, lastPourTick: -999, lastCatchTick: -999 })
+type Stage =
+  | 'menu'
+  | 'title'
+  | 'play'
+  | 'bonus'
+  | 'shop'
+  | 'tourEnd'
+  | 'bonusMenu'
+  | 'medals'
+  | 'modeEnd'
+type MenuItem =
+  | 'continue'
+  | 'tour'
+  | 'endless'
+  | 'double'
+  | 'daily'
+  | 'bonusBar'
+  | 'medals'
+  | 'battle'
+type Seat = {
+  row: number
+  x: number
+  walkFrom: number
+  pouring: Pour | null
+  prevUp: boolean
+  prevDown: boolean
+  bonked: number
+  lastPourTick: number
+  lastCatchTick: number
+}
+const secondSeat = (): Seat => ({
+  row: 2,
+  x: TAP_X,
+  walkFrom: TAP_X,
+  pouring: null,
+  prevUp: false,
+  prevDown: false,
+  bonked: 0,
+  lastPourTick: -999,
+  lastCatchTick: -999,
+})
 type Tip = {
   row: number
   x: number
@@ -975,8 +1020,11 @@ class CocoaCounter implements ArcadeGameInstance {
       this.earnedHandoff = this.stored.handoff === true
       this.dailyBest = this.stored.dailyBest
       // Older saves prove that the preceding cafes' bonuses were reached.
-      const passed = this.completed ? MAIN_VENUES.length : this.stored.tour?.venue ?? 0
-      for (const venue of MAIN_VENUES.slice(0, passed)) this.bonusUnlocked.add(venue.bonus)
+      const passed = this.completed
+        ? MAIN_VENUES.length
+        : (this.stored.tour?.venue ?? 0)
+      for (const venue of MAIN_VENUES.slice(0, passed))
+        this.bonusUnlocked.add(venue.bonus)
     }
     this.startRound(1)
     if (options.selectScreen && !this.demo) this.openMenu()
@@ -998,19 +1046,33 @@ class CocoaCounter implements ArcadeGameInstance {
       ...(this.dailyBest ? ['daily-clear'] : []),
       ...(this.bonusPlayed.size === COCOA_BONUSES.length ? ['bonus-bar'] : []),
       ...(this.trueEnding ? ['rainbow-tour'] : []),
-      ...(values.length === 24 && values.every((v) => v === 7) ? ['medal-master'] : []),
+      ...(values.length === 24 && values.every((v) => v === 7)
+        ? ['medal-master']
+        : []),
     ]
   }
 
   private seatState(): Seat {
-    return { row: this.row, x: this.x, walkFrom: this.walkFrom, pouring: this.pouring, prevUp: this.prevUp, prevDown: this.prevDown, bonked: this.bonked, lastPourTick: this.lastPourTick, lastCatchTick: this.lastCatchTick }
+    return {
+      row: this.row,
+      x: this.x,
+      walkFrom: this.walkFrom,
+      pouring: this.pouring,
+      prevUp: this.prevUp,
+      prevDown: this.prevDown,
+      bonked: this.bonked,
+      lastPourTick: this.lastPourTick,
+      lastCatchTick: this.lastCatchTick,
+    }
   }
   // Swap only per-seat state; both baristas use the same rules and shared floor.
   private withPartner(fn: () => void) {
     const first = this.seatState()
     Object.assign(this, this.partner)
     this.activeSeat = 1
-    try { fn() } finally {
+    try {
+      fn()
+    } finally {
       this.partner = this.seatState()
       Object.assign(this, first)
       this.activeSeat = 0
@@ -1021,20 +1083,37 @@ class CocoaCounter implements ArcadeGameInstance {
     if (next !== this.seats) this.partner = secondSeat()
     this.seats = next
     if (this.stage === 'menu') this.openMenu()
-    if (this.mode === 'battle' && next === 1 && this.stage === 'play') this.finishMode('BATTLE ENDED', 'SECOND BARISTA LEFT')
+    if (this.mode === 'battle' && next === 1 && this.stage === 'play')
+      this.finishMode('BATTLE ENDED', 'SECOND BARISTA LEFT')
   }
   private seatAt(row: number, x: number): 0 | 1 | null {
     if (row === this.row && Math.abs(x - this.x) <= CATCH_RANGE) return 0
-    if (this.seats === 2 && row === this.partner.row && Math.abs(x - this.partner.x) <= CATCH_RANGE) return 1
+    if (
+      this.seats === 2 &&
+      row === this.partner.row &&
+      Math.abs(x - this.partner.x) <= CATCH_RANGE
+    )
+      return 1
     return null
   }
 
   get scoreBoard(): string | null {
-    return this.mode === 'battle' || this.mode === 'bonusBar' || this.mode === 'daily' ? null : 'cocoa-counter'
+    return this.mode === 'battle' ||
+      this.mode === 'bonusBar' ||
+      this.mode === 'daily'
+      ? null
+      : 'cocoa-counter'
   }
 
   get music(): MusicLoop | null {
-    if (this.demo || this.over || this.stage === 'menu' || this.stage === 'bonusMenu' || this.stage === 'medals') return null
+    if (
+      this.demo ||
+      this.over ||
+      this.stage === 'menu' ||
+      this.stage === 'bonusMenu' ||
+      this.stage === 'medals'
+    )
+      return null
     if (this.stage === 'bonus') return COCOA_MUSIC.bonus
     if (this.mode === 'tour' && this.shift === RUSH_HOUR)
       return COCOA_MUSIC.rush
@@ -1140,7 +1219,12 @@ class CocoaCounter implements ArcadeGameInstance {
     this.rng = mulberry32(this.daily.seed)
     this.venueIndex = this.daily.venue
     this.startShift(this.daily.shift)
-    this.banner = { text: 'DAILY SPECIAL', sub: this.daily.day, note: this.venue.name, ticks: 150 }
+    this.banner = {
+      text: 'DAILY SPECIAL',
+      sub: this.daily.day,
+      note: this.venue.name,
+      ticks: 150,
+    }
   }
   private startBattle() {
     this.mode = 'battle'
@@ -1151,7 +1235,12 @@ class CocoaCounter implements ArcadeGameInstance {
     this.startShift(2)
     this.rules.robots = 20
     this.toSpawn = 20
-    this.banner = { text: 'BARISTA BATTLE', sub: 'MOST HAPPY PATRONS WINS', note: 'TIP COINS BREAK TIES', ticks: 150 }
+    this.banner = {
+      text: 'BARISTA BATTLE',
+      sub: 'MOST HAPPY PATRONS WINS',
+      note: 'TIP COINS BREAK TIES',
+      ticks: 150,
+    }
   }
   private finishMode(title: string, line: string) {
     this.resultTitle = title
@@ -1161,17 +1250,27 @@ class CocoaCounter implements ArcadeGameInstance {
     this.banner = null
   }
   private battleResult() {
-    const diff = this.happy[0] - this.happy[1] || this.collectedTips[0] - this.collectedTips[1]
-    this.finishMode(diff === 0 ? 'DRAW!' : diff > 0 ? 'TEAL WINS!' : 'PINK WINS!', 'HAPPY PATRONS ' + this.happy[0] + ' : ' + this.happy[1])
+    const diff =
+      this.happy[0] - this.happy[1] ||
+      this.collectedTips[0] - this.collectedTips[1]
+    this.finishMode(
+      diff === 0 ? 'DRAW!' : diff > 0 ? 'TEAL WINS!' : 'PINK WINS!',
+      'HAPPY PATRONS ' + this.happy[0] + ' : ' + this.happy[1],
+    )
   }
   private updateExtraMenu(input: InputFrame) {
     if (input.pressed.b) return this.openMenu()
     const size = this.stage === 'medals' ? VENUES.length : COCOA_BONUSES.length
-    if (input.pressed.up || input.pressed.left) this.extraCursor = (this.extraCursor + size - 1) % size
-    if (input.pressed.down || input.pressed.right) this.extraCursor = (this.extraCursor + 1) % size
+    if (input.pressed.up || input.pressed.left)
+      this.extraCursor = (this.extraCursor + size - 1) % size
+    if (input.pressed.down || input.pressed.right)
+      this.extraCursor = (this.extraCursor + 1) % size
     if (this.stage === 'bonusMenu' && input.pressed.a) {
       const id = COCOA_BONUSES[this.extraCursor]!
-      if (!this.bonusUnlocked.has(id)) { this.sound.play('warn'); return }
+      if (!this.bonusUnlocked.has(id)) {
+        this.sound.play('warn')
+        return
+      }
       this.mode = 'bonusBar'
       this.bonus = createBonus(id, this.rng, this.extraCursor)
       this.stage = 'bonus'
@@ -1225,8 +1324,12 @@ class CocoaCounter implements ArcadeGameInstance {
       tour,
       ...(this.completed ? { completed: true } : {}),
       ...(this.trueEnding ? { trueEnding: true } : {}),
-      ...(Object.keys(this.medals).length ? { medals: { ...this.medals } } : {}),
-      ...(this.bonusUnlocked.size ? { bonusUnlocked: [...this.bonusUnlocked] } : {}),
+      ...(Object.keys(this.medals).length
+        ? { medals: { ...this.medals } }
+        : {}),
+      ...(this.bonusUnlocked.size
+        ? { bonusUnlocked: [...this.bonusUnlocked] }
+        : {}),
       ...(this.bonusPlayed.size ? { bonusPlayed: [...this.bonusPlayed] } : {}),
       ...(this.earnedHandoff ? { handoff: true } : {}),
       ...(this.dailyBest ? { dailyBest: this.dailyBest } : {}),
@@ -1303,9 +1406,18 @@ class CocoaCounter implements ArcadeGameInstance {
     if (this.mode === 'endless') return this.startRound(this.level + 1)
     if (this.mode === 'battle') return this.battleResult()
     if (this.mode === 'daily') {
-      this.dailyBest = { day: this.daily.day, score: Math.max(this.dailyBest?.day === this.daily.day ? this.dailyBest.score : 0, this.score) }
+      this.dailyBest = {
+        day: this.daily.day,
+        score: Math.max(
+          this.dailyBest?.day === this.daily.day ? this.dailyBest.score : 0,
+          this.score,
+        ),
+      }
       this.writeSave()
-      return this.finishMode('DAILY COMPLETE!', this.daily.day + '  BEST ' + this.dailyBest.score)
+      return this.finishMode(
+        'DAILY COMPLETE!',
+        this.daily.day + '  BEST ' + this.dailyBest.score,
+      )
     }
     if (this.shift < RUSH_HOUR) return this.startShift(this.shift + 1)
     if (this.venue.id === 'rainbow') return this.finishTour(true)
@@ -1391,9 +1503,11 @@ class CocoaCounter implements ArcadeGameInstance {
     if (this.over) return
     const controls = this.demo ? this.demoInput() : input
     if (this.stage === 'menu') return this.updateMenu(controls)
-    if (this.stage === 'bonusMenu' || this.stage === 'medals') return this.updateExtraMenu(controls)
+    if (this.stage === 'bonusMenu' || this.stage === 'medals')
+      return this.updateExtraMenu(controls)
     if (this.stage === 'modeEnd') {
-      if (controls.pressed.a || controls.pressed.b || --this.stageTicks <= 0) this.over = true
+      if (controls.pressed.a || controls.pressed.b || --this.stageTicks <= 0)
+        this.over = true
       return
     }
     if (this.stage === 'title') {
@@ -1442,11 +1556,12 @@ class CocoaCounter implements ArcadeGameInstance {
     if (this.singing > 0) this.singing--
     if (this.bonked > 0) this.bonked--
     this.move(controls)
-    if (this.seats === 2) this.withPartner(() => {
-      this.walkFrom = this.x
-      if (this.bonked > 0) this.bonked--
-      this.move(players?.[1] ?? emptyInput())
-    })
+    if (this.seats === 2)
+      this.withPartner(() => {
+        this.walkFrom = this.x
+        if (this.bonked > 0) this.bonked--
+        this.move(players?.[1] ?? emptyInput())
+      })
     if (this.beamUrn && --this.beamUrn.ticks <= 0) {
       const row = this.beamUrn.row
       this.beamUrn = null
@@ -2058,7 +2173,13 @@ class CocoaCounter implements ArcadeGameInstance {
         this.sound.play('pop')
         continue
       }
-      if (this.seats === 2 && ball.x < 900 && ball.row === this.partner.row && ball.x >= this.partner.x - 4 && !(ball.row === this.row && ball.x >= this.x - 4)) {
+      if (
+        this.seats === 2 &&
+        ball.x < 900 &&
+        ball.row === this.partner.row &&
+        ball.x >= this.partner.x - 4 &&
+        !(ball.row === this.row && ball.x >= this.x - 4)
+      ) {
         this.partner.bonked = BONK_TICKS
         this.partner.pouring = null
         ball.x = 999
@@ -2210,11 +2331,21 @@ class CocoaCounter implements ArcadeGameInstance {
             if (mug.back) this.catchHandBack(mug)
             else {
               this.catchEmpty(mug)
-              if (this.seats === 2 && this.mode !== 'battle' && mug.owner !== undefined && mug.owner !== seat) {
+              if (
+                this.seats === 2 &&
+                this.mode !== 'battle' &&
+                mug.owner !== undefined &&
+                mug.owner !== seat
+              ) {
                 this.handoffs++
                 this.earnedHandoff = true
                 this.addScore(HANDOFF_POINTS, this.x, rowY(this.row) - 22)
-                this.floaters.push({ x: this.x - 20, y: rowY(this.row) - 24, text: 'HAND-OFF!', life: 60 })
+                this.floaters.push({
+                  x: this.x - 20,
+                  y: rowY(this.row) - 24,
+                  text: 'HAND-OFF!',
+                  life: 60,
+                })
                 this.writeSave()
               }
             }
@@ -2495,7 +2626,9 @@ class CocoaCounter implements ArcadeGameInstance {
     this.partner.pouring = null
     if (!this.demo && this.mode === 'tour' && this.shift <= TOUR_SHIFTS) {
       const key = medalKey(this.venueIndex, this.shift)
-      const mask = (this.medals[key] ?? 0) | cocoaMedalMask(this.shiftClean, !this.shiftFailed, this.shiftTips)
+      const mask =
+        (this.medals[key] ?? 0) |
+        cocoaMedalMask(this.shiftClean, !this.shiftFailed, this.shiftTips)
       if (mask) this.medals[key] = mask
       this.writeSave()
     }
@@ -2896,7 +3029,11 @@ class CocoaCounter implements ArcadeGameInstance {
       for (const robot of this.robots) this.renderOrder(g, robot)
       if (this.lose === 0 || Math.floor(this.lose / 6) % 2)
         this.renderBartender(g)
-      if (this.seats === 2 && (this.lose === 0 || Math.floor(this.lose / 6) % 2)) this.withPartner(() => this.renderBartender(g))
+      if (
+        this.seats === 2 &&
+        (this.lose === 0 || Math.floor(this.lose / 6) % 2)
+      )
+        this.withPartner(() => this.renderBartender(g))
       for (const gull of this.gulls) this.renderGull(g, gull)
     }
     for (const p of this.particles) {
@@ -2915,7 +3052,12 @@ class CocoaCounter implements ArcadeGameInstance {
     if (this.stage === 'title') this.renderTitle(g)
     if (this.stage === 'shop') this.renderShop(g)
     if (this.stage === 'tourEnd') this.renderTourEnd(g)
-    if (this.stage === 'bonusMenu' || this.stage === 'medals' || this.stage === 'modeEnd') this.renderExtraMenu(g)
+    if (
+      this.stage === 'bonusMenu' ||
+      this.stage === 'medals' ||
+      this.stage === 'modeEnd'
+    )
+      this.renderExtraMenu(g)
     for (const f of this.floaters)
       drawText(g, f.text, f.x, f.y, {
         align: 'center',
@@ -3555,7 +3697,11 @@ class CocoaCounter implements ArcadeGameInstance {
       const color = this.activeSeat === 0 ? '#38bdf8' : '#f472b6'
       g.fillStyle = color
       g.fillRect(x - 6, y - 15, 12, 4)
-      drawText(g, String(this.activeSeat + 1), x, y - 29, { align: 'center', color, outline: INK })
+      drawText(g, String(this.activeSeat + 1), x, y - 29, {
+        align: 'center',
+        color,
+        outline: INK,
+      })
     }
     if (this.bonked > 0) {
       // Seeing stars after a snowball.
@@ -3621,7 +3767,15 @@ class CocoaCounter implements ArcadeGameInstance {
             ? 'THE COZY CAFE TOUR'
             : item === 'double'
               ? 'DOUBLE SHIFT'
-              : item === 'daily' ? 'DAILY SPECIAL' : item === 'bonusBar' ? 'BONUS BAR' : item === 'medals' ? 'MEDAL BOARD' : item === 'battle' ? 'BARISTA BATTLE' : 'ENDLESS SHIFT'
+              : item === 'daily'
+                ? 'DAILY SPECIAL'
+                : item === 'bonusBar'
+                  ? 'BONUS BAR'
+                  : item === 'medals'
+                    ? 'MEDAL BOARD'
+                    : item === 'battle'
+                      ? 'BARISTA BATTLE'
+                      : 'ENDLESS SHIFT'
       const on = i === m.cursor
       if (on) hudPanel(g, 30, 65 + i * step, W - 60, step - 1, RAMPS.earth)
       drawText(g, label, W / 2, 67 + i * step, {
@@ -3636,11 +3790,25 @@ class CocoaCounter implements ArcadeGameInstance {
         : m.items[m.cursor] === 'double'
           ? 'TWO PATRONS, FASTER EMPTIES, MORE ORDERS'
           : 'FIVE CAFES. FIVE GOLDEN MUGS UNLOCK THE DINER.'
-    drawText(g, m.items[m.cursor] === 'daily' ? this.daily.day : m.items[m.cursor] === 'bonusBar' ? 'REPLAY UNLOCKED BONUSES' : m.items[m.cursor] === 'medals' ? 'CHECK YOUR SHIFT MEDALS' : m.items[m.cursor] === 'battle' ? 'MOST HAPPY PATRONS WINS' : hint, W / 2, 178, {
-      align: 'center',
-      color: RAMPS.cream[4],
-      outline: INK,
-    })
+    drawText(
+      g,
+      m.items[m.cursor] === 'daily'
+        ? this.daily.day
+        : m.items[m.cursor] === 'bonusBar'
+          ? 'REPLAY UNLOCKED BONUSES'
+          : m.items[m.cursor] === 'medals'
+            ? 'CHECK YOUR SHIFT MEDALS'
+            : m.items[m.cursor] === 'battle'
+              ? 'MOST HAPPY PATRONS WINS'
+              : hint,
+      W / 2,
+      178,
+      {
+        align: 'center',
+        color: RAMPS.cream[4],
+        outline: INK,
+      },
+    )
     this.renderGoldenRow(g, 190)
     drawText(g, 'UP/DOWN, THEN A', W / 2, 220, {
       align: 'center',
@@ -3652,30 +3820,85 @@ class CocoaCounter implements ArcadeGameInstance {
   private renderExtraMenu(g: CanvasRenderingContext2D) {
     g.fillStyle = rgba(INK, 0.88)
     g.fillRect(0, 26, W, H - 26)
-    const title = this.stage === 'medals' ? 'MEDAL BOARD' : this.stage === 'bonusMenu' ? 'BONUS BAR' : this.resultTitle
-    drawText(g, title, W / 2, 44, { scale: 2, align: 'center', color: RAMPS.gold[4], outline: INK })
+    const title =
+      this.stage === 'medals'
+        ? 'MEDAL BOARD'
+        : this.stage === 'bonusMenu'
+          ? 'BONUS BAR'
+          : this.resultTitle
+    drawText(g, title, W / 2, 44, {
+      scale: 2,
+      align: 'center',
+      color: RAMPS.gold[4],
+      outline: INK,
+    })
     if (this.stage === 'bonusMenu') {
       COCOA_BONUSES.forEach((id, i) => {
         const y = 72 + i * 24
-        if (i === this.extraCursor) hudPanel(g, 22, y - 4, W - 44, 20, RAMPS.earth)
-        drawText(g, this.bonusUnlocked.has(id) ? BONUSES[id].name : 'LOCKED - ' + BONUSES[id].name, W / 2, y, { align: 'center', color: this.bonusUnlocked.has(id) ? RAMPS.cream[4] : RAMPS.cream[2] })
+        if (i === this.extraCursor)
+          hudPanel(g, 22, y - 4, W - 44, 20, RAMPS.earth)
+        drawText(
+          g,
+          this.bonusUnlocked.has(id)
+            ? BONUSES[id].name
+            : 'LOCKED - ' + BONUSES[id].name,
+          W / 2,
+          y,
+          {
+            align: 'center',
+            color: this.bonusUnlocked.has(id) ? RAMPS.cream[4] : RAMPS.cream[2],
+          },
+        )
       })
     } else if (this.stage === 'medals') {
       const venue = VENUES[this.extraCursor]!
-      drawText(g, '< ' + venue.name + ' >', W / 2, 76, { align: 'center', color: RAMPS.gold[3] })
-      drawText(g, 'SHIFT    NO SPILL    FULL HOUSE    BIG TIPPER', W / 2, 100, { align: 'center', color: RAMPS.cream[4] })
+      drawText(g, '< ' + venue.name + ' >', W / 2, 76, {
+        align: 'center',
+        color: RAMPS.gold[3],
+      })
+      drawText(g, 'SHIFT    NO SPILL    FULL HOUSE    BIG TIPPER', W / 2, 100, {
+        align: 'center',
+        color: RAMPS.cream[4],
+      })
       for (let shift = 1; shift <= TOUR_SHIFTS; shift++) {
         const mask = this.medals[medalKey(this.extraCursor, shift)] ?? 0
         const y = 110 + shift * 19
         drawText(g, String(shift), 32, y, { color: RAMPS.cream[4] })
-        ;[1, 2, 4].forEach((bit, i) => shadedOrb(g, 104 + 88 * i, y + 3, 5, mask & bit ? RAMPS.gold : RAMPS.steel))
+        ;[1, 2, 4].forEach((bit, i) =>
+          shadedOrb(
+            g,
+            104 + 88 * i,
+            y + 3,
+            5,
+            mask & bit ? RAMPS.gold : RAMPS.steel,
+          ),
+        )
       }
-      drawText(g, 'BIG TIPPER: ' + TIP_MEDAL + ' TIP COINS', W / 2, 206, { align: 'center', color: RAMPS.gold[3] })
+      drawText(g, 'BIG TIPPER: ' + TIP_MEDAL + ' TIP COINS', W / 2, 206, {
+        align: 'center',
+        color: RAMPS.gold[3],
+      })
     } else {
-      drawText(g, this.resultLine, W / 2, 94, { align: 'center', color: RAMPS.cream[4] })
-      if (this.mode === 'battle') drawText(g, 'TIP COINS ' + this.collectedTips[0] + ' : ' + this.collectedTips[1], W / 2, 122, { align: 'center', color: RAMPS.gold[4] })
+      drawText(g, this.resultLine, W / 2, 94, {
+        align: 'center',
+        color: RAMPS.cream[4],
+      })
+      if (this.mode === 'battle')
+        drawText(
+          g,
+          'TIP COINS ' + this.collectedTips[0] + ' : ' + this.collectedTips[1],
+          W / 2,
+          122,
+          { align: 'center', color: RAMPS.gold[4] },
+        )
     }
-    drawText(g, this.stage === 'modeEnd' ? 'A TO FINISH' : 'DIRECTIONS  A SELECT  B BACK', W / 2, 225, { align: 'center', color: RAMPS.cream[4] })
+    drawText(
+      g,
+      this.stage === 'modeEnd' ? 'A TO FINISH' : 'DIRECTIONS  A SELECT  B BACK',
+      W / 2,
+      225,
+      { align: 'center', color: RAMPS.cream[4] },
+    )
   }
 
   /** The golden mugs won so far, one slot per venue. */
@@ -3883,7 +4106,15 @@ class CocoaCounter implements ArcadeGameInstance {
     }
     this.renderCozyPanel(g, 163, 3)
     if (this.seats === 2 && this.stage === 'play') {
-      drawText(g, this.mode === 'battle' ? 'P1 ' + this.happy[0] + '  P2 ' + this.happy[1] : 'HAND-OFFS ' + this.handoffs, W / 2, H - 8, { align: 'center', color: RAMPS.gold[4], outline: INK })
+      drawText(
+        g,
+        this.mode === 'battle'
+          ? 'P1 ' + this.happy[0] + '  P2 ' + this.happy[1]
+          : 'HAND-OFFS ' + this.handoffs,
+        W / 2,
+        H - 8,
+        { align: 'center', color: RAMPS.gold[4], outline: INK },
+      )
     }
     hudPanel(g, W - 86, 3, 83, 20, RAMPS.earth)
     drawText(g, `HI ${Math.max(this.hiScore, this.score)}`, W - 8, 5, {

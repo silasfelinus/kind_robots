@@ -86,7 +86,13 @@ try {
         )
         assert.deepEqual(
           await page.evaluate(() => window.__cocoa.save),
-          { ...checkpoint, bonusUnlocked: ['mixup', 'coconuts', 'stack', 'leaves'].slice(0, venue.index) },
+          {
+            ...checkpoint,
+            bonusUnlocked: ['mixup', 'coconuts', 'stack', 'leaves'].slice(
+              0,
+              venue.index,
+            ),
+          },
           'Continue preserves the venue checkpoint and recovers reached bonuses',
         )
         await capture(page, `${venue.id}-title`, width, height)
@@ -160,27 +166,55 @@ try {
     }
   }
   for (const [width, height] of layouts) {
-    const { page, context, errors } = await openCabinet(browser, fixture, { slug, width, height, seats: 2, storage: { [saveKey]: { [slug]: { v: 1, golden: [], tour: null, bonusUnlocked: ['mixup'] } } } })
+    const { page, context, errors } = await openCabinet(browser, fixture, {
+      slug,
+      width,
+      height,
+      seats: 2,
+      storage: {
+        [saveKey]: {
+          [slug]: { v: 1, golden: [], tour: null, bonusUnlocked: ['mixup'] },
+        },
+      },
+    })
     try {
       await press(page, 'Enter')
-      await page.waitForFunction(() => { window.__cocoa = window.__cocoas?.find((entry) => !entry.demo)?.game; return window.__cocoa?.menu?.items.includes('battle') })
+      await page.waitForFunction(() => {
+        window.__cocoa = window.__cocoas?.find((entry) => !entry.demo)?.game
+        return window.__cocoa?.menu?.items.includes('battle')
+      })
       await capture(page, 'two-barista-menu', width, height)
-      await page.evaluate(() => { const game = window.__cocoa; game.menu.cursor = game.menu.items.indexOf('battle') })
+      await page.evaluate(() => {
+        const game = window.__cocoa
+        game.menu.cursor = game.menu.items.indexOf('battle')
+      })
       await press(page, 'Space')
       await page.waitForFunction(() => window.__cocoa.mode === 'battle')
       const row = await page.evaluate(() => window.__cocoa.partner.row)
       await press(page, 'ArrowUp')
-      await page.waitForFunction((row) => window.__cocoa.partner.row !== row, row)
+      await page.waitForFunction(
+        (row) => window.__cocoa.partner.row !== row,
+        row,
+      )
       assert.equal(await page.evaluate(() => window.__cocoa.row), 0)
       await capture(page, 'barista-battle', width, height)
-      await page.evaluate(() => { const game = window.__cocoa; game.update = () => {}; game.battleResult() })
+      await page.evaluate(() => {
+        const game = window.__cocoa
+        game.update = () => {}
+        game.battleResult()
+      })
       await capture(page, 'battle-result', width, height)
       for (const stage of ['medals', 'bonusMenu']) {
-        await page.evaluate((stage) => { window.__cocoa.stage = stage; window.__cocoa.extraCursor = 0 }, stage)
+        await page.evaluate((stage) => {
+          window.__cocoa.stage = stage
+          window.__cocoa.extraCursor = 0
+        }, stage)
         await capture(page, stage, width, height)
       }
       assert.deepEqual(errors, [])
-    } finally { await context.close() }
+    } finally {
+      await context.close()
+    }
   }
 } finally {
   await browser.close()

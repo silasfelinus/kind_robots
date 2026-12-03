@@ -17,7 +17,8 @@ export const TOWER_TOKEN_ART = {
   'stitch-kit': 284095,
   'loaded-draw': 284096,
   // TOWER-MODIFIERS-ROUND-2 (2026-12-02 PT), contact-sheet reviewed. Cold
-  // Open (a literal leather shoe) re-renders and shows the vault meanwhile.
+  // Open came from TOWER-MODIFIERS-REDO-1 (the first render was a shoe).
+  'cold-open': 284698,
   'rat-parade': 284526,
   'butchers-cut': 284527,
   'fresh-ink': 284528,
@@ -29,8 +30,8 @@ export const TOWER_TOKEN_ART = {
   'house-always-wins': 284535,
 } as Readonly<Partial<Record<TowerModifierId | TowerRelicId, number>>>
 
-/** The slot machine key art (TOWER-MODIFIERS-ROUND-2); the vault until curated. */
-export const TOWER_SLOT_ART: number | null = null
+/** The slot machine key art (TOWER-MODIFIERS-REDO-1, unlettered). */
+export const TOWER_SLOT_ART: number | null = 284699
 
 /** The Modifier Vault scene, shown for a reel symbol still being painted. */
 export const TOWER_SYMBOL_FALLBACK_ART = 284118

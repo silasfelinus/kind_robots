@@ -6,6 +6,7 @@ import {
 } from '../slimeCity/allianceTower'
 import {
   TOWER_MAP_ART,
+  TOWER_SLOT_ART,
   TOWER_SYMBOL_FALLBACK_ART,
   TOWER_TOKEN_ART,
   towerTokenArt,
@@ -22,16 +23,26 @@ const ids = [
 // Rare and jackpot symbols (round 2) show the vault until curated.
 for (const modifier of TOWER_MODIFIERS)
   assert.ok(towerTokenArt(modifier.id) > 0, modifier.id + ' has a painting')
-// Round 2 keepers (2026-12-02 PT): nine reel symbols; Cold Open and the slot
-// machine re-render (literal shoe; lettered sign) and show the vault.
+// Round 2 keepers (2026-12-02 PT): nine reel symbols, plus Cold Open and the
+// slot machine from the redo round (a literal shoe; a lettered sign).
 assert.deepEqual(
   TOWER_MODIFIERS.filter((m) => m.rarity !== 'common')
     .map((m) => TOWER_TOKEN_ART[m.id])
     .filter(Boolean)
     .sort(),
-  [284526, 284527, 284528, 284529, 284530, 284531, 284532, 284534, 284535],
+  [
+    284526, 284527, 284528, 284529, 284530, 284531, 284532, 284534, 284535,
+    284698,
+  ],
 )
-assert.equal(towerTokenArt('cold-open'), TOWER_SYMBOL_FALLBACK_ART)
+assert.equal(towerTokenArt('cold-open'), 284698)
+assert.equal(TOWER_SLOT_ART, 284699)
+for (const modifier of TOWER_MODIFIERS)
+  assert.notEqual(
+    towerTokenArt(modifier.id),
+    TOWER_SYMBOL_FALLBACK_ART,
+    modifier.id + ' has its own painting',
+  )
 assert.equal(new Set(ids).size, 14)
 assert.deepEqual(
   ids.slice(0, 13).sort((a, b) => a - b),

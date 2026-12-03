@@ -512,5 +512,774 @@
       "imageId": 269791,
       "verdict": "keep"
     }
-  ]
+  ],
+  "roundThree": {
+    "source": "conductor/projects/slime-city/art/ANARKISS-REDESIGN-ROUND-3.yaml",
+    "note": "2026-12-03 PT (slime-city/t-075): all 122 goth glam dark-cirque redesign renders fetched through the authenticated image endpoint (122/122 OK) and compared per slot, side by side with the painting it would replace, on contact sheets. 91 adopted: they read clearly more goth, butoh, tattooed and dark cirque, every figure adult, no painted lettering. 31 keep the current painting: the 24 slots the 2026-12-02 design pass already repainted as named characters, Wrong Side of the Curtain (empty curtains, the blast and cast missing) and Final Benediction (the dip-kiss redrawn as a conventional couple instead of the briefed androgynous butoh performer and fat curvy partner).",
+    "entries": [
+      {
+        "asset": "slime-city/cards/s1-mime-fuse",
+        "imageId": 283362,
+        "currentImageId": 269702,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/evolutions/s1-mime-fuse@2",
+        "imageId": 283363,
+        "currentImageId": 269734,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/evolutions/s1-mime-fuse@3",
+        "imageId": 283364,
+        "currentImageId": 269735,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/cards/s1-fuse-alley",
+        "imageId": 283365,
+        "currentImageId": 269706,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/evolutions/s1-fuse-alley@2",
+        "imageId": 283366,
+        "currentImageId": 269742,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/evolutions/s1-fuse-alley@3",
+        "imageId": 283367,
+        "currentImageId": 269743,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/cards/s3-riot-alley-prophet",
+        "imageId": 283368,
+        "currentImageId": 284246,
+        "verdict": "keep-current",
+        "reason": "the 2026-12-02 design pass named-character painting supersedes this slot"
+      },
+      {
+        "asset": "slime-city/evolutions/s3-riot-alley-prophet@2",
+        "imageId": 283369,
+        "currentImageId": 284247,
+        "verdict": "keep-current",
+        "reason": "the 2026-12-02 design pass named-character painting supersedes this slot"
+      },
+      {
+        "asset": "slime-city/evolutions/s3-riot-alley-prophet@3",
+        "imageId": 283370,
+        "currentImageId": 284248,
+        "verdict": "keep-current",
+        "reason": "the 2026-12-02 design pass named-character painting supersedes this slot"
+      },
+      {
+        "asset": "slime-city/cards/s3-riot-low-budget-grenade",
+        "imageId": 283385,
+        "currentImageId": 269720,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/evolutions/s3-riot-low-budget-grenade@2",
+        "imageId": 283386,
+        "currentImageId": 269770,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/evolutions/s3-riot-low-budget-grenade@3",
+        "imageId": 283387,
+        "currentImageId": 269771,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/cards/s3-riot-night-market-rocket",
+        "imageId": 283389,
+        "currentImageId": 284234,
+        "verdict": "keep-current",
+        "reason": "the 2026-12-02 design pass named-character painting supersedes this slot"
+      },
+      {
+        "asset": "slime-city/evolutions/s3-riot-night-market-rocket@2",
+        "imageId": 283390,
+        "currentImageId": 284680,
+        "verdict": "keep-current",
+        "reason": "the 2026-12-02 design pass named-character painting supersedes this slot"
+      },
+      {
+        "asset": "slime-city/evolutions/s3-riot-night-market-rocket@3",
+        "imageId": 283396,
+        "currentImageId": 284236,
+        "verdict": "keep-current",
+        "reason": "the 2026-12-02 design pass named-character painting supersedes this slot"
+      },
+      {
+        "asset": "slime-city/cards/s2-riot-fuse-lit-bicycle-courier",
+        "imageId": 283428,
+        "currentImageId": 269708,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/evolutions/s2-riot-fuse-lit-bicycle-courier@2",
+        "imageId": 283429,
+        "currentImageId": 269746,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/evolutions/s2-riot-fuse-lit-bicycle-courier@3",
+        "imageId": 283430,
+        "currentImageId": 269747,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/cards/s2-riot-fusebox-fireworks",
+        "imageId": 283431,
+        "currentImageId": 284228,
+        "verdict": "keep-current",
+        "reason": "the 2026-12-02 design pass named-character painting supersedes this slot"
+      },
+      {
+        "asset": "slime-city/evolutions/s2-riot-fusebox-fireworks@2",
+        "imageId": 283432,
+        "currentImageId": 284229,
+        "verdict": "keep-current",
+        "reason": "the 2026-12-02 design pass named-character painting supersedes this slot"
+      },
+      {
+        "asset": "slime-city/evolutions/s2-riot-fusebox-fireworks@3",
+        "imageId": 283433,
+        "currentImageId": 284230,
+        "verdict": "keep-current",
+        "reason": "the 2026-12-02 design pass named-character painting supersedes this slot"
+      },
+      {
+        "asset": "slime-city/cards/firebrand",
+        "imageId": 283434,
+        "currentImageId": 269691,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/evolutions/firebrand@2",
+        "imageId": 283435,
+        "currentImageId": 276426,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/evolutions/firebrand@3",
+        "imageId": 283436,
+        "currentImageId": 276427,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/cards/badluck",
+        "imageId": 283437,
+        "currentImageId": 269695,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/evolutions/badluck@2",
+        "imageId": 283438,
+        "currentImageId": 276434,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/evolutions/badluck@3",
+        "imageId": 283439,
+        "currentImageId": 276435,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/cards/drink",
+        "imageId": 283440,
+        "currentImageId": 269699,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/evolutions/drink@2",
+        "imageId": 283441,
+        "currentImageId": 276442,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/evolutions/drink@3",
+        "imageId": 283442,
+        "currentImageId": 276443,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/cards/s1-blast-radius",
+        "imageId": 283443,
+        "currentImageId": 269703,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/evolutions/s1-blast-radius@2",
+        "imageId": 283444,
+        "currentImageId": 269736,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/evolutions/s1-blast-radius@3",
+        "imageId": 283445,
+        "currentImageId": 269737,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/cards/s1-volunteer-vest",
+        "imageId": 283446,
+        "currentImageId": 269707,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/evolutions/s1-volunteer-vest@2",
+        "imageId": 283447,
+        "currentImageId": 269744,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/evolutions/s1-volunteer-vest@3",
+        "imageId": 283448,
+        "currentImageId": 269745,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/cards/s3-riot-firework-bishop",
+        "imageId": 283529,
+        "currentImageId": 269717,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/evolutions/s3-riot-firework-bishop@2",
+        "imageId": 283530,
+        "currentImageId": 269764,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/evolutions/s3-riot-firework-bishop@3",
+        "imageId": 283531,
+        "currentImageId": 269765,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/cards/s3-riot-wrong-side-of-blast",
+        "imageId": 283532,
+        "currentImageId": 269721,
+        "verdict": "keep-current",
+        "reason": "empty curtain; the cast peeking out and the blast are missing"
+      },
+      {
+        "asset": "slime-city/evolutions/s3-riot-wrong-side-of-blast@2",
+        "imageId": 283533,
+        "currentImageId": 269772,
+        "verdict": "keep-current",
+        "reason": "empty curtain; the rival and the blast are missing"
+      },
+      {
+        "asset": "slime-city/evolutions/s3-riot-wrong-side-of-blast@3",
+        "imageId": 283534,
+        "currentImageId": 269773,
+        "verdict": "keep-current",
+        "reason": "empty curtain; the shockwave and the bowing cast are missing"
+      },
+      {
+        "asset": "slime-city/cards/s3-riot-confession-booth",
+        "imageId": 283567,
+        "currentImageId": 284237,
+        "verdict": "keep-current",
+        "reason": "the 2026-12-02 design pass named-character painting supersedes this slot"
+      },
+      {
+        "asset": "slime-city/evolutions/s3-riot-confession-booth@2",
+        "imageId": 283568,
+        "currentImageId": 284238,
+        "verdict": "keep-current",
+        "reason": "the 2026-12-02 design pass named-character painting supersedes this slot"
+      },
+      {
+        "asset": "slime-city/evolutions/s3-riot-confession-booth@3",
+        "imageId": 283569,
+        "currentImageId": 284239,
+        "verdict": "keep-current",
+        "reason": "the 2026-12-02 design pass named-character painting supersedes this slot"
+      },
+      {
+        "asset": "slime-city/cards/s2-riot-radioactive-parade-float",
+        "imageId": 283570,
+        "currentImageId": 284253,
+        "verdict": "keep-current",
+        "reason": "the 2026-12-02 design pass named-character painting supersedes this slot"
+      },
+      {
+        "asset": "slime-city/evolutions/s2-riot-radioactive-parade-float@2",
+        "imageId": 283571,
+        "currentImageId": 284254,
+        "verdict": "keep-current",
+        "reason": "the 2026-12-02 design pass named-character painting supersedes this slot"
+      },
+      {
+        "asset": "slime-city/evolutions/s2-riot-radioactive-parade-float@3",
+        "imageId": 283572,
+        "currentImageId": 284255,
+        "verdict": "keep-current",
+        "reason": "the 2026-12-02 design pass named-character painting supersedes this slot"
+      },
+      {
+        "asset": "slime-city/cards/spark-diver",
+        "imageId": 283573,
+        "currentImageId": 269700,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/evolutions/spark-diver@2",
+        "imageId": 283574,
+        "currentImageId": 269730,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/evolutions/spark-diver@3",
+        "imageId": 283575,
+        "currentImageId": 269731,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/cards/kaboom",
+        "imageId": 283576,
+        "currentImageId": 269692,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/evolutions/kaboom@2",
+        "imageId": 283577,
+        "currentImageId": 276428,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/evolutions/kaboom@3",
+        "imageId": 283578,
+        "currentImageId": 276429,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/cards/fuse",
+        "imageId": 283579,
+        "currentImageId": 269696,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/evolutions/fuse@2",
+        "imageId": 283580,
+        "currentImageId": 276436,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/evolutions/fuse@3",
+        "imageId": 283581,
+        "currentImageId": 276437,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/cards/s2-riot-last-stand-matchbook",
+        "imageId": 283582,
+        "currentImageId": 269713,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/evolutions/s2-riot-last-stand-matchbook@2",
+        "imageId": 283583,
+        "currentImageId": 269756,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/evolutions/s2-riot-last-stand-matchbook@3",
+        "imageId": 283584,
+        "currentImageId": 269757,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/cards/s1-no-witnesses",
+        "imageId": 283585,
+        "currentImageId": 269704,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/evolutions/s1-no-witnesses@2",
+        "imageId": 283586,
+        "currentImageId": 269738,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/evolutions/s1-no-witnesses@3",
+        "imageId": 283587,
+        "currentImageId": 269739,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/cards/s3-riot-bottle-rocket",
+        "imageId": 283588,
+        "currentImageId": 269714,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/evolutions/s3-riot-bottle-rocket@2",
+        "imageId": 283589,
+        "currentImageId": 269758,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/evolutions/s3-riot-bottle-rocket@3",
+        "imageId": 283590,
+        "currentImageId": 269759,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/cards/s3-riot-riot-bike-messenger",
+        "imageId": 283591,
+        "currentImageId": 269718,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/evolutions/s3-riot-riot-bike-messenger@2",
+        "imageId": 283592,
+        "currentImageId": 269766,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/evolutions/s3-riot-riot-bike-messenger@3",
+        "imageId": 283593,
+        "currentImageId": 269767,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/cards/s3-riot-final-benediction",
+        "imageId": 283594,
+        "currentImageId": 269724,
+        "verdict": "keep-current",
+        "reason": "off-brief couple: conventional man and slim woman instead of the androgynous butoh performer and fat curvy partner; current keeps the queer pairing"
+      },
+      {
+        "asset": "slime-city/evolutions/s3-riot-final-benediction@2",
+        "imageId": 283595,
+        "currentImageId": 269779,
+        "verdict": "keep-current",
+        "reason": "off-brief couple (see card); current keeps the queer pairing"
+      },
+      {
+        "asset": "slime-city/evolutions/s3-riot-final-benediction@3",
+        "imageId": 283596,
+        "currentImageId": 269780,
+        "verdict": "keep-current",
+        "reason": "off-brief couple (see card); current keeps the queer pairing"
+      },
+      {
+        "asset": "slime-city/evolutions/s3-riot-final-benediction@3b",
+        "imageId": 283597,
+        "currentImageId": 269781,
+        "verdict": "keep-current",
+        "reason": "off-brief couple (see card); current keeps the queer pairing"
+      },
+      {
+        "asset": "slime-city/cards/s3-riot-charred-sneakers",
+        "imageId": 283598,
+        "currentImageId": 284240,
+        "verdict": "keep-current",
+        "reason": "the 2026-12-02 design pass named-character painting supersedes this slot"
+      },
+      {
+        "asset": "slime-city/evolutions/s3-riot-charred-sneakers@2",
+        "imageId": 283599,
+        "currentImageId": 284241,
+        "verdict": "keep-current",
+        "reason": "the 2026-12-02 design pass named-character painting supersedes this slot"
+      },
+      {
+        "asset": "slime-city/evolutions/s3-riot-charred-sneakers@3",
+        "imageId": 283600,
+        "currentImageId": 284242,
+        "verdict": "keep-current",
+        "reason": "the 2026-12-02 design pass named-character painting supersedes this slot"
+      },
+      {
+        "asset": "slime-city/cards/s2-riot-friendly-fire-rehearsal",
+        "imageId": 283601,
+        "currentImageId": 269710,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/evolutions/s2-riot-friendly-fire-rehearsal@2",
+        "imageId": 283602,
+        "currentImageId": 269750,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/evolutions/s2-riot-friendly-fire-rehearsal@3",
+        "imageId": 283603,
+        "currentImageId": 269751,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/cards/firebreak-parade",
+        "imageId": 283604,
+        "currentImageId": 269701,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/evolutions/firebreak-parade@2",
+        "imageId": 283605,
+        "currentImageId": 269732,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/evolutions/firebreak-parade@3",
+        "imageId": 283606,
+        "currentImageId": 269733,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/cards/bomber",
+        "imageId": 283607,
+        "currentImageId": 269693,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/evolutions/bomber@2",
+        "imageId": 283608,
+        "currentImageId": 276430,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/evolutions/bomber@3",
+        "imageId": 283609,
+        "currentImageId": 276431,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/cards/confetti",
+        "imageId": 283610,
+        "currentImageId": 269697,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/evolutions/confetti@2",
+        "imageId": 283611,
+        "currentImageId": 276438,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/evolutions/confetti@3",
+        "imageId": 283612,
+        "currentImageId": 276439,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/cards/s3-riot-horrible-idea",
+        "imageId": 283613,
+        "currentImageId": 269722,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/evolutions/s3-riot-horrible-idea@2",
+        "imageId": 283614,
+        "currentImageId": 269774,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/evolutions/s3-riot-horrible-idea@3",
+        "imageId": 283615,
+        "currentImageId": 269775,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/cards/s1-chaos-firecracker",
+        "imageId": 283616,
+        "currentImageId": 269705,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/evolutions/s1-chaos-firecracker@2",
+        "imageId": 283617,
+        "currentImageId": 269740,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/evolutions/s1-chaos-firecracker@3",
+        "imageId": 283618,
+        "currentImageId": 269741,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/cards/s3-riot-detonation-deacon",
+        "imageId": 283619,
+        "currentImageId": 269715,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/evolutions/s3-riot-detonation-deacon@2",
+        "imageId": 283620,
+        "currentImageId": 269760,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/evolutions/s3-riot-detonation-deacon@3",
+        "imageId": 283621,
+        "currentImageId": 269761,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/cards/s3-riot-thermite-archangel",
+        "imageId": 283622,
+        "currentImageId": 269719,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/evolutions/s3-riot-thermite-archangel@2",
+        "imageId": 283623,
+        "currentImageId": 269768,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/evolutions/s3-riot-thermite-archangel@3",
+        "imageId": 283624,
+        "currentImageId": 269769,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/cards/s3-riot-fusewire",
+        "imageId": 283625,
+        "currentImageId": 284231,
+        "verdict": "keep-current",
+        "reason": "the 2026-12-02 design pass named-character painting supersedes this slot"
+      },
+      {
+        "asset": "slime-city/evolutions/s3-riot-fusewire@2",
+        "imageId": 283626,
+        "currentImageId": 284232,
+        "verdict": "keep-current",
+        "reason": "the 2026-12-02 design pass named-character painting supersedes this slot"
+      },
+      {
+        "asset": "slime-city/evolutions/s3-riot-fusewire@3",
+        "imageId": 283627,
+        "currentImageId": 284233,
+        "verdict": "keep-current",
+        "reason": "the 2026-12-02 design pass named-character painting supersedes this slot"
+      },
+      {
+        "asset": "slime-city/cards/s3-riot-posthumous-saint",
+        "imageId": 283628,
+        "currentImageId": 284243,
+        "verdict": "keep-current",
+        "reason": "the 2026-12-02 design pass named-character painting supersedes this slot"
+      },
+      {
+        "asset": "slime-city/evolutions/s3-riot-posthumous-saint@2",
+        "imageId": 283629,
+        "currentImageId": 284244,
+        "verdict": "keep-current",
+        "reason": "the 2026-12-02 design pass named-character painting supersedes this slot"
+      },
+      {
+        "asset": "slime-city/evolutions/s3-riot-posthumous-saint@3",
+        "imageId": 283630,
+        "currentImageId": 284245,
+        "verdict": "keep-current",
+        "reason": "the 2026-12-02 design pass named-character painting supersedes this slot"
+      },
+      {
+        "asset": "slime-city/cards/s2-riot-homemade-bottle-rocket",
+        "imageId": 283631,
+        "currentImageId": 269711,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/evolutions/s2-riot-homemade-bottle-rocket@2",
+        "imageId": 283632,
+        "currentImageId": 269752,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/evolutions/s2-riot-homemade-bottle-rocket@3",
+        "imageId": 283633,
+        "currentImageId": 269753,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/cards/rat",
+        "imageId": 283634,
+        "currentImageId": 269690,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/evolutions/rat@2",
+        "imageId": 283635,
+        "currentImageId": 276424,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/evolutions/rat@3",
+        "imageId": 283636,
+        "currentImageId": 276425,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/cards/firestorm",
+        "imageId": 283637,
+        "currentImageId": 269694,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/evolutions/firestorm@2",
+        "imageId": 283638,
+        "currentImageId": 276432,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/evolutions/firestorm@3",
+        "imageId": 283639,
+        "currentImageId": 276433,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/cards/fusevest",
+        "imageId": 283640,
+        "currentImageId": 269698,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/evolutions/fusevest@2",
+        "imageId": 283641,
+        "currentImageId": 276580,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/evolutions/fusevest@3",
+        "imageId": 283642,
+        "currentImageId": 276441,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/cards/s3-riot-stolen-detonator",
+        "imageId": 283643,
+        "currentImageId": 269723,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/evolutions/s3-riot-stolen-detonator@2",
+        "imageId": 283644,
+        "currentImageId": 269776,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/evolutions/s3-riot-stolen-detonator@3",
+        "imageId": 283645,
+        "currentImageId": 269777,
+        "verdict": "adopt"
+      },
+      {
+        "asset": "slime-city/evolutions/s3-riot-stolen-detonator@3b",
+        "imageId": 283646,
+        "currentImageId": 269778,
+        "verdict": "adopt"
+      }
+    ]
+  }
 }

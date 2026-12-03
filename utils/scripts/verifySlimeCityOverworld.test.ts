@@ -114,8 +114,8 @@ const artIds = [
 ]
 assert.equal(
   SLIME_CITY_ART_COUNT,
-  850,
-  '233 curated ids plus the 2026-11-07 art pass: 542 verified renders (217 cards, 263 board tokens, 60 story plates, 2 attacks), plus 11 new Ironjaw board-token moods from the 2026-11-09 ogre redo, plus the lizard Union Cook (2026-11-10), plus the title key art and two re-rendered cards (2026-11-11), plus 17 journey epilogue plates (2026-11-12) and the Ironjaw journey-left redo (2026-11-14), plus 16 key journey scene plates (2026-11-14) and the riot curfew-on-joy and exchange closing-of-the-book redos (2026-11-14), plus five redo-3 cards and the Clash playmat (2026-11-14), plus two redo-4 cards, the exchange chapter-5 defeat plate and the registered TURF court (2026-11-14), plus three lizard Union Lunch Lady board tokens (2026-11-15), plus nine design-pass cards (five Colossus desks, two panto halves and the two fused forms, 2026-12-02), plus two dedicated title controls',
+  865,
+  '233 curated ids plus the 2026-11-07 art pass: 542 verified renders (217 cards, 263 board tokens, 60 story plates, 2 attacks), plus 11 new Ironjaw board-token moods from the 2026-11-09 ogre redo, plus the lizard Union Cook (2026-11-10), plus the title key art and two re-rendered cards (2026-11-11), plus 17 journey epilogue plates (2026-11-12) and the Ironjaw journey-left redo (2026-11-14), plus 16 key journey scene plates (2026-11-14) and the riot curfew-on-joy and exchange closing-of-the-book redos (2026-11-14), plus five redo-3 cards and the Clash playmat (2026-11-14), plus two redo-4 cards, the exchange chapter-5 defeat plate and the registered TURF court (2026-11-14), plus three lizard Union Lunch Lady board tokens (2026-11-15), plus nine design-pass cards (five Colossus desks, two panto halves and the two fused forms, 2026-12-02), plus two dedicated title controls, plus 15 mythic-wave card faces (t-084, 2026-12-03)',
 )
 // 23 boss mood portraits (2026-11-11 PT) plus the lizard Forewoman Rivet
 // 'ready' portrait (2026-11-15 PT) sit outside SLIME_CITY_ART_COUNT.
@@ -147,8 +147,8 @@ assert.equal(slimeArtId('ui', 'settings-control'), 283384)
 const evolutionKeys = Object.keys(SLIME_CITY_ART.evolutions)
 assert.equal(
   evolutionKeys.length,
-  425 + 56 + 3 + 4 + 2 + 130 + 2 + 14,
-  '425 curated L2/L3 evolution paintings plus 56 Ironjaw lizard stages, 3 redo-1, 4 redo-2 and 2 redo-3 keepers (t-044), 130 EVOLUTIONS-REMAINING keepers and 2 rerender keepers (t-012), 14 design-pass stages for the Colossus desks and panto halves (2026-12-02)',
+  425 + 56 + 3 + 4 + 2 + 130 + 2 + 14 + 31,
+  '425 curated L2/L3 evolution paintings plus 56 Ironjaw lizard stages, 3 redo-1, 4 redo-2 and 2 redo-3 keepers (t-044), 130 EVOLUTIONS-REMAINING keepers and 2 rerender keepers (t-012), 14 design-pass stages for the Colossus desks and panto halves (2026-12-02), 31 mythic-wave stages (t-084, 2026-12-03)',
 )
 // ANARKISS round 2 replaces art, rather than adding catalog or evolution keys.
 // A missing ledger ID leaves a card or stage painted in the retired Riot style.
@@ -159,24 +159,27 @@ const anarkissEvolutions = Object.values(SLIME_CITY_ART.evolutions).filter(
   (id) => id >= 269730 && id <= 269791,
 )
 // The 2026-12-02 design pass repaints 8 Anarkiss cards and 15 of their stages
-// as named characters (ArtImages 284125-284383); the rest keep round two.
+// as named characters (ArtImages 284125-284383). The round-three goth cirque
+// redesign (t-075, anarkissArtCuration.json) repaints 30 more cards and 61
+// stages; round two survives only on Wrong Side of the Curtain and Final
+// Benediction, whose redesigns missed the brief.
 assert.equal(
   anarkissCards.length,
-  40 - 8,
-  'Anarkiss base cards not yet design-passed',
+  40 - 8 - 30,
+  'round-two Anarkiss base cards neither design-passed nor redesigned',
 )
 assert.equal(
   anarkissEvolutions.length,
-  62 - 16,
-  'round-two Anarkiss evolution paintings not yet design-passed',
+  62 - 16 - 41,
+  'round-two Anarkiss evolution paintings neither design-passed nor redesigned',
 )
 assert.equal(
   new Set([...anarkissCards, ...anarkissEvolutions]).size,
   anarkissCards.length + anarkissEvolutions.length,
   'each Anarkiss ledger ArtImage mapped at most once',
 )
-assert.equal(slimeArtId('cards', 'rat'), 269690)
-assert.equal(slimeArtId('cards', 'firebrand'), 269691)
+assert.equal(slimeArtId('cards', 'rat'), 283634)
+assert.equal(slimeArtId('cards', 'firebrand'), 283434)
 assert.equal(slimeArtId('evolutions', 's3-riot-posthumous-saint@3'), 284245)
 const cardIds = new Set(CARDS.map((c) => c.id))
 for (const key of evolutionKeys) {
@@ -242,15 +245,16 @@ assert.equal(
 // Pocket-Sized Problem and Long Drain Sting (2026-11-11 PT); 298 with the five
 // curation redo-3 cards (2026-11-14 PT); 300 with the two redo-4 cards, so every
 // playable card is now illustrated. 309 with the 2026-12-02 design pass: five
-// Colossus desks, two panto halves and the two fused forms.
-assert.equal(Object.keys(SLIME_CITY_ART.cards).length, 309)
+// Colossus desks, two panto halves and the two fused forms. 324 with 15
+// mythic-wave card faces (t-084, 2026-12-03 PT).
+assert.equal(Object.keys(SLIME_CITY_ART.cards).length, 324)
 assert.equal(
   TEAMS.flatMap((team) => [...team.creatures, ...team.special]).length,
   60,
   'Six ten-card founder decks',
 )
-// The t-080 mythic wave joins the 300 core cards; its paintings are queued
-// through the art ledger and it shows crew art in the meantime.
+// The t-080 mythic wave joins the 300 core cards; a wave card whose painting
+// was rejected in curation shows crew art until it is re-rendered.
 const coreCards = CARDS.filter((card) => !PACK_WAVE_IDS.has(card.id))
 assert.equal(
   coreCards.length,

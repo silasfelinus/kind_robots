@@ -7,7 +7,7 @@ title: Superfamous
 subtitle: With great power comes great publicity
 summary: Bid, build a hero, steal the headline.
 description: 'A superhero celebrity board game. Start as a nobody, discover powers, draft a sidekick, a sweetheart and a nemesis from a deck of forty-eight characters, and outbid your rivals for the headline. Good and evil both work; the most famous wins. The front end, NPC deck and settings are open now, and the match itself is in development.'
-icon: kind-icon:star
+icon: kind-icon:camera
 image: /comet-city-academy/front/home-brawl-03.webp
 route: /play/superfamous
 sort: 143

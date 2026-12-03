@@ -1534,6 +1534,9 @@ jobs:
       - name: Hopeful Hues match-3 engine, 130-level winnability, saves and wiring
         run: npm run test:hopeful-hues
 
+      - name: Superfamous front end, NPC deck, Top Friends and navigation wiring
+        run: npm run test:superfamous
+
       - name: Bespoke Abode iso engine, save validation, art files and wiring
         run: npm run test:bespoke-abode
 

@@ -290,6 +290,18 @@ export type StageDef = {
     }[]
   }
   /**
+   * A sea fort's tide (GEN2-WORLDS.md 2-f Barnacle Bulwark): every `period`
+   * ticks each basin runs dry (low water), floods from row `bed` up to row
+   * `high`, holds, then drains again. Only open cells (or the tide's own
+   * water) change, so walls and chambers keep their shape. A runner without a
+   * Tidecoat crosses at low water; with one she can swim it at any time. Like
+   * the tide locks, the autopilot sees the basins dry.
+   */
+  fortTide?: {
+    period: number
+    basins: { from: number; to: number; bed: number; high: number }[]
+  }
+  /**
    * The downhill finish (GEN2-WORLDS.md 1-1 Test): pumpbugs spawned between
    * columns `from` and `to` lie in wait on a hill crest until she reaches
    * column `wake`, then charge down the wet ramp at her one after another,
@@ -2866,6 +2878,141 @@ export const PRESSROOM_KEEP: StageDef = {
   }),
 }
 
+/**
+ * Rows of tide water standing in a fort basin `clock` ticks into its cycle:
+ * dry for the first 40%, rising over 15%, high for 30%, falling over 15%.
+ */
+export function fortTideDepth(
+  period: number,
+  rows: number,
+  clock: number,
+): number {
+  const phase = (((clock % period) + period) % period) / period
+  if (phase < 0.4) return 0
+  if (phase < 0.55) return Math.ceil(((phase - 0.4) / 0.15) * rows)
+  if (phase < 0.85) return rows
+  return Math.ceil(((1 - phase) / 0.15) * rows)
+}
+
+/** Barnacle Bulwark's layout, shared with its tests. */
+export const BULWARK = {
+  cols: 200,
+  period: 600,
+  /** Tide basins sunk two rows into the fort floor (bed row 22). */
+  basins: [
+    { from: 16, to: 27 },
+    { from: 72, to: 91 },
+    { from: 130, to: 141 },
+  ],
+  /** The low-water cell under the inner yard; its Gear floods at high tide. */
+  cell: { from: 86, to: 91, gear: 90 },
+  locks: [48, 124],
+  keys: [8, 63],
+  tidecoat: { col: 36, row: 16, ledge: { from: 34, to: 38, row: 17 } },
+  powderRoom: { left: 52, right: 66, roof: 15, door: 18, checkpoint: 56 },
+  magazine: {
+    left: 96,
+    right: 120,
+    top: 1,
+    floor: 11,
+    entry: 100,
+    exit: 98,
+    tank: { wall: 104, from: 105, to: 119, top: 7 },
+  },
+  gate: 150,
+  boss: 188,
+} as const
+
+/**
+ * The Tideglass fortress (GEN2-WORLDS.md 2-f): tide basins rise and fall
+ * inside the sea fort, the powder room is the midpoint, a flooded magazine
+ * hides Tidecoat treasure and the Golden Gear waits in a cell that is dry only
+ * at low water. Bosun Brine holds the drain arena.
+ */
+export const BARNACLE_BULWARK: StageDef = {
+  code: '2-f',
+  name: 'Barnacle Bulwark',
+  fortTide: {
+    period: BULWARK.period,
+    basins: BULWARK.basins.map((basin) => ({ ...basin, bed: 22, high: 21 })),
+  },
+  flooded: [
+    {
+      from: BULWARK.magazine.tank.from,
+      to: BULWARK.magazine.tank.to,
+      top: BULWARK.magazine.tank.top,
+      bottom: BULWARK.magazine.floor - 1,
+    },
+  ],
+  rows: Array.from({ length: 24 }, (_, row) => {
+    const { magazine: mag, powderRoom: powder, cell } = BULWARK
+    const line = Array.from({ length: BULWARK.cols }, () => '.')
+    if (row >= 21) {
+      line.fill('#')
+      // The basins (and the cell beneath the yard) are sunk into the floor.
+      if (row <= 22)
+        for (const basin of BULWARK.basins)
+          for (let col = basin.from; col <= basin.to; col++) line[col] = '.'
+    } else {
+      for (const col of BULWARK.locks) line[col] = '['
+      line[BULWARK.cols - 1] = 'B'
+    }
+    // The cell's roof is a sill across the yard floor.
+    if (row === 20)
+      for (let col = cell.from; col <= cell.to; col++) line[col] = 'B'
+    if (row === 22) line[cell.gear] = '*'
+    if (row === 20) {
+      line[2] = '@'
+      line[BULWARK.keys[0]] = '0'
+      line[powder.checkpoint] = 'K'
+      line[BULWARK.keys[1]] = '0'
+      line[BULWARK.gate] = 'X'
+      line[BULWARK.boss] = 'M'
+    }
+    // Tokens lead down through each basin's dry bed.
+    if (row === 22)
+      for (const col of [19, 22, 25, 75, 79, 83, 133, 136, 139]) line[col] = 'o'
+    // The optional Tidecoat rests on the bastion's lookout ledge.
+    const coat = BULWARK.tidecoat
+    if (row === coat.ledge.row)
+      for (let col = coat.ledge.from; col <= coat.ledge.to; col++)
+        line[col] = '='
+    if (row === coat.row) line[coat.col] = '6'
+    // The powder room: a roofed chamber with low doorways at either end.
+    if (row === powder.roof)
+      for (let col = powder.left; col <= powder.right; col++) line[col] = 'B'
+    if (row > powder.roof && row <= powder.door) {
+      line[powder.left] = 'B'
+      line[powder.right] = 'B'
+    }
+    if (row === 18) for (const col of [58, 60, 62]) line[col] = 'o'
+    // The flooded magazine, sealed above the inner yard.
+    if (row === mag.top || row === mag.floor + 1)
+      for (let col = mag.left; col <= mag.right; col++) line[col] = 'B'
+    if (row > mag.top && row <= mag.floor + 1) {
+      line[mag.left] = 'B'
+      line[mag.right] = 'B'
+    }
+    if (row === mag.floor) {
+      for (let col = mag.left + 1; col < mag.right; col++) line[col] = '#'
+      line[mag.exit] = 'E'
+    }
+    if (row === 21) line[mag.entry] = 'D'
+    // The tank's lip keeps the sea in the magazine's flooded bay.
+    if (row >= mag.tank.top && row < mag.floor) line[mag.tank.wall] = 'B'
+    if (row === mag.floor - 1) {
+      for (const col of [108, 111, 114]) line[col] = 'o'
+      line[117] = '+'
+    }
+    if (row === mag.floor - 1) for (const col of [100, 102]) line[col] = 'o'
+    // Arena ledges for dodging the bosun's lunges.
+    if (row === 17)
+      for (const start of [160, 176])
+        for (let col = start; col <= start + 4; col++) line[col] = '='
+    return line.join('')
+  }),
+}
+
 // The map's 1-4 node is distinct from the original castle stage code 1-4.
 export const SLUICEGATE_NODE_ID = '1-4'
 // Ten dam-face terraces, with moving high routes above recoverable stairs.
@@ -3367,6 +3514,7 @@ export function optionalCourse(code: string | undefined): StageDef | undefined {
   if (code === LIGHTHOUSE_HUSH.code) return LIGHTHOUSE_HUSH
   if (code === RUSTBOLT_KEEP.code) return RUSTBOLT_KEEP
   if (code === PRESSROOM_KEEP.code) return PRESSROOM_KEEP
+  if (code === BARNACLE_BULWARK.code) return BARNACLE_BULWARK
   for (const course of NODE_COURSES.values())
     if (code === course.code) return course
   return chapelCourse(code)
@@ -3412,6 +3560,7 @@ export const GEAR_COURSE_CODES: readonly string[] = [
   LIGHTHOUSE_HUSH.code,
   RUSTBOLT_KEEP.code,
   PRESSROOM_KEEP.code,
+  BARNACLE_BULWARK.code,
   SLUICEGATE_STEPS.code,
   KELPGLASS_SHALLOWS.code,
   WINDFALL_RIDGE.code,

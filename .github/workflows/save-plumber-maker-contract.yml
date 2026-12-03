@@ -39,6 +39,7 @@ on:
       - 'utils/scripts/verifyCabinetSavePlumberValveLock.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberTideLocks.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberDownhill.test.ts'
+      - 'utils/scripts/verifyCabinetSavePlumberBulwark.test.ts'
       - '.github/workflows/save-plumber-maker-contract.yml'
 permissions:
   contents: read
@@ -112,3 +113,5 @@ jobs:
         run: npx tsx utils/scripts/verifyCabinetSavePlumberTideLocks.test.ts
       - name: Verify Rainy Courtyard downhill finish with rushing pumpbugs
         run: npx tsx utils/scripts/verifyCabinetSavePlumberDownhill.test.ts
+      - name: Verify Barnacle Bulwark fort tide, low-water Gear cell and Bosun Brine
+        run: npx tsx utils/scripts/verifyCabinetSavePlumberBulwark.test.ts

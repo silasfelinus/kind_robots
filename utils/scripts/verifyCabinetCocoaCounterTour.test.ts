@@ -116,6 +116,8 @@ type Game = {
   rainbowPending: boolean
   drinkFor(topping: Topping, row?: number): string
   nextStep(): void
+  updateShop(input: InputFrame): void
+  nextToServe(row: number): Robot | null
   finishBonus(): void
   finishTour(trueEnding: boolean): void
   bonus: { done: boolean } | null
@@ -802,6 +804,10 @@ function pour(game: Game, topping: Topping, row = game.row) {
   assert.equal(final.robots.filter((r) => r.boss).length, 4)
   assert.ok(final.rainbowPending)
   assert.equal(new Set(final.robots.map((r) => r.row)).size, 4)
+  const target = final.robots[0]!
+  final.mugs = [{ row: target.row, x: 200, full: true, topping: target.order, back: false, from: TAP_X }]
+  assert.equal(final.nextToServe(target.row), null, 'one delivery in flight per Rainbow Rush counter')
+  final.mugs = []
   final.robots = final.robots.slice(1)
   final.updateRobots()
   assert.ok(final.robots.some((r) => r.boss?.kind === 'picnic'))
@@ -827,6 +833,19 @@ function pour(game: Game, topping: Topping, row = game.row) {
     })!.tour,
     null,
   )
+  const entry = shiftAt(4, RUSH_HOUR)
+  entry.golden = new Set(golden)
+  entry.stage = 'shop'
+  entry.shopCursor = UPGRADES.length
+  entry.lives = 1
+  entry.updateShop(frame({ a: true }, { a: true }))
+  assert.equal(entry.venueIndex, 5)
+  assert.equal(entry.lives, 2, 'five Golden Mugs grant one helper')
+  const checkpoint = readCocoaSave(entry.save)!
+  assert.equal(checkpoint.tour?.lives, 2)
+  const resumed = open({ selectScreen: true, resume: entry.save })
+  resumed.update(frame({ a: true }, { a: true }))
+  assert.equal(resumed.lives, 2, 'resuming the diner does not grant another helper')
   const normal = shiftAt(4, RUSH_HOUR)
   normal.finishTour(false)
   assert.equal(readCocoaSave(normal.save)!.completed, true)

@@ -1,11 +1,11 @@
 import { defineEventHandler, readBody } from 'h3'
 import {
   finishSlimeCityCpuMatch,
-  requireSlimeCityPreviewUser,
+  requireSlimeCityPlayer,
 } from '~/server/utils/slimeCityProgress'
 
 export default defineEventHandler(async (event) => {
-  const auth = await requireSlimeCityPreviewUser(event)
+  const auth = await requireSlimeCityPlayer(event)
   const body = await readBody<{ matchId?: string; commands?: unknown }>(event)
   const data = await finishSlimeCityCpuMatch(
     auth.user.id,

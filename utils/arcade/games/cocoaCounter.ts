@@ -1215,6 +1215,12 @@ class CocoaCounter implements ArcadeGameInstance {
       this.floaters.push({ x: W / 2, y: 200, text: `${item.name}!`, life: 60 })
       return
     }
+    // A one-time helper for earning all five Golden Mugs. Award it on the
+    // actual shop departure only, not on opening a saved diner checkpoint.
+    if (this.venue.id === 'campfire' && rainbowUnlocked(this.golden)) {
+      this.lives = Math.min(9, this.lives + 1)
+      this.sound.play('extra')
+    }
     this.openVenue(this.venueIndex + 1)
   }
 
@@ -1676,6 +1682,10 @@ class CocoaCounter implements ArcadeGameInstance {
       return true
     }
     if (boss.tell > 0) {
+      // A moving crab visibly holds the last beat of its warning while a
+      // drink is already on this counter. It can still reject that drink,
+      // but cannot strand it by teleporting away mid-flight.
+      if (this.venue.id === 'rainbow' && boss.kind === 'crab' && boss.tell === 1 && this.comingTo(robot.row) > 0) return false
       if (--boss.tell === 0) {
         if (boss.kind === 'golem') {
           this.snowballs.push({ row: robot.row, x: robot.x + 14 })
@@ -2551,7 +2561,12 @@ class CocoaCounter implements ArcadeGameInstance {
    * past a boardwalk gap the mug would sink in, not under a seagull, not mid click-clack.
    */
   private nextToServe(row: number): Robot | null {
-    const next = this.waitingOn(row)[this.comingTo(row)]
+    const coming = this.comingTo(row)
+    // In the combined rush, bosses may split, leave or switch counters before
+    // the second mug arrives. Resolve each delivery before queuing another.
+    const rainbowRush = this.venue.id === 'rainbow' && this.shift === RUSH_HOUR
+    if (rainbowRush && coming > 0) return null
+    const next = this.waitingOn(row)[coming]
     if (!next) return null
     if (sinksBefore(this.venue.counters[row]!, TAP_X - 8, next.x)) return null
     if (this.gulls.some((g) => g.row === row && g.state !== 'away')) return null
@@ -2564,7 +2579,17 @@ class CocoaCounter implements ArcadeGameInstance {
       )
     )
       return null
-    if (next.boss?.kind === 'crab' && next.boss.tell > 0) return null
+    if (next.boss?.kind === 'crab') {
+      if (next.boss.tell > 0) return null
+      if (rainbowRush) {
+        // Don't begin a pour if the crab will have time to change rows before
+        // it reaches him. The lower speed bound includes the clock's slow swing.
+        const counter = this.venue.counters[row]!
+        const speed = MUG_SPEED * COUNTER_FEATURES[counter.feature].mugSpeed * 0.8 * mugPace(counter, TAP_X - next.x)
+        const flight = 30 + (TAP_X - next.x) / Math.max(0.5, speed)
+        if (next.boss.cool + this.singing < flight) return null
+      }
+    }
     if (next.boss?.kind === 'clock') {
       if (this.venue.id !== 'rainbow') {
         // Keep the previously verified Clocktower pilot unchanged.
@@ -3454,7 +3479,7 @@ class CocoaCounter implements ArcadeGameInstance {
     const won = this.golden.has(v.id)
     drawText(
       g,
-      won ? `${v.golden}: WON!` : `NO SPILLS IN A SHIFT: ${v.golden}`,
+      v.id === 'rainbow' ? 'FIVE GOLDEN MUGS: EXTRA MUG-BOT!' : won ? `${v.golden}: WON!` : `NO SPILLS IN A SHIFT: ${v.golden}`,
       W / 2,
       160,
       { align: 'center', color: RAMPS.gold[4], outline: INK },
@@ -4092,6 +4117,7 @@ export function cocoaGuide(): ArcadeGuidePage[] {
         'PROGRESS SAVES AT EVERY CAFE.',
         'CAMPFIRE BUMPERS BOOST MUGS.',
         'DOUBLE SHIFT UNLOCKS AFTER A TOUR CLEAR.',
+        'FIVE GOLDEN MUGS GRANT ONE EXTRA MUG-BOT.',
       ],
     },
     {

@@ -55,15 +55,14 @@ for (const route of [
   'finish.post.ts',
   'pack.post.ts',
   'claim.post.ts',
+  'tower-victory.post.ts',
+  'guest-claim.post.ts',
 ]) {
   const source = read('server/api/slime-city/' + route)
   assert.match(
     source,
-    route === 'progress.get.ts' ||
-      route === 'pack.post.ts' ||
-      route === 'claim.post.ts'
-      ? /requireSlimeCityPlayer\(event\)/
-      : /requireSlimeCityPreviewUser\(event\)/,
+    // Silas, 2026-12-03 PT: public play pays every signed-in account.
+    /requireSlimeCityPlayer\(event\)/,
     route + ' must verify authenticated account access',
   )
   assert.ok(
@@ -71,6 +70,20 @@ for (const route of [
     route + ' must never trust a client userId',
   )
 }
+// Guest matches: issued under the shared Kind Guest user, claimable once by
+// a signed-in account, then settled through the same replay.
+const guest = read('server/api/slime-city/guest-match.post.ts')
+assert.match(guest, /startSlimeCityGuestMatch\(/)
+assert.ok(!guest.includes('body?.userId'))
+assert.match(service, /SLIME_CITY_GUEST_USER_ID = 10/)
+assert.match(service, /assertGuestMatchAllowed\(event\)/)
+assert.match(
+  service,
+  /userId: SLIME_CITY_GUEST_USER_ID,\s*settledAt: null,\s*mode: \{ not: 'clash-pvp' \}/,
+)
+assert.match(service, /data: \{ userId \}/)
+assert.match(service, /claims\.length > SLIME_CITY_GUEST_CLAIM_MAX/)
+assert.match(service, /if \(auth && !auth\.user\.isGuest\)/)
 console.log(
   'Slime City account boundary: DB-only user wallet, admin auth, replay and transactional CAS PASS',
 )

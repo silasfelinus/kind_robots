@@ -24,45 +24,6 @@
             {{ view.label }}
           </button>
         </div>
-        <div
-          v-else-if="activeTab === 'artjob'"
-          role="tablist"
-          aria-label="ArtJob workspace"
-          class="tabs tabs-box tabs-sm shrink-0 flex-nowrap bg-base-200/70"
-        >
-          <button
-            type="button"
-            role="tab"
-            class="tab h-auto min-h-8 gap-1.5 rounded-xl px-3"
-            :class="{ 'tab-active': artJobWorkspaceTab === 'queue' }"
-            :aria-selected="artJobWorkspaceTab === 'queue'"
-            @click="selectArtJobWorkspace('queue')"
-          >
-            Queue
-            <span
-              v-if="artJobWorkspaceTab === 'queue'"
-              class="kr-badge-outline-xs badge-success rounded-2xl"
-            >
-              Live · 15s
-            </span>
-          </button>
-          <button
-            type="button"
-            role="tab"
-            class="tab h-auto min-h-8 gap-1.5 rounded-xl px-3"
-            :class="{ 'tab-active': artJobWorkspaceTab === 'trainer' }"
-            :aria-selected="artJobWorkspaceTab === 'trainer'"
-            @click="selectArtJobWorkspace('trainer')"
-          >
-            Art trainer
-            <span
-              v-if="pendingTrainerCount"
-              class="kr-badge-primary-sm rounded-2xl"
-            >
-              {{ pendingTrainerCount }}
-            </span>
-          </button>
-        </div>
         <slot name="bar-end" />
       </div>
     </header-page-bar>
@@ -167,22 +128,10 @@
           class="min-h-full w-full"
         />
 
-        <template v-else-if="activeTab === 'artjob'">
-          <div
-            v-show="artJobWorkspaceTab === 'queue'"
-            class="kr-stage gap-1 p-2"
-          >
-            <artjob-failed-page-requeue class="shrink-0" />
-            <artjob-queue-browser class="min-h-0 flex-1 overflow-hidden" />
-          </div>
-
-          <div
-            v-show="artJobWorkspaceTab === 'trainer'"
-            class="min-h-0 flex-1 overflow-hidden p-2"
-          >
-            <artjob-feedback-manager class="h-full min-h-0 overflow-hidden" />
-          </div>
-        </template>
+        <div v-else-if="activeTab === 'artjob'" class="kr-stage gap-1 p-2">
+          <artjob-failed-page-requeue class="shrink-0" />
+          <artjob-queue-browser class="min-h-0 flex-1 overflow-hidden" />
+        </div>
 
         <div
           v-else
@@ -259,7 +208,6 @@ type ArtTab =
   | 'artjob'
 
 type LegacyArtTab = ArtTab | 'upload'
-type ArtJobWorkspaceTab = 'queue' | 'trainer'
 
 const ART_JOB_REFRESH_INTERVAL_MS = 15_000
 const GALLERY_VIEWS = [
@@ -296,7 +244,6 @@ const isLoadingManager = ref(false)
 const managerDataLoaded = ref(false)
 const managerError = ref<string | null>(null)
 const managerLoadMessage = ref(loadStore.randomLoadMessage())
-const artJobWorkspaceTab = ref<ArtJobWorkspaceTab>('queue')
 const artPreviewDialog = ref<HTMLDialogElement | null>(null)
 const artPreviewSrc = ref('')
 const artPreviewTitle = ref('Generated art')
@@ -325,8 +272,7 @@ const slots = useSlots()
 const hasPageBar = computed(
   () =>
     Boolean(slots['bar-start'] || slots['bar-end']) ||
-    activeTab.value === 'gallery' ||
-    activeTab.value === 'artjob',
+    activeTab.value === 'gallery',
 )
 
 const forumPostId = computed(() => querySelectionId(route.query.forumPost))
@@ -335,19 +281,9 @@ const forumPostId = computed(() => querySelectionId(route.query.forumPost))
 // hydration that the generator does not need.
 const shouldLoadManagerData = computed(() => activeTab.value === 'styler')
 
-const shouldLiveRefreshArtJobs = computed(() => {
-  return (
-    userStore.isAdmin &&
-    activeTab.value === 'artjob' &&
-    artJobWorkspaceTab.value === 'queue'
-  )
-})
-
-const pendingTrainerCount = computed(() => {
-  return artJobStore.trainerJobs.filter((job) => {
-    return !job.payload?.curation?.human
-  }).length
-})
+const shouldLiveRefreshArtJobs = computed(
+  () => userStore.isAdmin && activeTab.value === 'artjob',
+)
 
 async function loadManagerData(force = false) {
   if (!force && (managerDataLoaded.value || isLoadingManager.value)) return
@@ -383,17 +319,6 @@ async function loadManagerData(force = false) {
 
 async function refreshManagerData() {
   await loadManagerData(true)
-}
-
-async function selectArtJobWorkspace(tab: ArtJobWorkspaceTab): Promise<void> {
-  artJobWorkspaceTab.value = tab
-  if (
-    tab === 'trainer' &&
-    !artJobStore.trainerJobs.length &&
-    !artJobStore.loadingTrainerJobs
-  ) {
-    await artJobStore.fetchTrainerJobs()
-  }
 }
 
 function stopArtJobLiveRefresh(): void {

@@ -83,6 +83,16 @@ function testQueueMaturityFilter() {
   assert.ok(route.includes('buildArtJobMaturityWhere('))
   const store = read('stores/artJobStore.ts')
   assert.ok(store.includes("params.set('maturity', state.jobMaturityFilter)"))
+  const manager = read('components/art/art-manager.vue')
+  assert.ok(manager.includes('<artjob-queue-browser'))
+  assert.ok(manager.includes('<artjob-failed-page-requeue'))
+  assert.ok(!manager.includes('artJobWorkspaceTab'))
+  assert.ok(!manager.includes('artjob-feedback-manager'))
+  assert.ok(!manager.includes('ArtJob workspace'))
+  assert.ok(!manager.includes('fetchTrainerJobs'))
+  assert.ok(
+    manager.includes("() => userStore.isAdmin && activeTab.value === 'artjob'"),
+  )
   const browser = read('components/art/artjob-queue-browser.vue')
   assert.ok(browser.includes('<maturity-filter-toggle'))
   const slideshowStore = read('stores/artSlideshowStore.ts')

@@ -270,7 +270,7 @@ function pour(game: Game, topping: Topping) {
     assert.equal(pickOrder(rng, shiftRules(1)), 'plain')
   for (const [round, venue, expected] of [
     [10, 'moonbase', ['marshmallow', 'plain']],
-    [17, 'snowdrop', ['marshmallow', 'plain', 'swirl']],
+    [17, 'campfire', ['marshmallow', 'plain', 'swirl']],
   ] as const) {
     assert.equal(venueForRound(round).id, venue)
     const seen = new Set<Topping>()

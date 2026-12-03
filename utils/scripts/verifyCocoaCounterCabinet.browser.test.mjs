@@ -17,6 +17,7 @@ const layouts = [
 const venues = [
   { index: 2, id: 'moonbase', boss: 'mothership' },
   { index: 3, id: 'clocktower', boss: 'clock' },
+  { index: 4, id: 'campfire', boss: 'picnic' },
 ]
 const saveKey = 'kr-arcade-saves'
 const shots = process.env.COCOA_COUNTER_SHOTS

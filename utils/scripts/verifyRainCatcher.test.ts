@@ -58,6 +58,14 @@ type TestGame = {
   readonly over: boolean
   readonly menuOpen: boolean
   readonly save: unknown
+  golden: number
+  season: 1 | 2
+  tourEnding: 'normal' | 'true' | null
+  rainbowProgress: number
+  colours: number[]
+  clear: number
+  fire(): void
+  updateShots(): void
   makeHail(x: number, y: number, sprite?: boolean, kind?: RainWeather): Falling
   land(hail: Falling): void
   catchHail(hail: Falling, bloom: Bloom): void
@@ -273,12 +281,17 @@ for (const seed of [5, 15, 42]) {
   )
   assert.ok(reward && reward.seeds >= 5, 'each cleared wave earns seeds')
   assert.deepEqual(reward.upgrades, [])
-  assert.deepEqual(game.save, { ...saved, greenhouse: reward })
+  const expected = {
+    ...saved,
+    greenhouse: reward,
+    ...(game.golden ? { golden: game.golden } : {}),
+  }
+  assert.deepEqual(game.save, expected)
   game.beds[0] = 0
   game.waveClear()
   assert.deepEqual(
     game.save,
-    { ...saved, greenhouse: reward },
+    expected,
     'inside a garden, keep its entry checkpoint',
   )
 
@@ -560,3 +573,102 @@ console.log('Rain Catcher: Nimbus and Monsoon Drummer phase contracts')
   }
   console.log('Rain Catcher: four late gardens and twelve Spirit phases')
 }
+
+{
+  // A special objective earns a single persistent can. A missed special
+  // cannot open the secret garden; old v1 checkpoints still load.
+  const game = gameFor(81)
+  game.startWave(3)
+  game.beds.fill(3)
+  game.waveClear()
+  assert.equal(game.golden, 1)
+  game.startWave(5)
+  game.waveClear()
+  assert.equal((game.save as { golden: number }).golden, 1)
+  const resumed = gameFor(81, false, game.save)
+  assert.equal(resumed.golden, 1)
+  assert.equal(resumed.level, 6)
+}
+
+{
+  // Real fired umbrellas must arrive in order at the storm eye.
+  const game = gameFor(82)
+  game.startWave(30)
+  game.spirit!.phase = 3
+  game.spirit!.volley = 4
+  game.sightX = 160
+  game.sightY = 85
+  game.colours[1] = 2
+  game.fire()
+  for (let i = 0; i < 60; i++) game.updateShots()
+  assert.equal(game.rainbowProgress, 0, 'out of order colour does not advance')
+  game.colours[1] = 0
+  for (let colour = 0; colour < 6; colour++) {
+    game.fire()
+    for (let i = 0; i < 60; i++) game.updateShots()
+    assert.equal(game.rainbowProgress, colour + 1)
+  }
+  game.updateSpirit()
+  assert.equal(game.spirit, null)
+  assert.equal(game.golden, 32)
+  game.waveClear()
+  for (let i = 0; i < 180; i++) game.update(emptyInput())
+  assert.equal(game.tourEnding, 'normal')
+  const save = game.save
+  const credits = gameFor(82, false, save)
+  assert.equal(credits.tourEnding, 'normal')
+  const next = emptyInput()
+  next.pressed.a = true
+  credits.update(next)
+  assert.equal(credits.season, 2)
+  assert.equal(credits.level, 1)
+  assert.equal(credits.golden, 0)
+  assert.equal(gameFor(82, false, credits.save).season, 2)
+}
+
+{
+  const game = gameFor(83)
+  game.startWave(30)
+  game.golden = 63
+  game.waveClear()
+  const unlocked = gameFor(83, false, game.save)
+  assert.equal(unlocked.level, 31)
+  assert.equal(unlocked.spirit, null)
+  unlocked.waveClear()
+  for (let i = 0; i < 180; i++) unlocked.update(emptyInput())
+  assert.equal(unlocked.tourEnding, 'true')
+  assert.equal(gameFor(83, false, unlocked.save).tourEnding, 'true')
+}
+
+// A continuous legal-input tour, with greenhouse decisions made through the
+// public input frame. No wave skipping, save injection or engine-state edits.
+function fullTour(seed: number) {
+  const game = gameFor(seed, false, undefined, true)
+  const visits = new Set<number>()
+  const phases = new Set<string>()
+  let ticks = 0
+  while (ticks++ < 60 * 60 * 65 && !game.over && !game.tourEnding) {
+    visits.add(game.level)
+    if (game.spirit) phases.add(game.spirit.kind + ':' + game.spirit.phase)
+    game.update(game.demoInput())
+  }
+  const report = {
+    seed,
+    ticks,
+    level: game.level,
+    ending: game.tourEnding,
+    score: game.score,
+    golden: game.golden,
+    lives: game.lives,
+    visits: [...visits],
+    phases: [...phases],
+  }
+  console.log('Rain Catcher full-tour replay', report)
+  return report
+}
+const full = fullTour(5)
+assert.ok(full.ending, 'continuous campaign reaches credits')
+for (let wave = 1; wave <= 30; wave++)
+  assert.ok(full.visits.includes(wave), 'visited wave ' + wave)
+assert.equal(full.phases.length, 18, 'all six Spirits and all phases')
+assert.deepEqual(fullTour(5), full, 'full-tour replay is deterministic')

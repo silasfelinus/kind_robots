@@ -39,6 +39,7 @@ export const LATE_GARDEN_SKIES: Record<string, string[]> = {
   'Mountain Tea Garden': ['#24365c', '#496789', '#83a3ba', '#c9e3e9'],
   'Seaside Cliffs': ['#133b59', '#24687a', '#5593a0', '#efb09c'],
   'Aurora Greenhouse': ['#10142c', '#202a54', '#2f636c', '#725393'],
+  'Rainbow Garden': ['#382760', '#385e87', '#399880', '#f2ad74'],
 }
 
 export type RainWave = {
@@ -129,6 +130,34 @@ export function rainWaveForLevel(level: number): RainWave {
     skyBand: Math.floor((safe - 1) / 2) % 6,
     par: Math.round(75 + (safe - 1) * 12),
     threatMix: mix,
+  }
+}
+
+/** One secret survival challenge, after the six Storm Spirits. */
+export function rainbowGardenWave(): RainWave {
+  return {
+    garden: 'Rainbow Garden',
+    name: 'RAINBOW GARDEN',
+    number: 31,
+    localWave: 1,
+    hailCount: 54,
+    rainShare: 0.3,
+    wind: 0.18,
+    skyBand: 5,
+    par: 180,
+    threatMix: [
+      'hail',
+      'rain',
+      'moth',
+      'sleet',
+      'snowball',
+      'dust-devil',
+      'ice-crow',
+      'storm-kite',
+      'sea-spray',
+      'comet',
+      'rainbow-sprite',
+    ],
   }
 }
 

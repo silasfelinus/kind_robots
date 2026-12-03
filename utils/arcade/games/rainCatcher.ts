@@ -42,6 +42,7 @@ import {
   LATE_GARDEN_SKIES,
   friendlyWeather,
   rainWaveForLevel,
+  rainbowGardenWave,
   weatherDrift,
   weatherForVolley,
   weatherSpeed,
@@ -111,6 +112,11 @@ const BED_BONUS = 100
 const LAUNCHERS = [22, 160, 298]
 const BEDS = [54, 86, 118, 202, 234, 266]
 
+type TourEnding = 'normal' | 'true'
+const ALL_CANS = 63
+const SECRET_WAVE = 31
+const RAINBOW_NAMES = ['RED', 'ORANGE', 'YELLOW', 'GREEN', 'BLUE', 'VIOLET']
+
 type RainCheckpoint = {
   v: 1
   wave: number
@@ -118,6 +124,10 @@ type RainCheckpoint = {
   beds: number[]
   bonusBeds: number
   greenhouse?: GreenhouseSave
+  golden?: number
+  season?: 2
+  ending?: TourEnding
+  unlocked?: true
 }
 
 function readCheckpoint(raw: unknown): RainCheckpoint | null {
@@ -129,12 +139,29 @@ function readCheckpoint(raw: unknown): RainCheckpoint | null {
     beds,
     bonusBeds,
     greenhouse: savedGreenhouse,
+    golden,
+    season,
+    ending,
+    unlocked,
   } = raw as RainCheckpoint
   if (
     v !== 1 ||
     !Number.isSafeInteger(wave) ||
-    wave < 6 ||
-    (wave - 1) % 5 !== 0 ||
+    (wave < 6 && !(wave === 1 && season === 2)) ||
+    (wave !== 32 && (wave - 1) % 5 !== 0) ||
+    (golden !== undefined &&
+      (!Number.isInteger(golden) || golden < 0 || golden > ALL_CANS)) ||
+    (season !== undefined && season !== 2) ||
+    (ending !== undefined && ending !== 'normal' && ending !== 'true') ||
+    (unlocked !== undefined && unlocked !== true) ||
+    (ending === 'true' && (wave !== 32 || golden !== ALL_CANS)) ||
+    (ending === 'normal' && wave !== SECRET_WAVE) ||
+    (wave === 32 && ending !== 'true') ||
+    (season === 2 && unlocked !== true) ||
+    (wave === SECRET_WAVE &&
+      !ending &&
+      golden !== ALL_CANS &&
+      golden !== undefined) ||
     !Number.isSafeInteger(score) ||
     score < 0 ||
     !Array.isArray(beds) ||
@@ -158,6 +185,10 @@ function readCheckpoint(raw: unknown): RainCheckpoint | null {
     beds: [...beds],
     bonusBeds,
     ...(greenhouse && { greenhouse }),
+    ...(golden && { golden }),
+    ...(season && { season }),
+    ...(ending && { ending }),
+    ...(unlocked && { unlocked }),
   }
 }
 
@@ -203,8 +234,15 @@ type Shot = {
   vy: number
   from: number
   drift?: number
+  colour?: number
 }
-type Bloom = { x: number; y: number; t: number; petal?: boolean }
+type Bloom = {
+  x: number
+  y: number
+  t: number
+  petal?: boolean
+  colour?: number
+}
 type Goose = { x: number; y: number; vx: number; dropTimer: number }
 type Particle = {
   x: number
@@ -616,6 +654,12 @@ class RainCatcher implements ArcadeGameInstance {
   private hiScore: number
   private checkpoint: RainCheckpoint | null
   private selection: 'continue' | 'new' | null = null
+  private golden = 0
+  private season: 1 | 2 = 1
+  private unlocked = false
+  private tourEnding: TourEnding | null = null
+  private rainbowProgress = 0
+  private colours = LAUNCHERS.map(() => 0)
   private interactive: boolean
   private seeds = 0
   private gardenSeeds = 0
@@ -693,12 +737,17 @@ class RainCatcher implements ArcadeGameInstance {
 
   get menuOpen() {
     return (
-      this.selection !== null || (this.harvest !== null && this.clear === 0)
+      this.selection !== null ||
+      this.tourEnding !== null ||
+      (this.harvest !== null && this.clear === 0)
     )
   }
 
   private resumeGarden(checkpoint: RainCheckpoint) {
     this.score = checkpoint.score
+    this.golden = checkpoint.golden ?? 0
+    this.season = checkpoint.season ?? 1
+    this.unlocked = checkpoint.unlocked === true || !!checkpoint.ending
     this.beds = [...checkpoint.beds]
     this.bonusBeds = checkpoint.bonusBeds
     this.seeds = checkpoint.greenhouse?.seeds ?? 0
@@ -707,7 +756,17 @@ class RainCatcher implements ArcadeGameInstance {
     this.harvest = this.interactive && harvest ? { ...harvest } : null
     this.nextBonusBed =
       (Math.floor(this.score / BONUS_BED_EVERY) + 1) * BONUS_BED_EVERY
-    this.startWave(this.harvest ? checkpoint.wave - 1 : checkpoint.wave)
+    if (checkpoint.ending) {
+      this.startWave(checkpoint.ending === 'true' ? SECRET_WAVE : 30)
+      this.tourEnding = checkpoint.ending
+      return
+    }
+    // Old endless saves could pass wave 30 before the tour had an ending.
+    const wave =
+      checkpoint.wave >= SECRET_WAVE && this.golden !== ALL_CANS
+        ? 1 + ((checkpoint.wave - 1) % 30)
+        : checkpoint.wave
+    this.startWave(this.harvest ? Math.max(1, wave - 1) : wave)
   }
 
   private updateSelection(input: InputFrame) {
@@ -731,12 +790,56 @@ class RainCatcher implements ArcadeGameInstance {
       score: this.score,
       beds: [...this.beds],
       bonusBeds: this.bonusBeds,
+      ...(this.golden ? { golden: this.golden } : {}),
+      ...(this.season === 2 ? { season: 2 as const } : {}),
+      ...(this.unlocked ? { unlocked: true as const } : {}),
+      ...(this.tourEnding ? { ending: this.tourEnding } : {}),
       greenhouse: {
         seeds: this.seeds,
         upgrades: [...this.upgrades],
         ...(this.harvest ? { harvest: { ...this.harvest } } : {}),
       },
     }
+  }
+
+  private finishTour(ending: TourEnding) {
+    this.tourEnding = ending
+    this.unlocked = true
+    this.harvest = null
+    this.clear = 0
+    this.banner = null
+    this.addScore(ending === 'true' ? 20000 : 10000, W / 2, 120)
+    if (!this.demo) this.saveGarden(ending === 'true' ? 32 : SECRET_WAVE)
+    this.sound.play('extra')
+  }
+
+  private advanceTour() {
+    if (this.level === SECRET_WAVE) {
+      this.finishTour('true')
+    } else if (this.level === 30 && this.golden !== ALL_CANS) {
+      this.finishTour('normal')
+    } else {
+      this.startWave(this.level + 1)
+    }
+  }
+
+  private updateCredits(input: InputFrame) {
+    if (
+      input.pressed.b ||
+      (this.season === 2 && (input.pressed.a || input.pressed.start))
+    ) {
+      this.over = true
+      return
+    }
+    if (!input.pressed.a && !input.pressed.start) return
+    this.season = 2
+    this.golden = 0
+    this.tourEnding = null
+    this.beds = BEDS.map(() => MAX_BED_STAGE)
+    this.harvest = null
+    this.gardenSeeds = 0
+    this.startWave(1)
+    if (!this.demo) this.saveGarden(1)
   }
 
   private updateHarvest(input: InputFrame, harvest: Harvest) {
@@ -795,7 +898,16 @@ class RainCatcher implements ArcadeGameInstance {
 
   private startWave(wave: number) {
     this.level = wave
-    this.forecast = rainWaveForLevel(wave)
+    this.forecast =
+      wave === SECRET_WAVE ? rainbowGardenWave() : rainWaveForLevel(wave)
+    if (this.season === 2)
+      this.forecast = {
+        ...this.forecast,
+        hailCount: this.forecast.hailCount + 5,
+        wind: -this.forecast.wind,
+      }
+    this.rainbowProgress = 0
+    this.colours = LAUNCHERS.map(() => 0)
     this.chain = 0
     this.landedRain = 0
     this.missedHail = 0
@@ -831,7 +943,7 @@ class RainCatcher implements ArcadeGameInstance {
       Math.round(levelCurve(wave, RAIN_CURVES.sprites)),
     )
     this.volleyTimer = 30
-    const kind = spiritForWave(wave)
+    const kind = wave === SECRET_WAVE ? null : spiritForWave(wave)
     this.spirit = kind ? newSpirit(kind) : null
     if (this.spirit) {
       this.toRelease = 0
@@ -846,9 +958,15 @@ class RainCatcher implements ArcadeGameInstance {
           ? 'GROW SIX BEDS TO BUD'
           : this.forecast.name === 'FILL THE PADDIES'
             ? 'FILL EACH OF THREE BARRELS'
-            : this.multiplier > 1
-              ? `${this.multiplier}X POINTS • LET RAIN FALL`
-              : 'CATCH HAIL • LET RAIN FALL',
+            : this.forecast.name === 'EVERY DROP'
+              ? '30 RAINDROPS • CATCH ALL HAIL'
+              : this.forecast.name === 'TEA HARVEST'
+                ? 'THREE WAVES • NO SOAKED LAUNCHERS'
+                : this.forecast.name === 'KITE FESTIVAL'
+                  ? '20 STORM KITES • SPARE FESTIVAL KITES'
+                  : this.multiplier > 1
+                    ? `${this.multiplier}X POINTS • LET RAIN FALL`
+                    : 'CATCH HAIL • LET RAIN FALL',
       ticks: WAVE_READY_TICKS,
     }
     if (this.spirit) this.announceSpirit()
@@ -921,7 +1039,8 @@ class RainCatcher implements ArcadeGameInstance {
     const speed =
       levelCurve(this.level, RAIN_CURVES.speed) *
       (sprite ? 1.25 : 1) *
-      weatherSpeed(kind)
+      weatherSpeed(kind) *
+      (this.season === 2 ? 1.12 : 1)
     const dx = t.x - x0
     const dy = t.y - y0
     const d = Math.hypot(dx, dy) || 1
@@ -1008,6 +1127,14 @@ class RainCatcher implements ArcadeGameInstance {
       this.updateSelection(input)
       return
     }
+    if (this.tourEnding) {
+      if (this.demo) {
+        this.over = true
+        return
+      }
+      this.updateCredits(input)
+      return
+    }
     if (this.harvest && this.clear === 0) {
       this.updateHarvest(input, this.harvest)
       return
@@ -1019,7 +1146,7 @@ class RainCatcher implements ArcadeGameInstance {
     const controls = this.demo ? this.demoInput() : input
     this.moveSight(controls)
     if (this.clear > 0) {
-      if (--this.clear === 0 && !this.harvest) this.startWave(this.level + 1)
+      if (--this.clear === 0 && !this.harvest) this.advanceTour()
       return
     }
     if (this.ready > 0) {
@@ -1091,8 +1218,26 @@ class RainCatcher implements ArcadeGameInstance {
     }
     if (spirit.volley >= def.volleys[spirit.phase - 1]!) {
       if (this.hail.length || spirit.lightning) return
+      if (
+        spirit.kind === 'great-storm' &&
+        spirit.phase === 3 &&
+        this.rainbowProgress < 6
+      ) {
+        // A player who spent every umbrella on the comets still has a way
+        // to complete the colour puzzle, but must aim and fire each colour.
+        if (
+          this.ammo.every((a, i) => a === 0 || this.soaked[i] || this.iced[i])
+        ) {
+          this.soaked[1] = false
+          this.iced[1] = false
+          this.ammo[1] = 6
+          this.sound.play('pickup')
+        }
+        return
+      }
       if (nextSpiritPhase(spirit)) {
         this.spirit = null
+        if (spirit.kind === 'great-storm') this.golden |= 32
         const waterBonus = spirit.kind === 'nimbus' ? spirit.watered * 100 : 0
         this.addScore(2000 * this.multiplier + waterBonus, W / 2, 100)
         this.banner = {
@@ -1108,6 +1253,10 @@ class RainCatcher implements ArcadeGameInstance {
           this.soaked[i] = false
           this.iced[i] = false
           this.ammo[i] = Math.max(this.ammo[i]!, 4)
+        }
+        if (spirit.kind === 'great-storm' && spirit.phase === 3) {
+          this.colours = LAUNCHERS.map(() => 0)
+          this.ammo[1] = Math.max(this.ammo[1]!, 6)
         }
         this.announceSpirit()
       }
@@ -1202,6 +1351,8 @@ class RainCatcher implements ArcadeGameInstance {
       return
     }
     this.ammo[best]!--
+    const colour = this.colours[best]!
+    this.colours[best] = (colour + 1) % RAINBOW_RAMPS.length
     const x = LAUNCHERS[best]!
     const y = GROUND - 10
     const dx = this.sightX - x
@@ -1218,6 +1369,7 @@ class RainCatcher implements ArcadeGameInstance {
       vx: (dx / d) * speed,
       vy: (dy / d) * speed,
       from: best,
+      colour,
     })
     this.sound.play('shoot')
   }
@@ -1237,7 +1389,17 @@ class RainCatcher implements ArcadeGameInstance {
         const x = late
           ? Math.max(6, Math.min(W - 6, s.tx + (s.drift ?? 0)))
           : s.tx
-        this.blooms.push({ x, y: s.ty, t: 0 })
+        this.blooms.push({ x, y: s.ty, t: 0, colour: s.colour })
+        if (
+          this.spirit?.kind === 'great-storm' &&
+          this.spirit.phase === 3 &&
+          Math.hypot(x - W / 2, s.ty - 85) < 42 &&
+          s.colour === this.rainbowProgress
+        ) {
+          this.rainbowProgress++
+          this.sound.play('extra')
+          this.addScore(500 * this.multiplier, x, s.ty)
+        }
         this.fx.burst(x, s.ty, this.fxRng, { count: 5, speed: 1.2 })
         s.vx = 0
         s.vy = 0
@@ -1554,6 +1716,8 @@ class RainCatcher implements ArcadeGameInstance {
       (this.forecast.name === 'KITE FESTIVAL' &&
         this.caughtKites >= 20 &&
         this.caughtFestival === 0)
+    if (specialClear && this.level <= 30)
+      this.golden |= 1 << Math.floor((this.level - 1) / 5)
     const gardenBonus = specialClear ? 1000 : 0
     const bonus =
       gardenBonus +
@@ -1585,7 +1749,9 @@ class RainCatcher implements ArcadeGameInstance {
         1 + this.beds.filter((stage) => stage === MAX_BED_STAGE).length
       this.seeds += earned
       this.gardenSeeds += earned
-      if (this.forecast.localWave === 5) {
+      if (this.level === 30 && this.golden === ALL_CANS) {
+        this.saveGarden(SECRET_WAVE)
+      } else if (this.forecast.localWave === 5 && this.level < 30) {
         if (this.interactive) {
           this.harvest = { earned: this.gardenSeeds, screen: 'greenhouse' }
           this.greenhouseCursor = 0
@@ -1597,7 +1763,11 @@ class RainCatcher implements ArcadeGameInstance {
     this.clear = WAVE_CLEAR_TICKS
     this.banner = {
       text: specialClear ? this.forecast.name + ' CLEAR!' : 'WAVE CLEAR!',
-      sub: regrown ? `BONUS ${bonus}  A BED GROWS BACK` : `BONUS ${bonus}`,
+      sub: specialClear
+        ? 'GOLDEN WATERING CAN!'
+        : regrown
+          ? `BONUS ${bonus}  A BED GROWS BACK`
+          : `BONUS ${bonus}`,
       ticks: WAVE_CLEAR_TICKS,
     }
     this.sound.play(regrown ? 'extra' : 'level')
@@ -1660,6 +1830,21 @@ class RainCatcher implements ArcadeGameInstance {
       start: false,
     }
     const frame: InputFrame = { held, pressed: { ...held } }
+    if (this.harvest && this.clear === 0) {
+      // Buy each useful upgrade through the same menu inputs as a player.
+      const next = GREENHOUSE_UPGRADES[this.greenhouseCursor]
+      if (this.harvest.screen === 'harvest') frame.pressed.a = true
+      else if (next && !this.upgrades.has(next.id) && this.seeds >= next.cost)
+        frame.pressed.a = true
+      else if (this.greenhouseCursor < GREENHOUSE_UPGRADES.length)
+        frame.pressed.down = true
+      else frame.pressed.b = true
+      return frame
+    }
+    if (this.tourEnding) {
+      frame.pressed.a = true
+      return frame
+    }
     const covered = (x: number, y: number) =>
       this.blooms.some(
         (b) =>
@@ -1695,41 +1880,125 @@ class RainCatcher implements ArcadeGameInstance {
         frame.pressed.a = true
       return frame
     }
+    if (
+      this.spirit?.kind === 'great-storm' &&
+      this.spirit.phase === 3 &&
+      this.rainbowProgress < 6 &&
+      this.shots.length === 0
+    ) {
+      const dx = W / 2 - this.sightX
+      const dy = 85 - this.sightY
+      held.left = dx < -2
+      held.right = dx > 2
+      held.up = dy < -2
+      held.down = dy > 2
+      if (Math.abs(dx) < 6 && Math.abs(dy) < 6 && this.tick % 6 === 0)
+        frame.pressed.a = true
+      return frame
+    }
+    // Follow each stone's real path (wind, drift) to where it lands, and
+    // spend umbrellas only on stones that would hurt a bed or a launcher.
+    const late = this.forecast.garden in LATE_GARDEN_SKIES
+    const wind = this.wind
+    const path = (h: Hail, ticks: number) => {
+      let x = h.x
+      let y = h.y
+      if (h.skidTicks > 0)
+        return {
+          x: x + h.vx * Math.min(ticks, h.skidTicks),
+          y,
+          eta: h.skidTicks,
+        }
+      for (let i = 1; i <= ticks; i++) {
+        x +=
+          h.vx +
+          (h.kind === 'rain' ? 0 : wind) +
+          weatherDrift(h.kind, h.age + i)
+        if (late) x = Math.max(4, Math.min(W - 4, x))
+        y += h.vy
+        if (y >= h.ty) return { x, y, eta: i }
+      }
+      return { x, y, eta: Infinity }
+    }
+    const harmful = (h: Hail, x: number) => {
+      // Sleet skids into a bed; crows and kites keep dropping fresh hail.
+      if (
+        h.kind === 'sleet' ||
+        ((h.kind === 'ice-crow' || h.kind === 'storm-kite') && h.y < 135)
+      )
+        return true
+      const bed = BEDS.findIndex((b) => Math.abs(b - x) < 13)
+      if (bed >= 0 && this.beds[bed]! > 0) return true
+      const launcher = LAUNCHERS.findIndex((l) => Math.abs(l - x) < 12)
+      return launcher >= 0 && !this.soaked[launcher] && this.ammo[launcher]! > 0
+    }
+    const ready = LAUNCHERS.map(
+      (_, i) => !this.soaked[i] && !this.iced[i] && this.ammo[i]! > 0,
+    )
+    const quick = this.upgrades.has('quick') ? 1.25 : 1
     const threats = this.hail
       .filter(
         (h) =>
           !friendlyWeather(h.kind) ||
           (h.kind === 'rainbow-sprite' && this.ammo.some((a) => a < 3)),
       )
-      .map((h) => ({ h, eta: (h.ty - h.y) / Math.max(0.01, h.vy) }))
+      .map((h) => {
+        const landing = path(h, 400)
+        return { h, eta: landing.eta, landX: landing.x }
+      })
+      .filter(({ h, landX }) => friendlyWeather(h.kind) || harmful(h, landX))
       .sort((a, b) => a.eta - b.eta)
-    for (const { h } of threats) {
+    // Aim at the most urgent stone, unless a nearby swarm can share one bloom.
+    const reach = this.bloomSize * 0.85
+    let best: { aimX: number; py: number; score: number } | null = null
+    const horizon = (threats[0]?.eta ?? 0) + 90
+    for (const { h, eta } of threats) {
+      if (best && eta > horizon) break
       // Lead the stone by the time a burst would take to get there and bloom.
       let px = h.x
       let py = h.y
-      for (let i = 0; i < 3; i++) {
-        const launcher = LAUNCHERS.reduce((a, b) =>
-          Math.abs(a - px) < Math.abs(b - px) ? a : b,
-        )
-        const t =
-          Math.hypot(px - launcher, py - (GROUND - 10)) / SHOT_SPEED +
-          BLOOM_GROW * 0.6
-        px = h.x + h.vx * t
-        if (this.forecast.garden in LATE_GARDEN_SKIES)
-          px += weatherDrift(h.kind, h.age + t) * t * 0.35
-        py = h.y + h.vy * t
+      let aimX = px
+      let t = 0
+      for (let i = 0; i < 4; i++) {
+        let launcher = -1
+        for (let l = 0; l < LAUNCHERS.length; l++) {
+          if (!ready[l]) continue
+          if (
+            launcher < 0 ||
+            Math.abs(LAUNCHERS[l]! - aimX) <
+              Math.abs(LAUNCHERS[launcher]! - aimX)
+          )
+            launcher = l
+        }
+        if (launcher < 0) launcher = 1
+        const speed = (SHOT_SPEED + (launcher === 1 ? 1.5 : 0)) * quick
+        const travel =
+          Math.hypot(aimX - LAUNCHERS[launcher]!, py - (GROUND - 10)) / speed
+        const move = Math.hypot(aimX - this.sightX, py - this.sightY) / 4.5
+        t = Math.round(travel + move * 0.5 + BLOOM_GROW * 0.6)
+        const at = path(h, Math.min(t, eta))
+        px = at.x
+        py = Math.min(at.y, h.ty - 2)
+        // In the late gardens a burst drifts with the wind while it flies.
+        aimX = late ? px - wind * travel : px
       }
       if (py > SIGHT_MAX_Y || py < SIGHT_MIN_Y + 10 || covered(px, py)) continue
-      const dx = px - this.sightX
-      const dy = py - this.sightY
-      if (dx < -2) held.left = true
-      if (dx > 2) held.right = true
-      if (dy < -2) held.up = true
-      if (dy > 2) held.down = true
-      if (Math.abs(dx) < 6 && Math.abs(dy) < 6 && this.tick % 6 === 0)
-        frame.pressed.a = true
-      return frame
+      let score = 0
+      for (const other of threats) {
+        const at = path(other.h, Math.min(t, other.eta))
+        if (Math.hypot(at.x - px, at.y - py) < reach)
+          score += other.h.kind === 'ice-crow' && other.h.y < 135 ? 3 : 1
+      }
+      if (!best || score > best.score) best = { aimX, py, score }
     }
+    if (!best) return frame
+    const dx = best.aimX - this.sightX
+    const dy = best.py - this.sightY
+    if (dx < -2) held.left = true
+    if (dx > 2) held.right = true
+    if (dy < -2) held.up = true
+    if (dy > 2) held.down = true
+    if (Math.abs(dx) < 5 && Math.abs(dy) < 5) frame.pressed.a = true
     return frame
   }
 
@@ -1764,6 +2033,7 @@ class RainCatcher implements ArcadeGameInstance {
     this.renderHud(g)
     if (this.selection && this.checkpoint)
       this.renderSelection(g, this.checkpoint)
+    else if (this.tourEnding) this.renderCredits(g)
     else if (this.harvest && this.clear === 0)
       this.renderHarvest(g, this.harvest)
   }
@@ -1912,11 +2182,58 @@ class RainCatcher implements ArcadeGameInstance {
     center('UP / DOWN   A SELECT   B HARVEST', 224)
   }
 
+  private renderCredits(g: CanvasRenderingContext2D) {
+    g.fillStyle = 'rgba(9, 17, 35, 0.92)'
+    g.fillRect(0, 0, W, H)
+    const center = (text: string, y: number, scale = 1) =>
+      drawText(g, text, W / 2, y, {
+        align: 'center',
+        scale,
+        color: RAMPS.cream[4],
+        outline: INK,
+      })
+    center(
+      this.tourEnding === 'true'
+        ? 'RAINBOW RESTORED!'
+        : 'THE GARDENS ARE SAFE!',
+      24,
+      2,
+    )
+    for (let i = 0; i < 6; i++) {
+      const x = 50 + i * 44
+      shadedOrb(g, x, 97, 13, RAINBOW_RAMPS[i]!)
+      if (this.golden & (1 << i)) shadedOrb(g, x, 114, 5, RAMPS.gold)
+      if (this.tourEnding === 'true') {
+        g.strokeStyle = RAINBOW_RAMPS[i]![3]
+        g.lineWidth = 3
+        g.beginPath()
+        g.arc(W / 2, 103, 31 + i * 6, Math.PI, Math.PI * 2)
+        g.stroke()
+      }
+    }
+    g.lineWidth = 1
+    center(
+      `GOLDEN CANS ${this.golden.toString(2).replace(/0/g, '').length}/6`,
+      132,
+    )
+    center('GARDENS OF THE WORLD', 151, 2)
+    center('A KIND ROBOTS ARCADE CABINET', 171)
+    center(
+      this.season === 1 ? 'A SECOND SEASON   B FINISH' : 'A / B  FINISH',
+      204,
+      1,
+    )
+  }
+
   private renderSelection(
     g: CanvasRenderingContext2D,
     checkpoint: RainCheckpoint,
   ) {
-    const garden = rainWaveForLevel(checkpoint.wave).garden.toUpperCase()
+    const garden = checkpoint.ending
+      ? 'TOUR CREDITS'
+      : checkpoint.wave === SECRET_WAVE && checkpoint.golden === ALL_CANS
+        ? 'RAINBOW GARDEN'
+        : rainWaveForLevel(checkpoint.wave).garden.toUpperCase()
     g.fillStyle = 'rgba(9, 17, 35, 0.8)'
     g.fillRect(0, 0, W, H)
     drawText(g, 'GARDENS OF THE WORLD', W / 2, 45, {
@@ -1990,7 +2307,7 @@ class RainCatcher implements ArcadeGameInstance {
     g.fillStyle = rgba(skyTints[this.forecast.skyBand]!, 0.13)
     g.fillRect(0, 0, W, GROUND)
     drawStars(g, STARS, this.tick, RAMPS.purple)
-    if (garden === 'Aurora Greenhouse') {
+    if (garden === 'Aurora Greenhouse' || garden === 'Rainbow Garden') {
       for (let i = 0; i < 4; i++) {
         g.strokeStyle = rgba(i % 2 ? RAMPS.pink[3] : RAMPS.teal[3], 0.4)
         g.lineWidth = 5
@@ -2246,7 +2563,7 @@ class RainCatcher implements ArcadeGameInstance {
     g.lineWidth = 1
     if (!soaked && ammo > 0) {
       glow(g, tx, ty, 7, RAMPS.gold[3], 0.35)
-      shadedOrb(g, tx, ty, 2, RAINBOW_RAMPS[(ammo - 1) % RAINBOW_RAMPS.length]!)
+      shadedOrb(g, tx, ty, 2, RAINBOW_RAMPS[this.colours[i]!]!)
     }
     drawSprite(g, soaked ? SOAKED_SPRITE : LAUNCHER_SPRITE, x, GROUND + 1, {
       anchor: 'feet',
@@ -2440,7 +2757,7 @@ class RainCatcher implements ArcadeGameInstance {
       }
     }
     glow(g, s.x, s.y, 8, RAMPS.gold[3], 0.6)
-    shadedOrb(g, s.x, s.y, 2.5, RAMPS.gold)
+    shadedOrb(g, s.x, s.y, 2.5, RAINBOW_RAMPS[s.colour ?? 2]!)
   }
 
   private renderBloom(g: CanvasRenderingContext2D, b: Bloom) {
@@ -2490,7 +2807,10 @@ class RainCatcher implements ArcadeGameInstance {
       g.lineTo(b.x + Math.cos(a) * r, b.y + Math.sin(a) * r)
     }
     g.stroke()
-    if (r >= 4) shadedOrb(g, b.x, b.y, 1.5, RAMPS.cream, { glint: false })
+    if (r >= 4)
+      shadedOrb(g, b.x, b.y, 2.5, RAINBOW_RAMPS[b.colour ?? 2]!, {
+        glint: false,
+      })
   }
 
   private renderSight(g: CanvasRenderingContext2D) {
@@ -2574,13 +2894,51 @@ class RainCatcher implements ArcadeGameInstance {
       color: spirit ? '#ffffff' : RAMPS.gold[4],
       outline: INK,
     })
-    if (this.chain > 1) {
+    if (spirit?.kind === 'great-storm' && spirit.phase === 3) {
+      for (let i = 0; i < 6; i++) {
+        const x = W / 2 - 30 + i * 12
+        shadedOrb(
+          g,
+          x,
+          49,
+          4,
+          i < this.rainbowProgress ? RAINBOW_RAMPS[i]! : RAMPS.steel,
+        )
+      }
+      drawText(
+        g,
+        this.rainbowProgress === 6
+          ? 'RAINBOW COMPLETE'
+          : 'NEXT: ' + RAINBOW_NAMES[this.rainbowProgress],
+        W / 2,
+        61,
+        {
+          align: 'center',
+          color: RAMPS.cream[4],
+          outline: INK,
+        },
+      )
+      g.strokeStyle = rgba(RAMPS.gold[3], 0.65)
+      g.beginPath()
+      g.arc(W / 2, 85, 40, 0, Math.PI * 2)
+      g.stroke()
+    } else if (this.chain > 1) {
       drawText(g, this.chain + ' PETAL CHAIN', W / 2, 40, {
         align: 'center',
         color: RAMPS.pink[4],
         outline: INK,
       })
     }
+    drawText(
+      g,
+      `S${this.season} CANS ${this.golden.toString(2).replace(/0/g, '').length}/6`,
+      7,
+      29,
+      {
+        color: RAMPS.gold[4],
+        outline: INK,
+      },
+    )
     if (this.banner) {
       drawText(g, this.banner.text, W / 2, 92, {
         scale: 2,

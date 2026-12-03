@@ -40,6 +40,8 @@ import {
   SOLID_SLUICE,
   SOLID_PIPE,
   SOLID_WATER,
+  SOLID_EMPTY,
+  fortTideDepth,
   SOLID_ICE,
   SOLID_SNOWBANK,
   SOLID_FRAGILE_ICE,
@@ -1031,6 +1033,17 @@ export class PlumberRun implements ArcadeGameInstance {
     open: boolean
     basin: { from: number; to: number; top: number; bottom: number }
     gate: { col: number; from: number; to: number }
+  } | null = null
+  /**
+   * A sea fort's tide (null if none, and always for the autopilot): `clock`
+   * counts ticks since the stage loaded; `depth` is each basin's current
+   * water depth in rows.
+   */
+  fortTide: {
+    period: number
+    clock: number
+    basins: { from: number; to: number; bed: number; high: number }[]
+    depth: number[]
   } | null = null
   /**
    * The tide-lock flight (null if none, and always for the autopilot): each
@@ -2104,6 +2117,15 @@ export class PlumberRun implements ArcadeGameInstance {
             })),
           }
         : null
+    this.fortTide =
+      def.fortTide && !this.autopilot
+        ? {
+            period: def.fortTide.period,
+            clock: 0,
+            basins: def.fortTide.basins.map((basin) => ({ ...basin })),
+            depth: def.fortTide.basins.map(() => 0),
+          }
+        : null
     for (const lock of this.tideLocks?.locks ?? [])
       for (let row = lock.gate.from; row <= lock.gate.to; row++)
         this.setSolid(lock.gate.col, row, SOLID_GATE)
@@ -2435,13 +2457,16 @@ export class PlumberRun implements ArcadeGameInstance {
           const world = stageWorld(stage.code)
           const foreman = stage.code === '1-f'
           const pulpJaw = stage.code === '3-f'
+          const bosun = stage.code === '2-f'
           this.boss = {
             kind: foreman ? 'flange' : (BOSS_KINDS[world - 1] ?? 'pressure'),
             name: foreman
               ? 'Foreman Flange'
               : pulpJaw
                 ? 'Old Pulpjaw'
-                : PLUMBER_WORLDS[world - 1]!.boss.name,
+                : bosun
+                  ? 'Bosun Brine'
+                  : PLUMBER_WORLDS[world - 1]!.boss.name,
             taunts: foreman
               ? {
                   enter: 'Stun a roller with your wrench, then send it back!',
@@ -2457,7 +2482,13 @@ export class PlumberRun implements ArcadeGameInstance {
                     hit: ['My finest pulp!', 'No more free samples!'],
                     defeat: 'The press is yours.',
                   }
-                : PLUMBER_WORLDS[world - 1]!.boss.taunts,
+                : bosun
+                  ? {
+                      enter: 'Two clacks of my claws, then I lunge. Mind them!',
+                      hit: ['Out of my drain!', 'Salt in the wound!'],
+                      defeat: 'Belay that! The bulwark is yours.',
+                    }
+                  : PLUMBER_WORLDS[world - 1]!.boss.taunts,
             x: cx,
             y: bottom,
             vy: 0,
@@ -3475,6 +3506,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.updateSoot()
     this.updateGusts()
     this.updateThrown()
+    this.updateFortTide()
     if (this.boss) this.updateBoss(prevBottom)
     this.updateCheckpoints()
     if (hero.y > this.stage.rows * TILE + 40) return this.die()
@@ -5264,6 +5296,34 @@ export class PlumberRun implements ArcadeGameInstance {
       playPlumberCue(this.sound, 'portal')
     }
     return true
+  }
+
+  /**
+   * The fort tide floods each basin from its bed up toward its high row and
+   * drains it again on a fixed cycle; only open cells or the tide's own water
+   * change. A rising tide warns once per cycle.
+   */
+  private updateFortTide() {
+    const tide = this.fortTide
+    if (!tide) return
+    tide.clock++
+    tide.basins.forEach((basin, index) => {
+      const rows = basin.bed - basin.high + 1
+      const depth = fortTideDepth(tide.period, rows, tide.clock)
+      if (depth === tide.depth[index]) return
+      if (index === 0 && depth > 0 && tide.depth[index] === 0)
+        this.sound.play('warn')
+      tide.depth[index] = depth
+      for (let row = basin.high; row <= basin.bed; row++) {
+        const wet = row > basin.bed - depth
+        for (let col = basin.from; col <= basin.to; col++) {
+          const solid = this.solidAt(col, row)
+          if (wet && solid === SOLID_EMPTY) this.setSolid(col, row, SOLID_WATER)
+          else if (!wet && solid === SOLID_WATER)
+            this.setSolid(col, row, SOLID_EMPTY)
+        }
+      }
+    })
   }
 
   /** Ticks left before the tide comes in (null when no clock is running). */

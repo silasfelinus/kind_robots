@@ -228,6 +228,16 @@
                   {{ speed.toUpperCase() }}
                 </button>
               </fieldset>
+              <fieldset data-testid="slime-settings-tutorial">
+                <legend>TUTORIAL</legend>
+                <button
+                  type="button"
+                  data-testid="slime-settings-tutorial-start"
+                  @click="coach.start()"
+                >
+                  PLAY THE TUTORIAL
+                </button>
+              </fieldset>
               <fieldset data-testid="slime-settings-text">
                 <legend>TEXT</legend>
                 <button
@@ -515,7 +525,11 @@
         <SlimeCityCampaign v-else-if="lab.view === 'campaign'" />
         <SlimeCityVs v-else-if="lab.view === 'vs'" />
         <SlimeCityTower v-else-if="lab.view === 'tower'" />
-        <SlimeCityClash v-else-if="lab.view === 'clash'" />
+        <SlimeCityClash
+          v-else-if="lab.view === 'clash'"
+          :key="coach.phase === 'battle' ? 'tutorial' : 'clash'"
+          :tutorial="coach.phase === 'battle'"
+        />
 
         <section
           v-else-if="lab.view === 'cards'"
@@ -1078,6 +1092,7 @@
 
         <SlimeCitySlimeBoard v-else @inspect="inspectId = $event" />
       </div>
+      <SlimeCityTutorial />
     </div>
     <div
       v-if="inspectCard"
@@ -1154,9 +1169,28 @@ import { slimeArtId } from '~/utils/slimeCity/artManifest'
 import { slimeBoardReadyCount } from '~/utils/slimeCity/progression'
 import { useSlimeCityArtStore } from '~/stores/slimeCityArt'
 import { CLASH_SPEEDS } from '~/stores/helpers/slimeCityClashPreference'
+import { useSlimeCityTutorialStore } from '~/stores/slimeCityTutorial'
 
 const lab = useSlimeCityStore()
 const pvp = useSlimeCityPvpStore()
+/**
+ * Silas, 2026-12-03 PT: "we should have a full tutorial for new users". It
+ * offers itself on the title screen of a first visit, once the saved story
+ * has loaded and can say whether this player has already seen it.
+ */
+const coach = useSlimeCityTutorialStore()
+const tutorialReady = computed(
+  () =>
+    lab.view === 'home' && (lab.storyLoaded || !!lab.storyError) && !coach.done,
+)
+watch(tutorialReady, (ready) => {
+  if (ready) coach.offerIfNew()
+})
+onMounted(() => {
+  coach.hydrate()
+  if (tutorialReady.value) coach.offerIfNew()
+})
+onUnmounted(() => coach.close())
 const boardNow = ref(new Date())
 let boardClock: ReturnType<typeof setInterval> | undefined
 const slimeBoardReady = computed(

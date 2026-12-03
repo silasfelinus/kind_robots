@@ -730,6 +730,10 @@ export async function saveSlimeCityStory(
       // validator already checked each against the proposal's endings.
       ...(proposed.cardBack ? { cardBack: proposed.cardBack } : {}),
       ...(proposed.title ? { title: proposed.title } : {}),
+      // Seeing the tutorial is one-way, like a found ending.
+      ...(proposed.tutorialDone || current.tutorialDone
+        ? { tutorialDone: true as const }
+        : {}),
     }
     const raw =
       row.data && typeof row.data === 'object' && !Array.isArray(row.data)

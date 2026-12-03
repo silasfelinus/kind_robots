@@ -805,8 +805,21 @@ function pour(game: Game, topping: Topping, row = game.row) {
   assert.ok(final.rainbowPending)
   assert.equal(new Set(final.robots.map((r) => r.row)).size, 4)
   const target = final.robots[0]!
-  final.mugs = [{ row: target.row, x: 200, full: true, topping: target.order, back: false, from: TAP_X }]
-  assert.equal(final.nextToServe(target.row), null, 'one delivery in flight per Rainbow Rush counter')
+  final.mugs = [
+    {
+      row: target.row,
+      x: 200,
+      full: true,
+      topping: target.order,
+      back: false,
+      from: TAP_X,
+    },
+  ]
+  assert.equal(
+    final.nextToServe(target.row),
+    null,
+    'one delivery in flight per Rainbow Rush counter',
+  )
   final.mugs = []
   final.robots = final.robots.slice(1)
   final.updateRobots()
@@ -845,7 +858,11 @@ function pour(game: Game, topping: Topping, row = game.row) {
   assert.equal(checkpoint.tour?.lives, 2)
   const resumed = open({ selectScreen: true, resume: entry.save })
   resumed.update(frame({ a: true }, { a: true }))
-  assert.equal(resumed.lives, 2, 'resuming the diner does not grant another helper')
+  assert.equal(
+    resumed.lives,
+    2,
+    'resuming the diner does not grant another helper',
+  )
   const normal = shiftAt(4, RUSH_HOUR)
   normal.finishTour(false)
   assert.equal(readCocoaSave(normal.save)!.completed, true)

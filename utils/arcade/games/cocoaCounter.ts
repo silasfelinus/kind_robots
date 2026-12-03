@@ -1685,7 +1685,13 @@ class CocoaCounter implements ArcadeGameInstance {
       // A moving crab visibly holds the last beat of its warning while a
       // drink is already on this counter. It can still reject that drink,
       // but cannot strand it by teleporting away mid-flight.
-      if (this.venue.id === 'rainbow' && boss.kind === 'crab' && boss.tell === 1 && this.comingTo(robot.row) > 0) return false
+      if (
+        this.venue.id === 'rainbow' &&
+        boss.kind === 'crab' &&
+        boss.tell === 1 &&
+        this.comingTo(robot.row) > 0
+      )
+        return false
       if (--boss.tell === 0) {
         if (boss.kind === 'golem') {
           this.snowballs.push({ row: robot.row, x: robot.x + 14 })
@@ -2585,7 +2591,11 @@ class CocoaCounter implements ArcadeGameInstance {
         // Don't begin a pour if the crab will have time to change rows before
         // it reaches him. The lower speed bound includes the clock's slow swing.
         const counter = this.venue.counters[row]!
-        const speed = MUG_SPEED * COUNTER_FEATURES[counter.feature].mugSpeed * 0.8 * mugPace(counter, TAP_X - next.x)
+        const speed =
+          MUG_SPEED *
+          COUNTER_FEATURES[counter.feature].mugSpeed *
+          0.8 *
+          mugPace(counter, TAP_X - next.x)
         const flight = 30 + (TAP_X - next.x) / Math.max(0.5, speed)
         if (next.boss.cool + this.singing < flight) return null
       }
@@ -3479,7 +3489,11 @@ class CocoaCounter implements ArcadeGameInstance {
     const won = this.golden.has(v.id)
     drawText(
       g,
-      v.id === 'rainbow' ? 'FIVE GOLDEN MUGS: EXTRA MUG-BOT!' : won ? `${v.golden}: WON!` : `NO SPILLS IN A SHIFT: ${v.golden}`,
+      v.id === 'rainbow'
+        ? 'FIVE GOLDEN MUGS: EXTRA MUG-BOT!'
+        : won
+          ? `${v.golden}: WON!`
+          : `NO SPILLS IN A SHIFT: ${v.golden}`,
       W / 2,
       160,
       { align: 'center', color: RAMPS.gold[4], outline: INK },

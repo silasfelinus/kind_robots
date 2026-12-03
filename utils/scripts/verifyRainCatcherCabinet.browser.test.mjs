@@ -42,7 +42,7 @@ try {
             path: path.join(shots, name + '-' + width + '.png'),
           })
       }
-      for (let wave = 1; wave <= 10; wave++) {
+      for (let wave = 1; wave <= 30; wave++) {
         await page.evaluate((wave) => {
           const game = window.__rains.filter((entry) => !entry.demo).at(-1).game
           game.startWave(wave)
@@ -50,7 +50,7 @@ try {
           game.ready = 0
         }, wave)
         await snapshot('wave-' + wave)
-        if (wave === 5 || wave === 10) {
+        if (wave % 5 === 0) {
           for (const phase of [1, 2, 3]) {
             const kind = await page.evaluate((phase) => {
               const game = window.__rains
@@ -81,5 +81,5 @@ try {
   await browser.close()
 }
 console.log(
-  'Rain Catcher: ten waves and six Storm Spirit phases at 390/768/1440',
+  'Rain Catcher: thirty waves and eighteen Storm Spirit phases at 390/768/1440',
 )

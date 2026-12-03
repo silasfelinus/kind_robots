@@ -545,7 +545,9 @@ function meterWorksRow(row: number): string {
       )
         return 'B'
       if (col >= 17 && col < 46) belt = '>'
-      if (col >= 76 && col < 105) belt = '<'
+      // The reverse belt slows the approach, not the crawl itself:
+      // crawling against it would pin the player under the tunnel roof.
+      if (col >= 66 && col < 83) belt = '<'
       if (col >= 135 && col < 164) belt = '>'
       if (row === 13 && (col === 61 || col === 123 || col === 178)) return 'p'
     }

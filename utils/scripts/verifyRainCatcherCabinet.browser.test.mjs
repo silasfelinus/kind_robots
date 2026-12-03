@@ -72,6 +72,21 @@ try {
         game.spirit.lightning = { launcher: 1, ticks: 60 }
       })
       await snapshot('lightning-warning')
+      await page.evaluate(() => {
+        const game = window.__rains.filter((entry) => !entry.demo).at(-1).game
+        game.startWave(31)
+        game.ready = 0
+        game.banner = null
+      })
+      await snapshot('rainbow-garden')
+      for (const ending of ['normal', 'true']) {
+        await page.evaluate((ending) => {
+          const game = window.__rains.filter((entry) => !entry.demo).at(-1).game
+          game.golden = ending === 'true' ? 63 : 32
+          game.finishTour(ending)
+        }, ending)
+        await snapshot('credits-' + ending)
+      }
       assert.deepEqual(errors, [])
     } finally {
       await context.close()

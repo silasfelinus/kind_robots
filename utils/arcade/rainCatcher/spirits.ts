@@ -73,7 +73,7 @@ export const SPIRITS = {
     hints: [
       'EVERY WEATHER RETURNS',
       'AIM AWAY FROM THE STORM EYE',
-      'CATCH THE COMET RAINBOW',
+      'BLOOM AT THE EYE: RED TO VIOLET',
     ],
     volleys: [5, 4, 4],
     intervals: [155, 150, 135],

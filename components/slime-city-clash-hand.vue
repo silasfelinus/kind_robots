@@ -587,7 +587,8 @@ function tap(index: number): void {
   opacity: 0;
   pointer-events: none;
 }
-.cxh.open:not(.holding) .cxh-card:not(.big):not(.dragging):is(:hover, :focus-visible) {
+.cxh.open:not(.holding)
+  .cxh-card:not(.big):not(.dragging):is(:hover, :focus-visible) {
   --y: calc(var(--W) * 0.225);
   --s: 1.15;
   --r: 0deg;

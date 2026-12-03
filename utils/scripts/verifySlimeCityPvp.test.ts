@@ -1036,7 +1036,10 @@ for (const file of [
   assert.match(duel, /'arena arena'\s*'rail console'/)
   assert.match(duel, /'arena'\s*'rail'\s*'console'/)
   assert.doesNotMatch(duel, /--hand-width:|--rest: 1;|--peek: 1;/)
-  assert.match(duel, /\.cxh \.cxh-deselect\) \{\s*left: var\(--preview-center\);/)
+  assert.match(
+    duel,
+    /\.cxh \.cxh-deselect\) \{\s*left: var\(--preview-center\);/,
+  )
   assert.match(
     duel,
     /\.scpvp-unit-label \{\s*position: absolute;\s*inset: calc\(0\.8rem/,

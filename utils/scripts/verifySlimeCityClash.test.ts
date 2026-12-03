@@ -340,7 +340,10 @@ assert.match(hand, /cxh-deal-enter-active/, 'cards deal out of the icon')
 assert.match(hand, /--W: min\(48cqw, calc\(\(100cqh - 3rem\) \* 4 \/ 15\)\);/)
 assert.match(hand, /--rest: 1;\s*--peek: 0\.5;/)
 assert.match(hand, /--y: calc\(var\(--W\) \* 0\.225\);\s*--s: 1\.15;/)
-assert.match(hand, /data-testid="clash-hand-back"\s*@click="emit\('pick', null\)"/)
+assert.match(
+  hand,
+  /data-testid="clash-hand-back"\s*@click="emit\('pick', null\)"/,
+)
 assert.match(hand, /\.cxh-card \{[^}]*border-radius: 0;/s)
 assert.doesNotMatch(hand, /hoverIndex|heldDockSide/)
 assert.match(hand, /prefers-reduced-motion/)

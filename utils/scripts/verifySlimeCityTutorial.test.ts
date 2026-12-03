@@ -214,7 +214,10 @@ assert.match(coachView, /data-testid="slime-tutorial-skip"/)
 assert.match(coachView, /data-testid="slime-tutorial-decline"/)
 assert.match(coachView, /data-testid="slime-tutorial-portrait"/)
 assert.match(coachView, /tutorialNarration\(step\.value\?\.id \?\? 'offer'\)/)
-assert.match(coachView, /slimeArtId\('bosses', 'exchange\/' \+ narration\.value\.mood\)/)
+assert.match(
+  coachView,
+  /slimeArtId\('bosses', 'exchange\/' \+ narration\.value\.mood\)/,
+)
 assert.match(coachView, /prefers-reduced-motion: reduce/)
 const preference = readFileSync(
   'stores/helpers/slimeCityTutorialPreference.ts',

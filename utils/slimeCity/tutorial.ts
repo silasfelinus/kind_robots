@@ -32,8 +32,14 @@ interface TutorialNarration {
 }
 
 const narratorLines: Record<string, TutorialNarration> = {
-  offer: { mood: 'ready', line: 'An introductory consultation. Free, for once.' },
-  welcome: { mood: 'ready', line: 'Welcome to my little corner of the ledger.' },
+  offer: {
+    mood: 'ready',
+    line: 'An introductory consultation. Free, for once.',
+  },
+  welcome: {
+    mood: 'ready',
+    line: 'Welcome to my little corner of the ledger.',
+  },
   'rival-boss': { mood: 'gloat', line: 'Every account has a closing balance.' },
   'your-boss': { mood: 'hit', line: 'Mind your own solvency, apprentice.' },
   'play-card': { mood: 'ready', line: 'Put our assets to work.' },

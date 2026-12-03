@@ -161,18 +161,23 @@ while (budget > 0) {
   const stalled = run.stalledAt !== null
   const anchor = stalled ? run.lastProgress : failure
   let fixed: ReturnType<typeof simulate> | null = null
-  for (let tries = 0; tries < 160 && budget > 0; tries++) {
+  for (let tries = 0; tries < (stalled ? 320 : 160) && budget > 0; tries++) {
     budget--
     const span = Math.max(
       1,
       Math.min(stalled ? STALL_TICKS : 480, failure - floor),
     )
+    // A detour after the last progress can reproduce the same trap. Sample
+    // the approach to that point as well, so the pilot can take another
+    // tunnel before the enemies and ice funnel it into a repeated crossing.
+    const earliest = Math.max(floor, anchor - span)
+    const latest = Math.min(failure, anchor + span)
     const start = stalled
-      ? Math.max(floor, anchor + Math.floor(pick() * (span - 1)))
+      ? earliest + Math.floor(pick() * Math.max(1, latest - earliest))
       : Math.max(floor, failure - 8 - Math.floor(pick() * span))
     const override = {
       start,
-      len: 4 + Math.floor(pick() * (stalled ? 156 : 68)),
+      len: 4 + Math.floor(pick() * (stalled ? 300 : 68)),
       held: choices[Math.floor(pick() * choices.length)]!,
     }
     const horizon = Math.min(limit, failure + (stalled ? 900 : 300))

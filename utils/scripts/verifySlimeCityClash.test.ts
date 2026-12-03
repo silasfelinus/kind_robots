@@ -2910,7 +2910,7 @@ assert.equal(clashGlossaryParts('attacker')[0]?.entry, undefined)
 
 assert.match(
   hand,
-  /\.cxh\.open:not\(\.holding\) \.cxh-card:not\(\.big\):not\(\.dragging\):is\(:hover, :focus-visible\)/,
+  /\.cxh\.open:not\(\.holding\)\s+\.cxh-card:not\(\.big\):not\(\.dragging\):is\(:hover,\s*:focus-visible\)/,
   'only an unselected hovered or keyboard-focused card grows',
 )
 

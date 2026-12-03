@@ -343,6 +343,7 @@ type Platform = {
     | 'drift'
     | 'spout'
     | 'planter'
+    | 'ghost'
   x: number
   y: number
   w: number
@@ -467,6 +468,10 @@ const PIER_FREEBOARD = 4
 const PIER_DEPTH = 22
 /** A drifting ride raft's deck stands this far above the water it floats on. */
 const RAFT_FREEBOARD = 4
+type GhostFleet = NonNullable<NonNullable<StageDef['wildwater']>['fleet']>
+/** Ghost Fleet Sails: how fast a ship sinks, and how far before it is gone. */
+const GHOST_SINK = 0.8
+const GHOST_SINK_DEPTH = 40
 /** Waterspout log deck: rise and sink speeds (px/tick) and hold at the top. */
 const SPOUT_RISE = 1.5
 const SPOUT_SINK = 1
@@ -992,6 +997,12 @@ export class PlumberRun implements ArcadeGameInstance {
   } | null = null
   private wildwaterSpent = false
   private wildwater: StageDef['wildwater']
+  /**
+   * Ghost Fleet Sails: ticks since the tap was turned (-1 when no fleet
+   * sails), and whether the camera is still riding along with the fleet.
+   */
+  fleetTick = -1
+  fleetRail = false
   private gearPress: StageDef['gearPress']
   private slopeRush: StageDef['slopeRush']
   /** The rusted valve only a kicked rivet roller turns (null if none). */
@@ -1842,6 +1853,8 @@ export class PlumberRun implements ArcadeGameInstance {
       this.autopilot || this.demo || this.endless ? undefined : def.wildwater
     this.wildwaterActive = false
     this.wildwaterSpent = false
+    this.fleetTick = -1
+    this.fleetRail = false
     this.harvestBounces = 0
     this.ceilingLoopComplete = false
     this.wildwaterCells.clear()
@@ -2611,10 +2624,13 @@ export class PlumberRun implements ArcadeGameInstance {
   private updatePlatforms() {
     const t = this.tick
     this.updateWaterspout()
+    const fleet = this.wildwaterActive ? this.wildwater?.fleet : undefined
+    if (fleet && this.fleetTick >= 0) this.fleetTick++
     for (const p of this.platforms) {
       const ox = p.x
       const oy = p.y
       if (p.kind === 'spout') this.moveSpoutDeck(p)
+      if (p.kind === 'ghost' && fleet) this.sailGhostShip(p, fleet)
       if (p.kind === 'pier')
         p.y =
           this.riding === p && this.piersSink
@@ -2638,6 +2654,7 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     if (this.waterspout)
       this.platforms = this.platforms.filter((p) => p.y < 1e8)
+    if (fleet && this.fleetTick >= 0) this.updateGhostFleet(fleet)
   }
 
   /**
@@ -4868,8 +4885,77 @@ export class PlumberRun implements ArcadeGameInstance {
       }
     }
     if (wild.drain) this.drainTicks = 0
+    if (wild.fleet) this.launchGhostFleet(wild.fleet, wild.tap.col)
     playPlumberCue(this.sound, 'portal')
     return true
+  }
+
+  /** Ghost Fleet Sails: the wrecks refloat beside the tap as ghost decks. */
+  private launchGhostFleet(fleet: GhostFleet, tapCol: number) {
+    fleet.ships.forEach((ship, index) => {
+      const x = ship.col * TILE
+      const y = ship.row * TILE
+      this.platforms.push({
+        kind: 'ghost',
+        x,
+        y,
+        w: ship.width * TILE,
+        baseX: x,
+        baseY: y,
+        sign: 0,
+        phase: index,
+        dx: 0,
+        dy: 0,
+      })
+    })
+    this.fleetTick = 0
+    this.fleetRail = true
+    // Frame the nest at the screen's west edge, with the fleet ahead of it.
+    this.scrollRail = Math.max(
+      0,
+      Math.min(this.stage.cols * TILE - W, (tapCol - 1) * TILE),
+    )
+    this.cameraLead = 0
+  }
+
+  /**
+   * The fleet sails east together once it has refloated, carrying the camera
+   * with it while she is aboard or hopping between decks; each ship sinks on
+   * its own schedule. Falling below the fleet lets the camera go. When the
+   * last ship has sunk, Wildwater ends unless the Pearl was taken.
+   */
+  private sailGhostShip(p: Platform, fleet: GhostFleet) {
+    const ship = fleet.ships[p.phase ?? 0]!
+    if (this.fleetTick >= ship.sinks) p.y += GHOST_SINK
+    else if (this.fleetTick > fleet.refloat) p.x += fleet.speed
+  }
+
+  private updateGhostFleet(fleet: GhostFleet) {
+    const sailing = this.fleetTick > fleet.refloat
+    const gone = (p: Platform) =>
+      p.kind === 'ghost' && p.y > p.baseY + GHOST_SINK_DEPTH
+    if (this.riding && gone(this.riding)) {
+      this.riding = null
+      this.ground = false
+    }
+    this.platforms = this.platforms.filter((p) => !gone(p))
+    const lowest = Math.max(...fleet.ships.map((ship) => ship.row))
+    // Fallen below the fleet, or left behind off the screen's west edge.
+    if (
+      this.fleetRail &&
+      (this.hero.y > (lowest + 3) * TILE ||
+        this.hero.x + HALF < (this.scrollRail ?? 0))
+    )
+      this.fleetRail = false
+    if (this.fleetRail) {
+      const end = Math.max(0, this.stage.cols * TILE - W)
+      this.scrollRail = Math.min(
+        end,
+        (this.scrollRail ?? this.camera) + (sailing ? fleet.speed : 0),
+      )
+    } else if (this.scrollRail !== null && !this.autoScroll)
+      this.scrollRail = null
+    if (!this.platforms.some((p) => p.kind === 'ghost')) this.stopWildwater()
   }
 
   /**
@@ -4974,6 +5060,16 @@ export class PlumberRun implements ArcadeGameInstance {
   }
 
   private stopWildwater() {
+    if (this.fleetTick >= 0) {
+      if (this.riding?.kind === 'ghost') {
+        this.riding = null
+        this.ground = false
+      }
+      this.platforms = this.platforms.filter((p) => p.kind !== 'ghost')
+      if (this.fleetRail && !this.autoScroll) this.scrollRail = null
+      this.fleetTick = -1
+      this.fleetRail = false
+    }
     if (this.wildwater?.lampOut)
       this.foes = this.foes.filter((foe) => !foe.wallpaperShade)
     if (this.wildwater?.harvestWind)
@@ -7001,7 +7097,8 @@ export class PlumberRun implements ArcadeGameInstance {
       p.kind === 'lantern' ||
       p.kind === 'cargo' ||
       p.kind === 'pier' ||
-      p.kind === 'spout'
+      p.kind === 'spout' ||
+      p.kind === 'ghost'
     )
       return { x: p.x, y: p.y }
     if (p.kind === 'drift') {
@@ -9455,6 +9552,10 @@ export class PlumberRun implements ArcadeGameInstance {
         this.renderDriftRaft(g, p)
         continue
       }
+      if (p.kind === 'ghost') {
+        this.renderGhostShip(g, p)
+        continue
+      }
       if (p.kind === 'spout') {
         this.drawDriftLog(g, p.x + p.w / 2, p.y + 4)
         continue
@@ -9870,6 +9971,50 @@ export class PlumberRun implements ArcadeGameInstance {
    * Glassboat Boneyard's ride raft: three lashed driftwood logs, a pole with
    * a torn sea-glass sail, and a foaming wake once it has cast off.
    */
+  /**
+   * Ghost Fleet Sails: a translucent refloated wreck, its hull glowing
+   * sea-glass green under a tattered sail. It fades in while it refloats and
+   * fades out as it sinks.
+   */
+  private renderGhostShip(g: CanvasRenderingContext2D, p: Platform) {
+    const fleet = this.wildwater?.fleet
+    const rise = fleet ? Math.min(1, this.fleetTick / fleet.refloat) : 1
+    const sunk = (p.y - p.baseY) / GHOST_SINK_DEPTH
+    const alpha = Math.max(0, Math.min(rise, 1 - sunk)) * 0.85
+    if (alpha <= 0) return
+    const bob = Math.sin((this.tick + (p.phase ?? 0) * 37) / 18) * 1.5
+    const x = p.x
+    const y = p.y + bob
+    g.save()
+    g.globalAlpha = alpha
+    // Hull: a shallow boat shape below the deck line.
+    g.fillStyle = '#2e6a63'
+    g.beginPath()
+    g.moveTo(x - 6, y)
+    g.lineTo(x + p.w + 6, y)
+    g.lineTo(x + p.w - 4, y + 14)
+    g.lineTo(x + 4, y + 14)
+    g.closePath()
+    g.fill()
+    g.fillStyle = '#9ff2d6'
+    g.fillRect(x - 4, y, p.w + 8, 3)
+    g.fillStyle = '#1b403c'
+    for (let k = 10; k < p.w - 4; k += 14) g.fillRect(x + k, y + 6, 4, 4)
+    // Mast and a torn, glowing sail that billows east.
+    const mast = x + p.w / 2
+    g.fillStyle = '#c5fff0'
+    g.fillRect(mast - 1, y - 40, 2, 40)
+    g.fillStyle = 'rgba(214, 255, 244, 0.7)'
+    g.beginPath()
+    g.moveTo(mast + 2, y - 38)
+    g.quadraticCurveTo(mast + 22 + bob * 2, y - 26, mast + 2, y - 10)
+    g.lineTo(mast + 8, y - 18)
+    g.lineTo(mast + 3, y - 24)
+    g.closePath()
+    g.fill()
+    g.restore()
+  }
+
   private renderDriftRaft(g: CanvasRenderingContext2D, p: Platform) {
     const ride = this.raftRide
     const moving = ride?.raft === p && ride.launched && p.x < ride.endX

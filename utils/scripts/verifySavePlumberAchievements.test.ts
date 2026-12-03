@@ -118,7 +118,8 @@ const options = (extra: { demo?: boolean; mastery?: string[] } = {}) => ({
     autopilot: true,
   })
   const drained: string[] = []
-  for (let t = 0; t < 60 * 120 && !fresh.cleared.length; t++) {
+  // The expanded Rainy Courtyard (#6425) takes the pilot about 125 s.
+  for (let t = 0; t < 60 * 240 && !fresh.cleared.length; t++) {
     fresh.update(emptyInput())
     drained.push(...fresh.drainFeats())
   }
@@ -133,7 +134,7 @@ const options = (extra: { demo?: boolean; mastery?: string[] } = {}) => ({
 // The attract demo and a Maker course never queue or keep anything.
 {
   const demo = createSavePlumberPreview(options({ demo: true }), { stage: 0 })
-  for (let t = 0; t < 60 * 120 && !demo.cleared.length; t++)
+  for (let t = 0; t < 60 * 240 && !demo.cleared.length; t++)
     demo.update(emptyInput())
   assert.ok(demo.cleared.length, 'the demo clears a stage')
   assert.deepEqual(demo.drainFeats(), [])

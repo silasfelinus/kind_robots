@@ -22,6 +22,50 @@ import {
   type ClashUnit,
 } from './clash'
 import { cardById, teamById, type Side, type TeamId } from './prototypes'
+import type { BossMood } from './bossReactions'
+
+export const TUTORIAL_NARRATOR = 'Auditor Prime Gilt'
+
+interface TutorialNarration {
+  mood: BossMood
+  line: string
+}
+
+const narratorLines: Record<string, TutorialNarration> = {
+  offer: { mood: 'ready', line: 'An introductory consultation. Free, for once.' },
+  welcome: { mood: 'ready', line: 'Welcome to my little corner of the ledger.' },
+  'rival-boss': { mood: 'gloat', line: 'Every account has a closing balance.' },
+  'your-boss': { mood: 'hit', line: 'Mind your own solvency, apprentice.' },
+  'play-card': { mood: 'ready', line: 'Put our assets to work.' },
+  stats: { mood: 'ready', line: 'Numbers are sacred. Read them carefully.' },
+  fresh: { mood: 'ready', line: 'Even fresh meat needs a moment.' },
+  'end-turn': { mood: 'gloat', line: 'Time to collect.' },
+  'rival-turn': { mood: 'hit', line: 'An unexpected expense!' },
+  lanes: { mood: 'ready', line: 'The books must balance alley by alley.' },
+  spell: { mood: 'gloat', line: 'A little aggressive accounting.' },
+  trade: { mood: 'gloat', line: 'Present the invoice.' },
+  'trade-watch': { mood: 'hit', line: 'Ouch. That goes in the loss column.' },
+  wounds: { mood: 'beaten', line: 'The city offers no refunds on bruises.' },
+  level: { mood: 'gloat', line: 'Compound interest, but with teeth.' },
+  'level-play': { mood: 'gloat', line: 'Our investment has matured.' },
+  'boss-hit': { mood: 'gloat', line: 'An unsecured debt! Collect it.' },
+  'boss-watch': { mood: 'gloat', line: 'Beautiful. Direct to the debtor.' },
+  finish: { mood: 'gloat', line: 'Close the account.' },
+  win: { mood: 'gloat', line: 'Excellent work. Not bad for an unpaid intern.' },
+  crew: { mood: 'ready', line: 'Loyalty is a negotiable instrument.' },
+  cpu: { mood: 'ready', line: 'Practice before signing anything.' },
+  collection: { mood: 'ready', line: 'Inventory is everything.' },
+  deck: { mood: 'ready', line: 'Diversify your holdings.' },
+  packs: { mood: 'gloat', line: 'A delicious investment opportunity.' },
+  bounties: { mood: 'gloat', line: 'I do appreciate a paying client.' },
+  tower: { mood: 'hit', line: 'The higher you climb, the dearer the fall.' },
+  versus: { mood: 'ready', line: 'Meet the other parties to the contract.' },
+  done: { mood: 'gloat', line: 'My work here is done. Make me proud.' },
+}
+
+export function tutorialNarration(id: string): TutorialNarration {
+  return narratorLines[id] ?? { mood: 'ready', line: 'Back to the ledger.' }
+}
 
 export const TUTORIAL_SEED = 4535
 export const TUTORIAL_PLAYER: TeamId = 'exchange'

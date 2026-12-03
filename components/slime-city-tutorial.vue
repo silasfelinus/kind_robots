@@ -22,9 +22,21 @@
       data-testid="slime-tutorial-offer"
       @cancel.prevent="coach.skip()"
     >
+      <SlimeCityArtwork
+        class="sct-portrait sct-offer-portrait"
+        :image-id="narratorImage"
+        :fallback-image-id="slimeArtId('crews', 'exchange')"
+        alt=""
+        fallback="◆"
+        compact
+        :data-mood="narration.mood"
+        data-testid="slime-tutorial-portrait"
+      />
+      <p class="sct-speaker">{{ TUTORIAL_NARRATOR }}</p>
       <p class="sct-kicker">FIRST NIGHT IN TOWN?</p>
       <h2 id="slime-tutorial-offer-title">LEARN TO FIGHT</h2>
       <p id="slime-tutorial-offer-body">
+        <span class="sct-quip">{{ narration.line }}</span>
         One rigged fight against a soft rival, then a quick walk around the
         city. A few minutes. No Meat on the line.
       </p>
@@ -80,9 +92,25 @@
           {{ coach.phase === 'battle' ? 'TUTORIAL FIGHT' : 'CITY TOUR' }} ·
           {{ coach.position }} / {{ coach.total }}
         </p>
-        <div aria-live="polite" aria-atomic="true">
-          <h2 id="slime-tutorial-title">{{ step.title }}</h2>
-          <p>{{ step.body }}</p>
+        <div class="sct-dialogue">
+          <SlimeCityArtwork
+            class="sct-portrait"
+            :image-id="narratorImage"
+            :fallback-image-id="slimeArtId('crews', 'exchange')"
+            alt=""
+            fallback="◆"
+            compact
+            :data-mood="narration.mood"
+            data-testid="slime-tutorial-portrait"
+          />
+          <div aria-live="polite" aria-atomic="true">
+            <p class="sct-speaker">{{ TUTORIAL_NARRATOR }}</p>
+            <h2 id="slime-tutorial-title">{{ step.title }}</h2>
+            <p>
+              <span class="sct-quip">{{ narration.line }}</span>
+              {{ step.body }}
+            </p>
+          </div>
         </div>
         <div class="sct-actions">
           <button
@@ -115,6 +143,11 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useSlimeCityStore } from '~/stores/slimeCity'
 import { useSlimeCityTutorialStore } from '~/stores/slimeCityTutorial'
+import { slimeArtId } from '~/utils/slimeCity/artManifest'
+import {
+  TUTORIAL_NARRATOR,
+  tutorialNarration,
+} from '~/utils/slimeCity/tutorial'
 
 const lab = useSlimeCityStore()
 const coach = useSlimeCityTutorialStore()
@@ -125,6 +158,10 @@ const step = computed(() => {
   const tour = coach.tourStep
   return tour ? { ...tour, mode: 'read' as const } : null
 })
+const narration = computed(() => tutorialNarration(step.value?.id ?? 'offer'))
+const narratorImage = computed(() =>
+  slimeArtId('bosses', 'exchange/' + narration.value.mood),
+)
 const nextLabel = computed(() => {
   if (coach.phase === 'battle' && step.value?.id === 'win')
     return 'TOUR THE CITY ›'
@@ -344,6 +381,34 @@ onBeforeUnmount(() => {
 }
 .sct-offer::backdrop {
   background: #02060bcc;
+}
+.sct-dialogue {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 0.65rem;
+  margin-top: 0.3rem;
+}
+.sct-portrait {
+  width: clamp(3.5rem, 15vw, 5rem);
+  height: auto;
+  aspect-ratio: 1;
+  border: 1px solid var(--sct-slime);
+  border-radius: 0.5rem;
+}
+.sct-offer-portrait {
+  width: 5.5rem;
+  margin: 0 auto 0.5rem;
+}
+.sct .sct-speaker {
+  color: #ffd76a;
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+}
+.sct-quip {
+  color: #dbffa0;
+  font-style: italic;
 }
 .sct-meter {
   height: 0.25rem;

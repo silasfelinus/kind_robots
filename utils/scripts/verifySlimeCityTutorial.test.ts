@@ -20,6 +20,7 @@ import {
   TUTORIAL_BATTLE,
   TUTORIAL_FIGHTER,
   TUTORIAL_PLAYER_DECK,
+  TUTORIAL_NARRATOR,
   TUTORIAL_RIVAL_LIFE,
   TUTORIAL_SPELL,
   TUTORIAL_TOUR,
@@ -27,10 +28,12 @@ import {
   tutorialAllowsFight,
   tutorialAllowsPlay,
   tutorialFollowAlong,
+  tutorialNarration,
   tutorialRivalCommand,
   tutorialStepDone,
 } from '../slimeCity/tutorial'
 import { newSlimeCityStory, validSlimeCityStory } from '../slimeCity/storySave'
+import { slimeArtId } from '../slimeCity/artManifest'
 
 const ids = TUTORIAL_BATTLE.map((step) => step.id)
 assert.equal(new Set(ids).size, ids.length, 'battle step ids are unique')
@@ -58,6 +61,13 @@ for (const step of TUTORIAL_BATTLE) {
   if (step.mode === 'read') assert.equal(step.done, undefined, step.id)
 }
 const tourIds = TUTORIAL_TOUR.map((step) => step.id)
+assert.equal(TUTORIAL_NARRATOR, 'Auditor Prime Gilt')
+const narration = ['offer', ...ids, ...tourIds].map(tutorialNarration)
+assert.equal(new Set(narration.map((line) => line.mood)).size, 4)
+for (const line of narration) {
+  assert.notEqual(line.line, 'Back to the ledger.', 'every step is voiced')
+  assert.ok(slimeArtId('bosses', 'exchange/' + line.mood))
+}
 for (const stop of [
   'crew',
   'collection',
@@ -202,6 +212,9 @@ assert.match(page, /collectionFilter = ref<[^>]+>\('crew'\)/)
 const coachView = readFileSync('components/slime-city-tutorial.vue', 'utf8')
 assert.match(coachView, /data-testid="slime-tutorial-skip"/)
 assert.match(coachView, /data-testid="slime-tutorial-decline"/)
+assert.match(coachView, /data-testid="slime-tutorial-portrait"/)
+assert.match(coachView, /tutorialNarration\(step\.value\?\.id \?\? 'offer'\)/)
+assert.match(coachView, /slimeArtId\('bosses', 'exchange\/' \+ narration\.value\.mood\)/)
 assert.match(coachView, /prefers-reduced-motion: reduce/)
 const preference = readFileSync(
   'stores/helpers/slimeCityTutorialPreference.ts',

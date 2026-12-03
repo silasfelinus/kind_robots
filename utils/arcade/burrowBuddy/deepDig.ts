@@ -7,8 +7,6 @@ const TILE = 16
 const VIEW = 14
 type Threat = { x: number; y: number; hp: number }
 type Block = { x: number; y: number; warning: number; falling: boolean }
-const clamp = (n: number, lo: number, hi: number) =>
-  Math.max(lo, Math.min(hi, n))
 
 // The camera follows Buddy's deepest row. The cave is generated ahead, and
 // everything far behind the camera is pruned: the shaft has no fixed end.

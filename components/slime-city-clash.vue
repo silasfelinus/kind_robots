@@ -413,14 +413,27 @@
               >
                 ↻ {{ rewarded ? 'PLAY FOR REWARDS' : 'REMATCH' }}
               </button>
+              <template v-if="selectedTap?.lanes.length">
+                <button
+                  v-for="lane in selectedTap.lanes"
+                  :key="'tap-lane-' + lane"
+                  type="button"
+                  class="clash-reset clash-tap"
+                  :data-testid="'clash-tap-lane-' + lane"
+                  :title="selectedTap.title + ' Alley ' + (lane + 1) + '.'"
+                  @click="tapSelected(lane)"
+                >
+                  ↷{{ lane + 1 }}
+                </button>
+              </template>
               <button
-                v-if="selectedTap"
+                v-else-if="selectedTap"
                 type="button"
                 class="clash-reset clash-tap"
                 data-testid="clash-tap"
                 :title="selectedTap.title"
                 :disabled="!canClashActivate(game, 'player', selectedTap.uid)"
-                @click="tapSelected"
+                @click="tapSelected()"
               >
                 ↷ TAP
               </button>
@@ -525,6 +538,7 @@ import {
   canClashPower,
   canClashActivate,
   activateClash,
+  clashTapLanes,
   canClashMove,
   moveClash,
   useClashPower,
@@ -1055,7 +1069,11 @@ const selectedTap = computed(() => {
   )
   const stage = fighter && tapStage(fighter)
   return fighter && stage
-    ? { uid: fighter.uid, title: evoTapText(stage) }
+    ? {
+        uid: fighter.uid,
+        title: evoTapText(stage),
+        lanes: clashTapLanes(game.value, 'player', fighter.uid),
+      }
     : null
 })
 const selectedProwl = computed(() => {
@@ -1076,9 +1094,9 @@ function prowlSelected(lane: number): void {
   if (next === game.value) return
   commit(next)
 }
-function tapSelected(): void {
+function tapSelected(lane?: number): void {
   if (!selectedTap.value) return
-  const next = activateClash(game.value, 'player', selectedTap.value.uid)
+  const next = activateClash(game.value, 'player', selectedTap.value.uid, lane)
   if (next === game.value) return
   commit(next)
 }

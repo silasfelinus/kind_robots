@@ -361,10 +361,20 @@ export const BLOODFAIRY_EVOLUTIONS: Record<string, CardEvolution> = {
   // a blood amplifier that patches the whole band.
   // Trajectory: ROLE SHIFT (boss drain to crew heal). Counterplay: scan it;
   // burst damage outruns a 2-point patch.
+  // Wanda Wah-Wah (was Feedback Wire). Silas, card review #1395: "a
+  // leeching healer with higher numbers."
   's1-feedback-wire': {
-    levelOneText: 'A guitar tech who drinks the feedback.',
-    2: stage('Siphon Lead', [on('enter', mend(2), heal(1, 'woundedAlly'))]),
-    3: stage('Blood Amplifier', [on('enter', heal(2, 'allies'))]),
+    levelOneText: 'A guitar tech whose every hit feeds the band.',
+    base: 'Wanda Wah-Wah',
+    1: stage('Wah Pedal', [on('hit', heal(2, 'woundedAlly'))]),
+    2: stage('Siphon Lead', [
+      on('enter', mend(3)),
+      on('hit', heal(3, 'woundedAlly')),
+    ]),
+    3: stage('Blood Amplifier', [
+      on('enter', heal(3, 'allies')),
+      on('hit', heal(2, 'woundedAllies')),
+    ]),
   },
   // Arc: the wrong chord -> a catchy hook nicks the neighbors -> the earworm
   // spreads and three alleys forget their next move.

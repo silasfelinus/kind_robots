@@ -431,12 +431,23 @@ export function pvpCommand(raw: unknown, side: Side): ClashCommand | null {
       }
     case 'activate':
       if (
-        !only('t', 'uid') ||
+        !only('t', 'uid', 'lane') ||
         !Number.isSafeInteger(value.uid) ||
-        Number(value.uid) < 1
+        Number(value.uid) < 1 ||
+        (value.lane !== undefined &&
+          (!Number.isSafeInteger(value.lane) ||
+            Number(value.lane) < 0 ||
+            Number(value.lane) > 4))
       )
         return null
-      return { t: 'activate', side, uid: Number(value.uid) }
+      return value.lane === undefined
+        ? { t: 'activate', side, uid: Number(value.uid) }
+        : {
+            t: 'activate',
+            side,
+            uid: Number(value.uid),
+            lane: Number(value.lane),
+          }
     case 'move':
       if (
         !only('t', 'uid', 'lane') ||

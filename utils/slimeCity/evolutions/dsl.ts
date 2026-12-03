@@ -53,8 +53,15 @@ export type EvoShiftWhere = 'safe' | 'engage' | 'free'
 export type EvoAction =
   | { do: 'damage'; n: number; to: EvoScope; pierce?: boolean }
   | { do: 'heal'; n: number; to: EvoScope }
-  /** +power this round (surge), or for good when `lasting`. */
-  | { do: 'power'; n: number; to: EvoScope; lasting?: boolean }
+  /** +power this round (surge), or for good when `lasting`. Lasting power
+   * stops at 12 unless `uncapped` (growers that are meant to run away). */
+  | {
+      do: 'power'
+      n: number
+      to: EvoScope
+      lasting?: boolean
+      uncapped?: boolean
+    }
   /** +max life and life, for good. */
   | { do: 'life'; n: number; to: EvoScope }
   /** +armor for good, capped at 3. */
@@ -78,7 +85,26 @@ export type EvoAction =
   | { do: 'draw'; n: number }
   /** Upgrade another card already owned in hand/deck, never beyond level 3.
    * From the discard pile, the promoted card also returns to your hand. */
-  | { do: 'promote'; zone: 'hand' | 'deck' | 'discard' }
+  | {
+      do: 'promote'
+      zone: 'hand' | 'deck' | 'discard'
+      /** Discard pile only: this many cards level up and stay in the pile
+       * (Sterile Alley Wire, Silas card review #1420). */
+      stay?: number
+    }
+  /**
+   * In-hand discard (Silas, card review #1412/#1421): your n weakest hand
+   * cards go to your discard pile now. They stay in the match and come back
+   * when the deck reshuffles.
+   */
+  | { do: 'discard'; n: number; upgrade?: boolean }
+  /**
+   * Catnip trap (Silas, card review #1389): an n-damage tripwire arms in the
+   * alley the tapper's player chooses (any of your alleys without a trap).
+   * It springs like a trap card on a rival landing across from it or
+   * striking into it, and is battlefield-only: it never enters a discard.
+   */
+  | { do: 'lay'; n: number }
   /** Card fun pass (Silas, 2026-12-01 PT; slime-city/t-078). */
   /** Take a rival fighter into an empty friendly alley, stunned and at 0
    * power until your next turn ("enamored"). Only rivals at or under
@@ -179,6 +205,12 @@ export interface EvoStatic {
   /** Its Snare stun holds for two of the victim's strikes instead of one
    * (Blue-Ink Deadfall level three; Silas, card review #1411). */
   longSnare?: boolean
+  /** +1 power for each point of damage it has taken (missing life). Card
+   * review #1390 and #1418: "gains attack equal to damage taken". */
+  wrath?: boolean
+  /** It strikes only this percent of its turns; otherwise it holds still
+   * (Audience Volunteer, card review #1407: "50% chance to attack"). */
+  fickle?: number
   /** +n power for each other piece of its fusion set standing on its side
    * (fusionCards.ts; the design pass, 2026-12-02 PT). */
   kin?: number
@@ -248,6 +280,14 @@ export const sharpen = (n: number, to: EvoScope): EvoAction => ({
   to,
   lasting: true,
 })
+/** Lasting power with no 12 cap (Roxy Front-Row, Tithemaw). */
+export const grow = (n: number, to: EvoScope): EvoAction => ({
+  do: 'power',
+  n,
+  to,
+  lasting: true,
+  uncapped: true,
+})
 export const life = (n: number, to: EvoScope): EvoAction => ({
   do: 'life',
   n,
@@ -285,6 +325,24 @@ export const draw = (n: number): EvoAction => ({ do: 'draw', n })
 export const promote = (zone: 'hand' | 'deck' | 'discard'): EvoAction => ({
   do: 'promote',
   zone,
+})
+/** Level up the n lowest-level cards in your discard; they stay there. */
+export const refit = (stay: number): EvoAction => ({
+  do: 'promote',
+  zone: 'discard',
+  stay,
+})
+export const discard = (n = 1): EvoAction => ({ do: 'discard', n })
+/** Discard your weakest hand card, then level up the lowest-level card
+ * left in your hand (Ida Splice, Lab Escape Atlas). */
+export const splice = (): EvoAction => ({ do: 'discard', n: 1, upgrade: true })
+export const lay = (n: number): EvoAction => ({ do: 'lay', n })
+/** A heal that tops the target up to full life. */
+export const FULL_HEAL = 99
+export const restore = (to: EvoScope): EvoAction => ({
+  do: 'heal',
+  n: FULL_HEAL,
+  to,
 })
 export const charm = (to: EvoScope, maxLife?: number): EvoAction =>
   maxLife === undefined ? { do: 'charm', to } : { do: 'charm', to, maxLife }
@@ -402,7 +460,9 @@ export function evoActionText(a: EvoAction, subject: 'it' | 'self'): string {
       if (a.pierce && a.to === 'across') return 'pierce ' + a.n + ' across'
       return a.n + (a.pierce ? ' piercing' : '') + ' to ' + who(a.to)
     case 'heal':
-      return 'heal ' + who(a.to) + ' ' + a.n
+      return a.n >= FULL_HEAL
+        ? 'fully heal ' + who(a.to)
+        : 'heal ' + who(a.to) + ' ' + a.n
     case 'power':
       return (
         get(a.to) + signed(a.n) + ' power' + (a.lasting ? ' for good' : ' now')
@@ -439,6 +499,12 @@ export function evoActionText(a: EvoAction, subject: 'it' | 'self'): string {
     case 'draw':
       return 'draw ' + a.n
     case 'promote':
+      if (a.zone === 'discard' && a.stay)
+        return a.stay === 1
+          ? 'level up the lowest-level card in your discard (max L3)'
+          : 'level up the ' +
+              a.stay +
+              ' lowest-level cards in your discard (max L3)'
       return a.zone === 'discard'
         ? 'return the lowest-level card in your discard to hand, one level up (max L3)'
         : 'level up the lowest-level other card in your ' + a.zone + ' (max L3)'
@@ -554,6 +620,14 @@ export function evoActionText(a: EvoAction, subject: 'it' | 'self'): string {
       )
     case 'bounce':
       return 'put ' + who(a.to) + " on top of its owner's deck"
+    case 'discard':
+      if (a.upgrade)
+        return 'discard your weakest hand card to level up another (max L3)'
+      return a.n === 1
+        ? 'discard your weakest hand card'
+        : 'discard your ' + a.n + ' weakest hand cards'
+    case 'lay':
+      return 'set a ' + a.n + '-damage catnip tripwire in an alley you choose'
     case 'countdown':
       return (
         'countdown ' +
@@ -626,6 +700,8 @@ function staticText(r: EvoStatic, kind: Kind): string[] {
         ' Snare stuns for two strikes.',
     )
   if (r.kin) out.push('Kin: +' + r.kin + ' power per other set piece out.')
+  if (r.wrath) out.push('+1 power per life lost.')
+  if (r.fickle) out.push('Strikes on ' + r.fickle + '% of turns.')
   return out
 }
 /** Rules text for a stage, generated from the same data the engine runs. */

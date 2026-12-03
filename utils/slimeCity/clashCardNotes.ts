@@ -44,6 +44,24 @@ export const CLASH_NOTE_FIGHTERS: Record<
   's1-mime-fuse': { attack: [3, 4, 7], hp: [5, 7, 14] },
   // Pinned so its bigger burst is not charged against its life.
   's1-fuse-alley': { attack: [3, 4, 6], hp: [5, 7, 12] },
+  // ---- character redesigns, #1388-#1427 (slime-city/t-090, t-092) ----
+  // Each set of numbers below was held to the constructed-field guards
+  // (crews 42-58%, starters at or above 50%) by CPU sweep.
+  // Vexa Gauge (was Surgical Piercers): "rename and stat boost" (#1390).
+  // A life point each level: wound-fed power is the big boost, and more
+  // attack ran the Catgirls fighter deck away (85%).
+  's1-surgical-piercers': { attack: [3, 4, 6], hp: [5, 8, 14] },
+  // Roxy Front-Row (was Audience Volunteer Sash): "large power, low
+  // toughness, much higher each round" (#1407); +1/+2/+3 each round end.
+  's1-volunteer-vest': { attack: [4, 5, 7], hp: [2, 3, 5] },
+  // Wanda Wah-Wah (was Feedback Wire): "higher numbers" (#1395): her heals,
+  // and a sturdier body to keep healing (more attack sank the starters).
+  's1-feedback-wire': { attack: [2, 3, 5], hp: [6, 10, 16] },
+  // Ida Splice (was Needle-Wire Antenna): "a smallish fighter" (#1412).
+  's1-needle-wire': { attack: [2, 3, 5], hp: [5, 7, 12] },
+  // Tithemaw (was Tithe Flagstone): "a wussy void at L1, a respectable
+  // 6/6, then a 23/16 behemoth" (#1416).
+  's1-debt-garnish': { attack: [0, 6, 23], hp: [3, 6, 16] },
 }
 
 /** Spell/gear power by level (damage, heal or temporary power). */
@@ -160,6 +178,14 @@ export const SWARM_BY_LEVEL: Record<string, Triple> = {
 }
 export function clashNoteSwarm(id: string, level: number): number | undefined {
   return SWARM_BY_LEVEL[id]?.[tier(level)]
+}
+/** REGEN healing by level for fighters whose regen grows (default 1).
+ * Backstreet Organ Donor: "regen increases each level" (#1417). */
+export const REGEN_BY_LEVEL: Record<string, Triple> = {
+  's2-catgirls-backstreet-organ-donor': [1, 2, 3],
+}
+export function clashNoteRegen(id: string, level: number): number | undefined {
+  return REGEN_BY_LEVEL[id]?.[tier(level)]
 }
 /** Jackhammer Kaboom: attack gained per allied Volatile death, by level. */
 export const KABOOM_FEED: Triple = [1, 1, 2]

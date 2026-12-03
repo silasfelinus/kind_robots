@@ -30,6 +30,7 @@ import {
   clashNoteVolatile,
   clashNoteVolatileShared,
   clashNoteSwarm,
+  clashNoteRegen,
 } from './clashCardNotes'
 import {
   clashEvolutionStage,
@@ -195,6 +196,8 @@ export interface ClashTrap {
   level: number
   /** Extra network segment, not a second collectible card. */
   token?: boolean
+  /** A fighter's laid tripwire (the 'lay' action): its own damage. */
+  damage?: number
 }
 export interface ClashStrike {
   side: Side
@@ -235,8 +238,9 @@ export type ClashCommand =
    * legacy ALLIANCE ally's power; omitted, it is the side's general.
    */
   | { t: 'power'; side: Side; lane: number; team?: TeamId }
-  /** Exhaust a ready fighter to activate its authored ability instead of striking. */
-  | { t: 'activate'; side: Side; uid: number }
+  /** Exhaust a ready fighter to activate its authored ability instead of
+   * striking. `lane` aims a tap that sets a tripwire (clashTapLanes). */
+  | { t: 'activate'; side: Side; uid: number; lane?: number }
   /** A PROWL fighter steps to an adjacent empty alley (once a turn). */
   | { t: 'move'; side: Side; uid: number; lane: number }
 
@@ -634,6 +638,9 @@ export function clashTraitText(
     const n = swarm
     return 'Swarm ' + n + ': +' + n + ' beside an ally.'
   }
+  const regen = keyword === 'regen' ? clashNoteRegen(card.id, level) : undefined
+  if (regen !== undefined)
+    return 'Regen ' + regen + ': heals ' + regen + ' after each round.'
   if (keyword !== 'volatile') return CLASH_TRAIT_TEXT[keyword]
   const burst = clashVolatileBurst(card, level)
   if (clashNoteVolatileShared(card.id, level))
@@ -1072,6 +1079,8 @@ function clashBaseText(
 }
 /** Glitter Rat's growth has no count cap, only this attack ceiling. */
 export const CLASH_RAT_ATTACK_CAP = 12
+/** Uncapped growers still stop here, so a match cannot run numbers away. */
+export const CLASH_GROW_CAP = 40
 /** A rat fighter, any crew: its death feeds Glitter Rats. */
 export function clashIsRat(id: string): boolean {
   const card = cardById(id)
@@ -1091,6 +1100,7 @@ export function clashPower(s: ClashState, u: ClashUnit): number {
   )
     return 0
   let power = u.attack + u.surge
+  if (statics.some((r) => r.wrath)) power += Math.max(0, u.maxHp - u.hp)
   if (recipe)
     power +=
       kin *
@@ -1805,7 +1815,8 @@ function springTrap(s: ClashState, trap: ClashTrap, victim: ClashUnit): number {
   const armored = victim.armor + (victim.guard ?? 0) > 0
   const dealt = damage(
     victim,
-    clashBalance(card, trap.level, s.balanceVersion ?? 1).power +
+    (trap.damage ??
+      clashBalance(card, trap.level, s.balanceVersion ?? 1).power) +
       (cutter && armored ? 1 : 0),
     cutter ? 1 : 0,
   )
@@ -1995,6 +2006,8 @@ interface EvoContext {
   target?: ClashUnit
   /** The sprung trap, for re-arming. */
   trap?: ClashTrap
+  /** The alley a player picked for an aimed tap ('lay'). */
+  aim?: number
 }
 /** Every evolution stage a fighter carries: its own and its gear's. */
 function evoStages(
@@ -2326,11 +2339,84 @@ function evoAct(s: ClashState, ctx: EvoContext, a: EvoAction): void {
         if (u.side === foe && u.hp < u.maxHp && u.hp <= a.threshold && !u.token)
           u.hp = 0
       return
+    case 'discard': {
+      const hand = s.hands[ctx.side]
+      for (let i = 0; i < a.n && hand.length; i++) {
+        const worth = (id: string) => clashCardWorth(cardById(id))
+        let pick = 0
+        for (let j = 1; j < hand.length; j++)
+          if (worth(hand[j]!) < worth(hand[pick]!)) pick = j
+        const [gone] = hand.splice(pick, 1)
+        s.discards[ctx.side].push(gone!)
+        note(
+          s,
+          cardById(gone!).name + ' goes to the discard pile.',
+          'play',
+          ctx.lane,
+        )
+      }
+      if (a.upgrade) evoAct(s, ctx, { do: 'promote', zone: 'hand' })
+      return
+    }
+    case 'lay': {
+      const lane = clashLayLane(s, ctx.side, ctx.aim)
+      if (lane < 0) return
+      s.traps.push({
+        side: ctx.side,
+        lane,
+        cardId: ctx.cardId,
+        level: ctx.level,
+        token: true,
+        damage: a.n,
+      })
+      note(
+        s,
+        cardById(ctx.cardId).name +
+          ' strings a ' +
+          a.n +
+          '-damage tripwire across alley ' +
+          (lane + 1) +
+          '.',
+        'trap',
+        lane,
+      )
+      return
+    }
     case 'promote': {
       const cards =
         s[
           a.zone === 'hand' ? 'hands' : a.zone === 'deck' ? 'decks' : 'discards'
         ][ctx.side]
+      if (a.zone === 'discard' && a.stay) {
+        const raised = [...new Set(cards)]
+          .filter(
+            (id) =>
+              id !== ctx.cardId &&
+              !CLASH_NEVER_UPGRADES.has(id) &&
+              clashLevel(s, ctx.side, id) < CLASH_MAX_LEVEL,
+          )
+          .sort(
+            (left, right) =>
+              clashLevel(s, ctx.side, left) - clashLevel(s, ctx.side, right) ||
+              left.localeCompare(right),
+          )
+          .slice(0, a.stay)
+        for (const id of raised)
+          s.levels[ctx.side][id] = clashLevel(s, ctx.side, id) + 1
+        if (raised.length)
+          note(
+            s,
+            raised
+              .map(
+                (id) =>
+                  cardById(id).name + ' (L' + clashLevel(s, ctx.side, id) + ')',
+              )
+              .join(', ') + ' level up in the discard pile.',
+            'play',
+            ctx.lane,
+          )
+        return
+      }
       const target = [...cards]
         .filter(
           (id) =>
@@ -2465,7 +2551,11 @@ function evoAct(s: ClashState, ctx: EvoContext, a: EvoAction): void {
     case 'power':
       for (const u of evoScope(s, ctx, a.to))
         if (a.lasting)
-          u.attack = clamp(u.attack + a.n, 0, Math.max(12, u.attack))
+          u.attack = clamp(
+            u.attack + a.n,
+            0,
+            a.uncapped ? CLASH_GROW_CAP : Math.max(12, u.attack),
+          )
         else u.surge += a.n
       return
     case 'life':
@@ -2757,6 +2847,7 @@ function unitEvo(
   u: ClashUnit,
   when: EvoTrigger,
   target?: ClashUnit,
+  aim?: number,
 ): void {
   for (const { id, level, st } of evoStages(u))
     runEvoStage(s, st, when, {
@@ -2766,6 +2857,7 @@ function unitEvo(
       level,
       self: u,
       target,
+      ...(aim === undefined ? {} : { aim }),
     })
 }
 
@@ -2816,11 +2908,55 @@ export function moveClash(
   s.commands.push({ t: 'move', side, uid, lane })
   return s
 }
+/**
+ * The alley a 'lay' tap strings its tripwire across: the chosen one when it
+ * is free of your traps, else the CPU's pick: an empty alley a rival will
+ * strike into, then any empty alley, then any alley without your trap.
+ */
+function clashLayLane(s: ClashState, side: Side, aim?: number): number {
+  const open = Array.from({ length: CLASH_LANES }, (_, lane) => lane).filter(
+    (lane) => !s.traps.some((t) => t.side === side && t.lane === lane),
+  )
+  if (aim !== undefined) return open.includes(aim) ? aim : -1
+  const foe = opponent(side)
+  return (
+    open.find((lane) => !unitAt(s, side, lane) && !!unitAt(s, foe, lane)) ??
+    open.find((lane) => !unitAt(s, side, lane)) ??
+    open[0] ??
+    -1
+  )
+}
+/** Whether a fighter's tap is aimed at an alley (it sets a tripwire). */
+function tapIsAimed(u: ClashUnit): boolean {
+  return evoStages(u).some(({ st }) =>
+    st.abilities.some(
+      (ability) =>
+        ability.when === 'tap' && ability.do.some((a) => a.do === 'lay'),
+    ),
+  )
+}
+/**
+ * The alleys an aimed tap may target right now ([] for an ordinary tap, or
+ * when the fighter cannot tap). Catnip Tripwire, card review #1389: "sets a
+ * 2/4/6 damage trap each round in a chosen lane".
+ */
+export function clashTapLanes(
+  s: ClashState,
+  side: Side,
+  uid: number,
+): number[] {
+  const unit = s.units.find((u) => u.uid === uid && u.side === side)
+  if (!unit || !tapIsAimed(unit) || !canClashActivate(s, side, uid)) return []
+  return Array.from({ length: CLASH_LANES }, (_, lane) => lane).filter(
+    (lane) => !s.traps.some((t) => t.side === side && t.lane === lane),
+  )
+}
 /** A tap is an alternative to attacking, never an extra free fighter effect. */
 export function canClashActivate(
   s: ClashState,
   side: Side,
   uid: number,
+  lane?: number,
 ): boolean {
   if (s.victor || s.active !== side || s.phase !== 'play') return false
   const unit = s.units.find((u) => u.uid === uid && u.side === side)
@@ -2834,6 +2970,13 @@ export function canClashActivate(
     unit.activatedRound === s.round
   )
     return false
+  if (
+    lane !== undefined &&
+    (!inside(lane) ||
+      !tapIsAimed(unit) ||
+      s.traps.some((t) => t.side === side && t.lane === lane))
+  )
+    return false
   return evoStages(unit).some(({ st }) =>
     st.abilities.some((ability) => ability.when === 'tap'),
   )
@@ -2844,17 +2987,22 @@ export function activateClash(
   input: ClashState,
   side: Side,
   uid: number,
+  lane?: number,
 ): ClashState {
-  if (!canClashActivate(input, side, uid)) return input
+  if (!canClashActivate(input, side, uid, lane)) return input
   const s = structuredClone(input)
   const unit = s.units.find((u) => u.uid === uid && u.side === side)!
   unit.attacked = true
   unit.activatedRound = s.round
   note(s, nameOf(unit) + ' taps instead of attacking.', 'play', unit.lane)
-  unitEvo(s, unit, 'tap')
+  unitEvo(s, unit, 'tap', undefined, lane)
   casualties(s)
   checkWinner(s)
-  s.commands.push({ t: 'activate', side, uid })
+  s.commands.push(
+    lane === undefined
+      ? { t: 'activate', side, uid }
+      : { t: 'activate', side, uid, lane },
+  )
   return s
 }
 
@@ -4098,8 +4246,18 @@ export function strikeClash(input: ClashState, side: Side): ClashState {
     }
   }
   attacker.attacked = true
-  attacker.ambushUsed = true
   s.cursor = lane + 1
+  // A fickle fighter (Audience Volunteer, card review #1407) only strikes
+  // some turns; otherwise it holds still and nothing is traded.
+  const fickle = evoStatics(attacker).find((r) => r.fickle)?.fickle
+  if (fickle !== undefined && random(s) * 100 >= fickle) {
+    note(s, nameOf(attacker) + ' freezes in the spotlight.', 'clash', lane)
+    s.strike = null
+    checkWinner(s)
+    s.commands.push({ t: 'strike', side })
+    return s
+  }
+  attacker.ambushUsed = true
   const strike: ClashStrike = {
     side,
     lane,
@@ -4419,7 +4577,13 @@ export function endClashTurn(input: ClashState, side: Side): ClashState {
   if (s.victor) return s
   for (const unit of s.units) {
     if (has(unit, 'regen'))
-      unit.hp = Math.min(unit.maxHp, unit.hp + 1 + (unit.regenBonus ?? 0))
+      unit.hp = Math.min(
+        unit.maxHp,
+        unit.hp +
+          ((unit.token ? undefined : clashNoteRegen(unit.cardId, unit.level)) ??
+            1) +
+          (unit.regenBonus ?? 0),
+      )
     if ((unit.gearLevels?.contract ?? 0) >= 2) {
       s.boss[unit.side] = Math.min(
         clashBossCap(s, unit.side),
@@ -4478,7 +4642,7 @@ export function applyClashCommand(
     case 'power':
       return useClashPower(s, command.side, command.lane, command.team)
     case 'activate':
-      return activateClash(s, command.side, command.uid)
+      return activateClash(s, command.side, command.uid, command.lane)
     case 'move':
       return moveClash(s, command.side, command.uid, command.lane)
   }
@@ -4770,7 +4934,9 @@ function cpuEvolutionPayoff(
           (id) => id !== card.id && clashLevel(s, side, id) < CLASH_MAX_LEVEL,
         )
           ? a.zone === 'discard'
-            ? 3.2
+            ? a.stay
+              ? 1.4 * a.stay
+              : 3.2
             : 2.2
           : 0
       }
@@ -4791,6 +4957,10 @@ function cpuEvolutionPayoff(
         return 1.2
       case 'cull':
         return a.whose === 'rival' ? 2 : 0.6
+      case 'discard':
+        return a.n * -0.6 + (a.upgrade ? 2.2 : 0)
+      case 'lay':
+        return a.n * 0.55
       case 'handSize':
         return (a.whose === 'own' ? 1 : -1) * a.n * 3
       case 'banish':
@@ -5102,6 +5272,8 @@ function cpuTapPayoff(s: ClashState, u: ClashUnit, action: EvoAction): number {
       const across = unitAt(s, opponent(u.side), u.lane)
       return across && clashPower(s, across) >= u.hp + u.armor ? 2 : 0
     }
+    case 'lay':
+      return clashLayLane(s, u.side) < 0 ? 0 : action.n * 0.9
     default:
       return 0
   }

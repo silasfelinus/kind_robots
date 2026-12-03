@@ -58,7 +58,7 @@ export const GUTTER_CROWN_WAVE_TWO: Card[] = [
   },
   {
     id: 's1-catnip-tripwire',
-    name: 'Catnip Tripwire',
+    name: 'Tess Tanglewhisker',
     kind: 'creature',
     team: 'catgirls',
     cost: 1,
@@ -67,12 +67,12 @@ export const GUTTER_CROWN_WAVE_TWO: Card[] = [
     armor: 0,
     ap: 2,
     keywords: ['prowl'],
-    text: 'A catnip dealer who strings lures between rooftops and pounces on whoever stops to sniff.',
+    text: 'A catnip dealer who strings tripwires between rooftops and waits for whoever stops to sniff.',
     symbol: '✺',
   },
   {
     id: 's1-surgical-piercers',
-    name: 'Surgical Piercers',
+    name: 'Vexa Gauge',
     kind: 'creature',
     team: 'catgirls',
     cost: 2,
@@ -80,8 +80,8 @@ export const GUTTER_CROWN_WAVE_TWO: Card[] = [
     attack: 2,
     armor: 0,
     ap: 2,
-    keywords: ['pierce'],
-    text: 'A lab-escaped body-mod artist whose needles slip between armor plates. The patent lawyers are furious.',
+    keywords: ['pierce', 'bulldoze'],
+    text: 'A lab-escaped body-mod artist whose needles slip between armor plates. Every cut she takes, she sharpens into one she gives.',
     symbol: '✂',
   },
   {
@@ -136,7 +136,7 @@ export const GUTTER_CROWN_WAVE_TWO: Card[] = [
   },
   {
     id: 's1-feedback-wire',
-    name: 'Feedback Wire',
+    name: 'Wanda Wah-Wah',
     kind: 'creature',
     team: 'bloodfairies',
     cost: 1,
@@ -145,7 +145,7 @@ export const GUTTER_CROWN_WAVE_TWO: Card[] = [
     armor: 0,
     ap: 2,
     keywords: ['leech'],
-    text: 'A guitar tech wired straight into the amp. The feedback hurts everyone but her.',
+    text: 'A guitar tech wired straight into the amp. The feedback she drinks comes back out as a healing chord for the band.',
     symbol: '♫',
   },
   {
@@ -302,7 +302,7 @@ export const GUTTER_CROWN_WAVE_TWO: Card[] = [
   },
   {
     id: 's1-volunteer-vest',
-    name: 'Audience Volunteer Sash',
+    name: 'Roxy Front-Row',
     kind: 'creature',
     team: 'riot',
     cost: 2,
@@ -311,7 +311,7 @@ export const GUTTER_CROWN_WAVE_TWO: Card[] = [
     armor: 0,
     ap: 2,
     keywords: ['volatile'],
-    text: 'Pulled from the front row into a sequined sash and a lit fuse. She is having the night of her life.',
+    text: 'Pulled from the front row into a sequined sash and a lit fuse. Half the time she freezes in the spotlight; the other half she brings the house down.',
     symbol: '⚠',
   },
   {
@@ -383,7 +383,7 @@ export const GUTTER_CROWN_WAVE_TWO: Card[] = [
   },
   {
     id: 's1-needle-wire',
-    name: 'Needle-Wire Antenna',
+    name: 'Ida Splice',
     kind: 'creature',
     team: 'undertow',
     cost: 2,
@@ -392,7 +392,7 @@ export const GUTTER_CROWN_WAVE_TWO: Card[] = [
     armor: 0,
     ap: 2,
     keywords: ['pierce'],
-    text: 'A wire-whiskered scout whose antenna threads between armor plates.',
+    text: 'A wire-whiskered culvert splicer who cuts a dead line loose and patches a better one in.',
     symbol: '⟋',
   },
   {
@@ -448,7 +448,7 @@ export const GUTTER_CROWN_WAVE_TWO: Card[] = [
   },
   {
     id: 's1-debt-garnish',
-    name: 'Widow Ossory, Reader of Wills',
+    name: 'Tithemaw',
     kind: 'creature',
     team: 'exchange',
     cost: 2,
@@ -456,7 +456,7 @@ export const GUTTER_CROWN_WAVE_TWO: Card[] = [
     attack: 1,
     armor: 0,
     ap: 2,
-    text: 'She reads the will before anyone has died. Her own estate she gives away early, one heirloom level at a time.',
+    text: 'The collection plate passes three times. The first time it is empty; by the third, something with wings is eating the tithes.',
     symbol: '⌗',
   },
   {

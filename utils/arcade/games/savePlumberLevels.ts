@@ -580,6 +580,117 @@ function meterWorksRow(row: number): string {
   }).join('')
 }
 
+// The castle approach climbs through seven pressure systems before the
+// original arena. Every section returns to the same landing elevation,
+// making checkpoint respawns and the original Tower Tilt room independent.
+export const PUMP_TOWER_START = 330
+const PUMP_TOWER_SECTOR_WIDTH = 200
+export const PUMP_TOWER_LENGTH = 7 * PUMP_TOWER_SECTOR_WIDTH
+export const PUMP_TOWER_RAIL = {
+  from: PUMP_TOWER_START + 1010,
+  to: PUMP_TOWER_START + 1185,
+  speed: 2.1,
+}
+
+const TOWER_LANDINGS = [
+  { floors: [14, 11, 8, 10, 14], ramps: [1, 2, 3, 4] },
+  { floors: [14, 14, 14, 14, 14], ramps: [] },
+  { floors: [14, 10, 7, 10, 14], ramps: [1, 2, 3, 4] },
+  { floors: [14, 17, 19, 17, 14], ramps: [1, 2, 3, 4] },
+  { floors: [14, 11, 11, 13, 14], ramps: [1, 2, 3, 4] },
+  { floors: [14, 12, 12, 15, 14], ramps: [1, 2, 3, 4] },
+  { floors: [14, 11, 14, 17, 14], ramps: [1, 2, 3, 4] },
+] as const
+
+function pumpTowerRow(row: number): string {
+  return Array.from({ length: PUMP_TOWER_LENGTH }, (_, index) => {
+    const sector = Math.floor(index / PUMP_TOWER_SECTOR_WIDTH)
+    const col = index % PUMP_TOWER_SECTOR_WIDTH
+    const landings = TOWER_LANDINGS[sector]!
+    const step = Math.min(4, Math.floor(col / 40))
+    let floor: number = landings.floors[step]!
+    const previous = landings.floors[Math.max(0, step - 1)]!
+    const delta = floor - previous
+    const transition = col - step * 40
+    let ramp = ''
+    if (
+      step > 0 &&
+      (landings.ramps as readonly number[]).includes(step) &&
+      transition < Math.abs(delta)
+    ) {
+      floor = delta < 0 ? previous - transition - 1 : previous + transition
+      ramp = delta < 0 ? '/' : '\\'
+    }
+    let belt = '#'
+    // Boiler staircase: climb seven tile rows, with pressure vents and
+    // moving inspection platforms above the main stairs.
+    if (sector === 0) {
+      if (col === 18 && row === 10) return 'P'
+      if (col === 114 && row === 4) return 'L'
+      if (row === floor - 1 && (col === 62 || col === 145)) return '^'
+    }
+    // Inspection ducts: duck beneath low beams, then cross moving belts
+    // in the open maintenance pockets.
+    if (sector === 1) {
+      if (row === 12 && ((col >= 24 && col < 39) || (col >= 94 && col < 109)))
+        return 'B'
+      if (col >= 16 && col < 46) belt = '<'
+      if (col >= 85 && col < 120) belt = '>'
+      if (row === 13 && (col === 65 || col === 149)) return 'p'
+    }
+    // The exterior face: climb to the highest landing. Gusts are confined
+    // to exposed stretches, not the enclosed approach or the arena.
+    if (sector === 2) {
+      if (row === 2 && ((col >= 20 && col < 34) || (col >= 98 && col < 114)))
+        return '~'
+      if (col === 59 && row === 5) return 'P'
+      if (row === 4 && col >= 85 && col < 93) return '='
+      if (row === 3 && col >= 86 && col < 92 && col % 2 === 0) return 'o'
+    }
+    // Condenser descent: a deep trough with lift-assisted high lines,
+    // followed by a ramp ascent out of the condensate.
+    if (sector === 3) {
+      if (row === 13 && (col === 63 || col === 103)) return 'L'
+      if (row === 14 && col >= 78 && col < 94) return '='
+      if (row === floor - 1 && (col === 75 || col === 145)) return 'p'
+    }
+    // Flywheel gallery: launch from springs, ride pistons, or take the
+    // lower bank; keep the landings clear of the moving decks.
+    if (sector === 4) {
+      if (col === 17 && row === 13) return 's'
+      if (col === 67 && row === 7) return 'P'
+      if (col === 105 && row === 7) return 'L'
+      if (row === 8 && col >= 29 && col < 36) return '='
+      if (row === 7 && col >= 30 && col < 35 && col % 2 === 0) return 'o'
+      if (row === floor - 1 && col === 151) return '^'
+    }
+    // Emergency exhaust: a forced camera rail replaces the deliberate
+    // exploration pace. Forward belts help escape, while ramps and vent
+    // timing break up the sprint.
+    if (sector === 5) {
+      if ((col >= 19 && col < 35) || (col >= 91 && col < 114)) belt = '>'
+      if (row === floor - 1 && (col === 68 || col === 152)) return '^'
+      if (row === 8 && col >= 82 && col < 90) return '='
+    }
+    // Final landings: a last rise and fall, heart and checkpoint before
+    // the untouched boss approach. No forced scrolling inside the arena.
+    if (sector === 6) {
+      if (col === 17 && row === 10) return 'P'
+      if (col === 132 && row === 13) return 'L'
+      if (row === floor - 1 && (col === 66 || col === 118)) return 'p'
+      if (col === 180 && row === 13) return '+'
+    }
+    if (row === floor && ramp) return ramp
+    if (row === floor) return belt
+    if (row > floor) return '#'
+    if (row === floor - 1) {
+      if ([0, 2, 4, 6].includes(sector) && col === 190) return 'K'
+      if (col > 8 && col < 185 && (col + sector * 3) % 13 === 0) return 'o'
+    }
+    return '.'
+  }).join('')
+}
+
 export const WORLD_ONE: StageDef[] = [
   {
     code: '1-1',
@@ -779,6 +890,7 @@ export const WORLD_ONE: StageDef[] = [
         roller: { col: 16, row: 18 },
       },
     },
+    autoScroll: PUMP_TOWER_RAIL,
     rows: [
       '......................................................................................................................................................................................................................................................................................................................................................................................................................',
       '......................................................................................................................................................................................................................................................................................................................................................................................................................',
@@ -804,7 +916,12 @@ export const WORLD_ONE: StageDef[] = [
       '#######D###################################################...................############################################################.................###############################################################################################################.........###################################################################################################################################',
       '###########################################################...................############################################################.................###############################################################################################################.........###################################################################################################################################',
       '###########################################################...................############################################################.................###############################################################################################################.........###################################################################################################################################',
-    ],
+    ].map(
+      (line, row) =>
+        line.slice(0, PUMP_TOWER_START) +
+        pumpTowerRow(row) +
+        line.slice(PUMP_TOWER_START),
+    ),
   },
 ]
 

@@ -10,6 +10,9 @@ import {
   METER_RAIL,
   METER_WORKS_LENGTH,
   METER_WORKS_START,
+  PUMP_TOWER_LENGTH,
+  PUMP_TOWER_RAIL,
+  PUMP_TOWER_START,
   RAINY_GARDEN_LENGTH,
   RAINY_GARDEN_START,
   SOLID_BELT_LEFT,
@@ -342,4 +345,47 @@ console.log('Save the Plumber Buried Meter moving-step descent: OK')
   assert.ok(clear.cleared, 'the expedition and original descent clear')
   assert.equal(clear.deaths, 0, 'expert route clears without deaths')
   console.log(`Buried Meter expedition full route: ${clear.seconds}s`)
+}
+
+// Pump Tower: the approach changes elevation, mobility and camera pace
+// before handing back to the original Madame Pressure arena.
+{
+  const game = createSavePlumberPreview(options())
+  game.loadStage(3)
+  game.mode = 'play'
+  const start = PUMP_TOWER_START
+  assert.equal(game.stage.cols, 406 + PUMP_TOWER_LENGTH)
+  assert.equal(game.stage.gate, 374 + PUMP_TOWER_LENGTH)
+  assert.ok(game.boss)
+  assert.equal(solidAt(game, start + 40, 13), SOLID_SLOPE_UP)
+  assert.equal(solidAt(game, start + 80, 10), SOLID_SLOPE_UP)
+  assert.equal(solidAt(game, start + 225, 12), SOLID_BLOCK)
+  assert.equal(solidAt(game, start + 225, 14), SOLID_BELT_LEFT)
+  assert.notEqual(game.windAt((start + 425) * TILE, 0), 0)
+  assert.equal(game.windAt((start + 425) * TILE, 150), 0)
+  assert.ok(
+    game.checkpoints.filter(
+      (checkpoint) =>
+        checkpoint.x > start * TILE &&
+        checkpoint.x < (start + PUMP_TOWER_LENGTH) * TILE,
+    ).length >= 4,
+  )
+  // The emergency exhaust rail starts and ends before the boss gate.
+  game.hero.x = PUMP_TOWER_RAIL.from * TILE + TILE / 2
+  game.hero.y = 14 * TILE - HERO_TALL
+  game.hero.vx = game.hero.vy = 0
+  game.ground = true
+  frame(game)
+  assert.notEqual(game.scrollRail, null)
+  const pilot = game as unknown as { pilotInput(): InputFrame }
+  for (let tick = 0; tick < 3600 && game.scrollRail !== null; tick++)
+    game.update(pilot.pilotInput())
+  assert.equal(game.scrollRail, null)
+  assert.ok(game.hero.x >= PUMP_TOWER_RAIL.to * TILE)
+  assert.equal(game.deaths, 0)
+
+  const clear = measureClearTime(3)
+  assert.ok(clear.cleared, 'the tower approach and original boss clear')
+  assert.equal(clear.deaths, 0, 'expert route clears without deaths')
+  console.log(`Pump Tower full route: ${clear.seconds}s`)
 }

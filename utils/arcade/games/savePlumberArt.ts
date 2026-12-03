@@ -1,6 +1,12 @@
 import { loadedImage } from '../ghostTrail/bake'
 import { PLUMBER_WORLDS } from './savePlumberWorlds'
-import { chapelCourse } from './savePlumberLevels'
+import {
+  KELP_BELL,
+  KELP_WRECK,
+  KELPGLASS_SHALLOWS,
+  TILE,
+  chapelCourse,
+} from './savePlumberLevels'
 import {
   DEFAULT_HEROINE_SEED,
   createHeroine,
@@ -66,6 +72,39 @@ const GEN2_VISTA_STAGES: Record<string, string> = {
   '6-1': BLUEBELL_GEN2_ART.vista6.path,
   '7-1': BLUEBELL_GEN2_ART.vista7.path,
   '8-1': BLUEBELL_GEN2_ART.vista8.path,
+}
+
+// Kelpglass Shallows (2-2) painted cues from the Conductor KELPGLASS-SHALLOWS
+// ledger. Runtime destinations only: each keeps its code-drawn fallback until
+// a reviewed keeper is delivered to the exact URL.
+export const KELPGLASS_ART = {
+  /** Seamless glass-kelp texture filling every kelp stalk cell. */
+  kelp: `${ROOT}/tiles/kelpglass-glass-kelp.webp`,
+  /** Weathered hull planks for the sunken wreck's deck, sides and bulkheads. */
+  wreckPlanks: `${ROOT}/tiles/kelpglass-wreck-planks.webp`,
+  /** The dry air-bell pocket's interior, painted behind gameplay. */
+  airBell: `${ROOT}/props/kelpglass-air-bell.webp`,
+} as const
+
+/** True on the Kelpglass course for a block cell of the sunken wreck. */
+export function isKelpWreckCell(code: string, col: number, row: number) {
+  return (
+    code === KELPGLASS_SHALLOWS.code &&
+    col >= KELP_WRECK.left &&
+    col <= KELP_WRECK.right &&
+    row >= KELP_WRECK.deck &&
+    row <= 20
+  )
+}
+
+/** The air bell's dry pocket in stage pixels: inside its walls, roof and floor. */
+export function kelpBellInterior() {
+  return {
+    x: (KELP_BELL.left + 1) * TILE,
+    y: (KELP_BELL.roof + 1) * TILE,
+    w: (KELP_BELL.right - KELP_BELL.left - 1) * TILE,
+    h: (KELP_BELL.floor - KELP_BELL.roof - 1) * TILE,
+  }
 }
 
 export function gen2VistaArt(code: string): string | null {

@@ -12,12 +12,7 @@ import {
 import { promArt } from '../cometAcademy/artManifest'
 
 export type SfAttributeId =
-  | 'strength'
-  | 'psychic'
-  | 'magic'
-  | 'intellect'
-  | 'agility'
-  | 'rizz'
+  'strength' | 'psychic' | 'magic' | 'intellect' | 'agility' | 'rizz'
 
 export const SF_ATTRIBUTES: {
   id: SfAttributeId
@@ -53,12 +48,7 @@ export const SF_ATTRIBUTES: {
 ]
 
 export type SfRoleId =
-  | 'sidekick'
-  | 'love'
-  | 'nemesis'
-  | 'nemesis-partner'
-  | 'team'
-  | 'grand-villain'
+  'sidekick' | 'love' | 'nemesis' | 'nemesis-partner' | 'team' | 'grand-villain'
 
 type SfPortraitRole = 'hero' | 'villain' | 'partner'
 

@@ -302,9 +302,7 @@ for (const captain of CAPTAINS) {
       run = decidePolicy(
         run,
         ['aid', 'observe', 'intervene'][(seed + chapter) % 3] as
-          | 'aid'
-          | 'observe'
-          | 'intervene',
+          'aid' | 'observe' | 'intervene',
       )
       assert.equal(run.phase, 'debrief')
       assert.ok(run.scene.length > 40)

@@ -366,7 +366,8 @@ export const ARCADE_GAMES: ArcadeGameMeta[] = [
     titleArt: '/images/arcade/games/burrow-buddy-title.webp',
     accent: '#fb923c',
     shelf: 'growing',
-    controls: 'Dig, puff',
+    controls: 'Dig, puff, two Buddies',
+    maxPlayers: 2,
   },
   {
     slug: 'repair-rampage',

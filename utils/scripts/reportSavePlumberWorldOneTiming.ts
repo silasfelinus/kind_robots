@@ -184,8 +184,16 @@ export function driveWorldOneCourse(
   const route = routes[game.stage.code]
   if (route) return route(game, step)
   const pilot = game as unknown as { pilotInput(): InputFrame }
-  for (let ticks = 0; ticks < LIMIT_TICKS && game.mode === 'play'; ticks++)
+  for (let ticks = 0; ticks < LIMIT_TICKS; ticks++) {
+    if (game.mode === 'dying') {
+      // A normal adventure has real lives and checkpoint recovery; unlike
+      // the expert benchmark it does not reset the clock for each course.
+      step()
+      continue
+    }
+    if (game.mode !== 'play') break
     step(pilot.pilotInput())
+  }
 }
 
 function timeRoute(

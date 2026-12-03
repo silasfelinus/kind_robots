@@ -1595,8 +1595,12 @@ assert.equal(readPlumberFile(eraser.save).slots[1], null, 'Y twice erases it')
       assert.equal(campaign.pressureRelief, 3)
     }
     timings.push(
-      node + ' ' + (ticks / 60).toFixed(1) + 's, ' +
-        (campaign.deaths - before) + ' deaths',
+      node +
+        ' ' +
+        (ticks / 60).toFixed(1) +
+        's, ' +
+        (campaign.deaths - before) +
+        ' deaths',
     )
     for (let i = 0; i < 1000 && (campaign.mode as string) !== 'map'; i++)
       campaign.update(input)

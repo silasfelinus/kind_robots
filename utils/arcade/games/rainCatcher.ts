@@ -18,6 +18,15 @@
 
 import { levelCurve } from '../curve'
 import {
+  DAILY_WAVES,
+  RAIN_MEDALS,
+  dailyForecast,
+  forecastDate,
+  readRainRecords,
+  type RainChoice,
+  type RainMode,
+} from '../rainCatcher/modes'
+import {
   GREENHOUSE_UPGRADES,
   readGreenhouse,
   type GardenUpgrade,
@@ -40,6 +49,7 @@ import {
 } from '../rainCatcher/spirits'
 import {
   LATE_GARDEN_SKIES,
+  classicStormWave,
   friendlyWeather,
   rainWaveForLevel,
   rainbowGardenWave,
@@ -653,7 +663,19 @@ class RainCatcher implements ArcadeGameInstance {
   private demo: boolean
   private hiScore: number
   private checkpoint: RainCheckpoint | null
-  private selection: 'continue' | 'new' | null = null
+  private selection: RainChoice | null = null
+  private mode: RainMode = 'tour'
+  private medalBoard = false
+  private medals = Array<number>(6).fill(0)
+  private day = forecastDate()
+  private dailyDate = ''
+  private dailyBest = 0
+  private gardenDamaged = false
+  private gardenMaxChain = 0
+  private seats = 1
+  private partner = { x: 246, y: 110, held: 0 }
+  private activeSeat = 0
+  private originalRng: () => number
   private golden = 0
   private season: 1 | 2 = 1
   private unlocked = false
@@ -721,23 +743,65 @@ class RainCatcher implements ArcadeGameInstance {
 
   constructor(options: ArcadeGameOptions) {
     this.rng = options.rng
+    this.originalRng = options.rng
+    this.seats = options.players === 2 ? 2 : 1
     this.sound = options.sound
     this.demo = options.demo
     this.hiScore = options.hiScore
     this.interactive = !!options.selectScreen && !this.demo
     this.checkpoint = this.demo ? null : readCheckpoint(options.resume)
-    if (!this.checkpoint) this.startWave(1)
-    else if (this.interactive) this.selection = 'continue'
-    else this.resumeGarden(this.checkpoint)
+    if (!this.demo) {
+      const records = readRainRecords(options.resume)
+      this.medals = records.medals
+      this.dailyDate = records.dailyDate
+      this.dailyBest = records.dailyBest
+    }
+    if (this.interactive) this.selection = this.checkpoint ? 'continue' : 'new'
+    else if (this.checkpoint) this.resumeGarden(this.checkpoint)
+    else this.startWave(1)
   }
 
   get save() {
-    return this.demo ? undefined : this.checkpoint
+    if (this.demo) return undefined
+    const records = {
+      ...(this.medals.some(Boolean) ? { medals: [...this.medals] } : {}),
+      ...(this.dailyDate
+        ? { dailyDate: this.dailyDate, dailyBest: this.dailyBest }
+        : {}),
+    }
+    if (this.checkpoint) return { ...this.checkpoint, ...records }
+    return Object.keys(records).length ? { v: 2, ...records } : null
+  }
+
+  get scoreBoard(): string | null {
+    return this.mode === 'classic' && this.seats === 1 ? 'rain-catcher' : null
+  }
+
+  setPlayers(count: number) {
+    this.seats = count === 2 && this.mode !== 'daily' ? 2 : 1
+  }
+
+  private withPartner(fn: () => void) {
+    const first = { x: this.sightX, y: this.sightY, held: this.held }
+    this.sightX = this.partner.x
+    this.sightY = this.partner.y
+    this.held = this.partner.held
+    this.activeSeat = 1
+    try {
+      fn()
+    } finally {
+      this.partner = { x: this.sightX, y: this.sightY, held: this.held }
+      this.sightX = first.x
+      this.sightY = first.y
+      this.held = first.held
+      this.activeSeat = 0
+    }
   }
 
   get menuOpen() {
     return (
       this.selection !== null ||
+      this.medalBoard ||
       this.tourEnding !== null ||
       (this.harvest !== null && this.clear === 0)
     )
@@ -769,18 +833,59 @@ class RainCatcher implements ArcadeGameInstance {
     this.startWave(this.harvest ? Math.max(1, wave - 1) : wave)
   }
 
+  private choices(): RainChoice[] {
+    return [
+      ...(this.checkpoint ? ['continue' as const] : []),
+      'new',
+      'classic',
+      'daily',
+      'medals',
+    ]
+  }
+
   private updateSelection(input: InputFrame) {
-    if (input.pressed.up || input.pressed.down)
-      this.selection = this.selection === 'continue' ? 'new' : 'continue'
-    else if (input.pressed.a || input.pressed.start) {
-      if (this.selection === 'continue' && this.checkpoint)
-        this.resumeGarden(this.checkpoint)
-      else {
-        this.checkpoint = null
-        this.startWave(1)
-      }
-      this.selection = null
+    const choices = this.choices()
+    if (input.pressed.up || input.pressed.down) {
+      const index = choices.indexOf(this.selection!)
+      this.selection =
+        choices[
+          (index + (input.pressed.up ? -1 : 1) + choices.length) %
+            choices.length
+        ]!
+      return
     }
+    if (!input.pressed.a && !input.pressed.start) return
+    const choice = this.selection
+    if (choice === 'medals') {
+      this.medalBoard = true
+      return
+    }
+    if (choice === 'daily' && this.dailyDate === this.day) {
+      this.sound.play('warn')
+      return
+    }
+    this.selection = null
+    if (choice === 'continue' && this.checkpoint) {
+      this.resumeGarden(this.checkpoint)
+      return
+    }
+    this.mode = choice === 'classic' || choice === 'daily' ? choice : 'tour'
+    this.rng =
+      this.mode === 'daily' ? dailyForecast(this.day) : this.originalRng
+    if (this.mode === 'daily') {
+      this.dailyDate = this.day
+      this.seats = 1
+    }
+    if (this.mode === 'tour') this.checkpoint = null
+    this.beds = BEDS.map(() => BED_HEALTH)
+    this.score = 0
+    this.golden = 0
+    this.season = 1
+    this.upgrades.clear()
+    this.seeds = 0
+    this.bonusBeds = 0
+    this.nextBonusBed = BONUS_BED_EVERY
+    this.startWave(1)
   }
 
   private saveGarden(wave: number) {
@@ -814,6 +919,15 @@ class RainCatcher implements ArcadeGameInstance {
   }
 
   private advanceTour() {
+    if (this.mode === 'daily' && this.level >= DAILY_WAVES) {
+      this.dailyBest = Math.max(this.dailyBest, this.score)
+      this.over = true
+      return
+    }
+    if (this.mode === 'classic' || this.mode === 'daily') {
+      this.startWave(this.level + 1)
+      return
+    }
     if (this.level === SECRET_WAVE) {
       this.finishTour('true')
     } else if (this.level === 30 && this.golden !== ALL_CANS) {
@@ -899,7 +1013,11 @@ class RainCatcher implements ArcadeGameInstance {
   private startWave(wave: number) {
     this.level = wave
     this.forecast =
-      wave === SECRET_WAVE ? rainbowGardenWave() : rainWaveForLevel(wave)
+      this.mode === 'classic'
+        ? classicStormWave(wave)
+        : wave === SECRET_WAVE
+          ? rainbowGardenWave()
+          : rainWaveForLevel(wave)
     if (this.season === 2)
       this.forecast = {
         ...this.forecast,
@@ -914,7 +1032,11 @@ class RainCatcher implements ArcadeGameInstance {
     this.caughtKites = 0
     this.caughtFestival = 0
     this.launcherSoaked = false
-    if (this.forecast.localWave === 1) this.cleanLauncherWaves = 0
+    if (this.forecast.localWave === 1) {
+      this.cleanLauncherWaves = 0
+      this.gardenDamaged = false
+      this.gardenMaxChain = 0
+    }
     this.barrelSites =
       this.forecast.garden === 'Terrace Paddies' ? [70, 140, 250] : BARRELS
     this.filledBarrels.clear()
@@ -925,7 +1047,7 @@ class RainCatcher implements ArcadeGameInstance {
         (bed, index) =>
           Math.abs(x - bed) < 75 && this.beds[index] === MAX_BED_STAGE,
       )
-      return this.baseAmmo + (fruit ? 1 : 0)
+      return this.baseAmmo + (fruit && this.mode !== 'classic' ? 1 : 0)
     })
     this.netBed = this.upgrades.has('net')
       ? this.beds.indexOf(Math.min(...this.beds.filter((stage) => stage > 0)))
@@ -943,7 +1065,10 @@ class RainCatcher implements ArcadeGameInstance {
       Math.round(levelCurve(wave, RAIN_CURVES.sprites)),
     )
     this.volleyTimer = 30
-    const kind = wave === SECRET_WAVE ? null : spiritForWave(wave)
+    const kind =
+      wave === SECRET_WAVE || this.mode === 'classic'
+        ? null
+        : spiritForWave(wave)
     this.spirit = kind ? newSpirit(kind) : null
     if (this.spirit) {
       this.toRelease = 0
@@ -1118,11 +1243,16 @@ class RainCatcher implements ArcadeGameInstance {
 
   // --- update ------------------------------------------------------------------
 
-  update(input: InputFrame) {
+  update(input: InputFrame, players?: InputFrame[]) {
     this.tick++
     this.updateEffects()
     if (this.banner && --this.banner.ticks <= 0) this.banner = null
     if (this.over) return
+    if (this.medalBoard) {
+      if (input.pressed.a || input.pressed.b || input.pressed.start)
+        this.medalBoard = false
+      return
+    }
     if (this.selection) {
       this.updateSelection(input)
       return
@@ -1140,11 +1270,17 @@ class RainCatcher implements ArcadeGameInstance {
       return
     }
     if (this.ending > 0) {
-      if (--this.ending === 0) this.over = true
+      if (--this.ending === 0) {
+        if (this.mode === 'daily')
+          this.dailyBest = Math.max(this.dailyBest, this.score)
+        this.over = true
+      }
       return
     }
-    const controls = this.demo ? this.demoInput() : input
+    const controls = this.demo ? this.demoInput() : (players?.[0] ?? input)
+    const second = !this.demo && this.seats === 2 ? players?.[1] : undefined
     this.moveSight(controls)
+    if (second) this.withPartner(() => this.moveSight(second))
     if (this.clear > 0) {
       if (--this.clear === 0 && !this.harvest) this.advanceTour()
       return
@@ -1154,6 +1290,8 @@ class RainCatcher implements ArcadeGameInstance {
       return
     }
     if (controls.pressed.a || controls.pressed.b) this.fire()
+    if (second && (second.pressed.a || second.pressed.b))
+      this.withPartner(() => this.fire())
     if (this.spirit) this.updateSpirit()
     else this.release()
     this.updateGeese()
@@ -1516,6 +1654,7 @@ class RainCatcher implements ArcadeGameInstance {
     h.vy = 0
     if (h.kind === 'storm-kite') this.caughtKites++
     this.chain = bloom.petal ? Math.min(this.chain + 1, 12) : 1
+    this.gardenMaxChain = Math.max(this.gardenMaxChain, this.chain)
     const points =
       (h.sprite ? SPRITE_POINTS : HAIL_POINTS) *
       this.multiplier *
@@ -1530,7 +1669,8 @@ class RainCatcher implements ArcadeGameInstance {
         life: 45,
       })
     }
-    this.blooms.push({ x: h.x, y: h.y, t: 6, petal: true })
+    if (this.mode !== 'classic')
+      this.blooms.push({ x: h.x, y: h.y, t: 6, petal: true })
     this.burst(h.x, h.y, 6, h.sprite ? '#fde047' : '#e0f2fe')
     this.fx.burst(h.x, h.y, this.fxRng, {
       count: h.sprite ? 12 : 6,
@@ -1679,6 +1819,7 @@ class RainCatcher implements ArcadeGameInstance {
         return
       }
       this.beds[bed]!--
+      this.gardenDamaged = true
       this.burst(h.x, GROUND - 4, 14, '#93c5fd')
       this.sound.play(this.beds[bed] ? 'warn' : 'boom')
     } else if (launcher >= 0 && !this.soaked[launcher]) {
@@ -1716,7 +1857,7 @@ class RainCatcher implements ArcadeGameInstance {
       (this.forecast.name === 'KITE FESTIVAL' &&
         this.caughtKites >= 20 &&
         this.caughtFestival === 0)
-    if (specialClear && this.level <= 30)
+    if (specialClear && this.mode === 'tour' && this.level <= 30)
       this.golden |= 1 << Math.floor((this.level - 1) / 5)
     const gardenBonus = specialClear ? 1000 : 0
     const bonus =
@@ -1744,7 +1885,18 @@ class RainCatcher implements ArcadeGameInstance {
           colours: [RAMPS.leaf[4], RAMPS.gold[4], RAMPS.pink[3]],
         })
     })
-    if (!this.demo) {
+    if (this.mode === 'classic') {
+      this.beds = this.beds.map((stage) => (stage > 0 ? BED_HEALTH : 0))
+    }
+    if (!this.demo && this.mode === 'tour') {
+      if (this.forecast.localWave === 5 && this.level <= 30) {
+        const i = Math.floor((this.level - 1) / 5)
+        const mask =
+          (!this.gardenDamaged ? RAIN_MEDALS.clean : 0) |
+          (this.gardenMaxChain >= 6 ? RAIN_MEDALS.chain : 0) |
+          (this.beds.every((stage) => stage >= 4) ? RAIN_MEDALS.bloom : 0)
+        this.medals[i] = this.medals[i]! | mask
+      }
       const earned =
         1 + this.beds.filter((stage) => stage === MAX_BED_STAGE).length
       this.seeds += earned
@@ -1777,7 +1929,7 @@ class RainCatcher implements ArcadeGameInstance {
 
   private addScore(points: number, x: number, y: number) {
     if (this.demo) return
-    this.score += points
+    this.score = Math.min(3_000_000, this.score + points)
     this.floaters.push({ x, y, text: String(points), life: 40 })
     while (this.score >= this.nextBonusBed) {
       this.nextBonusBed += BONUS_BED_EVERY
@@ -1830,6 +1982,10 @@ class RainCatcher implements ArcadeGameInstance {
       start: false,
     }
     const frame: InputFrame = { held, pressed: { ...held } }
+    if (this.selection) {
+      frame.pressed.a = true
+      return frame
+    }
     if (this.harvest && this.clear === 0) {
       // Buy each useful upgrade through the same menu inputs as a player.
       const next = GREENHOUSE_UPGRADES[this.greenhouseCursor]
@@ -2028,11 +2184,14 @@ class RainCatcher implements ArcadeGameInstance {
         outline: INK,
       })
     }
-    if (!this.over && this.ending === 0) this.renderSight(g)
+    if (!this.over && this.ending === 0) {
+      this.renderSight(g)
+      if (this.seats === 2) this.withPartner(() => this.renderSight(g))
+    }
     vignette(g, W, H, 0.3)
     this.renderHud(g)
-    if (this.selection && this.checkpoint)
-      this.renderSelection(g, this.checkpoint)
+    if (this.medalBoard) this.renderMedals(g)
+    else if (this.selection) this.renderSelection(g)
     else if (this.tourEnding) this.renderCredits(g)
     else if (this.harvest && this.clear === 0)
       this.renderHarvest(g, this.harvest)
@@ -2225,53 +2384,81 @@ class RainCatcher implements ArcadeGameInstance {
     )
   }
 
-  private renderSelection(
-    g: CanvasRenderingContext2D,
-    checkpoint: RainCheckpoint,
-  ) {
-    const garden = checkpoint.ending
-      ? 'TOUR CREDITS'
-      : checkpoint.wave === SECRET_WAVE && checkpoint.golden === ALL_CANS
-        ? 'RAINBOW GARDEN'
-        : rainWaveForLevel(checkpoint.wave).garden.toUpperCase()
-    g.fillStyle = 'rgba(9, 17, 35, 0.8)'
+  private renderMedals(g: CanvasRenderingContext2D) {
+    g.fillStyle = 'rgba(9, 17, 35, 0.94)'
     g.fillRect(0, 0, W, H)
-    drawText(g, 'GARDENS OF THE WORLD', W / 2, 45, {
+    drawText(g, 'GARDEN MEDALS', W / 2, 15, {
+      align: 'center',
+      scale: 2,
+      color: RAMPS.gold[4],
+    })
+    drawText(g, 'CLEAN  /  CHAIN  /  BLOOM', 308, 39, {
+      align: 'right',
+      color: RAMPS.cream[4],
+    })
+    for (let i = 0; i < 6; i++) {
+      const y = 58 + i * 23
+      hudPanel(g, 12, y - 4, 296, 20)
+      drawText(g, rainWaveForLevel(i * 5 + 1).garden.toUpperCase(), 20, y, {
+        color: RAMPS.cream[4],
+      })
+      for (let bit = 0; bit < 3; bit++)
+        shadedOrb(
+          g,
+          236 + bit * 30,
+          y + 4,
+          5,
+          this.medals[i]! & (1 << bit) ? RAMPS.gold : RAMPS.steel,
+        )
+    }
+    drawText(g, 'A / B  BACK', W / 2, 214, {
+      align: 'center',
+      color: RAMPS.cream[4],
+    })
+  }
+
+  private renderSelection(g: CanvasRenderingContext2D) {
+    g.fillStyle = 'rgba(9, 17, 35, 0.88)'
+    g.fillRect(0, 0, W, H)
+    drawText(g, 'GARDENS OF THE WORLD', W / 2, 17, {
       align: 'center',
       scale: 2,
       color: RAMPS.leaf[4],
       outline: INK,
     })
-    const choices = [
-      { id: 'continue', label: 'CONTINUE GARDEN' },
-      { id: 'new', label: 'NEW TOUR' },
-    ] as const
-    choices.forEach(({ id, label }, index) => {
-      const y = 79 + index * 46
-      const selected = this.selection === id
-      hudPanel(g, 41, y, W - 82, 36, selected ? RAMPS.leaf : RAMPS.steel)
-      drawText(g, label, W / 2, y + 7, {
+    const labels: Record<RainChoice, string> = {
+      continue: 'CONTINUE GARDEN',
+      new: 'NEW TOUR',
+      classic: 'CLASSIC STORM',
+      daily:
+        this.dailyDate === this.day
+          ? 'DAILY FORECAST - PLAYED'
+          : 'DAILY FORECAST',
+      medals: 'GARDEN MEDALS',
+    }
+    this.choices().forEach((id, index) => {
+      const y = 43 + index * 31
+      hudPanel(
+        g,
+        30,
+        y,
+        W - 60,
+        26,
+        this.selection === id ? RAMPS.leaf : RAMPS.steel,
+      )
+      drawText(g, labels[id], W / 2, y + 9, {
         align: 'center',
-        scale: 2,
-        color: '#ffffff',
+        color: RAMPS.cream[4],
         outline: INK,
       })
-      drawText(
-        g,
-        id === 'continue' ? garden : 'REPLACES CHECKPOINT',
-        W / 2,
-        y + 24,
-        {
-          align: 'center',
-          color: RAMPS.cream[4],
-          outline: INK,
-        },
-      )
     })
-    drawText(g, 'UP / DOWN   A SELECT', W / 2, 194, {
+    drawText(g, 'UP / DOWN  A SELECT', W / 2, 207, {
       align: 'center',
       color: RAMPS.cream[4],
-      outline: INK,
+    })
+    drawText(g, 'CLASSIC: RANKED  DAILY: ' + this.day, W / 2, 222, {
+      align: 'center',
+      color: RAMPS.gold[4],
     })
   }
 
@@ -2817,7 +3004,8 @@ class RainCatcher implements ArcadeGameInstance {
     const x = Math.round(this.sightX)
     const y = Math.round(this.sightY)
     const k = 5 + (Math.floor(this.tick / 10) % 2)
-    glow(g, x, y, 10, RAMPS.gold[3], 0.2)
+    const ramp = this.activeSeat === 1 ? RAMPS.teal : RAMPS.gold
+    glow(g, x, y, 10, ramp[3], 0.2)
     // Corner brackets and cross ticks, ink-outlined.
     const marks: [number, number, number, number][] = [
       [-k, -k, 3, 1],
@@ -2836,12 +3024,18 @@ class RainCatcher implements ArcadeGameInstance {
     g.fillStyle = INK
     for (const [dx, dy, w, h] of marks)
       g.fillRect(x + dx - 1, y + dy - 1, w + 2, h + 2)
-    g.fillStyle = RAMPS.gold[3]
+    g.fillStyle = ramp[3]
     for (const [dx, dy, w, h] of marks) g.fillRect(x + dx, y + dy, w, h)
     g.fillStyle = INK
     g.fillRect(x - 1, y - 1, 3, 3)
-    g.fillStyle = RAMPS.gold[4]
+    g.fillStyle = ramp[4]
     g.fillRect(x, y, 1, 1)
+    if (this.seats === 2)
+      drawText(g, 'P' + (this.activeSeat + 1), x, y - 17, {
+        align: 'center',
+        color: ramp[4],
+        outline: INK,
+      })
   }
 
   private renderHud(g: CanvasRenderingContext2D) {
@@ -2888,7 +3082,9 @@ class RainCatcher implements ArcadeGameInstance {
       )
     const title = spirit
       ? `${SPIRITS[spirit.kind].name} ${spirit.phase}/3`
-      : this.forecast.garden.toUpperCase()
+      : this.mode === 'daily'
+        ? 'DAILY FORECAST'
+        : this.forecast.garden.toUpperCase()
     drawText(g, title, W / 2, 29, {
       align: 'center',
       color: spirit ? '#ffffff' : RAMPS.gold[4],

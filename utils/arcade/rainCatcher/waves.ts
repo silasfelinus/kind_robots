@@ -161,6 +161,20 @@ export function rainbowGardenWave(): RainWave {
   }
 }
 
+export function classicStormWave(level: number): RainWave {
+  const wave = rainWaveForLevel(level)
+  return {
+    ...wave,
+    garden: 'Classic Storm',
+    name: 'CLASSIC STORM',
+    localWave: 1,
+    wind: 0,
+    rainShare: 0,
+    threatMix: ['hail'],
+    hailCount: Math.min(60, wave.hailCount + Math.floor(level / 5)),
+  }
+}
+
 export function weatherForVolley(
   wave: RainWave,
   sequence: number,

@@ -58,6 +58,13 @@ type TestGame = {
   readonly over: boolean
   readonly menuOpen: boolean
   readonly save: unknown
+  readonly scoreBoard: string | null
+  mode: string
+  partner: { x: number; y: number; held: number }
+  medals: number[]
+  dailyDate: string
+  dailyBest: number
+  setPlayers(count: number): void
   golden: number
   season: 1 | 2
   tourEnding: 'normal' | 'true' | null
@@ -78,7 +85,10 @@ type TestGame = {
   banner: { text: string } | null
   waveClear(): void
   startWave(wave: number): void
-  update(input: ReturnType<typeof emptyInput>): void
+  update(
+    input: ReturnType<typeof emptyInput>,
+    players?: ReturnType<typeof emptyInput>[],
+  ): void
 }
 
 function gameFor(
@@ -86,6 +96,7 @@ function gameFor(
   demo = false,
   resume?: unknown,
   selectScreen = false,
+  players = 1,
 ): TestGame {
   return create({
     rng: mulberry32(seed),
@@ -94,6 +105,7 @@ function gameFor(
     hiScore: 0,
     resume,
     selectScreen,
+    players,
   }) as unknown as TestGame
 }
 
@@ -285,6 +297,7 @@ for (const seed of [5, 15, 42]) {
     ...saved,
     greenhouse: reward,
     ...(game.golden ? { golden: game.golden } : {}),
+    ...(game.medals.some(Boolean) ? { medals: game.medals } : {}),
   }
   assert.deepEqual(game.save, expected)
   game.beds[0] = 0
@@ -318,12 +331,13 @@ for (const seed of [5, 15, 42]) {
   assert.equal(restarted.score, 0)
   assert.equal(restarted.save, null, 'new tour clears the old checkpoint')
   assert.equal(gameFor(5, false, saved).level, 6)
-  assert.equal(gameFor(5, false, { ...saved, wave: 7 }, true).menuOpen, false)
+  assert.equal(gameFor(5, false, { ...saved, wave: 7 }, true).menuOpen, true)
   assert.equal(gameFor(5, true, saved, true).save, undefined)
 }
 
 {
   const played = gameFor(5, false, undefined, true)
+  played.update(played.demoInput())
   for (
     let tick = 0;
     tick < 18_000 && !played.menuOpen && !played.over;
@@ -672,3 +686,82 @@ for (let wave = 1; wave <= 30; wave++)
   assert.ok(full.visits.includes(wave), 'visited wave ' + wave)
 assert.equal(full.phases.length, 18, 'all six Spirits and all phases')
 assert.deepEqual(fullTour(5), full, 'full-tour replay is deterministic')
+
+{
+  const game = gameFor(7, false, undefined, false, 2)
+  game.ready = 0
+  game.sightX = 22
+  game.partner.x = 298
+  const left = emptyInput()
+  const right = emptyInput()
+  left.held.left = true
+  right.held.right = true
+  left.pressed.a = right.pressed.a = true
+  const ammo = [...game.ammo]
+  game.update(emptyInput(), [left, right])
+  assert.ok(game.sightX < 22 && game.partner.x > 298)
+  assert.equal(game.ammo[0], ammo[0]! - 1)
+  assert.equal(game.ammo[2], ammo[2]! - 1)
+  assert.equal(game.shots.length, 2)
+  assert.equal(game.scoreBoard, null)
+  game.setPlayers(1)
+  const partnerX = game.partner.x
+  game.update(emptyInput(), [left, right])
+  assert.equal(game.partner.x, partnerX)
+}
+
+{
+  const down = emptyInput()
+  down.pressed.down = true
+  const select = emptyInput()
+  select.pressed.a = true
+  const classic = gameFor(19, false, undefined, true)
+  classic.update(down)
+  classic.update(select)
+  assert.equal(classic.mode, 'classic')
+  assert.equal(classic.scoreBoard, 'rain-catcher')
+  classic.startWave(31)
+  assert.equal(classic.spirit, null)
+  assert.equal(classic.save, null)
+  // Legal no-input probe must terminate rather than enter campaign credits.
+  for (let i = 0; i < 60 * 60 * 10 && !classic.over; i++)
+    classic.update(emptyInput())
+  assert.ok(classic.over, 'classic storm terminates on lost beds')
+  function daily(seed: number, resume?: unknown) {
+    const game = gameFor(seed, false, resume, true)
+    game.update(down)
+    game.update(down)
+    game.update(select)
+    return game
+  }
+  const a = daily(3)
+  const b = daily(99)
+  assert.equal(a.mode, 'daily')
+  assert.equal(a.scoreBoard, null)
+  assert.ok(a.dailyDate)
+  for (let i = 0; i < 3000; i++) {
+    a.update(a.demoInput())
+    b.update(b.demoInput())
+  }
+  assert.deepEqual(
+    [a.score, a.level, a.beds, a.hail],
+    [b.score, b.level, b.beds, b.hail],
+    'date seed independent of cabinet rng',
+  )
+  const repeat = daily(3, a.save)
+  assert.notEqual(repeat.mode, 'daily', 'one daily attempt across reload')
+  assert.ok(repeat.menuOpen)
+}
+
+{
+  const game = gameFor(99)
+  game.startWave(5)
+  game.beds.fill(5)
+  game.waveClear()
+  assert.ok(game.medals[0]! & 1)
+  assert.ok(game.medals[0]! & 4)
+  assert.deepEqual(gameFor(99, false, game.save).medals, game.medals)
+}
+console.log(
+  'Rain Catcher: independent two-seat sights, Classic Storm, daily determinism and persistent medals',
+)

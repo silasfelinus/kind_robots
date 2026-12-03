@@ -5,6 +5,7 @@
 // slots keyed by node, and every older save carried forward.
 import assert from 'node:assert/strict'
 import { walkRustboltApproach } from './walkSavePlumberRustboltApproach'
+import { driveWorldOneCourse } from './reportSavePlumberWorldOneTiming'
 import { walkDripGalleries } from './walkSavePlumberDripGalleries'
 import { walkSluiceApproach } from './walkSavePlumberSluiceApproach'
 import { existsSync } from 'node:fs'
@@ -1546,39 +1547,78 @@ press(eraser, 'y')
 press(eraser, 'y')
 assert.equal(readPlumberFile(eraser.save).slots[1], null, 'Y twice erases it')
 
-// A world's castle opens the road to the next world.
-const castle = createSavePlumberPreview(
-  options({
-    v: 3,
-    active: 0,
-    slots: [
-      {
-        heroine: 3,
-        stage: 3,
-        node: '1-castle',
-        done: ['1-1', '1-2', '1-3'],
-        score: 0,
-        lives: 3,
-        tokens: 0,
-      },
-      null,
-      null,
-    ],
-    endlessBest: 0,
-  }),
-)
-press(castle, 'start')
-press(castle, 'a')
-assert.equal(castle.mapNodeId, '1-castle')
-press(castle, 'a')
-assert.equal(castle.stage.code, '1-4', 'the castle plays Gen-1 1-4')
-press(castle, 'a')
-clearStage(castle)
-assert.ok(castle.done.has('1-castle'))
-walk(castle, 'right')
-assert.equal(castle.mapNodeId, startId(2), 'onward to World 2')
-assert.equal(mapNode(castle.mapNodeId)!.world, 2)
-assert.equal(castle.stage.code, '2-1')
+// Actual normal-mode integrated World 1 run. The route drivers only supply
+// input frames. Each earned clear opens the next map path and is persisted;
+// no stageClear calls, teleports, or prefilled completion flags.
+{
+  const campaign = createSavePlumberPreview(options())
+  press(campaign, 'start')
+  press(campaign, 'a')
+  press(campaign, 'a')
+  press(campaign, 'a')
+  press(campaign, 'start')
+  assert.equal(campaign.mode, 'map')
+  assert.equal(campaign.mapNodeId, startId(1))
+  const nodes = ['1-1', '1-2', '1-h', '1-3', '1-f', '1-4', '1-castle']
+  const directions = ['up', 'down', 'left', 'right'] as const
+  const advance = (run: Game, destination: string) => {
+    const direction = directions.find(
+      (dir) => stepFrom(run.mapNodeId, dir, run.progress)?.to.id === destination,
+    )
+    assert.ok(direction, run.mapNodeId + ' -> ' + destination)
+    walk(run, direction)
+    assert.equal(run.mapNodeId, destination)
+  }
+  const timings: string[] = []
+  for (const node of nodes) {
+    advance(campaign, node)
+    assert.ok(!campaign.done.has(node), node + ': first visit')
+    press(campaign, 'a')
+    press(campaign, 'a')
+    assert.equal(campaign.mode, 'play')
+    let ticks = 0
+    const before = campaign.deaths
+    driveWorldOneCourse(campaign, (frame = emptyInput()) => {
+      campaign.update(frame)
+      ticks++
+    })
+    assert.equal(
+      campaign.mode,
+      'clear',
+      node + ': earned clear at column ' + Math.round(campaign.hero.x / TILE),
+    )
+    assert.ok(ticks > 0, node + ': real gameplay time')
+    assert.equal(campaign.deaths, before, node + ': clean replay')
+    timings.push(node + ' ' + (ticks / 60).toFixed(1) + 's')
+    for (let i = 0; i < 1000 && (campaign.mode as string) !== 'map'; i++)
+      campaign.update(input)
+    assert.equal(campaign.mode, 'map')
+    settle(campaign)
+    assert.ok(campaign.done.has(node))
+    const persisted = readPlumberFile(campaign.save)
+    assert.ok(persisted.slots[persisted.active]?.done?.includes(node))
+    assert.equal(
+      nodeReachable(startId(2), campaign.progress),
+      node === '1-castle',
+      'World 2 cannot open before Madame Pressure falls',
+    )
+  }
+  assert.equal(campaign.boss?.hp, 0)
+  assert.equal(campaign.pressureRelief, 3)
+  assert.equal(campaign.deaths, 0)
+  advance(campaign, startId(2))
+  assert.equal(mapNode(campaign.mapNodeId)!.world, 2)
+  assert.equal(campaign.stage.code, '2-1')
+  const reload = createSavePlumberPreview(options(campaign.save))
+  press(reload, 'start')
+  press(reload, 'a')
+  assert.equal(reload.mode, 'map')
+  assert.equal(reload.mapNodeId, startId(2))
+  assert.ok(nodes.every((node) => reload.done.has(node)))
+  assert.ok(nodeReachable('2-1', reload.progress))
+  assert.ok(nodeReachable('1-1', reload.progress))
+  console.log('World 1 integrated saved-adventure replay: ' + timings.join(', '))
+}
 
 console.log(
   'Save the Plumber Gen-2 overworld: the GEN2-WORLDS graph (8 painted worlds + the Upstream Sky) validated, paths opened by clears, unbuilt nodes never block, castle roads, three node-keyed save files with v1/v2 migration, erase, deaths and time remembered',

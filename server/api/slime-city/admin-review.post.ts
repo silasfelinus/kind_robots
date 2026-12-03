@@ -1,12 +1,12 @@
 import { createError, defineEventHandler, readBody } from 'h3'
 import prisma from '~/server/utils/prisma'
 import { errorHandler } from '~/server/utils/error'
-import { requireSlimeCityPreviewUser } from '~/server/utils/slimeCityProgress'
+import { requireSlimeCityAdmin } from '~/server/utils/slimeCityProgress'
 import { buildSlimeReview } from '~/utils/slimeCity/adminReview'
 
 export default defineEventHandler(async (event) => {
   try {
-    const auth = await requireSlimeCityPreviewUser(event)
+    const auth = await requireSlimeCityAdmin(event)
     const review = buildSlimeReview(await readBody(event))
     if (!review) {
       throw createError({

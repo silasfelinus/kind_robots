@@ -8,6 +8,13 @@
       <div class="flex min-w-0 flex-1 items-center gap-2 text-sm font-bold">
         <Icon name="kind-icon:cards" class="size-4 text-primary" />
         <span class="truncate">VILLAIN TACTICS</span>
+        <NuxtLink
+          to="/admin/villain-tactics-bible"
+          class="btn btn-ghost btn-xs"
+          data-testid="villain-tactics-open-bible"
+        >
+          Cast bible
+        </NuxtLink>
         <div
           class="ml-auto flex shrink-0 gap-1"
           role="tablist"

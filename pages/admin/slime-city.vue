@@ -909,6 +909,8 @@
                   :key="filter.id"
                   type="button"
                   :aria-pressed="collectionFilter === filter.id"
+                  :title="filter.id === 'crew' ? lab.team.name : undefined"
+                  :data-testid="'slime-card-filter-' + filter.id"
                   @click="collectionFilter = filter.id"
                 >
                   {{
@@ -1404,10 +1406,11 @@ const generalPower = computed(() => factionPower(lab.activeTeam))
 const evolutionLevel = ref(1)
 /**
  * Silas, 2026-12-03 PT: "Collections view should default to just showing the
- * chosen faction, it's intimidating for new users."
+ * chosen faction, it's intimidating for new users". The first filter is the
+ * chosen faction's own cards; the wider views stay one tap away.
  */
 const collectionFilters = [
-  { id: 'crew', label: 'MY CREW' },
+  { id: 'crew', label: 'MY FACTION' },
   { id: 'all', label: 'ALL ELIGIBLE' },
   { id: 'faction', label: 'FACTIONS' },
   { id: 'mercenary', label: 'MERCENARIES' },

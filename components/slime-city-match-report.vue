@@ -109,7 +109,11 @@ const rewarded = computed(() => !!lab.clashLaunch.rewardId)
 const earned = computed(() => reportMeat(report.value))
 /** Settled: the server answered, or there was nothing to settle. */
 const settled = computed(
-  () => !rewarded.value || !!lab.lastPayout || !!lab.progressError,
+  () =>
+    !rewarded.value ||
+    lab.guestHeldId === lab.clashLaunch.rewardId ||
+    !!lab.lastPayout ||
+    !!lab.progressError,
 )
 /** Whether Meat is (or is about to be) paid into the wallet. */
 const paying = computed(
@@ -121,7 +125,15 @@ const paying = computed(
 const shownMeat = computed(() =>
   lab.lastPayout && rewarded.value ? lab.lastPayout.meat : earned.value,
 )
+/** A signed-out fight, kept on this device until an account claims it. */
+const guestHeld = computed(
+  () => rewarded.value && lab.guestHeldId === lab.clashLaunch.rewardId,
+)
 const status = computed(() => {
+  if (guestHeld.value)
+    return lab.progressLoaded
+      ? 'Banking this signed-out match into your account…'
+      : 'Saved on this device. Sign in within a day to bank this Meat.'
   if (!rewarded.value)
     return (
       lab.boutUnrewarded ||

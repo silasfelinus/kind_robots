@@ -143,6 +143,10 @@ assert.match(ui, /@click="lab\.playClashFormat\(lab\.deckFormat\)"/)
 assert.doesNotMatch(ui, /slime-solo-workbench|slime-alliance-workbench/)
 assert.doesNotMatch(ui, /allyPower/)
 assert.match(ui, /data-testid="slime-card-filters"/)
+// Silas, 2026-12-03 PT: the collection opens on the chosen faction only.
+assert.match(ui, /\{ id: 'crew', label: 'MY FACTION' \}/)
+assert.match(ui, /collectionFilter = ref<[^>]+>\('crew'\)/)
+assert.match(ui, /'crew'\s*\?\s*card\.team === lab\.activeTeam/)
 assert.match(ui, /data-testid="slime-card-inspector"/)
 // Silas, 2026-11-11 PT: owned cards only by default, a clear SOLO / SECOND
 // FACTION choice, and locked cards behind a toggle.

@@ -184,7 +184,7 @@ assert.equal(run.riding?.phase, fleet.ships.length - 1, 'still on the flagship')
 
 // The flagship carries her under the Pearl; a jump takes it.
 const pearlX = wild.pearl.col * TILE + TILE / 2
-let flagship = ghosts().find((p) => p.phase === fleet.ships.length - 1)!
+const flagship = ghosts().find((p) => p.phase === fleet.ships.length - 1)!
 for (let i = 0; i < 1200 && flagship.x + flagship.w - 12 < pearlX; i++) {
   frame(run.hero.x < flagship.x + flagship.w - 14 ? ['right'] : [])
   assert.equal(run.riding, flagship, 'she stays aboard the flagship')

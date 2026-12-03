@@ -233,7 +233,9 @@ console.log(
   assert.equal(game.stage.code, '1-3')
   assert.equal(game.stage.cols, 420 + METER_WORKS_LENGTH)
   const decks = game.platforms
-    .filter((p) => p.kind === 'lift' && p.baseX > (340 + METER_WORKS_LENGTH) * TILE)
+    .filter(
+      (p) => p.kind === 'lift' && p.baseX > (340 + METER_WORKS_LENGTH) * TILE,
+    )
     .sort((a, b) => a.baseX - b.baseX)
   assert.equal(decks.length, 3)
   assert.ok(decks[0]!.baseY < decks[1]!.baseY)
@@ -251,7 +253,11 @@ console.log(
     }
   }
   const rollers = game.foes
-    .filter((f) => f.kind === 'rivet-roller' && f.homeX > (350 + METER_WORKS_LENGTH) * TILE)
+    .filter(
+      (f) =>
+        f.kind === 'rivet-roller' &&
+        f.homeX > (350 + METER_WORKS_LENGTH) * TILE,
+    )
     .sort((a, b) => a.homeX - b.homeX)
   assert.equal(rollers.length, 3)
   game.foes.splice(0, game.foes.length, ...rollers)

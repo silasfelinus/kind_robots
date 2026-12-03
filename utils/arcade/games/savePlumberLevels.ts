@@ -437,14 +437,9 @@ function meterWorksRow(row: number): string {
     let ramp = ''
     // Intake: counterflow and forward belts, with low inspection beams.
     if (sector === 0) {
-      if ((col >= 20 && col < 48) || (col >= 104 && col < 132))
-        belt = '<'
-      if ((col >= 58 && col < 88) || (col >= 148 && col < 174))
-        belt = '>'
-      if (
-        row === 12 &&
-        ((col >= 34 && col < 44) || (col >= 113 && col < 123))
-      )
+      if ((col >= 20 && col < 48) || (col >= 104 && col < 132)) belt = '<'
+      if ((col >= 58 && col < 88) || (col >= 148 && col < 174)) belt = '>'
+      if (row === 12 && ((col >= 34 && col < 44) || (col >= 113 && col < 123)))
         return 'B'
     }
     // Sump: descend beneath the intake and climb back to the dial level.
@@ -460,8 +455,7 @@ function meterWorksRow(row: number): string {
       if (col === 65 && row === 15) return 'L'
       if (col === 124 && row === 15) return 'L'
       if (col >= 85 && col < 98 && row === 15) return '='
-      if (col >= 87 && col < 97 && row === 14 && col % 2 === 1)
-        return 'o'
+      if (col >= 87 && col < 97 && row === 14 && col % 2 === 1) return 'o'
     }
     // Governor: the camera advances through a timing corridor. The
     // floor stays recoverable and the belts assist rather than trap her.
@@ -490,10 +484,7 @@ function meterWorksRow(row: number): string {
       }
       if (col === 101 && row === 9) return 'P'
       if (col === 146 && row === 9) return 'L'
-      if (
-        row === 9 &&
-        ((col >= 111 && col < 120) || (col >= 159 && col < 170))
-      )
+      if (row === 9 && ((col >= 111 && col < 120) || (col >= 159 && col < 170)))
         return '='
       if (row === floor - 1 && (col === 53 || col === 181)) return '^'
     }

@@ -43,52 +43,114 @@ function unpack(mask: number): InputFrame {
   })
   return f
 }
-const game = create()
-const visits = new Set<number>([1])
-const phases = new Set<string>()
-const inputs = [...spring.inputs]
-let previous = 0
-let lastLevel = 1
-let descent = false
-let escape = false
-function step(mask: number) {
-  previous = mask & 63
-  game.update(unpack(mask))
-  visits.add(game.level)
-  if (game.boss) phases.add(game.boss.kind + ':' + game.boss.phase)
-  if (game.deep) {
-    if (game.deep.escape) escape = true
-    else descent = true
-  }
-  if (lastLevel !== game.level) {
-    lastLevel = game.level
-    console.log(
-      'Year garden',
-      lastLevel,
-      'lives',
-      game.lives,
-      'score',
-      game.score,
-    )
-  }
-}
-for (const mask of spring.inputs) step(mask)
-assert.equal(game.level, 7, 'accepted Spring input stream reaches Summer')
 const limit = 60 * 60 * 90
-for (
-  let tick = inputs.length;
-  tick < limit && !game.over && !game.ending;
-  tick++
-) {
-  const proposed = game.demoInput()
-  let held = 0
-  buttons.forEach((key, i) => {
-    if (proposed.held[key] || proposed.pressed[key]) held |= 1 << i
-  })
-  const mask = held | ((held & ~previous) << buttons.length)
-  inputs.push(mask)
-  step(mask)
+const HELD = (1 << buttons.length) - 1
+type Override = { start: number; len: number; held: number }
+
+function simulate(prefix: number[], override?: Override, until = limit) {
+  const game = create()
+  const visits = new Set<number>([1])
+  const phases = new Set<string>()
+  const inputs: number[] = []
+  let previous = 0
+  let descent = false
+  let escape = false
+  let deathTick: number | null = null
+
+  for (let tick = 0; tick < until && !game.over && !game.ending; tick++) {
+    let mask: number
+    if (tick < prefix.length) mask = prefix[tick]!
+    else {
+      let held = 0
+      if (
+        override &&
+        tick >= override.start &&
+        tick < override.start + override.len
+      ) {
+        held = override.held
+      } else {
+        const proposed = game.demoInput()
+        buttons.forEach((key, i) => {
+          if (proposed.held[key] || proposed.pressed[key]) held |= 1 << i
+        })
+      }
+      mask = held | ((held & ~previous) << buttons.length)
+    }
+    previous = mask & HELD
+    const lives = game.lives
+    inputs.push(mask)
+    game.update(unpack(mask))
+    visits.add(game.level)
+    if (game.boss) phases.add(game.boss.kind + ':' + game.boss.phase)
+    if (game.deep) {
+      if (game.deep.escape) escape = true
+      else descent = true
+    }
+    if (game.lives < lives && tick >= prefix.length) {
+      deathTick = tick
+      break
+    }
+  }
+  return { game, visits, phases, inputs, descent, escape, deathTick }
 }
+
+const springEnd = simulate(spring.inputs, undefined, spring.inputs.length)
+assert.equal(
+  springEnd.game.level,
+  7,
+  'accepted Spring input stream reaches Summer',
+)
+assert.equal(springEnd.game.restored, 6)
+
+// Reuse the Spring verifier's bounded legal-input backtracking approach.
+// Never edit engine state, replenish lives or jump to a later checkpoint.
+const choices = [0, 16, 32]
+for (let d = 0; d < 4; d++)
+  choices.push(1 << d, (1 << d) | 16, (1 << d) | 32)
+const pick = mulberry32(spring.seed * 7919 + 29)
+let budget = 2400
+let floor = spring.inputs.length
+let run = simulate(spring.inputs)
+while (run.deathTick !== null && budget > 0) {
+  const death = run.deathTick
+  let fixed: ReturnType<typeof simulate> | null = null
+  for (let tries = 0; tries < 160 && budget > 0; tries++) {
+    budget--
+    const span = Math.max(1, Math.min(360, death - floor))
+    const start = Math.max(floor, death - 8 - Math.floor(pick() * span))
+    const override = {
+      start,
+      len: 4 + Math.floor(pick() * 44),
+      held: choices[Math.floor(pick() * choices.length)]!,
+    }
+    const trial = simulate(
+      run.inputs.slice(0, start),
+      override,
+      Math.min(limit, death + 300),
+    )
+    if (
+      trial.deathTick === null &&
+      !trial.game.over &&
+      (trial.inputs.length >= death + 300 || trial.game.ending)
+    ) {
+      fixed = trial
+      break
+    }
+  }
+  console.log('Year detour', {
+    garden: run.game.level,
+    death,
+    saved: !!fixed,
+    lives: (fixed ?? run).game.lives,
+    budget,
+  })
+  if (fixed) run = simulate(fixed.inputs)
+  else {
+    floor = death + 1
+    run = simulate(run.inputs)
+  }
+}
+const { game, inputs, visits, phases, descent, escape } = run
 const report = {
   seed: spring.seed,
   inputs,

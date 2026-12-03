@@ -16,13 +16,12 @@ requiredRole: ADMIN
 tutorial:
   title: ArtJob Queue
   body: >-
-    The Queue tab lists every art job, refreshes every 15 seconds, and filters
+    The queue lists every art job, refreshes every 15 seconds, and filters
     by Pending, Running, Failed, Done, or Cancelled. The Health panel shows each
     art server's uptime and lets you refresh or remove a server, and the toolbar
     can pause the whole queue or open a slideshow of finished renders. On a job
     card you can set its priority, edit and requeue it, resume a failed job
-    unchanged, or cancel it. The Art trainer tab is where you review finished
-    renders with Promote, Reject, or Revise.
+    unchanged, or cancel it.
 ---
 
 Operate the art-generation pipeline.

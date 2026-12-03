@@ -8,6 +8,7 @@
 // games appear in the hall as "coming soon" cabinets.
 
 import type { ArcadeGameMeta, ArcadeGameModule } from './types'
+import { COCOA_MASTERY } from './cocoaCounter/modes'
 import { spectrumBoardKey, isBrickDailyBoard } from './leaderboard'
 import { MASTERY_GOALS } from './pinball/rules/mastery'
 import { GARDEN_MASTERY } from './games/glitchGardenModes'
@@ -692,6 +693,8 @@ export const ARCADE_GAMES: ArcadeGameMeta[] = [
     accent: '#f97316',
     shelf: 'growing',
     controls: 'Change counter, pour',
+    maxPlayers: 2,
+    mastery: COCOA_MASTERY,
   },
   {
     slug: 'seed-burst',

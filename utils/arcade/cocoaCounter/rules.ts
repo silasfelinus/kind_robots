@@ -7,6 +7,18 @@
 // and gaps, the Marshmallow Mix-up shuffle, the Cafe Fund and the save.
 
 import { levelCurve } from '../curve'
+import { readCocoaBonuses, readCocoaMedals } from './modes'
+import type {
+  BonusId,
+  CounterDef,
+  PatronId,
+  RushStepId,
+  Topping,
+  Unlock,
+  UpgradeId,
+  VenueDef,
+  VenueId,
+} from './tables'
 import type { CurveSpec } from '../curve'
 import {
   COUNTER_FEATURES,
@@ -25,16 +37,6 @@ import {
   VENUES,
   MAIN_VENUES,
   rainbowUnlocked,
-} from './tables'
-import type {
-  CounterDef,
-  PatronId,
-  RushStepId,
-  Topping,
-  Unlock,
-  UpgradeId,
-  VenueDef,
-  VenueId,
 } from './tables'
 
 export const COCOA_CURVES = {
@@ -387,6 +389,11 @@ export type CocoaSave = {
   tour: TourSave | null
   completed?: boolean
   trueEnding?: boolean
+  medals?: Record<string, number>
+  bonusUnlocked?: BonusId[]
+  bonusPlayed?: BonusId[]
+  handoff?: boolean
+  dailyBest?: { day: string; score: number }
 }
 
 const VENUE_IDS = new Set<string>(VENUES.map((v) => v.id))
@@ -434,10 +441,26 @@ export function readCocoaSave(raw: unknown): CocoaSave | null {
         ),
       ],
     }
+  const medals = readCocoaMedals(r.medals)
+  const bonusUnlocked = readCocoaBonuses(r.bonusUnlocked)
+  const bonusPlayed = readCocoaBonuses(r.bonusPlayed).filter((id) =>
+    bonusUnlocked.includes(id),
+  )
+  const daily = r.dailyBest as Record<string, unknown> | undefined
   return {
     v: 1,
     golden,
     tour,
+    ...(Object.keys(medals).length ? { medals } : {}),
+    ...(bonusUnlocked.length ? { bonusUnlocked } : {}),
+    ...(bonusPlayed.length ? { bonusPlayed } : {}),
+    ...(r.handoff === true ? { handoff: true } : {}),
+    ...(daily &&
+    typeof daily.day === 'string' &&
+    /^\d{4}-\d{2}-\d{2}$/.test(daily.day) &&
+    count(daily.score, 2_000_000)
+      ? { dailyBest: { day: daily.day, score: daily.score } }
+      : {}),
     ...(r.completed === true ? { completed: true } : {}),
     ...(r.trueEnding === true &&
     r.completed === true &&

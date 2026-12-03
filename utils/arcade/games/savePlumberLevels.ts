@@ -119,6 +119,19 @@ export type WildwaterDef = {
     bed: number
     fish: number[]
   }
+  /**
+   * Ghost Fleet Sails: the wrecks refloat as ghost ships beside the tap and,
+   * after `refloat` ticks, sail east together at `speed` px/tick while the
+   * camera rides along with them. Each ship is a deck `width` tiles wide at
+   * tile `col`/`row`, and sinks `sinks` ticks after the tap is turned, so she
+   * must hop ship to ship. When the last ship sinks without the Pearl taken,
+   * Wildwater ends and the tap can be turned again.
+   */
+  fleet?: {
+    refloat: number
+    speed: number
+    ships: { col: number; row: number; width: number; sinks: number }[]
+  }
 }
 
 export type StageDef = {
@@ -617,6 +630,27 @@ export const WORLD_TWO: StageDef[] = [
     // above. A gull that touches her steals tokens instead of a heart, and
     // drops every one of them when the wrench or a stomp catches it.
     raftRide: { row: 21, from: 274, to: 339, speed: 0.9 },
+    // Wildwater (GEN2-WORLDS.md 2-3, "Ghost Fleet Sails"): the Wild Tap sits
+    // in the crow's nest. Turned, the wrecks of the boneyard refloat as ghost
+    // ships beside the nest and sail east in a ship-to-ship auto-scroll high
+    // over the beach; each sinks in turn, and the Pearl hangs over the far
+    // end of the flagship's voyage.
+    wildwater: {
+      name: 'Ghost Fleet Sails',
+      tap: { col: 112, row: 7 },
+      pearl: { col: 190, row: 1 },
+      steps: [],
+      fleet: {
+        refloat: 90,
+        speed: 0.9,
+        ships: [
+          { col: 118, row: 7, width: 4, sinks: 220 },
+          { col: 124, row: 5, width: 4, sinks: 440 },
+          { col: 130, row: 7, width: 4, sinks: 660 },
+          { col: 136, row: 4, width: 5, sinks: 1100 },
+        ],
+      },
+    },
     // The secret (GEN2-WORLDS.md 2-3): the Golden Gear sits in a wreck's
     // crow's nest high over the lagoon, reached only by throwing the
     // driftwood log into the waterspout and riding it up.

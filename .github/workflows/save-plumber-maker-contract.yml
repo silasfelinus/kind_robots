@@ -33,6 +33,7 @@ on:
       - 'utils/scripts/verifyCabinetSavePlumberRaftRide.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberHullRooms.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberWaterspout.test.ts'
+      - 'utils/scripts/verifyCabinetSavePlumberGhostFleet.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberCottage.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberRustValve.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberValveLock.test.ts'
@@ -98,6 +99,8 @@ jobs:
         run: npx tsx utils/scripts/verifyCabinetSavePlumberHullRooms.test.ts
       - name: Verify Glassboat Boneyard waterspout crow's-nest Gear
         run: npx tsx utils/scripts/verifyCabinetSavePlumberWaterspout.test.ts
+      - name: Verify Glassboat Boneyard Ghost Fleet Sails Wildwater
+        run: npx tsx utils/scripts/verifyCabinetSavePlumberGhostFleet.test.ts
       - name: Verify Tinker's Cottage uphill-pipe Tool Roll prize and restock
         run: npx tsx utils/scripts/verifyCabinetSavePlumberCottage.test.ts
       - name: Verify Rainy Courtyard rust valve raises the gutter Gear route

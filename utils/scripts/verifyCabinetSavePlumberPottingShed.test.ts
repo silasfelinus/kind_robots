@@ -150,7 +150,11 @@ console.log('Save the Plumber Copper Greenhouses shed and chimney: OK')
   )
   assert.equal(decks.length, 3)
   assert.equal(new Set(decks.map((p) => p.phase)).size, 3)
-  assert.equal(crossing.vents.filter((v) => v.x >= (300 + COPPER_HOUSE_LENGTH) * TILE).length, 4)
+  assert.equal(
+    crossing.vents.filter((v) => v.x >= (300 + COPPER_HOUSE_LENGTH) * TILE)
+      .length,
+    4,
+  )
   for (const deck of decks) {
     const heights = Array.from(
       { length: 220 },
@@ -199,9 +203,12 @@ console.log('Save the Plumber Copper Greenhouses shed and chimney: OK')
     step()
   for (let i = 0; i < 120; i++) {
     step(['right', 'a'], i === 0 ? ['a'] : [])
-    if (crossing.ground && crossing.hero.x > (318 + COPPER_HOUSE_LENGTH) * TILE) break
+    if (crossing.ground && crossing.hero.x > (318 + COPPER_HOUSE_LENGTH) * TILE)
+      break
   }
-  assert.ok(crossing.ground && crossing.hero.x > (318 + COPPER_HOUSE_LENGTH) * TILE)
+  assert.ok(
+    crossing.ground && crossing.hero.x > (318 + COPPER_HOUSE_LENGTH) * TILE,
+  )
   assert.equal(crossing.hearts, hearts, 'clears without steam damage')
   assert.equal(crossing.deaths, 0)
 }

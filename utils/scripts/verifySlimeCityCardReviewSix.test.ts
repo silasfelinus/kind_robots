@@ -1,7 +1,9 @@
 // The last open rules notes from Silas's card review #1388-#1417 (2026-12-01
 // PT, admin card review portal; slime-city/t-089), checked through the real
-// Clash engine: #1391 Glitter Riot Choir, #1396 Blood Karaoke Microphone,
-// #1398 Emergency Overtime, #1402 Greasepaint Fuse Mime.
+// Clash engine: #1398 Emergency Overtime and #1402 Greasepaint Fuse Mime.
+// #1391 Glitter Riot Choir and #1396 Blood Karaoke Microphone stay open: as
+// asked, each pushed a constructed guard (Undertow under its 42% floor, or
+// the starter guard) and needs balance headroom first.
 import assert from 'node:assert/strict'
 import { cardById, type Side, type TeamId } from '../slimeCity/prototypes'
 import {
@@ -13,7 +15,6 @@ import {
   type ClashState,
   type ClashUnit,
 } from '../slimeCity/clash'
-import { clashEvolutionStage } from '../slimeCity/clashEvolutions'
 
 const levels = [1, 2, 3] as const
 const text = (id: string, lv: number) => clashCardText(cardById(id), lv)
@@ -61,40 +62,6 @@ function cast(s: ClashState, id: string, lane: number, level: number) {
   assert.notEqual(next, s, id + ' L' + level + ' plays in alley ' + lane)
   return next
 }
-
-// #1391 Glitter Riot Choir: "Swarm minions should be stronger. Create a 1/1
-// 3/3 two 5/5's."
-{
-  const echo: Record<number, string> = { 1: '1/1', 2: '3/3' }
-  for (const lv of [1, 2] as const) {
-    assert.match(text('s1-riot-choir', lv), new RegExp(echo[lv]! + ' SWARM'))
-    const next = cast(board([]), 's1-riot-choir', 2, lv)
-    const minions = next.units.filter(
-      (u) => u.side === 'player' && u.lane !== 2,
-    )
-    assert.equal(minions.length, 1, 'Choir L' + lv + ' brings one singer')
-    const [a, h] = echo[lv]!.split('/').map(Number)
-    assert.equal(minions[0]!.attack, a, 'Choir L' + lv + ' singer power')
-    assert.equal(minions[0]!.maxHp, h, 'Choir L' + lv + ' singer life')
-    assert.ok(minions[0]!.keywords.includes('swarm'))
-  }
-  const singers = clashEvolutionStage('s1-riot-choir', 3, 1)
-  assert.ok(singers, 'Choir L3 keeps its Backup Singers choice')
-  const summon = singers!.abilities
-    .flatMap((ab) => ab.do)
-    .find((a) => a.do === 'summon')
-  assert.deepEqual(
-    summon && summon.do === 'summon'
-      ? [summon.where, summon.attack, summon.hp]
-      : null,
-    ['neighbors', 5, 5],
-    'Choir L3 Backup Singers are two 5/5s',
-  )
-}
-
-// #1396 Blood Karaoke Microphone: charm reach of 5 life at every level.
-for (const lv of levels)
-  assert.match(text('s1-blood-mic', lv), /life 5 or less/)
 
 // #1398 Emergency Overtime: Ironjaw's boost plates its worker at every
 // level, unlike the catgirl and bloodfairy power-ups.

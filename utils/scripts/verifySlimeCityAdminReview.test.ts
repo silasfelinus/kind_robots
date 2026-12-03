@@ -62,7 +62,7 @@ assert.equal(
 )
 
 const route = readFileSync('server/api/slime-city/admin-review.post.ts', 'utf8')
-assert.match(route, /await requireSlimeCityPreviewUser\(event\)/)
+assert.match(route, /await requireSlimeCityAdmin\(event\)/)
 assert.match(route, /category: 'AGENT'/)
 assert.match(route, /userId: owner.id/)
 assert.match(route, /status: 'OPEN'/)

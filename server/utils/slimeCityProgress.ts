@@ -1,5 +1,5 @@
-import { createError, type H3Event } from 'h3'
-import { requireHumanApiUser } from './authGuard'
+import { createError, getRequestIP, type H3Event } from 'h3'
+import { getOptionalApiUser, requireHumanApiUser } from './authGuard'
 import { randomInt } from 'node:crypto'
 import prisma from './prisma'
 import type { Prisma } from '~/prisma/generated/prisma/client'
@@ -59,14 +59,125 @@ export async function requireSlimeCityPlayer(event: H3Event) {
   return auth
 }
 
-export async function requireSlimeCityPreviewUser(event: H3Event) {
+/** Admin-only Slime City tools (the card review portal). */
+export async function requireSlimeCityAdmin(event: H3Event) {
   const auth = await requireHumanApiUser(event)
   if (!auth.isAdmin || auth.user.isGuest)
     throw createError({
       statusCode: 403,
-      message: 'Slime City progression is admin-preview only.',
+      message: 'This Slime City tool is admin only.',
     })
   return auth
+}
+
+/**
+ * Silas, 2026-12-03 PT: "an unsigned in user that plays and then signs in
+ * should get to keep any meat and rewards". A guest's CPU fight is issued by
+ * the server like any other, but held by the shared Kind Guest user. The
+ * browser keeps the match id and the moves; once the player signs in, the
+ * account claims each match, the server replays it and pays that account.
+ * The match id is a random UUID, so only the browser that played can claim.
+ */
+export const SLIME_CITY_GUEST_USER_ID = 10
+export const SLIME_CITY_GUEST_CLAIM_MAX = 30
+const GUEST_MATCH_WINDOW_MS = 60 * 60 * 1000
+const GUEST_MATCHES_PER_WINDOW = 60
+const guestMatchWindows = new Map<string, { count: number; resetAt: number }>()
+
+export function assertGuestMatchAllowed(event: H3Event, now = Date.now()) {
+  const key = getRequestIP(event, { xForwardedFor: true }) || 'unknown'
+  const current = guestMatchWindows.get(key)
+  const window =
+    current && current.resetAt > now
+      ? current
+      : { count: 0, resetAt: now + GUEST_MATCH_WINDOW_MS }
+  if (window.count >= GUEST_MATCHES_PER_WINDOW)
+    throw createError({
+      statusCode: 429,
+      message: 'Too many guest matches. Sign in to keep playing for Meat.',
+    })
+  window.count += 1
+  guestMatchWindows.set(key, window)
+  if (guestMatchWindows.size > 5000)
+    for (const [ip, entry] of guestMatchWindows)
+      if (entry.resetAt <= now) guestMatchWindows.delete(ip)
+}
+
+export async function startSlimeCityGuestMatch(
+  event: H3Event,
+  teamId: string,
+  setup?: unknown,
+  boutFoe?: unknown,
+) {
+  const auth = await getOptionalApiUser(event)
+  if (auth && !auth.user.isGuest)
+    throw createError({
+      statusCode: 409,
+      message: 'Signed in: use the account match instead.',
+    })
+  if (setup === undefined)
+    throw createError({ statusCode: 400, message: 'Choose a Clash deck.' })
+  assertGuestMatchAllowed(event)
+  return startSlimeCityCpuMatch(
+    SLIME_CITY_GUEST_USER_ID,
+    teamId,
+    setup,
+    boutFoe,
+  )
+}
+
+export interface SlimeCityGuestClaimResult {
+  progress: Progression
+  paid: number
+  claimed: string[]
+  refused: { id: string; message: string }[]
+}
+
+/** Move each guest match to the account, then settle it like any other. */
+export async function claimSlimeCityGuestMatches(
+  userId: number,
+  claims: unknown,
+): Promise<SlimeCityGuestClaimResult> {
+  if (userId === SLIME_CITY_GUEST_USER_ID)
+    throw createError({ statusCode: 403, message: 'Sign in to claim Meat.' })
+  if (!Array.isArray(claims) || claims.length > SLIME_CITY_GUEST_CLAIM_MAX)
+    throw createError({ statusCode: 400, message: 'Invalid guest matches.' })
+  const before = (await getSlimeCityAccount(userId)).meat
+  const claimed: string[] = []
+  const refused: { id: string; message: string }[] = []
+  let progress: Progression | null = null
+  for (const claim of claims) {
+    const id = (claim as { id?: unknown } | null)?.id
+    if (typeof id !== 'string' || !/^[0-9a-f-]{36}$/.test(id)) continue
+    const moved = await prisma.slimeCityMatch.updateMany({
+      where: {
+        id,
+        userId: SLIME_CITY_GUEST_USER_ID,
+        settledAt: null,
+        mode: { not: 'clash-pvp' },
+      },
+      data: { userId },
+    })
+    if (moved.count !== 1) {
+      refused.push({ id, message: 'Already claimed or not found.' })
+      continue
+    }
+    try {
+      progress = await finishSlimeCityCpuMatch(
+        userId,
+        id,
+        (claim as { commands?: unknown }).commands,
+      )
+      claimed.push(id)
+    } catch (error) {
+      refused.push({
+        id,
+        message: error instanceof Error ? error.message : 'Replay was refused.',
+      })
+    }
+  }
+  progress ??= await getSlimeCityAccount(userId)
+  return { progress, paid: progress.meat - before, claimed, refused }
 }
 
 const toJson = (data: unknown): Prisma.InputJsonValue =>
@@ -250,9 +361,11 @@ export async function startSlimeCityCpuMatch(
     balanceVersion: 2 as const,
     powerVersion: 2 as const,
   }
-  const account = await prisma.slimeCityAccount.findUnique({
-    where: { userId },
-  })
+  // A guest owns exactly the base collection every new account starts with.
+  const account =
+    userId === SLIME_CITY_GUEST_USER_ID
+      ? null
+      : await prisma.slimeCityAccount.findUnique({ where: { userId } })
   // Tower run decks hold run-only drafts, never account cards, so only the
   // bounded Tower terms are checked; every other bout needs owned cards.
   if (clash.bout?.kind !== 'tower') {

@@ -172,6 +172,12 @@ import {
   type GuestImportOffer,
 } from '../utils/slimeCity/guestStoryImport'
 import {
+  addGuestMatchClaim,
+  readGuestMatchClaims,
+  removeGuestMatchClaims,
+} from '../utils/slimeCity/guestMatchClaims'
+import { clashMatchReport, reportMeat } from '../utils/slimeCity/matchReport'
+import {
   isSlimeCityPreviewGate,
   SLIME_CITY_LOCAL_PLAY_NOTICE,
 } from '../utils/slimeCity/previewGate'
@@ -403,8 +409,39 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
   const accountPreviewOnly = computed(
     () => previewAccount.value !== null && previewAccount.value === authId(),
   )
+  /**
+   * Silas, 2026-12-03 PT: "an unsigned in user that plays and then signs in
+   * should get to keep any meat and rewards". Signed out, CPU fights are
+   * issued as guest matches; this device keeps each finished one and the
+   * account claims them at sign-in (utils/slimeCity/guestMatchClaims.ts).
+   */
+  const guestMatchIds = new Set<string>()
+  const guestHeldId = ref<string | null>(null)
+  const guestPending = ref<{ count: number; meat: number }>({
+    count: 0,
+    meat: 0,
+  })
+  const guestClaimNotice = ref('')
+  const guestClaimBusy = ref(false)
+  function refreshGuestPending(): void {
+    const claims = readGuestMatchClaims()
+    guestPending.value = {
+      count: claims.length,
+      meat: claims.reduce((sum, claim) => sum + claim.meat, 0),
+    }
+  }
   const progressNotice = computed(() =>
-    accountPreviewOnly.value ? SLIME_CITY_LOCAL_PLAY_NOTICE : '',
+    guestClaimNotice.value
+      ? guestClaimNotice.value
+      : accountPreviewOnly.value
+        ? SLIME_CITY_LOCAL_PLAY_NOTICE
+        : guestPending.value.count && (!authId() || isGuest())
+          ? guestPending.value.count +
+            (guestPending.value.count === 1 ? ' match' : ' matches') +
+            ' (' +
+            guestPending.value.meat +
+            ' Meat) saved on this device. Sign in within a day to bank it.'
+          : '',
   )
   const challengeList = computed(() => currentChallenges(progress.value))
   const evergreenList = computed(() =>
@@ -484,6 +521,7 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
       progressAccount.value = requestUserId
       progressLoaded.value = true
       enforceCollection()
+      void claimGuestMatches()
     } catch (error) {
       progressError.value =
         error instanceof Error ? error.message : 'Could not load account.'
@@ -557,7 +595,65 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
       progressBusy.value = false
     }
   }
-  const cpuRewardsAvailable = computed(() => net.value?.user.isAdmin ?? false)
+  /** Bank the signed-out fights this device kept, once an account loads. */
+  async function claimGuestMatches(): Promise<void> {
+    if (guestClaimBusy.value || !correctAccount() || !progressLoaded.value)
+      return
+    const claims = readGuestMatchClaims()
+    refreshGuestPending()
+    if (!claims.length) return
+    const account = authId()
+    guestClaimBusy.value = true
+    try {
+      const result = await performFetch<{
+        progress: Progression
+        paid: number
+        claimed: string[]
+        refused: { id: string; message: string }[]
+      }>('/api/slime-city/guest-claim', {
+        method: 'POST',
+        body: JSON.stringify({
+          claims: claims.map(({ id, commands }) => ({ id, commands })),
+        }),
+      })
+      if (!result.success || !result.data)
+        throw new Error(result.message || 'the server did not answer.')
+      const { claimed, refused, paid } = result.data
+      // A wallet race asks for a retry; everything else is final.
+      removeGuestMatchClaims([
+        ...claimed,
+        ...refused
+          .filter((entry) => !/retry/i.test(entry.message))
+          .map((entry) => entry.id),
+      ])
+      refreshGuestPending()
+      if (account !== authId() || !correctAccount()) return
+      progress.value = result.data.progress
+      guestClaimNotice.value = claimed.length
+        ? 'Banked ' +
+          paid +
+          ' Meat from ' +
+          claimed.length +
+          (claimed.length === 1 ? ' match' : ' matches') +
+          ' you played signed out.'
+        : 'Your signed-out matches were already banked or had expired.'
+    } catch (error) {
+      guestClaimNotice.value =
+        'Could not bank your signed-out matches yet: ' +
+        (error instanceof Error ? error.message : 'try again soon.')
+    } finally {
+      guestClaimBusy.value = false
+    }
+  }
+  /** Signed in with a real account: CPU fights pay Meat (public play). */
+  const cpuRewardsAvailable = computed(() => !!authId() && !isGuest())
+  /**
+   * Signed out in the browser: CPU fights are guest matches an account can
+   * claim later. Server rendering and node tests deal plain practice fights.
+   */
+  const guestPlay = computed(
+    () => !!import.meta.client && (!authId() || isGuest()),
+  )
   async function startCpuBattle(
     format: DeckFormat = clashFormat.value,
     selected?: ClashRewardSetup,
@@ -565,7 +661,8 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     const cards = selected?.format === 'solo' ? selected.cards : playSolo.value
     const alliance =
       selected?.format === 'alliance' ? selected.deck : playAlliance.value
-    if (!cpuRewardsAvailable.value) {
+    const guest = !cpuRewardsAvailable.value && guestPlay.value
+    const practice = () =>
       launchClash({
         kind: 'practice',
         format,
@@ -574,9 +671,8 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
         cards: format === 'solo' ? [...cards] : undefined,
         alliance: format === 'alliance' ? alliance : undefined,
       })
-      return
-    }
-    if (!correctAccount() || !progressLoaded.value) {
+    if (!cpuRewardsAvailable.value && !guest) return practice()
+    if (!guest && (!correctAccount() || !progressLoaded.value)) {
       await hydrateProgression()
       if (!correctAccount() || !progressLoaded.value) return
     }
@@ -589,7 +685,7 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
         teamId: TeamId
         foeId: TeamId
         seed: number
-      }>('/api/slime-city/match', {
+      }>(guest ? '/api/slime-city/guest-match' : '/api/slime-city/match', {
         method: 'POST',
         body: JSON.stringify({
           teamId: activeTeam.value,
@@ -601,6 +697,7 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
       })
       if (!result.success || !result.data)
         throw new Error(result.message || 'Could not issue CPU battle.')
+      if (guest) guestMatchIds.add(result.data.id)
       enemyTeam.value = result.data.foeId
       launchClash({
         kind: 'reward',
@@ -612,8 +709,11 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
         alliance: format === 'alliance' ? alliance : undefined,
       })
     } catch (error) {
-      progressError.value =
-        error instanceof Error ? error.message : 'Could not begin CPU battle.'
+      // A guest still gets the fight, just unbanked.
+      if (guest) practice()
+      else
+        progressError.value =
+          error instanceof Error ? error.message : 'Could not begin CPU battle.'
     } finally {
       progressBusy.value = false
     }
@@ -2278,11 +2378,12 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     boutUnrewarded.value = ''
     const signedIn =
       cpuRewardsAvailable.value && progressLoaded.value && correctAccount()
+    const guest = !signedIn && guestPlay.value
     const alliance =
       next.format === 'alliance' ? (next.alliance ?? playAlliance.value) : null
     const cards = alliance ? alliance.cards : (next.cards ?? playSolo.value)
     if (
-      !signedIn ||
+      (!signedIn && !guest) ||
       !next.bosses ||
       !(CLASH_BOUT_KINDS as readonly string[]).includes(next.kind)
     ) {
@@ -2313,7 +2414,7 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
         teamId: TeamId
         foeId: TeamId
         seed: number
-      }>('/api/slime-city/match', {
+      }>(guest ? '/api/slime-city/guest-match' : '/api/slime-city/match', {
         method: 'POST',
         body: JSON.stringify({
           teamId: alliance ? alliance.general : activeTeam.value,
@@ -2329,6 +2430,7 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
       })
       if (!result.success || !result.data)
         throw new Error(result.message || 'Could not issue the bout.')
+      if (guest) guestMatchIds.add(result.data.id)
       launchClash({
         ...next,
         seed: result.data.seed,
@@ -2403,7 +2505,7 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
   ): void {
     clashFormat.value = format
     deckFormat.value = format
-    if (progressLoaded.value && correctAccount()) {
+    if ((progressLoaded.value && correctAccount()) || guestPlay.value) {
       void startCpuBattle(format, selected)
       return
     }
@@ -2422,11 +2524,13 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     if (launchId !== launch.id || !state.victor || clashResult.value) return
     clashResult.value = { kind: launch.kind, victor: state.victor }
     if (launch.kind === 'practice' || launch.kind === 'reward') forgetVsBout()
+    const shownMeat = reportMeat(clashMatchReport(state))
     if (launch.kind !== 'reward' && launch.rewardId)
       void finishCpuBattle(
         launch.rewardId,
         [...state.commands],
         launch.kind === 'tower' ? towerRun.value?.seed : undefined,
+        shownMeat,
       )
     if (launch.kind === 'tower' && towerRun.value?.phase === 'battle') {
       clearTowerBout()
@@ -2438,7 +2542,12 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
       return
     }
     if (launch.kind === 'reward' && launch.rewardId) {
-      void finishCpuBattle(launch.rewardId, [...state.commands])
+      void finishCpuBattle(
+        launch.rewardId,
+        [...state.commands],
+        undefined,
+        shownMeat,
+      )
       return
     }
     settleBout(state.victor)
@@ -3191,7 +3300,22 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     id: string,
     commands: unknown,
     towerSeed?: number,
+    shownMeat = 0,
   ): Promise<void> {
+    if (guestMatchIds.has(id)) {
+      guestMatchIds.delete(id)
+      addGuestMatchClaim({
+        id,
+        commands: Array.isArray(commands) ? [...commands] : [],
+        at: Date.now(),
+        meat: shownMeat,
+      })
+      guestHeldId.value = id
+      refreshGuestPending()
+      // Signed in mid-fight: bank it now.
+      if (correctAccount() && progressLoaded.value) void claimGuestMatches()
+      return
+    }
     progressBusy.value = true
     progressError.value = ''
     try {
@@ -3472,10 +3596,12 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
       progressLoaded.value = false
       progress.value = newProgression()
       rewardMatchId.value = null
+      guestClaimNotice.value = ''
       void hydrateProgression()
       void hydrateStory()
     },
   )
+  refreshGuestPending()
 
   void hydrateStory()
 
@@ -3493,6 +3619,10 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     progress,
     progressLoaded,
     cpuRewardsAvailable,
+    guestPlay,
+    guestHeldId,
+    guestPending,
+    claimGuestMatches,
     progressBusy,
     progressError,
     progressNotice,

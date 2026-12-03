@@ -1,3 +1,4 @@
+import { COCOA_MASTERY } from './cocoaCounter/modes'
 // /utils/arcade/games.ts
 //
 // The Kind Robots Arcade registry. Adding a cabinet = one module under
@@ -692,6 +693,8 @@ export const ARCADE_GAMES: ArcadeGameMeta[] = [
     accent: '#f97316',
     shelf: 'growing',
     controls: 'Change counter, pour',
+    maxPlayers: 2,
+    mastery: COCOA_MASTERY,
   },
   {
     slug: 'seed-burst',

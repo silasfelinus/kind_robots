@@ -39,6 +39,9 @@
 // golden mug, kept on this device with the tour's resume point.
 
 import { createBonus } from '../cocoaCounter/bonus'
+import { mulberry32 } from '../curve'
+import { COCOA_BONUSES, COCOA_MEDALS, HANDOFF_POINTS, TIP_MEDAL, cocoaMedalMask, dailySpecial, medalKey } from '../cocoaCounter/modes'
+import { emptyInput } from '../types'
 import type { BonusRound } from '../cocoaCounter/bonus'
 import { COCOA_MUSIC } from '../cocoaCounter/music'
 import {
@@ -92,6 +95,7 @@ import {
 } from '../cocoaCounter/tables'
 import type {
   BossId,
+  BonusId,
   CounterDef,
   DrinkId,
   PatronId,
@@ -213,6 +217,7 @@ type Robot = {
   special?: number
   split?: boolean
   beam?: number
+  servedBy?: 0 | 1
 }
 /** A sliding mug: full ones slide to the door, empties and handed-back ones to the urn. */
 type Mug = {
@@ -225,6 +230,7 @@ type Mug = {
   /** Where it left the urn (a boardwalk counter slows it with distance). */
   from: number
   turned?: boolean
+  owner?: 0 | 1
 }
 /** A seagull-bot: its shadow crosses a counter, then it swoops on anything sliding there. */
 type Gull = {
@@ -237,8 +243,10 @@ type Gull = {
   y: number
 }
 type Snowball = { row: number; x: number }
-type Stage = 'menu' | 'title' | 'play' | 'bonus' | 'shop' | 'tourEnd'
-type MenuItem = 'continue' | 'tour' | 'endless' | 'double'
+type Stage = 'menu' | 'title' | 'play' | 'bonus' | 'shop' | 'tourEnd' | 'bonusMenu' | 'medals' | 'modeEnd'
+type MenuItem = 'continue' | 'tour' | 'endless' | 'double' | 'daily' | 'bonusBar' | 'medals' | 'battle'
+type Seat = { row: number; x: number; walkFrom: number; pouring: Pour | null; prevUp: boolean; prevDown: boolean; bonked: number; lastPourTick: number; lastCatchTick: number }
+const secondSeat = (): Seat => ({ row: 2, x: TAP_X, walkFrom: TAP_X, pouring: null, prevUp: false, prevDown: false, bonked: 0, lastPourTick: -999, lastCatchTick: -999 })
 type Tip = {
   row: number
   x: number
@@ -899,7 +907,24 @@ class CocoaCounter implements ArcadeGameInstance {
   private pilotOrder: Topping = 'plain'
 
   // The Cozy Cafe Tour.
-  private mode: 'endless' | 'tour' = 'endless'
+  private mode: 'endless' | 'tour' | 'daily' | 'battle' | 'bonusBar' = 'endless'
+  private seats = 1
+  private partner = secondSeat()
+  private activeSeat: 0 | 1 = 0
+  private happy: [number, number] = [0, 0]
+  private collectedTips: [number, number] = [0, 0]
+  private handoffs = 0
+  private shiftTips = 0
+  private shiftFailed = false
+  private medals: Record<string, number> = {}
+  private bonusUnlocked = new Set<BonusId>()
+  private bonusPlayed = new Set<BonusId>()
+  private earnedHandoff = false
+  private daily = dailySpecial()
+  private dailyBest: CocoaSave['dailyBest']
+  private extraCursor = 0
+  private resultTitle = ''
+  private resultLine = ''
   private stage: Stage = 'play'
   private stageTicks = 0
   private venueIndex = 0
@@ -937,12 +962,21 @@ class CocoaCounter implements ArcadeGameInstance {
     this.sound = options.sound
     this.demo = options.demo
     this.hiScore = options.hiScore
+    this.seats = !options.demo && (options.players ?? 1) >= 2 ? 2 : 1
     this.stored = this.demo ? null : readCocoaSave(options.resume)
     this.saveData = this.stored
     if (this.stored) {
       this.golden = new Set(this.stored.golden)
       this.completed = this.stored.completed === true
       this.trueEnding = this.stored.trueEnding === true
+      this.medals = { ...this.stored.medals }
+      this.bonusUnlocked = new Set(this.stored.bonusUnlocked)
+      this.bonusPlayed = new Set(this.stored.bonusPlayed)
+      this.earnedHandoff = this.stored.handoff === true
+      this.dailyBest = this.stored.dailyBest
+      // Older saves prove that the preceding cafes' bonuses were reached.
+      const passed = this.completed ? MAIN_VENUES.length : this.stored.tour?.venue ?? 0
+      for (const venue of MAIN_VENUES.slice(0, passed)) this.bonusUnlocked.add(venue.bonus)
     }
     this.startRound(1)
     if (options.selectScreen && !this.demo) this.openMenu()
@@ -951,6 +985,48 @@ class CocoaCounter implements ArcadeGameInstance {
   /** What to keep on this device: golden mugs, and the tour's venue to continue from. */
   get save(): CocoaSave | null | undefined {
     return this.demo ? undefined : this.saveData
+  }
+
+  get mastered(): readonly string[] {
+    if (this.demo) return []
+    const values = Object.values(this.medals)
+    return [
+      ...(values.some((v) => v & COCOA_MEDALS.noSpill) ? ['first-clean'] : []),
+      ...(values.some((v) => v & COCOA_MEDALS.fullHouse) ? ['full-house'] : []),
+      ...(values.some((v) => v & COCOA_MEDALS.bigTipper) ? ['big-tipper'] : []),
+      ...(this.earnedHandoff ? ['handoff'] : []),
+      ...(this.dailyBest ? ['daily-clear'] : []),
+      ...(this.bonusPlayed.size === COCOA_BONUSES.length ? ['bonus-bar'] : []),
+      ...(this.trueEnding ? ['rainbow-tour'] : []),
+      ...(values.length === 24 && values.every((v) => v === 7) ? ['medal-master'] : []),
+    ]
+  }
+
+  private seatState(): Seat {
+    return { row: this.row, x: this.x, walkFrom: this.walkFrom, pouring: this.pouring, prevUp: this.prevUp, prevDown: this.prevDown, bonked: this.bonked, lastPourTick: this.lastPourTick, lastCatchTick: this.lastCatchTick }
+  }
+  // Swap only per-seat state; both baristas use the same rules and shared floor.
+  private withPartner(fn: () => void) {
+    const first = this.seatState()
+    Object.assign(this, this.partner)
+    this.activeSeat = 1
+    try { fn() } finally {
+      this.partner = this.seatState()
+      Object.assign(this, first)
+      this.activeSeat = 0
+    }
+  }
+  setPlayers(count: number) {
+    const next = count >= 2 ? 2 : 1
+    if (next !== this.seats) this.partner = secondSeat()
+    this.seats = next
+    if (this.stage === 'menu') this.openMenu()
+    if (this.mode === 'battle' && next === 1) this.finishMode('BATTLE ENDED', 'SECOND BARISTA LEFT')
+  }
+  private seatAt(row: number, x: number): 0 | 1 | null {
+    if (row === this.row && Math.abs(x - this.x) <= CATCH_RANGE) return 0
+    if (this.seats === 2 && row === this.partner.row && Math.abs(x - this.partner.x) <= CATCH_RANGE) return 1
+    return null
   }
 
   get music(): MusicLoop | null {
@@ -1020,6 +1096,8 @@ class CocoaCounter implements ArcadeGameInstance {
       ? ['continue', 'tour', 'endless']
       : ['tour', 'endless']
     if (this.completed) items.push('double')
+    items.push('daily', 'bonusBar', 'medals')
+    if (this.seats === 2) items.push('battle')
     this.menu = { items, cursor: 0 }
     this.banner = null
   }
@@ -1034,6 +1112,13 @@ class CocoaCounter implements ArcadeGameInstance {
     const pick = m.items[m.cursor]!
     this.menu = null
     this.sound.play('start')
+    if (pick === 'daily') return this.startDaily()
+    if (pick === 'battle') return this.startBattle()
+    if (pick === 'bonusBar' || pick === 'medals') {
+      this.stage = pick === 'bonusBar' ? 'bonusMenu' : 'medals'
+      this.extraCursor = 0
+      return
+    }
     if (pick === 'endless') {
       this.mode = 'endless'
       this.stage = 'play'
@@ -1043,6 +1128,48 @@ class CocoaCounter implements ArcadeGameInstance {
         pick === 'continue' ? this.stored!.tour : null,
         pick === 'double',
       )
+  }
+
+  private startDaily() {
+    this.mode = 'daily'
+    this.rng = mulberry32(this.daily.seed)
+    this.venueIndex = this.daily.venue
+    this.startShift(this.daily.shift)
+    this.banner = { text: 'DAILY SPECIAL', sub: this.daily.day, note: this.venue.name, ticks: 150 }
+  }
+  private startBattle() {
+    this.mode = 'battle'
+    this.happy = [0, 0]
+    this.collectedTips = [0, 0]
+    this.venueIndex = 0
+    this.startShift(2)
+    this.rules.robots = 20
+    this.toSpawn = 20
+    this.banner = { text: 'BARISTA BATTLE', sub: 'MOST HAPPY PATRONS WINS', note: 'TIP COINS BREAK TIES', ticks: 150 }
+  }
+  private finishMode(title: string, line: string) {
+    this.resultTitle = title
+    this.resultLine = line
+    this.stage = 'modeEnd'
+    this.stageTicks = 300
+    this.banner = null
+  }
+  private battleResult() {
+    const diff = this.happy[0] - this.happy[1] || this.collectedTips[0] - this.collectedTips[1]
+    this.finishMode(diff === 0 ? 'DRAW!' : diff > 0 ? 'TEAL WINS!' : 'PINK WINS!', 'HAPPY PATRONS ' + this.happy[0] + ' : ' + this.happy[1])
+  }
+  private updateExtraMenu(input: InputFrame) {
+    if (input.pressed.b) return this.openMenu()
+    const size = this.stage === 'medals' ? VENUES.length : COCOA_BONUSES.length
+    if (input.pressed.up || input.pressed.left) this.extraCursor = (this.extraCursor + size - 1) % size
+    if (input.pressed.down || input.pressed.right) this.extraCursor = (this.extraCursor + 1) % size
+    if (this.stage === 'bonusMenu' && input.pressed.a) {
+      const id = COCOA_BONUSES[this.extraCursor]!
+      if (!this.bonusUnlocked.has(id)) { this.sound.play('warn'); return }
+      this.mode = 'bonusBar'
+      this.bonus = createBonus(id, this.rng, this.extraCursor)
+      this.stage = 'bonus'
+    }
   }
 
   /** Start the Cozy Cafe Tour, fresh or from a saved venue. */
@@ -1092,6 +1219,11 @@ class CocoaCounter implements ArcadeGameInstance {
       tour,
       ...(this.completed ? { completed: true } : {}),
       ...(this.trueEnding ? { trueEnding: true } : {}),
+      ...(Object.keys(this.medals).length ? { medals: { ...this.medals } } : {}),
+      ...(this.bonusUnlocked.size ? { bonusUnlocked: [...this.bonusUnlocked] } : {}),
+      ...(this.bonusPlayed.size ? { bonusPlayed: [...this.bonusPlayed] } : {}),
+      ...(this.earnedHandoff ? { handoff: true } : {}),
+      ...(this.dailyBest ? { dailyBest: this.dailyBest } : {}),
     }
   }
 
@@ -1155,21 +1287,38 @@ class CocoaCounter implements ArcadeGameInstance {
     this.bonked = 0
     this.mops = this.maxMops
     this.cleanRound = true
+    this.partner = secondSeat()
+    this.shiftTips = 0
+    this.shiftFailed = false
   }
 
   /** After a cleared round: the next round, or the tour's next shift, rush, bonus or shop. */
   private nextStep() {
     if (this.mode === 'endless') return this.startRound(this.level + 1)
+    if (this.mode === 'battle') return this.battleResult()
+    if (this.mode === 'daily') {
+      this.dailyBest = { day: this.daily.day, score: Math.max(this.dailyBest?.day === this.daily.day ? this.dailyBest.score : 0, this.score) }
+      this.writeSave()
+      return this.finishMode('DAILY COMPLETE!', this.daily.day + '  BEST ' + this.dailyBest.score)
+    }
     if (this.shift < RUSH_HOUR) return this.startShift(this.shift + 1)
     if (this.venue.id === 'rainbow') return this.finishTour(true)
     this.stage = 'bonus'
+    this.bonusUnlocked.add(this.venue.bonus)
+    this.writeSave()
     this.bonus = createBonus(this.venue.bonus, this.rng, this.venueIndex)
     this.banner = null
   }
 
   private finishBonus() {
     const result = this.bonus!.result!
+    const id = this.bonus!.id
     this.bonus = null
+    if (this.mode === 'bonusBar') {
+      this.bonusPlayed.add(id)
+      this.writeSave()
+      return this.finishMode('BONUS BAR', result.note + '  +' + result.points)
+    }
     this.addScore(result.points, W / 2, 120)
     if (!this.demo) this.fund += result.coins
     this.banner = {
@@ -1226,7 +1375,7 @@ class CocoaCounter implements ArcadeGameInstance {
 
   // --- update ------------------------------------------------------------------
 
-  update(input: InputFrame) {
+  update(input: InputFrame, players?: InputFrame[]) {
     this.tick++
     this.walkFrom = this.x
     this.updateEffects()
@@ -1234,6 +1383,11 @@ class CocoaCounter implements ArcadeGameInstance {
     if (this.over) return
     const controls = this.demo ? this.demoInput() : input
     if (this.stage === 'menu') return this.updateMenu(controls)
+    if (this.stage === 'bonusMenu' || this.stage === 'medals') return this.updateExtraMenu(controls)
+    if (this.stage === 'modeEnd') {
+      if (controls.pressed.a || controls.pressed.b || --this.stageTicks <= 0) this.over = true
+      return
+    }
     if (this.stage === 'title') {
       if (--this.stageTicks <= 0 || controls.pressed.a) this.startShift(1)
       return
@@ -1265,6 +1419,7 @@ class CocoaCounter implements ArcadeGameInstance {
     if (this.lose > 0) {
       if (--this.lose === 0) {
         if (this.lives <= 0) {
+          if (this.mode === 'battle') return this.battleResult()
           this.over = true
           this.banner = { text: 'OUT OF MUGS', sub: 'GAME OVER', ticks: 9999 }
           if (this.mode === 'tour') this.writeSave()
@@ -1279,6 +1434,11 @@ class CocoaCounter implements ArcadeGameInstance {
     if (this.singing > 0) this.singing--
     if (this.bonked > 0) this.bonked--
     this.move(controls)
+    if (this.seats === 2) this.withPartner(() => {
+      this.walkFrom = this.x
+      if (this.bonked > 0) this.bonked--
+      this.move(players?.[1] ?? emptyInput())
+    })
     if (this.beamUrn && --this.beamUrn.ticks <= 0) {
       const row = this.beamUrn.row
       this.beamUrn = null
@@ -1350,6 +1510,7 @@ class CocoaCounter implements ArcadeGameInstance {
       topping,
       back: false,
       from: TAP_X - 8,
+      ...(this.seats === 2 ? { owner: this.activeSeat } : {}),
     })
     this.sound.play('shoot')
     this.lastPourTick = this.tick
@@ -1485,6 +1646,7 @@ class CocoaCounter implements ArcadeGameInstance {
         robot.timer -= PUSH_SPEED
         if (robot.x < DOOR_X) {
           robot.timer = -1
+          this.happy[robot.servedBy ?? 0]++
           this.addScore(
             DOOR_POINTS * this.multiplier(),
             DOOR_X + 12,
@@ -1511,12 +1673,14 @@ class CocoaCounter implements ArcadeGameInstance {
           topping: robot.order,
           back: false,
           from: robot.x + 6,
+          ...(robot.servedBy !== undefined ? { owner: robot.servedBy } : {}),
         })
         if (robot.refills > 0) {
           robot.refills--
           robot.thirsty = true
         }
         robot.state = robot.thirsty ? 'walk' : 'leave'
+        if (!robot.thirsty) this.happy[robot.servedBy ?? 0]++
         if (robot.thirsty)
           robot.order =
             robot.patron === 'gear'
@@ -1886,6 +2050,12 @@ class CocoaCounter implements ArcadeGameInstance {
         this.sound.play('pop')
         continue
       }
+      if (this.seats === 2 && ball.x < 900 && ball.row === this.partner.row && ball.x >= this.partner.x - 4 && !(ball.row === this.row && ball.x >= this.x - 4)) {
+        this.partner.bonked = BONK_TICKS
+        this.partner.pouring = null
+        ball.x = 999
+        this.sound.play('boom')
+      }
       if (ball.x >= this.x - 4 && ball.row === this.row && ball.x < 900) {
         ball.x = 999
         this.bonked = BONK_TICKS
@@ -2026,9 +2196,23 @@ class CocoaCounter implements ArcadeGameInstance {
           mug.turned = true
           this.sound.play('blip')
         }
-        if (mug.row === this.row && Math.abs(mug.x - this.x) <= CATCH_RANGE) {
-          if (mug.back) this.catchHandBack(mug)
-          else this.catchEmpty(mug)
+        const seat = this.seatAt(mug.row, mug.x)
+        if (seat !== null) {
+          const catchMug = () => {
+            if (mug.back) this.catchHandBack(mug)
+            else {
+              this.catchEmpty(mug)
+              if (this.seats === 2 && this.mode !== 'battle' && mug.owner !== undefined && mug.owner !== seat) {
+                this.handoffs++
+                this.earnedHandoff = true
+                this.addScore(HANDOFF_POINTS, this.x, rowY(this.row) - 22)
+                this.floaters.push({ x: this.x - 20, y: rowY(this.row) - 24, text: 'HAND-OFF!', life: 60 })
+                this.writeSave()
+              }
+            }
+          }
+          if (seat === 1) this.withPartner(catchMug)
+          else catchMug()
         } else if (mug.x >= TAP_X + 10) {
           this.loseMug(
             mug.back ? 'THE HANDED-BACK MUG FELL' : 'AN EMPTY MUG FELL',
@@ -2046,6 +2230,7 @@ class CocoaCounter implements ArcadeGameInstance {
   private serve(robot: Robot, mug: Mug) {
     const def = PATRONS[robot.patron]
     const topping = TOPPINGS[mug.topping]
+    if (mug.owner !== undefined) robot.servedBy = mug.owner
     mug.x = -999
     robot.state = 'pushed'
     robot.timer =
@@ -2174,7 +2359,10 @@ class CocoaCounter implements ArcadeGameInstance {
   private updateTips() {
     for (const tip of this.tips) {
       tip.life--
-      if (tip.row === this.row && Math.abs(tip.x - this.x) <= CATCH_RANGE) {
+      const seat = this.seatAt(tip.row, tip.x)
+      if (seat !== null) {
+        this.shiftTips += tip.coins
+        this.collectedTips[seat] += tip.coins
         tip.life = 0
         this.addScore(tip.points, tip.x, rowY(tip.row) - 14)
         this.addCozy(COZY.tip)
@@ -2296,6 +2484,13 @@ class CocoaCounter implements ArcadeGameInstance {
     this.clear = CLEAR_TICKS
     this.mugs = []
     this.pouring = null
+    this.partner.pouring = null
+    if (!this.demo && this.mode === 'tour' && this.shift <= TOUR_SHIFTS) {
+      const key = medalKey(this.venueIndex, this.shift)
+      const mask = (this.medals[key] ?? 0) | cocoaMedalMask(this.shiftClean, !this.shiftFailed, this.shiftTips)
+      if (mask) this.medals[key] = mask
+      this.writeSave()
+    }
     this.sound.play('level')
     // A clean round of right drinks fills the Cozy meter for the next one.
     const clean = this.cleanRound
@@ -2324,6 +2519,7 @@ class CocoaCounter implements ArcadeGameInstance {
   private loseMug(why: string, x: number, y: number) {
     if (this.lose > 0) return
     this.lives--
+    this.shiftFailed = true
     this.lose = LOSE_TICKS
     this.miss()
     this.burst(x, y - 6, 18, '#92400e')
@@ -2362,6 +2558,7 @@ class CocoaCounter implements ArcadeGameInstance {
     this.greet = true
     this.spawnTimer = 30
     this.cleanRound = false
+    this.partner = secondSeat()
   }
 
   // --- scoring and effects ----------------------------------------------------
@@ -2691,6 +2888,7 @@ class CocoaCounter implements ArcadeGameInstance {
       for (const robot of this.robots) this.renderOrder(g, robot)
       if (this.lose === 0 || Math.floor(this.lose / 6) % 2)
         this.renderBartender(g)
+      if (this.seats === 2 && (this.lose === 0 || Math.floor(this.lose / 6) % 2)) this.withPartner(() => this.renderBartender(g))
       for (const gull of this.gulls) this.renderGull(g, gull)
     }
     for (const p of this.particles) {
@@ -2709,6 +2907,7 @@ class CocoaCounter implements ArcadeGameInstance {
     if (this.stage === 'title') this.renderTitle(g)
     if (this.stage === 'shop') this.renderShop(g)
     if (this.stage === 'tourEnd') this.renderTourEnd(g)
+    if (this.stage === 'bonusMenu' || this.stage === 'medals' || this.stage === 'modeEnd') this.renderExtraMenu(g)
     for (const f of this.floaters)
       drawText(g, f.text, f.x, f.y, {
         align: 'center',
@@ -3304,6 +3503,10 @@ class CocoaCounter implements ArcadeGameInstance {
       y,
       { anchor: 'feet' },
     )
+    if (this.seats === 2 && mug.owner !== undefined) {
+      g.fillStyle = mug.owner === 0 ? '#38bdf8' : '#f472b6'
+      g.fillRect(x - 3, y - 3, 7, 2)
+    }
     if (mug.full && this.venue.id !== 'seaside')
       this.steam(g, x, y - 7, mug.row * 31)
   }
@@ -3340,6 +3543,12 @@ class CocoaCounter implements ArcadeGameInstance {
         : SERVER_SPRITES.stand
     dropShadow(g, x, y + 1, 7, 1.5, 0.4)
     drawSprite(g, sprite, x, y, { anchor: 'feet', flipX: !facingRight })
+    if (this.seats === 2) {
+      const color = this.activeSeat === 0 ? '#38bdf8' : '#f472b6'
+      g.fillStyle = color
+      g.fillRect(x - 6, y - 15, 12, 4)
+      drawText(g, String(this.activeSeat + 1), x, y - 29, { align: 'center', color, outline: INK })
+    }
     if (this.bonked > 0) {
       // Seeing stars after a snowball.
       for (let i = 0; i < 3; i++) {
@@ -3395,6 +3604,7 @@ class CocoaCounter implements ArcadeGameInstance {
       outline: INK,
       shadow: RAMPS.ember[1],
     })
+    const step = m.items.length > 5 ? 13 : 17
     m.items.forEach((item, i) => {
       const label =
         item === 'continue'
@@ -3403,10 +3613,10 @@ class CocoaCounter implements ArcadeGameInstance {
             ? 'THE COZY CAFE TOUR'
             : item === 'double'
               ? 'DOUBLE SHIFT'
-              : 'ENDLESS SHIFT'
+              : item === 'daily' ? 'DAILY SPECIAL' : item === 'bonusBar' ? 'BONUS BAR' : item === 'medals' ? 'MEDAL BOARD' : item === 'battle' ? 'BARISTA BATTLE' : 'ENDLESS SHIFT'
       const on = i === m.cursor
-      if (on) hudPanel(g, 30, 78 + i * 18, W - 60, 16, RAMPS.earth)
-      drawText(g, label, W / 2, 82 + i * 18, {
+      if (on) hudPanel(g, 30, 65 + i * step, W - 60, step - 1, RAMPS.earth)
+      drawText(g, label, W / 2, 67 + i * step, {
         align: 'center',
         color: on ? '#ffffff' : RAMPS.cream[2],
         outline: INK,
@@ -3418,7 +3628,7 @@ class CocoaCounter implements ArcadeGameInstance {
         : m.items[m.cursor] === 'double'
           ? 'TWO PATRONS, FASTER EMPTIES, MORE ORDERS'
           : 'FIVE CAFES. FIVE GOLDEN MUGS UNLOCK THE DINER.'
-    drawText(g, hint, W / 2, 156, {
+    drawText(g, m.items[m.cursor] === 'daily' ? this.daily.day : m.items[m.cursor] === 'bonusBar' ? 'REPLAY UNLOCKED BONUSES' : m.items[m.cursor] === 'medals' ? 'CHECK YOUR SHIFT MEDALS' : m.items[m.cursor] === 'battle' ? 'MOST HAPPY PATRONS WINS' : hint, W / 2, 178, {
       align: 'center',
       color: RAMPS.cream[4],
       outline: INK,
@@ -3429,6 +3639,35 @@ class CocoaCounter implements ArcadeGameInstance {
       color: RAMPS.cream[2],
       outline: INK,
     })
+  }
+
+  private renderExtraMenu(g: CanvasRenderingContext2D) {
+    g.fillStyle = rgba(INK, 0.88)
+    g.fillRect(0, 26, W, H - 26)
+    const title = this.stage === 'medals' ? 'MEDAL BOARD' : this.stage === 'bonusMenu' ? 'BONUS BAR' : this.resultTitle
+    drawText(g, title, W / 2, 44, { scale: 2, align: 'center', color: RAMPS.gold[4], outline: INK })
+    if (this.stage === 'bonusMenu') {
+      COCOA_BONUSES.forEach((id, i) => {
+        const y = 72 + i * 24
+        if (i === this.extraCursor) hudPanel(g, 22, y - 4, W - 44, 20, RAMPS.earth)
+        drawText(g, this.bonusUnlocked.has(id) ? BONUSES[id].name : 'LOCKED - ' + BONUSES[id].name, W / 2, y, { align: 'center', color: this.bonusUnlocked.has(id) ? RAMPS.cream[4] : RAMPS.cream[2] })
+      })
+    } else if (this.stage === 'medals') {
+      const venue = VENUES[this.extraCursor]!
+      drawText(g, '< ' + venue.name + ' >', W / 2, 76, { align: 'center', color: RAMPS.gold[3] })
+      drawText(g, 'SHIFT    NO SPILL    FULL HOUSE    BIG TIPPER', W / 2, 100, { align: 'center', color: RAMPS.cream[4] })
+      for (let shift = 1; shift <= TOUR_SHIFTS; shift++) {
+        const mask = this.medals[medalKey(this.extraCursor, shift)] ?? 0
+        const y = 110 + shift * 19
+        drawText(g, String(shift), 32, y, { color: RAMPS.cream[4] })
+        ;[1, 2, 4].forEach((bit, i) => shadedOrb(g, 104 + 88 * i, y + 3, 5, mask & bit ? RAMPS.gold : RAMPS.steel))
+      }
+      drawText(g, 'BIG TIPPER: ' + TIP_MEDAL + ' TIP COINS', W / 2, 206, { align: 'center', color: RAMPS.gold[3] })
+    } else {
+      drawText(g, this.resultLine, W / 2, 94, { align: 'center', color: RAMPS.cream[4] })
+      if (this.mode === 'battle') drawText(g, 'TIP COINS ' + this.collectedTips[0] + ' : ' + this.collectedTips[1], W / 2, 122, { align: 'center', color: RAMPS.gold[4] })
+    }
+    drawText(g, this.stage === 'modeEnd' ? 'A TO FINISH' : 'DIRECTIONS  A SELECT  B BACK', W / 2, 225, { align: 'center', color: RAMPS.cream[4] })
   }
 
   /** The golden mugs won so far, one slot per venue. */
@@ -3635,6 +3874,9 @@ class CocoaCounter implements ArcadeGameInstance {
       })
     }
     this.renderCozyPanel(g, 163, 3)
+    if (this.seats === 2 && this.stage === 'play') {
+      drawText(g, this.mode === 'battle' ? 'P1 ' + this.happy[0] + '  P2 ' + this.happy[1] : 'HAND-OFFS ' + this.handoffs, W / 2, H - 8, { align: 'center', color: RAMPS.gold[4], outline: INK })
+    }
     hudPanel(g, W - 86, 3, 83, 20, RAMPS.earth)
     drawText(g, `HI ${Math.max(this.hiScore, this.score)}`, W - 8, 5, {
       align: 'right',
@@ -4144,6 +4386,18 @@ export function cocoaGuide(): ArcadeGuidePage[] {
           `  ${PATRONS[p].tell}`,
           `  ${PATRONS[p].answer}`,
         ]),
+    },
+    {
+      title: 'TWO BARISTAS AND MODES',
+      scale: 1,
+      lines: [
+        'TWO SEATS: SHARE ALL FOUR COUNTERS.',
+        'CATCH YOUR PARTNER’S EMPTY: HAND-OFF BONUS.',
+        'BATTLE: MOST HAPPY PATRONS WINS; TIPS BREAK TIES.',
+        'DAILY SPECIAL: SAME MENU AND SEED FOR EVERYONE.',
+        'BONUS BAR: REPLAY EACH BONUS YOU REACH.',
+        'MEDALS: NO SPILL, FULL HOUSE, BIG TIPPER.',
+      ],
     },
     {
       title: 'THE CAFE FUND',

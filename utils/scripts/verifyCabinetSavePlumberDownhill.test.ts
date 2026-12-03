@@ -385,7 +385,62 @@ console.log('Save the Plumber Buried Meter moving-step descent: OK')
   assert.equal(game.deaths, 0)
 
   const clear = measureClearTime(3)
-  assert.ok(clear.cleared, 'the tower approach and original boss clear')
+  assert.ok(clear.cleared, 'the tower approach and three-phase boss clear')
   assert.equal(clear.deaths, 0, 'expert route clears without deaths')
   console.log(`Pump Tower full route: ${clear.seconds}s`)
+}
+
+// Isolate the real arena at phase thresholds; all valve operations below
+// are actual wrench/projectile inputs, not writes to the relief sequence.
+{
+  const game = createSavePlumberPreview(options())
+  game.loadStage(3)
+  game.mode = 'play'
+  const boss = game.boss!
+  const gate = game.stage.gate!
+  const stand = (offset: number) => {
+    game.hero.x = (gate + offset) * TILE + TILE / 2
+    game.hero.y = boss.floor - HERO_TALL
+    game.hero.vx = game.hero.vy = 0
+    game.ground = true
+  }
+  stand(8)
+  frame(game)
+  assert.ok(game.locked)
+  boss.hp = 2
+  boss.state = 'tell'
+  boss.timer = 1
+  frame(game)
+  assert.equal(boss.state, 'burst')
+  assert.ok(game.hero.vy < 0, 'floor jet launches the heroine')
+  for (let tick = 0; tick < 24; tick++) frame(game)
+  assert.ok(boss.y < boss.floor - 20, 'boss rides the float zone')
+
+  // Enter the last phase: there is a local Storm refill and the shield
+  // rejects ordinary wrench strikes. Shoot a wrong valve, then 1, 2, 3.
+  boss.hp = 1
+  boss.state = 'recover'
+  boss.timer = 150
+  game.power = null
+  stand(4)
+  frame(game)
+  frame(game)
+  assert.equal(game.power, 'bottled-storm')
+  const shoot = (offset: number) => {
+    stand(offset)
+    game.gusts.length = 0
+    frame(game, ['right'], ['x'])
+    for (let tick = 0; tick < 22; tick++) frame(game)
+  }
+  shoot(11)
+  assert.equal(game.pressureRelief, 0, 'wrong order stays locked')
+  assert.equal(boss.hp, 1)
+  shoot(4)
+  assert.equal(game.pressureRelief, 1)
+  shoot(11)
+  assert.equal(game.pressureRelief, 2)
+  shoot(18)
+  assert.equal(game.pressureRelief, 3)
+  assert.equal(boss.hp, 0)
+  console.log('Madame Pressure float zone and ordered Storm relief: OK')
 }

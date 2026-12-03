@@ -63,9 +63,31 @@ export const FOREMAN_DELIVERY_CANDIDATES = {
   },
 } as const satisfies Record<string, PlumberKeeper>
 
+// Floating Wharves 2-1 market keepers (Conductor FLOATING-WHARVES-MARKET
+// ledger, reviewed 2026-12-03 PT). Opt-in like the Foreman candidates so the
+// default background delivery set is unchanged.
+export const WHARVES_MARKET_ART = {
+  marketStall: {
+    path: `${ROOT}/props/wharves-market-stall.webp`,
+    job: 80365,
+    image: 284029,
+  },
+  rainBarrelFull: {
+    path: `${ROOT}/props/wharves-rain-barrel-full.webp`,
+    job: 80366,
+    image: 284030,
+  },
+  rainBarrelEmpty: {
+    path: `${ROOT}/props/wharves-rain-barrel-empty.webp`,
+    job: 80367,
+    image: 284031,
+  },
+} as const satisfies Record<string, PlumberKeeper>
+
 export const PLUMBER_DELIVERY_ART = {
   ...BLUEBELL_GEN2_ART,
   ...FOREMAN_DELIVERY_CANDIDATES,
+  ...WHARVES_MARKET_ART,
 } as const
 
 export type BluebellKeeperKey = keyof typeof BLUEBELL_GEN2_ART

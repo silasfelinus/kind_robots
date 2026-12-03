@@ -5,6 +5,7 @@ import {
   BLUEBELL_KEEPER_KEYS,
   FOREMAN_DELIVERY_CANDIDATES,
   PLUMBER_DELIVERY_ART,
+  WHARVES_MARKET_ART,
   parsePlumberKeeperKeys,
   plumberKeeperShareRelative,
 } from '../arcade/games/savePlumberArtDelivery'
@@ -265,6 +266,37 @@ assert.equal(
 assert.equal(
   plumberKeeperShareRelative(FOREMAN_DELIVERY_CANDIDATES.foremanTell),
   'arcade/save-the-plumber/bosses/foreman-flange-tell.webp',
+)
+// Floating Wharves market keepers: opt-in, pinned to the runtime prop keys.
+assert.deepEqual(
+  parsePlumberKeeperKeys(['marketStall', 'rainBarrelFull', 'rainBarrelEmpty']),
+  ['marketStall', 'rainBarrelFull', 'rainBarrelEmpty'],
+)
+for (const key of Object.keys(WHARVES_MARKET_ART))
+  assert.ok(!parsePlumberKeeperKeys(undefined).includes(key as never))
+assert.deepEqual(
+  Object.values(WHARVES_MARKET_ART).map((art) => [art.job, art.image]),
+  [
+    [80365, 284029],
+    [80366, 284030],
+    [80367, 284031],
+  ],
+)
+assert.equal(
+  WHARVES_MARKET_ART.marketStall.path,
+  PLUMBER_ART.prop('wharves-market-stall'),
+)
+assert.equal(
+  WHARVES_MARKET_ART.rainBarrelFull.path,
+  PLUMBER_ART.prop('wharves-rain-barrel-full'),
+)
+assert.equal(
+  WHARVES_MARKET_ART.rainBarrelEmpty.path,
+  PLUMBER_ART.prop('wharves-rain-barrel-empty'),
+)
+assert.equal(
+  plumberKeeperShareRelative(WHARVES_MARKET_ART.rainBarrelEmpty),
+  'arcade/save-the-plumber/props/wharves-rain-barrel-empty.webp',
 )
 assert.equal(
   new Set(Object.values(PLUMBER_DELIVERY_ART).map((art) => art.path)).size,

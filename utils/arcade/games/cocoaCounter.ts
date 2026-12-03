@@ -1569,7 +1569,7 @@ class CocoaCounter implements ArcadeGameInstance {
       part: 'whole',
       hp: BOSSES[kind].hp[0]!,
       stage: 0,
-      cool: 150,
+      cool: this.venue.id === 'rainbow' ? 210 + row * 95 : 150,
       tell: 0,
       onRow: 0,
       toRow: row,
@@ -1602,8 +1602,11 @@ class CocoaCounter implements ArcadeGameInstance {
       return false
     }
     if (this.singing > 0) return false
+    // Keep all five regulars' original phases, but give the combined encounter
+    // a fair shared attack rhythm rather than five independent opening volleys.
+    const pace = this.venue.id === 'rainbow' ? 0.7 : 1
     if (boss.kind === 'picnic') {
-      robot.x += 0.11 + boss.stage * 0.025
+      robot.x += (0.11 + boss.stage * 0.025) * pace
       if (robot.x >= REACH_X - 8) {
         this.loseMug('THE PICNIC REACHED THE URN', robot.x, rowY(robot.row))
         return true
@@ -1623,7 +1626,7 @@ class CocoaCounter implements ArcadeGameInstance {
       return false
     }
     if (boss.kind === 'mothership' || boss.kind === 'clock') {
-      robot.x += boss.kind === 'clock' && this.tick % 360 < 180 ? 0.26 : 0.09
+      robot.x += (boss.kind === 'clock' && this.tick % 360 < 180 ? 0.26 : 0.09) * pace
       if (robot.x >= REACH_X - 8) {
         this.loseMug('THE REGULAR REACHED THE URN', robot.x, rowY(robot.row))
         return true
@@ -1655,17 +1658,16 @@ class CocoaCounter implements ArcadeGameInstance {
           }
           boss.cool = 420 - boss.stage * 60
         }
-      } else if (--boss.cool <= 0) {
+      } else if (--boss.cool <= 0 && this.regularCanWarn(robot)) {
         boss.tell = 75
         boss.toRow = Math.floor(this.rng() * ROWS)
         this.sound.play('warn')
       }
       return false
     }
-    robot.x +=
-      boss.kind === 'golem'
+    robot.x += (boss.kind === 'golem'
         ? 0.16 + boss.stage * 0.04
-        : 0.13 + boss.stage * 0.03
+        : 0.13 + boss.stage * 0.03) * pace
     if (robot.x >= REACH_X - 8) {
       this.loseMug('THE REGULAR REACHED THE URN', robot.x, rowY(robot.row))
       return true
@@ -1684,7 +1686,7 @@ class CocoaCounter implements ArcadeGameInstance {
           boss.kind === 'golem' ? 160 - boss.stage * 30 : 210 - boss.stage * 40
       } else if (boss.kind === 'crab' && boss.tell % 8 === 0)
         this.sound.play('blip')
-    } else if (boss.part !== 'body' && --boss.cool <= 0) {
+    } else if (boss.part !== 'body' && --boss.cool <= 0 && this.regularCanWarn(robot)) {
       if (boss.kind === 'golem') boss.tell = 45
       else {
         boss.tell = 54 - boss.stage * 12
@@ -1696,6 +1698,11 @@ class CocoaCounter implements ArcadeGameInstance {
       }
     }
     return false
+  }
+
+  /** One readable warning at a time in the combined finale; all phases still run. */
+  private regularCanWarn(robot: Robot): boolean {
+    return this.venue.id !== 'rainbow' || !this.robots.some((r) => r !== robot && !!r.boss && r.boss.tell > 0)
   }
 
   /** A full mug reaches a regular. */
@@ -2538,16 +2545,25 @@ class CocoaCounter implements ArcadeGameInstance {
     if (!next) return null
     if (sinksBefore(this.venue.counters[row]!, TAP_X - 8, next.x)) return null
     if (this.gulls.some((g) => g.row === row && g.state !== 'away')) return null
+    // Do not deliberately pour into an approaching snowball. Its knock-off
+    // is a miss even with a mop available.
+    if (this.snowballs.some((ball) => ball.row === row && ball.x < TAP_X - 4 && ball.x > next.x)) return null
     if (next.boss?.kind === 'crab' && next.boss.tell > 0) return null
     if (next.boss?.kind === 'clock') {
-      const arrival =
-        (this.tick +
-          26 +
-          (TAP_X - next.x) /
-            (MUG_SPEED *
-              COUNTER_FEATURES[this.venue.counters[row]!.feature].mugSpeed)) %
-        360
-      if (arrival < 195 || arrival > 340) return null
+      // Estimate against the real changing clock rather than assuming that
+      // the fast/slow interval and conveyor direction stay constant in flight.
+      const counter = this.venue.counters[row]!
+      const pour = (this.upgrades.has('pour') ? FAST_POUR_TICKS : POUR_TICKS) + (next.order === 'plain' ? 0 : TOPPING_TICKS)
+      let tick = this.tick + pour + 1
+      let x = TAP_X - 8
+      for (; tick < this.tick + 480 && x > next.x + CATCH_RANGE; tick++) {
+        const reverse = next.boss.stage >= 1 && Math.floor(tick / 360) % 2 === 1
+        const feature = COUNTER_FEATURES[reverse && counter.feature === 'beltFast' ? 'beltSlow' : reverse && counter.feature === 'beltSlow' ? 'beltFast' : counter.feature]
+        const speed = tick % 360 < 180 ? 1.2 : 0.8
+        x -= MUG_SPEED * feature.mugSpeed * mugPace(counter, TAP_X - 8 - x) * speed
+      }
+      const arrival = tick % 360
+      if (arrival < 205 || arrival > 325) return null
     }
     return next
   }

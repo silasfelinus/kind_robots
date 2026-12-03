@@ -57,6 +57,7 @@ export type GardenObjective =
   | 'worm-escort'
   | 'water-roots'
   | 'rescue-moles'
+  | 'veggie-ladder'
 export type GardenSeason = 'spring' | 'summer' | 'autumn' | 'winter' | 'endless'
 export type TerrainPatch = {
   x: number
@@ -246,6 +247,8 @@ export function parseGarden(layout: GardenLayout): GardenPlan {
     throw new Error(`${layout.id}: one worm required`)
   if (plan.objective === 'keepsakes' && plan.targets.length !== 5)
     throw new Error(`${layout.id}: five keepsakes required`)
+  if (plan.objective === 'veggie-ladder' && plan.targets.length !== 12)
+    throw new Error(`${layout.id}: twelve veggie prizes required`)
   if (
     plan.objective === 'water-roots' &&
     (!plan.springs?.length || !plan.targets.length)

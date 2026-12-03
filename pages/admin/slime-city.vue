@@ -895,6 +895,8 @@
                   :key="filter.id"
                   type="button"
                   :aria-pressed="collectionFilter === filter.id"
+                  :title="filter.id === 'crew' ? lab.team.name : undefined"
+                  :data-testid="'slime-card-filter-' + filter.id"
                   @click="collectionFilter = filter.id"
                 >
                   {{
@@ -1368,12 +1370,18 @@ function confirmDelete(id: string): void {
 const generalPower = computed(() => factionPower(lab.activeTeam))
 /** Collection cards show their Clash face at the chosen evolution level. */
 const evolutionLevel = ref(1)
+/**
+ * Silas, 2026-12-03 PT: "Collections view should default to just showing the
+ * chosen faction, it's intimidating for new users". The first filter is the
+ * chosen faction's own cards; the wider views stay one tap away.
+ */
 const collectionFilters = [
+  { id: 'crew', label: 'MY FACTION' },
   { id: 'all', label: 'ALL ELIGIBLE' },
   { id: 'faction', label: 'FACTIONS' },
   { id: 'mercenary', label: 'MERCENARIES' },
 ] as const
-const collectionFilter = ref<(typeof collectionFilters)[number]['id']>('all')
+const collectionFilter = ref<(typeof collectionFilters)[number]['id']>('crew')
 const inspectId = ref<string | null>(null)
 const inspectCard = computed(() =>
   inspectId.value
@@ -1399,11 +1407,13 @@ const inCurrentDeck = (card: Card): boolean =>
     ? lab.currentAlliance.cards.includes(card.id)
     : lab.currentSolo.includes(card.id)
 const byFilter = (card: Card): boolean =>
-  collectionFilter.value === 'all'
-    ? true
-    : collectionFilter.value === 'mercenary'
-      ? card.team === 'mercenary'
-      : card.team !== 'mercenary'
+  collectionFilter.value === 'crew'
+    ? card.team === lab.activeTeam
+    : collectionFilter.value === 'all'
+      ? true
+      : collectionFilter.value === 'mercenary'
+        ? card.team === 'mercenary'
+        : card.team !== 'mercenary'
 const filterCards = (cards: Card[]): Card[] =>
   cards.filter(
     (card) =>

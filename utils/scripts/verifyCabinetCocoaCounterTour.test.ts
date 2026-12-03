@@ -652,8 +652,11 @@ function pour(game: Game, topping: Topping, row = game.row) {
     const shifts = new Set<string>()
     const phases = new Set<string>()
     let ticks = 0
+    const losses: Array<{ venue: number; shift: number; lives: number; why?: string; bosses: string[] }> = []
     for (; ticks < 60 * 60 * 60 && !game.over; ticks++) {
+      const lives = game.lives
       game.update(game.demoInput())
+      if (game.lives < lives) losses.push({ venue: game.venueIndex, shift: game.shift, lives: game.lives, why: game.banner?.sub, bosses: game.robots.filter((r) => r.boss).map((r) => r.boss!.kind + ':' + r.boss!.stage + ':' + r.boss!.hp) })
       stages.add(`${game.mode}:${game.stage}:${game.venueIndex}`)
       if (game.mode === 'tour' && game.stage === 'play') {
         shifts.add(`${game.venueIndex}:${game.shift}`)
@@ -662,7 +665,7 @@ function pour(game: Game, topping: Topping, row = game.row) {
       }
       if (ticks % 400 === 0) game.render(g)
     }
-    return { game, stages, shifts, phases, ticks }
+    return { game, stages, shifts, phases, ticks, losses }
   }
   const one = tour(11)
   const again = tour(11)
@@ -712,6 +715,7 @@ function pour(game: Game, topping: Topping, row = game.row) {
     'all five golden mugs unlock the secret',
   )
   assert.ok(one.stages.has('tour:title:5'), 'the pilot reaches the diner')
+  console.log('Cocoa full-tour replay:', JSON.stringify({ ticks: one.ticks, score: one.game.score, venue: one.game.venueIndex, shift: one.game.shift, stage: one.game.stage, phases: [...one.phases], losses: one.losses }))
   assert.ok(
     one.stages.has('tour:tourEnd:5'),
     'the pilot clears the rainbow rush',

@@ -3314,7 +3314,8 @@ class BurrowBuddy implements ArcadeGameInstance {
 
   private demoInput(): InputFrame {
     const frame = this.pilotInput()
-    if (this.level < 13 || this.deep || this.shed || moving(this.player)) return frame
+    if (this.level < 13 || this.deep || this.shed || moving(this.player))
+      return frame
     const me = this.playerTile()
     const names = ['up', 'right', 'down', 'left'] as const
     for (let d = 0; d < 4; d++) {
@@ -3338,7 +3339,8 @@ class BurrowBuddy implements ArcadeGameInstance {
     }
     const frame: InputFrame = { held, pressed: { ...held } }
     if (this.shed) {
-      if (this.canBuy('buddy') && this.shedChoice === 0) frame.pressed.a = this.tick % 2 === 0
+      if (this.canBuy('buddy') && this.shedChoice === 0)
+        frame.pressed.a = this.tick % 2 === 0
       else frame.pressed.b = true
       return frame
     }
@@ -3588,13 +3590,18 @@ class BurrowBuddy implements ArcadeGameInstance {
     const springs = this.plan.springs ?? []
     const cells = springs.map((c) => ({ ...c, parent: -1 }))
     const seen = new Set(cells.map((c) => cellKey(c.x, c.y)))
-    const blocked = (x: number, y: number) => !this.inField(x, y) || y < 1 || this.solidAt(x, y) || this.turnipAt(x, y)
+    const blocked = (x: number, y: number) =>
+      !this.inField(x, y) || y < 1 || this.solidAt(x, y) || this.turnipAt(x, y)
     let end = -1
     for (let i = 0; i < cells.length; i++) {
       const c = cells[i]!
-      if (c.x === target.x && c.y === target.y) { end = i; break }
+      if (c.x === target.x && c.y === target.y) {
+        end = i
+        break
+      }
       for (const d of [2, 1, 3]) {
-        const x = c.x + DX[d]!, y = c.y + DY[d]!
+        const x = c.x + DX[d]!,
+          y = c.y + DY[d]!
         const key = cellKey(x, y)
         if (blocked(x, y) || seen.has(key)) continue
         seen.add(key)
@@ -3604,11 +3611,19 @@ class BurrowBuddy implements ArcadeGameInstance {
     if (end < 0) return frame
     const path = [] as Cell[]
     for (let i = end; i >= 0; i = cells[i]!.parent) path.unshift(cells[i]!)
-    const edge = path.findIndex((c, i) => i > 0 && (!this.isDug(c.x, c.y) || !this.linked(path[i - 1]!.x, path[i - 1]!.y, c.x, c.y)))
+    const edge = path.findIndex(
+      (c, i) =>
+        i > 0 &&
+        (!this.isDug(c.x, c.y) ||
+          !this.linked(path[i - 1]!.x, path[i - 1]!.y, c.x, c.y)),
+    )
     if (edge < 1) return frame // already connected: let water propagate
-    const from = path[edge - 1]!, to = path[edge]!
+    const from = path[edge - 1]!,
+      to = path[edge]!
     if (me.tx === from.x && me.ty === from.y) {
-      const d = DX.findIndex((x, i) => x === to.x - from.x && DY[i] === to.y - from.y)
+      const d = DX.findIndex(
+        (x, i) => x === to.x - from.x && DY[i] === to.y - from.y,
+      )
       if (d >= 0) frame.held[names[d]!] = true
       return frame
     }
@@ -3621,7 +3636,8 @@ class BurrowBuddy implements ArcadeGameInstance {
         return frame
       }
       for (let d = 0; d < 4; d++) {
-        const x = c.x + DX[d]!, y = c.y + DY[d]!
+        const x = c.x + DX[d]!,
+          y = c.y + DY[d]!
         const key = cellKey(x, y)
         if (blocked(x, y) || walked.has(key)) continue
         walked.add(key)

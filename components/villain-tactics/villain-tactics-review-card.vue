@@ -24,10 +24,29 @@
         Team-up · {{ card.teamUp.move }}
       </span>
     </summary>
-    <div class="mt-2 grid gap-2 @min-[36rem]:grid-cols-3">
-      <div v-for="level in levels" :key="level" class="h-60">
-        <villain-tactics-card :card="card" :level="level" />
+    <div class="mt-2 grid gap-2 @min-[36rem]:grid-cols-[11rem_1fr]">
+      <div class="h-56 w-44">
+        <villain-tactics-card :card="card" :level="1" />
       </div>
+      <ol class="flex flex-col gap-1.5 text-xs" aria-label="Levels">
+        <li
+          v-for="level in levels"
+          :key="level"
+          class="vt-level-row rounded-xl border-2 bg-base-200 p-2"
+          :class="`vt-level-${level}`"
+        >
+          <p class="font-bold">
+            Level {{ level }}
+            <span v-if="card.role !== 'trick'" class="font-normal opacity-80">
+              · power {{ vtStageOf(card, level).power }}
+            </span>
+          </p>
+          <p class="opacity-90">{{ vtStageText(card, level) }}</p>
+        </li>
+        <li v-if="card.teamUp" class="text-secondary">
+          {{ vtTeamUpText(card) }}
+        </li>
+      </ol>
     </div>
     <p v-if="card.flavor" class="mt-1 text-xs italic opacity-70">
       {{ card.flavor }}
@@ -55,7 +74,12 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useVillainTacticsReviewStore } from '~/stores/villainTacticsReviewStore'
-import { VT_ROLE_LABEL } from '~/utils/villainTactics/cards'
+import {
+  vtStageOf,
+  vtStageText,
+  vtTeamUpText,
+  VT_ROLE_LABEL,
+} from '~/utils/villainTactics/cards'
 import type { VtReviewLevel } from '~/utils/villainTactics/review'
 import type { VtCard, VtLevel } from '~/utils/villainTactics/types'
 
@@ -65,3 +89,15 @@ const levels: VtLevel[] = [1, 2, 3]
 const scope = ref<VtReviewLevel>('all')
 const roleLabel = computed(() => VT_ROLE_LABEL[props.card.role])
 </script>
+
+<style scoped>
+.vt-level-1 {
+  border-color: var(--color-base-300);
+}
+.vt-level-2 {
+  border-color: var(--color-info);
+}
+.vt-level-3 {
+  border-color: var(--color-warning);
+}
+</style>

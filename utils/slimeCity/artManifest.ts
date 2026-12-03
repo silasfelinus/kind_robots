@@ -656,6 +656,16 @@ export const SLIME_CITY_ART = {
     'title-splash': 272640,
     'achievements-control': 283383,
     'settings-control': 283384,
+    // Faction unlock reveals (kind_robots#6449): conductor
+    // projects/slime-city/art/UNLOCK-REVEALS-2026-12-03.yaml (Krea2, ArtJobs
+    // 80873-80879), contact-sheet reviewed 2026-12-03 PT: all seven kept.
+    'unlock-welcome-catgirls': 284897,
+    'unlock-faction-bloodfairies': 284899,
+    'unlock-faction-ironjaw': 284900,
+    'unlock-faction-riot': 284901,
+    'unlock-faction-undertow': 284902,
+    'unlock-faction-exchange': 284903,
+    'unlock-packs-open': 284904,
   } as Readonly<Record<string, number>>,
   /**
    * Slime Board reward art (kind_robots#6091), keyed by the canonical bounty
@@ -1862,4 +1872,4 @@ export function slimeBoardArtId(district: string, mode: string): number | null {
   )
 }
 
-export const SLIME_CITY_ART_COUNT = 867
+export const SLIME_CITY_ART_COUNT = 874

@@ -6,8 +6,11 @@ import type {
 } from '../types'
 import { emptyInput } from '../types'
 import {
+  KELPGLASS_ART,
   PLUMBER_ART,
   drawSprite,
+  isKelpWreckCell,
+  kelpBellInterior,
   plumberHeroine,
   plumberStageArt,
   bluebellInteriorArt,
@@ -8890,6 +8893,14 @@ export class PlumberRun implements ArcadeGameInstance {
         this.rainBarrel.y,
         64,
       )
+    if (this.stage.code === '2-kelp' && !this.highContrast) {
+      // The air bell's painted interior sits behind its dry pocket.
+      const bell = stagePlate(KELPGLASS_ART.airBell)
+      if (bell) {
+        const { x, y, w, h } = kelpBellInterior()
+        g.drawImage(bell, x, y, w, h)
+      }
+    }
     this.renderTiles(g)
     if (this.highContrast) this.renderContrastEdges(g)
     if (this.stage.space) this.renderSpaceFeatures(g)
@@ -9428,6 +9439,13 @@ export class PlumberRun implements ArcadeGameInstance {
       `/images/arcade/save-the-plumber/tiles/world-${world}-ledge.webp`,
       32,
     )
+    // Kelpglass painted textures; high contrast keeps the flat code fills.
+    const kelpglass = this.highContrast
+      ? null
+      : tilePattern(g, KELPGLASS_ART.kelp, 32)
+    const planks = this.highContrast
+      ? null
+      : tilePattern(g, KELPGLASS_ART.wreckPlanks, 32)
     const top = Math.max(0, Math.floor(this.cameraY / TILE))
     const bottom = Math.min(this.stage.rows - 1, top + Math.ceil(H / TILE) + 1)
     for (let row = top; row <= bottom; row++)
@@ -9529,12 +9547,29 @@ export class PlumberRun implements ArcadeGameInstance {
           }
         } else if (s === SOLID_BLOCK && this.kelpCells.has(cell)) {
           const sway = Math.sin(this.tick / 30 + row * 0.7 + col) * 2
-          g.fillStyle = 'rgba(64, 190, 150, 0.78)'
-          g.fillRect(x + 3 + sway, y, TILE - 6, TILE)
-          g.fillStyle = 'rgba(196, 255, 232, 0.7)'
-          g.fillRect(x + 5 + sway, y + 2, 2, TILE - 4)
-          g.fillStyle = 'rgba(40, 140, 110, 0.85)'
-          g.fillRect(x + (row % 2 ? 9 : 1) + sway, y + 6, 6, 4)
+          if (kelpglass) {
+            g.save()
+            g.translate(sway, 0)
+            g.fillStyle = kelpglass
+            g.fillRect(x + 2, y, TILE - 4, TILE)
+            g.restore()
+          } else {
+            g.fillStyle = 'rgba(64, 190, 150, 0.78)'
+            g.fillRect(x + 3 + sway, y, TILE - 6, TILE)
+            g.fillStyle = 'rgba(196, 255, 232, 0.7)'
+            g.fillRect(x + 5 + sway, y + 2, 2, TILE - 4)
+            g.fillStyle = 'rgba(40, 140, 110, 0.85)'
+            g.fillRect(x + (row % 2 ? 9 : 1) + sway, y + 6, 6, 4)
+          }
+        } else if (
+          s === SOLID_BLOCK &&
+          planks &&
+          isKelpWreckCell(this.stage.code, col, row)
+        ) {
+          g.fillStyle = planks
+          g.fillRect(x, y, TILE, TILE)
+          g.fillStyle = 'rgba(12, 40, 52, 0.28)'
+          g.fillRect(x, y + TILE - 2, TILE, 2)
         } else if (s === SOLID_BLOCK) {
           g.fillStyle = block ?? ground ?? '#356b7b'
           g.fillRect(x, y, TILE, TILE)

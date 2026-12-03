@@ -3060,7 +3060,15 @@ const KELP_COLS = 250
 // The reef shelf: the old shore, now a dry ledge with a checkpoint between the
 // eastern basin and the vent channel.
 const KELP_SHORE = 184
-const BELL = { left: 64, right: 76, roof: 11, floor: 18, hole: [66, 67] }
+/** The air bell: a dome of blocks over a dry pocket, entered through its floor. */
+export const KELP_BELL = {
+  left: 64,
+  right: 76,
+  roof: 11,
+  floor: 18,
+  hole: [66, 67],
+} as const
+const BELL = KELP_BELL
 const SECRET = { cap: 96, end: 112, top: 9, bottom: 12 }
 /**
  * The wreck's hold sub-area: a sunken hull on the seabed. A hatch in its deck

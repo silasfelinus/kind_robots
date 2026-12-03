@@ -12,7 +12,10 @@ import {
 import {
   PLUMBER_ART,
   BLUEBELL_GEN2_ART,
+  KELPGLASS_ART,
   bluebellInteriorArt,
+  isKelpWreckCell,
+  kelpBellInterior,
   bluebellSkyArt,
   drawBluebellFarSky,
   gen2VistaArt,
@@ -25,6 +28,13 @@ import {
   stagePlate,
 } from '../arcade/games/savePlumberArt'
 import { createHeroine } from '../arcade/games/savePlumberHeroine'
+import {
+  KELP_BELL,
+  KELP_WRECK,
+  KELPGLASS_SHALLOWS,
+  TILE,
+  parseStage,
+} from '../arcade/games/savePlumberLevels'
 import { createSavePlumberPreview } from '../arcade/games/savePlumberPreview'
 import { PLUMBER_WORLDS } from '../arcade/games/savePlumberWorlds'
 import { emptyInput } from '../arcade/types'
@@ -240,6 +250,60 @@ for (const pose of ['idle', 'puddle'])
     PLUMBER_ART.cast(`gurgle-${pose}`),
     `/images/arcade/save-the-plumber/cast/gurgle-${pose}.webp`,
   )
+
+// Kelpglass Shallows painted cues (conductor art/KELPGLASS-SHALLOWS.yaml
+// destinations): runtime URLs only, not delivery keepers, each with a fallback.
+assert.deepEqual(KELPGLASS_ART, {
+  kelp: '/images/arcade/save-the-plumber/tiles/kelpglass-glass-kelp.webp',
+  wreckPlanks:
+    '/images/arcade/save-the-plumber/tiles/kelpglass-wreck-planks.webp',
+  airBell: '/images/arcade/save-the-plumber/props/kelpglass-air-bell.webp',
+})
+for (const src of Object.values(KELPGLASS_ART)) {
+  assert.equal(stagePlate(src), null, 'headless: code-drawn kelp fallback')
+  assert.ok(
+    !Object.values(PLUMBER_DELIVERY_ART).some(
+      (art) => (art.path as string) === src,
+    ),
+    'unreviewed Kelpglass art is not a delivery keeper',
+  )
+}
+{
+  const kelp = parseStage(KELPGLASS_SHALLOWS)
+  const bell = kelpBellInterior()
+  assert.deepEqual(bell, {
+    x: (KELP_BELL.left + 1) * TILE,
+    y: (KELP_BELL.roof + 1) * TILE,
+    w: 11 * TILE,
+    h: 6 * TILE,
+  })
+  // The painted interior covers only the bell's dry pocket, framed by its
+  // walls, roof and floor, so it never hides a solid gameplay cell.
+  for (let row = bell.y / TILE; row < (bell.y + bell.h) / TILE; row++)
+    for (let col = bell.x / TILE; col < (bell.x + bell.w) / TILE; col++)
+      assert.equal(kelp.solid[row * kelp.cols + col], 0, `bell ${col},${row}`)
+  for (let col = KELP_BELL.left; col <= KELP_BELL.right; col++)
+    assert.notEqual(kelp.solid[KELP_BELL.roof * kelp.cols + col], 0)
+  // Plank texture applies to the wreck's own blocks, nowhere else.
+  const deck = KELP_WRECK.deck * kelp.cols + KELP_WRECK.left + 4
+  assert.notEqual(kelp.solid[deck], 0)
+  assert.ok(
+    isKelpWreckCell(
+      KELPGLASS_SHALLOWS.code,
+      KELP_WRECK.left + 4,
+      KELP_WRECK.deck,
+    ),
+  )
+  for (const bulkhead of KELP_WRECK.bulkheads)
+    assert.ok(
+      isKelpWreckCell(KELPGLASS_SHALLOWS.code, bulkhead.col, bulkhead.top),
+    )
+  assert.ok(
+    !isKelpWreckCell(KELPGLASS_SHALLOWS.code, KELP_BELL.left, KELP_BELL.roof),
+  )
+  assert.ok(!isKelpWreckCell(KELPGLASS_SHALLOWS.code, KELP_WRECK.left, 21))
+  assert.ok(!isKelpWreckCell('2-1', KELP_WRECK.left + 4, KELP_WRECK.deck))
+}
 
 // The delivery route may only write pinned keepers to pinned paths.
 assert.equal(DELIVERY_KEEPERS, BLUEBELL_GEN2_ART)

@@ -26,7 +26,19 @@ import { levelCurve } from '../curve'
 import { flowWater } from '../burrowBuddy/water'
 import { WarmDeep } from '../burrowBuddy/finale'
 import { DeepDig } from '../burrowBuddy/deepDig'
-import { readBurrowRecords, type BurrowRecords } from '../burrowBuddy/progression'
+import {
+  readBurrowRecords,
+  type BurrowRecords,
+  PATCHES_PER_SEASON,
+  SEASON_NAMES,
+  SHED_ITEMS,
+  isSeasonStart,
+  readBurrowSave,
+  seasonIndex,
+  shedPrice,
+  type BurrowSave,
+  type ShedItem,
+} from '../burrowBuddy/progression'
 import { drawText, measureText } from '../font'
 import {
   INK,
@@ -119,17 +131,6 @@ import {
   veggieForGarden,
 } from '../burrowBuddy/rules'
 import type { Mood, SlumpWorld, Veggie } from '../burrowBuddy/rules'
-import {
-  PATCHES_PER_SEASON,
-  SEASON_NAMES,
-  SHED_ITEMS,
-  isSeasonStart,
-  readBurrowSave,
-  seasonIndex,
-  shedPrice,
-  type BurrowSave,
-  type ShedItem,
-} from '../burrowBuddy/progression'
 import {
   BOSS_HINTS,
   BOSS_NAMES,
@@ -1060,7 +1061,8 @@ class BurrowBuddy implements ArcadeGameInstance {
     const saved = this.demo ? null : readBurrowSave(options.resume)
     this.records = readBurrowRecords(
       !this.demo && options.resume && typeof options.resume === 'object'
-        ? (options.resume as BurrowSave).records : null,
+        ? (options.resume as BurrowSave).records
+        : null,
       saved ? Math.min(24, saved.garden - 1) : 0,
     )
     if (saved) {
@@ -1093,8 +1095,17 @@ class BurrowBuddy implements ArcadeGameInstance {
     if (this.demo || !this.checkpointSave) return undefined
     return {
       ...this.checkpointSave,
-      ...(this.records.cleared || this.records.medals.some(Boolean) || this.records.times.some(Boolean)
-        ? { records: { cleared: this.records.cleared, medals: [...this.records.medals], times: [...this.records.times] } } : {}),
+      ...(this.records.cleared ||
+      this.records.medals.some(Boolean) ||
+      this.records.times.some(Boolean)
+        ? {
+            records: {
+              cleared: this.records.cleared,
+              medals: [...this.records.medals],
+              times: [...this.records.times],
+            },
+          }
+        : {}),
     }
   }
 
@@ -1137,13 +1148,21 @@ class BurrowBuddy implements ArcadeGameInstance {
 
   private updateModeMenu(input: InputFrame) {
     if (this.recordsMenu) {
-      if (input.pressed.b) { this.recordsMenu = null; return }
-      if (input.pressed.up || input.pressed.down) {
-        this.gardenChoice = (this.gardenChoice - 1 + (input.pressed.up ? 23 : 1)) % 24 + 1
+      if (input.pressed.b) {
+        this.recordsMenu = null
+        return
       }
-      if (this.recordsMenu === 'trial' && (input.pressed.a || input.pressed.start))
+      if (input.pressed.up || input.pressed.down) {
+        this.gardenChoice =
+          ((this.gardenChoice - 1 + (input.pressed.up ? 23 : 1)) % 24) + 1
+      }
+      if (
+        this.recordsMenu === 'trial' &&
+        (input.pressed.a || input.pressed.start)
+      )
         this.startTrial(this.gardenChoice)
-      else if (this.recordsMenu === 'medals' && input.pressed.a) this.recordsMenu = null
+      else if (this.recordsMenu === 'medals' && input.pressed.a)
+        this.recordsMenu = null
       return
     }
     if (input.pressed.up || input.pressed.down)
@@ -1674,7 +1693,8 @@ class BurrowBuddy implements ArcadeGameInstance {
       if (this.over) this.lives = 0
       return
     }
-    if (this.mode === 'trial' && !this.over && this.levelClear === 0) this.trialTicks++
+    if (this.mode === 'trial' && !this.over && this.levelClear === 0)
+      this.trialTicks++
     this.tick++
     this.updateEffects()
     if (this.banner && --this.banner.ticks <= 0) this.banner = null
@@ -3430,17 +3450,24 @@ class BurrowBuddy implements ArcadeGameInstance {
     this.levelClear = LEVEL_CLEAR_TICKS
     if (!this.demo && this.level <= 24) {
       const i = this.level - 1
-      this.records.medals[i] = this.records.medals[i]! |
+      this.records.medals[i] =
+        this.records.medals[i]! |
         (this.cleanDig ? 1 : 0) |
         (this.bigCrush ? 2 : 0) |
         (this.levelTick <= this.plan.par * 60 ? 4 : 0)
       if (this.mode === 'trial') {
         const best = this.records.times[i]!
-        this.records.times[i] = best ? Math.min(best, this.trialTicks) : this.trialTicks
+        this.records.times[i] = best
+          ? Math.min(best, this.trialTicks)
+          : this.trialTicks
       } else this.records.cleared = Math.max(this.records.cleared, this.level)
     }
     if (this.mode === 'trial') {
-      this.banner = { text: 'TRIAL COMPLETE!', sub: Math.ceil(this.trialTicks / 60) + ' SECONDS', ticks: LEVEL_CLEAR_TICKS }
+      this.banner = {
+        text: 'TRIAL COMPLETE!',
+        sub: Math.ceil(this.trialTicks / 60) + ' SECONDS',
+        ticks: LEVEL_CLEAR_TICKS,
+      }
       this.sound.play('level')
       return
     }
@@ -3531,7 +3558,26 @@ class BurrowBuddy implements ArcadeGameInstance {
   private demoInput(): InputFrame {
     if (this.deepDig) return this.deepDig.pilot()
     if (this.modeMenu) {
-      return { held: { up: false, down: false, left: false, right: false, a: false, b: false, start: false }, pressed: { up: false, down: false, left: false, right: false, a: true, b: false, start: false } }
+      return {
+        held: {
+          up: false,
+          down: false,
+          left: false,
+          right: false,
+          a: false,
+          b: false,
+          start: false,
+        },
+        pressed: {
+          up: false,
+          down: false,
+          left: false,
+          right: false,
+          a: true,
+          b: false,
+          start: false,
+        },
+      }
     }
     const frame = this.pilotInput()
     if (this.level < 13 || this.deep || this.shed || moving(this.player))
@@ -4174,33 +4220,85 @@ class BurrowBuddy implements ArcadeGameInstance {
   }
 
   private renderModeMenu(g: CanvasRenderingContext2D) {
-    bandedGradient(g, 0, 0, W, H, [RAMPS.night[1], RAMPS.earth[2], RAMPS.leaf[1]], 10)
+    bandedGradient(
+      g,
+      0,
+      0,
+      W,
+      H,
+      [RAMPS.night[1], RAMPS.earth[2], RAMPS.leaf[1]],
+      10,
+    )
     const center = (text: string, y: number, scale = 1) =>
-      drawText(g, text, W / 2, y, { align: 'center', scale, color: RAMPS.cream[4], outline: INK })
+      drawText(g, text, W / 2, y, {
+        align: 'center',
+        scale,
+        color: RAMPS.cream[4],
+        outline: INK,
+      })
     if (this.recordsMenu) {
-      center(this.recordsMenu === 'trial' ? 'GARDEN TIME TRIAL' : 'GARDEN MEDALS', 14, 2)
+      center(
+        this.recordsMenu === 'trial' ? 'GARDEN TIME TRIAL' : 'GARDEN MEDALS',
+        14,
+        2,
+      )
       center('CLEAN / CRUSH / PAR', 34)
       const page = Math.floor((this.gardenChoice - 1) / 8)
       for (let n = page * 8; n < page * 8 + 8; n++) {
         const y = 52 + (n % 8) * 21
-        hudPanel(g, 10, y, W - 20, 19, n + 1 === this.gardenChoice ? RAMPS.teal : RAMPS.steel)
+        hudPanel(
+          g,
+          10,
+          y,
+          W - 20,
+          19,
+          n + 1 === this.gardenChoice ? RAMPS.teal : RAMPS.steel,
+        )
         drawText(g, 'PATCH ' + (n + 1), 16, y + 6, { color: RAMPS.cream[4] })
         if (n < this.records.cleared) {
           for (let bit = 0; bit < 3; bit++)
-            shadedOrb(g, 94 + bit * 15, y + 9, 4, this.records.medals[n]! & (1 << bit) ? RAMPS.gold : RAMPS.steel)
+            shadedOrb(
+              g,
+              94 + bit * 15,
+              y + 9,
+              4,
+              this.records.medals[n]! & (1 << bit) ? RAMPS.gold : RAMPS.steel,
+            )
           const time = this.records.times[n]!
-          drawText(g, time ? (time / 60).toFixed(1) + 'S' : 'NO TIME', 238, y + 6, { align: 'right', color: RAMPS.cream[4] })
-        } else drawText(g, 'LOCKED', 238, y + 6, { align: 'right', color: RAMPS.gold[4] })
+          drawText(
+            g,
+            time ? (time / 60).toFixed(1) + 'S' : 'NO TIME',
+            238,
+            y + 6,
+            { align: 'right', color: RAMPS.cream[4] },
+          )
+        } else
+          drawText(g, 'LOCKED', 238, y + 6, {
+            align: 'right',
+            color: RAMPS.gold[4],
+          })
       }
       center('UP / DOWN  SELECT  B BACK', 239)
       return
     }
     center('THE YEAR UNDER', 17, 2)
     center('THE GARDEN', 35, 2)
-    const labels = [this.level === 1 ? 'THE YEAR' : 'CONTINUE THE YEAR', 'DEEP DIG', 'GARDEN TIME TRIAL', 'GARDEN MEDALS']
+    const labels = [
+      this.level === 1 ? 'THE YEAR' : 'CONTINUE THE YEAR',
+      'DEEP DIG',
+      'GARDEN TIME TRIAL',
+      'GARDEN MEDALS',
+    ]
     labels.forEach((label, i) => {
       const y = 67 + i * 37
-      hudPanel(g, 19, y, W - 38, 31, this.modeChoice === i ? RAMPS.teal : RAMPS.steel)
+      hudPanel(
+        g,
+        19,
+        y,
+        W - 38,
+        31,
+        this.modeChoice === i ? RAMPS.teal : RAMPS.steel,
+      )
       center(label, y + 12)
     })
     center('UP / DOWN   A SELECT', 230)

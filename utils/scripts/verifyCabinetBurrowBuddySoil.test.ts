@@ -1362,7 +1362,10 @@ console.log('verifyCabinetBurrowBuddySoil: ok')
 // Modes and persistent records do not overwrite the campaign checkpoint.
 {
   const game = burrowBuddy.create({
-    rng: mulberry32(42), sound: { play: () => {} }, demo: false, hiScore: 0,
+    rng: mulberry32(42),
+    sound: { play: () => {} },
+    demo: false,
+    hiScore: 0,
     selectScreen: true,
   }) as unknown as Game & {
     scoreBoard: string | null
@@ -1374,7 +1377,8 @@ console.log('verifyCabinetBurrowBuddySoil: ok')
   game.update(frame({}, { down: true }))
   game.update(frame({}, { a: true }))
   assert.equal(game.scoreBoard, 'burrow-buddy')
-  for (let i = 0; i < 60 * 60 * 10 && !game.over; i++) game.update(game.deepDig.pilot())
+  for (let i = 0; i < 60 * 60 * 10 && !game.over; i++)
+    game.update(game.deepDig.pilot())
   assert.ok(game.deepDig.depth > 1, 'pilot digs past the first row')
   assert.ok(game.over, 'pressure or threats end the Deep Dig pilot')
   assert.equal(game.save?.garden, checkpoint.garden)

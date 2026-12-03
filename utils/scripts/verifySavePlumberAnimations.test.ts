@@ -57,7 +57,13 @@ const manifest = {
   rows: 10,
   pivot: [80, 152],
   clips: {
-    idle: { first: 0, count: 32, fps: 16, loop: true, sourceImageIds: [279510] },
+    idle: {
+      first: 0,
+      count: 32,
+      fps: 16,
+      loop: true,
+      sourceImageIds: [279510],
+    },
     run: {
       first: 32,
       count: 32,
@@ -90,7 +96,10 @@ const manifest = {
 }
 const atlas = parsePipMotionManifest(manifest)
 assert.ok(atlas)
-assert.equal(parsePipMotionManifest({ ...manifest, status: 'unreviewed' }), null)
+assert.equal(
+  parsePipMotionManifest({ ...manifest, status: 'unreviewed' }),
+  null,
+)
 assert.equal(parsePipMotionManifest({ ...manifest, rows: 1 }), null)
 assert.equal(parsePipMotionManifest({ ...manifest, pivot: [0, 0] }), null)
 assert.equal(

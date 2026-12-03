@@ -42,6 +42,7 @@ import { createBonus } from '../cocoaCounter/bonus'
 import type { BonusRound } from '../cocoaCounter/bonus'
 import { COCOA_MUSIC } from '../cocoaCounter/music'
 import {
+  POUR_TICKS,
   RUSH_AFTER,
   RUSH_HOUR,
   TOPPING_TICKS,
@@ -2547,9 +2548,20 @@ class CocoaCounter implements ArcadeGameInstance {
     if (this.gulls.some((g) => g.row === row && g.state !== 'away')) return null
     // Do not deliberately pour into an approaching snowball. Its knock-off
     // is a miss even with a mop available.
-    if (this.snowballs.some((ball) => ball.row === row && ball.x < TAP_X - 4 && ball.x > next.x)) return null
+    if (this.venue.id === 'rainbow' && this.snowballs.some((ball) => ball.row === row && ball.x < TAP_X - 4 && ball.x > next.x)) return null
     if (next.boss?.kind === 'crab' && next.boss.tell > 0) return null
     if (next.boss?.kind === 'clock') {
+      if (this.venue.id !== 'rainbow') {
+        // Keep the previously verified Clocktower pilot unchanged.
+        const arrival =
+          (this.tick +
+            26 +
+            (TAP_X - next.x) /
+              (MUG_SPEED *
+                COUNTER_FEATURES[this.venue.counters[row]!.feature].mugSpeed)) %
+          360
+        return arrival < 195 || arrival > 340 ? null : next
+      }
       // Estimate against the real changing clock rather than assuming that
       // the fast/slow interval and conveyor direction stay constant in flight.
       const counter = this.venue.counters[row]!

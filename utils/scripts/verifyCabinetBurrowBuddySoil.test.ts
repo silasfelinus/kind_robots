@@ -1384,3 +1384,84 @@ console.log('verifyCabinetBurrowBuddySoil: ok')
   assert.equal(game.save?.garden, checkpoint.garden)
   assert.equal(game.save?.score, checkpoint.score)
 }
+
+
+// Both Buddies share the Warm Deep route, but must each reach the exit.
+{
+  const descent = new WarmDeep(false, undefined, true)
+  const idle = emptyInput()
+  for (let i = 0; i < 400; i++) descent.update(descent.pilot(), idle)
+  assert.ok(descent.y > 0)
+  assert.equal(descent.partner!.y, 0)
+  assert.ok(descent.y <= 8, 'leading Buddy waits in the shared camera')
+  assert.equal(descent.done, false)
+  for (let i = 0; i < 5000 && !descent.done; i++)
+    descent.update(descent.pilot(), descent.pilot(true))
+  assert.ok(descent.done)
+  assert.equal(descent.partner!.y, 47)
+  const escape = new WarmDeep(true, descent, true)
+  for (let i = 0; i < 5000 && !escape.done && !escape.failed; i++)
+    escape.update(escape.pilot(), escape.pilot(true))
+  assert.equal(escape.failed, false)
+  assert.ok(escape.done)
+  assert.equal(escape.partner!.y, 0)
+  const leftBehind = new WarmDeep(true, descent, true)
+  for (let i = 0; i < 300 && !leftBehind.failed; i++)
+    leftBehind.update(leftBehind.pilot(), idle)
+  assert.ok(leftBehind.failed, 'rumble threatens either seat')
+}
+
+// A boss hazard must catch the pink Buddy even when the teal Buddy is safe.
+{
+  const game = burrowBuddy.create({
+    rng: mulberry32(91), sound: { play: () => {} }, demo: false, hiScore: 0, players: 2,
+  }) as unknown as Game & { partner: { player: Mover }; setPlayers(n: number): void }
+  game.startLevel(25)
+  game.beginBoss('wiggleworth')
+  game.boss!.ticks = 80
+  game.boss!.steamRow = 7
+  game.player = { tx: 2, ty: 6, nx: 2, ny: 6, p: 0 }
+  game.partner.player = { tx: 3, ty: 7, nx: 3, ny: 7, p: 0 }
+  const lives = game.lives
+  game.updateBoss()
+  assert.equal(game.lives, lives - 1)
+  assert.ok(game.dead > 0)
+}
+
+// A cleared garden unlocks its trial and persists medals without moving the
+// season checkpoint. The time trial uses ordinary movement and a real clear.
+{
+  const create = (resume?: unknown) => burrowBuddy.create({
+    rng: mulberry32(31), sound: { play: () => {} }, demo: false,
+    hiScore: 0, selectScreen: true, resume,
+  }) as unknown as Game & {
+    records: { cleared: number; medals: number[]; times: number[] }
+    mode: string; scoreBoard: string | null; demoInput(): InputFrame
+  }
+  const game = create()
+  game.update(frame({}, { a: true }))
+  game.enemies = []
+  game.update(frame())
+  assert.equal(game.records.cleared, 1)
+  assert.equal(game.records.medals[0], 5)
+  const checkpoint = game.save!
+  const trial = create(checkpoint)
+  trial.update(frame({}, { down: true }))
+  trial.update(frame({}, { down: true }))
+  trial.update(frame({}, { a: true }))
+  trial.update(frame({}, { down: true }))
+  trial.update(frame({}, { a: true }))
+  assert.notEqual(trial.mode, 'trial', 'uncleared garden stays locked')
+  trial.update(frame({}, { up: true }))
+  trial.update(frame({}, { a: true }))
+  assert.equal(trial.mode, 'trial')
+  assert.equal(trial.scoreBoard, null)
+  for (let i = 0; i < 60 * 60 * 5 && !trial.over; i++)
+    trial.update(trial.demoInput())
+  assert.ok(trial.over)
+  assert.ok(trial.records.times[0]! > 0, 'pilot completes an unlocked trial')
+  assert.equal(trial.save?.garden, checkpoint.garden)
+  assert.equal(trial.save?.score, checkpoint.score)
+  assert.deepEqual(create(trial.save).records, trial.records)
+}
+console.log('Burrow Buddy: shared two-seat Warm Deep escape, boss hazards, trial locks and persistent medals')

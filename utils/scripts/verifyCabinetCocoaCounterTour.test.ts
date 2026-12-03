@@ -16,6 +16,7 @@ import {
   MarshmallowMixup,
   StackTheMugs,
   TeaLeafReading,
+  ToastTheMarshmallows,
 } from '../arcade/cocoaCounter/bonus'
 import {
   RUSH_HOUR,
@@ -37,6 +38,8 @@ import {
   PATRONS,
   UPGRADES,
   VENUES,
+  MAIN_VENUES,
+  rainbowUnlocked,
 } from '../arcade/cocoaCounter/tables'
 import type { PatronId, Topping } from '../arcade/cocoaCounter/tables'
 import { emptyInput, type InputFrame } from '../arcade/types'
@@ -107,6 +110,16 @@ type Game = {
   rules: ReturnType<typeof shiftRules>
   save: unknown
   music: unknown
+  doubleShift: boolean
+  completed: boolean
+  trueEnding: boolean
+  rainbowPending: boolean
+  drinkFor(topping: Topping, row?: number): string
+  nextStep(): void
+  updateShop(input: InputFrame): void
+  nextToServe(row: number): Robot | null
+  finishBonus(): void
+  finishTour(trueEnding: boolean): void
   bonus: { done: boolean } | null
   banner: { text: string; sub?: string; note?: string } | null
   update(input: InputFrame): void
@@ -117,7 +130,9 @@ type Game = {
   roundClear(): void
   spawn(): void
   makeRobot(row: number, x: number, patron: PatronId, color: string): Robot
-  spawnBoss(kind: 'golem' | 'crab' | 'mothership' | 'clock'): void
+  spawnBoss(
+    kind: 'golem' | 'crab' | 'mothership' | 'clock' | 'picnic' | 'rainbow',
+  ): void
   updateRobots(): void
   updateMugs(): void
   serve(robot: Robot, mug: Mug): void
@@ -201,7 +216,7 @@ function pour(game: Game, topping: Topping, row = game.row) {
 {
   assert.deepEqual(
     VENUES.map((v) => v.id),
-    ['snowdrop', 'seaside', 'moonbase', 'clocktower'],
+    ['snowdrop', 'seaside', 'moonbase', 'clocktower', 'campfire', 'rainbow'],
   )
   for (const v of VENUES) {
     assert.equal(v.shifts.length, 4, `${v.id}: four shifts`)
@@ -639,8 +654,26 @@ function pour(game: Game, topping: Topping, row = game.row) {
     const shifts = new Set<string>()
     const phases = new Set<string>()
     let ticks = 0
+    const losses: Array<{
+      venue: number
+      shift: number
+      lives: number
+      why?: string
+      bosses: string[]
+    }> = []
     for (; ticks < 60 * 60 * 60 && !game.over; ticks++) {
+      const lives = game.lives
       game.update(game.demoInput())
+      if (game.lives < lives)
+        losses.push({
+          venue: game.venueIndex,
+          shift: game.shift,
+          lives: game.lives,
+          why: game.banner?.sub,
+          bosses: game.robots
+            .filter((r) => r.boss)
+            .map((r) => r.boss!.kind + ':' + r.boss!.stage + ':' + r.boss!.hp),
+        })
       stages.add(`${game.mode}:${game.stage}:${game.venueIndex}`)
       if (game.mode === 'tour' && game.stage === 'play') {
         shifts.add(`${game.venueIndex}:${game.shift}`)
@@ -649,7 +682,7 @@ function pour(game: Game, topping: Topping, row = game.row) {
       }
       if (ticks % 400 === 0) game.render(g)
     }
-    return { game, stages, shifts, phases, ticks }
+    return { game, stages, shifts, phases, ticks, losses }
   }
   const one = tour(11)
   const again = tour(11)
@@ -669,13 +702,15 @@ function pour(game: Game, topping: Topping, row = game.row) {
     'tour:shop:2',
     'tour:title:3',
     'tour:bonus:3',
-    'tour:tourEnd:3',
-    'endless:play:3',
+    'tour:shop:3',
+    'tour:title:4',
+    'tour:bonus:4',
   ])
     assert.ok(one.stages.has(s), `the pilot reaches ${s}`)
   for (const [index, boss] of [
     [2, 'mothership'],
     [3, 'clock'],
+    [4, 'picnic'],
   ] as const) {
     for (let shift = 1; shift <= RUSH_HOUR; shift++)
       assert.ok(
@@ -689,14 +724,34 @@ function pour(game: Game, topping: Topping, row = game.row) {
       )
   }
   assert.deepEqual(
-    [...one.game.golden],
-    VENUES.map(({ id }) => id),
+    [...one.game.golden].filter((id) => id !== 'rainbow'),
+    MAIN_VENUES.map(({ id }) => id),
   )
-  assert.deepEqual(
-    readCocoaSave(one.game.save),
-    { v: 1, golden: VENUES.map(({ id }) => id), tour: null },
-    'completion keeps every golden mug and retires the tour checkpoint',
+  assert.ok(
+    rainbowUnlocked(one.game.golden),
+    'all five golden mugs unlock the secret',
   )
+  assert.ok(one.stages.has('tour:title:5'), 'the pilot reaches the diner')
+  console.log(
+    'Cocoa full-tour replay:',
+    JSON.stringify({
+      ticks: one.ticks,
+      score: one.game.score,
+      venue: one.game.venueIndex,
+      shift: one.game.shift,
+      stage: one.game.stage,
+      phases: [...one.phases],
+      losses: one.losses,
+    }),
+  )
+  assert.ok(
+    one.stages.has('tour:tourEnd:5'),
+    'the pilot clears the rainbow rush',
+  )
+  const save = readCocoaSave(one.game.save)!
+  assert.equal(save.completed, true)
+  assert.equal(save.trueEnding, true)
+  assert.equal(save.tour, null)
   console.log(
     `tour pilot: score ${one.game.score}, ${one.ticks} ticks, golden ${[...one.game.golden]}`,
   )
@@ -704,6 +759,121 @@ function pour(game: Game, topping: Topping, row = game.row) {
     const r = tour(seed)
     assert.ok(r.game.over && r.game.score <= meta.maxPlausibleScore)
   }
+}
+
+// The final venues use their real mechanics rather than a renamed counter.
+{
+  const game = shiftAt(4, 1)
+  const bear = game.makeRobot(0, 100, 'bear', '#38bdf8')
+  const thief = game.makeRobot(0, 100, 'raccoon', '#38bdf8')
+  assert.ok(
+    PATRONS.bear.push < 1 && PATRONS.bear.tipPoints > PATRONS.thirsty.tipPoints,
+  )
+  assert.equal(thief.stealsTips, true)
+  game.mugs.push({
+    row: 0,
+    x: 160.1,
+    full: true,
+    topping: 'plain',
+    back: false,
+    from: TAP_X,
+  })
+  game.updateMugs()
+  assert.ok(game.mugs[0]!.x < 151, 'log bumper boosts a passing mug')
+  game.robots = [bear]
+  game.render(fakeCtx())
+  const picnic = shiftAt(4, RUSH_HOUR)
+  picnic.spawnBoss('picnic')
+  const regular = picnic.robots[0]!
+  const orders = new Set<Topping>()
+  for (let i = 0; i < 9; i++) {
+    orders.add(regular.order)
+    picnic.bossCatch(regular, {
+      row: regular.row,
+      x: regular.x,
+      full: true,
+      topping: regular.order,
+      back: false,
+      from: TAP_X,
+    })
+  }
+  assert.equal(regular.state, 'leave')
+  assert.deepEqual([...orders].sort(), ['marshmallow', 'plain', 'swirl'])
+  const final = shiftAt(5, RUSH_HOUR)
+  final.spawnBoss('rainbow')
+  assert.equal(final.robots.filter((r) => r.boss).length, 4)
+  assert.ok(final.rainbowPending)
+  assert.equal(new Set(final.robots.map((r) => r.row)).size, 4)
+  const target = final.robots[0]!
+  final.mugs = [
+    {
+      row: target.row,
+      x: 200,
+      full: true,
+      topping: target.order,
+      back: false,
+      from: TAP_X,
+    },
+  ]
+  assert.equal(
+    final.nextToServe(target.row),
+    null,
+    'one delivery in flight per Rainbow Rush counter',
+  )
+  final.mugs = []
+  final.robots = final.robots.slice(1)
+  final.updateRobots()
+  assert.ok(final.robots.some((r) => r.boss?.kind === 'picnic'))
+  assert.equal(final.rainbowPending, false)
+  assert.equal(
+    new Set(
+      [0, 1, 2, 3].flatMap((row) =>
+        (['plain', 'marshmallow', 'swirl'] as const).map((t) =>
+          final.drinkFor(t, row),
+        ),
+      ),
+    ).size,
+    8,
+  )
+  const golden = MAIN_VENUES.map((v) => v.id)
+  assert.ok(rainbowUnlocked(new Set(golden)))
+  assert.equal(rainbowUnlocked(new Set(golden.slice(0, 4))), false)
+  assert.equal(
+    readCocoaSave({
+      v: 1,
+      golden: golden.slice(0, 4),
+      tour: { venue: 5, score: 0, lives: 3, fund: 0, upgrades: [] },
+    })!.tour,
+    null,
+  )
+  const entry = shiftAt(4, RUSH_HOUR)
+  entry.golden = new Set(golden)
+  entry.stage = 'shop'
+  entry.shopCursor = UPGRADES.length
+  entry.lives = 1
+  entry.updateShop(frame({ a: true }, { a: true }))
+  assert.equal(entry.venueIndex, 5)
+  assert.equal(entry.lives, 2, 'five Golden Mugs grant one helper')
+  const checkpoint = readCocoaSave(entry.save)!
+  assert.equal(checkpoint.tour?.lives, 2)
+  const resumed = open({ selectScreen: true, resume: entry.save })
+  resumed.update(frame({ a: true }, { a: true }))
+  assert.equal(
+    resumed.lives,
+    2,
+    'resuming the diner does not grant another helper',
+  )
+  const normal = shiftAt(4, RUSH_HOUR)
+  normal.finishTour(false)
+  assert.equal(readCocoaSave(normal.save)!.completed, true)
+  const double = open({ selectScreen: true, resume: normal.save })
+  assert.ok(double.menu?.items.includes('double'))
+  double.menu!.cursor = double.menu!.items.indexOf('double')
+  double.update(frame({ a: true }, { a: true }))
+  idle(double, 220)
+  assert.equal(double.doubleShift, true)
+  assert.equal(double.rules.robots, tourRules(0, 1).robots * 2)
+  assert.ok(double.rules.empty > tourRules(0, 1).empty)
 }
 
 console.log('verifyCabinetCocoaCounterTour: ok')
@@ -764,6 +934,7 @@ console.log('verifyCabinetCocoaCounterTour: ok')
   for (const bonus of [
     new StackTheMugs(mulberry32(7)),
     new TeaLeafReading(mulberry32(7)),
+    new ToastTheMarshmallows(mulberry32(7)),
   ]) {
     for (let i = 0; i < 1500 && !bonus.done; i++) bonus.update(bonus.pilot())
     assert.ok(bonus.done && bonus.result!.points > 0)

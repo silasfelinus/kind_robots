@@ -103,6 +103,38 @@ export const COCOA_MUSIC: {
         },
       ],
     },
+    campfire: {
+      bpm: 92,
+      stepsPerBeat: 2,
+      tracks: [
+        {
+          steps: 'C5 . E5 . G5 E5 D5 . A4 . C5 . E5 D5 C5 .',
+          type: 'triangle',
+          vol: 0.05,
+        },
+        {
+          steps: 'C3 . G3 . C3 . G3 . A2 . E3 . F2 . G2 .',
+          type: 'triangle',
+          vol: 0.04,
+        },
+      ],
+    },
+    rainbow: {
+      bpm: 132,
+      stepsPerBeat: 2,
+      tracks: [
+        {
+          steps: 'C5 E5 G5 C6 B5 G5 A5 F5 E5 G5 C6 E6 D6 B5 G5 C6',
+          type: 'triangle',
+          vol: 0.05,
+        },
+        {
+          steps: 'C3 . C3 G3 F3 . F3 C4 A2 . E3 . G2 . G3 .',
+          type: 'square',
+          vol: 0.03,
+        },
+      ],
+    },
     clocktower: {
       bpm: 116,
       stepsPerBeat: 2,

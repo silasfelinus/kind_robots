@@ -563,6 +563,65 @@ export class TeaLeafReading implements BonusRound {
   }
 }
 
+export class ToastTheMarshmallows implements BonusRound {
+  readonly id = 'toast' as const
+  done = false
+  result: BonusResult | null = null
+  heat = 0
+  toasted = 0
+  attempts = 0
+  timer = 1200
+  private speed: number
+  constructor(rng: () => number) {
+    this.speed = 1 + rng() * 0.3
+  }
+  update(input: InputFrame) {
+    if (this.done) return
+    this.heat += this.speed
+    if (input.pressed.a || this.heat >= 100) {
+      if (this.heat >= 65 && this.heat <= 82) this.toasted++
+      this.attempts++
+      this.heat = 0
+      this.speed += 0.18
+    }
+    if (--this.timer <= 0 || this.attempts >= 6) {
+      this.done = true
+      this.result = {
+        points: this.toasted * 650,
+        coins: Math.floor(this.toasted / 2),
+        note: this.toasted + ' PERFECT TOASTS',
+      }
+    }
+  }
+  pilot(): InputFrame {
+    const f = emptyInput()
+    if (this.heat >= 70) f.pressed.a = true
+    return f
+  }
+  render(g: CanvasRenderingContext2D, tick: number) {
+    bonusBackdrop(g, BONUSES.toast.name, BONUSES.toast.lines)
+    glow(g, 160, 190, 48, RAMPS.ember[3], 0.7)
+    for (let i = 0; i < 5; i++)
+      shadedOrb(
+        g,
+        134 + i * 13,
+        190 - Math.sin(tick / 9 + i) * 8,
+        10,
+        RAMPS.ember,
+      )
+    marshmallow(g, 160, 144)
+    bevel(g, 55, 104, 210, 16, RAMPS.earth)
+    g.fillStyle = RAMPS.gold[3]
+    g.fillRect(55 + 2.1 * 65, 106, 2.1 * 17, 12)
+    g.fillStyle = RAMPS.cream[4]
+    g.fillRect(55 + 2.1 * Math.min(100, this.heat), 102, 3, 20)
+    drawText(g, this.toasted + '/6 PERFECT', W / 2, 214, {
+      align: 'center',
+      color: RAMPS.gold[4],
+    })
+  }
+}
+
 export function createBonus(
   id: BonusId,
   rng: () => number,
@@ -571,5 +630,6 @@ export function createBonus(
   if (id === 'mixup') return new MarshmallowMixup(rng, level)
   if (id === 'coconuts') return new CatchTheCoconuts(rng, level)
   if (id === 'stack') return new StackTheMugs(rng)
+  if (id === 'toast') return new ToastTheMarshmallows(rng)
   return new TeaLeafReading(rng)
 }

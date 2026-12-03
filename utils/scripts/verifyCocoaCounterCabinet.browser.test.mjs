@@ -17,6 +17,7 @@ const layouts = [
 const venues = [
   { index: 2, id: 'moonbase', boss: 'mothership' },
   { index: 3, id: 'clocktower', boss: 'clock' },
+  { index: 4, id: 'campfire', boss: 'picnic' },
 ]
 const saveKey = 'kr-arcade-saves'
 const shots = process.env.COCOA_COUNTER_SHOTS
@@ -134,6 +135,24 @@ try {
         }
         await page.evaluate(() => window.__cocoa.nextStep())
         await capture(page, `${venue.id}-bonus`, width, height)
+        if (venue.id === 'campfire') {
+          await page.evaluate(() => {
+            const game = window.__cocoa
+            game.golden = new Set([
+              'snowdrop',
+              'seaside',
+              'moonbase',
+              'clocktower',
+              'campfire',
+            ])
+            game.openVenue(5)
+          })
+          await capture(page, 'rainbow-title', width, height)
+          await page.evaluate(() => window.__cocoa.startShift(5))
+          await capture(page, 'rainbow-rush', width, height)
+          await page.evaluate(() => window.__cocoa.finishTour(true))
+          await capture(page, 'rainbow-photo', width, height)
+        }
         assert.deepEqual(errors, [])
       } finally {
         await context.close()

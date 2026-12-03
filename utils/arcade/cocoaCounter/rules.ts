@@ -23,6 +23,8 @@ import {
   RUSH_STEPS,
   UPGRADES,
   VENUES,
+  MAIN_VENUES,
+  rainbowUnlocked,
 } from './tables'
 import type {
   CounterDef,
@@ -118,7 +120,7 @@ export function rushCounts(late: number): {
 
 export function venueForRound(round: number): VenueDef {
   const turn = Math.floor((Math.max(1, round) - 1) / ROUNDS_PER_VENUE)
-  return VENUES[turn % VENUES.length]!
+  return MAIN_VENUES[turn % MAIN_VENUES.length]!
 }
 
 export function unlockedBy(round: number): Unlock[] {
@@ -207,8 +209,13 @@ export function tourRules(venueIndex: number, shift: number): ShiftRules {
     round,
     venue,
     robots: boss ? 0 : Math.round(levelCurve(round, COCOA_CURVES.robots)) + 2,
-    walk: levelCurve(round, COCOA_CURVES.walk),
-    gap: levelCurve(round, COCOA_CURVES.gap) + (boss ? 60 : 0),
+    walk:
+      levelCurve(round, COCOA_CURVES.walk) *
+      (venue.id === 'rainbow' ? 0.85 : 1),
+    gap:
+      levelCurve(round, COCOA_CURVES.gap) +
+      (boss ? 60 : 0) +
+      (venue.id === 'rainbow' ? 30 : 0),
     push: levelCurve(round, COCOA_CURVES.push),
     empty: levelCurve(round, COCOA_CURVES.empty),
     thirst: levelCurve(round, COCOA_CURVES.thirst),
@@ -370,6 +377,7 @@ export type TourSave = {
   lives: number
   fund: number
   upgrades: UpgradeId[]
+  double?: boolean
 }
 
 /** What Cocoa Counter keeps on this device: golden mugs for good, and a tour to continue. */
@@ -377,6 +385,8 @@ export type CocoaSave = {
   v: 1
   golden: VenueId[]
   tour: TourSave | null
+  completed?: boolean
+  trueEnding?: boolean
 }
 
 const VENUE_IDS = new Set<string>(VENUES.map((v) => v.id))
@@ -403,6 +413,7 @@ export function readCocoaSave(raw: unknown): CocoaSave | null {
     t &&
     typeof t === 'object' &&
     count(t.venue, VENUES.length - 1) &&
+    (t.venue !== MAIN_VENUES.length || rainbowUnlocked(new Set(golden))) &&
     count(t.score, 2_000_000) &&
     count(t.lives, 9) &&
     t.lives >= 1 &&
@@ -414,6 +425,7 @@ export function readCocoaSave(raw: unknown): CocoaSave | null {
       score: t.score,
       lives: t.lives,
       fund: t.fund,
+      ...(t.double === true && r.completed === true ? { double: true } : {}),
       upgrades: [
         ...new Set(
           t.upgrades.filter(
@@ -422,5 +434,15 @@ export function readCocoaSave(raw: unknown): CocoaSave | null {
         ),
       ],
     }
-  return { v: 1, golden, tour }
+  return {
+    v: 1,
+    golden,
+    tour,
+    ...(r.completed === true ? { completed: true } : {}),
+    ...(r.trueEnding === true &&
+    r.completed === true &&
+    rainbowUnlocked(new Set(golden))
+      ? { trueEnding: true }
+      : {}),
+  }
 }

@@ -21,7 +21,13 @@ export type DrinkId =
 
 /** A counter's surface: how a mug travels along it. */
 export type CounterFeatureId =
-  'polished' | 'boardwalk' | 'gravity' | 'beltFast' | 'beltSlow' | 'turntable'
+  | 'polished'
+  | 'boardwalk'
+  | 'gravity'
+  | 'beltFast'
+  | 'beltSlow'
+  | 'turntable'
+  | 'bumper'
 
 export type PatronId =
   | 'thirsty'
@@ -39,10 +45,16 @@ export type PatronId =
   | 'critic'
   | 'mothership'
   | 'clock'
+  | 'bear'
+  | 'raccoon'
+  | 'picnic'
+  | 'rainbow'
 
-export type VenueId = 'snowdrop' | 'seaside' | 'moonbase' | 'clocktower'
-export type BossId = 'golem' | 'crab' | 'mothership' | 'clock'
-export type BonusId = 'mixup' | 'coconuts' | 'stack' | 'leaves'
+export type VenueId =
+  'snowdrop' | 'seaside' | 'moonbase' | 'clocktower' | 'campfire' | 'rainbow'
+export type BossId =
+  'golem' | 'crab' | 'mothership' | 'clock' | 'picnic' | 'rainbow'
+export type BonusId = 'mixup' | 'coconuts' | 'stack' | 'leaves' | 'toast'
 
 export type UpgradeId = 'pour' | 'mop' | 'sticky' | 'cozy' | 'card'
 
@@ -160,6 +172,13 @@ export const COUNTER_FEATURES: Record<CounterFeatureId, CounterFeature> = {
     name: 'SLOW BELT',
     mugSpeed: 0.76,
     emptySpeed: 0.8,
+    friction: 0,
+  },
+  bumper: {
+    id: 'bumper',
+    name: 'LOG BUMPERS',
+    mugSpeed: 1,
+    emptySpeed: 0.9,
     friction: 0,
   },
   turntable: {
@@ -382,6 +401,48 @@ export const PATRONS: Record<PatronId, PatronDef> = {
     answer: 'SERVE THE BEAMED GUESTS',
     boss: true,
   },
+  bear: {
+    ...PATRON_BASE,
+    id: 'bear',
+    name: 'SLEEPY BEAR-BOT',
+    short: 'BEAR',
+    tell: 'SLOW SHUFFLE AND A YAWN',
+    answer: 'POUR TWICE AND COLLECT THE BIG TIP',
+    walk: 0.5,
+    push: 0.35,
+    drinkTicks: 100,
+    tipChance: 0.9,
+    tipPoints: 650,
+    tipCoins: 3,
+  },
+  raccoon: {
+    ...PATRON_BASE,
+    id: 'raccoon',
+    name: 'RACCOON-BOT',
+    short: 'RACCOON',
+    tell: 'A GLINT FROM ITS MASK',
+    answer: 'PICK UP TIPS BEFORE IT GETS THERE',
+    walk: 1.1,
+    stealsTips: true,
+  },
+  picnic: {
+    ...PATRON_BASE,
+    id: 'picnic',
+    name: 'THE BIG BEAR PICNIC',
+    short: 'PICNIC',
+    tell: 'A FAMILY OF BEARS WITH A GROWING ORDER LIST',
+    answer: 'READ EVERY NEW ORDER',
+    boss: true,
+  },
+  rainbow: {
+    ...PATRON_BASE,
+    id: 'rainbow',
+    name: 'THE RAINBOW RUSH',
+    short: 'RAINBOW',
+    tell: 'THE REGULARS RETURN TOGETHER',
+    answer: 'SERVE EVERY RETURNING REGULAR',
+    boss: true,
+  },
   clock: {
     ...PATRON_BASE,
     id: 'clock',
@@ -439,6 +500,22 @@ export const BOSSES: Record<BossId, BossDef> = {
     crowd: 4,
     intro: 'WATCH THE BEAM; KEEP THE URNS GROUNDED!',
   },
+  picnic: {
+    id: 'picnic',
+    name: 'THE BIG BEAR PICNIC',
+    hp: [2, 3, 4],
+    bonus: 15000,
+    crowd: 4,
+    intro: 'THE FAMILY WANTS SECONDS! WATCH THE RACCOONS.',
+  },
+  rainbow: {
+    id: 'rainbow',
+    name: 'THE RAINBOW RUSH',
+    hp: [1],
+    bonus: 20000,
+    crowd: 0,
+    intro: 'ALL FIVE REGULARS RETURN!',
+  },
   clock: {
     id: 'clock',
     name: 'GRANDFATHER CLOCK',
@@ -476,6 +553,14 @@ export const BONUSES: Record<BonusId, BonusDef> = {
     id: 'stack',
     name: 'STACK THE MUGS',
     lines: ['A DROPS THE MOVING MUG.', 'ALIGN EACH MUG WITH THE TOWER!'],
+  },
+  toast: {
+    id: 'toast',
+    name: 'TOAST THE MARSHMALLOWS',
+    lines: [
+      'WATCH THE HEAT GAUGE.',
+      'PRESS A IN THE GOLDEN ZONE, NOT TOO LATE!',
+    ],
   },
   leaves: {
     id: 'leaves',
@@ -676,7 +761,102 @@ export const VENUES: readonly VenueDef[] = [
     bonus: 'leaves',
     golden: 'THE PENDULUM MUG',
   },
+  {
+    id: 'campfire',
+    name: 'CAMPFIRE CANTEEN',
+    tagline: 'SWEET COCOA UNDER THE STARS',
+    counters: [
+      { feature: 'bumper' },
+      { feature: 'bumper' },
+      { feature: 'bumper' },
+      { feature: 'bumper' },
+    ],
+    menu: { plain: 'cocoa', marshmallow: 'marshmallow', swirl: 'peppermint' },
+    patrons: ['bear', 'raccoon'],
+    shifts: [
+      {
+        patrons: ['thirsty', 'bear'],
+        orders: ['plain', 'marshmallow'],
+        news: 'SLEEPY BEARS LEAVE BIG TIPS',
+      },
+      {
+        patrons: ['bear', 'raccoon', 'thirsty'],
+        orders: ['plain', 'marshmallow'],
+        news: 'RACCOONS POCKET UNCLAIMED TIPS',
+      },
+      {
+        patrons: ['bear', 'raccoon', 'blob', 'gear', 'vip'],
+        orders: ['plain', 'marshmallow', 'swirl'],
+        news: 'LOG BUMPERS BOOST PASSING MUGS',
+      },
+      {
+        patrons: ['bear', 'raccoon', 'critic', 'teleporter', 'vip'],
+        orders: ['plain', 'marshmallow', 'swirl'],
+        news: 'THE BIG BEAR PICNIC IS COMING',
+      },
+    ],
+    boss: 'picnic',
+    bonus: 'toast',
+    golden: 'THE CAMPFIRE MUG',
+  },
+  {
+    id: 'rainbow',
+    name: 'RAINBOW DINER',
+    tagline: 'THE WHOLE VALLEY CAME TO SING',
+    counters: [
+      { feature: 'boardwalk', gap: { x: 110, w: 14 } },
+      { feature: 'gravity' },
+      { feature: 'beltFast' },
+      { feature: 'turntable' },
+    ],
+    menu: { plain: 'cocoa', marshmallow: 'marshmallow', swirl: 'peppermint' },
+    patrons: [
+      'thirsty',
+      'toddler',
+      'trio',
+      'surfer',
+      'seagull',
+      'vip',
+      'blob',
+      'teleporter',
+      'gear',
+      'cuckoo',
+      'critic',
+      'bear',
+      'raccoon',
+    ],
+    shifts: [
+      {
+        patrons: ['thirsty', 'bear', 'blob'],
+        orders: ['plain', 'marshmallow', 'swirl'],
+        news: 'EVERY COUNTER HAS A DIFFERENT SURFACE',
+      },
+      {
+        patrons: ['raccoon', 'gear', 'cuckoo', 'surfer'],
+        orders: ['plain', 'marshmallow', 'swirl'],
+        news: 'OLD FRIENDS, NEW ORDERS',
+      },
+      {
+        patrons: ['toddler', 'trio', 'seagull', 'teleporter', 'critic', 'vip'],
+        orders: ['plain', 'marshmallow', 'swirl'],
+        news: 'THE WHOLE CROWD RETURNS',
+      },
+      {
+        patrons: ['thirsty', 'bear', 'raccoon', 'blob', 'vip'],
+        orders: ['plain', 'marshmallow', 'swirl'],
+        news: 'ONE LAST SHIFT TOGETHER',
+      },
+    ],
+    boss: 'rainbow',
+    bonus: 'toast',
+    golden: 'THE RAINBOW MUG',
+  },
 ]
+
+export const MAIN_VENUES = VENUES.filter((v) => v.id !== 'rainbow')
+export function rainbowUnlocked(golden: ReadonlySet<string>) {
+  return MAIN_VENUES.every((v) => golden.has(v.id))
+}
 
 export type UpgradeDef = {
   id: UpgradeId
@@ -750,6 +930,8 @@ export const ENDLESS_LADDER: readonly Unlock[] = [
   { kind: 'patron', patron: 'gear', banner: 'NEW: GRUMPY GEAR' },
   { kind: 'patron', patron: 'cuckoo', banner: 'NEW: CUCKOO-BOT' },
   { kind: 'patron', patron: 'critic', banner: 'NEW: CRITIC-BOT' },
+  { kind: 'patron', patron: 'bear', banner: 'NEW: SLEEPY BEAR-BOT' },
+  { kind: 'patron', patron: 'raccoon', banner: 'NEW: RACCOON-BOT' },
 ]
 
 /** The round the old curves stopped climbing at. */

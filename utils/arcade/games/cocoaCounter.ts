@@ -42,6 +42,7 @@ import { createBonus } from '../cocoaCounter/bonus'
 import type { BonusRound } from '../cocoaCounter/bonus'
 import { COCOA_MUSIC } from '../cocoaCounter/music'
 import {
+  POUR_TICKS,
   RUSH_AFTER,
   RUSH_HOUR,
   TOPPING_TICKS,
@@ -86,6 +87,8 @@ import {
   TOPPING_ORDER,
   UPGRADES,
   VENUES,
+  MAIN_VENUES,
+  rainbowUnlocked,
 } from '../cocoaCounter/tables'
 import type {
   BossId,
@@ -235,7 +238,7 @@ type Gull = {
 }
 type Snowball = { row: number; x: number }
 type Stage = 'menu' | 'title' | 'play' | 'bonus' | 'shop' | 'tourEnd'
-type MenuItem = 'continue' | 'tour' | 'endless'
+type MenuItem = 'continue' | 'tour' | 'endless' | 'double'
 type Tip = {
   row: number
   x: number
@@ -818,6 +821,22 @@ const SKINS: Record<VenueId, Skin> = {
     shelf: [STARFISH_SPRITE, JAR_SPRITE, CUPS_SPRITE],
     urn: BLENDER_SPRITE,
   },
+  campfire: {
+    wall: ['#151f18', '#273c21', '#4d502c', '#8a6837', '#bb8b49'],
+    wood: RAMPS.earth,
+    woodDark: RAMPS.rust,
+    board: 'SMORES',
+    shelf: [PLANT_SPRITE, JAR_SPRITE, CUPS_SPRITE],
+    urn: URN_SPRITE,
+  },
+  rainbow: {
+    wall: ['#25113f', '#3f2867', '#7250ad', '#a96bba', '#ef9ed2'],
+    wood: blendRamp(RAMPS.purple, RAMPS.teal, 0.45),
+    woodDark: RAMPS.night,
+    board: 'RAINBOW',
+    shelf: [STARFISH_SPRITE, PINEAPPLE_SPRITE, PLANT_SPRITE],
+    urn: BLENDER_SPRITE,
+  },
   clocktower: {
     wall: ['#24182a', '#412635', '#684035', '#9e6a48', '#d8a36d'],
     wood: RAMPS.earth,
@@ -884,6 +903,10 @@ class CocoaCounter implements ArcadeGameInstance {
   private stage: Stage = 'play'
   private stageTicks = 0
   private venueIndex = 0
+  private doubleShift = false
+  private completed = false
+  private trueEnding = false
+  private rainbowPending = false
   private shift = 1
   private upgrades = new Set<UpgradeId>()
   private golden = new Set<VenueId>()
@@ -916,7 +939,11 @@ class CocoaCounter implements ArcadeGameInstance {
     this.hiScore = options.hiScore
     this.stored = this.demo ? null : readCocoaSave(options.resume)
     this.saveData = this.stored
-    if (this.stored) this.golden = new Set(this.stored.golden)
+    if (this.stored) {
+      this.golden = new Set(this.stored.golden)
+      this.completed = this.stored.completed === true
+      this.trueEnding = this.stored.trueEnding === true
+    }
     this.startRound(1)
     if (options.selectScreen && !this.demo) this.openMenu()
   }
@@ -965,7 +992,16 @@ class CocoaCounter implements ArcadeGameInstance {
     return this.upgrades.has('cozy') ? BIG_SING_TICKS : COZY.singTicks
   }
 
-  private drinkFor(topping: Topping): DrinkId {
+  private drinkFor(topping: Topping, row = this.row): DrinkId {
+    if (this.venue.id === 'rainbow') {
+      const menus: ReadonlyArray<Record<Topping, DrinkId>> = [
+        { plain: 'berry', marshmallow: 'mango', swirl: 'peppermint' },
+        { plain: 'milk', marshmallow: 'stardust', swirl: 'peppermint' },
+        { plain: 'tea', marshmallow: 'cocoa', swirl: 'peppermint' },
+        { plain: 'cocoa', marshmallow: 'marshmallow', swirl: 'peppermint' },
+      ]
+      return menus[row]![topping]
+    }
     return (
       this.venue.menu[topping] ??
       (topping === 'plain'
@@ -983,6 +1019,7 @@ class CocoaCounter implements ArcadeGameInstance {
     const items: MenuItem[] = this.stored?.tour
       ? ['continue', 'tour', 'endless']
       : ['tour', 'endless']
+    if (this.completed) items.push('double')
     this.menu = { items, cursor: 0 }
     this.banner = null
   }
@@ -1001,12 +1038,17 @@ class CocoaCounter implements ArcadeGameInstance {
       this.mode = 'endless'
       this.stage = 'play'
       this.startRound(1)
-    } else this.beginTour(pick === 'continue' ? this.stored!.tour : null)
+    } else
+      this.beginTour(
+        pick === 'continue' ? this.stored!.tour : null,
+        pick === 'double',
+      )
   }
 
   /** Start the Cozy Cafe Tour, fresh or from a saved venue. */
-  private beginTour(from: TourSave | null) {
+  private beginTour(from: TourSave | null, double = false) {
     this.mode = 'tour'
+    this.doubleShift = from?.double === true || double
     if (from) {
       this.score = from.score
       this.lives = from.lives
@@ -1031,6 +1073,7 @@ class CocoaCounter implements ArcadeGameInstance {
       lives: this.lives,
       fund: this.fund,
       upgrades: [...this.upgrades],
+      ...(this.doubleShift ? { double: true } : {}),
     }
     this.writeSave()
   }
@@ -1043,12 +1086,23 @@ class CocoaCounter implements ArcadeGameInstance {
           ? null
           : this.checkpoint
         : (this.stored?.tour ?? null)
-    this.saveData = { v: 1, golden: [...this.golden], tour }
+    this.saveData = {
+      v: 1,
+      golden: [...this.golden],
+      tour,
+      ...(this.completed ? { completed: true } : {}),
+      ...(this.trueEnding ? { trueEnding: true } : {}),
+    }
   }
 
   private startShift(shift: number) {
     this.shift = shift
     this.rules = tourRules(this.venueIndex, shift)
+    if (this.doubleShift) {
+      this.rules.robots *= 2
+      this.rules.empty *= 1.2
+      this.rules.topped = Math.min(0.9, this.rules.topped + 0.2)
+    }
     this.level = this.venueIndex * RUSH_HOUR + shift
     this.stage = 'play'
     this.resetFloor()
@@ -1093,6 +1147,7 @@ class CocoaCounter implements ArcadeGameInstance {
     this.gulls = []
     this.snowballs = []
     this.beamUrn = null
+    this.rainbowPending = false
     this.row = 0
     this.x = TAP_X
     this.pouring = null
@@ -1106,6 +1161,7 @@ class CocoaCounter implements ArcadeGameInstance {
   private nextStep() {
     if (this.mode === 'endless') return this.startRound(this.level + 1)
     if (this.shift < RUSH_HOUR) return this.startShift(this.shift + 1)
+    if (this.venue.id === 'rainbow') return this.finishTour(true)
     this.stage = 'bonus'
     this.bonus = createBonus(this.venue.bonus, this.rng, this.venueIndex)
     this.banner = null
@@ -1121,14 +1177,24 @@ class CocoaCounter implements ArcadeGameInstance {
       sub: `+${result.points}${result.coins ? `  +${result.coins} FUND` : ''}`,
       ticks: 120,
     }
-    if (this.venueIndex + 1 < VENUES.length) {
+    if (
+      this.venueIndex + 1 < MAIN_VENUES.length ||
+      (this.venue.id === 'campfire' && rainbowUnlocked(this.golden))
+    ) {
       this.stage = 'shop'
       this.stageTicks = SHOP_TICKS
       this.shopCursor = 0
-    } else {
-      this.stage = 'tourEnd'
-      this.stageTicks = 360
-    }
+    } else this.finishTour(false)
+  }
+
+  private finishTour(trueEnding: boolean) {
+    this.completed = true
+    this.trueEnding ||= trueEnding
+    this.checkpoint = null
+    this.writeSave()
+    this.stage = 'tourEnd'
+    this.stageTicks = 360
+    if (trueEnding) this.singing = 360
   }
 
   private updateShop(input: InputFrame) {
@@ -1148,6 +1214,12 @@ class CocoaCounter implements ArcadeGameInstance {
       this.sound.play('extra')
       this.floaters.push({ x: W / 2, y: 200, text: `${item.name}!`, life: 60 })
       return
+    }
+    // A one-time helper for earning all five Golden Mugs. Award it on the
+    // actual shop departure only, not on opening a saved diner checkpoint.
+    if (this.venue.id === 'campfire' && rainbowUnlocked(this.golden)) {
+      this.lives = Math.min(9, this.lives + 1)
+      this.sound.play('extra')
     }
     this.openVenue(this.venueIndex + 1)
   }
@@ -1177,10 +1249,16 @@ class CocoaCounter implements ArcadeGameInstance {
         // The tour so far is done: the shift runs on as an Endless Shift.
         this.mode = 'endless'
         this.checkpoint = null
-        this.stored = { v: 1, golden: [...this.golden], tour: null }
+        this.stored = {
+          v: 1,
+          golden: [...this.golden],
+          tour: null,
+          completed: true,
+          ...(this.trueEnding ? { trueEnding: true } : {}),
+        }
         this.writeSave()
         this.stage = 'play'
-        this.startRound(VENUES.length * TOUR_SHIFTS + 1)
+        this.startRound(MAIN_VENUES.length * TOUR_SHIFTS + 1)
       }
       return
     }
@@ -1337,7 +1415,10 @@ class CocoaCounter implements ArcadeGameInstance {
       const color = def.vip
         ? ROBOT_COLORS[3]!
         : ROBOT_COLORS[Math.floor(this.rng() * ROBOT_COLORS.length)]!
-      const n = Math.min(def.group, this.toSpawn)
+      const n = Math.min(
+        def.group * (this.doubleShift && this.mode === 'tour' ? 2 : 1),
+        this.toSpawn,
+      )
       for (let i = 0; i < n; i++)
         this.robots.push(
           this.makeRobot(row, DOOR_X - 2 - i * 11, patron, color),
@@ -1458,21 +1539,44 @@ class CocoaCounter implements ArcadeGameInstance {
           !(r.boss && r.state === 'pushed')
         ) && !(r.state === 'melt' && r.timer <= 0),
     )
+    if (
+      this.rainbowPending &&
+      this.robots.filter((r) => r.boss).length < ROWS
+    ) {
+      const row = [0, 1, 2, 3].find(
+        (r) => !this.robots.some((p) => p.boss && p.row === r),
+      )
+      if (row !== undefined) {
+        this.rainbowPending = false
+        this.spawnBoss('picnic', row)
+      }
+    }
     if (before && !this.robots.some((r) => r.boss)) this.bossServed()
   }
 
   // --- the rush-hour regulars ---------------------------------------------------------------
 
-  private spawnBoss(kind: BossId) {
-    const row = Math.floor(this.rng() * ROWS)
+  private spawnBoss(kind: BossId, fixedRow?: number) {
+    if (kind === 'rainbow') {
+      this.rainbowPending = true
+      const regulars = ['golem', 'crab', 'mothership', 'clock'] as const
+      regulars.forEach((regular, row) => this.spawnBoss(regular, row))
+      return
+    }
+    const row = fixedRow ?? Math.floor(this.rng() * ROWS)
     const robot = this.makeRobot(row, DOOR_X + 6, kind, ROBOT_COLORS[0]!)
-    robot.order = kind === 'crab' ? 'plain' : pickOrder(this.rng, this.rules)
+    robot.order =
+      kind === 'crab'
+        ? 'plain'
+        : kind === 'picnic'
+          ? 'marshmallow'
+          : pickOrder(this.rng, this.rules)
     robot.boss = {
       kind,
       part: 'whole',
       hp: BOSSES[kind].hp[0]!,
       stage: 0,
-      cool: 150,
+      cool: this.venue.id === 'rainbow' ? 210 + row * 95 : 150,
       tell: 0,
       onRow: 0,
       toRow: row,
@@ -1505,8 +1609,32 @@ class CocoaCounter implements ArcadeGameInstance {
       return false
     }
     if (this.singing > 0) return false
+    // Keep all five regulars' original phases, but give the combined encounter
+    // a fair shared attack rhythm rather than five independent opening volleys.
+    const pace = this.venue.id === 'rainbow' ? 0.7 : 1
+    if (boss.kind === 'picnic') {
+      robot.x += (0.11 + boss.stage * 0.025) * pace
+      if (robot.x >= REACH_X - 8) {
+        this.loseMug('THE PICNIC REACHED THE URN', robot.x, rowY(robot.row))
+        return true
+      }
+      if (--boss.cool <= 0) {
+        boss.cool = 360
+        if (!this.robots.some((r) => r.patron === 'raccoon'))
+          this.robots.push(
+            this.makeRobot(
+              (robot.row + 1) % ROWS,
+              DOOR_X + 6,
+              'raccoon',
+              ROBOT_COLORS[4]!,
+            ),
+          )
+      }
+      return false
+    }
     if (boss.kind === 'mothership' || boss.kind === 'clock') {
-      robot.x += boss.kind === 'clock' && this.tick % 360 < 180 ? 0.26 : 0.09
+      robot.x +=
+        (boss.kind === 'clock' && this.tick % 360 < 180 ? 0.26 : 0.09) * pace
       if (robot.x >= REACH_X - 8) {
         this.loseMug('THE REGULAR REACHED THE URN', robot.x, rowY(robot.row))
         return true
@@ -1538,7 +1666,7 @@ class CocoaCounter implements ArcadeGameInstance {
           }
           boss.cool = 420 - boss.stage * 60
         }
-      } else if (--boss.cool <= 0) {
+      } else if (--boss.cool <= 0 && this.regularCanWarn(robot)) {
         boss.tell = 75
         boss.toRow = Math.floor(this.rng() * ROWS)
         this.sound.play('warn')
@@ -1546,14 +1674,24 @@ class CocoaCounter implements ArcadeGameInstance {
       return false
     }
     robot.x +=
-      boss.kind === 'golem'
+      (boss.kind === 'golem'
         ? 0.16 + boss.stage * 0.04
-        : 0.13 + boss.stage * 0.03
+        : 0.13 + boss.stage * 0.03) * pace
     if (robot.x >= REACH_X - 8) {
       this.loseMug('THE REGULAR REACHED THE URN', robot.x, rowY(robot.row))
       return true
     }
     if (boss.tell > 0) {
+      // A moving crab visibly holds the last beat of its warning while a
+      // drink is already on this counter. It can still reject that drink,
+      // but cannot strand it by teleporting away mid-flight.
+      if (
+        this.venue.id === 'rainbow' &&
+        boss.kind === 'crab' &&
+        boss.tell === 1 &&
+        this.comingTo(robot.row) > 0
+      )
+        return false
       if (--boss.tell === 0) {
         if (boss.kind === 'golem') {
           this.snowballs.push({ row: robot.row, x: robot.x + 14 })
@@ -1567,7 +1705,11 @@ class CocoaCounter implements ArcadeGameInstance {
           boss.kind === 'golem' ? 160 - boss.stage * 30 : 210 - boss.stage * 40
       } else if (boss.kind === 'crab' && boss.tell % 8 === 0)
         this.sound.play('blip')
-    } else if (boss.part !== 'body' && --boss.cool <= 0) {
+    } else if (
+      boss.part !== 'body' &&
+      --boss.cool <= 0 &&
+      this.regularCanWarn(robot)
+    ) {
       if (boss.kind === 'golem') boss.tell = 45
       else {
         boss.tell = 54 - boss.stage * 12
@@ -1579,6 +1721,14 @@ class CocoaCounter implements ArcadeGameInstance {
       }
     }
     return false
+  }
+
+  /** One readable warning at a time in the combined finale; all phases still run. */
+  private regularCanWarn(robot: Robot): boolean {
+    return (
+      this.venue.id !== 'rainbow' ||
+      !this.robots.some((r) => r !== robot && !!r.boss && r.boss.tell > 0)
+    )
   }
 
   /** A full mug reaches a regular. */
@@ -1605,6 +1755,28 @@ class CocoaCounter implements ArcadeGameInstance {
     this.sound.play('pop')
     this.fx.burst(robot.x, rowY(robot.row) - 20, this.fxRng, { count: 8 })
     robot.state = 'pushed'
+    if (boss.kind === 'picnic') {
+      robot.timer = 12
+      if (--boss.hp <= 0) {
+        boss.stage++
+        if (boss.stage >= def.hp.length) {
+          robot.state = 'leave'
+          return
+        }
+        boss.hp = def.hp[boss.stage]!
+      }
+      const ladder: Topping[] = ['marshmallow', 'plain', 'marshmallow', 'swirl']
+      robot.order =
+        boss.stage === 2 && boss.hp === 1
+          ? 'swirl'
+          : ladder[(boss.stage + boss.hp) % 3]!
+      this.banner = {
+        text: 'PICNIC ORDER ' + (boss.stage + 1),
+        sub: 'READ THE NEXT DRINK!',
+        ticks: 80,
+      }
+      return
+    }
     if (boss.kind === 'mothership' || boss.kind === 'clock') {
       robot.timer = 12
       if (--boss.hp > 0) return
@@ -1803,7 +1975,12 @@ class CocoaCounter implements ArcadeGameInstance {
         ]
       if (mug.full && !mug.back) {
         const pace = mugPace(counter, mug.from - mug.x)
+        const previous = mug.x
         mug.x -= MUG_SPEED * feature.mugSpeed * pace * this.clockSpeed
+        if (counter.feature === 'bumper' && previous >= 160 && mug.x < 160) {
+          mug.x -= 8
+          this.sound.play('blip')
+        }
         const robot = this.robots.find(
           (r) =>
             r.row === mug.row &&
@@ -1914,7 +2091,7 @@ class CocoaCounter implements ArcadeGameInstance {
       })
       this.sound.play('extra')
     }
-    const rim = DRINKS[this.drinkFor(mug.topping)].rim
+    const rim = DRINKS[this.drinkFor(mug.topping, mug.row)].rim
     this.fx.burst(
       robot.x + 6,
       rowY(robot.row) - 10,
@@ -2390,20 +2567,75 @@ class CocoaCounter implements ArcadeGameInstance {
    * past a boardwalk gap the mug would sink in, not under a seagull, not mid click-clack.
    */
   private nextToServe(row: number): Robot | null {
-    const next = this.waitingOn(row)[this.comingTo(row)]
+    const coming = this.comingTo(row)
+    // In the combined rush, bosses may split, leave or switch counters before
+    // the second mug arrives. Resolve each delivery before queuing another.
+    const rainbowRush = this.venue.id === 'rainbow' && this.shift === RUSH_HOUR
+    if (rainbowRush && coming > 0) return null
+    const next = this.waitingOn(row)[coming]
     if (!next) return null
     if (sinksBefore(this.venue.counters[row]!, TAP_X - 8, next.x)) return null
     if (this.gulls.some((g) => g.row === row && g.state !== 'away')) return null
-    if (next.boss?.kind === 'crab' && next.boss.tell > 0) return null
+    // Do not deliberately pour into an approaching snowball. Its knock-off
+    // is a miss even with a mop available.
+    if (
+      this.venue.id === 'rainbow' &&
+      this.snowballs.some(
+        (ball) => ball.row === row && ball.x < TAP_X - 4 && ball.x > next.x,
+      )
+    )
+      return null
+    if (next.boss?.kind === 'crab') {
+      if (next.boss.tell > 0) return null
+      if (rainbowRush) {
+        // Don't begin a pour if the crab will have time to change rows before
+        // it reaches him. The lower speed bound includes the clock's slow swing.
+        const counter = this.venue.counters[row]!
+        const speed =
+          MUG_SPEED *
+          COUNTER_FEATURES[counter.feature].mugSpeed *
+          0.8 *
+          mugPace(counter, TAP_X - next.x)
+        const flight = 30 + (TAP_X - next.x) / Math.max(0.5, speed)
+        if (next.boss.cool + this.singing < flight) return null
+      }
+    }
     if (next.boss?.kind === 'clock') {
-      const arrival =
-        (this.tick +
-          26 +
-          (TAP_X - next.x) /
-            (MUG_SPEED *
-              COUNTER_FEATURES[this.venue.counters[row]!.feature].mugSpeed)) %
-        360
-      if (arrival < 195 || arrival > 340) return null
+      if (this.venue.id !== 'rainbow') {
+        // Keep the previously verified Clocktower pilot unchanged.
+        const arrival =
+          (this.tick +
+            26 +
+            (TAP_X - next.x) /
+              (MUG_SPEED *
+                COUNTER_FEATURES[this.venue.counters[row]!.feature].mugSpeed)) %
+          360
+        return arrival < 195 || arrival > 340 ? null : next
+      }
+      // Estimate against the real changing clock rather than assuming that
+      // the fast/slow interval and conveyor direction stay constant in flight.
+      const counter = this.venue.counters[row]!
+      const pour =
+        (this.upgrades.has('pour') ? FAST_POUR_TICKS : POUR_TICKS) +
+        (next.order === 'plain' ? 0 : TOPPING_TICKS)
+      let tick = this.tick + pour + 1
+      let x = TAP_X - 8
+      for (; tick < this.tick + 480 && x > next.x + CATCH_RANGE; tick++) {
+        const reverse = next.boss.stage >= 1 && Math.floor(tick / 360) % 2 === 1
+        const feature =
+          COUNTER_FEATURES[
+            reverse && counter.feature === 'beltFast'
+              ? 'beltSlow'
+              : reverse && counter.feature === 'beltSlow'
+                ? 'beltFast'
+                : counter.feature
+          ]
+        const speed = tick % 360 < 180 ? 1.2 : 0.8
+        x -=
+          MUG_SPEED * feature.mugSpeed * mugPace(counter, TAP_X - 8 - x) * speed
+      }
+      const arrival = tick % 360
+      if (arrival < 205 || arrival > 325) return null
     }
     return next
   }
@@ -2505,19 +2737,34 @@ class CocoaCounter implements ArcadeGameInstance {
       cachedLayer(g, 'cocoa-counter-seaside-shack', W, H, (k) =>
         paintCafe(k, VENUES[1]!),
       )
-    } else if (this.venue.id === 'moonbase' || this.venue.id === 'clocktower') {
+    } else if (this.venue.id !== 'snowdrop') {
       const venue = this.venue
       cachedLayer(g, 'cocoa-counter-outside-' + venue.id, W, H, (k) => {
-        k.fillStyle = venue.id === 'moonbase' ? '#11152d' : '#473529'
+        k.fillStyle =
+          venue.id === 'moonbase'
+            ? '#11152d'
+            : venue.id === 'campfire'
+              ? '#10271e'
+              : venue.id === 'rainbow'
+                ? '#28124b'
+                : '#473529'
         k.fillRect(0, 0, W, H)
         for (let row = 0; row < ROWS; row++) {
           const y = rowY(row)
-          if (venue.id === 'moonbase')
+          if (venue.id !== 'clocktower')
             drawStars(k, ROW_STARS[row]!, row * 11, RAMPS.sky)
           for (const x of WINDOWS_X) {
             if (venue.id === 'moonbase')
               shadedOrb(k, x + 16, y - 25, 7, RAMPS.purple)
-            else {
+            else if (venue.id === 'campfire') {
+              drawSprite(k, PINE_SPRITE, x + 14, y - 18, { anchor: 'feet' })
+              glow(k, x + 6, y - 20, 10, RAMPS.ember[3], 0.4)
+            } else if (venue.id === 'rainbow') {
+              for (let i = 0; i < 4; i++) {
+                k.fillStyle = ROBOT_COLORS[(row + i) % ROBOT_COLORS.length]!
+                k.fillRect(x + i * 5, y - 32 + i * 2, 4, 12)
+              }
+            } else {
               shadedOrb(k, x + 14, y - 26, 8, RAMPS.gold)
               k.fillStyle = INK
               k.fillRect(x + 14, y - 32, 1, 7)
@@ -2532,6 +2779,17 @@ class CocoaCounter implements ArcadeGameInstance {
       for (let row = 0; row < ROWS; row++) {
         const feature = venue.counters[row]!.feature
         const y = rowY(row)
+        if (venue.id === 'campfire') {
+          glow(g, URN_X, y - 8, 13, RAMPS.ember[3], 0.55)
+          for (let i = 0; i < 3; i++)
+            shadedOrb(
+              g,
+              URN_X - 5 + i * 5,
+              y - 6 - ((this.tick + i * 3) % 8),
+              3,
+              RAMPS.ember,
+            )
+        }
         if (feature === 'turntable') {
           shadedOrb(g, TAP_X - 26, y + 3, 7, RAMPS.gold)
           drawText(g, 'V', TAP_X - 26, y + 1, { align: 'center', color: INK })
@@ -2670,6 +2928,24 @@ class CocoaCounter implements ArcadeGameInstance {
       g.fillRect(x + 2, y - radius - 2, 2, 2)
       return
     }
+    if (robot.patron === 'bear' || robot.patron === 'raccoon') {
+      const bear = robot.patron === 'bear'
+      shadedOrb(g, x, y - 14, bear ? 11 : 8, bear ? RAMPS.earth : RAMPS.steel, {
+        outline: INK,
+      })
+      for (const side of [-1, 1])
+        shadedOrb(g, x + side * 7, y - 23, 4, bear ? RAMPS.rust : RAMPS.steel, {
+          outline: INK,
+        })
+      g.fillStyle = INK
+      g.fillRect(x - 6, y - 17, 12, bear ? 1 : 4)
+      g.fillStyle = RAMPS.cream[4]
+      g.fillRect(x - 4, y - 16, 2, 1)
+      g.fillRect(x + 2, y - 16, 2, 1)
+      if (!bear && this.tick % 60 < 15)
+        glow(g, x, y - 15, 7, RAMPS.gold[4], 0.55)
+      return
+    }
     if (robot.patron === 'teleporter' && (robot.special ?? 240) < 60)
       glow(g, x, y - 12, 16, RAMPS.purple[4], 0.7)
     if (robot.beam !== undefined) glow(g, x, y - 18, 17, RAMPS.sky[3], 0.6)
@@ -2707,7 +2983,7 @@ class CocoaCounter implements ArcadeGameInstance {
       if (lit || Math.floor((this.tick + robot.phase) / 20) % 2)
         glow(g, bx, top - head + 2, 6, bulb, 0.5)
     }
-    const mug = DRINK_SPRITES[this.drinkFor(robot.order)]
+    const mug = DRINK_SPRITES[this.drinkFor(robot.order, robot.row)]
     const emptyMug = this.venue.id === 'seaside' ? EMPTY_GLASS : EMPTY_MUG
     const hand = def.small ? 7 : 10
     if (robot.state === 'drink') {
@@ -2737,6 +3013,22 @@ class CocoaCounter implements ArcadeGameInstance {
     const boss = robot.boss!
     const y = rowY(robot.row)
     const x = Math.round(robot.x) + this.lean(robot)
+    if (boss.kind === 'picnic') {
+      for (let i = 0; i <= boss.stage; i++) {
+        const px = x - i * 13
+        shadedOrb(g, px, y - 16, 13, RAMPS.earth, { outline: INK })
+        shadedOrb(g, px - 8, y - 28, 5, RAMPS.rust, { outline: INK })
+        shadedOrb(g, px + 8, y - 28, 5, RAMPS.rust, { outline: INK })
+        g.fillStyle = INK
+        g.fillRect(px - 5, y - 19, 3, 2)
+        g.fillRect(px + 2, y - 19, 3, 2)
+      }
+      drawText(g, 'ORDER ' + (boss.stage + 1) + ':' + boss.hp, x, y - 42, {
+        align: 'center',
+        color: RAMPS.gold[4],
+      })
+      return
+    }
     if (boss.kind === 'mothership' || boss.kind === 'clock') {
       if (robot.state === 'melt') return
       const mothership = boss.kind === 'mothership'
@@ -2925,7 +3217,7 @@ class CocoaCounter implements ArcadeGameInstance {
   private renderOrder(g: CanvasRenderingContext2D, robot: Robot) {
     if (robot.state !== 'walk' && robot.state !== 'refuse') return
     const vip = PATRONS[robot.patron].vip
-    const drink = this.drinkFor(robot.order)
+    const drink = this.drinkFor(robot.order, robot.row)
     const small = PATRONS[robot.patron].small
     const x = Math.round(robot.x) + this.lean(robot) + (robot.boss ? 22 : 0)
     const y = rowY(robot.row) + (small ? 9 : 0) - (robot.boss ? 4 : 0)
@@ -3007,7 +3299,7 @@ class CocoaCounter implements ArcadeGameInstance {
     const emptyMug = this.venue.id === 'seaside' ? EMPTY_GLASS : EMPTY_MUG
     drawSprite(
       g,
-      mug.full ? DRINK_SPRITES[this.drinkFor(mug.topping)] : emptyMug,
+      mug.full ? DRINK_SPRITES[this.drinkFor(mug.topping, mug.row)] : emptyMug,
       x + 1,
       y,
       { anchor: 'feet' },
@@ -3109,10 +3401,12 @@ class CocoaCounter implements ArcadeGameInstance {
           ? `CONTINUE: ${VENUES[this.stored!.tour!.venue]!.name}`
           : item === 'tour'
             ? 'THE COZY CAFE TOUR'
-            : 'ENDLESS SHIFT'
+            : item === 'double'
+              ? 'DOUBLE SHIFT'
+              : 'ENDLESS SHIFT'
       const on = i === m.cursor
-      if (on) hudPanel(g, 30, 78 + i * 22, W - 60, 18, RAMPS.earth)
-      drawText(g, label, W / 2, 83 + i * 22, {
+      if (on) hudPanel(g, 30, 78 + i * 18, W - 60, 16, RAMPS.earth)
+      drawText(g, label, W / 2, 82 + i * 18, {
         align: 'center',
         color: on ? '#ffffff' : RAMPS.cream[2],
         outline: INK,
@@ -3121,8 +3415,10 @@ class CocoaCounter implements ArcadeGameInstance {
     const hint =
       m.items[m.cursor] === 'endless'
         ? 'A NEW PATRON EVERY ROUND. NO END.'
-        : 'TWO CAFES SO FAR: SHIFTS, REGULARS, BONUSES'
-    drawText(g, hint, W / 2, 160, {
+        : m.items[m.cursor] === 'double'
+          ? 'TWO PATRONS, FASTER EMPTIES, MORE ORDERS'
+          : 'FIVE CAFES. FIVE GOLDEN MUGS UNLOCK THE DINER.'
+    drawText(g, hint, W / 2, 156, {
       align: 'center',
       color: RAMPS.cream[4],
       outline: INK,
@@ -3137,13 +3433,19 @@ class CocoaCounter implements ArcadeGameInstance {
 
   /** The golden mugs won so far, one slot per venue. */
   private renderGoldenRow(g: CanvasRenderingContext2D, y: number) {
-    drawText(g, `GOLDEN MUGS ${this.golden.size}/${VENUES.length}`, W / 2, y, {
-      align: 'center',
-      color: RAMPS.gold[3],
-      outline: INK,
-    })
-    VENUES.forEach((v, i) => {
-      const x = W / 2 - (VENUES.length - 1) * 10 + i * 20
+    drawText(
+      g,
+      `GOLDEN MUGS ${MAIN_VENUES.filter((v) => this.golden.has(v.id)).length}/${MAIN_VENUES.length}`,
+      W / 2,
+      y,
+      {
+        align: 'center',
+        color: RAMPS.gold[3],
+        outline: INK,
+      },
+    )
+    MAIN_VENUES.forEach((v, i) => {
+      const x = W / 2 - (MAIN_VENUES.length - 1) * 10 + i * 20
       const won = this.golden.has(v.id)
       if (won) glow(g, x, y + 16, 9, RAMPS.gold[3], 0.5)
       drawSprite(g, won ? GOLD_MUG : EMPTY_MUG, x, y + 21, {
@@ -3187,7 +3489,11 @@ class CocoaCounter implements ArcadeGameInstance {
     const won = this.golden.has(v.id)
     drawText(
       g,
-      won ? `${v.golden}: WON!` : `NO SPILLS IN A SHIFT: ${v.golden}`,
+      v.id === 'rainbow'
+        ? 'FIVE GOLDEN MUGS: EXTRA MUG-BOT!'
+        : won
+          ? `${v.golden}: WON!`
+          : `NO SPILLS IN A SHIFT: ${v.golden}`,
       W / 2,
       160,
       { align: 'center', color: RAMPS.gold[4], outline: INK },
@@ -3254,24 +3560,52 @@ class CocoaCounter implements ArcadeGameInstance {
   private renderTourEnd(g: CanvasRenderingContext2D) {
     g.fillStyle = rgba(INK, 0.7)
     g.fillRect(0, 60, W, 130)
-    drawText(g, 'THE TOUR SO FAR!', W / 2, 74, {
-      scale: 2,
-      align: 'center',
-      color: '#ffffff',
-      outline: INK,
-      shadow: RAMPS.ember[1],
-    })
-    drawText(g, 'MORE CAFES ARE COMING SOON.', W / 2, 98, {
-      align: 'center',
-      color: RAMPS.gold[3],
-      outline: INK,
-    })
-    drawText(g, 'THE SHIFT RUNS ON: ENDLESS!', W / 2, 110, {
+    drawText(
+      g,
+      this.venue.id === 'rainbow'
+        ? 'THE RAINBOW PHOTO!'
+        : 'THE TOUR IS COMPLETE!',
+      W / 2,
+      74,
+      {
+        scale: 2,
+        align: 'center',
+        color: '#ffffff',
+        outline: INK,
+        shadow: RAMPS.ember[1],
+      },
+    )
+    drawText(
+      g,
+      this.venue.id === 'rainbow'
+        ? 'ALL THE REGULARS SING TOGETHER'
+        : 'FIVE GOLDEN MUGS OPEN THE DINER',
+      W / 2,
+      98,
+      {
+        align: 'center',
+        color: RAMPS.gold[3],
+        outline: INK,
+      },
+    )
+    drawText(g, 'DOUBLE SHIFT UNLOCKED!', W / 2, 110, {
       align: 'center',
       color: RAMPS.cream[4],
       outline: INK,
     })
     this.renderGoldenRow(g, 140)
+    if (this.venue.id === 'rainbow') {
+      for (let i = 0; i < ROBOT_COLORS.length; i++) {
+        const look = ROBOT_LOOKS.get(ROBOT_COLORS[i]!)!
+        drawSprite(
+          g,
+          look.happy[Math.floor(this.tick / 12) % 2]!,
+          105 + i * 28,
+          186,
+          { anchor: 'feet' },
+        )
+      }
+    }
   }
 
   private renderHud(g: CanvasRenderingContext2D) {
@@ -3723,6 +4057,9 @@ function paintCounter(
     outline: null,
   })
   drawSprite(k, skin.urn, URN_X, y, { anchor: 'feet' })
+  if (counter.feature === 'bumper') {
+    bevel(k, 155, y - 5, 10, 9, RAMPS.gold, { depth: 1 })
+  }
   if (counter.gap) paintGap(k, y, counter.gap)
 }
 
@@ -3782,7 +4119,9 @@ export function cocoaGuide(): ArcadeGuidePage[] {
         ...VENUES.flatMap((v) => [
           `${v.name}:`,
           `  RUSH HOUR: ${BOSSES[v.boss].name}`,
-          `  BONUS: ${BONUSES[v.bonus].name}`,
+          v.id === 'rainbow'
+            ? '  SECRET: ALL FIVE GOLDEN MUGS'
+            : `  BONUS: ${BONUSES[v.bonus].name}`,
         ]),
         'BOARDWALK GAPS SINK SLOW MUGS: SERVE ROBOTS',
         'PAST A FAR GAP ONCE THEY HAVE CROSSED IT.',
@@ -3790,6 +4129,9 @@ export function cocoaGuide(): ArcadeGuidePage[] {
         'BELTS CHANGE SPEED; TURNTABLES REDIRECT EMPTIES.',
         'NO SPILLS IN A SHIFT WINS THE GOLDEN MUG.',
         'PROGRESS SAVES AT EVERY CAFE.',
+        'CAMPFIRE BUMPERS BOOST MUGS.',
+        'DOUBLE SHIFT UNLOCKS AFTER A TOUR CLEAR.',
+        'FIVE GOLDEN MUGS GRANT ONE EXTRA MUG-BOT.',
       ],
     },
     {

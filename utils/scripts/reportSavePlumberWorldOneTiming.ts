@@ -169,6 +169,33 @@ const rustboltRoute: Route = (game, step) => {
   }
 }
 
+/** Replay a known route using real inputs on a normal, saved adventure.
+ * Never call stageClear or set hero positions; the caller owns map navigation.
+ */
+export function driveWorldOneCourse(
+  game: PlumberRun,
+  step: (frame?: InputFrame) => void,
+) {
+  const routes: Record<string, Route> = {
+    '1-h': dripParlourRoute,
+    '1-f': rustboltRoute,
+    '1-sluice': sluicegateRoute,
+  }
+  const route = routes[game.stage.code]
+  if (route) return route(game, step)
+  const pilot = game as unknown as { pilotInput(): InputFrame }
+  for (let ticks = 0; ticks < LIMIT_TICKS; ticks++) {
+    if (game.mode === 'dying') {
+      // A normal adventure has real lives and checkpoint recovery; unlike
+      // the expert benchmark it does not reset the clock for each course.
+      step()
+      continue
+    }
+    if (game.mode !== 'play') break
+    step(pilot.pilotInput())
+  }
+}
+
 function timeRoute(
   node: string,
   course: StageDef,

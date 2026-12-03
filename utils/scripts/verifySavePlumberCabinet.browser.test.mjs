@@ -235,6 +235,96 @@ try {
     await context.close()
   }
   const audioFixture = await bundleCabinetFixture({ realArcadeStore: true })
+  // Decode actual browser image resources and observe the real canvas draws.
+  // These deliberately synthetic plates validate the renderer and viewport,
+  // not the visual quality or availability of the production artwork.
+  const interior = await openCabinet(browser, audioFixture, {
+    slug: 'save-the-plumber',
+    width: 1440,
+    height: 900,
+    routes: [
+      [
+        /\/images\/arcade\/save-the-plumber\/level-types\/(fortress|hush-house|valve-chapel)\.webp$/,
+        (route) =>
+          route.fulfill({
+            contentType: 'image/svg+xml',
+            body: '<svg xmlns="http://www.w3.org/2000/svg" width="1344" height="768"><rect width="1344" height="768" fill="#385b6f"/></svg>',
+          }),
+      ],
+    ],
+  })
+  try {
+    const { page, errors } = interior
+    await page.keyboard.press('Enter')
+    await page.waitForFunction(() =>
+      (window.__plumbers ?? []).some((entry) => !entry.demo),
+    )
+    await page.evaluate(() => {
+      window.__interiorDraws = []
+      const drawImage = CanvasRenderingContext2D.prototype.drawImage
+      CanvasRenderingContext2D.prototype.drawImage = function (image, ...args) {
+        if (
+          image instanceof HTMLImageElement &&
+          image.src.includes('/level-types/')
+        ) {
+          const run = (window.__plumbers ?? [])
+            .filter((entry) => !entry.demo)
+            .at(-1)?.game
+          if (run?.mode === 'play' && this.canvas.closest('#cabinet'))
+            window.__interiorDraws.push({
+              code: run.stage.code,
+              path: new URL(image.src).pathname,
+              loaded: image.complete && image.naturalWidth === 1344,
+            })
+        }
+        return drawImage.call(this, image, ...args)
+      }
+    })
+    for (const [width, height] of [
+      [390, 844],
+      [768, 1024],
+      [1440, 900],
+    ]) {
+      await page.setViewportSize({ width, height })
+      for (const [node, code, plate] of [
+        ['1-h', '1-h', 'hush-house'],
+        ['1-c', '1-c', 'valve-chapel'],
+        ['1-f', '1-f', 'fortress'],
+        ['1-castle', '1-4', 'fortress'],
+      ]) {
+        await page.evaluate((id) => {
+          const game = (window.__plumbers ?? [])
+            .filter((entry) => !entry.demo)
+            .at(-1).game
+          game.mode = 'map'
+          game.mapWalk = null
+          game.mapRevealTimer = 0
+          game.mapNodeId = id
+          game.updateMap({ held: {}, pressed: { a: true } })
+          game.mode = 'play'
+          game.immune = 1000
+          window.__interiorDraws = []
+        }, node)
+        await page.waitForFunction(
+          ({ code, plate }) =>
+            window.__interiorDraws.some(
+              (draw) =>
+                draw.code === code &&
+                draw.loaded &&
+                draw.path.endsWith('/' + plate + '.webp'),
+            ),
+          { code, plate },
+        )
+        const bounds = await page.locator('#cabinet canvas').boundingBox()
+        assert.ok(bounds && bounds.width > 0 && bounds.height > 0)
+        assert.ok(bounds.x >= -1 && bounds.x + bounds.width <= width + 1)
+      }
+      results.push(width + 'px decoded interior plates drawn in-stage')
+    }
+    assert.deepEqual(errors, [])
+  } finally {
+    await interior.context.close()
+  }
   const audio = await openCabinet(browser, audioFixture, {
     slug: 'save-the-plumber',
     width: 1440,

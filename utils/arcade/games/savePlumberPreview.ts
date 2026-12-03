@@ -1088,6 +1088,7 @@ export class PlumberRun implements ArcadeGameInstance {
   private pilotHold = 0
   private pilotRight = true
   private pilotSeek: number | null = null
+  private pilotPressureEscape: -1 | 0 | 1 = 0
 
   constructor(options: ArcadeGameOptions, run: PlumberRunOptions = {}) {
     this.demo = options.demo
@@ -2446,6 +2447,7 @@ export class PlumberRun implements ArcadeGameInstance {
     // A jump pressed as she fell (or as the last stage ended) is not replayed here.
     this.jumpBuffer = 0
     this.grace = 0
+    this.pilotPressureEscape = 0
     this.hearts = HEARTS
     this.airPressure = AIR_PRESSURE_CAPACITY
     this.airDockActive = false
@@ -7300,6 +7302,18 @@ export class PlumberRun implements ArcadeGameInstance {
       if (!this.ground && hero.vy < 0) input.held.a = true
       return input
     }
+    // Finish an escape jump in its original direction. Recomputing the
+    // direction each frame can reverse her above the boss and land on it.
+    if (boss.kind === 'pressure' && this.pilotPressureEscape) {
+      if (this.ground) this.pilotPressureEscape = 0
+      else {
+        if (this.pilotPressureEscape > 0) input.held.right = true
+        else input.held.left = true
+        input.held.a = true
+        input.held.b = true
+        return input
+      }
+    }
     const flee = () => {
       const away = dx > 0 ? -1 : 1
       const row = Math.floor((hero.y + TALL - 4) / TILE)
@@ -7310,6 +7324,15 @@ export class PlumberRun implements ArcadeGameInstance {
       )
       // Pinned against the arena wall: hop over the boss instead.
       if (cornered) {
+        if (boss.kind === 'pressure' && this.ground && boss.state !== 'burst') {
+          this.pilotPressureEscape = away < 0 ? 1 : -1
+          if (away < 0) input.held.right = true
+          else input.held.left = true
+          input.pressed.a = true
+          input.held.a = true
+          input.held.b = true
+          return
+        }
         if (boss.state !== 'walk' || Math.abs(dx) < 56) return
         if (away < 0) input.held.right = true
         else input.held.left = true

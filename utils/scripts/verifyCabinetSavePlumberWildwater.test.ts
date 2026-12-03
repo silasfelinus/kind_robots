@@ -271,7 +271,9 @@ const backward = meterDef.wildwater!
 assert.equal(backward.name, 'Meter Runs Backward')
 const meter = new PlumberRun(options, { customLevel: meterDef })
 frame(meter)
-const lift = meter.platforms.find((platform) => platform.kind === 'lift')!
+const lift = meter.platforms.find(
+  (platform) => platform.kind === 'lift' && platform.baseX < 20 * TILE,
+)!
 assert.ok(lift)
 walkTo(meter, 9)
 frame(meter, [], ['down'])

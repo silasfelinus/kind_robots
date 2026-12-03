@@ -417,6 +417,97 @@ function copperHouseRow(row: number): string {
   }).join('')
 }
 
+// Mandatory meter-works expedition, between the dial and final descent.
+// Each sector changes the movement problem rather than extending one corridor.
+export const METER_WORKS_START = 330
+const METER_SECTOR_WIDTH = 200
+export const METER_WORKS_LENGTH = 4 * METER_SECTOR_WIDTH
+export const METER_RAIL = {
+  from: METER_WORKS_START + 410,
+  to: METER_WORKS_START + 585,
+  speed: 2,
+}
+
+function meterWorksRow(row: number): string {
+  return Array.from({ length: METER_WORKS_LENGTH }, (_, index) => {
+    const sector = Math.floor(index / METER_SECTOR_WIDTH)
+    const col = index % METER_SECTOR_WIDTH
+    let floor = 14
+    let belt = '#'
+    let ramp = ''
+    // Intake: counterflow and forward belts, with low inspection beams.
+    if (sector === 0) {
+      if ((col >= 20 && col < 48) || (col >= 104 && col < 132))
+        belt = '<'
+      if ((col >= 58 && col < 88) || (col >= 148 && col < 174))
+        belt = '>'
+      if (
+        row === 12 &&
+        ((col >= 34 && col < 44) || (col >= 113 && col < 123))
+      )
+        return 'B'
+    }
+    // Sump: descend beneath the intake and climb back to the dial level.
+    if (sector === 1) {
+      if (col >= 28 && col < 33) {
+        floor = 14 + col - 28
+        ramp = '\\'
+      } else if (col >= 33 && col < 154) floor = 19
+      else if (col >= 154 && col < 159) {
+        floor = 18 - (col - 154)
+        ramp = '/'
+      }
+      if (col === 65 && row === 15) return 'L'
+      if (col === 124 && row === 15) return 'L'
+      if (col >= 85 && col < 98 && row === 15) return '='
+      if (col >= 87 && col < 97 && row === 14 && col % 2 === 1)
+        return 'o'
+    }
+    // Governor: the camera advances through a timing corridor. The
+    // floor stays recoverable and the belts assist rather than trap her.
+    if (sector === 2) {
+      if (col >= 42 && col < 44) {
+        floor = 13 - (col - 42)
+        ramp = '/'
+      } else if (col >= 44 && col < 106) floor = 12
+      else if (col >= 106 && col < 108) {
+        floor = 12 + col - 106
+        ramp = '\\'
+      }
+      if (col >= 65 && col < 92) belt = '>'
+      if (col >= 132 && col < 153 && row === 10) return '='
+    }
+    // Pressure gallery: alternating high and low routes, with powered
+    // maintenance decks and steam vents before the existing roller descent.
+    if (sector === 3) {
+      if (col >= 30 && col < 33) {
+        floor = 13 - (col - 30)
+        ramp = '/'
+      } else if (col >= 33 && col < 76) floor = 11
+      else if (col >= 76 && col < 79) {
+        floor = 11 + col - 76
+        ramp = '\\'
+      }
+      if (col === 101 && row === 9) return 'P'
+      if (col === 146 && row === 9) return 'L'
+      if (
+        row === 9 &&
+        ((col >= 111 && col < 120) || (col >= 159 && col < 170))
+      )
+        return '='
+      if (row === floor - 1 && (col === 53 || col === 181)) return '^'
+    }
+    if (row === floor && ramp) return ramp
+    if (row === floor) return belt
+    if (row > floor) return '#'
+    if (row === floor - 1) {
+      if (col === 190 && sector !== 2) return 'K'
+      if (col > 7 && col < 186 && col % 13 === 0) return 'o'
+    }
+    return '.'
+  }).join('')
+}
+
 export const WORLD_ONE: StageDef[] = [
   {
     code: '1-1',
@@ -563,6 +654,7 @@ export const WORLD_ONE: StageDef[] = [
     },
     secretExit: { col: 165, row: 6 },
     secretWheel: { col: 55, row: 8 },
+    autoScroll: METER_RAIL,
     // The final meter descent: shifting maintenance steps above a long ramp.
     // Rollers approach uphill underneath the platforms, so the high line is safer.
     rows: [
@@ -590,7 +682,12 @@ export const WORLD_ONE: StageDef[] = [
       '#########D########################D#########################################################################################################################################....................########################################################...................#########################################################################################################################################################',
       '############################################################################################################################################################################....................########################################################...................#########################################################################################################################################################',
       '############################################################################################################################################################################....................########################################################...................#########################################################################################################################################################',
-    ],
+    ].map(
+      (line, row) =>
+        line.slice(0, METER_WORKS_START) +
+        meterWorksRow(row) +
+        line.slice(METER_WORKS_START),
+    ),
   },
   {
     code: '1-4',

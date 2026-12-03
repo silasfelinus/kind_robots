@@ -7,8 +7,14 @@
 // bopped, and a right-and-jump run over the hill reaches the goal.
 import assert from 'node:assert/strict'
 import {
+  METER_RAIL,
+  METER_WORKS_LENGTH,
+  METER_WORKS_START,
   RAINY_GARDEN_LENGTH,
   RAINY_GARDEN_START,
+  SOLID_BELT_LEFT,
+  SOLID_BELT_RIGHT,
+  SOLID_BLOCK,
   SOLID_SLOPE_DOWN,
   SOLID_SLOPE_UP,
   TILE,
@@ -225,9 +231,9 @@ console.log(
   game.loadStage(2)
   game.mode = 'play'
   assert.equal(game.stage.code, '1-3')
-  assert.equal(game.stage.cols, 420)
+  assert.equal(game.stage.cols, 420 + METER_WORKS_LENGTH)
   const decks = game.platforms
-    .filter((p) => p.kind === 'lift' && p.baseX > 340 * TILE)
+    .filter((p) => p.kind === 'lift' && p.baseX > (340 + METER_WORKS_LENGTH) * TILE)
     .sort((a, b) => a.baseX - b.baseX)
   assert.equal(decks.length, 3)
   assert.ok(decks[0]!.baseY < decks[1]!.baseY)
@@ -245,11 +251,11 @@ console.log(
     }
   }
   const rollers = game.foes
-    .filter((f) => f.kind === 'rivet-roller' && f.homeX > 350 * TILE)
+    .filter((f) => f.kind === 'rivet-roller' && f.homeX > (350 + METER_WORKS_LENGTH) * TILE)
     .sort((a, b) => a.homeX - b.homeX)
   assert.equal(rollers.length, 3)
   game.foes.splice(0, game.foes.length, ...rollers)
-  game.hero.x = 349 * TILE + TILE / 2
+  game.hero.x = (349 + METER_WORKS_LENGTH) * TILE + TILE / 2
   game.hero.y = 14 * TILE - HERO_TALL
   game.hero.vx = game.hero.vy = 0
   game.ground = true
@@ -266,7 +272,7 @@ console.log(
   const game = createSavePlumberPreview(options())
   game.loadStage(2)
   game.mode = 'play'
-  game.hero.x = 347 * TILE + TILE / 2
+  game.hero.x = (347 + METER_WORKS_LENGTH) * TILE + TILE / 2
   game.hero.y = 14 * TILE - HERO_TALL
   game.hero.vx = game.hero.vy = 0
   game.ground = true
@@ -281,3 +287,44 @@ console.log(
   assert.equal(game.deaths, 0)
 }
 console.log('Save the Plumber Buried Meter moving-step descent: OK')
+
+// The expedition has distinct mandatory movement states, with the original
+// final descent moved intact. Verify the new terrain and the full cold route.
+{
+  const game = createSavePlumberPreview(options())
+  game.loadStage(2)
+  game.mode = 'play'
+  const start = METER_WORKS_START
+  assert.equal(solidAt(game, start + 25, 14), SOLID_BELT_LEFT)
+  assert.equal(solidAt(game, start + 70, 14), SOLID_BELT_RIGHT)
+  assert.equal(solidAt(game, start + 36, 12), SOLID_BLOCK)
+  assert.equal(solidAt(game, start + 228, 14), SOLID_SLOPE_DOWN)
+  assert.equal(solidAt(game, start + 354, 18), SOLID_SLOPE_UP)
+  assert.ok(
+    game.checkpoints.filter(
+      (checkpoint) =>
+        checkpoint.x > start * TILE &&
+        checkpoint.x < (start + METER_WORKS_LENGTH) * TILE,
+    ).length >= 3,
+  )
+
+  // Start at the governor threshold, observe the actual rail, then follow
+  // the same predictive inputs as the campaign replay until it releases.
+  game.hero.x = METER_RAIL.from * TILE + TILE / 2
+  game.hero.y = 14 * TILE - HERO_TALL
+  game.hero.vx = game.hero.vy = 0
+  game.ground = true
+  frame(game)
+  assert.notEqual(game.scrollRail, null)
+  const pilot = game as unknown as { pilotInput(): InputFrame }
+  for (let tick = 0; tick < 3600 && game.scrollRail !== null; tick++)
+    game.update(pilot.pilotInput())
+  assert.equal(game.scrollRail, null)
+  assert.ok(game.hero.x >= METER_RAIL.to * TILE)
+  assert.equal(game.deaths, 0)
+
+  const clear = measureClearTime(2)
+  assert.ok(clear.cleared, 'the expedition and original descent clear')
+  assert.equal(clear.deaths, 0, 'expert route clears without deaths')
+  console.log(`Buried Meter expedition full route: ${clear.seconds}s`)
+}

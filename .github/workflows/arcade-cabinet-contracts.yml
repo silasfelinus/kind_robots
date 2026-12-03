@@ -20,6 +20,7 @@ on:
       - 'utils/scripts/verifyRoverRambleRally.test.ts'
       - 'utils/scripts/verifyCabinetBurrowBuddySoil.test.ts'
       - 'utils/scripts/verifyBurrowBuddySpring.test.ts'
+      - 'utils/scripts/verifyBurrowBuddyYear.test.ts'
       - 'utils/scripts/verifyCabinetRepairRampage.test.ts'
       - 'utils/scripts/verifyCabinetRepairRampageWindows.test.ts'
       - 'utils/scripts/verifyCabinetRepairRampagePilot.test.ts'
@@ -177,6 +178,12 @@ jobs:
         run: npx tsx utils/scripts/verifyBurrowBuddySpring.test.ts
         env:
           BURROW_SPRING_REPLAY: cabinet-contract-shots/burrow-buddy/spring-replay.json
+      - name: Burrow Buddy — continuous full-year input acceptance
+        if: always()
+        run: npx tsx utils/scripts/verifyBurrowBuddyYear.test.ts
+        env:
+          BURROW_SPRING_REPLAY: cabinet-contract-shots/burrow-buddy/spring-replay.json
+          BURROW_YEAR_REPLAY: cabinet-contract-shots/burrow-buddy/year-replay.json
       - name: Burrow Buddy — twelve gardens and Potting Shed at 390/768/1440
         if: always()
         run: node utils/scripts/verifyBurrowBuddyCabinet.browser.test.mjs

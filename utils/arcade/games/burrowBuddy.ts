@@ -2217,6 +2217,11 @@ class BurrowBuddy implements ArcadeGameInstance {
     return !e.surfacing && !(e.inflate === 0 && e.ghost && !e.fleeing)
   }
 
+  /** A calm snail facing a puff fired in direction `d`: its shell bounces it back. */
+  private shellFacing(e: Enemy, d: Dir): boolean {
+    return e.kind === 'snail' && e.inflate === 0 && (d + 2) % 4 === e.facing
+  }
+
   private near(e: Enemy, c: { x: number; y: number }, r = 10): boolean {
     const p = this.enemyPos(e)
     return Math.abs(p.x - c.x) < r && Math.abs(p.y - c.y) < r
@@ -3079,12 +3084,14 @@ class BurrowBuddy implements ArcadeGameInstance {
       } else {
         s.drop += SLUMP_FALL
         this.crushUnderSlump(s)
+        if (!this.slumps.includes(s)) return
         if (s.drop < T) continue
         this.shiftSlump(s)
         s.drop = 0
         this.slumpEcho = { ticks: CHAIN_WINDOW, chain: s.chain }
         // Once sliding it keeps going until something solid is under it.
         if (!undercut(s.cells, this.slumpWorld)) this.landSlump(s)
+        if (!this.slumps.includes(s)) return
       }
     }
   }
@@ -3122,7 +3129,10 @@ class BurrowBuddy implements ArcadeGameInstance {
             b.hp = 1
             b.x = 11
             this.sound.play('boom')
-          } else this.advanceBoss()
+          } else {
+            this.advanceBoss()
+            if (!this.slumps.includes(s)) return
+          }
         }
       }
       for (const e of [...this.enemies]) {
@@ -3207,9 +3217,14 @@ class BurrowBuddy implements ArcadeGameInstance {
     this.lastSlump = { crushed, chain: s.chain, bonus }
     this.checkGoldenBeet(crushed)
     s.crushed = 0
-    if (this.boss?.kind === 'glacier' && this.boss.phase === 3) {
-      // Never strand the player if the only block misses the rolling mole.
-      this.loadGarden(bossArena('glacier'))
+    if (
+      this.boss &&
+      ((this.boss.kind === 'glacier' && this.boss.phase === 3) ||
+        (this.boss.kind === 'tangle' && this.boss.phase === 1))
+    ) {
+      // Rebuild spent blocks without restoring a defeated tendril. A missed
+      // drop must never make the encounter impossible to finish.
+      this.loadGarden(bossArena(this.boss.kind))
       this.resetPlayer()
       this.boss.ticks = 0
       this.announceBoss()
@@ -3303,6 +3318,20 @@ class BurrowBuddy implements ArcadeGameInstance {
   // --- attract-mode pilot -----------------------------------------------------
 
   private demoInput(): InputFrame {
+    const frame = this.pilotInput()
+    if (this.level < 13 || this.deep || this.shed || moving(this.player))
+      return frame
+    const me = this.playerTile()
+    const names = ['up', 'right', 'down', 'left'] as const
+    for (let d = 0; d < 4; d++) {
+      if (!frame.held[names[d]!]) continue
+      if (this.frozen(me.tx + DX[d]!, me.ty + DY[d]!)) frame.pressed.a = true
+      break
+    }
+    return frame
+  }
+
+  private pilotInput(): InputFrame {
     if (this.deep) return this.deep.pilot()
     const held = {
       up: false,
@@ -3314,6 +3343,12 @@ class BurrowBuddy implements ArcadeGameInstance {
       start: false,
     }
     const frame: InputFrame = { held, pressed: { ...held } }
+    if (this.shed) {
+      if (this.canBuy('buddy') && this.shedChoice === 0)
+        frame.pressed.a = this.tick % 2 === 0
+      else frame.pressed.b = true
+      return frame
+    }
     if (this.ending) {
       frame.pressed.a = true
       return frame
@@ -3337,7 +3372,11 @@ class BurrowBuddy implements ArcadeGameInstance {
         ty = ny
         const c = centre(tx, ty)
         const hit = this.enemies.some(
-          (e) => this.puffable(e) && e.curl === 0 && this.near(e, c),
+          (e) =>
+            this.puffable(e) &&
+            e.curl === 0 &&
+            !this.shellFacing(e, d) &&
+            this.near(e, c),
         )
         if (hit) {
           held[names[d]] = true
@@ -3355,13 +3394,20 @@ class BurrowBuddy implements ArcadeGameInstance {
       if (
         b.kind === 'wiggleworth' &&
         b.phase === 1 &&
-        b.ticks % 180 < 110 &&
-        me.ty === b.steamRow
+        b.ticks % 180 > 0 &&
+        b.ticks % 180 < 110
       ) {
-        target = { x: me.tx, y: me.ty === ROWS - 1 ? me.ty - 1 : me.ty + 1 }
+        // Stay off the warned row for the entire rumble. Returning to the
+        // firing position as soon as Buddy leaves it causes a fatal oscillation.
+        if (me.ty === b.steamRow) {
+          target = { x: me.tx, y: me.ty === ROWS - 1 ? me.ty - 1 : me.ty + 1 }
+        } else {
+          return frame
+        }
       } else if (b.kind === 'tangle' && b.phase === 2) {
-        const y = [3, 4, 5, 6, 7, 8, 9, 10].find((row) => !this.isDug(8, row))
-        target = { x: 8, y: y ?? 11 }
+        // The heart needs a continuous linked water channel, not merely
+        // a column of dug tiles. Use the same gravity-fed route as gardens.
+        return this.pilotWater(frame, { x: b.x, y: b.y })
       } else if (
         (b.kind === 'thimble' && b.phase === 3) ||
         (b.kind === 'tangle' && b.phase === 1) ||
@@ -3369,18 +3415,52 @@ class BurrowBuddy implements ArcadeGameInstance {
       ) {
         const block =
           b.kind === 'tangle' && b.hp === 1 ? this.slumps[1] : this.slumps[0]
-        const cut = block?.cells
-          .flatMap((c) => [
-            { x: c.x - 1, y: c.y },
-            { x: c.x + 1, y: c.y },
-            { x: c.x, y: c.y + 1 },
-          ])
-          .find(
-            (c) =>
-              this.inField(c.x, c.y) &&
-              !this.solidAt(c.x, c.y) &&
-              !this.isDug(c.x, c.y),
-          )
+        // Glacier rolls beneath the block late in each 240-tick cycle.
+        // Finish the side cuts first, leaving a support below Buddy to
+        // control the release. Wait beneath the freed block until its
+        // 45-tick warning plus fall time aligns with the rolling boss.
+        if (b.kind === 'glacier' && block) {
+          if (
+            block.state === 'held' &&
+            slumpFree(block.cells, this.slumpWorld) &&
+            leadingCells(block.cells).some(
+              (c) => c.x === me.tx && c.y === me.ty,
+            )
+          ) {
+            const phase = b.ticks % 240
+            if (phase >= 115 && phase <= 145) held.down = true
+            return frame
+          }
+          if (block.state !== 'held') {
+            if (
+              leadingCells(block.cells).some(
+                (c) => c.x === me.tx && c.y >= me.ty,
+              )
+            )
+              held.left = true
+            return frame
+          }
+        }
+        const cut = (
+          b.kind === 'glacier' && block
+            ? [
+                ...block.cells.flatMap((c) => [
+                  { x: c.x - 1, y: c.y },
+                  { x: c.x + 1, y: c.y },
+                ]),
+                ...leadingCells(block.cells),
+              ]
+            : (block?.cells ?? []).flatMap((c) => [
+                { x: c.x - 1, y: c.y },
+                { x: c.x + 1, y: c.y },
+                { x: c.x, y: c.y + 1 },
+              ])
+        ).find(
+          (c) =>
+            this.inField(c.x, c.y) &&
+            !this.solidAt(c.x, c.y) &&
+            !this.isDug(c.x, c.y),
+        )
         target = cut ?? { x: 5, y: 8 }
       } else if (b.kind === 'kettle' && b.phase === 2) {
         const missing = [4, 5, 6, 7].find((y) => !this.isDug(b.x, y))
@@ -3421,6 +3501,7 @@ class BurrowBuddy implements ArcadeGameInstance {
       return frame
     }
     if (!this.enemies.length && !this.objectiveComplete()) {
+      if (this.plan.objective === 'water-roots') return this.pilotWater(frame)
       let target =
         this.plan.objective === 'plant-seeds' && !this.carryingSeed
           ? { x: me.tx, y: 0 }
@@ -3465,14 +3546,19 @@ class BurrowBuddy implements ArcadeGameInstance {
       }
       return frame
     }
+    const sealed = this.pilotSealed(frame, me, reach)
+    if (sealed) return sealed
     // Otherwise line up with the nearest grub two or three tiles out, then
     // dig toward it to break into its tunnel (and puff next frame).
     const away = (c: { tx: number; ty: number }) =>
       Math.abs(c.tx - me.tx) + Math.abs(c.ty - me.ty)
-    const grump = this.enemies
+    const grumpEnemy = this.enemies
       .filter((e) => !e.ghost)
-      .map((e) => e.m)
-      .sort((a, b) => away(a) - away(b))[0]
+      .sort((a, b) => away(a.m) - away(b.m))[0]
+    const grump = grumpEnemy?.m
+    // A puff into a calm snail's face bounces off its shell: flank it instead.
+    const shelled = (d: Dir) =>
+      !forStone && !!grumpEnemy && this.shellFacing(grumpEnemy, d)
     // With no grump close by, a cracked stone nearby is worth pushing open for its tool.
     const cracked = [...this.stones]
       .filter(([, s]) => s.cracked)
@@ -3504,6 +3590,8 @@ class BurrowBuddy implements ArcadeGameInstance {
         const sy = Math.sign(target.ty - c.y)
         for (let n = 1; n < distance; n++)
           if (blocked(c.x + sx * n, c.y + sy * n)) firingLane = false
+        const lane: Dir = sx === 0 ? (sy > 0 ? 2 : 0) : sx > 0 ? 1 : 3
+        if (shelled(lane)) firingLane = false
       }
       const dangerous = this.enemies.some((e) => {
         if (e.ghost || e.inflate > 0 || e.kind === 'firefly') return false
@@ -3535,6 +3623,7 @@ class BurrowBuddy implements ArcadeGameInstance {
       !forStone &&
       (dx === 0 || dy === 0) &&
       dist > 1 &&
+      !shelled(toward) &&
       !blocked(me.tx + DX[toward]!, me.ty + DY[toward]!)
     ) {
       held[names[toward]] = true
@@ -3545,6 +3634,202 @@ class BurrowBuddy implements ArcadeGameInstance {
           held[names[d]] = true
           break
         }
+      }
+    }
+    return frame
+  }
+
+  /**
+   * Grumps that never ghost can pace a closed pocket forever. Chasing them
+   * from outside mirrors their steps. Instead wait beside a pocket end with a
+   * long straight run, step in once every grump there has paced far enough
+   * away, and let the lined-up puff check fire on arrival.
+   */
+  private pilotSealed(
+    frame: InputFrame,
+    me: { tx: number; ty: number },
+    reach: number,
+  ): InputFrame | null {
+    const names = ['up', 'right', 'down', 'left'] as const
+    if (
+      !this.enemies.length ||
+      this.enemies.some(
+        (e) => e.ghost || e.surfacing || e.inflate > 0 || GRUMPS[e.kind].ghosts,
+      )
+    )
+      return null
+    const pocketOf = (x: number, y: number) => {
+      const found = new Set([cellKey(x, y)])
+      const todo = [{ x, y }]
+      for (let i = 0; i < todo.length; i++) {
+        const c = todo[i]!
+        for (let d = 0; d < 4; d++) {
+          const nx = c.x + DX[d]!
+          const ny = c.y + DY[d]!
+          const key = cellKey(nx, ny)
+          if (found.has(key) || ny < 1 || !this.inField(nx, ny)) continue
+          if (!this.isDug(nx, ny) || this.turnipAt(nx, ny)) continue
+          if (!this.linked(c.x, c.y, nx, ny)) continue
+          found.add(key)
+          todo.push({ x: nx, y: ny })
+        }
+        if (found.size > 16) break
+      }
+      return found
+    }
+    const mine = pocketOf(me.tx, me.ty)
+    const closed = new Set<number>()
+    for (const e of this.enemies) {
+      const q = this.enemyTile(e)
+      if (mine.has(cellKey(q.tx, q.ty))) return null
+      for (const key of pocketOf(q.tx, q.ty)) closed.add(key)
+    }
+    const away = (e: { m: { tx: number; ty: number } }) =>
+      Math.abs(e.m.tx - me.tx) + Math.abs(e.m.ty - me.ty)
+    const target =
+      this.enemies.find((e) => e.queen) ??
+      [...this.enemies].sort((a, b) => away(a) - away(b))[0]!
+    const t = this.enemyTile(target)
+    const pocket = pocketOf(t.tx, t.ty)
+    if (pocket.size > 16) return null
+    const inside = this.enemies.filter((e) =>
+      pocket.has(cellKey(this.enemyTile(e).tx, this.enemyTile(e).ty)),
+    )
+    const blocked = (x: number, y: number) =>
+      y < 1 || !this.inField(x, y) || this.solidAt(x, y) || this.turnipAt(x, y)
+    // Every entry: Buddy waits on N and steps in direction d onto pocket tile P.
+    const entries: Array<{ n: Cell; p: Cell; d: Dir; run: number }> = []
+    for (const key of pocket) {
+      const p = { x: key % COLS, y: Math.floor(key / COLS) }
+      for (let d = 0 as Dir; d < 4; d = (d + 1) as Dir) {
+        const n = { x: p.x - DX[d]!, y: p.y - DY[d]! }
+        if (blocked(n.x, n.y) || closed.has(cellKey(n.x, n.y))) continue
+        let run = 1
+        let x = p.x
+        let y = p.y
+        while (run <= reach) {
+          const nx = x + DX[d]!
+          const ny = y + DY[d]!
+          if (!pocket.has(cellKey(nx, ny)) || !this.linked(x, y, nx, ny)) break
+          x = nx
+          y = ny
+          run++
+        }
+        if (run >= 3) entries.push({ n, p, d, run })
+      }
+    }
+    if (!entries.length) return null
+    // Walk (digging as needed) to the nearest good entry without opening any pocket.
+    const todo = [{ x: me.tx, y: me.ty, dir: null as Dir | null, dist: 0 }]
+    const seen = new Set([cellKey(me.tx, me.ty)])
+    for (let i = 0; i < todo.length; i++) {
+      const c = todo[i]!
+      const entry = entries
+        .filter((e) => e.n.x === c.x && e.n.y === c.y)
+        .sort((a, b) => b.run - a.run)[0]
+      if (entry) {
+        if (c.dir !== null) {
+          frame.held[names[c.dir]] = true
+          return frame
+        }
+        // At the entry: step in only when no grump inside is on P or
+        // heading onto a tile beside it, and the target sits on the puff line.
+        const gap = (x: number, y: number) =>
+          Math.abs(x - entry.p.x) + Math.abs(y - entry.p.y)
+        const clear = inside.every((e) => {
+          const now = gap(e.m.tx, e.m.ty)
+          const next = gap(e.m.nx, e.m.ny)
+          return now >= 1 && next >= 1 && (next >= now || next >= 2)
+        })
+        const onLine = [target].some((e) => {
+          const q = this.enemyTile(e)
+          const along =
+            DX[entry.d] === 0 ? q.tx === entry.p.x : q.ty === entry.p.y
+          return along && gap(q.tx, q.ty) >= 1 && gap(q.tx, q.ty) < entry.run
+        })
+        // A crew packed into a pocket as long as itself always has a grump at
+        // its end. Then accept the bump: stepping in links the pocket to
+        // Buddy's tunnels, and the crew can finally come out to be puffed.
+        if (onLine && (clear || this.levelTick % 600 === 0))
+          frame.held[names[entry.d]] = true
+        return frame
+      }
+      if (c.dist >= 30) continue
+      for (let d = 0 as Dir; d < 4; d = (d + 1) as Dir) {
+        const x = c.x + DX[d]!
+        const y = c.y + DY[d]!
+        const key = cellKey(x, y)
+        if (seen.has(key) || blocked(x, y) || closed.has(key)) continue
+        seen.add(key)
+        todo.push({ x, y, dir: c.dir ?? d, dist: c.dist + 1 })
+      }
+    }
+    return null
+  }
+
+  /** Plan a gravity-fed channel, then dig its first missing edge via controls. */
+  private pilotWater(
+    frame: InputFrame,
+    target = this.remainingTargets[0],
+  ): InputFrame {
+    const names = ['up', 'right', 'down', 'left'] as const
+    const me = this.playerTile()
+    if (!target) return frame
+    const springs = this.plan.springs ?? []
+    const cells = springs.map((c) => ({ ...c, parent: -1 }))
+    const seen = new Set(cells.map((c) => cellKey(c.x, c.y)))
+    const blocked = (x: number, y: number) =>
+      !this.inField(x, y) || y < 1 || this.solidAt(x, y) || this.turnipAt(x, y)
+    let end = -1
+    for (let i = 0; i < cells.length; i++) {
+      const c = cells[i]!
+      if (c.x === target.x && c.y === target.y) {
+        end = i
+        break
+      }
+      for (const d of [2, 1, 3]) {
+        const x = c.x + DX[d]!,
+          y = c.y + DY[d]!
+        const key = cellKey(x, y)
+        if (blocked(x, y) || seen.has(key)) continue
+        seen.add(key)
+        cells.push({ x, y, parent: i })
+      }
+    }
+    if (end < 0) return frame
+    const path = [] as Cell[]
+    for (let i = end; i >= 0; i = cells[i]!.parent) path.unshift(cells[i]!)
+    const edge = path.findIndex(
+      (c, i) =>
+        i > 0 &&
+        (!this.isDug(c.x, c.y) ||
+          !this.linked(path[i - 1]!.x, path[i - 1]!.y, c.x, c.y)),
+    )
+    if (edge < 1) return frame // already connected: let water propagate
+    const from = path[edge - 1]!,
+      to = path[edge]!
+    if (me.tx === from.x && me.ty === from.y) {
+      const d = DX.findIndex(
+        (x, i) => x === to.x - from.x && DY[i] === to.y - from.y,
+      )
+      if (d >= 0) frame.held[names[d]!] = true
+      return frame
+    }
+    const queue = [{ x: me.tx, y: me.ty, dir: -1 }]
+    const walked = new Set([cellKey(me.tx, me.ty)])
+    for (let i = 0; i < queue.length; i++) {
+      const c = queue[i]!
+      if (c.x === from.x && c.y === from.y) {
+        if (c.dir >= 0) frame.held[names[c.dir]!] = true
+        return frame
+      }
+      for (let d = 0; d < 4; d++) {
+        const x = c.x + DX[d]!,
+          y = c.y + DY[d]!
+        const key = cellKey(x, y)
+        if (blocked(x, y) || walked.has(key)) continue
+        walked.add(key)
+        queue.push({ x, y, dir: c.dir < 0 ? d : c.dir })
       }
     }
     return frame

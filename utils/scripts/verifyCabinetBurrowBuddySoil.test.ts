@@ -651,11 +651,27 @@ for (const escape of [false, true]) {
   )
   const targets = game.plan.targets
   assert.throws(
-    () => parseGarden({ id: 'bad-ladder', name: 'BAD', par: 1, rows, objective: 'veggie-ladder', targets: targets.slice(0, 5) }),
+    () =>
+      parseGarden({
+        id: 'bad-ladder',
+        name: 'BAD',
+        par: 1,
+        rows,
+        objective: 'veggie-ladder',
+        targets: targets.slice(0, 5),
+      }),
     /twelve veggie prizes required/,
   )
   assert.throws(
-    () => parseGarden({ id: 'bad-keepsakes', name: 'BAD', par: 1, rows, objective: 'keepsakes', targets }),
+    () =>
+      parseGarden({
+        id: 'bad-keepsakes',
+        name: 'BAD',
+        par: 1,
+        rows,
+        objective: 'keepsakes',
+        targets,
+      }),
     /five keepsakes required/,
   )
   game.enemies = []

@@ -228,6 +228,16 @@
                   {{ speed.toUpperCase() }}
                 </button>
               </fieldset>
+              <fieldset data-testid="slime-settings-tutorial">
+                <legend>TUTORIAL</legend>
+                <button
+                  type="button"
+                  data-testid="slime-settings-tutorial-start"
+                  @click="coach.start()"
+                >
+                  PLAY THE TUTORIAL
+                </button>
+              </fieldset>
               <fieldset data-testid="slime-settings-text">
                 <legend>TEXT</legend>
                 <button
@@ -515,7 +525,11 @@
         <SlimeCityCampaign v-else-if="lab.view === 'campaign'" />
         <SlimeCityVs v-else-if="lab.view === 'vs'" />
         <SlimeCityTower v-else-if="lab.view === 'tower'" />
-        <SlimeCityClash v-else-if="lab.view === 'clash'" />
+        <SlimeCityClash
+          v-else-if="lab.view === 'clash'"
+          :key="coach.phase === 'battle' ? 'tutorial' : 'clash'"
+          :tutorial="coach.phase === 'battle'"
+        />
 
         <section
           v-else-if="lab.view === 'cards'"
@@ -1076,6 +1090,7 @@
 
         <SlimeCitySlimeBoard v-else @inspect="inspectId = $event" />
       </div>
+      <SlimeCityTutorial />
     </div>
     <div
       v-if="inspectCard"
@@ -1152,9 +1167,28 @@ import { slimeArtId } from '~/utils/slimeCity/artManifest'
 import { slimeBoardReadyCount } from '~/utils/slimeCity/progression'
 import { useSlimeCityArtStore } from '~/stores/slimeCityArt'
 import { CLASH_SPEEDS } from '~/stores/helpers/slimeCityClashPreference'
+import { useSlimeCityTutorialStore } from '~/stores/slimeCityTutorial'
 
 const lab = useSlimeCityStore()
 const pvp = useSlimeCityPvpStore()
+/**
+ * Silas, 2026-12-03 PT: "we should have a full tutorial for new users". It
+ * offers itself on the title screen of a first visit, once the saved story
+ * has loaded and can say whether this player has already seen it.
+ */
+const coach = useSlimeCityTutorialStore()
+const tutorialReady = computed(
+  () =>
+    lab.view === 'home' && (lab.storyLoaded || !!lab.storyError) && !coach.done,
+)
+watch(tutorialReady, (ready) => {
+  if (ready) coach.offerIfNew()
+})
+onMounted(() => {
+  coach.hydrate()
+  if (tutorialReady.value) coach.offerIfNew()
+})
+onUnmounted(() => coach.close())
 const boardNow = ref(new Date())
 let boardClock: ReturnType<typeof setInterval> | undefined
 const slimeBoardReady = computed(
@@ -1368,12 +1402,17 @@ function confirmDelete(id: string): void {
 const generalPower = computed(() => factionPower(lab.activeTeam))
 /** Collection cards show their Clash face at the chosen evolution level. */
 const evolutionLevel = ref(1)
+/**
+ * Silas, 2026-12-03 PT: "Collections view should default to just showing the
+ * chosen faction, it's intimidating for new users."
+ */
 const collectionFilters = [
+  { id: 'crew', label: 'MY CREW' },
   { id: 'all', label: 'ALL ELIGIBLE' },
   { id: 'faction', label: 'FACTIONS' },
   { id: 'mercenary', label: 'MERCENARIES' },
 ] as const
-const collectionFilter = ref<(typeof collectionFilters)[number]['id']>('all')
+const collectionFilter = ref<(typeof collectionFilters)[number]['id']>('crew')
 const inspectId = ref<string | null>(null)
 const inspectCard = computed(() =>
   inspectId.value
@@ -1399,11 +1438,13 @@ const inCurrentDeck = (card: Card): boolean =>
     ? lab.currentAlliance.cards.includes(card.id)
     : lab.currentSolo.includes(card.id)
 const byFilter = (card: Card): boolean =>
-  collectionFilter.value === 'all'
-    ? true
-    : collectionFilter.value === 'mercenary'
-      ? card.team === 'mercenary'
-      : card.team !== 'mercenary'
+  collectionFilter.value === 'crew'
+    ? card.team === lab.activeTeam
+    : collectionFilter.value === 'all'
+      ? true
+      : collectionFilter.value === 'mercenary'
+        ? card.team === 'mercenary'
+        : card.team !== 'mercenary'
 const filterCards = (cards: Card[]): Card[] =>
   cards.filter(
     (card) =>

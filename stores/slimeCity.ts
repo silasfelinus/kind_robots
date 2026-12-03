@@ -730,6 +730,14 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
   /** Equipped crew card back and worn title (slime-city/t-065). */
   const equippedBack = ref<TeamId | null>(null)
   const wornTitle = ref<TeamId | null>(null)
+  /** The new-player tutorial was finished or skipped (stores/slimeCityTutorial). */
+  const tutorialSeen = ref(false)
+  /** Remember it in the story save too; once seen it stays seen. */
+  function markTutorialSeen(): void {
+    if (tutorialSeen.value) return
+    tutorialSeen.value = true
+    if (storyEditable()) persistStory()
+  }
   const cardBackFrame = computed(() =>
     equippedFrame(equippedBack.value, endingsFound.value),
   )
@@ -787,6 +795,7 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     scrapbook.value = []
     equippedBack.value = null
     wornTitle.value = null
+    tutorialSeen.value = false
     endingsOpen.value = false
     replacingCard.value = null
     districtId.value = 'pitworks'
@@ -812,6 +821,7 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
         scrapbook.value = saved.scrapbook ?? []
         equippedBack.value = saved.cardBack ?? null
         wornTitle.value = saved.title ?? null
+        tutorialSeen.value = !!saved.tutorialDone
         if (towerRun.value?.phase === 'battle' && !towerBoutSaved())
           forfeitTower()
       }
@@ -874,6 +884,7 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     scrapbook.value = data.scrapbook ?? []
     equippedBack.value = data.cardBack ?? null
     wornTitle.value = data.title ?? null
+    tutorialSeen.value = !!data.tutorialDone
   }
 
   /** What every freshly applied account story needs before it is played. */
@@ -956,6 +967,7 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
       ...(canEquipCrew(wornTitle.value, endingsFound.value)
         ? { title: wornTitle.value }
         : {}),
+      ...(tutorialSeen.value ? { tutorialDone: true as const } : {}),
     }
   }
 
@@ -3686,6 +3698,8 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     cardBackFrame,
     wornTitleText,
     equipCosmetic,
+    tutorialSeen,
+    markTutorialSeen,
     activeChapter,
     campaignFinale,
     campaignAllianceFinale,

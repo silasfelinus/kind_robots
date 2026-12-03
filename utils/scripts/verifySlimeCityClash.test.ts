@@ -312,7 +312,7 @@ assert.match(
 // The Slime Board is one top-level tab; Collection no longer repeats it.
 assert.match(gamePage, /data-testid="slime-quests-tab"/)
 assert.doesNotMatch(gamePage, /data-testid="slime-rewards-tab"/)
-assert.match(gamePage, /<SlimeCityClash v-else-if="lab\.view === 'clash'"/)
+assert.match(gamePage, /<SlimeCityClash\s+v-else-if="lab\.view === 'clash'"/)
 assert.doesNotMatch(gamePage, /Clash[^\n]*user\.isAdmin/)
 assert.doesNotMatch(view, /clash-attack-boss/, 'no manual attack picking')
 assert.match(view, /strikeClash/, 'board drives the automatic alley sweep')

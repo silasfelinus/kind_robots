@@ -308,7 +308,7 @@
             ‹
           </button>
           <SlimeCityCrewSelect
-            v-if="!inBout"
+            v-if="!inBout && !tutorial"
             compact
             label="Your crew"
             @picked="lab.playClashFormat()"
@@ -338,7 +338,7 @@
           <h3>BATTLE LOG</h3>
           <div class="clash-log-meta">
             <button
-              v-if="!inBout && !game.victor"
+              v-if="!inBout && !tutorial && !game.victor"
               type="button"
               class="clash-new-match"
               data-testid="clash-new-match"
@@ -387,7 +387,7 @@
                 {{ backTarget }}
               </button>
               <button
-                v-if="game.victor && !reportOpen"
+                v-if="game.victor && !reportOpen && !tutorial"
                 type="button"
                 class="clash-reset"
                 data-testid="clash-show-report"
@@ -397,7 +397,9 @@
                 ★ REWARDS
               </button>
               <button
-                v-if="game.victor && lab.clashLaunch.kind !== 'tower'"
+                v-if="
+                  game.victor && lab.clashLaunch.kind !== 'tower' && !tutorial
+                "
                 type="button"
                 class="clash-reset"
                 data-testid="clash-restart"
@@ -444,7 +446,7 @@
                 {{ step.label }}
               </button>
               <button
-                v-if="!game.victor"
+                v-if="!game.victor && !tutorial"
                 type="button"
                 class="clash-reset clash-undo"
                 data-testid="clash-undo"
@@ -466,15 +468,16 @@
                 "
                 :class="{ ready: readyToFight }"
                 :disabled="
-                  !readyToFight &&
-                  (busy ||
-                    game.active !== 'player' ||
-                    game.phase !== 'play' ||
-                    !!game.victor)
+                  (tutorial && !coach.allowsFight) ||
+                  (!readyToFight &&
+                    (busy ||
+                      game.active !== 'player' ||
+                      game.phase !== 'play' ||
+                      !!game.victor))
                 "
                 @click="pass"
               >
-                {{ noLegalPlay ? 'PASS' : 'FIGHT' }}
+                {{ noLegalPlay && !tutorial ? 'PASS' : 'FIGHT' }}
                 <span aria-hidden="true">›</span>
               </button>
             </div>
@@ -549,6 +552,11 @@ import {
 import { pvpCardRow, visibleClashTrapAt } from '~/utils/slimeCity/pvp'
 import { useSlimeCityStore } from '~/stores/slimeCity'
 import { useSlimeCitySoundStore } from '~/stores/slimeCitySound'
+import { useSlimeCityTutorialStore } from '~/stores/slimeCityTutorial'
+import {
+  createTutorialClash,
+  tutorialRivalCommand,
+} from '~/utils/slimeCity/tutorial'
 import {
   clashIsTense,
   clashSoundCues,
@@ -572,14 +580,22 @@ const STRIKE_WINDUP_MS = 320
 const STRIKE_SETTLE_MS = 560
 const CPU_PLAY_MS = 520
 
+/**
+ * `tutorial` deals the rigged first fight (utils/slimeCity/tutorial): a
+ * scripted rival, the coach's one allowed move at a time, and no report to
+ * the reward store. It never pays and never saves.
+ */
+const props = defineProps<{ tutorial?: boolean }>()
 const lab = useSlimeCityStore()
 const sound = useSlimeCitySoundStore()
+const coach = useSlimeCityTutorialStore()
 const lanes = Array.from({ length: CLASH_LANES }, (_, lane) => lane)
 const sides: Side[] = ['enemy', 'player']
 /** Deal whatever match the store launched (practice, reward or bout). */
 /** The exact setup this match was dealt from, so an undo can replay it. */
 let dealtSetup = lab.clashSetup()
 function dealt(): ClashState {
+  if (props.tutorial) return createTutorialClash()
   dealtSetup = lab.clashSetup()
   // A resumed Tower or VS fight replays its saved moves onto the same deal.
   const resume = lab.clashLaunch.resume
@@ -618,20 +634,21 @@ const inBout = computed(() =>
 const rewarded = computed(
   () => lab.progressLoaded && lab.clashLaunch.kind === 'reward',
 )
-const kindLabel = computed(
-  () =>
-    ({
-      practice: 'VS CPU',
-      reward: 'REWARD MATCH',
-      rival: 'JOURNEY BOUT',
-      contract: 'JOURNEY CONTRACT',
-      campaign: 'JOURNEY CHAPTER BOUT',
-      tower: 'TOWER FIGHT',
-    })[lab.clashLaunch.kind],
+const kindLabel = computed(() =>
+  props.tutorial
+    ? 'TUTORIAL'
+    : {
+        practice: 'VS CPU',
+        reward: 'REWARD MATCH',
+        rival: 'JOURNEY BOUT',
+        contract: 'JOURNEY CONTRACT',
+        campaign: 'JOURNEY CHAPTER BOUT',
+        tower: 'TOWER FIGHT',
+      }[lab.clashLaunch.kind],
 )
 /** After a City or Story bout ends, head back to where it started. */
 const backTarget = computed(() => {
-  if (!game.value.victor || !lab.clashResult) return ''
+  if (props.tutorial || !game.value.victor || !lab.clashResult) return ''
   const kind = lab.clashResult.kind
   if (kind === 'campaign') return 'BACK TO JOURNEY ›'
   if (kind === 'tower') return 'BACK TO TOWER ›'
@@ -640,13 +657,16 @@ const backTarget = computed(() => {
 })
 /** Phones hide the mode tabs during a fight; this leads back out. */
 const exitLabel = computed(() =>
-  inBout.value
-    ? lab.clashLaunch.kind === 'tower'
-      ? 'Back to the Tower'
-      : 'Back to the Journey'
-    : 'Back to VS',
+  props.tutorial
+    ? 'Leave the tutorial'
+    : inBout.value
+      ? lab.clashLaunch.kind === 'tower'
+        ? 'Back to the Tower'
+        : 'Back to the Journey'
+      : 'Back to VS',
 )
 function leave(): void {
+  if (props.tutorial) return coach.skip()
   const kind = lab.clashLaunch.kind
   if (kind === 'campaign') lab.showCampaign()
   else if (kind === 'tower') lab.showTower()
@@ -665,15 +685,17 @@ function goBack(): void {
 }
 /** Every server-issued match pays: PRACTICE and, signed in, every bout. */
 const rewardNote = computed(() =>
-  lab.clashLaunch.rewardId && game.value.victor
-    ? lab.progressBusy
-      ? 'Verifying your match…'
-      : lab.progressError || lab.progress.lastReward || ''
-    : lab.clashLaunch.rewardId && !game.value.victor
-      ? 'Reward match: the server replays your moves before paying out.'
-      : inBout.value && !game.value.victor
-        ? lab.boutUnrewarded
-        : '',
+  props.tutorial
+    ? ''
+    : lab.clashLaunch.rewardId && game.value.victor
+      ? lab.progressBusy
+        ? 'Verifying your match…'
+        : lab.progressError || lab.progress.lastReward || ''
+      : lab.clashLaunch.rewardId && !game.value.victor
+        ? 'Reward match: the server replays your moves before paying out.'
+        : inBout.value && !game.value.victor
+          ? lab.boutUnrewarded
+          : '',
 )
 /** One general power in new matches; legacy duels keep their issued rules. */
 const powerArmed = ref<TeamId | null>(null)
@@ -787,6 +809,7 @@ function advance(): void {
     lunge.value = null
     return
   }
+  if (props.tutorial && coach.hold) return
   if (s.phase === 'attack') {
     const lane = nextClashStrike(s, s.active)
     if (lane < 0) {
@@ -809,7 +832,9 @@ function advance(): void {
     return
   }
   if (s.active !== 'enemy') return
-  const flourish = commit(applyClashCommand(s, chooseClashCpu(s)))
+  const move = props.tutorial ? tutorialRivalCommand(s) : chooseClashCpu(s)
+  if (!move) return
+  const flourish = commit(applyClashCommand(s, move))
   schedule(Math.max(CPU_PLAY_MS, flourish))
 }
 function kick(delay = 0): void {
@@ -830,26 +855,44 @@ function newMatch(): void {
   sound.cue('bell')
   if (game.value.victor) lab.settleClash(dealtLaunch, game.value)
 }
-watch(() => lab.clashLaunch.id, newMatch)
+watch(
+  () => lab.clashLaunch.id,
+  () => {
+    if (!props.tutorial) newMatch()
+  },
+)
 // Changing crews mid-practice deals a new match for the new crew.
 watch(
   () => lab.activeTeam,
   () => {
-    if (!inBout.value) lab.playClashFormat()
+    if (!inBout.value && !props.tutorial) lab.playClashFormat()
   },
 )
 // Each Tower move is kept on this device so a reload resumes the fight.
 watch(
   () => game.value.commands.length,
-  () => lab.recordClashCommands(dealtLaunch, game.value.commands),
+  () => {
+    if (!props.tutorial)
+      lab.recordClashCommands(dealtLaunch, game.value.commands)
+  },
 )
 // Every finished match reports to the store once: City, Story or rewards.
+// The tutorial reports to its coach instead, and never to rewards.
 watch(
   () => game.value.victor,
   (victor) => {
-    if (victor) lab.settleClash(dealtLaunch, game.value)
+    if (victor && !props.tutorial) lab.settleClash(dealtLaunch, game.value)
   },
 )
+if (props.tutorial) {
+  watch(game, (s) => coach.observe(s), { immediate: true })
+  watch(
+    () => coach.hold,
+    (held) => {
+      if (!held && !readyToFight.value) kick()
+    },
+  )
+}
 /**
  * The reward screen rises a beat after the final blow, so the knockout and
  * the bosses' reactions land first. SEE BOARD hides it; ★ REWARDS reopens.
@@ -861,7 +904,7 @@ watch(
   (victor) => {
     if (reportTimer) clearTimeout(reportTimer)
     reportTimer = null
-    if (!victor) {
+    if (!victor || props.tutorial) {
       reportOpen.value = false
       return
     }
@@ -887,7 +930,8 @@ onMounted(() => {
   ).matches
   sound.cue('bell')
   // A resumed record that already ends the fight settles it at once.
-  if (game.value.victor) lab.settleClash(dealtLaunch, game.value)
+  if (game.value.victor && !props.tutorial)
+    lab.settleClash(dealtLaunch, game.value)
 })
 onBeforeUnmount(() => {
   stopTimer()
@@ -1151,6 +1195,7 @@ function trapAt(side: Side, lane: number) {
 /** A power can fire now (for a targeted power: at some fighter). */
 function powerReady(team: TeamId): boolean {
   return (
+    !props.tutorial &&
     !busy.value &&
     lanes.some((lane) => canClashPower(game.value, 'player', lane, team))
   )
@@ -1180,6 +1225,7 @@ function targetable(side: Side, lane: number): boolean {
     )
   const card = selectedCard.value
   if (!card || !playableNow(card.id)) return false
+  if (props.tutorial && !coach.allowsPlay(card.id, side, lane)) return false
   return (
     allowedSide(card, side) && canClashPlay(game.value, 'player', card.id, lane)
   )
@@ -1304,6 +1350,7 @@ function undo(): void {
   spectacle.value = null
 }
 function pass(): void {
+  if (props.tutorial && !coach.allowsFight) return
   if (readyToFight.value) {
     heldIndex.value = null
     kick()

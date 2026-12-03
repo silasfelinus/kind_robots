@@ -94,6 +94,8 @@ export interface SlimeCityStory {
    */
   cardBack?: TeamId
   title?: TeamId
+  /** The new-player tutorial was finished or skipped. Omitted means not yet. */
+  tutorialDone?: true
 }
 
 /** 'written': each bout's own format. 'turf': every story bout is TURF. */
@@ -204,6 +206,7 @@ export function validSlimeCityStory(raw: unknown): raw is SlimeCityStory {
     return false
   if (raw.storyParity !== undefined && typeof raw.storyParity !== 'boolean')
     return false
+  if (raw.tutorialDone !== undefined && raw.tutorialDone !== true) return false
   if (
     raw.journeyTeam !== undefined &&
     !teams.includes(raw.journeyTeam as TeamId)

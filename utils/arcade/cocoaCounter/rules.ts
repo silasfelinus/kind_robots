@@ -429,5 +429,15 @@ export function readCocoaSave(raw: unknown): CocoaSave | null {
         ),
       ],
     }
-  return { v: 1, golden, tour, ...(r.completed === true ? { completed: true } : {}), ...(r.trueEnding === true && r.completed === true && rainbowUnlocked(new Set(golden)) ? { trueEnding: true } : {}) }
+  return {
+    v: 1,
+    golden,
+    tour,
+    ...(r.completed === true ? { completed: true } : {}),
+    ...(r.trueEnding === true &&
+    r.completed === true &&
+    rainbowUnlocked(new Set(golden))
+      ? { trueEnding: true }
+      : {}),
+  }
 }

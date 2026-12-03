@@ -138,7 +138,13 @@ try {
         if (venue.id === 'campfire') {
           await page.evaluate(() => {
             const game = window.__cocoa
-            game.golden = new Set(['snowdrop', 'seaside', 'moonbase', 'clocktower', 'campfire'])
+            game.golden = new Set([
+              'snowdrop',
+              'seaside',
+              'moonbase',
+              'clocktower',
+              'campfire',
+            ])
             game.openVenue(5)
           })
           await capture(page, 'rainbow-title', width, height)

@@ -128,7 +128,9 @@ type Game = {
   roundClear(): void
   spawn(): void
   makeRobot(row: number, x: number, patron: PatronId, color: string): Robot
-  spawnBoss(kind: 'golem' | 'crab' | 'mothership' | 'clock' | 'picnic' | 'rainbow'): void
+  spawnBoss(
+    kind: 'golem' | 'crab' | 'mothership' | 'clock' | 'picnic' | 'rainbow',
+  ): void
   updateRobots(): void
   updateMugs(): void
   serve(robot: Robot, mug: Mug): void
@@ -705,9 +707,15 @@ function pour(game: Game, topping: Topping, row = game.row) {
     [...one.game.golden].filter((id) => id !== 'rainbow'),
     MAIN_VENUES.map(({ id }) => id),
   )
-  assert.ok(rainbowUnlocked(one.game.golden), 'all five golden mugs unlock the secret')
+  assert.ok(
+    rainbowUnlocked(one.game.golden),
+    'all five golden mugs unlock the secret',
+  )
   assert.ok(one.stages.has('tour:title:5'), 'the pilot reaches the diner')
-  assert.ok(one.stages.has('tour:tourEnd:5'), 'the pilot clears the rainbow rush')
+  assert.ok(
+    one.stages.has('tour:tourEnd:5'),
+    'the pilot clears the rainbow rush',
+  )
   const save = readCocoaSave(one.game.save)!
   assert.equal(save.completed, true)
   assert.equal(save.trueEnding, true)
@@ -726,9 +734,18 @@ function pour(game: Game, topping: Topping, row = game.row) {
   const game = shiftAt(4, 1)
   const bear = game.makeRobot(0, 100, 'bear', '#38bdf8')
   const thief = game.makeRobot(0, 100, 'raccoon', '#38bdf8')
-  assert.ok(PATRONS.bear.push < 1 && PATRONS.bear.tipPoints > PATRONS.thirsty.tipPoints)
+  assert.ok(
+    PATRONS.bear.push < 1 && PATRONS.bear.tipPoints > PATRONS.thirsty.tipPoints,
+  )
   assert.equal(thief.stealsTips, true)
-  game.mugs.push({ row: 0, x: 160.1, full: true, topping: 'plain', back: false, from: TAP_X })
+  game.mugs.push({
+    row: 0,
+    x: 160.1,
+    full: true,
+    topping: 'plain',
+    back: false,
+    from: TAP_X,
+  })
   game.updateMugs()
   assert.ok(game.mugs[0]!.x < 151, 'log bumper boosts a passing mug')
   game.robots = [bear]
@@ -739,7 +756,14 @@ function pour(game: Game, topping: Topping, row = game.row) {
   const orders = new Set<Topping>()
   for (let i = 0; i < 9; i++) {
     orders.add(regular.order)
-    picnic.bossCatch(regular, { row: regular.row, x: regular.x, full: true, topping: regular.order, back: false, from: TAP_X })
+    picnic.bossCatch(regular, {
+      row: regular.row,
+      x: regular.x,
+      full: true,
+      topping: regular.order,
+      back: false,
+      from: TAP_X,
+    })
   }
   assert.equal(regular.state, 'leave')
   assert.deepEqual([...orders].sort(), ['marshmallow', 'plain', 'swirl'])
@@ -752,11 +776,27 @@ function pour(game: Game, topping: Topping, row = game.row) {
   final.updateRobots()
   assert.ok(final.robots.some((r) => r.boss?.kind === 'picnic'))
   assert.equal(final.rainbowPending, false)
-  assert.equal(new Set([0, 1, 2, 3].flatMap((row) => (['plain', 'marshmallow', 'swirl'] as const).map((t) => final.drinkFor(t, row)))).size, 8)
+  assert.equal(
+    new Set(
+      [0, 1, 2, 3].flatMap((row) =>
+        (['plain', 'marshmallow', 'swirl'] as const).map((t) =>
+          final.drinkFor(t, row),
+        ),
+      ),
+    ).size,
+    8,
+  )
   const golden = MAIN_VENUES.map((v) => v.id)
   assert.ok(rainbowUnlocked(new Set(golden)))
   assert.equal(rainbowUnlocked(new Set(golden.slice(0, 4))), false)
-  assert.equal(readCocoaSave({ v: 1, golden: golden.slice(0, 4), tour: { venue: 5, score: 0, lives: 3, fund: 0, upgrades: [] } })!.tour, null)
+  assert.equal(
+    readCocoaSave({
+      v: 1,
+      golden: golden.slice(0, 4),
+      tour: { venue: 5, score: 0, lives: 3, fund: 0, upgrades: [] },
+    })!.tour,
+    null,
+  )
   const normal = shiftAt(4, RUSH_HOUR)
   normal.finishTour(false)
   assert.equal(readCocoaSave(normal.save)!.completed, true)

@@ -572,7 +572,9 @@ export class ToastTheMarshmallows implements BonusRound {
   attempts = 0
   timer = 1200
   private speed: number
-  constructor(rng: () => number) { this.speed = 1 + rng() * 0.3 }
+  constructor(rng: () => number) {
+    this.speed = 1 + rng() * 0.3
+  }
   update(input: InputFrame) {
     if (this.done) return
     this.heat += this.speed
@@ -584,7 +586,11 @@ export class ToastTheMarshmallows implements BonusRound {
     }
     if (--this.timer <= 0 || this.attempts >= 6) {
       this.done = true
-      this.result = { points: this.toasted * 650, coins: Math.floor(this.toasted / 2), note: this.toasted + ' PERFECT TOASTS' }
+      this.result = {
+        points: this.toasted * 650,
+        coins: Math.floor(this.toasted / 2),
+        note: this.toasted + ' PERFECT TOASTS',
+      }
     }
   }
   pilot(): InputFrame {
@@ -595,14 +601,24 @@ export class ToastTheMarshmallows implements BonusRound {
   render(g: CanvasRenderingContext2D, tick: number) {
     bonusBackdrop(g, BONUSES.toast.name, BONUSES.toast.lines)
     glow(g, 160, 190, 48, RAMPS.ember[3], 0.7)
-    for (let i = 0; i < 5; i++) shadedOrb(g, 134 + i * 13, 190 - Math.sin(tick / 9 + i) * 8, 10, RAMPS.ember)
+    for (let i = 0; i < 5; i++)
+      shadedOrb(
+        g,
+        134 + i * 13,
+        190 - Math.sin(tick / 9 + i) * 8,
+        10,
+        RAMPS.ember,
+      )
     marshmallow(g, 160, 144)
     bevel(g, 55, 104, 210, 16, RAMPS.earth)
     g.fillStyle = RAMPS.gold[3]
     g.fillRect(55 + 2.1 * 65, 106, 2.1 * 17, 12)
     g.fillStyle = RAMPS.cream[4]
     g.fillRect(55 + 2.1 * Math.min(100, this.heat), 102, 3, 20)
-    drawText(g, this.toasted + '/6 PERFECT', W / 2, 214, { align: 'center', color: RAMPS.gold[4] })
+    drawText(g, this.toasted + '/6 PERFECT', W / 2, 214, {
+      align: 'center',
+      color: RAMPS.gold[4],
+    })
   }
 }
 

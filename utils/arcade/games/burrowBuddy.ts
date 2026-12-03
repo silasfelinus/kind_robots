@@ -3079,12 +3079,14 @@ class BurrowBuddy implements ArcadeGameInstance {
       } else {
         s.drop += SLUMP_FALL
         this.crushUnderSlump(s)
+        if (!this.slumps.includes(s)) return
         if (s.drop < T) continue
         this.shiftSlump(s)
         s.drop = 0
         this.slumpEcho = { ticks: CHAIN_WINDOW, chain: s.chain }
         // Once sliding it keeps going until something solid is under it.
         if (!undercut(s.cells, this.slumpWorld)) this.landSlump(s)
+        if (!this.slumps.includes(s)) return
       }
     }
   }
@@ -3122,7 +3124,10 @@ class BurrowBuddy implements ArcadeGameInstance {
             b.hp = 1
             b.x = 11
             this.sound.play('boom')
-          } else this.advanceBoss()
+          } else {
+            this.advanceBoss()
+            if (!this.slumps.includes(s)) return
+          }
         }
       }
       for (const e of [...this.enemies]) {
@@ -3207,9 +3212,14 @@ class BurrowBuddy implements ArcadeGameInstance {
     this.lastSlump = { crushed, chain: s.chain, bonus }
     this.checkGoldenBeet(crushed)
     s.crushed = 0
-    if (this.boss?.kind === 'glacier' && this.boss.phase === 3) {
-      // Never strand the player if the only block misses the rolling mole.
-      this.loadGarden(bossArena('glacier'))
+    if (
+      this.boss &&
+      ((this.boss.kind === 'glacier' && this.boss.phase === 3) ||
+        (this.boss.kind === 'tangle' && this.boss.phase === 1))
+    ) {
+      // Rebuild spent blocks without restoring a defeated tendril. A missed
+      // drop must never make the encounter impossible to finish.
+      this.loadGarden(bossArena(this.boss.kind))
       this.resetPlayer()
       this.boss.ticks = 0
       this.announceBoss()
@@ -3303,6 +3313,19 @@ class BurrowBuddy implements ArcadeGameInstance {
   // --- attract-mode pilot -----------------------------------------------------
 
   private demoInput(): InputFrame {
+    const frame = this.pilotInput()
+    if (this.level < 13 || this.deep || this.shed || moving(this.player)) return frame
+    const me = this.playerTile()
+    const names = ['up', 'right', 'down', 'left'] as const
+    for (let d = 0; d < 4; d++) {
+      if (!frame.held[names[d]!]) continue
+      if (this.frozen(me.tx + DX[d]!, me.ty + DY[d]!)) frame.pressed.a = true
+      break
+    }
+    return frame
+  }
+
+  private pilotInput(): InputFrame {
     if (this.deep) return this.deep.pilot()
     const held = {
       up: false,
@@ -3314,6 +3337,11 @@ class BurrowBuddy implements ArcadeGameInstance {
       start: false,
     }
     const frame: InputFrame = { held, pressed: { ...held } }
+    if (this.shed) {
+      if (this.canBuy('buddy') && this.shedChoice === 0) frame.pressed.a = this.tick % 2 === 0
+      else frame.pressed.b = true
+      return frame
+    }
     if (this.ending) {
       frame.pressed.a = true
       return frame
@@ -3421,6 +3449,7 @@ class BurrowBuddy implements ArcadeGameInstance {
       return frame
     }
     if (!this.enemies.length && !this.objectiveComplete()) {
+      if (this.plan.objective === 'water-roots') return this.pilotWater(frame)
       let target =
         this.plan.objective === 'plant-seeds' && !this.carryingSeed
           ? { x: me.tx, y: 0 }
@@ -3545,6 +3574,58 @@ class BurrowBuddy implements ArcadeGameInstance {
           held[names[d]] = true
           break
         }
+      }
+    }
+    return frame
+  }
+
+  /** Plan a gravity-fed channel, then dig its first missing edge via controls. */
+  private pilotWater(frame: InputFrame): InputFrame {
+    const names = ['up', 'right', 'down', 'left'] as const
+    const me = this.playerTile()
+    const target = this.remainingTargets[0]
+    if (!target) return frame
+    const springs = this.plan.springs ?? []
+    const cells = springs.map((c) => ({ ...c, parent: -1 }))
+    const seen = new Set(cells.map((c) => cellKey(c.x, c.y)))
+    const blocked = (x: number, y: number) => !this.inField(x, y) || y < 1 || this.solidAt(x, y) || this.turnipAt(x, y)
+    let end = -1
+    for (let i = 0; i < cells.length; i++) {
+      const c = cells[i]!
+      if (c.x === target.x && c.y === target.y) { end = i; break }
+      for (const d of [2, 1, 3]) {
+        const x = c.x + DX[d]!, y = c.y + DY[d]!
+        const key = cellKey(x, y)
+        if (blocked(x, y) || seen.has(key)) continue
+        seen.add(key)
+        cells.push({ x, y, parent: i })
+      }
+    }
+    if (end < 0) return frame
+    const path = [] as Cell[]
+    for (let i = end; i >= 0; i = cells[i]!.parent) path.unshift(cells[i]!)
+    const edge = path.findIndex((c, i) => i > 0 && (!this.isDug(c.x, c.y) || !this.linked(path[i - 1]!.x, path[i - 1]!.y, c.x, c.y)))
+    if (edge < 1) return frame // already connected: let water propagate
+    const from = path[edge - 1]!, to = path[edge]!
+    if (me.tx === from.x && me.ty === from.y) {
+      const d = DX.findIndex((x, i) => x === to.x - from.x && DY[i] === to.y - from.y)
+      if (d >= 0) frame.held[names[d]!] = true
+      return frame
+    }
+    const queue = [{ x: me.tx, y: me.ty, dir: -1 }]
+    const walked = new Set([cellKey(me.tx, me.ty)])
+    for (let i = 0; i < queue.length; i++) {
+      const c = queue[i]!
+      if (c.x === from.x && c.y === from.y) {
+        if (c.dir >= 0) frame.held[names[c.dir]!] = true
+        return frame
+      }
+      for (let d = 0; d < 4; d++) {
+        const x = c.x + DX[d]!, y = c.y + DY[d]!
+        const key = cellKey(x, y)
+        if (blocked(x, y) || walked.has(key)) continue
+        walked.add(key)
+        queue.push({ x, y, dir: c.dir < 0 ? d : c.dir })
       }
     }
     return frame

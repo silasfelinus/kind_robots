@@ -1364,6 +1364,18 @@ export const ANIMATION_EFFECTS = [
     generationSafe: true,
     preferredSurface: 'fullscreen',
   },
+  {
+    id: 'glassblower-furnace',
+    label: "Glassblower's Furnace",
+    reveal: 'Molten glass cools from blackbody glow to its true colour',
+    icon: 'kind-icon:flame',
+    tooltip:
+      'A gaffer gathers, marvers and blows a vase, bowl or bottle by the glory hole while its glow cools from orange-white past the Draper point into cobalt, amber or ruby 🔥 the pointer is a cooling breath, click the glass to add frit, a shelf piece to ring it or the furnace for sparks',
+    color: '#e8733a',
+    releasedAt: '2026-12-03T14:00:00Z',
+    generationSafe: true,
+    preferredSurface: 'fullscreen',
+  },
 ] as const satisfies readonly AnimationEffectDefinition[]
 
 export type AnimationEffectId = (typeof ANIMATION_EFFECTS)[number]['id']

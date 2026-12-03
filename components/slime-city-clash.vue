@@ -160,19 +160,6 @@
                 >
               </button>
             </div>
-            <div
-              v-if="side === 'enemy'"
-              class="clash-impact"
-              aria-label="What each alley will do this turn"
-            >
-              <span
-                v-for="lane in lanes"
-                :key="'forecast-' + lane"
-                :class="{ striking: lunge?.lane === lane }"
-              >
-                {{ forecast(lane) }}
-              </span>
-            </div>
           </template>
         </div>
         <div class="clash-hand-zone">
@@ -1327,20 +1314,6 @@ function pass(): void {
   heldIndex.value = null
   kick()
 }
-function forecast(lane: number): string {
-  const ours = unit('player', lane)
-  const theirs = unit('enemy', lane)
-  if (!ours && !theirs) return '◇'
-  const power = (u: ClashUnit): string =>
-    u.rooted
-      ? '⌁'
-      : clashSummoningSick(u)
-        ? '⏳'
-        : String(clashPower(game.value, u))
-  if (ours && theirs) return power(theirs) + ' ⇅ ' + power(ours)
-  if (ours) return '▲ ' + power(ours)
-  return '▼ ' + power(theirs!)
-}
 </script>
 
 <style scoped>
@@ -1420,8 +1393,7 @@ function forecast(lane: number): string {
   border-radius: 0.8rem;
 }
 .clash-lane-numbers,
-.clash-row,
-.clash-impact {
+.clash-row {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: clamp(0.12rem, 0.5vw, 0.3rem);
@@ -1447,27 +1419,6 @@ function forecast(lane: number): string {
 .clash-row:has(.lunge) {
   z-index: 3;
 }
-.clash-impact {
-  position: relative;
-  z-index: 2;
-  flex: none;
-  align-items: center;
-  min-height: 1.35rem;
-  border-radius: 0.3rem;
-  background: #061a1db5;
-}
-.clash-impact span {
-  text-align: center;
-  color: #d9f9ab;
-  font-size: clamp(0.55rem, 0.95vw, 0.78rem);
-  font-weight: 850;
-  white-space: nowrap;
-}
-.clash-impact span.striking {
-  color: #fff3b0;
-  text-shadow: 0 0 8px #ffd34d;
-}
-
 /* ---------- Fighter tokens ---------- */
 .clash-slot {
   position: relative;

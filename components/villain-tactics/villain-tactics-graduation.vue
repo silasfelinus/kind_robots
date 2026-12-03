@@ -99,7 +99,7 @@
             :class="partnerChoice === index ? 'btn-warning' : 'btn-ghost'"
             @click="partnerChoice = index as 0 | 1"
           >
-            {{ candidate.alias }}
+            {{ candidate.alias }}{{ synergyHint(candidate.signature) }}
           </button>
           <template v-if="store.runMeta.gadgets.length">
             <span class="ml-2 opacity-75">Gadget:</span>
@@ -300,6 +300,7 @@ import { computed, ref, watch } from 'vue'
 import { useEveryVillainTacticsArtStore } from '~/stores/everyVillainTacticsArtStore'
 import { vtArtId } from '~/utils/villainTactics/artManifest'
 import { useVillainTacticsStore } from '~/stores/villainTacticsStore'
+import { vtSynergy } from '~/utils/villainTactics/pools'
 import type { SignaturePowerId } from '~/utils/cometAcademy/specialPowers'
 import {
   vtOptionAffordable,
@@ -435,6 +436,15 @@ function gadgetName(id: string) {
 
 function gadgetText(id: string) {
   return vtGadget(id)?.text ?? ''
+}
+
+function synergyHint(partner: SignaturePowerId) {
+  if (!lead.value) return ''
+  const synergy = vtSynergy({ lead: lead.value, partner })
+  if (synergy.sameOrigin && synergy.kindred) return ' · kindred, same story'
+  if (synergy.sameOrigin) return ' · same story'
+  if (synergy.kindred) return ' · kindred'
+  return ''
 }
 
 function pickLead(signature: SignaturePowerId) {

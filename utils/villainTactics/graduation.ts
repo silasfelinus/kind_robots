@@ -9,6 +9,7 @@ import type { SignaturePowerId } from '../cometAcademy/specialPowers'
 import { PERSONAL_CASTS } from '../everyVillainTactics/personalCasts'
 import { identityFor } from '../cometAcademy/identityArcs'
 import { vtCampusCards, vtStarterDeck, vtTeamCards } from './cards'
+import { vtGenericCards } from './pools'
 import {
   vtGadget,
   VT_GADGETS,
@@ -409,6 +410,10 @@ export function vtRunFloor(run: VtRun): VtNode[] {
 
 function deckOffer(run: VtRun, salt: string, count: number): string[] {
   const out: string[] = []
+  const own = vtGenericCards(run.team).cards
+  const pooled = pick(own, run.seed, salt, 'own-pool', run.act, run.floor)
+  run.cards[pooled.id] = pooled
+  out.push(pooled.id)
   for (let i = 0; out.length < count && i < 12; i++) {
     const foe = randomFoe(run, run.team.allegiance, salt, run.act, run.floor, i)
     const pool = vtTeamCards({ ...foe, bond: false }).filter(
@@ -874,18 +879,21 @@ function foeDeck(
   const deck = vtStarterDeck(foe).deck
   if (kind === 'monster')
     return deck.map((id, index) =>
-      id === 'basic-haymaker' && index % 2 === 0
+      (id.startsWith('pool-') || id.startsWith('kin-')) && index % 3 === 0
         ? `crew-${foe.lead}-villain`
         : id,
     )
   if (kind === 'bout') {
     const keep = new Set([`sig-${foe.lead}`, `partner-${foe.partner}`])
+    const generic = deck.filter(
+      (id) => id.startsWith('pool-') || id.startsWith('kin-'),
+    )
+    const tricks = generic.filter((id) => id.endsWith('-trick'))
+    const filler = tricks.length ? tricks : generic
     return deck.map((id, index) =>
-      id.startsWith('basic-') || keep.has(id)
+      generic.includes(id) || keep.has(id)
         ? id
-        : index % 2
-          ? 'basic-brace'
-          : 'basic-study-hall',
+        : filler[index % filler.length]!,
     )
   }
   return undefined

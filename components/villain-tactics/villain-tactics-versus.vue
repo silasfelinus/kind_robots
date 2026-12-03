@@ -112,7 +112,7 @@
         :class="partnerChoice === index ? 'btn-secondary' : 'btn-ghost'"
         @click="partnerChoice = index as 0 | 1"
       >
-        {{ candidate.alias }}
+        {{ candidate.alias }}{{ synergyHint(candidate.signature) }}
       </button>
     </div>
 
@@ -143,6 +143,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useVillainTacticsStore } from '~/stores/villainTacticsStore'
+import { vtSynergy } from '~/utils/villainTactics/pools'
 import {
   POWER_ORIGINS,
   type PowerOriginId,
@@ -232,6 +233,15 @@ const preview = computed<VtMatchup | null>(() => {
 watch(allegiance, (side) => {
   if (mode.value === 'random') randomMatch.value = store.buildRandom(side)
 })
+
+function synergyHint(partner: SignaturePowerId) {
+  if (!preset.value) return ''
+  const synergy = vtSynergy({ lead: preset.value, partner })
+  if (synergy.sameOrigin && synergy.kindred) return ' · kindred, same story'
+  if (synergy.sameOrigin) return ' · same story'
+  if (synergy.kindred) return ' · kindred'
+  return ''
+}
 
 function originName(origin: PowerOriginId) {
   return POWER_ORIGINS.find((entry) => entry.id === origin)?.name ?? origin

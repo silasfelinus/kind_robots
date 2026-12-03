@@ -43,6 +43,8 @@ export interface VtTeamUp {
   move: string
   style: 'romance' | 'friendship'
   bonus: VtBonus[]
+  /** Extra duo power for a kindred (shared-affinity) pair. */
+  boost?: number
 }
 
 export interface VtCard {

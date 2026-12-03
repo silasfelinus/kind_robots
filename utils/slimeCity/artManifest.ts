@@ -52,7 +52,8 @@
 // Titania Razorspur, Vesper Choke and Safety-Pin Sniper card/L2/L3 plus the
 // Ninth Life L2/L3 (ArtImages 283756-283767) wired after contact-sheet review.
 // The Ninth Life card (283765, moe face) and Pogo Brat card (283768, teen
-// face) did not read clearly adult and keep their current art.
+// face) did not read clearly adult; their CARD-ART-REDO-2026-12-03 re-renders
+// (284832, 284833) read as grown women and are wired.
 // 2026-12-03 PT mythic wave (t-084, MYTHIC-WAVE-T080.yaml): 46 of 60 renders
 // (ArtImages 283453-283512) wired; rejects are listed beside the wave block.
 // 2026-12-03 PT ANARKISS round 3 goth cirque redesign (t-075): 91 of 122 slots
@@ -226,9 +227,9 @@ export const SLIME_CITY_ART = {
     'merc-unsupervised-demo': 261573,
     'merc-whisper-network': 261579,
     'mutual-aid': 262293,
-    ninthlife: 262215,
+    ninthlife: 284832,
     pinprick: 283762,
-    pogo: 264925,
+    pogo: 284833,
     's1-blood-mic': 262301,
     's1-buy-silence': 269807,
     's1-debt-garnish': 284285,
@@ -392,9 +393,10 @@ export const SLIME_CITY_ART = {
     'merc-colossus-leash-desk': 284380,
     'merc-colossus-unclaimed': 284383,
     // 2026-12-03 PT mythic wave (t-084, conductor MYTHIC-WAVE-T080.yaml):
-    // 15 of 20 card faces, contact-sheet reviewed. Encore From the Grave,
-    // Vanishing Cabinet, Meat Futures Broker, Contract for a Level and Flesh
-    // Foreclosure keep the crew-art fallback until re-rendered.
+    // 15 of 20 card faces, contact-sheet reviewed; Encore From the Grave and
+    // Vanishing Cabinet re-rendered in CARD-ART-REDO-2026-12-03 (284834,
+    // 284836). Meat Futures Broker, Contract for a Level and Flesh
+    // Foreclosure keep the crew-art fallback until their redo renders land.
     'm1-catgirls-nine-alley-phantom': 283453,
     'm1-catgirls-mother-of-nine': 283456,
     'm1-catgirls-memory-wipe': 283459,
@@ -410,6 +412,8 @@ export const SLIME_CITY_ART = {
     'm1-undertow-riptide': 283495,
     'm1-merc-graveyard-promoter': 283507,
     'm1-merc-neutral-exorcist': 283510,
+    'm1-bloodfairies-encore-drummer': 284834,
+    'm1-riot-vanishing-cabinet': 284836,
   },
   boards: {
     // The five-alley Clash playmat (curation redo 3, 2026-11-14 PT). Registered only: the Clash
@@ -1429,6 +1433,9 @@ export const SLIME_CITY_ART = {
     'm1-exchange-futures-broker@3': 283500,
     'm1-exchange-level-contract@3': 283503,
     'm1-merc-neutral-exorcist@2': 283511,
+    // CARD-ART-REDO-2026-12-03: white bars and the children in the crowd fixed.
+    'm1-merc-graveyard-promoter@3': 284842,
+    'm1-merc-neutral-exorcist@3': 284843,
   } as Readonly<Record<string, number>>,
   /**
    * Board tokens: one painted reaction-face portrait per creature and mood,
@@ -1855,4 +1862,4 @@ export function slimeBoardArtId(district: string, mode: string): number | null {
   )
 }
 
-export const SLIME_CITY_ART_COUNT = 865
+export const SLIME_CITY_ART_COUNT = 867

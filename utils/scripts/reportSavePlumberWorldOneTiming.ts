@@ -184,11 +184,7 @@ export function driveWorldOneCourse(
   const route = routes[game.stage.code]
   if (route) return route(game, step)
   const pilot = game as unknown as { pilotInput(): InputFrame }
-  for (
-    let ticks = 0;
-    ticks < LIMIT_TICKS && game.mode === 'play';
-    ticks++
-  )
+  for (let ticks = 0; ticks < LIMIT_TICKS && game.mode === 'play'; ticks++)
     step(pilot.pilotInput())
 }
 

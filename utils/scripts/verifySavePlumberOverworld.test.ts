@@ -1563,7 +1563,8 @@ assert.equal(readPlumberFile(eraser.save).slots[1], null, 'Y twice erases it')
   const directions = ['up', 'down', 'left', 'right'] as const
   const advance = (run: Game, destination: string) => {
     const direction = directions.find(
-      (dir) => stepFrom(run.mapNodeId, dir, run.progress)?.to.id === destination,
+      (dir) =>
+        stepFrom(run.mapNodeId, dir, run.progress)?.to.id === destination,
     )
     assert.ok(direction, run.mapNodeId + ' -> ' + destination)
     walk(run, direction)
@@ -1617,7 +1618,9 @@ assert.equal(readPlumberFile(eraser.save).slots[1], null, 'Y twice erases it')
   assert.ok(nodes.every((node) => reload.done.has(node)))
   assert.ok(nodeReachable('2-1', reload.progress))
   assert.ok(nodeReachable('1-1', reload.progress))
-  console.log('World 1 integrated saved-adventure replay: ' + timings.join(', '))
+  console.log(
+    'World 1 integrated saved-adventure replay: ' + timings.join(', '),
+  )
 }
 
 console.log(

@@ -6629,8 +6629,7 @@ export class PlumberRun implements ArcadeGameInstance {
   private hitBoss(roller = false) {
     const boss = this.boss!
     if (boss.kind === 'flange' && !roller) return
-    if (this.pressureCastle && boss.hp === 1 && this.pressureRelief < 3)
-      return
+    if (this.pressureCastle && boss.hp === 1 && this.pressureRelief < 3) return
     boss.hp--
     this.taunt(
       boss.hp > 1
@@ -7371,7 +7370,8 @@ export class PlumberRun implements ArcadeGameInstance {
     if (this.pressureCastle && boss.hp === 1) {
       const powered = this.power === 'bottled-storm'
       const valve = this.pressureValveXs()[this.pressureRelief]
-      const target = powered && valve !== undefined ? valve - 48 : this.pressureRefillX
+      const target =
+        powered && valve !== undefined ? valve - 48 : this.pressureRefillX
       if (hero.x < target - 5) input.held.right = true
       else if (hero.x > target + 5) input.held.left = true
       if (wave && this.ground) {

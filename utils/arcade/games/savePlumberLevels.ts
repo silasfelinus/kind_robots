@@ -421,7 +421,7 @@ function copperHouseRow(row: number): string {
 // Each sector changes the movement problem rather than extending one corridor.
 export const METER_WORKS_START = 330
 const METER_SECTOR_WIDTH = 200
-export const METER_WORKS_LENGTH = 4 * METER_SECTOR_WIDTH
+export const METER_WORKS_LENGTH = 9 * METER_SECTOR_WIDTH
 export const METER_RAIL = {
   from: METER_WORKS_START + 410,
   to: METER_WORKS_START + 585,
@@ -487,6 +487,89 @@ function meterWorksRow(row: number): string {
       if (row === 9 && ((col >= 111 && col < 120) || (col >= 159 && col < 170)))
         return '='
       if (row === floor - 1 && (col === 53 || col === 181)) return '^'
+    }
+    // Exhaust ducts: pulsing headwinds change jump timing. Sheltered
+    // pockets between ducts let the player recover without a countdown.
+    if (sector === 4) {
+      if (col >= 23 && col < 53 && row === 9) return '~'
+      if (col >= 81 && col < 113 && row === 9) return '~'
+      if (col >= 143 && col < 175 && row === 9) return '~'
+      if (col >= 35 && col < 45 && row === 10) return '='
+      if (col >= 93 && col < 103 && row === 10) return '='
+      if (col >= 155 && col < 165 && row === 10) return '='
+      if (row === 13 && (col === 17 || col === 75 || col === 137))
+        return 's'
+    }
+    // Surge chambers: spring-assisted high roads, with a low route for
+    // players who miss the launch. Slopes change the landing elevation.
+    if (sector === 5) {
+      if (col >= 42 && col < 46) {
+        floor = 13 - (col - 42)
+        ramp = '/'
+      } else if (col >= 46 && col < 92) floor = 10
+      else if (col >= 92 && col < 96) {
+        floor = 10 + col - 92
+        ramp = '\\'
+      }
+      if (row === 13 && (col === 20 || col === 116 || col === 158))
+        return 's'
+      if (row === 8 && ((col >= 27 && col < 36) || (col >= 123 && col < 135)))
+        return '='
+      if (row === 7 && ((col >= 28 && col < 35) || (col >= 124 && col < 134)))
+        return col % 2 === 0 ? 'o' : '.'
+      if (col === 173 && row === 13) return 'p'
+    }
+    // Settling tanks: step off the high road and commit to low troughs;
+    // moving decks and short ramps offer different recovery lines.
+    if (sector === 6) {
+      for (const entry of [22, 83, 144]) {
+        const local = col - entry
+        if (local >= 0 && local < 4) {
+          floor = 14 + local
+          ramp = '\\'
+        } else if (local >= 4 && local < 24) floor = 18
+        else if (local >= 24 && local < 28) {
+          floor = 17 - (local - 24)
+          ramp = '/'
+        }
+        if (local === 12 && row === 12) return 'L'
+        if (local >= 15 && local < 21 && row === 14) return '='
+      }
+    }
+    // Compression tunnels: switch from upright running to crouch
+    // traversal, then emerge into open fighting pockets.
+    if (sector === 7) {
+      if (
+        row === 12 &&
+        ((col >= 24 && col < 39) ||
+          (col >= 83 && col < 98) ||
+          (col >= 142 && col < 157))
+      )
+        return 'B'
+      if (col >= 17 && col < 46) belt = '>'
+      if (col >= 76 && col < 105) belt = '<'
+      if (col >= 135 && col < 164) belt = '>'
+      if (row === 13 && (col === 61 || col === 123 || col === 178))
+        return 'p'
+    }
+    // Discharge race: return to open running, alternate belt direction
+    // and descending ramps, and give the player a checkpoint before the
+    // original moving-step roller finale.
+    if (sector === 8) {
+      if (col >= 30 && col < 34) {
+        floor = 14 + col - 30
+        ramp = '\\'
+      } else if (col >= 34 && col < 96) floor = 18
+      else if (col >= 96 && col < 100) {
+        floor = 17 - (col - 96)
+        ramp = '/'
+      }
+      if ((col >= 42 && col < 74) || (col >= 143 && col < 166))
+        belt = '>'
+      if (col >= 112 && col < 136) belt = '<'
+      if (col === 61 && row === 14) return 'L'
+      if (row === floor - 1 && (col === 105 || col === 175)) return '^'
+      if (col === 182 && row === 13) return '+'
     }
     if (row === floor && ramp) return ramp
     if (row === floor) return belt

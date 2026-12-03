@@ -314,6 +314,15 @@ console.log('Save the Plumber Buried Meter moving-step descent: OK')
     ).length >= 3,
   )
 
+  assert.equal(game.stage.cols, 2220)
+  const windCol = start + 825
+  assert.equal(game.windAt(windCol * TILE + TILE / 2, 0), -0.9)
+  assert.equal(game.windAt(windCol * TILE + TILE / 2, 150), 0)
+  assert.equal(game.windAt((start + 860) * TILE, 0), 0)
+  assert.equal(solidAt(game, start + 1042, 13), SOLID_SLOPE_UP)
+  assert.equal(solidAt(game, start + 1222, 14), SOLID_SLOPE_DOWN)
+  assert.equal(solidAt(game, start + 1428, 12), SOLID_BLOCK)
+  assert.equal(solidAt(game, start + 1645, 18), SOLID_BELT_RIGHT)
   // Start at the governor threshold, observe the actual rail, then follow
   // the same predictive inputs as the campaign replay until it releases.
   game.hero.x = METER_RAIL.from * TILE + TILE / 2

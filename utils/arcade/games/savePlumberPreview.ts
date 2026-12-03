@@ -7318,6 +7318,35 @@ export class PlumberRun implements ArcadeGameInstance {
       } else if (away < 0) input.held.left = true
       else input.held.right = true
     }
+    // Madame Pressure's arena is long enough to leave the entry gate behind.
+    // Do not retreat into the closed gate from across the arena: her waves
+    // then pin the pilot in the corner before it can reach a recover window.
+    if (
+      boss.kind === 'pressure' &&
+      boss.state === 'walk' &&
+      Math.abs(dx) > keep + 24
+    ) {
+      if (dx > 0) input.held.right = true
+      else input.held.left = true
+      if (wave && this.ground) {
+        input.pressed.a = true
+        input.held.a = true
+      }
+      if (!this.ground && hero.vy < 0) input.held.a = true
+      return input
+    }
+    if (
+      boss.kind === 'pressure' &&
+      (boss.state === 'tell' || boss.state === 'burst') &&
+      Math.abs(dx) >= keep
+    ) {
+      if (wave && this.ground) {
+        input.pressed.a = true
+        input.held.a = true
+      }
+      if (!this.ground && hero.vy < 0) input.held.a = true
+      return input
+    }
     if (boss.state === 'recover' || boss.state === 'hurt') {
       if (boss.state === 'recover') {
         if (dx > 4) input.held.right = true

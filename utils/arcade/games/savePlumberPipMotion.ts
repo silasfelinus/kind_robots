@@ -59,6 +59,7 @@ export function parsePipMotionManifest(value: unknown): Atlas | null {
   for (const name of Object.keys(SOURCES) as Motion[]) {
     const c = record(raw[name])
     const sources = SOURCES[name]
+    const ids = c?.sourceImageIds
     const loop = name === 'idle' || name === 'run' || name === 'climb'
     if (
       !c ||
@@ -68,9 +69,9 @@ export function parsePipMotionManifest(value: unknown): Atlas | null {
       c.count < 8 ||
       c.fps !== FPS ||
       c.loop !== loop ||
-      !Array.isArray(c.sourceImageIds) ||
-      c.sourceImageIds.length !== sources.length ||
-      !sources.every((id, i) => c.sourceImageIds[i] === id)
+      !Array.isArray(ids) ||
+      ids.length !== sources.length ||
+      !sources.every((id, i) => ids[i] === id)
     )
       return null
     clips[name] = { first: next, count: c.count, fps: FPS, loop }

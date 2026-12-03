@@ -10284,6 +10284,9 @@ export class PlumberRun implements ArcadeGameInstance {
         x,
         y,
         22,
+        // The empty render paints its spigot on the right; mirror it so the
+        // spigot stays put on the left when the barrel swaps on hatch.
+        { flipX: barrel.hatched },
       )
     ) {
       if (!barrel.hatched && this.tick % 60 < 12) {

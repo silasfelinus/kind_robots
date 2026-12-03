@@ -136,8 +136,8 @@ const sparkles = computed(() =>
     style: {
       left: `${spark.left}%`,
       top: `${spark.top}%`,
-      width: `${spark.size * (props.level === 3 ? 1.3 : 1)}px`,
-      height: `${spark.size * (props.level === 3 ? 1.3 : 1)}px`,
+      width: `${spark.size * (props.level === 3 ? 2 : 1.5)}px`,
+      height: `${spark.size * (props.level === 3 ? 2 : 1.5)}px`,
       animationDelay: `${spark.delay}s`,
     },
   })),
@@ -187,7 +187,7 @@ const roleBorder = computed(
   animation: vt-foil-sweep 4s ease-in-out infinite;
 }
 .vt-sparkle {
-  background: color-mix(in oklab, var(--vt-frame) 35%, white);
+  background: radial-gradient(circle, white 0 22%, var(--vt-frame) 62%);
   clip-path: polygon(
     50% 0%,
     61% 39%,
@@ -198,7 +198,8 @@ const roleBorder = computed(
     0% 50%,
     39% 39%
   );
-  filter: drop-shadow(0 0 3px var(--vt-frame));
+  filter: drop-shadow(0 0 2px var(--vt-frame))
+    drop-shadow(0 0 1px color-mix(in oklab, var(--vt-frame) 60%, black));
   animation: vt-twinkle 2.4s ease-in-out infinite;
 }
 @keyframes vt-foil-sweep {

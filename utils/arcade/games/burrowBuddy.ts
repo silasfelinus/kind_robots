@@ -3417,37 +3417,44 @@ class BurrowBuddy implements ArcadeGameInstance {
           if (
             block.state === 'held' &&
             slumpFree(block.cells, this.slumpWorld) &&
-            leadingCells(block.cells).some((c) => c.x === me.tx && c.y === me.ty)
+            leadingCells(block.cells).some(
+              (c) => c.x === me.tx && c.y === me.ty,
+            )
           ) {
             const phase = b.ticks % 240
             if (phase >= 115 && phase <= 145) held.down = true
             return frame
           }
           if (block.state !== 'held') {
-            if (leadingCells(block.cells).some((c) => c.x === me.tx && c.y >= me.ty))
+            if (
+              leadingCells(block.cells).some(
+                (c) => c.x === me.tx && c.y >= me.ty,
+              )
+            )
               held.left = true
             return frame
           }
         }
-        const cut = (b.kind === 'glacier' && block
-          ? [
-              ...block.cells.flatMap((c) => [
+        const cut = (
+          b.kind === 'glacier' && block
+            ? [
+                ...block.cells.flatMap((c) => [
+                  { x: c.x - 1, y: c.y },
+                  { x: c.x + 1, y: c.y },
+                ]),
+                ...leadingCells(block.cells),
+              ]
+            : block?.cells.flatMap((c) => [
                 { x: c.x - 1, y: c.y },
                 { x: c.x + 1, y: c.y },
-              ]),
-              ...leadingCells(block.cells),
-            ]
-          : block?.cells.flatMap((c) => [
-              { x: c.x - 1, y: c.y },
-              { x: c.x + 1, y: c.y },
-              { x: c.x, y: c.y + 1 },
-            ]))
-          .find(
-            (c) =>
-              this.inField(c.x, c.y) &&
-              !this.solidAt(c.x, c.y) &&
-              !this.isDug(c.x, c.y),
-          )
+                { x: c.x, y: c.y + 1 },
+              ])
+        ).find(
+          (c) =>
+            this.inField(c.x, c.y) &&
+            !this.solidAt(c.x, c.y) &&
+            !this.isDug(c.x, c.y),
+        )
         target = cut ?? { x: 5, y: 8 }
       } else if (b.kind === 'kettle' && b.phase === 2) {
         const missing = [4, 5, 6, 7].find((y) => !this.isDug(b.x, y))

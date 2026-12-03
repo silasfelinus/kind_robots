@@ -105,8 +105,7 @@ assert.equal(springEnd.game.restored, 6)
 // Reuse the Spring verifier's bounded legal-input backtracking approach.
 // Never edit engine state, replenish lives or jump to a later checkpoint.
 const choices = [0, 16, 32]
-for (let d = 0; d < 4; d++)
-  choices.push(1 << d, (1 << d) | 16, (1 << d) | 32)
+for (let d = 0; d < 4; d++) choices.push(1 << d, (1 << d) | 16, (1 << d) | 32)
 const pick = mulberry32(spring.seed * 7919 + 29)
 let budget = 2400
 let floor = spring.inputs.length

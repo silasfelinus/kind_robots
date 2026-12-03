@@ -790,6 +790,8 @@ for (const escape of [false, true]) {
   assert.equal(resumed.save?.tool, true)
   assert.equal(resumed.save?.turnip, true)
   const retry = start(resumed.save)
+  assert.equal(retry.menuOpen, true)
+  retry.update(frame({}, { a: true }))
   assert.equal(retry.menuOpen, false)
   assert.equal(retry.turnips.length, before + 1)
   assert.equal(retry.tools.long, TOOLS.long.ticks)
@@ -1356,3 +1358,29 @@ for (let level = 13; level <= 18; level++) {
 }
 
 console.log('verifyCabinetBurrowBuddySoil: ok')
+
+// Modes and persistent records do not overwrite the campaign checkpoint.
+{
+  const game = burrowBuddy.create({
+    rng: mulberry32(42),
+    sound: { play: () => {} },
+    demo: false,
+    hiScore: 0,
+    selectScreen: true,
+  }) as unknown as Game & {
+    scoreBoard: string | null
+    records: { cleared: number; medals: number[]; times: number[] }
+    deepDig: { pilot(): InputFrame; depth: number }
+  }
+  const checkpoint = game.save!
+  assert.equal(game.menuOpen, true)
+  game.update(frame({}, { down: true }))
+  game.update(frame({}, { a: true }))
+  assert.equal(game.scoreBoard, 'burrow-buddy')
+  for (let i = 0; i < 60 * 60 * 10 && !game.over; i++)
+    game.update(game.deepDig.pilot())
+  assert.ok(game.deepDig.depth > 1, 'pilot digs past the first row')
+  assert.ok(game.over, 'pressure or threats end the Deep Dig pilot')
+  assert.equal(game.save?.garden, checkpoint.garden)
+  assert.equal(game.save?.score, checkpoint.score)
+}

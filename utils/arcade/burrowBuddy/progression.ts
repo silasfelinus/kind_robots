@@ -30,6 +30,43 @@ export type BurrowSave = {
   golden?: number
   year?: number
   ending?: 'normal' | 'true'
+  records?: BurrowRecords
+}
+
+export type BurrowRecords = {
+  medals: number[]
+  times: number[]
+  cleared: number
+}
+
+export function readBurrowRecords(
+  raw: unknown,
+  legacyCleared = 0,
+): BurrowRecords {
+  const r =
+    raw && typeof raw === 'object' ? (raw as Partial<BurrowRecords>) : {}
+  const values = (input: unknown, max: number) =>
+    Array.from({ length: 24 }, (_, i) => {
+      const n = Array.isArray(input) ? input[i] : 0
+      return typeof n === 'number' &&
+        Number.isSafeInteger(n) &&
+        n >= 0 &&
+        n <= max
+        ? n
+        : 0
+    })
+  const cleared =
+    typeof r.cleared === 'number' &&
+    Number.isInteger(r.cleared) &&
+    r.cleared >= 0 &&
+    r.cleared <= 24
+      ? r.cleared
+      : 0
+  return {
+    medals: values(r.medals, 7),
+    times: values(r.times, 60 * 60 * 90),
+    cleared: Math.max(cleared, legacyCleared),
+  }
 }
 
 export function seasonIndex(garden: number) {

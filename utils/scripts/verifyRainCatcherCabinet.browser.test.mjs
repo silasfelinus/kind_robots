@@ -42,6 +42,15 @@ try {
             path: path.join(shots, name + '-' + width + '.png'),
           })
       }
+      await snapshot('mode-menu')
+      await page.keyboard.press('Enter')
+      await page.waitForFunction(() => !window.__rains.filter((entry) => !entry.demo).at(-1).game.menuOpen)
+      await page.evaluate(() => {
+        const game = window.__rains.filter((entry) => !entry.demo).at(-1).game
+        game.setPlayers(2)
+        game.ready = 0
+      })
+      await snapshot('two-sights')
       for (let wave = 1; wave <= 30; wave++) {
         await page.evaluate((wave) => {
           const game = window.__rains.filter((entry) => !entry.demo).at(-1).game

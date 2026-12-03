@@ -9,6 +9,7 @@ import type {
   PowerAffinityId,
   PowerOriginId,
 } from '../cometAcademy/specialPowers'
+import { vtArtId } from './artManifest'
 import type { VtBonus, VtCard, VtRole, VtStage, VtTeam } from './types'
 
 type Stages = [VtStage, VtStage, VtStage]
@@ -249,6 +250,7 @@ export function vtPoolCards(kind: VtPoolKind, id: string): VtCard[] {
       role: actual,
       tier: 'basic' as const,
       art: null,
+      artId: vtArtId(`cards/pool-${kind}-${id}-${role}`),
       flavor: `${spec.name} power.`,
       stages: isLean ? leaned(actual) : BASE[actual],
     }
@@ -353,6 +355,7 @@ export function vtJointCard(origin: PowerOriginId): VtCard {
     role: joint.role,
     tier: 'lead',
     art: null,
+    artId: vtArtId(`cards/joint-${origin}`),
     flavor: 'Same origin, same story, and they finish each other’s sentences.',
     stages: joint.stages,
   }

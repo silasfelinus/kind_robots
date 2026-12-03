@@ -16,7 +16,9 @@ type Game = ArcadeGameInstance & {
   ending: 'normal' | 'true' | null
   deep: { escape: boolean } | null
   remainingTargets: unknown[]
-  enemies: unknown[]
+  enemies: Array<{ kind: string; segments: number; ghost: boolean }>
+  player: { tx: number; ty: number; nx: number; ny: number; p: number }
+  banner: { text: string } | null
 }
 const buttons = ['up', 'down', 'left', 'right', 'a', 'b'] as const
 const spring = JSON.parse(
@@ -46,6 +48,23 @@ function unpack(mask: number): InputFrame {
 const limit = 60 * 60 * 90
 const HELD = (1 << buttons.length) - 1
 type Override = { start: number; len: number; held: number }
+const STALL_TICKS = 2400
+
+function progress(game: Game) {
+  return JSON.stringify([
+    game.level,
+    game.restored,
+    game.score,
+    game.remainingTargets.length,
+    game.enemies.length,
+    game.enemies.reduce((sum, e) => sum + e.segments, 0),
+    game.boss?.kind,
+    game.boss?.phase,
+    game.boss?.hp,
+    game.deep?.escape,
+    game.ending,
+  ])
+}
 
 function simulate(prefix: number[], override?: Override, until = limit) {
   const game = create()
@@ -56,6 +75,9 @@ function simulate(prefix: number[], override?: Override, until = limit) {
   let descent = false
   let escape = false
   let deathTick: number | null = null
+  let stalledAt: number | null = null
+  let lastProgress = 0
+  let signature = progress(game)
 
   for (let tick = 0; tick < until && !game.over && !game.ending; tick++) {
     let mask: number
@@ -86,12 +108,35 @@ function simulate(prefix: number[], override?: Override, until = limit) {
       if (game.deep.escape) escape = true
       else descent = true
     }
+    const next = progress(game)
+    if (next !== signature) {
+      signature = next
+      lastProgress = tick
+    }
     if (game.lives < lives && tick >= prefix.length) {
       deathTick = tick
       break
     }
+    if (
+      tick >= prefix.length + STALL_TICKS &&
+      tick - lastProgress >= STALL_TICKS
+    ) {
+      stalledAt = tick
+      break
+    }
   }
-  return { game, visits, phases, inputs, descent, escape, deathTick }
+  return {
+    game,
+    visits,
+    phases,
+    inputs,
+    descent,
+    escape,
+    deathTick,
+    stalledAt,
+    lastProgress,
+    signature,
+  }
 }
 
 const springEnd = simulate(spring.inputs, undefined, spring.inputs.length)
@@ -110,27 +155,35 @@ const pick = mulberry32(spring.seed * 7919 + 29)
 let budget = 2400
 let floor = spring.inputs.length
 let run = simulate(spring.inputs)
-while (run.deathTick !== null && budget > 0) {
-  const death = run.deathTick
+while (budget > 0) {
+  const failure = run.deathTick ?? run.stalledAt
+  if (failure === null) break
+  const stalled = run.stalledAt !== null
+  const anchor = stalled ? run.lastProgress : failure
   let fixed: ReturnType<typeof simulate> | null = null
   for (let tries = 0; tries < 160 && budget > 0; tries++) {
     budget--
-    const span = Math.max(1, Math.min(360, death - floor))
-    const start = Math.max(floor, death - 8 - Math.floor(pick() * span))
+    const span = Math.max(
+      1,
+      Math.min(stalled ? STALL_TICKS : 480, failure - floor),
+    )
+    const start = stalled
+      ? Math.max(floor, anchor + Math.floor(pick() * (span - 1)))
+      : Math.max(floor, failure - 8 - Math.floor(pick() * span))
     const override = {
       start,
-      len: 4 + Math.floor(pick() * 44),
+      len: 4 + Math.floor(pick() * (stalled ? 156 : 68)),
       held: choices[Math.floor(pick() * choices.length)]!,
     }
-    const trial = simulate(
-      run.inputs.slice(0, start),
-      override,
-      Math.min(limit, death + 300),
-    )
+    const horizon = Math.min(limit, failure + (stalled ? 900 : 300))
+    const trial = simulate(run.inputs.slice(0, start), override, horizon)
     if (
       trial.deathTick === null &&
+      trial.stalledAt === null &&
       !trial.game.over &&
-      (trial.inputs.length >= death + 300 || trial.game.ending)
+      (trial.inputs.length >= horizon || trial.game.ending) &&
+      (!stalled || trial.signature !== run.signature) &&
+      trial.game.level >= run.game.level
     ) {
       fixed = trial
       break
@@ -138,14 +191,23 @@ while (run.deathTick !== null && budget > 0) {
   }
   console.log('Year detour', {
     garden: run.game.level,
-    death,
+    failure,
+    stalled,
+    cause: run.game.banner?.text,
+    player: run.game.player,
+    enemies: run.game.enemies.map((e) => ({
+      kind: e.kind,
+      ghost: e.ghost,
+      segments: e.segments,
+    })),
     saved: !!fixed,
     lives: (fixed ?? run).game.lives,
     budget,
   })
   if (fixed) run = simulate(fixed.inputs)
+  else if (stalled) break
   else {
-    floor = death + 1
+    floor = failure + 1
     run = simulate(run.inputs)
   }
 }
@@ -169,7 +231,14 @@ console.log('Full-year input replay', {
   ...report,
   inputs: inputs.length,
   remaining: game.remainingTargets.length,
-  enemies: game.enemies.length,
+  enemies: game.enemies.map((e) => ({
+    kind: e.kind,
+    ghost: e.ghost,
+    segments: e.segments,
+  })),
+  player: game.player,
+  lastProgress: run.lastProgress,
+  stalledAt: run.stalledAt,
 })
 assert.ok(
   game.ending,

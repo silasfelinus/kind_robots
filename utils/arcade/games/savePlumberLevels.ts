@@ -632,10 +632,7 @@ function pumpTowerRow(row: number): string {
     // Inspection ducts: duck beneath low beams, then cross moving belts
     // in the open maintenance pockets.
     if (sector === 1) {
-      if (
-        row === 12 &&
-        ((col >= 24 && col < 39) || (col >= 94 && col < 109))
-      )
+      if (row === 12 && ((col >= 24 && col < 39) || (col >= 94 && col < 109)))
         return 'B'
       if (col >= 16 && col < 46) belt = '<'
       if (col >= 85 && col < 120) belt = '>'
@@ -644,15 +641,11 @@ function pumpTowerRow(row: number): string {
     // The exterior face: climb to the highest landing. Gusts are confined
     // to exposed stretches, not the enclosed approach or the arena.
     if (sector === 2) {
-      if (
-        row === 2 &&
-        ((col >= 20 && col < 34) || (col >= 98 && col < 114))
-      )
+      if (row === 2 && ((col >= 20 && col < 34) || (col >= 98 && col < 114)))
         return '~'
       if (col === 59 && row === 5) return 'P'
       if (row === 4 && col >= 85 && col < 93) return '='
-      if (row === 3 && col >= 86 && col < 92 && col % 2 === 0)
-        return 'o'
+      if (row === 3 && col >= 86 && col < 92 && col % 2 === 0) return 'o'
     }
     // Condenser descent: a deep trough with lift-assisted high lines,
     // followed by a ramp ascent out of the condensate.
@@ -668,16 +661,14 @@ function pumpTowerRow(row: number): string {
       if (col === 67 && row === 7) return 'P'
       if (col === 105 && row === 7) return 'L'
       if (row === 8 && col >= 29 && col < 36) return '='
-      if (row === 7 && col >= 30 && col < 35 && col % 2 === 0)
-        return 'o'
+      if (row === 7 && col >= 30 && col < 35 && col % 2 === 0) return 'o'
       if (row === floor - 1 && col === 151) return '^'
     }
     // Emergency exhaust: a forced camera rail replaces the deliberate
     // exploration pace. Forward belts help escape, while ramps and vent
     // timing break up the sprint.
     if (sector === 5) {
-      if ((col >= 19 && col < 35) || (col >= 91 && col < 114))
-        belt = '>'
+      if ((col >= 19 && col < 35) || (col >= 91 && col < 114)) belt = '>'
       if (row === floor - 1 && (col === 68 || col === 152)) return '^'
       if (row === 8 && col >= 82 && col < 90) return '='
     }
@@ -694,8 +685,7 @@ function pumpTowerRow(row: number): string {
     if (row > floor) return '#'
     if (row === floor - 1) {
       if ([0, 2, 4, 6].includes(sector) && col === 190) return 'K'
-      if (col > 8 && col < 185 && (col + sector * 3) % 13 === 0)
-        return 'o'
+      if (col > 8 && col < 185 && (col + sector * 3) % 13 === 0) return 'o'
     }
     return '.'
   }).join('')

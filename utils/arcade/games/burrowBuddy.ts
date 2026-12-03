@@ -3394,10 +3394,16 @@ class BurrowBuddy implements ArcadeGameInstance {
       if (
         b.kind === 'wiggleworth' &&
         b.phase === 1 &&
-        b.ticks % 180 < 110 &&
-        me.ty === b.steamRow
+        b.ticks % 180 > 0 &&
+        b.ticks % 180 < 110
       ) {
-        target = { x: me.tx, y: me.ty === ROWS - 1 ? me.ty - 1 : me.ty + 1 }
+        // Stay off the warned row for the entire rumble. Returning to the
+        // firing position as soon as Buddy leaves it causes a fatal oscillation.
+        if (me.ty === b.steamRow) {
+          target = { x: me.tx, y: me.ty === ROWS - 1 ? me.ty - 1 : me.ty + 1 }
+        } else {
+          return frame
+        }
       } else if (b.kind === 'tangle' && b.phase === 2) {
         // The heart needs a continuous linked water channel, not merely
         // a column of dug tiles. Use the same gravity-fed route as gardens.

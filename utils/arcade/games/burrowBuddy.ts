@@ -3546,6 +3546,8 @@ class BurrowBuddy implements ArcadeGameInstance {
       }
       return frame
     }
+    const sealed = this.pilotSealed(frame, me, reach)
+    if (sealed) return sealed
     // Otherwise line up with the nearest grub two or three tiles out, then
     // dig toward it to break into its tunnel (and puff next frame).
     const away = (c: { tx: number; ty: number }) =>
@@ -3635,6 +3637,134 @@ class BurrowBuddy implements ArcadeGameInstance {
       }
     }
     return frame
+  }
+
+  /**
+   * Grumps that never ghost can pace a closed pocket forever. Chasing them
+   * from outside mirrors their steps. Instead wait beside a pocket end with a
+   * long straight run, step in once every grump there has paced far enough
+   * away, and let the lined-up puff check fire on arrival.
+   */
+  private pilotSealed(
+    frame: InputFrame,
+    me: { tx: number; ty: number },
+    reach: number,
+  ): InputFrame | null {
+    const names = ['up', 'right', 'down', 'left'] as const
+    if (
+      !this.enemies.length ||
+      this.enemies.some(
+        (e) => e.ghost || e.surfacing || e.inflate > 0 || GRUMPS[e.kind].ghosts,
+      )
+    )
+      return null
+    const pocketOf = (x: number, y: number) => {
+      const found = new Set([cellKey(x, y)])
+      const todo = [{ x, y }]
+      for (let i = 0; i < todo.length; i++) {
+        const c = todo[i]!
+        for (let d = 0; d < 4; d++) {
+          const nx = c.x + DX[d]!
+          const ny = c.y + DY[d]!
+          const key = cellKey(nx, ny)
+          if (found.has(key) || ny < 1 || !this.inField(nx, ny)) continue
+          if (!this.isDug(nx, ny) || this.turnipAt(nx, ny)) continue
+          if (!this.linked(c.x, c.y, nx, ny)) continue
+          found.add(key)
+          todo.push({ x: nx, y: ny })
+        }
+        if (found.size > 16) break
+      }
+      return found
+    }
+    const mine = pocketOf(me.tx, me.ty)
+    const closed = new Set<number>()
+    for (const e of this.enemies) {
+      const q = this.enemyTile(e)
+      if (mine.has(cellKey(q.tx, q.ty))) return null
+      for (const key of pocketOf(q.tx, q.ty)) closed.add(key)
+    }
+    const away = (e: { m: { tx: number; ty: number } }) =>
+      Math.abs(e.m.tx - me.tx) + Math.abs(e.m.ty - me.ty)
+    const target =
+      this.enemies.find((e) => e.queen) ??
+      [...this.enemies].sort((a, b) => away(a) - away(b))[0]!
+    const t = this.enemyTile(target)
+    const pocket = pocketOf(t.tx, t.ty)
+    if (pocket.size > 16) return null
+    const inside = this.enemies.filter((e) =>
+      pocket.has(cellKey(this.enemyTile(e).tx, this.enemyTile(e).ty)),
+    )
+    const blocked = (x: number, y: number) =>
+      y < 1 || !this.inField(x, y) || this.solidAt(x, y) || this.turnipAt(x, y)
+    // Every entry: Buddy waits on N and steps in direction d onto pocket tile P.
+    const entries: Array<{ n: Cell; p: Cell; d: Dir; run: number }> = []
+    for (const key of pocket) {
+      const p = { x: key % COLS, y: Math.floor(key / COLS) }
+      for (let d = 0 as Dir; d < 4; d = (d + 1) as Dir) {
+        const n = { x: p.x - DX[d]!, y: p.y - DY[d]! }
+        if (blocked(n.x, n.y) || closed.has(cellKey(n.x, n.y))) continue
+        let run = 1
+        let x = p.x
+        let y = p.y
+        while (run <= reach) {
+          const nx = x + DX[d]!
+          const ny = y + DY[d]!
+          if (!pocket.has(cellKey(nx, ny)) || !this.linked(x, y, nx, ny)) break
+          x = nx
+          y = ny
+          run++
+        }
+        if (run >= 3) entries.push({ n, p, d, run })
+      }
+    }
+    if (!entries.length) return null
+    // Walk (digging as needed) to the nearest good entry without opening any pocket.
+    const todo = [{ x: me.tx, y: me.ty, dir: null as Dir | null, dist: 0 }]
+    const seen = new Set([cellKey(me.tx, me.ty)])
+    for (let i = 0; i < todo.length; i++) {
+      const c = todo[i]!
+      const entry = entries
+        .filter((e) => e.n.x === c.x && e.n.y === c.y)
+        .sort((a, b) => b.run - a.run)[0]
+      if (entry) {
+        if (c.dir !== null) {
+          frame.held[names[c.dir]] = true
+          return frame
+        }
+        // At the entry: step in only when no grump inside is on P or
+        // heading onto a tile beside it, and the target sits on the puff line.
+        const gap = (x: number, y: number) =>
+          Math.abs(x - entry.p.x) + Math.abs(y - entry.p.y)
+        const clear = inside.every((e) => {
+          const now = gap(e.m.tx, e.m.ty)
+          const next = gap(e.m.nx, e.m.ny)
+          return now >= 1 && next >= 1 && (next >= now || next >= 2)
+        })
+        const onLine = [target].some((e) => {
+          const q = this.enemyTile(e)
+          const along =
+            DX[entry.d] === 0 ? q.tx === entry.p.x : q.ty === entry.p.y
+          return along && gap(q.tx, q.ty) >= 1 && gap(q.tx, q.ty) < entry.run
+        })
+        // A crew packed into a pocket as long as itself always has a grump at
+        // its end. Then accept the bump: stepping in links the pocket to
+        // Buddy's tunnels, and the crew can finally come out to be puffed.
+        if (onLine && (clear || this.levelTick % 600 === 0))
+          frame.held[names[entry.d]] = true
+        return frame
+      }
+      if (c.dist >= 30) continue
+      for (let d = 0 as Dir; d < 4; d = (d + 1) as Dir) {
+        const x = c.x + DX[d]!
+        const y = c.y + DY[d]!
+        const key = cellKey(x, y)
+        if (seen.has(key) || blocked(x, y) || closed.has(key)) continue
+        seen.add(key)
+        todo.push({ x, y, dir: c.dir ?? d, dist: c.dist + 1 })
+      }
+    }
+    return null
   }
 
   /** Plan a gravity-fed channel, then dig its first missing edge via controls. */

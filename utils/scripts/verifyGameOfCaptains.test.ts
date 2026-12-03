@@ -302,7 +302,9 @@ for (const captain of CAPTAINS) {
       run = decidePolicy(
         run,
         ['aid', 'observe', 'intervene'][(seed + chapter) % 3] as
-          'aid' | 'observe' | 'intervene',
+          | 'aid'
+          | 'observe'
+          | 'intervene',
       )
       assert.equal(run.phase, 'debrief')
       assert.ok(run.scene.length > 40)
@@ -826,7 +828,7 @@ for (const [file, selector] of [
 assert.ok(tab.includes('route: /play/game-of-captains'))
 assert.ok(
   home.includes("route: '/play/game-of-captains'") &&
-    home.includes("route: '/play/comet-city-academy'"),
+    home.includes("route: '/play/superfamous'"),
 )
 assert.ok(page.includes('Space Couch | Kind Robots'))
 assert.ok(page.includes('data-testid="captains-odds"'))

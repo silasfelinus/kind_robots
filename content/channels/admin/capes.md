@@ -4,7 +4,7 @@ channelKey: admin
 tabKey: capes
 label: Capes Bible
 title: Capes Art Bible
-subtitle: The style gate for Prom of Doom and Every Villain Tactics.
+subtitle: The style gate and art atlas for the Superfamous cast.
 description: Compare eight controlled hero, villain, henchman, lieutenant, story, tactical, map and portrait subjects across six checkpoints. Explore 48 characters with their hero/villain posters, one-hit crews, lieutenants, and production plan. See only real ArtJobs and attached art.
 summary: Style tests and character art atlas.
 icon: kind-icon:gem

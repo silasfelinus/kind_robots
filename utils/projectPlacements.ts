@@ -12,6 +12,11 @@ export type ProjectPlacement = {
 }
 
 export const PROJECT_PLACEMENTS: Record<string, ProjectPlacement> = {
+  superfamous: {
+    channelKey: 'arcade',
+    tabKey: 'superfamous',
+    route: '/play/superfamous',
+  },
   'villain-tactics': {
     channelKey: 'admin',
     tabKey: 'villain-tactics',

@@ -2,6 +2,7 @@
 contentType: tab
 channelKey: arcade
 tabKey: comet-city-academy
+navigation: false
 label: Prom of Doom
 title: 'Prom of Doom'
 subtitle: A Capes & Tassels Story · Thirty days until graduation

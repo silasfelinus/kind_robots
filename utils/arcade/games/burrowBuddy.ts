@@ -1401,7 +1401,8 @@ class BurrowBuddy implements ArcadeGameInstance {
     this.modeMenu = false
     this.bigCrush = false
     this.level = level
-    this.deep = level === 25 ? new WarmDeep(false, undefined, this.seats === 2) : null
+    this.deep =
+      level === 25 ? new WarmDeep(false, undefined, this.seats === 2) : null
     this.deepRoute = null
     this.cleanDig = true
     this.greenhouseVeggies = []
@@ -1593,7 +1594,8 @@ class BurrowBuddy implements ArcadeGameInstance {
         this.pumpTarget = null
         this.pumpExtra = null
       }
-      if (this.pumpExtra && !this.enemies.includes(this.pumpExtra)) this.pumpExtra = null
+      if (this.pumpExtra && !this.enemies.includes(this.pumpExtra))
+        this.pumpExtra = null
       this.activeSeat = 0
       if (this.resetSeatsAfterSwap) {
         this.resetSeatsAfterSwap = false
@@ -1679,7 +1681,12 @@ class BurrowBuddy implements ArcadeGameInstance {
       this.lives--
       this.sound.play('die')
       if (this.lives <= 0) this.over = true
-      else this.deep = new WarmDeep(true, this.deepRoute ?? undefined, this.seats === 2)
+      else
+        this.deep = new WarmDeep(
+          true,
+          this.deepRoute ?? undefined,
+          this.seats === 2,
+        )
     } else if (deep.done) {
       this.deep = null
       if (!deep.escape) {
@@ -1823,7 +1830,11 @@ class BurrowBuddy implements ArcadeGameInstance {
       this.boss = null
       this.bossDefeated = true
       if (b.kind === 'wiggleworth') {
-        this.deep = new WarmDeep(true, this.deepRoute ?? undefined, this.seats === 2)
+        this.deep = new WarmDeep(
+          true,
+          this.deepRoute ?? undefined,
+          this.seats === 2,
+        )
         this.enemies = []
       }
       this.sound.play('level')
@@ -1891,15 +1902,17 @@ class BurrowBuddy implements ArcadeGameInstance {
   }
 
   private anyBuddy(test: (m: Mover) => boolean) {
-    return test(this.player) || (this.partner !== null && test(this.partner.player))
+    return (
+      test(this.player) || (this.partner !== null && test(this.partner.player))
+    )
   }
 
   private buddyRow(row: number) {
-    return this.anyBuddy(m => (m.p < 0.5 ? m.ty : m.ny) === row)
+    return this.anyBuddy((m) => (m.p < 0.5 ? m.ty : m.ny) === row)
   }
 
   private buddyColumn(col: number) {
-    return this.anyBuddy(m => (m.p < 0.5 ? m.tx : m.nx) === col)
+    return this.anyBuddy((m) => (m.p < 0.5 ? m.tx : m.nx) === col)
   }
 
   private updateBoss() {
@@ -1964,10 +1977,12 @@ class BurrowBuddy implements ArcadeGameInstance {
         if (
           step >= 70 &&
           step < 170 &&
-          this.anyBuddy(m => {
+          this.anyBuddy((m) => {
             const p = at(m)
-            return Math.abs(p.x - centre(b.x, b.y).x) < 18 &&
+            return (
+              Math.abs(p.x - centre(b.x, b.y).x) < 18 &&
               Math.abs(p.y - centre(0, b.y).y) < 12
+            )
           })
         )
           this.die('GLACIER ROLL!')
@@ -1986,7 +2001,13 @@ class BurrowBuddy implements ArcadeGameInstance {
       }
       if (b.phase !== 3 && queenSurfaced(b)) {
         const q = centre(b.x, b.y)
-        if (this.anyBuddy(m => { const p = at(m); return Math.hypot(p.x - q.x, p.y - q.y) < 19 })) this.die('THIMBLE BUMP!')
+        if (
+          this.anyBuddy((m) => {
+            const p = at(m)
+            return Math.hypot(p.x - q.x, p.y - q.y) < 19
+          })
+        )
+          this.die('THIMBLE BUMP!')
       }
       return
     }
@@ -1997,7 +2018,7 @@ class BurrowBuddy implements ArcadeGameInstance {
       }
       if (
         kettleSteam(b) === 'active' &&
-        this.anyBuddy(m => Math.abs(at(m).y - centre(0, b.steamRow).y) < 7)
+        this.anyBuddy((m) => Math.abs(at(m).y - centre(0, b.steamRow).y) < 7)
       )
         this.die('STEAMED!')
     } else if (b.phase === 2) {
@@ -2024,10 +2045,12 @@ class BurrowBuddy implements ArcadeGameInstance {
             : to
       if (
         kettleCharge(b) === 'charge' &&
-        this.anyBuddy(m => {
+        this.anyBuddy((m) => {
           const p = at(m)
-          return Math.abs(p.y - centre(0, b.y).y) < 12 &&
+          return (
+            Math.abs(p.y - centre(0, b.y).y) < 12 &&
             Math.abs(p.x - centre(b.x, b.y).x) < 22
+          )
         })
       )
         this.die('KETTLE CHARGE!')

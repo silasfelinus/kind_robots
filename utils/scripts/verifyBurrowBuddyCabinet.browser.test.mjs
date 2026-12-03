@@ -62,11 +62,22 @@ try {
         game.deep.setPlayers(2)
       })
       await wait(80)
-      assert.equal(await page.evaluate(() => Boolean(window.__burrows.filter((entry) => !entry.demo).at(-1).game.deep.partner)), true)
+      assert.equal(
+        await page.evaluate(() =>
+          Boolean(
+            window.__burrows.filter((entry) => !entry.demo).at(-1).game.deep
+              .partner,
+          ),
+        ),
+        true,
+      )
       if (shots)
-        await page.locator('#cabinet canvas').first().screenshot({
-          path: path.join(shots, 'two-buddies-descent-' + width + '.png'),
-        })
+        await page
+          .locator('#cabinet canvas')
+          .first()
+          .screenshot({
+            path: path.join(shots, 'two-buddies-descent-' + width + '.png'),
+          })
       await page.evaluate(() => {
         const game = window.__burrows.filter((entry) => !entry.demo).at(-1).game
         game.setPlayers(1)

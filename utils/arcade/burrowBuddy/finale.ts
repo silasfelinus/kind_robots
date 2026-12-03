@@ -47,11 +47,12 @@ export class WarmDeep {
       this.dug = new Set(descent.dug)
       this.thawed = new Set(descent.thawed)
     }
-    if (twoSeats) this.partner = {
-      x: descent?.partner?.x ?? this.x,
-      y: this.y,
-      cooldown: 0,
-    }
+    if (twoSeats)
+      this.partner = {
+        x: descent?.partner?.x ?? this.x,
+        y: this.y,
+        cooldown: 0,
+      }
     this.camera = this.targetCamera()
   }
 
@@ -64,7 +65,10 @@ export class WarmDeep {
   private targetCamera() {
     return Math.max(
       0,
-      Math.min(DEEP_ROWS * TILE - VIEW, ((this.y + (this.partner?.y ?? this.y)) / 2) * TILE - VIEW / 2),
+      Math.min(
+        DEEP_ROWS * TILE - VIEW,
+        ((this.y + (this.partner?.y ?? this.y)) / 2) * TILE - VIEW / 2,
+      ),
     )
   }
 
@@ -74,7 +78,8 @@ export class WarmDeep {
     this.camera += (this.targetCamera() - this.camera) * 0.2
     if (
       this.escape &&
-      Math.max(0, this.ticks - 120) / 34 >= DEEP_ROWS - Math.max(this.y, this.partner?.y ?? this.y)
+      Math.max(0, this.ticks - 120) / 34 >=
+        DEEP_ROWS - Math.max(this.y, this.partner?.y ?? this.y)
     ) {
       this.failed = true
       return
@@ -86,7 +91,8 @@ export class WarmDeep {
     this.cooldown = first.cooldown
     if (this.partner) this.step(this.partner, second ?? emptyInput(), first)
     const finish = this.escape ? 0 : DEEP_ROWS - 1
-    this.done = this.y === finish && (!this.partner || this.partner.y === finish)
+    this.done =
+      this.y === finish && (!this.partner || this.partner.y === finish)
   }
 
   private step(seat: DeepSeat, input: InputFrame, other: DeepSeat | null) {
@@ -188,8 +194,16 @@ export class WarmDeep {
       const py = 28 + this.partner.y * TILE - this.camera
       glow(g, px, py, 20, RAMPS.pink[3], 0.4)
       shadedOrb(g, px, py, 6, RAMPS.pink, { outline: INK })
-      drawText(g, 'P1', x - 8, y - 13, { align: 'center', color: RAMPS.teal[4], outline: INK })
-      drawText(g, 'P2', px + 8, py - 13, { align: 'center', color: RAMPS.pink[4], outline: INK })
+      drawText(g, 'P1', x - 8, y - 13, {
+        align: 'center',
+        color: RAMPS.teal[4],
+        outline: INK,
+      })
+      drawText(g, 'P2', px + 8, py - 13, {
+        align: 'center',
+        color: RAMPS.pink[4],
+        outline: INK,
+      })
     }
     g.fillStyle = INK
     g.fillRect(0, 0, 256, 20)

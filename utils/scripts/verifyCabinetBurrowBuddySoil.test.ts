@@ -1385,7 +1385,6 @@ console.log('verifyCabinetBurrowBuddySoil: ok')
   assert.equal(game.save?.score, checkpoint.score)
 }
 
-
 // Both Buddies share the Warm Deep route, but must each reach the exit.
 {
   const descent = new WarmDeep(false, undefined, true)
@@ -1414,8 +1413,15 @@ console.log('verifyCabinetBurrowBuddySoil: ok')
 // A boss hazard must catch the pink Buddy even when the teal Buddy is safe.
 {
   const game = burrowBuddy.create({
-    rng: mulberry32(91), sound: { play: () => {} }, demo: false, hiScore: 0, players: 2,
-  }) as unknown as Game & { partner: { player: Mover }; setPlayers(n: number): void }
+    rng: mulberry32(91),
+    sound: { play: () => {} },
+    demo: false,
+    hiScore: 0,
+    players: 2,
+  }) as unknown as Game & {
+    partner: { player: Mover }
+    setPlayers(n: number): void
+  }
   game.startLevel(25)
   game.beginBoss('wiggleworth')
   game.boss!.ticks = 80
@@ -1431,13 +1437,20 @@ console.log('verifyCabinetBurrowBuddySoil: ok')
 // A cleared garden unlocks its trial and persists medals without moving the
 // season checkpoint. The time trial uses ordinary movement and a real clear.
 {
-  const create = (resume?: unknown) => burrowBuddy.create({
-    rng: mulberry32(31), sound: { play: () => {} }, demo: false,
-    hiScore: 0, selectScreen: true, resume,
-  }) as unknown as Game & {
-    records: { cleared: number; medals: number[]; times: number[] }
-    mode: string; scoreBoard: string | null; demoInput(): InputFrame
-  }
+  const create = (resume?: unknown) =>
+    burrowBuddy.create({
+      rng: mulberry32(31),
+      sound: { play: () => {} },
+      demo: false,
+      hiScore: 0,
+      selectScreen: true,
+      resume,
+    }) as unknown as Game & {
+      records: { cleared: number; medals: number[]; times: number[] }
+      mode: string
+      scoreBoard: string | null
+      demoInput(): InputFrame
+    }
   const game = create()
   game.update(frame({}, { a: true }))
   game.enemies = []
@@ -1464,4 +1477,6 @@ console.log('verifyCabinetBurrowBuddySoil: ok')
   assert.equal(trial.save?.score, checkpoint.score)
   assert.deepEqual(create(trial.save).records, trial.records)
 }
-console.log('Burrow Buddy: shared two-seat Warm Deep escape, boss hazards, trial locks and persistent medals')
+console.log(
+  'Burrow Buddy: shared two-seat Warm Deep escape, boss hazards, trial locks and persistent medals',
+)

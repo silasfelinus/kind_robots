@@ -763,7 +763,6 @@ for (const step of [7, 15]) {
 }
 console.log('seed burst seasons ok')
 
-
 // Equipment is authored as dedicated hidden pickups. Exercise real controls,
 // and keep the two existing season campaigns and their boss probes intact.
 {
@@ -774,7 +773,10 @@ console.log('seed burst seasons ok')
   }
   const gd = g.gardeners[0]!
   for (const item of ['gloves', 'wellies', 'trellis', 'bee'])
-    assert.ok([...g.hidden.values()].includes(item), 'hidden equipment: ' + item)
+    assert.ok(
+      [...g.hidden.values()].includes(item),
+      'hidden equipment: ' + item,
+    )
   const pickup = (item: string) => {
     g.powers.set(key(gd.tx, gd.ty), item)
     g.pickUp(gd)
@@ -785,7 +787,10 @@ console.log('seed burst seasons ok')
   gd.facing = { dx: 1, dy: 0 }
   pickup('gloves')
   g.update(tap('a'))
-  assert.ok(g.pods.some(p => p.x === 3 && p.y === 1), 'gloves lob over hedge')
+  assert.ok(
+    g.pods.some((p) => p.x === 3 && p.y === 1),
+    'gloves lob over hedge',
+  )
   pickup('trellis')
   assert.equal(gd.trellis, 1200)
   assert.ok(g.canWalk(gd, 2, 1))
@@ -818,4 +823,6 @@ console.log('seed burst seasons ok')
   g.buildStep(1)
   assert.equal(gd.wellies, false, 'wellies last one plot')
 }
-console.log('Seed Burst: lob gloves, timed trellis, one-hit bee and own-bloom wellies')
+console.log(
+  'Seed Burst: lob gloves, timed trellis, one-hit bee and own-bloom wellies',
+)

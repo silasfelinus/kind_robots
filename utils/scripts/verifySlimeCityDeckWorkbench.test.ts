@@ -12,7 +12,12 @@ import {
 } from '../slimeCity/prototypes'
 import { RESERVE_CARDS } from '../slimeCity/reserveCards'
 import { newSlimeCityStory, validSlimeCityStory } from '../slimeCity/storySave'
-import { RARE_COUNT, buyPack, newProgression } from '../slimeCity/progression'
+import {
+  RARE_COUNT,
+  buyPack,
+  newProgression,
+  restoreProgression,
+} from '../slimeCity/progression'
 import { MYTHIC_ANSWER_RARE_IDS, MYTHIC_CARDS } from '../slimeCity/mythicCards'
 import { FUSION_PART_CARDS } from '../slimeCity/fusionCards'
 import {
@@ -110,10 +115,18 @@ for (const team of TEAMS) {
 // Collection edition 4 (Silas, 2026-12-02 PT): "Users should have all start
 // cards. So they have 120 to begin ... and the meat packs again block those
 // starter cards." Packs deal every other card, so the whole catalog can still
-// be earned.
-assert.equal(newProgression().cards.length, 120)
+// be earned. Faction unlocks (edition 5, Silas 2026-12-03 PT): a brand-new
+// account owns only the Gene Riot Catgirls' 20; every save from before then
+// is grandfathered with all 120, and five wins open the rest.
+assert.equal(newProgression().cards.length, 20)
+const grandfathered = restoreProgression({
+  ...newProgression(),
+  collection: 4,
+})
+assert.equal(grandfathered.cards.length, 120)
+assert.equal(grandfathered.legacyUnlocks, true)
 assert.equal(BASE_CARD_IDS.length, 120)
-let wallet = { ...newProgression(), meat: CARDS.length * 1000 }
+let wallet = { ...grandfathered, meat: CARDS.length * 1000 }
 for (let i = 0; i < 4000 && wallet.cards.length < CARDS.length; i++)
   wallet = buyPack(wallet, 1234 + wallet.opened)
 assert.equal(
@@ -146,7 +159,13 @@ assert.match(ui, /data-testid="slime-card-filters"/)
 // Silas, 2026-12-03 PT: the collection opens on the chosen faction only.
 assert.match(ui, /\{ id: 'crew', label: 'MY FACTION' \}/)
 assert.match(ui, /collectionFilter = ref<[^>]+>\('crew'\)/)
-assert.match(ui, /'crew'\s*\?\s*card\.team === lab\.activeTeam/)
+// Faction unlocks: VIEW THEIR CARDS on a reveal points it at the new crew;
+// otherwise it is the chosen crew.
+assert.match(ui, /'crew'\s*\?\s*card\.team === binderCrew\.value\.id/)
+assert.match(
+  ui,
+  /lab\.teams\.find\(\(team\) => team\.id === lab\.binderTeam\) \?\? lab\.team/,
+)
 assert.match(ui, /data-testid="slime-card-inspector"/)
 // Silas, 2026-11-11 PT: owned cards only by default, a clear SOLO / SECOND
 // FACTION choice, and locked cards behind a toggle.

@@ -25,8 +25,14 @@
         :key="team.id"
         type="button"
         class="vs-crew"
+        :class="{ 'is-locked': lab.factionLocked(team.id) }"
         :aria-pressed="lab.activeTeam === team.id"
-        :title="team.name"
+        :aria-disabled="lab.factionLocked(team.id) || undefined"
+        :title="
+          lab.factionLocked(team.id)
+            ? team.name + ' is locked. ' + lab.factionHint(team.id) + '.'
+            : team.name
+        "
         :data-testid="'slime-vs-crew-' + team.id"
         @click="selectCrew(team.id)"
       >
@@ -37,8 +43,22 @@
           compact
         />
         <span>{{ team.name }}</span>
+        <small
+          v-if="lab.factionLocked(team.id)"
+          class="vs-lock"
+          :data-testid="'slime-vs-lock-' + team.id"
+          >🔒 WIN {{ lab.factionWinsToGo(team.id) }}</small
+        >
       </button>
     </div>
+    <p
+      v-if="lockNote"
+      class="vs-lock-note"
+      role="status"
+      data-testid="slime-vs-lock-note"
+    >
+      {{ lockNote }}
+    </p>
 
     <div class="vs-columns kr-panes">
       <div class="vs-left">
@@ -440,7 +460,14 @@ const activeGames = computed(() =>
     (game) => game.stage === 'waiting' || game.stage === 'battle',
   ),
 )
+/** Faction unlocks: a locked crew says how many wins it needs. */
+const lockNote = ref('')
 function selectCrew(id: TeamId): void {
+  if (lab.factionLocked(id)) {
+    lockNote.value = lab.deckLocked(id)
+    return
+  }
+  lockNote.value = ''
   if (id !== lab.activeTeam) lab.chooseTeam(id)
 }
 
@@ -604,6 +631,39 @@ onMounted(() => {
   border-color: #c5ff59;
   background: #26382a;
   box-shadow: inset 0 0 0 1px #c5ff59;
+}
+.vs-crew {
+  position: relative;
+}
+.vs-crew.is-locked {
+  border-style: dashed;
+  cursor: not-allowed;
+}
+.vs-crew.is-locked :deep(.slime-art) {
+  filter: grayscale(0.85) brightness(0.55);
+}
+.vs-crew.is-locked > span {
+  color: #93a69f;
+}
+.vs-lock {
+  position: absolute;
+  top: 0.15rem;
+  right: 0.2rem;
+  padding: 0 0.25rem;
+  border-radius: 0.3rem;
+  background: #050a0cdd;
+  color: #ffd56b;
+  font-size: 0.55rem;
+  font-weight: 950;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.vs-lock-note {
+  flex: none;
+  margin: 0;
+  color: #ffd56b;
+  font-size: 0.75rem;
+  font-weight: 800;
 }
 .vs-crew:focus-visible {
   outline: 2px solid #c5ff59;

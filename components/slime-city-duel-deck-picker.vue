@@ -5,7 +5,14 @@
     :aria-label="cpu ? 'Choose CPU deck' : 'Choose duel deck'"
   >
     <b v-if="!cpu">{{ shared ? 'YOUR MATCH DECK' : 'YOUR DUEL DECK' }}</b>
-    <label class="sc-duel-option">
+    <p
+      v-if="lab.factionLocked(team)"
+      class="sc-duel-locked"
+      data-testid="slime-duel-deck-locked"
+    >
+      🔒 {{ lab.deckLocked(team) }}
+    </p>
+    <label v-else class="sc-duel-option">
       Deck
       <select
         v-model="deckId"
@@ -19,7 +26,7 @@
       </select>
     </label>
     <NuxtLink
-      v-if="!decks.length"
+      v-if="!decks.length && !lab.factionLocked(team)"
       to="/play/slime-city"
       class="link sc-duel-hint"
     >
@@ -56,6 +63,7 @@ const decks = computed(() =>
   lab.library.filter(
     (deck) =>
       deck.general === props.team &&
+      !lab.deckLocked(deck.general, deck.ally) &&
       lab.libraryDeckReady(deck.id) &&
       deck.cards.every((id) => lab.isCardUnlocked(id, deck.general)),
   ),
@@ -97,6 +105,11 @@ watch(setup, (value) => emit('update:modelValue', value), { immediate: true })
 .sc-duel-option {
   display: grid;
   gap: 0.2rem;
+}
+.sc-duel-locked {
+  margin: 0;
+  color: #ffd56b;
+  font-weight: 800;
 }
 .sc-duel-hint {
   margin: 0;

@@ -509,6 +509,7 @@ import {
   ref,
   shallowRef,
   watch,
+  watchEffect,
 } from 'vue'
 import { slimeArtId, slimeCardArtId } from '~/utils/slimeCity/artManifest'
 import {
@@ -916,6 +917,26 @@ watch(
 onBeforeUnmount(() => {
   if (reportTimer) clearTimeout(reportTimer)
 })
+/**
+ * Unlock reveals wait for the match and its report: they play once the
+ * report has been closed (or the board is left).
+ */
+const reportClosed = ref(false)
+watch(
+  () => game.value.victor,
+  () => {
+    reportClosed.value = false
+  },
+)
+watch(reportOpen, (open, was) => {
+  if (was && !open) reportClosed.value = true
+})
+watchEffect(() =>
+  lab.setRevealHold(
+    props.tutorial || !game.value.victor || !reportClosed.value,
+  ),
+)
+onBeforeUnmount(() => lab.setRevealHold(false))
 function rematchFromReport(): void {
   reportOpen.value = false
   lab.playClashFormat(lab.clashLaunch.format)

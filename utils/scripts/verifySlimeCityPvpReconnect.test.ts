@@ -27,6 +27,7 @@ import {
   type PvpSnapshot,
 } from '../slimeCity/pvp'
 import { chooseClashCpu } from '../slimeCity/clash'
+import { newProgression } from '../slimeCity/progression'
 import type { TeamId } from '../slimeCity/prototypes'
 
 type Row = {
@@ -67,6 +68,13 @@ const fake: any = {
   },
   notification: { create: async () => ({}) },
   userRelation: { findFirst: async () => null },
+  // The QA accounts predate faction unlocks (an edition-4 save), so every
+  // crew is open to them; duel validation reads only this.
+  slimeCityAccount: {
+    findUnique: async () => ({
+      data: { ...newProgression(), collection: 4 },
+    }),
+  },
   slimeCityMatch: {
     count: async () => 0,
     findUnique: async ({ where }: { where: { id: string } }) =>

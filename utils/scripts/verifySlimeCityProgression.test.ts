@@ -109,10 +109,13 @@ assert.ok(
   )
 }
 const initial = newProgression(now)
-// Legacy fixed-board fixture exercises migration and old claimed IDs.
+// Legacy fixed-board fixture exercises migration and old claimed IDs. It is
+// an edition-4 save, so faction unlocks grandfather it: all six crews and
+// the pack shop (verifySlimeCityFactionUnlocks covers brand-new saves).
 const fresh = restoreProgression(
   {
     ...initial,
+    collection: 4 as never,
     daily: { ...initial.daily, slots: undefined },
     weekly: { ...initial.weekly, slots: undefined },
   },

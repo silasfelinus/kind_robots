@@ -17,6 +17,7 @@ import {
   buyPack,
   isRareOrBetter,
   newProgression,
+  restoreProgression,
   rarityOf,
 } from '../slimeCity/progression'
 import { FUSION_PART_CARDS } from '../slimeCity/fusionCards'
@@ -197,7 +198,11 @@ assert.ok(advance(enemyTrap).stats.trapsSprung >= 1)
 
 // Every account owns the base collection (Silas, 2026-11-10 PT); packs add
 // the rest, a rare leading every pack (2026-11-11: duplicates refund Meat).
-let wallet = { ...newProgression(), meat: CARDS.length * 1000 }
+// A save from before faction unlocks: every crew and the pack shop open.
+let wallet = {
+  ...restoreProgression({ ...newProgression(), collection: 4 }),
+  meat: CARDS.length * 1000,
+}
 // The pool is the whole catalog since the collection purge (2026-12-02 PT),
 // so collecting all of it takes more packs.
 for (let i = 0; i < 4000 && wallet.cards.length < CARDS.length; i++) {

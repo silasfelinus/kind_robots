@@ -27,6 +27,12 @@ import {
   type ClashRewardSetup,
 } from '~/utils/slimeCity/clashRewards'
 import { unusableDeckCards } from '~/utils/slimeCity/alliance'
+import { BASE_CARD_SET } from '~/utils/slimeCity/baseCollection'
+import {
+  lockedDeckProblem,
+  packGateText,
+  packsOpen,
+} from '~/utils/slimeCity/factionUnlocks'
 import {
   awardBattle,
   awardOutcome,
@@ -256,6 +262,13 @@ async function changeAccount(
 
 export async function buySlimeCityPack(userId: number): Promise<Progression> {
   return changeAccount(userId, (state) => {
+    // Faction unlocks (Silas, 2026-12-03 PT): "Buying packs doesn't open
+    // until their fifth win."
+    if (!packsOpen(state))
+      throw createError({
+        statusCode: 403,
+        message: packGateText(state) + '.',
+      })
     if (!canBuyPack(state))
       throw createError({
         statusCode: 409,
@@ -361,16 +374,29 @@ export async function startSlimeCityCpuMatch(
     balanceVersion: 2 as const,
     powerVersion: 2 as const,
   }
-  // A guest owns exactly the base collection every new account starts with.
-  const account =
-    userId === SLIME_CITY_GUEST_USER_ID
-      ? null
-      : await prisma.slimeCityAccount.findUnique({ where: { userId } })
+  // The server cannot know a guest's device unlocks, so a guest may field
+  // any base-collection deck; the client only offers the crews it has open.
+  const guest = userId === SLIME_CITY_GUEST_USER_ID
+  const account = guest
+    ? null
+    : await prisma.slimeCityAccount.findUnique({ where: { userId } })
+  const lead = clash.format === 'alliance' ? clash.deck.general : team
+  if (!guest) {
+    // Faction unlocks: a locked crew cannot lead or join any reward deck,
+    // Tower runs included. The CPU rival may be any crew.
+    const locked = lockedDeckProblem(
+      restoreProgression(account?.data),
+      lead,
+      clash.format === 'alliance' ? clash.deck.ally : null,
+    )
+    if (locked) throw createError({ statusCode: 403, message: locked })
+  }
   // Tower run decks hold run-only drafts, never account cards, so only the
   // bounded Tower terms are checked; every other bout needs owned cards.
   if (clash.bout?.kind !== 'tower') {
-    const owned = new Set(restoreProgression(account?.data).cards)
-    const lead = clash.format === 'alliance' ? clash.deck.general : team
+    const owned = guest
+      ? BASE_CARD_SET
+      : new Set(restoreProgression(account?.data).cards)
     if (
       unusableDeckCards(lead, clashRewardCards(clash), (id) => owned.has(id))
         .length

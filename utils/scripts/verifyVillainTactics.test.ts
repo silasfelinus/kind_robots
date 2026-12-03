@@ -118,11 +118,7 @@ assert.ok(
   heroBasics.find((found) => found.id === 'basic-brace')?.artId,
   'Brace has its style A painting',
 )
-assert.equal(
-  vtArtId('cards/pool-affinity-air-raid'),
-  null,
-  'renders held back for a redo stay unwired',
-)
+assert.ok(vtArtId('cards/pool-affinity-air-raid'), 'redone renders are wired')
 const techRaid = vtPoolCards('origin', 'tech').find(
   (found) => found.id === 'pool-origin-tech-raid',
 )

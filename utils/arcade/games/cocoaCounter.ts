@@ -983,7 +983,16 @@ class CocoaCounter implements ArcadeGameInstance {
     return this.upgrades.has('cozy') ? BIG_SING_TICKS : COZY.singTicks
   }
 
-  private drinkFor(topping: Topping): DrinkId {
+  private drinkFor(topping: Topping, row = this.row): DrinkId {
+    if (this.venue.id === 'rainbow') {
+      const menus: ReadonlyArray<Record<Topping, DrinkId>> = [
+        { plain: 'berry', marshmallow: 'mango', swirl: 'peppermint' },
+        { plain: 'milk', marshmallow: 'stardust', swirl: 'peppermint' },
+        { plain: 'tea', marshmallow: 'cocoa', swirl: 'peppermint' },
+        { plain: 'cocoa', marshmallow: 'marshmallow', swirl: 'peppermint' },
+      ]
+      return menus[row]![topping]
+    }
     return (
       this.venue.menu[topping] ??
       (topping === 'plain'
@@ -1991,7 +2000,7 @@ class CocoaCounter implements ArcadeGameInstance {
       })
       this.sound.play('extra')
     }
-    const rim = DRINKS[this.drinkFor(mug.topping)].rim
+    const rim = DRINKS[this.drinkFor(mug.topping, mug.row)].rim
     this.fx.burst(
       robot.x + 6,
       rowY(robot.row) - 10,
@@ -2582,19 +2591,27 @@ class CocoaCounter implements ArcadeGameInstance {
       cachedLayer(g, 'cocoa-counter-seaside-shack', W, H, (k) =>
         paintCafe(k, VENUES[1]!),
       )
-    } else if (this.venue.id === 'moonbase' || this.venue.id === 'clocktower') {
+    } else if (this.venue.id !== 'snowdrop') {
       const venue = this.venue
       cachedLayer(g, 'cocoa-counter-outside-' + venue.id, W, H, (k) => {
-        k.fillStyle = venue.id === 'moonbase' ? '#11152d' : '#473529'
+        k.fillStyle = venue.id === 'moonbase' ? '#11152d' : venue.id === 'campfire' ? '#10271e' : venue.id === 'rainbow' ? '#28124b' : '#473529'
         k.fillRect(0, 0, W, H)
         for (let row = 0; row < ROWS; row++) {
           const y = rowY(row)
-          if (venue.id === 'moonbase')
+          if (venue.id !== 'clocktower')
             drawStars(k, ROW_STARS[row]!, row * 11, RAMPS.sky)
           for (const x of WINDOWS_X) {
             if (venue.id === 'moonbase')
               shadedOrb(k, x + 16, y - 25, 7, RAMPS.purple)
-            else {
+            else if (venue.id === 'campfire') {
+              drawSprite(k, PINE_SPRITE, x + 14, y - 18, { anchor: 'feet' })
+              glow(k, x + 6, y - 20, 10, RAMPS.ember[3], 0.4)
+            } else if (venue.id === 'rainbow') {
+              for (let i = 0; i < 4; i++) {
+                k.fillStyle = ROBOT_COLORS[(row + i) % ROBOT_COLORS.length]!
+                k.fillRect(x + i * 5, y - 32 + i * 2, 4, 12)
+              }
+            } else {
               shadedOrb(k, x + 14, y - 26, 8, RAMPS.gold)
               k.fillStyle = INK
               k.fillRect(x + 14, y - 32, 1, 7)
@@ -2609,6 +2626,10 @@ class CocoaCounter implements ArcadeGameInstance {
       for (let row = 0; row < ROWS; row++) {
         const feature = venue.counters[row]!.feature
         const y = rowY(row)
+        if (venue.id === 'campfire') {
+          glow(g, URN_X, y - 8, 13, RAMPS.ember[3], 0.55)
+          for (let i = 0; i < 3; i++) shadedOrb(g, URN_X - 5 + i * 5, y - 6 - ((this.tick + i * 3) % 8), 3, RAMPS.ember)
+        }
         if (feature === 'turntable') {
           shadedOrb(g, TAP_X - 26, y + 3, 7, RAMPS.gold)
           drawText(g, 'V', TAP_X - 26, y + 1, { align: 'center', color: INK })
@@ -2796,7 +2817,7 @@ class CocoaCounter implements ArcadeGameInstance {
       if (lit || Math.floor((this.tick + robot.phase) / 20) % 2)
         glow(g, bx, top - head + 2, 6, bulb, 0.5)
     }
-    const mug = DRINK_SPRITES[this.drinkFor(robot.order)]
+    const mug = DRINK_SPRITES[this.drinkFor(robot.order, robot.row)]
     const emptyMug = this.venue.id === 'seaside' ? EMPTY_GLASS : EMPTY_MUG
     const hand = def.small ? 7 : 10
     if (robot.state === 'drink') {
@@ -3027,7 +3048,7 @@ class CocoaCounter implements ArcadeGameInstance {
   private renderOrder(g: CanvasRenderingContext2D, robot: Robot) {
     if (robot.state !== 'walk' && robot.state !== 'refuse') return
     const vip = PATRONS[robot.patron].vip
-    const drink = this.drinkFor(robot.order)
+    const drink = this.drinkFor(robot.order, robot.row)
     const small = PATRONS[robot.patron].small
     const x = Math.round(robot.x) + this.lean(robot) + (robot.boss ? 22 : 0)
     const y = rowY(robot.row) + (small ? 9 : 0) - (robot.boss ? 4 : 0)
@@ -3109,7 +3130,7 @@ class CocoaCounter implements ArcadeGameInstance {
     const emptyMug = this.venue.id === 'seaside' ? EMPTY_GLASS : EMPTY_MUG
     drawSprite(
       g,
-      mug.full ? DRINK_SPRITES[this.drinkFor(mug.topping)] : emptyMug,
+      mug.full ? DRINK_SPRITES[this.drinkFor(mug.topping, mug.row)] : emptyMug,
       x + 1,
       y,
       { anchor: 'feet' },
@@ -3213,8 +3234,8 @@ class CocoaCounter implements ArcadeGameInstance {
             ? 'THE COZY CAFE TOUR'
             : item === 'double' ? 'DOUBLE SHIFT' : 'ENDLESS SHIFT'
       const on = i === m.cursor
-      if (on) hudPanel(g, 30, 78 + i * 22, W - 60, 18, RAMPS.earth)
-      drawText(g, label, W / 2, 83 + i * 22, {
+      if (on) hudPanel(g, 30, 78 + i * 18, W - 60, 16, RAMPS.earth)
+      drawText(g, label, W / 2, 82 + i * 18, {
         align: 'center',
         color: on ? '#ffffff' : RAMPS.cream[2],
         outline: INK,
@@ -3224,7 +3245,7 @@ class CocoaCounter implements ArcadeGameInstance {
       m.items[m.cursor] === 'endless'
         ? 'A NEW PATRON EVERY ROUND. NO END.'
         : m.items[m.cursor] === 'double' ? 'TWO PATRONS, FASTER EMPTIES, MORE ORDERS' : 'FIVE CAFES. FIVE GOLDEN MUGS UNLOCK THE DINER.'
-    drawText(g, hint, W / 2, 160, {
+    drawText(g, hint, W / 2, 156, {
       align: 'center',
       color: RAMPS.cream[4],
       outline: INK,
@@ -3893,7 +3914,7 @@ export function cocoaGuide(): ArcadeGuidePage[] {
         ...VENUES.flatMap((v) => [
           `${v.name}:`,
           `  RUSH HOUR: ${BOSSES[v.boss].name}`,
-          `  BONUS: ${BONUSES[v.bonus].name}`,
+          v.id === 'rainbow' ? '  SECRET: ALL FIVE GOLDEN MUGS' : `  BONUS: ${BONUSES[v.bonus].name}`,
         ]),
         'BOARDWALK GAPS SINK SLOW MUGS: SERVE ROBOTS',
         'PAST A FAR GAP ONCE THEY HAVE CROSSED IT.',
@@ -3901,6 +3922,8 @@ export function cocoaGuide(): ArcadeGuidePage[] {
         'BELTS CHANGE SPEED; TURNTABLES REDIRECT EMPTIES.',
         'NO SPILLS IN A SHIFT WINS THE GOLDEN MUG.',
         'PROGRESS SAVES AT EVERY CAFE.',
+        'CAMPFIRE BUMPERS BOOST MUGS.',
+        'DOUBLE SHIFT UNLOCKS AFTER A TOUR CLEAR.',
       ],
     },
     {

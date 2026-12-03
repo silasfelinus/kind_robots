@@ -1,10 +1,15 @@
 import type { SfScreen } from './frontEnd'
 
 export type SfFrontArtKey =
-  'splash' | 'highlight' | 'tutorial' | `menu-${Exclude<SfScreen, 'title'>}`
+  | 'splash'
+  | 'avatar'
+  | 'highlight'
+  | 'tutorial'
+  | `menu-${Exclude<SfScreen, 'title'>}`
 
 export const SF_FRONT_ART: Record<SfFrontArtKey, string | null> = {
   splash: null,
+  avatar: null,
   highlight: null,
   tutorial: null,
   'menu-standard': null,

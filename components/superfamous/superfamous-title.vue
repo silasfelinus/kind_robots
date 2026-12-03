@@ -1,10 +1,10 @@
 <template>
   <section
-    class="@container kr-scroll flex h-full min-h-0 flex-col gap-3 overflow-y-auto p-3"
+    class="@container kr-scroll flex h-full min-h-0 flex-col gap-2 overflow-y-auto p-3"
     data-testid="superfamous-title"
   >
     <div
-      class="relative grid min-h-52 flex-1 grid-cols-4 overflow-hidden rounded-3xl bg-base-300"
+      class="relative grid min-h-40 shrink-0 grid-cols-4 overflow-hidden border border-primary bg-base-300"
     >
       <img
         v-if="splashArt"
@@ -22,82 +22,193 @@
         />
       </template>
       <div
-        class="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-base-300 via-base-300/40 to-transparent p-4"
+        class="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-base-300 via-base-300/40 to-transparent p-3"
       >
         <h1
-          class="text-4xl font-black uppercase leading-none tracking-[0.12em] sm:text-6xl"
+          class="text-4xl leading-none font-black tracking-[0.12em] uppercase sm:text-5xl"
         >
           Superfamous
         </h1>
-        <p class="mt-1 text-sm font-bold italic text-accent">
+        <p class="mt-1 text-sm font-bold text-accent italic">
           With great power comes great publicity.
-        </p>
-        <p class="mt-1 max-w-xl text-sm opacity-85">
-          Start as a nobody. Discover powers, draft a sidekick, a sweetheart and
-          a nemesis, and outbid your rivals for the headline. Good or evil, the
-          most famous wins.
         </p>
       </div>
       <span
         v-if="!splashArt"
-        class="badge badge-neutral absolute right-3 top-3"
+        class="absolute top-2 right-2 badge badge-neutral"
         data-testid="superfamous-splash-placeholder"
       >
         Placeholder art · splash in production
       </span>
     </div>
 
-    <div class="grid grid-cols-2 gap-2 @min-[44rem]:grid-cols-4">
-      <button
-        v-for="entry in menu"
-        :key="entry.id"
-        type="button"
-        class="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-base-300 bg-base-200 text-left transition hover:border-primary focus-visible:border-primary"
-        :data-testid="'superfamous-open-' + entry.id"
-        @click="store.open(entry.id)"
-      >
-        <span
-          class="flex aspect-[16/9] w-full items-center justify-center bg-base-300"
+    <nav
+      class="flex flex-wrap items-center gap-x-2 gap-y-1 bg-primary px-2 py-1 text-xs font-bold text-primary-content"
+      aria-label="Superfamous"
+    >
+      <template v-for="(entry, index) in menu" :key="entry.id">
+        <span v-if="index" aria-hidden="true">|</span>
+        <button
+          type="button"
+          class="underline-offset-2 hover:underline focus-visible:underline"
+          :data-testid="'superfamous-open-' + entry.id"
+          @click="store.open(entry.id)"
         >
-          <img
-            v-if="entry.art"
-            :src="entry.art"
-            alt=""
-            class="size-full object-cover"
-          />
-          <Icon v-else :name="entry.icon" class="size-10 opacity-60" />
-        </span>
-        <span class="flex min-w-0 flex-col gap-0.5 p-2">
-          <span class="flex items-center gap-1.5">
-            <span class="truncate text-sm font-black">{{ entry.title }}</span>
-            <span
-              v-if="entry.state !== 'ready'"
-              class="badge badge-xs shrink-0"
-              :class="
-                entry.state === 'preview' ? 'badge-accent' : 'badge-ghost'
-              "
-            >
-              {{ entry.state === 'preview' ? 'Preview' : 'Soon' }}
-            </span>
-          </span>
-          <span class="text-xs opacity-75">{{ entry.blurb }}</span>
-        </span>
-      </button>
-    </div>
+          {{ entry.title }}
+        </button>
+      </template>
+    </nav>
 
-    <div class="flex flex-wrap items-center gap-2 text-xs">
-      <span class="badge">2 to 4 players</span>
-      <span class="badge">About 20 minutes</span>
-      <span class="badge">CPU and async</span>
-      <NuxtLink
-        v-if="userStore.isAdmin"
-        to="/admin/superfamous"
-        class="btn btn-outline btn-xs ml-auto"
-        data-testid="superfamous-admin-link"
-      >
-        <Icon name="kind-icon:lock" class="size-3" />
-        Admin · NPC deck console
-      </NuxtLink>
+    <div class="grid gap-2 @min-[44rem]:grid-cols-[17rem_minmax(0,1fr)]">
+      <div class="flex min-w-0 flex-col gap-2">
+        <div>
+          <h2 class="text-lg font-black">A Nobody</h2>
+          <div class="mt-1 flex gap-2 text-xs">
+            <span
+              class="flex aspect-square w-28 shrink-0 items-center justify-center overflow-hidden border border-base-300 bg-base-200"
+            >
+              <img
+                v-if="avatarArt"
+                :src="avatarArt"
+                alt="Your profile picture before anyone knows your name"
+                class="size-full object-cover"
+              />
+              <Icon v-else name="kind-icon:person" class="size-12 opacity-40" />
+            </span>
+            <p class="min-w-0">
+              <span class="font-bold italic">
+                "Nobody yet. Give it eight rounds."
+              </span>
+              <br />
+              No powers
+              <br />
+              No alignment
+              <br />
+              Your city
+              <br />
+              <span class="font-bold">Last headline:</span>
+              never
+            </p>
+          </div>
+        </div>
+
+        <superfamous-box title="Start a career">
+          <ul class="grid grid-cols-2 gap-x-2 gap-y-1.5">
+            <li v-for="entry in menu" :key="entry.id" class="min-w-0">
+              <button
+                type="button"
+                class="flex w-full min-w-0 items-center gap-1.5 text-left"
+                :title="entry.blurb"
+                @click="store.open(entry.id)"
+              >
+                <img
+                  v-if="entry.art"
+                  :src="entry.art"
+                  alt=""
+                  class="size-6 shrink-0 border border-base-300 object-cover"
+                />
+                <Icon v-else :name="entry.icon" class="size-4 shrink-0" />
+                <span class="link min-w-0 truncate font-bold link-primary">
+                  {{ entry.title }}
+                </span>
+                <span
+                  v-if="entry.state !== 'ready'"
+                  class="shrink-0 text-[0.65rem] opacity-70"
+                >
+                  {{ entry.state === 'preview' ? 'preview' : 'soon' }}
+                </span>
+              </button>
+            </li>
+          </ul>
+        </superfamous-box>
+
+        <superfamous-box title="Your Details">
+          <table class="w-full border-separate border-spacing-y-0.5">
+            <tbody>
+              <tr v-for="row in details" :key="row.label">
+                <th
+                  scope="row"
+                  class="w-24 bg-primary/15 px-1.5 py-1 text-left align-top font-bold"
+                >
+                  {{ row.label }}
+                </th>
+                <td class="bg-primary/5 px-1.5 py-1">{{ row.value }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </superfamous-box>
+
+        <NuxtLink
+          v-if="userStore.isAdmin"
+          to="/admin/superfamous"
+          class="btn self-start btn-outline btn-xs"
+          data-testid="superfamous-admin-link"
+        >
+          <Icon name="kind-icon:lock" class="size-3" />
+          Admin · NPC deck console
+        </NuxtLink>
+      </div>
+
+      <div class="flex min-w-0 flex-col gap-2">
+        <p
+          class="border border-base-content/40 p-2 text-center text-sm font-bold"
+        >
+          You are in nobody's extended network. Yet.
+        </p>
+
+        <superfamous-box title="Superfamous's Blurbs" tone="accent">
+          <p class="font-bold text-accent">About me:</p>
+          <p>
+            Start as a nobody. Discover powers, pick your Top Friends and outbid
+            your rivals for the headline. Good or evil, the most famous wins.
+          </p>
+          <p class="mt-2 font-bold text-accent">Who I'd like to meet:</p>
+          <p>
+            A sidekick, a sweetheart and a nemesis. Any of forty-eight people
+            can be any of them, and each plays the part differently.
+          </p>
+        </superfamous-box>
+
+        <superfamous-top-friends />
+
+        <superfamous-box
+          title="Friend Comments"
+          tone="accent"
+          data-testid="superfamous-comments"
+        >
+          <p class="font-bold">
+            Displaying {{ store.friendComments.length }} of
+            {{ store.friendComments.length }} comments
+          </p>
+          <ul class="mt-1 flex flex-col gap-1">
+            <li
+              v-for="entry in store.friendComments"
+              :key="entry.slot.id"
+              class="flex gap-2 bg-accent/10 p-1.5"
+            >
+              <span
+                class="block size-10 shrink-0 overflow-hidden border border-base-300 bg-base-200"
+              >
+                <img
+                  v-if="entry.art"
+                  :src="entry.art"
+                  alt=""
+                  class="size-full object-cover object-top"
+                />
+              </span>
+              <p class="min-w-0">
+                <span class="font-bold">{{ entry.name }}</span>
+                <span class="opacity-70"> · {{ entry.slot.label }}</span>
+                <br />
+                {{ entry.slot.comment }}
+              </p>
+            </li>
+          </ul>
+          <p class="mt-1 opacity-70">
+            Headlines and table chat will post here during a game.
+          </p>
+        </superfamous-box>
+      </div>
     </div>
   </section>
 </template>
@@ -113,10 +224,18 @@ import { SF_MENU } from '~/utils/superfamous/frontEnd'
 const store = useSuperfamousStore()
 const userStore = useUserStore()
 const splashArt = sfFrontArt('splash')
+const avatarArt = sfFrontArt('avatar')
 const menu = SF_MENU.map((entry) => ({
   ...entry,
   art: sfFrontArt(`menu-${entry.id}`),
 }))
+const details = [
+  { label: 'Status', value: 'Nobody' },
+  { label: 'Here for', value: 'Fame' },
+  { label: 'Renown', value: '0 fans' },
+  { label: 'Players', value: '2 to 4, against the CPU or friends' },
+  { label: 'A game', value: 'Eight rounds, about 20 minutes' },
+]
 const faces = computed(() =>
   [0, 13, 26, 39].map((index, slot) => {
     const npc = SF_NPC_DECK[index % SF_NPC_DECK.length]!

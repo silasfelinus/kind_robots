@@ -173,7 +173,7 @@ export const SF_PLANS: Record<
   quests: {
     heading: 'Quests',
     summary:
-      'Daily, weekly and evergreen goals. Rewards are scrapbook and cosmetic only, so every match starts even.',
+      'Daily, weekly and evergreen goals. Rewards are profile themes, scrapbook pages and other cosmetics only, so every match starts even.',
     items: [
       {
         title: 'Daily · Front Page',

@@ -4,7 +4,7 @@
     class="@container kr-scroll flex h-full min-h-0 flex-col gap-3 overflow-y-auto p-3"
     data-testid="superfamous-plan"
   >
-    <div class="rounded-2xl border border-base-300 bg-base-200 p-4">
+    <div class="border border-base-300 bg-base-200 p-4">
       <div class="flex flex-wrap items-center gap-2">
         <h2 class="text-2xl font-black">{{ plan.heading }}</h2>
         <span class="badge badge-warning">In development</span>
@@ -15,7 +15,7 @@
       <li
         v-for="item in plan.items"
         :key="item.title"
-        class="rounded-2xl border border-base-300 bg-base-100 p-3"
+        class="border border-base-300 bg-base-100 p-3"
       >
         <p class="text-sm font-black">{{ item.title }}</p>
         <p class="text-xs opacity-80">{{ item.detail }}</p>

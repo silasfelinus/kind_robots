@@ -4,9 +4,7 @@
     data-testid="superfamous-settings"
   >
     <div class="grid gap-3 @min-[44rem]:grid-cols-2">
-      <div
-        class="flex flex-col gap-3 rounded-2xl border border-base-300 bg-base-200 p-4"
-      >
+      <div class="flex flex-col gap-3 border border-base-300 bg-base-200 p-4">
         <h2 class="text-lg font-black">Sound</h2>
         <label class="flex flex-col gap-1 text-sm font-bold">
           Music · {{ store.settings.music }}
@@ -40,9 +38,7 @@
         </p>
       </div>
 
-      <div
-        class="flex flex-col gap-3 rounded-2xl border border-base-300 bg-base-200 p-4"
-      >
+      <div class="flex flex-col gap-3 border border-base-300 bg-base-200 p-4">
         <h2 class="text-lg font-black">Display</h2>
         <div class="flex flex-col gap-1 text-sm font-bold">
           Text size
@@ -100,7 +96,7 @@
       {{ store.storageWarning }}
     </p>
 
-    <div class="rounded-2xl border border-base-300 bg-base-100 p-4">
+    <div class="border border-base-300 bg-base-100 p-4">
       <h2 class="text-lg font-black">Planned soundtrack</h2>
       <ul class="mt-2 grid gap-1 text-xs @min-[40rem]:grid-cols-2">
         <li v-for="cue in cues" :key="cue.id" class="flex items-center gap-2">

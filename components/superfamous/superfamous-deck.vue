@@ -23,21 +23,21 @@
       </div>
 
       <div
-        class="grid grid-cols-3 gap-2 rounded-2xl border border-base-300 bg-base-200 p-2"
+        class="grid grid-cols-3 gap-2 border border-base-300 bg-base-200 p-2"
         aria-label="Recruit draw: three NPCs, keep one"
       >
         <button
           v-for="npc in store.drawnHand"
           :key="'draw-' + npc.signature"
           type="button"
-          class="flex min-w-0 items-center gap-2 rounded-xl bg-base-100 p-1 text-left"
+          class="flex min-w-0 items-center gap-2 bg-base-100 p-1 text-left"
           @click="store.select(npc.signature)"
         >
           <img
             v-if="npc.roles[0]?.art"
             :src="npc.roles[0].art"
             :alt="npc.alias"
-            class="size-10 shrink-0 rounded-lg object-cover object-top"
+            class="size-10 shrink-0 object-cover object-top"
           />
           <span class="min-w-0">
             <span class="block truncate text-xs font-black">
@@ -57,7 +57,7 @@
           v-for="npc in store.filteredDeck"
           :key="npc.signature"
           type="button"
-          class="flex min-w-0 flex-col overflow-hidden rounded-xl border bg-base-200 text-left"
+          class="flex min-w-0 flex-col overflow-hidden border bg-base-200 text-left"
           :class="
             npc.signature === store.selected
               ? 'border-primary'

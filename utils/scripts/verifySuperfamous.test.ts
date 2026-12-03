@@ -1,5 +1,17 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import {
+  parseSfProfile,
+  SF_FRIEND_SLOTS,
+  sfAssignFriend,
+  sfEmptyTopFriends,
+  sfOpenSlot,
+  sfRemoveFriend,
+  sfSlotOf,
+  sfSlotsFor,
+  sfTopFriendEntries,
+  sfVillainOfDay,
+} from '../superfamous/profile'
 import { SF_FRONT_ART, sfPendingFrontArt } from '../superfamous/art'
 import {
   SF_ATTRIBUTES,
@@ -176,6 +188,8 @@ for (const component of [
   'superfamous-title',
   'superfamous-deck',
   'superfamous-npc-detail',
+  'superfamous-box',
+  'superfamous-top-friends',
   'superfamous-plan',
   'superfamous-settings',
   'superfamous-review-note',
@@ -184,5 +198,66 @@ for (const component of [
   assert.ok(!source.includes('localStorage'), component)
   assert.ok(!source.includes('$fetch'), component)
 }
+
+const slots4 = sfSlotsFor(4)
+const slots8 = sfSlotsFor(8)
+assert.deepEqual(
+  slots4.map((slot) => slot.id),
+  ['sidekick', 'love', 'nemesis', 'grand-villain'],
+)
+assert.equal(slots8.length, 8)
+assert.equal(slots8.filter((slot) => slot.role === 'team').length, 3)
+assert.equal(SF_FRIEND_SLOTS.filter((slot) => slot.locked).length, 1)
+
+const first = SF_NPC_DECK[0]!.signature
+const second = SF_NPC_DECK[1]!.signature
+let friends = sfEmptyTopFriends()
+friends = sfAssignFriend(friends, 'sidekick', first)
+friends = sfAssignFriend(friends, 'love', first)
+assert.equal(friends.sidekick, null)
+assert.equal(friends.love, first)
+assert.equal(sfSlotOf(friends, first)?.id, 'love')
+friends = sfAssignFriend(friends, 'grand-villain', second)
+assert.equal(friends['grand-villain'], null)
+assert.equal(sfOpenSlot(friends, 'team')?.id, 'team-1')
+friends = sfAssignFriend(friends, 'team-1', second)
+assert.equal(sfOpenSlot(friends, 'team')?.id, 'team-2')
+assert.equal(sfOpenSlot(friends, 'grand-villain'), null)
+assert.equal(sfRemoveFriend(friends, 'love').love, null)
+
+const restored = parseSfProfile(
+  JSON.stringify({
+    size: 8,
+    friends: {
+      sidekick: first,
+      love: first,
+      nemesis: 'not-a-person',
+      'grand-villain': second,
+    },
+  }),
+)
+assert.equal(restored.size, 8)
+assert.equal(restored.friends.sidekick, null)
+assert.equal(restored.friends.love, first)
+assert.equal(restored.friends.nemesis, null)
+assert.equal(restored.friends['grand-villain'], null)
+assert.equal(parseSfProfile('{broken').size, 4)
+
+const villain = sfVillainOfDay(20000)
+const entries = sfTopFriendEntries(restored, villain)
+assert.equal(entries.length, 8)
+const villainEntry = entries.find((entry) => entry.slot.locked)!
+assert.equal(villainEntry.npc?.signature, villain.signature)
+assert.equal(villainEntry.name, villain.villainAlias)
+assert.equal(sfVillainOfDay(20000).signature, sfVillainOfDay(20000).signature)
+
+const friendsList = fromRoot(
+  'components/superfamous/superfamous-top-friends.vue',
+)
+assert.ok(friendsList.includes('store.topFriends'))
+assert.ok(title.includes('<superfamous-top-friends'))
+assert.ok(
+  fromRoot('utils/gameSaves/registry.ts').includes('kr-superfamous-profile-v1'),
+)
 
 console.log('Superfamous front end: OK')

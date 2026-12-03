@@ -2,7 +2,7 @@
   <main
     class="kr-surface flex h-full min-h-0 flex-col overflow-hidden"
     :class="{ contrast: store.settings.highContrast }"
-    :style="{ fontSize: textScale + 'rem' }"
+    :style="{ fontSize: textScale + 'rem', fontFamily: profileFont }"
     :data-reduced-motion="store.settings.reducedMotion"
     data-layout="console-fixed"
     data-testid="superfamous"
@@ -45,5 +45,6 @@ const current = computed(() =>
   SF_MENU.find((entry) => entry.id === store.screen),
 )
 const textScale = computed(() => SF_TEXT_SCALE[store.settings.textSize])
+const profileFont = 'Verdana, Geneva, Tahoma, sans-serif'
 onMounted(() => store.load())
 </script>

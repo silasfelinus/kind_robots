@@ -61,7 +61,11 @@ const specs: GameSaveSpec[] = [
   {
     slug: 'superfamous',
     title: 'Superfamous',
-    keys: ['kr-superfamous-settings-v1', questStorageKey('superfamous')],
+    keys: [
+      'kr-superfamous-settings-v1',
+      'kr-superfamous-profile-v1',
+      questStorageKey('superfamous'),
+    ],
   },
 ]
 

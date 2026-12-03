@@ -1,11 +1,12 @@
 <template>
   <aside
-    class="kr-scroll flex max-h-[55%] min-h-0 flex-col gap-2 overflow-y-auto rounded-2xl border border-base-300 bg-base-200 p-3 @min-[56rem]:max-h-none @min-[56rem]:w-[26rem]"
+    class="kr-scroll flex max-h-[55%] min-h-0 flex-col gap-2 overflow-y-auto border border-primary bg-base-100 p-2 @min-[56rem]:max-h-none @min-[56rem]:w-[26rem]"
     data-testid="superfamous-deck-detail"
   >
-    <div class="flex gap-3">
+    <h2 class="text-xl leading-tight font-black">{{ npc.alias }}</h2>
+    <div class="flex gap-2 text-xs">
       <span
-        class="block aspect-[3/4] w-28 shrink-0 overflow-hidden rounded-xl bg-base-300"
+        class="block aspect-[3/4] w-28 shrink-0 overflow-hidden border border-base-300 bg-base-200"
       >
         <img
           v-if="active.art"
@@ -14,55 +15,95 @@
           class="size-full object-cover object-top"
         />
       </span>
-      <div class="min-w-0">
-        <h2 class="text-xl font-black leading-tight">{{ npc.alias }}</h2>
-        <p class="text-xs opacity-75">
-          {{ npc.realName }} · {{ npc.pronouns }}
-        </p>
-        <p class="mt-1 text-xs">
-          <span class="badge badge-primary badge-sm">
-            {{ sfAttributeName(npc.attribute) }}
-          </span>
-          <span class="badge badge-ghost badge-sm ml-1">
-            {{ npc.origin }} · {{ npc.affinity }}
-          </span>
-        </p>
-        <p class="mt-1 text-xs font-bold">{{ npc.power }}</p>
-      </div>
+      <p class="min-w-0">
+        <span class="font-bold italic">"{{ npc.power }}"</span>
+        <br />
+        {{ npc.realName }}
+        <br />
+        {{ npc.pronouns }}
+        <br />
+        {{ npc.origin }} · {{ npc.affinity }}
+        <br />
+        <span class="badge badge-sm badge-primary">
+          {{ sfAttributeName(npc.attribute) }}
+        </span>
+        <span
+          v-if="store.selectedSlot"
+          class="mt-1 block font-bold text-accent"
+          data-testid="superfamous-in-top-friends"
+        >
+          In your Top Friends as {{ store.selectedSlot.label }}
+        </span>
+      </p>
     </div>
 
-    <div class="flex flex-wrap gap-1" role="tablist" aria-label="Role">
-      <button
-        v-for="entry in npc.roles"
-        :key="entry.role.id"
-        type="button"
-        role="tab"
-        class="btn btn-xs"
-        :class="entry.role.id === store.role ? 'btn-primary' : 'btn-ghost'"
-        :aria-selected="entry.role.id === store.role"
-        @click="store.role = entry.role.id"
+    <superfamous-box :title="'Contacting ' + npc.alias" sub>
+      <div
+        class="grid grid-cols-2 gap-x-2 gap-y-1"
+        role="tablist"
+        aria-label="Role"
       >
-        {{ entry.role.name }}
-      </button>
-    </div>
+        <button
+          v-for="entry in npc.roles"
+          :key="entry.role.id"
+          type="button"
+          role="tab"
+          class="flex min-w-0 items-center gap-1 text-left"
+          :aria-selected="entry.role.id === store.role"
+          @click="store.role = entry.role.id"
+        >
+          <Icon
+            :name="
+              entry.role.id === store.role
+                ? 'kind-icon:star'
+                : 'kind-icon:person'
+            "
+            class="size-3 shrink-0"
+          />
+          <span
+            class="link min-w-0 truncate link-primary"
+            :class="{ 'font-black': entry.role.id === store.role }"
+          >
+            {{ entry.role.name }}
+          </span>
+        </button>
+      </div>
 
-    <div class="rounded-xl bg-base-100 p-3">
-      <p class="flex flex-wrap items-center gap-1.5 text-sm font-black">
-        {{ active.role.name }}
-        <span v-if="active.role.villainName" class="text-xs font-normal">
-          ({{ active.role.villainName }} for villains)
-        </span>
-        <span v-if="!active.role.standard" class="badge badge-ghost badge-xs">
-          Legacy
-        </span>
-        <span class="badge badge-warning badge-xs">Draft</span>
-      </p>
-      <p class="text-xs opacity-70">{{ active.role.purpose }}</p>
-      <p class="mt-2 text-sm">{{ active.effect }}</p>
-      <p v-if="flavor" class="mt-2 text-xs italic opacity-75">
-        {{ flavor }}
-      </p>
-    </div>
+      <div class="mt-2 border-t border-base-300 pt-2">
+        <p class="flex flex-wrap items-center gap-1.5 text-sm font-black">
+          {{ active.role.name }}
+          <span v-if="active.role.villainName" class="text-xs font-normal">
+            ({{ active.role.villainName }} for villains)
+          </span>
+          <span v-if="!active.role.standard" class="badge badge-ghost badge-xs">
+            Legacy
+          </span>
+          <span class="badge badge-xs badge-warning">Draft</span>
+        </p>
+        <p class="opacity-70">{{ active.role.purpose }}</p>
+        <p class="mt-1 text-sm">{{ active.effect }}</p>
+        <p v-if="flavor" class="mt-1 italic opacity-75">{{ flavor }}</p>
+        <p v-if="active.role.id === 'grand-villain'" class="mt-2 opacity-70">
+          Nobody picks the Grand Villain. They add everyone first.
+        </p>
+        <button
+          v-else
+          type="button"
+          class="btn mt-2 btn-xs btn-accent"
+          data-testid="superfamous-add-friend"
+          @click="store.addFriend(npc.signature, active.role.id)"
+        >
+          Add to Top Friends as {{ active.role.name }}
+        </button>
+      </div>
+    </superfamous-box>
+
+    <superfamous-box :title="npc.alias + '\'s Blurbs'" tone="accent" sub>
+      <p class="font-bold text-accent">About me:</p>
+      <p>{{ npc.backstory }}</p>
+      <p class="mt-2 font-bold text-accent">If I ran this city:</p>
+      <p>{{ npc.scheme.name }}. {{ npc.scheme.plan }}</p>
+    </superfamous-box>
 
     <template v-if="admin">
       <superfamous-review-note

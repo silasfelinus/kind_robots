@@ -13,10 +13,24 @@ import {
   type SfScreen,
   type SfSettings,
 } from '~/utils/superfamous/frontEnd'
+import {
+  parseSfProfile,
+  sfAssignFriend,
+  sfEmptyTopFriends,
+  sfOpenSlot,
+  sfRemoveFriend,
+  sfSlotOf,
+  sfTopFriendEntries,
+  sfVillainOfDay,
+  type SfSlotId,
+  type SfTopFriends,
+  type SfTopSize,
+} from '~/utils/superfamous/profile'
 import type { SfReviewKind } from '~/utils/superfamous/review'
 import type { SignaturePowerId } from '~/utils/cometAcademy/specialPowers'
 
 export const SF_SETTINGS_KEY = 'kr-superfamous-settings-v1'
+export const SF_PROFILE_KEY = 'kr-superfamous-profile-v1'
 
 interface ReviewDraft {
   note: string
@@ -54,14 +68,30 @@ export const useSuperfamousStore = defineStore('superfamous', () => {
   })
   const drawnHand = computed(() => sfDrawHand(drawSeed.value))
 
+  const topSize = ref<SfTopSize>(4)
+  const friends = reactive<SfTopFriends>(sfEmptyTopFriends())
+  const villainDay = ref(0)
+  const villain = computed(() => sfVillainOfDay(villainDay.value))
+  const topFriends = computed(() =>
+    sfTopFriendEntries({ size: topSize.value, friends }, villain.value),
+  )
+  const friendComments = computed(() =>
+    topFriends.value.filter((entry) => entry.npc),
+  )
+  const selectedSlot = computed(() => sfSlotOf(friends, selected.value))
+
   function load() {
     if (loaded.value || !import.meta.client) return
     loaded.value = true
+    villainDay.value = Math.floor(Date.now() / 86_400_000)
     try {
       Object.assign(
         settings,
         parseSfSettings(localStorage.getItem(SF_SETTINGS_KEY)),
       )
+      const profile = parseSfProfile(localStorage.getItem(SF_PROFILE_KEY))
+      topSize.value = profile.size
+      Object.assign(friends, profile.friends)
     } catch {
       storageWarning.value =
         'Device storage unavailable. Settings last only for this visit.'
@@ -81,6 +111,43 @@ export const useSuperfamousStore = defineStore('superfamous', () => {
 
   function resetSettings() {
     saveSettings({ ...SF_DEFAULT_SETTINGS })
+  }
+
+  function saveProfile() {
+    if (!import.meta.client) return
+    try {
+      localStorage.setItem(
+        SF_PROFILE_KEY,
+        JSON.stringify({ size: topSize.value, friends }),
+      )
+      storageWarning.value = ''
+    } catch {
+      storageWarning.value = 'Could not save your Top Friends to this device.'
+    }
+  }
+
+  function setTopSize(size: SfTopSize) {
+    topSize.value = size
+    saveProfile()
+  }
+
+  function addFriend(signature: SignaturePowerId, roleId: SfRoleId) {
+    const slot = sfOpenSlot(friends, roleId)
+    if (!slot) return
+    if (slot.top > topSize.value) topSize.value = slot.top
+    Object.assign(friends, sfAssignFriend(friends, slot.id, signature))
+    saveProfile()
+  }
+
+  function removeFriend(slotId: SfSlotId) {
+    Object.assign(friends, sfRemoveFriend(friends, slotId))
+    saveProfile()
+  }
+
+  function visit(signature: SignaturePowerId | null, roleId: SfRoleId) {
+    if (signature) selected.value = signature
+    role.value = roleId
+    screen.value = 'deck'
   }
 
   function open(next: SfScreen) {
@@ -162,12 +229,21 @@ export const useSuperfamousStore = defineStore('superfamous', () => {
     selectedNpc,
     filteredDeck,
     drawnHand,
+    topSize,
+    villain,
+    topFriends,
+    friendComments,
+    selectedSlot,
     load,
     saveSettings,
     resetSettings,
     open,
     select,
     drawAgain,
+    setTopSize,
+    addFriend,
+    removeFriend,
+    visit,
     draft,
     submitReview,
   }

@@ -290,7 +290,10 @@ assert.match(gamePage, /data-testid="slime-card-inspector"/)
 assert.match(gamePage, /data-testid="slime-vs-tab"/)
 assert.match(gamePage, /data-testid="slime-vs-back"\s+@click="lab.showVs\(\)"/)
 assert.match(gamePage, /\.sc-tabs\.fight-nav \{[^}]*flex-wrap: nowrap;/s)
-assert.match(gamePage, /\.sc-tabs\.fight-nav \.sc-vs-back \{[^}]*position: sticky;/s)
+assert.match(
+  gamePage,
+  /\.sc-tabs\.fight-nav \.sc-vs-back \{[^}]*position: sticky;/s,
+)
 assert.match(
   gamePage,
   /<header-page-bar\s+v-if="lab.view !== 'home'"[\s\S]*?:inline-landscape="lab.view === 'clash'"/,

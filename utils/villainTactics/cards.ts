@@ -1,6 +1,7 @@
 import { identityFor } from '../cometAcademy/identityArcs'
 import { PAINTED_EVT_SUPPORT_ART } from '../everyVillainTactics/revealArt'
 import { vtArtId } from './artManifest'
+import { vtGenericCards, vtSynergy } from './pools'
 import type { PowerOriginId } from '../cometAcademy/specialPowers'
 import {
   vtAffinity,
@@ -22,6 +23,8 @@ import type {
 } from './types'
 
 export const VT_DECK_SIZE = 20
+/** A lead and partner who share an origin play a thinner deck. */
+export const VT_THIN_DECK_SIZE = 18
 export const VT_BASIC_COUNT = 10
 export const VT_SPECIAL_COUNT = 10
 
@@ -137,13 +140,6 @@ export function vtBasicCards(allegiance: VtAllegiance): VtCard[] {
       },
     ),
   ]
-}
-
-const BASIC_COPIES: Record<string, number> = {
-  'basic-haymaker': 3,
-  'basic-brace': 2,
-  'basic-legwork': 3,
-  'basic-study-hall': 2,
 }
 
 /** Each affinity family has a role and an evolution curve for its signature. */
@@ -371,6 +367,8 @@ export function vtTeamCards(team: VtTeam): VtCard[] {
   ]
   if (team.bond) {
     const style = team.bondPath ?? 'romance'
+    const kindred = vtSynergy(team).kindred !== null
+    const move = VT_TEAM_UP_MOVES[partnerFamily]
     cards.push(
       card(
         `bond-${team.partner}`,
@@ -395,9 +393,10 @@ export function vtTeamCards(team: VtTeam): VtCard[] {
               `sig-${team.partner}`,
               `sig-${team.lead}`,
             ],
-            move: VT_TEAM_UP_MOVES[partnerFamily].move,
+            move: kindred ? `Kindred ${move.move}` : move.move,
             style,
-            bonus: VT_TEAM_UP_MOVES[partnerFamily].bonus,
+            bonus: kindred ? [...move.bonus, renown(1)] : move.bonus,
+            boost: kindred ? 2 : 0,
           },
         },
       ),
@@ -414,21 +413,25 @@ function specialCopies(found: VtCard): number {
   return 1
 }
 
-/** Ten basic cards (duplicates allowed) plus ten specials, one of them the
- * partner's bond card once the bond has been earned. */
+/** Ten generic cards from the pairing's origin and affinity pools plus ten
+ * specials, one of them the partner's bond card once it has been earned. A
+ * shared origin thins it to eighteen with a joint card (see pools.ts). The
+ * retired shared basics stay in the catalog so older saves still resolve. */
 export function vtStarterDeck(team: VtTeam): {
   cards: VtCard[]
   deck: string[]
 } {
-  const basics = vtBasicCards(team.allegiance)
+  const generic = vtGenericCards(team)
   const specials = vtTeamCards(team)
-  const deck: string[] = []
-  for (const found of basics)
-    for (let i = 0; i < (BASIC_COPIES[found.id] ?? 0); i++) deck.push(found.id)
+  const deck: string[] = [...generic.deck]
   for (const found of specials)
     for (let i = 0; i < specialCopies(found); i++) deck.push(found.id)
-  while (deck.length < VT_DECK_SIZE) deck.push('basic-brace')
-  return { cards: [...basics, ...specials], deck: deck.slice(0, VT_DECK_SIZE) }
+  const size = generic.synergy.sameOrigin ? VT_THIN_DECK_SIZE : VT_DECK_SIZE
+  while (deck.length < size) deck.push(generic.deck[0]!)
+  return {
+    cards: [...generic.cards, ...specials, ...vtBasicCards(team.allegiance)],
+    deck: deck.slice(0, size),
+  }
 }
 
 export function vtStageOf(found: VtCard, level: VtLevel): VtStage {
@@ -473,7 +476,8 @@ const ROLE_TEXT: Record<VtRole, (power: number) => string> = {
 export function vtTeamUpText(found: VtCard): string {
   if (!found.teamUp) return ''
   const bonus = found.teamUp.bonus.map(vtBonusText).join(', ')
-  return `Team-up (${found.teamUp.style === 'romance' ? 'power couple' : 'best friends'}): on the same quest as your partner's card or your signature, the duo works any quest, gains +${VT_TEAM_UP_POWER} and can't be raided. ${found.teamUp.move}: ${bonus}.`
+  const power = VT_TEAM_UP_POWER + (found.teamUp.boost ?? 0)
+  return `Team-up (${found.teamUp.style === 'romance' ? 'power couple' : 'best friends'}): on the same quest as your partner's card or your signature, the duo works any quest, gains +${power} and can't be raided. ${found.teamUp.move}: ${bonus}.`
 }
 
 export function vtStageText(found: VtCard, level: VtLevel): string {

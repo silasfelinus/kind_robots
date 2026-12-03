@@ -38,7 +38,7 @@ export const VT_MAX_LEVEL: VtLevel = 3
 export const VT_MIN_FIGHT_DECK = 8
 export const VT_START_RENOWN = 5
 /** Heroes start with public trust; villains have to steal it. */
-export const VT_HERO_TRUST = 3
+export const VT_HERO_TRUST = 2
 /** Renown both sides lose when nobody even tried a quest. */
 export const VT_IGNORED_PENALTY = 1
 
@@ -502,7 +502,9 @@ function teamUp(state: VtBattle, cards: VtInstance[]): VtDuo | null {
             member.level + 1,
           ),
         0,
-      ) + VT_TEAM_UP_POWER
+      ) +
+      VT_TEAM_UP_POWER +
+      (found.teamUp.boost ?? 0)
     return {
       uids: new Set(members.map((member) => member.uid)),
       power,

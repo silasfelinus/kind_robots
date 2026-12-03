@@ -13,6 +13,7 @@ import {
   vtStageText,
   vtStarterDeck,
   VT_DECK_SIZE,
+  VT_THIN_DECK_SIZE,
 } from '../villainTactics/cards'
 import { vtCpuPlan, vtCpuRound } from '../villainTactics/cpu'
 import {
@@ -21,6 +22,7 @@ import {
   vtRandomMatchup,
 } from '../villainTactics/matchups'
 import { VT_QUEST_TEMPLATES } from '../villainTactics/quests'
+import { vtGenericCards, vtSynergy } from '../villainTactics/pools'
 import { vtPortrait, VT_SIGNATURES } from '../villainTactics/roster'
 import type { VtBattle, VtInstance, VtQuest } from '../villainTactics/types'
 
@@ -46,11 +48,33 @@ for (const lead of VT_SIGNATURES) {
       assert.deepEqual(vtMatchupProblems(matchup), [], `${lead} preset`)
       for (const team of [matchup.player, matchup.rival]) {
         const { cards, deck } = vtStarterDeck(team)
-        assert.equal(deck.length, VT_DECK_SIZE)
+        const synergy = vtSynergy(team)
+        assert.equal(
+          deck.length,
+          synergy.sameOrigin ? VT_THIN_DECK_SIZE : VT_DECK_SIZE,
+          `${team.lead} + ${team.partner} deck size`,
+        )
         const byId = new Map(cards.map((found) => [found.id, found]))
         assert.equal(
           deck.filter((id) => byId.get(id)?.tier === 'basic').length,
-          10,
+          synergy.sameOrigin ? 7 : 10,
+          'generic cards come from the pairing pools',
+        )
+        assert.ok(
+          deck
+            .filter((id) => byId.get(id)?.tier === 'basic')
+            .every((id) => id.startsWith('pool-') || id.startsWith('kin-')),
+          'generic cards come from pools',
+        )
+        assert.equal(
+          deck.some((id) => id.startsWith('kin-')),
+          synergy.kindred !== null,
+          'kindred versions appear exactly when the pair shares an affinity',
+        )
+        assert.equal(
+          deck.includes(`joint-${synergy.sameOrigin}`),
+          synergy.sameOrigin !== null,
+          'a shared origin adds the joint card',
         )
         assert.equal(
           deck.filter((id) => byId.get(id)?.tier === 'bond').length,
@@ -94,6 +118,40 @@ assert.ok(
   )?.artId,
   'villain crews reuse their henchman paintings',
 )
+
+const kindredPair = vtGenericCards({
+  lead: 'accident-fire',
+  partner: 'tech-fire',
+})
+assert.equal(kindredPair.synergy.kindred, 'fire')
+assert.equal(
+  kindredPair.deck.filter((id) => id.startsWith('kin-affinity-fire')).length,
+  3,
+  "the lead's three affinity cards are kindred versions",
+)
+const kindredBond = vtStarterDeck({
+  lead: 'accident-fire',
+  partner: 'tech-fire',
+  allegiance: 'hero',
+  bond: true,
+}).cards.find((found) => found.tier === 'bond')
+assert.equal(kindredBond?.teamUp?.boost, 2, 'kindred pairs empower the team-up')
+assert.ok(kindredBond?.teamUp?.move.startsWith('Kindred '))
+const plainPair = vtGenericCards({
+  lead: 'accident-fire',
+  partner: 'magic-air',
+})
+assert.equal(plainPair.synergy.kindred, null)
+assert.equal(plainPair.synergy.sameOrigin, null)
+assert.equal(plainPair.deck.length, 10)
+const sameStory = vtGenericCards({ lead: 'tech-fire', partner: 'tech-air' })
+assert.equal(sameStory.synergy.sameOrigin, 'tech')
+assert.equal(
+  sameStory.deck.length,
+  8,
+  'a shared origin cuts to seven generic cards plus the joint card',
+)
+assert.ok(sameStory.deck.includes('joint-tech'))
 
 const preset = vtPresetMatchup('accident-fire', 'hero', 0)
 const opening = createVtBattle(preset.player, preset.rival, 42)

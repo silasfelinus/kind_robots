@@ -351,6 +351,59 @@ function rainyGardenRow(row: number): string {
   }).join('')
 }
 
+// Six growing houses: irrigated lower paths and optional moving decks.
+export const COPPER_HOUSE_START = 270
+const COPPER_HOUSE_WIDTH = 156
+const COPPER_HOUSES = [
+  { floors: [14, 12, 14, 16, 14], ramps: [1, 2, 3], deck: 'P', foe: 70 },
+  { floors: [14, 16, 13, 13, 14], ramps: [1, 3, 4], deck: 'L', foe: 98 },
+  { floors: [14, 13, 11, 14, 14], ramps: [1, 2, 3], deck: 'P', foe: 65 },
+  { floors: [14, 15, 12, 15, 14], ramps: [1, 3, 4], deck: 'P', foe: 105 },
+  { floors: [14, 12, 14, 12, 14], ramps: [1, 2, 4], deck: 'L', foe: 70 },
+  { floors: [14, 16, 14, 11, 14], ramps: [1, 2, 4], deck: 'P', foe: 65 },
+] as const
+export const COPPER_HOUSE_LENGTH = COPPER_HOUSES.length * COPPER_HOUSE_WIDTH
+
+function copperHouseRow(row: number): string {
+  return Array.from({ length: COPPER_HOUSE_LENGTH }, (_, index) => {
+    const houseIndex = Math.floor(index / COPPER_HOUSE_WIDTH)
+    const house = COPPER_HOUSES[houseIndex]!
+    const local = index % COPPER_HOUSE_WIDTH
+    const step = Math.min(4, Math.floor(local / 30))
+    let floor: number = house.floors[step]!
+    const previous = house.floors[Math.max(0, step - 1)]!
+    const delta = floor - previous
+    const transition = local - step * 30
+    if (
+      step > 0 &&
+      (house.ramps as readonly number[]).includes(step) &&
+      transition < Math.abs(delta)
+    ) {
+      floor = delta < 0 ? previous - transition - 1 : previous + transition
+      if (row === floor) return delta < 0 ? '/' : '\\'
+    }
+    if (row >= floor) return '#'
+    if (row === floor - 1) {
+      if ([1, 3, 5].includes(houseIndex) && local === 140) return 'K'
+      if (local === house.foe) return 'p'
+      if (houseIndex % 2 === 1 && local === 42) return '^'
+      if (local > 8 && local < 145 && (local + houseIndex * 5) % 13 === 0)
+        return 'o'
+    }
+    if (local === 15 && row === 10) return house.deck
+    if (local >= 20 && local <= 25) {
+      if (row === 9) return '='
+      if (row === 8 && local % 2 === 0) return 'o'
+    }
+    if (local >= 82 && local <= 88) {
+      const base = house.floors[2]
+      if (row === base - 4) return '='
+      if (row === base - 5 && local % 2 === 0) return 'o'
+    }
+    return '.'
+  }).join('')
+}
+
 export const WORLD_ONE: StageDef[] = [
   {
     code: '1-1',
@@ -424,7 +477,23 @@ export const WORLD_ONE: StageDef[] = [
   {
     code: '1-2',
     name: 'Copper Greenhouses',
-    pistonPhases: { 303: 0, 307: 73, 313: 147 },
+    pistonPhases: {
+      ...Object.fromEntries(
+        COPPER_HOUSES.flatMap((house, index) =>
+          house.deck === 'P'
+            ? [
+                [
+                  COPPER_HOUSE_START + index * COPPER_HOUSE_WIDTH + 15,
+                  (index * 73) % 220,
+                ],
+              ]
+            : [],
+        ),
+      ),
+      [303 + COPPER_HOUSE_LENGTH]: 0,
+      [307 + COPPER_HOUSE_LENGTH]: 73,
+      [313 + COPPER_HOUSE_LENGTH]: 147,
+    },
     wildwater: {
       name: 'Overgrowth',
       tap: { col: 32, row: 5 },
@@ -458,7 +527,12 @@ export const WORLD_ONE: StageDef[] = [
       '#########D##D###############################################################################################################################################################################################################################################################################################.................##################################',
       '############################################################################################################################################################################################################################################################################################################.^...^....^....^.##################################',
       '###############################################################################################################################################################################################################################################################################################################################################################',
-    ],
+    ].map(
+      (line, row) =>
+        line.slice(0, COPPER_HOUSE_START) +
+        copperHouseRow(row) +
+        line.slice(COPPER_HOUSE_START),
+    ),
   },
   {
     code: '1-3',

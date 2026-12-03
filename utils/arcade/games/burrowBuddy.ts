@@ -3399,8 +3399,9 @@ class BurrowBuddy implements ArcadeGameInstance {
       ) {
         target = { x: me.tx, y: me.ty === ROWS - 1 ? me.ty - 1 : me.ty + 1 }
       } else if (b.kind === 'tangle' && b.phase === 2) {
-        const y = [3, 4, 5, 6, 7, 8, 9, 10].find((row) => !this.isDug(8, row))
-        target = { x: 8, y: y ?? 11 }
+        // The heart needs a continuous linked water channel, not merely
+        // a column of dug tiles. Use the same gravity-fed route as gardens.
+        return this.pilotWater(frame, { x: b.x, y: b.y })
       } else if (
         (b.kind === 'thimble' && b.phase === 3) ||
         (b.kind === 'tangle' && b.phase === 1) ||
@@ -3597,10 +3598,12 @@ class BurrowBuddy implements ArcadeGameInstance {
   }
 
   /** Plan a gravity-fed channel, then dig its first missing edge via controls. */
-  private pilotWater(frame: InputFrame): InputFrame {
+  private pilotWater(
+    frame: InputFrame,
+    target = this.remainingTargets[0],
+  ): InputFrame {
     const names = ['up', 'right', 'down', 'left'] as const
     const me = this.playerTile()
-    const target = this.remainingTargets[0]
     if (!target) return frame
     const springs = this.plan.springs ?? []
     const cells = springs.map((c) => ({ ...c, parent: -1 }))

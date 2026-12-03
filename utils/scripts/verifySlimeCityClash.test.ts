@@ -289,9 +289,11 @@ assert.match(gamePage, /data-testid="slime-card-inspector"/)
 // Silas, 2026-11-11 PT: "Practice is redundant ... change it entirely to Vs."
 assert.match(gamePage, /data-testid="slime-vs-tab"/)
 assert.match(gamePage, /data-testid="slime-vs-back"\s+@click="lab.showVs\(\)"/)
+assert.match(gamePage, /\.sc-tabs\.fight-nav \{[^}]*flex-wrap: nowrap;/s)
+assert.match(gamePage, /\.sc-tabs\.fight-nav \.sc-vs-back \{[^}]*position: sticky;/s)
 assert.match(
   gamePage,
-  /<header-page-bar v-if="lab.view !== 'home'" console-theme="slime-city">/,
+  /<header-page-bar\s+v-if="lab.view !== 'home'"[\s\S]*?:inline-landscape="lab.view === 'clash'"/,
 )
 assert.doesNotMatch(gamePage, /data-testid="slime-clash-tab"|>\s*PRACTICE\s*</)
 assert.match(gamePage, /<SlimeCityVs v-else-if="lab\.view === 'vs'"/)

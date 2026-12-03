@@ -13,14 +13,20 @@
       }"
       data-testid="slime-city-shell"
     >
-      <header-page-bar v-if="lab.view !== 'home'" console-theme="slime-city">
+      <header-page-bar
+        v-if="lab.view !== 'home'"
+        :key="lab.view === 'clash' ? 'battle' : 'menu'"
+        console-theme="slime-city"
+        :inline-landscape="lab.view === 'clash'"
+      >
         <div class="sc-header" data-testid="slime-city-header">
           <nav
             class="sc-tabs"
-            :class="{ 'compact-fight': lab.view === 'clash' && narrowScreen }"
+            :class="{ 'fight-nav': lab.view === 'clash' }"
             aria-label="Slime City modes"
           >
             <button
+              v-if="lab.view === 'clash'"
               type="button"
               class="sc-vs-back"
               aria-label="Back to VS"
@@ -40,6 +46,7 @@
               SLIME<span>CITY</span>
             </button>
             <button
+              v-if="lab.view !== 'clash'"
               type="button"
               :class="{ active: activeMode === 'vs' }"
               data-testid="slime-vs-tab"
@@ -1221,8 +1228,8 @@ onMounted(() => {
 onUnmounted(() => clearInterval(boardClock))
 /**
  * Silas, 2026-11-11 PT, on an iPhone: in battle mode "there should be at most
- * one row of a header". On a phone the fight keeps only the VS return
- * control in the docked mode bar.
+ * one row of a header". Narrow fights hide the wallet chip and keep
+ * navigation in a single docked row.
  */
 const narrowScreen = ref(false)
 let narrowQuery: MediaQueryList | null = null
@@ -1668,8 +1675,23 @@ onUnmounted(() => {
   letter-spacing: 0.12em;
   color: #afb8c5;
 }
-.sc-tabs.compact-fight > :not(.sc-vs-back) {
-  display: none;
+.sc-tabs.fight-nav {
+  flex: 1 1 auto;
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.sc-tabs.fight-nav > * {
+  flex: none;
+}
+.sc-tabs.fight-nav .sc-vs-back {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: #0e1420;
+  white-space: nowrap;
 }
 .sc-tabs .sc-vs-back {
   min-width: 0;

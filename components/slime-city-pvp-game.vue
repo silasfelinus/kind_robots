@@ -4,7 +4,7 @@
     data-layout="console-fixed"
     data-testid="slime-pvp"
   >
-    <header-page-bar console-theme="slime-city">
+    <header-page-bar console-theme="slime-city" compact inline-landscape>
       <NuxtLink
         to="/play/slime-city?vs=1"
         class="scpvp-lobby-back"

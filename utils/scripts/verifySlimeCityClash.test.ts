@@ -342,8 +342,15 @@ assert.match(hand, /data-testid="clash-hand-toggle"/, 'closed hand is an icon')
 assert.match(hand, /:aria-expanded="isOpen"/)
 assert.match(hand, /data-testid="clash-detail"/, 'tapped fighters show rules')
 assert.match(hand, /cxh-deal-enter-active/, 'cards deal out of the icon')
-assert.match(hand, /--W: calc\(\(100cqh - 3rem\) \* 4 \/ 15\);/)
-assert.match(hand, /--y: calc\(-0.25rem - var\(--drop\)\);/)
+assert.match(hand, /--W: min\(48cqw, calc\(\(100cqh - 3rem\) \* 4 \/ 15\)\);/)
+assert.match(hand, /--rest: 1;\s*--peek: 0\.5;/)
+assert.match(hand, /--y: calc\(var\(--W\) \* 0\.225\);\s*--s: 1\.15;/)
+assert.match(
+  hand,
+  /data-testid="clash-hand-back"\s*@click="emit\('pick', null\)"/,
+)
+assert.match(hand, /\.cxh-card \{[^}]*border-radius: 0;/s)
+assert.doesNotMatch(hand, /hoverIndex|heldDockSide/)
 assert.match(hand, /prefers-reduced-motion/)
 assert.match(cardFace, /clashCardBadge/, 'hand cards show their effect')
 assert.match(cardFace, /:fallback-image-id="[\s\S]*?slimeArtId\(\s*'crews'/)
@@ -474,8 +481,8 @@ assert.match(
 )
 assert.match(
   hand,
-  /@container clash not \(\(max-width: 46rem\) or \(max-aspect-ratio: 1 \/ 1\)\) \{\s*\.cxh \{\s*--big-y: calc\(var\(--W\) \* 1\.5 - 88cqh\);/s,
-  'on the wide layout a held card rises off your alleys',
+  /\.cxh \.cxh-card\.big\.held-dock:not\(\.dragging\) \{[\s\S]*?--y: calc\(var\(--W\) \* 0\.75 - 50cqh\);/,
+  'selected card is centered vertically on the right',
 )
 assert.match(hand, /\.cxh-card\.big \{[^}]*--y: var\(--big-y\);/s)
 assert.match(
@@ -2908,8 +2915,8 @@ assert.equal(clashGlossaryParts('attacker')[0]?.entry, undefined)
 
 assert.match(
   hand,
-  /@media \(min-width: 691px\) and \(orientation: landscape\) \{\s*@container \(min-width: 30rem\) and \(min-aspect-ratio: 1 \/ 1\) \{\s*\.cxh-card \{\s*--rest: 0\.78;\s*--peek: 0\.85;/,
-  'wide landscape hands must show substantially larger resting cards',
+  /\.cxh\.open:not\(\.holding\)\s+\.cxh-card:not\(\.big\):not\(\.dragging\):is\(:hover,\s*:focus-visible\)/,
+  'only an unselected hovered or keyboard-focused card grows',
 )
 
 assert.equal(clashSummoningSick({ fresh: true, keywords: [] }), true)

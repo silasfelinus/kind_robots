@@ -6641,9 +6641,6 @@ export class PlumberRun implements ArcadeGameInstance {
     if (this.pressureCastle) {
       boss.y = boss.floor
       this.waves = []
-      if (boss.hp === 2) this.taunt('Watch the floor jets! Ride the steam.')
-      if (boss.hp === 1)
-        this.taunt('Bottled Storm! Hit relief valves 1, 2, 3 in order.')
     }
     boss.state = 'hurt'
     boss.timer = 50

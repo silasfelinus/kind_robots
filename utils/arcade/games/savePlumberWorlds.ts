@@ -75,8 +75,8 @@ export const PLUMBER_WORLDS: PlumberWorld[] = [
       taunts: {
         enter: 'Mind the gauge, dear. It only reads RED.',
         hit: [
-          'Ooh! You let some of my steam out!',
-          'Valves, hold! Hold, I said!',
+          'Floor jets! Ride my steam if you dare!',
+          'Bottled Storm? Hit valves 1, 2, 3 in order!',
         ],
         defeat: 'Fine. Let the river run downhill.',
       },

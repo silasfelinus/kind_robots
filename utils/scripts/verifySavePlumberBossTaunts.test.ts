@@ -28,6 +28,7 @@ type Probe = {
   stage: { gate: number | null }
   bossLine: Line
   hitBoss(): void
+  pressureRelief: number
   boss: { hp: number; state: string; timer: number } | null
 }
 const run = createSavePlumberPreview({
@@ -52,6 +53,14 @@ assert.equal(said(), taunts.enter, 'the gate closing cues her entrance line')
 
 const expected = [taunts.hit[0], taunts.hit[1], taunts.defeat]
 for (const words of expected) {
+  if (probe.boss!.hp === 1) {
+    // The final shield rejects normal hits. The actual Storm projectile
+    // sequence is exercised independently in the full tower replay.
+    probe.hitBoss()
+    assert.equal(probe.boss!.hp, 1)
+    assert.equal(said(), taunts.hit[1])
+    probe.pressureRelief = 3
+  }
   probe.hitBoss()
   assert.equal(said(), words, `hit answers with "${words}"`)
   probe.boss!.state = 'walk'

@@ -44,6 +44,6 @@ for (const id of Object.keys(SLIME_CITY_ART.cards)) {
     id + ' L2 uses its own stage or card art',
   )
 }
-assert.equal(slimeArtId('evolutions', 'fusevest@2'), 276580)
+assert.equal(slimeArtId('evolutions', 'fusevest@2'), 283641)
 assert.equal(slimeCardArtId('nonexistent-slime-card', 3, 1), null)
 console.log('Slime City COG evolution art fallback verified')

@@ -137,7 +137,8 @@
                 <p class="text-sm opacity-80">
                   {{ profile.arc.realName }} · {{ profile.arc.pronouns }} ·
                   {{ originName(profile.origin) }} ·
-                  {{ affinityName(profile.affinity) }} · {{ profile.hero.power }}
+                  {{ affinityName(profile.affinity) }} ·
+                  {{ profile.hero.power }}
                 </p>
                 <label class="flex items-center gap-2 text-xs">
                   <input
@@ -161,7 +162,8 @@
             <div class="grid gap-2 text-sm @min-[44rem]:grid-cols-2">
               <p><strong>Backstory.</strong> {{ profile.arc.backstory }}</p>
               <p>
-                <strong>As a student.</strong> {{ profile.arc.student.conflict }}
+                <strong>As a student.</strong>
+                {{ profile.arc.student.conflict }}
               </p>
               <p><strong>As a hero.</strong> {{ profile.arc.hero.method }}</p>
               <p>
@@ -208,7 +210,10 @@
                   </button>
                 </div>
               </div>
-              <div v-if="profile.crew" class="rounded-xl bg-base-100 p-2 text-xs">
+              <div
+                v-if="profile.crew"
+                class="rounded-xl bg-base-100 p-2 text-xs"
+              >
                 <p class="font-bold opacity-70">Henchman crew (as villain)</p>
                 <p class="font-serif text-sm font-black">
                   {{ profile.crew.name }} · led by {{ profile.crew.captain }}
@@ -240,10 +245,7 @@
           </section>
         </div>
 
-        <div
-          v-else
-          class="space-y-3 rounded-2xl bg-base-200 p-3"
-        >
+        <div v-else class="space-y-3 rounded-2xl bg-base-200 p-3">
           <section
             v-for="pool in pools"
             :key="pool.kind + pool.id"

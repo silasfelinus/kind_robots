@@ -1234,7 +1234,9 @@ class RainCatcher implements ArcadeGameInstance {
       s.y += s.vy
       if (late) s.drift = (s.drift ?? 0) + bend
       if ((s.tx - s.x) * s.vx + (s.ty - s.y) * s.vy <= 0) {
-        const x = Math.max(6, Math.min(W - 6, s.tx + (s.drift ?? 0)))
+        const x = late
+          ? Math.max(6, Math.min(W - 6, s.tx + (s.drift ?? 0)))
+          : s.tx
         this.blooms.push({ x, y: s.ty, t: 0 })
         this.fx.burst(x, s.ty, this.fxRng, { count: 5, speed: 1.2 })
         s.vx = 0
@@ -1417,7 +1419,7 @@ class RainCatcher implements ArcadeGameInstance {
         (h.kind === 'rain' ? 0 : this.wind) +
         weatherDrift(h.kind, h.age) +
         spiral
-      if (h.kind !== 'hail' || this.forecast.garden in LATE_GARDEN_SKIES)
+      if (this.forecast.garden in LATE_GARDEN_SKIES)
         h.x = Math.max(4, Math.min(W - 4, h.x))
       h.y += h.vy
       const dropEvery =

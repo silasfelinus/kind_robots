@@ -497,8 +497,7 @@ function meterWorksRow(row: number): string {
       if (col >= 35 && col < 45 && row === 10) return '='
       if (col >= 93 && col < 103 && row === 10) return '='
       if (col >= 155 && col < 165 && row === 10) return '='
-      if (row === 13 && (col === 17 || col === 75 || col === 137))
-        return 's'
+      if (row === 13 && (col === 17 || col === 75 || col === 137)) return 's'
     }
     // Surge chambers: spring-assisted high roads, with a low route for
     // players who miss the launch. Slopes change the landing elevation.
@@ -511,8 +510,7 @@ function meterWorksRow(row: number): string {
         floor = 10 + col - 92
         ramp = '\\'
       }
-      if (row === 13 && (col === 20 || col === 116 || col === 158))
-        return 's'
+      if (row === 13 && (col === 20 || col === 116 || col === 158)) return 's'
       if (row === 8 && ((col >= 27 && col < 36) || (col >= 123 && col < 135)))
         return '='
       if (row === 7 && ((col >= 28 && col < 35) || (col >= 124 && col < 134)))
@@ -549,8 +547,7 @@ function meterWorksRow(row: number): string {
       if (col >= 17 && col < 46) belt = '>'
       if (col >= 76 && col < 105) belt = '<'
       if (col >= 135 && col < 164) belt = '>'
-      if (row === 13 && (col === 61 || col === 123 || col === 178))
-        return 'p'
+      if (row === 13 && (col === 61 || col === 123 || col === 178)) return 'p'
     }
     // Discharge race: return to open running, alternate belt direction
     // and descending ramps, and give the player a checkpoint before the
@@ -564,8 +561,7 @@ function meterWorksRow(row: number): string {
         floor = 17 - (col - 96)
         ramp = '/'
       }
-      if ((col >= 42 && col < 74) || (col >= 143 && col < 166))
-        belt = '>'
+      if ((col >= 42 && col < 74) || (col >= 143 && col < 166)) belt = '>'
       if (col >= 112 && col < 136) belt = '<'
       if (col === 61 && row === 14) return 'L'
       if (row === floor - 1 && (col === 105 || col === 175)) return '^'

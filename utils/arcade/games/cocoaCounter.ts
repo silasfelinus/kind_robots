@@ -1021,7 +1021,7 @@ class CocoaCounter implements ArcadeGameInstance {
     if (next !== this.seats) this.partner = secondSeat()
     this.seats = next
     if (this.stage === 'menu') this.openMenu()
-    if (this.mode === 'battle' && next === 1) this.finishMode('BATTLE ENDED', 'SECOND BARISTA LEFT')
+    if (this.mode === 'battle' && next === 1 && this.stage === 'play') this.finishMode('BATTLE ENDED', 'SECOND BARISTA LEFT')
   }
   private seatAt(row: number, x: number): 0 | 1 | null {
     if (row === this.row && Math.abs(x - this.x) <= CATCH_RANGE) return 0
@@ -1029,8 +1029,12 @@ class CocoaCounter implements ArcadeGameInstance {
     return null
   }
 
+  get scoreBoard(): string | null {
+    return this.mode === 'battle' || this.mode === 'bonusBar' || this.mode === 'daily' ? null : 'cocoa-counter'
+  }
+
   get music(): MusicLoop | null {
-    if (this.demo || this.over || this.stage === 'menu') return null
+    if (this.demo || this.over || this.stage === 'menu' || this.stage === 'bonusMenu' || this.stage === 'medals') return null
     if (this.stage === 'bonus') return COCOA_MUSIC.bonus
     if (this.mode === 'tour' && this.shift === RUSH_HOUR)
       return COCOA_MUSIC.rush
@@ -1132,6 +1136,7 @@ class CocoaCounter implements ArcadeGameInstance {
 
   private startDaily() {
     this.mode = 'daily'
+    this.doubleShift = false
     this.rng = mulberry32(this.daily.seed)
     this.venueIndex = this.daily.venue
     this.startShift(this.daily.shift)
@@ -1139,6 +1144,7 @@ class CocoaCounter implements ArcadeGameInstance {
   }
   private startBattle() {
     this.mode = 'battle'
+    this.doubleShift = false
     this.happy = [0, 0]
     this.collectedTips = [0, 0]
     this.venueIndex = 0
@@ -1319,6 +1325,8 @@ class CocoaCounter implements ArcadeGameInstance {
       this.writeSave()
       return this.finishMode('BONUS BAR', result.note + '  +' + result.points)
     }
+    this.bonusPlayed.add(id)
+    this.writeSave()
     this.addScore(result.points, W / 2, 120)
     if (!this.demo) this.fund += result.coins
     this.banner = {
@@ -4392,7 +4400,7 @@ export function cocoaGuide(): ArcadeGuidePage[] {
       scale: 1,
       lines: [
         'TWO SEATS: SHARE ALL FOUR COUNTERS.',
-        'CATCH YOUR PARTNER’S EMPTY: HAND-OFF BONUS.',
+        "CATCH YOUR PARTNER'S EMPTY: HAND-OFF BONUS.",
         'BATTLE: MOST HAPPY PATRONS WINS; TIPS BREAK TIES.',
         'DAILY SPECIAL: SAME MENU AND SEED FOR EVERYONE.',
         'BONUS BAR: REPLAY EACH BONUS YOU REACH.',

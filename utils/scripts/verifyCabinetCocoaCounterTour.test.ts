@@ -8,6 +8,7 @@
 
 import assert from 'node:assert/strict'
 import { mulberry32 } from '../arcade/curve'
+import { dailySpecial, HANDOFF_POINTS, COCOA_BONUSES, cocoaMedalMask } from '../arcade/cocoaCounter/modes'
 import { ARCADE_GAMES } from '../arcade/games'
 import cocoaCounter, { cocoaGuide } from '../arcade/games/cocoaCounter'
 import {
@@ -76,6 +77,7 @@ type Mug = {
   topping: Topping
   back: boolean
   from: number
+  owner?: 0 | 1
 }
 type Game = {
   score: number
@@ -122,7 +124,22 @@ type Game = {
   finishTour(trueEnding: boolean): void
   bonus: { done: boolean } | null
   banner: { text: string; sub?: string; note?: string } | null
-  update(input: InputFrame): void
+  seats: number
+  partner: { row: number; x: number; pouring: unknown }
+  handoffs: number
+  happy: [number, number]
+  collectedTips: [number, number]
+  shiftTips: number
+  shiftFailed: boolean
+  medals: Record<string, number>
+  mastered: readonly string[]
+  bonusUnlocked: Set<string>
+  bonusPlayed: Set<string>
+  resultTitle: string
+  extraCursor: number
+  setPlayers(count: number): void
+  updateTips(): void
+  update(input: InputFrame, players?: InputFrame[]): void
   render(g: CanvasRenderingContext2D): void
   demoInput(): InputFrame
   beginTour(from: unknown): void
@@ -157,7 +174,7 @@ const fakeCtx = () =>
   ) as unknown as CanvasRenderingContext2D
 
 function open(
-  opts: { seed?: number; resume?: unknown; selectScreen?: boolean } = {},
+  opts: { seed?: number; resume?: unknown; selectScreen?: boolean; players?: number } = {},
 ): Game {
   return cocoaCounter.create({
     rng: mulberry32(opts.seed ?? 3),
@@ -166,6 +183,7 @@ function open(
     hiScore: 0,
     resume: opts.resume,
     selectScreen: opts.selectScreen,
+    players: opts.players,
   }) as unknown as Game
 }
 
@@ -548,7 +566,7 @@ function pour(game: Game, topping: Topping, row = game.row) {
 
   const fresh = open({ selectScreen: true })
   assert.equal(fresh.stage, 'menu')
-  assert.deepEqual(fresh.menu!.items, ['tour', 'endless'])
+  assert.deepEqual(fresh.menu!.items, ['tour', 'endless', 'daily', 'bonusBar', 'medals'])
   fresh.update(frame({ a: true }, { a: true }))
   assert.equal(fresh.mode, 'tour')
   assert.equal(fresh.stage, 'title', "the Snowdrop Cafe's title card")
@@ -568,7 +586,7 @@ function pour(game: Game, topping: Topping, row = game.row) {
     tour: { venue: 1, score: 54321, lives: 2, fund: 9, upgrades: ['mop'] },
   }
   const back = open({ selectScreen: true, resume: kept })
-  assert.deepEqual(back.menu!.items, ['continue', 'tour', 'endless'])
+  assert.deepEqual(back.menu!.items, ['continue', 'tour', 'endless', 'daily', 'bonusBar', 'medals'])
   back.update(frame({ a: true }, { a: true }))
   assert.equal(back.venueIndex, 1, 'continues at the Seaside Smoothie Shack')
   assert.equal(back.score, 54321)
@@ -939,5 +957,109 @@ console.log('verifyCabinetCocoaCounterTour: ok')
     for (let i = 0; i < 1500 && !bonus.done; i++) bonus.update(bonus.pilot())
     assert.ok(bonus.done && bonus.result!.points > 0)
     bonus.render(fakeCtx(), 0)
+  }
+}
+
+ // Final modes: use the real per-seat controller, shared floor and persistent career.
+{
+  const game = open({ players: 2 })
+  assert.equal(game.seats, 2)
+  game.toSpawn = 1
+  game.spawnTimer = 100000
+  const a = frame({ a: true }, { a: true })
+  game.update(a, [a, a])
+  assert.ok(game.pouring && game.partner.pouring, 'both seats independently pour')
+  for (let i = 0; i < 15; i++) game.update(frame(), [frame(), frame()])
+  assert.deepEqual(game.mugs.map((m) => [m.row, m.owner]), [[0, 0], [2, 1]])
+  game.mugs = [{ row: 2, x: TAP_X - 2, full: false, topping: 'plain', back: false, from: 100, owner: 0 }]
+  const score = game.score
+  game.update(frame(), [frame(), frame()])
+  assert.equal(game.handoffs, 1)
+  assert.ok(game.score >= score + HANDOFF_POINTS)
+  assert.ok(game.mastered.includes('handoff'))
+  assert.equal(readCocoaSave(game.save)!.handoff, true)
+  game.update(frame(), [frame(), frame({ up: true }, { up: true })])
+  assert.equal(game.row, 0)
+  assert.equal(game.partner.row, 1)
+  game.render(fakeCtx())
+  game.setPlayers(1)
+  assert.equal(game.seats, 1)
+}
+function selectMode(game: Game, item: string) {
+  assert.ok(game.menu?.items.includes(item))
+  game.menu!.cursor = game.menu!.items.indexOf(item)
+  game.update(frame({ a: true }, { a: true }))
+}
+{
+  const game = open({ players: 2, selectScreen: true })
+  selectMode(game, 'battle')
+  assert.equal(game.mode, 'battle')
+  game.robots = []
+  game.mugs = []
+  game.toSpawn = 1
+  game.spawnTimer = 100000
+  for (const owner of [0, 1, 1] as const) {
+    const robot = game.makeRobot(owner, 19, 'thirsty', '#38bdf8')
+    game.robots.push(robot)
+    game.serve(robot, { row: robot.row, x: robot.x, full: true, topping: robot.order, back: false, from: TAP_X, owner })
+    game.updateRobots()
+  }
+  assert.deepEqual(game.happy, [1, 2], 'credit only happy departures, not pours')
+  game.tips = [{ row: 2, x: TAP_X, life: 50, points: 100, coins: 2 } as unknown as Game['tips'][number]]
+  game.updateTips()
+  assert.equal(game.collectedTips[1], 2, 'either seat may pick up any tip')
+  game.nextStep()
+  assert.equal(game.stage, 'modeEnd')
+  assert.equal(game.resultTitle, 'PINK WINS!')
+  game.render(fakeCtx())
+}
+{
+  const day = dailySpecial(new Date('2026-12-02T04:00:00Z'))
+  assert.deepEqual(day, dailySpecial(new Date('2026-12-02T23:00:00Z')))
+  assert.notEqual(day.seed, dailySpecial(new Date('2026-12-03T00:00:00Z')).seed)
+  const first = open({ selectScreen: true, seed: 2 })
+  const second = open({ selectScreen: true, seed: 91 })
+  selectMode(first, 'daily')
+  selectMode(second, 'daily')
+  for (let i = 0; i < 180; i++) {
+    first.update(frame())
+    second.update(frame())
+  }
+  assert.deepEqual(first.robots, second.robots, 'daily mix and orders use the same day seed')
+  assert.equal(first.venueIndex, second.venueIndex)
+  first.nextStep()
+  assert.ok(first.mastered.includes('daily-clear'))
+  assert.equal(readCocoaSave(first.save)!.dailyBest?.day, dailySpecial().day)
+}
+{
+  const game = shiftAt(0, 1)
+  game.shiftTips = 5
+  game.roundClear()
+  assert.equal(game.medals['0:1'], 7)
+  assert.equal(cocoaMedalMask(false, false, 5), 4)
+  const career = readCocoaSave(game.save)!
+  const resumed = open({ selectScreen: true, resume: career })
+  assert.equal(resumed.medals['0:1'], 7)
+  assert.ok(resumed.mastered.includes('big-tipper'))
+  selectMode(resumed, 'medals')
+  resumed.render(fakeCtx())
+  resumed.update(frame({ b: true }, { b: true }))
+  selectMode(resumed, 'bonusBar')
+  resumed.update(frame({ a: true }, { a: true }))
+  assert.equal(resumed.stage, 'bonusMenu', 'unreached bonus remains locked')
+  const unlocked = open({ selectScreen: true, resume: { v: 1, golden: [], tour: null, bonusUnlocked: [...COCOA_BONUSES] } })
+  let careerSave: unknown = unlocked.save
+  for (let n = 0; n < COCOA_BONUSES.length; n++) {
+    // Each replay uses the actual bonus pilot rather than injecting a score.
+    const replay = open({ selectScreen: true, resume: n === 0 ? unlocked.save : careerSave })
+    selectMode(replay, 'bonusBar')
+    for (let i = 0; i < n; i++) replay.update(frame({ down: true }, { down: true }))
+    replay.update(frame({ a: true }, { a: true }))
+    assert.equal(replay.stage, 'bonus')
+    for (let i = 0; i < 5000 && replay.stage === 'bonus'; i++) replay.update(replay.demoInput())
+    assert.equal(replay.stage, 'modeEnd')
+    assert.ok(replay.bonusPlayed.has(COCOA_BONUSES[n]!))
+    careerSave = replay.save
+    if (n === COCOA_BONUSES.length - 1) assert.ok(replay.mastered.includes('bonus-bar'))
   }
 }

@@ -1,4 +1,3 @@
-import { COCOA_MASTERY } from './cocoaCounter/modes'
 // /utils/arcade/games.ts
 //
 // The Kind Robots Arcade registry. Adding a cabinet = one module under
@@ -9,6 +8,7 @@ import { COCOA_MASTERY } from './cocoaCounter/modes'
 // games appear in the hall as "coming soon" cabinets.
 
 import type { ArcadeGameMeta, ArcadeGameModule } from './types'
+import { COCOA_MASTERY } from './cocoaCounter/modes'
 import { spectrumBoardKey, isBrickDailyBoard } from './leaderboard'
 import { MASTERY_GOALS } from './pinball/rules/mastery'
 import { GARDEN_MASTERY } from './games/glitchGardenModes'

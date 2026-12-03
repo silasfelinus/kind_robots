@@ -38,8 +38,8 @@
           class="cxh-card"
           :class="{
             big: big === index,
-            'held-dock': big === index && !!dockHeld,
-            ['dock-' + heldDockSide]: big === index && !!dockHeld,
+            'held-dock': big === index,
+            'dock-right': big === index,
             dim: ready && !playable(cardId),
             dragging: drag?.index === index && drag.moved,
           }"
@@ -63,8 +63,6 @@
           "
           :data-testid="'clash-hand-' + index"
           @pointerdown="grab($event, index)"
-          @pointerenter="hoverOn($event, index)"
-          @pointerleave="hoverOff(index)"
           @click="tap(index)"
         >
           <SlimeCityClashCardFace
@@ -150,13 +148,10 @@
       v-if="shown && !peekCard"
       class="cxh-levels"
       :class="{
-        docked: big === null || !!dockHeld,
-        'held-dock': big !== null && !!dockHeld,
+        docked: true,
+        'held-dock': big !== null,
         'with-live-stats': big === null && !!inspectStats,
-        'dock-left':
-          big !== null && dockHeld
-            ? heldDockSide === 'left'
-            : inspectCard?.dock === 'left',
+        'dock-left': big === null && inspectCard?.dock === 'left',
       }"
       role="tablist"
       aria-label="Preview this card at each level"
@@ -183,6 +178,16 @@
         LV {{ n }}<small>{{ shown.level === n ? 'NOW' : 'PREVIEW' }}</small>
       </button>
     </div>
+
+    <button
+      v-if="big !== null && !drag?.moved"
+      type="button"
+      class="cxh-deselect"
+      data-testid="clash-hand-back"
+      @click="emit('pick', null)"
+    >
+      ← Back
+    </button>
 
     <Transition name="cxh-toast">
       <p
@@ -320,10 +325,6 @@ function toggle(): void {
   if (!isOpen.value) emit('pick', null)
 }
 const big = computed(() => (isOpen.value ? props.held : null))
-/** A held card from the left of the fan docks right, and the other way round. */
-const heldDockSide = computed<'left' | 'right'>(() =>
-  big.value !== null && big.value >= cards.value.length / 2 ? 'left' : 'right',
-)
 /** Silas, 2026-11-07 PT: "The user should be able to select to see the upgraded versions." */
 const previewLevel = ref<number | null>(null)
 const inspectCard = computed(() =>
@@ -333,22 +334,6 @@ const inspectCard = computed(() =>
     ? props.inspect
     : null,
 )
-/**
- * Silas, 2026-11-10 PT: "When we hover over cards, we should see them bigger
- * and have the full info of the card." A mouse hover docks the full card to
- * one side of the board, where it never sits under the pointer.
- */
-const hoverIndex = ref<number | null>(null)
-function hoverOn(event: PointerEvent, index: number): void {
-  if (event.pointerType === 'mouse' && isOpen.value && !drag.value)
-    hoverIndex.value = index
-}
-function hoverOff(index: number): void {
-  if (hoverIndex.value === index) hoverIndex.value = null
-}
-watch(isOpen, (open) => {
-  if (!open) hoverIndex.value = null
-})
 const peekCard = computed<{
   id: string
   liveStats?: { attack: number; hp: number; maxHp: number }
@@ -360,14 +345,6 @@ const peekCard = computed<{
   // hover previews only while nothing is pinned.
   if (props.held !== null || (props.inspect && !props.inspect.hover))
     return null
-  const index = hoverIndex.value
-  const id = index === null ? null : cards.value[index]
-  if (id && !drag.value)
-    return {
-      id,
-      level: clashLevel(props.game, me.value, id),
-      dock: index! < cards.value.length / 2 ? 'right' : 'left',
-    }
   return props.inspect?.hover
     ? { ...props.inspect, dock: props.inspect.dock ?? 'right' }
     : null
@@ -500,7 +477,6 @@ function follow(event: PointerEvent): void {
   const dy = event.clientY - d.y
   if (!d.moved && Math.hypot(dx, dy) < 10) return
   if (!d.moved && props.held !== d.index) emit('pick', d.index)
-  hoverIndex.value = null
   drag.value = { ...d, dx, dy, moved: true }
 }
 function release(event: PointerEvent): void {
@@ -539,10 +515,10 @@ function tap(index: number): void {
 
 <style scoped>
 .cxh {
-  --W: clamp(8rem, min(30cqw, 40cqh), 15rem);
+  --W: min(48cqw, calc((100cqh - 3rem) * 4 / 15));
   --big-y: -0.5rem;
-  --rest: 0.5;
-  --peek: 0.6;
+  --rest: 1;
+  --peek: 0.5;
   --ease: cubic-bezier(0.2, 0.9, 0.25, 1.12);
   container-type: size;
   position: absolute;
@@ -554,6 +530,7 @@ function tap(index: number): void {
 .cxh-fan {
   position: absolute;
   inset: 0;
+  clip-path: inset(-100cqh -100cqw 0 -100cqw);
 }
 .cxh-slot {
   --icon-x: calc(50cqw + var(--shift, 0rem));
@@ -583,7 +560,7 @@ function tap(index: number): void {
   aspect-ratio: 2 / 3;
   padding: 0;
   border: 0;
-  border-radius: 1rem;
+  border-radius: 0;
   background: none;
   color: #f3fbf6;
   pointer-events: auto;
@@ -610,18 +587,13 @@ function tap(index: number): void {
   opacity: 0;
   pointer-events: none;
 }
-.cxh.open .cxh-card:hover:not(.big):not(.dragging) {
-  --y: calc(
-    var(--W) * 1.5 * var(--rest) * (1 - var(--peek)) * 0.25 + var(--drop)
-  );
-  --s: calc(var(--rest) * 1.08);
+.cxh.open:not(.holding) .cxh-card:not(.big):not(.dragging):is(:hover, :focus-visible) {
+  --y: calc(var(--W) * 0.225);
+  --s: 1.15;
   --r: 0deg;
+  --rules-open: 1;
   transition-delay: 0ms;
-  z-index: 2;
-}
-.cxh.holding .cxh-card:not(.big) {
-  --y: calc(var(--W) * 1.5 * var(--rest) * 0.78);
-  transition-delay: 0ms;
+  z-index: 4;
 }
 .cxh-card.dim {
   filter: saturate(0.35) brightness(0.7);
@@ -836,12 +808,9 @@ function tap(index: number): void {
   edge (or past it by --held-reach), so no middle alley sits under it. The
   card's slot is the board's centre, so --x is measured from there.
 */
-.cxh .cxh-card.big.held-dock {
+.cxh .cxh-card.big.held-dock:not(.dragging) {
   --x: calc(50cqw - 0.6rem - var(--W) / 2 + var(--held-reach, 0rem));
   --y: calc(var(--W) * 0.75 - 50cqh);
-}
-.cxh .cxh-card.big.held-dock.dock-left {
-  --x: calc(0.6rem + var(--W) / 2 - 50cqw - var(--held-reach, 0rem));
 }
 .cxh .cxh-levels.docked.held-dock {
   right: calc(
@@ -853,6 +822,20 @@ function tap(index: number): void {
   left: calc(
     0.6rem + var(--W) / 2 - var(--held-reach, 0rem) - var(--shift, 0rem)
   );
+}
+.cxh-deselect {
+  position: absolute;
+  right: 0.6rem;
+  top: calc(50% + var(--W) * 0.75 + 0.4rem);
+  z-index: 11;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid #b9f151;
+  border-radius: 0.35rem;
+  background: #061418;
+  color: #f3fbf6;
+  font-weight: 900;
+  pointer-events: auto;
+  cursor: pointer;
 }
 .cxh-card.big :deep(.ccf) {
   border-color: #f8ffad;
@@ -994,52 +977,7 @@ function tap(index: number): void {
   transform: translate(var(--pop-x), -50%) scale(0.7);
   opacity: 0;
 }
-@container (max-width: 40rem) {
-  .cxh-card {
-    --rest: 0.4;
-    --peek: 0.72;
-  }
-}
-
-@media (min-width: 691px) and (orientation: landscape) {
-  @container (min-width: 30rem) and (min-aspect-ratio: 1 / 1) {
-    .cxh-card {
-      --rest: 0.78;
-      --peek: 0.85;
-    }
-  }
-}
-/*
-  Wide layout: the hand floats over your own alleys, and a held card used to
-  stand full size on the middle one, so a click could not place a card there
-  (only a drag could). It rises onto the rival's half instead, its top 12% of
-  the board down: the rival fighter's strike and life badges stay in view
-  above it, and the centre of every one of your alleys stays clickable. The
-  card is at most 60% of the board tall, so it never reaches past 72%.
-*/
-@container clash not ((max-width: 46rem) or (max-aspect-ratio: 1 / 1)) {
-  .cxh {
-    --big-y: calc(var(--W) * 1.5 - 88cqh);
-  }
-}
-/*
-  Silas, 2026-11-11 PT, on an iPhone: "Those cards are tiny, this is
-  unreadable ... the cards should start at the very screen bottom." On narrow
-  or tall screens the hand spans the whole Clash layout and rests in its own
-  bottom row at readable size; between turns it stays in view, dimmed.
-  Silas, 2026-11-23 PT: "We need larger cards. As long as they can still drag
-  onto the screen, selecting should be about 50% bigger." The held card shows
-  at full authored size (1.5x the old one), the resting hand is a quarter
-  larger, and the drag ghost stays alley-sized so every alley takes a drop.
-*/
 @container clash (max-width: 46rem) or (max-aspect-ratio: 1 / 1) {
-  .cxh {
-    --W: min(18rem, 54cqw, 46cqh);
-  }
-  .cxh-card {
-    --rest: 0.62;
-    --peek: 0.74;
-  }
   .cxh:not(.open) .cxh-card {
     --x: calc(
       var(--o) *
@@ -1053,36 +991,12 @@ function tap(index: number): void {
     --r: var(--rot);
     opacity: 0.55;
   }
-  .cxh-card.big {
-    --s: 1;
-  }
   .cxh-card.dragging {
     --s: 0.34;
   }
   .cxh-levels button {
     min-width: 2.9rem;
     padding: 0.2rem 0.45rem;
-  }
-}
-/*
- * Silas, 2026-12-01/02 PT: a fanned hand card rests at 40% of a lower lane's
- * height and an inspected card fills 80% of it, "across the board". Any
- * landscape board tall enough to read the cards (tablets in landscape,
- * laptops, desktops, XL) uses lane-proportional sizing; phones and portrait
- * boards keep their own larger hand, where 40% of a lane would be unreadable.
- */
-@container clash (min-aspect-ratio: 1 / 1) and (min-height: 26rem) {
-  .cxh {
-    --W: calc((100cqh - 3rem) * 4 / 15);
-  }
-  .cxh.open .cxh-card:not(.big):not(.dragging) {
-    --rest: 0.5;
-    --peek: 1;
-    --s: var(--rest);
-    --y: calc(-0.25rem - var(--drop));
-  }
-  .cxh.open .cxh-card:hover:not(.big):not(.dragging) {
-    --s: var(--rest);
   }
 }
 @media (max-width: 700px) {

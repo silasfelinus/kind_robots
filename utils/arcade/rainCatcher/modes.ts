@@ -12,12 +12,24 @@ export function dailyForecast(day: string) {
   return mulberry32(hash >>> 0)
 }
 export function readRainRecords(raw: unknown) {
-  const r = raw && typeof raw === 'object' ? raw as Record<string, unknown> : {}
+  const r =
+    raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {}
   const medals = Array.from({ length: 6 }, (_, i) => {
     const n = Array.isArray(r.medals) ? r.medals[i] : 0
-    return typeof n === 'number' && Number.isInteger(n) && n >= 0 && n <= 7 ? n : 0
+    return typeof n === 'number' && Number.isInteger(n) && n >= 0 && n <= 7
+      ? n
+      : 0
   })
-  const dailyDate = typeof r.dailyDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.dailyDate) ? r.dailyDate : ''
-  const dailyBest = typeof r.dailyBest === 'number' && Number.isSafeInteger(r.dailyBest) && r.dailyBest >= 0 && r.dailyBest <= 3000000 ? r.dailyBest : 0
+  const dailyDate =
+    typeof r.dailyDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.dailyDate)
+      ? r.dailyDate
+      : ''
+  const dailyBest =
+    typeof r.dailyBest === 'number' &&
+    Number.isSafeInteger(r.dailyBest) &&
+    r.dailyBest >= 0 &&
+    r.dailyBest <= 3000000
+      ? r.dailyBest
+      : 0
   return { medals, dailyDate, dailyBest }
 }

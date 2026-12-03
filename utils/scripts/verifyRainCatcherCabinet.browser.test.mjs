@@ -44,7 +44,10 @@ try {
       }
       await snapshot('mode-menu')
       await page.keyboard.press('Enter')
-      await page.waitForFunction(() => !window.__rains.filter((entry) => !entry.demo).at(-1).game.menuOpen)
+      await page.waitForFunction(
+        () =>
+          !window.__rains.filter((entry) => !entry.demo).at(-1).game.menuOpen,
+      )
       await page.evaluate(() => {
         const game = window.__rains.filter((entry) => !entry.demo).at(-1).game
         game.setPlayers(2)

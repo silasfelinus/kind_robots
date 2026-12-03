@@ -85,7 +85,10 @@ type TestGame = {
   banner: { text: string } | null
   waveClear(): void
   startWave(wave: number): void
-  update(input: ReturnType<typeof emptyInput>, players?: ReturnType<typeof emptyInput>[]): void
+  update(
+    input: ReturnType<typeof emptyInput>,
+    players?: ReturnType<typeof emptyInput>[],
+  ): void
 }
 
 function gameFor(
@@ -721,7 +724,8 @@ assert.deepEqual(fullTour(5), full, 'full-tour replay is deterministic')
   assert.equal(classic.spirit, null)
   assert.equal(classic.save, null)
   // Legal no-input probe must terminate rather than enter campaign credits.
-  for (let i = 0; i < 60 * 60 * 10 && !classic.over; i++) classic.update(emptyInput())
+  for (let i = 0; i < 60 * 60 * 10 && !classic.over; i++)
+    classic.update(emptyInput())
   assert.ok(classic.over, 'classic storm terminates on lost beds')
   function daily(seed: number, resume?: unknown) {
     const game = gameFor(seed, false, resume, true)
@@ -739,7 +743,11 @@ assert.deepEqual(fullTour(5), full, 'full-tour replay is deterministic')
     a.update(a.demoInput())
     b.update(b.demoInput())
   }
-  assert.deepEqual([a.score, a.level, a.beds, a.hail], [b.score, b.level, b.beds, b.hail], 'date seed independent of cabinet rng')
+  assert.deepEqual(
+    [a.score, a.level, a.beds, a.hail],
+    [b.score, b.level, b.beds, b.hail],
+    'date seed independent of cabinet rng',
+  )
   const repeat = daily(3, a.save)
   assert.notEqual(repeat.mode, 'daily', 'one daily attempt across reload')
   assert.ok(repeat.menuOpen)
@@ -754,4 +762,6 @@ assert.deepEqual(fullTour(5), full, 'full-tour replay is deterministic')
   assert.ok(game.medals[0]! & 4)
   assert.deepEqual(gameFor(99, false, game.save).medals, game.medals)
 }
-console.log('Rain Catcher: independent two-seat sights, Classic Storm, daily determinism and persistent medals')
+console.log(
+  'Rain Catcher: independent two-seat sights, Classic Storm, daily determinism and persistent medals',
+)

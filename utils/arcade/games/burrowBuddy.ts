@@ -3444,7 +3444,7 @@ class BurrowBuddy implements ArcadeGameInstance {
                 ]),
                 ...leadingCells(block.cells),
               ]
-            : block?.cells.flatMap((c) => [
+            : (block?.cells ?? []).flatMap((c) => [
                 { x: c.x - 1, y: c.y },
                 { x: c.x + 1, y: c.y },
                 { x: c.x, y: c.y + 1 },

@@ -13,7 +13,9 @@ export type RainWeather =
   | 'festival-kite'
 
 export function friendlyWeather(kind: RainWeather) {
-  return kind === 'rain' || kind === 'festival-kite' || kind === 'rainbow-sprite'
+  return (
+    kind === 'rain' || kind === 'festival-kite' || kind === 'rainbow-sprite'
+  )
 }
 
 export function weatherSpeed(kind: RainWeather) {
@@ -38,7 +40,6 @@ export const LATE_GARDEN_SKIES: Record<string, string[]> = {
   'Seaside Cliffs': ['#133b59', '#24687a', '#5593a0', '#efb09c'],
   'Aurora Greenhouse': ['#10142c', '#202a54', '#2f636c', '#725393'],
 }
-
 
 export type RainWave = {
   garden: string
@@ -105,9 +106,13 @@ export function rainWaveForLevel(level: number): RainWave {
   ][gardenIndex]!
   const lateWind =
     gardenIndex === 2
-      ? (localWave % 2 === 0 ? -0.23 : 0.23)
+      ? localWave % 2 === 0
+        ? -0.23
+        : 0.23
       : gardenIndex === 4
-        ? (localWave % 2 === 0 ? -0.32 : 0.32)
+        ? localWave % 2 === 0
+          ? -0.32
+          : 0.32
         : 0
   return {
     garden: garden.name,
@@ -120,8 +125,7 @@ export function rainWaveForLevel(level: number): RainWave {
         : Math.min(40, 10 + (safe - 1) * 3),
     rainShare: gardenIndex === 2 ? 0.12 : 0.24 + (localWave % 3) * 0.06,
     wind:
-      lateWind ||
-      (localWave >= 3 ? (localWave % 2 === 0 ? -0.12 : 0.12) : 0),
+      lateWind || (localWave >= 3 ? (localWave % 2 === 0 ? -0.12 : 0.12) : 0),
     skyBand: Math.floor((safe - 1) / 2) % 6,
     par: Math.round(75 + (safe - 1) * 12),
     threatMix: mix,
@@ -134,7 +138,11 @@ export function weatherForVolley(
 ): RainWeather {
   if (wave.name === 'FIRST BLOOM' && sequence % 2 === 0) return 'rain'
   if (wave.name === 'EVERY DROP')
-    return sequence % 3 !== 2 ? 'rain' : sequence % 6 === 2 ? 'dust-devil' : 'hail'
+    return sequence % 3 !== 2
+      ? 'rain'
+      : sequence % 6 === 2
+        ? 'dust-devil'
+        : 'hail'
   if (wave.name === 'KITE FESTIVAL')
     return sequence % 5 === 4 ? 'festival-kite' : 'storm-kite'
   if (wave.garden === 'Terrace Paddies') {

@@ -108,15 +108,17 @@ export function lateSpiritVolley(
 ): WeatherSpawn[] {
   const side = volley % 2 === 0 ? 12 : 308
   if (kind === 'dust-bunny') {
-    if (phase === 1)
-      return [spawn('dust-devil', 80), spawn('dust-devil', 240)]
+    if (phase === 1) return [spawn('dust-devil', 80), spawn('dust-devil', 240)]
     if (phase === 2)
-      return [spawn('hail', side), spawn('hail', 160), spawn('hail', 320 - side)]
+      return [
+        spawn('hail', side),
+        spawn('hail', 160),
+        spawn('hail', 320 - side),
+      ]
     return [spawn('dust-devil', 160), spawn('hail', 85), spawn('hail', 235)]
   }
   if (kind === 'frost-owl') {
-    if (phase === 1)
-      return [spawn('snowball', 72), spawn('snowball', 248)]
+    if (phase === 1) return [spawn('snowball', 72), spawn('snowball', 248)]
     if (phase === 2) return []
     return [spawn('ice-crow', side), spawn('hail', 160)]
   }
@@ -147,7 +149,11 @@ export function lateSpiritVolley(
     }
     if (phase === 2)
       return [spawn('comet', 70), spawn('dust-devil', 160), spawn('comet', 250)]
-    return [spawn('comet', 85), spawn('rainbow-sprite', 160), spawn('comet', 235)]
+    return [
+      spawn('comet', 85),
+      spawn('rainbow-sprite', 160),
+      spawn('comet', 235),
+    ]
   }
   return []
 }

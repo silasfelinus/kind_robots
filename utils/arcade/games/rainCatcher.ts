@@ -1226,9 +1226,7 @@ class RainCatcher implements ArcadeGameInstance {
     for (const s of this.shots) {
       const late = this.forecast.garden in LATE_GARDEN_SKIES
       const ribbon =
-        this.forecast.garden === 'Aurora Greenhouse' &&
-        s.y >= 65 &&
-        s.y <= 115
+        this.forecast.garden === 'Aurora Greenhouse' && s.y >= 65 && s.y <= 115
           ? Math.sin(s.y / 9) * 0.55
           : 0
       const bend = this.wind + ribbon
@@ -1294,12 +1292,13 @@ class RainCatcher implements ArcadeGameInstance {
       else {
         const closest = LAUNCHERS.reduce(
           (best, x, i) =>
-            Math.abs(x - h.x) < Math.abs(LAUNCHERS[best]! - h.x)
-              ? i
-              : best,
+            Math.abs(x - h.x) < Math.abs(LAUNCHERS[best]! - h.x) ? i : best,
           0,
         )
-        this.ammo[closest] = Math.min(this.baseAmmo + 3, this.ammo[closest]! + 5)
+        this.ammo[closest] = Math.min(
+          this.baseAmmo + 3,
+          this.ammo[closest]! + 5,
+        )
         this.soaked[closest] = false
         this.iced[closest] = false
         this.sound.play('extra')
@@ -1793,8 +1792,7 @@ class RainCatcher implements ArcadeGameInstance {
       shadedOrb(g, x - 14, y - 29, 8, ramp)
       shadedOrb(g, x + 14, y - 29, 8, ramp)
     } else if (spirit.kind === 'frost-owl') {
-      for (const dx of [-31, 31])
-        shadedOrb(g, x + dx, y + 7, 15, ramp)
+      for (const dx of [-31, 31]) shadedOrb(g, x + dx, y + 7, 15, ramp)
       shadedOrb(g, x, y + 4, 5, RAMPS.gold)
     } else if (spirit.kind === 'squall-whale') {
       shadedOrb(g, x + 38, y - 7, 11, ramp)
@@ -1962,7 +1960,15 @@ class RainCatcher implements ArcadeGameInstance {
     // The banded dusk, the rosy horizon and the moon: painted once.
     const garden = this.forecast.garden
     cachedLayer(g, 'rain-catcher-sky-' + garden, W, H, (k) => {
-      bandedGradient(k, 0, 0, W, GROUND, LATE_GARDEN_SKIES[garden] ?? SKY_BANDS, 6)
+      bandedGradient(
+        k,
+        0,
+        0,
+        W,
+        GROUND,
+        LATE_GARDEN_SKIES[garden] ?? SKY_BANDS,
+        6,
+      )
       glow(k, W / 2, GROUND - 16, 170, RAMPS.pink[2], 0.2)
       glow(k, 262, 58, 30, RAMPS.cream[3], 0.35)
       shadedOrb(k, 262, 58, 9, RAMPS.cream, { outline: null, glint: false })

@@ -518,7 +518,12 @@ console.log('Rain Catcher: Nimbus and Monsoon Drummer phase contracts')
 }
 
 {
-  const late = ['dust-bunny', 'frost-owl', 'squall-whale', 'great-storm'] as const
+  const late = [
+    'dust-bunny',
+    'frost-owl',
+    'squall-whale',
+    'great-storm',
+  ] as const
   for (const [i, kind] of late.entries()) {
     const game = gameFor(40 + i)
     const wave = 15 + i * 5

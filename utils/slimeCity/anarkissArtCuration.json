@@ -727,20 +727,23 @@
       {
         "asset": "slime-city/cards/s1-volunteer-vest",
         "imageId": 283446,
-        "currentImageId": 269707,
-        "verdict": "adopt"
+        "currentImageId": 285012,
+        "verdict": "keep-current",
+        "reason": "the 2026-12-03 card review redesign (t-090, Roxy Front-Row) repaint supersedes this slot"
       },
       {
         "asset": "slime-city/evolutions/s1-volunteer-vest@2",
         "imageId": 283447,
-        "currentImageId": 269744,
-        "verdict": "adopt"
+        "currentImageId": 285013,
+        "verdict": "keep-current",
+        "reason": "the 2026-12-03 card review redesign (t-090, Roxy Front-Row) repaint supersedes this slot"
       },
       {
         "asset": "slime-city/evolutions/s1-volunteer-vest@3",
         "imageId": 283448,
-        "currentImageId": 269745,
-        "verdict": "adopt"
+        "currentImageId": 285014,
+        "verdict": "keep-current",
+        "reason": "the 2026-12-03 card review redesign (t-090, Roxy Front-Row) repaint supersedes this slot"
       },
       {
         "asset": "slime-city/cards/s3-riot-firework-bishop",

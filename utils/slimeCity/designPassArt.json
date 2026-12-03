@@ -151,9 +151,9 @@
     "slime-city/cards/s3-exchange-collection-badge": 284282,
     "slime-city/evolutions/s3-exchange-collection-badge@2": 284283,
     "slime-city/evolutions/s3-exchange-collection-badge@3": 284284,
-    "slime-city/cards/s1-debt-garnish": 284285,
-    "slime-city/evolutions/s1-debt-garnish@2": 284286,
-    "slime-city/evolutions/s1-debt-garnish@3": 284287,
+    "slime-city/cards/s1-debt-garnish": 285018,
+    "slime-city/evolutions/s1-debt-garnish@2": 285019,
+    "slime-city/evolutions/s1-debt-garnish@3": 285035,
     "slime-city/cards/s3-exchange-hostile-takeover-goon": 284288,
     "slime-city/evolutions/s3-exchange-hostile-takeover-goon@2": 284289,
     "slime-city/evolutions/s3-exchange-hostile-takeover-goon@3": 284322,
@@ -222,6 +222,9 @@
     "slime-city/evolutions/s3-ironjaw-slag-spill@2": 284677,
     "slime-city/cards/snitch-grate": 284678,
     "slime-city/evolutions/s2-undertow-subsurface-warden@3": 284679,
-    "slime-city/evolutions/s3-riot-night-market-rocket@2": 284680
+    "slime-city/evolutions/s3-riot-night-market-rocket@2": 284680,
+    "slime-city/cards/s1-volunteer-vest": 285012,
+    "slime-city/evolutions/s1-volunteer-vest@2": 285013,
+    "slime-city/evolutions/s1-volunteer-vest@3": 285014
   }
 }

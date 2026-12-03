@@ -37,6 +37,7 @@ import { accountWithStory } from '~/utils/slimeCity/storySave'
 import {
   newProgression,
   recordChallengeBattle,
+  recordVictory,
   refreshPeriods,
   restoreProgression,
 } from '~/utils/slimeCity/progression'
@@ -47,6 +48,7 @@ import {
   type ClashRewardSetup,
 } from '~/utils/slimeCity/clashRewards'
 import { unusableDeckCards } from '~/utils/slimeCity/alliance'
+import { lockedDeckProblem } from '~/utils/slimeCity/factionUnlocks'
 import type { Side, TeamId } from '~/utils/slimeCity/prototypes'
 
 function fail(statusCode: number, message: string): never {
@@ -175,14 +177,24 @@ async function validateDuelDeck(
   team: TeamId,
   raw: unknown,
 ): Promise<ClashRewardSetup | undefined> {
+  const wallet = await prisma.slimeCityAccount.findUnique({ where: { userId } })
+  const progress = restoreProgression(wallet?.data)
+  // Faction unlocks: a locked crew cannot bring, lead or join a duel deck.
+  const crewLocked = lockedDeckProblem(progress, team)
+  if (crewLocked) return fail(403, crewLocked)
   if (raw === undefined) return undefined
   const problem = clashRewardSetupProblem(team, raw)
   if (problem) return fail(400, problem)
   const setup = raw as ClashRewardSetup
   if (setup.bout) return fail(400, 'Story modifiers are not legal in duels.')
-  const wallet = await prisma.slimeCityAccount.findUnique({ where: { userId } })
-  const owned = new Set(restoreProgression(wallet?.data).cards)
+  const owned = new Set(progress.cards)
   const lead = setup.format === 'alliance' ? setup.deck.general : team
+  const locked = lockedDeckProblem(
+    progress,
+    lead,
+    setup.format === 'alliance' ? setup.deck.ally : null,
+  )
+  if (locked) return fail(403, locked)
   if (
     unusableDeckCards(lead, clashRewardCards(setup), (id) => owned.has(id))
       .length
@@ -543,8 +555,9 @@ async function settleDuelMeat(
         command.t === 'play' && command.side === seat ? [command.card] : [],
       ),
     }
+    // A fair duel win (the one that pays Meat) counts toward faction unlocks.
     const after = {
-      ...before,
+      ...recordVictory(before, questOutcome.victor === 'player'),
       daily: recordChallengeBattle(before.daily, questOutcome),
       weekly: recordChallengeBattle(before.weekly, questOutcome),
       meat: before.meat + amount,

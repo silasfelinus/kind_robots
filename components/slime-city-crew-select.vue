@@ -59,9 +59,18 @@
             :key="team.id"
             type="button"
             class="scs-crew"
-            :class="'tone-' + team.color"
+            :class="[
+              'tone-' + team.color,
+              { 'is-locked': lab.factionLocked(team.id) },
+            ]"
             :aria-pressed="preview.id === team.id"
-            :title="team.name + ': ' + team.motto"
+            :title="
+              team.name +
+              ': ' +
+              (lab.factionLocked(team.id)
+                ? 'locked. ' + lab.factionHint(team.id)
+                : team.motto)
+            "
             :data-testid="'slime-crew-' + team.id"
             @click="tap(team.id)"
           >
@@ -72,6 +81,12 @@
               compact
             />
             <span>{{ team.name }}</span>
+            <small
+              v-if="lab.factionLocked(team.id)"
+              class="scs-lock"
+              :data-testid="'slime-crew-lock-' + team.id"
+              >🔒 WIN {{ lab.factionWinsToGo(team.id) }}</small
+            >
           </button>
         </div>
         <article
@@ -87,6 +102,12 @@
               :fallback="preview.insignia"
               compact
             />
+            <b
+              v-if="previewLocked"
+              class="scs-locked-note"
+              data-testid="slime-crew-locked-note"
+              >🔒 LOCKED · {{ lab.factionHint(preview.id) }}</b
+            >
             <div class="scs-cover-title">
               <span class="scs-turf"
                 >{{ preview.insignia }} HOME TURF · {{ preview.district }}</span
@@ -122,14 +143,16 @@
         <button
           type="button"
           class="scs-confirm"
-          :disabled="preview.id === activeTeam"
+          :disabled="preview.id === activeTeam || previewLocked"
           data-testid="slime-crew-confirm"
           @click="pick(preview.id)"
         >
           {{
-            preview.id === activeTeam
-              ? 'CURRENT CREW'
-              : 'PLAY AS ' + preview.name + ' ›'
+            previewLocked
+              ? '🔒 ' + lab.factionHint(preview.id).toUpperCase()
+              : preview.id === activeTeam
+                ? 'CURRENT CREW'
+                : 'PLAY AS ' + preview.name + ' ›'
           }}
         </button>
       </div>
@@ -186,6 +209,8 @@ const preview = computed(
     lab.team,
 )
 const power = computed(() => factionPower(preview.value.id))
+/** Faction unlocks: a locked crew can be read about but not picked. */
+const previewLocked = computed(() => lab.factionLocked(preview.value.id))
 const specialties: Record<TeamId, { name: string; text: string }[]> = {
   catgirls: [
     {
@@ -288,6 +313,7 @@ function tap(team: TeamId): void {
   else previewId.value = team
 }
 function pick(team: TeamId): void {
+  if (lab.factionLocked(team)) return
   close()
   if (team === activeTeam.value) return
   if (props.teamId === undefined) lab.chooseTeam(team)
@@ -497,6 +523,39 @@ function pick(team: TeamId): void {
 .scs-crew[aria-pressed='true'] {
   border-color: #b9f151;
   box-shadow: inset 0 0 0 1px #b9f151;
+}
+.scs-crew.is-locked :deep(.slime-art) {
+  filter: grayscale(0.85) brightness(0.55);
+}
+.scs-crew.is-locked > span {
+  color: #a6b8b1;
+}
+.scs-lock {
+  position: absolute;
+  top: 0.3rem;
+  right: 0.3rem;
+  left: 0.3rem;
+  padding: 0.1rem 0.2rem;
+  border-radius: 0.3rem;
+  background: #050a0cdd;
+  color: #ffd56b;
+  font-size: clamp(0.5rem, 1vw, 0.66rem);
+  font-weight: 950;
+  letter-spacing: 0.05em;
+  text-align: center;
+}
+.scs-locked-note {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 1;
+  padding: 0.25rem 0.55rem;
+  border: 1px solid #ffd56b;
+  border-radius: 999px;
+  background: #050a0ce6;
+  color: #ffd56b;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
 }
 .scs-crew:hover,
 .scs-crew:focus-visible {

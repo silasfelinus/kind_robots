@@ -9,6 +9,12 @@ import {
   BASE_CARD_SET,
   COLLECTION_EDITION,
 } from './baseCollection'
+import {
+  packsOpen,
+  unlockedStarterCards,
+  unlockWins,
+  type UnlockLedger,
+} from './factionUnlocks'
 import { GUTTER_CROWN_WAVE_THREE_RARE_IDS } from './gutterCrownWaveThree'
 import { GUTTER_CROWN_FINALE_A_RARE_IDS } from './gutterCrownFinaleA'
 import { GUTTER_CROWN_FINALE_B_RARE_IDS } from './gutterCrownFinaleB'
@@ -82,6 +88,17 @@ export interface Progression {
    */
   earned: number
   wins: number
+  /**
+   * Lifetime wins of every match the server settled: CPU, story, Tower and
+   * claimed guest fights (as `wins` counts them) plus fair PvP duel wins.
+   * Faction unlocks derive from it (utils/slimeCity/factionUnlocks.ts).
+   */
+  victories?: number
+  /**
+   * Set on saves that existed before faction unlocks (collection edition 5):
+   * they keep all six crews and the pack shop.
+   */
+  legacyUnlocks?: true
   losses: number
   draws: number
   cards: string[]
@@ -786,9 +803,10 @@ export function newProgression(now = new Date()): Progression {
     meat: 0,
     earned: 0,
     wins: 0,
+    victories: 0,
     losses: 0,
     draws: 0,
-    cards: [...BASE_CARD_IDS],
+    cards: unlockedStarterCards({}),
     receipts: [],
     opened: 0,
     lastPack: [],
@@ -1189,7 +1207,7 @@ export function awardOutcome(
     ),
   }
   return {
-    ...state,
+    ...recordVictory(state, victory),
     meat: state.meat + earnedMeat,
     earned: state.earned + earnedMeat,
     wins: state.wins + Number(victory),
@@ -1207,6 +1225,29 @@ export function awardOutcome(
       : 'Battle recorded · daily base-reward cap reached (10 bouts).',
   }
 }
+/**
+ * Count one settled win toward faction unlocks and hand over the starter
+ * cards of any crew it opens. Unlocks only ever add cards.
+ */
+export function recordVictory<T extends Progression>(
+  state: T,
+  won: boolean,
+): T {
+  if (!won) return state
+  const victories = unlockWins(state) + 1
+  return withFactionCards({ ...state, victories })
+}
+
+/** Own every starter card of the crews this save has open. */
+export function withFactionCards<T extends Progression>(state: T): T {
+  const missing = unlockedStarterCards(state).filter(
+    (id) => !state.cards.includes(id),
+  )
+  return missing.length
+    ? { ...state, cards: [...state.cards, ...missing] }
+    : state
+}
+
 export function claimChallenge(
   original: Progression,
   id: string,
@@ -1346,7 +1387,11 @@ export const PACK_POOL: readonly Card[] = CARDS.filter(
 /** Meat back per duplicate: three duplicates return just under half a pack. */
 export const PACK_DUPLICATE_REFUND = Math.floor(PACK_COST / (2 * PACK_SIZE))
 export function canBuyPack(progress: Progression): boolean {
-  return progress.meat >= PACK_COST && PACK_POOL.length >= PACK_SIZE
+  return (
+    packsOpen(progress) &&
+    progress.meat >= PACK_COST &&
+    PACK_POOL.length >= PACK_SIZE
+  )
 }
 /**
  * One rare (a mythic about one pack in eight) and two non-rares from the
@@ -1591,17 +1636,31 @@ export function restoreProgression(
   )
     return blank
   const ids = new Set(CARDS.map((c) => c.id))
-  // Collection edition 4 (Silas, 2026-12-02 PT): every account owns the
+  const edition = p.collection as number | undefined
+  // Faction unlocks (edition 5, Silas 2026-12-03 PT): any save stamped
+  // before edition 5 existed before the change and keeps all six crews and
+  // the pack shop. Only saves created since start gated.
+  const ledger: UnlockLedger = {
+    wins: p.wins,
+    victories: p.victories,
+    legacyUnlocks:
+      p.legacyUnlocks === true || edition !== COLLECTION_EDITION || undefined,
+  }
+  // Collection edition 4 (Silas, 2026-12-02 PT): every account owned the
   // 120-card base. Cards opened under edition 3 (or later) stay; a save from
   // before the edition-3 purge keeps that purge and starts from the base.
+  // Base cards come only from the crews this save has open.
   const opened =
-    (p.collection as number | undefined) === 3 ||
-    p.collection === COLLECTION_EDITION
+    edition === 3 || edition === 4 || edition === COLLECTION_EDITION
       ? p.cards.filter(
-          (id): id is string => typeof id === 'string' && ids.has(id),
+          (id): id is string =>
+            typeof id === 'string' && ids.has(id) && !BASE_CARD_SET.has(id),
         )
       : []
-  const cards = [...new Set([...BASE_CARD_IDS, ...opened])]
+  const starters = ledger.legacyUnlocks
+    ? [...BASE_CARD_IDS]
+    : unlockedStarterCards(ledger)
+  const cards = [...new Set([...starters, ...opened])]
   const lastPack = Array.isArray(p.lastPack)
     ? p.lastPack.filter(
         (id): id is string => typeof id === 'string' && cards.includes(id),
@@ -1687,6 +1746,8 @@ export function restoreProgression(
       cards,
       wins:
         typeof p.wins === 'number' && Number.isSafeInteger(p.wins) ? p.wins : 0,
+      victories: unlockWins(ledger),
+      ...(ledger.legacyUnlocks ? { legacyUnlocks: true as const } : {}),
       losses:
         typeof p.losses === 'number' && Number.isSafeInteger(p.losses)
           ? p.losses

@@ -25,8 +25,29 @@ import {
   nextLevelMeat,
   PACK_COST,
   rarityOf,
+  withFactionCards,
   type Progression,
 } from '../utils/slimeCity/progression'
+import {
+  STARTING_FACTION,
+  factionLockHint,
+  factionUnlocked,
+  lockedDeckProblem,
+  nextFactionUnlock,
+  packGateText,
+  pendingUnlockReveals,
+  unlockReveal,
+  winsToUnlockFaction,
+  winsUntilPacks,
+  type UnlockReveal,
+  type UnlockRevealKey,
+} from '../utils/slimeCity/factionUnlocks'
+import {
+  readGuestUnlocks,
+  readSeenReveals,
+  recordGuestWin,
+  writeSeenReveals,
+} from './helpers/slimeCityUnlockPreference'
 import {
   campaignBattleTerms,
   campaignChapter,
@@ -492,17 +513,123 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
   function correctAccount(): boolean {
     return !!authId() && !isGuest() && progressAccount.value === authId()
   }
+  /**
+   * Faction unlocks (Silas, 2026-12-03 PT: "We start with only the catgirls
+   * unlocked. Each time they win a game they unlock a new faction").
+   * Signed in, the server's progression decides; signed out, this device's
+   * guest record does. Until either is known nothing is shown as locked:
+   * the server still refuses a locked crew.
+   */
+  const unlockScope = ref<string | null>(null)
+  const seenReveals = ref<string[] | null>(null)
+  const unlocksReady = computed(() => unlockScope.value !== null)
+  function guestProgression(): Progression {
+    const device = readGuestUnlocks()
+    return withFactionCards({
+      ...newProgression(),
+      wins: device.wins,
+      victories: device.wins,
+      ...(device.legacy ? { legacyUnlocks: true as const } : {}),
+    })
+  }
+  function setUnlockScope(scope: string | null): void {
+    unlockScope.value = scope
+    seenReveals.value = scope ? readSeenReveals(scope) : null
+    if (!scope) return
+    if (seenReveals.value === null) {
+      seenReveals.value = pendingUnlockReveals(progress.value, null).seen
+      writeSeenReveals(scope, seenReveals.value)
+    }
+    keepUnlockedCrew()
+  }
+  function factionLocked(team: TeamId): boolean {
+    return unlocksReady.value && !factionUnlocked(progress.value, team)
+  }
+  /** "Win 2 more to unlock" for a locked crew, else ''. */
+  function factionHint(team: TeamId): string {
+    return unlocksReady.value ? factionLockHint(progress.value, team) : ''
+  }
+  function factionWinsToGo(team: TeamId): number {
+    return unlocksReady.value ? winsToUnlockFaction(progress.value, team) : 0
+  }
+  function deckLocked(general: TeamId, ally?: TeamId | null): string {
+    return unlocksReady.value
+      ? lockedDeckProblem(progress.value, general, ally)
+      : ''
+  }
+  const lockedTeamCount = computed(
+    () => TEAMS.filter((team) => factionLocked(team.id)).length,
+  )
+  const nextUnlockTeam = computed(() =>
+    unlocksReady.value ? nextFactionUnlock(progress.value) : null,
+  )
+  /** "Packs open after your 5th win (N to go)", or '' once open. */
+  const packGate = computed(() =>
+    unlocksReady.value ? packGateText(progress.value) : '',
+  )
+  const packWinsToGo = computed(() =>
+    unlocksReady.value ? winsUntilPacks(progress.value) : 0,
+  )
+  /** A locked crew can never stay selected: fall back to the Catgirls. */
+  function keepUnlockedCrew(): void {
+    if (factionLocked(activeTeam.value)) chooseTeam(STARTING_FACTION)
+  }
+  /**
+   * Reveal screens waiting to play, oldest first. Each plays once per
+   * account (or guest) on this device.
+   */
+  const pendingReveals = computed<UnlockRevealKey[]>(() =>
+    unlocksReady.value && seenReveals.value
+      ? pendingUnlockReveals(progress.value, seenReveals.value).pending
+      : [],
+  )
+  /** The Clash board holds reveals while a match or its report is up. */
+  const revealHold = ref(false)
+  function setRevealHold(hold: boolean): void {
+    revealHold.value = hold
+  }
+  /** Once a reveal is up it stays up until dismissed, hold or not. */
+  const revealOpen = ref<UnlockRevealKey | null>(null)
+  watch(
+    [pendingReveals, revealHold, revealOpen],
+    ([pending, hold, open]) => {
+      if (open && !pending.includes(open)) revealOpen.value = null
+      else if (!open && !hold && pending[0]) revealOpen.value = pending[0]
+    },
+    { immediate: true },
+  )
+  const activeReveal = computed<UnlockReveal | null>(() =>
+    revealOpen.value ? unlockReveal(revealOpen.value) : null,
+  )
+  /** The crew the binder's MY FACTION filter shows after VIEW THEIR CARDS. */
+  const binderTeam = ref<TeamId | null>(null)
+  function dismissReveal(next?: 'cards' | 'packs'): void {
+    const reveal = activeReveal.value
+    if (!reveal || !unlockScope.value) return
+    seenReveals.value = [...(seenReveals.value ?? []), reveal.key]
+    writeSeenReveals(unlockScope.value, seenReveals.value)
+    revealOpen.value = null
+    if (next === 'cards' && reveal.team) {
+      showCards()
+      binderTeam.value = reveal.team
+    } else if (next === 'packs') {
+      showRewards()
+      boardTab.value = 'packs'
+    }
+  }
   async function hydrateProgression(): Promise<void> {
     await netReady
     if (!authId() || isGuest()) {
       progressLoaded.value = false
       progressAccount.value = null
-      progress.value = newProgression()
+      progress.value = guestProgression()
+      setUnlockScope(import.meta.client ? 'guest' : null)
       progressError.value = 'Sign in to sync your Slime City account.'
       return
     }
     progressBusy.value = true
     progressLoaded.value = false
+    setUnlockScope(null)
     progress.value = newProgression()
     progressError.value = ''
     const requestUserId = authId()
@@ -520,6 +647,7 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
       progress.value = result.data
       progressAccount.value = requestUserId
       progressLoaded.value = true
+      setUnlockScope('account:' + requestUserId)
       enforceCollection()
       void claimGuestMatches()
     } catch (error) {
@@ -901,6 +1029,7 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     districtId.value = 'pitworks'
     cityScreen.value = 'map'
     const loadDeviceStory = () => {
+      readGuestUnlocks()
       const saved = readGuestSlimeStory()
       if (saved) {
         city.value = saved.city
@@ -1548,6 +1677,7 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
    * crew's starter, so the next save passes the server's ownership check.
    */
   function enforceCollection(): void {
+    keepUnlockedCrew()
     if (!storyLoaded.value || !progressLoaded.value) return
     let reset = 0
     const keep = <T>(
@@ -1778,6 +1908,11 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
   function selectLibraryDeck(id: string): void {
     const entry = library.value.find((item) => item.id === id)
     if (!entry) return
+    const locked = deckLocked(entry.general, entry.ally)
+    if (locked) {
+      deckMessage.value = locked
+      return
+    }
     if (entry.general !== activeTeam.value) chooseTeam(entry.general)
     libraryId.value = id
     if (!entry.ally) {
@@ -1967,6 +2102,11 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
   )
   /** Deal a prebuilt deck into the builder (and into play). */
   function dealStarterDeck(general: TeamId, ally: TeamId | null): void {
+    const locked = deckLocked(general, ally)
+    if (locked) {
+      deckMessage.value = locked
+      return
+    }
     if (general !== activeTeam.value) chooseTeam(general)
     libraryId.value = null
     if (!ally) {
@@ -2004,6 +2144,10 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
       return
     }
     if (ally === team) return
+    if (factionLocked(ally)) {
+      deckMessage.value = deckLocked(team, ally)
+      return
+    }
     if (deckFormat.value === 'solo') {
       const cards = [...currentSolo.value]
       for (const id of allianceStarter(team, ally).cards)
@@ -2075,6 +2219,7 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     mode: 'faction-classic' | 'faction-constructed' | 'alliance',
     deckId?: string,
   ): ClashRewardSetup | null {
+    if (factionLocked(team)) return null
     if (mode === 'faction-classic')
       return { format: 'solo', cards: soloStarter(team) }
     if (mode === 'faction-constructed') {
@@ -2089,6 +2234,7 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
       (item) => item.id === deckId && item.general === team && item.ally,
     )
     if (starter?.ally) {
+      if (factionLocked(starter.ally)) return null
       const deck = allianceStarter(team, starter.ally)
       return !allianceProblems(deck).length &&
         deck.cards.every((id) => isCardUnlocked(id, team))
@@ -2099,6 +2245,7 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
       (item) =>
         item.id === deckId &&
         item.general === team &&
+        !deckLocked(item.general, item.ally) &&
         libraryDeckReady(item.id) &&
         item.cards.every((id) => isCardUnlocked(id, team)),
     )
@@ -2543,6 +2690,7 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
         [...state.commands],
         launch.kind === 'tower' ? towerRun.value?.seed : undefined,
         shownMeat,
+        state.victor === 'player',
       )
     if (launch.kind === 'tower' && towerRun.value?.phase === 'battle') {
       clearTowerBout()
@@ -2559,6 +2707,7 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
         [...state.commands],
         undefined,
         shownMeat,
+        state.victor === 'player',
       )
       return
     }
@@ -2758,6 +2907,10 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
   }
 
   function chooseTeam(id: TeamId): void {
+    if (factionLocked(id)) {
+      deckMessage.value = deckLocked(id)
+      return
+    }
     activeTeam.value = id
     const journeyPicked = library.value.find(
       (item) => item.id === journeyDeckId.value,
@@ -3313,9 +3466,15 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     commands: unknown,
     towerSeed?: number,
     shownMeat = 0,
+    won = false,
   ): Promise<void> {
     if (guestMatchIds.has(id)) {
       guestMatchIds.delete(id)
+      // A guest's wins open crews on this device until they sign in.
+      if (won && unlockScope.value === 'guest') {
+        recordGuestWin()
+        progress.value = guestProgression()
+      }
       addGuestMatchClaim({
         id,
         commands: Array.isArray(commands) ? [...commands] : [],
@@ -3606,6 +3765,7 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     () => {
       progressAccount.value = null
       progressLoaded.value = false
+      setUnlockScope(null)
       progress.value = newProgression()
       rewardMatchId.value = null
       guestClaimNotice.value = ''
@@ -3630,6 +3790,21 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     city,
     progress,
     progressLoaded,
+    unlocksReady,
+    factionLocked,
+    factionHint,
+    factionWinsToGo,
+    deckLocked,
+    lockedTeamCount,
+    nextUnlockTeam,
+    packGate,
+    packWinsToGo,
+    pendingReveals,
+    activeReveal,
+    revealHold,
+    setRevealHold,
+    dismissReveal,
+    binderTeam,
     cpuRewardsAvailable,
     guestPlay,
     guestHeldId,

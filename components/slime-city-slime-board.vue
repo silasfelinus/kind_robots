@@ -272,7 +272,32 @@
       aria-label="Pack shop"
       data-testid="slime-pack-shop"
     >
-      <div class="sb-pack">
+      <div
+        v-if="lab.packGate"
+        class="sb-pack-gate"
+        role="status"
+        data-testid="slime-pack-gate"
+      >
+        <span class="sb-gate-lock" aria-hidden="true">🔒</span>
+        <div>
+          <strong>THE BACK ROOM IS SHUT</strong>
+          <p>{{ lab.packGate }}.</p>
+          <ol class="sb-gate-pips" aria-label="Wins toward the pack shop">
+            <li
+              v-for="n in PACK_UNLOCK_WINS"
+              :key="n"
+              :class="{ done: n <= PACK_UNLOCK_WINS - lab.packWinsToGo }"
+            >
+              {{ n }}
+            </li>
+          </ol>
+          <small
+            >Every win also opens a new crew. Keep your Meat: packs cost
+            {{ lab.packPrice }} each once the door opens.</small
+          >
+        </div>
+      </div>
+      <div class="sb-pack" :class="{ 'is-gated': !!lab.packGate }">
         <button
           type="button"
           class="sb-pack-art"
@@ -313,7 +338,8 @@
               lab.packPrice
             }}
           </button>
-          <small v-if="!lab.packAffordable"
+          <small v-if="lab.packGate">{{ lab.packGate }}.</small>
+          <small v-else-if="!lab.packAffordable"
             >{{ Math.max(0, lab.packPrice - lab.progress.meat) }} more Meat from
             fights and bounties.</small
           >
@@ -423,6 +449,7 @@ import {
   TOWER_STARTER_CINDERS,
   towerStarterMissionTeam,
 } from '~/utils/slimeCity/progression'
+import { PACK_UNLOCK_WINS } from '~/utils/slimeCity/factionUnlocks'
 
 const PIP_LIMIT = 6
 
@@ -1185,6 +1212,64 @@ async function buyPack(): Promise<void> {
   display: grid;
   align-content: start;
   gap: 1rem;
+}
+.sb-pack-gate {
+  display: flex;
+  gap: 0.9rem;
+  align-items: center;
+  padding: 0.85rem 1rem;
+  border: 2px dashed #ffd56b;
+  border-radius: 1rem;
+  background:
+    radial-gradient(circle at 10% 50%, #ffd56b22, transparent 55%), #1a1407;
+  color: #fff3d0;
+}
+.sb-gate-lock {
+  flex: none;
+  font-size: clamp(1.8rem, 5cqw, 2.8rem);
+  filter: drop-shadow(0 0 10px #ffd56b88);
+}
+.sb-pack-gate strong {
+  display: block;
+  color: #ffd56b;
+  font-size: clamp(1rem, 3cqw, 1.4rem);
+  font-weight: 1000;
+  font-style: italic;
+  letter-spacing: -0.01em;
+}
+.sb-pack-gate p {
+  margin: 0.15rem 0 0.4rem;
+  font-weight: 800;
+}
+.sb-pack-gate small {
+  color: #e8dcb8;
+  font-size: 0.72rem;
+}
+.sb-gate-pips {
+  display: flex;
+  gap: 0.3rem;
+  margin: 0 0 0.4rem;
+  padding: 0;
+  list-style: none;
+}
+.sb-gate-pips li {
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border: 2px solid #ffd56b77;
+  border-radius: 50%;
+  color: #ffd56b99;
+  font-size: 0.7rem;
+  font-weight: 950;
+}
+.sb-gate-pips li.done {
+  border-color: #c5ff59;
+  background: #c5ff59;
+  color: #10200a;
+}
+.sb-pack.is-gated .sb-pack-art {
+  filter: grayscale(0.8) brightness(0.6);
 }
 .sb-pack {
   display: grid;

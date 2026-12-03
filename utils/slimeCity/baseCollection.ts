@@ -219,5 +219,10 @@ export const RELOCKED_CARD_SET: ReadonlySet<string> = new Set(RELOCKED_CARD_IDS)
  * the meat packs again block those starter cards." Every account owns
  * BASE_CARD_IDS; cards opened under edition 3 stay; packs deal only the rest.
  * Saves from before edition 3 keep that purge: they start from the base.
+ * Edition 5 is faction unlocks (Silas, 2026-12-03 PT): "We start with only
+ * the catgirls unlocked. Each time they win a game they unlock a new
+ * faction." A new save owns only the Catgirls starter; each win adds the
+ * next crew's (utils/slimeCity/factionUnlocks.ts). Saves stamped 4 or
+ * earlier are grandfathered with `legacyUnlocks` and keep all six.
  */
-export const COLLECTION_EDITION = 4 as const
+export const COLLECTION_EDITION = 5 as const

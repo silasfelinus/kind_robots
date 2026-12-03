@@ -559,17 +559,25 @@
               v-if="lab.unlockMode === 'trickle'"
               type="button"
               class="sc-pack-cta"
+              :class="{ 'is-gated': !!lab.packGate }"
               data-testid="slime-collection-pack-shop"
               :aria-label="
-                'Pack shop: ' +
-                lab.packPrice +
-                ' Meat a pack, ' +
-                lab.progress.meat +
-                ' Meat available'
+                lab.packGate
+                  ? 'Pack shop: ' + lab.packGate
+                  : 'Pack shop: ' +
+                    lab.packPrice +
+                    ' Meat a pack, ' +
+                    lab.progress.meat +
+                    ' Meat available'
               "
+              :title="lab.packGate || undefined"
               @click="openPackShop"
             >
-              <b
+              <b v-if="lab.packGate"
+                >PACKS · 🔒 {{ lab.packWinsToGo }}
+                {{ lab.packWinsToGo === 1 ? 'WIN' : 'WINS' }}</b
+              >
+              <b v-else
                 >PACK · <SlimeCityMeatIcon class="sc-pack-meat" />{{
                   lab.packPrice
                 }}</b
@@ -590,6 +598,7 @@
             >
           </div>
           <div class="sc-collection-body kr-scroll">
+            <SlimeCityFactionLocks v-if="lab.lockedTeamCount" />
             <section
               v-if="collectionPane === 'deck'"
               class="sc-builder"
@@ -909,14 +918,16 @@
                   :key="filter.id"
                   type="button"
                   :aria-pressed="collectionFilter === filter.id"
-                  :title="filter.id === 'crew' ? lab.team.name : undefined"
+                  :title="filter.id === 'crew' ? binderCrew.name : undefined"
                   :data-testid="'slime-card-filter-' + filter.id"
-                  @click="collectionFilter = filter.id"
+                  @click="pickFilter(filter.id)"
                 >
                   {{
                     collectionPane === 'gallery' && filter.id === 'all'
                       ? 'ALL CARDS'
-                      : filter.label
+                      : filter.id === 'crew' && lab.binderTeam
+                        ? binderCrew.name
+                        : filter.label
                   }}
                 </button>
                 <button
@@ -939,9 +950,9 @@
             >
               <b>YOUR BINDER IS EMPTY</b>
               <p>
-                All six starter decks (120 cards) are yours from the start.
-                Street Packs deal every other card, and a card you open can join
-                any deck.
+                Every crew you unlock brings its 20-card starter deck. Street
+                Packs deal every other card, and a card you open can join any
+                deck.
               </p>
               <button type="button" class="sc-pack-cta" @click="openPackShop">
                 OPEN A PACK
@@ -965,7 +976,7 @@
                     :level="evolutionLevel"
                   />
                   <span class="sc-collect-ribbon">
-                    {{ lab.isCardOwned(card.id) ? 'OWNED' : 'LOCKED' }}
+                    {{ ribbonOf(card) }}
                   </span>
                 </span>
                 <p v-if="clashCardFlavor(card.id)" class="sc-collect-flavor">
@@ -1093,6 +1104,7 @@
         <SlimeCitySlimeBoard v-else @inspect="inspectId = $event" />
       </div>
       <SlimeCityTutorial />
+      <SlimeCityUnlockReveal />
     </div>
     <div
       v-if="inspectCard"
@@ -1440,9 +1452,36 @@ const inCurrentDeck = (card: Card): boolean =>
   lab.deckFormat === 'alliance'
     ? lab.currentAlliance.cards.includes(card.id)
     : lab.currentSolo.includes(card.id)
+/** VIEW THEIR CARDS on an unlock reveal points MY FACTION at that crew. */
+const binderCrew = computed(
+  () => lab.teams.find((team) => team.id === lab.binderTeam) ?? lab.team,
+)
+function pickFilter(id: (typeof collectionFilters)[number]['id']): void {
+  collectionFilter.value = id
+  lab.binderTeam = null
+}
+watch(
+  () => lab.binderTeam,
+  (team) => {
+    if (team) collectionFilter.value = 'crew'
+  },
+)
+watch(
+  () => lab.activeTeam,
+  () => {
+    lab.binderTeam = null
+  },
+)
+/** A card of a crew you have not unlocked says how many wins it needs. */
+function ribbonOf(card: Card): string {
+  if (lab.isCardOwned(card.id)) return 'OWNED'
+  if (card.team !== 'mercenary' && lab.factionLocked(card.team))
+    return '🔒 WIN ' + lab.factionWinsToGo(card.team)
+  return 'LOCKED'
+}
 const byFilter = (card: Card): boolean =>
   collectionFilter.value === 'crew'
-    ? card.team === lab.activeTeam
+    ? card.team === binderCrew.value.id
     : collectionFilter.value === 'all'
       ? true
       : collectionFilter.value === 'mercenary'

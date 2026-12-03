@@ -272,10 +272,16 @@ console.log('Burrow Buddy full year verified', inputs.length)
 // Two independent seat frames share the same world.
 {
   const co = burrowBuddy.create({
-    rng: mulberry32(81), sound: { play: () => {} }, demo: false, hiScore: 0, players: 2,
+    rng: mulberry32(81),
+    sound: { play: () => {} },
+    demo: false,
+    hiScore: 0,
+    players: 2,
   }) as unknown as ArcadeGameInstance & {
     player: { tx: number; ty: number; nx: number; ny: number; p: number }
-    partner: { player: { tx: number; ty: number; nx: number; ny: number; p: number } } | null
+    partner: {
+      player: { tx: number; ty: number; nx: number; ny: number; p: number }
+    } | null
     occupied(x: number, y: number): boolean
   }
   assert.ok(co.partner)
@@ -286,8 +292,12 @@ console.log('Burrow Buddy full year verified', inputs.length)
   const before = { ...co.partner.player }
   for (let i = 0; i < 8; i++) co.update(first, [first, second])
   assert.notDeepEqual(co.partner.player, before, 'seat two independently moves')
-  assert.ok(co.occupied(co.partner.player.p < 0.5 ? co.partner.player.tx : co.partner.player.nx,
-    co.partner.player.p < 0.5 ? co.partner.player.ty : co.partner.player.ny))
+  assert.ok(
+    co.occupied(
+      co.partner.player.p < 0.5 ? co.partner.player.tx : co.partner.player.nx,
+      co.partner.player.p < 0.5 ? co.partner.player.ty : co.partner.player.ny,
+    ),
+  )
   co.setPlayers?.(1)
   assert.equal(co.partner, null)
   co.setPlayers?.(2)

@@ -1453,13 +1453,23 @@ class BurrowBuddy implements ArcadeGameInstance {
 
   private resetPartner() {
     const { tx, ty } = this.start
-    const x = [tx + 1, tx - 1].find(
-      (x) => this.inField(x, ty) && this.isDug(x, ty) && !this.solidAt(x, ty) && !this.turnipAt(x, ty),
-    ) ?? tx
+    const x =
+      [tx + 1, tx - 1].find(
+        (x) =>
+          this.inField(x, ty) &&
+          this.isDug(x, ty) &&
+          !this.solidAt(x, ty) &&
+          !this.turnipAt(x, ty),
+      ) ?? tx
     this.partner = {
       player: { tx: x, ty, nx: x, ny: ty, p: 0 },
-      facing: 2, pumpTarget: null, pumpExtra: null,
-      pumpCooldown: 0, stream: null, spray: null, carryingSeed: false,
+      facing: 2,
+      pumpTarget: null,
+      pumpExtra: null,
+      pumpCooldown: 0,
+      stream: null,
+      spray: null,
+      carryingSeed: false,
     }
   }
 
@@ -1470,7 +1480,9 @@ class BurrowBuddy implements ArcadeGameInstance {
     const first = this.seatState()
     Object.assign(this, this.partner)
     this.activeSeat = 1
-    try { fn() } finally {
+    try {
+      fn()
+    } finally {
       this.partner = this.seatState()
       Object.assign(this, first)
       this.activeSeat = 0
@@ -1571,7 +1583,7 @@ class BurrowBuddy implements ArcadeGameInstance {
     this.updateEffects()
     if (this.banner && --this.banner.ticks <= 0) this.banner = null
     if (this.over) return
-    const controls = this.demo ? this.demoInput() : players?.[0] ?? input
+    const controls = this.demo ? this.demoInput() : (players?.[0] ?? input)
     const second = !this.demo && this.seats === 2 ? players?.[1] : undefined
     if (this.ending) {
       if (controls.pressed.a || controls.pressed.start) {
@@ -1632,12 +1644,16 @@ class BurrowBuddy implements ArcadeGameInstance {
     this.levelTick++
     this.updateTools()
     this.updatePlayer(controls)
-    if (second && this.dead === 0) this.withPartner(() => {
-      this.updatePlayer(second)
-      if (this.spray && --this.spray.t <= 0) this.spray = null
-      if (this.plan.objective !== 'worm-escort' && this.plan.objective !== 'water-roots')
-        this.updateObjective()
-    })
+    if (second && this.dead === 0)
+      this.withPartner(() => {
+        this.updatePlayer(second)
+        if (this.spray && --this.spray.t <= 0) this.spray = null
+        if (
+          this.plan.objective !== 'worm-escort' &&
+          this.plan.objective !== 'water-roots'
+        )
+          this.updateObjective()
+      })
     this.updateLateTerrain()
     this.updateObjective()
     for (const e of [...this.enemies]) this.updateEnemy(e)
@@ -2976,7 +2992,8 @@ class BurrowBuddy implements ArcadeGameInstance {
 
   private touchPlayer(e: Enemy) {
     this.touchActivePlayer(e)
-    if (this.dead === 0 && this.partner) this.withPartner(() => this.touchActivePlayer(e))
+    if (this.dead === 0 && this.partner)
+      this.withPartner(() => this.touchActivePlayer(e))
   }
 
   private touchActivePlayer(e: Enemy) {
@@ -3063,7 +3080,12 @@ class BurrowBuddy implements ArcadeGameInstance {
     }
     const hit = () => {
       const p = at(this.player)
-      if (this.dead === 0 && Math.abs(p.x - x) < 10 && p.y > top + 6 && p.y < top + T + 4)
+      if (
+        this.dead === 0 &&
+        Math.abs(p.x - x) < 10 &&
+        p.y > top + 6 &&
+        p.y < top + T + 4
+      )
         this.die('BONKED BY A TURNIP')
     }
     hit()
@@ -3129,8 +3151,7 @@ class BurrowBuddy implements ArcadeGameInstance {
       if (s.state === 'held') {
         if (!slumpFree(s.cells, this.slumpWorld)) continue
         // Like a turnip, a block waits while Buddy stands right under it.
-        if (leadingCells(s.cells).some((c) => this.occupied(c.x, c.y)))
-          continue
+        if (leadingCells(s.cells).some((c) => this.occupied(c.x, c.y))) continue
         s.state = 'creak'
         s.t = CREAK_TICKS
         s.chain = this.slumpEcho.ticks > 0 ? this.slumpEcho.chain + 1 : 1
@@ -3141,7 +3162,10 @@ class BurrowBuddy implements ArcadeGameInstance {
           s.state = 'held'
           continue
         }
-        if (this.partner && leadingCells(s.cells).some((c) => this.occupied(c.x, c.y))) {
+        if (
+          this.partner &&
+          leadingCells(s.cells).some((c) => this.occupied(c.x, c.y))
+        ) {
           s.t = CREAK_TICKS
           continue
         }
@@ -3214,7 +3238,12 @@ class BurrowBuddy implements ArcadeGameInstance {
       }
       const hit = () => {
         const p = at(this.player)
-        if (this.dead === 0 && Math.abs(p.x - x) < 10 && p.y > top - 4 && p.y < edge + 4)
+        if (
+          this.dead === 0 &&
+          Math.abs(p.x - x) < 10 &&
+          p.y > top - 4 &&
+          p.y < edge + 4
+        )
           this.die('BONKED BY A SLUMP')
       }
       hit()
@@ -3984,11 +4013,12 @@ class BurrowBuddy implements ArcadeGameInstance {
     }
     if (this.dead === 0 && !this.over) {
       this.renderBuddy(g)
-      if (this.partner) this.withPartner(() => {
-        if (this.stream) this.renderStream(g)
-        if (this.spray) this.renderSprinkler(g)
-        this.renderBuddy(g)
-      })
+      if (this.partner)
+        this.withPartner(() => {
+          if (this.stream) this.renderStream(g)
+          if (this.spray) this.renderSprinkler(g)
+          this.renderBuddy(g)
+        })
     }
     for (const f of this.floating) this.renderFloating(g, f)
     for (const p of this.particles) {
@@ -4983,7 +5013,9 @@ class BurrowBuddy implements ArcadeGameInstance {
       const ramp = this.activeSeat === 1 ? RAMPS.pink : RAMPS.teal
       glow(g, p.x, p.y, 12, ramp[3], 0.4)
       drawText(g, 'P' + (this.activeSeat + 1), p.x, p.y - 14, {
-        align: 'center', color: ramp[4], outline: INK,
+        align: 'center',
+        color: ramp[4],
+        outline: INK,
       })
     }
   }

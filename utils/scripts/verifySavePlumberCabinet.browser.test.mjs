@@ -263,7 +263,10 @@ try {
       window.__interiorDraws = []
       const drawImage = CanvasRenderingContext2D.prototype.drawImage
       CanvasRenderingContext2D.prototype.drawImage = function (image, ...args) {
-        if (image instanceof HTMLImageElement && image.src.includes('/level-types/')) {
+        if (
+          image instanceof HTMLImageElement &&
+          image.src.includes('/level-types/')
+        ) {
           const run = (window.__plumbers ?? [])
             .filter((entry) => !entry.demo)
             .at(-1)?.game

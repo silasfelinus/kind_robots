@@ -54,223 +54,225 @@
         {{ review.storageWarning }}
       </p>
 
-      <div
-        v-if="tab === 'cast'"
-        class="grid min-h-0 flex-1 gap-2 @min-[56rem]:grid-cols-[20rem_1fr]"
-      >
-        <aside
-          class="kr-scroll flex min-h-0 flex-col gap-2 overflow-y-auto rounded-2xl bg-base-200 p-2"
-          aria-label="The 48 characters"
+      <div class="kr-scroll min-h-0 flex-1 overflow-y-auto">
+        <div
+          v-if="tab === 'cast'"
+          class="grid items-start gap-2 @min-[56rem]:grid-cols-[20rem_minmax(0,1fr)]"
         >
-          <input
-            v-model="search"
-            type="search"
-            class="input input-bordered input-sm"
-            placeholder="Search name, alias, power"
-            aria-label="Search characters"
-          />
-          <div v-for="origin in VT_ORIGIN_ORDER" :key="origin">
-            <p
-              class="mb-1 text-xs font-bold uppercase tracking-widest opacity-60"
-            >
-              {{ originName(origin) }}
-            </p>
-            <div class="grid grid-cols-4 gap-1">
-              <button
-                v-for="person in castBy(origin)"
-                :key="person.signature"
-                type="button"
-                class="relative overflow-hidden rounded-xl border-2"
-                :class="
-                  selected === person.signature
-                    ? 'border-primary ring-2 ring-primary'
-                    : 'border-transparent'
-                "
-                :aria-label="person.alias"
-                :aria-pressed="selected === person.signature"
-                data-testid="vt-bible-person"
-                @click="selected = person.signature"
-              >
-                <img
-                  v-if="person.art"
-                  :src="person.art"
-                  alt=""
-                  class="aspect-square w-full object-cover object-top"
-                  loading="lazy"
-                />
-                <span
-                  class="absolute inset-x-0 bottom-0 truncate bg-base-300/85 px-0.5 text-[0.55rem] font-bold"
-                >
-                  {{ person.alias }}
-                </span>
-                <span
-                  v-if="review.reviewed.has('character:' + person.signature)"
-                  class="badge badge-success badge-xs absolute right-0.5 top-0.5"
-                  aria-label="Reviewed"
-                >
-                  ✓
-                </span>
-              </button>
-            </div>
-          </div>
-        </aside>
-
-        <section
-          v-if="profile"
-          class="kr-scroll flex min-h-0 flex-col gap-3 overflow-y-auto rounded-2xl bg-base-200 p-3"
-          :aria-label="profile.hero.alias"
-        >
-          <div class="flex flex-wrap items-start gap-3">
-            <img
-              v-for="portrait in profile.portraits"
-              :key="portrait.label"
-              :src="portrait.src"
-              :alt="portrait.label"
-              :title="portrait.label"
-              class="h-32 w-28 rounded-xl object-cover object-top"
+          <aside
+            class="flex min-w-0 flex-col gap-2 rounded-2xl bg-base-200 p-2"
+            aria-label="The 48 characters"
+          >
+            <input
+              v-model="search"
+              type="search"
+              class="input input-bordered input-sm"
+              placeholder="Search name, alias, power"
+              aria-label="Search characters"
             />
-            <div class="min-w-0 flex-1 space-y-1">
-              <p class="font-serif text-2xl font-black">
-                {{ profile.hero.alias }}
-              </p>
-              <p class="text-sm opacity-80">
-                {{ profile.arc.realName }} · {{ profile.arc.pronouns }} ·
-                {{ originName(profile.origin) }} ·
-                {{ affinityName(profile.affinity) }} · {{ profile.hero.power }}
-              </p>
-              <label class="flex items-center gap-2 text-xs">
-                <input
-                  type="checkbox"
-                  class="checkbox checkbox-xs"
-                  :checked="
-                    review.reviewed.has('character:' + profile.signature)
-                  "
-                  @change="
-                    review.toggleReviewed(
-                      'character:' + profile.signature,
-                      ($event.target as HTMLInputElement).checked,
-                    )
-                  "
-                />
-                Character reviewed
-              </label>
-            </div>
-          </div>
-
-          <div class="grid gap-2 text-sm @min-[44rem]:grid-cols-2">
-            <p><strong>Backstory.</strong> {{ profile.arc.backstory }}</p>
-            <p>
-              <strong>As a student.</strong> {{ profile.arc.student.conflict }}
-            </p>
-            <p><strong>As a hero.</strong> {{ profile.arc.hero.method }}</p>
-            <p>
-              <strong>As a villain.</strong> {{ profile.arc.villain.method }}
-            </p>
-            <p>
-              <strong>Hero's choice.</strong> {{ profile.arc.heroDecision }}
-            </p>
-            <p>
-              <strong>Villain's choice.</strong>
-              {{ profile.arc.villainDecision }}
-            </p>
-            <p><strong>As a sidekick.</strong> {{ profile.arc.sidekick }}</p>
-            <p><strong>Romance.</strong> {{ profile.arc.romance }}</p>
-          </div>
-
-          <div class="space-y-2">
-            <p class="font-serif text-lg font-black">Matchups</p>
-            <div class="grid gap-2 @min-[44rem]:grid-cols-2">
-              <div
-                v-for="match in profile.matchups"
-                :key="match.label"
-                class="flex items-center gap-2 rounded-xl bg-base-100 p-2"
+            <div v-for="origin in VT_ORIGIN_ORDER" :key="origin">
+              <p
+                class="mb-1 text-xs font-bold uppercase tracking-widest opacity-60"
               >
-                <img
-                  v-if="match.person.art"
-                  :src="match.person.art"
-                  alt=""
-                  class="size-12 rounded-lg object-cover object-top"
-                />
-                <div class="min-w-0 text-xs">
-                  <p class="font-bold opacity-70">{{ match.label }}</p>
-                  <p class="font-serif text-sm font-black">
-                    {{ match.person.alias }}
-                  </p>
-                  <p v-if="match.note" class="opacity-80">{{ match.note }}</p>
-                </div>
+                {{ originName(origin) }}
+              </p>
+              <div class="grid grid-cols-4 gap-1">
                 <button
+                  v-for="person in castBy(origin)"
+                  :key="person.signature"
                   type="button"
-                  class="btn btn-ghost btn-xs ml-auto"
-                  @click="selected = match.person.signature"
+                  class="relative overflow-hidden rounded-xl border-2"
+                  :class="
+                    selected === person.signature
+                      ? 'border-primary ring-2 ring-primary'
+                      : 'border-transparent'
+                  "
+                  :aria-label="person.alias"
+                  :aria-pressed="selected === person.signature"
+                  data-testid="vt-bible-person"
+                  @click="selected = person.signature"
                 >
-                  Open
+                  <img
+                    v-if="person.art"
+                    :src="person.art"
+                    alt=""
+                    class="aspect-square w-full object-cover object-top"
+                    loading="lazy"
+                  />
+                  <span
+                    class="absolute inset-x-0 bottom-0 truncate bg-base-300/85 px-0.5 text-[0.55rem] font-bold"
+                  >
+                    {{ person.alias }}
+                  </span>
+                  <span
+                    v-if="review.reviewed.has('character:' + person.signature)"
+                    class="badge badge-success badge-xs absolute right-0.5 top-0.5"
+                    aria-label="Reviewed"
+                  >
+                    ✓
+                  </span>
                 </button>
               </div>
             </div>
-            <div v-if="profile.crew" class="rounded-xl bg-base-100 p-2 text-xs">
-              <p class="font-bold opacity-70">Henchman crew (as villain)</p>
-              <p class="font-serif text-sm font-black">
-                {{ profile.crew.name }} · led by {{ profile.crew.captain }}
-              </p>
-              <p>{{ profile.crew.look }}</p>
-              <p class="opacity-80">
-                Move: {{ profile.crew.move }} · Counter:
-                {{ profile.crew.counter }}
-              </p>
+          </aside>
+
+          <section
+            v-if="profile"
+            class="flex min-w-0 flex-col gap-3 rounded-2xl bg-base-200 p-3"
+            :aria-label="profile.hero.alias"
+          >
+            <div class="flex flex-wrap items-start gap-3">
+              <img
+                v-for="portrait in profile.portraits"
+                :key="portrait.label"
+                :src="portrait.src"
+                :alt="portrait.label"
+                :title="portrait.label"
+                class="h-32 w-28 rounded-xl object-cover object-top"
+              />
+              <div class="min-w-0 flex-1 space-y-1">
+                <p class="font-serif text-2xl font-black">
+                  {{ profile.hero.alias }}
+                </p>
+                <p class="text-sm opacity-80">
+                  {{ profile.arc.realName }} · {{ profile.arc.pronouns }} ·
+                  {{ originName(profile.origin) }} ·
+                  {{ affinityName(profile.affinity) }} · {{ profile.hero.power }}
+                </p>
+                <label class="flex items-center gap-2 text-xs">
+                  <input
+                    type="checkbox"
+                    class="checkbox checkbox-xs"
+                    :checked="
+                      review.reviewed.has('character:' + profile.signature)
+                    "
+                    @change="
+                      review.toggleReviewed(
+                        'character:' + profile.signature,
+                        ($event.target as HTMLInputElement).checked,
+                      )
+                    "
+                  />
+                  Character reviewed
+                </label>
+              </div>
             </div>
-          </div>
 
-          <villain-tactics-review-note
-            :id="profile.signature"
-            subject="character"
-            level="all"
-            :label="`Note on ${profile.hero.alias} (character, matchups, kit)`"
-          />
+            <div class="grid gap-2 text-sm @min-[44rem]:grid-cols-2">
+              <p><strong>Backstory.</strong> {{ profile.arc.backstory }}</p>
+              <p>
+                <strong>As a student.</strong> {{ profile.arc.student.conflict }}
+              </p>
+              <p><strong>As a hero.</strong> {{ profile.arc.hero.method }}</p>
+              <p>
+                <strong>As a villain.</strong> {{ profile.arc.villain.method }}
+              </p>
+              <p>
+                <strong>Hero's choice.</strong> {{ profile.arc.heroDecision }}
+              </p>
+              <p>
+                <strong>Villain's choice.</strong>
+                {{ profile.arc.villainDecision }}
+              </p>
+              <p><strong>As a sidekick.</strong> {{ profile.arc.sidekick }}</p>
+              <p><strong>Romance.</strong> {{ profile.arc.romance }}</p>
+            </div>
 
-          <div class="space-y-2">
-            <p class="font-serif text-lg font-black">Card set</p>
-            <villain-tactics-review-card
-              v-for="entry in profile.cards"
-              :key="entry.card.id"
-              :card="entry.card"
-              :tag="entry.group"
+            <div class="space-y-2">
+              <p class="font-serif text-lg font-black">Matchups</p>
+              <div class="grid gap-2 @min-[44rem]:grid-cols-2">
+                <div
+                  v-for="match in profile.matchups"
+                  :key="match.label"
+                  class="flex items-center gap-2 rounded-xl bg-base-100 p-2"
+                >
+                  <img
+                    v-if="match.person.art"
+                    :src="match.person.art"
+                    alt=""
+                    class="size-12 rounded-lg object-cover object-top"
+                  />
+                  <div class="min-w-0 text-xs">
+                    <p class="font-bold opacity-70">{{ match.label }}</p>
+                    <p class="font-serif text-sm font-black">
+                      {{ match.person.alias }}
+                    </p>
+                    <p v-if="match.note" class="opacity-80">{{ match.note }}</p>
+                  </div>
+                  <button
+                    type="button"
+                    class="btn btn-ghost btn-xs ml-auto"
+                    @click="selected = match.person.signature"
+                  >
+                    Open
+                  </button>
+                </div>
+              </div>
+              <div v-if="profile.crew" class="rounded-xl bg-base-100 p-2 text-xs">
+                <p class="font-bold opacity-70">Henchman crew (as villain)</p>
+                <p class="font-serif text-sm font-black">
+                  {{ profile.crew.name }} · led by {{ profile.crew.captain }}
+                </p>
+                <p>{{ profile.crew.look }}</p>
+                <p class="opacity-80">
+                  Move: {{ profile.crew.move }} · Counter:
+                  {{ profile.crew.counter }}
+                </p>
+              </div>
+            </div>
+
+            <villain-tactics-review-note
+              :id="profile.signature"
+              subject="character"
+              level="all"
+              :label="`Note on ${profile.hero.alias} (character, matchups, kit)`"
             />
-          </div>
-        </section>
-      </div>
 
-      <div
-        v-else
-        class="kr-scroll min-h-0 flex-1 space-y-3 overflow-y-auto rounded-2xl bg-base-200 p-3"
-      >
-        <section
-          v-for="pool in pools"
-          :key="pool.kind + pool.id"
-          class="space-y-2"
+            <div class="space-y-2">
+              <p class="font-serif text-lg font-black">Card set</p>
+              <villain-tactics-review-card
+                v-for="entry in profile.cards"
+                :key="entry.card.id"
+                :card="entry.card"
+                :tag="entry.group"
+              />
+            </div>
+          </section>
+        </div>
+
+        <div
+          v-else
+          class="space-y-3 rounded-2xl bg-base-200 p-3"
         >
-          <p class="font-serif text-lg font-black">
-            {{ pool.name }}
-            <span class="text-xs font-normal opacity-70">
-              {{ pool.kind === 'origin' ? 'origin pool' : 'affinity pool' }}
-            </span>
-          </p>
-          <villain-tactics-review-card
-            v-for="card in pool.cards"
-            :key="card.id"
-            :card="card"
-            tag="Pool card"
-          />
-          <villain-tactics-review-card
-            v-for="card in pool.extras"
-            :key="card.id"
-            :card="card"
-            :tag="
-              pool.kind === 'origin'
-                ? 'Same-story joint card'
-                : 'Kindred version'
-            "
-          />
-        </section>
+          <section
+            v-for="pool in pools"
+            :key="pool.kind + pool.id"
+            class="space-y-2"
+          >
+            <p class="font-serif text-lg font-black">
+              {{ pool.name }}
+              <span class="text-xs font-normal opacity-70">
+                {{ pool.kind === 'origin' ? 'origin pool' : 'affinity pool' }}
+              </span>
+            </p>
+            <villain-tactics-review-card
+              v-for="card in pool.cards"
+              :key="card.id"
+              :card="card"
+              tag="Pool card"
+            />
+            <villain-tactics-review-card
+              v-for="card in pool.extras"
+              :key="card.id"
+              :card="card"
+              :tag="
+                pool.kind === 'origin'
+                  ? 'Same-story joint card'
+                  : 'Kindred version'
+              "
+            />
+          </section>
+        </div>
       </div>
     </template>
     <p v-else class="p-6 text-center opacity-70">

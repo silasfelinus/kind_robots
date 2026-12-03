@@ -175,6 +175,7 @@ assert.ok(!page.includes('localStorage'))
 for (const component of [
   'superfamous-title',
   'superfamous-deck',
+  'superfamous-npc-detail',
   'superfamous-plan',
   'superfamous-settings',
   'superfamous-review-note',

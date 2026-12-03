@@ -642,7 +642,22 @@ for (const escape of [false, true]) {
     game.update(game.demoInput())
   assert.equal(game.level, 26)
   assert.equal(game.plan.id, 'moonlit-greenhouse')
+  assert.equal(game.plan.objective, 'veggie-ladder')
   assert.equal(game.remainingTargets.length, 12)
+  // The secret objective has its own validation; ordinary keepsakes still
+  // require exactly five. Neither accepts a malformed prize count.
+  const rows = Array.from({ length: ROWS - 1 }, (_, y) =>
+    y === 0 ? '@...............' : '................',
+  )
+  const targets = game.plan.targets
+  assert.throws(
+    () => parseGarden({ id: 'bad-ladder', name: 'BAD', par: 1, rows, objective: 'veggie-ladder', targets: targets.slice(0, 5) }),
+    /twelve veggie prizes required/,
+  )
+  assert.throws(
+    () => parseGarden({ id: 'bad-keepsakes', name: 'BAD', par: 1, rows, objective: 'keepsakes', targets }),
+    /five keepsakes required/,
+  )
   game.enemies = []
   for (let tick = 0; tick < 12000 && !game.ending; tick++)
     game.update(game.demoInput())

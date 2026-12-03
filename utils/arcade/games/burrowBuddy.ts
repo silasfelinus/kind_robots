@@ -1459,7 +1459,7 @@ class BurrowBuddy implements ArcadeGameInstance {
         name: 'MOONLIT GREENHOUSE',
         season: 'winter',
         par: 180,
-        objective: 'keepsakes',
+        objective: 'veggie-ladder',
         targets: VEGGIE_LADDER.map((_, i) => ({
           x: 2 + (i % 6) * 2,
           y: i < 6 ? 5 : 9,
@@ -1932,7 +1932,8 @@ class BurrowBuddy implements ArcadeGameInstance {
   }
 
   private updateObjective() {
-    if (this.level === 26 && !moving(this.player)) {
+    if (this.plan.objective === 'veggie-ladder') {
+      if (moving(this.player)) return
       const { tx, ty } = this.player
       const found = this.greenhouseVeggies.find(
         (v) => v.at.x === tx && v.at.y === ty,

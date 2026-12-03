@@ -1029,6 +1029,23 @@ export class PlumberRun implements ArcadeGameInstance {
     basin: { from: number; to: number; top: number; bottom: number }
     gate: { col: number; from: number; to: number }
   } | null = null
+  /**
+   * The tide-lock flight (null if none, and always for the autopilot): each
+   * wheel opens its own gate; `clock` counts ticks since she crossed `start`
+   * (-1 before), and stops once every gate is open (`done`).
+   */
+  tideLocks: {
+    start: number
+    ticks: number
+    clock: number
+    done: boolean
+    locks: {
+      x: number
+      y: number
+      open: boolean
+      gate: { col: number; from: number; to: number }
+    }[]
+  } | null = null
   private stormPanel: StageDef['stormPanel']
   private hushCellar: StageDef['hushCellar']
   stormPanelOpen = false
@@ -2069,6 +2086,24 @@ export class PlumberRun implements ArcadeGameInstance {
           gate: def.valveLock.gate,
         }
       : null
+    this.tideLocks =
+      def.tideLocks && !this.autopilot
+        ? {
+            start: def.tideLocks.start * TILE,
+            ticks: def.tideLocks.ticks,
+            clock: -1,
+            done: false,
+            locks: def.tideLocks.locks.map((lock) => ({
+              x: lock.col * TILE + TILE / 2,
+              y: (lock.row + 1) * TILE,
+              open: false,
+              gate: lock.gate,
+            })),
+          }
+        : null
+    for (const lock of this.tideLocks?.locks ?? [])
+      for (let row = lock.gate.from; row <= lock.gate.to; row++)
+        this.setSolid(lock.gate.col, row, SOLID_GATE)
     this.stormPanel = def.stormPanel
     this.stormPanelOpen = !this.stormPanel
     this.hushCellar = def.hushCellar
@@ -3409,8 +3444,12 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     const usedTap =
       keys.pressed.x &&
-      (this.turnWildTap() || this.lockAssemblyCrate() || this.turnLockValve())
+      (this.turnWildTap() ||
+        this.lockAssemblyCrate() ||
+        this.turnLockValve() ||
+        this.turnTideLock())
     this.drainValveLock()
+    if (this.runTideClock()) return
     if (
       !usedMount &&
       !usedTap &&
@@ -5197,6 +5236,59 @@ export class PlumberRun implements ArcadeGameInstance {
       this.setSolid(lock.gate.col, row, 0)
     this.score += 500
     playPlumberCue(this.sound, 'portal')
+  }
+
+  /** X beside a tide-lock wheel opens that lock's gate. */
+  private turnTideLock(): boolean {
+    const flight = this.tideLocks
+    if (!flight || !this.ground) return false
+    const lock = flight.locks.find(
+      (l) =>
+        Math.abs(this.hero.x - l.x) <= 12 &&
+        Math.abs(this.hero.y + TALL - l.y) <= 3,
+    )
+    if (!lock) return false
+    if (lock.open) return true
+    lock.open = true
+    for (let row = lock.gate.from; row <= lock.gate.to; row++)
+      if (this.solidAt(lock.gate.col, row) === SOLID_GATE)
+        this.setSolid(lock.gate.col, row, 0)
+    this.score += 200
+    this.sound.play('extra')
+    if (flight.locks.every((l) => l.open)) {
+      flight.done = true
+      this.score += 500
+      playPlumberCue(this.sound, 'portal')
+    }
+    return true
+  }
+
+  /** Ticks left before the tide comes in (null when no clock is running). */
+  tideLeft(): number | null {
+    const flight = this.tideLocks
+    if (!flight || flight.clock < 0 || flight.done) return null
+    return Math.max(0, flight.ticks - flight.clock)
+  }
+
+  /**
+   * Crossing the flight's first column starts the tide clock; at zero, with a
+   * gate still shut, the tide sweeps her away (a death refloods the flight).
+   * Returns true when it does.
+   */
+  private runTideClock(): boolean {
+    const flight = this.tideLocks
+    if (!flight || flight.done || this.activePipeRoom) return false
+    if (flight.clock < 0) {
+      if (this.hero.x < flight.start) return false
+      flight.clock = 0
+      this.sound.play('warn')
+    }
+    flight.clock++
+    const left = flight.ticks - flight.clock
+    if (left === 300) this.sound.play('warn')
+    if (left > 0) return false
+    this.die()
+    return true
   }
 
   /**
@@ -8990,6 +9082,18 @@ export class PlumberRun implements ArcadeGameInstance {
         '#b6f1ff',
       )
     }
+    const tide = this.tideLeft()
+    if (tide !== null && this.tideLocks) {
+      const open = this.tideLocks.locks.filter((lock) => lock.open).length
+      this.text(
+        g,
+        `TIDE ${Math.ceil(tide / 60)}s · LOCKS ${open}/${this.tideLocks.locks.length}`,
+        W / 2,
+        H - 12,
+        12,
+        tide <= 300 && this.tick % 20 < 10 ? '#ffb3a8' : '#b6f1ff',
+      )
+    }
     if (this.stage.space) {
       g.fillStyle = 'rgba(7, 14, 33, 0.84)'
       g.fillRect(8, H - 29, 265, 21)
@@ -9995,6 +10099,55 @@ export class PlumberRun implements ArcadeGameInstance {
         }
         g.fill()
         g.restore()
+      })
+    }
+    if (this.tideLocks) {
+      const flight = this.tideLocks
+      const left = this.tideLeft()
+      if (left !== null) {
+        // The tide creeping up the flight as the clock runs down.
+        const last = flight.locks[flight.locks.length - 1]!.gate.col
+        const rise = (1 - left / flight.ticks) * TILE * 4
+        const floor = this.stage.rows * TILE - TILE * 2
+        g.fillStyle = 'rgba(70, 150, 210, 0.32)'
+        g.fillRect(
+          flight.start,
+          floor - rise,
+          (last + 1) * TILE - flight.start,
+          rise,
+        )
+        g.fillStyle = 'rgba(200, 240, 255, 0.55)'
+        g.fillRect(
+          flight.start,
+          floor - rise,
+          (last + 1) * TILE - flight.start,
+          2,
+        )
+      }
+      flight.locks.forEach((lock, index) => {
+        g.save()
+        g.translate(lock.x, lock.y)
+        g.fillStyle = lock.open ? '#2f9a7f' : '#4a6a82'
+        g.fillRect(-3, -14, 6, 14)
+        g.rotate(lock.open ? 0.8 : (this.tick % 40) / 400)
+        g.strokeStyle = lock.open ? '#8ad66b' : '#9fc4dd'
+        g.lineWidth = 3
+        g.beginPath()
+        g.arc(0, -16, 7, 0, Math.PI * 2)
+        g.moveTo(-7, -16)
+        g.lineTo(7, -16)
+        g.stroke()
+        g.restore()
+        g.fillStyle = '#1b2a3a'
+        g.fillRect(lock.x - 8, lock.y - 40, 16, 11)
+        g.fillStyle = lock.open ? '#fff4b8' : '#e4ecf4'
+        g.font = 'bold 9px system-ui'
+        g.textAlign = 'center'
+        g.fillText(
+          ['I', 'II', 'III'][index] ?? `${index + 1}`,
+          lock.x,
+          lock.y - 31,
+        )
       })
     }
     if (this.rustValve) {

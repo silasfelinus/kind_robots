@@ -146,8 +146,17 @@ export function rainbowGardenWave(): RainWave {
     skyBand: 5,
     par: 180,
     threatMix: [
-      'hail', 'rain', 'moth', 'sleet', 'snowball', 'dust-devil',
-      'ice-crow', 'storm-kite', 'sea-spray', 'comet', 'rainbow-sprite',
+      'hail',
+      'rain',
+      'moth',
+      'sleet',
+      'snowball',
+      'dust-devil',
+      'ice-crow',
+      'storm-kite',
+      'sea-spray',
+      'comet',
+      'rainbow-sprite',
     ],
   }
 }

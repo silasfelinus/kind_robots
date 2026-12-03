@@ -158,7 +158,10 @@ function readCheckpoint(raw: unknown): RainCheckpoint | null {
     (ending === 'normal' && wave !== SECRET_WAVE) ||
     (wave === 32 && ending !== 'true') ||
     (season === 2 && unlocked !== true) ||
-    (wave === SECRET_WAVE && !ending && golden !== ALL_CANS && golden !== undefined) ||
+    (wave === SECRET_WAVE &&
+      !ending &&
+      golden !== ALL_CANS &&
+      golden !== undefined) ||
     !Number.isSafeInteger(score) ||
     score < 0 ||
     !Array.isArray(beds) ||
@@ -233,7 +236,13 @@ type Shot = {
   drift?: number
   colour?: number
 }
-type Bloom = { x: number; y: number; t: number; petal?: boolean; colour?: number }
+type Bloom = {
+  x: number
+  y: number
+  t: number
+  petal?: boolean
+  colour?: number
+}
 type Goose = { x: number; y: number; vx: number; dropTimer: number }
 type Particle = {
   x: number
@@ -815,7 +824,10 @@ class RainCatcher implements ArcadeGameInstance {
   }
 
   private updateCredits(input: InputFrame) {
-    if (input.pressed.b || (this.season === 2 && (input.pressed.a || input.pressed.start))) {
+    if (
+      input.pressed.b ||
+      (this.season === 2 && (input.pressed.a || input.pressed.start))
+    ) {
       this.over = true
       return
     }
@@ -886,7 +898,8 @@ class RainCatcher implements ArcadeGameInstance {
 
   private startWave(wave: number) {
     this.level = wave
-    this.forecast = wave === SECRET_WAVE ? rainbowGardenWave() : rainWaveForLevel(wave)
+    this.forecast =
+      wave === SECRET_WAVE ? rainbowGardenWave() : rainWaveForLevel(wave)
     if (this.season === 2)
       this.forecast = {
         ...this.forecast,
@@ -952,8 +965,8 @@ class RainCatcher implements ArcadeGameInstance {
                 : this.forecast.name === 'KITE FESTIVAL'
                   ? '20 STORM KITES • SPARE FESTIVAL KITES'
                   : this.multiplier > 1
-              ? `${this.multiplier}X POINTS • LET RAIN FALL`
-              : 'CATCH HAIL • LET RAIN FALL',
+                    ? `${this.multiplier}X POINTS • LET RAIN FALL`
+                    : 'CATCH HAIL • LET RAIN FALL',
       ticks: WAVE_READY_TICKS,
     }
     if (this.spirit) this.announceSpirit()
@@ -1205,10 +1218,16 @@ class RainCatcher implements ArcadeGameInstance {
     }
     if (spirit.volley >= def.volleys[spirit.phase - 1]!) {
       if (this.hail.length || spirit.lightning) return
-      if (spirit.kind === 'great-storm' && spirit.phase === 3 && this.rainbowProgress < 6) {
+      if (
+        spirit.kind === 'great-storm' &&
+        spirit.phase === 3 &&
+        this.rainbowProgress < 6
+      ) {
         // A player who spent every umbrella on the comets still has a way
         // to complete the colour puzzle, but must aim and fire each colour.
-        if (this.ammo.every((a, i) => a === 0 || this.soaked[i] || this.iced[i])) {
+        if (
+          this.ammo.every((a, i) => a === 0 || this.soaked[i] || this.iced[i])
+        ) {
           this.soaked[1] = false
           this.iced[1] = false
           this.ammo[1] = 6
@@ -1746,7 +1765,9 @@ class RainCatcher implements ArcadeGameInstance {
       text: specialClear ? this.forecast.name + ' CLEAR!' : 'WAVE CLEAR!',
       sub: specialClear
         ? 'GOLDEN WATERING CAN!'
-        : regrown ? `BONUS ${bonus}  A BED GROWS BACK` : `BONUS ${bonus}`,
+        : regrown
+          ? `BONUS ${bonus}  A BED GROWS BACK`
+          : `BONUS ${bonus}`,
       ticks: WAVE_CLEAR_TICKS,
     }
     this.sound.play(regrown ? 'extra' : 'level')
@@ -1944,8 +1965,7 @@ class RainCatcher implements ArcadeGameInstance {
     this.renderHud(g)
     if (this.selection && this.checkpoint)
       this.renderSelection(g, this.checkpoint)
-    else if (this.tourEnding)
-      this.renderCredits(g)
+    else if (this.tourEnding) this.renderCredits(g)
     else if (this.harvest && this.clear === 0)
       this.renderHarvest(g, this.harvest)
   }
@@ -2098,8 +2118,19 @@ class RainCatcher implements ArcadeGameInstance {
     g.fillStyle = 'rgba(9, 17, 35, 0.92)'
     g.fillRect(0, 0, W, H)
     const center = (text: string, y: number, scale = 1) =>
-      drawText(g, text, W / 2, y, { align: 'center', scale, color: RAMPS.cream[4], outline: INK })
-    center(this.tourEnding === 'true' ? 'RAINBOW RESTORED!' : 'THE GARDENS ARE SAFE!', 24, 2)
+      drawText(g, text, W / 2, y, {
+        align: 'center',
+        scale,
+        color: RAMPS.cream[4],
+        outline: INK,
+      })
+    center(
+      this.tourEnding === 'true'
+        ? 'RAINBOW RESTORED!'
+        : 'THE GARDENS ARE SAFE!',
+      24,
+      2,
+    )
     for (let i = 0; i < 6; i++) {
       const x = 50 + i * 44
       shadedOrb(g, x, 97, 13, RAINBOW_RAMPS[i]!)
@@ -2113,10 +2144,17 @@ class RainCatcher implements ArcadeGameInstance {
       }
     }
     g.lineWidth = 1
-    center(`GOLDEN CANS ${this.golden.toString(2).replace(/0/g, '').length}/6`, 132)
+    center(
+      `GOLDEN CANS ${this.golden.toString(2).replace(/0/g, '').length}/6`,
+      132,
+    )
     center('GARDENS OF THE WORLD', 151, 2)
     center('A KIND ROBOTS ARCADE CABINET', 171)
-    center(this.season === 1 ? 'A SECOND SEASON   B FINISH' : 'A / B  FINISH', 204, 1)
+    center(
+      this.season === 1 ? 'A SECOND SEASON   B FINISH' : 'A / B  FINISH',
+      204,
+      1,
+    )
   }
 
   private renderSelection(
@@ -2702,7 +2740,9 @@ class RainCatcher implements ArcadeGameInstance {
     }
     g.stroke()
     if (r >= 4)
-      shadedOrb(g, b.x, b.y, 2.5, RAINBOW_RAMPS[b.colour ?? 2]!, { glint: false })
+      shadedOrb(g, b.x, b.y, 2.5, RAINBOW_RAMPS[b.colour ?? 2]!, {
+        glint: false,
+      })
   }
 
   private renderSight(g: CanvasRenderingContext2D) {
@@ -2789,11 +2829,27 @@ class RainCatcher implements ArcadeGameInstance {
     if (spirit?.kind === 'great-storm' && spirit.phase === 3) {
       for (let i = 0; i < 6; i++) {
         const x = W / 2 - 30 + i * 12
-        shadedOrb(g, x, 49, 4, i < this.rainbowProgress ? RAINBOW_RAMPS[i]! : RAMPS.steel)
+        shadedOrb(
+          g,
+          x,
+          49,
+          4,
+          i < this.rainbowProgress ? RAINBOW_RAMPS[i]! : RAMPS.steel,
+        )
       }
-      drawText(g, this.rainbowProgress === 6 ? 'RAINBOW COMPLETE' : 'NEXT: ' + RAINBOW_NAMES[this.rainbowProgress], W / 2, 61, {
-        align: 'center', color: RAMPS.cream[4], outline: INK,
-      })
+      drawText(
+        g,
+        this.rainbowProgress === 6
+          ? 'RAINBOW COMPLETE'
+          : 'NEXT: ' + RAINBOW_NAMES[this.rainbowProgress],
+        W / 2,
+        61,
+        {
+          align: 'center',
+          color: RAMPS.cream[4],
+          outline: INK,
+        },
+      )
       g.strokeStyle = rgba(RAMPS.gold[3], 0.65)
       g.beginPath()
       g.arc(W / 2, 85, 40, 0, Math.PI * 2)
@@ -2805,9 +2861,16 @@ class RainCatcher implements ArcadeGameInstance {
         outline: INK,
       })
     }
-    drawText(g, `S${this.season} CANS ${this.golden.toString(2).replace(/0/g, '').length}/6`, 7, 29, {
-      color: RAMPS.gold[4], outline: INK,
-    })
+    drawText(
+      g,
+      `S${this.season} CANS ${this.golden.toString(2).replace(/0/g, '').length}/6`,
+      7,
+      29,
+      {
+        color: RAMPS.gold[4],
+        outline: INK,
+      },
+    )
     if (this.banner) {
       drawText(g, this.banner.text, W / 2, 92, {
         scale: 2,

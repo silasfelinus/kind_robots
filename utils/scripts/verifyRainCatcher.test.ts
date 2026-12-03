@@ -281,7 +281,11 @@ for (const seed of [5, 15, 42]) {
   )
   assert.ok(reward && reward.seeds >= 5, 'each cleared wave earns seeds')
   assert.deepEqual(reward.upgrades, [])
-  const expected = { ...saved, greenhouse: reward, ...(game.golden ? { golden: game.golden } : {}) }
+  const expected = {
+    ...saved,
+    greenhouse: reward,
+    ...(game.golden ? { golden: game.golden } : {}),
+  }
   assert.deepEqual(game.save, expected)
   game.beds[0] = 0
   game.waveClear()
@@ -649,9 +653,15 @@ function fullTour(seed: number) {
     game.update(game.demoInput())
   }
   const report = {
-    seed, ticks, level: game.level, ending: game.tourEnding,
-    score: game.score, golden: game.golden, lives: game.lives,
-    visits: [...visits], phases: [...phases],
+    seed,
+    ticks,
+    level: game.level,
+    ending: game.tourEnding,
+    score: game.score,
+    golden: game.golden,
+    lives: game.lives,
+    visits: [...visits],
+    phases: [...phases],
   }
   console.log('Rain Catcher full-tour replay', report)
   return report

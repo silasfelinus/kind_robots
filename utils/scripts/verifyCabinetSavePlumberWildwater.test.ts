@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import { walkDripGalleries } from './walkSavePlumberDripGalleries'
 import {
   CAMPAIGN,
+  COPPER_HOUSE_LENGTH,
+  COPPER_HOUSE_START,
   DRIP_PARLOUR,
   HUSH_CEILING_ROW,
   HUSH_FLOOR_ROW,
@@ -188,7 +190,19 @@ frame(garden)
 const pistons = garden.platforms.filter(
   (platform) => platform.kind === 'piston',
 )
-assert.equal(pistons.length, 6)
+assert.equal(pistons.length, 10)
+assert.equal(
+  pistons.filter((piston) => piston.baseX < COPPER_HOUSE_START * TILE).length,
+  3,
+)
+assert.equal(
+  pistons.filter(
+    (piston) =>
+      piston.baseX >= COPPER_HOUSE_START * TILE &&
+      piston.baseX < (COPPER_HOUSE_START + COPPER_HOUSE_LENGTH) * TILE,
+  ).length,
+  4,
+)
 assert.notEqual(
   garden.platformAt(pistons[0]!, 0).y,
   garden.platformAt(pistons[0]!, 110).y,

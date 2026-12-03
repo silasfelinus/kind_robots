@@ -1896,41 +1896,109 @@ class RainCatcher implements ArcadeGameInstance {
         frame.pressed.a = true
       return frame
     }
+    // Follow each stone's real path (wind, drift) to where it lands, and
+    // spend umbrellas only on stones that would hurt a bed or a launcher.
+    const late = this.forecast.garden in LATE_GARDEN_SKIES
+    const wind = this.wind
+    const path = (h: Hail, ticks: number) => {
+      let x = h.x
+      let y = h.y
+      if (h.skidTicks > 0)
+        return {
+          x: x + h.vx * Math.min(ticks, h.skidTicks),
+          y,
+          eta: h.skidTicks,
+        }
+      for (let i = 1; i <= ticks; i++) {
+        x +=
+          h.vx +
+          (h.kind === 'rain' ? 0 : wind) +
+          weatherDrift(h.kind, h.age + i)
+        if (late) x = Math.max(4, Math.min(W - 4, x))
+        y += h.vy
+        if (y >= h.ty) return { x, y, eta: i }
+      }
+      return { x, y, eta: Infinity }
+    }
+    const harmful = (h: Hail, x: number) => {
+      // Sleet skids into a bed; crows and kites keep dropping fresh hail.
+      if (
+        h.kind === 'sleet' ||
+        ((h.kind === 'ice-crow' || h.kind === 'storm-kite') && h.y < 135)
+      )
+        return true
+      const bed = BEDS.findIndex((b) => Math.abs(b - x) < 13)
+      if (bed >= 0 && this.beds[bed]! > 0) return true
+      const launcher = LAUNCHERS.findIndex((l) => Math.abs(l - x) < 12)
+      return launcher >= 0 && !this.soaked[launcher] && this.ammo[launcher]! > 0
+    }
+    const ready = LAUNCHERS.map(
+      (_, i) => !this.soaked[i] && !this.iced[i] && this.ammo[i]! > 0,
+    )
+    const quick = this.upgrades.has('quick') ? 1.25 : 1
     const threats = this.hail
       .filter(
         (h) =>
           !friendlyWeather(h.kind) ||
           (h.kind === 'rainbow-sprite' && this.ammo.some((a) => a < 3)),
       )
-      .map((h) => ({ h, eta: (h.ty - h.y) / Math.max(0.01, h.vy) }))
+      .map((h) => {
+        const landing = path(h, 400)
+        return { h, eta: landing.eta, landX: landing.x }
+      })
+      .filter(({ h, landX }) => friendlyWeather(h.kind) || harmful(h, landX))
       .sort((a, b) => a.eta - b.eta)
-    for (const { h } of threats) {
+    // Aim at the most urgent stone, unless a nearby swarm can share one bloom.
+    const reach = this.bloomSize * 0.85
+    let best: { aimX: number; py: number; score: number } | null = null
+    const horizon = (threats[0]?.eta ?? 0) + 90
+    for (const { h, eta } of threats) {
+      if (best && eta > horizon) break
       // Lead the stone by the time a burst would take to get there and bloom.
       let px = h.x
       let py = h.y
-      for (let i = 0; i < 3; i++) {
-        const launcher = LAUNCHERS.reduce((a, b) =>
-          Math.abs(a - px) < Math.abs(b - px) ? a : b,
-        )
-        const t =
-          Math.hypot(px - launcher, py - (GROUND - 10)) / SHOT_SPEED +
-          BLOOM_GROW * 0.6
-        px = h.x + h.vx * t
-        if (this.forecast.garden in LATE_GARDEN_SKIES)
-          px += weatherDrift(h.kind, h.age + t) * t * 0.35
-        py = h.y + h.vy * t
+      let aimX = px
+      let t = 0
+      for (let i = 0; i < 4; i++) {
+        let launcher = -1
+        for (let l = 0; l < LAUNCHERS.length; l++) {
+          if (!ready[l]) continue
+          if (
+            launcher < 0 ||
+            Math.abs(LAUNCHERS[l]! - aimX) <
+              Math.abs(LAUNCHERS[launcher]! - aimX)
+          )
+            launcher = l
+        }
+        if (launcher < 0) launcher = 1
+        const speed = (SHOT_SPEED + (launcher === 1 ? 1.5 : 0)) * quick
+        const travel =
+          Math.hypot(aimX - LAUNCHERS[launcher]!, py - (GROUND - 10)) / speed
+        const move = Math.hypot(aimX - this.sightX, py - this.sightY) / 4.5
+        t = Math.round(travel + move * 0.5 + BLOOM_GROW * 0.6)
+        const at = path(h, Math.min(t, eta))
+        px = at.x
+        py = Math.min(at.y, h.ty - 2)
+        // In the late gardens a burst drifts with the wind while it flies.
+        aimX = late ? px - wind * travel : px
       }
       if (py > SIGHT_MAX_Y || py < SIGHT_MIN_Y + 10 || covered(px, py)) continue
-      const dx = px - this.sightX
-      const dy = py - this.sightY
-      if (dx < -2) held.left = true
-      if (dx > 2) held.right = true
-      if (dy < -2) held.up = true
-      if (dy > 2) held.down = true
-      if (Math.abs(dx) < 6 && Math.abs(dy) < 6 && this.tick % 6 === 0)
-        frame.pressed.a = true
-      return frame
+      let score = 0
+      for (const other of threats) {
+        const at = path(other.h, Math.min(t, other.eta))
+        if (Math.hypot(at.x - px, at.y - py) < reach)
+          score += other.h.kind === 'ice-crow' && other.h.y < 135 ? 3 : 1
+      }
+      if (!best || score > best.score) best = { aimX, py, score }
     }
+    if (!best) return frame
+    const dx = best.aimX - this.sightX
+    const dy = best.py - this.sightY
+    if (dx < -2) held.left = true
+    if (dx > 2) held.right = true
+    if (dy < -2) held.up = true
+    if (dy > 2) held.down = true
+    if (Math.abs(dx) < 5 && Math.abs(dy) < 5) frame.pressed.a = true
     return frame
   }
 

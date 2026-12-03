@@ -14,11 +14,15 @@ import {
   grant,
   guard,
   heal,
+  lay,
   life,
   mend,
   on,
   power,
+  refit,
   rescue,
+  splice,
+  restore,
   revive,
   sharpen,
   shift,
@@ -87,14 +91,24 @@ export const CATGIRL_EVOLUTIONS: Record<string, CardEvolution> = {
   // smaller body for a big arrival. Counterplay: the stun lasts one strike
   // and the kitten dies to almost anything.
   's2-catgirls-parapet-ghost-kitten': {
-    levelOneText: 'A tiny rooftop terror; let it hold the parapet.',
-    // "Should have higher toughness" (Silas, card review #1418).
-    stats: { 1: { hp: 2 }, 2: { hp: 2 }, 3: { attack: -3, hp: -9 } },
-    2: stage('Gargoyle Stillness', [
-      on('turnStart', guard(2, 'self')),
-      on('death', stun('across')),
-    ]),
-    3: stage('Nightmare of the Parapets', [on('enter', stun('laneFoes'))]),
+    levelOneText: 'A tiny rooftop terror; every wound makes it angrier.',
+    // "Should have higher toughness" (Silas, card review #1418). Wound-fed
+    // power (#1418, slime-city/t-092) costs three base attack (four at L3):
+    // at full attack its 13-19 life made it the field's best heavy.
+    stats: {
+      1: { attack: -3, hp: 2 },
+      2: { attack: -3, hp: 2 },
+      3: { attack: -4, hp: -9 },
+    },
+    1: stage('Parapet Prowler', [], { wrath: true }),
+    2: stage(
+      'Gargoyle Stillness',
+      [on('turnStart', guard(2, 'self')), on('death', stun('across'))],
+      { wrath: true },
+    ),
+    3: stage('Nightmare of the Parapets', [on('enter', stun('laneFoes'))], {
+      wrath: true,
+    }),
   },
   // Arc: an expensive lab tiger escapes -> loose in the lab, bolder with
   // every kill -> the apex predator that hunts the biggest threat.
@@ -158,9 +172,12 @@ export const CATGIRL_EVOLUTIONS: Record<string, CardEvolution> = {
   // instead of killing her, or finish the hurt ally first.
   's2-catgirls-backstreet-organ-donor': {
     levelOneText: 'A front-line medic who pays in her own blood.',
+    // "Regen increases each level; last breath full heal and +2 power"
+    // (Silas, card review #1417): REGEN 1/2/3 (REGEN_BY_LEVEL).
     2: stage('Blood Drive', [on('hit', heal(1, 'woundedAlly'))]),
     3: stage('Last Donation', [
-      on('death', life(4, 'woundedAlly'), sharpen(1, 'woundedAlly')),
+      // Power first: once healed, the ally is no longer the most hurt.
+      on('death', sharpen(2, 'woundedAlly'), restore('woundedAlly')),
     ]),
   },
   // Arc: a miracle in the medical dumpster -> a bin of spare parts -> the
@@ -174,28 +191,37 @@ export const CATGIRL_EVOLUTIONS: Record<string, CardEvolution> = {
       on('enter', when('allyFell', revive(2, 3), draw(1))),
     ]),
   },
-  // Arc: a lure in the alley -> the line snaps across the block -> every
-  // stray in the district comes running.
-  // Trajectory: LATE BLOOMER. Counterplay: scan it, or send the trap's
-  // victim down an alley with no empty neighbors for the strays.
+  // Tess Tanglewhisker (was Catnip Tripwire). Silas, card review #1389:
+  // "instead of attacking or summoning echoes it sets a 2/4/6 damage trap
+  // each round in a chosen lane."
+  // Arc: one catnip line -> a double-knotted snare -> the whole block strung.
+  // Counterplay: scan the lines, or land where she has not strung one yet.
   's1-catnip-tripwire': {
-    levelOneText: 'A rooftop lure-layer who never stays put.',
-    2: stage('Long Lure', [on('enter', damage(1, 'adjacentFoes'))]),
-    3: stage('Catnip Stampede', [
-      on('enter', summon('neighbors', 1, 2, ['swarm'])),
-    ]),
+    levelOneText: 'A catnip snarer who strings a tripwire instead of fighting.',
+    base: 'Tess Tanglewhisker',
+    1: stage('Catnip Line', [on('tap', lay(2))]),
+    2: stage('Double-Knotted', [on('tap', lay(4))]),
+    3: stage('The Whole Block Is Strung', [on('tap', lay(6))]),
   },
   // Arc: piercing tools stolen from the lab -> clean incisions through any
   // plating -> the open-heart theft that feeds the wearer.
   // Trajectory: STEADY into SNOWBALL. Counterplay: unarmored blockers make
   // the incision moot; deny the knockout and the heart stays put.
+  // Vexa Gauge (was Surgical Piercers). Silas, card review #1390: "rename
+  // and stat boost (Bulldoze); gains attack equal to damage taken, all
+  // levels." Stats in clashCardNotes.ts.
   's1-surgical-piercers': {
-    levelOneText: 'A needle artist who finds every gap in armor.',
-    2: stage('Clean Incision', [on('hit', armor(-1, 'target'))]),
-    3: stage('Open-Heart Theft', [
-      on('hit', armor(-1, 'target')),
-      on('kill', life(3, 'self')),
-    ]),
+    levelOneText: 'A needle artist who hits harder the more she bleeds.',
+    base: 'Vexa Gauge',
+    1: stage('Fresh Gauge', [], { wrath: true }),
+    2: stage('Clean Incision', [on('hit', armor(-1, 'target'))], {
+      wrath: true,
+    }),
+    3: stage(
+      'Open-Heart Theft',
+      [on('hit', armor(-1, 'target')), on('kill', life(3, 'self'))],
+      { wrath: true },
+    ),
   },
   // Arc: stolen skin heals -> a tougher hide grows back -> the shed husk
   // bursts onto whoever did the damage.
@@ -228,19 +254,28 @@ export const CATGIRL_EVOLUTIONS: Record<string, CardEvolution> = {
   // dresses our wounds -> the quarantine line that freezes the block.
   // Trajectory: STEADY. Counterplay: scan it; spread out so the quarantine
   // catches only one fighter.
+  // Matron Gauze (was Sterile Alley Wire). Silas, card review #1420: "just
+  // gear with a gun ... needs a character, a rename and better stats; maybe
+  // upgrades cards in the discard pile when played." Stats in
+  // clashCardNotes.ts.
   's2-catgirls-sterile-alley-wire': {
-    levelOneText: 'A suture nurse who ties down whatever she hits.',
-    2: stage('Sterile Field', [on('enter', heal(2, 'adjacentAllies'))]),
-    3: stage('Quarantine Line', [on('enter', stun('laneFoes'))]),
+    levelOneText: 'A night-shift matron who patches up the discard pile.',
+    base: 'Matron Gauze',
+    1: stage('Rounds of the Discards', [on('enter', refit(1))]),
+    2: stage('Sterile Field', [on('enter', refit(2))]),
+    3: stage('Whole Ward Discharged', [on('enter', refit(3))]),
   },
   // Arc: an atlas with every weakness in red -> the wearer exploits each one
   // -> when the runner falls, the atlas passes to the next.
   // Trajectory: SITUATIONAL (stunned prey), then a parting gift.
   // Counterplay: no stuns, no bonus; kill the wearer last.
+  // Silas, card review #1421: "too conditional; +1 card, upgrade and
+  // discard a card, L3 draw 2 discard 1."
   's2-catgirls-lab-escape-atlas': {
-    levelOneText: 'A stolen map makes a trapped foe easier prey.',
-    2: stage('Red Ink', [], { bully: 2 }),
-    3: stage('Every Exit Marked', [on('death', draw(2))], { bully: 2 }),
+    levelOneText: 'A stolen map: a fresh route, a better plan, one dead end.',
+    1: stage('Fresh Route', [on('enter', draw(1), splice())]),
+    2: stage('Red Ink', [on('enter', draw(1), splice())]),
+    3: stage('Every Exit Marked', [on('enter', draw(2), splice())]),
   },
   // Arc: a corporate saboteur -> a wrench in the rival's works -> the night
   // the patent office burns.

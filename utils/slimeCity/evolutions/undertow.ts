@@ -17,6 +17,7 @@ import {
   on,
   power,
   promote,
+  splice,
   stage,
   stun,
   when,
@@ -114,10 +115,15 @@ export const UNDERTOW_EVOLUTIONS: Record<string, CardEvolution> = {
   // Trajectory: ROLE SHIFT (piercing -> install-time stun -> splash).
   // Counterplay: spread out so the needle finds no neighbors; strike the
   // wearer before it lands a hit.
+  // Ida Splice (was Needle-Wire Antenna). Silas, card review #1412:
+  // "Undertow is about upgrades: a smallish fighter that also upgrades and
+  // discards a card, no discard at L3." Stats in clashCardNotes.ts.
   's1-needle-wire': {
-    levelOneText: 'A needle scout who slips through armor.',
-    2: stage('Relay Spike', [on('enter', stun('across'))]),
-    3: stage('Threaded Needle', [on('hit', damage(1, 'adjacentFoes', true))]),
+    levelOneText: 'A wire splicer who trades a dead card for a better one.',
+    base: 'Ida Splice',
+    1: stage('Spliced Line', [on('enter', splice())]),
+    2: stage('Relay Spike', [on('enter', splice())]),
+    3: stage('Clean Splice', [on('enter', promote('hand'))]),
   },
   // Arc: the surveillance ledger left on the wrong desk -> an open alley
   // reads it aloud to the rival boss -> a burned informant's whistleblower

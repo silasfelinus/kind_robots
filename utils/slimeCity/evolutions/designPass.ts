@@ -18,6 +18,7 @@ import {
   duel,
   execute,
   grant,
+  grow,
   guard,
   handSize,
   heal,
@@ -954,17 +955,17 @@ export const DESIGN_PASS_EVOLUTIONS: Record<string, CardEvolution> = {
       on('tap', damage(1, 'otherAllies'), mend(5)),
     ]),
   },
-  // Widow Ossory, Reader of Wills (was Tithe Flagstone)
+  // Tithemaw (was Tithe Flagstone, then Widow Ossory). Silas, card review
+  // #1416: "a scorch-style dragon: a wussy void at L1, a respectable 6/6,
+  // then a 23/16 behemoth that gains power on kills" (slime-city/t-090).
+  // Stats in clashCardNotes.ts.
   's1-debt-garnish': {
     levelOneText:
-      'A sturdy widow who gives her own level away to her neighbors.',
-    2: stage('Early Inheritance', [
-      on('tap', devolve('self'), levelUp('adjacentAllies')),
-    ]),
-    3: stage('The Will Is Read', [
-      on('enter', levelUp('adjacentAllies')),
-      on('tap', devolve('self'), levelUp('adjacentAllies')),
-    ]),
+      'An empty collection plate that hatches a dragon. Play it again.',
+    base: 'Tithemaw',
+    1: stage('Empty Collection Plate', [], { pacifist: true }),
+    2: stage('Tithe-Fed Wyrmling', [on('kill', grow(1, 'self'))]),
+    3: stage('Tithemaw Unbound', [on('kill', grow(3, 'self'))]),
   },
   // Brother Cleaver, Altar Butcher (was Altar-Guard Butcher)
   's3-exchange-hostile-takeover-goon': {

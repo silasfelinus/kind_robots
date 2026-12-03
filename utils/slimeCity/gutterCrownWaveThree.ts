@@ -32,7 +32,7 @@ export const GUTTER_CROWN_WAVE_THREE: Card[] = [
     armor: 0,
     ap: 2,
     keywords: ['regen'],
-    text: "The medic's legal donor list has one name: the medic. REGEN patches one wound each round she survives.",
+    text: "The medic's legal donor list has one name: the medic. REGEN patches her up each round she survives, and more with every level.",
     symbol: '✚',
   },
   {
@@ -46,7 +46,7 @@ export const GUTTER_CROWN_WAVE_THREE: Card[] = [
     armor: 0,
     ap: 3,
     keywords: ['ambush', 'pierce'],
-    text: "The rooftop's cutest nightmare pounces for an AMBUSH strike that ignores armor with PIERCE. Folds quickly to focused fire.",
+    text: "The rooftop's cutest nightmare pounces for an AMBUSH strike that ignores armor with PIERCE. Every wound only makes it angrier.",
     symbol: '🐈',
   },
   {
@@ -73,7 +73,7 @@ export const GUTTER_CROWN_WAVE_THREE: Card[] = [
   },
   {
     id: 's2-catgirls-sterile-alley-wire',
-    name: 'Sterile Alley Wire',
+    name: 'Matron Gauze',
     kind: 'creature',
     team: 'catgirls',
     cost: 2,
@@ -82,7 +82,7 @@ export const GUTTER_CROWN_WAVE_THREE: Card[] = [
     armor: 0,
     ap: 2,
     keywords: ['snare'],
-    text: 'An escaped surgical nurse who stretches hospital-grade suture across the alley and reels intruders in.',
+    text: "An escaped surgical matron who ties down intruders with hospital suture and sends the crew's spent cards back out patched and stronger.",
     symbol: '🧵',
   },
   {
@@ -93,7 +93,7 @@ export const GUTTER_CROWN_WAVE_THREE: Card[] = [
     cost: 3,
     effect: 'grant',
     grants: ['pierce'],
-    text: 'Every patent has a weakness highlighted in red. Give a fighter PIERCE so its attacks slip through armored targets.',
+    text: 'Every patent has a weakness highlighted in red. Draw a card, level up a card in hand and drop a dead end; the wearer gains PIERCE.',
     symbol: '🗺',
   },
   {

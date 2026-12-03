@@ -217,13 +217,24 @@ assert.deepEqual(pvpCommand({ t: 'activate', uid: 21 }, 'enemy'), {
   side: 'enemy',
   uid: 21,
 })
+// An aimed tap (Tess Tanglewhisker's tripwire, slime-city/t-090) names its
+// alley.
+assert.deepEqual(pvpCommand({ t: 'activate', uid: 21, lane: 3 }, 'enemy'), {
+  t: 'activate',
+  side: 'enemy',
+  uid: 21,
+  lane: 3,
+})
 for (const bad of [
   { t: 'activate', uid: -1 },
   { t: 'activate', uid: 0 },
   { t: 'activate', uid: 1.5 },
   { t: 'activate', uid: '1' },
   { t: 'activate', uid: 1, side: 'player' },
-  { t: 'activate', uid: 1, lane: 0 },
+  { t: 'activate', uid: 1, lane: 5 },
+  { t: 'activate', uid: 1, lane: -1 },
+  { t: 'activate', uid: 1, lane: 1.5 },
+  { t: 'activate', uid: 1, lane: '0' },
 ])
   assert.equal(
     pvpCommand(bad, 'player'),

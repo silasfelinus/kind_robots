@@ -670,12 +670,14 @@ function bloodBoard(units: ClashUnit[]): ClashState {
   )
   assert.ok(next.units.find((u) => u.uid === unit.uid)!.attacked)
 }
-// Parapet Ghost-Kitten L3: the rare weaker level three, with a big arrival.
+// Parapet Ghost-Kitten L3: a smaller, angrier body with a big arrival.
+// Since card review #1418 (slime-city/t-092) every level gains power from
+// its wounds, so L3 trades life for a little more base attack.
 {
   const id = 's2-catgirls-parapet-ghost-kitten'
   const l2 = clashBalance(cardById(id), 2)
   const l3 = clashBalance(cardById(id), 3)
-  assert.ok(l3.hp < l2.hp && l3.attack < l2.attack, 'smaller body at L3')
+  assert.ok(l3.hp < l2.hp, 'smaller body at L3')
   const s = cast(
     board([
       fighter('enemy', 1, 7),
@@ -866,22 +868,30 @@ function bloodBoard(units: ClashUnit[]): ClashState {
   k = passClash(k, 'player')
   while (nextClashStrike(k, 'player') >= 0) k = strikeClash(k, 'player')
   assert.equal(at(k, 3), undefined, 'she falls striking the brute')
-  assert.equal(at(k, 1)!.maxHp, 12, 'the most hurt ally gets +4 life')
-  assert.equal(at(k, 1)!.attack, 4, 'and +1 power for good')
-  assert.equal(at(k, 2)!.maxHp, 8, 'not the healthier one')
+  // Card review #1417 (slime-city/t-090): a full heal and +2 power.
+  assert.equal(at(k, 1)!.hp, at(k, 1)!.maxHp, 'the most hurt ally is healed')
+  assert.equal(at(k, 1)!.attack, 5, 'and +2 power for good')
+  assert.equal(at(k, 2)!.hp, 7, 'not the healthier one')
+  assert.equal(at(k, 2)!.attack, 3)
 }
 
 // Draws earned off-turn wait for the next turn instead of being discarded.
 {
-  let s = board([fighter('player', 2, 1, { hp: 1 })])
+  // The Lab Escape Atlas lost its last-breath draw to card review #1421
+  // (slime-city/t-092); the Embalmer's Blessing L3 still draws 2 on falling.
+  let s = board([
+    fighter('player', 2, 1, {
+      hp: 1,
+      cardId: 's2-exchange-executive-health-coverage',
+      level: 3,
+    }),
+  ])
   s.units.push(fighter('enemy', 2, 9, { attack: 20, hp: 30, maxHp: 30 }))
-  s.hands.player = ['s2-catgirls-lab-escape-atlas']
-  s.levels.player['s2-catgirls-lab-escape-atlas'] = 3
-  s = playClash(s, 'player', 's2-catgirls-lab-escape-atlas', 2)
+  s.hands.player = []
   s = passClash(s, 'player')
   while (nextClashStrike(s, 'player') >= 0) s = strikeClash(s, 'player')
-  assert.equal(at(s, 1), undefined, 'the atlas wearer falls')
-  assert.equal(s.pendingDraw?.player, 2, 'Every Exit Marked owes 2 cards')
+  assert.equal(at(s, 1), undefined, 'the embalmer falls')
+  assert.equal(s.pendingDraw?.player, 2, 'The Beneficiary Below owes 2 cards')
   s = endClashTurn(s, 'player')
   for (let i = 0; s.active === 'enemy' && i < 50; i++)
     s = applyClashCommand(s, chooseClashCpu(s, 'enemy'))

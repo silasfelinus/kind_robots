@@ -9,6 +9,7 @@ import {
   chance,
   damage,
   grant,
+  grow,
   on,
   once,
   power,
@@ -332,12 +333,22 @@ export const RIOT_EVOLUTIONS: Record<string, CardEvolution> = {
   // Trajectory: ROLE SHIFT (bomb, then leader, then a martyr that leaves
   // two ticking volunteers). Counterplay: fill the alleys beside the
   // wearer so the brigade has nowhere to stand.
+  // Roxy Front-Row (was Audience Volunteer Sash). Silas, card review
+  // #1407: "a real character, not gear; large power, low toughness, much
+  // higher each round, 50% chance to attack each turn." Stats in
+  // clashCardNotes.ts.
   's1-volunteer-vest': {
-    levelOneText: 'A front-row volunteer wired for the finale.',
-    2: stage('Usher Captain', [], { aura: { n: 1, to: 'adjacentAllies' } }),
-    3: stage('Whole House Volunteers', [
-      on('death', summon('neighbors', 1, 1, ['volatile'])),
-    ]),
+    levelOneText: 'A front-row volunteer who swings huge, when she swings.',
+    base: 'Roxy Front-Row',
+    1: stage('Picked From the Crowd', [on('roundEnd', grow(1, 'self'))], {
+      fickle: 50,
+    }),
+    2: stage('Encore Volunteer', [on('roundEnd', grow(2, 'self'))], {
+      fickle: 50,
+    }),
+    3: stage('Star of the Show', [on('roundEnd', grow(3, 'self'))], {
+      fickle: 50,
+    }),
   },
   // Arc: a fire-eater's last torch -> every hit juggles a flame -> the
   // last stand: the first knockout lights the whole act.

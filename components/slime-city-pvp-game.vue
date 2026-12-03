@@ -619,8 +619,22 @@
               }}</small>
             </button>
           </div>
+          <template v-if="pinnedTap?.lanes.length">
+            <button
+              v-for="lane in pinnedTap.lanes"
+              :key="'tap-lane-' + lane"
+              type="button"
+              class="scpvp-tap"
+              :disabled="!canAct"
+              :title="pinnedTap.title + ' Alley ' + (lane + 1) + '.'"
+              :data-testid="'slime-pvp-tap-lane-' + lane"
+              @click="tapFighter(pinnedTap.uid, lane)"
+            >
+              ↷{{ lane + 1 }}
+            </button>
+          </template>
           <button
-            v-if="pinnedTap"
+            v-else-if="pinnedTap"
             type="button"
             class="scpvp-tap"
             :disabled="!canAct || !pinnedTap.ready"
@@ -742,6 +756,7 @@ import {
   CLASH_LANES,
   CLASH_ROUND_LIMIT,
   canClashActivate,
+  clashTapLanes,
   canClashMove,
   clashBossCap,
   canClashPlay,
@@ -1100,6 +1115,7 @@ const pinnedTap = computed(() => {
     uid: fighter.uid,
     title: evoTapText(stage),
     ready: canClashActivate(view.value, seat.value, fighter.uid),
+    lanes: clashTapLanes(view.value, seat.value, fighter.uid),
   }
 })
 const pinnedProwl = computed(() => {
@@ -1276,8 +1292,15 @@ async function takeBack() {
 async function prowlFighter(uid: number, lane: number) {
   await pvp.send({ t: 'move', uid, lane })
 }
-async function tapFighter(uid: number) {
-  if (await pvp.send({ t: 'activate', uid })) pinnedUid.value = null
+async function tapFighter(uid: number, lane?: number) {
+  if (
+    await pvp.send(
+      lane === undefined
+        ? { t: 'activate', uid }
+        : { t: 'activate', uid, lane },
+    )
+  )
+    pinnedUid.value = null
 }
 const ticker = computed(() => {
   if (!board.value || !pvp.duel) return ''

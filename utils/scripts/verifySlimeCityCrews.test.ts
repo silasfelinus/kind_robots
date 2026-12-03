@@ -766,7 +766,7 @@ const EXCHANGE_ROSTER: Record<string, string> = {
   's1-guild-clerk': 'Novice Grave-Scrivener',
   's1-margin-call': 'Call of the Tithe',
   's1-buy-silence': 'Vow of Silence',
-  's1-debt-garnish': 'Widow Ossory, Reader of Wills',
+  's1-debt-garnish': 'Tithemaw',
   's1-golden-handshake': 'Brother Goldpalm, Seller of Indulgences',
   's2-exchange-bargain-rate-collector': 'Hook-Hand Almsman',
   's2-exchange-golden-bailiff': 'Brass Summoner of the Deep',

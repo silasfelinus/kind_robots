@@ -3,7 +3,11 @@ import { readFileSync } from 'node:fs'
 import { ANTHRO_LOOK } from '../deepheart/anthro'
 import { COURT_DEITIES } from '../deepheart/court'
 import { CHARACTERS } from '../deepheart/roster'
-import { DEEPHEART_ART_IDS, deepheartArtSrc } from '../deepheart/renderedArt'
+import {
+  DEEPHEART_ART_IDS,
+  deepheartArtSrc,
+  isPublicDeepheartArt,
+} from '../deepheart/renderedArt'
 import { DEEPHEART } from '../playbookKit/games/deepheart'
 
 // Deepheart Bible is not a wall of private character prose: every god has
@@ -66,8 +70,18 @@ assert.match(generation, /requestKey:/)
 assert.match(generation, /ANTHRO_LOOK/)
 assert.match(generation, /COURT_DEITIES/)
 assert.match(delivery, /Object\.values\(DEEPHEART_ART_IDS\)/)
-assert.match(delivery, /canReadArtImage/)
-assert.match(delivery, /image\.isMature === true/)
+assert.match(delivery, /if \(!image \|\| !isPublicDeepheartArt\(image\)\)/)
+const approved = { id: courtImages[0]!, isActive: true, isMature: false }
+assert.equal(isPublicDeepheartArt(approved), true)
+for (const denied of [
+  { ...approved, id: -1 },
+  { ...approved, isActive: false },
+  { ...approved, isActive: null },
+  { ...approved, isMature: true },
+  { ...approved, isMature: null },
+]) {
+  assert.equal(isPublicDeepheartArt(denied), false)
+}
 
 console.log(
   'Deepheart Art Bible: 50 delvers, 12 painted gods, private interactive repaint workflow verified.',

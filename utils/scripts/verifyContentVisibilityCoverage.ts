@@ -135,11 +135,15 @@ const MATURITY_BUILDERS = FILTER_BUILDERS
  * are the music-video rule: owner, or public with a final cut the owner made,
  * behind the same maturity barrier as art. A video's final cut is a private
  * ArtImage served only through them; verifyMusicVideoAccess.test.ts pins both.
+ * isPublicDeepheartArt() checks the owner-approved gameplay ID manifest and
+ * requires explicitly active, non-mature rows. verifyDeepheartBible.test.ts
+ * pins the gate and its fail-closed cases; private repaint APIs stay separate.
  */
 const OBJECT_CHECKS = [
   'canView',
   'canViewWithMaturity',
   'canReadArtImage',
+  'isPublicDeepheartArt',
   'maturityAllowsRow',
   'viewerShowsMature',
   'effectiveShowMature',
@@ -154,6 +158,7 @@ const OBJECT_CHECKS = [
 const MATURITY_CHECKS = [
   'canViewWithMaturity',
   'canReadArtImage',
+  'isPublicDeepheartArt',
   'maturityAllowsRow',
   'viewerShowsMature',
   'effectiveShowMature',

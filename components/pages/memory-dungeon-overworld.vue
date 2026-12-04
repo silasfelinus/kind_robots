@@ -1007,6 +1007,7 @@
 
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import MemoryDungeonDisplaySettings from '~/components/memory-dungeon/display-settings.vue'
 import { trapMemoryDialogTab } from '~/utils/memoryDungeon/dialogFocus'
 import { memoryCheckpointPreview } from '~/utils/memoryDungeon/saveSlots'
 import { useMemoryDisplayStore } from '~/stores/memoryDisplayStore'

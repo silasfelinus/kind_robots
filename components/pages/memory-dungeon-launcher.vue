@@ -353,6 +353,7 @@
 import MemoryDungeonChronicleTrigger from '~/components/memory-dungeon/chronicle-trigger.vue'
 import MemoryDungeonEndingGallery from '~/components/memory-dungeon/ending-gallery.vue'
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import MemoryDungeonDisplaySettings from '~/components/memory-dungeon/display-settings.vue'
 import { trapMemoryDialogTab } from '~/utils/memoryDungeon/dialogFocus'
 import { useMemoryWorldStore } from '~/stores/memoryWorldStore'
 import type { BriarPrologueChoice } from '~/utils/memoryDungeonWorld'

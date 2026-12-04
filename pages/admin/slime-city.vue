@@ -1587,6 +1587,12 @@ const route = useRoute()
 onMounted(() => {
   if (route.query.vs) lab.showVs()
 })
+watch(
+  () => route.query.vs,
+  (target) => {
+    if (target === 'games' && lab.view !== 'vs') lab.showVs()
+  },
+)
 onUnmounted(() => {
   lab.dispose()
   art.clear()

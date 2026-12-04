@@ -940,6 +940,24 @@ console.log('Slime City VS take-backs, strike trail and board animations PASS')
 }
 console.log('Slime City Chromebook duel layout contract PASS')
 
+{
+  const lobby = readFileSync('components/slime-city-vs.vue', 'utf8')
+  const header = readFileSync(
+    'components/navigation/workspace-header.vue',
+    'utf8',
+  )
+  const page = readFileSync('pages/admin/slime-city.vue', 'utf8')
+  assert.match(
+    lobby,
+    /class="vs-faction-copy"[\s\S]*?data-testid="slime-vs-faction-power"[\s\S]*?<\/button>\s*<div class="vs-cpu"/,
+  )
+  assert.match(header, /href: slime \? '\/play\/slime-city\?vs=games'/)
+  assert.match(header, /absolute right-0 top-0[^"]*"\s*aria-hidden="true"\s*data-testid="header-slime-city-turns"/)
+  assert.match(lobby, /view\.value = target === 'games' \? 'games' : 'cpu'/)
+  assert.match(page, /target === 'games' && lab\.view !== 'vs'/)
+}
+console.log('Slime City CPU console and active-games shortcut contract PASS')
+
 // Slime City VS focus modes keep the battlefield clear when closed and
 // center all enlarged previews between the two combat rows.
 {

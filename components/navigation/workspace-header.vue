@@ -128,22 +128,20 @@
           v-for="game in gameShortcuts"
           :key="game.route"
           :to="game.href"
-          class="btn btn-ghost btn-sm btn-square shrink-0 rounded-xl border border-base-300 bg-base-100 xl:size-12"
+          class="btn btn-ghost btn-sm btn-square relative shrink-0 rounded-xl border border-base-300 bg-base-100 xl:size-12"
           :aria-label="game.label"
           :title="game.label"
           :data-testid="`header-game-${game.tabKey}`"
           @click="openGameShortcut($event, game.route)"
         >
-          <span class="indicator">
-            <Icon :name="game.icon" class="kr-icon-5 xl:size-6" />
-            <span
-              v-if="game.turns > 0"
-              class="kr-badge-secondary-xs indicator-item whitespace-nowrap tabular-nums"
-              aria-hidden="true"
-              data-testid="header-slime-city-turns"
-            >
-              {{ game.turns > 99 ? '99+' : game.turns }}
-            </span>
+          <Icon :name="game.icon" class="kr-icon-5 xl:size-6" />
+          <span
+            v-if="game.turns > 0"
+            class="kr-badge-secondary-xs absolute right-0 top-0 whitespace-nowrap tabular-nums"
+            aria-hidden="true"
+            data-testid="header-slime-city-turns"
+          >
+            {{ game.turns > 99 ? '99+' : game.turns }}
           </span>
         </NuxtLink>
       </div>
@@ -309,7 +307,7 @@ const gameShortcuts = computed(() => {
       {
         route: tab.route,
         tabKey: tab.tabKey,
-        href: slime && turns > 0 ? '/play/slime-city?vs=1' : tab.route,
+        href: slime ? '/play/slime-city?vs=games' : tab.route,
         label:
           turns > 0
             ? `${tab.label}: ${turns} games awaiting your turn`
@@ -332,8 +330,7 @@ function openGameShortcut(event: MouseEvent, gameRoute: string): void {
     event.button === 0
   ) {
     const slime = useSlimeCityStore(pinia)
-    if (slimePvpStore.pendingTurns > 0) slime.showVs()
-    else slime.view = 'home'
+    slime.showVs()
   }
 }
 

@@ -292,11 +292,15 @@
         </section>
       </div>
     </div>
-    <memory-dungeon-ending-gallery v-if="galleryOpen" @close="galleryOpen = false" />
+    <memory-dungeon-ending-gallery
+      v-if="galleryOpen"
+      @close="galleryOpen = false"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
+import MemoryDungeonEndingGallery from '~/components/memory-dungeon/ending-gallery.vue'
 import { computed, onMounted, ref } from 'vue'
 import { useMemoryWorldStore } from '~/stores/memoryWorldStore'
 import type { BriarPrologueChoice } from '~/utils/memoryDungeonWorld'

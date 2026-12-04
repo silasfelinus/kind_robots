@@ -6,6 +6,8 @@
 //
 //   npx tsx utils/scripts/verifyCabinetSeedBurstSeasons.test.ts
 import assert from 'node:assert/strict'
+import { mkdirSync, writeFileSync } from 'node:fs'
+import path from 'node:path'
 import { mulberry32 } from '../arcade/curve'
 import seedBurst from '../arcade/games/seedBurst'
 import { Bramblebeard, Hector } from '../arcade/seedBurst/bosses'
@@ -1221,4 +1223,87 @@ console.log(
 {
   const g = at(32)
   assert.equal(g.music, MUSIC.MIDNIGHT_MUSIC)
+}
+
+// The five season medal boards are available from the mode picker and the Shed.
+{
+  const raw = {
+    v: 1,
+    season: 0,
+    score: 0,
+    cleared: true,
+    golden: MAIN_PLOTS.map((plot) => plot.id),
+    medals: { [PLOTS[0]!.id]: ALL_MEDALS },
+  }
+  const g = seedBurst.create({
+    rng: mulberry32(12), sound: quiet, demo: false, hiScore: 0,
+    resume: raw, selectScreen: true,
+  }) as unknown as Inner & {
+    medalBoard: boolean; medalSeason: number; modeMenu: boolean;
+    medalSeasons: { id: string }[];
+  }
+  g.update(tap('b'))
+  assert.ok(g.medalBoard)
+  assert.equal(g.medalSeasons.length, 5)
+  g.update(tap('left'))
+  assert.equal(g.medalSeason, 4)
+  assert.equal(g.medalSeasons[g.medalSeason]?.id, 'midnight')
+  g.update(tap('right'))
+  assert.equal(g.medalSeason, 0)
+  g.update(tap('b'))
+  assert.ok(!g.medalBoard && g.modeMenu)
+  assert.equal(readSeedSave(g.save)?.medals[PLOTS[0]!.id], ALL_MEDALS)
+}
+
+// A genuine uninterrupted run from a fresh seed: no private mutations, stage
+// loads, damage hooks or extra lives. Save a compact input trace and replay it
+// in a second fresh instance. A terminal loss is reported as a loss, not a clear.
+{
+  type Pilot = Inner & {
+    demoInput(): InputFrame
+    demoShed(shed: NonNullable<Inner['shed']>): InputFrame
+    ending: string | null
+    goldenFound: Set<string>
+  }
+  const seed = 3
+  const buttons = ['up', 'down', 'left', 'right', 'a', 'b', 'start'] as const
+  const encode = (frame: InputFrame) => buttons.reduce((bits, button, i) =>
+    bits | (frame.held[button] ? 1 << i : 0) | (frame.pressed[button] ? 1 << (i + 7) : 0), 0)
+  const decode = (bits: number) => {
+    const frame = empty()
+    buttons.forEach((button, i) => {
+      frame.held[button] = Boolean(bits & (1 << i))
+      frame.pressed[button] = Boolean(bits & (1 << (i + 7)))
+    })
+    return frame
+  }
+  const live = game(seed) as Pilot
+  const trace: { bits: number; ticks: number }[] = []
+  const result = (g: Pilot) => ({
+    over: g.over, ending: g.ending, level: g.level, score: g.score,
+    lives: g.lives, golden: [...g.goldenFound].sort(),
+  })
+  let ticks = 0
+  for (; ticks < 60 * 60 * 120 && !live.over; ticks++) {
+    const frame = live.shed ? live.demoShed(live.shed) : live.demoInput()
+    const bits = encode(frame)
+    const previous = trace.at(-1)
+    if (previous?.bits === bits) previous.ticks++
+    else trace.push({ bits, ticks: 1 })
+    live.update(frame)
+  }
+  const outcome = result(live)
+  const report = { seed, ticks, outcome, trace }
+  const destination = process.env.SEED_BURST_TOUR_REPLAY
+  if (destination) {
+    mkdirSync(path.dirname(destination), { recursive: true })
+    writeFileSync(destination, JSON.stringify(report))
+  }
+  console.log('Seed Burst continuous Tour input-only replay:', JSON.stringify({ seed, ticks, outcome }))
+  assert.ok(live.over, 'the uninterrupted pilot run must reach a terminal state')
+  assert.ok(live.score > 0, 'the real non-demo pilot scores')
+  const replay = game(seed) as Pilot
+  for (const entry of trace)
+    for (let i = 0; i < entry.ticks; i++) replay.update(decode(entry.bits))
+  assert.deepEqual(result(replay), outcome, 'recorded controls reproduce the same terminal outcome')
 }

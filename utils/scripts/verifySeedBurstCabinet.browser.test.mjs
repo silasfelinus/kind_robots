@@ -110,6 +110,16 @@ try {
         game.modeCursor = 0
       })
       await snapshot('mode-menu')
+      await page.evaluate(() => {
+        const game = window.__seedBursts.filter((entry) => !entry.demo).at(-1).game
+        game.medalBoard = true
+        game.medalSeason = 3
+      })
+      await snapshot('winter-medals-from-menu')
+      await page.evaluate(() => {
+        const game = window.__seedBursts.filter((entry) => !entry.demo).at(-1).game
+        game.medalBoard = false
+      })
       await page.keyboard.press('ArrowDown')
       await page.keyboard.press('Space')
       await page.waitForFunction(

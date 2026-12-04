@@ -122,7 +122,9 @@ import {
 import type { GrumpPhase } from '../seedBurst/grumps'
 import {
   MIDNIGHT_START,
+  MIDNIGHT_SEASON,
   PLOTS,
+  SEASONS,
   STEPS_PER_SEASON,
   allGolden,
   campaignStep,
@@ -910,6 +912,7 @@ class SeedBurst implements ArcadeGameInstance {
   private medals: PlotMedals = {}
   private plotBonks = 0
   private medalBoard = false
+  private medalSeason = 0
   private lamps = new Set<number>()
   private litLamps = new Set<number>()
   private ending: 'normal' | 'true' | null = null
@@ -1194,6 +1197,15 @@ class SeedBurst implements ArcadeGameInstance {
   }
 
   private updateModeMenu(lead: InputFrame) {
+    if (this.medalBoard) {
+      this.updateMedalBoard(lead)
+      return
+    }
+    if (!this.trialMenu && lead.pressed.b) {
+      this.medalSeason = 0
+      this.medalBoard = true
+      return
+    }
     if (this.trialMenu) {
       const count = this.practicePlots.length
       if (lead.pressed.up)
@@ -1234,6 +1246,8 @@ class SeedBurst implements ArcadeGameInstance {
     for (const k of this.litLamps)
       if (Math.abs((k % COLS) - x) + Math.abs(Math.floor(k / COLS) - y) <= 2)
         return true
+    // In the final boss's blackout, only the lamp radius counts.
+    if (this.boss?.kind === 'blight' && this.boss.phase === 2) return false
     return this.beds.has(key(x, y))
   }
 
@@ -3261,13 +3275,17 @@ class SeedBurst implements ArcadeGameInstance {
     const lead = this.demo ? this.demoShed(shed) : frames[0]!
     const any = (b: keyof InputFrame['pressed']) =>
       this.demo ? lead.pressed[b] : frames.some((f) => f.pressed[b])
-    if (any('b')) {
-      this.medalBoard = !this.medalBoard
-      this.sound.play('blip')
+    if (this.medalBoard) {
+      const input = this.idleFrame()
+      for (const button of ['left', 'right', 'b', 'start'] as const)
+        input.pressed[button] = any(button)
+      this.updateMedalBoard(input)
       return
     }
-    if (this.medalBoard) {
-      if (any('start')) this.medalBoard = false
+    if (any('b')) {
+      this.medalSeason = this.step.seasonNumber
+      this.medalBoard = true
+      this.sound.play('blip')
       return
     }
     shed.ticks--
@@ -3280,6 +3298,24 @@ class SeedBurst implements ArcadeGameInstance {
     }
     if (any('a')) this.buy(SHED_ITEMS[shed.cursor]!)
     if (this.shed && (any('start') || shed.ticks <= 0)) this.leaveShed()
+  }
+
+  private get medalSeasons() {
+    return midnightUnlocked(this.goldenFound)
+      ? [...SEASONS, MIDNIGHT_SEASON]
+      : SEASONS
+  }
+
+  private updateMedalBoard(input: InputFrame) {
+    if (input.pressed.b || input.pressed.start) {
+      this.medalBoard = false
+      return
+    }
+    const count = this.medalSeasons.length
+    if (input.pressed.left)
+      this.medalSeason = (this.medalSeason + count - 1) % count
+    if (input.pressed.right)
+      this.medalSeason = (this.medalSeason + 1) % count
   }
 
   private buy(item: ShedItem) {
@@ -3754,14 +3790,12 @@ class SeedBurst implements ArcadeGameInstance {
     for (const gd of this.gardeners) this.renderSeatLabel(g, gd)
     this.renderHud(g)
     if (this.card > 0) this.renderCard(g)
-    if (this.shed) {
-      if (this.medalBoard) this.renderMedalBoard(g)
-      else this.renderShed(g)
-    }
+    if (this.shed && !this.medalBoard) this.renderShed(g)
     if (this.offer) this.renderOffer(g)
     if (this.ending) this.renderEnding(g)
     if (this.modeMenu || this.trialMenu) this.renderModeMenu(g)
     if (this.trialResult) this.renderTrialResult(g)
+    if (this.medalBoard) this.renderMedalBoard(g)
   }
 
   private renderDarkness(g: CanvasRenderingContext2D) {
@@ -3846,7 +3880,7 @@ class SeedBurst implements ArcadeGameInstance {
     }
     drawText(
       g,
-      this.trialMenu ? 'UP DOWN  A GO  B BACK' : 'UP DOWN  A SELECT',
+      this.trialMenu ? 'UP DOWN  A GO  B BACK' : 'A SELECT  B MEDALS',
       W / 2,
       H - 30,
       {
@@ -4358,7 +4392,8 @@ class SeedBurst implements ArcadeGameInstance {
     g.fillStyle = rgba(INK, 0.9)
     g.fillRect(0, 0, W, H)
     hudPanel(g, 10, 24, W - 20, H - 40, RAMPS.leaf)
-    drawText(g, `${this.step.season.name} MEDALS`, W / 2, 34, {
+    const season = this.medalSeasons[this.medalSeason] ?? this.medalSeasons[0]!
+    drawText(g, `${season.name} MEDALS`, W / 2, 34, {
       scale: 2,
       align: 'center',
       color: RAMPS.gold[4],
@@ -4374,7 +4409,7 @@ class SeedBurst implements ArcadeGameInstance {
         align: 'center',
         color: RAMPS.cream[4],
       })
-    this.step.season.plots.forEach((plot, i) => {
+    season.plots.forEach((plot, i) => {
       const y = 76 + i * 18
       drawText(g, plot.name.slice(0, 22), 18, y, {
         color: RAMPS.cream[4],
@@ -4388,7 +4423,7 @@ class SeedBurst implements ArcadeGameInstance {
       align: 'center',
       color: RAMPS.cream[4],
     })
-    drawText(g, 'B BACK', W / 2, H - 28, {
+    drawText(g, 'LEFT RIGHT  SEASON  B BACK', W / 2, H - 28, {
       align: 'center',
       color: RAMPS.gold[4],
     })
@@ -4437,6 +4472,18 @@ class SeedBurst implements ArcadeGameInstance {
       const cy = HUD_H + y * TILE + TILE / 2 + (((x * 3 + y * 7) % 3) - 1) + 3
       const colour = (x + y) % 4
       const stage = bedStage(age)
+      if (this.plan.plot.dark && stage > 0) {
+        const radius = stage === 1 ? 2 : 4
+        glow(g, cx, cy - 2, 10, '#c3edff', stage === 1 ? 0.18 : 0.42)
+        g.fillStyle = '#91d4ad'
+        g.fillRect(cx, cy, 1, 5)
+        for (let petal = 0; petal < 5; petal++) {
+          const theta = (petal * Math.PI * 2) / 5
+          shadedOrb(g, cx + Math.cos(theta) * radius, cy - 2 + Math.sin(theta) * radius, 2, RAMPS.cream)
+        }
+        shadedOrb(g, cx, cy - 2, 2, RAMPS.sky)
+        continue
+      }
       if (stage === 0) drawSprite(g, SPROUT_SPRITE, cx, cy)
       else if (stage === 1) drawSprite(g, BED_BUDS[colour]!, cx, cy)
       else {

@@ -355,8 +355,6 @@ assert.match(hand, /--fan-W: min\(/)
 assert.match(hand, /--fan-step: max\(/)
 assert.match(hand, /width: var\(--fan-W\);/)
 assert.match(hand, /Math.max\(-14, Math.min\(14, offset \* 7\)\)/)
-assert.match(browserLayoutAudit, /measureRestingHand/)
-assert.match(browserLayoutAudit, /measureFightHitTarget/)
 assert.match(view, /\.clash-console \{\s*position: relative;\s*z-index: 25;/)
 assert.match(
   view,
@@ -414,6 +412,8 @@ const browserLayoutAudit = readFileSync(
   new URL('./auditSlimeCityClashLayout.mjs', import.meta.url),
   'utf8',
 )
+assert.match(browserLayoutAudit, /measureRestingHand/)
+assert.match(browserLayoutAudit, /measureFightHitTarget/)
 const responsiveWorkflow = readFileSync(
   new URL(
     '../../.github/workflows/responsive-layout-audit.yml',

@@ -5,7 +5,15 @@
 // every gate is not open in time the tide sweeps her away. Played with real
 // inputs from the flight's checkpoint.
 import assert from 'node:assert/strict'
-import { CAMPAIGN, SOLID_GATE, TILE } from '../arcade/games/savePlumberLevels'
+import {
+  CAMPAIGN,
+  MOONPOOL_APPROACH_LENGTH,
+  MOONPOOL_GALLERIES,
+  SOLID_GATE,
+  TILE,
+  moonpoolCol,
+} from '../arcade/games/savePlumberLevels'
+import { measureClearTime } from './reportSavePlumberClearTimes'
 import type { PlumberRun } from '../arcade/games/savePlumberPreview'
 import {
   HERO_TALL,
@@ -40,6 +48,8 @@ const flight = def.tideLocks!
 assert.ok(flight, '2-3 authors a tide-lock flight')
 assert.equal(flight.locks.length, 3, 'three locks')
 const cols = def.rows[0]!.length
+assert.equal(cols, 365 + MOONPOOL_APPROACH_LENGTH)
+assert.equal(MOONPOOL_GALLERIES.length, 10)
 const goalCol = def.rows[20]!.indexOf('G')
 const checkpointCol = def.rows[20]!.lastIndexOf('K')
 assert.ok(
@@ -131,18 +141,18 @@ function turn(game: Game, i: number) {
 function runFlight(game: Game): number {
   const run = game as PlumberRun
   standAt(game, checkpointCol, 21)
-  walkTo(game, 316)
+  walkTo(game, moonpoolCol(316))
   assert.ok(run.tideLocks!.clock >= 0, 'entering the flight starts the clock')
-  assert.equal(hop(game, 322), 21, 'over the first lock pool')
+  assert.equal(hop(game, moonpoolCol(322)), 21, 'over the first lock pool')
   turn(game, 0)
   assert.equal(gateShut(game, 0), false, 'wheel I opens gate I')
   assert.ok(gateShut(game, 1) && gateShut(game, 2), 'only its own gate')
-  assert.equal(hop(game, 326), 20, 'up the step into lock II')
-  assert.equal(hop(game, 332), 20, 'over the second lock pool')
+  assert.equal(hop(game, moonpoolCol(326)), 20, 'up the step into lock II')
+  assert.equal(hop(game, moonpoolCol(332)), 20, 'over the second lock pool')
   turn(game, 1)
   assert.equal(gateShut(game, 1), false, 'wheel II opens gate II')
-  assert.equal(hop(game, 337), 19, 'up the step into lock III')
-  assert.equal(hop(game, 343), 19, 'over the third lock pool')
+  assert.equal(hop(game, moonpoolCol(337)), 19, 'up the step into lock III')
+  assert.equal(hop(game, moonpoolCol(343)), 19, 'over the third lock pool')
   turn(game, 2)
   assert.equal(gateShut(game, 2), false, 'wheel III opens gate III')
   assert.ok(run.tideLocks!.done, 'the flight is open: the clock stops')
@@ -169,7 +179,7 @@ function runFlight(game: Game): number {
 // A shut gate holds: walking into lock I's gate never passes it.
 {
   const game = fresh()
-  standAt(game, 321, 21)
+  standAt(game, moonpoolCol(321), 21)
   for (let i = 0; i < 160; i++) frame(game, ['right'])
   assert.ok(
     heroCol(game) < flight.locks[0]!.gate.col,
@@ -183,8 +193,8 @@ function runFlight(game: Game): number {
   const game = fresh()
   const run = game as PlumberRun
   standAt(game, checkpointCol, 21)
-  walkTo(game, 316)
-  hop(game, 322)
+  walkTo(game, moonpoolCol(316))
+  hop(game, moonpoolCol(322))
   turn(game, 0)
   for (let f = 0; f < flight.ticks && game.mode === 'play'; f++) frame(game)
   assert.equal(game.mode, 'dying', 'the tide sweeps her away')
@@ -215,6 +225,21 @@ function runFlight(game: Game): number {
   assert.ok(game.cleared.includes('2-3'), 'she reaches the goal valve')
   assert.equal(game.deaths, 0)
   console.log(`  tide locks clean run: ${used} of ${flight.ticks} ticks`)
+}
+
+// The long towpath must be traversable from spawn. The predictive pilot
+// sees open final gates; the real-input wheel and timeout checks above
+// independently verify the timed flight.
+{
+  const time = measureClearTime(index)
+  console.log(
+    `Moonpool Locks expert pilot: ${time.seconds}s, ${time.deaths} deaths`,
+  )
+  assert.ok(time.cleared, 'the expanded expedition clears end to end')
+  assert.ok(
+    time.seconds >= 240,
+    'the long centerpiece takes at least four minutes',
+  )
 }
 
 // The autopilot and attract demo see an open flight with no clock.

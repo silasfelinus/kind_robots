@@ -1135,6 +1135,112 @@ function boneyardWreckRow(row: number): string {
   }).join('')
 }
 
+// Moonpool's chambers stay west of the expansion. The expedition is a
+// chain of ten canal galleries, each returning to the original towpath.
+// Mandatory stairs and crawlways are interleaved with optional high routes;
+// the final timed flight retains its original eleven-second challenge.
+const MOONPOOL_APPROACH_START = 204
+const MOONPOOL_GALLERY_WIDTH = 240
+export const MOONPOOL_GALLERIES = [
+  {
+    name: 'Intake terraces',
+    floors: [21, 19, 17, 19, 21],
+    decks: ['L', 'P'],
+    crawl: false,
+  },
+  {
+    name: 'Counterweight hall',
+    floors: [21, 21, 19, 19, 21],
+    decks: ['P', 'P'],
+    crawl: true,
+  },
+  {
+    name: 'Overflow aqueduct',
+    floors: [21, 19, 21, 19, 21],
+    decks: ['L', 'L'],
+    crawl: false,
+  },
+  {
+    name: 'Silt dredger',
+    floors: [21, 20, 21, 20, 21],
+    decks: ['P', 'L'],
+    crawl: true,
+  },
+  {
+    name: 'Moonlit cistern',
+    floors: [21, 19, 17, 19, 21],
+    decks: ['L', 'L'],
+    crawl: false,
+  },
+  {
+    name: 'Chain hoist',
+    floors: [21, 19, 19, 21, 21],
+    decks: ['P', 'L'],
+    crawl: true,
+  },
+  {
+    name: 'Flooded foundations',
+    floors: [21, 21, 20, 19, 21],
+    decks: ['L', 'P'],
+    crawl: false,
+  },
+  {
+    name: 'Inspection gallery',
+    floors: [21, 20, 18, 20, 21],
+    decks: ['P', 'P'],
+    crawl: true,
+  },
+  {
+    name: 'Spillway stairs',
+    floors: [21, 19, 17, 19, 21],
+    decks: ['P', 'L'],
+    crawl: false,
+  },
+  {
+    name: 'Upper lock approach',
+    floors: [21, 20, 19, 20, 21],
+    decks: ['L', 'P'],
+    crawl: true,
+  },
+] as const
+export const MOONPOOL_APPROACH_LENGTH =
+  MOONPOOL_GALLERIES.length * MOONPOOL_GALLERY_WIDTH
+
+export function moonpoolCol(col: number): number {
+  return col >= MOONPOOL_APPROACH_START ? col + MOONPOOL_APPROACH_LENGTH : col
+}
+
+function moonpoolGalleryRow(row: number): string {
+  return Array.from({ length: MOONPOOL_APPROACH_LENGTH }, (_, index) => {
+    const sector = Math.floor(index / MOONPOOL_GALLERY_WIDTH)
+    const col = index % MOONPOOL_GALLERY_WIDTH
+    const gallery = MOONPOOL_GALLERIES[sector]!
+    const floor = gallery.floors[Math.min(4, Math.floor(col / 48))]!
+    if (row >= floor) {
+      // Submerged channels have a solid towpath over the water. They must
+      // not force the dry runner into a Tidecoat-only route.
+      if (sector === 6 && col >= 18 && col < 36 && row === floor + 1) return 'w'
+      if (row === floor && sector === 3 && col >= 105 && col < 130) return '>'
+      if (row === floor && sector === 5 && col >= 155 && col < 180) return '<'
+      return '#'
+    }
+    if (row === floor - 1) {
+      if (col === 230 && sector % 2 === 1) return 'K'
+      if (col > 8 && col < 232 && (col + sector * 3) % 13 === 0) return 'o'
+    }
+    if (gallery.crawl && row === floor - 2 && col >= 65 && col < 81) return 'B'
+    for (const [slot, at] of [23, 121].entries()) {
+      const deckFloor = gallery.floors[Math.floor(at / 48)]!
+      if (col === at && row === deckFloor - 4) return gallery.decks[slot]!
+      if (col >= at + 7 && col <= at + 16) {
+        if (row === deckFloor - 5) return '='
+        if (row === deckFloor - 6 && col % 2 === 0) return 'o'
+      }
+    }
+    return '.'
+  }).join('')
+}
+
 export const WORLD_TWO: StageDef[] = [
   {
     code: '2-1',
@@ -1301,12 +1407,24 @@ export const WORLD_TWO: StageDef[] = [
     // lock's wheel opens only its own gate, clockwork minnows leap from the
     // lock pools, and the tide comes in if the flight is not open in time.
     tideLocks: {
-      start: 315,
+      start: moonpoolCol(315),
       ticks: 660,
       locks: [
-        { col: 323, row: 20, gate: { col: 325, from: 2, to: 19 } },
-        { col: 333, row: 19, gate: { col: 336, from: 2, to: 18 } },
-        { col: 345, row: 18, gate: { col: 347, from: 2, to: 18 } },
+        {
+          col: moonpoolCol(323),
+          row: 20,
+          gate: { col: moonpoolCol(325), from: 2, to: 19 },
+        },
+        {
+          col: moonpoolCol(333),
+          row: 19,
+          gate: { col: moonpoolCol(336), from: 2, to: 18 },
+        },
+        {
+          col: moonpoolCol(345),
+          row: 18,
+          gate: { col: moonpoolCol(347), from: 2, to: 18 },
+        },
       ],
     },
     switchBlocks: [{ chapel: '4-c', row: 21, from: 59, to: 62 }],
@@ -1335,7 +1453,12 @@ export const WORLD_TWO: StageDef[] = [
       '##########D################################################....###############...BBB............###D#############.....L.....###################################D#############################################...BBB..BB.......##############################################################################.....F....########www#######wmw########www#######################',
       '###########################################################wwww###############..................#################...........#################################################################################.................##############################################################################wwwwwwwwww########wmw#######www########www#######################',
       '###########################################################wwmw###############..................#################...........#################################################################################.................##############################################################################wwwwwwwwww########www#######www########www#######################',
-    ],
+    ].map(
+      (line, row) =>
+        line.slice(0, MOONPOOL_APPROACH_START) +
+        moonpoolGalleryRow(row) +
+        line.slice(MOONPOOL_APPROACH_START),
+    ),
   },
   {
     code: '2-4',

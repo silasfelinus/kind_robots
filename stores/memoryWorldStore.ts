@@ -568,7 +568,7 @@ export const useMemoryWorldStore = defineStore('memoryWorld', () => {
   }
 
   async function checkRealmGalleryReady(): Promise<void> {
-    if (!import.meta.client) return
+    if (!import.meta.client || typeof Image === 'undefined') return
     const epoch = ++realmCheckEpoch
     const available = unlockedRealms.value.filter(
       (realm) => realmGallery(realm).length === 32,

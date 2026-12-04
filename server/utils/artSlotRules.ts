@@ -156,6 +156,62 @@ export function planDuplicates(
   return plan
 }
 
+export const ART_REVIEW_PAGE_MAX = 60
+
+export type ReviewCandidate = {
+  artImageId: number
+  verdict: string
+  createdAt: Date | string
+  isActive: boolean
+}
+
+/** Candidates a reviewer can still pick: not recycled, a duplicate or rejected. */
+export function choosableCandidates<
+  T extends Pick<ReviewCandidate, 'verdict' | 'isActive'>,
+>(candidates: readonly T[]): T[] {
+  return candidates.filter(
+    (candidate) =>
+      candidate.isActive &&
+      candidate.verdict !== 'duplicate' &&
+      candidate.verdict !== 'rejected',
+  )
+}
+
+export type SlotReviewState =
+  'nothing-to-choose' | 'needs-choice' | 'new-renders' | 'chosen'
+
+/**
+ * Where a slot stands in the review queue (Silas, 2026-12-04: "candidates
+ * with only one image ... should be auto cleared"). Fewer than two choosable
+ * candidates is no choice at all, so the slot clears itself. A chosen slot
+ * comes back when a render arrives after the choice, or when its chosen image
+ * stops being choosable.
+ */
+export function slotReviewState(
+  slot: {
+    selectedArtImageId: number | null
+    selectedAt: Date | string | null
+  },
+  candidates: readonly ReviewCandidate[],
+): SlotReviewState {
+  const choosable = choosableCandidates(candidates)
+  if (choosable.length < 2) return 'nothing-to-choose'
+  if (
+    slot.selectedArtImageId === null ||
+    !choosable.some((c) => c.artImageId === slot.selectedArtImageId)
+  )
+    return 'needs-choice'
+  if (!slot.selectedAt) return 'chosen'
+  const chosenAt = new Date(slot.selectedAt).getTime()
+  return choosable.some((c) => new Date(c.createdAt).getTime() > chosenAt)
+    ? 'new-renders'
+    : 'chosen'
+}
+
+export function slotNeedsReview(state: SlotReviewState): boolean {
+  return state === 'needs-choice' || state === 'new-renders'
+}
+
 export type CandidateInput = {
   slotKey: string
   projectSlug?: string | null

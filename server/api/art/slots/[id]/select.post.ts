@@ -1,6 +1,8 @@
 // /server/api/art/slots/[id]/select.post.ts
 //
-// Choose which candidate an art slot uses. Body: { artImageId }
+// Choose which candidate an art slot uses. Body: { artImageId, approve? }
+// `approve: true` is a person's pick in the review queue and also marks the
+// candidate liked.
 import { createError, defineEventHandler, getRouterParam, readBody } from 'h3'
 import { errorHandler } from '../../../../utils/error'
 import { requireMachineUser } from '../../../../utils/authGuard'
@@ -11,13 +13,21 @@ export default defineEventHandler(async (event) => {
     const auth = await requireMachineUser(event)
     assertCurator(auth)
     const slotId = Number(getRouterParam(event, 'id'))
-    const body = (await readBody(event)) as { artImageId?: unknown } | null
+    const body = (await readBody(event)) as {
+      artImageId?: unknown
+      approve?: unknown
+    } | null
     const artImageId = Number(body?.artImageId)
     if (!Number.isSafeInteger(slotId) || slotId < 1)
       throw createError({ statusCode: 400, message: 'Invalid slot id.' })
     if (!Number.isSafeInteger(artImageId) || artImageId < 1)
       throw createError({ statusCode: 400, message: 'artImageId is required.' })
-    const slot = await selectCandidate(slotId, artImageId, auth.user.id)
+    const slot = await selectCandidate(
+      slotId,
+      artImageId,
+      auth.user.id,
+      body?.approve === true,
+    )
     return {
       success: true,
       message: `Slot ${slot.slotKey} now uses ArtImage ${artImageId}.`,

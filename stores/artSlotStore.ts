@@ -2,9 +2,10 @@
 //
 // Admin art-slot chooser state (pages/admin/art-slots.vue): every render made
 // for one place an image is used, which one is in use, verdicts, and the
-// same-picture cleanup. Server side: server/utils/artSlots.ts.
+// same-picture cleanup. The review queue walks only the slots that still need
+// a choice, one at a time. Server side: server/utils/artSlots.ts.
 import { defineStore } from 'pinia'
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { handleError, performFetch } from '@/stores/utils'
 import { resolveArtImageSource } from '@/utils/artImageSource'
 
@@ -21,6 +22,7 @@ export type ArtSlotCandidate = {
   isActive: boolean
   isMature: boolean
   thumbnailUrl: string | null
+  imageUrl: string | null
 }
 
 export type ArtSlot = {
@@ -29,8 +31,27 @@ export type ArtSlot = {
   projectSlug: string | null
   label: string | null
   selectedArtImageId: number | null
+  reviewState?: string
   candidates: ArtSlotCandidate[]
 }
+
+export type ArtReviewCounts = {
+  remaining: number
+  chosen: number
+  nothingToChoose: number
+}
+
+export type ArtReviewProject = { projectSlug: string; remaining: number }
+
+type ReviewPage = {
+  counts: ArtReviewCounts
+  projects: ArtReviewProject[]
+  slots: ArtSlot[]
+  nextAfter: string | null
+}
+
+const REVIEW_PAGE_SIZE = 20
+const REVIEW_LOOKAHEAD = 5
 
 type SlotPage = {
   slots: ArtSlot[]
@@ -59,6 +80,40 @@ export const useArtSlotStore = defineStore('artSlotStore', () => {
   const errorMessage = ref('')
   const notice = ref('')
   const dedupePlan = ref<null | { count: number; slots: number }>(null)
+  const reviewQueue = ref<ArtSlot[]>([])
+  const reviewIndex = ref(0)
+  const reviewCounts = ref<ArtReviewCounts>({
+    remaining: 0,
+    chosen: 0,
+    nothingToChoose: 0,
+  })
+  const reviewProjects = ref<ArtReviewProject[]>([])
+  const reviewNextAfter = ref<string | null>(null)
+  const reviewStarted = ref(false)
+  const isReviewLoading = ref(false)
+  const pendingPicks = ref(0)
+  const pickedSlotIds = ref<number[]>([])
+  let reviewRun = 0
+
+  const reviewSlot = computed(
+    () => reviewQueue.value[reviewIndex.value] ?? null,
+  )
+  const upcomingReviewSlot = computed(
+    () => reviewQueue.value[reviewIndex.value + 1] ?? null,
+  )
+  const reviewFinished = computed(
+    () =>
+      reviewStarted.value &&
+      !isReviewLoading.value &&
+      !reviewSlot.value &&
+      !reviewNextAfter.value,
+  )
+  const skippedCount = computed(
+    () =>
+      reviewQueue.value
+        .slice(0, reviewIndex.value)
+        .filter((slot) => !pickedSlotIds.value.includes(slot.id)).length,
+  )
 
   function query(): string {
     const params = new URLSearchParams({
@@ -125,6 +180,106 @@ export const useArtSlotStore = defineStore('artSlotStore', () => {
       return false
     } finally {
       isSaving.value = false
+    }
+  }
+
+  async function fetchReviewPage(after: string | null): Promise<void> {
+    const params = new URLSearchParams({ limit: String(REVIEW_PAGE_SIZE) })
+    if (projectSlug.value) params.set('projectSlug', projectSlug.value)
+    if (prefix.value) params.set('prefix', prefix.value)
+    if (after) params.set('after', after)
+    const run = reviewRun
+    isReviewLoading.value = true
+    try {
+      const res = await performFetch<ReviewPage>(
+        `/api/art/slots/review?${params.toString()}`,
+      )
+      if (run !== reviewRun) return
+      if (!res.success || !res.data)
+        throw new Error(res.message || 'Could not load the review queue.')
+      const known = reviewQueue.value.map((slot) => slot.id)
+      reviewQueue.value = [
+        ...reviewQueue.value,
+        ...res.data.slots.filter((slot) => !known.includes(slot.id)),
+      ]
+      reviewCounts.value = res.data.counts
+      reviewProjects.value = res.data.projects
+      reviewNextAfter.value = res.data.nextAfter
+      reviewStarted.value = true
+    } catch (error) {
+      if (run !== reviewRun) return
+      errorMessage.value =
+        error instanceof Error ? error.message : 'Could not load the queue.'
+      handleError(error, 'loading the art review queue')
+    } finally {
+      if (run === reviewRun) isReviewLoading.value = false
+    }
+  }
+
+  async function startReview(): Promise<void> {
+    reviewRun += 1
+    reviewQueue.value = []
+    reviewIndex.value = 0
+    reviewNextAfter.value = null
+    pickedSlotIds.value = []
+    errorMessage.value = ''
+    notice.value = ''
+    await fetchReviewPage(null)
+  }
+
+  async function extendReview(): Promise<void> {
+    if (isReviewLoading.value || !reviewNextAfter.value) return
+    await fetchReviewPage(reviewNextAfter.value)
+  }
+
+  function stepReview(delta: number): void {
+    reviewIndex.value = Math.min(
+      Math.max(reviewIndex.value + delta, 0),
+      reviewQueue.value.length,
+    )
+    if (reviewQueue.value.length - reviewIndex.value <= REVIEW_LOOKAHEAD)
+      void extendReview()
+  }
+
+  async function pick(
+    slot: ArtSlot,
+    candidate: ArtSlotCandidate,
+  ): Promise<boolean> {
+    errorMessage.value = ''
+    if (reviewSlot.value?.id === slot.id) stepReview(1)
+    pendingPicks.value += 1
+    try {
+      const res = await performFetch(`/api/art/slots/${slot.id}/select`, {
+        method: 'POST',
+        body: JSON.stringify({
+          artImageId: candidate.artImageId,
+          approve: true,
+        }),
+      })
+      if (!res.success)
+        throw new Error(res.message || 'Could not choose that image.')
+      slot.selectedArtImageId = candidate.artImageId
+      candidate.verdict = 'liked'
+      if (!pickedSlotIds.value.includes(slot.id)) {
+        pickedSlotIds.value = [...pickedSlotIds.value, slot.id]
+        reviewCounts.value = {
+          ...reviewCounts.value,
+          remaining: Math.max(0, reviewCounts.value.remaining - 1),
+          chosen: reviewCounts.value.chosen + 1,
+        }
+      }
+      return true
+    } catch (error) {
+      errorMessage.value =
+        error instanceof Error ? error.message : 'Could not choose that image.'
+      handleError(error, 'choosing slot art in review')
+      const position = reviewQueue.value.findIndex(
+        (entry) => entry.id === slot.id,
+      )
+      if (position >= 0) reviewIndex.value = position
+      return false
+    } finally {
+      pendingPicks.value -= 1
     }
   }
 
@@ -245,10 +400,23 @@ export const useArtSlotStore = defineStore('artSlotStore', () => {
     errorMessage,
     notice,
     dedupePlan,
+    reviewSlot,
+    upcomingReviewSlot,
+    reviewIndex,
+    reviewCounts,
+    reviewProjects,
+    reviewStarted,
+    reviewFinished,
+    isReviewLoading,
+    pendingPicks,
+    skippedCount,
     load,
     search,
     goTo,
     choose,
+    startReview,
+    stepReview,
+    pick,
     setVerdict,
     dedupe,
     registerSpaceCouchAliens,

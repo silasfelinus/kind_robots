@@ -8,14 +8,41 @@
         <span class="truncate text-sm font-bold uppercase tracking-[.14em]">
           Art slots
         </span>
+        <div class="join shrink-0" role="tablist" aria-label="Art slot views">
+          <button
+            type="button"
+            role="tab"
+            class="btn join-item btn-xs"
+            :class="view === 'review' ? 'btn-primary' : 'btn-ghost'"
+            :aria-selected="view === 'review'"
+            data-testid="art-slots-view-review"
+            @click="showView('review')"
+          >
+            Review
+          </button>
+          <button
+            type="button"
+            role="tab"
+            class="btn join-item btn-xs"
+            :class="view === 'browse' ? 'btn-primary' : 'btn-ghost'"
+            :aria-selected="view === 'browse'"
+            data-testid="art-slots-view-browse"
+            @click="showView('browse')"
+          >
+            Browse
+          </button>
+        </div>
         <button
           type="button"
           class="kr-btn-ghost ml-auto shrink-0"
           aria-label="Refresh"
-          :disabled="isLoading"
-          @click="slotStore.load()"
+          :disabled="isLoading || isReviewLoading"
+          @click="refresh"
         >
-          <span v-if="isLoading" class="loading loading-spinner loading-xs" />
+          <span
+            v-if="isLoading || isReviewLoading"
+            class="loading loading-spinner loading-xs"
+          />
           <Icon v-else name="kind-icon:refresh" class="size-4" />
         </button>
       </div>
@@ -30,6 +57,243 @@
     >
       <p class="text-lg font-black">Administrator access required</p>
     </div>
+
+    <section
+      v-else-if="view === 'review'"
+      class="@container flex min-h-0 flex-1 flex-col gap-2 px-3 pb-3 pt-2 sm:px-5"
+      data-testid="art-slots-review"
+    >
+      <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <select
+          v-model="projectSlug"
+          class="select select-bordered select-sm w-auto max-w-[15rem]"
+          aria-label="Project"
+          data-testid="art-slots-review-project"
+          @change="changeProject"
+        >
+          <option value="">All projects ({{ allProjectsRemaining }})</option>
+          <option v-if="projectSlug && !projectListed" :value="projectSlug">
+            {{ projectSlug }} (0)
+          </option>
+          <option
+            v-for="project in reviewProjects"
+            :key="project.projectSlug"
+            :value="project.projectSlug"
+          >
+            {{ project.projectSlug || 'No project' }} ({{ project.remaining }})
+          </option>
+        </select>
+        <button
+          v-if="prefix"
+          type="button"
+          class="badge badge-outline gap-1 font-mono"
+          :title="`Only slot keys starting with ${prefix}. Click to clear.`"
+          @click="clearPrefix"
+        >
+          {{ prefix }}
+          <Icon name="kind-icon:close" class="size-3" />
+        </button>
+        <span
+          class="badge badge-primary badge-outline"
+          data-testid="art-slots-review-remaining"
+        >
+          {{ reviewCounts.remaining }} to choose
+        </span>
+        <span class="badge badge-ghost">{{ reviewCounts.chosen }} chosen</span>
+        <span
+          class="badge badge-ghost"
+          title="Slots with one render have nothing to choose and never enter the queue."
+          data-testid="art-slots-review-cleared"
+        >
+          {{ reviewCounts.nothingToChoose }} one-render slots cleared
+        </span>
+        <label class="label cursor-pointer gap-1.5 py-0">
+          <input
+            v-model="showMature"
+            type="checkbox"
+            class="checkbox checkbox-xs"
+          />
+          <span class="label-text text-xs">Unblur mature</span>
+        </label>
+        <span
+          v-if="pendingPicks"
+          class="loading loading-spinner loading-xs text-primary"
+          aria-label="Saving your choice"
+        />
+        <div class="ml-auto flex items-center gap-1">
+          <span class="mr-1 hidden text-xs text-base-content/60 @4xl:inline">
+            Click a render or press its number
+          </span>
+          <button
+            type="button"
+            class="btn btn-ghost btn-sm"
+            :disabled="reviewIndex === 0"
+            data-testid="art-slots-review-back"
+            @click="slotStore.stepReview(-1)"
+          >
+            <kbd class="kbd kbd-xs">←</kbd> Back
+          </button>
+          <button
+            type="button"
+            class="btn btn-outline btn-sm"
+            :disabled="!reviewSlot"
+            data-testid="art-slots-review-skip"
+            @click="slotStore.stepReview(1)"
+          >
+            Skip <kbd class="kbd kbd-xs">→</kbd>
+          </button>
+        </div>
+      </div>
+
+      <p v-if="errorMessage" class="text-sm text-error" role="alert">
+        {{ errorMessage }}
+      </p>
+
+      <template v-if="reviewSlot">
+        <div class="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-0.5">
+          <h2
+            class="min-w-0 break-all font-mono text-sm font-bold @2xl:text-base"
+            data-testid="art-slots-review-key"
+          >
+            {{ reviewSlot.slotKey }}
+          </h2>
+          <span v-if="reviewSlot.label" class="text-sm text-base-content/75">
+            {{ reviewSlot.label }}
+          </span>
+          <span
+            v-if="reviewSlot.reviewState === 'new-renders'"
+            class="badge badge-warning badge-sm"
+          >
+            New render since the last choice
+          </span>
+        </div>
+        <div ref="reviewStage" class="kr-scroll">
+          <div
+            :key="reviewSlot.id"
+            class="grid h-full auto-rows-[minmax(13rem,1fr)] gap-3"
+            :style="{
+              gridTemplateColumns: `repeat(${reviewColumns}, minmax(0, 1fr))`,
+            }"
+            data-testid="art-slots-review-stage"
+          >
+            <article
+              v-for="(candidate, index) in reviewSlot.candidates"
+              :key="candidate.id"
+              class="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border bg-base-200"
+              :class="
+                reviewSlot.selectedArtImageId === candidate.artImageId
+                  ? 'border-primary ring-2 ring-primary'
+                  : 'border-base-content/20'
+              "
+            >
+              <button
+                type="button"
+                class="group relative min-h-0 flex-1 cursor-pointer bg-base-300 outline-offset-[-3px] hover:brightness-110 focus-visible:outline-3 focus-visible:outline-primary"
+                :aria-label="`Choose render ${index + 1}, ArtImage ${candidate.artImageId}`"
+                :data-testid="`art-slots-review-pick-${index + 1}`"
+                @click="pickCandidate(candidate)"
+              >
+                <img
+                  v-if="candidate.thumbnailUrl"
+                  :src="candidate.thumbnailUrl"
+                  alt=""
+                  class="absolute inset-0 size-full object-contain"
+                  :class="{ 'blur-xl': candidate.isMature && !showMature }"
+                  @load="rememberAspect(reviewSlot.id, $event)"
+                />
+                <img
+                  v-if="candidate.imageUrl && !fullImageFailed[candidate.id]"
+                  :src="candidate.imageUrl"
+                  :alt="`Render ${index + 1} for ${reviewSlot.slotKey}`"
+                  class="absolute inset-0 size-full object-contain"
+                  :class="{ 'blur-xl': candidate.isMature && !showMature }"
+                  @error="fullImageFailed[candidate.id] = true"
+                />
+                <kbd
+                  v-if="index < 9"
+                  class="kbd kbd-sm absolute left-2 top-2"
+                  >{{ index + 1 }}</kbd
+                >
+                <span
+                  v-if="reviewSlot.selectedArtImageId === candidate.artImageId"
+                  class="badge badge-primary absolute right-2 top-2"
+                  >In use</span
+                >
+              </button>
+              <div class="flex items-center gap-2 px-2 py-1 text-xs">
+                <span
+                  class="min-w-0 truncate"
+                  :title="candidate.sourceRef || candidate.source"
+                >
+                  #{{ candidate.artImageId }} · {{ renderLane(candidate) }} ·
+                  seed {{ candidate.seed ?? '—' }}
+                </span>
+                <button
+                  type="button"
+                  class="btn btn-ghost btn-xs ml-auto shrink-0"
+                  :aria-label="`View ArtImage ${candidate.artImageId} full size`"
+                  @click="open(candidate.artImageId)"
+                >
+                  <Icon name="kind-icon:fullscreen" class="size-3.5" />
+                </button>
+              </div>
+            </article>
+          </div>
+        </div>
+      </template>
+      <div
+        v-else-if="reviewFinished"
+        class="grid flex-1 place-items-center text-center"
+        data-testid="art-slots-review-done"
+      >
+        <div class="max-w-md">
+          <p class="font-serif text-3xl font-black uppercase leading-none">
+            {{
+              reviewCounts.remaining
+                ? 'End of the queue'
+                : 'Nothing left to choose'
+            }}
+          </p>
+          <p class="mt-2 text-base-content/75">
+            {{ reviewCounts.chosen }} chosen,
+            {{ reviewCounts.nothingToChoose }} one-render slots cleared on their
+            own.
+          </p>
+          <button
+            v-if="reviewCounts.remaining"
+            type="button"
+            class="btn btn-primary btn-sm mt-4"
+            @click="slotStore.startReview()"
+          >
+            Go back through the {{ reviewCounts.remaining }} still open
+          </button>
+        </div>
+      </div>
+      <div v-else-if="isReviewLoading" class="grid flex-1 place-items-center">
+        <span class="loading loading-spinner loading-lg text-primary" />
+      </div>
+
+      <div class="hidden" aria-hidden="true">
+        <template
+          v-for="candidate in upcomingReviewSlot?.candidates ?? []"
+          :key="candidate.id"
+        >
+          <img
+            v-if="candidate.thumbnailUrl"
+            :src="candidate.thumbnailUrl"
+            alt=""
+            fetchpriority="low"
+            @load="rememberAspect(upcomingReviewSlot?.id, $event)"
+          />
+          <img
+            v-if="candidate.imageUrl"
+            :src="candidate.imageUrl"
+            alt=""
+            fetchpriority="low"
+          />
+        </template>
+      </div>
+    </section>
 
     <div v-else class="kr-scroll @container px-4 py-5 sm:px-8">
       <div class="min-w-0 max-w-3xl">
@@ -301,9 +565,10 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, reactive, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useUserStore } from '~/stores/userStore'
+import { bestFitColumns } from '~/utils/artReviewLayout'
 import {
   useArtSlotStore,
   type ArtSlot,
@@ -328,11 +593,132 @@ const {
   errorMessage,
   notice,
   dedupePlan,
+  reviewSlot,
+  upcomingReviewSlot,
+  reviewIndex,
+  reviewCounts,
+  reviewProjects,
+  reviewFinished,
+  isReviewLoading,
+  pendingPicks,
 } = storeToRefs(slotStore)
 const ready = ref(false)
+const view = ref<'review' | 'browse'>('review')
+const showMature = ref(false)
 const revealed = reactive<Record<number, boolean>>({})
+const fullImageFailed = reactive<Record<number, boolean>>({})
+const reviewStage = ref<HTMLElement | null>(null)
+const stageSize = reactive({ width: 0, height: 0 })
+const aspectBySlot = reactive<Record<number, number>>({})
+const lastAspect = ref(1)
+let stageObserver: ResizeObserver | null = null
 const lightbox = ref<HTMLDialogElement | null>(null)
 const fullSrc = ref('')
+const DOUBLE_CLICK_GUARD_MS = 300
+let pickArmedAt = 0
+
+const allProjectsRemaining = computed(() =>
+  reviewProjects.value.reduce((sum, project) => sum + project.remaining, 0),
+)
+const projectListed = computed(() =>
+  reviewProjects.value.some(
+    (project) => project.projectSlug === projectSlug.value,
+  ),
+)
+const reviewColumns = computed(() =>
+  bestFitColumns({
+    count: reviewSlot.value?.candidates.length ?? 0,
+    width: stageSize.width,
+    height: stageSize.height,
+    aspect: aspectBySlot[reviewSlot.value?.id ?? 0] ?? lastAspect.value,
+  }),
+)
+
+watch(
+  () => reviewSlot.value?.id,
+  () => {
+    pickArmedAt = Date.now() + DOUBLE_CLICK_GUARD_MS
+  },
+)
+watch(reviewStage, (stage) => {
+  stageObserver?.disconnect()
+  if (!stage) return
+  stageObserver ??= new ResizeObserver(([entry]) => {
+    if (!entry) return
+    stageSize.width = entry.contentRect.width
+    stageSize.height = entry.contentRect.height
+  })
+  stageObserver.observe(stage)
+})
+
+function rememberAspect(slotId: number | undefined, event: Event) {
+  const image = event.target as HTMLImageElement
+  if (!slotId || !image.naturalWidth || !image.naturalHeight) return
+  const aspect = image.naturalWidth / image.naturalHeight
+  aspectBySlot[slotId] = aspect
+  if (slotId === reviewSlot.value?.id) lastAspect.value = aspect
+}
+
+function renderLane(candidate: ArtSlotCandidate) {
+  const lane = candidate.sourceRef?.split('@').pop()
+  return (
+    candidate.checkpoint ||
+    (lane && lane !== candidate.sourceRef ? lane : candidate.source)
+  )
+}
+
+function pickCandidate(candidate: ArtSlotCandidate) {
+  const slot = reviewSlot.value
+  if (!slot || Date.now() < pickArmedAt) return
+  void slotStore.pick(slot, candidate)
+}
+
+function showView(next: 'review' | 'browse') {
+  if (view.value === next) return
+  view.value = next
+  errorMessage.value = ''
+  if (next === 'review') void slotStore.startReview()
+  else void slotStore.load()
+}
+
+function refresh() {
+  if (view.value === 'review') void slotStore.startReview()
+  else void slotStore.load()
+}
+
+function changeProject(event: Event) {
+  const picker = event.target as HTMLElement
+  picker.blur()
+  void slotStore.startReview()
+}
+
+function clearPrefix() {
+  prefix.value = ''
+  void slotStore.startReview()
+}
+
+function onReviewKey(event: KeyboardEvent) {
+  if (view.value !== 'review' || lightbox.value?.open) return
+  if (event.metaKey || event.ctrlKey || event.altKey) return
+  const typing =
+    event.target instanceof HTMLElement &&
+    event.target.matches('select, textarea, input:not([type="checkbox"])')
+  if (typing) return
+  if (event.key === 'ArrowLeft') {
+    event.preventDefault()
+    slotStore.stepReview(-1)
+    return
+  }
+  const slot = reviewSlot.value
+  if (!slot) return
+  if (event.key === 'ArrowRight') {
+    event.preventDefault()
+    slotStore.stepReview(1)
+    return
+  }
+  const candidate = slot.candidates[Number(event.key) - 1]
+  if (/^[1-9]$/.test(event.key) && candidate) pickCandidate(candidate)
+}
 
 function liveCount(slot: ArtSlot) {
   return slot.candidates.filter((c) => c.verdict !== 'duplicate').length
@@ -365,18 +751,34 @@ async function open(artImageId: number) {
   fullSrc.value = await slotStore.fullImageSrc(artImageId)
 }
 
+function holdWhileSaving(event: BeforeUnloadEvent) {
+  if (pendingPicks.value > 0) event.preventDefault()
+}
+
 onMounted(async () => {
+  window.addEventListener('keydown', onReviewKey)
+  window.addEventListener('beforeunload', holdWhileSaving)
   await userStore.initialize()
   ready.value = true
   if (userStore.isAdmin) {
-    // A single freshly rendered candidate is still a meaningful art decision.
     if (typeof route.query.projectSlug === 'string')
       projectSlug.value = route.query.projectSlug
     if (typeof route.query.prefix === 'string')
       prefix.value = route.query.prefix
-    if (route.query.multiple === '0') multipleOnly.value = false
-    await slotStore.load()
+    // A single freshly rendered candidate is still a meaningful art decision:
+    // the targeted one-candidate link opens Browse, which the queue never shows.
+    if (route.query.multiple === '0') {
+      multipleOnly.value = false
+      view.value = 'browse'
+      await slotStore.load()
+    } else await slotStore.startReview()
   }
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', onReviewKey)
+  window.removeEventListener('beforeunload', holdWhileSaving)
+  stageObserver?.disconnect()
 })
 </script>
 

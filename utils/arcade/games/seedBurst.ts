@@ -981,7 +981,8 @@ class SeedBurst implements ArcadeGameInstance {
       this.saved = stored
       if (stored.season > 0) this.offer = stored
     }
-    if (!this.demo && seats > 1 && options.selectScreen === true) this.modeMenu = true
+    if (!this.demo && seats > 1 && options.selectScreen === true)
+      this.modeMenu = true
     this.buildStep(0)
   }
 
@@ -1008,7 +1009,10 @@ class SeedBurst implements ArcadeGameInstance {
   }
 
   get scoreBoard(): string | null {
-    return !this.flower && !this.demo && this.mode === 'endless' && this.gardeners.length === 1
+    return !this.flower &&
+      !this.demo &&
+      this.mode === 'endless' &&
+      this.gardeners.length === 1
       ? 'seed-burst'
       : null
   }

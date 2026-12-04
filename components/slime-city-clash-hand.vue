@@ -516,9 +516,10 @@ function tap(index: number): void {
 <style scoped>
 .cxh {
   --W: min(48cqw, calc((100cqh - 3rem) * 4 / 15));
+  --selected-W: min(calc(var(--W) * 1.4), calc((100cqh - 6rem) * 2 / 3), 90cqw);
   --big-y: -0.5rem;
-  --rest: 1;
-  --peek: 0.5;
+  --rest: 1.4;
+  --peek: 0.62;
   --ease: cubic-bezier(0.2, 0.9, 0.25, 1.12);
   container-type: size;
   position: absolute;
@@ -589,8 +590,8 @@ function tap(index: number): void {
 }
 .cxh.open:not(.holding)
   .cxh-card:not(.big):not(.dragging):is(:hover, :focus-visible) {
-  --y: calc(var(--W) * 0.225);
-  --s: 1.15;
+  --y: calc(var(--W) * 0.75);
+  --s: 1.5;
   --r: 0deg;
   --rules-open: 1;
   transition-delay: 0ms;
@@ -619,10 +620,12 @@ function tap(index: number): void {
   --y: var(--big-y);
   --s: 1;
   --r: 0deg;
+  width: var(--selected-W);
   z-index: 5;
   transition-delay: 0ms;
 }
 .cxh-card.dragging {
+  width: var(--W);
   --s: 0.42;
   --r: 0deg;
   z-index: 8;
@@ -788,17 +791,23 @@ function tap(index: number): void {
 }
 .cxh-levels.docked {
   left: auto;
-  right: calc(0.6rem + var(--W) / 2);
-  bottom: calc(50% + var(--W) * 0.75 + 0.4rem);
+  right: calc(0.6rem + var(--selected-W) / 2);
+  bottom: calc(50% + var(--selected-W) * 0.75 + 0.4rem);
+  width: var(--selected-W);
   transform: translateX(50%);
   animation: none;
 }
+.cxh-levels.docked button {
+  flex: 1;
+  min-width: 0;
+  padding-inline: 0.1rem;
+}
 .cxh-levels.docked.with-live-stats {
-  bottom: calc(50% + var(--W) * 0.75 + 2.2rem);
+  bottom: calc(50% + var(--selected-W) * 0.75 + 2.2rem);
 }
 .cxh-levels.docked.dock-left {
   right: auto;
-  left: calc(0.6rem + var(--W) / 2);
+  left: calc(0.6rem + var(--selected-W) / 2);
   transform: translateX(-50%);
 }
 .cxh-card.big {
@@ -810,24 +819,27 @@ function tap(index: number): void {
   card's slot is the board's centre, so --x is measured from there.
 */
 .cxh .cxh-card.big.held-dock:not(.dragging) {
-  --x: calc(50cqw - 0.6rem - var(--W) / 2 + var(--held-reach, 0rem));
-  --y: calc(var(--W) * 0.75 - 50cqh);
+  --x: calc(50cqw - 0.6rem - var(--selected-W) / 2 + var(--held-reach, 0rem));
+  --y: calc(var(--selected-W) * 0.75 - 50cqh);
 }
 .cxh .cxh-levels.docked.held-dock {
   right: calc(
-    0.6rem + var(--W) / 2 - var(--held-reach, 0rem) + var(--shift, 0rem)
+    0.6rem + var(--selected-W) / 2 - var(--held-reach, 0rem) +
+      var(--shift, 0rem)
   );
 }
 .cxh .cxh-levels.docked.held-dock.dock-left {
   right: auto;
   left: calc(
-    0.6rem + var(--W) / 2 - var(--held-reach, 0rem) - var(--shift, 0rem)
+    0.6rem + var(--selected-W) / 2 - var(--held-reach, 0rem) -
+      var(--shift, 0rem)
   );
 }
 .cxh-deselect {
   position: absolute;
-  right: 0.6rem;
-  top: calc(50% + var(--W) * 0.75 + 0.4rem);
+  right: calc(0.6rem + var(--selected-W) / 2);
+  top: calc(50% + var(--selected-W) * 0.75 + 0.4rem);
+  transform: translateX(50%);
   z-index: 11;
   padding: 0.35rem 0.7rem;
   border: 1px solid #b9f151;

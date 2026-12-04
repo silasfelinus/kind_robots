@@ -343,8 +343,11 @@ assert.match(hand, /:aria-expanded="isOpen"/)
 assert.match(hand, /data-testid="clash-detail"/, 'tapped fighters show rules')
 assert.match(hand, /cxh-deal-enter-active/, 'cards deal out of the icon')
 assert.match(hand, /--W: min\(48cqw, calc\(\(100cqh - 3rem\) \* 4 \/ 15\)\);/)
-assert.match(hand, /--rest: 1;\s*--peek: 0\.5;/)
-assert.match(hand, /--y: calc\(var\(--W\) \* 0\.225\);\s*--s: 1\.15;/)
+assert.match(hand, /--rest: 1\.4;\s*--peek: 0\.62;/)
+assert.match(hand, /--y: calc\(var\(--W\) \* 0\.75\);\s*--s: 1\.5;/)
+assert.match(hand, /--selected-W:\s*min\(\s*calc\(var\(--W\) \* 1\.4\)/)
+assert.match(hand, /width: var\(--selected-W\);/)
+assert.ok(Math.abs((1.4 * 0.62 * 0.4) / 0.5 - 0.69) < 0.01)
 assert.match(
   hand,
   /data-testid="clash-hand-back"\s*@click="emit\('pick', null\)"/,
@@ -481,7 +484,7 @@ assert.match(
 )
 assert.match(
   hand,
-  /\.cxh \.cxh-card\.big\.held-dock:not\(\.dragging\) \{[\s\S]*?--y: calc\(var\(--W\) \* 0\.75 - 50cqh\);/,
+  /\.cxh \.cxh-card\.big\.held-dock:not\(\.dragging\) \{[\s\S]*?--y: calc\(var\(--selected-W\) \* 0\.75 - 50cqh\);/,
   'selected card is centered vertically on the right',
 )
 assert.match(hand, /\.cxh-card\.big \{[^}]*--y: var\(--big-y\);/s)

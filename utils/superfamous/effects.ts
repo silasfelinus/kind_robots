@@ -58,7 +58,8 @@ export function sfRoleEffect(
   role: SfPlayRoleId,
   reinforced: boolean | 1 | 2 | 3,
 ): SfEffect {
-  const level = typeof reinforced === 'boolean' ? (reinforced ? 2 : 1) : reinforced
+  const level =
+    typeof reinforced === 'boolean' ? (reinforced ? 2 : 1) : reinforced
   if (role === 'sidekick') return SIDEKICKS[attribute][level - 1]!
   if (role === 'love') return { kind: 'bonus', amount: level }
   return { kind: 'rival', renown: level + 1, armor: level - 1 }
@@ -67,7 +68,8 @@ export function sfRoleEffect(
 export const sfAttributeLabel = (attribute: SfAttributeId): string =>
   attribute.charAt(0).toUpperCase() + attribute.slice(1)
 
-const count = (value: number) => (value === 1 ? 'one' : value === 2 ? 'two' : 'three')
+const count = (value: number) =>
+  value === 1 ? 'one' : value === 2 ? 'two' : 'three'
 
 export function sfEffectText(
   effect: SfEffect,

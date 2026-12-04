@@ -12,7 +12,15 @@ import {
   sfRoleText,
   type SfPlayRoleId,
 } from './effects'
-import { sfRelationshipLevel, sfRolePoints, type SfCardKind, type SfMatch, type SfSeat, type SfShowing, type SfTier } from './match'
+import {
+  sfRelationshipLevel,
+  sfRolePoints,
+  type SfCardKind,
+  type SfMatch,
+  type SfSeat,
+  type SfShowing,
+  type SfTier,
+} from './match'
 import { SF_FORMS, sfFormArt } from './starter'
 
 export const SF_CARD_KIND_NAMES: Record<SfCardKind, string> = {

@@ -84,7 +84,9 @@
       </ul>
 
       <div class="mt-2 border border-base-300 p-2">
-        <p class="font-bold">Relationships · {{ game.rizzLeft }} unspent Rizz points</p>
+        <p class="font-bold">
+          Relationships · {{ game.rizzLeft }} unspent Rizz points
+        </p>
         <p class="text-xs opacity-75">
           Invest once per Rizz point. Level 2 costs 1, level 3 costs 3 total.
           New upgrades take effect when bids resolve.
@@ -100,19 +102,31 @@
             :disabled="!(game.bid.rolePoints[face.role] ?? 0)"
             :aria-label="'Remove pending point from ' + face.name"
             @click="game.addRolePoint(face.role, -1)"
-          >−</button>
+          >
+            −
+          </button>
           <span class="min-w-0 flex-1">
-            {{ face.name }} · Lv {{ relationshipLevel(face.points + (game.bid.rolePoints[face.role] ?? 0)) }}
+            {{ face.name }} · Lv
+            {{
+              relationshipLevel(
+                face.points + (game.bid.rolePoints[face.role] ?? 0),
+              )
+            }}
             · {{ face.points + (game.bid.rolePoints[face.role] ?? 0) }}/3
           </span>
           <button
             type="button"
             class="btn btn-square btn-xs btn-accent"
-            :disabled="game.rizzLeft < 1 || face.points + (game.bid.rolePoints[face.role] ?? 0) >= 3"
+            :disabled="
+              game.rizzLeft < 1 ||
+              face.points + (game.bid.rolePoints[face.role] ?? 0) >= 3
+            "
             :aria-label="'Invest Rizz in ' + face.name"
             :data-testid="'superfamous-rizz-' + face.role"
             @click="game.addRolePoint(face.role, 1)"
-          >+</button>
+          >
+            +
+          </button>
           <p class="w-full text-xs opacity-75">{{ face.reinforced }}</p>
         </div>
       </div>
@@ -185,7 +199,9 @@ const power = computed(() =>
 )
 const upgradeable = computed(() =>
   game.active
-    ? sfSeatRoles(game.active).filter((face) => face.signature && face.level < 3)
+    ? sfSeatRoles(game.active).filter(
+        (face) => face.signature && face.level < 3,
+      )
     : [],
 )
 

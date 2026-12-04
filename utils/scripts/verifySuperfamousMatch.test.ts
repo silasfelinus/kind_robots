@@ -421,7 +421,16 @@ assert.ok(sfResolveRound(relationships))
 assert.equal(sfRolePoints(social, 'sidekick'), 3)
 assert.equal(sfRizzLeft(social), 0)
 assert.equal(sfRelationshipLevel(sfRolePoints(social, 'sidekick')), 3)
-assert.equal(sfRolePoints(parseSfMatch(JSON.stringify(relationships))!.seats[0]!, 'sidekick'), 3)
+assert.equal(
+  sfRolePoints(
+    parseSfMatch(JSON.stringify(relationships))!.seats[0]!,
+    'sidekick',
+  ),
+  3,
+)
 for (const attribute of SF_ATTRIBUTES)
   for (const role of SF_PLAY_ROLES)
-    assert.notEqual(sfRoleText(attribute.id, role, 2), sfRoleText(attribute.id, role, 3))
+    assert.notEqual(
+      sfRoleText(attribute.id, role, 2),
+      sfRoleText(attribute.id, role, 3),
+    )

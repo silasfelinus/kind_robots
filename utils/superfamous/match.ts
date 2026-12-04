@@ -447,10 +447,13 @@ export function sfRelationshipLevel(points: number): 1 | 2 | 3 {
 
 export function sfRizzLeft(seat: SfSeat, bid?: SfBid): number {
   const invested = SF_PLAY_ROLES.reduce(
-    (total, role) => total + sfRolePoints(seat, role), 0,
+    (total, role) => total + sfRolePoints(seat, role),
+    0,
   )
-  return Math.max(0, seat.attributes.rizz - invested) -
+  return (
+    Math.max(0, seat.attributes.rizz - invested) -
     sum(Object.values(bid?.rolePoints ?? {}))
+  )
 }
 
 export function sfCanReinforceRole(seat: SfSeat, role: SfPlayRoleId): boolean {
@@ -487,7 +490,10 @@ export function sfBidError(
     if (!SF_PLAY_ROLES.includes(role as SfPlayRoleId) || !whole(points))
       return 'Relationship points must be whole numbers on a valid role.'
     const key = role as SfPlayRoleId
-    if (points > 0 && (!seat.roles[key] || sfRolePoints(seat, key) + points > 3))
+    if (
+      points > 0 &&
+      (!seat.roles[key] || sfRolePoints(seat, key) + points > 3)
+    )
       return 'That role cannot receive those relationship points.'
   }
   if (sfRizzLeft(seat, bid) < 0) return 'Not enough unspent Rizz points.'
@@ -536,7 +542,10 @@ const sidekick = (seat: SfSeat) => roleEffect(seat, 'sidekick', null)
 function tiePriority(seat: SfSeat, attribute: SfAttributeId | null): number {
   const effect = sidekick(seat)
   if (effect?.kind !== 'tie') return 0
-  if (effect.scope === 'any' || sfAttributeFor(seat.roles.sidekick!) === attribute)
+  if (
+    effect.scope === 'any' ||
+    sfAttributeFor(seat.roles.sidekick!) === attribute
+  )
     return effect.priority ?? 1
   return 0
 }
@@ -820,7 +829,9 @@ function resolveCard(
   else if (live.length > 1) {
     const tied = live.filter((showing) => showing.total === live[0]!.total)
     const priority = Math.max(
-      ...tied.map((showing) => tiePriority(match.seats[showing.seat]!, card.attribute)),
+      ...tied.map((showing) =>
+        tiePriority(match.seats[showing.seat]!, card.attribute),
+      ),
     )
     const breakers = tied.filter(
       (showing) =>
@@ -911,7 +922,9 @@ export function sfResolveRound(match: SfMatch): boolean {
       if (after > before) {
         if (!seat.reinforced.includes(role)) seat.reinforced.push(role)
         match.stats.reinforced += after - before
-        match.news.push(`${seat.name}'s ${SF_PLAY_ROLE_NAMES[role]} reaches level ${after}.`)
+        match.news.push(
+          `${seat.name}'s ${SF_PLAY_ROLE_NAMES[role]} reaches level ${after}.`,
+        )
       }
     }
     const buy = seat.bid!.buyArmor
@@ -923,8 +936,12 @@ export function sfResolveRound(match: SfMatch): boolean {
     const bid = seat.bid!
     const left = sfTokensFor(match, index) - sfBidSpent(bid)
     if (bid.reinforce) {
-      if (!seat.reinforced.includes(bid.reinforce)) seat.reinforced.push(bid.reinforce)
-      seat.rolePoints[bid.reinforce] = Math.max(1, sfRolePoints(seat, bid.reinforce))
+      if (!seat.reinforced.includes(bid.reinforce))
+        seat.reinforced.push(bid.reinforce)
+      seat.rolePoints[bid.reinforce] = Math.max(
+        1,
+        sfRolePoints(seat, bid.reinforce),
+      )
       match.stats.reinforced += 1
       match.news.push(
         `${seat.name} reinforces their ${SF_PLAY_ROLE_NAMES[bid.reinforce]}.`,

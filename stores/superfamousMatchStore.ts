@@ -77,7 +77,9 @@ export const useSuperfamousMatchStore = defineStore('superfamousMatch', () => {
       : 0,
   )
   const left = computed(() => tokens.value - sfBidSpent(bid))
-  const rizzLeft = computed(() => active.value ? sfRizzLeft(active.value, bid) : 0)
+  const rizzLeft = computed(() =>
+    active.value ? sfRizzLeft(active.value, bid) : 0,
+  )
   const armorLeft = computed(
     () =>
       (active.value?.armor ?? 0) +

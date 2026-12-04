@@ -2658,10 +2658,30 @@ export const HOLLOW_CIDER_HOUSE: StageDef = {
   }),
 }
 
+export const LIGHTHOUSE_GALLERIES: readonly MazeRoom[] = [
+  {
+    name: 'Fresnel Workshop',
+    col: 120,
+    width: 340,
+    entry: 12,
+    drip: 'right',
+    hops: [38, 65, 101, 129, 160, 198, 235, 269, 308],
+  },
+  {
+    name: 'Stormwatch Passage',
+    col: 460,
+    width: 340,
+    entry: 328,
+    drip: 'left',
+    hops: [31, 67, 88, 122, 157, 192, 226, 251, 291, 317],
+  },
+]
+
 const LIGHTHOUSE_ROOMS: readonly MazeRoom[] = [
   { name: 'Breakwater Vestibule', col: 0, drip: 'right' },
   { name: "Keeper's Study", col: 24, drip: 'left' },
   { name: 'Spiral Stair Chamber', col: 48, drip: 'right' },
+  ...LIGHTHOUSE_GALLERIES,
   { name: 'Lantern Gallery', col: 72, drip: 'left' },
 ]
 
@@ -2690,11 +2710,11 @@ export const LIGHTHOUSE_HUSH: StageDef = {
   // Secret (⇢ sky-1): the third turn of the Lantern Gallery's beam unseals
   // the roof hatch; the rungs climb past the lamp onto the outside gallery,
   // where the Bypass Valve in the lens housing waits.
-  lighthouseHatch: { room: 3, col: 92, row: 7, turns: 3 },
+  lighthouseHatch: { room: 5, col: 92, row: 7, turns: 3 },
   // Two steps of solid light lead to the elevated normal exit. Each turn
   // lights them for two seconds; the roof secret remains a separate route.
   lighthouseStair: {
-    room: 3,
+    room: 5,
     ticks: 120,
     steps: [
       { row: 18, from: 80, to: 83 },
@@ -2703,13 +2723,29 @@ export const LIGHTHOUSE_HUSH: StageDef = {
   },
   secretExit: { col: 85, row: 6 },
   rows: Array.from({ length: 24 }, (_, row) => {
-    const line: string[] = Array.from({ length: 120 }, (_, col) => {
+    const line: string[] = Array.from({ length: 800 }, (_, col) => {
       if (row >= HUSH_FLOOR_ROW || row === 7) return 'B'
-      if (
-        row >= HUSH_CEILING_ROW &&
-        (col % HUSH_ROOM_WIDTH === 0 || col % HUSH_ROOM_WIDTH === 23)
-      )
-        return 'B'
+      if (row < HUSH_CEILING_ROW) return '.'
+      if (col < 120)
+        return col % HUSH_ROOM_WIDTH === 0 || col % HUSH_ROOM_WIDTH === 23
+          ? 'B'
+          : '.'
+      const room = LIGHTHOUSE_GALLERIES.find(
+        (gallery) =>
+          col >= gallery.col && col < gallery.col + hushRoomWidth(gallery),
+      )!
+      const local = col - room.col
+      if (local === 0 || local === hushRoomWidth(room) - 1) return 'B'
+      if (room.hops?.includes(local) && row === 20) return 'B'
+      for (const hop of room.hops ?? []) {
+        const shelf = room.drip === 'right' ? 17 : 15
+        if (local >= hop + 5 && local <= hop + 10) {
+          if (row === shelf) return '='
+          if (row === shelf - 1 && (local - hop) % 3 === 2) return 'o'
+        }
+      }
+      if (row === 20 && local > 20 && local < 320 && local % 17 === 0)
+        return 'o'
       return '.'
     })
     if (row === 20) {

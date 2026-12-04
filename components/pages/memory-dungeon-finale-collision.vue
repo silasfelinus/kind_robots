@@ -182,7 +182,7 @@
             <p
               class="text-[10px] font-black uppercase tracking-widest text-[#e9c48c]"
             >
-              Ending {{ collision.ending.id + 1 }} of 32
+              Remembered ending
             </p>
             <h3 class="mt-1 text-lg font-black sm:text-2xl">
               {{ collision.ending.title }}
@@ -309,11 +309,15 @@
         />
       </section>
     </div>
-    <memory-dungeon-ending-gallery v-if="galleryOpen" @close="galleryOpen = false" />
+    <memory-dungeon-ending-gallery
+      v-if="galleryOpen"
+      @close="galleryOpen = false"
+    />
   </section>
 </template>
 
 <script setup lang="ts">
+import MemoryDungeonEndingGallery from '~/components/memory-dungeon/ending-gallery.vue'
 import { computed, onMounted, reactive, ref } from 'vue'
 import {
   useMemoryHoshimoriCollisionStore,

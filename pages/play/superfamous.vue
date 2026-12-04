@@ -37,15 +37,27 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, onUnmounted, watch } from 'vue'
 import { useSuperfamousStore } from '~/stores/superfamousStore'
+import { useSuperfamousArtStore } from '~/stores/superfamousArtStore'
+import { useUserStore } from '~/stores/userStore'
 import { SF_MENU, SF_TEXT_SCALE } from '~/utils/superfamous/frontEnd'
 
 const store = useSuperfamousStore()
+const artStore = useSuperfamousArtStore()
+const userStore = useUserStore()
 const current = computed(() =>
   SF_MENU.find((entry) => entry.id === store.screen),
 )
 const textScale = computed(() => SF_TEXT_SCALE[store.settings.textSize])
 const profileFont = 'Verdana, Geneva, Tahoma, sans-serif'
-onMounted(() => store.load())
+watch(
+  () => userStore.token || userStore.user?.token || '',
+  () => void artStore.load(),
+)
+onMounted(() => {
+  store.load()
+  void artStore.load()
+})
+onUnmounted(() => artStore.clear())
 </script>

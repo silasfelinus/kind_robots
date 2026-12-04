@@ -38,7 +38,7 @@
         class="absolute top-2 right-2 badge badge-neutral"
         data-testid="superfamous-splash-placeholder"
       >
-        Placeholder art · splash in production
+        Preview art unavailable
       </span>
     </div>
 
@@ -109,7 +109,7 @@
                   v-if="entry.art"
                   :src="entry.art"
                   alt=""
-                  class="size-6 shrink-0 border border-base-300 object-cover"
+                  class="aspect-video w-12 shrink-0 border border-base-300 object-cover"
                 />
                 <Icon v-else :name="entry.icon" class="size-4 shrink-0" />
                 <span class="link min-w-0 truncate font-bold link-primary">
@@ -224,19 +224,22 @@
 import { computed } from 'vue'
 import { useSuperfamousStore } from '~/stores/superfamousStore'
 import { useUserStore } from '~/stores/userStore'
-import { sfFrontArt } from '~/utils/superfamous/art'
+import { useSuperfamousArtStore } from '~/stores/superfamousArtStore'
 import { SF_NPC_DECK, sfPortrait } from '~/utils/superfamous/deck'
 import { SF_MENU } from '~/utils/superfamous/frontEnd'
 import { sfFormArt } from '~/utils/superfamous/starter'
 
 const store = useSuperfamousStore()
 const userStore = useUserStore()
-const splashArt = sfFrontArt('splash')
-const avatarArt = sfFrontArt('avatar')
-const menu = SF_MENU.map((entry) => ({
-  ...entry,
-  art: sfFrontArt(`menu-${entry.id}`),
-}))
+const artStore = useSuperfamousArtStore()
+const splashArt = computed(() => artStore.src('splash') ?? artStore.src('splash-plain'))
+const avatarArt = computed(() => artStore.src('avatar'))
+const menu = computed(() =>
+  SF_MENU.map((entry) => ({
+    ...entry,
+    art: artStore.src(`menu-${entry.id}`),
+  })),
+)
 const me = computed(() => store.myStarter)
 const meArt = computed(() =>
   me.value ? sfFormArt(me.value.npc.signature, 1, 'hero').url : null,

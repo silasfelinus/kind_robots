@@ -16,7 +16,7 @@ import {
   sfTopFriendEntries,
   sfVillainOfDay,
 } from '../superfamous/profile'
-import { SF_FRONT_ART, sfPendingFrontArt } from '../superfamous/art'
+import { SF_FRONT_ART_IDS } from '../superfamous/art'
 import {
   SF_ATTRIBUTES,
   SF_NPC_DECK,
@@ -116,12 +116,15 @@ for (const entry of SF_MENU) {
   if (entry.id === 'deck' || entry.id === 'settings') continue
   assert.equal(entry.state, entry.id === 'versus' ? 'ready' : 'planned')
   assert.ok(SF_PLANS[entry.id].items.length >= 4, entry.id)
-  assert.ok(`menu-${entry.id}` in SF_FRONT_ART)
+  assert.ok(`menu-${entry.id}` in SF_FRONT_ART_IDS)
 }
 assert.equal(SF_PLANS.achievements.items.length, 12)
 assert.ok(SF_SOUND_PLAN.some((cue) => cue.kind === 'music'))
 assert.ok(SF_SOUND_PLAN.some((cue) => cue.kind === 'effect'))
-assert.ok(sfPendingFrontArt().length <= Object.keys(SF_FRONT_ART).length)
+assert.equal(Object.keys(SF_FRONT_ART_IDS).length, 13)
+assert.equal(new Set(Object.values(SF_FRONT_ART_IDS)).size, 13)
+assert.equal(SF_FRONT_ART_IDS.splash, 285582)
+assert.equal(SF_FRONT_ART_IDS['menu-versus'], 285587)
 
 assert.deepEqual(parseSfSettings(null), SF_DEFAULT_SETTINGS)
 assert.deepEqual(parseSfSettings('not json'), SF_DEFAULT_SETTINGS)

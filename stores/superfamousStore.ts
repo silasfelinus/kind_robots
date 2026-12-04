@@ -16,6 +16,7 @@ import {
 import {
   parseSfProfile,
   sfAssignFriend,
+  sfCanReinforce,
   sfEmptyTopFriends,
   sfOpenSlot,
   sfRemoveFriend,
@@ -23,6 +24,7 @@ import {
   sfSlotOf,
   sfTopFriendEntries,
   sfVillainOfDay,
+  type SfSlotId,
   type SfTopFriends,
   type SfTopSize,
 } from '~/utils/superfamous/profile'
@@ -83,6 +85,7 @@ export const useSuperfamousStore = defineStore('superfamous', () => {
 
   const topSize = ref<SfTopSize>(4)
   const friends = reactive<SfTopFriends>(sfEmptyTopFriends())
+  const reinforced = ref<SfSlotId[]>([])
   const villainDay = ref(0)
   const me = ref<SignaturePowerId | null>(null)
   const starterSeed = ref(1)
@@ -112,12 +115,20 @@ export const useSuperfamousStore = defineStore('superfamous', () => {
       : today
   })
   const topFriends = computed(() =>
-    sfTopFriendEntries({ size: topSize.value, friends }, villain.value),
+    sfTopFriendEntries(
+      { size: topSize.value, friends, reinforced: reinforced.value },
+      villain.value,
+    ),
   )
   const friendComments = computed(() =>
     topFriends.value.filter((entry) => entry.npc),
   )
   const selectedSlot = computed(() => sfSlotOf(friends, selected.value))
+  const selectedReinforced = computed(() =>
+    Boolean(
+      selectedSlot.value && reinforced.value.includes(selectedSlot.value.id),
+    ),
+  )
   const selectedRoleStatus = computed(() =>
     sfRoleStatus(friends, selected.value, role.value),
   )
@@ -134,6 +145,7 @@ export const useSuperfamousStore = defineStore('superfamous', () => {
       const profile = parseSfProfile(localStorage.getItem(SF_PROFILE_KEY))
       topSize.value = profile.size
       Object.assign(friends, profile.friends)
+      reinforced.value = profile.reinforced
       me.value = profile.me
     } catch {
       storageWarning.value =
@@ -161,7 +173,12 @@ export const useSuperfamousStore = defineStore('superfamous', () => {
     try {
       localStorage.setItem(
         SF_PROFILE_KEY,
-        JSON.stringify({ size: topSize.value, friends, me: me.value }),
+        JSON.stringify({
+          size: topSize.value,
+          friends,
+          me: me.value,
+          reinforced: reinforced.value,
+        }),
       )
       storageWarning.value = ''
     } catch {
@@ -184,6 +201,13 @@ export const useSuperfamousStore = defineStore('superfamous', () => {
 
   function clearFriends() {
     Object.assign(friends, sfEmptyTopFriends())
+    reinforced.value = []
+    saveProfile()
+  }
+
+  function reinforce(slotId: SfSlotId) {
+    if (!sfCanReinforce(friends, reinforced.value, slotId)) return
+    reinforced.value = [...reinforced.value, slotId]
     saveProfile()
   }
 
@@ -197,7 +221,10 @@ export const useSuperfamousStore = defineStore('superfamous', () => {
     if (!starterPick.value) return
     const signature = starterPick.value.npc.signature
     const held = sfSlotOf(friends, signature)
-    if (held) Object.assign(friends, sfRemoveFriend(friends, held.id))
+    if (held) {
+      Object.assign(friends, sfRemoveFriend(friends, held.id))
+      reinforced.value = reinforced.value.filter((id) => id !== held.id)
+    }
     me.value = signature
     saveProfile()
   }
@@ -307,6 +334,7 @@ export const useSuperfamousStore = defineStore('superfamous', () => {
     topFriends,
     friendComments,
     selectedSlot,
+    selectedReinforced,
     selectedRoleStatus,
     load,
     saveSettings,
@@ -317,6 +345,7 @@ export const useSuperfamousStore = defineStore('superfamous', () => {
     setTopSize,
     addFriend,
     clearFriends,
+    reinforce,
     dealStarter,
     chooseStarter,
     resetStarter,

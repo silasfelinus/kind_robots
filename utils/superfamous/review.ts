@@ -40,6 +40,7 @@ export function buildSfReview(input: unknown): SfReview | null {
     `Role: ${role.name}`,
     `Attribute: ${npc.attribute}`,
     `Draft effect: ${current?.effect ?? 'none'}`,
+    `Draft reinforced effect: ${current?.reinforced ?? 'none'}`,
     `Current art: ${current?.art ?? 'none'}`,
     '',
     kind === 'power' ? 'Proposed power for this role:' : 'Art revamp request:',

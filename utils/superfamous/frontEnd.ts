@@ -119,6 +119,11 @@ export const SF_PLANS: Record<
           'Discover powers, draft a sidekick, a love interest and a nemesis, and chase headlines.',
       },
       {
+        title: 'Reinforce your cast',
+        detail:
+          'Put tokens on one of your own roles to upgrade it for good. Every character has a stronger bonus once their role is reinforced.',
+      },
+      {
         title: 'Face the grand villain',
         detail:
           'Round eight is the final confrontation. Fail and the villain tops the standings.',

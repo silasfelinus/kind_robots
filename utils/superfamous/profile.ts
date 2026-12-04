@@ -105,6 +105,18 @@ export interface SfProfile {
   size: SfTopSize
   friends: SfTopFriends
   me: SignaturePowerId | null
+  reinforced: SfSlotId[]
+}
+
+export function sfCanReinforce(
+  friends: SfTopFriends,
+  reinforced: readonly SfSlotId[],
+  slotId: SfSlotId,
+): boolean {
+  const slot = SF_FRIEND_SLOTS.find((entry) => entry.id === slotId)
+  return Boolean(
+    slot && !slot.locked && friends[slotId] && !reinforced.includes(slotId),
+  )
 }
 
 export function sfEmptyTopFriends(): SfTopFriends {
@@ -177,6 +189,7 @@ export function parseSfProfile(raw: string | null): SfProfile {
     size: 4,
     friends: sfEmptyTopFriends(),
     me: null,
+    reinforced: [],
   }
   if (!raw) return profile
   try {
@@ -184,6 +197,7 @@ export function parseSfProfile(raw: string | null): SfProfile {
       size?: unknown
       me?: unknown
       friends?: Record<string, unknown>
+      reinforced?: unknown
     }
     if (data.size === 8) profile.size = 8
     const known = new Set<string>(SF_NPC_DECK.map((npc) => npc.signature))
@@ -204,8 +218,20 @@ export function parseSfProfile(raw: string | null): SfProfile {
         value as SignaturePowerId,
       )
     }
+    const wanted = Array.isArray(data.reinforced) ? data.reinforced : []
+    for (const slot of SF_FRIEND_SLOTS)
+      if (
+        wanted.includes(slot.id) &&
+        sfCanReinforce(profile.friends, profile.reinforced, slot.id)
+      )
+        profile.reinforced.push(slot.id)
   } catch {
-    return { size: 4, friends: sfEmptyTopFriends(), me: null }
+    return {
+      size: 4,
+      friends: sfEmptyTopFriends(),
+      me: null,
+      reinforced: [],
+    }
   }
   return profile
 }
@@ -215,10 +241,12 @@ export interface SfTopFriendEntry {
   npc: SfNpc | null
   name: string
   art: string | null
+  reinforced: boolean
+  canReinforce: boolean
 }
 
 export function sfTopFriendEntries(
-  profile: Pick<SfProfile, 'size' | 'friends'>,
+  profile: Pick<SfProfile, 'size' | 'friends' | 'reinforced'>,
   villain: SfNpc,
 ): SfTopFriendEntry[] {
   return sfSlotsFor(profile.size).map((slot) => {
@@ -231,6 +259,12 @@ export function sfTopFriendEntries(
       npc,
       name: npc ? (villainous ? npc.villainAlias : npc.alias) : '',
       art: npc?.roles.find((entry) => entry.role.id === slot.role)?.art ?? null,
+      reinforced: profile.reinforced.includes(slot.id),
+      canReinforce: sfCanReinforce(
+        profile.friends,
+        profile.reinforced,
+        slot.id,
+      ),
     }
   })
 }

@@ -82,6 +82,17 @@
         </p>
         <p class="opacity-70">{{ active.role.purpose }}</p>
         <p class="mt-1 text-sm">{{ active.effect }}</p>
+        <p
+          v-if="active.reinforced"
+          class="mt-1 border-l-2 border-accent pl-2"
+          :class="{ 'opacity-70': !isReinforced }"
+          data-testid="superfamous-reinforced-effect"
+        >
+          <span class="font-bold text-accent">
+            {{ isReinforced ? 'Reinforced:' : 'If reinforced:' }}
+          </span>
+          {{ active.reinforced }}
+        </p>
         <p v-if="flavor" class="mt-1 italic opacity-75">{{ flavor }}</p>
         <p v-if="active.role.id === 'grand-villain'" class="mt-2 opacity-70">
           Nobody picks the Grand Villain. They add everyone first.
@@ -142,7 +153,7 @@
         kind="power"
         :signature="npc.signature"
         :role="active.role.id"
-        :initial="active.effect"
+        :initial="reviewDraft"
         label="Edit this role's power and submit"
       />
       <superfamous-review-note
@@ -172,6 +183,16 @@ const active = computed(
     npc.value.roles[0]!,
 )
 const powers = computed(() => sfPowerLine(npc.value.signature))
+const isReinforced = computed(
+  () =>
+    store.selectedReinforced &&
+    store.selectedSlot?.role === active.value.role.id,
+)
+const reviewDraft = computed(() =>
+  active.value.reinforced
+    ? active.value.effect + '\nReinforced: ' + active.value.reinforced
+    : active.value.effect,
+)
 const flavor = computed(() =>
   active.value.role.id === 'sidekick'
     ? npc.value.sidekickLine

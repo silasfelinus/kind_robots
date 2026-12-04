@@ -168,6 +168,57 @@ const DRAFT_EFFECTS: Record<
   },
 }
 
+export const SF_REINFORCE_COST = 2
+
+const REINFORCED_EFFECTS: Record<
+  SfAttributeId,
+  Record<Exclude<SfRoleId, 'grand-villain'>, string>
+> = {
+  strength: {
+    sidekick: 'Once a round, win any tied showdown.',
+    love: 'Lose a showdown and keep two committed tokens.',
+    nemesis: 'Rampage lasts two rounds, and your own Patrols are spared.',
+    'nemesis-partner': "Shove two rival tokens off a card you're both on.",
+    team: 'Training cards cost you one token less, and tied Training goes to you.',
+  },
+  psychic: {
+    sidekick: 'Before you bid, learn how many players are on two cards.',
+    love: 'Your psychic reads also show Plot Armor, and you get one more read.',
+    nemesis: 'Static: next round nobody but you may use a read or a reveal.',
+    'nemesis-partner': 'One rival re-seals a bid two tokens short.',
+    team: 'Learn the next two cards the grand villain adds.',
+  },
+  magic: {
+    sidekick: 'Twice a game, turn one committed token into Plot Armor.',
+    love: 'Take a power of any attribute one level early.',
+    nemesis: 'Hex: you choose the attribute every showdown uses next round.',
+    'nemesis-partner': "Curse one rival's support card for two rounds.",
+    team: 'Gain two Credits whenever anyone gains a power.',
+  },
+  intellect: {
+    sidekick: 'Support cards cost you two Credits less.',
+    love: 'Your invention power counts as one level higher.',
+    nemesis: "Blackout: next round nobody's support cards work but yours.",
+    'nemesis-partner': "Disable two of a rival's support cards for a round.",
+    team: 'Gain two Credits at the start of each round.',
+  },
+  agility: {
+    sidekick:
+      'After the reveal, move up to two of your tokens to an empty card.',
+    love: 'Once a round, Plot Armor you spend comes back, win or lose.',
+    nemesis: 'Heist: you choose which opportunity card vanishes next round.',
+    'nemesis-partner': 'Take two Credits from a rival when you tie.',
+    team: 'Place two tokens after everyone else has revealed.',
+  },
+  rizz: {
+    sidekick: 'Media cards pay you two more Renown.',
+    love: 'Gain two Renown whenever either of you makes a headline.',
+    nemesis: 'Scandal: publicity rewards are doubled for two rounds.',
+    'nemesis-partner': "One rival's next headline pays two less.",
+    team: 'Gain two Credits for every headline you earn.',
+  },
+}
+
 export interface SfScheme {
   id: string
   name: string
@@ -219,6 +270,7 @@ const SCHEME_BY_ORIGIN: Record<PowerOriginId, string> = {
 export interface SfNpcRole {
   role: SfRole
   effect: string
+  reinforced: string | null
   art: string | null
 }
 
@@ -307,6 +359,10 @@ export function sfNpc(signature: SignaturePowerId): SfNpc {
         role.id === 'grand-villain'
           ? `${scheme.name}. ${scheme.plan}`
           : DRAFT_EFFECTS[attribute][role.id],
+      reinforced:
+        role.id === 'grand-villain'
+          ? null
+          : REINFORCED_EFFECTS[attribute][role.id],
       art: sfPortrait(signature, role.portrait),
     })),
   }

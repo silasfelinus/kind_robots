@@ -4,6 +4,7 @@ import {
   parseSfProfile,
   SF_FRIEND_SLOTS,
   sfAssignFriend,
+  sfCanReinforce,
   sfEmptyTopFriends,
   sfOpenSlot,
   sfRemoveFriend,
@@ -17,6 +18,7 @@ import { SF_FRONT_ART, sfPendingFrontArt } from '../superfamous/art'
 import {
   SF_ATTRIBUTES,
   SF_NPC_DECK,
+  SF_REINFORCE_COST,
   SF_ROLES,
   SF_SCHEMES,
   sfDeckCounts,
@@ -341,5 +343,37 @@ for (const npc of SF_NPC_DECK) {
   assert.ok(line[0]!.name, npc.signature)
 }
 assert.ok(!friendsList.includes('removeFriend'))
+
+for (const npc of SF_NPC_DECK)
+  for (const entry of npc.roles) {
+    if (entry.role.id === 'grand-villain') {
+      assert.equal(entry.reinforced, null)
+      continue
+    }
+    assert.ok(entry.reinforced, npc.signature + ' ' + entry.role.id)
+    assert.notEqual(entry.reinforced, entry.effect)
+  }
+assert.equal(SF_REINFORCE_COST, 2)
+let cast = sfAssignFriend(sfEmptyTopFriends(), 'sidekick', first)
+assert.equal(sfCanReinforce(cast, [], 'sidekick'), true)
+assert.equal(sfCanReinforce(cast, ['sidekick'], 'sidekick'), false)
+assert.equal(sfCanReinforce(cast, [], 'love'), false)
+assert.equal(sfCanReinforce(cast, [], 'grand-villain'), false)
+cast = sfAssignFriend(cast, 'love', second)
+const kept = parseSfProfile(
+  JSON.stringify({
+    friends: cast,
+    reinforced: ['love', 'nemesis', 'grand-villain', 'love'],
+  }),
+)
+assert.deepEqual(kept.reinforced, ['love'])
+const shown = sfTopFriendEntries(kept, villain)
+assert.equal(shown.find((entry) => entry.slot.id === 'love')!.reinforced, true)
+assert.equal(
+  shown.find((entry) => entry.slot.id === 'sidekick')!.canReinforce,
+  true,
+)
+assert.equal(shown.find((entry) => entry.slot.locked)!.canReinforce, false)
+assert.ok(friendsList.includes('store.reinforce'))
 
 console.log('Superfamous front end: OK')

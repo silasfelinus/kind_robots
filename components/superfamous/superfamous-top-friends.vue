@@ -12,8 +12,9 @@
             <span class="text-error">{{ filled }}</span>
             of {{ store.topFriends.length }} top friends.
           </span>
-          Each slot is a role, and everyone can see your cast. In a game a role
-          is a role: whoever takes it keeps it.
+          Each slot is a role, and everyone can see your cast. A role is a role:
+          whoever takes it keeps it. Put tokens on a role in your bid to
+          reinforce it and unlock its upgraded bonus.
         </p>
         <div class="join" role="group" aria-label="Top Friends size">
           <button
@@ -66,6 +67,22 @@
           <span v-if="entry.slot.locked" class="text-[0.65rem] opacity-70">
             {{ entry.slot.invite }}
           </span>
+          <span
+            v-else-if="entry.reinforced"
+            class="badge badge-xs badge-accent"
+            :data-testid="'superfamous-reinforced-' + entry.slot.id"
+          >
+            Reinforced
+          </span>
+          <button
+            v-else-if="entry.canReinforce"
+            type="button"
+            class="link text-[0.65rem] link-primary"
+            :data-testid="'superfamous-reinforce-' + entry.slot.id"
+            @click="store.reinforce(entry.slot.id)"
+          >
+            Reinforce · {{ cost }} tokens
+          </button>
         </li>
       </ol>
       <button
@@ -84,10 +101,12 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useSuperfamousStore } from '~/stores/superfamousStore'
+import { SF_REINFORCE_COST } from '~/utils/superfamous/deck'
 import { SF_TOP_SIZES } from '~/utils/superfamous/profile'
 
 const store = useSuperfamousStore()
 const sizes = SF_TOP_SIZES
+const cost = SF_REINFORCE_COST
 const filled = computed(
   () => store.topFriends.filter((entry) => entry.npc).length,
 )

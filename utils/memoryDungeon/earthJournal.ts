@@ -8,8 +8,10 @@ import {
 } from './overworldEventCatalog'
 import type { EarthReality } from './earthAct'
 import type { SeaReality } from './seaAct'
+import { EARTH_PHOTOS, type EarthChronicle } from './chronicle'
 
-type JourneyReality = EarthReality | SeaReality | 'e09' | 'e10' | 'e11' | 'e12'
+export type CollisionReality = 'e09' | 'e10' | 'e11' | 'e12'
+type JourneyReality = EarthReality | SeaReality | CollisionReality
 
 export type EarthJournalAction =
   | { type: 'travel'; key: string }
@@ -57,6 +59,34 @@ export function replayEarthJournal(
     }
   }
   return { progress, position }
+}
+
+/**
+ * Recover the two fixed photos from a legal collision journal. The caller
+ * must first validate the campaign entry gate using the collision reducer.
+ * A revealed coordinate, forged decision or unrelated world earns nothing.
+ */
+export function reconcileCollisionEarthChronicle(
+  original: EarthChronicle,
+  reality: CollisionReality,
+  journal: unknown,
+): EarthChronicle {
+  const replayed = replayEarthJournal(reality, journal)
+  if (!replayed) return original
+  const found = new Set(original.found)
+  for (const photo of EARTH_PHOTOS) {
+    if (photo.experience !== reality) continue
+    const event = worldEvent(reality, photo.site)
+    if (
+      event?.photographId === photo.id &&
+      event.choices.some(
+        (choice) => choice.id === replayed.progress.choices[photo.site],
+      )
+    )
+      found.add(photo.id)
+  }
+  if (found.size === original.found.length) return original
+  return { ...original, found: [...found].sort() }
 }
 
 /**

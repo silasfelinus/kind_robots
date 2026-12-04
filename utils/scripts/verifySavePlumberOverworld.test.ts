@@ -22,6 +22,7 @@ import {
   GEAR_COURSE_CODES,
   DRIP_PARLOUR,
   LIGHTHOUSE_HUSH,
+  LIGHTHOUSE_GALLERIES,
   RUSTBOLT_KEEP,
   PRESSROOM_KEEP,
   BARNACLE_BULWARK,
@@ -34,6 +35,8 @@ import {
   HUSH_DOOR_OFFSETS,
   HUSH_FLOOR_ROW,
   hushDestination,
+  hushDoorOffset,
+  hushRoomWidth,
   parseStage,
   SOLID_BLOCK,
   SOLID_GATE,
@@ -1879,14 +1882,66 @@ assert.ok(GEAR_COURSE_CODES.includes('2-h'))
 assert.ok(!nodeReachable('2-4', { done: ['2-1', '2-2', '2-3'] }))
 assert.ok(nodeReachable('2-4', { done: ['2-1', '2-2', '2-3', '2-h'] }))
 
-// A real-input tour through the lighthouse's four lens chambers.
+function lighthouseRoomContains(run: PlumberRun, index: number) {
+  const room = LIGHTHOUSE_HUSH.mazeRooms![index]!
+  return (
+    run.hero.x >= room.col * TILE &&
+    run.hero.x < (room.col + hushRoomWidth(room)) * TILE
+  )
+}
+
+function walkLighthouse(
+  run: PlumberRun,
+  col: number,
+  frame: (held?: ArcadeButton[], pressed?: ArcadeButton[]) => void,
+  rest: (ticks?: number) => void,
+) {
+  const x = (col + 0.5) * TILE
+  const direction = x > run.hero.x ? 1 : -1
+  const room = LIGHTHOUSE_GALLERIES.find(
+    (gallery) =>
+      col >= gallery.col && col < gallery.col + hushRoomWidth(gallery),
+  )
+  const obstacles = (room?.hops ?? []).map(
+    (hop) => (room!.col + hop) * TILE + TILE / 2,
+  )
+  let hold = 0
+  for (let i = 0; i < (room ? 12000 : 300); i++) {
+    const error = x - run.hero.x - run.hero.vx * (room ? 4 : 3)
+    if (Math.abs(error) < 2 && (!room || run.ground)) break
+    const held: ArcadeButton[] = []
+    if (room) {
+      if (error > 3) held.push('right')
+      if (error < -3) held.push('left')
+    } else held.push(error > 0 ? 'right' : 'left')
+    const approach = obstacles.some((obstacle) => {
+      const distance = (obstacle - run.hero.x) * direction
+      return distance >= 0 && distance < 42
+    })
+    const jump = hold === 0 && run.ground && approach
+    if (jump) hold = 24
+    if (hold > 0) {
+      held.push('a')
+      hold--
+    }
+    frame(held, jump ? ['a'] : [])
+  }
+  rest()
+  assert.ok(Math.abs(run.hero.x - x) < 8, 'reaches tile ' + col)
+  assert.ok(run.ground)
+}
+
+// Real-input tour through the six lens chambers, including both long wings.
 {
   const rooms = LIGHTHOUSE_HUSH.mazeRooms!
   const lighthouse = new PlumberRun(
     { rng: () => 0.5, sound: { play() {} }, demo: false, hiScore: 0 },
     { customLevel: LIGHTHOUSE_HUSH },
   )
+  let frames = 0
+  let galleryTicks = 0
   function frame(held: ArcadeButton[] = [], pressed: ArcadeButton[] = []) {
+    frames++
     const input = emptyInput()
     for (const key of held) input.held[key] = true
     for (const key of pressed) input.pressed[key] = true
@@ -1896,18 +1951,10 @@ assert.ok(nodeReachable('2-4', { done: ['2-1', '2-2', '2-3', '2-h'] }))
     for (let i = 0; i < ticks; i++) frame()
   }
   function walk(col: number) {
-    const x = (col + 0.5) * TILE
-    for (let i = 0; i < 300; i++) {
-      const error = x - lighthouse.hero.x - lighthouse.hero.vx * 3
-      if (Math.abs(error) < 2) break
-      frame([error > 0 ? 'right' : 'left'])
-    }
-    rest()
-    assert.ok(Math.abs(lighthouse.hero.x - x) < 8, 'reaches tile ' + col)
-    assert.ok(lighthouse.ground)
+    walkLighthouse(lighthouse, col, frame, rest)
   }
   function door(room: number, side: 'left' | 'right') {
-    walk(rooms[room]!.col + HUSH_DOOR_OFFSETS[side])
+    walk(rooms[room]!.col + hushDoorOffset(rooms[room]!, side))
     frame(['down'], ['down'])
     rest()
   }
@@ -1918,8 +1965,12 @@ assert.ok(nodeReachable('2-4', { done: ['2-1', '2-2', '2-3', '2-h'] }))
     const forward = room.drip
     const back = forward === 'right' ? 'left' : 'right'
     assert.equal(lighthouse.hushDripNow(index), back)
-    door(index, forward)
-    assert.equal(Math.floor(lighthouse.hero.x / (24 * TILE)), index)
+    const gallery = hushRoomWidth(room) > 24
+    const started = frames
+    if (!gallery) {
+      door(index, forward)
+      assert.ok(lighthouseRoomContains(lighthouse, index))
+    }
     walk(room.col + 12)
     frame(['right'])
     rest()
@@ -2005,7 +2056,8 @@ assert.ok(nodeReachable('2-4', { done: ['2-1', '2-2', '2-3', '2-h'] }))
     }
     if (index < rooms.length - 1) {
       door(index, forward)
-      assert.equal(Math.floor(lighthouse.hero.x / (24 * TILE)), index + 1)
+      assert.ok(lighthouseRoomContains(lighthouse, index + 1))
+      if (gallery) galleryTicks += frames - started
     } else {
       const stair = LIGHTHOUSE_HUSH.lighthouseStair!
       for (const step of stair.steps)
@@ -2054,6 +2106,10 @@ assert.ok(nodeReachable('2-4', { done: ['2-1', '2-2', '2-3', '2-h'] }))
   }
   assert.ok(lighthouse.checkpoints[0]?.reached, 'keeper study checkpoint')
   assert.equal(lighthouse.deaths, 0)
+  assert.ok(galleryTicks >= 3000, 'both long wings must be traversed')
+  console.log(
+    `Lighthouse Hush scripted clear with cellar: ${(frames / 60).toFixed(1)}s; wings ${(galleryTicks / 60).toFixed(1)}s`,
+  )
 }
 
 // The Lighthouse secret: the Lantern Gallery's third beam turn unseals the
@@ -2077,18 +2133,10 @@ assert.ok(nodeReachable('2-4', { done: ['2-1', '2-2', '2-3', '2-h'] }))
     for (let i = 0; i < ticks; i++) frame()
   }
   function walk(col: number) {
-    const x = (col + 0.5) * TILE
-    for (let i = 0; i < 300; i++) {
-      const error = x - run.hero.x - run.hero.vx * 3
-      if (Math.abs(error) < 2) break
-      frame([error > 0 ? 'right' : 'left'])
-    }
-    rest()
-    assert.ok(Math.abs(run.hero.x - x) < 8, 'reaches tile ' + col)
-    assert.ok(run.ground)
+    walkLighthouse(run, col, frame, rest)
   }
   function door(room: number, side: 'left' | 'right') {
-    walk(rooms[room]!.col + HUSH_DOOR_OFFSETS[side])
+    walk(rooms[room]!.col + hushDoorOffset(rooms[room]!, side))
     frame(['down'], ['down'])
     rest()
   }
@@ -2109,7 +2157,7 @@ assert.ok(nodeReachable('2-4', { done: ['2-1', '2-2', '2-3', '2-h'] }))
     stormLens(index)
     door(index, rooms[index]!.drip)
   }
-  assert.equal(Math.floor(run.hero.x / (24 * TILE)), hatch.room)
+  assert.ok(lighthouseRoomContains(run, hatch.room))
   const floorY = run.hero.y
   // Sealed: the rungs end under the roof and she cannot get out.
   walk(hatch.col)

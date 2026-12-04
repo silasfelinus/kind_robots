@@ -492,7 +492,11 @@ const COLLECTIBLE_PHOTO_IDS = new Set(
       photo.experience === 'e05' ||
       photo.experience === 'e06' ||
       HOSHIMORI_PHOTO_IDS.has(photo.id) ||
-      HOSHIMORI_NIGHT_PHOTO_IDS.has(photo.id),
+      HOSHIMORI_NIGHT_PHOTO_IDS.has(photo.id) ||
+      photo.experience === 'e09' ||
+      photo.experience === 'e10' ||
+      photo.experience === 'e11' ||
+      photo.experience === 'e12',
   ).map((photo) => photo.id),
 )
 const PLAYABLE_SCENE_CHOICES: Record<

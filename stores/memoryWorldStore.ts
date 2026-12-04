@@ -205,7 +205,11 @@ import {
   restoreMemoryAchievements,
 } from '~/utils/memoryDungeon/achievements'
 import type { EarthReality } from '~/utils/memoryDungeon/earthAct'
-import type { EarthJournalAction } from '~/utils/memoryDungeon/earthJournal'
+import {
+  reconcileCollisionEarthChronicle,
+  type CollisionReality,
+  type EarthJournalAction,
+} from '~/utils/memoryDungeon/earthJournal'
 import type { HoshimoriWarmProgress } from '~/utils/memoryDungeon/hoshimoriWarm'
 import type { FurnaceProgress } from '~/utils/memoryDungeon/furnaceOfNames'
 import type { NightProgress } from '~/utils/memoryDungeon/hoshimoriNight'
@@ -752,11 +756,26 @@ export const useMemoryWorldStore = defineStore('memoryWorld', () => {
     return true
   }
 
+  function syncCollisionEarthPhotos(
+    reality: CollisionReality,
+    journal: readonly EarthJournalAction[],
+  ): void {
+    const next = reconcileCollisionEarthChronicle(
+      earthChronicle.value,
+      reality,
+      journal,
+    )
+    if (next === earthChronicle.value) return
+    earthChronicle.value = next
+    persistEarthChronicle()
+  }
+
   function syncBriarCollisionJournal(
     journal: readonly EarthJournalAction[],
   ): boolean {
     const next = recoverBriarCollisionFromJournal(campaign.value, journal)
     if (!next) return false
+    syncCollisionEarthPhotos('e09', journal)
     if (next !== campaign.value) {
       campaign.value = next
       persistReality()
@@ -769,6 +788,7 @@ export const useMemoryWorldStore = defineStore('memoryWorld', () => {
   ): boolean {
     const next = concludeBriarCollisionFromJournal(campaign.value, journal)
     if (!next) return false
+    syncCollisionEarthPhotos('e09', journal)
     campaign.value = next
     persistReality()
     return true
@@ -786,6 +806,7 @@ export const useMemoryWorldStore = defineStore('memoryWorld', () => {
       briarJournal,
     )
     if (!next) return false
+    syncCollisionEarthPhotos('e10', journal)
     if (next !== campaign.value) {
       campaign.value = next
       persistReality()
@@ -807,6 +828,7 @@ export const useMemoryWorldStore = defineStore('memoryWorld', () => {
       verdict,
     )
     if (!next) return false
+    syncCollisionEarthPhotos('e10', journal)
     campaign.value = next
     persistReality()
     return true
@@ -822,6 +844,7 @@ export const useMemoryWorldStore = defineStore('memoryWorld', () => {
       journal,
     )
     if (!next) return false
+    syncCollisionEarthPhotos(finale, journal)
     if (next !== campaign.value) {
       campaign.value = next
       persistReality()
@@ -841,6 +864,7 @@ export const useMemoryWorldStore = defineStore('memoryWorld', () => {
       decision,
     )
     if (!next) return false
+    syncCollisionEarthPhotos(finale, journal)
     campaign.value = next
     persistReality()
     return true

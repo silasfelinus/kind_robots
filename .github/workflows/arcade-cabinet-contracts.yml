@@ -236,6 +236,13 @@ jobs:
           node utils/scripts/verifyPetalPostCabinet.browser.test.mjs
         env:
           PETAL_POST_SHOTS: cabinet-contract-shots/petal-post
+      - name: Seed Burst — season and finale regressions, all 37 Tour stages at 390/768/1440
+        if: always()
+        run: |
+          npx tsx utils/scripts/verifyCabinetSeedBurstSeasons.test.ts
+          node utils/scripts/verifySeedBurstCabinet.browser.test.mjs
+        env:
+          SEED_BURST_SHOTS: cabinet-contract-shots/seed-burst
       - name: Preserve cabinet states
         if: always()
         uses: actions/upload-artifact@v4

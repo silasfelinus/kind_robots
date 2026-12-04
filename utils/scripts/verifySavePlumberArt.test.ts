@@ -22,6 +22,7 @@ import {
   keyOutBackground,
   keyedSprite,
   plumberHeroine,
+  plumberSpritePocketArea,
   plumberStageArt,
   plumberStageSlug,
   setPlumberHeroine,
@@ -206,6 +207,59 @@ assert.equal(
   keyOutBackground(new Uint8ClampedArray(16 * 4).fill(255), 4, 4),
   null,
 )
+
+// A spoked wheel leaves backdrop sealed between its spokes. Only art that
+// asks for pocket keying loses it, and small highlights always survive.
+function wheel(size: number) {
+  const pixels = new Uint8ClampedArray(size * size * 4).fill(255)
+  const paint = (x: number, y: number, rgb: [number, number, number]) => {
+    const i = (y * size + x) * 4
+    pixels[i] = rgb[0]
+    pixels[i + 1] = rgb[1]
+    pixels[i + 2] = rgb[2]
+  }
+  for (let y = 4; y < 20; y++)
+    for (let x = 4; x < 20; x++) paint(x, y, [31, 58, 61])
+  for (let y = 7; y < 11; y++)
+    for (let x = 7; x < 11; x++) paint(x, y, [250, 251, 249])
+  paint(15, 15, [255, 255, 255])
+  paint(16, 15, [255, 255, 255])
+  return pixels
+}
+const alphaAt = (pixels: Uint8ClampedArray, x: number, y: number) =>
+  pixels[(y * 24 + x) * 4 + 3]
+{
+  const plain = wheel(24)
+  const plainBox = keyOutBackground(plain, 24, 24)
+  assert.equal(alphaAt(plain, 8, 8), 255, 'default keying keeps a spoke gap')
+  const spoked = wheel(24)
+  const spokedBox = keyOutBackground(spoked, 24, 24, undefined, 12)
+  assert.deepEqual(spokedBox, plainBox, 'pockets never change the crop')
+  assert.deepEqual(spokedBox, { left: 4, top: 4, right: 19, bottom: 19 })
+  for (let y = 7; y < 11; y++)
+    for (let x = 7; x < 11; x++)
+      assert.equal(alphaAt(spoked, x, y), 0, `spoke gap ${x},${y} is clear`)
+  assert.equal(alphaAt(spoked, 15, 15), 255, 'a two-pixel highlight survives')
+  assert.equal(alphaAt(spoked, 16, 15), 255)
+  assert.equal(alphaAt(spoked, 12, 12), 255, 'the wheel itself stays opaque')
+  assert.equal(alphaAt(spoked, 0, 0), 0)
+  const large = wheel(24)
+  keyOutBackground(large, 24, 24, undefined, 17)
+  assert.equal(alphaAt(large, 8, 8), 255, 'a gap under the area floor stays')
+}
+
+// Only Foreman Flange's two stills ask for pocket keying.
+for (const keeper of Object.values(FOREMAN_DELIVERY_CANDIDATES))
+  assert.equal(plumberSpritePocketArea(keeper.path), 12)
+for (const src of [
+  PLUMBER_ART.enemy('rivet-roller'),
+  PLUMBER_ART.enemy('teacup-haunt'),
+  PLUMBER_ART.boss('madame-pressure', 'idle'),
+  PLUMBER_ART.anim('foreman-flange-attack'),
+  BLUEBELL_GEN2_ART.fortress.path,
+  'toString',
+])
+  assert.equal(plumberSpritePocketArea(src), 0)
 
 assert.equal(
   stagePlate(plumberStageArt('1-1')!),

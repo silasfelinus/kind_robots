@@ -956,7 +956,7 @@ console.log('Slime City Chromebook duel layout contract PASS')
     duel,
     /\.cxh:not\(\.open\) \.cxh-card:not\(\.big\)\) \{\s*opacity: 0;\s*visibility: hidden;/,
   )
-  assert.match(duel, /--pvp-preview-width: var\(--W\)/)
+  assert.match(duel, /--pvp-preview-width: var\(--selected-W\)/)
   assert.match(duel, /--x: var\(--preview-offset\);/)
   assert.match(duel, /--y: calc\(var\(--pvp-preview-width\) \* 0\.75 - 50cqh\)/)
   assert.match(

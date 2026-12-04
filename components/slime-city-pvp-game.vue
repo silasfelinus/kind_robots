@@ -3022,11 +3022,11 @@ watch(
   }
 }
 .scpvp-arena :deep(.cxh) {
-  --preview-center: calc(100% - 0.6rem - var(--W) / 2);
-  --preview-offset: calc(50cqw - 0.6rem - var(--W) / 2);
+  --preview-center: calc(100% - 0.6rem - var(--pvp-preview-width) / 2);
+  --preview-offset: calc(50cqw - 0.6rem - var(--pvp-preview-width) / 2);
   overflow: visible;
   z-index: 15;
-  --pvp-preview-width: var(--W);
+  --pvp-preview-width: var(--selected-W);
 }
 .scpvp-arena :deep(.cxh:not(.open) .cxh-card:not(.big)) {
   opacity: 0;
@@ -3053,17 +3053,16 @@ watch(
 .scpvp-arena :deep(.cxh .cxh-levels.docked) {
   left: var(--preview-center);
   right: auto;
-  top: max(0.25rem, calc(50% - var(--pvp-preview-width) * 0.75 - 4.6rem));
   transform: translateX(-50%);
 }
 @media (min-width: 691px) and (orientation: landscape) {
   .scpvp-arena :deep(.cxh) {
     --rail-width: clamp(10rem, 17vw, 15rem);
     --preview-offset: calc(
-      50cqw + var(--rail-width) + 0.4rem - var(--pvp-preview-width) / 2
+      50cqw + var(--rail-width) - 0.2rem - var(--pvp-preview-width) / 2
     );
     --preview-center: calc(
-      100% + var(--rail-width) + 0.4rem - var(--pvp-preview-width) / 2
+      100% + var(--rail-width) - 0.2rem - var(--pvp-preview-width) / 2
     );
   }
 }

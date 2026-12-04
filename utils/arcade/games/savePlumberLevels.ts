@@ -70,6 +70,7 @@ export type WildwaterDef = {
   pearl: { col: number; row: number }
   steps: { row: number; from: number; to: number }[]
   bloomPistons?: boolean
+  barnacles?: { col: number; top: number; bottom: number }[]
   greenhouseSpin?: boolean
   /** A repeating downhill cascade of bouncing orchard fruit. */
   harvestWind?: { from: number; to: number; top: number; bottom: number }
@@ -3275,6 +3276,7 @@ export const BULWARK = {
     exit: 98,
     tank: { wall: 104, from: 105, to: 119, top: 7 },
   },
+  bloom: { tap: 41, col: 43, top: 6, bottom: 20, wall: 44 },
   gate: 150,
   boss: 188,
 } as const
@@ -3288,6 +3290,19 @@ export const BULWARK = {
 export const BARNACLE_BULWARK: StageDef = {
   code: '2-f',
   name: 'Barnacle Bulwark',
+  wildwater: {
+    name: 'Barnacle Bloom',
+    tap: { col: BULWARK.bloom.tap, row: 21 },
+    pearl: { col: BULWARK.bloom.col, row: BULWARK.bloom.top },
+    steps: [],
+    barnacles: [
+      {
+        col: BULWARK.bloom.col,
+        top: BULWARK.bloom.top,
+        bottom: BULWARK.bloom.bottom,
+      },
+    ],
+  },
   fortTide: {
     period: BULWARK.period,
     basins: BULWARK.basins.map((basin) => ({ ...basin, bed: 22, high: 21 })),
@@ -3334,6 +3349,7 @@ export const BARNACLE_BULWARK: StageDef = {
       for (let col = coat.ledge.from; col <= coat.ledge.to; col++)
         line[col] = '='
     if (row === coat.row) line[coat.col] = '6'
+    if (row >= BULWARK.bloom.top && row <= 16) line[BULWARK.bloom.wall] = 'B'
     // The powder room: a roofed chamber with low doorways at either end.
     if (row === powder.roof)
       for (let col = powder.left; col <= powder.right; col++) line[col] = 'B'
@@ -3977,6 +3993,7 @@ export const WILDWATER_COURSE_CODES: readonly string[] = [
   DRIP_PARLOUR.code,
   LIGHTHOUSE_HUSH.code,
   RUSTBOLT_KEEP.code,
+  BARNACLE_BULWARK.code,
   SLUICEGATE_STEPS.code,
   KELPGLASS_SHALLOWS.code,
 ]

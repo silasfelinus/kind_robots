@@ -107,17 +107,26 @@
         <div class="rounded-2xl border border-base-300 bg-base-200 p-4">
           <h2 class="text-lg font-black">Front-end art</h2>
           <p class="text-xs opacity-75">
-            {{ pendingArt.length }} of {{ artTotal }} plates still show
-            placeholders.
+            {{ loadedArt }} of {{ artKeys.length }} recorded render receipts
+            have decoded in this browser. Unavailable images retain fallbacks.
           </p>
-          <div class="mt-2 flex flex-wrap gap-1">
-            <span
-              v-for="key in pendingArt"
+          <div class="mt-2 grid grid-cols-2 gap-2 @min-[40rem]:grid-cols-4">
+            <figure
+              v-for="key in artKeys"
               :key="key"
-              class="badge badge-ghost badge-sm"
+              class="overflow-hidden rounded-xl border border-base-300"
             >
-              {{ key }}
-            </span>
+              <img
+                v-if="artStore.src(key)"
+                :src="artStore.src(key) ?? undefined"
+                :alt="key"
+                class="aspect-video w-full object-contain"
+              />
+              <div v-else class="flex aspect-video items-center justify-center">
+                <span class="text-xs opacity-70">Not loaded</span>
+              </div>
+              <figcaption class="p-1 text-xs">{{ key }}</figcaption>
+            </figure>
           </div>
         </div>
 
@@ -135,15 +144,17 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useSuperfamousStore } from '~/stores/superfamousStore'
 import { useUserStore } from '~/stores/userStore'
-import { SF_FRONT_ART, sfPendingFrontArt } from '~/utils/superfamous/art'
+import { useSuperfamousArtStore } from '~/stores/superfamousArtStore'
+import { SF_FRONT_ART_IDS, type SfFrontArtKey } from '~/utils/superfamous/art'
 import { SF_ATTRIBUTES, SF_ROLES, sfDeckCounts } from '~/utils/superfamous/deck'
 import { SF_POWER_PLAN, sfPowerTotals } from '~/utils/superfamous/powers'
 
 const store = useSuperfamousStore()
 const userStore = useUserStore()
+const artStore = useSuperfamousArtStore()
 const tabs = [
   { id: 'deck', label: 'NPC deck' },
   { id: 'overview', label: 'Overview' },
@@ -154,7 +165,20 @@ const roles = SF_ROLES
 const counts = sfDeckCounts()
 const powerPlan = SF_POWER_PLAN
 const powerTotals = sfPowerTotals()
-const pendingArt = sfPendingFrontArt()
-const artTotal = Object.keys(SF_FRONT_ART).length
+const artKeys = Object.keys(SF_FRONT_ART_IDS) as SfFrontArtKey[]
+const loadedArt = computed(
+  () => artKeys.filter((key) => artStore.src(key)).length,
+)
+watch(
+  () => [userStore.isAdmin, userStore.token || userStore.user?.token || ''],
+  () => {
+    if (userStore.isAdmin && tab.value === 'overview') void artStore.load()
+    else if (!userStore.isAdmin) artStore.clear()
+  },
+)
+watch(tab, (next) => {
+  if (next === 'overview' && userStore.isAdmin) void artStore.load()
+})
 onMounted(() => store.load())
+onUnmounted(() => artStore.clear())
 </script>

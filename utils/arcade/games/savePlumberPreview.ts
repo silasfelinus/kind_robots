@@ -51,6 +51,8 @@ import {
   SOLID_FRAGILE_ICE,
   TILE,
   CAMPAIGN,
+  WHARF_APPROACH_LENGTH,
+  WHARF_CARGO_LENGTH,
   GEAR_COURSE_CODES,
   chapelCourse,
   chapelCacheCourse,
@@ -2234,6 +2236,15 @@ export class PlumberRun implements ArcadeGameInstance {
             !!this.slopeRush &&
             spawn.col >= this.slopeRush.from &&
             spawn.col <= this.slopeRush.to
+          // Preserve the authored leap rhythm when the wharf channel moves.
+          const phaseCol =
+            spawn.kind === 'minnow' &&
+            def.code === '2-1' &&
+            piers &&
+            spawn.col >= piers.current.from &&
+            spawn.col <= piers.current.to
+              ? spawn.col - WHARF_APPROACH_LENGTH - WHARF_CARGO_LENGTH
+              : spawn.col
           this.foes.push({
             kind: spawn.kind,
             giant: spawn.giant === true,
@@ -2257,7 +2268,7 @@ export class PlumberRun implements ArcadeGameInstance {
                 : 'walk',
             timer:
               spawn.kind === 'minnow' || spawn.kind === 'chimney-spirit'
-                ? spawn.col * 13
+                ? phaseCol * 13
                 : 0,
             fade: 0,
             flipped: false,

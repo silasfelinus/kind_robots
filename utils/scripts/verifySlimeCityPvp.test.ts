@@ -1055,8 +1055,21 @@ for (const file of [
     duel,
     /@media \(min-width: 691px\) and \(orientation: landscape\)/,
   )
-  assert.match(duel, /'arena arena'\s*'rail console'/)
-  assert.match(duel, /'arena'\s*'rail'\s*'console'/)
+  assert.match(
+    duel,
+    /@media \(orientation: portrait\) \{\s*\.scpvp-battle \{[^}]*grid-template-rows: auto minmax\(0, 1fr\);\s*grid-template-areas:\s*'rail console'\s*'arena arena';\s*padding-bottom: 0;/,
+    'tablet portrait keeps the arena and hand flush with the bottom edge',
+  )
+  assert.match(
+    duel,
+    /@media \(max-width: 690px\) and \(orientation: portrait\) \{\s*\.scpvp-battle \{[^}]*grid-template-rows: auto auto minmax\(0, 1fr\);\s*grid-template-areas:\s*'rail'\s*'console'\s*'arena';/,
+    'phone portrait keeps the controls above the hand',
+  )
+  assert.match(
+    duel,
+    /@media \(max-width: 690px\) \{\s*\.scpvp-battle \{[^}]*grid-template-rows: auto auto minmax\(0, 1fr\);\s*grid-template-areas:\s*'rail'\s*'console'\s*'arena';\s*padding-bottom: 0;/,
+    'narrow landscape also leaves the screen bottom for the hand',
+  )
   assert.doesNotMatch(duel, /--hand-width:|--rest: 1;|--peek: 1;/)
   assert.match(
     duel,

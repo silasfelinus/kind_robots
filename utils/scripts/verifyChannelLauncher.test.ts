@@ -169,6 +169,38 @@ assert.equal(
   'exhausted fallbacks stop requesting images instead of looping',
 )
 
+const projectArtworkFiles = [
+  'projects',
+  'art',
+  'brainstorm-party',
+  'mandarin',
+]
+const projectArtwork = projectArtworkFiles.map((file) => {
+  const source = readFileSync(
+    `content/channels/projects/${file}.md`,
+    'utf8',
+  )
+  const image = source.match(/^image: (.+)$/m)?.[1]
+  assert.ok(image?.startsWith('/images/'), `${file}: use authored art`)
+  assert.ok(image?.endsWith('.webp'), `${file}: use raster artwork`)
+  return image
+})
+assert.equal(new Set(projectArtwork).size, projectArtworkFiles.length)
+assert.equal(
+  resolveNavigationArtwork(undefined, undefined, 'projects', new Set()),
+  '/images/botcafe.webp',
+  'Projects does not fall back to a social-preview graphic',
+)
+assert.equal(
+  resolveNavigationArtwork(
+    undefined,
+    undefined,
+    'projects',
+    new Set(['/images/botcafe.webp']),
+  ),
+  '',
+)
+
 const launcher = readFileSync(
   'components/navigation/channel-select.vue',
   'utf8',

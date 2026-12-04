@@ -135,7 +135,7 @@ export function sfOpenSlot(
   const slots = SF_FRIEND_SLOTS.filter(
     (slot) => slot.role === role && !slot.locked,
   )
-  return slots.find((slot) => !friends[slot.id]) ?? slots[0] ?? null
+  return slots.find((slot) => !friends[slot.id]) ?? null
 }
 
 export function sfAssignFriend(
@@ -144,12 +144,20 @@ export function sfAssignFriend(
   signature: SignaturePowerId,
 ): SfTopFriends {
   const slot = SF_FRIEND_SLOTS.find((entry) => entry.id === slotId)
-  if (!slot || slot.locked) return { ...friends }
-  const next = { ...friends }
-  for (const entry of SF_FRIEND_SLOTS)
-    if (next[entry.id] === signature) next[entry.id] = null
-  next[slotId] = signature
-  return next
+  const held = SF_FRIEND_SLOTS.some((entry) => friends[entry.id] === signature)
+  if (!slot || slot.locked || held || friends[slotId]) return { ...friends }
+  return { ...friends, [slotId]: signature }
+}
+
+export type SfRoleStatus = 'open' | 'held' | 'full'
+
+export function sfRoleStatus(
+  friends: SfTopFriends,
+  signature: SignaturePowerId,
+  role: SfRoleId,
+): SfRoleStatus {
+  if (sfSlotOf(friends, signature)) return 'held'
+  return sfOpenSlot(friends, role) ? 'open' : 'full'
 }
 
 export function sfRemoveFriend(

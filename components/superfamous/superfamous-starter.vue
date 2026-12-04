@@ -103,8 +103,8 @@
   >
     <div class="flex flex-wrap items-center gap-2">
       <p class="min-w-0 flex-1">
-        Hit a stat goal and you gain a power and a new look. Your last form
-        shows who you became.
+        Hit a stat goal and you gain your next power and a new look. Your last
+        form shows who you became.
       </p>
       <div class="join" role="group" aria-label="Alignment preview">
         <button
@@ -146,8 +146,8 @@
         <span class="font-bold">{{ entry.form.name }}</span>
         <span class="opacity-75">{{ entry.form.goal }}</span>
         <span class="opacity-75">
-          {{ entry.form.powers }}
-          {{ entry.form.powers === 1 ? 'power' : 'powers' }}
+          Level {{ entry.power.level }} power:
+          {{ entry.power.name ?? 'to be written' }}
         </span>
       </li>
     </ol>

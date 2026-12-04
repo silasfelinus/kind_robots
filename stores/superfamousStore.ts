@@ -19,13 +19,14 @@ import {
   sfEmptyTopFriends,
   sfOpenSlot,
   sfRemoveFriend,
+  sfRoleStatus,
   sfSlotOf,
   sfTopFriendEntries,
   sfVillainOfDay,
-  type SfSlotId,
   type SfTopFriends,
   type SfTopSize,
 } from '~/utils/superfamous/profile'
+import { sfPowerLine } from '~/utils/superfamous/powers'
 import type { SfReviewKind } from '~/utils/superfamous/review'
 import {
   SF_FORMS,
@@ -97,9 +98,10 @@ export const useSuperfamousStore = defineStore('superfamous', () => {
   const myStarter = computed(() => (me.value ? sfStarter(me.value) : null))
   const myForms = computed(() =>
     me.value
-      ? SF_FORMS.map((form) => ({
+      ? SF_FORMS.map((form, index) => ({
           form,
           art: sfFormArt(me.value!, form.id, side.value),
+          power: sfPowerLine(me.value!)[index]!,
         }))
       : [],
   )
@@ -116,6 +118,9 @@ export const useSuperfamousStore = defineStore('superfamous', () => {
     topFriends.value.filter((entry) => entry.npc),
   )
   const selectedSlot = computed(() => sfSlotOf(friends, selected.value))
+  const selectedRoleStatus = computed(() =>
+    sfRoleStatus(friends, selected.value, role.value),
+  )
 
   function load() {
     if (loaded.value || !import.meta.client) return
@@ -177,8 +182,8 @@ export const useSuperfamousStore = defineStore('superfamous', () => {
     saveProfile()
   }
 
-  function removeFriend(slotId: SfSlotId) {
-    Object.assign(friends, sfRemoveFriend(friends, slotId))
+  function clearFriends() {
+    Object.assign(friends, sfEmptyTopFriends())
     saveProfile()
   }
 
@@ -302,6 +307,7 @@ export const useSuperfamousStore = defineStore('superfamous', () => {
     topFriends,
     friendComments,
     selectedSlot,
+    selectedRoleStatus,
     load,
     saveSettings,
     resetSettings,
@@ -310,7 +316,7 @@ export const useSuperfamousStore = defineStore('superfamous', () => {
     drawAgain,
     setTopSize,
     addFriend,
-    removeFriend,
+    clearFriends,
     dealStarter,
     chooseStarter,
     resetStarter,

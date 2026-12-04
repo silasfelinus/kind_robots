@@ -63,6 +63,26 @@
         </div>
 
         <div class="rounded-2xl border border-base-300 bg-base-200 p-4">
+          <h2 class="text-lg font-black">Power pool</h2>
+          <p class="text-xs opacity-75">
+            {{ powerTotals.written }} of {{ powerTotals.planned }} powers
+            written. A character's powers are open to grab whenever nobody plays
+            them.
+          </p>
+          <ul class="mt-2 grid gap-2 @min-[40rem]:grid-cols-2">
+            <li
+              v-for="source in powerPlan"
+              :key="source.id"
+              class="rounded-xl bg-base-100 p-2 text-xs"
+            >
+              <span class="font-black">{{ source.name }}</span>
+              · {{ source.written }} of {{ source.planned }}
+              <p class="opacity-75">{{ source.detail }}</p>
+            </li>
+          </ul>
+        </div>
+
+        <div class="rounded-2xl border border-base-300 bg-base-200 p-4">
           <h2 class="text-lg font-black">Roles</h2>
           <ul class="mt-2 grid gap-2 @min-[40rem]:grid-cols-2">
             <li
@@ -119,6 +139,7 @@ import { useSuperfamousStore } from '~/stores/superfamousStore'
 import { useUserStore } from '~/stores/userStore'
 import { SF_FRONT_ART, sfPendingFrontArt } from '~/utils/superfamous/art'
 import { SF_ATTRIBUTES, SF_ROLES, sfDeckCounts } from '~/utils/superfamous/deck'
+import { SF_POWER_PLAN, sfPowerTotals } from '~/utils/superfamous/powers'
 
 const store = useSuperfamousStore()
 const userStore = useUserStore()
@@ -130,6 +151,8 @@ const tab = ref<(typeof tabs)[number]['id']>('deck')
 const attributes = SF_ATTRIBUTES
 const roles = SF_ROLES
 const counts = sfDeckCounts()
+const powerPlan = SF_POWER_PLAN
+const powerTotals = sfPowerTotals()
 const pendingArt = sfPendingFrontArt()
 const artTotal = Object.keys(SF_FRONT_ART).length
 onMounted(() => store.load())

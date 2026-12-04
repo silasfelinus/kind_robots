@@ -92,6 +92,17 @@
         >
           This is you. You cannot be your own {{ active.role.name }}.
         </p>
+        <p
+          v-else-if="store.selectedRoleStatus !== 'open'"
+          class="mt-2 opacity-70"
+          data-testid="superfamous-role-taken"
+        >
+          {{
+            store.selectedRoleStatus === 'held'
+              ? 'Already in your Top Friends. A role is a role.'
+              : 'That role is taken. A role is a role.'
+          }}
+        </p>
         <button
           v-else
           type="button"
@@ -107,6 +118,20 @@
     <superfamous-box :title="npc.alias + '\'s Blurbs'" tone="accent" sub>
       <p class="font-bold text-accent">About me:</p>
       <p>{{ npc.backstory }}</p>
+      <p class="mt-2 font-bold text-accent">Powers:</p>
+      <ul>
+        <li v-for="power in powers" :key="power.level">
+          <span class="font-bold">Level {{ power.level }}:</span>
+          {{ power.name ?? 'to be written' }}
+        </li>
+      </ul>
+      <p class="opacity-70">
+        {{
+          npc.signature === store.me
+            ? 'These are yours as you grow.'
+            : 'Open for anyone to grab while nobody plays ' + npc.alias + '.'
+        }}
+      </p>
       <p class="mt-2 font-bold text-accent">If I ran this city:</p>
       <p>{{ npc.scheme.name }}. {{ npc.scheme.plan }}</p>
     </superfamous-box>
@@ -135,6 +160,7 @@
 import { computed } from 'vue'
 import { useSuperfamousStore } from '~/stores/superfamousStore'
 import { sfAttributeName } from '~/utils/superfamous/deck'
+import { sfPowerLine } from '~/utils/superfamous/powers'
 
 defineProps<{ admin?: boolean }>()
 
@@ -145,6 +171,7 @@ const active = computed(
     npc.value.roles.find((entry) => entry.role.id === store.role) ??
     npc.value.roles[0]!,
 )
+const powers = computed(() => sfPowerLine(npc.value.signature))
 const flavor = computed(() =>
   active.value.role.id === 'sidekick'
     ? npc.value.sidekickLine

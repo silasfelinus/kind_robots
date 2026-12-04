@@ -101,7 +101,7 @@ export const SF_PLANS: Record<
       {
         title: 'Grow into three forms',
         detail:
-          'Hit your stat goals to gain a second and a third power, each with a new look.',
+          'Hit your stat goals to gain a level 2 and a level 3 power, each with a new look. Powers of characters nobody is playing are open for anyone to grab.',
       },
       {
         title: 'Seal your bid',

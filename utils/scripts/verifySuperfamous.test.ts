@@ -7,6 +7,7 @@ import {
   sfEmptyTopFriends,
   sfOpenSlot,
   sfRemoveFriend,
+  sfRoleStatus,
   sfSlotOf,
   sfSlotsFor,
   sfTopFriendEntries,
@@ -40,6 +41,12 @@ import {
   sfStarter,
   sfStarterDeal,
 } from '../superfamous/starter'
+import {
+  SF_POWER_PLAN,
+  sfOpenCharacterPowers,
+  sfPowerLine,
+  sfPowerTotals,
+} from '../superfamous/powers'
 import { PROJECT_PLACEMENTS } from '../projectPlacements'
 import { GAME_SAVES } from '../gameSaves/registry'
 
@@ -222,16 +229,22 @@ const second = SF_NPC_DECK[1]!.signature
 let friends = sfEmptyTopFriends()
 friends = sfAssignFriend(friends, 'sidekick', first)
 friends = sfAssignFriend(friends, 'love', first)
-assert.equal(friends.sidekick, null)
-assert.equal(friends.love, first)
-assert.equal(sfSlotOf(friends, first)?.id, 'love')
+assert.equal(friends.sidekick, first)
+assert.equal(friends.love, null)
+assert.equal(sfSlotOf(friends, first)?.id, 'sidekick')
+friends = sfAssignFriend(friends, 'sidekick', second)
+assert.equal(friends.sidekick, first)
+assert.equal(sfOpenSlot(friends, 'sidekick'), null)
+assert.equal(sfRoleStatus(friends, first, 'love'), 'held')
+assert.equal(sfRoleStatus(friends, second, 'sidekick'), 'full')
+assert.equal(sfRoleStatus(friends, second, 'love'), 'open')
 friends = sfAssignFriend(friends, 'grand-villain', second)
 assert.equal(friends['grand-villain'], null)
 assert.equal(sfOpenSlot(friends, 'team')?.id, 'team-1')
 friends = sfAssignFriend(friends, 'team-1', second)
 assert.equal(sfOpenSlot(friends, 'team')?.id, 'team-2')
 assert.equal(sfOpenSlot(friends, 'grand-villain'), null)
-assert.equal(sfRemoveFriend(friends, 'love').love, null)
+assert.equal(sfRemoveFriend(friends, 'sidekick').sidekick, null)
 
 const restored = parseSfProfile(
   JSON.stringify({
@@ -245,8 +258,8 @@ const restored = parseSfProfile(
   }),
 )
 assert.equal(restored.size, 8)
-assert.equal(restored.friends.sidekick, null)
-assert.equal(restored.friends.love, first)
+assert.equal(restored.friends.sidekick, first)
+assert.equal(restored.friends.love, null)
 assert.equal(restored.friends.nemesis, null)
 assert.equal(restored.friends['grand-villain'], null)
 assert.equal(parseSfProfile('{broken').size, 4)
@@ -314,5 +327,19 @@ assert.equal(asMe.friends.sidekick, null)
 assert.equal(asMe.friends.love, second)
 assert.equal(parseSfProfile(JSON.stringify({ me: 'nobody' })).me, null)
 assert.ok(title.includes('<superfamous-starter'))
+
+assert.equal(sfPowerTotals().planned, 300)
+assert.equal(sfPowerTotals().written, 48)
+assert.equal(SF_POWER_PLAN[0]!.planned, SF_NPC_DECK.length * 3)
+assert.equal(sfOpenCharacterPowers(4), 132)
+for (const npc of SF_NPC_DECK) {
+  const line = sfPowerLine(npc.signature)
+  assert.deepEqual(
+    line.map((power) => power.level),
+    [1, 2, 3],
+  )
+  assert.ok(line[0]!.name, npc.signature)
+}
+assert.ok(!friendsList.includes('removeFriend'))
 
 console.log('Superfamous front end: OK')

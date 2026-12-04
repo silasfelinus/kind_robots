@@ -12,8 +12,8 @@
             <span class="text-error">{{ filled }}</span>
             of {{ store.topFriends.length }} top friends.
           </span>
-          Your Top Friends are your cast, and everyone can see who made the
-          list.
+          Each slot is a role, and everyone can see your cast. In a game a role
+          is a role: whoever takes it keeps it.
         </p>
         <div class="join" role="group" aria-label="Top Friends size">
           <button
@@ -66,16 +66,17 @@
           <span v-if="entry.slot.locked" class="text-[0.65rem] opacity-70">
             {{ entry.slot.invite }}
           </span>
-          <button
-            v-else-if="entry.npc"
-            type="button"
-            class="link text-[0.65rem] opacity-70"
-            @click="store.removeFriend(entry.slot.id)"
-          >
-            Remove
-          </button>
         </li>
       </ol>
+      <button
+        v-if="filled > 1"
+        type="button"
+        class="link mt-2 text-[0.65rem] opacity-70"
+        data-testid="superfamous-clear-friends"
+        @click="store.clearFriends()"
+      >
+        Clear this preview and start again
+      </button>
     </div>
   </superfamous-box>
 </template>

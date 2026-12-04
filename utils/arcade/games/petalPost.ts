@@ -73,6 +73,7 @@ import {
   mix,
   pixelSprite,
   rgba,
+  shadedOrb,
   vignette,
 } from '../snes'
 import type { Ramp } from '../snes'

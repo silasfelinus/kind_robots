@@ -47,7 +47,10 @@ const shots = flag('shots', 'audit-shots/slime-city-clash')
 const viewports = [
   { name: 'phone', width: 390, height: 844 },
   { name: 'tablet', width: 768, height: 1024 },
+  { name: 'phone-landscape', width: 844, height: 390 },
+  { name: 'tablet-landscape', width: 1024, height: 768 },
   { name: 'desktop', width: 1440, height: 900 },
+  { name: 'xl', width: 1920, height: 1080 },
 ]
 // What a laptop leaves the page once the browser's own chrome is taken out.
 const laptopViewports = [
@@ -135,6 +138,27 @@ function measureClashControls(withTap) {
     fight: [Math.round(fightBox.left), Math.round(fightBox.right)],
     tap: tapBox ? [Math.round(tapBox.left), Math.round(tapBox.right)] : null,
     clipped,
+  }
+}
+
+function measureRestingHand() {
+  const hand = document.querySelector('.cxh.open')
+  if (!hand) return { ok: false, reason: 'Open hand missing' }
+  const bounds = hand.getBoundingClientRect()
+  const cards = [...hand.querySelectorAll('.cxh-slot > .cxh-card')]
+  const clipped = cards.filter((card) => {
+    const box = card.getBoundingClientRect()
+    return (
+      box.left < bounds.left - 1 ||
+      box.right > bounds.right + 1 ||
+      box.left < -1 ||
+      box.right > window.innerWidth + 1
+    )
+  })
+  return {
+    ok: cards.length > 0 && clipped.length === 0,
+    count: cards.length,
+    clipped: clipped.map((card) => card.dataset.testid),
   }
 }
 
@@ -352,6 +376,15 @@ try {
         console.log(caseName + ': ' + JSON.stringify(result))
         if (!result.ok) failures += 1
       }
+
+      const toggle = page.getByTestId('clash-hand-toggle')
+      if ((await toggle.getAttribute('aria-expanded')) !== 'true')
+        await toggle.click()
+      await page.mouse.move(8, 8)
+      await page.waitForTimeout(800)
+      const fan = await page.evaluate(measureRestingHand)
+      console.log(vp.name + '-resting-hand: ' + JSON.stringify(fan))
+      if (!fan.ok) failures += 1
 
       const held = (await holdFirstCard(page))
         ? await page.evaluate(measureHeldCard)

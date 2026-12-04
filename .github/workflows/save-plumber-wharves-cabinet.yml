@@ -1,0 +1,49 @@
+name: Floating Wharves original-art cabinet acceptance
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/save-plumber-wharves-cabinet.yml'
+      - 'utils/scripts/verifyPlumberWharvesCabinet.browser.test.mjs'
+      - 'utils/scripts/fetchPlumberWharvesOriginals.mjs'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/save-plumber-wharves-cabinet.yml'
+      - 'utils/scripts/verifyPlumberWharvesCabinet.browser.test.mjs'
+      - 'utils/scripts/fetchPlumberWharvesOriginals.mjs'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  wharves:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+        env:
+          CYPRESS_INSTALL_BINARY: '0'
+      - run: npx playwright install --with-deps chromium
+      - name: Verify synthetic fixture without credentials
+        if: github.event_name == 'pull_request'
+        run: node utils/scripts/verifyPlumberWharvesCabinet.browser.test.mjs
+      - name: Fetch the three existing originals (read-only)
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          KR_API_TOKEN: ${{ secrets.CYPRESS_BETA_ADMIN_TOKEN }}
+          PLUMBER_WHARVES_ORIGINALS: ${{ runner.temp }}/wharves-originals
+        run: node utils/scripts/fetchPlumberWharvesOriginals.mjs
+      - name: Verify actual art at phone, tablet and desktop widths
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          PLUMBER_WHARVES_ORIGINALS: ${{ runner.temp }}/wharves-originals
+        run: node utils/scripts/verifyPlumberWharvesCabinet.browser.test.mjs

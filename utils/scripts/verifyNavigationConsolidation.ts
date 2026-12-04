@@ -24,6 +24,34 @@ const workspaceHeader = source('components/navigation/workspace-header.vue')
 const channelSelect = source('components/navigation/channel-select.vue')
 const channelTabList = source('components/navigation/channel-tab-list.vue')
 
+const artjobShortcut = workspaceHeader.split('to="/artjob"')[1]?.split('</NuxtLink>')[0] ?? ''
+assert.match(
+  artjobShortcut,
+  /min-w-8[^"]*px-1[^"]*xl:min-w-12/,
+  'the queue shortcut must grow to fit large counts instead of retaining a fixed square width',
+)
+assert.doesNotMatch(artjobShortcut, /btn-square|indicator-item/)
+assert.match(
+  artjobShortcut,
+  /grid h-full min-w-5 grid-cols-1 place-items-center/,
+  'the count and icon must share a grid cell so the count contributes to the button width',
+)
+assert.match(
+  artjobShortcut,
+  /pointer-events-none z-10 col-start-1 row-start-1[^"]*justify-self-end/,
+  'the queue badge must stay above its own icon and allow clicks through',
+)
+assert.match(
+  workspaceHeader,
+  /absolute right-0 top-0[^"]*z-10[^"]*pointer-events-none/,
+  'pinned-game badges must remain above their icons',
+)
+assert.match(
+  source('components/navigation/account-hub.vue'),
+  /pointer-events-none absolute right-0 -top-1 z-10/,
+  'the notification badge must not extend toward the next header control',
+)
+
 assert.equal(
   (workspaceHeader.match(/<channel-select\b/g) ?? []).length,
   2,

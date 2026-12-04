@@ -67,6 +67,7 @@
           </button>
         </div>
         <div class="md-bar-end">
+          <memory-dungeon-chronicle-trigger />
           <button
             class="btn btn-sm btn-outline"
             type="button"
@@ -292,6 +293,7 @@
 </template>
 
 <script setup lang="ts">
+import MemoryDungeonChronicleTrigger from '~/components/memory-dungeon/chronicle-trigger.vue'
 import { onMounted, reactive } from 'vue'
 import { useMemoryEarthStore } from '~/stores/memoryEarthStore'
 import { useMemorySublevelStore } from '~/stores/memorySublevelStore'

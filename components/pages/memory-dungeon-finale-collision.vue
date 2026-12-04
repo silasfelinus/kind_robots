@@ -12,6 +12,7 @@
         </h2>
         <span class="md-bar-chip">{{ collision.fragments }}/2 memories</span>
         <div class="md-bar-end">
+          <memory-dungeon-chronicle-trigger />
           <button
             v-if="
               collision.position === '6,2' && collision.progress.choices['6,2']
@@ -317,6 +318,7 @@
 </template>
 
 <script setup lang="ts">
+import MemoryDungeonChronicleTrigger from '~/components/memory-dungeon/chronicle-trigger.vue'
 import MemoryDungeonEndingGallery from '~/components/memory-dungeon/ending-gallery.vue'
 import { computed, onMounted, reactive, ref } from 'vue'
 import {

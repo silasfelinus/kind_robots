@@ -58,6 +58,7 @@
           </button>
         </div>
         <div class="md-bar-end">
+          <memory-dungeon-chronicle-trigger />
           <button
             class="btn btn-sm btn-outline"
             type="button"
@@ -285,6 +286,7 @@
 </template>
 
 <script setup lang="ts">
+import MemoryDungeonChronicleTrigger from '~/components/memory-dungeon/chronicle-trigger.vue'
 import { onMounted, reactive } from 'vue'
 import { useMemorySeaStore } from '~/stores/memorySeaStore'
 import type { OverworldKind } from '~/utils/memoryDungeon/overworldEventCatalog'

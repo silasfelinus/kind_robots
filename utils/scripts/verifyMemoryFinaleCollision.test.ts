@@ -292,6 +292,33 @@ assert.ok(
   ),
 )
 
+for (const stage of [
+  'earth',
+  'sea',
+  'hoshimori-night',
+  'briar-collision',
+  'earth-collision',
+  'finale-collision',
+  'sublevel',
+  'launcher',
+]) {
+  const source = readFileSync(
+    `components/pages/memory-dungeon-${stage}.vue`,
+    'utf8',
+  )
+  assert.ok(
+    source.includes('<memory-dungeon-chronicle-trigger />'),
+    stage + ' has Chronicle access',
+  )
+}
+const chronicleTrigger = readFileSync(
+  'components/memory-dungeon/chronicle-trigger.vue',
+  'utf8',
+)
+assert.ok(chronicleTrigger.includes('aria-expanded'))
+assert.ok(chronicleTrigger.includes('<Teleport to="body">'))
+assert.ok(chronicleTrigger.includes('v-if="open"'))
+
 console.log(
   'Memory finale e11/e12: gated unlocks, replay-only fragments, Last Door verdict and final choice, 32/32 core endings reachable',
 )

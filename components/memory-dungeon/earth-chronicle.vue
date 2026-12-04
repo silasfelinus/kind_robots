@@ -209,7 +209,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
 import { trapMemoryDialogTab } from '~/utils/memoryDungeon/dialogFocus'
 import { useMemoryWorldStore } from '~/stores/memoryWorldStore'
 import { earthPhotoReappraisals } from '~/utils/memoryDungeon/chronicle'
@@ -219,6 +219,7 @@ const world = useMemoryWorldStore()
 const selected = ref(world.earthPhotos[0]?.id ?? '')
 const failed = ref<Record<string, boolean>>({})
 const dialog = ref<HTMLElement | null>(null)
+let trigger: HTMLElement | null = null
 const active = computed(
   () =>
     world.earthPhotos.find((photo) => photo.id === selected.value) ??
@@ -231,7 +232,12 @@ const reappraisals = computed(() =>
     : [],
 )
 onMounted(async () => {
+  trigger =
+    document.activeElement instanceof HTMLElement
+      ? document.activeElement
+      : null
   await nextTick()
   dialog.value?.focus()
 })
+onUnmounted(() => trigger?.focus())
 </script>

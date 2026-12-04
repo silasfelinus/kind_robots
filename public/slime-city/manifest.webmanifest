@@ -1,0 +1,25 @@
+{
+  "id": "/slime-city",
+  "name": "Slime City",
+  "short_name": "Slime City",
+  "description": "Six crews fight for a grungy neon megacity in fast illustrated card battles.",
+  "start_url": "/play/slime-city",
+  "scope": "/play/slime-city",
+  "display": "standalone",
+  "theme_color": "#18121e",
+  "background_color": "#18121e",
+  "icons": [
+    {
+      "src": "/_ipx/f_png&s_192x192&fit_cover/slime-city/link-preview.webp",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/_ipx/f_png&s_512x512&fit_cover/slime-city/link-preview.webp",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

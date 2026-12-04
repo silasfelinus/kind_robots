@@ -18,7 +18,7 @@
       though /manifest.webmanifest itself resolves fine. Renders nothing;
       mount once, root-level, so every route gets the link.
     -->
-    <VitePwaManifest />
+    <VitePwaManifest v-if="!slimeCityInstallRoute" />
 
     <!--
       FULL PAGE, not just the content well. Silas, 2026-08-06: "I'm more
@@ -239,6 +239,11 @@ import {
   sharePreviewImageUrl,
 } from '@/utils/sharePreview'
 import { gameLinkPreviewMeta } from '@/utils/gameLinkPreview'
+import {
+  isSlimeCityInstallRoute,
+  SLIME_CITY_MANIFEST,
+  SLIME_CITY_TOUCH_ICON,
+} from '@/utils/slimeCity/installIdentity'
 
 const pageStore = usePageStore()
 
@@ -260,6 +265,26 @@ const navStore = useNavStore()
 const userStore = useUserStore()
 const introStore = useIntroStore()
 const route = useRoute()
+const slimeCityInstallRoute = computed(() =>
+  isSlimeCityInstallRoute(route.path),
+)
+
+useHead(
+  computed(() => ({
+    link: [
+      {
+        rel: 'apple-touch-icon',
+        sizes: '180x180',
+        href: slimeCityInstallRoute.value
+          ? SLIME_CITY_TOUCH_ICON
+          : '/apple-touch-icon.png',
+      },
+      ...(slimeCityInstallRoute.value
+        ? [{ rel: 'manifest', href: SLIME_CITY_MANIFEST }]
+        : []),
+    ],
+  })),
+)
 
 const { workspaceSheetOpen, consoleTheme } = storeToRefs(navStore)
 

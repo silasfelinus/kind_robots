@@ -147,13 +147,6 @@ export default defineNuxtConfig({
         // also set as pwa.manifest.theme_color below for the install-prompt chrome.
         { name: 'theme-color', content: '#b4653a' },
       ],
-      link: [
-        {
-          rel: 'apple-touch-icon',
-          sizes: '180x180',
-          href: '/apple-touch-icon.png',
-        },
-      ],
       script: [
         // Must stay first: patches builtins the rest of the bundle assumes.
         {

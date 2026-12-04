@@ -270,6 +270,14 @@
               🃏 Classic Match
             </button>
           </div>
+          <button
+            type="button"
+            class="btn btn-sm btn-outline shrink-0 self-center"
+            data-testid="memory-open-ending-gallery"
+            @click="galleryOpen = true"
+          >
+            Remembered endings
+          </button>
           <p class="shrink-0 text-center text-[11px] text-[#d8c39b]">
             Your deck is shared by both modes. Classic difficulty is
             independent. Briar Camp progress autosaves in this browser.
@@ -284,6 +292,7 @@
         </section>
       </div>
     </div>
+    <memory-dungeon-ending-gallery v-if="galleryOpen" @close="galleryOpen = false" />
   </div>
 </template>
 
@@ -298,6 +307,7 @@ defineProps<{ error?: string }>()
 const emit = defineEmits<{ explore: []; classic: [] }>()
 const world = useMemoryWorldStore()
 const memoryStore = useMemoryStore()
+const galleryOpen = ref(false)
 const prologueOpen = ref(false)
 const introStep = ref<number | null>(null)
 const introArtFailed = ref(false)

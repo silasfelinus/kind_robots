@@ -1203,7 +1203,11 @@ console.log(
     g.update(tap('a'))
     assert.ok(g.pods.length > 0, 'A plants a real pod')
     run(g, FUSE + 45)
-    assert.equal(g.boss?.hitsLeft, 6 - i, 'each actual burst hits the heart once')
+    assert.equal(
+      g.boss?.hitsLeft,
+      6 - i,
+      'each actual burst hits the heart once',
+    )
   }
   assert.equal(g.boss?.phase, 3)
   assert.ok(g.litLamps.size > 0, 'blackout lamps were lit by actual blooms')

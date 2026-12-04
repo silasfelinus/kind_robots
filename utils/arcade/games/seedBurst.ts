@@ -3535,10 +3535,15 @@ class SeedBurst implements ArcadeGameInstance {
             bloomable(gr.kind, gr.phase) && blast.includes(key(gr.tx, gr.ty)),
         ) || !!this.boss?.weak().some((t) => blast.includes(key(t.x, t.y)))
       const hedges = tiles.filter((t) => t.hit === 'hedge').length
-      const lamps = blast.filter((k) => this.lamps.has(k) && !this.litLamps.has(k)).length
+      const lamps = blast.filter(
+        (k) => this.lamps.has(k) && !this.litLamps.has(k),
+      ).length
       if (!grumpHit && !hedges && !lamps) continue
       const score =
-        (grumpHit ? 10 : 0) + hedges + lamps * 6 + (variety === g.pouch[g.seed] ? 0.5 : 0)
+        (grumpHit ? 10 : 0) +
+        hedges +
+        lamps * 6 +
+        (variety === g.pouch[g.seed] ? 0.5 : 0)
       if (!best || score > best.score) best = { variety, blast, score }
     }
     return best
@@ -3581,7 +3586,11 @@ class SeedBurst implements ArcadeGameInstance {
       if (out) this.press(frame, out.dir)
       return frame
     }
-    if (this.boss?.kind === 'blight' && this.boss.phase === 3 && this.boss.hitsLeft === 1) {
+    if (
+      this.boss?.kind === 'blight' &&
+      this.boss.phase === 3 &&
+      this.boss.hitsLeft === 1
+    ) {
       if (g.tx === 7 && g.ty === 6) {
         frame.pressed.a = true
         return frame
@@ -3621,10 +3630,19 @@ class SeedBurst implements ArcadeGameInstance {
       (this.plan.plot.dark
         ? this.route(
             g,
-            (k) => !danger.has(k) && burstTiles('sunflower', k % COLS, Math.floor(k / COLS), g.facing, g.range, this.look).some((t) => {
-              const at = key(t.x, t.y)
-              return this.lamps.has(at) && !this.litLamps.has(at)
-            }),
+            (k) =>
+              !danger.has(k) &&
+              burstTiles(
+                'sunflower',
+                k % COLS,
+                Math.floor(k / COLS),
+                g.facing,
+                g.range,
+                this.look,
+              ).some((t) => {
+                const at = key(t.x, t.y)
+                return this.lamps.has(at) && !this.litLamps.has(at)
+              }),
             danger,
             40,
           )

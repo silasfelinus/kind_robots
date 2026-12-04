@@ -64,14 +64,18 @@ try {
         await snapshot('tour-' + step + '-' + state.id)
       }
       await page.evaluate(() => {
-        const game = window.__seedBursts.filter((entry) => !entry.demo).at(-1).game
+        const game = window.__seedBursts
+          .filter((entry) => !entry.demo)
+          .at(-1).game
         game.buildStep(32)
         game.card = 0
         game.litLamps = new Set(game.lamps)
       })
       await snapshot('midnight-lit')
       await page.evaluate(() => {
-        const game = window.__seedBursts.filter((entry) => !entry.demo).at(-1).game
+        const game = window.__seedBursts
+          .filter((entry) => !entry.demo)
+          .at(-1).game
         game.buildStep(7)
         game.card = 0
         game.shed = { cursor: 0, note: '', ticks: 600 }
@@ -80,13 +84,17 @@ try {
       await page.keyboard.press('KeyX')
       // Stage the medal page independently of the user's customized key map.
       await page.evaluate(() => {
-        const game = window.__seedBursts.filter((entry) => !entry.demo).at(-1).game
+        const game = window.__seedBursts
+          .filter((entry) => !entry.demo)
+          .at(-1).game
         game.medalBoard = true
       })
       await snapshot('medal-board')
       for (const ending of ['normal', 'true']) {
         await page.evaluate((ending) => {
-          const game = window.__seedBursts.filter((entry) => !entry.demo).at(-1).game
+          const game = window.__seedBursts
+            .filter((entry) => !entry.demo)
+            .at(-1).game
           game.shed = null
           game.medalBoard = false
           game.finishTour(ending)
@@ -94,7 +102,9 @@ try {
         await snapshot(ending + '-ending')
       }
       await page.evaluate(() => {
-        const game = window.__seedBursts.filter((entry) => !entry.demo).at(-1).game
+        const game = window.__seedBursts
+          .filter((entry) => !entry.demo)
+          .at(-1).game
         game.ending = null
         game.modeMenu = true
         game.modeCursor = 0
@@ -102,20 +112,26 @@ try {
       await snapshot('mode-menu')
       await page.keyboard.press('ArrowDown')
       await page.keyboard.press('Space')
-      await page.waitForFunction(() =>
-        window.__seedBursts.filter((entry) => !entry.demo).at(-1).game.mode === 'endless',
+      await page.waitForFunction(
+        () =>
+          window.__seedBursts.filter((entry) => !entry.demo).at(-1).game
+            .mode === 'endless',
       )
       await snapshot('endless')
       await page.evaluate(() => {
-        const game = window.__seedBursts.filter((entry) => !entry.demo).at(-1).game
+        const game = window.__seedBursts
+          .filter((entry) => !entry.demo)
+          .at(-1).game
         game.modeMenu = true
         game.trialMenu = true
         game.modeCursor = 2
       })
       await snapshot('plot-trials-menu')
       await page.keyboard.press('Space')
-      await page.waitForFunction(() =>
-        window.__seedBursts.filter((entry) => !entry.demo).at(-1).game.mode === 'trial',
+      await page.waitForFunction(
+        () =>
+          window.__seedBursts.filter((entry) => !entry.demo).at(-1).game
+            .mode === 'trial',
       )
       await snapshot('plot-trial')
       assert.deepEqual(errors, [])
@@ -126,4 +142,6 @@ try {
 } finally {
   await browser.close()
 }
-console.log('Seed Burst: 37 Tour stages, two endings, medals, shed and modes at 390/768/1440')
+console.log(
+  'Seed Burst: 37 Tour stages, two endings, medals, shed and modes at 390/768/1440',
+)

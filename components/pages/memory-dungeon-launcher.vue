@@ -270,14 +270,17 @@
               🃏 Classic Match
             </button>
           </div>
-          <button
-            type="button"
-            class="btn btn-sm btn-outline shrink-0 self-center"
-            data-testid="memory-open-ending-gallery"
-            @click="galleryOpen = true"
-          >
-            Remembered endings
-          </button>
+          <div class="flex shrink-0 flex-wrap justify-center gap-2">
+            <memory-dungeon-chronicle-trigger />
+            <button
+              type="button"
+              class="btn btn-sm btn-outline"
+              data-testid="memory-open-ending-gallery"
+              @click="galleryOpen = true"
+            >
+              Remembered endings
+            </button>
+          </div>
           <p class="shrink-0 text-center text-[11px] text-[#d8c39b]">
             Your deck is shared by both modes. Classic difficulty is
             independent. Briar Camp progress autosaves in this browser.
@@ -300,6 +303,7 @@
 </template>
 
 <script setup lang="ts">
+import MemoryDungeonChronicleTrigger from '~/components/memory-dungeon/chronicle-trigger.vue'
 import MemoryDungeonEndingGallery from '~/components/memory-dungeon/ending-gallery.vue'
 import { computed, onMounted, ref } from 'vue'
 import { useMemoryWorldStore } from '~/stores/memoryWorldStore'

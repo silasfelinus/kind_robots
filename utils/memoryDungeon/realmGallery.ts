@@ -5,6 +5,7 @@ import { DARK_BRIAR_COLLECTIBLE_ART } from './darkBriarArt'
 import { MEMORY_REALITY_EXPERIENCES } from './reimaginerCampaign'
 import { worldEvent, type OverworldKind } from './overworldEventCatalog'
 import finaleGalleryReceipts from './finaleGalleryReceipts.json'
+import middleGalleryReceipts from './middleGalleryReceipts.json'
 
 export type RealmCardRole =
   'character' | 'place' | 'event' | 'creature' | 'relic' | 'collaboration'
@@ -118,7 +119,8 @@ export const WORLD_TWO_GALLERY: readonly RealmGalleryCard[] =
 
 // Reuse distinct authored choice paintings, not the tile backgrounds.
 // Each exact path and ArtJob is in Conductor PART-5 and verified by
-// render-receipt audit run 47327242132. Selection remains gated on loading
+// render-receipt audit run 47327242132, including the 16 dedicated
+// Hoshimori gallery pilot portraits. Selection remains gated on loading
 // all 32 image files and earning the corresponding campaign completion.
 const roleByKind: Record<OverworldKind, RealmCardRole> = {
   memory: 'event',
@@ -131,18 +133,33 @@ const roleByKind: Record<OverworldKind, RealmCardRole> = {
   dungeon: 'place',
 }
 
-function finaleGallery(
+function receiptGallery(
   world: number,
   receipts: readonly {
     key: string
     partner: number | null
     artPath: string
     jobId: number
+    artImageId?: number
+    title?: string
+    prompt?: string
   }[],
 ): readonly RealmGalleryCard[] {
   const experience = 'e' + String(world).padStart(2, '0')
   return receipts.map((receipt, index) => {
     const scene = worldEvent(experience, receipt.key)
+    if (scene && receipt.artImageId && receipt.title && receipt.prompt) {
+      return {
+        id: `w${String(world).padStart(2, '0')}-${String(index + 1).padStart(2, '0')}`,
+        world,
+        title: receipt.title,
+        role: 'character',
+        sceneKey: receipt.key,
+        partnerWorld: null,
+        artPath: receipt.artPath,
+        prompt: receipt.prompt,
+      }
+    }
     const choice = scene?.choices.find(
       (option) => option.art.path === receipt.artPath,
     )
@@ -161,18 +178,24 @@ function finaleGallery(
   })
 }
 
-const FINALE_GALLERIES: Readonly<Record<number, readonly RealmGalleryCard[]>> =
+const RECEIPT_GALLERIES: Readonly<Record<number, readonly RealmGalleryCard[]>> =
   {
-    9: finaleGallery(9, finaleGalleryReceipts['9']),
-    10: finaleGallery(10, finaleGalleryReceipts['10']),
-    11: finaleGallery(11, finaleGalleryReceipts['11']),
-    12: finaleGallery(12, finaleGalleryReceipts['12']),
+    3: receiptGallery(3, middleGalleryReceipts['3']),
+    4: receiptGallery(4, middleGalleryReceipts['4']),
+    5: receiptGallery(5, middleGalleryReceipts['5']),
+    6: receiptGallery(6, middleGalleryReceipts['6']),
+    7: receiptGallery(7, middleGalleryReceipts['7']),
+    8: receiptGallery(8, middleGalleryReceipts['8']),
+    9: receiptGallery(9, finaleGalleryReceipts['9']),
+    10: receiptGallery(10, finaleGalleryReceipts['10']),
+    11: receiptGallery(11, finaleGalleryReceipts['11']),
+    12: receiptGallery(12, finaleGalleryReceipts['12']),
   }
 
 export function realmGallery(world: number): readonly RealmGalleryCard[] {
   if (world === 1) return WORLD_ONE_GALLERY
   if (world === 2) return WORLD_TWO_GALLERY
-  return FINALE_GALLERIES[world] ?? []
+  return RECEIPT_GALLERIES[world] ?? []
 }
 
 export function realmGalleryTitle(world: number): string {
@@ -217,7 +240,8 @@ export function validateRealmGallery(
   }
   // Dark Briar's existing 30 local paintings deliberately use 16 scenes
   // and 14 separately illustrated consequences, not 30 different sites.
-  const expectedAnchors = world === 2 ? 16 : 30
+  // e08's two separately painted Oren and nurikabe portraits share one site.
+  const expectedAnchors = world === 2 ? 16 : world === 8 ? 29 : 30
   if (
     new Set(cards.filter((card) => card.sceneKey).map((card) => card.sceneKey))
       .size !== expectedAnchors

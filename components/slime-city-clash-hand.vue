@@ -824,13 +824,15 @@ function tap(index: number): void {
 }
 .cxh .cxh-levels.docked.held-dock {
   right: calc(
-    0.6rem + var(--selected-W) / 2 - var(--held-reach, 0rem) + var(--shift, 0rem)
+    0.6rem + var(--selected-W) / 2 - var(--held-reach, 0rem) +
+      var(--shift, 0rem)
   );
 }
 .cxh .cxh-levels.docked.held-dock.dock-left {
   right: auto;
   left: calc(
-    0.6rem + var(--selected-W) / 2 - var(--held-reach, 0rem) - var(--shift, 0rem)
+    0.6rem + var(--selected-W) / 2 - var(--held-reach, 0rem) -
+      var(--shift, 0rem)
   );
 }
 .cxh-deselect {

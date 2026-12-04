@@ -1118,7 +1118,10 @@ function boneyardWreckRow(row: number): string {
         col % 2 === 0
       )
         return 'o'
-      if (row === base - 2 && ((col >= 138 && col < 150) || (col >= 247 && col < 258)))
+      if (
+        row === base - 2 &&
+        ((col >= 138 && col < 150) || (col >= 247 && col < 258))
+      )
         return 'B'
     }
     if (row === floor && ramp) return ramp

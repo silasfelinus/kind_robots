@@ -1012,14 +1012,15 @@ console.log('Slime City CPU console and active-games shortcut contract PASS')
   )
   // Silas, 2026-11-24 PT: "Most of that header for slime city can be
   // deleted entirely. Forfeit is a button in settings control." The site
-  // header is the only header; the owner now requests a docked VS link.
-  assert.equal(duel.match(/<header-page-bar\b/g)?.length, 1)
-  assert.match(duel, /<header-page-bar[^>]*\bcompact inline-landscape>/)
+  // header is the only header; the battle exit now floats over the arena.
+  assert.doesNotMatch(duel, /<header-page-bar\b/)
   assert.match(
     duel,
-    /<header-page-bar[^>]*>[\s\S]*?to="\/play\/slime-city\?vs=1"[\s\S]*?data-testid="slime-pvp-header-back"[\s\S]*?<\/header-page-bar>/,
-    'back to VS is docked in the shared site header',
+    /data-testid="slime-pvp-battle"\s*>\s*<NuxtLink\s+to="\/play\/slime-city\?vs=1"[\s\S]*?data-testid="slime-pvp-floating-back"[\s\S]*?>\s*◀\s*<\/NuxtLink>/,
+    'back to VS floats inside the battle without a header row',
   )
+  assert.match(duel, /\.scpvp-floating-back \{\s*position: absolute;/)
+  assert.equal(duel.match(/data-testid="slime-pvp-floating-back"/g)?.length, 1)
   assert.match(
     duel,
     /<SlimeCityQuickSettings[^>]*>[\s\S]*?data-testid="slime-pvp-forfeit"[\s\S]*?<\/SlimeCityQuickSettings>/,

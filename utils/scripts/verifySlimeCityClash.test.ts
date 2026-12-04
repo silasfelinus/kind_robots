@@ -201,6 +201,12 @@ const playPage = readFileSync('pages/play/slime-city.vue', 'utf8')
 const gamePage = readFileSync('pages/admin/slime-city.vue', 'utf8')
 const store = readFileSync('stores/slimeCity.ts', 'utf8')
 const view = readFileSync('components/slime-city-clash.vue', 'utf8')
+assert.match(
+  view,
+  /<div class="clash-stage">\s*<button[\s\S]*?data-testid="clash-exit"[\s\S]*?@click="leave"\s*>\s*◀\s*<\/button>/,
+)
+assert.match(view, /\.clash-exit \{\s*position: absolute;/)
+assert.equal(view.match(/data-testid="clash-exit"/g)?.length, 1)
 // Silas, 2026-11-09 PT: the public route opens on a title screen, not mid-game.
 // Silas, 2026-11-10 PT: "still can't get back to the front end after clicking
 // away from it" -- one title screen, the game's HOME view, always reachable.
@@ -288,12 +294,9 @@ assert.match(gamePage, /settingsPane === 'account'/)
 assert.match(gamePage, /data-testid="slime-card-inspector"/)
 // Silas, 2026-11-11 PT: "Practice is redundant ... change it entirely to Vs."
 assert.match(gamePage, /data-testid="slime-vs-tab"/)
-assert.match(gamePage, /data-testid="slime-vs-back"\s+@click="lab.showVs\(\)"/)
+assert.doesNotMatch(gamePage, /data-testid="slime-vs-back"/)
 assert.match(gamePage, /\.sc-tabs\.fight-nav \{[^}]*flex-wrap: nowrap;/s)
-assert.match(
-  gamePage,
-  /\.sc-tabs\.fight-nav \.sc-vs-back \{[^}]*position: sticky;/s,
-)
+assert.doesNotMatch(gamePage, /\.sc-vs-back/)
 assert.match(
   gamePage,
   /<header-page-bar\s+v-if="lab.view !== 'home'"[\s\S]*?:inline-landscape="lab.view === 'clash'"/,

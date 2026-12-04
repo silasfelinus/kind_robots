@@ -119,9 +119,9 @@ export const SHARE_PREVIEWS: readonly SharePreview[] = [
   {
     route: '/play/chessweeper',
     image: '/chessweeper/link-preview.webp',
-    title: 'Chessweeper',
+    title: 'Chessweeper: Triple Threat',
     description:
-      'Chess against the computer on a mined board, in three dangerous worlds.',
+      'Play chess, sweep mines, and dodge discs on one clock. The original Chessweeper campaigns are still available in Classic mode.',
   },
   {
     route: '/play/hopeful-hues',

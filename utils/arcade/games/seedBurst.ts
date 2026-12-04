@@ -3274,7 +3274,7 @@ class SeedBurst implements ArcadeGameInstance {
     const shed = this.shed!
     const lead = this.demo ? this.demoShed(shed) : frames[0]!
     const any = (b: keyof InputFrame['pressed']) =>
-      this.demo ? lead.pressed[b] : frames.some((f) => f.pressed[b])
+      this.demo ? !!lead.pressed[b] : frames.some((f) => f.pressed[b])
     if (this.medalBoard) {
       const input = this.idleFrame()
       for (const button of ['left', 'right', 'b', 'start'] as const)

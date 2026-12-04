@@ -34,7 +34,9 @@ try {
       )
       assert.equal(
         await page.evaluate(
-          () => window.__seedBursts.filter((entry) => !entry.demo).at(-1).game.gardeners.length,
+          () =>
+            window.__seedBursts.filter((entry) => !entry.demo).at(-1).game
+              .gardeners.length,
         ),
         seats,
         'the real arcade store seated the requested players',

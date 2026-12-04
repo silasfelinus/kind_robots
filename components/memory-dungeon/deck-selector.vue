@@ -13,7 +13,7 @@
         "
         :aria-pressed="selected.family === choice.key"
         :disabled="choice.key === 'realm' && !realmDeckReady"
-        @click="choose({ family: choice.key })"
+        @click="chooseFamily(choice.key)"
       >
         <div class="absolute inset-0 grid grid-cols-3">
           <img
@@ -39,7 +39,7 @@
           v-if="choice.key === 'realm' && !realmDeckReady"
           class="absolute right-1 top-1 rounded bg-[#1c2927]/95 px-1.5 py-0.5 text-[10px] font-bold text-[#f5dbab]"
         >
-          {{ unlockedRealms.includes(1) ? 'Art pending' : 'Locked' }}
+          {{ unlockedRealms.length ? 'Art pending' : 'Locked' }}
         </span>
         <span
           v-if="selected.family === choice.key"
@@ -59,11 +59,27 @@
         >
       </template>
       <template v-else-if="selected.family === 'realm'">
-        <span class="font-semibold"
-          >Briar Marches · 30 story images + 2 cross-realm collaboration cards.
-          Unlock with the Bramble Chime; playable once all 32 Comfy paintings
-          are delivered.</span
-        >
+        <label class="flex items-center gap-2">
+          <span class="font-bold">Earned realm:</span>
+          <select
+            class="rounded-md border border-[#bdac7c] bg-[#2c3b35] p-1.5 text-[#f8edce]"
+            :value="selected.realmId"
+            @change="
+              choose({
+                realmId: Number(($event.target as HTMLSelectElement).value),
+              })
+            "
+          >
+            <option
+              v-for="realm in readyRealms"
+              :key="realm"
+              :value="realm"
+            >
+              {{ realmGalleryTitle(realm) }}
+            </option>
+          </select>
+        </label>
+        <span>30 story images + 2 cross-realm collaboration cards.</span>
       </template>
       <template v-else-if="selected.family === 'gallery'">
         <label class="flex items-center gap-1.5">
@@ -171,7 +187,10 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useArtStore } from '~/stores/artStore'
-import { WORLD_ONE_GALLERY } from '~/utils/memoryDungeon/realmGallery'
+import {
+  realmGallery,
+  realmGalleryTitle,
+} from '~/utils/memoryDungeon/realmGallery'
 import {
   DESIGNED_DUNGEON_ART,
   imageUrlForDeck,
@@ -186,13 +205,16 @@ const props = defineProps<{
   selected: DungeonDeckSelection
   matureAvailable: boolean
   unlockedRealms: number[]
-  realmArtReady: boolean
+  readyRealms: number[]
 }>()
 const emit = defineEmits<{ change: [choice: Partial<DungeonDeckSelection>] }>()
 const artStore = useArtStore()
 const collectionsOpen = ref(false)
-const realmDeckReady = computed(
-  () => props.unlockedRealms.includes(1) && props.realmArtReady,
+const realmDeckReady = computed(() => props.readyRealms.length > 0)
+const previewRealm = computed(() =>
+  props.readyRealms.includes(props.selected.realmId)
+    ? props.selected.realmId
+    : props.readyRealms[0],
 )
 const families: {
   key: DungeonDeckFamily
@@ -243,13 +265,23 @@ function preview(family: DungeonDeckFamily): string[] {
     return DESIGNED_DUNGEON_ART.slice(0, 3).map((art) => art.imagePath)
   if (family === 'realm')
     return realmDeckReady.value
-      ? WORLD_ONE_GALLERY.slice(0, 3).map((card) => card.artPath)
+      ? realmGallery(previewRealm.value ?? 1)
+          .slice(0, 3)
+          .map((card) => card.artPath)
       : ['/images/background/memorydungeon.webp']
   if (family === 'gallery')
     return publicPreview.value.length
       ? publicPreview.value
       : ['/images/background/memorydungeon.webp']
   return DESIGNED_DUNGEON_ART.slice(4, 7).map((art) => art.imagePath)
+}
+function chooseFamily(family: DungeonDeckFamily): void {
+  if (family === 'realm') {
+    if (!previewRealm.value) return
+    choose({ family, realmId: previewRealm.value })
+    return
+  }
+  choose({ family })
 }
 function choose(update: Partial<DungeonDeckSelection>): void {
   emit('change', update)

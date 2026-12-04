@@ -70,11 +70,7 @@
               })
             "
           >
-            <option
-              v-for="realm in readyRealms"
-              :key="realm"
-              :value="realm"
-            >
+            <option v-for="realm in readyRealms" :key="realm" :value="realm">
               {{ realmGalleryTitle(realm) }}
             </option>
           </select>

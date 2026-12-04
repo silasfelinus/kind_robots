@@ -121,9 +121,7 @@ export function realmGallery(world: number): readonly RealmGalleryCard[] {
 }
 
 export function realmGalleryTitle(world: number): string {
-  return (
-    MEMORY_REALITY_EXPERIENCES[world - 1]?.title ?? 'Realm Gallery'
-  )
+  return MEMORY_REALITY_EXPERIENCES[world - 1]?.title ?? 'Realm Gallery'
 }
 
 export function mergeRealmUnlocks(

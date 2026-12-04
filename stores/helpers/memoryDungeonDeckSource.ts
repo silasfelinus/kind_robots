@@ -44,9 +44,7 @@ export async function resolveMemoryDungeonDeck(
     const gallery = realmGallery(choice.realmId)
     if (!gallery.length)
       throw new Error('This realm gallery has not been authored yet.')
-    const realmArt = gallery.filter(
-      (card) => card.role !== 'collaboration',
-    )
+    const realmArt = gallery.filter((card) => card.role !== 'collaboration')
     const candidates = unseenDeckPaths(
       realmArt.map((card) => card.artPath),
       previouslyUsed,

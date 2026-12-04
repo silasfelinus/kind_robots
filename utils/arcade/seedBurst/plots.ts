@@ -66,7 +66,8 @@ export type GrumpScript = Partial<
 
 export type BonusKind =
   'butterfly-release' | 'sprinkler-dash' | 'apple-bowling' | 'snow-angels'
-export type BossKind = 'bramblebeard' | 'hector' | 'scarecrow' | 'topiary' | 'blight'
+export type BossKind =
+  'bramblebeard' | 'hector' | 'scarecrow' | 'topiary' | 'blight'
 
 export type GardenUpgrade = 'gloves' | 'wellies' | 'trellis' | 'bee'
 

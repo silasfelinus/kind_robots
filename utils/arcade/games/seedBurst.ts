@@ -120,8 +120,14 @@ import {
 } from '../seedBurst/grumps'
 import type { GrumpPhase } from '../seedBurst/grumps'
 import {
-  MIDNIGHT_START, PLOTS, STEPS_PER_SEASON, allGolden, campaignStep,
-  midnightUnlocked, parseMask, tourStep,
+  MIDNIGHT_START,
+  PLOTS,
+  STEPS_PER_SEASON,
+  allGolden,
+  campaignStep,
+  midnightUnlocked,
+  parseMask,
+  tourStep,
 } from '../seedBurst/plots'
 import type {
   CampaignStep,
@@ -1038,7 +1044,11 @@ class SeedBurst implements ArcadeGameInstance {
   /** After a step is done: the next one, with the Potting Shed before a new season. */
   private nextStep() {
     const next = this.stepIndex + 1
-    if (!this.demo && next === MIDNIGHT_START && !midnightUnlocked(this.goldenFound)) {
+    if (
+      !this.demo &&
+      next === MIDNIGHT_START &&
+      !midnightUnlocked(this.goldenFound)
+    ) {
       this.finishTour('normal')
       return
     }
@@ -1059,15 +1069,24 @@ class SeedBurst implements ArcadeGameInstance {
     this.ending = ending
     this.endingTicks = 0
     if (this.saved)
-      this.saved = { ...this.saved, season: 0, midnight: false, score: 0, seeds: 0,
-        spares: START_SPARES, pouch: ['sunflower'], hint: false, continued: false }
+      this.saved = {
+        ...this.saved,
+        season: 0,
+        midnight: false,
+        score: 0,
+        seeds: 0,
+        spares: START_SPARES,
+        pouch: ['sunflower'],
+        hint: false,
+        continued: false,
+      }
     this.sound.play('level')
   }
 
   private lit(x: number, y: number): boolean {
     if (!this.plan.plot.dark) return true
     for (const k of this.litLamps)
-      if (Math.abs(k % COLS - x) + Math.abs(Math.floor(k / COLS) - y) <= 2)
+      if (Math.abs((k % COLS) - x) + Math.abs(Math.floor(k / COLS) - y) <= 2)
         return true
     return this.beds.has(key(x, y))
   }
@@ -1558,7 +1577,10 @@ class SeedBurst implements ArcadeGameInstance {
     const lead = frames[0]!
     if (this.ending) {
       this.endingTicks++
-      if (this.endingTicks >= 720 || (this.endingTicks >= 180 && lead.pressed.a))
+      if (
+        this.endingTicks >= 720 ||
+        (this.endingTicks >= 180 && lead.pressed.a)
+      )
         this.over = true
       return
     }
@@ -2246,7 +2268,8 @@ class SeedBurst implements ArcadeGameInstance {
       if (gr.cooldown > 0) gr.cooldown--
       if (gr.kind === 'mole') this.updateMole(gr)
       else if (gr.kind === 'hopper') this.updateHopper(gr)
-      else if (gr.kind === 'bully' || gr.kind === 'night-owl') this.updateBully(gr)
+      else if (gr.kind === 'bully' || gr.kind === 'night-owl')
+        this.updateBully(gr)
       else if (gr.kind === 'thief') this.updateThief(gr)
       else if (gr.kind === 'weevil') this.updateWeevil(gr)
       else if (gr.kind === 'lobber') this.updateLobber(gr)
@@ -3449,7 +3472,9 @@ class SeedBurst implements ArcadeGameInstance {
   // --- render -------------------------------------------------------------------
 
   render(g: CanvasRenderingContext2D) {
-    const season = this.plan.plot.dark ? 'midnight' : (this.plan.plot.terrain ?? this.step.season.id)
+    const season = this.plan.plot.dark
+      ? 'midnight'
+      : (this.plan.plot.terrain ?? this.step.season.id)
     cachedLayer(
       g,
       `seed-burst-field-${season}-${this.plan.plot.id}`,
@@ -3517,7 +3542,14 @@ class SeedBurst implements ArcadeGameInstance {
       const x = (k % COLS) * TILE + 8
       const y = HUD_H + Math.floor(k / COLS) * TILE + 8
       if (this.litLamps.has(k)) glow(g, x, y, 26, RAMPS.gold[3], 0.4)
-      bevel(g, x - 3, y - 6, 6, 10, this.litLamps.has(k) ? RAMPS.gold : RAMPS.steel)
+      bevel(
+        g,
+        x - 3,
+        y - 6,
+        6,
+        10,
+        this.litLamps.has(k) ? RAMPS.gold : RAMPS.steel,
+      )
     }
     for (const gr of this.grumps) {
       if (gr.kind !== 'night-owl' || gr.phase !== 'tell') continue
@@ -3537,28 +3569,55 @@ class SeedBurst implements ArcadeGameInstance {
     for (let i = 0; i < 9; i++)
       drawSprite(g, BED_FLOWERS[i % 4]!, 22 + i * 24, 180 - (i % 3) * 5)
     drawText(g, won ? 'THE GREAT TREE' : 'ESTATE RESTORED', W / 2, 36, {
-      scale: 2, align: 'center', color: RAMPS.gold[4], outline: INK,
+      scale: 2,
+      align: 'center',
+      color: RAMPS.gold[4],
+      outline: INK,
     })
     drawText(g, won ? 'TRUE ENDING' : 'THE FOUR SEASONS ARE SAVED', W / 2, 64, {
-      align: 'center', color: RAMPS.cream[4],
+      align: 'center',
+      color: RAMPS.cream[4],
     })
-    drawText(g, `GOLDEN SEEDS ${this.goldenFound.size}/${PLOTS.length}`, W / 2, 86, {
-      align: 'center', color: RAMPS.gold[3],
-    })
+    drawText(
+      g,
+      `GOLDEN SEEDS ${this.goldenFound.size}/${PLOTS.length}`,
+      W / 2,
+      86,
+      {
+        align: 'center',
+        color: RAMPS.gold[3],
+      },
+    )
     if (!won)
       drawText(g, 'FIND THE MISSING SEEDS', W / 2, 101, {
-        align: 'center', color: RAMPS.cream[4],
+        align: 'center',
+        color: RAMPS.cream[4],
       })
-    drawText(g, 'SEED BURST', W / 2, 126, { scale: 2, align: 'center', color: RAMPS.leaf[4] })
-    drawText(g, 'A KIND ROBOTS ARCADE GAME', W / 2, 147, { align: 'center', color: RAMPS.cream[4] })
-    drawText(g, 'THANK YOU FOR GROWING WITH US', W / 2, 160, { align: 'center', color: RAMPS.cream[4] })
+    drawText(g, 'SEED BURST', W / 2, 126, {
+      scale: 2,
+      align: 'center',
+      color: RAMPS.leaf[4],
+    })
+    drawText(g, 'A KIND ROBOTS ARCADE GAME', W / 2, 147, {
+      align: 'center',
+      color: RAMPS.cream[4],
+    })
+    drawText(g, 'THANK YOU FOR GROWING WITH US', W / 2, 160, {
+      align: 'center',
+      color: RAMPS.cream[4],
+    })
     if (this.endingTicks >= 180)
-      drawText(g, 'A FINISH', W / 2, H - 18, { align: 'center', color: RAMPS.gold[4] })
+      drawText(g, 'A FINISH', W / 2, H - 18, {
+        align: 'center',
+        color: RAMPS.gold[4],
+      })
   }
 
   /** The static garden in the season's tile set: ground, pillars, the wall, the HUD bed. */
   private paintField(k: CanvasRenderingContext2D) {
-    const season = this.plan.plot.dark ? 'midnight' : (this.plan.plot.terrain ?? this.step.season.id)
+    const season = this.plan.plot.dark
+      ? 'midnight'
+      : (this.plan.plot.terrain ?? this.step.season.id)
     const rand = backdropRng(71)
     bandedGradient(k, 0, 0, W, HUD_H, [RAMPS.night[2], RAMPS.night[0]], 2)
     const isWall = (x: number, y: number) =>
@@ -4019,7 +4078,9 @@ class SeedBurst implements ArcadeGameInstance {
     const offer = this.offer!
     g.fillStyle = rgba(INK, 0.85)
     g.fillRect(0, 0, W, H)
-    const season = tourStep(offer.midnight ? MIDNIGHT_START : offer.season * STEPS_PER_SEASON).season
+    const season = tourStep(
+      offer.midnight ? MIDNIGHT_START : offer.season * STEPS_PER_SEASON,
+    ).season
     hudPanel(g, 20, 70, W - 40, 90, RAMPS.leaf)
     drawText(g, 'WELCOME BACK!', W / 2, 80, {
       scale: 2,

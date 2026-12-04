@@ -1101,11 +1101,22 @@ console.log(
   assert.ok(final.boss)
   let lit = false
   const host: BossHost = {
-    rng: () => 0.5, ground: () => true, free: () => true,
-    hedge: () => false, podAt: () => false, gardeners: () => [],
-    plantHedge: () => {}, clearHedge: () => {}, bonkAt: () => {},
-    setChannels: () => {}, sound: () => {}, say: () => {},
-    lit: () => lit, extinguish: () => { lit = false },
+    rng: () => 0.5,
+    ground: () => true,
+    free: () => true,
+    hedge: () => false,
+    podAt: () => false,
+    gardeners: () => [],
+    plantHedge: () => {},
+    clearHedge: () => {},
+    bonkAt: () => {},
+    setChannels: () => {},
+    sound: () => {},
+    say: () => {},
+    lit: () => lit,
+    extinguish: () => {
+      lit = false
+    },
   }
   const boss = new GrumbleBlight()
   for (let i = 0; i < 3; i++) boss.bloom(7, 6, {}, host)

@@ -59,7 +59,10 @@ export function readSeedSave(raw: unknown): SeedSave | null {
     : []
   return {
     v: 1,
-    season: r.midnight === true && midnightUnlocked(new Set(golden)) ? SEASONS.length : (r.season as number) % SEASONS.length,
+    season:
+      r.midnight === true && midnightUnlocked(new Set(golden))
+        ? SEASONS.length
+        : (r.season as number) % SEASONS.length,
     midnight: r.midnight === true && midnightUnlocked(new Set(golden)),
     score: r.score as number,
     spares: count(r.spares, MAX_SAVED_SPARES) ? (r.spares as number) : 2,

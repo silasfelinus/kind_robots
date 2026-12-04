@@ -84,21 +84,27 @@ export class GrumbleBlight implements Boss {
     if (this.planted) {
       g.fillStyle = RAMPS.earth[2]
       g.fillRect(116, 104, 8, 30)
-      for (const x of [104, 120, 136])
-        shadedOrb(g, x, 98, 15, RAMPS.leaf)
-      for (const x of [108, 120, 132])
-        shadedOrb(g, x, 94, 4, RAMPS.pink)
+      for (const x of [104, 120, 136]) shadedOrb(g, x, 98, 15, RAMPS.leaf)
+      for (const x of [108, 120, 132]) shadedOrb(g, x, 94, 4, RAMPS.pink)
       return
     }
     if (this.phase === 3) {
       shadedOrb(g, 120, 128, 5, RAMPS.gold)
       drawText(g, 'PLANT', 120, 113, {
-        align: 'center', color: RAMPS.gold[4], outline: INK,
+        align: 'center',
+        color: RAMPS.gold[4],
+        outline: INK,
       })
       return
     }
     for (let i = 0; i < 5; i++)
-      shadedOrb(g, 100 + i * 10, 121 + Math.sin(tick / 13 + i) * 5, 12, RAMPS.purple)
+      shadedOrb(
+        g,
+        100 + i * 10,
+        121 + Math.sin(tick / 13 + i) * 5,
+        12,
+        RAMPS.purple,
+      )
     g.fillStyle = RAMPS.gold[4]
     g.fillRect(115, 122, 3, 3)
     g.fillRect(123, 122, 3, 3)

@@ -1,5 +1,5 @@
 import { performFetch } from '@/stores/utils'
-import { WORLD_ONE_GALLERY } from '~/utils/memoryDungeon/realmGallery'
+import { realmGallery } from '~/utils/memoryDungeon/realmGallery'
 import { useArtStore } from '../artStore'
 import { useUserStore } from '../userStore'
 import { useDreamStore } from '../dreamStore'
@@ -41,11 +41,10 @@ export async function resolveMemoryDungeonDeck(
   previouslyUsed: readonly string[] = [],
 ): Promise<string[]> {
   if (choice.family === 'realm') {
-    if (choice.realmId !== 1)
+    const gallery = realmGallery(choice.realmId)
+    if (!gallery.length)
       throw new Error('This realm gallery has not been authored yet.')
-    const realmArt = WORLD_ONE_GALLERY.filter(
-      (card) => card.role !== 'collaboration',
-    )
+    const realmArt = gallery.filter((card) => card.role !== 'collaboration')
     const candidates = unseenDeckPaths(
       realmArt.map((card) => card.artPath),
       previouslyUsed,

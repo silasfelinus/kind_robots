@@ -199,7 +199,7 @@
               :selected="world.deck"
               :mature-available="world.matureAvailable"
               :unlocked-realms="world.unlockedRealms"
-              :realm-art-ready="world.realmArtReady"
+              :ready-realms="world.readyRealms"
               @change="world.selectDeck"
             />
 
@@ -526,6 +526,7 @@ import {
   hideMissingMemoryCardBack,
 } from '~/utils/memoryDungeonCardArt'
 import { useAchievementStore } from '@/stores/achievementStore'
+import { realmGalleryTitle } from '~/utils/memoryDungeon/realmGallery'
 import {
   computed,
   nextTick,
@@ -805,7 +806,8 @@ const dungeonLog = ref<LogEntry[]>([])
 const deckSummary = computed(() => {
   const selected = world.deck
   if (selected.family === 'designed') return 'Enchanted Deck'
-  if (selected.family === 'realm') return 'Briar Marches Gallery'
+  if (selected.family === 'realm')
+    return `${realmGalleryTitle(selected.realmId)} Gallery`
   if (selected.family === 'entities') {
     return (
       selected.entityKind.charAt(0).toUpperCase() + selected.entityKind.slice(1)

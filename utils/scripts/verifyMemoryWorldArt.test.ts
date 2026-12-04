@@ -10,6 +10,9 @@ import {
 } from '../memoryDungeon/artManifest'
 import {
   WORLD_ONE_GALLERY,
+  WORLD_TWO_GALLERY,
+  mergeRealmUnlocks,
+  realmGallery,
   validateRealmGallery,
 } from '../memoryDungeon/realmGallery'
 import {
@@ -126,6 +129,12 @@ for (const ending of ['release', 'renew', 'break'] as const) {
 
 assert.deepEqual(validateWorldOneArtManifest(), [])
 assert.deepEqual(validateRealmGallery(WORLD_ONE_GALLERY, 1), [])
+assert.deepEqual(validateRealmGallery(WORLD_TWO_GALLERY, 2), [])
+assert.equal(realmGallery(2).length, 32)
+assert.equal(realmGallery(13).length, 0)
+assert.deepEqual(mergeRealmUnlocks([2, 2, 13, -1], ['e01', 'e03']), [1, 2, 3])
+assert.deepEqual(mergeRealmUnlocks([1, 2], []), [1, 2])
+assert.deepEqual(mergeRealmUnlocks([], ['e12', 'e13']), [12])
 assert.equal(WORLD_ONE_GALLERY.length, 32)
 assert.equal(
   WORLD_ONE_GALLERY.filter((card) => card.role === 'collaboration').length,
@@ -208,10 +217,10 @@ const houseStage = readFileSync(
 assert.match(worldStore, /REALM_UNLOCKS_KEY/)
 assert.match(
   worldStore,
-  /state\.value\.gateOpened = true[\s\S]*unlockedRealms\.value\.push\(1\)/,
+  /state\.value\.gateOpened = true[\s\S]*syncRealmGalleryUnlocks\(\)/,
 )
 assert.match(worldStore, /window\.localStorage\.setItem\(\s*REALM_UNLOCKS_KEY/)
-assert.match(worldStore, /realmArtReady\.value = results\.every\(Boolean\)/)
+assert.match(worldStore, /readyRealms\.value = loaded/)
 // The full Character index lives in browseCharacters, not the one-item
 // selection/detail cache. Linked art must be resolved by ID (lazily, in
 // batches) because the art store keeps only a partial recent subset.

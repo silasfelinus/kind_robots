@@ -53,6 +53,7 @@ import {
   SOLID_FRAGILE_ICE,
   TILE,
   CAMPAIGN,
+  BULWARK,
   WHARF_APPROACH_LENGTH,
   WHARF_CARGO_LENGTH,
   GEAR_COURSE_CODES,
@@ -640,6 +641,16 @@ type Boss = {
 export const HERO_TALL = TALL
 export const HERO_HALF = HALF
 
+export const BOSUN_DRAIN = {
+  from: BULWARK.boss - 3,
+  to: BULWARK.cols - 3,
+  bottom: 20,
+  rows: 3,
+  supply: BULWARK.boss - 6,
+  retreat: BULWARK.boss - 14,
+  launch: BULWARK.boss - 4,
+} as const
+
 export type PlumberRunOptions = {
   stage?: number
   autopilot?: boolean
@@ -1047,6 +1058,7 @@ export class PlumberRun implements ArcadeGameInstance {
    * counts ticks since the stage loaded; `depth` is each basin's current
    * water depth in rows.
    */
+  private bosunDrainTicks = 0
   fortTide: {
     period: number
     clock: number
@@ -1799,8 +1811,7 @@ export class PlumberRun implements ArcadeGameInstance {
       node?.id ?? this.stage.code,
     )
     const opened = newlyOpened(before, this.progress)
-    const worldBoss =
-      this.boss && this.boss.kind !== 'flange' && this.stage.code !== '3-f'
+    const worldBoss = this.boss && !this.stage.code.endsWith('-f')
     if (worldBoss) {
       const world = this.world
       const bossFeat = PLUMBER_BOSS_FEATS[world]
@@ -2125,6 +2136,7 @@ export class PlumberRun implements ArcadeGameInstance {
             })),
           }
         : null
+    this.bosunDrainTicks = 0
     this.fortTide =
       def.fortTide && !this.autopilot
         ? {
@@ -2501,7 +2513,8 @@ export class PlumberRun implements ArcadeGameInstance {
                   }
                 : bosun
                   ? {
-                      enter: 'Two clacks of my claws, then I lunge. Mind them!',
+                      enter:
+                        'Two clacks, then I plug the drain! Throw a crate!',
                       hit: ['Out of my drain!', 'Salt in the wound!'],
                       defeat: 'Belay that! The bulwark is yours.',
                     }
@@ -3525,6 +3538,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.updateThrown()
     this.updateFortTide()
     if (this.boss) this.updateBoss(prevBottom)
+    this.updateBosunDrain()
     this.updateCheckpoints()
     if (hero.y > this.stage.rows * TILE + 40) return this.die()
     if (
@@ -4533,9 +4547,9 @@ export class PlumberRun implements ArcadeGameInstance {
         } else if (this.solidAt(col, row) === SOLID_CRATE && !lifted) {
           this.setSolid(col, row, 0)
           struck = true
-          if (this.power === 'pocket-lift') {
+          if (this.power === 'pocket-lift' || this.bosunArena) {
             this.carrying = lifted = true
-            this.score += 20
+            if (!this.bosunArena) this.score += 20
             continue
           }
           this.score += 70
@@ -5665,7 +5679,7 @@ export class PlumberRun implements ArcadeGameInstance {
         Math.abs(boss.x - crate.x) < 26 &&
         crate.y > boss.y - 70
       ) {
-        this.hitBoss()
+        this.hitBoss(false, !crate.log)
         done = true
       }
       const s = this.solidAt(col, row)
@@ -6543,6 +6557,34 @@ export class PlumberRun implements ArcadeGameInstance {
     }
   }
 
+  private get bosunArena(): boolean {
+    return this.stage.code === '2-f' && this.locked && !this.autopilot
+  }
+
+  private updateBosunDrain() {
+    if (!this.bosunArena || !this.boss) return
+    const plugged = this.boss.state === 'recover'
+    this.bosunDrainTicks = plugged ? this.bosunDrainTicks + 1 : 0
+    const drain = BOSUN_DRAIN
+    const depth = Math.min(drain.rows, Math.ceil(this.bosunDrainTicks / 60))
+    for (let row = drain.bottom - drain.rows + 1; row <= drain.bottom; row++) {
+      for (let col = drain.from; col <= drain.to; col++) {
+        const solid = this.solidAt(col, row)
+        if (row > drain.bottom - depth && solid === SOLID_EMPTY)
+          this.setSolid(col, row, SOLID_WATER)
+        else if (row <= drain.bottom - depth && solid === SOLID_WATER)
+          this.setSolid(col, row, SOLID_EMPTY)
+      }
+    }
+    if (!plugged || this.carrying || this.thrown.length) return
+    // A lost throw can always be retried from the dry loading shelf.
+    if (
+      this.solidAt(drain.supply, drain.bottom) === SOLID_EMPTY &&
+      Math.abs(this.hero.x - (drain.supply + 0.5) * TILE) > HALF + TILE / 2
+    )
+      this.setSolid(drain.supply, drain.bottom, SOLID_CRATE)
+  }
+
   private updateBoss(prevBottom: number) {
     const boss = this.boss!
     if (this.bossLine && --this.bossLine.timer <= 0) this.bossLine = null
@@ -6563,8 +6605,9 @@ export class PlumberRun implements ArcadeGameInstance {
         return
       case 'walk': {
         boss.dir = hero.x < boss.x ? -1 : 1
-        const step =
-          boss.kind === 'flange'
+        const step = this.bosunArena
+          ? 0
+          : boss.kind === 'flange'
             ? boss.hp > 1
               ? 0
               : Math.max(
@@ -6591,6 +6634,8 @@ export class PlumberRun implements ArcadeGameInstance {
         break
       }
       case 'tell':
+        if (this.bosunArena && (boss.timer === 40 || boss.timer === 20))
+          this.sound.play('blip')
         if (boss.kind === 'chime' && boss.timer % 20 === 0 && boss.timer > 0)
           this.sound.play('blip')
         if (boss.kind === 'spigot' && boss.timer % 14 === 0)
@@ -6598,7 +6643,18 @@ export class PlumberRun implements ArcadeGameInstance {
         if (boss.timer <= 0) this.bossAttack(boss)
         break
       case 'burst':
-        if (boss.kind === 'dive') {
+        if (this.bosunArena) {
+          boss.x = Math.max(
+            boss.home - 32,
+            Math.min(boss.home + 32, boss.x + boss.dir * 3),
+          )
+          if (boss.timer <= 0) {
+            boss.x = boss.home
+            boss.state = 'recover'
+            boss.timer = 120
+            this.taunt('Drain plugged! Throw a crate from the dry shelf!')
+          }
+        } else if (boss.kind === 'dive') {
           const lo = left + 24
           const hi = right - 30
           boss.x = Math.max(lo, Math.min(hi, boss.x + boss.vx))
@@ -6640,7 +6696,8 @@ export class PlumberRun implements ArcadeGameInstance {
         }
         break
       case 'recover':
-        if (boss.timer <= 0) {
+        if (this.bosunArena) boss.timer = Math.max(1, boss.timer)
+        else if (boss.timer <= 0) {
           boss.state = 'walk'
           boss.timer = 100 + Math.floor(this.rng() * 60)
         }
@@ -6805,9 +6862,10 @@ export class PlumberRun implements ArcadeGameInstance {
     }
   }
 
-  private hitBoss(roller = false) {
+  private hitBoss(roller = false, crate = false) {
     const boss = this.boss!
     if (boss.kind === 'flange' && !roller) return
+    if (this.bosunArena && (!crate || boss.state !== 'recover')) return
     if (this.pressureCastle && boss.hp === 1 && this.pressureRelief < 3) return
     boss.hp--
     this.taunt(
@@ -11235,6 +11293,17 @@ export class PlumberRun implements ArcadeGameInstance {
 
   private renderBoss(g: CanvasRenderingContext2D) {
     const boss = this.boss!
+    if (this.bosunArena && boss.state === 'recover') {
+      this.text(g, 'PLUGGED DRAIN', boss.home, boss.floor - 86, 10, '#99f5ff')
+      this.text(
+        g,
+        'LIFT / THROW · X',
+        (BOSUN_DRAIN.supply + 0.5) * TILE,
+        boss.floor - 46,
+        10,
+        '#ffd790',
+      )
+    }
     if (this.pressureCastle && this.locked && boss.hp > 0) {
       const warning = boss.state === 'tell'
       if (boss.hp === 2) {

@@ -11,6 +11,7 @@ import {
   BARNACLE_BULWARK,
   BULWARK,
   GEAR_COURSE_CODES,
+  SOLID_CRATE,
   SOLID_EMPTY,
   SOLID_LADDER,
   SOLID_WATER,
@@ -26,7 +27,11 @@ import {
   nodeReachable,
   stageNode,
 } from '../arcade/games/savePlumberOverworld'
-import { HERO_TALL, PlumberRun } from '../arcade/games/savePlumberPreview'
+import {
+  BOSUN_DRAIN,
+  HERO_TALL,
+  PlumberRun,
+} from '../arcade/games/savePlumberPreview'
 import { readPlumberFile } from '../arcade/games/savePlumberSave'
 import { emptyInput, type ArcadeButton } from '../arcade/types'
 
@@ -332,6 +337,36 @@ function walkTo(game: PlumberRun, col: number) {
   assert.equal(game.boss?.name, 'Bosun Brine')
   assert.equal(game.boss?.hp, 3)
   assert.match(game.boss!.taunts.enter, /clack/)
+
+  const drain = BOSUN_DRAIN
+  const bossState = () => game.boss?.state
+  for (let hp = 3; hp > 0; hp--) {
+    // Stay outside the claw's reach until he retreats to plug the drain.
+    walkTo(game, drain.retreat)
+    for (let i = 0; i < 500 && bossState() !== 'recover'; i++) {
+      frame(game)
+      assert.equal(game.mode, 'play')
+    }
+    assert.equal(bossState(), 'recover')
+    for (let i = 0; i < 180; i++) frame(game)
+    assert.equal(game.solidAt(drain.from, drain.bottom - 2), SOLID_WATER)
+    assert.equal(game.solidAt(drain.from - 1, drain.bottom), SOLID_EMPTY)
+    assert.equal(game.solidAt(drain.supply, drain.bottom), SOLID_CRATE)
+    assert.equal(game.power, null, 'the crate route needs no powerup')
+    walkTo(game, drain.supply - 2)
+    frame(game, [], ['x'])
+    assert.equal(game.carrying, true, 'X lifts the supplied crate')
+    for (let i = 0; i < 24; i++) frame(game)
+    walkTo(game, drain.launch)
+    frame(game, [], ['x'])
+    for (let i = 0; i < 40 && Number(game.boss?.hp) === hp; i++) frame(game)
+    assert.equal(game.boss?.hp, hp - 1, 'the thrown crate unplugs the drain')
+    assert.equal(game.solidAt(drain.from, drain.bottom), SOLID_EMPTY)
+    assert.equal(game.carrying, false)
+  }
+  for (let i = 0; i < 300 && String(game.mode) === 'play'; i++) frame(game)
+  assert.equal(game.mode, 'clear', 'three throws defeat Bosun Brine')
+  assert.equal(game.deaths, 0, 'the dry shelf is a fair no-power route')
 }
 
 console.log(

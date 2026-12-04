@@ -155,7 +155,7 @@ async function testTraversalIsConfined() {
 }
 
 function testSignedUrl() {
-  const now = Date.now()
+  const now = Date.parse('2026-09-29T12:00:00Z')
   const url = new URL(galleryThumbnailUrl(42, now), 'https://kindrobots.org')
   assert.equal(url.pathname, '/api/art/image/42/thumbnail')
   const exp = url.searchParams.get('exp')
@@ -170,6 +170,16 @@ function testSignedUrl() {
     galleryThumbnailUrl(42, now),
     galleryThumbnailUrl(42, now + 1000),
     'urls inside one hour must be identical so the browser cache hits',
+  )
+  assert.equal(
+    galleryThumbnailUrl(42, now),
+    galleryThumbnailUrl(42, now + 3_599_999),
+    'the entire expiry bucket shares one signed URL',
+  )
+  assert.notEqual(
+    galleryThumbnailUrl(42, now),
+    galleryThumbnailUrl(42, now + 3_600_000),
+    'the next hourly bucket rotates the signed URL',
   )
   console.log(
     'verifyArtImageThumbnail: thumbnail urls are signed, id-bound and cache-stable',

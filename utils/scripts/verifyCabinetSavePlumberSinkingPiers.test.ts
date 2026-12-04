@@ -3,10 +3,14 @@ import {
   CAMPAIGN,
   SOLID_WATER,
   TILE,
+  wharfCol,
+  WHARF_APPROACH_LENGTH,
+  WHARF_CARGO_LENGTH,
   parseStage,
 } from '../arcade/games/savePlumberLevels'
 import { HERO_TALL, PlumberRun } from '../arcade/games/savePlumberPreview'
 import { emptyInput, type ArcadeButton } from '../arcade/types'
+import { measureClearTime } from './reportSavePlumberClearTimes'
 
 // Floating Wharves 2-1's test: the last channel before the goal is crossed on
 // sinking piers in a cross-current, with clockwork minnows leaping between
@@ -14,7 +18,7 @@ import { emptyInput, type ArcadeButton } from '../arcade/types'
 const def = CAMPAIGN.find((stage) => stage.code === '2-1')!
 const piers = def.sinkingPiers!
 assert.ok(piers, '2-1 has a run of sinking piers')
-assert.deepEqual(piers.cols, [309, 313, 317, 321])
+assert.deepEqual(piers.cols, [309, 313, 317, 321].map(wharfCol))
 const { from, to, push } = piers.current
 assert.ok(push < 0, 'the cross-current shoves her back west')
 const stage = parseStage(def)
@@ -168,3 +172,12 @@ const pierPlatforms = (run: PlumberRun) =>
 }
 
 console.log('Save the Plumber Floating Wharves sinking-pier test run: OK')
+
+const expanded = parseStage(def)
+assert.equal(expanded.cols, 355 + WHARF_APPROACH_LENGTH + WHARF_CARGO_LENGTH)
+assert.ok(def.gurgleBarrel!.col / expanded.cols > 0.45)
+assert.ok(def.gurgleBarrel!.col / expanded.cols < 0.55)
+const clear = measureClearTime(CAMPAIGN.indexOf(def))
+assert.ok(clear.cleared, 'the expanded harbour and cargo return clear')
+assert.equal(clear.deaths, 0, 'the expert route clears without deaths')
+console.log(`Floating Wharves full route: ${clear.seconds}s`)

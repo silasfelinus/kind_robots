@@ -60,7 +60,7 @@ export function normalizeDungeonDeck(input: unknown): DungeonDeckSelection {
     realmId:
       Number.isSafeInteger(entry.realmId) &&
       entry.realmId! >= 1 &&
-      entry.realmId! <= 16
+      entry.realmId! <= 12
         ? entry.realmId!
         : 1,
     entityKind: entities.has(entry.entityKind as DungeonEntityKind)

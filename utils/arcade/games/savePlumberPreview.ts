@@ -1059,6 +1059,7 @@ export class PlumberRun implements ArcadeGameInstance {
    * water depth in rows.
    */
   private bosunDrainTicks = 0
+  bulwarkShaft: { clock: number; depth: number; done: boolean } | null = null
   fortTide: {
     period: number
     clock: number
@@ -2137,6 +2138,13 @@ export class PlumberRun implements ArcadeGameInstance {
           }
         : null
     this.bosunDrainTicks = 0
+    this.bulwarkShaft =
+      def.code === '2-f' && def.fortTide && !this.autopilot
+        ? { clock: -1, depth: 0, done: false }
+        : null
+    if (this.bulwarkShaft)
+      for (let row = 1; row <= BULWARK.shaft.bottom; row++)
+        this.setSolid(BULWARK.shaft.gate, row, SOLID_GATE)
     this.fortTide =
       def.fortTide && !this.autopilot
         ? {
@@ -3537,6 +3545,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.updateGusts()
     this.updateThrown()
     this.updateFortTide()
+    if (this.updateBulwarkShaft()) return
     if (this.boss) this.updateBoss(prevBottom)
     this.updateBosunDrain()
     this.updateCheckpoints()
@@ -5341,6 +5350,65 @@ export class PlumberRun implements ArcadeGameInstance {
    * drains it again on a fixed cycle; only open cells or the tide's own water
    * change. A rising tide warns once per cycle.
    */
+  /** Climb the fort's rising-water escape before the arena gate opens. */
+  private updateBulwarkShaft(): boolean {
+    const escape = this.bulwarkShaft
+    if (!escape || escape.done) return false
+    const shaft = BULWARK.shaft
+    const hero = this.hero
+    const col = Math.floor(hero.x / TILE)
+    if (escape.clock < 0) {
+      if (col < shaft.from || col > shaft.to) return false
+      escape.clock = 0
+      this.sound.play('warn')
+    }
+    if (
+      col >= shaft.from &&
+      col <= shaft.to &&
+      hero.y + TALL <= (shaft.top + 1) * TILE
+    ) {
+      escape.done = true
+      escape.depth = 0
+      for (let row = shaft.top; row <= shaft.bottom; row++)
+        for (let x = shaft.from; x <= shaft.to; x++)
+          if (this.solidAt(x, row) === SOLID_WATER)
+            this.setSolid(x, row, SOLID_EMPTY)
+      for (let row = 1; row <= shaft.bottom; row++)
+        this.setSolid(shaft.gate, row, SOLID_EMPTY)
+      this.sound.play('extra')
+      return false
+    }
+    escape.clock++
+    const depth = Math.max(
+      0,
+      Math.min(
+        shaft.bottom - shaft.top + 1,
+        Math.floor((escape.clock - shaft.warning) / shaft.rise) + 1,
+      ),
+    )
+    if (depth > escape.depth) {
+      escape.depth = depth
+      const row = shaft.bottom - depth + 1
+      for (let x = shaft.from; x <= shaft.to; x++)
+        if (this.solidAt(x, row) === SOLID_EMPTY)
+          this.setSolid(x, row, SOLID_WATER)
+    }
+    // The ladder remains climbable, but it is not a pocket of dry air.
+    if (
+      depth > 0 &&
+      col >= shaft.from &&
+      col <= shaft.to &&
+      hero.y + TALL - 6 >= (shaft.bottom - depth + 1) * TILE &&
+      this.power !== 'tidecoat' &&
+      !this.mounted
+    ) {
+      this.sound.play('pop')
+      this.die()
+      return true
+    }
+    return false
+  }
+
   private updateFortTide() {
     const tide = this.fortTide
     if (!tide) return
@@ -9175,6 +9243,16 @@ export class PlumberRun implements ArcadeGameInstance {
           9,
           '#8bdfff',
         )
+    }
+    if (this.bulwarkShaft && !this.bulwarkShaft.done) {
+      this.text(
+        g,
+        'UP · ESCAPE THE FLOOD',
+        (BULWARK.shaft.ladder + 0.5) * TILE,
+        BULWARK.shaft.top * TILE - 12,
+        10,
+        '#99f5ff',
+      )
     }
     if (this.boss) this.renderBoss(g)
     this.renderSpecial(g, false)

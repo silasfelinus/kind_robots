@@ -1034,10 +1034,10 @@ function wharfExpansionRow(row: number, cargo: boolean): string {
   }).join('')
 }
 
-// Three dry wrecks separate the crow's-nest lagoon from the final raft.
+// Four wreck and salvage sectors separate the lagoon from the final raft.
 // Keep every original hull, Gear and fleet coordinate fixed; only the east
 // dock and the final raft ride move. Each sector returns to deck height.
-export const BONEYARD_WRECK_LENGTH = 840
+export const BONEYARD_WRECK_LENGTH = 1120
 const BONEYARD_WRECK_START = 260
 
 function boneyardWreckRow(row: number): string {
@@ -1050,7 +1050,7 @@ function boneyardWreckRow(row: number): string {
     let deck = '#'
     if (sector === 0 || sector === 2) {
       // Two broken ship decks: climb to the exposed bow, then descend into
-      // the sheltered stern. On the last ship, the shape is reversed.
+      // the sheltered stern. On the second ship, the shape is reversed.
       const rise = sector === 0
       const depth = 3
       for (const start of [24, 150]) {
@@ -1071,7 +1071,7 @@ function boneyardWreckRow(row: number): string {
         return 'o'
       if (row === floor - 1 && (col === 122 || col === 254)) return 'p'
       if (sector === 0 && row === base - 8 && col >= 45 && col < 75) return '~'
-    } else {
+    } else if (sector === 1) {
       // Salvage yard: alternate moving cargo decks and sheltered beams.
       if ((col >= 23 && col < 47) || (col >= 152 && col < 178)) deck = '>'
       if ((col >= 79 && col < 98) || (col >= 211 && col < 230)) deck = '<'
@@ -1093,6 +1093,33 @@ function boneyardWreckRow(row: number): string {
       }
       if (row === base - 1 && (col === 52 || col === 124 || col === 191))
         return 's'
+    } else {
+      // Rigging yard: a safe lower walkway under suspended sail platforms.
+      // Climb the raised dock, descend, then duck through its storage sheds.
+      if (col >= 32 && col < 34) {
+        floor = base - 1 - (col - 32)
+        ramp = '/'
+      } else if (col >= 34 && col < 114) {
+        floor = base - 2
+      } else if (col >= 114 && col < 116) {
+        floor = base - 2 + col - 114
+        ramp = '\\'
+      }
+      if (row === floor - 4 && (col === 51 || col === 185)) return 'L'
+      if (row === floor - 4 && (col === 91 || col === 222)) return 'P'
+      if (
+        row === floor - 5 &&
+        ((col >= 60 && col < 73) || (col >= 194 && col < 208))
+      )
+        return '='
+      if (
+        row === floor - 6 &&
+        ((col >= 60 && col < 73) || (col >= 194 && col < 208)) &&
+        col % 2 === 0
+      )
+        return 'o'
+      if (row === base - 2 && ((col >= 138 && col < 150) || (col >= 247 && col < 258)))
+        return 'B'
     }
     if (row === floor && ramp) return ramp
     if (row === floor) return deck

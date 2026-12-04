@@ -297,11 +297,11 @@ function cross(run: PlumberRun, defend: boolean) {
 // the real-input raft ride above (the pilot uses fixed piers instead).
 {
   const time = measureClearTime(CAMPAIGN.indexOf(def))
-  assert.ok(time.cleared, 'the expanded course is reachable end to end')
-  assert.ok(time.seconds >= 120, 'the wrecks are a substantial expedition')
   console.log(
     `Glassboat Boneyard expert pilot: ${time.seconds}s, ${time.deaths} deaths`,
   )
+  assert.ok(time.cleared, 'the expanded course is reachable end to end')
+  assert.ok(time.seconds >= 120, 'the wrecks are a substantial expedition')
 }
 
 console.log('Save the Plumber Glassboat Boneyard raft ride: OK')

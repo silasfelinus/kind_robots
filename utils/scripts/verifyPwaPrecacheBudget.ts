@@ -42,7 +42,7 @@ assert.deepEqual(
 )
 for (const icon of slimeManifest.icons) {
   assert.equal(icon.type, 'image/png')
-  assert.match(icon.src, /\\/slime-city\\/link-preview\\.webp$/)
+  assert.ok(icon.src.endsWith('/slime-city/link-preview.webp'))
 }
 await readFile('public/slime-city/link-preview.webp')
 for (const path of ['/play/slime-city', '/play/slime-city-pvp', '/play/slime-city/']) {

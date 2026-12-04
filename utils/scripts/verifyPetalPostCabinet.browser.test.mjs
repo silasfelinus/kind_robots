@@ -98,7 +98,9 @@ try {
       await snapshot('valley-day')
       for (const ending of ['normal', 'true']) {
         await page.evaluate((ending) => {
-          const game = window.__petals.filter((entry) => !entry.demo).at(-1).game
+          const game = window.__petals
+            .filter((entry) => !entry.demo)
+            .at(-1).game
           game.ending = ending
           game.endingTicks = 0
         }, ending)

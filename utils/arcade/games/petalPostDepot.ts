@@ -87,7 +87,8 @@ export function isCheckpoint(day: number): boolean {
 export function readPetalSave(raw: unknown): PetalSave | null {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null
   const r = raw as Record<string, unknown>
-  if (r.v !== 1 || !integer(r.day, 1, GRAND_DAY) || !isCheckpoint(r.day)) return null
+  if (r.v !== 1 || !integer(r.day, 1, GRAND_DAY) || !isCheckpoint(r.day))
+    return null
   if (!integer(r.score, 0, 9_999_999) || !integer(r.lives, 1, 99)) return null
   const day = r.day
   if (!Array.isArray(r.homes) || r.homes.length !== deliveryStreet(day).length)
@@ -123,9 +124,27 @@ export function readPetalSave(raw: unknown): PetalSave | null {
   }
   const valley: SavedHome[][] = Array.from({ length: 4 }, (_, district) => {
     const row = Array.isArray(r.valley) ? r.valley[district] : undefined
-    if (!Array.isArray(row) || row.length !== deliveryStreet((district + 1) * 7).length) return []
-    const valid = row.every((h) => h && typeof h === 'object' && typeof h.subscriber === 'boolean' && integer(h.bloom, 0, 3) && integer(h.gifts, 0, 2) && h.subscriber === (h.bloom > 0))
-    return valid ? row.map(({subscriber,bloom,gifts}) => ({subscriber,bloom,gifts})) : []
+    if (
+      !Array.isArray(row) ||
+      row.length !== deliveryStreet((district + 1) * 7).length
+    )
+      return []
+    const valid = row.every(
+      (h) =>
+        h &&
+        typeof h === 'object' &&
+        typeof h.subscriber === 'boolean' &&
+        integer(h.bloom, 0, 3) &&
+        integer(h.gifts, 0, 2) &&
+        h.subscriber === h.bloom > 0,
+    )
+    return valid
+      ? row.map(({ subscriber, bloom, gifts }) => ({
+          subscriber,
+          bloom,
+          gifts,
+        }))
+      : []
   })
   return {
     v: 1,
@@ -138,6 +157,8 @@ export function readPetalSave(raw: unknown): PetalSave | null {
     stamps,
     continued: r.continued === true,
     valley,
-    ...(r.cleared === 'normal' || r.cleared === 'true' ? { cleared: r.cleared } : {}),
+    ...(r.cleared === 'normal' || r.cleared === 'true'
+      ? { cleared: r.cleared }
+      : {}),
   }
 }

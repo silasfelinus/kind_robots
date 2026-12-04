@@ -302,8 +302,14 @@ for (const stage of [
   'sublevel',
   'launcher',
 ]) {
-  const source = readFileSync(`components/pages/memory-dungeon-${stage}.vue`, 'utf8')
-  assert.ok(source.includes('<memory-dungeon-chronicle-trigger />'), stage + ' has Chronicle access')
+  const source = readFileSync(
+    `components/pages/memory-dungeon-${stage}.vue`,
+    'utf8',
+  )
+  assert.ok(
+    source.includes('<memory-dungeon-chronicle-trigger />'),
+    stage + ' has Chronicle access',
+  )
 }
 const chronicleTrigger = readFileSync(
   'components/memory-dungeon/chronicle-trigger.vue',

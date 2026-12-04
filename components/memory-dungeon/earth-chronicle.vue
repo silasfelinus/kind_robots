@@ -232,9 +232,10 @@ const reappraisals = computed(() =>
     : [],
 )
 onMounted(async () => {
-  trigger = document.activeElement instanceof HTMLElement
-    ? document.activeElement
-    : null
+  trigger =
+    document.activeElement instanceof HTMLElement
+      ? document.activeElement
+      : null
   await nextTick()
   dialog.value?.focus()
 })

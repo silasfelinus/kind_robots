@@ -256,6 +256,18 @@ export class FrostTopiary extends LateBoss {
         this.window = 0
         this.hit(chain, host)
       }
-    } else if (same(CENTER, x, y)) this.hit(chain, host)
+    } else if (this.phase === 1 && same(CENTER, x, y)) this.hit(chain, host)
+  }
+
+  // Ordinary blooms cannot hurt the heart: a thawed pod must burst into it.
+  podBloom(
+    x: number,
+    y: number,
+    _variety: string,
+    chain: object,
+    host: BossHost,
+    thawed = false,
+  ) {
+    if (this.phase === 3 && thawed && same(CENTER, x, y)) this.hit(chain, host)
   }
 }

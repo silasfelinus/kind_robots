@@ -272,6 +272,7 @@ type Pod = {
   /** Progress along an irrigation channel to the next tile. */
   driftT: number
   frozen?: boolean
+  thawed?: boolean
 }
 type Chain = { count: number; owner?: number }
 /** A seed riding Sprinkler Dash's conveyors. */
@@ -1675,13 +1676,18 @@ class SeedBurst implements ArcadeGameInstance {
       const live = this.pods.find(
         (p) => p.owner === g.seat && p.variety === 'puffcap',
       )
-      if (live) {
+      if (live && !live.frozen) {
         this.burst(live)
         return
       }
     }
-    const mine = this.pods.filter((p) => p.owner === g.seat).length
-    if (mine >= g.pods || this.podAt(at.x, at.y) || this.solid(at.x, at.y))
+    const owned = this.pods.filter((p) => p.owner === g.seat)
+    const mine = owned.length
+    // Leave a way to start the thaw chain if the entire pouch is frozen.
+    // Only one emergency trigger can exceed the usual pod limit.
+    const capacity =
+      g.pods + (mine === g.pods && owned.every((p) => p.frozen) ? 1 : 0)
+    if (mine >= capacity || this.podAt(at.x, at.y) || this.solid(at.x, at.y))
       return
     // Gloves lob one pod over an adjacent hedge if there is clear landing
     // ground beyond it. Bramble uses a single pod for a lob.
@@ -1700,7 +1706,7 @@ class SeedBurst implements ArcadeGameInstance {
             at.x,
             at.y,
             g.facing,
-            g.pods - mine,
+            capacity - mine,
             (x, y) =>
               !this.solid(x, y) && !this.podAt(x, y) && !this.gardenerOn(x, y),
           )
@@ -1819,6 +1825,7 @@ class SeedBurst implements ArcadeGameInstance {
 
   private updatePods() {
     for (const pod of [...this.pods]) {
+      if (pod.frozen) continue
       if (pod.roll && ++pod.rollT >= ROLL_TICKS) {
         pod.rollT = 0
         const x = pod.x + pod.roll.dx
@@ -1858,6 +1865,7 @@ class SeedBurst implements ArcadeGameInstance {
     if (i < 0) return
     if (pod.frozen) {
       pod.frozen = false
+      pod.thawed = true
       pod.fuse = 1
       return
     }
@@ -1874,7 +1882,14 @@ class SeedBurst implements ArcadeGameInstance {
     )
       this.soaked.delete(pod.y)
     for (const t of tiles) {
-      this.boss?.podBloom?.(t.x, t.y, pod.variety, chain, this.host)
+      this.boss?.podBloom?.(
+        t.x,
+        t.y,
+        pod.variety,
+        chain,
+        this.host,
+        pod.thawed === true,
+      )
       const opened = t.hit === 'hedge' ? this.hitSolid(t.x, t.y, chain) : true
       if (opened || this.bossAt(t.x, t.y))
         this.addBloom(t.x, t.y, chain, t.hit !== 'over')

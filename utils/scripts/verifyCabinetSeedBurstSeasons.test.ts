@@ -1034,7 +1034,11 @@ console.log(
     for (const q of topiary.weak()) topiary.bloom(q.x, q.y, chain, host)
   }
   assert.equal(topiary.phase, 3)
-  for (let i = 0; i < 2; i++) topiary.bloom(7, 6, {}, host)
+  const frozenHits = topiary.hitsLeft
+  topiary.bloom(7, 6, {}, host)
+  topiary.podBloom(7, 6, 'sunflower', {}, host, false)
+  assert.equal(topiary.hitsLeft, frozenHits, 'ordinary blooms cannot damage the frozen heart')
+  for (let i = 0; i < 2; i++) topiary.podBloom(7, 6, 'sunflower', {}, host, true)
   for (let i = 0; i < 100; i++) topiary.update(host)
   assert.ok(topiary.done)
 }

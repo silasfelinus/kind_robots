@@ -100,6 +100,7 @@ export interface Boss {
     variety: string,
     chain: object,
     host: BossHost,
+    thawed?: boolean,
   ): void
   /** Telegraphs on the ground, drawn under everything that walks. */
   renderUnder(g: CanvasRenderingContext2D, tick: number): void

@@ -542,6 +542,13 @@ function tap(index: number): void {
   clip-path: inset(-100cqh -100cqw 0 -100cqw);
 }
 .cxh-slot {
+  --fan-step: max(
+    0px,
+    min(
+      var(--fan-W) * var(--rest) * 0.74,
+      (100cqw - var(--fan-W) * var(--rest) * 1.8 - 1rem) / var(--n1, 1)
+    )
+  );
   --icon-x: calc(50cqw + var(--shift, 0rem));
   position: absolute;
   left: calc(50% - var(--shift, 0rem));
@@ -552,13 +559,6 @@ function tap(index: number): void {
 .cxh-card {
   --dx: 0px;
   --dy: 0px;
-  --fan-step: max(
-    0px,
-    min(
-      var(--fan-W) * var(--rest) * 0.74,
-      (100cqw - var(--fan-W) * var(--rest) * 1.8 - 1rem) / var(--n1, 1)
-    )
-  );
   --x: calc(var(--o) * var(--fan-step));
   --y: calc(var(--fan-W) * 1.5 * var(--rest) * (1 - var(--peek)) + var(--drop));
   --s: var(--rest);

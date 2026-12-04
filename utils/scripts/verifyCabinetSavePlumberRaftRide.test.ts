@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import {
   CAMPAIGN,
+  BONEYARD_WRECK_LENGTH,
   WINDFALL_RIDGE,
   SOLID_WATER,
   TILE,
@@ -9,6 +10,7 @@ import {
 import { HERO_TALL, PlumberRun } from '../arcade/games/savePlumberPreview'
 import { readPlumberFile } from '../arcade/games/savePlumberSave'
 import { emptyInput, type ArcadeButton } from '../arcade/types'
+import { measureClearTime } from './reportSavePlumberClearTimes'
 
 // Glassboat Boneyard's test (GEN2-WORLDS.md 2-3, Gen-1 stage 2-2): the last
 // stretch to the goal is open water crossed on a drifting raft while glass
@@ -23,6 +25,9 @@ assert.equal(
   'only the boneyard ends on a raft ride',
 )
 const stage = parseStage(def)
+assert.equal(stage.cols, 357 + BONEYARD_WRECK_LENGTH)
+assert.equal(ride.from, 274 + BONEYARD_WRECK_LENGTH)
+assert.equal(ride.to, 339 + BONEYARD_WRECK_LENGTH)
 const at = (col: number, row: number) => stage.solid[row * stage.cols + col]
 for (let col = ride.from; col <= ride.to; col++) {
   assert.equal(at(col, ride.row), SOLID_WATER, `open water at col ${col}`)
@@ -286,6 +291,17 @@ function cross(run: PlumberRun, defend: boolean) {
     (p) => p.kind === 'pier' && p.x >= ride.from * TILE,
   )
   assert.ok(piers.length >= 10, 'stepping piers for the pilot')
+}
+
+// Cold predictive input route times the entire longer course, separate from
+// the real-input raft ride above (the pilot uses fixed piers instead).
+{
+  const time = measureClearTime(CAMPAIGN.indexOf(def))
+  console.log(
+    `Glassboat Boneyard expert pilot: ${time.seconds}s, ${time.deaths} deaths`,
+  )
+  assert.ok(time.cleared, 'the expanded course is reachable end to end')
+  assert.ok(time.seconds >= 120, 'the wrecks are a substantial expedition')
 }
 
 console.log('Save the Plumber Glassboat Boneyard raft ride: OK')

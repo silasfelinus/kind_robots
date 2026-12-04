@@ -1034,6 +1034,107 @@ function wharfExpansionRow(row: number, cargo: boolean): string {
   }).join('')
 }
 
+// Four wreck and salvage sectors separate the lagoon from the final raft.
+// Keep every original hull, Gear and fleet coordinate fixed; only the east
+// dock and the final raft ride move. Each sector returns to deck height.
+export const BONEYARD_WRECK_LENGTH = 1120
+const BONEYARD_WRECK_START = 260
+
+function boneyardWreckRow(row: number): string {
+  return Array.from({ length: BONEYARD_WRECK_LENGTH }, (_, index) => {
+    const sector = Math.floor(index / 280)
+    const col = index % 280
+    const base = 19
+    let floor = base
+    let ramp = ''
+    let deck = '#'
+    if (sector === 0 || sector === 2) {
+      // Two broken ship decks: climb to the exposed bow, then descend into
+      // the sheltered stern. On the second ship, the shape is reversed.
+      const rise = sector === 0
+      const depth = 3
+      for (const start of [24, 150]) {
+        if (col >= start && col < start + depth) {
+          floor = rise ? base - 1 - (col - start) : base + col - start
+          ramp = rise ? '/' : '\\'
+        } else if (col >= start + depth && col < start + 89) {
+          floor = base + (rise ? -depth : depth)
+        } else if (col >= start + 89 && col < start + 89 + depth) {
+          floor = rise
+            ? base - depth + col - start - 89
+            : base + depth - 1 - (col - start - 89)
+          ramp = rise ? '\\' : '/'
+        }
+      }
+      if (row === floor - 3 && col % 58 >= 36 && col % 58 < 48) return '='
+      if (row === floor - 4 && col % 58 >= 37 && col % 58 < 48 && col % 2 === 0)
+        return 'o'
+      if (row === floor - 1 && (col === 122 || col === 254)) return 'p'
+      if (sector === 0 && row === base - 8 && col >= 45 && col < 75) return '~'
+    } else if (sector === 1) {
+      // Salvage yard: alternate moving cargo decks and sheltered beams.
+      if ((col >= 23 && col < 47) || (col >= 152 && col < 178)) deck = '>'
+      if ((col >= 79 && col < 98) || (col >= 211 && col < 230)) deck = '<'
+      if (
+        row === base - 2 &&
+        ((col >= 25 && col < 40) || (col >= 155 && col < 170))
+      )
+        return 'B'
+      for (const start of [60, 132, 200, 248]) {
+        if (col >= start && col < start + 3) {
+          // Covered salvage slips: a solid timber bridge carries the
+          // runner above the flooded hold, even when a belt changes speed.
+          if (row === base - 1) return 'o'
+          if (row === base) return 'B'
+          if (row === base + 1 || row === base + 2) return 'w'
+          if (row > base + 2) return '#'
+          return '.'
+        }
+      }
+      if (row === base - 1 && (col === 52 || col === 124 || col === 191))
+        return 's'
+    } else {
+      // Rigging yard: a safe lower walkway under suspended sail platforms.
+      // Climb the raised dock, descend, then duck through its storage sheds.
+      if (col >= 32 && col < 34) {
+        floor = base - 1 - (col - 32)
+        ramp = '/'
+      } else if (col >= 34 && col < 114) {
+        floor = base - 2
+      } else if (col >= 114 && col < 116) {
+        floor = base - 2 + col - 114
+        ramp = '\\'
+      }
+      if (row === floor - 4 && (col === 51 || col === 185)) return 'L'
+      if (row === floor - 4 && (col === 91 || col === 222)) return 'P'
+      if (
+        row === floor - 5 &&
+        ((col >= 60 && col < 73) || (col >= 194 && col < 208))
+      )
+        return '='
+      if (
+        row === floor - 6 &&
+        ((col >= 60 && col < 73) || (col >= 194 && col < 208)) &&
+        col % 2 === 0
+      )
+        return 'o'
+      if (
+        row === base - 2 &&
+        ((col >= 138 && col < 150) || (col >= 247 && col < 258))
+      )
+        return 'B'
+    }
+    if (row === floor && ramp) return ramp
+    if (row === floor) return deck
+    if (row > floor) return '#'
+    if (row === floor - 1) {
+      if (col === 271) return 'K'
+      if (col > 8 && col < 268 && col % 15 === 0) return 'o'
+    }
+    return '.'
+  }).join('')
+}
+
 export const WORLD_TWO: StageDef[] = [
   {
     code: '2-1',
@@ -1105,7 +1206,12 @@ export const WORLD_TWO: StageDef[] = [
     // water crossed on a drifting raft while glass gulls dive-bomb her from
     // above. A gull that touches her steals tokens instead of a heart, and
     // drops every one of them when the wrench or a stomp catches it.
-    raftRide: { row: 21, from: 274, to: 339, speed: 0.9 },
+    raftRide: {
+      row: 21,
+      from: 274 + BONEYARD_WRECK_LENGTH,
+      to: 339 + BONEYARD_WRECK_LENGTH,
+      speed: 0.9,
+    },
     // Wildwater (GEN2-WORLDS.md 2-3, "Ghost Fleet Sails"): the Wild Tap sits
     // in the crow's nest. Turned, the wrecks of the boneyard refloat as ghost
     // ships beside the nest and sail east in a ship-to-ship auto-scroll high
@@ -1163,7 +1269,12 @@ export const WORLD_TWO: StageDef[] = [
       '#######D#####################################################....###########################################.....F....############################################################################################################################################################wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww#################',
       '#############################################################wwww###########################################wwwwwwwwww############################################################################################################################################################wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww#################',
       '#############################################################wwmw###########################################wwwwwwwwww############################################################################################################################################################wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww#################',
-    ],
+    ].map(
+      (line, row) =>
+        line.slice(0, BONEYARD_WRECK_START) +
+        boneyardWreckRow(row) +
+        line.slice(BONEYARD_WRECK_START),
+    ),
   },
   {
     code: '2-3',

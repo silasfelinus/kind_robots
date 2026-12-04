@@ -2,6 +2,7 @@
 contentType: tab
 channelKey: admin
 tabKey: comic-studio
+parentTabKey: retired
 label: Comic Studio
 title: Comic Studio
 subtitle: The editor, the render board, and the page composer

@@ -42,19 +42,17 @@ tutorial:
         Projects shows every Conductor project with its roadmap, milestones, and
         blocked tasks, and its Proposed button is where you approve or reject new
         pitches. From a project page you can leave a task or comment for the project
-        worker. Daily Dream Projects reviews approved pitches, their previews and
-        public-play approvals. Project Placement is a one-off backfill that writes
+        worker. Daily Dream Projects on the Retired shelf reviews approved
+        pitches, their previews and public-play approvals. Project Placement is a one-off backfill that writes
         each project's channel, tab, and live URL.
       image: /images/dashboard-tabs/conductor/conductor.webp
     - key: studios
       title: Studios being built
       body: >-
-        Comic Studio is where you pitch to the Editor, compare panel renders,
-        and lay out pages. Advert Studio shows every game's playtester poster,
-        exports it as a PNG and queues new art or edit requests for it.
-        Zuzu's Lair is a quick-time adventure under development.
-        Tzaddikim presents a sourced gallery. Other experimental production
-        tools are on the Retired shelf.
+        Tzaddikim presents a sourced gallery. Comic Studio, Advert Studio and
+        Zuzu's Lair are now on the Retired shelf, along with Tarot Studio,
+        Arcade Audio, Site Stats and Project Progress. Tarot Studio also opens
+        directly from Kind Tarot for administrators.
       image: /zuzu-gamebook/scenes/zuzu-fire.webp
     - key: people
       title: Accounts and the forum

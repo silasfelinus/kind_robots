@@ -2,6 +2,7 @@
 contentType: tab
 channelKey: admin
 tabKey: project-progress
+parentTabKey: retired
 label: Project Progress
 title: Project Progress
 subtitle: Compare committed roadmap progress over time

@@ -2,6 +2,7 @@
 contentType: tab
 channelKey: admin
 tabKey: daily-pitches
+parentTabKey: retired
 label: Daily Dream Projects
 title: Daily Dream Projects
 subtitle: Review ideas that became projects

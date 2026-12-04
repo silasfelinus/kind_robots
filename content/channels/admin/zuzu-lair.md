@@ -2,6 +2,7 @@
 contentType: tab
 channelKey: admin
 tabKey: zuzu-lair
+parentTabKey: retired
 label: Zuzu's Lair
 title: Zuzu's Lair
 subtitle: A quick-time animated adventure

@@ -1227,6 +1227,18 @@ assert.equal(
   'deepheart',
   'the playable game keeps its separate how-to-delve tutorial',
 )
+const playTab = parseYaml(
+  readFileSync('content/channels/arcade/deepheart.md', 'utf8').split('---')[1] ??
+    '',
+) as ChannelContentItem
+assert.equal(playTab.route, '/play/deepheart')
+assert.equal(playTab.requiredRole, 'ADMIN')
+assert.equal(readAdminTab('deepheart').navigation, false)
+assert.equal(DEEPHEART.route, '/play/deepheart')
+assert.match(
+  readFileSync('pages/play/deepheart.vue', 'utf8'),
+  /~\/pages\/admin\/deepheart\/index\.vue/,
+)
 const bibleSource = readFileSync('pages/admin/deepheart/bible.vue', 'utf8')
 assert.match(bibleSource, /user\.isAdmin && user\.showMature/)
 assert.match(bibleSource, /data-testid="deepheart-art-bible"/)

@@ -2,6 +2,7 @@
 contentType: tab
 channelKey: admin
 tabKey: site-stats
+parentTabKey: retired
 label: Site Stats
 title: Site Stats
 subtitle: Are real people visiting and playing?

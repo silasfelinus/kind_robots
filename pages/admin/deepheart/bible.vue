@@ -7,7 +7,7 @@
     <header-page-bar console-theme="deepheart">
       <div class="flex min-w-0 flex-1 items-center gap-3 px-2">
         <NuxtLink
-          to="/admin/deepheart"
+          to="/play/deepheart"
           class="btn btn-ghost btn-xs"
           aria-label="Back to Deepheart"
         >

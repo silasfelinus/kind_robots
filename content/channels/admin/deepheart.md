@@ -2,6 +2,7 @@
 contentType: tab
 channelKey: admin
 tabKey: deepheart
+navigation: false
 label: 'Deepheart'
 title: 'Deepheart'
 subtitle: 'Three layers down. Bring someone you would follow anywhere.'

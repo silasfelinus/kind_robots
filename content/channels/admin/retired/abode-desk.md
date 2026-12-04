@@ -1,7 +1,8 @@
 ---
 contentType: tab
-channelKey: projects
+channelKey: admin
 tabKey: abode-desk
+parentTabKey: retired
 label: Abode Requests
 title: Bespoke Abode Request Desk
 subtitle: Ask for new pieces, styles and features

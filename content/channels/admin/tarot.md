@@ -2,6 +2,7 @@
 contentType: tab
 channelKey: admin
 tabKey: tarot
+parentTabKey: retired
 label: Tarot Studio
 title: Tarot Studio
 subtitle: A private 78-card art bible for every deck.

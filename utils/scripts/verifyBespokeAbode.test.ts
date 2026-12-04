@@ -542,10 +542,15 @@ check(
     assert.match(post, /userId: workerUserId\(\)/)
     assert.match(post, /conductorSlug: 'bespoke-abode'/)
     assert.match(get, /auth\.isAdmin\s*\?/)
-    const tab = read('content/channels/projects/abode-desk.md')
+    const tab = read('content/channels/admin/retired/abode-desk.md')
     assert.match(tab, /route: \/abode-desk/)
     const channels = read('stores/channelContentStore.ts')
     assert.match(channels, /tab\.tabKey === 'abode-desk'/)
+    assert.match(tab, /parentTabKey: retired/)
+    assert.match(
+      read('middleware/navigation-access.global.ts'),
+      /to\.path === '\/abode-desk'/,
+    )
     assert.match(read('content/abode-desk.md'), /:abode-desk-page/)
   },
 )

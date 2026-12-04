@@ -2,6 +2,7 @@
 contentType: tab
 channelKey: admin
 tabKey: arcade-audio
+parentTabKey: retired
 label: Arcade Audio
 title: Arcade Soundtrack Studio
 subtitle: Private soundtrack approval queue and relay readiness

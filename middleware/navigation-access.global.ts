@@ -1,5 +1,6 @@
 // /middleware/navigation-access.global.ts
 import { evaluateNavigationRouteAccess } from '@/stores/helpers/navigationRouteAccess'
+import { isSuperkateServicesViewer } from '@/stores/helpers/superkateNavigation'
 import { useChannelContentStore } from '@/stores/channelContentStore'
 import { useUserStore } from '@/stores/userStore'
 
@@ -90,6 +91,13 @@ export default defineNuxtRouteMiddleware(async (to) => {
 
     // Routes outside the content navigation graph are not this middleware's job.
     if (!access.matched || access.allowed) return
+
+    if (
+      to.path === '/abode-desk' &&
+      isSuperkateServicesViewer(userStore.user, userStore.isAdmin)
+    ) {
+      return
+    }
 
     const requiresAccount =
       Boolean(access.requiredRole && access.requiredRole !== 'GUEST') ||

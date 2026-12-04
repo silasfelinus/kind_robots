@@ -1,7 +1,8 @@
 ---
 contentType: tab
-channelKey: projects
+channelKey: admin
 tabKey: brainstorm
+parentTabKey: retired
 label: Brainstorm
 title: Brainstorm
 subtitle: Show me what you got.
@@ -10,6 +11,7 @@ summary: Trade lines. Every idea gets painted.
 icon: kind-icon:brain
 image: /images/channels/projects/brainstorm.webp
 route: /brainstorm
+allowDirectAccess: true
 sort: 25
 tutorial:
   title: Show me what you got

@@ -1,7 +1,10 @@
 <!-- /components/content/story/memory-dungeon.vue -->
 <!-- root div -->
 <template>
-  <div class="kr-surface relative min-h-0 select-none gap-0 bg-(--kr-surface)">
+  <div
+    class="kr-surface relative min-h-0 select-none gap-0 bg-(--kr-surface)"
+    :class="displaySettings.classes"
+  >
     <memory-dungeon-launcher
       v-if="!worldMode && !gameStarted"
       :error="launchError"
@@ -519,6 +522,7 @@ import MemoryDungeonSublevel from '@/components/pages/memory-dungeon-sublevel.vu
 import MemoryDungeonLauncher from '@/components/pages/memory-dungeon-launcher.vue'
 import MemoryDungeonDeckSelector from '~/components/memory-dungeon/deck-selector.vue'
 import { useMemoryWorldStore } from '~/stores/memoryWorldStore'
+import { useMemoryDisplayStore } from '~/stores/memoryDisplayStore'
 import { resolveMemoryDungeonDeck } from '~/stores/helpers/memoryDungeonDeckSource'
 import { normalizeDungeonDeck } from '~/utils/memoryDungeonDeck'
 import {
@@ -542,6 +546,7 @@ import { useArtStore } from '@/stores/artStore'
 import type { GalleryImage } from '@/stores/memoryStore'
 
 const world = useMemoryWorldStore()
+const displaySettings = useMemoryDisplayStore()
 const worldMode = ref(false)
 const earthMode = ref(false)
 const seaMode = ref(false)
@@ -1587,6 +1592,7 @@ function usePowerup(powerup: Powerup) {
 }
 
 onMounted(async () => {
+  displaySettings.hydrate()
   world.hydrate()
   loadHighScore()
 

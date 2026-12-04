@@ -185,7 +185,7 @@
             class="absolute inset-0 bg-[radial-gradient(circle_at_20%_15%,#647a52,transparent_55%)] opacity-50"
           ></div>
           <img
-            src="/memory-dungeon/briar-camp.svg"
+            src="/images/background/memorydungeon.webp"
             alt=""
             class="absolute inset-0 h-full w-full object-cover opacity-65"
           />
@@ -271,6 +271,16 @@
             </button>
           </div>
           <div class="flex shrink-0 flex-wrap justify-center gap-2">
+            <button
+              ref="settingsTrigger"
+              type="button"
+              class="btn btn-sm btn-outline"
+              data-testid="memory-launcher-settings"
+              :aria-expanded="settingsOpen"
+              @click="settingsOpen = true"
+            >
+              Settings
+            </button>
             <memory-dungeon-chronicle-trigger />
             <button
               type="button"
@@ -303,6 +313,35 @@
         </section>
       </div>
     </div>
+    <div
+      v-if="settingsOpen"
+      class="absolute inset-0 z-50 flex items-center justify-center bg-[#0b1617]/85 p-3 backdrop-blur-sm"
+      @click.self="settingsOpen = false"
+      @keydown.esc.prevent.stop="settingsOpen = false"
+      @keydown="trapMemoryDialogTab($event, settingsDialog)"
+    >
+      <div
+        ref="settingsDialog"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Memory Dungeon settings"
+        tabindex="-1"
+        data-testid="memory-launcher-settings-dialog"
+        class="kr-scroll max-h-full w-full max-w-lg overflow-y-auto overscroll-contain rounded-xl border-2 border-[#9f875e] bg-[#302b25] p-4"
+      >
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="font-serif text-lg font-bold">Settings</h2>
+          <button
+            type="button"
+            class="btn btn-sm btn-outline"
+            @click="settingsOpen = false"
+          >
+            Close
+          </button>
+        </div>
+        <memory-dungeon-display-settings />
+      </div>
+    </div>
     <memory-dungeon-ending-gallery
       v-if="galleryOpen"
       @close="galleryOpen = false"
@@ -313,7 +352,8 @@
 <script setup lang="ts">
 import MemoryDungeonChronicleTrigger from '~/components/memory-dungeon/chronicle-trigger.vue'
 import MemoryDungeonEndingGallery from '~/components/memory-dungeon/ending-gallery.vue'
-import { computed, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { trapMemoryDialogTab } from '~/utils/memoryDungeon/dialogFocus'
 import { useMemoryWorldStore } from '~/stores/memoryWorldStore'
 import type { BriarPrologueChoice } from '~/utils/memoryDungeonWorld'
 import { useMemoryStore } from '~/stores/memoryStore'
@@ -326,6 +366,14 @@ const world = useMemoryWorldStore()
 const memoryStore = useMemoryStore()
 const userStore = useUserStore()
 const galleryOpen = ref(false)
+const settingsOpen = ref(false)
+const settingsTrigger = ref<HTMLButtonElement | null>(null)
+const settingsDialog = ref<HTMLElement | null>(null)
+watch(settingsOpen, async (open, wasOpen) => {
+  await nextTick()
+  if (open) settingsDialog.value?.focus()
+  else if (wasOpen) settingsTrigger.value?.focus()
+})
 const prologueOpen = ref(false)
 const introStep = ref<number | null>(null)
 const introArtFailed = ref(false)

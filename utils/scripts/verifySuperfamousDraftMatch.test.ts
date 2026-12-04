@@ -22,7 +22,11 @@ const stats: SfDraftStats = {
   occult: 0,
   rizz: 0,
 }
-const entry = (id: 'last-call' | 'training' | 'research', tokens = 1, armor = 0) => ({
+const entry = (
+  id: 'last-call' | 'training' | 'research',
+  tokens = 1,
+  armor = 0,
+) => ({
   id,
   tokens,
   armor,
@@ -68,7 +72,10 @@ assert.equal(match.training[0], 1)
 assert.equal(match.training[2], 1)
 assert.equal(match.seats[0]!.stats.guts, 2)
 assert.equal(sfAdvanceDraftRound(match), false)
-assert.equal(sfChooseDraftLastCall(match, 1, 'last-call-pool-table', true), false)
+assert.equal(
+  sfChooseDraftLastCall(match, 1, 'last-call-pool-table', true),
+  false,
+)
 assert.ok(sfChooseDraftLastCall(match, 0, 'last-call-pool-table', false))
 assert.ok(sfChooseDraftTraining(match, 0, 'guts'))
 assert.ok(sfChooseDraftTraining(match, 2, 'mind'))
@@ -83,7 +90,10 @@ assert.equal(sfDraftRoleLevel(3), 2)
 assert.equal(sfDraftRoleLevel(6), 3)
 
 for (const count of [2, 3, 4]) {
-  const game = sfNewDraftMatch(77, Array.from({ length: count }, () => stats))
+  const game = sfNewDraftMatch(
+    77,
+    Array.from({ length: count }, () => stats),
+  )
   game.threats.training = { count: 5, warned: false, destroyed: true }
   assert.ok(sfSealDraftBid(game, 0, [entry('training')]))
   game.seats[0]!.accessOverride = true
@@ -106,7 +116,10 @@ for (const count of [2, 3, 4]) {
     )
     assert.ok(game.seats[reward.seat]!.credits < 500)
     assert.ok(sfSettleDraftReward(game, reward.id, () => true))
-    assert.equal(sfSettleDraftReward(game, reward.id, () => true), false)
+    assert.equal(
+      sfSettleDraftReward(game, reward.id, () => true),
+      false,
+    )
   }
   assert.ok(sfAdvanceDraftRound(game))
 }
@@ -119,7 +132,9 @@ const allRounds = (seed: number) => {
     assert.ok(sfResolveDraftRound(game))
     for (const visit of [...game.lastCall.pending]) {
       const card = sfLastCallCard(visit.card)
-      assert.ok(sfChooseDraftLastCall(game, visit.seat, card.id, !card.optional))
+      assert.ok(
+        sfChooseDraftLastCall(game, visit.seat, card.id, !card.optional),
+      )
     }
     for (const reward of [...game.rewards])
       assert.ok(sfSettleDraftReward(game, reward.id, () => true))

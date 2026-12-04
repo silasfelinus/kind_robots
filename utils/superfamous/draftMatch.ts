@@ -54,8 +54,7 @@ export interface SfDraftAllocation {
 }
 
 export type SfDraftRewardKind =
-  | Exclude<SfActivityReward, 'training' | 'last-call'>
-  | SfLastCallRequest
+  Exclude<SfActivityReward, 'training' | 'last-call'> | SfLastCallRequest
 
 export interface SfDraftReward {
   id: string
@@ -178,7 +177,10 @@ export function sfDraftBidError(
   const seat = match.seats[seatIndex]
   if (match.phase !== 'bid' || !seat || match.bids[seatIndex])
     return 'This seat cannot seal another bid.'
-  if (!Array.isArray(allocations) || allocations.length > SF_DRAFT_MAX_LOCATIONS)
+  if (
+    !Array.isArray(allocations) ||
+    allocations.length > SF_DRAFT_MAX_LOCATIONS
+  )
     return 'Choose at most three locations.'
   const used = new Set<SfActivityId>()
   let tokens = 0
@@ -293,12 +295,8 @@ export function sfResolveDraftRound(match: SfDraftMatch): boolean {
         queueReward(match, grant.seat, grant.draw, outcome.id)
     }
     if (outcome.id === 'last-call')
-      sfLastCallVisits(
-        match.lastCall,
-        match.round,
-        outcome,
-        match.seats,
-        () => random(match),
+      sfLastCallVisits(match.lastCall, match.round, outcome, match.seats, () =>
+        random(match),
       )
   }
   for (const [index, bid] of match.bids.entries()) {
@@ -325,7 +323,10 @@ export function sfChooseDraftTraining(
   )
     return false
   const upgrades = match.upgrades[seat]!
-  if (match.seats[seat]!.stats[stat] + (upgrades[stat] ?? 0) >= SF_DRAFT_STAT_CAP)
+  if (
+    match.seats[seat]!.stats[stat] + (upgrades[stat] ?? 0) >=
+    SF_DRAFT_STAT_CAP
+  )
     return false
   upgrades[stat] = (upgrades[stat] ?? 0) + 1
   match.training[seat]! -= 1

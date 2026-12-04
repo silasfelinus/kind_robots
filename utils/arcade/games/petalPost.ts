@@ -19,6 +19,21 @@
 import { levelCurve } from '../curve'
 import { SundayEvent } from './petalPostSunday'
 import {
+  ALL_REQUESTS,
+  DEPOT_ITEMS,
+  DEPOT_NAMES,
+  GOLDEN_COURSE,
+  NO_TUMBLES,
+  PERFECT_ROUND,
+  dayStamps,
+  depotPrice,
+  emptyDepot,
+  isCheckpoint,
+  readPetalSave,
+  satchelCapacity,
+} from './petalPostDepot'
+import type { PetalSave } from './petalPostDepot'
+import {
   PARK_GOLDEN_POINTS,
   PARK_JUMP_TICKS,
   PARK_LOOP_LENGTH,
@@ -907,13 +922,116 @@ class PetalPost implements ArcadeGameInstance {
   private signups = 0
   private sunday: SundayEvent | null = null
   private courseName = 'PARK LOOP'
+  private interactiveDepot = false
+  private depot = emptyDepot()
+  private wallet = 0
+  private stamps: Record<string, number> = {}
+  private tumbles = 0
+  private depotOpen = false
+  private depotCursor = 0
+  private depotNote = ''
+  private stampBook = false
+  private saved: PetalSave | null = null
+  private offer: PetalSave | null = null
 
   constructor(options: ArcadeGameOptions) {
     this.rng = options.rng
     this.sound = options.sound
     this.demo = options.demo
     this.hiScore = options.hiScore
+    this.interactiveDepot = !this.demo && options.selectScreen === true
+    const stored = this.demo ? null : readPetalSave(options.resume)
+    if (stored) {
+      this.stamps = { ...stored.stamps }
+      this.saved = stored
+      if (stored.day > 1) this.offer = stored
+    }
     this.startDay(1)
+    if (this.offer && !this.interactiveDepot) this.resumeRound()
+  }
+
+  get save(): PetalSave | null {
+    return this.demo ? null : this.saved
+  }
+
+  get menuOpen(): boolean {
+    return this.depotOpen || !!this.offer || this.dayEnd > 0
+  }
+
+  private get capacity() {
+    return satchelCapacity(this.depot)
+  }
+
+  private get jumpLength() {
+    return PARK_JUMP_TICKS + (this.depot.wheels ? 18 : 0)
+  }
+
+  private checkpoint() {
+    if (this.demo || this.offer || !isCheckpoint(this.level)) return
+    this.saved = {
+      v: 1,
+      day: this.level,
+      score: this.score,
+      lives: this.lives,
+      wallet: this.wallet,
+      depot: { ...this.depot },
+      homes: this.houses.map(({ subscriber, bloom, gifts }) => ({
+        subscriber,
+        bloom,
+        gifts,
+      })),
+      stamps: { ...this.stamps },
+      continued: false,
+    }
+  }
+
+  private resumeRound() {
+    const saved = this.offer
+    if (!saved) return
+    this.offer = null
+    this.score = saved.continued ? 0 : saved.score
+    this.lives = saved.continued ? START_LIVES : saved.lives
+    this.wallet = saved.wallet
+    this.depot = { ...saved.depot }
+    this.stamps = { ...saved.stamps }
+    this.level = saved.day
+    this.houses = saved.homes.map((home, i) => ({
+      ...home,
+      y: 0,
+      side: i % 2 === 0 ? 'left' : 'right',
+      delivered: false,
+      request: null,
+      color: HOUSE_COLORS[i % HOUSE_COLORS.length]!,
+    }))
+    this.startDay(saved.day)
+  }
+
+  private updateDepot(input: InputFrame) {
+    if (input.pressed.b) {
+      this.stampBook = !this.stampBook
+      return
+    }
+    if (this.stampBook) return
+    const count = DEPOT_ITEMS.length + 1
+    if (input.pressed.up)
+      this.depotCursor = (this.depotCursor + count - 1) % count
+    if (input.pressed.down) this.depotCursor = (this.depotCursor + 1) % count
+    if (!input.pressed.a && !input.pressed.start) return
+    const item = DEPOT_ITEMS[this.depotCursor]
+    if (!item) {
+      this.depotOpen = false
+      this.startDay(this.level + 1)
+      return
+    }
+    const price = depotPrice(this.depot, item)
+    if (price === null || price > this.wallet) {
+      this.depotNote = price === null ? 'ALREADY FITTED' : 'NOT ENOUGH TIPS'
+      return
+    }
+    this.wallet -= price
+    this.depot[item]++
+    this.depotNote = 'FITTED!'
+    this.sound.play('pickup')
   }
 
   private growStreet(count: number) {
@@ -949,11 +1067,15 @@ class PetalPost implements ArcadeGameInstance {
     this.gazette = null
     this.requestsMet = 0
     this.tips = 0
+    this.tumbles = 0
+    this.dayEnd = 0
+    this.crash = 0
+    this.safe = 0
     this.signups = 0
     this.by = 0
     this.bx = W / 2
     this.speed = BASE_SPEED
-    this.carry = CARRY
+    this.carry = this.capacity
     this.packets = []
     this.blooms = []
     this.inBonus = false
@@ -1081,6 +1203,7 @@ class PetalPost implements ArcadeGameInstance {
       sub: plan ? plan.title : `${subs} HOUSES ON YOUR ROUTE`,
       ticks: 110,
     }
+    this.checkpoint()
   }
 
   private landmarkY(landmark: StreetLandmark) {
@@ -1197,10 +1320,28 @@ class PetalPost implements ArcadeGameInstance {
     this.updateEffects()
     if (this.banner && --this.banner.ticks <= 0) this.banner = null
     if (this.over) return
+    if (this.offer) {
+      if (input.pressed.a || input.pressed.start) this.resumeRound()
+      else if (input.pressed.b) {
+        this.offer = null
+        this.checkpoint()
+      }
+      return
+    }
+    if (this.depotOpen) {
+      this.updateDepot(input)
+      return
+    }
     if (this.dayEnd > 0) {
       if (!this.demo && (input.pressed.a || input.pressed.start))
         this.dayEnd = 1
-      if (--this.dayEnd === 0) this.startDay(this.level + 1)
+      if (--this.dayEnd === 0) {
+        if (this.interactiveDepot) {
+          this.depotOpen = true
+          this.depotCursor = 0
+          this.depotNote = ''
+        } else this.startDay(this.level + 1)
+      }
       return
     }
     if (this.crash > 0) {
@@ -1251,7 +1392,7 @@ class PetalPost implements ArcadeGameInstance {
     this.updatePackets()
     if (!this.inBonus && this.by < this.routeEnd) {
       this.inBonus = true
-      if (deliveryDay(this.level)) this.carry = CARRY
+      if (deliveryDay(this.level)) this.carry = this.capacity
       this.banner = {
         text: deliveryDay(this.level) ? this.courseName + '!' : 'BONUS RUN!',
         sub: this.ramps.length
@@ -1265,7 +1406,7 @@ class PetalPost implements ArcadeGameInstance {
       if (isSunday(this.level)) {
         this.sunday = new SundayEvent(isMaple(this.level) ? 'float' : 'mower')
         this.inBonus = false
-        this.carry = CARRY
+        this.carry = this.capacity
         this.packets = []
         this.hazards = []
         this.banner = {
@@ -1307,7 +1448,7 @@ class PetalPost implements ArcadeGameInstance {
       )
         continue
       ramp.used = true
-      this.jump = PARK_JUMP_TICKS
+      this.jump = this.jumpLength
       this.sound.play('start')
       this.floaters.push({
         x: this.bx,
@@ -1321,12 +1462,12 @@ class PetalPost implements ArcadeGameInstance {
     for (const b of this.bundles) {
       if (
         b.gone ||
-        Math.abs(b.x - this.bx) > 10 ||
-        Math.abs(b.y - this.by) > 10
+        Math.abs(b.x - this.bx) > (this.depot.basket ? 24 : 10) ||
+        Math.abs(b.y - this.by) > (this.depot.basket ? 18 : 10)
       )
         continue
       b.gone = true
-      this.carry = CARRY
+      this.carry = this.capacity
       this.fx.burst(this.bx, BOT_Y - 4, this.fxRng, {
         count: 8,
         colours: [RAMPS.pink[3], RAMPS.gold[4], RAMPS.pink[4]],
@@ -1378,6 +1519,11 @@ class PetalPost implements ArcadeGameInstance {
         h.x += h.vx
         h.y += h.vy
         if (h.kind === 'puppy' && Math.abs(h.y - this.by) < 60) {
+          if (this.depot.bell) {
+            h.gone = true
+            this.sound.play('blip')
+            continue
+          }
           h.x += Math.sign(this.bx - h.x) * 0.7
           h.y += 0.25
         }
@@ -1403,11 +1549,13 @@ class PetalPost implements ArcadeGameInstance {
           Math.abs(h.x - this.bx) < h.w / 2 + 5 &&
           Math.abs(h.y - this.by) < h.h / 2 + 7
         ) {
-          this.bx = Math.min(MAX_X, this.bx + 16)
+          if (!this.depot.cape) this.bx = Math.min(MAX_X, this.bx + 16)
           h.gone = true
           this.banner = {
             text: 'SPLASH!',
-            sub: 'STEER INTO THE SLIDE',
+            sub: this.depot.cape
+              ? 'RAIN CAPE KEEPS YOU DRY'
+              : 'STEER INTO THE SLIDE',
             ticks: 65,
           }
           this.sound.play('pop')
@@ -1452,10 +1600,10 @@ class PetalPost implements ArcadeGameInstance {
       if (this.sunday) {
         if (this.sunday.accept(p, this.by)) {
           this.addScore(500, p.x, p.y - this.camera)
-          this.carry = Math.min(CARRY, this.carry + 1)
+          this.carry = Math.min(this.capacity, this.carry + 1)
           this.sound.play('pickup')
         } else if (p.t >= TOSS_TICKS) {
-          this.carry = Math.min(CARRY, this.carry + 1)
+          this.carry = Math.min(this.capacity, this.carry + 1)
         }
         continue
       }
@@ -1577,6 +1725,7 @@ class PetalPost implements ArcadeGameInstance {
     }
     if (h.bloom === 3) {
       this.tips += 75
+      if (!this.demo) this.wallet += 75
       points += 75
     }
     p.t = 999
@@ -1601,6 +1750,7 @@ class PetalPost implements ArcadeGameInstance {
 
   private endDay() {
     if (this.dayEnd > 0 || this.over) return
+    const requests = this.houses.filter((h) => h.request !== null).length
     let missed = 0
     let undelivered = 0
     for (const h of this.houses)
@@ -1636,6 +1786,18 @@ class PetalPost implements ArcadeGameInstance {
       hits === this.targets.length &&
       this.by < this.bonusEnd
     if (golden) this.addScore(PARK_GOLDEN_POINTS, W / 2, 120)
+    if (!this.demo) {
+      const earned = dayStamps(
+        undelivered,
+        requests,
+        this.requestsMet,
+        this.tumbles,
+        golden,
+      )
+      this.stamps[String(this.level)] =
+        (this.stamps[String(this.level)] ?? 0) | earned
+      if (this.saved) this.saved = { ...this.saved, stamps: { ...this.stamps } }
+    }
     this.gazette = valleyGazette(
       this.level,
       this.houses,
@@ -1655,6 +1817,7 @@ class PetalPost implements ArcadeGameInstance {
   }
 
   private crashBot(why: string, h: Hazard) {
+    this.tumbles++
     this.sparkle(this.bx, BOT_Y, '#fb923c')
     this.fx.burst(this.bx, BOT_Y, this.fxRng, {
       count: 10,
@@ -1682,6 +1845,7 @@ class PetalPost implements ArcadeGameInstance {
 
   private gameOver(why: string) {
     this.over = true
+    if (this.saved) this.saved = { ...this.saved, continued: true }
     this.banner = { text: why, sub: 'GAME OVER', ticks: 9999 }
   }
 
@@ -1889,6 +2053,8 @@ class PetalPost implements ArcadeGameInstance {
     vignette(g, W, H, 0.28)
     this.renderHud(g)
     if (this.dayEnd > 0 && this.gazette) this.renderGazette(g, this.gazette)
+    if (this.depotOpen) this.renderDepot(g)
+    if (this.offer) this.renderContinue(g)
   }
 
   private renderStreet(g: CanvasRenderingContext2D, cam: number) {
@@ -2104,9 +2270,110 @@ class PetalPost implements ArcadeGameInstance {
         200,
         { align: 'center', color: RAMPS.earth[0] },
       )
-    drawText(g, 'A / START: NEXT DAY', W / 2, 211, {
+    drawText(
+      g,
+      this.interactiveDepot ? 'A / START: DEPOT' : 'A / START: NEXT DAY',
+      W / 2,
+      211,
+      {
+        align: 'center',
+        color: INK,
+      },
+    )
+  }
+
+  private renderContinue(g: CanvasRenderingContext2D) {
+    g.fillStyle = rgba(INK, 0.88)
+    g.fillRect(0, 0, W, H)
+    hudPanel(g, 14, 62, W - 28, 116, RAMPS.leaf)
+    drawText(g, 'WELCOME BACK!', W / 2, 75, {
+      scale: 2,
       align: 'center',
-      color: INK,
+      color: RAMPS.gold[4],
+    })
+    drawText(g, `DELIVERY DAY ${this.offer!.day}`, W / 2, 106, {
+      align: 'center',
+      color: RAMPS.cream[4],
+    })
+    drawText(g, 'A CONTINUE   B NEW ROUND', W / 2, 142, {
+      align: 'center',
+      color: RAMPS.gold[3],
+    })
+  }
+
+  private renderDepot(g: CanvasRenderingContext2D) {
+    g.fillStyle = rgba(INK, 0.92)
+    g.fillRect(0, 0, W, H)
+    hudPanel(g, 9, 14, W - 18, H - 28, RAMPS.earth)
+    drawText(g, this.stampBook ? 'STAMP BOOK' : 'THE DEPOT', W / 2, 24, {
+      scale: 2,
+      align: 'center',
+      color: RAMPS.gold[4],
+      outline: INK,
+    })
+    if (this.stampBook) {
+      const first = Math.floor((this.level - 1) / 7) * 7 + 1
+      const badges = [PERFECT_ROUND, ALL_REQUESTS, NO_TUMBLES, GOLDEN_COURSE]
+      drawText(g, 'DAY    ROUND   REQ   SAFE  GOLD', 22, 53, {
+        color: RAMPS.cream[4],
+      })
+      for (let i = 0; i < 7; i++) {
+        const day = first + i
+        const y = 71 + 18 * i
+        drawText(g, String(day), 24, y, { color: RAMPS.cream[4] })
+        for (let j = 0; j < badges.length; j++) {
+          const earned = (this.stamps[String(day)] ?? 0) & badges[j]!
+          bevel(
+            g,
+            81 + j * 42,
+            y - 2,
+            10,
+            10,
+            earned ? RAMPS.gold : RAMPS.steel,
+          )
+        }
+      }
+      drawText(g, 'B BACK TO DEPOT', W / 2, H - 26, {
+        align: 'center',
+        color: RAMPS.gold[4],
+      })
+      return
+    }
+    drawText(g, `TIPS ${this.wallet}`, W / 2, 48, {
+      align: 'center',
+      color: RAMPS.gold[3],
+    })
+    for (let i = 0; i <= DEPOT_ITEMS.length; i++) {
+      const item = DEPOT_ITEMS[i]
+      const y = 62 + i * 19
+      hudPanel(
+        g,
+        19,
+        y,
+        W - 38,
+        17,
+        this.depotCursor === i ? RAMPS.leaf : RAMPS.night,
+      )
+      const price = item ? depotPrice(this.depot, item) : null
+      const label =
+        item === 'satchel'
+          ? `SATCHEL ${this.capacity === 10 ? 12 : 15}`
+          : item
+            ? DEPOT_NAMES[item]
+            : 'NEXT DELIVERY'
+      drawText(g, label, 25, y + 5, { color: RAMPS.cream[4] })
+      if (item)
+        drawText(g, price === null ? 'FITTED' : String(price), W - 25, y + 5, {
+          align: 'right',
+          color:
+            price !== null && price > this.wallet
+              ? RAMPS.steel[3]
+              : RAMPS.gold[4],
+        })
+    }
+    drawText(g, this.depotNote || 'A BUY  B STAMPS', W / 2, H - 25, {
+      align: 'center',
+      color: RAMPS.gold[4],
     })
   }
 
@@ -2403,8 +2670,15 @@ class PetalPost implements ArcadeGameInstance {
     }
     dropShadow(g, x + 1, y + 10, 6, 2)
     const lift =
-      this.jump > 0 ? Math.sin((this.jump / PARK_JUMP_TICKS) * Math.PI) * 20 : 0
+      this.jump > 0
+        ? Math.sin((this.jump / this.jumpLength) * Math.PI) *
+          (this.depot.wheels ? 28 : 20)
+        : 0
     drawSprite(g, BOT_FRAMES[frame]!, x, y - lift + (frame ? 0 : -1))
+    if (this.depot.paint) {
+      g.fillStyle = this.depot.paint === 1 ? RAMPS.pink[3] : RAMPS.sky[3]
+      g.fillRect(x - 4, Math.round(y - lift) - 5, 8, 3)
+    }
   }
 
   private renderCrash(g: CanvasRenderingContext2D) {
@@ -2444,8 +2718,8 @@ class PetalPost implements ArcadeGameInstance {
       color: RAMPS.pink[3],
       outline: INK,
     })
-    for (let i = 0; i < CARRY; i++)
-      drawSprite(g, PACKET_ICON, 89 + i * 6, 13, {
+    for (let i = 0; i < this.capacity; i++)
+      drawSprite(g, PACKET_ICON, 89 + i * Math.min(6, 58 / this.capacity), 13, {
         anchor: 'topleft',
         alpha: i < this.carry ? 1 : 0.25,
       })

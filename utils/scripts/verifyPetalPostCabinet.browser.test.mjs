@@ -71,6 +71,24 @@ try {
         })
         await snapshot('gazette-' + day)
       }
+      await page.evaluate(() => {
+        const game = window.__petals.filter((entry) => !entry.demo).at(-1).game
+        game.wallet = 900
+        game.depotOpen = true
+        game.dayEnd = 0
+      })
+      await snapshot('depot')
+      await page.keyboard.press('Space')
+      await page.waitForFunction(
+        () =>
+          window.__petals.filter((entry) => !entry.demo).at(-1).game
+            .capacity === 12,
+      )
+      await page.evaluate(() => {
+        const game = window.__petals.filter((entry) => !entry.demo).at(-1).game
+        game.stampBook = true
+      })
+      await snapshot('stamp-book')
       assert.deepEqual(errors, [])
     } finally {
       await context.close()

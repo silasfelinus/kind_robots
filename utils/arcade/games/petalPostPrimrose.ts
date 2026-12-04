@@ -329,8 +329,21 @@ export const SNOWDROP_DAYS: readonly PrimroseDay[] = [
     'snowman',
   ]),
 ]
+export const GRAND_DAY = 29
+export const GRAND_HAZARDS: readonly PrimroseHazard[] = [
+  'cat', 'bin', 'car', 'sprinkler', 'puppy', 'kite', 'puddle',
+  'crossing', 'van', 'pigeons', 'bubbles', 'roadworks', 'trolley',
+  'pumpkin', 'goat', 'gust', 'leaves', 'apple',
+  'snowball', 'sled', 'snowman', 'ice', 'carols',
+]
+const GRAND_PLAN: PrimroseDay = {
+  weekday: 'VALLEY DAY',
+  title: 'DELIVER TO EVERY HOME',
+  weather: 'sunny',
+  encounters: GRAND_HAZARDS.map((kind, i) => ({ kind, gap: Math.floor(i * 63 / GRAND_HAZARDS.length) })),
+}
 export const deliveryDay = (day: number): PrimroseDay | null =>
-  isSnowdrop(day)
+  day === GRAND_DAY ? GRAND_PLAN : isSnowdrop(day)
     ? (SNOWDROP_DAYS[day - 22] ?? null)
     : isHilltop(day)
       ? (HILLTOP_DAYS[day - 15] ?? null)
@@ -372,7 +385,9 @@ export const MAPLE_LANDMARKS: readonly StreetLandmark[] = [
   { gap: 9, kind: 'side-road', side: 'left', opens: 3 },
   { gap: 10, kind: 'crossing', side: 'left', opens: 4 },
 ]
-export const deliveryLandmarks = (day: number) =>
+export const deliveryLandmarks = (day: number): StreetLandmark[] =>
+  day === GRAND_DAY ? [7, 14, 21, 28].flatMap((end, district) => deliveryLandmarksForWeek(end).map((l) => ({ ...l, gap: l.gap + district * 16 }))) : deliveryLandmarksForWeek(day)
+const deliveryLandmarksForWeek = (day: number): StreetLandmark[] =>
   isMaple(day)
     ? MAPLE_LANDMARKS.filter((l) => day - 7 >= l.opens)
     : isHilltop(day) || isSnowdrop(day)
@@ -495,6 +510,14 @@ const lateSegments = (
 export const HILLTOP_SEGMENTS = lateSegments('hill', HILLTOP_NAMES, true)
 export const SNOWDROP_SEGMENTS = lateSegments('snow', SNOWDROP_NAMES, false)
 export function deliveryStreet(day: number) {
+  if (day === GRAND_DAY) {
+    let offset = PRIMROSE_LEAD_IN
+    return [PRIMROSE_SEGMENTS, MAPLE_SEGMENTS, HILLTOP_SEGMENTS, SNOWDROP_SEGMENTS].flatMap((segments, district) => segments.map((s) => {
+      const start = offset
+      offset += s.length
+      return { ...s, id: district + '-' + s.id, start, end: offset }
+    }))
+  }
   if (day < 8 || day > 28) return primroseStreet(day)
   const segments = isHilltop(day)
     ? HILLTOP_SEGMENTS
@@ -511,7 +534,7 @@ export function deliveryStreet(day: number) {
     })
 }
 export const deliveryGapY = (day: number, gap: number) => {
-  const segment = deliveryStreet((neighbourhood(day) + 1) * 7)[gap]!
+  const segment = deliveryStreet(day === GRAND_DAY ? GRAND_DAY : (neighbourhood(day) + 1) * 7)[gap]!
   return -(segment.start + segment.length / 2)
 }
 
@@ -616,6 +639,7 @@ export const SLEDGE_RUN = {
   ],
 }
 export function deliveryCourse(day: number) {
+  if (day === GRAND_DAY) return { name: 'GRAND DELIVERY', length: 0, ramps: [], targets: [] }
   if (isHilltop(day)) return HILL_JUMP
   if (isSnowdrop(day)) return SLEDGE_RUN
   return isMaple(day)
@@ -673,9 +697,7 @@ export function valleyGazette(
   const full = homes.filter((h) => h.subscriber && h.bloom === 3).length
   const headline =
     full === homes.length
-      ? isMaple(day)
-        ? 'MAPLE MARKET IN FULL BLOOM!'
-        : 'PRIMROSE IN FULL BLOOM!'
+      ? day === GRAND_DAY ? 'BLOSSOM VALLEY IN FULL BLOOM!' : NEIGHBOURHOODS[neighbourhood(day)] + ' IN FULL BLOOM!'
       : signups > 0
         ? 'NEW NEIGHBOURS JOIN!'
         : cancellations > 0

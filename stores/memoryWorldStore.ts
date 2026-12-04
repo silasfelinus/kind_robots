@@ -69,6 +69,11 @@ import {
 } from '~/utils/memoryDungeon/crossMapSealChronicle'
 import { restoreMemoryRealitySave } from '~/utils/memoryDungeon/campaignPersistence'
 import {
+  earnedEndingGallery,
+  recordEarnedEnding,
+  restoreEarnedEndings,
+} from '~/utils/memoryDungeon/earnedEndings'
+import {
   recoverBriarCollisionFromJournal,
   concludeBriarCollisionFromJournal,
 } from '~/utils/memoryDungeon/briarCollisionProgress'
@@ -240,6 +245,7 @@ const DARK_HOUSE_KEY = 'memoryDungeonDarkHouseV1'
 const EARTH_CHRONICLE_KEY = 'memoryDungeonEarthChronicleV1'
 const CROSS_MAP_SEALS_KEY = 'memoryDungeonCrossMapSealsV1'
 const ACHIEVEMENTS_KEY = 'memoryDungeonAchievementsV1'
+const ENDING_GALLERY_KEY = 'memoryDungeonEarnedEndingsV1'
 
 function shuffle<T>(list: T[]): T[] {
   const shuffled = [...list]
@@ -274,6 +280,8 @@ export const useMemoryWorldStore = defineStore('memoryWorld', () => {
   const earthChronicle = ref<EarthChronicle>(newEarthChronicle())
   const earthPhotos = computed(() => recoveredEarthPhotos(earthChronicle.value))
   const campaign = ref<MemoryCampaignProgress>(newMemoryCampaignProgress())
+  const earnedEndings = ref<MemoryCampaignProgress[]>([])
+  const endingGallery = computed(() => earnedEndingGallery(earnedEndings.value))
   const activeReality = ref<'e01' | 'e02'>('e01')
   const dark = ref<DarkBriarProgress>(newDarkBriarProgress())
   const crossMapSeals = ref<CrossMapSealChronicle>(newCrossMapSealChronicle())
@@ -982,7 +990,20 @@ export const useMemoryWorldStore = defineStore('memoryWorld', () => {
     persistEarthChronicle()
   }
 
+  function syncEarnedEndings(): void {
+    const next = recordEarnedEnding(earnedEndings.value, campaign.value)
+    if (next === earnedEndings.value) return
+    earnedEndings.value = next
+    if (!import.meta.client) return
+    try {
+      window.localStorage.setItem(ENDING_GALLERY_KEY, JSON.stringify(next))
+    } catch {
+      // The collection still works for the current session.
+    }
+  }
+
   function persistReality(): void {
+    syncEarnedEndings()
     syncRealmGalleryUnlocks()
     syncAchievements()
     syncCompletedRealities()
@@ -1170,6 +1191,14 @@ export const useMemoryWorldStore = defineStore('memoryWorld', () => {
     let recoveredDarkTurn = false
     if (import.meta.client) {
       try {
+        const raw = window.localStorage.getItem(ENDING_GALLERY_KEY)
+        earnedEndings.value = restoreEarnedEndings(raw ? JSON.parse(raw) : null)
+      } catch {
+        earnedEndings.value = []
+      }
+    }
+    if (import.meta.client) {
+      try {
         const saved = window.localStorage.getItem(ACHIEVEMENTS_KEY)
         earnedAchievementIds.value = restoreMemoryAchievements(
           saved ? JSON.parse(saved) : null,
@@ -1316,6 +1345,7 @@ export const useMemoryWorldStore = defineStore('memoryWorld', () => {
       }
     }
     if (recoveredDarkTurn) persistReality()
+    syncEarnedEndings()
     syncRealmGalleryUnlocks()
     ready.value = true
     if (import.meta.client) {
@@ -2729,6 +2759,7 @@ export const useMemoryWorldStore = defineStore('memoryWorld', () => {
     saveCheckpoint,
     loadCheckpoint,
     campaign,
+    endingGallery,
     earthChronicle,
     earthPhotos,
     answerEarthPhoto,

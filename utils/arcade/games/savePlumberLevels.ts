@@ -1082,9 +1082,12 @@ function boneyardWreckRow(row: number): string {
         return 'B'
       for (const start of [60, 132, 200, 248]) {
         if (col >= start && col < start + 3) {
+          // Covered salvage slips: a solid timber bridge carries the
+          // runner above the flooded hold, even when a belt changes speed.
           if (row === base - 1) return 'o'
-          if (row === base || row === base + 1) return 'w'
-          if (row > base + 1) return '#'
+          if (row === base) return 'B'
+          if (row === base + 1 || row === base + 2) return 'w'
+          if (row > base + 2) return '#'
           return '.'
         }
       }

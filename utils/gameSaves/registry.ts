@@ -58,6 +58,16 @@ const specs: GameSaveSpec[] = [
     // Save slots, settings, scrapbook, the Crossfire journal and stage drafts.
     prefixes: ['kr-every-villain-tactics:'],
   },
+  {
+    slug: 'superfamous',
+    title: 'Superfamous',
+    keys: [
+      'kr-superfamous-settings-v1',
+      'kr-superfamous-profile-v1',
+      'kr-superfamous-match-v1',
+      questStorageKey('superfamous'),
+    ],
+  },
 ]
 
 export const GAME_SAVES: Readonly<Record<string, GameSaveSpec>> =

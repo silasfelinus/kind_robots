@@ -2,6 +2,7 @@
 contentType: tab
 channelKey: admin
 tabKey: villain-tactics-bible
+navigation: false
 label: Villain Tactics Cast Bible
 title: Villain Tactics Cast Bible
 subtitle: 48 characters, matchups and cards

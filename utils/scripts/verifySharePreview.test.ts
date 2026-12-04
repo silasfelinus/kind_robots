@@ -25,6 +25,7 @@ assert.equal(SITE_ORIGIN, 'https://kindrobots.org')
 
 const publicRoutes = [
   '/play/arcade',
+  '/play/superfamous',
   '/play/comet-city-academy',
   '/play/game-of-captains',
   '/play/crystal-street',

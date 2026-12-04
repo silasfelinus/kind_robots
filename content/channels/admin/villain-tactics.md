@@ -2,6 +2,7 @@
 contentType: tab
 channelKey: admin
 tabKey: villain-tactics
+navigation: false
 label: Villain Tactics
 title: Villain Tactics
 subtitle: Capes & Tassels card battler

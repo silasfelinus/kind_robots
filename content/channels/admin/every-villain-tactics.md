@@ -2,6 +2,7 @@
 contentType: tab
 channelKey: admin
 tabKey: every-villain-tactics
+navigation: false
 label: Every Villain Tactics
 title: Every Villain Tactics
 subtitle: Prom of Doom · Crossfire

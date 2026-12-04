@@ -826,7 +826,7 @@ for (const [file, selector] of [
 assert.ok(tab.includes('route: /play/game-of-captains'))
 assert.ok(
   home.includes("route: '/play/game-of-captains'") &&
-    home.includes("route: '/play/comet-city-academy'"),
+    home.includes("route: '/play/superfamous'"),
 )
 assert.ok(page.includes('Space Couch | Kind Robots'))
 assert.ok(page.includes('data-testid="captains-odds"'))

@@ -1,0 +1,379 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import {
+  parseSfProfile,
+  SF_FRIEND_SLOTS,
+  sfAssignFriend,
+  sfCanReinforce,
+  sfEmptyTopFriends,
+  sfOpenSlot,
+  sfRemoveFriend,
+  sfRoleStatus,
+  sfSlotOf,
+  sfSlotsFor,
+  sfTopFriendEntries,
+  sfVillainOfDay,
+} from '../superfamous/profile'
+import { SF_FRONT_ART, sfPendingFrontArt } from '../superfamous/art'
+import {
+  SF_ATTRIBUTES,
+  SF_NPC_DECK,
+  SF_REINFORCE_COST,
+  SF_ROLES,
+  SF_SCHEMES,
+  sfDeckCounts,
+  sfDrawHand,
+} from '../superfamous/deck'
+import {
+  parseSfSettings,
+  SF_DEFAULT_SETTINGS,
+  SF_MENU,
+  SF_PLANS,
+  SF_SOUND_PLAN,
+} from '../superfamous/frontEnd'
+import {
+  buildSfReview,
+  SF_REVIEW_NOTE_LIMIT,
+  SF_REVIEW_PREFIX,
+} from '../superfamous/review'
+import {
+  SF_FORMS,
+  sfFormArt,
+  sfHandCandidates,
+  sfStarter,
+  sfStarterDeal,
+} from '../superfamous/starter'
+import {
+  SF_POWER_PLAN,
+  sfOpenCharacterPowers,
+  sfPowerLine,
+  sfPowerTotals,
+} from '../superfamous/powers'
+import { PROJECT_PLACEMENTS } from '../projectPlacements'
+import { GAME_SAVES } from '../gameSaves/registry'
+
+const fromRoot = (path: string) =>
+  readFileSync(new URL('../../' + path, import.meta.url), 'utf8')
+
+assert.equal(SF_ATTRIBUTES.length, 6)
+assert.equal(SF_ROLES.length, 6)
+assert.equal(SF_NPC_DECK.length, 48)
+assert.equal(new Set(SF_NPC_DECK.map((npc) => npc.signature)).size, 48)
+
+const attributeIds = new Set(SF_ATTRIBUTES.map((entry) => entry.id))
+for (const npc of SF_NPC_DECK) {
+  assert.ok(attributeIds.has(npc.attribute), npc.signature)
+  assert.ok(npc.alias && npc.realName && npc.power, npc.signature)
+  assert.equal(npc.roles.length, SF_ROLES.length)
+  for (const entry of npc.roles) {
+    assert.ok(entry.effect.length > 10, npc.signature + ' ' + entry.role.id)
+    assert.ok(entry.art, npc.signature + ' needs art as ' + entry.role.id)
+  }
+  assert.ok(SF_SCHEMES[npc.scheme.id])
+}
+const counts = sfDeckCounts()
+assert.equal(
+  Object.values(counts).reduce((sum, count) => sum + count, 0),
+  48,
+)
+for (const attribute of SF_ATTRIBUTES)
+  assert.ok(counts[attribute.id] > 0, attribute.id + ' has no NPC')
+assert.equal(Object.keys(SF_SCHEMES).length, 6)
+
+const hand = sfDrawHand(7)
+assert.equal(hand.length, 3)
+assert.equal(new Set(hand.map((npc) => npc.signature)).size, 3)
+assert.deepEqual(
+  sfDrawHand(7).map((npc) => npc.signature),
+  hand.map((npc) => npc.signature),
+)
+assert.notDeepEqual(
+  sfDrawHand(8).map((npc) => npc.signature),
+  hand.map((npc) => npc.signature),
+)
+
+const menuIds = SF_MENU.map((entry) => entry.id)
+for (const id of [
+  'standard',
+  'versus',
+  'legacy',
+  'deck',
+  'quests',
+  'achievements',
+  'scrapbook',
+  'settings',
+] as const)
+  assert.ok(menuIds.includes(id), id)
+for (const entry of SF_MENU) {
+  if (entry.id === 'deck' || entry.id === 'settings') continue
+  assert.equal(entry.state, entry.id === 'versus' ? 'ready' : 'planned')
+  assert.ok(SF_PLANS[entry.id].items.length >= 4, entry.id)
+  assert.ok(`menu-${entry.id}` in SF_FRONT_ART)
+}
+assert.equal(SF_PLANS.achievements.items.length, 12)
+assert.ok(SF_SOUND_PLAN.some((cue) => cue.kind === 'music'))
+assert.ok(SF_SOUND_PLAN.some((cue) => cue.kind === 'effect'))
+assert.ok(sfPendingFrontArt().length <= Object.keys(SF_FRONT_ART).length)
+
+assert.deepEqual(parseSfSettings(null), SF_DEFAULT_SETTINGS)
+assert.deepEqual(parseSfSettings('not json'), SF_DEFAULT_SETTINGS)
+assert.deepEqual(
+  parseSfSettings(
+    JSON.stringify({
+      music: 250,
+      effects: -4,
+      textSize: 'huge',
+      reducedMotion: true,
+      highContrast: 'yes',
+    }),
+  ),
+  {
+    music: 100,
+    effects: 0,
+    textSize: 'medium',
+    reducedMotion: true,
+    highContrast: false,
+  },
+)
+
+const signature = SF_NPC_DECK[0]!.signature
+const power = buildSfReview({
+  kind: 'power',
+  signature,
+  role: 'nemesis',
+  note: '  Make it louder.  ',
+})
+assert.ok(power)
+assert.ok(power.title.startsWith(SF_REVIEW_PREFIX))
+assert.ok(power.title.includes('Personal Nemesis'))
+assert.ok(power.description.includes('Make it louder.'))
+assert.ok(power.description.includes('Draft effect:'))
+assert.ok(
+  buildSfReview({ kind: 'art', signature, role: 'love', note: 'Repaint.' }),
+)
+assert.ok(buildSfReview({ kind: 'general', note: 'Hello.' }))
+assert.equal(buildSfReview({ kind: 'power', signature, note: 'x' }), null)
+assert.equal(
+  buildSfReview({ kind: 'art', signature: 'nobody', role: 'love', note: 'x' }),
+  null,
+)
+assert.equal(buildSfReview({ kind: 'general', note: '   ' }), null)
+assert.equal(
+  buildSfReview({
+    kind: 'general',
+    note: 'x'.repeat(SF_REVIEW_NOTE_LIMIT + 1),
+  }),
+  null,
+)
+assert.equal(buildSfReview({ kind: 'delete', note: 'x' }), null)
+
+assert.deepEqual(PROJECT_PLACEMENTS.superfamous, {
+  channelKey: 'arcade',
+  tabKey: 'superfamous',
+  route: '/play/superfamous',
+})
+assert.ok(GAME_SAVES.superfamous)
+
+const playTab = fromRoot('content/channels/arcade/superfamous.md')
+assert.ok(playTab.includes('route: /play/superfamous'))
+assert.ok(!playTab.includes('navigation: false'))
+const adminTab = fromRoot('content/channels/admin/superfamous.md')
+assert.ok(adminTab.includes('route: /admin/superfamous'))
+assert.ok(adminTab.includes('requiredRole: ADMIN'))
+for (const retired of [
+  'content/channels/arcade/comet-city-academy.md',
+  'content/channels/admin/villain-tactics.md',
+  'content/channels/admin/villain-tactics-bible.md',
+  'content/channels/admin/every-villain-tactics.md',
+])
+  assert.ok(fromRoot(retired).includes('navigation: false'), retired)
+
+const directory = fromRoot('components/home/home-visitor-directory.vue')
+assert.ok(directory.includes("route: '/play/superfamous'"))
+assert.ok(!directory.includes('Prom of Doom'))
+assert.ok(!directory.includes('Villain Tactics'))
+
+const title = fromRoot('components/superfamous/superfamous-title.vue')
+assert.ok(title.includes('v-if="userStore.isAdmin"'))
+assert.ok(title.includes('to="/admin/superfamous"'))
+const route = fromRoot('server/api/superfamous/admin-review.post.ts')
+assert.ok(route.includes('auth.isAdmin'))
+const page = fromRoot('pages/play/superfamous.vue')
+assert.ok(!page.includes('localStorage'))
+for (const component of [
+  'superfamous-title',
+  'superfamous-deck',
+  'superfamous-npc-detail',
+  'superfamous-box',
+  'superfamous-top-friends',
+  'superfamous-starter',
+  'superfamous-plan',
+  'superfamous-settings',
+  'superfamous-review-note',
+]) {
+  const source = fromRoot(`components/superfamous/${component}.vue`)
+  assert.ok(!source.includes('localStorage'), component)
+  assert.ok(!source.includes('$fetch'), component)
+}
+
+const slots4 = sfSlotsFor(4)
+const slots8 = sfSlotsFor(8)
+assert.deepEqual(
+  slots4.map((slot) => slot.id),
+  ['sidekick', 'love', 'nemesis', 'grand-villain'],
+)
+assert.equal(slots8.length, 8)
+assert.equal(slots8.filter((slot) => slot.role === 'team').length, 3)
+assert.equal(SF_FRIEND_SLOTS.filter((slot) => slot.locked).length, 1)
+
+const first = SF_NPC_DECK[0]!.signature
+const second = SF_NPC_DECK[1]!.signature
+let friends = sfEmptyTopFriends()
+friends = sfAssignFriend(friends, 'sidekick', first)
+friends = sfAssignFriend(friends, 'love', first)
+assert.equal(friends.sidekick, first)
+assert.equal(friends.love, null)
+assert.equal(sfSlotOf(friends, first)?.id, 'sidekick')
+friends = sfAssignFriend(friends, 'sidekick', second)
+assert.equal(friends.sidekick, first)
+assert.equal(sfOpenSlot(friends, 'sidekick'), null)
+assert.equal(sfRoleStatus(friends, first, 'love'), 'held')
+assert.equal(sfRoleStatus(friends, second, 'sidekick'), 'full')
+assert.equal(sfRoleStatus(friends, second, 'love'), 'open')
+friends = sfAssignFriend(friends, 'grand-villain', second)
+assert.equal(friends['grand-villain'], null)
+assert.equal(sfOpenSlot(friends, 'team')?.id, 'team-1')
+friends = sfAssignFriend(friends, 'team-1', second)
+assert.equal(sfOpenSlot(friends, 'team')?.id, 'team-2')
+assert.equal(sfOpenSlot(friends, 'grand-villain'), null)
+assert.equal(sfRemoveFriend(friends, 'sidekick').sidekick, null)
+
+const restored = parseSfProfile(
+  JSON.stringify({
+    size: 8,
+    friends: {
+      sidekick: first,
+      love: first,
+      nemesis: 'not-a-person',
+      'grand-villain': second,
+    },
+  }),
+)
+assert.equal(restored.size, 8)
+assert.equal(restored.friends.sidekick, first)
+assert.equal(restored.friends.love, null)
+assert.equal(restored.friends.nemesis, null)
+assert.equal(restored.friends['grand-villain'], null)
+assert.equal(parseSfProfile('{broken').size, 4)
+
+const villain = sfVillainOfDay(20000)
+const entries = sfTopFriendEntries(restored, villain)
+assert.equal(entries.length, 8)
+const villainEntry = entries.find((entry) => entry.slot.locked)!
+assert.equal(villainEntry.npc?.signature, villain.signature)
+assert.equal(villainEntry.name, villain.villainAlias)
+assert.equal(sfVillainOfDay(20000).signature, sfVillainOfDay(20000).signature)
+
+const friendsList = fromRoot(
+  'components/superfamous/superfamous-top-friends.vue',
+)
+assert.ok(friendsList.includes('store.topFriends'))
+assert.ok(title.includes('<superfamous-top-friends'))
+assert.ok(
+  fromRoot('utils/gameSaves/registry.ts').includes('kr-superfamous-profile-v1'),
+)
+
+for (let seed = 1; seed <= 200; seed += 1) {
+  const hands = sfStarterDeal(seed)
+  assert.equal(hands.length, 4)
+  const taken = new Set<string>()
+  for (const hand of hands) {
+    assert.equal(hand.origins.length, 3)
+    assert.equal(hand.affinities.length, 2)
+    const candidates = sfHandCandidates(hand)
+    assert.equal(new Set(candidates).size, 6)
+    for (const candidate of candidates) {
+      assert.ok(!taken.has(candidate), `seed ${seed} shares ${candidate}`)
+      taken.add(candidate)
+      assert.ok(SF_NPC_DECK.some((npc) => npc.signature === candidate))
+    }
+  }
+}
+assert.deepEqual(sfStarterDeal(7), sfStarterDeal(7))
+assert.equal(sfStarterDeal(7, 2).length, 2)
+
+assert.deepEqual(
+  SF_FORMS.map((form) => form.powers),
+  [1, 2, 3],
+)
+let formOneArt = 0
+for (const npc of SF_NPC_DECK) {
+  const starter = sfStarter(npc.signature)
+  assert.ok(starter.power.name, npc.signature)
+  assert.equal(
+    starter.attributes.reduce((sum, entry) => sum + entry.level, 0),
+    3,
+    npc.signature,
+  )
+  assert.equal(starter.attributes[0]!.id, npc.attribute)
+  if (!sfFormArt(npc.signature, 1, 'hero').pending) formOneArt += 1
+  assert.ok(sfFormArt(npc.signature, 3, 'hero').url, npc.signature)
+}
+assert.ok(formOneArt >= 40, `only ${formOneArt} first-form portraits`)
+
+const asMe = parseSfProfile(
+  JSON.stringify({ me: first, friends: { sidekick: first, love: second } }),
+)
+assert.equal(asMe.me, first)
+assert.equal(asMe.friends.sidekick, null)
+assert.equal(asMe.friends.love, second)
+assert.equal(parseSfProfile(JSON.stringify({ me: 'nobody' })).me, null)
+assert.ok(title.includes('<superfamous-starter'))
+
+assert.equal(sfPowerTotals().planned, 300)
+assert.equal(sfPowerTotals().written, 48)
+assert.equal(SF_POWER_PLAN[0]!.planned, SF_NPC_DECK.length * 3)
+assert.equal(sfOpenCharacterPowers(4), 132)
+for (const npc of SF_NPC_DECK) {
+  const line = sfPowerLine(npc.signature)
+  assert.deepEqual(
+    line.map((power) => power.level),
+    [1, 2, 3],
+  )
+  assert.ok(line[0]!.name, npc.signature)
+}
+assert.ok(!friendsList.includes('removeFriend'))
+
+for (const npc of SF_NPC_DECK)
+  for (const entry of npc.roles) {
+    if (entry.role.id === 'grand-villain') {
+      assert.equal(entry.reinforced, null)
+      continue
+    }
+    assert.ok(entry.reinforced, npc.signature + ' ' + entry.role.id)
+    assert.notEqual(entry.reinforced, entry.effect)
+  }
+assert.equal(SF_REINFORCE_COST, 2)
+let cast = sfAssignFriend(sfEmptyTopFriends(), 'sidekick', first)
+assert.equal(sfCanReinforce(cast, [], 'sidekick'), true)
+assert.equal(sfCanReinforce(cast, ['sidekick'], 'sidekick'), false)
+assert.equal(sfCanReinforce(cast, [], 'love'), false)
+assert.equal(sfCanReinforce(cast, [], 'grand-villain'), false)
+cast = sfAssignFriend(cast, 'love', second)
+const kept = parseSfProfile(
+  JSON.stringify({
+    friends: cast,
+    reinforced: ['love', 'nemesis', 'grand-villain', 'love'],
+  }),
+)
+assert.deepEqual(kept.reinforced, ['love'])
+const shown = sfTopFriendEntries(kept, villain)
+assert.equal(shown.find((entry) => entry.slot.id === 'love')!.reinforced, true)
+assert.equal(
+  shown.find((entry) => entry.slot.id === 'sidekick')!.canReinforce,
+  true,
+)
+assert.equal(shown.find((entry) => entry.slot.locked)!.canReinforce, false)
+assert.ok(friendsList.includes('store.reinforce'))
+
+console.log('Superfamous front end: OK')

@@ -417,6 +417,7 @@ import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useAdvertStore } from '@/stores/advertStore'
 import { useTutorialNotesStore } from '@/stores/tutorialNotesStore'
 import { useUserStore } from '@/stores/userStore'
+import { SF_INTERIM_CARD_ART } from '@/utils/superfamous/art'
 import { getAnimationEffectComponent } from '@/components/screenfx/effect-component-registry'
 import {
   DEFAULT_PREFERENCES,
@@ -590,14 +591,13 @@ const features: FeaturedExperience[] = [
       'Design, dye and arrange dream rooms in six styles, then enter weekly themed contests.',
   },
   {
-    title: 'Prom of Doom',
-    posterSlug: 'prom-of-doom',
-    tag: 'Superhero adventure',
+    title: 'Superfamous',
+    tag: 'Superhero celebrity board game',
     category: 'play',
-    route: '/play/comet-city-academy',
-    image: '/comet-city-academy/front/home-brawl-03.webp',
+    route: '/play/superfamous',
+    image: SF_INTERIM_CARD_ART,
     description:
-      'Choose your superpower, balance school life with heroics and survive prom night.',
+      'Bid in secret, build a hero or a villain and steal the headline.',
   },
   {
     title: 'Space Couch',

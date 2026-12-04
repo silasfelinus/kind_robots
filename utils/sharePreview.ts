@@ -17,6 +17,13 @@ export const SHARE_PREVIEWS: readonly SharePreview[] = [
     description: 'Original cabinets, high scores and quick-fire challenges.',
   },
   {
+    route: '/play/superfamous',
+    image: '/comet-city-academy/front/dashboard-highlight.webp',
+    title: 'Superfamous',
+    description:
+      'Bid in secret, build a hero or a villain and steal the headline.',
+  },
+  {
     route: '/play/comet-city-academy',
     image: '/comet-city-academy/front/dashboard-highlight.webp',
     title: 'Prom of Doom',

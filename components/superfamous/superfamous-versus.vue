@@ -21,7 +21,7 @@
         data-testid="superfamous-cover"
       >
         <div class="sf-curtain w-full max-w-md px-4 py-8 text-center">
-          <p class="sf-caps">Bids are sealed</p>
+          <p class="sf-caps">{{ coverNote }}</p>
           <h2 class="sf-display sf-gilt sf-t-xl mt-1">
             Pass the device to {{ game.activePlayer }}
           </h2>
@@ -53,6 +53,9 @@ import { SF_TEXT_SCALE } from '~/utils/superfamous/frontEnd'
 const game = useSuperfamousMatchStore()
 const store = useSuperfamousStore()
 const scale = computed(() => SF_TEXT_SCALE[store.settings.textSize])
+const coverNote = computed(() =>
+  game.match?.phase === 'pick' ? 'A hand is waiting' : 'Bids are sealed',
+)
 onMounted(() => game.load())
 </script>
 

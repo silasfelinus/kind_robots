@@ -8,8 +8,8 @@
       <div class="kr-scroll @container h-full overflow-y-auto p-2">
         <div class="flex min-h-full items-center justify-center">
           <ul
-            class="sf-mat grid w-full grid-cols-3 gap-2 p-2 @min-[34rem]:grid-cols-4 @min-[34rem]:gap-3 @min-[34rem]:p-3 @min-[56rem]:w-auto @min-[56rem]:max-w-full @min-[56rem]:grid-cols-[repeat(var(--cols),minmax(0,15rem))]"
-            :style="{ '--cols': results.length }"
+            class="sf-mat grid w-full grid-cols-3 gap-2 p-2 @min-[34rem]:grid-cols-[repeat(var(--mid),minmax(0,11.5rem))] @min-[34rem]:justify-center @min-[34rem]:gap-3 @min-[34rem]:p-3 @min-[56rem]:w-auto @min-[56rem]:max-w-full @min-[56rem]:grid-cols-[repeat(var(--cols),minmax(0,15rem))]"
+            :style="matStyle(results.length)"
           >
             <li
               v-for="entry in results"
@@ -172,6 +172,7 @@ import { sfAttributeLabel } from '~/utils/superfamous/effects'
 import { SF_ROUNDS, sfCard } from '~/utils/superfamous/match'
 import {
   SF_ATTRIBUTE_ICONS,
+  sfMatStyle,
   sfResultFace,
   sfRoleFace,
   sfSeatArt,
@@ -182,6 +183,7 @@ import { sfQuest } from '~/utils/superfamous/quests'
 
 const game = useSuperfamousMatchStore()
 const store = useSuperfamousStore()
+const matStyle = sfMatStyle
 const last = computed(() => (game.match?.round ?? 0) >= SF_ROUNDS)
 
 const results = computed(() => {

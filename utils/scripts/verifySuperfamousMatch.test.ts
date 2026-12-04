@@ -36,6 +36,7 @@ import {
 import {
   sfCardPrizes,
   sfCount,
+  sfMatStyle,
   sfResultFace,
   sfSeatFace,
   sfSeatPlayer,
@@ -385,6 +386,9 @@ assert.equal(seated.roles.length, SF_PLAY_ROLES.length)
 assert.deepEqual(seated.tone, sfSeatTone(0))
 assert.notDeepEqual(sfSeatTone(1), sfSeatTone(0))
 assert.equal(sfSeatFace(table, 9), null)
+assert.deepEqual(sfMatStyle(5), { '--cols': '5', '--mid': '5' })
+assert.deepEqual(sfMatStyle(6), { '--cols': '6', '--mid': '3' })
+assert.deepEqual(sfMatStyle(7), { '--cols': '7', '--mid': '4' })
 assert.ok(table.pending.every((entry) => entry.seat === 0))
 if (table.pending.length) {
   assert.equal(sfNextRound(table), false)

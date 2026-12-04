@@ -167,6 +167,13 @@ export function sfShowingParts(showing: SfShowing): string {
   return parts.join(' + ')
 }
 
+export function sfMatStyle(cards: number): Record<string, string> {
+  return {
+    '--cols': String(cards),
+    '--mid': String(cards <= 5 ? Math.max(1, cards) : Math.ceil(cards / 2)),
+  }
+}
+
 export function sfSeatTone(index: number): Record<string, string> {
   return { '--seat': 'var(--sf-seat-' + (((index % 4) + 4) % 4) + ')' }
 }

@@ -7,8 +7,8 @@
     <div class="kr-scroll @container min-h-0 flex-1 overflow-y-auto p-2">
       <div class="flex min-h-full items-center justify-center">
         <ul
-          class="sf-mat grid w-full grid-cols-3 gap-2 p-2 @min-[34rem]:grid-cols-4 @min-[34rem]:gap-3 @min-[34rem]:p-3 @min-[56rem]:w-auto @min-[56rem]:max-w-full @min-[56rem]:grid-cols-[repeat(var(--cols),minmax(0,15rem))]"
-          :style="{ '--cols': game.cards.length }"
+          class="sf-mat grid w-full grid-cols-3 gap-2 p-2 @min-[34rem]:grid-cols-[repeat(var(--mid),minmax(0,11.5rem))] @min-[34rem]:justify-center @min-[34rem]:gap-3 @min-[34rem]:p-3 @min-[56rem]:w-auto @min-[56rem]:max-w-full @min-[56rem]:grid-cols-[repeat(var(--cols),minmax(0,15rem))]"
+          :style="matStyle(game.cards.length)"
         >
           <li v-for="card in game.cards" :key="card.id" class="min-w-0">
             <superfamous-match-card :card="card">
@@ -253,6 +253,7 @@ import { sfAttributeLabel } from '~/utils/superfamous/effects'
 import { SF_ARMOR_PRICE } from '~/utils/superfamous/match'
 import {
   SF_CARD_KIND_NAMES,
+  sfMatStyle,
   sfSeatPower,
   sfSeatRoles,
   sfSeatTone,
@@ -269,6 +270,7 @@ const game = useSuperfamousMatchStore()
 const cost = SF_REINFORCE_COST
 const price = SF_ARMOR_PRICE
 const tokenCount = sfTokenCount
+const matStyle = sfMatStyle
 const tone = computed(() => sfSeatTone(game.activeIndex))
 const turn = computed(() =>
   game.hotseat ? game.activePlayer + ', your turn' : 'Your turn',

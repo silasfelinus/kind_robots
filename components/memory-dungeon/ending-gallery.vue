@@ -11,7 +11,7 @@
         aria-label="Remembered endings"
         tabindex="-1"
         data-testid="memory-ending-gallery"
-        class="flex h-[min(90dvh,46rem)] w-[min(96vw,64rem)] min-h-0 flex-col overflow-hidden rounded-xl border-2 border-[#ae8d64] bg-[#1e252b] text-[#f9edce] outline-none"
+        class="@container flex h-[min(90dvh,46rem)] w-[min(96vw,64rem)] min-h-0 flex-col overflow-hidden rounded-xl border-2 border-[#ae8d64] bg-[#1e252b] text-[#f9edce] outline-none"
         @keydown.esc.prevent="emit('close')"
         @keydown="trapMemoryDialogTab($event, dialog)"
       >
@@ -33,7 +33,7 @@
         </p>
         <div
           v-else
-          class="grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)_auto] overflow-hidden md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] md:grid-rows-1"
+          class="grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)_auto] overflow-hidden @3xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] @3xl:grid-rows-1"
         >
           <figure class="flex min-h-0 flex-col overflow-hidden p-2 sm:p-4">
             <img
@@ -52,7 +52,7 @@
             </figcaption>
           </figure>
           <div
-            class="kr-scroll min-h-0 max-h-[38dvh] overflow-y-auto overscroll-contain border-t border-[#94795a] p-3 md:max-h-none md:border-t-0 md:border-l"
+            class="kr-scroll min-h-0 max-h-[38dvh] overflow-y-auto overscroll-contain border-t border-[#94795a] p-3 @3xl:max-h-none @3xl:border-t-0 @3xl:border-l"
           >
             <p class="mb-3 text-sm leading-relaxed">{{ active.closing }}</p>
             <div class="grid gap-2" aria-label="Earned paintings">

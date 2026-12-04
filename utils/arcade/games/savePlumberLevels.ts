@@ -3349,8 +3349,7 @@ export const BARNACLE_BULWARK: StageDef = {
       for (let col = coat.ledge.from; col <= coat.ledge.to; col++)
         line[col] = '='
     if (row === coat.row) line[coat.col] = '6'
-    if (row >= BULWARK.bloom.top && row <= 16)
-      line[BULWARK.bloom.wall] = 'B'
+    if (row >= BULWARK.bloom.top && row <= 16) line[BULWARK.bloom.wall] = 'B'
     // The powder room: a roofed chamber with low doorways at either end.
     if (row === powder.roof)
       for (let col = powder.left; col <= powder.right; col++) line[col] = 'B'

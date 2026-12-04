@@ -327,7 +327,7 @@
         aria-label="Memory Dungeon settings"
         tabindex="-1"
         data-testid="memory-launcher-settings-dialog"
-        class="kr-scroll max-h-full w-full max-w-lg overflow-y-auto overscroll-contain rounded-xl border-2 border-[#9f875e] bg-[#302b25] p-4"
+        class="max-h-full w-full max-w-lg overflow-y-auto overscroll-contain rounded-xl border-2 border-[#9f875e] bg-[#302b25] p-4"
       >
         <div class="flex items-center justify-between gap-2">
           <h2 class="font-serif text-lg font-bold">Settings</h2>

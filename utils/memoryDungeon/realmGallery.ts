@@ -1,5 +1,8 @@
 import { BRIAR_STORY_ATLAS } from '../memoryDungeonStoryAtlas'
 import { BRIAR_STYLE, closeUpPrompt } from './artPromptParts'
+import { DARK_BRIAR_SCENES } from './darkBriar'
+import { DARK_BRIAR_COLLECTIBLE_ART } from './darkBriarArt'
+import { MEMORY_REALITY_EXPERIENCES } from './reimaginerCampaign'
 
 export type RealmCardRole =
   'character' | 'place' | 'event' | 'creature' | 'relic' | 'collaboration'
@@ -96,6 +99,54 @@ export const WORLD_ONE_GALLERY: readonly RealmGalleryCard[] = [
   },
 ]
 
+const darkSites = Object.values(DARK_BRIAR_SCENES)
+
+export const WORLD_TWO_GALLERY: readonly RealmGalleryCard[] =
+  DARK_BRIAR_COLLECTIBLE_ART.map((shot, index) => ({
+    id: `w02-${String(index + 1).padStart(2, '0')}`,
+    world: 2,
+    title: shot.title,
+    role: index >= 30 ? 'collaboration' : 'event',
+    sceneKey:
+      index >= 30 ? null : darkSites[index < 16 ? index : index - 16]!.key,
+    partnerWorld: index === 30 ? 1 : index === 31 ? 6 : null,
+    artPath: shot.targetPath,
+    prompt: shot.prompt,
+  }))
+
+export function realmGallery(world: number): readonly RealmGalleryCard[] {
+  if (world === 1) return WORLD_ONE_GALLERY
+  if (world === 2) return WORLD_TWO_GALLERY
+  return []
+}
+
+export function realmGalleryTitle(world: number): string {
+  return (
+    MEMORY_REALITY_EXPERIENCES[world - 1]?.title ?? 'Realm Gallery'
+  )
+}
+
+export function mergeRealmUnlocks(
+  saved: unknown,
+  completed: readonly string[],
+): number[] {
+  const existing: unknown[] = Array.isArray(saved) ? saved : []
+  const earned = completed
+    .filter((id) => /^e(?:0[1-9]|1[0-2])$/.test(id))
+    .map((id) => Number(id.slice(1)))
+  return [
+    ...new Set(
+      [...existing, ...earned].filter(
+        (value): value is number =>
+          typeof value === 'number' &&
+          Number.isSafeInteger(value) &&
+          value >= 1 &&
+          value <= 12,
+      ),
+    ),
+  ].sort((a, b) => a - b)
+}
+
 export function validateRealmGallery(
   cards: readonly RealmGalleryCard[],
   world: number,
@@ -111,12 +162,15 @@ export function validateRealmGallery(
     if (new Set(cards.map((card) => card[field])).size !== cards.length)
       errors.push(`Duplicate gallery ${field}`)
   }
+  // Dark Briar's existing 30 local paintings deliberately use 16 scenes
+  // and 14 separately illustrated consequences, not 30 different sites.
+  const expectedAnchors = world === 2 ? 16 : 30
   if (
     new Set(cards.filter((card) => card.sceneKey).map((card) => card.sceneKey))
-      .size !== 30
+      .size !== expectedAnchors
   )
     errors.push(
-      'Realm-local cards must represent 30 distinct authored encounters',
+      'Realm-local cards must cover their distinct authored encounters',
     )
   for (const card of cards) {
     if (card.world !== world || !card.prompt.trim())

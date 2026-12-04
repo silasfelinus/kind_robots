@@ -11,7 +11,11 @@
       v-if="reviewerMode"
       class="flex flex-col gap-4 m-2 p-2 rounded-2xl border bg-(--kr-surface-sunken)"
     >
-      <button class="btn btn-ghost self-start" type="button" @click="returnToFinale">
+      <button
+        class="btn btn-ghost self-start"
+        type="button"
+        @click="returnToFinale"
+      >
         Back to the finale
       </button>
       <rebel-art-reviewer />
@@ -69,7 +73,11 @@
             </h2>
             <p>100 presses. What will you rebel against next?</p>
             <div class="grid gap-2">
-              <button class="btn btn-primary" type="button" @click="continueRun">
+              <button
+                class="btn btn-primary"
+                type="button"
+                @click="continueRun"
+              >
                 Keep pressing for a high score
               </button>
               <button
@@ -112,7 +120,10 @@
                 Copy post
               </button>
               <p v-if="shareMessage" role="status">{{ shareMessage }}</p>
-              <p class="text-sm">Paste it into your own social account. Nothing is posted automatically.</p>
+              <p class="text-sm">
+                Paste it into your own social account. Nothing is posted
+                automatically.
+              </p>
             </div>
           </section>
           <div

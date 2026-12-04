@@ -141,6 +141,21 @@ function measureClashControls(withTap) {
   }
 }
 
+function measureFightHitTarget() {
+  const fight = document.querySelector('[data-testid="clash-pass"]')
+  if (!fight || fight.disabled)
+    return { ok: false, reason: 'Fight unavailable during a playable turn' }
+  const box = fight.getBoundingClientRect()
+  const hit = document.elementFromPoint(
+    box.left + box.width / 2,
+    box.top + box.height / 2,
+  )
+  return {
+    ok: Boolean(hit && fight.contains(hit)),
+    blockedBy: hit?.className || null,
+  }
+}
+
 function measureRestingHand() {
   const hand = document.querySelector('.cxh.open')
   if (!hand) return { ok: false, reason: 'Open hand missing' }
@@ -385,6 +400,9 @@ try {
       const fan = await page.evaluate(measureRestingHand)
       console.log(vp.name + '-resting-hand: ' + JSON.stringify(fan))
       if (!fan.ok) failures += 1
+      const openFight = await page.evaluate(measureFightHitTarget)
+      console.log(vp.name + '-open-hand-fight: ' + JSON.stringify(openFight))
+      if (!openFight.ok) failures += 1
 
       const held = (await holdFirstCard(page))
         ? await page.evaluate(measureHeldCard)
@@ -395,6 +413,9 @@ try {
       })
       console.log(vp.name + '-held-card: ' + JSON.stringify(held))
       if (!held.ok) failures += 1
+      const heldFight = await page.evaluate(measureFightHitTarget)
+      console.log(vp.name + '-held-card-fight: ' + JSON.stringify(heldFight))
+      if (!heldFight.ok) failures += 1
     } catch (error) {
       failures += 1
       console.error(vp.name + ': Clash flow failed: ' + String(error))

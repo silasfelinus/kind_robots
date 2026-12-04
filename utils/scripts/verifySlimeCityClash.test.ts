@@ -356,6 +356,13 @@ assert.match(hand, /--fan-step: max\(/)
 assert.match(hand, /width: var\(--fan-W\);/)
 assert.match(hand, /Math.max\(-14, Math.min\(14, offset \* 7\)\)/)
 assert.match(browserLayoutAudit, /measureRestingHand/)
+assert.match(browserLayoutAudit, /measureFightHitTarget/)
+assert.match(view, /\.clash-console \{\s*position: relative;\s*z-index: 25;/)
+assert.match(
+  view,
+  /'rival rival'\s*'mid mid'\s*'me console'\s*'stage stage'\s*'hand hand'/,
+  'the compact fight controls sit above the board and hand',
+)
 assert.ok(Math.abs((1.4 * 0.62 * 0.4) / 0.5 - 0.69) < 0.01)
 assert.match(
   hand,

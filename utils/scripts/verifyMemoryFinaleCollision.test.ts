@@ -5,7 +5,6 @@ import {
   concludeFinaleCollisionFromJournal,
   finaleCollisionUnlocked,
   recoverFinaleCollisionFromJournal,
-  type FinaleWorld,
 } from '../memoryDungeon/finaleCollision'
 import {
   MEMORY_LAST_CHOICE,
@@ -16,7 +15,18 @@ import {
   type MemoryLastChoice,
 } from '../memoryDungeon/reimaginerCampaign'
 import { worldEvent, worldEvents } from '../memoryDungeon/overworldEventCatalog'
-import type { EarthJournalAction } from '../memoryDungeon/earthJournal'
+import {
+  reconcileCollisionEarthChronicle,
+  type CollisionReality,
+  type EarthJournalAction,
+} from '../memoryDungeon/earthJournal'
+import {
+  EARTH_PHOTOS,
+  newEarthChronicle,
+  recoveredEarthPhotos,
+  respondToEarthPhoto,
+  restoreEarthChronicle,
+} from '../memoryDungeon/chronicle'
 
 function afterE10(
   decisions: Partial<Record<'e02' | 'e04' | 'e06' | 'e08', string>> = {},
@@ -59,7 +69,7 @@ function afterE10(
 }
 
 /** Visit every square by legal adjacent steps, choose once at each, end at 8,8. */
-function fullRoute(world: FinaleWorld): EarthJournalAction[] {
+function fullRoute(world: CollisionReality): EarthJournalAction[] {
   const journal: EarthJournalAction[] = []
   const chosen = new Set<string>()
   let at = '1,1'
@@ -187,6 +197,53 @@ for (const e02 of MEMORY_PAIR_ENDINGS.e02)
           assert.ok(memoryCoreEnding(end)!.title.length > 0)
         }
 assert.equal(endings.size, 32, 'all 32 core endings are reachable')
+
+let chronicle = newEarthChronicle()
+for (const world of ['e12', 'e10', 'e11', 'e09'] as const) {
+  const photos = EARTH_PHOTOS.filter((photo) => photo.experience === world)
+  assert.equal(photos.length, 2)
+  const route = fullRoute(world)
+  const prior = chronicle
+  assert.strictEqual(
+    reconcileCollisionEarthChronicle(prior, world, [
+      { type: 'choose', key: photos[0]!.site, choiceId: 'forged' },
+    ]),
+    prior,
+    'forged or unreachable photo decision earns nothing',
+  )
+  assert.strictEqual(
+    reconcileCollisionEarthChronicle(
+      prior,
+      world,
+      route.filter((action) => action.type === 'travel'),
+    ),
+    prior,
+    'visiting without a decision earns nothing',
+  )
+  chronicle = reconcileCollisionEarthChronicle(prior, world, route)
+  assert.equal(chronicle.found.length, prior.found.length + 2)
+  assert.strictEqual(
+    reconcileCollisionEarthChronicle(chronicle, world, route),
+    chronicle,
+    'replayed choices do not duplicate photos',
+  )
+  for (const photo of photos)
+    chronicle = respondToEarthPhoto(chronicle, photo.id, 'hold')
+  chronicle = restoreEarthChronicle(JSON.parse(JSON.stringify(chronicle)))
+}
+assert.deepEqual(
+  recoveredEarthPhotos(chronicle).map((photo) => photo.order),
+  [17, 18, 19, 20, 21, 22, 23, 24],
+)
+assert.equal(Object.keys(chronicle.responses).length, 8)
+assert.deepEqual(
+  restoreEarthChronicle({
+    ...chronicle,
+    found: [...chronicle.found, 'earth-25', 'earth-31'],
+  }),
+  chronicle,
+  'archived realms remain unavailable and cannot leak spoilers',
+)
 
 const page = readFileSync('components/pages/memory-dungeon.vue', 'utf8')
 const consoleView = readFileSync(

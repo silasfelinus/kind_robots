@@ -18,7 +18,7 @@
       <button
         type="button"
         :aria-pressed="view === 'cpu'"
-        @click="view = 'cpu'"
+        @click="selectView('cpu')"
       >
         CREW &amp; CPU
       </button>
@@ -26,7 +26,7 @@
         type="button"
         data-testid="slime-vs-active-tab"
         :aria-pressed="view === 'games'"
-        @click="view = 'games'"
+        @click="selectView('games')"
       >
         ACTIVE GAMES <span v-if="actionCount">· {{ actionCount }}</span>
       </button>
@@ -113,60 +113,62 @@
               <b>{{ power.name }} ›</b>
             </span>
           </button>
-        </div>
-        <div class="vs-cpu" data-testid="slime-vs-cpu">
-          <SlimeCityDuelDeckPicker
-            v-model="duelDeck"
-            :team="lab.activeTeam"
-            cpu
-            shared
-          />
-          <p class="vs-note">
-            {{
-              lab.cpuRewardsAvailable && lab.progressLoaded
-                ? 'CPU wins pay Meat and count toward bounties.'
-                : 'CPU practice is free. Fair player duels pay Meat.'
-            }}
-          </p>
-          <div
-            v-if="lab.vsBout"
-            class="vs-resume"
-            data-testid="slime-vs-resume-panel"
-          >
+          <div class="vs-cpu" data-testid="slime-vs-cpu">
+            <SlimeCityDuelDeckPicker
+              v-model="duelDeck"
+              :team="lab.activeTeam"
+              cpu
+              shared
+            />
             <p class="vs-note">
-              Unfinished match vs {{ teamName(lab.vsBout.launch.enemy) }} ·
-              {{ lab.vsBout.commands.length }} moves in
+              {{
+                lab.cpuRewardsAvailable && lab.progressLoaded
+                  ? 'CPU wins pay Meat and count toward bounties.'
+                  : 'CPU practice is free. Fair player duels pay Meat.'
+              }}
             </p>
-            <div class="vs-resume-row">
-              <button
-                type="button"
-                class="vs-go"
-                data-testid="slime-vs-resume-cpu"
-                :disabled="lab.progressBusy"
-                @click="lab.resumeVsBout()"
-              >
-                RESUME MATCH ›
-              </button>
-              <button
-                type="button"
-                class="vs-go is-quiet"
-                data-testid="slime-vs-forget-cpu"
-                @click="lab.forgetVsBout()"
-              >
-                ABANDON
-              </button>
+            <div
+              v-if="lab.vsBout"
+              class="vs-resume"
+              data-testid="slime-vs-resume-panel"
+            >
+              <p class="vs-note">
+                Unfinished match vs {{ teamName(lab.vsBout.launch.enemy) }} ·
+                {{ lab.vsBout.commands.length }} moves in
+              </p>
+              <div class="vs-resume-row">
+                <button
+                  type="button"
+                  class="vs-go"
+                  data-testid="slime-vs-resume-cpu"
+                  :disabled="lab.progressBusy"
+                  @click="lab.resumeVsBout()"
+                >
+                  RESUME MATCH ›
+                </button>
+                <button
+                  type="button"
+                  class="vs-go is-quiet"
+                  data-testid="slime-vs-forget-cpu"
+                  @click="lab.forgetVsBout()"
+                >
+                  ABANDON
+                </button>
+              </div>
             </div>
+            <button
+              type="button"
+              class="vs-go"
+              :class="{ 'is-quiet': lab.vsBout }"
+              data-testid="slime-vs-fight-cpu"
+              :disabled="lab.progressBusy || !duelDeck"
+              @click="
+                duelDeck && lab.playClashFormat(duelDeck.format, duelDeck)
+              "
+            >
+              FIGHT THE CPU ›
+            </button>
           </div>
-          <button
-            type="button"
-            class="vs-go"
-            :class="{ 'is-quiet': lab.vsBout }"
-            data-testid="slime-vs-fight-cpu"
-            :disabled="lab.progressBusy || !duelDeck"
-            @click="duelDeck && lab.playClashFormat(duelDeck.format, duelDeck)"
-          >
-            FIGHT THE CPU ›
-          </button>
         </div>
       </article>
     </div>
@@ -194,7 +196,7 @@
           {{ pvp.tally.draw }}D</small
         >
       </h3>
-      <button type="button" class="vs-more" @click="view = 'cpu'">
+      <button type="button" class="vs-more" @click="selectView('cpu')">
         {{ lab.team.name }} · CHANGE MATCH DECK ›
       </button>
       <section
@@ -483,7 +485,22 @@ import { TEAMS, type TeamId } from '~/utils/slimeCity/prototypes'
 const lab = useSlimeCityStore()
 const pvp = useSlimeCityPvpStore()
 const coach = useSlimeCityTutorialStore()
+const route = useRoute()
+const router = useRouter()
 const view = ref<'cpu' | 'games'>('cpu')
+watch(
+  () => route.query.vs,
+  (target) => {
+    view.value = target === 'games' ? 'games' : 'cpu'
+  },
+  { immediate: true },
+)
+function selectView(next: 'cpu' | 'games'): void {
+  view.value = next
+  if (route.query.vs === 'games' && next === 'cpu') {
+    void router.replace({ query: { ...route.query, vs: '1' } })
+  }
+}
 const invite = ref('')
 const lookup = ref('')
 const mailNote = ref('')
@@ -526,8 +543,8 @@ const actionCount = computed(
 watch(
   () => coach.tourStep?.id,
   (id) => {
-    if (id === 'versus') view.value = 'games'
-    else if (id === 'crew' || id === 'cpu') view.value = 'cpu'
+    if (id === 'versus') selectView('games')
+    else if (id === 'crew' || id === 'cpu') selectView('cpu')
   },
   { immediate: true },
 )
@@ -770,7 +787,7 @@ onMounted(() => {
   min-width: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr);
   overflow: hidden;
   border: 2px solid #a6e33c;
   border-radius: 0.9rem;
@@ -791,6 +808,7 @@ onMounted(() => {
   flex-direction: column;
   gap: 0.25rem;
   padding: 0.55rem;
+  overflow-y: auto;
   font-size: 0.75rem;
   line-height: 1.35;
 }
@@ -849,8 +867,7 @@ onMounted(() => {
   background: #0f1a1fe8;
 }
 .vs-cpu {
-  grid-column: 1 / -1;
-  padding: 0.55rem;
+  padding-top: 0.55rem;
   border-top: 1px solid #4d6a5f;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -1391,9 +1408,6 @@ onMounted(() => {
 }
 .vs-cpu :deep(.sc-duel-hint) {
   display: none;
-}
-.vs-showcase {
-  overflow-y: auto;
 }
 .vs-cover :deep(.slime-art) {
   height: 100%;

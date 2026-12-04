@@ -8,7 +8,7 @@
 
 import { readPlotMedals } from './medals'
 import type { PlotMedals } from './medals'
-import { PLOTS } from './plots'
+import { PLOTS, SEASONS, midnightUnlocked } from './plots'
 import { VARIETIES } from './pouch'
 import type { Variety } from './pouch'
 
@@ -16,6 +16,7 @@ export type SeedSave = {
   v: 1
   /** Seasons completed before the one to resume (laps included). */
   season: number
+  midnight?: boolean
   score: number
   spares: number
   /** Seeds to spend in the Potting Shed. */
@@ -58,7 +59,11 @@ export function readSeedSave(raw: unknown): SeedSave | null {
     : []
   return {
     v: 1,
-    season: r.season as number,
+    season:
+      r.midnight === true && midnightUnlocked(new Set(golden))
+        ? SEASONS.length
+        : (r.season as number) % SEASONS.length,
+    midnight: r.midnight === true && midnightUnlocked(new Set(golden)),
     score: r.score as number,
     spares: count(r.spares, MAX_SAVED_SPARES) ? (r.spares as number) : 2,
     seeds: count(r.seeds, MAX_SEEDS) ? (r.seeds as number) : 0,

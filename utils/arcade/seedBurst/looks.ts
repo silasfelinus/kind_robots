@@ -33,6 +33,12 @@ const TERRACOTTA: Ramp = ['#4a2414', '#7a3e22', '#a85a34', '#cf8150', '#f2b88a']
 const GLASS: Ramp = ['#173a5a', '#2c6a96', '#6fb4dc', '#b8e4f8', '#f0fbff']
 
 export const SEASON_LOOKS: Record<SeasonId, SeasonLook> = {
+  midnight: {
+    ground: ['#101228', '#202846', '#303e64', '#435a80', '#9eb9d6'],
+    flowers: ['#d8e9ff', '#aefcda', '#c2aaff'],
+    sky: ['#080c21', '#24315b', '#5b6796'],
+    accent: RAMPS.purple,
+  },
   spring: {
     ground: ['#173f22', '#24602e', '#3a8a3c', '#5aac4c', '#94d470'],
     flowers: [RAMPS.pink[3], '#ffffff', RAMPS.gold[3]],
@@ -72,7 +78,7 @@ export function paintGround(
   const look = SEASON_LOOKS[season]
   const g = look.ground
   const dark = (x + y) % 2 === 1
-  if (season === 'autumn' || season === 'winter') {
+  if (season === 'autumn' || season === 'winter' || season === 'midnight') {
     bandedGradient(k, px, py, TILE, TILE, dark ? [g[2], g[1]] : [g[3], g[2]], 3)
     for (let i = 0; i < 3; i++) {
       const dx = 2 + Math.floor(rand() * 12)

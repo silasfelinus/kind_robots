@@ -1,50 +1,62 @@
 <template>
   <section
-    class="kr-scroll flex h-full min-h-0 flex-col gap-2 overflow-y-auto p-2"
+    class="sf-table flex h-full min-h-0 flex-col overflow-hidden"
+    :style="{ '--sf-text': scale }"
+    :data-still="store.settings.reducedMotion"
     data-testid="superfamous-versus"
   >
-    <p v-if="game.storageWarning" class="alert alert-warning py-1 text-xs">
+    <shell-console-theme theme="superfamous" />
+    <p
+      v-if="game.storageWarning"
+      class="sf-t-xs shrink-0 bg-warning px-2 py-1 text-warning-content"
+    >
       {{ game.storageWarning }}
     </p>
     <superfamous-match-setup v-if="!game.match" />
     <template v-else>
       <superfamous-match-seats />
-      <superfamous-box
+      <div
         v-if="game.cover && game.active"
-        :title="'Pass the device to ' + game.activePlayer"
-        tone="accent"
+        class="grid min-h-0 flex-1 place-items-center p-3"
         data-testid="superfamous-cover"
       >
-        <p>Bids are sealed. Hand the device over before anyone looks.</p>
-        <button
-          type="button"
-          class="btn mt-2 btn-sm btn-accent"
-          data-testid="superfamous-cover-ready"
-          @click="game.cover = false"
-        >
-          I am {{ game.activePlayer }}
-        </button>
-      </superfamous-box>
+        <div class="sf-curtain w-full max-w-md px-4 py-8 text-center">
+          <p class="sf-caps">{{ coverNote }}</p>
+          <h2 class="sf-display sf-gilt sf-t-xl mt-1">
+            Pass the device to {{ game.activePlayer }}
+          </h2>
+          <p class="sf-t-sm mt-2">Hand it over before anyone looks.</p>
+          <button
+            type="button"
+            class="sf-marquee mt-4"
+            data-testid="superfamous-cover-ready"
+            @click="game.cover = false"
+          >
+            I am {{ game.activePlayer }}
+          </button>
+        </div>
+      </div>
       <superfamous-match-pick v-else-if="game.match.phase === 'pick'" />
       <superfamous-match-board v-else-if="game.match.phase === 'bid'" />
       <superfamous-match-reveal v-else-if="game.match.phase === 'reveal'" />
       <superfamous-match-end v-else />
-      <button
-        type="button"
-        class="link self-start text-[0.65rem] opacity-70"
-        data-testid="superfamous-leave"
-        @click="game.abandon()"
-      >
-        Leave this match
-      </button>
     </template>
   </section>
 </template>
 
 <script setup lang="ts">
-import { onMounted } from 'vue'
+import { computed, onMounted } from 'vue'
 import { useSuperfamousMatchStore } from '~/stores/superfamousMatchStore'
+import { useSuperfamousStore } from '~/stores/superfamousStore'
+import { SF_TEXT_SCALE } from '~/utils/superfamous/frontEnd'
 
 const game = useSuperfamousMatchStore()
+const store = useSuperfamousStore()
+const scale = computed(() => SF_TEXT_SCALE[store.settings.textSize])
+const coverNote = computed(() =>
+  game.match?.phase === 'pick' ? 'A hand is waiting' : 'Bids are sealed',
+)
 onMounted(() => game.load())
 </script>
+
+<style src="../../assets/css/superfamous-table.css"></style>

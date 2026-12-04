@@ -13,9 +13,15 @@ import {
   type SfPlayRoleId,
 } from './effects'
 import {
+  sfCard,
+  sfFinaleThreshold,
   sfRelationshipLevel,
   sfRolePoints,
+  sfSchemeThreshold,
+  sfTier,
+  type SfCard,
   type SfCardKind,
+  type SfCardResult,
   type SfMatch,
   type SfSeat,
   type SfShowing,
@@ -31,6 +37,15 @@ export const SF_CARD_KIND_NAMES: Record<SfCardKind, string> = {
   market: 'Market',
   scheme: 'Scheme',
   finale: 'Finale',
+}
+
+export const SF_ATTRIBUTE_ICONS: Record<SfAttributeId, string> = {
+  strength: '💪',
+  psychic: '🔮',
+  magic: '✨',
+  intellect: '🧠',
+  agility: '🤸',
+  rizz: '😎',
 }
 
 export const SF_TIER_NAMES: Record<SfTier, string> = {
@@ -160,4 +175,161 @@ export function sfShowingParts(showing: SfShowing): string {
         : `die ${showing.dice[0]}`,
     )
   return parts.join(' + ')
+}
+
+export function sfMatStyle(cards: number): Record<string, string> {
+  return {
+    '--cols': String(cards),
+    '--mid': String(cards <= 5 ? Math.max(1, cards) : Math.ceil(cards / 2)),
+  }
+}
+
+export function sfSeatTone(index: number): Record<string, string> {
+  return { '--seat': 'var(--sf-seat-' + (((index % 4) + 4) % 4) + ')' }
+}
+
+export interface SfSeatFace {
+  index: number
+  name: string
+  player: string
+  art: string | null
+  renown: number
+  form: number
+  formName: string
+  tier: SfTier
+  tierName: string
+  armor: number
+  credits: number
+  grudges: number
+  levels: { id: SfAttributeId; name: string; level: number }[]
+  roles: SfRoleFace[]
+  sealed: boolean
+  tone: Record<string, string>
+}
+
+export function sfSeatFace(match: SfMatch, index: number): SfSeatFace | null {
+  const seat = match.seats[index]
+  if (!seat) return null
+  const player = sfSeatPlayer(match, index)
+  const tier = sfTier(seat.morality)
+  return {
+    index,
+    name: seat.name,
+    player: player === seat.name ? '' : player,
+    art: sfSeatArt(seat),
+    renown: seat.renown,
+    form: seat.form,
+    formName: sfSeatForm(seat),
+    tier,
+    tierName: SF_TIER_NAMES[tier],
+    armor: seat.armor,
+    credits: seat.credits,
+    grudges: seat.grudges,
+    levels: sfSeatLevels(seat),
+    roles: sfSeatRoles(seat),
+    sealed: match.phase === 'bid' && Boolean(seat.bid),
+    tone: sfSeatTone(index),
+  }
+}
+
+export type SfPrizeIcon = 'fame' | 'coin' | 'shield' | 'level' | 'role' | 'team'
+
+export interface SfPrize {
+  icon: SfPrizeIcon
+  text: string
+}
+
+export function sfCardPrizes(
+  match: SfMatch,
+  card: SfCard,
+  need: number | null = null,
+): SfPrize[] {
+  if (card.kind === 'quest' || card.kind === 'media')
+    return [{ icon: 'fame', text: String(card.renown) }]
+  if (card.kind === 'market')
+    return [
+      { icon: 'coin', text: '3' },
+      { icon: 'shield', text: '1' },
+    ]
+  if (card.kind === 'training') return [{ icon: 'level', text: 'Level up' }]
+  if (card.kind === 'recruit')
+    return [
+      {
+        icon: 'role',
+        text: card.role ? SF_PLAY_ROLE_NAMES[card.role] : 'Friend',
+      },
+    ]
+  const goal =
+    need ??
+    (card.kind === 'finale'
+      ? sfFinaleThreshold(match)
+      : sfSchemeThreshold(match))
+  return [{ icon: 'team', text: 'Together: ' + goal }]
+}
+
+export interface SfResultLine {
+  seat: number
+  name: string
+  player: string
+  tone: Record<string, string>
+  showing: SfShowing
+  won: boolean
+}
+
+export interface SfResultFace {
+  card: SfCard
+  need: number | null
+  stamp: string
+  bad: boolean
+  quiet: boolean
+  winner: SfSeatFace | null
+  lines: SfResultLine[]
+  score: string
+  notes: string[]
+}
+
+export function sfResultFace(
+  match: SfMatch,
+  result: SfCardResult,
+): SfResultFace {
+  const card = sfCard(match, result.card)
+  const shared = result.need !== null
+  const empty = result.showings.length === 0
+  let stamp = 'Won'
+  let bad = false
+  if (shared) {
+    const finale = card.kind === 'finale'
+    bad = !result.success
+    if (result.success) stamp = finale ? 'Villain stopped' : 'Thwarted'
+    else stamp = finale ? 'The city falls' : 'Doom rises'
+  } else if (empty) {
+    bad = card.kind === 'quest'
+    stamp = bad ? 'Nobody came' : 'No takers'
+  } else if (result.tie) {
+    bad = true
+    stamp = 'Tie'
+  } else if (result.winner === null) {
+    bad = true
+    stamp = 'Stopped'
+  } else if (!result.contested) stamp = 'Claimed'
+  return {
+    card,
+    need: result.need,
+    stamp,
+    bad,
+    quiet: empty && !bad,
+    winner: result.winner === null ? null : sfSeatFace(match, result.winner),
+    lines: result.showings.map((showing) => ({
+      seat: showing.seat,
+      name: match.seats[showing.seat]?.name ?? '',
+      player: sfSeatPlayer(match, showing.seat),
+      tone: sfSeatTone(showing.seat),
+      showing,
+      won: shared
+        ? Boolean(result.success) && result.runnersUp.includes(showing.seat)
+        : result.winner === showing.seat,
+    })),
+    score: shared ? result.total + ' of ' + result.need : '',
+    notes: result.notes,
+  }
 }

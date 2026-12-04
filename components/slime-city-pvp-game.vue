@@ -2893,11 +2893,12 @@ watch(
 @media (max-width: 690px) {
   .scpvp-battle {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto auto minmax(0, 1fr);
     grid-template-areas:
       'rail'
-      'arena'
-      'console';
+      'console'
+      'arena';
+    padding-bottom: 0;
   }
   .scpvp-rail {
     display: flex;
@@ -2957,10 +2958,11 @@ watch(
 @media (orientation: portrait) {
   .scpvp-battle {
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr);
     grid-template-areas:
-      'arena arena'
-      'rail console';
+      'rail console'
+      'arena arena';
+    padding-bottom: 0;
   }
   .scpvp-rail {
     display: flex;
@@ -3007,11 +3009,11 @@ watch(
 @media (max-width: 690px) and (orientation: portrait) {
   .scpvp-battle {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) auto auto;
+    grid-template-rows: auto auto minmax(0, 1fr);
     grid-template-areas:
-      'arena'
       'rail'
-      'console';
+      'console'
+      'arena';
   }
 }
 @media (prefers-reduced-motion: reduce) {

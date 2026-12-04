@@ -468,7 +468,10 @@ for (const settingsPath of [
   assert.match(readFileSync(settingsPath, 'utf8'), /<GameHeaderPin\b/)
 }
 assert.match(workspaceHeaderSource, /gamePins\.isPinned\(tab\.route, automatic\)/)
-assert.match(workspaceHeaderSource, /slime && turns > 0 \? '\/play\/slime-city\?vs=1'/)
+assert.match(
+  workspaceHeaderSource,
+  /href: slime \? '\/play\/slime-city\?vs=games' : tab\.route/,
+)
 assert.match(workspaceHeaderSource, /v-for="game in gameShortcuts"/)
 for (const settingsPath of [
   'pages/admin/slime-city.vue',

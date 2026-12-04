@@ -6147,7 +6147,8 @@ for (const def of DAYS)
     'the fortress header rides the shared console system bar',
   )
   const roomNav =
-    page.match(/<nav\s[^>]*aria-label="Fortress rooms"[\s\S]*?<\/nav>/)?.[0] ?? ''
+    page.match(/<nav\s[^>]*aria-label="Fortress rooms"[\s\S]*?<\/nav>/)?.[0] ??
+    ''
   assert.match(roomNav, /min-w-max shrink-0 flex-col/)
   assert.match(roomNav, /<span>\{\{ room\.label \}\}<\/span>/)
   assert.doesNotMatch(roomNav, /\btruncate\b/)

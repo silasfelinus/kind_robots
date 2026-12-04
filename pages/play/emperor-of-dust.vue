@@ -56,7 +56,8 @@
               class="hidden h-6 w-6 shrink-0 @md:block"
             />
             <span class="hidden text-left @md:block">
-              <span class="eod-display hidden text-sm leading-tight text-warning @7xl:block"
+              <span
+                class="eod-display hidden text-sm leading-tight text-warning @7xl:block"
                 >Emperor of Dust</span
               >
               <span

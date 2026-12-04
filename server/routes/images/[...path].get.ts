@@ -10,6 +10,7 @@ import {
 } from 'h3'
 import { getImageStorageRoot } from '~/server/utils/imageStorageRoot'
 import prisma from '~/server/utils/prisma'
+import { isPublicDeepheartArt } from '~/utils/deepheart/renderedArt'
 import {
   canReadArtImage,
   getMediaViewerAccessContext,
@@ -107,18 +108,28 @@ const ART_IMAGE_UPLOAD_FILE = /^ArtImageUpload-\d+$/
 type ArtImageFileGate = 'public' | 'private' | 'denied' | 'not-art'
 
 type GatedArtImage = {
+  id: number
+  isActive: boolean | null
   userId: number | null
   isPublic: boolean | null
   isMature: boolean | null
 }
 
 const NEWEST_FIRST = [{ updatedAt: 'desc' as const }, { id: 'desc' as const }]
-const GATE_SELECT = { userId: true, isPublic: true, isMature: true } as const
+const GATE_SELECT = {
+  id: true,
+  isActive: true,
+  userId: true,
+  isPublic: true,
+  isMature: true,
+} as const
 
 async function decide(
   event: Parameters<typeof getMediaViewerAccessContext>[0],
   image: GatedArtImage | null,
 ): Promise<ArtImageFileGate> {
+  // The owner released Deepheart's exact approved, safe gameplay assets.
+  if (image && isPublicDeepheartArt(image)) return 'public'
   if (image && image.isPublic === true && image.isMature !== true) {
     return 'public'
   }

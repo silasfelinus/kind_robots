@@ -77,7 +77,11 @@ import {
   character,
   pairKey,
 } from '../deepheart/roster'
-import { DEEPHEART_ART_IDS, deepheartArtSrc } from '../deepheart/renderedArt'
+import {
+  DEEPHEART_ART_IDS,
+  deepheartArtSrc,
+  isPublicDeepheartArt,
+} from '../deepheart/renderedArt'
 import { bossBattleArt, encounterArt, enemyArt } from '../deepheart/art'
 import {
   DEEPHEART_APPROVED_ART_MODELS,
@@ -1232,7 +1236,39 @@ const playTab = parseYaml(
     '',
 ) as ChannelContentItem
 assert.equal(playTab.route, '/play/deepheart')
-assert.equal(playTab.requiredRole, 'ADMIN')
+assert.equal(playTab.requiredRole, undefined)
+const safeGameArt = {
+  id: DEEPHEART_ART_IDS.premise!,
+  isActive: true,
+  isMature: false,
+}
+assert.equal(isPublicDeepheartArt(safeGameArt), true)
+assert.equal(
+  isPublicDeepheartArt({ ...safeGameArt, id: -1 }),
+  false,
+)
+assert.equal(
+  isPublicDeepheartArt({ ...safeGameArt, isMature: true }),
+  false,
+)
+assert.equal(
+  isPublicDeepheartArt({ ...safeGameArt, isMature: null }),
+  false,
+)
+assert.equal(
+  isPublicDeepheartArt({ ...safeGameArt, isActive: false }),
+  false,
+)
+const artRoute = readFileSync(
+  'server/api/deepheart/art/[id].get.ts',
+  'utf8',
+)
+assert.match(artRoute, /isPublicDeepheartArt\(image\)/)
+assert.doesNotMatch(artRoute, /access\.isAdmin/)
+assert.match(
+  readFileSync('server/routes/images/[...path].get.ts', 'utf8'),
+  /isPublicDeepheartArt\(image\)/,
+)
 assert.equal(readAdminTab('deepheart').navigation, false)
 assert.equal(DEEPHEART.route, '/play/deepheart')
 assert.match(

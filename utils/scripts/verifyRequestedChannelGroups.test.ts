@@ -143,7 +143,7 @@ for (const key of ['abode-desk', 'brainstorm-party']) {
   assert.equal(existsSync(`content/channels/projects/${key}.md`), false)
 }
 assert.match(nav('arcade/deepheart'), /\nroute: \/play\/deepheart\n/)
-assert.match(nav('arcade/deepheart'), /\nrequiredRole: ADMIN\n/)
+assert.doesNotMatch(nav('arcade/deepheart'), /\nrequiredRole: ADMIN\n/)
 assert.match(nav('admin/deepheart'), /\nnavigation: false\n/)
 assert.match(
   read('pages/play/tarot.vue'),

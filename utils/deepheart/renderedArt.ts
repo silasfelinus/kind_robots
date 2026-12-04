@@ -263,6 +263,20 @@ export const DEEPHEART_ART_IDS: Readonly<Record<string, number>> = {
   'room:treasure': 274135,
 }
 
+const publishedGameArtIds = new Set(Object.values(DEEPHEART_ART_IDS))
+
+export function isPublicDeepheartArt(image: {
+  id: number
+  isActive: boolean | null
+  isMature: boolean | null
+}): boolean {
+  return (
+    publishedGameArtIds.has(image.id) &&
+    image.isActive === true &&
+    image.isMature === false
+  )
+}
+
 export function deepheartArtSrc(key: string): string | undefined {
   const id = DEEPHEART_ART_IDS[key]
   return id ? `/api/deepheart/art/${id}` : undefined

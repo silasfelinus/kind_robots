@@ -7,10 +7,10 @@ title: 'Deepheart'
 subtitle: 'Three layers down. Bring someone you would follow anywhere.'
 description: 'A party dungeon crawl: pick a hero and up to three companions from fifty delvers, then go down through puzzles, treasure, fights, choices and campfires to the living heart at the bottom.'
 summary: 'Party dungeon crawler · Playtest.'
+image: /api/deepheart/art/273804
 icon: kind-icon:theater
 route: /play/deepheart
 sort: 176
-requiredRole: ADMIN
 tutorial:
   title: 'How to delve'
   body: >-
@@ -28,4 +28,4 @@ tutorial:
   image: /images/art/resources.webp
 ---
 
-Private playtest of Deepheart.
+Play Deepheart, a party dungeon adventure.

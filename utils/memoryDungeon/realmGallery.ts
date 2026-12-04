@@ -3,6 +3,8 @@ import { BRIAR_STYLE, closeUpPrompt } from './artPromptParts'
 import { DARK_BRIAR_SCENES } from './darkBriar'
 import { DARK_BRIAR_COLLECTIBLE_ART } from './darkBriarArt'
 import { MEMORY_REALITY_EXPERIENCES } from './reimaginerCampaign'
+import { worldEvent, type OverworldKind } from './overworldEventCatalog'
+import finaleGalleryReceipts from './finaleGalleryReceipts.json'
 
 export type RealmCardRole =
   'character' | 'place' | 'event' | 'creature' | 'relic' | 'collaboration'
@@ -114,10 +116,63 @@ export const WORLD_TWO_GALLERY: readonly RealmGalleryCard[] =
     prompt: shot.prompt,
   }))
 
+// Reuse distinct authored choice paintings, not the tile backgrounds.
+// Each exact path and ArtJob is in Conductor PART-5 and verified by
+// render-receipt audit run 47327242132. Selection remains gated on loading
+// all 32 image files and earning the corresponding campaign completion.
+const roleByKind: Record<OverworldKind, RealmCardRole> = {
+  memory: 'event',
+  challenge: 'event',
+  treasure: 'relic',
+  monster: 'creature',
+  merchant: 'character',
+  puzzle: 'relic',
+  companion: 'character',
+  dungeon: 'place',
+}
+
+function finaleGallery(
+  world: number,
+  receipts: readonly {
+    key: string
+    partner: number | null
+    artPath: string
+    jobId: number
+  }[],
+): readonly RealmGalleryCard[] {
+  const experience = 'e' + String(world).padStart(2, '0')
+  return receipts.map((receipt, index) => {
+    const scene = worldEvent(experience, receipt.key)
+    const choice = scene?.choices.find(
+      (option) => option.art.path === receipt.artPath,
+    )
+    if (!scene || !choice)
+      throw new Error('Unbound realm painting: ' + receipt.artPath)
+    return {
+      id: `w${String(world).padStart(2, '0')}-${String(index + 1).padStart(2, '0')}`,
+      world,
+      title: scene.title,
+      role: receipt.partner === null ? roleByKind[scene.kind] : 'collaboration',
+      sceneKey: receipt.partner === null ? receipt.key : null,
+      partnerWorld: receipt.partner,
+      artPath: receipt.artPath,
+      prompt: choice.art.prompt,
+    }
+  })
+}
+
+const FINALE_GALLERIES: Readonly<Record<number, readonly RealmGalleryCard[]>> =
+  {
+    9: finaleGallery(9, finaleGalleryReceipts['9']),
+    10: finaleGallery(10, finaleGalleryReceipts['10']),
+    11: finaleGallery(11, finaleGalleryReceipts['11']),
+    12: finaleGallery(12, finaleGalleryReceipts['12']),
+  }
+
 export function realmGallery(world: number): readonly RealmGalleryCard[] {
   if (world === 1) return WORLD_ONE_GALLERY
   if (world === 2) return WORLD_TWO_GALLERY
-  return []
+  return FINALE_GALLERIES[world] ?? []
 }
 
 export function realmGalleryTitle(world: number): string {

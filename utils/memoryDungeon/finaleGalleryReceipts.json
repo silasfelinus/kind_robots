@@ -1,0 +1,778 @@
+{
+  "9": [
+    {
+      "key": "1,3",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e09-1-3-choice-1-follow-the-wolf-s-nose-to-the-strongbox-and-open-it-with-the-conductor-present.webp",
+      "jobId": 72657
+    },
+    {
+      "key": "1,4",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e09-1-4-choice-1-ask-mags-whether-she-will-open-the-parcel-with-the-wolf-watching.webp",
+      "jobId": 72659
+    },
+    {
+      "key": "1,5",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e09-1-5-choice-1-ask-the-court-to-let-hackle-finish-his-testimony-before-anyone-moves.webp",
+      "jobId": 72661
+    },
+    {
+      "key": "1,6",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e09-1-6-choice-1-hold-the-patrol-back-by-asking-ninepence-what-it-smells-on-the-girl.webp",
+      "jobId": 72664
+    },
+    {
+      "key": "1,8",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e09-1-8-choice-1-let-ninepence-s-testimony-stand-and-give-vesper-room-to-answer-it.webp",
+      "jobId": 72667
+    },
+    {
+      "key": "2,3",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e09-2-3-choice-1-ask-the-eel-how-he-has-been-trying-to-reach-fathom-halt.webp",
+      "jobId": 72669
+    },
+    {
+      "key": "2,5",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e09-2-5-choice-1-call-elsie-through-the-ticket-and-ask-her-how-to-reach-her.webp",
+      "jobId": 72673
+    },
+    {
+      "key": "2,6",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e09-2-6-choice-1-fetch-alfie-and-ask-him-gently-for-the-route-he-has-never-told.webp",
+      "jobId": 72675
+    },
+    {
+      "key": "2,7",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e09-2-7-choice-1-ask-the-shadow-which-route-it-remembers-to-fathom-halt.webp",
+      "jobId": 72677
+    },
+    {
+      "key": "3,2",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e09-3-2-choice-1-read-the-faces-in-the-photograph-for-what-they-actually-prove.webp",
+      "jobId": 72681
+    },
+    {
+      "key": "3,5",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e09-3-5-choice-1-walk-the-lamp-road-where-vesper-leads-and-take-only-what-the-families-allowed.webp",
+      "jobId": 72686
+    },
+    {
+      "key": "3,7",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e09-3-7-choice-1-follow-where-vesper-chooses-to-lead-and-let-the-rest-of-the-route-stay-unseen.webp",
+      "jobId": 72689
+    },
+    {
+      "key": "3,8",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e09-3-8-choice-1-switch-off-the-lamp-and-follow-vesper-s-lead-to-draw-the-hound-away-from-the-camp.webp",
+      "jobId": 72691
+    },
+    {
+      "key": "4,4",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e09-4-4-choice-1-lift-the-wax-carefully-and-compare-the-original-sea-and-briar-agreements.webp",
+      "jobId": 72693
+    },
+    {
+      "key": "4,5",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e09-4-5-choice-1-read-both-decrees-aloud-to-find-which-agreement-the-stapler-is-enforcing.webp",
+      "jobId": 72695
+    },
+    {
+      "key": "4,8",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e09-4-8-choice-1-stop-the-herald-long-enough-to-compare-her-proclamation-with-the-old-briar-compact.webp",
+      "jobId": 72701
+    },
+    {
+      "key": "5,4",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e09-5-4-choice-1-promise-bea-the-lunchbox-stays-hers-and-help-her-carry-the-memories-safely.webp",
+      "jobId": 72703
+    },
+    {
+      "key": "5,5",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e09-5-5-choice-1-argue-the-lunchbox-is-ossie-s-story-first-and-get-it-returned-to-him-sealed.webp",
+      "jobId": 72706
+    },
+    {
+      "key": "5,6",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e09-5-6-choice-1-ask-kit-what-the-box-means-to-him-before-win-asks-for-anything.webp",
+      "jobId": 72707
+    },
+    {
+      "key": "5,8",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e09-5-8-choice-1-buy-ada-the-bread-outright-so-she-can-keep-her-lunchbox-and-her-story.webp",
+      "jobId": 72712
+    },
+    {
+      "key": "6,4",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e09-6-4-choice-1-refuse-the-stolen-time-and-seal-the-jar-so-it-can-be-returned-to-its-sleeper.webp",
+      "jobId": 72714
+    },
+    {
+      "key": "6,5",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e09-6-5-choice-1-refuse-the-stolen-minutes-and-walk-hackle-home-the-long-way.webp",
+      "jobId": 72716
+    },
+    {
+      "key": "6,7",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e09-6-7-choice-1-refuse-every-stolen-minute-and-drive-the-toll-gnawer-away-from-the-boy.webp",
+      "jobId": 72720
+    },
+    {
+      "key": "7,2",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e09-7-2-choice-1-ask-three-rail-workers-what-they-truly-remember-and-set-the-tracks-by-it.webp",
+      "jobId": 72724
+    },
+    {
+      "key": "7,3",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e09-7-3-choice-1-find-out-who-morrow-s-small-offer-actually-helped.webp",
+      "jobId": 72725
+    },
+    {
+      "key": "7,4",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e09-7-4-choice-1-use-oren-s-rope-to-reach-the-attendant-before-the-next-surge.webp",
+      "jobId": 72728
+    },
+    {
+      "key": "7,5",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e09-7-5-choice-1-follow-the-red-umbrellas-and-guide-the-flock-to-the-dry-bank.webp",
+      "jobId": 72730
+    },
+    {
+      "key": "7,7",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e09-7-7-choice-1-ask-each-person-at-the-junction-for-one-honest-memory-to-lock-the-tracks.webp",
+      "jobId": 72731
+    },
+    {
+      "key": "8,3",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e09-8-3-choice-1-compare-the-tide-stained-copies-with-the-original-dry-seal.webp",
+      "jobId": 72738
+    },
+    {
+      "key": "8,7",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e09-8-7-choice-1-buy-moll-s-rope-and-go-straight-down-for-the-family-s-village-memory.webp",
+      "jobId": 72745
+    },
+    {
+      "key": "3,4",
+      "partner": 7,
+      "artPath": "/images/memory-dungeon/events/e09-3-4-choice-1-let-vesper-choose-the-parcels-and-the-roads-and-follow-without-questions.webp",
+      "jobId": 72683
+    },
+    {
+      "key": "4,7",
+      "partner": 6,
+      "artPath": "/images/memory-dungeon/events/e09-4-7-choice-1-compare-the-royal-proclamation-with-the-older-paper-char-signed-herself.webp",
+      "jobId": 72699
+    }
+  ],
+  "10": [
+    {
+      "key": "1,2",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e10-1-2-choice-1-walk-burr-past-the-frightened-interns-with-dr-sen-measuring-every-step.webp",
+      "jobId": 72750
+    },
+    {
+      "key": "1,4",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e10-1-4-choice-1-pay-sorrel-in-bandages-and-guide-each-patient-past-her-one-by-one.webp",
+      "jobId": 72752
+    },
+    {
+      "key": "1,5",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e10-1-5-choice-1-ask-sal-whether-the-two-of-them-ever-made-it-up.webp",
+      "jobId": 72753
+    },
+    {
+      "key": "1,6",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e10-1-6-choice-1-lead-the-wolf-down-past-the-frightened-staff-and-out-to-the-loading-dock.webp",
+      "jobId": 72756
+    },
+    {
+      "key": "1,8",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e10-1-8-choice-1-guide-the-frightened-late-staff-past-grey-and-out-of-the-tower.webp",
+      "jobId": 72760
+    },
+    {
+      "key": "2,1",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e10-2-1-choice-1-trace-the-urn-s-feed-pipe-to-whoever-is-pouring-the-sea-into-it.webp",
+      "jobId": 72762
+    },
+    {
+      "key": "2,3",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e10-2-3-choice-1-trace-who-poured-the-cup-into-the-paddy-and-ask-them-to-take-the-promise-back.webp",
+      "jobId": 72764
+    },
+    {
+      "key": "2,4",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e10-2-4-choice-1-match-the-mug-names-to-the-break-log-to-find-who-poured-the-salt-cup.webp",
+      "jobId": 72766
+    },
+    {
+      "key": "2,7",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e10-2-7-choice-1-follow-the-drain-tap-back-toward-the-sea-gate-to-find-who-first-made-the-promise.webp",
+      "jobId": 72772
+    },
+    {
+      "key": "3,4",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e10-3-4-choice-1-ask-vesper-why-the-map-was-sold-and-let-imani-decide-whether-to-use-it.webp",
+      "jobId": 72780
+    },
+    {
+      "key": "3,5",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e10-3-5-choice-1-ask-vesper-why-their-map-was-sold-and-who-is-still-copying-it.webp",
+      "jobId": 72781
+    },
+    {
+      "key": "3,8",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e10-3-8-choice-1-ask-vesper-to-tell-the-moth-why-the-maps-were-sold-so-it-knows-which-are-poison.webp",
+      "jobId": 72788
+    },
+    {
+      "key": "4,1",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e10-4-1-choice-1-confirm-the-badge-is-ms-halloran-s-and-return-it-to-her-by-hand.webp",
+      "jobId": 72790
+    },
+    {
+      "key": "4,2",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e10-4-2-choice-1-name-walt-as-the-cabinet-s-real-visitor-and-let-him-choose-what-leaves-it.webp",
+      "jobId": 72791
+    },
+    {
+      "key": "4,5",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e10-4-5-choice-1-have-sal-question-the-false-nephew-in-front-of-the-doorwarden.webp",
+      "jobId": 72796
+    },
+    {
+      "key": "4,7",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e10-4-7-choice-1-have-june-sign-the-lock-log-as-witness-to-who-oren-is-and-what-oren-did.webp",
+      "jobId": 72800
+    },
+    {
+      "key": "5,2",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e10-5-2-choice-1-ask-each-researcher-to-take-a-tine-they-consent-to-carry.webp",
+      "jobId": 72803
+    },
+    {
+      "key": "5,3",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e10-5-3-choice-1-ask-each-volunteer-which-rows-they-can-honestly-carry-and-redraw-the-roster.webp",
+      "jobId": 72806
+    },
+    {
+      "key": "5,4",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e10-5-4-choice-1-ask-each-nurse-which-sea-court-patients-they-will-consent-to-take.webp",
+      "jobId": 72808
+    },
+    {
+      "key": "5,7",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e10-5-7-choice-1-refuse-to-name-what-these-two-were-to-each-other-from-one-photograph.webp",
+      "jobId": 72813
+    },
+    {
+      "key": "6,1",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e10-6-1-choice-1-ask-commuters-to-testify-in-their-own-words-that-their-kindnesses-were-gifts.webp",
+      "jobId": 72818
+    },
+    {
+      "key": "6,2",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e10-6-2-choice-1-gather-signed-statements-that-collaboration-is-not-a-debt-then-descend.webp",
+      "jobId": 72819
+    },
+    {
+      "key": "6,3",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e10-6-3-choice-1-ask-vesper-s-friends-to-testify-about-what-they-gave-freely-and-what-is-still-owed.webp",
+      "jobId": 72821
+    },
+    {
+      "key": "6,7",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e10-6-7-choice-1-ask-the-stranded-people-and-june-to-testify-that-a-promise-is-not-a-price.webp",
+      "jobId": 72828
+    },
+    {
+      "key": "7,1",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e10-7-1-choice-1-unscrew-the-brass-dial-and-mark-the-return-route-to-platform-6.webp",
+      "jobId": 72832
+    },
+    {
+      "key": "7,3",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e10-7-3-choice-1-wedge-the-door-and-mark-a-return-floor-so-vesper-can-step-out-and-come-back.webp",
+      "jobId": 72836
+    },
+    {
+      "key": "7,5",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e10-7-5-choice-1-work-out-the-offset-from-char-s-clue-and-chalk-a-true-map-inside-the-lift.webp",
+      "jobId": 72840
+    },
+    {
+      "key": "8,2",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e10-8-2-choice-1-match-the-receipt-to-ines-and-reverse-the-repair-to-return-her-memory.webp",
+      "jobId": 72846
+    },
+    {
+      "key": "8,4",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e10-8-4-choice-1-swap-the-borrowed-part-out-and-return-dev-s-memory-then-fight-for-the-courier.webp",
+      "jobId": 72849
+    },
+    {
+      "key": "8,6",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e10-8-6-choice-1-pull-the-borrowed-part-and-return-bram-s-memory-of-faces.webp",
+      "jobId": 72853
+    },
+    {
+      "key": "2,5",
+      "partner": 5,
+      "artPath": "/images/memory-dungeon/events/e10-2-5-choice-1-climb-to-the-roof-tank-and-find-who-is-pouring-the-sea-into-the-building.webp",
+      "jobId": 72767
+    },
+    {
+      "key": "3,2",
+      "partner": 7,
+      "artPath": "/images/memory-dungeon/events/e10-3-2-choice-1-ask-vesper-privately-why-the-map-was-sold-and-who-bought-it.webp",
+      "jobId": 72775
+    }
+  ],
+  "11": [
+    {
+      "key": "1,1",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e11-1-1-choice-1-tell-dulse-who-you-are-in-your-own-words-mirror-or-no-mirror.webp",
+      "jobId": 72858
+    },
+    {
+      "key": "1,2",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e11-1-2-choice-1-ask-scylla-to-tell-her-memory-aloud-and-to-say-plainly-that-it-is-hers.webp",
+      "jobId": 72860
+    },
+    {
+      "key": "1,3",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e11-1-3-choice-1-help-oren-archive-both-statements-with-their-impossible-dates-left-intact.webp",
+      "jobId": 72861
+    },
+    {
+      "key": "1,4",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e11-1-4-choice-1-buy-jory-a-shard-so-he-can-see-himself-safe-long-enough-to-let-go-of-the-boat.webp",
+      "jobId": 72864
+    },
+    {
+      "key": "1,6",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e11-1-6-choice-1-break-the-squid-s-screens-so-it-can-stop-holding-divers-in-front-of-the-graph.webp",
+      "jobId": 72868
+    },
+    {
+      "key": "1,8",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e11-1-8-choice-1-have-oren-loosen-the-setting-so-the-seal-comes-free-without-either-face-letting-go.webp",
+      "jobId": 72871
+    },
+    {
+      "key": "2,1",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e11-2-1-choice-1-spend-your-pearls-on-tokens-so-the-whole-queue-gets-through-now.webp",
+      "jobId": 72874
+    },
+    {
+      "key": "2,3",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e11-2-3-choice-1-jam-the-tally-gate-s-counting-claws-and-carry-the-map-through-unlogged.webp",
+      "jobId": 72879
+    },
+    {
+      "key": "2,4",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e11-2-4-choice-1-find-the-newer-notch-and-carve-the-toll-rule-back-to-what-the-wolves-wrote.webp",
+      "jobId": 72881
+    },
+    {
+      "key": "2,7",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e11-2-7-choice-1-invite-fitch-to-travel-with-you-and-fix-the-tariff-at-every-gate-you-pass.webp",
+      "jobId": 72887
+    },
+    {
+      "key": "3,1",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e11-3-1-choice-1-read-the-address-aloud-to-the-whole-platform-and-wait-for-someone-to-answer.webp",
+      "jobId": 72890
+    },
+    {
+      "key": "3,4",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e11-3-4-choice-1-tell-thessaly-that-gorse-is-a-courier-by-his-own-oath-and-keeps-his-shell.webp",
+      "jobId": 72897
+    },
+    {
+      "key": "3,6",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e11-3-6-choice-1-plan-the-descent-from-mara-s-floor-plans-and-fire-exit-routes.webp",
+      "jobId": 72901
+    },
+    {
+      "key": "3,8",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e11-3-8-choice-1-draw-the-crownwolf-off-with-scylla-while-gorse-snatches-the-bead.webp",
+      "jobId": 72904
+    },
+    {
+      "key": "4,1",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e11-4-1-choice-1-ask-every-waiting-passenger-before-oren-coaxes-their-name-back-out.webp",
+      "jobId": 72906
+    },
+    {
+      "key": "4,3",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e11-4-3-choice-1-pay-the-eel-in-sweetened-ink-and-pearls-instead-of-any-dates.webp",
+      "jobId": 72910
+    },
+    {
+      "key": "4,5",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e11-4-5-choice-1-fight-the-moray-off-in-the-open-market-so-nobody-has-to-feed-it-anything.webp",
+      "jobId": 72915
+    },
+    {
+      "key": "4,7",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e11-4-7-choice-1-make-the-eel-give-the-names-back-onto-a-stone-at-the-gate-not-into-any-registry.webp",
+      "jobId": 72919
+    },
+    {
+      "key": "5,2",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e11-5-2-choice-1-wrestle-the-lantern-jelly-off-his-collar-before-it-reaches-anyone-hiding.webp",
+      "jobId": 72925
+    },
+    {
+      "key": "5,3",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e11-5-3-choice-1-cut-the-lantern-off-the-crate-before-it-can-lead-anyone-to-her.webp",
+      "jobId": 72926
+    },
+    {
+      "key": "5,6",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e11-5-6-choice-1-cut-the-lantern-loose-so-mara-can-travel-unseen.webp",
+      "jobId": 72933
+    },
+    {
+      "key": "5,8",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e11-5-8-choice-1-pay-kagari-to-make-the-lanterns-go-dark-the-moment-they-arrive.webp",
+      "jobId": 72937
+    },
+    {
+      "key": "6,1",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e11-6-1-choice-1-argue-in-front-of-the-queue-that-a-prediction-is-not-a-deed-of-ownership.webp",
+      "jobId": 72938
+    },
+    {
+      "key": "6,2",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e11-6-2-choice-1-tell-the-oracle-you-go-down-by-your-own-choice-with-scylla-as-witness-not-guardian.webp",
+      "jobId": 72940
+    },
+    {
+      "key": "6,5",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e11-6-5-choice-1-buy-the-bottle-and-pour-it-out-unread-in-front-of-the-queue.webp",
+      "jobId": 72946
+    },
+    {
+      "key": "7,1",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e11-7-1-choice-1-keep-the-velvet-coat-for-yourself-and-hand-the-crown-to-fitch-s-lost-property.webp",
+      "jobId": 72954
+    },
+    {
+      "key": "7,5",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e11-7-5-choice-1-read-the-cipher-together-with-scylla-skull-for-pearl-out-loud.webp",
+      "jobId": 72963
+    },
+    {
+      "key": "7,6",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e11-7-6-choice-1-climb-into-the-bell-housing-and-hold-the-clapper-against-the-inspector-s-rule.webp",
+      "jobId": 72966
+    },
+    {
+      "key": "8,1",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e11-8-1-choice-1-pin-the-key-s-fluke-and-make-it-say-the-cost-aloud-before-anyone-touches-it.webp",
+      "jobId": 72972
+    },
+    {
+      "key": "8,8",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e11-8-8-choice-1-make-the-key-recite-the-full-cost-to-everyone-gathered-before-anyone-touches-it.webp",
+      "jobId": 72985
+    },
+    {
+      "key": "1,5",
+      "partner": 7,
+      "artPath": "/images/memory-dungeon/events/e11-1-5-choice-1-tell-vesper-the-morning-you-remember-yourself-and-refuse-to-have-either-bottled.webp",
+      "jobId": 72866
+    },
+    {
+      "key": "3,5",
+      "partner": 1,
+      "artPath": "/images/memory-dungeon/events/e11-3-5-choice-1-turn-down-kagari-s-fortune-and-search-the-market-for-the-family-it-was-meant-for.webp",
+      "jobId": 72898
+    }
+  ],
+  "12": [
+    {
+      "key": "1,1",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e12-1-1-choice-1-return-the-page-to-its-owners-through-ume-s-nameless-rice-drop-box.webp",
+      "jobId": 72989
+    },
+    {
+      "key": "1,2",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e12-1-2-choice-1-ask-pip-to-deliver-the-route-back-to-the-walkers-instead-of-collecting.webp",
+      "jobId": 72991
+    },
+    {
+      "key": "1,3",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e12-1-3-choice-1-carry-the-receipt-to-the-harmed-families-and-let-them-decide-what-to-do-with-it.webp",
+      "jobId": 72993
+    },
+    {
+      "key": "1,4",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e12-1-4-choice-1-buy-back-the-jar-of-routes-with-vesper-s-own-supplies-and-release-them-to-their-walkers.webp",
+      "jobId": 72994
+    },
+    {
+      "key": "1,5",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e12-1-5-choice-1-buy-out-the-ticket-booth-and-burn-the-moth-paper-masks-before-anyone-else-walks-the-route.webp",
+      "jobId": 72996
+    },
+    {
+      "key": "1,7",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e12-1-7-choice-1-unpick-the-sold-route-from-the-seam-thread-by-thread-and-return-each-strand-to-its-household.webp",
+      "jobId": 73001
+    },
+    {
+      "key": "2,1",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e12-2-1-choice-1-persuade-burr-to-hand-out-the-rice-with-no-signatures-taken.webp",
+      "jobId": 73005
+    },
+    {
+      "key": "2,3",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e12-2-3-choice-1-scatter-the-rice-from-burr-s-cart-so-the-hound-eats-food-instead-of-voices.webp",
+      "jobId": 73010
+    },
+    {
+      "key": "2,4",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e12-2-4-choice-1-leave-room-for-refusal-in-whatever-the-photograph-seems-to-say.webp",
+      "jobId": 73011
+    },
+    {
+      "key": "2,8",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e12-2-8-choice-1-return-the-oath-stones-to-the-wolves-freely-and-leave-the-badges-in-the-cart.webp",
+      "jobId": 73020
+    },
+    {
+      "key": "3,1",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e12-3-1-choice-1-rewire-the-lantern-so-each-traveler-speaks-their-own-destination.webp",
+      "jobId": 73021
+    },
+    {
+      "key": "3,4",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e12-3-4-choice-1-retune-the-lantern-so-each-worker-sees-a-destination-they-chose-themselves.webp",
+      "jobId": 73028
+    },
+    {
+      "key": "3,5",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e12-3-5-choice-1-have-vesper-wear-the-mask-once-to-prove-it-can-be-resisted-then-let-the-wearer-choose.webp",
+      "jobId": 73030
+    },
+    {
+      "key": "3,7",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e12-3-7-choice-1-accept-the-lamp-and-say-plainly-that-vesper-chose-to-leave-and-would-choose-it-again.webp",
+      "jobId": 73033
+    },
+    {
+      "key": "4,2",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e12-4-2-choice-1-lift-the-ash-recipe-intact-and-give-it-to-seri-without-demanding-a-confession.webp",
+      "jobId": 73039
+    },
+    {
+      "key": "4,4",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e12-4-4-choice-1-seal-the-ash-road-as-a-memorial-that-names-nobody-and-punishes-nobody.webp",
+      "jobId": 73043
+    },
+    {
+      "key": "4,6",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e12-4-6-choice-1-solve-the-rotation-and-seal-the-manifest-so-it-guides-returns-but-cannot-be-used-to-punish.webp",
+      "jobId": 73047
+    },
+    {
+      "key": "4,8",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e12-4-8-choice-1-present-the-evidence-with-every-name-removed-and-no-punishment-proposed.webp",
+      "jobId": 73052
+    },
+    {
+      "key": "5,1",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e12-5-1-choice-1-hand-the-name-back-and-keep-the-one-tied-to-the-betrayal.webp",
+      "jobId": 73054
+    },
+    {
+      "key": "5,2",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e12-5-2-choice-1-teach-the-singers-to-answer-every-bought-name-with-a-held-rest.webp",
+      "jobId": 73055
+    },
+    {
+      "key": "5,6",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e12-5-6-choice-1-back-oren-in-refusing-the-name-and-sign-the-forms-in-vesper-s-own.webp",
+      "jobId": 73064
+    },
+    {
+      "key": "5,7",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e12-5-7-choice-1-ask-tallow-not-to-sell-the-name-and-offer-to-pay-her-rent-from-vesper-s-own-work.webp",
+      "jobId": 73066
+    },
+    {
+      "key": "6,1",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e12-6-1-choice-1-solve-the-order-from-the-scratches-visible-on-the-coral.webp",
+      "jobId": 73070
+    },
+    {
+      "key": "6,2",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e12-6-2-choice-1-copy-every-scratch-mark-visible-on-the-tunnel-s-coral-before-going-in.webp",
+      "jobId": 73072
+    },
+    {
+      "key": "6,6",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e12-6-6-choice-1-recite-the-promises-in-the-order-vesper-remembers-them-including-the-ones-they-broke.webp",
+      "jobId": 73080
+    },
+    {
+      "key": "6,7",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e12-6-7-choice-1-ring-the-crab-s-bell-in-the-true-order-of-the-family-s-broken-promises-scratched-on-it.webp",
+      "jobId": 73082
+    },
+    {
+      "key": "7,1",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e12-7-1-choice-1-sheath-the-knife-and-refuse-to-cut-through-the-miller-s-home.webp",
+      "jobId": 73086
+    },
+    {
+      "key": "7,4",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e12-7-4-choice-1-lure-the-shaving-moth-away-with-vesper-s-own-lantern-and-refuse-its-shortcut-through-the-loft.webp",
+      "jobId": 73092
+    },
+    {
+      "key": "7,6",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e12-7-6-choice-1-cut-the-tide-contract-with-the-moth-wing-knife-and-seize-the-tidal-hearth-seal-by-force.webp",
+      "jobId": 73095
+    },
+    {
+      "key": "8,6",
+      "partner": null,
+      "artPath": "/images/memory-dungeon/events/e12-8-6-choice-1-keep-a-single-uncopied-key-and-carry-it-openly-so-the-future-stays-honestly-open.webp",
+      "jobId": 73113
+    },
+    {
+      "key": "2,2",
+      "partner": 1,
+      "artPath": "/images/memory-dungeon/events/e12-2-2-choice-1-invoke-briar-challenge-law-and-race-grisel-across-the-stones-at-the-harvest-song-s-last-note.webp",
+      "jobId": 73006
+    },
+    {
+      "key": "4,1",
+      "partner": 3,
+      "artPath": "/images/memory-dungeon/events/e12-4-1-choice-1-help-rowan-preserve-the-ash-pages-without-naming-a-single-subject.webp",
+      "jobId": 73038
+    }
+  ]
+}

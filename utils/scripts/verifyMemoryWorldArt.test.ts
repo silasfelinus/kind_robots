@@ -131,6 +131,20 @@ assert.deepEqual(validateWorldOneArtManifest(), [])
 assert.deepEqual(validateRealmGallery(WORLD_ONE_GALLERY, 1), [])
 assert.deepEqual(validateRealmGallery(WORLD_TWO_GALLERY, 2), [])
 assert.equal(realmGallery(2).length, 32)
+for (const world of [9, 10, 11, 12]) {
+  const gallery = realmGallery(world)
+  assert.deepEqual(validateRealmGallery(gallery, world), [])
+  assert.equal(gallery.length, 32)
+  assert.ok(gallery.every((card) => card.artPath.includes('-choice-1-')))
+}
+assert.equal(
+  new Set(
+    [9, 10, 11, 12].flatMap((world) =>
+      realmGallery(world).map((card) => card.artPath),
+    ),
+  ).size,
+  128,
+)
 assert.equal(realmGallery(13).length, 0)
 assert.deepEqual(mergeRealmUnlocks([2, 2, 13, -1], ['e01', 'e03']), [1, 2, 3])
 assert.deepEqual(mergeRealmUnlocks([1, 2], []), [1, 2])

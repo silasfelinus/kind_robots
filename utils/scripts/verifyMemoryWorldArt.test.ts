@@ -138,9 +138,11 @@ for (const world of [9, 10, 11, 12]) {
   assert.ok(gallery.every((card) => card.artPath.includes('-choice-1-')))
 }
 assert.equal(
-  new Set([9, 10, 11, 12].flatMap((world) =>
-    realmGallery(world).map((card) => card.artPath),
-  )).size,
+  new Set(
+    [9, 10, 11, 12].flatMap((world) =>
+      realmGallery(world).map((card) => card.artPath),
+    ),
+  ).size,
   128,
 )
 assert.equal(realmGallery(13).length, 0)

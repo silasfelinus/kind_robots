@@ -161,12 +161,13 @@ function finaleGallery(
   })
 }
 
-const FINALE_GALLERIES: Readonly<Record<number, readonly RealmGalleryCard[]>> = {
-  9: finaleGallery(9, finaleGalleryReceipts['9']),
-  10: finaleGallery(10, finaleGalleryReceipts['10']),
-  11: finaleGallery(11, finaleGalleryReceipts['11']),
-  12: finaleGallery(12, finaleGalleryReceipts['12']),
-}
+const FINALE_GALLERIES: Readonly<Record<number, readonly RealmGalleryCard[]>> =
+  {
+    9: finaleGallery(9, finaleGalleryReceipts['9']),
+    10: finaleGallery(10, finaleGalleryReceipts['10']),
+    11: finaleGallery(11, finaleGalleryReceipts['11']),
+    12: finaleGallery(12, finaleGalleryReceipts['12']),
+  }
 
 export function realmGallery(world: number): readonly RealmGalleryCard[] {
   if (world === 1) return WORLD_ONE_GALLERY

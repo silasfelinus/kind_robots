@@ -11,6 +11,8 @@ import seedBurst from '../arcade/games/seedBurst'
 import { Bramblebeard, Hector } from '../arcade/seedBurst/bosses'
 import type { BossHost, Tile } from '../arcade/seedBurst/bosses'
 import { SEASON_LOOKS } from '../arcade/seedBurst/looks'
+import { AUTUMN_PLOTS, WINTER_PLOTS } from '../arcade/seedBurst/latePlots'
+import { planPlot, type PlotPlan } from '../arcade/seedBurst/plots'
 import * as MUSIC from '../arcade/seedBurst/music'
 import {
   PLOTS,
@@ -826,3 +828,64 @@ console.log('seed burst seasons ok')
 console.log(
   'Seed Burst: lob gloves, timed trellis, one-hit bee and own-bloom wellies',
 )
+
+
+// Late-season ordinary plots and physical fixtures are tested independently
+// until the complete seasonal boss and bonus steps activate them.
+{
+  const late = [...AUTUMN_PLOTS, ...WINTER_PLOTS]
+  assert.equal(new Set(late.map(p => p.id)).size, 12)
+  for (const plot of late) {
+    assert.equal(plot.mask.length, 13)
+    assert.ok(plot.mask.every(r => r.length === 15))
+    const m = parseMask(plot.mask)
+    assert.ok(m.heap >= 0)
+    assert.ok(plot.terrain === 'autumn' ? m.apples.length && m.leaves.length : m.ice.length || m.snow.length || m.ponds.length)
+    const g = at(0) as Inner & { buildPlot(plan: PlotPlan): void }
+    g.buildPlot(planPlot(plot))
+    assert.equal(g.music, plot.terrain === 'autumn' ? MUSIC.AUTUMN_MUSIC : MUSIC.WINTER_MUSIC)
+    assert.ok(g.grumps.length > 0)
+    run(g, 90)
+  }
+}
+{
+  const g = at(0) as Inner & {
+    buildPlot(plan: PlotPlan): void
+    leafDrifts: Set<number>
+    wind: Dir
+    windTicks: number
+    updateGarden(): void
+    addBloom(x: number, y: number, chain: {count:number}, grow:boolean): void
+    hitSolid(x: number, y: number, chain: {count:number}): boolean
+    apples: { x:number; y:number }[]
+    icePaths: Set<number>
+    ponds: Map<number,number>
+    arrive(gd:Gardener): void
+  }
+  g.buildPlot(planPlot(AUTUMN_PLOTS[0]!))
+  const leaf = [...g.leafDrifts][0]!
+  g.addBloom(leaf % COLS, Math.floor(leaf / COLS), {count:0}, true)
+  assert.ok(!g.leafDrifts.has(leaf))
+  g.hitSolid(7,3,{count:0})
+  assert.equal(g.apples.length,2)
+  const wind = {...g.wind}
+  g.windTicks = 419
+  g.updateGarden()
+  assert.notDeepEqual(g.wind, wind)
+  g.buildPlot(planPlot(WINTER_PLOTS[0]!))
+  assert.equal(g.apples.length,0)
+  assert.equal(g.hitSolid(3,5,{count:0}),false)
+  assert.equal(g.hitSolid(3,5,{count:0}),true)
+  const gd=g.gardeners[0]!
+  const pond=[...g.ponds.keys()][0]!
+  const x=pond%COLS,y=Math.floor(pond/COLS)
+  place(gd,x,y)
+  gd.safe=0
+  const spares=g.spares
+  g.arrive(gd)
+  assert.equal(g.ponds.get(pond),1)
+  g.arrive(gd)
+  assert.equal(g.ponds.get(pond),2)
+  assert.equal(g.spares,spares-1)
+}
+console.log('Seed Burst: twelve late plots, autumn gusts and apples, leaf cover, winter snow and pond crossings')

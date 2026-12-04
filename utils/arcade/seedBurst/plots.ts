@@ -70,6 +70,7 @@ export type PlotData = {
   offers: readonly Variety[]
   /** Optional equipment hidden under a dedicated hedge, never replacing the gate. */
   upgrades?: readonly GardenUpgrade[]
+  terrain?: 'autumn' | 'winter'
   /** Share of the other hedges hiding a seed packet, fertiliser or quick boots. */
   powers: number
   /** Seconds before the Grumble Cloud rolls in (a Bonus Bed's whole length). */
@@ -82,7 +83,7 @@ export type PlotData = {
   boss?: BossKind
 }
 
-export type SeasonId = 'spring' | 'summer'
+export type SeasonId = 'spring' | 'summer' | 'autumn' | 'winter'
 
 export type SeasonData = {
   id: SeasonId
@@ -670,6 +671,11 @@ export type ParsedMask = {
   glass: readonly number[]
   mushrooms: readonly number[]
   valves: readonly number[]
+  leaves: readonly number[]
+  apples: readonly number[]
+  ice: readonly number[]
+  snow: readonly number[]
+  ponds: readonly number[]
   /** Irrigation channels by tile key, with the way each one flows. */
   channels: ReadonlyMap<number, { dx: number; dy: number }>
 }
@@ -689,6 +695,11 @@ export function parseMask(mask: readonly string[]): ParsedMask {
   const glass: number[] = []
   const mushrooms: number[] = []
   const valves: number[] = []
+  const leaves: number[] = []
+  const apples: number[] = []
+  const ice: number[] = []
+  const snow: number[] = []
+  const ponds: number[] = []
   const channels = new Map<number, { dx: number; dy: number }>()
   let heap = -1
   for (let y = 0; y < PLOT_ROWS; y++)
@@ -706,7 +717,12 @@ export function parseMask(mask: readonly string[]): ParsedMask {
       else if (ch === 'G') glass.push(k)
       else if (ch === 'M') mushrooms.push(k)
       else if (ch === 'V') valves.push(k)
+      else if (ch === 'L') leaves.push(k)
+      else if (ch === 'A') apples.push(k)
+      else if (ch === 'I') ice.push(k)
+      else if (ch === 'S') snow.push(k)
+      else if (ch === 'P') ponds.push(k)
       else if (FLOWS[ch]) channels.set(k, FLOWS[ch]!)
     }
-  return { stone, hedge, maybe, heap, cans, glass, mushrooms, valves, channels }
+  return { stone, hedge, maybe, heap, cans, glass, mushrooms, valves, channels, leaves, apples, ice, snow, ponds }
 }

@@ -1665,9 +1665,13 @@ class PetalPost implements ArcadeGameInstance {
     const flying = this.packets.length > 0
     if(this.sunday){
       const e=this.sunday
-      const want=e.open?(e.targetX>W/2?115:141):W/2
-      held.left=this.bx>want+2;held.right=this.bx<want-2
-      if(!flying&&e.open&&Math.abs(this.bx-want)<5)frame.pressed[e.targetX>W/2?'b':'a']=true
+      let want = e.open ? (e.targetX > W / 2 ? 125 : 131) : W / 2
+      const hazard = e.obstacles.find(o => Math.abs(o.y - this.by) < 70 && Math.abs(o.x - want) < o.w / 2 + 16)
+      if (hazard) want = hazard.x > W / 2 ? MIN_X + 2 : MAX_X - 2
+      held.left = this.bx > want + 2
+      held.right = this.bx < want - 2
+      if (!flying && e.open && Math.abs(this.bx - want) < 5 && Math.abs(e.targetX - this.bx) < 55)
+        frame.pressed[e.targetX > this.bx ? 'b' : 'a'] = true
       return frame
     }
     const aim = (side: StreetSide, x: number, y: number) => {

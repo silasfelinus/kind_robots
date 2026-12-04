@@ -524,8 +524,7 @@ function tap(index: number): void {
   --fan-W: min(
     var(--W),
     calc(
-      (100cqw - 1rem) /
-        (var(--rest) * (1.8 + (var(--fan-count) - 1) * 0.25))
+      (100cqw - 1rem) / (var(--rest) * (1.8 + (var(--fan-count) - 1) * 0.25))
     )
   );
   --ease: cubic-bezier(0.2, 0.9, 0.25, 1.12);
@@ -961,10 +960,7 @@ function tap(index: number): void {
 }
 @keyframes cxh-deal {
   from {
-    transform: translate(
-        calc(var(--icon-x) - var(--o) * var(--fan-step)),
-        3rem
-      )
+    transform: translate(calc(var(--icon-x) - var(--o) * var(--fan-step)), 3rem)
       rotate(35deg) scale(0.3);
     opacity: 0;
   }
@@ -974,10 +970,7 @@ function tap(index: number): void {
 }
 @keyframes cxh-discard {
   to {
-    transform: translate(
-        calc(var(--icon-x) - var(--o) * var(--fan-step)),
-        3rem
-      )
+    transform: translate(calc(var(--icon-x) - var(--o) * var(--fan-step)), 3rem)
       rotate(-25deg) scale(0.25);
     opacity: 0;
   }
@@ -1002,7 +995,9 @@ function tap(index: number): void {
 @container clash (max-width: 46rem) or (max-aspect-ratio: 1 / 1) {
   .cxh:not(.open) .cxh-card {
     --x: calc(var(--o) * var(--fan-step));
-    --y: calc(var(--fan-W) * 1.5 * var(--rest) * (1 - var(--peek)) + var(--drop));
+    --y: calc(
+      var(--fan-W) * 1.5 * var(--rest) * (1 - var(--peek)) + var(--drop)
+    );
     --s: var(--rest);
     --r: var(--rot);
     opacity: 0.55;

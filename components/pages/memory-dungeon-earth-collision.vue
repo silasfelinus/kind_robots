@@ -14,6 +14,7 @@
         </h2>
         <span class="md-bar-chip">{{ collision.fragments }}/2 memories</span>
         <div class="md-bar-end">
+          <memory-dungeon-chronicle-trigger />
           <button
             v-if="
               collision.position === '6,2' && collision.progress.choices['6,2']
@@ -43,7 +44,7 @@
     >
       <h3 class="text-2xl font-black">The city has no safe entrance yet.</h3>
       <p class="max-w-lg text-sm leading-relaxed">
-        Morrow needs Pip's completed forest crossing, both displaced memories,
+        Morrow needs Rowan's completed forest crossing, both displaced memories,
         Vesper's genuine village charter and the earlier tide-gate verdict. A
         borrowed memory cannot open this door.
       </p>
@@ -297,6 +298,7 @@
 </template>
 
 <script setup lang="ts">
+import MemoryDungeonChronicleTrigger from '~/components/memory-dungeon/chronicle-trigger.vue'
 import { onMounted, reactive } from 'vue'
 import { useMemoryEarthCollisionStore } from '~/stores/memoryEarthCollisionStore'
 

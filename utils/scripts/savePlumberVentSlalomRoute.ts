@@ -4,7 +4,7 @@
 // pass low under its trailing stalk, climb over the next rising stalk.
 import assert from 'node:assert/strict'
 import { HERO_TALL, type PlumberRun } from '../arcade/games/savePlumberPreview'
-import { KELP_VENTS, TILE } from '../arcade/games/savePlumberLevels'
+import { KELP_REEF_PASSAGES, KELP_VENTS, TILE } from '../arcade/games/savePlumberLevels'
 import { emptyInput, type ArcadeButton } from '../arcade/types'
 
 type Point = [col: number, row: number]
@@ -112,6 +112,16 @@ export function slalomToGoal(run: PlumberRun) {
     waitForCork(run, c)
     passVent(run, c, `vent ${c}`)
   }
+  // Real inputs traverse each reef gate at its open height, entering and
+  // leaving the lane before changing depth for the next obstruction.
+  for (const passage of KELP_REEF_PASSAGES) {
+    for (const gate of passage.gates) {
+      const row = gate.top === 9 ? 18.6 : 11.2
+      swimTo(run, [gate.col - 3, row], 'reef approach', 900)
+      swimTo(run, [gate.col + 4, row], 'reef gate', 900)
+    }
+  }
+  swimTo(run, [V.shore - 1.5, 9.4], 'surface at the far shore', 900)
   for (let i = 0; i < 600 && run.mode === 'play'; i++) {
     const input = emptyInput()
     input.held.right = true

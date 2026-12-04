@@ -45,7 +45,7 @@ try {
       }
       // The engine test drives input continuously. Stage each weekday and
       // newspaper here to inspect the actual cabinet renderer at all sizes.
-      for (let day = 1; day <= 6; day++) {
+      for (let day = 1; day <= 28; day++) {
         const houses = await page.evaluate((day) => {
           const game = window.__petals
             .filter((entry) => !entry.demo)
@@ -56,7 +56,7 @@ try {
           game.by = game.houses[0].y + 75
           return game.houses.length
         }, day)
-        assert.equal(houses, [12, 13, 14, 14, 15, 16][day - 1])
+        assert.equal(houses, [12, 13, 14, 14, 15, 16, 16][(day - 1) % 7])
         await snapshot('day-' + day)
         await page.evaluate(() => {
           const game = window.__petals

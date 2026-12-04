@@ -36,18 +36,17 @@ import type { PetalSave } from './petalPostDepot'
 import {
   PARK_GOLDEN_POINTS,
   PARK_JUMP_TICKS,
-  PARK_LOOP_LENGTH,
-  PARK_LOOP_RAMPS,
-  PARK_LOOP_TARGETS,
   deliveryDay,
   deliveryLandmarks,
   deliveryStreet,
   deliveryGapY,
   isMaple,
+  isHilltop,
+  isSnowdrop,
+  neighbourhood,
+  NEIGHBOURHOODS,
+  deliveryCourse,
   isSunday,
-  TROLLEY_SLALOM_LENGTH,
-  TROLLEY_SLALOM_RAMPS,
-  TROLLEY_SLALOM_TARGETS,
   streetGradeAt,
   slopeSpeed,
   valleyGazette,
@@ -922,6 +921,8 @@ class PetalPost implements ArcadeGameInstance {
   private signups = 0
   private sunday: SundayEvent | null = null
   private courseName = 'PARK LOOP'
+  private iceSteer = 0
+  private iceTicks = 0
   private interactiveDepot = false
   private depot = emptyDepot()
   private wallet = 0
@@ -1058,11 +1059,12 @@ class PetalPost implements ArcadeGameInstance {
   // --- the route ----------------------------------------------------------------
 
   private startDay(day: number) {
-    const priorMaple = isMaple(this.level)
+    const prior = neighbourhood(this.level)
     this.level = day
-    if (isMaple(day) !== priorMaple) this.houses = []
+    if (neighbourhood(day) !== prior) this.houses = []
     this.sunday = null
-    this.courseName = isMaple(day) ? 'TROLLEY SLALOM' : 'PARK LOOP'
+    const course = deliveryCourse(day)
+    this.courseName = course.name
     this.weather = deliveryDay(day)?.weather ?? null
     this.gazette = null
     this.requestsMet = 0
@@ -1080,6 +1082,8 @@ class PetalPost implements ArcadeGameInstance {
     this.blooms = []
     this.inBonus = false
     this.jump = 0
+    this.iceSteer = 0
+    this.iceTicks = 0
     this.courseCrashed = false
     const plan = deliveryDay(day)
     this.street = plan ? deliveryStreet(day) : []
@@ -1104,11 +1108,7 @@ class PetalPost implements ArcadeGameInstance {
       : -FIRST_HOUSE - this.houses.length * HOUSE_GAP
     this.bonusEnd =
       this.routeEnd -
-      (isMaple(day)
-        ? TROLLEY_SLALOM_LENGTH
-        : plan
-          ? PARK_LOOP_LENGTH
-          : BONUS_LEN)
+      (plan ? course.length : BONUS_LEN)
     this.hazards = []
     this.bundles = []
     this.targets = []
@@ -1139,16 +1139,14 @@ class PetalPost implements ArcadeGameInstance {
         })
     }
     if (plan) {
-      this.ramps = (isMaple(day) ? TROLLEY_SLALOM_RAMPS : PARK_LOOP_RAMPS).map(
+      this.ramps = course.ramps.map(
         (r) => ({
           x: r.x,
           y: this.routeEnd - r.offset,
           used: false,
         }),
       )
-      this.targets = (
-        isMaple(day) ? TROLLEY_SLALOM_TARGETS : PARK_LOOP_TARGETS
-      ).map((t) => ({
+      this.targets = course.targets.map((t) => ({
         x: t.x,
         y: this.routeEnd - t.offset,
         airborne: t.airborne,
@@ -1169,17 +1167,17 @@ class PetalPost implements ArcadeGameInstance {
       }
       // These fixed obstacles leave both ramp approaches clear.
       this.addAuthoredHazard(
-        isMaple(day) ? 'trolley' : 'bin',
+        isHilltop(day) ? 'pumpkin' : isSnowdrop(day) ? 'ice' : isMaple(day) ? 'trolley' : 'bin',
         this.routeEnd - 155,
         traffic,
       )
       this.addAuthoredHazard(
-        isMaple(day) ? 'trolley' : 'cat',
+        isHilltop(day) ? 'apple' : isSnowdrop(day) ? 'sled' : isMaple(day) ? 'trolley' : 'cat',
         this.routeEnd - 470,
         traffic,
       )
       this.addAuthoredHazard(
-        isMaple(day) ? 'trolley' : 'bin',
+        isHilltop(day) ? 'pumpkin' : isSnowdrop(day) ? 'ice' : isMaple(day) ? 'trolley' : 'bin',
         this.routeEnd - 805,
         traffic,
       )
@@ -1198,7 +1196,7 @@ class PetalPost implements ArcadeGameInstance {
     const subs = this.houses.filter((h) => h.subscriber).length
     this.banner = {
       text: plan
-        ? `${plan.weekday} - ${isMaple(day) ? 'MAPLE MARKET' : 'PRIMROSE LANE'}`
+        ? `${plan.weekday} - ${NEIGHBOURHOODS[neighbourhood(day)]}`
         : `DAY ${day}`,
       sub: plan ? plan.title : `${subs} HOUSES ON YOUR ROUTE`,
       ticks: 110,
@@ -1299,7 +1297,7 @@ class PetalPost implements ArcadeGameInstance {
       x,
       y,
       vx: kind === 'cat' ? traffic : 0,
-      vy: kind === 'bin' || kind === 'trolley' ? traffic * 0.8 : 0,
+      vy: kind === 'bin' || kind === 'trolley' || kind === 'pumpkin' ? traffic * 0.8 : 0,
       w:
         kind === 'roadworks'
           ? 28
@@ -1404,7 +1402,7 @@ class PetalPost implements ArcadeGameInstance {
     }
     if (this.by < this.bonusEnd) {
       if (isSunday(this.level)) {
-        this.sunday = new SundayEvent(isMaple(this.level) ? 'float' : 'mower')
+        this.sunday = new SundayEvent(isHilltop(this.level) ? 'wheel' : isSnowdrop(this.level) ? 'plough' : isMaple(this.level) ? 'float' : 'mower')
         this.inBonus = false
         this.carry = this.capacity
         this.packets = []
@@ -1427,8 +1425,13 @@ class PetalPost implements ArcadeGameInstance {
     else if (input.held.down)
       this.speed = Math.max(MIN_SPEED, this.speed - 0.05)
     else this.speed += (BASE_SPEED - this.speed) * 0.03
-    if (input.held.left) this.bx = Math.max(MIN_X, this.bx - STEER)
-    if (input.held.right) this.bx = Math.min(MAX_X, this.bx + STEER)
+    const steer = (input.held.right ? 1 : 0) - (input.held.left ? 1 : 0)
+    if (this.iceTicks > 0) {
+      this.iceTicks--
+      this.iceSteer = this.iceSteer * 0.92 + steer * 0.12
+    } else this.iceSteer = steer
+    const narrow = isSnowdrop(this.level) ? 5 : 0
+    this.bx = Math.max(MIN_X + narrow, Math.min(MAX_X - narrow, this.bx + this.iceSteer * STEER))
     this.speed = slopeSpeed(
       this.speed,
       streetGradeAt(this.street, this.by),
@@ -1516,6 +1519,11 @@ class PetalPost implements ArcadeGameInstance {
         if (h.kind === 'pigeons') h.vx = phase >= 65 ? 1.7 : 0
         if (h.kind === 'bubbles') h.vx = 0.65
         if (h.kind === 'trolley') h.vx = 0.38
+        if (h.kind === 'goat') h.vx = phase >= 70 && phase < 105 ? -1.1 : 0
+        if (h.kind === 'sled') h.vx = phase >= 70 && phase < 120 ? -2.2 : 0
+        if (h.kind === 'carols') h.vx = -0.22
+        if (h.kind === 'apple' && phase === 75) h.vy = 0.6
+        if (h.kind === 'snowball' && phase >= 75 && phase < 115) h.vx = -1.45
         h.x += h.vx
         h.y += h.vy
         if (h.kind === 'puppy' && Math.abs(h.y - this.by) < 60) {
@@ -1533,6 +1541,21 @@ class PetalPost implements ArcadeGameInstance {
           h.vx = -h.vx
       }
       if (this.safe > 0 || this.jump > 0) continue
+      const near = Math.abs(h.x - this.bx) < 17 && Math.abs(h.y - this.by) < 15
+      if (h.kind === 'ice') {
+        if (near) this.iceTicks = 45
+        continue
+      }
+      if (h.kind === 'gust') continue
+      if (h.kind === 'leaves') {
+        if (near) {
+          h.gone = true
+          this.carry = Math.min(this.capacity, this.carry + 2)
+        }
+        continue
+      }
+      if ((h.kind === 'apple' || h.kind === 'snowball') &&
+          (this.tick + Math.floor(Math.abs(h.y))) % 180 < 75) continue
       if (h.kind === 'bubbles' || h.kind === 'pigeons') continue
       if (
         h.kind === 'trolley' &&
@@ -1596,6 +1619,7 @@ class PetalPost implements ArcadeGameInstance {
       p.t++
       p.x += p.vx
       if (this.weather === 'breezy') p.x += 0.4
+      if (this.hazards.some((h) => h.kind === 'gust' && Math.abs(h.y - p.y) < 110)) p.x += Math.sin(this.tick / 90) * 0.6
       p.y += p.vy
       if (this.sunday) {
         if (this.sunday.accept(p, this.by)) {
@@ -1610,6 +1634,12 @@ class PetalPost implements ArcadeGameInstance {
       for (const h of this.hazards) {
         if (h.gone || Math.abs(h.x - p.x) > 10 || Math.abs(h.y - p.y) > 10)
           continue
+        if (h.kind === 'pumpkin' || h.kind === 'snowman') {
+          h.gone = true
+          p.t = 999
+          this.addScore(150, p.x, p.y - this.camera)
+          break
+        }
         if (h.kind === 'pigeons') {
           p.vx = -p.vx
           p.vy *= 0.75
@@ -2063,6 +2093,11 @@ class PetalPost implements ArcadeGameInstance {
     g.save()
     g.translate(0, off)
     cachedLayer(g, 'petal-post-street', W, H + PERIOD, paintStreet)
+    if (isHilltop(this.level) || isSnowdrop(this.level)) {
+      g.fillStyle = isSnowdrop(this.level) ? '#c8e6ef' : 'rgba(201,116,51,0.48)'
+      g.fillRect(0, 0, SIDEWALK, H + PERIOD)
+      g.fillRect(W - SIDEWALK, 0, SIDEWALK, H + PERIOD)
+    }
     if (isMaple(this.level)) {
       g.fillStyle = 'rgba(173,106,62,0.28)'
       g.fillRect(0, 0, SIDEWALK, H + PERIOD)
@@ -2173,7 +2208,17 @@ class PetalPost implements ArcadeGameInstance {
   }
 
   private renderWeather(g: CanvasRenderingContext2D) {
-    if (this.weather === 'rainy') {
+    if (this.weather === 'snowy' || this.weather === 'evening') {
+      if (this.weather === 'evening') {
+        g.fillStyle = 'rgba(15,23,62,0.3)'
+        g.fillRect(0, HUD_H, W, H - HUD_H)
+        for (const home of this.houses)
+          if (home.subscriber) glow(g, mailboxX(home.side), home.y - this.camera + 22, 13, RAMPS.gold[3], 0.7)
+      }
+      g.fillStyle = '#ecf8ff'
+      for (let i = 0; i < 35; i++)
+        g.fillRect((i * 53 + this.tick / 4) % W, (i * 31 + this.tick / 2) % H, 2, 2)
+    } else if (this.weather === 'rainy') {
       g.strokeStyle = rgba(RAMPS.sky[4], 0.5)
       g.lineWidth = 1
       for (let i = 0; i < 26; i++) {
@@ -2208,7 +2253,7 @@ class PetalPost implements ArcadeGameInstance {
     })
     drawText(
       g,
-      `${isMaple(report.day) ? 'MAPLE' : 'PRIMROSE'}  ${report.weekday} ${((report.day - 1) % 7) + 1}/7`,
+      `${NEIGHBOURHOODS[neighbourhood(report.day)]}  ${report.weekday} ${((report.day - 1) % 7) + 1}/7`,
       W / 2,
       59,
       {
@@ -2492,7 +2537,46 @@ class PetalPost implements ArcadeGameInstance {
     const sy = hz.y - cam
     if (sy < -40 || sy > H + 40) return
     const frame = Math.floor(this.tick / 6) % 2
-    if (hz.kind === 'crossing' || hz.kind === 'van') {
+    if (hz.kind === 'pumpkin') {
+      shadedOrb(g, hz.x, sy, 8, RAMPS.ember)
+      g.fillStyle = RAMPS.leaf[2]
+      g.fillRect(hz.x - 1, sy - 10, 3, 4)
+    } else if (hz.kind === 'goat') {
+      bevel(g, hz.x - 8, sy - 6, 16, 11, RAMPS.cream)
+      shadedOrb(g, hz.x - 8, sy - 8, 5, RAMPS.steel)
+      g.fillStyle = RAMPS.earth[2]
+      g.fillRect(hz.x - 12, sy - 15, 2, 7)
+      g.fillRect(hz.x - 5, sy - 15, 2, 7)
+    } else if (hz.kind === 'gust') {
+      g.fillStyle = RAMPS.steel[2]
+      g.fillRect(hz.x, sy - 17, 2, 28)
+      bevel(g, hz.x - 13, sy - 17, 14, 6, RAMPS.rust)
+      drawText(g, 'WIND', hz.x, sy + 13, { align: 'center', outline: INK })
+    } else if (hz.kind === 'leaves') {
+      for (let i = 0; i < 8; i++)
+        shadedOrb(g, hz.x + (i % 4) * 5 - 8, sy + Math.floor(i / 4) * 5, 3, i % 2 ? RAMPS.gold : RAMPS.rust)
+    } else if (hz.kind === 'apple' || hz.kind === 'snowball') {
+      dropShadow(g, hz.x, sy + 5, 7, 2)
+      const phase = (this.tick + Math.floor(Math.abs(hz.y))) % 180
+      shadedOrb(g, hz.x, sy - (phase < 75 ? 14 : 0), 5, hz.kind === 'apple' ? RAMPS.rust : RAMPS.cream)
+    } else if (hz.kind === 'sled') {
+      bevel(g, hz.x - 10, sy - 5, 20, 10, RAMPS.rust)
+      shadedOrb(g, hz.x + 2, sy - 8, 5, RAMPS.sky)
+    } else if (hz.kind === 'snowman') {
+      shadedOrb(g, hz.x, sy + 4, 8, RAMPS.cream)
+      shadedOrb(g, hz.x, sy - 5, 6, RAMPS.cream)
+      bevel(g, hz.x - 6, sy - 14, 12, 5, RAMPS.night)
+    } else if (hz.kind === 'ice') {
+      bevel(g, hz.x - 13, sy - 7, 26, 14, RAMPS.sky)
+      g.fillStyle = '#e4f9ff'
+      g.fillRect(hz.x - 10, sy - 4, 12, 1)
+    } else if (hz.kind === 'carols') {
+      for (let i = 0; i < 3; i++) {
+        const x = hz.x + i * 6 - 6
+        bevel(g, x - 3, sy, 6, 8, i % 2 ? RAMPS.rust : RAMPS.leaf)
+        shadedOrb(g, x, sy - 3, 3, RAMPS.cream)
+      }
+    } else if (hz.kind === 'crossing' || hz.kind === 'van') {
       const phase = (this.tick + Math.floor(Math.abs(hz.y))) % 180
       const on =
         hz.kind === 'crossing'
@@ -2737,7 +2821,7 @@ class PetalPost implements ArcadeGameInstance {
     })
     drawText(
       g,
-      this.level <= 14
+      this.level <= 28
         ? `${deliveryDay(this.level)!.weekday} ${((this.level - 1) % 7) + 1}/7`
         : `DAY ${this.level}`,
       W - 6,

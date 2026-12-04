@@ -2192,6 +2192,8 @@ function pass(): void {
   color: #7f9c95;
 }
 .clash-console {
+  position: relative;
+  z-index: 25;
   flex: none;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -2521,19 +2523,19 @@ function pass(): void {
   mat should be the majority of that screen ... the cards should start at the
   very screen bottom, and replace most of the versus section. We need that
   info much larger." Narrow or tall: a slim rival strip, a slim round line,
-  the board, one slim strip for your boss and controls, and the hand fanned
+  one slim strip for your boss and controls, the board, and the hand fanned
   up from the bottom edge in its own row (the hand overlay spans the layout).
 */
 @container clash (max-width: 46rem) or (max-aspect-ratio: 1 / 1) {
   .clash-layout {
     --hand-h: calc(min(18rem, 54cqw, 46cqh) * 0.69 + 0.2rem);
     grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: auto auto minmax(0, 1fr) auto var(--hand-h);
+    grid-template-rows: auto auto auto minmax(0, 1fr) var(--hand-h);
     grid-template-areas:
       'rival rival'
       'mid mid'
-      'stage stage'
       'me console'
+      'stage stage'
       'hand hand';
     gap: 0.25rem;
     padding: 0.25rem 0.25rem 0;

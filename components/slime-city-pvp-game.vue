@@ -2357,7 +2357,7 @@ watch(
 
 .scpvp-console {
   position: relative;
-  z-index: 8;
+  z-index: 25;
   min-width: 0;
   display: flex;
   align-items: stretch;

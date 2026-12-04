@@ -347,9 +347,20 @@ assert.match(hand, /data-testid="clash-detail"/, 'tapped fighters show rules')
 assert.match(hand, /cxh-deal-enter-active/, 'cards deal out of the icon')
 assert.match(hand, /--W: min\(48cqw, calc\(\(100cqh - 3rem\) \* 4 \/ 15\)\);/)
 assert.match(hand, /--rest: 1\.4;\s*--peek: 0\.62;/)
-assert.match(hand, /--y: calc\(var\(--W\) \* 0\.75\);\s*--s: 1\.5;/)
+assert.match(hand, /--y: calc\(var\(--fan-W\) \* 0\.75\);\s*--s: 1\.5;/)
 assert.match(hand, /--selected-W:\s*min\(\s*calc\(var\(--W\) \* 1\.4\)/)
 assert.match(hand, /width: var\(--selected-W\);/)
+assert.match(hand, /--fan-count': Math.max\(1, cards.length\)/)
+assert.match(hand, /--fan-W: min\(/)
+assert.match(hand, /--fan-step: max\(/)
+assert.match(hand, /width: var\(--fan-W\);/)
+assert.match(hand, /Math.max\(-14, Math.min\(14, offset \* 7\)\)/)
+assert.match(view, /\.clash-console \{\s*position: relative;\s*z-index: 25;/)
+assert.match(
+  view,
+  /'rival rival'\s*'mid mid'\s*'me console'\s*'stage stage'\s*'hand hand'/,
+  'the compact fight controls sit above the board and hand',
+)
 assert.ok(Math.abs((1.4 * 0.62 * 0.4) / 0.5 - 0.69) < 0.01)
 assert.match(
   hand,
@@ -401,6 +412,8 @@ const browserLayoutAudit = readFileSync(
   new URL('./auditSlimeCityClashLayout.mjs', import.meta.url),
   'utf8',
 )
+assert.match(browserLayoutAudit, /measureRestingHand/)
+assert.match(browserLayoutAudit, /measureFightHitTarget/)
 const responsiveWorkflow = readFileSync(
   new URL(
     '../../.github/workflows/responsive-layout-audit.yml',

@@ -17,6 +17,7 @@
   <div
     class="cxh"
     :class="{ open: isOpen, holding: big !== null || !!inspectCard }"
+    :style="{ '--fan-count': Math.max(1, cards.length) }"
     data-testid="clash-hand"
   >
     <TransitionGroup
@@ -404,8 +405,8 @@ function fanStyle(index: number): Record<string, string> {
     '--i': String(index),
     '--o': offset.toFixed(2),
     '--n1': String(Math.max(1, n - 1)),
-    '--rot': (offset * 7).toFixed(2) + 'deg',
-    '--drop': (Math.abs(offset) ** 2 * 0.22).toFixed(3) + 'rem',
+    '--rot': Math.max(-14, Math.min(14, offset * 7)).toFixed(2) + 'deg',
+    '--drop': (Math.min(2, Math.abs(offset)) ** 2 * 0.22).toFixed(3) + 'rem',
   }
 }
 
@@ -520,6 +521,12 @@ function tap(index: number): void {
   --big-y: -0.5rem;
   --rest: 1.4;
   --peek: 0.62;
+  --fan-W: min(
+    var(--W),
+    calc(
+      (100cqw - 1rem) / (var(--rest) * (1.8 + (var(--fan-count) - 1) * 0.25))
+    )
+  );
   --ease: cubic-bezier(0.2, 0.9, 0.25, 1.12);
   container-type: size;
   position: absolute;
@@ -534,6 +541,13 @@ function tap(index: number): void {
   clip-path: inset(-100cqh -100cqw 0 -100cqw);
 }
 .cxh-slot {
+  --fan-step: max(
+    0px,
+    min(
+      var(--fan-W) * var(--rest) * 0.74,
+      (100cqw - var(--fan-W) * var(--rest) * 1.8 - 1rem) / var(--n1, 1)
+    )
+  );
   --icon-x: calc(50cqw + var(--shift, 0rem));
   position: absolute;
   left: calc(50% - var(--shift, 0rem));
@@ -544,20 +558,14 @@ function tap(index: number): void {
 .cxh-card {
   --dx: 0px;
   --dy: 0px;
-  --x: calc(
-    var(--o) *
-      min(
-        var(--W) * var(--rest) * 0.74,
-        (100cqw - var(--W) * var(--rest) - 2rem) / var(--n1, 1)
-      )
-  );
-  --y: calc(var(--W) * 1.5 * var(--rest) * (1 - var(--peek)) + var(--drop));
+  --x: calc(var(--o) * var(--fan-step));
+  --y: calc(var(--fan-W) * 1.5 * var(--rest) * (1 - var(--peek)) + var(--drop));
   --s: var(--rest);
   --r: var(--rot);
   position: absolute;
   left: 0;
   bottom: 0;
-  width: var(--W);
+  width: var(--fan-W);
   aspect-ratio: 2 / 3;
   padding: 0;
   border: 0;
@@ -590,7 +598,7 @@ function tap(index: number): void {
 }
 .cxh.open:not(.holding)
   .cxh-card:not(.big):not(.dragging):is(:hover, :focus-visible) {
-  --y: calc(var(--W) * 0.75);
+  --y: calc(var(--fan-W) * 0.75);
   --s: 1.5;
   --r: 0deg;
   --rules-open: 1;
@@ -625,7 +633,7 @@ function tap(index: number): void {
   transition-delay: 0ms;
 }
 .cxh-card.dragging {
-  width: var(--W);
+  width: var(--fan-W);
   --s: 0.42;
   --r: 0deg;
   z-index: 8;
@@ -637,7 +645,7 @@ function tap(index: number): void {
 .cxh-levelup {
   position: absolute;
   left: 50%;
-  bottom: calc(var(--W) * 1.5 * var(--rest) * var(--peek) + 1.2rem);
+  bottom: calc(var(--fan-W) * 1.5 * var(--rest) * var(--peek) + 1.2rem);
   transform: translateX(-50%);
   margin: 0;
   padding: 0.45rem 0.9rem;
@@ -952,10 +960,7 @@ function tap(index: number): void {
 }
 @keyframes cxh-deal {
   from {
-    transform: translate(
-        calc(var(--icon-x) - var(--o) * var(--W) * var(--rest) * 0.74),
-        3rem
-      )
+    transform: translate(calc(var(--icon-x) - var(--o) * var(--fan-step)), 3rem)
       rotate(35deg) scale(0.3);
     opacity: 0;
   }
@@ -965,10 +970,7 @@ function tap(index: number): void {
 }
 @keyframes cxh-discard {
   to {
-    transform: translate(
-        calc(var(--icon-x) - var(--o) * var(--W) * var(--rest) * 0.74),
-        3rem
-      )
+    transform: translate(calc(var(--icon-x) - var(--o) * var(--fan-step)), 3rem)
       rotate(-25deg) scale(0.25);
     opacity: 0;
   }
@@ -992,14 +994,10 @@ function tap(index: number): void {
 }
 @container clash (max-width: 46rem) or (max-aspect-ratio: 1 / 1) {
   .cxh:not(.open) .cxh-card {
-    --x: calc(
-      var(--o) *
-        min(
-          var(--W) * var(--rest) * 0.74,
-          (100cqw - var(--W) * var(--rest) - 2rem) / var(--n1, 1)
-        )
+    --x: calc(var(--o) * var(--fan-step));
+    --y: calc(
+      var(--fan-W) * 1.5 * var(--rest) * (1 - var(--peek)) + var(--drop)
     );
-    --y: calc(var(--W) * 1.5 * var(--rest) * (1 - var(--peek)) + var(--drop));
     --s: var(--rest);
     --r: var(--rot);
     opacity: 0.55;

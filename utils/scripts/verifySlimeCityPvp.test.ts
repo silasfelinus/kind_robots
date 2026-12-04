@@ -1074,6 +1074,11 @@ for (const file of [
   assert.doesNotMatch(duel, /--hand-width:|--rest: 1;|--peek: 1;/)
   assert.match(
     duel,
+    /\.scpvp-console \{\s*position: relative;\s*z-index: 25;/,
+    'fight controls remain above the selected card overlay',
+  )
+  assert.match(
+    duel,
     /\.cxh \.cxh-deselect\) \{\s*left: var\(--preview-center\);/,
   )
   assert.match(

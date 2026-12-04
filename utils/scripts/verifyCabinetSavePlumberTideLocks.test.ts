@@ -236,7 +236,10 @@ function runFlight(game: Game): number {
     `Moonpool Locks expert pilot: ${time.seconds}s, ${time.deaths} deaths`,
   )
   assert.ok(time.cleared, 'the expanded expedition clears end to end')
-  assert.ok(time.seconds >= 240, 'the long centerpiece takes at least four minutes')
+  assert.ok(
+    time.seconds >= 240,
+    'the long centerpiece takes at least four minutes',
+  )
 }
 
 // The autopilot and attract demo see an open flight with no clock.

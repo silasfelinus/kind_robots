@@ -1219,19 +1219,16 @@ function moonpoolGalleryRow(row: number): string {
     if (row >= floor) {
       // Submerged channels have a solid towpath over the water. They must
       // not force the dry runner into a Tidecoat-only route.
-      if (sector === 6 && col >= 18 && col < 36 && row === floor + 1)
-        return 'w'
+      if (sector === 6 && col >= 18 && col < 36 && row === floor + 1) return 'w'
       if (row === floor && sector === 3 && col >= 105 && col < 130) return '>'
       if (row === floor && sector === 5 && col >= 155 && col < 180) return '<'
       return '#'
     }
     if (row === floor - 1) {
       if (col === 230 && sector % 2 === 1) return 'K'
-      if (col > 8 && col < 232 && (col + sector * 3) % 13 === 0)
-        return 'o'
+      if (col > 8 && col < 232 && (col + sector * 3) % 13 === 0) return 'o'
     }
-    if (gallery.crawl && row === floor - 2 && col >= 65 && col < 81)
-      return 'B'
+    if (gallery.crawl && row === floor - 2 && col >= 65 && col < 81) return 'B'
     for (const [slot, at] of [23, 121].entries()) {
       const deckFloor = gallery.floors[Math.floor(at / 48)]!
       if (col === at && row === deckFloor - 4) return gallery.decks[slot]!

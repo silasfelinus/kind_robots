@@ -13,6 +13,9 @@ import {
   PARK_GOLDEN_POINTS,
   deliveryDay,
   deliveryStreet,
+  deliveryCourse,
+  HILLTOP_DAYS,
+  SNOWDROP_DAYS,
   TROLLEY_SLALOM_TARGETS,
   PARK_JUMP_TICKS,
   PARK_LOOP_LENGTH,
@@ -651,3 +654,43 @@ console.log(
   )
   assert.equal(dayStamps(1, 0, 0, 1, false), 0)
 }
+
+// Four complete authored weeks, unique late houses, changing grades and courses.
+assert.equal(HILLTOP_DAYS.length, 7)
+assert.equal(SNOWDROP_DAYS.length, 7)
+for (let day = 15; day <= 28; day++) {
+  const game = make(77)
+  game.startDay(day)
+  const street = deliveryStreet(day)
+  assert.equal(game.houses.length, street.length)
+  assert.deepEqual(
+    game.houses.map((h) => h.side),
+    street.map((h) => h.side),
+  )
+  assert.equal(game.targets.length, deliveryCourse(day).targets.length)
+  for (const event of deliveryDay(day)!.encounters)
+    assert.ok(
+      game.hazards.some((h) => h.kind === event.kind),
+      event.kind,
+    )
+  assert.equal(
+    street.some((h) => h.grade !== 0),
+    day <= 21,
+  )
+}
+for (const day of [21, 28]) {
+  const game = make(99) as Probe & {
+    sunday: { kind: string; phase: number } | null
+  }
+  game.startDay(day)
+  for (const h of game.houses) {
+    h.subscriber = true
+    h.delivered = true
+  }
+  game.hazards = []
+  game.inBonus = true
+  game.by = game.bonusEnd - 1
+  game.update(idle())
+  assert.equal(game.sunday?.kind, day === 21 ? 'wheel' : 'plough')
+}
+console.log('Petal Post: Hilltop and Snowdrop authored weeks and Sunday entry')

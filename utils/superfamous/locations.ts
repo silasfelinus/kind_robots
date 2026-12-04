@@ -1,0 +1,244 @@
+export const SF_ACTIVITY_BOARD = [
+  { id: 'networking', title: 'Social Networking', stat: 'rizz', reward: 'npc', fourSeatCapacity: 2 },
+  { id: 'villain', title: 'Fight the Villain', stat: 'strength', reward: 'villain', fourSeatCapacity: 2 },
+  { id: 'patrol', title: 'Night Patrol', stat: 'agility', reward: 'patrol', fourSeatCapacity: 2 },
+  { id: 'training', title: 'Training Montage', stat: 'guts', reward: 'training', fourSeatCapacity: 2 },
+  { id: 'research', title: 'Research & Development', stat: 'mind', reward: 'gear', fourSeatCapacity: 1 },
+  { id: 'unknown', title: 'Explore the Unknown', stat: 'occult', reward: 'unknown', fourSeatCapacity: 1 },
+  { id: 'last-call', title: 'The Last Call', stat: 'guts', reward: 'last-call', fourSeatCapacity: 2 },
+] as const
+
+export type SfActivity = (typeof SF_ACTIVITY_BOARD)[number]
+export type SfActivityId = SfActivity['id']
+export type SfDraftStat = SfActivity['stat']
+export type SfActivityReward = SfActivity['reward']
+export type SfThreatStatus = 'safe' | 'threatened' | 'occupied' | 'warning' | 'destroyed'
+
+export const SF_THREAT_CLEAR = 2
+export const SF_THREAT_BOUNTY = 1
+export const SF_OCCUPIED_AT = 3
+export const SF_COLLAPSE_AT = 5
+export const SF_LAST_CALL_ARMOR = 2
+
+export interface SfLocationThreat {
+  count: number
+  warned: boolean
+  destroyed: boolean
+}
+
+export type SfThreatBoard = Record<SfActivityId, SfLocationThreat>
+
+export function sfEmptyThreatBoard(): SfThreatBoard {
+  return Object.fromEntries(
+    SF_ACTIVITY_BOARD.map(({ id }) => [id, { count: 0, warned: false, destroyed: false }]),
+  ) as SfThreatBoard
+}
+
+export function sfActivity(id: SfActivityId): SfActivity {
+  return SF_ACTIVITY_BOARD.find((activity) => activity.id === id)!
+}
+
+export function sfActivityCapacity(id: SfActivityId, seats: number): number {
+  return seats === 4 ? sfActivity(id).fourSeatCapacity : 1
+}
+
+export function sfThreatStatus(threat: SfLocationThreat): SfThreatStatus {
+  if (threat.destroyed) return 'destroyed'
+  if (threat.warned) return 'warning'
+  if (threat.count >= SF_OCCUPIED_AT) return 'occupied'
+  return threat.count > 0 ? 'threatened' : 'safe'
+}
+
+export interface SfActivityEntry {
+  seat: number
+  tokens: number
+  armor: number
+  stat: number
+  priority: number
+  bypass: boolean
+}
+
+export interface SfActivityGrant {
+  seat: number
+  ordinary: boolean
+  renown: number
+  cleared: number
+  armor: number
+  draw: SfActivityReward | null
+}
+
+export interface SfActivityOutcome {
+  id: SfActivityId
+  capacity: number
+  visited: boolean
+  contested: boolean
+  winners: number[]
+  tied: number[]
+  grants: SfActivityGrant[]
+  threat: SfLocationThreat
+}
+
+// Scores and bypass permissions come from the authoritative match resolver,
+// not from a client bid. The callback may use a seeded clash die and power
+// modifiers. It is never invoked when everyone fits the activity's capacity.
+export function sfResolveActivity(
+  id: SfActivityId,
+  threat: Readonly<SfLocationThreat>,
+  seats: number,
+  entries: readonly SfActivityEntry[],
+  showdown: (entry: Readonly<SfActivityEntry>) => number,
+  chooseBountyTie: (seats: readonly number[]) => number,
+): SfActivityOutcome {
+  if (!Number.isInteger(seats) || seats < 2 || seats > 4)
+    throw new Error('Invalid player count')
+  const unique = new Set<number>()
+  for (const entry of entries) {
+    if (
+      !Number.isInteger(entry.seat) ||
+      entry.seat < 0 ||
+      entry.seat >= seats ||
+      unique.has(entry.seat) ||
+      !Number.isInteger(entry.tokens) ||
+      entry.tokens <= 0 ||
+      !Number.isInteger(entry.armor) ||
+      entry.armor < 0 ||
+      !Number.isFinite(entry.stat) ||
+      !Number.isFinite(entry.priority)
+    )
+      throw new Error('Invalid or duplicate activity entry')
+    unique.add(entry.seat)
+  }
+  const capacity = sfActivityCapacity(id, seats)
+  const valid = entries.filter((entry) => !threat.destroyed || entry.bypass)
+  const contested = valid.length > capacity
+  const scored = valid.map((entry) => ({
+    entry,
+    score: contested ? showdown(entry) : 0,
+  }))
+  if (scored.some(({ score }) => !Number.isFinite(score)))
+    throw new Error('Invalid showdown score')
+  scored.sort(
+    (a, b) => b.score - a.score || b.entry.priority - a.entry.priority,
+  )
+  const winners: number[] = []
+  const tied: number[] = []
+  if (!contested) winners.push(...valid.map(({ seat }) => seat))
+  else {
+    for (let at = 0; at < scored.length && winners.length < capacity; ) {
+      const first = scored[at]!
+      let end = at + 1
+      while (
+        end < scored.length &&
+        scored[end]!.score === first.score &&
+        scored[end]!.entry.priority === first.entry.priority
+      )
+        end += 1
+      const group = scored.slice(at, end).map(({ entry }) => entry.seat)
+      if (group.length > capacity - winners.length) {
+        tied.push(...group)
+        break
+      }
+      winners.push(...group)
+      at = end
+    }
+  }
+
+  // Only the top successful non-bypassing visitor can clear the shared
+  // threat. If two visitors fit without a duel, committed tokens then stat
+  // decide the bounty, with a seeded fair tie-break for identical bids.
+  const clearers = valid.filter(
+    (entry) => winners.includes(entry.seat) && !entry.bypass,
+  )
+  let clearer: number | null = null
+  if (!threat.destroyed && threat.count > 0 && clearers.length) {
+    const first = contested ? scored[0]?.entry : undefined
+    if (first && clearers.some((entry) => entry.seat === first.seat)) {
+      const top = scored.filter(
+        (item) =>
+          item.score === scored[0]!.score &&
+          item.entry.priority === first.priority &&
+          clearers.some((entry) => entry.seat === item.entry.seat),
+      ).map(({ entry }) => entry.seat)
+      clearer = top.length === 1 ? top[0]! : chooseBountyTie([...top].sort((a, b) => a - b))
+      if (!top.includes(clearer)) throw new Error('Invalid bounty tie-break')
+    } else {
+      const ordered = [...clearers].sort(
+        (a, b) => b.tokens - a.tokens || b.stat - a.stat,
+      )
+      const top = ordered.filter(
+        (entry) =>
+          entry.tokens === ordered[0]!.tokens &&
+          entry.stat === ordered[0]!.stat,
+      ).map(({ seat }) => seat).sort((a, b) => a - b)
+      clearer = top.length === 1 ? top[0]! : chooseBountyTie(top)
+      if (!top.includes(clearer)) throw new Error('Invalid bounty tie-break')
+    }
+  }
+  const cleared = clearer === null ? 0 : Math.min(SF_THREAT_CLEAR, threat.count)
+  const remaining = threat.count - cleared
+  const grants = winners.map((seat): SfActivityGrant => {
+    const entry = valid.find((candidate) => candidate.seat === seat)!
+    const ordinary =
+      entry.bypass || (!threat.destroyed && remaining < SF_OCCUPIED_AT)
+    const bounty = seat === clearer && cleared > 0
+    return {
+      seat,
+      ordinary,
+      renown: bounty ? SF_THREAT_BOUNTY : 0,
+      cleared: bounty ? cleared : 0,
+      armor: ordinary && id === 'last-call' ? SF_LAST_CALL_ARMOR : 0,
+      draw: ordinary ? sfActivity(id).reward : null,
+    }
+  })
+
+  // All public state changes occur at the boundary. A destroyed lane
+  // recovers after its one unavailable round, and never accumulates more.
+  let next: SfLocationThreat
+  if (threat.destroyed) {
+    next = { count: SF_OCCUPIED_AT - 1, warned: false, destroyed: false }
+  } else {
+    const count = Math.min(
+      SF_COLLAPSE_AT,
+      remaining + (valid.length === 0 ? 1 : 0),
+    )
+    const collapse = count >= SF_COLLAPSE_AT && threat.warned
+    next = {
+      count,
+      warned: count >= SF_COLLAPSE_AT && !collapse,
+      destroyed: collapse,
+    }
+  }
+  return {
+    id,
+    capacity,
+    visited: valid.length > 0,
+    contested,
+    winners,
+    tied,
+    grants,
+    threat: next,
+  }
+}
+
+export function sfResolveActivityBoard(
+  board: Readonly<SfThreatBoard>,
+  seats: number,
+  entries: Readonly<Partial<Record<SfActivityId, readonly SfActivityEntry[]>>>,
+  showdown: (activity: SfActivity, entry: Readonly<SfActivityEntry>) => number,
+  chooseBountyTie: (seats: readonly number[]) => number,
+): { outcomes: SfActivityOutcome[]; next: SfThreatBoard } {
+  const outcomes = SF_ACTIVITY_BOARD.map((activity) =>
+    sfResolveActivity(
+      activity.id,
+      board[activity.id],
+      seats,
+      entries[activity.id] ?? [],
+      (entry) => showdown(activity, entry),
+      chooseBountyTie,
+    ),
+  )
+  const next = Object.fromEntries(
+    outcomes.map((outcome) => [outcome.id, outcome.threat]),
+  ) as SfThreatBoard
+  return { outcomes, next }
+}

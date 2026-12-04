@@ -1,0 +1,159 @@
+import assert from 'node:assert/strict'
+import {
+  SF_ACTIVITY_BOARD,
+  SF_LAST_CALL_ARMOR,
+  SF_THREAT_BOUNTY,
+  sfActivityCapacity,
+  sfEmptyThreatBoard,
+  sfResolveActivity,
+  sfResolveActivityBoard,
+  sfThreatStatus,
+  type SfActivityEntry,
+  type SfActivityId,
+} from '../superfamous/locations'
+
+const entry = (
+  seat: number,
+  tokens = 1,
+  stat = 0,
+  bypass = false,
+): SfActivityEntry => ({ seat, tokens, stat, bypass, armor: 0, priority: 0 })
+const score = (bid: Readonly<SfActivityEntry>) =>
+  bid.tokens + bid.stat + 2 * bid.armor
+const first = (seats: readonly number[]) => seats[0]!
+const zero = { count: 0, warned: false, destroyed: false }
+const threatened = { count: 2, warned: false, destroyed: false }
+
+assert.equal(SF_ACTIVITY_BOARD.length, 7)
+assert.equal(new Set(SF_ACTIVITY_BOARD.map((activity) => activity.stat)).size, 6)
+assert.equal(sfActivityCapacity('last-call', 2), 1)
+assert.equal(sfActivityCapacity('last-call', 4), 2)
+assert.equal(sfActivityCapacity('research', 4), 1)
+
+const solo = sfResolveActivity(
+  'last-call', threatened, 2, [entry(0)],
+  () => { throw new Error('Solo visit must not roll') }, first,
+)
+assert.equal(solo.contested, false)
+assert.deepEqual(solo.winners, [0])
+assert.deepEqual(solo.grants, [{
+  seat: 0, ordinary: true, renown: SF_THREAT_BOUNTY, cleared: 2,
+  armor: SF_LAST_CALL_ARMOR, draw: 'last-call',
+}])
+assert.equal(solo.threat.count, 0)
+
+const pair = sfResolveActivity(
+  'last-call', threatened, 4, [entry(0), entry(1, 2)],
+  () => { throw new Error('Capacity-two visits must not roll') }, first,
+)
+assert.deepEqual(pair.winners, [0, 1])
+assert.equal(pair.grants.filter((grant) => grant.renown > 0).length, 1)
+assert.equal(pair.grants.find((grant) => grant.seat === 1)?.cleared, 2)
+assert.ok(pair.grants.every((grant) => grant.armor === SF_LAST_CALL_ARMOR))
+assert.ok(pair.grants.every((grant) => grant.draw === 'last-call'))
+
+const contest = sfResolveActivity(
+  'patrol', threatened, 4,
+  [entry(0, 3), entry(1, 2), entry(2, 1), entry(3, 1)], score, first,
+)
+assert.equal(contest.contested, true)
+assert.deepEqual(contest.winners, [0, 1])
+assert.equal(contest.grants[0]?.renown, SF_THREAT_BOUNTY)
+assert.equal(contest.grants[1]?.renown, 0)
+assert.ok(contest.grants.every((grant) => grant.draw === 'patrol'))
+
+const tie = sfResolveActivity(
+  'patrol', threatened, 4, [entry(0, 3), entry(1), entry(2)], score, first,
+)
+assert.deepEqual(tie.winners, [0])
+assert.deepEqual(tie.tied, [1, 2])
+const firstTie = sfResolveActivity(
+  'research', threatened, 2, [entry(0), entry(1)], score, first,
+)
+assert.deepEqual(firstTie.winners, [])
+assert.equal(firstTie.threat.count, 2)
+assert.equal(firstTie.visited, true)
+assert.equal(firstTie.grants.length, 0)
+
+let threat = zero
+for (let round = 1; round <= 5; round += 1) {
+  threat = sfResolveActivity('patrol', threat, 2, [], score, first).threat
+  assert.equal(threat.count, round)
+}
+assert.equal(sfThreatStatus(threat), 'warning')
+threat = sfResolveActivity('patrol', threat, 2, [], score, first).threat
+assert.equal(sfThreatStatus(threat), 'destroyed')
+const blocked = sfResolveActivity(
+  'patrol', threat, 2, [entry(0)], score, first,
+)
+assert.equal(blocked.visited, false)
+assert.deepEqual(blocked.winners, [])
+assert.equal(blocked.threat.count, 2)
+assert.equal(sfThreatStatus(blocked.threat), 'threatened')
+const invisible = sfResolveActivity(
+  'patrol', threat, 2, [entry(0, 1, 0, true)], score, first,
+)
+assert.equal(invisible.grants[0]?.draw, 'patrol')
+assert.equal(invisible.grants[0]?.cleared, 0)
+assert.equal(invisible.grants[0]?.renown, 0)
+const rescue = sfResolveActivity(
+  'patrol', { count: 3, warned: false, destroyed: false }, 2,
+  [entry(0)], score, first,
+)
+assert.equal(rescue.grants[0]?.ordinary, true)
+assert.equal(rescue.threat.count, 1)
+const occupation = sfResolveActivity(
+  'patrol', { count: 5, warned: true, destroyed: false }, 2,
+  [entry(0)], score, first,
+)
+assert.equal(occupation.grants[0]?.ordinary, false)
+assert.equal(occupation.grants[0]?.renown, SF_THREAT_BOUNTY)
+assert.equal(sfThreatStatus(occupation.threat), 'occupied')
+assert.throws(() =>
+  sfResolveActivity('research', zero, 2, [entry(0), entry(0)], score, first),
+)
+assert.throws(() =>
+  sfResolveActivity('research', zero, 2, [entry(2)], score, first),
+)
+
+for (const seats of [2, 3, 4]) {
+  const run = (seed: number) => {
+    let state = seed
+    const random = (max: number) => {
+      state = (Math.imul(state, 1664525) + 1013904223) >>> 0
+      return state % max
+    }
+    let board = sfEmptyThreatBoard()
+    for (let round = 0; round < 8; round += 1) {
+      const entries: Partial<Record<SfActivityId, SfActivityEntry[]>> = {}
+      for (let seat = 0; seat < seats; seat += 1) {
+        const pool = SF_ACTIVITY_BOARD.filter(
+          ({ id }) => !board[id].destroyed,
+        )
+        for (let pick = 0; pick < 3 && pool.length; pick += 1) {
+          const activity = pool.splice(random(pool.length), 1)[0]!
+          ;(entries[activity.id] ??= []).push(entry(seat, 1, random(4)))
+        }
+      }
+      const result = sfResolveActivityBoard(
+        board, seats, entries,
+        (_activity, bid) => score(bid) + random(4),
+        (options) => options[random(options.length)]!,
+      )
+      for (const outcome of result.outcomes) {
+        assert.ok(outcome.winners.length <= outcome.capacity)
+        assert.ok(outcome.grants.filter((grant) => grant.renown > 0).length <= 1)
+        assert.ok(outcome.threat.count >= 0 && outcome.threat.count <= 5)
+        assert.ok(outcome.grants.every((grant) => outcome.winners.includes(grant.seat)))
+        if (!entries[outcome.id]?.length && !board[outcome.id].destroyed) {
+          assert.equal(outcome.threat.count, Math.min(5, board[outcome.id].count + 1))
+        }
+      }
+      board = result.next
+    }
+    return board
+  }
+  for (let seed = 1; seed <= 100; seed += 1)
+    assert.deepEqual(run(seed), run(seed))
+}
+console.log('Superfamous seven-location resolution: OK')

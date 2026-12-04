@@ -138,7 +138,9 @@ export const useSuperfamousStore = defineStore('superfamous', () => {
   const reinforced = ref<SfSlotId[]>([])
   const previewRizz = ref(3)
   const rolePoints = ref<Partial<Record<SfSlotId, number>>>({})
-  const previewRizzLeft = computed(() => sfProfileRizzLeft(previewRizz.value, rolePoints.value))
+  const previewRizzLeft = computed(() =>
+    sfProfileRizzLeft(previewRizz.value, rolePoints.value),
+  )
   const villainDay = ref(0)
   const me = ref<SignaturePowerId | null>(null)
   const starterSeed = ref(1)
@@ -169,7 +171,13 @@ export const useSuperfamousStore = defineStore('superfamous', () => {
   })
   const topFriends = computed(() =>
     sfTopFriendEntries(
-      { size: topSize.value, friends, reinforced: reinforced.value, previewRizz: previewRizz.value, rolePoints: rolePoints.value },
+      {
+        size: topSize.value,
+        friends,
+        reinforced: reinforced.value,
+        previewRizz: previewRizz.value,
+        rolePoints: rolePoints.value,
+      },
       villain.value,
     ),
   )
@@ -264,7 +272,10 @@ export const useSuperfamousStore = defineStore('superfamous', () => {
   }
 
   function reinforce(slotId: SfSlotId) {
-    if (!sfProfileCanInvest(friends, rolePoints.value, previewRizz.value, slotId)) return
+    if (
+      !sfProfileCanInvest(friends, rolePoints.value, previewRizz.value, slotId)
+    )
+      return
     rolePoints.value[slotId] = (rolePoints.value[slotId] ?? 0) + 1
     if (!reinforced.value.includes(slotId))
       reinforced.value = [...reinforced.value, slotId]

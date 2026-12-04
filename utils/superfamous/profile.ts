@@ -126,8 +126,11 @@ export function sfProfileCanInvest(
 ): boolean {
   const slot = SF_FRIEND_SLOTS.find((entry) => entry.id === slotId)
   return Boolean(
-    slot && !slot.locked && friends[slotId] &&
-      (points[slotId] ?? 0) < 3 && sfProfileRizzLeft(rizz, points) > 0,
+    slot &&
+    !slot.locked &&
+    friends[slotId] &&
+    (points[slotId] ?? 0) < 3 &&
+    sfProfileRizzLeft(rizz, points) > 0,
   )
 }
 
@@ -227,7 +230,10 @@ export function parseSfProfile(raw: string | null): SfProfile {
       rolePoints?: Record<string, unknown>
     }
     if (data.size === 8) profile.size = 8
-    if (typeof data.previewRizz === 'number' && Number.isInteger(data.previewRizz))
+    if (
+      typeof data.previewRizz === 'number' &&
+      Number.isInteger(data.previewRizz)
+    )
       profile.previewRizz = Math.min(5, Math.max(0, data.previewRizz))
     const known = new Set<string>(SF_NPC_DECK.map((npc) => npc.signature))
     if (typeof data.me === 'string' && known.has(data.me))
@@ -251,9 +257,12 @@ export function parseSfProfile(raw: string | null): SfProfile {
     for (const slot of SF_FRIEND_SLOTS) {
       if (slot.locked || !profile.friends[slot.id]) continue
       const value = data.rolePoints?.[slot.id]
-      const points = typeof value === 'number' && Number.isInteger(value)
-        ? Math.min(3, Math.max(0, value))
-        : wanted.includes(slot.id) ? 1 : 0
+      const points =
+        typeof value === 'number' && Number.isInteger(value)
+          ? Math.min(3, Math.max(0, value))
+          : wanted.includes(slot.id)
+            ? 1
+            : 0
       if (points) {
         profile.rolePoints[slot.id] = points
         profile.reinforced.push(slot.id)
@@ -265,8 +274,8 @@ export function parseSfProfile(raw: string | null): SfProfile {
       friends: sfEmptyTopFriends(),
       me: null,
       reinforced: [],
-    previewRizz: 3,
-    rolePoints: {},
+      previewRizz: 3,
+      rolePoints: {},
     }
   }
   return profile
@@ -288,7 +297,9 @@ export function sfTopFriendEntries(
     Partial<Pick<SfProfile, 'previewRizz' | 'rolePoints'>>,
   villain: SfNpc,
 ): SfTopFriendEntry[] {
-  const points = profile.rolePoints ?? Object.fromEntries(profile.reinforced.map((id) => [id, 1]))
+  const points =
+    profile.rolePoints ??
+    Object.fromEntries(profile.reinforced.map((id) => [id, 1]))
   return sfSlotsFor(profile.size).map((slot) => {
     const signature = slot.locked ? villain.signature : profile.friends[slot.id]
     const npc =

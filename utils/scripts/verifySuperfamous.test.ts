@@ -433,17 +433,56 @@ assert.ok(!characterPanel.includes('localStorage'))
 
 console.log('Superfamous front end: OK')
 
-const upgradedProfile = parseSfProfile(JSON.stringify({
-  previewRizz: 4,
-  friends: { sidekick: first, love: second },
-  rolePoints: { sidekick: 3, love: 1, 'grand-villain': 3 },
-}))
+const upgradedProfile = parseSfProfile(
+  JSON.stringify({
+    previewRizz: 4,
+    friends: { sidekick: first, love: second },
+    rolePoints: { sidekick: 3, love: 1, 'grand-villain': 3 },
+  }),
+)
 assert.equal(upgradedProfile.previewRizz, 4)
 assert.deepEqual(upgradedProfile.rolePoints, { sidekick: 3, love: 1 })
 assert.equal(sfProfileRizzLeft(4, upgradedProfile.rolePoints), 0)
-assert.equal(sfProfileCanInvest(upgradedProfile.friends, upgradedProfile.rolePoints, 4, 'love'), false)
-assert.equal(sfProfileCanInvest(upgradedProfile.friends, upgradedProfile.rolePoints, 5, 'sidekick'), false)
-assert.equal(sfProfileCanInvest(upgradedProfile.friends, upgradedProfile.rolePoints, 5, 'love'), true)
-assert.equal(sfProfileCanInvest(upgradedProfile.friends, upgradedProfile.rolePoints, 5, 'grand-villain'), false)
-assert.equal(sfTopFriendEntries(upgradedProfile, villain).find((entry) => entry.slot.id === 'sidekick')!.level, 3)
+assert.equal(
+  sfProfileCanInvest(
+    upgradedProfile.friends,
+    upgradedProfile.rolePoints,
+    4,
+    'love',
+  ),
+  false,
+)
+assert.equal(
+  sfProfileCanInvest(
+    upgradedProfile.friends,
+    upgradedProfile.rolePoints,
+    5,
+    'sidekick',
+  ),
+  false,
+)
+assert.equal(
+  sfProfileCanInvest(
+    upgradedProfile.friends,
+    upgradedProfile.rolePoints,
+    5,
+    'love',
+  ),
+  true,
+)
+assert.equal(
+  sfProfileCanInvest(
+    upgradedProfile.friends,
+    upgradedProfile.rolePoints,
+    5,
+    'grand-villain',
+  ),
+  false,
+)
+assert.equal(
+  sfTopFriendEntries(upgradedProfile, villain).find(
+    (entry) => entry.slot.id === 'sidekick',
+  )!.level,
+  3,
+)
 assert.deepEqual(kept.rolePoints, { love: 1 })

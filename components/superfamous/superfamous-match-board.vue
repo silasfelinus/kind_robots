@@ -205,13 +205,17 @@
                 >
                   <img v-if="face.art" :src="face.art" alt="" />
                 </span>
-                <span class="sf-caps">Lv {{ relationshipLevel(face.total) }}</span>
+                <span class="sf-caps"
+                  >Lv {{ relationshipLevel(face.total) }}</span
+                >
               </button>
               <span v-else class="sf-medal is-open mx-auto w-9"></span>
               <span class="sf-caps mt-0.5 block tracking-[0.04em]">
                 {{ face.short }}
               </span>
-              <span v-if="face.signature" class="sf-t-xs">{{ face.total }}/3</span>
+              <span v-if="face.signature" class="sf-t-xs"
+                >{{ face.total }}/3</span
+              >
               <button
                 v-if="face.pending"
                 type="button"

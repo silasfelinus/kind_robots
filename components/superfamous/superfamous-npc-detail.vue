@@ -81,16 +81,16 @@
           <span class="badge badge-xs badge-warning">Draft</span>
         </p>
         <p class="opacity-70">{{ active.role.purpose }}</p>
-        <p class="mt-1 text-sm"><strong v-if="active.reinforced">Level 1:</strong> {{ active.effect }}</p>
+        <p class="mt-1 text-sm">
+          <strong v-if="active.reinforced">Level 1:</strong> {{ active.effect }}
+        </p>
         <p
           v-if="active.reinforced"
           class="mt-1 border-l-2 border-accent pl-2"
           :class="{ 'opacity-70': !isReinforced }"
           data-testid="superfamous-reinforced-effect"
         >
-          <span class="font-bold text-accent">
-            Level 2:
-          </span>
+          <span class="font-bold text-accent"> Level 2: </span>
           {{ active.reinforced }}
         </p>
         <p v-if="active.reinforced" class="mt-1 border-l-2 border-accent pl-2">
@@ -211,7 +211,11 @@ const thirdTier = computed(() => {
 })
 const reviewDraft = computed(() =>
   active.value.reinforced
-    ? active.value.effect + '\nLevel 2: ' + active.value.reinforced + '\nLevel 3: ' + (thirdTier.value ?? 'Not yet authored')
+    ? active.value.effect +
+      '\nLevel 2: ' +
+      active.value.reinforced +
+      '\nLevel 3: ' +
+      (thirdTier.value ?? 'Not yet authored')
     : active.value.effect,
 )
 const flavor = computed(() =>

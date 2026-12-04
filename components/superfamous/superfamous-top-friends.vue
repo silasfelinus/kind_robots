@@ -13,8 +13,8 @@
             of {{ store.topFriends.length }} top friends.
           </span>
           Each slot is a role, and everyone can see your cast. A role is a role:
-          whoever takes it keeps it. Invest Rizz to unlock stronger role effects.
-          This profile is a preview, not an active match.
+          whoever takes it keeps it. Invest Rizz to unlock stronger role
+          effects. This profile is a preview, not an active match.
         </p>
         <div class="join" role="group" aria-label="Top Friends size">
           <button
@@ -49,7 +49,10 @@
             {{ n - 1 }}
           </option>
         </select>
-        <span>{{ store.previewRizzLeft }} unspent · Level 2 at 1, level 3 at 3 total</span>
+        <span
+          >{{ store.previewRizzLeft }} unspent · Level 2 at 1, level 3 at 3
+          total</span
+        >
       </div>
       <ol class="mt-2 grid grid-cols-2 gap-2 @min-[26rem]:grid-cols-4">
         <li
@@ -124,7 +127,9 @@ import { SF_TOP_SIZES } from '~/utils/superfamous/profile'
 
 const store = useSuperfamousStore()
 const sizes = SF_TOP_SIZES
-const spent = computed(() => Object.values(store.rolePoints).reduce((a, b) => a + b, 0))
+const spent = computed(() =>
+  Object.values(store.rolePoints).reduce((a, b) => a + b, 0),
+)
 function changeRizz(event: Event) {
   store.setPreviewRizz(Number((event.target as HTMLSelectElement).value))
 }

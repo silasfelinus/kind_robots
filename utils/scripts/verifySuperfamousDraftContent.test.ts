@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import {
   sfAdvanceDraftRound,
   sfChooseDraftEncounter,
+  sfChooseDraftLastCall,
+  sfChooseDraftTraining,
   sfClaimDraftGear,
   sfDraftView,
   sfNewDraftMatch,
@@ -90,5 +92,35 @@ assert.ok(sfChooseDraftEncounter(market, 0, market.rewards[0]!.id, 0))
 assert.equal(market.seats[0]!.stats.mind, 1)
 assert.equal(market.upgrades[0]!.mind, 1)
 assert.equal(sfAdvanceDraftRound(market), false)
+
+const preview = make()
+top(preview, 'unknown', 'unknown-orbit')
+preview.lastCall.deck = [
+  'last-call-door',
+  ...preview.lastCall.deck.filter((id) => id !== 'last-call-door'),
+]
+assert.equal(sfSealDraftBid(preview, 0, [{ id: 'last-call', tokens: 3, armor: 0 }]), null)
+assert.equal(sfSealDraftBid(preview, 1, [{ id: 'training', tokens: 3, armor: 0 }]), null)
+assert.ok(sfResolveDraftRound(preview))
+assert.ok(sfChooseDraftLastCall(preview, 0, 'last-call-door', true))
+assert.equal(sfDraftView(preview, 0).previews.unknown, 'unknown-orbit')
+assert.deepEqual(sfDraftView(preview, 1).previews, {})
+assert.ok(sfChooseDraftTraining(preview, 1, 'guts'))
+assert.ok(sfAdvanceDraftRound(preview))
+assert.equal(sfDraftView(preview, 0).previews.unknown, 'unknown-orbit')
+draft(preview, 'unknown', 'patrol')
+assert.deepEqual(sfDraftView(preview, 0).previews, {})
+assert.equal(sfDraftView(preview, 0).offers[0]!.card, 'unknown-orbit')
+
+const table = sfNewDraftMatch(101, [stats, stats, stats, stats])
+for (let seat = 0; seat < 4; seat += 1)
+  assert.equal(sfSealDraftBid(table, seat, seat < 2 ? [{ id: 'patrol', tokens: 3, armor: 0 }] : []), null)
+assert.ok(sfResolveDraftRound(table))
+assert.equal(table.rewards.length, 2)
+assert.equal(new Set(Object.values(table.content.offers).map((offer) => offer.card)).size, 2)
+for (const reward of [...table.rewards])
+  assert.ok(sfChooseDraftEncounter(table, reward.seat, reward.id, 0))
+assert.equal(table.content.piles.patrol.draw.length + table.content.piles.patrol.discard.length, 24)
+assert.ok(sfAdvanceDraftRound(table))
 
 console.log('Superfamous executable content decks: OK')

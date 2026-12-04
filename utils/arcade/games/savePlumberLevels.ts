@@ -1056,14 +1056,14 @@ function boneyardWreckRow(row: number): string {
       for (const start of [24, 150]) {
         if (col >= start && col < start + depth) {
           floor = rise ? base - 1 - (col - start) : base + col - start
-          ramp = rise ? '/' : '\\\\'
+          ramp = rise ? '/' : '\\'
         } else if (col >= start + depth && col < start + 89) {
           floor = base + (rise ? -depth : depth)
         } else if (col >= start + 89 && col < start + 89 + depth) {
           floor = rise
             ? base - depth + col - start - 89
             : base + depth - 1 - (col - start - 89)
-          ramp = rise ? '\\\\' : '/'
+          ramp = rise ? '\\' : '/'
         }
       }
       if (row === floor - 3 && col % 58 >= 36 && col % 58 < 48) return '='

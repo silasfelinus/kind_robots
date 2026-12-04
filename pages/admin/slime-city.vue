@@ -26,17 +26,6 @@
             aria-label="Slime City modes"
           >
             <button
-              v-if="lab.view === 'clash'"
-              type="button"
-              class="sc-vs-back"
-              aria-label="Back to VS"
-              title="Back to VS"
-              data-testid="slime-vs-back"
-              @click="lab.showVs()"
-            >
-              ← VS
-            </button>
-            <button
               type="button"
               class="sc-logo-tab"
               aria-label="Slime City title screen"
@@ -1691,17 +1680,6 @@ onUnmounted(() => {
 }
 .sc-tabs.fight-nav > * {
   flex: none;
-}
-.sc-tabs.fight-nav .sc-vs-back {
-  position: sticky;
-  left: 0;
-  z-index: 1;
-  background: #0e1420;
-  white-space: nowrap;
-}
-.sc-tabs .sc-vs-back {
-  min-width: 0;
-  color: #c3ff55;
 }
 .sc-tab-audio {
   display: flex;

@@ -4,17 +4,6 @@
     data-layout="console-fixed"
     data-testid="slime-pvp"
   >
-    <header-page-bar console-theme="slime-city" compact inline-landscape>
-      <NuxtLink
-        to="/play/slime-city?vs=1"
-        class="scpvp-lobby-back"
-        data-testid="slime-pvp-header-back"
-        aria-label="Back to VS"
-      >
-        ← VS
-      </NuxtLink>
-    </header-page-bar>
-
     <div class="scpvp-stage">
       <SlimeCityArtwork
         class="scpvp-arena-art"
@@ -322,6 +311,15 @@
         aria-label="Live CLASH duel"
         data-testid="slime-pvp-battle"
       >
+        <NuxtLink
+          to="/play/slime-city?vs=1"
+          class="scpvp-floating-back"
+          data-testid="slime-pvp-floating-back"
+          aria-label="Back to VS"
+          title="Back to VS"
+        >
+          ◀
+        </NuxtLink>
         <div class="scpvp-arena" role="grid" aria-label="Five CLASH alleys">
           <div
             v-for="side in lineup"
@@ -2579,6 +2577,28 @@ watch(
     'console console';
   gap: 0.4rem;
   padding: 0.4rem;
+}
+.scpvp-floating-back {
+  position: absolute;
+  top: 0.35rem;
+  left: 0.35rem;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 1px solid #5c99917a;
+  border-radius: 0.45rem;
+  background: #10231fdd;
+  color: #b9f151;
+  font-size: 0.9rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.scpvp-floating-back:focus-visible {
+  outline: 2px solid #b9f151;
+  outline-offset: 2px;
 }
 .scpvp-arena {
   grid-area: arena;

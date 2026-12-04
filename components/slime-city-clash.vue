@@ -9,6 +9,16 @@
   >
     <div class="clash-layout" :class="{ 'is-over': !!game.victor }">
       <div class="clash-stage">
+        <button
+          type="button"
+          class="clash-exit"
+          data-testid="clash-exit"
+          :title="exitLabel"
+          :aria-label="exitLabel"
+          @click="leave"
+        >
+          ◀
+        </button>
         <div
           class="clash-board"
           role="grid"
@@ -297,16 +307,6 @@
         />
 
         <div class="clash-vs-mid">
-          <button
-            type="button"
-            class="clash-exit"
-            data-testid="clash-exit"
-            :title="exitLabel"
-            :aria-label="exitLabel"
-            @click="leave"
-          >
-            ‹
-          </button>
           <SlimeCityCrewSelect
             v-if="!inBout && !tutorial"
             compact
@@ -2105,9 +2105,30 @@ function pass(): void {
   color: var(--neon);
   line-height: 1.15;
 }
-.clash-log-toggle,
-.clash-exit {
+.clash-log-toggle {
   display: none;
+}
+.clash-exit {
+  position: absolute;
+  top: 0.35rem;
+  left: 0.35rem;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 1px solid #5c99917a;
+  border-radius: 0.45rem;
+  background: #10231fdd;
+  color: #b9f151;
+  font-size: 0.9rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.clash-exit:focus-visible {
+  outline: 2px solid #b9f151;
+  outline-offset: 2px;
 }
 .clash-log {
   flex: 1 1 0;
@@ -2642,20 +2663,6 @@ function pass(): void {
   .clash-vs-badge {
     display: none;
   }
-  .clash-exit {
-    display: grid;
-    place-items: center;
-    flex: none;
-    width: 1.8rem;
-    height: 1.6rem;
-    padding: 0;
-    border: 1px solid #5c99917a;
-    border-radius: 0.45rem;
-    background: #10231f;
-    font-size: 1.1rem;
-    font-weight: 900;
-    line-height: 1;
-  }
   .clash-phase small {
     font-size: 0.5rem;
   }
@@ -2670,9 +2677,6 @@ function pass(): void {
     font-size: 0.6rem;
     font-weight: 900;
     letter-spacing: 0.1em;
-  }
-  .clash .clash-exit {
-    font-size: 1.1rem;
   }
   .clash-log {
     top: 4.6rem;

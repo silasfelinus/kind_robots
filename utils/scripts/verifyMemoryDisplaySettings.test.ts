@@ -90,9 +90,27 @@ const overworld = readFileSync(
   'utf8',
 )
 assert.ok(overworld.includes(':class="displayClasses"'))
-assert.ok(overworld.includes('data-testid="memory-display-settings"'))
-assert.ok(overworld.includes('data-testid="memory-display-reduced-motion"'))
-assert.ok(overworld.includes('data-testid="memory-display-high-contrast"'))
-assert.ok(overworld.includes('v-for="size in MEMORY_TEXT_SIZES"'))
+const launcher = readFileSync(
+  'components/pages/memory-dungeon-launcher.vue',
+  'utf8',
+)
+const displayPanel = readFileSync(
+  'components/memory-dungeon/display-settings.vue',
+  'utf8',
+)
+const game = readFileSync('components/pages/memory-dungeon.vue', 'utf8')
+const displayStore = readFileSync('stores/memoryDisplayStore.ts', 'utf8')
+for (const screen of [launcher, overworld])
+  assert.ok(screen.includes('<memory-dungeon-display-settings />'))
+assert.ok(launcher.includes('data-testid="memory-launcher-settings"'))
+assert.ok(launcher.includes('data-testid="memory-launcher-settings-dialog"'))
+assert.ok(launcher.includes('trapMemoryDialogTab($event, settingsDialog)'))
+assert.ok(!launcher.includes('/memory-dungeon/briar-camp.svg'))
+assert.ok(game.includes(':class="displaySettings.classes"'))
+assert.ok(displayStore.includes('saveMemoryDisplay(browserStorage()'))
+assert.ok(displayPanel.includes('data-testid="memory-display-settings"'))
+assert.ok(displayPanel.includes('data-testid="memory-display-reduced-motion"'))
+assert.ok(displayPanel.includes('data-testid="memory-display-high-contrast"'))
+assert.ok(displayPanel.includes('v-for="size in MEMORY_TEXT_SIZES"'))
 
 console.log('memory display settings: ok')

@@ -265,7 +265,9 @@ const navStore = useNavStore()
 const userStore = useUserStore()
 const introStore = useIntroStore()
 const route = useRoute()
-const slimeCityInstallRoute = computed(() => isSlimeCityInstallRoute(route.path))
+const slimeCityInstallRoute = computed(() =>
+  isSlimeCityInstallRoute(route.path),
+)
 
 useHead(
   computed(() => ({

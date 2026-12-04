@@ -58,6 +58,7 @@ import {
 } from '../seedBurst/looks'
 import {
   AUTUMN_MUSIC,
+  MIDNIGHT_MUSIC,
   WINTER_MUSIC,
   BONUS_MUSIC,
   BOSS_MUSIC,
@@ -1012,6 +1013,7 @@ class SeedBurst implements ArcadeGameInstance {
     if (this.shed) return SHED_MUSIC
     if (this.step.kind === 'boss') return BOSS_MUSIC
     if (this.step.kind === 'bonus') return BONUS_MUSIC
+    if (this.plan.plot.dark) return MIDNIGHT_MUSIC
     const season = this.plan.plot.terrain ?? this.step.season.id
     return season === 'autumn'
       ? AUTUMN_MUSIC
@@ -2774,7 +2776,12 @@ class SeedBurst implements ArcadeGameInstance {
         gr.phase = 'tell'
         gr.timer = BULLY_SPARK
         gr.dir = lane
-        this.sound.play('blip')
+        this.sound.play(gr.kind === 'night-owl' ? 'warn' : 'blip')
+        if (gr.kind === 'night-owl')
+          this.sound.playNotes?.([
+            { freq: 330, dur: 0.15, type: 'sine', vol: 0.07 },
+            { freq: 196, dur: 0.25, type: 'sine', vol: 0.07, at: 0.15 },
+          ])
         return
       }
     }
@@ -3450,7 +3457,10 @@ class SeedBurst implements ArcadeGameInstance {
       if (gr.phase === 'under') continue
       around(gr.tx, gr.ty)
       around(gr.nx, gr.ny)
-      if (gr.kind === 'bully' && (gr.phase === 'tell' || gr.phase === 'charge'))
+      if (
+        (gr.kind === 'bully' || gr.kind === 'night-owl') &&
+        (gr.phase === 'tell' || gr.phase === 'charge')
+      )
         for (let r = 1; r <= BULLY_SIGHT; r++)
           danger.add(key(gr.tx + gr.dir.dx * r, gr.ty + gr.dir.dy * r))
     }
@@ -3525,9 +3535,10 @@ class SeedBurst implements ArcadeGameInstance {
             bloomable(gr.kind, gr.phase) && blast.includes(key(gr.tx, gr.ty)),
         ) || !!this.boss?.weak().some((t) => blast.includes(key(t.x, t.y)))
       const hedges = tiles.filter((t) => t.hit === 'hedge').length
-      if (!grumpHit && !hedges) continue
+      const lamps = blast.filter((k) => this.lamps.has(k) && !this.litLamps.has(k)).length
+      if (!grumpHit && !hedges && !lamps) continue
       const score =
-        (grumpHit ? 10 : 0) + hedges + (variety === g.pouch[g.seed] ? 0.5 : 0)
+        (grumpHit ? 10 : 0) + hedges + lamps * 6 + (variety === g.pouch[g.seed] ? 0.5 : 0)
       if (!best || score > best.score) best = { variety, blast, score }
     }
     return best
@@ -3570,6 +3581,17 @@ class SeedBurst implements ArcadeGameInstance {
       if (out) this.press(frame, out.dir)
       return frame
     }
+    if (this.boss?.kind === 'blight' && this.boss.phase === 3 && this.boss.hitsLeft === 1) {
+      if (g.tx === 7 && g.ty === 6) {
+        frame.pressed.a = true
+        return frame
+      }
+      const sadSeed = this.route(g, (k) => k === key(7, 6), danger)
+      if (sadSeed) {
+        this.press(frame, sadSeed.dir)
+        return frame
+      }
+    }
     const mine = this.pods.filter((p) => p.owner === g.seat).length
     if (mine < g.pods && !this.podAt(g.tx, g.ty)) {
       const choice = this.pilotSeed(g)
@@ -3596,6 +3618,17 @@ class SeedBurst implements ArcadeGameInstance {
         ? this.route(g, (k) => this.dashSeeds.some((s) => s.k === k), null, 30)
         : null) ??
       this.route(g, (k) => this.powers.has(k) && !danger.has(k), danger, 30) ??
+      (this.plan.plot.dark
+        ? this.route(
+            g,
+            (k) => !danger.has(k) && burstTiles('sunflower', k % COLS, Math.floor(k / COLS), g.facing, g.range, this.look).some((t) => {
+              const at = key(t.x, t.y)
+              return this.lamps.has(at) && !this.litLamps.has(at)
+            }),
+            danger,
+            40,
+          )
+        : null) ??
       (weak.length
         ? this.route(
             g,

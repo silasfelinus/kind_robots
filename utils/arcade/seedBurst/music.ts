@@ -258,3 +258,38 @@ export const WINTER_MUSIC: MusicLoop = {
     },
   ],
 }
+
+// Midnight's quiet greenhouse: a minor-key ostinato and distant moonflower bells.
+export const MIDNIGHT_MUSIC: MusicLoop = {
+  bpm: 88,
+  tracks: [
+    {
+      type: 'triangle',
+      vol: 0.06,
+      steps: bars(
+        walk('A2', 'E3', 'A3'),
+        walk('F2', 'C3', 'F3'),
+        walk('D2', 'A2', 'D3'),
+        walk('E2', 'B2', 'E3'),
+        walk('A2', 'E3', 'A3'),
+        walk('C3', 'G3', 'C4'),
+        walk('F2', 'C3', 'F3'),
+        walk('E2', 'B2', 'E3'),
+      ),
+    },
+    {
+      type: 'sine',
+      vol: 0.035,
+      steps: bars(
+        'E5 - . C5 . B4 . A4',
+        'C5 . E5 - . G5 . E5',
+        'D5 - . F5 . A5 . F5',
+        'B4 - - . G#5 - . .',
+        'A5 - . E5 . C5 . B4',
+        'G5 . E5 - . D5 . C5',
+        'F5 - . A5 . G5 . E5',
+        'E5 - - . B4 - . .',
+      ),
+    },
+  ],
+}

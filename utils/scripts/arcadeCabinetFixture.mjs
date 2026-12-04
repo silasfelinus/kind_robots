@@ -142,6 +142,11 @@ const exposed = [
   { file: /games\/rainCatcher\.ts$/, ctor: 'RainCatcher', list: '__rains' },
   { file: /games\/petalPost\.ts$/, ctor: 'PetalPost', list: '__petals' },
   { file: /games\/seedBurst\.ts$/, ctor: 'SeedBurst', list: '__seedBursts' },
+  {
+    file: /games\/hedgehogCrossing\.ts$/,
+    ctor: 'HedgehogCrossing',
+    list: '__hedgehogs',
+  },
   { file: /games\/batteryMaze\.ts$/, ctor: 'BatteryMaze', list: '__batteries' },
   {
     file: /games\/bumperBubbles\.ts$/,

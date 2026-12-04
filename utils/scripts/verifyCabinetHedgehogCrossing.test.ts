@@ -490,3 +490,98 @@ function hopOnce(game: Game, dir: 'up' | 'left' | 'right' | 'down') {
 }
 
 console.log('verifyCabinetHedgehogCrossing: ok')
+
+// Continuous 36-row Big Crossing, checkpoints and region saves.
+{
+  type Big = {
+    row: number
+    x: number
+    camera: number
+    checkpoint: number
+    checkpointX: number
+    time: number
+    failed: boolean
+    done: boolean
+    hop: unknown
+    lanes: { row: number; things: Thing[] }[]
+    followers: { x: number; row: number }[]
+    picked: Set<number>
+    reset(): void
+  }
+  type Journey = {
+    startLevel(n: number): void
+    big: Big | null
+    save: unknown
+    level: number
+    lives: number
+    acorns: number
+    pantryOpen: boolean
+    pantryCursor: number
+    offer: unknown
+    golden: number[]
+    update(f: InputFrame): void
+  }
+  const game = hedgehogCrossing.create({
+    rng: mulberry32(4),
+    sound: { play: () => {} },
+    demo: false,
+    hiScore: 0,
+    selectScreen: true,
+  }) as unknown as Journey
+  for (const level of [5, 10]) {
+    game.startLevel(level)
+    const big = game.big!
+    assert.equal(big.row, 36)
+    assert.ok(big.lanes.length >= 20)
+    assert.ok(big.camera > 0)
+    // Stage at safe checkpoint approach and drive real hop input.
+    big.lanes = big.lanes.filter((l) => l.row !== 25 && l.row !== 24)
+    big.row = 25
+    const f = emptyInput()
+    f.held.up = true
+    for (let i = 0; i < 9; i++) game.update(f)
+    assert.equal(big.checkpoint, 24)
+    const lives = game.lives
+    big.time = 1
+    game.update(emptyInput())
+    assert.equal(game.lives, lives - 1)
+    assert.equal(big.row, 24)
+    big.lanes = []
+    big.row = 1
+    big.followers = [
+      { x: big.x, row: 2 },
+      { x: big.x, row: 3 },
+      { x: big.x, row: 4 },
+    ]
+    for (let i = 0; i < 15 && !game.pantryOpen; i++) game.update(f)
+    assert.ok(game.pantryOpen)
+    assert.ok(game.golden.includes(level / 5))
+    const before = game.acorns
+    game.pantryCursor = 0
+    const buy = emptyInput()
+    buy.pressed.a = true
+    game.update(buy)
+    assert.equal(game.acorns, before - 4)
+    game.pantryCursor = 5
+    game.update(buy)
+    assert.equal(game.level, level + 1)
+    assert.ok(game.save)
+  }
+  const resumed = hedgehogCrossing.create({
+    rng: mulberry32(4),
+    sound: { play: () => {} },
+    demo: false,
+    hiScore: 0,
+    selectScreen: true,
+    resume: game.save,
+  }) as unknown as Journey
+  assert.ok(resumed.offer)
+  const accept = emptyInput()
+  accept.pressed.a = true
+  resumed.update(accept)
+  assert.equal(resumed.level, 11)
+  assert.deepEqual(resumed.golden, game.golden)
+}
+console.log(
+  'Hedgehog Crossing: continuous Ring Road and Fair, checkpoint retries, Pantry and resume',
+)

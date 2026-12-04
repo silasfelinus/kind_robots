@@ -244,6 +244,13 @@ jobs:
         env:
           SEED_BURST_SHOTS: cabinet-contract-shots/seed-burst
           SEED_BURST_TOUR_REPLAY: cabinet-contract-shots/seed-burst/tour-replay.json
+      - name: Hedgehog Crossing — three-screen Big Crossings and Pantry at 390/768/1440
+        if: always()
+        run: |
+          npx tsx utils/scripts/verifyCabinetHedgehogCrossing.test.ts
+          node utils/scripts/verifyHedgehogCrossingCabinet.browser.test.mjs
+        env:
+          HEDGEHOG_SHOTS: cabinet-contract-shots/hedgehog-crossing
       - name: Preserve cabinet states
         if: always()
         uses: actions/upload-artifact@v4

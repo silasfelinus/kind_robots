@@ -7,12 +7,16 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import {
+  choosableCandidates,
   normalizeSlotKey,
   normalizeVerdict,
   parseCandidateInputs,
   planDuplicates,
   renderFingerprint,
+  slotNeedsReview,
+  slotReviewState,
 } from '../../server/utils/artSlotRules'
+import { bestFitColumns } from '../artReviewLayout'
 
 const base = {
   seed: 1196001,
@@ -92,6 +96,73 @@ assert.deepEqual(
   [],
 )
 
+// The review queue. Silas, 2026-12-04 PT: "auto shows all options side by side
+// ... clicking an option automatically advances to the next ... candidates with
+// only one image ... should be auto cleared."
+const r = (
+  artImageId: number,
+  createdAt: string,
+  verdict = 'none',
+  isActive = true,
+) => ({ artImageId, createdAt, verdict, isActive })
+const unchosen = { selectedArtImageId: null, selectedAt: null }
+const pair = [r(10, '2026-11-12T00:00:00Z'), r(20, '2026-11-13T00:00:00Z')]
+// One render is no choice: the slot clears itself, chosen or not.
+assert.equal(slotReviewState(unchosen, [pair[0]!]), 'nothing-to-choose')
+assert.equal(slotReviewState(unchosen, []), 'nothing-to-choose')
+// Recycled, duplicate and rejected renders are not choices either.
+for (const spent of [
+  r(20, '2026-11-13T00:00:00Z', 'duplicate'),
+  r(20, '2026-11-13T00:00:00Z', 'rejected'),
+  r(20, '2026-11-13T00:00:00Z', 'none', false),
+]) {
+  assert.equal(
+    slotReviewState(unchosen, [pair[0]!, spent]),
+    'nothing-to-choose',
+  )
+  assert.deepEqual(choosableCandidates([pair[0]!, spent]), [pair[0]])
+}
+// Two or more with nothing chosen needs a person.
+assert.equal(slotReviewState(unchosen, pair), 'needs-choice')
+// A choice made after every render settles the slot ...
+const chosen = { selectedArtImageId: 10, selectedAt: '2026-11-14T00:00:00Z' }
+assert.equal(slotReviewState(chosen, pair), 'chosen')
+assert.equal(
+  slotReviewState({ selectedArtImageId: 10, selectedAt: null }, pair),
+  'chosen',
+)
+// ... until a render arrives after it,
+assert.equal(
+  slotReviewState(chosen, [...pair, r(30, '2026-11-15T00:00:00Z')]),
+  'new-renders',
+)
+// or the chosen image is recycled while other choices remain.
+assert.equal(
+  slotReviewState(chosen, [
+    r(10, '2026-11-12T00:00:00Z', 'none', false),
+    r(20, '2026-11-13T00:00:00Z'),
+    r(30, '2026-11-13T00:00:00Z'),
+  ]),
+  'needs-choice',
+)
+assert.deepEqual(
+  (['nothing-to-choose', 'needs-choice', 'new-renders', 'chosen'] as const).map(
+    slotNeedsReview,
+  ),
+  [false, true, true, false],
+)
+
+// The stage picks the column count that shows the renders largest.
+const desktop = { width: 1380, height: 650 }
+const phone = { width: 342, height: 540 }
+assert.equal(bestFitColumns({ count: 2, aspect: 16 / 9, ...desktop }), 2)
+assert.equal(bestFitColumns({ count: 2, aspect: 16 / 9, ...phone }), 1)
+assert.equal(bestFitColumns({ count: 2, aspect: 2 / 3, ...phone }), 2)
+assert.equal(bestFitColumns({ count: 3, aspect: 2 / 3, ...desktop }), 3)
+assert.equal(bestFitColumns({ count: 6, aspect: 16 / 9, ...desktop }), 3)
+assert.equal(bestFitColumns({ count: 1, aspect: 1, ...desktop }), 1)
+assert.equal(bestFitColumns({ count: 4, aspect: 1, width: 0, height: 0 }), 2)
+
 // Input validation.
 assert.equal(
   normalizeSlotKey(' slime-city/evolutions/union-millwright@2 '),
@@ -139,6 +210,7 @@ assert.doesNotMatch(util, /artImage\.delete\(/)
 // Curation routes are admin/server-key only; the chosen-art read is the one public route.
 for (const route of [
   'server/api/art/slots/index.get.ts',
+  'server/api/art/slots/review.get.ts',
   'server/api/art/slots/candidates/index.post.ts',
   'server/api/art/slots/candidates/[id].patch.ts',
   'server/api/art/slots/[id]/select.post.ts',
@@ -162,5 +234,39 @@ for (const statement of sql
     statement.slice(0, 60),
   )
 }
+
+// The queue is built from the shared rule, and only a person's review pick
+// approves: the select route passes `approve` through, defaulting to off.
+assert.match(util, /slotReviewState\(slot, candidatesBySlot/)
+assert.match(util, /choosableCandidates\(/)
+assert.match(util, /approve = false/)
+assert.match(
+  readFileSync('server/api/art/slots/[id]/select.post.ts', 'utf8'),
+  /body\?\.approve === true/,
+)
+const store = readFileSync('stores/artSlotStore.ts', 'utf8')
+assert.match(store, /\/api\/art\/slots\/review\?/)
+assert.match(store, /approve: true/)
+// A pick moves on at once; the choice is stored only after the server agrees.
+assert.ok(
+  store.indexOf('stepReview(1)') <
+    store.indexOf(
+      'slot.selectedArtImageId = candidate.artImageId',
+      store.indexOf('async function pick('),
+    ),
+)
+const page = readFileSync('pages/admin/art-slots.vue', 'utf8')
+for (const marker of [
+  'data-testid="art-slots-review"',
+  'data-testid="art-slots-review-key"',
+  'data-testid="art-slots-review-stage"',
+  'data-testid="art-slots-review-skip"',
+  'data-testid="art-slots-review-back"',
+  'data-testid="art-slots-view-browse"',
+  '@click="pickCandidate(candidate)"',
+  'DOUBLE_CLICK_GUARD_MS',
+])
+  assert.ok(page.includes(marker), marker)
+assert.doesNotMatch(page, /\$fetch|localStorage/)
 
 console.log('art slots: ok')

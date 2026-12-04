@@ -15,12 +15,19 @@ import { createError } from 'h3'
 import prisma from './prisma'
 import { recycleArtImage, type RecycleBinActor } from './artRecycleBin'
 import { galleryThumbnailUrl } from './artGalleryArchiveMedia'
+import { renderableArtPath } from '../../utils/artImageSrc'
+import { ADVERT_SLOT_PREFIX } from '../../utils/adverts/posters'
 import {
+  ART_REVIEW_PAGE_MAX,
   badRequestError,
+  choosableCandidates,
   planDuplicates,
   renderFingerprint,
+  slotNeedsReview,
+  slotReviewState,
   type ArtCandidateVerdict,
   type CandidateInput,
+  type ReviewCandidate,
 } from './artSlotRules'
 
 export * from './artSlotRules'
@@ -128,10 +135,16 @@ export async function registerCandidates(
   return results
 }
 
+/**
+ * `approve` is a person's pick in the review queue: it also marks the candidate
+ * liked, which is the visual approval Space Couch asks for before a chosen
+ * render replaces a shipped one. A machine choice never passes it.
+ */
 export async function selectCandidate(
   slotId: number,
   artImageId: number,
   actorId: number,
+  approve = false,
 ) {
   const candidate = await prisma.artCandidate.findUnique({
     where: { slotId_artImageId: { slotId, artImageId } },
@@ -145,13 +158,20 @@ export async function selectCandidate(
     badRequestError(
       'That candidate was removed as a duplicate; restore it from the Recycle Bin first.',
     )
-  return prisma.artSlot.update({
-    where: { id: slotId },
-    data: {
-      selectedArtImageId: artImageId,
-      selectedAt: new Date(),
-      selectedBy: actorId,
-    },
+  return prisma.$transaction(async (tx) => {
+    if (approve)
+      await tx.artCandidate.update({
+        where: { id: candidate.id },
+        data: { verdict: 'liked' },
+      })
+    return tx.artSlot.update({
+      where: { id: slotId },
+      data: {
+        selectedArtImageId: artImageId,
+        selectedAt: new Date(),
+        selectedBy: actorId,
+      },
+    })
   })
 }
 
@@ -174,6 +194,46 @@ export async function setCandidateVerdict(
         : {}),
     },
   })
+}
+
+type CandidateRow = {
+  id: number
+  artImageId: number
+  artJobId: number | null
+  source: string
+  sourceRef: string | null
+  seed: number | null
+  checkpoint: string | null
+  renderFingerprint: string | null
+  verdict: string
+  note: string | null
+  createdAt: Date
+}
+
+type CandidateImage = {
+  isActive: boolean | null
+  isMature: boolean | null
+  imagePath: string | null
+}
+
+function candidateView(c: CandidateRow, image: CandidateImage | undefined) {
+  return {
+    id: c.id,
+    artImageId: c.artImageId,
+    artJobId: c.artJobId,
+    source: c.source,
+    sourceRef: c.sourceRef,
+    seed: c.seed,
+    checkpoint: c.checkpoint,
+    renderFingerprint: c.renderFingerprint,
+    verdict: c.verdict,
+    note: c.note,
+    createdAt: c.createdAt,
+    isActive: image ? image.isActive !== false : false,
+    isMature: image?.isMature === true,
+    thumbnailUrl: image ? galleryThumbnailUrl(c.artImageId) : null,
+    imageUrl: image ? renderableArtPath(image.imagePath) || null : null,
+  }
 }
 
 export type SlotQuery = {
@@ -232,26 +292,151 @@ export async function listSlots(query: SlotQuery) {
       selectedArtImageId: slot.selectedArtImageId,
       selectedAt: slot.selectedAt,
       updatedAt: slot.updatedAt,
-      candidates: slot.Candidates.map((c) => {
-        const image = imageById.get(c.artImageId)
-        return {
-          id: c.id,
-          artImageId: c.artImageId,
-          artJobId: c.artJobId,
-          source: c.source,
-          sourceRef: c.sourceRef,
-          seed: c.seed,
-          checkpoint: c.checkpoint,
-          renderFingerprint: c.renderFingerprint,
-          verdict: c.verdict,
-          note: c.note,
-          createdAt: c.createdAt,
-          isActive: image ? image.isActive !== false : false,
-          isMature: image?.isMature === true,
-          thumbnailUrl: image ? galleryThumbnailUrl(c.artImageId) : null,
-        }
-      }),
+      candidates: slot.Candidates.map((c) =>
+        candidateView(c, imageById.get(c.artImageId)),
+      ),
     })),
+  }
+}
+
+export type ReviewQuery = {
+  projectSlug?: string | null
+  prefix?: string | null
+  /** The last slot key already shown; the next page starts after it. */
+  after?: string | null
+  limit?: number
+}
+
+/**
+ * The slots that still need a person to choose (artSlotRules slotReviewState),
+ * a page at a time in slot-key order so renders of related art arrive together.
+ * Only choosable candidates are returned. `counts` covers the query's scope;
+ * `projects` covers every project, for the picker. Advert posters stay out:
+ * Advert Studio chooses those, because its choice also publishes the image.
+ */
+export async function reviewQueue(query: ReviewQuery) {
+  const limit = Math.min(Math.max(query.limit ?? 20, 1), ART_REVIEW_PAGE_MAX)
+  const scope = {
+    ...(query.projectSlug ? { projectSlug: query.projectSlug } : {}),
+    ...(query.prefix ? { slotKey: { startsWith: query.prefix } } : {}),
+  }
+  const prefix = query.prefix?.toLowerCase() ?? ''
+  const contested = await prisma.artCandidate.groupBy({
+    by: ['slotId'],
+    where: { verdict: { notIn: ['duplicate', 'rejected'] } },
+    having: { slotId: { _count: { gt: 1 } } },
+  })
+  const contestedIds = contested.map((group) => group.slotId)
+  const [slots, candidates, slotCount] = await Promise.all([
+    prisma.artSlot.findMany({
+      where: { id: { in: contestedIds } },
+      select: {
+        id: true,
+        slotKey: true,
+        projectSlug: true,
+        label: true,
+        selectedArtImageId: true,
+        selectedAt: true,
+      },
+    }),
+    prisma.artCandidate.findMany({
+      where: { slotId: { in: contestedIds } },
+      select: {
+        slotId: true,
+        artImageId: true,
+        verdict: true,
+        createdAt: true,
+      },
+    }),
+    prisma.artSlot.count({
+      where: {
+        ...scope,
+        NOT: { slotKey: { startsWith: ADVERT_SLOT_PREFIX } },
+      },
+    }),
+  ])
+  const activeImages = await prisma.artImage.findMany({
+    where: {
+      id: { in: [...new Set(candidates.map((c) => c.artImageId))] },
+      NOT: { isActive: false },
+    },
+    select: { id: true },
+  })
+  const activeIds = new Set(activeImages.map((image) => image.id))
+  const candidatesBySlot = new Map<number, ReviewCandidate[]>()
+  for (const candidate of candidates) {
+    const list = candidatesBySlot.get(candidate.slotId) ?? []
+    list.push({ ...candidate, isActive: activeIds.has(candidate.artImageId) })
+    candidatesBySlot.set(candidate.slotId, list)
+  }
+
+  const projectTotals = new Map<string, number>()
+  const pending: Array<{ slot: (typeof slots)[number]; state: string }> = []
+  let contestedInScope = 0
+  for (const slot of slots) {
+    if (slot.slotKey.startsWith(ADVERT_SLOT_PREFIX)) continue
+    const state = slotReviewState(slot, candidatesBySlot.get(slot.id) ?? [])
+    if (state === 'nothing-to-choose') continue
+    const inScope =
+      (!query.projectSlug || slot.projectSlug === query.projectSlug) &&
+      (!prefix || slot.slotKey.toLowerCase().startsWith(prefix))
+    if (inScope) contestedInScope += 1
+    if (!slotNeedsReview(state)) continue
+    const project = slot.projectSlug ?? ''
+    projectTotals.set(project, (projectTotals.get(project) ?? 0) + 1)
+    if (inScope) pending.push({ slot, state })
+  }
+  pending.sort((a, b) =>
+    a.slot.slotKey < b.slot.slotKey
+      ? -1
+      : a.slot.slotKey > b.slot.slotKey
+        ? 1
+        : 0,
+  )
+  const after = query.after ?? ''
+  const start = after
+    ? pending.findIndex((entry) => entry.slot.slotKey > after)
+    : 0
+  const page = start < 0 ? [] : pending.slice(start, start + limit)
+  const hasMore = start >= 0 && start + limit < pending.length
+
+  const pageCandidates = await prisma.artCandidate.findMany({
+    where: { slotId: { in: page.map((entry) => entry.slot.id) } },
+    orderBy: { artImageId: 'asc' },
+  })
+  const images = await prisma.artImage.findMany({
+    where: { id: { in: pageCandidates.map((c) => c.artImageId) } },
+    select: { id: true, isActive: true, isMature: true, imagePath: true },
+  })
+  const imageById = new Map(images.map((image) => [image.id, image]))
+  return {
+    counts: {
+      remaining: pending.length,
+      chosen: contestedInScope - pending.length,
+      nothingToChoose: Math.max(0, slotCount - contestedInScope),
+    },
+    projects: [...projectTotals]
+      .map(([projectSlug, remaining]) => ({ projectSlug, remaining }))
+      .sort(
+        (a, b) =>
+          b.remaining - a.remaining ||
+          a.projectSlug.localeCompare(b.projectSlug),
+      ),
+    slots: page.map(({ slot, state }) => ({
+      id: slot.id,
+      slotKey: slot.slotKey,
+      projectSlug: slot.projectSlug,
+      label: slot.label,
+      selectedArtImageId: slot.selectedArtImageId,
+      selectedAt: slot.selectedAt,
+      reviewState: state,
+      candidates: choosableCandidates(
+        pageCandidates
+          .filter((c) => c.slotId === slot.id)
+          .map((c) => candidateView(c, imageById.get(c.artImageId))),
+      ),
+    })),
+    nextAfter: hasMore ? (page.at(-1)?.slot.slotKey ?? null) : null,
   }
 }
 

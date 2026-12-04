@@ -123,8 +123,8 @@ assert.deepEqual(
   ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'],
 )
 assert.equal(primroseDay(7), null, 'weekday-only legacy lookup remains stable')
-assert.equal(deliveryDay(7)?.weekday,'SUN')
-assert.equal(deliveryDay(14)?.weekday,'SUN')
+assert.equal(deliveryDay(7)?.weekday, 'SUN')
+assert.equal(deliveryDay(14)?.weekday, 'SUN')
 for (const [index, day] of PRIMROSE_DAYS.entries()) {
   assert.ok(day.encounters.length >= 3)
   for (const encounter of day.encounters) {
@@ -502,40 +502,57 @@ console.log(
   'Petal Post Primrose Lane, two-sided deliveries, Park Loop and stamps passed',
 )
 
-
 // The complete second week uses distinct authored homes and encounters.
-for(let day=8;day<=14;day++){
-  const game=make(77)
+for (let day = 8; day <= 14; day++) {
+  const game = make(77)
   game.startDay(day)
-  assert.equal(game.houses.length,deliveryStreet(day).length)
-  assert.deepEqual(game.houses.map(h=>h.side),deliveryStreet(day).map(h=>h.side))
-  assert.equal(game.weather,deliveryDay(day)?.weather)
-  assert.equal(game.targets.length,TROLLEY_SLALOM_TARGETS.length)
-  for(const e of deliveryDay(day)!.encounters)assert.ok(game.hazards.some(h=>h.kind===e.kind),e.kind)
+  assert.equal(game.houses.length, deliveryStreet(day).length)
+  assert.deepEqual(
+    game.houses.map((h) => h.side),
+    deliveryStreet(day).map((h) => h.side),
+  )
+  assert.equal(game.weather, deliveryDay(day)?.weather)
+  assert.equal(game.targets.length, TROLLEY_SLALOM_TARGETS.length)
+  for (const e of deliveryDay(day)!.encounters)
+    assert.ok(
+      game.hazards.some((h) => h.kind === e.kind),
+      e.kind,
+    )
 }
 {
-  const game=make(88)
+  const game = make(88)
   game.startDay(7)
-  game.hazards=[]
+  game.hazards = []
   game.update(press('a'))
-  const heavy=Math.abs(game.packets[0]!.vx)
+  const heavy = Math.abs(game.packets[0]!.vx)
   game.startDay(6)
-  game.hazards=[]
+  game.hazards = []
   game.update(press('a'))
-  assert.ok(heavy<Math.abs(game.packets[0]!.vx),'Sunday parcel has a shorter arc')
+  assert.ok(
+    heavy < Math.abs(game.packets[0]!.vx),
+    'Sunday parcel has a shorter arc',
+  )
 }
-for(const day of [7,14]){
-  const game=make(99) as Probe & { sunday:{phase:number;hits:number;done:boolean;kind:string}|null }
+for (const day of [7, 14]) {
+  const game = make(99) as Probe & {
+    sunday: { phase: number; hits: number; done: boolean; kind: string } | null
+  }
   game.startDay(day)
-  for(const h of game.houses){h.subscriber=true;h.delivered=true}
-  game.hazards=[]
-  game.inBonus=true
-  game.by=game.bonusEnd-1
+  for (const h of game.houses) {
+    h.subscriber = true
+    h.delivered = true
+  }
+  game.hazards = []
+  game.inBonus = true
+  game.by = game.bonusEnd - 1
   game.update(idle())
-  assert.equal(game.sunday?.kind,day===7?'mower':'float')
-  for(let tick=0;tick<5000&&!game.over&&!game.dayEnd;tick++) game.update(game.demoInput())
-  assert.ok(game.dayEnd,'legal input pilot completes Sunday event '+day)
-  assert.equal(game.sunday,null)
+  assert.equal(game.sunday?.kind, day === 7 ? 'mower' : 'float')
+  for (let tick = 0; tick < 5000 && !game.over && !game.dayEnd; tick++)
+    game.update(game.demoInput())
+  assert.ok(game.dayEnd, 'legal input pilot completes Sunday event ' + day)
+  assert.equal(game.sunday, null)
   assert.ok(!game.over)
 }
-console.log('Petal Post: Maple Market, heavy Sunday parcels, Lawnmower and Carnival Float')
+console.log(
+  'Petal Post: Maple Market, heavy Sunday parcels, Lawnmower and Carnival Float',
+)

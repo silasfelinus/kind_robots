@@ -55,24 +55,25 @@
               name="kind-icon:crown"
               class="hidden h-6 w-6 shrink-0 @md:block"
             />
-            <span class="hidden text-left @4xl:block">
-              <span class="eod-display block text-sm leading-tight text-warning"
+            <span class="hidden text-left @md:block">
+              <span
+                class="eod-display hidden text-sm leading-tight text-warning @7xl:block"
                 >Emperor of Dust</span
               >
               <span
-                class="block text-[10px] font-semibold uppercase tracking-[0.18em] opacity-75"
-                ><template v-if="rulerLine"
+                class="block whitespace-nowrap text-[10px] font-semibold uppercase tracking-wide opacity-75"
+                ><span v-if="rulerLine" class="hidden @7xl:inline"
                   ><span
                     class="inline-block max-w-36 truncate align-bottom"
                     data-testid="emperor-ruler-style"
                     >{{ rulerLine }}</span
                   >
-                  · </template
+                  · </span
                 >{{ dayLine }}</span
               >
             </span>
             <span
-              class="text-[11px] font-bold uppercase tracking-wider @4xl:hidden"
+              class="text-[11px] font-bold uppercase tracking-wider @md:hidden"
               >{{ over ? 'Ended' : `Day ${run.day}` }}</span
             >
             <span
@@ -94,14 +95,14 @@
           </button>
 
           <nav
-            class="no-scrollbar flex min-w-0 flex-1 gap-1 overflow-x-auto pt-1.5 @3xl:overflow-visible @3xl:pt-0"
+            class="no-scrollbar flex min-w-0 flex-1 gap-1 overflow-x-auto pt-1.5 @6xl:overflow-visible @6xl:pt-0"
             aria-label="Fortress rooms"
           >
             <button
               v-for="room in rooms"
               :key="room.id"
               type="button"
-              class="eod-tab tooltip tooltip-bottom relative flex min-w-9 shrink-0 items-center @3xl:min-w-0 @3xl:flex-1 @3xl:shrink justify-center gap-1 whitespace-nowrap px-1 py-1.5 text-xs font-semibold uppercase tracking-wider @6xl:px-2"
+              class="eod-tab tooltip tooltip-bottom relative flex min-w-max shrink-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap px-2 py-1.5 text-xs font-semibold uppercase @6xl:flex-1"
               :data-tip="room.hint"
               :aria-label="
                 room.label + (room.badge ? `, ${room.badge} waiting` : '')
@@ -110,12 +111,10 @@
               @click="enter(room.id)"
             >
               <Icon :name="room.icon" class="h-4 w-4 shrink-0" />
-              <span class="hidden min-w-0 truncate @6xl:block">{{
-                room.label
-              }}</span>
+              <span>{{ room.label }}</span>
               <span
                 v-if="room.badge"
-                class="badge badge-error badge-xs absolute -right-0.5 -top-1 @6xl:static"
+                class="badge badge-error badge-xs absolute -right-0.5 -top-1"
                 aria-hidden="true"
                 >{{ room.badge }}</span
               >
@@ -124,16 +123,16 @@
 
           <button
             type="button"
-            class="eod-chip relative z-10 flex shrink-0 items-center gap-1 px-2 py-1.5 text-sm text-warning"
+            class="eod-chip relative z-10 flex shrink-0 flex-col items-center gap-0.5 px-2 py-1.5 text-xs text-warning"
             aria-label="Game settings"
             title="Reading, display and sound settings"
             @click="settingsOpen = true"
           >
             <Icon name="kind-icon:settings" class="h-5 w-5" />
-            <span class="hidden @6xl:inline">Settings</span>
+            <span>Settings</span>
           </button>
           <ul
-            class="hidden shrink-0 gap-1 @3xl:flex"
+            class="hidden shrink-0 gap-1 @5xl:flex"
             aria-label="Fortress support"
           >
             <li v-for="faction in LOCAL_FACTION_DEFS" :key="faction.id">

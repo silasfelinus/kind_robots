@@ -6146,6 +6146,13 @@ for (const def of DAYS)
     /<header-page-bar console-theme="emperor">[\s\S]*?ref="bar"[\s\S]*?aria-label="Fortress rooms"[\s\S]*?<\/header-page-bar>/,
     'the fortress header rides the shared console system bar',
   )
+  const roomNav =
+    page.match(/<nav\s[^>]*aria-label="Fortress rooms"[\s\S]*?<\/nav>/)?.[0] ??
+    ''
+  assert.match(roomNav, /min-w-max shrink-0 flex-col/)
+  assert.match(roomNav, /<span>\{\{ room\.label \}\}<\/span>/)
+  assert.doesNotMatch(roomNav, /\btruncate\b/)
+  assert.match(roomNav, /overflow-x-auto/)
   assert.match(page, /tipShift\(/, 'header tooltips are fitted with tipShift')
   assert.match(
     page,

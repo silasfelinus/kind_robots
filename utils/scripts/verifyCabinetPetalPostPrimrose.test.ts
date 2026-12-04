@@ -10,6 +10,8 @@ import {
   GOLDEN_COURSE,
 } from '../arcade/games/petalPostDepot'
 import {
+  GRAND_DAY,
+  GRAND_HAZARDS,
   PARK_GOLDEN_POINTS,
   deliveryDay,
   deliveryStreet,
@@ -694,3 +696,52 @@ for (const day of [21, 28]) {
   assert.equal(game.sunday?.kind, day === 21 ? 'wheel' : 'plough')
 }
 console.log('Petal Post: Hilltop and Snowdrop authored weeks and Sunday entry')
+
+// Staged finale checkpoint; the player must still deliver to every address.
+for (const perfect of [false, true]) {
+  const game = make(45) as Probe & {
+    valley: { subscriber: boolean; bloom: number; gifts: number }[][]
+    ending: string | null
+    save: unknown
+  }
+  game.valley = Array.from({ length: 4 }, () =>
+    Array.from({ length: 16 }, () => ({
+      subscriber: true,
+      bloom: perfect ? 3 : 2,
+      gifts: 0,
+    })),
+  )
+  game.startDay(GRAND_DAY)
+  assert.equal(game.houses.length, 64)
+  assert.equal(new Set(deliveryStreet(GRAND_DAY).map((s) => s.id)).size, 64)
+  assert.equal(game.targets.length, 0)
+  for (const kind of GRAND_HAZARDS)
+    assert.ok(game.hazards.some((h) => h.kind === kind))
+  assert.equal(readPetalSave(game.save)?.day, GRAND_DAY)
+  assert.equal(readPetalSave(game.save)?.valley?.length, 4)
+  for (const house of game.houses)
+    game.deliver(
+      house,
+      100,
+      'TEST',
+      { x: 0, y: house.y, vy: 0, t: 0 },
+      'mailbox',
+    )
+  game.by = game.routeEnd - 1
+  game.update(idle())
+  assert.equal(game.ending, perfect ? 'true' : 'normal')
+  assert.equal(readPetalSave(game.save)?.cleared, game.ending)
+  for (let i = 0; i < 720; i++) game.update(idle())
+  assert.ok(game.over)
+}
+{
+  const game = make(46)
+  game.startDay(GRAND_DAY)
+  game.hazards = []
+  game.by = game.routeEnd - 1
+  game.update(idle())
+  assert.ok(game.over, 'incomplete founding parade must not count as a win')
+}
+console.log(
+  'Petal Post: 64-house Grand Delivery, all hazards, checkpoint, both endings and missed-delivery failure',
+)

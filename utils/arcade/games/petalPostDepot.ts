@@ -1,4 +1,4 @@
-import { deliveryDay, deliveryStreet } from './petalPostPrimrose'
+import { GRAND_DAY, deliveryDay, deliveryStreet } from './petalPostPrimrose'
 
 export const DEPOT_ITEMS = [
   'satchel',
@@ -59,7 +59,8 @@ export function dayStamps(
   )
 }
 
-type Home = { subscriber: boolean; bloom: number; gifts: number }
+export type SavedHome = { subscriber: boolean; bloom: number; gifts: number }
+type Home = SavedHome
 export type PetalSave = {
   v: 1
   day: number
@@ -70,6 +71,8 @@ export type PetalSave = {
   homes: Home[]
   stamps: Record<string, number>
   continued: boolean
+  valley?: SavedHome[][]
+  cleared?: 'normal' | 'true'
 }
 const integer = (value: unknown, min: number, max: number): value is number =>
   typeof value === 'number' &&
@@ -84,7 +87,8 @@ export function isCheckpoint(day: number): boolean {
 export function readPetalSave(raw: unknown): PetalSave | null {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null
   const r = raw as Record<string, unknown>
-  if (r.v !== 1 || !integer(r.day, 1, 28) || !isCheckpoint(r.day)) return null
+  if (r.v !== 1 || !integer(r.day, 1, GRAND_DAY) || !isCheckpoint(r.day))
+    return null
   if (!integer(r.score, 0, 9_999_999) || !integer(r.lives, 1, 99)) return null
   const day = r.day
   if (!Array.isArray(r.homes) || r.homes.length !== deliveryStreet(day).length)
@@ -118,6 +122,30 @@ export function readPetalSave(raw: unknown): PetalSave | null {
       if (integer(value, 1, 15)) stamps[String(d)] = value
     }
   }
+  const valley: SavedHome[][] = Array.from({ length: 4 }, (_, district) => {
+    const row = Array.isArray(r.valley) ? r.valley[district] : undefined
+    if (
+      !Array.isArray(row) ||
+      row.length !== deliveryStreet((district + 1) * 7).length
+    )
+      return []
+    const valid = row.every(
+      (h) =>
+        h &&
+        typeof h === 'object' &&
+        typeof h.subscriber === 'boolean' &&
+        integer(h.bloom, 0, 3) &&
+        integer(h.gifts, 0, 2) &&
+        h.subscriber === h.bloom > 0,
+    )
+    return valid
+      ? row.map(({ subscriber, bloom, gifts }) => ({
+          subscriber,
+          bloom,
+          gifts,
+        }))
+      : []
+  })
   return {
     v: 1,
     day,
@@ -128,5 +156,9 @@ export function readPetalSave(raw: unknown): PetalSave | null {
     homes,
     stamps,
     continued: r.continued === true,
+    valley,
+    ...(r.cleared === 'normal' || r.cleared === 'true'
+      ? { cleared: r.cleared }
+      : {}),
   }
 }

@@ -89,6 +89,23 @@ try {
         game.stampBook = true
       })
       await snapshot('stamp-book')
+      await page.evaluate(() => {
+        const game = window.__petals.filter((entry) => !entry.demo).at(-1).game
+        game.startDay(29)
+        game.banner = null
+        game.by = game.houses[0].y + 75
+      })
+      await snapshot('valley-day')
+      for (const ending of ['normal', 'true']) {
+        await page.evaluate((ending) => {
+          const game = window.__petals
+            .filter((entry) => !entry.demo)
+            .at(-1).game
+          game.ending = ending
+          game.endingTicks = 0
+        }, ending)
+        await snapshot('valley-' + ending + '-ending')
+      }
       assert.deepEqual(errors, [])
     } finally {
       await context.close()

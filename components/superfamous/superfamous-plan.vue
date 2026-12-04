@@ -4,7 +4,9 @@
     class="@container kr-scroll flex h-full min-h-0 flex-col gap-3 overflow-y-auto p-3"
     data-testid="superfamous-plan"
   >
-    <div class="relative min-h-28 overflow-hidden border border-base-300 bg-base-200 p-4">
+    <div
+      class="relative min-h-28 overflow-hidden border border-base-300 bg-base-200 p-4"
+    >
       <img
         v-if="menuArt"
         :src="menuArt"
@@ -12,10 +14,10 @@
         class="absolute inset-0 size-full object-cover opacity-30"
       />
       <div class="relative">
-      <div class="flex flex-wrap items-center gap-2">
-        <h2 class="text-2xl font-black">{{ plan.heading }}</h2>
-        <span class="badge badge-warning">In development</span>
-      </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <h2 class="text-2xl font-black">{{ plan.heading }}</h2>
+          <span class="badge badge-warning">In development</span>
+        </div>
         <p class="mt-1 max-w-2xl text-sm opacity-85">{{ plan.summary }}</p>
       </div>
     </div>

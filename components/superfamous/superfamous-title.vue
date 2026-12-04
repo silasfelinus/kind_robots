@@ -232,7 +232,9 @@ import { sfFormArt } from '~/utils/superfamous/starter'
 const store = useSuperfamousStore()
 const userStore = useUserStore()
 const artStore = useSuperfamousArtStore()
-const splashArt = computed(() => artStore.src('splash') ?? artStore.src('splash-plain'))
+const splashArt = computed(
+  () => artStore.src('splash') ?? artStore.src('splash-plain'),
+)
 const avatarArt = computed(() => artStore.src('avatar'))
 const menu = computed(() =>
   SF_MENU.map((entry) => ({

@@ -1,10 +1,7 @@
 import { defineStore } from 'pinia'
 import { shallowRef } from 'vue'
 import { useUserStore } from './userStore'
-import {
-  SF_FRONT_ART_IDS,
-  type SfFrontArtKey,
-} from '~/utils/superfamous/art'
+import { SF_FRONT_ART_IDS, type SfFrontArtKey } from '~/utils/superfamous/art'
 
 type SfFrontImages = Partial<Record<SfFrontArtKey, string>>
 

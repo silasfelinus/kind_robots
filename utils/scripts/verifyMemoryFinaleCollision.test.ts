@@ -5,7 +5,6 @@ import {
   concludeFinaleCollisionFromJournal,
   finaleCollisionUnlocked,
   recoverFinaleCollisionFromJournal,
-  type FinaleWorld,
 } from '../memoryDungeon/finaleCollision'
 import {
   MEMORY_LAST_CHOICE,

@@ -1,76 +1,51 @@
-import {
-  signatureById,
-  type SignaturePowerId,
-} from '../cometAcademy/specialPowers'
+import type { SignaturePowerId } from '../cometAcademy/specialPowers'
+import evolution from './signatureEvolution.json'
 import { SF_NPC_DECK } from './deck'
 
 export const SF_POWER_LEVELS = [1, 2, 3] as const
 export type SfPowerLevel = (typeof SF_POWER_LEVELS)[number]
 
-export interface SfPowerSource {
-  id: 'character' | 'origin' | 'affinity' | 'wild'
+export interface SfLinePower {
+  level: SfPowerLevel
   name: string
-  detail: string
-  planned: number
-  written: number
+  hero: string
+  villain: string
 }
 
-export const SF_POWER_PLAN: SfPowerSource[] = [
+interface SfEvolution {
+  visual: string
+  powers: SfLinePower[]
+}
+
+const catalog = evolution as unknown as Record<SignaturePowerId, SfEvolution>
+
+export const SF_POWER_PLAN = [
   {
     id: 'character',
-    name: 'Character powers',
+    name: 'Signature powers',
     detail:
-      'Forty-eight characters, one power at each of three levels. Level 1 is written.',
-    planned: 144,
-    written: 48,
-  },
-  {
-    id: 'origin',
-    name: 'Power pools',
-    detail: 'Six powers, four at each level. Not tied to any one character.',
-    planned: 72,
-    written: 0,
-  },
-  {
-    id: 'affinity',
-    name: 'Affinity pools',
-    detail:
-      'Eight affinities, three at each level. Not tied to any one character.',
-    planned: 72,
-    written: 0,
-  },
-  {
-    id: 'wild',
-    name: 'Wild cards',
-    detail: 'Rare rule-benders, such as mind control that swaps two roles.',
-    planned: 12,
-    written: 0,
+      'Three powers per character, with a heroic and villainous face. Acquisition and balance are experimental; these are design drafts, not live effects.',
+    planned: SF_NPC_DECK.length * SF_POWER_LEVELS.length,
+    written: Object.values(catalog).reduce(
+      (sum, entry) => sum + entry.powers.length,
+      0,
+    ),
   },
 ]
 
 export function sfPowerTotals(): { planned: number; written: number } {
-  return SF_POWER_PLAN.reduce(
-    (sum, source) => ({
-      planned: sum.planned + source.planned,
-      written: sum.written + source.written,
-    }),
-    { planned: 0, written: 0 },
-  )
+  return {
+    planned: SF_POWER_PLAN[0]!.planned,
+    written: SF_POWER_PLAN[0]!.written,
+  }
 }
 
-export interface SfLinePower {
-  level: SfPowerLevel
-  name: string | null
-  text: string | null
+export function sfEvolution(signature: SignaturePowerId): SfEvolution {
+  return catalog[signature]
 }
 
 export function sfPowerLine(signature: SignaturePowerId): SfLinePower[] {
-  const first = signatureById(signature)
-  return SF_POWER_LEVELS.map((level) => ({
-    level,
-    name: level === 1 ? (first?.name ?? null) : null,
-    text: level === 1 && first ? `Can ${first.action}.` : null,
-  }))
+  return sfEvolution(signature).powers
 }
 
 export function sfOpenCharacterPowers(players: number): number {

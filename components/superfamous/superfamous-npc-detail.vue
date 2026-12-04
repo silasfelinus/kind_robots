@@ -129,20 +129,29 @@
     <superfamous-box :title="npc.alias + '\'s Blurbs'" tone="accent" sub>
       <p class="font-bold text-accent">About me:</p>
       <p>{{ npc.backstory }}</p>
-      <p class="mt-2 font-bold text-accent">Powers:</p>
-      <ul>
+      <p class="mt-2 font-bold text-accent">Signature evolution</p>
+      <p class="text-xs opacity-75">
+        Proposed powers, not the current Versus dice effects.
+      </p>
+      <ul class="mt-1 flex flex-col gap-2">
         <li v-for="power in powers" :key="power.level">
-          <span class="font-bold">Level {{ power.level }}:</span>
-          {{ power.name ?? 'to be written' }}
+          <span class="font-bold">
+            Level {{ power.level }} · {{ power.name }}
+          </span>
+          <template v-if="admin">
+            <p><strong>Hero:</strong> {{ power.hero }}</p>
+            <p><strong>Villain:</strong> {{ power.villain }}</p>
+          </template>
         </li>
       </ul>
-      <p class="opacity-70">
-        {{
-          npc.signature === store.me
-            ? 'These are yours as you grow.'
-            : 'Open for anyone to grab while nobody plays ' + npc.alias + '.'
-        }}
+      <p class="mt-2 opacity-70">
+        New powers from other characters are planned; acquisition limits are
+        still being tested.
       </p>
+      <template v-if="admin">
+        <p class="mt-2 font-bold text-accent">Visual redesign</p>
+        <p>{{ visual }}</p>
+      </template>
       <p class="mt-2 font-bold text-accent">If I ran this city:</p>
       <p>{{ npc.scheme.name }}. {{ npc.scheme.plan }}</p>
     </superfamous-box>
@@ -171,7 +180,7 @@
 import { computed } from 'vue'
 import { useSuperfamousStore } from '~/stores/superfamousStore'
 import { sfAttributeName } from '~/utils/superfamous/deck'
-import { sfPowerLine } from '~/utils/superfamous/powers'
+import { sfEvolution, sfPowerLine } from '~/utils/superfamous/powers'
 
 defineProps<{ admin?: boolean }>()
 
@@ -183,6 +192,7 @@ const active = computed(
     npc.value.roles[0]!,
 )
 const powers = computed(() => sfPowerLine(npc.value.signature))
+const visual = computed(() => sfEvolution(npc.value.signature).visual)
 const isReinforced = computed(
   () =>
     store.selectedReinforced &&

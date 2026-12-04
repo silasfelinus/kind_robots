@@ -13,8 +13,8 @@
             of {{ store.topFriends.length }} top friends.
           </span>
           Each slot is a role, and everyone can see your cast. A role is a role:
-          whoever takes it keeps it. Put tokens on a role in your bid to
-          reinforce it and unlock its upgraded bonus.
+          whoever takes it keeps it. Invest Rizz to unlock stronger role effects.
+          This profile is a preview, not an active match.
         </p>
         <div class="join" role="group" aria-label="Top Friends size">
           <button
@@ -32,6 +32,25 @@
         </div>
       </div>
 
+      <div class="mt-2 flex flex-wrap items-center gap-2 text-xs">
+        <label for="sf-preview-rizz" class="font-bold">Preview Rizz</label>
+        <select
+          id="sf-preview-rizz"
+          class="select select-xs"
+          :value="store.previewRizz"
+          @change="changeRizz"
+        >
+          <option
+            v-for="n in 6"
+            :key="n"
+            :value="n - 1"
+            :disabled="n - 1 < spent"
+          >
+            {{ n - 1 }}
+          </option>
+        </select>
+        <span>{{ store.previewRizzLeft }} unspent · Level 2 at 1, level 3 at 3 total</span>
+      </div>
       <ol class="mt-2 grid grid-cols-2 gap-2 @min-[26rem]:grid-cols-4">
         <li
           v-for="entry in store.topFriends"
@@ -68,20 +87,20 @@
             {{ entry.slot.invite }}
           </span>
           <span
-            v-else-if="entry.reinforced"
-            class="badge badge-xs badge-accent"
+            v-else-if="entry.npc"
+            class="text-xs font-bold"
             :data-testid="'superfamous-reinforced-' + entry.slot.id"
           >
-            Reinforced
+            Lv {{ entry.level }} · {{ entry.points }}/3
           </span>
           <button
-            v-else-if="entry.canReinforce"
+            v-if="entry.canReinforce"
             type="button"
             class="link text-[0.65rem] link-primary"
             :data-testid="'superfamous-reinforce-' + entry.slot.id"
             @click="store.reinforce(entry.slot.id)"
           >
-            Reinforce · {{ cost }} tokens
+            Invest 1 Rizz
           </button>
         </li>
       </ol>
@@ -101,12 +120,14 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useSuperfamousStore } from '~/stores/superfamousStore'
-import { SF_REINFORCE_COST } from '~/utils/superfamous/deck'
 import { SF_TOP_SIZES } from '~/utils/superfamous/profile'
 
 const store = useSuperfamousStore()
 const sizes = SF_TOP_SIZES
-const cost = SF_REINFORCE_COST
+const spent = computed(() => Object.values(store.rolePoints).reduce((a, b) => a + b, 0))
+function changeRizz(event: Event) {
+  store.setPreviewRizz(Number((event.target as HTMLSelectElement).value))
+}
 const filled = computed(
   () => store.topFriends.filter((entry) => entry.npc).length,
 )

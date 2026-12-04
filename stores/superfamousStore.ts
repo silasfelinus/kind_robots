@@ -16,7 +16,8 @@ import {
 import {
   parseSfProfile,
   sfAssignFriend,
-  sfCanReinforce,
+  sfProfileCanInvest,
+  sfProfileRizzLeft,
   sfEmptyTopFriends,
   sfOpenSlot,
   sfRemoveFriend,
@@ -135,6 +136,9 @@ export const useSuperfamousStore = defineStore('superfamous', () => {
   const topSize = ref<SfTopSize>(4)
   const friends = reactive<SfTopFriends>(sfEmptyTopFriends())
   const reinforced = ref<SfSlotId[]>([])
+  const previewRizz = ref(3)
+  const rolePoints = ref<Partial<Record<SfSlotId, number>>>({})
+  const previewRizzLeft = computed(() => sfProfileRizzLeft(previewRizz.value, rolePoints.value))
   const villainDay = ref(0)
   const me = ref<SignaturePowerId | null>(null)
   const starterSeed = ref(1)
@@ -165,7 +169,7 @@ export const useSuperfamousStore = defineStore('superfamous', () => {
   })
   const topFriends = computed(() =>
     sfTopFriendEntries(
-      { size: topSize.value, friends, reinforced: reinforced.value },
+      { size: topSize.value, friends, reinforced: reinforced.value, previewRizz: previewRizz.value, rolePoints: rolePoints.value },
       villain.value,
     ),
   )
@@ -195,6 +199,8 @@ export const useSuperfamousStore = defineStore('superfamous', () => {
       topSize.value = profile.size
       Object.assign(friends, profile.friends)
       reinforced.value = profile.reinforced
+      previewRizz.value = profile.previewRizz
+      rolePoints.value = profile.rolePoints
       me.value = profile.me
     } catch {
       storageWarning.value =
@@ -227,6 +233,8 @@ export const useSuperfamousStore = defineStore('superfamous', () => {
           friends,
           me: me.value,
           reinforced: reinforced.value,
+          previewRizz: previewRizz.value,
+          rolePoints: rolePoints.value,
         }),
       )
       storageWarning.value = ''
@@ -251,12 +259,23 @@ export const useSuperfamousStore = defineStore('superfamous', () => {
   function clearFriends() {
     Object.assign(friends, sfEmptyTopFriends())
     reinforced.value = []
+    rolePoints.value = {}
     saveProfile()
   }
 
   function reinforce(slotId: SfSlotId) {
-    if (!sfCanReinforce(friends, reinforced.value, slotId)) return
-    reinforced.value = [...reinforced.value, slotId]
+    if (!sfProfileCanInvest(friends, rolePoints.value, previewRizz.value, slotId)) return
+    rolePoints.value[slotId] = (rolePoints.value[slotId] ?? 0) + 1
+    if (!reinforced.value.includes(slotId))
+      reinforced.value = [...reinforced.value, slotId]
+    saveProfile()
+  }
+
+  function setPreviewRizz(value: number) {
+    if (!Number.isInteger(value) || value < 0 || value > 5) return
+    const spent = Object.values(rolePoints.value).reduce((a, b) => a + b, 0)
+    if (value < spent) return
+    previewRizz.value = value
     saveProfile()
   }
 
@@ -273,6 +292,7 @@ export const useSuperfamousStore = defineStore('superfamous', () => {
     if (held) {
       Object.assign(friends, sfRemoveFriend(friends, held.id))
       reinforced.value = reinforced.value.filter((id) => id !== held.id)
+      delete rolePoints.value[held.id]
     }
     me.value = signature
     saveProfile()
@@ -392,6 +412,10 @@ export const useSuperfamousStore = defineStore('superfamous', () => {
     friendComments,
     selectedSlot,
     selectedReinforced,
+    previewRizz,
+    previewRizzLeft,
+    rolePoints,
+    setPreviewRizz,
     selectedRoleStatus,
     load,
     saveSettings,

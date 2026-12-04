@@ -50,6 +50,8 @@ export const BLUEBELL_GEN2_ART = {
   vista8: { path: `${ROOT}/vistas/world-8.webp`, job: 43433, image: 251346 },
 } as const satisfies Record<string, PlumberKeeper>
 
+// Rustbolt Keep's mid-boss (Conductor FOREMAN-FLANGE ledger, both poses kept
+// 2026-12-04 PT). Opt-in keys; savePlumberArt.ts mirrors the left-facing art.
 export const FOREMAN_DELIVERY_CANDIDATES = {
   foremanIdle: {
     path: `${ROOT}/bosses/foreman-flange-idle.webp`,

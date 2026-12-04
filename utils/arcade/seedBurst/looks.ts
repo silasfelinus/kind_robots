@@ -259,7 +259,12 @@ export function paintWall(
     k.fillRect(px, py + TILE - 1, TILE, 1)
     return
   }
-  const ramp = season === 'winter' ? RAMPS.sky : season === 'spring' ? RAMPS.rust : RAMPS.earth
+  const ramp =
+    season === 'winter'
+      ? RAMPS.sky
+      : season === 'spring'
+        ? RAMPS.rust
+        : RAMPS.earth
   k.fillStyle = ramp[0]
   k.fillRect(px, py, TILE, TILE)
   for (let r = 0; r < 4; r++) {

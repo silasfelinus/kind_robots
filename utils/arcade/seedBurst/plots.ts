@@ -724,5 +724,20 @@ export function parseMask(mask: readonly string[]): ParsedMask {
       else if (ch === 'P') ponds.push(k)
       else if (FLOWS[ch]) channels.set(k, FLOWS[ch]!)
     }
-  return { stone, hedge, maybe, heap, cans, glass, mushrooms, valves, channels, leaves, apples, ice, snow, ponds }
+  return {
+    stone,
+    hedge,
+    maybe,
+    heap,
+    cans,
+    glass,
+    mushrooms,
+    valves,
+    channels,
+    leaves,
+    apples,
+    ice,
+    snow,
+    ponds,
+  }
 }

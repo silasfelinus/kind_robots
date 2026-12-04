@@ -1,48 +1,66 @@
 <template>
-  <superfamous-box
+  <section
     v-if="game.match"
-    title="The final edition"
-    tone="accent"
+    class="kr-scroll @container min-h-0 flex-1 overflow-y-auto p-2 @min-[40rem]:p-4"
     data-testid="superfamous-match-end"
   >
-    <div class="@container">
-      <p class="text-sm font-black" data-testid="superfamous-verdict">
-        {{ verdict }}
+    <div class="sf-paper mx-auto max-w-4xl px-3 py-2 @min-[40rem]:px-5">
+      <p class="sf-masthead sf-t-xl pb-1">The Daily Fame</p>
+      <p class="sf-newsline sf-t-xs border-t-0 py-1 text-center uppercase">
+        Final edition · Round {{ game.match.round }} · Doom
+        {{ game.match.doom }}
       </p>
-      <ol class="mt-2 grid gap-2 @min-[44rem]:grid-cols-2">
+      <h2
+        class="sf-headline sf-t-2xl border-y-2 border-[#1b1410] py-2 text-center"
+        data-testid="superfamous-verdict"
+      >
+        {{ headline }}
+      </h2>
+      <p class="sf-newsline sf-t-md border-t-0 py-2 text-center">
+        {{ subhead }}
+      </p>
+
+      <ol
+        class="grid grid-cols-1 gap-3 pt-1 @min-[30rem]:grid-cols-2 @min-[52rem]:grid-cols-[repeat(var(--cols),minmax(0,1fr))]"
+        :style="{ '--cols': table.length }"
+      >
         <li
           v-for="entry in table"
-          :key="entry.seat"
-          class="flex min-w-0 gap-2 border p-1.5"
-          :class="entry.place === 1 ? 'border-accent' : 'border-base-300'"
+          :key="entry.key"
+          class="flex min-w-0 items-center gap-3 @min-[52rem]:flex-col @min-[52rem]:text-center"
+          :style="entry.tone"
         >
-          <span class="block size-16 shrink-0 overflow-hidden bg-base-300">
-            <img
-              v-if="entry.art"
-              :src="entry.art"
-              alt=""
-              class="size-full object-cover object-top"
-            />
+          <span class="relative shrink-0">
+            <span
+              class="sf-medal w-16 @min-[52rem]:w-24"
+              :class="{ 'is-villain': entry.villain }"
+            >
+              <img v-if="entry.art" :src="entry.art" alt="" />
+            </span>
+            <span
+              class="sf-place sf-t-md absolute -top-1 -left-1"
+              :class="{ 'is-first': entry.rank === 1 }"
+            >
+              {{ entry.rank }}
+            </span>
           </span>
           <div class="min-w-0">
-            <p class="font-black">
-              {{ entry.rank }}. {{ entry.name }}
-              <span v-if="entry.player" class="badge badge-xs badge-accent">
-                {{ entry.player }}
-              </span>
+            <p class="sf-headline sf-t-lg">{{ entry.name }}</p>
+            <p v-if="entry.player" class="sf-t-xs font-bold uppercase">
+              {{ entry.player }}
             </p>
-            <p>
-              <span class="font-bold text-error">{{ entry.renown }}</span>
-              fans · {{ entry.form }} · {{ entry.tier }}
-            </p>
-            <p class="opacity-80">
+            <p class="sf-newsline sf-t-sm border-t-0">{{ entry.line }}</p>
+            <p class="sf-newsline sf-t-xs border-t-0 opacity-80">
               {{ entry.record }}
             </p>
-            <p v-if="entry.awards.length" class="flex flex-wrap gap-1">
+            <p
+              v-if="entry.awards.length"
+              class="mt-1 flex flex-wrap gap-1 @min-[52rem]:justify-center"
+            >
               <span
                 v-for="award in entry.awards"
                 :key="award"
-                class="badge badge-xs badge-accent"
+                class="sf-rosette"
               >
                 {{ award }}
               </span>
@@ -50,80 +68,106 @@
           </div>
         </li>
       </ol>
-      <ul class="mt-2 list-disc pl-5 opacity-80">
+
+      <ul
+        class="sf-newsline sf-t-xs mt-3 grid gap-x-4 gap-y-0.5 pt-2 @min-[40rem]:grid-cols-2"
+      >
         <li v-for="award in awards" :key="award.name">
-          {{ award.name }}: {{ award.text }}, {{ award.renown }} Renown.
+          <span class="font-bold">{{ award.name }}:</span>
+          {{ award.text }}, {{ award.renown }} Renown.
         </li>
       </ul>
+    </div>
+    <p class="mt-4 text-center">
       <button
         type="button"
-        class="btn mt-2 btn-sm btn-accent"
+        class="sf-marquee"
         data-testid="superfamous-again"
         @click="game.start()"
       >
         Play again
       </button>
-    </div>
-  </superfamous-box>
+    </p>
+  </section>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useSuperfamousMatchStore } from '~/stores/superfamousMatchStore'
-import { sfNpc } from '~/utils/superfamous/deck'
-import { SF_AWARDS, sfTier } from '~/utils/superfamous/match'
-import {
-  SF_TIER_NAMES,
-  sfCount,
-  sfSeatArt,
-  sfSeatForm,
-  sfSeatPlayer,
-} from '~/utils/superfamous/matchView'
+import { sfNpc, sfPortrait } from '~/utils/superfamous/deck'
+import { SF_AWARDS } from '~/utils/superfamous/match'
+import { sfCount, sfSeatFace } from '~/utils/superfamous/matchView'
 
 const game = useSuperfamousMatchStore()
 const awards = Object.values(SF_AWARDS)
-const villain = computed(() =>
-  game.match?.villain ? sfNpc(game.match.villain).villainAlias : 'The villain',
-)
+const villain = computed(() => {
+  const signature = game.match?.villain
+  return {
+    name: signature ? sfNpc(signature).villainAlias : 'The villain',
+    art: signature ? sfPortrait(signature, 'villain') : null,
+  }
+})
 const table = computed(() => {
   const match = game.match
   if (!match) return []
   const behind = match.stopped ? 0 : 1
-  return game.standings.map((entry) => {
-    const seat = match.seats[entry.seat]!
-    return {
-      seat: entry.seat,
-      place: entry.place,
-      rank: entry.place + behind,
-      renown: entry.renown,
-      name: seat.name,
-      player: sfSeatPlayer(match, entry.seat),
-      art: sfSeatArt(seat),
-      form: sfSeatForm(seat),
-      tier: SF_TIER_NAMES[sfTier(seat.morality)],
-      record:
-        sfCount(seat.headlines, 'quest', 'quests') +
-        ' won · ' +
-        sfCount(
-          Object.values(seat.roles).filter(Boolean).length,
-          'top friend',
-          'top friends',
-        ),
-      awards: seat.awards,
-    }
+  const rows = game.standings.flatMap((entry) => {
+    const seat = match.seats[entry.seat]
+    const face = sfSeatFace(match, entry.seat)
+    if (!seat || !face) return []
+    return [
+      {
+        key: 'seat-' + entry.seat,
+        rank: entry.place + behind,
+        name: face.name,
+        player: face.player,
+        art: face.art,
+        tone: face.tone,
+        villain: false,
+        line:
+          entry.renown + ' Renown · ' + face.formName + ' · ' + face.tierName,
+        record:
+          sfCount(seat.headlines, 'quest', 'quests') +
+          ' won · ' +
+          sfCount(
+            Object.values(seat.roles).filter(Boolean).length,
+            'top friend',
+            'top friends',
+          ),
+        awards: seat.awards,
+      },
+    ]
   })
+  if (match.stopped) return rows
+  return [
+    {
+      key: 'villain',
+      rank: 1,
+      name: villain.value.name,
+      player: '',
+      art: villain.value.art,
+      tone: {},
+      villain: true,
+      line: 'Grand Villain · won the city',
+      record: 'Nobody stopped the Final Confrontation.',
+      awards: [],
+    },
+    ...rows,
+  ]
 })
-const verdict = computed(() => {
-  const best = table.value[0]
-  if (!best) return ''
+const best = computed(() => table.value.find((entry) => !entry.villain))
+const headline = computed(() =>
+  game.match?.stopped
+    ? villain.value.name + ' stopped'
+    : villain.value.name + ' wins the city',
+)
+const subhead = computed(() => {
+  if (!best.value) return ''
   return game.match?.stopped
-    ? villain.value +
-        ' was stopped. ' +
-        best.name +
-        ' is the most famous hero in the city.'
-    : villain.value +
-        ' won the city and tops the standings. ' +
-        best.name +
+    ? best.value.name + ' is the most famous hero in the city.'
+    : villain.value.name +
+        ' tops the standings. ' +
+        best.value.name +
         ' is the best of the rest.'
 })
 </script>

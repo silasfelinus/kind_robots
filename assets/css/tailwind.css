@@ -225,6 +225,55 @@
 }
 
 /*
+ * ── SUPERFAMOUS — the match table under marquee lights ────────────────
+ *
+ * Applied to the whole shell while a Versus match is on the table, via
+ * `<shell-console-theme theme="superfamous">` in superfamous-versus.vue.
+ * Silas, 2026-12-03: the match "looks very much like a web app, not a video
+ * game digital board game". The profile pages keep the site theme; the table
+ * goes dark so painted cards and pieces carry the screen. Tokens: night
+ * violet felt, marquee gold, flashbulb magenta, spotlight cyan.
+ */
+@plugin "daisyui/theme" {
+  name: 'superfamous';
+  default: false;
+  prefersdark: false;
+  color-scheme: dark;
+
+  --color-base-100: oklch(20% 0.07 295); /* felt under the lamps */
+  --color-base-200: oklch(15% 0.055 295); /* the dark of the room */
+  --color-base-300: oklch(30% 0.08 298); /* wells and dividers */
+  --color-base-content: oklch(95% 0.02 85);
+
+  --color-primary: oklch(84% 0.15 85); /* marquee gold */
+  --color-primary-content: oklch(20% 0.05 295);
+  --color-secondary: oklch(70% 0.22 355); /* flashbulb magenta */
+  --color-secondary-content: oklch(16% 0.04 355);
+  --color-accent: oklch(83% 0.12 200); /* spotlight cyan */
+  --color-accent-content: oklch(18% 0.04 220);
+  --color-neutral: oklch(24% 0.07 295);
+  --color-neutral-content: oklch(95% 0.02 85);
+
+  --color-info: oklch(83% 0.12 200);
+  --color-info-content: oklch(18% 0.04 220);
+  --color-success: oklch(84% 0.17 150);
+  --color-success-content: oklch(20% 0.05 150);
+  --color-warning: oklch(84% 0.15 85);
+  --color-warning-content: oklch(20% 0.05 85);
+  --color-error: oklch(68% 0.22 20);
+  --color-error-content: oklch(97% 0.01 20);
+
+  --radius-selector: 0.5rem;
+  --radius-field: 0.6rem;
+  --radius-box: 0.85rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 1;
+  --noise: 0;
+}
+
+/*
  * ── SLIME CITY — the Combat Systems Lab console ───────────────────────
  *
  * Applied to the WHOLE SHELL (app.vue `data-theme` on .kr-shell) while

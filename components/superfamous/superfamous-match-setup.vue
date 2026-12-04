@@ -1,76 +1,139 @@
 <template>
-  <superfamous-box
-    title="Versus: eight rounds of sealed bids"
+  <section
+    class="kr-scroll @container h-full overflow-y-auto p-3"
     data-testid="superfamous-match-setup"
   >
-    <div class="flex flex-wrap items-center gap-2">
-      <span class="w-40 font-bold">Seats at the table</span>
-      <div class="join" role="group" aria-label="Seats at the table">
-        <button
-          v-for="count in seatChoices"
-          :key="count"
-          type="button"
-          class="btn join-item btn-xs"
-          :class="game.seatCount === count ? 'btn-primary' : 'btn-ghost'"
-          :aria-pressed="game.seatCount === count"
-          :data-testid="'superfamous-seats-' + count"
-          @click="game.setSeats(count)"
-        >
-          {{ count }}
-        </button>
-      </div>
-    </div>
-    <div class="mt-1 flex flex-wrap items-center gap-2">
-      <span class="w-40 font-bold">Players on this device</span>
-      <div class="join" role="group" aria-label="Players on this device">
-        <button
-          v-for="count in game.seatCount"
-          :key="count"
-          type="button"
-          class="btn join-item btn-xs"
-          :class="game.humanCount === count ? 'btn-primary' : 'btn-ghost'"
-          :aria-pressed="game.humanCount === count"
-          :data-testid="'superfamous-humans-' + count"
-          @click="game.setHumans(count)"
-        >
-          {{ count }}
-        </button>
-      </div>
-      <span class="opacity-70">
-        {{ rivals }}
-      </span>
-    </div>
-    <button
-      type="button"
-      class="btn mt-2 btn-sm btn-accent"
-      data-testid="superfamous-match-start"
-      @click="game.start()"
+    <div
+      class="mx-auto grid min-h-full max-w-5xl content-center items-center gap-3 @min-[48rem]:grid-cols-2 @min-[48rem]:gap-6"
     >
-      Deal me in
-    </button>
+      <div class="sf-poster aspect-[16/10] @min-[48rem]:aspect-[4/5]">
+        <img :src="poster" alt="" />
+        <span class="sf-poster-scrim"></span>
+        <div class="absolute inset-x-0 bottom-0 p-3 text-center">
+          <p class="sf-caps">Superfamous</p>
+          <h2 class="sf-display sf-gilt sf-t-2xl">Versus</h2>
+          <p class="sf-t-sm">With great power comes great publicity.</p>
+        </div>
+      </div>
 
-    <h3 class="mt-3 font-bold">How it plays</h3>
-    <ol class="mt-1 list-decimal space-y-0.5 pl-5">
-      <li v-for="line in rules" :key="line">{{ line }}</li>
-    </ol>
-    <p class="mt-2 opacity-70">
-      This build is one device: play the CPU, or pass it between friends. Online
-      play against friends comes later.
-    </p>
-  </superfamous-box>
+      <div class="sf-panel p-3 @min-[48rem]:p-4">
+        <p class="sf-caps">Tonight's table</p>
+        <ul class="mt-2 flex justify-center gap-3" aria-label="Seats">
+          <li
+            v-for="chair in chairs"
+            :key="chair.index"
+            class="w-20 text-center"
+            :style="chair.tone"
+          >
+            <span
+              class="sf-medal is-mark mx-auto w-14"
+              :class="{ 'is-open': !chair.label }"
+            >
+              <span class="sf-display sf-t-md" aria-hidden="true">
+                {{ chair.mark }}
+              </span>
+            </span>
+            <span class="sf-caps mt-1 block truncate">
+              {{ chair.label || 'Empty' }}
+            </span>
+          </li>
+        </ul>
+
+        <div class="mt-3 flex flex-wrap items-center gap-2">
+          <span class="sf-caps w-36">Seats at the table</span>
+          <div
+            class="flex gap-1.5"
+            role="group"
+            aria-label="Seats at the table"
+          >
+            <button
+              v-for="count in seatChoices"
+              :key="count"
+              type="button"
+              class="sf-ghost"
+              :class="{ 'is-on': game.seatCount === count }"
+              :aria-pressed="game.seatCount === count"
+              :data-testid="'superfamous-seats-' + count"
+              @click="game.setSeats(count)"
+            >
+              {{ count }}
+            </button>
+          </div>
+        </div>
+        <div class="mt-2 flex flex-wrap items-center gap-2">
+          <span class="sf-caps w-36">People on this device</span>
+          <div
+            class="flex gap-1.5"
+            role="group"
+            aria-label="People on this device"
+          >
+            <button
+              v-for="count in game.seatCount"
+              :key="count"
+              type="button"
+              class="sf-ghost"
+              :class="{ 'is-on': game.humanCount === count }"
+              :aria-pressed="game.humanCount === count"
+              :data-testid="'superfamous-humans-' + count"
+              @click="game.setHumans(count)"
+            >
+              {{ count }}
+            </button>
+          </div>
+        </div>
+
+        <p class="mt-4 text-center">
+          <button
+            type="button"
+            class="sf-marquee"
+            data-testid="superfamous-match-start"
+            @click="game.start()"
+          >
+            Deal me in
+          </button>
+        </p>
+
+        <details class="sf-well sf-t-xs mt-4 px-2 py-1.5">
+          <summary class="sf-caps cursor-pointer">How it plays</summary>
+          <ol class="mt-1 list-decimal space-y-0.5 pl-5">
+            <li v-for="line in rules" :key="line">{{ line }}</li>
+          </ol>
+          <p class="sf-dim mt-1">
+            This build is one device: play the CPU, or pass it between friends.
+            Online play against friends comes later.
+          </p>
+        </details>
+      </div>
+    </div>
+  </section>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useSuperfamousMatchStore } from '~/stores/superfamousMatchStore'
+import { SF_INTERIM_CARD_ART } from '~/utils/superfamous/art'
+import { sfSeatTone } from '~/utils/superfamous/matchView'
+import { SF_MAX_SEATS } from '~/utils/superfamous/starter'
 
 const game = useSuperfamousMatchStore()
+const poster = SF_INTERIM_CARD_ART
 const seatChoices = [2, 3, 4]
-const rivals = computed(() => {
-  const count = game.seatCount - game.humanCount
-  if (count === 0) return 'No CPU rivals.'
-  return count === 1 ? 'One CPU rival.' : count + ' CPU rivals.'
-})
+const chairs = computed(() =>
+  Array.from({ length: SF_MAX_SEATS }, (_, index) => {
+    const human = index < game.humanCount
+    const taken = index < game.seatCount
+    let label = ''
+    if (taken && human)
+      label = game.humanCount === 1 ? 'You' : 'Player ' + (index + 1)
+    else if (taken) label = 'CPU'
+    return {
+      index,
+      label,
+      mark: taken ? (human ? '★' : 'CPU') : '',
+      tone: sfSeatTone(index),
+    }
+  }),
+)
 const rules = [
   'Pick who you are from a hand nobody else was dealt.',
   'Each round, split your tokens across the cards in secret. Leftovers work the Day Job for Credits.',

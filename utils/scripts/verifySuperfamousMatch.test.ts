@@ -33,7 +33,14 @@ import {
   type SfMatch,
   type SfSeatConfig,
 } from '../superfamous/match'
-import { sfCount, sfSeatPlayer } from '../superfamous/matchView'
+import {
+  sfCardPrizes,
+  sfCount,
+  sfResultFace,
+  sfSeatFace,
+  sfSeatPlayer,
+  sfSeatTone,
+} from '../superfamous/matchView'
 import { SF_QUEST_DECK } from '../superfamous/quests'
 
 const unique = (values: string[]) => new Set(values).size === values.length
@@ -351,6 +358,33 @@ assert.equal(sfSubmitBid(table, 0, bid), null)
 assert.ok(sfResolveRound(table))
 assert.equal(table.phase, 'reveal')
 sfCpuAct(table)
+assert.equal(table.results.length, table.board.length)
+for (const result of table.results) {
+  const face = sfResultFace(table, result)
+  assert.ok(face.stamp, result.card)
+  assert.equal(face.lines.length, result.showings.length)
+  assert.equal(face.winner?.index ?? null, result.winner)
+  assert.equal(face.quiet, !result.showings.length && !face.bad)
+  if (!result.showings.length && face.card.kind === 'quest')
+    assert.ok(face.bad, 'an ignored quest is bad news')
+  if (result.need !== null) {
+    assert.equal(face.score, result.total + ' of ' + result.need)
+    assert.equal(face.bad, !result.success)
+    assert.deepEqual(sfCardPrizes(table, face.card, face.need), [
+      { icon: 'team', text: 'Together: ' + result.need },
+    ])
+  } else assert.ok(sfCardPrizes(table, face.card).length > 0)
+  assert.equal(
+    face.lines.filter((line) => line.won).length > 0,
+    result.need !== null ? Boolean(result.success) : result.winner !== null,
+  )
+}
+const seated = sfSeatFace(table, 0)!
+assert.equal(seated.name, table.seats[0]!.name)
+assert.equal(seated.roles.length, SF_PLAY_ROLES.length)
+assert.deepEqual(seated.tone, sfSeatTone(0))
+assert.notDeepEqual(sfSeatTone(1), sfSeatTone(0))
+assert.equal(sfSeatFace(table, 9), null)
 assert.ok(table.pending.every((entry) => entry.seat === 0))
 if (table.pending.length) {
   assert.equal(sfNextRound(table), false)
@@ -380,12 +414,39 @@ for (const name of [
   'superfamous-match-card',
   'superfamous-match-board',
   'superfamous-match-reveal',
+  'superfamous-match-news',
   'superfamous-match-end',
 ]) {
   const source = readFileSync(`components/superfamous/${name}.vue`, 'utf8')
   assert.ok(!source.includes('localStorage'), name)
   assert.ok(!source.includes('$fetch'), name)
+  assert.ok(
+    !/[\s"'](btn|badge|join-item|superfamous-box)[\s"'-]/.test(source),
+    name + ' is a game table, not form controls',
+  )
 }
+const versus = readFileSync(
+  'components/superfamous/superfamous-versus.vue',
+  'utf8',
+)
+assert.ok(versus.includes('<shell-console-theme theme="superfamous"'))
+assert.ok(versus.includes('superfamous-table.css'))
+assert.ok(versus.includes('class="sf-table'))
+assert.ok(
+  readFileSync('assets/css/tailwind.css', 'utf8').includes(
+    "name: 'superfamous';",
+  ),
+)
+const tableCss = readFileSync('assets/css/superfamous-table.css', 'utf8')
+for (const piece of ['.sf-card', '.sf-chip', '.sf-shield', '.sf-medal'])
+  assert.ok(tableCss.includes('\n' + piece + ' {'), piece)
+assert.ok(
+  tableCss
+    .split('\n')
+    .filter((line) => /^[.@a-z]/.test(line) && line.includes('{'))
+    .every((line) => line.startsWith('.sf-') || line.startsWith('@container')),
+  'every table rule is scoped under an sf- class',
+)
 assert.ok(
   readFileSync('pages/play/superfamous.vue', 'utf8').includes(
     '<superfamous-versus',

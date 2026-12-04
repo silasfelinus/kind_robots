@@ -36,6 +36,8 @@ export const useSuperfamousMatchStore = defineStore('superfamousMatch', () => {
   const bid = reactive<SfBid>(sfEmptyBid())
   const storageWarning = ref('')
   const loaded = ref(false)
+  const inspect = ref('')
+  const hovered = ref('')
 
   const activeIndex = computed(() => {
     const current = match.value
@@ -89,6 +91,10 @@ export const useSuperfamousMatchStore = defineStore('superfamousMatch', () => {
   const standings = computed(() =>
     match.value ? sfStandings(match.value) : [],
   )
+  const looked = computed(() => {
+    const id = hovered.value || inspect.value
+    return cards.value.find((card) => card.id === id) ?? null
+  })
 
   function without(record: Record<string, number>, id: string) {
     return Object.fromEntries(
@@ -98,6 +104,34 @@ export const useSuperfamousMatchStore = defineStore('superfamousMatch', () => {
 
   function resetBid() {
     Object.assign(bid, sfEmptyBid())
+    inspect.value = ''
+    hovered.value = ''
+  }
+
+  function look(id: string) {
+    inspect.value = id
+  }
+
+  function peek(id: string) {
+    hovered.value = id
+  }
+
+  function canPlace(id: string) {
+    const card = cards.value.find((entry) => entry.id === id)
+    if (!card || !bidding.value) return false
+    return left.value >= (bid.tokens[id] ? 1 : card.min)
+  }
+
+  function canShield(id: string) {
+    return bidding.value && Boolean(bid.tokens[id]) && armorLeft.value > 0
+  }
+
+  function tap(id: string) {
+    if (inspect.value !== id) {
+      inspect.value = id
+      return
+    }
+    if (canPlace(id)) addTokens(id, 1)
   }
 
   function save() {
@@ -243,6 +277,13 @@ export const useSuperfamousMatchStore = defineStore('superfamousMatch', () => {
     armorLeft,
     bidError,
     standings,
+    inspect,
+    looked,
+    look,
+    peek,
+    tap,
+    canPlace,
+    canShield,
     load,
     setSeats,
     setHumans,

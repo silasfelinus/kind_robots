@@ -740,6 +740,25 @@ export function tourStep(index: number): CampaignStep {
   }
 }
 
+/** Resolve a single authored gated plot, preserving its own terrain and season. */
+export function practiceStep(id: string, index = 0, loop = 0): CampaignStep {
+  const seasons = [...SEASONS, MIDNIGHT_SEASON]
+  const season = seasons.find((s) => s.plots.some((p) => p.id === id))
+  const plot = season?.plots.find((p) => p.id === id)
+  if (!season || !plot) throw new Error('Unknown Seed Burst plot')
+  const position = season.plots.indexOf(plot)
+  return {
+    index,
+    season,
+    seasonNumber: seasons.indexOf(season),
+    inSeason:
+      season.id === 'midnight' || position < 3 ? position : position + 1,
+    lap: loop,
+    kind: 'plot',
+    plan: planPlot(plot, loop),
+  }
+}
+
 export type ParsedMask = {
   stone: readonly boolean[]
   /** 'H' tiles: always a hedge. */

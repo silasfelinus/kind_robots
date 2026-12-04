@@ -17,6 +17,8 @@ export type SeedSave = {
   /** Seasons completed before the one to resume (laps included). */
   season: number
   midnight?: boolean
+  cleared?: boolean
+  trialTimes?: Record<string, number>
   score: number
   spares: number
   /** Seeds to spend in the Potting Shed. */
@@ -54,6 +56,15 @@ export function readSeedSave(raw: unknown): SeedSave | null {
         ),
       ]
     : []
+  const trialTimes: Record<string, number> = {}
+  const rawTimes = r.trialTimes
+  if (rawTimes && typeof rawTimes === 'object' && !Array.isArray(rawTimes)) {
+    for (const id of known) {
+      const value = (rawTimes as Record<string, unknown>)[id]
+      if (count(value, 60 * 60 * 60) && Number(value) > 0)
+        trialTimes[id] = Number(value)
+    }
+  }
   const pouch = Array.isArray(r.pouch)
     ? VARIETIES.filter((v) => (r.pouch as unknown[]).includes(v))
     : []
@@ -64,6 +75,8 @@ export function readSeedSave(raw: unknown): SeedSave | null {
         ? SEASONS.length
         : (r.season as number) % SEASONS.length,
     midnight: r.midnight === true && midnightUnlocked(new Set(golden)),
+    cleared: r.cleared === true,
+    trialTimes,
     score: r.score as number,
     spares: count(r.spares, MAX_SAVED_SPARES) ? (r.spares as number) : 2,
     seeds: count(r.seeds, MAX_SEEDS) ? (r.seeds as number) : 0,

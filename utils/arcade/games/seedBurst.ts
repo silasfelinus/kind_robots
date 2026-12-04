@@ -127,6 +127,7 @@ import {
   campaignStep,
   midnightUnlocked,
   parseMask,
+  practiceStep,
   tourStep,
 } from '../seedBurst/plots'
 import type {
@@ -912,6 +913,17 @@ class SeedBurst implements ArcadeGameInstance {
   private litLamps = new Set<number>()
   private ending: 'normal' | 'true' | null = null
   private endingTicks = 0
+  private mode: 'tour' | 'endless' | 'trial' = 'tour'
+  private modeMenu = false
+  private modeCursor = 0
+  private trialMenu = false
+  private trialCursor = 0
+  private trialTicks = 0
+  private trialResult = false
+  private clearedTour = false
+  private trialTimes: Record<string, number> = {}
+  private endlessBag: string[] = []
+  private endlessLast = ''
   /** A golden-seed hint bought for this season: the golden seed's hedge glints. */
   private hint = false
   private saved: SeedSave | null = null
@@ -957,6 +969,9 @@ class SeedBurst implements ArcadeGameInstance {
     if (stored) {
       this.goldenFound = new Set(stored.golden)
       this.medals = { ...stored.medals }
+      this.clearedTour = stored.cleared === true
+      this.trialTimes = { ...stored.trialTimes }
+      this.modeMenu = this.clearedTour && options.selectScreen === true
       this.saved = stored
       if (stored.season > 0) this.offer = stored
     }
@@ -973,8 +988,26 @@ class SeedBurst implements ArcadeGameInstance {
     return this.demo ? null : this.saved
   }
 
+  get menuOpen(): boolean {
+    return (
+      this.modeMenu ||
+      this.trialMenu ||
+      this.trialResult ||
+      !!this.offer ||
+      !!this.shed ||
+      !!this.ending
+    )
+  }
+
+  get scoreBoard(): string | null {
+    return !this.demo && this.mode === 'endless' && this.gardeners.length === 1
+      ? 'seed-burst'
+      : null
+  }
+
   get music(): MusicLoop | null {
-    if (this.over || this.offer) return null
+    if (this.over || this.offer || this.modeMenu || this.trialMenu) return null
+    if (this.trialResult) return SHED_MUSIC
     if (this.ending) return SPRING_MUSIC
     if (this.shed) return SHED_MUSIC
     if (this.step.kind === 'boss') return BOSS_MUSIC
@@ -1004,19 +1037,21 @@ class SeedBurst implements ArcadeGameInstance {
     if (this.step.inSeason === 0) {
       this.card = CARD_TICKS
       // A saved season waiting to be continued is never overwritten by the menu's backdrop.
-      if (!this.offer) this.snapshot(false)
+      if (!this.offer && !this.modeMenu) this.snapshot(false)
     }
     this.buildPlot(this.step.plan)
   }
 
   /** The save for the start of this season (or, after a game over, a continue). */
   private snapshot(continued: boolean) {
-    if (this.demo) return
+    if (this.demo || this.mode !== 'tour') return
     const pouch = this.gardeners[0]?.pouch ?? ['sunflower']
     this.saved = {
       v: 1,
       season: this.step.seasonNumber,
       midnight: this.step.season.id === 'midnight',
+      cleared: this.clearedTour,
+      trialTimes: { ...this.trialTimes },
       score: this.score,
       spares: Math.min(MAX_SAVED_SPARES, this.spares),
       seeds: this.seeds,
@@ -1043,6 +1078,14 @@ class SeedBurst implements ArcadeGameInstance {
 
   /** After a step is done: the next one, with the Potting Shed before a new season. */
   private nextStep() {
+    if (this.mode === 'trial') {
+      this.trialResult = true
+      return
+    }
+    if (this.mode === 'endless') {
+      this.nextEndlessPlot()
+      return
+    }
     const next = this.stepIndex + 1
     if (
       !this.demo &&
@@ -1068,11 +1111,14 @@ class SeedBurst implements ArcadeGameInstance {
   private finishTour(ending: 'normal' | 'true') {
     this.ending = ending
     this.endingTicks = 0
+    this.clearedTour = true
     if (this.saved)
       this.saved = {
         ...this.saved,
         season: 0,
         midnight: false,
+        cleared: true,
+        trialTimes: { ...this.trialTimes },
         score: 0,
         seeds: 0,
         spares: START_SPARES,
@@ -1081,6 +1127,104 @@ class SeedBurst implements ArcadeGameInstance {
         continued: false,
       }
     this.sound.play('level')
+  }
+
+  private get practicePlots() {
+    return PLOTS.filter((p) => !p.dark || midnightUnlocked(this.goldenFound))
+  }
+
+  private startPractice(mode: 'endless' | 'trial', id?: string) {
+    this.mode = mode
+    this.modeMenu = false
+    this.trialMenu = false
+    this.trialResult = false
+    this.offer = null
+    this.score = 0
+    this.spares = START_SPARES
+    this.seeds = 0
+    this.golden = 0
+    this.hint = false
+    this.stepIndex = -1
+    this.endlessBag = []
+    this.endlessLast = ''
+    for (const g of this.gardeners) {
+      g.pouch = ['sunflower']
+      g.seed = 0
+      g.pods = START_STATS.pods
+      g.range = START_STATS.range
+      g.speed = START_STATS.speed
+      g.down = 0
+    }
+    if (mode === 'endless') this.nextEndlessPlot()
+    else if (id) this.practicePlot(id, 0, 0)
+  }
+
+  private nextEndlessPlot() {
+    if (!this.endlessBag.length) {
+      this.endlessBag = this.practicePlots.map((p) => p.id)
+      for (let i = this.endlessBag.length - 1; i > 0; i--) {
+        const j = Math.floor(this.rng() * (i + 1))
+        const temp = this.endlessBag[i]!
+        this.endlessBag[i] = this.endlessBag[j]!
+        this.endlessBag[j] = temp
+      }
+      if (this.endlessBag[0] === this.endlessLast && this.endlessBag.length > 1)
+        this.endlessBag.push(this.endlessBag.shift()!)
+    }
+    const id = this.endlessBag.shift()!
+    this.endlessLast = id
+    const next = this.stepIndex + 1
+    this.practicePlot(id, next, Math.floor(next / 6))
+  }
+
+  private practicePlot(id: string, index: number, loop: number) {
+    this.stepIndex = index
+    this.level = index + 1
+    this.step = practiceStep(id, index, loop)
+    this.card = 0
+    this.trialTicks = 0
+    this.buildPlot(this.step.plan)
+    this.banner = {
+      text: this.mode === 'trial' ? 'PLOT TRIAL' : 'ENDLESS ALLOTMENT',
+      sub: this.plan.plot.name,
+      ticks: 100,
+    }
+  }
+
+  private updateModeMenu(lead: InputFrame) {
+    if (this.trialMenu) {
+      const count = this.practicePlots.length
+      if (lead.pressed.up)
+        this.trialCursor = (this.trialCursor + count - 1) % count
+      if (lead.pressed.down) this.trialCursor = (this.trialCursor + 1) % count
+      if (lead.pressed.b) this.trialMenu = false
+      else if (lead.pressed.a || lead.pressed.start)
+        this.startPractice('trial', this.practicePlots[this.trialCursor]!.id)
+      return
+    }
+    if (lead.pressed.up) this.modeCursor = (this.modeCursor + 2) % 3
+    if (lead.pressed.down) this.modeCursor = (this.modeCursor + 1) % 3
+    if (!lead.pressed.a && !lead.pressed.start) return
+    if (this.modeCursor === 0) {
+      this.modeMenu = false
+      if (this.mode !== 'tour') {
+        this.mode = 'tour'
+        this.score = 0
+        this.spares = START_SPARES
+        this.seeds = 0
+        this.offer = this.saved && this.saved.season > 0 ? this.saved : null
+        for (const g of this.gardeners) {
+          g.pouch = ['sunflower']
+          g.seed = 0
+          g.pods = START_STATS.pods
+          g.range = START_STATS.range
+          g.speed = START_STATS.speed
+          g.down = 0
+        }
+        this.buildStep(0)
+      } else if (!this.offer) this.snapshot(false)
+    } else if (this.modeCursor === 1) this.startPractice('endless')
+    else this.trialMenu = true
   }
 
   private lit(x: number, y: number): boolean {
@@ -1575,6 +1719,20 @@ class SeedBurst implements ArcadeGameInstance {
     if (this.over) return
     const frames = this.demo ? [this.demoInput()] : (players ?? [input])
     const lead = frames[0]!
+    if (this.modeMenu || this.trialMenu) {
+      this.updateModeMenu(lead)
+      return
+    }
+    if (this.trialResult) {
+      if (lead.pressed.a) this.startPractice('trial', this.plan.plot.id)
+      else if (lead.pressed.b || lead.pressed.start) {
+        this.trialResult = false
+        this.modeMenu = true
+        this.trialMenu = true
+        this.modeCursor = 2
+      }
+      return
+    }
     if (this.ending) {
       this.endingTicks++
       if (
@@ -1611,6 +1769,7 @@ class SeedBurst implements ArcadeGameInstance {
       if (--this.clear === 0) this.nextStep()
       return
     }
+    if (this.mode === 'trial') this.trialTicks++
     for (const g of this.gardeners) {
       if (g.down > 0) {
         if (--g.down === 0) this.placeAtCorner(g)
@@ -1639,7 +1798,8 @@ class SeedBurst implements ArcadeGameInstance {
     if (this.clear === 0 && this.gardeners.every((g) => g.down < 0)) {
       this.over = true
       this.banner = { text: 'GARDEN CLOSED', sub: 'GAME OVER', ticks: 9999 }
-      if (this.saved) this.saved = { ...this.saved, continued: true }
+      if (this.saved && this.mode === 'tour')
+        this.saved = { ...this.saved, continued: true }
     }
   }
 
@@ -1876,9 +2036,11 @@ class SeedBurst implements ArcadeGameInstance {
       text = `GOLDEN SEED ${this.golden}`
       this.addScore(GOLDEN_POINTS, px.x, px.y - 4)
       // Found golden seeds are kept for good, even past a game over.
-      this.goldenFound.add(this.plan.plot.id)
-      if (this.saved)
-        this.saved = { ...this.saved, golden: [...this.goldenFound] }
+      if (this.mode === 'tour') {
+        this.goldenFound.add(this.plan.plot.id)
+        if (this.saved)
+          this.saved = { ...this.saved, golden: [...this.goldenFound] }
+      }
     } else {
       const info = VARIETY_INFO[power]
       text = info.name
@@ -2942,6 +3104,22 @@ class SeedBurst implements ArcadeGameInstance {
   }
 
   private plotClear() {
+    if (this.mode === 'trial') {
+      const id = this.plan.plot.id
+      const old = this.trialTimes[id] ?? Infinity
+      const best = this.trialTicks < old
+      if (best && this.trialTicks > 0) {
+        this.trialTimes[id] = this.trialTicks
+        if (this.saved)
+          this.saved = { ...this.saved, trialTimes: { ...this.trialTimes } }
+      }
+      this.finishStep(
+        0,
+        'TRIAL COMPLETE!',
+        best ? 'NEW PERSONAL BEST' : 'GARDEN CLEARED',
+      )
+      return
+    }
     const inBloom = inBloomPercent(this.beds, this.area)
     const timeBonus = Math.max(0, Math.floor(this.timer / 60)) * 10
     const bonus = ROUND_POINTS * this.level + timeBonus + inBloom * BLOOM_POINTS
@@ -2952,7 +3130,7 @@ class SeedBurst implements ArcadeGameInstance {
       this.plotBonks,
       this.timer,
     )
-    if (!this.demo && earned) {
+    if (!this.demo && this.mode === 'tour' && earned) {
       this.medals[id] = (this.medals[id] ?? 0) | earned
       if (this.saved) this.saved = { ...this.saved, medals: { ...this.medals } }
     }
@@ -3531,6 +3709,8 @@ class SeedBurst implements ArcadeGameInstance {
     }
     if (this.offer) this.renderOffer(g)
     if (this.ending) this.renderEnding(g)
+    if (this.modeMenu || this.trialMenu) this.renderModeMenu(g)
+    if (this.trialResult) this.renderTrialResult(g)
   }
 
   private renderDarkness(g: CanvasRenderingContext2D) {
@@ -3558,6 +3738,95 @@ class SeedBurst implements ArcadeGameInstance {
       g.fillRect(p.x - 4, p.y - 3, 2, 2)
       g.fillRect(p.x + 2, p.y - 3, 2, 2)
     }
+  }
+
+  private renderModeMenu(g: CanvasRenderingContext2D) {
+    g.fillStyle = rgba(INK, 0.94)
+    g.fillRect(0, 0, W, H)
+    hudPanel(g, 10, 20, W - 20, H - 40, RAMPS.leaf)
+    drawText(g, this.trialMenu ? 'PLOT TRIALS' : 'SEED BURST', W / 2, 34, {
+      scale: 2,
+      align: 'center',
+      color: RAMPS.gold[4],
+      outline: INK,
+    })
+    if (this.trialMenu) {
+      const plots = this.practicePlots
+      const start = Math.max(
+        0,
+        Math.min(this.trialCursor - 2, plots.length - 5),
+      )
+      plots.slice(start, start + 5).forEach((plot, i) => {
+        const y = 65 + i * 24
+        const on = start + i === this.trialCursor
+        hudPanel(g, 18, y, W - 36, 21, on ? RAMPS.leaf : RAMPS.night)
+        drawText(g, plot.name, 24, y + 3, { color: RAMPS.cream[4] })
+        const best = this.trialTimes[plot.id]
+        drawText(
+          g,
+          best ? `BEST ${(best / 60).toFixed(2)}S` : 'NO TIME YET',
+          24,
+          y + 12,
+          {
+            color: RAMPS.gold[3],
+          },
+        )
+      })
+    } else {
+      for (const [i, label] of [
+        'TOUR',
+        'ENDLESS ALLOTMENT',
+        'PLOT TRIALS',
+      ].entries()) {
+        const y = 70 + i * 34
+        hudPanel(
+          g,
+          22,
+          y,
+          W - 44,
+          28,
+          this.modeCursor === i ? RAMPS.leaf : RAMPS.night,
+        )
+        drawText(g, label, W / 2, y + 10, {
+          align: 'center',
+          color: RAMPS.gold[4],
+        })
+      }
+    }
+    drawText(
+      g,
+      this.trialMenu ? 'UP DOWN  A GO  B BACK' : 'UP DOWN  A SELECT',
+      W / 2,
+      H - 30,
+      {
+        align: 'center',
+        color: RAMPS.cream[4],
+      },
+    )
+  }
+
+  private renderTrialResult(g: CanvasRenderingContext2D) {
+    g.fillStyle = rgba(INK, 0.9)
+    g.fillRect(0, 0, W, H)
+    hudPanel(g, 12, 52, W - 24, H - 104, RAMPS.leaf)
+    drawText(g, 'TRIAL COMPLETE!', W / 2, 66, {
+      scale: 2,
+      align: 'center',
+      color: RAMPS.gold[4],
+    })
+    drawText(g, `${(this.trialTicks / 60).toFixed(2)} SECONDS`, W / 2, 100, {
+      align: 'center',
+      color: RAMPS.cream[4],
+    })
+    const best = this.trialTimes[this.plan.plot.id] ?? this.trialTicks
+    drawText(g, `BEST ${(best / 60).toFixed(2)}S`, W / 2, 120, {
+      align: 'center',
+      color: RAMPS.gold[3],
+    })
+    drawText(g, 'A RETRY   B PLOTS', W / 2, 154, {
+      align: 'center',
+      color: RAMPS.cream[4],
+    })
   }
 
   private renderEnding(g: CanvasRenderingContext2D) {
@@ -4738,7 +5007,12 @@ class SeedBurst implements ArcadeGameInstance {
       : bonus
         ? `${bonus === 'butterfly-release' ? 'FREED' : 'SAVED'} ${this.bonusCaught}`
         : `GRUMPS ${this.grumps.length + this.bells.reduce((n, b) => n + b.kinds.length, 0)}`
-    const time = this.cloud ? 'RAIN!' : `TIME ${secs}`
+    const time =
+      this.mode === 'trial'
+        ? `TIME ${Math.floor(this.trialTicks / 60)}`
+        : this.cloud
+          ? 'RAIN!'
+          : `TIME ${secs}`
     const tw = Math.max(measureText(time), measureText(grumps)) + 8
     hudPanel(g, left, 2, tw, 20)
     drawText(g, time, left + 4, 4, {
@@ -4752,7 +5026,10 @@ class SeedBurst implements ArcadeGameInstance {
       color: RAMPS.steel[3],
       outline: INK,
     })
-    const hi = `HI ${Math.max(this.hiScore, this.score)}`
+    const hi =
+      this.mode === 'endless'
+        ? `PLOT ${this.level}`
+        : `HI ${Math.max(this.hiScore, this.score)}`
     const step = this.step
     const plot =
       step.kind === 'bonus'

@@ -1811,8 +1811,7 @@ export class PlumberRun implements ArcadeGameInstance {
       node?.id ?? this.stage.code,
     )
     const opened = newlyOpened(before, this.progress)
-    const worldBoss =
-      this.boss && !this.stage.code.endsWith('-f')
+    const worldBoss = this.boss && !this.stage.code.endsWith('-f')
     if (worldBoss) {
       const world = this.world
       const bossFeat = PLUMBER_BOSS_FEATS[world]
@@ -2514,7 +2513,8 @@ export class PlumberRun implements ArcadeGameInstance {
                   }
                 : bosun
                   ? {
-                      enter: 'Two clacks, then I plug the drain! Throw a crate!',
+                      enter:
+                        'Two clacks, then I plug the drain! Throw a crate!',
                       hit: ['Out of my drain!', 'Salt in the wound!'],
                       defeat: 'Belay that! The bulwark is yours.',
                     }
@@ -6605,10 +6605,9 @@ export class PlumberRun implements ArcadeGameInstance {
         return
       case 'walk': {
         boss.dir = hero.x < boss.x ? -1 : 1
-        const step =
-          this.bosunArena
-            ? 0
-            : boss.kind === 'flange'
+        const step = this.bosunArena
+          ? 0
+          : boss.kind === 'flange'
             ? boss.hp > 1
               ? 0
               : Math.max(

@@ -23,6 +23,13 @@ import {
   campaignStep,
   parseMask,
 } from '../arcade/seedBurst/plots'
+import {
+  ALL_MEDALS,
+  FULL_BLOOM,
+  NO_BONKS,
+  SWIFT_GATE,
+  plotMedals,
+} from '../arcade/seedBurst/medals'
 import { readSeedSave } from '../arcade/seedBurst/save'
 import { nextVariety, shedBlock, shedPrice } from '../arcade/seedBurst/shed'
 import { parseLoop } from '../arcade/sound'
@@ -672,10 +679,12 @@ const bloomWeak = (boss: Bramblebeard | Hector, host: BossHost) => {
     seeds: 20,
     pouch: ['clover', 'bogus'],
     golden: ['potting-path', 'not-a-plot'],
+    medals: { 'potting-path': 7, 'not-a-plot': 1, 'lettuce-rows': 99 },
     hint: true,
   })!
   assert.deepEqual(clean.pouch, ['sunflower', 'clover'])
   assert.deepEqual(clean.golden, ['potting-path'])
+  assert.deepEqual(clean.medals, { 'potting-path': ALL_MEDALS })
   const g = game(3, { resume: clean })
   assert.ok(g.offer, 'a continue is offered')
   assert.equal(g.music, null)
@@ -688,6 +697,7 @@ const bloomWeak = (boss: Bramblebeard | Hector, host: BossHost) => {
   const fresh = game(3, { resume: clean })
   fresh.update(tap('b'))
   assert.equal(fresh.step.season.id, 'spring', 'a new garden')
+  assert.deepEqual(readSeedSave(fresh.save)!.medals, clean.medals)
   assert.deepEqual(
     readSeedSave(fresh.save)!.golden,
     ['potting-path'],
@@ -1050,3 +1060,13 @@ console.log(
 console.log(
   'Seed Burst: four seasons, Apple Bowling, Snow Angels and both three-phase bosses',
 )
+
+// Plot medals are independent, accumulate across runs and use the strict par.
+{
+  const plot = PLOTS[0]!
+  assert.equal(plotMedals(plot, 100, 0, plot.time * 30 + 1), ALL_MEDALS)
+  assert.equal(plotMedals(plot, 100, 1, 0), FULL_BLOOM)
+  assert.equal(plotMedals(plot, 99, 0, plot.time * 30), NO_BONKS)
+  assert.equal(plotMedals(plot, 0, 2, plot.time * 30 + 1), SWIFT_GATE)
+  assert.equal(plotMedals(SEASONS[0]!.boss, 100, 0, 9999), 0)
+}

@@ -86,7 +86,7 @@
       -->
       <span
         v-if="unreadCount"
-        class="pointer-events-none absolute -right-1 -top-1 z-10 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[0.625rem] font-black leading-none text-primary-content ring-2 ring-base-100"
+        class="pointer-events-none absolute right-0 -top-1 z-10 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[0.625rem] font-black leading-none text-primary-content ring-2 ring-base-100"
         aria-hidden="true"
       >
         {{ unreadCount > 9 ? '9+' : unreadCount }}

@@ -96,7 +96,7 @@
       <NuxtLink
         v-if="userStore.isAdmin"
         to="/artjob"
-        class="btn btn-ghost btn-sm btn-square shrink-0 rounded-xl border border-base-300 xl:size-12"
+        class="btn btn-ghost btn-sm min-w-8 shrink-0 rounded-xl border border-base-300 px-1 xl:h-12 xl:min-w-12"
         :class="
           artjobActive
             ? 'border-primary bg-primary/15 text-primary'
@@ -106,12 +106,16 @@
         :aria-label="artjobLabel"
         :title="artjobLabel"
       >
-        <span class="indicator">
-          <Icon name="kind-icon:art-queue" class="kr-icon-5 xl:size-6" />
+        <span class="grid h-full min-w-5 grid-cols-1 place-items-center">
+          <Icon
+            name="kind-icon:art-queue"
+            class="kr-icon-5 col-start-1 row-start-1 xl:size-6"
+          />
           <span
             v-if="artJobStore.activeJobCount"
-            class="kr-badge-secondary-xs indicator-item whitespace-nowrap tabular-nums"
+            class="kr-badge-secondary-xs pointer-events-none z-10 col-start-1 row-start-1 -translate-y-1 self-start justify-self-end whitespace-nowrap tabular-nums"
             aria-hidden="true"
+            data-testid="header-artjob-count"
           >
             {{ artjobBadge }}
           </span>
@@ -137,7 +141,7 @@
           <Icon :name="game.icon" class="kr-icon-5 xl:size-6" />
           <span
             v-if="game.turns > 0"
-            class="kr-badge-secondary-xs absolute right-0 top-0 whitespace-nowrap tabular-nums"
+            class="kr-badge-secondary-xs absolute right-0 top-0 z-10 pointer-events-none whitespace-nowrap tabular-nums"
             aria-hidden="true"
             data-testid="header-slime-city-turns"
           >

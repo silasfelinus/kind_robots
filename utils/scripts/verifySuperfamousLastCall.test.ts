@@ -68,7 +68,9 @@ const visits = sfLastCallVisits(state, 2, visit, seats, random)
 assert.equal(new Set(visits.map((entry) => entry.card)).size, 2)
 for (const entry of visits) {
   const card = sfLastCallCard(entry.card)
-  assert.ok(sfResolveLastCall(state, seats, entry.seat, entry.card, !card.optional))
+  assert.ok(
+    sfResolveLastCall(state, seats, entry.seat, entry.card, !card.optional),
+  )
 }
 assert.equal(state.pending.length, 0)
 assert.equal(state.deck.length + state.discard.length, 48)

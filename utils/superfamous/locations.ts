@@ -1,18 +1,61 @@
 export const SF_ACTIVITY_BOARD = [
-  { id: 'networking', title: 'Social Networking', stat: 'rizz', reward: 'npc', fourSeatCapacity: 2 },
-  { id: 'villain', title: 'Fight the Villain', stat: 'strength', reward: 'villain', fourSeatCapacity: 2 },
-  { id: 'patrol', title: 'Night Patrol', stat: 'agility', reward: 'patrol', fourSeatCapacity: 2 },
-  { id: 'training', title: 'Training Montage', stat: 'guts', reward: 'training', fourSeatCapacity: 2 },
-  { id: 'research', title: 'Research & Development', stat: 'mind', reward: 'gear', fourSeatCapacity: 1 },
-  { id: 'unknown', title: 'Explore the Unknown', stat: 'occult', reward: 'unknown', fourSeatCapacity: 1 },
-  { id: 'last-call', title: 'The Last Call', stat: 'guts', reward: 'last-call', fourSeatCapacity: 2 },
+  {
+    id: 'networking',
+    title: 'Social Networking',
+    stat: 'rizz',
+    reward: 'npc',
+    fourSeatCapacity: 2,
+  },
+  {
+    id: 'villain',
+    title: 'Fight the Villain',
+    stat: 'strength',
+    reward: 'villain',
+    fourSeatCapacity: 2,
+  },
+  {
+    id: 'patrol',
+    title: 'Night Patrol',
+    stat: 'agility',
+    reward: 'patrol',
+    fourSeatCapacity: 2,
+  },
+  {
+    id: 'training',
+    title: 'Training Montage',
+    stat: 'guts',
+    reward: 'training',
+    fourSeatCapacity: 2,
+  },
+  {
+    id: 'research',
+    title: 'Research & Development',
+    stat: 'mind',
+    reward: 'gear',
+    fourSeatCapacity: 1,
+  },
+  {
+    id: 'unknown',
+    title: 'Explore the Unknown',
+    stat: 'occult',
+    reward: 'unknown',
+    fourSeatCapacity: 1,
+  },
+  {
+    id: 'last-call',
+    title: 'The Last Call',
+    stat: 'guts',
+    reward: 'last-call',
+    fourSeatCapacity: 2,
+  },
 ] as const
 
 export type SfActivity = (typeof SF_ACTIVITY_BOARD)[number]
 export type SfActivityId = SfActivity['id']
 export type SfDraftStat = SfActivity['stat']
 export type SfActivityReward = SfActivity['reward']
-export type SfThreatStatus = 'safe' | 'threatened' | 'occupied' | 'warning' | 'destroyed'
+export type SfThreatStatus =
+  'safe' | 'threatened' | 'occupied' | 'warning' | 'destroyed'
 
 export const SF_THREAT_CLEAR = 2
 export const SF_THREAT_BOUNTY = 1
@@ -30,7 +73,10 @@ export type SfThreatBoard = Record<SfActivityId, SfLocationThreat>
 
 export function sfEmptyThreatBoard(): SfThreatBoard {
   return Object.fromEntries(
-    SF_ACTIVITY_BOARD.map(({ id }) => [id, { count: 0, warned: false, destroyed: false }]),
+    SF_ACTIVITY_BOARD.map(({ id }) => [
+      id,
+      { count: 0, warned: false, destroyed: false },
+    ]),
   ) as SfThreatBoard
 }
 
@@ -124,7 +170,7 @@ export function sfResolveActivity(
   const tied: number[] = []
   if (!contested) winners.push(...valid.map(({ seat }) => seat))
   else {
-    for (let at = 0; at < scored.length && winners.length < capacity; ) {
+    for (let at = 0; at < scored.length && winners.length < capacity;) {
       const first = scored[at]!
       let end = at + 1
       while (
@@ -153,23 +199,31 @@ export function sfResolveActivity(
   if (!threat.destroyed && threat.count > 0 && clearers.length) {
     const first = contested ? scored[0]?.entry : undefined
     if (first && clearers.some((entry) => entry.seat === first.seat)) {
-      const top = scored.filter(
-        (item) =>
-          item.score === scored[0]!.score &&
-          item.entry.priority === first.priority &&
-          clearers.some((entry) => entry.seat === item.entry.seat),
-      ).map(({ entry }) => entry.seat)
-      clearer = top.length === 1 ? top[0]! : chooseBountyTie([...top].sort((a, b) => a - b))
+      const top = scored
+        .filter(
+          (item) =>
+            item.score === scored[0]!.score &&
+            item.entry.priority === first.priority &&
+            clearers.some((entry) => entry.seat === item.entry.seat),
+        )
+        .map(({ entry }) => entry.seat)
+      clearer =
+        top.length === 1
+          ? top[0]!
+          : chooseBountyTie([...top].sort((a, b) => a - b))
       if (!top.includes(clearer)) throw new Error('Invalid bounty tie-break')
     } else {
       const ordered = [...clearers].sort(
         (a, b) => b.tokens - a.tokens || b.stat - a.stat,
       )
-      const top = ordered.filter(
-        (entry) =>
-          entry.tokens === ordered[0]!.tokens &&
-          entry.stat === ordered[0]!.stat,
-      ).map(({ seat }) => seat).sort((a, b) => a - b)
+      const top = ordered
+        .filter(
+          (entry) =>
+            entry.tokens === ordered[0]!.tokens &&
+            entry.stat === ordered[0]!.stat,
+        )
+        .map(({ seat }) => seat)
+        .sort((a, b) => a - b)
       clearer = top.length === 1 ? top[0]! : chooseBountyTie(top)
       if (!top.includes(clearer)) throw new Error('Invalid bounty tie-break')
     }

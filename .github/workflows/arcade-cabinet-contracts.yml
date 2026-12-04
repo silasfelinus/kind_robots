@@ -243,6 +243,7 @@ jobs:
           node utils/scripts/verifySeedBurstCabinet.browser.test.mjs
         env:
           SEED_BURST_SHOTS: cabinet-contract-shots/seed-burst
+          SEED_BURST_TOUR_REPLAY: cabinet-contract-shots/seed-burst/tour-replay.json
       - name: Preserve cabinet states
         if: always()
         uses: actions/upload-artifact@v4

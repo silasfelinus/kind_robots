@@ -3314,8 +3314,7 @@ class SeedBurst implements ArcadeGameInstance {
     const count = this.medalSeasons.length
     if (input.pressed.left)
       this.medalSeason = (this.medalSeason + count - 1) % count
-    if (input.pressed.right)
-      this.medalSeason = (this.medalSeason + 1) % count
+    if (input.pressed.right) this.medalSeason = (this.medalSeason + 1) % count
   }
 
   private buy(item: ShedItem) {
@@ -4479,7 +4478,13 @@ class SeedBurst implements ArcadeGameInstance {
         g.fillRect(cx, cy, 1, 5)
         for (let petal = 0; petal < 5; petal++) {
           const theta = (petal * Math.PI * 2) / 5
-          shadedOrb(g, cx + Math.cos(theta) * radius, cy - 2 + Math.sin(theta) * radius, 2, RAMPS.cream)
+          shadedOrb(
+            g,
+            cx + Math.cos(theta) * radius,
+            cy - 2 + Math.sin(theta) * radius,
+            2,
+            RAMPS.cream,
+          )
         }
         shadedOrb(g, cx, cy - 2, 2, RAMPS.sky)
         continue

@@ -1236,11 +1236,17 @@ console.log(
     medals: { [PLOTS[0]!.id]: ALL_MEDALS },
   }
   const g = seedBurst.create({
-    rng: mulberry32(12), sound: quiet, demo: false, hiScore: 0,
-    resume: raw, selectScreen: true,
+    rng: mulberry32(12),
+    sound: quiet,
+    demo: false,
+    hiScore: 0,
+    resume: raw,
+    selectScreen: true,
   }) as unknown as Inner & {
-    medalBoard: boolean; medalSeason: number; modeMenu: boolean;
-    medalSeasons: { id: string }[];
+    medalBoard: boolean
+    medalSeason: number
+    modeMenu: boolean
+    medalSeasons: { id: string }[]
   }
   g.update(tap('b'))
   assert.ok(g.medalBoard)
@@ -1267,8 +1273,14 @@ console.log(
   }
   const seed = 3
   const buttons = ['up', 'down', 'left', 'right', 'a', 'b', 'start'] as const
-  const encode = (frame: InputFrame) => buttons.reduce((bits, button, i) =>
-    bits | (frame.held[button] ? 1 << i : 0) | (frame.pressed[button] ? 1 << (i + 7) : 0), 0)
+  const encode = (frame: InputFrame) =>
+    buttons.reduce(
+      (bits, button, i) =>
+        bits |
+        (frame.held[button] ? 1 << i : 0) |
+        (frame.pressed[button] ? 1 << (i + 7) : 0),
+      0,
+    )
   const decode = (bits: number) => {
     const frame = empty()
     buttons.forEach((button, i) => {
@@ -1280,8 +1292,12 @@ console.log(
   const live = game(seed) as Pilot
   const trace: { bits: number; ticks: number }[] = []
   const result = (g: Pilot) => ({
-    over: g.over, ending: g.ending, level: g.level, score: g.score,
-    lives: g.lives, golden: [...g.goldenFound].sort(),
+    over: g.over,
+    ending: g.ending,
+    level: g.level,
+    score: g.score,
+    lives: g.lives,
+    golden: [...g.goldenFound].sort(),
   })
   let ticks = 0
   for (; ticks < 60 * 60 * 120 && !live.over; ticks++) {
@@ -1299,11 +1315,21 @@ console.log(
     mkdirSync(path.dirname(destination), { recursive: true })
     writeFileSync(destination, JSON.stringify(report))
   }
-  console.log('Seed Burst continuous Tour input-only replay:', JSON.stringify({ seed, ticks, outcome }))
-  assert.ok(live.over, 'the uninterrupted pilot run must reach a terminal state')
+  console.log(
+    'Seed Burst continuous Tour input-only replay:',
+    JSON.stringify({ seed, ticks, outcome }),
+  )
+  assert.ok(
+    live.over,
+    'the uninterrupted pilot run must reach a terminal state',
+  )
   assert.ok(live.score > 0, 'the real non-demo pilot scores')
   const replay = game(seed) as Pilot
   for (const entry of trace)
     for (let i = 0; i < entry.ticks; i++) replay.update(decode(entry.bits))
-  assert.deepEqual(result(replay), outcome, 'recorded controls reproduce the same terminal outcome')
+  assert.deepEqual(
+    result(replay),
+    outcome,
+    'recorded controls reproduce the same terminal outcome',
+  )
 }

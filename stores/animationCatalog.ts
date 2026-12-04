@@ -1388,6 +1388,18 @@ export const ANIMATION_EFFECTS = [
     generationSafe: true,
     preferredSurface: 'fullscreen',
   },
+  {
+    id: 'bamboo-grove-gusts',
+    label: 'Bamboo Grove Gusts',
+    reveal: 'Gust fronts roll through a grove as a silver wave of leaves',
+    icon: 'kind-icon:wind',
+    tooltip:
+      'Each culm sways at its own pitch as gust fronts cross the grove, leaves flip pale where the wind is strongest and clumped culms knock together with a hollow clack 🎋 sweep the pointer to push the grove, click a culm to knock it, the path to lift a whirl of leaves or the canopy to send a gust',
+    color: '#6f9a46',
+    releasedAt: '2026-12-04T14:00:00Z',
+    generationSafe: true,
+    preferredSurface: 'fullscreen',
+  },
 ] as const satisfies readonly AnimationEffectDefinition[]
 
 export type AnimationEffectId = (typeof ANIMATION_EFFECTS)[number]['id']

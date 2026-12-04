@@ -996,12 +996,14 @@ function wharfExpansionRow(row: number, cargo: boolean): string {
       if (row === floor - 5 && col >= 84 && col < 95 && col % 2 === 0)
         return 'o'
       if (col === 124 && row === floor - 1) return 'p'
-      if (sector === 2 && row === base - 8 && col >= 15 && col < 39)
-        return '~'
+      if (sector === 2 && row === base - 8 && col >= 15 && col < 39) return '~'
     } else if (!cargo) {
       // Inspection sheds: duck on a forward belt, then cross a counterflow
       // stretch in the open before another sheltered beam.
-      if (row === base - 2 && ((col >= 26 && col < 40) || (col >= 104 && col < 116)))
+      if (
+        row === base - 2 &&
+        ((col >= 26 && col < 40) || (col >= 104 && col < 116))
+      )
         return 'B'
       if ((col >= 20 && col < 45) || (col >= 98 && col < 122)) belt = '>'
       if (col >= 64 && col < 85) belt = '<'

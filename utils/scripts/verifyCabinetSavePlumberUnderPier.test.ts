@@ -16,7 +16,10 @@ const stage = parseStage(def)
 assert.equal(stage.doors.length, 2)
 const [entrance, tunnel] = stage.doors
 assert.ok(entrance && tunnel)
-assert.deepEqual([entrance.col, entrance.row, entrance.to], [wharfCol(190), 16, 1])
+assert.deepEqual(
+  [entrance.col, entrance.row, entrance.to],
+  [wharfCol(190), 16, 1],
+)
 assert.deepEqual([tunnel.col, tunnel.row, tunnel.to], [wharfCol(215), 21, 0])
 const rooms = enclosedPipeRooms(stage)
 assert.equal(rooms.length, 1)

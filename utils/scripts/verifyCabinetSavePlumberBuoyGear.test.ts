@@ -1,5 +1,10 @@
 import assert from 'node:assert/strict'
-import { CAMPAIGN, parseStage, TILE, wharfCol } from '../arcade/games/savePlumberLevels'
+import {
+  CAMPAIGN,
+  parseStage,
+  TILE,
+  wharfCol,
+} from '../arcade/games/savePlumberLevels'
 import { HERO_TALL, PlumberRun } from '../arcade/games/savePlumberPreview'
 import { emptyInput, type ArcadeButton } from '../arcade/types'
 
@@ -92,7 +97,8 @@ assert.ok(dryTop - 12 > dry.gear!.y, 'the plain jump peaks below the Gear')
 
 // Swim the wharf pool to charge Gurgle, climb out, then spout-hop.
 const run = mountedAt(wharfCol(241))
-for (let i = 0; i < 200 && run.hero.x < wharfCol(248) * TILE; i++) frame(run, ['right'])
+for (let i = 0; i < 200 && run.hero.x < wharfCol(248) * TILE; i++)
+  frame(run, ['right'])
 assert.equal(run.gurgle?.water, true, 'the wharf pool charges the spout hop')
 // Paddle east and launch out of the pool onto the far bank, pressing A only
 // on the water so the spout charge is kept for the buoy.

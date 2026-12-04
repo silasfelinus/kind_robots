@@ -95,7 +95,13 @@ export const SF_PLANS: Record<
     items: [
       {
         title: 'Start as a nobody',
-        detail: 'Keep one of two origins and two fledgling attribute levels.',
+        detail:
+          'Pick a power and an affinity from your own hand to become one of forty-eight people, with one power and three attribute levels.',
+      },
+      {
+        title: 'Grow into three forms',
+        detail:
+          'Hit your stat goals to gain a second and a third power, each with a new look.',
       },
       {
         title: 'Seal your bid',

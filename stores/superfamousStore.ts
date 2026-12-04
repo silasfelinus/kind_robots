@@ -27,7 +27,19 @@ import {
   type SfTopSize,
 } from '~/utils/superfamous/profile'
 import type { SfReviewKind } from '~/utils/superfamous/review'
-import type { SignaturePowerId } from '~/utils/cometAcademy/specialPowers'
+import {
+  SF_FORMS,
+  sfFormArt,
+  sfStarter,
+  sfStarterDeal,
+  sfStarterSignature,
+  type SfSide,
+} from '~/utils/superfamous/starter'
+import type {
+  PowerAffinityId,
+  PowerOriginId,
+  SignaturePowerId,
+} from '~/utils/cometAcademy/specialPowers'
 
 export const SF_SETTINGS_KEY = 'kr-superfamous-settings-v1'
 export const SF_PROFILE_KEY = 'kr-superfamous-profile-v1'
@@ -71,7 +83,32 @@ export const useSuperfamousStore = defineStore('superfamous', () => {
   const topSize = ref<SfTopSize>(4)
   const friends = reactive<SfTopFriends>(sfEmptyTopFriends())
   const villainDay = ref(0)
-  const villain = computed(() => sfVillainOfDay(villainDay.value))
+  const me = ref<SignaturePowerId | null>(null)
+  const starterSeed = ref(1)
+  const pickOrigin = ref<PowerOriginId | null>(null)
+  const pickAffinity = ref<PowerAffinityId | null>(null)
+  const side = ref<SfSide>('hero')
+  const starterHand = computed(() => sfStarterDeal(starterSeed.value)[0]!)
+  const starterPick = computed(() =>
+    pickOrigin.value && pickAffinity.value
+      ? sfStarter(sfStarterSignature(pickOrigin.value, pickAffinity.value))
+      : null,
+  )
+  const myStarter = computed(() => (me.value ? sfStarter(me.value) : null))
+  const myForms = computed(() =>
+    me.value
+      ? SF_FORMS.map((form) => ({
+          form,
+          art: sfFormArt(me.value!, form.id, side.value),
+        }))
+      : [],
+  )
+  const villain = computed(() => {
+    const today = sfVillainOfDay(villainDay.value)
+    return today.signature === me.value
+      ? sfVillainOfDay(villainDay.value + 1)
+      : today
+  })
   const topFriends = computed(() =>
     sfTopFriendEntries({ size: topSize.value, friends }, villain.value),
   )
@@ -92,6 +129,7 @@ export const useSuperfamousStore = defineStore('superfamous', () => {
       const profile = parseSfProfile(localStorage.getItem(SF_PROFILE_KEY))
       topSize.value = profile.size
       Object.assign(friends, profile.friends)
+      me.value = profile.me
     } catch {
       storageWarning.value =
         'Device storage unavailable. Settings last only for this visit.'
@@ -118,7 +156,7 @@ export const useSuperfamousStore = defineStore('superfamous', () => {
     try {
       localStorage.setItem(
         SF_PROFILE_KEY,
-        JSON.stringify({ size: topSize.value, friends }),
+        JSON.stringify({ size: topSize.value, friends, me: me.value }),
       )
       storageWarning.value = ''
     } catch {
@@ -133,7 +171,7 @@ export const useSuperfamousStore = defineStore('superfamous', () => {
 
   function addFriend(signature: SignaturePowerId, roleId: SfRoleId) {
     const slot = sfOpenSlot(friends, roleId)
-    if (!slot) return
+    if (!slot || signature === me.value) return
     if (slot.top > topSize.value) topSize.value = slot.top
     Object.assign(friends, sfAssignFriend(friends, slot.id, signature))
     saveProfile()
@@ -141,6 +179,28 @@ export const useSuperfamousStore = defineStore('superfamous', () => {
 
   function removeFriend(slotId: SfSlotId) {
     Object.assign(friends, sfRemoveFriend(friends, slotId))
+    saveProfile()
+  }
+
+  function dealStarter() {
+    starterSeed.value += 1
+    pickOrigin.value = null
+    pickAffinity.value = null
+  }
+
+  function chooseStarter() {
+    if (!starterPick.value) return
+    const signature = starterPick.value.npc.signature
+    const held = sfSlotOf(friends, signature)
+    if (held) Object.assign(friends, sfRemoveFriend(friends, held.id))
+    me.value = signature
+    saveProfile()
+  }
+
+  function resetStarter() {
+    me.value = null
+    pickOrigin.value = null
+    pickAffinity.value = null
     saveProfile()
   }
 
@@ -230,6 +290,14 @@ export const useSuperfamousStore = defineStore('superfamous', () => {
     filteredDeck,
     drawnHand,
     topSize,
+    me,
+    pickOrigin,
+    pickAffinity,
+    side,
+    starterHand,
+    starterPick,
+    myStarter,
+    myForms,
     villain,
     topFriends,
     friendComments,
@@ -243,6 +311,9 @@ export const useSuperfamousStore = defineStore('superfamous', () => {
     setTopSize,
     addFriend,
     removeFriend,
+    dealStarter,
+    chooseStarter,
+    resetStarter,
     visit,
     draft,
     submitReview,

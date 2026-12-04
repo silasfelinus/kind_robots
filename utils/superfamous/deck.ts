@@ -108,7 +108,7 @@ export const SF_ROLES: SfRole[] = [
   },
 ]
 
-const ATTRIBUTE_BY_STAT: Record<StatId, SfAttributeId> = {
+export const SF_ATTRIBUTE_BY_STAT: Record<StatId, SfAttributeId> = {
   might: 'strength',
   speed: 'agility',
   smarts: 'intellect',
@@ -267,7 +267,7 @@ export function sfAttributeFor(signature: SignaturePowerId): SfAttributeId {
   const { origin } = partsOf(signature)
   if (origin === 'magic') return 'magic'
   if (origin === 'psychic') return 'psychic'
-  return ATTRIBUTE_BY_STAT[strongestStat(identityFor(signature).hero.stats)]
+  return SF_ATTRIBUTE_BY_STAT[strongestStat(identityFor(signature).hero.stats)]
 }
 
 export function sfSchemeFor(signature: SignaturePowerId): SfScheme {

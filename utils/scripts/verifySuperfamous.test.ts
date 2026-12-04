@@ -33,6 +33,13 @@ import {
   SF_REVIEW_NOTE_LIMIT,
   SF_REVIEW_PREFIX,
 } from '../superfamous/review'
+import {
+  SF_FORMS,
+  sfFormArt,
+  sfHandCandidates,
+  sfStarter,
+  sfStarterDeal,
+} from '../superfamous/starter'
 import { PROJECT_PLACEMENTS } from '../projectPlacements'
 import { GAME_SAVES } from '../gameSaves/registry'
 
@@ -190,6 +197,7 @@ for (const component of [
   'superfamous-npc-detail',
   'superfamous-box',
   'superfamous-top-friends',
+  'superfamous-starter',
   'superfamous-plan',
   'superfamous-settings',
   'superfamous-review-note',
@@ -259,5 +267,52 @@ assert.ok(title.includes('<superfamous-top-friends'))
 assert.ok(
   fromRoot('utils/gameSaves/registry.ts').includes('kr-superfamous-profile-v1'),
 )
+
+for (let seed = 1; seed <= 200; seed += 1) {
+  const hands = sfStarterDeal(seed)
+  assert.equal(hands.length, 4)
+  const taken = new Set<string>()
+  for (const hand of hands) {
+    assert.equal(hand.origins.length, 3)
+    assert.equal(hand.affinities.length, 2)
+    const candidates = sfHandCandidates(hand)
+    assert.equal(new Set(candidates).size, 6)
+    for (const candidate of candidates) {
+      assert.ok(!taken.has(candidate), `seed ${seed} shares ${candidate}`)
+      taken.add(candidate)
+      assert.ok(SF_NPC_DECK.some((npc) => npc.signature === candidate))
+    }
+  }
+}
+assert.deepEqual(sfStarterDeal(7), sfStarterDeal(7))
+assert.equal(sfStarterDeal(7, 2).length, 2)
+
+assert.deepEqual(
+  SF_FORMS.map((form) => form.powers),
+  [1, 2, 3],
+)
+let formOneArt = 0
+for (const npc of SF_NPC_DECK) {
+  const starter = sfStarter(npc.signature)
+  assert.ok(starter.power.name, npc.signature)
+  assert.equal(
+    starter.attributes.reduce((sum, entry) => sum + entry.level, 0),
+    3,
+    npc.signature,
+  )
+  assert.equal(starter.attributes[0]!.id, npc.attribute)
+  if (!sfFormArt(npc.signature, 1, 'hero').pending) formOneArt += 1
+  assert.ok(sfFormArt(npc.signature, 3, 'hero').url, npc.signature)
+}
+assert.ok(formOneArt >= 40, `only ${formOneArt} first-form portraits`)
+
+const asMe = parseSfProfile(
+  JSON.stringify({ me: first, friends: { sidekick: first, love: second } }),
+)
+assert.equal(asMe.me, first)
+assert.equal(asMe.friends.sidekick, null)
+assert.equal(asMe.friends.love, second)
+assert.equal(parseSfProfile(JSON.stringify({ me: 'nobody' })).me, null)
+assert.ok(title.includes('<superfamous-starter'))
 
 console.log('Superfamous front end: OK')

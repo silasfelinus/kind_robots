@@ -62,16 +62,18 @@
     <div class="grid gap-2 @min-[44rem]:grid-cols-[17rem_minmax(0,1fr)]">
       <div class="flex min-w-0 flex-col gap-2">
         <div>
-          <h2 class="text-lg font-black">A Nobody</h2>
+          <h2 class="text-lg font-black" data-testid="superfamous-me">
+            {{ me ? me.npc.realName : 'A Nobody' }}
+          </h2>
           <div class="mt-1 flex gap-2 text-xs">
             <span
               class="flex aspect-square w-28 shrink-0 items-center justify-center overflow-hidden border border-base-300 bg-base-200"
             >
               <img
-                v-if="avatarArt"
-                :src="avatarArt"
+                v-if="meArt ?? avatarArt"
+                :src="meArt ?? avatarArt ?? undefined"
                 alt="Your profile picture before anyone knows your name"
-                class="size-full object-cover"
+                class="size-full object-cover object-top"
               />
               <Icon v-else name="kind-icon:person" class="size-12 opacity-40" />
             </span>
@@ -80,9 +82,11 @@
                 "Nobody yet. Give it eight rounds."
               </span>
               <br />
-              No powers
+              {{ me ? me.power.name : 'No powers' }}
               <br />
-              No alignment
+              {{
+                me ? me.npc.origin + ' · ' + me.npc.affinity : 'No alignment'
+              }}
               <br />
               Your city
               <br />
@@ -156,11 +160,14 @@
           You are in nobody's extended network. Yet.
         </p>
 
+        <superfamous-starter />
+
         <superfamous-box title="Superfamous's Blurbs" tone="accent">
           <p class="font-bold text-accent">About me:</p>
           <p>
-            Start as a nobody. Discover powers, pick your Top Friends and outbid
-            your rivals for the headline. Good or evil, the most famous wins.
+            Start as a nobody with one power. Grow into your second and third
+            forms, pick your Top Friends and outbid your rivals for the
+            headline. Good or evil, the most famous wins.
           </p>
           <p class="mt-2 font-bold text-accent">Who I'd like to meet:</p>
           <p>
@@ -220,6 +227,7 @@ import { useUserStore } from '~/stores/userStore'
 import { sfFrontArt } from '~/utils/superfamous/art'
 import { SF_NPC_DECK, sfPortrait } from '~/utils/superfamous/deck'
 import { SF_MENU } from '~/utils/superfamous/frontEnd'
+import { sfFormArt } from '~/utils/superfamous/starter'
 
 const store = useSuperfamousStore()
 const userStore = useUserStore()
@@ -229,13 +237,27 @@ const menu = SF_MENU.map((entry) => ({
   ...entry,
   art: sfFrontArt(`menu-${entry.id}`),
 }))
-const details = [
+const me = computed(() => store.myStarter)
+const meArt = computed(() =>
+  me.value ? sfFormArt(me.value.npc.signature, 1, 'hero').url : null,
+)
+const details = computed(() => [
   { label: 'Status', value: 'Nobody' },
   { label: 'Here for', value: 'Fame' },
   { label: 'Renown', value: '0 fans' },
+  ...(me.value
+    ? [
+        {
+          label: 'Starts with',
+          value: me.value.attributes
+            .map((entry) => entry.name + ' ' + entry.level)
+            .join(', '),
+        },
+      ]
+    : []),
   { label: 'Players', value: '2 to 4, against the CPU or friends' },
   { label: 'A game', value: 'Eight rounds, about 20 minutes' },
-]
+])
 const faces = computed(() =>
   [0, 13, 26, 39].map((index, slot) => {
     const npc = SF_NPC_DECK[index % SF_NPC_DECK.length]!

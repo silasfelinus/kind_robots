@@ -86,6 +86,12 @@
         <p v-if="active.role.id === 'grand-villain'" class="mt-2 opacity-70">
           Nobody picks the Grand Villain. They add everyone first.
         </p>
+        <p
+          v-else-if="npc.signature === store.me"
+          class="mt-2 font-bold text-accent"
+        >
+          This is you. You cannot be your own {{ active.role.name }}.
+        </p>
         <button
           v-else
           type="button"

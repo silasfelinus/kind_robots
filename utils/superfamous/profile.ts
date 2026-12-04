@@ -104,6 +104,7 @@ export type SfTopFriends = Record<SfSlotId, SignaturePowerId | null>
 export interface SfProfile {
   size: SfTopSize
   friends: SfTopFriends
+  me: SignaturePowerId | null
 }
 
 export function sfEmptyTopFriends(): SfTopFriends {
@@ -164,18 +165,30 @@ export function sfVillainOfDay(day: number): SfNpc {
 }
 
 export function parseSfProfile(raw: string | null): SfProfile {
-  const profile: SfProfile = { size: 4, friends: sfEmptyTopFriends() }
+  const profile: SfProfile = {
+    size: 4,
+    friends: sfEmptyTopFriends(),
+    me: null,
+  }
   if (!raw) return profile
   try {
     const data = JSON.parse(raw) as {
       size?: unknown
+      me?: unknown
       friends?: Record<string, unknown>
     }
     if (data.size === 8) profile.size = 8
     const known = new Set<string>(SF_NPC_DECK.map((npc) => npc.signature))
+    if (typeof data.me === 'string' && known.has(data.me))
+      profile.me = data.me as SignaturePowerId
     for (const slot of SF_FRIEND_SLOTS) {
       const value = data.friends?.[slot.id]
-      if (slot.locked || typeof value !== 'string' || !known.has(value))
+      if (
+        slot.locked ||
+        typeof value !== 'string' ||
+        !known.has(value) ||
+        value === profile.me
+      )
         continue
       profile.friends = sfAssignFriend(
         profile.friends,
@@ -184,7 +197,7 @@ export function parseSfProfile(raw: string | null): SfProfile {
       )
     }
   } catch {
-    return { size: 4, friends: sfEmptyTopFriends() }
+    return { size: 4, friends: sfEmptyTopFriends(), me: null }
   }
   return profile
 }
@@ -197,7 +210,7 @@ export interface SfTopFriendEntry {
 }
 
 export function sfTopFriendEntries(
-  profile: SfProfile,
+  profile: Pick<SfProfile, 'size' | 'friends'>,
   villain: SfNpc,
 ): SfTopFriendEntry[] {
   return sfSlotsFor(profile.size).map((slot) => {

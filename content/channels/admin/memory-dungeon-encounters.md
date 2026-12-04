@@ -2,6 +2,7 @@
 contentType: tab
 channelKey: admin
 tabKey: memory-dungeon-encounters
+parentTabKey: retired
 label: Memory Encounter Atlas
 title: Memory Dungeon · Encounter Atlas
 subtitle: All twelve overworld maps and their authored reveal scenes

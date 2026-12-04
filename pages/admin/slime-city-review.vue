@@ -8,6 +8,13 @@
           Back to Slime City
         </NuxtLink>
         <strong>Card review · Admin</strong>
+        <NuxtLink
+          to="/admin/slime-city-radio"
+          class="btn btn-sm btn-ghost"
+          data-testid="slime-admin-radio-link"
+        >
+          Radio review
+        </NuxtLink>
       </div>
     </header-page-bar>
 

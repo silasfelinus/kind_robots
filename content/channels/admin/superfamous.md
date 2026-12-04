@@ -2,6 +2,7 @@
 contentType: tab
 channelKey: admin
 tabKey: superfamous
+parentTabKey: retired
 label: Superfamous Deck
 title: Superfamous NPC Deck
 subtitle: 48 characters, six roles each

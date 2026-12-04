@@ -2,6 +2,7 @@
 contentType: tab
 channelKey: admin
 tabKey: capes
+parentTabKey: retired
 label: Capes Bible
 title: Capes Art Bible
 subtitle: The style gate and art atlas for the Superfamous cast.

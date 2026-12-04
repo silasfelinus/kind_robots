@@ -16,6 +16,8 @@ import {
   sfNextRound,
   sfPickStarter,
   sfResolveRound,
+  sfRizzLeft,
+  sfRolePoints,
   sfStandings,
   sfSubmitBid,
   sfTokensFor,
@@ -75,6 +77,7 @@ export const useSuperfamousMatchStore = defineStore('superfamousMatch', () => {
       : 0,
   )
   const left = computed(() => tokens.value - sfBidSpent(bid))
+  const rizzLeft = computed(() => active.value ? sfRizzLeft(active.value, bid) : 0)
   const armorLeft = computed(
     () =>
       (active.value?.armor ?? 0) +
@@ -182,8 +185,14 @@ export const useSuperfamousMatchStore = defineStore('superfamousMatch', () => {
     bid.buyArmor = Math.max(0, bid.buyArmor + step)
   }
 
-  function toggleReinforce(role: SfPlayRoleId) {
-    bid.reinforce = bid.reinforce === role ? null : role
+  function addRolePoint(role: SfPlayRoleId, step: number) {
+    const seat = active.value
+    if (!seat?.roles[role]) return
+    const next = (bid.rolePoints[role] ?? 0) + step
+    if (next < 0 || sfRolePoints(seat, role) + next > 3) return
+    if (step > 0 && rizzLeft.value < step) return
+    if (next) bid.rolePoints[role] = next
+    else delete bid.rolePoints[role]
   }
 
   function seal() {
@@ -251,7 +260,8 @@ export const useSuperfamousMatchStore = defineStore('superfamousMatch', () => {
     addTokens,
     addArmor,
     buyArmor,
-    toggleReinforce,
+    rizzLeft,
+    addRolePoint,
     seal,
     choose,
     next,

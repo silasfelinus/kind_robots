@@ -83,21 +83,41 @@
         </li>
       </ul>
 
-      <div class="mt-2 flex flex-wrap items-center gap-2">
-        <button
-          v-for="face in reinforceable"
+      <div class="mt-2 border border-base-300 p-2">
+        <p class="font-bold">Relationships · {{ game.rizzLeft }} unspent Rizz points</p>
+        <p class="text-xs opacity-75">
+          Invest once per Rizz point. Level 2 costs 1, level 3 costs 3 total.
+          New upgrades take effect when bids resolve.
+        </p>
+        <div
+          v-for="face in upgradeable"
           :key="face.role"
-          type="button"
-          class="btn btn-xs"
-          :class="game.bid.reinforce === face.role ? 'btn-accent' : 'btn-ghost'"
-          :aria-pressed="game.bid.reinforce === face.role"
-          :disabled="game.bid.reinforce !== face.role && game.left < cost"
-          :title="face.reinforced"
-          :data-testid="'superfamous-bid-reinforce-' + face.role"
-          @click="game.toggleReinforce(face.role)"
+          class="mt-1 flex flex-wrap items-center gap-1"
         >
-          Reinforce {{ face.name }} · {{ cost }} tokens
-        </button>
+          <button
+            type="button"
+            class="btn btn-square btn-xs"
+            :disabled="!(game.bid.rolePoints[face.role] ?? 0)"
+            :aria-label="'Remove pending point from ' + face.name"
+            @click="game.addRolePoint(face.role, -1)"
+          >−</button>
+          <span class="min-w-0 flex-1">
+            {{ face.name }} · Lv {{ relationshipLevel(face.points + (game.bid.rolePoints[face.role] ?? 0)) }}
+            · {{ face.points + (game.bid.rolePoints[face.role] ?? 0) }}/3
+          </span>
+          <button
+            type="button"
+            class="btn btn-square btn-xs btn-accent"
+            :disabled="game.rizzLeft < 1 || face.points + (game.bid.rolePoints[face.role] ?? 0) >= 3"
+            :aria-label="'Invest Rizz in ' + face.name"
+            :data-testid="'superfamous-rizz-' + face.role"
+            @click="game.addRolePoint(face.role, 1)"
+          >+</button>
+          <p class="w-full text-xs opacity-75">{{ face.reinforced }}</p>
+        </div>
+      </div>
+
+      <div class="mt-2 flex flex-wrap items-center gap-2">
         <span class="flex items-center gap-1">
           <button
             type="button"
@@ -123,14 +143,6 @@
           <span class="opacity-70">{{ price }} Credits each</span>
         </span>
       </div>
-      <p
-        v-if="game.bid.reinforce && chosen"
-        class="mt-1 border-l-2 border-accent pl-2"
-      >
-        <span class="font-bold text-accent">Reinforced:</span>
-        {{ chosen.reinforced }}
-      </p>
-
       <p v-if="game.bidError" class="mt-2 font-bold text-error" role="alert">
         {{ game.bidError }}
       </p>
@@ -150,8 +162,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useSuperfamousMatchStore } from '~/stores/superfamousMatchStore'
-import { SF_REINFORCE_COST } from '~/utils/superfamous/deck'
-import { SF_ARMOR_PRICE } from '~/utils/superfamous/match'
+import { SF_ARMOR_PRICE, sfRelationshipLevel } from '~/utils/superfamous/match'
 import {
   sfSeatPower,
   sfSeatRoles,
@@ -159,7 +170,7 @@ import {
 } from '~/utils/superfamous/matchView'
 
 const game = useSuperfamousMatchStore()
-const cost = SF_REINFORCE_COST
+const relationshipLevel = sfRelationshipLevel
 const price = SF_ARMOR_PRICE
 const tokenCount = sfTokenCount
 const title = computed(() =>
@@ -172,13 +183,10 @@ const title = computed(() =>
 const power = computed(() =>
   game.active ? 'Your power: ' + sfSeatPower(game.active) : '',
 )
-const reinforceable = computed(() =>
+const upgradeable = computed(() =>
   game.active
-    ? sfSeatRoles(game.active).filter((face) => face.signature && !face.strong)
+    ? sfSeatRoles(game.active).filter((face) => face.signature && face.level < 3)
     : [],
-)
-const chosen = computed(() =>
-  reinforceable.value.find((face) => face.role === game.bid.reinforce),
 )
 
 function brings(id: string): string {

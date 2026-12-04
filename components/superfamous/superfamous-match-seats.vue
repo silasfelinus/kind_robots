@@ -117,7 +117,9 @@
               <span class="min-w-0 truncate">
                 <span class="opacity-70">{{ face.label }}:</span>
                 {{ face.signature ? face.name : 'open' }}
-                <span v-if="face.strong" class="font-bold text-accent">★</span>
+                <span v-if="face.signature" class="font-bold text-accent">
+                  · Lv {{ face.level }}
+                </span>
               </span>
             </li>
           </ul>

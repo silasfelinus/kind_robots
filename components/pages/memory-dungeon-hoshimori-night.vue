@@ -37,6 +37,7 @@
           </button>
         </div>
         <div class="md-bar-end">
+          <memory-dungeon-chronicle-trigger />
           <button
             type="button"
             class="btn btn-sm btn-outline"
@@ -269,6 +270,7 @@
 </template>
 
 <script setup lang="ts">
+import MemoryDungeonChronicleTrigger from '~/components/memory-dungeon/chronicle-trigger.vue'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useMemoryHoshimoriNightStore } from '~/stores/memoryHoshimoriNightStore'
 import { HOSHIMORI_NIGHT_SITES } from '~/utils/memoryDungeon/hoshimoriNight'

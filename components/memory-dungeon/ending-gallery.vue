@@ -15,16 +15,26 @@
         @keydown.esc.prevent="emit('close')"
         @keydown="trapMemoryDialogTab($event, dialog)"
       >
-        <header class="flex shrink-0 items-center justify-between gap-3 border-b border-[#94795a] px-4 py-3">
+        <header
+          class="flex shrink-0 items-center justify-between gap-3 border-b border-[#94795a] px-4 py-3"
+        >
           <h2 class="font-serif text-xl font-black">Remembered endings</h2>
-          <button type="button" class="btn btn-sm btn-outline" @click="emit('close')">
+          <button
+            type="button"
+            class="btn btn-sm btn-outline"
+            @click="emit('close')"
+          >
             Return
           </button>
         </header>
         <p v-if="!active" class="m-auto max-w-sm p-4 text-center">
-          The paintings you earn at the end of a journey will be remembered here.
+          The paintings you earn at the end of a journey will be remembered
+          here.
         </p>
-        <div v-else class="grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)_auto] overflow-hidden md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] md:grid-rows-1">
+        <div
+          v-else
+          class="grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)_auto] overflow-hidden md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] md:grid-rows-1"
+        >
           <figure class="flex min-h-0 flex-col overflow-hidden p-2 sm:p-4">
             <img
               v-if="!failed.has(active.id)"
@@ -34,10 +44,16 @@
               class="min-h-0 w-full flex-1 rounded-lg object-contain"
               @error="failed.add(active.id)"
             />
-            <p v-else class="m-auto p-4 text-center">Painting unavailable. Your ending is still remembered.</p>
-            <figcaption class="shrink-0 pt-2 text-center font-serif font-bold">{{ active.title }}</figcaption>
+            <p v-else class="m-auto p-4 text-center">
+              Painting unavailable. Your ending is still remembered.
+            </p>
+            <figcaption class="shrink-0 pt-2 text-center font-serif font-bold">
+              {{ active.title }}
+            </figcaption>
           </figure>
-          <div class="kr-scroll min-h-0 max-h-[38dvh] overflow-y-auto overscroll-contain border-t border-[#94795a] p-3 md:max-h-none md:border-t-0 md:border-l">
+          <div
+            class="kr-scroll min-h-0 max-h-[38dvh] overflow-y-auto overscroll-contain border-t border-[#94795a] p-3 md:max-h-none md:border-t-0 md:border-l"
+          >
             <p class="mb-3 text-sm leading-relaxed">{{ active.closing }}</p>
             <div class="grid gap-2" aria-label="Earned paintings">
               <button
@@ -46,7 +62,11 @@
                 type="button"
                 :aria-pressed="active.id === ending.id"
                 class="rounded-lg border px-3 py-2 text-left text-sm font-bold focus-visible:outline-2 focus-visible:outline-[#ffe0a8]"
-                :class="active.id === ending.id ? 'border-[#ffe0a8] bg-[#544736]' : 'border-[#94795a] bg-[#2b3438]'"
+                :class="
+                  active.id === ending.id
+                    ? 'border-[#ffe0a8] bg-[#544736]'
+                    : 'border-[#94795a] bg-[#2b3438]'
+                "
                 @click="selected = ending.id"
               >
                 {{ ending.title }}
@@ -77,7 +97,10 @@ const active = computed(
     null,
 )
 onMounted(async () => {
-  trigger = document.activeElement instanceof HTMLElement ? document.activeElement : null
+  trigger =
+    document.activeElement instanceof HTMLElement
+      ? document.activeElement
+      : null
   await nextTick()
   dialog.value?.focus()
 })

@@ -209,8 +209,14 @@ assert.equal(collection.length, 32, 'all earned endings are collected once')
 const restoredCollection = restoreEarnedEndings(
   JSON.parse(JSON.stringify(collection)),
 )
-assert.deepEqual(earnedEndingGallery(restoredCollection), earnedEndingGallery(collection))
-assert.equal(new Set(earnedEndingGallery(collection).map((entry) => entry.artPath)).size, 32)
+assert.deepEqual(
+  earnedEndingGallery(restoredCollection),
+  earnedEndingGallery(collection),
+)
+assert.equal(
+  new Set(earnedEndingGallery(collection).map((entry) => entry.artPath)).size,
+  32,
+)
 assert.deepEqual(restoreEarnedEndings([base, afterE11, 31, null]), [])
 assert.strictEqual(recordEarnedEnding(collection, base), collection)
 const single = recordEarnedEnding([], finished)
@@ -273,11 +279,18 @@ assert.ok(page.includes('world="e11"') && page.includes('world="e12"'))
 assert.ok(consoleView.includes('data-testid="memory-finale-ending"'))
 assert.ok(consoleView.includes('collision.chooseVerdict(choice.id)'))
 assert.ok(consoleView.includes('collision.conclude(choice.id)'))
-const gallery = readFileSync('components/memory-dungeon/ending-gallery.vue', 'utf8')
+const gallery = readFileSync(
+  'components/memory-dungeon/ending-gallery.vue',
+  'utf8',
+)
 assert.ok(gallery.includes('world.endingGallery'))
 assert.ok(!gallery.includes('MEMORY_CORE_ENDINGS'))
 assert.ok(consoleView.includes('memory-dungeon-ending-gallery'))
-assert.ok(readFileSync('components/pages/memory-dungeon-launcher.vue', 'utf8').includes('memory-dungeon-ending-gallery'))
+assert.ok(
+  readFileSync('components/pages/memory-dungeon-launcher.vue', 'utf8').includes(
+    'memory-dungeon-ending-gallery',
+  ),
+)
 
 console.log(
   'Memory finale e11/e12: gated unlocks, replay-only fragments, Last Door verdict and final choice, 32/32 core endings reachable',

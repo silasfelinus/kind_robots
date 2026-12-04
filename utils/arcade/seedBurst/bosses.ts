@@ -35,7 +35,8 @@ import {
 } from '../snes'
 import type { PixelSprite } from '../snes'
 import type { ArcadeSoundName } from '../sound'
-import type { BossKind } from './plots'
+import type { BossKind, GrumpKind } from './plots'
+import { HarvestScarecrow, FrostTopiary } from './lateBosses'
 
 const TILE = 16
 const HUD_H = 24
@@ -57,6 +58,10 @@ export type BossHost = {
   /** Bonks any gardener on (x, y) who is not protected. */
   bonkAt(x: number, y: number, why: string): void
   setChannels(on: boolean): void
+  spawnGrump?(kind: GrumpKind, x: number, y: number): void
+  turnWind?(): void
+  slideColumn?(x: number, dy: number): void
+  freezePods?(): void
   sound(name: ArcadeSoundName): void
   say(text: string, sub: string): void
 }
@@ -81,6 +86,22 @@ export interface Boss {
   bloom(x: number, y: number, chain: object, host: BossHost): void
   /** Valve tiles still to vent (Hector's first phase). */
   ventsLeft?(): Tile[]
+  impact?(
+    x: number,
+    y: number,
+    variety: string,
+    rolling: boolean,
+    chain: object,
+    host: BossHost,
+  ): void
+  podBloom?(
+    x: number,
+    y: number,
+    variety: string,
+    chain: object,
+    host: BossHost,
+    thawed?: boolean,
+  ): void
   /** Telegraphs on the ground, drawn under everything that walks. */
   renderUnder(g: CanvasRenderingContext2D, tick: number): void
   render(g: CanvasRenderingContext2D, tick: number): void
@@ -971,5 +992,7 @@ export class Hector implements Boss {
 }
 
 export function makeBoss(kind: BossKind, valves: Tile[]): Boss {
+  if (kind === 'scarecrow') return new HarvestScarecrow()
+  if (kind === 'topiary') return new FrostTopiary()
   return kind === 'hector' ? new Hector(7, 1, valves) : new Bramblebeard(7, 6)
 }

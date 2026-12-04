@@ -45,6 +45,18 @@ export const SEASON_LOOKS: Record<SeasonId, SeasonLook> = {
     sky: ['#ffd27a', '#ffe9b0', '#fff8e0'],
     accent: RAMPS.gold,
   },
+  autumn: {
+    ground: ['#462418', '#754229', '#a96532', '#ce9346', '#f5cd79'],
+    flowers: ['#fca759', '#ffca6a', '#b84439'],
+    sky: ['#703553', '#d17d4e', '#ffe1a0'],
+    accent: RAMPS.rust,
+  },
+  winter: {
+    ground: ['#263c63', '#536f98', '#8cb3d0', '#bfdde9', '#f2fbff'],
+    flowers: ['#fffaff', '#a6ddff', '#d1c0ff'],
+    sky: ['#526b9c', '#99c5e7', '#edf8ff'],
+    accent: RAMPS.sky,
+  },
 }
 
 /** One tile of ground, with the season's backdrop details. */
@@ -60,6 +72,17 @@ export function paintGround(
   const look = SEASON_LOOKS[season]
   const g = look.ground
   const dark = (x + y) % 2 === 1
+  if (season === 'autumn' || season === 'winter') {
+    bandedGradient(k, px, py, TILE, TILE, dark ? [g[2], g[1]] : [g[3], g[2]], 3)
+    for (let i = 0; i < 3; i++) {
+      const dx = 2 + Math.floor(rand() * 12)
+      const dy = 2 + Math.floor(rand() * 12)
+      k.fillStyle = season === 'winter' ? '#f5fcff' : look.flowers[i]!
+      k.fillRect(px + dx, py + dy, season === 'winter' ? 1 : 3, 1)
+      k.fillRect(px + dx + 1, py + dy - 1, 1, 3)
+    }
+    return
+  }
   if (season === 'summer') {
     // Terracotta tiles with grout lines and a few tufts of grass between them.
     bandedGradient(
@@ -172,6 +195,13 @@ export function paintPillar(
 ) {
   k.fillStyle = INK
   k.fillRect(px, py, TILE, TILE)
+  if (season === 'autumn' || season === 'winter') {
+    const ramp = season === 'autumn' ? RAMPS.earth : RAMPS.sky
+    bevel(k, px + 2, py + 1, TILE - 4, TILE - 2, ramp, { depth: 2 })
+    k.fillStyle = season === 'autumn' ? RAMPS.rust[3] : '#f7fdff'
+    k.fillRect(px + 1, py + 1, TILE - 2, 3)
+    return
+  }
   if (season === 'summer') {
     // A white iron column with a glass cap catching the light.
     k.fillStyle = RAMPS.steel[2]
@@ -229,7 +259,12 @@ export function paintWall(
     k.fillRect(px, py + TILE - 1, TILE, 1)
     return
   }
-  const ramp = season === 'spring' ? RAMPS.rust : RAMPS.earth
+  const ramp =
+    season === 'winter'
+      ? RAMPS.sky
+      : season === 'spring'
+        ? RAMPS.rust
+        : RAMPS.earth
   k.fillStyle = ramp[0]
   k.fillRect(px, py, TILE, TILE)
   for (let r = 0; r < 4; r++) {

@@ -26,6 +26,14 @@
 // The four corners and the tiles beside them are always cleared for the gardeners.
 
 import type { Variety } from './pouch'
+import {
+  AUTUMN_PLOTS,
+  WINTER_PLOTS,
+  AUTUMN_BONUS,
+  WINTER_BONUS,
+  AUTUMN_BOSS,
+  WINTER_BOSS,
+} from './latePlots'
 
 export const PLOT_COLS = 15
 export const PLOT_ROWS = 13
@@ -42,14 +50,21 @@ export type GrumpKind =
   | 'puffball'
   | 'spore'
   | 'caterpillar'
+  | 'weevil'
+  | 'lobber'
+  | 'lurker'
+  | 'frost-moth'
+  | 'snowball'
+  | 'mimic'
 
 /** How many of each grump a plot starts with (spores only ever come out of puffballs). */
 export type GrumpScript = Partial<
   Record<Exclude<GrumpKind, 'spore' | 'caterpillar'>, number>
 >
 
-export type BonusKind = 'butterfly-release' | 'sprinkler-dash'
-export type BossKind = 'bramblebeard' | 'hector'
+export type BonusKind =
+  'butterfly-release' | 'sprinkler-dash' | 'apple-bowling' | 'snow-angels'
+export type BossKind = 'bramblebeard' | 'hector' | 'scarecrow' | 'topiary'
 
 export type GardenUpgrade = 'gloves' | 'wellies' | 'trellis' | 'bee'
 
@@ -70,6 +85,7 @@ export type PlotData = {
   offers: readonly Variety[]
   /** Optional equipment hidden under a dedicated hedge, never replacing the gate. */
   upgrades?: readonly GardenUpgrade[]
+  terrain?: 'autumn' | 'winter'
   /** Share of the other hedges hiding a seed packet, fertiliser or quick boots. */
   powers: number
   /** Seconds before the Grumble Cloud rolls in (a Bonus Bed's whole length). */
@@ -82,7 +98,7 @@ export type PlotData = {
   boss?: BossKind
 }
 
-export type SeasonId = 'spring' | 'summer'
+export type SeasonId = 'spring' | 'summer' | 'autumn' | 'winter'
 
 export type SeasonData = {
   id: SeasonId
@@ -570,7 +586,28 @@ const SUMMER: SeasonData = {
   },
 }
 
-export const SEASONS: readonly SeasonData[] = [SPRING, SUMMER]
+export const SEASONS: readonly SeasonData[] = [
+  SPRING,
+  SUMMER,
+  {
+    id: 'autumn',
+    name: 'AUTUMN',
+    title: 'THE ORCHARD AND PUMPKIN PATCH',
+    tagline: 'WATCH THE WIND - ROLL THE APPLES',
+    plots: AUTUMN_PLOTS,
+    bonus: AUTUMN_BONUS,
+    boss: AUTUMN_BOSS,
+  },
+  {
+    id: 'winter',
+    name: 'WINTER',
+    title: 'THE FROST CONSERVATORY',
+    tagline: 'ICE SLIDES - WATCH THE CRACKS',
+    plots: WINTER_PLOTS,
+    bonus: WINTER_BONUS,
+    boss: WINTER_BOSS,
+  },
+]
 
 /** Every ordinary (gated) plot of the campaign, season by season. */
 export const PLOTS: readonly PlotData[] = SEASONS.flatMap((s) => s.plots)
@@ -602,6 +639,12 @@ const SCRIPT_ORDER: readonly Exclude<GrumpKind, 'spore' | 'caterpillar'>[] = [
   'bully',
   'thief',
   'puffball',
+  'weevil',
+  'lobber',
+  'lurker',
+  'frost-moth',
+  'snowball',
+  'mimic',
   'sniffer',
   'gnat',
 ]
@@ -670,6 +713,11 @@ export type ParsedMask = {
   glass: readonly number[]
   mushrooms: readonly number[]
   valves: readonly number[]
+  leaves: readonly number[]
+  apples: readonly number[]
+  ice: readonly number[]
+  snow: readonly number[]
+  ponds: readonly number[]
   /** Irrigation channels by tile key, with the way each one flows. */
   channels: ReadonlyMap<number, { dx: number; dy: number }>
 }
@@ -689,6 +737,11 @@ export function parseMask(mask: readonly string[]): ParsedMask {
   const glass: number[] = []
   const mushrooms: number[] = []
   const valves: number[] = []
+  const leaves: number[] = []
+  const apples: number[] = []
+  const ice: number[] = []
+  const snow: number[] = []
+  const ponds: number[] = []
   const channels = new Map<number, { dx: number; dy: number }>()
   let heap = -1
   for (let y = 0; y < PLOT_ROWS; y++)
@@ -706,7 +759,27 @@ export function parseMask(mask: readonly string[]): ParsedMask {
       else if (ch === 'G') glass.push(k)
       else if (ch === 'M') mushrooms.push(k)
       else if (ch === 'V') valves.push(k)
+      else if (ch === 'L') leaves.push(k)
+      else if (ch === 'A') apples.push(k)
+      else if (ch === 'I') ice.push(k)
+      else if (ch === 'S') snow.push(k)
+      else if (ch === 'P') ponds.push(k)
       else if (FLOWS[ch]) channels.set(k, FLOWS[ch]!)
     }
-  return { stone, hedge, maybe, heap, cans, glass, mushrooms, valves, channels }
+  return {
+    stone,
+    hedge,
+    maybe,
+    heap,
+    cans,
+    glass,
+    mushrooms,
+    valves,
+    channels,
+    leaves,
+    apples,
+    ice,
+    snow,
+    ponds,
+  }
 }

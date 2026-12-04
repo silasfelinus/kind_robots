@@ -903,3 +903,45 @@ console.log(
 console.log(
   'Seed Burst: twelve late plots, autumn gusts and apples, leaf cover, winter snow and pond crossings',
 )
+
+// The six late-season enemies are authored into the roster and have live mechanics.
+{
+  const all = [...AUTUMN_PLOTS, ...WINTER_PLOTS].flatMap(p => planPlot(p).roster)
+  for (const kind of ['weevil','lobber','lurker','frost-moth','snowball','mimic']) assert.ok(all.includes(kind as typeof all[number]), kind)
+  const g = at(0) as Inner & {
+    updateGrumps(): void; updatePods(): void; leafDrifts: Set<number>;
+    burst(pod: Inner['pods'][number]): void
+  }
+  const gd = g.gardeners[0]!
+  place(gd,1,1)
+  g.update(tap('a'))
+  const moth = g.newGrump('frost-moth',1,1)
+  g.grumps=[moth]
+  g.updateGrumps()
+  const pod = g.pods[0]! as Inner['pods'][number] & { frozen?: boolean }
+  assert.ok(pod.frozen)
+  const fuse=pod.fuse
+  g.updatePods()
+  assert.equal(pod.fuse,fuse)
+  g.burst(pod)
+  assert.equal(pod.frozen,false)
+  g.updatePods()
+  assert.equal(g.pods.length,0)
+  g.grumps=[]
+  g.update(tap('a'))
+  const weevil=g.newGrump('weevil',1,1) as Grump & { swallowed?: {fuse:number} }
+  g.grumps=[weevil]
+  g.updateGrumps()
+  assert.equal(g.pods.length,0)
+  assert.equal(weevil.swallowed?.fuse,120)
+  weevil.swallowed!.fuse=1
+  g.updateGrumps()
+  assert.ok(g.blooms.length)
+  const lobber=g.newGrump('lobber',3,1) as Grump & { cooldown:number; aim?:Tile; timer:number }
+  lobber.cooldown=0; g.grumps=[lobber]; g.updateGrumps()
+  assert.deepEqual(lobber.aim,{x:1,y:1})
+  assert.equal(lobber.timer,60)
+  const lurker=g.newGrump('lurker',3,1) as Grump & { phase:string }
+  g.leafDrifts.add(key(3,1)); g.grumps=[lurker]; g.updateGrumps()
+  assert.equal(lurker.phase,'tell')
+}

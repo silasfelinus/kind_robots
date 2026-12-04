@@ -271,6 +271,7 @@ type Pod = {
   rollT: number
   /** Progress along an irrigation channel to the next tile. */
   driftT: number
+  frozen?: boolean
 }
 type Chain = { count: number; owner?: number }
 /** A seed riding Sprinkler Dash's conveyors. */
@@ -298,6 +299,9 @@ type Grump = {
   loot: Pickup | 'planted' | null
   /** A hopper's take-off tile. */
   hopFrom: { x: number; y: number } | null
+  swallowed?: Pod
+  aim?: { x: number; y: number }
+  size?: number
 }
 type Particle = {
   x: number
@@ -1212,7 +1216,7 @@ class SeedBurst implements ArcadeGameInstance {
       dead: false,
       phase: 'walk',
       timer: kind === 'mole' ? MOLE_UP : 0,
-      cooldown: kind === 'hopper' || kind === 'bully' ? 90 : 0,
+      cooldown: kind === 'hopper' || kind === 'bully' || kind === 'lobber' ? 90 : 0,
       immune: null,
       shell: kind === 'slug',
       loot: null,
@@ -1635,6 +1639,8 @@ class SeedBurst implements ArcadeGameInstance {
   private pickUp(g: Gardener) {
     const k = key(g.tx, g.ty)
     this.catchDashSeed(k)
+    const mimic = this.grumps.find(gr => gr.kind === 'mimic' && !gr.dead && this.here(gr).x === g.tx && this.here(gr).y === g.ty)
+    if (mimic && g.safe === 0) { this.catchGardener(g, 'MIMIC SPROUT'); return }
     const power = this.powers.get(k)
     if (!power) return
     this.powers.delete(k)
@@ -1732,7 +1738,7 @@ class SeedBurst implements ArcadeGameInstance {
           pod.standing.clear()
         }
       } else pod.driftT = 0
-      if (--pod.fuse <= 0) this.burst(pod)
+      if (!pod.frozen && --pod.fuse <= 0) this.burst(pod)
     }
   }
 
@@ -1740,6 +1746,7 @@ class SeedBurst implements ArcadeGameInstance {
   private burst(pod: Pod) {
     const i = this.pods.indexOf(pod)
     if (i < 0) return
+    if (pod.frozen) { pod.frozen = false; pod.fuse = 1; return }
     this.pods.splice(i, 1)
     const chain: Chain = { count: 0, owner: pod.owner }
     const triggered: Pod[] = []
@@ -1922,10 +1929,11 @@ class SeedBurst implements ArcadeGameInstance {
 
   private bloomGrump(gr: Grump, chain: Chain, spawned: Grump[]) {
     const px = this.pixel(gr)
-    if (gr.kind === 'slug' && gr.shell) {
+    if ((gr.kind === 'slug' || gr.kind === 'snowball') && gr.shell) {
       gr.shell = false
       gr.immune = chain
-      gr.speed = this.plan.speed * BARE_SLUG_PACE
+      if (gr.kind === 'snowball') gr.size = 0
+      else gr.speed = this.plan.speed * BARE_SLUG_PACE
       this.addScore(SHELL_POINTS, px.x, px.y - 12)
       this.floaters.push({
         x: px.x,
@@ -1938,6 +1946,11 @@ class SeedBurst implements ArcadeGameInstance {
       return
     }
     gr.dead = true
+    if (gr.swallowed) {
+      const at = this.here(gr)
+      this.pods.push({ ...gr.swallowed, x: at.x, y: at.y, fuse: 1 })
+      gr.swallowed = undefined
+    }
     chain.count++
     this.seeds++
     if (gr.kind === 'caterpillar') {
@@ -1989,10 +2002,10 @@ class SeedBurst implements ArcadeGameInstance {
   private grumpCan(gr: Grump, x: number, y: number): boolean {
     if (x <= 0 || y <= 0 || x >= COLS - 1 || y >= ROWS - 1) return false
     const cell = this.grid[key(x, y)]
-    if (cell === WALL || cell === CAN || cell === GLASS) return false
+    if (cell === WALL || cell === CAN || cell === GLASS || cell === SNOW || cell === APPLE_TREE) return false
     if (cell === HEDGE && !GRUMPS[gr.kind].ghost) return false
     if (this.bossAt(x, y)) return false
-    return gr.kind === 'thief' || !this.podAt(x, y)
+    return gr.kind === 'thief' || gr.kind === 'weevil' || gr.kind === 'frost-moth' || !this.podAt(x, y)
   }
 
   private updateGrumps() {
@@ -2002,8 +2015,103 @@ class SeedBurst implements ArcadeGameInstance {
       else if (gr.kind === 'hopper') this.updateHopper(gr)
       else if (gr.kind === 'bully') this.updateBully(gr)
       else if (gr.kind === 'thief') this.updateThief(gr)
+      else if (gr.kind === 'weevil') this.updateWeevil(gr)
+      else if (gr.kind === 'lobber') this.updateLobber(gr)
+      else if (gr.kind === 'lurker') this.updateLurker(gr)
+      else if (gr.kind === 'frost-moth') this.updateFrostMoth(gr)
+      else if (gr.kind === 'snowball') this.updateSnowball(gr)
+      else if (gr.kind === 'mimic') { if (gr.cooldown === 0) this.stepGrump(gr, null) }
       else this.stepGrump(gr, null)
     }
+  }
+
+  private updateWeevil(gr: Grump) {
+    const at = this.here(gr)
+    if (gr.swallowed) {
+      const pod = gr.swallowed
+      pod.x = at.x; pod.y = at.y
+      if (--pod.fuse <= 0) {
+        gr.swallowed = undefined
+        this.pods.push(pod)
+        this.burst(pod)
+        return
+      }
+    } else {
+      const pod = this.podAt(at.x, at.y)
+      if (pod) {
+        this.pods.splice(this.pods.indexOf(pod), 1)
+        gr.swallowed = { ...pod, frozen: false, fuse: 120, roll: null, rollT: 0, driftT: 0, standing: new Set() }
+        this.sound.play('warn')
+      }
+    }
+    const target = !gr.swallowed ? this.pods.slice().sort((a,b) => Math.abs(a.x-at.x)+Math.abs(a.y-at.y)-Math.abs(b.x-at.x)-Math.abs(b.y-at.y))[0] : null
+    this.stepGrump(gr, target ?? null)
+  }
+
+  private updateLobber(gr: Grump) {
+    if (gr.aim) {
+      if (--gr.timer <= 0) {
+        this.host.bonkAt(gr.aim.x, gr.aim.y, 'ACORN SHOWER')
+        this.burst2(gr.aim.x * TILE + TILE/2, HUD_H + gr.aim.y * TILE + TILE/2, RAMPS.earth[3])
+        gr.aim = undefined
+        gr.phase = 'walk'
+        gr.cooldown = 160
+      }
+      return
+    }
+    if (gr.cooldown === 0 && gr.p === 0) {
+      const target = this.activeTiles()[0]
+      if (target) {
+        gr.aim = { ...target }
+        gr.timer = 60
+        gr.phase = 'tell'
+        this.sound.play('warn')
+        return
+      }
+    }
+    this.stepGrump(gr, null)
+  }
+
+  private updateLurker(gr: Grump) {
+    const at = this.here(gr)
+    const cover = this.leafDrifts.has(key(at.x, at.y))
+    const near = this.activeTiles().some(t => Math.abs(t.x-at.x)+Math.abs(t.y-at.y) <= 2)
+    if (cover && gr.phase === 'walk') {
+      if (near) { gr.phase = 'tell'; gr.timer = 40; this.sound.play('warn') }
+      return
+    }
+    if (gr.phase === 'tell') {
+      if (--gr.timer > 0 && cover) return
+      this.leafDrifts.delete(key(at.x, at.y))
+      gr.phase = 'walk'
+    }
+    const nearest = [...this.leafDrifts].map(k => ({ x:k%COLS, y:Math.floor(k/COLS) })).sort((a,b) => Math.abs(a.x-at.x)+Math.abs(a.y-at.y)-Math.abs(b.x-at.x)-Math.abs(b.y-at.y))[0]
+    this.stepGrump(gr, nearest ?? this.activeTiles()[0] ?? null)
+  }
+
+  private updateFrostMoth(gr: Grump) {
+    const at = this.here(gr)
+    const pod = this.podAt(at.x, at.y)
+    if (pod && !pod.frozen) { pod.frozen = true; this.sound.play('blip') }
+    const target = this.pods.find(p => !p.frozen)
+    this.stepGrump(gr, target ?? null)
+  }
+
+  private updateSnowball(gr: Grump) {
+    if (gr.p === 0) {
+      if (!this.grumpCan(gr, gr.tx + gr.dir.dx, gr.ty + gr.dir.dy)) {
+        gr.phase = 'walk'
+        gr.timer = 0
+        this.stepGrump(gr, null)
+        return
+      }
+      if (gr.phase !== 'charge') { gr.phase = 'tell'; gr.timer++ }
+      if (gr.phase === 'tell' && gr.timer < 30) return
+      gr.phase = 'charge'
+      gr.nx = gr.tx + gr.dir.dx; gr.ny = gr.ty + gr.dir.dy
+    }
+    this.advance(gr, 1.6)
+    if (gr.p === 0) { gr.size = Math.min(3, (gr.size ?? 0) + 1); gr.shell = gr.size >= 3 }
   }
 
   /**
@@ -2253,6 +2361,7 @@ class SeedBurst implements ArcadeGameInstance {
       const a = this.pixel(g)
       for (const gr of this.grumps) {
         if (!touches(gr.kind, gr.phase)) continue
+        if (gr.kind === 'lurker' && this.leafDrifts.has(key(gr.tx, gr.ty))) continue
         const b = this.pixel(gr)
         if (Math.abs(a.x - b.x) < TOUCH && Math.abs(a.y - b.y) < TOUCH) {
           this.catchGardener(g, `BUMPED A ${GRUMPS[gr.kind].name}`)
@@ -3044,7 +3153,7 @@ class SeedBurst implements ArcadeGameInstance {
     this.renderCloudShadows(g)
     for (const gr of this.grumps) {
       const at = this.here(gr)
-      if (!this.leafDrifts.has(key(at.x, at.y))) this.renderGrump(g, gr)
+      if (!this.leafDrifts.has(key(at.x, at.y)) || gr.kind === 'lurker' && gr.phase === 'tell') this.renderGrump(g, gr)
     }
     this.renderLateForeground(g)
     this.boss?.render(g, this.tick)
@@ -3648,6 +3757,7 @@ class SeedBurst implements ArcadeGameInstance {
     const roll = pod.roll && pod.rollT > 0 ? (pod.rollT / ROLL_TICKS) * TILE : 0
     const cx = pod.x * TILE + TILE / 2 + (pod.roll?.dx ?? 0) * roll
     const cy = HUD_H + pod.y * TILE + TILE / 2 + 1 + (pod.roll?.dy ?? 0) * roll
+    if (pod.frozen) { glow(g, cx, cy, 12, RAMPS.sky[3], 0.7); shadedOrb(g, cx, cy, 7, RAMPS.sky); return }
     const remote = pod.variety === 'puffcap'
     const late = pod.fuse < 50
     const pulse = late
@@ -3753,6 +3863,29 @@ class SeedBurst implements ArcadeGameInstance {
     const flap = Math.floor(this.tick / 4) % 2
     const flip = gr.dir.dx < 0
     const kind = gr.kind
+    if (kind === 'weevil' || kind === 'lobber' || kind === 'lurker' || kind === 'frost-moth' || kind === 'snowball' || kind === 'mimic') {
+      dropShadow(g, x, y + 6, 5, 2, 0.35)
+      if (kind === 'mimic') {
+        drawSprite(g, POWER_SPRITES.pod, x, y, { alpha: this.tick % 23 < 5 ? 0.45 : 1 })
+        if (this.tick % 23 < 5) drawText(g, '!', x, y - 13, { align:'center',color:RAMPS.rust[4],outline:INK })
+      } else if (kind === 'frost-moth') {
+        glow(g, x, y, 12, RAMPS.sky[3], 0.5)
+        drawSprite(g, GHOST_SPRITES[flap]!, x, y - 3)
+      } else if (kind === 'snowball') {
+        shadedOrb(g, x, y, 4 + (gr.size ?? 0), RAMPS.sky)
+        if (gr.phase === 'tell') drawText(g, '!', x, y - 14, {align:'center',color:RAMPS.gold[4],outline:INK})
+      } else if (kind === 'lobber') {
+        drawSprite(g, THIEF_SPRITE, x, y, {flipX:flip})
+        if (gr.aim) {
+          const ax=gr.aim.x*TILE+TILE/2, ay=HUD_H+gr.aim.y*TILE+TILE/2
+          g.strokeStyle=RAMPS.earth[1]; g.beginPath(); g.ellipse(ax,ay,7,5,0,0,Math.PI*2); g.stroke()
+        }
+      } else {
+        drawSprite(g, kind === 'weevil' ? SLUG_SPRITES[0] : BULLY_SPRITES[flap]!, x,y,{flipX:flip})
+        if (gr.swallowed) glow(g,x,y,13,RAMPS.ember[3],gr.swallowed.fuse % 12 < 6 ? 0.8 : 0.3)
+      }
+      return
+    }
     if (kind === 'gnat' || kind === 'drifter' || kind === 'sniffer') {
       const hover = Math.round(Math.sin(this.tick / 9 + gr.tx) * 1.5) - 3
       const ghost = kind === 'drifter'

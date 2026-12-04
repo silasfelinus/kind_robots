@@ -28,6 +28,9 @@ export const AUTUMN_PLOTS: readonly PlotData[] = [
       gnat: 2,
       thief: 1,
       hopper: 1,
+
+      'weevil': 1,
+      'lobber': 1,
     },
     bell: ['gnat', 'slug', 'gnat'],
     offers: ['dandelion'],
@@ -60,6 +63,9 @@ export const AUTUMN_PLOTS: readonly PlotData[] = [
     grumps: {
       bully: 2,
       gnat: 2,
+
+      'weevil': 1,
+      'lurker': 1,
     },
     bell: ['gnat', 'slug', 'gnat'],
     offers: ['pumpkin'],
@@ -93,6 +99,9 @@ export const AUTUMN_PLOTS: readonly PlotData[] = [
       slug: 2,
       mole: 2,
       gnat: 1,
+
+      'lobber': 1,
+      'weevil': 1,
     },
     bell: ['gnat', 'slug', 'gnat'],
     offers: ['dandelion'],
@@ -126,6 +135,9 @@ export const AUTUMN_PLOTS: readonly PlotData[] = [
       drifter: 2,
       thief: 2,
       gnat: 1,
+
+      'lurker': 1,
+      'lobber': 1,
     },
     bell: ['gnat', 'slug', 'gnat'],
     offers: ['pumpkin'],
@@ -159,6 +171,9 @@ export const AUTUMN_PLOTS: readonly PlotData[] = [
       bully: 1,
       hopper: 2,
       puffball: 2,
+
+      'lobber': 1,
+      'lurker': 1,
     },
     bell: ['gnat', 'slug', 'gnat'],
     offers: ['dandelion'],
@@ -194,6 +209,10 @@ export const AUTUMN_PLOTS: readonly PlotData[] = [
       bully: 1,
       slug: 2,
       gnat: 1,
+
+      'weevil': 1,
+      'lobber': 1,
+      'lurker': 1,
     },
     bell: ['gnat', 'slug', 'gnat'],
     offers: ['pumpkin'],
@@ -229,6 +248,9 @@ export const WINTER_PLOTS: readonly PlotData[] = [
     grumps: {
       gnat: 2,
       slug: 2,
+
+      'frost-moth': 1,
+      'snowball': 1,
     },
     bell: ['gnat', 'slug', 'gnat'],
     offers: ['dandelion'],
@@ -262,6 +284,9 @@ export const WINTER_PLOTS: readonly PlotData[] = [
       mole: 2,
       hopper: 2,
       gnat: 1,
+
+      'snowball': 1,
+      'mimic': 1,
     },
     bell: ['gnat', 'slug', 'gnat'],
     offers: ['pumpkin'],
@@ -295,6 +320,9 @@ export const WINTER_PLOTS: readonly PlotData[] = [
       drifter: 2,
       sniffer: 2,
       gnat: 1,
+
+      'mimic': 1,
+      'frost-moth': 1,
     },
     bell: ['gnat', 'slug', 'gnat'],
     offers: ['dandelion'],
@@ -328,6 +356,9 @@ export const WINTER_PLOTS: readonly PlotData[] = [
       bully: 2,
       thief: 1,
       hopper: 2,
+
+      'snowball': 1,
+      'frost-moth': 1,
     },
     bell: ['gnat', 'slug', 'gnat'],
     offers: ['pumpkin'],
@@ -361,6 +392,9 @@ export const WINTER_PLOTS: readonly PlotData[] = [
       puffball: 2,
       slug: 2,
       sniffer: 1,
+
+      'mimic': 1,
+      'snowball': 1,
     },
     bell: ['gnat', 'slug', 'gnat'],
     offers: ['dandelion'],
@@ -396,6 +430,10 @@ export const WINTER_PLOTS: readonly PlotData[] = [
       bully: 1,
       thief: 1,
       puffball: 2,
+
+      'frost-moth': 1,
+      'snowball': 1,
+      'mimic': 1,
     },
     bell: ['gnat', 'slug', 'gnat'],
     offers: ['pumpkin'],

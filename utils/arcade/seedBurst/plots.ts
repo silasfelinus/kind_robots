@@ -42,6 +42,12 @@ export type GrumpKind =
   | 'puffball'
   | 'spore'
   | 'caterpillar'
+  | 'weevil'
+  | 'lobber'
+  | 'lurker'
+  | 'frost-moth'
+  | 'snowball'
+  | 'mimic'
 
 /** How many of each grump a plot starts with (spores only ever come out of puffballs). */
 export type GrumpScript = Partial<
@@ -603,6 +609,12 @@ const SCRIPT_ORDER: readonly Exclude<GrumpKind, 'spore' | 'caterpillar'>[] = [
   'bully',
   'thief',
   'puffball',
+  'weevil',
+  'lobber',
+  'lurker',
+  'frost-moth',
+  'snowball',
+  'mimic',
   'sniffer',
   'gnat',
 ]

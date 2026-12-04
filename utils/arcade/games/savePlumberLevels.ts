@@ -955,6 +955,83 @@ export const WORLD_ONE: StageDef[] = [
   },
 ]
 
+// Keep the original authored wharf landmarks and split the expansion around
+// the market, so the companion is still earned midway through the course.
+export const WHARF_APPROACH_LENGTH = 480
+export const WHARF_CARGO_LENGTH = 480
+
+export function wharfCol(col: number): number {
+  return (
+    col +
+    (col >= 140 ? WHARF_APPROACH_LENGTH : 0) +
+    (col >= 300 ? WHARF_CARGO_LENGTH : 0)
+  )
+}
+
+function wharfExpansionRow(row: number, cargo: boolean): string {
+  const length = cargo ? WHARF_CARGO_LENGTH : WHARF_APPROACH_LENGTH
+  const base = cargo ? 21 : 16
+  return Array.from({ length }, (_, index) => {
+    const sector = Math.floor(index / 160)
+    const col = index % 160
+    let floor = base
+    let ramp = ''
+    let belt = '#'
+    // Dry harbour: rising breakwater, sheltered warehouse and crane bank.
+    // Cargo return: lower loading bays, hoists and wind-exposed launch road.
+    if (sector !== 1) {
+      const depth = cargo ? 4 : sector === 0 ? 3 : 4
+      const rise = cargo || sector === 0
+      if (col >= 28 && col < 28 + depth) {
+        floor = rise ? base - 1 - (col - 28) : base + col - 28
+        ramp = rise ? '/' : '\\'
+      } else if (col >= 28 + depth && col < 108) {
+        floor = base + (rise ? -depth : depth)
+      } else if (col >= 108 && col < 108 + depth) {
+        floor = rise ? base - depth + col - 108 : base + depth - 1 - (col - 108)
+        ramp = rise ? '\\' : '/'
+      }
+      if (col === 70 && row === floor - 4) return cargo ? 'P' : 'L'
+      if (row === floor - 4 && col >= 83 && col < 95) return '='
+      if (row === floor - 5 && col >= 84 && col < 95 && col % 2 === 0)
+        return 'o'
+      if (col === 124 && row === floor - 1) return 'p'
+      if (sector === 2 && row === base - 8 && col >= 15 && col < 39)
+        return '~'
+    } else if (!cargo) {
+      // Inspection sheds: duck on a forward belt, then cross a counterflow
+      // stretch in the open before another sheltered beam.
+      if (row === base - 2 && ((col >= 26 && col < 40) || (col >= 104 && col < 116)))
+        return 'B'
+      if ((col >= 20 && col < 45) || (col >= 98 && col < 122)) belt = '>'
+      if (col >= 64 && col < 85) belt = '<'
+      if (row === base - 1 && col === 91) return 'p'
+    } else {
+      // Three short loading slips. Dry players can hop the narrow channels;
+      // mounted Gurgle can swim and charge a spout under the floating ledges.
+      for (const start of [30, 77, 124]) {
+        if (col >= start && col < start + 4) {
+          if (row === base - 3 && col === start + 1) return '='
+          if (row === base || row === base + 1) return 'w'
+          if (row > base + 1) return '#'
+          if (row === base - 1) return 'o'
+          return '.'
+        }
+      }
+      if (row === base - 1 && (col === 22 || col === 69 || col === 116))
+        return 's'
+    }
+    if (row === floor && ramp) return ramp
+    if (row === floor) return belt
+    if (row > floor) return '#'
+    if (row === floor - 1) {
+      if (col === 151) return 'K'
+      if (col > 8 && col < 145 && col % 13 === 0) return 'o'
+    }
+    return '.'
+  }).join('')
+}
+
 export const WORLD_TWO: StageDef[] = [
   {
     code: '2-1',
@@ -963,7 +1040,7 @@ export const WORLD_TWO: StageDef[] = [
     // hatches from a rain barrel in the fish market on the midpoint plateau,
     // just before its checkpoint, so the second half teaches slurp, spit and
     // the spout hop over open water.
-    gurgleBarrel: { col: 168, row: 13 },
+    gurgleBarrel: { col: wharfCol(168), row: 13 },
     // The Gear rides a buoy chain over the far bank, past the wharf pool that
     // charges Gurgle: a spout hop is the only way up to it.
     buoyGear: true,
@@ -972,8 +1049,8 @@ export const WORLD_TWO: StageDef[] = [
     // minnows leap through the gaps.
     sinkingPiers: {
       row: 21,
-      cols: [309, 313, 317, 321],
-      current: { from: 307, to: 324, push: -0.6 },
+      cols: [309, 313, 317, 321].map(wharfCol),
+      current: { from: wharfCol(307), to: wharfCol(324), push: -0.6 },
     },
     wildwater: {
       name: 'High Tide',
@@ -1010,7 +1087,14 @@ export const WORLD_TWO: StageDef[] = [
       '#########wwww##################################..................##############....###########.................######################################################################################################B#E#######################B####.....F....#####################################################wwwwwwwwwwwwwwwwww##############################',
       '#########wwww##################################..................##############wwww###########.................######################################################################################################BBBBBBBBBBBBBBBBBBBBBBBBBBB####wwwwwwwwww#####################################################wwwwwwwwwwwwwwwwww##############################',
       '###############################################..................##############wwmw###########.................#####################################################################################################################################wwwwwwwwww#####################################################wwwwmwwwmwwwmwwwmw##############################',
-    ],
+    ].map(
+      (line, row) =>
+        line.slice(0, 140) +
+        wharfExpansionRow(row, false) +
+        line.slice(140, 300) +
+        wharfExpansionRow(row, true) +
+        line.slice(300),
+    ),
   },
   {
     code: '2-2',

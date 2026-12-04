@@ -125,7 +125,7 @@ assert.equal(wharfRun.gurgle?.y, (marketBarrel.row + 1) * TILE)
 // Arrive on the market plateau and walk to the barrel with real input.
 wharfRun.foes.length = 0
 wharfRun.hero = {
-  x: 158 * TILE + TILE / 2,
+  x: (marketBarrel.col - 10) * TILE + TILE / 2,
   y: (marketBarrel.row + 1) * TILE - HERO_TALL,
   vx: 0,
   vy: 0,

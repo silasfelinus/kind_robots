@@ -4,6 +4,7 @@ import {
   enclosedPipeRooms,
   parseStage,
   TILE,
+  wharfCol,
 } from '../arcade/games/savePlumberLevels'
 import { HERO_TALL, PlumberRun } from '../arcade/games/savePlumberPreview'
 import { emptyInput, type ArcadeButton } from '../arcade/types'
@@ -15,18 +16,18 @@ const stage = parseStage(def)
 assert.equal(stage.doors.length, 2)
 const [entrance, tunnel] = stage.doors
 assert.ok(entrance && tunnel)
-assert.deepEqual([entrance.col, entrance.row, entrance.to], [190, 16, 1])
-assert.deepEqual([tunnel.col, tunnel.row, tunnel.to], [215, 21, 0])
+assert.deepEqual([entrance.col, entrance.row, entrance.to], [wharfCol(190), 16, 1])
+assert.deepEqual([tunnel.col, tunnel.row, tunnel.to], [wharfCol(215), 21, 0])
 const rooms = enclosedPipeRooms(stage)
 assert.equal(rooms.length, 1)
 assert.deepEqual(rooms[0], {
-  left: 213 * TILE,
+  left: wharfCol(213) * TILE,
   top: 15 * TILE,
-  right: 240 * TILE,
+  right: wharfCol(240) * TILE,
   bottom: 23 * TILE,
 })
 assert.ok(
-  def.wildwater?.tide && def.wildwater.tide.to < 213,
+  def.wildwater?.tide && def.wildwater.tide.to < wharfCol(213),
   'High Tide never floods the tunnel',
 )
 
@@ -75,7 +76,7 @@ function hop(col: number) {
 }
 
 // Stand on the wharf beside the pipe (past the midpoint) and go down.
-run.hero.x = 186 * TILE + TILE / 2
+run.hero.x = wharfCol(186) * TILE + TILE / 2
 run.hero.y = 16 * TILE - HERO_TALL
 run.ground = true
 rest(10)
@@ -86,13 +87,13 @@ assert.equal(run.hero.x, tunnel.col * TILE + TILE / 2)
 assert.deepEqual(run.activePipeRoom, rooms[0])
 
 const tokens = run.tokens
-walkTo(237)
+walkTo(wharfCol(237))
 assert.equal(run.tokens, tokens + 5, 'floor trail under the pier')
 // Both one-way catwalks carry a token cluster above them.
-hop(218)
-walkTo(219)
-hop(229)
-walkTo(232)
+hop(wharfCol(218))
+walkTo(wharfCol(219))
+hop(wharfCol(229))
+walkTo(wharfCol(232))
 assert.equal(run.tokens, tokens + 11, 'catwalk tokens are reachable')
 assert.equal(run.deaths, 0)
 
@@ -104,7 +105,7 @@ assert.equal(run.hero.x, entrance.col * TILE + TILE / 2)
 assert.equal(run.activePipeRoom, undefined)
 const banked = run.tokens
 press('down')
-walkTo(237)
+walkTo(wharfCol(237))
 assert.equal(run.tokens, banked, 'revisiting cannot farm tokens')
 walkTo(tunnel.col)
 press('down')

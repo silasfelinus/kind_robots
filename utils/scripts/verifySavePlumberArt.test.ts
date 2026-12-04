@@ -22,7 +22,7 @@ import {
   keyOutBackground,
   keyedSprite,
   plumberHeroine,
-  plumberSpriteMirrored,
+  plumberSpritePocketArea,
   plumberStageArt,
   plumberStageSlug,
   setPlumberHeroine,
@@ -248,21 +248,18 @@ const alphaAt = (pixels: Uint8ClampedArray, x: number, y: number) =>
   assert.equal(alphaAt(large, 8, 8), 255, 'a gap under the area floor stays')
 }
 
-// Foreman Flange was painted facing left; every other sprite faces right.
-for (const keeper of Object.values(FOREMAN_DELIVERY_CANDIDATES)) {
-  assert.equal(plumberSpriteMirrored(keeper.path), true)
-  assert.equal(plumberSpriteMirrored(keeper.path, false), true)
-  assert.equal(plumberSpriteMirrored(keeper.path, true), false)
-}
+// Only Foreman Flange's two stills ask for pocket keying.
+for (const keeper of Object.values(FOREMAN_DELIVERY_CANDIDATES))
+  assert.equal(plumberSpritePocketArea(keeper.path), 12)
 for (const src of [
   PLUMBER_ART.enemy('rivet-roller'),
+  PLUMBER_ART.enemy('teacup-haunt'),
   PLUMBER_ART.boss('madame-pressure', 'idle'),
   PLUMBER_ART.anim('foreman-flange-attack'),
+  BLUEBELL_GEN2_ART.fortress.path,
   'toString',
-]) {
-  assert.equal(plumberSpriteMirrored(src), false)
-  assert.equal(plumberSpriteMirrored(src, true), true)
-}
+])
+  assert.equal(plumberSpritePocketArea(src), 0)
 
 assert.equal(
   stagePlate(plumberStageArt('1-1')!),

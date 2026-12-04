@@ -309,20 +309,15 @@ export function keyOutBackground(
   return right < 0 ? null : { left, top, right, bottom }
 }
 
-type SpriteTraits = { facesLeft: boolean; pocketArea: number }
-
-// Foreman Flange was painted looking left on a spoked wheel; the rest of the
-// roster faces right on a flat backdrop that touches every gap.
-const SPRITE_TRAITS = new Map<string, SpriteTraits>(
-  Object.values(FOREMAN_DELIVERY_CANDIDATES).map((keeper) => [
-    keeper.path,
-    { facesLeft: true, pocketArea: 12 },
-  ]),
+// Foreman Flange rides a spoked wheel, so backdrop is sealed between the
+// spokes; the rest of the roster's backdrop touches the border everywhere.
+const SEALED_BACKDROP_AREA = new Map<string, number>(
+  Object.values(FOREMAN_DELIVERY_CANDIDATES).map((keeper) => [keeper.path, 12]),
 )
 
-/** Whether a sprite is drawn mirrored so that it faces the way it moves. */
-export function plumberSpriteMirrored(src: string, flipX = false): boolean {
-  return flipX !== (SPRITE_TRAITS.get(src)?.facesLeft ?? false)
+/** Enclosed backdrop of at least this many keyed pixels is cleared; 0 = none. */
+export function plumberSpritePocketArea(src: string): number {
+  return SEALED_BACKDROP_AREA.get(src) ?? 0
 }
 
 /** A delivered sprite with its background keyed out, once loaded; else null. */
@@ -349,7 +344,7 @@ export function keyedSprite(src: string): KeyedSprite | null {
     w,
     h,
     undefined,
-    SPRITE_TRAITS.get(src)?.pocketArea,
+    plumberSpritePocketArea(src),
   )
   if (!box) {
     keyed.set(src, null)
@@ -386,7 +381,7 @@ export function drawSprite(
   g.save()
   if (options.alpha !== undefined) g.globalAlpha *= options.alpha
   g.translate(x, y)
-  if (plumberSpriteMirrored(src, options.flipX)) g.scale(-1, 1)
+  if (options.flipX) g.scale(-1, 1)
   g.drawImage(sprite.canvas, -w / 2, -h, w, h)
   g.restore()
   return true

@@ -51,7 +51,7 @@ export const BLUEBELL_GEN2_ART = {
 } as const satisfies Record<string, PlumberKeeper>
 
 // Rustbolt Keep's mid-boss (Conductor FOREMAN-FLANGE ledger, both poses kept
-// 2026-12-04 PT). Opt-in keys; savePlumberArt.ts mirrors the left-facing art.
+// 2026-12-03 PT). Opt-in keys; savePlumberArt.ts keys out his wheel spokes.
 export const FOREMAN_DELIVERY_CANDIDATES = {
   foremanIdle: {
     path: `${ROOT}/bosses/foreman-flange-idle.webp`,

@@ -3319,7 +3319,7 @@ export const SLUICEGATE_STEPS: StageDef = {
 // Gen-2 node 2-2 is a new underwater course (GEN2-WORLDS.md 2-2), distinct
 // from the Gen-1 stage code 2-2 (Glassboat Boneyard, now node 2-3).
 export const KELPGLASS_NODE_ID = '2-2'
-const KELP_COLS = 250
+const KELP_COLS = 790
 // The reef shelf: the old shore, now a dry ledge with a checkpoint between the
 // eastern basin and the vent channel.
 const KELP_SHORE = 184
@@ -3364,14 +3364,67 @@ export const KELP_VENTS = {
   shelf: { from: KELP_SHORE, to: 193, checkpoint: 190, oilskin: 192 },
   from: 194,
   to: 233,
-  shore: 234,
-  goal: 245,
+  shore: 774,
+  goal: 785,
   trailing: [200, 210, 220, 230],
   rising: [205, 215, 225],
   crabOffset: 2,
   push: -1,
 } as const
 const VENTS = KELP_VENTS
+
+// Beyond the cork-crab channel, three distinct reef passages test buoyancy
+// and counter-current control. Keep the original bell, wreck and vent
+// coordinates stable so their secrets and checkpoints do not move.
+export const KELP_REEF_PASSAGES = [
+  {
+    from: 234,
+    to: 413,
+    gates: [
+      { col: 255, top: 9, bottom: 16 },
+      { col: 287, top: 14, bottom: 20 },
+      { col: 319, top: 9, bottom: 16 },
+      { col: 351, top: 14, bottom: 20 },
+      { col: 384, top: 9, bottom: 16 },
+    ],
+    currents: [
+      { from: 234, to: 413, top: 9, bottom: 13, push: -0.6 },
+      { from: 234, to: 413, top: 17, bottom: 20, push: 0.9 },
+    ],
+  },
+  {
+    from: 414,
+    to: 593,
+    gates: [
+      { col: 433, top: 14, bottom: 20 },
+      { col: 463, top: 9, bottom: 16 },
+      { col: 492, top: 14, bottom: 20 },
+      { col: 529, top: 9, bottom: 16 },
+      { col: 565, top: 14, bottom: 20 },
+    ],
+    currents: [
+      { from: 414, to: 593, top: 9, bottom: 13, push: 0.8 },
+      { from: 414, to: 593, top: 17, bottom: 20, push: -0.9 },
+    ],
+  },
+  {
+    from: 594,
+    to: 773,
+    gates: [
+      { col: 612, top: 9, bottom: 16 },
+      { col: 637, top: 14, bottom: 20 },
+      { col: 665, top: 9, bottom: 16 },
+      { col: 697, top: 14, bottom: 20 },
+      { col: 728, top: 9, bottom: 16 },
+      { col: 751, top: 14, bottom: 20 },
+    ],
+    currents: [
+      { from: 594, to: 645, top: 9, bottom: 20, push: -0.6 },
+      { from: 646, to: 705, top: 9, bottom: 20, push: 0.6 },
+      { from: 706, to: 773, top: 9, bottom: 20, push: -0.8 },
+    ],
+  },
+]
 export const KELPGLASS_SHALLOWS: StageDef = {
   code: '2-kelp',
   name: 'Kelpglass Shallows',
@@ -3391,6 +3444,12 @@ export const KELPGLASS_SHALLOWS: StageDef = {
       bottom: 20,
     },
     { from: VENTS.from, to: VENTS.to, top: 9, bottom: 20 },
+    ...KELP_REEF_PASSAGES.map(({ from, to }) => ({
+      from,
+      to,
+      top: 9,
+      bottom: 20,
+    })),
   ],
   // Glass-kelp forests: stalks rise from the seabed (swim over) or trail
   // from the surface mat (swim under), so the first half is a slalom.
@@ -3410,6 +3469,8 @@ export const KELPGLASS_SHALLOWS: StageDef = {
     // each rising one.
     ...VENTS.trailing.map((col) => ({ col, top: 9, bottom: 16 })),
     ...VENTS.rising.map((col) => ({ col, top: 14, bottom: 20 })),
+    ...KELP_REEF_PASSAGES[0]!.gates,
+    ...KELP_REEF_PASSAGES[2]!.gates,
   ],
   currents: [
     // A river along the seabed that carries her east toward the air bell.
@@ -3434,6 +3495,7 @@ export const KELPGLASS_SHALLOWS: StageDef = {
     },
     // The vent channel's current runs west, against her.
     { from: VENTS.from, to: VENTS.to, top: 9, bottom: 20, push: VENTS.push },
+    ...KELP_REEF_PASSAGES.flatMap((passage) => passage.currents),
   ],
   wildwater: {
     name: 'Low Tide',
@@ -3485,6 +3547,16 @@ export const KELPGLASS_SHALLOWS: StageDef = {
       for (const col of [VENTS.shore + 3, VENTS.shore + 5]) line[col] = 'o'
       line[VENTS.goal] = 'G'
     }
+    // The middle passage is a drowned stone arcade, not another kelp forest.
+    for (const gate of KELP_REEF_PASSAGES[1]!.gates)
+      if (row >= gate.top && row <= gate.bottom)
+        for (let col = gate.col; col < gate.col + 2; col++) line[col] = 'B'
+    // Token trails mark the navigable side of each obstruction.
+    for (const passage of KELP_REEF_PASSAGES)
+      for (const gate of passage.gates)
+        if (row === (gate.top === 9 ? 18 : 11))
+          for (const col of [gate.col - 3, gate.col + 3]) line[col] = 'o'
+    if (row === 16) for (const col of [405, 585, 765]) line[col] = '+'
     // A sea vent on the seabed under every trailing stalk, its cork crab
     // just east of it; tokens tempt her low through each vent's lane and
     // reward each climb over a rising stalk.

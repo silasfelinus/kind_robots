@@ -285,8 +285,11 @@ export function sfResolveDraftRound(match: SfDraftMatch): boolean {
     for (const grant of outcome.grants) {
       const seat = match.seats[grant.seat]!
       seat.renown += grant.renown
-      if (grant.draw === 'training') match.training[grant.seat]! += 1
-      else if (grant.draw && grant.draw !== 'last-call')
+      if (grant.draw === 'training') {
+        if (SF_DRAFT_STATS.some((stat) => seat.stats[stat] < SF_DRAFT_STAT_CAP))
+          match.training[grant.seat]! += 1
+        else seat.renown += 1
+      } else if (grant.draw && grant.draw !== 'last-call')
         queueReward(match, grant.seat, grant.draw, outcome.id)
     }
     if (outcome.id === 'last-call')

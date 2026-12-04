@@ -363,7 +363,7 @@ export function sfOfferContent(
   const offer = { family, card: pile.draw.shift()! }
   state.offers[rewardId] = offer
   if (family !== 'gear')
-    for (const preview of state.previews) delete preview[family]
+    for (const preview of state.previews) Reflect.deleteProperty(preview, family)
   return offer
 }
 
@@ -377,7 +377,7 @@ export function sfReleaseContent(
   if (keepFor !== undefined && offer.family === 'gear')
     state.inventory[keepFor]!.push(offer.card)
   else state.piles[offer.family].discard.push(offer.card)
-  delete state.offers[rewardId]
+  Reflect.deleteProperty(state.offers, rewardId)
 }
 
 export function sfEncounterCard(family: 'unknown' | 'patrol', id: string) {

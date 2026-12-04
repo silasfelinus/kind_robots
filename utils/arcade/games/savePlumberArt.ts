@@ -89,6 +89,21 @@ export const KELPGLASS_ART = {
   airBell: `${ROOT}/props/kelpglass-air-bell.webp`,
 } as const
 
+export const BONEYARD_ART = {
+  hull: `${ROOT}/tiles/boneyard-hull-planks.webp`,
+  nest: `${ROOT}/tiles/boneyard-nest-wicker.webp`,
+  ghostHull: `${ROOT}/tiles/boneyard-ghost-hull.webp`,
+} as const
+
+export function isBoneyardHullCell(code: string, col: number, row: number) {
+  return (
+    code === '2-2' &&
+    row >= 1 &&
+    row <= 11 &&
+    ((col >= 21 && col <= 43) || (col >= 50 && col <= 95))
+  )
+}
+
 /** True on the Kelpglass course for a block cell of the sunken wreck. */
 export function isKelpWreckCell(code: string, col: number, row: number) {
   return (

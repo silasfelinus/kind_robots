@@ -11,9 +11,11 @@ import {
 } from '../arcade/games/savePlumberArtDelivery'
 import {
   PLUMBER_ART,
+  BONEYARD_ART,
   BLUEBELL_GEN2_ART,
   KELPGLASS_ART,
   bluebellInteriorArt,
+  isBoneyardHullCell,
   isKelpWreckCell,
   kelpBellInterior,
   bluebellSkyArt,
@@ -358,6 +360,26 @@ for (const src of Object.values(KELPGLASS_ART)) {
   assert.ok(!isKelpWreckCell(KELPGLASS_SHALLOWS.code, KELP_WRECK.left, 21))
   assert.ok(!isKelpWreckCell('2-1', KELP_WRECK.left + 4, KELP_WRECK.deck))
 }
+
+assert.deepEqual(BONEYARD_ART, {
+  hull: '/images/arcade/save-the-plumber/tiles/boneyard-hull-planks.webp',
+  nest: '/images/arcade/save-the-plumber/tiles/boneyard-nest-wicker.webp',
+  ghostHull: '/images/arcade/save-the-plumber/tiles/boneyard-ghost-hull.webp',
+})
+for (const src of Object.values(BONEYARD_ART)) {
+  assert.equal(stagePlate(src), null, 'headless: painted hull fallback')
+  assert.ok(
+    !Object.values(PLUMBER_DELIVERY_ART).some(
+      (art) => (art.path as string) === src,
+    ),
+    'unreviewed Boneyard art is not a delivery keeper',
+  )
+}
+assert.ok(isBoneyardHullCell('2-2', 21, 1))
+assert.ok(isBoneyardHullCell('2-2', 95, 11))
+assert.ok(!isBoneyardHullCell('2-2', 45, 1))
+assert.ok(!isBoneyardHullCell('2-2', 21, 14))
+assert.ok(!isBoneyardHullCell(KELPGLASS_SHALLOWS.code, 21, 1))
 
 // The delivery route may only write pinned keepers to pinned paths.
 assert.equal(DELIVERY_KEEPERS, BLUEBELL_GEN2_ART)

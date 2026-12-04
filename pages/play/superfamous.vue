@@ -30,6 +30,7 @@
       <superfamous-title v-if="store.screen === 'title'" />
       <superfamous-deck v-else-if="store.screen === 'deck'" />
       <superfamous-settings v-else-if="store.screen === 'settings'" />
+      <superfamous-versus v-else-if="store.screen === 'versus'" />
       <superfamous-plan v-else />
     </div>
   </main>

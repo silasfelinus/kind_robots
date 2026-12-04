@@ -30,9 +30,9 @@ export const SF_MENU: SfMenuEntry[] = [
   {
     id: 'versus',
     title: 'Versus',
-    blurb: 'Sealed bids against friends',
+    blurb: 'Sealed bids against the CPU or friends',
     icon: 'kind-icon:swords',
-    state: 'planned',
+    state: 'ready',
   },
   {
     id: 'legacy',
@@ -133,7 +133,7 @@ export const SF_PLANS: Record<
   versus: {
     heading: 'Versus',
     summary:
-      'The same match against friends, played asynchronously with sealed bids held by the server.',
+      'Playable now on one device against the CPU or friends. Next: the same match online, played asynchronously with sealed bids held by the server.',
     items: [
       {
         title: 'Friend and open challenges',

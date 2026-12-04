@@ -10,6 +10,7 @@ import {
   type StatId,
 } from '../cometAcademy/specialPowers'
 import { promArt } from '../cometAcademy/artManifest'
+import { sfRoleText } from './effects'
 
 export type SfAttributeId =
   'strength' | 'psychic' | 'magic' | 'intellect' | 'agility' | 'rizz'
@@ -117,52 +118,31 @@ export const SF_ATTRIBUTE_BY_STAT: Record<StatId, SfAttributeId> = {
   grit: 'strength',
 }
 
-const DRAFT_EFFECTS: Record<
-  SfAttributeId,
-  Record<Exclude<SfRoleId, 'grand-villain'>, string>
-> = {
+type SfLegacyRoleId = 'nemesis-partner' | 'team'
+
+const DRAFT_EFFECTS: Record<SfAttributeId, Record<SfLegacyRoleId, string>> = {
   strength: {
-    sidekick: 'Once a round, win a tied Strength showdown.',
-    love: 'Carries you out: lose a showdown and keep one committed token.',
-    nemesis:
-      'Rampage: next round every Patrol needs one more token and pays one more Renown.',
     'nemesis-partner': "Shove one rival token off a card you're both on.",
     team: 'Heavy lifting: Training cards cost you one token less.',
   },
   psychic: {
-    sidekick: 'Before you bid, learn how many players are on one card.',
-    love: 'Shared thoughts: your psychic reads also show Plot Armor.',
-    nemesis: 'Static: next round nobody may use a read or a reveal.',
     'nemesis-partner':
       'Plant a doubt: one rival re-seals a bid one token short.',
     team: 'Early warning: learn which card the grand villain adds next round.',
   },
   magic: {
-    sidekick: 'Once a game, turn one committed token into Plot Armor.',
-    love: 'Bound together: discover Magic powers one level early.',
-    nemesis:
-      'Hex: next round every showdown uses Magic in place of its printed attribute.',
     'nemesis-partner': "Curse one rival's support card for a round.",
     team: 'Coven dues: gain a Credit whenever anyone discovers a power.',
   },
   intellect: {
-    sidekick: 'Support cards cost you one Credit less.',
-    love: 'Lab partners: unlocks a collaborative invention power.',
-    nemesis: "Blackout: next round nobody's support cards work.",
     'nemesis-partner': "Disable one rival's support card for a round.",
     team: 'Patent income: gain a Credit at the start of each round.',
   },
   agility: {
-    sidekick: 'After the reveal, move one of your tokens to an empty card.',
-    love: 'Getaway driver: Plot Armor you spend on a win comes back.',
-    nemesis: 'Heist: next round one opportunity card vanishes before bids.',
     'nemesis-partner': "Pick a rival's pocket: take one Credit when you tie.",
     team: 'Couriers: place one token after everyone else has revealed.',
   },
   rizz: {
-    sidekick: 'Your publicist: Media cards pay you one more Renown.',
-    love: 'Power couple: gain Renown whenever either of you makes a headline.',
-    nemesis: 'Scandal: next round all publicity rewards are doubled.',
     'nemesis-partner': "Leak a rumor: one rival's next headline pays one less.",
     team: 'Fan club: gain a Credit for every headline you earn.',
   },
@@ -172,48 +152,29 @@ export const SF_REINFORCE_COST = 2
 
 const REINFORCED_EFFECTS: Record<
   SfAttributeId,
-  Record<Exclude<SfRoleId, 'grand-villain'>, string>
+  Record<SfLegacyRoleId, string>
 > = {
   strength: {
-    sidekick: 'Once a round, win any tied showdown.',
-    love: 'Lose a showdown and keep two committed tokens.',
-    nemesis: 'Rampage lasts two rounds, and your own Patrols are spared.',
     'nemesis-partner': "Shove two rival tokens off a card you're both on.",
     team: 'Training cards cost you one token less, and tied Training goes to you.',
   },
   psychic: {
-    sidekick: 'Before you bid, learn how many players are on two cards.',
-    love: 'Your psychic reads also show Plot Armor, and you get one more read.',
-    nemesis: 'Static: next round nobody but you may use a read or a reveal.',
     'nemesis-partner': 'One rival re-seals a bid two tokens short.',
     team: 'Learn the next two cards the grand villain adds.',
   },
   magic: {
-    sidekick: 'Twice a game, turn one committed token into Plot Armor.',
-    love: 'Take a power of any attribute one level early.',
-    nemesis: 'Hex: you choose the attribute every showdown uses next round.',
     'nemesis-partner': "Curse one rival's support card for two rounds.",
     team: 'Gain two Credits whenever anyone gains a power.',
   },
   intellect: {
-    sidekick: 'Support cards cost you two Credits less.',
-    love: 'Your invention power counts as one level higher.',
-    nemesis: "Blackout: next round nobody's support cards work but yours.",
     'nemesis-partner': "Disable two of a rival's support cards for a round.",
     team: 'Gain two Credits at the start of each round.',
   },
   agility: {
-    sidekick:
-      'After the reveal, move up to two of your tokens to an empty card.',
-    love: 'Once a round, Plot Armor you spend comes back, win or lose.',
-    nemesis: 'Heist: you choose which opportunity card vanishes next round.',
     'nemesis-partner': 'Take two Credits from a rival when you tie.',
     team: 'Place two tokens after everyone else has revealed.',
   },
   rizz: {
-    sidekick: 'Media cards pay you two more Renown.',
-    love: 'Gain two Renown whenever either of you makes a headline.',
-    nemesis: 'Scandal: publicity rewards are doubled for two rounds.',
     'nemesis-partner': "One rival's next headline pays two less.",
     team: 'Gain two Credits for every headline you earn.',
   },
@@ -358,11 +319,15 @@ export function sfNpc(signature: SignaturePowerId): SfNpc {
       effect:
         role.id === 'grand-villain'
           ? `${scheme.name}. ${scheme.plan}`
-          : DRAFT_EFFECTS[attribute][role.id],
+          : role.id === 'nemesis-partner' || role.id === 'team'
+            ? DRAFT_EFFECTS[attribute][role.id]
+            : sfRoleText(attribute, role.id, false),
       reinforced:
         role.id === 'grand-villain'
           ? null
-          : REINFORCED_EFFECTS[attribute][role.id],
+          : role.id === 'nemesis-partner' || role.id === 'team'
+            ? REINFORCED_EFFECTS[attribute][role.id]
+            : sfRoleText(attribute, role.id, true),
       art: sfPortrait(signature, role.portrait),
     })),
   }

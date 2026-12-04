@@ -64,6 +64,7 @@ const specs: GameSaveSpec[] = [
     keys: [
       'kr-superfamous-settings-v1',
       'kr-superfamous-profile-v1',
+      'kr-superfamous-match-v1',
       questStorageKey('superfamous'),
     ],
   },

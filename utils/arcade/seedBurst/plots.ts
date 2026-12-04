@@ -26,6 +26,7 @@
 // The four corners and the tiles beside them are always cleared for the gardeners.
 
 import type { Variety } from './pouch'
+import { MIDNIGHT_BOSS, MIDNIGHT_PLOTS } from './midnightPlots'
 import {
   AUTUMN_PLOTS,
   WINTER_PLOTS,
@@ -56,6 +57,7 @@ export type GrumpKind =
   | 'frost-moth'
   | 'snowball'
   | 'mimic'
+  | 'night-owl'
 
 /** How many of each grump a plot starts with (spores only ever come out of puffballs). */
 export type GrumpScript = Partial<
@@ -64,7 +66,7 @@ export type GrumpScript = Partial<
 
 export type BonusKind =
   'butterfly-release' | 'sprinkler-dash' | 'apple-bowling' | 'snow-angels'
-export type BossKind = 'bramblebeard' | 'hector' | 'scarecrow' | 'topiary'
+export type BossKind = 'bramblebeard' | 'hector' | 'scarecrow' | 'topiary' | 'blight'
 
 export type GardenUpgrade = 'gloves' | 'wellies' | 'trellis' | 'bee'
 
@@ -86,6 +88,7 @@ export type PlotData = {
   /** Optional equipment hidden under a dedicated hedge, never replacing the gate. */
   upgrades?: readonly GardenUpgrade[]
   terrain?: 'autumn' | 'winter'
+  dark?: boolean
   /** Share of the other hedges hiding a seed packet, fertiliser or quick boots. */
   powers: number
   /** Seconds before the Grumble Cloud rolls in (a Bonus Bed's whole length). */
@@ -98,7 +101,7 @@ export type PlotData = {
   boss?: BossKind
 }
 
-export type SeasonId = 'spring' | 'summer' | 'autumn' | 'winter'
+export type SeasonId = 'spring' | 'summer' | 'autumn' | 'winter' | 'midnight'
 
 export type SeasonData = {
   id: SeasonId
@@ -610,7 +613,26 @@ export const SEASONS: readonly SeasonData[] = [
 ]
 
 /** Every ordinary (gated) plot of the campaign, season by season. */
-export const PLOTS: readonly PlotData[] = SEASONS.flatMap((s) => s.plots)
+export const MAIN_PLOTS: readonly PlotData[] = SEASONS.flatMap((s) => s.plots)
+export const MIDNIGHT_START = SEASONS.length * 8
+export const MIDNIGHT_SEASON: SeasonData = {
+  id: 'midnight',
+  name: 'MIDNIGHT',
+  title: 'THE MIDNIGHT GREENHOUSE',
+  tagline: 'BLOOM LAMPS TO LIGHT THE DARK',
+  plots: MIDNIGHT_PLOTS,
+  bonus: SEASONS[0]!.bonus,
+  boss: MIDNIGHT_BOSS,
+}
+export const PLOTS: readonly PlotData[] = [...MAIN_PLOTS, ...MIDNIGHT_PLOTS]
+
+export function midnightUnlocked(golden: ReadonlySet<string>): boolean {
+  return MAIN_PLOTS.every((plot) => golden.has(plot.id))
+}
+
+export function allGolden(golden: ReadonlySet<string>): boolean {
+  return PLOTS.every((plot) => golden.has(plot.id))
+}
 
 /** A season's steps: three plots, the Bonus Bed, three plots, the boss. */
 export const STEPS_PER_SEASON = 8
@@ -645,6 +667,7 @@ const SCRIPT_ORDER: readonly Exclude<GrumpKind, 'spore' | 'caterpillar'>[] = [
   'frost-moth',
   'snowball',
   'mimic',
+  'night-owl',
   'sniffer',
   'gnat',
 ]
@@ -701,6 +724,21 @@ export function campaignStep(index: number): CampaignStep {
   }
 }
 
+export function tourStep(index: number): CampaignStep {
+  if (index < MIDNIGHT_START) return campaignStep(index)
+  const inSeason = index - MIDNIGHT_START
+  const plot = MIDNIGHT_PLOTS[inSeason] ?? MIDNIGHT_BOSS
+  return {
+    index,
+    season: MIDNIGHT_SEASON,
+    seasonNumber: SEASONS.length,
+    inSeason,
+    lap: 0,
+    kind: plot.boss ? 'boss' : 'plot',
+    plan: planPlot(plot),
+  }
+}
+
 export type ParsedMask = {
   stone: readonly boolean[]
   /** 'H' tiles: always a hedge. */
@@ -718,6 +756,7 @@ export type ParsedMask = {
   ice: readonly number[]
   snow: readonly number[]
   ponds: readonly number[]
+  lamps: readonly number[]
   /** Irrigation channels by tile key, with the way each one flows. */
   channels: ReadonlyMap<number, { dx: number; dy: number }>
 }
@@ -742,6 +781,7 @@ export function parseMask(mask: readonly string[]): ParsedMask {
   const ice: number[] = []
   const snow: number[] = []
   const ponds: number[] = []
+  const lamps: number[] = []
   const channels = new Map<number, { dx: number; dy: number }>()
   let heap = -1
   for (let y = 0; y < PLOT_ROWS; y++)
@@ -764,6 +804,7 @@ export function parseMask(mask: readonly string[]): ParsedMask {
       else if (ch === 'I') ice.push(k)
       else if (ch === 'S') snow.push(k)
       else if (ch === 'P') ponds.push(k)
+      else if (ch === 'D') lamps.push(k)
       else if (FLOWS[ch]) channels.set(k, FLOWS[ch]!)
     }
   return {
@@ -781,5 +822,6 @@ export function parseMask(mask: readonly string[]): ParsedMask {
     ice,
     snow,
     ponds,
+    lamps,
   }
 }

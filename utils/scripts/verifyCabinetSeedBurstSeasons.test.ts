@@ -10,6 +10,7 @@ import { mulberry32 } from '../arcade/curve'
 import seedBurst from '../arcade/games/seedBurst'
 import { Bramblebeard, Hector } from '../arcade/seedBurst/bosses'
 import { HarvestScarecrow, FrostTopiary } from '../arcade/seedBurst/lateBosses'
+import { GrumbleBlight } from '../arcade/seedBurst/midnightBoss'
 import type { BossHost, Tile } from '../arcade/seedBurst/bosses'
 import { SEASON_LOOKS } from '../arcade/seedBurst/looks'
 import { AUTUMN_PLOTS, WINTER_PLOTS } from '../arcade/seedBurst/latePlots'
@@ -17,6 +18,11 @@ import { planPlot, type PlotPlan } from '../arcade/seedBurst/plots'
 import * as MUSIC from '../arcade/seedBurst/music'
 import {
   PLOTS,
+  MAIN_PLOTS,
+  MIDNIGHT_START,
+  midnightUnlocked,
+  allGolden,
+  tourStep,
   PLOT_COLS,
   SEASONS,
   STEPS_PER_SEASON,
@@ -77,7 +83,8 @@ assert.deepEqual(
   SEASONS.map((s) => s.id),
   ['spring', 'summer', 'autumn', 'winter'],
 )
-assert.equal(PLOTS.length, 24, 'twenty-four authored plots')
+assert.equal(MAIN_PLOTS.length, 24, 'twenty-four regular plots')
+assert.equal(PLOTS.length, 28, 'four secret plots')
 for (const s of SEASONS) {
   assert.equal(s.plots.length, 6, `${s.id}: six plots`)
   assert.ok(s.bonus.bonus && s.boss.boss, `${s.id}: a Bonus Bed and a boss`)
@@ -1069,4 +1076,47 @@ console.log(
   assert.equal(plotMedals(plot, 99, 0, plot.time * 30), NO_BONKS)
   assert.equal(plotMedals(plot, 0, 2, plot.time * 30 + 1), SWIFT_GATE)
   assert.equal(plotMedals(SEASONS[0]!.boss, 100, 0, 9999), 0)
+}
+
+{
+  const golden = new Set(MAIN_PLOTS.map((plot) => plot.id))
+  assert.ok(midnightUnlocked(golden))
+  assert.ok(!allGolden(golden))
+  for (let i = 0; i < 4; i++) {
+    const step = tourStep(MIDNIGHT_START + i)
+    assert.equal(step.kind, 'plot')
+    assert.ok(step.plan.plot.dark)
+    assert.ok(parseMask(step.plan.plot.mask).lamps.length)
+    golden.add(step.plan.plot.id)
+  }
+  assert.ok(allGolden(golden))
+  assert.equal(tourStep(MIDNIGHT_START + 4).plan.plot.boss, 'blight')
+  const g = at(31) as Inner & { nextStep(): void; ending: string | null }
+  g.nextStep()
+  assert.equal(g.ending, 'normal')
+  const secret = at(32)
+  assert.equal(secret.step.season.id, 'midnight')
+  assert.equal(secret.step.kind, 'plot')
+  const final = at(36)
+  assert.ok(final.boss)
+  let lit = false
+  const host: BossHost = {
+    rng: () => 0.5, ground: () => true, free: () => true,
+    hedge: () => false, podAt: () => false, gardeners: () => [],
+    plantHedge: () => {}, clearHedge: () => {}, bonkAt: () => {},
+    setChannels: () => {}, sound: () => {}, say: () => {},
+    lit: () => lit, extinguish: () => { lit = false },
+  }
+  const boss = new GrumbleBlight()
+  for (let i = 0; i < 3; i++) boss.bloom(7, 6, {}, host)
+  assert.equal(boss.phase, 2)
+  boss.bloom(7, 6, {}, host)
+  assert.equal(boss.hitsLeft, 4)
+  lit = true
+  for (let i = 0; i < 3; i++) boss.bloom(7, 6, {}, host)
+  assert.equal(boss.phase, 3)
+  assert.ok(!boss.plant(6, 6, host))
+  assert.ok(boss.plant(7, 6, host))
+  for (let i = 0; i < 100; i++) boss.update(host)
+  assert.ok(boss.done)
 }

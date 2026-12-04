@@ -95,7 +95,7 @@ for (const plot of PLOTS) {
   assert.equal(plot.mask.length, PLOT_ROWS, `${plot.id}: 13 rows`)
   for (const row of plot.mask)
     assert.equal(row.length, PLOT_COLS, `${plot.id}: 15 columns`)
-  assert.ok(/^[#H?.CWG<>^vMV]+$/.test(plot.mask.join('')), `${plot.id}: legend`)
+  assert.ok(/^[#H?.CWG<>^vMVLAISPD]+$/.test(plot.mask.join('')), `${plot.id}: legend`)
   assert.equal(plot.mask.join('').split('C').length - 1, 1, `${plot.id}: heap`)
   const mask = parseMask(plot.mask)
   const hx = mask.heap % PLOT_COLS

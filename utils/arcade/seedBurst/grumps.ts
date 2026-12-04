@@ -51,6 +51,7 @@ export const GRUMPS: Record<GrumpKind, GrumpInfo> = {
   'frost-moth': { name: 'FROST MOTH', pace: 1.05, worth: 3, ghost: true },
   snowball: { name: 'SNOWBALL ROLLER', pace: 0.9, worth: 3 },
   mimic: { name: 'MIMIC SPROUT', pace: 0.8, worth: 3 },
+  'night-owl': { name: 'NIGHT OWL', pace: 0.95, worth: 4 },
 }
 
 /** A slug out of its shell hurries at this share of the plot's speed. */

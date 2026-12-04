@@ -710,7 +710,7 @@ export const ARCADE_GAMES: ArcadeGameMeta[] = [
     howTo: [
       'ARROWS  MOVE',
       'A  PLANT A POD',
-      'PODS BURST IN A +',
+      'B  SWAP SEED',
       'STEP CLEAR!',
       'BLOOM THE GNATS',
       'HEDGES HIDE GIFTS',
@@ -721,7 +721,7 @@ export const ARCADE_GAMES: ArcadeGameMeta[] = [
     titleArt: '/images/arcade/games/seed-burst-title.webp',
     accent: '#22c55e',
     shelf: 'growing',
-    controls: 'Move, plant',
+    controls: 'Move, plant, swap seed',
     maxPlayers: 4,
   },
   {

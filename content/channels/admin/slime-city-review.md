@@ -2,6 +2,7 @@
 contentType: tab
 channelKey: admin
 tabKey: slime-city-review
+parentTabKey: retired
 label: Slime City Review
 title: Slime City Card Review
 subtitle: Review the complete card catalog

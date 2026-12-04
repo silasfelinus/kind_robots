@@ -2,6 +2,7 @@
 contentType: tab
 channelKey: admin
 tabKey: tzaddik-gallery
+parentTabKey: retired
 label: Tzaddikim
 title: Tzaddikim
 subtitle: 36 living "just people" keeping the world running

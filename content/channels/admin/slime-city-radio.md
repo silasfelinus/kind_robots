@@ -2,6 +2,7 @@
 contentType: tab
 channelKey: admin
 tabKey: slime-city-radio
+parentTabKey: retired
 label: Slime City Radio
 title: Slime City Radio
 subtitle: Songs, commercials, news and skits for six stations

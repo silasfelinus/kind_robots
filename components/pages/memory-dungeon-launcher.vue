@@ -280,6 +280,14 @@
             >
               Remembered endings
             </button>
+            <NuxtLink
+              v-if="userStore.isLoggedIn && userStore.isAdmin"
+              to="/admin/memory-dungeon-encounters"
+              class="btn btn-sm btn-outline"
+              data-testid="memory-admin-encounters-link"
+            >
+              Admin · Encounter Atlas
+            </NuxtLink>
           </div>
           <p class="shrink-0 text-center text-[11px] text-[#d8c39b]">
             Your deck is shared by both modes. Classic difficulty is
@@ -309,12 +317,14 @@ import { computed, onMounted, ref } from 'vue'
 import { useMemoryWorldStore } from '~/stores/memoryWorldStore'
 import type { BriarPrologueChoice } from '~/utils/memoryDungeonWorld'
 import { useMemoryStore } from '~/stores/memoryStore'
+import { useUserStore } from '~/stores/userStore'
 import MemoryDungeonDeckSelector from '~/components/memory-dungeon/deck-selector.vue'
 import { INTRO_PANELS } from '~/utils/memoryDungeon/introPanels'
 defineProps<{ error?: string }>()
 const emit = defineEmits<{ explore: []; classic: [] }>()
 const world = useMemoryWorldStore()
 const memoryStore = useMemoryStore()
+const userStore = useUserStore()
 const galleryOpen = ref(false)
 const prologueOpen = ref(false)
 const introStep = ref<number | null>(null)

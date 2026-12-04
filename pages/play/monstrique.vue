@@ -13,6 +13,14 @@
             game.audience === 'mature' ? 'Mature edition' : 'General edition'
           }}
         </span>
+        <NuxtLink
+          v-if="user.isLoggedIn && user.isAdmin"
+          to="/admin/monstrique"
+          class="btn btn-xs btn-outline ml-auto"
+          data-testid="monstrique-admin-studio-link"
+        >
+          Admin · Studio
+        </NuxtLink>
       </div>
     </header-page-bar>
     <MonstrexxFront

@@ -11,6 +11,9 @@
       v-if="reviewerMode"
       class="flex flex-col gap-4 m-2 p-2 rounded-2xl border bg-(--kr-surface-sunken)"
     >
+      <button class="btn btn-ghost self-start" type="button" @click="returnToFinale">
+        Back to the finale
+      </button>
       <rebel-art-reviewer />
       <div class="bg-base-300 p-4 rounded-2xl shadow-lg">
         <click-leaderboard class="rounded-2xl m-2 p-2" />
@@ -30,12 +33,6 @@
           <div class="bg-base-300 p-4 rounded-2xl shadow-lg">
             <click-leaderboard class="rounded-2xl m-2 p-2" />
           </div>
-          <transition name="slide-fade-slow">
-            <div
-              v-if="state.topScore >= 100"
-              class="bg-base-300 p-4 rounded-2xl shadow-lg"
-            ></div>
-          </transition>
           <transition name="slide-fade">
             <div
               v-if="state.topScore >= 20 && state.pressCount >= 1"
@@ -61,7 +58,65 @@
 
         <!-- Center Section -->
         <div class="flex flex-col items-center w-full md:w-1/3 space-y-4">
+          <section
+            v-if="finaleOpen"
+            class="w-full rounded-2xl border bg-base-200 p-4 space-y-3"
+            aria-labelledby="rebel-finale-title"
+            data-testid="rebel-finale"
+          >
+            <h2 id="rebel-finale-title" class="text-xl font-bold">
+              You beat the button!
+            </h2>
+            <p>100 presses. What will you rebel against next?</p>
+            <div class="grid gap-2">
+              <button class="btn btn-primary" type="button" @click="continueRun">
+                Keep pressing for a high score
+              </button>
+              <button
+                class="btn btn-secondary"
+                type="button"
+                :disabled="reviewOpening"
+                @click="openReviewer"
+              >
+                Rate art
+              </button>
+              <button
+                class="btn btn-outline"
+                type="button"
+                @click="shareOpen = !shareOpen"
+              >
+                Share the malaria-net fundraiser
+              </button>
+              <a
+                class="btn btn-outline"
+                :href="fundraiserUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Donate to fight malaria
+              </a>
+            </div>
+            <p v-if="reviewMessage" role="status">{{ reviewMessage }}</p>
+            <div v-if="shareOpen" class="space-y-2">
+              <label for="rebel-share-post" class="block font-bold">
+                Your ready-to-share post
+              </label>
+              <textarea
+                id="rebel-share-post"
+                class="textarea textarea-bordered w-full"
+                :value="fundraiserPost"
+                readonly
+                rows="4"
+              />
+              <button class="btn btn-sm" type="button" @click="copyFundraiser">
+                Copy post
+              </button>
+              <p v-if="shareMessage" role="status">{{ shareMessage }}</p>
+              <p class="text-sm">Paste it into your own social account. Nothing is posted automatically.</p>
+            </div>
+          </section>
           <div
+            v-else
             class="relative w-full h-60 overflow-hidden rounded-lg"
             data-testid="rebel-stage"
           >
@@ -91,6 +146,14 @@
               @done="rebelStore.resolveEncounter"
             />
           </div>
+          <button
+            v-if="!finaleOpen && state.topScore >= ART_REVIEW_UNLOCK_CLICKS"
+            class="btn btn-ghost btn-sm"
+            type="button"
+            @click="finaleOpen = true"
+          >
+            Return to the finale
+          </button>
           <div v-if="state.pressed" class="text-center">
             <button
               class="btn btn-ghost btn-sm rounded-xl mb-4"
@@ -169,7 +232,7 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, onMounted, ref, computed } from 'vue'
+import { reactive, onMounted, ref, computed, watch } from 'vue'
 import confetti from 'canvas-confetti'
 import responses from '../../assets/buttonResponses'
 import achievements from '../../assets/buttonAchievements'
@@ -203,6 +266,53 @@ const state = reactive({
 })
 const buttonRef = ref<HTMLElement | null>(null)
 const reviewerMode = ref(false)
+const finaleOpen = ref(false)
+const shareOpen = ref(false)
+const shareMessage = ref('')
+const reviewMessage = ref('')
+const reviewOpening = ref(false)
+const fundraiserUrl = 'https://againstmalaria.com/amibot'
+const fundraiserPost = `I beat the Rebel Button! Help turn a little rebellion into mosquito nets that protect people from malaria: ${fundraiserUrl}`
+
+function continueRun() {
+  finaleOpen.value = false
+}
+
+function returnToFinale() {
+  reviewerMode.value = false
+  finaleOpen.value = true
+}
+
+async function openReviewer() {
+  reviewMessage.value = ''
+  if (!userStore.isLoggedIn) {
+    reviewMessage.value = 'Sign in to save your score and rate art.'
+    return
+  }
+  if (reviewOpening.value) return
+  reviewOpening.value = true
+  try {
+    if ((userStore.clickRecord ?? 0) < ART_REVIEW_UNLOCK_CLICKS) {
+      const result = await achievementStore.updateClickRecord(state.topScore)
+      if (result !== 'Updated') {
+        reviewMessage.value = 'Could not save your score. Please try again.'
+        return
+      }
+    }
+    reviewerMode.value = true
+  } finally {
+    reviewOpening.value = false
+  }
+}
+
+async function copyFundraiser() {
+  try {
+    await navigator.clipboard.writeText(fundraiserPost)
+    shareMessage.value = 'Copied. Share it wherever you like!'
+  } catch {
+    shareMessage.value = 'Select and copy the post above.'
+  }
+}
 
 // From press 11 the button wanders its stage and shrinks (rebelButtonStage.ts).
 const buttonStyle = computed(() => {
@@ -217,37 +327,32 @@ const buttonStyle = computed(() => {
   }
 })
 
-const unlockReviewer = () => {
-  if (!userStore.isLoggedIn) return
-  const best = Math.max(state.topScore, userStore.clickRecord ?? 0)
-  if (best >= ART_REVIEW_UNLOCK_CLICKS) reviewerMode.value = true
-}
-
 onMounted(() => {
-  // Fetch the leaderboard if the user is logged in
-  if (userStore.isLoggedIn) {
-    // Fetch the user's click record from the store
-    const userClickRecord = userStore.clickRecord ?? 0
-    rebelStore.loadTopScore(userClickRecord)
-    unlockReviewer()
-  }
+  rebelStore.loadTopScore(userStore.clickRecord ?? 0)
 })
 
 watch(
   () => userStore.isLoggedIn,
-  (newVal, oldVal) => {
-    if (newVal !== oldVal && newVal === true) unlockReviewer()
+  (loggedIn) => {
+    if (loggedIn) {
+      rebelStore.loadTopScore(
+        Math.max(state.topScore, userStore.clickRecord ?? 0),
+      )
+    } else if (reviewerMode.value) {
+      returnToFinale()
+    }
   },
 )
 const pressedButton = () => {
+  if (finaleOpen.value || rebelStore.activeEncounter) return
   state.pressed = true
   rebelStore.press()
 
   const tempMessage = state.buttonText // Store the current message temporarily
 
-  if (state.pressCount == 100) {
+  if (state.pressCount === ART_REVIEW_UNLOCK_CLICKS) {
+    finaleOpen.value = true
     achievementStore.rewardAchievementByCode('rebel-button')
-    setTimeout(unlockReviewer, 3000)
   }
 
   // Save to localStorage every 10 clicks to optimize performance
@@ -307,6 +412,10 @@ const reset = () => {
   state.pressed = false
   state.buttonText = 'Do Not Press this Button'
   rebelStore.reset()
+  finaleOpen.value = false
+  shareOpen.value = false
+  shareMessage.value = ''
+  reviewMessage.value = ''
   state.showResetPopup = false
 }
 </script>

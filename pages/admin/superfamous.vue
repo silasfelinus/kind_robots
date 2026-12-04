@@ -42,6 +42,17 @@
     <div v-else class="min-h-0 flex-1">
       <superfamous-deck v-if="tab === 'deck'" admin />
       <section
+        v-else-if="tab === 'profile'"
+        class="kr-scroll h-full min-h-0 space-y-3 overflow-y-auto p-3"
+        data-testid="superfamous-admin-profile"
+      >
+        <p class="text-sm">
+          Saved profile and role prototypes, not an active match.
+        </p>
+        <superfamous-starter />
+        <superfamous-top-friends />
+      </section>
+      <section
         v-else
         class="@container kr-scroll flex h-full min-h-0 flex-col gap-3 overflow-y-auto p-3"
         data-testid="superfamous-admin-overview"
@@ -158,6 +169,7 @@ const artStore = useSuperfamousArtStore()
 const tabs = [
   { id: 'deck', label: 'NPC deck' },
   { id: 'overview', label: 'Overview' },
+  { id: 'profile', label: 'Profile preview' },
 ] as const
 const tab = ref<(typeof tabs)[number]['id']>('deck')
 const attributes = SF_ATTRIBUTES

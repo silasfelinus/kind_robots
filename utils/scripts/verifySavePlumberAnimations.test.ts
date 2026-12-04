@@ -7,6 +7,7 @@ import {
 import {
   ENEMY_ANIMATIONS,
   bossAnimation,
+  bossStillFlipX,
 } from '../arcade/games/savePlumberAnimations'
 import {
   PLUMBER_ENEMIES,
@@ -34,6 +35,14 @@ for (const enemy of PLUMBER_ENEMIES) {
 }
 
 const bosses = PLUMBER_WORLDS.map((w) => bossAnimation(w.boss.name))
+// Stills face right and mirror when travelling left; Foreman Flange's kept
+// renders (ArtImages 280876/280877) face left, so his mirror is inverted.
+for (const world of PLUMBER_WORLDS) {
+  assert.equal(bossStillFlipX(world.boss.name, -1), true)
+  assert.equal(bossStillFlipX(world.boss.name, 1), false)
+}
+assert.equal(bossStillFlipX('Foreman Flange', -1), false)
+assert.equal(bossStillFlipX('Foreman Flange', 1), true)
 assert.equal(new Set(bosses.map((b) => b.src)).size, PLUMBER_WORLDS.length)
 assert.equal(
   bossAnimation('The Overripe Baron').src,

@@ -21,7 +21,11 @@ import {
   stagePlate,
   tilePattern,
 } from './savePlumberArt'
-import { ENEMY_ANIMATIONS, bossAnimation } from './savePlumberAnimations'
+import {
+  ENEMY_ANIMATIONS,
+  bossAnimation,
+  bossStillFlipX,
+} from './savePlumberAnimations'
 import { drawHeroine } from './savePlumberHeroineArt'
 import { drawPipMotion } from './savePlumberPipMotion'
 import {
@@ -11290,7 +11294,7 @@ export class PlumberRun implements ArcadeGameInstance {
           boss.x + shake,
           boss.y + 2,
           tall,
-          { flipX: boss.dir < 0 },
+          { flipX: bossStillFlipX(boss.name, boss.dir) },
         )
       ) {
         if (boss.kind === 'flange') {

@@ -114,7 +114,7 @@ export class HarvestScarecrow extends LateBoss {
   weak() {
     return this.body()
   }
-  protected phaseIntro(host: BossHost) {
+  protected override phaseIntro(host: BossHost) {
     host.say(
       this.name,
       this.phase === 2
@@ -212,7 +212,7 @@ export class FrostTopiary extends LateBoss {
       ? CYGNETS.filter((_, i) => !this.cygnets.has(i))
       : this.body()
   }
-  protected phaseIntro(host: BossHost) {
+  protected override phaseIntro(host: BossHost) {
     host.say(
       this.name,
       this.phase === 2

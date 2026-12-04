@@ -59,8 +59,8 @@ try {
         [
           /\/images\/arcade\/save-the-plumber\/props\/wharves-[a-z-]+\.webp$/,
           (route) => {
-            const name = new URL(route.request().url())
-              .pathname.split('/')
+            const name = new URL(route.request().url()).pathname
+              .split('/')
               .at(-1)
               .replace(/\.webp$/, '')
             const bytes = images.get(name)

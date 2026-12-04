@@ -228,7 +228,10 @@ export const useSuperfamousMatchStore = defineStore('superfamousMatch', () => {
     if (next < 0 || sfRolePoints(seat, role) + next > 3) return
     if (step > 0 && rizzLeft.value < step) return
     if (next) bid.rolePoints[role] = next
-    else delete bid.rolePoints[role]
+    else
+      bid.rolePoints = Object.fromEntries(
+        Object.entries(bid.rolePoints).filter(([key]) => key !== role),
+      )
   }
 
   function seal() {

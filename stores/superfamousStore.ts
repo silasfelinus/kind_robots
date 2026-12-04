@@ -303,7 +303,9 @@ export const useSuperfamousStore = defineStore('superfamous', () => {
     if (held) {
       Object.assign(friends, sfRemoveFriend(friends, held.id))
       reinforced.value = reinforced.value.filter((id) => id !== held.id)
-      delete rolePoints.value[held.id]
+      rolePoints.value = Object.fromEntries(
+        Object.entries(rolePoints.value).filter(([key]) => key !== held.id),
+      )
     }
     me.value = signature
     saveProfile()

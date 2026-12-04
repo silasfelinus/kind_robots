@@ -4964,6 +4964,9 @@ export class PlumberRun implements ArcadeGameInstance {
         this.addWildwaterTile(col, step.row, SOLID_LEDGE)
       }
     }
+    for (const { col, top, bottom } of wild.barnacles ?? [])
+      for (let row = top; row <= bottom; row++)
+        this.addWildwaterTile(col, row, SOLID_LADDER)
     if (wild.tide) {
       const { row, from, to } = wild.tide
       for (let col = from; col <= to; col++)
@@ -5200,6 +5203,10 @@ export class PlumberRun implements ArcadeGameInstance {
     if (this.liftReverseAt !== null) {
       this.liftPhaseOffset += 2 * (this.liftReverseAt - this.tick)
       this.liftReverseAt = null
+    }
+    if (this.wildwater?.barnacles && this.climbing) {
+      this.climbing = false
+      this.ground = false
     }
     for (const cell of this.wildwaterCells) this.solid[cell] = 0
     this.wildwaterCells.clear()
@@ -9809,6 +9816,20 @@ export class PlumberRun implements ArcadeGameInstance {
           g.fillStyle = '#2a2033'
           g.fillRect(x + 7, y + 7, 2, 4)
         } else if (s === SOLID_LADDER) {
+          if (
+            this.wildwater?.barnacles &&
+            this.wildwaterCells.has(row * this.stage.cols + col)
+          ) {
+            g.fillStyle = '#537e7a'
+            g.fillRect(x + 3, y, TILE - 4, TILE)
+            g.fillStyle = '#c0d4ad'
+            g.fillRect(x + 2, y + 3, 7, 6)
+            g.fillRect(x + 9, y + 10, 6, 5)
+            g.fillStyle = '#42625f'
+            g.fillRect(x + 4, y + 4, 3, 3)
+            g.fillRect(x + 10, y + 11, 3, 2)
+            continue
+          }
           g.fillStyle = '#6b4a2b'
           g.fillRect(x + 2, y, 2, TILE)
           g.fillRect(x + TILE - 4, y, 2, TILE)

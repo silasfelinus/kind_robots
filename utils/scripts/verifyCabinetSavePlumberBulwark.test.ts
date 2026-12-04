@@ -12,8 +12,10 @@ import {
   BULWARK,
   GEAR_COURSE_CODES,
   SOLID_EMPTY,
+  SOLID_LADDER,
   SOLID_WATER,
   TILE,
+  WILDWATER_COURSE_CODES,
   fortTideDepth,
   optionalCourseAtNode,
   parseStage,
@@ -25,6 +27,7 @@ import {
   stageNode,
 } from '../arcade/games/savePlumberOverworld'
 import { HERO_TALL, PlumberRun } from '../arcade/games/savePlumberPreview'
+import { readPlumberFile } from '../arcade/games/savePlumberSave'
 import { emptyInput, type ArcadeButton } from '../arcade/types'
 
 const def = BARNACLE_BULWARK
@@ -166,6 +169,86 @@ function walkTo(game: PlumberRun, col: number) {
     frame(game, [game.hero.x < centre ? 'right' : 'left'])
   }
   for (let i = 0; i < 4; i++) frame(game)
+}
+
+// Barnacle Bloom: dry runners can grow and climb the wall handholds.
+{
+  const game = fresh()
+  const wild = def.wildwater!
+  const { col, top, bottom } = wild.barnacles![0]!
+  assert.equal(wild.name, 'Barnacle Bloom')
+  assert.ok(WILDWATER_COURSE_CODES.includes(def.code))
+  waitForLowWater(game)
+  advance(game, BULWARK.basins[0]!.to + 4)
+  advance(game, col)
+  walkTo(game, col)
+  frame(game, ['up'])
+  assert.equal(game.climbing, false, 'no handholds before the tap')
+  assert.equal(game.solidAt(col, bottom), SOLID_EMPTY)
+  walkTo(game, wild.tap.col)
+  frame(game, [], ['x'])
+  assert.ok(game.wildwaterActive)
+  assert.equal(game.power, null)
+  for (let row = top; row <= bottom; row++)
+    assert.equal(game.solidAt(col, row), SOLID_LADDER)
+  walkTo(game, col)
+  frame(game, ['up'])
+  assert.ok(game.climbing, 'up grabs the barnacles')
+  for (let i = 0; i < 240 && game.wildwaterActive; i++) {
+    frame(game, ['up'])
+    assert.equal(game.mode, 'play')
+  }
+  assert.ok(game.pearls.has(def.code), 'climbing reaches the Wild Pearl')
+  assert.equal(game.wildwaterActive, false)
+  for (let row = top; row <= bottom; row++)
+    assert.equal(game.solidAt(col, row), SOLID_EMPTY)
+  for (let i = 0; i < 120 && !game.ground; i++) frame(game)
+  assert.equal(feetRow(game), 21, 'safe return to the bastion floor')
+  walkTo(game, wild.tap.col)
+  frame(game, [], ['x'])
+  assert.equal(game.wildwaterActive, false, 'spent tap cannot farm Pearls')
+  const save = readPlumberFile({
+    v: 3,
+    active: 0,
+    slots: [
+      {
+        heroine: 3,
+        stage: 4,
+        node: '2-f',
+        score: 0,
+        lives: 3,
+        tokens: 0,
+        pearls: [def.code, 'invalid'],
+      },
+    ],
+  })
+  assert.deepEqual(save.slots[0]?.pearls, [def.code])
+  assert.equal(game.save, undefined)
+  console.log('Barnacle Bloom: tap, climb, Pearl and safe return verified')
+}
+
+// Death retracts unspent handholds; respawn can activate them again.
+{
+  const game = fresh()
+  const wild = def.wildwater!
+  waitForLowWater(game)
+  advance(game, BULWARK.basins[0]!.to + 4)
+  advance(game, wild.tap.col)
+  walkTo(game, wild.tap.col)
+  frame(game, [], ['x'])
+  assert.ok(game.wildwaterActive)
+  ;(game as unknown as { die(): void }).die()
+  assert.equal(game.wildwaterActive, false)
+  assert.equal(game.solidAt(BULWARK.bloom.col, BULWARK.bloom.bottom), 0)
+  assert.equal(game.pearls.size, 0)
+  for (let i = 0; i < 120 && game.mode !== 'play'; i++) frame(game)
+  assert.equal(game.mode, 'play')
+  waitForLowWater(game)
+  advance(game, BULWARK.basins[0]!.to + 4)
+  advance(game, wild.tap.col)
+  walkTo(game, wild.tap.col)
+  frame(game, [], ['x'])
+  assert.ok(game.wildwaterActive, 'tap works after death')
 }
 
 // Caught in a basin bed when the tide comes in drowns a dry runner.

@@ -19,6 +19,18 @@ import {
   type SfLastCallState,
 } from './lastCall'
 
+import {
+  SF_GADGET_DECK,
+  sfEncounterCard,
+  sfNewContentState,
+  sfOfferContent,
+  sfPeekContent,
+  sfReleaseContent,
+  sfShuffleContent,
+  type SfContentState,
+  type SfPreviewFamily,
+} from './draftContent'
+
 export const SF_DRAFT_VERSION = 2
 export const SF_DRAFT_ROUND_TOKENS = [3, 3, 4, 4, 5, 5, 6, 6] as const
 export const SF_DRAFT_MAX_LOCATIONS = 3
@@ -54,12 +66,13 @@ export interface SfDraftAllocation {
 }
 
 export type SfDraftRewardKind =
-  Exclude<SfActivityReward, 'training' | 'last-call'> | SfLastCallRequest
+  Exclude<SfActivityReward, 'training' | 'last-call'> | SfLastCallRequest | 'signature'
 
 export interface SfDraftReward {
   id: string
   seat: number
   kind: SfDraftRewardKind
+  fallback?: 'armor' | 'credit'
 }
 
 export interface SfDraftShowing extends SfDraftAllocation {
@@ -84,6 +97,7 @@ export interface SfDraftMatch {
   upgrades: Partial<Record<SfDraftStat, number>>[]
   rewards: SfDraftReward[]
   lastCall: SfLastCallState
+  content: SfContentState
 }
 
 function random(match: SfDraftMatch): number {
@@ -152,8 +166,10 @@ export function sfNewDraftMatch(
     upgrades: profiles.map(() => ({})),
     rewards: [],
     lastCall: { deck: [], discard: [], pending: [], round: 0 },
+    content: sfNewContentState(profiles.length, () => 0),
   }
   match.lastCall = sfNewLastCall(() => random(match))
+  match.content = sfNewContentState(profiles.length, () => random(match))
   return match
 }
 
@@ -229,12 +245,30 @@ function queueReward(
   seat: number,
   kind: SfDraftRewardKind,
   source: string,
+  fallback?: 'armor' | 'credit',
 ) {
-  match.rewards.push({
-    id: `${match.round}:${seat}:${source}:${kind}`,
-    seat,
-    kind,
-  })
+  const id = `${match.round}:${seat}:${source}:${kind}`
+  if (kind === 'gear' || kind === 'unknown' || kind === 'patrol') {
+    if (!sfOfferContent(match.content, id, kind, () => random(match))) {
+      // All copies are held or reserved. Do not block the round.
+      match.seats[seat]!.armor += 1
+      return
+    }
+  }
+  if (kind === 'lastCallPreview' || kind === 'unknownPreview' || kind === 'patrolPreview') {
+    const family: SfPreviewFamily =
+      kind === 'lastCallPreview' ? 'lastCall' : kind === 'unknownPreview' ? 'unknown' : 'patrol'
+    if (family === 'lastCall' && !match.lastCall.deck.length && match.lastCall.discard.length) {
+      match.lastCall.deck = sfShuffleContent(match.lastCall.discard, () => random(match))
+      match.lastCall.discard = []
+    }
+    const card = family === 'lastCall'
+      ? match.lastCall.deck[0]
+      : sfPeekContent(match.content.piles[family], () => random(match))
+    if (card) match.content.previews[seat]![family] = card
+    return
+  }
+  match.rewards.push({ id, seat, kind, ...(fallback ? { fallback } : {}) })
 }
 
 const clash = [0, 0, 1, 1, 2, 3] as const
@@ -294,10 +328,14 @@ export function sfResolveDraftRound(match: SfDraftMatch): boolean {
       } else if (grant.draw && grant.draw !== 'last-call')
         queueReward(match, grant.seat, grant.draw, outcome.id)
     }
-    if (outcome.id === 'last-call')
+    if (outcome.id === 'last-call') {
+      const previousTop = match.lastCall.deck[0]
       sfLastCallVisits(match.lastCall, match.round, outcome, match.seats, () =>
         random(match),
       )
+      if (previousTop !== match.lastCall.deck[0])
+        for (const preview of match.content.previews) delete preview.lastCall
+    }
   }
   for (const [index, bid] of match.bids.entries()) {
     const spent = bid!.reduce((sum, item) => sum + item.tokens, 0)
@@ -368,6 +406,67 @@ export function sfSettleDraftReward(
   if (!apply({ ...reward }, staged)) return false
   match.seats[reward.seat] = staged
   match.rewards.splice(index, 1)
+  sfReleaseContent(match.content, rewardId)
+  return true
+}
+
+// Player commands resolve only the card reserved for their own reward.
+export function sfChooseDraftEncounter(
+  match: SfDraftMatch,
+  seat: number,
+  rewardId: string,
+  option: number,
+): boolean {
+  if (match.phase !== 'reward' || (option !== 0 && option !== 1)) return false
+  const reward = match.rewards.find((item) => item.id === rewardId && item.seat === seat)
+  const offer = match.content.offers[rewardId]
+  if (!reward || !offer || offer.family === 'gear') return false
+  const card = sfEncounterCard(offer.family, offer.card)
+  if (!card) return false
+  const effect = card.choices[option].effect
+  const settled = sfSettleDraftReward(match, rewardId, (_grant, staged) => {
+    if (staged.credits + (effect.credits ?? 0) < 0) return false
+    staged.credits += effect.credits ?? 0
+    staged.armor += effect.armor ?? 0
+    staged.renown += effect.renown ?? 0
+    staged.morality = Math.min(5, Math.max(-5, staged.morality + (effect.morality ?? 0)))
+    return true
+  })
+  if (!settled) return false
+  if (effect.stat) {
+    const upgrades = match.upgrades[seat]!
+    const stats = match.seats[seat]!.stats
+    if (stats[effect.stat] + (upgrades[effect.stat] ?? 0) < SF_DRAFT_STAT_CAP)
+      upgrades[effect.stat] = (upgrades[effect.stat] ?? 0) + 1
+    else match.seats[seat]!.renown += 1
+    if (SF_DRAFT_STATS.every((stat) => stats[stat] + (upgrades[stat] ?? 0) >= SF_DRAFT_STAT_CAP)) {
+      match.seats[seat]!.renown += match.training[seat]!
+      match.training[seat] = 0
+    }
+  }
+  if (effect.followup)
+    queueReward(match, seat, effect.followup, rewardId, effect.fallback)
+  return true
+}
+
+export function sfClaimDraftGear(match: SfDraftMatch, seat: number, rewardId: string): boolean {
+  if (match.phase !== 'reward') return false
+  const index = match.rewards.findIndex((item) => item.id === rewardId && item.seat === seat && item.kind === 'gear')
+  if (index < 0 || match.content.offers[rewardId]?.family !== 'gear') return false
+  sfReleaseContent(match.content, rewardId, seat)
+  match.rewards.splice(index, 1)
+  return true
+}
+
+export function sfRedeemDraftGear(match: SfDraftMatch, seat: number, cardId: string): boolean {
+  if (match.phase !== 'bid' || !match.seats[seat] || match.bids[seat]) return false
+  const inventory = match.content.inventory[seat]!
+  const index = inventory.indexOf(cardId)
+  const card = SF_GADGET_DECK.find((entry) => entry.id === cardId)
+  if (index < 0 || !card) return false
+  inventory.splice(index, 1)
+  match.content.piles.gear.discard.push(cardId)
+  match.seats[seat]!.armor += card.redemption
   return true
 }
 
@@ -432,5 +531,10 @@ export function sfDraftView(match: SfDraftMatch, viewer: number | null) {
     lastCall: match.lastCall.pending
       .filter((visit) => visit.seat === viewer)
       .map((visit) => ({ ...visit })),
+    offers: match.rewards
+      .filter((reward) => reward.seat === viewer && match.content.offers[reward.id])
+      .map((reward) => ({ rewardId: reward.id, ...match.content.offers[reward.id]! })),
+    gear: viewer === null ? [] : [...(match.content.inventory[viewer] ?? [])],
+    previews: viewer === null ? {} : { ...match.content.previews[viewer] },
   }
 }

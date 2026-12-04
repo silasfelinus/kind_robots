@@ -25,11 +25,19 @@ try {
       width,
       height,
       seats,
+      storage: { 'kr-arcade-prefs': { players: { 'seed-burst': seats } } },
     })
     try {
       await page.keyboard.press('Enter')
       await page.waitForFunction(() =>
         window.__seedBursts?.some((entry) => !entry.demo),
+      )
+      assert.equal(
+        await page.evaluate(
+          () => window.__seedBursts.filter((entry) => !entry.demo).at(-1).game.gardeners.length,
+        ),
+        seats,
+        'the real arcade store seated the requested players',
       )
       const canvas = page.locator('#cabinet canvas').first()
       const snapshot = async (name) => {

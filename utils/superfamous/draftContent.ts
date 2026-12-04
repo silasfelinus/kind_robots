@@ -31,10 +31,19 @@ function unknown(
   first: SfEncounterChoice,
   second: SfEncounterChoice,
 ): SfEncounter {
-  return { id: 'unknown-' + id, title, text, art: null, choices: [first, second] }
+  return {
+    id: 'unknown-' + id,
+    title,
+    text,
+    art: null,
+    choices: [first, second],
+  }
 }
 
-const choice = (text: string, effect: SfEncounterEffect): SfEncounterChoice => ({
+const choice = (
+  text: string,
+  effect: SfEncounterEffect,
+): SfEncounterChoice => ({
   text,
   effect,
 })
@@ -89,7 +98,10 @@ export const SF_UNKNOWN_DECK: readonly SfEncounter[] = [
     'The Quiet God',
     'Something vast and wounded sleeps beneath a ruined shrine. Its breathing makes the surrounding streets move.',
     choice('Bring it food and conceal it', { morality: 1, armor: 1 }),
-    choice('Exploit it for a spectacular broadcast', { morality: -1, renown: 2 }),
+    choice('Exploit it for a spectacular broadcast', {
+      morality: -1,
+      renown: 2,
+    }),
   ),
   unknown(
     'city-of-tomorrow',
@@ -137,10 +149,30 @@ export const SF_UNKNOWN_DECK: readonly SfEncounter[] = [
 ]
 
 const patrolIds = [
-  'stray-blade', 'museum', 'foundry', 'docks', 'arena', 'roof',
-  'broadcast', 'garden', 'hospital', 'dormitory', 'scholarship', 'flood',
-  'bloom', 'statue', 'chandelier', 'workshop', 'arcade', 'ethics',
-  'infirmary', 'monorail', 'skybridge', 'skyport', 'tram', 'bazaar',
+  'stray-blade',
+  'museum',
+  'foundry',
+  'docks',
+  'arena',
+  'roof',
+  'broadcast',
+  'garden',
+  'hospital',
+  'dormitory',
+  'scholarship',
+  'flood',
+  'bloom',
+  'statue',
+  'chandelier',
+  'workshop',
+  'arcade',
+  'ethics',
+  'infirmary',
+  'monorail',
+  'skybridge',
+  'skyport',
+  'tram',
+  'bazaar',
 ]
 
 export const SF_PATROL_DECK: readonly SfEncounter[] = patrolIds.map((id) => {
@@ -179,18 +211,81 @@ function gadget(
 // Ability text is the workshop proposal, not an executable ability promise.
 // This slice implements acquisition and once-only Armor redemption.
 export const SF_GADGET_DECK: readonly SfGadget[] = [
-  gadget('rescue-harness', 'Rescue Harness', 'A battered aerial rescue harness.', 'Win a declared Night Patrol to gain Armor.'),
-  gadget('telemetry-visor', 'Telemetry Visor', 'An experimental visor that plots moving bodies.', 'Privately inspect the next Night Patrol encounter.'),
-  gadget('emergency-battery', 'Emergency Battery', 'A reserve cell with one extraordinary burst.', 'Boost showdown strength at a declared activity.'),
-  gadget('dead-drop', 'Dead Drop', 'A concealed cache whose first owner is unknown.', 'Recover an Action Token after a lost contest.'),
-  gadget('field-medic', 'Field Medic Drone', 'An old rescue drone still following people.', 'Refund spent Armor after a lost contest.'),
-  gadget('dummy-camera', 'Decoy Broadcast', 'A rig that fabricates a second public appearance.', 'Gain extra Renown for a declared successful activity.'),
-  gadget('impact-recorder', 'Impact Recorder', 'A black box that preserves what happened.', 'Gain extra Renown for actually clearing a villain threat.'),
-  gadget('climbing-line', 'Magnetic Climbing Line', 'A retracting rescue line that anchors to steel.', 'Reroll a low Clash die in Night Patrol.'),
-  gadget('press-pass', 'Press Credential', 'Legitimate access behind the press conference.', 'Reveal an additional eligible networking NPC.'),
-  gadget('locked-case', 'Locked Evidence Case', 'A portable safe with an audit trail.', 'Protect an applicable power modifier from cancellation.', 2),
-  gadget('spare-parts', 'Spare Parts', 'Components from a machine that never quite worked.', 'Draw two gadgets on a successful research reward and keep one.', 2),
-  gadget('backup-suit', 'Backup Suit', 'A costume remade with mismatched armor.', 'Recover Armor after spending it in contests.', 2),
+  gadget(
+    'rescue-harness',
+    'Rescue Harness',
+    'A battered aerial rescue harness.',
+    'Win a declared Night Patrol to gain Armor.',
+  ),
+  gadget(
+    'telemetry-visor',
+    'Telemetry Visor',
+    'An experimental visor that plots moving bodies.',
+    'Privately inspect the next Night Patrol encounter.',
+  ),
+  gadget(
+    'emergency-battery',
+    'Emergency Battery',
+    'A reserve cell with one extraordinary burst.',
+    'Boost showdown strength at a declared activity.',
+  ),
+  gadget(
+    'dead-drop',
+    'Dead Drop',
+    'A concealed cache whose first owner is unknown.',
+    'Recover an Action Token after a lost contest.',
+  ),
+  gadget(
+    'field-medic',
+    'Field Medic Drone',
+    'An old rescue drone still following people.',
+    'Refund spent Armor after a lost contest.',
+  ),
+  gadget(
+    'dummy-camera',
+    'Decoy Broadcast',
+    'A rig that fabricates a second public appearance.',
+    'Gain extra Renown for a declared successful activity.',
+  ),
+  gadget(
+    'impact-recorder',
+    'Impact Recorder',
+    'A black box that preserves what happened.',
+    'Gain extra Renown for actually clearing a villain threat.',
+  ),
+  gadget(
+    'climbing-line',
+    'Magnetic Climbing Line',
+    'A retracting rescue line that anchors to steel.',
+    'Reroll a low Clash die in Night Patrol.',
+  ),
+  gadget(
+    'press-pass',
+    'Press Credential',
+    'Legitimate access behind the press conference.',
+    'Reveal an additional eligible networking NPC.',
+  ),
+  gadget(
+    'locked-case',
+    'Locked Evidence Case',
+    'A portable safe with an audit trail.',
+    'Protect an applicable power modifier from cancellation.',
+    2,
+  ),
+  gadget(
+    'spare-parts',
+    'Spare Parts',
+    'Components from a machine that never quite worked.',
+    'Draw two gadgets on a successful research reward and keep one.',
+    2,
+  ),
+  gadget(
+    'backup-suit',
+    'Backup Suit',
+    'A costume remade with mismatched armor.',
+    'Recover Armor after spending it in contests.',
+    2,
+  ),
 ]
 
 export type SfRewardFamily = 'unknown' | 'patrol' | 'gear'
@@ -222,9 +317,15 @@ export function sfShuffleContent(ids: readonly string[], random: () => number) {
   return next
 }
 
-export function sfNewContentState(seats: number, random: () => number): SfContentState {
+export function sfNewContentState(
+  seats: number,
+  random: () => number,
+): SfContentState {
   const pile = (cards: readonly { id: string }[]): SfRewardPile => ({
-    draw: sfShuffleContent(cards.map((card) => card.id), random),
+    draw: sfShuffleContent(
+      cards.map((card) => card.id),
+      random,
+    ),
     discard: [],
   })
   return {
@@ -239,7 +340,10 @@ export function sfNewContentState(seats: number, random: () => number): SfConten
   }
 }
 
-export function sfPeekContent(pile: SfRewardPile, random: () => number): string | null {
+export function sfPeekContent(
+  pile: SfRewardPile,
+  random: () => number,
+): string | null {
   if (!pile.draw.length && pile.discard.length) {
     pile.draw = sfShuffleContent(pile.discard, random)
     pile.discard = []
@@ -263,7 +367,11 @@ export function sfOfferContent(
   return offer
 }
 
-export function sfReleaseContent(state: SfContentState, rewardId: string, keepFor?: number) {
+export function sfReleaseContent(
+  state: SfContentState,
+  rewardId: string,
+  keepFor?: number,
+) {
   const offer = state.offers[rewardId]
   if (!offer) return
   if (keepFor !== undefined && offer.family === 'gear')

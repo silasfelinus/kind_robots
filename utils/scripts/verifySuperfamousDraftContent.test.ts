@@ -13,10 +13,19 @@ import {
   type SfDraftMatch,
   type SfDraftStats,
 } from '../superfamous/draftMatch'
-import { SF_GADGET_DECK, SF_PATROL_DECK, SF_UNKNOWN_DECK } from '../superfamous/draftContent'
+import {
+  SF_GADGET_DECK,
+  SF_PATROL_DECK,
+  SF_UNKNOWN_DECK,
+} from '../superfamous/draftContent'
 
 const stats: SfDraftStats = {
-  strength: 1, agility: 0, guts: 1, mind: 1, occult: 0, rizz: 0,
+  strength: 1,
+  agility: 0,
+  guts: 1,
+  mind: 1,
+  occult: 0,
+  rizz: 0,
 }
 assert.equal(SF_UNKNOWN_DECK.length, 12)
 assert.equal(SF_PATROL_DECK.length, 24)
@@ -25,14 +34,28 @@ assert.equal(new Set(SF_GADGET_DECK.map((card) => card.id)).size, 12)
 assert.ok(SF_PATROL_DECK.every((card) => card.art && card.choices.length === 2))
 
 const make = () => sfNewDraftMatch(92, [stats, stats])
-function top(game: SfDraftMatch, family: 'unknown' | 'patrol' | 'gear', id: string) {
+function top(
+  game: SfDraftMatch,
+  family: 'unknown' | 'patrol' | 'gear',
+  id: string,
+) {
   const pile = game.content.piles[family]
   assert.ok(pile.draw.includes(id))
   pile.draw = [id, ...pile.draw.filter((card) => card !== id)]
 }
-function draft(game: SfDraftMatch, first: 'unknown' | 'research', second: 'patrol' | 'training') {
-  assert.equal(sfSealDraftBid(game, 0, [{ id: first, tokens: 3, armor: 0 }]), null)
-  assert.equal(sfSealDraftBid(game, 1, [{ id: second, tokens: 3, armor: 0 }]), null)
+function draft(
+  game: SfDraftMatch,
+  first: 'unknown' | 'research',
+  second: 'patrol' | 'training',
+) {
+  assert.equal(
+    sfSealDraftBid(game, 0, [{ id: first, tokens: 3, armor: 0 }]),
+    null,
+  )
+  assert.equal(
+    sfSealDraftBid(game, 1, [{ id: second, tokens: 3, armor: 0 }]),
+    null,
+  )
   assert.ok(sfResolveDraftRound(game))
 }
 
@@ -66,7 +89,11 @@ const armor = game.seats[0]!.armor
 assert.ok(sfRedeemDraftGear(game, 0, 'gadget-backup-suit'))
 assert.equal(game.seats[0]!.armor, armor + 2)
 assert.equal(sfRedeemDraftGear(game, 0, 'gadget-backup-suit'), false)
-assert.equal(game.content.piles.gear.discard.filter((id) => id === 'gadget-backup-suit').length, 1)
+assert.equal(
+  game.content.piles.gear.discard.filter((id) => id === 'gadget-backup-suit')
+    .length,
+  1,
+)
 
 const debt = make()
 top(debt, 'unknown', 'unknown-debt')
@@ -99,8 +126,14 @@ preview.lastCall.deck = [
   'last-call-door',
   ...preview.lastCall.deck.filter((id) => id !== 'last-call-door'),
 ]
-assert.equal(sfSealDraftBid(preview, 0, [{ id: 'last-call', tokens: 3, armor: 0 }]), null)
-assert.equal(sfSealDraftBid(preview, 1, [{ id: 'training', tokens: 3, armor: 0 }]), null)
+assert.equal(
+  sfSealDraftBid(preview, 0, [{ id: 'last-call', tokens: 3, armor: 0 }]),
+  null,
+)
+assert.equal(
+  sfSealDraftBid(preview, 1, [{ id: 'training', tokens: 3, armor: 0 }]),
+  null,
+)
 assert.ok(sfResolveDraftRound(preview))
 assert.ok(sfChooseDraftLastCall(preview, 0, 'last-call-door', true))
 assert.equal(sfDraftView(preview, 0).previews.unknown, 'unknown-orbit')
@@ -114,13 +147,27 @@ assert.equal(sfDraftView(preview, 0).offers[0]!.card, 'unknown-orbit')
 
 const table = sfNewDraftMatch(101, [stats, stats, stats, stats])
 for (let seat = 0; seat < 4; seat += 1)
-  assert.equal(sfSealDraftBid(table, seat, seat < 2 ? [{ id: 'patrol', tokens: 3, armor: 0 }] : []), null)
+  assert.equal(
+    sfSealDraftBid(
+      table,
+      seat,
+      seat < 2 ? [{ id: 'patrol', tokens: 3, armor: 0 }] : [],
+    ),
+    null,
+  )
 assert.ok(sfResolveDraftRound(table))
 assert.equal(table.rewards.length, 2)
-assert.equal(new Set(Object.values(table.content.offers).map((offer) => offer.card)).size, 2)
+assert.equal(
+  new Set(Object.values(table.content.offers).map((offer) => offer.card)).size,
+  2,
+)
 for (const reward of [...table.rewards])
   assert.ok(sfChooseDraftEncounter(table, reward.seat, reward.id, 0))
-assert.equal(table.content.piles.patrol.draw.length + table.content.piles.patrol.discard.length, 24)
+assert.equal(
+  table.content.piles.patrol.draw.length +
+    table.content.piles.patrol.discard.length,
+  24,
+)
 assert.ok(sfAdvanceDraftRound(table))
 
 console.log('Superfamous executable content decks: OK')

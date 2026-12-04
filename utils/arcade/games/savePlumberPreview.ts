@@ -6,9 +6,11 @@ import type {
 } from '../types'
 import { emptyInput } from '../types'
 import {
+  BONEYARD_ART,
   KELPGLASS_ART,
   PLUMBER_ART,
   drawSprite,
+  isBoneyardHullCell,
   isKelpWreckCell,
   kelpBellInterior,
   plumberHeroine,
@@ -9625,6 +9627,10 @@ export class PlumberRun implements ArcadeGameInstance {
     const planks = this.highContrast
       ? null
       : tilePattern(g, KELPGLASS_ART.wreckPlanks, 32)
+    const hull =
+      !this.highContrast && this.stage.code === '2-2'
+        ? tilePattern(g, BONEYARD_ART.hull, 32)
+        : null
     const top = Math.max(0, Math.floor(this.cameraY / TILE))
     const bottom = Math.min(this.stage.rows - 1, top + Math.ceil(H / TILE) + 1)
     for (let row = top; row <= bottom; row++)
@@ -9746,6 +9752,15 @@ export class PlumberRun implements ArcadeGameInstance {
           isKelpWreckCell(this.stage.code, col, row)
         ) {
           g.fillStyle = planks
+          g.fillRect(x, y, TILE, TILE)
+          g.fillStyle = 'rgba(12, 40, 52, 0.28)'
+          g.fillRect(x, y + TILE - 2, TILE, 2)
+        } else if (
+          s === SOLID_BLOCK &&
+          hull &&
+          isBoneyardHullCell(this.stage.code, col, row)
+        ) {
+          g.fillStyle = hull
           g.fillRect(x, y, TILE, TILE)
           g.fillStyle = 'rgba(12, 40, 52, 0.28)'
           g.fillRect(x, y + TILE - 2, TILE, 2)
@@ -10457,7 +10472,10 @@ export class PlumberRun implements ArcadeGameInstance {
     g.save()
     g.globalAlpha = alpha
     // Hull: a shallow boat shape below the deck line.
-    g.fillStyle = '#2e6a63'
+    const ghostHull = this.highContrast
+      ? null
+      : tilePattern(g, BONEYARD_ART.ghostHull, 24)
+    g.fillStyle = ghostHull ?? '#2e6a63'
     g.beginPath()
     g.moveTo(x - 6, y)
     g.lineTo(x + p.w + 6, y)
@@ -10709,6 +10727,13 @@ export class PlumberRun implements ArcadeGameInstance {
     g.fillRect(mastX - 2, nest.y + 4, 4, spout.surface - nest.y - 4)
     g.fillStyle = '#7a5b40'
     g.fillRect(mastX - 1, nest.y + 4, 1, spout.surface - nest.y - 4)
+    const wicker = this.highContrast
+      ? null
+      : tilePattern(g, BONEYARD_ART.nest, 16)
+    if (wicker) {
+      g.fillStyle = wicker
+      g.fillRect(nest.left, nest.y - 10, nest.right - nest.left, 10)
+    }
     g.fillStyle = '#6b4c33'
     g.fillRect(nest.left, nest.y - 10, nest.right - nest.left, 2)
     for (let x = nest.left; x <= nest.right; x += 10)

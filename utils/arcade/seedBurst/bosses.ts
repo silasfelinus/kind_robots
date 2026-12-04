@@ -37,6 +37,7 @@ import type { PixelSprite } from '../snes'
 import type { ArcadeSoundName } from '../sound'
 import type { BossKind, GrumpKind } from './plots'
 import { HarvestScarecrow, FrostTopiary } from './lateBosses'
+import { GrumbleBlight } from './midnightBoss'
 
 const TILE = 16
 const HUD_H = 24
@@ -62,6 +63,8 @@ export type BossHost = {
   turnWind?(): void
   slideColumn?(x: number, dy: number): void
   freezePods?(): void
+  lit?(x: number, y: number): boolean
+  extinguish?(): void
   sound(name: ArcadeSoundName): void
   say(text: string, sub: string): void
 }
@@ -86,6 +89,7 @@ export interface Boss {
   bloom(x: number, y: number, chain: object, host: BossHost): void
   /** Valve tiles still to vent (Hector's first phase). */
   ventsLeft?(): Tile[]
+  plant?(x: number, y: number, host: BossHost): boolean
   impact?(
     x: number,
     y: number,
@@ -994,5 +998,6 @@ export class Hector implements Boss {
 export function makeBoss(kind: BossKind, valves: Tile[]): Boss {
   if (kind === 'scarecrow') return new HarvestScarecrow()
   if (kind === 'topiary') return new FrostTopiary()
+  if (kind === 'blight') return new GrumbleBlight()
   return kind === 'hector' ? new Hector(7, 1, valves) : new Bramblebeard(7, 6)
 }

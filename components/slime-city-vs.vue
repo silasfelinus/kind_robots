@@ -162,7 +162,9 @@
               :class="{ 'is-quiet': lab.vsBout }"
               data-testid="slime-vs-fight-cpu"
               :disabled="lab.progressBusy || !duelDeck"
-              @click="duelDeck && lab.playClashFormat(duelDeck.format, duelDeck)"
+              @click="
+                duelDeck && lab.playClashFormat(duelDeck.format, duelDeck)
+              "
             >
               FIGHT THE CPU ›
             </button>

@@ -952,7 +952,10 @@ console.log('Slime City Chromebook duel layout contract PASS')
     /class="vs-faction-copy"[\s\S]*?data-testid="slime-vs-faction-power"[\s\S]*?<\/button>\s*<div class="vs-cpu"/,
   )
   assert.match(header, /href: slime \? '\/play\/slime-city\?vs=games'/)
-  assert.match(header, /absolute right-0 top-0[^"]*"\s*aria-hidden="true"\s*data-testid="header-slime-city-turns"/)
+  assert.match(
+    header,
+    /absolute right-0 top-0[^"]*"\s*aria-hidden="true"\s*data-testid="header-slime-city-turns"/,
+  )
   assert.match(lobby, /view\.value = target === 'games' \? 'games' : 'cpu'/)
   assert.match(page, /target === 'games' && lab\.view !== 'vs'/)
 }

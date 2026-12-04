@@ -131,7 +131,10 @@ import {
   type MinefieldSize,
 } from '~/utils/memoryDungeon/minefieldRun'
 import { useUserStore } from './userStore'
-import { WORLD_ONE_GALLERY } from '~/utils/memoryDungeon/realmGallery'
+import {
+  mergeRealmUnlocks,
+  realmGallery,
+} from '~/utils/memoryDungeon/realmGallery'
 import {
   normalizeMemoryCardBack,
   type MemoryCardBackId,
@@ -248,7 +251,8 @@ export const useMemoryWorldStore = defineStore('memoryWorld', () => {
   const deck = ref<DungeonDeckSelection>({ ...DEFAULT_DUNGEON_DECK })
   const cardBack = ref<MemoryCardBackId>('briar')
   const unlockedRealms = ref<number[]>([])
-  const realmArtReady = ref(false)
+  const readyRealms = ref<number[]>([])
+  let realmCheckEpoch = 0
   const state = ref<BriarSave>(newBriarSave())
   const saveSlots = ref<MemorySaveSlots>(restoreMemorySaveSlots(null))
   const saveSlotMessage = ref('')
@@ -545,23 +549,66 @@ export const useMemoryWorldStore = defineStore('memoryWorld', () => {
       userStore.showMature === true,
   )
 
-  async function checkRealmGalleryReady(): Promise<void> {
-    if (!import.meta.client || !unlockedRealms.value.includes(1)) return
-    const results = await Promise.all(
-      WORLD_ONE_GALLERY.map(async (card) => {
-        try {
-          const response = await fetch(card.artPath, { method: 'HEAD' })
-          return (
-            response.ok &&
-            (response.headers.get('content-type') ?? '').startsWith('image/')
-          )
-        } catch {
-          return false
-        }
-      }),
+  function syncRealmGalleryUnlocks(): void {
+    const next = mergeRealmUnlocks(
+      unlockedRealms.value,
+      campaign.value.completed,
     )
-    realmArtReady.value = results.every(Boolean)
-    if (!realmArtReady.value && deck.value.family === 'realm') {
+    if (next.join(',') === unlockedRealms.value.join(',')) return
+    unlockedRealms.value = next
+    if (import.meta.client) {
+      try {
+        window.localStorage.setItem(REALM_UNLOCKS_KEY, JSON.stringify(next))
+      } catch {
+        state.value.status =
+          'Realm gallery unlock is active but could not be saved.'
+      }
+      void checkRealmGalleryReady()
+    }
+  }
+
+  async function checkRealmGalleryReady(): Promise<void> {
+    if (!import.meta.client) return
+    const epoch = ++realmCheckEpoch
+    const available = unlockedRealms.value.filter(
+      (realm) => realmGallery(realm).length === 32,
+    )
+    const loaded: number[] = []
+    for (const realm of available) {
+      const cards = realmGallery(realm)
+      let complete = true
+      for (let offset = 0; offset < cards.length; offset += 8) {
+        const results = await Promise.all(
+          cards.slice(offset, offset + 8).map(
+            (card) =>
+              new Promise<boolean>((resolve) => {
+                const image = new Image()
+                const timer = window.setTimeout(() => resolve(false), 4000)
+                image.onload = () => {
+                  window.clearTimeout(timer)
+                  resolve(true)
+                }
+                image.onerror = () => {
+                  window.clearTimeout(timer)
+                  resolve(false)
+                }
+                image.src = card.artPath
+              }),
+          ),
+        )
+        if (epoch !== realmCheckEpoch) return
+        if (!results.every(Boolean)) {
+          complete = false
+          break
+        }
+      }
+      if (complete) loaded.push(realm)
+    }
+    readyRealms.value = loaded
+    if (
+      deck.value.family === 'realm' &&
+      !readyRealms.value.includes(deck.value.realmId)
+    ) {
       selectDeck({ family: 'designed' })
       state.value.status =
         'The painted realm gallery is incomplete. Enchanted Deck restored without changing your expedition.'
@@ -580,19 +627,18 @@ export const useMemoryWorldStore = defineStore('memoryWorld', () => {
   }
 
   function selectDeck(selection: Partial<DungeonDeckSelection>): void {
+    const candidate = normalizeDungeonDeck({ ...deck.value, ...selection })
     if (
-      selection.family === 'realm' &&
-      (!unlockedRealms.value.includes(
-        selection.realmId ?? deck.value.realmId,
-      ) ||
-        !realmArtReady.value)
+      candidate.family === 'realm' &&
+      (!unlockedRealms.value.includes(candidate.realmId) ||
+        !readyRealms.value.includes(candidate.realmId))
     ) {
       state.value.status =
         'Finish a realm and collect its painted gallery before reusing that deck.'
       return
     }
     const previous = JSON.stringify(deck.value)
-    deck.value = normalizeDungeonDeck({ ...deck.value, ...selection })
+    deck.value = candidate
     if (!matureAvailable.value) deck.value.includeMature = false
     if (import.meta.client) {
       try {
@@ -913,6 +959,7 @@ export const useMemoryWorldStore = defineStore('memoryWorld', () => {
   }
 
   function persistReality(): void {
+    syncRealmGalleryUnlocks()
     syncAchievements()
     syncCompletedRealities()
     if (!import.meta.client) return
@@ -1139,22 +1186,11 @@ export const useMemoryWorldStore = defineStore('memoryWorld', () => {
         const parsedUnlocks: unknown = savedUnlocks
           ? JSON.parse(savedUnlocks)
           : []
-        unlockedRealms.value = Array.isArray(parsedUnlocks)
-          ? parsedUnlocks.filter(
-              (value): value is number =>
-                typeof value === 'number' &&
-                Number.isSafeInteger(value) &&
-                value >= 1 &&
-                value <= 16,
-            )
-          : []
-        if (state.value.gateOpened && !unlockedRealms.value.includes(1)) {
-          unlockedRealms.value.push(1)
-          window.localStorage.setItem(
-            REALM_UNLOCKS_KEY,
-            JSON.stringify(unlockedRealms.value),
-          )
-        }
+        unlockedRealms.value = mergeRealmUnlocks(parsedUnlocks, [])
+        if (state.value.gateOpened)
+          unlockedRealms.value = mergeRealmUnlocks(unlockedRealms.value, [
+            'e01',
+          ])
         cardBack.value = normalizeMemoryCardBack(
           window.localStorage.getItem(CARD_BACK_KEY),
         )
@@ -1256,6 +1292,7 @@ export const useMemoryWorldStore = defineStore('memoryWorld', () => {
       }
     }
     if (recoveredDarkTurn) persistReality()
+    syncRealmGalleryUnlocks()
     ready.value = true
     if (import.meta.client) {
       void checkRealmGalleryReady()
@@ -2655,19 +2692,7 @@ export const useMemoryWorldStore = defineStore('memoryWorld', () => {
     if (state.value.player !== BRIAR_GATE || !hasChime.value) return
     state.value.gateOpened = true
     grantBriarCompletion()
-    if (!unlockedRealms.value.includes(1)) unlockedRealms.value.push(1)
-    if (import.meta.client) {
-      try {
-        window.localStorage.setItem(
-          REALM_UNLOCKS_KEY,
-          JSON.stringify(unlockedRealms.value),
-        )
-      } catch {
-        state.value.status =
-          'Realm gallery unlock is active but could not be saved.'
-      }
-    }
-    void checkRealmGalleryReady()
+    syncRealmGalleryUnlocks()
     state.value.status =
       'The Bramble Chime parts the thorns. Your own forest appears beyond them, but its memories have changed. Follow the reflection.'
     persist()
@@ -2754,7 +2779,7 @@ export const useMemoryWorldStore = defineStore('memoryWorld', () => {
     cardBack,
     selectCardBack,
     unlockedRealms,
-    realmArtReady,
+    readyRealms,
     checkRealmGalleryReady,
     matureAvailable,
     selectDeck,

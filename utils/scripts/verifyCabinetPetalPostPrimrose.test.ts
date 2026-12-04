@@ -663,14 +663,25 @@ for (let day = 15; day <= 28; day++) {
   game.startDay(day)
   const street = deliveryStreet(day)
   assert.equal(game.houses.length, street.length)
-  assert.deepEqual(game.houses.map((h) => h.side), street.map((h) => h.side))
+  assert.deepEqual(
+    game.houses.map((h) => h.side),
+    street.map((h) => h.side),
+  )
   assert.equal(game.targets.length, deliveryCourse(day).targets.length)
   for (const event of deliveryDay(day)!.encounters)
-    assert.ok(game.hazards.some((h) => h.kind === event.kind), event.kind)
-  assert.equal(street.some((h) => h.grade !== 0), day <= 21)
+    assert.ok(
+      game.hazards.some((h) => h.kind === event.kind),
+      event.kind,
+    )
+  assert.equal(
+    street.some((h) => h.grade !== 0),
+    day <= 21,
+  )
 }
 for (const day of [21, 28]) {
-  const game = make(99) as Probe & { sunday: { kind: string; phase: number } | null }
+  const game = make(99) as Probe & {
+    sunday: { kind: string; phase: number } | null
+  }
   game.startDay(day)
   for (const h of game.houses) {
     h.subscriber = true

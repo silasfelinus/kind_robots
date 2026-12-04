@@ -16,7 +16,14 @@ export class SundayEvent {
   readonly name: string
   constructor(readonly kind: SundayKind) {
     this.maxHits = kind === 'mower' ? 3 : kind === 'plough' ? 6 : 4
-    this.name = kind === 'mower' ? 'RUNAWAY LAWNMOWER' : kind === 'wheel' ? 'THE BIG WHEEL' : kind === 'plough' ? 'SNOW PLOUGH PARADE' : 'CARNIVAL FLOAT'
+    this.name =
+      kind === 'mower'
+        ? 'RUNAWAY LAWNMOWER'
+        : kind === 'wheel'
+          ? 'THE BIG WHEEL'
+          : kind === 'plough'
+            ? 'SNOW PLOUGH PARADE'
+            : 'CARNIVAL FLOAT'
   }
   get targetX() {
     return this.kind === 'mower'
@@ -44,7 +51,10 @@ export class SundayEvent {
     }
     if (this.kind === 'wheel') {
       this.phase = this.tick < 360 ? 1 : this.tick < 720 ? 2 : 3
-      if (this.phase === 1) this.obstacles = [{ x: 128 + Math.sin(this.tick / 24) * 34, y: by + 10, w: 24, h: 20 }]
+      if (this.phase === 1)
+        this.obstacles = [
+          { x: 128 + Math.sin(this.tick / 24) * 34, y: by + 10, w: 24, h: 20 },
+        ]
       else if (this.phase === 2 && this.tick % 110 === 0) {
         const lane = Math.floor(this.tick / 110) % 4
         this.obstacles.push({ x: 91 + lane * 25, y: by - 80, w: 16, h: 16 })
@@ -53,7 +63,8 @@ export class SundayEvent {
       if (this.tick % 170 === 0) {
         const gap = Math.floor(this.tick / 170) % 3
         for (let lane = 0; lane < 3; lane++)
-          if (lane !== gap) this.obstacles.push({ x: 96 + lane * 32, y: by - 85, w: 23, h: 12 })
+          if (lane !== gap)
+            this.obstacles.push({ x: 96 + lane * 32, y: by - 85, w: 23, h: 12 })
       }
     } else if (this.kind === 'mower') {
       this.phase = this.tick < 360 ? 1 : this.tick < 720 ? 2 : 3
@@ -134,7 +145,15 @@ export class SundayEvent {
         bevel(g, x + 8, y - 45, 13, 6, RAMPS.rust)
         g.fillStyle = INK
         g.fillRect(x + 3, y - 47, 2, 2)
-      } else bevel(g, x - 11, y - 19, 22, 17, this.kind === 'plough' ? RAMPS.sky : RAMPS.rust)
+      } else
+        bevel(
+          g,
+          x - 11,
+          y - 19,
+          22,
+          17,
+          this.kind === 'plough' ? RAMPS.sky : RAMPS.rust,
+        )
       bevel(g, x - 8, y - 7, 16, 14, this.open ? RAMPS.leaf : RAMPS.steel)
       if (this.open) {
         glow(g, x, y, 13, RAMPS.gold[3], 0.7)
@@ -155,8 +174,12 @@ export class SundayEvent {
       g,
       (this.kind === 'mower' || this.kind === 'wheel') && this.phase < 3
         ? this.phase === 1
-          ? this.kind === 'wheel' ? 'DODGE THE WHEEL' : 'DODGE THE MOWER'
-          : this.kind === 'wheel' ? 'DODGE THE WEDGES' : 'WATCH THE HEDGE BLOCKS'
+          ? this.kind === 'wheel'
+            ? 'DODGE THE WHEEL'
+            : 'DODGE THE MOWER'
+          : this.kind === 'wheel'
+            ? 'DODGE THE WEDGES'
+            : 'WATCH THE HEDGE BLOCKS'
         : this.hits +
             '/' +
             this.maxHits +

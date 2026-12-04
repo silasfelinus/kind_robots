@@ -1,5 +1,6 @@
 /** Primrose Lane's first six authored deliveries. Sunday belongs to the next slice. */
-export type PrimroseWeather = 'sunny' | 'breezy' | 'rainy' | 'foggy' | 'market' | 'snowy' | 'evening'
+export type PrimroseWeather =
+  'sunny' | 'breezy' | 'rainy' | 'foggy' | 'market' | 'snowy' | 'evening'
 export type PrimroseHazard =
   | 'cat'
   | 'bin'
@@ -216,37 +217,128 @@ export const isSnowdrop = (day: number) => day >= 22 && day <= 28
 export const isSunday = (day: number) => day >= 7 && day <= 28 && day % 7 === 0
 export const neighbourhood = (day: number) =>
   isSnowdrop(day) ? 3 : isHilltop(day) ? 2 : isMaple(day) ? 1 : 0
-export const NEIGHBOURHOODS = ['PRIMROSE LANE', 'MAPLE MARKET', 'HILLTOP HEIGHTS', 'SNOWDROP VILLAGE'] as const
-const lateDay = (weekday: string, title: string, weather: PrimroseWeather, kinds: readonly PrimroseHazard[]): PrimroseDay => ({
-  weekday, title, weather,
+export const NEIGHBOURHOODS = [
+  'PRIMROSE LANE',
+  'MAPLE MARKET',
+  'HILLTOP HEIGHTS',
+  'SNOWDROP VILLAGE',
+] as const
+const lateDay = (
+  weekday: string,
+  title: string,
+  weather: PrimroseWeather,
+  kinds: readonly PrimroseHazard[],
+): PrimroseDay => ({
+  weekday,
+  title,
+  weather,
   encounters: kinds.map((kind, i) => ({ kind, gap: i * 2 + (i % 2) })),
 })
 export const HILLTOP_DAYS: readonly PrimroseDay[] = [
-  lateDay('MON', 'PUMPKINS DOWNHILL', 'sunny', ['pumpkin', 'bin', 'pumpkin', 'cat']),
+  lateDay('MON', 'PUMPKINS DOWNHILL', 'sunny', [
+    'pumpkin',
+    'bin',
+    'pumpkin',
+    'cat',
+  ]),
   lateDay('TUE', 'MIND THE GOAT', 'sunny', ['goat', 'pumpkin', 'goat', 'bin']),
-  lateDay('WED', 'WIND AT YOUR BACK', 'breezy', ['gust', 'goat', 'pumpkin', 'gust', 'cat']),
-  lateDay('THU', 'LEAVES ON THE LANE', 'breezy', ['leaves', 'gust', 'goat', 'leaves', 'pumpkin']),
-  lateDay('FRI', 'ORCHARD APPLE DROP', 'breezy', ['apple', 'goat', 'leaves', 'apple', 'gust']),
-  lateDay('SAT', 'HARVEST ROUND', 'sunny', ['pumpkin', 'apple', 'goat', 'gust', 'leaves', 'apple']),
-  lateDay('SUN', 'HEAVY PARCELS - BIG WHEEL', 'breezy', ['pumpkin', 'goat', 'apple', 'gust', 'leaves']),
+  lateDay('WED', 'WIND AT YOUR BACK', 'breezy', [
+    'gust',
+    'goat',
+    'pumpkin',
+    'gust',
+    'cat',
+  ]),
+  lateDay('THU', 'LEAVES ON THE LANE', 'breezy', [
+    'leaves',
+    'gust',
+    'goat',
+    'leaves',
+    'pumpkin',
+  ]),
+  lateDay('FRI', 'ORCHARD APPLE DROP', 'breezy', [
+    'apple',
+    'goat',
+    'leaves',
+    'apple',
+    'gust',
+  ]),
+  lateDay('SAT', 'HARVEST ROUND', 'sunny', [
+    'pumpkin',
+    'apple',
+    'goat',
+    'gust',
+    'leaves',
+    'apple',
+  ]),
+  lateDay('SUN', 'HEAVY PARCELS - BIG WHEEL', 'breezy', [
+    'pumpkin',
+    'goat',
+    'apple',
+    'gust',
+    'leaves',
+  ]),
 ]
 export const SNOWDROP_DAYS: readonly PrimroseDay[] = [
-  lateDay('MON', 'SNOWBALL SHADOWS', 'snowy', ['snowball', 'bin', 'snowball', 'cat']),
-  lateDay('TUE', 'SLEDS AT THE CROSSING', 'snowy', ['sled', 'snowball', 'sled', 'bin']),
-  lateDay('WED', 'SNOWMEN ON THE LANE', 'snowy', ['snowman', 'sled', 'snowball', 'snowman', 'bin']),
-  lateDay('THU', 'WATCH THE ICE', 'snowy', ['ice', 'snowman', 'sled', 'ice', 'snowball']),
-  lateDay('FRI', 'CAROLS AT TWILIGHT', 'evening', ['carols', 'ice', 'snowman', 'snowball', 'sled']),
-  lateDay('SAT', 'PORCH LIGHTS', 'evening', ['snowball', 'sled', 'carols', 'ice', 'snowman', 'carols']),
-  lateDay('SUN', 'HEAVY PARCELS - SNOW PLOUGH', 'evening', ['ice', 'carols', 'sled', 'snowball', 'snowman']),
+  lateDay('MON', 'SNOWBALL SHADOWS', 'snowy', [
+    'snowball',
+    'bin',
+    'snowball',
+    'cat',
+  ]),
+  lateDay('TUE', 'SLEDS AT THE CROSSING', 'snowy', [
+    'sled',
+    'snowball',
+    'sled',
+    'bin',
+  ]),
+  lateDay('WED', 'SNOWMEN ON THE LANE', 'snowy', [
+    'snowman',
+    'sled',
+    'snowball',
+    'snowman',
+    'bin',
+  ]),
+  lateDay('THU', 'WATCH THE ICE', 'snowy', [
+    'ice',
+    'snowman',
+    'sled',
+    'ice',
+    'snowball',
+  ]),
+  lateDay('FRI', 'CAROLS AT TWILIGHT', 'evening', [
+    'carols',
+    'ice',
+    'snowman',
+    'snowball',
+    'sled',
+  ]),
+  lateDay('SAT', 'PORCH LIGHTS', 'evening', [
+    'snowball',
+    'sled',
+    'carols',
+    'ice',
+    'snowman',
+    'carols',
+  ]),
+  lateDay('SUN', 'HEAVY PARCELS - SNOW PLOUGH', 'evening', [
+    'ice',
+    'carols',
+    'sled',
+    'snowball',
+    'snowman',
+  ]),
 ]
 export const deliveryDay = (day: number): PrimroseDay | null =>
-  isSnowdrop(day) ? (SNOWDROP_DAYS[day - 22] ?? null)
-    : isHilltop(day) ? (HILLTOP_DAYS[day - 15] ?? null)
-    : isMaple(day)
-    ? (MAPLE_DAYS[day - 8] ?? null)
-    : day === 7
-      ? PRIMROSE_SUNDAY
-      : (PRIMROSE_DAYS[day - 1] ?? null)
+  isSnowdrop(day)
+    ? (SNOWDROP_DAYS[day - 22] ?? null)
+    : isHilltop(day)
+      ? (HILLTOP_DAYS[day - 15] ?? null)
+      : isMaple(day)
+        ? (MAPLE_DAYS[day - 8] ?? null)
+        : day === 7
+          ? PRIMROSE_SUNDAY
+          : (PRIMROSE_DAYS[day - 1] ?? null)
 export const primroseDay = (day: number): PrimroseDay | null =>
   PRIMROSE_DAYS[day - 1] ?? null
 
@@ -349,10 +441,50 @@ export const MAPLE_SEGMENTS: readonly StreetSegment[] = [
   { id: 'maple-gifts', side: 'left', length: 360, opens: 5, grade: 0 },
   { id: 'maple-corner', side: 'right', length: 410, opens: 6, grade: 0 },
 ]
-const HILLTOP_NAMES = ['acorn', 'cider', 'goat', 'orchard', 'mill', 'hill', 'creamery', 'windmill', 'pumpkin', 'bramble', 'lookout', 'farm', 'hayloft', 'barn', 'ridge', 'cheese']
-const SNOWDROP_NAMES = ['fir', 'sled', 'cocoa', 'star', 'glove', 'candle', 'frost', 'pine', 'carol', 'lantern', 'snowman', 'bell', 'icicle', 'hearth', 'holly', 'square']
-const HILLTOP_GRADES: readonly StreetSegment['grade'][] = [1, 1, -1, -1, 0, 1, -1, 0, 1, 1, -1, 0, -1, 1, 0, 1]
-const lateSegments = (prefix: string, names: readonly string[], hill: boolean): StreetSegment[] =>
+const HILLTOP_NAMES = [
+  'acorn',
+  'cider',
+  'goat',
+  'orchard',
+  'mill',
+  'hill',
+  'creamery',
+  'windmill',
+  'pumpkin',
+  'bramble',
+  'lookout',
+  'farm',
+  'hayloft',
+  'barn',
+  'ridge',
+  'cheese',
+]
+const SNOWDROP_NAMES = [
+  'fir',
+  'sled',
+  'cocoa',
+  'star',
+  'glove',
+  'candle',
+  'frost',
+  'pine',
+  'carol',
+  'lantern',
+  'snowman',
+  'bell',
+  'icicle',
+  'hearth',
+  'holly',
+  'square',
+]
+const HILLTOP_GRADES: readonly StreetSegment['grade'][] = [
+  1, 1, -1, -1, 0, 1, -1, 0, 1, 1, -1, 0, -1, 1, 0, 1,
+]
+const lateSegments = (
+  prefix: string,
+  names: readonly string[],
+  hill: boolean,
+): StreetSegment[] =>
   names.map((name, i) => ({
     id: prefix + '-' + name,
     side: i % 4 === 0 || i % 4 === 3 ? 'left' : 'right',
@@ -364,13 +496,19 @@ export const HILLTOP_SEGMENTS = lateSegments('hill', HILLTOP_NAMES, true)
 export const SNOWDROP_SEGMENTS = lateSegments('snow', SNOWDROP_NAMES, false)
 export function deliveryStreet(day: number) {
   if (day < 8 || day > 28) return primroseStreet(day)
-  const segments = isHilltop(day) ? HILLTOP_SEGMENTS : isSnowdrop(day) ? SNOWDROP_SEGMENTS : MAPLE_SEGMENTS
+  const segments = isHilltop(day)
+    ? HILLTOP_SEGMENTS
+    : isSnowdrop(day)
+      ? SNOWDROP_SEGMENTS
+      : MAPLE_SEGMENTS
   let offset = PRIMROSE_LEAD_IN
-  return segments.filter((s) => ((day - 1) % 7) + 1 >= s.opens).map((s) => {
-    const start = offset
-    offset += s.length
-    return { ...s, start, end: offset }
-  })
+  return segments
+    .filter((s) => ((day - 1) % 7) + 1 >= s.opens)
+    .map((s) => {
+      const start = offset
+      offset += s.length
+      return { ...s, start, end: offset }
+    })
 }
 export const deliveryGapY = (day: number, gap: number) => {
   const segment = deliveryStreet((neighbourhood(day) + 1) * 7)[gap]!
@@ -443,8 +581,13 @@ export const TROLLEY_SLALOM_TARGETS: readonly ParkTarget[] = [
 ]
 
 export const HILL_JUMP = {
-  name: 'HILL JUMP', length: 1200,
-  ramps: [{ offset: 220, x: 116 }, { offset: 550, x: 140 }, { offset: 910, x: 116 }],
+  name: 'HILL JUMP',
+  length: 1200,
+  ramps: [
+    { offset: 220, x: 116 },
+    { offset: 550, x: 140 },
+    { offset: 910, x: 116 },
+  ],
   targets: [
     { offset: 110, x: 65, airborne: false },
     { offset: 255, x: 65, airborne: true },
@@ -456,8 +599,12 @@ export const HILL_JUMP = {
   ],
 }
 export const SLEDGE_RUN = {
-  name: 'SLEDGE RUN', length: 1180,
-  ramps: [{ offset: 320, x: 139 }, { offset: 770, x: 112 }],
+  name: 'SLEDGE RUN',
+  length: 1180,
+  ramps: [
+    { offset: 320, x: 139 },
+    { offset: 770, x: 112 },
+  ],
   targets: [
     { offset: 110, x: 63, airborne: false },
     { offset: 220, x: 193, airborne: false },
@@ -472,8 +619,18 @@ export function deliveryCourse(day: number) {
   if (isHilltop(day)) return HILL_JUMP
   if (isSnowdrop(day)) return SLEDGE_RUN
   return isMaple(day)
-    ? { name: 'TROLLEY SLALOM', length: TROLLEY_SLALOM_LENGTH, ramps: TROLLEY_SLALOM_RAMPS, targets: TROLLEY_SLALOM_TARGETS }
-    : { name: 'PARK LOOP', length: PARK_LOOP_LENGTH, ramps: PARK_LOOP_RAMPS, targets: PARK_LOOP_TARGETS }
+    ? {
+        name: 'TROLLEY SLALOM',
+        length: TROLLEY_SLALOM_LENGTH,
+        ramps: TROLLEY_SLALOM_RAMPS,
+        targets: TROLLEY_SLALOM_TARGETS,
+      }
+    : {
+        name: 'PARK LOOP',
+        length: PARK_LOOP_LENGTH,
+        ramps: PARK_LOOP_RAMPS,
+        targets: PARK_LOOP_TARGETS,
+      }
 }
 
 export type GazetteCourse = {

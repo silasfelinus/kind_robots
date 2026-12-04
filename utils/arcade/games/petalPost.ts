@@ -1107,9 +1107,7 @@ class PetalPost implements ArcadeGameInstance {
     this.routeEnd = plan
       ? -this.street[this.street.length - 1]!.end
       : -FIRST_HOUSE - this.houses.length * HOUSE_GAP
-    this.bonusEnd =
-      this.routeEnd -
-      (plan ? course.length : BONUS_LEN)
+    this.bonusEnd = this.routeEnd - (plan ? course.length : BONUS_LEN)
     this.hazards = []
     this.bundles = []
     this.targets = []
@@ -1140,13 +1138,11 @@ class PetalPost implements ArcadeGameInstance {
         })
     }
     if (plan) {
-      this.ramps = course.ramps.map(
-        (r) => ({
-          x: r.x,
-          y: this.routeEnd - r.offset,
-          used: false,
-        }),
-      )
+      this.ramps = course.ramps.map((r) => ({
+        x: r.x,
+        y: this.routeEnd - r.offset,
+        used: false,
+      }))
       this.targets = course.targets.map((t) => ({
         x: t.x,
         y: this.routeEnd - t.offset,
@@ -1168,17 +1164,35 @@ class PetalPost implements ArcadeGameInstance {
       }
       // These fixed obstacles leave both ramp approaches clear.
       this.addAuthoredHazard(
-        isHilltop(day) ? 'pumpkin' : isSnowdrop(day) ? 'ice' : isMaple(day) ? 'trolley' : 'bin',
+        isHilltop(day)
+          ? 'pumpkin'
+          : isSnowdrop(day)
+            ? 'ice'
+            : isMaple(day)
+              ? 'trolley'
+              : 'bin',
         this.routeEnd - 155,
         traffic,
       )
       this.addAuthoredHazard(
-        isHilltop(day) ? 'apple' : isSnowdrop(day) ? 'sled' : isMaple(day) ? 'trolley' : 'cat',
+        isHilltop(day)
+          ? 'apple'
+          : isSnowdrop(day)
+            ? 'sled'
+            : isMaple(day)
+              ? 'trolley'
+              : 'cat',
         this.routeEnd - 470,
         traffic,
       )
       this.addAuthoredHazard(
-        isHilltop(day) ? 'pumpkin' : isSnowdrop(day) ? 'ice' : isMaple(day) ? 'trolley' : 'bin',
+        isHilltop(day)
+          ? 'pumpkin'
+          : isSnowdrop(day)
+            ? 'ice'
+            : isMaple(day)
+              ? 'trolley'
+              : 'bin',
         this.routeEnd - 805,
         traffic,
       )
@@ -1298,7 +1312,10 @@ class PetalPost implements ArcadeGameInstance {
       x,
       y,
       vx: kind === 'cat' ? traffic : 0,
-      vy: kind === 'bin' || kind === 'trolley' || kind === 'pumpkin' ? traffic * 0.8 : 0,
+      vy:
+        kind === 'bin' || kind === 'trolley' || kind === 'pumpkin'
+          ? traffic * 0.8
+          : 0,
       w:
         kind === 'roadworks'
           ? 28
@@ -1403,7 +1420,15 @@ class PetalPost implements ArcadeGameInstance {
     }
     if (this.by < this.bonusEnd) {
       if (isSunday(this.level)) {
-        this.sunday = new SundayEvent(isHilltop(this.level) ? 'wheel' : isSnowdrop(this.level) ? 'plough' : isMaple(this.level) ? 'float' : 'mower')
+        this.sunday = new SundayEvent(
+          isHilltop(this.level)
+            ? 'wheel'
+            : isSnowdrop(this.level)
+              ? 'plough'
+              : isMaple(this.level)
+                ? 'float'
+                : 'mower',
+        )
         this.inBonus = false
         this.carry = this.capacity
         this.packets = []
@@ -1432,7 +1457,10 @@ class PetalPost implements ArcadeGameInstance {
       this.iceSteer = this.iceSteer * 0.92 + steer * 0.12
     } else this.iceSteer = steer
     const narrow = isSnowdrop(this.level) ? 5 : 0
-    this.bx = Math.max(MIN_X + narrow, Math.min(MAX_X - narrow, this.bx + this.iceSteer * STEER))
+    this.bx = Math.max(
+      MIN_X + narrow,
+      Math.min(MAX_X - narrow, this.bx + this.iceSteer * STEER),
+    )
     this.speed = slopeSpeed(
       this.speed,
       streetGradeAt(this.street, this.by),
@@ -1555,8 +1583,11 @@ class PetalPost implements ArcadeGameInstance {
         }
         continue
       }
-      if ((h.kind === 'apple' || h.kind === 'snowball') &&
-          (this.tick + Math.floor(Math.abs(h.y))) % 180 < 75) continue
+      if (
+        (h.kind === 'apple' || h.kind === 'snowball') &&
+        (this.tick + Math.floor(Math.abs(h.y))) % 180 < 75
+      )
+        continue
       if (h.kind === 'bubbles' || h.kind === 'pigeons') continue
       if (
         h.kind === 'trolley' &&
@@ -1620,7 +1651,10 @@ class PetalPost implements ArcadeGameInstance {
       p.t++
       p.x += p.vx
       if (this.weather === 'breezy') p.x += 0.4
-      if (this.hazards.some((h) => h.kind === 'gust' && Math.abs(h.y - p.y) < 110)) p.x += Math.sin(this.tick / 90) * 0.6
+      if (
+        this.hazards.some((h) => h.kind === 'gust' && Math.abs(h.y - p.y) < 110)
+      )
+        p.x += Math.sin(this.tick / 90) * 0.6
       p.y += p.vy
       if (this.sunday) {
         if (this.sunday.accept(p, this.by)) {
@@ -2214,11 +2248,24 @@ class PetalPost implements ArcadeGameInstance {
         g.fillStyle = 'rgba(15,23,62,0.3)'
         g.fillRect(0, HUD_H, W, H - HUD_H)
         for (const home of this.houses)
-          if (home.subscriber) glow(g, mailboxX(home.side), home.y - this.camera + 22, 13, RAMPS.gold[3], 0.7)
+          if (home.subscriber)
+            glow(
+              g,
+              mailboxX(home.side),
+              home.y - this.camera + 22,
+              13,
+              RAMPS.gold[3],
+              0.7,
+            )
       }
       g.fillStyle = '#ecf8ff'
       for (let i = 0; i < 35; i++)
-        g.fillRect((i * 53 + this.tick / 4) % W, (i * 31 + this.tick / 2) % H, 2, 2)
+        g.fillRect(
+          (i * 53 + this.tick / 4) % W,
+          (i * 31 + this.tick / 2) % H,
+          2,
+          2,
+        )
     } else if (this.weather === 'rainy') {
       g.strokeStyle = rgba(RAMPS.sky[4], 0.5)
       g.lineWidth = 1
@@ -2555,11 +2602,23 @@ class PetalPost implements ArcadeGameInstance {
       drawText(g, 'WIND', hz.x, sy + 13, { align: 'center', outline: INK })
     } else if (hz.kind === 'leaves') {
       for (let i = 0; i < 8; i++)
-        shadedOrb(g, hz.x + (i % 4) * 5 - 8, sy + Math.floor(i / 4) * 5, 3, i % 2 ? RAMPS.gold : RAMPS.rust)
+        shadedOrb(
+          g,
+          hz.x + (i % 4) * 5 - 8,
+          sy + Math.floor(i / 4) * 5,
+          3,
+          i % 2 ? RAMPS.gold : RAMPS.rust,
+        )
     } else if (hz.kind === 'apple' || hz.kind === 'snowball') {
       dropShadow(g, hz.x, sy + 5, 7, 2)
       const phase = (this.tick + Math.floor(Math.abs(hz.y))) % 180
-      shadedOrb(g, hz.x, sy - (phase < 75 ? 14 : 0), 5, hz.kind === 'apple' ? RAMPS.rust : RAMPS.cream)
+      shadedOrb(
+        g,
+        hz.x,
+        sy - (phase < 75 ? 14 : 0),
+        5,
+        hz.kind === 'apple' ? RAMPS.rust : RAMPS.cream,
+      )
     } else if (hz.kind === 'sled') {
       bevel(g, hz.x - 10, sy - 5, 20, 10, RAMPS.rust)
       shadedOrb(g, hz.x + 2, sy - 8, 5, RAMPS.sky)

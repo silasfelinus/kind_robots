@@ -363,7 +363,8 @@ export function sfOfferContent(
   const offer = { family, card: pile.draw.shift()! }
   state.offers[rewardId] = offer
   if (family !== 'gear')
-    for (const preview of state.previews) Reflect.deleteProperty(preview, family)
+    for (const preview of state.previews)
+      Reflect.deleteProperty(preview, family)
   return offer
 }
 

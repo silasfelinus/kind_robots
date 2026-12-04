@@ -45,11 +45,12 @@ export class SundayEvent {
     if (this.kind === 'mower') {
       this.phase = this.tick < 360 ? 1 : this.tick < 720 ? 2 : 3
       if (this.phase === 1) {
-        // A readable zigzag pursuit, not a target yet.
+        // Approach from behind and leave both sidewalks available to dodge.
+        const approach = Math.max(0, 48 - this.tick * 0.8)
         this.obstacles = [
           {
-            x: 128 + Math.sin(this.tick / 29) * 35,
-            y: by + 12 + Math.sin(this.tick / 20) * 14,
+            x: 128 + Math.sin(this.tick / 29) * 26,
+            y: by + 12 + Math.sin(this.tick / 20) * 14 + approach,
             w: 17,
             h: 13,
           },

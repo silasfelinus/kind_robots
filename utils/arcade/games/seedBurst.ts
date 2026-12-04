@@ -49,6 +49,7 @@ import {
   VARIETY_SPRITES,
 } from '../seedBurst/art'
 import { makeBoss } from '../seedBurst/bosses'
+import { FlowerShow } from '../seedBurst/flowerShow'
 import type { Boss, BossHost } from '../seedBurst/bosses'
 import {
   SEASON_LOOKS,
@@ -918,6 +919,7 @@ class SeedBurst implements ArcadeGameInstance {
   private ending: 'normal' | 'true' | null = null
   private endingTicks = 0
   private mode: 'tour' | 'endless' | 'trial' = 'tour'
+  private flower: FlowerShow | null = null
   private modeMenu = false
   private modeCursor = 0
   private trialMenu = false
@@ -979,6 +981,7 @@ class SeedBurst implements ArcadeGameInstance {
       this.saved = stored
       if (stored.season > 0) this.offer = stored
     }
+    if (!this.demo && seats > 1 && options.selectScreen === true) this.modeMenu = true
     this.buildStep(0)
   }
 
@@ -993,6 +996,7 @@ class SeedBurst implements ArcadeGameInstance {
   }
 
   get menuOpen(): boolean {
+    if (this.flower) return this.flower.menuOpen
     return (
       this.modeMenu ||
       this.trialMenu ||
@@ -1004,12 +1008,13 @@ class SeedBurst implements ArcadeGameInstance {
   }
 
   get scoreBoard(): string | null {
-    return !this.demo && this.mode === 'endless' && this.gardeners.length === 1
+    return !this.flower && !this.demo && this.mode === 'endless' && this.gardeners.length === 1
       ? 'seed-burst'
       : null
   }
 
   get music(): MusicLoop | null {
+    if (this.flower) return this.flower.music
     if (this.over || this.offer || this.modeMenu || this.trialMenu) return null
     if (this.trialResult) return SHED_MUSIC
     if (this.ending) return SPRING_MUSIC
@@ -1196,6 +1201,13 @@ class SeedBurst implements ArcadeGameInstance {
     }
   }
 
+  private get modeChoices() {
+    const choices = ['TOUR']
+    if (this.clearedTour) choices.push('ENDLESS ALLOTMENT', 'PLOT TRIALS')
+    if (this.gardeners.length > 1) choices.push('FLOWER SHOW')
+    return choices
+  }
+
   private updateModeMenu(lead: InputFrame) {
     if (this.medalBoard) {
       this.updateMedalBoard(lead)
@@ -1216,10 +1228,18 @@ class SeedBurst implements ArcadeGameInstance {
         this.startPractice('trial', this.practicePlots[this.trialCursor]!.id)
       return
     }
-    if (lead.pressed.up) this.modeCursor = (this.modeCursor + 2) % 3
-    if (lead.pressed.down) this.modeCursor = (this.modeCursor + 1) % 3
+    const choices = this.modeChoices
+    const count = choices.length
+    if (lead.pressed.up) this.modeCursor = (this.modeCursor + count - 1) % count
+    if (lead.pressed.down) this.modeCursor = (this.modeCursor + 1) % count
     if (!lead.pressed.a && !lead.pressed.start) return
-    if (this.modeCursor === 0) {
+    const choice = choices[this.modeCursor]
+    if (choice === 'FLOWER SHOW') {
+      this.flower = new FlowerShow(this.gardeners.length, this.rng, this.sound)
+      this.modeMenu = false
+      return
+    }
+    if (choice === 'TOUR') {
       this.modeMenu = false
       if (this.mode !== 'tour') {
         this.mode = 'tour'
@@ -1237,8 +1257,8 @@ class SeedBurst implements ArcadeGameInstance {
         }
         this.buildStep(0)
       } else if (!this.offer) this.snapshot(false)
-    } else if (this.modeCursor === 1) this.startPractice('endless')
-    else this.trialMenu = true
+    } else if (choice === 'ENDLESS ALLOTMENT') this.startPractice('endless')
+    else if (choice === 'PLOT TRIALS') this.trialMenu = true
   }
 
   private lit(x: number, y: number): boolean {
@@ -1735,6 +1755,14 @@ class SeedBurst implements ArcadeGameInstance {
     if (this.over) return
     const frames = this.demo ? [this.demoInput()] : (players ?? [input])
     const lead = frames[0]!
+    if (this.flower) {
+      this.flower.update(frames)
+      if (this.flower.exit) {
+        this.flower = null
+        this.modeMenu = true
+      }
+      return
+    }
     if (this.modeMenu || this.trialMenu) {
       this.updateModeMenu(lead)
       return
@@ -3736,6 +3764,10 @@ class SeedBurst implements ArcadeGameInstance {
   // --- render -------------------------------------------------------------------
 
   render(g: CanvasRenderingContext2D) {
+    if (this.flower) {
+      this.flower.render(g)
+      return
+    }
     const season = this.plan.plot.dark
       ? 'midnight'
       : (this.plan.plot.terrain ?? this.step.season.id)
@@ -3857,12 +3889,8 @@ class SeedBurst implements ArcadeGameInstance {
         )
       })
     } else {
-      for (const [i, label] of [
-        'TOUR',
-        'ENDLESS ALLOTMENT',
-        'PLOT TRIALS',
-      ].entries()) {
-        const y = 70 + i * 34
+      for (const [i, label] of this.modeChoices.entries()) {
+        const y = 58 + i * 32
         hudPanel(
           g,
           22,

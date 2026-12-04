@@ -86,8 +86,21 @@ export interface Boss {
   bloom(x: number, y: number, chain: object, host: BossHost): void
   /** Valve tiles still to vent (Hector's first phase). */
   ventsLeft?(): Tile[]
-  impact?(x: number, y: number, variety: string, rolling: boolean, chain: object, host: BossHost): void
-  podBloom?(x: number, y: number, variety: string, chain: object, host: BossHost): void
+  impact?(
+    x: number,
+    y: number,
+    variety: string,
+    rolling: boolean,
+    chain: object,
+    host: BossHost,
+  ): void
+  podBloom?(
+    x: number,
+    y: number,
+    variety: string,
+    chain: object,
+    host: BossHost,
+  ): void
   /** Telegraphs on the ground, drawn under everything that walks. */
   renderUnder(g: CanvasRenderingContext2D, tick: number): void
   render(g: CanvasRenderingContext2D, tick: number): void

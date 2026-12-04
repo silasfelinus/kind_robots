@@ -26,7 +26,14 @@
 // The four corners and the tiles beside them are always cleared for the gardeners.
 
 import type { Variety } from './pouch'
-import { AUTUMN_PLOTS, WINTER_PLOTS, AUTUMN_BONUS, WINTER_BONUS, AUTUMN_BOSS, WINTER_BOSS } from './latePlots'
+import {
+  AUTUMN_PLOTS,
+  WINTER_PLOTS,
+  AUTUMN_BONUS,
+  WINTER_BONUS,
+  AUTUMN_BOSS,
+  WINTER_BOSS,
+} from './latePlots'
 
 export const PLOT_COLS = 15
 export const PLOT_ROWS = 13
@@ -55,7 +62,8 @@ export type GrumpScript = Partial<
   Record<Exclude<GrumpKind, 'spore' | 'caterpillar'>, number>
 >
 
-export type BonusKind = 'butterfly-release' | 'sprinkler-dash' | 'apple-bowling' | 'snow-angels'
+export type BonusKind =
+  'butterfly-release' | 'sprinkler-dash' | 'apple-bowling' | 'snow-angels'
 export type BossKind = 'bramblebeard' | 'hector' | 'scarecrow' | 'topiary'
 
 export type GardenUpgrade = 'gloves' | 'wellies' | 'trellis' | 'bee'
@@ -578,11 +586,28 @@ const SUMMER: SeasonData = {
   },
 }
 
-export const SEASONS: readonly SeasonData[] = [SPRING, SUMMER, {
-  id:'autumn', name:'AUTUMN', title:'THE ORCHARD AND PUMPKIN PATCH', tagline:'WATCH THE WIND - ROLL THE APPLES', plots:AUTUMN_PLOTS, bonus:AUTUMN_BONUS, boss:AUTUMN_BOSS,
-}, {
-  id:'winter', name:'WINTER', title:'THE FROST CONSERVATORY', tagline:'ICE SLIDES - WATCH THE CRACKS', plots:WINTER_PLOTS, bonus:WINTER_BONUS, boss:WINTER_BOSS,
-}]
+export const SEASONS: readonly SeasonData[] = [
+  SPRING,
+  SUMMER,
+  {
+    id: 'autumn',
+    name: 'AUTUMN',
+    title: 'THE ORCHARD AND PUMPKIN PATCH',
+    tagline: 'WATCH THE WIND - ROLL THE APPLES',
+    plots: AUTUMN_PLOTS,
+    bonus: AUTUMN_BONUS,
+    boss: AUTUMN_BOSS,
+  },
+  {
+    id: 'winter',
+    name: 'WINTER',
+    title: 'THE FROST CONSERVATORY',
+    tagline: 'ICE SLIDES - WATCH THE CRACKS',
+    plots: WINTER_PLOTS,
+    bonus: WINTER_BONUS,
+    boss: WINTER_BOSS,
+  },
+]
 
 /** Every ordinary (gated) plot of the campaign, season by season. */
 export const PLOTS: readonly PlotData[] = SEASONS.flatMap((s) => s.plots)

@@ -989,11 +989,20 @@ class SeedBurst implements ArcadeGameInstance {
   }
 
   get menuOpen(): boolean {
-    return this.modeMenu || this.trialMenu || this.trialResult || !!this.offer || !!this.shed || !!this.ending
+    return (
+      this.modeMenu ||
+      this.trialMenu ||
+      this.trialResult ||
+      !!this.offer ||
+      !!this.shed ||
+      !!this.ending
+    )
   }
 
   get scoreBoard(): string | null {
-    return !this.demo && this.mode === 'endless' && this.gardeners.length === 1 ? 'seed-burst' : null
+    return !this.demo && this.mode === 'endless' && this.gardeners.length === 1
+      ? 'seed-burst'
+      : null
   }
 
   get music(): MusicLoop | null {
@@ -1175,14 +1184,18 @@ class SeedBurst implements ArcadeGameInstance {
     this.card = 0
     this.trialTicks = 0
     this.buildPlot(this.step.plan)
-    this.banner = { text: this.mode === 'trial' ? 'PLOT TRIAL' : 'ENDLESS ALLOTMENT',
-      sub: this.plan.plot.name, ticks: 100 }
+    this.banner = {
+      text: this.mode === 'trial' ? 'PLOT TRIAL' : 'ENDLESS ALLOTMENT',
+      sub: this.plan.plot.name,
+      ticks: 100,
+    }
   }
 
   private updateModeMenu(lead: InputFrame) {
     if (this.trialMenu) {
       const count = this.practicePlots.length
-      if (lead.pressed.up) this.trialCursor = (this.trialCursor + count - 1) % count
+      if (lead.pressed.up)
+        this.trialCursor = (this.trialCursor + count - 1) % count
       if (lead.pressed.down) this.trialCursor = (this.trialCursor + 1) % count
       if (lead.pressed.b) this.trialMenu = false
       else if (lead.pressed.a || lead.pressed.start)
@@ -1785,7 +1798,8 @@ class SeedBurst implements ArcadeGameInstance {
     if (this.clear === 0 && this.gardeners.every((g) => g.down < 0)) {
       this.over = true
       this.banner = { text: 'GARDEN CLOSED', sub: 'GAME OVER', ticks: 9999 }
-      if (this.saved && this.mode === 'tour') this.saved = { ...this.saved, continued: true }
+      if (this.saved && this.mode === 'tour')
+        this.saved = { ...this.saved, continued: true }
     }
   }
 
@@ -3096,9 +3110,14 @@ class SeedBurst implements ArcadeGameInstance {
       const best = this.trialTicks < old
       if (best && this.trialTicks > 0) {
         this.trialTimes[id] = this.trialTicks
-        if (this.saved) this.saved = { ...this.saved, trialTimes: { ...this.trialTimes } }
+        if (this.saved)
+          this.saved = { ...this.saved, trialTimes: { ...this.trialTimes } }
       }
-      this.finishStep(0, 'TRIAL COMPLETE!', best ? 'NEW PERSONAL BEST' : 'GARDEN CLEARED')
+      this.finishStep(
+        0,
+        'TRIAL COMPLETE!',
+        best ? 'NEW PERSONAL BEST' : 'GARDEN CLEARED',
+      )
       return
     }
     const inBloom = inBloomPercent(this.beds, this.area)
@@ -3726,44 +3745,88 @@ class SeedBurst implements ArcadeGameInstance {
     g.fillRect(0, 0, W, H)
     hudPanel(g, 10, 20, W - 20, H - 40, RAMPS.leaf)
     drawText(g, this.trialMenu ? 'PLOT TRIALS' : 'SEED BURST', W / 2, 34, {
-      scale: 2, align: 'center', color: RAMPS.gold[4], outline: INK,
+      scale: 2,
+      align: 'center',
+      color: RAMPS.gold[4],
+      outline: INK,
     })
     if (this.trialMenu) {
       const plots = this.practicePlots
-      const start = Math.max(0, Math.min(this.trialCursor - 2, plots.length - 5))
+      const start = Math.max(
+        0,
+        Math.min(this.trialCursor - 2, plots.length - 5),
+      )
       plots.slice(start, start + 5).forEach((plot, i) => {
         const y = 65 + i * 24
         const on = start + i === this.trialCursor
         hudPanel(g, 18, y, W - 36, 21, on ? RAMPS.leaf : RAMPS.night)
         drawText(g, plot.name, 24, y + 3, { color: RAMPS.cream[4] })
         const best = this.trialTimes[plot.id]
-        drawText(g, best ? `BEST ${(best / 60).toFixed(2)}S` : 'NO TIME YET', 24, y + 12, {
-          color: RAMPS.gold[3],
-        })
+        drawText(
+          g,
+          best ? `BEST ${(best / 60).toFixed(2)}S` : 'NO TIME YET',
+          24,
+          y + 12,
+          {
+            color: RAMPS.gold[3],
+          },
+        )
       })
     } else {
-      for (const [i, label] of ['TOUR', 'ENDLESS ALLOTMENT', 'PLOT TRIALS'].entries()) {
+      for (const [i, label] of [
+        'TOUR',
+        'ENDLESS ALLOTMENT',
+        'PLOT TRIALS',
+      ].entries()) {
         const y = 70 + i * 34
-        hudPanel(g, 22, y, W - 44, 28, this.modeCursor === i ? RAMPS.leaf : RAMPS.night)
-        drawText(g, label, W / 2, y + 10, { align: 'center', color: RAMPS.gold[4] })
+        hudPanel(
+          g,
+          22,
+          y,
+          W - 44,
+          28,
+          this.modeCursor === i ? RAMPS.leaf : RAMPS.night,
+        )
+        drawText(g, label, W / 2, y + 10, {
+          align: 'center',
+          color: RAMPS.gold[4],
+        })
       }
     }
-    drawText(g, this.trialMenu ? 'UP DOWN  A GO  B BACK' : 'UP DOWN  A SELECT', W / 2, H - 30, {
-      align: 'center', color: RAMPS.cream[4],
-    })
+    drawText(
+      g,
+      this.trialMenu ? 'UP DOWN  A GO  B BACK' : 'UP DOWN  A SELECT',
+      W / 2,
+      H - 30,
+      {
+        align: 'center',
+        color: RAMPS.cream[4],
+      },
+    )
   }
 
   private renderTrialResult(g: CanvasRenderingContext2D) {
     g.fillStyle = rgba(INK, 0.9)
     g.fillRect(0, 0, W, H)
     hudPanel(g, 12, 52, W - 24, H - 104, RAMPS.leaf)
-    drawText(g, 'TRIAL COMPLETE!', W / 2, 66, { scale: 2, align: 'center', color: RAMPS.gold[4] })
+    drawText(g, 'TRIAL COMPLETE!', W / 2, 66, {
+      scale: 2,
+      align: 'center',
+      color: RAMPS.gold[4],
+    })
     drawText(g, `${(this.trialTicks / 60).toFixed(2)} SECONDS`, W / 2, 100, {
-      align: 'center', color: RAMPS.cream[4],
+      align: 'center',
+      color: RAMPS.cream[4],
     })
     const best = this.trialTimes[this.plan.plot.id] ?? this.trialTicks
-    drawText(g, `BEST ${(best / 60).toFixed(2)}S`, W / 2, 120, { align: 'center', color: RAMPS.gold[3] })
-    drawText(g, 'A RETRY   B PLOTS', W / 2, 154, { align: 'center', color: RAMPS.cream[4] })
+    drawText(g, `BEST ${(best / 60).toFixed(2)}S`, W / 2, 120, {
+      align: 'center',
+      color: RAMPS.gold[3],
+    })
+    drawText(g, 'A RETRY   B PLOTS', W / 2, 154, {
+      align: 'center',
+      color: RAMPS.cream[4],
+    })
   }
 
   private renderEnding(g: CanvasRenderingContext2D) {
@@ -4944,7 +5007,12 @@ class SeedBurst implements ArcadeGameInstance {
       : bonus
         ? `${bonus === 'butterfly-release' ? 'FREED' : 'SAVED'} ${this.bonusCaught}`
         : `GRUMPS ${this.grumps.length + this.bells.reduce((n, b) => n + b.kinds.length, 0)}`
-    const time = this.mode === 'trial' ? `TIME ${Math.floor(this.trialTicks / 60)}` : this.cloud ? 'RAIN!' : `TIME ${secs}`
+    const time =
+      this.mode === 'trial'
+        ? `TIME ${Math.floor(this.trialTicks / 60)}`
+        : this.cloud
+          ? 'RAIN!'
+          : `TIME ${secs}`
     const tw = Math.max(measureText(time), measureText(grumps)) + 8
     hudPanel(g, left, 2, tw, 20)
     drawText(g, time, left + 4, 4, {
@@ -4958,7 +5026,10 @@ class SeedBurst implements ArcadeGameInstance {
       color: RAMPS.steel[3],
       outline: INK,
     })
-    const hi = this.mode === 'endless' ? `PLOT ${this.level}` : `HI ${Math.max(this.hiScore, this.score)}`
+    const hi =
+      this.mode === 'endless'
+        ? `PLOT ${this.level}`
+        : `HI ${Math.max(this.hiScore, this.score)}`
     const step = this.step
     const plot =
       step.kind === 'bonus'

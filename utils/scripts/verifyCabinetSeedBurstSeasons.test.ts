@@ -1134,13 +1134,32 @@ console.log(
 
 // Clear unlocks the mode picker; practice runs never overwrite the Tour checkpoint.
 {
-  const raw = { v: 1, season: 2, score: 2345, cleared: true, golden: [],
-    trialTimes: { 'potting-path': 360, unknown: 1, 'lettuce-rows': -5 } }
-  const game = seedBurst.create({ rng: mulberry32(9), sound: quiet, demo: false,
-    hiScore: 0, resume: raw, selectScreen: true }) as unknown as Inner & {
-    mode: string; modeMenu: boolean; trialMenu: boolean; scoreBoard: string | null;
-    nextStep(): void; plotClear(): void; trialTicks: number; trialResult: boolean;
-    plan: PlotPlan; startPractice(mode: 'endless' | 'trial', id?: string): void;
+  const raw = {
+    v: 1,
+    season: 2,
+    score: 2345,
+    cleared: true,
+    golden: [],
+    trialTimes: { 'potting-path': 360, unknown: 1, 'lettuce-rows': -5 },
+  }
+  const game = seedBurst.create({
+    rng: mulberry32(9),
+    sound: quiet,
+    demo: false,
+    hiScore: 0,
+    resume: raw,
+    selectScreen: true,
+  }) as unknown as Inner & {
+    mode: string
+    modeMenu: boolean
+    trialMenu: boolean
+    scoreBoard: string | null
+    nextStep(): void
+    plotClear(): void
+    trialTicks: number
+    trialResult: boolean
+    plan: PlotPlan
+    startPractice(mode: 'endless' | 'trial', id?: string): void
   }
   assert.ok(game.modeMenu)
   assert.deepEqual(readSeedSave(game.save)!.trialTimes, { 'potting-path': 360 })

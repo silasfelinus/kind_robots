@@ -751,7 +751,8 @@ export function practiceStep(id: string, index = 0, loop = 0): CampaignStep {
     index,
     season,
     seasonNumber: seasons.indexOf(season),
-    inSeason: season.id === 'midnight' || position < 3 ? position : position + 1,
+    inSeason:
+      season.id === 'midnight' || position < 3 ? position : position + 1,
     lap: loop,
     kind: 'plot',
     plan: planPlot(plot, loop),

@@ -46,7 +46,9 @@
         class="kr-scroll h-full min-h-0 space-y-3 overflow-y-auto p-3"
         data-testid="superfamous-admin-profile"
       >
-        <p class="text-sm">Saved profile and role prototypes, not an active match.</p>
+        <p class="text-sm">
+          Saved profile and role prototypes, not an active match.
+        </p>
         <superfamous-starter />
         <superfamous-top-friends />
       </section>

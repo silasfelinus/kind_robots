@@ -300,7 +300,15 @@ for (const screen of ['versus', 'settings', 'achievements']) {
   assert.ok(title.includes('superfamous-open-' + screen))
   assert.ok(title.includes("store.open('" + screen + "')"))
 }
-for (const key of ['start', 'identity', 'bid', 'showdown', 'rewards', 'finale', 'settings'])
+for (const key of [
+  'start',
+  'identity',
+  'bid',
+  'showdown',
+  'rewards',
+  'finale',
+  'settings',
+])
   assert.ok(playTab.includes('key: ' + key))
 assert.ok(playTab.includes('sections:'))
 assert.ok(

@@ -49,6 +49,11 @@ import {
   sfPowerLine,
   sfPowerTotals,
 } from '../superfamous/powers'
+import {
+  parseSfReviewed,
+  sfReviewDeck,
+  sfSetReviewed,
+} from '../superfamous/reviewProgress'
 import { PROJECT_PLACEMENTS } from '../projectPlacements'
 import { GAME_SAVES } from '../gameSaves/registry'
 
@@ -375,5 +380,43 @@ assert.equal(
 )
 assert.equal(shown.find((entry) => entry.slot.locked)!.canReinforce, false)
 assert.ok(friendsList.includes('store.reinforce'))
+
+const characterReview = buildSfReview({
+  kind: 'character',
+  signature: first,
+  role: null,
+  note: 'Make the second form stranger.',
+})
+assert.ok(characterReview)
+assert.ok(characterReview.description.includes(first))
+assert.ok(characterReview.description.includes('Make the second form stranger.'))
+assert.equal(
+  buildSfReview({ kind: 'character', signature: 'invalid', note: 'x' }),
+  null,
+)
+assert.equal(
+  buildSfReview({
+    kind: 'character',
+    signature: first,
+    role: 'sidekick',
+    note: 'x',
+  }),
+  null,
+)
+assert.deepEqual(parseSfReviewed('not json'), [])
+assert.deepEqual(parseSfReviewed(JSON.stringify([first, first, 'bad'])), [first])
+const reviewed = sfSetReviewed([], first, true)
+assert.deepEqual(reviewed, [first])
+assert.deepEqual(sfSetReviewed(reviewed, first, true), [first])
+assert.deepEqual(sfSetReviewed(reviewed, first, false), [])
+assert.equal(sfReviewDeck(SF_NPC_DECK, reviewed, 'reviewed').length, 1)
+assert.equal(sfReviewDeck(SF_NPC_DECK, reviewed, 'unreviewed').length, 47)
+assert.equal(sfReviewDeck(SF_NPC_DECK, reviewed, 'all').length, 48)
+const characterPanel = fromRoot(
+  'components/superfamous/superfamous-character-review.vue',
+)
+assert.ok(characterPanel.includes('sf-evolution-comparison'))
+assert.ok(characterPanel.includes('kind="character"'))
+assert.ok(!characterPanel.includes('localStorage'))
 
 console.log('Superfamous front end: OK')

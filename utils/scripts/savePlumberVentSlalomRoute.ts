@@ -4,7 +4,11 @@
 // pass low under its trailing stalk, climb over the next rising stalk.
 import assert from 'node:assert/strict'
 import { HERO_TALL, type PlumberRun } from '../arcade/games/savePlumberPreview'
-import { KELP_REEF_PASSAGES, KELP_VENTS, TILE } from '../arcade/games/savePlumberLevels'
+import {
+  KELP_REEF_PASSAGES,
+  KELP_VENTS,
+  TILE,
+} from '../arcade/games/savePlumberLevels'
 import { emptyInput, type ArcadeButton } from '../arcade/types'
 
 type Point = [col: number, row: number]

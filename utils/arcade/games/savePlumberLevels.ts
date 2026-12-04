@@ -1075,7 +1075,10 @@ function boneyardWreckRow(row: number): string {
       // Salvage yard: alternate moving cargo decks and sheltered beams.
       if ((col >= 23 && col < 47) || (col >= 152 && col < 178)) deck = '>'
       if ((col >= 79 && col < 98) || (col >= 211 && col < 230)) deck = '<'
-      if (row === base - 2 && ((col >= 25 && col < 40) || (col >= 155 && col < 170)))
+      if (
+        row === base - 2 &&
+        ((col >= 25 && col < 40) || (col >= 155 && col < 170))
+      )
         return 'B'
       for (const start of [60, 132, 200, 248]) {
         if (col >= start && col < start + 3) {
@@ -1085,7 +1088,8 @@ function boneyardWreckRow(row: number): string {
           return '.'
         }
       }
-      if (row === base - 1 && (col === 52 || col === 124 || col === 191)) return 's'
+      if (row === base - 1 && (col === 52 || col === 124 || col === 191))
+        return 's'
     }
     if (row === floor && ramp) return ramp
     if (row === floor) return deck

@@ -145,17 +145,23 @@ assert.equal(
   ).size,
   128,
 )
-const allRealmCards = Array.from({ length: 12 }, (_, index) => index + 1)
-  .flatMap((world) => {
-    const cards = realmGallery(world)
-    assert.deepEqual(validateRealmGallery(cards, world), [])
-    assert.equal(cards.length, 32)
-    return cards
-  })
+const allRealmCards = Array.from(
+  { length: 12 },
+  (_, index) => index + 1,
+).flatMap((world) => {
+  const cards = realmGallery(world)
+  assert.deepEqual(validateRealmGallery(cards, world), [])
+  assert.equal(cards.length, 32)
+  return cards
+})
 assert.equal(new Set(allRealmCards.map((card) => card.artPath)).size, 384)
 assert.equal(new Set(allRealmCards.map((card) => card.id)).size, 384)
 assert.equal(
-  allRealmCards.filter((card) => card.artPath.includes('/hoshimori/') && card.artPath.includes('/gallery/')).length,
+  allRealmCards.filter(
+    (card) =>
+      card.artPath.includes('/hoshimori/') &&
+      card.artPath.includes('/gallery/'),
+  ).length,
   16,
 )
 assert.equal(realmGallery(13).length, 0)

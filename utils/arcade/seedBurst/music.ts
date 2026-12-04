@@ -190,3 +190,71 @@ export const SHED_MUSIC: MusicLoop = {
     },
   ],
 }
+
+export const AUTUMN_MUSIC: MusicLoop = {
+  bpm: 116,
+  tracks: [
+    {
+      type: 'triangle',
+      vol: 0.065,
+      steps: bars(
+        walk('A2', 'E3', 'A3'),
+        walk('F2', 'C3', 'F3'),
+        walk('G2', 'D3', 'G3'),
+        walk('A2', 'E3', 'A3'),
+        walk('C3', 'G3', 'C4'),
+        walk('F2', 'C3', 'F3'),
+        walk('E2', 'B2', 'E3'),
+        walk('A2', 'E3', 'A3'),
+      ),
+    },
+    {
+      type: 'square',
+      vol: 0.022,
+      steps: bars(
+        'A5 . C6 . E6 - D6 .',
+        'C6 . A5 . F5 - - .',
+        'G5 . B5 . D6 - B5 .',
+        'A5 - C6 - A5 - - .',
+        'E6 . G6 . E6 . C6 .',
+        'F6 . E6 . C6 . A5 .',
+        'B5 . G#5 . E5 - - .',
+        'A5 - - - . . . .',
+      ),
+    },
+    { noise: true, vol: 0.01, steps: eight('x . . x . x . .') },
+  ],
+}
+export const WINTER_MUSIC: MusicLoop = {
+  bpm: 88,
+  tracks: [
+    {
+      type: 'triangle',
+      vol: 0.06,
+      steps: bars(
+        walk('D2', 'A2', 'D3'),
+        walk('Bb2', 'F3', 'Bb3'),
+        walk('F2', 'C3', 'F3'),
+        walk('C3', 'G3', 'C4'),
+        walk('D2', 'A2', 'D3'),
+        walk('G2', 'D3', 'G3'),
+        walk('A2', 'E3', 'A3'),
+        walk('D2', 'A2', 'D3'),
+      ),
+    },
+    {
+      type: 'sine',
+      vol: 0.045,
+      steps: bars(
+        'D6 - - A5 . F5 - .',
+        'Bb5 - - D6 . F6 - .',
+        'A6 - G6 . F6 - - .',
+        'E6 - - C6 . G5 - .',
+        'D6 - - A5 . F5 - .',
+        'G5 - Bb5 . D6 - - .',
+        'C#6 - - E6 . A5 - .',
+        'D6 - - - - . . .',
+      ),
+    },
+  ],
+}

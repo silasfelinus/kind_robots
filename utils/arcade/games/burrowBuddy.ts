@@ -994,6 +994,7 @@ class BurrowBuddy implements ArcadeGameInstance {
   private pumpCooldown = 0
   private seats = 1
   private activeSeat = 0
+  private resetSeatsAfterSwap = false
   private partner: ReturnType<BurrowBuddy['seatState']> | null = null
   private stream: {
     x0: number
@@ -1400,7 +1401,8 @@ class BurrowBuddy implements ArcadeGameInstance {
     this.modeMenu = false
     this.bigCrush = false
     this.level = level
-    this.deep = level === 25 ? new WarmDeep(false) : null
+    this.deep =
+      level === 25 ? new WarmDeep(false, undefined, this.seats === 2) : null
     this.deepRoute = null
     this.cleanDig = true
     this.greenhouseVeggies = []
@@ -1538,6 +1540,7 @@ class BurrowBuddy implements ArcadeGameInstance {
     this.seats = !this.demo && count === 2 ? 2 : 1
     if (this.seats === 2 && !this.partner) this.resetPartner()
     if (this.seats === 1) this.partner = null
+    this.deep?.setPlayers(this.seats)
   }
 
   private seatState() {
@@ -1587,7 +1590,17 @@ class BurrowBuddy implements ArcadeGameInstance {
     } finally {
       this.partner = this.seatState()
       Object.assign(this, first)
+      if (this.pumpTarget && !this.enemies.includes(this.pumpTarget)) {
+        this.pumpTarget = null
+        this.pumpExtra = null
+      }
+      if (this.pumpExtra && !this.enemies.includes(this.pumpExtra))
+        this.pumpExtra = null
       this.activeSeat = 0
+      if (this.resetSeatsAfterSwap) {
+        this.resetSeatsAfterSwap = false
+        this.resetPlayer()
+      }
     }
   }
 
@@ -1606,7 +1619,8 @@ class BurrowBuddy implements ArcadeGameInstance {
     this.pumpTarget = null
     this.pumpExtra = null
     this.stream = null
-    if (this.seats === 2 && this.activeSeat === 0) this.resetPartner()
+    if (this.activeSeat === 1) this.resetSeatsAfterSwap = true
+    else if (this.seats === 2) this.resetPartner()
   }
 
   private openGreenhouse() {
@@ -1660,14 +1674,19 @@ class BurrowBuddy implements ArcadeGameInstance {
     this.sound.play('level')
   }
 
-  private updateDeep(input: InputFrame) {
+  private updateDeep(input: InputFrame, second?: InputFrame) {
     const deep = this.deep!
-    deep.update(input)
+    deep.update(input, second)
     if (deep.failed) {
       this.lives--
       this.sound.play('die')
       if (this.lives <= 0) this.over = true
-      else this.deep = new WarmDeep(true, this.deepRoute ?? undefined)
+      else
+        this.deep = new WarmDeep(
+          true,
+          this.deepRoute ?? undefined,
+          this.seats === 2,
+        )
     } else if (deep.done) {
       this.deep = null
       if (!deep.escape) {
@@ -1717,7 +1736,7 @@ class BurrowBuddy implements ArcadeGameInstance {
       return
     }
     if (this.deep) {
-      this.updateDeep(controls)
+      this.updateDeep(controls, second)
       return
     }
     if (this.shed) {
@@ -1811,7 +1830,11 @@ class BurrowBuddy implements ArcadeGameInstance {
       this.boss = null
       this.bossDefeated = true
       if (b.kind === 'wiggleworth') {
-        this.deep = new WarmDeep(true, this.deepRoute ?? undefined)
+        this.deep = new WarmDeep(
+          true,
+          this.deepRoute ?? undefined,
+          this.seats === 2,
+        )
         this.enemies = []
       }
       this.sound.play('level')
@@ -1878,11 +1901,24 @@ class BurrowBuddy implements ArcadeGameInstance {
     this.announceBoss()
   }
 
+  private anyBuddy(test: (m: Mover) => boolean) {
+    return (
+      test(this.player) || (this.partner !== null && test(this.partner.player))
+    )
+  }
+
+  private buddyRow(row: number) {
+    return this.anyBuddy((m) => (m.p < 0.5 ? m.ty : m.ny) === row)
+  }
+
+  private buddyColumn(col: number) {
+    return this.anyBuddy((m) => (m.p < 0.5 ? m.tx : m.nx) === col)
+  }
+
   private updateBoss() {
     const b = this.boss
     if (!b || this.dead > 0) return
     b.ticks++
-    const p = at(this.player)
     if (b.kind === 'wiggleworth') {
       if (b.phase === 2) {
         if (!this.enemies.length) this.advanceBoss()
@@ -1892,7 +1928,7 @@ class BurrowBuddy implements ArcadeGameInstance {
           b.steamRow = this.playerTile().ty
           this.sound.play('warn')
         }
-        if (cycle >= 80 && cycle < 110 && this.playerTile().ty === b.steamRow)
+        if (cycle >= 80 && cycle < 110 && this.buddyRow(b.steamRow))
           this.die('WIGGLEWORTH RUMBLE!')
       }
       return
@@ -1905,7 +1941,7 @@ class BurrowBuddy implements ArcadeGameInstance {
           b.strikeCol = this.playerTile().tx
           this.sound.play('warn')
         }
-        if (tick >= 100 && tick < 135 && this.playerTile().tx === b.strikeCol)
+        if (tick >= 100 && tick < 135 && this.buddyColumn(b.strikeCol))
           this.die('TENDRIL STRIKE!')
       } else if (b.phase === 2) {
         if (this.water.has(cellKey(b.x, b.y))) this.advanceBoss()
@@ -1923,7 +1959,7 @@ class BurrowBuddy implements ArcadeGameInstance {
           for (let x = 1; x < COLS - 1; x++)
             if (this.isDug(x, b.steamRow))
               this.iceWebs.set(cellKey(x, b.steamRow), this.tick + 160)
-          if (this.playerTile().ty === b.steamRow) this.die('FREEZE WAVE!')
+          if (this.buddyRow(b.steamRow)) this.die('FREEZE WAVE!')
         }
       } else if (b.phase === 2) {
         // The existing ice shafts fall on a readable warning, and the
@@ -1933,7 +1969,7 @@ class BurrowBuddy implements ArcadeGameInstance {
           b.strikeCol = this.playerTile().tx
           this.sound.play('warn')
         }
-        if (tick >= 100 && tick < 135 && this.playerTile().tx === b.strikeCol)
+        if (tick >= 100 && tick < 135 && this.buddyColumn(b.strikeCol))
           this.die('ICICLE RAIN!')
       } else {
         const step = b.ticks % 240
@@ -1941,8 +1977,13 @@ class BurrowBuddy implements ArcadeGameInstance {
         if (
           step >= 70 &&
           step < 170 &&
-          Math.abs(p.x - centre(b.x, b.y).x) < 18 &&
-          Math.abs(p.y - centre(0, b.y).y) < 12
+          this.anyBuddy((m) => {
+            const p = at(m)
+            return (
+              Math.abs(p.x - centre(b.x, b.y).x) < 18 &&
+              Math.abs(p.y - centre(0, b.y).y) < 12
+            )
+          })
         )
           this.die('GLACIER ROLL!')
       }
@@ -1960,7 +2001,13 @@ class BurrowBuddy implements ArcadeGameInstance {
       }
       if (b.phase !== 3 && queenSurfaced(b)) {
         const q = centre(b.x, b.y)
-        if (Math.hypot(p.x - q.x, p.y - q.y) < 19) this.die('THIMBLE BUMP!')
+        if (
+          this.anyBuddy((m) => {
+            const p = at(m)
+            return Math.hypot(p.x - q.x, p.y - q.y) < 19
+          })
+        )
+          this.die('THIMBLE BUMP!')
       }
       return
     }
@@ -1971,7 +2018,7 @@ class BurrowBuddy implements ArcadeGameInstance {
       }
       if (
         kettleSteam(b) === 'active' &&
-        Math.abs(p.y - centre(0, b.steamRow).y) < 7
+        this.anyBuddy((m) => Math.abs(at(m).y - centre(0, b.steamRow).y) < 7)
       )
         this.die('STEAMED!')
     } else if (b.phase === 2) {
@@ -1998,8 +2045,13 @@ class BurrowBuddy implements ArcadeGameInstance {
             : to
       if (
         kettleCharge(b) === 'charge' &&
-        Math.abs(p.y - centre(0, b.y).y) < 12 &&
-        Math.abs(p.x - centre(b.x, b.y).x) < 22
+        this.anyBuddy((m) => {
+          const p = at(m)
+          return (
+            Math.abs(p.y - centre(0, b.y).y) < 12 &&
+            Math.abs(p.x - centre(b.x, b.y).x) < 22
+          )
+        })
       )
         this.die('KETTLE CHARGE!')
     }
@@ -2611,6 +2663,13 @@ class BurrowBuddy implements ArcadeGameInstance {
       this.pumpExtra = null
     }
     if (this.pumpExtra === e) this.pumpExtra = null
+    if (this.partner && this.activeSeat === 0) {
+      if (this.partner.pumpTarget === e) {
+        this.partner.pumpTarget = this.partner.pumpExtra
+        this.partner.pumpExtra = null
+      }
+      if (this.partner.pumpExtra === e) this.partner.pumpExtra = null
+    }
   }
 
   /** Crack a cracked stone open by pushing into it, for the bubble tool inside. */
@@ -2690,9 +2749,10 @@ class BurrowBuddy implements ArcadeGameInstance {
   }
 
   private updateEnemy(e: Enemy) {
-    if (e.kind === 'rootworm' && e.segments < 3 && this.pumpTarget === e) return
+    const pumped = this.pumpTarget === e || this.partner?.pumpTarget === e
+    if (e.kind === 'rootworm' && e.segments < 3 && pumped) return
     if (e.inflate > 0) {
-      if (this.pumpTarget !== e && --e.deflate <= 0) {
+      if (!pumped && --e.deflate <= 0) {
         e.inflate--
         e.deflate = 40
       }

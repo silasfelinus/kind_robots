@@ -14,86 +14,113 @@
     aria-label="Slime City VS"
     data-testid="slime-vs"
   >
-    <div
-      class="vs-roster"
-      role="group"
-      aria-label="Choose your faction"
-      data-testid="slime-vs-roster"
-    >
+    <div class="vs-tabs" role="group" aria-label="VS view">
       <button
-        v-for="team in lab.teams"
-        :key="team.id"
         type="button"
-        class="vs-crew"
-        :class="{ 'is-locked': lab.factionLocked(team.id) }"
-        :aria-pressed="lab.activeTeam === team.id"
-        :aria-disabled="lab.factionLocked(team.id) || undefined"
-        :title="
-          lab.factionLocked(team.id)
-            ? team.name + ' is locked. ' + lab.factionHint(team.id) + '.'
-            : team.name
-        "
-        :data-testid="'slime-vs-crew-' + team.id"
-        @click="selectCrew(team.id)"
+        :aria-pressed="view === 'cpu'"
+        @click="view = 'cpu'"
       >
-        <SlimeCityArtwork
-          :image-id="slimeArtId('crews', team.id)"
-          alt=""
-          :fallback="team.insignia"
-          compact
-        />
-        <span>{{ team.name }}</span>
-        <small
-          v-if="lab.factionLocked(team.id)"
-          class="vs-lock"
-          :data-testid="'slime-vs-lock-' + team.id"
-          >🔒 WIN {{ lab.factionWinsToGo(team.id) }}</small
-        >
+        CREW &amp; CPU
+      </button>
+      <button
+        type="button"
+        data-testid="slime-vs-active-tab"
+        :aria-pressed="view === 'games'"
+        @click="view = 'games'"
+      >
+        ACTIVE GAMES <span v-if="actionCount">· {{ actionCount }}</span>
       </button>
     </div>
-    <p
-      v-if="lockNote"
-      class="vs-lock-note"
-      role="status"
-      data-testid="slime-vs-lock-note"
-    >
-      {{ lockNote }}
-    </p>
-
-    <div class="vs-columns kr-panes">
-      <div class="vs-left">
-        <article
-          class="vs-showcase"
-          aria-live="polite"
-          data-testid="slime-vs-faction"
+    <div v-show="view === 'cpu'" class="vs-left">
+      <div
+        class="vs-roster"
+        role="group"
+        aria-label="Choose your faction"
+        data-testid="slime-vs-roster"
+      >
+        <button
+          v-for="team in lab.teams"
+          :key="team.id"
+          type="button"
+          class="vs-crew"
+          :class="{ 'is-locked': lab.factionLocked(team.id) }"
+          :aria-pressed="lab.activeTeam === team.id"
+          :aria-label="team.name"
+          :aria-disabled="lab.factionLocked(team.id) || undefined"
+          :title="
+            lab.factionLocked(team.id)
+              ? team.name + ' is locked. ' + lab.factionHint(team.id) + '.'
+              : team.name
+          "
+          :data-testid="'slime-vs-crew-' + team.id"
+          @click="selectCrew(team.id)"
         >
-          <div class="vs-cover">
+          <SlimeCityArtwork
+            :image-id="slimeArtId('crews', team.id)"
+            alt=""
+            :fallback="team.insignia"
+            compact
+          />
+          <small
+            v-if="lab.factionLocked(team.id)"
+            class="vs-lock"
+            :data-testid="'slime-vs-lock-' + team.id"
+            >🔒</small
+          >
+        </button>
+      </div>
+      <p
+        v-if="lockNote"
+        class="vs-lock-note"
+        role="status"
+        data-testid="slime-vs-lock-note"
+      >
+        {{ lockNote }}
+      </p>
+
+      <article
+        class="vs-showcase"
+        aria-live="polite"
+        data-testid="slime-vs-faction"
+      >
+        <div class="vs-cover">
+          <SlimeCityArtwork
+            :image-id="slimeArtId('crews', lab.activeTeam)"
+            :alt="lab.team.name + ' faction poster'"
+            :fallback="lab.team.insignia"
+            compact
+          />
+        </div>
+        <div class="vs-faction-copy">
+          <small class="vs-label">{{ lab.team.district }} · YOUR CREW</small>
+          <h2>{{ lab.team.name }}</h2>
+          <em>{{ lab.team.motto }}</em>
+          <button
+            type="button"
+            class="vs-power-button"
+            data-testid="slime-vs-faction-power"
+            aria-haspopup="dialog"
+            @click="powerDialog?.showModal()"
+          >
             <SlimeCityArtwork
-              :image-id="slimeArtId('crews', lab.activeTeam)"
-              :alt="lab.team.name + ' faction poster'"
-              :fallback="lab.team.insignia"
+              :image-id="powerImage"
+              alt=""
+              :fallback="power.symbol"
               compact
             />
-          </div>
-          <div class="vs-faction-copy">
-            <small class="vs-label">{{ lab.team.district }} · YOUR CREW</small>
-            <h2>{{ lab.team.name }}</h2>
-            <em>{{ lab.team.motto }}</em>
-            <button
-              type="button"
-              class="vs-power-button"
-              data-testid="slime-vs-faction-power"
-              aria-haspopup="dialog"
-              @click="powerDialog?.showModal()"
-            >
+            <span>
               <small>SIGNATURE POWER</small>
-              <b>{{ power.symbol }} {{ power.name }} ›</b>
-            </button>
-          </div>
-        </article>
-        <article class="vs-card vs-cpu" data-testid="slime-vs-cpu">
-          <h3>VS CPU</h3>
-          <span class="vs-label">USES YOUR MATCH DECK</span>
+              <b>{{ power.name }} ›</b>
+            </span>
+          </button>
+        </div>
+        <div class="vs-cpu" data-testid="slime-vs-cpu">
+          <SlimeCityDuelDeckPicker
+            v-model="duelDeck"
+            :team="lab.activeTeam"
+            cpu
+            shared
+          />
           <p class="vs-note">
             {{
               lab.cpuRewardsAvailable && lab.progressLoaded
@@ -140,176 +167,174 @@
           >
             FIGHT THE CPU ›
           </button>
-        </article>
-      </div>
+        </div>
+      </article>
+    </div>
 
-      <article class="vs-card vs-players" data-testid="slime-vs-players">
-        <h3>
-          <span aria-hidden="true">⚔</span> VS PLAYERS
-          <small
-            v-if="pvp.gamesLoaded"
-            class="vs-record"
-            :aria-label="
-              pvp.tally.win +
-              ' wins, ' +
-              pvp.tally.loss +
-              ' losses, ' +
-              pvp.tally.draw +
-              ' draws'
-            "
-            data-testid="slime-vs-record"
-            >{{ pvp.tally.win }}W · {{ pvp.tally.loss }}L ·
-            {{ pvp.tally.draw }}D</small
-          >
-        </h3>
-        <SlimeCityDuelDeckPicker
-          v-model="duelDeck"
-          :team="lab.activeTeam"
-          shared
-        />
-        <section
-          class="vs-friends"
-          aria-label="Challenge a friend"
-          data-testid="slime-vs-friends"
+    <article
+      v-show="view === 'games'"
+      class="vs-card vs-players"
+      data-testid="slime-vs-players"
+    >
+      <h3>
+        ACTIVE GAMES
+        <small
+          v-if="pvp.gamesLoaded"
+          class="vs-record"
+          :aria-label="
+            pvp.tally.win +
+            ' wins, ' +
+            pvp.tally.loss +
+            ' losses, ' +
+            pvp.tally.draw +
+            ' draws'
+          "
+          data-testid="slime-vs-record"
+          >{{ pvp.tally.win }}W · {{ pvp.tally.loss }}L ·
+          {{ pvp.tally.draw }}D</small
         >
-          <span class="vs-label">CHALLENGE A FRIEND</span>
-          <ul v-if="pvp.friends.length" class="vs-friend-row">
-            <li v-for="friend in pvp.friends" :key="friend.id">
-              <button
-                type="button"
-                class="vs-friend"
-                :disabled="pvp.sending || !duelDeck"
-                :title="'Challenge ' + friend.username"
-                :data-testid="'slime-vs-friend-' + friend.id"
-                @click="challengeFriend(friend.id)"
-              >
-                <span class="vs-avatar" aria-hidden="true">
-                  <img
-                    v-if="avatarOf(friend)"
-                    :src="avatarOf(friend)"
-                    alt=""
-                    loading="lazy"
-                  />
-                  <template v-else>{{ initialOf(friend.username) }}</template>
-                </span>
-                <b>{{ friend.username }}</b>
-                <small>{{
-                  pvp.sending && challenging === friend.id
-                    ? 'SENDING…'
-                    : 'CHALLENGE ›'
-                }}</small>
-              </button>
-            </li>
-          </ul>
-          <p v-else-if="pvp.friendsLoaded" class="vs-hint">
-            No friends yet. Find a player by username, or invite one by email.
-          </p>
-        </section>
-        <button
-          type="button"
-          class="vs-more"
-          aria-haspopup="dialog"
-          @click="optionsDialog?.showModal()"
-        >
-          FIND / INVITE · NOTIFICATIONS ›
-        </button>
-        <p v-if="pvp.error || pvp.gamesError" class="vs-error" role="alert">
-          {{ pvp.error || pvp.gamesError }}
-        </p>
-        <ol class="vs-games" aria-label="Your games against players">
-          <template v-if="pvp.openDuels.length">
-            <li class="vs-list-label">OPEN CHALLENGES · ANYONE CAN JOIN</li>
-            <li
-              v-for="duel in pvp.openDuels"
-              :key="duel.id"
-              class="is-open-duel"
-              :data-testid="'slime-vs-open-' + duel.id"
+      </h3>
+      <button type="button" class="vs-more" @click="view = 'cpu'">
+        {{ lab.team.name }} · CHANGE MATCH DECK ›
+      </button>
+      <section
+        class="vs-friends"
+        aria-label="Challenge a friend"
+        data-testid="slime-vs-friends"
+      >
+        <span class="vs-label">CHALLENGE A FRIEND</span>
+        <ul v-if="pvp.friends.length" class="vs-friend-row">
+          <li v-for="friend in pvp.friends" :key="friend.id">
+            <button
+              type="button"
+              class="vs-friend"
+              :disabled="pvp.sending || !duelDeck"
+              :title="'Challenge ' + friend.username"
+              :data-testid="'slime-vs-friend-' + friend.id"
+              @click="challengeFriend(friend.id)"
             >
-              <button type="button" @click="open(duel.id)">
-                <SlimeCityArtwork
-                  :image-id="slimeArtId('crews', duel.hostTeam)"
-                  :alt="teamName(duel.hostTeam)"
-                  fallback="⚔"
-                  compact
+              <span class="vs-avatar" aria-hidden="true">
+                <img
+                  v-if="avatarOf(friend)"
+                  :src="avatarOf(friend)"
+                  alt=""
+                  loading="lazy"
                 />
-                <span class="vs-game-text">
-                  <b>{{ duel.hostName.toUpperCase() }} WANTS A FIGHT</b>
-                  <small>They bring {{ teamName(duel.hostTeam) }}</small>
-                </span>
-                <span class="vs-game-join">JOIN ›</span>
-              </button>
-            </li>
-            <li v-if="activeGames.length" class="vs-list-label">YOUR GAMES</li>
-          </template>
+                <template v-else>{{ initialOf(friend.username) }}</template>
+              </span>
+              <b>{{ friend.username }}</b>
+              <small>{{
+                pvp.sending && challenging === friend.id
+                  ? 'SENDING…'
+                  : 'CHALLENGE ›'
+              }}</small>
+            </button>
+          </li>
+        </ul>
+        <p v-else-if="pvp.friendsLoaded" class="vs-hint">
+          No friends yet. Find a player by username, or invite one by email.
+        </p>
+      </section>
+      <button
+        type="button"
+        class="vs-more"
+        aria-haspopup="dialog"
+        @click="optionsDialog?.showModal()"
+      >
+        FIND / INVITE · NOTIFICATIONS ›
+      </button>
+      <p v-if="pvp.error || pvp.gamesError" class="vs-error" role="alert">
+        {{ pvp.error || pvp.gamesError }}
+      </p>
+      <ol class="vs-games kr-scroll" aria-label="Your games against players">
+        <template v-if="pvp.openDuels.length">
+          <li class="vs-list-label">OPEN CHALLENGES · ANYONE CAN JOIN</li>
           <li
-            v-for="game in activeGames"
-            :key="game.id"
-            :class="[
-              'is-' + game.stage,
-              { 'my-turn': game.myTurn || game.incoming },
-            ]"
-            :data-testid="'slime-vs-game-' + game.id"
+            v-for="duel in pvp.openDuels"
+            :key="duel.id"
+            class="is-open-duel"
+            :data-testid="'slime-vs-open-' + duel.id"
           >
-            <button type="button" @click="open(game.id)">
+            <button type="button" @click="open(duel.id)">
               <SlimeCityArtwork
-                :image-id="slimeArtId('crews', game.rivalTeam ?? game.myTeam)"
-                :alt="
-                  game.rivalTeam ? teamName(game.rivalTeam) : 'Open challenge'
-                "
-                :fallback="game.rivalTeam ? '⚔' : '?'"
+                :image-id="slimeArtId('crews', duel.hostTeam)"
+                :alt="teamName(duel.hostTeam)"
+                fallback="⚔"
                 compact
               />
               <span class="vs-game-text">
-                <b>{{ statusOf(game) }}</b>
-                <small v-if="game.incoming && game.rivalTeam">
-                  They bring {{ teamName(game.rivalTeam) }} · tap to pick your
-                  crew
-                </small>
-                <small v-else>
-                  {{ teamName(game.myTeam) }} vs
-                  {{
-                    game.rivalTeam ? teamName(game.rivalTeam) : 'an open seat'
-                  }}
-                  {{ game.rivalName ? '· ' + game.rivalName : '' }}
-                </small>
+                <b>{{ duel.hostName.toUpperCase() }} WANTS A FIGHT</b>
+                <small>They bring {{ teamName(duel.hostTeam) }}</small>
               </span>
-              <span v-if="game.bosses" class="vs-game-life">
-                {{ game.bosses.mine }}<small>–{{ game.bosses.rival }}</small>
-              </span>
+              <span class="vs-game-join">JOIN ›</span>
             </button>
-            <button
-              v-if="game.stage === 'waiting'"
-              type="button"
-              class="vs-cancel"
-              :class="{ armed: cancelArmed === game.id }"
-              :disabled="pvp.sending"
-              :aria-label="
-                (game.incoming ? 'Decline challenge from ' : 'Cancel duel ') +
-                (game.rivalName ?? '')
+          </li>
+          <li v-if="activeGames.length" class="vs-list-label">YOUR GAMES</li>
+        </template>
+        <li
+          v-for="game in activeGames"
+          :key="game.id"
+          :class="[
+            'is-' + game.stage,
+            { 'my-turn': game.myTurn || game.incoming },
+          ]"
+          :data-testid="'slime-vs-game-' + game.id"
+        >
+          <button type="button" @click="open(game.id)">
+            <SlimeCityArtwork
+              :image-id="slimeArtId('crews', game.rivalTeam ?? game.myTeam)"
+              :alt="
+                game.rivalTeam ? teamName(game.rivalTeam) : 'Open challenge'
               "
-              :data-testid="'slime-vs-cancel-' + game.id"
-              @click="cancelGame(game.id)"
-            >
-              {{
-                cancelArmed === game.id
-                  ? 'SURE?'
-                  : game.incoming
-                    ? 'DECLINE'
-                    : 'CANCEL'
-              }}
-            </button>
-          </li>
-          <li
-            v-if="
-              pvp.gamesLoaded && !activeGames.length && !pvp.openDuels.length
+              :fallback="game.rivalTeam ? '⚔' : '?'"
+              compact
+            />
+            <span class="vs-game-text">
+              <b>{{ statusOf(game) }}</b>
+              <small v-if="game.incoming && game.rivalTeam">
+                They bring {{ teamName(game.rivalTeam) }} · tap to pick your
+                crew
+              </small>
+              <small v-else>
+                {{ teamName(game.myTeam) }} vs
+                {{ game.rivalTeam ? teamName(game.rivalTeam) : 'an open seat' }}
+                {{ game.rivalName ? '· ' + game.rivalName : '' }}
+              </small>
+            </span>
+            <span v-if="game.bosses" class="vs-game-life">
+              {{ game.bosses.mine }}<small>–{{ game.bosses.rival }}</small>
+            </span>
+          </button>
+          <button
+            v-if="game.stage === 'waiting'"
+            type="button"
+            class="vs-cancel"
+            :class="{ armed: cancelArmed === game.id }"
+            :disabled="pvp.sending"
+            :aria-label="
+              (game.incoming ? 'Decline challenge from ' : 'Cancel duel ') +
+              (game.rivalName ?? '')
             "
-            class="vs-empty"
+            :data-testid="'slime-vs-cancel-' + game.id"
+            @click="cancelGame(game.id)"
           >
-            No active games. Challenge a friend or post an open challenge.
-          </li>
-        </ol>
-      </article>
-    </div>
+            {{
+              cancelArmed === game.id
+                ? 'SURE?'
+                : game.incoming
+                  ? 'DECLINE'
+                  : 'CANCEL'
+            }}
+          </button>
+        </li>
+        <li
+          v-if="pvp.gamesLoaded && !activeGames.length && !pvp.openDuels.length"
+          class="vs-empty"
+        >
+          No active games. Challenge a friend or post an open challenge.
+        </li>
+      </ol>
+    </article>
     <dialog ref="powerDialog" class="vs-dialog" aria-label="Faction power">
       <div class="vs-dialog-head">
         <h3>{{ lab.team.name }}</h3>
@@ -318,8 +343,16 @@
       <p>{{ lab.team.hook }}</p>
       <section class="vs-power">
         <span class="vs-label">SIGNATURE POWER · ONCE PER MATCH</span>
-        <h3>{{ power.symbol }} {{ power.name }}</h3>
+        <SlimeCityArtwork
+          :image-id="powerImage"
+          :alt="power.name"
+          :fallback="power.symbol"
+          class="vs-power-art"
+        />
+        <h3>{{ power.name }}</h3>
         <p>{{ power.text }}</p>
+        <p>{{ powerAdvice[lab.activeTeam] }}</p>
+        <p>Use during your card-play phase. It does not spend a card play.</p>
         <p><b>OVERCHARGED:</b> {{ power.overcharge }}</p>
         <small>{{ OVERCHARGE_RULE }}</small>
       </section>
@@ -439,6 +472,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useSlimeCityStore } from '~/stores/slimeCity'
 import { useSlimeCityPvpStore } from '~/stores/slimeCityPvp'
+import { useSlimeCityTutorialStore } from '~/stores/slimeCityTutorial'
 import { slimeArtId } from '~/utils/slimeCity/artManifest'
 import { factionPower, OVERCHARGE_RULE } from '~/utils/slimeCity/factionPowers'
 import type { ClashRewardSetup } from '~/utils/slimeCity/clashRewards'
@@ -448,6 +482,8 @@ import { TEAMS, type TeamId } from '~/utils/slimeCity/prototypes'
 
 const lab = useSlimeCityStore()
 const pvp = useSlimeCityPvpStore()
+const coach = useSlimeCityTutorialStore()
+const view = ref<'cpu' | 'games'>('cpu')
 const invite = ref('')
 const lookup = ref('')
 const mailNote = ref('')
@@ -455,10 +491,45 @@ const challenging = ref<number | null>(null)
 const requested = ref<number[]>([])
 
 const power = computed(() => factionPower(lab.activeTeam))
+const powerCards: Record<TeamId, string> = {
+  catgirls: 's1-nine-lives',
+  bloodfairies: 'mosh',
+  ironjaw: 's1-union-plate',
+  riot: 's2-riot-fusebox-fireworks',
+  undertow: 'visor',
+  exchange: 's1-debt-garnish',
+}
+const powerImage = computed(() =>
+  slimeArtId('cards', powerCards[lab.activeTeam]),
+)
+const powerAdvice: Record<TeamId, string> = {
+  catgirls:
+    'The lab never taught you to stay down. Build a wounded lineup, then heal it and let your newest recruits join the attack immediately.',
+  bloodfairies:
+    'Turn the whole street into a stage. Fill your alleys before the encore so every fighter benefits from the power boost.',
+  ironjaw:
+    'Clock in, lock shields. Raise the wall before a dangerous enemy round to keep your frontline alive.',
+  riot: 'The grand finale is never subtle. Save your fireworks for a crowded rival board to damage as many enemies as possible.',
+  undertow:
+    'One shot from the drainage tunnels can silence a dangerous rival. Aim at a key fighter whose armor would otherwise protect it.',
+  exchange:
+    'The ledger always balances in your favor. Collect when your boss is wounded to get both the healing and the rival life loss.',
+}
 const activeGames = computed(() =>
   pvp.games.filter(
     (game) => game.stage === 'waiting' || game.stage === 'battle',
   ),
+)
+const actionCount = computed(
+  () => activeGames.value.filter((game) => game.myTurn || game.incoming).length,
+)
+watch(
+  () => coach.tourStep?.id,
+  (id) => {
+    if (id === 'versus') view.value = 'games'
+    else if (id === 'crew' || id === 'cpu') view.value = 'cpu'
+  },
+  { immediate: true },
 )
 /** Faction unlocks: a locked crew says how many wins it needs. */
 const lockNote = ref('')
@@ -605,17 +676,16 @@ onMounted(() => {
 .vs-roster {
   flex: none;
   display: grid;
-  grid-template-columns: repeat(6, minmax(5rem, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 0.35rem;
-  overflow-x: auto;
   padding: 0.15rem;
 }
 .vs-crew {
   display: flex;
   align-items: center;
-  gap: 0.35rem;
+  justify-content: center;
   min-width: 0;
-  padding: 0.3rem;
+  padding: 0.15rem;
   border: 2px solid #4d6a5f;
   border-radius: 0.6rem;
   background: #132227;
@@ -671,8 +741,8 @@ onMounted(() => {
 }
 .vs-crew :deep(.slime-art) {
   flex: none;
-  width: clamp(1.8rem, 4cqw, 3.2rem);
-  height: clamp(1.8rem, 4cqw, 3.2rem);
+  width: 100%;
+  height: clamp(2rem, 8cqw, 4rem);
   border-radius: 0.35rem;
 }
 .vs-crew span {
@@ -687,6 +757,7 @@ onMounted(() => {
   }
 }
 .vs-left {
+  flex: 1 1 0;
   min-width: 0;
   min-height: 0;
   display: flex;
@@ -698,7 +769,7 @@ onMounted(() => {
   min-height: 0;
   min-width: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr) auto;
   overflow: hidden;
   border: 2px solid #a6e33c;
@@ -778,9 +849,11 @@ onMounted(() => {
   background: #0f1a1fe8;
 }
 .vs-cpu {
-  flex: none;
+  grid-column: 1 / -1;
+  padding: 0.55rem;
+  border-top: 1px solid #4d6a5f;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
   gap: 0.4rem;
 }
@@ -796,6 +869,7 @@ onMounted(() => {
   padding: 0.55rem;
 }
 .vs-players {
+  flex: 1 1 0;
   overflow: hidden;
 }
 .vs-players .vs-games {
@@ -1263,7 +1337,6 @@ onMounted(() => {
   }
   .vs-showcase {
     grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr);
   }
   .vs-card {
     gap: 0.4rem;
@@ -1276,17 +1349,53 @@ onMounted(() => {
     display: none;
   }
   .vs-power-button {
-    flex-wrap: wrap;
     padding: 0.25rem;
   }
-  .vs-players {
-    overflow-y: auto;
-  }
-  .vs-players .vs-games {
-    flex: 1 0 auto;
-  }
+
   .vs-players .vs-go {
     padding: 0.55rem;
   }
+}
+.vs-tabs {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+.vs-tabs button {
+  padding: 0.45rem;
+  border: 1px solid #586e68;
+  border-radius: 0.45rem;
+  font-size: 0.75rem;
+  font-weight: 900;
+  cursor: pointer;
+}
+.vs-tabs button[aria-pressed='true'] {
+  background: #c5ff59;
+  color: #13210a;
+}
+.vs-power-button :deep(.slime-art) {
+  flex: none;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 0.3rem;
+  overflow: hidden;
+}
+.vs-power-button span {
+  display: grid;
+  text-align: left;
+}
+.vs-power-art {
+  height: clamp(6rem, 30vh, 12rem);
+  overflow: hidden;
+}
+.vs-cpu :deep(.sc-duel-hint) {
+  display: none;
+}
+.vs-showcase {
+  overflow-y: auto;
+}
+.vs-cover :deep(.slime-art) {
+  height: 100%;
 }
 </style>

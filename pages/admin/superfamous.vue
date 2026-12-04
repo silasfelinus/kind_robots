@@ -63,11 +63,12 @@
         </div>
 
         <div class="rounded-2xl border border-base-300 bg-base-200 p-4">
-          <h2 class="text-lg font-black">Power pool</h2>
+          <h2 class="text-lg font-black">Signature powers</h2>
           <p class="text-xs opacity-75">
             {{ powerTotals.written }} of {{ powerTotals.planned }} powers
-            written. A character's powers are open to grab whenever nobody plays
-            them.
+            designed ({{ powerTotals.written * 2 }} alignment faces). Gameplay
+            effects are not implemented yet; borrowing rules remain
+            experimental.
           </p>
           <ul class="mt-2 grid gap-2 @min-[40rem]:grid-cols-2">
             <li

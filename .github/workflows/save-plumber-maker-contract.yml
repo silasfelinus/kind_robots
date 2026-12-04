@@ -21,6 +21,9 @@ on:
       - 'utils/scripts/verifyCabinetSavePlumberScalePlates.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberSpringfruit.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberGurgle.test.ts'
+      - 'utils/scripts/verifyCabinetSavePlumberBuoyGear.test.ts'
+      - 'utils/scripts/verifyCabinetSavePlumberUnderPier.test.ts'
+      - 'utils/scripts/verifyCabinetSavePlumberSinkingPiers.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberWildwater.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberPottingShed.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberWorldOneRooms.test.ts'
@@ -79,6 +82,12 @@ jobs:
         run: npx tsx utils/scripts/verifyCabinetSavePlumberSpringfruit.test.ts
       - name: Verify Gurgle swimming, slurping and save isolation
         run: npx tsx utils/scripts/verifyCabinetSavePlumberGurgle.test.ts
+      - name: Verify Floating Wharves buoy-chain Gear
+        run: npx tsx utils/scripts/verifyCabinetSavePlumberBuoyGear.test.ts
+      - name: Verify Floating Wharves under-pier tunnel
+        run: npx tsx utils/scripts/verifyCabinetSavePlumberUnderPier.test.ts
+      - name: Verify Floating Wharves sinking piers and measure full-route timing
+        run: npx tsx utils/scripts/verifyCabinetSavePlumberSinkingPiers.test.ts
       - name: Verify Wildwater activation, rooftop climb and persistent pearl
         run: npx tsx utils/scripts/verifyCabinetSavePlumberWildwater.test.ts
       - name: Verify Copper Greenhouses shed and chimney traversal

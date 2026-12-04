@@ -45,6 +45,12 @@ export const GRUMPS: Record<GrumpKind, GrumpInfo> = {
   spore: { name: 'SPORE GNAT', pace: 1.25, worth: 1 },
   /** Butterfly Release's harmless wanderers (a Bonus Bed, not a grump). */
   caterpillar: { name: 'CATERPILLAR', pace: 1, worth: 0.5 },
+  weevil: { name: 'POD WEEVIL', pace: 1.05, worth: 3 },
+  lobber: { name: 'ACORN LOBBER', pace: 0.65, worth: 3 },
+  lurker: { name: 'LEAFPILE LURKER', pace: 1.1, worth: 3 },
+  'frost-moth': { name: 'FROST MOTH', pace: 1.05, worth: 3, ghost: true },
+  snowball: { name: 'SNOWBALL ROLLER', pace: 0.9, worth: 3 },
+  mimic: { name: 'MIMIC SPROUT', pace: 0.8, worth: 3 },
 }
 
 /** A slug out of its shell hurries at this share of the plot's speed. */

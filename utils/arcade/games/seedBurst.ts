@@ -57,12 +57,21 @@ import {
   paintWall,
 } from '../seedBurst/looks'
 import {
+  AUTUMN_MUSIC,
+  WINTER_MUSIC,
   BONUS_MUSIC,
   BOSS_MUSIC,
   SHED_MUSIC,
   SPRING_MUSIC,
   SUMMER_MUSIC,
 } from '../seedBurst/music'
+import {
+  FULL_BLOOM,
+  NO_BONKS,
+  SWIFT_GATE,
+  plotMedals,
+} from '../seedBurst/medals'
+import type { PlotMedals } from '../seedBurst/medals'
 import { MAX_SAVED_SPARES, readSeedSave } from '../seedBurst/save'
 import type { SeedSave } from '../seedBurst/save'
 import {
@@ -111,7 +120,12 @@ import {
 } from '../seedBurst/grumps'
 import type { GrumpPhase } from '../seedBurst/grumps'
 import { STEPS_PER_SEASON, campaignStep, parseMask } from '../seedBurst/plots'
-import type { CampaignStep, GrumpKind, PlotPlan } from '../seedBurst/plots'
+import type {
+  CampaignStep,
+  GardenUpgrade,
+  GrumpKind,
+  PlotPlan,
+} from '../seedBurst/plots'
 import {
   VARIETY_INFO,
   brambleLine,
@@ -211,6 +225,8 @@ const WALL = 1
 const HEDGE = 2
 const CAN = 3
 const GLASS = 4
+const SNOW = 5
+const APPLE_TREE = 6
 
 type Dir = { dx: number; dy: number }
 const DIRS: Dir[] = [
@@ -220,7 +236,7 @@ const DIRS: Dir[] = [
   { dx: -1, dy: 0 },
 ]
 /** What a hedge can hide, and what lies about to be picked up. */
-type Pickup = 'pod' | 'bloom' | 'shoe' | 'golden' | Variety
+type Pickup = 'pod' | 'bloom' | 'shoe' | 'golden' | Variety | GardenUpgrade
 type Gardener = {
   seat: number
   tx: number
@@ -242,6 +258,10 @@ type Gardener = {
   bouncing: boolean
   /** Carried along an irrigation channel this step. */
   drifting: boolean
+  gloves: boolean
+  wellies: boolean
+  trellis: number
+  bee: boolean
 }
 type Pod = {
   x: number
@@ -258,8 +278,10 @@ type Pod = {
   rollT: number
   /** Progress along an irrigation channel to the next tile. */
   driftT: number
+  frozen?: boolean
+  thawed?: boolean
 }
-type Chain = { count: number }
+type Chain = { count: number; owner?: number }
 /** A seed riding Sprinkler Dash's conveyors. */
 type DashSeed = { k: number; t: number; gold: boolean }
 type Bloom = { x: number; y: number; life: number; chain: Chain }
@@ -285,6 +307,9 @@ type Grump = {
   loot: Pickup | 'planted' | null
   /** A hopper's take-off tile. */
   hopFrom: { x: number; y: number } | null
+  swallowed?: Pod
+  aim?: { x: number; y: number }
+  size?: number
 }
 type Particle = {
   x: number
@@ -621,6 +646,55 @@ const GNAT_SPRITES = gnatSprites(RAMPS.earth, RAMPS.steel, RAMPS.gold[3])
 const GHOST_SPRITES = gnatSprites(RAMPS.purple, RAMPS.pink, RAMPS.teal[4])
 const SNIFFER_SPRITES = gnatSprites(RAMPS.rust, RAMPS.cream, RAMPS.sky[4])
 
+const EQUIPMENT_NAMES: Record<GardenUpgrade, string> = {
+  gloves: 'GARDEN GLOVES',
+  wellies: 'WELLIES',
+  trellis: 'TRELLIS BOOTS',
+  bee: 'BUMBLEBEE BUDDY',
+}
+const isEquipment = (power: Pickup): power is GardenUpgrade =>
+  Object.hasOwn(EQUIPMENT_NAMES, power)
+const BEE_PALETTE = {
+  g: RAMPS.gold[3],
+  G: RAMPS.gold[4],
+  k: INK,
+  W: RAMPS.cream[4],
+}
+const EQUIPMENT_SPRITES: Record<GardenUpgrade, PixelSprite> = {
+  gloves: pixelSprite(
+    [
+      '..G.G...',
+      '.GGGGG..',
+      '.GGGGG..',
+      'GGGGGG..',
+      '.GGGG...',
+      '..ggg...',
+      '..ggg...',
+    ],
+    BEE_PALETTE,
+  ),
+  wellies: pixelSprite(
+    ['.tt..tt.', '.tt..tt.', '.tt..tt.', '.tt..tt.', 'ttt.ttt.', 'kkk.kkk.'],
+    { t: RAMPS.water[3], k: INK },
+  ),
+  trellis: pixelSprite(
+    ['.tt..tt.', '.l...l..', '.tt..tt.', '.l...l..', 'ttt.ttt.', 'kkk.kkk.'],
+    { t: RAMPS.leaf[4], l: RAMPS.leaf[2], k: INK },
+  ),
+  bee: pixelSprite(
+    [
+      '..WW.WW..',
+      '.WWWWW.W.',
+      '..gGkgG..',
+      '.gGkGkg..',
+      '.gGkGkgk.',
+      '..ggggg..',
+      '...kkk...',
+    ],
+    BEE_PALETTE,
+  ),
+}
+
 const POWER_SPRITES: Record<'pod' | 'bloom' | 'shoe', PixelSprite> = {
   pod: pixelSprite(
     [
@@ -742,6 +816,7 @@ function pickupSprite(power: Pickup): PixelSprite {
   if (power === 'pod' || power === 'bloom' || power === 'shoe')
     return POWER_SPRITES[power]
   if (power === 'golden') return GOLDEN_SEED_SPRITE
+  if (isEquipment(power)) return EQUIPMENT_SPRITES[power]
   return VARIETY_SPRITES[power]
 }
 
@@ -792,10 +867,24 @@ class SeedBurst implements ArcadeGameInstance {
   private channels = new Map<number, Dir>()
   private channelsOn = true
   private mushrooms = new Set<number>()
+  private leafDrifts = new Set<number>()
+  private icePaths = new Set<number>()
+  private ponds = new Map<number, number>()
+  private apples: {
+    x: number
+    y: number
+    dx: number
+    t: number
+    chain: Chain
+  }[] = []
+  private wind: Dir = { dx: 1, dy: 0 }
+  private windTicks = 0
   private valves: { x: number; y: number }[] = []
   private boss: Boss | null = null
   /** Butterflies released or seeds caught in this Bonus Bed. */
   private bonusCaught = 0
+  private angelTiles = new Set<number>()
+  private angelPainted = new Set<number>()
   private dashSeeds: DashSeed[] = []
   /** The season's title card, counting down. */
   private card = 0
@@ -807,6 +896,9 @@ class SeedBurst implements ArcadeGameInstance {
   private seeds = 0
   /** Golden seeds found, by plot id (kept in the save for good). */
   private goldenFound = new Set<string>()
+  private medals: PlotMedals = {}
+  private plotBonks = 0
+  private medalBoard = false
   /** A golden-seed hint bought for this season: the golden seed's hedge glints. */
   private hint = false
   private saved: SeedSave | null = null
@@ -843,10 +935,15 @@ class SeedBurst implements ArcadeGameInstance {
         seed: 0,
         bouncing: false,
         drifting: false,
+        gloves: false,
+        wellies: false,
+        trellis: 0,
+        bee: false,
       })
     const stored = this.demo ? null : readSeedSave(options.resume)
     if (stored) {
       this.goldenFound = new Set(stored.golden)
+      this.medals = { ...stored.medals }
       this.saved = stored
       if (stored.season > 0) this.offer = stored
     }
@@ -868,7 +965,14 @@ class SeedBurst implements ArcadeGameInstance {
     if (this.shed) return SHED_MUSIC
     if (this.step.kind === 'boss') return BOSS_MUSIC
     if (this.step.kind === 'bonus') return BONUS_MUSIC
-    return this.step.season.id === 'summer' ? SUMMER_MUSIC : SPRING_MUSIC
+    const season = this.plan.plot.terrain ?? this.step.season.id
+    return season === 'autumn'
+      ? AUTUMN_MUSIC
+      : season === 'winter'
+        ? WINTER_MUSIC
+        : season === 'summer'
+          ? SUMMER_MUSIC
+          : SPRING_MUSIC
   }
 
   /** Every grump turned and no bell still calling: the gate opens once it is found. */
@@ -903,6 +1007,7 @@ class SeedBurst implements ArcadeGameInstance {
       seeds: this.seeds,
       pouch: [...pouch],
       golden: [...this.goldenFound],
+      medals: { ...this.medals },
       hint: this.hint,
       continued,
     }
@@ -935,6 +1040,8 @@ class SeedBurst implements ArcadeGameInstance {
 
   private buildPlot(plan: PlotPlan) {
     this.plan = plan
+    this.plotBonks = 0
+    this.medalBoard = false
     const plot = plan.plot
     const mask = parseMask(plot.mask)
     this.stone = [...mask.stone]
@@ -950,6 +1057,14 @@ class SeedBurst implements ArcadeGameInstance {
     this.channels = new Map(mask.channels)
     this.channelsOn = plot.boss !== 'hector'
     this.mushrooms = new Set(mask.mushrooms)
+    this.leafDrifts = new Set(mask.leaves)
+    this.icePaths = new Set(mask.ice)
+    this.ponds = new Map(mask.ponds.map((k) => [k, 0]))
+    this.apples = []
+    this.wind = { dx: 1, dy: 0 }
+    this.windTicks = 0
+    for (const k of mask.snow) this.grid[k] = SNOW
+    for (const k of mask.apples) this.grid[k] = APPLE_TREE
     this.valves = mask.valves.map((k) => ({
       x: k % COLS,
       y: Math.floor(k / COLS),
@@ -962,6 +1077,35 @@ class SeedBurst implements ArcadeGameInstance {
     this.cloud = null
     this.boss = null
     this.bonusCaught = 0
+    this.angelTiles.clear()
+    this.angelPainted.clear()
+    if (plot.bonus === 'snow-angels') {
+      for (const [x, y] of [
+        [7, 2],
+        [7, 3],
+        [7, 4],
+        [7, 5],
+        [7, 6],
+        [7, 7],
+        [7, 8],
+        [7, 9],
+        [6, 4],
+        [5, 4],
+        [4, 3],
+        [3, 2],
+        [8, 4],
+        [9, 4],
+        [10, 3],
+        [11, 2],
+        [6, 8],
+        [5, 9],
+        [4, 10],
+        [8, 8],
+        [9, 9],
+        [10, 10],
+      ])
+        this.angelTiles.add(key(x!, y!))
+    }
     this.dashSeeds = []
     this.gateCall = 'none'
     // Corners stay clear so every gardener can step out and plant.
@@ -970,6 +1114,11 @@ class SeedBurst implements ArcadeGameInstance {
       ...mask.channels.keys(),
       ...mask.mushrooms,
       ...mask.valves,
+      ...mask.leaves,
+      ...mask.ice,
+      ...mask.ponds,
+      ...mask.apples,
+      ...mask.snow,
     ])
       clearCells.add(k)
     for (const c of CORNERS)
@@ -1000,7 +1149,7 @@ class SeedBurst implements ArcadeGameInstance {
         if (mask.hedge[k] || (mask.maybe[k] && this.rng() < plot.density))
           this.grid[k] = HEDGE
       }
-    this.area = this.stone.filter((s) => !s).length
+    this.area = this.stone.filter((s) => !s).length - mask.apples.length
     if (plot.bonus || plot.boss)
       this.gate = { k: -1, open: false, rings: 0, chain: null }
     else this.hideTreasures()
@@ -1008,6 +1157,8 @@ class SeedBurst implements ArcadeGameInstance {
       if (g.down < 0) continue
       this.placeAtCorner(g)
       g.down = 0
+      g.wellies = false
+      g.trellis = 0
     }
     // Grumps start well away from every corner, never on the compost heap.
     this.grumps = []
@@ -1027,6 +1178,13 @@ class SeedBurst implements ArcadeGameInstance {
       this.grumps.push(this.newGrump(kind, at.x, at.y))
     }
     if (plot.boss) this.boss = makeBoss(plot.boss, this.valves)
+    if (plot.boss === 'scarecrow')
+      for (const g of this.gardeners)
+        for (const seed of ['pumpkin', 'dandelion'] as const)
+          if (!g.pouch.includes(seed)) g.pouch.push(seed)
+    if (plot.bonus === 'apple-bowling')
+      for (const y of [3, 5, 7, 9])
+        for (const x of [5, 7, 9]) this.grumps.push(this.newGrump('gnat', x, y))
     if (plot.bonus === 'butterfly-release')
       for (let i = 0; i < CATERPILLARS; i++) this.spawnCaterpillar()
     this.timer = plot.time * 60
@@ -1066,6 +1224,10 @@ class SeedBurst implements ArcadeGameInstance {
     for (const variety of plot.offers) {
       const k = take(0)
       if (k >= 0) this.hidden.set(k, variety)
+    }
+    for (const equipment of plot.upgrades ?? []) {
+      const k = take(0)
+      if (k >= 0) this.hidden.set(k, equipment)
     }
     for (const k of pool)
       if (this.rng() < plot.powers)
@@ -1107,7 +1269,8 @@ class SeedBurst implements ArcadeGameInstance {
       dead: false,
       phase: 'walk',
       timer: kind === 'mole' ? MOLE_UP : 0,
-      cooldown: kind === 'hopper' || kind === 'bully' ? 90 : 0,
+      cooldown:
+        kind === 'hopper' || kind === 'bully' || kind === 'lobber' ? 90 : 0,
       immune: null,
       shell: kind === 'slug',
       loot: null,
@@ -1140,7 +1303,18 @@ class SeedBurst implements ArcadeGameInstance {
   }
 
   private canWalk(g: Gardener, x: number, y: number): boolean {
-    if (this.solid(x, y)) return false
+    if (
+      this.solid(x, y) &&
+      !(
+        g.trellis > 0 &&
+        this.grid[key(x, y)] === HEDGE &&
+        x > 0 &&
+        x < COLS - 1 &&
+        y > 0 &&
+        y < ROWS - 1
+      )
+    )
+      return false
     const pod = this.podAt(x, y)
     return !pod || pod.standing.has(g.seat)
   }
@@ -1196,7 +1370,16 @@ class SeedBurst implements ArcadeGameInstance {
       kind:
         cell === WALL
           ? 'stone'
-          : cell !== 0 || this.bossAt(x, y)
+          : cell !== 0 ||
+              this.bossAt(x, y) ||
+              this.grumps.some(
+                (gr) =>
+                  gr.kind === 'snowball' &&
+                  gr.shell &&
+                  !gr.dead &&
+                  this.here(gr).x === x &&
+                  this.here(gr).y === y,
+              )
             ? 'hedge'
             : 'open',
       border,
@@ -1211,7 +1394,9 @@ class SeedBurst implements ArcadeGameInstance {
       pod.variety,
       pod.x,
       pod.y,
-      pod.dir,
+      pod.variety === 'dandelion' && this.plan.plot.terrain === 'autumn'
+        ? this.wind
+        : pod.dir,
       (d) => (soaked && d.dy === 0 && d.dx !== 0 ? pod.range * 2 : pod.range),
       this.look,
     )
@@ -1265,6 +1450,54 @@ class SeedBurst implements ArcadeGameInstance {
       setChannels: (on) => {
         this.channelsOn = on
       },
+      spawnGrump: (kind, x, y) => {
+        const spot = [
+          { x, y },
+          ...DIRS.map((d) => ({ x: x + d.dx, y: y + d.dy })),
+        ].find(
+          (t) =>
+            !this.solid(t.x, t.y) &&
+            !this.gardenerOn(t.x, t.y) &&
+            !this.podAt(t.x, t.y),
+        )
+        if (spot && this.grumps.length < 12)
+          this.grumps.push(this.newGrump(kind, spot.x, spot.y))
+      },
+      turnWind: () => {
+        const i = DIRS.findIndex(
+          (d) => d.dx === this.wind.dx && d.dy === this.wind.dy,
+        )
+        this.wind = DIRS[(i + 1) % DIRS.length]!
+        this.windTicks = 0
+      },
+      slideColumn: (x, dy) => {
+        const ys = Array.from({ length: 11 }, (_, i) =>
+          dy > 0 ? 11 - i : i + 1,
+        )
+        for (const y of ys) {
+          const k = key(x, y),
+            next = key(x, y + dy)
+          if (
+            this.grid[k] !== HEDGE ||
+            this.hidden.has(k) ||
+            k === this.gate.k ||
+            y + dy < 1 ||
+            y + dy > 11 ||
+            this.grid[next] !== 0 ||
+            this.gardenerOn(x, y + dy) ||
+            this.podAt(x, y + dy) ||
+            this.bossAt(x, y + dy) ||
+            this.powers.has(next)
+          )
+            continue
+          this.grid[k] = 0
+          this.grid[next] = HEDGE
+          this.beds.delete(next)
+        }
+      },
+      freezePods: () => {
+        for (const p of this.pods) p.frozen = true
+      },
       sound: (name) => this.sound.play(name),
       say: (text, sub) => {
         this.banner = { text, sub, ticks: 110 }
@@ -1315,6 +1548,7 @@ class SeedBurst implements ArcadeGameInstance {
       }
       if (g.down < 0) continue
       if (g.safe > 0) g.safe--
+      if (g.trellis > 0) g.trellis--
       const controls = frames[g.seat] ?? frames[0]!
       if (controls.pressed.b) this.swapSeed(g)
       this.walk(g, controls)
@@ -1322,12 +1556,12 @@ class SeedBurst implements ArcadeGameInstance {
     }
     this.updatePods()
     this.updateBlooms()
-    this.updateGrumps()
+    if (this.plan.plot.bonus !== 'apple-bowling') this.updateGrumps()
     this.updateBells()
     this.updateGarden()
     if (this.boss) this.boss.update(this.host)
     this.updateCloud()
-    this.touchGrumps()
+    if (this.plan.plot.bonus !== 'apple-bowling') this.touchGrumps()
     if (this.plan.plot.bonus) this.updateBonus()
     else if (this.timer > 0 && --this.timer === 0) this.grumbleCloud()
     if (this.boss?.done) this.bossBeaten()
@@ -1355,8 +1589,13 @@ class SeedBurst implements ArcadeGameInstance {
           (d.dx > 0 && input.held.right),
       )
       // With two directions held, take the one that is open.
-      const dir = wanted.find((d) => this.canWalk(g, g.tx + d.dx, g.ty + d.dy))
-      if (wanted.length) g.facing = dir ?? wanted[0]!
+      const sliding =
+        this.icePaths.has(key(g.tx, g.ty)) &&
+        this.canWalk(g, g.tx + g.facing.dx, g.ty + g.facing.dy)
+      const dir = sliding
+        ? g.facing
+        : wanted.find((d) => this.canWalk(g, g.tx + d.dx, g.ty + d.dy))
+      if (wanted.length && !sliding) g.facing = dir ?? wanted[0]!
       g.drifting = false
       if (!dir) {
         // Walking into a pumpkin sets it rolling.
@@ -1385,7 +1624,10 @@ class SeedBurst implements ArcadeGameInstance {
       }
     }
     const slimed = this.slime.has(key(g.tx, g.ty)) ? SLIME_PACE : 1
-    g.p += (g.drifting ? CHANNEL_PACE : g.speed * slimed) / TILE
+    g.p +=
+      (g.drifting
+        ? CHANNEL_PACE
+        : (g.speed + (g.bee ? SHOE_SPEED : 0)) * slimed) / TILE
     if (g.p >= 1) this.arrive(g)
   }
 
@@ -1399,8 +1641,20 @@ class SeedBurst implements ArcadeGameInstance {
     g.ty = g.ny
     g.p = 0
     g.bouncing = false
+    const tile = key(g.tx, g.ty)
+    if (this.ponds.has(tile)) {
+      const crossings = Math.min(2, this.ponds.get(tile)! + 1)
+      this.ponds.set(tile, crossings)
+      if (crossings >= 2) {
+        this.splash(g.tx, g.ty)
+        this.catchGardener(g, 'CRACKED POND')
+        if (g.down === 0) this.placeAtCorner(g)
+        return
+      }
+      this.sound.play('warn')
+    }
     this.pickUp(g)
-    if (bounced || !this.mushrooms.has(key(g.tx, g.ty))) return
+    if (bounced || !this.mushrooms.has(tile)) return
     const d = g.facing
     const x = g.tx + d.dx * 2
     const y = g.ty + d.dy * 2
@@ -1436,20 +1690,37 @@ class SeedBurst implements ArcadeGameInstance {
       const live = this.pods.find(
         (p) => p.owner === g.seat && p.variety === 'puffcap',
       )
-      if (live) {
+      if (live && !live.frozen) {
         this.burst(live)
         return
       }
     }
-    const mine = this.pods.filter((p) => p.owner === g.seat).length
-    if (mine >= g.pods || this.podAt(at.x, at.y)) return
-    const tiles =
-      variety === 'bramble'
+    const owned = this.pods.filter((p) => p.owner === g.seat)
+    const mine = owned.length
+    // Leave a way to start the thaw chain if the entire pouch is frozen.
+    // Only one emergency trigger can exceed the usual pod limit.
+    const capacity =
+      g.pods + (mine === g.pods && owned.every((p) => p.frozen) ? 1 : 0)
+    if (mine >= capacity || this.podAt(at.x, at.y) || this.solid(at.x, at.y))
+      return
+    // Gloves lob one pod over an adjacent hedge if there is clear landing
+    // ground beyond it. Bramble uses a single pod for a lob.
+    const ahead = { x: at.x + g.facing.dx, y: at.y + g.facing.dy }
+    const landing = { x: ahead.x + g.facing.dx, y: ahead.y + g.facing.dy }
+    const lob =
+      g.gloves &&
+      this.grid[key(ahead.x, ahead.y)] === HEDGE &&
+      !this.solid(landing.x, landing.y) &&
+      !this.podAt(landing.x, landing.y) &&
+      !this.gardenerOn(landing.x, landing.y)
+    const tiles = lob
+      ? [landing]
+      : variety === 'bramble'
         ? brambleLine(
             at.x,
             at.y,
             g.facing,
-            g.pods - mine,
+            capacity - mine,
             (x, y) =>
               !this.solid(x, y) && !this.podAt(x, y) && !this.gardenerOn(x, y),
           )
@@ -1484,6 +1755,17 @@ class SeedBurst implements ArcadeGameInstance {
   private pickUp(g: Gardener) {
     const k = key(g.tx, g.ty)
     this.catchDashSeed(k)
+    const mimic = this.grumps.find(
+      (gr) =>
+        gr.kind === 'mimic' &&
+        !gr.dead &&
+        this.here(gr).x === g.tx &&
+        this.here(gr).y === g.ty,
+    )
+    if (mimic && g.safe === 0) {
+      this.catchGardener(g, 'MIMIC SPROUT')
+      return
+    }
     const power = this.powers.get(k)
     if (!power) return
     this.powers.delete(k)
@@ -1498,6 +1780,21 @@ class SeedBurst implements ArcadeGameInstance {
     } else if (power === 'shoe') {
       g.speed = Math.min(MAX_SPEED, g.speed + SHOE_SPEED)
       text = '+SPEED'
+    } else if (isEquipment(power)) {
+      text = EQUIPMENT_NAMES[power]
+      if (power === 'gloves') g.gloves = true
+      else if (power === 'wellies') g.wellies = true
+      else if (power === 'trellis') g.trellis = 20 * 60
+      else g.bee = true
+      const hint =
+        power === 'gloves'
+          ? 'A LOBS OVER A HEDGE'
+          : power === 'wellies'
+            ? 'YOUR BLOOMS ARE SAFE THIS PLOT'
+            : power === 'trellis'
+              ? 'PASS HEDGES FOR 20 SECONDS'
+              : 'FASTER AND ONE FREE BONK'
+      this.banner = { text: text + '!', sub: hint, ticks: 120 }
     } else if (power === 'golden') {
       this.golden++
       this.seeds += 5
@@ -1542,12 +1839,18 @@ class SeedBurst implements ArcadeGameInstance {
 
   private updatePods() {
     for (const pod of [...this.pods]) {
+      if (pod.frozen) continue
       if (pod.roll && ++pod.rollT >= ROLL_TICKS) {
         pod.rollT = 0
         const x = pod.x + pod.roll.dx
         const y = pod.y + pod.roll.dy
-        if (this.podBlocked(x, y)) pod.roll = null
-        else {
+        if (this.podBlocked(x, y)) {
+          if (this.bossAt(x, y) && this.boss?.impact) {
+            this.boss.impact(x, y, pod.variety, true, {}, this.host)
+            this.burst(pod)
+          }
+          pod.roll = null
+        } else {
           pod.x = x
           pod.y = y
           pod.standing.clear()
@@ -1566,7 +1869,7 @@ class SeedBurst implements ArcadeGameInstance {
           pod.standing.clear()
         }
       } else pod.driftT = 0
-      if (--pod.fuse <= 0) this.burst(pod)
+      if (!pod.frozen && --pod.fuse <= 0) this.burst(pod)
     }
   }
 
@@ -1574,8 +1877,14 @@ class SeedBurst implements ArcadeGameInstance {
   private burst(pod: Pod) {
     const i = this.pods.indexOf(pod)
     if (i < 0) return
+    if (pod.frozen) {
+      pod.frozen = false
+      pod.thawed = true
+      pod.fuse = 1
+      return
+    }
     this.pods.splice(i, 1)
-    const chain: Chain = { count: 0 }
+    const chain: Chain = { count: 0, owner: pod.owner }
     const triggered: Pod[] = []
     const tiles = this.podTiles(pod)
     // A soaked row's doubled reach is spent by the first burst along it.
@@ -1587,6 +1896,14 @@ class SeedBurst implements ArcadeGameInstance {
     )
       this.soaked.delete(pod.y)
     for (const t of tiles) {
+      this.boss?.podBloom?.(
+        t.x,
+        t.y,
+        pod.variety,
+        chain,
+        this.host,
+        pod.thawed === true,
+      )
       const opened = t.hit === 'hedge' ? this.hitSolid(t.x, t.y, chain) : true
       if (opened || this.bossAt(t.x, t.y))
         this.addBloom(t.x, t.y, chain, t.hit !== 'over')
@@ -1606,6 +1923,18 @@ class SeedBurst implements ArcadeGameInstance {
   private hitSolid(x: number, y: number, chain: Chain): boolean {
     const k = key(x, y)
     const cell = this.grid[k]
+    if (
+      cell === 0 &&
+      this.grumps.some(
+        (gr) =>
+          gr.kind === 'snowball' &&
+          gr.shell &&
+          !gr.dead &&
+          this.here(gr).x === x &&
+          this.here(gr).y === y,
+      )
+    )
+      return true
     if (cell === HEDGE) {
       this.clearHedge(x, y, chain)
       return true
@@ -1624,7 +1953,13 @@ class SeedBurst implements ArcadeGameInstance {
       this.sound.play('pickup')
       return true
     }
-    if (cell === GLASS) {
+    if (cell === APPLE_TREE) {
+      // Each hit shakes two apples down the open horizontal lanes.
+      for (const dx of [-1, 1]) this.apples.push({ x, y, dx, t: 0, chain })
+      this.sound.play('pickup')
+      return false
+    }
+    if (cell === GLASS || cell === SNOW) {
       const crackedBy = this.cracked.get(k)
       if (crackedBy && crackedBy !== chain) {
         this.grid[k] = 0
@@ -1663,6 +1998,12 @@ class SeedBurst implements ArcadeGameInstance {
 
   private addBloom(x: number, y: number, chain: Chain, grow: boolean) {
     const k = key(x, y)
+    this.leafDrifts.delete(k)
+    if (this.angelTiles.has(k) && !this.angelPainted.has(k)) {
+      this.angelPainted.add(k)
+      this.bonusCaught++
+      this.sound.play('pickup')
+    }
     // One bloom per burst per tile: two bursts on one tile are two blooms in a row.
     const old = this.blooms.find(
       (b) => b.x === x && b.y === y && b.chain === chain,
@@ -1727,12 +2068,17 @@ class SeedBurst implements ArcadeGameInstance {
         for (const g of this.gardeners) {
           if (g.down !== 0 || g.safe > 0 || g.bouncing) continue
           const t = this.here(g)
-          if (t.x === b.x && t.y === b.y)
+          if (
+            t.x === b.x &&
+            t.y === b.y &&
+            !(g.wellies && b.chain.owner === g.seat)
+          )
             this.catchGardener(g, 'TANGLED IN BLOOMS')
         }
       this.boss?.bloom(b.x, b.y, b.chain, this.host)
       // Grumps caught in a bloom become butterflies (or lose a shell, or burst into spores).
       for (const gr of this.grumps) {
+        if (this.plan.plot.bonus === 'apple-bowling') continue
         if (gr.dead || gr.immune === b.chain) continue
         if (!bloomable(gr.kind, gr.phase)) continue
         const t = gr.phase === 'mound' ? { x: gr.tx, y: gr.ty } : this.here(gr)
@@ -1745,10 +2091,11 @@ class SeedBurst implements ArcadeGameInstance {
 
   private bloomGrump(gr: Grump, chain: Chain, spawned: Grump[]) {
     const px = this.pixel(gr)
-    if (gr.kind === 'slug' && gr.shell) {
+    if ((gr.kind === 'slug' || gr.kind === 'snowball') && gr.shell) {
       gr.shell = false
       gr.immune = chain
-      gr.speed = this.plan.speed * BARE_SLUG_PACE
+      if (gr.kind === 'snowball') gr.size = 0
+      else gr.speed = this.plan.speed * BARE_SLUG_PACE
       this.addScore(SHELL_POINTS, px.x, px.y - 12)
       this.floaters.push({
         x: px.x,
@@ -1761,6 +2108,12 @@ class SeedBurst implements ArcadeGameInstance {
       return
     }
     gr.dead = true
+    if (this.plan.plot.bonus === 'apple-bowling') this.bonusCaught++
+    if (gr.swallowed) {
+      const at = this.here(gr)
+      this.pods.push({ ...gr.swallowed, x: at.x, y: at.y, fuse: 1 })
+      gr.swallowed = undefined
+    }
     chain.count++
     this.seeds++
     if (gr.kind === 'caterpillar') {
@@ -1812,10 +2165,22 @@ class SeedBurst implements ArcadeGameInstance {
   private grumpCan(gr: Grump, x: number, y: number): boolean {
     if (x <= 0 || y <= 0 || x >= COLS - 1 || y >= ROWS - 1) return false
     const cell = this.grid[key(x, y)]
-    if (cell === WALL || cell === CAN || cell === GLASS) return false
+    if (
+      cell === WALL ||
+      cell === CAN ||
+      cell === GLASS ||
+      cell === SNOW ||
+      cell === APPLE_TREE
+    )
+      return false
     if (cell === HEDGE && !GRUMPS[gr.kind].ghost) return false
     if (this.bossAt(x, y)) return false
-    return gr.kind === 'thief' || !this.podAt(x, y)
+    return (
+      gr.kind === 'thief' ||
+      gr.kind === 'weevil' ||
+      gr.kind === 'frost-moth' ||
+      !this.podAt(x, y)
+    )
   }
 
   private updateGrumps() {
@@ -1825,7 +2190,150 @@ class SeedBurst implements ArcadeGameInstance {
       else if (gr.kind === 'hopper') this.updateHopper(gr)
       else if (gr.kind === 'bully') this.updateBully(gr)
       else if (gr.kind === 'thief') this.updateThief(gr)
-      else this.stepGrump(gr, null)
+      else if (gr.kind === 'weevil') this.updateWeevil(gr)
+      else if (gr.kind === 'lobber') this.updateLobber(gr)
+      else if (gr.kind === 'lurker') this.updateLurker(gr)
+      else if (gr.kind === 'frost-moth') this.updateFrostMoth(gr)
+      else if (gr.kind === 'snowball') this.updateSnowball(gr)
+      else if (gr.kind === 'mimic') {
+        if (gr.cooldown === 0) this.stepGrump(gr, null)
+      } else this.stepGrump(gr, null)
+    }
+  }
+
+  private updateWeevil(gr: Grump) {
+    const at = this.here(gr)
+    if (gr.swallowed) {
+      const pod = gr.swallowed
+      pod.x = at.x
+      pod.y = at.y
+      if (--pod.fuse <= 0) {
+        gr.swallowed = undefined
+        this.pods.push(pod)
+        this.burst(pod)
+        return
+      }
+    } else {
+      const pod = this.podAt(at.x, at.y)
+      if (pod) {
+        this.pods.splice(this.pods.indexOf(pod), 1)
+        gr.swallowed = {
+          ...pod,
+          frozen: false,
+          fuse: 120,
+          roll: null,
+          rollT: 0,
+          driftT: 0,
+          standing: new Set(),
+        }
+        this.sound.play('warn')
+      }
+    }
+    const target = !gr.swallowed
+      ? this.pods
+          .slice()
+          .sort(
+            (a, b) =>
+              Math.abs(a.x - at.x) +
+              Math.abs(a.y - at.y) -
+              Math.abs(b.x - at.x) -
+              Math.abs(b.y - at.y),
+          )[0]
+      : null
+    this.stepGrump(gr, target ?? null)
+  }
+
+  private updateLobber(gr: Grump) {
+    if (gr.aim) {
+      if (--gr.timer <= 0) {
+        this.host.bonkAt(gr.aim.x, gr.aim.y, 'ACORN SHOWER')
+        this.burst2(
+          gr.aim.x * TILE + TILE / 2,
+          HUD_H + gr.aim.y * TILE + TILE / 2,
+          RAMPS.earth[3],
+        )
+        gr.aim = undefined
+        gr.phase = 'walk'
+        gr.cooldown = 160
+      }
+      return
+    }
+    if (gr.cooldown === 0 && gr.p === 0) {
+      const target = this.activeTiles()[0]
+      if (target) {
+        gr.aim = { ...target }
+        gr.timer = 60
+        gr.phase = 'tell'
+        this.sound.play('warn')
+        return
+      }
+    }
+    this.stepGrump(gr, null)
+  }
+
+  private updateLurker(gr: Grump) {
+    const at = this.here(gr)
+    const cover = this.leafDrifts.has(key(at.x, at.y))
+    const near = this.activeTiles().some(
+      (t) => Math.abs(t.x - at.x) + Math.abs(t.y - at.y) <= 2,
+    )
+    if (cover && gr.phase === 'walk') {
+      if (near) {
+        gr.phase = 'tell'
+        gr.timer = 40
+        this.sound.play('warn')
+      }
+      return
+    }
+    if (gr.phase === 'tell') {
+      if (--gr.timer > 0 && cover) return
+      this.leafDrifts.delete(key(at.x, at.y))
+      gr.phase = 'walk'
+    }
+    const nearest = [...this.leafDrifts]
+      .map((k) => ({ x: k % COLS, y: Math.floor(k / COLS) }))
+      .sort(
+        (a, b) =>
+          Math.abs(a.x - at.x) +
+          Math.abs(a.y - at.y) -
+          Math.abs(b.x - at.x) -
+          Math.abs(b.y - at.y),
+      )[0]
+    this.stepGrump(gr, nearest ?? this.activeTiles()[0] ?? null)
+  }
+
+  private updateFrostMoth(gr: Grump) {
+    const at = this.here(gr)
+    const pod = this.podAt(at.x, at.y)
+    if (pod && !pod.frozen) {
+      pod.frozen = true
+      this.sound.play('blip')
+    }
+    const target = this.pods.find((p) => !p.frozen)
+    this.stepGrump(gr, target ?? null)
+  }
+
+  private updateSnowball(gr: Grump) {
+    if (gr.p === 0) {
+      if (!this.grumpCan(gr, gr.tx + gr.dir.dx, gr.ty + gr.dir.dy)) {
+        gr.phase = 'walk'
+        gr.timer = 0
+        this.stepGrump(gr, null)
+        return
+      }
+      if (gr.phase !== 'charge') {
+        gr.phase = 'tell'
+        gr.timer++
+      }
+      if (gr.phase === 'tell' && gr.timer < 30) return
+      gr.phase = 'charge'
+      gr.nx = gr.tx + gr.dir.dx
+      gr.ny = gr.ty + gr.dir.dy
+    }
+    this.advance(gr, 1.6)
+    if (gr.p === 0) {
+      gr.size = Math.min(3, (gr.size ?? 0) + 1)
+      gr.shell = gr.size >= 3
     }
   }
 
@@ -2076,6 +2584,8 @@ class SeedBurst implements ArcadeGameInstance {
       const a = this.pixel(g)
       for (const gr of this.grumps) {
         if (!touches(gr.kind, gr.phase)) continue
+        if (gr.kind === 'lurker' && this.leafDrifts.has(key(gr.tx, gr.ty)))
+          continue
         const b = this.pixel(gr)
         if (Math.abs(a.x - b.x) < TOUCH && Math.abs(a.y - b.y) < TOUCH) {
           this.catchGardener(g, `BUMPED A ${GRUMPS[gr.kind].name}`)
@@ -2088,6 +2598,19 @@ class SeedBurst implements ArcadeGameInstance {
   private catchGardener(g: Gardener, why: string) {
     const px = this.pixel(g)
     const at = this.here(g)
+    if (g.bee) {
+      g.bee = false
+      g.safe = SAFE_TICKS
+      this.burst2(px.x, px.y, RAMPS.gold[4])
+      this.sound.play('pickup')
+      this.banner = {
+        text: 'BUMBLEBEE BUDDY!',
+        sub: 'ONE BONK BLOCKED',
+        ticks: 90,
+      }
+      return
+    }
+    this.plotBonks++
     this.burst2(px.x, px.y, SEAT_COLORS[g.seat]!)
     this.sound.play('die')
     if (this.spares > 0) {
@@ -2144,6 +2667,49 @@ class SeedBurst implements ArcadeGameInstance {
   // --- the garden, the gate and the cloud -------------------------------------------
 
   private updateGarden() {
+    if (this.plan.plot.terrain === 'autumn') {
+      this.windTicks++
+      if (this.windTicks === 330) this.sound.play('warn')
+      if (this.windTicks >= 420) {
+        this.windTicks = 0
+        const i = DIRS.findIndex(
+          (d) => d.dx === this.wind.dx && d.dy === this.wind.dy,
+        )
+        this.wind = DIRS[(i + 1) % DIRS.length]!
+        // The gust blows away the old cover along its exposed leading edge.
+        for (const k of [...this.leafDrifts]) {
+          const x = k % COLS,
+            y = Math.floor(k / COLS)
+          if (!this.solid(x + this.wind.dx, y + this.wind.dy))
+            this.leafDrifts.delete(k)
+        }
+      }
+    }
+    const spawned: Grump[] = []
+    for (const apple of this.apples) {
+      if (++apple.t < 8) continue
+      apple.t = 0
+      const x = apple.x + apple.dx
+      if (this.solid(x, apple.y)) {
+        apple.t = -1
+        continue
+      }
+      apple.x = x
+      for (const gr of this.grumps) {
+        const at = this.here(gr)
+        if (
+          !gr.dead &&
+          gr.immune !== apple.chain &&
+          bloomable(gr.kind, gr.phase) &&
+          at.x === x &&
+          at.y === apple.y
+        )
+          this.bloomGrump(gr, apple.chain, spawned)
+      }
+    }
+    this.apples = this.apples.filter((a) => a.t >= 0)
+    if (spawned.length || this.grumps.some((g) => g.dead))
+      this.grumps = this.grumps.filter((g) => !g.dead).concat(spawned)
     for (const [k, age] of this.beds)
       if (age < BED_GROW) this.beds.set(k, age + 1)
     for (const [k, left] of this.slime)
@@ -2298,7 +2864,25 @@ class SeedBurst implements ArcadeGameInstance {
     const inBloom = inBloomPercent(this.beds, this.area)
     const timeBonus = Math.max(0, Math.floor(this.timer / 60)) * 10
     const bonus = ROUND_POINTS * this.level + timeBonus + inBloom * BLOOM_POINTS
-    this.finishStep(bonus, 'PLOT CLEAR!', `IN BLOOM ${inBloom}%  +${bonus}`)
+    const id = this.plan.plot.id
+    const earned = plotMedals(
+      this.plan.plot,
+      inBloom,
+      this.plotBonks,
+      this.timer,
+    )
+    if (!this.demo && earned) {
+      this.medals[id] = (this.medals[id] ?? 0) | earned
+      if (this.saved) this.saved = { ...this.saved, medals: { ...this.medals } }
+    }
+    const count = [FULL_BLOOM, NO_BONKS, SWIFT_GATE].filter(
+      (medal) => earned & medal,
+    ).length
+    this.finishStep(
+      bonus,
+      'PLOT CLEAR!',
+      `IN BLOOM ${inBloom}%  MEDALS ${count}/3`,
+    )
   }
 
   private bossBeaten() {
@@ -2319,7 +2903,15 @@ class SeedBurst implements ArcadeGameInstance {
       const left = this.grumps.filter((g) => g.kind === 'caterpillar').length
       if (left < CATERPILLARS && this.tick % 40 === 0) this.spawnCaterpillar()
     } else if (kind === 'sprinkler-dash') this.updateDash()
-    if (--this.timer > 0) return
+    if (
+      --this.timer > 0 &&
+      !(
+        kind === 'snow-angels' &&
+        this.angelPainted.size === this.angelTiles.size
+      ) &&
+      !(kind === 'apple-bowling' && this.grumps.length === 0)
+    )
+      return
     const caught = this.bonusCaught
     const points = 100 * caught
     this.seeds += Math.floor(caught / 2)
@@ -2330,7 +2922,11 @@ class SeedBurst implements ArcadeGameInstance {
       'BONUS BED DONE!',
       kind === 'butterfly-release'
         ? `${caught} BUTTERFLIES SET FREE  +${points}`
-        : `${caught} SEEDS SAVED  +${points}`,
+        : kind === 'apple-bowling'
+          ? `${caught} TARGETS BOWLED +${points}`
+          : kind === 'snow-angels'
+            ? `${caught} ANGEL TILES +${points}`
+            : `${caught} SEEDS SAVED  +${points}`,
     )
   }
 
@@ -2396,10 +2992,19 @@ class SeedBurst implements ArcadeGameInstance {
 
   private updateShed(frames: InputFrame[]) {
     const shed = this.shed!
-    shed.ticks--
     const lead = this.demo ? this.demoShed(shed) : frames[0]!
     const any = (b: keyof InputFrame['pressed']) =>
       this.demo ? lead.pressed[b] : frames.some((f) => f.pressed[b])
+    if (any('b')) {
+      this.medalBoard = !this.medalBoard
+      this.sound.play('blip')
+      return
+    }
+    if (this.medalBoard) {
+      if (any('start')) this.medalBoard = false
+      return
+    }
+    shed.ticks--
     if (any('up'))
       shed.cursor = (shed.cursor + SHED_ITEMS.length - 1) % SHED_ITEMS.length
     if (any('down')) shed.cursor = (shed.cursor + 1) % SHED_ITEMS.length
@@ -2445,6 +3050,7 @@ class SeedBurst implements ArcadeGameInstance {
 
   private leaveShed() {
     this.shed = null
+    this.medalBoard = false
     this.sound.play('start')
     this.buildStep(this.stepIndex + 1)
   }
@@ -2785,7 +3391,7 @@ class SeedBurst implements ArcadeGameInstance {
   // --- render -------------------------------------------------------------------
 
   render(g: CanvasRenderingContext2D) {
-    const season = this.step.season.id
+    const season = this.plan.plot.terrain ?? this.step.season.id
     cachedLayer(
       g,
       `seed-burst-field-${season}-${this.plan.plot.id}`,
@@ -2795,6 +3401,7 @@ class SeedBurst implements ArcadeGameInstance {
     )
     this.renderSoaked(g)
     this.renderChannels(g)
+    this.renderLateGround(g)
     this.renderBeds(g)
     this.renderSlime(g)
     this.renderStumps(g)
@@ -2805,10 +3412,19 @@ class SeedBurst implements ArcadeGameInstance {
     this.renderHedges(g)
     for (const [k, power] of this.powers) this.renderPower(g, k, power)
     this.renderDashSeeds(g)
-    for (const pod of this.pods) this.renderPod(g, pod)
+    for (const pod of this.pods)
+      if (!this.leafDrifts.has(key(pod.x, pod.y))) this.renderPod(g, pod)
     this.renderBlooms(g)
     this.renderCloudShadows(g)
-    for (const gr of this.grumps) this.renderGrump(g, gr)
+    for (const gr of this.grumps) {
+      const at = this.here(gr)
+      if (
+        !this.leafDrifts.has(key(at.x, at.y)) ||
+        (gr.kind === 'lurker' && gr.phase === 'tell')
+      )
+        this.renderGrump(g, gr)
+    }
+    this.renderLateForeground(g)
     this.boss?.render(g, this.tick)
     for (const gd of this.gardeners) this.renderGardener(g, gd)
     this.renderCloud(g)
@@ -2825,13 +3441,16 @@ class SeedBurst implements ArcadeGameInstance {
     for (const gd of this.gardeners) this.renderSeatLabel(g, gd)
     this.renderHud(g)
     if (this.card > 0) this.renderCard(g)
-    if (this.shed) this.renderShed(g)
+    if (this.shed) {
+      if (this.medalBoard) this.renderMedalBoard(g)
+      else this.renderShed(g)
+    }
     if (this.offer) this.renderOffer(g)
   }
 
   /** The static garden in the season's tile set: ground, pillars, the wall, the HUD bed. */
   private paintField(k: CanvasRenderingContext2D) {
-    const season = this.step.season.id
+    const season = this.plan.plot.terrain ?? this.step.season.id
     const rand = backdropRng(71)
     bandedGradient(k, 0, 0, W, HUD_H, [RAMPS.night[2], RAMPS.night[0]], 2)
     const isWall = (x: number, y: number) =>
@@ -2941,12 +3560,119 @@ class SeedBurst implements ArcadeGameInstance {
   }
 
   /** Watering cans, glass panes, springy mushrooms and Hector's valves. */
+  private renderLateGround(g: CanvasRenderingContext2D) {
+    for (const k of this.angelTiles) {
+      const x = (k % COLS) * TILE,
+        y = HUD_H + Math.floor(k / COLS) * TILE
+      g.strokeStyle = this.angelPainted.has(k) ? RAMPS.gold[4] : RAMPS.sky[4]
+      g.strokeRect(x + 2, y + 2, TILE - 4, TILE - 4)
+      if (this.angelPainted.has(k))
+        glow(g, x + 8, y + 8, 10, RAMPS.gold[3], 0.4)
+    }
+    for (const k of this.icePaths) {
+      const x = (k % COLS) * TILE,
+        y = HUD_H + Math.floor(k / COLS) * TILE
+      bevel(g, x + 1, y + 1, TILE - 2, TILE - 2, RAMPS.sky, { depth: 1 })
+      g.fillStyle = '#ecfeff'
+      g.fillRect(x + 4, y + 3, 7, 1)
+    }
+    for (const [k, crossings] of this.ponds) {
+      const x = (k % COLS) * TILE,
+        y = HUD_H + Math.floor(k / COLS) * TILE
+      bevel(
+        g,
+        x + 1,
+        y + 1,
+        TILE - 2,
+        TILE - 2,
+        crossings === 2 ? RAMPS.water : RAMPS.sky,
+        { depth: 1 },
+      )
+      if (crossings) {
+        g.fillStyle = INK
+        g.fillRect(x + 7, y + 2, 1, 12)
+        g.fillRect(x + 3, y + 7, 8, 1)
+      }
+    }
+  }
+
+  private renderLateForeground(g: CanvasRenderingContext2D) {
+    for (const k of this.leafDrifts) {
+      const x = (k % COLS) * TILE,
+        y = HUD_H + Math.floor(k / COLS) * TILE
+      for (let i = 0; i < 5; i++) {
+        g.fillStyle = RAMPS.rust[2 + (i % 3)]!
+        g.fillRect(x + 2 + i * 2, y + 3 + ((i * 5) % 8), 5, 3)
+      }
+      if (this.podAt(k % COLS, Math.floor(k / COLS)) && this.tick % 20 < 8) {
+        g.fillStyle = RAMPS.gold[4]
+        g.fillRect(x + 7, y + 5, 2, 2)
+      }
+    }
+    for (const a of this.apples)
+      shadedOrb(
+        g,
+        a.x * TILE + TILE / 2,
+        HUD_H + a.y * TILE + TILE / 2,
+        5,
+        RAMPS.rust,
+      )
+    if (this.plan.plot.terrain === 'autumn') {
+      const arrow = (d: Dir) =>
+        d.dx > 0 ? 'EAST' : d.dx < 0 ? 'WEST' : d.dy > 0 ? 'SOUTH' : 'NORTH'
+      const i = DIRS.findIndex(
+        (d) => d.dx === this.wind.dx && d.dy === this.wind.dy,
+      )
+      const warning = this.windTicks >= 330
+      hudPanel(
+        g,
+        W / 2 - 38,
+        HUD_H + 2,
+        76,
+        12,
+        warning ? RAMPS.gold : RAMPS.earth,
+      )
+      drawText(
+        g,
+        warning
+          ? 'NEXT ' + arrow(DIRS[(i + 1) % DIRS.length]!)
+          : 'WIND ' + arrow(this.wind),
+        W / 2,
+        HUD_H + 5,
+        { align: 'center', color: RAMPS.cream[4], outline: INK },
+      )
+    }
+  }
+
   private renderFixtures(g: CanvasRenderingContext2D) {
     for (let k = 0; k < this.grid.length; k++) {
       const cell = this.grid[k]
-      if (cell !== CAN && cell !== GLASS) continue
+      if (
+        cell !== CAN &&
+        cell !== GLASS &&
+        cell !== SNOW &&
+        cell !== APPLE_TREE
+      )
+        continue
       const px = (k % COLS) * TILE
       const py = HUD_H + Math.floor(k / COLS) * TILE
+      if (cell === SNOW) {
+        bevel(g, px + 1, py + 2, TILE - 2, TILE - 3, RAMPS.sky, { depth: 2 })
+        g.fillStyle = '#ffffff'
+        g.fillRect(px + 3, py + 3, 10, 4)
+        if (this.cracked.has(k)) {
+          g.fillStyle = INK
+          g.fillRect(px + 7, py + 2, 1, 12)
+        }
+        continue
+      }
+      if (cell === APPLE_TREE) {
+        bevel(g, px + 6, py + 5, 4, 10, RAMPS.earth)
+        shadedOrb(g, px + 8, py + 5, 7, RAMPS.leaf)
+        shadedOrb(g, px + 4, py + 5, 2, RAMPS.rust)
+        shadedOrb(g, px + 11, py + 7, 2, RAMPS.rust)
+        continue
+      }
       if (cell === CAN) {
         dropShadow(g, px + 8, py + 13, 6, 2, 0.35)
         drawSprite(g, CAN_SPRITE, px + 8, py + 14, { anchor: 'feet' })
@@ -3033,7 +3759,20 @@ class SeedBurst implements ArcadeGameInstance {
       g.fillRect(x, y, 1, 10)
       drawSprite(g, BLOOM_SPRITES[i % 4]!, x, y)
     }
-    if (season.id === 'summer') {
+    if (season.id === 'autumn' || season.id === 'winter') {
+      for (let i = 0; i < 5; i++) {
+        const x = 28 + i * 46
+        shadedOrb(
+          g,
+          x,
+          58 + (i % 2) * 12,
+          14,
+          season.id === 'autumn' ? RAMPS.rust : RAMPS.sky,
+        )
+        if (season.id === 'autumn') bevel(g, x - 2, 69, 4, 13, RAMPS.earth)
+        else glow(g, x, 60, 19, RAMPS.sky[3], 0.4)
+      }
+    } else if (season.id === 'summer') {
       glow(g, W - 40, 48, 30, RAMPS.gold[3], 0.7)
       shadedOrb(g, W - 40, 48, 12, RAMPS.gold)
       for (let i = 0; i < 4; i++)
@@ -3121,10 +3860,50 @@ class SeedBurst implements ArcadeGameInstance {
       if (on && Math.floor(this.tick / 15) % 2)
         drawText(g, '>', 28, y + 8, { color: RAMPS.gold[4], outline: INK })
     })
-    drawText(g, shed.note || 'UP DOWN CHOOSE  A BUY', W / 2, H - 30, {
+    drawText(g, shed.note || 'A BUY  B MEDALS', W / 2, H - 30, {
       align: 'center',
       color: RAMPS.gold[3],
       outline: INK,
+    })
+  }
+
+  private renderMedalBoard(g: CanvasRenderingContext2D) {
+    g.fillStyle = rgba(INK, 0.9)
+    g.fillRect(0, 0, W, H)
+    hudPanel(g, 10, 24, W - 20, H - 40, RAMPS.leaf)
+    drawText(g, `${this.step.season.name} MEDALS`, W / 2, 34, {
+      scale: 2,
+      align: 'center',
+      color: RAMPS.gold[4],
+      outline: INK,
+    })
+    const columns = [
+      { x: 158, label: 'BLOOM', bit: FULL_BLOOM },
+      { x: 188, label: 'SAFE', bit: NO_BONKS },
+      { x: 215, label: 'FAST', bit: SWIFT_GATE },
+    ]
+    for (const column of columns)
+      drawText(g, column.label, column.x, 59, {
+        align: 'center',
+        color: RAMPS.cream[4],
+      })
+    this.step.season.plots.forEach((plot, i) => {
+      const y = 76 + i * 18
+      drawText(g, plot.name.slice(0, 22), 18, y, {
+        color: RAMPS.cream[4],
+      })
+      for (const column of columns) {
+        const earned = (this.medals[plot.id] ?? 0) & column.bit
+        shadedOrb(g, column.x, y + 3, 4, earned ? RAMPS.gold : RAMPS.steel)
+      }
+    })
+    drawText(g, 'FULL BLOOM / NO BONKS / SWIFT GATE', W / 2, H - 43, {
+      align: 'center',
+      color: RAMPS.cream[4],
+    })
+    drawText(g, 'B BACK', W / 2, H - 28, {
+      align: 'center',
+      color: RAMPS.gold[4],
     })
   }
 
@@ -3288,7 +4067,7 @@ class SeedBurst implements ArcadeGameInstance {
     const pulse = Math.sin(this.tick / 8)
     const bob = Math.round(pulse)
     const golden = power === 'golden'
-    const packet = !golden && !(power in POWER_SPRITES)
+    const packet = !golden && !isEquipment(power) && !(power in POWER_SPRITES)
     glow(g, cx, cy, golden ? 16 : 13, RAMPS.gold[3], 0.4 + 0.2 * pulse)
     dropShadow(g, cx + 1, cy + 7, 6, 1.5, 0.35)
     bevel(
@@ -3311,6 +4090,11 @@ class SeedBurst implements ArcadeGameInstance {
     const roll = pod.roll && pod.rollT > 0 ? (pod.rollT / ROLL_TICKS) * TILE : 0
     const cx = pod.x * TILE + TILE / 2 + (pod.roll?.dx ?? 0) * roll
     const cy = HUD_H + pod.y * TILE + TILE / 2 + 1 + (pod.roll?.dy ?? 0) * roll
+    if (pod.frozen) {
+      glow(g, cx, cy, 12, RAMPS.sky[3], 0.7)
+      shadedOrb(g, cx, cy, 7, RAMPS.sky)
+      return
+    }
     const remote = pod.variety === 'puffcap'
     const late = pod.fuse < 50
     const pulse = late
@@ -3416,6 +4200,66 @@ class SeedBurst implements ArcadeGameInstance {
     const flap = Math.floor(this.tick / 4) % 2
     const flip = gr.dir.dx < 0
     const kind = gr.kind
+    if (
+      kind === 'weevil' ||
+      kind === 'lobber' ||
+      kind === 'lurker' ||
+      kind === 'frost-moth' ||
+      kind === 'snowball' ||
+      kind === 'mimic'
+    ) {
+      dropShadow(g, x, y + 6, 5, 2, 0.35)
+      if (kind === 'mimic') {
+        drawSprite(g, POWER_SPRITES.pod, x, y, {
+          alpha: this.tick % 23 < 5 ? 0.45 : 1,
+        })
+        if (this.tick % 23 < 5)
+          drawText(g, '!', x, y - 13, {
+            align: 'center',
+            color: RAMPS.rust[4],
+            outline: INK,
+          })
+      } else if (kind === 'frost-moth') {
+        glow(g, x, y, 12, RAMPS.sky[3], 0.5)
+        drawSprite(g, GHOST_SPRITES[flap]!, x, y - 3)
+      } else if (kind === 'snowball') {
+        shadedOrb(g, x, y, 4 + (gr.size ?? 0), RAMPS.sky)
+        if (gr.phase === 'tell')
+          drawText(g, '!', x, y - 14, {
+            align: 'center',
+            color: RAMPS.gold[4],
+            outline: INK,
+          })
+      } else if (kind === 'lobber') {
+        drawSprite(g, THIEF_SPRITE, x, y, { flipX: flip })
+        if (gr.aim) {
+          const ax = gr.aim.x * TILE + TILE / 2,
+            ay = HUD_H + gr.aim.y * TILE + TILE / 2
+          g.strokeStyle = RAMPS.earth[1]
+          g.beginPath()
+          g.ellipse(ax, ay, 7, 5, 0, 0, Math.PI * 2)
+          g.stroke()
+        }
+      } else {
+        drawSprite(
+          g,
+          kind === 'weevil' ? SLUG_SPRITES[0] : BULLY_SPRITES[flap]!,
+          x,
+          y,
+          { flipX: flip },
+        )
+        if (gr.swallowed)
+          glow(
+            g,
+            x,
+            y,
+            13,
+            RAMPS.ember[3],
+            gr.swallowed.fuse % 12 < 6 ? 0.8 : 0.3,
+          )
+      }
+      return
+    }
     if (kind === 'gnat' || kind === 'drifter' || kind === 'sniffer') {
       const hover = Math.round(Math.sin(this.tick / 9 + gr.tx) * 1.5) - 3
       const ghost = kind === 'drifter'
@@ -3601,8 +4445,18 @@ class SeedBurst implements ArcadeGameInstance {
       gd.facing.dy < 0 ? 'up' : gd.facing.dy > 0 ? 'down' : 'side'
     const pose = gd.p > 0 ? 1 + (Math.floor(this.tick / 6) % 2) : 0
     // A mushroom bounce arcs over whatever is between.
-    const lift = gd.bouncing ? Math.sin(gd.p * Math.PI) * 14 : 0
+    const lift = gd.bouncing
+      ? Math.sin(gd.p * Math.PI) * 14
+      : gd.bee
+        ? 4 + Math.sin(this.tick / 4) * 2
+        : 0
     dropShadow(g, x, y + 7, gd.bouncing ? 4 : 6, 2, 0.4)
+    if (gd.bee) drawSprite(g, EQUIPMENT_SPRITES.bee, x, y + 6)
+    if (gd.trellis > 0) glow(g, x, y, 13, RAMPS.leaf[4], 0.4)
+    if (gd.wellies) {
+      g.fillStyle = RAMPS.water[4]
+      g.fillRect(x - 5, y + 7 - lift, 10, 2)
+    }
     drawSprite(g, GARDENER_SPRITES[gd.seat]![face][pose]!, x, y + 8 - lift, {
       anchor: 'feet',
       flipX: gd.facing.dx < 0,

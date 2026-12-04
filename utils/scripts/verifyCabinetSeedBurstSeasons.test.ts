@@ -9,8 +9,11 @@ import assert from 'node:assert/strict'
 import { mulberry32 } from '../arcade/curve'
 import seedBurst from '../arcade/games/seedBurst'
 import { Bramblebeard, Hector } from '../arcade/seedBurst/bosses'
+import { HarvestScarecrow, FrostTopiary } from '../arcade/seedBurst/lateBosses'
 import type { BossHost, Tile } from '../arcade/seedBurst/bosses'
 import { SEASON_LOOKS } from '../arcade/seedBurst/looks'
+import { AUTUMN_PLOTS, WINTER_PLOTS } from '../arcade/seedBurst/latePlots'
+import { planPlot, type PlotPlan } from '../arcade/seedBurst/plots'
 import * as MUSIC from '../arcade/seedBurst/music'
 import {
   PLOTS,
@@ -20,6 +23,13 @@ import {
   campaignStep,
   parseMask,
 } from '../arcade/seedBurst/plots'
+import {
+  ALL_MEDALS,
+  FULL_BLOOM,
+  NO_BONKS,
+  SWIFT_GATE,
+  plotMedals,
+} from '../arcade/seedBurst/medals'
 import { readSeedSave } from '../arcade/seedBurst/save'
 import { nextVariety, shedBlock, shedPrice } from '../arcade/seedBurst/shed'
 import { parseLoop } from '../arcade/sound'
@@ -65,9 +75,9 @@ const key = (x: number, y: number) => y * COLS + x
 
 assert.deepEqual(
   SEASONS.map((s) => s.id),
-  ['spring', 'summer'],
+  ['spring', 'summer', 'autumn', 'winter'],
 )
-assert.equal(PLOTS.length, 12, 'twelve authored plots')
+assert.equal(PLOTS.length, 24, 'twenty-four authored plots')
 for (const s of SEASONS) {
   assert.equal(s.plots.length, 6, `${s.id}: six plots`)
   assert.ok(s.bonus.bonus && s.boss.boss, `${s.id}: a Bonus Bed and a boss`)
@@ -117,7 +127,9 @@ assert.deepEqual(kinds, [
 assert.equal(campaignStep(8).season.id, 'summer')
 assert.equal(campaignStep(8).plan.plot.id, SEASONS[1]!.plots[0]!.id)
 assert.equal(campaignStep(4).plan.plot.id, SEASONS[0]!.plots[3]!.id)
-const lap = campaignStep(16)
+assert.equal(campaignStep(16).season.id, 'autumn')
+assert.equal(campaignStep(24).season.id, 'winter')
+const lap = campaignStep(32)
 assert.equal(lap.season.id, 'spring')
 assert.equal(lap.lap, 1)
 assert.ok(lap.plan.speed > campaignStep(0).plan.speed, 'a lap is quicker')
@@ -141,6 +153,10 @@ type Gardener = {
   pouch: string[]
   seed: number
   bouncing: boolean
+  gloves: boolean
+  wellies: boolean
+  trellis: number
+  bee: boolean
 }
 type Grump = {
   kind: string
@@ -663,10 +679,12 @@ const bloomWeak = (boss: Bramblebeard | Hector, host: BossHost) => {
     seeds: 20,
     pouch: ['clover', 'bogus'],
     golden: ['potting-path', 'not-a-plot'],
+    medals: { 'potting-path': 7, 'not-a-plot': 1, 'lettuce-rows': 99 },
     hint: true,
   })!
   assert.deepEqual(clean.pouch, ['sunflower', 'clover'])
   assert.deepEqual(clean.golden, ['potting-path'])
+  assert.deepEqual(clean.medals, { 'potting-path': ALL_MEDALS })
   const g = game(3, { resume: clean })
   assert.ok(g.offer, 'a continue is offered')
   assert.equal(g.music, null)
@@ -679,6 +697,7 @@ const bloomWeak = (boss: Bramblebeard | Hector, host: BossHost) => {
   const fresh = game(3, { resume: clean })
   fresh.update(tap('b'))
   assert.equal(fresh.step.season.id, 'spring', 'a new garden')
+  assert.deepEqual(readSeedSave(fresh.save)!.medals, clean.medals)
   assert.deepEqual(
     readSeedSave(fresh.save)!.golden,
     ['potting-path'],
@@ -758,3 +777,296 @@ for (const step of [7, 15]) {
   assert.ok(g.over, 'an idle run ends')
 }
 console.log('seed burst seasons ok')
+
+// Equipment is authored as dedicated hidden pickups. Exercise real controls,
+// and keep the two existing season campaigns and their boss probes intact.
+{
+  const g = at(14, 19) as Inner & {
+    pickUp(gd: Gardener): void
+    catchGardener(gd: Gardener, why: string): void
+    canWalk(gd: Gardener, x: number, y: number): boolean
+  }
+  const gd = g.gardeners[0]!
+  for (const item of ['gloves', 'wellies', 'trellis', 'bee'])
+    assert.ok(
+      [...g.hidden.values()].includes(item),
+      'hidden equipment: ' + item,
+    )
+  const pickup = (item: string) => {
+    g.powers.set(key(gd.tx, gd.ty), item)
+    g.pickUp(gd)
+  }
+  place(gd, 1, 1)
+  g.grid[key(2, 1)] = 2
+  g.grid[key(3, 1)] = 0
+  gd.facing = { dx: 1, dy: 0 }
+  pickup('gloves')
+  g.update(tap('a'))
+  assert.ok(
+    g.pods.some((p) => p.x === 3 && p.y === 1),
+    'gloves lob over hedge',
+  )
+  pickup('trellis')
+  assert.equal(gd.trellis, 1200)
+  assert.ok(g.canWalk(gd, 2, 1))
+  assert.ok(!g.canWalk(gd, 0, 1), 'stone still blocks trellis boots')
+  gd.trellis = 1
+  g.update(empty())
+  assert.equal(gd.trellis, 0)
+  assert.ok(!g.canWalk(gd, 2, 1))
+  pickup('bee')
+  const spares = g.spares
+  gd.safe = 0
+  g.catchGardener(gd, 'TEST BUMP')
+  assert.equal(gd.bee, false)
+  assert.equal(g.spares, spares)
+  assert.equal(gd.down, 0)
+  gd.safe = 0
+  g.catchGardener(gd, 'TEST BUMP')
+  assert.equal(g.spares, spares - 1)
+}
+{
+  const g = at(0) as Inner & { pickUp(gd: Gardener): void }
+  const gd = g.gardeners[0]!
+  place(gd, 1, 1)
+  g.powers.set(key(1, 1), 'wellies')
+  g.pickUp(gd)
+  gd.safe = 0
+  g.update(tap('a'))
+  run(g, FUSE + 4)
+  assert.equal(gd.down, 0, 'wellies protect from own blooms')
+  g.buildStep(1)
+  assert.equal(gd.wellies, false, 'wellies last one plot')
+}
+console.log(
+  'Seed Burst: lob gloves, timed trellis, one-hit bee and own-bloom wellies',
+)
+
+// Late-season ordinary plots and physical fixtures are tested independently
+// until the complete seasonal boss and bonus steps activate them.
+{
+  const late = [...AUTUMN_PLOTS, ...WINTER_PLOTS]
+  assert.equal(new Set(late.map((p) => p.id)).size, 12)
+  for (const plot of late) {
+    assert.equal(plot.mask.length, 13)
+    assert.ok(plot.mask.every((r) => r.length === 15))
+    const m = parseMask(plot.mask)
+    assert.ok(m.heap >= 0)
+    assert.ok(
+      plot.terrain === 'autumn'
+        ? m.apples.length && m.leaves.length
+        : m.ice.length || m.snow.length || m.ponds.length,
+    )
+    const g = at(0) as Inner & { buildPlot(plan: PlotPlan): void }
+    g.buildPlot(planPlot(plot))
+    assert.equal(
+      g.music,
+      plot.terrain === 'autumn' ? MUSIC.AUTUMN_MUSIC : MUSIC.WINTER_MUSIC,
+    )
+    assert.ok(g.grumps.length > 0)
+    run(g, 90)
+  }
+}
+{
+  const g = at(0) as Inner & {
+    buildPlot(plan: PlotPlan): void
+    leafDrifts: Set<number>
+    wind: Dir
+    windTicks: number
+    updateGarden(): void
+    addBloom(
+      x: number,
+      y: number,
+      chain: { count: number },
+      grow: boolean,
+    ): void
+    hitSolid(x: number, y: number, chain: { count: number }): boolean
+    apples: { x: number; y: number }[]
+    icePaths: Set<number>
+    ponds: Map<number, number>
+    arrive(gd: Gardener): void
+  }
+  g.buildPlot(planPlot(AUTUMN_PLOTS[0]!))
+  const leaf = [...g.leafDrifts][0]!
+  g.addBloom(leaf % COLS, Math.floor(leaf / COLS), { count: 0 }, true)
+  assert.ok(!g.leafDrifts.has(leaf))
+  g.hitSolid(7, 3, { count: 0 })
+  assert.equal(g.apples.length, 2)
+  const wind = { ...g.wind }
+  g.windTicks = 419
+  g.updateGarden()
+  assert.notDeepEqual(g.wind, wind)
+  g.buildPlot(planPlot(WINTER_PLOTS[0]!))
+  assert.equal(g.apples.length, 0)
+  assert.equal(g.hitSolid(3, 5, { count: 0 }), false)
+  assert.equal(g.hitSolid(3, 5, { count: 0 }), true)
+  const gd = g.gardeners[0]!
+  const pond = [...g.ponds.keys()][0]!
+  const x = pond % COLS,
+    y = Math.floor(pond / COLS)
+  place(gd, x, y)
+  gd.safe = 0
+  const spares = g.spares
+  g.arrive(gd)
+  assert.equal(g.ponds.get(pond), 1)
+  g.arrive(gd)
+  assert.equal(g.ponds.get(pond), 2)
+  assert.equal(g.spares, spares - 1)
+}
+console.log(
+  'Seed Burst: twelve late plots, autumn gusts and apples, leaf cover, winter snow and pond crossings',
+)
+
+// The six late-season enemies are authored into the roster and have live mechanics.
+{
+  const all = [...AUTUMN_PLOTS, ...WINTER_PLOTS].flatMap(
+    (p) => planPlot(p).roster,
+  )
+  for (const kind of [
+    'weevil',
+    'lobber',
+    'lurker',
+    'frost-moth',
+    'snowball',
+    'mimic',
+  ])
+    assert.ok(all.includes(kind as (typeof all)[number]), kind)
+  const g = at(0) as Inner & {
+    updateGrumps(): void
+    updatePods(): void
+    leafDrifts: Set<number>
+    burst(pod: Inner['pods'][number]): void
+  }
+  const gd = g.gardeners[0]!
+  place(gd, 1, 1)
+  g.update(tap('a'))
+  const moth = g.newGrump('frost-moth', 1, 1)
+  g.grumps = [moth]
+  g.updateGrumps()
+  const pod = g.pods[0]! as Inner['pods'][number] & { frozen?: boolean }
+  assert.ok(pod.frozen)
+  const fuse = pod.fuse
+  g.updatePods()
+  assert.equal(pod.fuse, fuse)
+  g.burst(pod)
+  assert.equal(pod.frozen, false)
+  g.updatePods()
+  assert.equal(g.pods.length, 0)
+  g.grumps = []
+  g.update(tap('a'))
+  const weevil = g.newGrump('weevil', 1, 1) as Grump & {
+    swallowed?: { fuse: number }
+  }
+  g.grumps = [weevil]
+  g.updateGrumps()
+  assert.equal(g.pods.length, 0)
+  assert.equal(weevil.swallowed?.fuse, 120)
+  weevil.swallowed!.fuse = 1
+  g.updateGrumps()
+  assert.ok(g.blooms.length)
+  const lobber = g.newGrump('lobber', 3, 1) as Grump & {
+    cooldown: number
+    aim?: Tile
+    timer: number
+  }
+  lobber.cooldown = 0
+  g.grumps = [lobber]
+  g.updateGrumps()
+  assert.deepEqual(lobber.aim, { x: 1, y: 1 })
+  assert.equal(lobber.timer, 60)
+  const lurker = g.newGrump('lurker', 3, 1) as Grump & { phase: string }
+  g.leafDrifts.add(key(3, 1))
+  g.grumps = [lurker]
+  g.updateGrumps()
+  assert.equal(lurker.phase, 'tell')
+}
+
+{
+  for (let index = 16; index < 32; index++) {
+    const g = at(index)
+    assert.equal(g.step.season.id, index < 24 ? 'autumn' : 'winter')
+    assert.equal(g.step.kind, campaignStep(index).kind)
+    if (g.step.kind === 'boss') assert.ok(g.boss)
+    run(g, 90)
+  }
+  const a = at(19) as Inner & {
+    hitSolid(x: number, y: number, c: { count: number }): boolean
+    updateGarden(): void
+  }
+  a.grumps = [a.newGrump('gnat', 5, 3)]
+  a.hitSolid(2, 3, { count: 0 })
+  for (let i = 0; i < 32; i++) a.updateGarden()
+  assert.equal(a.bonusCaught, 1, 'apples bowl a target')
+  const w = at(27) as Inner & {
+    addBloom(x: number, y: number, c: { count: number }, grow: boolean): void
+  }
+  w.addBloom(7, 2, { count: 0 }, true)
+  w.addBloom(7, 2, { count: 0 }, true)
+  assert.equal(w.bonusCaught, 1, 'angel tile counts once')
+  w.addBloom(1, 1, { count: 0 }, true)
+  assert.equal(w.bonusCaught, 1, 'off-pattern blooms do not count')
+}
+{
+  const host: BossHost = {
+    rng: () => 0.5,
+    ground: () => true,
+    free: () => true,
+    hedge: () => false,
+    podAt: () => false,
+    gardeners: () => [{ x: 1, y: 1 }],
+    plantHedge: () => {},
+    clearHedge: () => {},
+    bonkAt: () => {},
+    setChannels: () => {},
+    sound: () => {},
+    say: () => {},
+  }
+  const scarecrow = new HarvestScarecrow()
+  for (let i = 0; i < 3; i++) scarecrow.impact(7, 6, 'pumpkin', true, {}, host)
+  assert.equal(scarecrow.phase, 2)
+  for (let i = 0; i < 3; i++) scarecrow.podBloom(7, 6, 'dandelion', {}, host)
+  assert.equal(scarecrow.phase, 3)
+  for (let i = 0; i < 2; i++) {
+    const q = scarecrow.weak()[0]!
+    scarecrow.bloom(q.x, q.y, {}, host)
+  }
+  for (let i = 0; i < 100; i++) scarecrow.update(host)
+  assert.ok(scarecrow.done)
+  const topiary = new FrostTopiary()
+  for (let i = 0; i < 3; i++) topiary.bloom(7, 6, {}, host)
+  assert.equal(topiary.phase, 2)
+  const q = topiary.weak()[0]!
+  topiary.bloom(q.x, q.y, {}, host)
+  for (let i = 0; i < 181; i++) topiary.update(host)
+  assert.equal(topiary.weak().length, 3, 'cygnets rejoin after missed window')
+  for (let i = 0; i < 3; i++) {
+    const chain = {}
+    for (const q of topiary.weak()) topiary.bloom(q.x, q.y, chain, host)
+  }
+  assert.equal(topiary.phase, 3)
+  const frozenHits = topiary.hitsLeft
+  topiary.bloom(7, 6, {}, host)
+  topiary.podBloom(7, 6, 'sunflower', {}, host, false)
+  assert.equal(
+    topiary.hitsLeft,
+    frozenHits,
+    'ordinary blooms cannot damage the frozen heart',
+  )
+  for (let i = 0; i < 2; i++)
+    topiary.podBloom(7, 6, 'sunflower', {}, host, true)
+  for (let i = 0; i < 100; i++) topiary.update(host)
+  assert.ok(topiary.done)
+}
+console.log(
+  'Seed Burst: four seasons, Apple Bowling, Snow Angels and both three-phase bosses',
+)
+
+// Plot medals are independent, accumulate across runs and use the strict par.
+{
+  const plot = PLOTS[0]!
+  assert.equal(plotMedals(plot, 100, 0, plot.time * 30 + 1), ALL_MEDALS)
+  assert.equal(plotMedals(plot, 100, 1, 0), FULL_BLOOM)
+  assert.equal(plotMedals(plot, 99, 0, plot.time * 30), NO_BONKS)
+  assert.equal(plotMedals(plot, 0, 2, plot.time * 30 + 1), SWIFT_GATE)
+  assert.equal(plotMedals(SEASONS[0]!.boss, 100, 0, 9999), 0)
+}

@@ -16,7 +16,7 @@ export default defineEventHandler(async (event) => {
     if (!review) {
       throw createError({
         statusCode: 400,
-        message: 'Choose a character and role, then enter a note.',
+        message: 'Choose a valid review target and enter a note.',
       })
     }
 

@@ -14,6 +14,7 @@ import {
 import {
   KELPGLASS_NODE_ID,
   KELPGLASS_SHALLOWS,
+  KELP_REEF_PASSAGES,
   KELP_WRECK,
   SOLID_BLOCK,
   SOLID_EMPTY,
@@ -49,6 +50,14 @@ assert.ok(GEAR_COURSE_CODES.includes(def.code))
 // Layout: a flooded basin, a dry air bell, kelp stalks and a sealed channel.
 const stage = parseStage(def)
 const at = (col: number, row: number) => stage.solid[row * stage.cols + col]
+assert.equal(stage.cols, 790)
+for (const passage of KELP_REEF_PASSAGES) {
+  for (const gate of passage.gates) {
+    const open = gate.top === 9 ? 18 : 11
+    assert.equal(at(gate.col, open), SOLID_WATER, 'open reef lane')
+    assert.equal(at(gate.col, gate.top), SOLID_BLOCK, 'solid reef gate')
+  }
+}
 assert.equal(stage.spawns.filter((s) => s.kind === 'gear').length, 1)
 assert.equal(stage.spawns.filter((s) => s.kind === 'goal').length, 1)
 // Checkpoints in the air bell and on the reef shelf, each with a spare oilskin.
@@ -229,6 +238,7 @@ assert.equal(run.mode, 'clear', 'clears at the far shore goal')
 assert.equal(run.deaths, 0)
 assert.ok(run.tokens > tokens0 + 10, 'collected the slalom and bell tokens')
 const seconds = clock / 60
+assert.ok(seconds >= 90, 'the expanded course is no longer a short swim')
 console.log(
   `Kelpglass Shallows real-input clear with Gear: ${clock} ticks (${seconds.toFixed(1)} s)`,
 )

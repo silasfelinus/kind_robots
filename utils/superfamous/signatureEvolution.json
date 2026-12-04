@@ -1,0 +1,1106 @@
+{
+  "accident-fire": {
+    "visual": "Living furnace; glowing cracks, oven-mitt civilian, then walking kiln.",
+    "powers": [
+      {
+        "level": 1,
+        "name": "Pilot Light",
+        "hero": "refund 1 Armor on first quest loss.",
+        "villain": "take 1 Credit instead."
+      },
+      {
+        "level": 2,
+        "name": "Heat Shield",
+        "hero": "spend 1 Armor to preserve a runner-up reward.",
+        "villain": "spend it to make a rival lose their runner-up bonus."
+      },
+      {
+        "level": 3,
+        "name": "Flashover",
+        "hero": "once/game count 2 extra scheme contribution.",
+        "villain": "once/game sacrifice 2 Credits to add 3 to one contested quest."
+      }
+    ]
+  },
+  "accident-air": {
+    "visual": "Human kite with ribbon limbs and sail-like silhouette, not a generic flyer.",
+    "powers": [
+      {
+        "level": 1,
+        "name": "Updraft",
+        "hero": "redirect 1 own token from a quest below minimum before reveal.",
+        "villain": "redirect 1 from a market bid instead."
+      },
+      {
+        "level": 2,
+        "name": "Slipstream",
+        "hero": "move 1 token from an uncontested quest to scheme after resolution (not a new duel).",
+        "villain": "take 1 Credit for leaving an uncontested card."
+      },
+      {
+        "level": 3,
+        "name": "Jet Wash",
+        "hero": "once/game give all seats 1 extra token next round.",
+        "villain": "once/game announce one ordinary card closed next round."
+      }
+    ]
+  },
+  "accident-earth": {
+    "visual": "Granite-bodied, tiny spectacles, subway-worker proportions.",
+    "powers": [
+      {
+        "level": 1,
+        "name": "Bedrock",
+        "hero": "recover one spent Armor when contributing to scheme.",
+        "villain": "recover one when winning Strength duel."
+      },
+      {
+        "level": 2,
+        "name": "Anchor",
+        "hero": "one chosen bid is immune to token-removal effects.",
+        "villain": "one chosen bid ignores one rival's external modifier."
+      },
+      {
+        "level": 3,
+        "name": "Foundation",
+        "hero": "once/game reduce finale threshold by 2.",
+        "villain": "once/game make a chosen Strength contest ignore attribute substitutions."
+      }
+    ]
+  },
+  "accident-water": {
+    "visual": "Elastic translucent water person in a raincoat; silhouette actually changes.",
+    "powers": [
+      {
+        "level": 1,
+        "name": "Undertow",
+        "hero": "one Armor on a lost quest returns as a token next round.",
+        "villain": "a lost market bid returns one token instead."
+      },
+      {
+        "level": 2,
+        "name": "Liquid Body",
+        "hero": "split one bid token between two uncontested quests for minimum eligibility only.",
+        "villain": "reduce the minimum on one market by 1."
+      },
+      {
+        "level": 3,
+        "name": "Floodgate",
+        "hero": "once/game add 2 scheme contribution from an unused bid token.",
+        "villain": "once/game preannounce that two chosen ordinary cards swap attributes."
+      }
+    ]
+  },
+  "accident-discipline": {
+    "visual": "Temporal afterimages, clockwork scars and displaced limbs.",
+    "powers": [
+      {
+        "level": 1,
+        "name": "Still Point",
+        "hero": "once/round keep a Clash die rather than rerolling a low one, gain Armor on a loss.",
+        "villain": "reroll one low die on a contested bid."
+      },
+      {
+        "level": 2,
+        "name": "Borrowed Second",
+        "hero": "defer one unused token to next round.",
+        "villain": "take one token from next round now."
+      },
+      {
+        "level": 3,
+        "name": "Time Out",
+        "hero": "once/game protect a quest from negative modifiers.",
+        "villain": "once/game suspend one targeted NPC activation announced with sealed bids."
+      }
+    ]
+  },
+  "accident-genius": {
+    "visual": "Chaotic lab-sludge genius; wild asymmetry, absurd gadgets, accidental brilliance.",
+    "powers": [
+      {
+        "level": 1,
+        "name": "Overclock",
+        "hero": "first training win gives 1 Credit.",
+        "villain": "first market win gives 1 Credit."
+      },
+      {
+        "level": 2,
+        "name": "Eureka Moment",
+        "hero": "on training choose printed or any lower attribute.",
+        "villain": "pay 1 Credit to raise an attribute tied to a lost training bid instead of runner-up reward."
+      },
+      {
+        "level": 3,
+        "name": "Science Fair Disaster",
+        "hero": "once/game create an extra training opportunity next round.",
+        "villain": "once/game make one training use Intellect for all contestants."
+      }
+    ]
+  },
+  "accident-birthright": {
+    "visual": "Living cape as the actual character, reluctant human passenger.",
+    "powers": [
+      {
+        "level": 1,
+        "name": "The Mantle",
+        "hero": "once/round spend Armor to assist scheme; add one contribution.",
+        "villain": "spend Armor for one extra publicity Renown on a media win."
+      },
+      {
+        "level": 2,
+        "name": "Inherited Reflex",
+        "hero": "use Sidekick's attribute on one quest.",
+        "villain": "use Nemesis's attribute on one market."
+      },
+      {
+        "level": 3,
+        "name": "Cape Takes Over",
+        "hero": "once/game reinforce Sidekick for one token instead of two.",
+        "villain": "do the same for Nemesis."
+      }
+    ]
+  },
+  "accident-social": {
+    "visual": "Several singing mouths or visible sound ribbons; human radio tower.",
+    "powers": [
+      {
+        "level": 1,
+        "name": "Encore",
+        "hero": "first heroic quest each round earns 1 Credit.",
+        "villain": "first ruthless quest earns 1 Credit."
+      },
+      {
+        "level": 2,
+        "name": "Call and Response",
+        "hero": "when two seats help scheme, gain 1 Armor.",
+        "villain": "when two seats contest a card you win, gain 1 Credit."
+      },
+      {
+        "level": 3,
+        "name": "Standing Ovation",
+        "hero": "once/game double your base media reward after saving a quest.",
+        "villain": "once/game gain the base media reward from a lost media bid instead."
+      }
+    ]
+  },
+  "mutant-fire": {
+    "visual": "Phoenix-like regenerative body, ash feathers, molten skeleton silhouette.",
+    "powers": [
+      {
+        "level": 1,
+        "name": "Rekindle",
+        "hero": "regain 1 Armor on first lost quest each round.",
+        "villain": "gain 1 Credit instead."
+      },
+      {
+        "level": 2,
+        "name": "Phoenix Cycle",
+        "hero": "convert one Grudge into Armor.",
+        "villain": "convert one Grudge into Credit (once/round)."
+      },
+      {
+        "level": 3,
+        "name": "Second Life",
+        "hero": "once/game cancel your own failed finale contribution penalty.",
+        "villain": "once/game recover up to two spent tokens next round after losing a contested bid."
+      }
+    ]
+  },
+  "mutant-air": {
+    "visual": "Birdlike mutant human, not an animal in clothing; wings, talons, huge feather silhouette.",
+    "powers": [
+      {
+        "level": 1,
+        "name": "Murmuration",
+        "hero": "reveal next quest type to everyone and gain 1 Credit.",
+        "villain": "privately preview next quest attribute."
+      },
+      {
+        "level": 2,
+        "name": "Bird's Eye",
+        "hero": "one free reroll on a scheme-supporting quest.",
+        "villain": "one free reroll on a recruit contest."
+      },
+      {
+        "level": 3,
+        "name": "A Thousand Wings",
+        "hero": "once/game refresh a quest before bidding.",
+        "villain": "once/game refresh an event before bidding."
+      }
+    ]
+  },
+  "mutant-earth": {
+    "visual": "Seven-foot tectonic bruiser; grows mineral plates into a kaiju silhouette.",
+    "powers": [
+      {
+        "level": 1,
+        "name": "Seismic",
+        "hero": "on first Strength quest loss retain 1 Armor.",
+        "villain": "on first Strength duel win earn 1 Credit."
+      },
+      {
+        "level": 2,
+        "name": "Fault Line",
+        "hero": "substitute Strength on one scheme-supporting quest.",
+        "villain": "substitute Strength on one training bid."
+      },
+      {
+        "level": 3,
+        "name": "Continental Drift",
+        "hero": "once/game add two to scheme contribution without changing opponent bids.",
+        "villain": "once/game announce one card's attribute becomes Strength for everyone."
+      }
+    ]
+  },
+  "mutant-water": {
+    "visual": "Amphibious barrel-bodied gill mutant; eventual deep-sea leviathan.",
+    "powers": [
+      {
+        "level": 1,
+        "name": "Depth Charge",
+        "hero": "first scheme success with your contribution earns 1 Armor.",
+        "villain": "first scheme success earns 1 Credit."
+      },
+      {
+        "level": 2,
+        "name": "Pressure Wave",
+        "hero": "reduce own quest minimum by one (floor 1).",
+        "villain": "reduce own market minimum by one."
+      },
+      {
+        "level": 3,
+        "name": "Abyssal Form",
+        "hero": "once/game turn 2 Armor into 3 additional scheme contribution.",
+        "villain": "once/game one contested bid ignores one rival's Armor bonus (max 2 score)."
+      }
+    ]
+  },
+  "mutant-discipline": {
+    "visual": "Four arms, then six, then a whirling multi-limbed silhouette; not simply a martial artist.",
+    "powers": [
+      {
+        "level": 1,
+        "name": "Fourfold",
+        "hero": "reinforce Sidekick for 1 fewer token once/game.",
+        "villain": "reinforce Nemesis for 1 fewer token once/game."
+      },
+      {
+        "level": 2,
+        "name": "Many Hands",
+        "hero": "when claiming two different quests, recover 1 Armor.",
+        "villain": "when claiming a quest and event, gain 1 Credit."
+      },
+      {
+        "level": 3,
+        "name": "Perfect Choreography",
+        "hero": "once/game spend 1 token on two different filled friendly role reinforcements, one each.",
+        "villain": "once/game reinforce one role and gain 1 Armor."
+      }
+    ]
+  },
+  "mutant-genius": {
+    "visual": "Living exposed neural coral inside a mobile glass cradle; visual brain, not a mask.",
+    "powers": [
+      {
+        "level": 1,
+        "name": "Foresight Engine",
+        "hero": "privately see next round's quest attribute.",
+        "villain": "see next event attribute."
+      },
+      {
+        "level": 2,
+        "name": "Probability Model",
+        "hero": "once/round replace one low die with 1 on a quest.",
+        "villain": "replace it on training."
+      },
+      {
+        "level": 3,
+        "name": "Calculated Risk",
+        "hero": "once/game use sealed psychic read of one rival on one quest.",
+        "villain": "same read on one event."
+      }
+    ]
+  },
+  "mutant-birthright": {
+    "visual": "Huge iridescent winged mutant with physical halo; guardian monster or radiant tyrant.",
+    "powers": [
+      {
+        "level": 1,
+        "name": "Halo",
+        "hero": "first heroic quest win grants 1 Armor.",
+        "villain": "first ruthless win grants 1 Armor."
+      },
+      {
+        "level": 2,
+        "name": "Sanctuary",
+        "hero": "one ally role cannot be suppressed this round.",
+        "villain": "one Nemesis effect cannot be suppressed."
+      },
+      {
+        "level": 3,
+        "name": "Judgment",
+        "hero": "once/game grant everyone 1 Armor and gain 1 extra.",
+        "villain": "once/game announce all seats' next Armor purchases cost 1 extra, yours unchanged."
+      }
+    ]
+  },
+  "mutant-social": {
+    "visual": "Soft, ever-changing face and pheromone mist; shapeshifting social mimic.",
+    "powers": [
+      {
+        "level": 1,
+        "name": "Rapport",
+        "hero": "role draft offers one additional NPC.",
+        "villain": "same on Nemesis draft only, with 1 Credit rebate."
+      },
+      {
+        "level": 2,
+        "name": "Familiar Face",
+        "hero": "once/round trade one Credit for a second role draw option after winning.",
+        "villain": "once/round take one Credit when a rival fills a role."
+      },
+      {
+        "level": 3,
+        "name": "Perfect Stranger",
+        "hero": "once/game choose the next unclaimed role draw type.",
+        "villain": "once/game cancel one rival role modifier (not the NPC itself)."
+      }
+    ]
+  },
+  "tech-fire": {
+    "visual": "Walking workshop in welding gear, then glowing mechanical salamander exosuit.",
+    "powers": [
+      {
+        "level": 1,
+        "name": "Thermite Gauntlet",
+        "hero": "first gadget purchase costs 1 less.",
+        "villain": "first Armor purchase costs 1 less."
+      },
+      {
+        "level": 2,
+        "name": "Weld Shut",
+        "hero": "protect one support asset from suppression.",
+        "villain": "suppress one opposing gadget's effect this round."
+      },
+      {
+        "level": 3,
+        "name": "Foundry",
+        "hero": "once/game buy one gadget at 2 Credit discount.",
+        "villain": "once/game announce gadget purchases cost one more for others next round."
+      }
+    ]
+  },
+  "tech-air": {
+    "visual": "Tiny pilot strapped into increasingly absurd drone flock, eventual mechanical wings.",
+    "powers": [
+      {
+        "level": 1,
+        "name": "Jetstream Suit",
+        "hero": "after uncontested quest win return 1 Armor.",
+        "villain": "after uncontested event win earn 1 Credit."
+      },
+      {
+        "level": 2,
+        "name": "Drone Network",
+        "hero": "scout the next quest.",
+        "villain": "scout next recruit event."
+      },
+      {
+        "level": 3,
+        "name": "Air Traffic Control",
+        "hero": "once/game add an extra face-up quest next round.",
+        "villain": "once/game redirect your sealed bid to another card of same type via allowed precommit fallback."
+      }
+    ]
+  },
+  "tech-earth": {
+    "visual": "Huge industrial excavator mech with operator visible, then a walking building.",
+    "powers": [
+      {
+        "level": 1,
+        "name": "Groundbreaker Rig",
+        "hero": "on a scheme contribution spend 1 Credit to add 1.",
+        "villain": "on a Strength contest spend 1 Credit to add 1."
+      },
+      {
+        "level": 2,
+        "name": "Earthworks",
+        "hero": "one reinforcement costs 1 less.",
+        "villain": "one opposing bonus on your contested market is reduced by 1."
+      },
+      {
+        "level": 3,
+        "name": "Urban Renewal",
+        "hero": "once/game reduce next scheme threshold 2.",
+        "villain": "once/game replace a training card before bids with a market card."
+      }
+    ]
+  },
+  "tech-water": {
+    "visual": "Deep-sea pressure suit, glass dome, tentacular rescue hoses.",
+    "powers": [
+      {
+        "level": 1,
+        "name": "Pressure Suit",
+        "hero": "refund one Armor spent on a lost quest.",
+        "villain": "refund one on a lost event."
+      },
+      {
+        "level": 2,
+        "name": "Hydraulic Rescue",
+        "hero": "recover one unused token if scheme fails.",
+        "villain": "convert one unused token into Credit if scheme fails."
+      },
+      {
+        "level": 3,
+        "name": "Pressure Lock",
+        "hero": "once/game prevent Doom increase on a failed scheme (not finale).",
+        "villain": "once/game make a chosen market contest ignore rival NPC bonuses."
+      }
+    ]
+  },
+  "tech-discipline": {
+    "visual": "Expressive athlete with custom prosthetics and increasingly kinetic exoskeleton; disability is not a villain cue.",
+    "powers": [
+      {
+        "level": 1,
+        "name": "Spring-Steel Legs",
+        "hero": "one token carries forward when a quest is uncontested.",
+        "villain": "one carries forward when training is uncontested."
+      },
+      {
+        "level": 2,
+        "name": "Parkour",
+        "hero": "reduce own minimum on one Agility quest to 1.",
+        "villain": "reduce own minimum on one Agility event to 1."
+      },
+      {
+        "level": 3,
+        "name": "Finish Line",
+        "hero": "once/game reclaim 2 tokens from a loss next round.",
+        "villain": "once/game take 2 extra tokens now and lose 1 next round."
+      }
+    ]
+  },
+  "tech-genius": {
+    "visual": "Human mad scientist in bulbous frog-inspired biomechanics, not a generic armored inventor.",
+    "powers": [
+      {
+        "level": 1,
+        "name": "F.R.O.G. Leap Rig",
+        "hero": "swap one offered gadget for next market draw.",
+        "villain": "same for Armor purchase discount instead."
+      },
+      {
+        "level": 2,
+        "name": "Unstable Prototype",
+        "hero": "spend 1 Credit to add a quest runner-up option.",
+        "villain": "spend 1 Credit to suppress one rival support modifier on your bid."
+      },
+      {
+        "level": 3,
+        "name": "Mad Science",
+        "hero": "once/game create a training or gadget event of your choice next round.",
+        "villain": "once/game reroute one public event reward from Credits to Armor for all."
+      }
+    ]
+  },
+  "tech-birthright": {
+    "visual": "An heir buried inside increasingly flamboyant inherited modular armor; suit may be more famous than wearer.",
+    "powers": [
+      {
+        "level": 1,
+        "name": "Legacy Armor",
+        "hero": "first Armor purchase each match costs one less.",
+        "villain": "first market bid win pays one extra Credit."
+      },
+      {
+        "level": 2,
+        "name": "Modular Suit",
+        "hero": "substitute Intellect on one quest each round.",
+        "villain": "substitute Intellect on one market each round."
+      },
+      {
+        "level": 3,
+        "name": "Corporate Takeover",
+        "hero": "once/game donate two Credits to gain two Armor and reduce Doom by one.",
+        "villain": "once/game all market rewards are doubled next round (including yours)."
+      }
+    ]
+  },
+  "tech-social": {
+    "visual": "An ambulatory camera rig with too many lenses; face becomes a broadcast display.",
+    "powers": [
+      {
+        "level": 1,
+        "name": "Livestream",
+        "hero": "first quest that contributes to a public deed earns 1 Renown once/game.",
+        "villain": "first ruthless quest earns 1 Renown once/game."
+      },
+      {
+        "level": 2,
+        "name": "Exclusive Footage",
+        "hero": "earn 1 Credit when helping a successful scheme.",
+        "villain": "earn 1 Credit when losing a contested media bid."
+      },
+      {
+        "level": 3,
+        "name": "Breaking News",
+        "hero": "once/game double own printed media reward after a successful scheme.",
+        "villain": "once/game convert a Grudge to a 2-Renown scandal headline."
+      }
+    ]
+  },
+  "magic-fire": {
+    "visual": "Tiny witch accompanied by expressive salamander spirits, then a giant flame familiar.",
+    "powers": [
+      {
+        "level": 1,
+        "name": "Salamander's Bargain",
+        "hero": "trade 1 Credit for 1 Armor once/round.",
+        "villain": "trade 1 Armor for 1 Credit."
+      },
+      {
+        "level": 2,
+        "name": "Familiar Pact",
+        "hero": "one spirit assists a quest with +1 contribution to scheme if won.",
+        "villain": "one spirit suppresses a single opposing +1 modifier."
+      },
+      {
+        "level": 3,
+        "name": "Wildfire Covenant",
+        "hero": "once/game all seats may reclaim one Armor from lost bids.",
+        "villain": "once/game one chosen quest becomes Magic for all."
+      }
+    ]
+  },
+  "magic-air": {
+    "visual": "Weather-beaten singer with a cloud for hair and cloak turning into storm.",
+    "powers": [
+      {
+        "level": 1,
+        "name": "Stormsong",
+        "hero": "one successful scheme grants one Credit.",
+        "villain": "one lost scheme bid grants one Credit."
+      },
+      {
+        "level": 2,
+        "name": "Forecast",
+        "hero": "publicly reveal next quest before commits.",
+        "villain": "privately reveal next event."
+      },
+      {
+        "level": 3,
+        "name": "Stormfront",
+        "hero": "once/game delay one Doom increase.",
+        "villain": "once/game announce all bids on one card next round require one extra token."
+      }
+    ]
+  },
+  "magic-earth": {
+    "visual": "Elderly demolition witch knitting colossal moving structures; unmistakable silhouette.",
+    "powers": [
+      {
+        "level": 1,
+        "name": "Rune Needles",
+        "hero": "reinforce Sidekick or Love for one fewer token once/game.",
+        "villain": "reinforce Nemesis for one fewer."
+      },
+      {
+        "level": 2,
+        "name": "Knit the City",
+        "hero": "spend 1 Credit to grant one extra scheme contribution.",
+        "villain": "spend 1 Credit to swap your chosen quest attribute to Magic."
+      },
+      {
+        "level": 3,
+        "name": "Grandmother's House",
+        "hero": "once/game create a safe extra quest next round.",
+        "villain": "once/game temporarily close an event next round."
+      }
+    ]
+  },
+  "magic-water": {
+    "visual": "Person seen mostly as a reflection; mirror duplicates, liquid glass body.",
+    "powers": [
+      {
+        "level": 1,
+        "name": "Scrying Pool",
+        "hero": "private preview of next quest.",
+        "villain": "private preview of next event."
+      },
+      {
+        "level": 2,
+        "name": "Mirror Door",
+        "hero": "precommit one fallback quest for a bid if original quest is closed.",
+        "villain": "fallback event instead."
+      },
+      {
+        "level": 3,
+        "name": "Mirror World",
+        "hero": "once/game copy your Sidekick's base effect for a round.",
+        "villain": "once/game copy your Nemesis's base effect for a round."
+      }
+    ]
+  },
+  "magic-discipline": {
+    "visual": "Warrior mystic whose hands multiply into impossible ritual mudras.",
+    "powers": [
+      {
+        "level": 1,
+        "name": "Iron Palm",
+        "hero": "refund 1 Armor when losing an Armor-backed quest.",
+        "villain": "refund it when winning a contested quest."
+      },
+      {
+        "level": 2,
+        "name": "Stillness",
+        "hero": "one selected quest ignores hostile token removal.",
+        "villain": "one selected event ignores hostile token removal."
+      },
+      {
+        "level": 3,
+        "name": "Sacred Geometry",
+        "hero": "once/game count two extra scheme contribution if spending no Armor there.",
+        "villain": "once/game one chosen duel ignores all NPC modifiers (including yours)."
+      }
+    ]
+  },
+  "magic-genius": {
+    "visual": "Living equations orbit a frazzled mathematician; final form becomes a geometric impossible figure.",
+    "powers": [
+      {
+        "level": 1,
+        "name": "Sigilcraft",
+        "hero": "convert one Credit into 1 bonus on a Magic quest.",
+        "villain": "same on an Intellect event."
+      },
+      {
+        "level": 2,
+        "name": "Rewrite Equation",
+        "hero": "substitute Magic for printed attribute on one quest.",
+        "villain": "substitute Magic on one event."
+      },
+      {
+        "level": 3,
+        "name": "Proof by Contradiction",
+        "hero": "once/game reroll one die for each contributor to scheme if dice used; otherwise add one contribution.",
+        "villain": "once/game announce a selected event uses lowest of two dice for everyone."
+      }
+    ]
+  },
+  "magic-birthright": {
+    "visual": "A witch whose haunted ancestral book grows arms and eventually walks beside her.",
+    "powers": [
+      {
+        "level": 1,
+        "name": "The Grimoire",
+        "hero": "first successful training each game earns 1 Armor.",
+        "villain": "first successful training earns 1 Credit."
+      },
+      {
+        "level": 2,
+        "name": "Ancestor's Advice",
+        "hero": "draw one extra NPC for a Love role.",
+        "villain": "draw one extra for Nemesis."
+      },
+      {
+        "level": 3,
+        "name": "Blood Legacy",
+        "hero": "once/game take one extra heroic quest reward of 1 Armor.",
+        "villain": "unlock vampiric drain: once/game after a contested win reclaim one spent Armor and gain 1 Credit."
+      }
+    ]
+  },
+  "magic-social": {
+    "visual": "Clown/cabaret illusionist who literally tears the comic panel; flamboyant human face, not a generic cape.",
+    "powers": [
+      {
+        "level": 1,
+        "name": "Showstopper",
+        "hero": "after a media loss recover 1 token next round.",
+        "villain": "after a media loss gain 1 Credit."
+      },
+      {
+        "level": 2,
+        "name": "Fourth Wall",
+        "hero": "preview the next round's public award condition, or next quest if already known.",
+        "villain": "preview next media event."
+      },
+      {
+        "level": 3,
+        "name": "Retcon",
+        "hero": "once/game reroll your own one Clash die after reveal, no new bids.",
+        "villain": "once/game force one opponent's die to be rerolled, predeclared, never change their sealed allocation."
+      }
+    ]
+  },
+  "alien-fire": {
+    "visual": "Radiant refugee with a miniature star in chest and flares instead of hair.",
+    "powers": [
+      {
+        "level": 1,
+        "name": "Solar Core",
+        "hero": "store one unused token as Armor once/round.",
+        "villain": "store one unused token as Credit."
+      },
+      {
+        "level": 2,
+        "name": "Hard Light",
+        "hero": "spend 1 Armor to add 2 contribution to scheme instead of normal value only if normal value is lower.",
+        "villain": "spend it to guard one bid from suppression."
+      },
+      {
+        "level": 3,
+        "name": "Supernova",
+        "hero": "once/game spend two Credits to add three finale contribution.",
+        "villain": "once/game add three to one duel at cost of two Armor, no stacking."
+      }
+    ]
+  },
+  "alien-air": {
+    "visual": "Living vapor inside a diplomatic suit; then a floating cloud and lightning eyes.",
+    "powers": [
+      {
+        "level": 1,
+        "name": "Cloudform",
+        "hero": "recover one token from a lost quest next round.",
+        "villain": "recover one from a lost event."
+      },
+      {
+        "level": 2,
+        "name": "Condensation",
+        "hero": "reduce own minimum on one non-Strength quest by one.",
+        "villain": "same on an event."
+      },
+      {
+        "level": 3,
+        "name": "Weather Body",
+        "hero": "once/game announce all seats gain an Armor; gain one additional.",
+        "villain": "once/game announce all seats must bid at least two tokens on one card."
+      }
+    ]
+  },
+  "alien-earth": {
+    "visual": "Sentient walking crystal, no conventional human face, grows architectural forms.",
+    "powers": [
+      {
+        "level": 1,
+        "name": "Crystal Lattice",
+        "hero": "spend 1 Credit to protect one Armor from loss.",
+        "villain": "spend 1 Credit for one extra Strength score."
+      },
+      {
+        "level": 2,
+        "name": "Facet",
+        "hero": "use your Sidekick attribute for one quest.",
+        "villain": "use Nemesis attribute for one event."
+      },
+      {
+        "level": 3,
+        "name": "Crystal City",
+        "hero": "once/game reinforce one filled role and add one scheme contribution.",
+        "villain": "once/game reinforce one role and suppress one enemy modifier."
+      }
+    ]
+  },
+  "alien-water": {
+    "visual": "Ocean alien with bioluminescent tendrils and deep-sea anatomy; expressive nonhuman.",
+    "powers": [
+      {
+        "level": 1,
+        "name": "Tidecaller",
+        "hero": "preview one next quest, then gain 1 Credit if you help scheme.",
+        "villain": "gain 1 Credit when you win a market contest."
+      },
+      {
+        "level": 2,
+        "name": "Abyssal Choir",
+        "hero": "on role draw add one option if Sidekick.",
+        "villain": "add one if Nemesis."
+      },
+      {
+        "level": 3,
+        "name": "Leviathan",
+        "hero": "once/game add 3 finale contribution, spend 1 Armor.",
+        "villain": "once/game announce one quest uses your highest attribute for all players (public fixed attribute)."
+      }
+    ]
+  },
+  "alien-discipline": {
+    "visual": "Keep existing extradimensional koala if canon permits; otherwise tiny alien oath-bound duelist, giant hat and impossible portal silhouette.",
+    "powers": [
+      {
+        "level": 1,
+        "name": "Blade Oath",
+        "hero": "designate a quest before bidding, recover 1 Armor if lost.",
+        "villain": "designate a recruit card, gain 1 Credit if won."
+      },
+      {
+        "level": 2,
+        "name": "Portal Cut",
+        "hero": "use Agility on a non-Agility quest once/round.",
+        "villain": "use it on a non-Agility event."
+      },
+      {
+        "level": 3,
+        "name": "Oathbreaker",
+        "hero": "once/game protect your selected bid from disruption.",
+        "villain": "once/game cancel one predeclared opposing power modifier on your contested bid."
+      }
+    ]
+  },
+  "alien-genius": {
+    "visual": "Extraterrestrial scientist with multiple floating hands and nonsense instruments.",
+    "powers": [
+      {
+        "level": 1,
+        "name": "Xenotech",
+        "hero": "first training each match gives 1 Credit.",
+        "villain": "first market gives 1 Credit."
+      },
+      {
+        "level": 2,
+        "name": "Gravity Clamp",
+        "hero": "convert one Credit to one scheme contribution.",
+        "villain": "convert one Credit to one score on a market."
+      },
+      {
+        "level": 3,
+        "name": "Impossible Machine",
+        "hero": "once/game add one support option to market for everyone and reserve first eligible choice on your win.",
+        "villain": "once/game replace one event with a market before bids."
+      }
+    ]
+  },
+  "alien-birthright": {
+    "visual": "Otherworldly royal in a moving crown/portal, silhouette larger with every form.",
+    "powers": [
+      {
+        "level": 1,
+        "name": "Royal Seal",
+        "hero": "draw an extra NPC when winning a Sidekick draft.",
+        "villain": "draw extra when winning Nemesis draft."
+      },
+      {
+        "level": 2,
+        "name": "Gate of Return",
+        "hero": "one unused bid token carries to next round as Armor.",
+        "villain": "as Credit."
+      },
+      {
+        "level": 3,
+        "name": "Royal Decree",
+        "hero": "once/game announce all role reinforcements cost one less next round.",
+        "villain": "once/game announce all other players' next role reinforcements cost one more."
+      }
+    ]
+  },
+  "alien-social": {
+    "visual": "Several small alien bodies sharing one voice, growing into a crowd; duplication built into identity.",
+    "powers": [
+      {
+        "level": 1,
+        "name": "Hivelink",
+        "hero": "on winning two different cards gain 1 Armor.",
+        "villain": "gain 1 Credit."
+      },
+      {
+        "level": 2,
+        "name": "Many Me",
+        "hero": "once/round place a virtual +1 contribution on scheme if you bid elsewhere.",
+        "villain": "place +1 on one event you bid on only if you also bid on a quest."
+      },
+      {
+        "level": 3,
+        "name": "Collective",
+        "hero": "once/game copy Sidekick's base effect into one additional eligible activation.",
+        "villain": "once/game copy Nemesis's base effect into one additional eligible activation."
+      }
+    ]
+  },
+  "psychic-fire": {
+    "visual": "Human silhouette dissolving into thought flames and burning speech bubbles.",
+    "powers": [
+      {
+        "level": 1,
+        "name": "Mindflame",
+        "hero": "extinguish one hostile +1 modifier on a quest.",
+        "villain": "extinguish one on an event."
+      },
+      {
+        "level": 2,
+        "name": "Thermal Thoughts",
+        "hero": "spend one Armor to ignore one negative quest modifier.",
+        "villain": "spend one Armor to reduce a rival's external positive modifier by one."
+      },
+      {
+        "level": 3,
+        "name": "Mind Inferno",
+        "hero": "once/game use sealed read on one rival's quest allocation.",
+        "villain": "use sealed read on one rival's event allocation."
+      }
+    ]
+  },
+  "psychic-air": {
+    "visual": "Floating body with disjointed objects in orbit; no need for cape.",
+    "powers": [
+      {
+        "level": 1,
+        "name": "Featherweight",
+        "hero": "carry forward one unused token once/round.",
+        "villain": "convert one unused token into Credit."
+      },
+      {
+        "level": 2,
+        "name": "Telekinetic Reach",
+        "hero": "choose a quest fallback before commit.",
+        "villain": "choose an event fallback."
+      },
+      {
+        "level": 3,
+        "name": "Zero Gravity",
+        "hero": "once/game announce each seat gains one token next round.",
+        "villain": "once/game announce one ordinary card uses Psychic instead of printed attribute."
+      }
+    ]
+  },
+  "psychic-earth": {
+    "visual": "Stony memory faces embedded in skin; eventually a walking archive of ghostly buildings.",
+    "powers": [
+      {
+        "level": 1,
+        "name": "Stone Memory",
+        "hero": "reveal next quest attribute to yourself.",
+        "villain": "reveal next event attribute."
+      },
+      {
+        "level": 2,
+        "name": "Memory Palace",
+        "hero": "on winning a quest take one Credit if same attribute as last round's quest.",
+        "villain": "same for event."
+      },
+      {
+        "level": 3,
+        "name": "City Remembers",
+        "hero": "once/game reclaim a previously discarded quest as next round's extra card.",
+        "villain": "same with discarded event."
+      }
+    ]
+  },
+  "psychic-water": {
+    "visual": "Translucent empath with visible tide inside torso; elastic water tendrils and emotion weather.",
+    "powers": [
+      {
+        "level": 1,
+        "name": "Tidal Mind",
+        "hero": "first heroic quest grants one Credit.",
+        "villain": "first ruthless quest grants one Credit."
+      },
+      {
+        "level": 2,
+        "name": "Emotional Current",
+        "hero": "after loss spend one Grudge for Armor.",
+        "villain": "spend one Grudge for one Credit."
+      },
+      {
+        "level": 3,
+        "name": "Undertow of Feeling",
+        "hero": "once/game public +1 Armor for all after scheme success.",
+        "villain": "once/game selected rival loses one external modifier on one contested media bid."
+      }
+    ]
+  },
+  "psychic-discipline": {
+    "visual": "Severe librarian whose paper duplicates and floating books fight on her behalf.",
+    "powers": [
+      {
+        "level": 1,
+        "name": "Mindful Strike",
+        "hero": "replace first zero on quest Clash die with one.",
+        "villain": "same on event."
+      },
+      {
+        "level": 2,
+        "name": "Read the Room",
+        "hero": "once/game see one opponent's sealed quest token allocation.",
+        "villain": "once/game see their sealed event allocation; adjust one own token."
+      },
+      {
+        "level": 3,
+        "name": "Checkmate",
+        "hero": "once/game see one opponent's sealed tokens on all quests and adjust up to two own tokens.",
+        "villain": "same on events."
+      }
+    ]
+  },
+  "psychic-genius": {
+    "visual": "Mind-reading polymath with floating second head made of other people's remembered faces.",
+    "powers": [
+      {
+        "level": 1,
+        "name": "Total Recall",
+        "hero": "use another public player's strongest attribute minus one on one quest.",
+        "villain": "use it on one event."
+      },
+      {
+        "level": 2,
+        "name": "Skill Borrow",
+        "hero": "copy one public Sidekick base modifier for one eligible duel.",
+        "villain": "copy one public Nemesis modifier for one eligible duel."
+      },
+      {
+        "level": 3,
+        "name": "Mind Palace",
+        "hero": "once/game read one rival's sealed tokens and shift up to two own tokens.",
+        "villain": "same plus choose to see one rival's intended role reinforcement instead of one card."
+      }
+    ]
+  },
+  "psychic-birthright": {
+    "visual": "Uncanny multi-eyed oracle, eyes become floating futures, then split-panel destiny figure.",
+    "powers": [
+      {
+        "level": 1,
+        "name": "Prophecy",
+        "hero": "once/round preview next quest attribute.",
+        "villain": "preview next event attribute."
+      },
+      {
+        "level": 2,
+        "name": "Precognition",
+        "hero": "once/game read one rival's sealed quest tokens and adjust up to two.",
+        "villain": "read event tokens and adjust up to two."
+      },
+      {
+        "level": 3,
+        "name": "Fateweaver",
+        "hero": "once/game read all rivals' sealed allocations on ONE chosen quest and adjust up to two.",
+        "villain": "same on ONE chosen event."
+      }
+    ]
+  },
+  "psychic-social": {
+    "visual": "Gossip psychic with speech balloons forming a second creature; celebrity monster, then puppet strings.",
+    "powers": [
+      {
+        "level": 1,
+        "name": "Grapevine",
+        "hero": "see next role draw type.",
+        "villain": "see next media event type."
+      },
+      {
+        "level": 2,
+        "name": "Rumor Mill",
+        "hero": "earn one Credit when recruiting Love.",
+        "villain": "earn one Credit when recruiting Nemesis."
+      },
+      {
+        "level": 3,
+        "name": "Mind Control",
+        "hero": "once/game move one of your own NPCs to an empty compatible role.",
+        "villain": "once/game swap two of your own compatible filled roles (roles remain, reinforcement stays with slot); never override consent or steal NPCs."
+      }
+    ]
+  }
+}

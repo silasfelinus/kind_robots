@@ -955,6 +955,85 @@ export const WORLD_ONE: StageDef[] = [
   },
 ]
 
+// Keep the original authored wharf landmarks and split the expansion around
+// the market, so the companion is still earned midway through the course.
+export const WHARF_APPROACH_LENGTH = 480
+export const WHARF_CARGO_LENGTH = 480
+
+export function wharfCol(col: number): number {
+  return (
+    col +
+    (col >= 140 ? WHARF_APPROACH_LENGTH : 0) +
+    (col >= 300 ? WHARF_CARGO_LENGTH : 0)
+  )
+}
+
+function wharfExpansionRow(row: number, cargo: boolean): string {
+  const length = cargo ? WHARF_CARGO_LENGTH : WHARF_APPROACH_LENGTH
+  const base = cargo ? 21 : 16
+  return Array.from({ length }, (_, index) => {
+    const sector = Math.floor(index / 160)
+    const col = index % 160
+    let floor = base
+    let ramp = ''
+    let belt = '#'
+    // Dry harbour: rising breakwater, sheltered warehouse and crane bank.
+    // Cargo return: lower loading bays, hoists and wind-exposed launch road.
+    if (sector !== 1) {
+      const depth = cargo ? 4 : sector === 0 ? 3 : 4
+      const rise = cargo || sector === 0
+      if (col >= 28 && col < 28 + depth) {
+        floor = rise ? base - 1 - (col - 28) : base + col - 28
+        ramp = rise ? '/' : '\\'
+      } else if (col >= 28 + depth && col < 108) {
+        floor = base + (rise ? -depth : depth)
+      } else if (col >= 108 && col < 108 + depth) {
+        floor = rise ? base - depth + col - 108 : base + depth - 1 - (col - 108)
+        ramp = rise ? '\\' : '/'
+      }
+      if (col === 70 && row === floor - 4) return cargo ? 'P' : 'L'
+      if (row === floor - 4 && col >= 83 && col < 95) return '='
+      if (row === floor - 5 && col >= 84 && col < 95 && col % 2 === 0)
+        return 'o'
+      if (col === 124 && row === floor - 1) return 'p'
+      if (sector === 2 && row === base - 8 && col >= 15 && col < 39) return '~'
+    } else if (!cargo) {
+      // Inspection sheds: duck on a forward belt, then cross a counterflow
+      // stretch in the open before another sheltered beam.
+      if (
+        row === base - 2 &&
+        ((col >= 26 && col < 40) || (col >= 104 && col < 116))
+      )
+        return 'B'
+      if ((col >= 20 && col < 45) || (col >= 98 && col < 122)) belt = '>'
+      if (col >= 64 && col < 85) belt = '<'
+      if (row === base - 1 && col === 91) return 'p'
+    } else {
+      // Three short loading slips. Dry players can hop the narrow channels;
+      // mounted Gurgle can swim and charge a spout under the floating ledges.
+      for (const start of [30, 77, 124]) {
+        if (col >= start && col < start + 4) {
+          if (row === base - 3 && col === start + 1) return '='
+          if (row === base || row === base + 1) return 'w'
+          if (row > base + 1) return '#'
+          if (row === base - 1) return 'o'
+          return '.'
+        }
+      }
+      if (row === base - 1 && (col === 22 || col === 69 || col === 116))
+        return 's'
+    }
+    if (row === floor && ramp) return ramp
+    if (row === floor) return belt
+    if (row > floor) return '#'
+    if (row === floor - 1) {
+      if (col === 151) return 'K'
+      if (col > 8 && col < 145 && col % 13 === 0) return 'o'
+    }
+    return '.'
+  }).join('')
+}
+
 export const WORLD_TWO: StageDef[] = [
   {
     code: '2-1',
@@ -963,7 +1042,7 @@ export const WORLD_TWO: StageDef[] = [
     // hatches from a rain barrel in the fish market on the midpoint plateau,
     // just before its checkpoint, so the second half teaches slurp, spit and
     // the spout hop over open water.
-    gurgleBarrel: { col: 168, row: 13 },
+    gurgleBarrel: { col: wharfCol(168), row: 13 },
     // The Gear rides a buoy chain over the far bank, past the wharf pool that
     // charges Gurgle: a spout hop is the only way up to it.
     buoyGear: true,
@@ -972,8 +1051,8 @@ export const WORLD_TWO: StageDef[] = [
     // minnows leap through the gaps.
     sinkingPiers: {
       row: 21,
-      cols: [309, 313, 317, 321],
-      current: { from: 307, to: 324, push: -0.6 },
+      cols: [309, 313, 317, 321].map(wharfCol),
+      current: { from: wharfCol(307), to: wharfCol(324), push: -0.6 },
     },
     wildwater: {
       name: 'High Tide',
@@ -1010,7 +1089,14 @@ export const WORLD_TWO: StageDef[] = [
       '#########wwww##################################..................##############....###########.................######################################################################################################B#E#######################B####.....F....#####################################################wwwwwwwwwwwwwwwwww##############################',
       '#########wwww##################################..................##############wwww###########.................######################################################################################################BBBBBBBBBBBBBBBBBBBBBBBBBBB####wwwwwwwwww#####################################################wwwwwwwwwwwwwwwwww##############################',
       '###############################################..................##############wwmw###########.................#####################################################################################################################################wwwwwwwwww#####################################################wwwwmwwwmwwwmwwwmw##############################',
-    ],
+    ].map(
+      (line, row) =>
+        line.slice(0, 140) +
+        wharfExpansionRow(row, false) +
+        line.slice(140, 300) +
+        wharfExpansionRow(row, true) +
+        line.slice(300),
+    ),
   },
   {
     code: '2-2',
@@ -3233,7 +3319,7 @@ export const SLUICEGATE_STEPS: StageDef = {
 // Gen-2 node 2-2 is a new underwater course (GEN2-WORLDS.md 2-2), distinct
 // from the Gen-1 stage code 2-2 (Glassboat Boneyard, now node 2-3).
 export const KELPGLASS_NODE_ID = '2-2'
-const KELP_COLS = 250
+const KELP_COLS = 790
 // The reef shelf: the old shore, now a dry ledge with a checkpoint between the
 // eastern basin and the vent channel.
 const KELP_SHORE = 184
@@ -3278,14 +3364,67 @@ export const KELP_VENTS = {
   shelf: { from: KELP_SHORE, to: 193, checkpoint: 190, oilskin: 192 },
   from: 194,
   to: 233,
-  shore: 234,
-  goal: 245,
+  shore: 774,
+  goal: 785,
   trailing: [200, 210, 220, 230],
   rising: [205, 215, 225],
   crabOffset: 2,
   push: -1,
 } as const
 const VENTS = KELP_VENTS
+
+// Beyond the cork-crab channel, three distinct reef passages test buoyancy
+// and counter-current control. Keep the original bell, wreck and vent
+// coordinates stable so their secrets and checkpoints do not move.
+export const KELP_REEF_PASSAGES = [
+  {
+    from: 234,
+    to: 413,
+    gates: [
+      { col: 255, top: 9, bottom: 16 },
+      { col: 287, top: 14, bottom: 20 },
+      { col: 319, top: 9, bottom: 16 },
+      { col: 351, top: 14, bottom: 20 },
+      { col: 384, top: 9, bottom: 16 },
+    ],
+    currents: [
+      { from: 234, to: 413, top: 9, bottom: 13, push: -0.6 },
+      { from: 234, to: 413, top: 17, bottom: 20, push: 0.9 },
+    ],
+  },
+  {
+    from: 414,
+    to: 593,
+    gates: [
+      { col: 433, top: 14, bottom: 20 },
+      { col: 463, top: 9, bottom: 16 },
+      { col: 492, top: 14, bottom: 20 },
+      { col: 529, top: 9, bottom: 16 },
+      { col: 565, top: 14, bottom: 20 },
+    ],
+    currents: [
+      { from: 414, to: 593, top: 9, bottom: 13, push: 0.8 },
+      { from: 414, to: 593, top: 17, bottom: 20, push: -0.9 },
+    ],
+  },
+  {
+    from: 594,
+    to: 773,
+    gates: [
+      { col: 612, top: 9, bottom: 16 },
+      { col: 637, top: 14, bottom: 20 },
+      { col: 665, top: 9, bottom: 16 },
+      { col: 697, top: 14, bottom: 20 },
+      { col: 728, top: 9, bottom: 16 },
+      { col: 751, top: 14, bottom: 20 },
+    ],
+    currents: [
+      { from: 594, to: 645, top: 9, bottom: 20, push: -0.6 },
+      { from: 646, to: 705, top: 9, bottom: 20, push: 0.6 },
+      { from: 706, to: 773, top: 9, bottom: 20, push: -0.8 },
+    ],
+  },
+]
 export const KELPGLASS_SHALLOWS: StageDef = {
   code: '2-kelp',
   name: 'Kelpglass Shallows',
@@ -3305,6 +3444,12 @@ export const KELPGLASS_SHALLOWS: StageDef = {
       bottom: 20,
     },
     { from: VENTS.from, to: VENTS.to, top: 9, bottom: 20 },
+    ...KELP_REEF_PASSAGES.map(({ from, to }) => ({
+      from,
+      to,
+      top: 9,
+      bottom: 20,
+    })),
   ],
   // Glass-kelp forests: stalks rise from the seabed (swim over) or trail
   // from the surface mat (swim under), so the first half is a slalom.
@@ -3324,6 +3469,8 @@ export const KELPGLASS_SHALLOWS: StageDef = {
     // each rising one.
     ...VENTS.trailing.map((col) => ({ col, top: 9, bottom: 16 })),
     ...VENTS.rising.map((col) => ({ col, top: 14, bottom: 20 })),
+    ...KELP_REEF_PASSAGES[0]!.gates,
+    ...KELP_REEF_PASSAGES[2]!.gates,
   ],
   currents: [
     // A river along the seabed that carries her east toward the air bell.
@@ -3348,6 +3495,7 @@ export const KELPGLASS_SHALLOWS: StageDef = {
     },
     // The vent channel's current runs west, against her.
     { from: VENTS.from, to: VENTS.to, top: 9, bottom: 20, push: VENTS.push },
+    ...KELP_REEF_PASSAGES.flatMap((passage) => passage.currents),
   ],
   wildwater: {
     name: 'Low Tide',
@@ -3399,6 +3547,16 @@ export const KELPGLASS_SHALLOWS: StageDef = {
       for (const col of [VENTS.shore + 3, VENTS.shore + 5]) line[col] = 'o'
       line[VENTS.goal] = 'G'
     }
+    // The middle passage is a drowned stone arcade, not another kelp forest.
+    for (const gate of KELP_REEF_PASSAGES[1]!.gates)
+      if (row >= gate.top && row <= gate.bottom)
+        for (let col = gate.col; col < gate.col + 2; col++) line[col] = 'B'
+    // Token trails mark the navigable side of each obstruction.
+    for (const passage of KELP_REEF_PASSAGES)
+      for (const gate of passage.gates)
+        if (row === (gate.top === 9 ? 18 : 11))
+          for (const col of [gate.col - 3, gate.col + 3]) line[col] = 'o'
+    if (row === 16) for (const col of [405, 585, 765]) line[col] = '+'
     // A sea vent on the seabed under every trailing stalk, its cork crab
     // just east of it; tokens tempt her low through each vent's lane and
     // reward each climb over a rising stalk.

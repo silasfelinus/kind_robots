@@ -31,6 +31,13 @@ import {
 import { sfPowerLine } from '~/utils/superfamous/powers'
 import type { SfReviewKind } from '~/utils/superfamous/review'
 import {
+  parseSfReviewed,
+  SF_REVIEWED_KEY,
+  sfReviewDeck,
+  sfSetReviewed,
+  type SfReviewFilter,
+} from '~/utils/superfamous/reviewProgress'
+import {
   SF_FORMS,
   sfFormArt,
   sfStarter,
@@ -82,6 +89,48 @@ export const useSuperfamousStore = defineStore('superfamous', () => {
     )
   })
   const drawnHand = computed(() => sfDrawHand(drawSeed.value))
+  const reviewed = ref<SignaturePowerId[]>([])
+  const reviewFilter = ref<SfReviewFilter>('all')
+  const reviewWarning = ref('')
+  const reviewDeck = computed(() =>
+    sfReviewDeck(filteredDeck.value, reviewed.value, reviewFilter.value),
+  )
+
+  function loadReviewProgress() {
+    if (!import.meta.client) return
+    try {
+      reviewed.value = parseSfReviewed(localStorage.getItem(SF_REVIEWED_KEY))
+    } catch {
+      reviewWarning.value =
+        'Review progress could not be loaded on this device.'
+    }
+  }
+
+  function setReviewed(signature: SignaturePowerId, checked: boolean) {
+    reviewed.value = sfSetReviewed(reviewed.value, signature, checked)
+    if (!import.meta.client) return
+    try {
+      localStorage.setItem(SF_REVIEWED_KEY, JSON.stringify(reviewed.value))
+      reviewWarning.value = ''
+    } catch {
+      reviewWarning.value = 'Review progress could not be saved on this device.'
+    }
+  }
+
+  function nextUnreviewed() {
+    const index = SF_NPC_DECK.findIndex(
+      (npc) => npc.signature === selected.value,
+    )
+    const ordered = [
+      ...SF_NPC_DECK.slice(index + 1),
+      ...SF_NPC_DECK.slice(0, index + 1),
+    ]
+    const next = ordered.find((npc) => !reviewed.value.includes(npc.signature))
+    if (!next) return
+    search.value = ''
+    reviewFilter.value = 'unreviewed'
+    selected.value = next.signature
+  }
 
   const topSize = ref<SfTopSize>(4)
   const friends = reactive<SfTopFriends>(sfEmptyTopFriends())
@@ -306,6 +355,7 @@ export const useSuperfamousStore = defineStore('superfamous', () => {
         return
       }
       entry.receipt = result.data.id
+      if (kind === 'character') entry.note = ''
     } finally {
       entry.submitting = false
     }
@@ -321,6 +371,13 @@ export const useSuperfamousStore = defineStore('superfamous', () => {
     selectedNpc,
     filteredDeck,
     drawnHand,
+    reviewed,
+    reviewFilter,
+    reviewWarning,
+    reviewDeck,
+    loadReviewProgress,
+    setReviewed,
+    nextUnreviewed,
     topSize,
     me,
     pickOrigin,

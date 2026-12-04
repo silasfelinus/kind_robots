@@ -134,7 +134,16 @@ assert.equal(findSharePreview('/art-archive'), null)
 assert.equal(findSharePreview('/play/memory-dungeon'), null)
 // 2026-11-20 PT: both public games shared as "Kind Robots" / "Welcome to Kind
 // Robots" or "Ruler Hooked" with the generic arcade splash.
-assert.equal(findSharePreview('/play/chessweeper')?.title, 'Chessweeper')
+const chessweeperPreview = findSharePreview('/play/chessweeper')
+assert.equal(chessweeperPreview?.title, 'Chessweeper: Triple Threat')
+assert.match(
+  chessweeperPreview?.description ?? '',
+  /chess, sweep mines, and dodge discs/,
+)
+assert.equal(
+  findSharePreview('/play/chessweeper?mode=classic'),
+  chessweeperPreview,
+)
 assert.equal(
   findSharePreview('/play/ruler-hooked')?.title,
   'The Ruler Is Hooked',

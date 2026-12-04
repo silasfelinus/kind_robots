@@ -12,7 +12,10 @@ import {
   createHeroine,
   type Heroine,
 } from './savePlumberHeroine'
-import { BLUEBELL_GEN2_ART } from './savePlumberArtDelivery'
+import {
+  BLUEBELL_GEN2_ART,
+  FOREMAN_DELIVERY_CANDIDATES,
+} from './savePlumberArtDelivery'
 
 const ROOT = '/images/arcade/save-the-plumber'
 
@@ -199,13 +202,16 @@ const keyed = new Map<string, KeyedSprite | null>()
  * Remove the flat background a sprite was painted on: flood-fill from every
  * border pixel through pixels close to the border colour, fade the fringe,
  * then crop to what is left. Interior whites (eyes, highlights) survive
- * because they are not connected to the border.
+ * because they are not connected to the border. A positive `pocketArea` also
+ * clears enclosed backdrop of at least that many pixels, for art whose
+ * backdrop shows through a closed gap such as wheel spokes.
  */
 export function keyOutBackground(
   data: Uint8ClampedArray,
   width: number,
   height: number,
   tolerance = 46,
+  pocketArea = 0,
 ): { left: number; top: number; right: number; bottom: number } | null {
   const at = (i: number) => i * 4
   const corners = [0, width - 1, (height - 1) * width, height * width - 1]
@@ -251,6 +257,29 @@ export function keyOutBackground(
     if (y > 0) push(i - width)
     if (y < height - 1) push(i + width)
   }
+  if (pocketArea > 0) {
+    const join = (i: number) => {
+      if (seen[i] || distance(i) > tolerance) return
+      seen[i] = 1
+      stack.push(i)
+    }
+    for (let start = 0; start < width * height; start++) {
+      join(start)
+      const pocket: number[] = []
+      while (stack.length) {
+        const i = stack.pop()!
+        pocket.push(i)
+        const x = i % width
+        const y = (i - x) / width
+        if (x > 0) join(i - 1)
+        if (x < width - 1) join(i + 1)
+        if (y > 0) join(i - width)
+        if (y < height - 1) join(i + width)
+      }
+      if (pocket.length >= pocketArea)
+        for (const i of pocket) data[at(i) + 3] = 0
+    }
+  }
   let left = width
   let top = height
   let right = -1
@@ -280,6 +309,17 @@ export function keyOutBackground(
   return right < 0 ? null : { left, top, right, bottom }
 }
 
+// Foreman Flange rides a spoked wheel, so backdrop is sealed between the
+// spokes; the rest of the roster's backdrop touches the border everywhere.
+const SEALED_BACKDROP_AREA = new Map<string, number>(
+  Object.values(FOREMAN_DELIVERY_CANDIDATES).map((keeper) => [keeper.path, 12]),
+)
+
+/** Enclosed backdrop of at least this many keyed pixels is cleared; 0 = none. */
+export function plumberSpritePocketArea(src: string): number {
+  return SEALED_BACKDROP_AREA.get(src) ?? 0
+}
+
 /** A delivered sprite with its background keyed out, once loaded; else null. */
 export function keyedSprite(src: string): KeyedSprite | null {
   const cached = keyed.get(src)
@@ -299,7 +339,13 @@ export function keyedSprite(src: string): KeyedSprite | null {
   }
   wg.drawImage(img, 0, 0, w, h)
   const pixels = wg.getImageData(0, 0, w, h)
-  const box = keyOutBackground(pixels.data, w, h)
+  const box = keyOutBackground(
+    pixels.data,
+    w,
+    h,
+    undefined,
+    plumberSpritePocketArea(src),
+  )
   if (!box) {
     keyed.set(src, null)
     return null

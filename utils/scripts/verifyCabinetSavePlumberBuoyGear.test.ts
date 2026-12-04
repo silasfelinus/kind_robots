@@ -1,5 +1,10 @@
 import assert from 'node:assert/strict'
-import { CAMPAIGN, parseStage, TILE } from '../arcade/games/savePlumberLevels'
+import {
+  CAMPAIGN,
+  parseStage,
+  TILE,
+  wharfCol,
+} from '../arcade/games/savePlumberLevels'
 import { HERO_TALL, PlumberRun } from '../arcade/games/savePlumberPreview'
 import { emptyInput, type ArcadeButton } from '../arcade/types'
 
@@ -9,7 +14,7 @@ import { emptyInput, type ArcadeButton } from '../arcade/types'
 const def = CAMPAIGN.find((stage) => stage.code === '2-1')!
 assert.equal(def.buoyGear, true, '2-1 hangs its Gear on a buoy chain')
 const gearSpawn = parseStage(def).spawns.find((spawn) => spawn.kind === 'gear')!
-assert.deepEqual([gearSpawn.col, gearSpawn.row], [257, 12])
+assert.deepEqual([gearSpawn.col, gearSpawn.row], [wharfCol(257), 12])
 assert.equal(
   CAMPAIGN.filter((stage) => stage.buoyGear).length,
   1,
@@ -84,23 +89,24 @@ function mountedAt(col: number) {
 
 // Plain moves fall short: no Gurgle water means no spout, and the jump peaks
 // well below the buoy.
-const dry = mountedAt(255)
-walkTo(dry, 257)
+const dry = mountedAt(wharfCol(255))
+walkTo(dry, wharfCol(257))
 const dryTop = jump(dry, 20)
 assert.equal(dry.gear?.taken, false, 'a plain jump misses the buoy Gear')
 assert.ok(dryTop - 12 > dry.gear!.y, 'the plain jump peaks below the Gear')
 
 // Swim the wharf pool to charge Gurgle, climb out, then spout-hop.
-const run = mountedAt(241)
-for (let i = 0; i < 200 && run.hero.x < 248 * TILE; i++) frame(run, ['right'])
+const run = mountedAt(wharfCol(241))
+for (let i = 0; i < 200 && run.hero.x < wharfCol(248) * TILE; i++)
+  frame(run, ['right'])
 assert.equal(run.gurgle?.water, true, 'the wharf pool charges the spout hop')
 // Paddle east and launch out of the pool onto the far bank, pressing A only
 // on the water so the spout charge is kept for the buoy.
-for (let i = 0; i < 300 && run.hero.x < 255 * TILE; i++) {
+for (let i = 0; i < 300 && run.hero.x < wharfCol(255) * TILE; i++) {
   const afloat = run.hero.y + HERO_TALL > 21 * TILE + 4
   frame(run, ['right', 'a'], afloat && i % 12 === 0 ? ['a'] : [])
 }
-walkTo(run, 257)
+walkTo(run, wharfCol(257))
 assert.equal(run.gurgle?.water, true, 'the charge survives the climb out')
 const deaths = run.deaths
 const score = run.score

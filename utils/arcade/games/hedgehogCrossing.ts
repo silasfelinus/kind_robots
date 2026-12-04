@@ -19,7 +19,15 @@
 // heron fishing the creek from level 6, and new mixes every level past 11.
 
 import { drawText } from '../font'
-import { BIG_CROSSINGS, BIG_START, BIG_CHECKPOINTS, BIG_TIME, PANTRY, emptyPantry, readHedgeSave } from '../hedgehogCrossing/journey'
+import {
+  BIG_CROSSINGS,
+  BIG_START,
+  BIG_CHECKPOINTS,
+  BIG_TIME,
+  PANTRY,
+  emptyPantry,
+  readHedgeSave,
+} from '../hedgehogCrossing/journey'
 import type { BigKind, HedgeSave, Pantry } from '../hedgehogCrossing/journey'
 import {
   BOT_MERGE,
@@ -1180,163 +1188,288 @@ class BigCrossing {
   failed = false
   done = false
   best = BIG_START
-  followers: {x:number;row:number}[] = []
+  followers: { x: number; row: number }[] = []
   picked = new Set<number>()
-  constructor(readonly kind: BigKind, private readonly rng:()=>number, private readonly sound:ArcadeGameOptions['sound'], private readonly pantry:Pantry) {
-    const plan=BIG_CROSSINGS[kind]
-    this.title=plan.title
-    const esc=escalation(kind==='ring'?4:6)
-    this.time=BIG_TIME+pantry.time*300
-    this.lanes=plan.lanes.map(spec=>({...spec,things:LANE_BEHAVIOURS[spec.kind].spawn(spec,esc,rng),vx:spec.speed*spec.dir}))
+  constructor(
+    readonly kind: BigKind,
+    private readonly rng: () => number,
+    private readonly sound: ArcadeGameOptions['sound'],
+    private readonly pantry: Pantry,
+  ) {
+    const plan = BIG_CROSSINGS[kind]
+    this.title = plan.title
+    const esc = escalation(kind === 'ring' ? 4 : 6)
+    this.time = BIG_TIME + pantry.time * 300
+    this.lanes = plan.lanes.map((spec) => ({
+      ...spec,
+      things: LANE_BEHAVIOURS[spec.kind].spawn(spec, esc, rng),
+      vx: spec.speed * spec.dir,
+    }))
   }
-  private lane(row:number){return this.lanes.find(l=>l.row===row)}
-  private safe(row:number,x:number,dt=0) {
-    if(x<4||x>W-4||row<0||row>BIG_START)return false
-    const lane=this.lane(row)
-    if(!lane)return true
-    const rule=LANE_BEHAVIOURS[lane.kind]
-    const met=lane.things.map(t=>rule.touch(lane,dt?rule.project(lane,t,dt):t,x,row,this.tick+dt,0))
-    return LANE_KINDS[lane.kind].half==='road'?!met.includes('hit'):met.includes('ride')&&!met.includes('bite')
+  private lane(row: number) {
+    return this.lanes.find((l) => l.row === row)
+  }
+  private safe(row: number, x: number, dt = 0) {
+    if (x < 4 || x > W - 4 || row < 0 || row > BIG_START) return false
+    const lane = this.lane(row)
+    if (!lane) return true
+    const rule = LANE_BEHAVIOURS[lane.kind]
+    const met = lane.things.map((t) =>
+      rule.touch(
+        lane,
+        dt ? rule.project(lane, t, dt) : t,
+        x,
+        row,
+        this.tick + dt,
+        0,
+      ),
+    )
+    return LANE_KINDS[lane.kind].half === 'road'
+      ? !met.includes('hit')
+      : met.includes('ride') && !met.includes('bite')
   }
   reset() {
-    this.row=this.checkpoint
-    this.x=this.checkpointX
-    this.camera=Math.max(0,this.row*TILE-220)
-    this.time=BIG_TIME+this.pantry.time*300
-    this.hop=null
-    this.wait=0
-    this.cool=0
-    this.failed=false
-    this.followers=[]
+    this.row = this.checkpoint
+    this.x = this.checkpointX
+    this.camera = Math.max(0, this.row * TILE - 220)
+    this.time = BIG_TIME + this.pantry.time * 300
+    this.hop = null
+    this.wait = 0
+    this.cool = 0
+    this.failed = false
+    this.followers = []
     // Recollect lost hoglets, including after a checkpoint restart.
     this.picked.clear()
   }
-  private move(dx:number,dy:number,dash:boolean) {
-    const row=this.row+dy
-    const x=this.x+dx*TILE
-    if(row<0||row>BIG_START||x<10||x>W-10)return
-    this.hop={fromX:this.x,fromRow:this.row,toX:x,toRow:row,t:0,ticks:dash?DASH_TICKS:HOP_TICKS,dash}
-    if(dash)this.cool=this.pantry.dash?90:DASH_COOLDOWN
+  private move(dx: number, dy: number, dash: boolean) {
+    const row = this.row + dy
+    const x = this.x + dx * TILE
+    if (row < 0 || row > BIG_START || x < 10 || x > W - 10) return
+    this.hop = {
+      fromX: this.x,
+      fromRow: this.row,
+      toX: x,
+      toRow: row,
+      t: 0,
+      ticks: dash ? DASH_TICKS : HOP_TICKS,
+      dash,
+    }
+    if (dash) this.cool = this.pantry.dash ? 90 : DASH_COOLDOWN
     this.sound.play('blip')
   }
   private land() {
-    const hop=this.hop!
-    this.x=hop.toX
-    this.row=hop.toRow
-    this.hop=null
-    this.wait=HOP_REPEAT
-    if(!this.safe(this.row,this.x)){this.failed=true;this.sound.play('die');return}
-    let last={x:hop.fromX,row:hop.fromRow}
-    this.followers=this.followers.flatMap(h=>{
-      const old={...h}
-      const next=last
-      last=old
-      return this.safe(next.row,next.x)?[next]:[]
+    const hop = this.hop!
+    this.x = hop.toX
+    this.row = hop.toRow
+    this.hop = null
+    this.wait = HOP_REPEAT
+    if (!this.safe(this.row, this.x)) {
+      this.failed = true
+      this.sound.play('die')
+      return
+    }
+    let last = { x: hop.fromX, row: hop.fromRow }
+    this.followers = this.followers.flatMap((h) => {
+      const old = { ...h }
+      const next = last
+      last = old
+      return this.safe(next.row, next.x) ? [next] : []
     })
-    const checkpoint = BIG_CHECKPOINTS.find(row=>row===this.row)
-    if(checkpoint!==undefined&&checkpoint<this.checkpoint){
-      this.checkpoint=checkpoint
-      this.checkpointX=this.x
-      this.time=BIG_TIME+this.pantry.time*300
+    const checkpoint = BIG_CHECKPOINTS.find((row) => row === this.row)
+    if (checkpoint !== undefined && checkpoint < this.checkpoint) {
+      this.checkpoint = checkpoint
+      this.checkpointX = this.x
+      this.time = BIG_TIME + this.pantry.time * 300
       this.sound.play('pickup')
     }
-    if([35,24,12].includes(this.row)&&!this.picked.has(this.row)){
+    if ([35, 24, 12].includes(this.row) && !this.picked.has(this.row)) {
       this.picked.add(this.row)
-      this.followers.push({x:this.x,row:this.row})
+      this.followers.push({ x: this.x, row: this.row })
       this.sound.play('pickup')
     }
-    this.best=Math.min(this.best,this.row)
-    if(this.row===0){this.done=true;this.sound.play('level')}
+    this.best = Math.min(this.best, this.row)
+    if (this.row === 0) {
+      this.done = true
+      this.sound.play('level')
+    }
   }
-  private pilot():InputFrame {
-    const held={up:false,down:false,left:false,right:false,a:false,b:false,start:false}
-    const frame:InputFrame={held,pressed:{...held}}
-    if(this.hop||this.wait>0)return frame
-    const current=this.lane(this.row)
-    const drift=current&&LANE_KINDS[current.kind].half==='creek'?current.vx:0
-    const x=this.x+drift
-    if(this.safe(this.row-1,x,HOP_TICKS+1)){held.up=true;return frame}
-    for(const d of [-1,1])if(this.safe(this.row,x+d*TILE,HOP_TICKS)&&this.safe(this.row-1,x+d*TILE,HOP_TICKS*2+HOP_REPEAT)){
-      if(d<0)held.left=true
-      else held.right=true
+  private pilot(): InputFrame {
+    const held = {
+      up: false,
+      down: false,
+      left: false,
+      right: false,
+      a: false,
+      b: false,
+      start: false,
+    }
+    const frame: InputFrame = { held, pressed: { ...held } }
+    if (this.hop || this.wait > 0) return frame
+    const current = this.lane(this.row)
+    const drift =
+      current && LANE_KINDS[current.kind].half === 'creek' ? current.vx : 0
+    const x = this.x + drift
+    if (this.safe(this.row - 1, x, HOP_TICKS + 1)) {
+      held.up = true
       return frame
     }
+    for (const d of [-1, 1])
+      if (
+        this.safe(this.row, x + d * TILE, HOP_TICKS) &&
+        this.safe(this.row - 1, x + d * TILE, HOP_TICKS * 2 + HOP_REPEAT)
+      ) {
+        if (d < 0) held.left = true
+        else held.right = true
+        return frame
+      }
     return frame
   }
-  update(input:InputFrame,demo:boolean) {
-    if(this.done||this.failed)return
+  update(input: InputFrame, demo: boolean) {
+    if (this.done || this.failed) return
     this.tick++
-    const world:LaneWorld={rng:this.rng,laneAt:(r)=>this.lane(r),occupants:(r)=>this.lane(r)?.things??[]}
-    for(const lane of this.lanes)LANE_BEHAVIOURS[lane.kind].step(lane,world)
-    if(--this.time<=0){this.failed=true;this.sound.play('die');return}
-    if(this.cool>0)this.cool--
-    if(this.hop){
-      const hop=this.hop
+    const world: LaneWorld = {
+      rng: this.rng,
+      laneAt: (r) => this.lane(r),
+      occupants: (r) => this.lane(r)?.things ?? [],
+    }
+    for (const lane of this.lanes) LANE_BEHAVIOURS[lane.kind].step(lane, world)
+    if (--this.time <= 0) {
+      this.failed = true
+      this.sound.play('die')
+      return
+    }
+    if (this.cool > 0) this.cool--
+    if (this.hop) {
+      const hop = this.hop
       hop.t++
-      this.x=hop.fromX+(hop.toX-hop.fromX)*hop.t/hop.ticks
-      if(hop.t>=hop.ticks)this.land()
+      this.x = hop.fromX + ((hop.toX - hop.fromX) * hop.t) / hop.ticks
+      if (hop.t >= hop.ticks) this.land()
     } else {
-      const lane=this.lane(this.row)
-      if(lane&&LANE_KINDS[lane.kind].half==='creek')this.x+=lane.vx
-      if(!this.safe(this.row,this.x)){this.failed=true;this.sound.play('die');return}
-      if(this.wait>0)this.wait--
-      else{
-        const f=demo?this.pilot():input
-        if(f.pressed.b&&this.cool===0&&this.row>=2&&!BIG_CHECKPOINTS.some(r=>r===this.row-1))this.move(0,-2,true)
-        else if(f.held.up||f.pressed.a||f.held.a)this.move(0,-1,false)
-        else if(f.held.down)this.move(0,1,false)
-        else if(f.held.left)this.move(-1,0,false)
-        else if(f.held.right)this.move(1,0,false)
+      const lane = this.lane(this.row)
+      if (lane && LANE_KINDS[lane.kind].half === 'creek') this.x += lane.vx
+      if (!this.safe(this.row, this.x)) {
+        this.failed = true
+        this.sound.play('die')
+        return
+      }
+      if (this.wait > 0) this.wait--
+      else {
+        const f = demo ? this.pilot() : input
+        if (
+          f.pressed.b &&
+          this.cool === 0 &&
+          this.row >= 2 &&
+          !BIG_CHECKPOINTS.some((r) => r === this.row - 1)
+        )
+          this.move(0, -2, true)
+        else if (f.held.up || f.pressed.a || f.held.a) this.move(0, -1, false)
+        else if (f.held.down) this.move(0, 1, false)
+        else if (f.held.left) this.move(-1, 0, false)
+        else if (f.held.right) this.move(1, 0, false)
       }
     }
-    const y=this.hop?this.hop.fromRow+(this.hop.toRow-this.hop.fromRow)*this.hop.t/this.hop.ticks:this.row
-    const want=Math.max(0,Math.min(BIG_START*TILE-240,y*TILE-150))
-    this.camera+=(want-this.camera)*0.16
+    const y = this.hop
+      ? this.hop.fromRow +
+        ((this.hop.toRow - this.hop.fromRow) * this.hop.t) / this.hop.ticks
+      : this.row
+    const want = Math.max(0, Math.min(BIG_START * TILE - 240, y * TILE - 150))
+    this.camera += (want - this.camera) * 0.16
   }
-  render(g:CanvasRenderingContext2D,score:number,lives:number) {
-    g.fillStyle=RAMPS.night[0]
-    g.fillRect(0,0,W,H)
+  render(g: CanvasRenderingContext2D, score: number, lives: number) {
+    g.fillStyle = RAMPS.night[0]
+    g.fillRect(0, 0, W, H)
     g.save()
-    g.beginPath();g.rect(0,28,W,H-56);g.clip()
-    g.translate(0,-this.camera)
-    for(let row=0;row<=BIG_START;row++){
-      const y=rowY(row)
-      if(y-this.camera<-TILE||y-this.camera>H+TILE)continue
-      const lane=this.lane(row)
-      const checkpoint=BIG_CHECKPOINTS.some(r=>r===row)
-      g.fillStyle=lane?LANE_KINDS[lane.kind].half==='creek'?RAMPS.water[2]:RAMPS.steel[1]:RAMPS.leaf[2]
-      g.fillRect(0,y,W,TILE)
-      if(lane&&LANE_KINDS[lane.kind].half==='road'){
-        g.fillStyle=RAMPS.steel[3]
-        for(let x=0;x<W;x+=30)g.fillRect(x,y+TILE-2,15,1)
+    g.beginPath()
+    g.rect(0, 28, W, H - 56)
+    g.clip()
+    g.translate(0, -this.camera)
+    for (let row = 0; row <= BIG_START; row++) {
+      const y = rowY(row)
+      if (y - this.camera < -TILE || y - this.camera > H + TILE) continue
+      const lane = this.lane(row)
+      const checkpoint = BIG_CHECKPOINTS.some((r) => r === row)
+      g.fillStyle = lane
+        ? LANE_KINDS[lane.kind].half === 'creek'
+          ? RAMPS.water[2]
+          : RAMPS.steel[1]
+        : RAMPS.leaf[2]
+      g.fillRect(0, y, W, TILE)
+      if (lane && LANE_KINDS[lane.kind].half === 'road') {
+        g.fillStyle = RAMPS.steel[3]
+        for (let x = 0; x < W; x += 30) g.fillRect(x, y + TILE - 2, 15, 1)
       }
-      if(lane&&LANE_KINDS[lane.kind].half==='creek'){
-        g.fillStyle=RAMPS.water[3]
-        for(let x=0;x<W;x+=25)g.fillRect((x+this.tick/3)%W,y+10,10,1)
+      if (lane && LANE_KINDS[lane.kind].half === 'creek') {
+        g.fillStyle = RAMPS.water[3]
+        for (let x = 0; x < W; x += 25)
+          g.fillRect((x + this.tick / 3) % W, y + 10, 10, 1)
       }
-      if(checkpoint){
-        hudPanel(g,8,y+1,W-16,18,RAMPS.leaf)
-        drawText(g,row===BIG_START?'START':'CHECKPOINT '+(row===24?'1':'2'),W/2,y+6,{align:'center',color:RAMPS.gold[4]})
+      if (checkpoint) {
+        hudPanel(g, 8, y + 1, W - 16, 18, RAMPS.leaf)
+        drawText(
+          g,
+          row === BIG_START
+            ? 'START'
+            : 'CHECKPOINT ' + (row === 24 ? '1' : '2'),
+          W / 2,
+          y + 6,
+          { align: 'center', color: RAMPS.gold[4] },
+        )
       }
-      if(row===0)drawText(g,'FAMILY HOME',W/2,y+6,{align:'center',color:RAMPS.gold[4],outline:INK})
-      if([35,24,12].includes(row)&&!this.picked.has(row))drawSprite(g,HOGLET,W/2,y+TILE/2)
-      if(lane)for(const thing of lane.things)LANE_BEHAVIOURS[lane.kind].draw(g,lane,thing,this.tick)
+      if (row === 0)
+        drawText(g, 'FAMILY HOME', W / 2, y + 6, {
+          align: 'center',
+          color: RAMPS.gold[4],
+          outline: INK,
+        })
+      if ([35, 24, 12].includes(row) && !this.picked.has(row))
+        drawSprite(g, HOGLET, W / 2, y + TILE / 2)
+      if (lane)
+        for (const thing of lane.things)
+          LANE_BEHAVIOURS[lane.kind].draw(g, lane, thing, this.tick)
     }
-    for(const h of this.followers)drawSprite(g,HOGLET,h.x,rowY(h.row)+TILE/2)
-    const y=this.hop?this.hop.fromRow+(this.hop.toRow-this.hop.fromRow)*this.hop.t/this.hop.ticks:this.row
-    const lift=this.hop?Math.sin(Math.PI*this.hop.t/this.hop.ticks)*8:0
-    dropShadow(g,this.x,rowY(y)+TILE-3,8,2)
-    drawSprite(g,HOG_SPRITES.up[this.hop?1:0],this.x,rowY(y)+TILE/2-lift)
+    for (const h of this.followers)
+      drawSprite(g, HOGLET, h.x, rowY(h.row) + TILE / 2)
+    const y = this.hop
+      ? this.hop.fromRow +
+        ((this.hop.toRow - this.hop.fromRow) * this.hop.t) / this.hop.ticks
+      : this.row
+    const lift = this.hop
+      ? Math.sin((Math.PI * this.hop.t) / this.hop.ticks) * 8
+      : 0
+    dropShadow(g, this.x, rowY(y) + TILE - 3, 8, 2)
+    drawSprite(
+      g,
+      HOG_SPRITES.up[this.hop ? 1 : 0],
+      this.x,
+      rowY(y) + TILE / 2 - lift,
+    )
     g.restore()
-    hudPanel(g,2,2,W-4,24,RAMPS.night)
-    drawText(g,this.title,W/2,6,{align:'center',color:RAMPS.gold[4]})
-    drawText(g,'SCORE '+score,7,16,{color:RAMPS.cream[4]})
-    drawText(g,'HOGS '+lives,W-7,16,{align:'right',color:RAMPS.cream[4]})
-    hudPanel(g,2,H-27,W-4,25,RAMPS.leaf)
-    drawText(g,'TIME '+Math.ceil(this.time/60)+'  PARADE '+this.followers.length,8,H-21,{color:RAMPS.cream[4]})
-    drawText(g,'ROW '+(BIG_START-this.row)+'/'+BIG_START,W-8,H-21,{align:'right',color:RAMPS.gold[4]})
-    g.fillStyle=RAMPS.night[1];g.fillRect(8,H-10,W-16,4)
-    g.fillStyle=RAMPS.gold[3];g.fillRect(8,H-10,(W-16)*(BIG_START-this.row)/BIG_START,4)
+    hudPanel(g, 2, 2, W - 4, 24, RAMPS.night)
+    drawText(g, this.title, W / 2, 6, { align: 'center', color: RAMPS.gold[4] })
+    drawText(g, 'SCORE ' + score, 7, 16, { color: RAMPS.cream[4] })
+    drawText(g, 'HOGS ' + lives, W - 7, 16, {
+      align: 'right',
+      color: RAMPS.cream[4],
+    })
+    hudPanel(g, 2, H - 27, W - 4, 25, RAMPS.leaf)
+    drawText(
+      g,
+      'TIME ' + Math.ceil(this.time / 60) + '  PARADE ' + this.followers.length,
+      8,
+      H - 21,
+      { color: RAMPS.cream[4] },
+    )
+    drawText(
+      g,
+      'ROW ' + (BIG_START - this.row) + '/' + BIG_START,
+      W - 8,
+      H - 21,
+      { align: 'right', color: RAMPS.gold[4] },
+    )
+    g.fillStyle = RAMPS.night[1]
+    g.fillRect(8, H - 10, W - 16, 4)
+    g.fillStyle = RAMPS.gold[3]
+    g.fillRect(8, H - 10, ((W - 16) * (BIG_START - this.row)) / BIG_START, 4)
   }
 }
 
@@ -1414,63 +1547,102 @@ class HedgehogCrossing implements ArcadeGameInstance {
     this.offer = this.demo ? null : readHedgeSave(options.resume)
     this.stored = this.offer
     this.startLevel(1)
-    if(this.offer&&!this.interactive)this.resumeJourney()
+    if (this.offer && !this.interactive) this.resumeJourney()
   }
 
   get music() {
-    if(this.offer||this.pantryOpen||this.over)return null
-    return crossingMusic(this.level,this.big ? this.big.row < 24 : this.row < MEDIAN_ROW)
+    if (this.offer || this.pantryOpen || this.over) return null
+    return crossingMusic(
+      this.level,
+      this.big ? this.big.row < 24 : this.row < MEDIAN_ROW,
+    )
   }
 
-  get save(){return this.demo?null:this.stored}
-  get menuOpen(){return !!this.offer||this.pantryOpen}
-  private checkpointJourney(){
-    if(this.demo||this.offer||(this.level-1)%5!==0)return
-    this.stored={v:1,level:this.level,score:this.score,lives:this.lives,acorns:this.acorns,pantry:{...this.pantry},continued:false,golden:[...this.golden]}
+  get save() {
+    return this.demo ? null : this.stored
   }
-  private resumeJourney(){
-    const saved=this.offer
-    if(!saved)return
-    this.offer=null
-    this.score=saved.continued?0:saved.score
-    this.lives=saved.continued?START_LIVES:saved.lives
-    this.nextExtra=(Math.floor(this.score/EXTRA_EVERY)+1)*EXTRA_EVERY
-    this.acorns=saved.acorns
-    this.pantry={...saved.pantry}
-    this.golden=[...saved.golden]
+  get menuOpen() {
+    return !!this.offer || this.pantryOpen
+  }
+  private checkpointJourney() {
+    if (this.demo || this.offer || (this.level - 1) % 5 !== 0) return
+    this.stored = {
+      v: 1,
+      level: this.level,
+      score: this.score,
+      lives: this.lives,
+      acorns: this.acorns,
+      pantry: { ...this.pantry },
+      continued: false,
+      golden: [...this.golden],
+    }
+  }
+  private resumeJourney() {
+    const saved = this.offer
+    if (!saved) return
+    this.offer = null
+    this.score = saved.continued ? 0 : saved.score
+    this.lives = saved.continued ? START_LIVES : saved.lives
+    this.nextExtra = (Math.floor(this.score / EXTRA_EVERY) + 1) * EXTRA_EVERY
+    this.acorns = saved.acorns
+    this.pantry = { ...saved.pantry }
+    this.golden = [...saved.golden]
     this.startLevel(saved.level)
   }
-  private updatePantry(input:InputFrame){
-    const count=PANTRY.length+1
-    if(input.pressed.up)this.pantryCursor=(this.pantryCursor+count-1)%count
-    if(input.pressed.down)this.pantryCursor=(this.pantryCursor+1)%count
-    if(!input.pressed.a&&!input.pressed.start)return
-    const item=PANTRY[this.pantryCursor]
-    if(!item){this.pantryOpen=false;this.startLevel(this.level+1);return}
-    const cap=item.id==='time'?3:1
-    if(item.id!=='spare'&&this.pantry[item.id]>=cap){this.pantryNote='ALREADY FITTED';return}
-    if(this.acorns<item.price){this.pantryNote='NOT ENOUGH ACORNS';return}
-    this.acorns-=item.price
-    if(item.id==='spare')this.lives++
+  private updatePantry(input: InputFrame) {
+    const count = PANTRY.length + 1
+    if (input.pressed.up)
+      this.pantryCursor = (this.pantryCursor + count - 1) % count
+    if (input.pressed.down) this.pantryCursor = (this.pantryCursor + 1) % count
+    if (!input.pressed.a && !input.pressed.start) return
+    const item = PANTRY[this.pantryCursor]
+    if (!item) {
+      this.pantryOpen = false
+      this.startLevel(this.level + 1)
+      return
+    }
+    const cap = item.id === 'time' ? 3 : 1
+    if (item.id !== 'spare' && this.pantry[item.id] >= cap) {
+      this.pantryNote = 'ALREADY FITTED'
+      return
+    }
+    if (this.acorns < item.price) {
+      this.pantryNote = 'NOT ENOUGH ACORNS'
+      return
+    }
+    this.acorns -= item.price
+    if (item.id === 'spare') this.lives++
     else this.pantry[item.id]++
-    this.pantryNote='READY FOR THE ROAD!'
+    this.pantryNote = 'READY FOR THE ROAD!'
     this.sound.play('pickup')
   }
-  private finishBig(){
-    const big=this.big!
-    const district=Math.ceil(this.level/5)
-    if(big.followers.length===3&&!this.golden.includes(district))this.golden.push(district)
-    this.addScore(3000+paradeBonus(big.followers.length),W/2,100)
-    if(!this.demo)this.acorns=Math.min(999,this.acorns+4+big.followers.length)
-    if(this.interactive){this.pantryOpen=true;this.pantryCursor=0;this.pantryNote='CROSSING COMPLETE'}
-    else this.startLevel(this.level+1)
+  private finishBig() {
+    const big = this.big!
+    const district = Math.ceil(this.level / 5)
+    if (big.followers.length === 3 && !this.golden.includes(district))
+      this.golden.push(district)
+    this.addScore(3000 + paradeBonus(big.followers.length), W / 2, 100)
+    if (!this.demo)
+      this.acorns = Math.min(999, this.acorns + 4 + big.followers.length)
+    if (this.interactive) {
+      this.pantryOpen = true
+      this.pantryCursor = 0
+      this.pantryNote = 'CROSSING COMPLETE'
+    } else this.startLevel(this.level + 1)
   }
 
   // --- setup -------------------------------------------------------------------
 
   private startLevel(level: number) {
     this.level = level
-    this.big = legOneCrossing(level)?.big ? new BigCrossing(level===5?'ring':'fair',this.rng,this.sound,this.pantry):null
+    this.big = legOneCrossing(level)?.big
+      ? new BigCrossing(
+          level === 5 ? 'ring' : 'fair',
+          this.rng,
+          this.sound,
+          this.pantry,
+        )
+      : null
     this.special = specialFor(level)
     this.wormSnack = null
     this.magpie = null
@@ -1610,12 +1782,27 @@ class HedgehogCrossing implements ArcadeGameInstance {
     if (this.banner && --this.banner.ticks <= 0)
       this.banner = this.bannerQueue.shift() ?? null
     if (this.over) return
-    if(this.offer){if(input.pressed.a||input.pressed.start)this.resumeJourney();else if(input.pressed.b){this.offer=null;this.checkpointJourney()}return}
-    if(this.pantryOpen){this.updatePantry(input);return}
-    if(this.big){
-      this.big.update(input,this.demo)
-      if(this.big.failed){this.lives--;if(this.lives<=0){this.over=true;if(this.stored)this.stored={...this.stored,continued:true}}else this.big.reset()}
-      else if(this.big.done)this.finishBig()
+    if (this.offer) {
+      if (input.pressed.a || input.pressed.start) this.resumeJourney()
+      else if (input.pressed.b) {
+        this.offer = null
+        this.checkpointJourney()
+      }
+      return
+    }
+    if (this.pantryOpen) {
+      this.updatePantry(input)
+      return
+    }
+    if (this.big) {
+      this.big.update(input, this.demo)
+      if (this.big.failed) {
+        this.lives--
+        if (this.lives <= 0) {
+          this.over = true
+          if (this.stored) this.stored = { ...this.stored, continued: true }
+        } else this.big.reset()
+      } else if (this.big.done) this.finishBig()
       return
     }
     const controls = this.demo ? this.demoInput() : input
@@ -1634,7 +1821,7 @@ class HedgehogCrossing implements ArcadeGameInstance {
       if (--this.dead === 0) {
         if (this.lives <= 0) {
           this.over = true
-          if(this.stored)this.stored={...this.stored,continued:true}
+          if (this.stored) this.stored = { ...this.stored, continued: true }
           this.bannerQueue = []
           this.banner = { text: 'GAME OVER', ticks: 9999 }
         } else {
@@ -1702,7 +1889,7 @@ class HedgehogCrossing implements ArcadeGameInstance {
       Math.abs(this.hx - this.wormSnack.x) < 12
     ) {
       this.addScore(300, this.hx, rowY(MEDIAN_ROW))
-      if(!this.demo)this.acorns=Math.min(999,this.acorns+1)
+      if (!this.demo) this.acorns = Math.min(999, this.acorns + 1)
       this.wormSnack = null
       this.magpie = null
       this.sound.play('pickup')
@@ -2042,7 +2229,7 @@ class HedgehogCrossing implements ArcadeGameInstance {
       this.addScore(LADYBUG_POINTS, burrowX(burrow), rowY(1))
     }
     this.home[burrow] = true
-    if(!this.demo)this.acorns=Math.min(999,this.acorns+1)
+    if (!this.demo) this.acorns = Math.min(999, this.acorns + 1)
     const timeBonus = 10 * Math.floor(this.time / 30)
     const line = this.parade.length
     this.addScore(
@@ -2395,8 +2582,14 @@ class HedgehogCrossing implements ArcadeGameInstance {
   // --- render -------------------------------------------------------------------
 
   render(g: CanvasRenderingContext2D) {
-    if(this.offer||this.pantryOpen){this.renderJourneyMenu(g);return}
-    if(this.big){this.big.render(g,this.score,this.lives);return}
+    if (this.offer || this.pantryOpen) {
+      this.renderJourneyMenu(g)
+      return
+    }
+    if (this.big) {
+      this.big.render(g, this.score, this.lives)
+      return
+    }
     this.renderGround(g)
     this.renderCreek(g)
     for (const lane of this.lanes) {
@@ -2435,26 +2628,68 @@ class HedgehogCrossing implements ArcadeGameInstance {
     this.renderHud(g)
   }
 
-  private renderJourneyMenu(g:CanvasRenderingContext2D){
-    bandedGradient(g,0,0,W,H,[RAMPS.night[0],RAMPS.leaf[1]],12)
-    hudPanel(g,12,20,W-24,H-40,RAMPS.earth)
-    if(this.offer){
-      drawText(g,'WELCOME HOME',W/2,65,{scale:2,align:'center',color:RAMPS.gold[4]})
-      drawText(g,'REGION '+Math.ceil(this.offer.level/5),W/2,101,{align:'center',color:RAMPS.cream[4]})
-      drawText(g,'A CONTINUE   B NEW JOURNEY',W/2,143,{align:'center',color:RAMPS.gold[4]})
+  private renderJourneyMenu(g: CanvasRenderingContext2D) {
+    bandedGradient(g, 0, 0, W, H, [RAMPS.night[0], RAMPS.leaf[1]], 12)
+    hudPanel(g, 12, 20, W - 24, H - 40, RAMPS.earth)
+    if (this.offer) {
+      drawText(g, 'WELCOME HOME', W / 2, 65, {
+        scale: 2,
+        align: 'center',
+        color: RAMPS.gold[4],
+      })
+      drawText(g, 'REGION ' + Math.ceil(this.offer.level / 5), W / 2, 101, {
+        align: 'center',
+        color: RAMPS.cream[4],
+      })
+      drawText(g, 'A CONTINUE   B NEW JOURNEY', W / 2, 143, {
+        align: 'center',
+        color: RAMPS.gold[4],
+      })
       return
     }
-    drawText(g,'BURROW PANTRY',W/2,34,{scale:2,align:'center',color:RAMPS.gold[4]})
-    drawText(g,'ACORNS '+this.acorns,W/2,55,{align:'center',color:RAMPS.cream[4]})
-    for(let i=0;i<=PANTRY.length;i++){
-      const item=PANTRY[i]
-      const y=75+i*30
-      hudPanel(g,22,y,W-44,26,i===this.pantryCursor?RAMPS.leaf:RAMPS.night)
-      drawText(g,item?item.name:'NEXT REGION',31,y+7,{color:RAMPS.cream[4]})
-      if(item)drawText(g,item.id!=='spare'&&this.pantry[item.id]>=(item.id==='time'?3:1)?'OWNED':String(item.price),W-30,y+7,{align:'right',color:RAMPS.gold[4]})
+    drawText(g, 'BURROW PANTRY', W / 2, 34, {
+      scale: 2,
+      align: 'center',
+      color: RAMPS.gold[4],
+    })
+    drawText(g, 'ACORNS ' + this.acorns, W / 2, 55, {
+      align: 'center',
+      color: RAMPS.cream[4],
+    })
+    for (let i = 0; i <= PANTRY.length; i++) {
+      const item = PANTRY[i]
+      const y = 75 + i * 30
+      hudPanel(
+        g,
+        22,
+        y,
+        W - 44,
+        26,
+        i === this.pantryCursor ? RAMPS.leaf : RAMPS.night,
+      )
+      drawText(g, item ? item.name : 'NEXT REGION', 31, y + 7, {
+        color: RAMPS.cream[4],
+      })
+      if (item)
+        drawText(
+          g,
+          item.id !== 'spare' &&
+            this.pantry[item.id] >= (item.id === 'time' ? 3 : 1)
+            ? 'OWNED'
+            : String(item.price),
+          W - 30,
+          y + 7,
+          { align: 'right', color: RAMPS.gold[4] },
+        )
     }
-    drawText(g,this.pantryNote,W/2,270,{align:'center',color:RAMPS.gold[3]})
-    drawText(g,'UP DOWN   A SELECT',W/2,285,{align:'center',color:RAMPS.cream[4]})
+    drawText(g, this.pantryNote, W / 2, 270, {
+      align: 'center',
+      color: RAMPS.gold[3],
+    })
+    drawText(g, 'UP DOWN   A SELECT', W / 2, 285, {
+      align: 'center',
+      color: RAMPS.cream[4],
+    })
   }
 
   private renderPigeons(g: CanvasRenderingContext2D) {

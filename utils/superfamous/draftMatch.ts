@@ -185,7 +185,7 @@ export function sfDraftBidError(
   const used = new Set<SfActivityId>()
   let tokens = 0
   let armor = 0
-  for (const allocation of allocations) {
+  for (const allocation of allocations as readonly SfDraftAllocation[]) {
     if (
       !allocation ||
       !SF_ACTIVITY_BOARD.some(({ id }) => id === allocation.id) ||

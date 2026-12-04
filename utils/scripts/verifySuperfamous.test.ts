@@ -45,6 +45,7 @@ import {
 } from '../superfamous/starter'
 import {
   SF_POWER_PLAN,
+  sfEvolution,
   sfOpenCharacterPowers,
   sfPowerLine,
   sfPowerTotals,
@@ -330,8 +331,9 @@ assert.equal(asMe.friends.love, second)
 assert.equal(parseSfProfile(JSON.stringify({ me: 'nobody' })).me, null)
 assert.ok(title.includes('<superfamous-starter'))
 
-assert.equal(sfPowerTotals().planned, 300)
-assert.equal(sfPowerTotals().written, 48)
+assert.equal(sfPowerTotals().planned, 144)
+assert.equal(sfPowerTotals().written, 144)
+assert.equal(SF_POWER_PLAN.length, 1)
 assert.equal(SF_POWER_PLAN[0]!.planned, SF_NPC_DECK.length * 3)
 assert.equal(sfOpenCharacterPowers(4), 132)
 for (const npc of SF_NPC_DECK) {
@@ -340,7 +342,11 @@ for (const npc of SF_NPC_DECK) {
     line.map((power) => power.level),
     [1, 2, 3],
   )
-  assert.ok(line[0]!.name, npc.signature)
+  assert.ok(sfEvolution(npc.signature).visual.length > 10, npc.signature)
+  for (const power of line) {
+    assert.ok(power.name && power.hero && power.villain, npc.signature)
+    assert.notEqual(power.hero, power.villain, npc.signature)
+  }
 }
 assert.ok(!friendsList.includes('removeFriend'))
 

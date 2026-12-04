@@ -103,8 +103,8 @@
   >
     <div class="flex flex-wrap items-center gap-2">
       <p class="min-w-0 flex-1">
-        Hit a stat goal and you gain your next power and a new look. Your last
-        form shows who you became.
+        Hit a stat goal to evolve. Signature power designs are shown here;
+        the current Versus build still uses prototype effects.
       </p>
       <div class="join" role="group" aria-label="Alignment preview">
         <button
@@ -147,8 +147,12 @@
         <span class="opacity-75">{{ entry.form.goal }}</span>
         <span class="opacity-75">
           Level {{ entry.power.level }} power:
-          {{ entry.power.name ?? 'to be written' }}
+          {{ entry.power.name }}
         </span>
+        <details class="text-xs">
+          <summary class="link">Proposed effect</summary>
+          <p>{{ entry.power[store.side] }}</p>
+        </details>
       </li>
     </ol>
     <button

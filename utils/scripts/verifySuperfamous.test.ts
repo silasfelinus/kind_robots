@@ -389,7 +389,9 @@ const characterReview = buildSfReview({
 })
 assert.ok(characterReview)
 assert.ok(characterReview.description.includes(first))
-assert.ok(characterReview.description.includes('Make the second form stranger.'))
+assert.ok(
+  characterReview.description.includes('Make the second form stranger.'),
+)
 assert.equal(
   buildSfReview({ kind: 'character', signature: 'invalid', note: 'x' }),
   null,
@@ -404,7 +406,9 @@ assert.equal(
   null,
 )
 assert.deepEqual(parseSfReviewed('not json'), [])
-assert.deepEqual(parseSfReviewed(JSON.stringify([first, first, 'bad'])), [first])
+assert.deepEqual(parseSfReviewed(JSON.stringify([first, first, 'bad'])), [
+  first,
+])
 const reviewed = sfSetReviewed([], first, true)
 assert.deepEqual(reviewed, [first])
 assert.deepEqual(sfSetReviewed(reviewed, first, true), [first])

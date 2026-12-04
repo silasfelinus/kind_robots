@@ -101,7 +101,8 @@ export const useSuperfamousStore = defineStore('superfamous', () => {
     try {
       reviewed.value = parseSfReviewed(localStorage.getItem(SF_REVIEWED_KEY))
     } catch {
-      reviewWarning.value = 'Review progress could not be loaded on this device.'
+      reviewWarning.value =
+        'Review progress could not be loaded on this device.'
     }
   }
 
@@ -117,7 +118,9 @@ export const useSuperfamousStore = defineStore('superfamous', () => {
   }
 
   function nextUnreviewed() {
-    const index = SF_NPC_DECK.findIndex((npc) => npc.signature === selected.value)
+    const index = SF_NPC_DECK.findIndex(
+      (npc) => npc.signature === selected.value,
+    )
     const ordered = [
       ...SF_NPC_DECK.slice(index + 1),
       ...SF_NPC_DECK.slice(0, index + 1),

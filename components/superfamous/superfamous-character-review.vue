@@ -34,7 +34,10 @@
         </button>
       </div>
     </div>
-    <div class="mt-2 grid grid-cols-3 gap-2" data-testid="sf-evolution-comparison">
+    <div
+      class="mt-2 grid grid-cols-3 gap-2"
+      data-testid="sf-evolution-comparison"
+    >
       <article v-for="entry in forms" :key="entry.form.id" class="min-w-0">
         <div class="relative aspect-[3/4] bg-base-300">
           <img

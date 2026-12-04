@@ -13,9 +13,9 @@
           aria-label="Search the NPC deck"
         />
         <button
+          v-if="!admin"
           type="button"
           class="btn btn-accent btn-sm"
-          v-if="!admin"
           data-testid="superfamous-draw"
           @click="store.drawAgain()"
         >
@@ -105,7 +105,11 @@
             {{ sfAttributeName(npc.attribute) }}
           </span>
           <span v-if="admin" class="px-1.5 pb-1 text-[0.65rem]">
-            {{ store.reviewed.includes(npc.signature) ? 'Reviewed ✓' : 'Unreviewed' }}
+            {{
+              store.reviewed.includes(npc.signature)
+                ? 'Reviewed ✓'
+                : 'Unreviewed'
+            }}
           </span>
         </button>
         <p
@@ -121,7 +125,11 @@
       v-if="admin"
       class="flex max-h-[58%] min-h-0 flex-col gap-1 @min-[56rem]:max-h-none @min-[56rem]:w-[32rem]"
     >
-      <div class="join shrink-0" role="group" aria-label="Character review view">
+      <div
+        class="join shrink-0"
+        role="group"
+        aria-label="Character review view"
+      >
         <button
           type="button"
           class="btn join-item btn-xs"
@@ -142,11 +150,7 @@
         </button>
       </div>
       <superfamous-character-review v-if="view === 'character'" />
-      <superfamous-npc-detail
-        v-else
-        admin
-        class="!max-h-none !w-full flex-1"
-      />
+      <superfamous-npc-detail v-else admin class="!max-h-none !w-full flex-1" />
     </div>
     <superfamous-npc-detail v-else />
   </section>

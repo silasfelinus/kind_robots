@@ -289,7 +289,20 @@ const friendsList = fromRoot(
   'components/superfamous/superfamous-top-friends.vue',
 )
 assert.ok(friendsList.includes('store.topFriends'))
-assert.ok(title.includes('<superfamous-top-friends'))
+const adminPreview = fromRoot('pages/admin/superfamous.vue')
+assert.ok(adminPreview.includes('<superfamous-top-friends'))
+assert.ok(!title.includes('<superfamous-top-friends'))
+assert.ok(!title.includes('<superfamous-box'))
+assert.ok(!title.includes('overflow-y-auto'))
+assert.ok(title.includes('h-full min-h-0 w-full overflow-hidden'))
+assert.equal((title.match(/<img\b/g) ?? []).length, 1)
+for (const screen of ['versus', 'settings', 'achievements']) {
+  assert.ok(title.includes('superfamous-open-' + screen))
+  assert.ok(title.includes("store.open('" + screen + "')"))
+}
+for (const key of ['start', 'identity', 'bid', 'showdown', 'rewards', 'finale', 'settings'])
+  assert.ok(playTab.includes('key: ' + key))
+assert.ok(playTab.includes('sections:'))
 assert.ok(
   fromRoot('utils/gameSaves/registry.ts').includes('kr-superfamous-profile-v1'),
 )
@@ -339,7 +352,8 @@ assert.equal(asMe.me, first)
 assert.equal(asMe.friends.sidekick, null)
 assert.equal(asMe.friends.love, second)
 assert.equal(parseSfProfile(JSON.stringify({ me: 'nobody' })).me, null)
-assert.ok(title.includes('<superfamous-starter'))
+assert.ok(!title.includes('<superfamous-starter'))
+assert.ok(adminPreview.includes('<superfamous-starter'))
 
 assert.equal(sfPowerTotals().planned, 144)
 assert.equal(sfPowerTotals().written, 144)

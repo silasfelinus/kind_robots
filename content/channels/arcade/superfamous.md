@@ -6,27 +6,64 @@ label: Superfamous
 title: Superfamous
 subtitle: With great power comes great publicity
 summary: Bid, build a hero, steal the headline.
-description: 'A superhero celebrity board game. Start as a nobody, discover powers, draft a sidekick, a sweetheart and a nemesis from a deck of forty-eight characters, and outbid your rivals for the headline. Good and evil both work; the most famous wins. The front end, NPC deck and settings are open now, and the match itself is in development.'
+description: 'A superhero celebrity board game. Launch a local Versus match against the CPU or friends on the same device, or explore the settings and achievement preview. The revised city board is in development.'
 icon: kind-icon:camera
 image: /comet-city-academy/front/home-brawl-03.webp
 route: /play/superfamous
 sort: 143
 tutorial:
-  title: Superfamous · how the game will play
+  title: How to play Superfamous
   image: /comet-city-academy/front/tutorial.webp
   body: >-
-    Each round a board of opportunities turns face up. Everyone secretly
-    splits their Action Tokens across the cards they want and adds Plot Armor
-    where they expect a fight, then all bids are revealed together. A card
-    nobody else wanted is yours, and any Plot Armor you put on it comes back.
-    A contested card is a showdown on that card's attribute; the runner-up
-    still takes a smaller reward. Raise your six attributes (Strength,
-    Psychic, Magic, Intellect, Agility and Rizz), discover powers that bend
-    the rules, and draft NPCs into your own cast as a sidekick, a love
-    interest or a personal nemesis. A grand villain reshapes every game and
-    must be faced in round eight. The most Renown wins, hero or villain. Open
-    NPC Deck to meet the cast and Settings to set sound, text and motion; the
-    other screens show what is being built.
+    Start a Versus match and fight for the headlines. Good or evil, everyone
+    wants Renown. This is an evolving prototype: the current local match
+    uses the original rotating opportunity board while the new fixed city
+    locations are being connected.
+  sections:
+    - key: start
+      title: 1. Start a match
+      body: >-
+        Choose Versus, choose two to four seats, then choose how many are
+        human players on this device. The other seats are controlled by the
+        CPU. Deal the starting hands. Online challenges are not available yet.
+    - key: identity
+      title: 2. Become someone
+      body: >-
+        Pick a power origin and an affinity from your dealt hand to discover
+        your character. Each character has different strengths. Each match
+        starts fresh; the old profile preview is not part of a match.
+    - key: bid
+      title: 3. Seal your bids
+      body: >-
+        Split your Action Tokens across opportunities and commit Plot Armor
+        where you expect competition. Nobody sees your choices before all
+        players seal. Unspent tokens earn Credits in the current prototype.
+    - key: showdown
+      title: 4. Win the showdown
+      body: >-
+        Unopposed opportunities are yours and return committed Plot Armor.
+        Competing bids use the relevant attribute, Action Tokens, Plot Armor
+        and a Clash die. The current board uses rotating opportunity cards;
+        the next version uses fixed city locations with capacity and threats.
+    - key: rewards
+      title: 5. Collect rewards and build your cast
+      body: >-
+        Resolve encounter choices, earn Renown, improve attributes and
+        recruit NPCs into eligible roles. Heroic and ruthless actions affect
+        morality. Plot Armor helps in a future contest. The forthcoming city
+        board adds Last Call recovery, gadgets and private discoveries.
+    - key: finale
+      title: 6. Steal the headlines
+      body: >-
+        Build your character across eight rounds. Contribute to stopping
+        the grand villain; if the villain prevails, the table loses.
+        Otherwise the highest Renown wins. Good and evil can both win.
+    - key: settings
+      title: 7. Make the game yours
+      body: >-
+        Open Settings from the launcher to change sound, text size or reduced
+        motion preferences. Achievements currently shows the planned badge
+        catalogue, not earned progress.
 ---
 
-Start as a nobody and finish as the most famous superpowered personality in the city. The front end, NPC deck and settings are open; the match is in development.
+Launch a local Versus match from the illustrated Superfamous title screen.

@@ -65,6 +65,13 @@ import {
   SPRING_MUSIC,
   SUMMER_MUSIC,
 } from '../seedBurst/music'
+import {
+  FULL_BLOOM,
+  NO_BONKS,
+  SWIFT_GATE,
+  plotMedals,
+} from '../seedBurst/medals'
+import type { PlotMedals } from '../seedBurst/medals'
 import { MAX_SAVED_SPARES, readSeedSave } from '../seedBurst/save'
 import type { SeedSave } from '../seedBurst/save'
 import {
@@ -889,6 +896,9 @@ class SeedBurst implements ArcadeGameInstance {
   private seeds = 0
   /** Golden seeds found, by plot id (kept in the save for good). */
   private goldenFound = new Set<string>()
+  private medals: PlotMedals = {}
+  private plotBonks = 0
+  private medalBoard = false
   /** A golden-seed hint bought for this season: the golden seed's hedge glints. */
   private hint = false
   private saved: SeedSave | null = null
@@ -933,6 +943,7 @@ class SeedBurst implements ArcadeGameInstance {
     const stored = this.demo ? null : readSeedSave(options.resume)
     if (stored) {
       this.goldenFound = new Set(stored.golden)
+      this.medals = { ...stored.medals }
       this.saved = stored
       if (stored.season > 0) this.offer = stored
     }
@@ -996,6 +1007,7 @@ class SeedBurst implements ArcadeGameInstance {
       seeds: this.seeds,
       pouch: [...pouch],
       golden: [...this.goldenFound],
+      medals: { ...this.medals },
       hint: this.hint,
       continued,
     }
@@ -1028,6 +1040,8 @@ class SeedBurst implements ArcadeGameInstance {
 
   private buildPlot(plan: PlotPlan) {
     this.plan = plan
+    this.plotBonks = 0
+    this.medalBoard = false
     const plot = plan.plot
     const mask = parseMask(plot.mask)
     this.stone = [...mask.stone]
@@ -1135,7 +1149,7 @@ class SeedBurst implements ArcadeGameInstance {
         if (mask.hedge[k] || (mask.maybe[k] && this.rng() < plot.density))
           this.grid[k] = HEDGE
       }
-    this.area = this.stone.filter((s) => !s).length
+    this.area = this.stone.filter((s) => !s).length - mask.apples.length
     if (plot.bonus || plot.boss)
       this.gate = { k: -1, open: false, rings: 0, chain: null }
     else this.hideTreasures()
@@ -2596,6 +2610,7 @@ class SeedBurst implements ArcadeGameInstance {
       }
       return
     }
+    this.plotBonks++
     this.burst2(px.x, px.y, SEAT_COLORS[g.seat]!)
     this.sound.play('die')
     if (this.spares > 0) {
@@ -2849,7 +2864,25 @@ class SeedBurst implements ArcadeGameInstance {
     const inBloom = inBloomPercent(this.beds, this.area)
     const timeBonus = Math.max(0, Math.floor(this.timer / 60)) * 10
     const bonus = ROUND_POINTS * this.level + timeBonus + inBloom * BLOOM_POINTS
-    this.finishStep(bonus, 'PLOT CLEAR!', `IN BLOOM ${inBloom}%  +${bonus}`)
+    const id = this.plan.plot.id
+    const earned = plotMedals(
+      this.plan.plot,
+      inBloom,
+      this.plotBonks,
+      this.timer,
+    )
+    if (!this.demo && earned) {
+      this.medals[id] = (this.medals[id] ?? 0) | earned
+      if (this.saved) this.saved = { ...this.saved, medals: { ...this.medals } }
+    }
+    const count = [FULL_BLOOM, NO_BONKS, SWIFT_GATE].filter(
+      (medal) => earned & medal,
+    ).length
+    this.finishStep(
+      bonus,
+      'PLOT CLEAR!',
+      `IN BLOOM ${inBloom}%  MEDALS ${count}/3`,
+    )
   }
 
   private bossBeaten() {
@@ -2959,10 +2992,19 @@ class SeedBurst implements ArcadeGameInstance {
 
   private updateShed(frames: InputFrame[]) {
     const shed = this.shed!
-    shed.ticks--
     const lead = this.demo ? this.demoShed(shed) : frames[0]!
     const any = (b: keyof InputFrame['pressed']) =>
       this.demo ? lead.pressed[b] : frames.some((f) => f.pressed[b])
+    if (any('b')) {
+      this.medalBoard = !this.medalBoard
+      this.sound.play('blip')
+      return
+    }
+    if (this.medalBoard) {
+      if (any('start')) this.medalBoard = false
+      return
+    }
+    shed.ticks--
     if (any('up'))
       shed.cursor = (shed.cursor + SHED_ITEMS.length - 1) % SHED_ITEMS.length
     if (any('down')) shed.cursor = (shed.cursor + 1) % SHED_ITEMS.length
@@ -3008,6 +3050,7 @@ class SeedBurst implements ArcadeGameInstance {
 
   private leaveShed() {
     this.shed = null
+    this.medalBoard = false
     this.sound.play('start')
     this.buildStep(this.stepIndex + 1)
   }
@@ -3398,7 +3441,10 @@ class SeedBurst implements ArcadeGameInstance {
     for (const gd of this.gardeners) this.renderSeatLabel(g, gd)
     this.renderHud(g)
     if (this.card > 0) this.renderCard(g)
-    if (this.shed) this.renderShed(g)
+    if (this.shed) {
+      if (this.medalBoard) this.renderMedalBoard(g)
+      else this.renderShed(g)
+    }
     if (this.offer) this.renderOffer(g)
   }
 
@@ -3814,10 +3860,50 @@ class SeedBurst implements ArcadeGameInstance {
       if (on && Math.floor(this.tick / 15) % 2)
         drawText(g, '>', 28, y + 8, { color: RAMPS.gold[4], outline: INK })
     })
-    drawText(g, shed.note || 'UP DOWN CHOOSE  A BUY', W / 2, H - 30, {
+    drawText(g, shed.note || 'A BUY  B MEDALS', W / 2, H - 30, {
       align: 'center',
       color: RAMPS.gold[3],
       outline: INK,
+    })
+  }
+
+  private renderMedalBoard(g: CanvasRenderingContext2D) {
+    g.fillStyle = rgba(INK, 0.9)
+    g.fillRect(0, 0, W, H)
+    hudPanel(g, 10, 24, W - 20, H - 40, RAMPS.leaf)
+    drawText(g, `${this.step.season.name} MEDALS`, W / 2, 34, {
+      scale: 2,
+      align: 'center',
+      color: RAMPS.gold[4],
+      outline: INK,
+    })
+    const columns = [
+      { x: 158, label: 'BLOOM', bit: FULL_BLOOM },
+      { x: 188, label: 'SAFE', bit: NO_BONKS },
+      { x: 215, label: 'FAST', bit: SWIFT_GATE },
+    ]
+    for (const column of columns)
+      drawText(g, column.label, column.x, 59, {
+        align: 'center',
+        color: RAMPS.cream[4],
+      })
+    this.step.season.plots.forEach((plot, i) => {
+      const y = 76 + i * 18
+      drawText(g, plot.name.slice(0, 22), 18, y, {
+        color: RAMPS.cream[4],
+      })
+      for (const column of columns) {
+        const earned = (this.medals[plot.id] ?? 0) & column.bit
+        shadedOrb(g, column.x, y + 3, 4, earned ? RAMPS.gold : RAMPS.steel)
+      }
+    })
+    drawText(g, 'FULL BLOOM / NO BONKS / SWIFT GATE', W / 2, H - 43, {
+      align: 'center',
+      color: RAMPS.cream[4],
+    })
+    drawText(g, 'B BACK', W / 2, H - 28, {
+      align: 'center',
+      color: RAMPS.gold[4],
     })
   }
 

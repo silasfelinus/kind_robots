@@ -6,6 +6,8 @@
 // good whatever happens next: the plots whose golden seed has been found. The game owns the shape
 // and checks it on the way back in; anything it doesn't recognise is dropped.
 
+import { readPlotMedals } from './medals'
+import type { PlotMedals } from './medals'
 import { PLOTS } from './plots'
 import { VARIETIES } from './pouch'
 import type { Variety } from './pouch'
@@ -22,6 +24,7 @@ export type SeedSave = {
   pouch: Variety[]
   /** Plot ids whose golden seed has been found (kept even after a game over). */
   golden: string[]
+  medals: PlotMedals
   /** A golden-seed hint bought for this season. */
   hint: boolean
   /** The run ended in a game over: a continue keeps the season, never the score. */
@@ -61,6 +64,7 @@ export function readSeedSave(raw: unknown): SeedSave | null {
     seeds: count(r.seeds, MAX_SEEDS) ? (r.seeds as number) : 0,
     pouch: pouch.includes('sunflower') ? pouch : ['sunflower', ...pouch],
     golden,
+    medals: readPlotMedals(r.medals, PLOTS),
     hint: r.hint === true,
     continued: r.continued === true,
   }

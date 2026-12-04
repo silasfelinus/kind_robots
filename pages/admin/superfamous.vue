@@ -66,8 +66,8 @@
           <h2 class="text-lg font-black">Signature powers</h2>
           <p class="text-xs opacity-75">
             {{ powerTotals.written }} of {{ powerTotals.planned }} powers
-            designed ({{ powerTotals.written * 2 }} alignment faces).
-            Gameplay effects are not implemented yet; borrowing rules remain
+            designed ({{ powerTotals.written * 2 }} alignment faces). Gameplay
+            effects are not implemented yet; borrowing rules remain
             experimental.
           </p>
           <ul class="mt-2 grid gap-2 @min-[40rem]:grid-cols-2">

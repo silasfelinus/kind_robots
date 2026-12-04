@@ -103,8 +103,8 @@
   >
     <div class="flex flex-wrap items-center gap-2">
       <p class="min-w-0 flex-1">
-        Hit a stat goal to evolve. Signature power designs are shown here;
-        the current Versus build still uses prototype effects.
+        Hit a stat goal to evolve. Signature power designs are shown here; the
+        current Versus build still uses prototype effects.
       </p>
       <div class="join" role="group" aria-label="Alignment preview">
         <button

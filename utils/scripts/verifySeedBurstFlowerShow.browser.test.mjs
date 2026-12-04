@@ -25,6 +25,7 @@ try {
       width,
       height,
       seats,
+      touch: seats > 2,
       storage: { 'kr-arcade-prefs': { players: { 'seed-burst': seats } } },
     })
     try {
@@ -57,7 +58,10 @@ try {
             path: path.join(shots, name + '-' + width + '.png'),
           })
       }
-      await page.keyboard.press('ArrowDown')
+      await page.keyboard.press('KeyS')
+      await page.waitForFunction(
+        () => window.__seedBursts.filter((e) => !e.demo).at(-1).game.modeCursor === 1,
+      )
       await page.keyboard.press('Space')
       await page.waitForFunction(
         () =>

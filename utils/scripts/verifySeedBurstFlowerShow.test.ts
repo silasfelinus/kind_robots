@@ -8,7 +8,7 @@ import {
   LAST_BLOOM,
   DIZZY_TICKS,
 } from '../arcade/seedBurst/flowerShow'
-import type { InputFrame } from '../arcade/types'
+import { isWebGLInstance, type InputFrame } from '../arcade/types'
 const quiet = { play: () => {} }
 const frame = (button?: keyof InputFrame['held']): InputFrame => {
   const held = {
@@ -102,6 +102,7 @@ for (const seats of [2, 3, 4]) {
     selectScreen: true,
     resume: { v: 1, season: 2, score: 12345 },
   })
+  assert.ok(!isWebGLInstance(game), 'Seed Burst uses the 2D cabinet')
   const before = JSON.stringify(game.save)
   game.update(frame('down'))
   game.update(frame('a'))

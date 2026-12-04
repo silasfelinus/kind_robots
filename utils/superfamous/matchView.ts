@@ -15,6 +15,8 @@ import {
 import {
   sfCard,
   sfFinaleThreshold,
+  sfRelationshipLevel,
+  sfRolePoints,
   sfSchemeThreshold,
   sfTier,
   type SfCard,
@@ -110,14 +112,18 @@ export interface SfRoleFace {
   effect: string
   reinforced: string
   strong: boolean
+  level: 1 | 2 | 3
+  points: number
 }
 
 export function sfRoleFace(
   signature: SignaturePowerId,
   role: SfPlayRoleId,
   strong = false,
+  points = strong ? 1 : 0,
 ): SfRoleFace {
   const npc = sfNpc(signature)
+  const level = sfRelationshipLevel(points)
   return {
     role,
     label: SF_PLAY_ROLE_NAMES[role],
@@ -126,9 +132,11 @@ export function sfRoleFace(
     art: npc.roles.find((entry) => entry.role.id === role)?.art ?? null,
     attribute:
       SF_ATTRIBUTES.find((entry) => entry.id === npc.attribute)?.name ?? '',
-    effect: sfRoleText(npc.attribute, role, false),
-    reinforced: sfRoleText(npc.attribute, role, true),
-    strong,
+    effect: sfRoleText(npc.attribute, role, level),
+    reinforced: sfRoleText(npc.attribute, role, level === 1 ? 2 : 3),
+    strong: level > 1,
+    level,
+    points,
   }
 }
 
@@ -136,7 +144,7 @@ export function sfSeatRoles(seat: SfSeat): SfRoleFace[] {
   return SF_PLAY_ROLES.map((role) => {
     const signature = seat.roles[role]
     if (signature)
-      return sfRoleFace(signature, role, seat.reinforced.includes(role))
+      return sfRoleFace(signature, role, false, sfRolePoints(seat, role))
     return {
       role,
       label: SF_PLAY_ROLE_NAMES[role],
@@ -147,6 +155,8 @@ export function sfSeatRoles(seat: SfSeat): SfRoleFace[] {
       effect: '',
       reinforced: '',
       strong: false,
+      level: 1,
+      points: 0,
     }
   })
 }

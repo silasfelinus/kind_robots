@@ -199,6 +199,7 @@
           <span class="min-w-0 truncate">
             <span class="sf-caps">{{ face.label }}</span>
             {{ face.signature ? face.name : 'open' }}
+            <span v-if="face.signature"> · Lv {{ face.level }}</span>
           </span>
         </li>
       </ul>

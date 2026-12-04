@@ -1,5 +1,6 @@
 import type { SignaturePowerId } from '../cometAcademy/specialPowers'
 import { SF_NPC_DECK, type SfNpc, type SfRoleId } from './deck'
+import { sfRelationshipLevel } from './match'
 
 export const SF_TOP_SIZES = [4, 8] as const
 export type SfTopSize = (typeof SF_TOP_SIZES)[number]
@@ -106,6 +107,31 @@ export interface SfProfile {
   friends: SfTopFriends
   me: SignaturePowerId | null
   reinforced: SfSlotId[]
+  previewRizz: number
+  rolePoints: Partial<Record<SfSlotId, number>>
+}
+
+export function sfProfileRizzLeft(
+  rizz: number,
+  points: Partial<Record<SfSlotId, number>>,
+): number {
+  return Math.max(0, rizz - Object.values(points).reduce((a, b) => a + b, 0))
+}
+
+export function sfProfileCanInvest(
+  friends: SfTopFriends,
+  points: Partial<Record<SfSlotId, number>>,
+  rizz: number,
+  slotId: SfSlotId,
+): boolean {
+  const slot = SF_FRIEND_SLOTS.find((entry) => entry.id === slotId)
+  return Boolean(
+    slot &&
+    !slot.locked &&
+    friends[slotId] &&
+    (points[slotId] ?? 0) < 3 &&
+    sfProfileRizzLeft(rizz, points) > 0,
+  )
 }
 
 export function sfCanReinforce(
@@ -190,6 +216,8 @@ export function parseSfProfile(raw: string | null): SfProfile {
     friends: sfEmptyTopFriends(),
     me: null,
     reinforced: [],
+    previewRizz: 3,
+    rolePoints: {},
   }
   if (!raw) return profile
   try {
@@ -198,8 +226,15 @@ export function parseSfProfile(raw: string | null): SfProfile {
       me?: unknown
       friends?: Record<string, unknown>
       reinforced?: unknown
+      previewRizz?: unknown
+      rolePoints?: Record<string, unknown>
     }
     if (data.size === 8) profile.size = 8
+    if (
+      typeof data.previewRizz === 'number' &&
+      Number.isInteger(data.previewRizz)
+    )
+      profile.previewRizz = Math.min(5, Math.max(0, data.previewRizz))
     const known = new Set<string>(SF_NPC_DECK.map((npc) => npc.signature))
     if (typeof data.me === 'string' && known.has(data.me))
       profile.me = data.me as SignaturePowerId
@@ -219,18 +254,28 @@ export function parseSfProfile(raw: string | null): SfProfile {
       )
     }
     const wanted = Array.isArray(data.reinforced) ? data.reinforced : []
-    for (const slot of SF_FRIEND_SLOTS)
-      if (
-        wanted.includes(slot.id) &&
-        sfCanReinforce(profile.friends, profile.reinforced, slot.id)
-      )
+    for (const slot of SF_FRIEND_SLOTS) {
+      if (slot.locked || !profile.friends[slot.id]) continue
+      const value = data.rolePoints?.[slot.id]
+      const points =
+        typeof value === 'number' && Number.isInteger(value)
+          ? Math.min(3, Math.max(0, value))
+          : wanted.includes(slot.id)
+            ? 1
+            : 0
+      if (points) {
+        profile.rolePoints[slot.id] = points
         profile.reinforced.push(slot.id)
+      }
+    }
   } catch {
     return {
       size: 4,
       friends: sfEmptyTopFriends(),
       me: null,
       reinforced: [],
+      previewRizz: 3,
+      rolePoints: {},
     }
   }
   return profile
@@ -243,12 +288,18 @@ export interface SfTopFriendEntry {
   art: string | null
   reinforced: boolean
   canReinforce: boolean
+  points: number
+  level: 1 | 2 | 3
 }
 
 export function sfTopFriendEntries(
-  profile: Pick<SfProfile, 'size' | 'friends' | 'reinforced'>,
+  profile: Pick<SfProfile, 'size' | 'friends' | 'reinforced'> &
+    Partial<Pick<SfProfile, 'previewRizz' | 'rolePoints'>>,
   villain: SfNpc,
 ): SfTopFriendEntry[] {
+  const points =
+    profile.rolePoints ??
+    Object.fromEntries(profile.reinforced.map((id) => [id, 1]))
   return sfSlotsFor(profile.size).map((slot) => {
     const signature = slot.locked ? villain.signature : profile.friends[slot.id]
     const npc =
@@ -259,10 +310,13 @@ export function sfTopFriendEntries(
       npc,
       name: npc ? (villainous ? npc.villainAlias : npc.alias) : '',
       art: npc?.roles.find((entry) => entry.role.id === slot.role)?.art ?? null,
-      reinforced: profile.reinforced.includes(slot.id),
-      canReinforce: sfCanReinforce(
+      reinforced: (points[slot.id] ?? 0) > 0,
+      points: points[slot.id] ?? 0,
+      level: sfRelationshipLevel(points[slot.id] ?? 0),
+      canReinforce: sfProfileCanInvest(
         profile.friends,
-        profile.reinforced,
+        points,
+        profile.previewRizz ?? 3,
         slot.id,
       ),
     }

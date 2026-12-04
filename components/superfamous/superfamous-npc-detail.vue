@@ -81,17 +81,21 @@
           <span class="badge badge-xs badge-warning">Draft</span>
         </p>
         <p class="opacity-70">{{ active.role.purpose }}</p>
-        <p class="mt-1 text-sm">{{ active.effect }}</p>
+        <p class="mt-1 text-sm">
+          <strong v-if="active.reinforced">Level 1:</strong> {{ active.effect }}
+        </p>
         <p
           v-if="active.reinforced"
           class="mt-1 border-l-2 border-accent pl-2"
           :class="{ 'opacity-70': !isReinforced }"
           data-testid="superfamous-reinforced-effect"
         >
-          <span class="font-bold text-accent">
-            {{ isReinforced ? 'Reinforced:' : 'If reinforced:' }}
-          </span>
+          <span class="font-bold text-accent"> Level 2: </span>
           {{ active.reinforced }}
+        </p>
+        <p v-if="active.reinforced" class="mt-1 border-l-2 border-accent pl-2">
+          <span class="font-bold text-accent">Level 3:</span>
+          {{ thirdTier ?? 'Legacy effect not yet implemented.' }}
         </p>
         <p v-if="flavor" class="mt-1 italic opacity-75">{{ flavor }}</p>
         <p v-if="active.role.id === 'grand-villain'" class="mt-2 opacity-70">
@@ -180,6 +184,7 @@
 import { computed } from 'vue'
 import { useSuperfamousStore } from '~/stores/superfamousStore'
 import { sfAttributeName } from '~/utils/superfamous/deck'
+import { sfRoleText } from '~/utils/superfamous/effects'
 import { sfEvolution, sfPowerLine } from '~/utils/superfamous/powers'
 
 defineProps<{ admin?: boolean }>()
@@ -198,9 +203,19 @@ const isReinforced = computed(
     store.selectedReinforced &&
     store.selectedSlot?.role === active.value.role.id,
 )
+const thirdTier = computed(() => {
+  const role = active.value.role.id
+  return role === 'sidekick' || role === 'love' || role === 'nemesis'
+    ? sfRoleText(npc.value.attribute, role, 3)
+    : null
+})
 const reviewDraft = computed(() =>
   active.value.reinforced
-    ? active.value.effect + '\nReinforced: ' + active.value.reinforced
+    ? active.value.effect +
+      '\nLevel 2: ' +
+      active.value.reinforced +
+      '\nLevel 3: ' +
+      (thirdTier.value ?? 'Not yet authored')
     : active.value.effect,
 )
 const flavor = computed(() =>

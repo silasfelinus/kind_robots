@@ -1,9 +1,11 @@
 import type { SignaturePowerId } from '../cometAcademy/specialPowers'
-import { SF_REINFORCE_COST, sfAttributeFor } from './deck'
+import { sfAttributeFor } from './deck'
 import { SF_PLAY_ROLES } from './effects'
 import {
   SF_ARMOR_PRICE,
   sfCanReinforceRole,
+  sfRizzLeft,
+  sfRolePoints,
   sfCard,
   sfChoose,
   sfEdge,
@@ -63,9 +65,9 @@ export function sfCpuBid(match: SfMatch, index: number): SfBid {
   const bid = sfEmptyBid()
   let tokens = sfTokensFor(match, index)
   const open = SF_PLAY_ROLES.filter((role) => sfCanReinforceRole(seat, role))
-  if (open.length && tokens >= SF_REINFORCE_COST + 2 && sfRandom(match) < 0.5) {
-    bid.reinforce = open[0]!
-    tokens -= SF_REINFORCE_COST
+  for (const role of open) {
+    const points = Math.min(sfRizzLeft(seat, bid), 3 - sfRolePoints(seat, role))
+    if (points > 0) bid.rolePoints[role] = points
   }
   const ranked = match.board
     .map((id) => sfCard(match, id))

@@ -119,9 +119,9 @@
               {{ power }}
             </p>
           </template>
-          <p v-if="chosen" class="sf-t-xs line-clamp-2">
-            <span class="sf-caps">Reinforcing {{ chosen.name }}</span>
-            {{ chosen.reinforced }}
+          <p class="sf-t-xs">
+            <span class="sf-caps">Rizz</span>
+            {{ game.rizzLeft }} unspent · Lv 2 at 1 point, Lv 3 at 3 total
           </p>
           <p
             v-if="game.bidError"
@@ -190,44 +190,41 @@
               class="w-14 text-center @min-[56rem]:w-16"
             >
               <button
-                v-if="face.signature && !face.strong"
+                v-if="face.signature"
                 type="button"
                 class="sf-piece relative block w-full"
-                :aria-pressed="game.bid.reinforce === face.role"
-                :aria-label="
-                  'Reinforce ' + face.name + ' for ' + cost + ' tokens'
-                "
-                :disabled="game.bid.reinforce !== face.role && game.left < cost"
+                :disabled="game.rizzLeft < 1 || face.total >= 3"
+                :aria-label="'Invest Rizz in ' + face.name"
                 :title="face.reinforced"
-                :data-testid="'superfamous-bid-reinforce-' + face.role"
-                @click="game.toggleReinforce(face.role)"
+                :data-testid="'superfamous-rizz-' + face.role"
+                @click="game.addRolePoint(face.role, 1)"
               >
                 <span
                   class="sf-medal mx-auto w-9"
-                  :class="{ 'is-strong': game.bid.reinforce === face.role }"
+                  :class="{ 'is-strong': face.total > 0 }"
                 >
                   <img v-if="face.art" :src="face.art" alt="" />
                 </span>
-                <span
-                  v-if="game.bid.reinforce === face.role"
-                  class="sf-stack absolute -top-1 right-0 flex"
+                <span class="sf-caps"
+                  >Lv {{ relationshipLevel(face.total) }}</span
                 >
-                  <span v-for="n in cost" :key="n" class="sf-chip"></span>
-                </span>
               </button>
-              <span
-                v-else
-                class="sf-medal mx-auto w-9"
-                :class="face.signature ? 'is-strong' : 'is-open'"
-                :title="
-                  face.signature ? face.reinforced : face.label + ': open'
-                "
-              >
-                <img v-if="face.art" :src="face.art" alt="" />
-              </span>
+              <span v-else class="sf-medal is-open mx-auto w-9"></span>
               <span class="sf-caps mt-0.5 block tracking-[0.04em]">
                 {{ face.short }}
               </span>
+              <span v-if="face.signature" class="sf-t-xs"
+                >{{ face.total }}/3</span
+              >
+              <button
+                v-if="face.pending"
+                type="button"
+                class="sf-ghost sf-t-xs"
+                :aria-label="'Undo Rizz point for ' + face.name"
+                @click="game.addRolePoint(face.role, -1)"
+              >
+                Undo
+              </button>
             </li>
           </ul>
           <button
@@ -248,9 +245,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useSuperfamousMatchStore } from '~/stores/superfamousMatchStore'
-import { SF_REINFORCE_COST } from '~/utils/superfamous/deck'
 import { sfAttributeLabel } from '~/utils/superfamous/effects'
-import { SF_ARMOR_PRICE } from '~/utils/superfamous/match'
+import { SF_ARMOR_PRICE, sfRelationshipLevel } from '~/utils/superfamous/match'
 import {
   SF_CARD_KIND_NAMES,
   sfMatStyle,
@@ -267,7 +263,7 @@ const SHORT: Record<string, string> = {
 }
 
 const game = useSuperfamousMatchStore()
-const cost = SF_REINFORCE_COST
+const relationshipLevel = sfRelationshipLevel
 const price = SF_ARMOR_PRICE
 const tokenCount = sfTokenCount
 const matStyle = sfMatStyle
@@ -287,11 +283,10 @@ const roles = computed(() =>
     ? sfSeatRoles(game.active).map((face) => ({
         ...face,
         short: SHORT[face.role] ?? face.label,
+        pending: game.bid.rolePoints[face.role] ?? 0,
+        total: face.points + (game.bid.rolePoints[face.role] ?? 0),
       }))
     : [],
-)
-const chosen = computed(() =>
-  roles.value.find((face) => face.role === game.bid.reinforce),
 )
 const lookedKind = computed(() => {
   const card = game.looked

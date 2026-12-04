@@ -24,6 +24,9 @@ import {
   sfNextRound,
   sfPickStarter,
   sfReadyToResolve,
+  sfRelationshipLevel,
+  sfRizzLeft,
+  sfRolePoints,
   sfResolveRound,
   sfSchemeThreshold,
   sfStandings,
@@ -343,7 +346,7 @@ bid.buyArmor = 2
 assert.match(sfBidError(table, 0, bid)!, /afford/)
 bid.buyArmor = 0
 bid.reinforce = 'sidekick'
-assert.match(sfBidError(table, 0, bid)!, /cannot be reinforced/)
+assert.match(sfBidError(table, 0, bid)!, /cannot be used to reinforce/)
 bid.reinforce = null
 if (big) {
   const low = sfEmptyBid()
@@ -458,3 +461,41 @@ assert.ok(
 )
 
 console.log('Superfamous match: OK')
+
+// A lifetime Rizz budget is independent of action tokens; upgrades are sealed.
+assert.deepEqual([0, 1, 2, 3].map(sfRelationshipLevel), [1, 2, 2, 3])
+const relationships = sfNewMatch(123, cpus(2))
+const social = relationships.seats[0]!
+const freeNpc = relationships.npcDeck.shift()!
+social.roles.sidekick = freeNpc
+social.attributes.rizz = 3
+const invest = sfEmptyBid()
+invest.rolePoints.sidekick = 3
+assert.equal(sfRizzLeft(social, invest), 0)
+assert.equal(sfBidError(relationships, 0, invest), null)
+invest.rolePoints.love = 1
+assert.match(sfBidError(relationships, 0, invest)!, /cannot receive/)
+delete invest.rolePoints.love
+invest.rolePoints.sidekick = 4
+assert.match(sfBidError(relationships, 0, invest)!, /cannot receive/)
+invest.rolePoints.sidekick = 3
+assert.equal(sfSubmitBid(relationships, 0, invest), null)
+assert.equal(sfRolePoints(social, 'sidekick'), 0)
+assert.equal(sfSubmitBid(relationships, 1, sfEmptyBid()), null)
+assert.ok(sfResolveRound(relationships))
+assert.equal(sfRolePoints(social, 'sidekick'), 3)
+assert.equal(sfRizzLeft(social), 0)
+assert.equal(sfRelationshipLevel(sfRolePoints(social, 'sidekick')), 3)
+assert.equal(
+  sfRolePoints(
+    parseSfMatch(JSON.stringify(relationships))!.seats[0]!,
+    'sidekick',
+  ),
+  3,
+)
+for (const attribute of SF_ATTRIBUTES)
+  for (const role of SF_PLAY_ROLES)
+    assert.notEqual(
+      sfRoleText(attribute.id, role, 2),
+      sfRoleText(attribute.id, role, 3),
+    )

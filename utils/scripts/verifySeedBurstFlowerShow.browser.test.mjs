@@ -60,7 +60,9 @@ try {
       }
       await page.keyboard.press('KeyS')
       await page.waitForFunction(
-        () => window.__seedBursts.filter((e) => !e.demo).at(-1).game.modeCursor === 1,
+        () =>
+          window.__seedBursts.filter((e) => !e.demo).at(-1).game.modeCursor ===
+          1,
       )
       await page.keyboard.press('Space')
       await page.waitForFunction(

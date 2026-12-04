@@ -1365,6 +1365,18 @@ export const ANIMATION_EFFECTS = [
     preferredSurface: 'fullscreen',
   },
   {
+    id: 'canal-lock-staircase',
+    label: 'Canal Lock Staircase',
+    reveal: 'A narrowboat climbs the hill one borrowed chamber at a time',
+    icon: 'kind-icon:wave',
+    tooltip:
+      'A lock keeper sets a staircase of shared chambers, winds the paddles and walks a narrowboat up or down the flight while each chamber sinks exactly as far as its neighbour rises 🚣 the pointer is a breeze on the water, click a gate to help wind the paddle or a duck to make it dabble',
+    color: '#4f8f95',
+    releasedAt: '2026-12-03T14:00:00Z',
+    generationSafe: true,
+    preferredSurface: 'fullscreen',
+  },
+  {
     id: 'glassblower-furnace',
     label: "Glassblower's Furnace",
     reveal: 'Molten glass cools from blackbody glow to its true colour',

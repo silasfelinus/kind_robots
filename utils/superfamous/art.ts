@@ -2,35 +2,27 @@ import type { SfScreen } from './frontEnd'
 
 export type SfFrontArtKey =
   | 'splash'
+  | 'splash-plain'
   | 'avatar'
   | 'highlight'
   | 'tutorial'
   | `menu-${Exclude<SfScreen, 'title'>}`
 
-export const SF_FRONT_ART: Record<SfFrontArtKey, string | null> = {
-  splash: null,
-  avatar: null,
-  highlight: null,
-  tutorial: null,
-  'menu-standard': null,
-  'menu-versus': null,
-  'menu-legacy': null,
-  'menu-deck': null,
-  'menu-quests': null,
-  'menu-achievements': null,
-  'menu-scrapbook': null,
-  'menu-settings': null,
+export const SF_FRONT_ART_IDS: Record<SfFrontArtKey, number> = {
+  splash: 285582,
+  'splash-plain': 285735,
+  avatar: 285583,
+  highlight: 285584,
+  tutorial: 285585,
+  'menu-standard': 285586,
+  'menu-versus': 285587,
+  'menu-legacy': 285588,
+  'menu-deck': 285594,
+  'menu-quests': 285595,
+  'menu-achievements': 285596,
+  'menu-scrapbook': 285597,
+  'menu-settings': 285598,
 }
 
 export const SF_INTERIM_CARD_ART =
   '/comet-city-academy/front/home-brawl-03.webp'
-
-export function sfFrontArt(key: SfFrontArtKey): string | null {
-  return SF_FRONT_ART[key]
-}
-
-export function sfPendingFrontArt(): SfFrontArtKey[] {
-  return (Object.keys(SF_FRONT_ART) as SfFrontArtKey[]).filter(
-    (key) => !SF_FRONT_ART[key],
-  )
-}

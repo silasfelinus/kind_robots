@@ -28,6 +28,14 @@
             }}
           </button>
           <button
+            v-if="collision.ending"
+            type="button"
+            class="btn btn-sm btn-outline"
+            @click="galleryOpen = true"
+          >
+            Remembered endings
+          </button>
+          <button
             type="button"
             class="btn btn-sm btn-outline"
             @click="emit('leave')"
@@ -174,7 +182,7 @@
             <p
               class="text-[10px] font-black uppercase tracking-widest text-[#e9c48c]"
             >
-              Ending {{ collision.ending.id + 1 }} of 32
+              Remembered ending
             </p>
             <h3 class="mt-1 text-lg font-black sm:text-2xl">
               {{ collision.ending.title }}
@@ -301,11 +309,16 @@
         />
       </section>
     </div>
+    <memory-dungeon-ending-gallery
+      v-if="galleryOpen"
+      @close="galleryOpen = false"
+    />
   </section>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive } from 'vue'
+import MemoryDungeonEndingGallery from '~/components/memory-dungeon/ending-gallery.vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import {
   useMemoryHoshimoriCollisionStore,
   useMemorySeaCollisionStore,
@@ -314,6 +327,7 @@ import {
 const props = defineProps<{ world: 'e11' | 'e12' }>()
 const emit = defineEmits<{ leave: []; dungeon: [] }>()
 const failedArt = reactive(new Set<string>())
+const galleryOpen = ref(false)
 const sea = useMemorySeaCollisionStore()
 const village = useMemoryHoshimoriCollisionStore()
 const collision = computed(() => (props.world === 'e11' ? sea : village))

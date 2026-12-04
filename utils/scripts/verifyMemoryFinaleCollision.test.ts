@@ -14,6 +14,11 @@ import {
   type MemoryCampaignProgress,
   type MemoryLastChoice,
 } from '../memoryDungeon/reimaginerCampaign'
+import {
+  earnedEndingGallery,
+  recordEarnedEnding,
+  restoreEarnedEndings,
+} from '../memoryDungeon/earnedEndings'
 import { worldEvent, worldEvents } from '../memoryDungeon/overworldEventCatalog'
 import {
   reconcileCollisionEarthChronicle,
@@ -167,6 +172,7 @@ assert.ok(finished, 'the Last Door completes e12')
 assert.ok(finished.completed.includes('e12'))
 assert.ok(memoryCoreEnding(finished))
 
+let collection: MemoryCampaignProgress[] = []
 const endings = new Set<number>()
 for (const e02 of MEMORY_PAIR_ENDINGS.e02)
   for (const e04 of MEMORY_PAIR_ENDINGS.e04)
@@ -194,9 +200,28 @@ for (const e02 of MEMORY_PAIR_ENDINGS.e02)
           const id = memoryCoreEndingId(end)
           assert.notEqual(id, null)
           endings.add(id!)
+          collection = recordEarnedEnding(collection, end)
+          assert.strictEqual(recordEarnedEnding(collection, end), collection)
           assert.ok(memoryCoreEnding(end)!.title.length > 0)
         }
 assert.equal(endings.size, 32, 'all 32 core endings are reachable')
+assert.equal(collection.length, 32, 'all earned endings are collected once')
+const restoredCollection = restoreEarnedEndings(
+  JSON.parse(JSON.stringify(collection)),
+)
+assert.deepEqual(
+  earnedEndingGallery(restoredCollection),
+  earnedEndingGallery(collection),
+)
+assert.equal(
+  new Set(earnedEndingGallery(collection).map((entry) => entry.artPath)).size,
+  32,
+)
+assert.deepEqual(restoreEarnedEndings([base, afterE11, 31, null]), [])
+assert.strictEqual(recordEarnedEnding(collection, base), collection)
+const single = recordEarnedEnding([], finished)
+assert.equal(earnedEndingGallery(single).length, 1)
+assert.equal(earnedEndingGallery(single)[0]!.id, memoryCoreEndingId(finished))
 
 let chronicle = newEarthChronicle()
 for (const world of ['e12', 'e10', 'e11', 'e09'] as const) {
@@ -254,6 +279,18 @@ assert.ok(page.includes('world="e11"') && page.includes('world="e12"'))
 assert.ok(consoleView.includes('data-testid="memory-finale-ending"'))
 assert.ok(consoleView.includes('collision.chooseVerdict(choice.id)'))
 assert.ok(consoleView.includes('collision.conclude(choice.id)'))
+const gallery = readFileSync(
+  'components/memory-dungeon/ending-gallery.vue',
+  'utf8',
+)
+assert.ok(gallery.includes('world.endingGallery'))
+assert.ok(!gallery.includes('MEMORY_CORE_ENDINGS'))
+assert.ok(consoleView.includes('memory-dungeon-ending-gallery'))
+assert.ok(
+  readFileSync('components/pages/memory-dungeon-launcher.vue', 'utf8').includes(
+    'memory-dungeon-ending-gallery',
+  ),
+)
 
 console.log(
   'Memory finale e11/e12: gated unlocks, replay-only fragments, Last Door verdict and final choice, 32/32 core endings reachable',

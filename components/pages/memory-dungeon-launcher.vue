@@ -228,7 +228,7 @@
             :selected="world.deck"
             :mature-available="world.matureAvailable"
             :unlocked-realms="world.unlockedRealms"
-            :realm-art-ready="world.realmArtReady"
+            :ready-realms="world.readyRealms"
             @change="world.selectDeck"
           />
           <div

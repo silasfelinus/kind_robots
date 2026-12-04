@@ -90,6 +90,12 @@ export const useSuperfamousMatchStore = defineStore('superfamousMatch', () => {
     match.value ? sfStandings(match.value) : [],
   )
 
+  function without(record: Record<string, number>, id: string) {
+    return Object.fromEntries(
+      Object.entries(record).filter(([key]) => key !== id),
+    )
+  }
+
   function resetBid() {
     Object.assign(bid, sfEmptyBid())
   }
@@ -161,15 +167,15 @@ export const useSuperfamousMatchStore = defineStore('superfamousMatch', () => {
     if (next < card.min) next = 0
     if (next > 0) bid.tokens[id] = next
     else {
-      delete bid.tokens[id]
-      delete bid.armor[id]
+      bid.tokens = without(bid.tokens, id)
+      bid.armor = without(bid.armor, id)
     }
   }
 
   function addArmor(id: string, step: number) {
     const next = Math.max(0, (bid.armor[id] ?? 0) + step)
     if (next > 0) bid.armor[id] = next
-    else delete bid.armor[id]
+    else bid.armor = without(bid.armor, id)
   }
 
   function buyArmor(step: number) {

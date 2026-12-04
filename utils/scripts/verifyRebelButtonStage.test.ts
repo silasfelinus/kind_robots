@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import {
   REBEL_MAX_WALLS,
   REBEL_MIN_SCALE,
@@ -41,4 +42,18 @@ assert.equal(rebelScaleFor(11), 0.92)
 assert.equal(rebelWallsFor(11), 1)
 assert.equal(rebelWallsFor(100), REBEL_MAX_WALLS)
 assert.ok(rebelScaleFor(100) < 1)
-console.log('rebel button stage: ok')
+// The 100-press reward must never silently replace the playable button.
+const page = readFileSync(
+  new URL('../../components/pages/rebel-button.vue', import.meta.url),
+  'utf8',
+)
+assert.match(page, /state\.pressCount === ART_REVIEW_UNLOCK_CLICKS/)
+assert.match(page, /finaleOpen\.value = true/)
+assert.match(page, /@click="continueRun"/)
+assert.match(page, /@click="openReviewer"/)
+assert.match(page, /@click="shareOpen = !shareOpen"/)
+assert.match(page, /:href="fundraiserUrl"/)
+assert.match(page, /https:\/\/againstmalaria\.com\/amibot/)
+assert.match(page, /navigator\.clipboard\.writeText\(fundraiserPost\)/)
+assert.doesNotMatch(page, /setTimeout\(unlockReviewer/)
+console.log('rebel button stage and finale wiring: ok')

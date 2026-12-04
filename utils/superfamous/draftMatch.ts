@@ -1,0 +1,432 @@
+import {
+  SF_ACTIVITY_BOARD,
+  SF_OCCUPIED_AT,
+  sfEmptyThreatBoard,
+  sfResolveActivityBoard,
+  type SfActivityEntry,
+  type SfActivityId,
+  type SfActivityOutcome,
+  type SfActivityReward,
+  type SfDraftStat,
+  type SfThreatBoard,
+} from './locations'
+import {
+  sfLastCallCard,
+  sfLastCallVisits,
+  sfNewLastCall,
+  sfResolveLastCall,
+  type SfLastCallRequest,
+  type SfLastCallState,
+} from './lastCall'
+
+export const SF_DRAFT_VERSION = 2
+export const SF_DRAFT_ROUND_TOKENS = [3, 3, 4, 4, 5, 5, 6, 6] as const
+export const SF_DRAFT_MAX_LOCATIONS = 3
+export const SF_DRAFT_STAT_CAP = 6
+export const SF_DRAFT_STATS = [
+  'strength',
+  'agility',
+  'guts',
+  'mind',
+  'occult',
+  'rizz',
+] as const satisfies readonly SfDraftStat[]
+
+export type SfDraftStats = Record<SfDraftStat, number>
+export type SfDraftAlignment = 'hero' | 'neutral' | 'villain'
+export type SfDraftPhase = 'bid' | 'reward' | 'done'
+
+export interface SfDraftSeat {
+  stats: SfDraftStats
+  armor: number
+  credits: number
+  renown: number
+  morality: number
+  alignment: SfDraftAlignment
+  form: 1 | 2 | 3
+  accessOverride: boolean
+}
+
+export interface SfDraftAllocation {
+  id: SfActivityId
+  tokens: number
+  armor: number
+}
+
+export type SfDraftRewardKind =
+  | Exclude<SfActivityReward, 'training' | 'last-call'>
+  | SfLastCallRequest
+
+export interface SfDraftReward {
+  id: string
+  seat: number
+  kind: SfDraftRewardKind
+}
+
+export interface SfDraftShowing extends SfDraftAllocation {
+  seat: number
+  stat: number
+  die: number | null
+  total: number | null
+}
+
+export interface SfDraftMatch {
+  version: typeof SF_DRAFT_VERSION
+  seed: number
+  rng: number
+  round: number
+  phase: SfDraftPhase
+  seats: SfDraftSeat[]
+  threats: SfThreatBoard
+  bids: (SfDraftAllocation[] | null)[]
+  outcomes: SfActivityOutcome[]
+  showings: SfDraftShowing[]
+  training: number[]
+  upgrades: Partial<Record<SfDraftStat, number>>[]
+  rewards: SfDraftReward[]
+  lastCall: SfLastCallState
+}
+
+function random(match: SfDraftMatch): number {
+  match.rng = (Math.imul(match.rng, 1664525) + 1013904223) >>> 0
+  return match.rng / 4294967296
+}
+
+const whole = (n: number) => Number.isSafeInteger(n) && n >= 0
+
+export function sfDraftAlignment(morality: number): SfDraftAlignment {
+  return morality > 0 ? 'hero' : morality < 0 ? 'villain' : 'neutral'
+}
+
+export function sfDraftRoleLevel(points: number): 1 | 2 | 3 {
+  return points >= 6 ? 3 : points >= 3 ? 2 : 1
+}
+
+function formFor(stats: SfDraftStats): 1 | 2 | 3 {
+  const levels = Object.values(stats)
+  if (
+    levels.some((level) => level >= 5) ||
+    levels.filter((level) => level >= 4).length >= 2
+  )
+    return 3
+  return levels.some((level) => level >= 3) ? 2 : 1
+}
+
+export function sfNewDraftMatch(
+  seed: number,
+  profiles: readonly SfDraftStats[],
+): SfDraftMatch {
+  if (
+    !Number.isSafeInteger(seed) ||
+    profiles.length < 2 ||
+    profiles.length > 4 ||
+    profiles.some((stats) =>
+      SF_DRAFT_STATS.some(
+        (stat) => !whole(stats[stat]) || stats[stat] > SF_DRAFT_STAT_CAP,
+      ),
+    )
+  )
+    throw new Error('Invalid draft match configuration')
+  const match: SfDraftMatch = {
+    version: SF_DRAFT_VERSION,
+    seed,
+    rng: seed >>> 0,
+    round: 1,
+    phase: 'bid',
+    seats: profiles.map((stats) => ({
+      stats: Object.fromEntries(
+        SF_DRAFT_STATS.map((stat) => [stat, stats[stat]]),
+      ) as SfDraftStats,
+      armor: 3,
+      credits: 2,
+      renown: 0,
+      morality: 0,
+      alignment: 'neutral',
+      form: formFor(stats),
+      accessOverride: false,
+    })),
+    threats: sfEmptyThreatBoard(),
+    bids: profiles.map(() => null),
+    outcomes: [],
+    showings: [],
+    training: profiles.map(() => 0),
+    upgrades: profiles.map(() => ({})),
+    rewards: [],
+    lastCall: { deck: [], discard: [], pending: [], round: 0 },
+  }
+  match.lastCall = sfNewLastCall(() => random(match))
+  return match
+}
+
+export function sfDraftTokens(match: SfDraftMatch): number {
+  return SF_DRAFT_ROUND_TOKENS[match.round - 1] ?? 0
+}
+
+function bypasses(match: SfDraftMatch, seat: number, id: SfActivityId) {
+  const threat = match.threats[id]
+  return (
+    match.seats[seat]!.accessOverride &&
+    (threat.destroyed || threat.count >= SF_OCCUPIED_AT)
+  )
+}
+
+export function sfDraftBidError(
+  match: SfDraftMatch,
+  seatIndex: number,
+  allocations: readonly SfDraftAllocation[],
+): string | null {
+  const seat = match.seats[seatIndex]
+  if (match.phase !== 'bid' || !seat || match.bids[seatIndex])
+    return 'This seat cannot seal another bid.'
+  if (!Array.isArray(allocations) || allocations.length > SF_DRAFT_MAX_LOCATIONS)
+    return 'Choose at most three locations.'
+  const used = new Set<SfActivityId>()
+  let tokens = 0
+  let armor = 0
+  for (const allocation of allocations) {
+    if (
+      !allocation ||
+      !SF_ACTIVITY_BOARD.some(({ id }) => id === allocation.id) ||
+      used.has(allocation.id) ||
+      !whole(allocation.tokens) ||
+      allocation.tokens === 0 ||
+      !whole(allocation.armor)
+    )
+      return 'Invalid or duplicate location allocation.'
+    if (
+      match.threats[allocation.id].destroyed &&
+      !bypasses(match, seatIndex, allocation.id)
+    )
+      return 'That location is temporarily destroyed.'
+    used.add(allocation.id)
+    tokens += allocation.tokens
+    armor += allocation.armor
+  }
+  if (tokens > sfDraftTokens(match)) return 'Not enough Action Tokens.'
+  if (armor > seat.armor) return 'Not enough Plot Armor.'
+  return null
+}
+
+export function sfSealDraftBid(
+  match: SfDraftMatch,
+  seat: number,
+  allocations: readonly SfDraftAllocation[],
+): string | null {
+  const error = sfDraftBidError(match, seat, allocations)
+  if (error) return error
+  match.bids[seat] = SF_ACTIVITY_BOARD.flatMap(({ id }) =>
+    allocations
+      .filter((allocation) => allocation.id === id)
+      .map(({ tokens, armor }) => ({ id, tokens, armor })),
+  )
+  return null
+}
+
+function queueReward(
+  match: SfDraftMatch,
+  seat: number,
+  kind: SfDraftRewardKind,
+  source: string,
+) {
+  match.rewards.push({
+    id: `${match.round}:${seat}:${source}:${kind}`,
+    seat,
+    kind,
+  })
+}
+
+const clash = [0, 0, 1, 1, 2, 3] as const
+
+export function sfResolveDraftRound(match: SfDraftMatch): boolean {
+  if (match.phase !== 'bid' || match.bids.some((bid) => bid === null))
+    return false
+  const entries: Partial<Record<SfActivityId, SfActivityEntry[]>> = {}
+  for (const [seat, bid] of match.bids.entries()) {
+    for (const allocation of bid!) {
+      const activity = SF_ACTIVITY_BOARD.find(({ id }) => id === allocation.id)!
+      const entry = {
+        seat,
+        tokens: allocation.tokens,
+        armor: allocation.armor,
+        stat: match.seats[seat]!.stats[activity.stat],
+        priority: 0,
+        bypass: bypasses(match, seat, activity.id),
+      }
+      ;(entries[activity.id] ??= []).push(entry)
+      match.showings.push({
+        ...allocation,
+        seat,
+        stat: entry.stat,
+        die: null,
+        total: null,
+      })
+    }
+  }
+  const resolution = sfResolveActivityBoard(
+    match.threats,
+    match.seats.length,
+    entries,
+    (activity, entry) => {
+      const showing = match.showings.find(
+        (item) => item.id === activity.id && item.seat === entry.seat,
+      )!
+      const die = clash[Math.floor(random(match) * clash.length)]!
+      const total = entry.stat + entry.tokens + 2 * entry.armor + die
+      showing.die = die
+      showing.total = total
+      match.seats[entry.seat]!.armor -= entry.armor
+      return total
+    },
+    (seats) => seats[Math.floor(random(match) * seats.length)]!,
+  )
+  match.outcomes = resolution.outcomes
+  match.threats = resolution.next
+  for (const outcome of match.outcomes) {
+    for (const grant of outcome.grants) {
+      const seat = match.seats[grant.seat]!
+      seat.renown += grant.renown
+      if (grant.draw === 'training') match.training[grant.seat]! += 1
+      else if (grant.draw && grant.draw !== 'last-call')
+        queueReward(match, grant.seat, grant.draw, outcome.id)
+    }
+    if (outcome.id === 'last-call')
+      sfLastCallVisits(
+        match.lastCall,
+        match.round,
+        outcome,
+        match.seats,
+        () => random(match),
+      )
+  }
+  for (const [index, bid] of match.bids.entries()) {
+    const spent = bid!.reduce((sum, item) => sum + item.tokens, 0)
+    match.seats[index]!.credits += sfDraftTokens(match) - spent
+  }
+  match.phase = 'reward'
+  for (const visit of [...match.lastCall.pending])
+    if (!sfLastCallCard(visit.card).optional)
+      sfChooseDraftLastCall(match, visit.seat, visit.card, true)
+  return true
+}
+
+export function sfChooseDraftTraining(
+  match: SfDraftMatch,
+  seat: number,
+  stat: SfDraftStat,
+): boolean {
+  if (
+    match.phase !== 'reward' ||
+    !match.seats[seat] ||
+    !match.training[seat] ||
+    !SF_DRAFT_STATS.includes(stat)
+  )
+    return false
+  const upgrades = match.upgrades[seat]!
+  if (match.seats[seat]!.stats[stat] + (upgrades[stat] ?? 0) >= SF_DRAFT_STAT_CAP)
+    return false
+  upgrades[stat] = (upgrades[stat] ?? 0) + 1
+  match.training[seat]! -= 1
+  return true
+}
+
+export function sfChooseDraftLastCall(
+  match: SfDraftMatch,
+  seat: number,
+  card: string,
+  accepted: boolean,
+): boolean {
+  if (match.phase !== 'reward') return false
+  const resolved = sfResolveLastCall(
+    match.lastCall,
+    match.seats,
+    seat,
+    card,
+    accepted,
+  )
+  if (!resolved) return false
+  if (resolved.request) queueReward(match, seat, resolved.request, card)
+  return true
+}
+
+// Only a trusted reward resolver may acknowledge a queued grant. No client
+// command can supply a balance, stat delta, or an arbitrary reward kind.
+export function sfSettleDraftReward(
+  match: SfDraftMatch,
+  rewardId: string,
+  apply: (reward: Readonly<SfDraftReward>, seat: SfDraftSeat) => boolean,
+): boolean {
+  if (match.phase !== 'reward') return false
+  const index = match.rewards.findIndex(({ id }) => id === rewardId)
+  if (index < 0) return false
+  const reward = match.rewards[index]!
+  const original = match.seats[reward.seat]!
+  const staged = { ...original, stats: { ...original.stats } }
+  if (!apply({ ...reward }, staged)) return false
+  match.seats[reward.seat] = staged
+  match.rewards.splice(index, 1)
+  return true
+}
+
+export function sfAdvanceDraftRound(match: SfDraftMatch): boolean {
+  if (
+    match.phase !== 'reward' ||
+    match.rewards.length ||
+    match.lastCall.pending.length ||
+    match.training.some((points) => points > 0)
+  )
+    return false
+  for (const [index, seat] of match.seats.entries()) {
+    for (const stat of SF_DRAFT_STATS)
+      seat.stats[stat] += match.upgrades[index]![stat] ?? 0
+    seat.form = formFor(seat.stats)
+    seat.alignment = sfDraftAlignment(seat.morality)
+  }
+  if (match.round === SF_DRAFT_ROUND_TOKENS.length) {
+    match.phase = 'done'
+    return true
+  }
+  match.round += 1
+  match.phase = 'bid'
+  match.bids = match.seats.map(() => null)
+  match.outcomes = []
+  match.showings = []
+  match.training = match.seats.map(() => 0)
+  match.upgrades = match.seats.map(() => ({}))
+  return true
+}
+
+// Pass a server-authenticated seat index, or null for a spectator. The
+// private draw order and RNG state never appear in the returned view.
+export function sfDraftView(match: SfDraftMatch, viewer: number | null) {
+  return {
+    version: match.version,
+    round: match.round,
+    phase: match.phase,
+    seats: match.seats.map((seat) => ({ ...seat, stats: { ...seat.stats } })),
+    threats: Object.fromEntries(
+      Object.entries(match.threats).map(([id, threat]) => [id, { ...threat }]),
+    ),
+    sealed: match.bids.map((bid) => bid !== null),
+    bids: match.bids.map((bid, index) =>
+      match.phase !== 'bid' || viewer === index
+        ? (bid?.map((item) => ({ ...item })) ?? null)
+        : null,
+    ),
+    outcomes: match.outcomes.map((outcome) => ({
+      ...outcome,
+      winners: [...outcome.winners],
+      tied: [...outcome.tied],
+      grants: outcome.grants.map((grant) => ({ ...grant })),
+      threat: { ...outcome.threat },
+    })),
+    showings: match.showings.map((showing) => ({ ...showing })),
+    training: viewer === null ? 0 : (match.training[viewer] ?? 0),
+    upgrades: viewer === null ? {} : { ...match.upgrades[viewer] },
+    rewards: match.rewards
+      .filter((reward) => reward.seat === viewer)
+      .map((reward) => ({ ...reward })),
+    lastCall: match.lastCall.pending
+      .filter((visit) => visit.seat === viewer)
+      .map((visit) => ({ ...visit })),
+  }
+}

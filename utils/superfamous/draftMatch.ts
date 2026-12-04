@@ -31,6 +31,23 @@ import {
   type SfPreviewFamily,
 } from './draftContent'
 
+import type { SignaturePowerId } from '../cometAcademy/specialPowers'
+import {
+  SF_DRAFT_ROLES,
+  sfApplyDraftInvestments,
+  sfDraftInvestmentError,
+  sfDraftOpenRoles,
+  sfDraftRoleLabel,
+  sfNewDraftCast,
+  sfOfferDraftCast,
+  sfReleaseDraftCast,
+  sfSelectDraftCast,
+  type SfDraftCast,
+  type SfDraftCastOptions,
+  type SfDraftRole,
+  type SfRoleInvestment,
+} from './draftCast'
+
 export const SF_DRAFT_VERSION = 2
 export const SF_DRAFT_ROUND_TOKENS = [3, 3, 4, 4, 5, 5, 6, 6] as const
 export const SF_DRAFT_MAX_LOCATIONS = 3
@@ -100,6 +117,7 @@ export interface SfDraftMatch {
   rewards: SfDraftReward[]
   lastCall: SfLastCallState
   content: SfContentState
+  cast: SfDraftCast
 }
 
 function random(match: SfDraftMatch): number {
@@ -130,6 +148,7 @@ function formFor(stats: SfDraftStats): 1 | 2 | 3 {
 export function sfNewDraftMatch(
   seed: number,
   profiles: readonly SfDraftStats[],
+  castOptions: SfDraftCastOptions = {},
 ): SfDraftMatch {
   if (
     !Number.isSafeInteger(seed) ||
@@ -169,9 +188,11 @@ export function sfNewDraftMatch(
     rewards: [],
     lastCall: { deck: [], discard: [], pending: [], round: 0 },
     content: sfNewContentState(profiles.length, () => 0),
+    cast: sfNewDraftCast(profiles.length, castOptions, () => 0),
   }
   match.lastCall = sfNewLastCall(() => random(match))
   match.content = sfNewContentState(profiles.length, () => random(match))
+  match.cast = sfNewDraftCast(profiles.length, castOptions, () => random(match))
   return match
 }
 
@@ -191,6 +212,7 @@ export function sfDraftBidError(
   match: SfDraftMatch,
   seatIndex: number,
   allocations: readonly SfDraftAllocation[],
+  investment: SfRoleInvestment = {},
 ): string | null {
   const seat = match.seats[seatIndex]
   if (match.phase !== 'bid' || !seat || match.bids[seatIndex])
@@ -224,21 +246,23 @@ export function sfDraftBidError(
   }
   if (tokens > sfDraftTokens(match)) return 'Not enough Action Tokens.'
   if (armor > seat.armor) return 'Not enough Plot Armor.'
-  return null
+  return sfDraftInvestmentError(match.cast, seatIndex, seat.stats.rizz, investment)
 }
 
 export function sfSealDraftBid(
   match: SfDraftMatch,
   seat: number,
   allocations: readonly SfDraftAllocation[],
+  investment: SfRoleInvestment = {},
 ): string | null {
-  const error = sfDraftBidError(match, seat, allocations)
+  const error = sfDraftBidError(match, seat, allocations, investment)
   if (error) return error
   match.bids[seat] = SF_ACTIVITY_BOARD.flatMap(({ id }) =>
     allocations
       .filter((allocation) => allocation.id === id)
       .map(({ tokens, armor }) => ({ id, tokens, armor })),
   )
+  match.cast.investments[seat] = { ...investment }
   return null
 }
 
@@ -250,6 +274,12 @@ function queueReward(
   fallback?: 'armor' | 'credit',
 ) {
   const id = `${match.round}:${seat}:${source}:${kind}`
+  if (kind === 'npc' || kind === 'recruit') {
+    if (!sfOfferDraftCast(match.cast, seat, id, kind === 'npc' ? 3 : 1)) {
+      if (kind === 'npc') match.seats[seat]!.renown += 1
+      return
+    }
+  }
   if (kind === 'gear' || kind === 'unknown' || kind === 'patrol') {
     if (!sfOfferContent(match.content, id, kind, () => random(match))) {
       // All copies are held or reserved. Do not block the round.
@@ -424,6 +454,7 @@ export function sfSettleDraftReward(
   match.seats[reward.seat] = staged
   match.rewards.splice(index, 1)
   sfReleaseContent(match.content, rewardId)
+  sfReleaseDraftCast(match.cast, rewardId)
   return true
 }
 
@@ -509,6 +540,24 @@ export function sfRedeemDraftGear(
   return true
 }
 
+export function sfChooseDraftNpc(
+  match: SfDraftMatch,
+  seat: number,
+  rewardId: string,
+  npc: SignaturePowerId | null,
+  role: SfDraftRole | null,
+): boolean {
+  if (match.phase !== 'reward') return false
+  const index = match.rewards.findIndex(
+    (item) => item.id === rewardId && item.seat === seat &&
+      (item.kind === 'npc' || item.kind === 'recruit'),
+  )
+  if (index < 0 || !sfSelectDraftCast(match.cast, seat, rewardId, npc, role))
+    return false
+  match.rewards.splice(index, 1)
+  return true
+}
+
 export function sfAdvanceDraftRound(match: SfDraftMatch): boolean {
   if (
     match.phase !== 'reward' ||
@@ -523,6 +572,7 @@ export function sfAdvanceDraftRound(match: SfDraftMatch): boolean {
     seat.form = formFor(seat.stats)
     seat.alignment = sfDraftAlignment(seat.morality)
   }
+  sfApplyDraftInvestments(match.cast)
   if (match.round === SF_DRAFT_ROUND_TOKENS.length) {
     match.phase = 'done'
     return true
@@ -580,5 +630,29 @@ export function sfDraftView(match: SfDraftMatch, viewer: number | null) {
       })),
     gear: viewer === null ? [] : [...(match.content.inventory[viewer] ?? [])],
     previews: viewer === null ? {} : { ...match.content.previews[viewer] },
+    cast: match.cast.roles.map((row, seat) => ({
+      player: match.cast.players[seat],
+      roles: SF_DRAFT_ROLES.flatMap((role) => {
+        const relationship = row[role]
+        return relationship
+          ? [{
+              role,
+              label: sfDraftRoleLabel(role, match.seats[seat]!.alignment === 'villain'),
+              ...relationship,
+              level: sfDraftRoleLevel(relationship.points),
+            }]
+          : []
+      }),
+    })),
+    recruitment: match.rewards
+      .filter((reward) => reward.seat === viewer && match.cast.offers[reward.id])
+      .map((reward) => ({
+        rewardId: reward.id,
+        cards: match.cast.offers[reward.id]!.cards.map((npc) => ({
+          npc,
+          roles: sfDraftOpenRoles(match.cast, reward.seat, npc),
+        })),
+      })),
+    investments: viewer === null ? {} : { ...match.cast.investments[viewer] },
   }
 }

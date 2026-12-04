@@ -13,6 +13,7 @@ import {
   GEAR_COURSE_CODES,
   SOLID_CRATE,
   SOLID_EMPTY,
+  SOLID_GATE,
   SOLID_LADDER,
   SOLID_WATER,
   TILE,
@@ -285,6 +286,28 @@ function walkTo(game: PlumberRun, col: number) {
   assert.ok(heroCol(game) <= 14, 'she swam the flooded basin')
 }
 
+// The shaft is a real rising-water hazard, not just a countdown. A stalled
+// runner drowns even while standing in the ladder column; retry resets it.
+{
+  const game = fresh()
+  const shaft = BULWARK.shaft
+  game.hero.x = (shaft.ladder + 0.5) * TILE
+  game.hero.y = 21 * TILE - HERO_TALL
+  frame(game)
+  assert.equal(game.solidAt(shaft.gate, shaft.bottom), SOLID_GATE)
+  assert.equal(game.solidAt(shaft.ladder, shaft.bottom), SOLID_LADDER)
+  for (let i = 0; i < shaft.warning + 10 && game.mode === 'play'; i++)
+    frame(game)
+  assert.equal(game.mode, 'dying', 'standing in the shaft is unsafe')
+  for (let i = 0; i < 120 && String(game.mode) !== 'play'; i++) frame(game)
+  assert.equal(game.mode, 'play')
+  assert.equal(game.bulwarkShaft?.clock, -1)
+  assert.equal(game.bulwarkShaft?.depth, 0)
+  assert.equal(game.bulwarkShaft?.done, false)
+  assert.equal(game.solidAt(shaft.from, shaft.bottom), SOLID_EMPTY)
+  assert.equal(game.solidAt(shaft.gate, shaft.bottom), SOLID_GATE)
+}
+
 // The full real-input route at low water: basin, key, lock, powder room,
 // the Gear cell, the magazine pipe, the last basin, the second lock and the
 // arena with Bosun Brine.
@@ -331,6 +354,19 @@ function walkTo(game: PlumberRun, col: number) {
   assert.equal(game.mode, 'play', 'crossed the last basin dry')
   advance(game, BULWARK.locks[1] + 2)
   assert.equal(game.boltsOpened, 2, 'the powder-room key opens lock two')
+  const shaft = BULWARK.shaft
+  walkTo(game, shaft.ladder)
+  assert.ok(game.bulwarkShaft && game.bulwarkShaft.clock >= 0)
+  assert.equal(game.solidAt(shaft.gate, shaft.bottom), SOLID_GATE)
+  for (let i = 0; i < 180 && !game.bulwarkShaft.done; i++) {
+    frame(game, ['up'])
+    assert.equal(game.mode, 'play')
+  }
+  assert.ok(game.bulwarkShaft.done, 'climbed above the rising water')
+  assert.equal(game.solidAt(shaft.gate, shaft.bottom), SOLID_EMPTY)
+  assert.equal(game.bulwarkShaft.depth, 0)
+  assert.equal(game.power, null)
+  console.log('Barnacle Bulwark shaft: dry climb, gate and reset verified')
   advance(game, BULWARK.gate + 3)
   assert.equal(game.mode, 'play')
   assert.ok(game.locked, 'the arena locks behind her')

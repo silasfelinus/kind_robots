@@ -3313,6 +3313,16 @@ export const BULWARK = {
     tank: { wall: 104, from: 105, to: 119, top: 7 },
   },
   bloom: { tap: 41, col: 43, top: 6, bottom: 20, wall: 44 },
+  shaft: {
+    from: 143,
+    to: 148,
+    ladder: 145,
+    gate: 149,
+    top: 8,
+    bottom: 20,
+    warning: 60,
+    rise: 28,
+  },
   gate: 150,
   boss: 188,
 } as const
@@ -3413,6 +3423,10 @@ export const BARNACLE_BULWARK: StageDef = {
       line[117] = '+'
     }
     if (row === mag.floor - 1) for (const col of [100, 102]) line[col] = 'o'
+    // Flood escape shaft: the dry lower entrance leads to a tall rope.
+    const shaft = BULWARK.shaft
+    if (row >= shaft.top && row <= shaft.bottom) line[shaft.ladder] = '|'
+    if (row >= shaft.top && row <= 16) line[shaft.from - 1] = 'B'
     // Arena ledges for dodging the bosun's lunges.
     if (row === 17)
       for (const start of [160, 176])

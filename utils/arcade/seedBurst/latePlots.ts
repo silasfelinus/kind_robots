@@ -442,3 +442,136 @@ export const WINTER_PLOTS: readonly PlotData[] = [
     time: 150,
   },
 ]
+
+export const AUTUMN_BONUS: PlotData = {
+  "id": "apple-bowling",
+  "name": "APPLE BOWLING",
+  "intro": "BLOOM TREES TO BOWL AT TARGETS",
+  "terrain": "autumn",
+  "mask": [
+    "###############",
+    "#.............#",
+    "#.............#",
+    "#.A.........A.#",
+    "#.............#",
+    "#.A.........A.#",
+    "#.............#",
+    "#.A.........A.#",
+    "#.............#",
+    "#.A.........A.#",
+    "#.............#",
+    "#.............#",
+    "###############"
+  ],
+  "density": 0,
+  "speed": 0.68,
+  "grumps": {},
+  "bell": [
+    "gnat",
+    "gnat",
+    "gnat"
+  ],
+  "offers": [],
+  "powers": 0,
+  "time": 40,
+  "bonus": "apple-bowling"
+}
+export const WINTER_BONUS: PlotData = {
+  "id": "snow-angels",
+  "name": "SNOW ANGELS",
+  "intro": "BLOOM THE GLOWING SNOW ANGEL",
+  "terrain": "winter",
+  "mask": [
+    "###############",
+    "#.............#",
+    "#.............#",
+    "#.II.......II.#",
+    "#.............#",
+    "#.............#",
+    "#.............#",
+    "#.............#",
+    "#.............#",
+    "#.............#",
+    "#.............#",
+    "#.............#",
+    "###############"
+  ],
+  "density": 0,
+  "speed": 0.68,
+  "grumps": {},
+  "bell": [
+    "gnat",
+    "gnat",
+    "gnat"
+  ],
+  "offers": [],
+  "powers": 0,
+  "time": 40,
+  "bonus": "snow-angels"
+}
+export const AUTUMN_BOSS: PlotData = {
+  "id": "harvest-scarecrow",
+  "name": "THE HARVEST SCARECROW",
+  "intro": "ROLL PUMPKINS INTO THE POLE",
+  "terrain": "autumn",
+  "mask": [
+    "###############",
+    "#.............#",
+    "#.............#",
+    "#..L.......L..#",
+    "#.............#",
+    "#.............#",
+    "#.............#",
+    "#.............#",
+    "#.............#",
+    "#..L.......L..#",
+    "#.............#",
+    "#.............#",
+    "###############"
+  ],
+  "density": 0,
+  "speed": 0.68,
+  "grumps": {},
+  "bell": [
+    "gnat",
+    "gnat",
+    "gnat"
+  ],
+  "offers": [],
+  "powers": 0,
+  "time": 180,
+  "boss": "scarecrow"
+}
+export const WINTER_BOSS: PlotData = {
+  "id": "frost-topiary",
+  "name": "THE FROST TOPIARY",
+  "intro": "WATCH THE SLIDING HEDGES",
+  "terrain": "winter",
+  "mask": [
+    "###############",
+    "#.............#",
+    "#.............#",
+    "#..H.H...H.H..#",
+    "#.............#",
+    "#.............#",
+    "#.............#",
+    "#..H.H...H.H..#",
+    "#.............#",
+    "#..II.....II..#",
+    "#.............#",
+    "#.............#",
+    "###############"
+  ],
+  "density": 0,
+  "speed": 0.68,
+  "grumps": {},
+  "bell": [
+    "gnat",
+    "gnat",
+    "gnat"
+  ],
+  "offers": [],
+  "powers": 0,
+  "time": 180,
+  "boss": "topiary"
+}

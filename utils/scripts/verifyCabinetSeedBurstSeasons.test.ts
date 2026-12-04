@@ -9,6 +9,7 @@ import assert from 'node:assert/strict'
 import { mulberry32 } from '../arcade/curve'
 import seedBurst from '../arcade/games/seedBurst'
 import { Bramblebeard, Hector } from '../arcade/seedBurst/bosses'
+import { HarvestScarecrow, FrostTopiary } from '../arcade/seedBurst/lateBosses'
 import type { BossHost, Tile } from '../arcade/seedBurst/bosses'
 import { SEASON_LOOKS } from '../arcade/seedBurst/looks'
 import { AUTUMN_PLOTS, WINTER_PLOTS } from '../arcade/seedBurst/latePlots'
@@ -67,9 +68,9 @@ const key = (x: number, y: number) => y * COLS + x
 
 assert.deepEqual(
   SEASONS.map((s) => s.id),
-  ['spring', 'summer'],
+  ['spring', 'summer', 'autumn', 'winter'],
 )
-assert.equal(PLOTS.length, 12, 'twelve authored plots')
+assert.equal(PLOTS.length, 24, 'twenty-four authored plots')
 for (const s of SEASONS) {
   assert.equal(s.plots.length, 6, `${s.id}: six plots`)
   assert.ok(s.bonus.bonus && s.boss.boss, `${s.id}: a Bonus Bed and a boss`)
@@ -119,7 +120,9 @@ assert.deepEqual(kinds, [
 assert.equal(campaignStep(8).season.id, 'summer')
 assert.equal(campaignStep(8).plan.plot.id, SEASONS[1]!.plots[0]!.id)
 assert.equal(campaignStep(4).plan.plot.id, SEASONS[0]!.plots[3]!.id)
-const lap = campaignStep(16)
+assert.equal(campaignStep(16).season.id,'autumn')
+assert.equal(campaignStep(24).season.id,'winter')
+const lap = campaignStep(32)
 assert.equal(lap.season.id, 'spring')
 assert.equal(lap.lap, 1)
 assert.ok(lap.plan.speed > campaignStep(0).plan.speed, 'a lap is quicker')
@@ -945,3 +948,48 @@ console.log(
   g.leafDrifts.add(key(3,1)); g.grumps=[lurker]; g.updateGrumps()
   assert.equal(lurker.phase,'tell')
 }
+
+{
+  for(let index=16;index<32;index++){
+    const g=at(index)
+    assert.equal(g.step.season.id,index<24?'autumn':'winter')
+    assert.equal(g.step.kind,campaignStep(index).kind)
+    if(g.step.kind==='boss')assert.ok(g.boss)
+    run(g,90)
+  }
+  const a=at(19) as Inner & { hitSolid(x:number,y:number,c:{count:number}):boolean; updateGarden():void }
+  a.grumps=[a.newGrump('gnat',5,3)]
+  a.hitSolid(2,3,{count:0})
+  for(let i=0;i<32;i++)a.updateGarden()
+  assert.equal(a.bonusCaught,1,'apples bowl a target')
+  const w=at(27) as Inner & { addBloom(x:number,y:number,c:{count:number},grow:boolean):void }
+  w.addBloom(7,2,{count:0},true)
+  w.addBloom(7,2,{count:0},true)
+  assert.equal(w.bonusCaught,1,'angel tile counts once')
+  w.addBloom(1,1,{count:0},true)
+  assert.equal(w.bonusCaught,1,'off-pattern blooms do not count')
+}
+{
+  const host:BossHost={rng:()=>.5,ground:()=>true,free:()=>true,hedge:()=>false,podAt:()=>false,gardeners:()=>[{x:1,y:1}],plantHedge:()=>{},clearHedge:()=>{},bonkAt:()=>{},setChannels:()=>{},sound:()=>{},say:()=>{}}
+  const scarecrow=new HarvestScarecrow()
+  for(let i=0;i<3;i++)scarecrow.impact(7,6,'pumpkin',true,{},host)
+  assert.equal(scarecrow.phase,2)
+  for(let i=0;i<3;i++)scarecrow.podBloom(7,6,'dandelion',{},host)
+  assert.equal(scarecrow.phase,3)
+  for(let i=0;i<2;i++){const q=scarecrow.weak()[0]!;scarecrow.bloom(q.x,q.y,{},host)}
+  for(let i=0;i<100;i++)scarecrow.update(host)
+  assert.ok(scarecrow.done)
+  const topiary=new FrostTopiary()
+  for(let i=0;i<3;i++)topiary.bloom(7,6,{},host)
+  assert.equal(topiary.phase,2)
+  const q=topiary.weak()[0]!
+  topiary.bloom(q.x,q.y,{},host)
+  for(let i=0;i<181;i++)topiary.update(host)
+  assert.equal(topiary.weak().length,3,'cygnets rejoin after missed window')
+  for(let i=0;i<3;i++){const chain={};for(const q of topiary.weak())topiary.bloom(q.x,q.y,chain,host)}
+  assert.equal(topiary.phase,3)
+  for(let i=0;i<2;i++)topiary.bloom(7,6,{},host)
+  for(let i=0;i<100;i++)topiary.update(host)
+  assert.ok(topiary.done)
+}
+console.log('Seed Burst: four seasons, Apple Bowling, Snow Angels and both three-phase bosses')

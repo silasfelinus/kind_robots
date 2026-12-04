@@ -1184,3 +1184,41 @@ console.log(
   assert.ok(!game.trialResult)
   assert.equal(game.trialTicks, 0)
 }
+
+// A staged last-boss encounter, then only legal control frames: bloom the
+// heart, light the lamps in the blackout, walk to the sad seed and plant it.
+// The starting stage and safe timer are fixture setup, not a full Tour replay.
+{
+  const g = at(36) as Inner & {
+    goldenFound: Set<string>
+    litLamps: Set<number>
+    ending: string | null
+    demoInput(): InputFrame
+  }
+  g.goldenFound = new Set(PLOTS.map((plot) => plot.id))
+  const gardener = g.gardeners[0]!
+  place(gardener, 7, 4)
+  gardener.range = 2
+  for (let i = 0; i < 6; i++) {
+    g.update(tap('a'))
+    assert.ok(g.pods.length > 0, 'A plants a real pod')
+    run(g, FUSE + 45)
+    assert.equal(
+      g.boss?.hitsLeft,
+      6 - i,
+      'each actual burst hits the heart once',
+    )
+  }
+  assert.equal(g.boss?.phase, 3)
+  assert.ok(g.litLamps.size > 0, 'blackout lamps were lit by actual blooms')
+  for (let tick = 0; tick < 240 && g.boss?.hitsLeft; tick++)
+    g.update(g.demoInput())
+  assert.equal(g.boss?.hitsLeft, 0, 'pilot reaches and plants the sad seed')
+  run(g, 400)
+  assert.equal(g.ending, 'true', 'the final boss reaches the true ending')
+  assert.equal(readSeedSave(g.save)?.cleared, true)
+}
+{
+  const g = at(32)
+  assert.equal(g.music, MUSIC.MIDNIGHT_MUSIC)
+}

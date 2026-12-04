@@ -19,8 +19,18 @@
 import { levelCurve } from '../curve'
 import { SundayEvent } from './petalPostSunday'
 import {
-  ALL_REQUESTS, DEPOT_ITEMS, DEPOT_NAMES, GOLDEN_COURSE, NO_TUMBLES, PERFECT_ROUND,
-  dayStamps, depotPrice, emptyDepot, isCheckpoint, readPetalSave, satchelCapacity,
+  ALL_REQUESTS,
+  DEPOT_ITEMS,
+  DEPOT_NAMES,
+  GOLDEN_COURSE,
+  NO_TUMBLES,
+  PERFECT_ROUND,
+  dayStamps,
+  depotPrice,
+  emptyDepot,
+  isCheckpoint,
+  readPetalSave,
+  satchelCapacity,
 } from './petalPostDepot'
 import type { PetalSave } from './petalPostDepot'
 import {
@@ -966,7 +976,9 @@ class PetalPost implements ArcadeGameInstance {
       wallet: this.wallet,
       depot: { ...this.depot },
       homes: this.houses.map(({ subscriber, bloom, gifts }) => ({
-        subscriber, bloom, gifts,
+        subscriber,
+        bloom,
+        gifts,
       })),
       stamps: { ...this.stamps },
       continued: false,
@@ -1001,7 +1013,8 @@ class PetalPost implements ArcadeGameInstance {
     }
     if (this.stampBook) return
     const count = DEPOT_ITEMS.length + 1
-    if (input.pressed.up) this.depotCursor = (this.depotCursor + count - 1) % count
+    if (input.pressed.up)
+      this.depotCursor = (this.depotCursor + count - 1) % count
     if (input.pressed.down) this.depotCursor = (this.depotCursor + 1) % count
     if (!input.pressed.a && !input.pressed.start) return
     const item = DEPOT_ITEMS[this.depotCursor]
@@ -1540,7 +1553,9 @@ class PetalPost implements ArcadeGameInstance {
           h.gone = true
           this.banner = {
             text: 'SPLASH!',
-            sub: this.depot.cape ? 'RAIN CAPE KEEPS YOU DRY' : 'STEER INTO THE SLIDE',
+            sub: this.depot.cape
+              ? 'RAIN CAPE KEEPS YOU DRY'
+              : 'STEER INTO THE SLIDE',
             ticks: 65,
           }
           this.sound.play('pop')
@@ -1772,8 +1787,15 @@ class PetalPost implements ArcadeGameInstance {
       this.by < this.bonusEnd
     if (golden) this.addScore(PARK_GOLDEN_POINTS, W / 2, 120)
     if (!this.demo) {
-      const earned = dayStamps(undelivered, requests, this.requestsMet, this.tumbles, golden)
-      this.stamps[String(this.level)] = (this.stamps[String(this.level)] ?? 0) | earned
+      const earned = dayStamps(
+        undelivered,
+        requests,
+        this.requestsMet,
+        this.tumbles,
+        golden,
+      )
+      this.stamps[String(this.level)] =
+        (this.stamps[String(this.level)] ?? 0) | earned
       if (this.saved) this.saved = { ...this.saved, stamps: { ...this.stamps } }
     }
     this.gazette = valleyGazette(
@@ -2248,10 +2270,16 @@ class PetalPost implements ArcadeGameInstance {
         200,
         { align: 'center', color: RAMPS.earth[0] },
       )
-    drawText(g, this.interactiveDepot ? 'A / START: DEPOT' : 'A / START: NEXT DAY', W / 2, 211, {
-      align: 'center',
-      color: INK,
-    })
+    drawText(
+      g,
+      this.interactiveDepot ? 'A / START: DEPOT' : 'A / START: NEXT DAY',
+      W / 2,
+      211,
+      {
+        align: 'center',
+        color: INK,
+      },
+    )
   }
 
   private renderContinue(g: CanvasRenderingContext2D) {
@@ -2259,13 +2287,17 @@ class PetalPost implements ArcadeGameInstance {
     g.fillRect(0, 0, W, H)
     hudPanel(g, 14, 62, W - 28, 116, RAMPS.leaf)
     drawText(g, 'WELCOME BACK!', W / 2, 75, {
-      scale: 2, align: 'center', color: RAMPS.gold[4],
+      scale: 2,
+      align: 'center',
+      color: RAMPS.gold[4],
     })
     drawText(g, `DELIVERY DAY ${this.offer!.day}`, W / 2, 106, {
-      align: 'center', color: RAMPS.cream[4],
+      align: 'center',
+      color: RAMPS.cream[4],
     })
     drawText(g, 'A CONTINUE   B NEW ROUND', W / 2, 142, {
-      align: 'center', color: RAMPS.gold[3],
+      align: 'center',
+      color: RAMPS.gold[3],
     })
   }
 
@@ -2274,38 +2306,74 @@ class PetalPost implements ArcadeGameInstance {
     g.fillRect(0, 0, W, H)
     hudPanel(g, 9, 14, W - 18, H - 28, RAMPS.earth)
     drawText(g, this.stampBook ? 'STAMP BOOK' : 'THE DEPOT', W / 2, 24, {
-      scale: 2, align: 'center', color: RAMPS.gold[4], outline: INK,
+      scale: 2,
+      align: 'center',
+      color: RAMPS.gold[4],
+      outline: INK,
     })
     if (this.stampBook) {
       const first = Math.floor((this.level - 1) / 7) * 7 + 1
       const badges = [PERFECT_ROUND, ALL_REQUESTS, NO_TUMBLES, GOLDEN_COURSE]
-      drawText(g, 'DAY    ROUND   REQ   SAFE  GOLD', 22, 53, { color: RAMPS.cream[4] })
+      drawText(g, 'DAY    ROUND   REQ   SAFE  GOLD', 22, 53, {
+        color: RAMPS.cream[4],
+      })
       for (let i = 0; i < 7; i++) {
         const day = first + i
         const y = 71 + 18 * i
         drawText(g, String(day), 24, y, { color: RAMPS.cream[4] })
         for (let j = 0; j < badges.length; j++) {
           const earned = (this.stamps[String(day)] ?? 0) & badges[j]!
-          bevel(g, 81 + j * 42, y - 2, 10, 10, earned ? RAMPS.gold : RAMPS.steel)
+          bevel(
+            g,
+            81 + j * 42,
+            y - 2,
+            10,
+            10,
+            earned ? RAMPS.gold : RAMPS.steel,
+          )
         }
       }
-      drawText(g, 'B BACK TO DEPOT', W / 2, H - 26, { align: 'center', color: RAMPS.gold[4] })
+      drawText(g, 'B BACK TO DEPOT', W / 2, H - 26, {
+        align: 'center',
+        color: RAMPS.gold[4],
+      })
       return
     }
-    drawText(g, `TIPS ${this.wallet}`, W / 2, 48, { align: 'center', color: RAMPS.gold[3] })
+    drawText(g, `TIPS ${this.wallet}`, W / 2, 48, {
+      align: 'center',
+      color: RAMPS.gold[3],
+    })
     for (let i = 0; i <= DEPOT_ITEMS.length; i++) {
       const item = DEPOT_ITEMS[i]
       const y = 62 + i * 19
-      hudPanel(g, 19, y, W - 38, 17, this.depotCursor === i ? RAMPS.leaf : RAMPS.night)
+      hudPanel(
+        g,
+        19,
+        y,
+        W - 38,
+        17,
+        this.depotCursor === i ? RAMPS.leaf : RAMPS.night,
+      )
       const price = item ? depotPrice(this.depot, item) : null
-      const label = item === 'satchel' ? `SATCHEL ${this.capacity === 10 ? 12 : 15}` : item ? DEPOT_NAMES[item] : 'NEXT DELIVERY'
+      const label =
+        item === 'satchel'
+          ? `SATCHEL ${this.capacity === 10 ? 12 : 15}`
+          : item
+            ? DEPOT_NAMES[item]
+            : 'NEXT DELIVERY'
       drawText(g, label, 25, y + 5, { color: RAMPS.cream[4] })
-      if (item) drawText(g, price === null ? 'FITTED' : String(price), W - 25, y + 5, {
-        align: 'right', color: price !== null && price > this.wallet ? RAMPS.steel[3] : RAMPS.gold[4],
-      })
+      if (item)
+        drawText(g, price === null ? 'FITTED' : String(price), W - 25, y + 5, {
+          align: 'right',
+          color:
+            price !== null && price > this.wallet
+              ? RAMPS.steel[3]
+              : RAMPS.gold[4],
+        })
     }
     drawText(g, this.depotNote || 'A BUY  B STAMPS', W / 2, H - 25, {
-      align: 'center', color: RAMPS.gold[4],
+      align: 'center',
+      color: RAMPS.gold[4],
     })
   }
 
@@ -2602,7 +2670,10 @@ class PetalPost implements ArcadeGameInstance {
     }
     dropShadow(g, x + 1, y + 10, 6, 2)
     const lift =
-      this.jump > 0 ? Math.sin((this.jump / this.jumpLength) * Math.PI) * (this.depot.wheels ? 28 : 20) : 0
+      this.jump > 0
+        ? Math.sin((this.jump / this.jumpLength) * Math.PI) *
+          (this.depot.wheels ? 28 : 20)
+        : 0
     drawSprite(g, BOT_FRAMES[frame]!, x, y - lift + (frame ? 0 : -1))
     if (this.depot.paint) {
       g.fillStyle = this.depot.paint === 1 ? RAMPS.pink[3] : RAMPS.sky[3]

@@ -79,8 +79,10 @@ try {
       })
       await snapshot('depot')
       await page.keyboard.press('Space')
-      await page.waitForFunction(() =>
-        window.__petals.filter((entry) => !entry.demo).at(-1).game.capacity === 12,
+      await page.waitForFunction(
+        () =>
+          window.__petals.filter((entry) => !entry.demo).at(-1).game
+            .capacity === 12,
       )
       await page.evaluate(() => {
         const game = window.__petals.filter((entry) => !entry.demo).at(-1).game

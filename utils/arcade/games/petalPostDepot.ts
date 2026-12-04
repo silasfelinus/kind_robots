@@ -51,10 +51,12 @@ export function dayStamps(
   tumbles: number,
   golden: boolean,
 ): number {
-  return (missed === 0 ? PERFECT_ROUND : 0) |
+  return (
+    (missed === 0 ? PERFECT_ROUND : 0) |
     (requests > 0 && met === requests ? ALL_REQUESTS : 0) |
     (tumbles === 0 ? NO_TUMBLES : 0) |
     (golden ? GOLDEN_COURSE : 0)
+  )
 }
 
 type Home = { subscriber: boolean; bloom: number; gifts: number }
@@ -70,7 +72,10 @@ export type PetalSave = {
   continued: boolean
 }
 const integer = (value: unknown, min: number, max: number): value is number =>
-  typeof value === 'number' && Number.isInteger(value) && value >= min && value <= max
+  typeof value === 'number' &&
+  Number.isInteger(value) &&
+  value >= min &&
+  value <= max
 
 export function isCheckpoint(day: number): boolean {
   return !!deliveryDay(day) && (day % 7 === 1 || day % 7 === 0)
@@ -82,13 +87,19 @@ export function readPetalSave(raw: unknown): PetalSave | null {
   if (r.v !== 1 || !integer(r.day, 1, 28) || !isCheckpoint(r.day)) return null
   if (!integer(r.score, 0, 9_999_999) || !integer(r.lives, 1, 99)) return null
   const day = r.day
-  if (!Array.isArray(r.homes) || r.homes.length !== deliveryStreet(day).length) return null
+  if (!Array.isArray(r.homes) || r.homes.length !== deliveryStreet(day).length)
+    return null
   const homes: Home[] = []
   for (const rawHome of r.homes) {
     if (!rawHome || typeof rawHome !== 'object') return null
     const h = rawHome as Record<string, unknown>
-    if (typeof h.subscriber !== 'boolean' || !integer(h.bloom, 0, 3) || !integer(h.gifts, 0, 2)) return null
-    if (h.subscriber !== (h.bloom > 0)) return null
+    if (
+      typeof h.subscriber !== 'boolean' ||
+      !integer(h.bloom, 0, 3) ||
+      !integer(h.gifts, 0, 2)
+    )
+      return null
+    if (h.subscriber !== h.bloom > 0) return null
     homes.push({ subscriber: h.subscriber, bloom: h.bloom, gifts: h.gifts })
   }
   const depot = emptyDepot()
@@ -108,8 +119,14 @@ export function readPetalSave(raw: unknown): PetalSave | null {
     }
   }
   return {
-    v: 1, day, score: r.score, lives: r.lives,
+    v: 1,
+    day,
+    score: r.score,
+    lives: r.lives,
     wallet: integer(r.wallet, 0, 999_999) ? r.wallet : 0,
-    depot, homes, stamps, continued: r.continued === true,
+    depot,
+    homes,
+    stamps,
+    continued: r.continued === true,
   }
 }

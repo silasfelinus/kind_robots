@@ -1,7 +1,14 @@
 import assert from 'node:assert/strict'
 import { mulberry32 } from '../arcade/curve'
 import { create } from '../arcade/games/petalPost'
-import { readPetalSave, dayStamps, PERFECT_ROUND, ALL_REQUESTS, NO_TUMBLES, GOLDEN_COURSE } from '../arcade/games/petalPostDepot'
+import {
+  readPetalSave,
+  dayStamps,
+  PERFECT_ROUND,
+  ALL_REQUESTS,
+  NO_TUMBLES,
+  GOLDEN_COURSE,
+} from '../arcade/games/petalPostDepot'
 import {
   PARK_GOLDEN_POINTS,
   deliveryDay,
@@ -560,11 +567,28 @@ console.log(
 
 // Depot controls spend only delivery tips; upgrades and stamps survive a Sunday checkpoint.
 {
-  const game = create({ rng: mulberry32(88), sound: { play: () => {} }, demo: false,
-    hiScore: 0, selectScreen: true }) as unknown as Probe & {
-    wallet: number; depotOpen: boolean; depotCursor: number; stampBook: boolean;
-    depot: { satchel: number; bell: number; cape: number; wheels: number; basket: number; paint: number };
-    save: unknown; capacity: number; offer: unknown;
+  const game = create({
+    rng: mulberry32(88),
+    sound: { play: () => {} },
+    demo: false,
+    hiScore: 0,
+    selectScreen: true,
+  }) as unknown as Probe & {
+    wallet: number
+    depotOpen: boolean
+    depotCursor: number
+    stampBook: boolean
+    depot: {
+      satchel: number
+      bell: number
+      cape: number
+      wheels: number
+      basket: number
+      paint: number
+    }
+    save: unknown
+    capacity: number
+    offer: unknown
   }
   game.startDay(6)
   for (const home of game.houses) {
@@ -587,7 +611,11 @@ console.log(
     game.update(press('down'))
     game.update(press('a'))
   }
-  assert.equal(game.wallet, 0 + 1325 - 225 - 300 - 375 - 300, 'cannot buy paint with insufficient tips')
+  assert.equal(
+    game.wallet,
+    0 + 1325 - 225 - 300 - 375 - 300,
+    'cannot buy paint with insufficient tips',
+  )
   game.update(press('b'))
   assert.ok(game.stampBook)
   game.update(press('b'))
@@ -603,14 +631,23 @@ console.log(
   assert.equal(saved.depot.basket, 1)
   assert.equal(saved.stamps['6']! & PERFECT_ROUND, PERFECT_ROUND)
   assert.equal(saved.stamps['6']! & NO_TUMBLES, NO_TUMBLES)
-  const resumed = create({ rng: mulberry32(92), sound: { play: () => {} }, demo: false,
-    hiScore: 0, resume: saved, selectScreen: true }) as unknown as Probe & { save: unknown; offer: unknown }
+  const resumed = create({
+    rng: mulberry32(92),
+    sound: { play: () => {} },
+    demo: false,
+    hiScore: 0,
+    resume: saved,
+    selectScreen: true,
+  }) as unknown as Probe & { save: unknown; offer: unknown }
   assert.ok(resumed.offer)
   resumed.update(press('a'))
   assert.equal(resumed.level, 7)
   assert.equal(resumed.carry, 15)
   assert.deepEqual(readPetalSave(resumed.save), saved)
   assert.equal(readPetalSave({ ...saved, day: 9 }), null)
-  assert.equal(dayStamps(0, 2, 2, 0, true), PERFECT_ROUND | ALL_REQUESTS | NO_TUMBLES | GOLDEN_COURSE)
+  assert.equal(
+    dayStamps(0, 2, 2, 0, true),
+    PERFECT_ROUND | ALL_REQUESTS | NO_TUMBLES | GOLDEN_COURSE,
+  )
   assert.equal(dayStamps(1, 0, 0, 1, false), 0)
 }

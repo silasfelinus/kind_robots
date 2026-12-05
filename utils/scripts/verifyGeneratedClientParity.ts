@@ -54,6 +54,12 @@ function main(): void {
 
   const drift = git(['status', '--porcelain', '--', 'prisma/generated/']).trim()
   if (drift.length > 0) {
+    // Emit the exact generated patch for connector-only repair. The guard
+    // still fails until the actual generated files are committed.
+    git(['add', '-N', '--', 'prisma/generated/'])
+    console.log('BEGIN_GENERATED_CLIENT_PATCH')
+    console.log(git(['diff', '--no-color', '--no-ext-diff', '--unified=0', '--', 'prisma/generated/']))
+    console.log('END_GENERATED_CLIENT_PATCH')
     fail(
       'prisma/generated/ differs from `prisma generate` output for the current schema:\n' +
         `${drift}\n` +

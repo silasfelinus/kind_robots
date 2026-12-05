@@ -180,9 +180,9 @@ export const useTarotReaderStore = defineStore('tarotReader', () => {
   }
 
   function forgetCosmicArt(key: string) {
-    const next = { ...cosmicArt.value }
-    delete next[key]
-    cosmicArt.value = next
+    cosmicArt.value = Object.fromEntries(
+      Object.entries(cosmicArt.value).filter(([entry]) => entry !== key),
+    )
   }
 
   function cosmicSrc(key: string, fallback = '') {

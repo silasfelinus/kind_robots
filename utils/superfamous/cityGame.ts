@@ -312,6 +312,13 @@ export function sfCityCpuCommand(
       tokens: index === 0 ? view.tokens - selected.length + 1 : 1,
       armor: index === 0 && player.armor > 2 ? 1 : 0,
     }))
+    const preferredPower = view.bidPowers.find((power) => {
+      const allocation = allocations.find((bid) => bid.id === power.lane)
+      if (!allocation) return false
+      if (power.kind === 'stat') return player.stats[power.value] > player.stats[SF_ACTIVITY_BOARD.find((lane) => lane.id === power.lane)!.stat]
+      return power.cost === 0 || player.credits >= 3
+    })
+    const powered = allocations.map((bid) => preferredPower?.lane === bid.id ? { ...bid, signature: preferredPower.id } : bid)
     const investment: SfRoleInvestment = {}
     const roles = view.cast[seat]?.roles ?? []
     const available = Math.max(
@@ -321,7 +328,7 @@ export function sfCityCpuCommand(
     const role = roles.find((entry) => entry.points < 6)
     if (role && available)
       investment[role.role] = Math.min(available, 6 - role.points)
-    return { type: 'seal', allocations, investment }
+    return { type: 'seal', allocations: powered, investment }
   }
   const visit = view.lastCall[0]
   if (visit) {

@@ -64,6 +64,7 @@
                 alt=""
               />
               {{ allocation(location.id)?.armor }}
+              <span v-if="allocation(location.id)?.signature" title="Signature power marked">✦</span>
             </span>
           </span>
         </button>

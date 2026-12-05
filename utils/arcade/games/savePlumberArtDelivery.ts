@@ -100,11 +100,33 @@ export const BONEYARD_DELIVERY_ART = {
   },
 } as const satisfies Record<string, PlumberKeeper>
 
+// Kelpglass Shallows 2-2 painted cues (Conductor KELPGLASS-SHALLOWS ledger,
+// reviewed 2026-12-05 PT; all three kept). Opt-in like the other Gen-2 course
+// keys so the default background delivery set is unchanged.
+export const KELPGLASS_DELIVERY_ART = {
+  kelpglassKelp: {
+    path: `${ROOT}/tiles/kelpglass-glass-kelp.webp`,
+    job: 80947,
+    image: 285239,
+  },
+  kelpglassWreckPlanks: {
+    path: `${ROOT}/tiles/kelpglass-wreck-planks.webp`,
+    job: 80948,
+    image: 285240,
+  },
+  kelpglassAirBell: {
+    path: `${ROOT}/props/kelpglass-air-bell.webp`,
+    job: 80949,
+    image: 285241,
+  },
+} as const satisfies Record<string, PlumberKeeper>
+
 export const PLUMBER_DELIVERY_ART = {
   ...BLUEBELL_GEN2_ART,
   ...FOREMAN_DELIVERY_CANDIDATES,
   ...WHARVES_MARKET_ART,
   ...BONEYARD_DELIVERY_ART,
+  ...KELPGLASS_DELIVERY_ART,
 } as const
 
 export type BluebellKeeperKey = keyof typeof BLUEBELL_GEN2_ART

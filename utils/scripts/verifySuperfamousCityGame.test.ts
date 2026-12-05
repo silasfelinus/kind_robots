@@ -16,7 +16,9 @@ function verifyCast(game: SfCityGame) {
     ...cast.players,
     ...cast.reserved,
     ...cast.deck,
-    ...cast.roles.flatMap((roles) => Object.values(roles).map((role) => role.npc)),
+    ...cast.roles.flatMap((roles) =>
+      Object.values(roles).map((role) => role.npc),
+    ),
     ...Object.values(cast.offers).flatMap((offer) => offer.cards),
   ]
   assert.equal(ids.length, 48)
@@ -24,7 +26,10 @@ function verifyCast(game: SfCityGame) {
 }
 
 function run(seed: number, seats: number) {
-  let game = sfNewCityGame(seed, SF_NPC_DECK.slice(0, seats).map((npc) => npc.signature))
+  let game = sfNewCityGame(
+    seed,
+    SF_NPC_DECK.slice(0, seats).map((npc) => npc.signature),
+  )
   verifyCast(game)
   while (game.match.phase !== 'done') {
     assert.equal(sfCityResolve(game), false)
@@ -33,7 +38,8 @@ function run(seed: number, seats: number) {
       assert.ok(command)
       assert.ok(sfCityCommand(game, seat, command))
       assert.equal(sfCityCommand(game, seat, command), false)
-      if (seat + 1 < seats) assert.equal(sfCityView(game, seat + 1).bids[seat], null)
+      if (seat + 1 < seats)
+        assert.equal(sfCityView(game, seat + 1).bids[seat], null)
     }
     assert.ok(sfCityResolve(game))
     assert.equal(sfCityResolve(game), false)
@@ -54,7 +60,9 @@ function run(seed: number, seats: number) {
   assert.ok(game.finale)
   assert.equal(game.match.round, 8)
   assert.equal(sfCityAdvance(game), false)
-  assert.ok(game.match.seats.every((seat) => seat.armor >= 0 && seat.credits >= 0))
+  assert.ok(
+    game.match.seats.every((seat) => seat.armor >= 0 && seat.credits >= 0),
+  )
   const view = sfCityView(game, null)
   assert.ok(!('rng' in view))
   assert.ok(!('crewPool' in view.villain))

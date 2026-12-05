@@ -20,7 +20,7 @@ import {
   type SfDraftMatch,
   type SfDraftStats,
 } from './draftMatch'
-import { type SfDraftRole, type SfRoleInvestment } from './draftCast'
+import type { SfDraftRole, SfRoleInvestment } from './draftCast'
 import { sfEncounterCard } from './draftContent'
 import { sfLastCallCard } from './lastCall'
 import { SF_ACTIVITY_BOARD, type SfDraftStat } from './locations'
@@ -46,12 +46,21 @@ export interface SfCityGame {
 }
 
 export type SfCityCommand =
-  | { type: 'seal'; allocations: SfDraftAllocation[]; investment?: SfRoleInvestment }
+  | {
+      type: 'seal'
+      allocations: SfDraftAllocation[]
+      investment?: SfRoleInvestment
+    }
   | { type: 'training'; stat: SfDraftStat }
   | { type: 'encounter'; rewardId: string; option: 0 | 1 }
   | { type: 'gear'; rewardId: string }
   | { type: 'redeem'; card: string }
-  | { type: 'recruit'; rewardId: string; npc: SignaturePowerId | null; role: SfDraftRole | null }
+  | {
+      type: 'recruit'
+      rewardId: string
+      npc: SignaturePowerId | null
+      role: SfDraftRole | null
+    }
   | { type: 'last-call'; card: string; accepted: boolean }
   | { type: 'villain'; rewardId: string; choice: SfVillainChoice }
   | { type: 'signature-fallback'; rewardId: string }
@@ -83,7 +92,10 @@ export function sfCityStartingStats(id: SignaturePowerId): SfDraftStats {
 export function sfNewCityGame(
   seed: number,
   players: readonly SignaturePowerId[],
-  romanticPairs: readonly { player: SignaturePowerId; npc: SignaturePowerId }[] = [],
+  romanticPairs: readonly {
+    player: SignaturePowerId
+    npc: SignaturePowerId
+  }[] = [],
 ): SfCityGame {
   const known = new Set(SF_NPC_DECK.map((npc) => npc.signature))
   if (
@@ -114,7 +126,9 @@ function syncCrew(game: SfCityGame) {
   const { match, villain } = game
   const held = [
     ...match.cast.players.filter((id): id is SignaturePowerId => id !== null),
-    ...match.cast.roles.flatMap((roles) => Object.values(roles).map((role) => role.npc)),
+    ...match.cast.roles.flatMap((roles) =>
+      Object.values(roles).map((role) => role.npc),
+    ),
   ]
   const previous = match.cast.reserved
   sfSyncVillainOverlays(villain, match.threats, held, () => nextRandom(match))
@@ -147,12 +161,18 @@ export function sfCityAdvance(game: SfCityGame): boolean {
   return true
 }
 
-export function sfCityCommand(game: SfCityGame, seat: number, cmd: SfCityCommand): boolean {
+export function sfCityCommand(
+  game: SfCityGame,
+  seat: number,
+  cmd: SfCityCommand,
+): boolean {
   const { match, villain } = game
   if (!Number.isInteger(seat) || !match.seats[seat]) return false
   switch (cmd.type) {
     case 'seal':
-      return sfSealDraftBid(match, seat, cmd.allocations, cmd.investment) === null
+      return (
+        sfSealDraftBid(match, seat, cmd.allocations, cmd.investment) === null
+      )
     case 'training':
       return sfChooseDraftTraining(match, seat, cmd.stat)
     case 'encounter':
@@ -166,20 +186,37 @@ export function sfCityCommand(game: SfCityGame, seat: number, cmd: SfCityCommand
     case 'last-call':
       return sfChooseDraftLastCall(match, seat, cmd.card, cmd.accepted)
     case 'villain': {
-      if (!match.rewards.some((reward) => reward.id === cmd.rewardId && reward.seat === seat && reward.kind === 'villain'))
+      if (
+        !match.rewards.some(
+          (reward) =>
+            reward.id === cmd.rewardId &&
+            reward.seat === seat &&
+            reward.kind === 'villain',
+        )
+      )
         return false
       return sfSettleDraftReward(match, cmd.rewardId, (_reward, staged) => {
         const result = sfChooseVillainReward(villain, seat, cmd.choice)
         if (!result) return false
         staged.renown += result.renown
-        staged.morality = Math.max(-5, Math.min(5, staged.morality + result.morality))
+        staged.morality = Math.max(
+          -5,
+          Math.min(5, staged.morality + result.morality),
+        )
         return true
       })
     }
     case 'signature-fallback': {
       // Until the signature resolver lands, only the authored fallback
       // may be collected. Never create a generic extra power.
-      if (!match.rewards.some((reward) => reward.id === cmd.rewardId && reward.seat === seat && reward.kind === 'signature'))
+      if (
+        !match.rewards.some(
+          (reward) =>
+            reward.id === cmd.rewardId &&
+            reward.seat === seat &&
+            reward.kind === 'signature',
+        )
+      )
         return false
       return sfSettleDraftReward(match, cmd.rewardId, (reward, staged) => {
         if (reward.fallback === 'credit') staged.credits += 1
@@ -191,14 +228,18 @@ export function sfCityCommand(game: SfCityGame, seat: number, cmd: SfCityCommand
 }
 
 export function sfCityView(game: SfCityGame, viewer: number | null) {
-  const standings = game.match.seats.map((seat, index) => ({
-    seat: index,
-    renown: seat.renown,
-  })).sort((a, b) => b.renown - a.renown || a.seat - b.seat)
+  const standings = game.match.seats
+    .map((seat, index) => ({
+      seat: index,
+      renown: seat.renown,
+    }))
+    .sort((a, b) => b.renown - a.renown || a.seat - b.seat)
   return {
     ...sfDraftView(game.match, viewer),
     villain: sfVillainView(game.villain),
-    finale: game.finale ? { ...game.finale, bonus: [...game.finale.bonus] } : null,
+    finale: game.finale
+      ? { ...game.finale, bonus: [...game.finale.bonus] }
+      : null,
     standings,
     tokens: sfDraftTokens(game.match),
   }
@@ -208,19 +249,36 @@ export type SfCityView = ReturnType<typeof sfCityView>
 
 // CPU receives exactly the same seat-scoped view as a human player.
 // It never reads the hidden deck, RNG, or a rival's unsealed allocation.
-export function sfCityCpuCommand(view: SfCityView, seat: number): SfCityCommand | null {
+export function sfCityCpuCommand(
+  view: SfCityView,
+  seat: number,
+): SfCityCommand | null {
   const player = view.seats[seat]
   if (!player || view.phase === 'done') return null
   if (view.phase === 'bid') {
     if (view.sealed[seat]) return null
-    const accessible = SF_ACTIVITY_BOARD.filter(({ id }) => !view.threats[id]?.destroyed)
-    const score = (id: typeof accessible[number]) => {
+    const accessible = SF_ACTIVITY_BOARD.filter(
+      ({ id }) => !view.threats[id]?.destroyed,
+    )
+    const score = (id: (typeof accessible)[number]) => {
       const threat = view.threats[id.id]?.count ?? 0
       const urgency = id.id === 'villain' ? 3 + view.villain.pressure : 0
       const recovery = id.id === 'last-call' && player.armor < 2 ? 5 : 0
-      const training = id.id === 'training' && Object.values(player.stats).some((stat) => stat < 3) ? 3 : 0
-      const variety = (SF_ACTIVITY_BOARD.indexOf(id) + view.round + seat * 2) % 7
-      return player.stats[id.stat] + threat + urgency + recovery + training + variety / 7
+      const training =
+        id.id === 'training' &&
+        Object.values(player.stats).some((stat) => stat < 3)
+          ? 3
+          : 0
+      const variety =
+        (SF_ACTIVITY_BOARD.indexOf(id) + view.round + seat * 2) % 7
+      return (
+        player.stats[id.stat] +
+        threat +
+        urgency +
+        recovery +
+        training +
+        variety / 7
+      )
     }
     const ranked = [...accessible].sort((a, b) => score(b) - score(a))
     const selected = ranked.slice(0, Math.min(3, view.tokens, ranked.length))
@@ -231,20 +289,27 @@ export function sfCityCpuCommand(view: SfCityView, seat: number): SfCityCommand 
     }))
     const investment: SfRoleInvestment = {}
     const roles = view.cast[seat]?.roles ?? []
-    const available = Math.max(0, player.stats.rizz - roles.reduce((sum, role) => sum + role.points, 0))
+    const available = Math.max(
+      0,
+      player.stats.rizz - roles.reduce((sum, role) => sum + role.points, 0),
+    )
     const role = roles.find((entry) => entry.points < 6)
-    if (role && available) investment[role.role] = Math.min(available, 6 - role.points)
+    if (role && available)
+      investment[role.role] = Math.min(available, 6 - role.points)
     return { type: 'seal', allocations, investment }
   }
   const visit = view.lastCall[0]
   if (visit) {
     const card = sfLastCallCard(visit.card)
-    const affordable = !['buyArmor', 'donate'].includes(card.effect) || player.credits > 0
+    const affordable =
+      !['buyArmor', 'donate'].includes(card.effect) || player.credits > 0
     return { type: 'last-call', card: visit.card, accepted: affordable }
   }
   if (view.training) {
     const stat = [...SF_DRAFT_STATS]
-      .filter((id) => player.stats[id] + (view.upgrades[id] ?? 0) < SF_DRAFT_STAT_CAP)
+      .filter(
+        (id) => player.stats[id] + (view.upgrades[id] ?? 0) < SF_DRAFT_STAT_CAP,
+      )
       .sort((a, b) => player.stats[b] - player.stats[a])[0]
     if (stat) return { type: 'training', stat }
   }
@@ -252,12 +317,22 @@ export function sfCityCpuCommand(view: SfCityView, seat: number): SfCityCommand 
   if (!reward) return null
   if (reward.kind === 'gear') return { type: 'gear', rewardId: reward.id }
   if (reward.kind === 'villain')
-    return { type: 'villain', rewardId: reward.id, choice: player.morality < 0 ? 'hijack' : 'foil' }
-  if (reward.kind === 'signature') return { type: 'signature-fallback', rewardId: reward.id }
+    return {
+      type: 'villain',
+      rewardId: reward.id,
+      choice: player.morality < 0 ? 'hijack' : 'foil',
+    }
+  if (reward.kind === 'signature')
+    return { type: 'signature-fallback', rewardId: reward.id }
   if (reward.kind === 'npc' || reward.kind === 'recruit') {
     const offer = view.recruitment.find((item) => item.rewardId === reward.id)
     const card = offer?.cards.find((item) => item.roles.length)
-    return { type: 'recruit', rewardId: reward.id, npc: card?.npc ?? null, role: card?.roles[0] ?? null }
+    return {
+      type: 'recruit',
+      rewardId: reward.id,
+      npc: card?.npc ?? null,
+      role: card?.roles[0] ?? null,
+    }
   }
   const offer = view.offers.find((item) => item.rewardId === reward.id)
   if (offer && offer.family !== 'gear') {
@@ -265,7 +340,14 @@ export function sfCityCpuCommand(view: SfCityView, seat: number): SfCityCommand 
     if (!card) return null
     const preferred = player.morality < 0 ? 1 : 0
     const effect = card.choices[preferred].effect
-    return { type: 'encounter', rewardId: reward.id, option: player.credits + (effect.credits ?? 0) >= 0 ? preferred : (1 - preferred) as 0 | 1 }
+    return {
+      type: 'encounter',
+      rewardId: reward.id,
+      option:
+        player.credits + (effect.credits ?? 0) >= 0
+          ? preferred
+          : ((1 - preferred) as 0 | 1),
+    }
   }
   return null
 }

@@ -1,91 +1,253 @@
 <template>
-  <section class="flex h-full min-h-0 flex-col overflow-hidden" data-testid="superfamous-city-versus">
+  <section
+    class="flex h-full min-h-0 flex-col overflow-hidden"
+    data-testid="superfamous-city-versus"
+  >
     <header class="sf-rail shrink-0">
       <span class="sf-display">City Versus</span>
-      <span v-if="city">Round {{ city.match.round }}/8 · {{ city.match.phase }}</span>
-      <span v-if="city" class="sf-caps">{{ cityView?.villain.title }} · Doom {{ cityView?.villain.pressure }}</span>
-      <button class="sf-ghost ml-auto" type="button" @click="leave">Leave</button>
+      <span v-if="city"
+        >Round {{ city.match.round }}/8 · {{ city.match.phase }}</span
+      >
+      <span v-if="city" class="sf-caps"
+        >{{ cityView?.villain.title }} · Doom
+        {{ cityView?.villain.pressure }}</span
+      >
+      <button class="sf-ghost ml-auto" type="button" @click="leave">
+        Leave
+      </button>
     </header>
-    <p v-if="warning" class="shrink-0 bg-warning px-2 text-warning-content" role="alert">{{ warning }}</p>
+    <p
+      v-if="warning"
+      class="shrink-0 bg-warning px-2 text-warning-content"
+      role="alert"
+    >
+      {{ warning }}
+    </p>
     <div v-if="cover" class="grid min-h-0 flex-1 place-items-center p-3">
       <div class="sf-curtain p-6 text-center">
         <h2 class="sf-display sf-t-xl">Pass to player {{ active + 1 }}</h2>
-        <button class="sf-marquee mt-4" type="button" @click="cover = false">Ready</button>
+        <button class="sf-marquee mt-4" type="button" @click="cover = false">
+          Ready
+        </button>
       </div>
     </div>
     <div v-else-if="!city" class="flex min-h-0 flex-1 flex-col p-2">
-      <h2 class="sf-display sf-t-lg shrink-0 text-center">Choose your identity · Player {{ picks.length + 1 }}</h2>
+      <h2 class="sf-display sf-t-lg shrink-0 text-center">
+        Choose your identity · Player {{ picks.length + 1 }}
+      </h2>
       <div class="grid min-h-0 flex-1 grid-cols-3 grid-rows-2 gap-2">
-        <button v-for="id in candidates" :key="id" type="button" class="sf-panel relative isolate min-h-0 overflow-hidden text-left" @click="pick(id)">
-          <img v-if="sfFormArt(id, 1, 'hero').url" :src="sfFormArt(id, 1, 'hero').url ?? undefined" alt="" class="absolute inset-0 -z-10 size-full object-cover object-top" />
+        <button
+          v-for="id in candidates"
+          :key="id"
+          type="button"
+          class="sf-panel relative isolate min-h-0 overflow-hidden text-left"
+          @click="pick(id)"
+        >
+          <img
+            v-if="sfFormArt(id, 1, 'hero').url"
+            :src="sfFormArt(id, 1, 'hero').url ?? undefined"
+            alt=""
+            class="absolute inset-0 -z-10 size-full object-cover object-top"
+          />
           <span class="absolute inset-x-0 bottom-0 bg-black/85 p-2">
             <span class="sf-display block">{{ sfNpc(id).alias }}</span>
-            <span class="sf-t-xs">{{ sfNpc(id).origin }} · {{ sfNpc(id).affinity }}</span>
+            <span class="sf-t-xs"
+              >{{ sfNpc(id).origin }} · {{ sfNpc(id).affinity }}</span
+            >
           </span>
         </button>
       </div>
     </div>
     <template v-else-if="cityView">
-      <div class="grid shrink-0 gap-1 px-2 py-1" :style="{ gridTemplateColumns: 'repeat(' + cityView.seats.length + ', minmax(0, 1fr))' }">
-        <div v-for="(seat, index) in cityView.seats" :key="index" class="sf-seat flex min-w-0 items-center gap-1 p-1" :class="{ 'is-turn': index === active }">
-          <img v-if="portrait(index)" :src="portrait(index) ?? undefined" alt="" class="size-8 shrink-0 rounded-full object-cover" />
+      <div
+        class="grid shrink-0 gap-1 px-2 py-1"
+        :style="{
+          gridTemplateColumns:
+            'repeat(' + cityView.seats.length + ', minmax(0, 1fr))',
+        }"
+      >
+        <div
+          v-for="(seat, index) in cityView.seats"
+          :key="index"
+          class="sf-seat flex min-w-0 items-center gap-1 p-1"
+          :class="{ 'is-turn': index === active }"
+        >
+          <img
+            v-if="portrait(index)"
+            :src="portrait(index) ?? undefined"
+            alt=""
+            class="size-8 shrink-0 rounded-full object-cover"
+          />
           <div class="min-w-0">
             <p class="sf-display sf-t-sm truncate">{{ name(index) }}</p>
-            <p class="sf-t-xs truncate">★ {{ seat.renown }} · Armor {{ seat.armor }} · {{ seat.alignment }}</p>
-            <p class="sf-t-xs">{{ index < humans ? 'Player ' + (index + 1) : 'CPU' }} {{ cityView.sealed[index] ? '· sealed' : '' }}</p>
+            <p class="sf-t-xs truncate">
+              ★ {{ seat.renown }} · Armor {{ seat.armor }} ·
+              {{ seat.alignment }}
+            </p>
+            <p class="sf-t-xs">
+              {{ index < humans ? 'Player ' + (index + 1) : 'CPU' }}
+              {{ cityView.sealed[index] ? '· sealed' : '' }}
+            </p>
           </div>
         </div>
       </div>
       <template v-if="city.match.phase === 'bid' && active >= 0">
         <div class="min-h-0 flex-1">
-          <superfamous-city-board :threats="city.match.threats" :seats="cityView.seats.length" :allocations="allocations" :selected="selected" @select="selected = $event" />
+          <superfamous-city-board
+            :threats="city.match.threats"
+            :seats="cityView.seats.length"
+            :allocations="allocations"
+            :selected="selected"
+            @select="selected = $event"
+          />
         </div>
         <footer class="sf-tray shrink-0 space-y-1 p-2">
           <div class="flex flex-wrap items-center gap-2">
-            <span class="sf-caps">{{ selected ? sfActivity(selected).title : 'Select a location' }}</span>
-            <button class="sf-ghost" type="button" :disabled="!selected || !currentAllocation" @click="change(-1, 0)">− token</button>
-            <button class="sf-ghost" type="button" :disabled="!selected || left <= 0" @click="change(1, 0)">+ token</button>
-            <button class="sf-ghost" type="button" :disabled="!currentAllocation?.armor" @click="change(0, -1)">− armor</button>
-            <button class="sf-ghost" type="button" :disabled="!currentAllocation || armorLeft <= 0" @click="change(0, 1)">+ armor</button>
-            <span class="sf-t-xs">{{ left }} tokens · {{ armorLeft }} armor left</span>
-            <button class="sf-marquee ml-auto" type="button" @click="seal">Seal bid</button>
+            <span class="sf-caps">{{
+              selected ? sfActivity(selected).title : 'Select a location'
+            }}</span>
+            <button
+              class="sf-ghost"
+              type="button"
+              :disabled="!selected || !currentAllocation"
+              @click="change(-1, 0)"
+            >
+              − token
+            </button>
+            <button
+              class="sf-ghost"
+              type="button"
+              :disabled="!selected || left <= 0"
+              @click="change(1, 0)"
+            >
+              + token
+            </button>
+            <button
+              class="sf-ghost"
+              type="button"
+              :disabled="!currentAllocation?.armor"
+              @click="change(0, -1)"
+            >
+              − armor
+            </button>
+            <button
+              class="sf-ghost"
+              type="button"
+              :disabled="!currentAllocation || armorLeft <= 0"
+              @click="change(0, 1)"
+            >
+              + armor
+            </button>
+            <span class="sf-t-xs"
+              >{{ left }} tokens · {{ armorLeft }} armor left</span
+            >
+            <button class="sf-marquee ml-auto" type="button" @click="seal">
+              Seal bid
+            </button>
           </div>
           <div class="flex flex-wrap items-center gap-1">
-            <span v-for="stat in SF_DRAFT_STATS" :key="stat" class="sf-t-xs capitalize">{{ stat }} {{ cityView.seats[active]?.stats[stat] }}</span>
-            <button v-for="id in cityView.gear" :key="id" class="sf-ghost sf-t-xs" type="button" @click="act({ type: 'redeem', card: id })">Redeem {{ gadgetName(id) }}</button>
-            <button v-for="role in cityView.cast[active]?.roles" :key="role.role" class="sf-ghost sf-t-xs" type="button" @click="invest(role.role)"> {{ role.label }} {{ role.points + (investment[role.role] ?? 0) }}/6 + </button>
+            <span
+              v-for="stat in SF_DRAFT_STATS"
+              :key="stat"
+              class="sf-t-xs capitalize"
+              >{{ stat }} {{ cityView.seats[active]?.stats[stat] }}</span
+            >
+            <button
+              v-for="id in cityView.gear"
+              :key="id"
+              class="sf-ghost sf-t-xs"
+              type="button"
+              @click="act({ type: 'redeem', card: id })"
+            >
+              Redeem {{ gadgetName(id) }}
+            </button>
+            <button
+              v-for="role in cityView.cast[active]?.roles"
+              :key="role.role"
+              class="sf-ghost sf-t-xs"
+              type="button"
+              @click="invest(role.role)"
+            >
+              {{ role.label }}
+              {{ role.points + (investment[role.role] ?? 0) }}/6 +
+            </button>
           </div>
         </footer>
       </template>
-      <div v-else-if="city.match.phase === 'reward'" class="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-2 p-2">
+      <div
+        v-else-if="city.match.phase === 'reward'"
+        class="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-2 p-2"
+      >
         <div class="sf-panel min-h-0 overflow-y-auto p-2">
           <h2 class="sf-display sf-t-lg">The headlines</h2>
-          <p v-for="outcome in cityView.outcomes" :key="outcome.id" class="sf-t-sm py-1">
-            {{ sfActivity(outcome.id).title }}: {{ outcome.winners.map(name).join(', ') || 'No winner' }}
+          <p
+            v-for="outcome in cityView.outcomes"
+            :key="outcome.id"
+            class="sf-t-sm py-1"
+          >
+            {{ sfActivity(outcome.id).title }}:
+            {{ outcome.winners.map(name).join(', ') || 'No winner' }}
           </p>
         </div>
         <div class="sf-panel min-h-0 overflow-y-auto p-3" aria-live="polite">
           <template v-if="active >= 0 && pending">
             <p class="sf-caps">Player {{ active + 1 }} · your reward</p>
             <h2 class="sf-display sf-t-lg my-2">{{ pending.title }}</h2>
-            <img v-if="pending.art" :src="pending.art" alt="" class="max-h-[28vh] w-full object-contain" />
+            <img
+              v-if="pending.art"
+              :src="pending.art"
+              alt=""
+              class="max-h-[28vh] w-full object-contain"
+            />
             <p class="sf-t-sm my-2">{{ pending.text }}</p>
             <div class="grid gap-2">
-              <button v-for="(option, index) in pending.options" :key="index" class="sf-ghost text-left" type="button" @click="act(option.command)">{{ option.label }}</button>
+              <button
+                v-for="(option, index) in pending.options"
+                :key="index"
+                class="sf-ghost text-left"
+                type="button"
+                @click="act(option.command)"
+              >
+                {{ option.label }}
+              </button>
             </div>
           </template>
           <template v-else>
             <h2 class="sf-display sf-t-lg">The city awaits</h2>
             <p>All rewards resolved.</p>
-            <button class="sf-marquee mt-3" type="button" @click="next"> {{ city.match.round === 8 ? 'Final standings' : 'Next round' }} </button>
+            <button class="sf-marquee mt-3" type="button" @click="next">
+              {{ city.match.round === 8 ? 'Final standings' : 'Next round' }}
+            </button>
           </template>
         </div>
       </div>
-      <div v-else class="sf-panel m-2 flex min-h-0 flex-1 flex-col items-center justify-center p-3 text-center">
-        <h2 class="sf-display sf-t-xl">{{ cityView.finale?.stopped ? 'The city is saved!' : 'The Grand Villain wins' }}</h2>
-        <p v-if="cityView.finale">Contribution {{ cityView.finale.total }}/{{ cityView.finale.threshold }}</p>
-        <p v-for="(seat, index) in cityView.standings" :key="seat.seat" class="sf-t-md">{{ index + (cityView.finale?.villainFirst ? 2 : 1) }}. {{ name(seat.seat) }} · {{ seat.renown }} Renown</p>
-        <button class="sf-marquee mt-4" type="button" @click="emit('exit')">Back to Versus</button>
+      <div
+        v-else
+        class="sf-panel m-2 flex min-h-0 flex-1 flex-col items-center justify-center p-3 text-center"
+      >
+        <h2 class="sf-display sf-t-xl">
+          {{
+            cityView.finale?.stopped
+              ? 'The city is saved!'
+              : 'The Grand Villain wins'
+          }}
+        </h2>
+        <p v-if="cityView.finale">
+          Contribution {{ cityView.finale.total }}/{{
+            cityView.finale.threshold
+          }}
+        </p>
+        <p
+          v-for="(seat, index) in cityView.standings"
+          :key="seat.seat"
+          class="sf-t-md"
+        >
+          {{ index + (cityView.finale?.villainFirst ? 2 : 1) }}.
+          {{ name(seat.seat) }} · {{ seat.renown }} Renown
+        </p>
+        <button class="sf-marquee mt-4" type="button" @click="emit('exit')">
+          Back to Versus
+        </button>
       </div>
     </template>
   </section>
@@ -95,16 +257,37 @@
 import { computed, ref } from 'vue'
 import type { SignaturePowerId } from '~/utils/cometAcademy/specialPowers'
 import {
-  sfCityAdvance, sfCityCommand, sfCityCpuCommand, sfCityResolve, sfCityView, sfNewCityGame,
-  type SfCityCommand, type SfCityGame,
+  sfCityAdvance,
+  sfCityCommand,
+  sfCityCpuCommand,
+  sfCityResolve,
+  sfCityView,
+  sfNewCityGame,
+  type SfCityCommand,
+  type SfCityGame,
 } from '~/utils/superfamous/cityGame'
-import { SF_DRAFT_STATS, SF_DRAFT_STAT_CAP, sfDraftBidError, type SfDraftAllocation } from '~/utils/superfamous/draftMatch'
-import type { SfDraftRole, SfRoleInvestment } from '~/utils/superfamous/draftCast'
-import { SF_GADGET_DECK, sfEncounterCard } from '~/utils/superfamous/draftContent'
+import {
+  SF_DRAFT_STATS,
+  SF_DRAFT_STAT_CAP,
+  sfDraftBidError,
+  type SfDraftAllocation,
+} from '~/utils/superfamous/draftMatch'
+import type {
+  SfDraftRole,
+  SfRoleInvestment,
+} from '~/utils/superfamous/draftCast'
+import {
+  SF_GADGET_DECK,
+  sfEncounterCard,
+} from '~/utils/superfamous/draftContent'
 import { sfLastCallCard } from '~/utils/superfamous/lastCall'
 import { sfActivity, type SfActivityId } from '~/utils/superfamous/locations'
 import { sfNpc } from '~/utils/superfamous/deck'
-import { sfFormArt, sfHandCandidates, sfStarterDeal } from '~/utils/superfamous/starter'
+import {
+  sfFormArt,
+  sfHandCandidates,
+  sfStarterDeal,
+} from '~/utils/superfamous/starter'
 
 const props = defineProps<{ seats: number; humans: number }>()
 const emit = defineEmits<{ exit: [] }>()
@@ -118,12 +301,32 @@ const allocations = ref<SfDraftAllocation[]>([])
 const investment = ref<SfRoleInvestment>({})
 const selected = ref<SfActivityId | null>(null)
 const warning = ref('')
-const candidates = computed(() => hands[picks.value.length] ? sfHandCandidates(hands[picks.value.length]!) : [])
-const cityView = computed(() => city.value ? sfCityView(city.value, active.value < 0 || cover.value ? null : active.value) : null)
-const currentAllocation = computed(() => allocations.value.find((entry) => entry.id === selected.value))
-const left = computed(() => (cityView.value?.tokens ?? 0) - allocations.value.reduce((sum, entry) => sum + entry.tokens, 0))
-const armorLeft = computed(() => (cityView.value?.seats[active.value]?.armor ?? 0) - allocations.value.reduce((sum, entry) => sum + entry.armor, 0))
-const gadgetName = (id: string) => SF_GADGET_DECK.find((card) => card.id === id)?.title ?? id
+const candidates = computed(() =>
+  hands[picks.value.length] ? sfHandCandidates(hands[picks.value.length]!) : [],
+)
+const cityView = computed(() =>
+  city.value
+    ? sfCityView(
+        city.value,
+        active.value < 0 || cover.value ? null : active.value,
+      )
+    : null,
+)
+const currentAllocation = computed(() =>
+  allocations.value.find((entry) => entry.id === selected.value),
+)
+const left = computed(
+  () =>
+    (cityView.value?.tokens ?? 0) -
+    allocations.value.reduce((sum, entry) => sum + entry.tokens, 0),
+)
+const armorLeft = computed(
+  () =>
+    (cityView.value?.seats[active.value]?.armor ?? 0) -
+    allocations.value.reduce((sum, entry) => sum + entry.armor, 0),
+)
+const gadgetName = (id: string) =>
+  SF_GADGET_DECK.find((card) => card.id === id)?.title ?? id
 function name(index: number) {
   const id = cityView.value?.cast[index]?.player
   return id ? sfNpc(id).alias : 'Player ' + (index + 1)
@@ -131,7 +334,13 @@ function name(index: number) {
 function portrait(index: number) {
   const id = cityView.value?.cast[index]?.player
   const seat = cityView.value?.seats[index]
-  return id && seat ? sfFormArt(id, seat.form, seat.alignment === 'villain' ? 'villain' : 'hero').url : null
+  return id && seat
+    ? sfFormArt(
+        id,
+        seat.form,
+        seat.alignment === 'villain' ? 'villain' : 'hero',
+      ).url
+    : null
 }
 function pass(index: number) {
   active.value = index
@@ -156,16 +365,36 @@ function change(tokens: number, armor: number) {
   if (next.tokens < 0 || next.armor < 0) return
   const proposed = allocations.value.filter((item) => item.id !== id)
   if (next.tokens > 0) proposed.push(next)
-  const error = sfDraftBidError(city.value.match, active.value, proposed, investment.value)
-  if (error) { warning.value = error; return }
+  const error = sfDraftBidError(
+    city.value.match,
+    active.value,
+    proposed,
+    investment.value,
+  )
+  if (error) {
+    warning.value = error
+    return
+  }
   allocations.value = proposed
   warning.value = ''
 }
 function invest(role: SfDraftRole) {
   if (!city.value || active.value < 0) return
-  const proposed = { ...investment.value, [role]: (investment.value[role] ?? 0) + 1 }
-  const error = sfDraftBidError(city.value.match, active.value, allocations.value, proposed)
-  if (error) { investment.value = {}; warning.value = error + ' Pending investments cleared.'; return }
+  const proposed = {
+    ...investment.value,
+    [role]: (investment.value[role] ?? 0) + 1,
+  }
+  const error = sfDraftBidError(
+    city.value.match,
+    active.value,
+    allocations.value,
+    proposed,
+  )
+  if (error) {
+    investment.value = {}
+    warning.value = error + ' Pending investments cleared.'
+    return
+  }
   investment.value = proposed
   warning.value = ''
 }
@@ -174,48 +403,86 @@ function cpu(seat: number) {
   for (let i = 0; i < 40; i += 1) {
     const cmd = sfCityCpuCommand(sfCityView(city.value, seat), seat)
     if (!cmd) return
-    if (!sfCityCommand(city.value, seat, cmd)) { warning.value = 'A CPU decision could not resolve.'; return }
+    if (!sfCityCommand(city.value, seat, cmd)) {
+      warning.value = 'A CPU decision could not resolve.'
+      return
+    }
   }
   warning.value = 'CPU decision limit reached.'
 }
 function seekReward() {
   if (!city.value) return
-  const index = city.value.match.seats.findIndex((_, seat) => seat < props.humans && sfCityCpuCommand(sfCityView(city.value!, seat), seat) !== null)
+  const index = city.value.match.seats.findIndex(
+    (_, seat) =>
+      seat < props.humans &&
+      sfCityCpuCommand(sfCityView(city.value!, seat), seat) !== null,
+  )
   if (index !== active.value) pass(index)
-  if (index < 0) for (let seat = props.humans; seat < props.seats; seat += 1) cpu(seat)
+  if (index < 0)
+    for (let seat = props.humans; seat < props.seats; seat += 1) cpu(seat)
 }
 function seal() {
   if (!city.value || active.value < 0) return
-  if (!sfCityCommand(city.value, active.value, { type: 'seal', allocations: allocations.value, investment: investment.value })) {
+  if (
+    !sfCityCommand(city.value, active.value, {
+      type: 'seal',
+      allocations: allocations.value,
+      investment: investment.value,
+    })
+  ) {
     warning.value = 'This bid is invalid.'
     return
   }
   allocations.value = []
   investment.value = {}
   selected.value = null
-  const next = city.value.match.bids.findIndex((bid, seat) => seat < props.humans && bid === null)
-  if (next >= 0) { pass(next); return }
+  const next = city.value.match.bids.findIndex(
+    (bid, seat) => seat < props.humans && bid === null,
+  )
+  if (next >= 0) {
+    pass(next)
+    return
+  }
   for (let seat = props.humans; seat < props.seats; seat += 1) cpu(seat)
-  if (!sfCityResolve(city.value)) { warning.value = 'Not all bids are sealed.'; return }
+  if (!sfCityResolve(city.value)) {
+    warning.value = 'Not all bids are sealed.'
+    return
+  }
   active.value = -1
   seekReward()
 }
 function act(command: SfCityCommand) {
   if (!city.value || active.value < 0) return
-  if (!sfCityCommand(city.value, active.value, command)) { warning.value = 'That choice is unavailable.'; return }
+  if (!sfCityCommand(city.value, active.value, command)) {
+    warning.value = 'That choice is unavailable.'
+    return
+  }
   warning.value = ''
   if (city.value.match.phase === 'reward') seekReward()
 }
 function next() {
   if (!city.value) return
-  if (!sfCityAdvance(city.value)) { warning.value = 'There are unresolved rewards.'; return }
+  if (!sfCityAdvance(city.value)) {
+    warning.value = 'There are unresolved rewards.'
+    return
+  }
   if (city.value.match.phase === 'bid') pass(0)
 }
 function leave() {
-  if (!city.value || city.value.match.phase === 'done' || window.confirm('Leave this unsaved city match?')) emit('exit')
+  if (
+    !city.value ||
+    city.value.match.phase === 'done' ||
+    window.confirm('Leave this unsaved city match?')
+  )
+    emit('exit')
 }
 type Option = { label: string; command: SfCityCommand }
-type Pending = { title: string; text: string; art?: string | null; options: Option[] }
+type Pending = {
+  title: string
+  text: string
+  art?: string | null
+  options: Option[]
+}
 const pending = computed<Pending | null>(() => {
   const view = cityView.value
   const seat = view?.seats[active.value]
@@ -223,33 +490,111 @@ const pending = computed<Pending | null>(() => {
   const visit = view.lastCall[0]
   if (visit) {
     const card = sfLastCallCard(visit.card)
-    return { title: card.title, text: card.text + ' ' + card.result, options: [
-      { label: 'Accept', command: { type: 'last-call', card: card.id, accepted: true } },
-      { label: 'Decline', command: { type: 'last-call', card: card.id, accepted: false } },
-    ] }
+    return {
+      title: card.title,
+      text: card.text + ' ' + card.result,
+      options: [
+        {
+          label: 'Accept',
+          command: { type: 'last-call', card: card.id, accepted: true },
+        },
+        {
+          label: 'Decline',
+          command: { type: 'last-call', card: card.id, accepted: false },
+        },
+      ],
+    }
   }
-  if (view.training) return { title: 'Training Montage', text: 'Choose an attribute to improve at the end of the round.', options: SF_DRAFT_STATS.filter((stat) => seat.stats[stat] + (view.upgrades[stat] ?? 0) < SF_DRAFT_STAT_CAP).map((stat) => ({ label: stat, command: { type: 'training', stat } })) }
+  if (view.training)
+    return {
+      title: 'Training Montage',
+      text: 'Choose an attribute to improve at the end of the round.',
+      options: SF_DRAFT_STATS.filter(
+        (stat) =>
+          seat.stats[stat] + (view.upgrades[stat] ?? 0) < SF_DRAFT_STAT_CAP,
+      ).map((stat) => ({ label: stat, command: { type: 'training', stat } })),
+    }
   const reward = view.rewards[0]
   if (!reward) return null
-  if (reward.kind === 'villain') return { title: 'Fight the Villain', text: 'Foil their scheme or take it over for yourself.', art: view.villain.art, options: [
-    { label: 'Foil · heroic', command: { type: 'villain', rewardId: reward.id, choice: 'foil' } },
-    { label: 'Hijack · villainous', command: { type: 'villain', rewardId: reward.id, choice: 'hijack' } },
-  ] }
-  if (reward.kind === 'signature') return { title: 'Signature discovery', text: 'Signature acquisition is not implemented yet. Collect the printed fallback.', options: [{ label: 'Collect fallback', command: { type: 'signature-fallback', rewardId: reward.id } }] }
+  if (reward.kind === 'villain')
+    return {
+      title: 'Fight the Villain',
+      text: 'Foil their scheme or take it over for yourself.',
+      art: view.villain.art,
+      options: [
+        {
+          label: 'Foil · heroic',
+          command: { type: 'villain', rewardId: reward.id, choice: 'foil' },
+        },
+        {
+          label: 'Hijack · villainous',
+          command: { type: 'villain', rewardId: reward.id, choice: 'hijack' },
+        },
+      ],
+    }
+  if (reward.kind === 'signature')
+    return {
+      title: 'Signature discovery',
+      text: 'Signature acquisition is not implemented yet. Collect the printed fallback.',
+      options: [
+        {
+          label: 'Collect fallback',
+          command: { type: 'signature-fallback', rewardId: reward.id },
+        },
+      ],
+    }
   if (reward.kind === 'npc' || reward.kind === 'recruit') {
     const offer = view.recruitment.find((item) => item.rewardId === reward.id)
-    const options: Option[] = (offer?.cards ?? []).flatMap(({ npc, roles }) => roles.map((role) => ({ label: sfNpc(npc).alias + ' · ' + role, command: { type: 'recruit', rewardId: reward.id, npc, role } })))
-    options.push({ label: 'Decline', command: { type: 'recruit', rewardId: reward.id, npc: null, role: null } })
-    return { title: 'Meet the cast', text: 'Recruit one available character into an open compatible role.', options }
+    const options: Option[] = (offer?.cards ?? []).flatMap(({ npc, roles }) =>
+      roles.map((role) => ({
+        label: sfNpc(npc).alias + ' · ' + role,
+        command: { type: 'recruit', rewardId: reward.id, npc, role },
+      })),
+    )
+    options.push({
+      label: 'Decline',
+      command: { type: 'recruit', rewardId: reward.id, npc: null, role: null },
+    })
+    return {
+      title: 'Meet the cast',
+      text: 'Recruit one available character into an open compatible role.',
+      options,
+    }
   }
   const offer = view.offers.find((item) => item.rewardId === reward.id)
   if (offer?.family === 'gear') {
     const card = SF_GADGET_DECK.find((entry) => entry.id === offer.card)
-    return { title: card?.title ?? 'Gadget', text: (card?.text ?? '') + ' Redeem for ' + (card?.redemption ?? 1) + ' Plot Armor before a future bid.', options: [{ label: 'Keep gadget', command: { type: 'gear', rewardId: reward.id } }] }
+    return {
+      title: card?.title ?? 'Gadget',
+      text:
+        (card?.text ?? '') +
+        ' Redeem for ' +
+        (card?.redemption ?? 1) +
+        ' Plot Armor before a future bid.',
+      options: [
+        {
+          label: 'Keep gadget',
+          command: { type: 'gear', rewardId: reward.id },
+        },
+      ],
+    }
   }
   if (offer) {
     const card = sfEncounterCard(offer.family, offer.card)
-    if (card) return { title: card.title, text: card.text, art: card.art, options: card.choices.map((choice, i) => ({ label: choice.text, command: { type: 'encounter', rewardId: reward.id, option: i as 0 | 1 } })) }
+    if (card)
+      return {
+        title: card.title,
+        text: card.text,
+        art: card.art,
+        options: card.choices.map((choice, i) => ({
+          label: choice.text,
+          command: {
+            type: 'encounter',
+            rewardId: reward.id,
+            option: i as 0 | 1,
+          },
+        })),
+      }
   }
   return null
 })

@@ -21,8 +21,18 @@
     />
     <template v-else-if="!game.match">
       <div class="sf-rail shrink-0">
-        <button type="button" class="sf-marquee" data-testid="superfamous-city-start" @click="cityMode = true">Play the city board</button>
-        <span class="sf-t-xs">New rules preview · select seats below first · no persistent save yet</span>
+        <button
+          type="button"
+          class="sf-marquee"
+          data-testid="superfamous-city-start"
+          @click="cityMode = true"
+        >
+          Play the city board
+        </button>
+        <span class="sf-t-xs"
+          >New rules preview · select seats below first · no persistent save
+          yet</span
+        >
       </div>
       <div class="min-h-0 flex-1">
         <superfamous-match-setup />

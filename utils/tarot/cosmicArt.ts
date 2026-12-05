@@ -52,3 +52,9 @@ export const TAROT_COSMIC_JOBS: Readonly<Record<string, number>> = {
   'ornaments-button': 81253,
   'ornaments-chart-backdrop': 81254,
 }
+
+export function cosmicMoonArtKey(name: string): string {
+  if (name === 'New Moon') return 'moon-new'
+  if (name === 'Full Moon') return 'moon-full'
+  return `moon-${name.toLowerCase().replaceAll(' ', '-')}`
+}

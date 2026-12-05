@@ -1618,9 +1618,13 @@ export const SLIME_CITY_ART = {
     'oracle/hurt': 263474,
     // SLIME-CITY-CURATION-REDO-2 keepers (t-120, 2026-12-05 PT contact
     // sheet). Tour Bus guard/hurt and the redesigned Quiet Room Listener's
-    // fierce face re-render in BOARD-TOKENS-REDO-2026-12-05.yaml.
+    // fierce face are Kontext mood edits of the kept bus 265528 and the card
+    // 284222 (BOARD-TOKENS-REDO-3-KONTEXT-2026-12-05.yaml).
     'pipe-seer/fierce': 265521,
     's3-bloodfairies-tour-bus/fierce': 265528,
+    's3-bloodfairies-tour-bus/guard': 286442,
+    's3-bloodfairies-tour-bus/hurt': 286445,
+    's3-undertow-quiet-listener/fierce': 286440,
     'pipe-seer/guard': 263617,
     'pipe-seer/hurt': 263618,
     'pogo-punk/fierce': 263517,
@@ -1905,4 +1909,4 @@ export function slimeBoardArtId(district: string, mode: string): number | null {
   )
 }
 
-export const SLIME_CITY_ART_COUNT = 879
+export const SLIME_CITY_ART_COUNT = 882

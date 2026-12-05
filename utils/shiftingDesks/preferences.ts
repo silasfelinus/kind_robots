@@ -74,6 +74,7 @@ export const DEFAULT_DESK_SETTINGS = {
   contrast: 'standard',
   musicVolume: 50,
   soundVolume: 65,
+  muted: false,
 } as const
 
 export type DeskSettings = {
@@ -83,6 +84,8 @@ export type DeskSettings = {
   contrast: 'standard' | 'high'
   musicVolume: number
   soundVolume: number
+  /** Silences the score and every cue (utils/shiftingDesks/sound.ts). */
+  muted: boolean
 }
 
 function oneOf<T extends string>(
@@ -119,5 +122,7 @@ export function parseDeskSettings(value: unknown): DeskSettings {
     contrast: oneOf(raw.contrast, ['standard', 'high'] as const, 'standard'),
     musicVolume: volume(raw.musicVolume, DEFAULT_DESK_SETTINGS.musicVolume),
     soundVolume: volume(raw.soundVolume, DEFAULT_DESK_SETTINGS.soundVolume),
+    muted:
+      typeof raw.muted === 'boolean' ? raw.muted : DEFAULT_DESK_SETTINGS.muted,
   }
 }

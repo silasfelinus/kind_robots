@@ -1,7 +1,12 @@
 // The authorized ArtImage route may redirect to the offloaded media file.
 // Follow only same-origin /images/ paths. Never forward a bearer to a
 // different host, follow a login redirect, or allow an unlimited chain.
-export async function fetchPinnedArtFile(origin, image, token, request = fetch) {
+export async function fetchPinnedArtFile(
+  origin,
+  image,
+  token,
+  request = fetch,
+) {
   const base = new URL(origin)
   if (base.protocol !== 'https:' || base.username || base.password)
     throw new Error('Expected a trusted HTTPS media origin')

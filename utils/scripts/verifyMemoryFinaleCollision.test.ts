@@ -305,14 +305,21 @@ function collectPhoto(
       e01: reality === 'e01' ? choices : {},
       e02: reality === 'e02' ? choices : {},
     })
-  if (reality === 'e07') return reconcileHoshimoriEarthChronicle(journal, choices)
-  if (reality === 'e08') return reconcileHoshimoriNightEarthChronicle(journal, choices)
+  if (reality === 'e07')
+    return reconcileHoshimoriEarthChronicle(journal, choices)
+  if (reality === 'e08')
+    return reconcileHoshimoriNightEarthChronicle(journal, choices)
   if (
-    reality !== 'e03' && reality !== 'e04' &&
-    reality !== 'e05' && reality !== 'e06' &&
-    reality !== 'e09' && reality !== 'e10' &&
-    reality !== 'e11' && reality !== 'e12'
-  ) return journal
+    reality !== 'e03' &&
+    reality !== 'e04' &&
+    reality !== 'e05' &&
+    reality !== 'e06' &&
+    reality !== 'e09' &&
+    reality !== 'e10' &&
+    reality !== 'e11' &&
+    reality !== 'e12'
+  )
+    return journal
   const route: EarthJournalAction[] = []
   const [x, y] = photo.site.split(',').map(Number) as [number, number]
   for (let col = 2; col <= x; col++)
@@ -327,9 +334,17 @@ function collectPhoto(
   const replayed = replayEarthJournal(reality, route)
   if (!replayed) return journal
   if (reality === 'e03' || reality === 'e04')
-    return reconcileMorrowEarthChronicle(journal, reality, replayed.progress.choices)
+    return reconcileMorrowEarthChronicle(
+      journal,
+      reality,
+      replayed.progress.choices,
+    )
   if (reality === 'e05' || reality === 'e06')
-    return reconcileScyllaEarthChronicle(journal, reality, replayed.progress.choices)
+    return reconcileScyllaEarthChronicle(
+      journal,
+      reality,
+      replayed.progress.choices,
+    )
   return reconcileCollisionEarthChronicle(journal, reality, route)
 }
 
@@ -351,7 +366,10 @@ for (const photo of playablePhotos) {
 for (const order of [
   playablePhotos,
   [...playablePhotos].reverse(),
-  [...playablePhotos.filter((_, i) => i % 2), ...playablePhotos.filter((_, i) => i % 2 === 0)],
+  [
+    ...playablePhotos.filter((_, i) => i % 2),
+    ...playablePhotos.filter((_, i) => i % 2 === 0),
+  ],
 ]) {
   let record = newEarthChronicle()
   for (const [i, photo] of order.entries()) {
@@ -362,7 +380,11 @@ for (const order of [
     const response = i % 2 === 0 ? 'hold' : 'challenge'
     record = respondToEarthPhoto(record, photo.id, response)
     assert.strictEqual(
-      respondToEarthPhoto(record, photo.id, response === 'hold' ? 'challenge' : 'hold'),
+      respondToEarthPhoto(
+        record,
+        photo.id,
+        response === 'hold' ? 'challenge' : 'hold',
+      ),
       record,
     )
     const restored = restoreEarthChronicle(JSON.parse(JSON.stringify(record)))
@@ -370,7 +392,10 @@ for (const order of [
     record = restored
     assert.deepEqual(
       recoveredEarthPhotos(record).map((entry) => entry.order),
-      order.slice(0, i + 1).map((entry) => entry.order).sort((a, b) => a - b),
+      order
+        .slice(0, i + 1)
+        .map((entry) => entry.order)
+        .sort((a, b) => a - b),
     )
   }
   assert.deepEqual(recoveredEarthPhotos(record), playablePhotos)
@@ -378,7 +403,10 @@ for (const order of [
   assert.deepEqual(
     restoreEarthChronicle({
       ...record,
-      found: [...record.found, ...EARTH_PHOTOS.slice(24).map((photo) => photo.id)],
+      found: [
+        ...record.found,
+        ...EARTH_PHOTOS.slice(24).map((photo) => photo.id),
+      ],
       responses: { ...record.responses, 'earth-32': 'hold' },
     }),
     record,
@@ -390,7 +418,9 @@ for (const unfinished of [base, afterE11]) {
   assert.equal(memoryCoreEnding(unfinished), null)
   assert.deepEqual(earnedEndingGallery(restoreEarnedEndings([unfinished])), [])
 }
-console.log('Chronicle acceptance: 24/24 playable photographs, 48 choice routes, 3 complete pickup orders, 28 static plates, 8 archived photographs hidden; 32 earned endings verified')
+console.log(
+  'Chronicle acceptance: 24/24 playable photographs, 48 choice routes, 3 complete pickup orders, 28 static plates, 8 archived photographs hidden; 32 earned endings verified',
+)
 
 const page = readFileSync('components/pages/memory-dungeon.vue', 'utf8')
 const consoleView = readFileSync(

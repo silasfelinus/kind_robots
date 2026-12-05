@@ -13,6 +13,7 @@ const assets = Object.entries(TAROT_COSMIC_JOBS).map(([key, job]) => ({
 const groups = [...new Set(assets.map((asset) => asset.group))]
 const group = ref('all')
 const selected = ref<string | null>(null)
+const gallery = ref<HTMLElement | null>(null)
 const checks = ref<Record<string, 'loaded' | 'failed'>>({})
 const refreshing = ref(false)
 const revision = ref(0)
@@ -30,6 +31,11 @@ const failed = computed(
   () => Object.values(checks.value).filter((state) => state === 'failed').length,
 )
 const focus = computed(() => assets.find((asset) => asset.key === selected.value))
+
+function inspect(key: string) {
+  selected.value = key
+  gallery.value?.scrollTo({ top: 0 })
+}
 
 function mark(key: string, state: 'loaded' | 'failed') {
   checks.value = { ...checks.value, [key]: state }
@@ -81,6 +87,7 @@ onMounted(() => void refresh())
       it loads. Artwork visibility and deck approvals are unchanged.
     </p>
     <div
+      ref="gallery"
       class="kr-scroll min-h-0 flex-1 overflow-y-auto rounded-xl border border-base-content/15 p-2"
       tabindex="0"
       data-testid="tarot-cosmic-review-gallery"
@@ -110,7 +117,7 @@ onMounted(() => void refresh())
           :class="{ 'border-primary': selected === asset.key }"
           type="button"
           :aria-pressed="selected === asset.key"
-          @click="selected = asset.key"
+          @click="inspect(asset.key)"
         >
           <div class="grid aspect-[4/3] place-items-center overflow-hidden bg-base-300">
             <img

@@ -1,11 +1,19 @@
 import prisma from './prisma'
-import { onlineMatchService, type OnlineMatch, type OnlineMatchStore, type ResolveRules } from './onlineMatchService'
+import {
+  onlineMatchService,
+  type OnlineMatch,
+  type OnlineMatchStore,
+  type ResolveRules,
+} from './onlineMatchService'
 import { SPACE_COUCH_RULES } from '../../utils/gameOfCaptains/multiplayer/expeditionMatch'
 import { DEEPHEART_COMPETITIVE_RULES } from '../../utils/deepheart/deckbuilding/competitiveDelve'
 
 type Row = { revision: number; payload: string }
 function decode(row: Row) {
-  return { revision: row.revision, match: JSON.parse(row.payload) as OnlineMatch }
+  return {
+    revision: row.revision,
+    match: JSON.parse(row.payload) as OnlineMatch,
+  }
 }
 const store: OnlineMatchStore = {
   async create(match) {
@@ -15,19 +23,29 @@ const store: OnlineMatchStore = {
         game: match.game,
         status: match.status,
         payload: JSON.stringify(match),
-        Members: { create: match.config.seats.flatMap((seat) =>
-          seat.kind === 'human' ? [{ userId: seat.userId }] : []) },
+        Members: {
+          create: match.config.seats.flatMap((seat) =>
+            seat.kind === 'human' ? [{ userId: seat.userId }] : [],
+          ),
+        },
       },
     })
   },
   async get(id) {
-    const row = await prisma.asyncGameMatch.findUnique({ where: { id }, select: { revision: true, payload: true } })
+    const row = await prisma.asyncGameMatch.findUnique({
+      where: { id },
+      select: { revision: true, payload: true },
+    })
     return row ? decode(row) : null
   },
   async compareAndSwap(id, revision, match) {
     const result = await prisma.asyncGameMatch.updateMany({
       where: { id, revision },
-      data: { revision: { increment: 1 }, payload: JSON.stringify(match), status: match.status },
+      data: {
+        revision: { increment: 1 },
+        payload: JSON.stringify(match),
+        status: match.status,
+      },
     })
     return result.count === 1
   },
@@ -44,8 +62,12 @@ const store: OnlineMatchStore = {
 // The registry is the sole trusted runtime dispatch. The erased generic is
 // internal to storage: no client supplies rules, state, seed or seat ownership.
 const resolve: ResolveRules = (game) => {
-  const rules = game === SPACE_COUCH_RULES.game ? SPACE_COUCH_RULES :
-    game === DEEPHEART_COMPETITIVE_RULES.game ? DEEPHEART_COMPETITIVE_RULES : null
+  const rules =
+    game === SPACE_COUCH_RULES.game
+      ? SPACE_COUCH_RULES
+      : game === DEEPHEART_COMPETITIVE_RULES.game
+        ? DEEPHEART_COMPETITIVE_RULES
+        : null
   return rules as ReturnType<ResolveRules>
 }
 export const sharedOnlineMatches = onlineMatchService(store, resolve)

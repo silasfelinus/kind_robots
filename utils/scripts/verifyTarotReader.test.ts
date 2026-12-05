@@ -813,6 +813,18 @@ assert.equal(
 }
 
 {
+  const review = readFileSync(
+    new URL('../../components/tarot/tarot-cosmic-review.vue', import.meta.url),
+    'utf8',
+  )
+  assert.match(review, /await verifyAll\(run\)/)
+  assert.match(review, /Array.from\(\{ length: 3 \}/)
+  assert.match(review, /image.naturalWidth > 0 && image.naturalHeight > 0/)
+  assert.match(review, /assets.length - available/)
+  assert.match(review, /onBeforeUnmount/)
+}
+
+{
   const saved = parseTarotAccountSave({
     ...emptyTarotSave(),
     quests: {

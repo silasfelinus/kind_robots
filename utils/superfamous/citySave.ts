@@ -61,6 +61,10 @@ const id = (value: unknown): value is string =>
 function validCommand(value: unknown): value is SfCityCommand {
   if (!record(value)) return false
   switch (value.type) {
+    case 'relationship-pass':
+      return true
+    case 'relationship':
+      return SF_DRAFT_ROLES.some((role) => role === value.role)
     case 'power-pass':
       return true
     case 'power':

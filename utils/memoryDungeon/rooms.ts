@@ -8,6 +8,7 @@ import {
   createCombat,
   restoreCombat,
   type CombatState,
+  type CombatVariant,
   type WeaponId,
 } from './combat'
 
@@ -28,6 +29,7 @@ export type CombatRoom = {
   playerHp: number
   focus: number
   board?: { rows: number; cols: number }
+  variant?: CombatVariant
   /** Tools on the weapon bar, after Scout (which every fight has). */
   loadout: WeaponId[]
   intro: string
@@ -94,23 +96,25 @@ export const COMBAT_ROOMS: Record<CombatRoomId, CombatRoom> = {
       'A sturdy middle-aged housekeeper in interlocking rootwood armor hung with dozens of brass keys stands in a candlelit manor corridor. She holds a long thorn broom across her body, testing an adult traveler in a fair memory duel. Four small luminous paired tiles float between them, her expression watchful rather than cruel. Medium-wide original fantasy scene with warm lanternlight on her brass keys. Hand-painted gouache and ink illustration, warm candlelight and deep green shadows.',
   },
   collector: {
+    variant: 'rescue',
     enemy: { name: 'Index Collector', hp: 12, attack: 1, every: 2 },
     playerHp: 9,
     focus: 3,
     loadout: ['twinblade', 'hammer', 'spear', 'lantern'],
     intro:
-      'The Index Collector opens its ledger and counts every unpaired card aloud. Its sweeps come quickly but light, and it names each one before it lands.',
+      'The Index Collector has bound six witnesses to its ledger. Match six pairs to free them; even a bullseye breaks only one binding. Its sweeps come quickly but light.',
     artPrompt:
       'A tall thin figure in armor of overlapping stiff paper sheets and an ink-stained black coat sweeps one paper gauntlet across a stone archive hall. A grid of glowing pale squares hangs in the air before it, two columns lit brighter. Loose paper slips swirl around its feet. Cold blue light. Low-angle wide shot. Hand-painted gouache and ink illustration, warm candlelight and deep green shadows.',
   },
   'twinned-guard': {
+    variant: 'seal',
     enemy: { name: 'Twinned Guard', hp: 20, attack: 2, every: 5 },
     playerHp: 10,
     focus: 3,
     board: { rows: 4, cols: 6 },
     loadout: ['twinblade', 'spear', 'staff', 'lantern'],
     intro:
-      'The Twinned Guard spread their defenses across a wider board. Their blows are slow and heavy, and only matched pairs get past both shields.',
+      'The Twinned Guard spread their defenses across a wider board. They announce a column before each blow and seal it against weapons for one action. Scout remains available, and no card changes identity.',
     artPrompt:
       'Two identical guardians in armor of rootwood and brass stand back to back in a stone hall, each holding a tall shield across the other. Between them, pairs of glowing matching tiles hover in the air. One raises a heavy mace. Cold light from a high window. Medium-wide shot. Hand-painted gouache and ink illustration, warm candlelight and deep green shadows.',
   },
@@ -201,6 +205,7 @@ export function startCombatRoom(
       enemy: room.enemy,
       playerHp: room.playerHp,
       focus: room.focus,
+      variant: room.variant,
     }),
     images: images.slice(0, combatRoomPairs(roomId)),
   }
@@ -228,6 +233,7 @@ export function restoreBriarCombat(
     if (
       (!legacyGuard &&
         (state.rows !== board.rows || state.cols !== board.cols)) ||
+      (state.variant !== undefined && state.variant !== room.variant) ||
       state.enemy.name !== room.enemy.name ||
       state.enemy.maxHp !== (legacyGuard ? 14 : room.enemy.hp) ||
       state.enemy.attack !== room.enemy.attack ||

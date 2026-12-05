@@ -207,6 +207,8 @@ export const ModelName = {
   TarotDesign: 'TarotDesign',
   TarotArt: 'TarotArt',
   ArcadeCabinetSave: 'ArcadeCabinetSave',
+  AsyncGameMatch: 'AsyncGameMatch',
+  AsyncGameMatchMember: 'AsyncGameMatchMember',
   SiteStatDaily: 'SiteStatDaily',
   SlimeRadioEntry: 'SlimeRadioEntry',
   SlimeRadioAudio: 'SlimeRadioAudio',
@@ -3168,6 +3170,27 @@ export const ArcadeCabinetSaveScalarFieldEnum = {
 export type ArcadeCabinetSaveScalarFieldEnum = (typeof ArcadeCabinetSaveScalarFieldEnum)[keyof typeof ArcadeCabinetSaveScalarFieldEnum]
 
 
+export const AsyncGameMatchScalarFieldEnum = {
+  id: 'id',
+  game: 'game',
+  status: 'status',
+  payload: 'payload',
+  revision: 'revision',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AsyncGameMatchScalarFieldEnum = (typeof AsyncGameMatchScalarFieldEnum)[keyof typeof AsyncGameMatchScalarFieldEnum]
+
+
+export const AsyncGameMatchMemberScalarFieldEnum = {
+  matchId: 'matchId',
+  userId: 'userId'
+} as const
+
+export type AsyncGameMatchMemberScalarFieldEnum = (typeof AsyncGameMatchMemberScalarFieldEnum)[keyof typeof AsyncGameMatchMemberScalarFieldEnum]
+
+
 export const SiteStatDailyScalarFieldEnum = {
   id: 'id',
   day: 'day',
@@ -4971,6 +4994,23 @@ export const ArcadeCabinetSaveOrderByRelevanceFieldEnum = {
 } as const
 
 export type ArcadeCabinetSaveOrderByRelevanceFieldEnum = (typeof ArcadeCabinetSaveOrderByRelevanceFieldEnum)[keyof typeof ArcadeCabinetSaveOrderByRelevanceFieldEnum]
+
+
+export const AsyncGameMatchOrderByRelevanceFieldEnum = {
+  id: 'id',
+  game: 'game',
+  status: 'status',
+  payload: 'payload'
+} as const
+
+export type AsyncGameMatchOrderByRelevanceFieldEnum = (typeof AsyncGameMatchOrderByRelevanceFieldEnum)[keyof typeof AsyncGameMatchOrderByRelevanceFieldEnum]
+
+
+export const AsyncGameMatchMemberOrderByRelevanceFieldEnum = {
+  matchId: 'matchId'
+} as const
+
+export type AsyncGameMatchMemberOrderByRelevanceFieldEnum = (typeof AsyncGameMatchMemberOrderByRelevanceFieldEnum)[keyof typeof AsyncGameMatchMemberOrderByRelevanceFieldEnum]
 
 
 export const SiteStatDailyOrderByRelevanceFieldEnum = {

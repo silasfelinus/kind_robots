@@ -47,6 +47,12 @@ import {
   swanPhase,
   bridgeOpen,
   harvestColumn,
+  branchPhase,
+  branchColumn,
+  thawSafe,
+  floodFront,
+  orchardFox,
+  burrowOpen,
   botRows,
   newArrivals,
   newBot,
@@ -57,6 +63,7 @@ import {
 import type { Bot, LaneKind, LaneSpec, Touch } from '../hedgehogCrossing/lanes'
 import {
   crossingMusic,
+  homeMusic,
   specialFor,
   sweepFruit,
   type SpecialCrossing,
@@ -148,6 +155,7 @@ type Thing = {
   dive: number
   /** A delivery bot's road sense: which row it is in, and its blinker. */
   bot?: Bot
+  cracks?: number
 }
 type Lane = LaneSpec & { things: Thing[]; vx: number }
 type Hop = {
@@ -1112,7 +1120,169 @@ function countryPlatform(
     for (let x = t.x + 8; x < t.x + w - 5; x += 20) g.fillRect(x, y + 6, 12, 5)
   }
 }
+function iceArt(g: CanvasRenderingContext2D, l: Lane, t: Thing, tick: number) {
+  const y = rowY(l.row),
+    w = t.len * TILE
+  bevel(g, t.x, y + 2, w, TILE - 4, RAMPS.sky)
+  g.fillStyle = RAMPS.cream[4]
+  g.fillRect(t.x + 4, y + 4, w - 8, 2)
+  if (t.cracks) {
+    g.strokeStyle = RAMPS.night[2]
+    g.beginPath()
+    g.moveTo(t.x + w / 2 - 8, y + 2)
+    g.lineTo(t.x + w / 2 + 4, y + 8)
+    g.lineTo(t.x + w / 2 - 4, y + 13)
+    g.lineTo(t.x + w / 2 + 10, y + 18)
+    g.stroke()
+  }
+  if ((t.cracks ?? 0) >= 3) {
+    g.fillStyle = RAMPS.water[2]
+    g.fillRect(t.x, y, w, TILE)
+  }
+  if (l.kind === 'ice') {
+    g.fillStyle = rgba(RAMPS.cream[4], 0.7)
+    for (let x = 0; x < W; x += 20) g.fillRect(x + (tick % 10), y + 8, 6, 1)
+  }
+}
+function stormPlatform(
+  g: CanvasRenderingContext2D,
+  l: Lane,
+  t: Thing,
+  tick: number,
+) {
+  const y = rowY(l.row),
+    w = t.len * TILE
+  if (l.kind === 'rope') {
+    bevel(g, t.x, y + 3, w, TILE - 6, RAMPS.earth)
+    g.strokeStyle = RAMPS.gold[3]
+    g.beginPath()
+    g.moveTo(t.x, y + 3)
+    g.quadraticCurveTo(
+      t.x + w / 2,
+      y + 10 + Math.sin(tick / 30) * 5,
+      t.x + w,
+      y + 3,
+    )
+    g.stroke()
+    for (let x = t.x + 8; x < t.x + w; x += 10) {
+      g.fillStyle = RAMPS.earth[1]
+      g.fillRect(x, y + 5, 2, 10)
+    }
+  } else {
+    if (l.kind === 'waterfall') {
+      g.fillStyle = RAMPS.water[3]
+      g.fillRect(0, y, W, TILE)
+      for (let x = 0; x < W; x += 15) {
+        g.fillStyle = RAMPS.cream[3]
+        g.fillRect(x, y + ((tick + x) % 15), 3, 6)
+      }
+    }
+    bevel(g, t.x, y + 2, w, TILE - 4, RAMPS.earth)
+    for (let x = t.x + 5; x < t.x + w - 3; x += 12) {
+      g.fillStyle = RAMPS.gold[2]
+      g.fillRect(x, y + 4, 8, 12)
+    }
+  }
+}
 export const LANE_BEHAVIOURS: Record<LaneKind, LaneBehaviour> = {
+  floe: {
+    ...countryRide,
+    step: (l) => {
+      for (const t of l.things) {
+        const x = wrapX(l, t.x + l.vx, t.len)
+        if (Math.abs(x - t.x) > W) t.cracks = 0
+        t.x = x
+      }
+    },
+    touch: (_l, t, x, _row, _at, pad) =>
+      (t.cracks ?? 0) < 3 && rides(t, x, pad) ? 'ride' : null,
+    draw: iceArt,
+  },
+  ice: {
+    ...countryRide,
+    spawn: () => [{ x: -20, len: 16, dive: -1 }],
+    draw: iceArt,
+  },
+  skater: {
+    ...VEHICLE,
+    draw: (g, l, t, tick) => {
+      const y = rowY(l.row),
+        x = t.x + (t.len * TILE) / 2
+      g.strokeStyle = RAMPS.cream[4]
+      g.beginPath()
+      g.moveTo(x - l.dir * 25, y + 13)
+      g.quadraticCurveTo(
+        x - l.dir * 14,
+        y + 7 + Math.sin(tick / 8) * 5,
+        x,
+        y + 13,
+      )
+      g.stroke()
+      shadedOrb(g, x, y + 9, 7, RAMPS.sky)
+      bevel(g, x - 5, y + 12, 10, 4, RAMPS.steel)
+    },
+  },
+  plough: {
+    ...VEHICLE,
+    touch: (l, t, x, row, _at, pad) =>
+      row === l.row &&
+      (hits(t, x, pad) ||
+        Math.abs(x - (l.dir > 0 ? t.x - 14 : t.x + t.len * TILE + 14)) <
+          12 + pad)
+        ? 'hit'
+        : null,
+    draw: (g, l, t, tick) => {
+      const y = rowY(l.row),
+        w = t.len * TILE
+      bevel(g, t.x, y + 3, w, TILE - 5, RAMPS.gold)
+      bevel(g, t.x + (l.dir > 0 ? w - 8 : 0), y + 2, 9, TILE - 3, RAMPS.steel)
+      glow(
+        g,
+        t.x + w / 2,
+        y + 4,
+        9,
+        RAMPS.ember[4],
+        tick % 24 < 12 ? 0.9 : 0.25,
+      )
+      bevel(g, l.dir > 0 ? t.x - 25 : t.x + w, y + 7, 25, 10, RAMPS.cream)
+    },
+  },
+  rapids: { ...countryRide, draw: stormPlatform },
+  rope: {
+    ...countryRide,
+    spawn: () => [{ x: 55, len: 8, dive: -1 }],
+    draw: stormPlatform,
+  },
+  waterfall: { ...countryRide, draw: stormPlatform },
+  branch: {
+    ...VEHICLE,
+    touch: (l, _t, x, row, at, pad) =>
+      row === l.row &&
+      branchPhase(row, at) >= 240 &&
+      branchPhase(row, at) < 280 &&
+      Math.abs(x - branchColumn(row, at)) < 35 + pad
+        ? 'hit'
+        : null,
+    draw: (g, l, _t, tick) => {
+      const y = rowY(l.row),
+        x = branchColumn(l.row, tick),
+        p = branchPhase(l.row, tick)
+      if (p >= 180 && p < 280) {
+        g.fillStyle = rgba(INK, p < 240 ? 0.35 : 0.8)
+        g.fillRect(x - 35, y, 70, TILE)
+        if (p >= 240) {
+          bevel(g, x - 35, y + 6, 70, 9, RAMPS.earth)
+          bevel(g, x - 8, y + 2, 8, 14, RAMPS.earth)
+        } else
+          drawText(g, 'LOOK OUT', x, y + 6, {
+            align: 'center',
+            color: RAMPS.gold[4],
+            outline: INK,
+          })
+      }
+    },
+  },
+
   train: {
     ...VEHICLE,
     touch: (l, _t, _x, row, at) =>
@@ -1360,6 +1530,7 @@ class BigCrossing {
   failed = false
   done = false
   best = BIG_START
+  private floodOrigin = 0
   followers: { x: number; row: number }[] = []
   picked = new Set<number>()
   constructor(
@@ -1390,9 +1561,16 @@ class BigCrossing {
     if (this.kind === 'fair' && row >= 29 && row <= 31) return 'bumper'
     if (this.kind === 'bridge' && row >= 19 && row <= 23) return 'bridge'
     if (this.kind === 'harvest' && row >= 19 && row <= 23) return 'harvest'
+    if (this.kind === 'thaw' && row >= 19 && row <= 23) return 'thaw'
     return null
   }
   private driftAt(row: number, x: number, dt: number) {
+    if (this.fixture(row) === 'thaw')
+      return (
+        90 *
+        (Math.sin((this.tick + dt) * 0.012 + row) -
+          Math.sin((this.tick + dt - 1) * 0.012 + row))
+      )
     if (this.fixture(row) === 'carousel') {
       const seats = carouselSeats(row, this.tick + dt - 1)
       const i = seats.findIndex((s) => Math.abs(s.x - x) < 23)
@@ -1406,6 +1584,9 @@ class BigCrossing {
     if (x < 4 || x > W - 4 || row < 0 || row > BIG_START) return false
     const fixture = this.fixture(row)
     const tick = this.tick + dt
+    if (this.kind === 'flood' && row > floodFront(tick - this.floodOrigin))
+      return false
+    if (fixture === 'thaw') return thawSafe(row, x, tick)
     if (fixture === 'bridge') return !bridgeOpen(tick) || x < 35 || x > W - 35
     if (fixture === 'harvest') return Math.abs(x - harvestColumn(tick)) > 32
     if (fixture === 'roundabout')
@@ -1435,6 +1616,7 @@ class BigCrossing {
   }
   reset() {
     this.row = this.checkpoint
+    this.floodOrigin = this.tick - Math.max(0, 36 - this.checkpoint) * 110
     this.x = this.checkpointX
     this.camera = Math.max(0, this.row * TILE - 220)
     this.time = BIG_TIME + this.pantry.time * 300
@@ -1712,7 +1894,23 @@ class BigCrossing {
         })
       if ([35, 24, 12].includes(row) && !this.picked.has(row))
         drawSprite(g, HOGLET, W / 2, y + TILE / 2)
-      if (this.fixture(row) === 'bridge') {
+      if (
+        this.kind === 'flood' &&
+        row > floodFront(this.tick - this.floodOrigin)
+      ) {
+        g.fillStyle = RAMPS.water[2]
+        g.fillRect(0, y, W, TILE)
+        for (let x = 0; x < W; x += 12) {
+          g.fillStyle = RAMPS.cream[3]
+          g.fillRect(x, y + ((this.tick + x) % 17), 8, 2)
+        }
+      }
+      if (this.fixture(row) === 'thaw') {
+        const cx = 140 + 90 * Math.sin(this.tick * 0.012 + row)
+        bevel(g, cx - 57, y + 2, 114, TILE - 4, RAMPS.sky)
+        g.fillStyle = RAMPS.cream[4]
+        g.fillRect(cx - 45, y + 4, 90, 1)
+      } else if (this.fixture(row) === 'bridge') {
         if (!bridgeOpen(this.tick)) bevel(g, 18, y, W - 36, TILE, RAMPS.earth)
         else {
           bevel(g, 0, y, 35, TILE, RAMPS.earth)
@@ -1905,6 +2103,11 @@ class HedgehogCrossing implements ArcadeGameInstance {
   private stored: HedgeSave | null = null
   private offer: HedgeSave | null = null
   private golden: number[] = []
+  private cleared: 'normal' | 'true' | null = null
+  private spring = false
+  private ending: 'normal' | 'true' | 'spring' | null = null
+  private endingTick = 0
+  private orchardTime = 60 * 120
   private interactive = false
   private tick = 0
   private lanes: Lane[] = []
@@ -1959,14 +2162,21 @@ class HedgehogCrossing implements ArcadeGameInstance {
     this.interactive = options.selectScreen === true && !this.demo
     this.offer = this.demo ? null : readHedgeSave(options.resume)
     this.stored = this.offer
+    this.cleared = this.offer?.cleared ?? null
     this.startLevel(1)
     if (this.offer && !this.interactive) this.resumeJourney()
   }
 
+  private get routeLevel() {
+    return this.spring && this.level <= 30
+      ? (5 - Math.floor((this.level - 1) / 5)) * 5 + ((this.level - 1) % 5) + 1
+      : this.level
+  }
   get music() {
     if (this.offer || this.pantryOpen || this.over) return null
+    if (this.ending) return homeMusic
     return crossingMusic(
-      this.level,
+      this.routeLevel,
       this.big ? this.big.row < 24 : this.row < MEDIAN_ROW,
     )
   }
@@ -1975,10 +2185,15 @@ class HedgehogCrossing implements ArcadeGameInstance {
     return this.demo ? null : this.stored
   }
   get menuOpen() {
-    return !!this.offer || this.pantryOpen
+    return !!this.offer || this.pantryOpen || !!this.ending
   }
   private checkpointJourney() {
-    if (this.demo || this.offer || (this.level - 1) % 5 !== 0) return
+    if (
+      this.demo ||
+      this.offer ||
+      ((this.level - 1) % 5 !== 0 && this.level !== 32)
+    )
+      return
     this.stored = {
       v: 1,
       level: this.level,
@@ -1988,12 +2203,16 @@ class HedgehogCrossing implements ArcadeGameInstance {
       pantry: { ...this.pantry },
       continued: false,
       golden: [...this.golden],
+      ...(this.cleared ? { cleared: this.cleared } : {}),
+      spring: this.spring,
     }
   }
   private resumeJourney() {
     const saved = this.offer
     if (!saved) return
     this.offer = null
+    this.cleared = saved.cleared ?? null
+    this.spring = saved.spring === true
     this.score = saved.continued ? 0 : saved.score
     this.lives = saved.continued ? START_LIVES : saved.lives
     this.nextExtra = (Math.floor(this.score / EXTRA_EVERY) + 1) * EXTRA_EVERY
@@ -2031,7 +2250,7 @@ class HedgehogCrossing implements ArcadeGameInstance {
   }
   private finishBig() {
     const big = this.big!
-    const district = Math.ceil(this.level / 5)
+    const district = Math.ceil(this.routeLevel / 5)
     if (big.followers.length === 3 && !this.golden.includes(district))
       this.golden.push(district)
     this.addScore(3000 + paradeBonus(big.followers.length), W / 2, 100)
@@ -2048,31 +2267,39 @@ class HedgehogCrossing implements ArcadeGameInstance {
 
   private startLevel(level: number) {
     this.level = level
-    this.big = journeyCrossing(level)?.big
+    this.ending = null
+    this.endingTick = 0
+    if (level === 31) this.orchardTime = 60 * 120
+    const route = this.routeLevel
+    this.big = journeyCrossing(route)?.big
       ? new BigCrossing(
-          level === 5
+          route === 5
             ? 'ring'
-            : level === 10
+            : route === 10
               ? 'fair'
-              : level === 15
+              : route === 15
                 ? 'bridge'
-                : 'harvest',
+                : route === 20
+                  ? 'harvest'
+                  : route === 25
+                    ? 'thaw'
+                    : 'flood',
           this.rng,
           this.sound,
           this.pantry,
         )
       : null
-    this.special = specialFor(level)
+    this.special = specialFor(route)
     this.wormSnack = null
     this.magpie = null
     this.pigeons =
-      journeyCrossing(level)?.region === 'MARKET DAY'
+      journeyCrossing(route)?.region === 'MARKET DAY'
         ? { perch: level % 2 === 0 ? 90 : 210, ticks: 0, direction: 1 }
         : null
     this.home = new Array(BURROWS).fill(false)
-    const esc = escalation(level)
+    const esc = escalation(this.spring ? route + 12 : route)
     // The board is data: Park Lane with this level's remixes, built lane by lane by its kind.
-    this.lanes = journeyBoardLanes(level).map((base, index) => {
+    this.lanes = journeyBoardLanes(route).map((base, index) => {
       const flip = esc.flipParity !== null && index % 2 === esc.flipParity
       const spec: LaneSpec = flip
         ? { ...base, dir: base.dir > 0 ? -1 : 1 }
@@ -2118,11 +2345,15 @@ class HedgehogCrossing implements ArcadeGameInstance {
       }
     }
     this.resetHedgehog()
-    const crossing = journeyCrossing(level)
+    const crossing = journeyCrossing(route)
     this.banner = {
       text: crossing
         ? `${crossing.region} ${crossing.crossing}/5`
-        : `LEVEL ${level}`,
+        : level === 31
+          ? 'THE OLD ORCHARD'
+          : level >= 32 && level <= 36
+            ? 'THE HIDDEN MEADOW ' + (level - 31) + '/5'
+            : `LEVEL ${level}`,
       sub:
         this.special?.kind === 'ladybugs'
           ? 'CARRY FIVE LADYBUGS HOME'
@@ -2132,17 +2363,21 @@ class HedgehogCrossing implements ArcadeGameInstance {
               ? 'THROW ALL FIVE SIGNALS'
               : this.special?.kind === 'roundup'
                 ? 'ESCORT THREE HOGLETS ON SHEEP'
-                : 'WALK THEM HOME',
+                : this.special?.kind === 'lantern'
+                  ? 'LIGHT THE LANTERN'
+                  : this.special?.kind === 'rescue'
+                    ? 'RESCUE THREE HOGLETS'
+                    : 'WALK THEM HOME',
       ticks: 90,
     }
-    this.bannerQueue = this.introsFor(level)
+    this.bannerQueue = this.introsFor(route)
     this.checkpointJourney()
   }
 
   /** Banners for whatever turns up for the first time on this level. */
   private introsFor(level: number): Banner[] {
     const intros: Banner[] = []
-    for (const kind of level >= 11 && level <= 20
+    for (const kind of level >= 11 && level <= 36
       ? countryArrivals(level)
       : newArrivals(level)) {
       const intro = LANE_KINDS[kind].intro
@@ -2182,7 +2417,7 @@ class HedgehogCrossing implements ArcadeGameInstance {
   /** Top the median up so every hoglet this level is either waiting, in line, riding or home. */
   private fillWaiting() {
     const esc = escalation(this.level)
-    const total = esc.hoglets + (esc.lostHoglet ? 1 : 0)
+    const total = esc.hoglets + (esc.lostHoglet ? 1 : 0) + (this.spring ? 3 : 0)
     let have =
       this.waiting.length +
       this.parade.length +
@@ -2208,12 +2443,22 @@ class HedgehogCrossing implements ArcadeGameInstance {
     if (this.banner && --this.banner.ticks <= 0)
       this.banner = this.bannerQueue.shift() ?? null
     if (this.over) return
+    if (this.ending) {
+      this.endingTick++
+      if (this.endingTick >= 120 && (input.pressed.a || input.pressed.start)) {
+        this.beginSpring()
+        return
+      }
+      if (this.endingTick >= 120 && (input.pressed.b || this.endingTick >= 900))
+        this.over = true
+      return
+    }
     if (this.offer) {
       if (input.pressed.a || input.pressed.start) this.resumeJourney()
       else if (input.pressed.b) {
         this.offer = null
         this.checkpointJourney()
-      }
+      } else if (input.pressed.up && this.cleared) this.beginSpring()
       return
     }
     if (this.pantryOpen) {
@@ -2240,7 +2485,13 @@ class HedgehogCrossing implements ArcadeGameInstance {
     if (this.dead === 0 && this.levelClear === 0) this.updateSpecial()
 
     if (this.levelClear > 0) {
-      if (--this.levelClear === 0) this.startLevel(this.level + 1)
+      if (--this.levelClear === 0) {
+        if (this.level === 31) {
+          if (!this.spring && this.golden.length === 6) this.startLevel(32)
+          else this.finishJourney(this.spring ? 'spring' : 'normal')
+        } else if (this.level === 36) this.finishJourney('true')
+        else this.startLevel(this.level + 1)
+      }
       return
     }
     if (this.dead > 0) {
@@ -2257,6 +2508,11 @@ class HedgehogCrossing implements ArcadeGameInstance {
       return
     }
 
+    if (this.level === 31 && --this.orchardTime <= 0) {
+      this.lives = 1
+      this.die('bonk', 'FIRST SNOW - TRY AGAIN')
+      return
+    }
     if (--this.time <= 0) {
       this.die('bonk', 'OUT OF TIME')
       return
@@ -2487,7 +2743,21 @@ class HedgehogCrossing implements ArcadeGameInstance {
 
   private pickUpSpecial() {
     const s = this.special
-    if (!s || this.row !== MEDIAN_ROW) return
+    if (!s) return
+    if (s.kind === 'rescue') {
+      if (s.carried !== null) return
+      const i = s.waiting.findIndex(
+        (x) =>
+          Math.abs(this.hx - x) < 14 &&
+          this.row === [5, 3, 1][[50, 90, 150].indexOf(x)],
+      )
+      if (i >= 0) {
+        s.carried = s.waiting.splice(i, 1)[0]!
+        this.sound.play('pickup')
+      }
+      return
+    }
+    if (this.row !== MEDIAN_ROW) return
     if ((s.kind === 'ladybugs' || s.kind === 'roundup') && s.carried !== null)
       return
     const index = s.waiting.findIndex((x) => Math.abs(x - this.hx) < 13)
@@ -2496,10 +2766,15 @@ class HedgehogCrossing implements ArcadeGameInstance {
     if (s.kind === 'ladybugs' || s.kind === 'roundup') s.carried = x
     else {
       s.delivered++
-      if (s.delivered === 5) {
+      if (s.delivered === (s.kind === 'lantern' ? 1 : 5)) {
         this.addScore(1000, this.hx, rowY(MEDIAN_ROW))
         this.banner = {
-          text: s.kind === 'signals' ? 'SIGNALS SET!' : 'FRUIT SAVED!',
+          text:
+            s.kind === 'signals'
+              ? 'SIGNALS SET!'
+              : s.kind === 'lantern'
+                ? 'LANTERN LIT!'
+                : 'FRUIT SAVED!',
           sub: 'TAKE THE FAMILY HOME',
           ticks: 90,
         }
@@ -2613,6 +2888,23 @@ class HedgehogCrossing implements ArcadeGameInstance {
     this.hopWait = HOP_REPEAT
     this.row = hop.toRow
     this.hx = hop.toX
+    const lane = this.laneAt(this.row)
+    if (lane?.kind === 'ice')
+      this.hx = Math.max(
+        10,
+        Math.min(W - 10, this.hx + (hop.toX < hop.fromX ? -TILE : TILE)),
+      )
+    if (lane?.kind === 'floe') {
+      const t = lane.things.find((t) => rides(t, this.hx, 0))
+      if (t) t.cracks = (t.cracks ?? 0) + 1
+    }
+    if (
+      lane?.kind === 'waterfall' &&
+      !lane.things.some((t) => rides(t, this.hx, 0))
+    ) {
+      this.row = Math.min(START_ROW, this.row + 1)
+      this.banner = { text: 'WASHED BACK!', ticks: 60 }
+    }
     if (this.row < this.best) {
       const rows = this.best - this.row
       this.best = this.row
@@ -2635,6 +2927,14 @@ class HedgehogCrossing implements ArcadeGameInstance {
       this.die('bonk', 'BONK! INTO THE HEDGE')
       return
     }
+    if (
+      this.level === 31 &&
+      (!burrowOpen(burrow, this.tick) ||
+        Math.abs(orchardFox(this.tick) - this.hx) < 22)
+    ) {
+      this.die('bonk', 'FOX OR CLOSED BURROW')
+      return
+    }
     if (this.fox?.burrow === burrow) {
       this.die('bonk', 'THE FOX WOKE UP')
       return
@@ -2646,7 +2946,11 @@ class HedgehogCrossing implements ArcadeGameInstance {
         ? special.carried === null
         : special.kind === 'roundup'
           ? special.delivered < 3 && special.carried === null
-          : special.delivered < 5)
+          : special.kind === 'rescue'
+            ? special.delivered < 3 && special.carried === null
+            : special.kind === 'lantern'
+              ? special.delivered < 1
+              : special.delivered < 5)
     ) {
       this.banner = {
         text:
@@ -2665,7 +2969,8 @@ class HedgehogCrossing implements ArcadeGameInstance {
     }
     if (
       special?.kind === 'ladybugs' ||
-      (special?.kind === 'roundup' && special.carried !== null)
+      ((special?.kind === 'roundup' || special?.kind === 'rescue') &&
+        special.carried !== null)
     ) {
       special.delivered++
       special.carried = null
@@ -2745,6 +3050,13 @@ class HedgehogCrossing implements ArcadeGameInstance {
     dt = 0,
   ): Array<{ touch: Touch; kind: LaneKind }> {
     const out: Array<{ touch: Touch; kind: LaneKind }> = []
+    if (
+      this.special?.kind === 'rescue' &&
+      [50, 90, 150].some(
+        (px, i) => row === [5, 3, 1][i] && Math.abs(x - px) < 14,
+      )
+    )
+      out.push({ touch: 'ride', kind: 'rope' })
     for (const lane of this.lanes) {
       if (!covers(lane, row)) continue
       const behaviour = LANE_BEHAVIOURS[lane.kind]
@@ -2928,7 +3240,14 @@ class HedgehogCrossing implements ArcadeGameInstance {
       const burrow = this.home.findIndex(
         (_, i) => Math.abs(burrowX(i) - x) < BURROW_REACH - 3,
       )
-      return burrow >= 0 && !this.home[burrow] && this.fox?.burrow !== burrow
+      return (
+        burrow >= 0 &&
+        !this.home[burrow] &&
+        this.fox?.burrow !== burrow &&
+        (this.level !== 31 ||
+          (burrowOpen(burrow, this.tick + HOP_TICKS) &&
+            Math.abs(orchardFox(this.tick + HOP_TICKS) - x) > 24))
+      )
     }
     if (row === MEDIAN_ROW) return !this.snakeNear(x)
     if (isRoad(row)) return this.roadClear(row, x, 0, HOP_TICKS + 16)
@@ -3026,6 +3345,10 @@ class HedgehogCrossing implements ArcadeGameInstance {
   // --- render -------------------------------------------------------------------
 
   render(g: CanvasRenderingContext2D) {
+    if (this.ending) {
+      this.renderCredits(g)
+      return
+    }
     if (this.offer || this.pantryOpen) {
       this.renderJourneyMenu(g)
       return
@@ -3036,7 +3359,20 @@ class HedgehogCrossing implements ArcadeGameInstance {
     }
     this.renderGround(g)
     this.renderCreek(g)
-    if (this.level >= 16 && this.level <= 20) {
+    if (this.routeLevel >= 21 && this.routeLevel <= 25) {
+      g.fillStyle = rgba(RAMPS.cream[4], 0.35)
+      g.fillRect(0, rowY(MEDIAN_ROW), W, TILE)
+      g.fillRect(0, rowY(START_ROW), W, TILE)
+    }
+    if (this.routeLevel >= 26 && this.routeLevel <= 30) {
+      for (let i = 0; i < 55; i++) {
+        g.fillStyle = rgba(RAMPS.sky[4], 0.45)
+        const x = (i * 43 + this.tick * 2) % W,
+          y = (i * 31 + this.tick * 4) % H
+        g.fillRect(x, y, 1, 5)
+      }
+    }
+    if (this.routeLevel >= 16 && this.routeLevel <= 20) {
       for (const lane of this.lanes.filter((l) => l.kind === 'sheep')) {
         g.fillStyle = RAMPS.leaf[2]
         g.fillRect(0, rowY(lane.row), W, TILE)
@@ -3080,14 +3416,146 @@ class HedgehogCrossing implements ArcadeGameInstance {
       })
     }
     vignette(g, W, H, 0.28)
-    if (this.level >= 21 && this.level <= 25)
+    if (this.routeLevel >= 21 && this.routeLevel <= 25)
       renderLantern(
         g,
         this.hx,
         rowY(this.row) + TILE / 2,
-        !!this.pantry.lantern,
+        !!this.pantry.lantern ||
+          (this.special?.kind === 'lantern' && this.special.delivered > 0),
       )
+    if (this.level === 31) {
+      drawSprite(
+        g,
+        FOX_SPRITES[Math.floor(this.tick / 15) % 2]!,
+        orchardFox(this.tick),
+        rowY(0) + 12,
+      )
+      for (let i = 0; i < 55; i++) {
+        g.fillStyle = RAMPS.cream[4]
+        g.fillRect(
+          (i * 43 + this.tick * 0.3) % W,
+          (i * 37 + this.tick * 0.6) % H,
+          1,
+          1,
+        )
+      }
+      drawText(g, 'SNOW ' + Math.ceil(this.orchardTime / 60) + 'S', W / 2, 18, {
+        align: 'center',
+        color: RAMPS.gold[4],
+        outline: INK,
+      })
+    }
     this.renderHud(g)
+  }
+
+  private finishJourney(kind: 'normal' | 'true' | 'spring') {
+    this.ending = kind
+    this.endingTick = 0
+    if (!this.demo) {
+      this.cleared =
+        kind === 'true' || this.cleared === 'true' ? 'true' : 'normal'
+      this.stored = {
+        v: 1,
+        level: 31,
+        score: this.score,
+        lives: Math.max(1, this.lives),
+        acorns: this.acorns,
+        pantry: { ...this.pantry },
+        continued: false,
+        golden: [...this.golden],
+        cleared: this.cleared,
+        spring: false,
+      }
+    }
+    this.sound.play('level')
+  }
+  private beginSpring() {
+    if (!this.cleared) return
+    this.spring = true
+    this.ending = null
+    this.offer = null
+    this.golden = []
+    this.score = 0
+    this.lives = START_LIVES + 2
+    this.nextExtra = EXTRA_EVERY
+    this.startLevel(1)
+  }
+  private renderCredits(g: CanvasRenderingContext2D) {
+    const spring = this.endingTick >= 240 || this.ending === 'spring'
+    bandedGradient(
+      g,
+      0,
+      0,
+      W,
+      H,
+      spring
+        ? ['#466e81', '#ecd3a3', '#abc383']
+        : ['#202d4d', '#647d9c', '#c2d7df'],
+      16,
+    )
+    for (let ridge = 0; ridge < 3; ridge++) {
+      g.fillStyle = spring ? RAMPS.leaf[ridge + 1]! : RAMPS.water[ridge + 1]!
+      g.beginPath()
+      g.moveTo(0, H)
+      for (let x = 0; x <= W; x += 7)
+        g.lineTo(x, 155 + ridge * 28 + Math.sin(x / 42 + ridge) * 14)
+      g.lineTo(W, H)
+      g.closePath()
+      g.fill()
+    }
+    shadedOrb(g, 216, 64, 22, spring ? RAMPS.gold : RAMPS.cream)
+    bevel(g, 54, 201, 172, 78, RAMPS.earth)
+    glow(g, W / 2, 222, 63, RAMPS.gold[3], 0.35)
+    for (let i = 0; i < 5; i++)
+      drawSprite(g, spring ? HOG_SPRITES.right[0] : HOG_SLEEP, 86 + i * 27, 238)
+    if (spring)
+      for (let i = 0; i < 7; i++) drawSprite(g, HOGLET, 77 + i * 21, 261)
+    if (this.ending === 'true' && spring) {
+      for (let i = 0; i < 6; i++) {
+        shadedOrb(g, 31 + i * 43, 183, 9, i % 2 ? RAMPS.gold : RAMPS.cream)
+        shadedOrb(g, 35 + i * 43, 178, 4, RAMPS.rust)
+      }
+    }
+    if (!spring)
+      for (let i = 0; i < 95; i++) {
+        g.fillStyle = RAMPS.cream[4]
+        g.fillRect(
+          (i * 41 + this.endingTick * 0.4) % W,
+          (i * 37 + this.endingTick * 0.6) % H,
+          1,
+          1,
+        )
+      }
+    hudPanel(g, 8, 10, W - 16, 75, RAMPS.night)
+    drawText(
+      g,
+      this.ending === 'true'
+        ? 'ALL THE HEDGEROW'
+        : this.ending === 'spring'
+          ? 'BACK TO BLOSSOM'
+          : 'THE LONG WAY HOME',
+      W / 2,
+      23,
+      { scale: 2, align: 'center', color: RAMPS.gold[4] },
+    )
+    drawText(
+      g,
+      spring ? 'SPRING HAS COME' : 'SAFE UNDER THE LEAVES',
+      W / 2,
+      51,
+      { align: 'center', color: RAMPS.cream[4] },
+    )
+    drawText(g, 'GOLDEN ACORNS ' + this.golden.length + '/6', W / 2, 66, {
+      align: 'center',
+      color: RAMPS.gold[4],
+    })
+    if (this.endingTick >= 120)
+      drawText(g, 'A SPRING RETURN   B FINISH', W / 2, H - 22, {
+        align: 'center',
+        color: RAMPS.gold[4],
+        outline: INK,
+      })
   }
 
   private renderJourneyMenu(g: CanvasRenderingContext2D) {
@@ -3103,6 +3571,11 @@ class HedgehogCrossing implements ArcadeGameInstance {
         align: 'center',
         color: RAMPS.cream[4],
       })
+      if (this.cleared)
+        drawText(g, 'UP SPRING RETURN', W / 2, 162, {
+          align: 'center',
+          color: RAMPS.gold[4],
+        })
       drawText(g, 'A CONTINUE   B NEW JOURNEY', W / 2, 143, {
         align: 'center',
         color: RAMPS.gold[4],
@@ -3189,8 +3662,13 @@ class HedgehogCrossing implements ArcadeGameInstance {
     const s = this.special
     if (s) {
       for (const x of s.waiting) {
-        if (s.kind === 'roundup') {
-          drawSprite(g, HOGLET, x, y)
+        if (s.kind === 'roundup' || s.kind === 'rescue') {
+          const yy =
+            s.kind === 'rescue'
+              ? rowY([5, 3, 1][[50, 90, 150].indexOf(x)]!) + 10
+              : y
+          if (s.kind === 'rescue') bevel(g, x - 12, yy - 8, 24, 16, RAMPS.steel)
+          drawSprite(g, HOGLET, x, yy)
           continue
         }
         const ramp =
@@ -3237,18 +3715,30 @@ class HedgehogCrossing implements ArcadeGameInstance {
   private renderGround(g: CanvasRenderingContext2D) {
     // Everything that never moves, painted once: dusk sky and hills, the hedge and its
     // burrows, the creek bed, the meadow verges, the kerbs and the asphalt.
-    const market = journeyCrossing(this.level)?.region === 'MARKET DAY'
-    const railway = this.level >= 11 && this.level <= 15
-    const farm = this.level >= 16 && this.level <= 20
+    const market = journeyCrossing(this.routeLevel)?.region === 'MARKET DAY'
+    const railway = this.routeLevel >= 11 && this.routeLevel <= 15
+    const farm = this.routeLevel >= 16 && this.routeLevel <= 20
+    const frozen = this.routeLevel >= 21 && this.routeLevel <= 25
+    const gorge = this.routeLevel >= 26 && this.routeLevel <= 30
+    const orchard = this.level === 31
+    const meadow = this.level >= 32 && this.level <= 36
     cachedLayer(
       g,
-      railway
-        ? 'hedgehog-railway'
-        : farm
-          ? 'hedgehog-farm'
-          : market
-            ? 'hedgehog-crossing-market'
-            : 'hedgehog-crossing-ground',
+      frozen
+        ? 'hedgehog-frozen'
+        : gorge
+          ? 'hedgehog-gorge'
+          : orchard
+            ? 'hedgehog-orchard'
+            : meadow
+              ? 'hedgehog-meadow'
+              : railway
+                ? 'hedgehog-railway'
+                : farm
+                  ? 'hedgehog-farm'
+                  : market
+                    ? 'hedgehog-crossing-market'
+                    : 'hedgehog-crossing-ground',
       W,
       H,
       (k) => {
@@ -3260,11 +3750,19 @@ class HedgehogCrossing implements ArcadeGameInstance {
           0,
           W,
           TOP,
-          railway
-            ? ['#313a4c', '#a7b5c1']
-            : farm
-              ? ['#a86240', '#e7b978']
-              : SKY_BANDS,
+          frozen
+            ? ['#233559', '#b2ccdc']
+            : gorge
+              ? ['#24263b', '#52627e']
+              : orchard
+                ? ['#51394c', '#d2b4a6']
+                : meadow
+                  ? ['#475c8b', '#c8d6a4']
+                  : railway
+                    ? ['#313a4c', '#a7b5c1']
+                    : farm
+                      ? ['#a86240', '#e7b978']
+                      : SKY_BANDS,
           2,
         )
         glow(k, 150, 11, 16, RAMPS.cream[3], 0.35)
@@ -3600,6 +4098,10 @@ class HedgehogCrossing implements ArcadeGameInstance {
           })
         }
       }
+      if (this.level === 31 && !burrowOpen(i, this.tick)) {
+        bevel(g, bx - 10, y - 6, 20, 15, RAMPS.leaf)
+        drawText(g, 'X', bx, y - 3, { align: 'center', color: RAMPS.cream[4] })
+      }
       if (this.fox?.burrow === i) {
         const frame = Math.floor(this.tick / 40) % 4 === 3 ? 1 : 0
         drawSprite(g, FOX_SPRITES[frame], bx, y + 1)
@@ -3804,16 +4306,20 @@ class HedgehogCrossing implements ArcadeGameInstance {
     if (this.special) {
       const s = this.special
       const label =
-        s.kind === 'ladybugs'
-          ? 'LADYBUGS'
-          : s.kind === 'signals'
-            ? 'SIGNALS'
-            : s.kind === 'roundup'
-              ? 'HOGLETS'
-              : 'FRUIT'
+        s.kind === 'rescue'
+          ? 'RESCUE'
+          : s.kind === 'lantern'
+            ? 'LANTERN'
+            : s.kind === 'ladybugs'
+              ? 'LADYBUGS'
+              : s.kind === 'signals'
+                ? 'SIGNALS'
+                : s.kind === 'roundup'
+                  ? 'HOGLETS'
+                  : 'FRUIT'
       drawText(
         g,
-        `${label} ${s.delivered}/${s.kind === 'roundup' ? 3 : 5}`,
+        `${label} ${s.delivered}/${s.kind === 'roundup' || s.kind === 'rescue' ? 3 : s.kind === 'lantern' ? 1 : 5}`,
         W / 2,
         5,
         {

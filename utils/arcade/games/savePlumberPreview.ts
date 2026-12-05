@@ -3630,6 +3630,7 @@ export class PlumberRun implements ArcadeGameInstance {
           }
         if (this.boss) {
           this.boss.state = 'walk'
+          this.updateCaptainArena()
           this.taunt(this.boss.taunts.enter)
         }
         this.sound.play('extra')

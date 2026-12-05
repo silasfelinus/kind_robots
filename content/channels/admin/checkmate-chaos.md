@@ -4,7 +4,7 @@ channelKey: admin
 tabKey: checkmate-chaos
 label: Checkmate Chaos
 title: Checkmate Chaos · Private preview
-summary: Chess and Chess960 local preview and card catalog.
+summary: Local chess preview and card gallery.
 icon: kind-icon:cards
 route: /admin/checkmate-chaos
 sort: 90

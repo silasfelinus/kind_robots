@@ -254,6 +254,10 @@ export const DEEPHEART_ART_IDS: Readonly<Record<string, number>> = {
   'moment:support-benny-torvald': 280856,
   'moment:support-benny-oona': 280857,
   'moment:treasure-hoard': 273869,
+  // Completed card render receipts, Conductor DELVE-CARD-FACES-2026-12-05.
+  'deckbuilding/cards/strike-1': 286529,
+  'deckbuilding/cards/strike-2': 286530,
+  'deckbuilding/cards/strike-3': 286531,
   premise: 273804,
   'room:boss': 274138,
   'room:camp': 274137,

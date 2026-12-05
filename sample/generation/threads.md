@@ -13,14 +13,14 @@ unique per `(botId, topicId)`.
 
 Required: `slug`, `title`, `prompt`.
 
-| Field | Fill with |
-| --- | --- |
-| `slug`, `title`, `subtitle` | Topic identity (`storytime`, "Story Time", …) |
-| `description` | What this conversation mode is |
-| `icon` | `kind-icon:*` name |
-| `prompt` | System-flavored guidance for ANY narrator running this topic |
-| `sampleUserPrompt` | Example user opener |
-| `sortOrder` | Menu position |
+| Field                       | Fill with                                                    |
+| --------------------------- | ------------------------------------------------------------ |
+| `slug`, `title`, `subtitle` | Topic identity (`storytime`, "Story Time", …)                |
+| `description`               | What this conversation mode is                               |
+| `icon`                      | `kind-icon:*` name                                           |
+| `prompt`                    | System-flavored guidance for ANY narrator running this topic |
+| `sampleUserPrompt`          | Example user opener                                          |
+| `sortOrder`                 | Menu position                                                |
 
 Topics are near-canon: prefer reusing existing topics over minting new
 ones. A new topic changes every narrator's menu — check with Silas first.
@@ -30,13 +30,13 @@ ones. A new topic changes every narrator's menu — check with Silas first.
 Required: `botId` (or `botName` — the endpoint resolves it), `topicId`,
 `openingText`.
 
-| Field | Fill with |
-| --- | --- |
-| `title` | Optional thread title; falls back to topic title |
-| `openingText` | The narrator's in-voice opener for this topic — written in that bot's `narrativeVoice`, not generic. See `voices.md` for the voice-card convention |
-| `guidance` | Topic-specific steering for the LLM, layered on the bot's `botIntro` |
-| `starterPrompts` | Json array of `{ label, prompt, action, path?, flavor?, key?, screen? }` — the suggestion chips |
-| `sortOrder`, `isActive` | Menu position / soft delete |
+| Field                   | Fill with                                                                                                                                          |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `title`                 | Optional thread title; falls back to topic title                                                                                                   |
+| `openingText`           | The narrator's in-voice opener for this topic — written in that bot's `narrativeVoice`, not generic. See `voices.md` for the voice-card convention |
+| `guidance`              | Topic-specific steering for the LLM, layered on the bot's `botIntro`                                                                               |
+| `starterPrompts`        | Json array of `{ label, prompt, action, path?, flavor?, key?, screen? }` — the suggestion chips                                                    |
+| `sortOrder`, `isActive` | Menu position / soft delete                                                                                                                        |
 
 ## Art
 

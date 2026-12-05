@@ -9,16 +9,16 @@ covers generating INSTANCES of the models we already have.
 
 ## The specs
 
-| Object | Spec | Variants |
-| --- | --- | --- |
-| Bot | [`bots.md`](./bots.md) | NARRATOR (dreams), PROMPTBOT (bots), MANAGER (projects) |
-| Dream | [`dreams.md`](./dreams.md) | LOCATION, GENRE (a.k.a. vibe), PROJECT (+ full enum) |
-| Character | [`characters.md`](./characters.md) | includes portrait + expression art |
-| Reward | [`rewards.md`](./rewards.md) | by `rewardType` and `rarity` |
-| Scenario | [`scenarios.md`](./scenarios.md) | by `outputType` |
-| Narration threads | [`threads.md`](./threads.md) | NarratorTopic + NarratorThread |
-| Expression media | [`expressions.md`](./expressions.md) | 10 emotions + 10 actions, stills/video/transitions |
-| PitchSheet | [`pitchsheets.md`](./pitchsheets.md) | includes artist mockup |
+| Object            | Spec                                 | Variants                                                |
+| ----------------- | ------------------------------------ | ------------------------------------------------------- |
+| Bot               | [`bots.md`](./bots.md)               | NARRATOR (dreams), PROMPTBOT (bots), MANAGER (projects) |
+| Dream             | [`dreams.md`](./dreams.md)           | LOCATION, GENRE (a.k.a. vibe), PROJECT (+ full enum)    |
+| Character         | [`characters.md`](./characters.md)   | includes portrait + expression art                      |
+| Reward            | [`rewards.md`](./rewards.md)         | by `rewardType` and `rarity`                            |
+| Scenario          | [`scenarios.md`](./scenarios.md)     | by `outputType`                                         |
+| Narration threads | [`threads.md`](./threads.md)         | NarratorTopic + NarratorThread                          |
+| Expression media  | [`expressions.md`](./expressions.md) | 10 emotions + 10 actions, stills/video/transitions      |
+| PitchSheet        | [`pitchsheets.md`](./pitchsheets.md) | includes artist mockup                                  |
 
 ## Universal rules (apply to every generated object)
 

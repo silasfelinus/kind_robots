@@ -258,8 +258,8 @@ assert.match(badgeStrip, /row\?\.artImageId/)
 assert.match(badgeStrip, /props\.artFallbacks\?\.\[entry\.code\]/)
 // Art fallbacks: the 12 live achievements and the 12 shelved with JOURNEY.
 assert.equal((splash.match(/'slime-city-[^']+':/g) ?? []).length, 24)
-assert.match(splash, /data-testid="slime-splash-scrapbook"/)
-assert.match(splash, /lab\.endingsOpen = true/)
+assert.match(gamePage, /data-testid="slime-splash-scrapbook"/)
+assert.match(gamePage, /lab\.endingsOpen = true/)
 assert.match(splash, /prefers-reduced-motion: reduce/)
 assert.match(
   store,
@@ -280,14 +280,10 @@ assert.match(
   gamePage,
   /data-testid="slime-settings-tab"[\s\S]*?<\/button>\s*<SlimeCitySoundToggle/,
 )
-assert.match(
-  splash,
-  /data-testid="slime-splash-settings"[\s\S]*?@click="emit\('openSettings'\)"[\s\S]*?<\/button>\s*<SlimeCitySoundToggle/,
-)
-assert.match(
-  gamePage,
-  /<SlimeCitySplash\s+v-if="lab.view === 'home'"[\s\S]*?@open-settings="openSettings"/,
-)
+assert.doesNotMatch(splash, /data-testid="slime-splash-settings"/)
+assert.doesNotMatch(splash, /<SlimeCitySoundToggle|<SlimeCityRadioToggle/)
+assert.match(gamePage, /data-testid="slime-admin-review-link"/)
+assert.match(splash, /class="scs-settings scs-achievements-corner"/)
 assert.match(gamePage, /class="sc-settings-body kr-scroll"/)
 assert.match(gamePage, /settingsPane === 'audio'/)
 assert.match(gamePage, /settingsPane === 'account'/)
@@ -299,7 +295,7 @@ assert.match(gamePage, /\.sc-tabs\.fight-nav \{[^}]*flex-wrap: nowrap;/s)
 assert.doesNotMatch(gamePage, /\.sc-vs-back/)
 assert.match(
   gamePage,
-  /<header-page-bar\s+v-if="lab.view !== 'home'"[\s\S]*?:inline-landscape="lab.view === 'clash'"/,
+  /<header-page-bar\s+:key=[\s\S]*?:inline-landscape="lab.view === 'clash' \|\| lab.view === 'home'"/,
 )
 assert.doesNotMatch(gamePage, /data-testid="slime-clash-tab"|>\s*PRACTICE\s*</)
 assert.match(gamePage, /<SlimeCityVs v-else-if="lab\.view === 'vs'"/)

@@ -24,6 +24,8 @@
  * and starts only once the app is actually running.
  */
 
+import { getCookie } from 'h3'
+import { SKIP_STARTUP_COOKIE } from '../../utils/startupLaunch'
 import {
   DEFAULT_STARTUP_ANIMATION_SRC,
   STARTUP_ANIMATION_META_NAME,
@@ -34,7 +36,9 @@ const RELEASE_DELAY_MS = 6000
 const RELEASE_FADE_MS = 500
 
 export default defineNitroPlugin((nitroApp) => {
-  nitroApp.hooks.hook('render:html', (html) => {
+  nitroApp.hooks.hook('render:html', (html, { event }) => {
+    if (getCookie(event, SKIP_STARTUP_COOKIE) === 'true') return
+
     const launchSrc =
       STARTUP_ANIMATION_SOURCES[
         Math.floor(Math.random() * STARTUP_ANIMATION_SOURCES.length)

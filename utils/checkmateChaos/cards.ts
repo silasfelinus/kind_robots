@@ -1,4 +1,8 @@
+import { EXPANSION_CARDS } from './expansionCards'
+
 export type PieceTarget = 'any' | 'minor' | 'p' | 'n' | 'b' | 'r' | 'q'
+
+export type NonKingPiece = 'p' | 'n' | 'b' | 'r' | 'q'
 
 export type InstantEffect =
   | { kind: 'swap'; pieces: [PieceTarget, PieceTarget] }
@@ -9,7 +13,42 @@ export type InstantEffect =
       piece: PieceTarget
       direction: 'sideways' | 'backward' | 'forward' | 'diagonal'
     }
-  | { kind: 'retire'; controller: 'opponent' }
+  | {
+      kind: 'retire'
+      controller: 'opponent'
+      filter?: 'temporary' | 'continuous'
+    }
+  | {
+      kind: 'relocate'
+      piece: NonKingPiece
+      pattern:
+        | 'sideways-two'
+        | 'backward-two'
+        | 'forward-diagonal'
+        | 'backward-diagonal'
+        | 'knight-leap'
+    }
+  | {
+      kind: 'redeploy'
+      piece: NonKingPiece
+      pattern: 'second-rank' | 'third-rank' | 'mirror-file' | 'central-four'
+    }
+  | {
+      kind: 'recruit'
+      piece: NonKingPiece
+      pattern: 'orthogonal' | 'diagonal' | 'knight-leap'
+    }
+  | { kind: 'sacrifice-redeploy'; sacrifice: NonKingPiece; piece: NonKingPiece }
+  | { kind: 'sacrifice-recruit'; piece: 'minor' | 'r' | 'q'; count: 2 | 3 | 4 }
+  | { kind: 'split-material'; from: 'n' | 'b' | 'r' | 'q' }
+  | {
+      kind: 'upgrade-material'
+      from: 'n' | 'b' | 'r'
+      to: 'r' | 'q'
+      sacrifice: 'p' | 'r' | 'b'
+    }
+  | { kind: 'royal-workshop' }
+  | { kind: 'anchor-redeploy'; piece: NonKingPiece; anchor: 'king' | 'queen' }
 
 export type OngoingEffect =
   | { kind: 'spawn-after-move'; scope: 'self' }
@@ -17,7 +56,28 @@ export type OngoingEffect =
   | {
       kind: 'capture-guard'
       scope: 'self'
-      piece: 'p' | 'n' | 'b' | 'r'
+      piece: NonKingPiece
+    }
+  | {
+      kind: 'restrict-piece'
+      scope: 'opponent'
+      piece: NonKingPiece
+      restriction: 'move' | 'capture' | 'light' | 'dark' | 'center'
+    }
+  | {
+      kind: 'grant-movement'
+      scope: 'self'
+      piece: NonKingPiece
+      pattern:
+        | 'sideways-noncapture'
+        | 'orthogonal-step'
+        | 'diagonal-step'
+        | 'knight-leap'
+    }
+  | {
+      kind: 'restrict-global'
+      scope: 'opponent'
+      restriction: 'castle' | 'double-step' | 'center'
     }
 
 type CardBase = {
@@ -40,12 +100,13 @@ export type CardDefinition = CardBase &
       }
   )
 
-export const CATALOG_VERSION = 'checkmate-chaos-cards-v1'
+export const CORE_CATALOG_VERSION = 'checkmate-chaos-cards-v1'
+export const CATALOG_VERSION = 'checkmate-chaos-cards-v2'
 export const DECK_SIZE = 15
 export const DECK_POINTS = 30
 export const COPY_LIMIT = 2
 
-export const CARDS: readonly CardDefinition[] = [
+export const CORE_CARDS: readonly CardDefinition[] = [
   {
     id: 'switcheroo',
     title: 'Switcheroo',
@@ -408,6 +469,11 @@ export const CARDS: readonly CardDefinition[] = [
   },
 ]
 
+export const CARDS: readonly CardDefinition[] = [
+  ...CORE_CARDS,
+  ...EXPANSION_CARDS,
+]
+
 export function cardById(id: string): CardDefinition | undefined {
   return CARDS.find((card) => card.id === id)
 }
@@ -481,7 +547,7 @@ export const STARTER_DECKS = [
 ] as const
 
 export const DRAFT_POOL = [
-  ...CARDS.map((card) => card.id),
+  ...CORE_CARDS.map((card) => card.id),
   'pawn-parade',
   'horse-trade',
   'bishop-bargain',

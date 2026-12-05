@@ -12,16 +12,16 @@ expression media set.
 Required: `name`. Always set: `slug`, `species`, `class`, `genre`,
 `personality`, `backstory`, `drive`, `quirks`, `artPrompt`.
 
-| Field | Fill with |
-| --- | --- |
-| `name`, `slug`, `honorific`, `title`, `role` | Identity; honorific defaults to `adventurer` |
-| `species`, `class`, `gender`, `alignment`, `genre` | Casting sheet — mix humans, robots, creatures, and originals (inclusive by default) |
-| `personality`, `quirks`, `drive`, `backstory` | The playable core: how they talk, what's odd about them, what they want, where they came from |
-| `presentation` | Visual description referenced by art prompts |
-| `charm/empathy/grace/luck/might/wits` | `Rarity` enum stats (`COMMON`→`MYTHIC`); default COMMON, spike 1–2 to fit concept |
-| `experience`, `level` | 0 / 1 for fresh characters |
-| `artPrompt` | Portrait prompt built from `presentation`, house style |
-| `userId`, `designer` | README rule 5 |
+| Field                                              | Fill with                                                                                     |
+| -------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `name`, `slug`, `honorific`, `title`, `role`       | Identity; honorific defaults to `adventurer`                                                  |
+| `species`, `class`, `gender`, `alignment`, `genre` | Casting sheet — mix humans, robots, creatures, and originals (inclusive by default)           |
+| `personality`, `quirks`, `drive`, `backstory`      | The playable core: how they talk, what's odd about them, what they want, where they came from |
+| `presentation`                                     | Visual description referenced by art prompts                                                  |
+| `charm/empathy/grace/luck/might/wits`              | `Rarity` enum stats (`COMMON`→`MYTHIC`); default COMMON, spike 1–2 to fit concept             |
+| `experience`, `level`                              | 0 / 1 for fresh characters                                                                    |
+| `artPrompt`                                        | Portrait prompt built from `presentation`, house style                                        |
+| `userId`, `designer`                               | README rule 5                                                                                 |
 
 Connect at generation time when part of a set: `Dreams` (home world),
 `Scenarios` (cast membership — also mirror into `Scenario.cast` Json),
@@ -29,13 +29,13 @@ Connect at generation time when part of a set: `Dreams` (home world),
 
 ## Art set — characters get multiple art, by design
 
-| Asset | Path / field | Notes |
-| --- | --- | --- |
-| Primary portrait | `public/images/characters/{slug}.webp`, referenced by `imagePath` (and/or `artImageId`) | the identity anchor |
-| Portrait inspiration set | `public/images/{slug}/{slug}-inspiration-{n}.webp` | 3+ candidate takes; promote the winner; the folder is the character's ArtCollection |
-| Expression set (optional but desired) | `public/images/characters/expressions/{slug}/{key}_01.webp` | mirrors the bot convention (`bots/expressions/…`); register via `ExpressionMedia.characterId` — see `expressions.md` |
+| Asset                                 | Path / field                                                                            | Notes                                                                                                                |
+| ------------------------------------- | --------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Primary portrait                      | `public/images/characters/{slug}.webp`, referenced by `imagePath` (and/or `artImageId`) | the identity anchor                                                                                                  |
+| Portrait inspiration set              | `public/images/{slug}/{slug}-inspiration-{n}.webp`                                      | 3+ candidate takes; promote the winner; the folder is the character's ArtCollection                                  |
+| Expression set (optional but desired) | `public/images/characters/expressions/{slug}/{key}_01.webp`                             | mirrors the bot convention (`bots/expressions/…`); register via `ExpressionMedia.characterId` — see `expressions.md` |
 
-The inspiration set is what lets a character be *given* avatar
+The inspiration set is what lets a character be _given_ avatar
 expressions later: generate candidates into the slug folder, then an
 expression pass edits the chosen portrait per key. Keep every
 expression's `artPrompt` anchored to the same `presentation` text so the

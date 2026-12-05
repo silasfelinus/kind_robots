@@ -68,4 +68,33 @@ assert.ok(sfApplyCityEvent(game, event))
 save.events.push(event)
 assert.deepEqual(sfParseCitySave(JSON.stringify(save))?.game, game)
 assert.equal(sfParseCitySave(JSON.stringify({ ...save, events: [event, event] })), null)
+const dark = sfNewCityGame(42, ['magic-social', 'magic-fire'])
+dark.match.seats[0]!.form = 3
+dark.powers[0]!.face = 'villain'
+dark.powers[1]!.face = 'villain'
+const armor = dark.match.seats[1]!.armor
+assert.ok(sfCityCommand(dark, 1, { type: 'power', power: 'salamander' }))
+assert.equal(dark.match.seats[1]!.armor, armor - 1)
+assert.equal(dark.match.seats[1]!.credits, 3)
+assert.ok(sfCityCommand(dark, 0, { type: 'seal', allocations: [] }))
+assert.ok(sfCityCommand(dark, 1, { type: 'seal', allocations: [] }))
+assert.ok(sfCityResolve(dark))
+dark.match.threats.research = { count: 5, warned: false, destroyed: true }
+assert.ok(sfCityCommand(dark, 0, { type: 'power-pass' }))
+assert.equal(sfCityCommand(dark, 0, reality), false)
+assert.ok(sfCityAdvance(dark))
+assert.equal(dark.powers[0]!.face, 'villain') // Neutral retains its last face.
+dark.match.seats[0]!.form = 3
+assert.ok(sfCityCommand(dark, 0, { type: 'seal', allocations: [] }))
+assert.ok(sfCityCommand(dark, 1, { type: 'seal', allocations: [] }))
+assert.ok(sfCityResolve(dark))
+dark.match.threats.research = { count: 5, warned: false, destroyed: true }
+assert.ok(sfCityCommand(dark, 0, reality))
+assert.equal(dark.match.threats.research.count, 2)
+assert.equal(dark.match.seats[0]!.armor, 2)
+dark.match.seats[0]!.morality = 1
+assert.ok(sfCityAdvance(dark))
+assert.equal(dark.powers[0]!.face, 'hero')
+assert.ok(dark.powers[0]!.used.reality) // Changing face never refreshes a capstone.
+
 console.log('Superfamous live signature powers: OK')

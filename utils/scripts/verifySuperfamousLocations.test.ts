@@ -1,3 +1,13 @@
+import {
+  sfChooseVillainReward,
+  sfNewVillain,
+  sfRecordVillainRound,
+  sfSyncVillainOverlays,
+  sfVillainFinale,
+  sfVillainReserved,
+  sfVillainView,
+} from '../superfamous/draftVillain'
+import { SF_NPC_DECK } from '../superfamous/deck'
 import assert from 'node:assert/strict'
 import {
   SF_ACTIVITY_BOARD,
@@ -210,3 +220,83 @@ for (const seats of [2, 3, 4]) {
     assert.deepEqual(run(seed), run(seed))
 }
 console.log('Superfamous seven-location resolution: OK')
+
+// Grand Villain and occupied-lane identities are independent of each other.
+
+const players = SF_NPC_DECK.slice(0, 4).map((npc) => npc.signature)
+const antagonist = sfNewVillain(4, players, () => 0.75)
+assert.ok(!players.includes(antagonist.boss))
+const occupiedBoard = sfEmptyThreatBoard()
+occupiedBoard.networking.count = 3
+occupiedBoard.research.count = 3
+sfSyncVillainOverlays(antagonist, occupiedBoard, players, () => 0.75)
+const reserved = sfVillainReserved(antagonist)
+assert.equal(reserved.length, 3)
+assert.equal(new Set(reserved).size, 3)
+assert.ok(reserved.every((npc) => !players.includes(npc)))
+assert.equal(sfVillainView(antagonist).form, 3)
+assert.ok(
+  sfVillainView(antagonist).overlays.every((overlay) => overlay.form === 2),
+)
+assert.ok(!('crewPool' in sfVillainView(antagonist)))
+occupiedBoard.networking.count = 1
+sfSyncVillainOverlays(antagonist, occupiedBoard, players, () => 0.75)
+assert.equal(sfVillainReserved(antagonist).length, 2)
+assert.equal(antagonist.overlays.networking, undefined)
+
+let recovery = sfEmptyThreatBoard().villain
+for (let round = 1; round <= 8; round += 1) {
+  recovery = sfResolveActivity('villain', recovery, 2, [], score, first).threat
+  assert.equal(recovery.destroyed, false)
+}
+assert.equal(recovery.count, 5)
+assert.equal(
+  sfResolveActivity('villain', recovery, 2, [entry(0)], score, first).visited,
+  true,
+)
+
+for (const count of [2, 3, 4]) {
+  const run = (participate: boolean) => {
+    const villain = sfNewVillain(count, players.slice(0, count), () => 0.5)
+    let board = sfEmptyThreatBoard()
+    assert.equal(sfVillainFinale(villain), null)
+    for (let round = 1; round <= 8; round += 1) {
+      const entries: Partial<Record<SfActivityId, SfActivityEntry[]>> = {}
+      if (participate) {
+        entries.villain = [entry(0, 3)]
+        const other = SF_ACTIVITY_BOARD.filter(({ id }) => id !== 'villain')
+        for (let seat = 1; seat < count; seat += 1)
+          for (const activity of other.slice((seat - 1) * 3, seat * 3))
+            entries[activity.id] = [entry(seat)]
+      }
+      const result = sfResolveActivityBoard(
+        board,
+        count,
+        entries,
+        (_lane, bid) => score(bid),
+        first,
+      )
+      assert.ok(sfRecordVillainRound(villain, round, result.outcomes))
+      assert.equal(sfRecordVillainRound(villain, round, result.outcomes), false)
+      assert.ok(villain.pressure >= 0 && villain.pressure <= 8)
+      assert.equal(sfChooseVillainReward(villain, count, 'foil'), null)
+      if (participate) {
+        const reward = sfChooseVillainReward(
+          villain,
+          0,
+          round % 2 ? 'foil' : 'hijack',
+        )
+        assert.deepEqual(reward, { renown: 1, morality: round % 2 ? 1 : -1 })
+        assert.equal(sfChooseVillainReward(villain, 0, 'foil'), null)
+      }
+      board = result.next
+    }
+    return sfVillainFinale(villain)!
+  }
+  assert.equal(run(false).villainFirst, true)
+  const win = run(true)
+  assert.equal(win.stopped, true)
+  assert.ok(win.bonus[0]! > 0)
+  assert.ok(win.bonus.slice(1).every((bonus) => bonus === 0))
+}
+console.log('Superfamous independent antagonist and finale: OK')

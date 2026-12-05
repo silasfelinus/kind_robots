@@ -128,7 +128,10 @@ for (const theme of Object.values(MEMORY_THEMES)) {
   assert.equal(theme.melody.length, 16)
   assert.equal(theme.bass.length, 4)
 }
-assert.equal(new Set(Object.values(MEMORY_THEMES).map((t) => t.melody.join(','))).size, 6)
+assert.equal(
+  new Set(Object.values(MEMORY_THEMES).map((t) => t.melody.join(','))).size,
+  6,
+)
 assert.equal(await new MemoryDungeonSound().unlock(), false)
 
 class FakeGain {

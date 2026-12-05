@@ -117,8 +117,7 @@ export class MemoryDungeonSound {
 
   private applyLevels(): void {
     const silent = this.hidden || this.prefs.muted
-    if (this.music)
-      this.music.gain.value = silent ? 0 : this.prefs.musicVolume
+    if (this.music) this.music.gain.value = silent ? 0 : this.prefs.musicVolume
     if (this.effects)
       this.effects.gain.value = silent ? 0 : this.prefs.effectsVolume
   }
@@ -164,7 +163,14 @@ export class MemoryDungeonSound {
     const theme = MEMORY_THEMES[this.scene]
     const midi = theme.melody[this.step]!
     if (midi >= 0)
-      this.note(this.music, midi, this.nextAt, theme.beat * 0.9, 0.1, 'triangle')
+      this.note(
+        this.music,
+        midi,
+        this.nextAt,
+        theme.beat * 0.9,
+        0.1,
+        'triangle',
+      )
     if (this.step % 4 === 0)
       this.note(
         this.music,
@@ -220,6 +226,7 @@ export class MemoryDungeonSound {
     this.effects = null
     this.step = 0
     this.nextAt = 0
-    if (context && context.state !== 'closed') void context.close().catch(() => {})
+    if (context && context.state !== 'closed')
+      void context.close().catch(() => {})
   }
 }

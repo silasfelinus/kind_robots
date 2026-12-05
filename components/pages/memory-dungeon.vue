@@ -809,8 +809,7 @@ const soundScene = computed(() => {
   if (gameStarted.value || world.state.combat) return 'combat'
   if (hoshimoriNightMode.value || chokingMode.value || drownedMode.value)
     return 'shadow'
-  if (seaMode.value || worksMode.value || seaCollisionMode.value)
-    return 'tide'
+  if (seaMode.value || worksMode.value || seaCollisionMode.value) return 'tide'
   if (lastRoadMode.value || lateDungeon.value) return 'finale'
   return world.activeReality === 'e02' ? 'shadow' : 'briar'
 })

@@ -8,6 +8,9 @@
 // never stores anything the reader could not load.
 
 import { ORACLE_READER_IDS, type OracleReaderId } from '../oracle/types'
+import { readQuestState } from '../quests/engine'
+import { TAROT_QUESTS } from '../quests/books/tarotStudio'
+import type { QuestState } from '../quests/types'
 import { sanitizeJournal, type TarotJournalEntry } from './journal'
 
 export type BirthProfile = {
@@ -72,6 +75,7 @@ export type TarotAccountSave = {
   deck: string | null
   /** Kept readings, newest first (t-021). Older saves have none. */
   journal: TarotJournalEntry[]
+  quests: QuestState | null
 }
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/
@@ -143,7 +147,27 @@ export function emptyTarotSave(): TarotAccountSave {
     majorsStudied: [],
     deck: null,
     journal: [],
+    quests: null,
   }
+}
+
+function sanitizeTarotQuests(value: unknown): QuestState | null {
+  if (!value || typeof value !== 'object') return null
+  const state = readQuestState(value, new Date())
+  const definitions = [
+    ...TAROT_QUESTS.daily,
+    ...TAROT_QUESTS.weekly,
+    ...TAROT_QUESTS.evergreen,
+  ]
+  const metrics = new Set(definitions.map((quest) => quest.metric))
+  const ids = new Set(definitions.map((quest) => quest.id))
+  for (const window of [state.daily, state.weekly, state.evergreen]) {
+    window.counts = Object.fromEntries(
+      Object.entries(window.counts).filter(([key]) => metrics.has(key)),
+    )
+    window.claimed = window.claimed.filter((id) => ids.has(id))
+  }
+  return state
 }
 
 /** Normalize an untrusted save; throws on anything structurally wrong. */
@@ -183,6 +207,7 @@ export function parseTarotAccountSave(value: unknown): TarotAccountSave {
       : [],
     deck: typeof raw.deck === 'string' && SLUG.test(raw.deck) ? raw.deck : null,
     journal: sanitizeJournal(raw.journal),
+    quests: sanitizeTarotQuests(raw.quests),
   }
   if (JSON.stringify(save).length > TAROT_SAVE_MAX_BYTES) {
     throw new Error('Tarot save is too large.')

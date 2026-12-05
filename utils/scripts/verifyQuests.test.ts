@@ -299,6 +299,7 @@ const read = (path: string) =>
 const sources: Record<string, string> = {
   'comet-city-academy': read('stores/cometAcademyStore.ts'),
   'every-villain-tactics': read('stores/everyVillainTacticsStore.ts'),
+  'tarot-studio': read('stores/tarotReaderStore.ts'),
 }
 for (const [game, source] of Object.entries(sources)) {
   const watched = questBookBySlug(game)!
@@ -319,5 +320,14 @@ assert.match(board, /data-testid="quest-board"/)
 assert.doesNotMatch(board, /localStorage/, 'the store owns storage')
 const questStore = read('stores/questStore.ts')
 assert.match(questStore, /questStorageKey\(game\)/)
+
+const tarot = questBookBySlug('tarot-studio')!
+assert.equal(tarot.daily.length, 4)
+assert.equal(tarot.weekly.length, 4)
+assert.equal(tarot.evergreen.length, 5)
+const tarotSource = sources['tarot-studio']!
+assert.match(tarotSource, /quests.snapshot\(TAROT_QUEST_GAME\)/)
+assert.match(tarotSource, /quests.restore\(TAROT_QUEST_GAME, save.quests\)/)
+assert.match(read('pages/play/tarot.vue'), /<kr-quest-board[\s\S]*?game="tarot-studio"/)
 
 console.log('Shared quests verified.')

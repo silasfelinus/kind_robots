@@ -69,6 +69,14 @@ export const useQuestStore = defineStore('quests', () => {
     if (after !== before) keep(game, after)
   }
 
+  function snapshot(game: string): QuestState {
+    return current(game)
+  }
+
+  function restore(game: string, source: unknown) {
+    keep(game, readQuestState(source, new Date()))
+  }
+
   function board(game: string): QuestProgress[] {
     const book = questBookBySlug(game)
     return book ? questBoard(book, peek(game), new Date()) : []
@@ -87,5 +95,5 @@ export const useQuestStore = defineStore('quests', () => {
   const claimable = (game: string): number =>
     board(game).filter((row) => row.complete && !row.claimed).length
 
-  return { states, load, record, board, claim, stars, claimable }
+  return { states, load, record, board, claim, stars, claimable, snapshot, restore }
 })

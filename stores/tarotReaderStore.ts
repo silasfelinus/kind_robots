@@ -8,6 +8,7 @@
 import { computed, ref, watch } from 'vue'
 import { defineStore } from 'pinia'
 import { performFetch } from '~/stores/utils'
+import { useQuestStore } from '~/stores/questStore'
 import { useUserStore } from '~/stores/userStore'
 import {
   DEFAULT_TAROT_SETTINGS,
@@ -84,6 +85,7 @@ const PROFILES_KEY = 'kr.tarot.profiles'
 const SETTINGS_KEY = 'kr.tarot.settings'
 const PROGRESS_KEY = 'kr.tarot.progress'
 export const TAROT_COLLECTION = 'tarot'
+export const TAROT_QUEST_GAME = 'tarot-studio'
 
 const SAVED_AT_KEY = 'kr.tarot.savedAt'
 const ACCOUNT_PUSH_DELAY_MS = 1500
@@ -168,6 +170,7 @@ export const useTarotReaderStore = defineStore('tarotReader', () => {
   const collectibleStore = useCollectibleStore()
   const sound = useTarotSoundStore()
   const userStore = useUserStore()
+  const quests = useQuestStore()
   async function loadCosmicArt() {
     const request = ++cosmicRequest
     cosmicArt.value = {}
@@ -321,6 +324,7 @@ export const useTarotReaderStore = defineStore('tarotReader', () => {
       majorsStudied: majorsStudied.value,
       deck: activeDeckSlug.value,
       journal: journal.value,
+      quests: quests.snapshot(TAROT_QUEST_GAME),
     }
   }
 
@@ -340,6 +344,7 @@ export const useTarotReaderStore = defineStore('tarotReader', () => {
     settings.value = save.settings
     majorsStudied.value = save.majorsStudied
     journal.value = save.journal
+    if (save.quests) quests.restore(TAROT_QUEST_GAME, save.quests)
     if (save.deck) activeDeckSlug.value = save.deck
     savedAt.value = save.savedAt
     writeLocal()
@@ -427,7 +432,13 @@ export const useTarotReaderStore = defineStore('tarotReader', () => {
       accountStatus.value = 'synced'
       return true
     }
-    if (!remote && !local.profiles.length && !local.majorsStudied.length) {
+    if (
+      !remote &&
+      !local.profiles.length &&
+      !local.majorsStudied.length &&
+      !local.journal.length &&
+      !Object.keys(local.quests?.evergreen.counts ?? {}).length
+    ) {
       accountStatus.value = 'synced'
       return true
     }
@@ -477,6 +488,7 @@ export const useTarotReaderStore = defineStore('tarotReader', () => {
       stamp && !Number.isNaN(Date.parse(stamp))
         ? stamp
         : new Date(0).toISOString()
+    quests.load(TAROT_QUEST_GAME)
     sound.apply(settings.value)
     ready.value = true
     void pullAccount()
@@ -511,6 +523,7 @@ export const useTarotReaderStore = defineStore('tarotReader', () => {
     activeProfileId.value = null
     majorsStudied.value = []
     journal.value = []
+    quests.restore(TAROT_QUEST_GAME, null)
     settings.value = {
       ...DEFAULT_TAROT_SETTINGS,
       accountSync: settings.value.accountSync,
@@ -533,20 +546,32 @@ export const useTarotReaderStore = defineStore('tarotReader', () => {
     sound.play(name)
   }
 
+  function questMetric(metric: string) {
+    quests.record(TAROT_QUEST_GAME, metric)
+    touch()
+  }
+
+  function noteQuestClaimed() {
+    playSfx('claim')
+    touch()
+  }
+
   function noteReadingViewed(id: AutoReadingId) {
+    questMetric('reading-visited')
     playSfx('flip')
     if (id !== 'daily') award('tarot-studio-first-spread')
     task('reading')
   }
 
   function noteChartViewed() {
+    questMetric('chart-visited')
     task('chart')
   }
 
   function noteCardStudied(key: string) {
     if (!/^major-\d+$/.test(key) || majorsStudied.value.includes(key)) return
     majorsStudied.value = [...majorsStudied.value, key]
-    writeStorage(PROGRESS_KEY, { majorsStudied: majorsStudied.value })
+    questMetric('major-studied')
     if (majorsStudied.value.length >= 22) award('tarot-studio-deck-scholar')
   }
 
@@ -557,6 +582,7 @@ export const useTarotReaderStore = defineStore('tarotReader', () => {
   }
 
   function notePackOpened(cards: OpenedCard[]) {
+    questMetric('pack-opened')
     playSfx('pack')
     award('tarot-studio-first-pack')
     if (cards.some((card) => card.rarity === 'legendary')) {
@@ -672,7 +698,7 @@ export const useTarotReaderStore = defineStore('tarotReader', () => {
     }
     journal.value = [kept, ...journal.value].slice(0, TAROT_JOURNAL_MAX)
     playSfx('claim')
-    touch()
+    questMetric('reading-kept')
   }
 
   function forgetReading(entryId: string) {
@@ -682,12 +708,14 @@ export const useTarotReaderStore = defineStore('tarotReader', () => {
 
   function redraw(id: AutoReadingId) {
     seeds.value = { ...seeds.value, [id]: newSeed() }
+    questMetric('spread-drawn')
     playSfx('shuffle')
     award('tarot-studio-fresh-shuffle')
   }
 
   function redrawAll() {
     seeds.value = { daily: newSeed(), path: newSeed(), heart: newSeed() }
+    questMetric('spread-drawn')
     playSfx('shuffle')
     award('tarot-studio-fresh-shuffle')
   }
@@ -742,7 +770,8 @@ export const useTarotReaderStore = defineStore('tarotReader', () => {
     else profiles.value[index] = profile
     activeProfileId.value = id
     resetToDaily()
-    persistProfiles()
+    if (index === -1) questMetric('profile-created')
+    else persistProfiles()
     award('tarot-studio-star-chart')
     if (profiles.value.length >= 3) award('tarot-studio-family-sky')
     return id
@@ -818,6 +847,7 @@ export const useTarotReaderStore = defineStore('tarotReader', () => {
     resetProgress,
     playSfx,
     noteReadingViewed,
+    noteQuestClaimed,
     noteChartViewed,
     noteCardStudied,
     noteClaimed,

@@ -5,9 +5,10 @@
  */
 import { PROM_QUESTS } from './books/cometCityAcademy'
 import { TACTICS_QUESTS } from './books/everyVillainTactics'
+import { TAROT_QUESTS } from './books/tarotStudio'
 import type { QuestBook } from './types'
 
-const books: QuestBook[] = [PROM_QUESTS, TACTICS_QUESTS]
+const books: QuestBook[] = [PROM_QUESTS, TACTICS_QUESTS, TAROT_QUESTS]
 
 export const QUEST_BOOKS: Readonly<Record<string, QuestBook>> =
   Object.fromEntries(books.map((book) => [book.game, book]))

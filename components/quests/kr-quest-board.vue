@@ -75,6 +75,7 @@ import { questBookBySlug } from '~/utils/quests/registry'
 import type { QuestCadence, QuestProgress } from '~/utils/quests/types'
 
 const props = defineProps<{ game: string }>()
+const emit = defineEmits<{ claimed: [stars: number] }>()
 const quests = useQuestStore()
 const notice = ref('')
 // Ticks once a minute so the countdowns and the day rollover stay current.
@@ -120,6 +121,7 @@ const starWord = (count: number) => count + (count === 1 ? ' star' : ' stars')
 function claim(id: string) {
   const earned = quests.claim(props.game, id)
   notice.value = earned ? 'Claimed ' + starWord(earned) + '.' : ''
+  if (earned) emit('claimed', earned)
 }
 
 onMounted(() => {

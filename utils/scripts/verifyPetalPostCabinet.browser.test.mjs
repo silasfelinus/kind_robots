@@ -89,6 +89,17 @@ try {
         game.stampBook = true
       })
       await snapshot('stamp-book')
+      for (const day of [21,28]) {
+        await page.evaluate(day=>{
+          const game=window.__petals.filter(e=>!e.demo).at(-1).game
+          game.startDay(day)
+          game.hazards=[]
+          game.inBonus=true
+          game.by=game.bonusEnd-1
+        },day)
+        await page.waitForFunction(()=>window.__petals.filter(e=>!e.demo).at(-1).game.sunday!==null)
+        await snapshot('sunday-'+day)
+      }
       await page.evaluate(() => {
         const game = window.__petals.filter((entry) => !entry.demo).at(-1).game
         game.startDay(29)

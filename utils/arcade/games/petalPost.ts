@@ -1746,6 +1746,7 @@ class PetalPost implements ArcadeGameInstance {
           h.gone = true
         }
       }
+      if (p.t > TOSS_TICKS) continue
       // A mailbox catches it on the way past, then the doorstep, then the garden.
       for (const h of this.houses) {
         if (h.side !== p.side || (h.delivered && h.subscriber)) continue
@@ -2086,6 +2087,28 @@ class PetalPost implements ArcadeGameInstance {
     const flying = this.packets.length > 0
     if (this.sunday) {
       const e = this.sunday
+      if (e.kind === 'plough') {
+        const home = e.homes.find((h) => !h.delivered)
+        let want = W / 2
+        const wall = e.obstacles.filter((o) => o.y <= this.by + 12 && this.by - o.y < 105).sort((a,b) => b.y-a.y)[0]
+        if (wall) {
+          const row = e.obstacles.filter((o) => o.y === wall.y)
+          const gap = [96,128,160].find((x) => row.every((o) => Math.abs(x-o.x)>24))
+          want = gap ?? W / 2
+        }
+        held.left = this.bx > want + 1.6
+        held.right = this.bx < want - 1.6
+        if (home && !flying && this.carry > 0) {
+          const direction = home.x > this.bx ? 1 : -1
+          const nextX = this.bx + (held.right ? STEER : held.left ? -STEER : 0)
+          const nextSpeed = this.speed + (BASE_SPEED-this.speed)*0.03
+          const vx = direction*tossSpeed(nextSpeed)*0.72
+          const flight = (home.x-nextX-direction*6)/vx
+          if (flight > 0 && flight <= TOSS_TICKS && Math.abs(this.by-4-nextSpeed*(flight+1)-home.y)<6)
+            frame.pressed[direction>0?'b':'a']=true
+        }
+        return frame
+      }
       let want = e.open ? (e.targetX > W / 2 ? 125 : 131) : W / 2
       const hazard = e.obstacles.find(
         (o) =>
@@ -2103,6 +2126,7 @@ class PetalPost implements ArcadeGameInstance {
         frame.pressed[e.targetX > this.bx ? 'b' : 'a'] = true
       return frame
     }
+    if (this.level === GRAND_DAY) return this.grandPilot(frame)
     const aim = (side: StreetSide, x: number, y: number) => {
       const direction = side === 'left' ? -1 : 1
       const drift = this.weather === 'breezy' ? 0.4 : 0
@@ -2164,6 +2188,43 @@ class PetalPost implements ArcadeGameInstance {
     wantX = Math.max(MIN_X, Math.min(MAX_X, wantX))
     if (wantX < this.bx - 2) held.left = true
     if (wantX > this.bx + 2) held.right = true
+    return frame
+  }
+
+  /** Finale pilot uses only legal held/pressed controls. Plan around hazards in the long gaps and
+   * solve each mailbox's ballistic intercept using the next tick's actual speed. */
+  private grandPilot(frame: InputFrame): InputFrame {
+    const held = frame.held
+    const next = this.houses.find((h) => !h.delivered && this.by >= h.y + 4)
+    const ahead = next ? this.by - (next.y + 22) : Infinity
+    let want = W / 2
+    const hazard = this.hazards.filter((h) => !h.gone && !['gust','leaves','pigeons','bubbles','ice','roadworks','puddle'].includes(h.kind) && h.y <= this.by + 22 && this.by-h.y < 90).sort((a,b) => b.y-a.y)[0]
+    if (hazard) {
+      const futureX = hazard.x + hazard.vx * Math.max(0, this.by-hazard.y)/Math.max(0.7,this.speed)
+      if (Math.abs(futureX-want)<hazard.w/2+22)
+        want = futureX > W/2 ? MIN_X+5 : MAX_X-5
+    }
+    const refill = this.bundles.find((b) => !b.gone && this.by-b.y>=-10 && this.by-b.y<105)
+    if (!hazard && refill && this.carry < 5) want = refill.x
+    if (!hazard && !refill && next && ahead < 95) want = next.side === 'left' ? 113 : 143
+    const narrow = this.district === 3 ? 5 : 0
+    want = Math.max(MIN_X+narrow,Math.min(MAX_X-narrow,want))
+    held.left = this.bx > want + 1.6
+    held.right = this.bx < want - 1.6
+    // Brake while aligning, speed up between houses.
+    held.down = ahead < 105 || !!hazard || !!refill
+    held.up = !held.down
+    if (!next || this.carry<=0 || this.packets.length>0) return frame
+    const steer = (held.right?1:0)-(held.left?1:0)
+    const inertia = this.iceTicks>0 ? this.iceSteer*0.92+steer*0.12 : steer
+    const bx = Math.max(MIN_X+narrow,Math.min(MAX_X-narrow,this.bx+inertia*STEER))
+    const speed = slopeSpeed(held.up ? Math.min(MAX_SPEED,this.speed+0.04) : Math.max(MIN_SPEED,this.speed-0.05),streetGradeAt(this.street,this.by),MIN_SPEED,MAX_SPEED)
+    const direction = next.side==='left'?-1:1
+    const drift = this.hazards.some((h)=>h.kind==='gust' && Math.abs(h.y-this.by)<110) ? Math.sin(this.tick/90)*0.6 : 0
+    const vx = direction*tossSpeed(speed)*(this.jump>1?1.35:1)+drift
+    const flight = (mailboxX(next.side)-bx-direction*6)/vx
+    if (flight>0&&flight<=TOSS_TICKS&&Math.abs(this.by-4-speed*(flight+1)-(next.y+22))<3.2)
+      frame.pressed[next.side==='left'?'a':'b']=true
     return frame
   }
 

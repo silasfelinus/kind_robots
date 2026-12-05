@@ -17,7 +17,7 @@ import {
 } from '../superfamous/citySave'
 import { sfHandCandidates, sfStarterDeal } from '../superfamous/starter'
 
-assert.equal(SF_LIVE_POWERS.length, 24)
+assert.equal(SF_LIVE_POWERS.length, 48)
 for (const power of SF_LIVE_POWERS)
   assert.ok(sfPowerLine(power.identity)[power.level - 1])
 const stealth = sfNewCityGame(33, ['alien-air', 'magic-fire'])

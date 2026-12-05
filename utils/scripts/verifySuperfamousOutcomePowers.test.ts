@@ -17,7 +17,7 @@ import {
 import { sfHandCandidates, sfStarterDeal } from '../superfamous/starter'
 import type { SfActivityId, SfActivityOutcome } from '../superfamous/locations'
 
-assert.equal(SF_OUTCOME_POWERS.length, 20)
+assert.equal(SF_OUTCOME_POWERS.length, 44)
 assert.equal(
   new Set(SF_LIVE_POWERS.map((power) => power.identity + ':' + power.level))
     .size,

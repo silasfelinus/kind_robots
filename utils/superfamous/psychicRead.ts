@@ -1,5 +1,6 @@
 import type { SfDraftMatch, SfDraftAllocation } from './draftMatch'
 import { SF_ACTIVITY_BOARD, type SfActivityId } from './locations'
+import { sfSlotOwner } from './signatureSlots'
 
 export const SF_PSYCHIC_READERS = [
   {
@@ -71,9 +72,20 @@ export function sfPsychicOption(
   seat: number,
 ) {
   const player = match.seats[seat]
-  const def: Reader | undefined = SF_PSYCHIC_READERS.find(
-    (entry) => entry.identity === match.cast.players[seat],
-  )
+  const def: Reader | undefined =
+    SF_PSYCHIC_READERS.find(
+      (entry) =>
+        entry.identity === match.cast.players[seat] &&
+        entry.identity === sfSlotOwner(match, seat, entry.tier) &&
+        (match.seats[seat]?.form ?? 0) >= entry.tier &&
+        (state.used[seat] ?? 0) < entry.uses,
+    ) ??
+    SF_PSYCHIC_READERS.find(
+      (entry) =>
+        entry.identity === sfSlotOwner(match, seat, entry.tier) &&
+        (match.seats[seat]?.form ?? 0) >= entry.tier &&
+        (state.used[seat] ?? 0) < entry.uses,
+    )
   if (
     !player ||
     !def ||
@@ -118,9 +130,20 @@ export function sfRecordPsychicRequest(
   seat: number,
   target: number,
 ) {
-  const def = SF_PSYCHIC_READERS.find(
-    (entry) => entry.identity === match.cast.players[seat],
-  )!
+  const def =
+    SF_PSYCHIC_READERS.find(
+      (entry) =>
+        entry.identity === match.cast.players[seat] &&
+        entry.identity === sfSlotOwner(match, seat, entry.tier) &&
+        (match.seats[seat]?.form ?? 0) >= entry.tier &&
+        (state.used[seat] ?? 0) < entry.uses,
+    ) ??
+    SF_PSYCHIC_READERS.find(
+      (entry) =>
+        entry.identity === sfSlotOwner(match, seat, entry.tier) &&
+        (match.seats[seat]?.form ?? 0) >= entry.tier &&
+        (state.used[seat] ?? 0) < entry.uses,
+    )!
   match.seats[seat]!.credits -= match.bidFaces[seat] === 'villain' ? 2 : 1
   state.used[seat]! += 1
   state.requests.push({ seat, target, shift: def.shift })

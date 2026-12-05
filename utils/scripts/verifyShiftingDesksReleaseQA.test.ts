@@ -598,6 +598,9 @@ assert.doesNotMatch(panelOpen, /max-h-/)
 // end-of-run review was a stage sibling that took ~330px from the file at
 // every width. The art keeps its column, the review scrolls inside the
 // verdict pane, and a phone can scroll the folder when the pane is short.
+// Browser contract 2026-12-05 (t-046): a 160px pane scrolling inside the
+// scrolling folder hid the epilogue behind a second scroll on phones, so
+// below 640px the folder is the one scroll owner and the pane lays out flat.
 assert.match(
   panel,
   /class="w-\[38%\][^"]*"\s+frame="h-full"\s/,
@@ -605,7 +608,12 @@ assert.match(
 )
 assert.match(fileView, /<slot name="review" \/>/)
 assert.match(fileView, /file-folder[^"]*max-sm:overflow-y-auto/)
-assert.match(fileView, /overflow-y-auto max-sm:min-h-40/)
+assert.match(
+  fileView,
+  /overflow-y-auto max-sm:flex-none max-sm:overflow-visible/,
+  'phones scroll the folder, not a second pane inside it',
+)
+assert.doesNotMatch(fileView, /max-sm:min-h-40/)
 const pageView = source('../../pages/play/shifting-desks.vue')
 assert.match(
   pageView,

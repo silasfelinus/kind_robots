@@ -92,6 +92,7 @@
       </div>
     </div>
 
+    <kr-save-panel game="superfamous" />
     <p v-if="store.storageWarning" class="text-xs text-warning" role="status">
       {{ store.storageWarning }}
     </p>

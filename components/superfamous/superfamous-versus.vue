@@ -27,7 +27,7 @@
           data-testid="superfamous-city-start"
           @click="cityMode = true"
         >
-          Play the city board
+          Play / resume city board
         </button>
         <span class="sf-t-xs"
           >New rules preview · select seats below first · no persistent save

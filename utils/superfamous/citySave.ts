@@ -1,0 +1,115 @@
+import type { SignaturePowerId } from '../cometAcademy/specialPowers'
+import { sfCityAdvance, sfCityCommand, sfCityResolve, sfNewCityGame, type SfCityCommand, type SfCityGame } from './cityGame'
+import { sfHandCandidates, sfStarterDeal } from './starter'
+import { SF_DRAFT_STATS } from './draftMatch'
+import { SF_DRAFT_ROLES } from './draftCast'
+import { SF_ACTIVITY_BOARD } from './locations'
+
+export const SF_CITY_SAVE_KEY = 'kr-superfamous-city-v2'
+export const SF_CITY_SAVE_VERSION = 1
+const MAX_EVENTS = 1024
+
+export type SfCityEvent =
+  | { type: 'command'; seat: number; command: SfCityCommand }
+  | { type: 'resolve' }
+  | { type: 'advance' }
+
+export interface SfCitySave {
+  version: typeof SF_CITY_SAVE_VERSION
+  seed: number
+  seats: number
+  humans: number
+  picks: SignaturePowerId[]
+  events: SfCityEvent[]
+}
+
+export function sfNewCitySave(seed: number, seats: number, humans: number): SfCitySave {
+  return { version: SF_CITY_SAVE_VERSION, seed, seats, humans, picks: [], events: [] }
+}
+
+function record(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+const integer = (value: unknown, min: number, max: number): value is number =>
+  typeof value === 'number' && Number.isSafeInteger(value) && value >= min && value <= max
+const id = (value: unknown): value is string => typeof value === 'string' && value.length > 0 && value.length < 512
+
+function validCommand(value: unknown): value is SfCityCommand {
+  if (!record(value)) return false
+  switch (value.type) {
+    case 'seal':
+      return Array.isArray(value.allocations) && value.allocations.length <= 3 &&
+        value.allocations.every((entry: unknown) => record(entry) &&
+          SF_ACTIVITY_BOARD.some((location) => location.id === entry.id) &&
+          integer(entry.tokens, 1, 6) && integer(entry.armor, 0, 1000)) &&
+        (value.investment === undefined || (record(value.investment) &&
+          Object.entries(value.investment).every(([role, points]) =>
+            SF_DRAFT_ROLES.some((known) => known === role) && integer(points, 0, 6))))
+    case 'training': return SF_DRAFT_STATS.some((stat) => stat === value.stat)
+    case 'encounter': return id(value.rewardId) && (value.option === 0 || value.option === 1)
+    case 'gear':
+    case 'signature-fallback': return id(value.rewardId)
+    case 'redeem': return id(value.card)
+    case 'recruit':
+      return id(value.rewardId) &&
+        ((value.npc === null && value.role === null) ||
+          (id(value.npc) && SF_DRAFT_ROLES.some((role) => role === value.role)))
+    case 'last-call': return id(value.card) && typeof value.accepted === 'boolean'
+    case 'villain': return id(value.rewardId) && (value.choice === 'foil' || value.choice === 'hijack')
+    default: return false
+  }
+}
+
+export function sfCityFromPicks(save: SfCitySave): SfCityGame | null {
+  if (save.picks.length !== save.humans) return null
+  const hands = sfStarterDeal(save.seed, save.seats)
+  const players = [...save.picks]
+  for (let seat = save.humans; seat < save.seats; seat += 1)
+    players.push(sfHandCandidates(hands[seat]!)[0]!)
+  return sfNewCityGame(save.seed, players)
+}
+
+export function sfApplyCityEvent(game: SfCityGame, event: SfCityEvent): boolean {
+  switch (event.type) {
+    case 'command': return sfCityCommand(game, event.seat, event.command)
+    case 'resolve': return sfCityResolve(game)
+    case 'advance': return sfCityAdvance(game)
+  }
+}
+
+// Replay bounded, validated commands rather than trusting imported balances,
+// hidden deck order or arbitrary game-state objects. No legacy keys are read.
+export function sfParseCitySave(raw: string | null): { save: SfCitySave; game: SfCityGame | null } | null {
+  if (!raw || raw.length > 256 * 1024) return null
+  try {
+    const value: unknown = JSON.parse(raw)
+    if (!record(value) || value.version !== SF_CITY_SAVE_VERSION ||
+        !integer(value.seed, 0, 2147483647) || !integer(value.seats, 2, 4) ||
+        !integer(value.humans, 1, value.seats) || !Array.isArray(value.picks) ||
+        value.picks.length > value.humans || !Array.isArray(value.events) ||
+        value.events.length > MAX_EVENTS) return null
+    const hands = sfStarterDeal(value.seed, value.seats)
+    if (!value.picks.every((pick: unknown, seat: number) =>
+      sfHandCandidates(hands[seat]!).some((candidate) => candidate === pick))) return null
+    const save: SfCitySave = {
+      version: SF_CITY_SAVE_VERSION, seed: value.seed, seats: value.seats,
+      humans: value.humans, picks: [...value.picks] as SignaturePowerId[], events: [],
+    }
+    const game = sfCityFromPicks(save)
+    for (const event of value.events) {
+      if (!game || !record(event)) return null
+      let checked: SfCityEvent
+      if (event.type === 'command') {
+        if (!integer(event.seat, 0, save.seats - 1) || !validCommand(event.command)) return null
+        checked = { type: 'command', seat: event.seat, command: event.command }
+      } else if (event.type === 'resolve' || event.type === 'advance') {
+        checked = { type: event.type }
+      } else return null
+      if (!sfApplyCityEvent(game, checked)) return null
+      save.events.push(checked)
+    }
+    return { save, game }
+  } catch {
+    return null
+  }
+}

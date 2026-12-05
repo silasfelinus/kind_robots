@@ -1,0 +1,67 @@
+import assert from 'node:assert/strict'
+import { CARDS, CORE_CARDS, STARTER_DECKS } from '../checkmateChaos/cards'
+import { CARD_RARITIES } from '../checkmateChaos/rarities'
+import {
+  COLLECTION_CARDS,
+  PACK_PRICE,
+  PACK_SIZE,
+  RARITY_WEIGHTS,
+  SALE_VALUES,
+  createCollection,
+  openBooster,
+  ownsLegalDeck,
+  rarityForRoll,
+  sellCopies,
+  sellableCopies,
+} from '../checkmateChaos/collection'
+
+assert.equal(COLLECTION_CARDS.length, 160)
+assert.equal(Object.keys(CARD_RARITIES).length, CARDS.length)
+assert.equal(COLLECTION_CARDS.filter((card) => card.packEligible).length, 136)
+assert.equal(CORE_CARDS.length, 24)
+const start = createCollection()
+assert.equal(Object.keys(start.owned).length, 24)
+assert.equal(Object.values(start.owned).reduce((a, b) => a + b, 0), 48)
+assert.ok(STARTER_DECKS.every((deck) => ownsLegalDeck(start, deck.cards)))
+assert.deepEqual(
+  [0, 64, 65, 89, 90, 98, 99].map(rarityForRoll),
+  ['common', 'common', 'uncommon', 'uncommon', 'rare', 'rare', 'epic'],
+)
+assert.throws(() => rarityForRoll(100))
+assert.throws(() => rarityForRoll(-1))
+assert.equal(Object.values(RARITY_WEIGHTS).reduce((a, b) => a + b, 0), 100)
+assert.ok(Math.max(...Object.values(SALE_VALUES)) * PACK_SIZE < PACK_PRICE)
+
+for (const boundary of [0, 65, 90, 99]) {
+  let calls = 0
+  const opened = openBooster(start, () => (calls++ % 2 === 0 ? boundary : 0))
+  const id = opened.cards[0]!
+  const card = COLLECTION_CARDS.find((item) => item.id === id)!
+  assert.equal(card.rarity, rarityForRoll(boundary))
+  assert.ok(card.packEligible)
+  assert.equal(opened.cards.length, PACK_SIZE)
+  assert.ok(opened.cards.every((item) => item === id))
+  assert.equal(opened.state.owned[id], PACK_SIZE)
+  assert.equal(opened.state.coins, 0)
+  assert.equal(opened.state.revision, 1)
+  assert.equal(sellableCopies(opened.state, id, []), PACK_SIZE - 1)
+  assert.equal(sellableCopies(opened.state, id, [{ cards: [id, id] }]), 3)
+  assert.throws(() => sellCopies(opened.state, id, 5, []))
+  assert.throws(() => sellCopies(opened.state, id, -1, []))
+  assert.throws(() => sellCopies(opened.state, id, 4, [{ cards: [id, id] }]))
+  const sold = sellCopies(opened.state, id, 3, [{ cards: [id, id] }])
+  assert.equal(sold.state.owned[id], 2)
+  assert.equal(sold.coins, 3 * card.sellValue)
+  assert.equal(sold.state.revision, 2)
+  assert.ok(sold.state.coins < PACK_PRICE)
+  assert.throws(() => openBooster(sold.state, () => 0))
+  assert.equal(opened.state.owned[id], 5)
+}
+assert.throws(() => openBooster(start, (upper) => upper))
+assert.throws(() => sellCopies(start, 'pawn-parade', 1, []))
+assert.throws(() => sellCopies(start, 'not-a-card', 1, []))
+assert.equal(start.coins, 100)
+assert.equal(start.revision, 0)
+assert.deepEqual(start, createCollection())
+assert.ok(!ownsLegalDeck(start, Array(15).fill('crown-exchange')))
+console.log('Checkmate Chaos collection fixtures passed')

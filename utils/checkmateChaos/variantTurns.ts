@@ -63,7 +63,7 @@ export function prepareCard(
   if (!card || !play.instanceId) throw new Error('Unknown card play')
   const actor = state.position.t as Color
   const beforeCheck = variantCheck(state.position, actor, state)
-  let next = state
+  let next: VariantState
   let retired: ActiveEffect[] = []
   if (card.timing !== 'instant') {
     if (play.targets || play.retireId)

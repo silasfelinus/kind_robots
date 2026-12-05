@@ -12,7 +12,10 @@ export type ActiveEffect = {
 
 export const ACTIVE_LIMIT = 2
 
-type OngoingCard = Extract<CardDefinition, { timing: 'temporary' | 'continuous' }>
+type OngoingCard = Extract<
+  CardDefinition,
+  { timing: 'temporary' | 'continuous' }
+>
 
 export function ongoingCard(id: string): OngoingCard {
   const card = cardById(id)
@@ -21,9 +24,9 @@ export function ongoingCard(id: string): OngoingCard {
 }
 
 export function affectedColor(slot: ActiveEffect): Color {
-  return (ongoingCard(slot.cardId).effect.scope === 'self'
-    ? slot.owner
-    : -slot.owner) as Color
+  return (
+    ongoingCard(slot.cardId).effect.scope === 'self' ? slot.owner : -slot.owner
+  ) as Color
 }
 
 export function effectsFor(
@@ -50,13 +53,16 @@ export function installEffect(
   }
   const affected = card.effect.scope === 'self' ? owner : -owner
   if (
-    (scenario === 'pawn-after-move' && card.effect.kind === 'spawn-after-move') ||
-    (scenario === 'alternate-destination' && card.effect.kind === 'alternate-destination')
+    (scenario === 'pawn-after-move' &&
+      card.effect.kind === 'spawn-after-move') ||
+    (scenario === 'alternate-destination' &&
+      card.effect.kind === 'alternate-destination')
   ) {
     throw new Error('Scenario already applies this rule')
   }
   const duplicate = slots.find(
-    (slot) => affectedColor(slot) === affected &&
+    (slot) =>
+      affectedColor(slot) === affected &&
       ongoingCard(slot.cardId).ruleKey === card.ruleKey,
   )
   const owned = slots.filter((slot) => slot.owner === owner)
@@ -92,7 +98,8 @@ export function retireEffect(
 ): { slots: ActiveEffect[]; retired: ActiveEffect[] } {
   const target = slots.find((slot) => slot.instanceId === instanceId)
   if (
-    !target || target.owner === actor ||
+    !target ||
+    target.owner === actor ||
     (filter && ongoingCard(target.cardId).timing !== filter)
   ) {
     throw new Error('Invalid opposing effect')

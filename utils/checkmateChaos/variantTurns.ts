@@ -1,8 +1,26 @@
 import { cardById } from './cards'
-import { createVariantBoard, resolveBoardEffect, type InstantTargets, type VariantBoard } from './boardEffects'
+import {
+  createVariantBoard,
+  resolveBoardEffect,
+  type InstantTargets,
+  type VariantBoard,
+} from './boardEffects'
 import type { Move, Position } from './chess'
-import { effectsFor, expireEffects, installEffect, retireEffect, type ActiveEffect, type Color, type Scenario } from './effectSlots'
-import { applyVariantMove, squareColor, variantCheck, type RuleState } from './variantMoves'
+import {
+  effectsFor,
+  expireEffects,
+  installEffect,
+  retireEffect,
+  type ActiveEffect,
+  type Color,
+  type Scenario,
+} from './effectSlots'
+import {
+  applyVariantMove,
+  squareColor,
+  variantCheck,
+  type RuleState,
+} from './variantMoves'
 
 export type VariantState = VariantBoard & RuleState & { ply: number }
 
@@ -20,7 +38,10 @@ export type VariantTurn = {
   pawnSquare?: number
 }
 
-export function createVariantState(position: Position, scenario: Scenario | null = null): VariantState {
+export function createVariantState(
+  position: Position,
+  scenario: Scenario | null = null,
+): VariantState {
   return {
     ...createVariantBoard(position),
     slots: [],
@@ -30,7 +51,10 @@ export function createVariantState(position: Position, scenario: Scenario | null
   }
 }
 
-export function prepareCard(state: VariantState, play?: CardPlay): {
+export function prepareCard(
+  state: VariantState,
+  play?: CardPlay,
+): {
   state: VariantState
   retired: ActiveEffect[]
 } {
@@ -42,35 +66,61 @@ export function prepareCard(state: VariantState, play?: CardPlay): {
   let next = state
   let retired: ActiveEffect[] = []
   if (card.timing !== 'instant') {
-    if (play.targets || play.retireId) throw new Error('Unexpected effect targets')
-    const result = installEffect(state.slots, actor, state.ply, play.instanceId,
-      play.cardId, state.scenario, play.replaceId)
+    if (play.targets || play.retireId)
+      throw new Error('Unexpected effect targets')
+    const result = installEffect(
+      state.slots,
+      actor,
+      state.ply,
+      play.instanceId,
+      play.cardId,
+      state.scenario,
+      play.replaceId,
+    )
     next = { ...state, slots: result.slots }
     retired = result.retired
   } else if (card.effect.kind === 'retire') {
-    if (!play.retireId || play.targets || play.replaceId) throw new Error('Invalid retirement')
-    const result = retireEffect(state.slots, actor, play.retireId, card.effect.filter)
+    if (!play.retireId || play.targets || play.replaceId)
+      throw new Error('Invalid retirement')
+    const result = retireEffect(
+      state.slots,
+      actor,
+      play.retireId,
+      card.effect.filter,
+    )
     next = { ...state, slots: result.slots }
     retired = result.retired
   } else {
-    if (!play.targets || play.replaceId || play.retireId) throw new Error('Missing board targets')
+    if (!play.targets || play.replaceId || play.retireId)
+      throw new Error('Missing board targets')
     next = {
       ...state,
-      ...resolveBoardEffect(state, card.effect, play.targets,
-        (position, color) => variantCheck(position, color as Color, state)),
+      ...resolveBoardEffect(
+        state,
+        card.effect,
+        play.targets,
+        (position, color) => variantCheck(position, color as Color, state),
+      ),
     }
   }
   const ownCheck = variantCheck(next.position, actor, next)
-  if ((ownCheck && !beforeCheck) ||
-    (ownCheck && variantCheck(next.position, -actor as Color, next))) {
+  if (
+    (ownCheck && !beforeCheck) ||
+    (ownCheck && variantCheck(next.position, -actor as Color, next))
+  ) {
     throw new Error('Card exposes king')
   }
   return { state: next, retired }
 }
 
 export function pawnTargets(state: VariantState, actor: Color): number[] {
-  if (state.scenario !== 'pawn-after-move' &&
-    !effectsFor(state.slots, actor).some((effect) => effect.kind === 'spawn-after-move')) return []
+  if (
+    state.scenario !== 'pawn-after-move' &&
+    !effectsFor(state.slots, actor).some(
+      (effect) => effect.kind === 'spawn-after-move',
+    )
+  )
+    return []
   const squares: number[] = []
   for (let rank = 2; rank <= 4; rank++) {
     const row = actor === 1 ? 8 - rank : rank - 1
@@ -79,7 +129,8 @@ export function pawnTargets(state: VariantState, actor: Color): number[] {
       if (state.position.b[square] !== '.') continue
       const b = state.position.b.slice()
       b[square] = actor === 1 ? 'P' : 'p'
-      if (!variantCheck({ ...state.position, b }, actor, state)) squares.push(square)
+      if (!variantCheck({ ...state.position, b }, actor, state))
+        squares.push(square)
     }
   }
   return squares
@@ -87,7 +138,10 @@ export function pawnTargets(state: VariantState, actor: Color): number[] {
 
 // The caller validates instance ownership and consumes/refills card zones
 // only after this pure board/rule transition succeeds.
-export function resolveVariantTurn(state: VariantState, turn: VariantTurn): {
+export function resolveVariantTurn(
+  state: VariantState,
+  turn: VariantTurn,
+): {
   state: VariantState
   retired: ActiveEffect[]
 } {
@@ -96,7 +150,10 @@ export function resolveVariantTurn(state: VariantState, turn: VariantTurn): {
   let next: VariantState = {
     ...prepared.state,
     ...applyVariantMove(prepared.state, prepared.state, turn.move),
-    lastDestination: { ...state.lastDestination, [actor]: squareColor(turn.move.to) },
+    lastDestination: {
+      ...state.lastDestination,
+      [actor]: squareColor(turn.move.to),
+    },
   }
   const choices = pawnTargets(next, actor)
   if (choices.length) {
@@ -108,16 +165,19 @@ export function resolveVariantTurn(state: VariantState, turn: VariantTurn): {
     next = {
       ...next,
       position: {
-        ...next.position, b,
+        ...next.position,
+        b,
         ep: next.position.ep === turn.pawnSquare ? -1 : next.position.ep,
       },
     }
   } else if (turn.pawnSquare !== undefined) {
     throw new Error('Unexpected pawn placement')
   }
-  if (variantCheck(next.position, actor, next)) throw new Error('King is in check')
+  if (variantCheck(next.position, actor, next))
+    throw new Error('King is in check')
   const expiry = expireEffects(next.slots, state.ply + 1)
   next = { ...next, ply: state.ply + 1, slots: expiry.slots }
-  if (variantCheck(next.position, actor, next)) throw new Error('King exposed at expiry')
+  if (variantCheck(next.position, actor, next))
+    throw new Error('King exposed at expiry')
   return { state: next, retired: [...prepared.retired, ...expiry.retired] }
 }

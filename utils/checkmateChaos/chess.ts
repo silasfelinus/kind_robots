@@ -202,7 +202,11 @@ function path(from: number, to: number): number[] {
 export function castleMove(
   pos: Position,
   right: CastleRight,
-  attack: (position: Position, target: number, by: number) => boolean = underAttack,
+  attack: (
+    position: Position,
+    target: number,
+    by: number,
+  ) => boolean = underAttack,
 ): Move | null {
   if (right.color !== pos.t) return null
   const from = pos.b.indexOf(kingPiece(pos.t))

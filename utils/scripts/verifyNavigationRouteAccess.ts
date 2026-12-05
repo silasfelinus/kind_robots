@@ -243,7 +243,10 @@ const serviceChannels = resolveChannels([
 const unrelatedViewerChannels = serviceChannels.map((channel) => ({
   ...channel,
   tabs: channel.tabs.filter(
-    (tab) => !['stylist', 'k8-wildlife', 'restricted', 'gated-direct'].includes(tab.tabKey),
+    (tab) =>
+      !['stylist', 'k8-wildlife', 'restricted', 'gated-direct'].includes(
+        tab.tabKey,
+      ),
   ),
 }))
 assert.equal(
@@ -417,9 +420,12 @@ assert.match(
   /const footerVars = computed<CSSProperties>\(\(\) => \{[\s\S]*?left:\s*'0px',[\s\S]*?right:\s*'var\(--sheet-w\)'/,
   'The workspace hand/footer must reserve the right-side sheet width instead of the left.',
 )
+// Slime City t-113 (owner-directed 2026-12-04): the installed Slime City app
+// is a separately branded application, so only its standalone shell may drop
+// the Kind Robots Home link. Every other header keeps it.
 assert.match(
   workspaceHeaderSource,
-  /<NuxtLink\s+to="\/"[\s\S]*?aria-label="Home"[\s\S]*?<Icon name="kind-icon:home"/,
+  /<NuxtLink\s+(?:v-if="!slimeCityStandalone"\s+)?to="\/"[\s\S]*?aria-label="Home"[\s\S]*?<Icon name="kind-icon:home"/,
   'A persistent branded Home icon in the shared header must link to the homepage.',
 )
 for (const route of [
@@ -467,7 +473,10 @@ for (const settingsPath of [
 ]) {
   assert.match(readFileSync(settingsPath, 'utf8'), /<GameHeaderPin\b/)
 }
-assert.match(workspaceHeaderSource, /gamePins\.isPinned\(tab\.route, automatic\)/)
+assert.match(
+  workspaceHeaderSource,
+  /gamePins\.isPinned\(tab\.route, automatic\)/,
+)
 assert.match(
   workspaceHeaderSource,
   /href: slime \? '\/play\/slime-city\?vs=games' : tab\.route/,
@@ -482,10 +491,7 @@ for (const settingsPath of [
     /<GameHeaderPin\s+game-route="\/play\/slime-city"/,
   )
 }
-assert.match(
-  workspaceHeaderSource,
-  /useSlimeCityStore\(pinia\)\.view === 'vs'/,
-)
+assert.match(workspaceHeaderSource, /useSlimeCityStore\(pinia\)\.view === 'vs'/)
 for (const page of ['chessweeper', 'hopeful-hues']) {
   assert.match(
     readFileSync(`pages/play/${page}.vue`, 'utf8'),
@@ -509,7 +515,10 @@ assert.match(
   /if \(accountId\.value !== requestedAccount\) return/,
 )
 assert.match(workspaceHeaderSource, /<account-hub\b/)
-assert.match(workspaceHeaderSource, /@click="navStore\.toggleWorkspaceSheet\(\)"/)
+assert.match(
+  workspaceHeaderSource,
+  /@click="navStore\.toggleWorkspaceSheet\(\)"/,
+)
 assert.match(workspaceHeaderSource, /to="\/artjob"/)
 
 const arcadeChannelSource = readFileSync(
@@ -720,10 +729,7 @@ for (const name of [
   assert.match(tab, /^channelKey: admin$/m)
   assert.match(tab, /^parentTabKey: retired$/m)
   assert.match(tab, /^allowDirectAccess: true$/m)
-  assert.equal(
-    existsSync(`content/channels/projects/story-${name}.md`),
-    false,
-  )
+  assert.equal(existsSync(`content/channels/projects/story-${name}.md`), false)
 }
 const storybookNav = readFileSync(
   'content/channels/admin/retired/story-storybook.md',

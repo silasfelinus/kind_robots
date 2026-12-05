@@ -678,7 +678,7 @@ assert.equal(
   assert.doesNotMatch(tabClass, /\bflex-wrap\b/)
   assert.match(tabClass, /\bshrink-0\b/)
   assert.match(page, /tarot-navigation[^"\n]*overflow-x-auto/)
-  assert.match(page, /<header-page-bar inline-landscape>/)
+  assert.match(page, /<header-page-bar console-theme="kind-tarot" inline-landscape>/)
   assert.match(page, /aria-label="Reading presentation"/)
   assert.match(page, /tarot-scene[^"\n]*absolute inset-0/)
   assert.match(page, /tarot-reading-layout[^"\n]*grid-rows-\[minmax\(0,1fr\)\]/)
@@ -715,6 +715,26 @@ assert.equal(
   )
   assert.doesNotMatch(page, /✦ KIND TAROT/)
   assert.match(page, /:icons="TAROT_COLLECTIBLE_ICONS"/)
+}
+
+{
+  const page = readFileSync(
+    new URL('../../pages/play/tarot.vue', import.meta.url),
+    'utf8',
+  )
+  const sanctuary = readFileSync(
+    new URL('../../components/tarot/tarot-sanctuary.vue', import.meta.url),
+    'utf8',
+  )
+  assert.match(page, /ref<ReaderView>\('welcome'\)/)
+  assert.match(page, /<tarot-sanctuary/)
+  for (const id of ['readings', 'horoscope', 'chart', 'deck', 'collection', 'journal', 'circle']) {
+    assert.ok(sanctuary.includes(`id: '${id}'`), id)
+  }
+  assert.match(sanctuary, /TAROT_VIEW_ART\[room.id\].src/)
+  assert.match(sanctuary, /store.setReader\(reader.id\)/)
+  assert.match(sanctuary, /reader.portrait.src/)
+  assert.match(sanctuary, /Reflection, not prediction/)
 }
 
 console.log('verifyTarotReader: ok')

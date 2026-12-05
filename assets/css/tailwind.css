@@ -649,6 +649,45 @@
   --noise: 0;
 }
 
+@plugin "daisyui/theme" {
+  name: 'kind-tarot';
+  default: false;
+  prefersdark: false;
+  color-scheme: dark;
+
+  --color-base-100: #211a30;
+  --color-base-200: #2e2341;
+  --color-base-300: #171222;
+  --color-base-content: #fff2d8;
+
+  --color-primary: #edc68a;
+  --color-primary-content: #25182e;
+  --color-secondary: #bba3de;
+  --color-secondary-content: #211a30;
+  --color-accent: #a6d2c1;
+  --color-accent-content: #142c28;
+  --color-neutral: #362d47;
+  --color-neutral-content: #fff2d8;
+
+  --color-info: #b8d5f2;
+  --color-info-content: #17283e;
+  --color-success: #b5dbad;
+  --color-success-content: #1e3520;
+  --color-warning: #f6d18c;
+  --color-warning-content: #3a2817;
+  --color-error: #ffb5b4;
+  --color-error-content: #481c26;
+
+  --radius-selector: 0.75rem;
+  --radius-field: 0.75rem;
+  --radius-box: 1rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 1;
+  --noise: 0;
+}
+
 /*
  * ── SURFACE TOKENS ────────────────────────────────────────────────────
  *

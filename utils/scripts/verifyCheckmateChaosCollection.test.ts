@@ -21,15 +21,26 @@ assert.equal(COLLECTION_CARDS.filter((card) => card.packEligible).length, 136)
 assert.equal(CORE_CARDS.length, 24)
 const start = createCollection()
 assert.equal(Object.keys(start.owned).length, 24)
-assert.equal(Object.values(start.owned).reduce((a, b) => a + b, 0), 48)
-assert.ok(STARTER_DECKS.every((deck) => ownsLegalDeck(start, deck.cards)))
-assert.deepEqual(
-  [0, 64, 65, 89, 90, 98, 99].map(rarityForRoll),
-  ['common', 'common', 'uncommon', 'uncommon', 'rare', 'rare', 'epic'],
+assert.equal(
+  Object.values(start.owned).reduce((a, b) => a + b, 0),
+  48,
 )
+assert.ok(STARTER_DECKS.every((deck) => ownsLegalDeck(start, deck.cards)))
+assert.deepEqual([0, 64, 65, 89, 90, 98, 99].map(rarityForRoll), [
+  'common',
+  'common',
+  'uncommon',
+  'uncommon',
+  'rare',
+  'rare',
+  'epic',
+])
 assert.throws(() => rarityForRoll(100))
 assert.throws(() => rarityForRoll(-1))
-assert.equal(Object.values(RARITY_WEIGHTS).reduce((a, b) => a + b, 0), 100)
+assert.equal(
+  Object.values(RARITY_WEIGHTS).reduce((a, b) => a + b, 0),
+  100,
+)
 assert.ok(Math.max(...Object.values(SALE_VALUES)) * PACK_SIZE < PACK_PRICE)
 
 for (const boundary of [0, 65, 90, 99]) {

@@ -100,9 +100,10 @@ export function createCollection(): CollectionState {
     revision: 0,
     coins: STARTER_COINS,
     owned: Object.fromEntries(
-      COLLECTION_CARDS.filter((card) => card.starterCopies > 0).map(
-        (card) => [card.id, card.starterCopies],
-      ),
+      COLLECTION_CARDS.filter((card) => card.starterCopies > 0).map((card) => [
+        card.id,
+        card.starterCopies,
+      ]),
     ),
   }
 }

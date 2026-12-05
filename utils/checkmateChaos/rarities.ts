@@ -1,7 +1,7 @@
 import type { Rarity } from './collection'
 
 export const CARD_RARITIES: Readonly<Record<string, Rarity>> = {
-  'switcheroo': 'uncommon',
+  switcheroo: 'uncommon',
   'pawn-parade': 'common',
   'horse-trade': 'common',
   'bishop-bargain': 'common',
@@ -12,11 +12,11 @@ export const CARD_RARITIES: Readonly<Record<string, Rarity>> = {
   'tower-to-trot': 'common',
   'tower-to-temple': 'common',
   'royal-disguise': 'common',
-  'reinforcement': 'common',
+  reinforcement: 'common',
   'advance-party': 'uncommon',
   'forward-outpost': 'rare',
   'side-step': 'common',
-  'backstep': 'common',
+  backstep: 'common',
   'little-detour': 'uncommon',
   'clear-the-air': 'common',
   'pawn-garden': 'rare',

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { sfCityCommand, sfCityResolve, sfCityAdvance, sfCityView, sfNewCityGame } from '../superfamous/cityGame'
+import { sfCityCommand, sfCityView, sfNewCityGame } from '../superfamous/cityGame'
 import { SF_OUTCOME_POWERS } from '../superfamous/outcomePowers'
 import { SF_LIVE_POWERS } from '../superfamous/cityPowers'
 import { sfPowerLine } from '../superfamous/powers'
@@ -23,8 +23,7 @@ for (const definition of SF_OUTCOME_POWERS) {
     const command = { type: 'power', power: definition.id } as const
     assert.equal(sfCityCommand(game, 0, command), false, 'cannot activate before reveal')
     match.phase = 'reward'
-    assert.equal(sfCityCommand(game, 0, command), effect.trigger === 'unused', definition.id + ' invalid empty board')
-    if (effect.trigger === 'unused') game.powers[0]!.used = {}
+    assert.equal(sfCityCommand(game, 0, command), false, definition.id + ' invalid empty board')
     const lane = (id: SfActivityId, winner: boolean, contested = true): SfActivityOutcome => ({
       id, capacity: 1, visited: true, contested, winners: winner ? [0] : [1], tied: [],
       grants: winner ? [{seat: 0, ordinary: true, renown: 0, cleared: 1, armor: 0, draw: null}] : [],
@@ -41,6 +40,13 @@ for (const definition of SF_OUTCOME_POWERS) {
       match.outcomes = [shared]
     }
     if (effect.trigger === 'villain-choice') game.villain.offers = [{ seat: 0, round: 1, choice: effect.target === 'foil' ? 'foil' : 'hijack' }]
+    if (effect.cost) {
+      const available = player[effect.cost]
+      player[effect.cost] = 0
+      assert.equal(sfCityCommand(game, 0, command), false, 'unaffordable')
+      player[effect.cost] = available
+    }
+    match.round = 8 // Outcome powers remain usable before the finale.
     const before = { armor: player.armor, credits: player.credits, renown: player.renown, contribution: game.villain.contribution[0]! }
     assert.equal(sfCityView(game, null).powerOptions.length, 0)
     assert.equal(sfCityCommand(game, 1, command), false)

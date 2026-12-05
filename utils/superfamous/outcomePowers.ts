@@ -2,6 +2,7 @@ import type { SignaturePowerId } from '../cometAcademy/specialPowers'
 import type { SfCityGame } from './cityGame'
 import type { SfActivityId } from './locations'
 import type { SfPowerLevel } from './powers'
+import { sfDraftTokens } from './draftMatch'
 
 export type SfOutcomePowerId = 'pilot-light' | 'bedrock' | 'overclock' | 'rekindle' | 'seismic' | 'depth-charge' | 'pressure-suit' | 'jetstream' | 'iron-palm' | 'hivelink' | 'stormsong' | 'solar-core' | 'reckless-leap' | 'blade-oath' | 'many-hands' | 'call-response' | 'flashover' | 'abyssal-form' | 'supernova' | 'continental-drift'
 type Trigger = 'armor-loss' | 'loss' | 'cleared' | 'contest-win' | 'ordinary' | 'villain-choice' | 'uncontested' | 'armor-win' | 'two-wins' | 'unused' | 'two-ordinary' | 'mixed-wins' | 'shared-villain'
@@ -455,7 +456,7 @@ export function sfOutcomeEligible(game: SfCityGame, seat: number, face: Face): b
     case 'uncontested': return targeted.some((lane) => !lane.contested && lane.winners.includes(seat))
     case 'armor-win': return targeted.some((lane) => spent(lane) && lane.winners.includes(seat))
     case 'two-wins': return won.length >= 2
-    case 'unused': return bids.reduce((sum, bid) => sum + bid.tokens, 0) < ([3,3,4,4,5,5,6,6][match.round - 1] ?? 0)
+    case 'unused': return match.bids[seat] !== null && bids.reduce((sum, bid) => sum + bid.tokens, 0) < sfDraftTokens(match)
     case 'two-ordinary': return outcomes.filter(hasOrdinary).length >= 2
     case 'mixed-wins': return won.length >= 2 && won.some((lane) => lane.id === 'patrol')
     case 'shared-villain': {

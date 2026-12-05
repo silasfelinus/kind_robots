@@ -12,8 +12,10 @@ import { SF_OUTCOME_POWERS, sfOutcomeFace, sfOutcomeEligible, sfApplyOutcomePowe
 
 export type SfPowerId =
   | SfOutcomePowerId
-  |
-  'invisibility' | 'reality' | 'mind-control' | 'salamander'
+  | 'invisibility'
+  | 'reality'
+  | 'mind-control'
+  | 'salamander'
 export type SfPowerFace = 'hero' | 'villain'
 export interface SfPowerCommand {
   type: 'power'

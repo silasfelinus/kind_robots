@@ -3,7 +3,11 @@ import { readFileSync } from 'node:fs'
 import { ANTHRO_LOOK } from '../deepheart/anthro'
 import { COURT_DEITIES } from '../deepheart/court'
 import { CHARACTERS } from '../deepheart/roster'
-import { DELVE_FAMILIES, DELVE_HEROES, DELVE_MONSTERS } from '../deepheart/deckbuilding/delveCatalog'
+import {
+  DELVE_FAMILIES,
+  DELVE_HEROES,
+  DELVE_MONSTERS,
+} from '../deepheart/deckbuilding/delveCatalog'
 import {
   DEEPHEART_ART_IDS,
   deepheartArtSrc,
@@ -90,7 +94,9 @@ console.log(
 
 // Every evolution face and both reverses resolve to a distinct completed art receipt.
 const deckArtKeys = [
-  ...DELVE_FAMILIES.flatMap((family) => family.tiers.map((tier) => tier.artKey)),
+  ...DELVE_FAMILIES.flatMap((family) =>
+    family.tiers.map((tier) => tier.artKey),
+  ),
   'deckbuilding/cards/player-back',
   'deckbuilding/cards/encounter-back',
 ]
@@ -100,12 +106,26 @@ const deckArtIds = deckArtKeys.map((key) => {
   const id = DEEPHEART_ART_IDS[key]
   assert.ok(id, key + ' missing completed render')
   assert.equal(deepheartArtSrc(key), '/api/deepheart/art/' + id)
-  assert.equal(isPublicDeepheartArt({ id, isActive: true, isMature: false }), true)
-  assert.equal(isPublicDeepheartArt({ id, isActive: true, isMature: true }), false)
-  assert.equal(isPublicDeepheartArt({ id, isActive: false, isMature: false }), false)
+  assert.equal(
+    isPublicDeepheartArt({ id, isActive: true, isMature: false }),
+    true,
+  )
+  assert.equal(
+    isPublicDeepheartArt({ id, isActive: true, isMature: true }),
+    false,
+  )
+  assert.equal(
+    isPublicDeepheartArt({ id, isActive: false, isMature: false }),
+    false,
+  )
   return id
 })
 assert.equal(new Set(deckArtIds).size, 74)
-for (const hero of DELVE_HEROES) assert.ok(deepheartArtSrc(hero.artKey), hero.id)
+for (const hero of DELVE_HEROES)
+  assert.ok(deepheartArtSrc(hero.artKey), hero.id)
 for (const monster of DELVE_MONSTERS)
-  assert.ok(deepheartArtSrc(monster.artKey) ?? deepheartArtSrc('boss-plate:' + monster.id), monster.id)
+  assert.ok(
+    deepheartArtSrc(monster.artKey) ??
+      deepheartArtSrc('boss-plate:' + monster.id),
+    monster.id,
+  )

@@ -22,7 +22,7 @@ import {
   type CombatState,
   type WeaponId,
 } from '../memoryDungeon/combat'
-import { COMBAT_COLS, COMBAT_ROOMS, COMBAT_ROWS } from '../memoryDungeon/rooms'
+import { combatRoomBoard, COMBAT_ROOMS } from '../memoryDungeon/rooms'
 
 const key = (cells: Cell[]) =>
   cells
@@ -571,15 +571,16 @@ for (const [size, r] of Object.entries(results)) {
   )
 }
 
-// 11. Briar Camp's combat rooms (t-007) hold the same line on their 4x4 board:
+// 11. Briar Camp's combat rooms (t-007) hold the same line on each authored board:
 // remembering wins, guessing and spraying shapes mostly lose.
 const roomStats: Record<string, Record<string, number>> = {}
 for (const [roomId, room] of Object.entries(COMBAT_ROOMS)) {
   roomStats[roomId] = {}
+  const { rows, cols } = combatRoomBoard(roomId as keyof typeof COMBAT_ROOMS)
   for (const player of PLAYERS) {
     let win = 0
     for (let seed = 1; seed <= SEEDS; seed++)
-      win += Number(play(player, seed, COMBAT_ROWS, COMBAT_COLS, room).won)
+      win += Number(play(player, seed, rows, cols, room).won)
     roomStats[roomId]![player.name] = win / SEEDS
   }
   const at = (n: string) => roomStats[roomId]![n]!

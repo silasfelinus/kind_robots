@@ -27,7 +27,9 @@
       </div>
     </header-page-bar>
     <div class="min-h-0 flex-1">
-      <div v-if="!ready" class="grid h-full place-items-center">Loading saved progress…</div>
+      <div v-if="!ready" class="grid h-full place-items-center">
+        Loading saved progress…
+      </div>
       <kr-save-panel v-else-if="saveConflict" game="superfamous" />
       <superfamous-title v-else-if="store.screen === 'title'" />
       <superfamous-deck v-else-if="store.screen === 'deck'" />
@@ -51,7 +53,9 @@ const store = useSuperfamousStore()
 const gameSaves = useGameSaveStore()
 const classic = useSuperfamousMatchStore()
 const ready = ref(false)
-const saveConflict = computed(() => gameSaves.statusFor('superfamous').phase === 'conflict')
+const saveConflict = computed(
+  () => gameSaves.statusFor('superfamous').phase === 'conflict',
+)
 let alive = true
 const artStore = useSuperfamousArtStore()
 const userStore = useUserStore()

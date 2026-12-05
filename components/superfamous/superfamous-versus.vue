@@ -30,7 +30,8 @@
           Play / resume city board
         </button>
         <span class="sf-t-xs"
-          >City rules · resume your saved match or select seats below for a new game</span
+          >City rules · resume your saved match or select seats below for a new
+          game</span
         >
       </div>
       <div class="min-h-0 flex-1">

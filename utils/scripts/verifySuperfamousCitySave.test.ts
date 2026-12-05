@@ -1,10 +1,18 @@
 import assert from 'node:assert/strict'
 import { sfCityCpuCommand, sfCityView } from '../superfamous/cityGame'
 import { sfHandCandidates, sfStarterDeal } from '../superfamous/starter'
-import { sfApplyCityEvent, sfCityFromPicks, sfNewCitySave, sfParseCitySave, type SfCityEvent } from '../superfamous/citySave'
+import {
+  sfApplyCityEvent,
+  sfCityFromPicks,
+  sfNewCitySave,
+  sfParseCitySave,
+  type SfCityEvent,
+} from '../superfamous/citySave'
 import { gameSaveBySlug } from '../gameSaves/registry'
 
-assert.ok(gameSaveBySlug('superfamous')?.keys.includes('kr-superfamous-city-v2'))
+assert.ok(
+  gameSaveBySlug('superfamous')?.keys.includes('kr-superfamous-city-v2'),
+)
 for (const seats of [2, 3, 4]) {
   const save = sfNewCitySave(432, seats, 2)
   const hands = sfStarterDeal(save.seed, seats)
@@ -35,10 +43,40 @@ for (const seats of [2, 3, 4]) {
   }
   assert.ok(game.finale)
   assert.equal(sfParseCitySave(JSON.stringify({ ...save, version: 99 })), null)
-  assert.equal(sfParseCitySave(JSON.stringify({ ...save, events: [...save.events, { type: 'advance' }] })), null)
-  assert.equal(sfParseCitySave(JSON.stringify({ ...save, events: [{ type: 'command', seat: 0, command: { type: 'seal', allocations: [{ id: 'training', tokens: 99, armor: 0 }] } }] })), null)
+  assert.equal(
+    sfParseCitySave(
+      JSON.stringify({
+        ...save,
+        events: [...save.events, { type: 'advance' }],
+      }),
+    ),
+    null,
+  )
+  assert.equal(
+    sfParseCitySave(
+      JSON.stringify({
+        ...save,
+        events: [
+          {
+            type: 'command',
+            seat: 0,
+            command: {
+              type: 'seal',
+              allocations: [{ id: 'training', tokens: 99, armor: 0 }],
+            },
+          },
+        ],
+      }),
+    ),
+    null,
+  )
 }
-assert.equal(sfParseCitySave(JSON.stringify({ ...sfNewCitySave(7, 2, 1), picks: ['bogus'] })), null)
+assert.equal(
+  sfParseCitySave(
+    JSON.stringify({ ...sfNewCitySave(7, 2, 1), picks: ['bogus'] }),
+  ),
+  null,
+)
 assert.equal(sfParseCitySave('{broken'), null)
 assert.equal(sfParseCitySave(JSON.stringify({ version: 1, seats: 100 })), null)
 console.log('Superfamous city save replay: OK')

@@ -12,12 +12,25 @@
         >{{ cityView?.villain.title }} · Doom
         {{ cityView?.villain.pressure }}</span
       >
-      <button class="sf-ghost ml-auto" type="button" :disabled="!loaded" @click="reset">New match</button>
+      <button
+        class="sf-ghost ml-auto"
+        type="button"
+        :disabled="!loaded"
+        @click="reset"
+      >
+        New match
+      </button>
       <button class="sf-ghost" type="button" :disabled="!loaded" @click="leave">
         Leave
       </button>
     </header>
-    <p v-if="storageWarning" class="shrink-0 bg-warning px-2 text-warning-content" role="alert">{{ storageWarning }}</p>
+    <p
+      v-if="storageWarning"
+      class="shrink-0 bg-warning px-2 text-warning-content"
+      role="alert"
+    >
+      {{ storageWarning }}
+    </p>
     <p
       v-if="warning"
       class="shrink-0 bg-warning px-2 text-warning-content"
@@ -25,8 +38,13 @@
     >
       {{ warning }}
     </p>
-    <div v-if="!loaded" class="grid min-h-0 flex-1 place-items-center">Loading city save…</div>
-    <div v-else-if="storageWarning.includes('not been overwritten')" class="grid min-h-0 flex-1 place-items-center p-4 text-center">
+    <div v-if="!loaded" class="grid min-h-0 flex-1 place-items-center">
+      Loading city save…
+    </div>
+    <div
+      v-else-if="storageWarning.includes('not been overwritten')"
+      class="grid min-h-0 flex-1 place-items-center p-4 text-center"
+    >
       <p>Use New match to replace this unreadable save, or Leave to keep it.</p>
     </div>
     <div v-else-if="cover" class="grid min-h-0 flex-1 place-items-center p-3">
@@ -263,7 +281,6 @@
 import { computed, onMounted, ref } from 'vue'
 import type { SignaturePowerId } from '~/utils/cometAcademy/specialPowers'
 import {
-
   sfCityCpuCommand,
   sfCityView,
   type SfCityCommand,
@@ -285,7 +302,14 @@ import {
 } from '~/utils/superfamous/draftContent'
 import { sfLastCallCard } from '~/utils/superfamous/lastCall'
 import { sfActivity, type SfActivityId } from '~/utils/superfamous/locations'
-import { SF_CITY_SAVE_KEY, sfApplyCityEvent, sfCityFromPicks, sfNewCitySave, sfParseCitySave, type SfCityEvent } from '~/utils/superfamous/citySave'
+import {
+  SF_CITY_SAVE_KEY,
+  sfApplyCityEvent,
+  sfCityFromPicks,
+  sfNewCitySave,
+  sfParseCitySave,
+  type SfCityEvent,
+} from '~/utils/superfamous/citySave'
 import { sfNpc } from '~/utils/superfamous/deck'
 import {
   sfFormArt,
@@ -295,8 +319,12 @@ import {
 
 const props = defineProps<{ seats: number; humans: number }>()
 const emit = defineEmits<{ exit: [] }>()
-const journal = ref(sfNewCitySave(Date.now() % 2147483647, props.seats, props.humans))
-const hands = computed(() => sfStarterDeal(journal.value.seed, journal.value.seats))
+const journal = ref(
+  sfNewCitySave(Date.now() % 2147483647, props.seats, props.humans),
+)
+const hands = computed(() =>
+  sfStarterDeal(journal.value.seed, journal.value.seats),
+)
 const picks = computed(() => journal.value.picks)
 const humans = computed(() => journal.value.humans)
 const seats = computed(() => journal.value.seats)
@@ -310,7 +338,9 @@ const investment = ref<SfRoleInvestment>({})
 const selected = ref<SfActivityId | null>(null)
 const warning = ref('')
 const candidates = computed(() =>
-  hands.value[picks.value.length] ? sfHandCandidates(hands.value[picks.value.length]!) : [],
+  hands.value[picks.value.length]
+    ? sfHandCandidates(hands.value[picks.value.length]!)
+    : [],
 )
 const cityView = computed(() =>
   city.value
@@ -356,7 +386,11 @@ function pass(index: number) {
   warning.value = ''
 }
 function pick(id: SignaturePowerId) {
-  if (!candidates.value.includes(id) || storageWarning.value.includes('not been overwritten')) return
+  if (
+    !candidates.value.includes(id) ||
+    storageWarning.value.includes('not been overwritten')
+  )
+    return
   picks.value.push(id)
   if (picks.value.length < humans.value) {
     pass(picks.value.length)
@@ -434,11 +468,15 @@ function seekReward() {
 function seal() {
   if (!city.value || active.value < 0) return
   if (
-    !apply({ type: 'command', seat: active.value, command: {
-      type: 'seal',
-      allocations: allocations.value,
-      investment: investment.value,
-    } })
+    !apply({
+      type: 'command',
+      seat: active.value,
+      command: {
+        type: 'seal',
+        allocations: allocations.value,
+        investment: investment.value,
+      },
+    })
   ) {
     warning.value = 'This bid is invalid.'
     return
@@ -493,12 +531,25 @@ function apply(event: SfCityEvent): boolean {
   return true
 }
 function leave() {
-  if (picks.value.length && !storageWarning.value.includes('not been overwritten')) save()
+  if (
+    picks.value.length &&
+    !storageWarning.value.includes('not been overwritten')
+  )
+    save()
   emit('exit')
 }
 function reset() {
-  if (!window.confirm('Start a new city match? Your previous city progress will be replaced.')) return
-  journal.value = sfNewCitySave(Date.now() % 2147483647, props.seats, props.humans)
+  if (
+    !window.confirm(
+      'Start a new city match? Your previous city progress will be replaced.',
+    )
+  )
+    return
+  journal.value = sfNewCitySave(
+    Date.now() % 2147483647,
+    props.seats,
+    props.humans,
+  )
   city.value = null
   allocations.value = []
   investment.value = {}
@@ -515,17 +566,24 @@ onMounted(() => {
       city.value = restored.game
       if (!city.value) pass(picks.value.length)
       else if (city.value.match.phase === 'bid') {
-        const nextSeat = city.value.match.bids.findIndex((bid, seat) => seat < humans.value && bid === null)
+        const nextSeat = city.value.match.bids.findIndex(
+          (bid, seat) => seat < humans.value && bid === null,
+        )
         if (nextSeat >= 0) pass(nextSeat)
         else {
           for (let seat = humans.value; seat < seats.value; seat += 1) cpu(seat)
-          if (apply({ type: 'resolve' })) { active.value = -1; seekReward() }
+          if (apply({ type: 'resolve' })) {
+            active.value = -1
+            seekReward()
+          }
         }
       } else if (city.value.match.phase === 'reward') {
         active.value = -1
         seekReward()
       } else pass(-1)
-    } else if (raw) storageWarning.value = 'City save could not be replayed. It has not been overwritten. Start a new match only if you choose.'
+    } else if (raw)
+      storageWarning.value =
+        'City save could not be replayed. It has not been overwritten. Start a new match only if you choose.'
   } catch {
     storageWarning.value = 'City storage is unavailable.'
   }

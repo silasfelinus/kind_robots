@@ -899,7 +899,11 @@ class PetalPost implements ArcadeGameInstance {
   private modeCursor = 0
   private courseCursor = 0
   private courseSelect = false
-  private courseResult: { hits: number; total: number; golden: boolean } | null = null
+  private courseResult: {
+    hits: number
+    total: number
+    golden: boolean
+  } | null = null
   private rushLap = 1
   private stampWeek = 0
   private partnerX = 150
@@ -988,20 +992,39 @@ class PetalPost implements ArcadeGameInstance {
   }
 
   get menuOpen(): boolean {
-    return this.depotOpen || !!this.offer || this.dayEnd > 0 || !!this.ending || this.modeMenu || this.courseSelect || !!this.courseResult
+    return (
+      this.depotOpen ||
+      !!this.offer ||
+      this.dayEnd > 0 ||
+      !!this.ending ||
+      this.modeMenu ||
+      this.courseSelect ||
+      !!this.courseResult
+    )
   }
 
   get scoreBoard(): string | null {
-    return !this.demo && this.mode === 'rush' && this.seats === 1 ? 'petal-post' : null
+    return !this.demo && this.mode === 'rush' && this.seats === 1
+      ? 'petal-post'
+      : null
   }
-  private get coop() { return this.mode === 'double' && this.seats === 2 }
+  private get coop() {
+    return this.mode === 'double' && this.seats === 2
+  }
   private get modeChoices(): PetalMode[] {
-    return this.seats === 2 ? ['double'] : this.saved?.cleared ? ['season', 'rush', 'course'] : ['season', 'rush']
+    return this.seats === 2
+      ? ['double']
+      : this.saved?.cleared
+        ? ['season', 'rush', 'course']
+        : ['season', 'rush']
   }
   private updateModeMenu(input: InputFrame) {
     if (this.courseResult) {
-      if (input.pressed.b) { this.courseResult = null; this.modeMenu = true; this.courseSelect = true }
-      else if (input.pressed.a || input.pressed.start) this.startCourse()
+      if (input.pressed.b) {
+        this.courseResult = null
+        this.modeMenu = true
+        this.courseSelect = true
+      } else if (input.pressed.a || input.pressed.start) this.startCourse()
       return
     }
     if (this.courseSelect) {
@@ -1012,14 +1035,19 @@ class PetalPost implements ArcadeGameInstance {
       return
     }
     const choices = this.modeChoices
-    if (input.pressed.up) this.modeCursor = (this.modeCursor + choices.length - 1) % choices.length
-    if (input.pressed.down) this.modeCursor = (this.modeCursor + 1) % choices.length
+    if (input.pressed.up)
+      this.modeCursor = (this.modeCursor + choices.length - 1) % choices.length
+    if (input.pressed.down)
+      this.modeCursor = (this.modeCursor + 1) % choices.length
     const at = DIFFICULTIES.indexOf(this.difficulty)
     if (input.pressed.left) this.difficulty = DIFFICULTIES[(at + 2) % 3]!
     if (input.pressed.right) this.difficulty = DIFFICULTIES[(at + 1) % 3]!
     if (!input.pressed.a && !input.pressed.start) return
     this.mode = choices[this.modeCursor] ?? choices[0]!
-    if (this.mode === 'course') { this.courseSelect = true; return }
+    if (this.mode === 'course') {
+      this.courseSelect = true
+      return
+    }
     this.score = 0
     this.lives = START_LIVES
     this.wallet = 0
@@ -1042,13 +1070,17 @@ class PetalPost implements ArcadeGameInstance {
     this.by = this.routeEnd + 70
     this.inBonus = true
     this.carry = this.capacity
-    this.banner = {text:this.courseName,sub:'RIDE RAMPS FAST - TOSS IN AIR',ticks:100}
+    this.banner = {
+      text: this.courseName,
+      sub: 'RIDE RAMPS FAST - TOSS IN AIR',
+      ticks: 100,
+    }
   }
   private finishCourse() {
     const hits = this.targets.filter((t) => t.hit).length
     const golden = !this.courseCrashed && hits === this.targets.length
     if (golden) this.addScore(PARK_GOLDEN_POINTS, W / 2, 120)
-    this.courseResult = { hits, total:this.targets.length, golden }
+    this.courseResult = { hits, total: this.targets.length, golden }
     this.sound.play('level')
   }
 
@@ -1059,7 +1091,14 @@ class PetalPost implements ArcadeGameInstance {
   }
 
   get music() {
-    if (this.over || this.offer || this.modeMenu || this.courseSelect || this.courseResult) return null
+    if (
+      this.over ||
+      this.offer ||
+      this.modeMenu ||
+      this.courseSelect ||
+      this.courseResult
+    )
+      return null
     if (this.ending) return PETAL_ENDING
     if (this.sunday || this.level === GRAND_DAY) return PETAL_FINALE
     return PETAL_MUSIC[this.district]!
@@ -1074,7 +1113,14 @@ class PetalPost implements ArcadeGameInstance {
   }
 
   private checkpoint() {
-    if (this.demo || this.offer || this.mode === 'rush' || this.mode === 'course' || !isCheckpoint(this.level)) return
+    if (
+      this.demo ||
+      this.offer ||
+      this.mode === 'rush' ||
+      this.mode === 'course' ||
+      !isCheckpoint(this.level)
+    )
+      return
     this.saved = {
       v: 1,
       day: this.level,
@@ -1128,8 +1174,10 @@ class PetalPost implements ArcadeGameInstance {
       return
     }
     if (this.stampBook) {
-      if (input.pressed.left || input.pressed.up) this.stampWeek = (this.stampWeek + 3) % 4
-      if (input.pressed.right || input.pressed.down) this.stampWeek = (this.stampWeek + 1) % 4
+      if (input.pressed.left || input.pressed.up)
+        this.stampWeek = (this.stampWeek + 3) % 4
+      if (input.pressed.right || input.pressed.down)
+        this.stampWeek = (this.stampWeek + 1) % 4
       return
     }
     const count = DEPOT_ITEMS.length + 1
@@ -1156,7 +1204,12 @@ class PetalPost implements ArcadeGameInstance {
 
   private growStreet(count: number) {
     for (let i = this.houses.length; i < count; i++) {
-      const chance = this.difficulty === 'gentle' ? 0.46 : this.difficulty === 'busy' ? 0.82 : SUBSCRIBE_CHANCE
+      const chance =
+        this.difficulty === 'gentle'
+          ? 0.46
+          : this.difficulty === 'busy'
+            ? 0.82
+            : SUBSCRIBE_CHANCE
       const subscriber = this.rng() < chance || i < 2
       const bloom = this.rng() < 0.5 ? 1 : 2
       this.houses.push({
@@ -1255,7 +1308,14 @@ class PetalPost implements ArcadeGameInstance {
     this.targets = []
     this.ramps = []
     const per = levelCurve(day, POST_CURVES.hazards)
-    const traffic = levelCurve(day, POST_CURVES.traffic) * (this.difficulty === 'gentle' ? 0.76 : this.difficulty === 'busy' ? 1.25 : 1) * (this.mode === 'rush' ? Math.min(1.8, 1 + (this.rushLap - 1) * 0.12) : 1)
+    const traffic =
+      levelCurve(day, POST_CURVES.traffic) *
+      (this.difficulty === 'gentle'
+        ? 0.76
+        : this.difficulty === 'busy'
+          ? 1.25
+          : 1) *
+      (this.mode === 'rush' ? Math.min(1.8, 1 + (this.rushLap - 1) * 0.12) : 1)
     if (plan) {
       for (const event of plan.encounters) {
         this.addAuthoredHazard(
@@ -1485,7 +1545,10 @@ class PetalPost implements ArcadeGameInstance {
     this.updateEffects()
     if (this.banner && --this.banner.ticks <= 0) this.banner = null
     if (this.over) return
-    if (this.modeMenu || this.courseSelect || this.courseResult) { this.updateModeMenu(input); return }
+    if (this.modeMenu || this.courseSelect || this.courseResult) {
+      this.updateModeMenu(input)
+      return
+    }
     if (this.ending) {
       this.endingTicks++
       if (
@@ -1542,7 +1605,11 @@ class PetalPost implements ArcadeGameInstance {
       if (
         this.safe === 0 &&
         this.jump === 0 &&
-        (event.collision(this.bx, this.by) || (this.coop && this.partnerSafe === 0 && this.partnerJump === 0 && event.collision(this.partnerX,this.by)))
+        (event.collision(this.bx, this.by) ||
+          (this.coop &&
+            this.partnerSafe === 0 &&
+            this.partnerJump === 0 &&
+            event.collision(this.partnerX, this.by)))
       ) {
         this.crashBot('PARADE OBSTACLE', {
           kind: 'car',
@@ -1569,8 +1636,12 @@ class PetalPost implements ArcadeGameInstance {
     if (this.crash > 0 || this.dayEnd > 0 || this.over) return
     this.updatePackets()
     if (this.level === GRAND_DAY && this.by < this.routeEnd) {
-      if(this.mode === 'rush') {
-        this.addScore(this.houses.filter((h)=>h.delivered).length * 100,W/2,120)
+      if (this.mode === 'rush') {
+        this.addScore(
+          this.houses.filter((h) => h.delivered).length * 100,
+          W / 2,
+          120,
+        )
         this.rushLap++
         this.startDay(GRAND_DAY)
       } else this.finishValley()
@@ -1589,7 +1660,10 @@ class PetalPost implements ArcadeGameInstance {
       this.sound.play('start')
     }
     if (this.by < this.bonusEnd) {
-      if (this.mode === 'course') { this.finishCourse(); return }
+      if (this.mode === 'course') {
+        this.finishCourse()
+        return
+      }
       if (isSunday(this.level)) {
         this.sunday = new SundayEvent(
           isHilltop(this.level)
@@ -1620,8 +1694,7 @@ class PetalPost implements ArcadeGameInstance {
         this.weather === 'rainy' ? MAX_SPEED * 0.85 : MAX_SPEED,
         this.speed + 0.04,
       )
-    else if (brake)
-      this.speed = Math.max(MIN_SPEED, this.speed - 0.05)
+    else if (brake) this.speed = Math.max(MIN_SPEED, this.speed - 0.05)
     else this.speed += (BASE_SPEED - this.speed) * 0.03
     const steer = (input.held.right ? 1 : 0) - (input.held.left ? 1 : 0)
     if (this.iceTicks > 0) {
@@ -1695,24 +1768,36 @@ class PetalPost implements ArcadeGameInstance {
   }
 
   private ridePartner(input: InputFrame | undefined, previousY: number) {
-    if(this.partnerSafe>0)this.partnerSafe--
+    if (this.partnerSafe > 0) this.partnerSafe--
     const steer = (input?.held.right ? 1 : 0) - (input?.held.left ? 1 : 0)
-    if(this.partnerIce>0){this.partnerIce--;this.partnerSteer=this.partnerSteer*0.92+steer*0.12}
-    else this.partnerSteer=steer
-    const narrow=this.district===3?5:0
-    this.partnerX=Math.max(MIN_X+narrow,Math.min(MAX_X-narrow,this.partnerX+this.partnerSteer*STEER))
-    if(this.partnerJump>0)this.partnerJump--
-    for(const ramp of this.ramps) {
-      if(ramp.used||this.speed<1.35||Math.abs(ramp.x-this.partnerX)>10||previousY<ramp.y||this.by>ramp.y)continue
-      ramp.used=true
-      this.partnerJump=this.jumpLength
+    if (this.partnerIce > 0) {
+      this.partnerIce--
+      this.partnerSteer = this.partnerSteer * 0.92 + steer * 0.12
+    } else this.partnerSteer = steer
+    const narrow = this.district === 3 ? 5 : 0
+    this.partnerX = Math.max(
+      MIN_X + narrow,
+      Math.min(MAX_X - narrow, this.partnerX + this.partnerSteer * STEER),
+    )
+    if (this.partnerJump > 0) this.partnerJump--
+    for (const ramp of this.ramps) {
+      if (
+        ramp.used ||
+        this.speed < 1.35 ||
+        Math.abs(ramp.x - this.partnerX) > 10 ||
+        previousY < ramp.y ||
+        this.by > ramp.y
+      )
+        continue
+      ramp.used = true
+      this.partnerJump = this.jumpLength
       this.sound.play('start')
     }
-    if(input?.pressed.a||input?.pressed.b) {
-      if(this.sunday||this.inBonus) {
-        if(input.pressed.a)this.toss('left',this.partnerX,this.partnerJump)
-        if(input.pressed.b)this.toss('right',this.partnerX,this.partnerJump)
-      } else this.toss('right',this.partnerX,this.partnerJump)
+    if (input?.pressed.a || input?.pressed.b) {
+      if (this.sunday || this.inBonus) {
+        if (input.pressed.a) this.toss('left', this.partnerX, this.partnerJump)
+        if (input.pressed.b) this.toss('right', this.partnerX, this.partnerJump)
+      } else this.toss('right', this.partnerX, this.partnerJump)
     }
     this.collectRefills(this.partnerX)
   }
@@ -1780,13 +1865,38 @@ class PetalPost implements ArcadeGameInstance {
         continue
       }
       if (this.coop && this.partnerSafe === 0 && this.partnerJump === 0) {
-        const dx=Math.abs(h.x-this.partnerX), dy=Math.abs(h.y-this.by)
-        if(h.kind==='ice'&&dx<17&&dy<15)this.partnerIce=45
-        else if(h.kind==='leaves'&&dx<17&&dy<15){h.gone=true;this.carry=Math.min(this.capacity,this.carry+2)}
-        else if(h.kind==='puddle'&&dx<h.w/2+5&&dy<h.h/2+7){if(!this.depot.cape)this.partnerX=Math.min(MAX_X,this.partnerX+16);h.gone=true}
-        else if(!['ice','leaves','puddle','gust','bubbles','pigeons','trolley','sprinkler'].includes(h.kind)&&dx<h.w/2+5&&dy<h.h/2+7&&(!['apple','snowball'].includes(h.kind)||(this.tick+Math.floor(Math.abs(h.y)))%180>=75)) {
-          this.partnerSafe=SAFE_TICKS+CRASH_TICKS
-          this.crashBot('PARTNER TUMBLED',h)
+        const dx = Math.abs(h.x - this.partnerX),
+          dy = Math.abs(h.y - this.by)
+        if (h.kind === 'ice' && dx < 17 && dy < 15) this.partnerIce = 45
+        else if (h.kind === 'leaves' && dx < 17 && dy < 15) {
+          h.gone = true
+          this.carry = Math.min(this.capacity, this.carry + 2)
+        } else if (
+          h.kind === 'puddle' &&
+          dx < h.w / 2 + 5 &&
+          dy < h.h / 2 + 7
+        ) {
+          if (!this.depot.cape)
+            this.partnerX = Math.min(MAX_X, this.partnerX + 16)
+          h.gone = true
+        } else if (
+          ![
+            'ice',
+            'leaves',
+            'puddle',
+            'gust',
+            'bubbles',
+            'pigeons',
+            'trolley',
+            'sprinkler',
+          ].includes(h.kind) &&
+          dx < h.w / 2 + 5 &&
+          dy < h.h / 2 + 7 &&
+          (!['apple', 'snowball'].includes(h.kind) ||
+            (this.tick + Math.floor(Math.abs(h.y))) % 180 >= 75)
+        ) {
+          this.partnerSafe = SAFE_TICKS + CRASH_TICKS
+          this.crashBot('PARTNER TUMBLED', h)
           break
         }
       }
@@ -2037,8 +2147,14 @@ class PetalPost implements ArcadeGameInstance {
 
   private endDay() {
     if (this.dayEnd > 0 || this.over) return
-    if (this.mode === 'course') { this.finishCourse(); return }
-    if (this.mode === 'rush') { this.gameOver('RUSH HOUR OVER'); return }
+    if (this.mode === 'course') {
+      this.finishCourse()
+      return
+    }
+    if (this.mode === 'rush') {
+      this.gameOver('RUSH HOUR OVER')
+      return
+    }
     if (this.level === GRAND_DAY) {
       this.finishValley()
       return
@@ -2178,7 +2294,8 @@ class PetalPost implements ArcadeGameInstance {
 
   private gameOver(why: string) {
     this.over = true
-    if (this.saved && this.mode !== 'rush' && this.mode !== 'course') this.saved = { ...this.saved, continued: true }
+    if (this.saved && this.mode !== 'rush' && this.mode !== 'course')
+      this.saved = { ...this.saved, continued: true }
     this.banner = { text: why, sub: 'GAME OVER', ticks: 9999 }
   }
 
@@ -2549,7 +2666,10 @@ class PetalPost implements ArcadeGameInstance {
   // --- render -------------------------------------------------------------------
 
   render(g: CanvasRenderingContext2D) {
-    if(this.modeMenu||this.courseSelect||this.courseResult){this.renderModeMenu(g);return}
+    if (this.modeMenu || this.courseSelect || this.courseResult) {
+      this.renderModeMenu(g)
+      return
+    }
     const cam = Math.round(this.camera)
     this.renderStreet(g, cam)
     for (const landmark of this.landmarks) this.renderLandmark(g, landmark, cam)
@@ -2582,13 +2702,33 @@ class PetalPost implements ArcadeGameInstance {
     for (const p of this.packets) this.renderPacket(g, p, cam)
     if (this.crash > 0) this.renderCrash(g)
     else if (this.safe === 0 || Math.floor(this.safe / 4) % 2) this.renderBot(g)
-    if(this.coop && (this.partnerSafe===0||Math.floor(this.partnerSafe/4)%2)){
-      const lift=this.partnerJump>0?Math.sin(this.partnerJump/this.jumpLength*Math.PI)*20:0
-      dropShadow(g,this.partnerX,BOT_Y+10,6,2)
-      drawSprite(g,BOT_FRAMES[Math.floor(this.tick/6)%2]!,this.partnerX,BOT_Y-lift)
-      g.fillStyle=RAMPS.sky[3];g.fillRect(this.partnerX-4,BOT_Y-lift-5,8,3)
-      drawText(g,'2',this.partnerX,BOT_Y-lift-21,{align:'center',outline:INK,color:RAMPS.sky[4]})
-      drawText(g,'1',this.bx,BOT_Y-21,{align:'center',outline:INK,color:RAMPS.gold[4]})
+    if (
+      this.coop &&
+      (this.partnerSafe === 0 || Math.floor(this.partnerSafe / 4) % 2)
+    ) {
+      const lift =
+        this.partnerJump > 0
+          ? Math.sin((this.partnerJump / this.jumpLength) * Math.PI) * 20
+          : 0
+      dropShadow(g, this.partnerX, BOT_Y + 10, 6, 2)
+      drawSprite(
+        g,
+        BOT_FRAMES[Math.floor(this.tick / 6) % 2]!,
+        this.partnerX,
+        BOT_Y - lift,
+      )
+      g.fillStyle = RAMPS.sky[3]
+      g.fillRect(this.partnerX - 4, BOT_Y - lift - 5, 8, 3)
+      drawText(g, '2', this.partnerX, BOT_Y - lift - 21, {
+        align: 'center',
+        outline: INK,
+        color: RAMPS.sky[4],
+      })
+      drawText(g, '1', this.bx, BOT_Y - 21, {
+        align: 'center',
+        outline: INK,
+        color: RAMPS.gold[4],
+      })
     }
     for (const p of this.particles) {
       g.globalAlpha = Math.max(0, Math.min(1, p.life / 30))
@@ -2617,28 +2757,96 @@ class PetalPost implements ArcadeGameInstance {
   }
 
   private renderModeMenu(g: CanvasRenderingContext2D) {
-    bandedGradient(g,0,0,W,H,[RAMPS.night[1],RAMPS.leaf[1],RAMPS.earth[1]],12)
-    hudPanel(g,10,14,W-20,H-28,RAMPS.earth)
-    drawText(g,this.courseResult?'COURSE REPORT':this.courseSelect?'COURSE CHALLENGE':'PETAL POST',W/2,28,{scale:2,align:'center',color:RAMPS.gold[4],outline:INK})
-    if(this.courseResult){
-      drawText(g,this.courseName,W/2,65,{align:'center',color:RAMPS.cream[4]})
-      drawText(g,this.courseResult.hits+'/'+this.courseResult.total+' TARGETS',W/2,96,{scale:2,align:'center',color:RAMPS.gold[4]})
-      drawText(g,this.courseResult.golden?'GOLDEN COURSE!':'TRY ANOTHER ROUND',W/2,126,{align:'center',color:RAMPS.cream[4]})
-      drawText(g,'A RETRY   B COURSES',W/2,190,{align:'center',color:RAMPS.gold[4]})
+    bandedGradient(
+      g,
+      0,
+      0,
+      W,
+      H,
+      [RAMPS.night[1], RAMPS.leaf[1], RAMPS.earth[1]],
+      12,
+    )
+    hudPanel(g, 10, 14, W - 20, H - 28, RAMPS.earth)
+    drawText(
+      g,
+      this.courseResult
+        ? 'COURSE REPORT'
+        : this.courseSelect
+          ? 'COURSE CHALLENGE'
+          : 'PETAL POST',
+      W / 2,
+      28,
+      { scale: 2, align: 'center', color: RAMPS.gold[4], outline: INK },
+    )
+    if (this.courseResult) {
+      drawText(g, this.courseName, W / 2, 65, {
+        align: 'center',
+        color: RAMPS.cream[4],
+      })
+      drawText(
+        g,
+        this.courseResult.hits + '/' + this.courseResult.total + ' TARGETS',
+        W / 2,
+        96,
+        { scale: 2, align: 'center', color: RAMPS.gold[4] },
+      )
+      drawText(
+        g,
+        this.courseResult.golden ? 'GOLDEN COURSE!' : 'TRY ANOTHER ROUND',
+        W / 2,
+        126,
+        { align: 'center', color: RAMPS.cream[4] },
+      )
+      drawText(g, 'A RETRY   B COURSES', W / 2, 190, {
+        align: 'center',
+        color: RAMPS.gold[4],
+      })
       return
     }
-    const labels:Record<PetalMode,string>={season:'SEASON',double:'DOUBLE ROUND',rush:'RUSH HOUR',course:'COURSE CHALLENGE'}
-    const items=this.courseSelect?COURSE_DAYS.map(d=>deliveryCourse(d).name):this.modeChoices.map(m=>labels[m])
-    items.forEach((label,i)=>{
-      const y=55+i*31
-      hudPanel(g,24,y,W-48,27,i===(this.courseSelect?this.courseCursor:this.modeCursor)?RAMPS.leaf:RAMPS.night)
-      drawText(g,label,W/2,y+10,{align:'center',color:RAMPS.cream[4],outline:INK})
-    })
-    if(!this.courseSelect){
-      drawText(g,'DIFFICULTY: '+this.difficulty.toUpperCase(),W/2,166,{align:'center',color:RAMPS.gold[4]})
-      drawText(g,'LEFT RIGHT TO CHANGE',W/2,180,{align:'center',color:RAMPS.cream[4]})
+    const labels: Record<PetalMode, string> = {
+      season: 'SEASON',
+      double: 'DOUBLE ROUND',
+      rush: 'RUSH HOUR',
+      course: 'COURSE CHALLENGE',
     }
-    drawText(g,this.courseSelect?'UP DOWN  A GO  B BACK':'UP DOWN  A START',W/2,H-26,{align:'center',color:RAMPS.gold[4]})
+    const items = this.courseSelect
+      ? COURSE_DAYS.map((d) => deliveryCourse(d).name)
+      : this.modeChoices.map((m) => labels[m])
+    items.forEach((label, i) => {
+      const y = 55 + i * 31
+      hudPanel(
+        g,
+        24,
+        y,
+        W - 48,
+        27,
+        i === (this.courseSelect ? this.courseCursor : this.modeCursor)
+          ? RAMPS.leaf
+          : RAMPS.night,
+      )
+      drawText(g, label, W / 2, y + 10, {
+        align: 'center',
+        color: RAMPS.cream[4],
+        outline: INK,
+      })
+    })
+    if (!this.courseSelect) {
+      drawText(g, 'DIFFICULTY: ' + this.difficulty.toUpperCase(), W / 2, 166, {
+        align: 'center',
+        color: RAMPS.gold[4],
+      })
+      drawText(g, 'LEFT RIGHT TO CHANGE', W / 2, 180, {
+        align: 'center',
+        color: RAMPS.cream[4],
+      })
+    }
+    drawText(
+      g,
+      this.courseSelect ? 'UP DOWN  A GO  B BACK' : 'UP DOWN  A START',
+      W / 2,
+      H - 26,
+      { align: 'center', color: RAMPS.gold[4] },
+    )
   }
 
   private renderEnding(g: CanvasRenderingContext2D) {
@@ -2981,7 +3189,10 @@ class PetalPost implements ArcadeGameInstance {
     })
     if (this.stampBook) {
       const first = this.stampWeek * 7 + 1
-      drawText(g,NEIGHBOURHOODS[this.stampWeek]!,W/2,42,{align:'center',color:RAMPS.gold[4]})
+      drawText(g, NEIGHBOURHOODS[this.stampWeek]!, W / 2, 42, {
+        align: 'center',
+        color: RAMPS.gold[4],
+      })
       const badges = [PERFECT_ROUND, ALL_REQUESTS, NO_TUMBLES, GOLDEN_COURSE]
       drawText(g, 'DAY    ROUND   REQ   SAFE  GOLD', 22, 53, {
         color: RAMPS.cream[4],
@@ -3442,11 +3653,13 @@ class PetalPost implements ArcadeGameInstance {
     hudPanel(g, 86, 2, 66, 20)
     const subs = this.houses.filter((h) => h.subscriber).length
     const routeStatus =
-      this.mode === 'rush' ? 'RUSH '+this.rushLap : this.level === GRAND_DAY
-        ? 'POST ' + this.houses.filter((h) => h.delivered).length + '/64'
-        : this.inBonus
-          ? `HITS ${this.targets.filter((t) => t.hit).length}/${this.targets.length}`
-          : `HOMES ${subs}`
+      this.mode === 'rush'
+        ? 'RUSH ' + this.rushLap
+        : this.level === GRAND_DAY
+          ? 'POST ' + this.houses.filter((h) => h.delivered).length + '/64'
+          : this.inBonus
+            ? `HITS ${this.targets.filter((t) => t.hit).length}/${this.targets.length}`
+            : `HOMES ${subs}`
     drawText(g, routeStatus, 90, 4, {
       color: RAMPS.pink[3],
       outline: INK,
@@ -3470,11 +3683,13 @@ class PetalPost implements ArcadeGameInstance {
     })
     drawText(
       g,
-      this.mode === 'rush' ? 'LAP '+this.rushLap : this.level <= 28
-        ? `${deliveryDay(this.level)!.weekday} ${((this.level - 1) % 7) + 1}/7`
-        : this.level === GRAND_DAY
-          ? 'VALLEY DAY'
-          : `DAY ${this.level}`,
+      this.mode === 'rush'
+        ? 'LAP ' + this.rushLap
+        : this.level <= 28
+          ? `${deliveryDay(this.level)!.weekday} ${((this.level - 1) % 7) + 1}/7`
+          : this.level === GRAND_DAY
+            ? 'VALLEY DAY'
+            : `DAY ${this.level}`,
       W - 6,
       13,
       {

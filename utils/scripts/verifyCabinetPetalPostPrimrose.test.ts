@@ -794,62 +794,106 @@ console.log(
 
 // Final mode and co-op contracts; independent frame input with shared satchel and route.
 {
-  type Modes=Probe&{mode:string;modeMenu:boolean;modeCursor:number;difficulty:string;partnerX:number;partnerSafe:number;scoreBoard:string|null;save:unknown;courseSelect:boolean;courseCursor:number;courseResult:{hits:number;total:number;golden:boolean}|null;rushLap:number;stampWeek:number;stampBook:boolean;depotOpen:boolean;startCourse():void;update(input:InputFrame,players?:InputFrame[]):void}
-  const makeMode=(players=1,resume?:unknown)=>create({rng:mulberry32(45),sound:{play:()=>{}},demo:false,hiScore:0,players,selectScreen:true,resume}) as unknown as Modes
-  const pair=makeMode(2)
+  type Modes = Probe & {
+    mode: string
+    modeMenu: boolean
+    modeCursor: number
+    difficulty: string
+    partnerX: number
+    partnerSafe: number
+    scoreBoard: string | null
+    save: unknown
+    courseSelect: boolean
+    courseCursor: number
+    courseResult: { hits: number; total: number; golden: boolean } | null
+    rushLap: number
+    stampWeek: number
+    stampBook: boolean
+    depotOpen: boolean
+    startCourse(): void
+    update(input: InputFrame, players?: InputFrame[]): void
+  }
+  const makeMode = (players = 1, resume?: unknown) =>
+    create({
+      rng: mulberry32(45),
+      sound: { play: () => {} },
+      demo: false,
+      hiScore: 0,
+      players,
+      selectScreen: true,
+      resume,
+    }) as unknown as Modes
+  const pair = makeMode(2)
   assert.ok(pair.modeMenu)
   pair.update(press('a'))
-  assert.equal(pair.mode,'double')
-  const x=pair.bx, second=pair.partnerX
-  pair.hazards=[]
-  pair.update(idle(),[idle(),press('right')])
-  assert.equal(pair.bx,x)
-  assert.ok(pair.partnerX>second)
-  const before=pair.carry
-  pair.update(press('a'),[press('a'),press('a')])
-  assert.equal(pair.carry,before-2)
-  assert.deepEqual(pair.packets.map(p=>p.side),['left','right'])
-  assert.equal(pair.scoreBoard,null)
-  const gentle=makeMode()
-  gentle.update(press('left'));gentle.update(press('a'))
-  const busy=makeMode()
-  busy.update(press('right'));busy.update(press('a'))
-  assert.equal(gentle.difficulty,'gentle')
-  assert.equal(busy.difficulty,'busy')
-  assert.ok(busy.houses.filter(h=>h.subscriber).length>=gentle.houses.filter(h=>h.subscriber).length)
-  const rush=makeMode()
-  const checkpoint=JSON.stringify(rush.save)
-  rush.update(press('down'));rush.update(press('a'))
-  assert.equal(rush.mode,'rush')
-  assert.equal(rush.scoreBoard,'petal-post')
-  rush.hazards=[]
-  rush.by=rush.routeEnd-1
+  assert.equal(pair.mode, 'double')
+  const x = pair.bx,
+    second = pair.partnerX
+  pair.hazards = []
+  pair.update(idle(), [idle(), press('right')])
+  assert.equal(pair.bx, x)
+  assert.ok(pair.partnerX > second)
+  const before = pair.carry
+  pair.update(press('a'), [press('a'), press('a')])
+  assert.equal(pair.carry, before - 2)
+  assert.deepEqual(
+    pair.packets.map((p) => p.side),
+    ['left', 'right'],
+  )
+  assert.equal(pair.scoreBoard, null)
+  const gentle = makeMode()
+  gentle.update(press('left'))
+  gentle.update(press('a'))
+  const busy = makeMode()
+  busy.update(press('right'))
+  busy.update(press('a'))
+  assert.equal(gentle.difficulty, 'gentle')
+  assert.equal(busy.difficulty, 'busy')
+  assert.ok(
+    busy.houses.filter((h) => h.subscriber).length >=
+      gentle.houses.filter((h) => h.subscriber).length,
+  )
+  const rush = makeMode()
+  const checkpoint = JSON.stringify(rush.save)
+  rush.update(press('down'))
+  rush.update(press('a'))
+  assert.equal(rush.mode, 'rush')
+  assert.equal(rush.scoreBoard, 'petal-post')
+  rush.hazards = []
+  rush.by = rush.routeEnd - 1
   rush.update(idle())
-  assert.equal(rush.rushLap,2)
+  assert.equal(rush.rushLap, 2)
   assert.ok(!rush.over)
-  assert.equal(JSON.stringify(rush.save),checkpoint)
-  const course=makeMode(1,{...readPetalSave(rush.save)!,cleared:'normal'})
+  assert.equal(JSON.stringify(rush.save), checkpoint)
+  const course = makeMode(1, {
+    ...readPetalSave(rush.save)!,
+    cleared: 'normal',
+  })
   assert.ok(course.modeMenu)
-  course.update(press('down'));course.update(press('down'));course.update(press('a'))
+  course.update(press('down'))
+  course.update(press('down'))
+  course.update(press('a'))
   assert.ok(course.courseSelect)
-  const prior=JSON.stringify(course.save)
-  for(let i=0;i<4;i++){
-    course.courseCursor=i
+  const prior = JSON.stringify(course.save)
+  for (let i = 0; i < 4; i++) {
+    course.courseCursor = i
     course.startCourse()
-    assert.ok(course.targets.length>0)
-    assert.equal(course.houses.length,0)
-    course.hazards=[]
-    course.by=course.bonusEnd-1
+    assert.ok(course.targets.length > 0)
+    assert.equal(course.houses.length, 0)
+    course.hazards = []
+    course.by = course.bonusEnd - 1
     course.update(idle())
     assert.ok(course.courseResult)
-    assert.equal(JSON.stringify(course.save),prior)
+    assert.equal(JSON.stringify(course.save), prior)
   }
-  const stamp=makeMode()
+  const stamp = makeMode()
   stamp.startDay(8)
-  stamp.depotOpen=true
+  stamp.depotOpen = true
   stamp.update(press('b'))
-  assert.equal(stamp.stampWeek,1)
+  assert.equal(stamp.stampWeek, 1)
   stamp.update(press('right'))
-  assert.equal(stamp.stampWeek,2)
+  assert.equal(stamp.stampWeek, 2)
 }
-console.log('Petal Post: Double Round independent frames, difficulty, Rush Hour, four courses and stamp navigation')
+console.log(
+  'Petal Post: Double Round independent frames, difficulty, Rush Hour, four courses and stamp navigation',
+)

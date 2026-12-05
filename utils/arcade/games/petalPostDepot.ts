@@ -158,7 +158,10 @@ export function readPetalSave(raw: unknown): PetalSave | null {
     homes,
     stamps,
     continued: r.continued === true,
-    difficulty: r.difficulty === 'gentle' || r.difficulty === 'busy' ? r.difficulty : 'brisk',
+    difficulty:
+      r.difficulty === 'gentle' || r.difficulty === 'busy'
+        ? r.difficulty
+        : 'brisk',
     valley,
     ...(r.cleared === 'normal' || r.cleared === 'true'
       ? { cleared: r.cleared }

@@ -50,7 +50,7 @@ try {
           game.offer = null
           game.startLevel(level)
         }, level)
-        for (const row of [36, 24, 12]) {
+        for (const row of [36, 30, 24, 21, 12]) {
           await page.evaluate((row) => {
             const big = window.__hedgehogs.filter((e) => !e.demo).at(-1)
               .game.big

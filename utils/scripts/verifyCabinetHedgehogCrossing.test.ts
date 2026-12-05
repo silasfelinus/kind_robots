@@ -585,3 +585,91 @@ console.log('verifyCabinetHedgehogCrossing: ok')
 console.log(
   'Hedgehog Crossing: continuous Ring Road and Fair, checkpoint retries, Pantry and resume',
 )
+
+// Drive the full 36 rows via the game's input-only pilot, with all fixtures and traffic live.
+for (const level of [5, 10]) {
+  let cleared = false
+  const outcomes: unknown[] = []
+  for (const seed of [4, 9, 17, 23]) {
+    const game = hedgehogCrossing.create({
+      rng: mulberry32(seed),
+      sound: { play: () => {} },
+      demo: false,
+      hiScore: 0,
+      selectScreen: true,
+    }) as unknown as {
+      startLevel(n: number): void
+      big: {
+        row: number
+        checkpoint: number
+        done: boolean
+        pilot(): InputFrame
+        tick: number
+      }
+      update(f: InputFrame): void
+      over: boolean
+      lives: number
+      pantryOpen: boolean
+    }
+    game.startLevel(level)
+    const big = game.big
+    let ticks = 0
+    for (; ticks < 12000 && !game.over && !game.pantryOpen; ticks++)
+      game.update(big.pilot())
+    outcomes.push({
+      seed,
+      ticks,
+      row: big.row,
+      checkpoint: big.checkpoint,
+      lives: game.lives,
+      done: big.done,
+    })
+    if (game.pantryOpen && big.done) {
+      cleared = true
+      break
+    }
+  }
+  console.log(
+    'Big Crossing input-only acceptance',
+    level,
+    JSON.stringify(outcomes),
+  )
+  assert.ok(
+    cleared,
+    'at least one full legal-input clear for Big Crossing ' + level,
+  )
+}
+{
+  const game = hedgehogCrossing.create({
+    rng: mulberry32(8),
+    sound: { play: () => {} },
+    demo: false,
+    hiScore: 0,
+  }) as unknown as {
+    pantry: { dash: number; time: number }
+    resetHedgehog(): void
+    readHop(f: InputFrame): void
+    hop: unknown
+    row: number
+    dashCool: number
+    dashReserve: boolean
+    hopWait: number
+    time: number
+  }
+  game.pantry.dash = 1
+  game.pantry.time = 1
+  game.resetHedgehog()
+  assert.ok(game.dashReserve)
+  const dash = emptyInput()
+  dash.pressed.b = true
+  game.readHop(dash)
+  assert.ok(game.hop && game.dashCool > 0 && game.dashReserve)
+  game.hop = null
+  game.hopWait = 0
+  game.row = 10
+  game.readHop(dash)
+  assert.ok(
+    game.hop && !game.dashReserve,
+    'second charge available before cooldown',
+  )
+}

@@ -145,3 +145,29 @@ export function readHedgeSave(raw: unknown): HedgeSave | null {
     golden,
   }
 }
+
+// Independent, time-addressable fixtures shared by physics, forecast and drawing.
+export function ringTraffic(tick: number) {
+  return Array.from({ length: 4 }, (_, i) => {
+    const angle = tick * 0.015 + (i * Math.PI) / 2
+    return {
+      x: 140 + 100 * Math.cos(angle),
+      row: 20.5 + 1.45 * Math.sin(angle),
+      angle,
+    }
+  })
+}
+export function carouselSeats(row: number, tick: number) {
+  return Array.from({ length: 3 }, (_, i) => {
+    const angle =
+      tick * (row % 2 ? 0.014 : -0.014) + (i * Math.PI * 2) / 3 + row * 0.4
+    return { x: 140 + 105 * Math.cos(angle), angle }
+  })
+}
+export function bumperTraffic(row: number, tick: number) {
+  return Array.from({ length: 3 }, (_, i) => {
+    const angle =
+      tick * (0.013 + (row % 3) * 0.003) + (i * Math.PI * 2) / 3 + row
+    return { x: 140 + 114 * Math.sin(angle), angle }
+  })
+}

@@ -267,34 +267,36 @@ onBeforeUnmount(() => {
             aria-label="Reader view"
             data-testid="tarot-view-tabs"
           >
-          <button
-            v-for="entry in VIEWS"
-            :key="entry.id"
-            class="tarot-nav-tab btn btn-xs shrink-0 whitespace-nowrap"
-            :class="view === entry.id ? 'btn-primary' : 'btn-ghost'"
-            type="button"
-            role="tab"
-            :aria-selected="view === entry.id"
-            @click="view = entry.id"
-          >
-            {{ entry.label }}
-          </button>
+            <button
+              v-for="entry in VIEWS"
+              :key="entry.id"
+              class="tarot-nav-tab btn btn-xs shrink-0 whitespace-nowrap"
+              :class="view === entry.id ? 'btn-primary' : 'btn-ghost'"
+              type="button"
+              role="tab"
+              :aria-selected="view === entry.id"
+              @click="view = entry.id"
+            >
+              {{ entry.label }}
+            </button>
           </div>
           <select
-          v-if="store.decks.length > 1"
-          class="select select-bordered select-xs w-auto max-w-44 shrink-0"
-          aria-label="Deck"
-          :value="store.activeDeckSlug"
-          @change="store.selectDeck(($event.target as HTMLSelectElement).value)"
-        >
-          <option
-            v-for="deck in store.decks"
-            :key="deck.slug"
-            :value="deck.slug"
+            v-if="store.decks.length > 1"
+            class="select select-bordered select-xs w-auto max-w-44 shrink-0"
+            aria-label="Deck"
+            :value="store.activeDeckSlug"
+            @change="
+              store.selectDeck(($event.target as HTMLSelectElement).value)
+            "
           >
-            {{ deck.title }}
-          </option>
-        </select>
+            <option
+              v-for="deck in store.decks"
+              :key="deck.slug"
+              :value="deck.slug"
+            >
+              {{ deck.title }}
+            </option>
+          </select>
           <span v-else class="badge badge-ghost badge-sm shrink-0">
             {{ store.activeDeck.title }}
           </span>
@@ -400,7 +402,9 @@ onBeforeUnmount(() => {
             </span>
           </button>
         </div>
-        <div class="tarot-navigation flex min-w-0 items-center gap-1 overflow-x-auto">
+        <div
+          class="tarot-navigation flex min-w-0 items-center gap-1 overflow-x-auto"
+        >
           <button
             v-if="reading"
             class="btn btn-primary btn-xs shrink-0"
@@ -473,7 +477,9 @@ onBeforeUnmount(() => {
           </button>
           <button
             class="btn btn-xs flex-1"
-            :class="readingPane === 'interpretation' ? 'btn-primary' : 'btn-ghost'"
+            :class="
+              readingPane === 'interpretation' ? 'btn-primary' : 'btn-ghost'
+            "
             type="button"
             :aria-pressed="readingPane === 'interpretation'"
             @click="readingPane = 'interpretation'"
@@ -497,7 +503,10 @@ onBeforeUnmount(() => {
           >
             {{ reading.title }} · {{ reading.subtitle }}
           </p>
-          <tarot-spread-stage class="min-h-0 flex-1" :reading="reading.reading" />
+          <tarot-spread-stage
+            class="min-h-0 flex-1"
+            :reading="reading.reading"
+          />
         </div>
         <article
           class="tarot-interpretation kr-pane-scroll rounded-2xl border border-primary/25 p-4 leading-relaxed lg:block"
@@ -505,7 +514,9 @@ onBeforeUnmount(() => {
           aria-live="polite"
           tabindex="0"
         >
-          <div class="mb-4 flex items-center gap-3 border-b border-primary/25 pb-3">
+          <div
+            class="mb-4 flex items-center gap-3 border-b border-primary/25 pb-3"
+          >
             <img
               :src="store.reader.portrait.src"
               :alt="store.reader.portrait.alt"

@@ -109,7 +109,7 @@
               {{ seat.alignment }}
             </p>
             <p class="sf-t-xs">
-              {{ index < humans ? 'Player ' + (index + 1) : 'CPU' }}
+              {{ index < humanCount ? 'Player ' + (index + 1) : 'CPU' }}
               {{ cityView.sealed[index] ? '· sealed' : '' }}
             </p>
           </div>
@@ -326,8 +326,8 @@ const hands = computed(() =>
   sfStarterDeal(journal.value.seed, journal.value.seats),
 )
 const picks = computed(() => journal.value.picks)
-const humans = computed(() => journal.value.humans)
-const seats = computed(() => journal.value.seats)
+const humanCount = computed(() => journal.value.humans)
+const seatCount = computed(() => journal.value.seats)
 const city = ref<SfCityGame | null>(null)
 const active = ref(0)
 const cover = ref(props.humans > 1)
@@ -382,7 +382,7 @@ function portrait(index: number) {
 }
 function pass(index: number) {
   active.value = index
-  cover.value = humans.value > 1 && index >= 0
+  cover.value = humanCount.value > 1 && index >= 0
   warning.value = ''
 }
 function pick(id: SignaturePowerId) {
@@ -392,7 +392,7 @@ function pick(id: SignaturePowerId) {
   )
     return
   picks.value.push(id)
-  if (picks.value.length < humans.value) {
+  if (picks.value.length < humanCount.value) {
     pass(picks.value.length)
     save()
     return
@@ -458,12 +458,13 @@ function seekReward() {
   if (!city.value) return
   const index = city.value.match.seats.findIndex(
     (_, seat) =>
-      seat < humans.value &&
+      seat < humanCount.value &&
       sfCityCpuCommand(sfCityView(city.value!, seat), seat) !== null,
   )
   if (index !== active.value) pass(index)
   if (index < 0)
-    for (let seat = humans.value; seat < seats.value; seat += 1) cpu(seat)
+    for (let seat = humanCount.value; seat < seatCount.value; seat += 1)
+      cpu(seat)
 }
 function seal() {
   if (!city.value || active.value < 0) return
@@ -485,13 +486,13 @@ function seal() {
   investment.value = {}
   selected.value = null
   const next = city.value.match.bids.findIndex(
-    (bid, seat) => seat < humans.value && bid === null,
+    (bid, seat) => seat < humanCount.value && bid === null,
   )
   if (next >= 0) {
     pass(next)
     return
   }
-  for (let seat = humans.value; seat < seats.value; seat += 1) cpu(seat)
+  for (let seat = humanCount.value; seat < seatCount.value; seat += 1) cpu(seat)
   if (!apply({ type: 'resolve' })) {
     warning.value = 'Not all bids are sealed.'
     return
@@ -567,11 +568,12 @@ onMounted(() => {
       if (!city.value) pass(picks.value.length)
       else if (city.value.match.phase === 'bid') {
         const nextSeat = city.value.match.bids.findIndex(
-          (bid, seat) => seat < humans.value && bid === null,
+          (bid, seat) => seat < humanCount.value && bid === null,
         )
         if (nextSeat >= 0) pass(nextSeat)
         else {
-          for (let seat = humans.value; seat < seats.value; seat += 1) cpu(seat)
+          for (let seat = humanCount.value; seat < seatCount.value; seat += 1)
+            cpu(seat)
           if (apply({ type: 'resolve' })) {
             active.value = -1
             seekReward()

@@ -192,7 +192,11 @@
                 {{ earth.current.speaker }} · {{ earth.position }}
               </p>
               <h3 class="text-lg font-black leading-snug sm:text-2xl">
-                {{ packetOpen && earth.packet ? earth.packet.title : earth.current.title }}
+                {{
+                  packetOpen && earth.packet
+                    ? earth.packet.title
+                    : earth.current.title
+                }}
               </h3>
               <p
                 class="mt-2 max-h-28 overflow-auto text-xs leading-relaxed sm:text-sm"
@@ -215,7 +219,9 @@
             :aria-pressed="packetOpen"
             @click="packetOpen = !packetOpen"
           >
-            {{ packetOpen ? 'Return to the main encounter' : earth.packet?.title }}
+            {{
+              packetOpen ? 'Return to the main encounter' : earth.packet?.title
+            }}
           </button>
           <div
             v-if="packetOpen && earth.packet"
@@ -224,9 +230,15 @@
             <p v-if="earth.packetChoice" role="status" class="text-sm">
               {{ earth.packetChoice.outcome }}
             </p>
-            <p v-if="earth.trainRewards.trainToken" class="text-xs">Brass transit token earned</p>
-            <p v-if="earth.trainRewards.trainRouteSlip" class="text-xs">Annotated route slip earned</p>
-            <p v-if="earth.trainRewards.trainEchoFragment" class="text-xs">Train echo fragment earned</p>
+            <p v-if="earth.trainRewards.trainToken" class="text-xs">
+              Brass transit token earned
+            </p>
+            <p v-if="earth.trainRewards.trainRouteSlip" class="text-xs">
+              Annotated route slip earned
+            </p>
+            <p v-if="earth.trainRewards.trainEchoFragment" class="text-xs">
+              Train echo fragment earned
+            </p>
           </div>
           <memory-dungeon-choice-hand
             v-if="packetOpen && earth.packet && !earth.packetChoice"
@@ -338,7 +350,12 @@ const emit = defineEmits<{
 const failedArt = reactive(new Set<string>())
 const earth = useMemoryEarthStore()
 const packetOpen = ref(false)
-watch(() => [earth.active, earth.position], () => { packetOpen.value = false })
+watch(
+  () => [earth.active, earth.position],
+  () => {
+    packetOpen.value = false
+  },
+)
 const sublevel = useMemorySublevelStore()
 
 function symbolFor(kind: OverworldKind): string {

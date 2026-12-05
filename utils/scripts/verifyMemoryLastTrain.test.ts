@@ -9,6 +9,19 @@ import {
   restoreVerifiedTrainProgress,
 } from '../memoryDungeon/lastTrain'
 
+import {
+  EARTH_PACKETS,
+  earthPacketAt,
+  earthPacketEcho,
+  earthPacketLedgers,
+} from '../memoryDungeon/earthPackets'
+import {
+  compactEarthJournal,
+  replayEarthJournal,
+  type EarthJournalAction,
+} from '../memoryDungeon/earthJournal'
+import { worldEvent } from '../memoryDungeon/overworldEventCatalog'
+
 const scenes = Object.keys(TRAIN_CHOICES) as (keyof typeof TRAIN_CHOICES)[]
 assert.equal(scenes.length, 4)
 assert.equal(new Set(scenes.flatMap((scene) => TRAIN_CHOICES[scene])).size, 12)
@@ -200,39 +213,76 @@ assert.deepEqual(
   recoveredDay,
 )
 
-import { EARTH_PACKETS, earthPacketAt, earthPacketEcho, earthPacketLedgers } from '../memoryDungeon/earthPackets'
-import { compactEarthJournal, replayEarthJournal, type EarthJournalAction } from '../memoryDungeon/earthJournal'
-import { worldEvent } from '../memoryDungeon/overworldEventCatalog'
-
 assert.equal(EARTH_PACKETS.length, 8)
-assert.equal(new Set(EARTH_PACKETS.flatMap((p) => p.choices.map((c) => c.id))).size, 24)
+assert.equal(
+  new Set(EARTH_PACKETS.flatMap((p) => p.choices.map((c) => c.id))).size,
+  24,
+)
 for (const packet of EARTH_PACKETS) {
   const event = worldEvent(packet.world, packet.key)
   assert.ok(event, packet.title + ': existing location')
   assert.equal(earthPacketAt(packet.world, packet.key), packet)
-  assert.ok(packet.choices.every((choice) => !event.choices.some((main) => main.id === choice.id)))
+  assert.ok(
+    packet.choices.every(
+      (choice) => !event.choices.some((main) => main.id === choice.id),
+    ),
+  )
   const route: EarthJournalAction[] = []
   const [x, y] = packet.key.split(',').map(Number) as [number, number]
-  for (let col = 2; col <= x; col++) route.push({ type: 'travel', key: col + ',1' })
-  for (let row = 2; row <= y; row++) route.push({ type: 'travel', key: x + ',' + row })
+  for (let col = 2; col <= x; col++)
+    route.push({ type: 'travel', key: col + ',1' })
+  for (let row = 2; row <= y; row++)
+    route.push({ type: 'travel', key: x + ',' + row })
   const before = replayEarthJournal(packet.world, route)!
   assert.ok(before)
   assert.equal(before.packetChoices, undefined)
   for (const choice of packet.choices) {
-    const action = { type: 'packet', key: packet.key, choiceId: choice.id } as const
+    const action = {
+      type: 'packet',
+      key: packet.key,
+      choiceId: choice.id,
+    } as const
     const saved = [...route, action]
     const after = replayEarthJournal(packet.world, saved)!
     assert.ok(after)
-    assert.deepEqual(after.progress, before.progress, 'optional packet cannot affect main campaign')
+    assert.deepEqual(
+      after.progress,
+      before.progress,
+      'optional packet cannot affect main campaign',
+    )
     assert.equal(after.packetChoices?.[packet.scene], choice.id)
-    assert.deepEqual(replayEarthJournal(packet.world, JSON.parse(JSON.stringify(saved))), after)
-    assert.equal(replayEarthJournal(packet.world, [action]), null, 'unvisited packet cannot resolve')
-    assert.equal(replayEarthJournal(packet.world, [...saved, action]), null, 'duplicate packet action')
-    assert.equal(replayEarthJournal(packet.world, [...route, { ...action, choiceId: 'forged' }]), null)
-    assert.equal(replayEarthJournal(packet.world === 'e03' ? 'e04' : 'e03', saved), null, 'wrong world')
+    assert.deepEqual(
+      replayEarthJournal(packet.world, JSON.parse(JSON.stringify(saved))),
+      after,
+    )
+    assert.equal(
+      replayEarthJournal(packet.world, [action]),
+      null,
+      'unvisited packet cannot resolve',
+    )
+    assert.equal(
+      replayEarthJournal(packet.world, [...saved, action]),
+      null,
+      'duplicate packet action',
+    )
+    assert.equal(
+      replayEarthJournal(packet.world, [
+        ...route,
+        { ...action, choiceId: 'forged' },
+      ]),
+      null,
+    )
+    assert.equal(
+      replayEarthJournal(packet.world === 'e03' ? 'e04' : 'e03', saved),
+      null,
+      'wrong world',
+    )
     const compacted = compactEarthJournal(packet.world, saved)
     assert.ok(compacted)
-    assert.deepEqual(replayEarthJournal(packet.world, compacted)?.packetChoices, after.packetChoices)
+    assert.deepEqual(
+      replayEarthJournal(packet.world, compacted)?.packetChoices,
+      after.packetChoices,
+    )
   }
 }
 const packetLedgers = earthPacketLedgers(

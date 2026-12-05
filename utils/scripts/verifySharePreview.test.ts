@@ -201,16 +201,21 @@ for (const route of ['/silas', '/privacy', '/register']) {
   assert.ok(locs.includes(`https://kindrobots.org${route}`), route)
   assert.ok(existsSync(repoPath(`content${route}.md`)), `${route} page`)
 }
-// Standalone public games are listed and each has a real page and an arcade tab.
+// Standalone public experiences have a real page and their assigned nav tab.
 for (const route of STANDALONE_GAME_PATHS) {
   assert.ok(locs.includes(`https://kindrobots.org${route}`), route)
   const slug = route.replace('/play/', '')
   assert.ok(existsSync(repoPath(`pages/play/${slug}.vue`)), `${route} page`)
   assert.ok(
-    existsSync(repoPath(`content/channels/arcade/${slug}.md`)),
-    `${route} arcade tab`,
+    existsSync(
+      repoPath(
+        `content/channels/${slug === 'hybridizer' ? 'projects' : 'arcade'}/${slug}.md`,
+      ),
+    ),
+    `${route} navigation tab`,
   )
 }
+assert.equal(existsSync(repoPath('content/channels/arcade/hybridizer.md')), false)
 // Every arcade tab backed by its own play page is in the sitemap, so a new
 // public game can't ship invisible to search (Slime City, Monstrique and
 // Hybridizer were missing until 2026-11-21 PT). A role-gated tab is the

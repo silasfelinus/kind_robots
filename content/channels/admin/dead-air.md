@@ -2,6 +2,7 @@
 contentType: tab
 channelKey: admin
 tabKey: dead-air
+parentTabKey: retired
 label: Dead Air
 title: Dead Air · Private Cinema
 subtitle: Screen and review each original fictional broadcast

@@ -1,7 +1,8 @@
 ---
 contentType: tab
-channelKey: projects
+channelKey: admin
 tabKey: k8-wildlife
+parentTabKey: retired
 label: K8 Wildlife
 title: K8 Wildlife Portfolio
 subtitle: Eleven animals. One very real risk dial.
@@ -11,6 +12,7 @@ icon: kind-icon:sparkles
 image: https://raw.githubusercontent.com/silasfelinus/critical-mass/main/admin/public/k8-animals/02-sloth.webp
 route: /k8-wildlife
 sort: 62
+requiredRole: ADMIN
 tutorial:
   title: K8 Wildlife Portfolio
   body: >-

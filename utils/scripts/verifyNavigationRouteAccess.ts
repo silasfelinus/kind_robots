@@ -295,12 +295,12 @@ assert.equal(
 assert.equal(isSuperkateServicesViewer({ username: 'other' }, true), true)
 assert.equal(isSuperkateServicesViewer({ username: 'other' }), false)
 assert.match(
-  readFileSync('content/channels/projects/k8-wildlife.md', 'utf8'),
+  readFileSync('content/channels/admin/k8-wildlife.md', 'utf8'),
   /\nroute:\s*\/k8-wildlife\n/,
-  'The wildlife tab must remain inside Projects.',
+  'The retired wildlife tab retains its original route.',
 )
 assert.doesNotMatch(
-  readFileSync('content/channels/projects/k8-wildlife.md', 'utf8'),
+  readFileSync('content/channels/admin/k8-wildlife.md', 'utf8'),
   /allowDirectAccess:\s*true/,
   'The private wildlife project must not opt into public direct-link bypass.',
 )
@@ -308,6 +308,11 @@ assert.doesNotMatch(
 const middlewareSource = readFileSync(
   'middleware/navigation-access.global.ts',
   'utf8',
+)
+assert.match(
+  middlewareSource,
+  /to\.path === '\/k8-wildlife'\)[\s\S]*?isSuperkateServicesViewer\(userStore\.user, userStore\.isAdmin\)/,
+  'Retiring wildlife must preserve the existing private owner direct link.',
 )
 assert.match(
   middlewareSource,

@@ -2,6 +2,7 @@
 contentType: tab
 channelKey: admin
 tabKey: lora-studio
+parentTabKey: retired
 label: LoRA Studio
 title: LoRA Studio
 subtitle: Train, sample and manage site LoRAs

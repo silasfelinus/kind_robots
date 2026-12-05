@@ -2,6 +2,7 @@
 contentType: tab
 channelKey: admin
 tabKey: emperor-art-review
+parentTabKey: retired
 label: Emperor Art Review
 title: Emperor of Dust Art Review
 subtitle: Original private ending images and durable delivery status

@@ -93,7 +93,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
     if (!access.matched || access.allowed) return
 
     if (
-      to.path === '/abode-desk' &&
+      (to.path === '/abode-desk' || to.path === '/k8-wildlife') &&
       isSuperkateServicesViewer(userStore.user, userStore.isAdmin)
     ) {
       return

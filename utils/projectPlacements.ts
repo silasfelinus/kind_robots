@@ -33,7 +33,7 @@ export const PROJECT_PLACEMENTS: Record<string, ProjectPlacement> = {
     route: '/admin/every-villain-tactics',
   },
   hybridizer: {
-    channelKey: 'arcade',
+    channelKey: 'projects',
     tabKey: 'hybridizer',
     route: '/play/hybridizer',
   },

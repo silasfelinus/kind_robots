@@ -44,14 +44,14 @@ try {
             path: path.join(shots, name + '-' + width + '.png'),
           })
       }
-      for (const level of [11, 13, 16, 18]) {
+      for (const level of [11, 13, 16, 18,21,23,26,28]) {
         await page.evaluate((level) => {
           const game = window.__hedgehogs.filter((e) => !e.demo).at(-1).game
           game.startLevel(level)
         }, level)
         await snapshot('country-' + level)
       }
-      for (const level of [5, 10, 15, 20]) {
+      for (const level of [5, 10, 15, 20,25,30]) {
         await page.evaluate((level) => {
           const game = window.__hedgehogs.filter((e) => !e.demo).at(-1).game
           game.offer = null

@@ -2,7 +2,7 @@ import type { LaneSpec } from './lanes'
 export const BIG_START = 36
 export const BIG_CHECKPOINTS = [36, 24, 12] as const
 export const BIG_TIME = 60 * 55
-export type BigKind = 'ring' | 'fair' | 'bridge' | 'harvest'
+export type BigKind = 'ring' | 'fair' | 'bridge' | 'harvest' | 'thaw' | 'flood'
 const road = (
   row: number,
   kind: LaneSpec['kind'],
@@ -109,6 +109,8 @@ export const BIG_CROSSINGS = {
       ),
     ],
   },
+  thaw:{title:'THE THAW',lanes:[...Array.from({length:10},(_,i)=>road(35-i,i%2?'plough':'skater',.45,2)), ...[23,22,21,20,19,17,16,15,14,13,10,9,8,7,5,4,3].map(row=>ride(row,row%2?'floe':'ice',row%2?.3:0))]},
+  flood:{title:'THE FLOOD',lanes:[...Array.from({length:10},(_,i)=>road(35-i,i%3?'car':'branch',.4,2)), ...[23,22,21,20,19,17,16,15,14,13,10,9,8,7,5,4,3].map(row=>ride(row,row%3===0?'rope':'rapids',row%3===0?0:.6))]},
 } satisfies Record<BigKind, { title: string; lanes: LaneSpec[] }>
 // No production state mutation: a compact, versioned region-start resume record.
 export const PANTRY = [

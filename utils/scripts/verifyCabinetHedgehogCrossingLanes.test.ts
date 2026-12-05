@@ -690,3 +690,24 @@ console.log('verifyCabinetHedgehogCrossingLanes: ok')
     assert.ok(big.done, 'full scrolling country crossing')
   }
 }
+
+{
+  const winter=play(4,21),gorge=play(4,26)
+  assert.ok(winter.lanes.some(l=>l.kind==='floe'))
+  assert.ok(winter.lanes.some(l=>l.kind==='plough'))
+  assert.ok(gorge.lanes.some(l=>l.kind==='waterfall'))
+  assert.ok(gorge.lanes.some(l=>l.kind==='rope'))
+  assert.equal(specialFor(23)?.kind,'lantern')
+  assert.equal(specialFor(28)?.kind,'rescue')
+  assert.notEqual(crossingMusic(21,false),crossingMusic(21,true))
+  assert.notEqual(crossingMusic(21,false),crossingMusic(26,false))
+  for(const level of [25,30]){
+    const game=play(4,level) as Game & {big:{kind:string;pilot():InputFrame;done:boolean;row:number}|null}
+    const big=game.big!
+    assert.equal(big.kind,level===25?'thaw':'flood')
+    let ticks=0
+    for(;ticks<12000&&!game.over&&game.level===level;ticks++)game.update(big.pilot())
+    console.log('Storm Big Crossing input-only',{level,ticks,row:big.row,done:big.done,lives:game.lives})
+    assert.ok(big.done,'full scrolling storm crossing')
+  }
+}

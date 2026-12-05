@@ -317,7 +317,8 @@ export function sfResolveBidPower(
   const player = match.seats[seat]!
   const power = SF_BID_POWERS.find(
     (entry) =>
-      entry.id === bid.signature && entry.identity === sfSlotOwner(match, seat, entry.tier),
+      entry.id === bid.signature &&
+      entry.identity === sfSlotOwner(match, seat, entry.tier),
   )
   const effect = power?.[match.bidFaces[seat] ?? 'hero']
   if (

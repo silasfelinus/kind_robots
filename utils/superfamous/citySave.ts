@@ -96,7 +96,11 @@ function validCommand(value: unknown): value is SfCityCommand {
     case 'encounter':
       return id(value.rewardId) && (value.option === 0 || value.option === 1)
     case 'signature-borrow':
-      return id(value.rewardId) && SF_NPC_DECK.some((npc) => npc.signature === value.identity) && integer(value.tier, 1, 3)
+      return (
+        id(value.rewardId) &&
+        SF_NPC_DECK.some((npc) => npc.signature === value.identity) &&
+        integer(value.tier, 1, 3)
+      )
     case 'gear':
     case 'signature-fallback':
       return id(value.rewardId)

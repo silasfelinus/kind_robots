@@ -224,21 +224,70 @@
             }}
           </button>
           <div
-            v-if="packetOpen && earth.packet"
-            class="kr-scroll min-h-0 flex-[0_1_auto] overflow-y-auto p-2"
+            class="kr-scroll min-h-0 flex-[0_1_auto] overflow-y-auto p-2 empty:hidden sm:p-3"
           >
-            <p v-if="earth.packetChoice" role="status" class="text-sm">
-              {{ earth.packetChoice.outcome }}
-            </p>
-            <p v-if="earth.trainRewards.trainToken" class="text-xs">
-              Brass transit token earned
-            </p>
-            <p v-if="earth.trainRewards.trainRouteSlip" class="text-xs">
-              Annotated route slip earned
-            </p>
-            <p v-if="earth.trainRewards.trainEchoFragment" class="text-xs">
-              Train echo fragment earned
-            </p>
+            <template v-if="packetOpen && earth.packet">
+              <p v-if="earth.packetChoice" role="status" class="text-sm">
+                {{ earth.packetChoice.outcome }}
+              </p>
+              <p v-if="earth.trainRewards.trainToken" class="text-xs">
+                Brass transit token earned
+              </p>
+              <p v-if="earth.trainRewards.trainRouteSlip" class="text-xs">
+                Annotated route slip earned
+              </p>
+              <p v-if="earth.trainRewards.trainEchoFragment" class="text-xs">
+                Train echo fragment earned
+              </p>
+            </template>
+            <template v-else>
+              <p
+                v-if="earth.notice"
+                class="mb-2 rounded-lg bg-[#33443d] p-2 text-xs"
+                role="status"
+              >
+                {{ earth.notice }}
+              </p>
+              <div
+                v-if="earth.chosen"
+                class="rounded-xl border border-[#8ab49e] bg-[#2b443f] p-3"
+                data-testid="memory-earth-consequence"
+              >
+                <p
+                  class="text-[10px] font-black uppercase tracking-wider text-[#bce9c8]"
+                >
+                  Remembered consequence
+                </p>
+                <p class="mt-1 text-sm leading-relaxed">
+                  {{ earth.chosen.outcome }}
+                </p>
+              </div>
+              <div
+                v-if="earth.readyToLeave"
+                class="mt-2 rounded-xl border border-[#eac68a]/60 bg-[#504033] p-2"
+              >
+                <p class="mb-2 text-xs text-[#ffe9bf]">
+                  You have witnessed the city, both photographs and the crossing.
+                  The rest of the map remains explorable.
+                </p>
+                <button
+                  type="button"
+                  class="btn btn-sm w-full border-[#ffdc99] bg-[#d4a963] font-black text-[#1f252b]"
+                  data-testid="memory-earth-finish"
+                  @click="earth.conclude()"
+                >
+                  {{
+                    earth.completed
+                      ? earth.active === 'e03'
+                        ? 'Return to the changed city'
+                        : 'The crossing is remembered'
+                      : earth.active === 'e03'
+                        ? 'Follow the impossible tide'
+                        : 'Commit the crossing to memory'
+                  }}
+                </button>
+              </div>
+            </template>
           </div>
           <memory-dungeon-choice-hand
             v-if="packetOpen && earth.packet && !earth.packetChoice"
@@ -248,57 +297,6 @@
             testid-prefix="memory-earth-packet-choice"
             @play="(choice) => earth.choosePacket(choice.id)"
           />
-          <div
-            v-if="!packetOpen"
-            class="kr-scroll min-h-0 flex-[0_1_auto] overflow-y-auto p-2 empty:hidden sm:p-3"
-          >
-            <p
-              v-if="earth.notice"
-              class="mb-2 rounded-lg bg-[#33443d] p-2 text-xs"
-              role="status"
-            >
-              {{ earth.notice }}
-            </p>
-            <div
-              v-if="earth.chosen"
-              class="rounded-xl border border-[#8ab49e] bg-[#2b443f] p-3"
-              data-testid="memory-earth-consequence"
-            >
-              <p
-                class="text-[10px] font-black uppercase tracking-wider text-[#bce9c8]"
-              >
-                Remembered consequence
-              </p>
-              <p class="mt-1 text-sm leading-relaxed">
-                {{ earth.chosen.outcome }}
-              </p>
-            </div>
-            <div
-              v-if="earth.readyToLeave"
-              class="mt-2 rounded-xl border border-[#eac68a]/60 bg-[#504033] p-2"
-            >
-              <p class="mb-2 text-xs text-[#ffe9bf]">
-                You have witnessed the city, both photographs and the crossing.
-                The rest of the map remains explorable.
-              </p>
-              <button
-                type="button"
-                class="btn btn-sm w-full border-[#ffdc99] bg-[#d4a963] font-black text-[#1f252b]"
-                data-testid="memory-earth-finish"
-                @click="earth.conclude()"
-              >
-                {{
-                  earth.completed
-                    ? earth.active === 'e03'
-                      ? 'Return to the changed city'
-                      : 'The crossing is remembered'
-                    : earth.active === 'e03'
-                      ? 'Follow the impossible tide'
-                      : 'Commit the crossing to memory'
-                }}
-              </button>
-            </div>
-          </div>
           <memory-dungeon-choice-hand
             v-if="!packetOpen && !earth.chosen"
             class="shrink-0"

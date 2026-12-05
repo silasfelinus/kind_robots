@@ -5,11 +5,14 @@ import {
   chess960BackRank,
   createGame,
   initialPosition,
+  isDeadPosition,
   legalMoves,
   parseFen,
   playMove,
+  replayChess,
   repetitionKey,
   toFen,
+  type ChessCommand,
   type Position,
 } from '../checkmateChaos/chess'
 
@@ -92,4 +95,88 @@ for (let cycle = 0; cycle < 4; cycle++) {
 }
 assert.deepEqual(game.result, { kind: 'draw', reason: 'fivefold' })
 assert.equal(toFen(standard), toFen(initialPosition('classic')))
+const locked = parseFen(
+  '4k3/8/8/p1p1p1p1/P1P1P1P1/8/8/4K3 w - - 0 1',
+)
+assert.ok(isDeadPosition(locked))
+assert.deepEqual(createGame(locked).result, {
+  kind: 'draw',
+  reason: 'dead-material',
+})
+const openWall = parseFen('4k3/8/8/p1p1p1p1/P1P1P3/8/8/4K3 w - - 0 1')
+assert.ok(!isDeadPosition(openWall))
+assert.ok(!isDeadPosition(parseFen('4k3/8/8/8/8/8/P7/4K3 w - - 0 1')))
+assert.ok(!isDeadPosition(parseFen('4k3/8/8/8/8/8/8/2NNK3 w - - 0 1')))
+assert.ok(isDeadPosition(parseFen('4k3/8/8/8/8/8/8/2B1K3 w - - 0 1')))
+
+for (const position of [standard, initialPosition('960', 73)]) {
+  let direct = createGame(position)
+  const commands: ChessCommand[] = []
+  const original = JSON.stringify(direct)
+  for (let ply = 0; ply < 20 && !direct.result; ply++) {
+    const choices = legalMoves(direct.position)
+    const move = choices[(ply * 17 + 5) % choices.length]!
+    commands.push({ kind: 'move', move })
+    direct = playMove(direct, move)
+  }
+  const log = { version: 1 as const, initialFen: toFen(position), commands }
+  const restored = JSON.parse(JSON.stringify(log)) as typeof log
+  assert.deepEqual(replayChess(restored), direct)
+  assert.deepEqual(replayChess(log), replayChess(log))
+  assert.equal(JSON.stringify(createGame(position)), original)
+  assert.throws(() =>
+    replayChess({
+      ...log,
+      commands: [{ kind: 'move', move: { from: 0, to: 0 } }],
+    }),
+  )
+  if (!direct.result) {
+    const resigned = replayChess({
+      ...log,
+      commands: [...commands, { kind: 'resign', color: 1 }],
+    })
+    assert.deepEqual(resigned.result, { kind: 'resignation', winner: -1 })
+    assert.throws(() =>
+      replayChess({
+        ...log,
+        commands: [
+          ...commands,
+          { kind: 'agree-draw' },
+          { kind: 'resign', color: 1 },
+        ],
+      }),
+    )
+  }
+}
+
+const replayCastle = parseFen('4k3/8/8/8/8/8/8/5KR1 w G - 0 1')
+const castle = legalMoves(replayCastle).find((move) => move.castle === 'king')!
+assert.deepEqual(
+  replayChess({
+    version: 1,
+    initialFen: toFen(replayCastle),
+    commands: [{ kind: 'move', move: castle }],
+  }),
+  playMove(createGame(replayCastle), castle),
+)
+
+const fifty = parseFen('4k3/8/8/8/8/8/8/R3K3 w - - 99 1')
+const quietMove = legalMoves(fifty).find((move) => move.from === 112)!
+assert.ok(canClaimDraw(createGame(fifty), quietMove))
+assert.deepEqual(
+  replayChess({
+    version: 1,
+    initialFen: toFen(fifty),
+    commands: [{ kind: 'claim-draw', intendedMove: quietMove }],
+  }).result,
+  { kind: 'draw', reason: 'claim' },
+)
+assert.deepEqual(
+  createGame(parseFen('4k3/8/8/8/8/8/8/R3K3 w - - 150 1')).result,
+  { kind: 'draw', reason: '75-move' },
+)
+assert.deepEqual(
+  createGame(parseFen('7k/6Q1/6K1/8/8/8/8/8 b - - 150 1')).result,
+  { kind: 'checkmate', winner: 1 },
+)
 console.log('Checkmate Chaos classic and Chess960 fixtures passed')

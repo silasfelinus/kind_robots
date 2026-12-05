@@ -1,0 +1,190 @@
+import {
+  applyHumanCommand, applyNextCpuCommand, createMatch, matchPlayerView,
+  type MatchConfig, type MatchRecord, type MatchRules, type MatchSeat,
+} from '../../utils/multiplayer/match'
+
+type RecordData = MatchRecord<unknown, unknown>
+type Rules = MatchRules<unknown, unknown, unknown, unknown>
+export type OnlineStatus = 'lobby' | 'playing' | 'finished' | 'resigned'
+export interface OnlineMatch {
+  version: 1
+  id: string
+  game: string
+  owner: number
+  config: MatchConfig
+  accepted: number[]
+  status: OnlineStatus
+  record: RecordData | null
+  resignedSeat: string | null
+}
+export interface StoredOnlineMatch {
+  revision: number
+  match: OnlineMatch
+}
+export interface OnlineMatchStore {
+  create(match: OnlineMatch): Promise<void>
+  get(id: string): Promise<StoredOnlineMatch | null>
+  compareAndSwap(id: string, revision: number, match: OnlineMatch): Promise<boolean>
+  list(userId: number): Promise<StoredOnlineMatch[]>
+}
+export type ResolveRules = (game: string) => Rules | null
+export class OnlineMatchError extends Error {
+  constructor(readonly code: 'not-found' | 'forbidden' | 'invalid' | 'conflict' | 'not-ready' | 'incompatible' | 'illegal-action') {
+    super(code)
+  }
+}
+const fail = (code: OnlineMatchError['code']): never => { throw new OnlineMatchError(code) }
+const validUser = (id: number) => Number.isSafeInteger(id) && id > 0
+const member = (match: OnlineMatch, user: number) =>
+  match.config.seats.find((seat) => seat.kind === 'human' && seat.userId === user)
+function requireRules(resolve: ResolveRules, match: OnlineMatch): Rules {
+  const rules = resolve(match.game)
+  if (!rules || rules.rulesVersion !== match.config.rulesVersion || rules.contentVersion !== match.config.contentVersion)
+    return fail('incompatible')
+  return rules
+}
+function projection(stored: StoredOnlineMatch, user: number, resolve: ResolveRules, since = 0) {
+  const match = stored.match
+  const seat = member(match, user)
+  if (!seat) return fail('not-found')
+  const game = match.record ? matchPlayerView(match.record, requireRules(resolve, match), user) : null
+  const revision = match.record?.revision ?? 0
+  return {
+    id: match.id,
+    game: match.game,
+    storageRevision: stored.revision,
+    revision,
+    status: match.status,
+    seatId: seat.id,
+    owner: match.owner === user,
+    accepted: match.accepted.includes(user),
+    seats: match.config.seats.map((entry) => ({
+      id: entry.id, kind: entry.kind,
+      accepted: entry.kind === 'cpu' || match.accepted.includes(entry.userId),
+    })),
+    // Do not expose arbitrary command history: it may contain private card IDs.
+    missedActions: Math.max(0, revision - Math.min(revision, Math.max(0, since))),
+    turn: match.status === 'lobby' ? 'invited' : match.status !== 'playing' ? 'finished' : game?.status ?? 'waiting',
+    board: game?.board ?? null,
+    legalActions: match.status === 'playing' ? game?.legalActions ?? [] : [],
+    result: game?.result ?? null,
+    resignedSeat: match.resignedSeat,
+  }
+}
+
+/** Authenticated caller IDs and server-generated match IDs/seeds are mandatory.
+ * Store methods must be server-only. Every accepted move (including each CPU
+ * move) commits via CAS before the next one can be attempted.
+ */
+export function onlineMatchService(store: OnlineMatchStore, resolve: ResolveRules) {
+  async function load(id: string, user: number) {
+    const row = await store.get(id)
+    if (!row || !member(row.match, user)) return fail('not-found')
+    return row
+  }
+  async function commit(row: StoredOnlineMatch, next: OnlineMatch) {
+    if (!await store.compareAndSwap(next.id, row.revision, next)) return fail('conflict')
+    return { revision: row.revision + 1, match: next }
+  }
+  async function create(id: string, game: string, owner: number, opponents: readonly (number | 'cpu')[], seed: number) {
+    const rules = resolve(game)
+    if (!rules || !validUser(owner) || opponents.length < 1 || opponents.length > 3 ||
+      opponents.some((user) => user !== 'cpu' && !validUser(user)) ||
+      new Set([owner, ...opponents.filter((user) => user !== 'cpu')]).size !== 1 + opponents.filter((user) => user !== 'cpu').length ||
+      !/^[a-zA-Z0-9_-]{1,128}$/.test(id) || !Number.isSafeInteger(seed))
+      return fail('invalid')
+    const seats: MatchSeat[] = [
+      { id: 'seat-0', kind: 'human', userId: owner },
+      ...opponents.map((user, index): MatchSeat => user === 'cpu'
+        ? { id: 'seat-' + (index + 1), kind: 'cpu' }
+        : { id: 'seat-' + (index + 1), kind: 'human', userId: user }),
+    ]
+    const config = { id, game, seed, seats, rulesVersion: rules.rulesVersion, contentVersion: rules.contentVersion }
+    const match: OnlineMatch = { version: 1, id, game, owner, config, accepted: [owner], status: 'lobby', record: null, resignedSeat: null }
+    await store.create(match)
+    return projection({ revision: 0, match }, owner, resolve)
+  }
+  async function get(id: string, user: number, since = 0) {
+    if (!Number.isSafeInteger(since) || since < 0) return fail('invalid')
+    return projection(await load(id, user), user, resolve, since)
+  }
+  async function list(user: number) {
+    return (await store.list(user)).filter((row) => member(row.match, user)).map((row) =>
+      projection(row, user, resolve, row.match.record?.revision ?? 0))
+  }
+  async function accept(id: string, user: number) {
+    const row = await load(id, user)
+    if (row.match.accepted.includes(user)) return projection(row, user, resolve)
+    if (row.match.status !== 'lobby') return fail('not-ready')
+    const next = structuredClone(row.match)
+    next.accepted.push(user)
+    return projection(await commit(row, next), user, resolve)
+  }
+  async function start(id: string, user: number) {
+    const row = await load(id, user)
+    const match = row.match
+    if (match.owner !== user) return fail('forbidden')
+    if (match.status !== 'lobby') return projection(row, user, resolve)
+    if (match.config.seats.some((seat) => seat.kind === 'human' && !match.accepted.includes(seat.userId))) return fail('not-ready')
+    const next = structuredClone(match)
+    next.record = createMatch(next.config, requireRules(resolve, next))
+    next.status = 'playing'
+    await commit(row, next)
+    await drainCpu(id)
+    return get(id, user)
+  }
+  function afterMove(match: OnlineMatch, record: RecordData, rules: Rules) {
+    return { ...match, record, status: rules.terminalResult(record.state) === null ? 'playing' as const : 'finished' as const }
+  }
+  async function command(id: string, user: number, input: { expectedRevision: number; requestId: string; command: unknown }) {
+    // Retry the CAS when a simultaneous CPU or human action wins. The shared
+    // engine checks the original request ID before the revision check.
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const row = await load(id, user)
+      const match = row.match
+      if (!match.record || (match.status !== 'playing' && match.status !== 'finished')) return fail('not-ready')
+      const rules = requireRules(resolve, match)
+      const result = applyHumanCommand(match.record, rules, user, { ...input, matchId: id, game: match.game })
+      if (!result.ok) return fail(result.error === 'stale-revision' || result.error === 'request-conflict' ? 'conflict' : 'illegal-action')
+      if (result.duplicate) {
+        await drainCpu(id)
+        return get(id, user, input.expectedRevision)
+      }
+      if (await store.compareAndSwap(id, row.revision, afterMove(match, result.record, rules))) {
+        await drainCpu(id)
+        return get(id, user, input.expectedRevision)
+      }
+    }
+    return fail('conflict')
+  }
+  /** Server-owned job/command continuation. A process crash leaves the next
+   * CPU action runnable, not an uncommitted chain of moves.
+   */
+  async function drainCpu(id: string, budget = 64) {
+    if (!Number.isSafeInteger(budget) || budget < 1 || budget > 256) return fail('invalid')
+    for (let i = 0; i < budget; i++) {
+      const row = await store.get(id)
+      if (!row || row.match.status !== 'playing' || !row.match.record) return
+      const rules = requireRules(resolve, row.match)
+      const result = applyNextCpuCommand(row.match.record, rules)
+      if (!result) return
+      if (!result.ok) return fail('illegal-action')
+      await store.compareAndSwap(id, row.revision, afterMove(row.match, result.record, rules))
+    }
+  }
+  async function resign(id: string, user: number) {
+    const row = await load(id, user)
+    if (row.match.status === 'resigned') return projection(row, user, resolve)
+    if (row.match.status !== 'playing' && row.match.status !== 'lobby') return fail('not-ready')
+    const next: OnlineMatch = { ...row.match, status: 'resigned', resignedSeat: member(row.match, user)!.id }
+    return projection(await commit(row, next), user, resolve)
+  }
+  async function rematch(id: string, user: number, newId: string, seed: number) {
+    const row = await load(id, user)
+    if (row.match.status !== 'finished' && row.match.status !== 'resigned') return fail('not-ready')
+    const opponents = row.match.config.seats.flatMap((seat): (number | 'cpu')[] =>
+      seat.kind === 'cpu' ? ['cpu'] : seat.userId === user ? [] : [seat.userId])
+    return create(newId, row.match.game, user, opponents, seed)
+  }
+  return { create, get, list, accept, start, command, drainCpu, resign, rematch }
+}

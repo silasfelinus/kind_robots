@@ -316,8 +316,8 @@
       {
         "level": 3,
         "name": "Calculated Risk",
-        "hero": "once/game use sealed psychic read of one rival on one quest.",
-        "villain": "same read on one event."
+        "hero": "1 use(s) per game. Spend 1 Credit when sealing. See one rival's original tokens and move up to 1 of your own between locations before reveal.",
+        "villain": "1 use(s) per game. Spend 2 Credits when sealing to read one rival's original tokens and move up to 1 of your own between locations before reveal."
       }
     ]
   },
@@ -937,8 +937,8 @@
       {
         "level": 3,
         "name": "Mind Inferno",
-        "hero": "once/game use sealed read on one rival's quest allocation.",
-        "villain": "use sealed read on one rival's event allocation."
+        "hero": "1 use(s) per game. Spend 1 Credit when sealing. See one rival's original tokens and move up to 2 of your own between locations before reveal.",
+        "villain": "1 use(s) per game. Spend 2 Credits when sealing to read one rival's original tokens and move up to 2 of your own between locations before reveal."
       }
     ]
   },
@@ -1023,8 +1023,8 @@
       {
         "level": 2,
         "name": "Read the Room",
-        "hero": "once/game see one opponent's sealed quest token allocation.",
-        "villain": "once/game see their sealed event allocation; adjust one own token."
+        "hero": "1 use(s) per game. Spend 1 Credit when sealing. See one rival's original tokens and move up to 1 of your own between locations before reveal.",
+        "villain": "1 use(s) per game. Spend 2 Credits when sealing to read one rival's original tokens and move up to 1 of your own between locations before reveal."
       },
       {
         "level": 3,
@@ -1052,8 +1052,8 @@
       {
         "level": 3,
         "name": "Mind Palace",
-        "hero": "once/game read one rival's sealed tokens and shift up to two own tokens.",
-        "villain": "same plus choose to see one rival's intended role reinforcement instead of one card."
+        "hero": "1 use(s) per game. Spend 1 Credit when sealing. See one rival's original tokens and move up to 2 of your own between locations before reveal.",
+        "villain": "1 use(s) per game. Spend 2 Credits when sealing to read one rival's original tokens and move up to 2 of your own between locations before reveal."
       }
     ]
   },
@@ -1069,8 +1069,8 @@
       {
         "level": 2,
         "name": "Precognition",
-        "hero": "once/game read one rival's sealed quest tokens and adjust up to two.",
-        "villain": "read event tokens and adjust up to two."
+        "hero": "2 use(s) per game. Spend 1 Credit when sealing. See one rival's original tokens and move up to 2 of your own between locations before reveal.",
+        "villain": "2 use(s) per game. Spend 2 Credits when sealing to read one rival's original tokens and move up to 2 of your own between locations before reveal."
       },
       {
         "level": 3,

@@ -1,0 +1,43 @@
+name: Checkmate Chaos engine
+
+on:
+  pull_request:
+    paths:
+      - 'utils/checkmateChaos/**'
+      - 'utils/chessweeper/chessEngine.ts'
+      - 'utils/scripts/verifyCheckmateChaosChess.test.ts'
+      - '.github/workflows/checkmate-chaos-engine.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'utils/checkmateChaos/**'
+      - 'utils/chessweeper/chessEngine.ts'
+      - 'utils/scripts/verifyCheckmateChaosChess.test.ts'
+      - '.github/workflows/checkmate-chaos-engine.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checkmate-chaos-engine-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  engine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+      - name: Install dependencies
+        run: npm ci
+        env:
+          CYPRESS_INSTALL_BINARY: '0'
+      - name: Classic and Chess960 fixtures
+        run: npm run test:checkmate-chaos
+      - name: Preserve Chessweeper engine behavior
+        run: npm run test:chessweeper-seeded

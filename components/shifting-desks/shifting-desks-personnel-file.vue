@@ -155,7 +155,7 @@
       </div>
 
       <div
-        class="min-h-0 flex-1 overflow-y-auto max-sm:min-h-40 print:overflow-visible"
+        class="min-h-0 flex-1 overflow-y-auto max-sm:flex-none max-sm:overflow-visible print:overflow-visible"
       >
         <div
           id="personnel-file-panel-verdict"
@@ -664,8 +664,11 @@ async function printFile(): Promise<void> {
 }
 
 /* Short screens (a landscape tablet) keep the verdict readable without the
-   tab panel scrolling: a smaller headline and summary (2026-10-16). */
-@media (min-width: 640px) and (max-height: 820px) {
+   tab panel scrolling: a smaller headline and summary (2026-10-16). A
+   portrait tablet wraps the full headline onto two lines and left the
+   epilogue a ~115px window, so it takes the same treatment (2026-12-05). */
+@media (min-width: 640px) and (max-height: 820px),
+  (min-width: 640px) and (max-width: 1023px) {
   .file-folder {
     padding: 1rem;
   }

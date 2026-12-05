@@ -44,11 +44,21 @@ function seedBrowser(win: Window, save: EndingSave): void {
   win.localStorage.setItem(ENVELOPE_KEY, save.run.seed)
 }
 
+// The epilogue sits below the ending reward inside the folder's own bounded
+// scroll area on phones (docs/ui-surface-standards.md: one visible screen,
+// secondary content scrolls inside its pane). It must be reachable by that
+// scroll alone: the page itself never grows past the screen.
 function openPersonnelFile(): void {
   cy.contains('button', 'Return to your desk', { timeout: 60000 }).click()
-  cy.get('article[aria-label="Epilogue"]', { timeout: 20000 }).should(
-    'be.visible',
-  )
+  cy.get('article[aria-label="Epilogue"]', { timeout: 20000 })
+    .scrollIntoView()
+    .should('be.visible')
+  cy.window().should((win) => {
+    expect(
+      win.document.documentElement.scrollHeight,
+      'the folder scrolls, not the page',
+    ).to.be.at.most(win.innerHeight + 1)
+  })
 }
 
 function assertEpilogue(save: EndingSave): void {
@@ -161,7 +171,12 @@ describe('Shifting Desks endings from naturally reached saves', () => {
         .should('be.visible')
         .and('have.attr', 'aria-labelledby', 'personnel-archive-tab-endings')
         .and('have.attr', 'tabindex', '0')
-      cy.get('section[aria-label="Ending collection"]').should('be.visible')
+      // Cypress judges an element inside the fixed-position dialog by its
+      // centre point, which a full collection taller than the screen never
+      // shows; the collection's first card is what the player sees.
+      cy.get('section[aria-label="Ending collection"] article')
+        .first()
+        .should('be.visible')
       cy.get('[data-testid="locked-ending-slot"]').should(
         'have.length',
         ENDINGS.length - 1,
@@ -173,7 +188,7 @@ describe('Shifting Desks endings from naturally reached saves', () => {
       cy.get('#personnel-archive-tab-milestones').should('be.focused')
 
       cy.get('#personnel-archive-tab-art').click()
-      cy.get('section[aria-label="Discovered artwork"]')
+      cy.get('section[aria-label="Discovered artwork"] > header')
         .should('be.visible')
         .and('contain.text', 'Declassified Art Files')
       cy.get('section[aria-label="Discovered artwork"]')
@@ -274,11 +289,15 @@ describe('Shifting Desks endings from naturally reached saves', () => {
     openPersonnelFile()
     cy.get('[aria-label="Your ending reward"] button').click()
     cy.get('#personnel-archive-tab-art').click()
+    // The discovered file keeps its collection slot, so it may sit below the
+    // fold of the art gallery's own bounded scroll area.
     cy.get('section[aria-label="Discovered artwork"]')
       .contains('Illustration under review')
+      .scrollIntoView()
       .should('be.visible')
     cy.get('section[aria-label="Discovered artwork"]')
       .contains(rejected.title)
+      .scrollIntoView()
       .should('be.visible')
   })
 
@@ -300,6 +319,14 @@ describe('Shifting Desks endings from naturally reached saves', () => {
 
   it('keeps the epilogue readable when its art fails to load', () => {
     const save = saves[0]!
+    // Earlier tests already loaded this ending's art; the browser's memory
+    // cache would serve it without a request the intercept could fail.
+    cy.then(() =>
+      Cypress.automation('remote:debugger:protocol', {
+        command: 'Network.setCacheDisabled',
+        params: { cacheDisabled: true },
+      }),
+    )
     cy.intercept(
       { method: 'GET', url: /\/images\/shifting-desks\/.+\.webp/ },
       { statusCode: 404 },
@@ -314,6 +341,12 @@ describe('Shifting Desks endings from naturally reached saves', () => {
         expect(squash($art[0]?.textContent)).to.match(/art brief/i)
       })
     assertEpilogue(save)
+    cy.then(() =>
+      Cypress.automation('remote:debugger:protocol', {
+        command: 'Network.setCacheDisabled',
+        params: { cacheDisabled: false },
+      }),
+    )
   })
 })
 
@@ -338,7 +371,7 @@ describe('Shifting Desks settings and employee identity', () => {
       cy.get('input[aria-label="Employee name"]').type('Agent Paperclip')
       cy.get('select[aria-label="Employee pronouns"]').select('they/them')
       cy.get('select[aria-label="Badge photo treatment"]').select('plum')
-      cy.contains('button', /^Hire on as /).click()
+      cy.contains('button', /^\s*Hire on as /).click()
       cy.window().should((win) => {
         const run = JSON.parse(win.localStorage.getItem(SAVE_KEY) ?? 'null')
         expect(run?.version).to.equal(6)
@@ -364,7 +397,7 @@ describe('Shifting Desks settings and employee identity', () => {
     cy.viewport(390, 844)
     cy.visit(PAGE, { onBeforeLoad: (win) => win.localStorage.clear() })
     cy.contains('button', 'Begin').click()
-    cy.contains('button', /^Hire on as /).click()
+    cy.contains('button', /^\s*Hire on as /).click()
     cy.get('button[title="Game settings"]').click()
     cy.get('dialog[aria-labelledby="shifting-desks-settings-heading"]').within(
       () => {

@@ -42,7 +42,7 @@ try {
         seats,
         'the real arcade store seated the requested players',
       )
-      const canvas = page.locator('#cabinet canvas').first()
+      const canvas = page.locator('.cabinet-canvas').first()
       const snapshot = async (name) => {
         await wait(80)
         const rect = await canvas.boundingBox()

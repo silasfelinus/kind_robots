@@ -569,9 +569,11 @@ export const useTarotReaderStore = defineStore('tarotReader', () => {
   }
 
   function noteCardStudied(key: string) {
+    if (!cardByKey.value[key]) return
+    questMetric('card-studied')
     if (!/^major-\d+$/.test(key) || majorsStudied.value.includes(key)) return
     majorsStudied.value = [...majorsStudied.value, key]
-    questMetric('major-studied')
+    touch()
     if (majorsStudied.value.length >= 22) award('tarot-studio-deck-scholar')
   }
 

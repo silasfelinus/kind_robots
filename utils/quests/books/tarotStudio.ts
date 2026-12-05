@@ -57,8 +57,8 @@ export const TAROT_QUESTS: QuestBook = {
     {
       id: 'weekly-study',
       title: 'The Arcana Archive',
-      description: 'Study three new major arcana.',
-      metric: 'major-studied',
+      description: 'Study three tarot cards.',
+      metric: 'card-studied',
       target: 3,
       stars: 3,
     },
@@ -91,8 +91,8 @@ export const TAROT_QUESTS: QuestBook = {
     {
       id: 'ever-arcana',
       title: 'Keeper of the Arcana',
-      description: 'Study twenty-two distinct major arcana.',
-      metric: 'major-studied',
+      description: 'Explore the meanings of twenty-two tarot cards.',
+      metric: 'card-studied',
       target: 22,
       stars: 8,
     },

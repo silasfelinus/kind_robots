@@ -711,3 +711,25 @@ console.log('verifyCabinetHedgehogCrossingLanes: ok')
     assert.ok(big.done,'full scrolling storm crossing')
   }
 }
+
+{
+  type Finale=Game&{golden:number[];ending:string|null;endingTick:number;spring:boolean;levelClear:number;routeLevel:number;save:unknown}
+  const normal=play(4,31) as Finale
+  normal.levelClear=1
+  normal.update(emptyInput())
+  assert.equal(normal.ending,'normal')
+  normal.endingTick=120
+  const accept=emptyInput();accept.pressed.a=true
+  normal.update(accept)
+  assert.ok(normal.spring)
+  assert.equal(normal.level,1)
+  assert.equal(normal.routeLevel,26)
+  const secret=play(4,31) as Finale
+  secret.golden=[1,2,3,4,5,6]
+  secret.levelClear=1
+  secret.update(emptyInput())
+  assert.equal(secret.level,32)
+  for(let level=32;level<=36;level++){assert.equal(secret.level,level);secret.levelClear=1;secret.update(emptyInput())}
+  assert.equal(secret.ending,'true')
+  assert.equal((secret.save as {cleared:string}).cleared,'true')
+}

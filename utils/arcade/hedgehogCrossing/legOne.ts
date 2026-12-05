@@ -160,7 +160,10 @@ const winterLand:MusicLoop={bpm:86,tracks:[{type:'triangle',vol:.10,steps:'E4 . 
 const winterWater:MusicLoop={bpm:78,tracks:[{type:'sine',vol:.12,steps:'B4 - G4 . E4 - G4 . C5 - B4 . F#4 - E4 .'},{type:'triangle',vol:.06,steps:'E3 - - . C3 - - . G3 - - . E3 - - .'}]}
 const stormLand:MusicLoop={bpm:136,tracks:[{type:'triangle',vol:.10,steps:'A4 C5 E5 C5 A4 C5 G5 E5 F4 A4 C5 A4 G4 B4 D5 B4'},{type:'sine',vol:.07,steps:'A2 . A2 . A2 . E3 . F3 . F3 . G3 . G3 .'}]}
 const stormWater:MusicLoop={bpm:108,tracks:[{type:'sine',vol:.11,steps:'A4 - E4 G4 A4 . C5 . B4 - G4 E4 D4 . E4 .'},{type:'triangle',vol:.06,steps:'A2 - - . E3 - - . G3 - - . A2 - - .'}]}
+export const homeMusic:MusicLoop={bpm:82,tracks:[{type:'sine',vol:.13,steps:'C4 - E4 - G4 - C5 - A4 - G4 - E4 - C4 -'},{type:'triangle',vol:.07,steps:'C3 - - . F3 - - . G3 - - . C3 - - .'}]}
 export function crossingMusic(level: number, water: boolean): MusicLoop {
+  if(level===31)return homeMusic
+  if(level>=32&&level<=36)return water?farmWater:marketRoad
   if(level>=21&&level<=25)return water?winterWater:winterLand
   if(level>=26&&level<=30)return water?stormWater:stormLand
   if (level >= 11 && level <= 15) return water ? railWater : railRoad

@@ -138,6 +138,8 @@ export type HedgeSave = {
   pantry: Pantry
   continued: boolean
   golden: number[]
+  cleared?: 'normal'|'true'
+  spring?: boolean
 }
 export function readHedgeSave(raw: unknown): HedgeSave | null {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null
@@ -147,7 +149,7 @@ export function readHedgeSave(raw: unknown): HedgeSave | null {
   if (
     v.v !== 1 ||
     !integer(v.level, 1, 36) ||
-    (v.level - 1) % 5 !== 0 ||
+    ((v.level - 1) % 5 !== 0 && v.level !== 32) ||
     !integer(v.score, 0, 9999999) ||
     !integer(v.lives, 1, 99) ||
     !integer(v.acorns, 0, 999)
@@ -171,6 +173,8 @@ export function readHedgeSave(raw: unknown): HedgeSave | null {
     pantry,
     continued: v.continued === true,
     golden,
+    ...(v.cleared==='normal'||v.cleared==='true'?{cleared:v.cleared}:{}),
+    spring:v.spring===true&&(v.cleared==='normal'||v.cleared==='true'),
   }
 }
 

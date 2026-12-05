@@ -633,7 +633,7 @@ export function journeyBoardLanes(level: number): LaneSpec[] {
       ? RAILWAY
       : level >= 16 && level <= 20
         ? FARM
-        : level>=21&&level<=25?FROZEN:level>=26&&level<=30?GORGE:null
+        : level>=21&&level<=25?FROZEN:level>=26&&level<=30?GORGE:level===31?ORCHARD:level>=32&&level<=36?meadowBoard(level):null
   return plan ? plan.map((s) => ({ ...s })) : boardLanes(level)
 }
 export function countryArrivals(level: number): LaneKind[] {
@@ -666,3 +666,17 @@ export const branchPhase=(row:number,tick:number)=>((tick+row*53)%300+300)%300
 export const branchColumn=(row:number,tick:number)=>45+((row*37+Math.floor((tick+row*53)/300)*73)%190)
 export const thawSafe=(row:number,x:number,tick:number)=>Math.abs(x-(140+90*Math.sin(tick*.012+row)))<57
 export const floodFront=(tick:number)=>38-Math.floor(tick/110)
+
+export const ORCHARD:readonly LaneSpec[]=[
+ countryLane(11,'branch',1,1,0,'earth'),countryLane(10,'combine',3,2,.35,'gold'),countryLane(9,'branch',1,1,0,'earth'),countryLane(8,'tractor',2,2,.5,'rust'),countryLane(7,'branch',1,1,0,'earth'),
+ countryLane(5,'barge',6,3,.45,'earth'),countryLane(4,'ducks',5,3,.45,'gold'),countryLane(3,'snapper',5,3,.55,'leaf'),countryLane(2,'log',5,3,.5,'earth'),countryLane(1,'sheep',5,3,.45,'cream'),
+]
+export function meadowBoard(level:number):LaneSpec[]{
+ const boards=[PARK_LANE,MARKET_DAY,RAILWAY,FARM,FROZEN,GORGE]
+ return PARK_LANE.map((s,i)=>{
+   const lane=boards[(level-32+i)%boards.length]![i]!
+   return {...lane,row:s.row,speed:lane.speed*1.2}
+ })
+}
+export const orchardFox=(tick:number)=>140+115*Math.sin(tick*.018)
+export const burrowOpen=(i:number,tick:number)=>(tick+i*47)%240<190

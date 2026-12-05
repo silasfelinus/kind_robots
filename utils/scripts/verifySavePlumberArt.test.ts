@@ -93,8 +93,17 @@ assert.equal(
 assert.equal(bluebellSkyArt('1-1'), BLUEBELL_GEN2_ART.sky.path)
 assert.equal(bluebellSkyArt('1-sluice'), BLUEBELL_GEN2_ART.sky.path)
 assert.equal(bluebellSkyArt('1-h'), null)
-assert.equal(bluebellSkyArt('2-1'), null, 'world 2 sky is still under review')
-assert.equal(bluebellSkyArt('4-1'), null, 'world 4 sky is still under review')
+assert.equal(bluebellSkyArt('2-1'), BLUEBELL_GEN2_ART.sky2.path)
+assert.equal(bluebellSkyArt('2-3'), BLUEBELL_GEN2_ART.sky2.path)
+assert.equal(
+  bluebellSkyArt('2-4'),
+  null,
+  'Tidal Drydock fortress keeps its plate',
+)
+assert.equal(bluebellSkyArt('4-2'), BLUEBELL_GEN2_ART.sky4.path)
+assert.equal(bluebellSkyArt('4-3'), null, 'Mirror Ticket Hall is interior')
+assert.equal(BLUEBELL_GEN2_ART.sky2.image, 260697)
+assert.equal(BLUEBELL_GEN2_ART.sky4.image, 260694)
 assert.equal(bluebellSkyArt('3-1'), BLUEBELL_GEN2_ART.sky3.path)
 assert.equal(bluebellSkyArt('3-2'), null, 'dark Rootcellar keeps its plate')
 assert.equal(bluebellSkyArt('5-3'), BLUEBELL_GEN2_ART.sky5.path)

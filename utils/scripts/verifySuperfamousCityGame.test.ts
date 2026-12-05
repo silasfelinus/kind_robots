@@ -180,6 +180,10 @@ for (const profile of SF_RELATIONSHIPS) {
       }
       const level = points === 6 ? 3 : points === 3 ? 2 : 1
       match.cast.roles[0]![role] = { npc: profile.npc, points }
+      // Relationship points are bought with Rizz; keep the seeded seat able
+      // to cover them so later bids pass the investment check.
+      const stats = match.seats[0]!.stats
+      stats.rizz = Math.max(stats.rizz, points)
       assert.ok(sfRelationshipText(profile.npc, role, level))
       match.phase = 'reward'
       // Newly recruited cast does not activate until the next boundary.

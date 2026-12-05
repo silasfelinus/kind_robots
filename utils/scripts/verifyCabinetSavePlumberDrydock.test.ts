@@ -122,8 +122,22 @@ assert.equal(hull.wildwaterActive, true)
 for (let i = 0; i < 100 && !hull.ground; i++) frame(hull)
 assert.equal(hull.hero.y, (roll.roof + 1) * TILE)
 assert.equal(hull.ground, true)
-walkTo(hull, roll.pearl.col)
+// Taking the Pearl rights the hull mid-stride and the hero keeps her
+// momentum as she drops, so walk the ceiling until the Pearl is taken
+// instead of expecting her to come to rest on its column.
+for (let i = 0; i < 200 && !hull.pearls.has(def.code); i++) {
+  frame(hull, ['right'])
+  assert.equal(hull.mode, 'play')
+}
 assert.ok(hull.pearls.has(def.code))
+assert.ok(
+  Math.abs(hull.hero.x - center(roll.pearl.col)) < TILE,
+  'took the Pearl at its column',
+)
+assert.ok(
+  hull.hero.y < (roll.roof + 2) * TILE,
+  'took the Pearl from the ceiling',
+)
 assert.equal(hull.wildwaterActive, false)
 for (let i = 0; i < 100 && !hull.ground; i++) frame(hull)
 assert.equal(feet(hull), roll.exit.row * TILE)

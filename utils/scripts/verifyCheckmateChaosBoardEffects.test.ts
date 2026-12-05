@@ -49,7 +49,7 @@ assert.equal(resolveBoardEffect(black, effect('pawn-parade'), {
 }).position.b[32], 'p')
 
 const field = createVariantBoard(parseFen(
-  '4k3/8/8/8/8/8/PNBRQ3/4K3 w - - 0 1',
+  '7k/8/8/8/8/8/PNBRQ3/4K3 w - - 0 1',
 ))
 const cases = [
   ['change-of-plans', [98], 98, 'N'],

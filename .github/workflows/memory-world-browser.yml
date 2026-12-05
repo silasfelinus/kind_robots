@@ -6,6 +6,8 @@ on:
       - 'stores/memoryWorldStore.ts'
       - 'components/pages/memory-dungeon-overworld.vue'
       - 'components/pages/memory-dungeon-sea.vue'
+      - 'components/pages/memory-dungeon-earth.vue'
+      - 'stores/memoryEarthStore.ts'
       - 'components/pages/memory-dungeon-sublevel.vue'
       - 'components/memory-dungeon/memory-dungeon-choice-hand.vue'
       - 'components/narrative/kr-choice-hand.vue'
@@ -17,6 +19,7 @@ on:
       - 'utils/memoryDungeonWaves.ts'
       - 'utils/scripts/verifyMemoryWorldBrowser.browser.test.mjs'
       - 'utils/scripts/verifyMemoryChokingBrowser.browser.test.mjs'
+      - 'utils/scripts/verifyMemoryEarthPackets.browser.test.mjs'
       - 'utils/scripts/verifyMemoryWorldOnePlaytest.test.mjs'
       - 'utils/scripts/verifyMemoryDarkRealmPlaytest.test.mjs'
       - 'utils/scripts/memoryWorldPlaytestKit.mjs'
@@ -67,6 +70,9 @@ jobs:
 
       - name: Test Choking Works save and restore in Chromium
         run: node utils/scripts/verifyMemoryChokingBrowser.browser.test.mjs
+
+      - name: Test rendered Earth packet choices and reloads
+        run: node utils/scripts/verifyMemoryEarthPackets.browser.test.mjs
 
       - name: Preserve browser interruption results
         if: always()

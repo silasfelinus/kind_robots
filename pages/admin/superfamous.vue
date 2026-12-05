@@ -116,6 +116,22 @@
         </div>
 
         <div class="rounded-2xl border border-base-300 bg-base-200 p-4">
+          <h2 class="text-lg font-black">City board preview</h2>
+          <p class="mb-2 text-xs opacity-75">
+            Select a location to inspect the tabletop art and layout.
+          </p>
+          <div class="h-96 shrink-0">
+            <superfamous-city-board
+              :threats="previewThreats"
+              :seats="4"
+              :allocations="[]"
+              :selected="previewSelection"
+              @select="previewSelection = $event"
+            />
+          </div>
+        </div>
+
+        <div class="rounded-2xl border border-base-300 bg-base-200 p-4">
           <h2 class="text-lg font-black">Front-end and tabletop art</h2>
           <p class="text-xs opacity-75">
             {{ loadedArt }} of {{ artKeys.length }} recorded render receipts
@@ -162,6 +178,7 @@ import { useSuperfamousArtStore } from '~/stores/superfamousArtStore'
 import { SF_ART_IDS, type SfArtKey } from '~/utils/superfamous/art'
 import { SF_ATTRIBUTES, SF_ROLES, sfDeckCounts } from '~/utils/superfamous/deck'
 import { SF_POWER_PLAN, sfPowerTotals } from '~/utils/superfamous/powers'
+import { sfEmptyThreatBoard, type SfActivityId } from '~/utils/superfamous/locations'
 
 const store = useSuperfamousStore()
 const userStore = useUserStore()
@@ -178,6 +195,8 @@ const counts = sfDeckCounts()
 const powerPlan = SF_POWER_PLAN
 const powerTotals = sfPowerTotals()
 const artKeys = Object.keys(SF_ART_IDS) as SfArtKey[]
+const previewThreats = sfEmptyThreatBoard()
+const previewSelection = ref<SfActivityId | null>(null)
 const loadedArt = computed(
   () => artKeys.filter((key) => artStore.src(key)).length,
 )

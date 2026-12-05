@@ -212,6 +212,63 @@ export function slotNeedsReview(state: SlotReviewState): boolean {
   return state === 'needs-choice' || state === 'new-renders'
 }
 
+export const ART_CHOICES_PAGE_MAX = 1000
+
+export type ChoiceCandidate = {
+  artImageId: number
+  artJobId: number | null
+  source: string
+  sourceRef: string | null
+  verdict: string
+  createdAt: Date | string
+  isActive: boolean
+}
+
+/**
+ * A slot's choice as Conductor reads it back to deliver the render into its
+ * game (Silas, 2026-12-04 PT, asked whether choosing here does anything; said
+ * "Yes on the conductor step that reads my choices"). `others` are the slot's
+ * remaining choosable renders, so the reader can tell when a game is still
+ * wired to one of them. `available` is false when the chosen render has since
+ * been recycled, rejected or marked a duplicate: there is nothing to deliver.
+ * `reviewState` is `new-renders` when a render arrived after the choice, which
+ * puts the slot back in the review queue: the choice is no longer settled.
+ */
+export function slotChoice(
+  slot: {
+    slotKey: string
+    projectSlug: string | null
+    label: string | null
+    selectedArtImageId: number
+    selectedAt: Date | string | null
+  },
+  candidates: readonly ChoiceCandidate[],
+) {
+  const choosable = choosableCandidates(candidates)
+  const chosen = candidates.find(
+    (candidate) => candidate.artImageId === slot.selectedArtImageId,
+  )
+  return {
+    slotKey: slot.slotKey,
+    projectSlug: slot.projectSlug,
+    label: slot.label,
+    artImageId: slot.selectedArtImageId,
+    artJobId: chosen?.artJobId ?? null,
+    source: chosen?.source ?? null,
+    sourceRef: chosen?.sourceRef ?? null,
+    selectedAt: slot.selectedAt,
+    approved: chosen?.verdict === 'liked',
+    available: Boolean(chosen && choosable.includes(chosen)),
+    reviewState: slotReviewState(slot, candidates),
+    others: choosable
+      .filter((candidate) => candidate !== chosen)
+      .map((candidate) => ({
+        artImageId: candidate.artImageId,
+        artJobId: candidate.artJobId,
+      })),
+  }
+}
+
 export type CandidateInput = {
   slotKey: string
   projectSlug?: string | null

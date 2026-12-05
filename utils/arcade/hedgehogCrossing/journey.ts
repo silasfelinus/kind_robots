@@ -83,8 +83,32 @@ export const BIG_CROSSINGS = {
       ride(3, 'crate', 0.6),
     ],
   },
-  bridge: {title:'THE SWING BRIDGE',lanes:[...Array.from({length:10},(_,i)=>road(35-i,i%3===0?'train':'car',0.5,2)), ...[23,22,21,20,19,17,16,15,14,13,10,9,8,7,5,4,3].map(row=>ride(row,row%3===0?'lock':'barge',row%3===0?0:0.4))]},
-  harvest: {title:'THE HARVEST',lanes:[...Array.from({length:10},(_,i)=>road(35-i,i%2?'combine':'sprinkler',0.4,2)), ...[23,22,21,20,19,17,16,15,14,13].map(row=>road(row,'combine',0.4,2)), ...[10,9,8,7,5,4,3].map(row=>ride(row,row%2?'sheep':'ducks',0.45))]},
+  bridge: {
+    title: 'THE SWING BRIDGE',
+    lanes: [
+      ...Array.from({ length: 10 }, (_, i) =>
+        road(35 - i, i % 3 === 0 ? 'train' : 'car', 0.5, 2),
+      ),
+      ...[23, 22, 21, 20, 19, 17, 16, 15, 14, 13, 10, 9, 8, 7, 5, 4, 3].map(
+        (row) =>
+          ride(row, row % 3 === 0 ? 'lock' : 'barge', row % 3 === 0 ? 0 : 0.4),
+      ),
+    ],
+  },
+  harvest: {
+    title: 'THE HARVEST',
+    lanes: [
+      ...Array.from({ length: 10 }, (_, i) =>
+        road(35 - i, i % 2 ? 'combine' : 'sprinkler', 0.4, 2),
+      ),
+      ...[23, 22, 21, 20, 19, 17, 16, 15, 14, 13].map((row) =>
+        road(row, 'combine', 0.4, 2),
+      ),
+      ...[10, 9, 8, 7, 5, 4, 3].map((row) =>
+        ride(row, row % 2 ? 'sheep' : 'ducks', 0.45),
+      ),
+    ],
+  },
 } satisfies Record<BigKind, { title: string; lanes: LaneSpec[] }>
 // No production state mutation: a compact, versioned region-start resume record.
 export const PANTRY = [

@@ -644,34 +644,49 @@ console.log('verifyCabinetHedgehogCrossingLanes: ok')
 
 // Authored country boards, phase contracts, and the two distinct scrolling set pieces.
 {
-  const rail=play(4,11), farm=play(4,16)
-  assert.ok(rail.lanes.some(l=>l.kind==='train'))
-  assert.ok(rail.lanes.some(l=>l.kind==='lock'))
-  assert.ok(farm.lanes.some(l=>l.kind==='sheep'))
-  assert.ok(farm.lanes.some(l=>l.kind==='combine'))
-  for(const x of [20,140,260]){
-    const start=((300-10*43)%420+420)%420
-    rail.tick=start
-    assert.equal(trainPhase(10,start),300)
-    assert.equal(rail.roadClear(10,x,0,0),false)
-    rail.tick=start+60
-    assert.equal(rail.roadClear(10,x,0,0),true)
+  const rail = play(4, 11),
+    farm = play(4, 16)
+  assert.ok(rail.lanes.some((l) => l.kind === 'train'))
+  assert.ok(rail.lanes.some((l) => l.kind === 'lock'))
+  assert.ok(farm.lanes.some((l) => l.kind === 'sheep'))
+  assert.ok(farm.lanes.some((l) => l.kind === 'combine'))
+  for (const x of [20, 140, 260]) {
+    const start = (((300 - 10 * 43) % 420) + 420) % 420
+    rail.tick = start
+    assert.equal(trainPhase(10, start), 300)
+    assert.equal(rail.roadClear(10, x, 0, 0), false)
+    rail.tick = start + 60
+    assert.equal(rail.roadClear(10, x, 0, 0), true)
   }
-  assert.notEqual(lockDry(4,0),lockDry(4,180))
-  assert.notEqual(sprinklerPhase(9,0),sprinklerPhase(9,60))
-  assert.notEqual(bridgeOpen(0),bridgeOpen(150))
-  assert.notEqual(harvestColumn(0),harvestColumn(120))
-  assert.equal(specialFor(13)?.kind,'signals')
-  assert.equal(specialFor(18)?.kind,'roundup')
-  assert.notEqual(crossingMusic(11,false),crossingMusic(16,false))
-  assert.notEqual(crossingMusic(16,false),crossingMusic(16,true))
-  for(const level of [15,20]){
-    const game=play(4,level) as Game & {big:{kind:string;pilot():InputFrame;done:boolean;row:number}|null}
-    const big=game.big!
-    assert.equal(big.kind,level===15?'bridge':'harvest')
-    let ticks=0
-    for(;ticks<12000&&!game.over&&game.level===level;ticks++)game.update(big.pilot())
-    console.log('Country Big Crossing input-only', {level,ticks,row:big.row,done:big.done,lives:game.lives})
-    assert.ok(big.done,'full scrolling country crossing')
+  assert.notEqual(lockDry(4, 0), lockDry(4, 180))
+  assert.notEqual(sprinklerPhase(9, 0), sprinklerPhase(9, 60))
+  assert.notEqual(bridgeOpen(0), bridgeOpen(150))
+  assert.notEqual(harvestColumn(0), harvestColumn(120))
+  assert.equal(specialFor(13)?.kind, 'signals')
+  assert.equal(specialFor(18)?.kind, 'roundup')
+  assert.notEqual(crossingMusic(11, false), crossingMusic(16, false))
+  assert.notEqual(crossingMusic(16, false), crossingMusic(16, true))
+  for (const level of [15, 20]) {
+    const game = play(4, level) as Game & {
+      big: {
+        kind: string
+        pilot(): InputFrame
+        done: boolean
+        row: number
+      } | null
+    }
+    const big = game.big!
+    assert.equal(big.kind, level === 15 ? 'bridge' : 'harvest')
+    let ticks = 0
+    for (; ticks < 12000 && !game.over && game.level === level; ticks++)
+      game.update(big.pilot())
+    console.log('Country Big Crossing input-only', {
+      level,
+      ticks,
+      row: big.row,
+      done: big.done,
+      lives: game.lives,
+    })
+    assert.ok(big.done, 'full scrolling country crossing')
   }
 }

@@ -2205,44 +2205,64 @@ class PetalPost implements ArcadeGameInstance {
     const held = frame.held
     const next = this.houses.find((h) => !h.delivered && this.by >= h.y + 4)
     const ahead = next ? this.by - (next.y + 22) : Infinity
-    let want = W / 2
-    const hazard = this.hazards
-      .filter(
-        (h) =>
-          !h.gone &&
-          ![
-            'gust',
-            'leaves',
-            'pigeons',
-            'bubbles',
-            'ice',
-            'roadworks',
-            'puddle',
-          ].includes(h.kind) &&
-          h.y <= this.by + 22 &&
-          this.by - h.y < 90,
-      )
-      .sort((a, b) => b.y - a.y)[0]
-    if (hazard) {
-      const futureX =
-        hazard.x +
-        (hazard.vx * Math.max(0, this.by - hazard.y)) /
-          Math.max(0.7, this.speed)
-      if (Math.abs(futureX - want) < hazard.w / 2 + 22)
-        want = futureX > W / 2 ? MIN_X + 5 : MAX_X - 5
-    }
+    const hazards = this.hazards.filter(
+      (h) =>
+        !h.gone &&
+        !['gust', 'leaves', 'pigeons', 'bubbles', 'ice', 'trolley'].includes(
+          h.kind,
+        ) &&
+        h.y <= this.by + 22 &&
+        this.by - h.y < 105,
+    )
     const refill = this.bundles.find(
       (b) => !b.gone && this.by - b.y >= -10 && this.by - b.y < 105,
     )
-    if (!hazard && refill && this.carry < 5) want = refill.x
-    if (!hazard && !refill && next && ahead < 95)
-      want = next.side === 'left' ? 113 : 143
     const narrow = this.district === 3 ? 5 : 0
-    want = Math.max(MIN_X + narrow, Math.min(MAX_X - narrow, want))
+    const low = MIN_X + narrow
+    const high = MAX_X - narrow
+    let want = W / 2
+    if (refill && this.carry < 5) want = refill.x
+    else if (next && ahead < 95) want = next.side === 'left' ? 113 : 143
+    want = Math.max(low, Math.min(high, want))
+    if (hazards.length) {
+      const preferred = want
+      const speed = Math.max(MIN_SPEED, this.speed)
+      const lanes = [preferred, low + 2, 106, 128, 150, high - 2]
+      let best = -Infinity
+      for (const lane of lanes) {
+        const x = Math.max(low, Math.min(high, lane))
+        let clearance = Infinity
+        for (const h of hazards) {
+          const ticks = Math.max(0, (this.by - h.y) / (speed + h.vy))
+          const riderX =
+            this.bx +
+            Math.sign(x - this.bx) *
+              Math.min(Math.abs(x - this.bx), ticks * STEER)
+          let hazardX = h.x + h.vx * ticks
+          if (h.kind === 'puppy')
+            hazardX +=
+              Math.sign(riderX - hazardX) *
+              Math.min(35, Math.abs(riderX - hazardX))
+          if (h.kind === 'kite')
+            hazardX = SIDEWALK + 22 + Math.sin((this.tick + ticks + h.y) / 18) * 20
+          const margin =
+            h.kind === 'sprinkler'
+              ? riderX - (SIDEWALK + 18)
+              : Math.abs(riderX - hazardX) - (h.w / 2 + 8)
+          clearance = Math.min(clearance, margin)
+        }
+        const score =
+          Math.min(12, clearance) * 4 - Math.abs(x - preferred) * 0.25
+        if (score > best) {
+          best = score
+          want = x
+        }
+      }
+    }
     held.left = this.bx > want + 1.6
     held.right = this.bx < want - 1.6
     // Brake while aligning, speed up between houses.
-    held.down = ahead < 105 || !!hazard || !!refill
+    held.down = ahead < 105 || hazards.length > 0 || !!refill
     held.up = !held.down
     if (!next || this.carry <= 0 || this.packets.length > 0) return frame
     const steer = (held.right ? 1 : 0) - (held.left ? 1 : 0)

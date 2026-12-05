@@ -204,6 +204,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, shallowRef, watch } from 'vue'
 import { useDeepheartStore } from '~/stores/deepheartStore'
+import { useUserStore } from '~/stores/userStore'
 import { deepheartArtSrc as art } from '~/utils/deepheart/renderedArt'
 import {
   DELVE_FAMILIES,
@@ -246,9 +247,11 @@ const inspect = ref<string | null>(null)
 const tiers = [1, 2, 3] as const
 const PAGE_SIZE = 5
 const store = useDeepheartStore()
+const userStore = useUserStore()
+const playerId = computed(() => userStore.authenticatedUserId)
 const board = computed(() =>
-  record.value
-    ? (matchPlayerView(record.value, rules, 1)?.board ?? null)
+  record.value && playerId.value !== null
+    ? (matchPlayerView(record.value, rules, playerId.value)?.board ?? null)
     : null,
 )
 const finished = computed(
@@ -410,8 +413,9 @@ const choices = computed<Choice[]>(() => {
       }
     })
   }
-  if (!record.value) return []
-  const view = matchPlayerView(record.value, rules, 1)!
+  if (!record.value || playerId.value === null) return []
+  const view = matchPlayerView(record.value, rules, playerId.value)
+  if (!view) return []
   return view.legalActions.map((command) => {
     if (command.type === 'hero') {
       const hero = DELVE_HEROES.find((entry) => entry.id === command.id)!
@@ -483,6 +487,8 @@ watch([pageCount, showDeck], () => {
   page.value = 0
 })
 function newCpuMatch(count: number, seed = Date.now()) {
+  const userId = playerId.value
+  if (userId === null) throw new Error('Sign in to start a competitive delve.')
   const config: MatchConfig = {
     id: 'local-delve-' + seed,
     game: rules.game,
@@ -490,7 +496,7 @@ function newCpuMatch(count: number, seed = Date.now()) {
     contentVersion: rules.contentVersion,
     seed,
     seats: [
-      { id: 'human', kind: 'human', userId: 1 },
+      { id: 'human', kind: 'human', userId },
       ...Array.from({ length: count - 1 }, (_, i) => ({
         id: 'cpu-' + (i + 1),
         kind: 'cpu' as const,
@@ -510,6 +516,10 @@ function save() {
   }
 }
 function startCpu(count: number) {
+  if (playerId.value === null) {
+    error.value = 'Sign in to start a competitive delve.'
+    return
+  }
   record.value = newCpuMatch(count)
   save()
 }
@@ -539,7 +549,8 @@ function choose(choice: Choice) {
       solo.value = applySoloCommand(solo.value, choice.command as SoloCommand)
     else if (record.value && choice.command) {
       const current = record.value
-      const next = applyHumanCommand(current, rules, 1, {
+      if (playerId.value === null) throw new Error('Sign in to continue.')
+      const next = applyHumanCommand(current, rules, playerId.value, {
         matchId: current.config.id,
         game: rules.game,
         expectedRevision: current.revision,
@@ -560,13 +571,18 @@ function choose(choice: Choice) {
     busy.value = false
   }
 }
-onMounted(() => {
+onMounted(async () => {
   try {
+    if (props.mode === 'cpu') await userStore.initialize()
     const raw = store.readModeSave(props.mode)
     if (!raw || raw === 'null') return
     if (props.mode === 'solo') solo.value = restoreSoloDelve(JSON.parse(raw))
     else {
       const saved = JSON.parse(raw) as LocalMatch
+      if (playerId.value === null || !saved.config.seats.some((seat) => seat.kind === 'human' && seat.id === 'human' && seat.userId === playerId.value)) {
+        error.value = 'Sign in as the original player or start a new competitive delve.'
+        return
+      }
       record.value = replayMatch(saved.config, rules, saved.events)
       cpuTurns()
       save()

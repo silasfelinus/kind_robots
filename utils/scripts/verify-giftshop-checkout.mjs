@@ -66,8 +66,8 @@ assert.match(
 )
 assert.match(
   accountHub,
-  /<cart-button\s*\/>/,
-  'dashboard header must mount the cart control',
+  /<cart-button v-if="!slimeCityStandalone"\s*\/>/,
+  'dashboard header must mount the cart control outside the focused game shell',
 )
 
 assert.match(

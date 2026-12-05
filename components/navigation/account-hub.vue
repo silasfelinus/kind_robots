@@ -48,7 +48,10 @@
   here, once each: the reload in Tools, logout in the account menu.
 -->
 <template>
-  <div ref="menuRef" class="account-hub static flex min-w-0 justify-center sm:relative">
+  <div
+    ref="menuRef"
+    class="account-hub static flex min-w-0 justify-center sm:relative"
+  >
     <div class="relative">
       <button
         type="button"
@@ -205,11 +208,7 @@
           </p>
 
           <div v-if="userStore.isLoggedIn" class="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              class="kr-btn-xs"
-              @click="captureCurrent"
-            >
+            <button type="button" class="kr-btn-xs" @click="captureCurrent">
               <Icon name="kind-icon:save" class="kr-icon-3-5" />
               Save
             </button>
@@ -226,7 +225,7 @@
 
           <NuxtLink
             v-else
-            to="/login"
+            :to="loginTarget"
             class="kr-btn-xs btn-primary w-full justify-center gap-1.5"
             @click="store.close"
           >
@@ -269,7 +268,7 @@
         instead of squeezing the picker.
       -->
       <div class="flex flex-wrap items-center gap-2">
-        <server-selector />
+        <server-selector v-if="!slimeCityStandalone" />
 
         <button
           type="button"
@@ -298,6 +297,7 @@
           be reachable at all, which is exactly the text that had to go.
         -->
         <button
+          v-if="!slimeCityStandalone"
           type="button"
           class="btn btn-sm btn-square rounded-xl"
           :class="navStore.workspaceHandOpen ? 'btn-primary' : 'btn-ghost'"
@@ -311,14 +311,16 @@
 
         <ClientOnly>
           <admin-feedback-capture
-            v-if="userStore.isAdmin"
+            v-if="userStore.isAdmin && !slimeCityStandalone"
             @begin="store.close"
           />
         </ClientOnly>
 
+        <!-- The privacy contract keeps this compact toggle reachable for every
+             signed-in user, including the focused Slime City shell. -->
         <maturity-toggle v-if="userStore.isLoggedIn" />
 
-        <template v-if="userStore.isLoggedIn">
+        <template v-if="userStore.isLoggedIn && !slimeCityStandalone">
           <karma-widget class="shrink-0" />
           <mana-widget class="shrink-0" />
         </template>
@@ -326,12 +328,24 @@
         <!-- Renders nothing until the cart has items, so it costs no row on
              the pages where there is nothing to check out. Last, so it cannot
              come between the refresh and the wallet. -->
-        <cart-button />
+        <cart-button v-if="!slimeCityStandalone" />
       </div>
 
-      <GameHeaderPin class="btn btn-sm btn-outline w-full" />
+      <GameHeaderPin
+        v-if="!slimeCityStandalone"
+        class="btn btn-sm btn-outline w-full"
+      />
+      <NuxtLink
+        v-if="slimeCityStandalone && !userStore.isLoggedIn"
+        :to="loginTarget"
+        class="btn btn-primary btn-sm w-full"
+        @click="store.close"
+      >
+        Sign in to Slime City
+      </NuxtLink>
 
       <nav
+        v-if="!slimeCityStandalone"
         class="flex flex-col gap-1 rounded-xl border border-base-300 bg-base-200/50 p-2"
         aria-label="Your pages"
       >
@@ -383,14 +397,12 @@
               the thing itself. -->
       <section v-if="canSeeNotifications" class="flex flex-col gap-1.5">
         <div class="flex items-center justify-between px-1">
-          <p
-            class="kr-text-eyebrow kr-text-dim-xs tracking-widest"
-          >
+          <p class="kr-text-eyebrow kr-text-dim-xs tracking-widest">
             Notifications
           </p>
 
           <button
-            v-if="unreadCount"
+            v-if="unreadCount && !slimeCityStandalone"
             type="button"
             class="kr-btn-ghost-xs-lg"
             @click="notifications.markAllRead()"
@@ -401,14 +413,14 @@
 
         <div class="max-h-56 overflow-y-auto rounded-2xl bg-base-200/60 p-1">
           <p
-            v-if="!notifications.items.length"
+            v-if="!visibleNotifications.length"
             class="kr-text-dim-sm-50 px-2 py-4 text-center"
           >
             You're all caught up.
           </p>
 
           <button
-            v-for="n in notifications.items"
+            v-for="n in visibleNotifications"
             :key="n.id"
             type="button"
             class="flex w-full flex-col gap-0.5 rounded-xl px-2 py-2 text-left hover:bg-base-100"
@@ -422,10 +434,7 @@
               />
               {{ n.title }}
             </span>
-            <span
-              v-if="n.body"
-              class="kr-text-dim-xs-60 line-clamp-2 pl-4"
-            >
+            <span v-if="n.body" class="kr-text-dim-xs-60 line-clamp-2 pl-4">
               {{ n.body }}
             </span>
           </button>
@@ -435,10 +444,12 @@
       <!-- 5. MATURITY, a preference rather than an action, so it sits last.
               The card-hand switch used to live down here as a labelled row;
               it is now an icon in the tools strip above. -->
-      <maturity-toggle
-        v-if="showDashboardMaturityToggle && userStore.isLoggedIn"
-        variant="resource"
-      />
+      <template v-if="!slimeCityStandalone">
+        <maturity-toggle
+          v-if="showDashboardMaturityToggle && userStore.isLoggedIn"
+          variant="resource"
+        />
+      </template>
     </section>
   </div>
 </template>
@@ -455,6 +466,17 @@ import {
 import { useUserStore } from '@/stores/userStore'
 import { requestFullStartupReload } from '@/utils/startupLaunch'
 
+import {
+  isSlimeCityNotificationLink,
+  slimeCityLoginTarget,
+} from '@/utils/slimeCity/installIdentity'
+
+const props = defineProps<{ slimeCityStandalone?: boolean }>()
+const route = useRoute()
+const loginTarget = computed(() =>
+  props.slimeCityStandalone ? slimeCityLoginTarget(route.fullPath) : '/login',
+)
+
 const store = useLoginManagerStore()
 const userStore = useUserStore()
 const notifications = useNotificationStore()
@@ -468,9 +490,17 @@ const personalLinks = computed(() => [
   ...(userStore.isLoggedIn
     ? [
         { label: 'My account', route: '/account', icon: 'kind-icon:user' },
-        { label: 'Achievements', route: '/achievements', icon: 'kind-icon:star' },
+        {
+          label: 'Achievements',
+          route: '/achievements',
+          icon: 'kind-icon:star',
+        },
         { label: 'Wallet', route: '/wallet', icon: 'kind-icon:treasure' },
-        { label: 'Creator earnings', route: '/creator-earnings', icon: 'kind-icon:treasure' },
+        {
+          label: 'Creator earnings',
+          route: '/creator-earnings',
+          icon: 'kind-icon:treasure',
+        },
         { label: 'Messages', route: '/messages', icon: 'kind-icon:message' },
         { label: 'Chats', route: '/chats', icon: 'kind-icon:chat' },
         { label: 'Friends', route: '/friends', icon: 'kind-icon:users' },
@@ -523,9 +553,19 @@ const canSeeNotifications = computed(
   () => userStore.isLoggedIn && !userStore.isGuest,
 )
 
-const unreadCount = computed(() =>
-  canSeeNotifications.value ? notifications.unreadCount : 0,
+const visibleNotifications = computed(() =>
+  props.slimeCityStandalone
+    ? notifications.items.filter((item) =>
+        isSlimeCityNotificationLink(item.linkPath),
+      )
+    : notifications.items,
 )
+const unreadCount = computed(() => {
+  if (!canSeeNotifications.value) return 0
+  return props.slimeCityStandalone
+    ? visibleNotifications.value.filter((item) => !item.isRead).length
+    : notifications.unreadCount
+})
 
 const showDashboardMaturityToggle = computed(
   () => maturityPreferenceStore.showDashboardMaturityToggle,
@@ -586,7 +626,7 @@ function captureCurrent() {
 async function addAccount(): Promise<void> {
   store.close()
   userStore.logout()
-  await navigateTo('/login')
+  await navigateTo(loginTarget.value)
 }
 
 function logout() {

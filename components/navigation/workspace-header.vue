@@ -9,6 +9,7 @@
       class="flex min-h-12 min-w-0 flex-wrap items-center gap-1.5 px-1.5 py-1.5 sm:gap-2 sm:px-2 xl:min-h-16 xl:gap-3 xl:px-3"
     >
       <NuxtLink
+        v-if="!slimeCityStandalone"
         to="/"
         class="btn btn-ghost btn-sm btn-square shrink-0 rounded-xl border border-base-300 xl:size-12"
         :class="
@@ -31,7 +32,7 @@
         the hub. Easy to remove if it is not wanted -- it is this one element.
       -->
       <button
-        v-if="showBackButton"
+        v-if="showBackButton && !slimeCityStandalone"
         type="button"
         class="kr-btn-ghost-outline btn-square shrink-0"
         aria-label="Go back"
@@ -42,6 +43,7 @@
       </button>
 
       <div
+        v-if="!slimeCityStandalone"
         class="flex h-10 min-h-10 min-w-0 flex-1 items-stretch rounded-xl border border-base-300 bg-base-100 shadow-sm sm:h-11 sm:min-h-11 xl:h-14 xl:min-h-14 xl:max-w-[min(27rem,35vw)] xl:flex-none"
       >
         <channel-select
@@ -73,7 +75,17 @@
         />
       </div>
 
-      <account-hub class="header-account shrink-0 xl:ml-auto" />
+      <NuxtLink
+        v-if="slimeCityStandalone && !hasPageBar"
+        to="/play/slime-city?app=slime-city"
+        class="min-w-0 flex-1 truncate font-black text-primary"
+      >
+        Slime City
+      </NuxtLink>
+      <account-hub
+        class="header-account shrink-0 xl:ml-auto"
+        :slime-city-standalone="slimeCityStandalone"
+      />
 
       <!--
         ARTJOB QUEUE, ADMINS ONLY. Silas, 2026-09-08: "if the user is an admin
@@ -94,7 +106,7 @@
         a process icon.
       -->
       <NuxtLink
-        v-if="userStore.isAdmin"
+        v-if="userStore.isAdmin && !slimeCityStandalone"
         to="/artjob"
         class="btn btn-ghost btn-sm min-w-8 shrink-0 rounded-xl border border-base-300 px-1 xl:h-12 xl:min-w-12"
         :class="
@@ -124,7 +136,7 @@
 
       <SlimeCityQuickSettings v-if="slimeCityVsPage" header />
       <div
-        v-if="gameShortcuts.length"
+        v-if="gameShortcuts.length && !slimeCityStandalone"
         class="flex max-w-[35vw] shrink-0 items-center gap-1 overflow-x-auto py-1"
         aria-label="Pinned games"
       >
@@ -196,6 +208,8 @@ import { tutorialPageKey, useTutorialStore } from '@/stores/tutorialStore'
 import { useUserStore } from '@/stores/userStore'
 import { useSlimeCityPvpStore } from '@/stores/slimeCityPvp'
 import { useSlimeCityStore } from '@/stores/slimeCity'
+
+const props = defineProps<{ slimeCityStandalone?: boolean }>()
 
 const fallbackIcon = 'kind-icon:sparkles'
 
@@ -373,7 +387,7 @@ const artjobLabel = computed(() => {
 })
 
 watch(
-  () => userStore.isAdmin,
+  () => userStore.isAdmin && !props.slimeCityStandalone,
   (isAdmin) => {
     if (isAdmin) artJobStore.startQueueBadgePolling()
     else artJobStore.stopQueueBadgePolling()

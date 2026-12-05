@@ -13,18 +13,18 @@ deserves one.
 
 Required: `dreamId`, `title`.
 
-| Field | Fill with |
-| --- | --- |
-| `layoutKey` | `'pitch-card'` (default) unless a new layout exists |
-| `title`, `subtitle` | Usually the dream's title + a positioning line |
-| `hook` | One irresistible sentence (≤512) |
-| `pitch` | The full pitch paragraph(s) |
+| Field                             | Fill with                                                                      |
+| --------------------------------- | ------------------------------------------------------------------------------ |
+| `layoutKey`                       | `'pitch-card'` (default) unless a new layout exists                            |
+| `title`, `subtitle`               | Usually the dream's title + a positioning line                                 |
+| `hook`                            | One irresistible sentence (≤512)                                               |
+| `pitch`                           | The full pitch paragraph(s)                                                    |
 | `highlight{1..3}Label/Value/Icon` | Three stat-style selling points — short label, short value, `kind-icon:*` icon |
-| `detail{1..3}Label/Body` | Three expandable sections (e.g. The Idea / Why It Works / First Steps) |
-| `imagePath` / `artImageId` | **The artist mockup** — see below |
-| `icon`, `colorTheme` | `kind-icon:*` + a DaisyUI theme name matching the vibe |
-| `extraData` | Json overflow for layout-specific extras |
-| `userId`, `designer`, flags | README rules 4–5 |
+| `detail{1..3}Label/Body`          | Three expandable sections (e.g. The Idea / Why It Works / First Steps)         |
+| `imagePath` / `artImageId`        | **The artist mockup** — see below                                              |
+| `icon`, `colorTheme`              | `kind-icon:*` + a DaisyUI theme name matching the vibe                         |
+| `extraData`                       | Json overflow for layout-specific extras                                       |
+| `userId`, `designer`, flags       | README rules 4–5                                                               |
 
 ## The artist mockup
 
@@ -33,9 +33,9 @@ feel like shipped" illustration — key screen, poster, or product shot
 energy, NOT a UI wireframe with readable text (house rule: no readable
 text in generated art).
 
-| Asset | Path | Notes |
-| --- | --- | --- |
-| Mockup | `public/images/sheets/{dream-slug}-mockup.webp` (1280×720) | referenced by `imagePath` |
+| Asset           | Path                                                           | Notes                        |
+| --------------- | -------------------------------------------------------------- | ---------------------------- |
+| Mockup          | `public/images/sheets/{dream-slug}-mockup.webp` (1280×720)     | referenced by `imagePath`    |
 | Mockup variants | `public/images/{dream-slug}/{dream-slug}-inspiration-{n}.webp` | candidate takes; promote one |
 
 (`images/sheets/` is the prescribed convention for new mockups; existing

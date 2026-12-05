@@ -29,6 +29,12 @@
       </div>
     </template>
     <template v-else>
+      <div class="sf-rail shrink-0">
+        <button type="button" class="sf-ghost" @click="cityMode = true">
+          Try city rules
+        </button>
+        <span class="sf-t-xs">Your original match stays saved separately.</span>
+      </div>
       <superfamous-match-seats />
       <div
         v-if="game.cover && game.active"

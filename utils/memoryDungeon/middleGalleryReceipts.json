@@ -779,7 +779,7 @@
     {
       "key": "6,4",
       "partner": null,
-      "artPath": "/images/memory-dungeon/hoshimori/e07/gallery/06-kappa-ferryman.webp",
+      "artPath": "/memory-dungeon/hoshimori/e07/gallery/06-kappa-ferryman.webp",
       "jobId": 52443,
       "artImageId": 260589,
       "title": "Kappa Ferryman",
@@ -788,7 +788,7 @@
     {
       "key": "3,4",
       "partner": null,
-      "artPath": "/images/memory-dungeon/hoshimori/e07/gallery/07-umbrella-worker.webp",
+      "artPath": "/memory-dungeon/hoshimori/e07/gallery/07-umbrella-worker.webp",
       "jobId": 52444,
       "artImageId": 260590,
       "title": "Umbrella Worker",
@@ -797,7 +797,7 @@
     {
       "key": "7,1",
       "partner": null,
-      "artPath": "/images/memory-dungeon/hoshimori/e07/gallery/09-tengu-weather-keeper.webp",
+      "artPath": "/memory-dungeon/hoshimori/e07/gallery/09-tengu-weather-keeper.webp",
       "jobId": 52445,
       "artImageId": 260591,
       "title": "Tengu Weather Keeper",
@@ -806,7 +806,7 @@
     {
       "key": "6,7",
       "partner": null,
-      "artPath": "/images/memory-dungeon/hoshimori/e07/gallery/10-oni-stair-warden.webp",
+      "artPath": "/memory-dungeon/hoshimori/e07/gallery/10-oni-stair-warden.webp",
       "jobId": 52446,
       "artImageId": 260592,
       "title": "Oni Stair Warden",
@@ -815,7 +815,7 @@
     {
       "key": "1,1",
       "partner": null,
-      "artPath": "/images/memory-dungeon/hoshimori/e07/gallery/01-vesper-route-cartographer.webp",
+      "artPath": "/memory-dungeon/hoshimori/e07/gallery/01-vesper-route-cartographer.webp",
       "jobId": 52514,
       "artImageId": 260597,
       "title": "Vesper Route Cartographer",
@@ -824,7 +824,7 @@
     {
       "key": "2,2",
       "partner": null,
-      "artPath": "/images/memory-dungeon/hoshimori/e07/gallery/02-pip-ledger-apprentice.webp",
+      "artPath": "/memory-dungeon/hoshimori/e07/gallery/02-pip-ledger-apprentice.webp",
       "jobId": 52515,
       "artImageId": 260598,
       "title": "Pip Ledger Apprentice",
@@ -833,7 +833,7 @@
     {
       "key": "4,3",
       "partner": null,
-      "artPath": "/images/memory-dungeon/hoshimori/e07/gallery/03-oven-baker.webp",
+      "artPath": "/memory-dungeon/hoshimori/e07/gallery/03-oven-baker.webp",
       "jobId": 52516,
       "artImageId": 260599,
       "title": "Oven Baker",
@@ -842,7 +842,7 @@
     {
       "key": "3,3",
       "partner": null,
-      "artPath": "/images/memory-dungeon/hoshimori/e07/gallery/04-kitsune-clerk.webp",
+      "artPath": "/memory-dungeon/hoshimori/e07/gallery/04-kitsune-clerk.webp",
       "jobId": 52517,
       "artImageId": 260600,
       "title": "Kitsune Clerk",
@@ -997,7 +997,7 @@
     {
       "key": "2,2",
       "partner": null,
-      "artPath": "/images/memory-dungeon/hoshimori/e08/gallery/03-pip-and-the-census.webp",
+      "artPath": "/memory-dungeon/hoshimori/e08/gallery/03-pip-and-the-census.webp",
       "jobId": 52447,
       "artImageId": 260593,
       "title": "Pip And The Census",
@@ -1006,7 +1006,7 @@
     {
       "key": "4,2",
       "partner": null,
-      "artPath": "/images/memory-dungeon/hoshimori/e08/gallery/04-oren-the-quiet-detour.webp",
+      "artPath": "/memory-dungeon/hoshimori/e08/gallery/04-oren-the-quiet-detour.webp",
       "jobId": 52448,
       "artImageId": 260594,
       "title": "Oren The Quiet Detour",
@@ -1015,7 +1015,7 @@
     {
       "key": "1,2",
       "partner": null,
-      "artPath": "/images/memory-dungeon/hoshimori/e08/gallery/06-mask-vendor-after-closing.webp",
+      "artPath": "/memory-dungeon/hoshimori/e08/gallery/06-mask-vendor-after-closing.webp",
       "jobId": 52449,
       "artImageId": 260595,
       "title": "Mask Vendor After Closing",
@@ -1024,7 +1024,7 @@
     {
       "key": "2,1",
       "partner": null,
-      "artPath": "/images/memory-dungeon/hoshimori/e08/gallery/07-rice-choir-bellkeeper.webp",
+      "artPath": "/memory-dungeon/hoshimori/e08/gallery/07-rice-choir-bellkeeper.webp",
       "jobId": 52450,
       "artImageId": 260596,
       "title": "Rice Choir Bellkeeper",
@@ -1033,7 +1033,7 @@
     {
       "key": "1,1",
       "partner": null,
-      "artPath": "/images/memory-dungeon/hoshimori/e08/gallery/01-vesper-the-unfolding-route.webp",
+      "artPath": "/memory-dungeon/hoshimori/e08/gallery/01-vesper-the-unfolding-route.webp",
       "jobId": 52518,
       "artImageId": 260601,
       "title": "Vesper The Unfolding Route",
@@ -1042,7 +1042,7 @@
     {
       "key": "1,4",
       "partner": null,
-      "artPath": "/images/memory-dungeon/hoshimori/e08/gallery/02-scylla-the-unwilling-witness.webp",
+      "artPath": "/memory-dungeon/hoshimori/e08/gallery/02-scylla-the-unwilling-witness.webp",
       "jobId": 52519,
       "artImageId": 260602,
       "title": "Scylla The Unwilling Witness",
@@ -1051,7 +1051,7 @@
     {
       "key": "4,2",
       "partner": null,
-      "artPath": "/images/memory-dungeon/hoshimori/e08/gallery/05-nurikabe-of-compulsory-passage.webp",
+      "artPath": "/memory-dungeon/hoshimori/e08/gallery/05-nurikabe-of-compulsory-passage.webp",
       "jobId": 52520,
       "artImageId": 260603,
       "title": "Nurikabe Of Compulsory Passage",
@@ -1060,7 +1060,7 @@
     {
       "key": "3,3",
       "partner": null,
-      "artPath": "/images/memory-dungeon/hoshimori/e08/gallery/08-kitsune-clerk-of-withdrawal.webp",
+      "artPath": "/memory-dungeon/hoshimori/e08/gallery/08-kitsune-clerk-of-withdrawal.webp",
       "jobId": 52521,
       "artImageId": 260604,
       "title": "Kitsune Clerk Of Withdrawal",

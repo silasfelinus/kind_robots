@@ -413,7 +413,9 @@ export const EARTH_PHOTOS: readonly EarthPhoto[] = AUTHOR_PHOTOS.map(
         ? '/images/memory-dungeon/earth-photographs/dismissal.webp'
         : order === 2
           ? '/images/memory-dungeon/earth-photographs/gathering.webp'
-          : `/images/memory-dungeon/earth-photographs/${id}.webp`
+          : order <= 4
+            ? `/images/memory-dungeon/earth-photographs/${id}.webp`
+            : `/memory-dungeon/earth-photographs/${id}.webp`
     return {
       id,
       experience,

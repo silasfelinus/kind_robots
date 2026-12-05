@@ -7,8 +7,9 @@
 // duplicates and always brings existing rows in sync with the catalog.
 //
 // Running without --write validates and previews the seed without touching the
-// database. It NEVER creates ArtImage rows or sets artImageId — per-achievement
-// raster art is backfilled separately by scripts/generate_achievement_art.ts.
+// database. It NEVER creates ArtImage rows. It sets artImageId only from a
+// curated keeper the catalog names (curatedArtFor) on a row with no art yet;
+// all other raster art is backfilled by scripts/generate_achievement_art.ts.
 //
 // Usage:
 //   npx tsx scripts/seed_achievements.ts            # dry run (default)
@@ -93,6 +94,18 @@ function toUpsertData(achievement: CatalogAchievement) {
   }
 }
 
+// A curated keeper the catalog names (see GameAchievementDef.artImageId). It
+// fills only a row with no art, so a reconciliation never replaces a badge.
+export function curatedArtFor(
+  achievement: CatalogAchievement,
+  existing?: { imagePath: string | null; artImageId: number | null } | null,
+): { imagePath: string; artImageId: number } | Record<string, never> {
+  const keeper =
+    'artImageId' in achievement ? achievement.artImageId : undefined
+  if (!keeper || existing?.imagePath || existing?.artImageId) return {}
+  return { imagePath: `/api/art/images/${keeper}/file`, artImageId: keeper }
+}
+
 export function validateCatalog(): void {
   const codes = fullCatalog().map((a) => a.triggerCode)
   if (codes.some((code) => !code)) {
@@ -116,7 +129,7 @@ export async function upsertAchievement(
   if (existing) {
     await prisma.achievement.update({
       where: { id: existing.id },
-      data,
+      data: { ...data, ...curatedArtFor(achievement, existing) },
     })
     return
   }
@@ -140,7 +153,7 @@ export async function upsertAchievement(
   }
 
   await prisma.achievement.create({
-    data: { ...data, triggerCode },
+    data: { ...data, ...curatedArtFor(achievement), triggerCode },
   })
 }
 

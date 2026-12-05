@@ -746,6 +746,22 @@ export const SLIME_CITY_ART = {
     'ironjaw/ready': 269661,
   } as Readonly<Record<string, number>>,
   /**
+   * Signature power paintings for the VS power button, its dialog and the
+   * crew select, keyed by crew. Conductor
+   * projects/slime-city/art/VS-SIGNATURE-POWERS-2026-12-03.yaml (Krea 2,
+   * ArtJobs 80964-80968 and the Ironjaw re-render 80970), contact-sheet
+   * reviewed 2026-12-05 PT: all six kept (t-112).
+   * Outside SLIME_CITY_ART_COUNT, like the boss portraits.
+   */
+  powers: {
+    catgirls: 285589,
+    bloodfairies: 285590,
+    riot: 285591,
+    undertow: 285592,
+    exchange: 285593,
+    ironjaw: 285716,
+  } as Readonly<Record<string, number>>,
+  /**
    * Evolution paintings (Silas, 2026-11-08 PT: "We should have fresh art on
    * the evolutions, not just frame effects"). Keys are '<cardId>@2' and
    * '<cardId>@3': the same character transformed by its story arc, rendered
@@ -1600,6 +1616,11 @@ export const SLIME_CITY_ART = {
     'mogul/hurt': 263480,
     'oracle/fierce': 263473,
     'oracle/hurt': 263474,
+    // SLIME-CITY-CURATION-REDO-2 keepers (t-120, 2026-12-05 PT contact
+    // sheet). Tour Bus guard/hurt and the redesigned Quiet Room Listener's
+    // fierce face re-render in BOARD-TOKENS-REDO-2026-12-05.yaml.
+    'pipe-seer/fierce': 265521,
+    's3-bloodfairies-tour-bus/fierce': 265528,
     'pipe-seer/guard': 263617,
     'pipe-seer/hurt': 263618,
     'pogo-punk/fierce': 263517,
@@ -1884,4 +1905,4 @@ export function slimeBoardArtId(district: string, mode: string): number | null {
   )
 }
 
-export const SLIME_CITY_ART_COUNT = 877
+export const SLIME_CITY_ART_COUNT = 879

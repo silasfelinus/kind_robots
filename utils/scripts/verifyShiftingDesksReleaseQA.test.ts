@@ -592,6 +592,26 @@ assert.doesNotMatch(
   'the reward panel must not fix its height and clip the archive button',
 )
 assert.doesNotMatch(panelOpen, /max-h-/)
+// Deployed browser run 2026-12-05 (t-046): the reward art carried both
+// w-[38%] and its frame's w-full, so below 640px the art took the whole row,
+// the text column wrapped to ~750px and the epilogue had no room. The
+// end-of-run review was a stage sibling that took ~330px from the file at
+// every width. The art keeps its column, the review scrolls inside the
+// verdict pane, and a phone can scroll the folder when the pane is short.
+assert.match(
+  panel,
+  /class="w-\[38%\][^"]*"\s+frame="h-full"\s/,
+  'the reward art keeps its own column at phone width',
+)
+assert.match(fileView, /<slot name="review" \/>/)
+assert.match(fileView, /file-folder[^"]*max-sm:overflow-y-auto/)
+assert.match(fileView, /overflow-y-auto max-sm:min-h-40/)
+const pageView = source('../../pages/play/shifting-desks.vue')
+assert.match(
+  pageView,
+  /<shifting-desks-personnel-file[\s\S]{0,300}<template #review>\s*<PlaybookRunReview/,
+  'the run review lives in the Personnel File, not beside it',
+)
 assert.match(panel, /@click="emit\('archive'\)"/, 'archive button in panel')
 assert.match(panel, /ceremonyAward\.line/, 'the commendation is shown')
 assert.doesNotMatch(

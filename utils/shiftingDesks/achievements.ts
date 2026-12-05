@@ -21,10 +21,21 @@ export const MILESTONE_ACHIEVEMENTS: Record<string, string> = {
   'exceptional-empathy': 'shifting-desks-exceptional-empathy',
 }
 
-/** Endings that are achievements of their own. */
+/**
+ * Endings that are achievements of their own: every ending but Employee of the
+ * Month, which the milestone of the same name already awards.
+ */
 export const ENDING_ACHIEVEMENTS: Record<string, string> = {
   'posthumous-affairs': 'shifting-desks-posthumous-affairs',
   'the-kind-rewrite': 'shifting-desks-the-kind-rewrite',
+  'promoted-to-management': 'shifting-desks-promoted-to-management',
+  'escape-through-the-ducts': 'shifting-desks-escape-through-the-ducts',
+  'roach-union-general-strike': 'shifting-desks-roach-union-general-strike',
+  'society-coup': 'shifting-desks-society-coup',
+  whistleblower: 'shifting-desks-whistleblower',
+  'early-retirement': 'shifting-desks-early-retirement',
+  'position-eliminated': 'shifting-desks-position-eliminated',
+  'permanent-adjournment': 'shifting-desks-permanent-adjournment',
 }
 
 /** A run reached its ending and `receiptId` was filed into the archive. */

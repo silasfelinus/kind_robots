@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
-import { CARDS } from '../slimeCity/prototypes'
+import { readFileSync } from 'node:fs'
+import { CARDS, TEAMS } from '../slimeCity/prototypes'
 import { PACK_WAVE_IDS } from '../slimeCity/mythicCards'
 import {
   SLIME_CITY_ART,
@@ -119,6 +120,28 @@ for (const [team, baseline] of Object.entries(PENDING_EVOLUTION_ART_BASELINE)) {
     `${team} lost evolution art: ${count} pending > baseline ${baseline}`,
   )
 }
+// 5. t-112: every crew's signature power has its own painting, and the VS
+// power button, its dialog and the crew select show it instead of card art.
+assert.equal(Object.keys(SLIME_CITY_ART.powers).length, TEAMS.length)
+for (const team of TEAMS) {
+  assert.ok(
+    slimeArtId('powers', team.id) !== null,
+    team.id + ' has a signature power painting',
+  )
+}
+{
+  const read = (file: string) =>
+    readFileSync(new URL('../../components/' + file, import.meta.url), 'utf8')
+  const lobby = read('slime-city-vs.vue')
+  assert.match(lobby, /slimeArtId\('powers', lab\.activeTeam\)/)
+  assert.doesNotMatch(lobby, /powerCards/)
+  assert.equal(lobby.match(/:image-id="powerImage"/g)?.length, 2)
+  assert.match(
+    read('slime-city-crew-select.vue'),
+    /data-testid="slime-crew-power">[\s\S]*?slimeArtId\('powers', preview\.id\)/,
+  )
+}
+
 console.log(
   `Slime City art coverage verified: 300/300 core base cards, ${owner.size} unique ArtImages, ` +
     `${300 - total}/300 cards with L2 and L3 paintings (${total} pending); ` +

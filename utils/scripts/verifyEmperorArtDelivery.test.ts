@@ -91,10 +91,13 @@ assert.deepEqual(questArtCandidates('r-fever-ward', 'success'), [
 assert.deepEqual(questArtCandidates('r-verge-scouts', 'failure'), [
   '/emperor-of-dust/quests/r-verge-scouts-failure.webp',
 ])
-// An outcome with no shipped plate still probes the durable share first.
+// 2026-12-05 PT (t-074): the cave-forage failure keeper now ships statically.
 assert.deepEqual(questArtCandidates('q-d42-cave-forage', 'failure'), [
-  '/images/emperor-of-dust/quests/q-d42-cave-forage-failure.webp',
-  '/emperor-of-dust/quests/q-d42-cave-forage.webp',
+  '/emperor-of-dust/quests/q-d42-cave-forage-failure.webp',
+])
+// An outcome with no shipped plate still probes the durable share first.
+assert.deepEqual(questArtCandidates('q-d12-cistern-crack', 'failure'), [
+  '/images/emperor-of-dust/quests/q-d12-cistern-crack-failure.webp',
 ])
 assert.deepEqual(questArtCandidates('r-deserter', 'failure'), [
   '/emperor-of-dust/quests/r-deserter-failure.webp',

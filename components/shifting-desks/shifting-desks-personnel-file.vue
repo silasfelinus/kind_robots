@@ -5,7 +5,7 @@
     aria-labelledby="file-heading"
   >
     <article
-      class="file-folder relative flex min-h-0 flex-1 flex-col gap-2 overflow-hidden rounded-2xl border-4 border-stone-800 p-3 text-stone-900 sm:p-6"
+      class="file-folder relative flex min-h-0 flex-1 flex-col gap-2 overflow-hidden rounded-2xl max-sm:overflow-y-auto border-4 border-stone-800 p-3 text-stone-900 sm:p-6"
     >
       <div class="shrink-0 pr-28 sm:pr-44">
         <p
@@ -47,7 +47,7 @@
       >
         <shifting-desks-art
           class="w-[38%] shrink-0 overflow-hidden sm:w-[42%]"
-          frame="h-full w-full"
+          frame="h-full"
           position="object-center"
           :src="stationArt('endings', epilogue.id)"
           :prompt="epilogue.epilogue.art_prompt"
@@ -154,7 +154,9 @@
         </button>
       </div>
 
-      <div class="min-h-0 flex-1 overflow-y-auto print:overflow-visible">
+      <div
+        class="min-h-0 flex-1 overflow-y-auto max-sm:min-h-40 print:overflow-visible"
+      >
         <div
           id="personnel-file-panel-verdict"
           role="tabpanel"
@@ -222,6 +224,9 @@
             are still on the table, and so, technically, are you. PAL has kept
             your Successors warm.
           </p>
+          <div class="print:hidden">
+            <slot name="review" />
+          </div>
         </div>
 
         <div

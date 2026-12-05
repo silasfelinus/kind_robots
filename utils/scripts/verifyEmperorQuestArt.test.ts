@@ -53,10 +53,10 @@ assert.equal(
   questArtUrl('r-fever-ward', 'success'),
   '/emperor-of-dust/quests/r-fever-ward-success.webp',
 )
-// The cave-forage failure plate is still unshipped: it falls back to the notice.
+// The cave-forage failure plate shipped from QUESTS-GAPS-2026-12-04 (t-074).
 assert.equal(
   questArtUrl('q-d42-cave-forage', 'failure'),
-  '/emperor-of-dust/quests/q-d42-cave-forage.webp',
+  '/emperor-of-dust/quests/q-d42-cave-forage-failure.webp',
 )
 assert.equal(
   questArtUrl('r-deserter', 'success'),
@@ -73,16 +73,22 @@ assert.equal(
   '/emperor-of-dust/quests/q-d07-galleries.webp',
 )
 
-// 2026-11-20 PT (t-033): the q-d42 cave-forage -v3 notice and success shipped;
-// the failure was rejected (a warm fire and full baskets), so it falls back to the notice.
+// 2026-11-20 PT (t-033): the q-d42 cave-forage -v3 notice and success shipped.
 assert.equal(
   questArtUrl('q-d42-cave-forage', 'success'),
   '/emperor-of-dust/quests/q-d42-cave-forage-success.webp',
 )
-assert.equal(
-  questArtUrl('q-d42-cave-forage', 'failure'),
-  '/emperor-of-dust/quests/q-d42-cave-forage.webp',
-)
+// 2026-12-05 PT (t-074): q-d28-returned-letters ships all three plates; the
+// cistern and seed-corn quests had no keeper and still show the map crop.
+for (const variant of ['notice', 'success', 'failure'] as const) {
+  const suffix = variant === 'notice' ? '' : `-${variant}`
+  assert.equal(
+    questArtUrl('q-d28-returned-letters', variant),
+    `/emperor-of-dust/quests/q-d28-returned-letters${suffix}.webp`,
+  )
+}
+assert.equal(questArtUrl('q-d12-cistern-crack'), undefined)
+assert.equal(questArtUrl('q-d31-seed-corn'), undefined)
 
 // t-052: audit *shipped image bytes*, never an ArtJob state or ArtImage row.
 // This evidence describes the public asset tree at this exact checkout.

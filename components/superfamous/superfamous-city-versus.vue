@@ -710,7 +710,7 @@ const pending = computed<Pending | null>(() => {
     if (!view.powerOptions.length) return null
     return {
       title: 'Signature power',
-      text: 'Use an eligible power from this round, or keep it for later.'
+      text: 'Use an eligible power from this round, or keep it for later.',
       options: [
         ...view.powerOptions.map((option) => ({
           label: option.title + ' · ' + option.label,

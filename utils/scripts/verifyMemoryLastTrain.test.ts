@@ -12,6 +12,8 @@ import {
 import {
   EARTH_PACKETS,
   earthPacketAt,
+  earthPacketArtPath,
+  earthPacketChoiceArtPath,
   earthPacketEcho,
   earthPacketLedgers,
 } from '../memoryDungeon/earthPackets'
@@ -214,6 +216,14 @@ assert.deepEqual(
 )
 
 assert.equal(EARTH_PACKETS.length, 8)
+const artPaths = EARTH_PACKETS.flatMap((packet) => [
+  earthPacketArtPath(packet.scene),
+  ...packet.choices.map((choice) => {
+    assert.equal(choice.image, earthPacketChoiceArtPath(choice.id))
+    return choice.image
+  }),
+])
+assert.equal(new Set(artPaths).size, 32)
 assert.equal(
   new Set(EARTH_PACKETS.flatMap((p) => p.choices.map((c) => c.id))).size,
   24,

@@ -17,7 +17,19 @@ type Packet = {
   scene: PacketScene
   title: string
   opening: string
-  choices: readonly { id: string; label: string; outcome: string }[]
+  choices: readonly { id: string; label: string; outcome: string; image: string }[]
+}
+
+export function earthPacketArtPath(scene: PacketScene): string {
+  return '/images/memory-dungeon/earth-packets/' + scene.toLowerCase() + '.webp'
+}
+
+export function earthPacketChoiceArtPath(choiceId: string): string {
+  return (
+    '/images/memory-dungeon/earth-packets/choices/' +
+    choiceId.replaceAll('.', '-') +
+    '.webp'
+  )
 }
 
 function choices(
@@ -28,6 +40,7 @@ function choices(
     id,
     label: text[index]![0],
     outcome: text[index]![1],
+    image: earthPacketChoiceArtPath(id),
   }))
 }
 

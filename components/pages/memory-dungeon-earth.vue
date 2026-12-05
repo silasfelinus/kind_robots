@@ -176,11 +176,11 @@
             :class="earth.active === 'e04' ? 'md-stage-night' : 'md-stage-day'"
           >
             <img
-              v-if="!failedArt.has(earth.current.sceneArt.path)"
-              :src="earth.current.sceneArt.path"
-              :alt="earth.current.title"
+              v-if="stageArt && !failedArt.has(stageArt)"
+              :src="stageArt"
+              :alt="packetOpen && earth.packet ? earth.packet.title : earth.current.title"
               class="absolute inset-0 h-full w-full object-cover"
-              @error="failedArt.add(earth.current.sceneArt.path)"
+              @error="failedArt.add(stageArt)"
             />
             <div
               class="relative max-w-[42rem] rounded-lg bg-[#111a26]/85 p-3 backdrop-blur-sm"
@@ -205,7 +205,7 @@
               </p>
             </div>
             <span
-              v-if="failedArt.has(earth.current.sceneArt.path)"
+              v-if="failedArt.has(stageArt)"
               class="absolute right-2 top-2 rounded bg-[#151d29]/90 px-2 py-1 text-[10px] text-[#e6cba6]"
             >
               Illustration pending
@@ -334,7 +334,8 @@
 
 <script setup lang="ts">
 import MemoryDungeonChronicleTrigger from '~/components/memory-dungeon/chronicle-trigger.vue'
-import { onMounted, reactive, ref, watch } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { earthPacketArtPath } from '~/utils/memoryDungeon/earthPackets'
 import { useMemoryEarthStore } from '~/stores/memoryEarthStore'
 import { useMemorySublevelStore } from '~/stores/memorySublevelStore'
 import type { OverworldKind } from '~/utils/memoryDungeon/overworldEventCatalog'
@@ -348,6 +349,13 @@ const emit = defineEmits<{
 const failedArt = reactive(new Set<string>())
 const earth = useMemoryEarthStore()
 const packetOpen = ref(false)
+const stageArt = computed(() => {
+  if (packetOpen.value && earth.packet) {
+    const path = earthPacketArtPath(earth.packet.scene)
+    if (!failedArt.has(path)) return path
+  }
+  return earth.current?.sceneArt.path ?? ''
+})
 watch(
   () => [earth.active, earth.position],
   () => {

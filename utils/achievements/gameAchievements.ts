@@ -108,6 +108,11 @@ export type GameAchievementDef = {
   icon: string
   rule: GameAchievementRule
   artPrompt: string
+  /**
+   * A curated ArtImage already rendered for this badge. The seed attaches it to
+   * a row that has no art yet, so the art queue does not paint a duplicate.
+   */
+  artImageId?: number
 }
 
 export type AchievementGame = {
@@ -457,6 +462,7 @@ export type AchievementCatalogEntry = {
   isActive: boolean
   isRepeatable: boolean
   artPrompt: string
+  artImageId?: number
 }
 
 /** Every game achievement as an Achievement catalog row for the seed. */
@@ -473,5 +479,6 @@ export function gameAchievementCatalogRows(): AchievementCatalogEntry[] {
     isActive: true,
     isRepeatable: false,
     artPrompt: entry.artPrompt,
+    ...(entry.artImageId ? { artImageId: entry.artImageId } : {}),
   }))
 }

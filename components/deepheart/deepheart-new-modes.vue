@@ -5,21 +5,51 @@
       <div class="scene-shade" />
       <div class="stage-content">
         <div class="status-line">
-          <button class="btn btn-sm btn-ghost" @click="emit('back')">◀ Menu</button>
-          <span>{{ mode === 'solo' ? 'Solo Delve' : 'Competitive Delve' }}</span>
-          <span v-if="solo">Depth {{ solo.depth }} · {{ solo.hp }}/{{ solo.maxHp }} HP · {{ solo.gold }} gold</span>
-          <span v-if="board">Depth {{ board.depth }} · Round {{ board.round }}</span>
+          <button class="btn btn-sm btn-ghost" @click="emit('back')">
+            ◀ Menu
+          </button>
+          <span>{{
+            mode === 'solo' ? 'Solo Delve' : 'Competitive Delve'
+          }}</span>
+          <span v-if="solo"
+            >Depth {{ solo.depth }} · {{ solo.hp }}/{{ solo.maxHp }} HP ·
+            {{ solo.gold }} gold</span
+          >
+          <span v-if="board"
+            >Depth {{ board.depth }} · Round {{ board.round }}</span
+          >
         </div>
         <div v-if="!solo && !record" class="opening">
-          <h2>{{ mode === 'solo' ? 'Choose your delver' : 'Choose your rivals' }}</h2>
-          <div v-if="mode === 'cpu'" class="flex flex-wrap justify-center gap-2">
-            <button v-for="count in [2, 3, 4]" :key="count" class="btn btn-primary" @click="startCpu(count)">{{ count - 1 }} CPU {{ count === 2 ? 'rival' : 'rivals' }}</button>
+          <h2>
+            {{ mode === 'solo' ? 'Choose your delver' : 'Choose your rivals' }}
+          </h2>
+          <div
+            v-if="mode === 'cpu'"
+            class="flex flex-wrap justify-center gap-2"
+          >
+            <button
+              v-for="count in [2, 3, 4]"
+              :key="count"
+              class="btn btn-primary"
+              @click="startCpu(count)"
+            >
+              {{ count - 1 }} CPU {{ count === 2 ? 'rival' : 'rivals' }}
+            </button>
           </div>
         </div>
         <div v-else-if="solo" class="stage-focus">
           <div v-if="solo.enemy" class="enemy-focus">
-            <img :src="enemyImage(solo.enemy.id)" :alt="monsterName(solo.enemy.id)" />
-            <div class="enemy-caption"><strong>{{ monsterName(solo.enemy.id) }}</strong><span>{{ solo.enemy.hp }}/{{ solo.enemy.maxHp }} HP · Incoming {{ solo.enemy.intent }}</span></div>
+            <img
+              :src="enemyImage(solo.enemy.id)"
+              :alt="monsterName(solo.enemy.id)"
+            />
+            <div class="enemy-caption">
+              <strong>{{ monsterName(solo.enemy.id) }}</strong
+              ><span
+                >{{ solo.enemy.hp }}/{{ solo.enemy.maxHp }} HP · Incoming
+                {{ solo.enemy.intent }}</span
+              >
+            </div>
           </div>
           <div v-else class="opening">
             <h2>{{ phaseTitle }}</h2>
@@ -29,55 +59,138 @@
         <div v-else-if="board" class="stage-focus competitive">
           <div class="rival-strip">
             <div v-for="player in board.players" :key="player.id" class="rival">
-              <img v-if="player.hero" :src="art('cast:' + player.hero)" alt="" />
-              <span>{{ player.id === 'human' ? 'You' : 'Rival ' + player.id.slice(-1) }} · {{ player.loot + player.earnedXp - player.wounds }} pts</span>
+              <img
+                v-if="player.hero"
+                :src="art('cast:' + player.hero)"
+                alt=""
+              />
+              <span
+                >{{
+                  player.id === 'human' ? 'You' : 'Rival ' + player.id.slice(-1)
+                }}
+                · {{ player.loot + player.earnedXp - player.wounds }} pts</span
+              >
             </div>
           </div>
           <div v-if="board.result" class="opening">
-            <h2>{{ board.result.winners.includes('human') ? 'Victory' : 'The rivals prevail' }}</h2>
-            <p>{{ board.result.scores.map(score => score.id + ': ' + score.score).join(' · ') }}</p>
+            <h2>
+              {{
+                board.result.winners.includes('human')
+                  ? 'Victory'
+                  : 'The rivals prevail'
+              }}
+            </h2>
+            <p>
+              {{
+                board.result.scores
+                  .map((score) => score.id + ': ' + score.score)
+                  .join(' · ')
+              }}
+            </p>
           </div>
           <div v-else class="monster-row">
-            <div v-for="enemy in board.monsters" :key="enemy.id" class="enemy-focus">
+            <div
+              v-for="enemy in board.monsters"
+              :key="enemy.id"
+              class="enemy-focus"
+            >
               <img :src="enemyImage(enemy.id)" :alt="enemy.name" />
-              <div class="enemy-caption"><strong>{{ enemy.name }}</strong><span>{{ enemy.hp }} HP · {{ enemy.attack }} attack</span></div>
+              <div class="enemy-caption">
+                <strong>{{ enemy.name }}</strong
+                ><span>{{ enemy.hp }} HP · {{ enemy.attack }} attack</span>
+              </div>
             </div>
           </div>
         </div>
-        <div v-if="solo?.phase === 'combat'" class="meters">Energy {{ solo.energy }} · Attack {{ solo.deck.attack }} · Guard {{ solo.deck.guard }} · XP {{ solo.deck.xp }}</div>
-        <div v-else-if="board?.own" class="meters">{{ board.own.phase }} · Actions {{ board.own.actions }} · Attack {{ board.own.attack }} · Guard {{ board.own.guard }} · Gold {{ board.own.gold }} · XP {{ board.own.xp }}</div>
+        <div v-if="solo?.phase === 'combat'" class="meters">
+          Energy {{ solo.energy }} · Attack {{ solo.deck.attack }} · Guard
+          {{ solo.deck.guard }} · XP {{ solo.deck.xp }}
+        </div>
+        <div v-else-if="board?.own" class="meters">
+          {{ board.own.phase }} · Actions {{ board.own.actions }} · Attack
+          {{ board.own.attack }} · Guard {{ board.own.guard }} · Gold
+          {{ board.own.gold }} · XP {{ board.own.xp }}
+        </div>
       </div>
     </div>
     <div class="choice-deck">
       <div class="deck-controls">
-        <button class="btn btn-xs" :disabled="page === 0" @click="page--">◀</button>
+        <button class="btn btn-xs" :disabled="page === 0" @click="page--">
+          ◀
+        </button>
         <span>{{ page + 1 }}/{{ pageCount }}</span>
-        <button class="btn btn-xs" :disabled="page + 1 >= pageCount" @click="page++">▶</button>
-        <button v-if="solo || record" class="btn btn-xs btn-ghost" @click="showDeck = !showDeck">{{ showDeck ? 'Actions' : 'Deck / tiers' }}</button>
-        <button v-if="finished" class="btn btn-sm btn-primary" @click="restart">New run</button>
+        <button
+          class="btn btn-xs"
+          :disabled="page + 1 >= pageCount"
+          @click="page++"
+        >
+          ▶
+        </button>
+        <button
+          v-if="solo || record"
+          class="btn btn-xs btn-ghost"
+          @click="showDeck = !showDeck"
+        >
+          {{ showDeck ? 'Actions' : 'Deck / tiers' }}
+        </button>
+        <button v-if="finished" class="btn btn-sm btn-primary" @click="restart">
+          New run
+        </button>
       </div>
       <div v-if="showDeck" class="deck-gallery">
-        <button v-for="card in visibleCollection" :key="card.id" class="game-card" @click="inspect = card.family">
-          <img v-if="cardArt(card.family, card.tier)" :src="cardArt(card.family, card.tier)" alt="" />
+        <button
+          v-for="card in visibleCollection"
+          :key="card.id"
+          class="game-card"
+          @click="inspect = card.family"
+        >
+          <img
+            v-if="cardArt(card.family, card.tier)"
+            :src="cardArt(card.family, card.tier)"
+            alt=""
+          />
           <span v-else class="unrendered">Art rendering</span>
-          <span class="card-label">{{ face(card.family, card.tier).name }} · {{ card.tier }}</span>
+          <span class="card-label"
+            >{{ face(card.family, card.tier).name }} · {{ card.tier }}</span
+          >
         </button>
       </div>
       <div v-else class="deck-gallery" data-testid="dh-mode-choices">
-        <button v-for="choice in visibleChoices" :key="choice.key" class="game-card" :disabled="busy" @click="choose(choice)">
+        <button
+          v-for="choice in visibleChoices"
+          :key="choice.key"
+          class="game-card"
+          :disabled="busy"
+          @click="choose(choice)"
+        >
           <img v-if="choice.image" :src="choice.image" alt="" />
-          <span v-else class="unrendered">{{ choice.family ? 'Art rendering' : 'Choose' }}</span>
-          <span class="card-label"><strong>{{ choice.title }}</strong><small>{{ choice.detail }}</small></span>
+          <span v-else class="unrendered">{{
+            choice.family ? 'Art rendering' : 'Choose'
+          }}</span>
+          <span class="card-label"
+            ><strong>{{ choice.title }}</strong
+            ><small>{{ choice.detail }}</small></span
+          >
         </button>
       </div>
       <p v-if="error" role="alert" class="error-line">{{ error }}</p>
     </div>
-    <div v-if="inspect" class="tier-overlay" role="dialog" aria-modal="true" aria-label="Card evolutions">
+    <div
+      v-if="inspect"
+      class="tier-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Card evolutions"
+    >
       <div class="tier-panel">
         <button class="btn btn-sm" @click="inspect = null">Close</button>
         <div class="tier-grid">
           <div v-for="tier in tiers" :key="tier" class="tier-card">
-            <img v-if="cardArt(inspect, tier)" :src="cardArt(inspect, tier)" alt="" />
+            <img
+              v-if="cardArt(inspect, tier)"
+              :src="cardArt(inspect, tier)"
+              alt=""
+            />
             <div v-else class="unrendered">Art rendering</div>
             <strong>{{ face(inspect, tier).name }}</strong>
             <small>Tier {{ tier }} · {{ effects(inspect, tier) }}</small>
@@ -92,11 +205,33 @@
 import { computed, onMounted, ref, shallowRef, watch } from 'vue'
 import { useDeepheartStore } from '~/stores/deepheartStore'
 import { deepheartArtSrc as art } from '~/utils/deepheart/renderedArt'
-import { DELVE_FAMILIES, DELVE_HEROES, DELVE_MONSTERS } from '~/utils/deepheart/deckbuilding/delveCatalog'
+import {
+  DELVE_FAMILIES,
+  DELVE_HEROES,
+  DELVE_MONSTERS,
+} from '~/utils/deepheart/deckbuilding/delveCatalog'
 import type { CardTier } from '~/utils/deepheart/deckbuilding/deckEngine'
-import { createSoloDelve, applySoloCommand, restoreSoloDelve, soloLegalActions, soloCardFace, type SoloCommand, type SoloDelveState } from '~/utils/deepheart/deckbuilding/soloDelve'
-import { DEEPHEART_COMPETITIVE_RULES as rules, type DelveCommand } from '~/utils/deepheart/deckbuilding/competitiveDelve'
-import { createMatch, applyHumanCommand, applyNextCpuCommand, matchPlayerView, replayMatch, type MatchConfig } from '~/utils/multiplayer/match'
+import {
+  createSoloDelve,
+  applySoloCommand,
+  restoreSoloDelve,
+  soloLegalActions,
+  soloCardFace,
+  type SoloCommand,
+  type SoloDelveState,
+} from '~/utils/deepheart/deckbuilding/soloDelve'
+import {
+  DEEPHEART_COMPETITIVE_RULES as rules,
+  type DelveCommand,
+} from '~/utils/deepheart/deckbuilding/competitiveDelve'
+import {
+  createMatch,
+  applyHumanCommand,
+  applyNextCpuCommand,
+  matchPlayerView,
+  replayMatch,
+  type MatchConfig,
+} from '~/utils/multiplayer/match'
 
 const props = defineProps<{ mode: 'solo' | 'cpu' }>()
 const emit = defineEmits<{ back: [] }>()
@@ -111,68 +246,273 @@ const inspect = ref<string | null>(null)
 const tiers = [1, 2, 3] as const
 const PAGE_SIZE = 5
 const store = useDeepheartStore()
-const board = computed(() => record.value ? matchPlayerView(record.value, rules, 1)?.board ?? null : null)
-const finished = computed(() => solo.value?.phase === 'victory' || solo.value?.phase === 'defeat' || !!board.value?.result)
-const phaseTitle = computed(() => ({ route: 'Choose your path', combat: 'Fight', reward: 'Claim a reward', shop: 'The merchant', camp: 'Rest or evolve', puzzle: 'A sealed passage', treasure: 'Hidden treasure', victory: 'The heart is yours', defeat: 'The dungeon claims another' })[solo.value?.phase ?? 'route'])
-const sceneArt = computed(() => art(solo.value?.phase === 'camp' ? 'room:camp' : solo.value?.phase === 'puzzle' ? 'room:puzzle' : solo.value?.phase === 'treasure' || solo.value?.phase === 'reward' ? 'room:treasure' : solo.value?.enemy || record.value ? 'room:fight' : 'premise'))
-const family = (id: string) => DELVE_FAMILIES.find(entry => entry.id === id)!
+const board = computed(() =>
+  record.value
+    ? (matchPlayerView(record.value, rules, 1)?.board ?? null)
+    : null,
+)
+const finished = computed(
+  () =>
+    solo.value?.phase === 'victory' ||
+    solo.value?.phase === 'defeat' ||
+    !!board.value?.result,
+)
+const phaseTitle = computed(
+  () =>
+    ({
+      route: 'Choose your path',
+      combat: 'Fight',
+      reward: 'Claim a reward',
+      shop: 'The merchant',
+      camp: 'Rest or evolve',
+      puzzle: 'A sealed passage',
+      treasure: 'Hidden treasure',
+      victory: 'The heart is yours',
+      defeat: 'The dungeon claims another',
+    })[solo.value?.phase ?? 'route'],
+)
+const sceneArt = computed(() =>
+  art(
+    solo.value?.phase === 'camp'
+      ? 'room:camp'
+      : solo.value?.phase === 'puzzle'
+        ? 'room:puzzle'
+        : solo.value?.phase === 'treasure' || solo.value?.phase === 'reward'
+          ? 'room:treasure'
+          : solo.value?.enemy || record.value
+            ? 'room:fight'
+            : 'premise',
+  ),
+)
+const family = (id: string) => DELVE_FAMILIES.find((entry) => entry.id === id)!
 const face = (id: string, tier: CardTier) => family(id).tiers[tier - 1]!
 const cardArt = (id: string, tier: CardTier) => art(face(id, tier).artKey)
-const effects = (id: string, tier: CardTier) => face(id, tier).effects.map(effect => '+' + effect.amount + ' ' + effect.resource).join(' · ') || 'No effect'
-const monsterName = (id: string) => DELVE_MONSTERS.find(entry => entry.id === id)?.name ?? id
+const effects = (id: string, tier: CardTier) =>
+  face(id, tier)
+    .effects.map((effect) => '+' + effect.amount + ' ' + effect.resource)
+    .join(' · ') || 'No effect'
+const monsterName = (id: string) =>
+  DELVE_MONSTERS.find((entry) => entry.id === id)?.name ?? id
 const enemyImage = (id: string) => art('enemy:' + id) ?? art('boss-plate:' + id)
-const collection = computed(() => solo.value ? (['hand','draw','discard','played'] as const).flatMap(zone => solo.value!.deck.zones[zone]) : board.value?.own?.collection ?? [])
-const visibleCollection = computed(() => collection.value.slice(page.value * PAGE_SIZE, (page.value + 1) * PAGE_SIZE))
-type Choice = { key: string; title: string; detail: string; image?: string; family?: string; command?: SoloCommand | DelveCommand; hero?: string }
-function cardChoice(command: SoloCommand | DelveCommand, id: string, tier: CardTier, prefix = '', detail?: string): Choice {
-  return { key: JSON.stringify(command), title: prefix + face(id, tier).name, detail: detail ?? effects(id, tier), image: cardArt(id, tier), family: id, command }
+const collection = computed(() =>
+  solo.value
+    ? (['hand', 'draw', 'discard', 'played'] as const).flatMap(
+        (zone) => solo.value!.deck.zones[zone],
+      )
+    : (board.value?.own?.collection ?? []),
+)
+const visibleCollection = computed(() =>
+  collection.value.slice(page.value * PAGE_SIZE, (page.value + 1) * PAGE_SIZE),
+)
+type Choice = {
+  key: string
+  title: string
+  detail: string
+  image?: string
+  family?: string
+  command?: SoloCommand | DelveCommand
+  hero?: string
+}
+function cardChoice(
+  command: SoloCommand | DelveCommand,
+  id: string,
+  tier: CardTier,
+  prefix = '',
+  detail?: string,
+): Choice {
+  return {
+    key: JSON.stringify(command),
+    title: prefix + face(id, tier).name,
+    detail: detail ?? effects(id, tier),
+    image: cardArt(id, tier),
+    family: id,
+    command,
+  }
 }
 const choices = computed<Choice[]>(() => {
-  if (!solo.value && !record.value) return props.mode === 'solo' ? DELVE_HEROES.map(hero => ({ key: hero.id, hero: hero.id, title: hero.name, detail: 'Begin a new run', image: art(hero.artKey) })) : []
+  if (!solo.value && !record.value)
+    return props.mode === 'solo'
+      ? DELVE_HEROES.map((hero) => ({
+          key: hero.id,
+          hero: hero.id,
+          title: hero.name,
+          detail: 'Begin a new run',
+          image: art(hero.artKey),
+        }))
+      : []
   if (solo.value) {
     const state = solo.value
-    return soloLegalActions(state).map(command => {
+    return soloLegalActions(state).map((command) => {
       if (command.type === 'door') {
-        const door = state.doors.find(entry => entry.id === command.id)!
-        return { key: command.id, title: door.monster ? monsterName(door.monster) : door.kind, detail: door.kind, image: door.monster ? enemyImage(door.monster) : art('room:' + (door.kind === 'shop' ? 'choice' : door.kind)), command }
+        const door = state.doors.find((entry) => entry.id === command.id)!
+        return {
+          key: command.id,
+          title: door.monster ? monsterName(door.monster) : door.kind,
+          detail: door.kind,
+          image: door.monster
+            ? enemyImage(door.monster)
+            : art('room:' + (door.kind === 'shop' ? 'choice' : door.kind)),
+          command,
+        }
       }
-      if (command.type === 'play' || command.type === 'remove' || command.type === 'evolve') {
-        const card = collection.value.find(entry => entry.id === command.id)!
-        return cardChoice(command, card.family, card.tier, command.type === 'play' ? '' : command.type + ' ', command.type === 'play' ? (soloCardFace(state, card.id)?.energy ?? 0) + ' energy · ' + effects(card.family, card.tier) : undefined)
+      if (
+        command.type === 'play' ||
+        command.type === 'remove' ||
+        command.type === 'evolve'
+      ) {
+        const card = collection.value.find((entry) => entry.id === command.id)!
+        return cardChoice(
+          command,
+          card.family,
+          card.tier,
+          command.type === 'play' ? '' : command.type + ' ',
+          command.type === 'play'
+            ? (soloCardFace(state, card.id)?.energy ?? 0) +
+                ' energy · ' +
+                effects(card.family, card.tier)
+            : undefined,
+        )
       }
-      if (command.type === 'take' || command.type === 'buy') return cardChoice(command, command.id, 1, command.type === 'buy' ? 'Buy ' : '', command.type === 'buy' ? family(command.id).cost + 2 + ' gold · ' + effects(command.id, 1) : undefined)
-      return { key: command.type, title: ({ 'end-turn': 'Resolve combat', leave: 'Continue', heal: 'Heal 14 HP', solve: 'Solve safely', force: 'Force passage', open: 'Open treasure' } as Record<string,string>)[command.type] ?? command.type, detail: command.type === 'end-turn' ? 'Attack, block, draw' : '', image: art(command.type === 'heal' ? 'room:camp' : command.type === 'open' ? 'room:treasure' : command.type === 'solve' || command.type === 'force' ? 'room:puzzle' : 'room:choice'), command }
+      if (command.type === 'take' || command.type === 'buy')
+        return cardChoice(
+          command,
+          command.id,
+          1,
+          command.type === 'buy' ? 'Buy ' : '',
+          command.type === 'buy'
+            ? family(command.id).cost + 2 + ' gold · ' + effects(command.id, 1)
+            : undefined,
+        )
+      return {
+        key: command.type,
+        title:
+          (
+            {
+              'end-turn': 'Resolve combat',
+              leave: 'Continue',
+              heal: 'Heal 14 HP',
+              solve: 'Solve safely',
+              force: 'Force passage',
+              open: 'Open treasure',
+            } as Record<string, string>
+          )[command.type] ?? command.type,
+        detail: command.type === 'end-turn' ? 'Attack, block, draw' : '',
+        image: art(
+          command.type === 'heal'
+            ? 'room:camp'
+            : command.type === 'open'
+              ? 'room:treasure'
+              : command.type === 'solve' || command.type === 'force'
+                ? 'room:puzzle'
+                : 'room:choice',
+        ),
+        command,
+      }
     })
   }
   if (!record.value) return []
   const view = matchPlayerView(record.value, rules, 1)!
-  return view.legalActions.map(command => {
+  return view.legalActions.map((command) => {
     if (command.type === 'hero') {
-      const hero = DELVE_HEROES.find(entry => entry.id === command.id)!
-      return { key: command.id, title: hero.name, detail: 'Choose hero', image: art(hero.artKey), command }
+      const hero = DELVE_HEROES.find((entry) => entry.id === command.id)!
+      return {
+        key: command.id,
+        title: hero.name,
+        detail: 'Choose hero',
+        image: art(hero.artKey),
+        command,
+      }
     }
     if (command.type === 'play' || command.type === 'evolve') {
-      const card = collection.value.find(entry => entry.id === command.id)!
-      return cardChoice(command, card.family, card.tier, command.type === 'evolve' ? 'Evolve ' : '')
+      const card = collection.value.find((entry) => entry.id === command.id)!
+      return cardChoice(
+        command,
+        card.family,
+        card.tier,
+        command.type === 'evolve' ? 'Evolve ' : '',
+      )
     }
-    if (command.type === 'buy') return cardChoice(command, command.id, 1, 'Buy ', family(command.id).cost + ' gold · ' + effects(command.id, 1))
-    if (command.type === 'fight') return { key: command.id, title: monsterName(command.id), detail: 'Attack monster', image: enemyImage(command.id), command }
-    if (command.type === 'room') return { key: command.id, title: board.value?.rooms.find(entry => entry.id === command.id)?.name ?? command.id, detail: 'Explore room', image: art('room:choice'), command }
-    return { key: command.type, title: command.type === 'end' ? 'End turn' : 'Next phase', detail: 'Continue', image: art('room:choice'), command }
+    if (command.type === 'buy')
+      return cardChoice(
+        command,
+        command.id,
+        1,
+        'Buy ',
+        family(command.id).cost + ' gold · ' + effects(command.id, 1),
+      )
+    if (command.type === 'fight')
+      return {
+        key: command.id,
+        title: monsterName(command.id),
+        detail: 'Attack monster',
+        image: enemyImage(command.id),
+        command,
+      }
+    if (command.type === 'room')
+      return {
+        key: command.id,
+        title:
+          board.value?.rooms.find((entry) => entry.id === command.id)?.name ??
+          command.id,
+        detail: 'Explore room',
+        image: art('room:choice'),
+        command,
+      }
+    return {
+      key: command.type,
+      title: command.type === 'end' ? 'End turn' : 'Next phase',
+      detail: 'Continue',
+      image: art('room:choice'),
+      command,
+    }
   })
 })
-const pageCount = computed(() => Math.max(1, Math.ceil((showDeck.value ? collection.value.length : choices.value.length) / PAGE_SIZE)))
-const visibleChoices = computed(() => choices.value.slice(page.value * PAGE_SIZE, (page.value + 1) * PAGE_SIZE))
-watch([pageCount, showDeck], () => { page.value = 0 })
+const pageCount = computed(() =>
+  Math.max(
+    1,
+    Math.ceil(
+      (showDeck.value ? collection.value.length : choices.value.length) /
+        PAGE_SIZE,
+    ),
+  ),
+)
+const visibleChoices = computed(() =>
+  choices.value.slice(page.value * PAGE_SIZE, (page.value + 1) * PAGE_SIZE),
+)
+watch([pageCount, showDeck], () => {
+  page.value = 0
+})
 function newCpuMatch(count: number, seed = Date.now()) {
-  const config: MatchConfig = { id: 'local-delve-' + seed, game: rules.game, rulesVersion: rules.rulesVersion, contentVersion: rules.contentVersion, seed, seats: [{ id: 'human', kind: 'human', userId: 1 }, ...Array.from({ length: count - 1 }, (_, i) => ({ id: 'cpu-' + (i+1), kind: 'cpu' as const }))] }
+  const config: MatchConfig = {
+    id: 'local-delve-' + seed,
+    game: rules.game,
+    rulesVersion: rules.rulesVersion,
+    contentVersion: rules.contentVersion,
+    seed,
+    seats: [
+      { id: 'human', kind: 'human', userId: 1 },
+      ...Array.from({ length: count - 1 }, (_, i) => ({
+        id: 'cpu-' + (i + 1),
+        kind: 'cpu' as const,
+      })),
+    ],
+  }
   return createMatch(config, rules)
 }
 function save() {
-  try { store.writeModeSave(props.mode, props.mode === 'solo' ? solo.value : record.value) }
-  catch { error.value = 'Unable to save on this device.' }
+  try {
+    store.writeModeSave(
+      props.mode,
+      props.mode === 'solo' ? solo.value : record.value,
+    )
+  } catch {
+    error.value = 'Unable to save on this device.'
+  }
 }
-function startCpu(count: number) { record.value = newCpuMatch(count); save() }
+function startCpu(count: number) {
+  record.value = newCpuMatch(count)
+  save()
+}
 function restart() {
   solo.value = null
   record.value = null
@@ -195,10 +535,17 @@ function choose(choice: Choice) {
   error.value = ''
   try {
     if (choice.hero) solo.value = createSoloDelve(Date.now(), choice.hero)
-    else if (solo.value && choice.command) solo.value = applySoloCommand(solo.value, choice.command as SoloCommand)
+    else if (solo.value && choice.command)
+      solo.value = applySoloCommand(solo.value, choice.command as SoloCommand)
     else if (record.value && choice.command) {
       const current = record.value
-      const next = applyHumanCommand(current, rules, 1, { matchId: current.config.id, game: rules.game, expectedRevision: current.revision, requestId: 'local-' + current.revision, command: choice.command })
+      const next = applyHumanCommand(current, rules, 1, {
+        matchId: current.config.id,
+        game: rules.game,
+        expectedRevision: current.revision,
+        requestId: 'local-' + current.revision,
+        command: choice.command,
+      })
       if (!next.ok) throw new Error(next.error)
       record.value = next.record
       save()
@@ -206,8 +553,12 @@ function choose(choice: Choice) {
     }
     page.value = 0
     save()
-  } catch (reason) { error.value = reason instanceof Error ? reason.message : 'Unable to play that move.' }
-  finally { busy.value = false }
+  } catch (reason) {
+    error.value =
+      reason instanceof Error ? reason.message : 'Unable to play that move.'
+  } finally {
+    busy.value = false
+  }
 }
 onMounted(() => {
   try {
@@ -220,44 +571,251 @@ onMounted(() => {
       cpuTurns()
       save()
     }
-  } catch { error.value = 'This local save is incompatible. Start a new run.' }
+  } catch {
+    error.value = 'This local save is incompatible. Start a new run.'
+  }
 })
 </script>
 
 <style scoped>
-.delve-console { container-type: size; position: relative; display: grid; grid-template-rows: minmax(0, 1fr) minmax(108px, 40%); gap: .35rem; height: 100%; min-height: 0; color: #fff3d6; background: #160f1b; border: 1px solid #765b42; border-radius: .8rem; overflow: clip; }
-.delve-stage { position: relative; min-height: 0; overflow: hidden; }
-.scene-art, .scene-shade { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.scene-shade { background: linear-gradient(#120c17b0, transparent 35%, #120c17c9); }
-.stage-content { position: relative; display: flex; flex-direction: column; height: 100%; min-height: 0; gap: .3rem; padding: .35rem .55rem; }
-.status-line, .meters, .deck-controls { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .25rem; font-size: clamp(.65rem, 2cqw, .9rem); }
-.status-line, .meters { text-shadow: 0 1px 4px #000; }
-.stage-focus, .opening { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
-.opening h2 { font-family: Georgia, serif; font-size: clamp(1.15rem, 4cqw, 2.2rem); text-shadow: 0 2px 8px #000; }
-.opening p { font-size: .8rem; }
-.enemy-focus { position: relative; min-height: 0; height: 100%; aspect-ratio: 2/3; max-width: 100%; border: 1px solid #bc9160; overflow: hidden; }
-.enemy-focus img { width: 100%; height: 100%; object-fit: cover; }
-.enemy-caption { position: absolute; inset: auto 0 0; background: #140c16df; display: grid; padding: .2rem; font-size: clamp(.6rem, 1.7cqw, .9rem); line-height: 1.15; }
-.competitive { align-items: stretch; }
-.rival-strip { display: flex; gap: .4rem; justify-content: center; flex: none; }
-.rival { display: flex; align-items: center; gap: .2rem; background: #140c16c9; font-size: .7rem; }
-.rival img { width: 1.75rem; height: 1.75rem; object-fit: cover; }
-.monster-row { flex: 1; min-height: 0; display: flex; justify-content: center; gap: .4rem; }
-.choice-deck { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: .25rem; min-height: 0; padding: .3rem; background: linear-gradient(#30202b,#160f1b); }
-.deck-controls { justify-content: center; }
-.deck-gallery { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); justify-items: center; min-height: 0; gap: .25rem; }
-.game-card { display: flex; flex-direction: column; height: 100%; min-width: 0; min-height: 0; width: 100%; max-width: 156px; background: #30232e; border: 1px solid #96754b; border-radius: .25rem; overflow: hidden; text-align: center; color: inherit; }
-.game-card:hover, .game-card:focus-visible { border-color: #ffe09a; outline: 2px solid #ffe09a; }
-.game-card img, .game-card .unrendered { width: 100%; flex: 1; min-height: 0; object-fit: cover; }
-.unrendered { display: grid; place-items: center; background: radial-gradient(#624655,#281a2a); font-size: .65rem; padding: .1rem; }
-.card-label { display: grid; padding: .2rem; font-size: clamp(.58rem, 1.8cqw, .9rem); line-height: 1.1; overflow-wrap: anywhere; }
-.card-label small { font-size: .75em; }
-.error-line { font-size: .75rem; color: #ffb5b5; }
-.tier-overlay { position: absolute; inset: 0; z-index: 3; background: #110c17ed; display: grid; place-items: center; padding: .5rem; }
-.tier-panel { width: min(100%, 650px); height: 100%; min-height: 0; display: grid; grid-template-rows: auto minmax(0,1fr); gap: .5rem; }
-.tier-panel > button { justify-self: end; }
-.tier-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .4rem; min-height: 0; }
-.tier-card { display: flex; flex-direction: column; align-items: center; min-height: 0; text-align: center; font-size: .8rem; }
-.tier-card img, .tier-card .unrendered { flex: 1; min-height: 0; width: 100%; object-fit: contain; }
-@container (max-width: 520px) { .deck-gallery { gap: .12rem; } .card-label { padding: .12rem; } .rival img { display: none; } }
+.delve-console {
+  container-type: size;
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) minmax(108px, 40%);
+  gap: 0.35rem;
+  height: 100%;
+  min-height: 0;
+  color: #fff3d6;
+  background: #160f1b;
+  border: 1px solid #765b42;
+  border-radius: 0.8rem;
+  overflow: clip;
+}
+.delve-stage {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+.scene-art,
+.scene-shade {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.scene-shade {
+  background: linear-gradient(#120c17b0, transparent 35%, #120c17c9);
+}
+.stage-content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  gap: 0.3rem;
+  padding: 0.35rem 0.55rem;
+}
+.status-line,
+.meters,
+.deck-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: clamp(0.65rem, 2cqw, 0.9rem);
+}
+.status-line,
+.meters {
+  text-shadow: 0 1px 4px #000;
+}
+.stage-focus,
+.opening {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+.opening h2 {
+  font-family: Georgia, serif;
+  font-size: clamp(1.15rem, 4cqw, 2.2rem);
+  text-shadow: 0 2px 8px #000;
+}
+.opening p {
+  font-size: 0.8rem;
+}
+.enemy-focus {
+  position: relative;
+  min-height: 0;
+  height: 100%;
+  aspect-ratio: 2/3;
+  max-width: 100%;
+  border: 1px solid #bc9160;
+  overflow: hidden;
+}
+.enemy-focus img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.enemy-caption {
+  position: absolute;
+  inset: auto 0 0;
+  background: #140c16df;
+  display: grid;
+  padding: 0.2rem;
+  font-size: clamp(0.6rem, 1.7cqw, 0.9rem);
+  line-height: 1.15;
+}
+.competitive {
+  align-items: stretch;
+}
+.rival-strip {
+  display: flex;
+  gap: 0.4rem;
+  justify-content: center;
+  flex: none;
+}
+.rival {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  background: #140c16c9;
+  font-size: 0.7rem;
+}
+.rival img {
+  width: 1.75rem;
+  height: 1.75rem;
+  object-fit: cover;
+}
+.monster-row {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+  gap: 0.4rem;
+}
+.choice-deck {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 0.25rem;
+  min-height: 0;
+  padding: 0.3rem;
+  background: linear-gradient(#30202b, #160f1b);
+}
+.deck-controls {
+  justify-content: center;
+}
+.deck-gallery {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  justify-items: center;
+  min-height: 0;
+  gap: 0.25rem;
+}
+.game-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  max-width: 156px;
+  background: #30232e;
+  border: 1px solid #96754b;
+  border-radius: 0.25rem;
+  overflow: hidden;
+  text-align: center;
+  color: inherit;
+}
+.game-card:hover,
+.game-card:focus-visible {
+  border-color: #ffe09a;
+  outline: 2px solid #ffe09a;
+}
+.game-card img,
+.game-card .unrendered {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  object-fit: cover;
+}
+.unrendered {
+  display: grid;
+  place-items: center;
+  background: radial-gradient(#624655, #281a2a);
+  font-size: 0.65rem;
+  padding: 0.1rem;
+}
+.card-label {
+  display: grid;
+  padding: 0.2rem;
+  font-size: clamp(0.58rem, 1.8cqw, 0.9rem);
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+.card-label small {
+  font-size: 0.75em;
+}
+.error-line {
+  font-size: 0.75rem;
+  color: #ffb5b5;
+}
+.tier-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: #110c17ed;
+  display: grid;
+  place-items: center;
+  padding: 0.5rem;
+}
+.tier-panel {
+  width: min(100%, 650px);
+  height: 100%;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 0.5rem;
+}
+.tier-panel > button {
+  justify-self: end;
+}
+.tier-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.4rem;
+  min-height: 0;
+}
+.tier-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 0;
+  text-align: center;
+  font-size: 0.8rem;
+}
+.tier-card img,
+.tier-card .unrendered {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  object-fit: contain;
+}
+@container (max-width: 520px) {
+  .deck-gallery {
+    gap: 0.12rem;
+  }
+  .card-label {
+    padding: 0.12rem;
+  }
+  .rival img {
+    display: none;
+  }
+}
 </style>

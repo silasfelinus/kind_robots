@@ -13,8 +13,16 @@
         >
           {{ dh.warning }}
         </p>
-        <DeepheartNewModes v-if="newMode" :key="newMode" :mode="newMode" @back="newMode = null" />
-        <DeepheartTitle v-else-if="dh.screen === 'title'" @mode="newMode = $event" />
+        <DeepheartNewModes
+          v-if="newMode"
+          :key="newMode"
+          :mode="newMode"
+          @back="newMode = null"
+        />
+        <DeepheartTitle
+          v-else-if="dh.screen === 'title'"
+          @mode="newMode = $event"
+        />
         <DeepheartBuilder v-else-if="dh.screen === 'builder'" />
         <DeepheartDelve v-else-if="dh.screen === 'delve' && dh.run" />
         <DeepheartChronicle

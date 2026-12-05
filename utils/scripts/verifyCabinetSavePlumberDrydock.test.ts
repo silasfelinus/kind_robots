@@ -240,14 +240,8 @@ waitRecovery()
 strike()
 assert.equal(boss.hp, 2)
 assert.equal(captain.captainPhase, 2)
-assert.equal(
-  captain.solidAt(arena.ramp, arena.floorRow - 1),
-  SOLID_SLOPE_UP,
-)
-assert.equal(
-  captain.solidAt(arena.ramp + 1, arena.floorRow - 1),
-  SOLID_GROUND,
-)
+assert.equal(captain.solidAt(arena.ramp, arena.floorRow - 1), SOLID_SLOPE_UP)
+assert.equal(captain.solidAt(arena.ramp + 1, arena.floorRow - 1), SOLID_GROUND)
 captain.hero.x = center(arena.refill)
 captain.hero.y = floor - HERO_TALL
 captain.hero.vx = captain.hero.vy = 0
@@ -260,10 +254,7 @@ strike()
 assert.equal(boss.hp, 1)
 assert.equal(captain.captainPhase, 3)
 assert.equal(captain.solidAt(arena.ramp, arena.floorRow - 1), SOLID_EMPTY)
-assert.equal(
-  captain.solidAt(arena.floodFrom, arena.floorRow - 1),
-  SOLID_WATER,
-)
+assert.equal(captain.solidAt(arena.floodFrom, arena.floorRow - 1), SOLID_WATER)
 assert.equal(
   captain.seaCurrentAt(center(arena.floodFrom), floor - 8),
   arena.push,
@@ -277,13 +268,9 @@ waitRecovery()
 strike()
 assert.equal(boss.hp, 0)
 assert.equal(captain.captainPhase, 4)
-assert.equal(
-  captain.solidAt(arena.floodFrom, arena.floorRow - 1),
-  SOLID_EMPTY,
-)
+assert.equal(captain.solidAt(arena.floodFrom, arena.floorRow - 1), SOLID_EMPTY)
 assert.equal(captain.seaCurrents.length, 0)
-for (let i = 0; i < 300 && String(captain.mode) === 'play'; i++)
-  frame(captain)
+for (let i = 0; i < 300 && String(captain.mode) === 'play'; i++) frame(captain)
 assert.equal(captain.mode, 'clear')
 assert.equal(captain.deaths, 0)
 console.log('Tidal Drydock captain: anchor, tilted deck and flood phases OK')

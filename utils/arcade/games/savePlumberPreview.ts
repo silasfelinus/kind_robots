@@ -6760,20 +6760,24 @@ export class PlumberRun implements ArcadeGameInstance {
         return
       case 'walk': {
         boss.dir = hero.x < boss.x ? -1 : 1
-        const step = this.bosunArena || this.captainArena
-          ? 0
-          : boss.kind === 'flange'
-            ? boss.hp > 1
-              ? 0
-              : Math.max(
-                  -1.6,
-                  Math.min(1.6, boss.home + boss.dir * 32 - boss.x),
-                )
-            : boss.kind === 'gale' ||
-                boss.kind === 'spigot' ||
-                boss.kind === 'dive'
-              ? Math.max(-boss.speed, Math.min(boss.speed, boss.home - boss.x))
-              : boss.dir * boss.speed
+        const step =
+          this.bosunArena || this.captainArena
+            ? 0
+            : boss.kind === 'flange'
+              ? boss.hp > 1
+                ? 0
+                : Math.max(
+                    -1.6,
+                    Math.min(1.6, boss.home + boss.dir * 32 - boss.x),
+                  )
+              : boss.kind === 'gale' ||
+                  boss.kind === 'spigot' ||
+                  boss.kind === 'dive'
+                ? Math.max(
+                    -boss.speed,
+                    Math.min(boss.speed, boss.home - boss.x),
+                  )
+                : boss.dir * boss.speed
         boss.x = Math.max(left, Math.min(right, boss.x + step))
         if (boss.timer <= 0) {
           boss.state = 'tell'

@@ -241,6 +241,12 @@ try {
       const seaChoice = await page.evaluate(() =>
         window.__choking.seaChoiceId(),
       )
+      // Arrival re-deals the hand: wait for the outgoing card's leave
+      // transition so the choice id resolves to the newly dealt card only.
+      await page.waitForFunction(
+        (id) => document.querySelectorAll(`[data-testid="${id}"]`).length === 1,
+        'memory-sea-choice-' + seaChoice,
+      )
       await page.getByTestId('memory-sea-choice-' + seaChoice).click()
       await entrance.waitFor({ state: 'visible' })
       assert.equal(

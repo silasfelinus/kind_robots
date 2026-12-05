@@ -65,10 +65,11 @@ for (const key of [
 }
 
 for (const key of ['hybridizer', 'slime-city'] as const) {
-  const playTab = nav(`arcade/${key}`)
+  const channelKey = key === 'hybridizer' ? 'projects' : 'arcade'
+  const playTab = nav(`${channelKey}/${key}`)
   const adminTab = nav(`admin/${key}`)
   const playPage = read(`pages/play/${key}.vue`)
-  assert.match(playTab, /\nchannelKey: arcade\n/)
+  assert.ok(playTab.includes(`\nchannelKey: ${channelKey}\n`))
   // Silas, 2026-11-14: Hybridizer is browsable without an account; only
   // creating a hybrid or reviewing art needs sign-in (in the lab itself).
   if (key === 'hybridizer')
@@ -85,7 +86,15 @@ for (const key of ['hybridizer', 'slime-city'] as const) {
   )
   assert.ok(existsSync(`pages/admin/${key}.vue`))
 }
-assert.match(nav('arcade/index'), /Hybridizer, Slime City/)
+assert.equal(existsSync('content/channels/arcade/hybridizer.md'), false)
+assert.doesNotMatch(nav('arcade/index'), /Hybridizer/)
+assert.match(nav('projects/index'), /Hybridizer/)
+assert.match(nav('projects/tarot'), /\nlabel: Kind Tarot\n/)
+assert.equal(existsSync('content/channels/projects/k8-wildlife.md'), false)
+assert.match(
+  read('utils/projectPlacements.ts'),
+  /hybridizer: \{\s*channelKey: 'projects'/,
+)
 
 const featuredHome = read('components/home/home-visitor-directory.vue')
 for (const [title, slug] of [
@@ -95,7 +104,8 @@ for (const [title, slug] of [
   const start = featuredHome.indexOf(`    title: '${title}',`)
   assert.ok(start >= 0, `${title} must appear in featured dashboard`)
   const entry = featuredHome.slice(start, featuredHome.indexOf('\n  },', start))
-  assert.ok(entry.includes("category: 'play'"), `${title} must be in Play`)
+  const category = slug === 'hybridizer' ? 'create' : 'play'
+  assert.ok(entry.includes(`category: '${category}'`))
   assert.ok(
     entry.includes(`route: '/play/${slug}'`),
     `${title} must link to its active Play route`,
@@ -197,6 +207,10 @@ assert.equal(existsSync('content/channels/projects/daily-pitches.md'), false)
 assert.match(nav('admin/daily-pitches'), /\nchannelKey: admin\n/)
 assert.match(nav('admin/daily-pitches'), /\nrequiredRole: ADMIN\n/)
 for (const key of [
+  'dead-air',
+  'emperor-art-review',
+  'lora-studio',
+  'k8-wildlife',
   'project-progress',
   'arcade-audio',
   'site-stats',

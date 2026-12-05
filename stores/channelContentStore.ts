@@ -153,7 +153,7 @@ export const useChannelContentStore = defineStore('channelContentStore', () => {
 
             if (
               channel.channelKey === 'projects' &&
-              (tab.tabKey === 'stylist' || tab.tabKey === 'k8-wildlife')
+              tab.tabKey === 'stylist'
             ) {
               return isSuperkate
             }

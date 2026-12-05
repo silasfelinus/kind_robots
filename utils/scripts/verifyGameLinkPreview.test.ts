@@ -160,7 +160,10 @@ for (const [slug, tab] of [
   ['hybridizer', 'hybridizer'],
 ] as const) {
   const tabSource = readFileSync(
-    join(process.cwd(), `content/channels/arcade/${tab}.md`),
+    join(
+      process.cwd(),
+      `content/channels/${slug === 'hybridizer' ? 'projects' : 'arcade'}/${tab}.md`,
+    ),
     'utf8',
   )
   if (/^requiredPermission: authenticated$/m.test(tabSource)) {

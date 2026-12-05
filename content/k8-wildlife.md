@@ -5,7 +5,7 @@ subtitle: Animal-powered portfolio controls
 description: Eleven animals and one deliberately simple risk dial for K8.
 icon: kind-icon:sparkles
 image: /images/dashboard-tabs/art/stylist.webp
-channelKey: projects
+channelKey: admin
 tabKey: k8-wildlife
 route: /k8-wildlife
 loadingMessage: Opening the wildlife portfolio...

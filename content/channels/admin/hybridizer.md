@@ -7,7 +7,7 @@ label: Hybridizer (legacy Admin link)
 title: Hybridizer
 subtitle: The impossible creature laboratory
 summary: Fuse animals, fruit, and monsters.
-description: 'Legacy Admin deep link to Hybridizer; its primary home is now Play, where signed-in visitors can use the same fusion console.'
+description: 'Legacy Admin deep link to Hybridizer; its primary home is now Projects, where visitors can browse and signed-in users can fuse specimens.'
 icon: kind-icon:dna
 route: /admin/hybridizer
 sort: 145
@@ -22,4 +22,4 @@ tutorial:
     shared caching and public image submissions are planned work.
 ---
 
-Legacy Admin entrypoint retained for existing bookmarks. Hybridizer is now reachable under Play for signed-in users.
+Legacy Admin entrypoint retained for existing bookmarks. Hybridizer is now reachable under Projects.

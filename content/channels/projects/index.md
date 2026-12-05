@@ -5,7 +5,7 @@ label: Projects
 title: Projects
 room: The Creative Workshop
 subtitle: Stories, projects, creation and learning
-description: Art, video, Mandarin, Rebel Button and other creative projects. Games live in Play.
+description: Art, video, Hybridizer, Mandarin, Rebel Button and other creative projects. Games live in Play.
 icon: kind-icon:blueprint
 image: /images/art/generate.webp
 backgroundMobile: /api/art/backdrop/play-mobile
@@ -23,7 +23,7 @@ tutorial:
   tagline: Make art, build stories, explore projects.
   overview: >-
     Projects gathers a public project showcase and administrator-only planning controls,
-    Art Studio, Video Studio (including Music Videos), Mandarin and Rebel Button. Games
+    Art Studio, Video Studio (including Music Videos), Hybridizer, Mandarin and Rebel Button. Games
     share the Play channel, including the Arcade and Zuzu's weird-west adventures. Each destination opens with
     its own page help, and this overview stays behind the About Projects
     control.

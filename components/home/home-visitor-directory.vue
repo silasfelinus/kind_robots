@@ -613,7 +613,7 @@ const features: FeaturedExperience[] = [
     title: 'Hybridizer',
     posterSlug: 'hybridizer',
     tag: 'Creature fusion · Browse free',
-    category: 'play',
+    category: 'create',
     route: '/play/hybridizer',
     montage: [
       '/api/art/images/258076/file',

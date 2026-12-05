@@ -1,6 +1,6 @@
 ---
 contentType: tab
-channelKey: arcade
+channelKey: projects
 tabKey: hybridizer
 label: Hybridizer
 title: Hybridizer

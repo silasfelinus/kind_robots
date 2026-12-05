@@ -690,3 +690,74 @@ console.log('verifyCabinetHedgehogCrossingLanes: ok')
     assert.ok(big.done, 'full scrolling country crossing')
   }
 }
+
+{
+  const winter = play(4, 21),
+    gorge = play(4, 26)
+  assert.ok(winter.lanes.some((l) => l.kind === 'floe'))
+  assert.ok(winter.lanes.some((l) => l.kind === 'plough'))
+  assert.ok(gorge.lanes.some((l) => l.kind === 'waterfall'))
+  assert.ok(gorge.lanes.some((l) => l.kind === 'rope'))
+  assert.equal(specialFor(23)?.kind, 'lantern')
+  assert.equal(specialFor(28)?.kind, 'rescue')
+  assert.notEqual(crossingMusic(21, false), crossingMusic(21, true))
+  assert.notEqual(crossingMusic(21, false), crossingMusic(26, false))
+  for (const level of [25, 30]) {
+    const game = play(4, level) as Game & {
+      big: {
+        kind: string
+        pilot(): InputFrame
+        done: boolean
+        row: number
+      } | null
+    }
+    const big = game.big!
+    assert.equal(big.kind, level === 25 ? 'thaw' : 'flood')
+    let ticks = 0
+    for (; ticks < 12000 && !game.over && game.level === level; ticks++)
+      game.update(big.pilot())
+    console.log('Storm Big Crossing input-only', {
+      level,
+      ticks,
+      row: big.row,
+      done: big.done,
+      lives: game.lives,
+    })
+    assert.ok(big.done, 'full scrolling storm crossing')
+  }
+}
+
+{
+  type Finale = Game & {
+    golden: number[]
+    ending: string | null
+    endingTick: number
+    spring: boolean
+    levelClear: number
+    routeLevel: number
+    save: unknown
+  }
+  const normal = play(4, 31) as Finale
+  normal.levelClear = 1
+  normal.update(emptyInput())
+  assert.equal(normal.ending, 'normal')
+  normal.endingTick = 120
+  const accept = emptyInput()
+  accept.pressed.a = true
+  normal.update(accept)
+  assert.ok(normal.spring)
+  assert.equal(normal.level, 1)
+  assert.equal(normal.routeLevel, 26)
+  const secret = play(4, 31) as Finale
+  secret.golden = [1, 2, 3, 4, 5, 6]
+  secret.levelClear = 1
+  secret.update(emptyInput())
+  assert.equal(secret.level, 32)
+  for (let level = 32; level <= 36; level++) {
+    assert.equal(secret.level, level)
+    secret.levelClear = 1
+    secret.update(emptyInput())
+  }
+  assert.equal(secret.ending, 'true')
+  assert.equal((secret.save as { cleared: string }).cleared, 'true')
+}

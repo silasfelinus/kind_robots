@@ -17,6 +17,9 @@ export interface MemoryDisplaySettings {
   textSize: MemoryTextSize
   reducedMotion: boolean
   highContrast: boolean
+  musicVolume: number
+  effectsVolume: number
+  muted: boolean
 }
 
 export const MEMORY_DISPLAY_DEFAULTS: Readonly<MemoryDisplaySettings> =
@@ -24,6 +27,9 @@ export const MEMORY_DISPLAY_DEFAULTS: Readonly<MemoryDisplaySettings> =
     textSize: 'normal',
     reducedMotion: false,
     highContrast: false,
+    musicVolume: 0.3,
+    effectsVolume: 0.6,
+    muted: false,
   })
 
 /** Accept only known values; anything else falls back to the default. */
@@ -33,10 +39,20 @@ export function sanitizeMemoryDisplay(raw: unknown): MemoryDisplaySettings {
   const textSize = MEMORY_TEXT_SIZES.some((size) => size.id === value.textSize)
     ? (value.textSize as MemoryTextSize)
     : MEMORY_DISPLAY_DEFAULTS.textSize
+  const volume = (input: unknown, fallback: number) =>
+    typeof input === 'number' && Number.isFinite(input)
+      ? Math.max(0, Math.min(1, input))
+      : fallback
   return {
     textSize,
     reducedMotion: value.reducedMotion === true,
     highContrast: value.highContrast === true,
+    musicVolume: volume(value.musicVolume, MEMORY_DISPLAY_DEFAULTS.musicVolume),
+    effectsVolume: volume(
+      value.effectsVolume,
+      MEMORY_DISPLAY_DEFAULTS.effectsVolume,
+    ),
+    muted: value.muted === true,
   }
 }
 
@@ -62,7 +78,10 @@ export function saveMemoryDisplay(
     if (
       clean.textSize === MEMORY_DISPLAY_DEFAULTS.textSize &&
       !clean.reducedMotion &&
-      !clean.highContrast
+      !clean.highContrast &&
+      clean.musicVolume === MEMORY_DISPLAY_DEFAULTS.musicVolume &&
+      clean.effectsVolume === MEMORY_DISPLAY_DEFAULTS.effectsVolume &&
+      !clean.muted
     )
       storage?.removeItem(MEMORY_DISPLAY_KEY)
     else storage?.setItem(MEMORY_DISPLAY_KEY, JSON.stringify(clean))

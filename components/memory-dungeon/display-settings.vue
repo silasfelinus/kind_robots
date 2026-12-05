@@ -54,6 +54,57 @@
       />
       High contrast text and focus outlines
     </label>
+    <fieldset class="mt-3 border-t border-[#9f875e]/50 pt-3">
+      <legend class="px-2 text-sm font-bold">Sound</legend>
+      <label class="flex items-center justify-between gap-2 text-xs">
+        Music volume
+        <input
+          type="range"
+          min="0"
+          max="1"
+          step="0.05"
+          class="range range-xs w-32"
+          data-testid="memory-music-volume"
+          :value="settings.display.musicVolume"
+          @input="
+            settings.update({
+              musicVolume: ($event.target as HTMLInputElement).valueAsNumber,
+            })
+          "
+        />
+      </label>
+      <label class="mt-2 flex items-center justify-between gap-2 text-xs">
+        Sound effects
+        <input
+          type="range"
+          min="0"
+          max="1"
+          step="0.05"
+          class="range range-xs w-32"
+          data-testid="memory-effects-volume"
+          :value="settings.display.effectsVolume"
+          @input="
+            settings.update({
+              effectsVolume: ($event.target as HTMLInputElement).valueAsNumber,
+            })
+          "
+        />
+      </label>
+      <label class="mt-2 flex items-center gap-2 text-xs">
+        <input
+          type="checkbox"
+          class="checkbox checkbox-sm"
+          data-testid="memory-audio-mute"
+          :checked="settings.display.muted"
+          @change="
+            settings.update({
+              muted: ($event.target as HTMLInputElement).checked,
+            })
+          "
+        />
+        Mute all sound
+      </label>
+    </fieldset>
     <p class="mt-2 text-xs text-[#e4d0a8]">
       Saved on this device, apart from your expedition.
     </p>

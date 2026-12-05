@@ -63,7 +63,7 @@
     "test:slime-city-alliance-constructed": "tsx utils/scripts/verifySlimeCityAllianceConstructed.test.ts",
     "test:hybridizer-catalog": "tsx utils/scripts/verifyHybridizerStarterCatalog.test.ts",
     "test:shared-multiplayer": "tsx utils/scripts/verifySharedMultiplayer.test.ts",
-    "test:deepheart": "tsx utils/scripts/verifyDeepheart.test.ts && tsx utils/scripts/verifyDeepheartBible.test.ts",
+    "test:deepheart": "tsx utils/scripts/verifyDeepheart.test.ts && tsx utils/scripts/verifyDeepheartBible.test.ts && tsx utils/scripts/verifyDeepheartDeckEngine.test.ts",
     "test:every-villain-tactics": "tsx utils/scripts/verifyEveryVillainTactics.test.ts && tsx utils/scripts/verifyEveryVillainSound.test.ts",
     "test:every-villain-combat": "tsx utils/scripts/verifyEveryVillainCombat.test.ts",
     "test:every-villain-story": "tsx utils/scripts/verifyEveryVillainStory.test.ts",

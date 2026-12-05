@@ -29,7 +29,8 @@ export class SundayEvent {
             : 'CARNIVAL FLOAT'
   }
   get targetX() {
-    if (this.kind === 'plough') return this.homes.find((home) => !home.delivered)?.x ?? 128
+    if (this.kind === 'plough')
+      return this.homes.find((home) => !home.delivered)?.x ?? 128
     return this.kind === 'mower'
       ? this.hits % 2 === 0
         ? 167
@@ -39,10 +40,16 @@ export class SundayEvent {
         : 82
   }
   get targetY() {
-    return this.kind === 'plough' ? this.homes.find((home) => !home.delivered)?.y ?? this.by - 4 : this.by - 4
+    return this.kind === 'plough'
+      ? (this.homes.find((home) => !home.delivered)?.y ?? this.by - 4)
+      : this.by - 4
   }
   get open() {
-    if (this.kind === 'plough') return this.homes.some((home) => !home.delivered && this.by - home.y >= -10 && this.by - home.y <= 150)
+    if (this.kind === 'plough')
+      return this.homes.some(
+        (home) =>
+          !home.delivered && this.by - home.y >= -10 && this.by - home.y <= 150,
+      )
     return this.kind === 'mower' || this.kind === 'wheel'
       ? this.phase === 3
       : this.tick % 180 >= 45 && this.tick % 180 < 145
@@ -55,7 +62,11 @@ export class SundayEvent {
     this.tick++
     this.by = by
     if (this.kind === 'plough' && this.square === null) {
-      this.homes = Array.from({ length: this.maxHits }, (_, i) => ({ x: i % 2 ? 82 : 174, y: by - 230 - i * 260, delivered: false }))
+      this.homes = Array.from({ length: this.maxHits }, (_, i) => ({
+        x: i % 2 ? 82 : 174,
+        y: by - 230 - i * 260,
+        delivered: false,
+      }))
       this.square = this.homes[this.homes.length - 1]!.y - 140
     }
     if (this.kind === 'plough' && this.square !== null && by < this.square) {
@@ -81,8 +92,14 @@ export class SundayEvent {
       if (this.tick === 1) {
         for (const [i, home] of this.homes.entries()) {
           const gap = i % 3
-          for (let lane = 0; lane < 3; lane++) if (lane !== gap)
-            this.obstacles.push({ x: 96 + lane * 32, y: home.y - 100, w: 23, h: 12 })
+          for (let lane = 0; lane < 3; lane++)
+            if (lane !== gap)
+              this.obstacles.push({
+                x: 96 + lane * 32,
+                y: home.y - 100,
+                w: 23,
+                h: 12,
+              })
         }
       }
     } else if (this.kind === 'mower') {
@@ -125,7 +142,10 @@ export class SundayEvent {
   accept(p: Parcel, by: number) {
     if (this.done || this.failed || !this.open || !p.heavy) return false
     if (this.kind === 'plough') {
-      const home = this.homes.find((h) => !h.delivered && Math.abs(p.x - h.x) < 8 && Math.abs(p.y - h.y) < 12)
+      const home = this.homes.find(
+        (h) =>
+          !h.delivered && Math.abs(p.x - h.x) < 8 && Math.abs(p.y - h.y) < 12,
+      )
       if (!home) return false
       home.delivered = true
       this.hits++
@@ -171,13 +191,35 @@ export class SundayEvent {
         const x = left ? 18 : 210
         bevel(g, x, y - 23, 28, 23, RAMPS.sky)
         bevel(g, x - 4, y - 30, 36, 9, RAMPS.cream)
-        glow(g, home.x, y, 18, home.delivered ? RAMPS.leaf[3] : RAMPS.gold[4], 0.8)
-        bevel(g, home.x - 7, y - 6, 14, 12, home.delivered ? RAMPS.leaf : RAMPS.gold)
-        drawText(g, home.delivered ? 'DONE' : 'POST', home.x, y - 16, {align:'center',outline:INK,color:RAMPS.cream[4]})
+        glow(
+          g,
+          home.x,
+          y,
+          18,
+          home.delivered ? RAMPS.leaf[3] : RAMPS.gold[4],
+          0.8,
+        )
+        bevel(
+          g,
+          home.x - 7,
+          y - 6,
+          14,
+          12,
+          home.delivered ? RAMPS.leaf : RAMPS.gold,
+        )
+        drawText(g, home.delivered ? 'DONE' : 'POST', home.x, y - 16, {
+          align: 'center',
+          outline: INK,
+          color: RAMPS.cream[4],
+        })
       }
       if (this.square !== null && Math.abs(this.square - cam) < 280) {
         hudPanel(g, 50, this.square - cam, 156, 17, RAMPS.leaf)
-        drawText(g,'VALLEY SQUARE',128,this.square-cam+5,{align:'center',outline:INK,color:RAMPS.gold[4]})
+        drawText(g, 'VALLEY SQUARE', 128, this.square - cam + 5, {
+          align: 'center',
+          outline: INK,
+          color: RAMPS.gold[4],
+        })
       }
     } else if (this.kind === 'float' || this.phase === 3) {
       const y = by - 4 - cam,
@@ -226,7 +268,9 @@ export class SundayEvent {
         : this.hits +
             '/' +
             this.maxHits +
-            (this.kind === 'plough' ? ' HOMES LIT' : ' PARCELS  ' + (this.open ? 'OPEN' : 'WAIT')),
+            (this.kind === 'plough'
+              ? ' HOMES LIT'
+              : ' PARCELS  ' + (this.open ? 'OPEN' : 'WAIT')),
       128,
       47,
       { align: 'center', color: RAMPS.cream[4], outline: INK },

@@ -694,8 +694,17 @@ for (const day of [21, 28]) {
   game.by = game.bonusEnd - 1
   game.update(idle())
   assert.equal(game.sunday?.kind, day === 21 ? 'wheel' : 'plough')
-  for(let tick=0;tick<6000&&!game.over&&!game.dayEnd;tick++) game.update(game.demoInput())
-  assert.ok(game.dayEnd, 'legal inputs complete late Sunday event '+day+'; lives='+game.lives+' at '+game.by)
+  for (let tick = 0; tick < 6000 && !game.over && !game.dayEnd; tick++)
+    game.update(game.demoInput())
+  assert.ok(
+    game.dayEnd,
+    'legal inputs complete late Sunday event ' +
+      day +
+      '; lives=' +
+      game.lives +
+      ' at ' +
+      game.by,
+  )
   assert.ok(!game.over)
 }
 console.log('Petal Post: Hilltop and Snowdrop authored weeks and Sunday entry')
@@ -751,13 +760,34 @@ console.log(
 
 // No direct delivery writes: drive every tick of the final route from its legal controls.
 {
-  const game=make(45) as Probe & {ending:string|null;save:unknown;valley:{subscriber:boolean;bloom:number;gifts:number}[][]}
-  game.valley=Array.from({length:4},()=>Array.from({length:16},()=>({subscriber:true,bloom:3,gifts:0})))
+  const game = make(45) as Probe & {
+    ending: string | null
+    save: unknown
+    valley: { subscriber: boolean; bloom: number; gifts: number }[][]
+  }
+  game.valley = Array.from({ length: 4 }, () =>
+    Array.from({ length: 16 }, () => ({
+      subscriber: true,
+      bloom: 3,
+      gifts: 0,
+    })),
+  )
   game.startDay(GRAND_DAY)
-  let ticks=0
-  for(;ticks<60*60*20&&!game.over&&!game.ending;ticks++)game.update(game.demoInput())
-  console.log('Grand Delivery pilot:', {ticks,homes:game.houses.filter(h=>h.delivered).length,lives:game.lives,score:game.score,ending:game.ending})
-  assert.ok(game.over||game.ending,'input-only route terminates')
-  assert.equal(game.ending,'true','input-only Grand Delivery must earn true ending')
-  assert.equal(game.houses.filter(h=>h.delivered).length,64)
+  let ticks = 0
+  for (; ticks < 60 * 60 * 20 && !game.over && !game.ending; ticks++)
+    game.update(game.demoInput())
+  console.log('Grand Delivery pilot:', {
+    ticks,
+    homes: game.houses.filter((h) => h.delivered).length,
+    lives: game.lives,
+    score: game.score,
+    ending: game.ending,
+  })
+  assert.ok(game.over || game.ending, 'input-only route terminates')
+  assert.equal(
+    game.ending,
+    'true',
+    'input-only Grand Delivery must earn true ending',
+  )
+  assert.equal(game.houses.filter((h) => h.delivered).length, 64)
 }

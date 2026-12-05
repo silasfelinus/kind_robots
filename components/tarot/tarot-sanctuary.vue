@@ -60,10 +60,13 @@ function enterReading() {
 </script>
 
 <template>
-  <div class="sanctuary @container min-w-0 space-y-4 pb-3">
+  <div
+    class="sanctuary @container min-w-0 space-y-3 pb-3"
+    :data-contrast="store.settings.highContrast ? 'high' : undefined"
+  >
     <div class="sanctuary-main grid gap-3">
       <section
-        class="sanctuary-hero relative isolate flex min-h-56 flex-col justify-end overflow-hidden rounded-2xl border border-primary/30 p-4 sm:p-6"
+        class="sanctuary-hero relative isolate flex flex-col justify-end overflow-hidden rounded-2xl border border-primary/40 p-4 sm:p-6"
       >
         <img
           :src="store.cosmicSrc('scenes-hero', TAROT_HERO.src)"
@@ -72,7 +75,7 @@ function enterReading() {
               ? 'A radiant celestial sanctuary'
               : TAROT_HERO.alt
           "
-          class="absolute inset-0 -z-10 h-full w-full object-cover"
+          class="sanctuary-scene absolute inset-0 -z-20 h-full w-full object-cover object-top"
           fetchpriority="high"
           @error="store.forgetCosmicArt('scenes-hero')"
         />
@@ -92,7 +95,7 @@ function enterReading() {
             kindness into your day.
           </p>
           <button
-            class="btn btn-primary btn-sm mt-2"
+            class="sanctuary-enter btn btn-primary mt-2 min-h-10 px-5 font-serif"
             type="button"
             data-testid="tarot-enter-reading"
             @click="enterReading"
@@ -108,11 +111,11 @@ function enterReading() {
         <h2 class="mb-2 font-serif text-lg text-primary">
           Find your corner of the stars
         </h2>
-        <div class="grid grid-cols-3 gap-2 @lg:grid-cols-4">
+        <div class="grid grid-cols-2 gap-2 @lg:grid-cols-3">
           <button
             v-for="room in rooms"
             :key="room.id"
-            class="sanctuary-room relative isolate flex min-h-24 flex-col justify-end overflow-hidden rounded-xl border border-primary/25 p-2 text-left focus-visible:outline-2 focus-visible:outline-primary"
+            class="sanctuary-room relative isolate flex min-h-28 flex-col justify-end overflow-hidden rounded-xl border border-primary/30 p-2 text-left focus-visible:outline-2 focus-visible:outline-primary"
             type="button"
             :data-room="room.id"
             @click="emit('visit', room.id)"
@@ -120,20 +123,28 @@ function enterReading() {
             <img
               :src="
                 store.cosmicSrc(
-                  `navigation-${room.id}`,
+                  `scenes-${room.id}`,
                   TAROT_VIEW_ART[room.id].src,
                 )
               "
               alt=""
-              class="absolute inset-0 -z-10 h-full w-full object-cover"
+              class="sanctuary-scene absolute inset-0 -z-20 h-full w-full object-cover"
+              loading="lazy"
+              @error="store.forgetCosmicArt(`scenes-${room.id}`)"
+            />
+            <img
+              v-if="store.cosmicSrc(`navigation-${room.id}`)"
+              :src="store.cosmicSrc(`navigation-${room.id}`)"
+              alt=""
+              class="absolute left-2 top-2 size-9 rounded-full border border-primary/50 object-cover shadow-lg"
               loading="lazy"
               @error="store.forgetCosmicArt(`navigation-${room.id}`)"
             />
             <span
-              class="font-serif text-sm font-semibold leading-tight text-primary sm:text-base"
+              class="font-serif text-sm font-semibold leading-tight text-base-content sm:text-base"
               >{{ room.title }}</span
             >
-            <span class="mt-1 text-[11px] leading-tight text-base-content/90">{{
+            <span class="mt-1 text-xs leading-tight text-base-content/90">{{
               room.invitation
             }}</span>
           </button>
@@ -173,7 +184,7 @@ function enterReading() {
                 ? reader.name
                 : reader.portrait.alt
             "
-            class="aspect-[4/3] w-full object-cover object-top"
+            class="aspect-[3/4] w-full object-cover object-top"
             loading="lazy"
             @error="store.forgetCosmicArt(`readers-${reader.id}`)"
           />
@@ -217,6 +228,17 @@ function enterReading() {
   grid-template-columns: minmax(0, 1fr);
 }
 
+.sanctuary-hero {
+  min-height: clamp(17rem, 36cqw, 29rem);
+  box-shadow: inset 0 0 2rem
+    color-mix(in oklab, var(--color-primary) 15%, transparent);
+}
+
+.sanctuary-enter {
+  box-shadow: 0 0 1.5rem
+    color-mix(in oklab, var(--color-primary) 35%, transparent);
+}
+
 .sanctuary-hero::before,
 .sanctuary-room::before {
   position: absolute;
@@ -230,8 +252,8 @@ function enterReading() {
   background: linear-gradient(
     0deg,
     var(--color-base-300),
-    color-mix(in oklab, var(--color-base-300) 65%, transparent) 48%,
-    transparent
+    color-mix(in oklab, var(--color-base-300) 88%, transparent) 35%,
+    transparent 85%
   );
 }
 
@@ -239,8 +261,8 @@ function enterReading() {
   background: linear-gradient(
     0deg,
     var(--color-base-300),
-    color-mix(in oklab, var(--color-base-300) 68%, transparent) 55%,
-    transparent
+    color-mix(in oklab, var(--color-base-300) 88%, transparent) 43%,
+    transparent 85%
   );
 }
 
@@ -251,6 +273,10 @@ function enterReading() {
     color-mix(in oklab, var(--color-primary) 22%, transparent);
 }
 
+.sanctuary[data-contrast='high'] .sanctuary-scene {
+  opacity: 0.12;
+}
+
 @container (min-width: 64rem) {
   .sanctuary-main {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -259,7 +285,7 @@ function enterReading() {
     min-height: 7rem;
   }
   .sanctuary-guide img {
-    max-height: 10rem;
+    max-height: 12rem;
   }
 }
 </style>

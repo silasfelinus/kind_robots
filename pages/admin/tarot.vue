@@ -28,7 +28,7 @@ const editorOpen = ref(false)
 const editorTab = ref<'card' | 'deck'>('card')
 const newDeckOpen = ref(false)
 const newDeckTitle = ref('')
-const view = ref<'designs' | 'cards'>('designs')
+const view = ref<'designs' | 'cards' | 'cosmic'>('designs')
 
 function closeEditor() {
   editorOpen.value = false
@@ -207,7 +207,7 @@ watch(
           {{ store.renderedCount }} with art
         </span>
         <button
-          v-if="store.approvableCount > 0"
+          v-if="view !== 'cosmic' && store.approvableCount > 0"
           class="btn btn-success btn-xs"
           type="button"
           :disabled="store.saving"
@@ -241,12 +241,23 @@ watch(
           >
             Cards
           </button>
+          <button
+            v-if="userStore.isAdmin"
+            class="btn join-item btn-xs"
+            :class="view === 'cosmic' ? 'btn-primary' : 'btn-ghost'"
+            type="button"
+            role="tab"
+            :aria-selected="view === 'cosmic'"
+            @click="view = 'cosmic'"
+          >
+            Cosmic art
+          </button>
         </div>
         <nuxt-link to="/play/tarot" class="btn btn-ghost btn-xs">
           Reader ↗
         </nuxt-link>
         <button
-          v-if="userStore.isAdmin && store.activeDeck"
+          v-if="view !== 'cosmic' && userStore.isAdmin && store.activeDeck"
           class="btn btn-ghost btn-xs ml-auto"
           type="button"
           :disabled="store.syncing"
@@ -277,7 +288,10 @@ watch(
       v-else
       class="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden p-2 sm:p-3"
     >
-      <div class="flex flex-wrap items-center gap-2">
+      <div
+        v-if="view !== 'cosmic'"
+        class="flex flex-wrap items-center gap-2"
+      >
         <button
           v-for="deck in store.decks"
           :key="deck.slug"
@@ -312,7 +326,7 @@ watch(
       </div>
 
       <form
-        v-if="newDeckOpen"
+        v-if="view !== 'cosmic' && newDeckOpen"
         class="flex gap-2 rounded-xl border border-primary/30 bg-base-200 p-2"
         @submit.prevent="createDeck"
       >
@@ -341,6 +355,7 @@ watch(
         {{ store.notice }}
       </div>
 
+      <tarot-cosmic-review v-if="view === 'cosmic'" />
       <tarot-design-board v-if="view === 'designs' && store.activeDeck" />
 
       <template v-if="view === 'cards'">

@@ -5,6 +5,11 @@ on:
     paths:
       - 'stores/memoryWorldStore.ts'
       - 'components/pages/memory-dungeon-overworld.vue'
+      - 'components/pages/memory-dungeon-sea.vue'
+      - 'components/pages/memory-dungeon-sublevel.vue'
+      - 'components/memory-dungeon/memory-dungeon-choice-hand.vue'
+      - 'components/narrative/kr-choice-hand.vue'
+      - 'assets/css/memory-dungeon.css'
       - 'components/memory-dungeon/earth-chronicle.vue'
       - 'components/memory-dungeon/quest-log.vue'
       - 'utils/memoryDungeon/**'

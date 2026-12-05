@@ -1,4 +1,3 @@
-import type { SignaturePowerId } from '../cometAcademy/specialPowers'
 import type { SfDraftMatch, SfDraftAllocation } from './draftMatch'
 import { SF_ACTIVITY_BOARD, type SfActivityId } from './locations'
 
@@ -36,7 +35,7 @@ export function sfPsychicOption(match: SfDraftMatch, state: SfPsychicState, seat
 export function sfPsychicRequestValid(match: SfDraftMatch, state: SfPsychicState, seat: number, target: number, allocations: readonly SfDraftAllocation[]) {
   return Boolean(sfPsychicOption(match, state, seat)) &&
     Number.isInteger(target) && target >= 0 && target < match.seats.length && seat !== target &&
-    !allocations.some((bid) => bid.signature !== undefined)
+    Array.isArray(allocations) && !allocations.some((bid) => bid.signature !== undefined)
 }
 // Called only after the ordinary seal has succeeded.
 export function sfRecordPsychicRequest(match: SfDraftMatch, state: SfPsychicState, seat: number, target: number) {

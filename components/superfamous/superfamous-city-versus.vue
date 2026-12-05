@@ -254,6 +254,7 @@
       >
         <div class="sf-panel kr-pane-scroll p-2">
           <h2 class="sf-display sf-t-lg">The headlines</h2>
+          <p v-if="cityView.psychic.readBy.length" class="sf-t-sm">Your sealed tokens were read by {{ cityView.psychic.readBy.map(name).join(', ') }}.</p>
           <p
             v-for="outcome in cityView.outcomes"
             :key="outcome.id"

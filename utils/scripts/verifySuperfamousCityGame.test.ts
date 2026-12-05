@@ -93,6 +93,8 @@ assert.equal(sfCityView(psychics, null).psychic.read, null)
 assert.deepEqual(sfCityView(psychics, 0).psychic.read?.snapshot, [{ id: 'patrol', tokens: 2 }])
 assert.equal(sfCityView(psychics, 0).bids[1], null)
 assert.equal(sfCityResolve(psychics), false)
+const restoredRead = JSON.parse(JSON.stringify(psychics)) as SfCityGame
+assert.deepEqual(sfCityView(restoredRead, 0), sfCityView(psychics, 0))
 assert.equal(sfCityCommand(psychics, 0, { type: 'read-adjust', move: { from: 'patrol', to: 'training', tokens: 2 } }), false)
 assert.ok(sfCityCommand(psychics, 0, { type: 'read-adjust', move: { from: 'patrol', to: 'training', tokens: 1 } }))
 assert.deepEqual(sfCityView(psychics, 1).psychic.read?.snapshot, [{ id: 'patrol', tokens: 2 }])

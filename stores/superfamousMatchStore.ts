@@ -150,8 +150,9 @@ export const useSuperfamousMatchStore = defineStore('superfamousMatch', () => {
     }
   }
 
-  function load() {
-    if (loaded.value) return
+  function load(force = false) {
+    if (loaded.value && !force) return
+    if (force) resetBid()
     loaded.value = true
     try {
       match.value = parseSfMatch(localStorage.getItem(SF_MATCH_KEY))

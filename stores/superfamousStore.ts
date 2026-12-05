@@ -194,8 +194,8 @@ export const useSuperfamousStore = defineStore('superfamous', () => {
     sfRoleStatus(friends, selected.value, role.value),
   )
 
-  function load() {
-    if (loaded.value || !import.meta.client) return
+  function load(force = false) {
+    if ((loaded.value && !force) || !import.meta.client) return
     loaded.value = true
     villainDay.value = Math.floor(Date.now() / 86_400_000)
     try {

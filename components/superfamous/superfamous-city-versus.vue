@@ -12,8 +12,8 @@
         >{{ cityView?.villain.title }} · Doom
         {{ cityView?.villain.pressure }}</span
       >
-      <button class="sf-ghost ml-auto" type="button" @click="reset">New match</button>
-      <button class="sf-ghost" type="button" @click="leave">
+      <button class="sf-ghost ml-auto" type="button" :disabled="!loaded" @click="reset">New match</button>
+      <button class="sf-ghost" type="button" :disabled="!loaded" @click="leave">
         Leave
       </button>
     </header>
@@ -26,6 +26,9 @@
       {{ warning }}
     </p>
     <div v-if="!loaded" class="grid min-h-0 flex-1 place-items-center">Loading city save…</div>
+    <div v-else-if="storageWarning.includes('not been overwritten')" class="grid min-h-0 flex-1 place-items-center p-4 text-center">
+      <p>Use New match to replace this unreadable save, or Leave to keep it.</p>
+    </div>
     <div v-else-if="cover" class="grid min-h-0 flex-1 place-items-center p-3">
       <div class="sf-curtain p-6 text-center">
         <h2 class="sf-display sf-t-xl">Pass to player {{ active + 1 }}</h2>
@@ -490,7 +493,7 @@ function apply(event: SfCityEvent): boolean {
   return true
 }
 function leave() {
-  if (!storageWarning.value.includes('not been overwritten')) save()
+  if (picks.value.length && !storageWarning.value.includes('not been overwritten')) save()
   emit('exit')
 }
 function reset() {

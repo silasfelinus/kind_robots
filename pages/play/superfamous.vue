@@ -42,12 +42,14 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useSuperfamousStore } from '~/stores/superfamousStore'
 import { useSuperfamousArtStore } from '~/stores/superfamousArtStore'
+import { useSuperfamousMatchStore } from '~/stores/superfamousMatchStore'
 import { useGameSaveStore } from '~/stores/gameSaveStore'
 import { useUserStore } from '~/stores/userStore'
 import { SF_MENU, SF_TEXT_SCALE } from '~/utils/superfamous/frontEnd'
 
 const store = useSuperfamousStore()
 const gameSaves = useGameSaveStore()
+const classic = useSuperfamousMatchStore()
 const ready = ref(false)
 const saveConflict = computed(() => gameSaves.statusFor('superfamous').phase === 'conflict')
 let alive = true
@@ -74,7 +76,8 @@ watch(
 onMounted(async () => {
   await gameSaves.prepare('superfamous')
   if (!alive) return
-  store.load()
+  store.load(true)
+  classic.load(true)
   ready.value = true
   gameSaves.watch('superfamous')
   artStore.load()

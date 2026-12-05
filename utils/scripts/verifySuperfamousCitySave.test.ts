@@ -38,6 +38,7 @@ for (const seats of [2, 3, 4]) {
   assert.equal(sfParseCitySave(JSON.stringify({ ...save, events: [...save.events, { type: 'advance' }] })), null)
   assert.equal(sfParseCitySave(JSON.stringify({ ...save, events: [{ type: 'command', seat: 0, command: { type: 'seal', allocations: [{ id: 'training', tokens: 99, armor: 0 }] } }] })), null)
 }
+assert.equal(sfParseCitySave(JSON.stringify({ ...sfNewCitySave(7, 2, 1), picks: ['bogus'] })), null)
 assert.equal(sfParseCitySave('{broken'), null)
 assert.equal(sfParseCitySave(JSON.stringify({ version: 1, seats: 100 })), null)
 console.log('Superfamous city save replay: OK')

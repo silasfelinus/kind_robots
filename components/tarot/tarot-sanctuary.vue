@@ -47,7 +47,7 @@ const rooms: { id: Room; title: string; invitation: string }[] = [
   },
   {
     id: 'circle',
-    title: 'The fireside circle',
+    title: 'The celestial circle',
     invitation: 'Make room for one another',
   },
 ]
@@ -60,14 +60,15 @@ function enterReading() {
 </script>
 
 <template>
-  <div class="sanctuary min-w-0 space-y-4 pb-3">
+  <div class="sanctuary @container min-w-0 space-y-4 pb-3">
     <div class="sanctuary-main grid gap-3">
       <section
         class="sanctuary-hero relative isolate flex min-h-56 flex-col justify-end overflow-hidden rounded-2xl border border-primary/30 p-4 sm:p-6"
       >
         <img
-          :src="TAROT_HERO.src"
-          :alt="TAROT_HERO.alt"
+          :src="store.cosmicSrc('scenes-hero', TAROT_HERO.src)"
+          :alt="store.cosmicSrc('scenes-hero') ? 'A radiant celestial sanctuary' : TAROT_HERO.alt"
+          @error="store.forgetCosmicArt('scenes-hero')"
           class="absolute inset-0 -z-10 h-full w-full object-cover"
           fetchpriority="high"
         />
@@ -103,7 +104,7 @@ function enterReading() {
         <h2 class="mb-2 font-serif text-lg text-primary">
           Find your corner of the stars
         </h2>
-        <div class="grid grid-cols-2 gap-2 @lg:grid-cols-3">
+        <div class="grid grid-cols-3 gap-2 @lg:grid-cols-4">
           <button
             v-for="room in rooms"
             :key="room.id"
@@ -113,9 +114,10 @@ function enterReading() {
             @click="emit('visit', room.id)"
           >
             <img
-              :src="TAROT_VIEW_ART[room.id].src"
+              :src="store.cosmicSrc(`navigation-${room.id}`, TAROT_VIEW_ART[room.id].src)"
               alt=""
               class="absolute inset-0 -z-10 h-full w-full object-cover"
+              @error="store.forgetCosmicArt(`navigation-${room.id}`)"
               loading="lazy"
             />
             <span
@@ -149,8 +151,9 @@ function enterReading() {
           @click="store.setReader(reader.id)"
         >
           <img
-            :src="reader.portrait.src"
-            :alt="reader.portrait.alt"
+            :src="store.cosmicSrc(`readers-${reader.id}`, reader.portrait.src)"
+            :alt="store.cosmicSrc(`readers-${reader.id}`) ? reader.name : reader.portrait.alt"
+            @error="store.forgetCosmicArt(`readers-${reader.id}`)"
             class="aspect-[4/3] w-full object-cover object-top"
             loading="lazy"
           />
@@ -224,9 +227,10 @@ function enterReading() {
 .sanctuary-room:hover,
 .sanctuary-guide:hover {
   border-color: var(--color-primary);
+  box-shadow: 0 0 1.25rem color-mix(in oklab, var(--color-primary) 22%, transparent);
 }
 
-@media (min-width: 1024px) {
+@container (min-width: 64rem) {
   .sanctuary-main {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }

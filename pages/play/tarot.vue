@@ -86,9 +86,15 @@ const VIEWS: Array<{ id: ReaderView; label: string }> = [
 ]
 
 const reading = computed(() => store.activeReading)
+const sceneKey = computed(() =>
+  ['welcome', 'settings', 'achievements'].includes(view.value)
+    ? 'scenes-hero'
+    : `scenes-${view.value}`,
+)
 const viewArt = computed(() =>
   view.value === 'welcome' ? TAROT_HERO : TAROT_VIEW_ART[view.value],
 )
+const sceneSrc = computed(() => store.cosmicSrc(sceneKey.value, viewArt.value.src))
 
 const moonToday = computed(() => {
   const moon = store.transits?.sky.find((point) => point.id === 'moon')
@@ -98,6 +104,12 @@ const moonToday = computed(() => {
     sign: signById(moon.sign),
     phase: moonPhaseFor(moon.longitude - sun.longitude),
   }
+})
+
+const moonArtKey = computed(() => {
+  const name = moonToday.value?.phase.name
+  if (!name) return ''
+  return `moon-${name === 'New Moon' ? 'new' : name.toLowerCase().replaceAll(' ', '-')}`
 })
 
 const horoscope = computed(() => {
@@ -228,6 +240,7 @@ function newProfile() {
 onMounted(() => {
   store.init()
   void store.loadDecks()
+  void store.loadCosmicArt()
   void collectibles.loadCatalog(TAROT_COLLECTION)
   void collectibles.loadPlayer(TAROT_COLLECTION)
   if (!store.profiles.length) formOpen.value = true
@@ -347,9 +360,10 @@ onBeforeUnmount(() => {
       data-testid="tarot-view-art"
     >
       <img
-        :key="viewArt.src"
-        :src="viewArt.src"
-        :alt="viewArt.alt"
+        :key="sceneSrc"
+        :src="sceneSrc"
+        :alt="store.cosmicSrc(sceneKey) ? 'Celestial Kind Tarot environment' : viewArt.alt"
+        @error="store.forgetCosmicArt(sceneKey)"
         class="h-full w-full object-cover object-center"
         :width="TAROT_SCENE_WIDTH"
         :height="TAROT_SCENE_HEIGHT"
@@ -398,7 +412,7 @@ onBeforeUnmount(() => {
           <button
             v-for="entry in store.readings"
             :key="entry.id"
-            class="btn btn-sm h-auto min-h-0 shrink-0 flex-col items-start gap-0 px-3 py-1 text-left normal-case"
+            class="tarot-spread-choice btn btn-sm h-auto min-h-0 shrink-0 items-center gap-2 px-2 py-1 text-left normal-case"
             :class="
               store.activeReadingId === entry.id
                 ? 'btn-primary'
@@ -408,9 +422,18 @@ onBeforeUnmount(() => {
             :aria-pressed="store.activeReadingId === entry.id"
             @click="chooseReading(entry.id)"
           >
-            <span class="text-xs font-black">{{ entry.title }}</span>
-            <span class="block max-w-[14rem] truncate text-[10px] opacity-70">
-              {{ entry.subtitle }}
+            <img
+              v-if="store.cosmicSrc(`spreads-${entry.id}`)"
+              :src="store.cosmicSrc(`spreads-${entry.id}`)"
+              alt=""
+              class="h-10 w-16 rounded-md object-cover"
+              @error="store.forgetCosmicArt(`spreads-${entry.id}`)"
+            />
+            <span class="min-w-0">
+              <span class="block text-xs font-black">{{ entry.title }}</span>
+              <span class="block max-w-[14rem] truncate text-[10px] opacity-70">
+                {{ entry.subtitle }}
+              </span>
             </span>
           </button>
         </div>
@@ -443,7 +466,8 @@ onBeforeUnmount(() => {
             @click="view = 'welcome'"
           >
             <img
-              :src="store.reader.portrait.src"
+              :src="store.cosmicSrc(`readers-${store.reader.id}`, store.reader.portrait.src)"
+              @error="store.forgetCosmicArt(`readers-${store.reader.id}`)"
               alt=""
               class="size-5 rounded-full object-cover"
             />
@@ -521,7 +545,8 @@ onBeforeUnmount(() => {
             class="mb-4 flex items-center gap-3 border-b border-primary/25 pb-3"
           >
             <img
-              :src="store.reader.portrait.src"
+              :src="store.cosmicSrc(`readers-${store.reader.id}`, store.reader.portrait.src)"
+              @error="store.forgetCosmicArt(`readers-${store.reader.id}`)"
               :alt="store.reader.portrait.alt"
               class="h-16 w-16 shrink-0 rounded-full border border-primary/40 object-cover object-top shadow-lg"
               width="64"
@@ -671,15 +696,25 @@ onBeforeUnmount(() => {
           <p>Share a birth date, time and place to explore your sky.</p>
         </div>
         <template v-else>
-          <div class="mb-3 flex flex-wrap gap-2">
-            <span
+          <h2 class="mb-2 font-serif text-xl text-primary">Your Big Three</h2>
+          <div class="mb-3 grid grid-cols-3 gap-2">
+            <article
               v-for="item in bigThree"
               :key="item.id"
-              class="badge badge-lg gap-1"
+              class="min-w-0 overflow-hidden rounded-xl border border-primary/30 bg-base-100/85 p-2 text-center"
             >
-              {{ item.glyph }} {{ item.label }} in {{ item.sign.glyph }}
-              {{ item.sign.name }}
-            </span>
+              <img
+                v-if="store.cosmicSrc(`zodiac-${item.sign.id}`)"
+                :src="store.cosmicSrc(`zodiac-${item.sign.id}`)"
+                alt=""
+                class="mx-auto aspect-square w-full max-w-24 rounded-full object-cover"
+                @error="store.forgetCosmicArt(`zodiac-${item.sign.id}`)"
+              />
+              <p class="text-xs text-primary">{{ item.glyph }} {{ item.label }}</p>
+              <p class="font-serif text-sm font-semibold">{{ item.sign.name }}</p>
+            </article>
+          </div>
+          <div class="mb-3 flex flex-wrap gap-2">
             <span
               v-if="!store.natalChart.hasTime"
               class="badge badge-warning badge-lg"
@@ -693,7 +728,24 @@ onBeforeUnmount(() => {
               Moon changed sign that day
             </span>
           </div>
-          <h2 v-if="horoscope" class="mb-2 text-lg font-black">
+          <div
+            v-if="moonToday"
+            class="mb-3 flex items-center gap-3 rounded-xl border border-primary/25 bg-base-100/85 p-3"
+          >
+            <img
+              v-if="store.cosmicSrc(moonArtKey)"
+              :src="store.cosmicSrc(moonArtKey)"
+              alt=""
+              class="size-16 rounded-full object-cover"
+              @error="store.forgetCosmicArt(moonArtKey)"
+            />
+            <div>
+              <p class="text-xs uppercase tracking-wider text-primary">Current moon</p>
+              <p class="font-serif text-lg">{{ moonToday.phase.name }}</p>
+              <p class="text-xs">{{ moonToday.sign.name }} · {{ moonToday.phase.note }}</p>
+            </div>
+          </div>
+          <h2 v-if="horoscope" class="mb-2 font-serif text-xl text-primary">
             {{ horoscope.headline }}
           </h2>
           <ul v-if="horoscope" class="mb-4 space-y-1 text-sm">
@@ -1068,7 +1120,7 @@ onBeforeUnmount(() => {
 }
 
 .tarot-scene {
-  opacity: 0.6;
+  opacity: 0.85;
 }
 
 .tarot-scene::after {
@@ -1093,6 +1145,11 @@ onBeforeUnmount(() => {
 
 .tarot-nav-tab {
   border-radius: 999px;
+}
+
+.tarot-spread-choice {
+  border-radius: 0.75rem;
+  border: 1px solid color-mix(in oklab, var(--color-primary) 35%, transparent);
 }
 
 .tarot-controls {

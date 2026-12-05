@@ -151,6 +151,8 @@ export const useTarotReaderStore = defineStore('tarotReader', () => {
   const activeProfileId = ref<string | null>(null)
   const ready = ref(false)
   const loadingDecks = ref(false)
+  const cosmicArt = ref<Record<string, string>>({})
+  let cosmicRequest = 0
   const now = ref<Date>(new Date(0))
   const seeds = ref<Record<AutoReadingId, string>>({
     daily: '',
@@ -166,6 +168,36 @@ export const useTarotReaderStore = defineStore('tarotReader', () => {
   const collectibleStore = useCollectibleStore()
   const sound = useTarotSoundStore()
   const userStore = useUserStore()
+  async function loadCosmicArt() {
+    const request = ++cosmicRequest
+    cosmicArt.value = {}
+    const response = await performFetch<Record<string, string>>(
+      '/api/tarot/interface-art',
+    )
+    if (request === cosmicRequest && response.success && response.data) {
+      cosmicArt.value = response.data
+    }
+  }
+
+  function forgetCosmicArt(key: string) {
+    const next = { ...cosmicArt.value }
+    delete next[key]
+    cosmicArt.value = next
+  }
+
+  function cosmicSrc(key: string, fallback = '') {
+    return cosmicArt.value[key] || fallback
+  }
+
+  watch(
+    () => [userStore.isAdmin, userStore.token],
+    () => {
+      ++cosmicRequest
+      cosmicArt.value = {}
+      if (ready.value) void loadCosmicArt()
+    },
+  )
+
   const savedAt = ref(new Date(0).toISOString())
   const accountRevision = ref<number | null>(null)
   const accountKnown = ref(false)
@@ -765,6 +797,9 @@ export const useTarotReaderStore = defineStore('tarotReader', () => {
     init,
     refreshClock,
     loadDecks,
+    loadCosmicArt,
+    cosmicSrc,
+    forgetCosmicArt,
     selectDeck,
     selectReading,
     redraw,

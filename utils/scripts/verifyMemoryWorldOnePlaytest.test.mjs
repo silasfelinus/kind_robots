@@ -295,6 +295,192 @@ function invariants(world, label) {
     )
 }
 
+// Exhaustive pacing witness, independent of the randomized personas below.
+// Solve all four matching waves, physically visit the sixty terrain squares,
+// inspect the four reserved seals, then traverse every authored House room.
+// Use only the real store's public gameplay actions.
+{
+  tab.storage.clear()
+  Math.random = seeded(51051)
+  let world = await openPage()
+  const auto = new Map()
+  for (let wave = 0; wave < M.BRIAR_REVEAL_WAVES.length; wave++) {
+    if (wave > 0) await world.nextWave()
+    await world.prepareWave()
+    await settle()
+    for (let guard = 0; world.state.wavePhase === 'matching'; guard++) {
+      assert.ok(guard < 10, 'every wave needs at most nine matched pairs')
+      const first = world.state.mapCards.find((card) => !card.matched)
+      assert.ok(first)
+      const second = world.state.mapCards.find(
+        (card) => !card.matched && card.id !== first.id && card.pairId === first.pairId,
+      )
+      assert.ok(second)
+      world.pickMapCard(first.tile)
+      await settle()
+      world.pickMapCard(second.tile)
+      await flushTimers()
+    }
+    for (const key of world.state.revealed) {
+      if (!M.briarConnected(world.state.player, key, world.state.revealed))
+        continue
+      const previously = world.state.sceneChoices[key]
+      world.walk(key)
+      assert.equal(world.state.player, key)
+      const scene = M.BRIAR_SCENES[key]
+      if (scene?.autoChoiceId && !previously) {
+        assert.equal(world.state.sceneChoices[key], scene.autoChoiceId)
+        auto.set(key, scene.autoChoiceId)
+      }
+      if (M.BRIAR_SITES[key]?.kind === 'chest' && !world.state.chestClaims.includes(key)) {
+        const before = world.state.lanterns + world.state.wildflowers
+        world.claimChest()
+        const earned = world.state.lanterns + world.state.wildflowers
+        assert.ok(earned > before)
+        world.claimChest()
+        assert.equal(world.state.lanterns + world.state.wildflowers, earned)
+      }
+      if (key === '2,7' && !world.state.puzzleSolved) {
+        world.enterRune('sun')
+        assert.equal(world.state.puzzleSolved, false)
+        world.enterRune('leaf')
+        world.enterRune('leaf')
+        world.enterRune('sun')
+        assert.equal(world.state.puzzleSolved, true)
+        const earned = world.state.wildflowers
+        world.enterRune('leaf')
+        world.enterRune('leaf')
+        world.enterRune('sun')
+        assert.equal(world.state.wildflowers, earned)
+      }
+    }
+  }
+  assert.equal(new Set(world.state.visited).size, 60)
+  assert.equal(Object.keys(M.BRIAR_SITES).length, 64)
+  for (const key of Object.keys(M.BRIAR_CROSS_MAP_PUZZLES)) {
+    world.examineCrossMapSigil(key)
+    world.chooseScene(M.BRIAR_SCENES[key].choices[0].id)
+    assert.equal(world.state.sceneChoices[key], M.BRIAR_SCENES[key].choices[0].id)
+  }
+  for (const [key, id] of [
+    ['2,7', 'rehearse'],
+    ['4,1', 'study'],
+    ['6,1', 'mark'],
+    ['3,6', 'read'],
+    ['7,6', 'inspect'],
+  ]) assert.equal(auto.get(key), id, key + ': instant discovery')
+  assert.equal(world.state.chestClaims.length, 2)
+  assert.equal(world.state.puzzleSolved, true)
+  invariants(world, 'full Briar route')
+  const beforeHouse = durable(world.state)
+  world = await openPage()
+  assert.deepEqual(durable(world.state), beforeHouse)
+  world.walk(M.BRIAR_DUNGEON)
+  await world.startEncounter('dungeon')
+  assert.equal(world.state.room, 'house')
+
+  function move(id) {
+    assert.ok(world.houseAvailableDoors.includes(id), world.state.house.current + ' -> ' + id)
+    world.houseMove(id)
+    assert.equal(world.state.house.current, id)
+  }
+  async function decide(id) {
+    assert.ok(world.canChooseHouse(id), world.state.house.current + ':' + id)
+    await world.chooseHouse(id)
+    assert.equal(world.state.house.decisions[world.state.house.current], id)
+  }
+  move('HD-02')
+  assert.equal(world.state.house.decisions['HD-02'], 'weather')
+  move('HD-03')
+  await decide('route')
+  move('HD-04')
+  const lanterns = world.state.lanterns
+  await decide('share')
+  assert.equal(world.state.lanterns, lanterns + 1)
+  await world.chooseHouse('share')
+  assert.equal(world.state.lanterns, lanterns + 1)
+  move('HD-05')
+  move('HD-06')
+  await decide('route')
+  assert.ok(!world.houseAvailableDoors.includes('HD-18'))
+  move('HD-01')
+  move('HD-07')
+  assert.equal(world.state.house.decisions['HD-07'], 'count')
+  move('HD-08')
+  move('HD-09')
+  await decide('parley')
+  move('HD-10')
+  await decide('manifest')
+  assert.ok(world.houseAvailableDoors.includes('HD-25'))
+  move('HD-11')
+  move('HD-12')
+  await decide('map')
+  assert.ok(!world.houseAvailableDoors.includes('HD-24'))
+  move('HD-13')
+  move('HD-14')
+  const flowers = world.state.wildflowers
+  await decide('witness')
+  assert.equal(world.state.wildflowers, flowers + 1)
+  move('HD-15')
+  move('HD-16')
+  await decide('return-name')
+  move('HD-17')
+  move('HD-18')
+  await decide('rest')
+  move('HD-06')
+  move('HD-18')
+  move('HD-19')
+  await decide('geometry')
+  move('HD-20')
+  move('HD-21')
+  assert.equal(world.state.house.decisions['HD-21'], 'archive')
+  move('HD-22')
+  move('HD-23')
+  await decide('boots')
+  move('HD-24')
+  move('HD-12')
+  move('HD-24')
+  invariants(world, 'earned shortcut round trip')
+  const shortcutSave = durable(world.state)
+  world = await openPage()
+  assert.deepEqual(durable(world.state), shortcutSave)
+  assert.ok(world.houseAvailableDoors.includes('HD-12'))
+  move('HD-12')
+  move('HD-11')
+  move('HD-10')
+  move('HD-25')
+  move('HD-26')
+  // Do not take the testimony shortcut until the Warden's passage is earned.
+  move('HD-27')
+  await decide('keep')
+  move('HD-28')
+  await decide('cooperate')
+  move('HD-29')
+  move('HD-30')
+  await decide('rest')
+  move('HD-31')
+  await decide('mark')
+  move('HD-32')
+  assert.ok(!world.houseAvailableDoors.includes('HD-33'))
+  await decide('petition')
+  move('HD-33')
+  move('HD-34')
+  move('HD-35')
+  assert.ok(!world.houseAvailableDoors.includes('HD-36'))
+  await decide('renew')
+  move('HD-36')
+  assert.equal(new Set(world.state.house.visited).size, 36)
+  await decide('carry')
+  assert.equal(world.state.room, 'map')
+  assert.ok(world.state.relics.includes('bramble-chime'))
+  world.walk(M.BRIAR_GATE)
+  world.openGate()
+  assert.equal(world.state.gateOpened, true)
+  invariants(world, 'full 36-room House route')
+  console.log('Briar pacing: 60 visited tiles, 4 seals, 36 House rooms, ' +
+    auto.size + ' automatic discoveries, both caches, rune, earned shortcuts, gate')
+}
+
 const PERSONAS = [
   {
     name: 'completionist',

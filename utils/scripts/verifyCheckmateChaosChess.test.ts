@@ -95,9 +95,7 @@ for (let cycle = 0; cycle < 4; cycle++) {
 }
 assert.deepEqual(game.result, { kind: 'draw', reason: 'fivefold' })
 assert.equal(toFen(standard), toFen(initialPosition('classic')))
-const locked = parseFen(
-  '4k3/8/8/p1p1p1p1/P1P1P1P1/8/8/4K3 w - - 0 1',
-)
+const locked = parseFen('4k3/8/8/p1p1p1p1/P1P1P1P1/8/8/4K3 w - - 0 1')
 assert.ok(isDeadPosition(locked))
 assert.deepEqual(createGame(locked).result, {
   kind: 'draw',

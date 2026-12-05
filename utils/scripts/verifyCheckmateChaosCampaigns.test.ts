@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict'
-import { createVariantBoard, resolveBoardEffect } from '../checkmateChaos/boardEffects'
-import { CARD_PUZZLES, ENDING_PLATES, endingPlate } from '../checkmateChaos/campaignExtras'
+import {
+  createVariantBoard,
+  resolveBoardEffect,
+} from '../checkmateChaos/boardEffects'
+import {
+  CARD_PUZZLES,
+  ENDING_PLATES,
+  endingPlate,
+} from '../checkmateChaos/campaignExtras'
 import { cardById } from '../checkmateChaos/cards'
 import {
   applyMove,
@@ -83,11 +90,21 @@ for (const puzzle of CARD_PUZZLES) {
   const position = parseFen(puzzle.fen)
   const target = position.b[puzzle.captureSquare]!
   assert.notEqual(target, '.')
-  assert.equal(legalMoves(position).some((move) => move.to === puzzle.captureSquare), false, puzzle.id)
+  assert.equal(
+    legalMoves(position).some((move) => move.to === puzzle.captureSquare),
+    false,
+    puzzle.id,
+  )
   const card = cardById(puzzle.cardId)
   assert.ok(card && card.timing === 'instant' && card.effect.kind !== 'retire')
-  const board = resolveBoardEffect(createVariantBoard(position), card.effect, puzzle.targets)
-  const move = legalMoves(board.position).find((candidate) => moveKey(candidate) === moveKey(puzzle.witness))
+  const board = resolveBoardEffect(
+    createVariantBoard(position),
+    card.effect,
+    puzzle.targets,
+  )
+  const move = legalMoves(board.position).find(
+    (candidate) => moveKey(candidate) === moveKey(puzzle.witness),
+  )
   assert.ok(move, puzzle.id)
   assert.equal(move.to, puzzle.captureSquare)
   const next = applyMove(board.position, move)

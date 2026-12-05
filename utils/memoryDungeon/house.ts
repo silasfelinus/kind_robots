@@ -360,7 +360,7 @@ export const HOUSE_ROOMS: Record<string, HouseRoom> = {
         id: 'map',
         label: 'Map its bends for safe future retreats',
         outcome:
-          'The passage becomes a known loop, rather than a secret the next visitor must pay to discover.',
+          'You mark a direct return passage to the Dry Cellar. Once both ends are known, the passage stays open in either direction.',
       },
     ],
   },
@@ -1072,6 +1072,12 @@ export function houseExits(
     progress.visited.includes('HD-18')
   if (orenRouteOpen && roomId === 'HD-06') exits.push('HD-18')
   if (orenRouteOpen && roomId === 'HD-18') exits.push('HD-06')
+  const serviceRouteOpen =
+    progress.decisions['HD-12'] === 'map' &&
+    progress.visited.includes('HD-12') &&
+    progress.visited.includes('HD-24')
+  if (serviceRouteOpen && roomId === 'HD-12') exits.push('HD-24')
+  if (serviceRouteOpen && roomId === 'HD-24') exits.push('HD-12')
   if (roomId === 'HD-10' && progress.decisions['HD-10'] === 'manifest')
     exits.push('HD-25')
   if (roomId === 'HD-25' && progress.decisions['HD-10'] === 'manifest')
@@ -1131,6 +1137,14 @@ export function restoreHouseProgress(input: unknown): HouseProgress | null {
   if (savedDecisions['HD-06'] === 'route' && visited.includes('HD-18')) {
     shortcuts['HD-06'] = ['HD-18']
     shortcuts['HD-18'] = ['HD-06']
+  }
+  if (
+    savedDecisions['HD-12'] === 'map' &&
+    visited.includes('HD-12') &&
+    visited.includes('HD-24')
+  ) {
+    shortcuts['HD-12'] = ['HD-24']
+    shortcuts['HD-24'] = ['HD-12']
   }
   if (savedDecisions['HD-10'] === 'manifest') shortcuts['HD-10'] = ['HD-25']
   if (savedDecisions['HD-26'] === 'testify') shortcuts['HD-26'] = ['HD-34']

@@ -26,6 +26,14 @@ export type LaneKind =
   | 'shopper'
   | 'barrel'
   | 'crate'
+  | 'train'
+  | 'lock'
+  | 'barge'
+  | 'swan'
+  | 'combine'
+  | 'sheep'
+  | 'ducks'
+  | 'sprinkler'
 
 /** What a body standing in a lane meets: traffic hits, platforms are ridden, jaws bite. */
 export type Touch = 'hit' | 'ride' | 'bite'
@@ -42,6 +50,62 @@ export type LaneKindInfo = {
 }
 
 export const LANE_KINDS: Record<LaneKind, LaneKindInfo> = {
+  train: {
+    half: 'road',
+    touch: 'hit',
+    name: 'TRAIN',
+    bonk: 'WAIT FOR THE TRAIN',
+    intro: { text: 'TRAIN', sub: 'FLASHING LIGHTS - TRAIN IN TWO SECONDS' },
+  },
+  lock: {
+    half: 'creek',
+    touch: 'ride',
+    name: 'CANAL LOCK',
+    bonk: 'WAIT FOR THE LOCK',
+    intro: { text: 'CANAL LOCK', sub: 'WATCH THE WATER LEVEL' },
+  },
+  barge: {
+    half: 'creek',
+    touch: 'ride',
+    name: 'BARGE',
+    bonk: 'WAIT FOR THE BARGE',
+    intro: { text: 'BARGE', sub: 'RIDE THE BARGE' },
+  },
+  swan: {
+    half: 'creek',
+    touch: 'ride',
+    name: 'SWAN',
+    bonk: 'HISS! LEAVE THE SWAN',
+    intro: { text: 'SWAN', sub: 'HISS BEFORE THE CHARGE' },
+  },
+  combine: {
+    half: 'road',
+    touch: 'hit',
+    name: 'HARVESTER',
+    bonk: 'KEEP CLEAR OF THE HARVESTER',
+    intro: { text: 'HARVESTER', sub: 'DUST CLOUD WARNS OF ITS APPROACH' },
+  },
+  sheep: {
+    half: 'creek',
+    touch: 'ride',
+    name: 'SHEEP',
+    bonk: 'HOP ONTO THE FLOCK',
+    intro: { text: 'SHEEP', sub: 'RIDE THEIR WOOLLY BACKS' },
+  },
+  ducks: {
+    half: 'creek',
+    touch: 'ride',
+    name: 'DUCK FAMILY',
+    bonk: 'FOLLOW THE DUCKLINGS',
+    intro: { text: 'DUCK FAMILY', sub: 'RIDE THE DUCKLINGS' },
+  },
+  sprinkler: {
+    half: 'road',
+    touch: 'hit',
+    name: 'SPRINKLERS',
+    bonk: 'WAIT FOR THE SPRAY',
+    intro: { text: 'SPRINKLERS', sub: 'BLUE SHADOW BEFORE THE SPRAY' },
+  },
   car: {
     half: 'road',
     touch: 'hit',
@@ -493,3 +557,81 @@ export function stepBot(
     b.blink = BOT_BLINK
   }
 }
+
+export const COUNTRY_REGIONS = [
+  { name: 'RAILWAY AND CANAL', first: 11, last: 15 },
+  { name: 'FARM FIELDS', first: 16, last: 20 },
+] as const
+export function journeyCrossing(level: number) {
+  const leg = legOneCrossing(level)
+  if (leg) return leg
+  const region = COUNTRY_REGIONS.find(
+    (r) => level >= r.first && level <= r.last,
+  )
+  if (!region) return null
+  const crossing = level - region.first + 1
+  return {
+    region: region.name,
+    crossing,
+    special: crossing === 3,
+    big: crossing === 5,
+  }
+}
+const countryLane = (
+  row: number,
+  kind: LaneKind,
+  len: number,
+  count: number,
+  speed: number,
+  ramp: RampName,
+): LaneSpec => ({ row, kind, len, count, speed, dir: row % 2 ? 1 : -1, ramp })
+export const RAILWAY: readonly LaneSpec[] = [
+  countryLane(11, 'car', 1, 2, 0.55, 'steel'),
+  countryLane(10, 'train', 1, 1, 0, 'rust'),
+  countryLane(9, 'train', 1, 1, 0, 'gold'),
+  countryLane(8, 'car', 1, 2, 0.7, 'teal'),
+  countryLane(7, 'train', 1, 1, 0, 'steel'),
+  countryLane(5, 'barge', 6, 3, 0.3, 'earth'),
+  countryLane(4, 'lock', 5, 3, 0, 'sky'),
+  countryLane(3, 'swan', 4, 3, 0.5, 'cream'),
+  countryLane(2, 'lock', 5, 3, 0, 'sky'),
+  countryLane(1, 'barge', 6, 3, 0.4, 'rust'),
+]
+export const FARM: readonly LaneSpec[] = [
+  countryLane(11, 'combine', 3, 2, 0.45, 'gold'),
+  countryLane(10, 'tractor', 2, 2, 0.45, 'earth'),
+  countryLane(9, 'sprinkler', 1, 1, 0, 'sky'),
+  countryLane(8, 'combine', 3, 2, 0.38, 'ember'),
+  countryLane(7, 'sprinkler', 1, 1, 0, 'sky'),
+  countryLane(5, 'sheep', 4, 3, 0.45, 'cream'),
+  countryLane(4, 'ducks', 5, 3, 0.4, 'gold'),
+  countryLane(3, 'sheep', 5, 3, 0.5, 'cream'),
+  countryLane(2, 'ducks', 5, 3, 0.45, 'gold'),
+  countryLane(1, 'sheep', 4, 3, 0.5, 'cream'),
+]
+export function journeyBoardLanes(level: number): LaneSpec[] {
+  const plan =
+    level >= 11 && level <= 15
+      ? RAILWAY
+      : level >= 16 && level <= 20
+        ? FARM
+        : null
+  return plan ? plan.map((s) => ({ ...s })) : boardLanes(level)
+}
+export function countryArrivals(level: number): LaneKind[] {
+  const seen = new Set(journeyBoardLanes(level - 1).map((l) => l.kind))
+  return [...new Set(journeyBoardLanes(level).map((l) => l.kind))].filter(
+    (k) => !seen.has(k),
+  )
+}
+export const trainPhase = (row: number, tick: number) =>
+  (((tick + row * 43) % 420) + 420) % 420
+export const lockDry = (row: number, tick: number) =>
+  (((tick + row * 41) % 360) + 360) % 360 < 180
+export const sprinklerPhase = (row: number, tick: number) =>
+  (((tick + row * 33) % 240) + 240) % 240
+export const swanPhase = (offset: number, tick: number) =>
+  (((tick + offset) % 300) + 300) % 300
+export const bridgeOpen = (tick: number) => tick % 240 >= 145
+export const harvestColumn = (tick: number) =>
+  140 + 115 * Math.sin(tick * 0.012)

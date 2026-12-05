@@ -556,6 +556,7 @@
             >
           </div>
           <div class="scpvp-turn" aria-live="polite" :style="{ order: 1 }">
+            <span class="scpvp-vs-badge" aria-hidden="true">VS</span>
             <span class="scpvp-turn-copy">
               <b>{{ turnLabel }}</b>
               <small>ROUND {{ board.round }} / {{ CLASH_ROUND_LIMIT }}</small>
@@ -672,25 +673,6 @@
           >
             LOG
           </button>
-          <SlimeCityQuickSettings up class="scpvp-settings">
-            <NuxtLink
-              to="/play/slime-city?vs=1"
-              class="scpvp-panel-action"
-              data-testid="slime-pvp-back"
-              >← BACK TO VS</NuxtLink
-            >
-            <button
-              v-if="!finished"
-              type="button"
-              class="scpvp-panel-action is-forfeit"
-              :class="{ armed: forfeitArmed }"
-              :disabled="pvp.sending"
-              data-testid="slime-pvp-forfeit"
-              @click="confirmForfeit"
-            >
-              {{ forfeitArmed ? 'TAP AGAIN TO FORFEIT' : '⚑ FORFEIT' }}
-            </button>
-          </SlimeCityQuickSettings>
           <button
             type="button"
             class="scpvp-fight"
@@ -781,15 +763,6 @@ import { slimeArtId, slimeCardArtId } from '~/utils/slimeCity/artManifest'
 
 const route = useRoute()
 const pvp = useSlimeCityPvpStore()
-const forfeitArmed = ref(false)
-async function confirmForfeit() {
-  if (!forfeitArmed.value) {
-    forfeitArmed.value = true
-    return
-  }
-  forfeitArmed.value = false
-  await pvp.forfeit()
-}
 const invitedId = computed(() =>
   typeof route.query.duel === 'string' ? route.query.duel : '',
 )
@@ -2721,6 +2694,18 @@ watch(
   font-weight: 900;
   color: #d2f364;
   line-height: 1.15;
+}
+.scpvp-vs-badge {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: clamp(1.6rem, 3vw, 3rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #b9f151;
+  color: #142016;
+  font-weight: 1000;
+  font-style: italic;
 }
 .scpvp-turn-copy {
   display: flex;

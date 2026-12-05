@@ -39,7 +39,9 @@ type StartupMode = 'full' | 'none'
 
 function shouldShowFullStartupSequence(): boolean {
   if (!import.meta.client) return true
-  if (consumeForcedFullStartup()) return true
+  const forced = consumeForcedFullStartup()
+  if (startupStore.skipStartupPresentation) return false
+  if (forced) return true
   return !isBrowserReload()
 }
 
@@ -218,6 +220,7 @@ onMounted(() => {
 
   if (startupMode.value !== 'none') return
 
+  if (startupStore.skipStartupPresentation) markAppReady()
   handleOverlayCovered()
   emitReadyOnce()
 })

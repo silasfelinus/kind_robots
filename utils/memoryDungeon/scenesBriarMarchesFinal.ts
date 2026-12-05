@@ -137,6 +137,7 @@ export const BRIAR_MARCHES_FINAL_BATCH: Record<string, BriarScene> = {
     ],
   },
   '3,6': {
+    autoChoiceId: 'read',
     title: 'Creekside Cache',
     opening:
       'The chest is sealed with a love letter someone never sent. Inside are two silver wildflowers, a map that stops exactly where the water changes direction, and the apology of a person who was never asked to apologize.',
@@ -179,6 +180,7 @@ export const BRIAR_MARCHES_FINAL_BATCH: Record<string, BriarScene> = {
     ],
   },
   '7,6': {
+    autoChoiceId: 'inspect',
     title: 'Riverbank Chest',
     opening:
       "An abandoned river chest rattles when approached. Inside it a lantern burns without oil beside a ferry sketch. The drawing shows three passengers boarding, but only two shadows leaving. The ferryman's name has been scratched out.",

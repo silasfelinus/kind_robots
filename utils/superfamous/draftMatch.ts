@@ -48,6 +48,14 @@ import {
   type SfRoleInvestment,
 } from './draftCast'
 
+import {
+  sfBidPowerError,
+  sfBidPowerOptions,
+  sfResolveBidPower,
+  type SfBidPowerId,
+  type SfBidFace,
+} from './bidPowers'
+
 export const SF_DRAFT_VERSION = 2
 export const SF_DRAFT_ROUND_TOKENS = [3, 3, 4, 4, 5, 5, 6, 6] as const
 export const SF_DRAFT_MAX_LOCATIONS = 3
@@ -80,6 +88,7 @@ export interface SfDraftAllocation {
   id: SfActivityId
   tokens: number
   armor: number
+  signature?: SfBidPowerId
 }
 
 export type SfDraftRewardKind =
@@ -99,6 +108,7 @@ export interface SfDraftShowing extends SfDraftAllocation {
   stat: number
   die: number | null
   total: number | null
+  bonus?: number
 }
 
 export interface SfDraftMatch {
@@ -110,6 +120,7 @@ export interface SfDraftMatch {
   seats: SfDraftSeat[]
   threats: SfThreatBoard
   bids: (SfDraftAllocation[] | null)[]
+  bidFaces: SfBidFace[]
   outcomes: SfActivityOutcome[]
   showings: SfDraftShowing[]
   training: number[]
@@ -181,6 +192,7 @@ export function sfNewDraftMatch(
     })),
     threats: sfEmptyThreatBoard(),
     bids: profiles.map(() => null),
+    bidFaces: profiles.map(() => 'hero'),
     outcomes: [],
     showings: [],
     training: profiles.map(() => 0),
@@ -246,6 +258,8 @@ export function sfDraftBidError(
   }
   if (tokens > sfDraftTokens(match)) return 'Not enough Action Tokens.'
   if (armor > seat.armor) return 'Not enough Plot Armor.'
+  const powerError = sfBidPowerError(match, seatIndex, allocations)
+  if (powerError) return powerError
   return sfDraftInvestmentError(
     match.cast,
     seatIndex,
@@ -265,7 +279,12 @@ export function sfSealDraftBid(
   match.bids[seat] = SF_ACTIVITY_BOARD.flatMap(({ id }) =>
     allocations
       .filter((allocation) => allocation.id === id)
-      .map(({ tokens, armor }) => ({ id, tokens, armor })),
+      .map(({ tokens, armor, signature }) => ({
+        id,
+        tokens,
+        armor,
+        ...(signature === undefined ? {} : { signature }),
+      })),
   )
   match.cast.investments[seat] = { ...investment }
   return null
@@ -358,9 +377,27 @@ export function sfResolveDraftRound(match: SfDraftMatch): boolean {
       const showing = match.showings.find(
         (item) => item.id === activity.id && item.seat === entry.seat,
       )!
-      const die = clash[Math.floor(random(match) * clash.length)]!
-      const total = entry.stat + entry.tokens + 2 * entry.armor + die
-      showing.die = die
+      const roll = () => clash[Math.floor(random(match) * clash.length)]!
+      const initialDie = roll()
+      const resolved = showing.signature
+        ? sfResolveBidPower(
+            match,
+            entry.seat,
+            showing,
+            entry.stat,
+            initialDie,
+            roll,
+          )
+        : { stat: entry.stat, die: initialDie, bonus: 0 }
+      const total =
+        resolved.stat +
+        entry.tokens +
+        2 * entry.armor +
+        resolved.die +
+        resolved.bonus
+      showing.stat = resolved.stat
+      showing.die = resolved.die
+      if (showing.signature) showing.bonus = resolved.bonus
       showing.total = total
       match.seats[entry.seat]!.armor -= entry.armor
       return total
@@ -578,6 +615,7 @@ export function sfAdvanceDraftRound(match: SfDraftMatch): boolean {
       seat.stats[stat] += match.upgrades[index]![stat] ?? 0
     seat.form = formFor(seat.stats)
     seat.alignment = sfDraftAlignment(seat.morality)
+    if (seat.alignment !== 'neutral') match.bidFaces[index] = seat.alignment
   }
   sfApplyDraftInvestments(match.cast)
   if (match.round === SF_DRAFT_ROUND_TOKENS.length) {
@@ -605,6 +643,7 @@ export function sfDraftView(match: SfDraftMatch, viewer: number | null) {
     threats: Object.fromEntries(
       Object.entries(match.threats).map(([id, threat]) => [id, { ...threat }]),
     ),
+    bidPowers: viewer === null ? [] : sfBidPowerOptions(match, viewer),
     sealed: match.bids.map((bid) => bid !== null),
     bids: match.bids.map((bid, index) =>
       match.phase !== 'bid' || viewer === index

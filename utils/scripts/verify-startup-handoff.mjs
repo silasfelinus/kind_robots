@@ -241,6 +241,51 @@ assert.ok(
   'The app must signal readiness so the boot cover can retire early.',
 )
 
+const [startupStore, accountSettings, config, butterflyStore] =
+  await Promise.all([
+    readFile('stores/startupAnimationStore.ts', 'utf8'),
+    readFile('components/user/account-settings.vue', 'utf8'),
+    readFile('nuxt.config.ts', 'utf8'),
+    readFile('stores/butterflyStore.ts', 'utf8'),
+  ])
+
+assert.ok(
+  startupStore.includes('useCookie<boolean>(SKIP_STARTUP_COOKIE') &&
+    startupStore.includes('skipStartupCookie.value === true') &&
+    startupStore.includes('skipStartupCookie.value = value') &&
+    accountSettings.includes(
+      ':checked="startupStore.skipStartupPresentation"',
+    ) &&
+    accountSettings.includes('startupStore.setSkipStartupPresentation('),
+  'The opt-in preference must persist across browser launches and be editable in Account settings.',
+)
+
+assert.ok(
+  bootCover.includes(
+    "if (getCookie(event, SKIP_STARTUP_COOKIE) === 'true') return",
+  ) &&
+    config.includes('document.cookie.split') &&
+    config.includes('SKIP_STARTUP_COOKIE'),
+  'Opted-out browsers must not receive the server cover or preload the launch media.',
+)
+
+assert.ok(
+  app.includes('loaderPending.value && !startupStore.skipStartupPresentation') &&
+    app.includes('v-if="loaderPending"') &&
+    app.includes(
+      'if (import.meta.client && !startupStore.skipStartupPresentation)',
+    ) &&
+    kindLoader.indexOf(
+      'if (startupStore.skipStartupPresentation) return false',
+    ) < kindLoader.indexOf('if (forced) return true') &&
+    kindLoader.includes(
+      'if (startupStore.skipStartupPresentation) markAppReady()',
+    ) &&
+    kindLoader.includes('void ensureStoresInitialized()') &&
+    butterflyStore.includes('const showSwarm = ref(false)'),
+  'Skip must win over forced reload, reveal the shell without a fade, and still initialize stores.',
+)
+
 console.log(
   'Startup contract passed: server cover is JS-free, Vue owns the intro, immersive mode stays opaque, and the logo is single-layered.',
 )

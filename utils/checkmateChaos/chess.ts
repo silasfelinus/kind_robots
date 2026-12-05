@@ -319,13 +319,48 @@ export type Game = {
   result: GameResult | null
 }
 
+export function isDeadPosition(pos: Position): boolean {
+  if (drawByMaterial(pos)) return true
+
+  // Prove a closed pawn position by exhausting its finite king-only graph.
+  // A pawn move, capture or reachable mate invalidates the proof. Do not
+  // assume that a position is dead just because neither player can force mate.
+  if (pos.b.some((piece) => !['.', 'p', 'P', 'k', 'K'].includes(piece))) {
+    return false
+  }
+  const key = (state: Position) =>
+    [state.b.indexOf('K'), state.b.indexOf('k'), state.t, state.ep].join(':')
+  const seen = new Set<string>([key(pos)])
+  const queue = [pos]
+  for (let index = 0; index < queue.length; index++) {
+    const state = queue[index]!
+    const moves = legalMoves(state)
+    if (!moves.length && inCheck(state)) return false
+    for (const move of moves) {
+      if (
+        state.b[move.from]!.toLowerCase() !== 'k' ||
+        state.b[move.to] !== '.'
+      ) {
+        return false
+      }
+      const next = applyUnchecked(state, move)
+      const id = key(next)
+      if (!seen.has(id)) {
+        seen.add(id)
+        queue.push(next)
+      }
+    }
+  }
+  return true
+}
+
 function automaticResult(pos: Position, history: string[]): GameResult | null {
   if (!legalMoves(pos).length) {
     return inCheck(pos)
       ? { kind: 'checkmate', winner: -pos.t }
       : { kind: 'draw', reason: 'stalemate' }
   }
-  if (drawByMaterial(pos)) return { kind: 'draw', reason: 'dead-material' }
+  if (isDeadPosition(pos)) return { kind: 'draw', reason: 'dead-material' }
   if (pos.half >= 150) return { kind: 'draw', reason: '75-move' }
   const key = repetitionKey(pos)
   if (history.filter((item) => item === key).length >= 5) {
@@ -371,4 +406,40 @@ export function resign(game: Game, color: number): Game {
     throw new Error('Invalid resignation')
   }
   return { ...game, result: { kind: 'resignation', winner: -color } }
+}
+
+export type ChessCommand =
+  | { kind: 'move'; move: Move }
+  | { kind: 'claim-draw'; intendedMove?: Move }
+  | { kind: 'agree-draw' }
+  | { kind: 'resign'; color: 1 | -1 }
+
+export type ChessReplay = {
+  version: 1
+  initialFen: string
+  commands: readonly ChessCommand[]
+}
+
+export function applyChessCommand(game: Game, command: ChessCommand): Game {
+  switch (command.kind) {
+    case 'move':
+      return playMove(game, command.move)
+    case 'claim-draw':
+      return claimDraw(game, command.intendedMove)
+    case 'agree-draw':
+      return agreeDraw(game)
+    case 'resign':
+      return resign(game, command.color)
+    default:
+      throw new Error('Unknown chess command')
+  }
+}
+
+export function replayChess(replay: ChessReplay): Game {
+  if (replay.version !== 1) throw new Error('Unsupported chess replay version')
+  let game = createGame(parseFen(replay.initialFen))
+  for (const command of replay.commands) {
+    game = applyChessCommand(game, command)
+  }
+  return game
 }

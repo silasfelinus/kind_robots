@@ -12,7 +12,8 @@ on:
       - 'utils/scripts/verifyCheckmateChaosCollection.test.ts'
       - 'utils/scripts/verifyCheckmateChaosAccountCollection.test.ts'
       - 'server/utils/checkmateChaosCollection.ts'
-      - 'server/api/checkmate-chaos/collection.*.ts'
+      - 'server/api/checkmate-chaos/collection.get.ts'
+      - 'server/api/checkmate-chaos/collection.post.ts'
       - 'utils/scripts/verifyCheckmateChaosCampaigns.test.ts'
       - '.github/workflows/checkmate-chaos-engine.yml'
   push:
@@ -27,7 +28,8 @@ on:
       - 'utils/scripts/verifyCheckmateChaosCollection.test.ts'
       - 'utils/scripts/verifyCheckmateChaosAccountCollection.test.ts'
       - 'server/utils/checkmateChaosCollection.ts'
-      - 'server/api/checkmate-chaos/collection.*.ts'
+      - 'server/api/checkmate-chaos/collection.get.ts'
+      - 'server/api/checkmate-chaos/collection.post.ts'
       - 'utils/scripts/verifyCheckmateChaosCampaigns.test.ts'
       - '.github/workflows/checkmate-chaos-engine.yml'
   workflow_dispatch:

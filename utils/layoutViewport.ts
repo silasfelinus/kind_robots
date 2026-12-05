@@ -24,7 +24,11 @@ export function layoutViewportHeight(
   )
 }
 
-export function watchLayoutViewportWidth(view: Window): () => void {
+/**
+ * Height only: width comes from CSS, since a measured width could stay at the
+ * portrait value after an iPad rotated to landscape.
+ */
+export function watchLayoutViewportHeight(view: Window): () => void {
   const root = view.document.documentElement
   const visual = view.visualViewport
   const orientation = view.screen.orientation
@@ -32,17 +36,16 @@ export function watchLayoutViewportWidth(view: Window): () => void {
   let timers: number[] = []
 
   function refresh() {
-    const width = layoutViewportWidth(view.innerWidth, view.visualViewport)
     const height = layoutViewportHeight(view.innerHeight, view.visualViewport)
-    for (const [property, value] of [
-      ['--kr-layout-width', width],
-      ['--kr-layout-height', height],
-    ] as const) {
-      if (value > 0 && root.style.getPropertyValue(property) !== `${value}px`) {
-        root.style.setProperty(property, `${value}px`)
-      }
+    if (
+      height > 0 &&
+      root.style.getPropertyValue('--kr-layout-height') !== `${height}px`
+    ) {
+      root.style.setProperty('--kr-layout-height', `${height}px`)
     }
   }
+
+  root.style.removeProperty('--kr-layout-width')
 
   function schedule() {
     if (frame !== undefined) view.cancelAnimationFrame(frame)

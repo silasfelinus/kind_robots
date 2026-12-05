@@ -126,9 +126,16 @@ test('tablet rotation checks the same WebKit tab and the live shell width', () =
     'utf8',
   )
   const app = readFileSync(new URL('../../app.vue', import.meta.url), 'utf8')
-  assert.match(app, /width: var\(--kr-layout-width, 100vw\)/)
-  assert.match(app, /width: var\(--kr-layout-width, 100dvw\)/)
-  assert.match(app, /watchLayoutViewportWidth\(window\)/)
+  const css = readFileSync(
+    new URL('../../assets/css/tailwind.css', import.meta.url),
+    'utf8',
+  )
+  // Width must never come from a measured px snapshot: on a real iPad it can
+  // stay at the portrait width after rotating to landscape.
+  assert.match(app, /\.kr-shell \{\s*width: 100%;/)
+  assert.doesNotMatch(app, /--kr-layout-width/)
+  assert.doesNotMatch(css, /--kr-layout-width/)
+  assert.match(app, /watchLayoutViewportHeight\(window\)/)
   assert.match(rotation, /webkit\.launch\(/)
   assert.match(rotation, /await page\.setViewportSize\(/)
   assert.match(rotation, /name: 'portrait-return'/)

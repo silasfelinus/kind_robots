@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useTarotReaderStore } from '~/stores/tarotReaderStore'
 import { TAROT_COSMIC_JOBS } from '~/utils/tarot/cosmicArt'
 
@@ -17,6 +17,8 @@ const gallery = ref<HTMLElement | null>(null)
 const checks = ref<Record<string, 'loaded' | 'failed'>>({})
 const refreshing = ref(false)
 const revision = ref(0)
+const verifying = ref(false)
+let cancelled = false
 
 const visible = computed(() =>
   assets.filter(
@@ -47,18 +49,62 @@ function mark(key: string, state: 'loaded' | 'failed') {
   checks.value = { ...checks.value, [key]: state }
 }
 
+function checkImage(src: string): Promise<'loaded' | 'failed'> {
+  return new Promise((resolve) => {
+    const image = new Image()
+    const finish = (state: 'loaded' | 'failed') => {
+      clearTimeout(timeout)
+      image.onload = null
+      image.onerror = null
+      resolve(state)
+    }
+    const timeout = setTimeout(() => finish('failed'), 15000)
+    image.onload = () =>
+      finish(image.naturalWidth > 0 && image.naturalHeight > 0 ? 'loaded' : 'failed')
+    image.onerror = () => finish('failed')
+    image.src = src
+  })
+}
+
+async function verifyAll(run: number) {
+  verifying.value = true
+  const pending = assets
+    .map((asset) => ({ key: asset.key, src: store.cosmicSrc(asset.key) }))
+    .filter((asset) => asset.src)
+  let next = 0
+  async function checkNext() {
+    while (!cancelled && revision.value === run && next < pending.length) {
+      const asset = pending[next++]
+      if (!asset) return
+      const state = await checkImage(asset.src)
+      if (!cancelled && revision.value === run) mark(asset.key, state)
+    }
+  }
+  try {
+    await Promise.all(Array.from({ length: 3 }, () => checkNext()))
+  } finally {
+    if (!cancelled && revision.value === run) verifying.value = false
+  }
+}
+
 async function refresh() {
   refreshing.value = true
+  verifying.value = false
   checks.value = {}
-  revision.value++
+  const run = ++revision.value
   try {
     await store.loadCosmicArt()
+    if (!cancelled && revision.value === run) await verifyAll(run)
   } finally {
-    refreshing.value = false
+    if (!cancelled && revision.value === run) refreshing.value = false
   }
 }
 
 onMounted(() => void refresh())
+onBeforeUnmount(() => {
+  cancelled = true
+  revision.value++
+})
 </script>
 
 <template>
@@ -70,7 +116,7 @@ onMounted(() => void refresh())
       <h2 class="font-serif text-lg text-primary">Cosmic interface artwork</h2>
       <span class="text-xs" aria-live="polite">
         {{ available }}/{{ assets.length }} URLs · {{ loaded }} loaded ·
-        {{ failed }} errors
+        {{ failed }} errors · {{ assets.length - available }} missing URLs
       </span>
       <select
         v-model="group"
@@ -89,12 +135,13 @@ onMounted(() => void refresh())
         :disabled="refreshing"
         @click="refresh"
       >
-        {{ refreshing ? 'Checking…' : 'Refresh artwork' }}
+        {{ verifying ? 'Verifying all images…' : refreshing ? 'Checking URLs…' : 'Refresh and verify' }}
       </button>
     </div>
     <p class="text-xs opacity-80">
-      Read-only delivery review. An available URL is not a verified image until
-      it loads. Artwork visibility and deck approvals are unchanged.
+      All delivered URLs are checked automatically, even outside the visible
+      gallery. Loading confirms delivery, not visual acceptance. Artwork
+      visibility and deck approvals are unchanged.
     </p>
     <div
       ref="gallery"

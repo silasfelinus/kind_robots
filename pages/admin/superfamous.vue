@@ -178,7 +178,10 @@ import { useSuperfamousArtStore } from '~/stores/superfamousArtStore'
 import { SF_ART_IDS, type SfArtKey } from '~/utils/superfamous/art'
 import { SF_ATTRIBUTES, SF_ROLES, sfDeckCounts } from '~/utils/superfamous/deck'
 import { SF_POWER_PLAN, sfPowerTotals } from '~/utils/superfamous/powers'
-import { sfEmptyThreatBoard, type SfActivityId } from '~/utils/superfamous/locations'
+import {
+  sfEmptyThreatBoard,
+  type SfActivityId,
+} from '~/utils/superfamous/locations'
 
 const store = useSuperfamousStore()
 const userStore = useUserStore()

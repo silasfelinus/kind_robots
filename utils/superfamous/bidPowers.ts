@@ -2,6 +2,8 @@ import type { SignaturePowerId } from '../cometAcademy/specialPowers'
 import type { SfDraftMatch, SfDraftAllocation } from './draftMatch'
 import type { SfActivityId, SfDraftStat } from './locations'
 
+import { sfSlotOwner } from './signatureSlots'
+
 export type SfBidPowerId =
   | 'modular-suit'
   | 'rewrite-equation'
@@ -277,7 +279,7 @@ export function sfBidPowerOptions(match: SfDraftMatch, seat: number) {
   const face = match.bidFaces[seat] ?? 'hero'
   return SF_BID_POWERS.filter(
     (power) =>
-      power.identity === match.cast.players[seat] &&
+      power.identity === sfSlotOwner(match, seat, power.tier) &&
       power.tier <= player.form &&
       power[face].cost <= player.credits,
   ).map((power) => ({
@@ -315,7 +317,8 @@ export function sfResolveBidPower(
   const player = match.seats[seat]!
   const power = SF_BID_POWERS.find(
     (entry) =>
-      entry.id === bid.signature && entry.identity === match.cast.players[seat],
+      entry.id === bid.signature &&
+      entry.identity === sfSlotOwner(match, seat, entry.tier),
   )
   const effect = power?.[match.bidFaces[seat] ?? 'hero']
   if (

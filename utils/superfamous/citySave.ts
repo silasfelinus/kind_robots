@@ -10,6 +10,7 @@ import {
 import { sfHandCandidates, sfStarterDeal } from './starter'
 import { SF_DRAFT_STATS } from './draftMatch'
 import { SF_DRAFT_ROLES } from './draftCast'
+import { SF_NPC_DECK } from './deck'
 import { SF_ACTIVITY_BOARD } from './locations'
 import { SF_LIVE_POWERS } from './cityPowers'
 
@@ -106,6 +107,12 @@ function validCommand(value: unknown): value is SfCityCommand {
       return SF_DRAFT_STATS.some((stat) => stat === value.stat)
     case 'encounter':
       return id(value.rewardId) && (value.option === 0 || value.option === 1)
+    case 'signature-borrow':
+      return (
+        id(value.rewardId) &&
+        SF_NPC_DECK.some((npc) => npc.signature === value.identity) &&
+        integer(value.tier, 1, 3)
+      )
     case 'gear':
     case 'signature-fallback':
       return id(value.rewardId)

@@ -27,12 +27,11 @@
       </header-page-bar>
       <div v-if="view === 'home'" class="chaos-launch min-h-0 flex-1">
         <div class="chaos-hero">
-          <div class="chaos-title">
+          <div class="chaos-story">
             <p class="text-xs font-bold uppercase tracking-[0.35em]">
               An impossible game of chess
             </p>
-            <h1>Checkmate<br />Chaos</h1>
-            <p>Every square holds a surprise.</p>
+            <p class="chaos-tagline">Every square holds a surprise.</p>
           </div>
         </div>
         <div class="chaos-console kr-scroll">
@@ -333,7 +332,7 @@ function squareLabel(square: number) {
     linear-gradient(90deg, #14101df5, #14101d30),
     url('/images/chessweeper/ashen-checkmate.webp') center / cover;
 }
-.chaos-title h1 {
+.chaos-tagline {
   font-family: Georgia, serif;
   font-size: clamp(2rem, 6vw, 5rem);
   line-height: 0.95;

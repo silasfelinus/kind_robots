@@ -1400,6 +1400,18 @@ export const ANIMATION_EFFECTS = [
     generationSafe: true,
     preferredSurface: 'fullscreen',
   },
+  {
+    id: 'coral-spawning-moon',
+    label: 'Coral Spawning Moon',
+    reveal: 'A moonlit reef lets go of its spawn in one rising pink snowfall',
+    icon: 'kind-icon:moon',
+    tooltip:
+      'Under the spring full moon the polyps set, then the cue spreads colony to colony and the whole reef releases buoyant bundles that rise, drift and gather into a pink slick while little fish dart in to feed 🪸 the pointer is a gentle current, click a colony to make it spawn now or open water to stir a sparkle swirl',
+    color: '#ff9fb4',
+    releasedAt: '2026-12-05T14:00:00Z',
+    generationSafe: true,
+    preferredSurface: 'fullscreen',
+  },
 ] as const satisfies readonly AnimationEffectDefinition[]
 
 export type AnimationEffectId = (typeof ANIMATION_EFFECTS)[number]['id']

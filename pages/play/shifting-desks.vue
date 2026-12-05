@@ -1737,7 +1737,7 @@ watch(
   ([settings, reduced], previous) => {
     sound.setMix(deskMixFor(settings, reduced))
     // Unmuting in the settings panel is itself a gesture: start sound there.
-    if (previous?.[0].muted && !settings.muted) unlockSound()
+    if (previous?.[0]?.muted && !settings.muted) unlockSound()
   },
   { immediate: true },
 )

@@ -390,6 +390,14 @@ assert.ok(
   ) && seed.includes('process.exitCode = 1'),
   'After --write the seed must re-read every active catalog code and fail when one has no active row.',
 )
+assert.ok(
+  /function curatedArtFor[\s\S]{0,400}existing\?\.imagePath \|\| existing\?\.artImageId\) return \{\}/.test(
+    seed,
+  ) &&
+    seed.includes('...curatedArtFor(achievement, existing)') &&
+    seed.includes('...curatedArtFor(achievement), triggerCode'),
+  'A curated catalog keeper fills only a row with no art; reconciliation never replaces a badge.',
+)
 const driftPlugin = source('server/plugins/02-achievement-catalog-drift.ts')
 assert.ok(
   driftPlugin.includes('gameAchievementCatalogRows()') &&

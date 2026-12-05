@@ -471,14 +471,15 @@
           @again="beginHire(false)"
           @front="toFront"
           @archive="openArchive('milestones')"
-        />
-        <div class="shrink-0">
-          <PlaybookRunReview
-            game="shifting-desks"
-            :run="run"
-            :ending="run.status"
-          />
-        </div>
+        >
+          <template #review>
+            <PlaybookRunReview
+              game="shifting-desks"
+              :run="run"
+              :ending="run.status"
+            />
+          </template>
+        </shifting-desks-personnel-file>
       </section>
 
       <section

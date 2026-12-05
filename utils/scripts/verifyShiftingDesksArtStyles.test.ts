@@ -130,3 +130,32 @@ assert.equal(
   artStyleImageSrc(jam, 'corporate-noir'),
   '/images/shifting-desks/styles/corporate-noir/cards/records/the-jam-in-tube-14.webp',
 )
+
+// Review verdicts gate a style's phase (conductor shifting-desks t-052).
+// artStyleVerdicts.json is exported from the conductor round ledgers (latest
+// row per destination). A style stays selectable only while at most half its
+// reviewed renders are REDO; a suspended style with no REDO left can return.
+const verdicts = JSON.parse(
+  asset('../shiftingDesks/artStyleVerdicts.json'),
+) as {
+  styles: Record<string, { keep: number; redo: number }>
+}
+for (const style of ART_STYLES) {
+  const { keep, redo } = verdicts.styles[style.id] ?? { keep: 0, redo: 0 }
+  const reviewed = keep + redo
+  if (style.phase === 'available')
+    assert.ok(
+      redo * 2 <= reviewed,
+      `${style.id} is available with ${redo}/${reviewed} reviewed renders REDO; suspend it`,
+    )
+  else
+    assert.ok(
+      redo > 0,
+      `${style.id} is ${style.phase} with no REDO renders left; it can come back`,
+    )
+}
+for (const id of Object.keys(verdicts.styles))
+  assert.ok(
+    ART_STYLES.some((style) => style.id === id),
+    `verdict counts name a known style: ${id}`,
+  )

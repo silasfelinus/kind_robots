@@ -774,7 +774,13 @@ assert.equal(
   assert.match(page, /store.loadCosmicArt\(\)/)
   assert.match(page, /Your Big Three/)
   assert.match(page, /moonArtKey/)
-  assert.match(manifest, /'scenes-hero': 286510/)
+  assert.match(manifest, /'scenes-hero': 81205/)
+  assert.match(manifest, /'ornaments-chart-backdrop': 81254/)
+  assert.equal([...manifest.matchAll(/: 812\d\d,/g)].length, 50)
+  assert.match(api, /prisma.artJob.findMany/)
+  assert.match(api, /status: 'DONE'/)
+  assert.match(api, /projectSlug: 'tarot-studio'/)
+  assert.match(api, /imagesByJob.get\(id\)/)
 }
 
 console.log('verifyTarotReader: ok')

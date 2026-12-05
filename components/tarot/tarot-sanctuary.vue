@@ -132,6 +132,13 @@ function enterReading() {
       </section>
     </div>
     <section aria-label="Choose your tarot reader">
+      <img
+        v-if="store.cosmicSrc('ornaments-divider')"
+        :src="store.cosmicSrc('ornaments-divider')"
+        alt=""
+        class="mx-auto mb-2 h-5 w-full max-w-72 object-cover object-center"
+        @error="store.forgetCosmicArt('ornaments-divider')"
+      />
       <div class="mb-2 flex flex-wrap items-baseline justify-between gap-1">
         <h2 class="font-serif text-lg text-primary">Who shall we sit with?</h2>
         <p class="text-xs opacity-80">Choose a companion for your reading.</p>

@@ -521,10 +521,17 @@ onBeforeUnmount(() => {
         class="kr-panes tarot-reading-layout grid-cols-1 grid-rows-[minmax(0,1fr)] gap-2 lg:grid-cols-[minmax(0,1fr)_minmax(300px,34%)]"
       >
         <div
-          class="tarot-table kr-pane-scroll min-h-0 flex-col rounded-2xl border border-primary/25 p-2 sm:p-4 lg:flex"
+          class="tarot-table relative isolate kr-pane-scroll min-h-0 flex-col rounded-2xl border border-primary/25 p-2 sm:p-4 lg:flex"
           :class="readingPane === 'cards' ? 'flex' : 'hidden'"
           tabindex="0"
         >
+          <img
+            v-if="store.settings.sceneArt && store.cosmicSrc('ornaments-reading-mat')"
+            :src="store.cosmicSrc('ornaments-reading-mat')"
+            alt=""
+            class="pointer-events-none absolute inset-0 -z-10 h-full w-full rounded-2xl object-cover opacity-60"
+            @error="store.forgetCosmicArt('ornaments-reading-mat')"
+          />
           <p
             class="shrink-0 text-center text-xs font-semibold uppercase tracking-widest text-primary"
           >
@@ -710,7 +717,16 @@ onBeforeUnmount(() => {
                 class="mx-auto aspect-square w-full max-w-24 rounded-full object-cover"
                 @error="store.forgetCosmicArt(`zodiac-${item.sign.id}`)"
               />
-              <p class="text-xs text-primary">{{ item.glyph }} {{ item.label }}</p>
+              <p class="flex items-center justify-center gap-1 text-xs text-primary">
+                <img
+                  v-if="store.cosmicSrc(`big-three-${item.id === 'ascendant' ? 'rising' : item.id}`)"
+                  :src="store.cosmicSrc(`big-three-${item.id === 'ascendant' ? 'rising' : item.id}`)"
+                  alt=""
+                  class="size-5 rounded-full"
+                  @error="store.forgetCosmicArt(`big-three-${item.id === 'ascendant' ? 'rising' : item.id}`)"
+                />
+                {{ item.glyph }} {{ item.label }}
+              </p>
               <p class="font-serif text-sm font-semibold">{{ item.sign.name }}</p>
             </article>
           </div>
@@ -801,8 +817,15 @@ onBeforeUnmount(() => {
       </div>
       <template v-else>
         <div
-          class="grid min-h-0 place-items-center rounded-2xl border border-base-content/10 p-2"
+          class="relative isolate grid min-h-0 place-items-center rounded-2xl border border-base-content/10 p-2"
         >
+          <img
+            v-if="store.settings.sceneArt && store.cosmicSrc('ornaments-chart-backdrop')"
+            :src="store.cosmicSrc('ornaments-chart-backdrop')"
+            alt=""
+            class="pointer-events-none absolute inset-0 -z-10 h-full w-full rounded-2xl object-contain opacity-60"
+            @error="store.forgetCosmicArt('ornaments-chart-backdrop')"
+          />
           <tarot-chart-wheel
             :chart="store.natalChart"
             class="max-h-[60vh] lg:max-h-full"

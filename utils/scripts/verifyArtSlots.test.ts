@@ -14,6 +14,7 @@ import {
   planDuplicates,
   renderFingerprint,
   slotNeedsReview,
+  slotChoice,
   slotReviewState,
 } from '../../server/utils/artSlotRules'
 import { bestFitColumns } from '../artReviewLayout'
@@ -203,6 +204,63 @@ assert.throws(
   (e: { statusCode?: number }) => e.statusCode === 400,
 )
 
+// What Conductor reads back to deliver a choice (Silas, 2026-12-04 PT: "Yes on
+// the conductor step that reads my choices"): the chosen render, whether a
+// person approved it, and the slot's other choosable renders.
+const choiceCandidate = (
+  artImageId: number,
+  artJobId: number | null,
+  verdict = 'none',
+  isActive = true,
+) => ({
+  artImageId,
+  artJobId,
+  source: 'conductor-ledger',
+  sourceRef: `projects/demo/art/ROUND-1.yaml#hero@lane-${artImageId}`,
+  verdict,
+  isActive,
+})
+const chosenSlot = {
+  slotKey: 'demo/hero',
+  projectSlug: 'demo',
+  label: 'Hero',
+  selectedArtImageId: 20,
+  selectedAt: '2026-12-04T00:00:00Z',
+}
+const read = slotChoice(chosenSlot, [
+  choiceCandidate(10, 110),
+  choiceCandidate(20, 120, 'liked'),
+  choiceCandidate(30, 130, 'rejected'),
+  choiceCandidate(40, 140, 'duplicate'),
+  choiceCandidate(50, 150, 'none', false),
+])
+assert.equal(read.artImageId, 20)
+assert.equal(read.artJobId, 120)
+assert.equal(read.sourceRef, 'projects/demo/art/ROUND-1.yaml#hero@lane-20')
+assert.equal(read.approved, true)
+assert.equal(read.available, true)
+assert.deepEqual(read.others, [{ artImageId: 10, artJobId: 110 }])
+// A machine or Browse choice is a choice, but not a person's approval.
+assert.equal(
+  slotChoice(chosenSlot, [choiceCandidate(10, 110), choiceCandidate(20, 120)])
+    .approved,
+  false,
+)
+// A chosen render that was recycled or rejected leaves nothing to deliver.
+for (const gone of [
+  choiceCandidate(20, 120, 'none', false),
+  choiceCandidate(20, 120, 'rejected'),
+]) {
+  const lost = slotChoice(chosenSlot, [choiceCandidate(10, 110), gone])
+  assert.equal(lost.available, false)
+  assert.deepEqual(lost.others, [{ artImageId: 10, artJobId: 110 }])
+}
+assert.equal(
+  slotChoice(chosenSlot, [choiceCandidate(10, 110)]).available,
+  false,
+)
+assert.equal(slotChoice(chosenSlot, [choiceCandidate(10, 110)]).artJobId, null)
+
 // Removal is the Recycle Bin (restorable), never a hard delete.
 const util = readFileSync('server/utils/artSlots.ts', 'utf8')
 assert.match(util, /recycleArtImage\(artImageId, options\.actor\)/)
@@ -211,6 +269,7 @@ assert.doesNotMatch(util, /artImage\.delete\(/)
 for (const route of [
   'server/api/art/slots/index.get.ts',
   'server/api/art/slots/review.get.ts',
+  'server/api/art/slots/choices.get.ts',
   'server/api/art/slots/candidates/index.post.ts',
   'server/api/art/slots/candidates/[id].patch.ts',
   'server/api/art/slots/[id]/select.post.ts',
@@ -240,6 +299,11 @@ for (const statement of sql
 assert.match(util, /slotReviewState\(slot, candidatesBySlot/)
 assert.match(util, /choosableCandidates\(/)
 assert.match(util, /approve = false/)
+// The read-back lists chosen slots only, and leaves advert posters to their studio.
+assert.match(
+  util,
+  /slotChoices[\s\S]*?selectedArtImageId: \{ not: null \}[\s\S]*?startsWith: ADVERT_SLOT_PREFIX/,
+)
 assert.match(
   readFileSync('server/api/art/slots/[id]/select.post.ts', 'utf8'),
   /body\?\.approve === true/,

@@ -18,15 +18,18 @@ import { galleryThumbnailUrl } from './artGalleryArchiveMedia'
 import { renderableArtPath } from '../../utils/artImageSrc'
 import { ADVERT_SLOT_PREFIX } from '../../utils/adverts/posters'
 import {
+  ART_CHOICES_PAGE_MAX,
   ART_REVIEW_PAGE_MAX,
   badRequestError,
   choosableCandidates,
   planDuplicates,
   renderFingerprint,
+  slotChoice,
   slotNeedsReview,
   slotReviewState,
   type ArtCandidateVerdict,
   type CandidateInput,
+  type ChoiceCandidate,
   type ReviewCandidate,
 } from './artSlotRules'
 
@@ -437,6 +440,78 @@ export async function reviewQueue(query: ReviewQuery) {
       ),
     })),
     nextAfter: hasMore ? (page.at(-1)?.slot.slotKey ?? null) : null,
+  }
+}
+
+export type ChoiceQuery = {
+  projectSlug?: string | null
+  /** The last slot key already read; the next page starts after it. */
+  after?: string | null
+  limit?: number
+}
+
+/**
+ * Every slot with a chosen render, a page at a time in slot-key order, for
+ * Conductor to deliver into the games (conductor scripts/sync_art_choices.py).
+ * Advert posters stay out: Advert Studio delivers its own.
+ */
+export async function slotChoices(query: ChoiceQuery) {
+  const limit = Math.min(Math.max(query.limit ?? 500, 1), ART_CHOICES_PAGE_MAX)
+  const slots = await prisma.artSlot.findMany({
+    where: {
+      selectedArtImageId: { not: null },
+      ...(query.projectSlug ? { projectSlug: query.projectSlug } : {}),
+      AND: [
+        { NOT: { slotKey: { startsWith: ADVERT_SLOT_PREFIX } } },
+        ...(query.after ? [{ slotKey: { gt: query.after } }] : []),
+      ],
+    },
+    orderBy: { slotKey: 'asc' },
+    take: limit + 1,
+    select: {
+      id: true,
+      slotKey: true,
+      projectSlug: true,
+      label: true,
+      selectedArtImageId: true,
+      selectedAt: true,
+    },
+  })
+  const page = slots.slice(0, limit)
+  const candidates = await prisma.artCandidate.findMany({
+    where: { slotId: { in: page.map((slot) => slot.id) } },
+    orderBy: { artImageId: 'asc' },
+    select: {
+      slotId: true,
+      artImageId: true,
+      artJobId: true,
+      source: true,
+      sourceRef: true,
+      verdict: true,
+    },
+  })
+  const activeImages = await prisma.artImage.findMany({
+    where: {
+      id: { in: [...new Set(candidates.map((c) => c.artImageId))] },
+      NOT: { isActive: false },
+    },
+    select: { id: true },
+  })
+  const activeIds = new Set(activeImages.map((image) => image.id))
+  const candidatesBySlot = new Map<number, ChoiceCandidate[]>()
+  for (const candidate of candidates) {
+    const list = candidatesBySlot.get(candidate.slotId) ?? []
+    list.push({ ...candidate, isActive: activeIds.has(candidate.artImageId) })
+    candidatesBySlot.set(candidate.slotId, list)
+  }
+  return {
+    slots: page.map((slot) =>
+      slotChoice(
+        { ...slot, selectedArtImageId: slot.selectedArtImageId! },
+        candidatesBySlot.get(slot.id) ?? [],
+      ),
+    ),
+    nextAfter: slots.length > limit ? (page.at(-1)?.slotKey ?? null) : null,
   }
 }
 

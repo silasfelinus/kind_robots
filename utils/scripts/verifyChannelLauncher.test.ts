@@ -202,6 +202,13 @@ const launcher = readFileSync(
   'components/navigation/channel-select.vue',
   'utf8',
 )
+const channelRail = launcher.match(
+  /<ul\b[^>]*aria-label="Channels"[\s\S]*?<\/ul>/,
+)?.[0]
+assert.ok(channelRail)
+assert.equal(channelRail.match(/<button\b/g)?.length, 1)
+assert.match(channelRail, /@click="previewChannel\(channel, true\)"/)
+assert.match(launcher, /@click="selectTab\(block\.channel, tab\)"/)
 assert.match(launcher, /v-for="block in channelBlocks"/)
 assert.match(launcher, /imageFor\(tab\.image, block\.channel\)/)
 assert.match(launcher, /imageFor\(section\.parent\.image, block\.channel\)/)

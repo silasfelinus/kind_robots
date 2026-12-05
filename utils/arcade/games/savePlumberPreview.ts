@@ -3251,7 +3251,8 @@ export class PlumberRun implements ArcadeGameInstance {
   private get upsideParlour(): boolean {
     return (
       this.wildwaterActive &&
-      (this.wildwater?.ceilingLoop === true || this.wildwater?.hullRoll === true)
+      (this.wildwater?.ceilingLoop === true ||
+        this.wildwater?.hullRoll === true)
     )
   }
 

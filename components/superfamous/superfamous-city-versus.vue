@@ -165,6 +165,23 @@
             <span class="sf-t-xs"
               >{{ left }} tokens · {{ armorLeft }} armor left</span
             >
+            <button
+              v-for="power in cityView.bidPowers.filter(
+                (option) => option.lane === selected,
+              )"
+              :key="power.id"
+              class="sf-ghost sf-t-xs"
+              type="button"
+              :title="power.text"
+              :disabled="!currentAllocation"
+              :aria-pressed="currentAllocation?.signature === power.id"
+              @click="markSignature(power.id)"
+            >
+              {{
+                currentAllocation?.signature === power.id ? 'Unmark' : 'Mark'
+              }}
+              {{ power.title }}
+            </button>
             <button class="sf-marquee ml-auto" type="button" @click="seal">
               Seal bid
             </button>
@@ -415,10 +432,35 @@ function change(tokens: number, armor: number) {
   if (!city.value || !selected.value || active.value < 0) return
   const id = selected.value
   const entry = currentAllocation.value ?? { id, tokens: 0, armor: 0 }
-  const next = { id, tokens: entry.tokens + tokens, armor: entry.armor + armor }
+  const next = {
+    ...entry,
+    id,
+    tokens: entry.tokens + tokens,
+    armor: entry.armor + armor,
+  }
   if (next.tokens < 0 || next.armor < 0) return
   const proposed = allocations.value.filter((item) => item.id !== id)
   if (next.tokens > 0) proposed.push(next)
+  const error = sfDraftBidError(
+    city.value.match,
+    active.value,
+    proposed,
+    investment.value,
+  )
+  if (error) {
+    warning.value = error
+    return
+  }
+  allocations.value = proposed
+  warning.value = ''
+}
+function markSignature(id: NonNullable<SfDraftAllocation['signature']>) {
+  if (!city.value || active.value < 0 || !currentAllocation.value) return
+  const target = currentAllocation.value.id
+  const wasMarked = currentAllocation.value.signature === id
+  const proposed = allocations.value.map(({ signature: _signature, ...bid }) =>
+    !wasMarked && bid.id === target ? { ...bid, signature: id } : bid,
+  )
   const error = sfDraftBidError(
     city.value.match,
     active.value,
@@ -668,7 +710,7 @@ const pending = computed<Pending | null>(() => {
     if (!view.powerOptions.length) return null
     return {
       title: 'Signature power',
-      text: 'Use an eligible power from this round, or keep it for later.',
+      text: 'Use an eligible power from this round, or keep it for later.'
       options: [
         ...view.powerOptions.map((option) => ({
           label: option.title + ' · ' + option.label,

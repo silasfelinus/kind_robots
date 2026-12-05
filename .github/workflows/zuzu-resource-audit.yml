@@ -8,7 +8,6 @@ on:
       - 'server/api/worlds/zuzu/resource-audit.get.ts'
       - 'stores/zuzuWorldStore.ts'
       - 'pages/admin/worlds/zuzu.vue'
-      - 'components/pages/zuzu-world-studio.vue'
       - '.github/workflows/zuzu-resource-audit.yml'
 concurrency:
   # Cancel superseded runs on the same PR; push/dispatch runs never cancel.

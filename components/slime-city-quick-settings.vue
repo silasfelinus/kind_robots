@@ -111,6 +111,26 @@
         game-route="/play/slime-city"
         :default-pinned="pvp.pendingTurns > 0"
       />
+      <template v-if="pvpBattle">
+        <NuxtLink
+          to="/play/slime-city?vs=1"
+          class="scq-action"
+          data-testid="slime-pvp-back"
+          @click="close"
+          >← BACK TO VS</NuxtLink
+        >
+        <button
+          v-if="pvp.duel?.stage !== 'finished'"
+          type="button"
+          class="scq-forfeit"
+          :class="{ armed: forfeitArmed }"
+          :disabled="pvp.sending"
+          data-testid="slime-pvp-forfeit"
+          @click="confirmForfeit"
+        >
+          {{ forfeitArmed ? 'TAP AGAIN TO FORFEIT' : '⚑ FORFEIT' }}
+        </button>
+      </template>
       <slot />
       <button
         type="button"
@@ -137,7 +157,30 @@ withDefaults(defineProps<{ up?: boolean; header?: boolean }>(), {
 const lab = useSlimeCityStore()
 const pvp = useSlimeCityPvpStore()
 const sound = useSlimeCitySoundStore()
+const route = useRoute()
+const pvpBattle = computed(
+  () => route.path === '/play/slime-city-pvp' && !!pvp.duel?.board,
+)
 const open = ref(false)
+const forfeitArmed = ref(false)
+watch(open, () => {
+  forfeitArmed.value = false
+})
+watch(
+  () => pvp.duel?.id,
+  () => {
+    forfeitArmed.value = false
+  },
+)
+async function confirmForfeit() {
+  if (!forfeitArmed.value) {
+    forfeitArmed.value = true
+    return
+  }
+  forfeitArmed.value = false
+  await pvp.forfeit()
+  close()
+}
 const gearButton = ref<HTMLButtonElement | null>(null)
 
 onMounted(() => {
@@ -192,6 +235,8 @@ function close(): void {
   gap: 0.3rem;
   width: 14rem;
   max-width: calc(100vw - 1rem);
+  max-height: min(32rem, 75dvh);
+  overflow-y: auto;
   padding: 0.6rem;
   border: 1px solid #38877a;
   border-radius: 0.7rem;
@@ -214,7 +259,8 @@ function close(): void {
   font-size: 0.6rem;
   color: #c7d8d2;
 }
-.scq-panel button {
+.scq-panel button,
+.scq-action {
   min-height: 2rem;
   padding: 0.3rem 0.5rem;
   border: 1px solid #5c99917a;
@@ -244,6 +290,14 @@ function close(): void {
 }
 .scq-panel button:disabled {
   opacity: 0.5;
+}
+.scq-panel .scq-forfeit {
+  border-color: #b3646d;
+  color: #f6b6a3;
+}
+.scq-panel .scq-forfeit.armed {
+  border-color: #ff6f7a;
+  background: #4b1f26;
 }
 .scq-panel .scq-resume {
   margin-top: 0.2rem;

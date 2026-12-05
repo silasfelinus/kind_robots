@@ -67,6 +67,7 @@ export const BRIAR_MARCHES_FIRST_BATCH: Record<string, BriarScene> = {
     ],
   },
   '2,7': {
+    autoChoiceId: 'rehearse',
     title: 'Three Quiet Stones',
     opening:
       "The three carved stones wait where the moss inscription promised: two leaves and a sun, arranged in an order no weather can erase. A gardener keeps watch but will not touch them. 'The puzzle is yours,' they say, 'and so are the consequences of rushing.'",
@@ -152,6 +153,7 @@ export const BRIAR_MARCHES_FIRST_BATCH: Record<string, BriarScene> = {
     ],
   },
   '4,1': {
+    autoChoiceId: 'study',
     title: 'Rain Mirror',
     opening:
       'Rain has filled an old cart rut with a mirror-bright pool. Its reflection shows you with a lantern that you do not own, heading toward a doorway that has not been built. A second reflection stands behind you in your borrowed fey body.',
@@ -173,6 +175,7 @@ export const BRIAR_MARCHES_FIRST_BATCH: Record<string, BriarScene> = {
     ],
   },
   '6,1': {
+    autoChoiceId: 'mark',
     title: 'Rootbound Threshold',
     opening:
       "A root archway leads to the service entrance of the House That Remembers. Along its stones someone has etched emergency directions in a very precise hand. Every one of them ends with 'ask the headsman.'",

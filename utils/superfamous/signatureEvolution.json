@@ -97,8 +97,8 @@
       {
         "level": 1,
         "name": "Still Point",
-        "hero": "once/round keep a Clash die rather than rerolling a low one, gain Armor on a loss.",
-        "villain": "reroll one low die on a contested bid."
+        "hero": "Once per round, mark your Training Montage bid. If contested, spend 1 Credit to raise your Clash die to 2 if lower. Uncontested bids cost nothing.",
+        "villain": "Once per round, mark your Night Patrol bid. If contested, reroll a zero Clash die once. Uncontested bids cost nothing."
       },
       {
         "level": 2,
@@ -241,8 +241,8 @@
       {
         "level": 2,
         "name": "Fault Line",
-        "hero": "substitute Strength on one scheme-supporting quest.",
-        "villain": "substitute Strength on one training bid."
+        "hero": "Once per round, mark your Night Patrol bid. If contested, use strength instead of its printed attribute. Uncontested bids cost nothing.",
+        "villain": "Once per round, mark your Training Montage bid. If contested, use strength instead of its printed attribute. Uncontested bids cost nothing."
       },
       {
         "level": 3,
@@ -310,8 +310,8 @@
       {
         "level": 2,
         "name": "Probability Model",
-        "hero": "once/round replace one low die with 1 on a quest.",
-        "villain": "replace it on training."
+        "hero": "Once per round, mark your Fight the Villain bid. If contested, raise your Clash die to 1 if lower. Uncontested bids cost nothing.",
+        "villain": "Once per round, mark your Training Montage bid. If contested, raise your Clash die to 1 if lower. Uncontested bids cost nothing."
       },
       {
         "level": 3,
@@ -419,8 +419,8 @@
       {
         "level": 1,
         "name": "Groundbreaker Rig",
-        "hero": "on a scheme contribution spend 1 Credit to add 1.",
-        "villain": "on a Strength contest spend 1 Credit to add 1."
+        "hero": "Once per round, mark your Training Montage bid. If contested, use strength instead of its printed attribute. Uncontested bids cost nothing.",
+        "villain": "Once per round, mark your Fight the Villain bid. If contested, spend 1 Credit to add 1 to your total. Uncontested bids cost nothing."
       },
       {
         "level": 2,
@@ -517,8 +517,8 @@
       {
         "level": 2,
         "name": "Modular Suit",
-        "hero": "substitute Intellect on one quest each round.",
-        "villain": "substitute Intellect on one market each round."
+        "hero": "Once per round, mark your Night Patrol bid. If contested, use mind instead of its printed attribute. Uncontested bids cost nothing.",
+        "villain": "Once per round, mark your The Last Call bid. If contested, use mind instead of its printed attribute. Uncontested bids cost nothing."
       },
       {
         "level": 3,
@@ -672,14 +672,14 @@
       {
         "level": 1,
         "name": "Sigilcraft",
-        "hero": "convert one Credit into 1 bonus on a Magic quest.",
-        "villain": "same on an Intellect event."
+        "hero": "Once per round, mark your Explore the Unknown bid. If contested, spend 1 Credit to add 1 to your total. Uncontested bids cost nothing.",
+        "villain": "Once per round, mark your Research & Development bid. If contested, spend 1 Credit to add 1 to your total. Uncontested bids cost nothing."
       },
       {
         "level": 2,
         "name": "Rewrite Equation",
-        "hero": "substitute Magic for printed attribute on one quest.",
-        "villain": "substitute Magic on one event."
+        "hero": "Once per round, mark your Fight the Villain bid. If contested, use occult instead of its printed attribute. Uncontested bids cost nothing.",
+        "villain": "Once per round, mark your Research & Development bid. If contested, use occult instead of its printed attribute. Uncontested bids cost nothing."
       },
       {
         "level": 3,
@@ -787,8 +787,8 @@
       {
         "level": 1,
         "name": "Crystal Lattice",
-        "hero": "spend 1 Credit to protect one Armor from loss.",
-        "villain": "spend 1 Credit for one extra Strength score."
+        "hero": "Once per round, mark your Fight the Villain bid. If contested, spend 1 Credit to raise your Clash die to 2 if lower. Uncontested bids cost nothing.",
+        "villain": "Once per round, mark your Fight the Villain bid. If contested, spend 1 Credit to add 2 to your total. Uncontested bids cost nothing."
       },
       {
         "level": 2,
@@ -839,8 +839,8 @@
       {
         "level": 2,
         "name": "Portal Cut",
-        "hero": "use Agility on a non-Agility quest once/round.",
-        "villain": "use it on a non-Agility event."
+        "hero": "Once per round, mark your Fight the Villain bid. If contested, use agility instead of its printed attribute. Uncontested bids cost nothing.",
+        "villain": "Once per round, mark your Research & Development bid. If contested, use agility instead of its printed attribute. Uncontested bids cost nothing."
       },
       {
         "level": 3,
@@ -862,8 +862,8 @@
       {
         "level": 2,
         "name": "Gravity Clamp",
-        "hero": "convert one Credit to one scheme contribution.",
-        "villain": "convert one Credit to one score on a market."
+        "hero": "Once per round, mark your Fight the Villain bid. If contested, spend 1 Credit to add 2 to your total. Uncontested bids cost nothing.",
+        "villain": "Once per round, mark your Research & Development bid. If contested, spend 1 Credit to add 2 to your total. Uncontested bids cost nothing."
       },
       {
         "level": 3,
@@ -1017,8 +1017,8 @@
       {
         "level": 1,
         "name": "Mindful Strike",
-        "hero": "replace first zero on quest Clash die with one.",
-        "villain": "same on event."
+        "hero": "Once per round, mark your Night Patrol bid. If contested, raise your Clash die to 1 if lower. Uncontested bids cost nothing.",
+        "villain": "Once per round, mark your The Last Call bid. If contested, raise your Clash die to 1 if lower. Uncontested bids cost nothing."
       },
       {
         "level": 2,
@@ -1040,8 +1040,8 @@
       {
         "level": 1,
         "name": "Total Recall",
-        "hero": "use another public player's strongest attribute minus one on one quest.",
-        "villain": "use it on one event."
+        "hero": "Once per round, mark your Night Patrol bid. If contested, use the highest attribute of any rival, minus 1 (minimum 0). Uncontested bids cost nothing.",
+        "villain": "Once per round, mark your Explore the Unknown bid. If contested, use the highest attribute of any rival, minus 1 (minimum 0). Uncontested bids cost nothing."
       },
       {
         "level": 2,

@@ -313,7 +313,8 @@ function invariants(world, label) {
       const first = world.state.mapCards.find((card) => !card.matched)
       assert.ok(first)
       const second = world.state.mapCards.find(
-        (card) => !card.matched && card.id !== first.id && card.pairId === first.pairId,
+        (card) =>
+          !card.matched && card.id !== first.id && card.pairId === first.pairId,
       )
       assert.ok(second)
       world.pickMapCard(first.tile)
@@ -332,7 +333,10 @@ function invariants(world, label) {
         assert.equal(world.state.sceneChoices[key], scene.autoChoiceId)
         auto.set(key, scene.autoChoiceId)
       }
-      if (M.BRIAR_SITES[key]?.kind === 'chest' && !world.state.chestClaims.includes(key)) {
+      if (
+        M.BRIAR_SITES[key]?.kind === 'chest' &&
+        !world.state.chestClaims.includes(key)
+      ) {
         const before = world.state.lanterns + world.state.wildflowers
         world.claimChest()
         const earned = world.state.lanterns + world.state.wildflowers
@@ -360,7 +364,10 @@ function invariants(world, label) {
   for (const key of Object.keys(M.BRIAR_CROSS_MAP_PUZZLES)) {
     world.examineCrossMapSigil(key)
     world.chooseScene(M.BRIAR_SCENES[key].choices[0].id)
-    assert.equal(world.state.sceneChoices[key], M.BRIAR_SCENES[key].choices[0].id)
+    assert.equal(
+      world.state.sceneChoices[key],
+      M.BRIAR_SCENES[key].choices[0].id,
+    )
   }
   for (const [key, id] of [
     ['2,7', 'rehearse'],
@@ -368,7 +375,8 @@ function invariants(world, label) {
     ['6,1', 'mark'],
     ['3,6', 'read'],
     ['7,6', 'inspect'],
-  ]) assert.equal(auto.get(key), id, key + ': instant discovery')
+  ])
+    assert.equal(auto.get(key), id, key + ': instant discovery')
   assert.equal(world.state.chestClaims.length, 2)
   assert.equal(world.state.puzzleSolved, true)
   invariants(world, 'full Briar route')
@@ -380,7 +388,10 @@ function invariants(world, label) {
   assert.equal(world.state.room, 'house')
 
   function move(id) {
-    assert.ok(world.houseAvailableDoors.includes(id), world.state.house.current + ' -> ' + id)
+    assert.ok(
+      world.houseAvailableDoors.includes(id),
+      world.state.house.current + ' -> ' + id,
+    )
     world.houseMove(id)
     assert.equal(world.state.house.current, id)
   }
@@ -477,8 +488,11 @@ function invariants(world, label) {
   world.openGate()
   assert.equal(world.state.gateOpened, true)
   invariants(world, 'full 36-room House route')
-  console.log('Briar pacing: 60 visited tiles, 4 seals, 36 House rooms, ' +
-    auto.size + ' automatic discoveries, both caches, rune, earned shortcuts, gate')
+  console.log(
+    'Briar pacing: 60 visited tiles, 4 seals, 36 House rooms, ' +
+      auto.size +
+      ' automatic discoveries, both caches, rune, earned shortcuts, gate',
+  )
 }
 
 const PERSONAS = [

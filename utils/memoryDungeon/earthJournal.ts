@@ -7,6 +7,7 @@ import {
   type OverworldEventProgress,
 } from './overworldEventCatalog'
 import type { EarthReality } from './earthAct'
+import { earthPacketAt } from './earthPackets'
 import type { SeaReality } from './seaAct'
 import { EARTH_PHOTOS, type EarthChronicle } from './chronicle'
 
@@ -16,10 +17,12 @@ type JourneyReality = EarthReality | SeaReality | CollisionReality
 export type EarthJournalAction =
   | { type: 'travel'; key: string }
   | { type: 'choose'; key: string; choiceId: string }
+  | { type: 'packet'; key: string; choiceId: string }
 
 export interface EarthJournalState {
   progress: OverworldEventProgress
   position: string
+  packetChoices?: Record<string, string>
 }
 
 const MAX_EARTH_ACTIONS = 2048
@@ -36,6 +39,7 @@ export function replayEarthJournal(
   if (!Array.isArray(value) || value.length > MAX_EARTH_ACTIONS) return null
   let progress = newOverworldEventProgress(reality)
   let position = '1,1'
+  const packetChoices: Record<string, string> = {}
   for (const entry of value) {
     if (!entry || typeof entry !== 'object') return null
     const action = entry as Partial<EarthJournalAction>
@@ -54,11 +58,25 @@ export function replayEarthJournal(
       const next = chooseOverworldEvent(progress, position, action.choiceId)
       if (next === progress) return null
       progress = next
+    } else if (action.type === 'packet') {
+      const packet = earthPacketAt(reality, position)
+      if (
+        action.key !== position ||
+        !packet ||
+        packetChoices[packet.scene] ||
+        !packet.choices.some((choice) => choice.id === action.choiceId)
+      )
+        return null
+      packetChoices[packet.scene] = action.choiceId!
     } else {
       return null
     }
   }
-  return { progress, position }
+  return {
+    progress,
+    position,
+    ...(Object.keys(packetChoices).length ? { packetChoices } : {}),
+  }
 }
 
 /**
@@ -259,10 +277,10 @@ export function compactEarthJournal(
   }
 
   for (const action of value as EarthJournalAction[]) {
-    if (action.type !== 'choose') continue
+    if (action.type !== 'choose' && action.type !== 'packet') continue
     if (!travelTo(action.key)) return null
     compacted.push({
-      type: 'choose',
+      type: action.type,
       key: action.key,
       choiceId: action.choiceId,
     })
@@ -289,6 +307,8 @@ export function compactEarthJournal(
   if (
     !b ||
     verified?.position !== original.position ||
+    JSON.stringify(verified.packetChoices) !==
+      JSON.stringify(original.packetChoices) ||
     a.revealed.length !== b.revealed.length ||
     a.revealed.some((key) => !b.revealed.includes(key)) ||
     JSON.stringify(a.choices) !== JSON.stringify(b.choices) ||

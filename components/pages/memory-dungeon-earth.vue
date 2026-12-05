@@ -171,16 +171,32 @@
         aria-label="Encounter stage and choices"
       >
         <template v-if="earth.current">
+          <button
+            v-if="earth.packetAvailable"
+            type="button"
+            class="btn btn-sm btn-outline relative z-20 m-2 shrink-0 bg-[#202b36]"
+            data-testid="memory-earth-packet-toggle"
+            :aria-pressed="packetOpen"
+            @click="packetOpen = !packetOpen"
+          >
+            {{
+              packetOpen ? 'Return to the main encounter' : earth.packet?.title
+            }}
+          </button>
           <div
             class="relative flex min-h-[6rem] flex-[1_1_42%] flex-col justify-end overflow-hidden border-b border-[#a68a6b]/40 p-3"
             :class="earth.active === 'e04' ? 'md-stage-night' : 'md-stage-day'"
           >
             <img
-              v-if="!failedArt.has(earth.current.sceneArt.path)"
-              :src="earth.current.sceneArt.path"
-              :alt="earth.current.title"
+              v-if="stageArt && !failedArt.has(stageArt)"
+              :src="stageArt"
+              :alt="
+                packetOpen && earth.packet
+                  ? earth.packet.title
+                  : earth.current.title
+              "
               class="absolute inset-0 h-full w-full object-cover"
-              @error="failedArt.add(earth.current.sceneArt.path)"
+              @error="failedArt.add(stageArt)"
             />
             <div
               class="relative max-w-[42rem] rounded-lg bg-[#111a26]/85 p-3 backdrop-blur-sm"
@@ -192,16 +208,20 @@
                 {{ earth.current.speaker }} · {{ earth.position }}
               </p>
               <h3 class="text-lg font-black leading-snug sm:text-2xl">
-                {{ earth.current.title }}
+                {{
+                  packetOpen && earth.packet
+                    ? earth.packet.title
+                    : earth.current.title
+                }}
               </h3>
               <p
                 class="mt-2 max-h-28 overflow-auto text-xs leading-relaxed sm:text-sm"
               >
-                {{ earth.opening }}
+                {{ packetOpen ? earth.packetOpening : earth.opening }}
               </p>
             </div>
             <span
-              v-if="failedArt.has(earth.current.sceneArt.path)"
+              v-if="failedArt.has(stageArt)"
               class="absolute right-2 top-2 rounded bg-[#151d29]/90 px-2 py-1 text-[10px] text-[#e6cba6]"
             >
               Illustration pending
@@ -210,55 +230,79 @@
           <div
             class="kr-scroll min-h-0 flex-[0_1_auto] overflow-y-auto p-2 empty:hidden sm:p-3"
           >
-            <p
-              v-if="earth.notice"
-              class="mb-2 rounded-lg bg-[#33443d] p-2 text-xs"
-              role="status"
-            >
-              {{ earth.notice }}
-            </p>
-            <div
-              v-if="earth.chosen"
-              class="rounded-xl border border-[#8ab49e] bg-[#2b443f] p-3"
-              data-testid="memory-earth-consequence"
-            >
+            <template v-if="packetOpen && earth.packet">
+              <p v-if="earth.packetChoice" role="status" class="text-sm">
+                {{ earth.packetChoice.outcome }}
+              </p>
+              <p v-if="earth.trainRewards.trainToken" class="text-xs">
+                Brass transit token earned
+              </p>
+              <p v-if="earth.trainRewards.trainRouteSlip" class="text-xs">
+                Annotated route slip earned
+              </p>
+              <p v-if="earth.trainRewards.trainEchoFragment" class="text-xs">
+                Train echo fragment earned
+              </p>
+            </template>
+            <template v-else>
               <p
-                class="text-[10px] font-black uppercase tracking-wider text-[#bce9c8]"
+                v-if="earth.notice"
+                class="mb-2 rounded-lg bg-[#33443d] p-2 text-xs"
+                role="status"
               >
-                Remembered consequence
+                {{ earth.notice }}
               </p>
-              <p class="mt-1 text-sm leading-relaxed">
-                {{ earth.chosen.outcome }}
-              </p>
-            </div>
-            <div
-              v-if="earth.readyToLeave"
-              class="mt-2 rounded-xl border border-[#eac68a]/60 bg-[#504033] p-2"
-            >
-              <p class="mb-2 text-xs text-[#ffe9bf]">
-                You have witnessed the city, both photographs and the crossing.
-                The rest of the map remains explorable.
-              </p>
-              <button
-                type="button"
-                class="btn btn-sm w-full border-[#ffdc99] bg-[#d4a963] font-black text-[#1f252b]"
-                data-testid="memory-earth-finish"
-                @click="earth.conclude()"
+              <div
+                v-if="earth.chosen"
+                class="rounded-xl border border-[#8ab49e] bg-[#2b443f] p-3"
+                data-testid="memory-earth-consequence"
               >
-                {{
-                  earth.completed
-                    ? earth.active === 'e03'
-                      ? 'Return to the changed city'
-                      : 'The crossing is remembered'
-                    : earth.active === 'e03'
-                      ? 'Follow the impossible tide'
-                      : 'Commit the crossing to memory'
-                }}
-              </button>
-            </div>
+                <p
+                  class="text-[10px] font-black uppercase tracking-wider text-[#bce9c8]"
+                >
+                  Remembered consequence
+                </p>
+                <p class="mt-1 text-sm leading-relaxed">
+                  {{ earth.chosen.outcome }}
+                </p>
+              </div>
+              <div
+                v-if="earth.readyToLeave"
+                class="mt-2 rounded-xl border border-[#eac68a]/60 bg-[#504033] p-2"
+              >
+                <p class="mb-2 text-xs text-[#ffe9bf]">
+                  You have witnessed the city, both photographs and the
+                  crossing. The rest of the map remains explorable.
+                </p>
+                <button
+                  type="button"
+                  class="btn btn-sm w-full border-[#ffdc99] bg-[#d4a963] font-black text-[#1f252b]"
+                  data-testid="memory-earth-finish"
+                  @click="earth.conclude()"
+                >
+                  {{
+                    earth.completed
+                      ? earth.active === 'e03'
+                        ? 'Return to the changed city'
+                        : 'The crossing is remembered'
+                      : earth.active === 'e03'
+                        ? 'Follow the impossible tide'
+                        : 'Commit the crossing to memory'
+                  }}
+                </button>
+              </div>
+            </template>
           </div>
           <memory-dungeon-choice-hand
-            v-if="!earth.chosen"
+            v-if="packetOpen && earth.packet && !earth.packetChoice"
+            class="shrink-0"
+            :choices="earth.packet.choices"
+            :deal-key="earth.packet.scene"
+            testid-prefix="memory-earth-packet-choice"
+            @play="(choice) => earth.choosePacket(choice.id)"
+          />
+          <memory-dungeon-choice-hand
+            v-if="!packetOpen && !earth.chosen"
             class="shrink-0"
             :choices="earth.current.choices"
             :deal-key="earth.current.id"
@@ -294,7 +338,8 @@
 
 <script setup lang="ts">
 import MemoryDungeonChronicleTrigger from '~/components/memory-dungeon/chronicle-trigger.vue'
-import { onMounted, reactive } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { earthPacketArtPath } from '~/utils/memoryDungeon/earthPackets'
 import { useMemoryEarthStore } from '~/stores/memoryEarthStore'
 import { useMemorySublevelStore } from '~/stores/memorySublevelStore'
 import type { OverworldKind } from '~/utils/memoryDungeon/overworldEventCatalog'
@@ -307,6 +352,20 @@ const emit = defineEmits<{
 }>()
 const failedArt = reactive(new Set<string>())
 const earth = useMemoryEarthStore()
+const packetOpen = ref(false)
+const stageArt = computed(() => {
+  if (packetOpen.value && earth.packet) {
+    const path = earthPacketArtPath(earth.packet.scene)
+    if (!failedArt.has(path)) return path
+  }
+  return earth.current?.sceneArt.path ?? ''
+})
+watch(
+  () => [earth.active, earth.position],
+  () => {
+    packetOpen.value = false
+  },
+)
 const sublevel = useMemorySublevelStore()
 
 function symbolFor(kind: OverworldKind): string {

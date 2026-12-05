@@ -1,5 +1,10 @@
 import { computed, ref, watch } from 'vue'
-import { letterProgressFromEarthChoices } from '~/utils/memoryDungeon/earthLetterBinding'
+import {
+  earthPacketAt,
+  earthPacketEcho,
+  earthPacketLedgers,
+} from '~/utils/memoryDungeon/earthPackets'
+import { trainConsequences } from '~/utils/memoryDungeon/lastTrain'
 import { defineStore } from 'pinia'
 import { useMemoryWorldStore } from './memoryWorldStore'
 import type { SublevelEnding } from '~/utils/memoryDungeon/sublevelB'
@@ -68,8 +73,51 @@ export const useMemoryEarthStore = defineStore('memoryEarth', () => {
   const e03Flags = computed(() => save.value.records.e03.flags)
   const e04Flags = computed(() => save.value.records.e04.flags)
   const e04Choices = computed(() => save.value.records.e04.choices)
-  const letterProgress = computed(() =>
-    letterProgressFromEarthChoices(e03Choices.value, e04Choices.value),
+  const packetLedgers = computed(() =>
+    earthPacketLedgers(
+      unlocked.value
+        ? (replayEarthJournal('e03', save.value.journals.e03)?.packetChoices ??
+            {})
+        : {},
+      e04Unlocked.value
+        ? (replayEarthJournal('e04', save.value.journals.e04)?.packetChoices ??
+            {})
+        : {},
+      e03Choices.value,
+      e04Choices.value,
+    ),
+  )
+  const letterProgress = computed(() => packetLedgers.value.letters)
+  const trainProgress = computed(() => packetLedgers.value.train)
+  const trainRewards = computed(() => trainConsequences(trainProgress.value))
+  const packet = computed(() => earthPacketAt(active.value, position.value))
+  const packetChoice = computed(() => {
+    if (!packet.value) return undefined
+    const replayed = replayEarthJournal(
+      active.value,
+      save.value.journals[active.value],
+    )
+    return packet.value.choices.find(
+      (choice) => choice.id === replayed?.packetChoices?.[packet.value!.scene],
+    )
+  })
+  const packetOpening = computed(() =>
+    packet.value
+      ? [
+          packet.value.opening,
+          earthPacketEcho(packet.value.scene, packetLedgers.value),
+        ]
+          .filter(Boolean)
+          .join(' ')
+      : '',
+  )
+  const packetAvailable = computed(
+    () =>
+      unlocked.value &&
+      Boolean(packet.value) &&
+      (active.value === 'e04'
+        ? e04Unlocked.value
+        : !e04Unlocked.value || Boolean(packetChoice.value)),
   )
   /**
    * e04 revisits e03's places, so its openings also answer to what Morrow
@@ -305,6 +353,20 @@ export const useMemoryEarthStore = defineStore('memoryEarth', () => {
     persist()
   }
 
+  function choosePacket(choiceId: string): void {
+    if (!packetAvailable.value || packetChoice.value || !packet.value) return
+    if (!ensureJournalRoom()) return
+    const journal = save.value.journals[active.value]
+    const action: EarthJournalAction = {
+      type: 'packet',
+      key: position.value,
+      choiceId,
+    }
+    if (!replayEarthJournal(active.value, [...journal, action])) return
+    journal.push(action)
+    persist()
+  }
+
   function conclude(): void {
     if (!unlocked.value || !readyToLeave.value) return
     if (completed.value) {
@@ -343,6 +405,13 @@ export const useMemoryEarthStore = defineStore('memoryEarth', () => {
     e04Flags,
     e04Choices,
     letterProgress,
+    trainProgress,
+    trainRewards,
+    packet,
+    packetAvailable,
+    packetChoice,
+    packetOpening,
+    choosePacket,
     chosen,
     tiles,
     photographs,

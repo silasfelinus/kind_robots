@@ -13,7 +13,21 @@
     >
       {{ game.storageWarning }}
     </p>
-    <superfamous-match-setup v-if="!game.match" />
+    <superfamous-city-versus
+      v-if="cityMode"
+      :seats="game.seatCount"
+      :humans="game.humanCount"
+      @exit="cityMode = false"
+    />
+    <template v-else-if="!game.match">
+      <div class="sf-rail shrink-0">
+        <button type="button" class="sf-marquee" data-testid="superfamous-city-start" @click="cityMode = true">Play the city board</button>
+        <span class="sf-t-xs">New rules preview · select seats below first · no persistent save yet</span>
+      </div>
+      <div class="min-h-0 flex-1">
+        <superfamous-match-setup />
+      </div>
+    </template>
     <template v-else>
       <superfamous-match-seats />
       <div
@@ -46,13 +60,14 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useSuperfamousMatchStore } from '~/stores/superfamousMatchStore'
 import { useSuperfamousStore } from '~/stores/superfamousStore'
 import { useSuperfamousArtStore } from '~/stores/superfamousArtStore'
 import { SF_TEXT_SCALE } from '~/utils/superfamous/frontEnd'
 
 const game = useSuperfamousMatchStore()
+const cityMode = ref(false)
 const store = useSuperfamousStore()
 const artStore = useSuperfamousArtStore()
 const artClasses = computed(() => ({

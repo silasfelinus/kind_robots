@@ -36,6 +36,7 @@ import {
 useHead({ title: 'Kind Tarot · Readings, horoscope and birth chart' })
 
 type ReaderView =
+  | 'welcome'
   | 'readings'
   | 'horoscope'
   | 'chart'
@@ -49,7 +50,7 @@ type ReaderView =
 const store = useTarotReaderStore()
 const userStore = useUserStore()
 const collectibles = useCollectibleStore()
-const view = ref<ReaderView>('readings')
+const view = ref<ReaderView>('welcome')
 const readingPane = ref<'cards' | 'interpretation'>('cards')
 const chartPane = ref<'placements' | 'aspects' | 'balance'>('placements')
 const formOpen = ref(false)
@@ -74,6 +75,7 @@ const birthForm = ref<{
 let clock: ReturnType<typeof setInterval> | null = null
 
 const VIEWS: Array<{ id: ReaderView; label: string }> = [
+  { id: 'welcome', label: 'Welcome' },
   { id: 'readings', label: 'Readings' },
   { id: 'horoscope', label: 'Horoscope' },
   { id: 'chart', label: 'Chart' },
@@ -84,7 +86,9 @@ const VIEWS: Array<{ id: ReaderView; label: string }> = [
 ]
 
 const reading = computed(() => store.activeReading)
-const viewArt = computed(() => TAROT_VIEW_ART[view.value])
+const viewArt = computed(() =>
+  view.value === 'welcome' ? TAROT_HERO : TAROT_VIEW_ART[view.value],
+)
 
 const moonToday = computed(() => {
   const moon = store.transits?.sky.find((point) => point.id === 'moon')
@@ -244,7 +248,7 @@ onBeforeUnmount(() => {
     data-testid="tarot-reader"
     aria-label="Kind Tarot reader"
   >
-    <header-page-bar inline-landscape>
+    <header-page-bar console-theme="kind-tarot" inline-landscape>
       <div class="flex w-full min-w-0 items-center gap-1 px-1">
         <strong
           class="hidden shrink-0 items-center gap-1 text-sm tracking-widest text-primary 2xl:flex"
@@ -375,6 +379,14 @@ onBeforeUnmount(() => {
     </div>
 
     <section
+      v-else-if="view === 'welcome'"
+      class="kr-panes grid-cols-1 p-2 sm:p-3"
+      aria-label="Welcome to Kind Tarot"
+    >
+      <tarot-sanctuary class="kr-pane-scroll" @visit="view = $event" />
+    </section>
+
+    <section
       v-else-if="view === 'readings'"
       class="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] gap-2 p-2 sm:p-3"
       aria-label="Automatic readings"
@@ -424,28 +436,19 @@ onBeforeUnmount(() => {
           >
             Draw again
           </button>
-          <label class="flex shrink-0 items-center gap-1 text-xs">
-            <span class="sr-only">Reader</span>
-            <select
-              class="select select-bordered select-xs max-w-40 shrink-0"
-              :value="store.settings.reader"
-              aria-label="Choose your tarot reader"
-              @change="
-                store.setReader(
-                  ($event.target as HTMLSelectElement)
-                    .value as (typeof store.readers)[number]['id'],
-                )
-              "
-            >
-              <option
-                v-for="entry in store.readers"
-                :key="entry.id"
-                :value="entry.id"
-              >
-                {{ entry.name }}
-              </option>
-            </select>
-          </label>
+          <button
+            class="btn btn-ghost btn-xs shrink-0"
+            type="button"
+            aria-label="Choose your tarot reader"
+            @click="view = 'welcome'"
+          >
+            <img
+              :src="store.reader.portrait.src"
+              alt=""
+              class="size-5 rounded-full object-cover"
+            />
+            {{ store.reader.name }}
+          </button>
           <button
             class="btn btn-ghost btn-xs shrink-0"
             type="button"
@@ -473,7 +476,7 @@ onBeforeUnmount(() => {
             :aria-pressed="readingPane === 'cards'"
             @click="readingPane = 'cards'"
           >
-            Card table
+            Your cards
           </button>
           <button
             class="btn btn-xs flex-1"
@@ -484,7 +487,7 @@ onBeforeUnmount(() => {
             :aria-pressed="readingPane === 'interpretation'"
             @click="readingPane = 'interpretation'"
           >
-            Interpretation
+            Your reading
           </button>
         </div>
       </div>
@@ -657,8 +660,15 @@ onBeforeUnmount(() => {
           v-if="!store.natalChart"
           class="grid h-full place-content-center text-center text-sm opacity-70"
         >
-          <p class="text-3xl text-primary">☽</p>
-          <p>Add a birth date, time and place to see your horoscope.</p>
+          <img
+            :src="TAROT_VIEW_ART.horoscope.src"
+            alt=""
+            class="mx-auto mb-3 w-full max-w-xs rounded-2xl"
+          />
+          <h2 class="text-xl font-serif text-primary">
+            A little closer to the stars
+          </h2>
+          <p>Share a birth date, time and place to explore your sky.</p>
         </div>
         <template v-else>
           <div class="mb-3 flex flex-wrap gap-2">
@@ -727,7 +737,8 @@ onBeforeUnmount(() => {
         v-if="!store.natalChart"
         class="grid place-content-center text-center text-sm opacity-70 lg:col-span-2"
       >
-        <p>Cast a chart in the Horoscope tab first.</p>
+        <p class="font-serif text-lg text-primary">Your sky is waiting.</p>
+        <p>Begin with your birth details in the Observatory.</p>
         <button
           class="btn btn-primary btn-sm mt-2"
           type="button"
@@ -1007,7 +1018,18 @@ onBeforeUnmount(() => {
             <p class="mt-3 italic">{{ focusedCard.oracle.prompt }}</p>
           </template>
         </template>
-        <p v-else class="opacity-70">Choose any card to read its meanings.</p>
+        <div v-else class="space-y-3">
+          <img
+            :src="TAROT_VIEW_ART.deck.src"
+            alt=""
+            class="w-full rounded-xl"
+          />
+          <h2 class="font-serif text-xl text-primary">The card library</h2>
+          <p>
+            Every card has a story. Choose one to explore its meanings, both
+            upright and reversed.
+          </p>
+        </div>
       </section>
     </section>
   </section>
@@ -1015,14 +1037,6 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .tarot-reader {
-  --color-base-100: #211a30;
-  --color-base-200: #2e2341;
-  --color-base-300: #171222;
-  --color-base-content: #fff2d8;
-  --color-primary: #edc68a;
-  --color-primary-content: #25182e;
-  --color-secondary: #bba3de;
-  --color-secondary-content: #211a30;
   background: var(--color-base-300);
   color: var(--color-base-content);
 }

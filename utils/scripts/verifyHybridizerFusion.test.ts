@@ -65,7 +65,7 @@ assert.deepEqual(localHybridizerStudies(null), [])
 
 // Silas, 2026-11-14: "people should be able to browse it without logging in. It
 // only needs a login if you want to review or create new hybrids."
-const tab = readFileSync('content/channels/arcade/hybridizer.md', 'utf8')
+const tab = readFileSync('content/channels/projects/hybridizer.md', 'utf8')
 assert.doesNotMatch(
   tab,
   /^requiredPermission:/m,

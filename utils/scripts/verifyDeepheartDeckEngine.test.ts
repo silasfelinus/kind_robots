@@ -10,7 +10,12 @@ import {
   type Resource,
 } from '../deepheart/deckbuilding/deckEngine'
 
-function family(id: string, kind: CardFamily['kind'], cost: number, resource: Resource): CardFamily {
+function family(
+  id: string,
+  kind: CardFamily['kind'],
+  cost: number,
+  resource: Resource,
+): CardFamily {
   const face = (tier: number): CardFace => ({
     name: id + '-' + tier,
     artKey: 'cards/' + id + '-' + tier,
@@ -27,19 +32,39 @@ const catalog = [
   family('curse', 'curse', 0, 'guard'),
 ]
 const engine = deckEngine(catalog)
-const starter = ['strike', 'strike', 'strike', 'ward', 'ward', 'coin', 'coin', 'coin', 'focus', 'study']
+const starter = [
+  'strike',
+  'strike',
+  'strike',
+  'ward',
+  'ward',
+  'coin',
+  'coin',
+  'coin',
+  'focus',
+  'study',
+]
 const first = engine.create('player-a', 42, starter)
 assert.deepEqual(first, engine.create('player-a', 42, starter))
 assert.notDeepEqual(first.zones, engine.create('player-a', 43, starter).zones)
 assert.equal(first.zones.hand.length, 5)
 assert.equal(deckSize(first), 10)
-assert.equal(new Set(first.zones.hand.concat(first.zones.draw).map((card) => card.id)).size, 10)
+assert.equal(
+  new Set(first.zones.hand.concat(first.zones.draw).map((card) => card.id))
+    .size,
+  10,
+)
 assert.throws(() => deckEngine([...catalog, catalog[0]!]))
 assert.throws(() => engine.create('player-a', 42, ['missing']))
 assert.throws(() => engine.buy(first, 'strike'))
 assert.throws(() => engine.endTurn(first))
 assert.throws(() => engine.play(first, 'not-owned'))
-assert.throws(() => engine.assertValid({ ...first, zones: { ...first.zones, discard: [first.zones.hand[0]!] } }))
+assert.throws(() =>
+  engine.assertValid({
+    ...first,
+    zones: { ...first.zones, discard: [first.zones.hand[0]!] },
+  }),
+)
 assert.throws(() => engine.evolve(first, first.zones.hand[0]!.id))
 let state = engine.reward(first, 20, 8)
 const handId = state.zones.hand[0]!.id
@@ -88,7 +113,11 @@ assert.equal(state.gold, 0)
 assert.equal(state.zones.hand.length, 5)
 assert.equal(state.zones.played.length, 0)
 assert.equal(state.actions, 1)
-const cap = engine.create('cap', 9, Array.from({ length: MAX_DECK_SIZE }, () => 'coin'))
+const cap = engine.create(
+  'cap',
+  9,
+  Array.from({ length: MAX_DECK_SIZE }, () => 'coin'),
+)
 assert.throws(() => engine.gain(cap, 'ward'))
 const one = engine.create('one', 0, ['curse'])
 assert.deepEqual(engine.playable(one), [])
@@ -112,9 +141,14 @@ function trace(seed: number) {
     current = engine.endTurn(current)
     current = JSON.parse(JSON.stringify(current)) as typeof current
     engine.assertValid(current)
-    assert.equal(DECK_ZONES.flatMap((zone) => current.zones[zone]).length, current.nextId - 1)
+    assert.equal(
+      DECK_ZONES.flatMap((zone) => current.zones[zone]).length,
+      current.nextId - 1,
+    )
   }
   return current
 }
 for (let seed = 0; seed < 30; seed++) assert.deepEqual(trace(seed), trace(seed))
-console.log('Deepheart deck engine: deterministic draw, buys, all-zone evolution and 30 replay traces.')
+console.log(
+  'Deepheart deck engine: deterministic draw, buys, all-zone evolution and 30 replay traces.',
+)

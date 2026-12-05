@@ -383,10 +383,7 @@ onBeforeUnmount(() => {
       class="kr-panes grid-cols-1 p-2 sm:p-3"
       aria-label="Welcome to Kind Tarot"
     >
-      <tarot-sanctuary
-        class="kr-pane-scroll"
-        @visit="view = $event"
-      />
+      <tarot-sanctuary class="kr-pane-scroll" @visit="view = $event" />
     </section>
 
     <section
@@ -668,7 +665,9 @@ onBeforeUnmount(() => {
             alt=""
             class="mx-auto mb-3 w-full max-w-xs rounded-2xl"
           />
-          <h2 class="text-xl font-serif text-primary">A little closer to the stars</h2>
+          <h2 class="text-xl font-serif text-primary">
+            A little closer to the stars
+          </h2>
           <p>Share a birth date, time and place to explore your sky.</p>
         </div>
         <template v-else>
@@ -1026,7 +1025,10 @@ onBeforeUnmount(() => {
             class="w-full rounded-xl"
           />
           <h2 class="font-serif text-xl text-primary">The card library</h2>
-          <p>Every card has a story. Choose one to explore its meanings, both upright and reversed.</p>
+          <p>
+            Every card has a story. Choose one to explore its meanings, both
+            upright and reversed.
+          </p>
         </div>
       </section>
     </section>

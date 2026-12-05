@@ -678,7 +678,10 @@ assert.equal(
   assert.doesNotMatch(tabClass, /\bflex-wrap\b/)
   assert.match(tabClass, /\bshrink-0\b/)
   assert.match(page, /tarot-navigation[^"\n]*overflow-x-auto/)
-  assert.match(page, /<header-page-bar console-theme="kind-tarot" inline-landscape>/)
+  assert.match(
+    page,
+    /<header-page-bar console-theme="kind-tarot" inline-landscape>/,
+  )
   assert.match(page, /aria-label="Reading presentation"/)
   assert.match(page, /tarot-scene[^"\n]*absolute inset-0/)
   assert.match(page, /tarot-reading-layout[^"\n]*grid-rows-\[minmax\(0,1fr\)\]/)
@@ -728,7 +731,15 @@ assert.equal(
   )
   assert.match(page, /ref<ReaderView>\('welcome'\)/)
   assert.match(page, /<tarot-sanctuary/)
-  for (const id of ['readings', 'horoscope', 'chart', 'deck', 'collection', 'journal', 'circle']) {
+  for (const id of [
+    'readings',
+    'horoscope',
+    'chart',
+    'deck',
+    'collection',
+    'journal',
+    'circle',
+  ]) {
     assert.ok(sanctuary.includes(`id: '${id}'`), id)
   }
   assert.match(sanctuary, /TAROT_VIEW_ART\[room.id\].src/)

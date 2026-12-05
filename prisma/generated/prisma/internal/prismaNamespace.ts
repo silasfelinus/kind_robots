@@ -553,6 +553,8 @@ export const ModelName = {
   TarotDesign: 'TarotDesign',
   TarotArt: 'TarotArt',
   ArcadeCabinetSave: 'ArcadeCabinetSave',
+  AsyncGameMatch: 'AsyncGameMatch',
+  AsyncGameMatchMember: 'AsyncGameMatchMember',
   SiteStatDaily: 'SiteStatDaily',
   SlimeRadioEntry: 'SlimeRadioEntry',
   SlimeRadioAudio: 'SlimeRadioAudio',
@@ -574,7 +576,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "agentProfile" | "agentProfileCredential" | "agentCheckIn" | "agentNote" | "arcadeScore" | "arcadeReview" | "arcadeGuestRating" | "archiveEntry" | "archiveActionPreset" | "artSlot" | "artCandidate" | "abodeShare" | "abodeLike" | "abodeVote" | "brainstormSession" | "brainstormCandidate" | "brainstormRiff" | "brainstormLine" | "comicSeries" | "comicEntity" | "comicSlot" | "comicAttempt" | "comicIssue" | "comicCritique" | "chatRoom" | "chatRoomMessage" | "collectibleWallet" | "collectibleOwnership" | "collectiblePull" | "collectibleArt" | "facetAlias" | "facetProfile" | "characterFacet" | "botFacet" | "rewardFacet" | "mandarinAudioAsset" | "mandarinCatalogOverride" | "mandarinCatalogChange" | "mandarinLessonProgress" | "mandarinPointEvent" | "mandarinLearnerProfile" | "mandarinRequestedCard" | "mandarinCustomSet" | "mandarinArtJobLink" | "mandarinCardProgress" | "mandarinReviewEvent" | "modelBuildRun" | "modelBuildItem" | "modelBuildArtifact" | "modelBuildRevision" | "musicVideo" | "playbookEdit" | "playbookNote" | "playbookRunReview" | "projectPageContent" | "artImage" | "artCollection" | "bot" | "character" | "chat" | "dream" | "dreamRelation" | "project" | "facet" | "dreamFacet" | "scenarioFacet" | "projectFacet" | "projectArtImage" | "projectArtCollection" | "entityArtImage" | "facetArtImage" | "facetArtCollection" | "facetRelation" | "expressionMedia" | "expressionTransition" | "log" | "achievement" | "manaTransaction" | "revenueSplit" | "socialPostDraft" | "missionRemittance" | "product" | "order" | "orderItem" | "entitlement" | "printJob" | "grant" | "pack" | "achievementRecord" | "narratorTopic" | "narratorThread" | "pitchSheet" | "prompt" | "plumberLevel" | "reaction" | "resource" | "reward" | "scenario" | "server" | "serverHealthCheck" | "sceneAnimatorPrompt" | "smartIcon" | "theme" | "user" | "stylistClient" | "stylistAppointment" | "artJob" | "queueControl" | "downloadRequest" | "loraTraining" | "karmaTransaction" | "referral" | "userRelation" | "userRole" | "todo" | "challenge" | "challengeSubmission" | "contender" | "endingDeck" | "lifeRun" | "lifeChoice" | "lifeStat" | "lifeEnding" | "lifeAchievement" | "lifeAchievementUnlock" | "lifeRunArt" | "aquarium" | "aquariumStock" | "aquariumSet" | "aquariumDecor" | "aquariumCodexEntry" | "monster" | "aquariumEvent" | "authToken" | "agentCredential" | "conversation" | "conversationParticipant" | "directMessage" | "notification" | "monstriqueBibleEntry" | "githubInstallation" | "appRepo" | "mediaEntry" | "resourcePreview" | "hybridizerFusion" | "hybridizerUpload" | "spaceCouchAlienGuide" | "spaceCouchVoyageSave" | "slimeCityAccount" | "zuzuGamebookSave" | "slimeCityMatch" | "tarotDeck" | "tarotCard" | "tarotDesign" | "tarotArt" | "arcadeCabinetSave" | "siteStatDaily" | "slimeRadioEntry" | "slimeRadioAudio" | "tzaddikCandidate" | "tzaddikCandidateTag" | "tzaddikRecheckRequest"
+    modelProps: "agentProfile" | "agentProfileCredential" | "agentCheckIn" | "agentNote" | "arcadeScore" | "arcadeReview" | "arcadeGuestRating" | "archiveEntry" | "archiveActionPreset" | "artSlot" | "artCandidate" | "abodeShare" | "abodeLike" | "abodeVote" | "brainstormSession" | "brainstormCandidate" | "brainstormRiff" | "brainstormLine" | "comicSeries" | "comicEntity" | "comicSlot" | "comicAttempt" | "comicIssue" | "comicCritique" | "chatRoom" | "chatRoomMessage" | "collectibleWallet" | "collectibleOwnership" | "collectiblePull" | "collectibleArt" | "facetAlias" | "facetProfile" | "characterFacet" | "botFacet" | "rewardFacet" | "mandarinAudioAsset" | "mandarinCatalogOverride" | "mandarinCatalogChange" | "mandarinLessonProgress" | "mandarinPointEvent" | "mandarinLearnerProfile" | "mandarinRequestedCard" | "mandarinCustomSet" | "mandarinArtJobLink" | "mandarinCardProgress" | "mandarinReviewEvent" | "modelBuildRun" | "modelBuildItem" | "modelBuildArtifact" | "modelBuildRevision" | "musicVideo" | "playbookEdit" | "playbookNote" | "playbookRunReview" | "projectPageContent" | "artImage" | "artCollection" | "bot" | "character" | "chat" | "dream" | "dreamRelation" | "project" | "facet" | "dreamFacet" | "scenarioFacet" | "projectFacet" | "projectArtImage" | "projectArtCollection" | "entityArtImage" | "facetArtImage" | "facetArtCollection" | "facetRelation" | "expressionMedia" | "expressionTransition" | "log" | "achievement" | "manaTransaction" | "revenueSplit" | "socialPostDraft" | "missionRemittance" | "product" | "order" | "orderItem" | "entitlement" | "printJob" | "grant" | "pack" | "achievementRecord" | "narratorTopic" | "narratorThread" | "pitchSheet" | "prompt" | "plumberLevel" | "reaction" | "resource" | "reward" | "scenario" | "server" | "serverHealthCheck" | "sceneAnimatorPrompt" | "smartIcon" | "theme" | "user" | "stylistClient" | "stylistAppointment" | "artJob" | "queueControl" | "downloadRequest" | "loraTraining" | "karmaTransaction" | "referral" | "userRelation" | "userRole" | "todo" | "challenge" | "challengeSubmission" | "contender" | "endingDeck" | "lifeRun" | "lifeChoice" | "lifeStat" | "lifeEnding" | "lifeAchievement" | "lifeAchievementUnlock" | "lifeRunArt" | "aquarium" | "aquariumStock" | "aquariumSet" | "aquariumDecor" | "aquariumCodexEntry" | "monster" | "aquariumEvent" | "authToken" | "agentCredential" | "conversation" | "conversationParticipant" | "directMessage" | "notification" | "monstriqueBibleEntry" | "githubInstallation" | "appRepo" | "mediaEntry" | "resourcePreview" | "hybridizerFusion" | "hybridizerUpload" | "spaceCouchAlienGuide" | "spaceCouchVoyageSave" | "slimeCityAccount" | "zuzuGamebookSave" | "slimeCityMatch" | "tarotDeck" | "tarotCard" | "tarotDesign" | "tarotArt" | "arcadeCabinetSave" | "asyncGameMatch" | "asyncGameMatchMember" | "siteStatDaily" | "slimeRadioEntry" | "slimeRadioAudio" | "tzaddikCandidate" | "tzaddikCandidateTag" | "tzaddikRecheckRequest"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -10874,6 +10876,138 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    AsyncGameMatch: {
+      payload: Prisma.$AsyncGameMatchPayload<ExtArgs>
+      fields: Prisma.AsyncGameMatchFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AsyncGameMatchFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AsyncGameMatchPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AsyncGameMatchFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AsyncGameMatchPayload>
+        }
+        findFirst: {
+          args: Prisma.AsyncGameMatchFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AsyncGameMatchPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AsyncGameMatchFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AsyncGameMatchPayload>
+        }
+        findMany: {
+          args: Prisma.AsyncGameMatchFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AsyncGameMatchPayload>[]
+        }
+        create: {
+          args: Prisma.AsyncGameMatchCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AsyncGameMatchPayload>
+        }
+        createMany: {
+          args: Prisma.AsyncGameMatchCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.AsyncGameMatchDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AsyncGameMatchPayload>
+        }
+        update: {
+          args: Prisma.AsyncGameMatchUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AsyncGameMatchPayload>
+        }
+        deleteMany: {
+          args: Prisma.AsyncGameMatchDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AsyncGameMatchUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.AsyncGameMatchUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AsyncGameMatchPayload>
+        }
+        aggregate: {
+          args: Prisma.AsyncGameMatchAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAsyncGameMatch>
+        }
+        groupBy: {
+          args: Prisma.AsyncGameMatchGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AsyncGameMatchGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AsyncGameMatchCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AsyncGameMatchCountAggregateOutputType> | number
+        }
+      }
+    }
+    AsyncGameMatchMember: {
+      payload: Prisma.$AsyncGameMatchMemberPayload<ExtArgs>
+      fields: Prisma.AsyncGameMatchMemberFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AsyncGameMatchMemberFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AsyncGameMatchMemberPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AsyncGameMatchMemberFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AsyncGameMatchMemberPayload>
+        }
+        findFirst: {
+          args: Prisma.AsyncGameMatchMemberFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AsyncGameMatchMemberPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AsyncGameMatchMemberFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AsyncGameMatchMemberPayload>
+        }
+        findMany: {
+          args: Prisma.AsyncGameMatchMemberFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AsyncGameMatchMemberPayload>[]
+        }
+        create: {
+          args: Prisma.AsyncGameMatchMemberCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AsyncGameMatchMemberPayload>
+        }
+        createMany: {
+          args: Prisma.AsyncGameMatchMemberCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.AsyncGameMatchMemberDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AsyncGameMatchMemberPayload>
+        }
+        update: {
+          args: Prisma.AsyncGameMatchMemberUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AsyncGameMatchMemberPayload>
+        }
+        deleteMany: {
+          args: Prisma.AsyncGameMatchMemberDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AsyncGameMatchMemberUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.AsyncGameMatchMemberUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AsyncGameMatchMemberPayload>
+        }
+        aggregate: {
+          args: Prisma.AsyncGameMatchMemberAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAsyncGameMatchMember>
+        }
+        groupBy: {
+          args: Prisma.AsyncGameMatchMemberGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AsyncGameMatchMemberGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AsyncGameMatchMemberCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AsyncGameMatchMemberCountAggregateOutputType> | number
+        }
+      }
+    }
     SiteStatDaily: {
       payload: Prisma.$SiteStatDailyPayload<ExtArgs>
       fields: Prisma.SiteStatDailyFieldRefs
@@ -14246,6 +14380,27 @@ export const ArcadeCabinetSaveScalarFieldEnum = {
 export type ArcadeCabinetSaveScalarFieldEnum = (typeof ArcadeCabinetSaveScalarFieldEnum)[keyof typeof ArcadeCabinetSaveScalarFieldEnum]
 
 
+export const AsyncGameMatchScalarFieldEnum = {
+  id: 'id',
+  game: 'game',
+  status: 'status',
+  payload: 'payload',
+  revision: 'revision',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AsyncGameMatchScalarFieldEnum = (typeof AsyncGameMatchScalarFieldEnum)[keyof typeof AsyncGameMatchScalarFieldEnum]
+
+
+export const AsyncGameMatchMemberScalarFieldEnum = {
+  matchId: 'matchId',
+  userId: 'userId'
+} as const
+
+export type AsyncGameMatchMemberScalarFieldEnum = (typeof AsyncGameMatchMemberScalarFieldEnum)[keyof typeof AsyncGameMatchMemberScalarFieldEnum]
+
+
 export const SiteStatDailyScalarFieldEnum = {
   id: 'id',
   day: 'day',
@@ -16051,6 +16206,23 @@ export const ArcadeCabinetSaveOrderByRelevanceFieldEnum = {
 export type ArcadeCabinetSaveOrderByRelevanceFieldEnum = (typeof ArcadeCabinetSaveOrderByRelevanceFieldEnum)[keyof typeof ArcadeCabinetSaveOrderByRelevanceFieldEnum]
 
 
+export const AsyncGameMatchOrderByRelevanceFieldEnum = {
+  id: 'id',
+  game: 'game',
+  status: 'status',
+  payload: 'payload'
+} as const
+
+export type AsyncGameMatchOrderByRelevanceFieldEnum = (typeof AsyncGameMatchOrderByRelevanceFieldEnum)[keyof typeof AsyncGameMatchOrderByRelevanceFieldEnum]
+
+
+export const AsyncGameMatchMemberOrderByRelevanceFieldEnum = {
+  matchId: 'matchId'
+} as const
+
+export type AsyncGameMatchMemberOrderByRelevanceFieldEnum = (typeof AsyncGameMatchMemberOrderByRelevanceFieldEnum)[keyof typeof AsyncGameMatchMemberOrderByRelevanceFieldEnum]
+
+
 export const SiteStatDailyOrderByRelevanceFieldEnum = {
   kind: 'kind',
   key: 'key'
@@ -17018,6 +17190,8 @@ export type GlobalOmitConfig = {
   tarotDesign?: Prisma.TarotDesignOmit
   tarotArt?: Prisma.TarotArtOmit
   arcadeCabinetSave?: Prisma.ArcadeCabinetSaveOmit
+  asyncGameMatch?: Prisma.AsyncGameMatchOmit
+  asyncGameMatchMember?: Prisma.AsyncGameMatchMemberOmit
   siteStatDaily?: Prisma.SiteStatDailyOmit
   slimeRadioEntry?: Prisma.SlimeRadioEntryOmit
   slimeRadioAudio?: Prisma.SlimeRadioAudioOmit

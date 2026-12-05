@@ -1901,6 +1901,7 @@ model User {
   SpaceCouchAlienGuide    SpaceCouchAlienGuide?
   SpaceCouchVoyageSave    SpaceCouchVoyageSave?
   SlimeCityMatches       SlimeCityMatch[]
+  AsyncGameMatchMembers  AsyncGameMatchMember[]
 
   @@index([artImageId], map: "User_artImageId_fkey")
 }
@@ -4016,4 +4017,28 @@ model ArcadeCabinetSave {
   User      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@id([userId, gameSlug])
+}
+
+/// Shared private asynchronous game state. Only server-owned transitions write payload.
+model AsyncGameMatch {
+  id        String                 @id @db.VarChar(128)
+  game      String                 @db.VarChar(40)
+  status    String                 @db.VarChar(16)
+  payload   String                 @db.LongText
+  revision  Int                    @default(0)
+  createdAt DateTime               @default(now())
+  updatedAt DateTime               @updatedAt
+  Members   AsyncGameMatchMember[]
+
+  @@index([status, updatedAt])
+}
+
+model AsyncGameMatchMember {
+  matchId String         @db.VarChar(128)
+  userId  Int
+  Match   AsyncGameMatch @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  User    User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([matchId, userId])
+  @@index([userId])
 }

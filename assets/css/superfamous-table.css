@@ -914,47 +914,46 @@
 }
 
 /* Receipt-backed pieces override the legacy table's graphical fallbacks. */
-.sf-table .sf-mat {
-  background-image: var(--sf-board-art, none);
+.sf-table.sf-has-board .sf-mat {
+  background-image: var(--sf-board-art);
   background-size: cover;
   background-position: center;
 }
-.sf-table .sf-chip {
-  background-image: var(--sf-action-art, none);
+.sf-table.sf-has-action .sf-chip {
+  background-image: var(--sf-action-art);
   background-size: cover;
   background-color: var(--seat);
   outline: 1px solid var(--seat);
 }
-.sf-table .sf-shield {
-  background-image: var(--sf-armor-art, none);
+.sf-table.sf-has-armor .sf-shield {
+  background-image: var(--sf-armor-art);
   background-size: cover;
-  background-color: #33528a;
+  clip-path: none;
 }
-.sf-table .sf-coin {
-  background-image: var(--sf-credit-art, none);
+.sf-table.sf-has-credit .sf-coin {
+  background-image: var(--sf-credit-art);
   background-size: cover;
-  background-color: #f2c14e;
   color: transparent;
 }
-.sf-table .sf-fame::before {
-  background-image: var(--sf-renown-art, none);
+.sf-table.sf-has-renown .sf-fame::before {
+  background-image: var(--sf-renown-art);
   background-size: cover;
   border-radius: 50%;
   display: inline-block;
   width: 1em;
   height: 1em;
+  color: transparent;
 }
+.sf-table.sf-has-strength .sf-gem[data-attribute='strength'] { --sf-stat-art: var(--sf-strength-art); }
+.sf-table.sf-has-agility .sf-gem[data-attribute='agility'] { --sf-stat-art: var(--sf-agility-art); }
+.sf-table.sf-has-mind .sf-gem[data-attribute='intellect'],
+.sf-table.sf-has-mind .sf-gem[data-attribute='psychic'],
+.sf-table.sf-has-mind .sf-gem[data-attribute='mind'] { --sf-stat-art: var(--sf-mind-art); }
+.sf-table.sf-has-occult .sf-gem[data-attribute='magic'],
+.sf-table.sf-has-occult .sf-gem[data-attribute='occult'] { --sf-stat-art: var(--sf-occult-art); }
+.sf-table.sf-has-rizz .sf-gem[data-attribute='rizz'] { --sf-stat-art: var(--sf-rizz-art); }
+.sf-table.sf-has-guts .sf-gem[data-attribute='guts'] { --sf-stat-art: var(--sf-guts-art); }
 .sf-table .sf-gem {
-  background-image: var(--sf-stat-art, none);
+  background-image: var(--sf-stat-art, linear-gradient(150deg, color-mix(in oklab, var(--hue) 70%, white), var(--hue) 45%, color-mix(in oklab, var(--hue) 55%, black)));
   background-size: cover;
-  background-color: var(--hue);
 }
-.sf-table .sf-gem[data-attribute='strength'] { --sf-stat-art: var(--sf-strength-art); }
-.sf-table .sf-gem[data-attribute='agility'] { --sf-stat-art: var(--sf-agility-art); }
-.sf-table .sf-gem[data-attribute='intellect'],
-.sf-table .sf-gem[data-attribute='psychic'],
-.sf-table .sf-gem[data-attribute='mind'] { --sf-stat-art: var(--sf-mind-art); }
-.sf-table .sf-gem[data-attribute='magic'],
-.sf-table .sf-gem[data-attribute='occult'] { --sf-stat-art: var(--sf-occult-art); }
-.sf-table .sf-gem[data-attribute='rizz'] { --sf-stat-art: var(--sf-rizz-art); }
-.sf-table .sf-gem[data-attribute='guts'] { --sf-stat-art: var(--sf-guts-art); }

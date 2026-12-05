@@ -1,4 +1,5 @@
 <template>
+  <div class="sf-city-shell">
   <section
     class="sf-city-grid"
     :style="{ backgroundImage: artStore.cssImage('board') }"
@@ -54,6 +55,7 @@
       </button>
     </article>
   </section>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -89,9 +91,14 @@ onMounted(() => artStore.load('board'))
 </script>
 
 <style scoped>
+.sf-city-shell {
+  container-type: size;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+}
 .sf-city-grid {
   display: grid;
-  container-type: size;
   height: 100%;
   min-height: 0;
   min-width: 0;
@@ -174,7 +181,7 @@ onMounted(() => artStore.load('board'))
   outline: 2px solid white;
   outline-offset: -3px;
 }
-@container (max-width: 480px) {
+@container (max-width: 480px) and (min-height: 360px) {
   .sf-city-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(0, 1fr)); }
 }
 </style>

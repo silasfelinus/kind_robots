@@ -1,6 +1,7 @@
 <template>
   <section
     class="sf-table flex h-full min-h-0 flex-col overflow-hidden"
+    :class="artClasses"
     :style="tableStyle"
     :data-still="store.settings.reducedMotion"
     data-testid="superfamous-versus"
@@ -54,6 +55,19 @@ import { SF_TEXT_SCALE } from '~/utils/superfamous/frontEnd'
 const game = useSuperfamousMatchStore()
 const store = useSuperfamousStore()
 const artStore = useSuperfamousArtStore()
+const artClasses = computed(() => ({
+  'sf-has-board': Boolean(artStore.src('board')),
+  'sf-has-action': Boolean(artStore.src('piece-action')),
+  'sf-has-armor': Boolean(artStore.src('resource-plot-armor')),
+  'sf-has-credit': Boolean(artStore.src('resource-credits')),
+  'sf-has-renown': Boolean(artStore.src('resource-renown')),
+  'sf-has-strength': Boolean(artStore.src('stat-strength')),
+  'sf-has-agility': Boolean(artStore.src('stat-agility')),
+  'sf-has-mind': Boolean(artStore.src('stat-mind')),
+  'sf-has-occult': Boolean(artStore.src('stat-occult')),
+  'sf-has-rizz': Boolean(artStore.src('stat-rizz')),
+  'sf-has-guts': Boolean(artStore.src('stat-guts')),
+}))
 const tableStyle = computed(() => ({
   '--sf-text': SF_TEXT_SCALE[store.settings.textSize],
   '--sf-board-art': artStore.cssImage('board'),

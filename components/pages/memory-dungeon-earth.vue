@@ -192,12 +192,12 @@
                 {{ earth.current.speaker }} · {{ earth.position }}
               </p>
               <h3 class="text-lg font-black leading-snug sm:text-2xl">
-                {{ earth.current.title }}
+                {{ packetOpen && earth.packet ? earth.packet.title : earth.current.title }}
               </h3>
               <p
                 class="mt-2 max-h-28 overflow-auto text-xs leading-relaxed sm:text-sm"
               >
-                {{ earth.opening }}
+                {{ packetOpen ? earth.packetOpening : earth.opening }}
               </p>
             </div>
             <span
@@ -207,7 +207,37 @@
               Illustration pending
             </span>
           </div>
+          <button
+            v-if="earth.packetAvailable"
+            type="button"
+            class="btn btn-sm btn-outline m-2 shrink-0"
+            data-testid="memory-earth-packet-toggle"
+            :aria-pressed="packetOpen"
+            @click="packetOpen = !packetOpen"
+          >
+            {{ packetOpen ? 'Return to the main encounter' : earth.packet?.title }}
+          </button>
           <div
+            v-if="packetOpen && earth.packet"
+            class="kr-scroll min-h-0 flex-[0_1_auto] overflow-y-auto p-2"
+          >
+            <p v-if="earth.packetChoice" role="status" class="text-sm">
+              {{ earth.packetChoice.outcome }}
+            </p>
+            <p v-if="earth.trainRewards.trainToken" class="text-xs">Brass transit token earned</p>
+            <p v-if="earth.trainRewards.trainRouteSlip" class="text-xs">Annotated route slip earned</p>
+            <p v-if="earth.trainRewards.trainEchoFragment" class="text-xs">Train echo fragment earned</p>
+          </div>
+          <memory-dungeon-choice-hand
+            v-if="packetOpen && earth.packet && !earth.packetChoice"
+            class="shrink-0"
+            :choices="earth.packet.choices"
+            :deal-key="earth.packet.scene"
+            testid-prefix="memory-earth-packet-choice"
+            @play="(choice) => earth.choosePacket(choice.id)"
+          />
+          <div
+            v-if="!packetOpen"
             class="kr-scroll min-h-0 flex-[0_1_auto] overflow-y-auto p-2 empty:hidden sm:p-3"
           >
             <p
@@ -258,7 +288,7 @@
             </div>
           </div>
           <memory-dungeon-choice-hand
-            v-if="!earth.chosen"
+            v-if="!packetOpen && !earth.chosen"
             class="shrink-0"
             :choices="earth.current.choices"
             :deal-key="earth.current.id"
@@ -294,7 +324,7 @@
 
 <script setup lang="ts">
 import MemoryDungeonChronicleTrigger from '~/components/memory-dungeon/chronicle-trigger.vue'
-import { onMounted, reactive } from 'vue'
+import { onMounted, reactive, ref, watch } from 'vue'
 import { useMemoryEarthStore } from '~/stores/memoryEarthStore'
 import { useMemorySublevelStore } from '~/stores/memorySublevelStore'
 import type { OverworldKind } from '~/utils/memoryDungeon/overworldEventCatalog'
@@ -307,6 +337,8 @@ const emit = defineEmits<{
 }>()
 const failedArt = reactive(new Set<string>())
 const earth = useMemoryEarthStore()
+const packetOpen = ref(false)
+watch(() => [earth.active, earth.position], () => { packetOpen.value = false })
 const sublevel = useMemorySublevelStore()
 
 function symbolFor(kind: OverworldKind): string {

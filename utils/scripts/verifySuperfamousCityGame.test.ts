@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { SF_RELATIONSHIPS, sfAdvanceRelationships, sfRelationshipText } from '../superfamous/cityRelationships'
 import { SF_NPC_DECK } from '../superfamous/deck'
 import {
   sfCityAdvance,
@@ -157,3 +158,54 @@ assert.deepEqual(psychics.match.bids[0], [
 assert.deepEqual(sfCityView(psychics, 0).psychic.readBy, [1])
 assert.deepEqual(sfCityView(psychics, 2).psychic.readBy, [])
 console.log('Superfamous psychic snapshot and simultaneous adjustments: OK')
+
+assert.equal(SF_RELATIONSHIPS.length, 12)
+for (const profile of SF_RELATIONSHIPS) {
+  for (const role of ['sidekick', 'love', 'nemesis'] as const) {
+    for (const points of [0, 3, 6]) {
+      const game = sfNewCityGame(91, ['accident-air', 'accident-water'])
+      const match = game.match
+      const level = points === 6 ? 3 : points === 3 ? 2 : 1
+      match.cast.roles[0]![role] = { npc: profile.npc, points }
+      assert.ok(sfRelationshipText(profile.npc, role, level))
+      match.phase = 'reward'
+      // Newly recruited cast does not activate until the next boundary.
+      assert.equal(sfCityCommand(game, 0, { type: 'relationship', role }), false)
+      sfAdvanceRelationships(match, game.relationships)
+      if (role !== 'nemesis') {
+        const effect = profile[role]
+        const lane = effect.lane === 'any' ? 'patrol' : effect.lane
+        match.bids[0] = [{ id: lane, tokens: 1, armor: 1 }]
+        const loss = effect.trigger === 'armor-loss' || effect.trigger === 'loss'
+        const outcome = (id: typeof lane) => ({
+          id, capacity: 1, visited: true, contested: effect.trigger !== 'uncontested',
+          winners: loss ? [1] : [0], tied: [],
+          grants: [{seat: 0, ordinary: true, cleared: 1, renown: 0, armor: 0, draw: null}],
+          threat: {count: 0, warned: false, destroyed: false},
+        })
+        match.outcomes = [outcome(lane)]
+        if (effect.trigger === 'two-wins') match.outcomes.push(outcome('training'))
+        const before = match.seats[0]![effect.gain]
+        assert.equal(sfCityView(game, null).relationships.options.length, 0)
+        assert.equal(sfCityCommand(game, 1, {type:'relationship', role}), false)
+        assert.ok(sfCityCommand(game, 0, {type:'relationship', role}), profile.npc + ':' + role)
+        assert.equal(match.seats[0]![effect.gain], before + level)
+      } else {
+        assert.ok(sfCityCommand(game, 0, {type:'relationship', role}))
+        assert.equal(sfCityView(game, 1).relationships.challenges.length, 0)
+        match.round = 2
+        match.phase = 'bid'
+        match.bids = [null, null]
+        const lane = profile.nemesis.lane
+        assert.equal(sfCityView(game, null).relationships.challenges[0]?.level, level)
+        assert.ok(sfCityCommand(game, 0, {type:'seal', allocations: []}))
+        assert.ok(sfCityCommand(game, 1, {type:'seal', allocations: [{id:lane,tokens:1,armor:0}]}))
+        assert.ok(sfCityResolve(game))
+        assert.deepEqual(game.relationships.receipts, [{npc:profile.npc,seat:1,renown:level}])
+        assert.equal(sfCityView(game, 0).relationships.receipts[0]?.seat, 1)
+      }
+      assert.equal(sfCityCommand(game, 0, {type:'relationship', role}), false)
+    }
+  }
+}
+console.log('Superfamous character-specific relationship tiers: OK')

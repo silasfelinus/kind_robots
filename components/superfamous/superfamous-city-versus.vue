@@ -150,6 +150,9 @@
         </template>
       </div>
       <template v-else-if="city.match.phase === 'bid' && active >= 0">
+        <div v-for="challenge in cityView.relationships.challenges" :key="challenge.npc" class="sf-rail shrink-0 text-xs">
+          {{ challenge.title }} · {{ sfActivity(challenge.lane).title }} · every winner +{{ challenge.level + (city.match.round === 8 ? 1 : 0) }} Renown
+        </div>
         <div class="min-h-0 flex-1">
           <superfamous-city-board
             :threats="city.match.threats"
@@ -279,7 +282,7 @@
               type="button"
               @click="invest(role.role)"
             >
-              {{ role.label }}
+              {{ role.label }} · {{ sfNpc(role.npc).alias }}
               {{ role.points + (investment[role.role] ?? 0) }}/6 +
             </button>
           </div>
@@ -291,6 +294,7 @@
       >
         <div class="sf-panel kr-pane-scroll p-2">
           <h2 class="sf-display sf-t-lg">The headlines</h2>
+          <p v-for="receipt in cityView.relationships.receipts" :key="receipt.npc + ':' + receipt.seat" class="sf-t-xs">{{ sfNpc(receipt.npc).alias }} challenge: {{ name(receipt.seat) }} +{{ receipt.renown }} Renown</p>
           <p v-if="cityView.psychic.readBy.length" class="sf-t-sm">
             Your sealed tokens were read by
             {{ cityView.psychic.readBy.map(name).join(', ') }}.
@@ -401,6 +405,7 @@ import {
   sfParseCitySave,
   type SfCityEvent,
 } from '~/utils/superfamous/citySave'
+import { sfRelationshipText } from '~/utils/superfamous/cityRelationships'
 import { sfNpc } from '~/utils/superfamous/deck'
 import {
   sfFormArt,
@@ -824,6 +829,11 @@ const pending = computed<Pending | null>(() => {
     }
   const reward = view.rewards[0]
   if (!reward) {
+    if (!view.powerOptions.length && view.relationships.options.length) return {
+      title: 'Your relationships',
+      text: 'Use an eligible relationship ability or continue to the next round.',
+      options: [...view.relationships.options.map((option) => ({ label: option.label + ' · ' + option.title + ': ' + option.text, command: option.command })), { label: 'Continue without using a relationship', command: { type: 'relationship-pass' } }],
+    }
     if (!view.powerOptions.length) return null
     return {
       title: 'Signature power',
@@ -889,7 +899,7 @@ const pending = computed<Pending | null>(() => {
     const offer = view.recruitment.find((item) => item.rewardId === reward.id)
     const options: Option[] = (offer?.cards ?? []).flatMap(({ npc, roles }) =>
       roles.map((role) => ({
-        label: sfNpc(npc).alias + ' · ' + role,
+        label: sfNpc(npc).alias + ' · ' + role + ' · ' + (sfRelationshipText(npc, role, 1) ?? 'Ability pending implementation'),
         command: { type: 'recruit', rewardId: reward.id, npc, role },
       })),
     )

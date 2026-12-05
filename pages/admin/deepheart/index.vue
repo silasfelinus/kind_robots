@@ -13,7 +13,8 @@
         >
           {{ dh.warning }}
         </p>
-        <DeepheartTitle v-if="dh.screen === 'title'" />
+        <DeepheartNewModes v-if="newMode" :key="newMode" :mode="newMode" @back="newMode = null" />
+        <DeepheartTitle v-else-if="dh.screen === 'title'" @mode="newMode = $event" />
         <DeepheartBuilder v-else-if="dh.screen === 'builder'" />
         <DeepheartDelve v-else-if="dh.screen === 'delve' && dh.run" />
         <DeepheartChronicle
@@ -26,7 +27,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useDeepheartStore } from '~/stores/deepheartStore'
 import { usePlaybookKitStore } from '~/stores/playbookKitStore'
 import {
@@ -38,6 +39,7 @@ import {
 import { DEEPHEART as deepheart } from '~/utils/playbookKit/games/deepheart'
 
 const dh = useDeepheartStore()
+const newMode = ref<'solo' | 'cpu' | null>(null)
 
 const kit = usePlaybookKitStore()
 const sound = new DeepheartSound()

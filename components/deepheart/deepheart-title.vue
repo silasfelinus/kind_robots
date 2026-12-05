@@ -13,6 +13,8 @@
       <h1 class="dh-title-word">Deepheart</h1>
       <p class="dh-title-tag pk-prose">{{ spec.tagline }}</p>
       <div class="dh-title-menu">
+        <button type="button" class="btn btn-primary rounded-2xl" data-testid="dh-solo-delve" @click="emit('mode', 'solo')">Solo Delve</button>
+        <button type="button" class="btn btn-secondary rounded-2xl" data-testid="dh-cpu-delve" @click="emit('mode', 'cpu')">Versus CPU</button>
         <button
           type="button"
           class="btn btn-primary rounded-2xl"
@@ -20,7 +22,7 @@
           @click="dh.newGame()"
         >
           <Icon name="kind-icon:dungeon" class="size-5" />
-          New delve
+          Classic Solo
         </button>
         <button
           type="button"
@@ -102,6 +104,7 @@ import { usePlaybookKitStore } from '~/stores/playbookKitStore'
 import { useUserStore } from '~/stores/userStore'
 import { DEEPHEART as spec } from '~/utils/playbookKit/games/deepheart'
 
+const emit = defineEmits<{ mode: [mode: 'solo' | 'cpu'] }>()
 const dh = useDeepheartStore()
 const kit = usePlaybookKitStore()
 const user = useUserStore()

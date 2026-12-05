@@ -56,7 +56,8 @@ export const CARDS: readonly CardDefinition[] = [
       kind: 'swap',
       pieces: ['any', 'any'],
     },
-    artPrompt: 'Two colorful chess courtiers trading places through a folded checkerboard doorway.',
+    artPrompt:
+      'Two colorful chess courtiers trading places through a folded checkerboard doorway.',
     artPath: '/images/checkmate-chaos/cards/switcheroo.webp',
   },
   {
@@ -83,7 +84,8 @@ export const CARDS: readonly CardDefinition[] = [
       kind: 'swap',
       pieces: ['n', 'p'],
     },
-    artPrompt: 'A tiny pawn and a horse-headed knight exchange pedestals in a neon stable.',
+    artPrompt:
+      'A tiny pawn and a horse-headed knight exchange pedestals in a neon stable.',
     artPath: '/images/checkmate-chaos/cards/horse-trade.webp',
   },
   {
@@ -96,7 +98,8 @@ export const CARDS: readonly CardDefinition[] = [
       kind: 'swap',
       pieces: ['b', 'p'],
     },
-    artPrompt: 'A bishop and pawn exchange places in an illuminated cathedral aisle.',
+    artPrompt:
+      'A bishop and pawn exchange places in an illuminated cathedral aisle.',
     artPath: '/images/checkmate-chaos/cards/bishop-bargain.webp',
   },
   {
@@ -109,7 +112,8 @@ export const CARDS: readonly CardDefinition[] = [
       kind: 'swap',
       pieces: ['r', 'p'],
     },
-    artPrompt: 'A mobile tower and a pawn trade platforms on a brass mechanical lift.',
+    artPrompt:
+      'A mobile tower and a pawn trade platforms on a brass mechanical lift.',
     artPath: '/images/checkmate-chaos/cards/rook-relay.webp',
   },
   {
@@ -122,7 +126,8 @@ export const CARDS: readonly CardDefinition[] = [
       kind: 'swap',
       pieces: ['n', 'b'],
     },
-    artPrompt: 'A knight and bishop execute an elegant mirrored dance across chess tiles.',
+    artPrompt:
+      'A knight and bishop execute an elegant mirrored dance across chess tiles.',
     artPath: '/images/checkmate-chaos/cards/court-dance.webp',
   },
   {
@@ -136,7 +141,8 @@ export const CARDS: readonly CardDefinition[] = [
       from: 'b',
       to: 'n',
     },
-    artPrompt: 'A crystalline bishop unfolds into a whimsical horse-headed knight.',
+    artPrompt:
+      'A crystalline bishop unfolds into a whimsical horse-headed knight.',
     artPath: '/images/checkmate-chaos/cards/change-of-plans.webp',
   },
   {
@@ -150,7 +156,8 @@ export const CARDS: readonly CardDefinition[] = [
       from: 'n',
       to: 'b',
     },
-    artPrompt: 'A horse-headed knight sheds its armor to become an iridescent bishop.',
+    artPrompt:
+      'A horse-headed knight sheds its armor to become an iridescent bishop.',
     artPath: '/images/checkmate-chaos/cards/new-vocation.webp',
   },
   {
@@ -164,7 +171,8 @@ export const CARDS: readonly CardDefinition[] = [
       from: 'r',
       to: 'n',
     },
-    artPrompt: 'A stone rook sprouts a horse-shaped silhouette amid sparkling masonry.',
+    artPrompt:
+      'A stone rook sprouts a horse-shaped silhouette amid sparkling masonry.',
     artPath: '/images/checkmate-chaos/cards/tower-to-trot.webp',
   },
   {
@@ -178,7 +186,8 @@ export const CARDS: readonly CardDefinition[] = [
       from: 'r',
       to: 'b',
     },
-    artPrompt: 'A miniature castle tower transforms into a luminous pointed cathedral piece.',
+    artPrompt:
+      'A miniature castle tower transforms into a luminous pointed cathedral piece.',
     artPath: '/images/checkmate-chaos/cards/tower-to-temple.webp',
   },
   {
@@ -192,7 +201,8 @@ export const CARDS: readonly CardDefinition[] = [
       from: 'q',
       to: 'minor',
     },
-    artPrompt: 'A queen\'s cloak reveals two playful alternate chess-piece silhouettes.',
+    artPrompt:
+      "A queen's cloak reveals two playful alternate chess-piece silhouettes.",
     artPath: '/images/checkmate-chaos/cards/royal-disguise.webp',
   },
   {
@@ -205,7 +215,8 @@ export const CARDS: readonly CardDefinition[] = [
       kind: 'spawn',
       rank: 2,
     },
-    artPrompt: 'A new pawn marches out of a candy-colored barracks onto an empty tile.',
+    artPrompt:
+      'A new pawn marches out of a candy-colored barracks onto an empty tile.',
     artPath: '/images/checkmate-chaos/cards/reinforcement.webp',
   },
   {
@@ -218,7 +229,8 @@ export const CARDS: readonly CardDefinition[] = [
       kind: 'spawn',
       rank: 3,
     },
-    artPrompt: 'A brave pawn scout materializes on a glowing forward chess tile.',
+    artPrompt:
+      'A brave pawn scout materializes on a glowing forward chess tile.',
     artPath: '/images/checkmate-chaos/cards/advance-party.webp',
   },
   {
@@ -231,7 +243,8 @@ export const CARDS: readonly CardDefinition[] = [
       kind: 'spawn',
       rank: 4,
     },
-    artPrompt: 'A neon pawn rises from a portable forward outpost on the central board.',
+    artPrompt:
+      'A neon pawn rises from a portable forward outpost on the central board.',
     artPath: '/images/checkmate-chaos/cards/forward-outpost.webp',
   },
   {
@@ -245,7 +258,8 @@ export const CARDS: readonly CardDefinition[] = [
       piece: 'p',
       direction: 'sideways',
     },
-    artPrompt: 'A pawn hops sideways across a single bright tile with a ribbon of motion.',
+    artPrompt:
+      'A pawn hops sideways across a single bright tile with a ribbon of motion.',
     artPath: '/images/checkmate-chaos/cards/side-step.webp',
   },
   {
@@ -266,14 +280,16 @@ export const CARDS: readonly CardDefinition[] = [
     id: 'little-detour',
     title: 'Little Detour',
     points: 3,
-    rules: 'Slide a friendly knight or bishop one square diagonally onto an empty square.',
+    rules:
+      'Slide a friendly knight or bishop one square diagonally onto an empty square.',
     timing: 'instant',
     effect: {
       kind: 'shift',
       piece: 'minor',
       direction: 'diagonal',
     },
-    artPrompt: 'A knight and bishop discover a luminous diagonal shortcut across the board.',
+    artPrompt:
+      'A knight and bishop discover a luminous diagonal shortcut across the board.',
     artPath: '/images/checkmate-chaos/cards/little-detour.webp',
   },
   {
@@ -286,14 +302,16 @@ export const CARDS: readonly CardDefinition[] = [
       kind: 'retire',
       controller: 'opponent',
     },
-    artPrompt: 'A gust of rainbow wind clears a glowing enchantment card from a chess arena.',
+    artPrompt:
+      'A gust of rainbow wind clears a glowing enchantment card from a chess arena.',
     artPath: '/images/checkmate-chaos/cards/clear-the-air.webp',
   },
   {
     id: 'pawn-garden',
     title: 'Pawn Garden',
     points: 4,
-    rules: 'After each of your moves, place a friendly pawn in an eligible empty square.',
+    rules:
+      'After each of your moves, place a friendly pawn in an eligible empty square.',
     timing: 'continuous',
     effect: {
       kind: 'spawn-after-move',
@@ -301,14 +319,16 @@ export const CARDS: readonly CardDefinition[] = [
     },
     ruleKey: 'spawn-after-move',
     duration: 'until-retired',
-    artPrompt: 'A garden of chess pawns grows from sparkling checkerboard soil.',
+    artPrompt:
+      'A garden of chess pawns grows from sparkling checkerboard soil.',
     artPath: '/images/checkmate-chaos/cards/pawn-garden.webp',
   },
   {
     id: 'light-dark-repeat',
     title: 'Light, Dark, Repeat',
     points: 4,
-    rules: 'Your opponent must alternate destination square colors on their chess moves.',
+    rules:
+      'Your opponent must alternate destination square colors on their chess moves.',
     timing: 'continuous',
     effect: {
       kind: 'alternate-destination',
@@ -316,7 +336,8 @@ export const CARDS: readonly CardDefinition[] = [
     },
     ruleKey: 'alternate-destination',
     duration: 'until-retired',
-    artPrompt: 'An alternating trail of illuminated black and white tiles leads into a mysterious chess court.',
+    artPrompt:
+      'An alternating trail of illuminated black and white tiles leads into a mysterious chess court.',
     artPath: '/images/checkmate-chaos/cards/light-dark-repeat.webp',
   },
   {
@@ -364,7 +385,8 @@ export const CARDS: readonly CardDefinition[] = [
     },
     ruleKey: 'capture-guard:n',
     duration: 'until-owner-next-start',
-    artPrompt: 'A pair of horse-headed chess knights wear glowing protective armor.',
+    artPrompt:
+      'A pair of horse-headed chess knights wear glowing protective armor.',
     artPath: '/images/checkmate-chaos/cards/knight-guard.webp',
   },
   {
@@ -380,7 +402,8 @@ export const CARDS: readonly CardDefinition[] = [
     },
     ruleKey: 'capture-guard:p',
     duration: 'until-owner-next-start',
-    artPrompt: 'A row of small pawn soldiers shelters behind a brilliant shield wall.',
+    artPrompt:
+      'A row of small pawn soldiers shelters behind a brilliant shield wall.',
     artPath: '/images/checkmate-chaos/cards/pawn-guard.webp',
   },
 ]

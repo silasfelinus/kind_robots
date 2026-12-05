@@ -20,7 +20,10 @@ for (const card of CARDS) {
   assert.ok(card.points <= 4)
   assert.ok(card.rules.endsWith('.'))
   assert.ok(card.artPrompt.length > 20)
-  assert.equal(card.artPath, '/images/checkmate-chaos/cards/' + card.id + '.webp')
+  assert.equal(
+    card.artPath,
+    '/images/checkmate-chaos/cards/' + card.id + '.webp',
+  )
   if (card.timing !== 'instant') {
     assert.ok(card.ruleKey)
     assert.equal(

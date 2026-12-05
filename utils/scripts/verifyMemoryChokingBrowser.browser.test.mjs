@@ -119,7 +119,8 @@ const bundle = await build({
           return {
             contents:
               script.content +
-              '\n__sfc__.__scopeId = ' + JSON.stringify(id) +
+              '\n__sfc__.__scopeId = ' +
+              JSON.stringify(id) +
               '\nexport default __sfc__',
             loader: 'ts',
             resolveDir: path.dirname(filename),
@@ -128,7 +129,10 @@ const bundle = await build({
         // Isolate account/navigation services and the unrelated Chronicle modal.
         // The sea, dungeon, header teleport and choice cards are real SFCs.
         builder.onResolve(
-          { filter: /^(~\/components\/memory-dungeon\/chronicle-trigger\.vue|@\/stores\/navStore)$/ },
+          {
+            filter:
+              /^(~\/components\/memory-dungeon\/chronicle-trigger\.vue|@\/stores\/navStore)$/,
+          },
           ({ path: name }) => ({ path: name, namespace: 'memory-ui-stub' }),
         )
         builder.onLoad(
@@ -231,17 +235,24 @@ try {
       )
       const entrance = page.getByTestId('memory-enter-choking')
       assert.equal(await entrance.count(), 0)
-      const seaChoice = await page.evaluate(() => window.__choking.seaChoiceId())
+      const seaChoice = await page.evaluate(() =>
+        window.__choking.seaChoiceId(),
+      )
       await page.getByTestId('memory-sea-choice-' + seaChoice).click()
       await entrance.waitFor({ state: 'visible' })
-      assert.equal(await page.evaluate(() => window.__choking.works.unlocked), true)
+      assert.equal(
+        await page.evaluate(() => window.__choking.works.unlocked),
+        true,
+      )
       await entrance.click()
       const stage = page.getByTestId('memory-sublevel')
       await stage.waitFor({ state: 'visible' })
       assert.equal(await page.getByTestId('memory-sublevel-locked').count(), 0)
       const before = await page.evaluate(() => window.__choking.snapshot())
       assert.ok(before.seaChoice)
-      const choice = await page.evaluate(() => window.__choking.dungeonChoiceId())
+      const choice = await page.evaluate(() =>
+        window.__choking.dungeonChoiceId(),
+      )
       assert.ok(choice, 'the entrance has an actionable choice')
       await page.getByTestId('memory-sublevel-choice-' + choice).click()
       await page.getByTestId('memory-sublevel-consequence').waitFor()
@@ -253,7 +264,9 @@ try {
       assert.ok(saved.visited.length > before.visited.length)
       const geometry = await stage.evaluate((el) => {
         const bounds = el.getBoundingClientRect()
-        const tiles = [...el.querySelectorAll('[data-testid^="memory-sublevel-room-"]')]
+        const tiles = [
+          ...el.querySelectorAll('[data-testid^="memory-sublevel-room-"]'),
+        ]
         return {
           width: bounds.width,
           height: bounds.height,
@@ -261,9 +274,14 @@ try {
           tiles: tiles.length,
           contained: tiles.every((tile) => {
             const rect = tile.getBoundingClientRect()
-            return rect.width > 0 && rect.height > 0 &&
-              rect.left >= bounds.left - 1 && rect.right <= bounds.right + 1 &&
-              rect.top >= bounds.top - 1 && rect.bottom <= bounds.bottom + 1
+            return (
+              rect.width > 0 &&
+              rect.height > 0 &&
+              rect.left >= bounds.left - 1 &&
+              rect.right <= bounds.right + 1 &&
+              rect.top >= bounds.top - 1 &&
+              rect.bottom <= bounds.bottom + 1
+            )
           }),
         }
       })

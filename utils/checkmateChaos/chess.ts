@@ -27,8 +27,7 @@ export type Move = {
 }
 
 const files = 'abcdefgh'
-const classicFen =
-  'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'
+const classicFen = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'
 const home = (color: number) => (color === 1 ? 112 : 0)
 const kingPiece = (color: number) => (color === 1 ? 'K' : 'k')
 const rookPiece = (color: number) => (color === 1 ? 'R' : 'r')

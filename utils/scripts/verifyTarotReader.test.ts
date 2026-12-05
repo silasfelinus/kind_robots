@@ -664,7 +664,7 @@ assert.equal(
   assert.equal(sanitizeSettings({ sceneArt: 'no' }).sceneArt, true)
 }
 
-// --- t-009: every view tab fits a 390px phone (the tab row wraps below sm) ---
+// --- Playtest iteration: the navigation stays on one scrollable row ---
 {
   const page = readFileSync(
     new URL('../../pages/play/tarot.vue', import.meta.url),
@@ -675,8 +675,20 @@ assert.equal(
   )
   const tabClass = tabs?.[1] ?? ''
   assert.ok(tabClass, 'reader view tablist')
-  assert.match(tabClass, /\bflex-wrap\b/)
-  assert.match(tabClass, /\bsm:flex-nowrap\b/)
+  assert.doesNotMatch(tabClass, /\bflex-wrap\b/)
+  assert.match(tabClass, /\bshrink-0\b/)
+  assert.match(page, /tarot-navigation[^"\n]*overflow-x-auto/)
+  assert.match(page, /<header-page-bar inline-landscape>/)
+  assert.match(page, /aria-label="Reading presentation"/)
+  assert.match(page, /tarot-scene[^"\n]*absolute inset-0/)
+  assert.match(page, /tarot-reading-layout[^"\n]*grid-rows-\[minmax\(0,1fr\)\]/)
+  const spread = readFileSync(
+    new URL('../../components/tarot/tarot-spread-stage.vue', import.meta.url),
+    'utf8',
+  )
+  assert.match(spread, /container-type: size/)
+  assert.match(spread, /100cqh/)
+  assert.match(spread, /overflow-y-auto/)
 }
 
 // --- t-018: generated thematic icons replace the glyph and emoji stand-ins ---

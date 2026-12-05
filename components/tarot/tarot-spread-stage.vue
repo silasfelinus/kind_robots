@@ -58,7 +58,7 @@ function revealAll() {
 
 <template>
   <div
-    class="tarot-spread flex flex-wrap items-start justify-center gap-3"
+    class="tarot-spread flex min-h-0 flex-wrap items-start justify-center gap-2 overflow-y-auto p-2 sm:gap-3"
     :data-count="cards.length"
     @click="revealAll"
   >
@@ -85,13 +85,13 @@ function revealAll() {
         </div>
       </div>
       <figcaption class="mt-1 text-center">
-        <span class="block text-[10px] uppercase tracking-widest opacity-75">
+        <span class="block text-[10px] uppercase tracking-wide text-primary">
           {{ drawn.position.label }}
         </span>
-        <span class="block truncate text-xs font-bold">
+        <span class="block text-xs font-bold leading-tight">
           {{ drawn.card.title }}
           <span v-if="drawn.orientation === 'reversed'" class="opacity-75">
-            ↺
+            · Reversed
           </span>
         </span>
       </figcaption>
@@ -100,16 +100,28 @@ function revealAll() {
 </template>
 
 <style scoped>
+.tarot-spread {
+  container-type: size;
+  align-content: safe center;
+}
+
 .tarot-slot {
-  width: clamp(78px, 26%, 190px);
+  width: clamp(68px, min(29%, calc((100cqh - 3.5rem) * 2 / 3)), 240px);
+  flex-shrink: 0;
 }
 
 .tarot-spread[data-count='1'] .tarot-slot {
-  width: clamp(130px, 46%, 240px);
+  width: clamp(72px, min(78%, calc((100cqh - 3.5rem) * 2 / 3)), 400px);
 }
 
 .tarot-spread[data-count='5'] .tarot-slot {
-  width: clamp(70px, 18%, 170px);
+  width: clamp(64px, min(17%, calc((100cqh - 3.5rem) * 2 / 3)), 200px);
+}
+
+@container (max-width: 520px) {
+  .tarot-spread[data-count='5'] .tarot-slot {
+    width: clamp(64px, min(29%, calc((100cqh - 6rem) / 3)), 140px);
+  }
 }
 
 .tarot-flip {

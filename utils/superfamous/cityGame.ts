@@ -63,14 +63,21 @@ function nextRandom(match: SfDraftMatch) {
 
 export function sfCityStartingStats(id: SignaturePowerId): SfDraftStats {
   const old = sfStartingAttributes(id)
-  return {
+  const stats: SfDraftStats = {
     strength: old.strength,
     agility: old.agility,
-    guts: old.strength === 2 ? 1 : 0,
-    mind: Math.max(old.psychic, old.intellect),
+    guts: 0,
+    mind: old.psychic + old.intellect,
     occult: old.magic,
     rizz: old.rizz,
   }
+  // Provisional compatibility mapping until the authored six-stat profiles
+  // are available. Preserve the original three-point starting budget.
+  if (stats.mind === 3) {
+    stats.mind = 2
+    stats.guts = 1
+  }
+  return stats
 }
 
 export function sfNewCityGame(

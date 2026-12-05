@@ -215,7 +215,10 @@ for (const route of STANDALONE_GAME_PATHS) {
     `${route} navigation tab`,
   )
 }
-assert.equal(existsSync(repoPath('content/channels/arcade/hybridizer.md')), false)
+assert.equal(
+  existsSync(repoPath('content/channels/arcade/hybridizer.md')),
+  false,
+)
 // Every arcade tab backed by its own play page is in the sitemap, so a new
 // public game can't ship invisible to search (Slime City, Monstrique and
 // Hybridizer were missing until 2026-11-21 PT). A role-gated tab is the

@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict'
 import { initialPosition, parseFen, toFen } from '../checkmateChaos/chess'
 import { cardById, type InstantEffect } from '../checkmateChaos/cards'
-import { createVariantBoard, resolveBoardEffect } from '../checkmateChaos/boardEffects'
+import {
+  createVariantBoard,
+  resolveBoardEffect,
+} from '../checkmateChaos/boardEffects'
 
 function effect(id: string): Exclude<InstantEffect, { kind: 'retire' }> {
   const card = cardById(id)
@@ -11,7 +14,9 @@ function effect(id: string): Exclude<InstantEffect, { kind: 'retire' }> {
 
 const original = createVariantBoard(initialPosition('classic'))
 const snapshot = JSON.stringify(original)
-const tradeBoard = createVariantBoard(parseFen('4k3/8/8/8/8/1N6/P7/4K3 w - - 0 1'))
+const tradeBoard = createVariantBoard(
+  parseFen('4k3/8/8/8/8/1N6/P7/4K3 w - - 0 1'),
+)
 const swap = resolveBoardEffect(tradeBoard, effect('horse-trade'), {
   squares: [81, 96],
 })
@@ -28,7 +33,9 @@ assert.throws(() =>
 assert.throws(() =>
   resolveBoardEffect(original, effect('horse-trade'), { squares: [113, 96.5] }),
 )
-const rookBoard = createVariantBoard(parseFen('4k3/8/8/8/8/8/N7/R3K2R w KQ - 0 1'))
+const rookBoard = createVariantBoard(
+  parseFen('4k3/8/8/8/8/8/N7/R3K2R w KQ - 0 1'),
+)
 const rookSwap = resolveBoardEffect(rookBoard, effect('switcheroo'), {
   squares: [112, 96],
 })
@@ -41,16 +48,15 @@ const shifted = resolveBoardEffect(original, effect('pawn-parade'), {
 })
 assert.equal(shifted.position.b[80], 'P')
 assert.ok(!shifted.doubleStepPawns.includes(96))
-const black = createVariantBoard(parseFen(
-  '4k3/p7/8/8/8/8/8/4K3 b - - 0 1',
-))
-assert.equal(resolveBoardEffect(black, effect('pawn-parade'), {
-  squares: [16, 32],
-}).position.b[32], 'p')
+const black = createVariantBoard(parseFen('4k3/p7/8/8/8/8/8/4K3 b - - 0 1'))
+assert.equal(
+  resolveBoardEffect(black, effect('pawn-parade'), {
+    squares: [16, 32],
+  }).position.b[32],
+  'p',
+)
 
-const field = createVariantBoard(parseFen(
-  '7k/8/8/8/8/8/PNBRQ3/4K3 w - - 0 1',
-))
+const field = createVariantBoard(parseFen('7k/8/8/8/8/8/PNBRQ3/4K3 w - - 0 1'))
 const cases = [
   ['change-of-plans', [98], 98, 'N'],
   ['advance-party', [80], 80, 'P'],
@@ -81,9 +87,13 @@ assert.throws(() =>
 assert.throws(() =>
   resolveBoardEffect(field, effect('royal-disguise'), { squares: [100] }),
 )
-assert.equal(resolveBoardEffect(field, effect('royal-disguise'), {
-  squares: [100], transformTo: 'b',
-}).position.b[100], 'B')
+assert.equal(
+  resolveBoardEffect(field, effect('royal-disguise'), {
+    squares: [100],
+    transformTo: 'b',
+  }).position.b[100],
+  'B',
+)
 
 const ep = createVariantBoard(parseFen('4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1'))
 const epFill = resolveBoardEffect(ep, effect('reinforcement'), {

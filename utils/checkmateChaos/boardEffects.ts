@@ -178,7 +178,9 @@ export function resolveBoardEffect(
       requireLegal(
         (pattern === 'second-rank' && dx === 0 && rank(to, color) === 2) ||
           (pattern === 'third-rank' && dx === 0 && rank(to, color) === 3) ||
-          (pattern === 'mirror-file' && dy === 0 && (from & 7) + (to & 7) === 7) ||
+          (pattern === 'mirror-file' &&
+            dy === 0 &&
+            (from & 7) + (to & 7) === 7) ||
           (pattern === 'central-four' && rank(from, color) <= 4 && center(to)),
       )
       relocate(from, to, effect.piece)
@@ -233,7 +235,9 @@ export function resolveBoardEffect(
     case 'anchor-redeploy': {
       arity(3)
       requireLegal(colorOf(board[to]) === color)
-      requireLegal(board[to]!.toLowerCase() === (effect.anchor === 'king' ? 'k' : 'q'))
+      requireLegal(
+        board[to]!.toLowerCase() === (effect.anchor === 'king' ? 'k' : 'q'),
+      )
       const [anchorX, anchorY] = distance(to, c!)
       requireLegal(
         effect.anchor === 'king'
@@ -262,6 +266,8 @@ export function resolveBoardEffect(
   requireLegal(!ownCheck || !check(position, -color))
   return {
     position,
-    doubleStepPawns: state.doubleStepPawns.filter((square) => !changed.has(square)),
+    doubleStepPawns: state.doubleStepPawns.filter(
+      (square) => !changed.has(square),
+    ),
   }
 }

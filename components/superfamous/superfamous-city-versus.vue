@@ -176,9 +176,9 @@
       </template>
       <div
         v-else-if="city.match.phase === 'reward'"
-        class="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-2 p-2"
+        class="kr-panes grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-2 p-2"
       >
-        <div class="sf-panel min-h-0 overflow-y-auto p-2">
+        <div class="sf-panel kr-pane-scroll p-2">
           <h2 class="sf-display sf-t-lg">The headlines</h2>
           <p
             v-for="outcome in cityView.outcomes"
@@ -189,7 +189,7 @@
             {{ outcome.winners.map(name).join(', ') || 'No winner' }}
           </p>
         </div>
-        <div class="sf-panel min-h-0 overflow-y-auto p-3" aria-live="polite">
+        <div class="sf-panel kr-pane-scroll p-3" aria-live="polite">
           <template v-if="active >= 0 && pending">
             <p class="sf-caps">Player {{ active + 1 }} · your reward</p>
             <h2 class="sf-display sf-t-lg my-2">{{ pending.title }}</h2>

@@ -472,10 +472,14 @@ function play(
   while (s.outcome === 'fighting' && guard++ < 400) {
     if (player.spray) {
       const id = (['staff', 'hammer', 'spear', 'twinblade'] as WeaponId[]).find(
-        (w) => allowed(w) && legalMasks(s, w).some((m) => !strikeBlocked(s, w, m.mask)),
+        (w) =>
+          allowed(w) &&
+          legalMasks(s, w).some((m) => !strikeBlocked(s, w, m.mask)),
       )
       if (id) {
-        const options = legalMasks(s, id).filter((m) => !strikeBlocked(s, id, m.mask))
+        const options = legalMasks(s, id).filter(
+          (m) => !strikeBlocked(s, id, m.mask),
+        )
         const pick = options[Math.floor(rand() * options.length)]!
         act(strike(s, id, pick.anchor, pick.rotation))
         continue

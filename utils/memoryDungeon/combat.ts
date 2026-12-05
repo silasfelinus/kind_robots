@@ -386,7 +386,10 @@ export function strikeBlocked(
 ): string | null {
   if (state.outcome !== 'fighting') return 'The fight is over.'
   if (!mask.legal) return 'That shape does not fit on the board there.'
-  if (state.sealedColumn !== undefined && mask.cells.some((cell) => cell.col === state.sealedColumn))
+  if (
+    state.sealedColumn !== undefined &&
+    mask.cells.some((cell) => cell.col === state.sealedColumn)
+  )
     return 'That column is sealed for one action. Scout or aim elsewhere.'
   if ((state.cooldowns[weaponId] ?? 0) > 0) return 'Still cooling down.'
   if (state.focus < WEAPONS[weaponId].focusCost) return 'Not enough Focus.'
@@ -626,8 +629,12 @@ export function describeEvents(events: CombatEvent[]): string {
     else if (e.type === 'guard') parts.push('Guard raised.')
     else if (e.type === 'stagger') parts.push('The enemy staggers.')
     else if (e.type === 'redeal') parts.push('A fresh board is dealt.')
-    else if (e.type === 'seal') parts.push(`Column ${COLUMNS[e.col]} is sealed against weapons for one action.`)
-    else if (e.type === 'rescue') parts.push(`${e.pairs} binding${e.pairs === 1 ? '' : 's'} broken.`)
+    else if (e.type === 'seal')
+      parts.push(
+        `Column ${COLUMNS[e.col]} is sealed against weapons for one action.`,
+      )
+    else if (e.type === 'rescue')
+      parts.push(`${e.pairs} binding${e.pairs === 1 ? '' : 's'} broken.`)
     else if (e.type === 'enemy-attack')
       parts.push(
         e.blocked
@@ -668,9 +675,14 @@ export function restoreCombat(input: unknown): CombatState | null {
   if (s.version !== 1 || !int(s.rows, 2, 8) || !int(s.cols, 2, 8)) return null
   const rows = s.rows!
   const cols = s.cols!
-  if (s.variant !== undefined && s.variant !== 'rescue' && s.variant !== 'seal') return null
+  if (s.variant !== undefined && s.variant !== 'rescue' && s.variant !== 'seal')
+    return null
   if (s.variant !== undefined && !s.history) return null
-  if (s.sealedColumn !== undefined && (s.variant !== 'seal' || !int(s.sealedColumn, 0, cols - 1))) return null
+  if (
+    s.sealedColumn !== undefined &&
+    (s.variant !== 'seal' || !int(s.sealedColumn, 0, cols - 1))
+  )
+    return null
   if (!Array.isArray(s.cards) || s.cards.length !== rows * cols) return null
   const pairCount = Math.floor((rows * cols) / 2)
   const counts = new Map<number, { count: number; matched: boolean }>()

@@ -232,8 +232,14 @@ assert.equal(rescue.variant, 'rescue')
 let rescueState = rescue
 let rescuePairs = 0
 while (rescueState.outcome === 'fighting') {
-  const pair = rescueState.cards.find((card) => !card.matched && card.pair !== null)!.pair
-  const cells = rescueState.cards.flatMap((card, i) => card.pair === pair ? [{ row: Math.floor(i / rescueState.cols), col: i % rescueState.cols }] : [])
+  const pair = rescueState.cards.find(
+    (card) => !card.matched && card.pair !== null,
+  )!.pair
+  const cells = rescueState.cards.flatMap((card, i) =>
+    card.pair === pair
+      ? [{ row: Math.floor(i / rescueState.cols), col: i % rescueState.cols }]
+      : [],
+  )
   const shot = legalMasks(rescueState, 'twinblade').find(({ mask }) =>
     cells.every((cell) => includesCell(mask.cells, cell)),
   )
@@ -243,7 +249,10 @@ while (rescueState.outcome === 'fighting') {
     : scout(rescueState, cells[0]!, cells[1]!)
   rescuePairs++
   assert.equal(rescueState.enemy.hp, prior - 2)
-  assert.equal(rescueState.log.filter((e) => e.type === 'rescue').length, rescuePairs)
+  assert.equal(
+    rescueState.log.filter((e) => e.type === 'rescue').length,
+    rescuePairs,
+  )
   assert.ok(restoreCombat(JSON.parse(JSON.stringify(rescueState))))
 }
 assert.equal(rescuePairs, 6)
@@ -255,8 +264,14 @@ let sealed = guard.state
 const announced = nextSealColumn(sealed)
 const firstLayout = sealed.cards.map((card) => card.pair)
 function matchNext(state: typeof sealed) {
-  const pair = state.cards.find((card) => !card.matched && card.pair !== null)!.pair
-  const cells = state.cards.flatMap((card, i) => card.pair === pair ? [{ row: Math.floor(i / state.cols), col: i % state.cols }] : [])
+  const pair = state.cards.find(
+    (card) => !card.matched && card.pair !== null,
+  )!.pair
+  const cells = state.cards.flatMap((card, i) =>
+    card.pair === pair
+      ? [{ row: Math.floor(i / state.cols), col: i % state.cols }]
+      : [],
+  )
   return scout(state, cells[0]!, cells[1]!)
 }
 for (let i = 0; i < guard.state.enemy.every; i++) {
@@ -264,12 +279,29 @@ for (let i = 0; i < guard.state.enemy.every; i++) {
   sealed = matchNext(sealed)
 }
 assert.equal(sealed.sealedColumn, announced)
-assert.deepEqual(sealed.cards.map((card) => card.pair), firstLayout)
-const blocked = legalMasks(sealed, 'twinblade').find(({ mask }) => mask.cells.some((cell) => cell.col === announced))!
+assert.deepEqual(
+  sealed.cards.map((card) => card.pair),
+  firstLayout,
+)
+const blocked = legalMasks(sealed, 'twinblade').find(({ mask }) =>
+  mask.cells.some((cell) => cell.col === announced),
+)!
 assert.match(strikeBlocked(sealed, 'twinblade', blocked.mask) ?? '', /sealed/)
-assert.equal(strike(sealed, 'twinblade', blocked.anchor, blocked.rotation), sealed)
-assert.deepEqual(restoreCombat(JSON.parse(JSON.stringify(sealed))), { ...sealed, log: [] })
-assert.equal(restoreCombat({ ...sealed, sealedColumn: (sealed.sealedColumn! + 1) % sealed.cols }), null)
+assert.equal(
+  strike(sealed, 'twinblade', blocked.anchor, blocked.rotation),
+  sealed,
+)
+assert.deepEqual(restoreCombat(JSON.parse(JSON.stringify(sealed))), {
+  ...sealed,
+  log: [],
+})
+assert.equal(
+  restoreCombat({
+    ...sealed,
+    sealedColumn: (sealed.sealedColumn! + 1) % sealed.cols,
+  }),
+  null,
+)
 assert.equal(restoreCombat({ ...sealed, variant: 'invalid' }), null)
 assert.equal(restoreCombat({ ...sealed, history: undefined }), null)
 sealed = matchNext(sealed)

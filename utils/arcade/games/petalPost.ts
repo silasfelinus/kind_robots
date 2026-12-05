@@ -2244,7 +2244,8 @@ class PetalPost implements ArcadeGameInstance {
               Math.sign(riderX - hazardX) *
               Math.min(35, Math.abs(riderX - hazardX))
           if (h.kind === 'kite')
-            hazardX = SIDEWALK + 22 + Math.sin((this.tick + ticks + h.y) / 18) * 20
+            hazardX =
+              SIDEWALK + 22 + Math.sin((this.tick + ticks + h.y) / 18) * 20
           const margin =
             h.kind === 'sprinkler'
               ? riderX - (SIDEWALK + 18)

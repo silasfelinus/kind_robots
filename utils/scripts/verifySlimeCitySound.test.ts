@@ -356,11 +356,16 @@ for (const [name, source] of [
   ['page', page],
   ['duel', duel],
 ] as const) {
-  assert.match(
-    source,
-    /<SlimeCitySoundToggle|<SlimeCityQuickSettings/,
-    `${name} shows the toggle`,
-  )
+  if (name === 'page') {
+    assert.match(source, /<SlimeCitySoundToggle|<SlimeCityQuickSettings/)
+  } else {
+    assert.doesNotMatch(source, /<SlimeCitySoundToggle|<SlimeCityQuickSettings/)
+    const header = readFileSync('components/navigation/workspace-header.vue', 'utf8')
+    const settings = readFileSync('components/slime-city-quick-settings.vue', 'utf8')
+    assert.match(header, /<SlimeCityQuickSettings v-if="slimeCitySettingsPage" header/)
+    assert.match(header, /route\.path === '\/play\/slime-city-pvp'/)
+    assert.match(settings, /useSlimeCitySoundStore/)
+  }
   assert.match(source, /useSlimeCitySoundStore/, `${name} uses the store`)
 }
 assert.doesNotMatch(clash, /<SlimeCitySoundToggle/)

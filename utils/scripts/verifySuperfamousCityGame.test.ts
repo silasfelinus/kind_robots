@@ -173,7 +173,9 @@ for (const profile of SF_RELATIONSHIPS) {
       // round through the city engine so the villain ledger advances too.
       if (role === 'nemesis') {
         for (const seat of [0, 1])
-          assert.ok(sfCityCommand(game, seat, { type: 'seal', allocations: [] }))
+          assert.ok(
+            sfCityCommand(game, seat, { type: 'seal', allocations: [] }),
+          )
         assert.ok(sfCityResolve(game))
       }
       const level = points === 6 ? 3 : points === 3 ? 2 : 1

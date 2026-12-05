@@ -278,6 +278,7 @@
             <button
               v-for="role in cityView.cast[active]?.roles"
               :key="role.role"
+              :title="sfRelationshipText(role.npc, role.role, role.level) ?? 'Ability pending implementation'"
               class="sf-ghost sf-t-xs"
               type="button"
               @click="invest(role.role)"

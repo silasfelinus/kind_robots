@@ -1,6 +1,6 @@
 import type { SignaturePowerId } from '../cometAcademy/specialPowers'
 import { sfDraftRoleLevel, sfDraftTokens, type SfDraftMatch } from './draftMatch'
-import { sfDraftRoleLabel, type SfDraftRole } from './draftCast'
+import { SF_DRAFT_ROLES, sfDraftRoleLabel, type SfDraftRole } from './draftCast'
 import { sfActivity, type SfActivityId } from './locations'
 import { sfNpc } from './deck'
 
@@ -335,7 +335,15 @@ export function sfUseRelationship(match: SfDraftMatch, state: SfRelationshipStat
   return true
 }
 export function sfAdvanceRelationships(match: SfDraftMatch, state: SfRelationshipState) {
-  state.active = match.cast.roles.map((row) => Object.fromEntries(Object.entries(row).map(([role, relationship]) => [role, { npc: relationship.npc, level: sfDraftRoleLevel(relationship.points) }])))
+  state.active = match.cast.roles.map((row) => {
+    const active: ActiveRow = {}
+    for (const role of SF_DRAFT_ROLES) {
+      const relationship = row[role]
+      if (relationship)
+        active[role] = { npc: relationship.npc, level: sfDraftRoleLevel(relationship.points) }
+    }
+    return active
+  })
   state.receipts = []
   state.challenges = state.challenges.filter((challenge) => challenge.round >= match.round)
 }

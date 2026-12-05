@@ -134,7 +134,7 @@
         </span>
       </NuxtLink>
 
-      <SlimeCityQuickSettings v-if="slimeCityVsPage" header />
+      <SlimeCityQuickSettings v-if="slimeCitySettingsPage" header />
       <div
         v-if="gameShortcuts.length && !slimeCityStandalone"
         class="flex max-w-[35vw] shrink-0 items-center gap-1 overflow-x-auto py-1"
@@ -299,6 +299,15 @@ const slimeCityVsPage = computed(
     ((route.path === '/play/slime-city' ||
       route.path === '/admin/slime-city') &&
       useSlimeCityStore(pinia).view === 'vs'),
+)
+
+const slimeCitySettingsPage = computed(
+  () =>
+    slimeCityVsPage.value ||
+    route.path === '/play/slime-city-pvp' ||
+    ((route.path === '/play/slime-city' ||
+      route.path === '/admin/slime-city') &&
+      useSlimeCityStore(pinia).view === 'clash'),
 )
 
 const gameShortcuts = computed(() => {

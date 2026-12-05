@@ -1021,10 +1021,15 @@ console.log('Slime City CPU console and active-games shortcut contract PASS')
   )
   assert.match(duel, /\.scpvp-floating-back \{\s*position: absolute;/)
   assert.equal(duel.match(/data-testid="slime-pvp-floating-back"/g)?.length, 1)
+  assert.doesNotMatch(duel, /<SlimeCityQuickSettings\b/)
+  const quickSettings = readFileSync(
+    'components/slime-city-quick-settings.vue',
+    'utf8',
+  )
   assert.match(
-    duel,
-    /<SlimeCityQuickSettings[^>]*>[\s\S]*?data-testid="slime-pvp-forfeit"[\s\S]*?<\/SlimeCityQuickSettings>/,
-    'forfeit lives in the settings panel',
+    quickSettings,
+    /v-if="pvpBattle"[\s\S]*?data-testid="slime-pvp-forfeit"/,
+    'forfeit lives in the shared header settings panel',
   )
   assert.match(shell, /'landscape:contents': navStore\.pageBarInlineLandscape/)
   assert.match(

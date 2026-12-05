@@ -327,15 +327,6 @@
           >
             LOG
           </button>
-          <SlimeCityQuickSettings class="clash-quick-settings" />
-        </div>
-
-        <section
-          class="clash-log"
-          aria-label="Battle log"
-          data-testid="clash-log"
-        >
-          <h3>BATTLE LOG</h3>
           <div class="clash-log-meta">
             <button
               v-if="!inBout && !tutorial && !game.victor"
@@ -354,6 +345,15 @@
               >{{ kindLabel }}</span
             >
           </div>
+        </div>
+
+        <section
+          v-if="logOpen"
+          class="clash-log"
+          aria-label="Battle log"
+          data-testid="clash-log"
+        >
+          <h3>BATTLE LOG</h3>
 
           <ol ref="logList" class="kr-scroll">
             <li
@@ -1019,7 +1019,7 @@ const logEntries = computed(() =>
   })),
 )
 watch(
-  () => game.value.log.length,
+  () => [game.value.log.length, logOpen.value],
   async () => {
     await nextTick()
     const list = logList.value
@@ -1807,9 +1807,6 @@ function pass(): void {
 .clash-vs-mid {
   order: 1;
 }
-.clash-log {
-  order: 2;
-}
 .clash-console {
   order: 5;
 }
@@ -2066,6 +2063,7 @@ function pass(): void {
 .clash-vs-mid {
   flex: none;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
   padding: 0 0.2rem;
@@ -2074,8 +2072,8 @@ function pass(): void {
   flex: none;
   display: grid;
   place-items: center;
-  width: 2.2rem;
-  height: 2.2rem;
+  width: clamp(2.4rem, 3.5cqw, 3.3rem);
+  height: clamp(2.4rem, 3.5cqw, 3.3rem);
   border-radius: 50%;
   background: radial-gradient(
     circle at 35% 30%,
@@ -2086,7 +2084,7 @@ function pass(): void {
   color: #142016;
   font-weight: 1000;
   font-style: italic;
-  font-size: 0.9rem;
+  font-size: 1.1rem;
   box-shadow: 0 0 14px #b9f15177;
 }
 .clash-phase {
@@ -2106,7 +2104,18 @@ function pass(): void {
   line-height: 1.15;
 }
 .clash-log-toggle {
-  display: none;
+  flex: none;
+  padding: 0.25rem 0.55rem;
+  border: 1px solid #5c99917a;
+  border-radius: 0.45rem;
+  background: #10231f;
+  font-size: 0.6rem;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+}
+.clash-log-toggle[aria-expanded='true'] {
+  border-color: var(--neon);
+  color: var(--neon);
 }
 .clash-exit {
   position: absolute;
@@ -2131,8 +2140,14 @@ function pass(): void {
   outline-offset: 2px;
 }
 .clash-log {
-  flex: 1 1 0;
-  min-height: 5rem;
+  position: absolute;
+  top: 0.5rem;
+  right: calc(var(--rail) + 0.7rem);
+  z-index: 12;
+  width: min(22rem, calc(100% - 1rem));
+  height: min(22rem, 65cqh);
+  box-shadow: 0 12px 30px #000c;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   border-radius: 0.7rem;
@@ -2288,8 +2303,7 @@ function pass(): void {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.3rem 0.4rem;
-  padding: 0.3rem 0.5rem;
-  border-bottom: 1px solid #38877a44;
+  padding: 0;
 }
 .clash-log-meta .clash-new-match {
   padding: 0.2rem 0.5rem;
@@ -2663,7 +2677,9 @@ function pass(): void {
     min-height: 1.6rem;
   }
   .clash-vs-badge {
-    display: none;
+    width: 1.6rem;
+    height: 1.6rem;
+    font-size: 0.65rem;
   }
   .clash-phase small {
     font-size: 0.5rem;

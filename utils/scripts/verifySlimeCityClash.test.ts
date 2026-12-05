@@ -2868,11 +2868,9 @@ const quickSettings = readFileSync(
   'components/slime-city-quick-settings.vue',
   'utf8',
 )
-assert.match(
-  clashView,
-  /<SlimeCityQuickSettings\b/,
-  'Clash HUD must mount the in-play settings gear',
-)
+assert.doesNotMatch(clashView, /<SlimeCityQuickSettings\b/)
+assert.match(clashView, /v-if="logOpen"\s+class="clash-log"/)
+assert.match(clashView, /data-testid="clash-log-toggle"/)
 for (const call of [
   'lab.setReducedMotion(',
   'lab.setLargeText(',

@@ -441,7 +441,7 @@ for (const route of [
 assert.doesNotMatch(workspaceHeaderSource, /<admin-feedback-capture\b/)
 assert.match(
   workspaceHeaderSource,
-  /<SlimeCityQuickSettings v-if="slimeCityVsPage" header\s*\/>/,
+  /<SlimeCityQuickSettings v-if="slimeCitySettingsPage" header\s*\/>/,
 )
 assert.match(workspaceHeaderSource, /channelContentStore\.visibleChannels/)
 assert.match(workspaceHeaderSource, /isGameShortcutTab\(tab\)/)

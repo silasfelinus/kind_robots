@@ -96,7 +96,10 @@ function normalizeBoolean(value: unknown, fallback: boolean): boolean {
   return fallback
 }
 
-function normalizeOptionalId(value: unknown, field: string): number | undefined {
+function normalizeOptionalId(
+  value: unknown,
+  field: string,
+): number | undefined {
   if (value === null || value === undefined || value === '') return undefined
 
   const id = Number(value)

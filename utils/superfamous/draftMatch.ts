@@ -56,6 +56,13 @@ import {
   type SfBidFace,
 } from './bidPowers'
 
+import {
+  sfNewSignatureSlots,
+  sfApplySignatureSlots,
+  sfSignatureSlotView,
+  type SfSignatureSlots,
+} from './signatureSlots'
+
 export const SF_DRAFT_VERSION = 2
 export const SF_DRAFT_ROUND_TOKENS = [3, 3, 4, 4, 5, 5, 6, 6] as const
 export const SF_DRAFT_MAX_LOCATIONS = 3
@@ -121,6 +128,7 @@ export interface SfDraftMatch {
   threats: SfThreatBoard
   bids: (SfDraftAllocation[] | null)[]
   bidFaces: SfBidFace[]
+  signatureSlots: SfSignatureSlots
   outcomes: SfActivityOutcome[]
   showings: SfDraftShowing[]
   training: number[]
@@ -193,6 +201,7 @@ export function sfNewDraftMatch(
     threats: sfEmptyThreatBoard(),
     bids: profiles.map(() => null),
     bidFaces: profiles.map(() => 'hero'),
+    signatureSlots: sfNewSignatureSlots(profiles.length),
     outcomes: [],
     showings: [],
     training: profiles.map(() => 0),
@@ -618,6 +627,7 @@ export function sfAdvanceDraftRound(match: SfDraftMatch): boolean {
     if (seat.alignment !== 'neutral') match.bidFaces[index] = seat.alignment
   }
   sfApplyDraftInvestments(match.cast)
+  sfApplySignatureSlots(match)
   if (match.round === SF_DRAFT_ROUND_TOKENS.length) {
     match.phase = 'done'
     return true
@@ -644,6 +654,9 @@ export function sfDraftView(match: SfDraftMatch, viewer: number | null) {
       Object.entries(match.threats).map(([id, threat]) => [id, { ...threat }]),
     ),
     bidPowers: viewer === null ? [] : sfBidPowerOptions(match, viewer),
+    signatures: match.seats.map((_, seat) =>
+      sfSignatureSlotView(match, seat, viewer),
+    ),
     sealed: match.bids.map((bid) => bid !== null),
     bids: match.bids.map((bid, index) =>
       match.phase !== 'bid' || viewer === index

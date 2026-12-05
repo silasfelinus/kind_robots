@@ -10,7 +10,9 @@ import {
 import { sfHandCandidates, sfStarterDeal } from './starter'
 import { SF_DRAFT_STATS } from './draftMatch'
 import { SF_DRAFT_ROLES } from './draftCast'
+import { SF_NPC_DECK } from './deck'
 import { SF_ACTIVITY_BOARD } from './locations'
+import { SF_LIVE_POWERS } from './cityPowers'
 
 export const SF_CITY_SAVE_KEY = 'kr-superfamous-city-v2'
 export const SF_CITY_SAVE_VERSION = 1
@@ -63,16 +65,27 @@ function validCommand(value: unknown): value is SfCityCommand {
       return true
     case 'power':
       return (
-        ['invisibility', 'reality', 'mind-control', 'salamander'].some(
-          (power) => power === value.power,
-        ) &&
+        SF_LIVE_POWERS.some((power) => power.id === value.power) &&
         (value.target === undefined ||
           SF_ACTIVITY_BOARD.some((lane) => lane.id === value.target)) &&
         (value.source === undefined ||
           SF_ACTIVITY_BOARD.some((lane) => lane.id === value.source))
       )
+    case 'read-adjust':
+      return (
+        value.move === null ||
+        (record(value.move) &&
+          SF_ACTIVITY_BOARD.some(
+            (lane) => lane.id === (value.move as Record<string, unknown>).from,
+          ) &&
+          SF_ACTIVITY_BOARD.some(
+            (lane) => lane.id === (value.move as Record<string, unknown>).to,
+          ) &&
+          integer(value.move.tokens, 1, 2))
+      )
     case 'seal':
       return (
+        (value.readTarget === undefined || integer(value.readTarget, 0, 3)) &&
         Array.isArray(value.allocations) &&
         value.allocations.length <= 3 &&
         value.allocations.every(
@@ -94,6 +107,12 @@ function validCommand(value: unknown): value is SfCityCommand {
       return SF_DRAFT_STATS.some((stat) => stat === value.stat)
     case 'encounter':
       return id(value.rewardId) && (value.option === 0 || value.option === 1)
+    case 'signature-borrow':
+      return (
+        id(value.rewardId) &&
+        SF_NPC_DECK.some((npc) => npc.signature === value.identity) &&
+        integer(value.tier, 1, 3)
+      )
     case 'gear':
     case 'signature-fallback':
       return id(value.rewardId)

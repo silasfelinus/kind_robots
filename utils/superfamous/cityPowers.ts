@@ -8,8 +8,18 @@ import {
 } from './locations'
 import { sfPowerLine, type SfPowerLevel } from './powers'
 
+import { sfSlotOwner } from './signatureSlots'
+import {
+  SF_OUTCOME_POWERS,
+  sfOutcomeFace,
+  sfOutcomeEligible,
+  sfApplyOutcomePower,
+  sfOutcomePower,
+  type SfOutcomePowerId,
+} from './outcomePowers'
+
 export type SfPowerId =
-  'invisibility' | 'reality' | 'mind-control' | 'salamander'
+  SfOutcomePowerId | 'invisibility' | 'reality' | 'mind-control' | 'salamander'
 export type SfPowerFace = 'hero' | 'villain'
 export interface SfPowerCommand {
   type: 'power'
@@ -69,6 +79,7 @@ export const SF_LIVE_POWERS: readonly Definition[] = [
     phase: 'bid',
     limit: 'round',
   },
+  ...SF_OUTCOME_POWERS,
 ]
 
 export function sfNewPowerUsage(): SfPowerUsage {
@@ -82,7 +93,7 @@ function available(game: SfCityGame, seat: number, definition: Definition) {
   if (
     !player ||
     !usage ||
-    match.cast.players[seat] !== definition.identity ||
+    sfSlotOwner(match, seat, definition.level) !== definition.identity ||
     player.form < definition.level ||
     match.phase !== definition.phase
   )
@@ -95,7 +106,7 @@ function available(game: SfCityGame, seat: number, definition: Definition) {
     return false
   if (definition.phase === 'bid') return match.bids[seat] === null
   return (
-    match.round < 8 &&
+    (match.round < 8 || Boolean(sfOutcomePower(definition.id))) &&
     usage.passedRound !== match.round &&
     !match.rewards.some((reward) => reward.seat === seat) &&
     !match.lastCall.pending.some((visit) => visit.seat === seat) &&
@@ -127,6 +138,12 @@ export function sfCityPowerOptions(
           ...(source ? { source } : {}),
         },
       })
+    const outcomeFace = sfOutcomeFace(game, seat, definition.id)
+    if (outcomeFace) {
+      if (sfOutcomeEligible(game, seat, outcomeFace))
+        add(sfPowerLine(definition.identity)[definition.level - 1]![face])
+      continue
+    }
     switch (definition.id) {
       case 'salamander':
         if (face === 'hero' ? player.credits >= 1 : player.armor >= 1)
@@ -221,6 +238,12 @@ export function sfApplyCityPower(
   if (!choice) return false
   const hero = usage.face === 'hero'
   const board = game.match.threats
+  const outcomeFace = sfOutcomeFace(game, seat, command.power)
+  if (outcomeFace) {
+    if (!sfApplyOutcomePower(game, seat, outcomeFace)) return false
+    usage.used[command.power] = game.match.round
+    return true
+  }
   switch (command.power) {
     case 'salamander':
       player.credits += hero ? -1 : 1

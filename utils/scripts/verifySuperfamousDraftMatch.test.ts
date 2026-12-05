@@ -1,5 +1,14 @@
 import assert from 'node:assert/strict'
+import {
+  sfNewCityGame,
+  sfCityCommand,
+  sfCityView,
+  sfCityResolve,
+  sfCityAdvance,
+} from '../superfamous/cityGame'
+import { sfSlotOwner } from '../superfamous/signatureSlots'
 import { SF_BID_POWERS } from '../superfamous/bidPowers'
+import { SF_LIVE_POWERS } from '../superfamous/cityPowers'
 import {
   sfAdvanceDraftRound,
   sfChooseDraftLastCall,
@@ -211,3 +220,98 @@ for (const power of SF_BID_POWERS) {
   }
 }
 console.log('Superfamous sealed bid power faces: OK')
+
+const discovery = sfNewCityGame(918, ['magic-air', 'alien-fire'])
+const dm = discovery.match
+dm.seats[0]!.form = 2
+dm.seats[1]!.form = 2
+assert.ok(sfCityCommand(discovery, 0, { type: 'seal', allocations: [] }))
+assert.ok(sfCityCommand(discovery, 1, { type: 'seal', allocations: [] }))
+assert.ok(sfCityResolve(discovery))
+dm.rewards.push({
+  id: 'discovery-test-a',
+  seat: 0,
+  kind: 'signature',
+  fallback: 'armor',
+})
+dm.rewards.push({
+  id: 'discovery-test-b',
+  seat: 1,
+  kind: 'signature',
+  fallback: 'credit',
+})
+const choices = sfCityView(discovery, 0).discoveries[0]!.choices
+assert.ok(choices.length)
+assert.equal(sfCityView(discovery, null).discoveries.length, 0)
+assert.ok(
+  choices.every(
+    (choice) => choice.tier <= 2 && dm.cast.deck.includes(choice.identity),
+  ),
+)
+// Borrow a tier-1 power usable during the bid phase so the live check below is
+// meaningful; reward-phase outcome powers are correctly hidden while bidding.
+const bidPhase = new Set([
+  ...SF_BID_POWERS.map((power) => `${power.identity}:${power.tier}`),
+  ...SF_LIVE_POWERS.filter((power) => power.phase === 'bid').map(
+    (power) => `${power.identity}:${power.level}`,
+  ),
+])
+const chosen = choices.find(
+  (choice) =>
+    choice.tier === 1 && bidPhase.has(`${choice.identity}:${choice.tier}`),
+)!
+assert.ok(chosen)
+assert.equal(
+  sfCityCommand(discovery, 1, {
+    type: 'signature-borrow',
+    rewardId: 'discovery-test-a',
+    identity: chosen.identity,
+    tier: chosen.tier,
+  }),
+  false,
+)
+assert.equal(
+  sfCityCommand(discovery, 0, {
+    type: 'signature-borrow',
+    rewardId: 'discovery-test-a',
+    identity: 'alien-fire',
+    tier: 1,
+  }),
+  false,
+)
+assert.ok(
+  sfCityCommand(discovery, 0, {
+    type: 'signature-borrow',
+    rewardId: 'discovery-test-a',
+    identity: chosen.identity,
+    tier: chosen.tier,
+  }),
+)
+assert.equal(sfSlotOwner(dm, 0, 1), 'magic-air')
+assert.equal(
+  sfCityView(discovery, 0).signatures[0]![0]!.pending?.identity,
+  chosen.identity,
+)
+assert.equal(sfCityView(discovery, 1).signatures[0]![0]!.pending, undefined)
+assert.ok(
+  !sfCityView(discovery, 1).discoveries[0]!.choices.some(
+    (choice) =>
+      choice.identity === chosen.identity && choice.tier === chosen.tier,
+  ),
+)
+assert.ok(
+  sfCityCommand(discovery, 1, {
+    type: 'signature-fallback',
+    rewardId: 'discovery-test-b',
+  }),
+)
+assert.ok(sfCityAdvance(discovery))
+assert.equal(sfSlotOwner(dm, 0, 1), chosen.identity)
+assert.equal(sfCityView(discovery, 0).signatures[0]!.length, 3)
+assert.equal(sfCityView(discovery, 1).signatures[0]![0]!.borrowed, true)
+const live = sfCityView(discovery, 0)
+assert.ok(
+  live.bidPowers.some((power) => power.title === chosen.title) ||
+    live.powerOptions.some((power) => power.title === chosen.title),
+)
+console.log('Superfamous signature discovery: OK')

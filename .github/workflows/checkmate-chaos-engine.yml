@@ -8,6 +8,7 @@ on:
       - 'utils/scripts/verifyCheckmateChaosChess.test.ts'
       - 'utils/scripts/verifyCheckmateChaosCards.test.ts'
       - 'utils/scripts/verifyCheckmateChaosCollection.test.ts'
+      - 'utils/scripts/verifyCheckmateChaosCampaigns.test.ts'
       - '.github/workflows/checkmate-chaos-engine.yml'
   push:
     branches: [main]
@@ -17,6 +18,7 @@ on:
       - 'utils/scripts/verifyCheckmateChaosChess.test.ts'
       - 'utils/scripts/verifyCheckmateChaosCards.test.ts'
       - 'utils/scripts/verifyCheckmateChaosCollection.test.ts'
+      - 'utils/scripts/verifyCheckmateChaosCampaigns.test.ts'
       - '.github/workflows/checkmate-chaos-engine.yml'
   workflow_dispatch:
 
@@ -47,5 +49,7 @@ jobs:
         run: npx tsx utils/scripts/verifyCheckmateChaosCards.test.ts
       - name: Collection and booster fixtures
         run: npx tsx utils/scripts/verifyCheckmateChaosCollection.test.ts
+      - name: Campaign content fixtures
+        run: npx tsx utils/scripts/verifyCheckmateChaosCampaigns.test.ts
       - name: Preserve Chessweeper engine behavior
         run: npm run test:chessweeper-seeded

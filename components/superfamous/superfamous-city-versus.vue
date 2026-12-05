@@ -183,7 +183,9 @@
               type="button"
               :title="option.label"
               @click="act(option.command)"
-            >{{ option.title }} · {{ option.label }}</button>
+            >
+              {{ option.title }} · {{ option.label }}
+            </button>
             <button
               v-for="id in cityView.gear"
               :key="id"
@@ -454,10 +456,16 @@ function cpu(seat: number) {
   if (!city.value) return
   for (let i = 0; i < 40; i += 1) {
     const view = sfCityView(city.value, seat)
-    const optional = view.phase === 'bid' && (view.seats[seat]!.armor < 3 || view.seats[seat]!.credits > 2)
-      ? view.powerOptions.find((option) => option.command.power === 'invisibility' ||
-        (option.command.power === 'salamander' && view.powerFace === 'hero'))?.command
-      : undefined
+    const optional =
+      view.phase === 'bid' &&
+      (view.seats[seat]!.armor < 3 || view.seats[seat]!.credits > 2)
+        ? view.powerOptions.find(
+            (option) =>
+              option.command.power === 'invisibility' ||
+              (option.command.power === 'salamander' &&
+                view.powerFace === 'hero'),
+          )?.command
+        : undefined
     const cmd = optional ?? sfCityCpuCommand(view, seat)
     if (!cmd) return
     if (!apply({ type: 'command', seat, command: cmd })) {
@@ -521,7 +529,12 @@ function act(command: SfCityCommand) {
   }
   warning.value = ''
   if (city.value.match.phase === 'bid' && command.type === 'power') {
-    const error = sfDraftBidError(city.value.match, active.value, allocations.value, investment.value)
+    const error = sfDraftBidError(
+      city.value.match,
+      active.value,
+      allocations.value,
+      investment.value,
+    )
     if (error) {
       allocations.value = []
       investment.value = {}
@@ -657,7 +670,10 @@ const pending = computed<Pending | null>(() => {
       title: 'Signature power · next round',
       text: 'Change the public board before the next draft, or save your once-per-game power.',
       options: [
-        ...view.powerOptions.map((option) => ({ label: option.title + ' · ' + option.label, command: option.command })),
+        ...view.powerOptions.map((option) => ({
+          label: option.title + ' · ' + option.label,
+          command: option.command,
+        })),
         { label: 'Keep power for later', command: { type: 'power-pass' } },
       ],
     }

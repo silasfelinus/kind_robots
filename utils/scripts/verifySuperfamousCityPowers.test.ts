@@ -1,12 +1,25 @@
 import assert from 'node:assert/strict'
-import { sfCityAdvance, sfCityCommand, sfCityResolve, sfCityView, sfNewCityGame } from '../superfamous/cityGame'
+import {
+  sfCityAdvance,
+  sfCityCommand,
+  sfCityResolve,
+  sfCityView,
+  sfNewCityGame,
+} from '../superfamous/cityGame'
 import { SF_LIVE_POWERS } from '../superfamous/cityPowers'
 import { sfPowerLine } from '../superfamous/powers'
-import { sfApplyCityEvent, sfCityFromPicks, sfNewCitySave, sfParseCitySave, type SfCityEvent } from '../superfamous/citySave'
+import {
+  sfApplyCityEvent,
+  sfCityFromPicks,
+  sfNewCitySave,
+  sfParseCitySave,
+  type SfCityEvent,
+} from '../superfamous/citySave'
 import { sfHandCandidates, sfStarterDeal } from '../superfamous/starter'
 
 assert.equal(SF_LIVE_POWERS.length, 4)
-for (const power of SF_LIVE_POWERS) assert.ok(sfPowerLine(power.identity)[power.level - 1])
+for (const power of SF_LIVE_POWERS)
+  assert.ok(sfPowerLine(power.identity)[power.level - 1])
 const stealth = sfNewCityGame(33, ['alien-air', 'magic-fire'])
 stealth.match.seats[0]!.form = 2
 stealth.match.threats.research = { count: 5, warned: false, destroyed: true }
@@ -16,12 +29,30 @@ assert.ok(sfCityCommand(stealth, 0, invis))
 assert.equal(sfCityCommand(stealth, 0, invis), false)
 assert.equal(stealth.match.seats[0]!.credits, 1)
 assert.equal(sfCityView(stealth, null).powerOptions.length, 0)
-assert.equal(sfCityCommand(stealth, 1, { type: 'seal', allocations: [{ id: 'research', tokens: 1, armor: 0 }] }), false)
-assert.ok(sfCityCommand(stealth, 0, { type: 'seal', allocations: [{ id: 'research', tokens: 1, armor: 0 }] }))
+assert.equal(
+  sfCityCommand(stealth, 1, {
+    type: 'seal',
+    allocations: [{ id: 'research', tokens: 1, armor: 0 }],
+  }),
+  false,
+)
+assert.ok(
+  sfCityCommand(stealth, 0, {
+    type: 'seal',
+    allocations: [{ id: 'research', tokens: 1, armor: 0 }],
+  }),
+)
 assert.ok(sfCityCommand(stealth, 1, { type: 'seal', allocations: [] }))
 assert.ok(sfCityResolve(stealth))
-assert.ok(stealth.match.outcomes.find((lane) => lane.id === 'research')?.grants[0]?.ordinary)
-assert.equal(stealth.match.outcomes.find((lane) => lane.id === 'research')?.grants[0]?.cleared, 0)
+assert.ok(
+  stealth.match.outcomes.find((lane) => lane.id === 'research')?.grants[0]
+    ?.ordinary,
+)
+assert.equal(
+  stealth.match.outcomes.find((lane) => lane.id === 'research')?.grants[0]
+    ?.cleared,
+  0,
+)
 const gear = stealth.match.rewards.find((reward) => reward.kind === 'gear')!
 assert.ok(sfCityCommand(stealth, 0, { type: 'gear', rewardId: gear.id }))
 stealth.match.seats[0]!.morality = -1
@@ -42,10 +73,22 @@ assert.equal(world.match.threats.research.destroyed, false)
 assert.equal(sfCityCommand(world, 0, reality), false)
 const crew = world.match.cast.deck.shift()!
 world.match.cast.reserved.push(crew)
-world.villain.overlays.patrol = { lane: 'patrol', npc: crew, form: 2, title: 'Crew', art: null, destroyed: false }
+world.villain.overlays.patrol = {
+  lane: 'patrol',
+  npc: crew,
+  form: 2,
+  title: 'Crew',
+  art: null,
+  destroyed: false,
+}
 world.match.threats.patrol = { count: 3, warned: false, destroyed: false }
 world.match.threats.training = { count: 1, warned: false, destroyed: false }
-const redirect = { type: 'power', power: 'mind-control', source: 'patrol', target: 'training' } as const
+const redirect = {
+  type: 'power',
+  power: 'mind-control',
+  source: 'patrol',
+  target: 'training',
+} as const
 assert.ok(sfCityCommand(world, 1, redirect))
 assert.equal(world.match.threats.patrol.count, 0)
 assert.equal(world.match.threats.training.count, 4)
@@ -58,16 +101,27 @@ assert.ok(!world.match.cast.deck.includes(crew))
 
 // Find a genuine dealt identity, journal the activation, then reconstruct.
 let seed = 1
-while (!sfHandCandidates(sfStarterDeal(seed, 2)[0]!).includes('magic-fire') && seed < 1000) seed += 1
+while (
+  !sfHandCandidates(sfStarterDeal(seed, 2)[0]!).includes('magic-fire') &&
+  seed < 1000
+)
+  seed += 1
 assert.ok(seed < 1000)
 const save = sfNewCitySave(seed, 2, 1)
 save.picks.push('magic-fire')
 const game = sfCityFromPicks(save)!
-const event: SfCityEvent = { type: 'command', seat: 0, command: { type: 'power', power: 'salamander' } }
+const event: SfCityEvent = {
+  type: 'command',
+  seat: 0,
+  command: { type: 'power', power: 'salamander' },
+}
 assert.ok(sfApplyCityEvent(game, event))
 save.events.push(event)
 assert.deepEqual(sfParseCitySave(JSON.stringify(save))?.game, game)
-assert.equal(sfParseCitySave(JSON.stringify({ ...save, events: [event, event] })), null)
+assert.equal(
+  sfParseCitySave(JSON.stringify({ ...save, events: [event, event] })),
+  null,
+)
 const dark = sfNewCityGame(42, ['magic-social', 'magic-fire'])
 dark.match.seats[0]!.form = 3
 dark.powers[0]!.face = 'villain'

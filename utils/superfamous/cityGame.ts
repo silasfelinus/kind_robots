@@ -38,7 +38,15 @@ import {
   type SfVillainState,
 } from './draftVillain'
 
-import { sfAdvancePowerFaces, sfApplyCityPower, sfCityPowerOptions, sfNewPowerUsage, type SfPowerUsage, type SfPowerCommand, type SfPowerPass } from './cityPowers'
+import {
+  sfAdvancePowerFaces,
+  sfApplyCityPower,
+  sfCityPowerOptions,
+  sfNewPowerUsage,
+  type SfPowerUsage,
+  type SfPowerCommand,
+  type SfPowerPass,
+} from './cityPowers'
 
 export interface SfCityGame {
   ruleset: 'city-v2'
@@ -122,7 +130,13 @@ export function sfNewCityGame(
     romanticPairs,
   })
   match.threats.villain.count = 1
-  return { ruleset: 'city-v2', match, villain, finale: null, powers: players.map(() => sfNewPowerUsage()) }
+  return {
+    ruleset: 'city-v2',
+    match,
+    villain,
+    finale: null,
+    powers: players.map(() => sfNewPowerUsage()),
+  }
 }
 
 // Reconcile only at the round boundary, after all reserved reward draws
@@ -252,7 +266,7 @@ export function sfCityView(game: SfCityGame, viewer: number | null) {
     standings,
     tokens: sfDraftTokens(game.match),
     powerOptions: viewer === null ? [] : sfCityPowerOptions(game, viewer),
-    powerFace: viewer === null ? null : game.powers[viewer]?.face ?? null,
+    powerFace: viewer === null ? null : (game.powers[viewer]?.face ?? null),
   }
 }
 

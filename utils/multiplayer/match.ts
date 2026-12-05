@@ -1,6 +1,5 @@
 export type MatchSeat =
-  | { id: string; kind: 'human'; userId: number }
-  | { id: string; kind: 'cpu' }
+  { id: string; kind: 'human'; userId: number } | { id: string; kind: 'cpu' }
 
 export interface MatchConfig {
   id: string
@@ -124,9 +123,8 @@ export function createMatch<S, C, V, R>(
 
 function humanSeat(config: MatchConfig, userId: number): string | null {
   return (
-    config.seats.find(
-      (seat) => seat.kind === 'human' && seat.userId === userId,
-    )?.id ?? null
+    config.seats.find((seat) => seat.kind === 'human' && seat.userId === userId)
+      ?.id ?? null
   )
 }
 
@@ -149,8 +147,7 @@ function advance<S, C, V, R>(
   const key = rules.commandKey(request.command)
   if (key === null) return { ok: false, error: 'invalid-command' }
   const previous = record.events.find(
-    (event) =>
-      event.seatId === seatId && event.requestId === request.requestId,
+    (event) => event.seatId === seatId && event.requestId === request.requestId,
   )
   if (previous) {
     if (

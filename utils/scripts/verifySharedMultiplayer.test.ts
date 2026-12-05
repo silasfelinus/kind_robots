@@ -89,8 +89,13 @@ function accepted(result: MatchTransition<State, Command> | null) {
 
 const start = createMatch(config, rules)
 assert.deepEqual(start, createMatch(config, rules))
-assert.notDeepEqual(start.state, createMatch({ ...config, seed: 43 }, rules).state)
-assert.throws(() => createMatch({ ...config, seats: [config.seats[0]!] }, rules))
+assert.notDeepEqual(
+  start.state,
+  createMatch({ ...config, seed: 43 }, rules).state,
+)
+assert.throws(() =>
+  createMatch({ ...config, seats: [config.seats[0]!] }, rules),
+)
 assert.throws(() =>
   createMatch(
     { ...config, seats: [config.seats[0]!, config.seats[0]!] },
@@ -206,9 +211,8 @@ assert.deepEqual(
   { ok: false, error: 'finished' },
 )
 
-const two = createMatch(
-  { ...config, seats: config.seats.slice(0, 2) },
-  rules,
-)
+const two = createMatch({ ...config, seats: config.seats.slice(0, 2) }, rules)
 assert.equal(two.config.seats.length, 2)
-console.log('Shared multiplayer: deterministic mixed-seat replay and privacy passed.')
+console.log(
+  'Shared multiplayer: deterministic mixed-seat replay and privacy passed.',
+)

@@ -57,7 +57,8 @@ export interface Couch {
   alien: string
   revealed: boolean
 }
-type DeckKey = 'crew' | 'redshirts' | 'planets' | 'casinos' | 'encounters' | 'modules'
+type DeckKey =
+  'crew' | 'redshirts' | 'planets' | 'casinos' | 'encounters' | 'modules'
 type Phase = 'draft' | 'encounter' | 'outfit' | 'finished'
 interface Deck {
   row: string[]
@@ -65,7 +66,12 @@ interface Deck {
 }
 export type ExpeditionCommand =
   | { type: 'captain' | 'recruit' | 'module'; card: string }
-  | { type: 'encounter'; card: string; crew: string | null; mode: 'normal' | 'safe' | 'wager' }
+  | {
+      type: 'encounter'
+      card: string
+      crew: string | null
+      mode: 'normal' | 'safe' | 'wager'
+    }
   | { type: 'expand' | 'rest' | 'pass' }
 export interface ExpeditionState {
   rng: number
@@ -76,7 +82,14 @@ export interface ExpeditionState {
   couches: Couch[]
   captains: string[]
   decks: Record<DeckKey, Deck>
-  last: { actor: string; action: string; card?: string; roll?: number; success?: boolean; revealed?: string } | null
+  last: {
+    actor: string
+    action: string
+    card?: string
+    roll?: number
+    success?: boolean
+    revealed?: string
+  } | null
 }
 const widths: Record<DeckKey, number> = {
   crew: 3,
@@ -126,14 +139,21 @@ function commandKey(command: unknown): string | null {
   if (!command || typeof command !== 'object') return null
   const value = command as Record<string, unknown>
   const size = Object.keys(value).length
-  if (value.type === 'captain' || value.type === 'recruit' || value.type === 'module')
+  if (
+    value.type === 'captain' ||
+    value.type === 'recruit' ||
+    value.type === 'module'
+  )
     return size === 2 && typeof value.card === 'string'
       ? JSON.stringify([value.type, value.card])
       : null
   if (value.type === 'encounter')
-    return size === 4 && typeof value.card === 'string' &&
+    return size === 4 &&
+      typeof value.card === 'string' &&
       (value.crew === null || typeof value.crew === 'string') &&
-      (value.mode === 'normal' || value.mode === 'safe' || value.mode === 'wager')
+      (value.mode === 'normal' ||
+        value.mode === 'safe' ||
+        value.mode === 'wager')
       ? JSON.stringify([value.type, value.card, value.crew, value.mode])
       : null
   if (value.type === 'expand' || value.type === 'rest' || value.type === 'pass')
@@ -142,40 +162,72 @@ function commandKey(command: unknown): string | null {
 }
 function terminalResult(state: ExpeditionState) {
   if (state.phase !== 'finished') return null
-  const scores = state.couches.map(({ id, prestige, discoveries }) => ({ id, prestige, discoveries }))
-  scores.sort((a, b) => b.prestige - a.prestige || b.discoveries - a.discoveries)
+  const scores = state.couches.map(({ id, prestige, discoveries }) => ({
+    id,
+    prestige,
+    discoveries,
+  }))
+  scores.sort(
+    (a, b) => b.prestige - a.prestige || b.discoveries - a.discoveries,
+  )
   const best = scores[0]!
   return {
     scores,
-    winners: scores.filter((s) => s.prestige === best.prestige && s.discoveries === best.discoveries).map((s) => s.id),
+    winners: scores
+      .filter(
+        (s) =>
+          s.prestige === best.prestige && s.discoveries === best.discoveries,
+      )
+      .map((s) => s.id),
   }
 }
 export function expeditionRules(catalog: ExpeditionCatalog) {
   const data = structuredClone(catalog)
   const recruits = [...data.crew, ...data.redshirts]
   const destinations = [...data.planets, ...data.casinos, ...data.encounters]
-  const ids = Object.values(data).flat().map((card) => card.id)
+  const ids = Object.values(data)
+    .flat()
+    .map((card) => card.id)
   const nonnegative = (n: number) => Number.isSafeInteger(n) && n >= 0
-  if (new Set(ids).size !== ids.length || ids.some((id) => !/^[a-z0-9-]+$/.test(id)) ||
+  if (
+    new Set(ids).size !== ids.length ||
+    ids.some((id) => !/^[a-z0-9-]+$/.test(id)) ||
     Object.values(data).some((cards) => !cards.length) ||
     data.captains.some((card) => !nonnegative(card.credits)) ||
-    recruits.some((card) => !nonnegative(card.cost) || !nonnegative(card.strength)) ||
-    destinations.some((card) => !nonnegative(card.credits) || !nonnegative(card.prestige) || !Number.isSafeInteger(card.difficulty) || card.difficulty < 1) ||
+    recruits.some(
+      (card) => !nonnegative(card.cost) || !nonnegative(card.strength),
+    ) ||
+    destinations.some(
+      (card) =>
+        !nonnegative(card.credits) ||
+        !nonnegative(card.prestige) ||
+        !Number.isSafeInteger(card.difficulty) ||
+        card.difficulty < 1,
+    ) ||
     data.aliens.some((card) => !nonnegative(card.prestige)) ||
-    data.modules.some((card) => !nonnegative(card.cost) || !nonnegative(card.bonus)) ||
+    data.modules.some(
+      (card) => !nonnegative(card.cost) || !nonnegative(card.bonus),
+    ) ||
     data.planets.some((card) => card.kind !== 'planet') ||
     data.casinos.some((card) => card.kind !== 'casino') ||
-    data.encounters.some((card) => card.kind !== 'other'))
+    data.encounters.some((card) => card.kind !== 'other')
+  )
     throw new Error('Invalid expedition catalog.')
 
   function create(config: ExpeditionConfig): ExpeditionState {
     const seats = config.seats.map((seat) => seat.id)
-    if (seats.length < 2 || seats.length > 4 || new Set(seats).size !== seats.length ||
-      seats.some((id) => !id) || !Number.isSafeInteger(config.seed) ||
-      data.captains.length < seats.length || data.aliens.length < seats.length)
+    if (
+      seats.length < 2 ||
+      seats.length > 4 ||
+      new Set(seats).size !== seats.length ||
+      seats.some((id) => !id) ||
+      !Number.isSafeInteger(config.seed) ||
+      data.captains.length < seats.length ||
+      data.aliens.length < seats.length
+    )
       throw new Error('Invalid expedition configuration.')
     const state: ExpeditionState = {
-      rng: (config.seed >>> 0) || 0x6d2b79f5,
+      rng: config.seed >>> 0 || 0x6d2b79f5,
       round: 0,
       turn: 0,
       order: seats.map((_, i) => i),
@@ -192,14 +244,31 @@ export function expeditionRules(catalog: ExpeditionCatalog) {
       },
       last: null,
     }
-    state.captains = shuffle(state, data.captains.map((card) => card.id))
-    const aliens = shuffle(state, data.aliens.map((card) => card.id))
+    state.captains = shuffle(
+      state,
+      data.captains.map((card) => card.id),
+    )
+    const aliens = shuffle(
+      state,
+      data.aliens.map((card) => card.id),
+    )
     state.couches = seats.map((id, i) => ({
-      id, captain: null, capacity: 2, crew: [], modules: [], credits: 0,
-      prestige: 0, discoveries: 0, alien: aliens[i]!, revealed: false,
+      id,
+      captain: null,
+      capacity: 2,
+      crew: [],
+      modules: [],
+      credits: 0,
+      prestige: 0,
+      discoveries: 0,
+      alien: aliens[i]!,
+      revealed: false,
     }))
     for (const key of keys) {
-      state.decks[key].draw = shuffle(state, data[key].map((card) => card.id))
+      state.decks[key].draw = shuffle(
+        state,
+        data[key].map((card) => card.id),
+      )
       fill(state, key)
     }
     return state
@@ -208,14 +277,21 @@ export function expeditionRules(catalog: ExpeditionCatalog) {
     const couch = current(state)
     return state.phase !== 'finished' && couch ? [couch.id] : []
   }
-  function legalActions(state: ExpeditionState, actor: string): ExpeditionCommand[] {
+  function legalActions(
+    state: ExpeditionState,
+    actor: string,
+  ): ExpeditionCommand[] {
     const couch = current(state)
     if (!couch || couch.id !== actor || state.phase === 'finished') return []
     if (state.phase === 'draft')
       return state.captains.map((card) => ({ type: 'captain', card }))
     const actions: ExpeditionCommand[] = [{ type: 'pass' }]
     if (state.phase === 'encounter') {
-      for (const card of [...state.decks.planets.row, ...state.decks.casinos.row, ...state.decks.encounters.row]) {
+      for (const card of [
+        ...state.decks.planets.row,
+        ...state.decks.casinos.row,
+        ...state.decks.encounters.row,
+      ]) {
         if (find(destinations, card).kind === 'casino') {
           actions.push({ type: 'encounter', card, crew: null, mode: 'safe' })
           if (couch.credits >= 2)
@@ -224,13 +300,21 @@ export function expeditionRules(catalog: ExpeditionCatalog) {
           actions.push({ type: 'encounter', card, crew: null, mode: 'normal' })
           for (const member of couch.crew)
             if (member.fatigue < 2)
-              actions.push({ type: 'encounter', card, crew: member.id, mode: 'normal' })
+              actions.push({
+                type: 'encounter',
+                card,
+                crew: member.id,
+                mode: 'normal',
+              })
         }
       }
       return actions
     }
     if (couch.crew.length < couch.capacity)
-      for (const card of [...state.decks.crew.row, ...state.decks.redshirts.row])
+      for (const card of [
+        ...state.decks.crew.row,
+        ...state.decks.redshirts.row,
+      ])
         if (find(recruits, card).cost <= couch.credits)
           actions.push({ type: 'recruit', card })
     if (couch.capacity < MAX_SEATS && couch.credits >= 3 + couch.capacity)
@@ -243,21 +327,38 @@ export function expeditionRules(catalog: ExpeditionCatalog) {
       actions.push({ type: 'rest' })
     return actions
   }
-  function bonus(couch: Pick<Couch, 'captain' | 'modules'>, skill: Skill, crew: string | null) {
-    let n = couch.captain && find(data.captains, couch.captain).skill === skill ? 1 : 0
-    if (crew && find(recruits, crew).skill === skill) n += find(recruits, crew).strength
+  function bonus(
+    couch: Pick<Couch, 'captain' | 'modules'>,
+    skill: Skill,
+    crew: string | null,
+  ) {
+    let n =
+      couch.captain && find(data.captains, couch.captain).skill === skill
+        ? 1
+        : 0
+    if (crew && find(recruits, crew).skill === skill)
+      n += find(recruits, crew).strength
     for (const id of couch.modules) {
       const module = find(data.modules, id)
       if (module.skill === skill) n += module.bonus
     }
     return n
   }
-  function apply(previous: ExpeditionState, actor: string, command: ExpeditionCommand): ExpeditionState {
-    const selected = legalActions(previous, actor).find((action) => commandKey(action) === commandKey(command))
+  function apply(
+    previous: ExpeditionState,
+    actor: string,
+    command: ExpeditionCommand,
+  ): ExpeditionState {
+    const selected = legalActions(previous, actor).find(
+      (action) => commandKey(action) === commandKey(command),
+    )
     if (!selected) throw new Error('Illegal expedition command.')
     const state = structuredClone(previous)
     const couch = current(state)!
-    const last: NonNullable<ExpeditionState['last']> = { actor, action: selected.type }
+    const last: NonNullable<ExpeditionState['last']> = {
+      actor,
+      action: selected.type,
+    }
     state.last = last
     if (selected.type === 'captain') {
       couch.captain = selected.card
@@ -275,12 +376,19 @@ export function expeditionRules(catalog: ExpeditionCatalog) {
       if (selected.type === 'encounter') {
         const target = find(destinations, selected.card)
         const roll = selected.mode === 'safe' ? 0 : random(state, 6) + 1
-        const success = selected.mode === 'safe' || (selected.mode === 'wager'
-          ? roll >= 4
-          : roll + bonus(couch, target.skill, selected.crew) >= target.difficulty)
+        const success =
+          selected.mode === 'safe' ||
+          (selected.mode === 'wager'
+            ? roll >= 4
+            : roll + bonus(couch, target.skill, selected.crew) >=
+              target.difficulty)
         if (selected.mode === 'wager') couch.credits -= 2
         const member = couch.crew.find((entry) => entry.id === selected.crew)
-        if (member) member.fatigue = Math.min(2, member.fatigue + (target.hazardous && !success ? 2 : 1))
+        if (member)
+          member.fatigue = Math.min(
+            2,
+            member.fatigue + (target.hazardous && !success ? 2 : 1),
+          )
         last.card = target.id
         last.roll = roll
         last.success = success
@@ -297,7 +405,15 @@ export function expeditionRules(catalog: ExpeditionCatalog) {
             }
           }
         }
-        take(state, target.kind === 'planet' ? 'planets' : target.kind === 'casino' ? 'casinos' : 'encounters', target.id)
+        take(
+          state,
+          target.kind === 'planet'
+            ? 'planets'
+            : target.kind === 'casino'
+              ? 'casinos'
+              : 'encounters',
+          target.id,
+        )
       }
       state.phase = 'outfit'
       return state
@@ -306,7 +422,11 @@ export function expeditionRules(catalog: ExpeditionCatalog) {
       const member = find(recruits, selected.card)
       couch.credits -= member.cost
       couch.crew.push({ id: member.id, fatigue: 0 })
-      take(state, data.crew.some((card) => card.id === member.id) ? 'crew' : 'redshirts', member.id)
+      take(
+        state,
+        data.crew.some((card) => card.id === member.id) ? 'crew' : 'redshirts',
+        member.id,
+      )
       last.card = member.id
     } else if (selected.type === 'module') {
       const module = find(data.modules, selected.card)
@@ -353,26 +473,56 @@ export function expeditionRules(catalog: ExpeditionCatalog) {
       })),
       alienClue: viewer.revealed ? null : find(data.aliens, viewer.alien).clue,
       captains: [...state.captains],
-      rows: Object.fromEntries(keys.map((key) => [key, [...state.decks[key].row]])),
+      rows: Object.fromEntries(
+        keys.map((key) => [key, [...state.decks[key].row]]),
+      ),
       last: state.last ? { ...state.last } : null,
       result: terminalResult(state),
     }
   }
-  function cpuChoice(view: ReturnType<typeof playerView>, legal: readonly ExpeditionCommand[], strategy: 'crew' | 'modules' | 'balanced' = 'balanced'): ExpeditionCommand {
+  function cpuChoice(
+    view: ReturnType<typeof playerView>,
+    legal: readonly ExpeditionCommand[],
+    strategy: 'crew' | 'modules' | 'balanced' = 'balanced',
+  ): ExpeditionCommand {
     const couch = view.couches.find((entry) => entry.id === view.viewer)!
     const estimate = (action: ExpeditionCommand): number => {
-      if (action.type === 'captain') return find(data.captains, action.card).credits
+      if (action.type === 'captain')
+        return find(data.captains, action.card).credits
       if (action.type === 'encounter') {
         const target = find(destinations, action.card)
         if (action.mode === 'safe') return target.credits * 0.6
         if (action.mode === 'wager') return target.prestige * 0.5
-        const odds = Math.max(0, Math.min(6, 7 + bonus(couch, target.skill, action.crew) - target.difficulty)) / 6
-        return odds * (target.prestige + target.credits * 0.6) - (action.crew ? 0.15 : 0)
+        const odds =
+          Math.max(
+            0,
+            Math.min(
+              6,
+              7 + bonus(couch, target.skill, action.crew) - target.difficulty,
+            ),
+          ) / 6
+        return (
+          odds * (target.prestige + target.credits * 0.6) -
+          (action.crew ? 0.15 : 0)
+        )
       }
-      if (action.type === 'recruit') return (strategy === 'crew' ? 6 : 3) + find(recruits, action.card).strength
-      if (action.type === 'module') return (strategy === 'modules' ? 6 : 3) + find(data.modules, action.card).bonus
-      if (action.type === 'expand') return couch.crew.length === couch.capacity && view.round < ROUNDS ? (strategy === 'crew' ? 9 : 3) : -1
-      if (action.type === 'rest') return couch.crew.filter((entry) => entry.fatigue === 2).length * 3
+      if (action.type === 'recruit')
+        return (
+          (strategy === 'crew' ? 6 : 3) + find(recruits, action.card).strength
+        )
+      if (action.type === 'module')
+        return (
+          (strategy === 'modules' ? 6 : 3) +
+          find(data.modules, action.card).bonus
+        )
+      if (action.type === 'expand')
+        return couch.crew.length === couch.capacity && view.round < ROUNDS
+          ? strategy === 'crew'
+            ? 9
+            : 3
+          : -1
+      if (action.type === 'rest')
+        return couch.crew.filter((entry) => entry.fatigue === 2).length * 3
       return 0
     }
     if (!legal.length) throw new Error('No legal CPU action.')
@@ -382,6 +532,13 @@ export function expeditionRules(catalog: ExpeditionCatalog) {
     game: 'game-of-captains',
     rulesVersion: 'expedition-1',
     contentVersion: 'prototype-1',
-    create, activeSeats, legalActions, commandKey, apply, playerView, terminalResult, cpuChoice,
+    create,
+    activeSeats,
+    legalActions,
+    commandKey,
+    apply,
+    playerView,
+    terminalResult,
+    cpuChoice,
   }
 }

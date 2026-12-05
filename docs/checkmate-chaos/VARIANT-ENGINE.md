@@ -26,3 +26,18 @@ Fixtures cover representative legal/illegal targets for all board families,
 original rook rights, mirrored pawn movement, immutability and check safety.
 Individual cards, ongoing rules, full-turn legality, deterministic replay
 and terminal detection remain to be integrated and tested.
+
+## Ongoing effects and atomic board turns
+
+The slot layer installs, replaces, retires and expires public card instances.
+Two slots per controller; same-key overlapping effects and duplicate scenario
+rules cannot stack. Temporary effects expire two plies after installation.
+The variant move generator shares orthodox pseudo-moves and Chess960 castling
+geometry, then applies restrictions, movement grants, explicit pawn eligibility
+and variant-aware check tests. The complete board/rule transition performs
+card preparation, normal move, mandatory pawn placement and expiry atomically.
+The card-zone caller must validate ownership and commit draw/discard only after
+success. No card-zone authority, legal complete-turn enumeration across all
+cards, terminal evaluation, seeded replay or exhaustive individual card tests
+are supplied by this layer yet. Test these before closing t-004. No runtime
+or UI acceptance is claimed by source changes alone.

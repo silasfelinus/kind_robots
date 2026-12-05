@@ -8,6 +8,7 @@ on:
       - 'utils/scripts/verifyCheckmateChaosChess.test.ts'
       - 'utils/scripts/verifyCheckmateChaosCards.test.ts'
       - 'utils/scripts/verifyCheckmateChaosBoardEffects.test.ts'
+      - 'utils/scripts/verifyCheckmateChaosVariantTurns.test.ts'
       - 'utils/scripts/verifyCheckmateChaosCollection.test.ts'
       - 'utils/scripts/verifyCheckmateChaosAccountCollection.test.ts'
       - 'server/utils/checkmateChaosCollection.ts'
@@ -22,6 +23,7 @@ on:
       - 'utils/scripts/verifyCheckmateChaosChess.test.ts'
       - 'utils/scripts/verifyCheckmateChaosCards.test.ts'
       - 'utils/scripts/verifyCheckmateChaosBoardEffects.test.ts'
+      - 'utils/scripts/verifyCheckmateChaosVariantTurns.test.ts'
       - 'utils/scripts/verifyCheckmateChaosCollection.test.ts'
       - 'utils/scripts/verifyCheckmateChaosAccountCollection.test.ts'
       - 'server/utils/checkmateChaosCollection.ts'
@@ -63,5 +65,7 @@ jobs:
         run: npx tsx utils/scripts/verifyCheckmateChaosBoardEffects.test.ts
       - name: Account collection CAS fixtures
         run: npx tsx utils/scripts/verifyCheckmateChaosAccountCollection.test.ts
+      - name: Ongoing rule and variant turn fixtures
+        run: npx tsx utils/scripts/verifyCheckmateChaosVariantTurns.test.ts
       - name: Preserve Chessweeper engine behavior
         run: npm run test:chessweeper-seeded

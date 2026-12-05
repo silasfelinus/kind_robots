@@ -96,36 +96,39 @@ const bundle = await build({
     {
       name: 'memory-choking-browser',
       setup(builder) {
-        builder.onLoad({ filter: /\.vue$/, namespace: 'file' }, ({ path: filename }) => {
-          const source = readFileSync(filename, 'utf8')
-          const { descriptor, errors } = parse(source, { filename })
-          assert.deepEqual(errors, [])
-          const id = 'data-v-' + scopedStyles.length
-          const script = compileScript(descriptor, {
-            id,
-            inlineTemplate: true,
-            genDefaultAs: '__sfc__',
-          })
-          for (const style of descriptor.styles) {
-            const compiled = compileStyle({
-              source: style.content,
-              filename,
+        builder.onLoad(
+          { filter: /\.vue$/, namespace: 'file' },
+          ({ path: filename }) => {
+            const source = readFileSync(filename, 'utf8')
+            const { descriptor, errors } = parse(source, { filename })
+            assert.deepEqual(errors, [])
+            const id = 'data-v-' + scopedStyles.length
+            const script = compileScript(descriptor, {
               id,
-              scoped: style.scoped,
+              inlineTemplate: true,
+              genDefaultAs: '__sfc__',
             })
-            assert.deepEqual(compiled.errors, [])
-            scopedStyles.push(compiled.code)
-          }
-          return {
-            contents:
-              script.content +
-              '\n__sfc__.__scopeId = ' +
-              JSON.stringify(id) +
-              '\nexport default __sfc__',
-            loader: 'ts',
-            resolveDir: path.dirname(filename),
-          }
-        })
+            for (const style of descriptor.styles) {
+              const compiled = compileStyle({
+                source: style.content,
+                filename,
+                id,
+                scoped: style.scoped,
+              })
+              assert.deepEqual(compiled.errors, [])
+              scopedStyles.push(compiled.code)
+            }
+            return {
+              contents:
+                script.content +
+                '\n__sfc__.__scopeId = ' +
+                JSON.stringify(id) +
+                '\nexport default __sfc__',
+              loader: 'ts',
+              resolveDir: path.dirname(filename),
+            }
+          },
+        )
         // Isolate account/navigation services and the unrelated Chronicle modal.
         // The sea, dungeon, header teleport and choice cards are real SFCs.
         builder.onResolve(

@@ -8,3 +8,28 @@ export function isSlimeCityInstallRoute(path: string): boolean {
     normalized === '/play/slime-city' || normalized === '/play/slime-city-pvp'
   )
 }
+
+export const SLIME_CITY_APP_LAUNCH = '/play/slime-city?app=slime-city'
+
+export function isSlimeCityAppLaunch(path: string, marker: unknown): boolean {
+  return isSlimeCityInstallRoute(path) && marker === 'slime-city'
+}
+
+export function slimeCityLoginTarget(fullPath: string): string {
+  const base = 'https://kindrobots.invalid'
+  let target = SLIME_CITY_APP_LAUNCH
+  if (fullPath.startsWith('/') && !fullPath.startsWith('//')) {
+    try {
+      const url = new URL(fullPath, base)
+      if (url.origin === base && isSlimeCityInstallRoute(url.pathname)) {
+        url.searchParams.set('app', 'slime-city')
+        target = url.pathname + url.search + url.hash
+      }
+    } catch {}
+  }
+  return '/login?returnTo=' + encodeURIComponent(target)
+}
+
+export function isSlimeCityNotificationLink(path: string | null | undefined) {
+  return typeof path === 'string' && isSlimeCityInstallRoute(path.split(/[?#]/)[0] ?? '')
+}

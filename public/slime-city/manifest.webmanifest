@@ -3,7 +3,7 @@
   "name": "Slime City",
   "short_name": "Slime City",
   "description": "Six crews fight for a grungy neon megacity in fast illustrated card battles.",
-  "start_url": "/play/slime-city",
+  "start_url": "/play/slime-city?app=slime-city",
   "scope": "/play/slime-city",
   "display": "standalone",
   "theme_color": "#18121e",

@@ -57,13 +57,16 @@
       <butterfly-layer class="pointer-events-none fixed inset-0 z-60" />
       <fx-clear-all />
       <achievement-popup />
-      <first-launch-intro />
+      <first-launch-intro v-if="!slimeCityStandalone" />
     </ClientOnly>
 
     <section
       class="relative flex h-full min-h-0 w-full flex-col overflow-hidden rounded-2xl p-3 sm:p-4"
     >
-      <workspace-header class="relative z-30" />
+      <workspace-header
+        class="relative z-30"
+        :slime-city-standalone="slimeCityStandalone"
+      />
 
       <section class="relative z-10 min-h-0 flex-1 overflow-hidden">
         <!--
@@ -183,7 +186,7 @@
       >
         <Transition name="kr-hand-slide">
           <div
-            v-if="handOpen"
+            v-if="footerOpen"
             class="pointer-events-auto min-w-0 w-full flex-1"
             :style="{ height: 'var(--hand-panel-h)' }"
           >
@@ -240,10 +243,13 @@ import {
 } from '@/utils/sharePreview'
 import { gameLinkPreviewMeta } from '@/utils/gameLinkPreview'
 import {
+  isSlimeCityAppLaunch,
   isSlimeCityInstallRoute,
   SLIME_CITY_MANIFEST,
   SLIME_CITY_TOUCH_ICON,
 } from '@/utils/slimeCity/installIdentity'
+
+import { useSlimeCityInstallStore } from '@/stores/slimeCityInstall'
 
 const pageStore = usePageStore()
 
@@ -268,6 +274,16 @@ const route = useRoute()
 const slimeCityInstallRoute = computed(() =>
   isSlimeCityInstallRoute(route.path),
 )
+const installStore = useSlimeCityInstallStore()
+const appLaunch = computed(() =>
+  isSlimeCityAppLaunch(route.path, route.query.app),
+)
+const slimeCityStandalone = computed(
+  () => slimeCityInstallRoute.value && (appLaunch.value || installStore.active),
+)
+watch(appLaunch, (launch) => {
+  if (launch) installStore.activate()
+}, { immediate: true })
 
 useHead(
   computed(() => ({
@@ -383,7 +399,7 @@ const sheetWidth = computed(() => {
   return isXl.value ? SHEET_W_XL : SHEET_W_MD
 })
 
-const footerOpen = computed(() => handOpen.value)
+const footerOpen = computed(() => handOpen.value && !slimeCityStandalone.value)
 
 /**
  * What the hand reports it actually needs. HAND_PANEL_H is only the fallback
@@ -408,7 +424,7 @@ const shellVars = computed<CSSProperties>(() => {
     // Same measured height as --footer-h: the slot the hand sits in and the
     // padding the page reserves for it must be the same number, or the
     // difference shows up as dead space.
-    '--hand-panel-h': handOpen.value ? footerHeight.value : '0px',
+    '--hand-panel-h': footerHeight.value,
     '--footer-gap': '0px',
   } as CSSProperties
 })
@@ -450,7 +466,9 @@ watch(
 
 watch(
   () => [userStore.user?.id, userStore.isGuest] as const,
-  () => introStore.maybeAutoOpen(),
+  () => {
+    if (!slimeCityStandalone.value) introStore.maybeAutoOpen()
+  },
   { immediate: true },
 )
 
@@ -559,6 +577,7 @@ useHead(
 )
 
 onMounted(async () => {
+  installStore.hydrate()
   stopLayoutViewport = watchLayoutViewportHeight(window)
   pageStore.initialize()
   await navStore.initialize()

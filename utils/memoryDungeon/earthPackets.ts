@@ -245,8 +245,8 @@ export function earthPacketLedgers(
     if (Object.hasOwn(LETTER_CHOICES, packet.scene)) {
       const scene = packet.scene as LetterScene
       // Explicit packet decisions take precedence over the old library proxy.
-      delete letters.decisions[scene]
-      letters = chooseLetter(letters, scene, choice)
+      const { [scene]: _previous, ...decisions } = letters.decisions
+      letters = chooseLetter({ ...letters, decisions }, scene, choice)
     } else {
       train.push({
         world: packet.world,

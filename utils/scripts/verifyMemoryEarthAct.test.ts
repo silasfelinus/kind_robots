@@ -564,9 +564,10 @@ assert.match(stage, /earth\.travel\(tile\.key\)/)
 assert.match(stage, /earth\.choose\(choice\.id\)/)
 // 2026-11-20 PT: the stage loads its scene plate directly and keeps the
 // pending badge only when the plate fails to load (no manifest step).
-assert.match(stage, /:src="earth\.current\.sceneArt\.path"/)
-assert.match(stage, /@error="failedArt\.add\(earth\.current\.sceneArt\.path\)"/)
-assert.match(stage, /v-if="failedArt\.has\(earth\.current\.sceneArt\.path\)"/)
+assert.match(stage, /:src="stageArt"/)
+assert.match(stage, /return earth\.current\?\.sceneArt\.path \?\? ''/)
+assert.match(stage, /@error="failedArt\.add\(stageArt\)"/)
+assert.match(stage, /v-if="failedArt\.has\(stageArt\)"/)
 const hand = readFileSync(
   'components/memory-dungeon/memory-dungeon-choice-hand.vue',
   'utf8',

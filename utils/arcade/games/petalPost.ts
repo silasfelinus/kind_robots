@@ -1598,35 +1598,35 @@ class PetalPost implements ArcadeGameInstance {
   }
 
   private moveHazard(h: Hazard, tick: number, bx: number, by: number) {
-  // Things only start moving once they are nearly on screen.
-  const sy = h.y - (by - BOT_Y)
-  if (sy > -40) {
-    const phase = (tick + Math.floor(Math.abs(h.y))) % 180
-    if (h.kind === 'crossing') h.vx = phase >= 60 && phase < 145 ? 1.4 : 0
-    if (h.kind === 'van') h.vx = phase >= 70 && phase < 115 ? 1.1 : 0
-    if (h.kind === 'pigeons') h.vx = phase >= 65 ? 1.7 : 0
-    if (h.kind === 'bubbles') h.vx = 0.65
-    if (h.kind === 'trolley') h.vx = 0.38
-    if (h.kind === 'goat') h.vx = phase >= 70 && phase < 105 ? -1.1 : 0
-    if (h.kind === 'sled') h.vx = phase >= 70 && phase < 120 ? -2.2 : 0
-    if (h.kind === 'carols') h.vx = -0.22
-    if (h.kind === 'apple' && phase === 75) h.vy = 0.6
-    if (h.kind === 'snowball' && phase >= 75 && phase < 115) h.vx = -1.45
-    h.x += h.vx
-    h.y += h.vy
-    if (h.kind === 'puppy' && Math.abs(h.y - by) < 60) {
-      if (this.depot.bell) {
-        h.gone = true
-        return
+    // Things only start moving once they are nearly on screen.
+    const sy = h.y - (by - BOT_Y)
+    if (sy > -40) {
+      const phase = (tick + Math.floor(Math.abs(h.y))) % 180
+      if (h.kind === 'crossing') h.vx = phase >= 60 && phase < 145 ? 1.4 : 0
+      if (h.kind === 'van') h.vx = phase >= 70 && phase < 115 ? 1.1 : 0
+      if (h.kind === 'pigeons') h.vx = phase >= 65 ? 1.7 : 0
+      if (h.kind === 'bubbles') h.vx = 0.65
+      if (h.kind === 'trolley') h.vx = 0.38
+      if (h.kind === 'goat') h.vx = phase >= 70 && phase < 105 ? -1.1 : 0
+      if (h.kind === 'sled') h.vx = phase >= 70 && phase < 120 ? -2.2 : 0
+      if (h.kind === 'carols') h.vx = -0.22
+      if (h.kind === 'apple' && phase === 75) h.vy = 0.6
+      if (h.kind === 'snowball' && phase >= 75 && phase < 115) h.vx = -1.45
+      h.x += h.vx
+      h.y += h.vy
+      if (h.kind === 'puppy' && Math.abs(h.y - by) < 60) {
+        if (this.depot.bell) {
+          h.gone = true
+          return
+        }
+        h.x += Math.sign(bx - h.x) * 0.7
+        h.y += 0.25
       }
-      h.x += Math.sign(bx - h.x) * 0.7
-      h.y += 0.25
+      if (h.kind === 'kite')
+        h.x = SIDEWALK + 22 + Math.sin((tick + h.y) / 18) * 20
+      if (h.kind === 'cat' && (h.x < SIDEWALK || h.x > STREET_R - 10))
+        h.vx = -h.vx
     }
-    if (h.kind === 'kite')
-      h.x = SIDEWALK + 22 + Math.sin((tick + h.y) / 18) * 20
-    if (h.kind === 'cat' && (h.x < SIDEWALK || h.x > STREET_R - 10))
-      h.vx = -h.vx
-  }
   }
 
   private updateHazards() {
@@ -2232,7 +2232,10 @@ class PetalPost implements ArcadeGameInstance {
       } else inertia = steer
       const index = this.street.findIndex((s) => -y < s.end)
       const narrow = index < 0 || index >= 48 ? 5 : 0
-      x = Math.max(MIN_X + narrow, Math.min(MAX_X - narrow, x + inertia * STEER))
+      x = Math.max(
+        MIN_X + narrow,
+        Math.min(MAX_X - narrow, x + inertia * STEER),
+      )
       speed = slopeSpeed(
         brake
           ? Math.max(MIN_SPEED, speed - 0.05)
@@ -2326,7 +2329,15 @@ class PetalPost implements ArcadeGameInstance {
       const preferred = want
       const preferredBrake = brake
       let best = -Infinity
-      for (const lane of [preferred, this.bx, low + 2, 106, 128, 150, high - 2]) {
+      for (const lane of [
+        preferred,
+        this.bx,
+        low + 2,
+        106,
+        128,
+        150,
+        high - 2,
+      ]) {
         const x = Math.max(low, Math.min(high, lane))
         for (const slow of [preferredBrake, !preferredBrake]) {
           const risk = this.grandPilotClearance(x, slow, hazards)

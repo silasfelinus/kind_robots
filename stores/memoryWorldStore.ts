@@ -180,7 +180,7 @@ import {
   type WeaponId,
 } from '~/utils/memoryDungeon/combat'
 import {
-  COMBAT_PAIRS,
+  combatRoomPairs,
   COMBAT_ROOMS,
   HOUSE_DUEL_ROOMS,
   isCombatRoom,
@@ -2376,7 +2376,7 @@ export const useMemoryWorldStore = defineStore('memoryWorld', () => {
     loading.value = true
     const ticket = ++roomEpoch
     try {
-      const required = isCombatRoom(roomId) ? COMBAT_PAIRS : 3
+      const required = isCombatRoom(roomId) ? combatRoomPairs(roomId) : 3
       const paths = await resolveMemoryDungeonDeck(deck.value, required)
       if (ticket !== roomEpoch) return
       if (new Set(paths).size < required) {

@@ -97,10 +97,12 @@
       class="flex min-h-0 flex-1 items-center justify-center [container-type:size]"
     >
       <div
-        class="grid aspect-square gap-1.5 sm:gap-2"
+        class="grid gap-1.5 sm:gap-2"
         :style="{
-          width: 'min(100cqw, 100cqh)',
+          aspectRatio: `${fight.cols} / ${fight.rows}`,
+          width: `min(100cqw, ${(100 * fight.cols) / fight.rows}cqh)`,
           gridTemplateColumns: `repeat(${fight.cols}, minmax(0, 1fr))`,
+          gridTemplateRows: `repeat(${fight.rows}, minmax(0, 1fr))`,
         }"
         role="grid"
         :aria-label="`${fight.rows} by ${fight.cols} memory board. Arrow keys move, Enter acts, R rotates, Escape returns to Scout.`"

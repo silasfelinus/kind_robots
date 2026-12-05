@@ -27,6 +27,7 @@ export type CombatRoom = {
   enemy: { name: string; hp: number; attack: number; every: number }
   playerHp: number
   focus: number
+  board?: { rows: number; cols: number }
   /** Tools on the weapon bar, after Scout (which every fight has). */
   loadout: WeaponId[]
   intro: string
@@ -103,12 +104,13 @@ export const COMBAT_ROOMS: Record<CombatRoomId, CombatRoom> = {
       'A tall thin figure in armor of overlapping stiff paper sheets and an ink-stained black coat sweeps one paper gauntlet across a stone archive hall. A grid of glowing pale squares hangs in the air before it, two columns lit brighter. Loose paper slips swirl around its feet. Cold blue light. Low-angle wide shot. Hand-painted gouache and ink illustration, warm candlelight and deep green shadows.',
   },
   'twinned-guard': {
-    enemy: { name: 'Twinned Guard', hp: 14, attack: 2, every: 5 },
-    playerHp: 8,
+    enemy: { name: 'Twinned Guard', hp: 20, attack: 2, every: 5 },
+    playerHp: 10,
     focus: 3,
+    board: { rows: 4, cols: 6 },
     loadout: ['twinblade', 'spear', 'staff', 'lantern'],
     intro:
-      'The Twinned Guard stand back to back, each shielding the other. Their blows are slow and heavy, and only matched pairs get past both shields.',
+      'The Twinned Guard spread their defenses across a wider board. Their blows are slow and heavy, and only matched pairs get past both shields.',
     artPrompt:
       'Two identical guardians in armor of rootwood and brass stand back to back in a stone hall, each holding a tall shield across the other. Between them, pairs of glowing matching tiles hover in the air. One raises a heavy mace. Cold light from a high window. Medium-wide shot. Hand-painted gouache and ink illustration, warm candlelight and deep green shadows.',
   },
@@ -144,6 +146,15 @@ export const COMBAT_ROOMS: Record<CombatRoomId, CombatRoom> = {
     artPrompt:
       'An empty suit of polished royal plate armor with a thin gold circlet on its helm stands upright on a rocky ridge beside an ancient signal fire, one gauntlet raised to strike, its open visor showing a hollow dark interior. An old sentinel in a worn grey cloak watches from behind a boulder. A huge moon hangs behind them. Low-angle wide shot. Hand-painted gouache and ink illustration under cold violet moonlight with silver-blue shadows.',
   },
+}
+
+export function combatRoomBoard(roomId: CombatRoomId) {
+  return COMBAT_ROOMS[roomId].board ?? { rows: COMBAT_ROWS, cols: COMBAT_COLS }
+}
+
+export function combatRoomPairs(roomId: CombatRoomId): number {
+  const { rows, cols } = combatRoomBoard(roomId)
+  return (rows * cols) / 2
 }
 
 /** Optional House duels each launch their own authored enemy. */
@@ -186,13 +197,12 @@ export function startCombatRoom(
   return {
     state: createCombat({
       seed,
-      rows: COMBAT_ROWS,
-      cols: COMBAT_COLS,
+      ...combatRoomBoard(roomId),
       enemy: room.enemy,
       playerHp: room.playerHp,
       focus: room.focus,
     }),
-    images: images.slice(0, COMBAT_PAIRS),
+    images: images.slice(0, combatRoomPairs(roomId)),
   }
 }
 
@@ -207,20 +217,27 @@ export function restoreBriarCombat(
   if (!state || !Array.isArray(saved.images)) return null
   if (roomId) {
     const room = COMBAT_ROOMS[roomId]
+    if (!room) return null
+    const board = combatRoomBoard(roomId)
+    const legacyGuard =
+      roomId === 'twinned-guard' &&
+      state.rows === COMBAT_ROWS &&
+      state.cols === COMBAT_COLS &&
+      state.enemy.maxHp === 14
+    const playerHp = legacyGuard ? 8 : room.playerHp
     if (
-      !room ||
-      state.rows !== COMBAT_ROWS ||
-      state.cols !== COMBAT_COLS ||
+      (!legacyGuard &&
+        (state.rows !== board.rows || state.cols !== board.cols)) ||
       state.enemy.name !== room.enemy.name ||
-      state.enemy.maxHp !== room.enemy.hp ||
+      state.enemy.maxHp !== (legacyGuard ? 14 : room.enemy.hp) ||
       state.enemy.attack !== room.enemy.attack ||
       state.enemy.every !== room.enemy.every ||
       state.enemy.beatsLeft < 1 ||
       state.enemy.beatsLeft > room.enemy.every ||
-      state.playerHp > room.playerHp ||
+      state.playerHp > playerHp ||
       state.focus > room.focus ||
       (state.history !== undefined &&
-        (state.history.initialPlayerHp !== room.playerHp ||
+        (state.history.initialPlayerHp !== playerHp ||
           state.history.initialFocus !== room.focus ||
           state.history.actions.some(
             (action) =>

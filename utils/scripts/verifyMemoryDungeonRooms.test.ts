@@ -21,6 +21,8 @@ import {
 import {
   COMBAT_PAIRS,
   COMBAT_ROOMS,
+  combatRoomBoard,
+  combatRoomPairs,
   HOUSE_DUEL_ROOMS,
   isCombatRoom,
   isHouseDuelOrigin,
@@ -163,19 +165,64 @@ assert.equal(
 for (const [id, room] of Object.entries(COMBAT_ROOMS)) {
   for (const weapon of room.loadout)
     assert.ok(
-      legalMasks({ rows: 4, cols: 4 }, weapon).length > 0,
+      legalMasks(combatRoomBoard(id as keyof typeof COMBAT_ROOMS), weapon)
+        .length > 0,
       `${id}: ${weapon} fits the board`,
     )
   assert.ok(
     room.focus >= Math.min(...room.loadout.map((w) => WEAPONS[w].focusCost)),
   )
 }
-const images = Array.from({ length: 10 }, (_, i) => `/img/${i}.webp`)
+const images = Array.from({ length: 12 }, (_, i) => `/img/${i}.webp`)
 const fresh = startCombatRoom('vault-2', 42, images)
 assert.equal(fresh.state.rows * fresh.state.cols, 16)
 assert.equal(fresh.images.length, 8, 'one image per pair')
 assert.equal(fresh.state.enemy.name, 'Rootbound Warden')
 assert.deepEqual(startCombatRoom('vault-2', 42, images), fresh, 'seeded')
+
+const guard = startCombatRoom('twinned-guard', 42, images)
+assert.equal(guard.state.rows, 4)
+assert.equal(guard.state.cols, 6)
+assert.equal(guard.images.length, 12)
+assert.equal(guard.state.enemy.maxHp, 20)
+assert.equal(combatRoomPairs('twinned-guard'), 12)
+assert.ok(restoreBriarCombat(guard, 'twinned-guard'))
+assert.equal(
+  restoreBriarCombat({ ...guard, images: images.slice(0, 8) }, 'twinned-guard'),
+  null,
+)
+assert.equal(restoreBriarCombat(guard, 'vault-2'), null)
+
+const oldGuard = {
+  state: createCombat({
+    seed: 42,
+    rows: 4,
+    cols: 4,
+    enemy: { name: 'Twinned Guard', hp: 14, attack: 2, every: 5 },
+    playerHp: 8,
+    focus: 3,
+  }),
+  images: images.slice(0, 8),
+}
+assert.ok(restoreBriarCombat(oldGuard, 'twinned-guard'))
+assert.equal(
+  restoreBriarCombat(
+    {
+      ...oldGuard,
+      state: createCombat({
+        seed: 42,
+        rows: 4,
+        cols: 4,
+        enemy: { name: 'Twinned Guard', hp: 14, attack: 2, every: 5 },
+        playerHp: 10,
+        focus: 3,
+      }),
+    },
+    'twinned-guard',
+  ),
+  null,
+  'legacy guard saves cannot claim the expanded health allowance',
+)
 
 // 3. Narration: one plain sentence per action, with coordinates.
 assert.equal(cellName({ row: 3, col: 1 }), 'B4')
@@ -564,7 +611,7 @@ assert.equal(
 )
 assert.equal(noFight.combat, null)
 assert.equal(newBriarSave().combat, null)
-// Every authored room restores its own enemy and original 4x4 board, never
+// Every authored room restores its own enemy and board, never
 // another room's enemy or inflated stats from a modified checkpoint.
 for (const roomId of Object.keys(
   COMBAT_ROOMS,
@@ -694,6 +741,8 @@ assert.match(
   'Lantern replaces Peek in fights',
 )
 assert.match(board, /role="grid"/)
+assert.ok(board.includes('aspectRatio: `${fight.cols} / ${fight.rows}`'))
+assert.ok(store.includes('combatRoomPairs(roomId)'))
 assert.match(board, /role="gridcell"/)
 assert.match(board, /aria-live="polite"/)
 assert.match(board, /aria-keyshortcuts="R"/)
@@ -897,7 +946,10 @@ for (const roomId of Object.keys(
       'victory',
       `${roomId}/${seed}: a perfect-memory player should win within 32 turns`,
     )
-    assert.ok(actions <= 8, `${roomId}/${seed}: no extra turns after victory`)
+    assert.ok(
+      actions <= combatRoomPairs(roomId),
+      `${roomId}/${seed}: no extra turns after victory`,
+    )
   }
 }
 

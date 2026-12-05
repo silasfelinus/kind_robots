@@ -528,3 +528,14 @@ assert.equal(
   3,
 )
 assert.deepEqual(kept.rolePoints, { love: 1 })
+
+assert.ok(
+  fromRoot('components/superfamous/superfamous-versus.vue').includes(
+    '<superfamous-city-versus',
+  ),
+)
+assert.ok(
+  fromRoot('components/superfamous/superfamous-city-versus.vue').includes(
+    '<superfamous-city-board',
+  ),
+)

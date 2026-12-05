@@ -178,9 +178,17 @@ try {
     page.on('pageerror', (error) => errors.push(error.message))
     await page.route('https://memory.test/**', (route) => {
       if (route.request().resourceType() === 'document')
-        return route.fulfill({ status: 200, contentType: 'text/html', body: html })
+        return route.fulfill({
+          status: 200,
+          contentType: 'text/html',
+          body: html,
+        })
       if (route.request().resourceType() === 'image')
-        return route.fulfill({ status: 200, contentType: 'image/png', body: fixture })
+        return route.fulfill({
+          status: 200,
+          contentType: 'image/png',
+          body: fixture,
+        })
       return route.fulfill({ status: 404, body: '' })
     })
     try {
@@ -191,7 +199,9 @@ try {
       const snapshot = () => page.evaluate(() => window.__earth.snapshot())
       const toggle = page.getByTestId('memory-earth-packet-toggle')
       const stage = page.getByTestId('memory-earth-act')
-      const packetCards = page.locator('[data-testid^="memory-earth-packet-choice-"]')
+      const packetCards = page.locator(
+        '[data-testid^="memory-earth-packet-choice-"]',
+      )
 
       await page.goto('https://memory.test/')
       await ready()
@@ -208,7 +218,10 @@ try {
       ]
       for (const [index, [key, id]] of scenes.entries()) {
         if (index === 4) await page.evaluate(() => window.__earth.enterNight())
-        assert.equal(await page.evaluate((key) => window.__earth.reach(key), key), key)
+        assert.equal(
+          await page.evaluate((key) => window.__earth.reach(key), key),
+          key,
+        )
         await toggle.waitFor()
         const before = await snapshot()
         await toggle.click()
@@ -219,7 +232,11 @@ try {
         if (index === 0) {
           await page.reload()
           await ready()
-          assert.deepEqual(await snapshot(), before, 'opening a packet commits nothing')
+          assert.deepEqual(
+            await snapshot(),
+            before,
+            'opening a packet commits nothing',
+          )
           await toggle.click()
           await packetCards.first().waitFor()
         }
@@ -231,7 +248,8 @@ try {
             width: rect.width,
             height: rect.height,
             overflow: el.scrollWidth - el.clientWidth,
-            pageOverflow: document.documentElement.scrollHeight - window.innerHeight,
+            pageOverflow:
+              document.documentElement.scrollHeight - window.innerHeight,
           }
         })
         assert.ok(geometry.width > 0 && geometry.width <= width)
@@ -243,14 +261,29 @@ try {
           await card.focus()
           await card.press('Enter')
         }
-        await page.waitForFunction((id) => window.__earth.earth.packetChoice?.id === id, id)
+        await page.waitForFunction(
+          (id) => window.__earth.earth.packetChoice?.id === id,
+          id,
+        )
         const after = await snapshot()
-        assert.deepEqual(after.primary, before.primary, 'packet does not alter primary encounter')
+        assert.deepEqual(
+          after.primary,
+          before.primary,
+          'packet does not alter primary encounter',
+        )
         await page.reload()
         await ready()
-        assert.deepEqual(await snapshot(), after, 'packet choice survives reload')
+        assert.deepEqual(
+          await snapshot(),
+          after,
+          'packet choice survives reload',
+        )
         await toggle.click()
-        assert.equal(await packetCards.count(), 0, 'resolved packet has no second choice')
+        assert.equal(
+          await packetCards.count(),
+          0,
+          'resolved packet has no second choice',
+        )
         await toggle.click()
       }
       const final = await snapshot()
@@ -273,4 +306,8 @@ writeFileSync(
   'test-results/memory-browser/earth-packets-summary.json',
   JSON.stringify({ cases: results }, null, 2) + '\n',
 )
-console.log('Earth packet Chromium acceptance: ' + results.length + ' viewport cases passed')
+console.log(
+  'Earth packet Chromium acceptance: ' +
+    results.length +
+    ' viewport cases passed',
+)

@@ -17,7 +17,12 @@ type Packet = {
   scene: PacketScene
   title: string
   opening: string
-  choices: readonly { id: string; label: string; outcome: string; image: string }[]
+  choices: readonly {
+    id: string
+    label: string
+    outcome: string
+    image: string
+  }[]
 }
 
 export function earthPacketArtPath(scene: PacketScene): string {

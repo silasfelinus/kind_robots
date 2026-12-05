@@ -190,7 +190,11 @@
             <img
               v-if="stageArt && !failedArt.has(stageArt)"
               :src="stageArt"
-              :alt="packetOpen && earth.packet ? earth.packet.title : earth.current.title"
+              :alt="
+                packetOpen && earth.packet
+                  ? earth.packet.title
+                  : earth.current.title
+              "
               class="absolute inset-0 h-full w-full object-cover"
               @error="failedArt.add(stageArt)"
             />
@@ -267,8 +271,8 @@
                 class="mt-2 rounded-xl border border-[#eac68a]/60 bg-[#504033] p-2"
               >
                 <p class="mb-2 text-xs text-[#ffe9bf]">
-                  You have witnessed the city, both photographs and the crossing.
-                  The rest of the map remains explorable.
+                  You have witnessed the city, both photographs and the
+                  crossing. The rest of the map remains explorable.
                 </p>
                 <button
                   type="button"

@@ -8,6 +8,7 @@ import {
 } from '../superfamous/cityGame'
 import { sfSlotOwner } from '../superfamous/signatureSlots'
 import { SF_BID_POWERS } from '../superfamous/bidPowers'
+import { SF_LIVE_POWERS } from '../superfamous/cityPowers'
 import {
   sfAdvanceDraftRound,
   sfChooseDraftLastCall,
@@ -247,7 +248,18 @@ assert.ok(
     (choice) => choice.tier <= 2 && dm.cast.deck.includes(choice.identity),
   ),
 )
-const chosen = choices.find((choice) => choice.tier === 1)!
+// Borrow a tier-1 power usable during the bid phase so the live check below is
+// meaningful; reward-phase outcome powers are correctly hidden while bidding.
+const bidPhase = new Set([
+  ...SF_BID_POWERS.map((power) => `${power.identity}:${power.tier}`),
+  ...SF_LIVE_POWERS.filter((power) => power.phase === 'bid').map(
+    (power) => `${power.identity}:${power.level}`,
+  ),
+])
+const chosen = choices.find(
+  (choice) =>
+    choice.tier === 1 && bidPhase.has(`${choice.identity}:${choice.tier}`),
+)!
 assert.ok(chosen)
 assert.equal(
   sfCityCommand(discovery, 1, {

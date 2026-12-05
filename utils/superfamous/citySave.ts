@@ -59,6 +59,18 @@ const id = (value: unknown): value is string =>
 function validCommand(value: unknown): value is SfCityCommand {
   if (!record(value)) return false
   switch (value.type) {
+    case 'power-pass':
+      return true
+    case 'power':
+      return (
+        ['invisibility', 'reality', 'mind-control', 'salamander'].some(
+          (power) => power === value.power,
+        ) &&
+        (value.target === undefined ||
+          SF_ACTIVITY_BOARD.some((lane) => lane.id === value.target)) &&
+        (value.source === undefined ||
+          SF_ACTIVITY_BOARD.some((lane) => lane.id === value.source))
+      )
     case 'seal':
       return (
         Array.isArray(value.allocations) &&

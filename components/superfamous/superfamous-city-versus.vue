@@ -177,6 +177,16 @@
               >{{ stat }} {{ cityView.seats[active]?.stats[stat] }}</span
             >
             <button
+              v-for="option in cityView.powerOptions"
+              :key="option.title + option.label"
+              class="sf-ghost sf-t-xs"
+              type="button"
+              :title="option.label"
+              @click="act(option.command)"
+            >
+              {{ option.title }} · {{ option.label }}
+            </button>
+            <button
               v-for="id in cityView.gear"
               :key="id"
               class="sf-ghost sf-t-xs"
@@ -445,7 +455,18 @@ function invest(role: SfDraftRole) {
 function cpu(seat: number) {
   if (!city.value) return
   for (let i = 0; i < 40; i += 1) {
-    const cmd = sfCityCpuCommand(sfCityView(city.value, seat), seat)
+    const view = sfCityView(city.value, seat)
+    const optional =
+      view.phase === 'bid' &&
+      (view.seats[seat]!.armor < 3 || view.seats[seat]!.credits > 2)
+        ? view.powerOptions.find(
+            (option) =>
+              option.command.power === 'invisibility' ||
+              (option.command.power === 'salamander' &&
+                view.powerFace === 'hero'),
+          )?.command
+        : undefined
+    const cmd = optional ?? sfCityCpuCommand(view, seat)
     if (!cmd) return
     if (!apply({ type: 'command', seat, command: cmd })) {
       warning.value = 'A CPU decision could not resolve.'
@@ -507,6 +528,19 @@ function act(command: SfCityCommand) {
     return
   }
   warning.value = ''
+  if (city.value.match.phase === 'bid' && command.type === 'power') {
+    const error = sfDraftBidError(
+      city.value.match,
+      active.value,
+      allocations.value,
+      investment.value,
+    )
+    if (error) {
+      allocations.value = []
+      investment.value = {}
+      warning.value = 'Power activated; reallocate your bid.'
+    }
+  }
   if (city.value.match.phase === 'reward') seekReward()
 }
 function next() {
@@ -630,7 +664,20 @@ const pending = computed<Pending | null>(() => {
       ).map((stat) => ({ label: stat, command: { type: 'training', stat } })),
     }
   const reward = view.rewards[0]
-  if (!reward) return null
+  if (!reward) {
+    if (!view.powerOptions.length) return null
+    return {
+      title: 'Signature power · next round',
+      text: 'Change the public board before the next draft, or save your once-per-game power.',
+      options: [
+        ...view.powerOptions.map((option) => ({
+          label: option.title + ' · ' + option.label,
+          command: option.command,
+        })),
+        { label: 'Keep power for later', command: { type: 'power-pass' } },
+      ],
+    }
+  }
   if (reward.kind === 'villain')
     return {
       title: 'Fight the Villain',

@@ -729,9 +729,9 @@
       },
       {
         "level": 3,
-        "name": "Retcon",
-        "hero": "once/game reroll your own one Clash die after reveal, no new bids.",
-        "villain": "once/game force one opponent's die to be rerolled, predeclared, never change their sealed allocation."
+        "name": "Reality Manipulation",
+        "hero": "Once per game between rounds, spend 2 Credits to restore a destroyed location to safety for everyone.",
+        "villain": "Once per game between rounds, spend 1 Plot Armor to restore a destroyed location for everyone with 2 threats remaining."
       }
     ]
   },
@@ -769,9 +769,9 @@
       },
       {
         "level": 2,
-        "name": "Condensation",
-        "hero": "reduce own minimum on one non-Strength quest by one.",
-        "villain": "same on an event."
+        "name": "Invisibility",
+        "hero": "Once per round before sealing, spend 1 Credit to use occupied or destroyed locations normally without clearing threats.",
+        "villain": "Once per round before sealing, spend 1 Plot Armor for the same private access."
       },
       {
         "level": 3,
@@ -1098,8 +1098,8 @@
       {
         "level": 3,
         "name": "Mind Control",
-        "hero": "once/game move one of your own NPCs to an empty compatible role.",
-        "villain": "once/game swap two of your own compatible filled roles (roles remain, reinforcement stays with slot); never override consent or steal NPCs."
+        "hero": "Once per game between rounds, spend 1 Credit to redirect a named henchman and three threats from an occupied location to an eligible open location.",
+        "villain": "Once per game between rounds, spend 1 Plot Armor to redirect the henchman and three threats, gaining 1 Renown."
       }
     ]
   }

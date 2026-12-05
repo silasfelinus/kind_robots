@@ -38,14 +38,27 @@ import {
   type SfVillainState,
 } from './draftVillain'
 
+import {
+  sfAdvancePowerFaces,
+  sfApplyCityPower,
+  sfCityPowerOptions,
+  sfNewPowerUsage,
+  type SfPowerUsage,
+  type SfPowerCommand,
+  type SfPowerPass,
+} from './cityPowers'
+
 export interface SfCityGame {
   ruleset: 'city-v2'
   match: SfDraftMatch
   villain: SfVillainState
   finale: SfVillainFinale | null
+  powers: SfPowerUsage[]
 }
 
 export type SfCityCommand =
+  | SfPowerCommand
+  | SfPowerPass
   | {
       type: 'seal'
       allocations: SfDraftAllocation[]
@@ -117,7 +130,13 @@ export function sfNewCityGame(
     romanticPairs,
   })
   match.threats.villain.count = 1
-  return { ruleset: 'city-v2', match, villain, finale: null }
+  return {
+    ruleset: 'city-v2',
+    match,
+    villain,
+    finale: null,
+    powers: players.map(() => sfNewPowerUsage()),
+  }
 }
 
 // Reconcile only at the round boundary, after all reserved reward draws
@@ -151,6 +170,7 @@ export function sfCityResolve(game: SfCityGame): boolean {
 export function sfCityAdvance(game: SfCityGame): boolean {
   if (!sfAdvanceDraftRound(game.match)) return false
   syncCrew(game)
+  sfAdvancePowerFaces(game)
   if (game.match.phase === 'done') {
     const finale = sfVillainFinale(game.villain)
     if (!finale) throw new Error('Finale is missing')
@@ -169,6 +189,9 @@ export function sfCityCommand(
   const { match, villain } = game
   if (!Number.isInteger(seat) || !match.seats[seat]) return false
   switch (cmd.type) {
+    case 'power':
+    case 'power-pass':
+      return sfApplyCityPower(game, seat, cmd)
     case 'seal':
       return (
         sfSealDraftBid(match, seat, cmd.allocations, cmd.investment) === null
@@ -242,6 +265,8 @@ export function sfCityView(game: SfCityGame, viewer: number | null) {
       : null,
     standings,
     tokens: sfDraftTokens(game.match),
+    powerOptions: viewer === null ? [] : sfCityPowerOptions(game, viewer),
+    powerFace: viewer === null ? null : (game.powers[viewer]?.face ?? null),
   }
 }
 
@@ -258,7 +283,7 @@ export function sfCityCpuCommand(
   if (view.phase === 'bid') {
     if (view.sealed[seat]) return null
     const accessible = SF_ACTIVITY_BOARD.filter(
-      ({ id }) => !view.threats[id]?.destroyed,
+      ({ id }) => !view.threats[id]?.destroyed || player.accessOverride,
     )
     const score = (id: (typeof accessible)[number]) => {
       const threat = view.threats[id.id]?.count ?? 0
@@ -314,7 +339,7 @@ export function sfCityCpuCommand(
     if (stat) return { type: 'training', stat }
   }
   const reward = view.rewards[0]
-  if (!reward) return null
+  if (!reward) return view.powerOptions[0]?.command ?? null
   if (reward.kind === 'gear') return { type: 'gear', rewardId: reward.id }
   if (reward.kind === 'villain')
     return {

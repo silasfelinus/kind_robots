@@ -1305,6 +1305,16 @@ export type TarotArt = Prisma.TarotArtModel
  */
 export type ArcadeCabinetSave = Prisma.ArcadeCabinetSaveModel
 /**
+ * Model AsyncGameMatch
+ * Shared private asynchronous game state. Only server-owned transitions write payload.
+ */
+export type AsyncGameMatch = Prisma.AsyncGameMatchModel
+/**
+ * Model AsyncGameMatchMember
+ * 
+ */
+export type AsyncGameMatchMember = Prisma.AsyncGameMatchMemberModel
+/**
  * Model SiteStatDaily
  * 
  */

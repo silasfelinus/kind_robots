@@ -413,33 +413,40 @@ onBeforeUnmount(() => {
     >
       <div class="tarot-controls flex min-w-0 flex-col gap-1">
         <div
-          class="tarot-navigation flex min-w-0 items-center gap-1 overflow-x-auto"
+          class="grid grid-cols-3 gap-2"
+          aria-label="Choose a reading"
+          data-testid="tarot-spread-choices"
         >
           <button
             v-for="entry in store.readings"
             :key="entry.id"
-            class="tarot-spread-choice btn btn-sm h-auto min-h-0 shrink-0 items-center gap-2 px-2 py-1 text-left normal-case"
-            :class="
-              store.activeReadingId === entry.id
-                ? 'btn-primary'
-                : 'btn-ghost border border-base-content/15'
-            "
+            class="tarot-spread-choice relative isolate flex min-w-0 flex-col justify-end overflow-hidden rounded-xl p-2 text-left"
+            :class="{ 'is-selected': store.activeReadingId === entry.id }"
+            :title="entry.subtitle"
+            :aria-label="`${entry.title}: ${entry.subtitle}`"
             type="button"
             :aria-pressed="store.activeReadingId === entry.id"
             @click="chooseReading(entry.id)"
           >
             <img
-              v-if="store.cosmicSrc(`spreads-${entry.id}`)"
-              :src="store.cosmicSrc(`spreads-${entry.id}`)"
+              :src="
+                store.cosmicSrc(
+                  `spreads-${entry.id}`,
+                  TAROT_VIEW_ART.readings.src,
+                )
+              "
               alt=""
-              class="h-10 w-16 rounded-md object-cover"
+              class="absolute inset-0 -z-20 h-full w-full object-cover"
               @error="store.forgetCosmicArt(`spreads-${entry.id}`)"
             />
-            <span class="min-w-0">
-              <span class="block text-xs font-black">{{ entry.title }}</span>
-              <span class="block max-w-[14rem] truncate text-[10px] opacity-70">
-                {{ entry.subtitle }}
-              </span>
+            <span
+              class="min-w-0 font-serif text-sm font-semibold leading-tight"
+            >
+              {{ entry.title }}
+            </span>
+            <span class="text-xs leading-tight opacity-90">
+              {{ entry.reading.cards.length }}
+              {{ entry.reading.cards.length === 1 ? 'card' : 'cards' }}
             </span>
           </button>
         </div>
@@ -557,7 +564,7 @@ onBeforeUnmount(() => {
           />
         </div>
         <article
-          class="tarot-interpretation kr-pane-scroll rounded-2xl border border-primary/25 p-4 leading-relaxed lg:block"
+          class="tarot-interpretation kr-pane-scroll rounded-2xl border border-primary/35 p-4 leading-relaxed lg:block"
           :class="readingPane === 'interpretation' ? 'block' : 'hidden'"
           aria-live="polite"
           tabindex="0"
@@ -580,9 +587,12 @@ onBeforeUnmount(() => {
               data-testid="tarot-reader-portrait"
               @error="store.forgetCosmicArt(`readers-${store.reader.id}`)"
             />
-            <p class="tarot-label text-xs font-black uppercase tracking-wider">
-              {{ store.reader.name }}, {{ store.reader.title }}
-            </p>
+            <div>
+              <h2 class="font-serif text-xl text-primary">Your guidance</h2>
+              <p class="tarot-label text-xs font-semibold">
+                {{ store.reader.name }}, {{ store.reader.title }}
+              </p>
+            </div>
           </div>
           <p class="mb-3 italic opacity-80">{{ reading.reading.opening }}</p>
           <div
@@ -712,9 +722,12 @@ onBeforeUnmount(() => {
           class="grid h-full place-content-center text-center text-sm opacity-70"
         >
           <img
-            :src="TAROT_VIEW_ART.horoscope.src"
+            :src="
+              store.cosmicSrc('scenes-horoscope', TAROT_VIEW_ART.horoscope.src)
+            "
             alt=""
             class="mx-auto mb-3 w-full max-w-xs rounded-2xl"
+            @error="store.forgetCosmicArt('scenes-horoscope')"
           />
           <h2 class="text-xl font-serif text-primary">
             A little closer to the stars
@@ -722,6 +735,29 @@ onBeforeUnmount(() => {
           <p>Share a birth date, time and place to explore your sky.</p>
         </div>
         <template v-else>
+          <section
+            class="tarot-star-map relative isolate mb-3 overflow-hidden rounded-2xl border border-primary/35 bg-base-300/70 p-3 text-center"
+            aria-label="Your star map preview"
+          >
+            <img
+              v-if="store.settings.sceneArt"
+              :src="store.cosmicSrc('scenes-chart', TAROT_VIEW_ART.chart.src)"
+              alt=""
+              class="tarot-star-scene absolute inset-0 -z-20 h-full w-full object-cover"
+              @error="store.forgetCosmicArt('scenes-chart')"
+            />
+            <div class="relative mx-auto aspect-square w-full max-w-52">
+              <tarot-chart-wheel :chart="store.natalChart" />
+            </div>
+            <h2 class="font-serif text-xl text-primary">Your star map</h2>
+            <button
+              class="btn btn-primary btn-sm mt-2"
+              type="button"
+              @click="view = 'chart'"
+            >
+              Explore your birth chart
+            </button>
+          </section>
           <h2 class="mb-2 font-serif text-xl text-primary">Your Big Three</h2>
           <div class="mb-3 grid grid-cols-3 gap-2">
             <article
@@ -1137,9 +1173,10 @@ onBeforeUnmount(() => {
         </template>
         <div v-else class="space-y-3">
           <img
-            :src="TAROT_VIEW_ART.deck.src"
+            :src="store.cosmicSrc('scenes-deck', TAROT_VIEW_ART.deck.src)"
             alt=""
             class="w-full rounded-xl"
+            @error="store.forgetCosmicArt('scenes-deck')"
           />
           <h2 class="font-serif text-xl text-primary">The card library</h2>
           <p>
@@ -1213,8 +1250,53 @@ onBeforeUnmount(() => {
 }
 
 .tarot-spread-choice {
-  border-radius: 0.75rem;
+  min-height: 4.5rem;
+  color: var(--color-base-content);
+  background: var(--color-base-300);
   border: 1px solid color-mix(in oklab, var(--color-primary) 35%, transparent);
+}
+
+.tarot-spread-choice::before,
+.tarot-star-map::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    0deg,
+    var(--color-base-300),
+    color-mix(in oklab, var(--color-base-300) 75%, transparent) 48%,
+    transparent
+  );
+  content: '';
+}
+
+.tarot-spread-choice.is-selected,
+.tarot-spread-choice:hover,
+.tarot-spread-choice:focus-visible {
+  border-color: var(--color-primary);
+  box-shadow:
+    inset 0 0 0 1px var(--color-primary),
+    0 0 1rem color-mix(in oklab, var(--color-primary) 22%, transparent);
+}
+
+.tarot-spread-choice:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.tarot-star-map::before {
+  background: color-mix(in oklab, var(--color-base-300) 65%, transparent);
+}
+
+.tarot-reader[data-contrast='high'] .tarot-spread-choice img,
+.tarot-reader[data-contrast='high'] .tarot-star-scene {
+  opacity: 0.1;
+}
+
+@media (max-height: 540px) {
+  .tarot-spread-choice {
+    min-height: 3rem;
+  }
 }
 
 .tarot-controls {

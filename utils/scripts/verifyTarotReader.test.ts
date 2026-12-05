@@ -783,4 +783,33 @@ assert.equal(
   assert.match(api, /imagesByJob.get\(id\)/)
 }
 
+{
+  const page = readFileSync(
+    new URL('../../pages/play/tarot.vue', import.meta.url),
+    'utf8',
+  )
+  const sanctuary = readFileSync(
+    new URL('../../components/tarot/tarot-sanctuary.vue', import.meta.url),
+    'utf8',
+  )
+  const admin = readFileSync(
+    new URL('../../pages/admin/tarot.vue', import.meta.url),
+    'utf8',
+  )
+  const review = readFileSync(
+    new URL('../../components/tarot/tarot-cosmic-review.vue', import.meta.url),
+    'utf8',
+  )
+  assert.match(page, /data-testid="tarot-spread-choices"/)
+  assert.match(page, /aria-label="Your star map preview"/)
+  assert.match(page, /store.natalChart/)
+  assert.match(sanctuary, /sanctuary-scene[^"\n]*-z-20/)
+  assert.match(sanctuary, /sanctuary\[data-contrast='high'\]/)
+  assert.match(admin, /<tarot-cosmic-review v-if="view === 'cosmic'"/)
+  assert.match(review, /Object.entries\(TAROT_COSMIC_JOBS\)/)
+  assert.match(review, /@load="mark\(asset.key, 'loaded'\)"/)
+  assert.match(review, /@error="mark\(asset.key, 'failed'\)"/)
+  assert.doesNotMatch(review, /\$fetch|localStorage/)
+}
+
 console.log('verifyTarotReader: ok')

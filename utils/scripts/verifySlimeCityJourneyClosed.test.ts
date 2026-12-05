@@ -64,11 +64,16 @@ assert.match(
 assert.match(page, /v-if="lab\.journeyOpen && lab\.deckFormat === 'solo'"/)
 assert.doesNotMatch(page, /RESET JOURNEY/)
 
+assert.match(
+  page,
+  /v-if="lab\.journeyOpen && lab\.view === 'home'"[^>]*data-testid="slime-splash-scrapbook"/,
+  'the title-screen header hides Scrapbook while JOURNEY is closed',
+)
+
 const splash = read('components/slime-city-splash.vue')
 for (const testid of [
   'slime-splash-continue',
   'slime-splash-import',
-  'slime-splash-scrapbook',
   'slime-splash-journey',
 ])
   assert.match(

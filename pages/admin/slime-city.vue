@@ -14,10 +14,9 @@
       data-testid="slime-city-shell"
     >
       <header-page-bar
-        v-if="lab.view !== 'home'"
         :key="lab.view === 'clash' ? 'battle' : 'menu'"
         console-theme="slime-city"
-        :inline-landscape="lab.view === 'clash'"
+        :inline-landscape="lab.view === 'clash' || lab.view === 'home'"
       >
         <div class="sc-header" data-testid="slime-city-header">
           <nav
@@ -90,6 +89,25 @@
                 >{{ slimeBoardReady }}</span
               >
             </button>
+            <button
+              v-if="lab.journeyOpen && lab.view === 'home'"
+              type="button"
+              data-testid="slime-splash-scrapbook"
+              title="Scrapbook and endings"
+              @click="openScrapbook"
+            >
+              SCRAPBOOK
+            </button>
+            <NuxtLink
+              v-if="
+                lab.view === 'home' && userStore.isLoggedIn && userStore.isAdmin
+              "
+              to="/admin/slime-city-review"
+              class="sc-admin-link"
+              data-testid="slime-admin-review-link"
+            >
+              ADMIN
+            </NuxtLink>
             <div class="sc-tab-audio">
               <button
                 type="button"
@@ -166,11 +184,7 @@
       </header-page-bar>
 
       <div class="sc-main">
-        <SlimeCitySplash
-          v-if="lab.view === 'home'"
-          data-testid="slime-home"
-          @open-settings="openSettings"
-        />
+        <SlimeCitySplash v-if="lab.view === 'home'" data-testid="slime-home" />
         <section
           v-else-if="lab.view === 'settings'"
           class="sc-stage sc-settings"
@@ -1170,6 +1184,7 @@ import { clashCardFlavor } from '~/utils/slimeCity/clashEvolutions'
 import { ALLIANCE_DECK_SIZE } from '~/utils/slimeCity/alliance'
 import { STREETS } from '~/utils/slimeCity/city'
 import { useSlimeCityStore } from '~/stores/slimeCity'
+import { useUserStore } from '~/stores/userStore'
 import { useSlimeCityPvpStore } from '~/stores/slimeCityPvp'
 import { useSlimeCitySoundStore } from '~/stores/slimeCitySound'
 import { slimeMusicFor } from '~/utils/slimeCity/sound'
@@ -1180,6 +1195,12 @@ import { CLASH_SPEEDS } from '~/stores/helpers/slimeCityClashPreference'
 import { useSlimeCityTutorialStore } from '~/stores/slimeCityTutorial'
 
 const lab = useSlimeCityStore()
+const userStore = useUserStore()
+
+function openScrapbook(): void {
+  lab.showCampaign()
+  lab.endingsOpen = true
+}
 const pvp = useSlimeCityPvpStore()
 /**
  * Silas, 2026-12-03 PT: "we should have a full tutorial for new users". It
@@ -1660,7 +1681,8 @@ onUnmounted(() => {
   border-radius: 0.6rem;
   background: #0e1420;
 }
-.sc-tabs button {
+.sc-tabs button,
+.sc-admin-link {
   flex: none;
   min-width: 4rem;
   padding: 0.4rem 0.75rem;
@@ -2893,7 +2915,8 @@ onUnmounted(() => {
   confusing"); Journey, Practice and Collection each pick their own crew.
 */
 @container (min-width: 601px) and (max-width: 960px) {
-  .sc-tabs button {
+  .sc-tabs button,
+  .sc-admin-link {
     min-width: 0;
     padding: 0.4rem 0.6rem;
     letter-spacing: 0.08em;

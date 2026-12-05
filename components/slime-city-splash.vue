@@ -61,6 +61,24 @@
         class="size-4"
       />
     </button>
+    <button
+      type="button"
+      class="scs-settings scs-achievements-corner"
+      aria-label="Achievements"
+      title="Achievements"
+      :aria-expanded="achievementsOpen"
+      aria-controls="slime-splash-achievements-panel"
+      data-testid="slime-splash-achievements"
+      @click="achievementsOpen = !achievementsOpen"
+    >
+      <SlimeCityArtwork
+        class="scs-control-art"
+        :image-id="slimeArtId('ui', 'achievements-control')"
+        alt=""
+        fallback="Achievements"
+        compact
+      />
+    </button>
     <div class="scs-content">
       <header class="scs-head">
         <h1 id="slime-splash-title" class="scs-title">
@@ -78,10 +96,7 @@
             ></span>
           </span>
         </h1>
-        <span class="scs-toxic" aria-hidden="true">TOXIC BY DESIGN</span>
-        <p class="scs-tagline">
-          Six crews. Seven districts. One radioactive megacity.
-        </p>
+        <p class="scs-tagline">Six crews. One radioactive megacity.</p>
         <button
           v-if="lab.journeyOpen && canContinue"
           type="button"
@@ -129,96 +144,6 @@
             >Tower cinders and records stay behind. The copy on this device is
             not changed.</small
           >
-        </div>
-        <div class="scs-actions">
-          <div class="scs-corner" data-testid="slime-splash-console">
-            <button
-              type="button"
-              class="scs-settings"
-              aria-label="Game settings"
-              title="Game settings"
-              data-testid="slime-splash-settings"
-              @click="emit('openSettings')"
-            >
-              <SlimeCityArtwork
-                class="scs-control-art"
-                :image-id="slimeArtId('ui', 'settings-control')"
-                alt=""
-                fallback="Settings"
-                compact
-              />
-            </button>
-            <SlimeCitySoundToggle />
-            <SlimeCityRadioToggle />
-            <button
-              type="button"
-              class="scs-settings"
-              aria-label="Achievements"
-              title="Achievements"
-              :aria-expanded="achievementsOpen"
-              aria-controls="slime-splash-achievements-panel"
-              data-testid="slime-splash-achievements"
-              @click="achievementsOpen = !achievementsOpen"
-            >
-              <SlimeCityArtwork
-                class="scs-control-art"
-                :image-id="slimeArtId('ui', 'achievements-control')"
-                alt=""
-                fallback="Achievements"
-                compact
-              />
-            </button>
-            <button
-              v-if="lab.journeyOpen"
-              type="button"
-              class="scs-settings"
-              aria-label="Scrapbook and endings"
-              title="Scrapbook and endings"
-              :disabled="leaving"
-              data-testid="slime-splash-scrapbook"
-              @click="openScrapbook"
-            >
-              <icon name="kind-icon:book-open" class="h-6 w-6" />
-            </button>
-          </div>
-          <button
-            type="button"
-            class="scs-board-link"
-            data-testid="slime-splash-board"
-            :disabled="leaving"
-            :aria-label="
-              boardReady
-                ? 'Slime Board, ' + boardReady + ' available actions'
-                : 'Slime Board'
-            "
-            @click="go(() => lab.showRewards())"
-          >
-            SLIME BOARD
-            <span v-if="lab.progressLoaded" class="scs-board-meat">
-              <SlimeCityMeatIcon class="size-4" />
-              {{ lab.progress.meat }}
-            </span>
-            <span v-if="boardReady" class="scs-board-badge">
-              {{ boardReady }}
-            </span>
-          </button>
-          <button
-            v-if="lab.storyError"
-            type="button"
-            class="scs-board-link"
-            :title="lab.storyError"
-            @click="lab.hydrateStory()"
-          >
-            STORY SYNC ERROR · RELOAD
-          </button>
-          <NuxtLink
-            v-if="userStore.isLoggedIn && userStore.isAdmin"
-            to="/admin/slime-city-review"
-            class="btn btn-xs btn-outline"
-            data-testid="slime-admin-review-link"
-          >
-            Admin portal
-          </NuxtLink>
         </div>
       </header>
 
@@ -336,10 +261,8 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useSlimeCityStore } from '~/stores/slimeCity'
-import { useUserStore } from '~/stores/userStore'
 import { slimeArtId } from '~/utils/slimeCity/artManifest'
 import { CAMPAIGN_DISTRICTS } from '~/utils/slimeCity/city'
-import { slimeBoardReadyCount } from '~/utils/slimeCity/progression'
 import type { Team } from '~/utils/slimeCity/prototypes'
 import {
   chooseGutterScene,
@@ -349,28 +272,13 @@ import {
 
 type Destination = 'clash' | 'campaign' | 'tower' | 'collection'
 
-const emit = defineEmits<{ openSettings: [] }>()
 const lab = useSlimeCityStore()
-const userStore = useUserStore()
 const focused = ref(false)
-const boardNow = ref(new Date())
-let boardClock: ReturnType<typeof setInterval> | undefined
-const boardReady = computed(
-  () =>
-    (lab.progressLoaded
-      ? slimeBoardReadyCount(
-          lab.progress,
-          boardNow.value,
-          lab.unlockMode === 'trickle',
-        )
-      : 0) + lab.towerStarterReadyCount,
-)
 
 const backgroundScene = ref<GutterScene | null>(null)
 const backgroundLoaded = ref(false)
 onMounted(() => {
   backgroundScene.value = chooseGutterScene()
-  boardClock = setInterval(() => (boardNow.value = new Date()), 30_000)
 })
 
 const DRIP_POSITIONS = [5, 16, 36, 62, 91]
@@ -510,14 +418,6 @@ const slimeCityFallbacks: Readonly<Record<string, number | null>> = {
 
 const achievementsOpen = ref(false)
 
-/** Title-console Scrapbook: open the Journey on its endings gallery. */
-function openScrapbook(): void {
-  go(() => {
-    lab.showCampaign()
-    lab.endingsOpen = true
-  })
-}
-
 function enter(destination: Destination): void {
   go(() => {
     if (destination === 'campaign') lab.showCampaign()
@@ -529,7 +429,6 @@ function enter(destination: Destination): void {
 
 onBeforeUnmount(() => {
   clearTimeout(timer)
-  clearInterval(boardClock)
 })
 </script>
 
@@ -1310,10 +1209,6 @@ onBeforeUnmount(() => {
   height: clamp(2.5rem, min(6cqw, 9cqh), 3.6rem);
   overflow: hidden;
 }
-/* The title screen owns its mode links. The teleport target stays mounted. */
-:global(.kr-shell:has([data-testid='slime-city-splash']) [data-kr-page-row]) {
-  display: none;
-}
 :global(.kr-shell:has([data-slime-focus]) .kr-system-bar) {
   display: none;
 }
@@ -1331,6 +1226,12 @@ onBeforeUnmount(() => {
   background: #140e1b66;
   color: #fff4d9;
   cursor: pointer;
+}
+.scs-achievements-corner {
+  position: absolute;
+  top: 0.65rem;
+  right: 0.65rem;
+  z-index: 5;
 }
 .scs-focus-toggle:focus-visible {
   outline: 2px solid #fff4d9;
@@ -1449,6 +1350,10 @@ onBeforeUnmount(() => {
   .scs-focus-toggle {
     top: 0.15rem;
     left: 0.15rem;
+  }
+  .scs-achievements-corner {
+    top: 0.15rem;
+    right: 0.15rem;
   }
 }
 @container slime-splash (min-aspect-ratio: 5 / 4) and (max-height: 18rem) {

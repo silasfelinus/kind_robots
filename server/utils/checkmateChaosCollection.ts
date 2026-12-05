@@ -43,12 +43,18 @@ function invalid(message: string): never {
 }
 
 function conflict(): never {
-  throw createError({ statusCode: 409, message: 'Collection changed. Refresh and retry.' })
+  throw createError({
+    statusCode: 409,
+    message: 'Collection changed. Refresh and retry.',
+  })
 }
 
 function validId(value: unknown): value is string {
-  return typeof value === 'string' && /^[a-zA-Z0-9_-]{1,80}$/.test(value) &&
+  return (
+    typeof value === 'string' &&
+    /^[a-zA-Z0-9_-]{1,80}$/.test(value) &&
     !['__proto__', 'constructor', 'prototype'].includes(value)
+  )
 }
 
 export function parseCollectionRequest(body: unknown): {
@@ -62,9 +68,13 @@ export function parseCollectionRequest(body: unknown): {
   const input = body as Record<string, unknown>
   const expectedRevision = input.expectedRevision
   const requestId = input.requestId
-  if (typeof expectedRevision !== 'number' ||
-    !Number.isSafeInteger(expectedRevision) || expectedRevision < 0 ||
-    !validId(requestId)) return invalid('Missing revision or request ID')
+  if (
+    typeof expectedRevision !== 'number' ||
+    !Number.isSafeInteger(expectedRevision) ||
+    expectedRevision < 0 ||
+    !validId(requestId)
+  )
+    return invalid('Missing revision or request ID')
   const raw = input.command
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
     return invalid('Invalid collection command')
@@ -76,15 +86,23 @@ export function parseCollectionRequest(body: unknown): {
       command = { kind: 'open' }
       break
     case 'sell':
-      if (!validId(cmd.cardId) || typeof cmd.count !== 'number' ||
-        !Number.isSafeInteger(cmd.count) || cmd.count < 1) {
+      if (
+        !validId(cmd.cardId) ||
+        typeof cmd.count !== 'number' ||
+        !Number.isSafeInteger(cmd.count) ||
+        cmd.count < 1
+      ) {
         return invalid('Invalid sale')
       }
       command = { kind: 'sell', cardId: cmd.cardId, count: cmd.count }
       break
     case 'save-deck':
-      if (!validId(cmd.deckId) || !Array.isArray(cmd.cards) ||
-        cmd.cards.length !== 15 || !cmd.cards.every(validId)) {
+      if (
+        !validId(cmd.deckId) ||
+        !Array.isArray(cmd.cards) ||
+        cmd.cards.length !== 15 ||
+        !cmd.cards.every(validId)
+      ) {
         return invalid('Invalid deck')
       }
       command = { kind: 'save-deck', deckId: cmd.deckId, cards: [...cmd.cards] }
@@ -101,9 +119,15 @@ export function parseCollectionRequest(body: unknown): {
 
 function decode(payload: string, revision: number): AccountCollection {
   const value = JSON.parse(payload) as AccountCollection
-  if (value.state.version !== 1 || value.state.revision !== revision ||
-    !Number.isSafeInteger(value.state.coins) || value.state.coins < 0 ||
-    !value.state.owned || !value.decks || !Array.isArray(value.receipts)) {
+  if (
+    value.state.version !== 1 ||
+    value.state.revision !== revision ||
+    !Number.isSafeInteger(value.state.coins) ||
+    value.state.coins < 0 ||
+    !value.state.owned ||
+    !value.decks ||
+    !Array.isArray(value.receipts)
+  ) {
     throw new Error('Invalid stored collection')
   }
   for (const card of COLLECTION_CARDS) {
@@ -122,9 +146,17 @@ export async function loadCollection(table: AccountSaveTable, userId: number) {
   let row = await readAccountSave(table, userId, COLLECTION_SLUG)
   if (!row) {
     const initial: AccountCollection = {
-      state: createCollection(), decks: {}, receipts: [],
+      state: createCollection(),
+      decks: {},
+      receipts: [],
     }
-    await writeAccountSave(table, userId, COLLECTION_SLUG, JSON.stringify(initial), null)
+    await writeAccountSave(
+      table,
+      userId,
+      COLLECTION_SLUG,
+      JSON.stringify(initial),
+      null,
+    )
     row = await readAccountSave(table, userId, COLLECTION_SLUG)
   }
   if (!row) throw new Error('Collection initialization failed')
@@ -159,13 +191,20 @@ export async function executeCollectionCommand(
       state = result.state
       receipt.cards = result.cards
     } else if (cmd.kind === 'sell') {
-      const result = sellCopies(state, cmd.cardId, cmd.count,
-        Object.values(decks).map((cards) => ({ cards })))
+      const result = sellCopies(
+        state,
+        cmd.cardId,
+        cmd.count,
+        Object.values(decks).map((cards) => ({ cards })),
+      )
       state = result.state
       receipt.coins = result.coins
     } else if (cmd.kind === 'save-deck') {
-      if (!ownsLegalDeck(state, cmd.cards) ||
-        (!Object.hasOwn(decks, cmd.deckId) && Object.keys(decks).length >= MAX_DECKS)) {
+      if (
+        !ownsLegalDeck(state, cmd.cards) ||
+        (!Object.hasOwn(decks, cmd.deckId) &&
+          Object.keys(decks).length >= MAX_DECKS)
+      ) {
         return invalid('Illegal deck or deck limit reached')
       }
       decks[cmd.deckId] = [...cmd.cards]
@@ -179,11 +218,17 @@ export async function executeCollectionCommand(
     return invalid('Collection command is not legal')
   }
   const next: AccountCollection = {
-    state, decks,
+    state,
+    decks,
     receipts: [...account.receipts, receipt].slice(-MAX_RECEIPTS),
   }
-  const written = await writeAccountSave(table, userId, COLLECTION_SLUG,
-    JSON.stringify(next), input.expectedRevision)
+  const written = await writeAccountSave(
+    table,
+    userId,
+    COLLECTION_SLUG,
+    JSON.stringify(next),
+    input.expectedRevision,
+  )
   if (!written.ok) {
     const latest = await loadCollection(table, userId)
     const replay = latest.receipts.find((r) => r.requestId === input.requestId)

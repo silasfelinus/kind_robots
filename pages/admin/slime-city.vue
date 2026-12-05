@@ -99,7 +99,9 @@
               SCRAPBOOK
             </button>
             <NuxtLink
-              v-if="lab.view === 'home' && userStore.isLoggedIn && userStore.isAdmin"
+              v-if="
+                lab.view === 'home' && userStore.isLoggedIn && userStore.isAdmin
+              "
               to="/admin/slime-city-review"
               class="sc-admin-link"
               data-testid="slime-admin-review-link"
@@ -182,10 +184,7 @@
       </header-page-bar>
 
       <div class="sc-main">
-        <SlimeCitySplash
-          v-if="lab.view === 'home'"
-          data-testid="slime-home"
-        />
+        <SlimeCitySplash v-if="lab.view === 'home'" data-testid="slime-home" />
         <section
           v-else-if="lab.view === 'settings'"
           class="sc-stage sc-settings"

@@ -603,7 +603,7 @@ export const HOUSE_ROOMS: Record<string, HouseRoom> = {
     title: 'Index Collector',
     kind: 'combat',
     opening:
-      'The Collector counts each unpaired card with cold precision. Its next sweep is announced two turns ahead, not sprung as a surprise.',
+      'The Collector has bound six witnesses to its ledger. Its next sweep is announced two turns ahead. Matching their memories breaks the bindings; raw damage cannot buy their freedom.',
     artPrompt:
       'The Index Collector, a tall thin figure in armor of overlapping stiff paper sheets and an ink-stained black coat, raises one gauntlet in a stone archive hall. A grid of glowing pale squares hovers above the gauntlet, with two columns lit brighter than the rest. Cold blue light. Low-angle medium shot. Hand-painted gouache and ink illustration, warm candlelight and deep green shadows.',
     imagePath: '/images/memory-dungeon/house/rooms/hd-22.webp',
@@ -623,9 +623,9 @@ export const HOUSE_ROOMS: Record<string, HouseRoom> = {
       },
       {
         id: 'duel',
-        label: 'Fight the Collector using the remembered safe columns',
+        label: 'Rescue the six witnesses by matching their memories',
         outcome:
-          'The Collector yields its stamp rather than claiming the lives it was sent to count.',
+          'The six witnesses are released from the ledger. The Collector yields its stamp rather than claiming the lives it was sent to count.',
       },
     ],
   },

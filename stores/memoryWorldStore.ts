@@ -2366,7 +2366,9 @@ export const useMemoryWorldStore = defineStore('memoryWorld', () => {
           ? 'The Echo Chamber accepts your matched memories and opens the mirrored passage.'
           : origin === 'HD-16'
             ? 'The Housekeeper lowers her broom and keeps every key. You earned safe passage, not ownership of anyone in her care.'
-            : 'You resolved a fair House duel by remembering pairs. Your progress and its outcome are recorded.'
+            : origin === 'HD-22'
+              ? 'The Collector releases the witnesses from its ledger. Their memories belong to them.'
+              : 'You resolved a fair House duel by remembering pairs. Your progress and its outcome are recorded.'
     persist()
   }
 

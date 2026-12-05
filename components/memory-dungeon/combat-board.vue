@@ -8,7 +8,8 @@
       >
         <div class="flex items-center justify-between font-black">
           <span>{{ fight.enemy.name }}</span>
-          <span>{{ fight.enemy.hp }}/{{ fight.enemy.maxHp }}</span>
+          <span v-if="fight.variant === 'rescue'">{{ (fight.enemy.maxHp - fight.enemy.hp) / 2 }}/{{ fight.enemy.maxHp / 2 }} rescued</span>
+          <span v-else>{{ fight.enemy.hp }}/{{ fight.enemy.maxHp }}</span>
         </div>
         <div
           class="mt-1 h-2 overflow-hidden rounded bg-[#4a2c26]"
@@ -16,7 +17,7 @@
           :aria-valuenow="fight.enemy.hp"
           :aria-valuemax="fight.enemy.maxHp"
           aria-valuemin="0"
-          :aria-label="`${fight.enemy.name} health`"
+          :aria-label="fight.variant === 'rescue' ? 'Bindings remaining' : `${fight.enemy.name} health`"
         >
           <div
             class="h-full bg-[#e0664f] motion-safe:transition-all"
@@ -27,6 +28,11 @@
           ⚔ Strikes for {{ fight.enemy.attack }} in
           <span class="text-base">{{ fight.enemy.beatsLeft }}</span>
           {{ fight.enemy.beatsLeft === 1 ? 'action' : 'actions' }}
+        </p>
+        <p v-if="fight.variant === 'rescue'" class="text-xs text-[#f3c9a8]" data-testid="memory-rescue-objective">Match pairs to free witnesses. Bullseyes do not free extra witnesses.</p>
+        <p v-if="fight.variant === 'seal'" class="text-xs text-[#f3c9a8]" aria-live="polite" data-testid="memory-seal-telegraph">
+          <span v-if="fight.sealedColumn !== undefined">Column {{ columnName(fight.sealedColumn) }} sealed. Scout or aim elsewhere. </span>
+          <span v-if="nextSeal !== null">Next strike seals column {{ columnName(nextSeal) }}.</span>
         </p>
       </div>
       <div
@@ -140,6 +146,7 @@
                 draggable="false"
               />
             </span>
+            <span v-if="fight.sealedColumn === c - 1" class="pointer-events-none absolute left-0 top-0 rounded-br bg-[#702e20] px-1 text-[10px] font-bold text-white" aria-hidden="true">SEALED</span>
             <span
               v-if="bullseyeAt(r - 1, c - 1)"
               class="pointer-events-none absolute inset-0 m-auto h-1/2 w-1/2 rounded-full border-4 border-[#f2d68f]"
@@ -171,6 +178,7 @@ import {
   includesCell,
   index as cellIndex,
   maskAt,
+  nextSealColumn,
   strikeBlocked,
   weaponMask,
   type Cell,
@@ -183,6 +191,8 @@ type ToolId = 'scout' | WeaponId
 
 const world = useMemoryWorldStore()
 const fight = computed(() => world.state.combat!.state as CombatState)
+const nextSeal = computed(() => nextSealColumn(fight.value))
+const columnName = (col: number) => cellName({ row: 0, col }).slice(0, -1)
 const selected = ref<ToolId>('scout')
 const rotation = ref(0)
 const focus = ref<Cell>({ row: 0, col: 0 })
@@ -324,7 +334,8 @@ function cellLabel(row: number, col: number) {
   const aimed = inPreview(row, col)
     ? `, in the ${WEAPONS[selected.value as WeaponId].name} shape${bullseyeAt(row, col) ? ', bullseye' : ''}`
     : ''
-  return `${where}, ${state}${aimed}`
+  const sealed = fight.value.sealedColumn === col ? ', sealed against weapon strikes for one action' : ''
+  return `${where}, ${state}${sealed}${aimed}`
 }
 
 const isFocus = (row: number, col: number) =>

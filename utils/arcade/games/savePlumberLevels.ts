@@ -76,6 +76,8 @@ export type WildwaterDef = {
   harvestWind?: { from: number; to: number; top: number; bottom: number }
   reverseLifts?: boolean
   ceilingLoop?: boolean
+  /** Roll the sealed Drydock hull; gravity reverses until its Pearl. */
+  hullRoll?: boolean
   lightsOn?: boolean
   lampOut?: { shades: { col: number; row: number }[] }
   tilt?: {
@@ -1252,6 +1254,17 @@ export const DRYDOCK_KEEL = {
   gear: { col: 157, row: 21 },
 } as const
 
+export const DRYDOCK_ROLL = {
+  entry: { col: 263, row: 14 },
+  exit: { col: 266, row: 22 },
+  left: 264,
+  right: 274,
+  roof: 14,
+  bottom: 23,
+  tap: { col: 267, row: 22 },
+  pearl: { col: 272, row: 16 },
+} as const
+
 export const WORLD_TWO: StageDef[] = [
   {
     code: '2-1',
@@ -1475,6 +1488,13 @@ export const WORLD_TWO: StageDef[] = [
     code: '2-4',
     name: 'Tidal Drydock',
     gurgleWaits: true,
+    wildwater: {
+      name: 'Hull Roll',
+      tap: DRYDOCK_ROLL.tap,
+      pearl: DRYDOCK_ROLL.pearl,
+      steps: [],
+      hullRoll: true,
+    },
     rows: [
       '.........................................................................................................................................................................................................................................................................................................................................................................................................................................................',
       '.........................................................................................................................................................................................................................................................................................................................................................................................................................................................',
@@ -1524,6 +1544,22 @@ export const WORLD_TWO: StageDef[] = [
         cells[152] = 'o'
         cells[keel.gear.col] = '*'
       }
+      const roll = DRYDOCK_ROLL
+      if (row === roll.entry.row) cells[roll.entry.col] = 'D'
+      if (row >= roll.roof && row <= roll.bottom) {
+        for (let col = roll.left; col <= roll.right; col++) {
+          cells[col] =
+            row === roll.roof ||
+            row === roll.bottom ||
+            col === roll.left ||
+            col === roll.right
+              ? 'B'
+              : row === roll.exit.row
+                ? '#'
+                : '.'
+        }
+      }
+      if (row === roll.exit.row) cells[roll.exit.col] = 'E'
       return cells.join('')
     }),
   },

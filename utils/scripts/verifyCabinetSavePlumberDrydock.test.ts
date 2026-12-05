@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import {
   CAMPAIGN,
   DRYDOCK_KEEL,
+  DRYDOCK_ROLL,
   enclosedPipeRooms,
   parseStage,
   TILE,
@@ -13,12 +14,15 @@ import { emptyInput, type ArcadeButton } from '../arcade/types'
 const index = CAMPAIGN.findIndex((stage) => stage.code === '2-4')
 const def = CAMPAIGN[index]!
 const keel = DRYDOCK_KEEL
+const roll = DRYDOCK_ROLL
 const stage = parseStage(def)
 assert.equal(def.name, 'Tidal Drydock')
 assert.equal(def.gurgleWaits, true)
 assert.deepEqual(stage.doors, [
   { ...keel.entry, to: 1 },
   { ...keel.exit, to: 0 },
+  { ...roll.entry, to: 3 },
+  { ...roll.exit, to: 2 },
 ])
 assert.deepEqual(enclosedPipeRooms(stage), [
   {
@@ -26,6 +30,12 @@ assert.deepEqual(enclosedPipeRooms(stage), [
     top: keel.roof * TILE,
     right: (keel.right + 1) * TILE,
     bottom: (keel.bottom + 1) * TILE,
+  },
+  {
+    left: roll.left * TILE,
+    top: roll.roof * TILE,
+    right: (roll.right + 1) * TILE,
+    bottom: (roll.bottom + 1) * TILE,
   },
 ])
 assert.deepEqual(
@@ -93,6 +103,68 @@ walkTo(run, keel.exit.col)
 frame(run, [], ['down'])
 assert.equal(run.deaths, 0)
 assert.equal(run.save, undefined)
+
+// Hull Roll is isolated below the raised deck, with paired entry and exit.
+// Start on the deck as a local fixture; the entire transformation uses inputs.
+const hull = new PlumberRun(options, { customLevel: def })
+hull.mode = 'play'
+hull.hero.x = center(roll.entry.col)
+hull.hero.y = roll.entry.row * TILE - HERO_TALL
+hull.hero.vx = hull.hero.vy = 0
+frame(hull)
+assert.equal(hull.ground, true)
+frame(hull, [], ['down'])
+assert.equal(hull.hero.x, center(roll.exit.col))
+assert.ok(hull.activePipeRoom)
+walkTo(hull, roll.tap.col)
+frame(hull, [], ['x'])
+assert.equal(hull.wildwaterActive, true)
+for (let i = 0; i < 100 && !hull.ground; i++) frame(hull)
+assert.equal(hull.hero.y, (roll.roof + 1) * TILE)
+assert.equal(hull.ground, true)
+// Taking the Pearl rights the hull mid-stride and the hero keeps her
+// momentum as she drops, so walk the ceiling until the Pearl is taken
+// instead of expecting her to come to rest on its column.
+for (let i = 0; i < 200 && !hull.pearls.has(def.code); i++) {
+  frame(hull, ['right'])
+  assert.equal(hull.mode, 'play')
+}
+assert.ok(hull.pearls.has(def.code))
+assert.ok(
+  Math.abs(hull.hero.x - center(roll.pearl.col)) < TILE,
+  'took the Pearl at its column',
+)
+assert.ok(
+  hull.hero.y < (roll.roof + 2) * TILE,
+  'took the Pearl from the ceiling',
+)
+assert.equal(hull.wildwaterActive, false)
+for (let i = 0; i < 100 && !hull.ground; i++) frame(hull)
+assert.equal(feet(hull), roll.exit.row * TILE)
+walkTo(hull, roll.exit.col)
+frame(hull, [], ['down'])
+assert.equal(hull.hero.x, center(roll.entry.col))
+assert.equal(hull.activePipeRoom, undefined)
+assert.equal(hull.deaths, 0)
+assert.deepEqual(
+  readPlumberFile({
+    v: 3,
+    active: 0,
+    slots: [
+      {
+        heroine: 3,
+        stage: index,
+        node: '2-castle',
+        score: 0,
+        lives: 3,
+        tokens: 0,
+        pearls: ['2-4'],
+      },
+    ],
+  }).slots[0]?.pearls,
+  ['2-4'],
+)
+console.log('Tidal Drydock Hull Roll: ceiling walk, Pearl and safe return OK')
 
 // On a real campaign save, the travelling companion waits outside the dock.
 const traveling = readPlumberFile({

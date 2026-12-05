@@ -3249,7 +3249,11 @@ export class PlumberRun implements ArcadeGameInstance {
   }
 
   private get upsideParlour(): boolean {
-    return this.wildwaterActive && this.wildwater?.ceilingLoop === true
+    return (
+      this.wildwaterActive &&
+      (this.wildwater?.ceilingLoop === true ||
+        this.wildwater?.hullRoll === true)
+    )
   }
 
   private updateCeilingLoop(keys: InputFrame) {
@@ -3284,8 +3288,10 @@ export class PlumberRun implements ArcadeGameInstance {
       hero.vy = 0
       this.ground = hit === 'bump'
     }
-    this.trackHushFlips()
-    if (this.ground && keys.pressed.down) this.tryHushDoor()
+    if (this.wildwater?.ceilingLoop) {
+      this.trackHushFlips()
+      if (this.ground && keys.pressed.down) this.tryHushDoor()
+    }
     this.collectWildPearl()
     this.camera = this.cameraTarget()
     this.cameraY = this.cameraTargetY()
@@ -4876,7 +4882,7 @@ export class PlumberRun implements ArcadeGameInstance {
     const y = wild.tap.row * TILE
     if (Math.abs(this.hero.x - x) > 12 || Math.abs(this.hero.y + TALL - y) > 3)
       return false
-    if (wild.ceilingLoop && this.mounted) return false
+    if ((wild.ceilingLoop || wild.hullRoll) && this.mounted) return false
     if (wild.assembly && this.heldRoller) return false
     if (wild.inversion && (this.power !== 'tidecoat' || this.mounted)) {
       this.sound.play('warn')
@@ -4945,7 +4951,7 @@ export class PlumberRun implements ArcadeGameInstance {
         })
       }
     }
-    if (wild.ceilingLoop) {
+    if (wild.ceilingLoop || wild.hullRoll) {
       this.ground = false
       this.ducking = false
       this.climbing = false

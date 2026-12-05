@@ -171,6 +171,18 @@
         aria-label="Encounter stage and choices"
       >
         <template v-if="earth.current">
+          <button
+            v-if="earth.packetAvailable"
+            type="button"
+            class="btn btn-sm btn-outline relative z-20 m-2 shrink-0 bg-[#202b36]"
+            data-testid="memory-earth-packet-toggle"
+            :aria-pressed="packetOpen"
+            @click="packetOpen = !packetOpen"
+          >
+            {{
+              packetOpen ? 'Return to the main encounter' : earth.packet?.title
+            }}
+          </button>
           <div
             class="relative flex min-h-[6rem] flex-[1_1_42%] flex-col justify-end overflow-hidden border-b border-[#a68a6b]/40 p-3"
             :class="earth.active === 'e04' ? 'md-stage-night' : 'md-stage-day'"
@@ -211,18 +223,6 @@
               Illustration pending
             </span>
           </div>
-          <button
-            v-if="earth.packetAvailable"
-            type="button"
-            class="btn btn-sm btn-outline m-2 shrink-0"
-            data-testid="memory-earth-packet-toggle"
-            :aria-pressed="packetOpen"
-            @click="packetOpen = !packetOpen"
-          >
-            {{
-              packetOpen ? 'Return to the main encounter' : earth.packet?.title
-            }}
-          </button>
           <div
             class="kr-scroll min-h-0 flex-[0_1_auto] overflow-y-auto p-2 empty:hidden sm:p-3"
           >

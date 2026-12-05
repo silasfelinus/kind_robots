@@ -16,7 +16,11 @@ import {
   SPACE_COUCH_EXPEDITION_CATALOG as catalog,
   EXPEDITION_CARD_FACES,
 } from '../gameOfCaptains/multiplayer/expeditionCatalog'
-import { ROUNDS, MAX_SEATS, MAX_MODULES } from '../gameOfCaptains/multiplayer/expeditionRules'
+import {
+  ROUNDS,
+  MAX_SEATS,
+  MAX_MODULES,
+} from '../gameOfCaptains/multiplayer/expeditionRules'
 
 assert.equal(rules.game, 'game-of-captains')
 assert.equal(rules.contentVersion, 'prototype-1')
@@ -31,7 +35,15 @@ assert.equal(expeditionCardFace('missing'), null)
 const seen = new Set<string>()
 const openings = new Set<string>()
 const winners = new Set<string>()
-const totals = { matches: 0, actions: 0, safe: 0, wagers: 0, modules: 0, recruits: 0, aliens: 0 }
+const totals = {
+  matches: 0,
+  actions: 0,
+  safe: 0,
+  wagers: 0,
+  modules: 0,
+  recruits: 0,
+  aliens: 0,
+}
 for (const count of [2, 3, 4]) {
   for (let seed = 1; seed <= 24; seed++) {
     const seats: MatchSeat[] = Array.from({ length: count }, (_, i) =>
@@ -53,7 +65,9 @@ for (const count of [2, 3, 4]) {
     for (const seat of seats) {
       if (seat.kind !== 'human') continue
       const view = matchPlayerView(record, rules, seat.userId)!
-      assert.ok(view.board.couches.every((couch) => couch.revealedAlien === null))
+      assert.ok(
+        view.board.couches.every((couch) => couch.revealedAlien === null),
+      )
       for (const key of ['rng', 'draw', 'seed', 'events', 'alien'])
         assert.ok(!JSON.stringify(view).includes('"' + key + '"'))
     }
@@ -72,7 +86,8 @@ for (const count of [2, 3, 4]) {
       } else {
         const preferred = legal.filter((action) =>
           action.type === 'encounter'
-            ? action.mode === (seed % 3 === 0 ? 'wager' : seed % 3 === 1 ? 'safe' : 'normal')
+            ? action.mode ===
+              (seed % 3 === 0 ? 'wager' : seed % 3 === 1 ? 'safe' : 'normal')
             : action.type === (seed % 2 === 0 ? 'recruit' : 'module'),
         )
         const command = preferred.length
@@ -88,14 +103,24 @@ for (const count of [2, 3, 4]) {
         assert.equal(applyHumanCommand(record, rules, 999, request).ok, false)
         next = applyHumanCommand(record, rules, seat.userId, request)
         assert.ok(next.ok)
-        const retry = applyHumanCommand(next.record, rules, seat.userId, request)
+        const retry = applyHumanCommand(
+          next.record,
+          rules,
+          seat.userId,
+          request,
+        )
         assert.ok(retry.ok && retry.duplicate)
         assert.equal(retry.record.revision, next.record.revision)
       }
       assert.ok(next?.ok)
       assert.equal(next.record.revision, before.revision + 1)
       const event = next.record.events.at(-1)!
-      assert.ok(legal.some((action) => rules.commandKey(action) === rules.commandKey(event.command)))
+      assert.ok(
+        legal.some(
+          (action) =>
+            rules.commandKey(action) === rules.commandKey(event.command),
+        ),
+      )
       if ('card' in event.command) {
         assert.ok(expeditionCardFace(event.command.card), event.command.card)
         seen.add(event.command.card)
@@ -113,7 +138,9 @@ for (const count of [2, 3, 4]) {
       }
       for (const couch of next.record.state.couches) {
         assert.ok(couch.credits >= 0 && couch.prestige >= 0)
-        assert.ok(couch.crew.length <= couch.capacity && couch.capacity <= MAX_SEATS)
+        assert.ok(
+          couch.crew.length <= couch.capacity && couch.capacity <= MAX_SEATS,
+        )
         assert.ok(couch.modules.length <= MAX_MODULES)
       }
       record = JSON.parse(JSON.stringify(next.record)) as typeof record
@@ -134,5 +161,16 @@ assert.equal(totals.matches, 72)
 assert.ok(openings.size > 12)
 assert.ok(seen.size > 40)
 assert.ok(winners.size > 1)
-assert.ok(totals.safe > 0 && totals.wagers > 0 && totals.modules > 0 && totals.recruits > 0 && totals.aliens > 0)
-console.log('Space Couch authored mixed-seat matches:', totals, 'unique cards played:', seen.size)
+assert.ok(
+  totals.safe > 0 &&
+    totals.wagers > 0 &&
+    totals.modules > 0 &&
+    totals.recruits > 0 &&
+    totals.aliens > 0,
+)
+console.log(
+  'Space Couch authored mixed-seat matches:',
+  totals,
+  'unique cards played:',
+  seen.size,
+)

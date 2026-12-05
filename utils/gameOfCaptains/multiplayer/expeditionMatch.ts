@@ -13,7 +13,9 @@ import {
 const rules = expeditionRules(SPACE_COUCH_EXPEDITION_CATALOG)
 
 export type ExpeditionView = ReturnType<typeof rules.playerView>
-export type ExpeditionResult = NonNullable<ReturnType<typeof rules.terminalResult>>
+export type ExpeditionResult = NonNullable<
+  ReturnType<typeof rules.terminalResult>
+>
 
 /** Actual authored Space Couch adapter for local and server match hosts. */
 export const SPACE_COUCH_RULES: MatchRules<

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { cosmicMoonArtKey } from '~/utils/tarot/cosmicArt'
 import {
   TAROT_COLLECTION,
   TAROT_QUEST_GAME,
@@ -118,7 +119,7 @@ const moonToday = computed(() => {
 const moonArtKey = computed(() => {
   const name = moonToday.value?.phase.name
   if (!name) return ''
-  return `moon-${name === 'New Moon' ? 'new' : name.toLowerCase().replaceAll(' ', '-')}`
+  return cosmicMoonArtKey(name)
 })
 
 const horoscope = computed(() => {

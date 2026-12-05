@@ -74,7 +74,13 @@ import {
   TAROT_VIEW_ART,
 } from '../tarot/interfaceArt'
 import { BIRTH_CITIES } from '../astrology/cities'
-import { ZODIAC_SIGNS, decanCardKey, signAt } from '../astrology/zodiac'
+import {
+  MOON_PHASES,
+  ZODIAC_SIGNS,
+  decanCardKey,
+  signAt,
+} from '../astrology/zodiac'
+import { TAROT_COSMIC_JOBS, cosmicMoonArtKey } from '../tarot/cosmicArt'
 
 // --- Oracle content: complete, valid and joined to every deck ---
 assert.equal(ORACLE_CARDS.length, 78)
@@ -133,6 +139,15 @@ for (const sign of ZODIAC_SIGNS) {
 }
 assert.equal(decanCardKey(5), 'two-of-wands')
 assert.equal(decanCardKey(359), 'ten-of-cups')
+
+// Every calculated lunar phase must resolve to an actual generated asset.
+assert.equal(cosmicMoonArtKey('New Moon'), 'moon-new')
+assert.equal(cosmicMoonArtKey('Full Moon'), 'moon-full')
+const moonArtKeys = new Set(
+  MOON_PHASES.map((phase) => cosmicMoonArtKey(phase.name)),
+)
+assert.equal(moonArtKeys.size, 8)
+for (const key of moonArtKeys) assert.ok(TAROT_COSMIC_JOBS[key], key)
 
 // --- Time zones: wall-clock birth time converts through DST correctly ---
 assert.equal(

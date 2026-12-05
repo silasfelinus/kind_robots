@@ -579,8 +579,17 @@ onMounted(async () => {
     if (props.mode === 'solo') solo.value = restoreSoloDelve(JSON.parse(raw))
     else {
       const saved = JSON.parse(raw) as LocalMatch
-      if (playerId.value === null || !saved.config.seats.some((seat) => seat.kind === 'human' && seat.id === 'human' && seat.userId === playerId.value)) {
-        error.value = 'Sign in as the original player or start a new competitive delve.'
+      if (
+        playerId.value === null ||
+        !saved.config.seats.some(
+          (seat) =>
+            seat.kind === 'human' &&
+            seat.id === 'human' &&
+            seat.userId === playerId.value,
+        )
+      ) {
+        error.value =
+          'Sign in as the original player or start a new competitive delve.'
         return
       }
       record.value = replayMatch(saved.config, rules, saved.events)

@@ -164,21 +164,29 @@ export function sfRecordVillainRound(
     (outcome) => outcome.threat.count >= SF_OCCUPIED_AT,
   ).length
   const unattended = outcomes.filter((outcome) => !outcome.visited).length
-  const destroyed = outcomes.filter((outcome) => outcome.threat.destroyed).length
+  const destroyed = outcomes.filter(
+    (outcome) => outcome.threat.destroyed,
+  ).length
   // Provisional, bounded pressure differences. Never create extra blocked
   // lanes here: the location resolver alone owns destruction and restoration.
   const schemePressure: Record<SfSchemeId, number> = {
     outbreak: occupied >= 3 ? 1 : 0,
     occupation: destroyed > 0 ? 1 : 0,
     spectacle: unattended >= 4 ? 1 : 0,
-    manipulation: outcomes.filter((outcome) => outcome.contested).length >= 3 ? 1 : 0,
+    manipulation:
+      outcomes.filter((outcome) => outcome.contested).length >= 3 ? 1 : 0,
     chaos: round % 2 === 0 && occupied > 0 ? 1 : 0,
     conspiracy: unattended >= 3 && cleared === 0 ? 1 : 0,
   }
   state.pressure = Math.max(
     0,
-    Math.min(8, state.pressure + (occupied > 0 ? 1 : 0) +
-      schemePressure[state.scheme] - Math.min(2, cleared)),
+    Math.min(
+      8,
+      state.pressure +
+        (occupied > 0 ? 1 : 0) +
+        schemePressure[state.scheme] -
+        Math.min(2, cleared),
+    ),
   )
   return true
 }
@@ -212,7 +220,8 @@ export interface SfVillainFinale {
 export function sfVillainFinale(state: SfVillainState): SfVillainFinale | null {
   if (state.round !== 8 || state.offers.some((offer) => offer.choice === null))
     return null
-  const threshold = state.contribution.length * (2 + Math.floor(state.pressure / 2))
+  const threshold =
+    state.contribution.length * (2 + Math.floor(state.pressure / 2))
   const total = state.contribution.reduce((sum, points) => sum + points, 0)
   const stopped = total >= threshold
   return {

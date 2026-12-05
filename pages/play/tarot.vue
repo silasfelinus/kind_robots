@@ -2,9 +2,11 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import {
   TAROT_COLLECTION,
+  TAROT_QUEST_GAME,
   useTarotReaderStore,
   type AutoReadingId,
 } from '~/stores/tarotReaderStore'
+import { useQuestStore } from '~/stores/questStore'
 import { useCollectibleStore } from '~/stores/collectibleStore'
 import { useUserStore } from '~/stores/userStore'
 import { ORACLE_CARD_BY_ID } from '~/utils/oracle/content'
@@ -46,10 +48,13 @@ type ReaderView =
   | 'journal'
   | 'achievements'
   | 'settings'
+  | 'quests'
 
 const store = useTarotReaderStore()
 const userStore = useUserStore()
 const collectibles = useCollectibleStore()
+const quests = useQuestStore()
+const questCount = computed(() => quests.claimable(TAROT_QUEST_GAME))
 const view = ref<ReaderView>('welcome')
 const readingPane = ref<'cards' | 'interpretation'>('cards')
 const chartPane = ref<'placements' | 'aspects' | 'balance'>('placements')
@@ -87,12 +92,14 @@ const VIEWS: Array<{ id: ReaderView; label: string }> = [
 
 const reading = computed(() => store.activeReading)
 const sceneKey = computed(() =>
-  ['welcome', 'settings', 'achievements'].includes(view.value)
+  ['welcome', 'settings', 'achievements', 'quests'].includes(view.value)
     ? 'scenes-hero'
     : `scenes-${view.value}`,
 )
 const viewArt = computed(() =>
-  view.value === 'welcome' ? TAROT_HERO : TAROT_VIEW_ART[view.value],
+  view.value === 'welcome' || view.value === 'quests'
+    ? TAROT_HERO
+    : TAROT_VIEW_ART[view.value],
 )
 const sceneSrc = computed(() =>
   store.cosmicSrc(sceneKey.value, viewArt.value.src),
@@ -321,6 +328,20 @@ onBeforeUnmount(() => {
           </span>
         </div>
         <div class="flex shrink-0 items-center gap-1">
+          <button
+            class="btn btn-ghost btn-xs"
+            :class="{ 'btn-active': view === 'quests' }"
+            type="button"
+            aria-label="Quests"
+            @click="view = 'quests'"
+          >
+            <img
+              :src="TAROT_STAR_MARK.src"
+              alt=""
+              class="size-4 rounded-full"
+            />
+            <span v-if="questCount">{{ questCount }}</span>
+          </button>
           <button
             class="btn btn-ghost btn-xs"
             :class="{ 'btn-active': view === 'achievements' }"
@@ -1095,6 +1116,26 @@ onBeforeUnmount(() => {
           Remove from journal
         </button>
       </article>
+    </section>
+
+    <section
+      v-else-if="view === 'quests'"
+      class="kr-panes grid-cols-1 p-2 sm:p-3"
+      aria-label="Kind Tarot quests"
+    >
+      <div
+        class="kr-pane-scroll rounded-2xl border border-primary/30 bg-base-100/90 p-3"
+        tabindex="0"
+      >
+        <h2 class="mb-2 font-serif text-2xl text-primary">
+          Small acts, bright stars
+        </h2>
+        <p class="mb-3 text-sm">
+          Quest stars track your reflections. Moonbeams and packs remain in your
+          collection.
+        </p>
+        <kr-quest-board game="tarot-studio" @claimed="store.noteQuestClaimed" />
+      </div>
     </section>
 
     <section

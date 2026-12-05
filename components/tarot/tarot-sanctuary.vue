@@ -47,7 +47,7 @@ const rooms: { id: Room; title: string; invitation: string }[] = [
   },
   {
     id: 'circle',
-    title: 'The fireside circle',
+    title: 'The celestial circle',
     invitation: 'Make room for one another',
   },
 ]
@@ -60,16 +60,21 @@ function enterReading() {
 </script>
 
 <template>
-  <div class="sanctuary min-w-0 space-y-4 pb-3">
+  <div class="sanctuary @container min-w-0 space-y-4 pb-3">
     <div class="sanctuary-main grid gap-3">
       <section
         class="sanctuary-hero relative isolate flex min-h-56 flex-col justify-end overflow-hidden rounded-2xl border border-primary/30 p-4 sm:p-6"
       >
         <img
-          :src="TAROT_HERO.src"
-          :alt="TAROT_HERO.alt"
+          :src="store.cosmicSrc('scenes-hero', TAROT_HERO.src)"
+          :alt="
+            store.cosmicSrc('scenes-hero')
+              ? 'A radiant celestial sanctuary'
+              : TAROT_HERO.alt
+          "
           class="absolute inset-0 -z-10 h-full w-full object-cover"
           fetchpriority="high"
+          @error="store.forgetCosmicArt('scenes-hero')"
         />
         <div class="relative max-w-md space-y-2">
           <p
@@ -103,7 +108,7 @@ function enterReading() {
         <h2 class="mb-2 font-serif text-lg text-primary">
           Find your corner of the stars
         </h2>
-        <div class="grid grid-cols-2 gap-2 @lg:grid-cols-3">
+        <div class="grid grid-cols-3 gap-2 @lg:grid-cols-4">
           <button
             v-for="room in rooms"
             :key="room.id"
@@ -113,10 +118,16 @@ function enterReading() {
             @click="emit('visit', room.id)"
           >
             <img
-              :src="TAROT_VIEW_ART[room.id].src"
+              :src="
+                store.cosmicSrc(
+                  `navigation-${room.id}`,
+                  TAROT_VIEW_ART[room.id].src,
+                )
+              "
               alt=""
               class="absolute inset-0 -z-10 h-full w-full object-cover"
               loading="lazy"
+              @error="store.forgetCosmicArt(`navigation-${room.id}`)"
             />
             <span
               class="font-serif text-sm font-semibold leading-tight text-primary sm:text-base"
@@ -130,6 +141,13 @@ function enterReading() {
       </section>
     </div>
     <section aria-label="Choose your tarot reader">
+      <img
+        v-if="store.cosmicSrc('ornaments-divider')"
+        :src="store.cosmicSrc('ornaments-divider')"
+        alt=""
+        class="mx-auto mb-2 h-5 w-full max-w-72 object-cover object-center"
+        @error="store.forgetCosmicArt('ornaments-divider')"
+      />
       <div class="mb-2 flex flex-wrap items-baseline justify-between gap-1">
         <h2 class="font-serif text-lg text-primary">Who shall we sit with?</h2>
         <p class="text-xs opacity-80">Choose a companion for your reading.</p>
@@ -149,10 +167,15 @@ function enterReading() {
           @click="store.setReader(reader.id)"
         >
           <img
-            :src="reader.portrait.src"
-            :alt="reader.portrait.alt"
+            :src="store.cosmicSrc(`readers-${reader.id}`, reader.portrait.src)"
+            :alt="
+              store.cosmicSrc(`readers-${reader.id}`)
+                ? reader.name
+                : reader.portrait.alt
+            "
             class="aspect-[4/3] w-full object-cover object-top"
             loading="lazy"
+            @error="store.forgetCosmicArt(`readers-${reader.id}`)"
           />
           <span class="flex flex-1 flex-col gap-1 p-2">
             <span
@@ -224,9 +247,11 @@ function enterReading() {
 .sanctuary-room:hover,
 .sanctuary-guide:hover {
   border-color: var(--color-primary);
+  box-shadow: 0 0 1.25rem
+    color-mix(in oklab, var(--color-primary) 22%, transparent);
 }
 
-@media (min-width: 1024px) {
+@container (min-width: 64rem) {
   .sanctuary-main {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }

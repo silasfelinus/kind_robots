@@ -60,7 +60,9 @@ function checkImage(src: string): Promise<'loaded' | 'failed'> {
     }
     const timeout = setTimeout(() => finish('failed'), 15000)
     image.onload = () =>
-      finish(image.naturalWidth > 0 && image.naturalHeight > 0 ? 'loaded' : 'failed')
+      finish(
+        image.naturalWidth > 0 && image.naturalHeight > 0 ? 'loaded' : 'failed',
+      )
     image.onerror = () => finish('failed')
     image.src = src
   })
@@ -135,7 +137,13 @@ onBeforeUnmount(() => {
         :disabled="refreshing"
         @click="refresh"
       >
-        {{ verifying ? 'Verifying all images…' : refreshing ? 'Checking URLs…' : 'Refresh and verify' }}
+        {{
+          verifying
+            ? 'Verifying all images…'
+            : refreshing
+              ? 'Checking URLs…'
+              : 'Refresh and verify'
+        }}
       </button>
     </div>
     <p class="text-xs opacity-80">

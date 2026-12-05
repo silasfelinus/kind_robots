@@ -27,7 +27,11 @@
       </div>
     </header-page-bar>
     <div class="min-h-0 flex-1">
-      <superfamous-title v-if="store.screen === 'title'" />
+      <div v-if="!ready" class="grid h-full place-items-center">
+        Loading saved progress…
+      </div>
+      <kr-save-panel v-else-if="saveConflict" game="superfamous" />
+      <superfamous-title v-else-if="store.screen === 'title'" />
       <superfamous-deck v-else-if="store.screen === 'deck'" />
       <superfamous-settings v-else-if="store.screen === 'settings'" />
       <superfamous-versus v-else-if="store.screen === 'versus'" />
@@ -37,13 +41,22 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useSuperfamousStore } from '~/stores/superfamousStore'
 import { useSuperfamousArtStore } from '~/stores/superfamousArtStore'
+import { useSuperfamousMatchStore } from '~/stores/superfamousMatchStore'
+import { useGameSaveStore } from '~/stores/gameSaveStore'
 import { useUserStore } from '~/stores/userStore'
 import { SF_MENU, SF_TEXT_SCALE } from '~/utils/superfamous/frontEnd'
 
 const store = useSuperfamousStore()
+const gameSaves = useGameSaveStore()
+const classic = useSuperfamousMatchStore()
+const ready = ref(false)
+const saveConflict = computed(
+  () => gameSaves.statusFor('superfamous').phase === 'conflict',
+)
+let alive = true
 const artStore = useSuperfamousArtStore()
 const userStore = useUserStore()
 const current = computed(() =>
@@ -64,10 +77,20 @@ watch(
     if (screen === 'versus') artStore.load('board')
   },
 )
-onMounted(() => {
-  store.load()
+onMounted(async () => {
+  await gameSaves.prepare('superfamous')
+  if (!alive) return
+  store.load(true)
+  classic.load(true)
+  ready.value = true
+  gameSaves.watch('superfamous')
   artStore.load()
   if (store.screen === 'versus') artStore.load('board')
 })
-onUnmounted(() => artStore.clear())
+onUnmounted(() => {
+  alive = false
+  gameSaves.unwatch('superfamous')
+  artStore.clear()
+  void gameSaves.autosave('superfamous')
+})
 </script>

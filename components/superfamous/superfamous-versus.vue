@@ -27,11 +27,11 @@
           data-testid="superfamous-city-start"
           @click="cityMode = true"
         >
-          Play the city board
+          Play / resume city board
         </button>
         <span class="sf-t-xs"
-          >New rules preview · select seats below first · no persistent save
-          yet</span
+          >City rules · resume your saved match or select seats below for a new
+          game</span
         >
       </div>
       <div class="min-h-0 flex-1">
@@ -41,7 +41,7 @@
     <template v-else>
       <div class="sf-rail shrink-0">
         <button type="button" class="sf-ghost" @click="cityMode = true">
-          Try city rules
+          Play / resume city board
         </button>
         <span class="sf-t-xs">Your original match stays saved separately.</span>
       </div>

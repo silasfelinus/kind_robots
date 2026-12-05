@@ -12,10 +12,25 @@
         >{{ cityView?.villain.title }} · Doom
         {{ cityView?.villain.pressure }}</span
       >
-      <button class="sf-ghost ml-auto" type="button" @click="leave">
+      <button
+        class="sf-ghost ml-auto"
+        type="button"
+        :disabled="!loaded"
+        @click="reset"
+      >
+        New match
+      </button>
+      <button class="sf-ghost" type="button" :disabled="!loaded" @click="leave">
         Leave
       </button>
     </header>
+    <p
+      v-if="storageWarning"
+      class="shrink-0 bg-warning px-2 text-warning-content"
+      role="alert"
+    >
+      {{ storageWarning }}
+    </p>
     <p
       v-if="warning"
       class="shrink-0 bg-warning px-2 text-warning-content"
@@ -23,7 +38,16 @@
     >
       {{ warning }}
     </p>
-    <div v-if="cover" class="grid min-h-0 flex-1 place-items-center p-3">
+    <div v-if="!loaded" class="grid min-h-0 flex-1 place-items-center">
+      Loading city save…
+    </div>
+    <div
+      v-else-if="storageWarning.includes('not been overwritten')"
+      class="grid min-h-0 flex-1 place-items-center p-4 text-center"
+    >
+      <p>Use New match to replace this unreadable save, or Leave to keep it.</p>
+    </div>
+    <div v-else-if="cover" class="grid min-h-0 flex-1 place-items-center p-3">
       <div class="sf-curtain p-6 text-center">
         <h2 class="sf-display sf-t-xl">Pass to player {{ active + 1 }}</h2>
         <button class="sf-marquee mt-4" type="button" @click="cover = false">
@@ -85,7 +109,7 @@
               {{ seat.alignment }}
             </p>
             <p class="sf-t-xs">
-              {{ index < humans ? 'Player ' + (index + 1) : 'CPU' }}
+              {{ index < humanCount ? 'Player ' + (index + 1) : 'CPU' }}
               {{ cityView.sealed[index] ? '· sealed' : '' }}
             </p>
           </div>
@@ -254,15 +278,11 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import type { SignaturePowerId } from '~/utils/cometAcademy/specialPowers'
 import {
-  sfCityAdvance,
-  sfCityCommand,
   sfCityCpuCommand,
-  sfCityResolve,
   sfCityView,
-  sfNewCityGame,
   type SfCityCommand,
   type SfCityGame,
 } from '~/utils/superfamous/cityGame'
@@ -282,6 +302,14 @@ import {
 } from '~/utils/superfamous/draftContent'
 import { sfLastCallCard } from '~/utils/superfamous/lastCall'
 import { sfActivity, type SfActivityId } from '~/utils/superfamous/locations'
+import {
+  SF_CITY_SAVE_KEY,
+  sfApplyCityEvent,
+  sfCityFromPicks,
+  sfNewCitySave,
+  sfParseCitySave,
+  type SfCityEvent,
+} from '~/utils/superfamous/citySave'
 import { sfNpc } from '~/utils/superfamous/deck'
 import {
   sfFormArt,
@@ -291,18 +319,28 @@ import {
 
 const props = defineProps<{ seats: number; humans: number }>()
 const emit = defineEmits<{ exit: [] }>()
-const seed = Date.now() % 2147483647
-const hands = sfStarterDeal(seed, props.seats)
-const picks = ref<SignaturePowerId[]>([])
+const journal = ref(
+  sfNewCitySave(Date.now() % 2147483647, props.seats, props.humans),
+)
+const hands = computed(() =>
+  sfStarterDeal(journal.value.seed, journal.value.seats),
+)
+const picks = computed(() => journal.value.picks)
+const humanCount = computed(() => journal.value.humans)
+const seatCount = computed(() => journal.value.seats)
 const city = ref<SfCityGame | null>(null)
 const active = ref(0)
 const cover = ref(props.humans > 1)
+const storageWarning = ref('')
+const loaded = ref(false)
 const allocations = ref<SfDraftAllocation[]>([])
 const investment = ref<SfRoleInvestment>({})
 const selected = ref<SfActivityId | null>(null)
 const warning = ref('')
 const candidates = computed(() =>
-  hands[picks.value.length] ? sfHandCandidates(hands[picks.value.length]!) : [],
+  hands.value[picks.value.length]
+    ? sfHandCandidates(hands.value[picks.value.length]!)
+    : [],
 )
 const cityView = computed(() =>
   city.value
@@ -344,18 +382,24 @@ function portrait(index: number) {
 }
 function pass(index: number) {
   active.value = index
-  cover.value = props.humans > 1 && index >= 0
+  cover.value = humanCount.value > 1 && index >= 0
   warning.value = ''
 }
 function pick(id: SignaturePowerId) {
-  if (!candidates.value.includes(id)) return
+  if (
+    !candidates.value.includes(id) ||
+    storageWarning.value.includes('not been overwritten')
+  )
+    return
   picks.value.push(id)
-  if (picks.value.length < props.humans) return pass(picks.value.length)
-  const players = [...picks.value]
-  for (let i = props.humans; i < props.seats; i += 1)
-    players.push(sfHandCandidates(hands[i]!)[0]!)
-  city.value = sfNewCityGame(seed, players)
+  if (picks.value.length < humanCount.value) {
+    pass(picks.value.length)
+    save()
+    return
+  }
+  city.value = sfCityFromPicks(journal.value)
   pass(0)
+  save()
 }
 function change(tokens: number, armor: number) {
   if (!city.value || !selected.value || active.value < 0) return
@@ -403,7 +447,7 @@ function cpu(seat: number) {
   for (let i = 0; i < 40; i += 1) {
     const cmd = sfCityCpuCommand(sfCityView(city.value, seat), seat)
     if (!cmd) return
-    if (!sfCityCommand(city.value, seat, cmd)) {
+    if (!apply({ type: 'command', seat, command: cmd })) {
       warning.value = 'A CPU decision could not resolve.'
       return
     }
@@ -414,20 +458,25 @@ function seekReward() {
   if (!city.value) return
   const index = city.value.match.seats.findIndex(
     (_, seat) =>
-      seat < props.humans &&
+      seat < humanCount.value &&
       sfCityCpuCommand(sfCityView(city.value!, seat), seat) !== null,
   )
   if (index !== active.value) pass(index)
   if (index < 0)
-    for (let seat = props.humans; seat < props.seats; seat += 1) cpu(seat)
+    for (let seat = humanCount.value; seat < seatCount.value; seat += 1)
+      cpu(seat)
 }
 function seal() {
   if (!city.value || active.value < 0) return
   if (
-    !sfCityCommand(city.value, active.value, {
-      type: 'seal',
-      allocations: allocations.value,
-      investment: investment.value,
+    !apply({
+      type: 'command',
+      seat: active.value,
+      command: {
+        type: 'seal',
+        allocations: allocations.value,
+        investment: investment.value,
+      },
     })
   ) {
     warning.value = 'This bid is invalid.'
@@ -437,14 +486,14 @@ function seal() {
   investment.value = {}
   selected.value = null
   const next = city.value.match.bids.findIndex(
-    (bid, seat) => seat < props.humans && bid === null,
+    (bid, seat) => seat < humanCount.value && bid === null,
   )
   if (next >= 0) {
     pass(next)
     return
   }
-  for (let seat = props.humans; seat < props.seats; seat += 1) cpu(seat)
-  if (!sfCityResolve(city.value)) {
+  for (let seat = humanCount.value; seat < seatCount.value; seat += 1) cpu(seat)
+  if (!apply({ type: 'resolve' })) {
     warning.value = 'Not all bids are sealed.'
     return
   }
@@ -453,7 +502,7 @@ function seal() {
 }
 function act(command: SfCityCommand) {
   if (!city.value || active.value < 0) return
-  if (!sfCityCommand(city.value, active.value, command)) {
+  if (!apply({ type: 'command', seat: active.value, command })) {
     warning.value = 'That choice is unavailable.'
     return
   }
@@ -462,20 +511,86 @@ function act(command: SfCityCommand) {
 }
 function next() {
   if (!city.value) return
-  if (!sfCityAdvance(city.value)) {
+  if (!apply({ type: 'advance' })) {
     warning.value = 'There are unresolved rewards.'
     return
   }
   if (city.value.match.phase === 'bid') pass(0)
 }
+function save() {
+  try {
+    localStorage.setItem(SF_CITY_SAVE_KEY, JSON.stringify(journal.value))
+    storageWarning.value = ''
+  } catch {
+    storageWarning.value = 'City progress could not be saved on this device.'
+  }
+}
+function apply(event: SfCityEvent): boolean {
+  if (!city.value || !sfApplyCityEvent(city.value, event)) return false
+  journal.value.events.push(JSON.parse(JSON.stringify(event)) as SfCityEvent)
+  save()
+  return true
+}
 function leave() {
   if (
-    !city.value ||
-    city.value.match.phase === 'done' ||
-    window.confirm('Leave this unsaved city match?')
+    picks.value.length &&
+    !storageWarning.value.includes('not been overwritten')
   )
-    emit('exit')
+    save()
+  emit('exit')
 }
+function reset() {
+  if (
+    !window.confirm(
+      'Start a new city match? Your previous city progress will be replaced.',
+    )
+  )
+    return
+  journal.value = sfNewCitySave(
+    Date.now() % 2147483647,
+    props.seats,
+    props.humans,
+  )
+  city.value = null
+  allocations.value = []
+  investment.value = {}
+  selected.value = null
+  pass(0)
+  save()
+}
+onMounted(() => {
+  try {
+    const raw = localStorage.getItem(SF_CITY_SAVE_KEY)
+    const restored = sfParseCitySave(raw)
+    if (restored) {
+      journal.value = restored.save
+      city.value = restored.game
+      if (!city.value) pass(picks.value.length)
+      else if (city.value.match.phase === 'bid') {
+        const nextSeat = city.value.match.bids.findIndex(
+          (bid, seat) => seat < humanCount.value && bid === null,
+        )
+        if (nextSeat >= 0) pass(nextSeat)
+        else {
+          for (let seat = humanCount.value; seat < seatCount.value; seat += 1)
+            cpu(seat)
+          if (apply({ type: 'resolve' })) {
+            active.value = -1
+            seekReward()
+          }
+        }
+      } else if (city.value.match.phase === 'reward') {
+        active.value = -1
+        seekReward()
+      } else pass(-1)
+    } else if (raw)
+      storageWarning.value =
+        'City save could not be replayed. It has not been overwritten. Start a new match only if you choose.'
+  } catch {
+    storageWarning.value = 'City storage is unavailable.'
+  }
+  loaded.value = true
+})
 type Option = { label: string; command: SfCityCommand }
 type Pending = {
   title: string

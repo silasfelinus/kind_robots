@@ -182,7 +182,7 @@
               class="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border bg-base-200"
               :class="
                 reviewSlot.selectedArtImageId === candidate.artImageId
-                  ? 'border-primary ring-2 ring-primary'
+                  ? selectionRing(candidate)
                   : 'border-base-content/20'
               "
             >
@@ -216,8 +216,9 @@
                 >
                 <span
                   v-if="reviewSlot.selectedArtImageId === candidate.artImageId"
-                  class="badge badge-primary absolute right-2 top-2"
-                  >In use</span
+                  class="badge absolute right-2 top-2"
+                  :class="selectionBadge(candidate)"
+                  >{{ selectionLabel(candidate) }}</span
                 >
               </button>
               <div class="flex items-center gap-2 px-2 py-1 text-xs">
@@ -421,7 +422,9 @@
           <span class="ml-auto text-xs text-base-content/60">
             {{ liveCount(slot) }} candidate(s)
             <template v-if="slot.selectedArtImageId">
-              · using #{{ slot.selectedArtImageId }}</template
+              · {{ slotSelection(slot) }} #{{
+                slot.selectedArtImageId
+              }}</template
             >
           </span>
         </header>
@@ -453,8 +456,9 @@
               />
               <span
                 v-if="slot.selectedArtImageId === candidate.artImageId"
-                class="badge badge-primary absolute left-2 top-2"
-                >In use</span
+                class="badge absolute left-2 top-2"
+                :class="selectionBadge(candidate)"
+                >{{ selectionLabel(candidate) }}</span
               >
               <span
                 v-else-if="candidate.verdict !== 'none'"
@@ -478,10 +482,9 @@
                   type="button"
                   class="btn btn-primary btn-xs"
                   :disabled="
-                    isSaving ||
-                    !candidate.isActive ||
-                    slot.selectedArtImageId === candidate.artImageId
+                    isSaving || !candidate.isActive || isChosen(slot, candidate)
                   "
+                  :data-testid="`art-slot-use-${candidate.id}`"
                   @click="slotStore.choose(slot, candidate)"
                 >
                   Use
@@ -489,20 +492,10 @@
                 <button
                   type="button"
                   class="btn btn-ghost btn-xs"
-                  :aria-pressed="candidate.verdict === 'liked'"
-                  aria-label="Like"
-                  :disabled="isSaving"
-                  @click="toggleVerdict(candidate, 'liked')"
-                >
-                  <Icon name="kind-icon:heart" class="size-3" />
-                </button>
-                <button
-                  type="button"
-                  class="btn btn-ghost btn-xs"
                   :aria-pressed="candidate.verdict === 'rejected'"
                   aria-label="Reject"
                   :disabled="isSaving"
-                  @click="toggleVerdict(candidate, 'rejected')"
+                  @click="toggleRejected(candidate)"
                 >
                   <Icon name="kind-icon:close" class="size-3" />
                 </button>
@@ -726,7 +719,7 @@ function liveCount(slot: ArtSlot) {
 
 function candidateClass(slot: ArtSlot, candidate: ArtSlotCandidate) {
   if (slot.selectedArtImageId === candidate.artImageId)
-    return 'border-primary ring-2 ring-primary'
+    return selectionRing(candidate)
   if (candidate.verdict === 'duplicate' || !candidate.isActive)
     return 'border-base-content/10 opacity-60'
   return 'border-base-content/20'
@@ -738,10 +731,38 @@ function verdictBadge(verdict: string) {
   return 'badge-ghost'
 }
 
-function toggleVerdict(candidate: ArtSlotCandidate, verdict: string) {
+function isChosen(slot: ArtSlot, candidate: ArtSlotCandidate) {
+  return (
+    slot.selectedArtImageId === candidate.artImageId &&
+    candidate.verdict === 'liked'
+  )
+}
+
+function selectionLabel(candidate: ArtSlotCandidate) {
+  return candidate.verdict === 'liked' ? 'Chosen' : 'Auto pick'
+}
+
+function selectionBadge(candidate: ArtSlotCandidate) {
+  return candidate.verdict === 'liked' ? 'badge-primary' : 'badge-warning'
+}
+
+function selectionRing(candidate: ArtSlotCandidate) {
+  return candidate.verdict === 'liked'
+    ? 'border-primary ring-2 ring-primary'
+    : 'border-warning ring-2 ring-warning'
+}
+
+function slotSelection(slot: ArtSlot) {
+  const selected = slot.candidates.find(
+    (candidate) => candidate.artImageId === slot.selectedArtImageId,
+  )
+  return selected?.verdict === 'liked' ? 'chosen' : 'auto pick'
+}
+
+function toggleRejected(candidate: ArtSlotCandidate) {
   void slotStore.setVerdict(
     candidate,
-    candidate.verdict === verdict ? 'none' : verdict,
+    candidate.verdict === 'rejected' ? 'none' : 'rejected',
   )
 }
 

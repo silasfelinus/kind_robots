@@ -55,9 +55,9 @@
       class="mt-1 text-xs opacity-75"
       data-testid="space-couch-redshirt-curation-policy"
     >
-      Registering Krea2 renders only makes them available for review. Like and
-      select a suitable candidate in Art Slots; publishing its image is a
-      separate, explicit step.
+      Registering Krea2 renders only makes them available for review. Choose a
+      suitable candidate in Art Slots, which approves it; publishing its image
+      is a separate, explicit step.
     </p>
 
     <div

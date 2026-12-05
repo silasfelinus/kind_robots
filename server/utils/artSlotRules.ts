@@ -186,6 +186,12 @@ export type SlotReviewState =
  * candidates is no choice at all, so the slot clears itself. A chosen slot
  * comes back when a render arrives after the choice, or when its chosen image
  * stops being choosable.
+ *
+ * One choice is one decision (Silas, 2026-12-04 PT: "we should not have two
+ * selections. one choice, one decision, that's all that's needed"). A person
+ * choosing a render selects it and marks it liked in one write, so a selected
+ * render that is not liked was picked by a machine as a default: nobody has
+ * decided that slot yet, and it still needs a choice.
  */
 export function slotReviewState(
   slot: {
@@ -196,11 +202,10 @@ export function slotReviewState(
 ): SlotReviewState {
   const choosable = choosableCandidates(candidates)
   if (choosable.length < 2) return 'nothing-to-choose'
-  if (
-    slot.selectedArtImageId === null ||
-    !choosable.some((c) => c.artImageId === slot.selectedArtImageId)
+  const selected = choosable.find(
+    (c) => c.artImageId === slot.selectedArtImageId,
   )
-    return 'needs-choice'
+  if (!selected || selected.verdict !== 'liked') return 'needs-choice'
   if (!slot.selectedAt) return 'chosen'
   const chosenAt = new Date(slot.selectedAt).getTime()
   return choosable.some((c) => new Date(c.createdAt).getTime() > chosenAt)

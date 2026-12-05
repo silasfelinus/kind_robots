@@ -25,7 +25,9 @@ export function slimeCityLoginTarget(fullPath: string): string {
         url.searchParams.set('app', 'slime-city')
         target = url.pathname + url.search + url.hash
       }
-    } catch {}
+    } catch {
+      // Invalid URLs retain the safe default game launch target.
+    }
   }
   return '/login?returnTo=' + encodeURIComponent(target)
 }

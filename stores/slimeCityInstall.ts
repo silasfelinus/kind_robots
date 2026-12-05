@@ -10,7 +10,9 @@ export const useSlimeCityInstallStore = defineStore('slimeCityInstall', () => {
     if (!import.meta.client) return
     try {
       if (sessionStorage.getItem(STORAGE_KEY) === '1') active.value = true
-    } catch {}
+    } catch {
+      // Storage may be unavailable; keep the in-memory session state.
+    }
   }
 
   function activate(): void {
@@ -18,7 +20,9 @@ export const useSlimeCityInstallStore = defineStore('slimeCityInstall', () => {
     if (!import.meta.client) return
     try {
       sessionStorage.setItem(STORAGE_KEY, '1')
-    } catch {}
+    } catch {
+      // The current tab remains active even if storage is unavailable.
+    }
   }
 
   return { active, hydrate, activate }

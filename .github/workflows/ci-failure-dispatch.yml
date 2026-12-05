@@ -1,0 +1,92 @@
+# Fires the "CI failure fixer" Claude scheduled task the moment any workflow
+# fails on an open same-repo pull request (Silas, 2026-12-04).
+# Needs the repo secret CLAUDE_CI_FIXER_TOKEN: the task's API token from
+# claude.ai/code/routines > CI failure fixer > Edit > + > API > Generate token.
+# Without it the job logs a notice and does nothing.
+# Opt a PR out with the label `no-ci-fixer`. Stops after MAX_ATTEMPTS per PR.
+name: CI failure dispatch
+
+on:
+  workflow_run:
+    workflows: ['**']
+    types: [completed]
+
+permissions:
+  actions: read
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: ci-failure-dispatch-${{ github.event.workflow_run.head_sha }}
+  cancel-in-progress: false
+
+jobs:
+  dispatch:
+    if: >-
+      contains(fromJSON('["failure","timed_out","startup_failure"]'),
+      github.event.workflow_run.conclusion) &&
+      github.event.workflow_run.name != 'CI failure dispatch' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.head_branch != github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      SHA: ${{ github.event.workflow_run.head_sha }}
+      BRANCH: ${{ github.event.workflow_run.head_branch }}
+      RUN_NAME: ${{ github.event.workflow_run.name }}
+      RUN_URL: ${{ github.event.workflow_run.html_url }}
+      CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+      FIXER_TOKEN: ${{ secrets.CLAUDE_CI_FIXER_TOKEN }}
+      FIRE_URL: https://api.anthropic.com/v1/claude_code/routines/trig_01CGsRMmTJbQaxa3aVzTzTk4/fire
+      MAX_ATTEMPTS: '3'
+    steps:
+      - name: Fire the CI failure fixer
+        shell: bash
+        run: |
+          set -euo pipefail
+          pr_json="$(gh api "repos/$REPO/commits/$SHA/pulls" \
+            --jq '[.[] | select(.state == "open" and .head.sha == env.SHA)][0] // empty')"
+          if [ -z "$pr_json" ]; then
+            echo "No open PR has $SHA as its head; nothing to do."
+            exit 0
+          fi
+          pr="$(jq -r '.number' <<< "$pr_json")"
+          if jq -e '[.labels[].name] | index("no-ci-fixer")' <<< "$pr_json" > /dev/null; then
+            echo "PR #$pr is labelled no-ci-fixer; skipping."
+            exit 0
+          fi
+          if [ -z "$FIXER_TOKEN" ]; then
+            echo "::notice::CLAUDE_CI_FIXER_TOKEN is not set; PR #$pr was not dispatched."
+            exit 0
+          fi
+
+          bodies="$(gh api --paginate "repos/$REPO/issues/${pr}/comments" \
+            --jq '.[] | select(.user.login == "github-actions[bot]") | .body')"
+          if grep -qF "<!-- ci-fixer-dispatch sha=$SHA -->" <<< "$bodies"; then
+            echo "Fixer already dispatched for $SHA."
+            exit 0
+          fi
+          attempts="$(grep -cF '<!-- ci-fixer-dispatch sha=' <<< "$bodies" || true)"
+          if [ "$attempts" -ge "$MAX_ATTEMPTS" ]; then
+            if ! grep -qF '<!-- ci-fixer-stopped -->' <<< "$bodies"; then
+              gh pr comment "$pr" --repo "$REPO" --body "CI is still failing after $attempts automatic fix attempts, so the Claude CI fixer has stopped for this PR. <!-- ci-fixer-stopped -->"
+            fi
+            exit 0
+          fi
+
+          text="$(jq -rn \
+            --arg repo "$REPO" --arg pr "$pr" --arg branch "$BRANCH" \
+            --arg sha "$SHA" --arg name "$RUN_NAME" --arg url "$RUN_URL" \
+            --arg conclusion "$CONCLUSION" --arg attempt "$((attempts + 1))" \
+            '"repo: \($repo)\npr: \($pr)\nhead_branch: \($branch)\nhead_sha: \($sha)\nfailed_workflow: \($name) (\($conclusion))\nrun_url: \($url)\nattempt: \($attempt)"')"
+          response="$(curl -sS --fail-with-body -X POST "$FIRE_URL" \
+            -H "Authorization: Bearer $FIXER_TOKEN" \
+            -H 'anthropic-beta: experimental-cc-routine-2026-04-01' \
+            -H 'anthropic-version: 2023-06-01' \
+            -H 'Content-Type: application/json' \
+            -d "$(jq -n --arg text "$text" '{text: $text}')")"
+          session_url="$(jq -r '.claude_code_session_url // empty' <<< "$response")"
+          gh pr comment "$pr" --repo "$REPO" --body "\`$RUN_NAME\` failed on ${SHA:0:9}; Claude CI fixer dispatched (attempt $((attempts + 1))/$MAX_ATTEMPTS). ${session_url}
+          <!-- ci-fixer-dispatch sha=$SHA -->"

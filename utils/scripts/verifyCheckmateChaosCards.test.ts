@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import {
   CARDS,
   COPY_LIMIT,
+  CORE_CARDS,
   DECK_POINTS,
   DECK_SIZE,
   DRAFT_POOL,
@@ -11,8 +12,13 @@ import {
   isLegalDeck,
 } from '../checkmateChaos/cards'
 
-assert.equal(CARDS.length, 24)
-assert.equal(CARDS.filter((card) => card.timing === 'instant').length, 18)
+assert.equal(CORE_CARDS.length, 24)
+assert.equal(CARDS.length, 160)
+assert.equal(CARDS.filter((card) => card.timing === 'instant').length, 120)
+assert.equal(CARDS.filter((card) => card.timing === 'temporary').length, 36)
+assert.equal(CARDS.filter((card) => card.timing === 'continuous').length, 4)
+assert.equal(new Set(CARDS.map((card) => card.rules)).size, CARDS.length)
+assert.equal(new Set(CARDS.map((card) => JSON.stringify(card.effect))).size, CARDS.length)
 assert.equal(new Set(CARDS.map((card) => card.id)).size, CARDS.length)
 assert.equal(new Set(CARDS.map((card) => card.artPath)).size, CARDS.length)
 for (const card of CARDS) {
@@ -38,6 +44,7 @@ for (const starter of STARTER_DECKS) {
   assert.ok(deckCost(starter.cards)! <= DECK_POINTS)
 }
 assert.equal(DRAFT_POOL.length, 30)
+assert.ok(DRAFT_POOL.every((id) => CORE_CARDS.some((card) => card.id === id)))
 const pool = [...DRAFT_POOL]
 for (const id of DRAFT_POOL) {
   assert.ok(cardById(id))

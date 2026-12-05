@@ -66,6 +66,16 @@ import {
   type SfReadMove,
 } from './psychicRead'
 
+import {
+  sfNewRelationships,
+  sfAdvanceRelationships,
+  sfResolveRelationships,
+  sfUseRelationship,
+  sfRelationshipView,
+  type SfRelationshipState,
+  type SfRelationshipCommand,
+} from './cityRelationships'
+
 export interface SfCityGame {
   ruleset: 'city-v2'
   match: SfDraftMatch
@@ -73,11 +83,13 @@ export interface SfCityGame {
   finale: SfVillainFinale | null
   powers: SfPowerUsage[]
   psychic: SfPsychicState
+  relationships: SfRelationshipState
 }
 
 export type SfCityCommand =
   | SfPowerCommand
   | SfPowerPass
+  | SfRelationshipCommand
   | {
       type: 'seal'
       allocations: SfDraftAllocation[]
@@ -164,6 +176,7 @@ export function sfNewCityGame(
     finale: null,
     powers: players.map(() => sfNewPowerUsage()),
     psychic: sfNewPsychicState(players.length),
+    relationships: sfNewRelationships(players.length),
   }
 }
 
@@ -200,6 +213,7 @@ export function sfCityResolve(game: SfCityGame): boolean {
   )
     return false
   if (!sfResolveDraftRound(match)) return false
+  sfResolveRelationships(match, game.relationships)
   if (!sfRecordVillainRound(villain, match.round, match.outcomes))
     throw new Error('Villain round out of sync')
   return true
@@ -210,6 +224,7 @@ export function sfCityAdvance(game: SfCityGame): boolean {
   syncCrew(game)
   sfAdvancePowerFaces(game)
   sfResetPsychicRound(game.psychic)
+  sfAdvanceRelationships(game.match, game.relationships)
   if (game.match.phase === 'done') {
     const finale = sfVillainFinale(game.villain)
     if (!finale) throw new Error('Finale is missing')
@@ -234,6 +249,9 @@ export function sfCityCommand(
   )
     return false
   switch (cmd.type) {
+    case 'relationship':
+    case 'relationship-pass':
+      return sfUseRelationship(match, game.relationships, seat, cmd)
     case 'read-adjust':
       return sfPsychicRespond(match, game.psychic, seat, cmd.move)
     case 'power':
@@ -344,6 +362,7 @@ export function sfCityView(game: SfCityGame, viewer: number | null) {
               choices: sfDiscoveryOptions(game.match, viewer, reward.id),
             })),
     psychic: sfPsychicView(game.match, game.psychic, viewer),
+    relationships: sfRelationshipView(game.match, game.relationships, viewer),
     powerOptions: viewer === null ? [] : sfCityPowerOptions(game, viewer),
     powerFace: viewer === null ? null : (game.powers[viewer]?.face ?? null),
   }
@@ -396,6 +415,9 @@ export function sfCityCpuCommand(
         threat +
         urgency +
         recovery +
+        view.relationships.challenges
+          .filter((challenge) => challenge.lane === id.id)
+          .reduce((sum, challenge) => sum + challenge.level, 0) +
         training +
         variety / 7
       )
@@ -451,7 +473,12 @@ export function sfCityCpuCommand(
     if (stat) return { type: 'training', stat }
   }
   const reward = view.rewards[0]
-  if (!reward) return view.powerOptions[0]?.command ?? null
+  if (!reward)
+    return (
+      view.powerOptions[0]?.command ??
+      view.relationships.options[0]?.command ??
+      null
+    )
   if (reward.kind === 'gear') return { type: 'gear', rewardId: reward.id }
   if (reward.kind === 'villain')
     return {

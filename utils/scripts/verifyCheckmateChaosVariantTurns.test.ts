@@ -49,7 +49,7 @@ const restrained = {
 }
 assert.ok(!variantCheck(restrained.position, 1, restrained))
 
-const wings = createVariantState(parseFen('7k/8/8/8/3Q4/8/8/4K3 w - - 0 1'))
+const wings = createVariantState(parseFen('6k1/8/8/8/3Q4/8/8/4K3 w - - 0 1'))
 const granted = { ...wings, slots: installEffect([], 1, 0, 'w', 'queen-s-wings', null).slots }
 assert.ok(variantLegalMoves(granted, granted).some((m) => m.from === 67 && m.to === 34))
 assert.ok(!variantLegalMoves(wings, wings).some((m) => m.from === 67 && m.to === 34))

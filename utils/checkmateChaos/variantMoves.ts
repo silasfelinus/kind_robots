@@ -115,9 +115,8 @@ export function variantAttack(
   const view = { ...position, b: board, t: by, ep: -1 }
   return candidates(view, by, rules).some((move) =>
     move.to === target && restrictions(
-      position.b[target]?.toLowerCase() === 'k' || position.b[target] === '.'
-        ? { ...view, b: view.b.map((piece, square) => square === target ? (by === 1 ? 'k' : 'K') : piece) }
-        : view,
+      { ...view, b: board.map((piece, square) => square === target ?
+        (colorOf(position.b[target]) === -by ? position.b[target]! : (by === 1 ? 'k' : 'K')) : piece) },
       move, rules, by,
     ),
   )
@@ -147,7 +146,11 @@ export function variantLegalMoves(board: VariantBoard, rules: RuleState): Move[]
 }
 
 export function applyVariantMove(board: VariantBoard, rules: RuleState, move: Move): VariantBoard {
-  const chosen = variantLegalMoves(board, rules).find((candidate) => moveKey(candidate) === moveKey(move))
+  const chosen = variantLegalMoves(board, rules).find((candidate) =>
+    candidate.from === move.from && candidate.to === move.to &&
+    candidate.promotion === move.promotion && candidate.castle === move.castle &&
+    Boolean(candidate.enPassant) === Boolean(move.enPassant),
+  )
   if (!chosen) throw new Error('Illegal variant move')
   const position = applyUnchecked(board.position, chosen)
   const captured = chosen.enPassant ? chosen.to + 16 * board.position.t : chosen.to

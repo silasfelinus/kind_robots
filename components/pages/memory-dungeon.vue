@@ -4,6 +4,8 @@
   <div
     class="kr-surface relative min-h-0 select-none gap-0 bg-(--kr-surface)"
     :class="displaySettings.classes"
+    @pointerdown.capture="sound.unlock()"
+    @keydown.capture="sound.unlock()"
   >
     <memory-dungeon-launcher
       v-if="!worldMode && !gameStarted"
@@ -523,6 +525,7 @@ import MemoryDungeonLauncher from '@/components/pages/memory-dungeon-launcher.vu
 import MemoryDungeonDeckSelector from '~/components/memory-dungeon/deck-selector.vue'
 import { useMemoryWorldStore } from '~/stores/memoryWorldStore'
 import { useMemoryDisplayStore } from '~/stores/memoryDisplayStore'
+import { MemoryDungeonSound } from '~/utils/memoryDungeon/sound'
 import { resolveMemoryDungeonDeck } from '~/stores/helpers/memoryDungeonDeckSource'
 import { normalizeDungeonDeck } from '~/utils/memoryDungeonDeck'
 import {
@@ -547,6 +550,7 @@ import type { GalleryImage } from '@/stores/memoryStore'
 
 const world = useMemoryWorldStore()
 const displaySettings = useMemoryDisplayStore()
+const sound = new MemoryDungeonSound()
 const worldMode = ref(false)
 const earthMode = ref(false)
 const seaMode = ref(false)
@@ -800,6 +804,36 @@ const streak = ref(0)
 const matchesSinceChallenge = ref(0)
 const gameStarted = ref(false)
 const gameOver = ref(false)
+const soundScene = computed(() => {
+  if (!worldMode.value && !gameStarted.value) return 'title'
+  if (gameStarted.value || world.state.combat) return 'combat'
+  if (hoshimoriNightMode.value || chokingMode.value || drownedMode.value)
+    return 'shadow'
+  if (seaMode.value || worksMode.value || seaCollisionMode.value) return 'tide'
+  if (lastRoadMode.value || lateDungeon.value) return 'finale'
+  return world.activeReality === 'e02' ? 'shadow' : 'briar'
+})
+watch(soundScene, (scene) => sound.setScene(scene), { immediate: true })
+watch(
+  () => displaySettings.display,
+  (prefs) => sound.setPrefs(prefs),
+  { immediate: true },
+)
+watch(
+  () => world.state.combat?.state,
+  (fight, previous) => {
+    if (!fight || !previous || fight.turn <= previous.turn) return
+    const events = fight.log.slice(previous.log.length)
+    if (fight.outcome === 'victory') sound.play('victory')
+    else if (fight.outcome === 'defeat') sound.play('miss')
+    else if (events.some((event) => event.type === 'match')) sound.play('match')
+    else if (events.some((event) => event.type === 'miss')) sound.play('miss')
+    else sound.play('turn')
+  },
+)
+function syncSoundVisibility() {
+  sound.setHidden(document.hidden)
+}
 const levelTransitioning = ref(false)
 const deathFlavor = ref('')
 const revealActive = ref(false)
@@ -1042,6 +1076,7 @@ watch(
   () => memoryStore.gameWon,
   (won) => {
     if (!won) return
+    sound.play('victory')
     void checkForLevelComplete()
   },
 )
@@ -1175,6 +1210,7 @@ function handleCardClick(card: DungeonCard) {
 
 function onMatch(matchedName: string) {
   if (!gameStarted.value || gameOver.value || levelTransitioning.value) return
+  sound.play('match')
 
   streak.value++
   matchesSinceChallenge.value++
@@ -1246,6 +1282,7 @@ function onMatch(matchedName: string) {
 
 function onMismatch() {
   if (!gameStarted.value || gameOver.value || levelTransitioning.value) return
+  sound.play('miss')
 
   streak.value = 0
 
@@ -1592,6 +1629,8 @@ function usePowerup(powerup: Powerup) {
 }
 
 onMounted(async () => {
+  document.addEventListener('visibilitychange', syncSoundVisibility)
+  syncSoundVisibility()
   displaySettings.hydrate()
   world.hydrate()
   loadHighScore()
@@ -1614,6 +1653,8 @@ onMounted(async () => {
 })
 
 onUnmounted(() => {
+  document.removeEventListener('visibilitychange', syncSoundVisibility)
+  sound.dispose()
   cancelChallenge()
 
   window.removeEventListener('resize', updateBoardBounds)

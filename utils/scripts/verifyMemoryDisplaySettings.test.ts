@@ -8,6 +8,7 @@ import {
   sanitizeMemoryDisplay,
   saveMemoryDisplay,
 } from '../memoryDungeon/displaySettings'
+import { MEMORY_THEMES, MemoryDungeonSound } from '../memoryDungeon/sound'
 
 function memoryStorage(initial: Record<string, string> = {}) {
   const data = new Map(Object.entries(initial))
@@ -47,6 +48,7 @@ const throwing = {
 }
 assert.deepEqual(loadMemoryDisplay(throwing), MEMORY_DISPLAY_DEFAULTS)
 saveMemoryDisplay(throwing, {
+  ...MEMORY_DISPLAY_DEFAULTS,
   textSize: 'large',
   reducedMotion: true,
   highContrast: true,
@@ -55,6 +57,10 @@ saveMemoryDisplay(throwing, {
 // Round trip, and defaults leave no stored key behind.
 const storage = memoryStorage()
 const chosen = {
+  ...MEMORY_DISPLAY_DEFAULTS,
+  musicVolume: 0.15,
+  effectsVolume: 0.8,
+  muted: true,
   textSize: 'larger',
   reducedMotion: true,
   highContrast: true,
@@ -113,4 +119,108 @@ assert.ok(displayPanel.includes('data-testid="memory-display-reduced-motion"'))
 assert.ok(displayPanel.includes('data-testid="memory-display-high-contrast"'))
 assert.ok(displayPanel.includes('v-for="size in MEMORY_TEXT_SIZES"'))
 
-console.log('memory display settings: ok')
+assert.deepEqual(
+  sanitizeMemoryDisplay({ musicVolume: -1, effectsVolume: 3, muted: 'yes' }),
+  { ...MEMORY_DISPLAY_DEFAULTS, musicVolume: 0, effectsVolume: 1 },
+)
+assert.equal(sanitizeMemoryDisplay({ musicVolume: NaN }).musicVolume, 0.3)
+for (const theme of Object.values(MEMORY_THEMES)) {
+  assert.equal(theme.melody.length, 16)
+  assert.equal(theme.bass.length, 4)
+}
+assert.equal(
+  new Set(Object.values(MEMORY_THEMES).map((t) => t.melody.join(','))).size,
+  6,
+)
+assert.equal(await new MemoryDungeonSound().unlock(), false)
+
+class FakeGain {
+  gain = {
+    value: 0,
+    setValueAtTime() {},
+    linearRampToValueAtTime() {},
+  }
+  connect() {}
+  disconnect() {}
+}
+class FakeOscillator {
+  type = ''
+  frequency = { value: 0 }
+  onended: (() => void) | null = null
+  connect() {}
+  disconnect() {}
+  start() {}
+  stop() {}
+}
+class FakeContext {
+  static latest: FakeContext
+  state = 'suspended'
+  currentTime = 1
+  destination = new FakeGain()
+  oscillators = 0
+  constructor() {
+    FakeContext.latest = this
+  }
+  createGain() {
+    return new FakeGain()
+  }
+  createOscillator() {
+    this.oscillators++
+    return new FakeOscillator()
+  }
+  async resume() {
+    this.state = 'running'
+  }
+  async suspend() {
+    this.state = 'suspended'
+  }
+  async close() {
+    this.state = 'closed'
+  }
+}
+const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'window')
+Object.defineProperty(globalThis, 'window', {
+  configurable: true,
+  value: { AudioContext: FakeContext },
+})
+const sound = new MemoryDungeonSound()
+try {
+  assert.equal(await sound.unlock(), true)
+  const context = FakeContext.latest
+  const tick = () => (sound as unknown as { tick(): void }).tick()
+  tick()
+  assert.ok(context.oscillators > 0)
+  const before = context.oscillators
+  sound.play('match')
+  assert.ok(context.oscillators > before)
+  sound.setPrefs({ ...MEMORY_DISPLAY_DEFAULTS, muted: true })
+  const muted = context.oscillators
+  sound.play('victory')
+  context.currentTime += 2
+  tick()
+  assert.equal(context.oscillators, muted)
+  sound.setPrefs({ ...MEMORY_DISPLAY_DEFAULTS })
+  sound.setScene('combat')
+  tick()
+  assert.ok(context.oscillators > muted)
+  sound.setHidden(true)
+  const hidden = context.oscillators
+  sound.play('match')
+  tick()
+  assert.equal(context.oscillators, hidden)
+  sound.setHidden(false)
+  assert.equal(await sound.unlock(), true)
+  sound.dispose()
+  assert.equal(context.state, 'closed')
+} finally {
+  sound.dispose()
+  if (descriptor) Object.defineProperty(globalThis, 'window', descriptor)
+  else delete (globalThis as { window?: unknown }).window
+}
+assert.ok(game.includes('@pointerdown.capture="sound.unlock()"'))
+assert.ok(game.includes('sound.dispose()'))
+assert.ok(displayPanel.includes('data-testid="memory-music-volume"'))
+assert.ok(displayPanel.includes('data-testid="memory-effects-volume"'))
+assert.ok(displayPanel.includes('data-testid="memory-audio-mute"'))
+
+console.log('memory display settings and audio: ok')

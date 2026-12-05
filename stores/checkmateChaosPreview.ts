@@ -26,8 +26,9 @@ export const useCheckmateChaosPreviewStore = defineStore(
       moves.value.filter((move) => move.from === selected.value),
     )
     const squares = computed(() => {
-      const board = Array.from({ length: 64 }, (_, index) =>
-        Math.floor(index / 8) * 16 + (index % 8),
+      const board = Array.from(
+        { length: 64 },
+        (_, index) => Math.floor(index / 8) * 16 + (index % 8),
       )
       return rotate.value && game.value?.position.t === -1
         ? board.reverse()
@@ -74,8 +75,20 @@ export const useCheckmateChaosPreviewStore = defineStore(
     }
 
     return {
-      mode, seed, game, selected, pending, rotate, handoff,
-      moves, targets, squares, start, commit, select, resign,
+      mode,
+      seed,
+      game,
+      selected,
+      pending,
+      rotate,
+      handoff,
+      moves,
+      targets,
+      squares,
+      start,
+      commit,
+      select,
+      resign,
     }
   },
 )

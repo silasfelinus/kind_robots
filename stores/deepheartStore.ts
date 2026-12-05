@@ -146,6 +146,16 @@ export const useDeepheartStore = defineStore('deepheart', () => {
     }
   }
 
+  function readModeSave(mode: 'solo' | 'cpu') {
+    return read('deepheart-new-mode-v1-' + mode)
+  }
+
+  function writeModeSave(mode: 'solo' | 'cpu', state: unknown) {
+    const device = storage()
+    if (!device) throw new Error(BLOCKED)
+    device.setItem('deepheart-new-mode-v1-' + mode, JSON.stringify(state))
+  }
+
   function persistChronicle() {
     write(CHRONICLE_KEY, chronicle.value, heldChronicle.value)
   }
@@ -603,6 +613,8 @@ export const useDeepheartStore = defineStore('deepheart', () => {
     campOptions,
     meterValues,
     load,
+    readModeSave,
+    writeModeSave,
     newGame,
     continueRun,
     saveTo,

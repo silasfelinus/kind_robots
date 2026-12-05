@@ -90,6 +90,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref, shallowRef, watch } from 'vue'
+import { useDeepheartStore } from '~/stores/deepheartStore'
 import { deepheartArtSrc as art } from '~/utils/deepheart/renderedArt'
 import { DELVE_FAMILIES, DELVE_HEROES, DELVE_MONSTERS } from '~/utils/deepheart/deckbuilding/delveCatalog'
 import type { CardTier } from '~/utils/deepheart/deckbuilding/deckEngine'
@@ -109,7 +110,7 @@ const showDeck = ref(false)
 const inspect = ref<string | null>(null)
 const tiers = [1, 2, 3] as const
 const PAGE_SIZE = 5
-const key = computed(() => 'deepheart-new-mode-v1-' + props.mode)
+const store = useDeepheartStore()
 const board = computed(() => record.value ? matchPlayerView(record.value, rules, 1)?.board ?? null : null)
 const finished = computed(() => solo.value?.phase === 'victory' || solo.value?.phase === 'defeat' || !!board.value?.result)
 const phaseTitle = computed(() => ({ route: 'Choose your path', combat: 'Fight', reward: 'Claim a reward', shop: 'The merchant', camp: 'Rest or evolve', puzzle: 'A sealed passage', treasure: 'Hidden treasure', victory: 'The heart is yours', defeat: 'The dungeon claims another' })[solo.value?.phase ?? 'route'])
@@ -168,7 +169,7 @@ function newCpuMatch(count: number, seed = Date.now()) {
   return createMatch(config, rules)
 }
 function save() {
-  try { localStorage.setItem(key.value, JSON.stringify(props.mode === 'solo' ? solo.value : record.value)) }
+  try { store.writeModeSave(props.mode, props.mode === 'solo' ? solo.value : record.value) }
   catch { error.value = 'Unable to save on this device.' }
 }
 function startCpu(count: number) { record.value = newCpuMatch(count); save() }
@@ -210,7 +211,7 @@ function choose(choice: Choice) {
 }
 onMounted(() => {
   try {
-    const raw = localStorage.getItem(key.value)
+    const raw = store.readModeSave(props.mode)
     if (!raw || raw === 'null') return
     if (props.mode === 'solo') solo.value = restoreSoloDelve(JSON.parse(raw))
     else {

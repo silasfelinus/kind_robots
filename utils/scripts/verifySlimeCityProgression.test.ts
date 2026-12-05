@@ -1163,7 +1163,10 @@ console.log(
 {
   assert.equal(MEAT_BUNDLES.length, 5)
   assert.ok(MEAT_BUNDLES.every((bundle) => bundle.meat % PACK_COST === 0))
-  assert.equal(new Set(MEAT_BUNDLES.map((bundle) => meatBundleSku(bundle.id))).size, 5)
+  assert.equal(
+    new Set(MEAT_BUNDLES.map((bundle) => meatBundleSku(bundle.id))).size,
+    5,
+  )
   assert.equal(meatBundleForSku('arbitrary'), undefined)
   const receipt = {
     environment: 'sandbox',

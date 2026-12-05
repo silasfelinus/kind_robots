@@ -13,8 +13,7 @@ export type MeatPurchaseProvider = 'apple' | 'google' | 'microsoft' | 'stripe'
 
 export function meatBundleForSku(sku: string) {
   return MEAT_BUNDLES.find(
-    (bundle) =>
-      sku === `slimecity.meat.v${MEAT_CATALOG_VERSION}.${bundle.id}`,
+    (bundle) => sku === `slimecity.meat.v${MEAT_CATALOG_VERSION}.${bundle.id}`,
   )
 }
 

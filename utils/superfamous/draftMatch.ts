@@ -246,7 +246,12 @@ export function sfDraftBidError(
   }
   if (tokens > sfDraftTokens(match)) return 'Not enough Action Tokens.'
   if (armor > seat.armor) return 'Not enough Plot Armor.'
-  return sfDraftInvestmentError(match.cast, seatIndex, seat.stats.rizz, investment)
+  return sfDraftInvestmentError(
+    match.cast,
+    seatIndex,
+    seat.stats.rizz,
+    investment,
+  )
 }
 
 export function sfSealDraftBid(
@@ -549,7 +554,9 @@ export function sfChooseDraftNpc(
 ): boolean {
   if (match.phase !== 'reward') return false
   const index = match.rewards.findIndex(
-    (item) => item.id === rewardId && item.seat === seat &&
+    (item) =>
+      item.id === rewardId &&
+      item.seat === seat &&
       (item.kind === 'npc' || item.kind === 'recruit'),
   )
   if (index < 0 || !sfSelectDraftCast(match.cast, seat, rewardId, npc, role))
@@ -635,17 +642,24 @@ export function sfDraftView(match: SfDraftMatch, viewer: number | null) {
       roles: SF_DRAFT_ROLES.flatMap((role) => {
         const relationship = row[role]
         return relationship
-          ? [{
-              role,
-              label: sfDraftRoleLabel(role, match.seats[seat]!.alignment === 'villain'),
-              ...relationship,
-              level: sfDraftRoleLevel(relationship.points),
-            }]
+          ? [
+              {
+                role,
+                label: sfDraftRoleLabel(
+                  role,
+                  match.seats[seat]!.alignment === 'villain',
+                ),
+                ...relationship,
+                level: sfDraftRoleLevel(relationship.points),
+              },
+            ]
           : []
       }),
     })),
     recruitment: match.rewards
-      .filter((reward) => reward.seat === viewer && match.cast.offers[reward.id])
+      .filter(
+        (reward) => reward.seat === viewer && match.cast.offers[reward.id],
+      )
       .map((reward) => ({
         rewardId: reward.id,
         cards: match.cast.offers[reward.id]!.cards.map((npc) => ({

@@ -48,7 +48,8 @@ export function sfNewDraftCast(
     new Set(held).size !== held.length ||
     held.some((npc) => !known.has(npc)) ||
     romanticPairs.some(
-      ({ player, npc }) => !known.has(player) || !known.has(npc) || player === npc,
+      ({ player, npc }) =>
+        !known.has(player) || !known.has(npc) || player === npc,
     )
   )
     throw new Error('Invalid draft cast configuration')
@@ -58,7 +59,9 @@ export function sfNewDraftCast(
     reserved,
     romanticPairs,
     deck: sfShuffleContent(
-      SF_NPC_DECK.map((npc) => npc.signature).filter((id) => !held.includes(id)),
+      SF_NPC_DECK.map((npc) => npc.signature).filter(
+        (id) => !held.includes(id),
+      ),
       random,
     ) as SignaturePowerId[],
     roles: Array.from({ length: seats }, () => ({})),
@@ -77,7 +80,9 @@ export function sfDraftOpenRoles(
     !roles ||
     cast.players.includes(npc) ||
     cast.reserved.includes(npc) ||
-    cast.roles.some((row) => Object.values(row).some((role) => role.npc === npc)) ||
+    cast.roles.some((row) =>
+      Object.values(row).some((role) => role.npc === npc),
+    ) ||
     !SF_NPC_DECK.some((entry) => entry.signature === npc)
   )
     return []
@@ -148,13 +153,21 @@ export function sfDraftInvestmentError(
   proposed: SfRoleInvestment,
 ): string | null {
   const roles = cast.roles[seat]
-  if (!roles || !proposed || typeof proposed !== 'object' || Array.isArray(proposed))
+  if (
+    !roles ||
+    !proposed ||
+    typeof proposed !== 'object' ||
+    Array.isArray(proposed)
+  )
     return 'Invalid role investment.'
   const spent = Object.values(roles).reduce((sum, role) => sum + role.points, 0)
   let total = 0
   for (const [id, points] of Object.entries(proposed)) {
-    if (!SF_DRAFT_ROLES.includes(id as SfDraftRole) ||
-        !Number.isSafeInteger(points) || points < 0)
+    if (
+      !SF_DRAFT_ROLES.includes(id as SfDraftRole) ||
+      !Number.isSafeInteger(points) ||
+      points < 0
+    )
       return 'Invalid role investment.'
     const relationship = roles[id as SfDraftRole]
     if (!relationship || relationship.points + points > 6)
@@ -173,10 +186,7 @@ export function sfApplyDraftInvestments(cast: SfDraftCast) {
   cast.investments = cast.roles.map(() => ({}))
 }
 
-export function sfDraftRoleLabel(
-  role: SfDraftRole,
-  villain: boolean,
-): string {
+export function sfDraftRoleLabel(role: SfDraftRole, villain: boolean): string {
   if (role === 'sidekick') return villain ? 'Henchman' : 'Sidekick'
   return role === 'love' ? 'Love Interest' : 'Nemesis'
 }

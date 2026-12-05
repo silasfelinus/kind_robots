@@ -229,7 +229,7 @@ import { usePageStore } from '@/stores/pageStore'
 import { useUserStore } from '@/stores/userStore'
 import { useIntroStore } from '@/stores/introStore'
 import { retireBootCover } from '@/utils/startupLaunch'
-import { watchLayoutViewportWidth } from '@/utils/layoutViewport'
+import { watchLayoutViewportHeight } from '@/utils/layoutViewport'
 import {
   SITE_NAME,
   siteTabTitle,
@@ -559,7 +559,7 @@ useHead(
 )
 
 onMounted(async () => {
-  stopLayoutViewport = watchLayoutViewportWidth(window)
+  stopLayoutViewport = watchLayoutViewportHeight(window)
   pageStore.initialize()
   await navStore.initialize()
 
@@ -591,15 +591,18 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
+/*
+ * Width is plain 100%, never a measured px value: on an iPad rotated to
+ * landscape the measurement could stay at the portrait width (2026-12-04).
+ */
 .kr-shell {
-  width: var(--kr-layout-width, 100vw);
+  width: 100%;
   height: var(--kr-layout-height, 100vh);
   min-height: var(--kr-layout-height, 100vh);
 }
 
-@supports (width: 100dvw) {
+@supports (height: 100dvh) {
   .kr-shell {
-    width: var(--kr-layout-width, 100dvw);
     height: var(--kr-layout-height, 100dvh);
     min-height: var(--kr-layout-height, 100dvh);
   }

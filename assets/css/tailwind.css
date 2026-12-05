@@ -766,7 +766,8 @@ html,
 body,
 #__nuxt {
   height: 100%;
-  width: var(--kr-layout-width, 100%);
+  /* Plain 100%, never a measured px value: see .kr-shell in app.vue. */
+  width: 100%;
   margin: 0;
   padding: 0;
   overflow-x: hidden;

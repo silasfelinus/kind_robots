@@ -508,17 +508,7 @@ const challenging = ref<number | null>(null)
 const requested = ref<number[]>([])
 
 const power = computed(() => factionPower(lab.activeTeam))
-const powerCards: Record<TeamId, string> = {
-  catgirls: 's1-nine-lives',
-  bloodfairies: 'mosh',
-  ironjaw: 's1-union-plate',
-  riot: 's2-riot-fusebox-fireworks',
-  undertow: 'visor',
-  exchange: 's1-debt-garnish',
-}
-const powerImage = computed(() =>
-  slimeArtId('cards', powerCards[lab.activeTeam]),
-)
+const powerImage = computed(() => slimeArtId('powers', lab.activeTeam))
 const powerAdvice: Record<TeamId, string> = {
   catgirls:
     'The lab never taught you to stay down. Build a wounded lineup, then heal it and let your newest recruits join the attack immediately.',
@@ -1402,8 +1392,11 @@ onMounted(() => {
   display: grid;
   text-align: left;
 }
-.vs-power-art {
-  height: clamp(6rem, 30vh, 12rem);
+.vs-power .vs-power-art {
+  width: min(100%, clamp(8rem, 34dvh, 16rem));
+  height: auto;
+  aspect-ratio: 1;
+  margin-inline: auto;
   overflow: hidden;
 }
 .vs-cpu :deep(.sc-duel-hint) {

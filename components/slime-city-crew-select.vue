@@ -119,6 +119,13 @@
           <div class="scs-copy kr-scroll">
             <p>{{ preview.hook }}</p>
             <section class="scs-power" data-testid="slime-crew-power">
+              <SlimeCityArtwork
+                :image-id="slimeArtId('powers', preview.id)"
+                :alt="power.name"
+                :fallback="power.symbol"
+                class="scs-power-art"
+                compact
+              />
               <span class="scs-kicker">SIGNATURE POWER · ONCE PER MATCH</span>
               <h3>{{ power.symbol }} {{ power.name }}</h3>
               <p>{{ power.text }}</p>
@@ -662,6 +669,19 @@ function pick(team: TeamId): void {
 }
 .scs-power p + p {
   margin-top: 0.35rem;
+}
+.scs-power .scs-power-art {
+  float: right;
+  width: clamp(4.5rem, 28%, 8rem);
+  height: auto;
+  aspect-ratio: 1;
+  margin: 0 0 0.4rem 0.6rem;
+  border: 2px solid var(--ink);
+}
+.scs-power::after {
+  content: '';
+  display: block;
+  clear: both;
 }
 .scs-power small {
   display: block;

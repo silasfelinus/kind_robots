@@ -88,10 +88,23 @@ export const WHARVES_MARKET_ART = {
   },
 } as const satisfies Record<string, PlumberKeeper>
 
+// Glassboat Boneyard 2-3 hull material (Conductor GLASSBOAT-BONEYARD ledger,
+// reviewed 2026-12-05 PT). Only the beached hull planks were kept; the nest
+// wicker and ghost hull renders were sent back for a redo and keep their
+// code-fill fallbacks until a reviewed keeper is pinned here. Opt-in.
+export const BONEYARD_DELIVERY_ART = {
+  boneyardHull: {
+    path: `${ROOT}/tiles/boneyard-hull-planks.webp`,
+    job: 80990,
+    image: 285736,
+  },
+} as const satisfies Record<string, PlumberKeeper>
+
 export const PLUMBER_DELIVERY_ART = {
   ...BLUEBELL_GEN2_ART,
   ...FOREMAN_DELIVERY_CANDIDATES,
   ...WHARVES_MARKET_ART,
+  ...BONEYARD_DELIVERY_ART,
 } as const
 
 export type BluebellKeeperKey = keyof typeof BLUEBELL_GEN2_ART

@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import {
   BLUEBELL_GEN2_ART as DELIVERY_KEEPERS,
   BLUEBELL_KEEPER_KEYS,
+  BONEYARD_DELIVERY_ART,
   FOREMAN_DELIVERY_CANDIDATES,
   PLUMBER_DELIVERY_ART,
   WHARVES_MARKET_ART,
@@ -375,15 +376,25 @@ assert.deepEqual(BONEYARD_ART, {
   nest: '/images/arcade/save-the-plumber/tiles/boneyard-nest-wicker.webp',
   ghostHull: '/images/arcade/save-the-plumber/tiles/boneyard-ghost-hull.webp',
 })
-for (const src of Object.values(BONEYARD_ART)) {
+for (const src of Object.values(BONEYARD_ART))
   assert.equal(stagePlate(src), null, 'headless: painted hull fallback')
+// Only the reviewed hull planks are a keeper; nest and ghost hull await redo.
+assert.deepEqual(BONEYARD_DELIVERY_ART, {
+  boneyardHull: { path: BONEYARD_ART.hull, job: 80990, image: 285736 },
+})
+for (const src of [BONEYARD_ART.nest, BONEYARD_ART.ghostHull])
   assert.ok(
     !Object.values(PLUMBER_DELIVERY_ART).some(
       (art) => (art.path as string) === src,
     ),
     'unreviewed Boneyard art is not a delivery keeper',
   )
-}
+assert.ok(!parsePlumberKeeperKeys(undefined).includes('boneyardHull'))
+assert.deepEqual(parsePlumberKeeperKeys(['boneyardHull']), ['boneyardHull'])
+assert.equal(
+  plumberKeeperShareRelative(BONEYARD_DELIVERY_ART.boneyardHull),
+  'arcade/save-the-plumber/tiles/boneyard-hull-planks.webp',
+)
 assert.ok(isBoneyardHullCell('2-2', 21, 1))
 assert.ok(isBoneyardHullCell('2-2', 95, 11))
 assert.ok(!isBoneyardHullCell('2-2', 45, 1))

@@ -50,6 +50,7 @@ const store = useTarotReaderStore()
 const userStore = useUserStore()
 const collectibles = useCollectibleStore()
 const view = ref<ReaderView>('readings')
+const readingPane = ref<'cards' | 'interpretation'>('cards')
 const chartPane = ref<'placements' | 'aspects' | 'balance'>('placements')
 const formOpen = ref(false)
 const journalPick = ref<string | null>(null)
@@ -200,6 +201,7 @@ function linkCollectibleArt() {
 }
 
 function chooseReading(id: AutoReadingId) {
+  readingPane.value = 'cards'
   store.selectReading(id)
   store.noteReadingViewed(id)
 }
@@ -230,17 +232,17 @@ onBeforeUnmount(() => {
 
 <template>
   <section
-    class="kr-surface tarot-reader flex h-full min-h-0 flex-col overflow-hidden"
+    class="kr-surface tarot-reader relative isolate flex h-full min-h-0 flex-col overflow-hidden"
     :class="surfaceClass"
     :data-contrast="store.settings.highContrast ? 'high' : undefined"
     data-layout="console-fixed"
     data-testid="tarot-reader"
     aria-label="Kind Tarot reader"
   >
-    <header-page-bar>
-      <div class="flex min-w-0 flex-wrap items-center gap-2 px-2 py-1">
+    <header-page-bar inline-landscape>
+      <div class="flex w-full min-w-0 items-center gap-1 px-1">
         <strong
-          class="mr-1 flex items-center gap-1 text-sm tracking-widest text-primary"
+          class="hidden shrink-0 items-center gap-1 text-sm tracking-widest text-primary 2xl:flex"
         >
           <img
             :src="TAROT_STAR_MARK.src"
@@ -252,7 +254,7 @@ onBeforeUnmount(() => {
           KIND TAROT
         </strong>
         <div
-          class="flex max-w-full flex-wrap gap-1 sm:join sm:flex-nowrap sm:gap-0"
+          class="tarot-navigation flex min-w-0 flex-1 items-center gap-1 overflow-x-auto"
           role="tablist"
           aria-label="Reader view"
           data-testid="tarot-view-tabs"
@@ -260,7 +262,7 @@ onBeforeUnmount(() => {
           <button
             v-for="entry in VIEWS"
             :key="entry.id"
-            class="btn join-item btn-xs"
+            class="tarot-nav-tab btn btn-xs shrink-0 whitespace-nowrap"
             :class="view === entry.id ? 'btn-primary' : 'btn-ghost'"
             type="button"
             role="tab"
@@ -269,10 +271,9 @@ onBeforeUnmount(() => {
           >
             {{ entry.label }}
           </button>
-        </div>
-        <select
+          <select
           v-if="store.decks.length > 1"
-          class="select select-bordered select-xs"
+          class="select select-bordered select-xs w-auto max-w-44 shrink-0"
           aria-label="Deck"
           :value="store.activeDeckSlug"
           @change="store.selectDeck(($event.target as HTMLSelectElement).value)"
@@ -285,10 +286,11 @@ onBeforeUnmount(() => {
             {{ deck.title }}
           </option>
         </select>
-        <span v-else class="badge badge-ghost badge-sm">
-          {{ store.activeDeck.title }}
-        </span>
-        <div class="ml-auto flex items-center gap-1">
+          <span v-else class="badge badge-ghost badge-sm shrink-0">
+            {{ store.activeDeck.title }}
+          </span>
+        </div>
+        <div class="flex shrink-0 items-center gap-1">
           <button
             class="btn btn-ghost btn-xs"
             :class="{ 'btn-active': view === 'achievements' }"
@@ -313,10 +315,12 @@ onBeforeUnmount(() => {
           <nuxt-link
             v-if="userStore.isAdmin"
             to="/admin/tarot"
-            class="btn btn-secondary btn-xs"
+            class="btn btn-secondary btn-xs max-sm:btn-square"
+            aria-label="Tarot Studio"
             data-testid="tarot-studio-link"
           >
-            Tarot Studio ↗
+            <span class="sm:hidden" aria-hidden="true">↗</span>
+            <span class="hidden sm:inline">Tarot Studio ↗</span>
           </nuxt-link>
         </div>
       </div>
@@ -324,7 +328,7 @@ onBeforeUnmount(() => {
 
     <div
       v-if="store.ready && store.settings.sceneArt"
-      class="tarot-scene relative mx-2 mt-2 h-14 shrink-0 overflow-hidden rounded-2xl border border-base-content/10 sm:mx-3 sm:h-20 lg:h-24 [@media(max-height:620px)]:hidden"
+      class="tarot-scene pointer-events-none absolute inset-0 -z-10 overflow-hidden"
       data-testid="tarot-view-art"
     >
       <img
@@ -364,14 +368,14 @@ onBeforeUnmount(() => {
       class="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] gap-2 p-2 sm:p-3"
       aria-label="Automatic readings"
     >
-      <div class="flex flex-wrap items-center gap-2">
+      <div class="tarot-controls flex min-w-0 flex-col gap-1">
         <div
-          class="flex min-w-0 flex-1 basis-full gap-2 overflow-x-auto sm:basis-0 pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0"
+          class="tarot-navigation flex min-w-0 items-center gap-1 overflow-x-auto"
         >
           <button
             v-for="entry in store.readings"
             :key="entry.id"
-            class="btn btn-sm h-auto shrink-0 min-h-0 flex-col items-start gap-0 py-1 text-left normal-case"
+            class="btn btn-sm h-auto min-h-0 shrink-0 flex-col items-start gap-0 px-3 py-1 text-left normal-case"
             :class="
               store.activeReadingId === entry.id
                 ? 'btn-primary'
@@ -383,15 +387,15 @@ onBeforeUnmount(() => {
           >
             <span class="text-xs font-black">{{ entry.title }}</span>
             <span class="block max-w-[14rem] truncate text-[10px] opacity-70">
-              {{ entry.reading.cards.map((c) => c.card.title).join(' · ') }}
+              {{ entry.subtitle }}
             </span>
           </button>
         </div>
-        <div class="ml-auto flex flex-wrap items-center gap-1">
-          <label class="flex items-center gap-1 text-xs">
-            <span class="font-bold">Reader</span>
+        <div class="tarot-navigation flex min-w-0 items-center gap-1 overflow-x-auto">
+          <label class="flex shrink-0 items-center gap-1 text-xs">
+            <span class="sr-only">Reader</span>
             <select
-              class="select select-bordered select-xs"
+              class="select select-bordered select-xs max-w-40 shrink-0"
               :value="store.settings.reader"
               aria-label="Choose your tarot reader"
               @change="
@@ -412,7 +416,7 @@ onBeforeUnmount(() => {
           </label>
           <button
             v-if="reading"
-            class="btn btn-primary btn-xs"
+            class="btn btn-primary btn-xs shrink-0"
             type="button"
             :disabled="store.isKept(reading.id)"
             @click="store.keepReading(reading.id)"
@@ -423,56 +427,82 @@ onBeforeUnmount(() => {
           </button>
           <button
             v-if="reading"
-            class="btn btn-outline btn-xs"
+            class="btn btn-outline btn-xs shrink-0"
             type="button"
-            @click="store.redraw(reading.id)"
+            @click="store.redraw(reading.id); readingPane = 'cards'"
           >
             Draw again
           </button>
           <button
-            class="btn btn-ghost btn-xs"
+            class="btn btn-ghost btn-xs shrink-0"
             type="button"
             @click="store.redrawAll()"
           >
             Shuffle all
           </button>
           <button
-            class="btn btn-ghost btn-xs"
+            class="btn btn-ghost btn-xs shrink-0"
             type="button"
             @click="store.resetToDaily()"
           >
             Today's draw
           </button>
         </div>
+        <div
+          class="flex gap-1 lg:hidden"
+          role="group"
+          aria-label="Reading presentation"
+        >
+          <button
+            class="btn btn-xs flex-1"
+            :class="readingPane === 'cards' ? 'btn-primary' : 'btn-ghost'"
+            type="button"
+            :aria-pressed="readingPane === 'cards'"
+            @click="readingPane = 'cards'"
+          >
+            Card table
+          </button>
+          <button
+            class="btn btn-xs flex-1"
+            :class="readingPane === 'interpretation' ? 'btn-primary' : 'btn-ghost'"
+            type="button"
+            :aria-pressed="readingPane === 'interpretation'"
+            @click="readingPane = 'interpretation'"
+          >
+            Interpretation
+          </button>
+        </div>
       </div>
 
       <div
         v-if="reading"
-        class="kr-panes grid-cols-1 gap-2 lg:grid-cols-[minmax(0,1fr)_minmax(300px,34%)]"
+        class="kr-panes tarot-reading-layout grid-cols-1 grid-rows-[minmax(0,1fr)] gap-2 lg:grid-cols-[minmax(0,1fr)_minmax(300px,34%)]"
       >
         <div
-          class="tarot-table kr-pane-scroll rounded-2xl border border-base-content/10 p-3 sm:p-5"
+          class="tarot-table kr-pane-scroll min-h-0 flex-col rounded-2xl border border-primary/25 p-2 sm:p-4 lg:flex"
+          :class="readingPane === 'cards' ? 'flex' : 'hidden'"
           tabindex="0"
         >
           <p
-            class="mb-3 text-center text-xs uppercase tracking-widest opacity-70"
+            class="shrink-0 text-center text-xs font-semibold uppercase tracking-widest text-primary"
           >
             {{ reading.title }} · {{ reading.subtitle }}
           </p>
-          <tarot-spread-stage :reading="reading.reading" />
+          <tarot-spread-stage class="min-h-0 flex-1" :reading="reading.reading" />
         </div>
         <article
-          class="kr-pane-scroll rounded-2xl border border-base-content/10 bg-base-200/70 p-4 text-sm leading-relaxed"
+          class="tarot-interpretation kr-pane-scroll rounded-2xl border border-primary/25 p-4 leading-relaxed lg:block"
+          :class="readingPane === 'interpretation' ? 'block' : 'hidden'"
           aria-live="polite"
           tabindex="0"
         >
-          <div class="mb-2 flex items-center gap-3">
+          <div class="mb-4 flex items-center gap-3 border-b border-primary/25 pb-3">
             <img
               :src="store.reader.portrait.src"
               :alt="store.reader.portrait.alt"
-              class="h-14 w-14 shrink-0 rounded-full border border-base-content/20 object-cover object-top"
-              width="56"
-              height="56"
+              class="h-16 w-16 shrink-0 rounded-full border border-primary/40 object-cover object-top shadow-lg"
+              width="64"
+              height="64"
               loading="lazy"
               data-testid="tarot-reader-portrait"
             />
@@ -964,11 +994,28 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
+.tarot-reader {
+  --color-base-100: #211a30;
+  --color-base-200: #2e2341;
+  --color-base-300: #171222;
+  --color-base-content: #fff2d8;
+  --color-primary: #edc68a;
+  --color-primary-content: #25182e;
+  --color-secondary: #bba3de;
+  --color-secondary-content: #211a30;
+  background: var(--color-base-300);
+  color: var(--color-base-content);
+}
+
 .tarot-reader[data-contrast='high'] {
   --color-base-100: #ffffff;
   --color-base-200: #f2f2f2;
   --color-base-300: #e6e6e6;
   --color-base-content: #000000;
+  --color-primary: #482253;
+  --color-primary-content: #ffffff;
+  --color-secondary: #5a365f;
+  --color-secondary-content: #ffffff;
 }
 
 /* Small uppercase labels: primary's hue, darkened toward the text color so
@@ -986,18 +1033,54 @@ onBeforeUnmount(() => {
   transition: none !important;
 }
 
+.tarot-scene {
+  opacity: 0.6;
+}
+
+.tarot-scene::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    var(--color-base-300),
+    transparent 40%,
+    color-mix(in oklab, var(--color-base-300) 65%, transparent)
+  );
+  content: '';
+}
+
+.tarot-reader[data-contrast='high'] .tarot-scene {
+  opacity: 0.08;
+}
+
+.tarot-navigation {
+  scrollbar-width: thin;
+}
+
+.tarot-nav-tab {
+  border-radius: 999px;
+}
+
+.tarot-controls {
+  border-bottom: 1px solid
+    color-mix(in oklab, var(--color-primary) 35%, transparent);
+  padding-bottom: 0.25rem;
+}
+
 .tarot-table {
-  background:
-    radial-gradient(
-      ellipse at 50% 30%,
-      color-mix(in oklch, var(--color-primary) 22%, transparent),
-      transparent 60%
-    ),
-    radial-gradient(
-      ellipse at 50% 120%,
-      color-mix(in oklch, var(--color-secondary) 25%, transparent),
-      transparent 55%
-    ),
-    var(--color-base-300);
+  background: radial-gradient(
+    ellipse at 50% 42%,
+    color-mix(in oklab, var(--color-base-300) 20%, transparent),
+    color-mix(in oklab, var(--color-base-300) 82%, transparent)
+  );
+}
+
+.tarot-interpretation {
+  background: color-mix(in oklab, var(--color-base-100) 94%, transparent);
+  font-family: Georgia, 'Times New Roman', serif;
+}
+
+.tarot-interpretation .tarot-label {
+  letter-spacing: 0.12em;
 }
 </style>

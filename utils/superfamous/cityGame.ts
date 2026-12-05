@@ -66,7 +66,15 @@ import {
   type SfReadMove,
 } from './psychicRead'
 
-import { sfNewRelationships, sfAdvanceRelationships, sfResolveRelationships, sfUseRelationship, sfRelationshipView, type SfRelationshipState, type SfRelationshipCommand } from './cityRelationships'
+import {
+  sfNewRelationships,
+  sfAdvanceRelationships,
+  sfResolveRelationships,
+  sfUseRelationship,
+  sfRelationshipView,
+  type SfRelationshipState,
+  type SfRelationshipCommand,
+} from './cityRelationships'
 
 export interface SfCityGame {
   ruleset: 'city-v2'
@@ -407,7 +415,9 @@ export function sfCityCpuCommand(
         threat +
         urgency +
         recovery +
-        view.relationships.challenges.filter((challenge) => challenge.lane === id.id).reduce((sum, challenge) => sum + challenge.level, 0) +
+        view.relationships.challenges
+          .filter((challenge) => challenge.lane === id.id)
+          .reduce((sum, challenge) => sum + challenge.level, 0) +
         training +
         variety / 7
       )
@@ -463,7 +473,12 @@ export function sfCityCpuCommand(
     if (stat) return { type: 'training', stat }
   }
   const reward = view.rewards[0]
-  if (!reward) return view.powerOptions[0]?.command ?? view.relationships.options[0]?.command ?? null
+  if (!reward)
+    return (
+      view.powerOptions[0]?.command ??
+      view.relationships.options[0]?.command ??
+      null
+    )
   if (reward.kind === 'gear') return { type: 'gear', rewardId: reward.id }
   if (reward.kind === 'villain')
     return {

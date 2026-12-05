@@ -38,7 +38,7 @@ export interface BriarQuest {
 
 const STYLE =
   'Hand-painted gouache and ink illustration in muted moss green, ember orange and slate blue.'
-const ROOT = '/images/memory-dungeon/briar/quests'
+const ROOT = '/memory-dungeon/briar/quests'
 
 const quest = (
   q: Omit<BriarQuest, 'artPath' | 'artPrompt'> & { scene: string },

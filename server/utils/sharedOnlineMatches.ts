@@ -1,6 +1,7 @@
 import prisma from './prisma'
 import {
   onlineMatchService,
+  OnlineMatchError,
   type OnlineMatch,
   type OnlineMatchStore,
   type ResolveRules,
@@ -17,18 +18,23 @@ function decode(row: Row) {
 }
 const store: OnlineMatchStore = {
   async create(match) {
-    await prisma.asyncGameMatch.create({
-      data: {
-        id: match.id,
-        game: match.game,
-        status: match.status,
-        payload: JSON.stringify(match),
-        Members: {
-          create: match.config.seats.flatMap((seat) =>
-            seat.kind === 'human' ? [{ userId: seat.userId }] : [],
-          ),
-        },
-      },
+    // Serialize invitation creation for the initiating account. No raw
+    // client payload or invite target can bypass the shared policy (rematches
+    // go through this same creation path).
+    await prisma.$transaction(async tx => {
+      await tx.$queryRaw`SELECT id FROM User WHERE id = ${match.owner} FOR UPDATE`
+      const users = match.config.seats.flatMap(seat => seat.kind === 'human' ? [seat.userId] : [])
+      const others = users.filter(id => id !== match.owner)
+      const allowed = await tx.user.count({ where: { id: { in: users }, isRestricted: false } })
+      if (allowed !== users.length) throw new OnlineMatchError('forbidden')
+      const friends = await tx.userRelation.count({ where: { userId: match.owner, relatedUserId: { in: others }, type: 'FRIEND', status: 'ACCEPTED' } })
+      const blocked = await tx.userRelation.count({ where: { type: 'BLOCK', OR: [{ userId: match.owner, relatedUserId: { in: others } }, { relatedUserId: match.owner, userId: { in: others } }] } })
+      if (friends !== others.length || blocked) throw new OnlineMatchError('forbidden')
+      const active = await tx.asyncGameMatch.count({ where: { status: { in: ['lobby', 'playing'] }, Members: { some: { userId: match.owner } } } })
+      if (active >= 12) throw new OnlineMatchError('rate-limit')
+      await tx.asyncGameMatch.create({
+        data: { id: match.id, game: match.game, status: match.status, payload: JSON.stringify(match), Members: { create: users.map(userId => ({ userId })) } },
+      })
     })
   },
   async get(id) {
@@ -71,3 +77,33 @@ const resolve: ResolveRules = (game) => {
   return rules as ReturnType<ResolveRules>
 }
 export const sharedOnlineMatches = onlineMatchService(store, resolve)
+
+/** Existing accepted-friend directory, filtered by blocks and restrictions. */
+export async function listOnlineMatchFriends(userId: number) {
+  const blocked = await prisma.userRelation.findMany({
+    where: { type: 'BLOCK', OR: [{ userId }, { relatedUserId: userId }] },
+    select: { userId: true, relatedUserId: true },
+  })
+  const excluded = blocked.map(row => row.userId === userId ? row.relatedUserId : row.userId)
+  const rows = await prisma.userRelation.findMany({
+    where: { userId, type: 'FRIEND', status: 'ACCEPTED', relatedUserId: { notIn: excluded }, RelatedUser: { isRestricted: false } },
+    select: { RelatedUser: { select: { id: true, username: true, avatarImage: true } } },
+    take: 100,
+  })
+  return rows.map(row => row.RelatedUser).sort((a, b) => a.username.localeCompare(b.username))
+}
+
+/** Cursor scans avoid starvation behind idle human-turn matches. */
+export async function recoverOnlineMatchCpu(cursor: string | null): Promise<string | null> {
+  const rows = await prisma.asyncGameMatch.findMany({
+    where: { status: 'playing', ...(cursor ? { id: { gt: cursor } } : {}) },
+    orderBy: { id: 'asc' },
+    select: { id: true },
+    take: 20,
+  })
+  for (const row of rows) {
+    try { await sharedOnlineMatches.drainCpu(row.id, 16) }
+    catch { console.warn('[online-matches] match recovery deferred') }
+  }
+  return rows.length === 20 ? rows[rows.length - 1]!.id : null
+}

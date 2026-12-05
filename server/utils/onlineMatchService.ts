@@ -47,6 +47,7 @@ export class OnlineMatchError extends Error {
       | 'conflict'
       | 'not-ready'
       | 'incompatible'
+      | 'rate-limit'
       | 'illegal-action',
   ) {
     super(code)

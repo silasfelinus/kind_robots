@@ -7,6 +7,7 @@ on:
       - 'utils/chessweeper/chessEngine.ts'
       - 'utils/scripts/verifyCheckmateChaosChess.test.ts'
       - 'utils/scripts/verifyCheckmateChaosCards.test.ts'
+      - 'utils/scripts/verifyCheckmateChaosBoardEffects.test.ts'
       - 'utils/scripts/verifyCheckmateChaosCollection.test.ts'
       - 'utils/scripts/verifyCheckmateChaosCampaigns.test.ts'
       - '.github/workflows/checkmate-chaos-engine.yml'
@@ -17,6 +18,7 @@ on:
       - 'utils/chessweeper/chessEngine.ts'
       - 'utils/scripts/verifyCheckmateChaosChess.test.ts'
       - 'utils/scripts/verifyCheckmateChaosCards.test.ts'
+      - 'utils/scripts/verifyCheckmateChaosBoardEffects.test.ts'
       - 'utils/scripts/verifyCheckmateChaosCollection.test.ts'
       - 'utils/scripts/verifyCheckmateChaosCampaigns.test.ts'
       - '.github/workflows/checkmate-chaos-engine.yml'
@@ -51,5 +53,7 @@ jobs:
         run: npx tsx utils/scripts/verifyCheckmateChaosCollection.test.ts
       - name: Campaign content fixtures
         run: npx tsx utils/scripts/verifyCheckmateChaosCampaigns.test.ts
+      - name: Instant board-effect fixtures
+        run: npx tsx utils/scripts/verifyCheckmateChaosBoardEffects.test.ts
       - name: Preserve Chessweeper engine behavior
         run: npm run test:chessweeper-seeded

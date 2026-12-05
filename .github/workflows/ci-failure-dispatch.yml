@@ -62,7 +62,7 @@ jobs:
             exit 0
           fi
 
-          bodies="$(gh api --paginate "repos/$REPO/issues/$pr/comments" \
+          bodies="$(gh api --paginate "repos/$REPO/issues/${pr}/comments" \
             --jq '.[] | select(.user.login == "github-actions[bot]") | .body')"
           if grep -qF "<!-- ci-fixer-dispatch sha=$SHA -->" <<< "$bodies"; then
             echo "Fixer already dispatched for $SHA."

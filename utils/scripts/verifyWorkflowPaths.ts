@@ -35,6 +35,9 @@ const ALLOWLIST_PREFIXES = [
   'audit-shots/viewport-ownership.json',
   // Screenshot output directory created by auditTabletRotation.mjs at runtime.
   'audit-shots/tablet-rotation',
+  // A MIME type in a `Content-Type:` header (ci-failure-dispatch.yml), not a
+  // repo-relative file path.
+  'application/json',
 ]
 
 // `run:` steps are shell, not YAML -- we don't parse them, we scan for

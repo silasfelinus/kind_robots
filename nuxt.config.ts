@@ -2,6 +2,7 @@
 import { fileURLToPath } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 import { DEFAULT_STARTUP_ANIMATION_SRC } from './utils/startupAnimations'
+import { SKIP_STARTUP_COOKIE } from './utils/startupLaunch'
 import { loadFirstFolderAliases } from './utils/routing/firstFolderAliases'
 import { FRONT_DOOR_ALIASES } from './utils/routing/frontDoorAliases'
 
@@ -125,6 +126,7 @@ const startupPrehydrateScript = `(() => {
   // sessionStorage handoff state for a pre-hydration launch screen that no
   // longer exists; the boot cover is plain markup + CSS, and kind-loader owns
   // the decision about whether to play the intro.
+  if (document.cookie.split(';').some((cookie) => cookie.trim() === ${JSON.stringify(`${SKIP_STARTUP_COOKIE}=true`)})) return
   const link = document.createElement('link')
   link.rel = 'preload'
   link.as = 'image'

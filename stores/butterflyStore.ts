@@ -39,7 +39,7 @@ export const useButterflyStore = defineStore('butterflyStore', () => {
   const lastError = ref<string | null>(null)
   const drainIntervalId = ref<ReturnType<typeof setInterval> | null>(null)
   const drainStartTimeoutId = ref<ReturnType<typeof setTimeout> | null>(null)
-  const showSwarm = ref(true)
+  const showSwarm = ref(false)
   const startupButterflyMode = ref<StartupButterflyMode>('legacy')
   const loaderEffectName = ref('startup-exit')
   const presets = ref<ButterflySettingsWithOptions[]>([])

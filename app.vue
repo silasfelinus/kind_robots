@@ -47,7 +47,7 @@
     />
 
     <ClientOnly>
-      <div v-if="showLoader" class="pointer-events-none fixed inset-0 z-50">
+      <div v-if="loaderPending" class="pointer-events-none fixed inset-0 z-50">
         <kind-loader @pageReady="handlePageReady" />
       </div>
     </ClientOnly>
@@ -213,6 +213,7 @@
 
       <template #fallback>
         <div
+          v-if="!startupStore.skipStartupPresentation"
           class="kr-text-eyebrow fixed inset-x-0 bottom-0 z-40 border-t border-base-300 bg-base-100/90 p-3 text-center text-xs tracking-widest text-primary shadow-xl backdrop-blur"
         >
           Loading workspace tools...
@@ -231,6 +232,7 @@ import { useNavStore } from '@/stores/navStore'
 import { usePageStore } from '@/stores/pageStore'
 import { useUserStore } from '@/stores/userStore'
 import { useIntroStore } from '@/stores/introStore'
+import { useStartupAnimationStore } from '@/stores/startupAnimationStore'
 import { retireBootCover } from '@/utils/startupLaunch'
 import { watchLayoutViewportHeight } from '@/utils/layoutViewport'
 import {
@@ -270,6 +272,7 @@ const hasPageBackdrop = computed(() =>
 const navStore = useNavStore()
 const userStore = useUserStore()
 const introStore = useIntroStore()
+const startupStore = useStartupAnimationStore()
 const route = useRoute()
 const slimeCityInstallRoute = computed(() =>
   isSlimeCityInstallRoute(route.path),
@@ -308,12 +311,15 @@ useHead(
 
 const { workspaceSheetOpen, consoleTheme } = storeToRefs(navStore)
 
-const showLoader = ref(true)
+const loaderPending = ref(true)
+const showLoader = computed(
+  () => loaderPending.value && !startupStore.skipStartupPresentation,
+)
 
 let failsafeTimeoutId: ReturnType<typeof setTimeout> | null = null
 
 function handlePageReady(): void {
-  showLoader.value = false
+  loaderPending.value = false
 
   if (failsafeTimeoutId) {
     clearTimeout(failsafeTimeoutId)
@@ -351,9 +357,9 @@ function handlePageReady(): void {
  * worst case (INTRO_MAX_MS + the 650ms fade), so at 9s this only ever fires
  * when the normal handoff did not.
  */
-if (import.meta.client) {
+if (import.meta.client && !startupStore.skipStartupPresentation) {
   failsafeTimeoutId = setTimeout(() => {
-    showLoader.value = false
+    loaderPending.value = false
     failsafeTimeoutId = null
 
     /*

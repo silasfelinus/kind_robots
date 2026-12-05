@@ -273,7 +273,7 @@
         <button
           type="button"
           class="btn btn-ghost btn-sm btn-square rounded-xl"
-          title="Reload the app with the launch animation"
+          title="Reload the app"
           aria-label="Reload the app"
           @click="requestFullStartupReload"
         >

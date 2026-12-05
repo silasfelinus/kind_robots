@@ -1,3 +1,4 @@
+import './verifySpaceCouchExpedition.test'
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import { auditPlaybookKit, fitsTier } from '../playbookKit/budget'

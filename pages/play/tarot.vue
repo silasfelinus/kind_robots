@@ -206,6 +206,11 @@ function chooseReading(id: AutoReadingId) {
   store.noteReadingViewed(id)
 }
 
+function redrawReading(id: AutoReadingId) {
+  store.redraw(id)
+  readingPane.value = 'cards'
+}
+
 function editProfile(id: string) {
   formOpen.value = true
   birthForm.value?.edit(id)
@@ -255,10 +260,13 @@ onBeforeUnmount(() => {
         </strong>
         <div
           class="tarot-navigation flex min-w-0 flex-1 items-center gap-1 overflow-x-auto"
-          role="tablist"
-          aria-label="Reader view"
-          data-testid="tarot-view-tabs"
         >
+          <div
+            class="flex shrink-0 items-center gap-1"
+            role="tablist"
+            aria-label="Reader view"
+            data-testid="tarot-view-tabs"
+          >
           <button
             v-for="entry in VIEWS"
             :key="entry.id"
@@ -271,6 +279,7 @@ onBeforeUnmount(() => {
           >
             {{ entry.label }}
           </button>
+          </div>
           <select
           v-if="store.decks.length > 1"
           class="select select-bordered select-xs w-auto max-w-44 shrink-0"
@@ -392,6 +401,25 @@ onBeforeUnmount(() => {
           </button>
         </div>
         <div class="tarot-navigation flex min-w-0 items-center gap-1 overflow-x-auto">
+          <button
+            v-if="reading"
+            class="btn btn-primary btn-xs shrink-0"
+            type="button"
+            :disabled="store.isKept(reading.id)"
+            @click="store.keepReading(reading.id)"
+          >
+            {{
+              store.isKept(reading.id) ? 'Kept in journal' : 'Keep in journal'
+            }}
+          </button>
+          <button
+            v-if="reading"
+            class="btn btn-outline btn-xs shrink-0"
+            type="button"
+            @click="redrawReading(reading.id)"
+          >
+            Draw again
+          </button>
           <label class="flex shrink-0 items-center gap-1 text-xs">
             <span class="sr-only">Reader</span>
             <select
@@ -414,25 +442,6 @@ onBeforeUnmount(() => {
               </option>
             </select>
           </label>
-          <button
-            v-if="reading"
-            class="btn btn-primary btn-xs shrink-0"
-            type="button"
-            :disabled="store.isKept(reading.id)"
-            @click="store.keepReading(reading.id)"
-          >
-            {{
-              store.isKept(reading.id) ? 'Kept in journal' : 'Keep in journal'
-            }}
-          </button>
-          <button
-            v-if="reading"
-            class="btn btn-outline btn-xs shrink-0"
-            type="button"
-            @click="store.redraw(reading.id); readingPane = 'cards'"
-          >
-            Draw again
-          </button>
           <button
             class="btn btn-ghost btn-xs shrink-0"
             type="button"

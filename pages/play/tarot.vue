@@ -430,17 +430,23 @@ onBeforeUnmount(() => {
           >
             <img
               :src="
-                store.cosmicSrc(`spreads-${entry.id}`, TAROT_VIEW_ART.readings.src)
+                store.cosmicSrc(
+                  `spreads-${entry.id}`,
+                  TAROT_VIEW_ART.readings.src,
+                )
               "
               alt=""
               class="absolute inset-0 -z-20 h-full w-full object-cover"
               @error="store.forgetCosmicArt(`spreads-${entry.id}`)"
             />
-            <span class="min-w-0 font-serif text-sm font-semibold leading-tight">
+            <span
+              class="min-w-0 font-serif text-sm font-semibold leading-tight"
+            >
               {{ entry.title }}
             </span>
             <span class="text-xs leading-tight opacity-90">
-              {{ entry.reading.cards.length }} {{ entry.reading.cards.length === 1 ? 'card' : 'cards' }}
+              {{ entry.reading.cards.length }}
+              {{ entry.reading.cards.length === 1 ? 'card' : 'cards' }}
             </span>
           </button>
         </div>
@@ -716,7 +722,9 @@ onBeforeUnmount(() => {
           class="grid h-full place-content-center text-center text-sm opacity-70"
         >
           <img
-            :src="store.cosmicSrc('scenes-horoscope', TAROT_VIEW_ART.horoscope.src)"
+            :src="
+              store.cosmicSrc('scenes-horoscope', TAROT_VIEW_ART.horoscope.src)
+            "
             alt=""
             class="mx-auto mb-3 w-full max-w-xs rounded-2xl"
             @error="store.forgetCosmicArt('scenes-horoscope')"
@@ -1266,7 +1274,8 @@ onBeforeUnmount(() => {
 .tarot-spread-choice:hover,
 .tarot-spread-choice:focus-visible {
   border-color: var(--color-primary);
-  box-shadow: inset 0 0 0 1px var(--color-primary),
+  box-shadow:
+    inset 0 0 0 1px var(--color-primary),
     0 0 1rem color-mix(in oklab, var(--color-primary) 22%, transparent);
 }
 

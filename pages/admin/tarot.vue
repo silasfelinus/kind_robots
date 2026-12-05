@@ -288,10 +288,7 @@ watch(
       v-else
       class="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden p-2 sm:p-3"
     >
-      <div
-        v-if="view !== 'cosmic'"
-        class="flex flex-wrap items-center gap-2"
-      >
+      <div v-if="view !== 'cosmic'" class="flex flex-wrap items-center gap-2">
         <button
           v-for="deck in store.decks"
           :key="deck.slug"

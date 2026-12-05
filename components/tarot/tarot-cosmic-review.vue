@@ -19,18 +19,24 @@ const refreshing = ref(false)
 const revision = ref(0)
 
 const visible = computed(() =>
-  assets.filter((asset) => group.value === 'all' || asset.group === group.value),
+  assets.filter(
+    (asset) => group.value === 'all' || asset.group === group.value,
+  ),
 )
 const available = computed(
   () => assets.filter((asset) => store.cosmicSrc(asset.key)).length,
 )
 const loaded = computed(
-  () => Object.values(checks.value).filter((state) => state === 'loaded').length,
+  () =>
+    Object.values(checks.value).filter((state) => state === 'loaded').length,
 )
 const failed = computed(
-  () => Object.values(checks.value).filter((state) => state === 'failed').length,
+  () =>
+    Object.values(checks.value).filter((state) => state === 'failed').length,
 )
-const focus = computed(() => assets.find((asset) => asset.key === selected.value))
+const focus = computed(() =>
+  assets.find((asset) => asset.key === selected.value),
+)
 
 function inspect(key: string) {
   selected.value = key
@@ -56,11 +62,15 @@ onMounted(() => void refresh())
 </script>
 
 <template>
-  <section class="flex min-h-0 flex-1 flex-col gap-2" aria-label="Cosmic art review">
+  <section
+    class="flex min-h-0 flex-1 flex-col gap-2"
+    aria-label="Cosmic art review"
+  >
     <div class="flex flex-wrap items-center gap-2">
       <h2 class="font-serif text-lg text-primary">Cosmic interface artwork</h2>
       <span class="text-xs" aria-live="polite">
-        {{ available }}/{{ assets.length }} URLs · {{ loaded }} loaded · {{ failed }} errors
+        {{ available }}/{{ assets.length }} URLs · {{ loaded }} loaded ·
+        {{ failed }} errors
       </span>
       <select
         v-model="group"
@@ -92,10 +102,19 @@ onMounted(() => void refresh())
       tabindex="0"
       data-testid="tarot-cosmic-review-gallery"
     >
-      <div v-if="focus" class="mb-3 rounded-xl border border-primary/40 bg-base-200 p-3">
+      <div
+        v-if="focus"
+        class="mb-3 rounded-xl border border-primary/40 bg-base-200 p-3"
+      >
         <div class="mb-2 flex items-center justify-between gap-2">
-          <p class="font-semibold capitalize">{{ focus.title }} · ArtJob {{ focus.job }}</p>
-          <button class="btn btn-xs btn-ghost" type="button" @click="selected = null">
+          <p class="font-semibold capitalize">
+            {{ focus.title }} · ArtJob {{ focus.job }}
+          </p>
+          <button
+            class="btn btn-xs btn-ghost"
+            type="button"
+            @click="selected = null"
+          >
             Close preview
           </button>
         </div>
@@ -119,9 +138,13 @@ onMounted(() => void refresh())
           :aria-pressed="selected === asset.key"
           @click="inspect(asset.key)"
         >
-          <div class="grid aspect-[4/3] place-items-center overflow-hidden bg-base-300">
+          <div
+            class="grid aspect-[4/3] place-items-center overflow-hidden bg-base-300"
+          >
             <img
-              v-if="store.cosmicSrc(asset.key) && checks[asset.key] !== 'failed'"
+              v-if="
+                store.cosmicSrc(asset.key) && checks[asset.key] !== 'failed'
+              "
               :src="store.cosmicSrc(asset.key)"
               :alt="asset.title"
               class="h-full w-full object-contain"
@@ -130,14 +153,26 @@ onMounted(() => void refresh())
               @error="mark(asset.key, 'failed')"
             />
             <span v-else class="p-2 text-center text-xs opacity-70">
-              {{ checks[asset.key] === 'failed' ? 'Image failed to load' : 'No delivered URL' }}
+              {{
+                checks[asset.key] === 'failed'
+                  ? 'Image failed to load'
+                  : 'No delivered URL'
+              }}
             </span>
           </div>
           <div class="p-2">
             <p class="text-sm font-semibold capitalize">{{ asset.title }}</p>
             <p class="text-xs opacity-70">
               ArtJob {{ asset.job }} ·
-              {{ checks[asset.key] === 'loaded' ? 'Loaded' : checks[asset.key] === 'failed' ? 'Error' : store.cosmicSrc(asset.key) ? 'URL available' : 'Unavailable' }}
+              {{
+                checks[asset.key] === 'loaded'
+                  ? 'Loaded'
+                  : checks[asset.key] === 'failed'
+                    ? 'Error'
+                    : store.cosmicSrc(asset.key)
+                      ? 'URL available'
+                      : 'Unavailable'
+              }}
             </p>
           </div>
         </button>

@@ -1,7 +1,8 @@
 <template>
   <section
     class="sf-table flex h-full min-h-0 flex-col overflow-hidden"
-    :style="{ '--sf-text': scale }"
+    :class="artClasses"
+    :style="tableStyle"
     :data-still="store.settings.reducedMotion"
     data-testid="superfamous-versus"
   >
@@ -48,11 +49,41 @@
 import { computed, onMounted } from 'vue'
 import { useSuperfamousMatchStore } from '~/stores/superfamousMatchStore'
 import { useSuperfamousStore } from '~/stores/superfamousStore'
+import { useSuperfamousArtStore } from '~/stores/superfamousArtStore'
 import { SF_TEXT_SCALE } from '~/utils/superfamous/frontEnd'
 
 const game = useSuperfamousMatchStore()
 const store = useSuperfamousStore()
-const scale = computed(() => SF_TEXT_SCALE[store.settings.textSize])
+const artStore = useSuperfamousArtStore()
+const artClasses = computed(() => ({
+  'sf-has-board': Boolean(artStore.src('board')),
+  'sf-has-action': Boolean(artStore.src('piece-action')),
+  'sf-has-armor': Boolean(artStore.src('resource-plot-armor')),
+  'sf-has-credit': Boolean(artStore.src('resource-credits')),
+  'sf-has-renown': Boolean(artStore.src('resource-renown')),
+  'sf-has-strength': Boolean(artStore.src('stat-strength')),
+  'sf-has-agility': Boolean(artStore.src('stat-agility')),
+  'sf-has-mind': Boolean(artStore.src('stat-mind')),
+  'sf-has-occult': Boolean(artStore.src('stat-occult')),
+  'sf-has-rizz': Boolean(artStore.src('stat-rizz')),
+  'sf-has-guts': Boolean(artStore.src('stat-guts')),
+}))
+const tableStyle = computed(() => ({
+  '--sf-text': SF_TEXT_SCALE[store.settings.textSize],
+  '--sf-board-art': artStore.cssImage('board'),
+  '--sf-action-art': artStore.cssImage('piece-action'),
+  '--sf-armor-art': artStore.cssImage('resource-plot-armor'),
+  '--sf-credit-art': artStore.cssImage('resource-credits'),
+  '--sf-renown-art': artStore.cssImage('resource-renown'),
+  '--sf-strength-art': artStore.cssImage('stat-strength'),
+  '--sf-agility-art': artStore.cssImage('stat-agility'),
+  '--sf-mind-art': artStore.cssImage('stat-mind'),
+  '--sf-occult-art': artStore.cssImage('stat-occult'),
+  '--sf-rizz-art': artStore.cssImage('stat-rizz'),
+  '--sf-guts-art': artStore.cssImage('stat-guts'),
+  '--sf-hero-art': artStore.cssImage('piece-hero'),
+  '--sf-villain-art': artStore.cssImage('piece-villain'),
+}))
 const coverNote = computed(() =>
   game.match?.phase === 'pick' ? 'A hand is waiting' : 'Bids are sealed',
 )

@@ -53,11 +53,21 @@ const textScale = computed(() => SF_TEXT_SCALE[store.settings.textSize])
 const profileFont = 'Verdana, Geneva, Tahoma, sans-serif'
 watch(
   () => userStore.token || userStore.user?.token || '',
-  () => void artStore.load(),
+  () => {
+    artStore.load()
+    if (store.screen === 'versus') artStore.load('board')
+  },
+)
+watch(
+  () => store.screen,
+  (screen) => {
+    if (screen === 'versus') artStore.load('board')
+  },
 )
 onMounted(() => {
   store.load()
-  void artStore.load()
+  artStore.load()
+  if (store.screen === 'versus') artStore.load('board')
 })
 onUnmounted(() => artStore.clear())
 </script>

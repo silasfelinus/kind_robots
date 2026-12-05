@@ -115,7 +115,41 @@
           </div>
         </div>
       </div>
-      <template v-if="city.match.phase === 'bid' && active >= 0">
+      <div
+        v-if="cityView.psychic.reading"
+        class="sf-panel m-2 flex min-h-0 flex-1 flex-col gap-2 p-3"
+      >
+        <h2 class="sf-display sf-t-lg">Psychic read</h2>
+        <template v-if="cityView.psychic.read">
+          <p>
+            Original sealed tokens of {{ name(cityView.psychic.read.target) }}.
+            Plot Armor and signature choices stay hidden.
+          </p>
+          <div class="grid grid-cols-2 gap-1">
+            <span v-for="lane in cityView.psychic.read.snapshot" :key="lane.id"
+              >{{ sfActivity(lane.id).title }}: {{ lane.tokens }}</span
+            >
+          </div>
+          <label class="sf-t-sm"
+            >Move your tokens
+            <select v-model="readMove" class="select select-bordered w-full">
+              <option :value="null">Keep original bid</option>
+              <option
+                v-for="(move, i) in cityView.psychic.read.moves"
+                :key="i"
+                :value="move"
+              >
+                {{ move.tokens }} from {{ sfActivity(move.from).title }} to
+                {{ sfActivity(move.to).title }}
+              </option>
+            </select>
+          </label>
+          <button class="sf-marquee" type="button" @click="submitRead">
+            Seal adjustment
+          </button>
+        </template>
+      </div>
+      <template v-else-if="city.match.phase === 'bid' && active >= 0">
         <div class="min-h-0 flex-1">
           <superfamous-city-board
             :threats="city.match.threats"
@@ -182,6 +216,24 @@
               }}
               {{ power.title }}
             </button>
+            <label v-if="cityView.psychic.option" class="sf-t-xs">
+              {{ cityView.psychic.option.title }} ({{
+                cityView.psychic.option.cost
+              }}
+              Credits)
+              <select v-model="readTarget" class="select select-xs">
+                <option :value="null">No read</option>
+                <option
+                  v-for="(_, i) in cityView.seats"
+                  v-show="i !== active"
+                  :key="i"
+                  :disabled="i === active"
+                  :value="i"
+                >
+                  {{ name(i) }}
+                </option>
+              </select>
+            </label>
             <button class="sf-marquee ml-auto" type="button" @click="seal">
               Seal bid
             </button>
@@ -239,6 +291,10 @@
       >
         <div class="sf-panel kr-pane-scroll p-2">
           <h2 class="sf-display sf-t-lg">The headlines</h2>
+          <p v-if="cityView.psychic.readBy.length" class="sf-t-sm">
+            Your sealed tokens were read by
+            {{ cityView.psychic.readBy.map(name).join(', ') }}.
+          </p>
           <p
             v-for="outcome in cityView.outcomes"
             :key="outcome.id"
@@ -371,6 +427,10 @@ const loaded = ref(false)
 const allocations = ref<SfDraftAllocation[]>([])
 const investment = ref<SfRoleInvestment>({})
 const selected = ref<SfActivityId | null>(null)
+const readTarget = ref<number | null>(null)
+const readMove = ref<
+  import('~/utils/superfamous/psychicRead').SfReadMove | null
+>(null)
 const warning = ref('')
 const candidates = computed(() =>
   hands.value[picks.value.length]
@@ -417,6 +477,8 @@ function portrait(index: number) {
 }
 function pass(index: number) {
   active.value = index
+  readTarget.value = null
+  readMove.value = null
   cover.value = humanCount.value > 1 && index >= 0
   warning.value = ''
 }
@@ -516,8 +578,15 @@ function cpu(seat: number) {
                 view.powerFace === 'hero'),
           )?.command
         : undefined
-    const cmd = optional ?? sfCityCpuCommand(view, seat)
+    let cmd = optional ?? sfCityCpuCommand(view, seat)
     if (!cmd) return
+    if (
+      cmd.type === 'seal' &&
+      view.psychic.option &&
+      !cmd.allocations.some((bid) => bid.signature) &&
+      view.seats[seat]!.credits >= view.psychic.option.cost + 1
+    )
+      cmd = { ...cmd, readTarget: (seat + 1) % view.seats.length }
     if (!apply({ type: 'command', seat, command: cmd })) {
       warning.value = 'A CPU decision could not resolve.'
       return
@@ -547,6 +616,7 @@ function seal() {
         type: 'seal',
         allocations: allocations.value,
         investment: investment.value,
+        ...(readTarget.value === null ? {} : { readTarget: readTarget.value }),
       },
     })
   ) {
@@ -569,7 +639,42 @@ function seal() {
     return
   }
   active.value = -1
+  if (city.value.psychic.snapshot && !city.value.psychic.applied) seekRead()
+  else seekReward()
+}
+function seekRead() {
+  if (!city.value) return
+  const index = city.value.match.seats.findIndex(
+    (_, seat) =>
+      seat < humanCount.value &&
+      sfCityView(city.value!, seat).psychic.read !== null,
+  )
+  if (index >= 0) {
+    pass(index)
+    return
+  }
+  for (let seat = humanCount.value; seat < seatCount.value; seat++) cpu(seat)
+  if (!apply({ type: 'resolve' })) {
+    warning.value = 'Psychic adjustments are pending.'
+    return
+  }
+  active.value = -1
   seekReward()
+}
+function submitRead() {
+  if (!city.value || active.value < 0) return
+  if (
+    !apply({
+      type: 'command',
+      seat: active.value,
+      command: { type: 'read-adjust', move: readMove.value },
+    })
+  ) {
+    warning.value = 'Invalid psychic adjustment.'
+    return
+  }
+  readMove.value = null
+  seekRead()
 }
 function act(command: SfCityCommand) {
   if (!city.value || active.value < 0) return
@@ -650,6 +755,8 @@ onMounted(() => {
       journal.value = restored.save
       city.value = restored.game
       if (!city.value) pass(picks.value.length)
+      else if (city.value.psychic.snapshot && !city.value.psychic.applied)
+        seekRead()
       else if (city.value.match.phase === 'bid') {
         const nextSeat = city.value.match.bids.findIndex(
           (bid, seat) => seat < humanCount.value && bid === null,
@@ -660,7 +767,9 @@ onMounted(() => {
             cpu(seat)
           if (apply({ type: 'resolve' })) {
             active.value = -1
-            seekReward()
+            if (city.value.psychic.snapshot && !city.value.psychic.applied)
+              seekRead()
+            else seekReward()
           }
         }
       } else if (city.value.match.phase === 'reward') {

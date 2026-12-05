@@ -748,4 +748,39 @@ assert.equal(
   assert.match(sanctuary, /Reflection, not prediction/)
 }
 
+{
+  const page = readFileSync(
+    new URL('../../pages/play/tarot.vue', import.meta.url),
+    'utf8',
+  )
+  const api = readFileSync(
+    new URL('../../server/api/tarot/interface-art.get.ts', import.meta.url),
+    'utf8',
+  )
+  const store = readFileSync(
+    new URL('../../stores/tarotReaderStore.ts', import.meta.url),
+    'utf8',
+  )
+  const manifest = readFileSync(
+    new URL('../../utils/tarot/cosmicArt.ts', import.meta.url),
+    'utf8',
+  )
+  assert.match(api, /getMediaViewerAccessContext\(event\)/)
+  assert.match(api, /access.isAdmin \? \{\} : \{ isPublic: true \}/)
+  assert.match(api, /isMature: false/)
+  assert.match(api, /private, no-store/)
+  assert.match(store, /response.success && response.data/)
+  assert.match(store, /cosmicRequest/)
+  assert.match(page, /store.loadCosmicArt\(\)/)
+  assert.match(page, /Your Big Three/)
+  assert.match(page, /moonArtKey/)
+  assert.match(manifest, /'scenes-hero': 81205/)
+  assert.match(manifest, /'ornaments-chart-backdrop': 81254/)
+  assert.equal([...manifest.matchAll(/: 812\d\d,/g)].length, 50)
+  assert.match(api, /prisma.artJob.findMany/)
+  assert.match(api, /status: 'DONE'/)
+  assert.match(api, /projectSlug: 'tarot-studio'/)
+  assert.match(api, /imagesByJob.get\(id\)/)
+}
+
 console.log('verifyTarotReader: ok')

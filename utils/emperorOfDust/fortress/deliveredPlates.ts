@@ -90,6 +90,7 @@ export const CHANCE_PLATES: readonly string[] = [
   'moonlit-scouts-4/notice',
   'moonlit-scouts-5/notice',
   'night-market-1/care',
+  'night-market-1/notice',
   'night-market-2/notice',
   'night-market-3/notice',
   'night-market-4/notice',

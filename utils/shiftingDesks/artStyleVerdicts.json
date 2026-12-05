@@ -1,0 +1,13 @@
+{
+  "source": "conductor projects/shifting-desks/art/ROUND-*.yaml, latest row per destination; regenerate with projects/shifting-desks/art/export_style_verdicts.py --write",
+  "styles": {
+    "classic": {
+      "keep": 195,
+      "redo": 0
+    },
+    "western-cartoon": {
+      "keep": 26,
+      "redo": 170
+    }
+  }
+}

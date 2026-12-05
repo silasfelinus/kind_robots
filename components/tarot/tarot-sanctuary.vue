@@ -99,11 +99,11 @@ function enterReading() {
           </p>
         </div>
       </section>
-      <section aria-label="Explore Kind Tarot" class="min-w-0">
+      <section aria-label="Explore Kind Tarot" class="@container min-w-0">
         <h2 class="mb-2 font-serif text-lg text-primary">
           Find your corner of the stars
         </h2>
-        <div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
+        <div class="grid grid-cols-2 gap-2 @lg:grid-cols-3">
           <button
             v-for="room in rooms"
             :key="room.id"

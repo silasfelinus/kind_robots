@@ -38,7 +38,7 @@ assert.deepEqual(
   completionAchievements(before, after, 'r1', ['early-retirement'], {
     seed: 'abc',
   }),
-  ['shifting-desks-first-ending'],
+  ['shifting-desks-first-ending', 'shifting-desks-early-retirement'],
 )
 // A run already filed (a reload, or the same completion again) earns nothing.
 assert.deepEqual(
@@ -95,6 +95,33 @@ for (const id of Object.keys(MILESTONE_ACHIEVEMENTS))
   )
 for (const id of Object.keys(ENDING_ACHIEVEMENTS))
   assert.ok(every.includes(id), id)
+// Every ending is a badge (t-041): its own, or the Employee of the Month
+// milestone, never both.
+for (const id of every)
+  assert.ok(
+    id in ENDING_ACHIEVEMENTS !== id in MILESTONE_ACHIEVEMENTS,
+    `${id} has exactly one badge.`,
+  )
+// The eight t-041 ending badges ship with their curated keeper, so the seed
+// attaches it and the art queue never paints a duplicate.
+const keepers = achievementsForGame('shifting-desks').filter(
+  (entry) => entry.artImageId,
+)
+assert.deepEqual(keepers.map((entry) => entry.key).sort(), [
+  'early-retirement',
+  'escape-through-the-ducts',
+  'permanent-adjournment',
+  'position-eliminated',
+  'promoted-to-management',
+  'roach-union-general-strike',
+  'society-coup',
+  'whistleblower',
+])
+assert.equal(
+  new Set(keepers.map((entry) => entry.artImageId)).size,
+  keepers.length,
+  'Each ending badge has its own keeper.',
+)
 assert.deepEqual(
   [
     ...new Set([

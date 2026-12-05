@@ -7,7 +7,7 @@ export type InstantEffect =
   | {
       kind: 'shift'
       piece: PieceTarget
-      direction: 'sideways' | 'backward' | 'diagonal'
+      direction: 'sideways' | 'backward' | 'forward' | 'diagonal'
     }
   | { kind: 'retire'; controller: 'opponent' }
 
@@ -62,12 +62,13 @@ export const CARDS: readonly CardDefinition[] = [
   {
     id: 'pawn-parade',
     title: 'Pawn Parade',
-    points: 1,
-    rules: 'Swap two friendly pawns.',
+    points: 2,
+    rules: 'Slide a friendly pawn one square forward onto an empty square.',
     timing: 'instant',
     effect: {
-      kind: 'swap',
-      pieces: ['p', 'p'],
+      kind: 'shift',
+      piece: 'p',
+      direction: 'forward',
     },
     artPrompt: 'Two candy pawn soldiers crossing a striped parade bridge.',
     artPath: '/images/checkmate-chaos/cards/pawn-parade.webp',

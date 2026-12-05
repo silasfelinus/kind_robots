@@ -20,7 +20,8 @@ eligibility, and invalidate en passant if its target or pawn changes.
 - spawn: choose an empty square on the controller-relative listed rank;
   Black mirrors White. New pawn cannot double-step.
 - shift: noncapture, one square in the specified direction; sideways is
-  same rank; backward means toward own home rank; diagonal is any diagonal.
+  same rank; backward means toward own home rank; forward means away from it;
+  diagonal is any diagonal. No card-driven pawn promotion.
   The moved pawn cannot double-step. No pass or second normal move.
 - retire: remove one opposing active effect, not a scenario modifier.
 - spawn-after-move: Pawn Garden uses the scenario rules contract; own

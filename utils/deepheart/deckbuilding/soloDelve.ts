@@ -19,10 +19,25 @@ const MAX_ENERGY = 3
 const MAX_FIGHT_TURNS = 20
 const MAX_HP = 48
 const STOPS = 5
-type RoomKind = 'fight' | 'elite' | 'shop' | 'camp' | 'puzzle' | 'treasure' | 'boss'
-type Phase = 'route' | 'combat' | 'reward' | 'shop' | 'camp' | 'puzzle' | 'treasure' | 'victory' | 'defeat'
+type RoomKind =
+  'fight' | 'elite' | 'shop' | 'camp' | 'puzzle' | 'treasure' | 'boss'
+type Phase =
+  | 'route'
+  | 'combat'
+  | 'reward'
+  | 'shop'
+  | 'camp'
+  | 'puzzle'
+  | 'treasure'
+  | 'victory'
+  | 'defeat'
 type Relic = 'torch' | 'wardstone' | 'coin-charm' | 'heart-charm'
-const RELICS: readonly Relic[] = ['torch', 'wardstone', 'coin-charm', 'heart-charm']
+const RELICS: readonly Relic[] = [
+  'torch',
+  'wardstone',
+  'coin-charm',
+  'heart-charm',
+]
 interface Door {
   id: string
   kind: RoomKind
@@ -78,8 +93,14 @@ function sample(state: SoloDelveState, ids: string[], count: number) {
   return result
 }
 function options(state: SoloDelveState): Door[] {
-  const enemies = DELVE_MONSTERS.filter((entry) => entry.depth === state.depth && !entry.boss)
-  const ids = sample(state, enemies.map((entry) => entry.id), 2)
+  const enemies = DELVE_MONSTERS.filter(
+    (entry) => entry.depth === state.depth && !entry.boss,
+  )
+  const ids = sample(
+    state,
+    enemies.map((entry) => entry.id),
+    2,
+  )
   const choices: RoomKind[][] = [
     ['fight', 'elite'],
     ['camp', 'shop'],
@@ -91,8 +112,14 @@ function options(state: SoloDelveState): Door[] {
     id: state.depth + '-' + state.stop + '-' + i,
     kind,
     ...(kind === 'boss'
-      ? { monster: DELVE_MONSTERS.find((entry) => entry.depth === state.depth && entry.boss)!.id }
-      : kind === 'fight' || kind === 'elite' ? { monster: ids[i]! } : {}),
+      ? {
+          monster: DELVE_MONSTERS.find(
+            (entry) => entry.depth === state.depth && entry.boss,
+          )!.id,
+        }
+      : kind === 'fight' || kind === 'elite'
+        ? { monster: ids[i]! }
+        : {}),
   }))
 }
 function newTurn(state: SoloDelveState) {
@@ -103,15 +130,29 @@ function newTurn(state: SoloDelveState) {
 }
 export function createSoloDelve(seed: number, heroId: string): SoloDelveState {
   const hero = DELVE_HEROES.find((entry) => entry.id === heroId)
-  if (!hero || !Number.isSafeInteger(seed)) throw new Error('Invalid Solo Delve start.')
+  if (!hero || !Number.isSafeInteger(seed))
+    throw new Error('Invalid Solo Delve start.')
   const state: SoloDelveState = {
     version: SOLO_DELVE_VERSION,
     contentVersion: DELVE_CONTENT_VERSION,
-    seed, rng: seed | 0, hero: hero.id, phase: 'route',
-    depth: 1, stop: 0, hp: MAX_HP, maxHp: MAX_HP,
-    energy: MAX_ENERGY, gold: 5,
+    seed,
+    rng: seed | 0,
+    hero: hero.id,
+    phase: 'route',
+    depth: 1,
+    stop: 0,
+    hp: MAX_HP,
+    maxHp: MAX_HP,
+    energy: MAX_ENERGY,
+    gold: 5,
     deck: deck.create('solo', seed, hero.starter),
-    relics: [], doors: [], chosen: null, enemy: null, offers: [], visited: [], defeated: 0,
+    relics: [],
+    doors: [],
+    chosen: null,
+    enemy: null,
+    offers: [],
+    visited: [],
+    defeated: 0,
   }
   newTurn(state)
   state.doors = options(state)
@@ -123,10 +164,21 @@ function energyCost(id: string) {
   return family(id).cost >= 5 ? 2 : 1
 }
 function activeCards(state: SoloDelveState) {
-  return [...state.deck.zones.hand, ...state.deck.zones.draw, ...state.deck.zones.discard, ...state.deck.zones.played]
+  return [
+    ...state.deck.zones.hand,
+    ...state.deck.zones.draw,
+    ...state.deck.zones.discard,
+    ...state.deck.zones.played,
+  ]
 }
 function marketOffers(state: SoloDelveState) {
-  return sample(state, DELVE_MARKET.filter((entry) => entry.depth <= state.depth).map((entry) => entry.id), 3)
+  return sample(
+    state,
+    DELVE_MARKET.filter((entry) => entry.depth <= state.depth).map(
+      (entry) => entry.id,
+    ),
+    3,
+  )
 }
 function advanceRoom(state: SoloDelveState) {
   state.enemy = null
@@ -163,7 +215,12 @@ function combatStart(state: SoloDelveState, door: Door) {
   const def = monster(door.monster!)
   const hp = def.hp + (door.kind === 'elite' ? 4 : 0)
   const enemy: Enemy = {
-    id: def.id, hp, maxHp: hp, intent: 0, turn: 1, elite: door.kind === 'elite',
+    id: def.id,
+    hp,
+    maxHp: hp,
+    intent: 0,
+    turn: 1,
+    elite: door.kind === 'elite',
   }
   enemy.intent = intent(state, enemy)
   state.enemy = enemy
@@ -173,45 +230,85 @@ function combatStart(state: SoloDelveState, door: Door) {
 function commandKey(command: unknown): string | null {
   if (!command || typeof command !== 'object') return null
   const entry = command as Record<string, unknown>
-  if (['door', 'play', 'take', 'buy', 'remove', 'evolve'].includes(String(entry.type)))
+  if (
+    ['door', 'play', 'take', 'buy', 'remove', 'evolve'].includes(
+      String(entry.type),
+    )
+  )
     return Object.keys(entry).length === 2 && typeof entry.id === 'string'
-      ? JSON.stringify([entry.type, entry.id]) : null
-  return ['end-turn', 'leave', 'heal', 'solve', 'force', 'open'].includes(String(entry.type)) &&
-    Object.keys(entry).length === 1 ? String(entry.type) : null
+      ? JSON.stringify([entry.type, entry.id])
+      : null
+  return ['end-turn', 'leave', 'heal', 'solve', 'force', 'open'].includes(
+    String(entry.type),
+  ) && Object.keys(entry).length === 1
+    ? String(entry.type)
+    : null
 }
 export function soloLegalActions(state: SoloDelveState): SoloCommand[] {
-  if (state.phase === 'route') return state.doors.map((door) => ({ type: 'door', id: door.id }))
-  if (state.phase === 'combat') return [
-    ...deck.playable(state.deck).filter((id) => {
-      const card = state.deck.zones.hand.find((entry) => entry.id === id)!
-      return energyCost(card.family) <= state.energy
-    }).map((id): SoloCommand => ({ type: 'play', id })),
-    { type: 'end-turn' },
-  ]
-  if (state.phase === 'reward') return [
-    ...(deckSize(state.deck) < MAX_DECK_SIZE ? state.offers.map((id): SoloCommand => ({ type: 'take', id })) : []),
-    { type: 'leave' },
-  ]
-  if (state.phase === 'shop') return [
-    ...(deckSize(state.deck) < MAX_DECK_SIZE ? state.offers.filter((id) => family(id).cost + 2 <= state.gold).map((id): SoloCommand => ({ type: 'buy', id })) : []),
-    ...(state.gold >= 4 && deckSize(state.deck) > 1 ? activeCards(state).map((card): SoloCommand => ({ type: 'remove', id: card.id })) : []),
-    { type: 'leave' },
-  ]
-  if (state.phase === 'camp') return [
-    { type: 'heal' },
-    ...activeCards(state).filter((card) => card.family !== 'wound' && card.tier !== 3 && state.deck.xp >= EVOLUTION_COST[card.tier])
-      .map((card): SoloCommand => ({ type: 'evolve', id: card.id })),
-    { type: 'leave' },
-  ]
-  if (state.phase === 'puzzle') return [
-    ...(state.gold >= 3 ? [{ type: 'solve' } as const] : []),
-    { type: 'force' }, { type: 'leave' },
-  ]
+  if (state.phase === 'route')
+    return state.doors.map((door) => ({ type: 'door', id: door.id }))
+  if (state.phase === 'combat')
+    return [
+      ...deck
+        .playable(state.deck)
+        .filter((id) => {
+          const card = state.deck.zones.hand.find((entry) => entry.id === id)!
+          return energyCost(card.family) <= state.energy
+        })
+        .map((id): SoloCommand => ({ type: 'play', id })),
+      { type: 'end-turn' },
+    ]
+  if (state.phase === 'reward')
+    return [
+      ...(deckSize(state.deck) < MAX_DECK_SIZE
+        ? state.offers.map((id): SoloCommand => ({ type: 'take', id }))
+        : []),
+      { type: 'leave' },
+    ]
+  if (state.phase === 'shop')
+    return [
+      ...(deckSize(state.deck) < MAX_DECK_SIZE
+        ? state.offers
+            .filter((id) => family(id).cost + 2 <= state.gold)
+            .map((id): SoloCommand => ({ type: 'buy', id }))
+        : []),
+      ...(state.gold >= 4 && deckSize(state.deck) > 1
+        ? activeCards(state).map((card): SoloCommand => ({
+            type: 'remove',
+            id: card.id,
+          }))
+        : []),
+      { type: 'leave' },
+    ]
+  if (state.phase === 'camp')
+    return [
+      { type: 'heal' },
+      ...activeCards(state)
+        .filter(
+          (card) =>
+            card.family !== 'wound' &&
+            card.tier !== 3 &&
+            state.deck.xp >= EVOLUTION_COST[card.tier],
+        )
+        .map((card): SoloCommand => ({ type: 'evolve', id: card.id })),
+      { type: 'leave' },
+    ]
+  if (state.phase === 'puzzle')
+    return [
+      ...(state.gold >= 3 ? [{ type: 'solve' } as const] : []),
+      { type: 'force' },
+      { type: 'leave' },
+    ]
   if (state.phase === 'treasure') return [{ type: 'open' }, { type: 'leave' }]
   return []
 }
-export function applySoloCommand(previous: SoloDelveState, input: SoloCommand): SoloDelveState {
-  const command = soloLegalActions(previous).find((entry) => commandKey(entry) === commandKey(input))
+export function applySoloCommand(
+  previous: SoloDelveState,
+  input: SoloCommand,
+): SoloDelveState {
+  const command = soloLegalActions(previous).find(
+    (entry) => commandKey(entry) === commandKey(input),
+  )
   if (!command) throw new Error('Illegal Solo Delve command.')
   const state = structuredClone(previous)
   switch (command.type) {
@@ -228,7 +325,9 @@ export function applySoloCommand(previous: SoloDelveState, input: SoloCommand): 
       break
     }
     case 'play': {
-      const card = state.deck.zones.hand.find((entry) => entry.id === command.id)!
+      const card = state.deck.zones.hand.find(
+        (entry) => entry.id === command.id,
+      )!
       state.energy -= energyCost(card.family)
       state.deck = deck.play(state.deck, card.id)
       break
@@ -240,12 +339,19 @@ export function applySoloCommand(previous: SoloDelveState, input: SoloCommand): 
       const guard = cards.guard + (state.relics.includes('wardstone') ? 1 : 0)
       enemy.hp = Math.max(0, enemy.hp - attack)
       state.gold += cards.gold
-      state.deck = deck.endTurn(deck.advance(deck.fight(deck.advance(cards), cards.attack, cards.guard)))
+      state.deck = deck.endTurn(
+        deck.advance(
+          deck.fight(deck.advance(cards), cards.attack, cards.guard),
+        ),
+      )
       newTurn(state)
       if (!enemy.hp) {
         const def = monster(enemy.id)
         state.defeated++
-        state.gold += def.loot + (enemy.elite ? 3 : 0) + (state.relics.includes('coin-charm') ? 2 : 0)
+        state.gold +=
+          def.loot +
+          (enemy.elite ? 3 : 0) +
+          (state.relics.includes('coin-charm') ? 2 : 0)
         state.deck = deck.reward(state.deck, def.xp + (enemy.elite ? 2 : 0))
         if (enemy.elite || def.boss) relic(state)
         state.enemy = null
@@ -320,21 +426,47 @@ export function applySoloCommand(previous: SoloDelveState, input: SoloCommand): 
  */
 export function restoreSoloDelve(snapshot: SoloDelveState): SoloDelveState {
   const state = structuredClone(snapshot)
-  if (state.version !== SOLO_DELVE_VERSION || state.contentVersion !== DELVE_CONTENT_VERSION ||
+  if (
+    state.version !== SOLO_DELVE_VERSION ||
+    state.contentVersion !== DELVE_CONTENT_VERSION ||
     !DELVE_HEROES.some((hero) => hero.id === state.hero) ||
-    !Number.isSafeInteger(state.seed) || !Number.isSafeInteger(state.rng) ||
-    !Number.isInteger(state.depth) || state.depth < 1 || state.depth > 3 ||
-    !Number.isInteger(state.stop) || state.stop < 0 || state.stop > STOPS ||
-    !Number.isInteger(state.hp) || state.hp < 0 || state.hp > state.maxHp ||
-    !Number.isInteger(state.maxHp) || state.maxHp < MAX_HP || state.maxHp > MAX_HP + 6 ||
-    !Number.isInteger(state.gold) || state.gold < 0 ||
-    !Number.isInteger(state.energy) || state.energy < 0 || state.energy > MAX_ENERGY ||
-    !['route','combat','reward','shop','camp','puzzle','treasure','victory','defeat'].includes(state.phase) ||
-    new Set(state.relics).size !== state.relics.length || state.relics.some((id) => !RELICS.includes(id)) ||
+    !Number.isSafeInteger(state.seed) ||
+    !Number.isSafeInteger(state.rng) ||
+    !Number.isInteger(state.depth) ||
+    state.depth < 1 ||
+    state.depth > 3 ||
+    !Number.isInteger(state.stop) ||
+    state.stop < 0 ||
+    state.stop > STOPS ||
+    !Number.isInteger(state.hp) ||
+    state.hp < 0 ||
+    state.hp > state.maxHp ||
+    !Number.isInteger(state.maxHp) ||
+    state.maxHp < MAX_HP ||
+    state.maxHp > MAX_HP + 6 ||
+    !Number.isInteger(state.gold) ||
+    state.gold < 0 ||
+    !Number.isInteger(state.energy) ||
+    state.energy < 0 ||
+    state.energy > MAX_ENERGY ||
+    ![
+      'route',
+      'combat',
+      'reward',
+      'shop',
+      'camp',
+      'puzzle',
+      'treasure',
+      'victory',
+      'defeat',
+    ].includes(state.phase) ||
+    new Set(state.relics).size !== state.relics.length ||
+    state.relics.some((id) => !RELICS.includes(id)) ||
     (state.phase === 'combat' && (!state.enemy || state.enemy.hp <= 0)) ||
     (state.phase === 'route' && !state.doors.length) ||
     (state.phase === 'defeat' && state.hp !== 0) ||
-    (state.phase !== 'defeat' && state.hp === 0))
+    (state.phase !== 'defeat' && state.hp === 0)
+  )
     throw new Error('Invalid Solo Delve save.')
   deck.assertValid(state.deck)
   return state
@@ -346,7 +478,10 @@ export function soloCardFace(state: SoloDelveState, id: string) {
 }
 
 /** Deterministic playtest policy, not an optimal solver. */
-export function soloCpuChoice(state: SoloDelveState, legal = soloLegalActions(state)): SoloCommand {
+export function soloCpuChoice(
+  state: SoloDelveState,
+  legal = soloLegalActions(state),
+): SoloCommand {
   if (!legal.length) throw new Error('No legal Solo Delve action.')
   const score = (action: SoloCommand): number => {
     if (action.type === 'door') {
@@ -360,18 +495,58 @@ export function soloCpuChoice(state: SoloDelveState, legal = soloLegalActions(st
     }
     if (action.type === 'play') {
       const face = soloCardFace(state, action.id)!
-      return 10 + face.effects.reduce((sum, effect) => sum + effect.amount * (
-        effect.resource === 'attack' ? 4 :
-        effect.resource === 'guard' ? (state.deck.guard < (state.enemy?.intent ?? 0) ? 3 : 0) :
-        effect.resource === 'draw' ? 5 : effect.resource === 'gold' ? 2 : 1), 0)
+      return (
+        10 +
+        face.effects.reduce(
+          (sum, effect) =>
+            sum +
+            effect.amount *
+              (effect.resource === 'attack'
+                ? 4
+                : effect.resource === 'guard'
+                  ? state.deck.guard < (state.enemy?.intent ?? 0)
+                    ? 3
+                    : 0
+                  : effect.resource === 'draw'
+                    ? 5
+                    : effect.resource === 'gold'
+                      ? 2
+                      : 1),
+          0,
+        )
+      )
     }
     if (action.type === 'take' || action.type === 'buy') {
       const card = family(action.id)
-      return 2 + card.tiers[0].effects.reduce((sum, effect) => sum + effect.amount * (effect.resource === 'attack' ? 3 : effect.resource === 'guard' ? 2 : 1), 0)
+      return (
+        2 +
+        card.tiers[0].effects.reduce(
+          (sum, effect) =>
+            sum +
+            effect.amount *
+              (effect.resource === 'attack'
+                ? 3
+                : effect.resource === 'guard'
+                  ? 2
+                  : 1),
+          0,
+        )
+      )
     }
-    if (action.type === 'remove') return activeCards(state).find((entry) => entry.id === action.id)?.family === 'wound' ? 25 : -1
+    if (action.type === 'remove')
+      return activeCards(state).find((entry) => entry.id === action.id)
+        ?.family === 'wound'
+        ? 25
+        : -1
     if (action.type === 'heal') return state.hp < state.maxHp - 8 ? 20 : 1
-    if (action.type === 'evolve') return 5 + (activeCards(state).find((entry) => entry.id === action.id)?.family === 'strike' ? 5 : 0)
+    if (action.type === 'evolve')
+      return (
+        5 +
+        (activeCards(state).find((entry) => entry.id === action.id)?.family ===
+        'strike'
+          ? 5
+          : 0)
+      )
     if (action.type === 'solve' || action.type === 'open') return 10
     if (action.type === 'force') return state.hp > 10 ? 4 : -1
     return 0

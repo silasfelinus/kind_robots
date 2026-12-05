@@ -1,9 +1,17 @@
 import assert from 'node:assert/strict'
 import {
-  applySoloCommand, createSoloDelve, restoreSoloDelve, soloCpuChoice, soloLegalActions,
-  type SoloCommand, type SoloDelveState,
+  applySoloCommand,
+  createSoloDelve,
+  restoreSoloDelve,
+  soloCpuChoice,
+  soloLegalActions,
+  type SoloCommand,
+  type SoloDelveState,
 } from '../deepheart/deckbuilding/soloDelve'
-import { DELVE_HEROES, DELVE_FAMILIES } from '../deepheart/deckbuilding/delveCatalog'
+import {
+  DELVE_HEROES,
+  DELVE_FAMILIES,
+} from '../deepheart/deckbuilding/delveCatalog'
 import { deckEngine } from '../deepheart/deckbuilding/deckEngine'
 
 const engine = deckEngine(DELVE_FAMILIES)
@@ -19,7 +27,8 @@ assert.equal(first.phase, 'combat')
 assert.ok(first.enemy!.intent > 0)
 assert.throws(() => applySoloCommand(first, { type: 'door', id: '1-0-0' }))
 let doomed = first
-while (doomed.phase === 'combat') doomed = applySoloCommand(doomed, { type: 'end-turn' })
+while (doomed.phase === 'combat')
+  doomed = applySoloCommand(doomed, { type: 'end-turn' })
 assert.equal(doomed.phase, 'defeat')
 assert.deepEqual(soloLegalActions(doomed), [])
 
@@ -34,8 +43,9 @@ function trace(seed: number, hero: string, aggressive: boolean) {
     phases.add(state.phase)
     const legal = soloLegalActions(state)
     assert.ok(legal.length)
-    const command = aggressive ? soloCpuChoice(state, legal) :
-      (legal.find((action) => action.type === 'end-turn') ?? legal[0]!)
+    const command = aggressive
+      ? soloCpuChoice(state, legal)
+      : (legal.find((action) => action.type === 'end-turn') ?? legal[0]!)
     actions.add(command.type)
     const before: SoloDelveState = structuredClone(state)
     const next = applySoloCommand(state, command)
@@ -67,6 +77,12 @@ for (let seed = 1; seed <= 30; seed++) {
 }
 assert.ok(victories > 0, 'at least one viable CPU route')
 assert.ok(defeats > 0, 'reckless policy must fail')
-for (const type of ['door', 'play', 'end-turn', 'take']) assert.ok(actions.has(type), type)
+for (const type of ['door', 'play', 'end-turn', 'take'])
+  assert.ok(actions.has(type), type)
 assert.ok(phases.has('camp') || phases.has('shop'))
-console.log('Deepheart Solo Delve: 60 deterministic complete run traces; victories:', victories, 'defeats:', defeats)
+console.log(
+  'Deepheart Solo Delve: 60 deterministic complete run traces; victories:',
+  victories,
+  'defeats:',
+  defeats,
+)

@@ -3323,9 +3323,78 @@ export function fortTideDepth(
   return Math.ceil(((1 - phase) / 0.15) * rows)
 }
 
+export const BULWARK_APPROACH_START = 142
+export const BULWARK_WING_WIDTH = 180
+export const BULWARK_WINGS = [
+  {
+    name: 'Lower battlements',
+    floors: [21, 20, 19, 18, 19, 20, 19, 20, 21],
+    crawl: false,
+    belt: '>',
+    deck: 'L',
+  },
+  {
+    name: 'Powder conveyor',
+    floors: [21, 21, 20, 20, 21, 21, 20, 20, 21],
+    crawl: true,
+    belt: '<',
+    deck: 'P',
+  },
+  {
+    name: 'Counterweight gallery',
+    floors: [21, 19, 18, 19, 21, 19, 18, 19, 21],
+    crawl: false,
+    belt: '>',
+    deck: 'P',
+  },
+  {
+    name: 'Smugglers’ passage',
+    floors: [21, 20, 21, 20, 19, 20, 21, 20, 21],
+    crawl: true,
+    belt: '<',
+    deck: 'L',
+  },
+  {
+    name: 'Chainbridge ramparts',
+    floors: [21, 19, 19, 18, 19, 20, 18, 19, 21],
+    crawl: false,
+    belt: '<',
+    deck: 'L',
+  },
+  {
+    name: 'Upper drain approach',
+    floors: [21, 20, 19, 20, 21, 19, 20, 19, 21],
+    crawl: false,
+    belt: '>',
+    deck: 'P',
+  },
+] as const
+export const BULWARK_APPROACH_LENGTH = BULWARK_WINGS.length * BULWARK_WING_WIDTH
+
+function bulwarkWingTile(index: number, row: number): string {
+  const wingIndex = Math.floor(index / BULWARK_WING_WIDTH)
+  const col = index % BULWARK_WING_WIDTH
+  const wing = BULWARK_WINGS[wingIndex]!
+  const floor = wing.floors[Math.floor(col / 20)]!
+  if (row >= floor) {
+    if (row === floor && col >= 105 && col < 118) return wing.belt
+    return '#'
+  }
+  if (row === floor - 1) {
+    if (wingIndex === 2 && col === 170) return 'K'
+    if (col > 8 && col < 172 && (col + wingIndex * 3) % 13 === 0) return 'o'
+  }
+  if (wing.crawl && row === floor - 2 && col >= 44 && col < 56) return 'B'
+  if (col === 85 && row === floor - 4) return wing.deck
+  if (col >= 91 && col <= 97 && row === floor - 4) return '='
+  if (col >= 92 && col <= 96 && row === floor - 5 && col % 2 === 0) return 'o'
+  if (col === 145 && row === floor - 3) return wing.deck
+  return '.'
+}
+
 /** Barnacle Bulwark's layout, shared with its tests. */
 export const BULWARK = {
-  cols: 200,
+  cols: 200 + BULWARK_APPROACH_LENGTH,
   period: 600,
   /** Tide basins sunk two rows into the fort floor (bed row 22). */
   basins: [
@@ -3350,17 +3419,17 @@ export const BULWARK = {
   },
   bloom: { tap: 41, col: 43, top: 6, bottom: 20, wall: 44 },
   shaft: {
-    from: 143,
-    to: 148,
-    ladder: 145,
-    gate: 149,
+    from: 143 + BULWARK_APPROACH_LENGTH,
+    to: 148 + BULWARK_APPROACH_LENGTH,
+    ladder: 145 + BULWARK_APPROACH_LENGTH,
+    gate: 149 + BULWARK_APPROACH_LENGTH,
     top: 8,
     bottom: 20,
     warning: 60,
     rise: 28,
   },
-  gate: 150,
-  boss: 188,
+  gate: 150 + BULWARK_APPROACH_LENGTH,
+  boss: 188 + BULWARK_APPROACH_LENGTH,
 } as const
 
 /**
@@ -3466,7 +3535,10 @@ export const BARNACLE_BULWARK: StageDef = {
     // Arena ledges for dodging the bosun's lunges.
     if (row === 17)
       for (const start of [160, 176])
-        for (let col = start; col <= start + 4; col++) line[col] = '='
+        for (let col = start; col <= start + 4; col++)
+          line[col + BULWARK_APPROACH_LENGTH] = '='
+    for (let index = 0; index < BULWARK_APPROACH_LENGTH; index++)
+      line[BULWARK_APPROACH_START + index] = bulwarkWingTile(index, row)
     return line.join('')
   }),
 }

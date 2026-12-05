@@ -109,8 +109,29 @@ export const BIG_CROSSINGS = {
       ),
     ],
   },
-  thaw:{title:'THE THAW',lanes:[...Array.from({length:10},(_,i)=>road(35-i,i%2?'plough':'skater',.45,2)), ...[23,22,21,20,19,17,16,15,14,13,10,9,8,7,5,4,3].map(row=>ride(row,row%2?'floe':'ice',row%2?.3:0))]},
-  flood:{title:'THE FLOOD',lanes:[...Array.from({length:10},(_,i)=>road(35-i,i%3?'car':'branch',.4,2)), ...[23,22,21,20,19,17,16,15,14,13,10,9,8,7,5,4,3].map(row=>ride(row,row%3===0?'rope':'rapids',row%3===0?0:.6))]},
+  thaw: {
+    title: 'THE THAW',
+    lanes: [
+      ...Array.from({ length: 10 }, (_, i) =>
+        road(35 - i, i % 2 ? 'plough' : 'skater', 0.45, 2),
+      ),
+      ...[23, 22, 21, 20, 19, 17, 16, 15, 14, 13, 10, 9, 8, 7, 5, 4, 3].map(
+        (row) => ride(row, row % 2 ? 'floe' : 'ice', row % 2 ? 0.3 : 0),
+      ),
+    ],
+  },
+  flood: {
+    title: 'THE FLOOD',
+    lanes: [
+      ...Array.from({ length: 10 }, (_, i) =>
+        road(35 - i, i % 3 ? 'car' : 'branch', 0.4, 2),
+      ),
+      ...[23, 22, 21, 20, 19, 17, 16, 15, 14, 13, 10, 9, 8, 7, 5, 4, 3].map(
+        (row) =>
+          ride(row, row % 3 === 0 ? 'rope' : 'rapids', row % 3 === 0 ? 0 : 0.6),
+      ),
+    ],
+  },
 } satisfies Record<BigKind, { title: string; lanes: LaneSpec[] }>
 // No production state mutation: a compact, versioned region-start resume record.
 export const PANTRY = [
@@ -138,7 +159,7 @@ export type HedgeSave = {
   pantry: Pantry
   continued: boolean
   golden: number[]
-  cleared?: 'normal'|'true'
+  cleared?: 'normal' | 'true'
   spring?: boolean
 }
 export function readHedgeSave(raw: unknown): HedgeSave | null {
@@ -173,8 +194,11 @@ export function readHedgeSave(raw: unknown): HedgeSave | null {
     pantry,
     continued: v.continued === true,
     golden,
-    ...(v.cleared==='normal'||v.cleared==='true'?{cleared:v.cleared}:{}),
-    spring:v.spring===true&&(v.cleared==='normal'||v.cleared==='true'),
+    ...(v.cleared === 'normal' || v.cleared === 'true'
+      ? { cleared: v.cleared }
+      : {}),
+    spring:
+      v.spring === true && (v.cleared === 'normal' || v.cleared === 'true'),
   }
 }
 

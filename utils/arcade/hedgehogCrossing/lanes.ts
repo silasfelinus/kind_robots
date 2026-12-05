@@ -58,14 +58,62 @@ export type LaneKindInfo = {
 }
 
 export const LANE_KINDS: Record<LaneKind, LaneKindInfo> = {
-  floe: {half:'creek',touch:'ride',name:'ICE FLOE',bonk:'THE ICE BROKE',intro:{text:'ICE FLOE',sub:'CRACKS AFTER A HOP'}},
-  ice: {half:'creek',touch:'ride',name:'SLIPPERY ICE',bonk:'SLID OFF THE ICE',intro:{text:'SLIPPERY ICE',sub:'LAND AND SLIDE ONE TILE'}},
-  skater: {half:'road',touch:'hit',name:'SKATING BOT',bonk:'MIND THE SKATER',intro:{text:'SKATING BOT',sub:'WATCH THE WEAVING TRAIL'}},
-  plough: {half:'road',touch:'hit',name:'SNOWPLOUGH',bonk:'SNOWBANK BONK',intro:{text:'SNOWPLOUGH',sub:'AMBER LIGHT AND SNOWBANK'}},
-  rapids: {half:'creek',touch:'ride',name:'RAPIDS RAFT',bonk:'SWEPT DOWNSTREAM',intro:{text:'RAPIDS RAFT',sub:'STRONG CURRENT'}},
-  rope: {half:'creek',touch:'ride',name:'ROPE BRIDGE',bonk:'HOP BACK ON THE BRIDGE',intro:{text:'ROPE BRIDGE',sub:'THE BRIDGE SWAYS'}},
-  waterfall: {half:'creek',touch:'ride',name:'WATERFALL',bonk:'WASHED BACK',intro:{text:'WATERFALL',sub:'RIDE A RAFT ACROSS THE FALLS'}},
-  branch: {half:'road',touch:'hit',name:'FALLING BRANCH',bonk:'LEAVE THE SHADOW',intro:{text:'FALLING BRANCH',sub:'SHADOW BEFORE THE CRASH'}},
+  floe: {
+    half: 'creek',
+    touch: 'ride',
+    name: 'ICE FLOE',
+    bonk: 'THE ICE BROKE',
+    intro: { text: 'ICE FLOE', sub: 'CRACKS AFTER A HOP' },
+  },
+  ice: {
+    half: 'creek',
+    touch: 'ride',
+    name: 'SLIPPERY ICE',
+    bonk: 'SLID OFF THE ICE',
+    intro: { text: 'SLIPPERY ICE', sub: 'LAND AND SLIDE ONE TILE' },
+  },
+  skater: {
+    half: 'road',
+    touch: 'hit',
+    name: 'SKATING BOT',
+    bonk: 'MIND THE SKATER',
+    intro: { text: 'SKATING BOT', sub: 'WATCH THE WEAVING TRAIL' },
+  },
+  plough: {
+    half: 'road',
+    touch: 'hit',
+    name: 'SNOWPLOUGH',
+    bonk: 'SNOWBANK BONK',
+    intro: { text: 'SNOWPLOUGH', sub: 'AMBER LIGHT AND SNOWBANK' },
+  },
+  rapids: {
+    half: 'creek',
+    touch: 'ride',
+    name: 'RAPIDS RAFT',
+    bonk: 'SWEPT DOWNSTREAM',
+    intro: { text: 'RAPIDS RAFT', sub: 'STRONG CURRENT' },
+  },
+  rope: {
+    half: 'creek',
+    touch: 'ride',
+    name: 'ROPE BRIDGE',
+    bonk: 'HOP BACK ON THE BRIDGE',
+    intro: { text: 'ROPE BRIDGE', sub: 'THE BRIDGE SWAYS' },
+  },
+  waterfall: {
+    half: 'creek',
+    touch: 'ride',
+    name: 'WATERFALL',
+    bonk: 'WASHED BACK',
+    intro: { text: 'WATERFALL', sub: 'RIDE A RAFT ACROSS THE FALLS' },
+  },
+  branch: {
+    half: 'road',
+    touch: 'hit',
+    name: 'FALLING BRANCH',
+    bonk: 'LEAVE THE SHADOW',
+    intro: { text: 'FALLING BRANCH', sub: 'SHADOW BEFORE THE CRASH' },
+  },
   train: {
     half: 'road',
     touch: 'hit',
@@ -577,8 +625,8 @@ export function stepBot(
 export const COUNTRY_REGIONS = [
   { name: 'RAILWAY AND CANAL', first: 11, last: 15 },
   { name: 'FARM FIELDS', first: 16, last: 20 },
-  { name: 'FROZEN POND', first:21,last:25 },
-  { name: 'RIVER GORGE', first:26,last:30 },
+  { name: 'FROZEN POND', first: 21, last: 25 },
+  { name: 'RIVER GORGE', first: 26, last: 30 },
 ] as const
 export function journeyCrossing(level: number) {
   const leg = legOneCrossing(level)
@@ -633,7 +681,15 @@ export function journeyBoardLanes(level: number): LaneSpec[] {
       ? RAILWAY
       : level >= 16 && level <= 20
         ? FARM
-        : level>=21&&level<=25?FROZEN:level>=26&&level<=30?GORGE:level===31?ORCHARD:level>=32&&level<=36?meadowBoard(level):null
+        : level >= 21 && level <= 25
+          ? FROZEN
+          : level >= 26 && level <= 30
+            ? GORGE
+            : level === 31
+              ? ORCHARD
+              : level >= 32 && level <= 36
+                ? meadowBoard(level)
+                : null
   return plan ? plan.map((s) => ({ ...s })) : boardLanes(level)
 }
 export function countryArrivals(level: number): LaneKind[] {
@@ -654,29 +710,57 @@ export const bridgeOpen = (tick: number) => tick % 240 >= 145
 export const harvestColumn = (tick: number) =>
   140 + 115 * Math.sin(tick * 0.012)
 
-export const FROZEN:readonly LaneSpec[]=[
- countryLane(11,'skater',1,3,.55,'sky'),countryLane(10,'plough',2,2,.5,'gold'),countryLane(9,'skater',1,3,.7,'pink'),countryLane(8,'plough',2,2,.45,'steel'),countryLane(7,'skater',1,2,.8,'teal'),
- countryLane(5,'floe',5,3,.3,'sky'),countryLane(4,'ice',14,1,0,'sky'),countryLane(3,'floe',5,3,.4,'cream'),countryLane(2,'ice',14,1,0,'sky'),countryLane(1,'floe',6,3,.35,'sky'),
+export const FROZEN: readonly LaneSpec[] = [
+  countryLane(11, 'skater', 1, 3, 0.55, 'sky'),
+  countryLane(10, 'plough', 2, 2, 0.5, 'gold'),
+  countryLane(9, 'skater', 1, 3, 0.7, 'pink'),
+  countryLane(8, 'plough', 2, 2, 0.45, 'steel'),
+  countryLane(7, 'skater', 1, 2, 0.8, 'teal'),
+  countryLane(5, 'floe', 5, 3, 0.3, 'sky'),
+  countryLane(4, 'ice', 14, 1, 0, 'sky'),
+  countryLane(3, 'floe', 5, 3, 0.4, 'cream'),
+  countryLane(2, 'ice', 14, 1, 0, 'sky'),
+  countryLane(1, 'floe', 6, 3, 0.35, 'sky'),
 ]
-export const GORGE:readonly LaneSpec[]=[
- countryLane(11,'branch',1,1,0,'earth'),countryLane(10,'car',1,2,.55,'steel'),countryLane(9,'branch',1,1,0,'earth'),countryLane(8,'racer',1,2,.8,'sky'),countryLane(7,'branch',1,1,0,'earth'),
- countryLane(5,'rapids',5,3,.8,'earth'),countryLane(4,'rope',5,3,0,'earth'),countryLane(3,'waterfall',5,3,.7,'sky'),countryLane(2,'rope',6,3,0,'rust'),countryLane(1,'rapids',6,3,.9,'earth'),
+export const GORGE: readonly LaneSpec[] = [
+  countryLane(11, 'branch', 1, 1, 0, 'earth'),
+  countryLane(10, 'car', 1, 2, 0.55, 'steel'),
+  countryLane(9, 'branch', 1, 1, 0, 'earth'),
+  countryLane(8, 'racer', 1, 2, 0.8, 'sky'),
+  countryLane(7, 'branch', 1, 1, 0, 'earth'),
+  countryLane(5, 'rapids', 5, 3, 0.8, 'earth'),
+  countryLane(4, 'rope', 5, 3, 0, 'earth'),
+  countryLane(3, 'waterfall', 5, 3, 0.7, 'sky'),
+  countryLane(2, 'rope', 6, 3, 0, 'rust'),
+  countryLane(1, 'rapids', 6, 3, 0.9, 'earth'),
 ]
-export const branchPhase=(row:number,tick:number)=>((tick+row*53)%300+300)%300
-export const branchColumn=(row:number,tick:number)=>45+((row*37+Math.floor((tick+row*53)/300)*73)%190)
-export const thawSafe=(row:number,x:number,tick:number)=>Math.abs(x-(140+90*Math.sin(tick*.012+row)))<57
-export const floodFront=(tick:number)=>38-Math.floor(tick/110)
+export const branchPhase = (row: number, tick: number) =>
+  (((tick + row * 53) % 300) + 300) % 300
+export const branchColumn = (row: number, tick: number) =>
+  45 + ((row * 37 + Math.floor((tick + row * 53) / 300) * 73) % 190)
+export const thawSafe = (row: number, x: number, tick: number) =>
+  Math.abs(x - (140 + 90 * Math.sin(tick * 0.012 + row))) < 57
+export const floodFront = (tick: number) => 38 - Math.floor(tick / 110)
 
-export const ORCHARD:readonly LaneSpec[]=[
- countryLane(11,'branch',1,1,0,'earth'),countryLane(10,'combine',3,2,.35,'gold'),countryLane(9,'branch',1,1,0,'earth'),countryLane(8,'tractor',2,2,.5,'rust'),countryLane(7,'branch',1,1,0,'earth'),
- countryLane(5,'barge',6,3,.45,'earth'),countryLane(4,'ducks',5,3,.45,'gold'),countryLane(3,'snapper',5,3,.55,'leaf'),countryLane(2,'log',5,3,.5,'earth'),countryLane(1,'sheep',5,3,.45,'cream'),
+export const ORCHARD: readonly LaneSpec[] = [
+  countryLane(11, 'branch', 1, 1, 0, 'earth'),
+  countryLane(10, 'combine', 3, 2, 0.35, 'gold'),
+  countryLane(9, 'branch', 1, 1, 0, 'earth'),
+  countryLane(8, 'tractor', 2, 2, 0.5, 'rust'),
+  countryLane(7, 'branch', 1, 1, 0, 'earth'),
+  countryLane(5, 'barge', 6, 3, 0.45, 'earth'),
+  countryLane(4, 'ducks', 5, 3, 0.45, 'gold'),
+  countryLane(3, 'snapper', 5, 3, 0.55, 'leaf'),
+  countryLane(2, 'log', 5, 3, 0.5, 'earth'),
+  countryLane(1, 'sheep', 5, 3, 0.45, 'cream'),
 ]
-export function meadowBoard(level:number):LaneSpec[]{
- const boards=[PARK_LANE,MARKET_DAY,RAILWAY,FARM,FROZEN,GORGE]
- return PARK_LANE.map((s,i)=>{
-   const lane=boards[(level-32+i)%boards.length]![i]!
-   return {...lane,row:s.row,speed:lane.speed*1.2}
- })
+export function meadowBoard(level: number): LaneSpec[] {
+  const boards = [PARK_LANE, MARKET_DAY, RAILWAY, FARM, FROZEN, GORGE]
+  return PARK_LANE.map((s, i) => {
+    const lane = boards[(level - 32 + i) % boards.length]![i]!
+    return { ...lane, row: s.row, speed: lane.speed * 1.2 }
+  })
 }
-export const orchardFox=(tick:number)=>140+115*Math.sin(tick*.018)
-export const burrowOpen=(i:number,tick:number)=>(tick+i*47)%240<190
+export const orchardFox = (tick: number) => 140 + 115 * Math.sin(tick * 0.018)
+export const burrowOpen = (i: number, tick: number) =>
+  (tick + i * 47) % 240 < 190

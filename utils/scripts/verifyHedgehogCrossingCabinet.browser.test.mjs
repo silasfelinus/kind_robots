@@ -44,14 +44,16 @@ try {
             path: path.join(shots, name + '-' + width + '.png'),
           })
       }
-      for (const level of [11, 13, 16, 18,21,23,26,28,31,32,33,34,35,36]) {
+      for (const level of [
+        11, 13, 16, 18, 21, 23, 26, 28, 31, 32, 33, 34, 35, 36,
+      ]) {
         await page.evaluate((level) => {
           const game = window.__hedgehogs.filter((e) => !e.demo).at(-1).game
           game.startLevel(level)
         }, level)
         await snapshot('country-' + level)
       }
-      for (const level of [5, 10, 15, 20,25,30]) {
+      for (const level of [5, 10, 15, 20, 25, 30]) {
         await page.evaluate((level) => {
           const game = window.__hedgehogs.filter((e) => !e.demo).at(-1).game
           game.offer = null
@@ -73,9 +75,14 @@ try {
         game.acorns = 12
       })
       await snapshot('pantry')
-      for(const ending of ['normal','true','spring']){
-        await page.evaluate(ending=>{const game=window.__hedgehogs.filter(e=>!e.demo).at(-1).game;game.pantryOpen=false;game.finishJourney(ending);game.endingTick=260},ending)
-        await snapshot('ending-'+ending)
+      for (const ending of ['normal', 'true', 'spring']) {
+        await page.evaluate((ending) => {
+          const game = window.__hedgehogs.filter((e) => !e.demo).at(-1).game
+          game.pantryOpen = false
+          game.finishJourney(ending)
+          game.endingTick = 260
+        }, ending)
+        await snapshot('ending-' + ending)
       }
       assert.deepEqual(errors, [])
     } finally {

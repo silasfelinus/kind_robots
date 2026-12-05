@@ -1000,7 +1000,15 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, provide, ref, watch } from 'vue'
+import {
+  computed,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  provide,
+  ref,
+  watch,
+} from 'vue'
 import {
   DIFFICULTY,
   JOB_TITLES,
@@ -1066,6 +1074,13 @@ import {
   saveArtStylePreference,
   type ShiftingDesksArtStyle,
 } from '~/utils/shiftingDesks/artStyles'
+import {
+  DeskSound,
+  deskCuesFor,
+  deskMixFor,
+  deskMoodFor,
+  type DeskCue,
+} from '~/utils/shiftingDesks/sound'
 
 const store = useShiftingDesksStore()
 const artStyle = ref<ShiftingDesksArtStyle>(DEFAULT_ART_STYLE)
@@ -1140,10 +1155,12 @@ const currentArtStyle = computed(
 )
 
 function openArtPicker(): void {
+  cue('drawer')
   artPicker.value?.showModal()
 }
 const settingsDialog = ref<{ open: () => void } | null>(null)
 function openSettings(): void {
+  cue('drawer')
   settingsDialog.value?.open()
 }
 const journalOpen = ref(false)
@@ -1579,6 +1596,7 @@ const personnelArchive = ref<{
 function openArchive(
   section: 'milestones' | 'endings' | 'achievements' | 'runs',
 ): void {
+  cue('drawer')
   personnelArchive.value?.open(section)
 }
 
@@ -1587,6 +1605,7 @@ const dailyNext = ref(false)
 const todayLabel = dailyLabel(dailyKey())
 
 function beginHire(daily: boolean): void {
+  cue('key')
   dailyNext.value = daily
   employeeName.value = run.value?.identity.name ?? ''
   pronouns.value = run.value?.identity.pronouns ?? 'unspecified'
@@ -1606,15 +1625,18 @@ function hire(jobId: string): void {
   opened.value = false
   spendForm.value = false
   screen.value = 'play'
+  cue('clock-in')
 }
 
 async function decide(): Promise<void> {
+  cue('key')
   deciding.value = true
   await nextTick()
   decideHeading.value?.focus()
 }
 
 async function openFile(): Promise<void> {
+  cue('paper')
   deciding.value = false
   opened.value = true
   await nextTick()
@@ -1638,6 +1660,7 @@ async function pick(choice: Choice): Promise<void> {
 }
 
 function openJournal(): void {
+  cue('drawer')
   journalOpen.value = true
   journal.value?.showModal()
 }
@@ -1667,8 +1690,77 @@ async function next(): Promise<void> {
 }
 
 function toFront(): void {
+  cue('key')
   screen.value = 'front'
 }
+
+// Sound and music (conductor shifting-desks t-049): an original WebAudio score
+// and office cues from utils/shiftingDesks/sound.ts. Audio starts on the first
+// tap or key press, follows the settings panel live, and pauses with the tab.
+const sound = new DeskSound()
+const systemReducedMotion = ref(false)
+
+function cue(name: DeskCue): void {
+  sound.play([name])
+}
+
+function unlockSound(): void {
+  if (sound.unlock()) removeUnlockListeners()
+}
+
+function removeUnlockListeners(): void {
+  window.removeEventListener('pointerdown', unlockSound, true)
+  window.removeEventListener('keydown', unlockSound, true)
+}
+
+let reducedMotionQuery: MediaQueryList | undefined
+function onReducedMotion(event: MediaQueryListEvent): void {
+  systemReducedMotion.value = event.matches
+}
+
+function onVisibility(): void {
+  sound.setHidden(document.visibilityState === 'hidden')
+}
+
+const soundMood = computed(() =>
+  deskMoodFor({
+    screen: screen.value,
+    run: run.value,
+    finished: store.finished,
+    transition: store.transition,
+    boss: view.value?.kind === 'boss',
+  }),
+)
+watch(soundMood, (mood) => sound.setMood(mood), { immediate: true })
+watch(
+  [() => store.settings, systemReducedMotion],
+  ([settings, reduced], previous) => {
+    sound.setMix(deskMixFor(settings, reduced))
+    // Unmuting in the settings panel is itself a gesture: start sound there.
+    if (previous?.[0].muted && !settings.muted) unlockSound()
+  },
+  { immediate: true },
+)
+watch(
+  () => store.settings.soundVolume,
+  () => cue('key'),
+)
+watch(
+  () => store.run,
+  (next, prev) => {
+    const cues = deskCuesFor(prev, next)
+    // A run's new milestones are announced after its ending sting.
+    if (cues[0]?.startsWith('ending-') && store.newlyEarnedMilestones.length)
+      cues.push('milestone')
+    sound.play(cues)
+  },
+)
+watch(
+  () => store.envelopeOpened,
+  (open, was) => {
+    if (open && !was) cue('seal')
+  },
+)
 
 watch([() => run.value?.position, () => run.value?.department], () => {
   opened.value = false
@@ -1678,6 +1770,12 @@ watch([() => run.value?.position, () => run.value?.department], () => {
 onMounted(() => {
   artStyle.value = loadArtStylePreference()
   store.load()
+  reducedMotionQuery = window.matchMedia?.('(prefers-reduced-motion: reduce)')
+  systemReducedMotion.value = !!reducedMotionQuery?.matches
+  reducedMotionQuery?.addEventListener?.('change', onReducedMotion)
+  window.addEventListener('pointerdown', unlockSound, true)
+  window.addEventListener('keydown', unlockSound, true)
+  document.addEventListener('visibilitychange', onVisibility)
   if (!document.getElementById('sd-display-font')) {
     const link = document.createElement('link')
     link.id = 'sd-display-font'
@@ -1685,6 +1783,13 @@ onMounted(() => {
     link.href = 'https://fonts.googleapis.com/css2?family=Bungee&display=swap'
     document.head.appendChild(link)
   }
+})
+
+onBeforeUnmount(() => {
+  removeUnlockListeners()
+  document.removeEventListener('visibilitychange', onVisibility)
+  reducedMotionQuery?.removeEventListener?.('change', onReducedMotion)
+  sound.dispose()
 })
 
 useSeoMeta(

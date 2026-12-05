@@ -183,7 +183,10 @@ export const useShiftingDesksStore = defineStore('shiftingDesks', () => {
     }
   }
 
-  function setSetting(key: keyof DeskSettings, value: string | number): void {
+  function setSetting(
+    key: keyof DeskSettings,
+    value: string | number | boolean,
+  ): void {
     settings.value = parseDeskSettings({ ...settings.value, [key]: value })
     try {
       localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings.value))

@@ -64,9 +64,29 @@
         >
           <h3 class="text-sm font-black uppercase">Audio</h3>
           <p class="mt-1 text-xs opacity-70">
-            This game has no soundtrack or sound effects yet. These volumes are
-            saved for when its audio is introduced.
+            Hold music, fluorescent hum, typewriters and rubber stamps. Sound
+            starts after your first tap and quiets the score when motion is
+            reduced.
           </p>
+          <label class="mt-3 flex items-center gap-3">
+            <span class="w-28 text-sm font-semibold">Mute</span>
+            <input
+              type="checkbox"
+              class="toggle toggle-warning toggle-sm"
+              aria-label="Mute all sound"
+              data-testid="shifting-desks-mute"
+              :checked="store.settings.muted"
+              @change="
+                store.setSetting(
+                  'muted',
+                  ($event.target as HTMLInputElement).checked,
+                )
+              "
+            />
+            <span class="text-xs opacity-70">
+              {{ store.settings.muted ? 'All sound off' : 'Sound on' }}
+            </span>
+          </label>
           <label
             v-for="volume in volumes"
             :key="volume.key"

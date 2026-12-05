@@ -2196,6 +2196,7 @@ assert.deepEqual(
     motion: 'reduced',
     musicVolume: 100,
     soundVolume: 0,
+    muted: false,
   },
 )
 assert.equal(parseDeskSettings({ textSize: 'enormous' }).textSize, 'normal')

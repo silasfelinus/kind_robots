@@ -80,11 +80,10 @@ export class SundayEvent {
     }
     if (this.kind === 'wheel') {
       this.phase = this.tick < 360 ? 1 : this.tick < 720 ? 2 : 3
-      if (this.phase === 1)
-        this.obstacles = [
-          { x: 128 + Math.sin(this.tick / 24) * 34, y: by + 10, w: 24, h: 20 },
-        ]
-      else if (this.phase === 2 && this.tick % 110 === 0) {
+      if (this.phase === 1 && this.tick % 120 === 1) {
+        const lane = Math.floor(this.tick / 120) % 2
+        this.obstacles.push({ x: 112 + lane * 32, y: by - 90, w: 24, h: 20 })
+      } else if (this.phase === 2 && this.tick % 110 === 0) {
         const lane = Math.floor(this.tick / 110) % 4
         this.obstacles.push({ x: 91 + lane * 25, y: by - 80, w: 16, h: 16 })
       } else if (this.phase === 3) this.obstacles = []

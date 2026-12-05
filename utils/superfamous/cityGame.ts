@@ -48,7 +48,18 @@ import {
   type SfPowerPass,
 } from './cityPowers'
 
-import { sfNewPsychicState, sfPsychicRequestValid, sfRecordPsychicRequest, sfStartPsychicWindow, sfPsychicRespond, sfApplyPsychicWindow, sfPsychicView, sfResetPsychicRound, type SfPsychicState, type SfReadMove } from './psychicRead'
+import {
+  sfNewPsychicState,
+  sfPsychicRequestValid,
+  sfRecordPsychicRequest,
+  sfStartPsychicWindow,
+  sfPsychicRespond,
+  sfApplyPsychicWindow,
+  sfPsychicView,
+  sfResetPsychicRound,
+  type SfPsychicState,
+  type SfReadMove,
+} from './psychicRead'
 
 export interface SfCityGame {
   ruleset: 'city-v2'
@@ -167,9 +178,16 @@ function syncCrew(game: SfCityGame) {
 
 export function sfCityResolve(game: SfCityGame): boolean {
   const { match, villain, psychic } = game
-  if (match.phase !== 'bid' || match.bids.some((bid) => bid === null)) return false
-  if (psychic.requests.length && !psychic.snapshot) return sfStartPsychicWindow(match, psychic)
-  if (psychic.snapshot && !psychic.applied && !sfApplyPsychicWindow(match, psychic)) return false
+  if (match.phase !== 'bid' || match.bids.some((bid) => bid === null))
+    return false
+  if (psychic.requests.length && !psychic.snapshot)
+    return sfStartPsychicWindow(match, psychic)
+  if (
+    psychic.snapshot &&
+    !psychic.applied &&
+    !sfApplyPsychicWindow(match, psychic)
+  )
+    return false
   if (!sfResolveDraftRound(match)) return false
   if (!sfRecordVillainRound(villain, match.round, match.outcomes))
     throw new Error('Villain round out of sync')
@@ -198,7 +216,12 @@ export function sfCityCommand(
 ): boolean {
   const { match, villain } = game
   if (!Number.isInteger(seat) || !match.seats[seat]) return false
-  if (game.psychic.snapshot && !game.psychic.applied && cmd.type !== 'read-adjust') return false
+  if (
+    game.psychic.snapshot &&
+    !game.psychic.applied &&
+    cmd.type !== 'read-adjust'
+  )
+    return false
   switch (cmd.type) {
     case 'read-adjust':
       return sfPsychicRespond(match, game.psychic, seat, cmd.move)
@@ -206,9 +229,21 @@ export function sfCityCommand(
     case 'power-pass':
       return sfApplyCityPower(game, seat, cmd)
     case 'seal':
-      if (cmd.readTarget !== undefined && !sfPsychicRequestValid(match, game.psychic, seat, cmd.readTarget, cmd.allocations)) return false
-      if (sfSealDraftBid(match, seat, cmd.allocations, cmd.investment) !== null) return false
-      if (cmd.readTarget !== undefined) sfRecordPsychicRequest(match, game.psychic, seat, cmd.readTarget)
+      if (
+        cmd.readTarget !== undefined &&
+        !sfPsychicRequestValid(
+          match,
+          game.psychic,
+          seat,
+          cmd.readTarget,
+          cmd.allocations,
+        )
+      )
+        return false
+      if (sfSealDraftBid(match, seat, cmd.allocations, cmd.investment) !== null)
+        return false
+      if (cmd.readTarget !== undefined)
+        sfRecordPsychicRequest(match, game.psychic, seat, cmd.readTarget)
       return true
     case 'training':
       return sfChooseDraftTraining(match, seat, cmd.stat)
@@ -298,8 +333,17 @@ export function sfCityCpuCommand(
   if (view.psychic.reading) {
     const read = view.psychic.read
     if (!read) return null
-    const enemyTokens = (id: SfReadMove['to']) => read.snapshot.find((bid) => bid.id === id)?.tokens ?? 0
-    const move = read.moves.find((move) => enemyTokens(move.from) > enemyTokens(move.to) && move.tokens === 2) ?? read.moves.find((move) => enemyTokens(move.from) > enemyTokens(move.to)) ?? null
+    const enemyTokens = (id: SfReadMove['to']) =>
+      read.snapshot.find((bid) => bid.id === id)?.tokens ?? 0
+    const move =
+      read.moves.find(
+        (move) =>
+          enemyTokens(move.from) > enemyTokens(move.to) && move.tokens === 2,
+      ) ??
+      read.moves.find(
+        (move) => enemyTokens(move.from) > enemyTokens(move.to),
+      ) ??
+      null
     return { type: 'read-adjust', move }
   }
   if (view.phase === 'bid') {

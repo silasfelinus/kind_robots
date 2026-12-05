@@ -72,7 +72,17 @@ function validCommand(value: unknown): value is SfCityCommand {
           SF_ACTIVITY_BOARD.some((lane) => lane.id === value.source))
       )
     case 'read-adjust':
-      return value.move === null || (record(value.move) && SF_ACTIVITY_BOARD.some((lane) => lane.id === (value.move as Record<string, unknown>).from) && SF_ACTIVITY_BOARD.some((lane) => lane.id === (value.move as Record<string, unknown>).to) && integer(value.move.tokens, 1, 2))
+      return (
+        value.move === null ||
+        (record(value.move) &&
+          SF_ACTIVITY_BOARD.some(
+            (lane) => lane.id === (value.move as Record<string, unknown>).from,
+          ) &&
+          SF_ACTIVITY_BOARD.some(
+            (lane) => lane.id === (value.move as Record<string, unknown>).to,
+          ) &&
+          integer(value.move.tokens, 1, 2))
+      )
     case 'seal':
       return (
         (value.readTarget === undefined || integer(value.readTarget, 0, 3)) &&

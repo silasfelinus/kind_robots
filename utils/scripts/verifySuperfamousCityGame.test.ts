@@ -76,34 +76,84 @@ for (const seats of [2, 3, 4])
 
 console.log('Superfamous integrated city games: OK')
 
-const psychics = sfNewCityGame(55, ['psychic-birthright', 'psychic-discipline', 'alien-fire'])
-for (const player of psychics.match.seats) { player.form = 3; player.credits = 4 }
+const psychics = sfNewCityGame(55, [
+  'psychic-birthright',
+  'psychic-discipline',
+  'alien-fire',
+])
+for (const player of psychics.match.seats) {
+  player.form = 3
+  player.credits = 4
+}
 const patrol = { id: 'patrol' as const, tokens: 2, armor: 1 }
-assert.equal(sfCityCommand(psychics, 2, { type: 'seal', allocations: [], readTarget: 0 }), false)
-assert.equal(sfCityCommand(psychics, 0, { type: 'seal', allocations: [patrol], readTarget: 0 }), false)
-assert.ok(sfCityCommand(psychics, 0, { type: 'seal', allocations: [patrol], readTarget: 1 }))
+assert.equal(
+  sfCityCommand(psychics, 2, { type: 'seal', allocations: [], readTarget: 0 }),
+  false,
+)
+assert.equal(
+  sfCityCommand(psychics, 0, {
+    type: 'seal',
+    allocations: [patrol],
+    readTarget: 0,
+  }),
+  false,
+)
+assert.ok(
+  sfCityCommand(psychics, 0, {
+    type: 'seal',
+    allocations: [patrol],
+    readTarget: 1,
+  }),
+)
 assert.equal(sfCityView(psychics, 0).psychic.read, null)
-assert.ok(sfCityCommand(psychics, 1, { type: 'seal', allocations: [patrol], readTarget: 0 }))
+assert.ok(
+  sfCityCommand(psychics, 1, {
+    type: 'seal',
+    allocations: [patrol],
+    readTarget: 0,
+  }),
+)
 assert.equal(sfCityResolve(psychics), false)
 assert.ok(sfCityCommand(psychics, 2, { type: 'seal', allocations: [patrol] }))
 assert.ok(sfCityResolve(psychics))
 assert.equal(psychics.match.phase, 'bid')
 assert.equal(sfCityView(psychics, 2).psychic.read, null)
 assert.equal(sfCityView(psychics, null).psychic.read, null)
-assert.deepEqual(sfCityView(psychics, 0).psychic.read?.snapshot, [{ id: 'patrol', tokens: 2 }])
+assert.deepEqual(sfCityView(psychics, 0).psychic.read?.snapshot, [
+  { id: 'patrol', tokens: 2 },
+])
 assert.equal(sfCityView(psychics, 0).bids[1], null)
 assert.equal(sfCityResolve(psychics), false)
 const restoredRead = JSON.parse(JSON.stringify(psychics)) as SfCityGame
 assert.deepEqual(sfCityView(restoredRead, 0), sfCityView(psychics, 0))
-assert.equal(sfCityCommand(psychics, 0, { type: 'read-adjust', move: { from: 'patrol', to: 'training', tokens: 2 } }), false)
-assert.ok(sfCityCommand(psychics, 0, { type: 'read-adjust', move: { from: 'patrol', to: 'training', tokens: 1 } }))
-assert.deepEqual(sfCityView(psychics, 1).psychic.read?.snapshot, [{ id: 'patrol', tokens: 2 }])
+assert.equal(
+  sfCityCommand(psychics, 0, {
+    type: 'read-adjust',
+    move: { from: 'patrol', to: 'training', tokens: 2 },
+  }),
+  false,
+)
+assert.ok(
+  sfCityCommand(psychics, 0, {
+    type: 'read-adjust',
+    move: { from: 'patrol', to: 'training', tokens: 1 },
+  }),
+)
+assert.deepEqual(sfCityView(psychics, 1).psychic.read?.snapshot, [
+  { id: 'patrol', tokens: 2 },
+])
 assert.equal(sfCityView(psychics, 1).bids[0], null)
-assert.equal(sfCityCommand(psychics, 0, { type: 'read-adjust', move: null }), false)
+assert.equal(
+  sfCityCommand(psychics, 0, { type: 'read-adjust', move: null }),
+  false,
+)
 assert.ok(sfCityCommand(psychics, 1, { type: 'read-adjust', move: null }))
 assert.ok(sfCityResolve(psychics))
 assert.equal(psychics.match.phase, 'reward')
-assert.deepEqual(psychics.match.bids[0], [{ id: 'patrol', tokens: 1, armor: 1 }, { id: 'training', tokens: 1, armor: 0 }])
+assert.deepEqual(psychics.match.bids[0], [
+  { id: 'patrol', tokens: 1, armor: 1 },
+  { id: 'training', tokens: 1, armor: 0 },
+])
 assert.deepEqual(sfCityView(psychics, 0).psychic.readBy, [1])
 assert.deepEqual(sfCityView(psychics, 2).psychic.readBy, [])
 console.log('Superfamous psychic snapshot and simultaneous adjustments: OK')

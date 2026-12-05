@@ -6658,6 +6658,9 @@ export class PlumberRun implements ArcadeGameInstance {
     const phase = 4 - boss.hp
     if (phase !== this.captainPhase) {
       this.captainPhase = phase
+      // A phase transition settles the previous attack before the new deck
+      // or dry-shelf recovery pickup becomes available.
+      this.waves = []
       const row = arena.floorRow - 1
       // Raise the middle deck, then settle it before flooding.
       for (let col = arena.ramp; col <= arena.downRamp; col++) {

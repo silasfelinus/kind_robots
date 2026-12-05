@@ -717,8 +717,8 @@ const pending = computed<Pending | null>(() => {
   if (!reward) {
     if (!view.powerOptions.length) return null
     return {
-      title: 'Signature power · next round',
-      text: 'Change the public board before the next draft, or save your once-per-game power.',
+      title: 'Signature power',
+      text: 'Use an eligible power from this round, or keep it for later.',
       options: [
         ...view.powerOptions.map((option) => ({
           label: option.title + ' · ' + option.label,

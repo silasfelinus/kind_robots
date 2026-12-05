@@ -5,8 +5,8 @@
       {
         "level": 1,
         "name": "Pilot Light",
-        "hero": "refund 1 Armor on first quest loss.",
-        "villain": "take 1 Credit instead."
+        "hero": "Once per round, after rewards, if you lose a contested bid at Night Patrol after spending Plot Armor, gain 1 Plot Armor.",
+        "villain": "Once per round, after rewards, if you lose a contested bid at Night Patrol, gain 1 Credits."
       },
       {
         "level": 2,
@@ -17,8 +17,8 @@
       {
         "level": 3,
         "name": "Flashover",
-        "hero": "once/game count 2 extra scheme contribution.",
-        "villain": "once/game sacrifice 2 Credits to add 3 to one contested quest."
+        "hero": "Once per game, after rewards, if you earn the ordinary reward at Fight the Villain, spend 1 Plot Armor to gain 2 finale contribution.",
+        "villain": "Once per game, after rewards, if you win a contested bid at Night Patrol, spend 2 Credits to gain 3 Renown."
       }
     ]
   },
@@ -51,8 +51,8 @@
       {
         "level": 1,
         "name": "Bedrock",
-        "hero": "recover one spent Armor when contributing to scheme.",
-        "villain": "recover one when winning Strength duel."
+        "hero": "Once per round, after rewards, if you clear at least one threat at Fight the Villain, gain 1 Plot Armor.",
+        "villain": "Once per round, after rewards, if you win a contested bid at Fight the Villain, gain 1 Plot Armor."
       },
       {
         "level": 2,
@@ -120,8 +120,8 @@
       {
         "level": 1,
         "name": "Overclock",
-        "hero": "first training win gives 1 Credit.",
-        "villain": "first market win gives 1 Credit."
+        "hero": "Once per round, after rewards, if you earn the ordinary reward at Training Montage, gain 1 Credits.",
+        "villain": "Once per round, after rewards, if you earn the ordinary reward at Research & Development, gain 1 Credits."
       },
       {
         "level": 2,
@@ -172,8 +172,8 @@
       {
         "level": 2,
         "name": "Call and Response",
-        "hero": "when two seats help scheme, gain 1 Armor.",
-        "villain": "when two seats contest a card you win, gain 1 Credit."
+        "hero": "Once per round, after rewards, if you earn an ordinary Fight the Villain reward in a round when at least two seats contribute there, gain 1 Plot Armor.",
+        "villain": "Once per round, after rewards, if you win a contested bid at any location, gain 1 Credits."
       },
       {
         "level": 3,
@@ -189,8 +189,8 @@
       {
         "level": 1,
         "name": "Rekindle",
-        "hero": "regain 1 Armor on first lost quest each round.",
-        "villain": "gain 1 Credit instead."
+        "hero": "Once per round, after rewards, if you lose a contested bid at any location after spending Plot Armor, gain 1 Plot Armor.",
+        "villain": "Once per round, after rewards, if you lose a contested bid at any location, gain 1 Credits."
       },
       {
         "level": 2,
@@ -235,8 +235,8 @@
       {
         "level": 1,
         "name": "Seismic",
-        "hero": "on first Strength quest loss retain 1 Armor.",
-        "villain": "on first Strength duel win earn 1 Credit."
+        "hero": "Once per round, after rewards, if you lose a contested bid at Fight the Villain after spending Plot Armor, gain 1 Plot Armor.",
+        "villain": "Once per round, after rewards, if you win a contested bid at Fight the Villain, gain 1 Credits."
       },
       {
         "level": 2,
@@ -247,8 +247,8 @@
       {
         "level": 3,
         "name": "Continental Drift",
-        "hero": "once/game add two to scheme contribution without changing opponent bids.",
-        "villain": "once/game announce one card's attribute becomes Strength for everyone."
+        "hero": "Once per game, after rewards, if you clear at least one threat at Fight the Villain, gain 2 finale contribution.",
+        "villain": "Once per game, after rewards, if you win a contested bid at Fight the Villain, spend 1 Credits to gain 2 Renown."
       }
     ]
   },
@@ -258,8 +258,8 @@
       {
         "level": 1,
         "name": "Depth Charge",
-        "hero": "first scheme success with your contribution earns 1 Armor.",
-        "villain": "first scheme success earns 1 Credit."
+        "hero": "Once per round, after rewards, if you resolve a Foil reward, gain 1 Plot Armor.",
+        "villain": "Once per round, after rewards, if you resolve a Hijack reward, gain 1 Credits."
       },
       {
         "level": 2,
@@ -270,8 +270,8 @@
       {
         "level": 3,
         "name": "Abyssal Form",
-        "hero": "once/game turn 2 Armor into 3 additional scheme contribution.",
-        "villain": "once/game one contested bid ignores one rival's Armor bonus (max 2 score)."
+        "hero": "Once per game, after rewards, if you earn the ordinary reward at Fight the Villain, spend 2 Plot Armor to gain 3 finale contribution.",
+        "villain": "Once per game, after rewards, if you win a contested bid at any location after spending Plot Armor, spend 1 Credits to gain 2 Renown."
       }
     ]
   },
@@ -287,8 +287,8 @@
       {
         "level": 2,
         "name": "Many Hands",
-        "hero": "when claiming two different quests, recover 1 Armor.",
-        "villain": "when claiming a quest and event, gain 1 Credit."
+        "hero": "Once per round, after rewards, if you earn ordinary rewards at two distinct locations, gain 1 Plot Armor.",
+        "villain": "Once per round, after rewards, if you win Night Patrol and a different location, gain 1 Credits."
       },
       {
         "level": 3,
@@ -396,8 +396,8 @@
       {
         "level": 1,
         "name": "Jetstream Suit",
-        "hero": "after uncontested quest win return 1 Armor.",
-        "villain": "after uncontested event win earn 1 Credit."
+        "hero": "Once per round, after rewards, if you win an uncontested bid at Night Patrol, gain 1 Plot Armor.",
+        "villain": "Once per round, after rewards, if you win an uncontested bid at Research & Development, gain 1 Credits."
       },
       {
         "level": 2,
@@ -442,8 +442,8 @@
       {
         "level": 1,
         "name": "Pressure Suit",
-        "hero": "refund one Armor spent on a lost quest.",
-        "villain": "refund one on a lost event."
+        "hero": "Once per round, after rewards, if you lose a contested bid at Night Patrol after spending Plot Armor, gain 1 Plot Armor.",
+        "villain": "Once per round, after rewards, if you lose a contested bid at Explore the Unknown after spending Plot Armor, gain 1 Plot Armor."
       },
       {
         "level": 2,
@@ -580,8 +580,8 @@
       {
         "level": 1,
         "name": "Stormsong",
-        "hero": "one successful scheme grants one Credit.",
-        "villain": "one lost scheme bid grants one Credit."
+        "hero": "Once per round, after rewards, if you earn the ordinary reward at Fight the Villain, gain 1 Credits.",
+        "villain": "Once per round, after rewards, if you lose a contested bid at Fight the Villain, gain 1 Credits."
       },
       {
         "level": 2,
@@ -602,9 +602,9 @@
     "powers": [
       {
         "level": 1,
-        "name": "Rune Needles",
-        "hero": "reinforce Sidekick or Love for one fewer token once/game.",
-        "villain": "reinforce Nemesis for one fewer."
+        "name": "Reckless Leap",
+        "hero": "Once per round, after rewards, if you lose a contested bid at any location after spending Plot Armor, gain 1 Plot Armor.",
+        "villain": "Once per round, after rewards, if you win a contested bid at any location, spend 1 Credits to gain 1 Renown."
       },
       {
         "level": 2,
@@ -649,8 +649,8 @@
       {
         "level": 1,
         "name": "Iron Palm",
-        "hero": "refund 1 Armor when losing an Armor-backed quest.",
-        "villain": "refund it when winning a contested quest."
+        "hero": "Once per round, after rewards, if you lose a contested bid at Night Patrol after spending Plot Armor, gain 1 Plot Armor.",
+        "villain": "Once per round, after rewards, if you win a contested bid at Night Patrol after spending Plot Armor, gain 1 Plot Armor."
       },
       {
         "level": 2,
@@ -741,8 +741,8 @@
       {
         "level": 1,
         "name": "Solar Core",
-        "hero": "store one unused token as Armor once/round.",
-        "villain": "store one unused token as Credit."
+        "hero": "Once per round, after rewards, if you leave at least one Action Token unspent, gain 1 Plot Armor.",
+        "villain": "Once per round, after rewards, if you leave at least one Action Token unspent, gain 1 Credits."
       },
       {
         "level": 2,
@@ -753,8 +753,8 @@
       {
         "level": 3,
         "name": "Supernova",
-        "hero": "once/game spend two Credits to add three finale contribution.",
-        "villain": "once/game add three to one duel at cost of two Armor, no stacking."
+        "hero": "Once per game, after rewards, if you earn the ordinary reward at Fight the Villain, spend 2 Credits to gain 3 finale contribution.",
+        "villain": "Once per game, after rewards, if you win a contested bid at any location after spending Plot Armor, spend 2 Plot Armor to gain 3 Renown."
       }
     ]
   },
@@ -833,8 +833,8 @@
       {
         "level": 1,
         "name": "Blade Oath",
-        "hero": "designate a quest before bidding, recover 1 Armor if lost.",
-        "villain": "designate a recruit card, gain 1 Credit if won."
+        "hero": "Once per round, after rewards, if you lose a contested bid at Night Patrol after spending Plot Armor, gain 1 Plot Armor.",
+        "villain": "Once per round, after rewards, if you win a contested bid at Social Networking, gain 1 Credits."
       },
       {
         "level": 2,
@@ -902,8 +902,8 @@
       {
         "level": 1,
         "name": "Hivelink",
-        "hero": "on winning two different cards gain 1 Armor.",
-        "villain": "gain 1 Credit."
+        "hero": "Once per round, after rewards, if you win bids at two distinct locations, gain 1 Plot Armor.",
+        "villain": "Once per round, after rewards, if you win bids at two distinct locations, gain 1 Credits."
       },
       {
         "level": 2,

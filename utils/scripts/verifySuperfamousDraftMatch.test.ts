@@ -156,7 +156,12 @@ console.log('Superfamous sealed fixed-location round lifecycle: OK')
 assert.equal(SF_BID_POWERS.length, 12)
 for (const power of SF_BID_POWERS) {
   for (const face of ['hero', 'villain'] as const) {
-    const game = sfNewDraftMatch(83, [stats, stats], { players: [power.identity, power.identity === 'alien-fire' ? 'magic-air' : 'alien-fire'] })
+    const game = sfNewDraftMatch(83, [stats, stats], {
+      players: [
+        power.identity,
+        power.identity === 'alien-fire' ? 'magic-air' : 'alien-fire',
+      ],
+    })
     game.seats[0]!.form = power.tier
     game.bidFaces[0] = face
     const effect = power[face]
@@ -173,7 +178,10 @@ for (const power of SF_BID_POWERS) {
     assert.equal(sfSealDraftBid(game, 0, [marked]), null)
     assert.equal(sfDraftView(game, 1).bids[0], null)
     assert.equal(sfDraftView(game, null).bidPowers.length, 0)
-    assert.equal(sfSealDraftBid(game, 1, [{ id: effect.lane, tokens: 1, armor: 0 }]), null)
+    assert.equal(
+      sfSealDraftBid(game, 1, [{ id: effect.lane, tokens: 1, armor: 0 }]),
+      null,
+    )
     const copy = JSON.parse(JSON.stringify(game)) as SfDraftMatch
     assert.ok(sfResolveDraftRound(game))
     assert.ok(sfResolveDraftRound(copy))
@@ -181,12 +189,17 @@ for (const power of SF_BID_POWERS) {
     const showing = game.showings.find((item) => item.seat === 0)!
     assert.equal(showing.signature, power.id)
     assert.notEqual(showing.total, null)
-    assert.equal(showing.total, showing.stat + showing.tokens + showing.die! + (showing.bonus ?? 0))
+    assert.equal(
+      showing.total,
+      showing.stat + showing.tokens + showing.die! + (showing.bonus ?? 0),
+    )
     if (effect.kind === 'stat') assert.equal(showing.stat, stats[effect.value])
     if (effect.kind === 'floor') assert.ok(showing.die! >= effect.value)
     if (effect.kind === 'bonus') assert.equal(showing.bonus, effect.value)
     if (effect.kind === 'rival') assert.equal(showing.stat, 1)
-    const uncontested = sfNewDraftMatch(83, [stats, stats], { players: [power.identity, 'alien-fire'] })
+    const uncontested = sfNewDraftMatch(83, [stats, stats], {
+      players: [power.identity, 'alien-fire'],
+    })
     uncontested.seats[0]!.form = power.tier
     uncontested.bidFaces[0] = face
     assert.equal(sfSealDraftBid(uncontested, 0, [marked]), null)

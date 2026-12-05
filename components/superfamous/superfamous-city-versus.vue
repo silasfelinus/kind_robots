@@ -166,7 +166,9 @@
               >{{ left }} tokens · {{ armorLeft }} armor left</span
             >
             <button
-              v-for="power in cityView.bidPowers.filter((option) => option.lane === selected)"
+              v-for="power in cityView.bidPowers.filter(
+                (option) => option.lane === selected,
+              )"
               :key="power.id"
               class="sf-ghost sf-t-xs"
               type="button"
@@ -175,7 +177,10 @@
               :aria-pressed="currentAllocation?.signature === power.id"
               @click="markSignature(power.id)"
             >
-              {{ currentAllocation?.signature === power.id ? 'Unmark' : 'Mark' }} {{ power.title }}
+              {{
+                currentAllocation?.signature === power.id ? 'Unmark' : 'Mark'
+              }}
+              {{ power.title }}
             </button>
             <button class="sf-marquee ml-auto" type="button" @click="seal">
               Seal bid
@@ -427,7 +432,12 @@ function change(tokens: number, armor: number) {
   if (!city.value || !selected.value || active.value < 0) return
   const id = selected.value
   const entry = currentAllocation.value ?? { id, tokens: 0, armor: 0 }
-  const next = { ...entry, id, tokens: entry.tokens + tokens, armor: entry.armor + armor }
+  const next = {
+    ...entry,
+    id,
+    tokens: entry.tokens + tokens,
+    armor: entry.armor + armor,
+  }
   if (next.tokens < 0 || next.armor < 0) return
   const proposed = allocations.value.filter((item) => item.id !== id)
   if (next.tokens > 0) proposed.push(next)
@@ -451,7 +461,12 @@ function markSignature(id: NonNullable<SfDraftAllocation['signature']>) {
   const proposed = allocations.value.map(({ signature: _signature, ...bid }) =>
     !wasMarked && bid.id === target ? { ...bid, signature: id } : bid,
   )
-  const error = sfDraftBidError(city.value.match, active.value, proposed, investment.value)
+  const error = sfDraftBidError(
+    city.value.match,
+    active.value,
+    proposed,
+    investment.value,
+  )
   if (error) {
     warning.value = error
     return

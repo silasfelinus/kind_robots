@@ -48,7 +48,13 @@ import {
   type SfRoleInvestment,
 } from './draftCast'
 
-import { sfBidPowerError, sfBidPowerOptions, sfResolveBidPower, type SfBidPowerId, type SfBidFace } from './bidPowers'
+import {
+  sfBidPowerError,
+  sfBidPowerOptions,
+  sfResolveBidPower,
+  type SfBidPowerId,
+  type SfBidFace,
+} from './bidPowers'
 
 export const SF_DRAFT_VERSION = 2
 export const SF_DRAFT_ROUND_TOKENS = [3, 3, 4, 4, 5, 5, 6, 6] as const
@@ -273,7 +279,12 @@ export function sfSealDraftBid(
   match.bids[seat] = SF_ACTIVITY_BOARD.flatMap(({ id }) =>
     allocations
       .filter((allocation) => allocation.id === id)
-      .map(({ tokens, armor, signature }) => ({ id, tokens, armor, ...(signature === undefined ? {} : { signature }) })),
+      .map(({ tokens, armor, signature }) => ({
+        id,
+        tokens,
+        armor,
+        ...(signature === undefined ? {} : { signature }),
+      })),
   )
   match.cast.investments[seat] = { ...investment }
   return null
@@ -369,9 +380,21 @@ export function sfResolveDraftRound(match: SfDraftMatch): boolean {
       const roll = () => clash[Math.floor(random(match) * clash.length)]!
       const initialDie = roll()
       const resolved = showing.signature
-        ? sfResolveBidPower(match, entry.seat, showing, entry.stat, initialDie, roll)
+        ? sfResolveBidPower(
+            match,
+            entry.seat,
+            showing,
+            entry.stat,
+            initialDie,
+            roll,
+          )
         : { stat: entry.stat, die: initialDie, bonus: 0 }
-      const total = resolved.stat + entry.tokens + 2 * entry.armor + resolved.die + resolved.bonus
+      const total =
+        resolved.stat +
+        entry.tokens +
+        2 * entry.armor +
+        resolved.die +
+        resolved.bonus
       showing.stat = resolved.stat
       showing.die = resolved.die
       if (showing.signature) showing.bonus = resolved.bonus

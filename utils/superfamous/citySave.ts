@@ -11,6 +11,7 @@ import { sfHandCandidates, sfStarterDeal } from './starter'
 import { SF_DRAFT_STATS } from './draftMatch'
 import { SF_DRAFT_ROLES } from './draftCast'
 import { SF_ACTIVITY_BOARD } from './locations'
+import { SF_LIVE_POWERS } from './cityPowers'
 
 export const SF_CITY_SAVE_KEY = 'kr-superfamous-city-v2'
 export const SF_CITY_SAVE_VERSION = 1
@@ -63,9 +64,7 @@ function validCommand(value: unknown): value is SfCityCommand {
       return true
     case 'power':
       return (
-        ['invisibility', 'reality', 'mind-control', 'salamander'].some(
-          (power) => power === value.power,
-        ) &&
+        SF_LIVE_POWERS.some((power) => power.id === value.power) &&
         (value.target === undefined ||
           SF_ACTIVITY_BOARD.some((lane) => lane.id === value.target)) &&
         (value.source === undefined ||

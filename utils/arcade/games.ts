@@ -811,7 +811,7 @@ export const ARCADE_GAMES: ArcadeGameMeta[] = [
     title: 'Petal Post',
     riffsOn: 'Paperboy',
     blurb:
-      'Ride Primrose Lane and toss seed packets to houses on either side: A left, B right. Ride faster to throw farther, meet mailbox or porch requests, and grow gardens for tips. Missed deliveries wilt gardens; gifts win over neighbours. Dodge hazards, refill at bundles, and read the Valley Gazette after the bonus course.',
+      'Ride four neighbourhoods across 28 days, meet requests, grow gardens, face four Sunday Events and complete the Grand Delivery. Choose Gentle, Brisk or Busy, share a route in two-player Double Round, chase ranked Rush Hour scores or practise the four courses after a clear.',
     howTo: [
       'UP/DOWN  FAST/SLOW',
       'LEFT/RIGHT  STEER',
@@ -827,6 +827,7 @@ export const ARCADE_GAMES: ArcadeGameMeta[] = [
     accent: '#ec4899',
     shelf: 'growing',
     controls: 'Ride, steer, toss',
+    maxPlayers: 2,
   },
   {
     slug: 'bumper-bubbles',

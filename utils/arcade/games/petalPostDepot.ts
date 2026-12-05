@@ -61,6 +61,7 @@ export function dayStamps(
 
 export type SavedHome = { subscriber: boolean; bloom: number; gifts: number }
 type Home = SavedHome
+export type PetalDifficulty = 'gentle' | 'brisk' | 'busy'
 export type PetalSave = {
   v: 1
   day: number
@@ -73,6 +74,7 @@ export type PetalSave = {
   continued: boolean
   valley?: SavedHome[][]
   cleared?: 'normal' | 'true'
+  difficulty?: PetalDifficulty
 }
 const integer = (value: unknown, min: number, max: number): value is number =>
   typeof value === 'number' &&
@@ -156,6 +158,7 @@ export function readPetalSave(raw: unknown): PetalSave | null {
     homes,
     stamps,
     continued: r.continued === true,
+    difficulty: r.difficulty === 'gentle' || r.difficulty === 'busy' ? r.difficulty : 'brisk',
     valley,
     ...(r.cleared === 'normal' || r.cleared === 'true'
       ? { cleared: r.cleared }

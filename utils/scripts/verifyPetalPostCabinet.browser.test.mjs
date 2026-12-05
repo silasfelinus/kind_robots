@@ -43,6 +43,7 @@ try {
             path: path.join(shots, name + '-' + width + '.png'),
           })
       }
+      await snapshot('mode-menu')
       // The engine test drives input continuously. Stage each weekday and
       // newspaper here to inspect the actual cabinet renderer at all sizes.
       for (let day = 1; day <= 28; day++) {
@@ -120,6 +121,16 @@ try {
         }, ending)
         await snapshot('valley-' + ending + '-ending')
       }
+      await page.evaluate(()=>{
+        const game=window.__petals.filter(e=>!e.demo).at(-1).game
+        game.ending=null;game.modeMenu=true;game.courseSelect=true;game.courseCursor=3
+      })
+      await snapshot('course-picker')
+      await page.evaluate(()=>{
+        const game=window.__petals.filter(e=>!e.demo).at(-1).game
+        game.startCourse()
+      })
+      await snapshot('course-challenge')
       assert.deepEqual(errors, [])
     } finally {
       await context.close()

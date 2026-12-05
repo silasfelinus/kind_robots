@@ -1,3 +1,12 @@
+import {
+  MEAT_BUNDLES,
+  meatBundleSku,
+  meatBundleForSku,
+} from '../slimeCity/meatPurchaseCatalog'
+import {
+  emptySandboxMeatLedger,
+  settleSandboxMeat,
+} from '../../server/utils/slimeCitySandboxMeat'
 // Slime City local progression and pack prototype contract.
 import { FUSION_WAVE_IDS } from '../slimeCity/fusionCards'
 import {
@@ -1149,3 +1158,79 @@ assert.deepEqual(
 console.log(
   'Slime City rewards: Pacific day/week resets, capped CPU Meat, Meat-only levels with legacy XP saves, claims, evergreen missions, rare-led packs from the non-starter pool, duplicate Meat refunds PASS',
 )
+
+// Sandbox purchase reference ledger, deliberately never bound to live balances.
+{
+  assert.equal(MEAT_BUNDLES.length, 5)
+  assert.ok(MEAT_BUNDLES.every((bundle) => bundle.meat % PACK_COST === 0))
+  assert.equal(
+    new Set(MEAT_BUNDLES.map((bundle) => meatBundleSku(bundle.id))).size,
+    5,
+  )
+  assert.equal(meatBundleForSku('arbitrary'), undefined)
+  const receipt = {
+    environment: 'sandbox',
+    provider: 'apple',
+    transactionId: 'test-tx-1',
+    accountId: 42,
+    sku: meatBundleSku('snack'),
+    status: 'paid',
+  } as const
+  const initial = emptySandboxMeatLedger()
+  assert.throws(() => settleSandboxMeat(initial, receipt, 42))
+  assert.throws(() => settleSandboxMeat(initial, receipt, 43, true))
+  assert.throws(() =>
+    settleSandboxMeat(initial, { ...receipt, accountId: 10 }, 10, true),
+  )
+  assert.equal(
+    settleSandboxMeat(initial, { ...receipt, status: 'pending' }, 42, true),
+    initial,
+  )
+  const credited = settleSandboxMeat(initial, receipt, 42, true)
+  assert.equal(credited.balances[42], 100)
+  assert.equal(initial.balances[42], undefined)
+  assert.equal(settleSandboxMeat(credited, receipt, 42, true), credited)
+  assert.throws(() =>
+    settleSandboxMeat(credited, { ...receipt, accountId: 43 }, 43, true),
+  )
+  assert.throws(() =>
+    settleSandboxMeat(
+      credited,
+      { ...receipt, sku: meatBundleSku('vat') },
+      42,
+      true,
+    ),
+  )
+  const reversed = settleSandboxMeat(
+    credited,
+    { ...receipt, status: 'revoked' },
+    42,
+    true,
+  )
+  assert.equal(reversed.balances[42], 0)
+  assert.equal(settleSandboxMeat(reversed, receipt, 42, true), reversed)
+  const earlyRefund = settleSandboxMeat(
+    initial,
+    { ...receipt, status: 'revoked' },
+    42,
+    true,
+  )
+  assert.equal(settleSandboxMeat(earlyRefund, receipt, 42, true), earlyRefund)
+  const spent = { ...credited, balances: { 42: 20 } }
+  const debt = settleSandboxMeat(
+    spent,
+    { ...receipt, status: 'revoked' },
+    42,
+    true,
+  )
+  assert.equal(debt.refundDebt[42], 80)
+  assert.equal(debt.balances[42], 0)
+  const recovered = settleSandboxMeat(
+    debt,
+    { ...receipt, transactionId: 'test-tx-2' },
+    42,
+    true,
+  )
+  assert.equal(recovered.refundDebt[42], 0)
+  assert.equal(recovered.balances[42], 20)
+}

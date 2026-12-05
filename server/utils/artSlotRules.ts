@@ -220,6 +220,7 @@ export type ChoiceCandidate = {
   source: string
   sourceRef: string | null
   verdict: string
+  createdAt: Date | string
   isActive: boolean
 }
 
@@ -230,6 +231,8 @@ export type ChoiceCandidate = {
  * remaining choosable renders, so the reader can tell when a game is still
  * wired to one of them. `available` is false when the chosen render has since
  * been recycled, rejected or marked a duplicate: there is nothing to deliver.
+ * `reviewState` is `new-renders` when a render arrived after the choice, which
+ * puts the slot back in the review queue: the choice is no longer settled.
  */
 export function slotChoice(
   slot: {
@@ -256,6 +259,7 @@ export function slotChoice(
     selectedAt: slot.selectedAt,
     approved: chosen?.verdict === 'liked',
     available: Boolean(chosen && choosable.includes(chosen)),
+    reviewState: slotReviewState(slot, candidates),
     others: choosable
       .filter((candidate) => candidate !== chosen)
       .map((candidate) => ({

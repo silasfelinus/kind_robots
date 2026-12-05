@@ -488,6 +488,7 @@ export async function slotChoices(query: ChoiceQuery) {
       source: true,
       sourceRef: true,
       verdict: true,
+      createdAt: true,
     },
   })
   const activeImages = await prisma.artImage.findMany({

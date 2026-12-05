@@ -218,6 +218,7 @@ const choiceCandidate = (
   source: 'conductor-ledger',
   sourceRef: `projects/demo/art/ROUND-1.yaml#hero@lane-${artImageId}`,
   verdict,
+  createdAt: '2026-12-01T00:00:00Z',
   isActive,
 })
 const chosenSlot = {
@@ -240,6 +241,20 @@ assert.equal(read.sourceRef, 'projects/demo/art/ROUND-1.yaml#hero@lane-20')
 assert.equal(read.approved, true)
 assert.equal(read.available, true)
 assert.deepEqual(read.others, [{ artImageId: 10, artJobId: 110 }])
+assert.equal(read.reviewState, 'chosen')
+// A render that arrives after the choice reopens it: not settled, not delivered.
+assert.equal(
+  slotChoice(chosenSlot, [
+    choiceCandidate(10, 110),
+    choiceCandidate(20, 120, 'liked'),
+    { ...choiceCandidate(60, 160), createdAt: '2026-12-05T00:00:00Z' },
+  ]).reviewState,
+  'new-renders',
+)
+assert.equal(
+  slotChoice(chosenSlot, [choiceCandidate(20, 120, 'liked')]).reviewState,
+  'nothing-to-choose',
+)
 // A machine or Browse choice is a choice, but not a person's approval.
 assert.equal(
   slotChoice(chosenSlot, [choiceCandidate(10, 110), choiceCandidate(20, 120)])

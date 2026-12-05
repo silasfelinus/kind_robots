@@ -17,7 +17,9 @@ export default defineEventHandler(async (event) => {
     select: { id: true, artImageId: true },
   })
   const imagesByJob = new Map(completed.map((job) => [job.id, job.artImageId]))
-  const ids = completed.flatMap((job) => job.artImageId ? [job.artImageId] : [])
+  const ids = completed.flatMap((job) =>
+    job.artImageId ? [job.artImageId] : [],
+  )
   const rows = await prisma.artImage.findMany({
     where: {
       id: { in: ids },

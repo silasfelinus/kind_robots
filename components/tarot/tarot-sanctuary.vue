@@ -67,10 +67,14 @@ function enterReading() {
       >
         <img
           :src="store.cosmicSrc('scenes-hero', TAROT_HERO.src)"
-          :alt="store.cosmicSrc('scenes-hero') ? 'A radiant celestial sanctuary' : TAROT_HERO.alt"
-          @error="store.forgetCosmicArt('scenes-hero')"
+          :alt="
+            store.cosmicSrc('scenes-hero')
+              ? 'A radiant celestial sanctuary'
+              : TAROT_HERO.alt
+          "
           class="absolute inset-0 -z-10 h-full w-full object-cover"
           fetchpriority="high"
+          @error="store.forgetCosmicArt('scenes-hero')"
         />
         <div class="relative max-w-md space-y-2">
           <p
@@ -114,11 +118,16 @@ function enterReading() {
             @click="emit('visit', room.id)"
           >
             <img
-              :src="store.cosmicSrc(`navigation-${room.id}`, TAROT_VIEW_ART[room.id].src)"
+              :src="
+                store.cosmicSrc(
+                  `navigation-${room.id}`,
+                  TAROT_VIEW_ART[room.id].src,
+                )
+              "
               alt=""
               class="absolute inset-0 -z-10 h-full w-full object-cover"
-              @error="store.forgetCosmicArt(`navigation-${room.id}`)"
               loading="lazy"
+              @error="store.forgetCosmicArt(`navigation-${room.id}`)"
             />
             <span
               class="font-serif text-sm font-semibold leading-tight text-primary sm:text-base"
@@ -159,10 +168,14 @@ function enterReading() {
         >
           <img
             :src="store.cosmicSrc(`readers-${reader.id}`, reader.portrait.src)"
-            :alt="store.cosmicSrc(`readers-${reader.id}`) ? reader.name : reader.portrait.alt"
-            @error="store.forgetCosmicArt(`readers-${reader.id}`)"
+            :alt="
+              store.cosmicSrc(`readers-${reader.id}`)
+                ? reader.name
+                : reader.portrait.alt
+            "
             class="aspect-[4/3] w-full object-cover object-top"
             loading="lazy"
+            @error="store.forgetCosmicArt(`readers-${reader.id}`)"
           />
           <span class="flex flex-1 flex-col gap-1 p-2">
             <span
@@ -234,7 +247,8 @@ function enterReading() {
 .sanctuary-room:hover,
 .sanctuary-guide:hover {
   border-color: var(--color-primary);
-  box-shadow: 0 0 1.25rem color-mix(in oklab, var(--color-primary) 22%, transparent);
+  box-shadow: 0 0 1.25rem
+    color-mix(in oklab, var(--color-primary) 22%, transparent);
 }
 
 @container (min-width: 64rem) {

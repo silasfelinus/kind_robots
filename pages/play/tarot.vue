@@ -94,7 +94,9 @@ const sceneKey = computed(() =>
 const viewArt = computed(() =>
   view.value === 'welcome' ? TAROT_HERO : TAROT_VIEW_ART[view.value],
 )
-const sceneSrc = computed(() => store.cosmicSrc(sceneKey.value, viewArt.value.src))
+const sceneSrc = computed(() =>
+  store.cosmicSrc(sceneKey.value, viewArt.value.src),
+)
 
 const moonToday = computed(() => {
   const moon = store.transits?.sky.find((point) => point.id === 'moon')
@@ -362,12 +364,16 @@ onBeforeUnmount(() => {
       <img
         :key="sceneSrc"
         :src="sceneSrc"
-        :alt="store.cosmicSrc(sceneKey) ? 'Celestial Kind Tarot environment' : viewArt.alt"
-        @error="store.forgetCosmicArt(sceneKey)"
+        :alt="
+          store.cosmicSrc(sceneKey)
+            ? 'Celestial Kind Tarot environment'
+            : viewArt.alt
+        "
         class="h-full w-full object-cover object-center"
         :width="TAROT_SCENE_WIDTH"
         :height="TAROT_SCENE_HEIGHT"
         decoding="async"
+        @error="store.forgetCosmicArt(sceneKey)"
       />
     </div>
 
@@ -466,10 +472,15 @@ onBeforeUnmount(() => {
             @click="view = 'welcome'"
           >
             <img
-              :src="store.cosmicSrc(`readers-${store.reader.id}`, store.reader.portrait.src)"
-              @error="store.forgetCosmicArt(`readers-${store.reader.id}`)"
+              :src="
+                store.cosmicSrc(
+                  `readers-${store.reader.id}`,
+                  store.reader.portrait.src,
+                )
+              "
               alt=""
               class="size-5 rounded-full object-cover"
+              @error="store.forgetCosmicArt(`readers-${store.reader.id}`)"
             />
             {{ store.reader.name }}
           </button>
@@ -526,7 +537,10 @@ onBeforeUnmount(() => {
           tabindex="0"
         >
           <img
-            v-if="store.settings.sceneArt && store.cosmicSrc('ornaments-reading-mat')"
+            v-if="
+              store.settings.sceneArt &&
+              store.cosmicSrc('ornaments-reading-mat')
+            "
             :src="store.cosmicSrc('ornaments-reading-mat')"
             alt=""
             class="pointer-events-none absolute inset-0 -z-10 h-full w-full rounded-2xl object-cover opacity-60"
@@ -552,14 +566,19 @@ onBeforeUnmount(() => {
             class="mb-4 flex items-center gap-3 border-b border-primary/25 pb-3"
           >
             <img
-              :src="store.cosmicSrc(`readers-${store.reader.id}`, store.reader.portrait.src)"
-              @error="store.forgetCosmicArt(`readers-${store.reader.id}`)"
+              :src="
+                store.cosmicSrc(
+                  `readers-${store.reader.id}`,
+                  store.reader.portrait.src,
+                )
+              "
               :alt="store.reader.portrait.alt"
               class="h-16 w-16 shrink-0 rounded-full border border-primary/40 object-cover object-top shadow-lg"
               width="64"
               height="64"
               loading="lazy"
               data-testid="tarot-reader-portrait"
+              @error="store.forgetCosmicArt(`readers-${store.reader.id}`)"
             />
             <p class="tarot-label text-xs font-black uppercase tracking-wider">
               {{ store.reader.name }}, {{ store.reader.title }}
@@ -717,17 +736,33 @@ onBeforeUnmount(() => {
                 class="mx-auto aspect-square w-full max-w-24 rounded-full object-cover"
                 @error="store.forgetCosmicArt(`zodiac-${item.sign.id}`)"
               />
-              <p class="flex items-center justify-center gap-1 text-xs text-primary">
+              <p
+                class="flex items-center justify-center gap-1 text-xs text-primary"
+              >
                 <img
-                  v-if="store.cosmicSrc(`big-three-${item.id === 'ascendant' ? 'rising' : item.id}`)"
-                  :src="store.cosmicSrc(`big-three-${item.id === 'ascendant' ? 'rising' : item.id}`)"
+                  v-if="
+                    store.cosmicSrc(
+                      `big-three-${item.id === 'ascendant' ? 'rising' : item.id}`,
+                    )
+                  "
+                  :src="
+                    store.cosmicSrc(
+                      `big-three-${item.id === 'ascendant' ? 'rising' : item.id}`,
+                    )
+                  "
                   alt=""
                   class="size-5 rounded-full"
-                  @error="store.forgetCosmicArt(`big-three-${item.id === 'ascendant' ? 'rising' : item.id}`)"
+                  @error="
+                    store.forgetCosmicArt(
+                      `big-three-${item.id === 'ascendant' ? 'rising' : item.id}`,
+                    )
+                  "
                 />
                 {{ item.glyph }} {{ item.label }}
               </p>
-              <p class="font-serif text-sm font-semibold">{{ item.sign.name }}</p>
+              <p class="font-serif text-sm font-semibold">
+                {{ item.sign.name }}
+              </p>
             </article>
           </div>
           <div class="mb-3 flex flex-wrap gap-2">
@@ -756,9 +791,13 @@ onBeforeUnmount(() => {
               @error="store.forgetCosmicArt(moonArtKey)"
             />
             <div>
-              <p class="text-xs uppercase tracking-wider text-primary">Current moon</p>
+              <p class="text-xs uppercase tracking-wider text-primary">
+                Current moon
+              </p>
               <p class="font-serif text-lg">{{ moonToday.phase.name }}</p>
-              <p class="text-xs">{{ moonToday.sign.name }} · {{ moonToday.phase.note }}</p>
+              <p class="text-xs">
+                {{ moonToday.sign.name }} · {{ moonToday.phase.note }}
+              </p>
             </div>
           </div>
           <h2 v-if="horoscope" class="mb-2 font-serif text-xl text-primary">
@@ -820,7 +859,10 @@ onBeforeUnmount(() => {
           class="relative isolate grid min-h-0 place-items-center rounded-2xl border border-base-content/10 p-2"
         >
           <img
-            v-if="store.settings.sceneArt && store.cosmicSrc('ornaments-chart-backdrop')"
+            v-if="
+              store.settings.sceneArt &&
+              store.cosmicSrc('ornaments-chart-backdrop')
+            "
             :src="store.cosmicSrc('ornaments-chart-backdrop')"
             alt=""
             class="pointer-events-none absolute inset-0 -z-10 h-full w-full rounded-2xl object-contain opacity-60"

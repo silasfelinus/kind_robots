@@ -13,14 +13,40 @@ export type InstantEffect =
       piece: PieceTarget
       direction: 'sideways' | 'backward' | 'forward' | 'diagonal'
     }
-  | { kind: 'retire'; controller: 'opponent'; filter?: 'temporary' | 'continuous' }
-  | { kind: 'relocate'; piece: NonKingPiece; pattern: 'sideways-two' | 'backward-two' | 'forward-diagonal' | 'backward-diagonal' | 'knight-leap' }
-  | { kind: 'redeploy'; piece: NonKingPiece; pattern: 'second-rank' | 'third-rank' | 'mirror-file' | 'central-four' }
-  | { kind: 'recruit'; piece: NonKingPiece; pattern: 'orthogonal' | 'diagonal' | 'knight-leap' }
+  | {
+      kind: 'retire'
+      controller: 'opponent'
+      filter?: 'temporary' | 'continuous'
+    }
+  | {
+      kind: 'relocate'
+      piece: NonKingPiece
+      pattern:
+        | 'sideways-two'
+        | 'backward-two'
+        | 'forward-diagonal'
+        | 'backward-diagonal'
+        | 'knight-leap'
+    }
+  | {
+      kind: 'redeploy'
+      piece: NonKingPiece
+      pattern: 'second-rank' | 'third-rank' | 'mirror-file' | 'central-four'
+    }
+  | {
+      kind: 'recruit'
+      piece: NonKingPiece
+      pattern: 'orthogonal' | 'diagonal' | 'knight-leap'
+    }
   | { kind: 'sacrifice-redeploy'; sacrifice: NonKingPiece; piece: NonKingPiece }
   | { kind: 'sacrifice-recruit'; piece: 'minor' | 'r' | 'q'; count: 2 | 3 | 4 }
   | { kind: 'split-material'; from: 'n' | 'b' | 'r' | 'q' }
-  | { kind: 'upgrade-material'; from: 'n' | 'b' | 'r'; to: 'r' | 'q'; sacrifice: 'p' | 'r' | 'b' }
+  | {
+      kind: 'upgrade-material'
+      from: 'n' | 'b' | 'r'
+      to: 'r' | 'q'
+      sacrifice: 'p' | 'r' | 'b'
+    }
   | { kind: 'royal-workshop' }
   | { kind: 'anchor-redeploy'; piece: NonKingPiece; anchor: 'king' | 'queen' }
 
@@ -32,9 +58,27 @@ export type OngoingEffect =
       scope: 'self'
       piece: NonKingPiece
     }
-  | { kind: 'restrict-piece'; scope: 'opponent'; piece: NonKingPiece; restriction: 'move' | 'capture' | 'light' | 'dark' | 'center' }
-  | { kind: 'grant-movement'; scope: 'self'; piece: NonKingPiece; pattern: 'sideways-noncapture' | 'orthogonal-step' | 'diagonal-step' | 'knight-leap' }
-  | { kind: 'restrict-global'; scope: 'opponent'; restriction: 'castle' | 'double-step' | 'center' }
+  | {
+      kind: 'restrict-piece'
+      scope: 'opponent'
+      piece: NonKingPiece
+      restriction: 'move' | 'capture' | 'light' | 'dark' | 'center'
+    }
+  | {
+      kind: 'grant-movement'
+      scope: 'self'
+      piece: NonKingPiece
+      pattern:
+        | 'sideways-noncapture'
+        | 'orthogonal-step'
+        | 'diagonal-step'
+        | 'knight-leap'
+    }
+  | {
+      kind: 'restrict-global'
+      scope: 'opponent'
+      restriction: 'castle' | 'double-step' | 'center'
+    }
 
 type CardBase = {
   id: string

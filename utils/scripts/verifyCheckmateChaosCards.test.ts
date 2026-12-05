@@ -18,7 +18,10 @@ assert.equal(CARDS.filter((card) => card.timing === 'instant').length, 120)
 assert.equal(CARDS.filter((card) => card.timing === 'temporary').length, 36)
 assert.equal(CARDS.filter((card) => card.timing === 'continuous').length, 4)
 assert.equal(new Set(CARDS.map((card) => card.rules)).size, CARDS.length)
-assert.equal(new Set(CARDS.map((card) => JSON.stringify(card.effect))).size, CARDS.length)
+assert.equal(
+  new Set(CARDS.map((card) => JSON.stringify(card.effect))).size,
+  CARDS.length,
+)
 assert.equal(new Set(CARDS.map((card) => card.id)).size, CARDS.length)
 assert.equal(new Set(CARDS.map((card) => card.artPath)).size, CARDS.length)
 for (const card of CARDS) {

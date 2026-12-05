@@ -7,7 +7,8 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     points: 4,
     timing: 'instant',
     rules: 'Swap your queen with a friendly pawn.',
-    artPrompt: 'A crowned monarch trades pedestals with a small lacquered foot soldier through a royal doorway.',
+    artPrompt:
+      'A crowned monarch trades pedestals with a small lacquered foot soldier through a royal doorway.',
     effect: {
       kind: 'swap',
       pieces: ['q', 'p'],
@@ -20,7 +21,8 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     points: 4,
     timing: 'instant',
     rules: 'Swap your queen with a friendly knight.',
-    artPrompt: 'A crowned monarch trades pedestals with a horse-headed courtier through a royal doorway.',
+    artPrompt:
+      'A crowned monarch trades pedestals with a horse-headed courtier through a royal doorway.',
     effect: {
       kind: 'swap',
       pieces: ['q', 'n'],
@@ -33,7 +35,8 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     points: 4,
     timing: 'instant',
     rules: 'Swap your queen with a friendly bishop.',
-    artPrompt: 'A crowned monarch trades pedestals with a stained-glass cleric through a royal doorway.',
+    artPrompt:
+      'A crowned monarch trades pedestals with a stained-glass cleric through a royal doorway.',
     effect: {
       kind: 'swap',
       pieces: ['q', 'b'],
@@ -46,7 +49,8 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     points: 4,
     timing: 'instant',
     rules: 'Swap your queen with a friendly rook.',
-    artPrompt: 'A crowned monarch trades pedestals with a walking castle tower through a royal doorway.',
+    artPrompt:
+      'A crowned monarch trades pedestals with a walking castle tower through a royal doorway.',
     effect: {
       kind: 'swap',
       pieces: ['q', 'r'],
@@ -59,7 +63,8 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     points: 2,
     timing: 'instant',
     rules: 'Slide a friendly pawn two squares sideways along a clear path.',
-    artPrompt: 'A small lacquered foot soldier rides a horizontal two-tile rail carriage; playful painted chess fantasy.',
+    artPrompt:
+      'A small lacquered foot soldier rides a horizontal two-tile rail carriage; playful painted chess fantasy.',
     effect: {
       kind: 'relocate',
       piece: 'p',
@@ -73,7 +78,8 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     points: 2,
     timing: 'instant',
     rules: 'Slide a friendly pawn two squares backward along a clear path.',
-    artPrompt: 'A small lacquered foot soldier retreats down a two-tile illuminated escape ramp; playful painted chess fantasy.',
+    artPrompt:
+      'A small lacquered foot soldier retreats down a two-tile illuminated escape ramp; playful painted chess fantasy.',
     effect: {
       kind: 'relocate',
       piece: 'p',
@@ -86,8 +92,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Pawn Slant',
     points: 2,
     timing: 'instant',
-    rules: 'Slide a friendly pawn one square diagonally forward onto an empty square.',
-    artPrompt: 'A small lacquered foot soldier steps through a bright diagonal portal toward enemy territory; playful painted chess fantasy.',
+    rules:
+      'Slide a friendly pawn one square diagonally forward onto an empty square.',
+    artPrompt:
+      'A small lacquered foot soldier steps through a bright diagonal portal toward enemy territory; playful painted chess fantasy.',
     effect: {
       kind: 'relocate',
       piece: 'p',
@@ -100,8 +108,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Pawn Back Alley',
     points: 2,
     timing: 'instant',
-    rules: 'Slide a friendly pawn one square diagonally backward onto an empty square.',
-    artPrompt: 'A small lacquered foot soldier slips into a diagonal alley marked by backwards footprints; playful painted chess fantasy.',
+    rules:
+      'Slide a friendly pawn one square diagonally backward onto an empty square.',
+    artPrompt:
+      'A small lacquered foot soldier slips into a diagonal alley marked by backwards footprints; playful painted chess fantasy.',
     effect: {
       kind: 'relocate',
       piece: 'p',
@@ -115,7 +125,8 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     points: 3,
     timing: 'instant',
     rules: "Leap a friendly pawn to an empty square a knight's move away.",
-    artPrompt: 'A small lacquered foot soldier swings on a skyhook over chess tiles in an L-shaped arc; playful painted chess fantasy.',
+    artPrompt:
+      'A small lacquered foot soldier swings on a skyhook over chess tiles in an L-shaped arc; playful painted chess fantasy.',
     effect: {
       kind: 'relocate',
       piece: 'p',
@@ -129,7 +140,8 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     points: 3,
     timing: 'instant',
     rules: 'Slide a friendly knight two squares sideways along a clear path.',
-    artPrompt: 'A horse-headed courtier rides a horizontal two-tile rail carriage; playful painted chess fantasy.',
+    artPrompt:
+      'A horse-headed courtier rides a horizontal two-tile rail carriage; playful painted chess fantasy.',
     effect: {
       kind: 'relocate',
       piece: 'n',
@@ -143,7 +155,8 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     points: 3,
     timing: 'instant',
     rules: 'Slide a friendly knight two squares backward along a clear path.',
-    artPrompt: 'A horse-headed courtier retreats down a two-tile illuminated escape ramp; playful painted chess fantasy.',
+    artPrompt:
+      'A horse-headed courtier retreats down a two-tile illuminated escape ramp; playful painted chess fantasy.',
     effect: {
       kind: 'relocate',
       piece: 'n',
@@ -156,8 +169,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Knight Slant',
     points: 3,
     timing: 'instant',
-    rules: 'Slide a friendly knight one square diagonally forward onto an empty square.',
-    artPrompt: 'A horse-headed courtier steps through a bright diagonal portal toward enemy territory; playful painted chess fantasy.',
+    rules:
+      'Slide a friendly knight one square diagonally forward onto an empty square.',
+    artPrompt:
+      'A horse-headed courtier steps through a bright diagonal portal toward enemy territory; playful painted chess fantasy.',
     effect: {
       kind: 'relocate',
       piece: 'n',
@@ -170,8 +185,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Knight Back Alley',
     points: 3,
     timing: 'instant',
-    rules: 'Slide a friendly knight one square diagonally backward onto an empty square.',
-    artPrompt: 'A horse-headed courtier slips into a diagonal alley marked by backwards footprints; playful painted chess fantasy.',
+    rules:
+      'Slide a friendly knight one square diagonally backward onto an empty square.',
+    artPrompt:
+      'A horse-headed courtier slips into a diagonal alley marked by backwards footprints; playful painted chess fantasy.',
     effect: {
       kind: 'relocate',
       piece: 'n',
@@ -185,7 +202,8 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     points: 3,
     timing: 'instant',
     rules: "Leap a friendly knight to an empty square a knight's move away.",
-    artPrompt: 'A horse-headed courtier swings on a skyhook over chess tiles in an L-shaped arc; playful painted chess fantasy.',
+    artPrompt:
+      'A horse-headed courtier swings on a skyhook over chess tiles in an L-shaped arc; playful painted chess fantasy.',
     effect: {
       kind: 'relocate',
       piece: 'n',
@@ -199,7 +217,8 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     points: 3,
     timing: 'instant',
     rules: 'Slide a friendly bishop two squares sideways along a clear path.',
-    artPrompt: 'A stained-glass cleric rides a horizontal two-tile rail carriage; playful painted chess fantasy.',
+    artPrompt:
+      'A stained-glass cleric rides a horizontal two-tile rail carriage; playful painted chess fantasy.',
     effect: {
       kind: 'relocate',
       piece: 'b',
@@ -213,7 +232,8 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     points: 3,
     timing: 'instant',
     rules: 'Slide a friendly bishop two squares backward along a clear path.',
-    artPrompt: 'A stained-glass cleric retreats down a two-tile illuminated escape ramp; playful painted chess fantasy.',
+    artPrompt:
+      'A stained-glass cleric retreats down a two-tile illuminated escape ramp; playful painted chess fantasy.',
     effect: {
       kind: 'relocate',
       piece: 'b',
@@ -226,8 +246,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Bishop Slant',
     points: 3,
     timing: 'instant',
-    rules: 'Slide a friendly bishop one square diagonally forward onto an empty square.',
-    artPrompt: 'A stained-glass cleric steps through a bright diagonal portal toward enemy territory; playful painted chess fantasy.',
+    rules:
+      'Slide a friendly bishop one square diagonally forward onto an empty square.',
+    artPrompt:
+      'A stained-glass cleric steps through a bright diagonal portal toward enemy territory; playful painted chess fantasy.',
     effect: {
       kind: 'relocate',
       piece: 'b',
@@ -240,8 +262,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Bishop Back Alley',
     points: 3,
     timing: 'instant',
-    rules: 'Slide a friendly bishop one square diagonally backward onto an empty square.',
-    artPrompt: 'A stained-glass cleric slips into a diagonal alley marked by backwards footprints; playful painted chess fantasy.',
+    rules:
+      'Slide a friendly bishop one square diagonally backward onto an empty square.',
+    artPrompt:
+      'A stained-glass cleric slips into a diagonal alley marked by backwards footprints; playful painted chess fantasy.',
     effect: {
       kind: 'relocate',
       piece: 'b',
@@ -255,7 +279,8 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     points: 4,
     timing: 'instant',
     rules: "Leap a friendly bishop to an empty square a knight's move away.",
-    artPrompt: 'A stained-glass cleric swings on a skyhook over chess tiles in an L-shaped arc; playful painted chess fantasy.',
+    artPrompt:
+      'A stained-glass cleric swings on a skyhook over chess tiles in an L-shaped arc; playful painted chess fantasy.',
     effect: {
       kind: 'relocate',
       piece: 'b',
@@ -269,7 +294,8 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     points: 3,
     timing: 'instant',
     rules: 'Slide a friendly rook two squares sideways along a clear path.',
-    artPrompt: 'A walking castle tower rides a horizontal two-tile rail carriage; playful painted chess fantasy.',
+    artPrompt:
+      'A walking castle tower rides a horizontal two-tile rail carriage; playful painted chess fantasy.',
     effect: {
       kind: 'relocate',
       piece: 'r',
@@ -283,7 +309,8 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     points: 3,
     timing: 'instant',
     rules: 'Slide a friendly rook two squares backward along a clear path.',
-    artPrompt: 'A walking castle tower retreats down a two-tile illuminated escape ramp; playful painted chess fantasy.',
+    artPrompt:
+      'A walking castle tower retreats down a two-tile illuminated escape ramp; playful painted chess fantasy.',
     effect: {
       kind: 'relocate',
       piece: 'r',
@@ -296,8 +323,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Rook Slant',
     points: 3,
     timing: 'instant',
-    rules: 'Slide a friendly rook one square diagonally forward onto an empty square.',
-    artPrompt: 'A walking castle tower steps through a bright diagonal portal toward enemy territory; playful painted chess fantasy.',
+    rules:
+      'Slide a friendly rook one square diagonally forward onto an empty square.',
+    artPrompt:
+      'A walking castle tower steps through a bright diagonal portal toward enemy territory; playful painted chess fantasy.',
     effect: {
       kind: 'relocate',
       piece: 'r',
@@ -310,8 +339,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Rook Back Alley',
     points: 3,
     timing: 'instant',
-    rules: 'Slide a friendly rook one square diagonally backward onto an empty square.',
-    artPrompt: 'A walking castle tower slips into a diagonal alley marked by backwards footprints; playful painted chess fantasy.',
+    rules:
+      'Slide a friendly rook one square diagonally backward onto an empty square.',
+    artPrompt:
+      'A walking castle tower slips into a diagonal alley marked by backwards footprints; playful painted chess fantasy.',
     effect: {
       kind: 'relocate',
       piece: 'r',
@@ -325,7 +356,8 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     points: 4,
     timing: 'instant',
     rules: "Leap a friendly rook to an empty square a knight's move away.",
-    artPrompt: 'A walking castle tower swings on a skyhook over chess tiles in an L-shaped arc; playful painted chess fantasy.',
+    artPrompt:
+      'A walking castle tower swings on a skyhook over chess tiles in an L-shaped arc; playful painted chess fantasy.',
     effect: {
       kind: 'relocate',
       piece: 'r',
@@ -339,7 +371,8 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     points: 4,
     timing: 'instant',
     rules: 'Slide a friendly queen two squares sideways along a clear path.',
-    artPrompt: 'A radiant crowned monarch rides a horizontal two-tile rail carriage; playful painted chess fantasy.',
+    artPrompt:
+      'A radiant crowned monarch rides a horizontal two-tile rail carriage; playful painted chess fantasy.',
     effect: {
       kind: 'relocate',
       piece: 'q',
@@ -353,7 +386,8 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     points: 4,
     timing: 'instant',
     rules: 'Slide a friendly queen two squares backward along a clear path.',
-    artPrompt: 'A radiant crowned monarch retreats down a two-tile illuminated escape ramp; playful painted chess fantasy.',
+    artPrompt:
+      'A radiant crowned monarch retreats down a two-tile illuminated escape ramp; playful painted chess fantasy.',
     effect: {
       kind: 'relocate',
       piece: 'q',
@@ -366,8 +400,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Queen Slant',
     points: 4,
     timing: 'instant',
-    rules: 'Slide a friendly queen one square diagonally forward onto an empty square.',
-    artPrompt: 'A radiant crowned monarch steps through a bright diagonal portal toward enemy territory; playful painted chess fantasy.',
+    rules:
+      'Slide a friendly queen one square diagonally forward onto an empty square.',
+    artPrompt:
+      'A radiant crowned monarch steps through a bright diagonal portal toward enemy territory; playful painted chess fantasy.',
     effect: {
       kind: 'relocate',
       piece: 'q',
@@ -380,8 +416,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Queen Back Alley',
     points: 4,
     timing: 'instant',
-    rules: 'Slide a friendly queen one square diagonally backward onto an empty square.',
-    artPrompt: 'A radiant crowned monarch slips into a diagonal alley marked by backwards footprints; playful painted chess fantasy.',
+    rules:
+      'Slide a friendly queen one square diagonally backward onto an empty square.',
+    artPrompt:
+      'A radiant crowned monarch slips into a diagonal alley marked by backwards footprints; playful painted chess fantasy.',
     effect: {
       kind: 'relocate',
       piece: 'q',
@@ -395,7 +433,8 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     points: 4,
     timing: 'instant',
     rules: "Leap a friendly queen to an empty square a knight's move away.",
-    artPrompt: 'A radiant crowned monarch swings on a skyhook over chess tiles in an L-shaped arc; playful painted chess fantasy.',
+    artPrompt:
+      'A radiant crowned monarch swings on a skyhook over chess tiles in an L-shaped arc; playful painted chess fantasy.',
     effect: {
       kind: 'relocate',
       piece: 'q',
@@ -408,8 +447,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Pawn Home Call',
     points: 3,
     timing: 'instant',
-    rules: 'Move a friendly pawn to an empty square on its own file in your second rank.',
-    artPrompt: 'A small lacquered foot soldier returns to a luminous second-rank barracks; whimsical board-game painting.',
+    rules:
+      'Move a friendly pawn to an empty square on its own file in your second rank.',
+    artPrompt:
+      'A small lacquered foot soldier returns to a luminous second-rank barracks; whimsical board-game painting.',
     effect: {
       kind: 'redeploy',
       piece: 'p',
@@ -422,8 +463,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Pawn Rally Point',
     points: 3,
     timing: 'instant',
-    rules: 'Move a friendly pawn to an empty square on its own file in your third rank.',
-    artPrompt: 'A small lacquered foot soldier arrives at a third-rank rally tent; whimsical board-game painting.',
+    rules:
+      'Move a friendly pawn to an empty square on its own file in your third rank.',
+    artPrompt:
+      'A small lacquered foot soldier arrives at a third-rank rally tent; whimsical board-game painting.',
     effect: {
       kind: 'redeploy',
       piece: 'p',
@@ -436,8 +479,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Pawn Looking Glass',
     points: 3,
     timing: 'instant',
-    rules: "Move a friendly pawn to its empty mirror square across the board's vertical centerline.",
-    artPrompt: 'A small lacquered foot soldier steps into a tall mirror that reflects the opposite chess file; whimsical board-game painting.',
+    rules:
+      "Move a friendly pawn to its empty mirror square across the board's vertical centerline.",
+    artPrompt:
+      'A small lacquered foot soldier steps into a tall mirror that reflects the opposite chess file; whimsical board-game painting.',
     effect: {
       kind: 'redeploy',
       piece: 'p',
@@ -450,8 +495,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Pawn Center Stage',
     points: 4,
     timing: 'instant',
-    rules: 'Move a friendly pawn from your half to an empty central-four square.',
-    artPrompt: 'A small lacquered foot soldier arrives beneath a spotlight on four central chess tiles; whimsical board-game painting.',
+    rules:
+      'Move a friendly pawn from your half to an empty central-four square.',
+    artPrompt:
+      'A small lacquered foot soldier arrives beneath a spotlight on four central chess tiles; whimsical board-game painting.',
     effect: {
       kind: 'redeploy',
       piece: 'p',
@@ -464,8 +511,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Knight Home Call',
     points: 4,
     timing: 'instant',
-    rules: 'Move a friendly knight to an empty square on its own file in your second rank.',
-    artPrompt: 'A horse-headed courtier returns to a luminous second-rank barracks; whimsical board-game painting.',
+    rules:
+      'Move a friendly knight to an empty square on its own file in your second rank.',
+    artPrompt:
+      'A horse-headed courtier returns to a luminous second-rank barracks; whimsical board-game painting.',
     effect: {
       kind: 'redeploy',
       piece: 'n',
@@ -478,8 +527,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Knight Rally Point',
     points: 4,
     timing: 'instant',
-    rules: 'Move a friendly knight to an empty square on its own file in your third rank.',
-    artPrompt: 'A horse-headed courtier arrives at a third-rank rally tent; whimsical board-game painting.',
+    rules:
+      'Move a friendly knight to an empty square on its own file in your third rank.',
+    artPrompt:
+      'A horse-headed courtier arrives at a third-rank rally tent; whimsical board-game painting.',
     effect: {
       kind: 'redeploy',
       piece: 'n',
@@ -492,8 +543,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Knight Looking Glass',
     points: 4,
     timing: 'instant',
-    rules: "Move a friendly knight to its empty mirror square across the board's vertical centerline.",
-    artPrompt: 'A horse-headed courtier steps into a tall mirror that reflects the opposite chess file; whimsical board-game painting.',
+    rules:
+      "Move a friendly knight to its empty mirror square across the board's vertical centerline.",
+    artPrompt:
+      'A horse-headed courtier steps into a tall mirror that reflects the opposite chess file; whimsical board-game painting.',
     effect: {
       kind: 'redeploy',
       piece: 'n',
@@ -506,8 +559,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Knight Center Stage',
     points: 4,
     timing: 'instant',
-    rules: 'Move a friendly knight from your half to an empty central-four square.',
-    artPrompt: 'A horse-headed courtier arrives beneath a spotlight on four central chess tiles; whimsical board-game painting.',
+    rules:
+      'Move a friendly knight from your half to an empty central-four square.',
+    artPrompt:
+      'A horse-headed courtier arrives beneath a spotlight on four central chess tiles; whimsical board-game painting.',
     effect: {
       kind: 'redeploy',
       piece: 'n',
@@ -520,8 +575,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Bishop Home Call',
     points: 4,
     timing: 'instant',
-    rules: 'Move a friendly bishop to an empty square on its own file in your second rank.',
-    artPrompt: 'A stained-glass cleric returns to a luminous second-rank barracks; whimsical board-game painting.',
+    rules:
+      'Move a friendly bishop to an empty square on its own file in your second rank.',
+    artPrompt:
+      'A stained-glass cleric returns to a luminous second-rank barracks; whimsical board-game painting.',
     effect: {
       kind: 'redeploy',
       piece: 'b',
@@ -534,8 +591,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Bishop Rally Point',
     points: 4,
     timing: 'instant',
-    rules: 'Move a friendly bishop to an empty square on its own file in your third rank.',
-    artPrompt: 'A stained-glass cleric arrives at a third-rank rally tent; whimsical board-game painting.',
+    rules:
+      'Move a friendly bishop to an empty square on its own file in your third rank.',
+    artPrompt:
+      'A stained-glass cleric arrives at a third-rank rally tent; whimsical board-game painting.',
     effect: {
       kind: 'redeploy',
       piece: 'b',
@@ -548,8 +607,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Bishop Looking Glass',
     points: 4,
     timing: 'instant',
-    rules: "Move a friendly bishop to its empty mirror square across the board's vertical centerline.",
-    artPrompt: 'A stained-glass cleric steps into a tall mirror that reflects the opposite chess file; whimsical board-game painting.',
+    rules:
+      "Move a friendly bishop to its empty mirror square across the board's vertical centerline.",
+    artPrompt:
+      'A stained-glass cleric steps into a tall mirror that reflects the opposite chess file; whimsical board-game painting.',
     effect: {
       kind: 'redeploy',
       piece: 'b',
@@ -562,8 +623,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Bishop Center Stage',
     points: 4,
     timing: 'instant',
-    rules: 'Move a friendly bishop from your half to an empty central-four square.',
-    artPrompt: 'A stained-glass cleric arrives beneath a spotlight on four central chess tiles; whimsical board-game painting.',
+    rules:
+      'Move a friendly bishop from your half to an empty central-four square.',
+    artPrompt:
+      'A stained-glass cleric arrives beneath a spotlight on four central chess tiles; whimsical board-game painting.',
     effect: {
       kind: 'redeploy',
       piece: 'b',
@@ -576,8 +639,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Rook Home Call',
     points: 4,
     timing: 'instant',
-    rules: 'Move a friendly rook to an empty square on its own file in your second rank.',
-    artPrompt: 'A walking castle tower returns to a luminous second-rank barracks; whimsical board-game painting.',
+    rules:
+      'Move a friendly rook to an empty square on its own file in your second rank.',
+    artPrompt:
+      'A walking castle tower returns to a luminous second-rank barracks; whimsical board-game painting.',
     effect: {
       kind: 'redeploy',
       piece: 'r',
@@ -590,8 +655,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Rook Rally Point',
     points: 4,
     timing: 'instant',
-    rules: 'Move a friendly rook to an empty square on its own file in your third rank.',
-    artPrompt: 'A walking castle tower arrives at a third-rank rally tent; whimsical board-game painting.',
+    rules:
+      'Move a friendly rook to an empty square on its own file in your third rank.',
+    artPrompt:
+      'A walking castle tower arrives at a third-rank rally tent; whimsical board-game painting.',
     effect: {
       kind: 'redeploy',
       piece: 'r',
@@ -604,8 +671,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Rook Looking Glass',
     points: 4,
     timing: 'instant',
-    rules: "Move a friendly rook to its empty mirror square across the board's vertical centerline.",
-    artPrompt: 'A walking castle tower steps into a tall mirror that reflects the opposite chess file; whimsical board-game painting.',
+    rules:
+      "Move a friendly rook to its empty mirror square across the board's vertical centerline.",
+    artPrompt:
+      'A walking castle tower steps into a tall mirror that reflects the opposite chess file; whimsical board-game painting.',
     effect: {
       kind: 'redeploy',
       piece: 'r',
@@ -618,8 +687,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Rook Center Stage',
     points: 4,
     timing: 'instant',
-    rules: 'Move a friendly rook from your half to an empty central-four square.',
-    artPrompt: 'A walking castle tower arrives beneath a spotlight on four central chess tiles; whimsical board-game painting.',
+    rules:
+      'Move a friendly rook from your half to an empty central-four square.',
+    artPrompt:
+      'A walking castle tower arrives beneath a spotlight on four central chess tiles; whimsical board-game painting.',
     effect: {
       kind: 'redeploy',
       piece: 'r',
@@ -632,8 +703,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Queen Home Call',
     points: 4,
     timing: 'instant',
-    rules: 'Move a friendly queen to an empty square on its own file in your second rank.',
-    artPrompt: 'A radiant crowned monarch returns to a luminous second-rank barracks; whimsical board-game painting.',
+    rules:
+      'Move a friendly queen to an empty square on its own file in your second rank.',
+    artPrompt:
+      'A radiant crowned monarch returns to a luminous second-rank barracks; whimsical board-game painting.',
     effect: {
       kind: 'redeploy',
       piece: 'q',
@@ -646,8 +719,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Queen Rally Point',
     points: 4,
     timing: 'instant',
-    rules: 'Move a friendly queen to an empty square on its own file in your third rank.',
-    artPrompt: 'A radiant crowned monarch arrives at a third-rank rally tent; whimsical board-game painting.',
+    rules:
+      'Move a friendly queen to an empty square on its own file in your third rank.',
+    artPrompt:
+      'A radiant crowned monarch arrives at a third-rank rally tent; whimsical board-game painting.',
     effect: {
       kind: 'redeploy',
       piece: 'q',
@@ -660,8 +735,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Queen Looking Glass',
     points: 4,
     timing: 'instant',
-    rules: "Move a friendly queen to its empty mirror square across the board's vertical centerline.",
-    artPrompt: 'A radiant crowned monarch steps into a tall mirror that reflects the opposite chess file; whimsical board-game painting.',
+    rules:
+      "Move a friendly queen to its empty mirror square across the board's vertical centerline.",
+    artPrompt:
+      'A radiant crowned monarch steps into a tall mirror that reflects the opposite chess file; whimsical board-game painting.',
     effect: {
       kind: 'redeploy',
       piece: 'q',
@@ -674,8 +751,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Queen Center Stage',
     points: 4,
     timing: 'instant',
-    rules: 'Move a friendly queen from your half to an empty central-four square.',
-    artPrompt: 'A radiant crowned monarch arrives beneath a spotlight on four central chess tiles; whimsical board-game painting.',
+    rules:
+      'Move a friendly queen from your half to an empty central-four square.',
+    artPrompt:
+      'A radiant crowned monarch arrives beneath a spotlight on four central chess tiles; whimsical board-game painting.',
     effect: {
       kind: 'redeploy',
       piece: 'q',
@@ -688,8 +767,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Pawn Escort',
     points: 2,
     timing: 'instant',
-    rules: 'Place a pawn on an eligible empty square orthogonally adjacent to a friendly pawn.',
-    artPrompt: 'A small lacquered foot soldier recruits a pawn on a neighboring straight tile, painted with bright original fantasy detail.',
+    rules:
+      'Place a pawn on an eligible empty square orthogonally adjacent to a friendly pawn.',
+    artPrompt:
+      'A small lacquered foot soldier recruits a pawn on a neighboring straight tile, painted with bright original fantasy detail.',
     effect: {
       kind: 'recruit',
       piece: 'p',
@@ -702,8 +783,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Pawn Apprentice',
     points: 2,
     timing: 'instant',
-    rules: 'Place a pawn on an eligible empty square diagonally adjacent to a friendly pawn.',
-    artPrompt: 'A small lacquered foot soldier welcomes a tiny apprentice on a neighboring diagonal tile, painted with bright original fantasy detail.',
+    rules:
+      'Place a pawn on an eligible empty square diagonally adjacent to a friendly pawn.',
+    artPrompt:
+      'A small lacquered foot soldier welcomes a tiny apprentice on a neighboring diagonal tile, painted with bright original fantasy detail.',
     effect: {
       kind: 'recruit',
       piece: 'p',
@@ -716,8 +799,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Pawn Messenger',
     points: 3,
     timing: 'instant',
-    rules: "Place a pawn on an eligible empty square a knight's move from a friendly pawn.",
-    artPrompt: 'A small lacquered foot soldier sends a pawn messenger along an L-shaped arc, painted with bright original fantasy detail.',
+    rules:
+      "Place a pawn on an eligible empty square a knight's move from a friendly pawn.",
+    artPrompt:
+      'A small lacquered foot soldier sends a pawn messenger along an L-shaped arc, painted with bright original fantasy detail.',
     effect: {
       kind: 'recruit',
       piece: 'p',
@@ -730,8 +815,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Knight Escort',
     points: 2,
     timing: 'instant',
-    rules: 'Place a pawn on an eligible empty square orthogonally adjacent to a friendly knight.',
-    artPrompt: 'A horse-headed courtier recruits a pawn on a neighboring straight tile, painted with bright original fantasy detail.',
+    rules:
+      'Place a pawn on an eligible empty square orthogonally adjacent to a friendly knight.',
+    artPrompt:
+      'A horse-headed courtier recruits a pawn on a neighboring straight tile, painted with bright original fantasy detail.',
     effect: {
       kind: 'recruit',
       piece: 'n',
@@ -744,8 +831,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Knight Apprentice',
     points: 2,
     timing: 'instant',
-    rules: 'Place a pawn on an eligible empty square diagonally adjacent to a friendly knight.',
-    artPrompt: 'A horse-headed courtier welcomes a tiny apprentice on a neighboring diagonal tile, painted with bright original fantasy detail.',
+    rules:
+      'Place a pawn on an eligible empty square diagonally adjacent to a friendly knight.',
+    artPrompt:
+      'A horse-headed courtier welcomes a tiny apprentice on a neighboring diagonal tile, painted with bright original fantasy detail.',
     effect: {
       kind: 'recruit',
       piece: 'n',
@@ -758,8 +847,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Knight Messenger',
     points: 3,
     timing: 'instant',
-    rules: "Place a pawn on an eligible empty square a knight's move from a friendly knight.",
-    artPrompt: 'A horse-headed courtier sends a pawn messenger along an L-shaped arc, painted with bright original fantasy detail.',
+    rules:
+      "Place a pawn on an eligible empty square a knight's move from a friendly knight.",
+    artPrompt:
+      'A horse-headed courtier sends a pawn messenger along an L-shaped arc, painted with bright original fantasy detail.',
     effect: {
       kind: 'recruit',
       piece: 'n',
@@ -772,8 +863,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Bishop Escort',
     points: 2,
     timing: 'instant',
-    rules: 'Place a pawn on an eligible empty square orthogonally adjacent to a friendly bishop.',
-    artPrompt: 'A stained-glass cleric recruits a pawn on a neighboring straight tile, painted with bright original fantasy detail.',
+    rules:
+      'Place a pawn on an eligible empty square orthogonally adjacent to a friendly bishop.',
+    artPrompt:
+      'A stained-glass cleric recruits a pawn on a neighboring straight tile, painted with bright original fantasy detail.',
     effect: {
       kind: 'recruit',
       piece: 'b',
@@ -786,8 +879,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Bishop Apprentice',
     points: 2,
     timing: 'instant',
-    rules: 'Place a pawn on an eligible empty square diagonally adjacent to a friendly bishop.',
-    artPrompt: 'A stained-glass cleric welcomes a tiny apprentice on a neighboring diagonal tile, painted with bright original fantasy detail.',
+    rules:
+      'Place a pawn on an eligible empty square diagonally adjacent to a friendly bishop.',
+    artPrompt:
+      'A stained-glass cleric welcomes a tiny apprentice on a neighboring diagonal tile, painted with bright original fantasy detail.',
     effect: {
       kind: 'recruit',
       piece: 'b',
@@ -800,8 +895,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Bishop Messenger',
     points: 3,
     timing: 'instant',
-    rules: "Place a pawn on an eligible empty square a knight's move from a friendly bishop.",
-    artPrompt: 'A stained-glass cleric sends a pawn messenger along an L-shaped arc, painted with bright original fantasy detail.',
+    rules:
+      "Place a pawn on an eligible empty square a knight's move from a friendly bishop.",
+    artPrompt:
+      'A stained-glass cleric sends a pawn messenger along an L-shaped arc, painted with bright original fantasy detail.',
     effect: {
       kind: 'recruit',
       piece: 'b',
@@ -814,8 +911,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Rook Escort',
     points: 2,
     timing: 'instant',
-    rules: 'Place a pawn on an eligible empty square orthogonally adjacent to a friendly rook.',
-    artPrompt: 'A walking castle tower recruits a pawn on a neighboring straight tile, painted with bright original fantasy detail.',
+    rules:
+      'Place a pawn on an eligible empty square orthogonally adjacent to a friendly rook.',
+    artPrompt:
+      'A walking castle tower recruits a pawn on a neighboring straight tile, painted with bright original fantasy detail.',
     effect: {
       kind: 'recruit',
       piece: 'r',
@@ -828,8 +927,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Rook Apprentice',
     points: 2,
     timing: 'instant',
-    rules: 'Place a pawn on an eligible empty square diagonally adjacent to a friendly rook.',
-    artPrompt: 'A walking castle tower welcomes a tiny apprentice on a neighboring diagonal tile, painted with bright original fantasy detail.',
+    rules:
+      'Place a pawn on an eligible empty square diagonally adjacent to a friendly rook.',
+    artPrompt:
+      'A walking castle tower welcomes a tiny apprentice on a neighboring diagonal tile, painted with bright original fantasy detail.',
     effect: {
       kind: 'recruit',
       piece: 'r',
@@ -842,8 +943,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Rook Messenger',
     points: 3,
     timing: 'instant',
-    rules: "Place a pawn on an eligible empty square a knight's move from a friendly rook.",
-    artPrompt: 'A walking castle tower sends a pawn messenger along an L-shaped arc, painted with bright original fantasy detail.',
+    rules:
+      "Place a pawn on an eligible empty square a knight's move from a friendly rook.",
+    artPrompt:
+      'A walking castle tower sends a pawn messenger along an L-shaped arc, painted with bright original fantasy detail.',
     effect: {
       kind: 'recruit',
       piece: 'r',
@@ -856,8 +959,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Queen Escort',
     points: 2,
     timing: 'instant',
-    rules: 'Place a pawn on an eligible empty square orthogonally adjacent to a friendly queen.',
-    artPrompt: 'A radiant crowned monarch recruits a pawn on a neighboring straight tile, painted with bright original fantasy detail.',
+    rules:
+      'Place a pawn on an eligible empty square orthogonally adjacent to a friendly queen.',
+    artPrompt:
+      'A radiant crowned monarch recruits a pawn on a neighboring straight tile, painted with bright original fantasy detail.',
     effect: {
       kind: 'recruit',
       piece: 'q',
@@ -870,8 +975,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Queen Apprentice',
     points: 2,
     timing: 'instant',
-    rules: 'Place a pawn on an eligible empty square diagonally adjacent to a friendly queen.',
-    artPrompt: 'A radiant crowned monarch welcomes a tiny apprentice on a neighboring diagonal tile, painted with bright original fantasy detail.',
+    rules:
+      'Place a pawn on an eligible empty square diagonally adjacent to a friendly queen.',
+    artPrompt:
+      'A radiant crowned monarch welcomes a tiny apprentice on a neighboring diagonal tile, painted with bright original fantasy detail.',
     effect: {
       kind: 'recruit',
       piece: 'q',
@@ -884,8 +991,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Queen Messenger',
     points: 3,
     timing: 'instant',
-    rules: "Place a pawn on an eligible empty square a knight's move from a friendly queen.",
-    artPrompt: 'A radiant crowned monarch sends a pawn messenger along an L-shaped arc, painted with bright original fantasy detail.',
+    rules:
+      "Place a pawn on an eligible empty square a knight's move from a friendly queen.",
+    artPrompt:
+      'A radiant crowned monarch sends a pawn messenger along an L-shaped arc, painted with bright original fantasy detail.',
     effect: {
       kind: 'recruit',
       piece: 'q',
@@ -898,8 +1007,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Pawn Farewell: Knight',
     points: 3,
     timing: 'instant',
-    rules: 'Remove a friendly pawn and move a different friendly knight onto its vacated square.',
-    artPrompt: 'A small lacquered foot soldier bows out as a horse-headed courtier steps onto its vacated pedestal, a dramatic stage farewell.',
+    rules:
+      'Remove a friendly pawn and move a different friendly knight onto its vacated square.',
+    artPrompt:
+      'A small lacquered foot soldier bows out as a horse-headed courtier steps onto its vacated pedestal, a dramatic stage farewell.',
     effect: {
       kind: 'sacrifice-redeploy',
       sacrifice: 'p',
@@ -912,8 +1023,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Pawn Farewell: Bishop',
     points: 3,
     timing: 'instant',
-    rules: 'Remove a friendly pawn and move a different friendly bishop onto its vacated square.',
-    artPrompt: 'A small lacquered foot soldier bows out as a stained-glass cleric steps onto its vacated pedestal, a dramatic stage farewell.',
+    rules:
+      'Remove a friendly pawn and move a different friendly bishop onto its vacated square.',
+    artPrompt:
+      'A small lacquered foot soldier bows out as a stained-glass cleric steps onto its vacated pedestal, a dramatic stage farewell.',
     effect: {
       kind: 'sacrifice-redeploy',
       sacrifice: 'p',
@@ -926,8 +1039,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Pawn Farewell: Rook',
     points: 3,
     timing: 'instant',
-    rules: 'Remove a friendly pawn and move a different friendly rook onto its vacated square.',
-    artPrompt: 'A small lacquered foot soldier bows out as a walking castle tower steps onto its vacated pedestal, a dramatic stage farewell.',
+    rules:
+      'Remove a friendly pawn and move a different friendly rook onto its vacated square.',
+    artPrompt:
+      'A small lacquered foot soldier bows out as a walking castle tower steps onto its vacated pedestal, a dramatic stage farewell.',
     effect: {
       kind: 'sacrifice-redeploy',
       sacrifice: 'p',
@@ -940,8 +1055,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Pawn Farewell: Queen',
     points: 3,
     timing: 'instant',
-    rules: 'Remove a friendly pawn and move a different friendly queen onto its vacated square.',
-    artPrompt: 'A small lacquered foot soldier bows out as a radiant crowned monarch steps onto its vacated pedestal, a dramatic stage farewell.',
+    rules:
+      'Remove a friendly pawn and move a different friendly queen onto its vacated square.',
+    artPrompt:
+      'A small lacquered foot soldier bows out as a radiant crowned monarch steps onto its vacated pedestal, a dramatic stage farewell.',
     effect: {
       kind: 'sacrifice-redeploy',
       sacrifice: 'p',
@@ -954,8 +1071,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Knight Farewell: Bishop',
     points: 2,
     timing: 'instant',
-    rules: 'Remove a friendly knight and move a different friendly bishop onto its vacated square.',
-    artPrompt: 'A horse-headed courtier bows out as a stained-glass cleric steps onto its vacated pedestal, a dramatic stage farewell.',
+    rules:
+      'Remove a friendly knight and move a different friendly bishop onto its vacated square.',
+    artPrompt:
+      'A horse-headed courtier bows out as a stained-glass cleric steps onto its vacated pedestal, a dramatic stage farewell.',
     effect: {
       kind: 'sacrifice-redeploy',
       sacrifice: 'n',
@@ -968,8 +1087,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Knight Farewell: Rook',
     points: 2,
     timing: 'instant',
-    rules: 'Remove a friendly knight and move a different friendly rook onto its vacated square.',
-    artPrompt: 'A horse-headed courtier bows out as a walking castle tower steps onto its vacated pedestal, a dramatic stage farewell.',
+    rules:
+      'Remove a friendly knight and move a different friendly rook onto its vacated square.',
+    artPrompt:
+      'A horse-headed courtier bows out as a walking castle tower steps onto its vacated pedestal, a dramatic stage farewell.',
     effect: {
       kind: 'sacrifice-redeploy',
       sacrifice: 'n',
@@ -982,8 +1103,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Knight Farewell: Queen',
     points: 2,
     timing: 'instant',
-    rules: 'Remove a friendly knight and move a different friendly queen onto its vacated square.',
-    artPrompt: 'A horse-headed courtier bows out as a radiant crowned monarch steps onto its vacated pedestal, a dramatic stage farewell.',
+    rules:
+      'Remove a friendly knight and move a different friendly queen onto its vacated square.',
+    artPrompt:
+      'A horse-headed courtier bows out as a radiant crowned monarch steps onto its vacated pedestal, a dramatic stage farewell.',
     effect: {
       kind: 'sacrifice-redeploy',
       sacrifice: 'n',
@@ -996,8 +1119,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Bishop Farewell: Knight',
     points: 2,
     timing: 'instant',
-    rules: 'Remove a friendly bishop and move a different friendly knight onto its vacated square.',
-    artPrompt: 'A stained-glass cleric bows out as a horse-headed courtier steps onto its vacated pedestal, a dramatic stage farewell.',
+    rules:
+      'Remove a friendly bishop and move a different friendly knight onto its vacated square.',
+    artPrompt:
+      'A stained-glass cleric bows out as a horse-headed courtier steps onto its vacated pedestal, a dramatic stage farewell.',
     effect: {
       kind: 'sacrifice-redeploy',
       sacrifice: 'b',
@@ -1010,8 +1135,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Bishop Farewell: Rook',
     points: 2,
     timing: 'instant',
-    rules: 'Remove a friendly bishop and move a different friendly rook onto its vacated square.',
-    artPrompt: 'A stained-glass cleric bows out as a walking castle tower steps onto its vacated pedestal, a dramatic stage farewell.',
+    rules:
+      'Remove a friendly bishop and move a different friendly rook onto its vacated square.',
+    artPrompt:
+      'A stained-glass cleric bows out as a walking castle tower steps onto its vacated pedestal, a dramatic stage farewell.',
     effect: {
       kind: 'sacrifice-redeploy',
       sacrifice: 'b',
@@ -1024,8 +1151,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Bishop Farewell: Queen',
     points: 2,
     timing: 'instant',
-    rules: 'Remove a friendly bishop and move a different friendly queen onto its vacated square.',
-    artPrompt: 'A stained-glass cleric bows out as a radiant crowned monarch steps onto its vacated pedestal, a dramatic stage farewell.',
+    rules:
+      'Remove a friendly bishop and move a different friendly queen onto its vacated square.',
+    artPrompt:
+      'A stained-glass cleric bows out as a radiant crowned monarch steps onto its vacated pedestal, a dramatic stage farewell.',
     effect: {
       kind: 'sacrifice-redeploy',
       sacrifice: 'b',
@@ -1038,8 +1167,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Rook Farewell: Knight',
     points: 2,
     timing: 'instant',
-    rules: 'Remove a friendly rook and move a different friendly knight onto its vacated square.',
-    artPrompt: 'A walking castle tower bows out as a horse-headed courtier steps onto its vacated pedestal, a dramatic stage farewell.',
+    rules:
+      'Remove a friendly rook and move a different friendly knight onto its vacated square.',
+    artPrompt:
+      'A walking castle tower bows out as a horse-headed courtier steps onto its vacated pedestal, a dramatic stage farewell.',
     effect: {
       kind: 'sacrifice-redeploy',
       sacrifice: 'r',
@@ -1052,8 +1183,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Rook Farewell: Bishop',
     points: 2,
     timing: 'instant',
-    rules: 'Remove a friendly rook and move a different friendly bishop onto its vacated square.',
-    artPrompt: 'A walking castle tower bows out as a stained-glass cleric steps onto its vacated pedestal, a dramatic stage farewell.',
+    rules:
+      'Remove a friendly rook and move a different friendly bishop onto its vacated square.',
+    artPrompt:
+      'A walking castle tower bows out as a stained-glass cleric steps onto its vacated pedestal, a dramatic stage farewell.',
     effect: {
       kind: 'sacrifice-redeploy',
       sacrifice: 'r',
@@ -1066,8 +1199,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Rook Farewell: Queen',
     points: 2,
     timing: 'instant',
-    rules: 'Remove a friendly rook and move a different friendly queen onto its vacated square.',
-    artPrompt: 'A walking castle tower bows out as a radiant crowned monarch steps onto its vacated pedestal, a dramatic stage farewell.',
+    rules:
+      'Remove a friendly rook and move a different friendly queen onto its vacated square.',
+    artPrompt:
+      'A walking castle tower bows out as a radiant crowned monarch steps onto its vacated pedestal, a dramatic stage farewell.',
     effect: {
       kind: 'sacrifice-redeploy',
       sacrifice: 'r',
@@ -1080,8 +1215,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Emergency Muster',
     points: 3,
     timing: 'instant',
-    rules: 'Remove a friendly knight or bishop to place two pawns on distinct eligible empty squares.',
-    artPrompt: 'A minor-piece commander breaks a ceremonial banner into two newly recruited pawn soldiers.',
+    rules:
+      'Remove a friendly knight or bishop to place two pawns on distinct eligible empty squares.',
+    artPrompt:
+      'A minor-piece commander breaks a ceremonial banner into two newly recruited pawn soldiers.',
     effect: {
       kind: 'sacrifice-recruit',
       piece: 'minor',
@@ -1094,8 +1231,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Tower Division',
     points: 2,
     timing: 'instant',
-    rules: 'Remove a friendly rook to place three pawns on distinct eligible empty squares.',
-    artPrompt: 'A walking castle opens three glowing doors and three pawns emerge.',
+    rules:
+      'Remove a friendly rook to place three pawns on distinct eligible empty squares.',
+    artPrompt:
+      'A walking castle opens three glowing doors and three pawns emerge.',
     effect: {
       kind: 'sacrifice-recruit',
       piece: 'r',
@@ -1108,8 +1247,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Crown Abdication',
     points: 1,
     timing: 'instant',
-    rules: 'Remove your queen to place four pawns on distinct eligible empty squares.',
-    artPrompt: 'A queen lays down her crown as four colorful pawn citizens take up banners.',
+    rules:
+      'Remove your queen to place four pawns on distinct eligible empty squares.',
+    artPrompt:
+      'A queen lays down her crown as four colorful pawn citizens take up banners.',
     effect: {
       kind: 'sacrifice-recruit',
       piece: 'q',
@@ -1122,7 +1263,8 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Knight Twins',
     points: 2,
     timing: 'instant',
-    rules: 'Replace a friendly knight in your second through fourth rank with a pawn and place a second pawn on an eligible adjacent square.',
+    rules:
+      'Replace a friendly knight in your second through fourth rank with a pawn and place a second pawn on an eligible adjacent square.',
     artPrompt: 'A horse-headed knight splits into twin lacquered pawn figures.',
     effect: {
       kind: 'split-material',
@@ -1135,7 +1277,8 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Bishop Twins',
     points: 2,
     timing: 'instant',
-    rules: 'Replace a friendly bishop in your second through fourth rank with a pawn and place a second pawn on an eligible adjacent square.',
+    rules:
+      'Replace a friendly bishop in your second through fourth rank with a pawn and place a second pawn on an eligible adjacent square.',
     artPrompt: 'A jeweled bishop separates into two glowing pawn pilgrims.',
     effect: {
       kind: 'split-material',
@@ -1148,8 +1291,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Tower Twins',
     points: 1,
     timing: 'instant',
-    rules: 'Replace a friendly rook in your second through fourth rank with a pawn and place a second pawn on an eligible adjacent square.',
-    artPrompt: 'A little fortress collapses into two bright pawn-shaped towers.',
+    rules:
+      'Replace a friendly rook in your second through fourth rank with a pawn and place a second pawn on an eligible adjacent square.',
+    artPrompt:
+      'A little fortress collapses into two bright pawn-shaped towers.',
     effect: {
       kind: 'split-material',
       from: 'r',
@@ -1161,7 +1306,8 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Crown Twins',
     points: 1,
     timing: 'instant',
-    rules: 'Replace your queen in your second through fourth rank with a pawn and place a second pawn on an eligible adjacent square.',
+    rules:
+      'Replace your queen in your second through fourth rank with a pawn and place a second pawn on an eligible adjacent square.',
     artPrompt: 'A crown dissolves into two tiny royal pawn silhouettes.',
     effect: {
       kind: 'split-material',
@@ -1174,8 +1320,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Knight Foundry',
     points: 3,
     timing: 'instant',
-    rules: 'Remove a friendly pawn to transform a different friendly knight into a rook.',
-    artPrompt: 'A pawn offers a brass gear as a knight becomes a miniature castle.',
+    rules:
+      'Remove a friendly pawn to transform a different friendly knight into a rook.',
+    artPrompt:
+      'A pawn offers a brass gear as a knight becomes a miniature castle.',
     effect: {
       kind: 'upgrade-material',
       from: 'n',
@@ -1189,8 +1337,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Bishop Foundry',
     points: 3,
     timing: 'instant',
-    rules: 'Remove a friendly pawn to transform a different friendly bishop into a rook.',
-    artPrompt: 'A pawn delivers a stone block to a bishop turning into a tower.',
+    rules:
+      'Remove a friendly pawn to transform a different friendly bishop into a rook.',
+    artPrompt:
+      'A pawn delivers a stone block to a bishop turning into a tower.',
     effect: {
       kind: 'upgrade-material',
       from: 'b',
@@ -1204,8 +1354,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Knight Coronation',
     points: 4,
     timing: 'instant',
-    rules: 'Remove a friendly rook to transform a different friendly knight into a queen.',
-    artPrompt: 'A rook surrenders a crown to a horse-headed knight on a velvet platform.',
+    rules:
+      'Remove a friendly rook to transform a different friendly knight into a queen.',
+    artPrompt:
+      'A rook surrenders a crown to a horse-headed knight on a velvet platform.',
     effect: {
       kind: 'upgrade-material',
       from: 'n',
@@ -1219,7 +1371,8 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Bishop Coronation',
     points: 4,
     timing: 'instant',
-    rules: 'Remove a friendly rook to transform a different friendly bishop into a queen.',
+    rules:
+      'Remove a friendly rook to transform a different friendly bishop into a queen.',
     artPrompt: 'A tower presents a crown to a stained-glass bishop.',
     effect: {
       kind: 'upgrade-material',
@@ -1234,7 +1387,8 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Tower Coronation',
     points: 4,
     timing: 'instant',
-    rules: 'Remove a friendly bishop to transform a different friendly rook into a queen.',
+    rules:
+      'Remove a friendly bishop to transform a different friendly rook into a queen.',
     artPrompt: 'A bishop raises a radiant crown over a transforming rook.',
     effect: {
       kind: 'upgrade-material',
@@ -1249,8 +1403,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Royal Workshop',
     points: 1,
     timing: 'instant',
-    rules: 'Transform your queen into a rook and place a pawn on an eligible adjacent empty square.',
-    artPrompt: 'A monarch dismantles her throne into a castle tower and a little pawn.',
+    rules:
+      'Transform your queen into a rook and place a pawn on an eligible adjacent empty square.',
+    artPrompt:
+      'A monarch dismantles her throne into a castle tower and a little pawn.',
     effect: {
       kind: 'royal-workshop',
     },
@@ -1261,8 +1417,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Pawn Bodyguard',
     points: 3,
     timing: 'instant',
-    rules: 'Move a friendly pawn to an empty square orthogonally adjacent to your king.',
-    artPrompt: 'A small lacquered foot soldier rushes to stand beside a crowned king on a bright neighboring tile.',
+    rules:
+      'Move a friendly pawn to an empty square orthogonally adjacent to your king.',
+    artPrompt:
+      'A small lacquered foot soldier rushes to stand beside a crowned king on a bright neighboring tile.',
     effect: {
       kind: 'anchor-redeploy',
       piece: 'p',
@@ -1275,8 +1433,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Pawn Court Visit',
     points: 3,
     timing: 'instant',
-    rules: 'Move a friendly pawn to an empty square diagonally adjacent to a different friendly queen.',
-    artPrompt: 'A small lacquered foot soldier visits a royal queen across a diagonally adjoining palace tile.',
+    rules:
+      'Move a friendly pawn to an empty square diagonally adjacent to a different friendly queen.',
+    artPrompt:
+      'A small lacquered foot soldier visits a royal queen across a diagonally adjoining palace tile.',
     effect: {
       kind: 'anchor-redeploy',
       piece: 'p',
@@ -1289,8 +1449,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Knight Bodyguard',
     points: 4,
     timing: 'instant',
-    rules: 'Move a friendly knight to an empty square orthogonally adjacent to your king.',
-    artPrompt: 'A horse-headed courtier rushes to stand beside a crowned king on a bright neighboring tile.',
+    rules:
+      'Move a friendly knight to an empty square orthogonally adjacent to your king.',
+    artPrompt:
+      'A horse-headed courtier rushes to stand beside a crowned king on a bright neighboring tile.',
     effect: {
       kind: 'anchor-redeploy',
       piece: 'n',
@@ -1303,8 +1465,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Knight Court Visit',
     points: 4,
     timing: 'instant',
-    rules: 'Move a friendly knight to an empty square diagonally adjacent to a different friendly queen.',
-    artPrompt: 'A horse-headed courtier visits a royal queen across a diagonally adjoining palace tile.',
+    rules:
+      'Move a friendly knight to an empty square diagonally adjacent to a different friendly queen.',
+    artPrompt:
+      'A horse-headed courtier visits a royal queen across a diagonally adjoining palace tile.',
     effect: {
       kind: 'anchor-redeploy',
       piece: 'n',
@@ -1317,8 +1481,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Bishop Bodyguard',
     points: 4,
     timing: 'instant',
-    rules: 'Move a friendly bishop to an empty square orthogonally adjacent to your king.',
-    artPrompt: 'A stained-glass cleric rushes to stand beside a crowned king on a bright neighboring tile.',
+    rules:
+      'Move a friendly bishop to an empty square orthogonally adjacent to your king.',
+    artPrompt:
+      'A stained-glass cleric rushes to stand beside a crowned king on a bright neighboring tile.',
     effect: {
       kind: 'anchor-redeploy',
       piece: 'b',
@@ -1331,8 +1497,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Bishop Court Visit',
     points: 4,
     timing: 'instant',
-    rules: 'Move a friendly bishop to an empty square diagonally adjacent to a different friendly queen.',
-    artPrompt: 'A stained-glass cleric visits a royal queen across a diagonally adjoining palace tile.',
+    rules:
+      'Move a friendly bishop to an empty square diagonally adjacent to a different friendly queen.',
+    artPrompt:
+      'A stained-glass cleric visits a royal queen across a diagonally adjoining palace tile.',
     effect: {
       kind: 'anchor-redeploy',
       piece: 'b',
@@ -1345,8 +1513,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Rook Bodyguard',
     points: 4,
     timing: 'instant',
-    rules: 'Move a friendly rook to an empty square orthogonally adjacent to your king.',
-    artPrompt: 'A walking castle tower rushes to stand beside a crowned king on a bright neighboring tile.',
+    rules:
+      'Move a friendly rook to an empty square orthogonally adjacent to your king.',
+    artPrompt:
+      'A walking castle tower rushes to stand beside a crowned king on a bright neighboring tile.',
     effect: {
       kind: 'anchor-redeploy',
       piece: 'r',
@@ -1359,8 +1529,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Rook Court Visit',
     points: 4,
     timing: 'instant',
-    rules: 'Move a friendly rook to an empty square diagonally adjacent to a different friendly queen.',
-    artPrompt: 'A walking castle tower visits a royal queen across a diagonally adjoining palace tile.',
+    rules:
+      'Move a friendly rook to an empty square diagonally adjacent to a different friendly queen.',
+    artPrompt:
+      'A walking castle tower visits a royal queen across a diagonally adjoining palace tile.',
     effect: {
       kind: 'anchor-redeploy',
       piece: 'r',
@@ -1373,8 +1545,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Queen Bodyguard',
     points: 4,
     timing: 'instant',
-    rules: 'Move a friendly queen to an empty square orthogonally adjacent to your king.',
-    artPrompt: 'A radiant crowned monarch rushes to stand beside a crowned king on a bright neighboring tile.',
+    rules:
+      'Move a friendly queen to an empty square orthogonally adjacent to your king.',
+    artPrompt:
+      'A radiant crowned monarch rushes to stand beside a crowned king on a bright neighboring tile.',
     effect: {
       kind: 'anchor-redeploy',
       piece: 'q',
@@ -1387,8 +1561,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Queen Court Visit',
     points: 4,
     timing: 'instant',
-    rules: 'Move a friendly queen to an empty square diagonally adjacent to a different friendly queen.',
-    artPrompt: 'A radiant crowned monarch visits a royal queen across a diagonally adjoining palace tile.',
+    rules:
+      'Move a friendly queen to an empty square diagonally adjacent to a different friendly queen.',
+    artPrompt:
+      'A radiant crowned monarch visits a royal queen across a diagonally adjoining palace tile.',
     effect: {
       kind: 'anchor-redeploy',
       piece: 'q',
@@ -1416,7 +1592,8 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     points: 1,
     timing: 'instant',
     rules: 'Retire one opposing continuous effect.',
-    artPrompt: 'A painted magician snaps an endless glowing ribbon with a pair of chess-piece scissors.',
+    artPrompt:
+      'A painted magician snaps an endless glowing ribbon with a pair of chess-piece scissors.',
     effect: {
       kind: 'retire',
       controller: 'opponent',
@@ -1430,7 +1607,8 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     points: 3,
     timing: 'temporary',
     rules: 'Your opponent cannot move pawns until your next turn.',
-    artPrompt: 'A small lacquered foot soldier naps in a tiny holiday hammock beside the board.',
+    artPrompt:
+      'A small lacquered foot soldier naps in a tiny holiday hammock beside the board.',
     effect: {
       kind: 'restrict-piece',
       scope: 'opponent',
@@ -1447,7 +1625,8 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     points: 2,
     timing: 'temporary',
     rules: 'Your opponent cannot capture with pawns until your next turn.',
-    artPrompt: 'A small lacquered foot soldier holds up a white peace pennant with open hands.',
+    artPrompt:
+      'A small lacquered foot soldier holds up a white peace pennant with open hands.',
     effect: {
       kind: 'restrict-piece',
       scope: 'opponent',
@@ -1463,8 +1642,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Pawn Daylight',
     points: 2,
     timing: 'temporary',
-    rules: "Until your next turn, your opponent's pawns may move only to light squares.",
-    artPrompt: 'A small lacquered foot soldier follows a sunlit trail of cream chess tiles.',
+    rules:
+      "Until your next turn, your opponent's pawns may move only to light squares.",
+    artPrompt:
+      'A small lacquered foot soldier follows a sunlit trail of cream chess tiles.',
     effect: {
       kind: 'restrict-piece',
       scope: 'opponent',
@@ -1480,8 +1661,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Pawn Midnight',
     points: 2,
     timing: 'temporary',
-    rules: "Until your next turn, your opponent's pawns may move only to dark squares.",
-    artPrompt: 'A small lacquered foot soldier travels under moonlight along dark indigo chess tiles.',
+    rules:
+      "Until your next turn, your opponent's pawns may move only to dark squares.",
+    artPrompt:
+      'A small lacquered foot soldier travels under moonlight along dark indigo chess tiles.',
     effect: {
       kind: 'restrict-piece',
       scope: 'opponent',
@@ -1497,8 +1680,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Pawn No Entry',
     points: 2,
     timing: 'temporary',
-    rules: "Your opponent's pawns cannot move to the central four squares until your next turn.",
-    artPrompt: 'A small lacquered foot soldier encounters a playful velvet rope surrounding four central squares.',
+    rules:
+      "Your opponent's pawns cannot move to the central four squares until your next turn.",
+    artPrompt:
+      'A small lacquered foot soldier encounters a playful velvet rope surrounding four central squares.',
     effect: {
       kind: 'restrict-piece',
       scope: 'opponent',
@@ -1515,7 +1700,8 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     points: 3,
     timing: 'temporary',
     rules: 'Your opponent cannot move knights until your next turn.',
-    artPrompt: 'A horse-headed courtier naps in a tiny holiday hammock beside the board.',
+    artPrompt:
+      'A horse-headed courtier naps in a tiny holiday hammock beside the board.',
     effect: {
       kind: 'restrict-piece',
       scope: 'opponent',
@@ -1532,7 +1718,8 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     points: 2,
     timing: 'temporary',
     rules: 'Your opponent cannot capture with knights until your next turn.',
-    artPrompt: 'A horse-headed courtier holds up a white peace pennant with open hands.',
+    artPrompt:
+      'A horse-headed courtier holds up a white peace pennant with open hands.',
     effect: {
       kind: 'restrict-piece',
       scope: 'opponent',
@@ -1548,8 +1735,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Knight Daylight',
     points: 2,
     timing: 'temporary',
-    rules: "Until your next turn, your opponent's knights may move only to light squares.",
-    artPrompt: 'A horse-headed courtier follows a sunlit trail of cream chess tiles.',
+    rules:
+      "Until your next turn, your opponent's knights may move only to light squares.",
+    artPrompt:
+      'A horse-headed courtier follows a sunlit trail of cream chess tiles.',
     effect: {
       kind: 'restrict-piece',
       scope: 'opponent',
@@ -1565,8 +1754,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Knight Midnight',
     points: 2,
     timing: 'temporary',
-    rules: "Until your next turn, your opponent's knights may move only to dark squares.",
-    artPrompt: 'A horse-headed courtier travels under moonlight along dark indigo chess tiles.',
+    rules:
+      "Until your next turn, your opponent's knights may move only to dark squares.",
+    artPrompt:
+      'A horse-headed courtier travels under moonlight along dark indigo chess tiles.',
     effect: {
       kind: 'restrict-piece',
       scope: 'opponent',
@@ -1582,8 +1773,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Knight No Entry',
     points: 2,
     timing: 'temporary',
-    rules: "Your opponent's knights cannot move to the central four squares until your next turn.",
-    artPrompt: 'A horse-headed courtier encounters a playful velvet rope surrounding four central squares.',
+    rules:
+      "Your opponent's knights cannot move to the central four squares until your next turn.",
+    artPrompt:
+      'A horse-headed courtier encounters a playful velvet rope surrounding four central squares.',
     effect: {
       kind: 'restrict-piece',
       scope: 'opponent',
@@ -1600,7 +1793,8 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     points: 3,
     timing: 'temporary',
     rules: 'Your opponent cannot move bishops until your next turn.',
-    artPrompt: 'A stained-glass cleric naps in a tiny holiday hammock beside the board.',
+    artPrompt:
+      'A stained-glass cleric naps in a tiny holiday hammock beside the board.',
     effect: {
       kind: 'restrict-piece',
       scope: 'opponent',
@@ -1617,7 +1811,8 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     points: 2,
     timing: 'temporary',
     rules: 'Your opponent cannot capture with bishops until your next turn.',
-    artPrompt: 'A stained-glass cleric holds up a white peace pennant with open hands.',
+    artPrompt:
+      'A stained-glass cleric holds up a white peace pennant with open hands.',
     effect: {
       kind: 'restrict-piece',
       scope: 'opponent',
@@ -1633,8 +1828,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Bishop Daylight',
     points: 2,
     timing: 'temporary',
-    rules: "Until your next turn, your opponent's bishops may move only to light squares.",
-    artPrompt: 'A stained-glass cleric follows a sunlit trail of cream chess tiles.',
+    rules:
+      "Until your next turn, your opponent's bishops may move only to light squares.",
+    artPrompt:
+      'A stained-glass cleric follows a sunlit trail of cream chess tiles.',
     effect: {
       kind: 'restrict-piece',
       scope: 'opponent',
@@ -1650,8 +1847,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Bishop Midnight',
     points: 2,
     timing: 'temporary',
-    rules: "Until your next turn, your opponent's bishops may move only to dark squares.",
-    artPrompt: 'A stained-glass cleric travels under moonlight along dark indigo chess tiles.',
+    rules:
+      "Until your next turn, your opponent's bishops may move only to dark squares.",
+    artPrompt:
+      'A stained-glass cleric travels under moonlight along dark indigo chess tiles.',
     effect: {
       kind: 'restrict-piece',
       scope: 'opponent',
@@ -1667,8 +1866,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Bishop No Entry',
     points: 2,
     timing: 'temporary',
-    rules: "Your opponent's bishops cannot move to the central four squares until your next turn.",
-    artPrompt: 'A stained-glass cleric encounters a playful velvet rope surrounding four central squares.',
+    rules:
+      "Your opponent's bishops cannot move to the central four squares until your next turn.",
+    artPrompt:
+      'A stained-glass cleric encounters a playful velvet rope surrounding four central squares.',
     effect: {
       kind: 'restrict-piece',
       scope: 'opponent',
@@ -1685,7 +1886,8 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     points: 3,
     timing: 'temporary',
     rules: 'Your opponent cannot move rooks until your next turn.',
-    artPrompt: 'A walking castle tower naps in a tiny holiday hammock beside the board.',
+    artPrompt:
+      'A walking castle tower naps in a tiny holiday hammock beside the board.',
     effect: {
       kind: 'restrict-piece',
       scope: 'opponent',
@@ -1702,7 +1904,8 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     points: 2,
     timing: 'temporary',
     rules: 'Your opponent cannot capture with rooks until your next turn.',
-    artPrompt: 'A walking castle tower holds up a white peace pennant with open hands.',
+    artPrompt:
+      'A walking castle tower holds up a white peace pennant with open hands.',
     effect: {
       kind: 'restrict-piece',
       scope: 'opponent',
@@ -1718,8 +1921,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Rook Daylight',
     points: 2,
     timing: 'temporary',
-    rules: "Until your next turn, your opponent's rooks may move only to light squares.",
-    artPrompt: 'A walking castle tower follows a sunlit trail of cream chess tiles.',
+    rules:
+      "Until your next turn, your opponent's rooks may move only to light squares.",
+    artPrompt:
+      'A walking castle tower follows a sunlit trail of cream chess tiles.',
     effect: {
       kind: 'restrict-piece',
       scope: 'opponent',
@@ -1735,8 +1940,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Rook Midnight',
     points: 2,
     timing: 'temporary',
-    rules: "Until your next turn, your opponent's rooks may move only to dark squares.",
-    artPrompt: 'A walking castle tower travels under moonlight along dark indigo chess tiles.',
+    rules:
+      "Until your next turn, your opponent's rooks may move only to dark squares.",
+    artPrompt:
+      'A walking castle tower travels under moonlight along dark indigo chess tiles.',
     effect: {
       kind: 'restrict-piece',
       scope: 'opponent',
@@ -1752,8 +1959,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Rook No Entry',
     points: 2,
     timing: 'temporary',
-    rules: "Your opponent's rooks cannot move to the central four squares until your next turn.",
-    artPrompt: 'A walking castle tower encounters a playful velvet rope surrounding four central squares.',
+    rules:
+      "Your opponent's rooks cannot move to the central four squares until your next turn.",
+    artPrompt:
+      'A walking castle tower encounters a playful velvet rope surrounding four central squares.',
     effect: {
       kind: 'restrict-piece',
       scope: 'opponent',
@@ -1770,7 +1979,8 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     points: 4,
     timing: 'temporary',
     rules: 'Your opponent cannot move queens until your next turn.',
-    artPrompt: 'A radiant crowned monarch naps in a tiny holiday hammock beside the board.',
+    artPrompt:
+      'A radiant crowned monarch naps in a tiny holiday hammock beside the board.',
     effect: {
       kind: 'restrict-piece',
       scope: 'opponent',
@@ -1787,7 +1997,8 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     points: 2,
     timing: 'temporary',
     rules: 'Your opponent cannot capture with queens until your next turn.',
-    artPrompt: 'A radiant crowned monarch holds up a white peace pennant with open hands.',
+    artPrompt:
+      'A radiant crowned monarch holds up a white peace pennant with open hands.',
     effect: {
       kind: 'restrict-piece',
       scope: 'opponent',
@@ -1803,8 +2014,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Queen Daylight',
     points: 2,
     timing: 'temporary',
-    rules: "Until your next turn, your opponent's queens may move only to light squares.",
-    artPrompt: 'A radiant crowned monarch follows a sunlit trail of cream chess tiles.',
+    rules:
+      "Until your next turn, your opponent's queens may move only to light squares.",
+    artPrompt:
+      'A radiant crowned monarch follows a sunlit trail of cream chess tiles.',
     effect: {
       kind: 'restrict-piece',
       scope: 'opponent',
@@ -1820,8 +2033,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Queen Midnight',
     points: 2,
     timing: 'temporary',
-    rules: "Until your next turn, your opponent's queens may move only to dark squares.",
-    artPrompt: 'A radiant crowned monarch travels under moonlight along dark indigo chess tiles.',
+    rules:
+      "Until your next turn, your opponent's queens may move only to dark squares.",
+    artPrompt:
+      'A radiant crowned monarch travels under moonlight along dark indigo chess tiles.',
     effect: {
       kind: 'restrict-piece',
       scope: 'opponent',
@@ -1837,8 +2052,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Queen No Entry',
     points: 2,
     timing: 'temporary',
-    rules: "Your opponent's queens cannot move to the central four squares until your next turn.",
-    artPrompt: 'A radiant crowned monarch encounters a playful velvet rope surrounding four central squares.',
+    rules:
+      "Your opponent's queens cannot move to the central four squares until your next turn.",
+    artPrompt:
+      'A radiant crowned monarch encounters a playful velvet rope surrounding four central squares.',
     effect: {
       kind: 'restrict-piece',
       scope: 'opponent',
@@ -1854,7 +2071,8 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Pawn Skates',
     points: 3,
     timing: 'temporary',
-    rules: 'Your pawns may also move one square sideways without capturing until your next turn.',
+    rules:
+      'Your pawns may also move one square sideways without capturing until your next turn.',
     artPrompt: 'A pawn wears colorful roller skates and glides sideways.',
     effect: {
       kind: 'grant-movement',
@@ -1871,7 +2089,8 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: "Knight's Boots",
     points: 3,
     timing: 'temporary',
-    rules: 'Your knights may also move or capture one square orthogonally until your next turn.',
+    rules:
+      'Your knights may also move or capture one square orthogonally until your next turn.',
     artPrompt: 'A horse-headed knight tries on enchanted marching boots.',
     effect: {
       kind: 'grant-movement',
@@ -1888,7 +2107,8 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: "Bishop's Compass",
     points: 3,
     timing: 'temporary',
-    rules: 'Your bishops may also move or capture one square orthogonally until your next turn.',
+    rules:
+      'Your bishops may also move or capture one square orthogonally until your next turn.',
     artPrompt: 'A bishop consults a glowing compass with four cardinal arrows.',
     effect: {
       kind: 'grant-movement',
@@ -1905,7 +2125,8 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: "Rook's Ballet",
     points: 3,
     timing: 'temporary',
-    rules: 'Your rooks may also move or capture one square diagonally until your next turn.',
+    rules:
+      'Your rooks may also move or capture one square diagonally until your next turn.',
     artPrompt: 'A stone tower pirouettes across a diagonal checkerboard tile.',
     effect: {
       kind: 'grant-movement',
@@ -1922,8 +2143,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: "Queen's Wings",
     points: 4,
     timing: 'temporary',
-    rules: 'Your queens may also move or capture like knights until your next turn.',
-    artPrompt: 'A crowned queen with bright mechanical wings leaps along an L-shaped path.',
+    rules:
+      'Your queens may also move or capture like knights until your next turn.',
+    artPrompt:
+      'A crowned queen with bright mechanical wings leaps along an L-shaped path.',
     effect: {
       kind: 'grant-movement',
       scope: 'self',
@@ -1940,7 +2163,8 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     points: 4,
     timing: 'temporary',
     rules: 'Your queens cannot be captured until your next turn.',
-    artPrompt: 'A queen stands beneath a stained-glass shield shaped like a crown.',
+    artPrompt:
+      'A queen stands beneath a stained-glass shield shaped like a crown.',
     effect: {
       kind: 'capture-guard',
       scope: 'self',
@@ -1956,7 +2180,8 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     points: 2,
     timing: 'continuous',
     rules: 'Your opponent cannot castle while this card is active.',
-    artPrompt: 'A whimsical castle drawbridge is stuck halfway open with chess-rook gears.',
+    artPrompt:
+      'A whimsical castle drawbridge is stuck halfway open with chess-rook gears.',
     effect: {
       kind: 'restrict-global',
       scope: 'opponent',
@@ -1971,8 +2196,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Short March',
     points: 2,
     timing: 'continuous',
-    rules: "Your opponent's pawns cannot make a two-square advance while this card is active.",
-    artPrompt: 'Tiny pawn soldiers march across a board with one-tile footprints.',
+    rules:
+      "Your opponent's pawns cannot make a two-square advance while this card is active.",
+    artPrompt:
+      'Tiny pawn soldiers march across a board with one-tile footprints.',
     effect: {
       kind: 'restrict-global',
       scope: 'opponent',
@@ -1987,8 +2214,10 @@ export const EXPANSION_CARDS: readonly CardDefinition[] = [
     title: 'Central Curtain',
     points: 4,
     timing: 'temporary',
-    rules: 'Your opponent cannot move a non-king piece to the central four squares until your next turn.',
-    artPrompt: 'Four central chess tiles disappear behind a theatrical crimson curtain.',
+    rules:
+      'Your opponent cannot move a non-king piece to the central four squares until your next turn.',
+    artPrompt:
+      'Four central chess tiles disappear behind a theatrical crimson curtain.',
     effect: {
       kind: 'restrict-global',
       scope: 'opponent',

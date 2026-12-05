@@ -10,6 +10,9 @@ import assert from 'node:assert/strict'
 import {
   BARNACLE_BULWARK,
   BULWARK,
+  BULWARK_APPROACH_START,
+  BULWARK_WINGS,
+  BULWARK_WING_WIDTH,
   GEAR_COURSE_CODES,
   SOLID_CRATE,
   SOLID_EMPTY,
@@ -49,7 +52,7 @@ const spawns = (kind: string) => stage.spawns.filter((s) => s.kind === kind)
 assert.equal(spawns('gear').length, 1, 'exactly one Golden Gear')
 assert.equal(spawns('boss').length, 1, 'one mid-boss')
 assert.equal(spawns('key').length, 2, 'a key for each lock')
-assert.equal(spawns('checkpoint').length, 1, 'the powder-room midpoint')
+assert.equal(spawns('checkpoint').length, 2, 'powder room and ramparts')
 assert.equal(spawns('power-tidecoat').length, 1, 'an optional Tidecoat')
 assert.ok(nodeBuilt(mapNode('2-f')))
 assert.equal(optionalCourseAtNode('2-f'), def)
@@ -89,7 +92,9 @@ function fresh(): PlumberRun {
   game.mode = 'play'
   return game
 }
+let framesPlayed = 0
 function frame(game: PlumberRun, held: Button[] = [], pressed: Button[] = []) {
+  framesPlayed++
   const input = emptyInput()
   for (const key of held) input.held[key] = true
   for (const key of pressed) input.pressed[key] = true
@@ -313,6 +318,7 @@ function walkTo(game: PlumberRun, col: number) {
 // arena with Bosun Brine.
 {
   const game = fresh()
+  const began = framesPlayed
   const [first, yard, last] = BULWARK.basins as unknown as {
     from: number
     to: number
@@ -354,6 +360,22 @@ function walkTo(game: PlumberRun, col: number) {
   assert.equal(game.mode, 'play', 'crossed the last basin dry')
   advance(game, BULWARK.locks[1] + 2)
   assert.equal(game.boltsOpened, 2, 'the powder-room key opens lock two')
+  for (const [index, wing] of BULWARK_WINGS.entries()) {
+    const start = BULWARK_APPROACH_START + index * BULWARK_WING_WIDTH
+    if (wing.crawl) {
+      advance(game, start + 41, 1800)
+      for (let i = 0; i < 420 && heroCol(game) < start + 59; i++)
+        frame(game, ['right', 'down'])
+      assert.ok(heroCol(game) >= start + 59, `${wing.name}: crawl clear`)
+    }
+    advance(game, start + BULWARK_WING_WIDTH - 3, 1800)
+    assert.equal(game.mode, 'play', wing.name)
+    assert.ok(
+      heroCol(game) >= start + BULWARK_WING_WIDTH - 3,
+      `${wing.name}: reached far end`,
+    )
+  }
+  assert.ok(game.checkpoints[1]?.reached, 'ramparts recovery checkpoint')
   const shaft = BULWARK.shaft
   walkTo(game, shaft.ladder)
   assert.ok(game.bulwarkShaft && game.bulwarkShaft.clock >= 0)
@@ -403,6 +425,9 @@ function walkTo(game: PlumberRun, col: number) {
   for (let i = 0; i < 300 && String(game.mode) === 'play'; i++) frame(game)
   assert.equal(game.mode, 'clear', 'three throws defeat Bosun Brine')
   assert.equal(game.deaths, 0, 'the dry shelf is a fair no-power route')
+  const seconds = (framesPlayed - began) / 60
+  assert.ok(seconds >= 100, `fortress route too short: ${seconds}s`)
+  console.log(`Barnacle Bulwark full input route: ${seconds.toFixed(1)}s`)
 }
 
 console.log(

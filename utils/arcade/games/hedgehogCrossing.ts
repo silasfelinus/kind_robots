@@ -21,6 +21,9 @@
 import { drawText } from '../font'
 import {
   BIG_CROSSINGS,
+  ringTraffic,
+  carouselSeats,
+  bumperTraffic,
   BIG_START,
   BIG_CHECKPOINTS,
   BIG_TIME,
@@ -1185,6 +1188,7 @@ class BigCrossing {
   hop: Hop | null = null
   wait = 0
   cool = 0
+  dashReserve = false
   failed = false
   done = false
   best = BIG_START
@@ -1200,6 +1204,7 @@ class BigCrossing {
     this.title = plan.title
     const esc = escalation(kind === 'ring' ? 4 : 6)
     this.time = BIG_TIME + pantry.time * 300
+    this.dashReserve = pantry.dash > 0
     this.lanes = plan.lanes.map((spec) => ({
       ...spec,
       things: LANE_BEHAVIOURS[spec.kind].spawn(spec, esc, rng),
@@ -1209,8 +1214,29 @@ class BigCrossing {
   private lane(row: number) {
     return this.lanes.find((l) => l.row === row)
   }
+  private fixture(row: number) {
+    if (this.kind === 'ring' && row >= 19 && row <= 22) return 'roundabout'
+    if (this.kind === 'fair' && row >= 20 && row <= 23) return 'carousel'
+    if (this.kind === 'fair' && row >= 29 && row <= 31) return 'bumper'
+    return null
+  }
+  private driftAt(row: number, x: number, dt: number) {
+    if (this.fixture(row) === 'carousel') {
+      const seats = carouselSeats(row, this.tick + dt - 1)
+      const i = seats.findIndex((s) => Math.abs(s.x - x) < 23)
+      if (i >= 0) return carouselSeats(row, this.tick + dt)[i]!.x - seats[i]!.x
+      return 0
+    }
+    const lane = this.lane(row)
+    return lane && LANE_KINDS[lane.kind].half === 'creek' ? lane.vx : 0
+  }
   private safe(row: number, x: number, dt = 0) {
     if (x < 4 || x > W - 4 || row < 0 || row > BIG_START) return false
+    const fixture = this.fixture(row)
+    const tick = this.tick + dt
+    if (fixture === 'roundabout') return !ringTraffic(tick).some((car) => Math.abs(car.row - row) < 0.65 && Math.abs(car.x-x)<16)
+    if (fixture === 'bumper') return !bumperTraffic(row,tick).some((car)=>Math.abs(car.x-x)<15)
+    if (fixture === 'carousel') return carouselSeats(row,tick).some((seat)=>Math.abs(seat.x-x)<23)
     const lane = this.lane(row)
     if (!lane) return true
     const rule = LANE_BEHAVIOURS[lane.kind]
@@ -1236,6 +1262,7 @@ class BigCrossing {
     this.hop = null
     this.wait = 0
     this.cool = 0
+    this.dashReserve = this.pantry.dash > 0
     this.failed = false
     this.followers = []
     // Recollect lost hoglets, including after a checkpoint restart.
@@ -1254,7 +1281,10 @@ class BigCrossing {
       ticks: dash ? DASH_TICKS : HOP_TICKS,
       dash,
     }
-    if (dash) this.cool = this.pantry.dash ? 90 : DASH_COOLDOWN
+    if (dash) {
+      if (this.cool > 0) this.dashReserve = false
+      this.cool = DASH_COOLDOWN
+    }
     this.sound.play('blip')
   }
   private land() {
@@ -1293,39 +1323,73 @@ class BigCrossing {
       this.sound.play('level')
     }
   }
-  private pilot(): InputFrame {
-    const held = {
-      up: false,
-      down: false,
-      left: false,
-      right: false,
-      a: false,
-      b: false,
-      start: false,
-    }
-    const frame: InputFrame = { held, pressed: { ...held } }
-    if (this.hop || this.wait > 0) return frame
-    const current = this.lane(this.row)
-    const drift =
-      current && LANE_KINDS[current.kind].half === 'creek' ? current.vx : 0
-    const x = this.x + drift
-    if (this.safe(this.row - 1, x, HOP_TICKS + 1)) {
-      held.up = true
-      return frame
-    }
-    for (const d of [-1, 1])
-      if (
-        this.safe(this.row, x + d * TILE, HOP_TICKS) &&
-        this.safe(this.row - 1, x + d * TILE, HOP_TICKS * 2 + HOP_REPEAT)
-      ) {
-        if (d < 0) held.left = true
-        else held.right = true
-        return frame
+  /** Time-expanded beam search. Each edge is a legal held input and models the
+   * full landing and repeat delay against the same deterministic fixture clocks. */
+  pilot(): InputFrame {
+    const held = {up:false,down:false,left:false,right:false,a:false,b:false,start:false}
+    const frame: InputFrame = {held,pressed:{...held}}
+    if(this.hop||this.wait>0)return frame
+    type Move = 'up'|'left'|'right'|'down'|'wait'
+    type Node = {row:number;x:number;dt:number;first:Move;cost:number}
+    const moves: readonly Move[] = ['up','left','right','down','wait']
+    let frontier:Node[]=[{row:this.row,x:this.x,dt:0,first:'wait',cost:0}]
+    let best:Node|null=null
+    let bestScore=Infinity
+    for(let depth=0;depth<7;depth++){
+      const next:Node[]=[]
+      const seen=new Map<string,number>()
+      for(const node of frontier)for(const move of moves){
+        let x=node.x
+        let row=node.row
+        let dt=node.dt
+        // The game steps traffic and platform drift before reading a new hop.
+        dt++
+        x+=this.driftAt(row,x,dt)
+        if(!this.safe(row,x,dt))continue
+        if(move==='wait'){
+          for(let i=0;i<3;i++){
+            dt++
+            x+=this.driftAt(row,x,dt)
+            if(!this.safe(row,x,dt)){x=-100;break}
+          }
+          if(x<0)continue
+        }else{
+          row+=move==='up'?-1:move==='down'?1:0
+          x+=move==='left'?-TILE:move==='right'?TILE:0
+          if(x<10||x>W-10||row<0||row>BIG_START)continue
+          dt+=HOP_TICKS
+          if(!this.safe(row,x,dt))continue
+          if(row!==0){
+            for(let i=0;i<HOP_REPEAT;i++){
+              dt++
+              x+=this.driftAt(row,x,dt)
+              if(!this.safe(row,x,dt)){x=-100;break}
+            }
+            if(x<0)continue
+          }
+        }
+        const first=depth===0?move:node.first
+        const cost=node.cost+(move==='down'?3:move==='wait'?0.5:move==='left'||move==='right'?0.25:0)
+        const score=row*100+Math.abs(x-W/2)*0.12+dt*0.16+cost
+        if(row===0){if(first!=='wait')held[first]=true;return frame}
+        const key=row+':'+Math.round(x/4)+':'+Math.round(dt/4)
+        if((seen.get(key)??Infinity)<=score)continue
+        seen.set(key,score)
+        const candidate={row,x,dt,first,cost}
+        next.push(candidate)
+        if(score<bestScore){best=candidate;bestScore=score}
       }
+      frontier=next.sort((a,b)=>(a.row-b.row)*100+(Math.abs(a.x-W/2)-Math.abs(b.x-W/2))*0.12+(a.dt-b.dt)*0.16+a.cost-b.cost).slice(0,48)
+      if(!frontier.length)break
+    }
+    // Prefer a survivable multi-hop path over a tempting one-step dead end.
+    const choice=(frontier[0]??best)?.first
+    if(choice&&choice!=='wait')held[choice]=true
     return frame
   }
   update(input: InputFrame, demo: boolean) {
     if (this.done || this.failed) return
+    const f = demo ? this.pilot() : input
     this.tick++
     const world: LaneWorld = {
       rng: this.rng,
@@ -1338,15 +1402,14 @@ class BigCrossing {
       this.sound.play('die')
       return
     }
-    if (this.cool > 0) this.cool--
+    if (this.cool > 0 && --this.cool === 0) this.dashReserve = this.pantry.dash > 0
     if (this.hop) {
       const hop = this.hop
       hop.t++
       this.x = hop.fromX + ((hop.toX - hop.fromX) * hop.t) / hop.ticks
       if (hop.t >= hop.ticks) this.land()
     } else {
-      const lane = this.lane(this.row)
-      if (lane && LANE_KINDS[lane.kind].half === 'creek') this.x += lane.vx
+      this.x += this.driftAt(this.row,this.x,0)
       if (!this.safe(this.row, this.x)) {
         this.failed = true
         this.sound.play('die')
@@ -1354,10 +1417,9 @@ class BigCrossing {
       }
       if (this.wait > 0) this.wait--
       else {
-        const f = demo ? this.pilot() : input
         if (
           f.pressed.b &&
-          this.cool === 0 &&
+          (this.cool === 0 || this.dashReserve) &&
           this.row >= 2 &&
           !BIG_CHECKPOINTS.some((r) => r === this.row - 1)
         )
@@ -1423,10 +1485,35 @@ class BigCrossing {
         })
       if ([35, 24, 12].includes(row) && !this.picked.has(row))
         drawSprite(g, HOGLET, W / 2, y + TILE / 2)
-      if (lane)
+      if (this.fixture(row) === 'roundabout') {
+        g.fillStyle=RAMPS.leaf[2]
+        g.fillRect(W/2-54,y,108,TILE)
+        g.strokeStyle=RAMPS.cream[3]
+        g.beginPath();g.moveTo(W/2-100,y+2);g.lineTo(W/2-100,y+TILE);g.moveTo(W/2+100,y+2);g.lineTo(W/2+100,y+TILE);g.stroke()
+        if(row===20)drawText(g,'ROUNDABOUT',W/2,y+6,{align:'center',color:RAMPS.cream[4]})
+      } else if (this.fixture(row) === 'bumper') {
+        for (const car of bumperTraffic(row,this.tick)) {
+          shadedOrb(g,car.x,y+TILE/2,9,RAMPS.pink)
+          bevel(g,car.x-7,y+4,14,10,RAMPS.sky)
+          g.fillStyle=RAMPS.gold[4];g.fillRect(car.x-2,y+2,4,3)
+        }
+      } else if (this.fixture(row) === 'carousel') {
+        for (const seat of carouselSeats(row,this.tick)) {
+          bevel(g,seat.x-23,y+2,46,TILE-4,RAMPS.purple)
+          shadedOrb(g,seat.x-10,y+8,5,RAMPS.gold)
+          shadedOrb(g,seat.x+10,y+8,5,RAMPS.pink)
+        }
+      } else if (lane)
         for (const thing of lane.things)
           LANE_BEHAVIOURS[lane.kind].draw(g, lane, thing, this.tick)
     }
+    if(this.kind==='ring')for(const car of ringTraffic(this.tick)){
+      const y=rowY(car.row)
+      bevel(g,car.x-12,y+3,24,14,RAMPS.rust)
+      bevel(g,car.x-6,y+1,12,9,RAMPS.sky)
+      g.fillStyle=RAMPS.gold[4];g.fillRect(car.x+Math.sign(Math.sin(car.angle))*9,y+7,3,4)
+    }
+    if(this.pantry.sniffer)renderSniffer(g,this.lanes,this.tick)
     for (const h of this.followers)
       drawSprite(g, HOGLET, h.x, rowY(h.row) + TILE / 2)
     const y = this.hop
@@ -1444,6 +1531,7 @@ class BigCrossing {
       rowY(y) + TILE / 2 - lift,
     )
     g.restore()
+    if(this.kind==='fair')renderLantern(g,this.x,rowY(y)+TILE/2-this.camera,!!this.pantry.lantern)
     hudPanel(g, 2, 2, W - 4, 24, RAMPS.night)
     drawText(g, this.title, W / 2, 6, { align: 'center', color: RAMPS.gold[4] })
     drawText(g, 'SCORE ' + score, 7, 16, { color: RAMPS.cream[4] })
@@ -1471,6 +1559,23 @@ class BigCrossing {
     g.fillStyle = RAMPS.gold[3]
     g.fillRect(8, H - 10, ((W - 16) * (BIG_START - this.row)) / BIG_START, 4)
   }
+}
+
+// Highlight the next surfacing turtle group to dive, not a generic upgrade label.
+function renderSniffer(g:CanvasRenderingContext2D,lanes:readonly Lane[],tick:number){
+  const groups=lanes.filter(l=>l.kind==='turtles').flatMap(l=>l.things.filter(t=>t.dive>=0&&!submergedAt(t,tick)).map(t=>({row:l.row,t,remaining:(DIVE_DOWN-(tick+t.dive)%DIVE_PERIOD+DIVE_PERIOD)%DIVE_PERIOD})))
+  const next=groups.sort((a,b)=>a.remaining-b.remaining)[0]
+  if(!next)return
+  const x=next.t.x+next.t.len*TILE/2,y=rowY(next.row)
+  glow(g,x,y+TILE/2,16,RAMPS.gold[3],0.7)
+  drawText(g,'DIVE '+Math.ceil(next.remaining/60)+'S',x,y-4,{align:'center',outline:INK,color:RAMPS.gold[4]})
+}
+function renderLantern(g:CanvasRenderingContext2D,x:number,y:number,owned:boolean){
+  const light=g.createRadialGradient(x,y,owned?60:24,x,y,owned?145:65)
+  light.addColorStop(0,'rgba(12,16,43,0)')
+  light.addColorStop(1,owned?'rgba(12,16,43,0.25)':'rgba(12,16,43,0.60)')
+  g.fillStyle=light
+  g.fillRect(0,28,W,H-56)
 }
 
 class HedgehogCrossing implements ArcadeGameInstance {
@@ -1523,6 +1628,7 @@ class HedgehogCrossing implements ArcadeGameInstance {
   /** Hoglets already walked home this level (they do not come back). */
   private saved = 0
   private dashCool = 0
+  private dashReserve = false
   private dead = 0
   private deathKind: 'splash' | 'bonk' = 'bonk'
   private levelClear = 0
@@ -1749,6 +1855,7 @@ class HedgehogCrossing implements ArcadeGameInstance {
     this.best = START_ROW
     this.time = TIME_TICKS + this.pantry.time * 300
     this.dashCool = 0
+    this.dashReserve = this.pantry.dash > 0
     this.bumpParade()
     this.fillWaiting()
   }
@@ -1835,7 +1942,7 @@ class HedgehogCrossing implements ArcadeGameInstance {
       this.die('bonk', 'OUT OF TIME')
       return
     }
-    if (this.dashCool > 0) this.dashCool--
+    if (this.dashCool > 0 && --this.dashCool === 0) this.dashReserve = this.pantry.dash > 0
     this.updatePigeons()
     if (this.hop) {
       this.advanceHop()
@@ -2135,7 +2242,7 @@ class HedgehogCrossing implements ArcadeGameInstance {
     }
     const up = input.held.up || input.pressed.up || input.pressed.a
     let delta: Delta
-    if (input.pressed.b && canDash(this.row, this.dashCool)) {
+    if (input.pressed.b && canDash(this.row, this.dashReserve ? 0 : this.dashCool)) {
       // Bristle Dash: two rows in one leap, over the lane between.
       delta = { dx: 0, drow: -DASH_ROWS, dash: true }
       this.facing = 'up'
@@ -2158,6 +2265,7 @@ class HedgehogCrossing implements ArcadeGameInstance {
     if (!hop) return
     this.hop = hop
     if (delta.dash) {
+      if(this.dashCool>0)this.dashReserve=false
       this.dashCool = DASH_COOLDOWN
       this.sound.play('shoot')
       this.fx.burst(this.hx, rowY(this.row) + TILE / 2, this.fxRng, {
@@ -2504,6 +2612,7 @@ class HedgehogCrossing implements ArcadeGameInstance {
       start: false,
     }
     const frame: InputFrame = { held, pressed: { ...held } }
+    if(this.big)return this.big.pilot()
     if (this.hop || this.hopWait > 0 || this.dead > 0) return frame
     if (this.row === MEDIAN_ROW && this.pigeons?.ticks) return frame
     const drift = isCreek(this.row) ? this.laneAt(this.row)!.vx * HOP_TICKS : 0
@@ -2597,6 +2706,7 @@ class HedgehogCrossing implements ArcadeGameInstance {
       for (const t of lane.things) behaviour.draw(g, lane, t, this.tick)
     }
     this.renderHeronShadow(g)
+    if(this.pantry.sniffer)renderSniffer(g,this.lanes,this.tick)
     this.renderBurrows(g)
     this.renderSnakes(g)
     this.renderHoglets(g)
@@ -2625,6 +2735,7 @@ class HedgehogCrossing implements ArcadeGameInstance {
       })
     }
     vignette(g, W, H, 0.28)
+    if(this.level>=21&&this.level<=25)renderLantern(g,this.hx,rowY(this.row)+TILE/2,!!this.pantry.lantern)
     this.renderHud(g)
   }
 
@@ -3367,9 +3478,9 @@ class HedgehogCrossing implements ArcadeGameInstance {
       g.fillRect(gx + Math.round((gw * i) / 6), base + 12, 1, 8)
     }
     // Bristle Dash: B, and a gauge that fills over the cooldown.
-    const dashReady = this.dashCool <= 0
+    const dashReady = this.dashCool <= 0 || this.dashReserve
     const dx = gx + gw + 7
-    drawText(g, 'B', dx, base + 12, {
+    drawText(g, this.dashReserve ? 'B+' : 'B', dx, base + 12, {
       color: dashReady ? RAMPS.gold[3] : RAMPS.steel[3],
       outline: INK,
     })

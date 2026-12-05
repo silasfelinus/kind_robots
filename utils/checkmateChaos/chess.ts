@@ -199,7 +199,15 @@ function path(from: number, to: number): number[] {
   return result
 }
 
-function castleMove(pos: Position, right: CastleRight): Move | null {
+export function castleMove(
+  pos: Position,
+  right: CastleRight,
+  attack: (
+    position: Position,
+    target: number,
+    by: number,
+  ) => boolean = underAttack,
+): Move | null {
   if (right.color !== pos.t) return null
   const from = pos.b.indexOf(kingPiece(pos.t))
   const rank = home(pos.t)
@@ -212,18 +220,18 @@ function castleMove(pos: Position, right: CastleRight): Move | null {
   for (const sq of [...kingPath, ...rookPath]) {
     if (sq !== from && sq !== right.rook && pos.b[sq] !== '.') return null
   }
-  if (inCheck(pos)) return null
+  if (attack(pos, from, -pos.t)) return null
   const transit = { ...pos, b: pos.b.slice() }
   transit.b[from] = '.'
   for (const sq of kingPath.slice(1, -1)) {
-    if (underAttack(transit, sq, -pos.t)) return null
+    if (attack(transit, sq, -pos.t)) return null
   }
   const move: Move = { from, to, castle: right.side }
-  if (inCheck(applyUnchecked(pos, move), pos.t)) return null
+  if (attack(applyUnchecked(pos, move), to, -pos.t)) return null
   return move
 }
 
-function applyUnchecked(pos: Position, move: Move): Position {
+export function applyUnchecked(pos: Position, move: Move): Position {
   const { from, to, promotion, castle, enPassant } = move
   const piece = pos.b[from]!
   const rights = pos.rights.filter(

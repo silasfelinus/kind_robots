@@ -139,9 +139,13 @@ export async function registerCandidates(
 }
 
 /**
- * `approve` is a person's pick in the review queue: it also marks the candidate
- * liked, which is the visual approval Space Couch asks for before a chosen
- * render replaces a shipped one. A machine choice never passes it.
+ * `approve` is a person's choice on the Art Slots page, in Review or Browse:
+ * choosing a render and approving it are one decision, so it also marks the
+ * candidate liked. That is the visual approval Space Couch asks for before a
+ * chosen render replaces a shipped one, and what Conductor waits for before it
+ * delivers a choice into a game. The slot's earlier choice stops being liked,
+ * so a slot has one liked render: the person's current choice. A machine
+ * choice never passes it.
  */
 export async function selectCandidate(
   slotId: number,
@@ -162,11 +166,16 @@ export async function selectCandidate(
       'That candidate was removed as a duplicate; restore it from the Recycle Bin first.',
     )
   return prisma.$transaction(async (tx) => {
-    if (approve)
+    if (approve) {
+      await tx.artCandidate.updateMany({
+        where: { slotId, verdict: 'liked', NOT: { id: candidate.id } },
+        data: { verdict: 'none' },
+      })
       await tx.artCandidate.update({
         where: { id: candidate.id },
         data: { verdict: 'liked' },
       })
+    }
     return tx.artSlot.update({
       where: { id: slotId },
       data: {

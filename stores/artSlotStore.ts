@@ -158,6 +158,13 @@ export const useArtSlotStore = defineStore('artSlotStore', () => {
     await load()
   }
 
+  function markChosen(slot: ArtSlot, candidate: ArtSlotCandidate): void {
+    for (const other of slot.candidates)
+      if (other.verdict === 'liked') other.verdict = 'none'
+    slot.selectedArtImageId = candidate.artImageId
+    candidate.verdict = 'liked'
+  }
+
   async function choose(
     slot: ArtSlot,
     candidate: ArtSlotCandidate,
@@ -167,11 +174,14 @@ export const useArtSlotStore = defineStore('artSlotStore', () => {
     try {
       const res = await performFetch(`/api/art/slots/${slot.id}/select`, {
         method: 'POST',
-        body: JSON.stringify({ artImageId: candidate.artImageId }),
+        body: JSON.stringify({
+          artImageId: candidate.artImageId,
+          approve: true,
+        }),
       })
       if (!res.success)
         throw new Error(res.message || 'Could not choose that image.')
-      slot.selectedArtImageId = candidate.artImageId
+      markChosen(slot, candidate)
       return true
     } catch (error) {
       errorMessage.value =
@@ -258,8 +268,7 @@ export const useArtSlotStore = defineStore('artSlotStore', () => {
       })
       if (!res.success)
         throw new Error(res.message || 'Could not choose that image.')
-      slot.selectedArtImageId = candidate.artImageId
-      candidate.verdict = 'liked'
+      markChosen(slot, candidate)
       if (!pickedSlotIds.value.includes(slot.id)) {
         pickedSlotIds.value = [...pickedSlotIds.value, slot.id]
         reviewCounts.value = {

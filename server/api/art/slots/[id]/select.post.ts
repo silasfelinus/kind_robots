@@ -1,8 +1,8 @@
 // /server/api/art/slots/[id]/select.post.ts
 //
 // Choose which candidate an art slot uses. Body: { artImageId, approve? }
-// `approve: true` is a person's pick in the review queue and also marks the
-// candidate liked.
+// `approve: true` is a person's choice on the Art Slots page and also marks the
+// candidate liked: one choice, one decision. A machine default leaves it out.
 import { createError, defineEventHandler, getRouterParam, readBody } from 'h3'
 import { errorHandler } from '../../../../utils/error'
 import { requireMachineUser } from '../../../../utils/authGuard'

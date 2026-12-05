@@ -125,27 +125,48 @@ for (const spent of [
 }
 // Two or more with nothing chosen needs a person.
 assert.equal(slotReviewState(unchosen, pair), 'needs-choice')
-// A choice made after every render settles the slot ...
+// One choice is one decision (Silas, 2026-12-04 PT: "we should not have two
+// selections. one choice, one decision, that's all that's needed"). A person's
+// choice selects the render and marks it liked together, and settles the slot ...
 const chosen = { selectedArtImageId: 10, selectedAt: '2026-11-14T00:00:00Z' }
-assert.equal(slotReviewState(chosen, pair), 'chosen')
+const decided = [r(10, '2026-11-12T00:00:00Z', 'liked'), pair[1]!]
+assert.equal(slotReviewState(chosen, decided), 'chosen')
 assert.equal(
-  slotReviewState({ selectedArtImageId: 10, selectedAt: null }, pair),
+  slotReviewState({ selectedArtImageId: 10, selectedAt: null }, decided),
   'chosen',
 )
 // ... until a render arrives after it,
 assert.equal(
-  slotReviewState(chosen, [...pair, r(30, '2026-11-15T00:00:00Z')]),
+  slotReviewState(chosen, [...decided, r(30, '2026-11-15T00:00:00Z')]),
   'new-renders',
 )
-// or the chosen image is recycled while other choices remain.
+// or the chosen image is recycled or rejected while other choices remain.
+for (const gone of [
+  r(10, '2026-11-12T00:00:00Z', 'liked', false),
+  r(10, '2026-11-12T00:00:00Z', 'rejected'),
+])
+  assert.equal(
+    slotReviewState(chosen, [
+      gone,
+      r(20, '2026-11-13T00:00:00Z'),
+      r(30, '2026-11-13T00:00:00Z'),
+    ]),
+    'needs-choice',
+  )
+// A render a machine selected as a default is nobody's decision: the slot
+// still needs a person, with or without a later render, and a like on some
+// other render does not decide it either.
+assert.equal(slotReviewState(chosen, pair), 'needs-choice')
 assert.equal(
-  slotReviewState(chosen, [
-    r(10, '2026-11-12T00:00:00Z', 'none', false),
-    r(20, '2026-11-13T00:00:00Z'),
-    r(30, '2026-11-13T00:00:00Z'),
-  ]),
+  slotReviewState(chosen, [...pair, r(30, '2026-11-15T00:00:00Z')]),
   'needs-choice',
 )
+assert.equal(
+  slotReviewState(chosen, [pair[0]!, r(20, '2026-11-13T00:00:00Z', 'liked')]),
+  'needs-choice',
+)
+// With one render there is still nothing to choose between.
+assert.equal(slotReviewState(chosen, [pair[0]!]), 'nothing-to-choose')
 assert.deepEqual(
   (['nothing-to-choose', 'needs-choice', 'new-renders', 'chosen'] as const).map(
     slotNeedsReview,
@@ -255,12 +276,14 @@ assert.equal(
   slotChoice(chosenSlot, [choiceCandidate(20, 120, 'liked')]).reviewState,
   'nothing-to-choose',
 )
-// A machine or Browse choice is a choice, but not a person's approval.
-assert.equal(
-  slotChoice(chosenSlot, [choiceCandidate(10, 110), choiceCandidate(20, 120)])
-    .approved,
-  false,
-)
+// A machine's default selection is not a person's decision: it is not
+// approved, and the slot is still waiting for one.
+const machineDefault = slotChoice(chosenSlot, [
+  choiceCandidate(10, 110),
+  choiceCandidate(20, 120),
+])
+assert.equal(machineDefault.approved, false)
+assert.equal(machineDefault.reviewState, 'needs-choice')
 // A chosen render that was recycled or rejected leaves nothing to deliver.
 for (const gone of [
   choiceCandidate(20, 120, 'none', false),
@@ -309,8 +332,8 @@ for (const statement of sql
   )
 }
 
-// The queue is built from the shared rule, and only a person's review pick
-// approves: the select route passes `approve` through, defaulting to off.
+// The queue is built from the shared rule, and only a person's choice on the
+// page approves: the select route passes `approve` through, defaulting to off.
 assert.match(util, /slotReviewState\(slot, candidatesBySlot/)
 assert.match(util, /choosableCandidates\(/)
 assert.match(util, /approve = false/)
@@ -325,12 +348,29 @@ assert.match(
 )
 const store = readFileSync('stores/artSlotStore.ts', 'utf8')
 assert.match(store, /\/api\/art\/slots\/review\?/)
-assert.match(store, /approve: true/)
+// Every way a person chooses is the whole decision: Browse's Use and Review's
+// pick both select and approve in the one request, and show it once it is saved.
+const selectCalls = store.split('/select`').slice(1)
+assert.equal(selectCalls.length, 2)
+for (const call of selectCalls) {
+  const body = call.slice(0, call.indexOf('catch (error)'))
+  assert.match(body, /approve: true/)
+  assert.match(body, /markChosen\(slot, candidate\)/)
+}
+// The slot then has one liked render, on the page as in the database.
+assert.match(
+  store,
+  /function markChosen[\s\S]*?other\.verdict = 'none'[\s\S]*?candidate\.verdict = 'liked'/,
+)
+assert.match(
+  util,
+  /if \(approve\) \{[\s\S]*?updateMany\(\{\s*where: \{ slotId, verdict: 'liked', NOT: \{ id: candidate\.id \} \},\s*data: \{ verdict: 'none' \}/,
+)
 // A pick moves on at once; the choice is stored only after the server agrees.
 assert.ok(
   store.indexOf('stepReview(1)') <
     store.indexOf(
-      'slot.selectedArtImageId = candidate.artImageId',
+      'markChosen(slot, candidate)',
       store.indexOf('async function pick('),
     ),
 )
@@ -347,5 +387,13 @@ for (const marker of [
 ])
   assert.ok(page.includes(marker), marker)
 assert.doesNotMatch(page, /\$fetch|localStorage/)
+// Browse has no second step: no separate like, and Use stays available on an
+// automatic pick so one click confirms it.
+assert.doesNotMatch(page, /aria-label="Like"|kind-icon:heart/)
+assert.match(
+  page,
+  /isSaving \|\| !candidate\.isActive \|\| isChosen\(slot, candidate\)/,
+)
+assert.match(page, /'Chosen' : 'Auto pick'/)
 
 console.log('art slots: ok')

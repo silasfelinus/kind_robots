@@ -131,6 +131,11 @@
           class="btn btn-xs btn-ghost"
           @click="showDeck = !showDeck"
         >
+          <img
+            :src="art('deckbuilding/cards/player-back')"
+            alt=""
+            class="h-6 w-4 rounded-sm object-cover"
+          />
           {{ showDeck ? 'Actions' : 'Deck / tiers' }}
         </button>
         <button v-if="finished" class="btn btn-sm btn-primary" @click="restart">

@@ -816,14 +816,20 @@ assert.equal(
   const saved = parseTarotAccountSave({
     ...emptyTarotSave(),
     quests: {
-      evergreen: { counts: { 'reading-kept': 4, 'unrelated': 99 }, claimed: ['ever-journal'] },
+      evergreen: {
+        counts: { 'reading-kept': 4, unrelated: 99 },
+        claimed: ['ever-journal'],
+      },
       stars: 2,
     },
   })
   assert.equal(saved.quests?.evergreen.counts['reading-kept'], 4)
   assert.equal(saved.quests?.evergreen.counts.unrelated, undefined)
   assert.equal(saved.quests?.stars, 2)
-  assert.deepEqual(parseTarotAccountSave(JSON.stringify(saved)).quests, saved.quests)
+  assert.deepEqual(
+    parseTarotAccountSave(JSON.stringify(saved)).quests,
+    saved.quests,
+  )
   assert.equal(parseTarotAccountSave({ version: 1 }).quests, null)
 }
 

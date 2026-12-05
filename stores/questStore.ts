@@ -95,5 +95,15 @@ export const useQuestStore = defineStore('quests', () => {
   const claimable = (game: string): number =>
     board(game).filter((row) => row.complete && !row.claimed).length
 
-  return { states, load, record, board, claim, stars, claimable, snapshot, restore }
+  return {
+    states,
+    load,
+    record,
+    board,
+    claim,
+    stars,
+    claimable,
+    snapshot,
+    restore,
+  }
 })

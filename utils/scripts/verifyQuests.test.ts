@@ -328,6 +328,9 @@ assert.equal(tarot.evergreen.length, 5)
 const tarotSource = sources['tarot-studio']!
 assert.match(tarotSource, /quests.snapshot\(TAROT_QUEST_GAME\)/)
 assert.match(tarotSource, /quests.restore\(TAROT_QUEST_GAME, save.quests\)/)
-assert.match(read('pages/play/tarot.vue'), /<kr-quest-board[\s\S]*?game="tarot-studio"/)
+assert.match(
+  read('pages/play/tarot.vue'),
+  /<kr-quest-board[\s\S]*?game="tarot-studio"/,
+)
 
 console.log('Shared quests verified.')

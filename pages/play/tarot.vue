@@ -335,7 +335,11 @@ onBeforeUnmount(() => {
             aria-label="Quests"
             @click="view = 'quests'"
           >
-            <img :src="TAROT_STAR_MARK.src" alt="" class="size-4 rounded-full" />
+            <img
+              :src="TAROT_STAR_MARK.src"
+              alt=""
+              class="size-4 rounded-full"
+            />
             <span v-if="questCount">{{ questCount }}</span>
           </button>
           <button
@@ -1119,9 +1123,17 @@ onBeforeUnmount(() => {
       class="kr-panes grid-cols-1 p-2 sm:p-3"
       aria-label="Kind Tarot quests"
     >
-      <div class="kr-pane-scroll rounded-2xl border border-primary/30 bg-base-100/90 p-3" tabindex="0">
-        <h2 class="mb-2 font-serif text-2xl text-primary">Small acts, bright stars</h2>
-        <p class="mb-3 text-sm">Quest stars track your reflections. Moonbeams and packs remain in your collection.</p>
+      <div
+        class="kr-pane-scroll rounded-2xl border border-primary/30 bg-base-100/90 p-3"
+        tabindex="0"
+      >
+        <h2 class="mb-2 font-serif text-2xl text-primary">
+          Small acts, bright stars
+        </h2>
+        <p class="mb-3 text-sm">
+          Quest stars track your reflections. Moonbeams and packs remain in your
+          collection.
+        </p>
         <kr-quest-board game="tarot-studio" @claimed="store.noteQuestClaimed" />
       </div>
     </section>

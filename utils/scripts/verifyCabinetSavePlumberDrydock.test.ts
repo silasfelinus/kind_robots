@@ -5,9 +5,17 @@ import {
   DRYDOCK_ROLL,
   enclosedPipeRooms,
   parseStage,
+  SOLID_EMPTY,
+  SOLID_GROUND,
+  SOLID_SLOPE_UP,
+  SOLID_WATER,
   TILE,
 } from '../arcade/games/savePlumberLevels'
-import { HERO_TALL, PlumberRun } from '../arcade/games/savePlumberPreview'
+import {
+  CAPTAIN_ARENA,
+  HERO_TALL,
+  PlumberRun,
+} from '../arcade/games/savePlumberPreview'
 import { readPlumberFile } from '../arcade/games/savePlumberSave'
 import { emptyInput, type ArcadeButton } from '../arcade/types'
 
@@ -200,3 +208,82 @@ assert.equal(campaign.gurgle, null)
 assert.ok(campaign.gurgleWaiting)
 
 console.log('Tidal Drydock: under-keel pipe, Gear, return and Gurgle wait OK')
+
+const captain = new PlumberRun(options, { customLevel: def })
+const arena = CAPTAIN_ARENA
+const floor = arena.floorRow * TILE
+const boss = captain.boss!
+assert.equal(boss.kind, 'anchor')
+captain.mode = 'play'
+captain.hero.x = center(arena.refill)
+captain.hero.y = floor - HERO_TALL
+captain.hero.vx = captain.hero.vy = 0
+frame(captain)
+assert.ok(captain.locked)
+assert.equal(captain.captainPhase, 1)
+const waitRecovery = () => {
+  // Each attack starts from the safe western shelf; wait for the actual tell
+  // and swing, rather than setting health or invoking the damage method.
+  for (let i = 0; i < 360 && boss.state !== 'recover'; i++) frame(captain)
+  assert.equal(boss.state, 'recover')
+}
+const strike = () => {
+  // Local phase fixture positions the hero at the western edge of wrench
+  // reach; input, collision, health and phase changes are real.
+  captain.hero.x = boss.x - 60
+  captain.hero.y = floor - HERO_TALL
+  captain.hero.vx = captain.hero.vy = 0
+  captain.facing = 1
+  frame(captain, [], ['x'])
+}
+waitRecovery()
+strike()
+assert.equal(boss.hp, 2)
+assert.equal(captain.captainPhase, 2)
+assert.equal(
+  captain.solidAt(arena.ramp, arena.floorRow - 1),
+  SOLID_SLOPE_UP,
+)
+assert.equal(
+  captain.solidAt(arena.ramp + 1, arena.floorRow - 1),
+  SOLID_GROUND,
+)
+captain.hero.x = center(arena.refill)
+captain.hero.y = floor - HERO_TALL
+captain.hero.vx = captain.hero.vy = 0
+frame(captain)
+const beforeDrift = captain.hero.x
+for (let i = 0; i < 8; i++) frame(captain)
+assert.ok(captain.hero.x < beforeDrift, 'tilt pushes west')
+waitRecovery()
+strike()
+assert.equal(boss.hp, 1)
+assert.equal(captain.captainPhase, 3)
+assert.equal(captain.solidAt(arena.ramp, arena.floorRow - 1), SOLID_EMPTY)
+assert.equal(
+  captain.solidAt(arena.floodFrom, arena.floorRow - 1),
+  SOLID_WATER,
+)
+assert.equal(
+  captain.seaCurrentAt(center(arena.floodFrom), floor - 8),
+  arena.push,
+)
+captain.hero.x = center(arena.refill)
+captain.hero.y = floor - HERO_TALL
+captain.hero.vx = captain.hero.vy = 0
+frame(captain)
+assert.equal(captain.power, 'tidecoat')
+waitRecovery()
+strike()
+assert.equal(boss.hp, 0)
+assert.equal(captain.captainPhase, 4)
+assert.equal(
+  captain.solidAt(arena.floodFrom, arena.floorRow - 1),
+  SOLID_EMPTY,
+)
+assert.equal(captain.seaCurrents.length, 0)
+for (let i = 0; i < 300 && String(captain.mode) === 'play'; i++)
+  frame(captain)
+assert.equal(captain.mode, 'clear')
+assert.equal(captain.deaths, 0)
+console.log('Tidal Drydock captain: anchor, tilted deck and flood phases OK')

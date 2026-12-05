@@ -641,6 +641,16 @@ type Boss = {
 export const HERO_TALL = TALL
 export const HERO_HALF = HALF
 
+export const CAPTAIN_ARENA = {
+  ramp: 417,
+  downRamp: 423,
+  floodFrom: 427,
+  floodTo: 438,
+  refill: 413,
+  floorRow: 21,
+  push: -0.65,
+} as const
+
 export const BOSUN_DRAIN = {
   from: BULWARK.boss - 3,
   to: BULWARK.cols - 3,
@@ -982,6 +992,8 @@ export class PlumberRun implements ArcadeGameInstance {
   /** Ordered relief valves in Madame Pressure's final phase. */
   pressureRelief = 0
   private pressureRefill: Pickup | null = null
+  captainPhase = 0
+  private captainRefill: Pickup | null = null
   waves: Wave[] = []
   cargo: Cargo[] = []
   soot: Soot[] = []
@@ -2200,6 +2212,8 @@ export class PlumberRun implements ArcadeGameInstance {
     this.boss = null
     this.pressureRelief = 0
     this.pressureRefill = null
+    this.captainPhase = 0
+    this.captainRefill = null
     this.bossLine = null
     this.locked = false
     let lift = 0
@@ -3554,6 +3568,7 @@ export class PlumberRun implements ArcadeGameInstance {
     if (this.updateBulwarkShaft()) return
     if (this.boss) this.updateBoss(prevBottom)
     this.updateBosunDrain()
+    this.updateCaptainArena()
     this.updateCheckpoints()
     if (hero.y > this.stage.rows * TILE + 40) return this.die()
     if (
@@ -6631,6 +6646,72 @@ export class PlumberRun implements ArcadeGameInstance {
     }
   }
 
+  private get captainArena(): boolean {
+    return this.stage.code === '2-4' && this.locked && !this.autopilot
+  }
+
+  private updateCaptainArena() {
+    const boss = this.boss
+    if (!this.captainArena || !boss) return
+    const arena = CAPTAIN_ARENA
+    const phase = 4 - boss.hp
+    if (phase !== this.captainPhase) {
+      this.captainPhase = phase
+      const row = arena.floorRow - 1
+      // Raise the middle deck, then settle it before flooding.
+      for (let col = arena.ramp; col <= arena.downRamp; col++) {
+        const tile =
+          phase !== 2
+            ? SOLID_EMPTY
+            : col === arena.ramp
+              ? SOLID_SLOPE_UP
+              : col === arena.downRamp
+                ? SOLID_SLOPE_DOWN
+                : SOLID_GROUND
+        this.setSolid(col, row, tile)
+      }
+      for (let y = row - 1; y <= row; y++)
+        for (let col = arena.floodFrom; col <= arena.floodTo; col++)
+          this.setSolid(col, y, phase === 3 ? SOLID_WATER : SOLID_EMPTY)
+      this.seaCurrents =
+        phase === 3
+          ? [
+              {
+                from: arena.floodFrom,
+                to: arena.floodTo,
+                top: row - 1,
+                bottom: row,
+                push: arena.push,
+              },
+            ]
+          : []
+      if (phase === 2) {
+        this.sound.play('warn')
+        this.taunt('The deck tilts! Fight the westward tide!')
+      }
+      if (phase === 3) {
+        this.sound.play('boom')
+        this.taunt('The dock floods! Tidecoat on the dry shelf!')
+      }
+    }
+    if (phase === 2 && this.ground && this.power !== 'ballast')
+      this.moveX(this.hero, HALF, TALL, arena.push)
+    if (
+      phase === 3 &&
+      this.power !== 'tidecoat' &&
+      (!this.captainRefill || this.captainRefill.taken)
+    ) {
+      this.captainRefill = {
+        x: (arena.refill + 0.5) * TILE,
+        y: boss.floor - 8,
+        kind: 'tidecoat',
+        taken: false,
+      }
+      this.pickups.push(this.captainRefill)
+    }
+    if (phase === 4 && this.captainRefill) this.captainRefill.taken = true
+  }
+
   private get bosunArena(): boolean {
     return this.stage.code === '2-f' && this.locked && !this.autopilot
   }
@@ -6679,7 +6760,7 @@ export class PlumberRun implements ArcadeGameInstance {
         return
       case 'walk': {
         boss.dir = hero.x < boss.x ? -1 : 1
-        const step = this.bosunArena
+        const step = this.bosunArena || this.captainArena
           ? 0
           : boss.kind === 'flange'
             ? boss.hp > 1
@@ -6697,7 +6778,8 @@ export class PlumberRun implements ArcadeGameInstance {
         if (boss.timer <= 0) {
           boss.state = 'tell'
           boss.timer = boss.kind === 'chime' ? 80 : 60
-          if (boss.kind === 'flange') this.sound.play('warn')
+          if (boss.kind === 'flange' || this.captainArena)
+            this.sound.play('warn')
           if (boss.kind === 'burrow')
             boss.x = Math.max(left, Math.min(right, hero.x))
           if (boss.kind === 'spigot') {
@@ -6755,7 +6837,8 @@ export class PlumberRun implements ArcadeGameInstance {
         } else if (boss.timer <= 0) {
           if (this.pressureCastle && boss.hp === 2) boss.y = boss.floor
           boss.state = 'recover'
-          boss.timer = boss.kind === 'flange' ? 240 : 120
+          boss.timer =
+            boss.kind === 'flange' ? 240 : this.captainArena ? 180 : 120
           if (boss.kind === 'spigot')
             this.waves.push(
               { x: boss.x - 26, y: boss.y, dir: -1 },
@@ -11387,6 +11470,34 @@ export class PlumberRun implements ArcadeGameInstance {
         10,
         '#ffd790',
       )
+    }
+    if (this.captainArena && boss.hp > 0) {
+      const arena = CAPTAIN_ARENA
+      const labels = ['ANCHOR', 'ANCHOR', 'TILTED DECK · ←', 'FLOOD · ←']
+      this.text(
+        g,
+        labels[this.captainPhase] ?? 'ANCHOR',
+        boss.home,
+        boss.floor - 106,
+        10,
+        '#99f5ff',
+      )
+      if (boss.state === 'tell') {
+        g.strokeStyle = '#ffe08a'
+        g.lineWidth = 3
+        g.beginPath()
+        g.arc(boss.x + boss.dir * 28, boss.y - 32, 16, 0, Math.PI * 2)
+        g.stroke()
+      }
+      if (this.captainPhase === 3)
+        this.text(
+          g,
+          'TIDECOAT',
+          (arena.refill + 0.5) * TILE,
+          boss.floor - 24,
+          10,
+          '#99f5ff',
+        )
     }
     if (this.pressureCastle && this.locked && boss.hp > 0) {
       const warning = boss.state === 'tell'

@@ -2,6 +2,7 @@
 contentType: tab
 channelKey: admin
 tabKey: adverts
+parentTabKey: retired
 label: Advert Studio
 title: Advert Studio
 subtitle: Social posters for every Play game

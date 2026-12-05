@@ -868,7 +868,7 @@ export const DEEPHEART: PlaybookKitSpec = {
   premise:
     'Three inhabited levels separate daylight from the living heart of the mountain. Delvers can fight or bargain with the people below, then confront the strangely human-faced fairy court that turned class, debt and old family scandals into laws of nature.',
   tier: 'saga',
-  route: '/admin/deepheart',
+  route: '/play/deepheart',
   theme: 'deepheart',
   artPromptsComplete: true,
   achievementArt: DEEPHEART_ACHIEVEMENT_ART,

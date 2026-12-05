@@ -59,7 +59,7 @@ tutorial:
       body: >-
         Rebel Button is a button you are told not to press; each press changes
         its message and adds to a click leaderboard. Daily Dream project
-        management now lives in Admin.
+        management now lives in Admin > Retired.
       image: /images/channels/play/button.webp
 # Stage 3 backdrop art, resolved by slug via /api/art/backdrop/<page>-<variant>.
 # The route finds the completed ArtJob for this page and redirects to its

@@ -7,10 +7,9 @@ import {
 } from 'h3'
 import prisma from '~/server/utils/prisma'
 import {
-  canReadArtImage,
-  getMediaViewerAccessContext,
-} from '~/server/utils/artImageAccess'
-import { DEEPHEART_ART_IDS } from '~/utils/deepheart/renderedArt'
+  DEEPHEART_ART_IDS,
+  isPublicDeepheartArt,
+} from '~/utils/deepheart/renderedArt'
 
 const approvedIds = new Set(Object.values(DEEPHEART_ART_IDS))
 const IMAGE_TYPES: Record<string, string> = {
@@ -28,34 +27,21 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 404, statusMessage: 'Art not found' })
   }
 
-  // The Deepheart preview is admin-only. Predictable ArtImage IDs must not
-  // turn private assets into public media, and mature art stays separate.
-  const access = await getMediaViewerAccessContext(event)
-  if (!access.isAdmin) {
-    throw createError({ statusCode: 404, statusMessage: 'Art not found' })
-  }
-
   const image = await prisma.artImage.findUnique({
     where: { id },
     select: {
-      userId: true,
+      id: true,
       isActive: true,
-      isPublic: true,
       isMature: true,
       imagePath: true,
       fileType: true,
     },
   })
-  if (
-    !image ||
-    image.isActive === false ||
-    image.isMature === true ||
-    !canReadArtImage(image, access)
-  ) {
+  if (!image || !isPublicDeepheartArt(image)) {
     throw createError({ statusCode: 404, statusMessage: 'Art not found' })
   }
 
-  setHeader(event, 'Cache-Control', 'private, max-age=3600')
+  setHeader(event, 'Cache-Control', 'public, max-age=300')
   setHeader(event, 'X-Content-Type-Options', 'nosniff')
   if (image.imagePath?.startsWith('/images/')) {
     return sendRedirect(event, image.imagePath, 302)

@@ -306,9 +306,8 @@ const MAIN_GAMES: AchievementGame[] = [
     key: 'deepheart',
     title: 'Deepheart',
     section: 'deepheart',
-    route: '/admin/deepheart',
+    route: '/play/deepheart',
     arcade: false,
-    adminOnly: true,
     main: true,
   },
   {

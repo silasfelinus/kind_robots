@@ -12,6 +12,11 @@ export type ProjectPlacement = {
 }
 
 export const PROJECT_PLACEMENTS: Record<string, ProjectPlacement> = {
+  deepheart: {
+    channelKey: 'arcade',
+    tabKey: 'deepheart',
+    route: '/play/deepheart',
+  },
   superfamous: {
     channelKey: 'arcade',
     tabKey: 'superfamous',
@@ -295,10 +300,9 @@ export const PROJECT_PLACEMENTS: Record<string, ProjectPlacement> = {
     tabKey: 'academy',
     route: '/academy',
   },
-  // Silas, 2026-11-14: Brainstorm is a project, not a Play game. The riff-board
-  // superseded the retired admin idea workbench and took over /brainstorm.
+  // Brainstorm stays reachable from its original URL on the Retired shelf.
   brainstorm: {
-    channelKey: 'projects',
+    channelKey: 'admin',
     tabKey: 'brainstorm',
     route: '/brainstorm',
   },

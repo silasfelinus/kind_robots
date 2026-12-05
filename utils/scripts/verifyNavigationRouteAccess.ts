@@ -730,18 +730,20 @@ const storybookNav = readFileSync(
   'utf8',
 )
 const storybookPage = readFileSync('content/storybook.md', 'utf8')
-// Silas, 2026-11-14: Brainstorm is a project, not a Play game, and the
-// riff-board superseded the retired admin idea workbench at /brainstorm.
+// Brainstorm is retired from navigation, but its direct route remains available.
 assert.deepEqual(PROJECT_PLACEMENTS.brainstorm, {
-  channelKey: 'projects',
+  channelKey: 'admin',
   tabKey: 'brainstorm',
   route: '/brainstorm',
 })
 const brainstormProjectTab = readFileSync(
-  'content/channels/projects/brainstorm-party.md',
+  'content/channels/admin/retired/brainstorm-party.md',
   'utf8',
 )
-assert.match(brainstormProjectTab, /^channelKey: projects$/m)
+assert.match(brainstormProjectTab, /^channelKey: admin$/m)
+assert.match(brainstormProjectTab, /^parentTabKey: retired$/m)
+assert.match(brainstormProjectTab, /^allowDirectAccess: true$/m)
+assert.equal(existsSync('content/channels/projects/brainstorm-party.md'), false)
 assert.match(brainstormProjectTab, /^tabKey: brainstorm$/m)
 assert.match(brainstormProjectTab, /^route: \/brainstorm$/m)
 assert.doesNotMatch(brainstormProjectTab, /^requiredRole:/m)

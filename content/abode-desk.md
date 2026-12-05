@@ -6,7 +6,7 @@ description: Send Bespoke Abode item, style and feature requests straight to the
 tooltip: Ask for a new Bespoke Abode piece, style or feature; requests go straight to the roadmap.
 icon: kind-icon:home
 image: /bespoke-abode/items/kawaii-bunny-armchair.webp
-channelKey: projects
+channelKey: admin
 tabKey: abode-desk
 route: /abode-desk
 loadingMessage: Opening the Request Desk...

@@ -136,6 +136,19 @@ assert.match(featuredHome, /v-else-if="featureArt\(feature\)"/)
 assert.match(featuredHome, /v-else\s+class="flex h-full items-center/)
 
 assert.match(nav('admin/retired'), /\nsort: 9999\n/)
+for (const key of ['abode-desk', 'brainstorm-party']) {
+  const retired = nav(`admin/retired/${key}`)
+  assert.match(retired, /\nchannelKey: admin\n/)
+  assert.match(retired, /\nparentTabKey: retired\n/)
+  assert.equal(existsSync(`content/channels/projects/${key}.md`), false)
+}
+assert.match(nav('arcade/deepheart'), /\nroute: \/play\/deepheart\n/)
+assert.doesNotMatch(nav('arcade/deepheart'), /\nrequiredRole: ADMIN\n/)
+assert.match(nav('admin/deepheart'), /\nnavigation: false\n/)
+assert.match(
+  read('pages/play/tarot.vue'),
+  /v-if="userStore\.isAdmin"\s+to="\/admin\/tarot"/,
+)
 assert.match(nav('admin/zuzu-lair'), /\nroute: \/admin\/zuzu-lair\n/)
 assert.equal(existsSync('pages/play/zuzu-lair.vue'), false)
 assert.equal(existsSync('pages/admin/zuzu-lair.vue'), true)
@@ -184,6 +197,14 @@ assert.equal(existsSync('content/channels/projects/daily-pitches.md'), false)
 assert.match(nav('admin/daily-pitches'), /\nchannelKey: admin\n/)
 assert.match(nav('admin/daily-pitches'), /\nrequiredRole: ADMIN\n/)
 for (const key of [
+  'project-progress',
+  'arcade-audio',
+  'site-stats',
+  'adverts',
+  'daily-pitches',
+  'tarot',
+  'comic-studio',
+  'zuzu-lair',
   'coat-dance',
   'zuzu-world',
   'zuzu-pinball-workshop',

@@ -96,7 +96,7 @@ const bundle = await build({
     {
       name: 'memory-choking-browser',
       setup(builder) {
-        builder.onLoad({ filter: /\.vue$/ }, ({ path: filename }) => {
+        builder.onLoad({ filter: /\.vue$/, namespace: 'file' }, ({ path: filename }) => {
           const source = readFileSync(filename, 'utf8')
           const { descriptor, errors } = parse(source, { filename })
           assert.deepEqual(errors, [])

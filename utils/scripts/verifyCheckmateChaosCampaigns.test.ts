@@ -38,7 +38,9 @@ for (const campaign of CAMPAIGNS) {
     assert.ok(encounter.rewardChoices.every((id) => cardById(id)))
     const goal = encounter.objective
     if (goal.kind === 'checkmate') continue
-    const witness = moves.find((move) => moveKey(move) === moveKey(goal.witness))
+    const witness = moves.find(
+      (move) => moveKey(move) === moveKey(goal.witness),
+    )
     assert.ok(witness, encounter.id)
     const next = applyMove(position, witness)
     if (goal.kind === 'mate-in-one') {
@@ -58,10 +60,18 @@ for (const campaign of CAMPAIGNS) {
   }
 }
 assert.equal(ids.size, 15)
-assert.ok(CAMPAIGNS.some((world) =>
-  world.chapters.some((encounter) => encounter.scenario === 'pawn-after-move'),
-))
-assert.ok(CAMPAIGNS.some((world) =>
-  world.chapters.some((encounter) => encounter.scenario === 'alternate-destination'),
-))
+assert.ok(
+  CAMPAIGNS.some((world) =>
+    world.chapters.some(
+      (encounter) => encounter.scenario === 'pawn-after-move',
+    ),
+  ),
+)
+assert.ok(
+  CAMPAIGNS.some((world) =>
+    world.chapters.some(
+      (encounter) => encounter.scenario === 'alternate-destination',
+    ),
+  ),
+)
 console.log('Checkmate Chaos campaign content fixtures passed')

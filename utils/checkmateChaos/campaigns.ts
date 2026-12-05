@@ -46,8 +46,7 @@ type Campaign = {
 }
 
 const artRoot = '/images/chessweeper/'
-const classic =
-  'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'
+const classic = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'
 
 export const CAMPAIGN_VERSION = 1
 
@@ -62,9 +61,11 @@ export const CAMPAIGNS: readonly Campaign[] = [
       {
         id: 'first-sprinkle',
         title: 'The First Sprinkle',
-        opening: 'A sugar-glass queen waits for your signal. End the duel in one move.',
+        opening:
+          'A sugar-glass queen waits for your signal. End the duel in one move.',
         success: 'The court erupts in a hail of sugared confetti.',
-        failure: 'The crown slips away. Find the square that closes every escape.',
+        failure:
+          'The crown slips away. Find the square that closes every escape.',
         fen: '7k/8/5KQ1/8/8/8/8/8 w - - 0 1',
         objective: { kind: 'mate-in-one', witness: { from: 38, to: 22 } },
         maxPlies: 1,
@@ -75,7 +76,8 @@ export const CAMPAIGNS: readonly Campaign[] = [
       {
         id: 'taffy-trap',
         title: 'Taffy Trap',
-        opening: 'A licorice tower is stranded at the far end of the sticky road. Take it before the court can intervene.',
+        opening:
+          'A licorice tower is stranded at the far end of the sticky road. Take it before the court can intervene.',
         success: 'The tower comes apart in a glorious spiral of taffy.',
         failure: 'The sticky road remains under the king’s control.',
         fen: '4k3/r7/8/8/8/8/8/R3K3 w - - 0 1',
@@ -92,7 +94,8 @@ export const CAMPAIGNS: readonly Campaign[] = [
       {
         id: 'royal-shelter',
         title: 'Glitter Rebellion: Royal Shelter',
-        opening: 'The candy guards offer you a rook and a sheltered position. Turn their trust into a victory.',
+        opening:
+          'The candy guards offer you a rook and a sheltered position. Turn their trust into a victory.',
         success: 'The guards open the gates and join the procession.',
         failure: 'The guards retreat, leaving you another chance to rally.',
         fen: '4k3/pp3ppp/8/8/8/8/PP3PPP/R3K3 w - - 0 1',
@@ -105,7 +108,8 @@ export const CAMPAIGNS: readonly Campaign[] = [
       {
         id: 'glitter-dare',
         title: 'Glitter Rebellion: Glitter Dare',
-        opening: 'The rebels insist that every move land on the opposite color from your last. Dance across the board and topple the court.',
+        opening:
+          'The rebels insist that every move land on the opposite color from your last. Dance across the board and topple the court.',
         success: 'The rebels crown you with a dazzling sugar star.',
         failure: 'The dance falters; the rebels offer another rehearsal.',
         fen: '4k3/pp3ppp/8/8/8/8/PP3PPP/1N2K2R w - - 0 1',
@@ -119,8 +123,10 @@ export const CAMPAIGNS: readonly Campaign[] = [
       {
         id: 'sugar-crown',
         title: 'The Sugar Crown',
-        opening: 'The Licorice King returns with his full court. Every move can summon another pawn; leave room for the sweetest reinforcements.',
-        success: 'The Licorice King yields, and the dessert plates become communal.',
+        opening:
+          'The Licorice King returns with his full court. Every move can summon another pawn; leave room for the sweetest reinforcements.',
+        success:
+          'The Licorice King yields, and the dessert plates become communal.',
         failure: 'The king declares a second serving. Rebuild your strategy.',
         fen: classic,
         objective: { kind: 'checkmate' },
@@ -146,10 +152,14 @@ export const CAMPAIGNS: readonly Campaign[] = [
       },
     ],
     endings: {
-      victory: 'The Sugar Crown becomes a shared crown, passed from champion to champion.',
-      objective: 'Even without a crown, your tactical triumph earns a seat at the candy court.',
-      retry: 'The rebels save a slice of cake and invite you back for another attempt.',
-      defeat: 'The Licorice King closes the gates, but a tiny pawn leaves a key beneath the mat.',
+      victory:
+        'The Sugar Crown becomes a shared crown, passed from champion to champion.',
+      objective:
+        'Even without a crown, your tactical triumph earns a seat at the candy court.',
+      retry:
+        'The rebels save a slice of cake and invite you back for another attempt.',
+      defeat:
+        'The Licorice King closes the gates, but a tiny pawn leaves a key beneath the mat.',
     },
     endingArt: '/images/checkmate-chaos/endings/sugarbomb-kingdom.webp',
   },
@@ -163,7 +173,8 @@ export const CAMPAIGNS: readonly Campaign[] = [
       {
         id: 'ash-gate',
         title: 'The Ash Gate',
-        opening: 'A lone pawn has reached the last threshold. Promote it before the gate seals.',
+        opening:
+          'A lone pawn has reached the last threshold. Promote it before the gate seals.',
         success: 'The pawn rises into a new form and the iron gate unlocks.',
         failure: 'The gate remains closed. Look for the pawn’s final step.',
         fen: '4k3/P7/8/8/8/8/8/4K3 w - - 0 1',
@@ -179,8 +190,10 @@ export const CAMPAIGNS: readonly Campaign[] = [
       {
         id: 'bell-toll',
         title: 'The Bell Toll',
-        opening: 'A black pawn has just crossed two squares. Capture it as it passes before the bell’s echo fades.',
-        success: 'The passing pawn vanishes into the ash and the bell falls silent.',
+        opening:
+          'A black pawn has just crossed two squares. Capture it as it passes before the bell’s echo fades.',
+        success:
+          'The passing pawn vanishes into the ash and the bell falls silent.',
         failure: 'The opportunity passes. Listen for the next opening.',
         fen: '4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1',
         objective: {
@@ -196,7 +209,8 @@ export const CAMPAIGNS: readonly Campaign[] = [
       {
         id: 'ember-vigil',
         title: 'The Furnace Choir: Ember Vigil',
-        opening: 'The embers reveal an open file and a spare rook. Use the warmth of the hearth to build a winning position.',
+        opening:
+          'The embers reveal an open file and a spare rook. Use the warmth of the hearth to build a winning position.',
         success: 'The choir sings your name among the living.',
         failure: 'The embers dim. The choir keeps one candle lit.',
         fen: '4k3/pp3ppp/8/8/8/8/PP3PPP/R3K2R w KQ - 0 1',
@@ -209,7 +223,8 @@ export const CAMPAIGNS: readonly Campaign[] = [
       {
         id: 'iron-oath',
         title: 'The Furnace Choir: Iron Oath',
-        opening: 'The Sentinel demands alternating colors for every destination. Your knights and bishop must work together.',
+        opening:
+          'The Sentinel demands alternating colors for every destination. Your knights and bishop must work together.',
         success: 'The Sentinel lowers its hammer in respect.',
         failure: 'The hammer strikes the floor. Try a different route.',
         fen: '4k3/pp3ppp/8/8/8/8/PP3PPP/1NB1K2R w K - 0 1',
@@ -223,7 +238,8 @@ export const CAMPAIGNS: readonly Campaign[] = [
       {
         id: 'iron-judgment',
         title: 'Iron Judgment',
-        opening: 'The Sentinel commands a full army. Follow the oath of alternating colors, and prove that steel can yield to imagination.',
+        opening:
+          'The Sentinel commands a full army. Follow the oath of alternating colors, and prove that steel can yield to imagination.',
         success: 'The iron gates open onto a valley of new green shoots.',
         failure: 'The cathedral bell tolls again. Your next oath awaits.',
         fen: classic,
@@ -250,10 +266,13 @@ export const CAMPAIGNS: readonly Campaign[] = [
       },
     ],
     endings: {
-      victory: 'The Iron Sentinel lays down its hammer and plants a garden in the cathedral.',
-      objective: 'The furnace choir remembers the brave pawn that crossed the threshold.',
+      victory:
+        'The Iron Sentinel lays down its hammer and plants a garden in the cathedral.',
+      objective:
+        'The furnace choir remembers the brave pawn that crossed the threshold.',
       retry: 'A single ember survives; you carry it into another attempt.',
-      defeat: 'Ash settles over the board. The bell will ring again when you return.',
+      defeat:
+        'Ash settles over the board. The bell will ring again when you return.',
     },
     endingArt: '/images/checkmate-chaos/endings/ashen-checkmate.webp',
   },
@@ -267,7 +286,8 @@ export const CAMPAIGNS: readonly Campaign[] = [
       {
         id: 'opening-odds',
         title: 'Opening Odds',
-        opening: 'A black tower sits directly opposite your tower. Take the exposed piece in a single move.',
+        opening:
+          'A black tower sits directly opposite your tower. Take the exposed piece in a single move.',
         success: 'The board flashes and the first city block lights up.',
         failure: 'The tower escapes the spotlight. Look down the open file.',
         fen: 'r3k3/8/8/8/8/8/8/R3K3 w - - 0 1',
@@ -284,7 +304,8 @@ export const CAMPAIGNS: readonly Campaign[] = [
       {
         id: 'tilt-pit',
         title: 'The Tilt Pit',
-        opening: 'The House has left its king backed into a corner. Find the one-move checkmate.',
+        opening:
+          'The House has left its king backed into a corner. Find the one-move checkmate.',
         success: 'The House’s lights blink in astonishment.',
         failure: 'The lights reset. Close every escape before giving check.',
         fen: '8/8/8/8/8/1qk5/8/K7 b - - 0 1',
@@ -297,7 +318,8 @@ export const CAMPAIGNS: readonly Campaign[] = [
       {
         id: 'house-insurance',
         title: 'High-Roller Alley: House Insurance',
-        opening: 'The House offers an uncomplicated duel with extra material. Find a clean route to victory.',
+        opening:
+          'The House offers an uncomplicated duel with extra material. Find a clean route to victory.',
         success: 'An entire avenue lights up, no wager required.',
         failure: 'The avenue goes dark. Another route remains open.',
         fen: '4k3/pp3ppp/8/8/8/8/PP3PPP/R3K2R w KQ - 0 1',
@@ -310,7 +332,8 @@ export const CAMPAIGNS: readonly Campaign[] = [
       {
         id: 'high-roller',
         title: 'High-Roller Alley: High Roller',
-        opening: 'A mysterious machine manufactures pawns after every move. You have a stronger opening, but the board can fill quickly.',
+        opening:
+          'A mysterious machine manufactures pawns after every move. You have a stronger opening, but the board can fill quickly.',
         success: 'The machine powers the city instead of the game hall.',
         failure: 'The pawns crowd the streets. Clear a path next time.',
         fen: '4k3/pp3ppp/8/8/8/8/PP3PPP/1N2K2R w K - 0 1',
@@ -324,7 +347,8 @@ export const CAMPAIGNS: readonly Campaign[] = [
       {
         id: 'final-spin',
         title: 'The Final Spin',
-        opening: 'The last generator runs on a Chess960 arrangement. Defeat the House and give its energy back to the city.',
+        opening:
+          'The last generator runs on a Chess960 arrangement. Defeat the House and give its energy back to the city.',
         success: 'The city’s lights return, one square at a time.',
         failure: 'The generator powers down. The city still needs you.',
         fen: 'nrkbbrqn/pppppppp/8/8/8/8/PPPPPPPP/NRKBBRQN w FBfb - 0 1',
@@ -350,8 +374,10 @@ export const CAMPAIGNS: readonly Campaign[] = [
       },
     ],
     endings: {
-      victory: 'The neon board becomes a public gathering place, powered by imagination.',
-      objective: 'Your clever tactical victories bring several streets back to life.',
+      victory:
+        'The neon board becomes a public gathering place, powered by imagination.',
+      objective:
+        'Your clever tactical victories bring several streets back to life.',
       retry: 'A sign blinks in the dark: try again, no coins required.',
       defeat: 'The city goes quiet, but its little lights never quite go out.',
     },
@@ -367,9 +393,16 @@ export function campaignRoute(
   if (!pact) throw new Error('Unknown campaign pact')
   const branch = campaign.chapters.find((item) => item.id === pact.encounter)
   if (!branch) throw new Error('Missing campaign branch')
-  return [campaign.chapters[0], campaign.chapters[1], branch, campaign.chapters[4]]
+  return [
+    campaign.chapters[0],
+    campaign.chapters[1],
+    branch,
+    campaign.chapters[4],
+  ]
 }
 
 export const PUZZLES = CAMPAIGNS.flatMap((campaign) =>
-  campaign.chapters.filter((encounter) => encounter.objective.kind !== 'checkmate'),
+  campaign.chapters.filter(
+    (encounter) => encounter.objective.kind !== 'checkmate',
+  ),
 )

@@ -1597,38 +1597,45 @@ class PetalPost implements ArcadeGameInstance {
     this.sound.play('shoot')
   }
 
+  private moveHazard(h: Hazard, tick: number, bx: number, by: number) {
+    // Things only start moving once they are nearly on screen.
+    const sy = h.y - (by - BOT_Y)
+    if (sy > -40) {
+      const phase = (tick + Math.floor(Math.abs(h.y))) % 180
+      if (h.kind === 'crossing') h.vx = phase >= 60 && phase < 145 ? 1.4 : 0
+      if (h.kind === 'van') h.vx = phase >= 70 && phase < 115 ? 1.1 : 0
+      if (h.kind === 'pigeons') h.vx = phase >= 65 ? 1.7 : 0
+      if (h.kind === 'bubbles') h.vx = 0.65
+      if (h.kind === 'trolley') h.vx = 0.38
+      if (h.kind === 'goat') h.vx = phase >= 70 && phase < 105 ? -1.1 : 0
+      if (h.kind === 'sled') h.vx = phase >= 70 && phase < 120 ? -2.2 : 0
+      if (h.kind === 'carols') h.vx = -0.22
+      if (h.kind === 'apple' && phase === 75) h.vy = 0.6
+      if (h.kind === 'snowball' && phase >= 75 && phase < 115) h.vx = -1.45
+      h.x += h.vx
+      h.y += h.vy
+      if (h.kind === 'puppy' && Math.abs(h.y - by) < 60) {
+        if (this.depot.bell) {
+          h.gone = true
+          return
+        }
+        h.x += Math.sign(bx - h.x) * 0.7
+        h.y += 0.25
+      }
+      if (h.kind === 'kite')
+        h.x = SIDEWALK + 22 + Math.sin((tick + h.y) / 18) * 20
+      if (h.kind === 'cat' && (h.x < SIDEWALK || h.x > STREET_R - 10))
+        h.vx = -h.vx
+    }
+  }
+
   private updateHazards() {
     for (const h of this.hazards) {
       if (h.gone) continue
-      // Things only start moving once they are nearly on screen.
-      const sy = h.y - this.camera
-      if (sy > -40) {
-        const phase = (this.tick + Math.floor(Math.abs(h.y))) % 180
-        if (h.kind === 'crossing') h.vx = phase >= 60 && phase < 145 ? 1.4 : 0
-        if (h.kind === 'van') h.vx = phase >= 70 && phase < 115 ? 1.1 : 0
-        if (h.kind === 'pigeons') h.vx = phase >= 65 ? 1.7 : 0
-        if (h.kind === 'bubbles') h.vx = 0.65
-        if (h.kind === 'trolley') h.vx = 0.38
-        if (h.kind === 'goat') h.vx = phase >= 70 && phase < 105 ? -1.1 : 0
-        if (h.kind === 'sled') h.vx = phase >= 70 && phase < 120 ? -2.2 : 0
-        if (h.kind === 'carols') h.vx = -0.22
-        if (h.kind === 'apple' && phase === 75) h.vy = 0.6
-        if (h.kind === 'snowball' && phase >= 75 && phase < 115) h.vx = -1.45
-        h.x += h.vx
-        h.y += h.vy
-        if (h.kind === 'puppy' && Math.abs(h.y - this.by) < 60) {
-          if (this.depot.bell) {
-            h.gone = true
-            this.sound.play('blip')
-            continue
-          }
-          h.x += Math.sign(this.bx - h.x) * 0.7
-          h.y += 0.25
-        }
-        if (h.kind === 'kite')
-          h.x = SIDEWALK + 22 + Math.sin((this.tick + h.y) / 18) * 20
-        if (h.kind === 'cat' && (h.x < SIDEWALK || h.x > STREET_R - 10))
-          h.vx = -h.vx
+      this.moveHazard(h, this.tick, this.bx, this.by)
+      if (h.gone) {
+        this.sound.play('blip')
+        continue
       }
       if (this.safe > 0 || this.jump > 0) continue
       const near = Math.abs(h.x - this.bx) < 17 && Math.abs(h.y - this.by) < 15
@@ -1746,6 +1753,7 @@ class PetalPost implements ArcadeGameInstance {
           h.gone = true
         }
       }
+      if (p.t > TOSS_TICKS) continue
       // A mailbox catches it on the way past, then the doorstep, then the garden.
       for (const h of this.houses) {
         if (h.side !== p.side || (h.delivered && h.subscriber)) continue
@@ -2086,6 +2094,36 @@ class PetalPost implements ArcadeGameInstance {
     const flying = this.packets.length > 0
     if (this.sunday) {
       const e = this.sunday
+      if (e.kind === 'plough') {
+        const home = e.homes.find((h) => !h.delivered)
+        let want = W / 2
+        const wall = e.obstacles
+          .filter((o) => o.y <= this.by + 12 && this.by - o.y < 105)
+          .sort((a, b) => b.y - a.y)[0]
+        if (wall) {
+          const row = e.obstacles.filter((o) => o.y === wall.y)
+          const gap = [96, 128, 160].find((x) =>
+            row.every((o) => Math.abs(x - o.x) > 24),
+          )
+          want = gap ?? W / 2
+        }
+        held.left = this.bx > want + 1.6
+        held.right = this.bx < want - 1.6
+        if (home && !flying && this.carry > 0) {
+          const direction = home.x > this.bx ? 1 : -1
+          const nextX = this.bx + (held.right ? STEER : held.left ? -STEER : 0)
+          const nextSpeed = this.speed + (BASE_SPEED - this.speed) * 0.03
+          const vx = direction * tossSpeed(nextSpeed) * 0.72
+          const flight = (home.x - nextX - direction * 6) / vx
+          if (
+            flight > 0 &&
+            flight <= TOSS_TICKS &&
+            Math.abs(this.by - 4 - nextSpeed * (flight + 1) - home.y) < 6
+          )
+            frame.pressed[direction > 0 ? 'b' : 'a'] = true
+        }
+        return frame
+      }
       let want = e.open ? (e.targetX > W / 2 ? 125 : 131) : W / 2
       const hazard = e.obstacles.find(
         (o) =>
@@ -2103,6 +2141,7 @@ class PetalPost implements ArcadeGameInstance {
         frame.pressed[e.targetX > this.bx ? 'b' : 'a'] = true
       return frame
     }
+    if (this.level === GRAND_DAY) return this.grandPilot(frame)
     const aim = (side: StreetSide, x: number, y: number) => {
       const direction = side === 'left' ? -1 : 1
       const drift = this.weather === 'breezy' ? 0.4 : 0
@@ -2164,6 +2203,191 @@ class PetalPost implements ArcadeGameInstance {
     wantX = Math.max(MIN_X, Math.min(MAX_X, wantX))
     if (wantX < this.bx - 2) held.left = true
     if (wantX > this.bx + 2) held.right = true
+    return frame
+  }
+
+  /** Finale pilot uses only legal held/pressed controls. Plan around hazards in the long gaps and
+   * solve each mailbox's ballistic intercept using the next tick's actual speed. */
+  private grandPilotClearance(
+    target: number,
+    brake: boolean,
+    hazards: readonly Hazard[],
+  ): number {
+    const forecast = hazards.map((h) => ({ ...h }))
+    const ramps = this.ramps
+      .filter((r) => !r.used && Math.abs(r.y - this.by) < 230)
+      .map((r) => ({ ...r }))
+    let x = this.bx
+    let y = this.by
+    let speed = this.speed
+    let inertia = this.iceSteer
+    let ice = this.iceTicks
+    let jump = this.jump
+    let clearance = 8
+    for (let i = 1; i <= 100; i++) {
+      const steer = x > target + 1.6 ? -1 : x < target - 1.6 ? 1 : 0
+      if (ice > 0) {
+        ice--
+        inertia = inertia * 0.92 + steer * 0.12
+      } else inertia = steer
+      const index = this.street.findIndex((s) => -y < s.end)
+      const narrow = index < 0 || index >= 48 ? 5 : 0
+      x = Math.max(
+        MIN_X + narrow,
+        Math.min(MAX_X - narrow, x + inertia * STEER),
+      )
+      speed = slopeSpeed(
+        brake
+          ? Math.max(MIN_SPEED, speed - 0.05)
+          : Math.min(MAX_SPEED, speed + 0.04),
+        streetGradeAt(this.street, y),
+        MIN_SPEED,
+        MAX_SPEED,
+      )
+      const previousY = y
+      y -= speed
+      if (jump > 0) jump--
+      for (const r of ramps) {
+        if (
+          !r.used &&
+          speed >= 1.35 &&
+          Math.abs(r.x - x) <= 10 &&
+          previousY >= r.y &&
+          y <= r.y
+        ) {
+          r.used = true
+          jump = this.jumpLength
+        }
+      }
+      const tick = this.tick + i
+      for (const h of forecast) {
+        if (h.gone) continue
+        this.moveHazard(h, tick, x, y)
+        if (h.gone || this.safe > i || jump > 0) continue
+        const dx = Math.abs(h.x - x)
+        const dy = Math.abs(h.y - y)
+        if (h.kind === 'ice') {
+          if (dx < 17 && dy < 15) ice = 45
+          continue
+        }
+        if (
+          h.kind === 'gust' ||
+          h.kind === 'leaves' ||
+          h.kind === 'bubbles' ||
+          h.kind === 'pigeons'
+        )
+          continue
+        if (
+          (h.kind === 'apple' || h.kind === 'snowball') &&
+          (tick + Math.floor(Math.abs(h.y))) % 180 < 75
+        )
+          continue
+        if (h.kind === 'trolley' && dx < 12 && dy < 14) {
+          h.y -= 45
+          h.vy = -speed
+          continue
+        }
+        if (h.kind === 'puddle') {
+          if (dx < h.w / 2 + 5 && dy < h.h / 2 + 7) {
+            if (!this.depot.cape) x = Math.min(MAX_X, x + 16)
+            h.gone = true
+          }
+          continue
+        }
+        const margin =
+          h.kind === 'sprinkler'
+            ? Math.floor((tick + h.y) / 90) % 2 === 0
+              ? Math.max(x - SIDEWALK - 18, dy - 10)
+              : 8
+            : Math.max(dx - h.w / 2 - 5, dy - h.h / 2 - 7)
+        if (margin < 0) return -1000 + i
+        clearance = Math.min(clearance, margin)
+      }
+    }
+    return clearance
+  }
+
+  private grandPilot(frame: InputFrame): InputFrame {
+    const held = frame.held
+    const next = this.houses.find((h) => !h.delivered && this.by >= h.y + 4)
+    const ahead = next ? this.by - (next.y + 22) : Infinity
+    const hazards = this.hazards.filter(
+      (h) => !h.gone && h.y <= this.by + 35 && this.by - h.y < 230,
+    )
+    const refill = this.bundles.find(
+      (b) => !b.gone && this.by - b.y >= -10 && this.by - b.y < 105,
+    )
+    const narrow = this.district === 3 ? 5 : 0
+    const low = MIN_X + narrow
+    const high = MAX_X - narrow
+    let want = W / 2
+    if (refill && this.carry < 5) want = refill.x
+    else if (next && ahead < 95) want = next.side === 'left' ? 113 : 143
+    want = Math.max(low, Math.min(high, want))
+    let brake = ahead < 105 || !!refill
+    if (hazards.length) {
+      const preferred = want
+      const preferredBrake = brake
+      let best = -Infinity
+      for (const lane of [
+        preferred,
+        this.bx,
+        low + 2,
+        106,
+        128,
+        150,
+        high - 2,
+      ]) {
+        const x = Math.max(low, Math.min(high, lane))
+        for (const slow of [preferredBrake, !preferredBrake]) {
+          const risk = this.grandPilotClearance(x, slow, hazards)
+          const score =
+            risk * 100 -
+            Math.abs(x - preferred) -
+            Math.abs(x - this.bx) * 0.15 -
+            (slow === preferredBrake ? 0 : 8)
+          if (score > best) {
+            best = score
+            want = x
+            brake = slow
+          }
+        }
+      }
+    }
+    held.left = this.bx > want + 1.6
+    held.right = this.bx < want - 1.6
+    held.down = brake
+    held.up = !brake
+    if (!next || this.carry <= 0 || this.packets.length > 0) return frame
+    const steer = (held.right ? 1 : 0) - (held.left ? 1 : 0)
+    const inertia =
+      this.iceTicks > 0 ? this.iceSteer * 0.92 + steer * 0.12 : steer
+    const bx = Math.max(
+      MIN_X + narrow,
+      Math.min(MAX_X - narrow, this.bx + inertia * STEER),
+    )
+    const speed = slopeSpeed(
+      held.up
+        ? Math.min(MAX_SPEED, this.speed + 0.04)
+        : Math.max(MIN_SPEED, this.speed - 0.05),
+      streetGradeAt(this.street, this.by),
+      MIN_SPEED,
+      MAX_SPEED,
+    )
+    const direction = next.side === 'left' ? -1 : 1
+    const drift = this.hazards.some(
+      (h) => h.kind === 'gust' && Math.abs(h.y - this.by) < 110,
+    )
+      ? Math.sin(this.tick / 90) * 0.6
+      : 0
+    const vx = direction * tossSpeed(speed) * (this.jump > 1 ? 1.35 : 1) + drift
+    const flight = (mailboxX(next.side) - bx - direction * 6) / vx
+    if (
+      flight > 0 &&
+      flight <= TOSS_TICKS &&
+      Math.abs(this.by - 4 - speed * (flight + 1) - (next.y + 22)) < 3.2
+    )
+      frame.pressed[next.side === 'left' ? 'a' : 'b'] = true
     return frame
   }
 

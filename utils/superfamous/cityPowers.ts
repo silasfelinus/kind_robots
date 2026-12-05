@@ -8,6 +8,8 @@ import {
 } from './locations'
 import { sfPowerLine, type SfPowerLevel } from './powers'
 
+import { sfSlotOwner } from './signatureSlots'
+
 export type SfPowerId =
   'invisibility' | 'reality' | 'mind-control' | 'salamander'
 export type SfPowerFace = 'hero' | 'villain'
@@ -82,7 +84,7 @@ function available(game: SfCityGame, seat: number, definition: Definition) {
   if (
     !player ||
     !usage ||
-    match.cast.players[seat] !== definition.identity ||
+    sfSlotOwner(match, seat, definition.level) !== definition.identity ||
     player.form < definition.level ||
     match.phase !== definition.phase
   )

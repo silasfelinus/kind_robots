@@ -48,6 +48,9 @@ import {
   type SfPowerPass,
 } from './cityPowers'
 
+import { sfChooseSignatureDiscovery, sfDiscoveryOptions } from './signatureDiscovery'
+import type { SfPowerLevel } from './powers'
+
 export interface SfCityGame {
   ruleset: 'city-v2'
   match: SfDraftMatch
@@ -77,6 +80,7 @@ export type SfCityCommand =
   | { type: 'last-call'; card: string; accepted: boolean }
   | { type: 'villain'; rewardId: string; choice: SfVillainChoice }
   | { type: 'signature-fallback'; rewardId: string }
+  | { type: 'signature-borrow'; rewardId: string; identity: SignaturePowerId; tier: SfPowerLevel }
 
 function nextRandom(match: SfDraftMatch) {
   match.rng = (Math.imul(match.rng, 1664525) + 1013904223) >>> 0
@@ -229,9 +233,10 @@ export function sfCityCommand(
         return true
       })
     }
+    case 'signature-borrow':
+      return sfChooseSignatureDiscovery(match, seat, cmd.rewardId, cmd.identity, cmd.tier)
     case 'signature-fallback': {
-      // Until the signature resolver lands, only the authored fallback
-      // may be collected. Never create a generic extra power.
+      // Declining or having no eligible signature still earns the printed fallback.
       if (
         !match.rewards.some(
           (reward) =>
@@ -265,6 +270,7 @@ export function sfCityView(game: SfCityGame, viewer: number | null) {
       : null,
     standings,
     tokens: sfDraftTokens(game.match),
+    discoveries: viewer === null ? [] : game.match.rewards.filter((reward) => reward.kind === 'signature' && reward.seat === viewer).map((reward) => ({ rewardId: reward.id, choices: sfDiscoveryOptions(game.match, viewer, reward.id) })),
     powerOptions: viewer === null ? [] : sfCityPowerOptions(game, viewer),
     powerFace: viewer === null ? null : (game.powers[viewer]?.face ?? null),
   }
@@ -364,8 +370,10 @@ export function sfCityCpuCommand(
       rewardId: reward.id,
       choice: player.morality < 0 ? 'hijack' : 'foil',
     }
-  if (reward.kind === 'signature')
-    return { type: 'signature-fallback', rewardId: reward.id }
+  if (reward.kind === 'signature') {
+    const choice = view.discoveries.find((entry) => entry.rewardId === reward.id)?.choices[0]
+    return choice ? { type: 'signature-borrow', rewardId: reward.id, identity: choice.identity, tier: choice.tier } : { type: 'signature-fallback', rewardId: reward.id }
+  }
   if (reward.kind === 'npc' || reward.kind === 'recruit') {
     const offer = view.recruitment.find((item) => item.rewardId === reward.id)
     const card = offer?.cards.find((item) => item.roles.length)

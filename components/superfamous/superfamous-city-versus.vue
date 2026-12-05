@@ -187,6 +187,9 @@
             </button>
           </div>
           <div class="flex flex-wrap items-center gap-1">
+            <span v-for="slot in cityView.signatures[active]" :key="slot.tier" class="sf-t-xs" :class="{ 'opacity-50': !slot.unlocked }">
+              {{ slot.borrowed ? 'Borrowed: ' : '' }}{{ slot.title }}
+            </span>
             <span
               v-for="stat in SF_DRAFT_STATS"
               :key="stat"
@@ -736,17 +739,20 @@ const pending = computed<Pending | null>(() => {
         },
       ],
     }
-  if (reward.kind === 'signature')
+  if (reward.kind === 'signature') {
+    const choices = view.discoveries.find((entry) => entry.rewardId === reward.id)?.choices ?? []
     return {
       title: 'Signature discovery',
-      text: 'Signature acquisition is not implemented yet. Collect the printed fallback.',
+      text: 'Borrow an uncast character’s signature at an unlocked tier. It replaces your native power of that tier after this round. Each tier can be replaced once.',
       options: [
-        {
-          label: 'Collect fallback',
-          command: { type: 'signature-fallback', rewardId: reward.id },
-        },
+        ...choices.map((choice) => ({
+          label: 'Tier ' + choice.tier + ' · ' + choice.title + ' (' + choice.source + ') · ' + choice.text,
+          command: { type: 'signature-borrow' as const, rewardId: reward.id, identity: choice.identity, tier: choice.tier },
+        })),
+        { label: 'Take the printed fallback instead', command: { type: 'signature-fallback', rewardId: reward.id } },
       ],
     }
+  }
   if (reward.kind === 'npc' || reward.kind === 'recruit') {
     const offer = view.recruitment.find((item) => item.rewardId === reward.id)
     const options: Option[] = (offer?.cards ?? []).flatMap(({ npc, roles }) =>

@@ -183,7 +183,7 @@ export async function executeCollectionCommand(
   if (account.state.revision !== input.expectedRevision) return conflict()
   const cmd = input.command
   let state = account.state
-  const decks = { ...account.decks }
+  let decks = { ...account.decks }
   const receipt: Receipt = { requestId: input.requestId, fingerprint }
   try {
     if (cmd.kind === 'open') {
@@ -211,7 +211,10 @@ export async function executeCollectionCommand(
       state = { ...state, revision: state.revision + 1 }
     } else {
       if (!Object.hasOwn(decks, cmd.deckId)) return invalid('Unknown deck')
-      delete decks[cmd.deckId]
+      const removedId = cmd.deckId
+      decks = Object.fromEntries(
+        Object.entries(decks).filter(([deckId]) => deckId !== removedId),
+      )
       state = { ...state, revision: state.revision + 1 }
     }
   } catch {

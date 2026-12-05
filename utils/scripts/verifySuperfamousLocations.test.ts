@@ -1,3 +1,13 @@
+import {
+  sfChooseVillainReward,
+  sfNewVillain,
+  sfRecordVillainRound,
+  sfSyncVillainOverlays,
+  sfVillainFinale,
+  sfVillainReserved,
+  sfVillainView,
+} from '../superfamous/draftVillain'
+import { SF_NPC_DECK } from '../superfamous/deck'
 import assert from 'node:assert/strict'
 import {
   SF_ACTIVITY_BOARD,
@@ -213,16 +223,7 @@ console.log('Superfamous seven-location resolution: OK')
 
  
 // Grand Villain and occupied-lane identities are independent of each other.
-import {
-  sfChooseVillainReward,
-  sfNewVillain,
-  sfRecordVillainRound,
-  sfSyncVillainOverlays,
-  sfVillainFinale,
-  sfVillainReserved,
-  sfVillainView,
-} from '../superfamous/draftVillain'
-import { SF_NPC_DECK } from '../superfamous/deck'
+
 
 const players = SF_NPC_DECK.slice(0, 4).map((npc) => npc.signature)
 const antagonist = sfNewVillain(4, players, () => 0.75)
@@ -258,7 +259,13 @@ for (const count of [2, 3, 4]) {
     assert.equal(sfVillainFinale(villain), null)
     for (let round = 1; round <= 8; round += 1) {
       const entries: Partial<Record<SfActivityId, SfActivityEntry[]>> = {}
-      if (participate) entries.villain = [entry(0, 3)]
+      if (participate) {
+        entries.villain = [entry(0, 3)]
+        const other = SF_ACTIVITY_BOARD.filter(({ id }) => id !== 'villain')
+        for (let seat = 1; seat < count; seat += 1)
+          for (const activity of other.slice((seat - 1) * 3, seat * 3))
+            entries[activity.id] = [entry(seat)]
+      }
       const result = sfResolveActivityBoard(board, count, entries, (_lane, bid) => score(bid), first)
       assert.ok(sfRecordVillainRound(villain, round, result.outcomes))
       assert.equal(sfRecordVillainRound(villain, round, result.outcomes), false)

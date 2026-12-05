@@ -22,6 +22,7 @@ import {
 import { worldEvent, worldEvents } from '../memoryDungeon/overworldEventCatalog'
 import {
   reconcileCollisionEarthChronicle,
+  replayEarthJournal,
   type CollisionReality,
   type EarthJournalAction,
 } from '../memoryDungeon/earthJournal'
@@ -29,6 +30,13 @@ import {
   EARTH_PHOTOS,
   newEarthChronicle,
   recoveredEarthPhotos,
+  reconcileEarthChronicle,
+  reconcileMorrowEarthChronicle,
+  reconcileScyllaEarthChronicle,
+  reconcileHoshimoriEarthChronicle,
+  reconcileHoshimoriNightEarthChronicle,
+  type EarthChronicle,
+  type EarthPhoto,
   respondToEarthPhoto,
   restoreEarthChronicle,
 } from '../memoryDungeon/chronicle'
@@ -269,6 +277,120 @@ assert.deepEqual(
   chronicle,
   'archived realms remain unavailable and cannot leak spoilers',
 )
+
+// Integrated acceptance for the complete playable Chronicle. Earlier realm
+// suites verify their own campaign gates and save replayers; here the same
+// earned decisions must accumulate in a single persistent journal across worlds.
+const playablePhotos = EARTH_PHOTOS.filter((photo) => photo.order <= 24)
+assert.equal(playablePhotos.length, 24)
+assert.equal(new Set(EARTH_PHOTOS.map((photo) => photo.artPath)).size, 32)
+assert.equal(new Set(EARTH_PHOTOS.map((photo) => photo.order)).size, 32)
+for (const photo of EARTH_PHOTOS.slice(4)) {
+  // Art closeout #6564 exported these actual rendered plates to public/.
+  const bytes = readFileSync('public' + photo.artPath)
+  assert.equal(bytes.toString('ascii', 0, 4), 'RIFF', photo.id)
+  assert.equal(bytes.toString('ascii', 8, 12), 'WEBP', photo.id)
+  assert.ok(bytes.length > 1024, photo.id + ' must be an actual plate')
+}
+
+function collectPhoto(
+  journal: EarthChronicle,
+  photo: EarthPhoto,
+  choiceId: string,
+): EarthChronicle {
+  const reality = photo.experience
+  const choices = { [photo.site]: choiceId }
+  if (reality === 'e01' || reality === 'e02')
+    return reconcileEarthChronicle(journal, {
+      e01: reality === 'e01' ? choices : {},
+      e02: reality === 'e02' ? choices : {},
+    })
+  if (reality === 'e07') return reconcileHoshimoriEarthChronicle(journal, choices)
+  if (reality === 'e08') return reconcileHoshimoriNightEarthChronicle(journal, choices)
+  if (
+    reality !== 'e03' && reality !== 'e04' &&
+    reality !== 'e05' && reality !== 'e06' &&
+    reality !== 'e09' && reality !== 'e10' &&
+    reality !== 'e11' && reality !== 'e12'
+  ) return journal
+  const route: EarthJournalAction[] = []
+  const [x, y] = photo.site.split(',').map(Number) as [number, number]
+  for (let col = 2; col <= x; col++)
+    route.push({ type: 'travel', key: col + ',1' })
+  for (let row = 2; row <= y; row++)
+    route.push({ type: 'travel', key: x + ',' + row })
+  const reached = replayEarthJournal(reality, route)
+  assert.ok(reached, photo.id + ' is reachable by adjacent steps')
+  assert.equal(reached.position, photo.site)
+  assert.equal(reached.progress.choices[photo.site], undefined)
+  route.push({ type: 'choose', key: photo.site, choiceId })
+  const replayed = replayEarthJournal(reality, route)
+  if (!replayed) return journal
+  if (reality === 'e03' || reality === 'e04')
+    return reconcileMorrowEarthChronicle(journal, reality, replayed.progress.choices)
+  if (reality === 'e05' || reality === 'e06')
+    return reconcileScyllaEarthChronicle(journal, reality, replayed.progress.choices)
+  return reconcileCollisionEarthChronicle(journal, reality, route)
+}
+
+for (const photo of playablePhotos) {
+  const event = worldEvent(photo.experience, photo.site)
+  assert.ok(event, photo.id + ' has a registered encounter')
+  assert.equal(event.photographId, photo.id)
+  assert.equal(event.choices.length, 2, photo.id + ' has two responses')
+  const fresh = newEarthChronicle()
+  assert.strictEqual(collectPhoto(fresh, photo, 'forged'), fresh)
+  for (const choice of event.choices) {
+    const collected = collectPhoto(fresh, photo, choice.id)
+    assert.deepEqual(collected.found, [photo.id], photo.id + ':' + choice.id)
+    assert.strictEqual(collectPhoto(collected, photo, choice.id), collected)
+  }
+}
+// Chronology is independent of pickup order and each response is permanent.
+// Include forward, reverse and interleaved runs across all twelve realms.
+for (const order of [
+  playablePhotos,
+  [...playablePhotos].reverse(),
+  [...playablePhotos.filter((_, i) => i % 2), ...playablePhotos.filter((_, i) => i % 2 === 0)],
+]) {
+  let record = newEarthChronicle()
+  for (const [i, photo] of order.entries()) {
+    assert.strictEqual(respondToEarthPhoto(record, photo.id, 'hold'), record)
+    const event = worldEvent(photo.experience, photo.site)!
+    record = collectPhoto(record, photo, event.choices[i % 2]!.id)
+    assert.equal(record.found.length, i + 1)
+    const response = i % 2 === 0 ? 'hold' : 'challenge'
+    record = respondToEarthPhoto(record, photo.id, response)
+    assert.strictEqual(
+      respondToEarthPhoto(record, photo.id, response === 'hold' ? 'challenge' : 'hold'),
+      record,
+    )
+    const restored = restoreEarthChronicle(JSON.parse(JSON.stringify(record)))
+    assert.deepEqual(restored, record)
+    record = restored
+    assert.deepEqual(
+      recoveredEarthPhotos(record).map((entry) => entry.order),
+      order.slice(0, i + 1).map((entry) => entry.order).sort((a, b) => a - b),
+    )
+  }
+  assert.deepEqual(recoveredEarthPhotos(record), playablePhotos)
+  assert.equal(Object.keys(record.responses).length, 24)
+  assert.deepEqual(
+    restoreEarthChronicle({
+      ...record,
+      found: [...record.found, ...EARTH_PHOTOS.slice(24).map((photo) => photo.id)],
+      responses: { ...record.responses, 'earth-32': 'hold' },
+    }),
+    record,
+    'all eight archived photographs remain hidden',
+  )
+}
+assert.deepEqual(earnedEndingGallery([]), [])
+for (const unfinished of [base, afterE11]) {
+  assert.equal(memoryCoreEnding(unfinished), null)
+  assert.deepEqual(earnedEndingGallery(restoreEarnedEndings([unfinished])), [])
+}
+console.log('Chronicle acceptance: 24/24 playable photographs, 48 choice routes, 3 complete pickup orders, 28 static plates, 8 archived photographs hidden; 32 earned endings verified')
 
 const page = readFileSync('components/pages/memory-dungeon.vue', 'utf8')
 const consoleView = readFileSync(

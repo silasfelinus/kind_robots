@@ -1,3 +1,4 @@
+export const SKIP_STARTUP_COOKIE = 'kr-skip-startup-v1'
 export const FORCE_FULL_STARTUP_KEY = 'kind-robots-force-full-startup-v1'
 export const APP_READY_CLASS = 'kr-app-ready'
 

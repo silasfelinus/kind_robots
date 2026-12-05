@@ -10,6 +10,25 @@
       Account &amp; Privacy
     </h2>
 
+    <div class="kr-panel-flat p-5">
+      <h2 class="kr-text-black-lg mb-1">Appearance</h2>
+      <label class="flex items-center justify-between gap-4 py-3">
+        <span>
+          <span class="block font-semibold">Skip startup animation</span>
+          <span class="kr-text-dim-xs-60 block">
+            Open the site directly, without the launch animation, messages or
+            fade. Saved on this browser.
+          </span>
+        </span>
+        <input
+          type="checkbox"
+          class="kr-toggle-primary"
+          :checked="startupStore.skipStartupPresentation"
+          @change="onStartupToggle"
+        />
+      </label>
+    </div>
+
     <div
       v-if="!userStore.isLoggedIn || userStore.isGuest"
       class="kr-note kr-note-warning"
@@ -281,6 +300,7 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { useUserStore } from '@/stores/userStore'
+import { useStartupAnimationStore } from '@/stores/startupAnimationStore'
 import {
   useAccountStore,
   type MessagePolicy,
@@ -289,7 +309,14 @@ import {
 
 const userStore = useUserStore()
 const account = useAccountStore()
+const startupStore = useStartupAnimationStore()
 const route = useRoute()
+
+function onStartupToggle(event: Event): void {
+  startupStore.setSkipStartupPresentation(
+    (event.target as HTMLInputElement).checked,
+  )
+}
 
 const okClass = 'kr-note-success'
 const errClass = 'kr-note-error'

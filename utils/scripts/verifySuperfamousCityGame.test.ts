@@ -169,6 +169,13 @@ for (const profile of SF_RELATIONSHIPS) {
     for (const points of [0, 3, 6]) {
       const game = sfNewCityGame(91, ['accident-air', 'accident-water'])
       const match = game.match
+      // A challenge is scheduled for the following round. Resolve the first
+      // round through the city engine so the villain ledger advances too.
+      if (role === 'nemesis') {
+        for (const seat of [0, 1])
+          assert.ok(sfCityCommand(game, seat, { type: 'seal', allocations: [] }))
+        assert.ok(sfCityResolve(game))
+      }
       const level = points === 6 ? 3 : points === 3 ? 2 : 1
       match.cast.roles[0]![role] = { npc: profile.npc, points }
       assert.ok(sfRelationshipText(profile.npc, role, level))
@@ -221,9 +228,8 @@ for (const profile of SF_RELATIONSHIPS) {
       } else {
         assert.ok(sfCityCommand(game, 0, { type: 'relationship', role }))
         assert.equal(sfCityView(game, 1).relationships.challenges.length, 0)
-        match.round = 2
-        match.phase = 'bid'
-        match.bids = [null, null]
+        assert.ok(sfCityAdvance(game))
+        assert.equal(match.round, 2)
         const lane = profile.nemesis.lane
         assert.equal(
           sfCityView(game, null).relationships.challenges[0]?.level,

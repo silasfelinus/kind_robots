@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict'
+import { createVariantBoard, resolveBoardEffect } from '../checkmateChaos/boardEffects'
+import { CARD_PUZZLES, ENDING_PLATES, endingPlate } from '../checkmateChaos/campaignExtras'
 import { cardById } from '../checkmateChaos/cards'
 import {
   applyMove,
@@ -74,4 +76,32 @@ assert.ok(
     ),
   ),
 )
+assert.equal(CARD_PUZZLES.length, 6)
+assert.equal(new Set(CARD_PUZZLES.map((puzzle) => puzzle.id)).size, 6)
+for (const puzzle of CARD_PUZZLES) {
+  assert.ok(CAMPAIGNS.some((world) => world.id === puzzle.world))
+  const position = parseFen(puzzle.fen)
+  const target = position.b[puzzle.captureSquare]!
+  assert.notEqual(target, '.')
+  assert.equal(legalMoves(position).some((move) => move.to === puzzle.captureSquare), false, puzzle.id)
+  const card = cardById(puzzle.cardId)
+  assert.ok(card && card.timing === 'instant' && card.effect.kind !== 'retire')
+  const board = resolveBoardEffect(createVariantBoard(position), card.effect, puzzle.targets)
+  const move = legalMoves(board.position).find((candidate) => moveKey(candidate) === moveKey(puzzle.witness))
+  assert.ok(move, puzzle.id)
+  assert.equal(move.to, puzzle.captureSquare)
+  const next = applyMove(board.position, move)
+  assert.notEqual(next.b[puzzle.captureSquare], target)
+  assert.equal(position.b[puzzle.captureSquare], target)
+}
+assert.equal(ENDING_PLATES.length, 12)
+assert.equal(new Set(ENDING_PLATES.map((plate) => plate.path)).size, 12)
+for (const world of CAMPAIGNS) {
+  for (const outcome of ['victory', 'objective', 'retry', 'defeat'] as const) {
+    const plate = endingPlate(world.id, outcome)
+    assert.ok(world.endings[outcome])
+    assert.ok(plate.prompt.length > 100)
+    assert.ok(plate.path.endsWith(outcome + '.webp'))
+  }
+}
 console.log('Checkmate Chaos campaign content fixtures passed')

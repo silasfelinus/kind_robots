@@ -5,6 +5,7 @@ import {
   BLUEBELL_KEEPER_KEYS,
   BONEYARD_DELIVERY_ART,
   FOREMAN_DELIVERY_CANDIDATES,
+  KELPGLASS_DELIVERY_ART,
   PLUMBER_DELIVERY_ART,
   WHARVES_MARKET_ART,
   parsePlumberKeeperKeys,
@@ -318,7 +319,8 @@ for (const pose of ['idle', 'puddle'])
   )
 
 // Kelpglass Shallows painted cues (conductor art/KELPGLASS-SHALLOWS.yaml
-// destinations): runtime URLs only, not delivery keepers, each with a fallback.
+// destinations): each keeps a code-drawn fallback, and each is pinned by
+// exactly one reviewed opt-in delivery keeper (KELPGLASS_DELIVERY_ART below).
 assert.deepEqual(KELPGLASS_ART, {
   kelp: '/images/arcade/save-the-plumber/tiles/kelpglass-glass-kelp.webp',
   wreckPlanks:
@@ -327,11 +329,12 @@ assert.deepEqual(KELPGLASS_ART, {
 })
 for (const src of Object.values(KELPGLASS_ART)) {
   assert.equal(stagePlate(src), null, 'headless: code-drawn kelp fallback')
-  assert.ok(
-    !Object.values(PLUMBER_DELIVERY_ART).some(
+  assert.equal(
+    Object.values(PLUMBER_DELIVERY_ART).filter(
       (art) => (art.path as string) === src,
-    ),
-    'unreviewed Kelpglass art is not a delivery keeper',
+    ).length,
+    1,
+    'each Kelpglass slot has exactly one reviewed delivery keeper',
   )
 }
 {
@@ -394,6 +397,27 @@ assert.deepEqual(parsePlumberKeeperKeys(['boneyardHull']), ['boneyardHull'])
 assert.equal(
   plumberKeeperShareRelative(BONEYARD_DELIVERY_ART.boneyardHull),
   'arcade/save-the-plumber/tiles/boneyard-hull-planks.webp',
+)
+// Kelpglass keepers land exactly on the runtime paths the course loads, and
+// stay opt-in so the default background delivery set is unchanged.
+assert.deepEqual(KELPGLASS_DELIVERY_ART, {
+  kelpglassKelp: { path: KELPGLASS_ART.kelp, job: 80947, image: 285239 },
+  kelpglassWreckPlanks: {
+    path: KELPGLASS_ART.wreckPlanks,
+    job: 80948,
+    image: 285240,
+  },
+  kelpglassAirBell: { path: KELPGLASS_ART.airBell, job: 80949, image: 285241 },
+})
+for (const key of Object.keys(KELPGLASS_DELIVERY_ART))
+  assert.ok(!(parsePlumberKeeperKeys(undefined) as string[]).includes(key))
+assert.deepEqual(
+  parsePlumberKeeperKeys(['kelpglassKelp', 'kelpglassAirBell']),
+  ['kelpglassKelp', 'kelpglassAirBell'],
+)
+assert.equal(
+  plumberKeeperShareRelative(KELPGLASS_DELIVERY_ART.kelpglassAirBell),
+  'arcade/save-the-plumber/props/kelpglass-air-bell.webp',
 )
 assert.ok(isBoneyardHullCell('2-2', 21, 1))
 assert.ok(isBoneyardHullCell('2-2', 95, 11))

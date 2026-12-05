@@ -706,14 +706,14 @@ export const ARCADE_GAMES: ArcadeGameMeta[] = [
     title: 'Seed Burst',
     riffsOn: 'Bomberman',
     blurb:
-      'Plant seed pods in a hedge maze. Each one bursts into a cross of blooms that clears hedges and turns grumpy gnats into butterflies, so step out of the way first. Hedges hide extra pods, longer blooms and quick shoes. Up to four gardeners share one garden, one score and one pool of spares.',
+      'Explore the Four Seasons Allotment, bloom six seed varieties, calm five bosses and discover the Midnight Greenhouse. Play Tour with up to four gardeners, chase solo Endless or Plot Trial records, or compete in eight Flower Show arenas with dizzy stuns, sneezy spores and Last Bloom.',
     howTo: [
       'ARROWS  MOVE',
       'A  PLANT A POD',
       'B  SWAP SEED',
-      'STEP CLEAR!',
-      'BLOOM THE GNATS',
-      'HEDGES HIDE GIFTS',
+      'TOUR: FIND GOLD SEEDS',
+      'FLOWER SHOW: 2-4P',
+      'PAINT THE MOST BEDS',
     ],
     width: 240,
     height: 232,

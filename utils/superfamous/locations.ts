@@ -255,7 +255,8 @@ export function sfResolveActivity(
       SF_COLLAPSE_AT,
       remaining + (valid.length === 0 ? 1 : 0),
     )
-    const collapse = count >= SF_COLLAPSE_AT && threat.warned
+    const collapse =
+      id !== 'villain' && count >= SF_COLLAPSE_AT && threat.warned
     next = {
       count,
       warned: count >= SF_COLLAPSE_AT && !collapse,

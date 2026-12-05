@@ -1,0 +1,241 @@
+import type { SignaturePowerId } from '../cometAcademy/specialPowers'
+import { SF_NPC_DECK, sfNpc } from './deck'
+import {
+  SF_ACTIVITY_BOARD,
+  SF_OCCUPIED_AT,
+  type SfActivityId,
+  type SfActivityOutcome,
+  type SfThreatBoard,
+} from './locations'
+import { sfFormArt } from './starter'
+
+export type SfVillainChoice = 'foil' | 'hijack'
+export type SfSchemeId =
+  | 'outbreak'
+  | 'occupation'
+  | 'spectacle'
+  | 'manipulation'
+  | 'chaos'
+  | 'conspiracy'
+
+export interface SfVillainOverlay {
+  lane: SfActivityId
+  npc: SignaturePowerId | null
+  form: 2
+  title: string
+  art: string | null
+  destroyed: boolean
+}
+
+const MINOR_THREATS: Record<SfActivityId, string> = {
+  networking: 'Broadcast Lockout',
+  villain: 'The Bodyguard',
+  patrol: 'Street Lockdown',
+  training: 'Endurance Trial',
+  research: 'Laboratory Occupation',
+  unknown: 'The Hungry Threshold',
+  'last-call': 'Unwelcome Company',
+}
+
+export interface SfVillainOffer {
+  seat: number
+  round: number
+  choice: SfVillainChoice | null
+}
+
+export interface SfVillainState {
+  boss: SignaturePowerId
+  scheme: SfSchemeId
+  round: number
+  pressure: number
+  contribution: number[]
+  crewPool: SignaturePowerId[]
+  overlays: Partial<Record<SfActivityId, SfVillainOverlay>>
+  offers: SfVillainOffer[]
+}
+
+export function sfNewVillain(
+  seats: number,
+  excluded: readonly SignaturePowerId[],
+  random: () => number,
+): SfVillainState {
+  if (!Number.isInteger(seats) || seats < 2 || seats > 4)
+    throw new Error('Invalid table size')
+  const pool = SF_NPC_DECK.filter((npc) => !excluded.includes(npc.signature))
+  const boss = pool.splice(Math.floor(random() * pool.length), 1)[0]
+  if (!boss) throw new Error('No eligible Grand Villain')
+  return {
+    boss: boss.signature,
+    scheme: boss.scheme.id as SfSchemeId,
+    round: 0,
+    pressure: 0,
+    contribution: Array.from({ length: seats }, () => 0),
+    crewPool: pool.map((npc) => npc.signature),
+    overlays: {},
+    offers: [],
+  }
+}
+
+// Identity reservation includes the boss and currently active crew only.
+// Pass the actual live cast (players and recruits) on each reconciliation.
+export function sfVillainReserved(state: SfVillainState): SignaturePowerId[] {
+  return [
+    state.boss,
+    ...Object.values(state.overlays).flatMap((overlay) =>
+      overlay.npc ? [overlay.npc] : [],
+    ),
+  ]
+}
+
+export function sfSyncVillainOverlays(
+  state: SfVillainState,
+  threats: Readonly<SfThreatBoard>,
+  held: readonly SignaturePowerId[],
+  random: () => number,
+) {
+  for (const { id } of SF_ACTIVITY_BOARD) {
+    if (threats[id].count < SF_OCCUPIED_AT)
+      Reflect.deleteProperty(state.overlays, id)
+  }
+  for (const { id } of SF_ACTIVITY_BOARD) {
+    const threat = threats[id]
+    if (threat.count < SF_OCCUPIED_AT) continue
+    const existing = state.overlays[id]
+    if (existing) {
+      if (existing.npc && held.includes(existing.npc))
+        throw new Error('Incompatible villain crew assignment')
+      existing.destroyed = threat.destroyed
+      continue
+    }
+    const unavailable = new Set([...held, ...sfVillainReserved(state)])
+    const pool = state.crewPool.filter((npc) => !unavailable.has(npc))
+    // Minor incidents are independent of the Grand Villain's identity.
+    const npc =
+      pool.length && random() >= 0.35
+        ? pool[Math.floor(random() * pool.length)]!
+        : null
+    state.overlays[id] = {
+      lane: id,
+      npc,
+      form: 2,
+      title: npc ? sfNpc(npc).villainAlias : MINOR_THREATS[id],
+      art: npc ? sfFormArt(npc, 2, 'villain').url : null,
+      destroyed: threat.destroyed,
+    }
+  }
+}
+
+// The fixed lane resolver owns actual threat clearance and bounty awards.
+// This layer consumes its authoritative outcomes once per round, without
+// awarding a second bounty or changing commitments after bids are sealed.
+export function sfRecordVillainRound(
+  state: SfVillainState,
+  round: number,
+  outcomes: readonly SfActivityOutcome[],
+): boolean {
+  if (
+    round !== state.round + 1 ||
+    round > 8 ||
+    state.offers.some((offer) => offer.choice === null) ||
+    outcomes.length !== SF_ACTIVITY_BOARD.length ||
+    new Set(outcomes.map((outcome) => outcome.id)).size !== outcomes.length ||
+    outcomes.some((outcome) =>
+      outcome.grants.some(
+        (grant) =>
+          !Number.isInteger(grant.seat) ||
+          grant.seat < 0 ||
+          grant.seat >= state.contribution.length,
+      ),
+    )
+  )
+    return false
+  state.round = round
+  state.offers = []
+  let cleared = 0
+  for (const outcome of outcomes) {
+    for (const grant of outcome.grants) {
+      cleared += grant.cleared
+      state.contribution[grant.seat]! += grant.cleared
+      if (outcome.id === 'villain' && grant.draw === 'villain')
+        state.offers.push({ round, seat: grant.seat, choice: null })
+    }
+  }
+  const occupied = outcomes.filter(
+    (outcome) => outcome.threat.count >= SF_OCCUPIED_AT,
+  ).length
+  const unattended = outcomes.filter((outcome) => !outcome.visited).length
+  const destroyed = outcomes.filter((outcome) => outcome.threat.destroyed).length
+  // Provisional, bounded pressure differences. Never create extra blocked
+  // lanes here: the location resolver alone owns destruction and restoration.
+  const schemePressure: Record<SfSchemeId, number> = {
+    outbreak: occupied >= 3 ? 1 : 0,
+    occupation: destroyed > 0 ? 1 : 0,
+    spectacle: unattended >= 4 ? 1 : 0,
+    manipulation: outcomes.filter((outcome) => outcome.contested).length >= 3 ? 1 : 0,
+    chaos: round % 2 === 0 && occupied > 0 ? 1 : 0,
+    conspiracy: unattended >= 3 && cleared === 0 ? 1 : 0,
+  }
+  state.pressure = Math.max(
+    0,
+    Math.min(8, state.pressure + (occupied > 0 ? 1 : 0) +
+      schemePressure[state.scheme] - Math.min(2, cleared)),
+  )
+  return true
+}
+
+export function sfChooseVillainReward(
+  state: SfVillainState,
+  seat: number,
+  choice: SfVillainChoice,
+): { renown: number; morality: number } | null {
+  if (choice !== 'foil' && choice !== 'hijack') return null
+  const offer = state.offers.find(
+    (item) => item.seat === seat && item.choice === null,
+  )
+  if (!offer) return null
+  offer.choice = choice
+  state.contribution[seat]! += 2
+  state.pressure = Math.max(0, state.pressure - 1)
+  return { renown: 1, morality: choice === 'foil' ? 1 : -1 }
+}
+
+export interface SfVillainFinale {
+  stopped: boolean
+  threshold: number
+  total: number
+  bonus: number[]
+  villainFirst: boolean
+}
+
+// Provisional cooperative finale from actual contributions over eight rounds.
+// No additional allocation phase or hidden bid access.
+export function sfVillainFinale(state: SfVillainState): SfVillainFinale | null {
+  if (state.round !== 8 || state.offers.some((offer) => offer.choice === null))
+    return null
+  const threshold = state.contribution.length * (2 + Math.floor(state.pressure / 2))
+  const total = state.contribution.reduce((sum, points) => sum + points, 0)
+  const stopped = total >= threshold
+  return {
+    stopped,
+    threshold,
+    total,
+    bonus: state.contribution.map((points) =>
+      stopped && points > 0 ? Math.min(5, 1 + Math.floor(points / 2)) : 0,
+    ),
+    villainFirst: !stopped,
+  }
+}
+
+export function sfVillainView(state: SfVillainState) {
+  const npc = sfNpc(state.boss)
+  return {
+    boss: state.boss,
+    title: npc.villainAlias,
+    form: 3 as const,
+    art: sfFormArt(state.boss, 3, 'villain').url,
+    scheme: npc.scheme.name,
+    pressure: state.pressure,
+    contribution: [...state.contribution],
+    overlays: Object.values(state.overlays).map((overlay) => ({ ...overlay })),
+  }
+}

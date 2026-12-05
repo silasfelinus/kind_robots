@@ -180,6 +180,8 @@ export type Enemy = {
   beatsLeft: number
 }
 
+export type CombatVariant = 'rescue' | 'seal'
+
 export type CombatEvent =
   | { type: 'reveal'; cells: Cell[] }
   | { type: 'match'; pair: number; cells: Cell[]; bullseye: boolean }
@@ -190,6 +192,8 @@ export type CombatEvent =
   | { type: 'stagger' }
   | { type: 'tempo'; beatsLeft: number }
   | { type: 'redeal' }
+  | { type: 'seal'; col: number }
+  | { type: 'rescue'; pairs: number }
   | { type: 'enemy-attack'; amount: number; blocked: number; playerHp: number }
   | { type: 'victory' }
   | { type: 'defeat' }
@@ -219,6 +223,8 @@ export type CombatState = {
   log: CombatEvent[]
   /** Optional for pre-journal saves; new fights record replayable actions. */
   history?: CombatHistory
+  variant?: CombatVariant
+  sealedColumn?: number
   outcome: 'fighting' | 'victory' | 'defeat'
 }
 
@@ -281,6 +287,7 @@ export function createCombat(options: {
   enemy: Omit<Enemy, 'maxHp' | 'beatsLeft'>
   playerHp?: number
   focus?: number
+  variant?: CombatVariant
 }): CombatState {
   return {
     version: 1,
@@ -305,6 +312,7 @@ export function createCombat(options: {
       actions: [],
     },
     outcome: 'fighting',
+    ...(options.variant ? { variant: options.variant } : {}),
   }
 }
 
@@ -363,6 +371,13 @@ export function legalMasks(
   return out
 }
 
+/** The next seal is announced for the entire countdown. A stagger may delay it. */
+export function nextSealColumn(state: CombatState): number | null {
+  return state.variant === 'seal' && state.outcome === 'fighting'
+    ? ((state.seed >>> 0) + state.turn + state.enemy.beatsLeft) % state.cols
+    : null
+}
+
 /** Why a weapon cannot strike now, or null when it can. */
 export function strikeBlocked(
   state: CombatState,
@@ -371,6 +386,11 @@ export function strikeBlocked(
 ): string | null {
   if (state.outcome !== 'fighting') return 'The fight is over.'
   if (!mask.legal) return 'That shape does not fit on the board there.'
+  if (
+    state.sealedColumn !== undefined &&
+    mask.cells.some((cell) => cell.col === state.sealedColumn)
+  )
+    return 'That column is sealed for one action. Scout or aim elsewhere.'
   if ((state.cooldowns[weaponId] ?? 0) > 0) return 'Still cooling down.'
   if (state.focus < WEAPONS[weaponId].focusCost) return 'Not enough Focus.'
   return null
@@ -389,7 +409,12 @@ function clone(state: CombatState): CombatState {
   }
 }
 
-function dealDamage(next: CombatState, amount: number) {
+function dealDamage(next: CombatState, amount: number, matched = 0) {
+  if (next.variant === 'rescue') {
+    // Every rescued pair breaks one binding; extra damage never substitutes for a rescue.
+    amount = matched * PAIR_DAMAGE
+    if (matched) next.log.push({ type: 'rescue', pairs: matched })
+  }
   if (amount <= 0) return
   const overkill = Math.max(0, amount - next.enemy.hp)
   next.enemy.hp = Math.max(0, next.enemy.hp - amount)
@@ -403,6 +428,7 @@ function dealDamage(next: CombatState, amount: number) {
 /** One player action passes: cooldowns tick and the enemy's telegraph advances. */
 function endTurn(next: CombatState, stagger: boolean) {
   next.turn++
+  delete next.sealedColumn
   for (const id of Object.keys(next.cooldowns) as WeaponId[])
     next.cooldowns[id] = Math.max(0, (next.cooldowns[id] ?? 0) - 1)
   if (next.outcome !== 'fighting') return
@@ -422,6 +448,10 @@ function endTurn(next: CombatState, stagger: boolean) {
   next.guard -= blocked
   next.playerHp = Math.max(0, next.playerHp - (next.enemy.attack - blocked))
   next.enemy.beatsLeft = next.enemy.every
+  if (next.variant === 'seal' && next.playerHp > 0) {
+    next.sealedColumn = ((next.seed >>> 0) + next.turn) % next.cols
+    next.log.push({ type: 'seal', col: next.sealedColumn })
+  }
   next.log.push({
     type: 'enemy-attack',
     amount: next.enemy.attack,
@@ -462,7 +492,7 @@ export function scout(state: CombatState, a: Cell, b: Cell): CombatState {
       cells: [a, b],
       bullseye: false,
     })
-    dealDamage(next, PAIR_DAMAGE)
+    dealDamage(next, PAIR_DAMAGE, 1)
   } else next.log.push({ type: 'miss', cells: [a, b] })
   endTurn(next, false)
   return next
@@ -529,7 +559,7 @@ export function strike(
   }
   // Two pairs in one Staff strike charge a Focus back.
   if (weapon.id === 'staff' && complete.length >= 2) next.focus += 1
-  dealDamage(next, damage)
+  dealDamage(next, damage, complete.length)
   endTurn(next, weapon.stagger && complete.length > 0)
   return next
 }
@@ -599,6 +629,12 @@ export function describeEvents(events: CombatEvent[]): string {
     else if (e.type === 'guard') parts.push('Guard raised.')
     else if (e.type === 'stagger') parts.push('The enemy staggers.')
     else if (e.type === 'redeal') parts.push('A fresh board is dealt.')
+    else if (e.type === 'seal')
+      parts.push(
+        `Column ${COLUMNS[e.col]} is sealed against weapons for one action.`,
+      )
+    else if (e.type === 'rescue')
+      parts.push(`${e.pairs} binding${e.pairs === 1 ? '' : 's'} broken.`)
     else if (e.type === 'enemy-attack')
       parts.push(
         e.blocked
@@ -639,6 +675,14 @@ export function restoreCombat(input: unknown): CombatState | null {
   if (s.version !== 1 || !int(s.rows, 2, 8) || !int(s.cols, 2, 8)) return null
   const rows = s.rows!
   const cols = s.cols!
+  if (s.variant !== undefined && s.variant !== 'rescue' && s.variant !== 'seal')
+    return null
+  if (s.variant !== undefined && !s.history) return null
+  if (
+    s.sealedColumn !== undefined &&
+    (s.variant !== 'seal' || !int(s.sealedColumn, 0, cols - 1))
+  )
+    return null
   if (!Array.isArray(s.cards) || s.cards.length !== rows * cols) return null
   const pairCount = Math.floor((rows * cols) / 2)
   const counts = new Map<number, { count: number; matched: boolean }>()
@@ -771,6 +815,7 @@ export function restoreCombat(input: unknown): CombatState | null {
       enemy: { name: e.name, hp: e.maxHp, attack: e.attack, every: e.every },
       playerHp: history.initialPlayerHp,
       focus: history.initialFocus,
+      variant: s.variant,
     })
     for (const action of actions) {
       const next =
@@ -788,6 +833,7 @@ export function restoreCombat(input: unknown): CombatState | null {
       replay.guard !== s.guard ||
       replay.enemy.hp !== e.hp ||
       replay.enemy.beatsLeft !== e.beatsLeft ||
+      replay.sealedColumn !== s.sealedColumn ||
       cards.some(
         (card, i) =>
           card.pair !== replay.cards[i]?.pair ||
@@ -820,6 +866,8 @@ export function restoreCombat(input: unknown): CombatState | null {
     turn: s.turn!,
     log: [],
     ...(history ? { history } : {}),
+    ...(s.variant ? { variant: s.variant } : {}),
+    ...(s.sealedColumn !== undefined ? { sealedColumn: s.sealedColumn } : {}),
     outcome,
   }
 }

@@ -20,6 +20,7 @@ import {
   weaponMask,
   type Cell,
   type CombatState,
+  type CombatVariant,
   type WeaponId,
 } from '../memoryDungeon/combat'
 import { combatRoomBoard, COMBAT_ROOMS } from '../memoryDungeon/rooms'
@@ -419,6 +420,7 @@ type Setup = {
   playerHp: number
   focus: number
   loadout: WeaponId[]
+  variant?: CombatVariant
 }
 
 function play(
@@ -437,6 +439,7 @@ function play(
     enemy: setup?.enemy ?? { name: 'Archivist', ...ARCHIVIST(pairs) },
     playerHp: setup?.playerHp ?? 10,
     focus: setup?.focus,
+    variant: setup?.variant,
   })
   const rand = seededRandom(seed * 31 + 7)
   const memory = new Map<number, number>() // cell index -> pair
@@ -469,10 +472,14 @@ function play(
   while (s.outcome === 'fighting' && guard++ < 400) {
     if (player.spray) {
       const id = (['staff', 'hammer', 'spear', 'twinblade'] as WeaponId[]).find(
-        (w) => allowed(w) && !strikeBlocked(s, w, legalMasks(s, w)[0]!.mask),
+        (w) =>
+          allowed(w) &&
+          legalMasks(s, w).some((m) => !strikeBlocked(s, w, m.mask)),
       )
       if (id) {
-        const options = legalMasks(s, id)
+        const options = legalMasks(s, id).filter(
+          (m) => !strikeBlocked(s, id, m.mask),
+        )
         const pick = options[Math.floor(rand() * options.length)]!
         act(strike(s, id, pick.anchor, pick.rotation))
         continue

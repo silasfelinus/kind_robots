@@ -136,6 +136,40 @@ try {
       await context.close()
     }
   }
+  // Real cabinet split keyboard and actual preferences, not a staged seat count.
+  for (const [width,height] of [[390,844],[768,1024],[1440,900]]) {
+    const {page,context,errors}=await openCabinet(browser,fixture,{
+      slug:'petal-post',width,height,seats:2,
+      storage:{'kr-arcade-prefs':{players:{'petal-post':2}}},
+    })
+    try {
+      await page.keyboard.press('Enter')
+      await page.waitForFunction(()=>window.__petals?.some(e=>!e.demo))
+      await page.keyboard.press('Space')
+      await page.waitForFunction(()=>{
+        const game=window.__petals.filter(e=>!e.demo).at(-1).game
+        return game.mode==='double'&&!game.modeMenu
+      })
+      const before=await page.evaluate(()=>{
+        const g=window.__petals.filter(e=>!e.demo).at(-1).game
+        return [g.bx,g.partnerX]
+      })
+      await page.keyboard.down('ArrowRight')
+      await wait(180)
+      await page.keyboard.up('ArrowRight')
+      const after=await page.evaluate(()=>{
+        const g=window.__petals.filter(e=>!e.demo).at(-1).game
+        return [g.bx,g.partnerX]
+      })
+      assert.equal(after[0],before[0])
+      assert.ok(after[1]>before[1],'seat 2 controls its own rider')
+      const canvas=page.locator('.cabinet-canvas').first()
+      const rect=await canvas.boundingBox()
+      assert.ok(rect&&rect.x>=-1&&rect.y>=-1&&rect.x+rect.width<=width+1&&rect.y+rect.height<=height+1)
+      if(shots)await canvas.screenshot({path:path.join(shots,'double-round-'+width+'.png')})
+      assert.deepEqual(errors,[])
+    }finally{await context.close()}
+  }
 } finally {
   await browser.close()
 }

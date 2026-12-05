@@ -31,5 +31,8 @@ export function slimeCityLoginTarget(fullPath: string): string {
 }
 
 export function isSlimeCityNotificationLink(path: string | null | undefined) {
-  return typeof path === 'string' && isSlimeCityInstallRoute(path.split(/[?#]/)[0] ?? '')
+  return (
+    typeof path === 'string' &&
+    isSlimeCityInstallRoute(path.split(/[?#]/)[0] ?? '')
+  )
 }

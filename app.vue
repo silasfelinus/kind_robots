@@ -281,9 +281,13 @@ const appLaunch = computed(() =>
 const slimeCityStandalone = computed(
   () => slimeCityInstallRoute.value && (appLaunch.value || installStore.active),
 )
-watch(appLaunch, (launch) => {
-  if (launch) installStore.activate()
-}, { immediate: true })
+watch(
+  appLaunch,
+  (launch) => {
+    if (launch) installStore.activate()
+  },
+  { immediate: true },
+)
 
 useHead(
   computed(() => ({

@@ -25,7 +25,11 @@ import {
   TEAMS,
   type MatchState,
 } from '../slimeCity/prototypes'
-import { readFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { DatabaseSync } from 'node:sqlite'
+import { openSandboxMeatDatabase } from './slimeCitySandboxDatabase'
 import { slimeArtId, slimeBountyArtId } from '../slimeCity/artManifest'
 import { clashOutcome } from '../slimeCity/clashRewards'
 import {
@@ -1234,3 +1238,91 @@ console.log(
   assert.equal(recovered.refundDebt[42], 0)
   assert.equal(recovered.balances[42], 20)
 }
+
+// The explicit accounting marker stops paid balances from becoming earned XP.
+// Unmarked historic saves still restore their original level.
+{
+  const legacy = { ...newProgression(now), meat: 600, earned: 45 }
+  assert.equal(restoreProgression(legacy, now).earned, 600)
+  const prepared = {
+    ...legacy,
+    meatAccounting: 'earned-separate' as const,
+  }
+  const restored = restoreProgression(
+    JSON.parse(JSON.stringify(prepared)),
+    now,
+  )
+  assert.equal(restored.meat, 600)
+  assert.equal(restored.earned, 45)
+  assert.equal(restored.meatAccounting, 'earned-separate')
+  assert.equal(levelFor(restored.earned), 1)
+  assert.equal(
+    restoreProgression({ ...prepared, meatAccounting: 'invalid' }, now).earned,
+    600,
+  )
+}
+
+// A real, temporary SQL database exercises unique receipts and atomic writes.
+// No production database or credentials are involved.
+{
+  const dir = mkdtempSync(join(tmpdir(), 'slime-meat-'))
+  const filename = join(dir, 'sandbox.sqlite')
+  const receipt = {
+    environment: 'sandbox',
+    provider: 'google',
+    transactionId: 'sandbox-receipt-1',
+    accountId: 42,
+    sku: meatBundleSku('sack'),
+    status: 'paid',
+  } as const
+  assert.throws(() => openSandboxMeatDatabase(filename))
+  const first = openSandboxMeatDatabase(filename, true)
+  const second = openSandboxMeatDatabase(filename, true)
+  const observer = new DatabaseSync(filename)
+  try {
+    assert.deepEqual(first.settle(receipt, 42), {
+      balance: 600,
+      refundDebt: 0,
+    })
+    assert.deepEqual(second.settle(receipt, 42), first.wallet(42))
+    assert.throws(() =>
+      second.settle({ ...receipt, accountId: 43 }, 43),
+    )
+    assert.equal(second.wallet(43).balance, 0)
+    const row = observer
+      .prepare('SELECT transactionId FROM sandbox_receipt')
+      .get()
+    assert.notEqual(row?.transactionId, receipt.transactionId)
+    assert.equal(String(row?.transactionId).length, 64)
+
+    // A fault between receipt and wallet writes must roll both back.
+    observer.exec(`
+      CREATE TRIGGER fail_wallet BEFORE UPDATE ON sandbox_wallet
+      BEGIN SELECT RAISE(ABORT, 'test wallet failure'); END;
+    `)
+    const next = { ...receipt, transactionId: 'sandbox-receipt-2' }
+    assert.throws(() => first.settle(next, 42), /test wallet failure/)
+    assert.equal(first.wallet(42).balance, 600)
+    assert.equal(
+      observer.prepare('SELECT COUNT(*) AS n FROM sandbox_receipt').get()?.n,
+      1,
+    )
+    observer.exec('DROP TRIGGER fail_wallet')
+    assert.equal(second.settle(next, 42).balance, 1200)
+    assert.equal(first.settle({ ...receipt, status: 'revoked' }, 42).balance, 600)
+    assert.equal(second.settle(receipt, 42).balance, 600)
+  } finally {
+    observer.close()
+    second.close()
+    first.close()
+  }
+  const reopened = openSandboxMeatDatabase(filename, true)
+  try {
+    assert.equal(reopened.wallet(42).balance, 600)
+    assert.equal(reopened.settle(receipt, 42).balance, 600)
+  } finally {
+    reopened.close()
+    rmSync(dir, { recursive: true, force: true })
+  }
+}
+console.log('Slime City durable sandbox receipts and earned accounting PASS')

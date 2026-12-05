@@ -321,11 +321,27 @@ const bm = borrowedReader.match
 bm.seats[0]!.form = 3
 bm.seats[0]!.credits = 4
 bm.signatureSlots.active[0]![2] = 'psychic-birthright'
-assert.equal(sfCityView(borrowedReader, 0).psychic.option?.title, 'Precognition')
-assert.ok(sfCityCommand(borrowedReader, 0, { type: 'seal', allocations: [], readTarget: 1 }))
-assert.ok(sfCityCommand(borrowedReader, 1, { type: 'seal', allocations: [{id: 'training', tokens: 1, armor: 1}] }))
+assert.equal(
+  sfCityView(borrowedReader, 0).psychic.option?.title,
+  'Precognition',
+)
+assert.ok(
+  sfCityCommand(borrowedReader, 0, {
+    type: 'seal',
+    allocations: [],
+    readTarget: 1,
+  }),
+)
+assert.ok(
+  sfCityCommand(borrowedReader, 1, {
+    type: 'seal',
+    allocations: [{ id: 'training', tokens: 1, armor: 1 }],
+  }),
+)
 assert.ok(sfCityResolve(borrowedReader))
-assert.deepEqual(sfCityView(borrowedReader, 0).psychic.read?.snapshot, [{ id: 'training', tokens: 1 }])
+assert.deepEqual(sfCityView(borrowedReader, 0).psychic.read?.snapshot, [
+  { id: 'training', tokens: 1 },
+])
 assert.equal(sfCityView(borrowedReader, 1).psychic.read, null)
 assert.ok(sfCityCommand(borrowedReader, 0, { type: 'read-adjust', move: null }))
 assert.ok(sfCityResolve(borrowedReader))

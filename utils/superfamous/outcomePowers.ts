@@ -25,7 +25,6 @@ export type SfOutcomePowerId =
   | 'abyssal-form'
   | 'supernova'
   | 'continental-drift'
-
   | 'heat-shield'
   | 'anchor'
   | 'undertow'
@@ -481,508 +480,508 @@ export const SF_OUTCOME_POWERS: readonly OutcomeDefinition[] = [
     },
   },
   {
-    "id": "heat-shield",
-    "identity": "accident-fire",
-    "level": 2,
-    "phase": "reward",
-    "limit": "round",
-    "hero": {
-      "trigger": "armor-loss",
-      "target": "any",
-      "gain": "armor",
-      "amount": 2
+    id: 'heat-shield',
+    identity: 'accident-fire',
+    level: 2,
+    phase: 'reward',
+    limit: 'round',
+    hero: {
+      trigger: 'armor-loss',
+      target: 'any',
+      gain: 'armor',
+      amount: 2,
     },
-    "villain": {
-      "trigger": "armor-win",
-      "target": "patrol",
-      "gain": "credits",
-      "amount": 2
-    }
+    villain: {
+      trigger: 'armor-win',
+      target: 'patrol',
+      gain: 'credits',
+      amount: 2,
+    },
   },
   {
-    "id": "anchor",
-    "identity": "accident-earth",
-    "level": 2,
-    "phase": "reward",
-    "limit": "round",
-    "hero": {
-      "trigger": "cleared",
-      "target": "patrol",
-      "gain": "armor",
-      "amount": 2
+    id: 'anchor',
+    identity: 'accident-earth',
+    level: 2,
+    phase: 'reward',
+    limit: 'round',
+    hero: {
+      trigger: 'cleared',
+      target: 'patrol',
+      gain: 'armor',
+      amount: 2,
     },
-    "villain": {
-      "trigger": "contest-win",
-      "target": "training",
-      "gain": "renown",
-      "amount": 1
-    }
+    villain: {
+      trigger: 'contest-win',
+      target: 'training',
+      gain: 'renown',
+      amount: 1,
+    },
   },
   {
-    "id": "undertow",
-    "identity": "accident-water",
-    "level": 1,
-    "phase": "reward",
-    "limit": "round",
-    "hero": {
-      "trigger": "loss",
-      "target": "patrol",
-      "gain": "armor",
-      "amount": 1
+    id: 'undertow',
+    identity: 'accident-water',
+    level: 1,
+    phase: 'reward',
+    limit: 'round',
+    hero: {
+      trigger: 'loss',
+      target: 'patrol',
+      gain: 'armor',
+      amount: 1,
     },
-    "villain": {
-      "trigger": "uncontested",
-      "target": "last-call",
-      "gain": "credits",
-      "amount": 1
-    }
+    villain: {
+      trigger: 'uncontested',
+      target: 'last-call',
+      gain: 'credits',
+      amount: 1,
+    },
   },
   {
-    "id": "floodgate",
-    "identity": "accident-water",
-    "level": 3,
-    "phase": "reward",
-    "limit": "game",
-    "hero": {
-      "trigger": "cleared",
-      "target": "villain",
-      "gain": "contribution",
-      "amount": 3,
-      "cost": "armor",
-      "price": 1
+    id: 'floodgate',
+    identity: 'accident-water',
+    level: 3,
+    phase: 'reward',
+    limit: 'game',
+    hero: {
+      trigger: 'cleared',
+      target: 'villain',
+      gain: 'contribution',
+      amount: 3,
+      cost: 'armor',
+      price: 1,
     },
-    "villain": {
-      "trigger": "contest-win",
-      "target": "patrol",
-      "gain": "renown",
-      "amount": 3,
-      "cost": "credits",
-      "price": 1
-    }
+    villain: {
+      trigger: 'contest-win',
+      target: 'patrol',
+      gain: 'renown',
+      amount: 3,
+      cost: 'credits',
+      price: 1,
+    },
   },
   {
-    "id": "eureka-moment",
-    "identity": "accident-genius",
-    "level": 2,
-    "phase": "reward",
-    "limit": "round",
-    "hero": {
-      "trigger": "two-ordinary",
-      "target": "any",
-      "gain": "credits",
-      "amount": 2
+    id: 'eureka-moment',
+    identity: 'accident-genius',
+    level: 2,
+    phase: 'reward',
+    limit: 'round',
+    hero: {
+      trigger: 'two-ordinary',
+      target: 'any',
+      gain: 'credits',
+      amount: 2,
     },
-    "villain": {
-      "trigger": "ordinary",
-      "target": "research",
-      "gain": "renown",
-      "amount": 1,
-      "cost": "credits",
-      "price": 1
-    }
+    villain: {
+      trigger: 'ordinary',
+      target: 'research',
+      gain: 'renown',
+      amount: 1,
+      cost: 'credits',
+      price: 1,
+    },
   },
   {
-    "id": "mantle",
-    "identity": "accident-birthright",
-    "level": 1,
-    "phase": "reward",
-    "limit": "round",
-    "hero": {
-      "trigger": "ordinary",
-      "target": "villain",
-      "gain": "contribution",
-      "amount": 1,
-      "cost": "armor",
-      "price": 1
+    id: 'mantle',
+    identity: 'accident-birthright',
+    level: 1,
+    phase: 'reward',
+    limit: 'round',
+    hero: {
+      trigger: 'ordinary',
+      target: 'villain',
+      gain: 'contribution',
+      amount: 1,
+      cost: 'armor',
+      price: 1,
     },
-    "villain": {
-      "trigger": "contest-win",
-      "target": "networking",
-      "gain": "renown",
-      "amount": 1,
-      "cost": "armor",
-      "price": 1
-    }
+    villain: {
+      trigger: 'contest-win',
+      target: 'networking',
+      gain: 'renown',
+      amount: 1,
+      cost: 'armor',
+      price: 1,
+    },
   },
   {
-    "id": "encore",
-    "identity": "accident-social",
-    "level": 1,
-    "phase": "reward",
-    "limit": "round",
-    "hero": {
-      "trigger": "ordinary",
-      "target": "networking",
-      "gain": "armor",
-      "amount": 1
+    id: 'encore',
+    identity: 'accident-social',
+    level: 1,
+    phase: 'reward',
+    limit: 'round',
+    hero: {
+      trigger: 'ordinary',
+      target: 'networking',
+      gain: 'armor',
+      amount: 1,
     },
-    "villain": {
-      "trigger": "contest-win",
-      "target": "networking",
-      "gain": "renown",
-      "amount": 1,
-      "cost": "credits",
-      "price": 1
-    }
+    villain: {
+      trigger: 'contest-win',
+      target: 'networking',
+      gain: 'renown',
+      amount: 1,
+      cost: 'credits',
+      price: 1,
+    },
   },
   {
-    "id": "standing-ovation",
-    "identity": "accident-social",
-    "level": 3,
-    "phase": "reward",
-    "limit": "game",
-    "hero": {
-      "trigger": "mixed-wins",
-      "target": "any",
-      "gain": "renown",
-      "amount": 3,
-      "cost": "credits",
-      "price": 2
+    id: 'standing-ovation',
+    identity: 'accident-social',
+    level: 3,
+    phase: 'reward',
+    limit: 'game',
+    hero: {
+      trigger: 'mixed-wins',
+      target: 'any',
+      gain: 'renown',
+      amount: 3,
+      cost: 'credits',
+      price: 2,
     },
-    "villain": {
-      "trigger": "two-wins",
-      "target": "any",
-      "gain": "renown",
-      "amount": 2
-    }
+    villain: {
+      trigger: 'two-wins',
+      target: 'any',
+      gain: 'renown',
+      amount: 2,
+    },
   },
   {
-    "id": "phoenix-cycle",
-    "identity": "mutant-fire",
-    "level": 2,
-    "phase": "reward",
-    "limit": "round",
-    "hero": {
-      "trigger": "armor-loss",
-      "target": "any",
-      "gain": "armor",
-      "amount": 2,
-      "cost": "credits",
-      "price": 1
+    id: 'phoenix-cycle',
+    identity: 'mutant-fire',
+    level: 2,
+    phase: 'reward',
+    limit: 'round',
+    hero: {
+      trigger: 'armor-loss',
+      target: 'any',
+      gain: 'armor',
+      amount: 2,
+      cost: 'credits',
+      price: 1,
     },
-    "villain": {
-      "trigger": "armor-win",
-      "target": "any",
-      "gain": "credits",
-      "amount": 2
-    }
+    villain: {
+      trigger: 'armor-win',
+      target: 'any',
+      gain: 'credits',
+      amount: 2,
+    },
   },
   {
-    "id": "murmuration",
-    "identity": "mutant-air",
-    "level": 1,
-    "phase": "reward",
-    "limit": "round",
-    "hero": {
-      "trigger": "uncontested",
-      "target": "patrol",
-      "gain": "armor",
-      "amount": 1
+    id: 'murmuration',
+    identity: 'mutant-air',
+    level: 1,
+    phase: 'reward',
+    limit: 'round',
+    hero: {
+      trigger: 'uncontested',
+      target: 'patrol',
+      gain: 'armor',
+      amount: 1,
     },
-    "villain": {
-      "trigger": "ordinary",
-      "target": "networking",
-      "gain": "credits",
-      "amount": 1
-    }
+    villain: {
+      trigger: 'ordinary',
+      target: 'networking',
+      gain: 'credits',
+      amount: 1,
+    },
   },
   {
-    "id": "halo",
-    "identity": "mutant-birthright",
-    "level": 1,
-    "phase": "reward",
-    "limit": "round",
-    "hero": {
-      "trigger": "cleared",
-      "target": "any",
-      "gain": "armor",
-      "amount": 1
+    id: 'halo',
+    identity: 'mutant-birthright',
+    level: 1,
+    phase: 'reward',
+    limit: 'round',
+    hero: {
+      trigger: 'cleared',
+      target: 'any',
+      gain: 'armor',
+      amount: 1,
     },
-    "villain": {
-      "trigger": "ordinary",
-      "target": "networking",
-      "gain": "renown",
-      "amount": 1,
-      "cost": "credits",
-      "price": 1
-    }
+    villain: {
+      trigger: 'ordinary',
+      target: 'networking',
+      gain: 'renown',
+      amount: 1,
+      cost: 'credits',
+      price: 1,
+    },
   },
   {
-    "id": "judgment",
-    "identity": "mutant-birthright",
-    "level": 3,
-    "phase": "reward",
-    "limit": "game",
-    "hero": {
-      "trigger": "villain-choice",
-      "target": "foil",
-      "gain": "contribution",
-      "amount": 3,
-      "cost": "armor",
-      "price": 1
+    id: 'judgment',
+    identity: 'mutant-birthright',
+    level: 3,
+    phase: 'reward',
+    limit: 'game',
+    hero: {
+      trigger: 'villain-choice',
+      target: 'foil',
+      gain: 'contribution',
+      amount: 3,
+      cost: 'armor',
+      price: 1,
     },
-    "villain": {
-      "trigger": "villain-choice",
-      "target": "hijack",
-      "gain": "renown",
-      "amount": 3,
-      "cost": "credits",
-      "price": 1
-    }
+    villain: {
+      trigger: 'villain-choice',
+      target: 'hijack',
+      gain: 'renown',
+      amount: 3,
+      cost: 'credits',
+      price: 1,
+    },
   },
   {
-    "id": "rapport",
-    "identity": "mutant-social",
-    "level": 1,
-    "phase": "reward",
-    "limit": "round",
-    "hero": {
-      "trigger": "ordinary",
-      "target": "networking",
-      "gain": "credits",
-      "amount": 1
+    id: 'rapport',
+    identity: 'mutant-social',
+    level: 1,
+    phase: 'reward',
+    limit: 'round',
+    hero: {
+      trigger: 'ordinary',
+      target: 'networking',
+      gain: 'credits',
+      amount: 1,
     },
-    "villain": {
-      "trigger": "contest-win",
-      "target": "networking",
-      "gain": "credits",
-      "amount": 2,
-      "cost": "armor",
-      "price": 1
-    }
+    villain: {
+      trigger: 'contest-win',
+      target: 'networking',
+      gain: 'credits',
+      amount: 2,
+      cost: 'armor',
+      price: 1,
+    },
   },
   {
-    "id": "thermite-gauntlet",
-    "identity": "tech-fire",
-    "level": 1,
-    "phase": "reward",
-    "limit": "round",
-    "hero": {
-      "trigger": "cleared",
-      "target": "patrol",
-      "gain": "credits",
-      "amount": 1
+    id: 'thermite-gauntlet',
+    identity: 'tech-fire',
+    level: 1,
+    phase: 'reward',
+    limit: 'round',
+    hero: {
+      trigger: 'cleared',
+      target: 'patrol',
+      gain: 'credits',
+      amount: 1,
     },
-    "villain": {
-      "trigger": "armor-win",
-      "target": "villain",
-      "gain": "credits",
-      "amount": 2,
-      "cost": "armor",
-      "price": 1
-    }
+    villain: {
+      trigger: 'armor-win',
+      target: 'villain',
+      gain: 'credits',
+      amount: 2,
+      cost: 'armor',
+      price: 1,
+    },
   },
   {
-    "id": "foundry",
-    "identity": "tech-fire",
-    "level": 3,
-    "phase": "reward",
-    "limit": "game",
-    "hero": {
-      "trigger": "ordinary",
-      "target": "research",
-      "gain": "armor",
-      "amount": 4,
-      "cost": "credits",
-      "price": 2
+    id: 'foundry',
+    identity: 'tech-fire',
+    level: 3,
+    phase: 'reward',
+    limit: 'game',
+    hero: {
+      trigger: 'ordinary',
+      target: 'research',
+      gain: 'armor',
+      amount: 4,
+      cost: 'credits',
+      price: 2,
     },
-    "villain": {
-      "trigger": "armor-win",
-      "target": "any",
-      "gain": "renown",
-      "amount": 3,
-      "cost": "credits",
-      "price": 2
-    }
+    villain: {
+      trigger: 'armor-win',
+      target: 'any',
+      gain: 'renown',
+      amount: 3,
+      cost: 'credits',
+      price: 2,
+    },
   },
   {
-    "id": "hydraulic-rescue",
-    "identity": "tech-water",
-    "level": 2,
-    "phase": "reward",
-    "limit": "round",
-    "hero": {
-      "trigger": "cleared",
-      "target": "any",
-      "gain": "armor",
-      "amount": 2,
-      "cost": "credits",
-      "price": 1
+    id: 'hydraulic-rescue',
+    identity: 'tech-water',
+    level: 2,
+    phase: 'reward',
+    limit: 'round',
+    hero: {
+      trigger: 'cleared',
+      target: 'any',
+      gain: 'armor',
+      amount: 2,
+      cost: 'credits',
+      price: 1,
     },
-    "villain": {
-      "trigger": "contest-win",
-      "target": "last-call",
-      "gain": "credits",
-      "amount": 2
-    }
+    villain: {
+      trigger: 'contest-win',
+      target: 'last-call',
+      gain: 'credits',
+      amount: 2,
+    },
   },
   {
-    "id": "spring-steel",
-    "identity": "tech-discipline",
-    "level": 1,
-    "phase": "reward",
-    "limit": "round",
-    "hero": {
-      "trigger": "uncontested",
-      "target": "training",
-      "gain": "armor",
-      "amount": 1
+    id: 'spring-steel',
+    identity: 'tech-discipline',
+    level: 1,
+    phase: 'reward',
+    limit: 'round',
+    hero: {
+      trigger: 'uncontested',
+      target: 'training',
+      gain: 'armor',
+      amount: 1,
     },
-    "villain": {
-      "trigger": "loss",
-      "target": "patrol",
-      "gain": "credits",
-      "amount": 1
-    }
+    villain: {
+      trigger: 'loss',
+      target: 'patrol',
+      gain: 'credits',
+      amount: 1,
+    },
   },
   {
-    "id": "legacy-armor",
-    "identity": "tech-birthright",
-    "level": 1,
-    "phase": "reward",
-    "limit": "round",
-    "hero": {
-      "trigger": "ordinary",
-      "target": "research",
-      "gain": "armor",
-      "amount": 1
+    id: 'legacy-armor',
+    identity: 'tech-birthright',
+    level: 1,
+    phase: 'reward',
+    limit: 'round',
+    hero: {
+      trigger: 'ordinary',
+      target: 'research',
+      gain: 'armor',
+      amount: 1,
     },
-    "villain": {
-      "trigger": "ordinary",
-      "target": "last-call",
-      "gain": "credits",
-      "amount": 1
-    }
+    villain: {
+      trigger: 'ordinary',
+      target: 'last-call',
+      gain: 'credits',
+      amount: 1,
+    },
   },
   {
-    "id": "livestream",
-    "identity": "tech-social",
-    "level": 1,
-    "phase": "reward",
-    "limit": "round",
-    "hero": {
-      "trigger": "ordinary",
-      "target": "patrol",
-      "gain": "renown",
-      "amount": 1,
-      "cost": "credits",
-      "price": 1
+    id: 'livestream',
+    identity: 'tech-social',
+    level: 1,
+    phase: 'reward',
+    limit: 'round',
+    hero: {
+      trigger: 'ordinary',
+      target: 'patrol',
+      gain: 'renown',
+      amount: 1,
+      cost: 'credits',
+      price: 1,
     },
-    "villain": {
-      "trigger": "contest-win",
-      "target": "networking",
-      "gain": "credits",
-      "amount": 2,
-      "cost": "armor",
-      "price": 1
-    }
+    villain: {
+      trigger: 'contest-win',
+      target: 'networking',
+      gain: 'credits',
+      amount: 2,
+      cost: 'armor',
+      price: 1,
+    },
   },
   {
-    "id": "breaking-news",
-    "identity": "tech-social",
-    "level": 3,
-    "phase": "reward",
-    "limit": "game",
-    "hero": {
-      "trigger": "two-ordinary",
-      "target": "any",
-      "gain": "renown",
-      "amount": 3,
-      "cost": "credits",
-      "price": 2
+    id: 'breaking-news',
+    identity: 'tech-social',
+    level: 3,
+    phase: 'reward',
+    limit: 'game',
+    hero: {
+      trigger: 'two-ordinary',
+      target: 'any',
+      gain: 'renown',
+      amount: 3,
+      cost: 'credits',
+      price: 2,
     },
-    "villain": {
-      "trigger": "mixed-wins",
-      "target": "any",
-      "gain": "renown",
-      "amount": 3,
-      "cost": "armor",
-      "price": 1
-    }
+    villain: {
+      trigger: 'mixed-wins',
+      target: 'any',
+      gain: 'renown',
+      amount: 3,
+      cost: 'armor',
+      price: 1,
+    },
   },
   {
-    "id": "grimoire",
-    "identity": "magic-birthright",
-    "level": 1,
-    "phase": "reward",
-    "limit": "round",
-    "hero": {
-      "trigger": "ordinary",
-      "target": "training",
-      "gain": "armor",
-      "amount": 1
+    id: 'grimoire',
+    identity: 'magic-birthright',
+    level: 1,
+    phase: 'reward',
+    limit: 'round',
+    hero: {
+      trigger: 'ordinary',
+      target: 'training',
+      gain: 'armor',
+      amount: 1,
     },
-    "villain": {
-      "trigger": "ordinary",
-      "target": "unknown",
-      "gain": "credits",
-      "amount": 1
-    }
+    villain: {
+      trigger: 'ordinary',
+      target: 'unknown',
+      gain: 'credits',
+      amount: 1,
+    },
   },
   {
-    "id": "blood-legacy",
-    "identity": "magic-birthright",
-    "level": 3,
-    "phase": "reward",
-    "limit": "game",
-    "hero": {
-      "trigger": "ordinary",
-      "target": "patrol",
-      "gain": "armor",
-      "amount": 3
+    id: 'blood-legacy',
+    identity: 'magic-birthright',
+    level: 3,
+    phase: 'reward',
+    limit: 'game',
+    hero: {
+      trigger: 'ordinary',
+      target: 'patrol',
+      gain: 'armor',
+      amount: 3,
     },
-    "villain": {
-      "trigger": "armor-win",
-      "target": "any",
-      "gain": "renown",
-      "amount": 3,
-      "cost": "armor",
-      "price": 1
-    }
+    villain: {
+      trigger: 'armor-win',
+      target: 'any',
+      gain: 'renown',
+      amount: 3,
+      cost: 'armor',
+      price: 1,
+    },
   },
   {
-    "id": "leviathan",
-    "identity": "alien-water",
-    "level": 3,
-    "phase": "reward",
-    "limit": "game",
-    "hero": {
-      "trigger": "ordinary",
-      "target": "villain",
-      "gain": "contribution",
-      "amount": 3,
-      "cost": "armor",
-      "price": 1
+    id: 'leviathan',
+    identity: 'alien-water',
+    level: 3,
+    phase: 'reward',
+    limit: 'game',
+    hero: {
+      trigger: 'ordinary',
+      target: 'villain',
+      gain: 'contribution',
+      amount: 3,
+      cost: 'armor',
+      price: 1,
     },
-    "villain": {
-      "trigger": "contest-win",
-      "target": "unknown",
-      "gain": "renown",
-      "amount": 3,
-      "cost": "credits",
-      "price": 1
-    }
+    villain: {
+      trigger: 'contest-win',
+      target: 'unknown',
+      gain: 'renown',
+      amount: 3,
+      cost: 'credits',
+      price: 1,
+    },
   },
   {
-    "id": "grapevine",
-    "identity": "psychic-social",
-    "level": 1,
-    "phase": "reward",
-    "limit": "round",
-    "hero": {
-      "trigger": "ordinary",
-      "target": "networking",
-      "gain": "credits",
-      "amount": 1
+    id: 'grapevine',
+    identity: 'psychic-social',
+    level: 1,
+    phase: 'reward',
+    limit: 'round',
+    hero: {
+      trigger: 'ordinary',
+      target: 'networking',
+      gain: 'credits',
+      amount: 1,
     },
-    "villain": {
-      "trigger": "loss",
-      "target": "networking",
-      "gain": "renown",
-      "amount": 1,
-      "cost": "armor",
-      "price": 1
-    }
+    villain: {
+      trigger: 'loss',
+      target: 'networking',
+      gain: 'renown',
+      amount: 1,
+      cost: 'armor',
+      price: 1,
+    },
   },
 ]
 

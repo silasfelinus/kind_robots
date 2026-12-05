@@ -1,7 +1,20 @@
 import assert from 'node:assert/strict'
-import { createMatch, applyHumanCommand, applyNextCpuCommand, matchPlayerView, replayMatch, type MatchConfig, type MatchSeat } from '../multiplayer/match'
+import {
+  createMatch,
+  applyHumanCommand,
+  applyNextCpuCommand,
+  matchPlayerView,
+  replayMatch,
+  type MatchConfig,
+  type MatchSeat,
+} from '../multiplayer/match'
 import { DEEPHEART_COMPETITIVE_RULES as rules } from '../deepheart/deckbuilding/competitiveDelve'
-import { DELVE_FAMILIES, DELVE_HEROES, DELVE_MONSTERS, DELVE_ROOMS } from '../deepheart/deckbuilding/delveCatalog'
+import {
+  DELVE_FAMILIES,
+  DELVE_HEROES,
+  DELVE_MONSTERS,
+  DELVE_ROOMS,
+} from '../deepheart/deckbuilding/delveCatalog'
 import { deckEngine } from '../deepheart/deckbuilding/deckEngine'
 
 assert.equal(DELVE_FAMILIES.length, 24)
@@ -9,15 +22,30 @@ assert.equal(DELVE_HEROES.length, 6)
 assert.equal(DELVE_MONSTERS.filter((entry) => !entry.boss).length, 12)
 assert.equal(DELVE_MONSTERS.filter((entry) => entry.boss).length, 3)
 assert.equal(DELVE_ROOMS.length, 8)
-assert.equal(new Set(DELVE_FAMILIES.flatMap((entry) => entry.tiers.map((face) => face.artKey))).size, 72)
+assert.equal(
+  new Set(
+    DELVE_FAMILIES.flatMap((entry) => entry.tiers.map((face) => face.artKey)),
+  ).size,
+  72,
+)
 const engine = deckEngine(DELVE_FAMILIES)
 const actions = new Set<string>()
 const winners = new Set<string>()
 for (const count of [2, 3, 4]) {
   for (let seed = 1; seed <= 12; seed++) {
     const seats: MatchSeat[] = Array.from({ length: count }, (_, i) =>
-      i === 0 ? { id: 'p0', kind: 'human', userId: 1 } : { id: 'p' + i, kind: 'cpu' })
-    const config: MatchConfig = { id: 'delve-' + count + '-' + seed, game: rules.game, rulesVersion: rules.rulesVersion, contentVersion: rules.contentVersion, seed, seats }
+      i === 0
+        ? { id: 'p0', kind: 'human', userId: 1 }
+        : { id: 'p' + i, kind: 'cpu' },
+    )
+    const config: MatchConfig = {
+      id: 'delve-' + count + '-' + seed,
+      game: rules.game,
+      rulesVersion: rules.rulesVersion,
+      contentVersion: rules.contentVersion,
+      seed,
+      seats,
+    }
     let record = createMatch(config, rules)
     assert.deepEqual(record, createMatch(config, rules))
     assert.equal(matchPlayerView(record, rules, 999), null)
@@ -28,29 +56,63 @@ for (const count of [2, 3, 4]) {
       let next
       if (actor === 'p0') {
         const command = rules.cpuChoice(view, legal)
-        next = applyHumanCommand(record, rules, 1, { matchId: config.id, game: config.game, expectedRevision: record.revision, requestId: 'human-' + record.revision, command })
+        next = applyHumanCommand(record, rules, 1, {
+          matchId: config.id,
+          game: config.game,
+          expectedRevision: record.revision,
+          requestId: 'human-' + record.revision,
+          command,
+        })
       } else next = applyNextCpuCommand(record, rules)
       assert.ok(next?.ok)
       const event = next.record.events.at(-1)!
       actions.add(event.command.type)
-      assert.ok(legal.some((entry) => rules.commandKey(entry) === rules.commandKey(event.command)))
+      assert.ok(
+        legal.some(
+          (entry) =>
+            rules.commandKey(entry) === rules.commandKey(event.command),
+        ),
+      )
       record = JSON.parse(JSON.stringify(next.record)) as typeof record
-      for (const player of record.state.players) if (player.deck) engine.assertValid(player.deck)
-      assert.ok(Object.values(record.state.stock).every((stock) => stock >= 0 && stock <= 2))
-      assert.ok(record.state.players.every((player) => player.wounds >= 0 && player.wounds <= 9))
+      for (const player of record.state.players)
+        if (player.deck) engine.assertValid(player.deck)
+      assert.ok(
+        Object.values(record.state.stock).every(
+          (stock) => stock >= 0 && stock <= 2,
+        ),
+      )
+      assert.ok(
+        record.state.players.every(
+          (player) => player.wounds >= 0 && player.wounds <= 9,
+        ),
+      )
       assert.ok(record.revision < 1500)
       const projection = matchPlayerView(record, rules, 1)!
       const serialized = JSON.stringify(projection)
-      for (const forbidden of ['rng', 'marketQueue', 'monsterQueue', 'roomQueue', 'zones', 'seed'])
+      for (const forbidden of [
+        'rng',
+        'marketQueue',
+        'monsterQueue',
+        'roomQueue',
+        'zones',
+        'seed',
+      ])
         assert.ok(!serialized.includes('"' + forbidden + '"'))
       assert.ok(projection.board.players.every((player) => !('hand' in player)))
     }
     assert.deepEqual(replayMatch(config, rules, record.events), record)
     assert.equal(record.state.depth, 3)
-    assert.ok(record.state.players.every((player) => player.deck!.turn === record.state.players[0]!.deck!.turn))
+    assert.ok(
+      record.state.players.every(
+        (player) => player.deck!.turn === record.state.players[0]!.deck!.turn,
+      ),
+    )
     rules.terminalResult(record.state)!.winners.forEach((id) => winners.add(id))
   }
 }
-for (const type of ['hero', 'play', 'fight', 'room', 'buy', 'evolve', 'end']) assert.ok(actions.has(type), type)
+for (const type of ['hero', 'play', 'fight', 'room', 'buy', 'evolve', 'end'])
+  assert.ok(actions.has(type), type)
 assert.ok(winners.size > 1)
-console.log('Deepheart: 36 complete seeded competitive matches with replay and card conservation.')
+console.log(
+  'Deepheart: 36 complete seeded competitive matches with replay and card conservation.',
+)

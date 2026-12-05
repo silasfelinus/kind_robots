@@ -821,14 +821,14 @@ watch(
   { immediate: true },
 )
 watch(
-  () => world.state.combat?.state.turn,
-  (turn, previous) => {
-    if (previous === undefined || turn === undefined || turn <= previous) return
-    const fight = world.state.combat?.state
-    if (!fight) return
+  () => world.state.combat?.state,
+  (fight, previous) => {
+    if (!fight || !previous || fight.turn <= previous.turn) return
+    const events = fight.log.slice(previous.log.length)
     if (fight.outcome === 'victory') sound.play('victory')
     else if (fight.outcome === 'defeat') sound.play('miss')
-    else if (fight.log.some((event) => event.type === 'match')) sound.play('match')
+    else if (events.some((event) => event.type === 'match')) sound.play('match')
+    else if (events.some((event) => event.type === 'miss')) sound.play('miss')
     else sound.play('turn')
   },
 )

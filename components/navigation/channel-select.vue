@@ -157,15 +157,21 @@
             v-for="channel in visibleChannels"
             :key="channel.channelKey"
             class="channel-menu-item"
-            @focusin="previewChannel(channel)"
           >
-            <div
+            <button
+              type="button"
               class="group relative flex min-h-14 w-full items-stretch overflow-hidden rounded-xl border transition-all lg:min-h-16 xl:min-h-[4.5rem]"
               :class="
                 previewedChannelKey === channel.channelKey
                   ? 'border-primary shadow-lg ring-2 ring-primary/40'
                   : 'border-base-300 hover:border-primary/50'
               "
+              :aria-label="'Browse ' + channel.label + ' destinations'"
+              :aria-current="
+                previewedChannelKey === channel.channelKey ? 'true' : undefined
+              "
+              @focus="previewChannel(channel)"
+              @click="previewChannel(channel, true)"
             >
               <img
                 v-if="imageFor(channel.image, channel)"
@@ -181,15 +187,8 @@
                 aria-hidden="true"
               />
 
-              <button
-                type="button"
+              <span
                 class="relative flex min-w-0 flex-1 items-center gap-2 px-2 py-1.5 text-left"
-                :aria-current="
-                  activeChannel.channelKey === channel.channelKey
-                    ? 'location'
-                    : undefined
-                "
-                @click="selectChannel(channel)"
               >
                 <span
                   class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border shadow-sm xl:h-10 xl:w-10"
@@ -216,26 +215,19 @@
                     {{ destinationTab(channel)?.label || channel.title }}
                   </span>
                 </span>
-              </button>
+              </span>
 
-              <button
+              <span
                 v-if="channel.tabs.length > 1"
-                type="button"
-                class="relative flex w-9 shrink-0 items-center justify-center text-base-content/70 hover:text-primary"
-                :aria-label="'Jump to ' + channel.label + ' destinations'"
-                :aria-current="
-                  previewedChannelKey === channel.channelKey
-                    ? 'true'
-                    : undefined
-                "
-                @click.stop="previewChannel(channel, true)"
+                aria-hidden="true"
+                class="relative flex w-9 shrink-0 items-center justify-center text-base-content/70 group-hover:text-primary"
               >
                 <Icon
                   name="kind-icon:chevron-right"
                   class="kr-icon-4 transition-transform group-hover:translate-x-0.5"
                 />
-              </button>
-            </div>
+              </span>
+            </button>
           </li>
         </ul>
 
@@ -910,7 +902,7 @@ function openSpotlight(): void {
     return
   }
 
-  selectChannel(channel)
+  openChannelDestination(channel)
 }
 
 function getViewportBottom(): number {
@@ -1020,7 +1012,7 @@ function navigateToTab(channel: ResolvedChannel, tab: ResolvedTab): void {
   }
 }
 
-function selectChannel(channel: ResolvedChannel): void {
+function openChannelDestination(channel: ResolvedChannel): void {
   const tab = destinationTab(channel)
 
   if (tab) {

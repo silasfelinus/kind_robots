@@ -16,7 +16,7 @@ narrators). Characters carry their voice in three fields:
 
 ## The factors (dials)
 
-Pick a deliberate value on each dial per character. The goal is *spread*: across
+Pick a deliberate value on each dial per character. The goal is _spread_: across
 the cast, no two characters should share the same profile.
 
 1. **Intensity** — energy behind the words: placid · measured · animated · intense · manic.
@@ -38,7 +38,7 @@ the cast, no two characters should share the same profile.
 
 ## Voice-card format (`Character.voice`)
 
-Keep it prose the model can *imitate*, anchored to a few dials plus a tic — not
+Keep it prose the model can _imitate_, anchored to a few dials plus a tic — not
 a full 16-field dump (that reads as data, not voice):
 
 ```
@@ -48,6 +48,7 @@ LENS: <what they fixate on / reach for>.
 ```
 
 Example (a nervous, brilliant, over-caffeinated inventor):
+
 ```
 VOICE: Manic and razor-clever, thoughts outrunning the sentence; talks in
   half-finished blueprints. Fast, clipped, mid-Atlantic.
@@ -60,7 +61,7 @@ LENS: Sees everything as a mechanism with one loose screw.
 1. Read each character's existing `personality` / `backstory` / `quirks` /
    `drive` / `species` / `class` / `genre` / `alignment` / stats. The voice must
    grow from these, not fight them (a stoic paladin ≠ manic punster).
-2. Assign a factor profile that is *consistent* with those traits but pushed to
+2. Assign a factor profile that is _consistent_ with those traits but pushed to
    a distinct point on the dials — and vary the profile across the batch so
    neighbours don't converge.
 3. Write the `voice` card (format above) and one `sampleResponse` line that

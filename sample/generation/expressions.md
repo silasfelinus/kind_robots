@@ -16,35 +16,35 @@ promoted to chat/stage use. From the `Expression` enum:
 
 - **10 emotions** (`kind: EMOTION`, face-only edits, body/framing locked):
   `NEUTRAL, JOYFUL, SORROWFUL, AFRAID, DISGUSTED, ENRAGED, SURPRISED,
-  ANXIOUS, PROUD, LOVING`
+ANXIOUS, PROUD, LOVING`
 - **10 actions** (`kind: ACTION`, pose/state edits):
   `LAUGHING, CRYING, SLEEPING, THINKING, SHRUGGING, WINKING, FACEPALMING,
-  CHEERING, WHISPERING, SHOUTING`
+CHEERING, WHISPERING, SHOUTING`
 - `CUSTOM` is the escape hatch for freeform actions (`expressionKey` is
   then a freeform slug like `backflip`).
 
 ## Field spec
 
-| Field | Fill with |
-| --- | --- |
-| `expression`, `kind` | Enum value + EMOTION/ACTION |
-| `expressionKey` | Lowercase enum name (`"laughing"`) or custom slug — always set, matches the filename |
-| `botId` XOR `characterId` | The owner |
-| `imagePath` | Still: see file convention below |
-| `videoPath` | Optional looping reaction clip (animated webp/mp4) |
-| `label`, `emoticon` | Display name + emoji |
-| `message`, `additionalPhrases` | Optional in-voice line(s) the owner can say when striking this expression |
-| `artPrompt` | The edit prompt used — REQUIRED for regeneration |
-| `designer` | README rule 5 |
+| Field                          | Fill with                                                                            |
+| ------------------------------ | ------------------------------------------------------------------------------------ |
+| `expression`, `kind`           | Enum value + EMOTION/ACTION                                                          |
+| `expressionKey`                | Lowercase enum name (`"laughing"`) or custom slug — always set, matches the filename |
+| `botId` XOR `characterId`      | The owner                                                                            |
+| `imagePath`                    | Still: see file convention below                                                     |
+| `videoPath`                    | Optional looping reaction clip (animated webp/mp4)                                   |
+| `label`, `emoticon`            | Display name + emoji                                                                 |
+| `message`, `additionalPhrases` | Optional in-voice line(s) the owner can say when striking this expression            |
+| `artPrompt`                    | The edit prompt used — REQUIRED for regeneration                                     |
+| `designer`                     | README rule 5                                                                        |
 
 ## File conventions
 
-| Owner | Path |
-| --- | --- |
-| Bot stills | `public/images/bots/expressions/{slug}/{key}_01.webp` |
+| Owner            | Path                                                                                       |
+| ---------------- | ------------------------------------------------------------------------------------------ |
+| Bot stills       | `public/images/bots/expressions/{slug}/{key}_01.webp`                                      |
 | Character stills | `public/images/characters/expressions/{slug}/{key}_01.webp` (mirror of the bot convention) |
-| Reaction videos | same folder, `{key}_loop.webp` |
-| Transitions | same folder, `{from}_to_{to}.webp` |
+| Reaction videos  | same folder, `{key}_loop.webp`                                                             |
+| Transitions      | same folder, `{from}_to_{to}.webp`                                                         |
 
 `{key}` is the lowercase `expressionKey`; `_01` allows numbered variants —
 extra takes stay in the folder as `_02`, `_03` (the row points at the

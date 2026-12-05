@@ -12,27 +12,27 @@ to characters and dreams.
 Required: `name`. Always set: `slug`, `description`, `flavorText`,
 `effect`, `rarity`, `rewardType`, `icon`, `artPrompt`.
 
-| Field | Fill with |
-| --- | --- |
-| `name`, `slug` | Punchy item name; kebab slug |
-| `rewardType` | `SKILL / ITEM / POWER / PET / MAGIC / FAVOR` |
-| `rarity` | `COMMON / UNCOMMON / RARE / EPIC / LEGENDARY / MYTHIC` — skew common; legendaries are earned |
-| `flavorText` | One quotable line (≤512) — the card text |
-| `effect` | What it mechanically/narratively DOES when played into a scene |
-| `description` | Longer lore |
-| `collection` | Set name when generating themed batches (e.g. a dream's loot table) |
-| `icon` | `kind-icon:*` name |
-| `artPrompt` | Item-card prompt, house style |
-| `userId`, `designer` | README rule 5 |
+| Field                | Fill with                                                                                    |
+| -------------------- | -------------------------------------------------------------------------------------------- |
+| `name`, `slug`       | Punchy item name; kebab slug                                                                 |
+| `rewardType`         | `SKILL / ITEM / POWER / PET / MAGIC / FAVOR`                                                 |
+| `rarity`             | `COMMON / UNCOMMON / RARE / EPIC / LEGENDARY / MYTHIC` — skew common; legendaries are earned |
+| `flavorText`         | One quotable line (≤512) — the card text                                                     |
+| `effect`             | What it mechanically/narratively DOES when played into a scene                               |
+| `description`        | Longer lore                                                                                  |
+| `collection`         | Set name when generating themed batches (e.g. a dream's loot table)                          |
+| `icon`               | `kind-icon:*` name                                                                           |
+| `artPrompt`          | Item-card prompt, house style                                                                |
+| `userId`, `designer` | README rule 5                                                                                |
 
 Connect when generating themed sets: `Dreams` (the loot's home world),
 `Characters` (signature owner).
 
 ## Art set
 
-| Asset | Path / field | Notes |
-| --- | --- | --- |
-| Card image | `imagePath` / `artImageId` (512×768) | one per reward |
+| Asset             | Path / field                               | Notes                                                                           |
+| ----------------- | ------------------------------------------ | ------------------------------------------------------------------------------- |
+| Card image        | `imagePath` / `artImageId` (512×768)       | one per reward                                                                  |
 | Collection folder | `public/images/rewards/{collection-slug}/` | themed batches share a folder; ArtCollection rows use `parentFolder: 'rewards'` |
 
 ## Checklist

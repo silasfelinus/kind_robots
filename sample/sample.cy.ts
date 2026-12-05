@@ -234,9 +234,7 @@ describe('Sample API tests', () => {
       expect(res.status).to.eq(200)
 
       const samples = requireArrayData(res.body)
-      const publicMatch = samples.find(
-        (sample) => sample.id === publicSampleId,
-      )
+      const publicMatch = samples.find((sample) => sample.id === publicSampleId)
       const privateMatch = samples.find(
         (sample) => sample.id === privateSampleId,
       )

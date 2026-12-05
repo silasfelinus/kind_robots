@@ -34,9 +34,11 @@ export const BLUEBELL_GEN2_ART = {
     job: 43440,
     image: 251374,
   },
-  // Later worlds' curated Krea 2 keepers. Skies 2 and 4 are still in the
-  // GEN2-ROUND-1-FIXES review, so those worlds keep their painted plates only.
+  // Later worlds' curated Krea 2 keepers. Skies 2 and 4 come from the
+  // GEN2-ROUND-1-FIXES re-render (kept 2026-12-05 PT).
+  sky2: { path: `${ROOT}/skies/world-2.webp`, job: 53866, image: 260697 },
   sky3: { path: `${ROOT}/skies/world-3.webp`, job: 43401, image: 251330 },
+  sky4: { path: `${ROOT}/skies/world-4.webp`, job: 53863, image: 260694 },
   sky5: { path: `${ROOT}/skies/world-5.webp`, job: 43413, image: 251336 },
   sky6: { path: `${ROOT}/skies/world-6.webp`, job: 43419, image: 251339 },
   sky7: { path: `${ROOT}/skies/world-7.webp`, job: 43425, image: 251342 },

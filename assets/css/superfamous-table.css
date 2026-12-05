@@ -912,3 +912,49 @@
     inset 0 0 40px rgb(0 0 0 / 0.45),
     0 14px 30px rgb(0 0 0 / 0.4);
 }
+
+/* Receipt-backed pieces override the legacy table's graphical fallbacks. */
+.sf-table .sf-mat {
+  background-image: var(--sf-board-art, none);
+  background-size: cover;
+  background-position: center;
+}
+.sf-table .sf-chip {
+  background-image: var(--sf-action-art, none);
+  background-size: cover;
+  background-color: var(--seat);
+  outline: 1px solid var(--seat);
+}
+.sf-table .sf-shield {
+  background-image: var(--sf-armor-art, none);
+  background-size: cover;
+  background-color: #33528a;
+}
+.sf-table .sf-coin {
+  background-image: var(--sf-credit-art, none);
+  background-size: cover;
+  background-color: #f2c14e;
+  color: transparent;
+}
+.sf-table .sf-fame::before {
+  background-image: var(--sf-renown-art, none);
+  background-size: cover;
+  border-radius: 50%;
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+}
+.sf-table .sf-gem {
+  background-image: var(--sf-stat-art, none);
+  background-size: cover;
+  background-color: var(--hue);
+}
+.sf-table .sf-gem[data-attribute='strength'] { --sf-stat-art: var(--sf-strength-art); }
+.sf-table .sf-gem[data-attribute='agility'] { --sf-stat-art: var(--sf-agility-art); }
+.sf-table .sf-gem[data-attribute='intellect'],
+.sf-table .sf-gem[data-attribute='psychic'],
+.sf-table .sf-gem[data-attribute='mind'] { --sf-stat-art: var(--sf-mind-art); }
+.sf-table .sf-gem[data-attribute='magic'],
+.sf-table .sf-gem[data-attribute='occult'] { --sf-stat-art: var(--sf-occult-art); }
+.sf-table .sf-gem[data-attribute='rizz'] { --sf-stat-art: var(--sf-rizz-art); }
+.sf-table .sf-gem[data-attribute='guts'] { --sf-stat-art: var(--sf-guts-art); }

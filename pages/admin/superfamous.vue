@@ -116,7 +116,7 @@
         </div>
 
         <div class="rounded-2xl border border-base-300 bg-base-200 p-4">
-          <h2 class="text-lg font-black">Front-end art</h2>
+          <h2 class="text-lg font-black">Front-end and tabletop art</h2>
           <p class="text-xs opacity-75">
             {{ loadedArt }} of {{ artKeys.length }} recorded render receipts
             have decoded in this browser. Unavailable images retain fallbacks.
@@ -159,7 +159,7 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useSuperfamousStore } from '~/stores/superfamousStore'
 import { useUserStore } from '~/stores/userStore'
 import { useSuperfamousArtStore } from '~/stores/superfamousArtStore'
-import { SF_FRONT_ART_IDS, type SfFrontArtKey } from '~/utils/superfamous/art'
+import { SF_ART_IDS, type SfArtKey } from '~/utils/superfamous/art'
 import { SF_ATTRIBUTES, SF_ROLES, sfDeckCounts } from '~/utils/superfamous/deck'
 import { SF_POWER_PLAN, sfPowerTotals } from '~/utils/superfamous/powers'
 
@@ -177,19 +177,19 @@ const roles = SF_ROLES
 const counts = sfDeckCounts()
 const powerPlan = SF_POWER_PLAN
 const powerTotals = sfPowerTotals()
-const artKeys = Object.keys(SF_FRONT_ART_IDS) as SfFrontArtKey[]
+const artKeys = Object.keys(SF_ART_IDS) as SfArtKey[]
 const loadedArt = computed(
   () => artKeys.filter((key) => artStore.src(key)).length,
 )
 watch(
   () => [userStore.isAdmin, userStore.token || userStore.user?.token || ''],
   () => {
-    if (userStore.isAdmin && tab.value === 'overview') void artStore.load()
+    if (userStore.isAdmin && tab.value === 'overview') artStore.load('all')
     else if (!userStore.isAdmin) artStore.clear()
   },
 )
 watch(tab, (next) => {
-  if (next === 'overview' && userStore.isAdmin) void artStore.load()
+  if (next === 'overview' && userStore.isAdmin) artStore.load('all')
 })
 onMounted(() => store.load())
 onUnmounted(() => artStore.clear())

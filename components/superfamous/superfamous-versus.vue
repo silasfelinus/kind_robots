@@ -1,7 +1,7 @@
 <template>
   <section
     class="sf-table flex h-full min-h-0 flex-col overflow-hidden"
-    :style="{ '--sf-text': scale }"
+    :style="tableStyle"
     :data-still="store.settings.reducedMotion"
     data-testid="superfamous-versus"
   >
@@ -48,11 +48,28 @@
 import { computed, onMounted } from 'vue'
 import { useSuperfamousMatchStore } from '~/stores/superfamousMatchStore'
 import { useSuperfamousStore } from '~/stores/superfamousStore'
+import { useSuperfamousArtStore } from '~/stores/superfamousArtStore'
 import { SF_TEXT_SCALE } from '~/utils/superfamous/frontEnd'
 
 const game = useSuperfamousMatchStore()
 const store = useSuperfamousStore()
-const scale = computed(() => SF_TEXT_SCALE[store.settings.textSize])
+const artStore = useSuperfamousArtStore()
+const tableStyle = computed(() => ({
+  '--sf-text': SF_TEXT_SCALE[store.settings.textSize],
+  '--sf-board-art': artStore.cssImage('board'),
+  '--sf-action-art': artStore.cssImage('piece-action'),
+  '--sf-armor-art': artStore.cssImage('resource-plot-armor'),
+  '--sf-credit-art': artStore.cssImage('resource-credits'),
+  '--sf-renown-art': artStore.cssImage('resource-renown'),
+  '--sf-strength-art': artStore.cssImage('stat-strength'),
+  '--sf-agility-art': artStore.cssImage('stat-agility'),
+  '--sf-mind-art': artStore.cssImage('stat-mind'),
+  '--sf-occult-art': artStore.cssImage('stat-occult'),
+  '--sf-rizz-art': artStore.cssImage('stat-rizz'),
+  '--sf-guts-art': artStore.cssImage('stat-guts'),
+  '--sf-hero-art': artStore.cssImage('piece-hero'),
+  '--sf-villain-art': artStore.cssImage('piece-villain'),
+}))
 const coverNote = computed(() =>
   game.match?.phase === 'pick' ? 'A hand is waiting' : 'Bids are sealed',
 )

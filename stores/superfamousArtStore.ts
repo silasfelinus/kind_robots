@@ -1,16 +1,18 @@
 import { defineStore } from 'pinia'
 import { shallowRef } from 'vue'
 import { useUserStore } from './userStore'
-import { SF_FRONT_ART_IDS, type SfFrontArtKey } from '~/utils/superfamous/art'
+import { SF_ART_IDS, SF_FRONT_ART_IDS, type SfArtKey } from '~/utils/superfamous/art'
+import { SF_BOARD_ART_IDS } from '~/utils/superfamous/boardArt'
 
-type SfFrontImages = Partial<Record<SfFrontArtKey, string>>
-
-const KEYS = Object.keys(SF_FRONT_ART_IDS) as SfFrontArtKey[]
+type SfImages = Partial<Record<SfArtKey, string>>
 
 export const useSuperfamousArtStore = defineStore('superfamousArt', () => {
-  const images = shallowRef<SfFrontImages>({})
+  const images = shallowRef<SfImages>({})
   let generation = 0
   let tokenUsed = ''
+  const requested = new Set<SfArtKey>()
+  const remaining: SfArtKey[] = []
+  let running = 0
 
   function clear() {
     generation += 1
@@ -19,31 +21,30 @@ export const useSuperfamousArtStore = defineStore('superfamousArt', () => {
         if (src) URL.revokeObjectURL(src)
     images.value = {}
     tokenUsed = ''
+    requested.clear()
+    remaining.length = 0
+    running = 0
   }
 
-  function src(key: SfFrontArtKey): string | null {
+  function src(key: SfArtKey): string | null {
     return images.value[key] ?? null
   }
 
-  async function load() {
-    if (!import.meta.client) return
-    const user = useUserStore()
-    const token = user.token || user.user?.token || ''
-    if (token === tokenUsed) return
-    clear()
-    if (!token) return
-    tokenUsed = token
-    const requestGeneration = generation
-    const remaining = [...KEYS]
-    async function worker() {
+  function cssImage(key: SfArtKey): string | undefined {
+    const image = src(key)
+    return image ? `url("${image}")` : undefined
+  }
+
+  async function worker(requestGeneration: number, token: string) {
+    try {
       while (requestGeneration === generation && remaining.length) {
         const key = remaining.shift()!
-        const id = SF_FRONT_ART_IDS[key]
         let url = ''
         try {
-          const response = await fetch(`/api/art/images/${id}/file`, {
+          const response = await fetch(`/api/art/images/${SF_ART_IDS[key]}/file`, {
             headers: { Authorization: `Bearer ${token}` },
           })
+          if (requestGeneration !== generation) return
           if (
             !response.ok ||
             !(response.headers.get('content-type') ?? '').startsWith('image/')
@@ -64,9 +65,36 @@ export const useSuperfamousArtStore = defineStore('superfamousArt', () => {
           if (url) URL.revokeObjectURL(url)
         }
       }
+    } finally {
+      if (requestGeneration === generation) running -= 1
     }
-    await Promise.all([worker(), worker(), worker()])
   }
 
-  return { images, src, load, clear }
+  function load(group: 'front' | 'board' | 'all' = 'front') {
+    if (!import.meta.client) return
+    const user = useUserStore()
+    const token = user.token || user.user?.token || ''
+    if (token !== tokenUsed) {
+      clear()
+      tokenUsed = token
+    }
+    if (!token) return
+    const registry =
+      group === 'front'
+        ? SF_FRONT_ART_IDS
+        : group === 'board'
+          ? SF_BOARD_ART_IDS
+          : SF_ART_IDS
+    for (const key of Object.keys(registry) as SfArtKey[]) {
+      if (requested.has(key)) continue
+      requested.add(key)
+      remaining.push(key)
+    }
+    while (remaining.length && running < 3) {
+      running += 1
+      void worker(generation, token)
+    }
+  }
+
+  return { images, src, cssImage, load, clear }
 })

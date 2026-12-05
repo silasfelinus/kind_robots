@@ -1,0 +1,180 @@
+<template>
+  <section
+    class="sf-city-grid"
+    :style="{ backgroundImage: artStore.cssImage('board') }"
+    aria-label="Seven city locations"
+    data-testid="superfamous-city-board"
+  >
+    <article
+      v-for="location in SF_ACTIVITY_BOARD"
+      :key="location.id"
+      class="sf-city-location"
+      :class="{ 'is-selected': selected === location.id }"
+      :data-status="sfThreatStatus(threats[location.id])"
+      :data-testid="'superfamous-location-' + location.id"
+    >
+      <img
+        v-if="artStore.src(`location-${location.id}`)"
+        :src="artStore.src(`location-${location.id}`) ?? undefined"
+        alt=""
+        class="sf-city-scene"
+      />
+      <button
+        type="button"
+        class="sf-city-select"
+        :aria-pressed="selected === location.id"
+        :aria-label="location.title + ', ' + sfThreatStatus(threats[location.id])"
+        @click="emit('select', location.id)"
+      >
+        <span class="sf-city-heading">
+          <img
+            v-if="artStore.src(`stat-${location.stat}`)"
+            :src="artStore.src(`stat-${location.stat}`) ?? undefined"
+            alt=""
+          />
+          <span>{{ location.title }}</span>
+        </span>
+        <span class="sf-city-footer">
+          <span>{{ location.stat }} · {{ sfActivityCapacity(location.id, seats) }} seat(s)</span>
+          <span class="sf-city-threat">
+            <img
+              v-if="artStore.src(threatIcon(location.id))"
+              :src="artStore.src(threatIcon(location.id)) ?? undefined"
+              alt=""
+            />
+            {{ threats[location.id].count }} · {{ sfThreatStatus(threats[location.id]) }}
+          </span>
+          <span v-if="allocation(location.id)" class="sf-city-bid">
+            <img v-if="artStore.src('piece-action')" :src="artStore.src('piece-action') ?? undefined" alt="" />
+            {{ allocation(location.id)?.tokens }}
+            <img v-if="artStore.src('resource-plot-armor')" :src="artStore.src('resource-plot-armor') ?? undefined" alt="" />
+            {{ allocation(location.id)?.armor }}
+          </span>
+        </span>
+      </button>
+    </article>
+  </section>
+</template>
+
+<script setup lang="ts">
+import { onMounted } from 'vue'
+import { useSuperfamousArtStore } from '~/stores/superfamousArtStore'
+import {
+  SF_ACTIVITY_BOARD,
+  sfActivityCapacity,
+  sfThreatStatus,
+  type SfActivityId,
+  type SfThreatBoard,
+} from '~/utils/superfamous/locations'
+import type { SfDraftAllocation } from '~/utils/superfamous/draftMatch'
+import type { SfBoardArtKey } from '~/utils/superfamous/boardArt'
+
+const props = defineProps<{
+  threats: SfThreatBoard
+  seats: number
+  allocations: readonly SfDraftAllocation[]
+  selected: SfActivityId | null
+}>()
+const emit = defineEmits<{ select: [id: SfActivityId] }>()
+const artStore = useSuperfamousArtStore()
+const allocation = (id: SfActivityId) =>
+  props.allocations.find((entry) => entry.id === id)
+function threatIcon(id: SfActivityId): SfBoardArtKey {
+  const status = sfThreatStatus(props.threats[id])
+  if (status === 'destroyed') return 'piece-destroyed'
+  if (status === 'warning' || status === 'occupied') return 'piece-blocked'
+  return 'resource-threat'
+}
+onMounted(() => artStore.load('board'))
+</script>
+
+<style scoped>
+.sf-city-grid {
+  display: grid;
+  container-type: size;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: clamp(3px, 0.65vw, 10px);
+  padding: clamp(3px, 0.65vw, 10px);
+  background: #151021 center / cover;
+}
+.sf-city-location {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-width: 0;
+  min-height: 0;
+  border: 1px solid #ad8b54;
+  border-radius: 0.45rem;
+  background: #241b35;
+}
+.sf-city-location.is-selected {
+  outline: 2px solid #ffe6a6;
+  outline-offset: -2px;
+}
+.sf-city-location[data-status='destroyed'] .sf-city-scene {
+  filter: grayscale(1) brightness(0.5);
+}
+.sf-city-scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.sf-city-select {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  background: linear-gradient(180deg, rgb(10 6 18 / 0.9), transparent 40%, transparent 52%, rgb(10 6 18 / 0.95));
+  color: #fff4df;
+  text-align: left;
+}
+.sf-city-heading,
+.sf-city-footer {
+  display: flex;
+  gap: 0.25rem;
+  align-items: center;
+  padding: 0.25rem;
+  font-size: clamp(0.64rem, 1.6cqw, 1rem);
+}
+.sf-city-heading {
+  font-weight: 850;
+  line-height: 1.15;
+}
+.sf-city-footer {
+  flex-wrap: wrap;
+  font-size: clamp(0.6rem, 1.25cqw, 0.82rem);
+  text-transform: capitalize;
+}
+.sf-city-footer > span:first-child {
+  width: 100%;
+}
+.sf-city-threat,
+.sf-city-bid {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+.sf-city-heading img,
+.sf-city-footer img {
+  width: 1.25em;
+  height: 1.25em;
+  object-fit: contain;
+  border-radius: 50%;
+}
+.sf-city-select:focus-visible {
+  outline: 2px solid white;
+  outline-offset: -3px;
+}
+@container (max-width: 480px) {
+  .sf-city-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(0, 1fr)); }
+}
+</style>

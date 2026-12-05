@@ -944,16 +944,36 @@
   height: 1em;
   color: transparent;
 }
-.sf-table.sf-has-strength .sf-gem[data-attribute='strength'] { --sf-stat-art: var(--sf-strength-art); }
-.sf-table.sf-has-agility .sf-gem[data-attribute='agility'] { --sf-stat-art: var(--sf-agility-art); }
+.sf-table.sf-has-strength .sf-gem[data-attribute='strength'] {
+  --sf-stat-art: var(--sf-strength-art);
+}
+.sf-table.sf-has-agility .sf-gem[data-attribute='agility'] {
+  --sf-stat-art: var(--sf-agility-art);
+}
 .sf-table.sf-has-mind .sf-gem[data-attribute='intellect'],
 .sf-table.sf-has-mind .sf-gem[data-attribute='psychic'],
-.sf-table.sf-has-mind .sf-gem[data-attribute='mind'] { --sf-stat-art: var(--sf-mind-art); }
+.sf-table.sf-has-mind .sf-gem[data-attribute='mind'] {
+  --sf-stat-art: var(--sf-mind-art);
+}
 .sf-table.sf-has-occult .sf-gem[data-attribute='magic'],
-.sf-table.sf-has-occult .sf-gem[data-attribute='occult'] { --sf-stat-art: var(--sf-occult-art); }
-.sf-table.sf-has-rizz .sf-gem[data-attribute='rizz'] { --sf-stat-art: var(--sf-rizz-art); }
-.sf-table.sf-has-guts .sf-gem[data-attribute='guts'] { --sf-stat-art: var(--sf-guts-art); }
+.sf-table.sf-has-occult .sf-gem[data-attribute='occult'] {
+  --sf-stat-art: var(--sf-occult-art);
+}
+.sf-table.sf-has-rizz .sf-gem[data-attribute='rizz'] {
+  --sf-stat-art: var(--sf-rizz-art);
+}
+.sf-table.sf-has-guts .sf-gem[data-attribute='guts'] {
+  --sf-stat-art: var(--sf-guts-art);
+}
 .sf-table .sf-gem {
-  background-image: var(--sf-stat-art, linear-gradient(150deg, color-mix(in oklab, var(--hue) 70%, white), var(--hue) 45%, color-mix(in oklab, var(--hue) 55%, black)));
+  background-image: var(
+    --sf-stat-art,
+    linear-gradient(
+      150deg,
+      color-mix(in oklab, var(--hue) 70%, white),
+      var(--hue) 45%,
+      color-mix(in oklab, var(--hue) 55%, black)
+    )
+  );
   background-size: cover;
 }

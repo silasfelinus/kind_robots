@@ -1,7 +1,11 @@
 import { defineStore } from 'pinia'
 import { shallowRef } from 'vue'
 import { useUserStore } from './userStore'
-import { SF_ART_IDS, SF_FRONT_ART_IDS, type SfArtKey } from '~/utils/superfamous/art'
+import {
+  SF_ART_IDS,
+  SF_FRONT_ART_IDS,
+  type SfArtKey,
+} from '~/utils/superfamous/art'
 import { SF_BOARD_ART_IDS } from '~/utils/superfamous/boardArt'
 
 type SfImages = Partial<Record<SfArtKey, string>>
@@ -41,9 +45,12 @@ export const useSuperfamousArtStore = defineStore('superfamousArt', () => {
         const key = remaining.shift()!
         let url = ''
         try {
-          const response = await fetch(`/api/art/images/${SF_ART_IDS[key]}/file`, {
-            headers: { Authorization: `Bearer ${token}` },
-          })
+          const response = await fetch(
+            `/api/art/images/${SF_ART_IDS[key]}/file`,
+            {
+              headers: { Authorization: `Bearer ${token}` },
+            },
+          )
           if (requestGeneration !== generation) return
           if (
             !response.ok ||

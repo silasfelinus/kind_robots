@@ -1,60 +1,74 @@
 <template>
   <div class="sf-city-shell">
-  <section
-    class="sf-city-grid"
-    :style="{ backgroundImage: artStore.cssImage('board') }"
-    aria-label="Seven city locations"
-    data-testid="superfamous-city-board"
-  >
-    <article
-      v-for="location in SF_ACTIVITY_BOARD"
-      :key="location.id"
-      class="sf-city-location"
-      :class="{ 'is-selected': selected === location.id }"
-      :data-status="sfThreatStatus(threats[location.id])"
-      :data-testid="'superfamous-location-' + location.id"
+    <section
+      class="sf-city-grid"
+      :style="{ backgroundImage: artStore.cssImage('board') }"
+      aria-label="Seven city locations"
+      data-testid="superfamous-city-board"
     >
-      <img
-        v-if="artStore.src(`location-${location.id}`)"
-        :src="artStore.src(`location-${location.id}`) ?? undefined"
-        alt=""
-        class="sf-city-scene"
-      />
-      <button
-        type="button"
-        class="sf-city-select"
-        :aria-pressed="selected === location.id"
-        :aria-label="location.title + ', ' + sfThreatStatus(threats[location.id])"
-        @click="emit('select', location.id)"
+      <article
+        v-for="location in SF_ACTIVITY_BOARD"
+        :key="location.id"
+        class="sf-city-location"
+        :class="{ 'is-selected': selected === location.id }"
+        :data-status="sfThreatStatus(threats[location.id])"
+        :data-testid="'superfamous-location-' + location.id"
       >
-        <span class="sf-city-heading">
-          <img
-            v-if="artStore.src(`stat-${location.stat}`)"
-            :src="artStore.src(`stat-${location.stat}`) ?? undefined"
-            alt=""
-          />
-          <span>{{ location.title }}</span>
-        </span>
-        <span class="sf-city-footer">
-          <span>{{ location.stat }} · {{ sfActivityCapacity(location.id, seats) }} seat(s)</span>
-          <span class="sf-city-threat">
+        <img
+          v-if="artStore.src(`location-${location.id}`)"
+          :src="artStore.src(`location-${location.id}`) ?? undefined"
+          alt=""
+          class="sf-city-scene"
+        />
+        <button
+          type="button"
+          class="sf-city-select"
+          :aria-pressed="selected === location.id"
+          :aria-label="
+            location.title + ', ' + sfThreatStatus(threats[location.id])
+          "
+          @click="emit('select', location.id)"
+        >
+          <span class="sf-city-heading">
             <img
-              v-if="artStore.src(threatIcon(location.id))"
-              :src="artStore.src(threatIcon(location.id)) ?? undefined"
+              v-if="artStore.src(`stat-${location.stat}`)"
+              :src="artStore.src(`stat-${location.stat}`) ?? undefined"
               alt=""
             />
-            {{ threats[location.id].count }} · {{ sfThreatStatus(threats[location.id]) }}
+            <span>{{ location.title }}</span>
           </span>
-          <span v-if="allocation(location.id)" class="sf-city-bid">
-            <img v-if="artStore.src('piece-action')" :src="artStore.src('piece-action') ?? undefined" alt="" />
-            {{ allocation(location.id)?.tokens }}
-            <img v-if="artStore.src('resource-plot-armor')" :src="artStore.src('resource-plot-armor') ?? undefined" alt="" />
-            {{ allocation(location.id)?.armor }}
+          <span class="sf-city-footer">
+            <span
+              >{{ location.stat }} ·
+              {{ sfActivityCapacity(location.id, seats) }} seat(s)</span
+            >
+            <span class="sf-city-threat">
+              <img
+                v-if="artStore.src(threatIcon(location.id))"
+                :src="artStore.src(threatIcon(location.id)) ?? undefined"
+                alt=""
+              />
+              {{ threats[location.id].count }} ·
+              {{ sfThreatStatus(threats[location.id]) }}
+            </span>
+            <span v-if="allocation(location.id)" class="sf-city-bid">
+              <img
+                v-if="artStore.src('piece-action')"
+                :src="artStore.src('piece-action') ?? undefined"
+                alt=""
+              />
+              {{ allocation(location.id)?.tokens }}
+              <img
+                v-if="artStore.src('resource-plot-armor')"
+                :src="artStore.src('resource-plot-armor') ?? undefined"
+                alt=""
+              />
+              {{ allocation(location.id)?.armor }}
+            </span>
           </span>
-        </span>
-      </button>
-    </article>
-  </section>
+        </button>
+      </article>
+    </section>
   </div>
 </template>
 
@@ -140,7 +154,13 @@ onMounted(() => artStore.load('board'))
   width: 100%;
   height: 100%;
   min-width: 0;
-  background: linear-gradient(180deg, rgb(10 6 18 / 0.9), transparent 40%, transparent 52%, rgb(10 6 18 / 0.95));
+  background: linear-gradient(
+    180deg,
+    rgb(10 6 18 / 0.9),
+    transparent 40%,
+    transparent 52%,
+    rgb(10 6 18 / 0.95)
+  );
   color: #fff4df;
   text-align: left;
 }
@@ -182,6 +202,9 @@ onMounted(() => artStore.load('board'))
   outline-offset: -3px;
 }
 @container (max-width: 480px) and (min-height: 360px) {
-  .sf-city-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(0, 1fr)); }
+  .sf-city-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(4, minmax(0, 1fr));
+  }
 }
 </style>

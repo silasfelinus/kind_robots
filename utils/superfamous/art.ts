@@ -1,5 +1,7 @@
 import type { SfScreen } from './frontEnd'
 
+import { SF_BOARD_ART_IDS, type SfBoardArtKey } from './boardArt'
+
 export type SfFrontArtKey =
   | 'splash'
   | 'splash-plain'
@@ -26,8 +28,6 @@ export const SF_FRONT_ART_IDS: Record<SfFrontArtKey, number> = {
 
 export const SF_INTERIM_CARD_ART =
   '/comet-city-academy/front/home-brawl-03.webp'
-
-import { SF_BOARD_ART_IDS, type SfBoardArtKey } from './boardArt'
 
 export type SfArtKey = SfFrontArtKey | SfBoardArtKey
 export const SF_ART_IDS: Record<SfArtKey, number> = {

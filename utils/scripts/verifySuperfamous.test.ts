@@ -139,8 +139,9 @@ const cityBoard = fromRoot('components/superfamous/superfamous-city-board.vue')
 assert.ok(cityBoard.includes('v-for="location in SF_ACTIVITY_BOARD"'))
 assert.ok(cityBoard.includes("emit('select', location.id)"))
 assert.ok(!cityBoard.includes('overflow-y-auto'))
-assert.ok(fromRoot('stores/superfamousArtStore.ts').includes('SF_BOARD_ART_IDS'))
-
+assert.ok(
+  fromRoot('stores/superfamousArtStore.ts').includes('SF_BOARD_ART_IDS'),
+)
 
 assert.deepEqual(parseSfSettings(null), SF_DEFAULT_SETTINGS)
 assert.deepEqual(parseSfSettings('not json'), SF_DEFAULT_SETTINGS)

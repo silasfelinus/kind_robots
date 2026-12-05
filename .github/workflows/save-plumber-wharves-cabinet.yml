@@ -6,12 +6,16 @@ on:
       - '.github/workflows/save-plumber-wharves-cabinet.yml'
       - 'utils/scripts/verifyPlumberWharvesCabinet.browser.test.mjs'
       - 'utils/scripts/fetchPlumberWharvesOriginals.mjs'
+      - 'utils/scripts/fetchPinnedArtFile.mjs'
+      - 'utils/scripts/verifyPinnedArtFile.test.mjs'
   push:
     branches: [main]
     paths:
       - '.github/workflows/save-plumber-wharves-cabinet.yml'
       - 'utils/scripts/verifyPlumberWharvesCabinet.browser.test.mjs'
       - 'utils/scripts/fetchPlumberWharvesOriginals.mjs'
+      - 'utils/scripts/fetchPinnedArtFile.mjs'
+      - 'utils/scripts/verifyPinnedArtFile.test.mjs'
   workflow_dispatch:
 
 permissions:
@@ -37,6 +41,8 @@ jobs:
         env:
           CYPRESS_INSTALL_BINARY: '0'
       - run: npx playwright install --with-deps chromium
+      - name: Verify safe original image redirects
+        run: node utils/scripts/verifyPinnedArtFile.test.mjs
       - name: Verify synthetic fixture without credentials
         if: github.event_name == 'pull_request'
         run: node utils/scripts/verifyPlumberWharvesCabinet.browser.test.mjs

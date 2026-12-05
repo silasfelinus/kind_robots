@@ -8,14 +8,17 @@ import {
 } from './locations'
 import { sfPowerLine, type SfPowerLevel } from './powers'
 
-import { SF_OUTCOME_POWERS, sfOutcomeFace, sfOutcomeEligible, sfApplyOutcomePower, sfOutcomePower, type SfOutcomePowerId } from './outcomePowers'
+import {
+  SF_OUTCOME_POWERS,
+  sfOutcomeFace,
+  sfOutcomeEligible,
+  sfApplyOutcomePower,
+  sfOutcomePower,
+  type SfOutcomePowerId,
+} from './outcomePowers'
 
 export type SfPowerId =
-  | SfOutcomePowerId
-  | 'invisibility'
-  | 'reality'
-  | 'mind-control'
-  | 'salamander'
+  SfOutcomePowerId | 'invisibility' | 'reality' | 'mind-control' | 'salamander'
 export type SfPowerFace = 'hero' | 'villain'
 export interface SfPowerCommand {
   type: 'power'

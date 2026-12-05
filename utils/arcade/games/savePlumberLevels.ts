@@ -3369,8 +3369,7 @@ export const BULWARK_WINGS = [
     deck: 'P',
   },
 ] as const
-export const BULWARK_APPROACH_LENGTH =
-  BULWARK_WINGS.length * BULWARK_WING_WIDTH
+export const BULWARK_APPROACH_LENGTH = BULWARK_WINGS.length * BULWARK_WING_WIDTH
 
 function bulwarkWingTile(index: number, row: number): string {
   const wingIndex = Math.floor(index / BULWARK_WING_WIDTH)

@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import sharp from 'sharp'
+import { fetchPinnedArtFile } from './fetchPinnedArtFile.mjs'
 
 const root = process.env.PLUMBER_WHARVES_ORIGINALS
 const token = process.env.KR_API_TOKEN
@@ -27,11 +28,7 @@ for (const [name, job, image] of assets) {
   assert.equal(record?.id, job)
   assert.equal(record?.status, 'DONE')
   assert.equal(record?.artImageId, image)
-  const source = await fetch(origin + '/api/art/images/' + image + '/file', {
-    headers: { Authorization: 'Bearer ' + token },
-    redirect: 'error',
-    signal: AbortSignal.timeout(60000),
-  })
+  const source = await fetchPinnedArtFile(origin, image, token)
   assert.equal(source.status, 200, 'Pinned original is readable')
   const bytes = Buffer.from(await source.arrayBuffer())
   assert.ok(bytes.length > 0 && bytes.length < 20 * 1024 * 1024)

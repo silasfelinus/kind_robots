@@ -388,8 +388,8 @@
             cityView.finale.threshold
           }}
         </p>
-        <div class="kr-pane-scroll min-h-0 w-full flex-1 p-2">
-          <div class="grid gap-2 md:grid-cols-2">
+        <div class="kr-pane-scroll @container min-h-0 w-full flex-1 p-2">
+          <div class="grid gap-2 @2xl:grid-cols-2">
             <article
               v-for="entry in cityView.dossier"
               :key="entry.seat"

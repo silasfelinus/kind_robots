@@ -250,6 +250,7 @@ jobs:
         if: always()
         run: |
           npx tsx utils/scripts/verifyCabinetHedgehogCrossing.test.ts
+          npx tsx utils/scripts/verifyCabinetHedgehogCrossingLanes.test.ts
           node utils/scripts/verifyHedgehogCrossingCabinet.browser.test.mjs
         env:
           HEDGEHOG_SHOTS: cabinet-contract-shots/hedgehog-crossing

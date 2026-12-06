@@ -11,7 +11,7 @@
 
 import assert from 'node:assert/strict'
 import { mulberry32 } from '../arcade/curve'
-import hedgehogCrossing from '../arcade/games/hedgehogCrossing'
+import hedgehogCrossing, { LANE_BEHAVIOURS, ropeOffset, skatingRow, orchardApple } from '../arcade/games/hedgehogCrossing'
 import {
   BOT_BLINK,
   BOT_MERGE,
@@ -760,4 +760,41 @@ console.log('verifyCabinetHedgehogCrossingLanes: ok')
   }
   assert.equal(secret.ending, 'true')
   assert.equal((secret.save as { cleared: string }).cleared, 'true')
+}
+
+// Shared physical and projected fixtures, not merely cosmetic effects.
+{
+  const gorge=play(4,26),winter=play(4,21)
+  type FixtureLane=Parameters<typeof LANE_BEHAVIOURS.rope.step>[0]
+  const rope=gorge.lanes.find(l=>l.kind==='rope')! as unknown as FixtureLane
+  const world={rng:mulberry32(4),laneAt:()=>undefined,occupants:()=>[]}
+  const first=rope.things[0]!.x
+  const predicted=LANE_BEHAVIOURS.rope.project(rope,rope.things[0]!,20).x
+  for(let i=0;i<20;i++)LANE_BEHAVIOURS.rope.step(rope,world)
+  assert.notEqual(rope.things[0]!.x,first)
+  assert.equal(rope.things[0]!.x,predicted)
+  assert.equal(predicted,55+ropeOffset(20))
+  const skate=winter.lanes.find(l=>l.kind==='skater')! as unknown as FixtureLane
+  const skater=skate.things[0]!
+  let checked=false
+  for(let tick=0;tick<240;tick++){
+    const row=Math.round(skatingRow(skate.row,tick))
+    if(row===skate.row||row<7||row>11)continue
+    assert.equal(LANE_BEHAVIOURS.skater.touch(skate,skater,skater.x+10,row,tick,0),'hit')
+    checked=true;break
+  }
+  assert.ok(checked)
+  const plough=winter.lanes.find(l=>l.kind==='plough')! as unknown as FixtureLane
+  plough.things=[{x:100,len:2,dive:-1,age:69}]
+  LANE_BEHAVIOURS.plough.step(plough,world)
+  const bank=plough.things[0]!.banks![0]!
+  assert.ok(bank.ttl>0)
+  const forecast=LANE_BEHAVIOURS.plough.project(plough,plough.things[0]!,20)
+  assert.equal(forecast.banks?.[0]?.x,bank.x)
+  assert.equal(forecast.banks?.[0]?.ttl,bank.ttl-20)
+  assert.equal(LANE_BEHAVIOURS.plough.touch(plough,forecast,bank.x,plough.row,20,0),'hit')
+  assert.ok(!orchardApple(100).active)
+  assert.ok(orchardApple(120).active)
+  assert.ok(!orchardApple(150).active)
+  console.log('Hedgehog Crossing: physical rope sway, cross-lane skaters, persistent banks, orchard apple clock')
 }

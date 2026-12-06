@@ -123,13 +123,19 @@ async function verifyClientRecap() {
   try {
     await client.initialize()
     await client.open('recap-client')
-    assert.deepEqual(client.recap.value.map((entry) => entry.revision), [1, 2, 3])
+    assert.deepEqual(
+      client.recap.value.map((entry) => entry.revision),
+      [1, 2, 3],
+    )
     await client.refresh()
     assert.equal(since, 3)
     assert.equal(client.recap.value.length, 3)
     revision = 5
     await client.refresh()
-    assert.deepEqual(client.recap.value.map((entry) => entry.revision), [1, 2, 3, 4, 5])
+    assert.deepEqual(
+      client.recap.value.map((entry) => entry.revision),
+      [1, 2, 3, 4, 5],
+    )
     client.dismissRecap()
     await client.refresh()
     assert.deepEqual(client.recap.value, [])

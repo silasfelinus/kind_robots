@@ -358,11 +358,7 @@
         {{ error || onlineError }}
       </p>
     </div>
-    <dialog
-      ref="recapDialog"
-      class="modal"
-      aria-label="Expedition recap"
-    >
+    <dialog ref="recapDialog" class="modal" aria-label="Expedition recap">
       <div class="modal-box max-h-[85dvh] overflow-y-auto kr-scroll">
         <header class="flex items-center justify-between gap-2">
           <h2 class="text-lg font-bold">While you were away</h2>
@@ -382,7 +378,10 @@
             alt=""
             class="h-16 w-12 rounded object-cover"
           />
-          <span>Move {{ entry.revision }} · {{ recapName(entry.seatId) }} acted</span>
+          <span
+            >Move {{ entry.revision }} ·
+            {{ recapName(entry.seatId) }} acted</span
+          >
         </div>
         <p class="text-xs opacity-75">
           Only public turn information is shown; private cards stay hidden.
@@ -529,7 +528,10 @@ function recapName(seatId: string) {
   const hero = board.value?.players.find((player) => player.id === seatId)?.hero
   return DELVE_HEROES.find((entry) => entry.id === hero)?.name ?? 'Rival'
 }
-watch(() => onlineMatch.value?.id, () => recapDialog.value?.close())
+watch(
+  () => onlineMatch.value?.id,
+  () => recapDialog.value?.close(),
+)
 const resignConfirm = ref(false)
 function confirmResign() {
   resignConfirm.value = false

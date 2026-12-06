@@ -17,7 +17,12 @@ export interface OnlineMatchSummary {
 export interface OnlineRecapEntry {
   revision: number
   seatId: string
-  outcome: { kind: string; cardId?: string; success?: boolean; revealedCardId?: string } | null
+  outcome: {
+    kind: string
+    cardId?: string
+    success?: boolean
+    revealedCardId?: string
+  } | null
 }
 export interface OnlineMatchView<B, C> extends OnlineMatchSummary {
   recap?: OnlineRecapEntry[]
@@ -64,7 +69,8 @@ export function createOnlineMatchClient<B, C>(
     if (entries.length) {
       const combined = [...recap.value, ...entries]
       recap.value = combined.slice(-12)
-      recapOmitted.value += Math.max(0, combined.length - 12) +
+      recapOmitted.value +=
+        Math.max(0, combined.length - 12) +
         Math.max(0, next.revision - since - entries.length)
     }
     current.value = next

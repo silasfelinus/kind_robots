@@ -13,6 +13,7 @@ import assert from 'node:assert/strict'
 import { mulberry32 } from '../arcade/curve'
 import hedgehogCrossing, {
   LANE_BEHAVIOURS,
+  ROPE_X,
   ropeOffset,
   skatingRow,
   orchardApple,
@@ -785,7 +786,7 @@ console.log('verifyCabinetHedgehogCrossingLanes: ok')
   for (let i = 0; i < 20; i++) LANE_BEHAVIOURS.rope.step(rope, world)
   assert.notEqual(rope.things[0]!.x, first)
   assert.equal(rope.things[0]!.x, predicted)
-  assert.equal(predicted, 55 + ropeOffset(20))
+  assert.equal(predicted, ROPE_X + ropeOffset(20))
   const skate = winter.lanes.find(
     (l) => l.kind === 'skater',
   )! as unknown as FixtureLane

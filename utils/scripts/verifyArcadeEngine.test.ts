@@ -2088,7 +2088,7 @@ async function runPinball3d() {
   for (const preview of PREVIEW_GAMES) {
     assert.ok(
       !HALL_GAMES.some((game) => game.slug === preview.slug),
-      `private preview ${preview.slug} must not appear in the public hall`,
+      `preview ${preview.slug} must stay out of the scored hall registry`,
     )
     assert.equal(
       isPlausibleScore(preview.slug, 100_000),

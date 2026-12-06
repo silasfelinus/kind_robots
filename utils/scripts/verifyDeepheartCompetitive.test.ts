@@ -29,6 +29,80 @@ assert.equal(
   72,
 )
 const engine = deckEngine(DELVE_FAMILIES)
+
+const compatibilityConfig: MatchConfig = {
+  id: 'delve-compatibility',
+  game: rules.game,
+  rulesVersion: rules.rulesVersion,
+  contentVersion: rules.contentVersion,
+  seed: 42,
+  seats: [
+    { id: 'p0', kind: 'human', userId: 1 },
+    { id: 'p1', kind: 'cpu' },
+    { id: 'p2', kind: 'human', userId: 2 },
+  ],
+}
+for (const key of ['game', 'rulesVersion', 'contentVersion'] as const) {
+  const incompatible = { ...compatibilityConfig, [key]: 'unsupported' }
+  assert.throws(() => createMatch(incompatible, rules), /Invalid match/)
+  assert.throws(() => replayMatch(incompatible, rules, []), /Invalid match/)
+  const record = createMatch(compatibilityConfig, rules)
+  const changed = { ...record, config: incompatible }
+  assert.equal(matchPlayerView(changed, rules, 1), null)
+  assert.deepEqual(applyNextCpuCommand(changed, rules), {
+    ok: false,
+    error: 'wrong-game',
+  })
+  assert.deepEqual(
+    applyHumanCommand(changed, rules, 1, {
+      matchId: record.config.id,
+      game: incompatible.game,
+      expectedRevision: 0,
+      requestId: 'incompatible',
+      command: rules.legalActions(record.state, 'p0')[0],
+    }),
+    { ok: false, error: 'wrong-game' },
+  )
+}
+
+let mixed = createMatch(compatibilityConfig, rules)
+for (const userId of [1, 2]) {
+  const view = matchPlayerView(mixed, rules, userId)!
+  assert.equal(view.status, 'your-turn')
+  const next = applyHumanCommand(mixed, rules, userId, {
+    matchId: mixed.config.id,
+    game: mixed.config.game,
+    expectedRevision: mixed.revision,
+    requestId: 'draft-' + userId,
+    command: view.legalActions[0],
+  })
+  assert.ok(next.ok)
+  mixed = JSON.parse(JSON.stringify(next.record)) as typeof mixed
+  if (userId === 1) {
+    const cpu = applyNextCpuCommand(mixed, rules)
+    assert.ok(cpu?.ok)
+    mixed = JSON.parse(JSON.stringify(cpu.record)) as typeof mixed
+  }
+}
+const firstView = matchPlayerView(mixed, rules, 1)!
+const secondView = matchPlayerView(mixed, rules, 2)!
+assert.equal(firstView.status, 'your-turn')
+assert.equal(secondView.status, 'waiting')
+assert.deepEqual(secondView.legalActions, [])
+assert.equal(firstView.board.own?.hand.length, 5)
+assert.equal(secondView.board.own?.hand.length, 5)
+const firstCards = new Set(
+  firstView.board.own!.collection.map((card) => card.id),
+)
+assert.ok(
+  secondView.board.own!.collection.every((card) => !firstCards.has(card.id)),
+)
+assert.deepEqual(
+  firstView.board.players.map((player) => player.id),
+  ['p0', 'p1', 'p2'],
+)
+assert.deepEqual(replayMatch(compatibilityConfig, rules, mixed.events), mixed)
+
 const actions = new Set<string>()
 const winners = new Set<string>()
 for (const count of [2, 3, 4]) {

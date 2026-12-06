@@ -35,6 +35,15 @@ export const PLUMBER_ART = {
 // admin delivery route can share the pinned paths without loading the game.
 export { BLUEBELL_GEN2_ART }
 
+export const LIGHTHOUSE_ART = {
+  interior: `${ROOT}/props/lighthouse-hush-interior.webp`,
+  lens: `${ROOT}/props/lighthouse-fresnel-lens.webp`,
+} as const
+
+export function lighthouseInteriorArt(code: string): string | null {
+  return code === '2-h' ? LIGHTHOUSE_ART.interior : null
+}
+
 export function bluebellInteriorArt(code: string): string | null {
   if (code === '1-f' || code === '1-4') return BLUEBELL_GEN2_ART.fortress.path
   if (code === '1-h') return BLUEBELL_GEN2_ART.hush.path

@@ -29,3 +29,16 @@ no account inventory or reward writes. The preview's target dropdown and
 chess glyphs are interim UI, not final board/art acceptance. Full owned
 decks, Shared, CPU, network play, durable saves, undo/resign policy and
 responsive device QA remain downstream. No public release.
+
+## Original launcher art and settings
+
+The private launcher now binds the original splash, three mode plates and
+Shared plate using the existing admin-only art receipt lookup, with verified
+catalog paths and Chessweeper fallbacks. Campaign and puzzle choices use their
+own encounter plates. Battles and Adventures switch between four and two
+choices rather than compressing all six into one small hand. The landscape
+layout gives the hero and controls separate columns; portrait retains a
+bounded control region. Settings exposes both existing local board rotation
+preferences and manual art refresh. Update the admin tab guide to reflect
+merged modes. No new art requests, public launch or project-row mutations.
+Full visual device QA and live/async launch routes remain outstanding.

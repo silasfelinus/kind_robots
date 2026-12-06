@@ -2175,7 +2175,7 @@ class GloomInvaders implements ArcadeGameInstance {
     this.charge = 0
     this.banner = {
       text: this.boss.kind === 'mother' ? 'APRIL SHOWER MOTHER' : 'CUMULONIMBUS REX',
-      sub: 'SHINE ON THE THREE SPOUTS',
+      sub: this.boss.kind === 'mother' ? 'SHINE ON THE THREE SPOUTS' : 'DODGE THE WALKING LIGHTNING',
       ticks: 150,
     }
     playEventCue(this.sound, 'danger')
@@ -2322,7 +2322,7 @@ class GloomInvaders implements ArcadeGameInstance {
     const y = b.kind === 'mother' && b.phase === 3
       ? 80 + Math.min(105, b.ticks / 7)
       : 64
-    drawCloud(g, W / 2, y, 3.2, RAMPS.steel[2])
+    drawCloud(g, W / 2, y, 43, RAMPS.steel)
     drawText(g, b.kind === 'mother' ? 'SHOWER MOTHER' : 'REX', W / 2, y, {
       align: 'center',
       color: RAMPS.gold[4],

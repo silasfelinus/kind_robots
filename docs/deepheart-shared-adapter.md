@@ -2,13 +2,13 @@
 
 Conductor deepheart/t-020. Verified against the merged shared implementation in Kind Robots #6606 (106061b7) and #6613 (894ee5b2), not a proposed service.
 
-| Boundary | Canonical implementation |
-| --- | --- |
-| Match configuration, seat authorization, canonical commands, revision and replay | `utils/multiplayer/match.ts` |
-| Deepheart rules, CPU policy and per-player projection | `utils/deepheart/deckbuilding/competitiveDelve.ts` |
-| Authenticated online service and persistence | `server/utils/onlineMatchService.ts`, `server/utils/sharedOnlineMatches.ts` |
-| Shared competitive and solo cards | `utils/deepheart/deckbuilding/deckEngine.ts`, `delveCatalog.ts` |
-| Classic Solo | `utils/deepheart/engine.ts`, `stores/deepheartStore.ts`; separate save format |
+| Boundary                                                                         | Canonical implementation                                                      |
+| -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Match configuration, seat authorization, canonical commands, revision and replay | `utils/multiplayer/match.ts`                                                  |
+| Deepheart rules, CPU policy and per-player projection                            | `utils/deepheart/deckbuilding/competitiveDelve.ts`                            |
+| Authenticated online service and persistence                                     | `server/utils/onlineMatchService.ts`, `server/utils/sharedOnlineMatches.ts`   |
+| Shared competitive and solo cards                                                | `utils/deepheart/deckbuilding/deckEngine.ts`, `delveCatalog.ts`               |
+| Classic Solo                                                                     | `utils/deepheart/engine.ts`, `stores/deepheartStore.ts`; separate save format |
 
 The trusted registry maps game `deepheart` to DEEPHEART_COMPETITIVE_RULES; no duplicate match service. The competitive adapter implements all MatchRules operations. Only its per-seat projection and legal actions reach the client: private hands and collections belong to the requesting seat, while other seats expose public counts and played cards. Authoritative seed, queues, RNG, events, account IDs and raw zones stay server-side. CPU actions use the same legal commands and filtered view. Persistence and CAS belong to the shared service, not the adapter.
 

@@ -101,10 +101,7 @@ assert.deepEqual(
   firstView.board.players.map((player) => player.id),
   ['p0', 'p1', 'p2'],
 )
-assert.deepEqual(
-  replayMatch(compatibilityConfig, rules, mixed.events),
-  mixed,
-)
+assert.deepEqual(replayMatch(compatibilityConfig, rules, mixed.events), mixed)
 
 const actions = new Set<string>()
 const winners = new Set<string>()

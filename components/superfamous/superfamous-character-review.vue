@@ -57,7 +57,9 @@
         <p class="text-xs">{{ entry.power.name ?? 'Not written yet' }}</p>
         <p v-if="entry.effect" class="mt-1 text-[0.7rem]">{{ entry.effect }}</p>
         <p v-if="entry.biography" class="mt-2 text-xs">{{ entry.biography }}</p>
-        <p v-else class="mt-2 text-xs opacity-70">Biography not yet authored.</p>
+        <p v-else class="mt-2 text-xs opacity-70">
+          Biography not yet authored.
+        </p>
       </article>
     </div>
     <p class="mt-2 text-xs opacity-70">

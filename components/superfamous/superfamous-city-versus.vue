@@ -77,7 +77,9 @@
             :aria-label="'Choose ' + sfNpc(id).alias"
             @click="pick(id)"
           />
-          <div class="pointer-events-none absolute inset-x-0 bottom-0 bg-black/85 p-2">
+          <div
+            class="pointer-events-none absolute inset-x-0 bottom-0 bg-black/85 p-2"
+          >
             <span class="sf-display block">{{ sfNpc(id).alias }}</span>
             <span class="sf-t-xs">
               {{ sfNpc(id).origin }} · {{ sfNpc(id).affinity }}
@@ -490,14 +492,20 @@
         <div class="kr-pane-scroll flex min-h-0 flex-1 gap-3">
           <img
             v-if="sfFormArt(bioTarget.id, bioTarget.form, bioTarget.face).url"
-            :src="sfFormArt(bioTarget.id, bioTarget.form, bioTarget.face).url ?? undefined"
+            :src="
+              sfFormArt(bioTarget.id, bioTarget.form, bioTarget.face).url ??
+              undefined
+            "
             alt=""
             class="w-1/3 self-start object-contain"
           />
           <div class="min-w-0 flex-1">
             <p class="sf-caps">Form {{ bioTarget.form }}</p>
             <p class="sf-t-sm">
-              {{ sfBiography(bioTarget.id, bioTarget.form, bioTarget.face) ?? 'This evolution biography is not yet authored.' }}
+              {{
+                sfBiography(bioTarget.id, bioTarget.form, bioTarget.face) ??
+                'This evolution biography is not yet authored.'
+              }}
             </p>
           </div>
         </div>
@@ -582,8 +590,7 @@ function openSeatBiography(index: number) {
   const id = cityView.value?.cast[index]?.player
   const player = cityView.value?.seats[index]
   const face = city.value?.powers[index]?.face
-  if (id && player && face)
-    bioTarget.value = { id, form: player.form, face }
+  if (id && player && face) bioTarget.value = { id, form: player.form, face }
 }
 const candidates = computed(() =>
   hands.value[picks.value.length]

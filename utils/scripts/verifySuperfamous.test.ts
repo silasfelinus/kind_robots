@@ -86,10 +86,15 @@ for (const npc of SF_NPC_DECK) {
   assert.ok(texts.every((text) => text && text.length > 90))
   assert.equal(new Set(texts).size, 4)
 }
-assert.ok(sfBiography('alien-discipline', 1, 'hero')?.includes('demonic monastery'))
+assert.ok(
+  sfBiography('alien-discipline', 1, 'hero')?.includes('demonic monastery'),
+)
 assert.ok(sfBiography('magic-earth', 1, 'hero')?.includes('Agnes'))
 assert.ok(sfBiography('alien-social', 1, 'hero')?.includes('itselves'))
-assert.equal(SF_NPC_DECK.find((npc) => npc.signature === 'magic-earth')?.realName, 'Agnes')
+assert.equal(
+  SF_NPC_DECK.find((npc) => npc.signature === 'magic-earth')?.realName,
+  'Agnes',
+)
 
 const attributeIds = new Set(SF_ATTRIBUTES.map((entry) => entry.id))
 for (const npc of SF_NPC_DECK) {

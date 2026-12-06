@@ -48,7 +48,7 @@
             {{ tab.label }} · {{ tab.count }}
           </button>
         </nav>
-        <div class="kr-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain p-3 sm:p-5" :aria-label="tabs.find(tab => tab.id === selected)?.label">
+        <div class="kr-scroll @container min-h-0 flex-1 overflow-y-auto overscroll-contain p-3 sm:p-5" :aria-label="tabs.find(tab => tab.id === selected)?.label">
           <template v-if="selected === 'journey'">
             <h3 class="font-serif text-lg font-bold">Current expedition</h3>
             <p class="mt-2 text-sm">{{ world.campaign.completed.length }}/12 realities completed · {{ world.state.revealed.length }}/60 Briar paths revealed · {{ world.state.attempts }} attempts</p>
@@ -85,7 +85,7 @@
               </select>
             </label>
             <p v-else class="text-sm">Complete a realm to remember its illustrated deck.</p>
-            <div class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-6">
+            <div class="mt-3 grid grid-cols-2 gap-2 @xl:grid-cols-4 @3xl:grid-cols-6">
               <article v-for="card in cards" :key="card.id" class="overflow-hidden rounded border border-[#78654f]">
                 <img v-if="!failed.has(card.artPath)" :src="card.artPath" :alt="card.title" loading="lazy" class="aspect-[2/3] w-full object-contain" @error="failed.add(card.artPath)" />
                 <p v-else class="flex aspect-[2/3] items-center justify-center p-1 text-center text-xs">Painting unavailable</p>
@@ -96,7 +96,7 @@
           </template>
           <template v-else-if="selected === 'photos'">
             <p class="mb-3 text-sm">Recovered photographs only. Open the Earth Chronicle to record or revisit your interpretation.</p>
-            <div class="grid gap-3 sm:grid-cols-2">
+            <div class="grid gap-3 @xl:grid-cols-2">
               <article v-for="photo in world.earthPhotos" :key="photo.id" class="overflow-hidden rounded-lg border border-[#78654f]">
                 <img v-if="!failed.has(photo.artPath)" :src="photo.artPath" :alt="photo.title" loading="lazy" class="aspect-video w-full object-cover" @error="failed.add(photo.artPath)" />
                 <div class="p-3">
@@ -110,7 +110,7 @@
           </template>
           <template v-else-if="selected === 'endings'">
             <p class="mb-3 text-sm">Only endings actually earned appear here. Unseen outcomes remain unnamed.</p>
-            <div class="grid gap-3 sm:grid-cols-2">
+            <div class="grid gap-3 @xl:grid-cols-2">
               <article v-for="ending in world.endingGallery" :key="ending.id" class="overflow-hidden rounded-lg border border-[#78654f]">
                 <img v-if="!failed.has(ending.artPath)" :src="ending.artPath" :alt="ending.title" loading="lazy" class="aspect-video w-full object-contain" @error="failed.add(ending.artPath)" />
                 <div class="p-3">
@@ -124,7 +124,7 @@
           <template v-else>
             <p class="mb-3 text-sm">Medals survive a new expedition. Unearned stories remain concealed.</p>
             <GameAchievementStrip game="memory-dungeon" layout="icons" class="mb-3 rounded border border-[#78654f] p-3" />
-            <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div class="grid gap-3 @xl:grid-cols-2 @3xl:grid-cols-3">
               <article v-for="medal in earnedMedals" :key="medal.id" class="overflow-hidden rounded-lg border border-[#78654f]">
                 <img v-if="!failed.has(medal.artPath)" :src="medal.artPath" alt="" loading="lazy" class="aspect-video w-full object-cover" @error="failed.add(medal.artPath)" />
                 <div class="p-3">

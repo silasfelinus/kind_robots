@@ -311,7 +311,7 @@ function movedBid(
     .filter((bid) => bid.tokens > 0)
   if (!changed.some((bid) => bid.id === move.to))
     changed.push({ id: move.to, tokens: move.tokens, armor: 0 })
-  if (changed.length > 3) return null
+  if (changed.length > match.rules.maxLocations) return null
   return SF_ACTIVITY_BOARD.flatMap(({ id }) =>
     changed.filter((bid) => bid.id === id),
   )

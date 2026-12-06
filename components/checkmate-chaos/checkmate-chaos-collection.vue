@@ -30,7 +30,7 @@
         type="button"
         class="btn btn-ghost btn-xs ml-auto"
         :disabled="collection.busy || Boolean(collection.pending)"
-        @click="collection.load()"
+        @click="refreshCollection"
       >
         Refresh
       </button>
@@ -117,12 +117,13 @@
         >
           <div class="relative aspect-[2/3] bg-base-300">
             <img
-              v-if="!failedArt.has(card.id)"
-              :src="card.artPath"
+              v-if="artSource(card.artPath)"
+              :key="artSource(card.artPath)"
+              :src="artSource(card.artPath)"
               alt=""
               loading="lazy"
               class="h-full w-full object-cover"
-              @error="failedArt.add(card.id)"
+              @error="markFailed($event)"
             />
             <span
               v-else
@@ -164,11 +165,12 @@
           class="relative aspect-[2/3] w-36 overflow-hidden rounded-2xl bg-base-300 sm:w-48"
         >
           <img
-            v-if="!packFailed"
-            src="/images/checkmate-chaos/booster-pack.webp"
+            v-if="artSource(packPath)"
+            :key="artSource(packPath)"
+            :src="artSource(packPath)"
             alt="Checkmate Chaos booster"
             class="h-full w-full object-cover"
-            @error="packFailed = true"
+            @error="markFailed($event)"
           />
           <div
             v-else
@@ -218,11 +220,12 @@
         >
           <div class="relative aspect-[2/3] bg-base-300">
             <img
-              v-if="byId.get(id) && !failedArt.has(id)"
-              :src="byId.get(id)?.artPath"
+              v-if="artSource(byId.get(id)?.artPath)"
+              :key="artSource(byId.get(id)?.artPath)"
+              :src="artSource(byId.get(id)?.artPath)"
               alt=""
               class="h-full w-full object-cover"
-              @error="failedArt.add(id)"
+              @error="markFailed($event)"
             />
             <span
               v-else
@@ -247,6 +250,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
+import { useCheckmateChaosArtStore } from '~/stores/checkmateChaosArt'
 import { useCheckmateChaosCollectionStore } from '~/stores/checkmateChaosCollection'
 import {
   COLLECTION_CARDS,
@@ -276,7 +280,26 @@ const search = ref('')
 const rarity = ref('')
 const ownership = ref('all')
 const failedArt = reactive(new Set<string>())
-const packFailed = ref(false)
+const art = useCheckmateChaosArtStore()
+const packPath = '/images/checkmate-chaos/booster-pack.webp'
+
+function artSource(path?: string) {
+  if (!path) return undefined
+  const source = art.source(path)
+  if (!failedArt.has(source)) return source
+  return source !== path && !failedArt.has(path) ? path : undefined
+}
+
+function markFailed(event: Event) {
+  const source = (event.target as HTMLImageElement).getAttribute('src')
+  if (source) failedArt.add(source)
+}
+
+function refreshCollection() {
+  failedArt.clear()
+  void art.load(true)
+  void collection.load()
+}
 const tiers = Object.keys(RARITY_WEIGHTS) as Rarity[]
 const byId = new Map(COLLECTION_CARDS.map((card) => [card.id, card]))
 const distinct = computed(
@@ -306,5 +329,8 @@ function rarityClass(tier?: Rarity) {
     'text-secondary': tier === 'epic',
   }
 }
-onMounted(() => collection.load())
+onMounted(() => {
+  void art.load()
+  void collection.load()
+})
 </script>

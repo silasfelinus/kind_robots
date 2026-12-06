@@ -170,10 +170,34 @@ function measureRestingHand() {
       box.right > window.innerWidth + 1
     )
   })
+  const boxes = cards.map((card) => card.getBoundingClientRect())
+  const overlapping = boxes.some((box, i) =>
+    boxes.slice(i + 1).some(
+      (next) => box.right > next.left + 1 && next.right > box.left + 1,
+    ),
+  )
+  const hiddenStats = cards.flatMap((card) =>
+    [...card.querySelectorAll('.ccf-attack, .ccf-toughness')]
+      .filter((stat) => {
+        const box = stat.getBoundingClientRect()
+        const hit = document.elementFromPoint(
+          box.left + box.width / 2,
+          box.top + box.height / 2,
+        )
+        return !hit || !card.contains(hit)
+      })
+      .map((stat) => stat.getAttribute('aria-label')),
+  )
   return {
-    ok: cards.length > 0 && clipped.length === 0,
+    ok:
+      cards.length > 0 &&
+      clipped.length === 0 &&
+      !overlapping &&
+      hiddenStats.length === 0,
     count: cards.length,
     clipped: clipped.map((card) => card.dataset.testid),
+    overlapping,
+    hiddenStats,
   }
 }
 

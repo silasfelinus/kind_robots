@@ -339,6 +339,7 @@
               ↻ NEW
             </button>
             <span
+              v-if="tutorial || lab.clashLaunch.kind !== 'reward'"
               class="clash-kind"
               :class="'is-' + lab.clashLaunch.kind"
               data-testid="clash-kind"
@@ -654,7 +655,7 @@ const kindLabel = computed(() =>
     ? 'TUTORIAL'
     : {
         practice: 'VS CPU',
-        reward: 'REWARD MATCH',
+        reward: '',
         rival: 'JOURNEY BOUT',
         contract: 'JOURNEY CONTRACT',
         campaign: 'JOURNEY CHAPTER BOUT',
@@ -706,11 +707,9 @@ const rewardNote = computed(() =>
       ? lab.progressBusy
         ? 'Verifying your match…'
         : lab.progressError || lab.progress.lastReward || ''
-      : lab.clashLaunch.rewardId && !game.value.victor
-        ? 'Reward match: the server replays your moves before paying out.'
-        : inBout.value && !game.value.victor
-          ? lab.boutUnrewarded
-          : '',
+      : inBout.value && !game.value.victor
+        ? lab.boutUnrewarded
+        : '',
 )
 /** One general power in new matches; legacy duels keep their issued rules. */
 const powerArmed = ref<TeamId | null>(null)
@@ -2387,10 +2386,6 @@ function pass(): void {
   letter-spacing: 0.08em;
   white-space: nowrap;
 }
-.clash-kind.is-reward {
-  border-color: #ffd76a99;
-  color: #ffe9a8;
-}
 .clash-kind.is-rival,
 .clash-kind.is-contract,
 .clash-kind.is-campaign {
@@ -2537,7 +2532,7 @@ function pass(): void {
   mat should be the majority of that screen ... the cards should start at the
   very screen bottom, and replace most of the versus section. We need that
   info much larger." Narrow or tall: a slim rival strip, a slim round line,
-  one slim strip for your boss and controls, the board, and the hand fanned
+  one slim strip for your boss and controls, the board, and the hand dealt
   up from the bottom edge in its own row (the hand overlay spans the layout).
 */
 @container clash (max-width: 46rem) or (max-aspect-ratio: 1 / 1) {

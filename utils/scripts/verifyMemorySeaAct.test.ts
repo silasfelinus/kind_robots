@@ -11,6 +11,7 @@ import {
   SEA_REALITIES,
   seaActCoverage,
   seaNarrative,
+  seaPartyEcho,
   seaRealityPhotos,
   seaRealityReady,
 } from '../memoryDungeon/seaAct'
@@ -133,6 +134,56 @@ for (const fate of MEMORY_PAIR_ENDINGS.e04.map((choice) => choice.id)) {
     }
   }
 }
+
+// Every authored royal/manifest history carries into the younger timeline
+// as a remembered consequence, never a fabricated encounter or resurrection.
+const escortEchoes = new Set<string>()
+const manifestEchoes = new Set<string>()
+for (const source of ['escort', 'question']) {
+  for (const response of ['scylla', 'char']) {
+    for (const provision of ['plan', 'load']) {
+      for (const rescue of ['counts', 'rescue']) {
+        const original = { sceneChoices: { '4,4': source, '4,3': provision } }
+        const mirrored = { sceneChoices: { '4,4': response, '4,3': rescue } }
+        for (const fate of MEMORY_PAIR_ENDINGS.e04.map((option) => option.id)) {
+          const before = priorEarth(fate)
+          const twins = seaPartyEcho('e05', '5,4', original, mirrored, before)
+          const oren = seaPartyEcho('e05', '7,1', original, mirrored, before)
+          assert.ok(twins && oren)
+          escortEchoes.add(twins)
+          manifestEchoes.add(oren)
+          for (const departure of MEMORY_SCYLLA_DEPARTURE_CHOICES) {
+            const after = completeMemoryExperience(
+              rememberMemoryWish(
+                chooseMemoryScyllaDeparture(before, departure.id),
+                'scylla-home-wish',
+              ),
+              'e05',
+            )
+            const restored = restoreMemoryCampaignProgress(JSON.parse(JSON.stringify(after)))
+            for (const site of ['7,7', '8,8']) {
+              const echo = seaPartyEcho('e06', site, original, mirrored, after)
+              assert.ok(echo)
+              assert.equal(echo, seaPartyEcho('e06', site, original, mirrored, restored))
+              assert.equal(seaPartyEcho('e06', site, { sceneChoices: {} }, mirrored, after), '')
+              assert.equal(seaPartyEcho('e06', site, original, { sceneChoices: {} }, after), '')
+              assert.ok(worldEvent('e06', site)?.sceneArt.path)
+            }
+            assert.equal(memoryCharFate(restored), memoryCharFate(before))
+          }
+        }
+      }
+    }
+  }
+}
+assert.equal(escortEchoes.size, 4)
+assert.equal(manifestEchoes.size, 4)
+for (const site of ['5,4', '7,1']) {
+  const before = priorEarth('open-the-tide-gate')
+  assert.equal(seaPartyEcho('e05', site, { sceneChoices: { '4,4': 'forged', '4,3': 'forged' } }, { sceneChoices: { '4,4': 'char', '4,3': 'rescue' } }, before), '')
+  assert.ok(worldEvent('e05', site)?.sceneArt.path)
+}
+assert.match(readFileSync('stores/memorySeaStore.ts', 'utf8'), /seaPartyEcho\([\s\S]*?world\.state,[\s\S]*?world\.dark,[\s\S]*?world\.campaign/)
 
 const charEncounter = worldEvent('e06', '7,7')!
 assert.deepEqual(

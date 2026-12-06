@@ -4,6 +4,7 @@ import {
   type OverworldEventProgress,
 } from './overworldEventCatalog'
 import { EARTH_PHOTOS } from './chronicle'
+import { earnedRoyalEscortAccord, earnedOrenManifestAccord } from './firstTwoConsequences'
 import {
   MEMORY_PAIR_ENDINGS,
   MEMORY_SCYLLA_DEPARTURE_CHOICES,
@@ -80,6 +81,71 @@ export function seaNarrative(
     ]
       .filter(Boolean)
       .join(' ')
+  }
+  return ''
+}
+
+/** Earlier adventures belong to the remembering traveller, not to the
+ * younger versions of the twins or Oren. Never imply the past remembers
+ * events that haven't happened in its own timeline. */
+export function seaPartyEcho(
+  reality: SeaReality,
+  site: string,
+  original: { sceneChoices: Record<string, string> },
+  mirrored: { sceneChoices: Record<string, string> },
+  campaign: MemoryCampaignProgress,
+): string {
+  const escort = earnedRoyalEscortAccord(original, mirrored)
+  const manifest = earnedOrenManifestAccord(original, mirrored)
+  if (reality === 'e05' && site === '7,1') {
+    switch (manifest) {
+      case 'route-counted':
+        return 'Scylla remembers Oren separating phantom seats from real passengers. She studies the knots, wondering whether this younger manifest also mistakes a number for a person.'
+      case 'route-rescued':
+        return 'Scylla remembers Oren measuring a detour wide enough for evacuation carts. She studies the tide marks for the same practical reason: a route must carry the people who actually need it.'
+      case 'supplies-counted':
+        return 'Scylla remembers Oren feeding the people who were physically present rather than the phantom entries on his ledger. She checks whether the rations on this younger manifest will reach real mouths.'
+      case 'supplies-rescued':
+        return 'Scylla remembers the reserve Oren spent on stranded passengers, and the meal the House then owed the village. She counts the knots and wonders whose stores would pay for this escape.'
+    }
+  }
+  if (reality === 'e05' && site === '5,4') {
+    switch (escort) {
+      case 'escort-scylla':
+        return 'Scylla remembers giving up her carriage seat to the household her proclamation displaced. The memory makes her hesitate before treating Char’s list as something a princess can revise.'
+      case 'escort-char':
+        return 'Scylla remembers the skull Char turned into a warning marker for stranded travellers. She looks at the younger Char’s list and recognizes a planner, not a passenger.'
+      case 'question-scylla':
+        return 'Scylla remembers crossing the false signatures out of the royal registry. The two sisters have the same face, not the same handwriting or the same decisions.'
+      case 'question-char':
+        return 'Scylla remembers Char illuminating the duplicate royal seals. She looks at her sister’s own handwriting and keeps the pencil on Char’s side of the bench.'
+    }
+  }
+  if (reality === 'e06' && site === '7,7') {
+    switch (manifest) {
+      case 'route-counted':
+      case 'supplies-counted':
+        return 'The traveller remembers the disputed places Oren refused to fill with invented passengers. Here too a corrected manifest is not enough: the families in the water need someone to choose a real course.'
+      case 'route-rescued':
+        return 'The traveller remembers the safe detour Oren planned and the night of shelter it cost. His corridor here is another practical offer, not a command to Char.'
+      case 'supplies-rescued':
+        return 'The traveller remembers the emergency stores Oren spent feeding stranded passengers. The rope in his hands will buy one crossing, not an unlimited rescue.'
+    }
+  }
+  if (reality === 'e06' && site === '8,8' && campaign.completed.includes('e05')) {
+    const earlier = escort === 'escort-scylla' || escort === 'escort-char'
+      ? 'The traveller remembers the family displaced by the first escort and the sisters’ different ways of making amends.'
+      : escort === 'question-scylla' || escort === 'question-char'
+        ? 'The traveller remembers the registry that treated two sisters as one witness, and how they demanded separate accounts.'
+        : ''
+    const present = campaign.scyllaDeparture === 'tell-char'
+      ? 'Scylla can offer a memory; Char decides whether it belongs in her testimony.'
+      : campaign.scyllaDeparture === 'stay'
+        ? 'Scylla must hear Char’s objection to confinement without mistaking safety for consent.'
+        : campaign.scyllaDeparture === 'run-again'
+          ? 'Scylla can plan a route with Char, but cannot promise that choosing it will undo a death.'
+          : ''
+    return earlier ? [earlier, present].filter(Boolean).join(' ') : ''
   }
   return ''
 }

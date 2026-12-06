@@ -15,6 +15,7 @@ import {
 import {
   SEA_REALITIES,
   seaNarrative,
+  seaPartyEcho,
   seaRealityReady,
   type SeaReality,
 } from '~/utils/memoryDungeon/seaAct'
@@ -79,6 +80,13 @@ export const useMemorySeaStore = defineStore('memorySea', () => {
         position.value,
         world.campaign,
         progress.value.choices,
+      ),
+      seaPartyEcho(
+        active.value,
+        position.value,
+        world.state,
+        world.dark,
+        world.campaign,
       ),
       current.value ? eventOpening(current.value, echoFlags.value) : '',
     ]

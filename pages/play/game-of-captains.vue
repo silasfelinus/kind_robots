@@ -100,6 +100,14 @@
           >
             EXPEDITION · CPU / PASS &amp; PLAY
           </button>
+          <NuxtLink
+            v-if="reviewUser.isAdmin"
+            to="/admin/game-of-captains"
+            class="cap-menu-back"
+            data-testid="space-couch-deck-review"
+          >
+            REVIEW EXPEDITION DECK
+          </NuxtLink>
           <button
             type="button"
             class="cap-menu-back"
@@ -2034,6 +2042,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useGameOfCaptainsStore } from '~/stores/gameOfCaptainsStore'
+import { useUserStore } from '~/stores/userStore'
 import { SPACE_COUCH_KIT } from '~/utils/playbookKit/games/spaceCouch'
 import { usePlaybookKitStore } from '~/stores/playbookKitStore'
 import {
@@ -2141,6 +2150,7 @@ import {
 import { romanceStory } from '~/utils/gameOfCaptains/romanceStories'
 
 const store = useGameOfCaptainsStore()
+const reviewUser = useUserStore()
 const selectedCaptain = ref<CaptainId>('fluke')
 const chosenCrew = ref<CrewId[]>([])
 const selectionScreen = ref<'background' | 'captain' | 'stars' | 'crew'>(

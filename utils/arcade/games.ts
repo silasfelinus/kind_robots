@@ -956,7 +956,8 @@ export const COMING_SOON: ComingSoonCabinet[] = []
 
 /**
  * Unlisted preview cabinets: playable by direct link
- * (/play/arcade?game=<slug>) but not shown in the hall or the hall of fame,
+ * (/play/arcade?game=<slug>); selected previews have hall cards, but none
+ * appear in the hall of fame,
  * and with no plausible score, so they never post to a leaderboard. Kind
  * Pinball's 3D rebuild lives here until it replaces the Canvas table
  * (conductor kind-pinball/t-004; the Canvas game is the rollback path).
@@ -970,7 +971,7 @@ export const PREVIEW_GAMES: ArcadeGameMeta[] = [
     calmMotion: true,
     buttonLabels: { a: 'JUMP', b: 'RUN / DUCK', x: 'WRENCH', y: 'SPECIAL' },
     blurb:
-      'Private full-campaign build: pick one of eight painted heroines and run all eight worlds from Bluebell Pipeworks to the Stardrain Citadel, past eight bosses from Madame Pressure to Lady Spigot, and free Teo. Or pick Endless: one life, zone after zone, faster every time.',
+      'Work-in-progress full-campaign build: pick one of eight painted heroines and run all eight worlds from Bluebell Pipeworks to the Stardrain Citadel, past eight bosses from Madame Pressure to Lady Spigot, and free Teo. Or pick Endless: one life, zone after zone, faster every time.',
     howTo: [
       'KEYBOARD  ARROWS / WASD MOVE   SPACE / UP JUMP',
       'KEYBOARD  SHIFT SPRINT   E / C WRENCH   F / V SPECIAL',
@@ -991,7 +992,7 @@ export const PREVIEW_GAMES: ArcadeGameMeta[] = [
     title: 'Rainbow Bullet Hell Space Princess',
     riffsOn: 'cinematic side-scrolling shmups',
     blurb:
-      'Private preview of the whole campaign: eight Acts from Pinkwake Estuary to the Eclipse Palace and the Eclipse Crown finale, nine bosses, eight guardians, route choices, rescues, a final choice with three endings, credits and one to four numbered local pilots.',
+      'Work-in-progress preview of the whole campaign: eight Acts from Pinkwake Estuary to the Eclipse Palace and the Eclipse Crown finale, nine bosses, eight guardians, route choices, rescues, a final choice with three endings, credits and one to four numbered local pilots.',
     howTo: [
       'ARROWS  FLY',
       'HOLD A  FIRE',
@@ -1207,6 +1208,20 @@ export const LINKED_GAMES: ArcadeGameMeta[] = [
 
 /** Everything the hall shows and the hall of fame ranks: the cabinets, then the linked games. */
 export const HALL_GAMES: ArcadeGameMeta[] = [...ARCADE_GAMES, ...LINKED_GAMES]
+
+export const HALL_PREVIEW_GAMES: ArcadeGameMeta[] = PREVIEW_GAMES.filter(
+  (game) =>
+    game.slug === 'save-the-plumber' ||
+    game.slug === 'rainbow-bullet-hell-space-princess',
+).map((game) => ({
+  ...game,
+  route: `/play/${game.slug}`,
+  shelf: 'growing',
+  titleArt:
+    game.slug === 'save-the-plumber'
+      ? '/save-the-plumber/maps/world-1.webp'
+      : '/rainbow-princess-art/hero-pearl-palace.webp',
+}))
 
 /**
  * A cabinet by slug, as this device will play it: a WebGL cabinet's

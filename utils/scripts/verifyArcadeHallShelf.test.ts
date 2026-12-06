@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { HALL_GAMES } from '../arcade/games'
+import { HALL_GAMES, HALL_PREVIEW_GAMES } from '../arcade/games'
 import {
   arcadeCabinetShareLink,
   arcadeScoreShareLink,
@@ -8,6 +8,7 @@ import {
   arcadeHallShareLink,
   arrangeArcadeHall,
   isGrowingCabinet,
+  isFeaturedCabinet,
   shareNoteFor,
   shelfRank,
 } from '../arcade/hall'
@@ -38,14 +39,15 @@ for (const slug of ['petal-post', 'rain-catcher', 'repair-rampage'])
 
 // The featured Superkate cabinet is pinned above the shelves, so select a
 // normal growing cabinet when proving that shelf priority beats ratings.
-const loudGrowing = growing.find((game) => game.slug !== 'superkate-spectrum')!
+const loudGrowing = growing.find((game) => !isFeaturedCabinet(game))!
 const quietShowcase = showcase[showcase.length - 1]!
-const arranged = arrangeArcadeHall(HALL_GAMES, {
+const allCabinets = [...HALL_GAMES, ...HALL_PREVIEW_GAMES]
+const arranged = arrangeArcadeHall(allCabinets, {
   [loudGrowing.slug]: { average: 5, count: 99 },
 })
 assert.equal(
   arranged.length,
-  HALL_GAMES.length,
+  allCabinets.length,
   'no cabinet drops out of the hall',
 )
 assert.equal(
@@ -53,9 +55,25 @@ assert.equal(
   'superkate-spectrum',
   'Superkate Spectrum is the first Arcade cabinet regardless of shelf or rating',
 )
-const ranks = arranged
-  .filter((game) => game.slug !== 'superkate-spectrum')
-  .map(shelfRank)
+assert.deepEqual(
+  arranged.filter(isFeaturedCabinet).map((game) => game.slug),
+  [
+    'superkate-spectrum',
+    'save-the-plumber',
+    'rainbow-bullet-hell-space-princess',
+    'zuzu-ghost-trail',
+    'kind-pinball',
+    'zuzu-pinball',
+    'zuzu-showdown',
+  ],
+)
+for (const game of HALL_PREVIEW_GAMES) {
+  assert.equal(game.route, `/play/${game.slug}`)
+  assert.equal(game.maxPlausibleScore, 0)
+  assert.ok(game.titleArt)
+  assert.ok(!HALL_GAMES.some((scored) => scored.slug === game.slug))
+}
+const ranks = arranged.filter((game) => !isFeaturedCabinet(game)).map(shelfRank)
 assert.deepEqual(
   ranks,
   [...ranks].sort((a, b) => a - b),
@@ -66,7 +84,7 @@ assert.ok(
   'an unrated showcase cabinet still leads a top-rated growing one',
 )
 const growingShelf = arranged.filter(
-  (game) => isGrowingCabinet(game) && game.slug !== 'superkate-spectrum',
+  (game) => isGrowingCabinet(game) && !isFeaturedCabinet(game),
 )
 assert.equal(
   growingShelf[0]?.slug,
@@ -108,7 +126,7 @@ assert.equal(shareNoteFor('cancelled'), '')
 const hall = readFileSync('components/arcade/arcade-hall.vue', 'utf8')
 assert.match(
   hall,
-  /arrangeArcadeHall\(HALL_GAMES/,
+  /arrangeArcadeHall\(\s*\[\.\.\.HALL_GAMES, \.\.\.HALL_PREVIEW_GAMES\]/,
   'the hall uses the shelf order',
 )
 assert.match(

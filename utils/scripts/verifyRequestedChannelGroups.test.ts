@@ -234,6 +234,9 @@ for (const key of [
 for (const key of [
   'zuzu-ghost-trail',
   'zuzu-pinball',
+  'zuzu-showdown',
+  'save-the-plumber',
+  'rainbow-bullet-hell-space-princess',
   'sliding-tile-gallery',
 ]) {
   assert.match(nav(`arcade/${key}`), /\nnavigation: false\n/)

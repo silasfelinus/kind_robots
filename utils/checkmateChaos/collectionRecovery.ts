@@ -1,7 +1,10 @@
 import { cardById } from './cards'
+import { collectionAward, type CollectionAwardId } from './collectionAwards'
 
 export type CollectionMutation =
-  { kind: 'open' } | { kind: 'sell'; cardId: string; count: number }
+  | { kind: 'open' }
+  | { kind: 'sell'; cardId: string; count: number }
+  | { kind: 'claim-award'; awardId: CollectionAwardId }
 
 export type PendingCollectionMutation = {
   requestId: string
@@ -38,6 +41,10 @@ function parsePending(raw: string): PendingCollectionMutation {
     expectedRevision: value.expectedRevision as number,
   }
   if (command.kind === 'open') return { ...common, command: { kind: 'open' } }
+  if (command.kind === 'claim-award') {
+    const award = collectionAward(command.awardId)
+    if (award) return { ...common, command: { kind: 'claim-award', awardId: award.id } }
+  }
   if (
     command.kind === 'sell' &&
     typeof command.cardId === 'string' &&

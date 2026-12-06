@@ -109,7 +109,28 @@ async function verify() {
   )
   assert.equal((await loadCollection(table, 22)).state.coins, 100)
   assert.equal(rows.get(key(21, COLLECTION_SLUG))?.revision, 3)
-  console.log('Checkmate Chaos authenticated collection CAS fixtures passed')
+  const awardRequest = (requestId: string, expectedRevision: number, awardId = 'booster-beginner') =>
+    parseCollectionRequest({ requestId, expectedRevision, command: { kind: 'claim-award', awardId, coins: 99999 } })
+  await assert.rejects(executeCollectionCommand(table, 22, awardRequest('unearned', 0)))
+  await assert.rejects(executeCollectionCommand(table, 21, awardRequest('unearned-collector', 3, 'collector')))
+  const [award, replay] = await Promise.all([
+    executeCollectionCommand(table, 21, awardRequest('award-1', 3)),
+    executeCollectionCommand(table, 21, awardRequest('award-1', 3)),
+  ])
+  assert.equal(award.receipt.coins, 25)
+  assert.equal(award.state.coins, saved.state.coins + 25)
+  assert.deepEqual(award.claimedAwards, ['booster-beginner'])
+  assert.deepEqual(replay.receipt, award.receipt)
+  await assert.rejects(executeCollectionCommand(table, 21, awardRequest('award-again', 4)))
+  assert.equal((await loadCollection(table, 22)).state.coins, 100)
+  // Evict ordinary receipts while preserving the one-time award ledger.
+  const row = rows.get(key(21, COLLECTION_SLUG))!
+  const stored = JSON.parse(row.payload)
+  stored.receipts = []
+  rows.set(key(21, COLLECTION_SLUG), { ...row, payload: JSON.stringify(stored) })
+  await assert.rejects(executeCollectionCommand(table, 21, awardRequest('award-fresh', 4)))
+  assert.equal((await loadCollection(table, 21)).state.coins, award.state.coins)
+  console.log('Checkmate Chaos authenticated collection CAS and award fixtures passed')
 }
 verify().catch((error) => {
   console.error(error)

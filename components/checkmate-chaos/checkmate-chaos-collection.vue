@@ -51,6 +51,14 @@
         Recover transaction
       </button>
     </div>
+    <div v-if="collection.snapshot" class="flex shrink-0 flex-wrap gap-2">
+      <button v-for="award in COLLECTION_AWARDS" :key="award.id" type="button"
+        class="btn btn-xs btn-outline" :disabled="locked || !canClaim(award.id)"
+        @click="collection.submit({ kind: 'claim-award', awardId: award.id })">
+        {{ award.title }} · {{ collection.snapshot.claimedAwards.includes(award.id) ? 'Claimed' : '+' + award.coins + ' coins' }}
+        <span v-if="!canClaim(award.id) && !collection.snapshot.claimedAwards.includes(award.id)" class="opacity-70">({{ award.description }})</span>
+      </button>
+    </div>
     <template v-if="pane === 'collection'">
       <div class="flex shrink-0 flex-wrap items-center gap-2">
         <input
@@ -231,7 +239,13 @@ import {
   type Rarity,
 } from '~/utils/checkmateChaos/collection'
 
+import { COLLECTION_AWARDS, collectionAwardEligible, type CollectionAwardId } from '~/utils/checkmateChaos/collectionAwards'
+
 const collection = useCheckmateChaosCollectionStore()
+function canClaim(id: CollectionAwardId) {
+  const snapshot = collection.snapshot
+  return Boolean(snapshot && !snapshot.claimedAwards.includes(id) && collectionAwardEligible(snapshot.state, id))
+}
 const pane = ref<'collection' | 'packs'>('collection')
 const search = ref('')
 const rarity = ref('')

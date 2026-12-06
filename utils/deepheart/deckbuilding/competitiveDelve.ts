@@ -74,7 +74,8 @@ function shuffle(state: DelveState, values: string[]) {
   return result
 }
 const monster = (id: string) => DELVE_MONSTERS.find((entry) => entry.id === id)!
-const room = (id: string) => EXPANDED_DELVE_ROOMS.find((entry) => entry.id === id)!
+const room = (id: string) =>
+  EXPANDED_DELVE_ROOMS.find((entry) => entry.id === id)!
 const family = (id: string) => DELVE_FAMILIES.find((entry) => entry.id === id)!
 const active = (state: DelveState) => state.players[state.order[state.turn]!]!
 function fillMarket(state: DelveState) {
@@ -90,9 +91,12 @@ function fillMonsters(state: DelveState) {
 function startDepth(state: DelveState) {
   state.marketQueue = shuffle(
     state,
-    (state.expandedMarket ? EXPANDED_DELVE_MARKET : DELVE_MARKET).filter(
-      (entry) => entry.depth <= state.depth && (state.stock[entry.id] ?? 0) > 0,
-    ).map((entry) => entry.id),
+    (state.expandedMarket ? EXPANDED_DELVE_MARKET : DELVE_MARKET)
+      .filter(
+        (entry) =>
+          entry.depth <= state.depth && (state.stock[entry.id] ?? 0) > 0,
+      )
+      .map((entry) => entry.id),
   )
   state.market = []
   fillMarket(state)
@@ -111,7 +115,9 @@ function startDepth(state: DelveState) {
   fillMonsters(state)
   state.roomQueue = shuffle(
     state,
-    (state.expandedMarket ? EXPANDED_DELVE_ROOMS : DELVE_ROOMS).map((entry) => entry.id),
+    (state.expandedMarket ? EXPANDED_DELVE_ROOMS : DELVE_ROOMS).map(
+      (entry) => entry.id,
+    ),
   )
   state.rooms = state.roomQueue.splice(0, 3)
 }
@@ -120,10 +126,14 @@ function create(config: MatchConfig): DelveState {
   if (ids.length < 2 || ids.length > 4 || new Set(ids).size !== ids.length)
     throw new Error('Invalid delve seats.')
   const state: DelveState = {
-    ...([COMPETITIVE_EXPANDED_CONTENT, COMPETITIVE_CURRENT_CONTENT].includes(config.contentVersion)
+    ...([COMPETITIVE_EXPANDED_CONTENT, COMPETITIVE_CURRENT_CONTENT].includes(
+      config.contentVersion,
+    )
       ? { expandedContent: true as const }
       : {}),
-    ...(config.contentVersion === COMPETITIVE_CURRENT_CONTENT ? { expandedMarket: true as const } : {}),
+    ...(config.contentVersion === COMPETITIVE_CURRENT_CONTENT
+      ? { expandedMarket: true as const }
+      : {}),
     rng: config.seed | 0,
     round: 0,
     turn: 0,
@@ -143,7 +153,12 @@ function create(config: MatchConfig): DelveState {
     heroes: [],
     market: [],
     marketQueue: [],
-    stock: Object.fromEntries((config.contentVersion === COMPETITIVE_CURRENT_CONTENT ? EXPANDED_DELVE_MARKET : DELVE_MARKET).map((entry) => [entry.id, 2])),
+    stock: Object.fromEntries(
+      (config.contentVersion === COMPETITIVE_CURRENT_CONTENT
+        ? EXPANDED_DELVE_MARKET
+        : DELVE_MARKET
+      ).map((entry) => [entry.id, 2]),
+    ),
     monsters: [],
     monsterQueue: [],
     rooms: [],
@@ -474,10 +489,11 @@ export const DEEPHEART_EXPANDED_COMPETITIVE_RULES: typeof DEEPHEART_COMPETITIVE_
     contentVersion: COMPETITIVE_EXPANDED_CONTENT,
   }
 
-export const DEEPHEART_CURRENT_COMPETITIVE_RULES: typeof DEEPHEART_COMPETITIVE_RULES = {
-  ...DEEPHEART_COMPETITIVE_RULES,
-  contentVersion: COMPETITIVE_CURRENT_CONTENT,
-}
+export const DEEPHEART_CURRENT_COMPETITIVE_RULES: typeof DEEPHEART_COMPETITIVE_RULES =
+  {
+    ...DEEPHEART_COMPETITIVE_RULES,
+    contentVersion: COMPETITIVE_CURRENT_CONTENT,
+  }
 
 /** Resolve the exact saved catalog, or the current catalog for a new match. */
 export function competitiveRulesFor(
@@ -496,6 +512,7 @@ export function competitiveRulesFor(
     DEEPHEART_EXPANDED_COMPETITIVE_RULES.contentVersion
   )
     return DEEPHEART_EXPANDED_COMPETITIVE_RULES
-  if (config.contentVersion === COMPETITIVE_CURRENT_CONTENT) return DEEPHEART_CURRENT_COMPETITIVE_RULES
+  if (config.contentVersion === COMPETITIVE_CURRENT_CONTENT)
+    return DEEPHEART_CURRENT_COMPETITIVE_RULES
   throw new Error('Incompatible competitive delve content.')
 }

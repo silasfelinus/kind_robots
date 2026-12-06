@@ -58,7 +58,11 @@ for (let seed = 1; seed <= 180; seed++) {
   assert.equal(legacy.contentVersion, DELVE_CONTENT_VERSION)
   assert.deepEqual(restoreSoloDelve(legacy), legacy)
   assert.ok(legacy.doors.every((door) => oldIds.has(door.monster!)))
-  const previous = createSoloDelve(seed, 'brannoc', SOLO_PREVIOUS_CONTENT_VERSION)
+  const previous = createSoloDelve(
+    seed,
+    'brannoc',
+    SOLO_PREVIOUS_CONTENT_VERSION,
+  )
   assert.deepEqual(restoreSoloDelve(previous), previous)
   const expanded = createSoloDelve(seed, 'brannoc')
   assert.equal(expanded.contentVersion, SOLO_DELVE_CONTENT_VERSION)

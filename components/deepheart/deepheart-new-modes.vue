@@ -740,7 +740,9 @@ const choices = computed<Choice[]>(() => {
           board.value?.rooms.find((entry) => entry.id === command.id)?.name ??
           command.id,
         detail: 'Explore room',
-        image: art(target && 'artKey' in target ? target.artKey : 'room:choice'),
+        image: art(
+          target && 'artKey' in target ? target.artKey : 'room:choice',
+        ),
         command,
       }
     }

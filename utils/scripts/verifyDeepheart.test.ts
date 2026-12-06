@@ -1706,11 +1706,16 @@ async function auditMedia(
 
 /** The public route must never deliver an unapproved or private mature image. */
 async function auditDeniedMedia(id: number, request: MediaFetcher = fetch) {
-  const response = await request(new URL(`/api/deepheart/art/${id}`, MEDIA_ORIGIN), {
-    redirect: 'manual',
-  })
+  const response = await request(
+    new URL(`/api/deepheart/art/${id}`, MEDIA_ORIGIN),
+    {
+      redirect: 'manual',
+    },
+  )
   await response.body?.cancel()
-  return response.status === 404 ? null : `excluded image returned ${response.status}, expected 404`
+  return response.status === 404
+    ? null
+    : `excluded image returned ${response.status}, expected 404`
 }
 
 async function verifyMediaAudit() {
@@ -1722,21 +1727,61 @@ async function verifyMediaAudit() {
   const redirect = (location: string) =>
     new Response(null, { status: 302, headers: { location } })
 
-  assert.equal(await auditMedia(1, async (_, init) => {
-    assert.equal(new Headers(init.headers).has('x-api-key'), false)
-    assert.equal(new Headers(init.headers).has('authorization'), false)
-    return png()
-  }), null)
-  assert.match((await auditMedia(1, async () => missing())) ?? '', /public image returned 404/)
-  assert.match((await auditMedia(1, async () => new Response('<html>login</html>', {
-    headers: { 'content-type': 'image/png' },
-  }))) ?? '', /signature/)
-  assert.match((await auditMedia(1, async () => redirect('https://example.invalid/image.png'))) ?? '', /unexpected image redirect/)
-  assert.equal(await auditMedia(1, async (url) => url.pathname.startsWith('/images/') ? png() : redirect('/images/public.png')), null)
-  assert.match((await auditMedia(1, async (url) => url.pathname.startsWith('/images/') ? missing() : redirect('/images/missing.png'))) ?? '', /public image returned 404/)
+  assert.equal(
+    await auditMedia(1, async (_, init) => {
+      assert.equal(new Headers(init.headers).has('x-api-key'), false)
+      assert.equal(new Headers(init.headers).has('authorization'), false)
+      return png()
+    }),
+    null,
+  )
+  assert.match(
+    (await auditMedia(1, async () => missing())) ?? '',
+    /public image returned 404/,
+  )
+  assert.match(
+    (await auditMedia(
+      1,
+      async () =>
+        new Response('<html>login</html>', {
+          headers: { 'content-type': 'image/png' },
+        }),
+    )) ?? '',
+    /signature/,
+  )
+  assert.match(
+    (await auditMedia(1, async () =>
+      redirect('https://example.invalid/image.png'),
+    )) ?? '',
+    /unexpected image redirect/,
+  )
+  assert.equal(
+    await auditMedia(1, async (url) =>
+      url.pathname.startsWith('/images/')
+        ? png()
+        : redirect('/images/public.png'),
+    ),
+    null,
+  )
+  assert.match(
+    (await auditMedia(1, async (url) =>
+      url.pathname.startsWith('/images/')
+        ? missing()
+        : redirect('/images/missing.png'),
+    )) ?? '',
+    /public image returned 404/,
+  )
   assert.equal(await auditDeniedMedia(273876, async () => missing()), null)
-  assert.match((await auditDeniedMedia(273876, async () => png())) ?? '', /excluded image returned 200/)
-  assert.match((await auditDeniedMedia(273876, async () => redirect('/images/private.png'))) ?? '', /excluded image returned 302/)
+  assert.match(
+    (await auditDeniedMedia(273876, async () => png())) ?? '',
+    /excluded image returned 200/,
+  )
+  assert.match(
+    (await auditDeniedMedia(273876, async () =>
+      redirect('/images/private.png'),
+    )) ?? '',
+    /excluded image returned 302/,
+  )
 
   if (!process.argv.includes('--live-media')) return
   const request: MediaFetcher = (url, init) =>
@@ -1746,11 +1791,14 @@ async function verifyMediaAudit() {
   const sentinel = DEEPHEART_ART_IDS['deckbuilding/cards/encounter-back']!
   for (let attempt = 0; attempt < 12; attempt++) {
     let failure: string | null
-    try { failure = await auditMedia(sentinel, request) }
-    catch { failure = 'media request failed' }
+    try {
+      failure = await auditMedia(sentinel, request)
+    } catch {
+      failure = 'media request failed'
+    }
     if (!failure) break
     console.log(`Deepheart rollout probe ${attempt + 1}/12: ${failure}`)
-    if (attempt < 11) await new Promise(resolve => setTimeout(resolve, 15000))
+    if (attempt < 11) await new Promise((resolve) => setTimeout(resolve, 15000))
   }
   const failures: string[] = []
   const assets = Object.entries(DEEPHEART_ART_IDS)
@@ -1771,9 +1819,16 @@ async function verifyMediaAudit() {
       privacyFailures.push(`${id}: excluded image request failed`)
     }
   }
-  for (const failure of [...failures, ...privacyFailures]) console.error(failure)
-  console.log(`Deepheart live media: ${assets.length - failures.length}/${assets.length} public images verified; ${2 - privacyFailures.length}/2 excluded IDs denied`)
-  assert.equal(failures.length + privacyFailures.length, 0, 'live media audit failed')
+  for (const failure of [...failures, ...privacyFailures])
+    console.error(failure)
+  console.log(
+    `Deepheart live media: ${assets.length - failures.length}/${assets.length} public images verified; ${2 - privacyFailures.length}/2 excluded IDs denied`,
+  )
+  assert.equal(
+    failures.length + privacyFailures.length,
+    0,
+    'live media audit failed',
+  )
 }
 
 void verifyMediaAudit().catch((error: unknown) => {

@@ -32,9 +32,10 @@ function verifyCast(game: SfCityGame) {
 }
 
 function run(seed: number, seats: number) {
+  const roster = seed % 2 === 0 ? SF_NPC_DECK : [...SF_NPC_DECK].reverse()
   let game = sfNewCityGame(
     seed,
-    SF_NPC_DECK.slice(0, seats).map((npc) => npc.signature),
+    roster.slice(0, seats).map((npc) => npc.signature),
   )
   verifyCast(game)
   while (game.match.phase !== 'done') {
@@ -50,6 +51,13 @@ function run(seed: number, seats: number) {
         assert.equal(sfCityView(game, seat + 1).bids[seat], null)
     }
     assert.ok(sfCityResolve(game))
+    if (sfCityView(game, null).psychic.reading) {
+      for (let seat = 0; seat < seats; seat += 1) {
+        const response = sfCityCpuCommand(sfCityView(game, seat), seat)
+        if (response) assert.ok(sfCityCommand(game, seat, response))
+      }
+      assert.ok(sfCityResolve(game))
+    }
     assert.equal(sfCityResolve(game), false)
     const edition = game.news.at(-1)!
     assert.equal(edition.round, game.match.round)

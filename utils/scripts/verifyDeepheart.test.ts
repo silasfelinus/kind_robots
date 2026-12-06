@@ -1947,4 +1947,7 @@ assert.equal(newDelveActionCue('fight', null), 'strike')
 assert.equal(newDelveActionCue('evolve', null), 'discovery')
 assert.equal(newDelveActionCue('end', 'victory'), 'victory')
 assert.equal(newDelveActionCue('end', 'defeat'), 'fallen')
-assert.match(readFileSync('pages/admin/deepheart/index.vue', 'utf8'), /@mood="sound.setMood\(\$event\)"/)
+assert.match(
+  readFileSync('pages/admin/deepheart/index.vue', 'utf8'),
+  /@mood="sound.setMood\(\$event\)"/,
+)

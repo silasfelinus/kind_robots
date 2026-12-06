@@ -103,7 +103,11 @@ function reset() {
           :value="store.activeDeckSlug"
           @change="store.selectDeck(($event.target as HTMLSelectElement).value)"
         >
-          <option v-for="deck in store.decks" :key="deck.slug" :value="deck.slug">
+          <option
+            v-for="deck in store.decks"
+            :key="deck.slug"
+            :value="deck.slug"
+          >
             {{ deck.title }}
           </option>
         </select>
@@ -131,7 +135,12 @@ function reset() {
       </label>
       <div class="-mt-1 flex items-center gap-3 pl-[6.75rem]">
         <img
-          :src="store.cosmicSrc(`readers-${store.reader.id}`, store.reader.portrait.src)"
+          :src="
+            store.cosmicSrc(
+              `readers-${store.reader.id}`,
+              store.reader.portrait.src,
+            )
+          "
           :alt="store.reader.portrait.alt"
           class="h-16 w-12 shrink-0 rounded-lg border border-base-content/20 object-cover object-top"
           width="48"

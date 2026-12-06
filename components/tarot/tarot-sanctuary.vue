@@ -85,12 +85,12 @@ function enterReading() {
           >
             A moment for yourself
           </p>
-          <h1
-            class="sanctuary-title font-serif leading-tight text-primary"
-          >
+          <h1 class="sanctuary-title font-serif leading-tight text-primary">
             Kind Tarot
           </h1>
-          <p class="sanctuary-description max-w-xs text-sm leading-snug text-base-content">
+          <p
+            class="sanctuary-description max-w-xs text-sm leading-snug text-base-content"
+          >
             A gentle space to be curious, find perspective and carry a little
             kindness into your day.
           </p>
@@ -147,9 +147,10 @@ function enterReading() {
               class="sanctuary-room-title font-serif font-semibold leading-tight text-base-content"
               >{{ room.title }}</span
             >
-            <span class="sanctuary-room-note mt-1 text-xs leading-tight text-base-content/90">{{
-              room.invitation
-            }}</span>
+            <span
+              class="sanctuary-room-note mt-1 text-xs leading-tight text-base-content/90"
+              >{{ room.invitation }}</span
+            >
           </button>
         </div>
       </section>
@@ -167,7 +168,9 @@ function enterReading() {
       />
       <div class="mb-1 flex items-baseline justify-between gap-1">
         <h2 class="font-serif text-sm text-primary">Choose your oracle</h2>
-        <p class="sanctuary-reader-hint text-xs opacity-80">Three distinct voices</p>
+        <p class="sanctuary-reader-hint text-xs opacity-80">
+          Three distinct voices
+        </p>
       </div>
       <div class="grid grid-cols-3 gap-2">
         <button
@@ -199,10 +202,13 @@ function enterReading() {
               class="sanctuary-reader-name font-serif font-semibold leading-tight text-primary"
               >{{ reader.name }}</span
             >
-            <span class="sanctuary-reader-title text-xs leading-tight">{{ reader.title }}</span>
-            <span class="sanctuary-tagline hidden text-xs leading-snug opacity-80">{{
-              reader.tagline
+            <span class="sanctuary-reader-title text-xs leading-tight">{{
+              reader.title
             }}</span>
+            <span
+              class="sanctuary-tagline hidden text-xs leading-snug opacity-80"
+              >{{ reader.tagline }}</span
+            >
             <span
               v-if="store.settings.reader === reader.id"
               class="sanctuary-selected text-[10px] font-semibold text-primary"

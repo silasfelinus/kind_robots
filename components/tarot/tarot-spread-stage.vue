@@ -23,13 +23,17 @@ const cards = computed(() =>
 )
 
 const selected = computed(() =>
-  selectedIndex.value === null ? null : cards.value[selectedIndex.value] ?? null,
+  selectedIndex.value === null
+    ? null
+    : (cards.value[selectedIndex.value] ?? null),
 )
 const traditional = computed(() =>
   selected.value ? traditionalMeaning(selected.value.card.id) : null,
 )
 const selectedPassage = computed(() =>
-  selectedIndex.value === null ? '' : props.reading.passages[selectedIndex.value] ?? '',
+  selectedIndex.value === null
+    ? ''
+    : (props.reading.passages[selectedIndex.value] ?? ''),
 )
 
 function inspectCard(index: number) {
@@ -98,23 +102,23 @@ function revealAll() {
         :aria-label="`Learn about ${drawn.card.title}, ${drawn.orientation}`"
         @click.stop="inspectCard(index)"
       >
-      <div class="tarot-flip" :class="{ 'is-revealed': index < revealed }">
-        <div class="tarot-flip-face tarot-flip-back">
-          <tarot-card-face
-            :title="drawn.card.title"
-            side="back"
-            :back-url="store.tableBackUrl"
-          />
+        <div class="tarot-flip" :class="{ 'is-revealed': index < revealed }">
+          <div class="tarot-flip-face tarot-flip-back">
+            <tarot-card-face
+              :title="drawn.card.title"
+              side="back"
+              :back-url="store.tableBackUrl"
+            />
+          </div>
+          <div class="tarot-flip-face tarot-flip-front">
+            <tarot-card-face
+              :title="drawn.card.title"
+              :card-key="drawn.key"
+              :image-url="drawn.imageUrl"
+              :reversed="drawn.orientation === 'reversed'"
+            />
+          </div>
         </div>
-        <div class="tarot-flip-face tarot-flip-front">
-          <tarot-card-face
-            :title="drawn.card.title"
-            :card-key="drawn.key"
-            :image-url="drawn.imageUrl"
-            :reversed="drawn.orientation === 'reversed'"
-          />
-        </div>
-      </div>
       </button>
       <figcaption class="mt-1 text-center">
         <span class="block text-[10px] uppercase tracking-wide text-primary">
@@ -136,15 +140,31 @@ function revealAll() {
       @click.self="closeDetail"
       @close="selectedIndex = null"
     >
-      <div v-if="selected" class="modal-box max-w-3xl bg-base-100 p-4 text-base-content">
+      <div
+        v-if="selected"
+        class="modal-box max-w-3xl bg-base-100 p-4 text-base-content"
+      >
         <div class="mb-3 flex items-start justify-between gap-2">
           <div>
-            <h2 id="tarot-card-detail-title" class="font-serif text-xl text-primary">
+            <h2
+              id="tarot-card-detail-title"
+              class="font-serif text-xl text-primary"
+            >
               {{ selected.card.title }}
             </h2>
-            <p class="text-sm capitalize">{{ selected.orientation }} · {{ selected.position.label }}</p>
+            <p class="text-sm capitalize">
+              {{ selected.orientation }} · {{ selected.position.label }}
+            </p>
           </div>
-          <button type="button" class="btn btn-sm btn-circle" aria-label="Close card details" autofocus @click="closeDetail">✕</button>
+          <button
+            type="button"
+            class="btn btn-sm btn-circle"
+            aria-label="Close card details"
+            autofocus
+            @click="closeDetail"
+          >
+            ✕
+          </button>
         </div>
         <div class="card-detail-grid grid gap-4">
           <div class="mx-auto w-full max-w-40">
@@ -157,18 +177,37 @@ function revealAll() {
           </div>
           <div class="min-w-0 space-y-3">
             <section>
-              <h3 class="font-serif text-lg text-primary">{{ store.reader.name }}'s interpretation</h3>
+              <h3 class="font-serif text-lg text-primary">
+                {{ store.reader.name }}'s interpretation
+              </h3>
               <p>{{ selectedPassage }}</p>
             </section>
-            <section v-if="traditional" class="rounded-xl border border-primary/25 p-3">
-              <h3 class="font-serif text-lg text-primary">Traditional tarot · {{ traditional.title }}</h3>
-              <p class="text-xs opacity-75">Common Rider–Waite–Smith interpretations</p>
-              <p class="mt-2"><strong>Upright:</strong> {{ traditional.upright }}</p>
-              <p class="mt-2"><strong>Reversed:</strong> {{ traditional.reversed }}</p>
+            <section
+              v-if="traditional"
+              class="rounded-xl border border-primary/25 p-3"
+            >
+              <h3 class="font-serif text-lg text-primary">
+                Traditional tarot · {{ traditional.title }}
+              </h3>
+              <p class="text-xs opacity-75">
+                Common Rider–Waite–Smith interpretations
+              </p>
+              <p class="mt-2">
+                <strong>Upright:</strong> {{ traditional.upright }}
+              </p>
+              <p class="mt-2">
+                <strong>Reversed:</strong> {{ traditional.reversed }}
+              </p>
             </section>
           </div>
         </div>
-        <button type="button" class="btn btn-primary btn-sm mt-4 w-full" @click="closeDetail">Return to reading</button>
+        <button
+          type="button"
+          class="btn btn-primary btn-sm mt-4 w-full"
+          @click="closeDetail"
+        >
+          Return to reading
+        </button>
       </div>
     </dialog>
   </div>

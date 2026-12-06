@@ -872,9 +872,18 @@ assert.equal(traditionalMeaning('keeper-of-cogs')?.title, 'Queen of Pentacles')
 assert.equal(traditionalMeaning('not-a-card'), null)
 
 {
-  const page = readFileSync(new URL('../../pages/play/tarot.vue', import.meta.url), 'utf8')
-  const sanctuary = readFileSync(new URL('../../components/tarot/tarot-sanctuary.vue', import.meta.url), 'utf8')
-  const spread = readFileSync(new URL('../../components/tarot/tarot-spread-stage.vue', import.meta.url), 'utf8')
+  const page = readFileSync(
+    new URL('../../pages/play/tarot.vue', import.meta.url),
+    'utf8',
+  )
+  const sanctuary = readFileSync(
+    new URL('../../components/tarot/tarot-sanctuary.vue', import.meta.url),
+    'utf8',
+  )
+  const spread = readFileSync(
+    new URL('../../components/tarot/tarot-spread-stage.vue', import.meta.url),
+    'utf8',
+  )
   assert.match(page, /data-testid="tarot-view-select"/)
   assert.match(page, /container-type: inline-size/)
   assert.match(sanctuary, /container-type: size/)

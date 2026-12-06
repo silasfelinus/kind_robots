@@ -305,12 +305,16 @@ onBeforeUnmount(() => {
           aria-label="Navigate Kind Tarot"
           data-testid="tarot-view-select"
           :value="view"
-          @change="view = ($event.target as HTMLSelectElement).value as ReaderView"
+          @change="
+            view = ($event.target as HTMLSelectElement).value as ReaderView
+          "
         >
           <option v-for="entry in VIEWS" :key="entry.id" :value="entry.id">
             {{ entry.label }}
           </option>
-          <option value="quests">Quests{{ questCount ? ` (${questCount})` : '' }}</option>
+          <option value="quests">
+            Quests{{ questCount ? ` (${questCount})` : '' }}
+          </option>
           <option value="achievements">Achievements</option>
           <option value="settings">Settings</option>
         </select>

@@ -710,7 +710,9 @@ function sfRewardGadgetAvailable(
       return match.outcomes.some(
         (outcome) =>
           outcome.id === 'villain' &&
-          outcome.grants.some((grant) => grant.seat === seat && grant.cleared > 0),
+          outcome.grants.some(
+            (grant) => grant.seat === seat && grant.cleared > 0,
+          ),
       )
     case 'patrol-loss':
       return contest(false, (lane) => lane === 'patrol')
@@ -721,15 +723,21 @@ function sfRewardGadgetAvailable(
     case 'research-win':
       return ordinary('research')
     case 'armor-spent':
-      return match.outcomes.reduce(
-        (sum, outcome) =>
-          sum + (outcome.contested ? showing(outcome.id)?.armor ?? 0 : 0),
-        0,
-      ) >= 2
+      return (
+        match.outcomes.reduce(
+          (sum, outcome) =>
+            sum + (outcome.contested ? (showing(outcome.id)?.armor ?? 0) : 0),
+          0,
+        ) >= 2
+      )
   }
 }
 
-function sfDraftGadgetAvailable(match: SfDraftMatch, seat: number, cardId: string) {
+function sfDraftGadgetAvailable(
+  match: SfDraftMatch,
+  seat: number,
+  cardId: string,
+) {
   const card = SF_GADGET_DECK.find((entry) => entry.id === cardId)
   if (!card || !match.content.inventory[seat]?.includes(cardId)) return false
   if (card.effect.trigger !== 'patrol-preview')
@@ -743,7 +751,10 @@ function sfDraftGadgetAvailable(match: SfDraftMatch, seat: number, cardId: strin
   )
 }
 
-export function sfDraftGadgetOptions(match: SfDraftMatch, viewer: number | null) {
+export function sfDraftGadgetOptions(
+  match: SfDraftMatch,
+  viewer: number | null,
+) {
   if (viewer === null || !match.seats[viewer]) return []
   return SF_GADGET_DECK.filter((card) =>
     sfDraftGadgetAvailable(match, viewer, card.id),
@@ -756,7 +767,11 @@ export function sfDraftGadgetOptions(match: SfDraftMatch, viewer: number | null)
   }))
 }
 
-export function sfUseDraftGadget(match: SfDraftMatch, seat: number, cardId: string) {
+export function sfUseDraftGadget(
+  match: SfDraftMatch,
+  seat: number,
+  cardId: string,
+) {
   if (!sfDraftGadgetAvailable(match, seat, cardId)) return false
   const card = SF_GADGET_DECK.find((entry) => entry.id === cardId)!
   if (card.effect.trigger === 'patrol-preview') {

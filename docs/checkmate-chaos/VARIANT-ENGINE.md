@@ -74,3 +74,14 @@ play; never serialize the raw snapshot or replay config to opponents during
 play. Account ownership checks are required at lobby lock. Shared public-row
 adapter, authenticated match protocol, agreed draws/resignation commands,
 per-card coverage and performance QA remain separate work.
+
+## Full catalog execution smoke coverage
+
+A dedicated CI fixture finds a legal complete-turn witness for every catalog
+card for both colors on mirrored open-material boards, supplies temporary and
+continuous opposing slots for retirement cards, checks deterministic replay,
+king preservation and safety, and rejects invalid commands without mutating
+state. It logs elapsed time for 320 witnesses; this is a smoke test, not an
+exhaustive balance or target-combination proof. Full adversarial simulations
+and AI search benchmarks remain downstream. Card-mode resignation and draw
+agreement are still match-protocol work.

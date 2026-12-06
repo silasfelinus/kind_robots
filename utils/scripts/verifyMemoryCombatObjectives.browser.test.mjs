@@ -19,17 +19,20 @@ const entry = [
   "import { nextSealColumn, maskAt } from '@/utils/memoryDungeon/combat'",
   'const pinia = createPinia()',
   'setActivePinia(pinia)',
-  'const room = new URLSearchParams(location.search).get("room")',
+  'const params = new URLSearchParams(location.search)',
+  'const room = params.get("room")',
+  'const party = params.get("party")',
   'const key = "memoryDungeonBriarCampV1"',
   'if (!localStorage.getItem(key)) {',
   '  const images = Array.from({length: combatRoomPairs(room)}, (_, i) => "/memory-picture-" + i + ".webp")',
   '  const save = {...newBriarSave(), room: "memory", roomId: room, combat: startCombatRoom(room, 42, images)}',
+  '  if (party === "vesper") Object.assign(save,{revealed:["3,2"],visited:["3,2"],sceneChoices:{"3,2":"offer"},wavePhase:"exploring",party:{active:"vesper",equipped:["map"],skills:{0:"survey"},used:[]}})',
   '  localStorage.setItem(key, JSON.stringify(save))',
   '}',
   'const world = useMemoryWorldStore()',
   'world.hydrate()',
   'window.__combat = {',
-  '  snapshot() { const {log, ...fight} = world.state.combat.state; return JSON.parse(JSON.stringify({fight, attempts: world.state.attempts})) },',
+  '  snapshot() { const {log, ...fight} = world.state.combat.state; return JSON.parse(JSON.stringify({fight, attempts: world.state.attempts, party: world.state.party})) },',
   '  ready() { return !world.turnLocked },',
   '  pair() { const fight = world.state.combat.state; const first = fight.cards.find(c => !c.matched && c.pair !== null); return fight.cards.flatMap((c,i) => c.pair === first.pair ? [i] : []) },',
   '  aimInSeal() { const fight = world.state.combat.state; return fight.sealedColumn },',
@@ -172,7 +175,7 @@ try {
     [844, 390],
     [1440, 900],
   ]) {
-    for (const room of ['collector', 'twinned-guard']) {
+    for (const room of ['collector', 'twinned-guard', 'party-shift']) {
       const context = await browser.newContext({
         viewport: { width, height },
         reducedMotion: 'reduce',
@@ -210,9 +213,12 @@ try {
           await cells.nth(b).click()
           await ready()
         }
-        await page.goto('https://memory.test/?room=' + room)
+        await page.goto(
+          'https://memory.test/?room=' +
+            (room === 'party-shift' ? 'collector&party=vesper' : room),
+        )
         await ready()
-        assert.equal(await cells.count(), room === 'collector' ? 16 : 24)
+        assert.equal(await cells.count(), room === 'twinned-guard' ? 24 : 16)
         const geometry = await grid.evaluate((el) => {
           const r = el.getBoundingClientRect()
           return {
@@ -258,7 +264,33 @@ try {
         )
         await page.keyboard.press('Escape')
         assert.equal(await confirm.count(), 0)
-        if (room === 'collector') {
+        if (room === 'party-shift') {
+          const action = page.getByTestId('memory-party-move')
+          const preview = page.getByTestId('memory-party-preview')
+          await action.waitFor()
+          assert.match(
+            await preview.innerText(),
+            /Costs one beat and your wave aid/,
+          )
+          assert.deepEqual(await snapshot(), before)
+          // The keyboard preview has moved aim to B1, still in row one.
+          await action.click()
+          await ready()
+          const shifted = await snapshot()
+          assert.equal(shifted.fight.turn, before.fight.turn + 1)
+          assert.deepEqual(shifted.party.used, [0])
+          assert.equal(shifted.fight.enemy.hp, before.fight.enemy.hp)
+          for (let i = 0; i < 4; i++)
+            assert.deepEqual(
+              shifted.fight.cards[(i + 1) % 4],
+              before.fight.cards[i],
+            )
+          assert.equal(await action.count(), 0)
+          await page.reload()
+          await ready()
+          assert.deepEqual(await snapshot(), shifted)
+          assert.equal(await action.count(), 0)
+        } else if (room === 'collector') {
           await page.getByTestId('memory-rescue-objective').waitFor()
           assert.match(await page.getByText('0/6 rescued').innerText(), /0\/6/)
           for (let i = 1; i <= 6; i++) {

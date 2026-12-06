@@ -11,6 +11,7 @@
         </h2>
         <span class="md-bar-chip">{{ collision.fragments }}/2 fragments</span>
         <div class="md-bar-end">
+          <memory-dungeon-stage-settings />
           <memory-dungeon-chronicle-trigger />
           <button
             v-if="

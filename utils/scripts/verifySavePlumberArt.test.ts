@@ -548,6 +548,23 @@ assert.throws(() =>
   assert.doesNotMatch(route, /artJob\.create|artImage\.update|fs\.rename/)
 }
 
+assert.equal(
+  bluebellInteriorArt('2-f'),
+  '/images/arcade/save-the-plumber/props/bulwark-interior.webp',
+)
+assert.equal(bluebellInteriorArt('2-castle'), null)
+assert.equal(
+  PLUMBER_ART.prop('bulwark-barnacle-holds'),
+  '/images/arcade/save-the-plumber/props/bulwark-barnacle-holds.webp',
+)
+for (const pose of ['idle', 'tell'] as const) {
+  const path = PLUMBER_ART.boss('bosun-brine', pose)
+  assert.equal(
+    path,
+    `/images/arcade/save-the-plumber/bosses/bosun-brine-${pose}.webp`,
+  )
+  assert.equal(keyedSprite(path), null)
+}
 assert.deepEqual(DRYDOCK_ART, {
   hull: '/images/arcade/save-the-plumber/tiles/drydock-hull-timbers.webp',
   roll: '/images/arcade/save-the-plumber/props/drydock-hull-roll-interior.webp',

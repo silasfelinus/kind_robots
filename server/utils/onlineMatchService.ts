@@ -7,6 +7,7 @@ import {
   type MatchRecord,
   type MatchRules,
   type MatchSeat,
+  type PublicActionRecap,
 } from '../../utils/multiplayer/match'
 
 type RecordData = MatchRecord<unknown, unknown>
@@ -71,6 +72,59 @@ function requireRules(resolve: ResolveRules, match: OnlineMatch): Rules {
     return fail('incompatible')
   return rules
 }
+const RECAP_LIMIT = 12
+const REPLAY_LIMIT = 256
+
+type RecapEntry = {
+  revision: number
+  seatId: string
+  outcome: PublicActionRecap | null
+}
+
+/** Bounded public catch-up. Generic adapters expose only public seat and revision.
+ * An opted-in adapter supplies a curated outcome from the resulting state,
+ * never the event command, hidden draw order, seed or private board.
+ */
+function publicRecap(record: RecordData, rules: Rules, since: number) {
+  const recent = record.events
+    .filter((event) => event.revision > since)
+    .slice(-RECAP_LIMIT)
+  const entries: RecapEntry[] = recent.map(({ revision, seatId }) => ({
+    revision,
+    seatId,
+    outcome: null,
+  }))
+  if (
+    !recent.length ||
+    !rules.publicActionRecap ||
+    record.events.length > REPLAY_LIMIT
+  )
+    return entries
+
+  // Reconstruct the public result at each accepted revision, rather than
+  // infer the outcome from a command that may contain secret information.
+  try {
+    let state = rules.create(structuredClone(record.config))
+    const outcomes = new Map<number, PublicActionRecap | null>()
+    const wanted = new Set(recent.map((event) => event.revision))
+    for (const [index, event] of record.events.entries()) {
+      if (event.revision !== index + 1) return entries
+      state = rules.apply(state, event.seatId, event.command)
+      if (wanted.has(event.revision)) {
+        outcomes.set(event.revision, rules.publicActionRecap(state))
+      }
+    }
+    return entries.map((entry) => ({
+      ...entry,
+      outcome: outcomes.get(entry.revision) ?? null,
+    }))
+  } catch {
+    // A failed historical replay must not prevent reconnect or expose raw
+    // events. The seat-only recap remains usable.
+    return entries
+  }
+}
+
 function projection(
   stored: StoredOnlineMatch,
   user: number,
@@ -80,10 +134,16 @@ function projection(
   const match = stored.match
   const seat = member(match, user)
   if (!seat) return fail('not-found')
-  const game = match.record
-    ? matchPlayerView(match.record, requireRules(resolve, match), user)
-    : null
+  const rules = match.record ? requireRules(resolve, match) : null
+  const game =
+    match.record && rules ? matchPlayerView(match.record, rules, user) : null
   const revision = match.record?.revision ?? 0
+  const missedActions = Math.max(
+    0,
+    revision - Math.min(revision, Math.max(0, since)),
+  )
+  const recap =
+    match.record && rules ? publicRecap(match.record, rules, since) : []
   return {
     id: match.id,
     game: match.game,
@@ -98,11 +158,9 @@ function projection(
       kind: entry.kind,
       accepted: entry.kind === 'cpu' || match.accepted.includes(entry.userId),
     })),
-    // Do not expose arbitrary command history: it may contain private card IDs.
-    missedActions: Math.max(
-      0,
-      revision - Math.min(revision, Math.max(0, since)),
-    ),
+    missedActions,
+    recap,
+    recapOmitted: Math.max(0, missedActions - recap.length),
     turn:
       match.status === 'lobby'
         ? 'invited'

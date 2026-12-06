@@ -162,7 +162,7 @@ for (let seed = 1; seed <= 20; seed += 1)
   assert.deepEqual(allRounds(seed), allRounds(seed))
 console.log('Superfamous sealed fixed-location round lifecycle: OK')
 
-assert.equal(SF_BID_POWERS.length, 36)
+assert.equal(SF_BID_POWERS.length, 41)
 for (const power of SF_BID_POWERS) {
   for (const face of ['hero', 'villain'] as const) {
     const game = sfNewDraftMatch(83, [stats, stats], {
@@ -187,7 +187,16 @@ for (const power of SF_BID_POWERS) {
       game.seats[0]!.credits = 2
     }
     assert.ok(sfSealDraftBid(game, 0, [marked, { ...marked, id: wrongLane }]))
-    assert.equal(sfSealDraftBid(game, 0, [marked]), null)
+    const otherBid = { id: wrongLane, tokens: 1, armor: 0 }
+    if (effect.kind === 'sidekick' || effect.kind === 'nemesis')
+      game.cast.roles[0]![effect.kind] = {
+        npc: game.cast.deck[0]!,
+        points: 0,
+      }
+    assert.equal(
+      sfSealDraftBid(game, 0, effect.kind === 'split' ? [marked, otherBid] : [marked]),
+      null,
+    )
     assert.equal(sfDraftView(game, 1).bids[0], null)
     assert.equal(sfDraftView(game, null).bidPowers.length, 0)
     assert.equal(
@@ -212,6 +221,8 @@ for (const power of SF_BID_POWERS) {
     if (effect.kind === 'stat') assert.equal(showing.stat, stats[effect.value])
     if (effect.kind === 'floor') assert.ok(showing.die! >= effect.value)
     if (effect.kind === 'bonus') assert.equal(showing.bonus, effect.value)
+    if (['sidekick', 'nemesis', 'split', 'unarmored'].includes(effect.kind))
+      assert.equal(showing.bonus, effect.value)
     if (effect.kind === 'rival') assert.equal(showing.stat, 1)
     if (effect.kind === 'lean' || effect.kind === 'high-stakes')
       assert.equal(showing.bonus, effect.value)
@@ -244,6 +255,28 @@ for (const power of SF_BID_POWERS) {
       )
       assert.ok(sfResolveDraftRound(mismatch))
       assert.equal(mismatch.showings.find((item) => item.seat === 0)?.bonus, 0)
+    }
+    if (
+      effect.kind === 'sidekick' ||
+      effect.kind === 'nemesis' ||
+      effect.kind === 'split' ||
+      effect.kind === 'unarmored'
+    ) {
+      const missing = sfNewDraftMatch(83, [stats, stats], {
+        players: [power.identity, 'alien-fire'],
+      })
+      missing.seats[0]!.form = power.tier
+      missing.bidFaces[0] = face
+      assert.equal(
+        sfSealDraftBid(missing, 0, [{ ...marked, armor: effect.kind === 'unarmored' ? 1 : 0 }]),
+        null,
+      )
+      assert.equal(
+        sfSealDraftBid(missing, 1, [{ id: effect.lane, tokens: 1, armor: 0 }]),
+        null,
+      )
+      assert.ok(sfResolveDraftRound(missing))
+      assert.equal(missing.showings.find((item) => item.seat === 0)?.bonus, 0)
     }
     if (effect.kind === 'double-roll') {
       const rolls = sfNewDraftMatch(83, [stats, stats], {

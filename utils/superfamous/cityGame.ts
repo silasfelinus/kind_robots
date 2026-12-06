@@ -454,6 +454,10 @@ export function sfCityCpuCommand(
       if (power.kind === 'lean') return allocation.tokens === 1
       if (power.kind === 'high-stakes') return allocation.tokens >= 2
       if (power.kind === 'armor-boost') return allocation.armor > 0
+      if (power.kind === 'unarmored') return allocation.armor === 0
+      if (power.kind === 'split') return allocations.length >= 2
+      if (power.kind === 'sidekick' || power.kind === 'nemesis')
+        return Boolean(view.cast[seat]?.roles.some((role) => role.role === power.kind))
       if (power.kind === 'threat')
         return (view.threats[power.lane]?.count ?? 0) > 0
       if (power.kind === 'best')

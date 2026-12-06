@@ -724,8 +724,8 @@
       {
         "level": 2,
         "name": "Fourth Wall",
-        "hero": "preview the next round's public award condition, or next quest if already known.",
-        "villain": "preview next media event."
+        "hero": "Once per round, after rewards, if you and a rival both earn the ordinary reward at Social Networking, spend 1 Credit to gain 2 Plot Armor.",
+        "villain": "Once per round, after rewards, if you and a rival both earn the ordinary reward at Research & Development, gain 1 Renown."
       },
       {
         "level": 3,
@@ -793,8 +793,8 @@
       {
         "level": 2,
         "name": "Facet",
-        "hero": "use your Sidekick attribute for one quest.",
-        "villain": "use Nemesis attribute for one event."
+        "hero": "Once per round, mark your Night Patrol bid. If contested, add 2 to your total if you have a recruited Sidekick/Henchman. Uncontested bids cost nothing.",
+        "villain": "Once per round, mark your Research & Development bid. If contested, add 2 to your total if you have a recruited Nemesis. Uncontested bids cost nothing."
       },
       {
         "level": 3,
@@ -816,8 +816,8 @@
       {
         "level": 2,
         "name": "Abyssal Choir",
-        "hero": "on role draw add one option if Sidekick.",
-        "villain": "add one if Nemesis."
+        "hero": "Once per round, after rewards, if you recruit a new Sidekick/Henchman this round, gain 2 Plot Armor.",
+        "villain": "Once per round, after rewards, if you recruit a new Nemesis this round, gain 2 Credits."
       },
       {
         "level": 3,
@@ -845,8 +845,8 @@
       {
         "level": 3,
         "name": "Oathbreaker",
-        "hero": "once/game protect your selected bid from disruption.",
-        "villain": "once/game cancel one predeclared opposing power modifier on your contested bid."
+        "hero": "Once per game, after rewards, spend 1 Credit to recover 3 Plot Armor if you lost a contested Armor-backed bid this round.",
+        "villain": "Once per game, after rewards and before round eight, spend 1 Plot Armor to remove up to 2 threats from one open location and gain 2 Renown."
       }
     ]
   },
@@ -868,8 +868,8 @@
       {
         "level": 3,
         "name": "Impossible Machine",
-        "hero": "once/game add one support option to market for everyone and reserve first eligible choice on your win.",
-        "villain": "once/game replace one event with a market before bids."
+        "hero": "Once per game, after rewards and before round eight, spend 1 Credit to queue one point in an attribute below its cap for next round.",
+        "villain": "Once per game, after rewards and before round eight, spend 2 Credits to give every seat one extra Action Token next round (non-stacking) and gain 2 Renown."
       }
     ]
   },
@@ -879,8 +879,8 @@
       {
         "level": 1,
         "name": "Royal Seal",
-        "hero": "draw an extra NPC when winning a Sidekick draft.",
-        "villain": "draw extra when winning Nemesis draft."
+        "hero": "Once per round, after rewards, if you recruit a new Sidekick/Henchman this round, gain 1 Plot Armor.",
+        "villain": "Once per round, after rewards, if you recruit a new Nemesis this round, gain 1 Renown."
       },
       {
         "level": 2,
@@ -891,8 +891,8 @@
       {
         "level": 3,
         "name": "Royal Decree",
-        "hero": "once/game announce all role reinforcements cost one less next round.",
-        "villain": "once/game announce all other players' next role reinforcements cost one more."
+        "hero": "Once per game, after rewards and before round eight, spend 1 Credit to give every seat 1 Plot Armor.",
+        "villain": "Once per game, after rewards, spend 1 Credit to increase public Doom by up to 2 and gain 2 Renown."
       }
     ]
   },
@@ -914,8 +914,8 @@
       {
         "level": 3,
         "name": "Collective",
-        "hero": "once/game copy Sidekick's base effect into one additional eligible activation.",
-        "villain": "once/game copy Nemesis's base effect into one additional eligible activation."
+        "hero": "Once per game, after rewards, if you have a Sidekick/Henchman with at least 3 invested Rizz and earn the ordinary reward at Fight the Villain, spend 1 Plot Armor to gain 3 finale contribution.",
+        "villain": "Once per game, after rewards, if you have a Nemesis with at least 3 invested Rizz and earn the ordinary reward at Social Networking, spend 1 Credit to gain 3 Renown."
       }
     ]
   },
@@ -925,14 +925,14 @@
       {
         "level": 1,
         "name": "Mindflame",
-        "hero": "extinguish one hostile +1 modifier on a quest.",
-        "villain": "extinguish one on an event."
+        "hero": "Once per round, mark your Fight the Villain bid. If contested, add 1 to your total if you committed no Plot Armor. Uncontested bids cost nothing.",
+        "villain": "Once per round, mark your Social Networking bid. If contested, add 1 to your total if you committed no Plot Armor. Uncontested bids cost nothing."
       },
       {
         "level": 2,
         "name": "Thermal Thoughts",
-        "hero": "spend one Armor to ignore one negative quest modifier.",
-        "villain": "spend one Armor to reduce a rival's external positive modifier by one."
+        "hero": "Once per round, mark your Night Patrol bid. If contested, spend 1 Credit to add 1 per threat at the location, up to 2. Uncontested bids cost nothing.",
+        "villain": "Once per round, mark your Explore the Unknown bid. If contested, spend 1 Credit to add 1 per rival bidding at the location, up to 2. Uncontested bids cost nothing."
       },
       {
         "level": 3,
@@ -954,8 +954,8 @@
       {
         "level": 2,
         "name": "Telekinetic Reach",
-        "hero": "choose a quest fallback before commit.",
-        "villain": "choose an event fallback."
+        "hero": "Once per round, mark your Night Patrol bid. If contested, add 2 to your total if you bid at two or more locations. Uncontested bids cost nothing.",
+        "villain": "Once per round, mark your The Last Call bid. If contested, add 2 to your total if you bid at two or more locations. Uncontested bids cost nothing."
       },
       {
         "level": 3,
@@ -971,8 +971,8 @@
       {
         "level": 1,
         "name": "Stone Memory",
-        "hero": "reveal next quest attribute to yourself.",
-        "villain": "reveal next event attribute."
+        "hero": "Once per round, after rewards, if you earn the ordinary reward at Training Montage both this round and the previous round, gain 1 Plot Armor.",
+        "villain": "Once per round, after rewards, if you earn the ordinary reward at Explore the Unknown both this round and the previous round, gain 1 Credit."
       },
       {
         "level": 2,
@@ -983,8 +983,8 @@
       {
         "level": 3,
         "name": "City Remembers",
-        "hero": "once/game reclaim a previously discarded quest as next round's extra card.",
-        "villain": "same with discarded event."
+        "hero": "Once per game, after rewards and before round eight, spend 1 Plot Armor to restore one destroyed location with 0 threats remaining.",
+        "villain": "Once per game, after rewards and before round eight, spend 1 Credit to restore one destroyed location with 2 threats remaining and gain 1 Renown."
       }
     ]
   },
@@ -1046,8 +1046,8 @@
       {
         "level": 2,
         "name": "Skill Borrow",
-        "hero": "copy one public Sidekick base modifier for one eligible duel.",
-        "villain": "copy one public Nemesis modifier for one eligible duel."
+        "hero": "Once per round, mark your Training Montage bid. If contested, spend 1 Credit to add 2 to your total if you have a recruited Sidekick/Henchman. Uncontested bids cost nothing.",
+        "villain": "Once per round, mark your Social Networking bid. If contested, spend 1 Credit to add 2 to your total if you have a recruited Nemesis. Uncontested bids cost nothing."
       },
       {
         "level": 3,
@@ -1063,8 +1063,8 @@
       {
         "level": 1,
         "name": "Prophecy",
-        "hero": "once/round preview next quest attribute.",
-        "villain": "preview next event attribute."
+        "hero": "Once per round, after rewards, if you and a rival both earn the ordinary reward at Night Patrol, gain 1 Plot Armor.",
+        "villain": "Once per round, after rewards, if you and a rival both earn the ordinary reward at The Last Call, gain 1 Credit."
       },
       {
         "level": 2,
@@ -1092,8 +1092,8 @@
       {
         "level": 2,
         "name": "Rumor Mill",
-        "hero": "earn one Credit when recruiting Love.",
-        "villain": "earn one Credit when recruiting Nemesis."
+        "hero": "Once per round, after rewards, if you recruit a new Love this round, gain 2 Credits.",
+        "villain": "Once per round, after rewards, if you recruit a new Nemesis this round, gain 1 Credit."
       },
       {
         "level": 3,

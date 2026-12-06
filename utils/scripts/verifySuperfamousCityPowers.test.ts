@@ -19,7 +19,7 @@ import {
 } from '../superfamous/citySave'
 import { sfHandCandidates, sfStarterDeal } from '../superfamous/starter'
 
-assert.equal(SF_LIVE_POWERS.length, 85)
+assert.equal(SF_LIVE_POWERS.length, 96)
 for (const power of SF_LIVE_POWERS)
   assert.ok(sfPowerLine(power.identity)[power.level - 1])
 const stealth = sfNewCityGame(33, ['alien-air', 'magic-fire'])
@@ -155,7 +155,7 @@ assert.ok(dark.powers[0]!.used.reality) // Changing face never refreshes a capst
 
 console.log('Superfamous live signature powers: OK')
 
-assert.equal(SF_BOARD_POWERS.length, 18)
+assert.equal(SF_BOARD_POWERS.length, 22)
 for (const power of SF_BOARD_POWERS) {
   for (const face of ['hero', 'villain'] as const) {
     const game = sfNewCityGame(82, [power.identity, 'alien-fire'])

@@ -69,6 +69,13 @@ export type SfOutcomePowerId =
   | 'memory-palace'
   | 'tidal-mind'
   | 'emotional-current'
+  | 'fourth-wall'
+  | 'abyssal-choir'
+  | 'royal-seal'
+  | 'collective'
+  | 'stone-memory'
+  | 'prophecy'
+  | 'rumor-mill'
 type Trigger =
   | 'armor-loss'
   | 'loss'
@@ -88,6 +95,9 @@ type Trigger =
   | 'unarmored'
   | 'gear-ordinary'
   | 'repeat-ordinary'
+  | 'rival-ordinary'
+  | 'recruited-role'
+  | 'reinforced-role'
 type Resource = 'armor' | 'credits' | 'renown' | 'contribution'
 interface Face {
   trigger: Trigger
@@ -1406,6 +1416,153 @@ export const SF_OUTCOME_POWERS: readonly OutcomeDefinition[] = [
       price: 1,
     },
   },
+  {
+    id: 'fourth-wall',
+    identity: 'magic-social',
+    level: 2,
+    phase: 'reward',
+    limit: 'round',
+    hero: {
+      trigger: 'rival-ordinary',
+      target: 'networking',
+      gain: 'armor',
+      amount: 2,
+      cost: 'credits',
+      price: 1,
+    },
+    villain: {
+      trigger: 'rival-ordinary',
+      target: 'research',
+      gain: 'renown',
+      amount: 1,
+    },
+  },
+  {
+    id: 'abyssal-choir',
+    identity: 'alien-water',
+    level: 2,
+    phase: 'reward',
+    limit: 'round',
+    hero: {
+      trigger: 'recruited-role',
+      target: 'any',
+      gain: 'armor',
+      amount: 2,
+      role: 'sidekick',
+    },
+    villain: {
+      trigger: 'recruited-role',
+      target: 'any',
+      gain: 'credits',
+      amount: 2,
+      role: 'nemesis',
+    },
+  },
+  {
+    id: 'royal-seal',
+    identity: 'alien-birthright',
+    level: 1,
+    phase: 'reward',
+    limit: 'round',
+    hero: {
+      trigger: 'recruited-role',
+      target: 'any',
+      gain: 'armor',
+      amount: 1,
+      role: 'sidekick',
+    },
+    villain: {
+      trigger: 'recruited-role',
+      target: 'any',
+      gain: 'renown',
+      amount: 1,
+      role: 'nemesis',
+    },
+  },
+  {
+    id: 'collective',
+    identity: 'alien-social',
+    level: 3,
+    phase: 'reward',
+    limit: 'game',
+    hero: {
+      trigger: 'reinforced-role',
+      target: 'villain',
+      gain: 'contribution',
+      amount: 3,
+      cost: 'armor',
+      price: 1,
+      role: 'sidekick',
+    },
+    villain: {
+      trigger: 'reinforced-role',
+      target: 'networking',
+      gain: 'renown',
+      amount: 3,
+      cost: 'credits',
+      price: 1,
+      role: 'nemesis',
+    },
+  },
+  {
+    id: 'stone-memory',
+    identity: 'psychic-earth',
+    level: 1,
+    phase: 'reward',
+    limit: 'round',
+    hero: {
+      trigger: 'repeat-ordinary',
+      target: 'training',
+      gain: 'armor',
+      amount: 1,
+    },
+    villain: {
+      trigger: 'repeat-ordinary',
+      target: 'unknown',
+      gain: 'credits',
+      amount: 1,
+    },
+  },
+  {
+    id: 'prophecy',
+    identity: 'psychic-birthright',
+    level: 1,
+    phase: 'reward',
+    limit: 'round',
+    hero: {
+      trigger: 'rival-ordinary',
+      target: 'patrol',
+      gain: 'armor',
+      amount: 1,
+    },
+    villain: {
+      trigger: 'rival-ordinary',
+      target: 'last-call',
+      gain: 'credits',
+      amount: 1,
+    },
+  },
+  {
+    id: 'rumor-mill',
+    identity: 'psychic-social',
+    level: 2,
+    phase: 'reward',
+    limit: 'round',
+    hero: {
+      trigger: 'recruited-role',
+      target: 'any',
+      gain: 'credits',
+      amount: 2,
+      role: 'love',
+    },
+    villain: {
+      trigger: 'recruited-role',
+      target: 'any',
+      gain: 'credits',
+      amount: 1,
+      role: 'nemesis',
+    },
+  },
 ]
 
 export function sfOutcomePower(id: string) {
@@ -1497,6 +1654,24 @@ export function sfOutcomeEligible(
       return (
         (match.content.inventory[seat]?.length ?? 0) > 0 &&
         targeted.some(hasOrdinary)
+      )
+    case 'rival-ordinary':
+      return targeted.some(
+        (lane) =>
+          hasOrdinary(lane) &&
+          lane.grants.some((grant) => grant.seat !== seat && grant.ordinary),
+      )
+    case 'recruited-role': {
+      if (!face.role) return false
+      const current = match.cast.roles[seat]?.[face.role]
+      const previous = game.relationships.active[seat]?.[face.role]
+      return Boolean(current && current.npc !== previous?.npc && outcomes.length)
+    }
+    case 'reinforced-role':
+      return Boolean(
+        face.role &&
+          (match.cast.roles[seat]?.[face.role]?.points ?? 0) >= 3 &&
+          targeted.some(hasOrdinary),
       )
     case 'repeat-ordinary': {
       const previous = game.news.find(

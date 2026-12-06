@@ -17,7 +17,7 @@ import {
 import { sfHandCandidates, sfStarterDeal } from '../superfamous/starter'
 import type { SfActivityId, SfActivityOutcome } from '../superfamous/locations'
 
-assert.equal(SF_OUTCOME_POWERS.length, 63)
+assert.equal(SF_OUTCOME_POWERS.length, 70)
 assert.equal(
   new Set(SF_LIVE_POWERS.map((power) => power.identity + ':' + power.level))
     .size,
@@ -111,6 +111,38 @@ for (const definition of SF_OUTCOME_POWERS) {
         npc: match.cast.deck[0]!,
         points: 0,
       }
+    }
+    if (effect.trigger === 'rival-ordinary') {
+      assert.equal(sfCityCommand(game, 0, command), false, 'no rival reward')
+      match.outcomes[0]!.grants.push({
+        seat: 1,
+        ordinary: true,
+        renown: 0,
+        cleared: 0,
+        armor: 0,
+        draw: null,
+      })
+    }
+    if (effect.trigger === 'recruited-role' && effect.role) {
+      assert.equal(sfCityCommand(game, 0, command), false, 'no recruitment')
+      match.cast.roles[0]![effect.role] = {
+        npc: match.cast.deck[0]!,
+        points: 0,
+      }
+      game.relationships.active[0]![effect.role] = {
+        npc: match.cast.deck[0]!,
+        level: 1,
+      }
+      assert.equal(sfCityCommand(game, 0, command), false, 'old relationship')
+      delete game.relationships.active[0]![effect.role]
+    }
+    if (effect.trigger === 'reinforced-role' && effect.role) {
+      match.cast.roles[0]![effect.role] = {
+        npc: match.cast.deck[0]!,
+        points: 2,
+      }
+      assert.equal(sfCityCommand(game, 0, command), false, 'unreinforced role')
+      match.cast.roles[0]![effect.role]!.points = 3
     }
     if (effect.trigger === 'split-bid') {
       assert.equal(sfCityCommand(game, 0, command), false, 'only one bid')

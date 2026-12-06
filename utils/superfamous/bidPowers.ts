@@ -41,6 +41,11 @@ export type SfBidPowerId =
   | 'mirror-door'
   | 'stillness'
   | 'ancestors-advice'
+  | 'facet'
+  | 'mindflame'
+  | 'thermal-thoughts'
+  | 'telekinetic-reach'
+  | 'skill-borrow'
 export type SfBidFace = 'hero' | 'villain'
 type SfBidEffect = { lane: SfActivityId; cost: number; text: string } & (
   | { kind: 'stat'; value: SfDraftStat }
@@ -57,6 +62,10 @@ type SfBidEffect = { lane: SfActivityId; cost: number; text: string } & (
         | 'crowd'
         | 'threat'
         | 'double-roll'
+        | 'sidekick'
+        | 'nemesis'
+        | 'unarmored'
+        | 'split'
       value: number
     }
 )
@@ -789,6 +798,106 @@ export const SF_BID_POWERS: readonly SfBidPower[] = [
       text: 'Once per round, mark your Explore the Unknown bid. If contested, spend 1 Credit to roll a second Clash die and keep the higher result. Uncontested bids cost nothing.',
     },
   },
+  {
+    id: 'facet',
+    identity: 'alien-earth',
+    tier: 2,
+    title: 'Facet',
+    hero: {
+      lane: 'patrol',
+      kind: 'sidekick',
+      value: 2,
+      cost: 0,
+      text: 'Once per round, mark your Night Patrol bid. If contested, add 2 to your total if you have a recruited Sidekick/Henchman. Uncontested bids cost nothing.',
+    },
+    villain: {
+      lane: 'research',
+      kind: 'nemesis',
+      value: 2,
+      cost: 0,
+      text: 'Once per round, mark your Research & Development bid. If contested, add 2 to your total if you have a recruited Nemesis. Uncontested bids cost nothing.',
+    },
+  },
+  {
+    id: 'mindflame',
+    identity: 'psychic-fire',
+    tier: 1,
+    title: 'Mindflame',
+    hero: {
+      lane: 'villain',
+      kind: 'unarmored',
+      value: 1,
+      cost: 0,
+      text: 'Once per round, mark your Fight the Villain bid. If contested, add 1 to your total if you committed no Plot Armor. Uncontested bids cost nothing.',
+    },
+    villain: {
+      lane: 'networking',
+      kind: 'unarmored',
+      value: 1,
+      cost: 0,
+      text: 'Once per round, mark your Social Networking bid. If contested, add 1 to your total if you committed no Plot Armor. Uncontested bids cost nothing.',
+    },
+  },
+  {
+    id: 'thermal-thoughts',
+    identity: 'psychic-fire',
+    tier: 2,
+    title: 'Thermal Thoughts',
+    hero: {
+      lane: 'patrol',
+      kind: 'threat',
+      value: 2,
+      cost: 1,
+      text: 'Once per round, mark your Night Patrol bid. If contested, spend 1 Credit to add 1 per threat at the location, up to 2. Uncontested bids cost nothing.',
+    },
+    villain: {
+      lane: 'unknown',
+      kind: 'crowd',
+      value: 2,
+      cost: 1,
+      text: 'Once per round, mark your Explore the Unknown bid. If contested, spend 1 Credit to add 1 per rival bidding at the location, up to 2. Uncontested bids cost nothing.',
+    },
+  },
+  {
+    id: 'telekinetic-reach',
+    identity: 'psychic-air',
+    tier: 2,
+    title: 'Telekinetic Reach',
+    hero: {
+      lane: 'patrol',
+      kind: 'split',
+      value: 2,
+      cost: 0,
+      text: 'Once per round, mark your Night Patrol bid. If contested, add 2 to your total if you bid at two or more locations. Uncontested bids cost nothing.',
+    },
+    villain: {
+      lane: 'last-call',
+      kind: 'split',
+      value: 2,
+      cost: 0,
+      text: 'Once per round, mark your The Last Call bid. If contested, add 2 to your total if you bid at two or more locations. Uncontested bids cost nothing.',
+    },
+  },
+  {
+    id: 'skill-borrow',
+    identity: 'psychic-genius',
+    tier: 2,
+    title: 'Skill Borrow',
+    hero: {
+      lane: 'training',
+      kind: 'sidekick',
+      value: 2,
+      cost: 1,
+      text: 'Once per round, mark your Training Montage bid. If contested, spend 1 Credit to add 2 to your total if you have a recruited Sidekick/Henchman. Uncontested bids cost nothing.',
+    },
+    villain: {
+      lane: 'networking',
+      kind: 'nemesis',
+      value: 2,
+      cost: 1,
+      text: 'Once per round, mark your Social Networking bid. If contested, spend 1 Credit to add 2 to your total if you have a recruited Nemesis. Uncontested bids cost nothing.',
+    },
+  },
 ]
 
 export function sfBidPowerOptions(match: SfDraftMatch, seat: number) {
@@ -899,6 +1008,16 @@ export function sfResolveBidPower(
       break
     case 'threat':
       bonus = Math.min(effect.value, match.threats[bid.id].count)
+      break
+    case 'sidekick':
+    case 'nemesis':
+      bonus = match.cast.roles[seat]?.[effect.kind] ? effect.value : 0
+      break
+    case 'unarmored':
+      bonus = bid.armor === 0 ? effect.value : 0
+      break
+    case 'split':
+      bonus = (match.bids[seat]?.length ?? 0) >= 2 ? effect.value : 0
       break
     case 'double-roll':
       die = Math.max(die, reroll())

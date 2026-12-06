@@ -28,6 +28,10 @@ export type SfBoardPowerId =
   | 'crystal-city'
   | 'zero-gravity'
   | 'undertow-feeling'
+  | 'oathbreaker'
+  | 'impossible-machine'
+  | 'royal-decree'
+  | 'city-remembers'
 type Kind =
   | 'extra-token'
   | 'pressure-down'
@@ -433,6 +437,90 @@ export const SF_BOARD_POWERS: readonly Definition[] = [
       cost: 'armor',
       price: 1,
       renown: 2,
+    },
+  },
+  {
+    id: 'oathbreaker',
+    identity: 'alien-discipline',
+    level: 3,
+    phase: 'reward',
+    limit: 'game',
+    hero: {
+      kind: 'recover',
+      amount: 3,
+      cost: 'credits',
+      price: 1,
+      renown: 0,
+    },
+    villain: {
+      kind: 'clear',
+      amount: 2,
+      cost: 'armor',
+      price: 1,
+      renown: 2,
+    },
+  },
+  {
+    id: 'impossible-machine',
+    identity: 'alien-genius',
+    level: 3,
+    phase: 'reward',
+    limit: 'game',
+    hero: {
+      kind: 'training',
+      amount: 1,
+      cost: 'credits',
+      price: 1,
+      renown: 0,
+    },
+    villain: {
+      kind: 'extra-token',
+      amount: 1,
+      cost: 'credits',
+      price: 2,
+      renown: 2,
+    },
+  },
+  {
+    id: 'royal-decree',
+    identity: 'alien-birthright',
+    level: 3,
+    phase: 'reward',
+    limit: 'game',
+    hero: {
+      kind: 'armor-all',
+      amount: 1,
+      cost: 'credits',
+      price: 1,
+      renown: 0,
+    },
+    villain: {
+      kind: 'pressure-up',
+      amount: 2,
+      cost: 'credits',
+      price: 1,
+      renown: 2,
+    },
+  },
+  {
+    id: 'city-remembers',
+    identity: 'psychic-earth',
+    level: 3,
+    phase: 'reward',
+    limit: 'game',
+    hero: {
+      kind: 'restore',
+      amount: 0,
+      cost: 'armor',
+      price: 1,
+      renown: 0,
+    },
+    villain: {
+      kind: 'restore',
+      amount: 2,
+      cost: 'credits',
+      price: 1,
+      renown: 1,
     },
   },
 ]

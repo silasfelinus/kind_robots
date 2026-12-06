@@ -60,10 +60,14 @@
 // adopt the redesign; per-slot verdicts live in anarkissArtCuration.json.
 export const SLIME_CITY_ART = {
   crews: {
-    catgirls: 258339,
-    bloodfairies: 258340,
+    // 2026-12-06 PT crew hero redo (Conductor CHOMPERS-AND-CREW-HEROES-2026-12-06):
+    // Silas asked for more oomph. Catgirls biolab jailbreak with mixed cat types,
+    // Queen Safety Pin leading a bloodfairy dive-bomb, Anarkiss goth cirque troupe
+    // striding out of a detonating carousel.
+    catgirls: 287361,
+    bloodfairies: 287366,
     ironjaw: 267360,
-    riot: 267977,
+    riot: 287369,
     undertow: 258343,
     exchange: 267983,
   },

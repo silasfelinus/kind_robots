@@ -114,17 +114,28 @@ for (let ply = 0; ply < 200 && !constructed.result; ply++) {
   assert.equal(constructed.board.ply, ply + 1)
   assert.equal(constructed.board.position.t, -actor)
   const instances = [
-    ...constructed.zones[1].hand, ...constructed.zones[1].deck,
-    ...constructed.zones[1].discard, ...constructed.zones[-1].hand,
-    ...constructed.zones[-1].deck, ...constructed.zones[-1].discard,
+    ...constructed.zones[1].hand,
+    ...constructed.zones[1].deck,
+    ...constructed.zones[1].discard,
+    ...constructed.zones[-1].hand,
+    ...constructed.zones[-1].deck,
+    ...constructed.zones[-1].discard,
     ...constructed.board.slots,
   ].map((card) => card.instanceId)
   assert.equal(instances.length, 30)
   assert.equal(new Set(instances).size, 30)
 }
 assert.ok(constructed.result, 'Constructed must finish by the ply cap')
-assert.deepEqual(replayConstructed(constructedConfig, constructedLog), constructed)
-assert.equal(chooseConstructedCpuTurn(constructedView(constructed, constructed.board.position.t as Color)), null)
+assert.deepEqual(
+  replayConstructed(constructedConfig, constructedLog),
+  constructed,
+)
+assert.equal(
+  chooseConstructedCpuTurn(
+    constructedView(constructed, constructed.board.position.t as Color),
+  ),
+  null,
+)
 constructedClock.report('constructed', constructed.result)
 
 const sharedConfig: SharedConfig = {
@@ -140,7 +151,9 @@ const sharedLog: SharedCommand[] = []
 const sharedClock = timer()
 for (let ply = 0; ply < 200 && !shared.result; ply++) {
   const view = sharedView(shared)
-  const command = sharedClock.choose(() => chooseSharedCpuTurn(view, level(ply)))
+  const command = sharedClock.choose(() =>
+    chooseSharedCpuTurn(view, level(ply)),
+  )
   assert.ok(command, 'Shared live match must offer a complete turn')
   const previous = shared
   shared = applySharedTurn(shared, command)
@@ -148,13 +161,18 @@ for (let ply = 0; ply < 200 && !shared.result; ply++) {
   assert.equal(shared.board.ply, ply + 1)
   assert.equal(shared.board.position.t, -previous.board.position.t)
   for (let index = 0; index < 3; index++) {
-    if (!command.card || previous.row[index]?.instanceId !== command.card.instanceId) {
+    if (
+      !command.card ||
+      previous.row[index]?.instanceId !== command.card.instanceId
+    ) {
       assert.deepEqual(shared.row[index], previous.row[index])
     }
   }
   const instances = [
     ...shared.row.filter((item) => item !== null),
-    ...shared.pile.deck, ...shared.pile.discard, ...shared.board.slots,
+    ...shared.pile.deck,
+    ...shared.pile.discard,
+    ...shared.board.slots,
   ].map((card) => card.instanceId)
   assert.equal(instances.length, SHARED_POOL.length)
   assert.equal(new Set(instances).size, SHARED_POOL.length)
@@ -164,4 +182,8 @@ assert.deepEqual(replayShared(sharedConfig, sharedLog), shared)
 assert.equal(chooseSharedCpuTurn(sharedView(shared)), null)
 sharedClock.report('shared', shared.result)
 console.table(summaries)
-console.log('Four full CPU matches and card conservation/replay passed in ' + Math.round(performance.now() - started) + 'ms')
+console.log(
+  'Four full CPU matches and card conservation/replay passed in ' +
+    Math.round(performance.now() - started) +
+    'ms',
+)

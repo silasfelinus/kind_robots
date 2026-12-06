@@ -5,6 +5,7 @@ import {
   type StoredOnlineMatch,
   type ResolveRules,
 } from '../../server/utils/onlineMatchService'
+import { removeOnlineMatchMember } from '../../server/utils/onlineMatchMemberRemoval'
 import { SPACE_COUCH_RULES } from '../gameOfCaptains/multiplayer/expeditionMatch'
 import { DEEPHEART_COMPETITIVE_RULES } from '../deepheart/deckbuilding/competitiveDelve'
 
@@ -156,8 +157,42 @@ async function main() {
   const tail = await service.get(id, 1, 24)
   assert.deepEqual(tail.recap, complete.recap.slice(-2))
   assert.equal(tail.recapOmitted, 0)
+  const deletionId = 'member-removal'
+  await service.create(deletionId, SPACE_COUCH_RULES.game, 91, [92, 'cpu'], 45)
+  const lobby = rows.get(deletionId)!.match
+  const abandoned = removeOnlineMatchMember(lobby, 91)!
+  assert.equal(abandoned.status, 'resigned')
+  assert.equal(abandoned.owner, 92)
+  assert.equal(abandoned.record, null)
+  assert.deepEqual(abandoned.accepted, [])
+  assert.equal(abandoned.resignedSeat, 'seat-0')
+  await service.accept(deletionId, 92)
+  await service.start(deletionId, 91)
+  const playing = rows.get(deletionId)!
+  const detached = removeOnlineMatchMember(playing.match, 91)!
+  assert.equal(detached.status, 'resigned')
+  assert.deepEqual(detached.config.seats[0], { id: 'seat-0', kind: 'cpu' })
+  assert.deepEqual(detached.record?.config, detached.config)
+  assert.deepEqual(detached.record?.state, playing.match.record?.state)
+  assert.deepEqual(detached.accepted, [92])
+  assert.equal(playing.match.owner, 91, 'original row is unchanged')
+  rows.set(deletionId, { revision: playing.revision + 1, match: detached })
+  await assert.rejects(service.get(deletionId, 91), /not-found/)
+  const surviving = await service.get(deletionId, 92)
+  assert.equal(surviving.status, 'resigned')
+  assert.deepEqual(surviving.legalActions, [])
+  await service.drainCpu(deletionId)
+  assert.equal(rows.get(deletionId)!.revision, playing.revision + 1)
+  assert.equal(removeOnlineMatchMember(detached, 92), null)
+  const finished = removeOnlineMatchMember(
+    { ...playing.match, status: 'finished' },
+    92,
+  )!
+  assert.equal(finished.status, 'finished')
+  assert.equal(finished.owner, 91)
+  assert.throws(() => removeOnlineMatchMember(playing.match, 999))
   console.log(
-    'Shared online service: both real adapters, invites, CAS retries, mixed CPU, privacy, bounded reconnect recap and rematch.',
+    'Shared online service: both real adapters, invites, CAS retries, mixed CPU, privacy, bounded reconnect recap, member removal and rematch.',
   )
 }
 main().catch((error) => {

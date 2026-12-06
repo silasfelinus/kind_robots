@@ -11,6 +11,7 @@ import {
 import {
   DEEPHEART_COMPETITIVE_RULES as rules,
   DEEPHEART_EXPANDED_COMPETITIVE_RULES as expanded,
+  competitiveRulesFor,
 } from '../deepheart/deckbuilding/competitiveDelve'
 import {
   DELVE_FAMILIES,
@@ -284,3 +285,11 @@ for (const count of [2, 3, 4]) {
 console.log(
   'Deepheart: 12 expanded competitive simulations and legacy compatibility verified.',
 )
+
+assert.equal(competitiveRulesFor(), expanded)
+assert.equal(competitiveRulesFor(compatibilityConfig), rules)
+assert.equal(competitiveRulesFor(expandedConfig), expanded)
+assert.throws(() => competitiveRulesFor({ ...expandedConfig, contentVersion: 'future' }), /Incompatible/)
+assert.throws(() => competitiveRulesFor({ ...expandedConfig, rulesVersion: 'future' }), /Incompatible/)
+assert.throws(() => competitiveRulesFor({ ...expandedConfig, game: 'other' }), /Incompatible/)
+assert.deepEqual(replayMatch(mixed.config, competitiveRulesFor(mixed.config), mixed.events), mixed)

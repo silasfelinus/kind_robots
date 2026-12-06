@@ -25,4 +25,4 @@ The regression suite samples 180 first-layer seeds for full variety, verifies le
 
 ## Expanded competitive online matches
 
-New server-created Deepheart matches use `delve-competitive-2` with 12 heroes and 39 monsters. Old `delve-1` records resolve to the original adapter and keep the exact ordered six heroes and 15 enemies. The rules version stays competitive-1; the content version selects the catalog. Local Versus CPU remains on the legacy content until its saved-record resolver is upgraded. Added 12 expanded simulations plus existing 36 legacy simulations. No new art is needed.
+New server-created Deepheart matches use `delve-competitive-2` with 12 heroes and 39 monsters. Old `delve-1` records resolve to the original adapter and keep the exact ordered six heroes and 15 enemies. The rules version stays competitive-1; the content version selects the catalog. Local Versus CPU uses the expanded catalog for new matches and selects the exact saved catalog for replay, legal moves, board projection, and CPU turns. Added 12 expanded simulations plus existing 36 legacy simulations. No new art is needed.

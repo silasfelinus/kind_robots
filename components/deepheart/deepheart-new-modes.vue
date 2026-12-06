@@ -227,7 +227,7 @@ import {
   type SoloDelveState,
 } from '~/utils/deepheart/deckbuilding/soloDelve'
 import {
-  DEEPHEART_COMPETITIVE_RULES as rules,
+  competitiveRulesFor,
   type DelveCommand,
 } from '~/utils/deepheart/deckbuilding/competitiveDelve'
 import {
@@ -244,6 +244,7 @@ const emit = defineEmits<{ back: [] }>()
 const solo = shallowRef<SoloDelveState | null>(null)
 type LocalMatch = ReturnType<typeof newCpuMatch>
 const record = shallowRef<LocalMatch | null>(null)
+const activeRules = computed(() => competitiveRulesFor(record.value?.config))
 const page = ref(0)
 const busy = ref(false)
 const error = ref('')
@@ -256,7 +257,7 @@ const userStore = useUserStore()
 const playerId = computed(() => userStore.authenticatedUserId)
 const board = computed(() =>
   record.value && playerId.value !== null
-    ? (matchPlayerView(record.value, rules, playerId.value)?.board ?? null)
+    ? (matchPlayerView(record.value, activeRules.value, playerId.value)?.board ?? null)
     : null,
 )
 const finished = computed(
@@ -419,7 +420,7 @@ const choices = computed<Choice[]>(() => {
     })
   }
   if (!record.value || playerId.value === null) return []
-  const view = matchPlayerView(record.value, rules, playerId.value)
+  const view = matchPlayerView(record.value, activeRules.value, playerId.value)
   if (!view) return []
   return view.legalActions.map((command) => {
     if (command.type === 'hero') {
@@ -494,6 +495,7 @@ watch([pageCount, showDeck], () => {
 function newCpuMatch(count: number, seed = Date.now()) {
   const userId = playerId.value
   if (userId === null) throw new Error('Sign in to start a competitive delve.')
+  const rules = competitiveRulesFor()
   const config: MatchConfig = {
     id: 'local-delve-' + seed,
     game: rules.game,
@@ -537,7 +539,7 @@ function restart() {
 }
 function cpuTurns() {
   for (let i = 0; i < 1500 && record.value; i++) {
-    const result = applyNextCpuCommand(record.value, rules)
+    const result = applyNextCpuCommand(record.value, activeRules.value)
     if (!result) return
     if (!result.ok) throw new Error(result.error)
     record.value = result.record
@@ -555,6 +557,7 @@ function choose(choice: Choice) {
     else if (record.value && choice.command) {
       const current = record.value
       if (playerId.value === null) throw new Error('Sign in to continue.')
+      const rules = competitiveRulesFor(current.config)
       const next = applyHumanCommand(current, rules, playerId.value, {
         matchId: current.config.id,
         game: rules.game,
@@ -597,7 +600,7 @@ onMounted(async () => {
           'Sign in as the original player or start a new competitive delve.'
         return
       }
-      record.value = replayMatch(saved.config, rules, saved.events)
+      record.value = replayMatch(saved.config, competitiveRulesFor(saved.config), saved.events)
       cpuTurns()
       save()
     }

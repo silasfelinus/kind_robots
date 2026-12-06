@@ -1,0 +1,20 @@
+{
+  "name": "slime-city-native",
+  "private": true,
+  "description": "Android and iOS shells for the bundled Slime City client. The web client is built from the repository root with npm run app:slime-city:web.",
+  "scripts": {
+    "sync": "cap sync",
+    "android:debug": "cap sync android && cd android && ./gradlew assembleDebug",
+    "android:bundle": "cap sync android && cd android && ./gradlew bundleRelease"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.1.0",
+    "@capacitor/app": "9.0.2",
+    "@capacitor/core": "9.1.0",
+    "@capacitor/ios": "9.1.0",
+    "@capacitor/splash-screen": "9.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.1.0"
+  }
+}

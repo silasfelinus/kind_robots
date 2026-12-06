@@ -2,10 +2,13 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useTarotReaderStore } from '~/stores/tarotReaderStore'
 import type { OracleReading } from '~/utils/oracle/types'
+import { traditionalMeaning } from '~/utils/tarot/traditionalMeanings'
 
 const props = defineProps<{ reading: OracleReading }>()
 const store = useTarotReaderStore()
 const revealed = ref(0)
+const detail = ref<HTMLDialogElement | null>(null)
+const selectedIndex = ref<number | null>(null)
 let timers: ReturnType<typeof setTimeout>[] = []
 
 const cards = computed(() =>
@@ -19,6 +22,30 @@ const cards = computed(() =>
   }),
 )
 
+const selected = computed(() =>
+  selectedIndex.value === null
+    ? null
+    : (cards.value[selectedIndex.value] ?? null),
+)
+const traditional = computed(() =>
+  selected.value ? traditionalMeaning(selected.value.card.id) : null,
+)
+const selectedPassage = computed(() =>
+  selectedIndex.value === null
+    ? ''
+    : (props.reading.passages[selectedIndex.value] ?? ''),
+)
+
+function inspectCard(index: number) {
+  revealAll()
+  selectedIndex.value = index
+  detail.value?.showModal()
+}
+
+function closeDetail() {
+  detail.value?.close()
+}
+
 function clearTimers() {
   timers.forEach((timer) => clearTimeout(timer))
   timers = []
@@ -28,6 +55,8 @@ watch(
   () => `${props.reading.seed}:${props.reading.spread}:${store.activeDeckSlug}`,
   () => {
     clearTimers()
+    closeDetail()
+    selectedIndex.value = null
     revealed.value = 0
     if (!store.revealDelay) {
       revealed.value = props.reading.cards.length
@@ -67,23 +96,30 @@ function revealAll() {
       :key="`${reading.seed}-${drawn.position.id}`"
       class="tarot-slot min-w-0"
     >
-      <div class="tarot-flip" :class="{ 'is-revealed': index < revealed }">
-        <div class="tarot-flip-face tarot-flip-back">
-          <tarot-card-face
-            :title="drawn.card.title"
-            side="back"
-            :back-url="store.tableBackUrl"
-          />
+      <button
+        class="block w-full rounded-xl focus-visible:outline-2 focus-visible:outline-primary"
+        type="button"
+        :aria-label="`Learn about ${drawn.card.title}, ${drawn.orientation}`"
+        @click.stop="inspectCard(index)"
+      >
+        <div class="tarot-flip" :class="{ 'is-revealed': index < revealed }">
+          <div class="tarot-flip-face tarot-flip-back">
+            <tarot-card-face
+              :title="drawn.card.title"
+              side="back"
+              :back-url="store.tableBackUrl"
+            />
+          </div>
+          <div class="tarot-flip-face tarot-flip-front">
+            <tarot-card-face
+              :title="drawn.card.title"
+              :card-key="drawn.key"
+              :image-url="drawn.imageUrl"
+              :reversed="drawn.orientation === 'reversed'"
+            />
+          </div>
         </div>
-        <div class="tarot-flip-face tarot-flip-front">
-          <tarot-card-face
-            :title="drawn.card.title"
-            :card-key="drawn.key"
-            :image-url="drawn.imageUrl"
-            :reversed="drawn.orientation === 'reversed'"
-          />
-        </div>
-      </div>
+      </button>
       <figcaption class="mt-1 text-center">
         <span class="block text-[10px] uppercase tracking-wide text-primary">
           {{ drawn.position.label }}
@@ -96,10 +132,98 @@ function revealAll() {
         </span>
       </figcaption>
     </figure>
+    <dialog
+      ref="detail"
+      class="modal"
+      aria-labelledby="tarot-card-detail-title"
+      data-testid="tarot-card-detail"
+      @click.self="closeDetail"
+      @close="selectedIndex = null"
+    >
+      <div
+        v-if="selected"
+        class="modal-box max-w-3xl bg-base-100 p-4 text-base-content"
+      >
+        <div class="mb-3 flex items-start justify-between gap-2">
+          <div>
+            <h2
+              id="tarot-card-detail-title"
+              class="font-serif text-xl text-primary"
+            >
+              {{ selected.card.title }}
+            </h2>
+            <p class="text-sm capitalize">
+              {{ selected.orientation }} · {{ selected.position.label }}
+            </p>
+          </div>
+          <button
+            type="button"
+            class="btn btn-sm btn-circle"
+            aria-label="Close card details"
+            autofocus
+            @click="closeDetail"
+          >
+            ✕
+          </button>
+        </div>
+        <div class="card-detail-grid grid gap-4">
+          <div class="mx-auto w-full max-w-40">
+            <tarot-card-face
+              :title="selected.card.title"
+              :card-key="selected.key"
+              :image-url="selected.imageUrl"
+              :reversed="selected.orientation === 'reversed'"
+            />
+          </div>
+          <div class="min-w-0 space-y-3">
+            <section>
+              <h3 class="font-serif text-lg text-primary">
+                {{ store.reader.name }}'s interpretation
+              </h3>
+              <p>{{ selectedPassage }}</p>
+            </section>
+            <section
+              v-if="traditional"
+              class="rounded-xl border border-primary/25 p-3"
+            >
+              <h3 class="font-serif text-lg text-primary">
+                Traditional tarot · {{ traditional.title }}
+              </h3>
+              <p class="text-xs opacity-75">
+                Common Rider–Waite–Smith interpretations
+              </p>
+              <p class="mt-2">
+                <strong>Upright:</strong> {{ traditional.upright }}
+              </p>
+              <p class="mt-2">
+                <strong>Reversed:</strong> {{ traditional.reversed }}
+              </p>
+            </section>
+          </div>
+        </div>
+        <button
+          type="button"
+          class="btn btn-primary btn-sm mt-4 w-full"
+          @click="closeDetail"
+        >
+          Return to reading
+        </button>
+      </div>
+    </dialog>
   </div>
 </template>
 
 <style scoped>
+.card-detail-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 600px) {
+  .card-detail-grid {
+    grid-template-columns: minmax(0, 10rem) minmax(0, 1fr);
+  }
+}
+
 .tarot-spread {
   container-type: size;
   align-content: safe center;

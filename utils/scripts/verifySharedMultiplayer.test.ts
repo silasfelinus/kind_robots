@@ -10,6 +10,13 @@ import {
   type MatchTransition,
 } from '../multiplayer/match'
 
+import {
+  newLocalExpedition,
+  restoreLocalExpedition,
+  serializeLocalExpedition,
+} from '../gameOfCaptains/multiplayer/localExpedition'
+import { SPACE_COUCH_RULES } from '../gameOfCaptains/multiplayer/expeditionMatch'
+
 interface State {
   order: string[]
   turn: number
@@ -216,3 +223,36 @@ assert.equal(two.config.seats.length, 2)
 console.log(
   'Shared multiplayer: deterministic mixed-seat replay and privacy passed.',
 )
+
+for (const mode of ['cpu', 'hotseat'] as const) {
+  for (const count of [2, 3, 4]) {
+    let match = newLocalExpedition('local-test', 123, mode, count)
+    while (!SPACE_COUCH_RULES.terminalResult(match.state)) {
+      assert.ok(match.revision < 52)
+      const actor = SPACE_COUCH_RULES.activeSeats(match.state)[0]!
+      const seat = match.config.seats.find((entry) => entry.id === actor)!
+      const next =
+        seat.kind === 'cpu'
+          ? applyNextCpuCommand(match, SPACE_COUCH_RULES)
+          : applyHumanCommand(match, SPACE_COUCH_RULES, seat.userId, {
+              matchId: match.config.id,
+              game: match.config.game,
+              expectedRevision: match.revision,
+              requestId: 'local-' + match.revision,
+              command: SPACE_COUCH_RULES.legalActions(match.state, actor)[0]!,
+            })
+      assert.ok(next?.ok)
+      match = next.record
+      assert.deepEqual(
+        restoreLocalExpedition(serializeLocalExpedition(match)),
+        match,
+      )
+    }
+    assert.equal(match.revision, 13 * count)
+    assert.equal(
+      match.config.seats.filter((seat) => seat.kind === 'human').length,
+      mode === 'cpu' ? 1 : count,
+    )
+  }
+}
+assert.throws(() => restoreLocalExpedition('{}'))

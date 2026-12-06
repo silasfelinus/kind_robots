@@ -128,6 +128,8 @@ export interface SfDraftMatch {
   threats: SfThreatBoard
   bids: (SfDraftAllocation[] | null)[]
   bidFaces: SfBidFace[]
+  roundBonus: number
+  nextRoundBonus: number
   signatureSlots: SfSignatureSlots
   outcomes: SfActivityOutcome[]
   showings: SfDraftShowing[]
@@ -201,6 +203,8 @@ export function sfNewDraftMatch(
     threats: sfEmptyThreatBoard(),
     bids: profiles.map(() => null),
     bidFaces: profiles.map(() => 'hero'),
+    roundBonus: 0,
+    nextRoundBonus: 0,
     signatureSlots: sfNewSignatureSlots(profiles.length),
     outcomes: [],
     showings: [],
@@ -218,7 +222,7 @@ export function sfNewDraftMatch(
 }
 
 export function sfDraftTokens(match: SfDraftMatch): number {
-  return SF_DRAFT_ROUND_TOKENS[match.round - 1] ?? 0
+  return (SF_DRAFT_ROUND_TOKENS[match.round - 1] ?? 0) + match.roundBonus
 }
 
 function bypasses(match: SfDraftMatch, seat: number, id: SfActivityId) {
@@ -633,6 +637,8 @@ export function sfAdvanceDraftRound(match: SfDraftMatch): boolean {
     return true
   }
   match.round += 1
+  match.roundBonus = match.nextRoundBonus
+  match.nextRoundBonus = 0
   match.phase = 'bid'
   match.bids = match.seats.map(() => null)
   match.outcomes = []
@@ -648,6 +654,8 @@ export function sfDraftView(match: SfDraftMatch, viewer: number | null) {
   return {
     version: match.version,
     round: match.round,
+    roundBonus: match.roundBonus,
+    nextRoundBonus: match.nextRoundBonus,
     phase: match.phase,
     seats: match.seats.map((seat) => ({ ...seat, stats: { ...seat.stats } })),
     threats: Object.fromEntries(

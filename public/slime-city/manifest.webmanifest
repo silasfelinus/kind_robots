@@ -10,16 +10,24 @@
   "background_color": "#18121e",
   "icons": [
     {
-      "src": "/_ipx/f_png&s_192x192&fit_cover/slime-city/link-preview.webp",
+      "src": "/slime-city/icons/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/_ipx/f_png&s_512x512&fit_cover/slime-city/link-preview.webp",
+      "src": "/slime-city/icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "/slime-city/icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
-  ]
+  ],
+  "orientation": "any",
+  "categories": ["games", "entertainment"]
 }

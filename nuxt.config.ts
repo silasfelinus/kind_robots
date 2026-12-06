@@ -5,16 +5,10 @@ import { DEFAULT_STARTUP_ANIMATION_SRC } from './utils/startupAnimations'
 import { SKIP_STARTUP_COOKIE } from './utils/startupLaunch'
 import { loadFirstFolderAliases } from './utils/routing/firstFolderAliases'
 import { FRONT_DOOR_ALIASES } from './utils/routing/frontDoorAliases'
-
-const requireEnv = (key: string) => {
-  const value = process.env[key]
-
-  if (!value) {
-    throw new Error(`Missing required environment variable: ${key}`)
-  }
-
-  return value
-}
+import {
+  SLIME_CITY_APP_BUILD_ENV,
+  slimeCityAppConfig,
+} from './utils/slimeCity/appBuildConfig'
 
 const buildId =
   process.env.VERCEL_GIT_COMMIT_SHA ||
@@ -135,7 +129,7 @@ const startupPrehydrateScript = `(() => {
   document.head.appendChild(link)
 })()`
 
-export default defineNuxtConfig({
+const websiteConfig = defineNuxtConfig({
   compatibilityDate: '2026-06-01',
   app: {
     head: {
@@ -443,3 +437,7 @@ export default defineNuxtConfig({
     },
   },
 })
+
+export default process.env[SLIME_CITY_APP_BUILD_ENV] === 'slime-city'
+  ? slimeCityAppConfig(websiteConfig)
+  : websiteConfig

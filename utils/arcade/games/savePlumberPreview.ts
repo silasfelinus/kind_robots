@@ -7,7 +7,13 @@ import type {
 import { emptyInput } from '../types'
 import {
   BONEYARD_ART,
+  DRYDOCK_ART,
+  drydockRollInterior,
+  isDrydockHullCell,
   KELPGLASS_ART,
+  MOONPOOL_ART,
+  LIGHTHOUSE_ART,
+  lighthouseInteriorArt,
   PLUMBER_ART,
   drawSprite,
   isBoneyardHullCell,
@@ -54,6 +60,7 @@ import {
   TILE,
   CAMPAIGN,
   BULWARK,
+  drydockCol,
   WHARF_APPROACH_LENGTH,
   WHARF_CARGO_LENGTH,
   GEAR_COURSE_CODES,
@@ -642,11 +649,11 @@ export const HERO_TALL = TALL
 export const HERO_HALF = HALF
 
 export const CAPTAIN_ARENA = {
-  ramp: 417,
-  downRamp: 423,
-  floodFrom: 427,
-  floodTo: 438,
-  refill: 413,
+  ramp: drydockCol(417),
+  downRamp: drydockCol(423),
+  floodFrom: drydockCol(427),
+  floodTo: drydockCol(438),
+  refill: drydockCol(413),
   floorRow: 21,
   push: -0.65,
 } as const
@@ -9261,7 +9268,8 @@ export class PlumberRun implements ArcadeGameInstance {
         : this.stage.code,
       this.camera / max,
       !this.customLevel && !this.endless && !this.highContrast
-        ? bluebellInteriorArt(this.stage.code)
+        ? (lighthouseInteriorArt(this.stage.code) ??
+            bluebellInteriorArt(this.stage.code))
         : null,
     )
     const skyPath =
@@ -9298,6 +9306,25 @@ export class PlumberRun implements ArcadeGameInstance {
       if (bell) {
         const { x, y, w, h } = kelpBellInterior()
         g.drawImage(bell, x, y, w, h)
+      }
+    }
+    if (
+      this.stage.code === '2-4' &&
+      !this.customLevel &&
+      !this.endless &&
+      !this.highContrast
+    ) {
+      const cabin = stagePlate(DRYDOCK_ART.roll)
+      if (cabin) {
+        const { x, y, w, h } = drydockRollInterior()
+        g.save()
+        if (this.wildwaterActive && this.wildwater?.hullRoll) {
+          g.translate(x + w / 2, y + h / 2)
+          g.rotate(Math.PI)
+          g.translate(-x - w / 2, -y - h / 2)
+        }
+        g.drawImage(cabin, x, y, w, h)
+        g.restore()
       }
     }
     this.renderTiles(g)
@@ -9526,9 +9553,12 @@ export class PlumberRun implements ArcadeGameInstance {
         g.lineTo(doorX, lensY + 8)
         g.closePath()
         g.fill()
+        const paintedLens =
+          !this.highContrast &&
+          drawSprite(g, LIGHTHOUSE_ART.lens, lensX, lensY + 8, 24)
         g.fillStyle = '#ffe289'
         g.beginPath()
-        g.arc(lensX, lensY, 6, 0, Math.PI * 2)
+        g.arc(lensX, lensY, paintedLens ? 3 : 6, 0, Math.PI * 2)
         g.fill()
         this.text(g, 'X: STORM THE LENS', center, 11 * TILE, 11, '#ffe289')
         if (this.lighthouseStair?.room === index) {
@@ -9871,6 +9901,17 @@ export class PlumberRun implements ArcadeGameInstance {
       !this.highContrast && this.stage.code === '2-2'
         ? tilePattern(g, BONEYARD_ART.hull, 32)
         : null
+    const drydockHull =
+      !this.highContrast &&
+      !this.customLevel &&
+      !this.endless &&
+      this.stage.code === '2-4'
+        ? tilePattern(g, DRYDOCK_ART.hull, 32)
+        : null
+    const moonpool =
+      !this.highContrast && this.stage.code === '2-3'
+        ? tilePattern(g, MOONPOOL_ART.masonry, 32)
+        : null
     const top = Math.max(0, Math.floor(this.cameraY / TILE))
     const bottom = Math.min(this.stage.rows - 1, top + Math.ceil(H / TILE) + 1)
     for (let row = top; row <= bottom; row++)
@@ -10004,13 +10045,22 @@ export class PlumberRun implements ArcadeGameInstance {
           g.fillRect(x, y, TILE, TILE)
           g.fillStyle = 'rgba(12, 40, 52, 0.28)'
           g.fillRect(x, y + TILE - 2, TILE, 2)
+        } else if (
+          s === SOLID_BLOCK &&
+          drydockHull &&
+          isDrydockHullCell(this.stage.code, col, row)
+        ) {
+          g.fillStyle = drydockHull
+          g.fillRect(x, y, TILE, TILE)
+          g.fillStyle = 'rgba(12, 40, 52, 0.28)'
+          g.fillRect(x, y + TILE - 2, TILE, 2)
         } else if (s === SOLID_BLOCK) {
-          g.fillStyle = block ?? ground ?? '#356b7b'
+          g.fillStyle = moonpool ?? block ?? ground ?? '#356b7b'
           g.fillRect(x, y, TILE, TILE)
           g.fillStyle = 'rgba(12, 40, 52, 0.28)'
           g.fillRect(x, y + TILE - 2, TILE, 2)
           g.fillRect(x + TILE - 2, y, 2, TILE)
-          if (!ground && !block) {
+          if (!moonpool && !ground && !block) {
             g.fillStyle = '#5a93a0'
             g.fillRect(x + 2, y + 2, TILE - 4, 3)
           }
@@ -10053,6 +10103,18 @@ export class PlumberRun implements ArcadeGameInstance {
             this.wildwater?.barnacles &&
             this.wildwaterCells.has(row * this.stage.cols + col)
           ) {
+            if (
+              this.stage.code === '2-f' &&
+              !this.highContrast &&
+              drawSprite(
+                g,
+                PLUMBER_ART.prop('bulwark-barnacle-holds'),
+                x + TILE / 2,
+                y + TILE,
+                TILE,
+              )
+            )
+              continue
             g.fillStyle = '#537e7a'
             g.fillRect(x + 3, y, TILE - 4, TILE)
             g.fillStyle = '#c0d4ad'
@@ -10453,6 +10515,8 @@ export class PlumberRun implements ArcadeGameInstance {
       lock.valves.forEach((valve, index) => {
         g.save()
         g.translate(valve.x, valve.y)
+        if (!this.highContrast && this.stage.code === '2-3')
+          drawSprite(g, MOONPOOL_ART.wheel, 0, -7, 22)
         g.fillStyle = valve.turned ? '#2f9a7f' : '#4a6a82'
         g.fillRect(-3, -14, 6, 14)
         g.rotate(valve.turned ? 0.8 : 0)
@@ -10506,6 +10570,8 @@ export class PlumberRun implements ArcadeGameInstance {
       flight.locks.forEach((lock, index) => {
         g.save()
         g.translate(lock.x, lock.y)
+        if (!this.highContrast && this.stage.code === '2-3')
+          drawSprite(g, MOONPOOL_ART.wheel, 0, -7, 22)
         g.fillStyle = lock.open ? '#2f9a7f' : '#4a6a82'
         g.fillRect(-3, -14, 6, 14)
         g.rotate(lock.open ? 0.8 : (this.tick % 40) / 400)

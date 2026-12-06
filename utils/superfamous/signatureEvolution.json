@@ -28,20 +28,20 @@
       {
         "level": 1,
         "name": "Updraft",
-        "hero": "redirect 1 own token from a quest below minimum before reveal.",
-        "villain": "redirect 1 from a market bid instead."
+        "hero": "Once per round, mark your Night Patrol bid. If contested, add 1 to your total if you committed exactly one token. Uncontested bids cost nothing.",
+        "villain": "Once per round, mark your Social Networking bid. If contested, use agility instead of its printed attribute. Uncontested bids cost nothing."
       },
       {
         "level": 2,
         "name": "Slipstream",
-        "hero": "move 1 token from an uncontested quest to scheme after resolution (not a new duel).",
-        "villain": "take 1 Credit for leaving an uncontested card."
+        "hero": "Once per round, mark your Training Montage bid. If contested, use agility instead of its printed attribute. Uncontested bids cost nothing.",
+        "villain": "Once per round, mark your Research & Development bid. If contested, spend 1 Credit to add 2 to your total if you committed exactly one token. Uncontested bids cost nothing."
       },
       {
         "level": 3,
         "name": "Jet Wash",
-        "hero": "once/game give all seats 1 extra token next round.",
-        "villain": "once/game announce one ordinary card closed next round."
+        "hero": "Once per game, after rewards and before round eight, spend 2 Credits to give every seat one extra Action Token next round (non-stacking).",
+        "villain": "Once per game, after rewards and before round eight, spend 1 Credits to add up to 2 threats to one open non-Villain location (maximum five; does not immediately destroy it) and gain 1 Renown."
       }
     ]
   },
@@ -63,8 +63,8 @@
       {
         "level": 3,
         "name": "Foundation",
-        "hero": "once/game reduce finale threshold by 2.",
-        "villain": "once/game make a chosen Strength contest ignore attribute substitutions."
+        "hero": "Once per game, after rewards, spend 1 Plot Armor to reduce public Doom by up to 2.",
+        "villain": "Once per game, after rewards and before round eight, spend 1 Credits to remove up to 3 threats from one non-destroyed location without bounty or contribution and gain 1 Renown."
       }
     ]
   },
@@ -80,8 +80,8 @@
       {
         "level": 2,
         "name": "Liquid Body",
-        "hero": "split one bid token between two uncontested quests for minimum eligibility only.",
-        "villain": "reduce the minimum on one market by 1."
+        "hero": "Once per round, mark your Night Patrol bid. If contested, add 1 per committed Plot Armor, up to 2. Uncontested bids cost nothing.",
+        "villain": "Once per round, mark your The Last Call bid. If contested, use your highest attribute minus 1 (minimum 0). Uncontested bids cost nothing."
       },
       {
         "level": 3,
@@ -103,14 +103,14 @@
       {
         "level": 2,
         "name": "Borrowed Second",
-        "hero": "defer one unused token to next round.",
-        "villain": "take one token from next round now."
+        "hero": "Once per round, mark your Training Montage bid. If contested, spend 1 Credit to roll a second Clash die and keep the higher result. Uncontested bids cost nothing.",
+        "villain": "Once per round, mark your Research & Development bid. If contested, spend 1 Credit to add 2 to your total if you committed exactly one token. Uncontested bids cost nothing."
       },
       {
         "level": 3,
         "name": "Time Out",
-        "hero": "once/game protect a quest from negative modifiers.",
-        "villain": "once/game suspend one targeted NPC activation announced with sealed bids."
+        "hero": "Once per game, after rewards and before round eight, spend 2 Credits to remove one threat from every non-destroyed location without bounty or contribution.",
+        "villain": "Once per game, after rewards and before round eight, spend 1 Plot Armor to add up to 2 threats to one open non-Villain location (maximum five; does not immediately destroy it) and gain 1 Renown."
       }
     ]
   },
@@ -132,8 +132,8 @@
       {
         "level": 3,
         "name": "Science Fair Disaster",
-        "hero": "once/game create an extra training opportunity next round.",
-        "villain": "once/game make one training use Intellect for all contestants."
+        "hero": "Once per game, after rewards and before round eight, spend 2 Credits to schedule one point of training in a chosen non-maxed attribute.",
+        "villain": "Once per game, after rewards and before round eight, spend 2 Plot Armor to schedule one point of training in a chosen non-maxed attribute and gain 1 Renown."
       }
     ]
   },
@@ -149,8 +149,8 @@
       {
         "level": 2,
         "name": "Inherited Reflex",
-        "hero": "use Sidekick's attribute on one quest.",
-        "villain": "use Nemesis's attribute on one market."
+        "hero": "Once per round, mark your Fight the Villain bid. If contested, spend 1 Credit to use your highest attribute. Uncontested bids cost nothing.",
+        "villain": "Once per round, mark your Social Networking bid. If contested, spend 1 Credit to add 1 per other bidder at this location, up to 2. Uncontested bids cost nothing."
       },
       {
         "level": 3,
@@ -201,8 +201,8 @@
       {
         "level": 3,
         "name": "Second Life",
-        "hero": "once/game cancel your own failed finale contribution penalty.",
-        "villain": "once/game recover up to two spent tokens next round after losing a contested bid."
+        "hero": "Once per game, after rewards, spend 2 Credits to recover 3 Plot Armor after losing a contested Armor-backed bid.",
+        "villain": "Once per game, after rewards, spend 1 Credits to recover 2 Plot Armor after losing a contested Armor-backed bid and gain 1 Renown."
       }
     ]
   },
@@ -218,14 +218,14 @@
       {
         "level": 2,
         "name": "Bird's Eye",
-        "hero": "one free reroll on a scheme-supporting quest.",
-        "villain": "one free reroll on a recruit contest."
+        "hero": "Once per round, mark your Night Patrol bid. If contested, add 1 per threat at this location at the start of the contest, up to 2. Uncontested bids cost nothing.",
+        "villain": "Once per round, mark your Explore the Unknown bid. If contested, use your highest attribute minus 1 (minimum 0). Uncontested bids cost nothing."
       },
       {
         "level": 3,
         "name": "A Thousand Wings",
-        "hero": "once/game refresh a quest before bidding.",
-        "villain": "once/game refresh an event before bidding."
+        "hero": "Once per game, after rewards and before round eight, spend 1 Credits to remove up to 3 threats from one non-destroyed location without bounty or contribution.",
+        "villain": "Once per game, after rewards and before round eight, spend 1 Plot Armor to add up to 2 threats to one open non-Villain location (maximum five; does not immediately destroy it) and gain 1 Renown."
       }
     ]
   },
@@ -264,8 +264,8 @@
       {
         "level": 2,
         "name": "Pressure Wave",
-        "hero": "reduce own quest minimum by one (floor 1).",
-        "villain": "reduce own market minimum by one."
+        "hero": "Once per round, mark your Fight the Villain bid. If contested, spend 1 Credit to add 1 per threat at this location at the start of the contest, up to 2. Uncontested bids cost nothing.",
+        "villain": "Once per round, mark your Night Patrol bid. If contested, spend 1 Credit to add 2 if you committed at least two tokens. Uncontested bids cost nothing."
       },
       {
         "level": 3,
@@ -281,8 +281,8 @@
       {
         "level": 1,
         "name": "Fourfold",
-        "hero": "reinforce Sidekick for 1 fewer token once/game.",
-        "villain": "reinforce Nemesis for 1 fewer token once/game."
+        "hero": "Once per round, mark your Training Montage bid. If contested, add 1 per committed Plot Armor, up to 1. Uncontested bids cost nothing.",
+        "villain": "Once per round, mark your Night Patrol bid. If contested, add 1 if you committed at least two tokens. Uncontested bids cost nothing."
       },
       {
         "level": 2,
@@ -304,8 +304,8 @@
       {
         "level": 1,
         "name": "Foresight Engine",
-        "hero": "privately see next round's quest attribute.",
-        "villain": "see next event attribute."
+        "hero": "Once per round, mark your Research & Development bid. If contested, spend 1 Credit to roll a second Clash die and keep the higher result. Uncontested bids cost nothing.",
+        "villain": "Once per round, mark your Explore the Unknown bid. If contested, use mind instead of its printed attribute. Uncontested bids cost nothing."
       },
       {
         "level": 2,
@@ -333,8 +333,8 @@
       {
         "level": 2,
         "name": "Sanctuary",
-        "hero": "one ally role cannot be suppressed this round.",
-        "villain": "one Nemesis effect cannot be suppressed."
+        "hero": "Once per round, mark your Night Patrol bid. If contested, spend 1 Credit to add 1 per threat at this location at the start of the contest, up to 2. Uncontested bids cost nothing.",
+        "villain": "Once per round, mark your Social Networking bid. If contested, spend 1 Credit to add 1 per committed Plot Armor, up to 2. Uncontested bids cost nothing."
       },
       {
         "level": 3,
@@ -356,8 +356,8 @@
       {
         "level": 2,
         "name": "Familiar Face",
-        "hero": "once/round trade one Credit for a second role draw option after winning.",
-        "villain": "once/round take one Credit when a rival fills a role."
+        "hero": "Once per round, mark your Research & Development bid. If contested, use rizz instead of its printed attribute. Uncontested bids cost nothing.",
+        "villain": "Once per round, mark your Social Networking bid. If contested, spend 1 Credit to add 1 per other bidder at this location, up to 2. Uncontested bids cost nothing."
       },
       {
         "level": 3,
@@ -379,8 +379,8 @@
       {
         "level": 2,
         "name": "Weld Shut",
-        "hero": "protect one support asset from suppression.",
-        "villain": "suppress one opposing gadget's effect this round."
+        "hero": "Once per round, mark your Research & Development bid. If contested, spend 1 Credit to add 1 per committed Plot Armor, up to 2. Uncontested bids cost nothing.",
+        "villain": "Once per round, mark your Fight the Villain bid. If contested, spend 1 Credit to add 2 if you committed at least two tokens. Uncontested bids cost nothing."
       },
       {
         "level": 3,
@@ -402,14 +402,14 @@
       {
         "level": 2,
         "name": "Drone Network",
-        "hero": "scout the next quest.",
-        "villain": "scout next recruit event."
+        "hero": "Once per round, mark your Research & Development bid. If contested, use agility instead of its printed attribute. Uncontested bids cost nothing.",
+        "villain": "Once per round, mark your Night Patrol bid. If contested, spend 1 Credit to add 1 per other bidder at this location, up to 2. Uncontested bids cost nothing."
       },
       {
         "level": 3,
         "name": "Air Traffic Control",
-        "hero": "once/game add an extra face-up quest next round.",
-        "villain": "once/game redirect your sealed bid to another card of same type via allowed precommit fallback."
+        "hero": "Once per game, after rewards and before round eight, spend 2 Credits to restore one destroyed location with 0 threats remaining.",
+        "villain": "Once per game, after rewards and before round eight, spend 1 Credits to add up to 2 threats to one open non-Villain location (maximum five; does not immediately destroy it) and gain 1 Renown."
       }
     ]
   },
@@ -425,14 +425,14 @@
       {
         "level": 2,
         "name": "Earthworks",
-        "hero": "one reinforcement costs 1 less.",
-        "villain": "one opposing bonus on your contested market is reduced by 1."
+        "hero": "Once per round, mark your Night Patrol bid. If contested, spend 1 Credit to add 1 per threat at this location at the start of the contest, up to 2. Uncontested bids cost nothing.",
+        "villain": "Once per round, mark your Research & Development bid. If contested, use strength instead of its printed attribute. Uncontested bids cost nothing."
       },
       {
         "level": 3,
         "name": "Urban Renewal",
-        "hero": "once/game reduce next scheme threshold 2.",
-        "villain": "once/game replace a training card before bids with a market card."
+        "hero": "Once per game, after rewards and before round eight, spend 2 Plot Armor to restore one destroyed location with 0 threats remaining.",
+        "villain": "Once per game, after rewards and before round eight, spend 1 Credits to restore one destroyed location with 2 threats remaining and gain 1 Renown."
       }
     ]
   },
@@ -454,8 +454,8 @@
       {
         "level": 3,
         "name": "Pressure Lock",
-        "hero": "once/game prevent Doom increase on a failed scheme (not finale).",
-        "villain": "once/game make a chosen market contest ignore rival NPC bonuses."
+        "hero": "Once per game, after rewards, spend 2 Credits to reduce public Doom by up to 2.",
+        "villain": "Once per game, after rewards and before round eight, spend 1 Plot Armor to remove up to 2 threats from one non-destroyed location without bounty or contribution and gain 1 Renown."
       }
     ]
   },
@@ -471,8 +471,8 @@
       {
         "level": 2,
         "name": "Parkour",
-        "hero": "reduce own minimum on one Agility quest to 1.",
-        "villain": "reduce own minimum on one Agility event to 1."
+        "hero": "Once per round, mark your Fight the Villain bid. If contested, use agility instead of its printed attribute. Uncontested bids cost nothing.",
+        "villain": "Once per round, mark your Training Montage bid. If contested, spend 1 Credit to add 2 to your total if you committed exactly one token. Uncontested bids cost nothing."
       },
       {
         "level": 3,
@@ -488,20 +488,20 @@
       {
         "level": 1,
         "name": "F.R.O.G. Leap Rig",
-        "hero": "swap one offered gadget for next market draw.",
-        "villain": "same for Armor purchase discount instead."
+        "hero": "Once per round, mark your Night Patrol bid. If contested, use mind instead of its printed attribute. Uncontested bids cost nothing.",
+        "villain": "Once per round, mark your Training Montage bid. If contested, add 1 to your total if you committed exactly one token. Uncontested bids cost nothing."
       },
       {
         "level": 2,
         "name": "Unstable Prototype",
-        "hero": "spend 1 Credit to add a quest runner-up option.",
-        "villain": "spend 1 Credit to suppress one rival support modifier on your bid."
+        "hero": "Once per round, mark your Research & Development bid. If contested, spend 1 Credit to roll a second Clash die and keep the higher result. Uncontested bids cost nothing.",
+        "villain": "Once per round, mark your Fight the Villain bid. If contested, spend 1 Credit to add 2 if you committed at least two tokens. Uncontested bids cost nothing."
       },
       {
         "level": 3,
         "name": "Mad Science",
-        "hero": "once/game create a training or gadget event of your choice next round.",
-        "villain": "once/game reroute one public event reward from Credits to Armor for all."
+        "hero": "Once per game, after rewards and before round eight, spend 1 Plot Armor to schedule one point of training in a chosen non-maxed attribute.",
+        "villain": "Once per game, after rewards and before round eight, spend 2 Credits to schedule one point of training in a chosen non-maxed attribute and gain 1 Renown."
       }
     ]
   },
@@ -523,8 +523,8 @@
       {
         "level": 3,
         "name": "Corporate Takeover",
-        "hero": "once/game donate two Credits to gain two Armor and reduce Doom by one.",
-        "villain": "once/game all market rewards are doubled next round (including yours)."
+        "hero": "Once per game, after rewards and before round eight, spend 2 Credits to give every seat 1 Plot Armor.",
+        "villain": "Once per game, after rewards, spend 2 Credits to increase public Doom by up to 2 and gain 3 Renown."
       }
     ]
   },
@@ -540,8 +540,8 @@
       {
         "level": 2,
         "name": "Exclusive Footage",
-        "hero": "earn 1 Credit when helping a successful scheme.",
-        "villain": "earn 1 Credit when losing a contested media bid."
+        "hero": "Once per round, mark your Night Patrol bid. If contested, use rizz instead of its printed attribute. Uncontested bids cost nothing.",
+        "villain": "Once per round, mark your Social Networking bid. If contested, spend 1 Credit to add 1 per other bidder at this location, up to 2. Uncontested bids cost nothing."
       },
       {
         "level": 3,
@@ -563,14 +563,14 @@
       {
         "level": 2,
         "name": "Familiar Pact",
-        "hero": "one spirit assists a quest with +1 contribution to scheme if won.",
-        "villain": "one spirit suppresses a single opposing +1 modifier."
+        "hero": "Once per round, mark your Fight the Villain bid. If contested, use occult instead of its printed attribute. Uncontested bids cost nothing.",
+        "villain": "Once per round, mark your Explore the Unknown bid. If contested, add 1 per committed Plot Armor, up to 2. Uncontested bids cost nothing."
       },
       {
         "level": 3,
         "name": "Wildfire Covenant",
-        "hero": "once/game all seats may reclaim one Armor from lost bids.",
-        "villain": "once/game one chosen quest becomes Magic for all."
+        "hero": "Once per game, after rewards and before round eight, spend 1 Plot Armor to give every seat 1 Plot Armor.",
+        "villain": "Once per game, after rewards and before round eight, spend 1 Credits to add up to 2 threats to one open non-Villain location (maximum five; does not immediately destroy it) and gain 2 Renown."
       }
     ]
   },
@@ -586,14 +586,14 @@
       {
         "level": 2,
         "name": "Forecast",
-        "hero": "publicly reveal next quest before commits.",
-        "villain": "privately reveal next event."
+        "hero": "Once per round, mark your Night Patrol bid. If contested, spend 1 Credit to roll a second Clash die and keep the higher result. Uncontested bids cost nothing.",
+        "villain": "Once per round, mark your Explore the Unknown bid. If contested, spend 1 Credit to add 1 per threat at this location at the start of the contest, up to 2. Uncontested bids cost nothing."
       },
       {
         "level": 3,
         "name": "Stormfront",
-        "hero": "once/game delay one Doom increase.",
-        "villain": "once/game announce all bids on one card next round require one extra token."
+        "hero": "Once per game, after rewards and before round eight, spend 2 Plot Armor to remove one threat from every non-destroyed location without bounty or contribution.",
+        "villain": "Once per game, after rewards and before round eight, spend 2 Credits to add up to 3 threats to one open non-Villain location (maximum five; does not immediately destroy it) and gain 1 Renown."
       }
     ]
   },
@@ -615,8 +615,8 @@
       {
         "level": 3,
         "name": "Grandmother's House",
-        "hero": "once/game create a safe extra quest next round.",
-        "villain": "once/game temporarily close an event next round."
+        "hero": "Once per game, after rewards and before round eight, spend 1 Credits to restore one destroyed location with 0 threats remaining.",
+        "villain": "Once per game, after rewards and before round eight, spend 1 Plot Armor to restore one destroyed location with 2 threats remaining and gain 1 Renown."
       }
     ]
   },
@@ -626,14 +626,14 @@
       {
         "level": 1,
         "name": "Scrying Pool",
-        "hero": "private preview of next quest.",
-        "villain": "private preview of next event."
+        "hero": "Once per round, mark your Explore the Unknown bid. If contested, use the highest public attribute of any rival, minus 1 (minimum 0). Uncontested bids cost nothing.",
+        "villain": "Once per round, mark your Research & Development bid. If contested, use occult instead of its printed attribute. Uncontested bids cost nothing."
       },
       {
         "level": 2,
         "name": "Mirror Door",
-        "hero": "precommit one fallback quest for a bid if original quest is closed.",
-        "villain": "fallback event instead."
+        "hero": "Once per round, mark your Night Patrol bid. If contested, use occult instead of its printed attribute. Uncontested bids cost nothing.",
+        "villain": "Once per round, mark your Social Networking bid. If contested, use the highest public attribute of any rival, minus 1 (minimum 0). Uncontested bids cost nothing."
       },
       {
         "level": 3,
@@ -655,8 +655,8 @@
       {
         "level": 2,
         "name": "Stillness",
-        "hero": "one selected quest ignores hostile token removal.",
-        "villain": "one selected event ignores hostile token removal."
+        "hero": "Once per round, mark your Training Montage bid. If contested, add 2 to your total if you committed exactly one token. Uncontested bids cost nothing.",
+        "villain": "Once per round, mark your Fight the Villain bid. If contested, add 1 per committed Plot Armor, up to 2. Uncontested bids cost nothing."
       },
       {
         "level": 3,
@@ -701,8 +701,8 @@
       {
         "level": 2,
         "name": "Ancestor's Advice",
-        "hero": "draw one extra NPC for a Love role.",
-        "villain": "draw one extra for Nemesis."
+        "hero": "Once per round, mark your Research & Development bid. If contested, use your highest attribute minus 1 (minimum 0). Uncontested bids cost nothing.",
+        "villain": "Once per round, mark your Explore the Unknown bid. If contested, spend 1 Credit to roll a second Clash die and keep the higher result. Uncontested bids cost nothing."
       },
       {
         "level": 3,
@@ -776,8 +776,8 @@
       {
         "level": 3,
         "name": "Weather Body",
-        "hero": "once/game announce all seats gain an Armor; gain one additional.",
-        "villain": "once/game announce all seats must bid at least two tokens on one card."
+        "hero": "Once per game, after rewards and before round eight, spend 1 Credits to give every seat 1 Plot Armor.",
+        "villain": "Once per game, after rewards and before round eight, spend 2 Plot Armor to give every seat one extra Action Token next round (non-stacking) and gain 1 Renown."
       }
     ]
   },
@@ -799,8 +799,8 @@
       {
         "level": 3,
         "name": "Crystal City",
-        "hero": "once/game reinforce one filled role and add one scheme contribution.",
-        "villain": "once/game reinforce one role and suppress one enemy modifier."
+        "hero": "Once per game, after rewards and before round eight, spend 2 Credits to remove one threat from every non-destroyed location without bounty or contribution.",
+        "villain": "Once per game, after rewards, spend 1 Plot Armor to increase public Doom by up to 1 and gain 2 Renown."
       }
     ]
   },
@@ -960,8 +960,8 @@
       {
         "level": 3,
         "name": "Zero Gravity",
-        "hero": "once/game announce each seat gains one token next round.",
-        "villain": "once/game announce one ordinary card uses Psychic instead of printed attribute."
+        "hero": "Once per game, after rewards and before round eight, spend 1 Plot Armor to give every seat one extra Action Token next round (non-stacking).",
+        "villain": "Once per game, after rewards and before round eight, spend 1 Credits to add up to 2 threats to one open non-Villain location (maximum five; does not immediately destroy it) and gain 1 Renown."
       }
     ]
   },
@@ -1006,8 +1006,8 @@
       {
         "level": 3,
         "name": "Undertow of Feeling",
-        "hero": "once/game public +1 Armor for all after scheme success.",
-        "villain": "once/game selected rival loses one external modifier on one contested media bid."
+        "hero": "Once per game, after rewards and before round eight, spend 1 Credits to give every seat 1 Plot Armor.",
+        "villain": "Once per game, after rewards, spend 1 Plot Armor to increase public Doom by up to 2 and gain 2 Renown."
       }
     ]
   },

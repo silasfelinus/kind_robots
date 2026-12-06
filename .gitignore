@@ -58,3 +58,6 @@ __pycache__/
 # by `git add -A` is what this guards against (d805c30).
 *.tmp.ts
 tablet-nav-screenshots/
+
+# Slime City app bundle staging
+.app-public/

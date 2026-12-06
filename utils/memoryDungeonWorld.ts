@@ -11,12 +11,13 @@ import {
   restoreMinefieldRun,
   type MinefieldRun,
 } from './memoryDungeon/minefieldRun'
-import {
-  newHouseProgress,
-  restoreHouseProgress,
-  type HouseProgress,
-} from './memoryDungeon/house'
+import { restoreHouseProgress, type HouseProgress } from './memoryDungeon/house'
 import { houseEpilogueLens } from './memoryDungeon/houseEpilogues'
+import {
+  newParty,
+  restoreParty,
+  type PartyProgress,
+} from './memoryDungeon/party'
 
 export const BRIAR_WIDTH = 8
 export const BRIAR_START = '2,4'
@@ -297,6 +298,7 @@ export interface BriarSave {
   player: string
   attempts: number
   relics: string[]
+  party: PartyProgress
   wildflowers: number
   lanterns: number
   chestClaims: string[]
@@ -334,6 +336,7 @@ export function newBriarSave(): BriarSave {
     player: BRIAR_START,
     attempts: 0,
     relics: [],
+    party: newParty(),
     wildflowers: 0,
     lanterns: 1,
     chestClaims: [],
@@ -449,9 +452,32 @@ export function restoreBriarSave(input: unknown): BriarSave {
     saved.roomId === 'vault-1' || isCombatRoom(saved.roomId)
       ? saved.roomId
       : null
-  const combat = isCombatRoom(roomId)
+  const partyEvidence = {
+    sceneChoices,
+    houseChoices: house?.decisions,
+    waveIndex,
+    exploring: saved.wavePhase === 'exploring',
+  }
+  const party = restoreParty(saved.party, partyEvidence)
+  let combat = isCombatRoom(roomId)
     ? restoreBriarCombat(saved.combat, roomId)
     : null
+  const move = combat?.state.history?.actions.find(
+    (a) => a.type === 'party-shift' || a.type === 'party-guard',
+  )
+  if (
+    move &&
+    (!party.used.includes(waveIndex) ||
+      (move.type === 'party-shift' &&
+        (party.active !== 'vesper' ||
+          party.skills[waveIndex] !== 'survey' ||
+          !party.equipped.includes('map'))) ||
+      (move.type === 'party-guard' &&
+        (party.active !== 'knight' ||
+          party.skills[waveIndex] !== 'watch' ||
+          !party.equipped.includes('ward'))))
+  )
+    combat = null
   // A combat room restores only with its fight; a Classic room only with its cards.
   const combatRoom = isCombatRoom(roomId) && combat !== null
   const inRoom = combatRoom || (!isCombatRoom(roomId) && cards.length > 0)
@@ -477,6 +503,7 @@ export function restoreBriarSave(input: unknown): BriarSave {
     revealed,
     visited,
     sceneChoices,
+    party,
     prologueChoice:
       saved.prologueChoice === 'terms' || saved.prologueChoice === 'anchor'
         ? saved.prologueChoice

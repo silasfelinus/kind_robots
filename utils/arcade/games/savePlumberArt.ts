@@ -1,6 +1,8 @@
 import { loadedImage } from '../ghostTrail/bake'
 import { PLUMBER_WORLDS } from './savePlumberWorlds'
 import {
+  DRYDOCK_KEEL,
+  DRYDOCK_ROLL,
   KELP_BELL,
   KELP_WRECK,
   KELPGLASS_SHALLOWS,
@@ -35,10 +37,20 @@ export const PLUMBER_ART = {
 // admin delivery route can share the pinned paths without loading the game.
 export { BLUEBELL_GEN2_ART }
 
+export const LIGHTHOUSE_ART = {
+  interior: `${ROOT}/props/lighthouse-hush-interior.webp`,
+  lens: `${ROOT}/props/lighthouse-fresnel-lens.webp`,
+} as const
+
+export function lighthouseInteriorArt(code: string): string | null {
+  return code === '2-h' ? LIGHTHOUSE_ART.interior : null
+}
+
 export function bluebellInteriorArt(code: string): string | null {
   if (code === '1-f' || code === '1-4') return BLUEBELL_GEN2_ART.fortress.path
   if (code === '1-h') return BLUEBELL_GEN2_ART.hush.path
   if (code === '1-c') return BLUEBELL_GEN2_ART.chapel.path
+  if (code === '2-f') return PLUMBER_ART.prop('bulwark-interior')
   return null
 }
 
@@ -94,11 +106,43 @@ export const KELPGLASS_ART = {
   airBell: `${ROOT}/props/kelpglass-air-bell.webp`,
 } as const
 
+export const MOONPOOL_ART = {
+  masonry: `${ROOT}/tiles/moonpool-lock-masonry.webp`,
+  wheel: `${ROOT}/props/moonpool-lock-wheel.webp`,
+} as const
+
 export const BONEYARD_ART = {
   hull: `${ROOT}/tiles/boneyard-hull-planks.webp`,
   nest: `${ROOT}/tiles/boneyard-nest-wicker.webp`,
   ghostHull: `${ROOT}/tiles/boneyard-ghost-hull.webp`,
 } as const
+
+export const DRYDOCK_ART = {
+  hull: `${ROOT}/tiles/drydock-hull-timbers.webp`,
+  roll: `${ROOT}/props/drydock-hull-roll-interior.webp`,
+} as const
+
+export function isDrydockHullCell(code: string, col: number, row: number) {
+  return (
+    code === '2-4' &&
+    [DRYDOCK_KEEL, DRYDOCK_ROLL].some(
+      (room) =>
+        col >= room.left &&
+        col <= room.right &&
+        row >= room.roof &&
+        row <= room.bottom,
+    )
+  )
+}
+
+export function drydockRollInterior() {
+  return {
+    x: (DRYDOCK_ROLL.left + 1) * TILE,
+    y: (DRYDOCK_ROLL.roof + 1) * TILE,
+    w: (DRYDOCK_ROLL.right - DRYDOCK_ROLL.left - 1) * TILE,
+    h: (DRYDOCK_ROLL.bottom - DRYDOCK_ROLL.roof - 1) * TILE,
+  }
+}
 
 export function isBoneyardHullCell(code: string, col: number, row: number) {
   return (

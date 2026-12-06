@@ -127,7 +127,6 @@
                   compact
                 />
               </button>
-              <SlimeCitySoundToggle class="sc-tab-sound" />
               <SlimeCityRadioToggle class="sc-tab-radio" />
             </div>
           </nav>
@@ -203,7 +202,7 @@
           </div>
           <nav class="sc-settings-nav" aria-label="Settings sections">
             <button
-              v-for="pane in settingsPanes"
+              v-for="pane in shownSettingsPanes"
               :key="pane.id"
               type="button"
               :aria-pressed="settingsPane === pane.id"
@@ -372,6 +371,7 @@
                 </p>
               </fieldset>
             </div>
+            <SlimeCityDownloads v-if="settingsPane === 'apps'" />
           </div>
         </section>
         <section
@@ -1195,6 +1195,7 @@ import { CLASH_SPEEDS } from '~/stores/helpers/slimeCityClashPreference'
 import { useSlimeCityTutorialStore } from '~/stores/slimeCityTutorial'
 
 const lab = useSlimeCityStore()
+const inApp = Boolean(useRuntimeConfig().public.slimeCityApp)
 const userStore = useUserStore()
 
 function openScrapbook(): void {
@@ -1360,7 +1361,12 @@ const settingsPanes = [
   { id: 'game', label: 'GAME & ACCESSIBILITY' },
   { id: 'audio', label: 'SOUND & RADIO' },
   { id: 'account', label: 'DASHBOARD & SAVE' },
+  { id: 'apps', label: 'GET THE APP' },
 ] as const
+/** Inside the native apps GET THE APP would only point back at itself. */
+const shownSettingsPanes = computed(() =>
+  settingsPanes.filter((pane) => pane.id !== 'apps' || !inApp),
+)
 const settingsPane = ref<(typeof settingsPanes)[number]['id']>('game')
 const previousSettingsView = ref<typeof lab.view>('home')
 function openSettings(): void {
@@ -1709,8 +1715,7 @@ onUnmounted(() => {
   gap: 0.25rem;
   min-width: 0;
 }
-.sc-tabs .sc-tab-audio .sc-tab-sound,
-.sc-tab-audio .sc-tab-radio {
+.sc-tabs .sc-tab-audio .sc-tab-radio {
   flex: 1 1 0;
   min-width: 0;
 }
@@ -2930,8 +2935,7 @@ onUnmounted(() => {
   .sc-tab-audio {
     gap: 0.15rem;
   }
-  .sc-tabs .sc-tab-audio .sc-tab-sound,
-  .sc-tab-audio .sc-tab-radio {
+  .sc-tabs .sc-tab-audio .sc-tab-radio {
     flex: none;
     min-width: 1.9rem;
   }

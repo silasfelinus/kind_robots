@@ -11,7 +11,13 @@
 
 import assert from 'node:assert/strict'
 import { mulberry32 } from '../arcade/curve'
-import hedgehogCrossing from '../arcade/games/hedgehogCrossing'
+import hedgehogCrossing, {
+  LANE_BEHAVIOURS,
+  ROPE_X,
+  ropeOffset,
+  skatingRow,
+  orchardApple,
+} from '../arcade/games/hedgehogCrossing'
 import {
   BOT_BLINK,
   BOT_MERGE,
@@ -760,4 +766,148 @@ console.log('verifyCabinetHedgehogCrossingLanes: ok')
   }
   assert.equal(secret.ending, 'true')
   assert.equal((secret.save as { cleared: string }).cleared, 'true')
+}
+
+// Shared physical and projected fixtures, not merely cosmetic effects.
+{
+  const gorge = play(4, 26),
+    winter = play(4, 21)
+  type FixtureLane = Parameters<typeof LANE_BEHAVIOURS.rope.step>[0]
+  const rope = gorge.lanes.find(
+    (l) => l.kind === 'rope',
+  )! as unknown as FixtureLane
+  const world = {
+    rng: mulberry32(4),
+    laneAt: () => undefined,
+    occupants: () => [],
+  }
+  const first = rope.things[0]!.x
+  const predicted = LANE_BEHAVIOURS.rope.project(rope, rope.things[0]!, 20).x
+  for (let i = 0; i < 20; i++) LANE_BEHAVIOURS.rope.step(rope, world)
+  assert.notEqual(rope.things[0]!.x, first)
+  assert.equal(rope.things[0]!.x, predicted)
+  assert.equal(predicted, ROPE_X + ropeOffset(20))
+  const skate = winter.lanes.find(
+    (l) => l.kind === 'skater',
+  )! as unknown as FixtureLane
+  const skater = skate.things[0]!
+  let checked = false
+  for (let tick = 0; tick < 240; tick++) {
+    const row = Math.round(skatingRow(skate.row, tick))
+    if (row === skate.row || row < 7 || row > 11) continue
+    assert.equal(
+      LANE_BEHAVIOURS.skater.touch(skate, skater, skater.x + 10, row, tick, 0),
+      'hit',
+    )
+    checked = true
+    break
+  }
+  assert.ok(checked)
+  const plough = winter.lanes.find(
+    (l) => l.kind === 'plough',
+  )! as unknown as FixtureLane
+  plough.things = [{ x: 100, len: 2, dive: -1, age: 69 }]
+  LANE_BEHAVIOURS.plough.step(plough, world)
+  const bank = plough.things[0]!.banks![0]!
+  assert.ok(bank.ttl > 0)
+  const forecast = LANE_BEHAVIOURS.plough.project(plough, plough.things[0]!, 20)
+  assert.equal(forecast.banks?.[0]?.x, bank.x)
+  assert.equal(forecast.banks?.[0]?.ttl, bank.ttl - 20)
+  assert.equal(
+    LANE_BEHAVIOURS.plough.touch(plough, forecast, bank.x, plough.row, 20, 0),
+    'hit',
+  )
+  assert.ok(!orchardApple(100).active)
+  assert.ok(orchardApple(120).active)
+  assert.ok(!orchardApple(150).active)
+  console.log(
+    'Hedgehog Crossing: physical rope sway, cross-lane skaters, persistent banks, orchard apple clock',
+  )
+}
+
+// Start from authentic region/finale checkpoints, then use only public game
+// inputs. A six-acorn save is a fixture, not a claim of a full-parade run.
+{
+  type JourneyProbe = Game & {
+    journeyPilot(): InputFrame
+    ending: string | null
+    golden: number[]
+  }
+  for (const level of [13, 18, 23, 28]) {
+    const outcomes: unknown[] = []
+    let won = false
+    for (const seed of [4, 9, 17]) {
+      const game = play(seed, level) as JourneyProbe
+      let ticks = 0
+      for (; ticks < 10000 && !game.over && game.level === level; ticks++)
+        game.update(game.journeyPilot())
+      outcomes.push({
+        seed,
+        ticks,
+        lives: game.lives,
+        level: game.level,
+        home: game.home.filter(Boolean).length,
+        objective: game.special?.delivered,
+      })
+      if (game.level > level) {
+        won = true
+        break
+      }
+    }
+    console.log(
+      'Hedgehog special crossing legal-input acceptance',
+      level,
+      JSON.stringify(outcomes),
+    )
+    assert.ok(won, 'complete special crossing ' + level + ' with genuine input')
+  }
+  for (const secret of [false, true]) {
+    let won = false
+    const outcomes: unknown[] = []
+    for (const seed of [4, 9, 17]) {
+      const game = hedgehogCrossing.create({
+        rng: mulberry32(seed),
+        sound: { play: () => {} },
+        demo: false,
+        hiScore: 0,
+        resume: {
+          v: 1,
+          level: 31,
+          score: 0,
+          lives: 4,
+          acorns: 0,
+          pantry: { spare: 0, time: 0, dash: 0, lantern: 0, sniffer: 0 },
+          continued: false,
+          golden: secret ? [1, 2, 3, 4, 5, 6] : [],
+        },
+      }) as unknown as JourneyProbe
+      assert.equal(game.level, 31)
+      let ticks = 0
+      for (; ticks < 45000 && !game.over && !game.ending; ticks++)
+        game.update(game.journeyPilot())
+      outcomes.push({
+        seed,
+        ticks,
+        lives: game.lives,
+        level: game.level,
+        ending: game.ending,
+        homes: game.home.filter(Boolean).length,
+      })
+      if (game.ending === (secret ? 'true' : 'normal')) {
+        won = true
+        break
+      }
+    }
+    console.log(
+      'Hedgehog finale legal-input acceptance',
+      secret ? 'true' : 'normal',
+      JSON.stringify(outcomes),
+    )
+    assert.ok(
+      won,
+      'complete continuous ' +
+        (secret ? 'Orchard plus Meadow' : 'Orchard') +
+        ' finale',
+    )
+  }
 }

@@ -59,10 +59,10 @@
         >
       </template>
       <template v-else-if="selected.family === 'realm'">
-        <label class="flex items-center gap-2">
+        <label class="flex min-w-0 max-w-full flex-wrap items-center gap-2">
           <span class="font-bold">Earned realm:</span>
           <select
-            class="rounded-md border border-[#bdac7c] bg-[#2c3b35] p-1.5 text-[#f8edce]"
+            class="min-w-0 max-w-full rounded-md border border-[#bdac7c] bg-[#2c3b35] p-1.5 text-[#f8edce]"
             :value="selected.realmId"
             @change="
               choose({
@@ -76,6 +76,14 @@
           </select>
         </label>
         <span>30 story images + 2 cross-realm collaboration cards.</span>
+        <span
+          v-if="unlockedRealms.length > readyRealms.length"
+          class="w-full text-[#e0cdad]"
+          role="status"
+        >
+          {{ unlockedRealms.length - readyRealms.length }} earned realm decks
+          are waiting for their complete artwork.
+        </span>
       </template>
       <template v-else-if="selected.family === 'gallery'">
         <label class="flex items-center gap-1.5">

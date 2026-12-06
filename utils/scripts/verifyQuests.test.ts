@@ -20,6 +20,10 @@ import {
   questStorageKey,
 } from '../quests/registry'
 import type { QuestBook } from '../quests/types'
+import {
+  createVoyageBackup,
+  parseVoyageBackup,
+} from '../gameOfCaptains/voyageBackup'
 
 // --- Every registered book is well formed and offers all three cadences.
 assert.ok(Object.keys(QUEST_BOOKS).length >= 2)
@@ -300,6 +304,8 @@ const sources: Record<string, string> = {
   'comet-city-academy': read('stores/cometAcademyStore.ts'),
   'every-villain-tactics': read('stores/everyVillainTacticsStore.ts'),
   'tarot-studio': read('stores/tarotReaderStore.ts'),
+  'game-of-captains': read('stores/gameOfCaptainsStore.ts'),
+  deepheart: read('stores/deepheartStore.ts'),
 }
 for (const [game, source] of Object.entries(sources)) {
   const watched = questBookBySlug(game)!
@@ -332,5 +338,76 @@ assert.match(
   read('pages/play/tarot.vue'),
   /<kr-quest-board[\s\S]*?game="tarot-studio"/,
 )
+
+const couch = questBookBySlug('game-of-captains')!
+assert.equal(couch.daily.length, 4)
+assert.equal(couch.weekly.length, 4)
+assert.equal(couch.evergreen.length, 5)
+assert.match(
+  read('pages/play/game-of-captains.vue'),
+  /<kr-quest-board game="game-of-captains"/,
+)
+const couchSource = sources['game-of-captains']!
+assert.match(couchSource, /quests.snapshot\(QUEST_GAME\)/)
+assert.match(couchSource, /quests.restore\(QUEST_GAME, imported.quests\)/)
+assert.match(
+  couchSource,
+  /before.phase === 'briefing' && run.value.phase === 'transit'/,
+)
+assert.match(
+  couchSource,
+  /before.phase === 'decision' && run.value.phase === 'debrief'/,
+)
+assert.match(
+  couchSource,
+  /before.phase === 'finale' && run.value.phase === 'ending'/,
+)
+const backupNow = noon
+const couchState = recordQuestMetric(
+  emptyQuestState(backupNow),
+  'mission-launched',
+  2,
+  backupNow,
+)
+assert.deepEqual(
+  parseVoyageBackup(
+    createVoyageBackup(null, [], backupNow, couchState),
+    backupNow,
+  ).quests,
+  couchState,
+)
+assert.equal(
+  parseVoyageBackup(createVoyageBackup(null, [], backupNow), backupNow).quests,
+  undefined,
+  'legacy backups do not reset quest progress',
+)
+
+assert.equal(
+  parseVoyageBackup(
+    JSON.stringify({
+      ...JSON.parse(createVoyageBackup(null, [], backupNow)),
+      quests: [],
+    }),
+    backupNow,
+  ).quests,
+  undefined,
+  'malformed optional quest data does not erase device progress',
+)
+
+const deepheart = questBookBySlug('deepheart')!
+assert.equal(deepheart.daily.length, 4)
+assert.equal(deepheart.weekly.length, 4)
+assert.equal(deepheart.evergreen.length, 5)
+assert.match(sources.deepheart!, /quests\.snapshot\(QUEST_GAME\)/)
+assert.match(sources.deepheart!, /quests\.restore\(QUEST_GAME, backup.quests\)/)
+
+const deepheartTitle = read('components/deepheart/deepheart-title.vue')
+const deepheartMenu = read('components/deepheart/deepheart-quest-menu.vue')
+assert.match(deepheartTitle, /<DeepheartQuestMenu\s*\/>/)
+assert.match(deepheartMenu, /<kr-quest-board game="deepheart"/)
+assert.match(deepheartMenu, /dialog\.value\.showModal\(\)/)
+assert.match(deepheartMenu, /@close="opened = false"/)
+assert.match(deepheartMenu, /dialog\?\.close\(\)/)
+assert.doesNotMatch(deepheartMenu, /localStorage/)
 
 console.log('Shared quests verified.')

@@ -96,7 +96,7 @@ function validCommand(value: unknown): value is SfCityCommand {
           (entry: unknown) =>
             record(entry) &&
             SF_ACTIVITY_BOARD.some((location) => location.id === entry.id) &&
-            integer(entry.tokens, 1, 6) &&
+            integer(entry.tokens, 1, 7) &&
             integer(entry.armor, 0, 1000),
         ) &&
         (value.investment === undefined ||

@@ -41,3 +41,47 @@ success. No card-zone authority, legal complete-turn enumeration across all
 cards, terminal evaluation, seeded replay or exhaustive individual card tests
 are supplied by this layer yet. Test these before closing t-004. No runtime
 or UI acceptance is claimed by source changes alone.
+
+## Complete-turn enumeration
+
+legalTurns.ts enumerates no-card moves first, then each supplied active-seat
+instance's structural targets, slot replacement or retirement choices, legal
+chess moves and mandatory placements. Each yielded command is independently
+validated through the same pure resolver. Consumers may stop early for CPU or
+UI, but terminal evaluation exhausts the iterator before declaring mate or
+stalemate. Board-only material draws are not used. A 200-ply cap follows mate
+and stalemate checks. Card zones, full-state recurrence, seeded replay and
+individual card fixtures remain to be integrated; this is not the final
+match-state adapter. Structural target generation shares the board resolver's
+requirements; changes to targeting arity must update the generator and tests.
+
+## Constructed match state and replay
+
+The pure constructed-match adapter freezes initial FEN, scenario, catalog
+version, seed and both already-validated deck lists. Independent deterministic
+shuffle streams produce stable instance IDs, private three-card hands, and
+immutable draws. A legal turn may play one owned hand instance or discard any
+subset, never both. Discard IDs are sorted, retired active instances return
+to their original controller's discard, active cards remain out of recycling,
+and the acting hand refills only after the board transition succeeds. Empty
+piles yield fewer cards. The player projection exposes own hand, both public
+discard piles and counts, never deck order, RNG or private recurrence history.
+A complete accepted-turn log reconstructs the match deterministically.
+Full-state fivefold repetition includes all ordered card zones, slot relative
+expiry, scenario history, RNG and pawn eligibility. Mate/stalemate and ply
+cap remain authoritative. The seed and config are server-owned in online
+play; never serialize the raw snapshot or replay config to opponents during
+play. Account ownership checks are required at lobby lock. Shared public-row
+adapter, authenticated match protocol, agreed draws/resignation commands,
+per-card coverage and performance QA remain separate work.
+
+## Full catalog execution smoke coverage
+
+A dedicated CI fixture finds a legal complete-turn witness for every catalog
+card for both colors on mirrored open-material boards, supplies temporary and
+continuous opposing slots for retirement cards, checks deterministic replay,
+king preservation and safety, and rejects invalid commands without mutating
+state. It logs elapsed time for 320 witnesses; this is a smoke test, not an
+exhaustive balance or target-combination proof. Full adversarial simulations
+and AI search benchmarks remain downstream. Card-mode resignation and draw
+agreement are still match-protocol work.

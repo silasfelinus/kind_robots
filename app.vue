@@ -58,6 +58,7 @@
       <fx-clear-all />
       <achievement-popup />
       <first-launch-intro v-if="!slimeCityStandalone" />
+      <slime-city-app-offline v-if="slimeCityStandalone" />
     </ClientOnly>
 
     <section

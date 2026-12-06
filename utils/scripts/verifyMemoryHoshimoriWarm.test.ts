@@ -1636,7 +1636,10 @@ assert.match(consoleSource, /data-testid="memory-red-oven-atlas"/)
 assert.match(consoleSource, /v-for="room in HOSHIMORI_OVEN_ROOMS"/)
 assert.match(consoleSource, /HOSHIMORI_ATLAS_ART\.warmOven/)
 assert.match(consoleSource, /HOSHIMORI_ATLAS_ART\.warmMap/)
-assert.match(consoleSource, /hoshimori\.progress\.visited\.includes\(key\) && tileArt\(key\)/)
+assert.match(
+  consoleSource,
+  /hoshimori\.progress\.visited\.includes\(key\) && tileArt\(key\)/,
+)
 assert.match(consoleSource, /:disabled="!hoshimori\.canMove\(key\)"/)
 assert.match(consoleSource, /Rooms are recorded in hearing order/)
 assert.match(consoleSource, /kr-scroll/)

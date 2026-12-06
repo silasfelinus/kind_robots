@@ -74,7 +74,10 @@
           aria-label="Move to a room that shares an open door"
         >
           <img
-            v-if="props.dungeon === 'furnace' && !failedArt.has(HOSHIMORI_ATLAS_ART.nightOven)"
+            v-if="
+              props.dungeon === 'furnace' &&
+              !failedArt.has(HOSHIMORI_ATLAS_ART.nightOven)
+            "
             :src="HOSHIMORI_ATLAS_ART.nightOven"
             alt=""
             aria-hidden="true"
@@ -100,7 +103,11 @@
             @click="sub.travel(tile.id)"
           >
             <img
-              v-if="props.dungeon === 'furnace' && tile.visited && !failedArt.has(furnaceArt(tile.id))"
+              v-if="
+                props.dungeon === 'furnace' &&
+                tile.visited &&
+                !failedArt.has(furnaceArt(tile.id))
+              "
               :src="furnaceArt(tile.id)"
               alt=""
               aria-hidden="true"
@@ -226,7 +233,6 @@ import MemoryDungeonChronicleTrigger from '~/components/memory-dungeon/chronicle
 import { onMounted, reactive } from 'vue'
 import { HOSHIMORI_ATLAS_ART } from '~/utils/memoryDungeon/hoshimoriAtlas'
 import { dungeonRoomArtPath } from '~/utils/memoryDungeon/authoredDungeon/art'
-const furnaceArt = (id: string) => dungeonRoomArtPath('FN', id)
 import { useMemorySublevelStore } from '~/stores/memorySublevelStore'
 import { useMemoryDrownedArchiveStore } from '~/stores/memoryDrownedArchiveStore'
 import { useMemoryBreathingWorksStore } from '~/stores/memoryBreathingWorksStore'
@@ -237,6 +243,7 @@ import { useMemorySpecimenStacksStore } from '~/stores/memorySpecimenStacksStore
 import { useMemoryWellOfRecordsStore } from '~/stores/memoryWellOfRecordsStore'
 import { useMemoryBrineTunnelStore } from '~/stores/memoryBrineTunnelStore'
 import type { DungeonKind } from '~/utils/memoryDungeon/authoredDungeon/types'
+const furnaceArt = (id: string) => dungeonRoomArtPath('FN', id)
 
 const props = withDefaults(
   defineProps<{

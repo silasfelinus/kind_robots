@@ -972,11 +972,20 @@ console.log(
 
 // Decorative concept maps never determine the actual walkable grid.
 {
-  const surface = readFileSync('components/pages/memory-dungeon-hoshimori-night.vue', 'utf8')
-  const furnace = readFileSync('components/pages/memory-dungeon-sublevel.vue', 'utf8')
+  const surface = readFileSync(
+    'components/pages/memory-dungeon-hoshimori-night.vue',
+    'utf8',
+  )
+  const furnace = readFileSync(
+    'components/pages/memory-dungeon-sublevel.vue',
+    'utf8',
+  )
   assert.match(surface, /HOSHIMORI_ATLAS_ART\.nightMap/)
   assert.match(surface, /:disabled="!night\.canMove\(key\)"/)
   assert.match(furnace, /HOSHIMORI_ATLAS_ART\.nightOven/)
   assert.match(furnace, /:disabled="!tile\.reachable"/)
-  assert.match(furnace, /tile\.visited && !failedArt\.has\(furnaceArt\(tile\.id\)\)/)
+  assert.match(
+    furnace,
+    /tile\.visited && !failedArt\.has\(furnaceArt\(tile\.id\)\)/,
+  )
 }

@@ -102,7 +102,11 @@
               @click="night.act({ type: 'move', to: key })"
             >
               <img
-                v-if="night.progress.visited.includes(key) && tileArt(key) && !failedArt.has(tileArt(key))"
+                v-if="
+                  night.progress.visited.includes(key) &&
+                  tileArt(key) &&
+                  !failedArt.has(tileArt(key))
+                "
                 :src="tileArt(key)"
                 alt=""
                 aria-hidden="true"
@@ -111,15 +115,15 @@
                 @error="failedArt.add(tileArt(key))"
               />
               <span class="rounded bg-base-300/80 px-0.5 text-base-content">
-              {{
-                key === night.progress.current
-                  ? '✦'
-                  : night.progress.visited.includes(key)
-                    ? '◆'
-                    : night.canMove(key)
-                      ? '◈'
-                      : '·'
-              }}
+                {{
+                  key === night.progress.current
+                    ? '✦'
+                    : night.progress.visited.includes(key)
+                      ? '◆'
+                      : night.canMove(key)
+                        ? '◈'
+                        : '·'
+                }}
               </span>
             </button>
             <span

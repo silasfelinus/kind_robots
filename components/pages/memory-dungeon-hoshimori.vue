@@ -62,8 +62,16 @@
         <div
           class="flex shrink-0 items-center justify-between gap-2 px-1 pb-2 text-xs font-bold"
         >
-          <span>{{ hoshimori.currentOvenRoom ? 'Red Oven · room register' : 'The mountain paths' }}</span>
-          <span class="opacity-70">{{ hoshimori.currentOvenRoom ? 'Follow the current hearing' : 'Move to a neighboring lantern' }}</span>
+          <span>{{
+            hoshimori.currentOvenRoom
+              ? 'Red Oven · room register'
+              : 'The mountain paths'
+          }}</span>
+          <span class="opacity-70">{{
+            hoshimori.currentOvenRoom
+              ? 'Follow the current hearing'
+              : 'Move to a neighboring lantern'
+          }}</span>
         </div>
         <div
           v-if="hoshimori.currentOvenRoom"
@@ -84,12 +92,30 @@
             v-for="room in HOSHIMORI_OVEN_ROOMS"
             :key="room.id"
             class="relative isolate flex min-h-0 min-w-0 items-center justify-center overflow-hidden rounded border text-xs"
-            :class="room.id === hoshimori.currentOvenRoom.id ? 'border-warning bg-warning/30' : hoshimori.progress.ovenChoices[room.id] ? 'border-success/70 bg-base-300/50' : 'border-base-content/10 bg-base-300/75'"
-            :aria-current="room.id === hoshimori.currentOvenRoom.id ? 'location' : undefined"
-            :aria-label="room.id + (room.id === hoshimori.currentOvenRoom.id || hoshimori.progress.ovenChoices[room.id] ? ' ' + room.title : ', not yet heard')"
+            :class="
+              room.id === hoshimori.currentOvenRoom.id
+                ? 'border-warning bg-warning/30'
+                : hoshimori.progress.ovenChoices[room.id]
+                  ? 'border-success/70 bg-base-300/50'
+                  : 'border-base-content/10 bg-base-300/75'
+            "
+            :aria-current="
+              room.id === hoshimori.currentOvenRoom.id ? 'location' : undefined
+            "
+            :aria-label="
+              room.id +
+              (room.id === hoshimori.currentOvenRoom.id ||
+              hoshimori.progress.ovenChoices[room.id]
+                ? ' ' + room.title
+                : ', not yet heard')
+            "
           >
             <img
-              v-if="(room.id === hoshimori.currentOvenRoom.id || hoshimori.progress.ovenChoices[room.id]) && !failedArt.has(ovenArt(room.id))"
+              v-if="
+                (room.id === hoshimori.currentOvenRoom.id ||
+                  hoshimori.progress.ovenChoices[room.id]) &&
+                !failedArt.has(ovenArt(room.id))
+              "
               :src="ovenArt(room.id)"
               alt=""
               aria-hidden="true"
@@ -97,7 +123,16 @@
               class="pointer-events-none absolute inset-0 -z-10 h-full w-full object-cover opacity-70"
               @error="failedArt.add(ovenArt(room.id))"
             />
-            <span class="rounded bg-base-300/85 px-1 font-bold">{{ room.id.slice(3) }}{{ room.id === hoshimori.currentOvenRoom.id ? ' ✦' : hoshimori.progress.ovenChoices[room.id] ? ' ✓' : '' }}</span>
+            <span class="rounded bg-base-300/85 px-1 font-bold"
+              >{{ room.id.slice(3)
+              }}{{
+                room.id === hoshimori.currentOvenRoom.id
+                  ? ' ✦'
+                  : hoshimori.progress.ovenChoices[room.id]
+                    ? ' ✓'
+                    : ''
+              }}</span
+            >
           </div>
         </div>
         <div
@@ -142,7 +177,11 @@
               @click="hoshimori.act({ type: 'move', to: key })"
             >
               <img
-                v-if="hoshimori.progress.visited.includes(key) && tileArt(key) && !failedArt.has(tileArt(key))"
+                v-if="
+                  hoshimori.progress.visited.includes(key) &&
+                  tileArt(key) &&
+                  !failedArt.has(tileArt(key))
+                "
                 :src="tileArt(key)"
                 alt=""
                 aria-hidden="true"
@@ -151,15 +190,15 @@
                 @error="failedArt.add(tileArt(key))"
               />
               <span class="rounded bg-base-300/80 px-0.5 text-base-content">
-              {{
-                key === hoshimori.progress.current
-                  ? '✦'
-                  : hoshimori.progress.visited.includes(key)
-                    ? '◆'
-                    : hoshimori.canMove(key)
-                      ? '◈'
-                      : '·'
-              }}
+                {{
+                  key === hoshimori.progress.current
+                    ? '✦'
+                    : hoshimori.progress.visited.includes(key)
+                      ? '◆'
+                      : hoshimori.canMove(key)
+                        ? '◈'
+                        : '·'
+                }}
               </span>
             </button>
             <span
@@ -170,7 +209,11 @@
           </template>
         </div>
         <div class="shrink-0 px-1 pt-2 text-xs opacity-75">
-          {{ hoshimori.currentOvenRoom ? 'Rooms are recorded in hearing order; choices advance the Oven.' : 'All village paths are charted. The Red Oven still has deeper rooms.' }}
+          {{
+            hoshimori.currentOvenRoom
+              ? 'Rooms are recorded in hearing order; choices advance the Oven.'
+              : 'All village paths are charted. The Red Oven still has deeper rooms.'
+          }}
         </div>
       </div>
 
@@ -524,11 +567,14 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import { HOSHIMORI_ATLAS_ART } from '~/utils/memoryDungeon/hoshimoriAtlas'
 import { worldEvent } from '~/utils/memoryDungeon/overworldEventCatalog'
-import { HOSHIMORI_WARM_SITES, HOSHIMORI_OVEN_ROOMS } from '~/utils/memoryDungeon/hoshimoriWarm'
+import {
+  HOSHIMORI_WARM_SITES,
+  HOSHIMORI_OVEN_ROOMS,
+} from '~/utils/memoryDungeon/hoshimoriWarm'
 import { dungeonRoomArtPath } from '~/utils/memoryDungeon/authoredDungeon/art'
-const ovenArt = (id: string) => dungeonRoomArtPath('OV', id)
 import { useMemoryHoshimoriStore } from '~/stores/memoryHoshimoriStore'
 import type { MemoryHandChoice } from '~/components/memory-dungeon/memory-dungeon-choice-hand.vue'
+const ovenArt = (id: string) => dungeonRoomArtPath('OV', id)
 
 const emit = defineEmits<{ leave: [] }>()
 const hoshimori = useMemoryHoshimoriStore()

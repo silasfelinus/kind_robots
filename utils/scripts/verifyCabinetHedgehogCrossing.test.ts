@@ -737,10 +737,14 @@ for (const level of [5, 10]) {
     big: { lanes: unknown[] } | null
     menuOpen: boolean
   }
-  const make = (seed: number) => hedgehogCrossing.create({
-    rng: mulberry32(seed), sound: { play: () => {} }, demo: false,
-    hiScore: 0, selectScreen: true,
-  }) as unknown as Modes
+  const make = (seed: number) =>
+    hedgehogCrossing.create({
+      rng: mulberry32(seed),
+      sound: { play: () => {} },
+      demo: false,
+      hiScore: 0,
+      selectScreen: true,
+    }) as unknown as Modes
   const first = make(4)
   assert.ok(first.menuOpen)
   const campaignSave = first.save
@@ -771,8 +775,11 @@ for (const level of [5, 10]) {
   }
   for (const players of [2, 4]) {
     const game = hedgehogCrossing.create({
-      rng: mulberry32(4), sound: { play: () => {} }, demo: false,
-      hiScore: 0, players,
+      rng: mulberry32(4),
+      sound: { play: () => {} },
+      demo: false,
+      hiScore: 0,
+      players,
     }) as unknown as CoOp
     game.startMode('coop')
     assert.equal(game.seats.length, players)

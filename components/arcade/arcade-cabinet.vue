@@ -2122,9 +2122,13 @@ function tick() {
           level: lastLevel,
         })
         const rankedKey = 'scoreBoard' in game ? game.scoreBoard : undefined
-        if (props.slug === 'brick-bloom' || props.slug === 'hedgehog-crossing') {
+        if (
+          props.slug === 'brick-bloom' ||
+          props.slug === 'hedgehog-crossing'
+        ) {
           brickDailyRank.value =
-            typeof rankedKey === 'string' && (isBrickDailyBoard(rankedKey) || isHedgeDailyBoard(rankedKey))
+            typeof rankedKey === 'string' &&
+            (isBrickDailyBoard(rankedKey) || isHedgeDailyBoard(rankedKey))
               ? rankedKey
               : null
           if (brickDailyRank.value)

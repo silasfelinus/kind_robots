@@ -9,7 +9,11 @@
 
 import type { ArcadeGameMeta, ArcadeGameModule } from './types'
 import { COCOA_MASTERY } from './cocoaCounter/modes'
-import { spectrumBoardKey, isBrickDailyBoard, isHedgeDailyBoard } from './leaderboard'
+import {
+  spectrumBoardKey,
+  isBrickDailyBoard,
+  isHedgeDailyBoard,
+} from './leaderboard'
 import { MASTERY_GOALS } from './pinball/rules/mastery'
 import { GARDEN_MASTERY } from './games/glitchGardenModes'
 import { HOP_MASTERY } from './games/pixelHopModes'

@@ -10,6 +10,7 @@ on:
       - 'stores/memoryEarthStore.ts'
       - 'components/pages/memory-dungeon-sublevel.vue'
       - 'components/memory-dungeon/memory-dungeon-choice-hand.vue'
+      - 'components/memory-dungeon/combat-board.vue'
       - 'components/narrative/kr-choice-hand.vue'
       - 'assets/css/memory-dungeon.css'
       - 'components/memory-dungeon/earth-chronicle.vue'
@@ -20,6 +21,7 @@ on:
       - 'utils/scripts/verifyMemoryWorldBrowser.browser.test.mjs'
       - 'utils/scripts/verifyMemoryChokingBrowser.browser.test.mjs'
       - 'utils/scripts/verifyMemoryEarthPackets.browser.test.mjs'
+      - 'utils/scripts/verifyMemoryCombatObjectives.browser.test.mjs'
       - 'utils/scripts/verifyMemoryWorldOnePlaytest.test.mjs'
       - 'utils/scripts/verifyMemoryDarkRealmPlaytest.test.mjs'
       - 'utils/scripts/memoryWorldPlaytestKit.mjs'
@@ -73,6 +75,9 @@ jobs:
 
       - name: Test rendered Earth packet choices and reloads
         run: node utils/scripts/verifyMemoryEarthPackets.browser.test.mjs
+
+      - name: Test rendered combat objectives, seal and strike confirmation
+        run: node utils/scripts/verifyMemoryCombatObjectives.browser.test.mjs
 
       - name: Preserve browser interruption results
         if: always()

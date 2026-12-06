@@ -79,10 +79,7 @@ try {
         window.__drydockDraws = {}
         const proto = CanvasRenderingContext2D.prototype
         function record(ctx, name, x, y, w, h) {
-          if (
-            !name?.startsWith('drydock-') ||
-            !ctx.canvas.closest('#cabinet')
-          )
+          if (!name?.startsWith('drydock-') || !ctx.canvas.closest('#cabinet'))
             return
           const m = ctx.getTransform()
           const a = new DOMPoint(x, y).matrixTransform(m)
@@ -173,8 +170,7 @@ try {
       })
       await page.waitForFunction(
         () =>
-          window.__drydockDraws['drydock-hull-roll-interior']?.flipped ===
-          true,
+          window.__drydockDraws['drydock-hull-roll-interior']?.flipped === true,
       )
       const bounds = await page.locator('#cabinet canvas').boundingBox()
       assert.ok(bounds && bounds.width > 0 && bounds.height > 0)

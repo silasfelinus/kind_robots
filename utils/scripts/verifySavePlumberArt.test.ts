@@ -9,6 +9,7 @@ import {
   KELPGLASS_DELIVERY_ART,
   PLUMBER_DELIVERY_ART,
   WHARVES_MARKET_ART,
+  UPSTREAM_SKY_DELIVERY_ART,
   parsePlumberKeeperKeys,
   plumberKeeperShareRelative,
 } from '../arcade/games/savePlumberArtDelivery'
@@ -632,6 +633,26 @@ assert.deepEqual(drydockRollInterior(), {
   h: 8 * TILE,
 })
 assert.equal(stagePlate(DRYDOCK_ART.roll), null)
+
+// The Upstream Sky keeper: exact pinned Krea 2 source, opt-in delivery key.
+assert.deepEqual(UPSTREAM_SKY_DELIVERY_ART, {
+  upstreamSky: {
+    path: '/images/arcade/save-the-plumber/level-types/upstream-sky.webp',
+    job: 43441,
+    image: 251350,
+  },
+})
+assert.ok(!parsePlumberKeeperKeys(undefined).includes('upstreamSky'))
+assert.deepEqual(parsePlumberKeeperKeys(['upstreamSky']), ['upstreamSky'])
+assert.equal(
+  plumberKeeperShareRelative(UPSTREAM_SKY_DELIVERY_ART.upstreamSky),
+  'arcade/save-the-plumber/level-types/upstream-sky.webp',
+)
+assert.equal(
+  stagePlate(UPSTREAM_SKY_DELIVERY_ART.upstreamSky.path),
+  null,
+  'headless: code-drawn Upstream Sky map fallback',
+)
 
 console.log(
   'Save the Plumber art: paths, background keying, heroine handoff and fallbacks verified',

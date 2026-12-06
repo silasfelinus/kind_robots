@@ -9,6 +9,7 @@ import { driveWorldOneCourse } from './reportSavePlumberWorldOneTiming'
 import { walkDripGalleries } from './walkSavePlumberDripGalleries'
 import { walkSluiceApproach } from './walkSavePlumberSluiceApproach'
 import { existsSync } from 'node:fs'
+import { UPSTREAM_SKY_DELIVERY_ART } from '../arcade/games/savePlumberArtDelivery'
 import { PlumberCloud } from '../../stores/helpers/plumberCloud'
 import { emptyInput, type ArcadeButton, type InputFrame } from '../arcade/types'
 import {
@@ -113,6 +114,11 @@ for (const map of OVERWORLD) {
   assert.ok(map.plate, `world ${map.world} has a painted plate`)
   assert.ok(existsSync(`public${map.plate}`), `${map.plate} ships`)
 }
+// The Upstream Sky paints its curated keeper (media-hosted, loaded-image fallback).
+const skyMap = OVERWORLD.find((w) => w.special)!
+assert.equal(skyMap.world, SKY_WORLD)
+assert.equal(skyMap.plate, UPSTREAM_SKY_DELIVERY_ART.upstreamSky.path)
+assert.equal(skyMap.clip, null)
 // With every node cleared by both exits, everything is reachable.
 const all = { done: nodes.map((n) => n.id), secrets: nodes.map((n) => n.id) }
 for (const node of nodes) assert.ok(nodeReachable(node.id, all), node.id)

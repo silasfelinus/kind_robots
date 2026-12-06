@@ -147,6 +147,17 @@ export const BULWARK_DELIVERY_ART = {
   },
 } as const satisfies Record<string, PlumberKeeper>
 
+// The Upstream Sky special zone (Conductor GEN2-ROUND-1 gen2-type-upstream-sky,
+// Krea 2 kept 2026-11-02 PT). Painted behind the secret world's overworld map;
+// opt-in like the other later keys so the default background set is unchanged.
+export const UPSTREAM_SKY_DELIVERY_ART = {
+  upstreamSky: {
+    path: `${ROOT}/level-types/upstream-sky.webp`,
+    job: 43441,
+    image: 251350,
+  },
+} as const satisfies Record<string, PlumberKeeper>
+
 export const PLUMBER_DELIVERY_ART = {
   ...BLUEBELL_GEN2_ART,
   ...FOREMAN_DELIVERY_CANDIDATES,
@@ -154,6 +165,7 @@ export const PLUMBER_DELIVERY_ART = {
   ...BONEYARD_DELIVERY_ART,
   ...KELPGLASS_DELIVERY_ART,
   ...BULWARK_DELIVERY_ART,
+  ...UPSTREAM_SKY_DELIVERY_ART,
 } as const
 
 export type BluebellKeeperKey = keyof typeof BLUEBELL_GEN2_ART

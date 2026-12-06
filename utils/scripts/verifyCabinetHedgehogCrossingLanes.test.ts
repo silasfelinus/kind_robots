@@ -823,3 +823,40 @@ console.log('verifyCabinetHedgehogCrossingLanes: ok')
     'Hedgehog Crossing: physical rope sway, cross-lane skaters, persistent banks, orchard apple clock',
   )
 }
+
+// Start from authentic region/finale checkpoints, then use only public game
+// inputs. A six-acorn save is a fixture, not a claim of a full-parade run.
+{
+  type JourneyProbe = Game & {
+    journeyPilot(): InputFrame
+    ending: string|null
+    golden: number[]
+  }
+  for (const level of [13,18,23,28]) {
+    const outcomes:unknown[]=[]
+    let won=false
+    for(const seed of [4,9,17]){
+      const game=play(seed,level) as JourneyProbe
+      let ticks=0
+      for(;ticks<10000&&!game.over&&game.level===level;ticks++)game.update(game.journeyPilot())
+      outcomes.push({seed,ticks,lives:game.lives,level:game.level,home:game.home.filter(Boolean).length,objective:game.special?.delivered})
+      if(game.level>level){won=true;break}
+    }
+    console.log('Hedgehog special crossing legal-input acceptance',level,JSON.stringify(outcomes))
+    assert.ok(won,'complete special crossing '+level+' with genuine input')
+  }
+  for(const secret of [false,true]){
+    let won=false
+    const outcomes:unknown[]=[]
+    for(const seed of [4,9,17]){
+      const game=hedgehogCrossing.create({rng:mulberry32(seed),sound:{play:()=>{}},demo:false,hiScore:0,resume:{v:1,level:31,score:0,lives:4,acorns:0,pantry:{spare:0,time:0,dash:0,lantern:0,sniffer:0},continued:false,golden:secret?[1,2,3,4,5,6]:[]}}) as unknown as JourneyProbe
+      assert.equal(game.level,31)
+      let ticks=0
+      for(;ticks<45000&&!game.over&&!game.ending;ticks++)game.update(game.journeyPilot())
+      outcomes.push({seed,ticks,lives:game.lives,level:game.level,ending:game.ending,homes:game.home.filter(Boolean).length})
+      if(game.ending===(secret?'true':'normal')){won=true;break}
+    }
+    console.log('Hedgehog finale legal-input acceptance',secret?'true':'normal',JSON.stringify(outcomes))
+    assert.ok(won,'complete continuous '+(secret?'Orchard plus Meadow':'Orchard')+' finale')
+  }
+}

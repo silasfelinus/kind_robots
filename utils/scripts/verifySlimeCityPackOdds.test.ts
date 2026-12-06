@@ -5,6 +5,7 @@ import {
   MYTHIC_PACK_ODDS,
   PACK_COST,
   PACK_POOL,
+  type Progression,
   restoreProgression,
 } from '../slimeCity/progression'
 
@@ -28,7 +29,12 @@ assert.equal(odds.slots.length, 3)
 const base = restoreProgression({ meat: 1_000_000, wins: 50 } as never)
 const counts = new Map<string, number>()
 const runs = 20000
-let progress = { ...base, cards: [], opened: 0, legacyUnlocks: true }
+let progress: Progression = {
+  ...base,
+  cards: [],
+  opened: 0,
+  legacyUnlocks: true,
+}
 for (let i = 0; i < runs; i++) {
   const next = buyPack(
     { ...progress, meat: 1_000_000, cards: [] },

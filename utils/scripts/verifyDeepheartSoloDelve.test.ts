@@ -71,7 +71,10 @@ function trace(seed: number, hero: string, aggressive: boolean) {
     assert.deepEqual(state, before)
     if (command.type === 'play') {
       assert.equal(deckSize(next.deck), deckSize(before.deck))
-      assert.equal(next.deck.zones.played.length, before.deck.zones.played.length + 1)
+      assert.equal(
+        next.deck.zones.played.length,
+        before.deck.zones.played.length + 1,
+      )
       assert.equal(next.gold, before.gold)
     }
     if (command.type === 'buy' || command.type === 'take') {
@@ -88,10 +91,12 @@ function trace(seed: number, hero: string, aggressive: boolean) {
     }
     if (command.type === 'evolve') {
       assert.equal(deckSize(next.deck), deckSize(before.deck))
-      const prior = [...before.deck.zones.hand, ...before.deck.zones.draw,
-        ...before.deck.zones.discard, ...before.deck.zones.played].find(
-        (card) => card.id === command.id,
-      )!
+      const prior = [
+        ...before.deck.zones.hand,
+        ...before.deck.zones.draw,
+        ...before.deck.zones.discard,
+        ...before.deck.zones.played,
+      ].find((card) => card.id === command.id)!
       assert.equal(next.deck.xp, before.deck.xp - (prior.tier === 1 ? 3 : 5))
     }
     history.push(command)

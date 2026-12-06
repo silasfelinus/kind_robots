@@ -218,7 +218,9 @@ function apply(
   const state = structuredClone(previous)
   const player = active(state)
   if (command.type === 'hero') {
-    const hero = COMPETITIVE_DELVE_HEROES.find((entry) => entry.id === command.id)!
+    const hero = COMPETITIVE_DELVE_HEROES.find(
+      (entry) => entry.id === command.id,
+    )!
     player.hero = hero.id
     player.deck = deck.create(
       player.id,

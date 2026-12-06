@@ -4,14 +4,14 @@ Conductor deepheart/t-026 partial content increment. Twelve playable Solo Delve 
 
 New solo starts (two cards distinguish each ten-card starter):
 
-| Hero | Extra cards | Prototype emphasis |
-| --- | --- | --- |
-| Idris | Ward, Grave Lantern | protection and draw |
-| Ragna | Strike, Cleave | damage |
-| Vex | Coin, Parry | economy and riposte |
-| Quillon | Focus, Rune Scribe | draw and action chains |
-| Jory | Ward, Scout Ahead | defense and scouting |
-| Gizelle | Coin, Salvage | market economy |
+| Hero    | Extra cards         | Prototype emphasis     |
+| ------- | ------------------- | ---------------------- |
+| Idris   | Ward, Grave Lantern | protection and draw    |
+| Ragna   | Strike, Cleave      | damage                 |
+| Vex     | Coin, Parry         | economy and riposte    |
+| Quillon | Focus, Rune Scribe  | draw and action chains |
+| Jory    | Ward, Scout Ahead   | defense and scouting   |
+| Gizelle | Coin, Salvage       | market economy         |
 
 All portraits already have non-mature cast mappings; no new art jobs or substitute art. The existing hero picker reads DELVE_HEROES, so the additional options appear in Solo Delve without a competing edit to the online board. The competitive draft uses COMPETITIVE_DELVE_HEROES explicitly; do not expand its seeded pool in-place for an existing rules version.
 

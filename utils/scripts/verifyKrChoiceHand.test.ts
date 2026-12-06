@@ -123,6 +123,11 @@ const adopters: Array<[game: string, file: string, pattern: RegExp]> = [
   ],
   ['Checkmate Chaos', 'pages/admin/checkmate-chaos.vue', /<KrChoiceHand/],
   [
+    'Checkmate Chaos draft',
+    'components/checkmate-chaos/checkmate-chaos-draft.vue',
+    /<KrChoiceHand/,
+  ],
+  [
     'Checkmate Chaos story',
     'components/checkmate-chaos/checkmate-chaos-story-console.vue',
     /<KrChoiceHand/,

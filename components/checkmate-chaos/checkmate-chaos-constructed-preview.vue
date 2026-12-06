@@ -3,7 +3,11 @@
     class="flex min-h-0 flex-1 flex-col gap-2 p-2"
     data-testid="chaos-constructed-preview"
   >
-    <div v-if="!preview.match" class="grid min-h-0 flex-1 place-items-center">
+    <CheckmateChaosDraft v-if="preview.draft" />
+    <div
+      v-else-if="!preview.match"
+      class="kr-scroll grid min-h-0 flex-1 place-items-center overflow-y-auto"
+    >
       <div class="w-full max-w-lg space-y-4 rounded-2xl bg-base-200 p-4">
         <p class="text-xl font-bold">
           {{ preview.mode === 'shared' ? 'Shared' : 'Constructed' }}
@@ -30,58 +34,101 @@
           Three public cards. Play one or skip.
         </p>
         <template v-else>
-          <p class="text-sm opacity-70">
-            Choose a saved or starter deck for White; Black uses a starter.
-          </p>
-          <label class="flex items-center justify-between gap-2">
-            White saved deck
-            <select
-              v-model="preview.savedWhiteDeck"
-              class="select select-bordered"
-            >
-              <option value="">Use starter</option>
-              <option
-                v-for="id in Object.keys(collection.snapshot?.decks ?? {})"
-                :key="id"
-                :value="id"
-              >
-                {{ id }}
-              </option>
-            </select>
+          <label class="flex items-center gap-2">
+            <input
+              v-model="preview.useDraft"
+              type="checkbox"
+              class="checkbox checkbox-sm"
+            />
+            Draft from identical private pools
           </label>
           <label
-            v-if="!preview.savedWhiteDeck"
+            v-if="preview.useDraft"
             class="flex items-center justify-between gap-2"
           >
-            White starter
-            <select
-              v-model.number="preview.whiteDeck"
-              class="select select-bordered"
-            >
-              <option
-                v-for="(deck, i) in STARTER_DECKS"
-                :key="deck.id"
-                :value="i"
-              >
-                {{ deck.title }}
-              </option>
-            </select>
+            Draft seed
+            <input
+              v-model.number="preview.draftSeed"
+              type="number"
+              min="0"
+              max="4294967295"
+              class="input input-bordered w-36"
+            />
           </label>
-          <label class="flex items-center justify-between gap-2">
-            Black
-            <select
-              v-model.number="preview.blackDeck"
-              class="select select-bordered"
-            >
-              <option
-                v-for="(deck, i) in STARTER_DECKS"
-                :key="deck.id"
-                :value="i"
+          <template v-else>
+            <p class="text-sm opacity-70">Choose saved or starter decks.</p>
+            <label class="flex items-center justify-between gap-2">
+              White saved deck
+              <select
+                v-model="preview.savedWhiteDeck"
+                class="select select-bordered"
               >
-                {{ deck.title }}
-              </option>
-            </select>
-          </label>
+                <option value="">Use starter</option>
+                <option
+                  v-for="id in Object.keys(collection.snapshot?.decks ?? {})"
+                  :key="id"
+                  :value="id"
+                >
+                  {{ id }}
+                </option>
+              </select>
+            </label>
+            <label
+              v-if="!preview.savedWhiteDeck"
+              class="flex items-center justify-between gap-2"
+            >
+              White starter
+              <select
+                v-model.number="preview.whiteDeck"
+                class="select select-bordered"
+              >
+                <option
+                  v-for="(deck, i) in STARTER_DECKS"
+                  :key="deck.id"
+                  :value="i"
+                >
+                  {{ deck.title }}
+                </option>
+              </select>
+            </label>
+            <label
+              v-if="preview.opponent === 'local'"
+              class="flex items-center justify-between gap-2"
+            >
+              Black saved deck
+              <select
+                v-model="preview.savedBlackDeck"
+                class="select select-bordered"
+              >
+                <option value="">Use starter</option>
+                <option
+                  v-for="id in Object.keys(collection.snapshot?.decks ?? {})"
+                  :key="id"
+                  :value="id"
+                >
+                  {{ id }}
+                </option>
+              </select>
+            </label>
+            <label
+              v-if="preview.opponent === 'cpu' || !preview.savedBlackDeck"
+              class="flex items-center justify-between gap-2"
+            >
+              Black starter
+              <select
+                v-model.number="preview.blackDeck"
+                class="select select-bordered"
+              >
+                <option
+                  v-for="(deck, i) in STARTER_DECKS"
+                  :key="deck.id"
+                  :value="i"
+                >
+                  {{ deck.title }}
+                </option>
+              </select>
+            </label>
+          </template>
         </template>
         <button
           type="button"
@@ -340,6 +387,11 @@ watch(
       !Object.hasOwn(snapshot?.decks ?? {}, preview.savedWhiteDeck)
     )
       preview.savedWhiteDeck = ''
+    if (
+      preview.savedBlackDeck &&
+      !Object.hasOwn(snapshot?.decks ?? {}, preview.savedBlackDeck)
+    )
+      preview.savedBlackDeck = ''
   },
 )
 const missingArt = reactive(new Set<string>())

@@ -12,3 +12,18 @@ No currency changes, rewards, schema migration or public release.
 
 Draft (limited pool) play, expanded seat setup, full device/visual QA and
 online authoritative deck selection remain future implementation work.
+
+## Optional sealed-style draft
+
+Both seats receive the same separately seeded 30-card pool and select 15
+cards independently. No account inventory is consumed or awarded. The
+cheapest feasible completion check rejects picks that could strand the
+remaining deck under the 30-point/two-copy limits. Stable instance IDs
+and expected pick count reject replay and stale picks. The CPU chooses
+from the same private projection, with deterministic scoring and no
+knowledge of the other seat's picks. Local handoff conceals White's picks;
+match seed is independent from draft seed. Both decks validate before
+starting the ordinary Constructed engine. Draft UI pages through four
+illustrated cards at a time. Local play also supports saved Black presets.
+Online seat authorization/validation of draft commands remains part of
+network integration; no online draft API or persistence is introduced.

@@ -11,12 +11,13 @@ import {
   restoreMinefieldRun,
   type MinefieldRun,
 } from './memoryDungeon/minefieldRun'
-import {
-  newHouseProgress,
-  restoreHouseProgress,
-  type HouseProgress,
-} from './memoryDungeon/house'
+import { restoreHouseProgress, type HouseProgress } from './memoryDungeon/house'
 import { houseEpilogueLens } from './memoryDungeon/houseEpilogues'
+import {
+  newParty,
+  restoreParty,
+  type PartyProgress,
+} from './memoryDungeon/party'
 
 export const BRIAR_WIDTH = 8
 export const BRIAR_START = '2,4'
@@ -297,6 +298,7 @@ export interface BriarSave {
   player: string
   attempts: number
   relics: string[]
+  party: PartyProgress
   wildflowers: number
   lanterns: number
   chestClaims: string[]
@@ -334,6 +336,7 @@ export function newBriarSave(): BriarSave {
     player: BRIAR_START,
     attempts: 0,
     relics: [],
+    party: newParty(),
     wildflowers: 0,
     lanterns: 1,
     chestClaims: [],
@@ -477,6 +480,12 @@ export function restoreBriarSave(input: unknown): BriarSave {
     revealed,
     visited,
     sceneChoices,
+    party: restoreParty(saved.party, {
+      sceneChoices,
+      houseChoices: house?.decisions,
+      waveIndex,
+      exploring: saved.wavePhase === 'exploring',
+    }),
     prologueChoice:
       saved.prologueChoice === 'terms' || saved.prologueChoice === 'anchor'
         ? saved.prologueChoice

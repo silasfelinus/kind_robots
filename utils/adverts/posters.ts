@@ -134,6 +134,27 @@ export function advertPlayPath(poster: AdvertPoster): string {
   return `/play${poster.path}`
 }
 
+export function isHighlightPoster(
+  poster: Pick<AdvertPoster, 'slug' | 'name' | 'path'>,
+): boolean {
+  const excluded = [
+    'chessweeper',
+    'mandarin',
+    'mandarin-tutor',
+    'ruler-hooked',
+    'save-the-plumber',
+    'rainbow-princess',
+    'rainbow-bullet-hell-space-princess',
+    'zuzu-ghost-trail',
+    'zuzu-showdown',
+    'zuzu-last-bell',
+  ]
+  return (
+    !excluded.includes(poster.slug) &&
+    !/pinball/i.test(`${poster.slug} ${poster.name} ${poster.path}`)
+  )
+}
+
 type CardInput = {
   label: string
   src: string

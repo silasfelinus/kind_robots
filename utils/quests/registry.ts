@@ -7,12 +7,14 @@ import { DEEPHEART_QUESTS } from './books/deepheart'
 import { PROM_QUESTS } from './books/cometCityAcademy'
 import { TACTICS_QUESTS } from './books/everyVillainTactics'
 import { TAROT_QUESTS } from './books/tarotStudio'
+import { SPACE_COUCH_QUESTS } from './books/gameOfCaptains'
 import type { QuestBook } from './types'
 
 const books: QuestBook[] = [
   PROM_QUESTS,
   TACTICS_QUESTS,
   TAROT_QUESTS,
+  SPACE_COUCH_QUESTS,
   DEEPHEART_QUESTS,
 ]
 

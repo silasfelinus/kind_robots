@@ -164,11 +164,16 @@ assert.deepEqual(sfCityView(psychics, 2).psychic.readBy, [])
 console.log('Superfamous psychic snapshot and simultaneous adjustments: OK')
 
 assert.equal(SF_RELATIONSHIPS.length, 48)
-assert.deepEqual(SF_RELATIONSHIPS.map((profile) => profile.npc).sort(), SF_NPC_DECK.map((npc) => npc.signature).sort())
+assert.deepEqual(
+  SF_RELATIONSHIPS.map((profile) => profile.npc).sort(),
+  SF_NPC_DECK.map((npc) => npc.signature).sort(),
+)
 for (const profile of SF_RELATIONSHIPS) {
   for (const role of ['sidekick', 'love', 'nemesis'] as const) {
     for (const points of [0, 3, 6]) {
-      const players = SF_NPC_DECK.filter((npc) => npc.signature !== profile.npc).slice(0, 2).map((npc) => npc.signature)
+      const players = SF_NPC_DECK.filter((npc) => npc.signature !== profile.npc)
+        .slice(0, 2)
+        .map((npc) => npc.signature)
       const game = sfNewCityGame(91, players)
       const match = game.match
       // A challenge is scheduled for the following round. Resolve the first
@@ -220,18 +225,31 @@ for (const profile of SF_RELATIONSHIPS) {
           threat: { count: 0, warned: false, destroyed: false },
         })
         match.outcomes = [outcome(lane)]
-        if (['two-wins', 'two-ordinary', 'mixed-wins', 'three-wins'].includes(effect.trigger))
+        if (
+          ['two-wins', 'two-ordinary', 'mixed-wins', 'three-wins'].includes(
+            effect.trigger,
+          )
+        )
           match.outcomes.push(outcome('training'))
-        if (effect.trigger === 'three-wins') match.outcomes.push(outcome('research'))
+        if (effect.trigger === 'three-wins')
+          match.outcomes.push(outcome('research'))
         if (effect.trigger === 'armor-win') {
           match.bids[0]![0]!.armor = 0
-          assert.equal(sfCityCommand(game, 0, { type: 'relationship', role }), false)
+          assert.equal(
+            sfCityCommand(game, 0, { type: 'relationship', role }),
+            false,
+          )
           match.bids[0]![0]!.armor = 1
         }
-        if (['two-ordinary', 'mixed-wins', 'three-wins'].includes(effect.trigger)) {
+        if (
+          ['two-ordinary', 'mixed-wins', 'three-wins'].includes(effect.trigger)
+        ) {
           const complete = match.outcomes
           match.outcomes = complete.slice(0, 1)
-          assert.equal(sfCityCommand(game, 0, { type: 'relationship', role }), false)
+          assert.equal(
+            sfCityCommand(game, 0, { type: 'relationship', role }),
+            false,
+          )
           match.outcomes = complete
         }
         const before = match.seats[0]![effect.gain]

@@ -23,6 +23,7 @@ on:
       - 'server/api/checkmate-chaos/collection.get.ts'
       - 'server/api/checkmate-chaos/collection.post.ts'
       - 'utils/scripts/verifyCheckmateChaosCampaigns.test.ts'
+      - 'utils/scripts/verifyCheckmateChaosChallengePlay.test.ts'
       - '.github/workflows/checkmate-chaos-engine.yml'
   push:
     branches: [main]
@@ -47,6 +48,7 @@ on:
       - 'server/api/checkmate-chaos/collection.get.ts'
       - 'server/api/checkmate-chaos/collection.post.ts'
       - 'utils/scripts/verifyCheckmateChaosCampaigns.test.ts'
+      - 'utils/scripts/verifyCheckmateChaosChallengePlay.test.ts'
       - '.github/workflows/checkmate-chaos-engine.yml'
   workflow_dispatch:
 
@@ -99,5 +101,7 @@ jobs:
         run: npx tsx utils/scripts/verifyCheckmateChaosCpu.test.ts
       - name: Complete CPU match simulations
         run: npx tsx utils/scripts/verifyCheckmateChaosCpuMatches.test.ts
+      - name: Campaign challenge execution
+        run: npx tsx utils/scripts/verifyCheckmateChaosChallengePlay.test.ts
       - name: Preserve Chessweeper engine behavior
         run: npm run test:chessweeper-seeded

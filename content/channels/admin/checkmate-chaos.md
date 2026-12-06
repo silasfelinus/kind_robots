@@ -4,7 +4,7 @@ channelKey: admin
 tabKey: checkmate-chaos
 label: Checkmate Chaos
 title: Checkmate Chaos · Private preview
-summary: Chess variants, campaign, puzzles, decks and collection preview.
+summary: Chess battles, adventures and decks.
 icon: kind-icon:cards
 route: /admin/checkmate-chaos
 sort: 90

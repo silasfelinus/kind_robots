@@ -10054,6 +10054,18 @@ export class PlumberRun implements ArcadeGameInstance {
             this.wildwater?.barnacles &&
             this.wildwaterCells.has(row * this.stage.cols + col)
           ) {
+            if (
+              this.stage.code === '2-f' &&
+              !this.highContrast &&
+              drawSprite(
+                g,
+                PLUMBER_ART.prop('bulwark-barnacle-holds'),
+                x + TILE / 2,
+                y + TILE,
+                TILE,
+              )
+            )
+              continue
             g.fillStyle = '#537e7a'
             g.fillRect(x + 3, y, TILE - 4, TILE)
             g.fillStyle = '#c0d4ad'

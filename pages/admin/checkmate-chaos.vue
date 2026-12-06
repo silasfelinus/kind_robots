@@ -27,7 +27,14 @@
       </header-page-bar>
       <div v-if="view === 'home'" class="chaos-launch min-h-0 flex-1">
         <div class="chaos-hero">
-          <img v-if="heroSource" :key="heroSource" :src="heroSource" alt="" class="chaos-hero-art" @error="failedHero = heroSource" />
+          <img
+            v-if="heroSource"
+            :key="heroSource"
+            :src="heroSource"
+            alt=""
+            class="chaos-hero-art"
+            @error="failedHero = heroSource"
+          />
           <div class="chaos-story">
             <p class="text-xs font-bold uppercase tracking-[0.35em]">
               An impossible game of chess
@@ -36,10 +43,30 @@
           </div>
         </div>
         <div class="chaos-console kr-scroll">
-          <div class="flex shrink-0 flex-wrap items-center justify-center gap-2">
-            <button type="button" class="btn btn-sm" :class="{ 'btn-primary': modeGroup === 'battles' }" :aria-pressed="modeGroup === 'battles'" @click="modeGroup = 'battles'">Battles</button>
-            <button type="button" class="btn btn-sm" :class="{ 'btn-primary': modeGroup === 'adventures' }" :aria-pressed="modeGroup === 'adventures'" @click="modeGroup = 'adventures'">Adventures</button>
-            <button type="button" class="btn btn-sm" @click="view = 'settings'">Settings</button>
+          <div
+            class="flex shrink-0 flex-wrap items-center justify-center gap-2"
+          >
+            <button
+              type="button"
+              class="btn btn-sm"
+              :class="{ 'btn-primary': modeGroup === 'battles' }"
+              :aria-pressed="modeGroup === 'battles'"
+              @click="modeGroup = 'battles'"
+            >
+              Battles
+            </button>
+            <button
+              type="button"
+              class="btn btn-sm"
+              :class="{ 'btn-primary': modeGroup === 'adventures' }"
+              :aria-pressed="modeGroup === 'adventures'"
+              @click="modeGroup = 'adventures'"
+            >
+              Adventures
+            </button>
+            <button type="button" class="btn btn-sm" @click="view = 'settings'">
+              Settings
+            </button>
           </div>
           <KrChoiceHand
             :choices="modeChoices"
@@ -244,8 +271,13 @@
       <CheckmateChaosCollection v-else-if="view === 'collection'" />
       <CheckmateChaosDeckBuilder v-else-if="view === 'decks'" />
       <CheckmateChaosStoryConsole v-else-if="view === 'story'" />
-      <section v-else-if="view === 'settings'" class="kr-scroll flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4">
-        <div class="mx-auto w-full max-w-xl space-y-4 rounded-2xl bg-base-200 p-4">
+      <section
+        v-else-if="view === 'settings'"
+        class="kr-scroll flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4"
+      >
+        <div
+          class="mx-auto w-full max-w-xl space-y-4 rounded-2xl bg-base-200 p-4"
+        >
           <p class="text-lg font-bold">Local play settings</p>
           <label class="flex items-center justify-between gap-2">
             Rotate Classic / Chess960 boards
@@ -253,11 +285,26 @@
           </label>
           <label class="flex items-center justify-between gap-2">
             Rotate Constructed / Shared boards
-            <input v-model="constructed.rotate" type="checkbox" class="toggle" />
+            <input
+              v-model="constructed.rotate"
+              type="checkbox"
+              class="toggle"
+            />
           </label>
-          <p class="text-sm opacity-70">Rotation applies to local handoffs. Computer games retain the human's perspective.</p>
-          <button type="button" class="btn btn-sm" @click="refreshArt">Refresh preview artwork</button>
-          <p class="text-sm" role="status">{{ art.busy ? 'Loading artwork…' : Object.keys(art.sources).length + ' artwork links available' }}</p>
+          <p class="text-sm opacity-70">
+            Rotation applies to local handoffs. Computer games retain the
+            human's perspective.
+          </p>
+          <button type="button" class="btn btn-sm" @click="refreshArt">
+            Refresh preview artwork
+          </button>
+          <p class="text-sm" role="status">
+            {{
+              art.busy
+                ? 'Loading artwork…'
+                : Object.keys(art.sources).length + ' artwork links available'
+            }}
+          </p>
         </div>
       </section>
     </template>
@@ -289,10 +336,23 @@ function refreshArt() {
   failedHero.value = ''
   void art.load(true)
 }
-onMounted(() => { void art.load() })
-watch(() => user.isAdmin, (allowed) => { if (allowed) void art.load() })
+onMounted(() => {
+  void art.load()
+})
+watch(
+  () => user.isAdmin,
+  (allowed) => {
+    if (allowed) void art.load()
+  },
+)
 const view = ref<
-  'home' | 'board' | 'collection' | 'constructed' | 'decks' | 'story' | 'settings'
+  | 'home'
+  | 'board'
+  | 'collection'
+  | 'constructed'
+  | 'decks'
+  | 'story'
+  | 'settings'
 >('home')
 watch(
   () => user.isAdmin && view.value === 'board' && preview.cpuTurn,
@@ -347,12 +407,17 @@ const allModeChoices = [
     hint: 'Twelve tactical challenges',
   },
 ]
-const modeChoices = computed(() => allModeChoices
-  .filter((choice) => modeGroup.value === 'adventures' ? ['story', 'puzzles'].includes(choice.id) : !['story', 'puzzles'].includes(choice.id))
-  .map(({ artPath, fallback, ...choice }) => ({
-    ...choice,
-    image: [art.source(artPath), artPath, fallback],
-  })),
+const modeChoices = computed(() =>
+  allModeChoices
+    .filter((choice) =>
+      modeGroup.value === 'adventures'
+        ? ['story', 'puzzles'].includes(choice.id)
+        : !['story', 'puzzles'].includes(choice.id),
+    )
+    .map(({ artPath, fallback, ...choice }) => ({
+      ...choice,
+      image: [art.source(artPath), artPath, fallback],
+    })),
 )
 const glyphs: Record<string, string> = {
   K: '♔',

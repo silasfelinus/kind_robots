@@ -14,6 +14,8 @@ import {
   legalMasks,
   maskAt,
   nextSealColumn,
+  partyCombatMove,
+  partyShiftCells,
   strikeBlocked,
   restoreCombat,
   scout,
@@ -1039,3 +1041,31 @@ for (const roomId of Object.keys(
 console.log(
   'Memory Dungeon combat rooms: aiming, room tools, narration, saves, accessible board and Dark Briar bouts verified',
 )
+
+// Geometry is explicit, bounded, consumes tempo and replays exactly.
+for (let seed = 1; seed <= 32; seed++) {
+  const start = createCombat({ seed, rows: 4, cols: 6, enemy: { name: 'Witness', hp: 40, attack: 1, every: 3 }, playerHp: 9, focus: 3 })
+  const pair = start.cards[0]!.pair
+  const partner = start.cards.findIndex((c,i)=>i!==0 && c.pair===pair)
+  const matched = scout(start,{row:0,col:0},{row:Math.floor(partner/6),col:partner%6})
+  const cells = partyShiftCells(matched,0)
+  const shifted = partyCombatMove(matched,{type:'party-shift',row:0})
+  assert.equal(shifted.turn,matched.turn+1)
+  assert.equal(shifted.enemy.hp,matched.enemy.hp)
+  assert.equal(shifted.cards[0]!.pair,matched.cards[0]!.pair)
+  for (let i=0;i<cells.length;i++) {
+    const from = cells[i]!
+    const to = cells[(i+1)%cells.length]!
+    assert.deepEqual(shifted.cards[to.col], matched.cards[from.col])
+  }
+  assert.deepEqual(restoreCombat(JSON.parse(JSON.stringify(shifted))),{...shifted,log:[]})
+  assert.strictEqual(partyCombatMove(shifted,{type:'party-shift',row:1}),shifted)
+  assert.equal(restoreCombat({...shifted, history: undefined}), null)
+  assert.strictEqual(partyCombatMove(start,{type:'party-shift',row:-1}),start)
+  const imminent = createCombat({ seed, rows:4, cols:4, enemy:{name:'Guard', hp:40, attack:1, every:1}, playerHp:9, focus:3 })
+  const guard = partyCombatMove(imminent,{type:'party-guard'})
+  assert.equal(guard.turn,1)
+  assert.equal(guard.playerHp,imminent.playerHp)
+  assert.deepEqual(restoreCombat(JSON.parse(JSON.stringify(guard))),{...guard,log:[]})
+  assert.strictEqual(partyCombatMove(guard,{type:'party-guard'}),guard)
+}

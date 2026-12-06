@@ -6,6 +6,8 @@ import {
   restoreParty,
   togglePartyRelic,
   partyAidPlan,
+  partyMovePlan,
+  partyWitness,
 } from '../memoryDungeon/party'
 import { grantMemoryRewardOnce } from '../memoryDungeon/encounterRewards'
 import { minefieldRewardKey } from '../memoryDungeon/minefieldRun'
@@ -3936,4 +3938,17 @@ assert.match(
     },
   }
   assert.deepEqual(restoreBriarSave(saved).party, saved.party)
+}
+
+{
+  const evidence = { sceneChoices: { '3,5': 'light', '6,4': 'carry', '3,2': 'offer', '4,3': 'load', '5,4': 'truth', '4,4': 'escort' }, houseChoices: { 'HD-11': 'respect' }, waveIndex: 2, exploring: true }
+  const p = restoreParty({ active: 'vesper', equipped: ['map','ward'], skills: {2:'survey'}, used: [] }, evidence)
+  const fight = startCombatRoom('collector', 42, Array.from({length:8},(_,i)=>'/art-'+i+'.webp')).state
+  assert.match(partyMovePlan(p,evidence,fight,0)?.preview ?? '', /A1 to B1/)
+  assert.equal(partyMovePlan({...p,used:[2]},evidence,fight,0),null)
+  assert.equal(partyMovePlan({...p,equipped:[]},evidence,fight,0),null)
+  assert.equal(partyMovePlan(p,evidence,fight,99),null)
+  assert.equal(partyWitness({...p,active:'pip',equipped:['ledger']},evidence),true)
+  assert.equal(partyWitness({...p,active:'pip',equipped:['ledger']},{...evidence,sceneChoices:{...evidence.sceneChoices,'6,4':'read'}}),false)
+  assert.deepEqual(partyAidPlan({...p,active:'oren',equipped:['manifest'],skills:{2:'record'}},evidence,fight,0,{lanterns:0,wildflowers:0}),{cells:[0],lanterns:0,wildflowers:0})
 }

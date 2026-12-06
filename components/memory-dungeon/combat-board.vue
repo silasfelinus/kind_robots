@@ -149,6 +149,17 @@
       >
         Companion clue · {{ cellName(focus) }}
       </button>
+      <button
+        v-if="partyMove"
+        type="button"
+        class="rounded border border-[#9f875e] px-2 py-1 text-xs"
+        :aria-label="partyMove.label + '. ' + partyMove.preview"
+        :title="partyMove.preview"
+        data-testid="memory-party-move"
+        @click="confirmPartyMove"
+      >
+        {{ partyMove.label }}
+      </button>
     </div>
 
     <div
@@ -227,6 +238,7 @@
         {{ preview.mask.cells.map(cellName).join(', ') }}. Bullseye:
         {{ preview.mask.bullseye.map(cellName).join(', ') || 'none' }}.
       </span>
+      <span v-if="partyMove" class="block" data-testid="memory-party-preview">{{ partyMove.preview }}</span>
       <span v-if="previewProblem" class="font-bold text-[#f3a08f]">{{
         previewProblem
       }}</span>
@@ -263,6 +275,13 @@ const selected = ref<ToolId>('scout')
 const rotation = ref(0)
 const focus = ref<Cell>({ row: 0, col: 0 })
 const cellRefs = new Map<string, HTMLButtonElement>()
+const partyMove = computed(() => world.planPartyMove(focus.value.row))
+function confirmPartyMove() {
+  if (!partyMove.value) return
+  world.usePartyMove(focus.value.row)
+  selected.value = 'scout'
+  rotation.value = 0
+}
 
 const loadout = computed<WeaponId[]>(() =>
   isCombatRoom(world.state.roomId)

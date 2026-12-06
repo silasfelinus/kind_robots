@@ -194,6 +194,8 @@ export type CombatEvent =
   | { type: 'redeal' }
   | { type: 'seal'; col: number }
   | { type: 'rescue'; pairs: number }
+  | { type: 'party-shift'; row: number }
+  | { type: 'party-guard' }
   | { type: 'enemy-attack'; amount: number; blocked: number; playerHp: number }
   | { type: 'victory' }
   | { type: 'defeat' }
@@ -201,6 +203,8 @@ export type CombatEvent =
 export type CombatAction =
   | { type: 'scout'; a: Cell; b: Cell }
   | { type: 'strike'; weaponId: WeaponId; anchor: Cell; rotation: number }
+  | { type: 'party-shift'; row: number }
+  | { type: 'party-guard' }
 
 export type CombatHistory = {
   initialPlayerHp: number
@@ -470,6 +474,44 @@ const live = (state: CombatState, cell: Cell) => {
   return card && card.pair !== null && !card.matched ? card : null
 }
 
+/** The exact cyclic permutation of live slots. Matched cards and obstacles
+ * never move; the player sees the coordinate mapping before confirming. */
+export function partyShiftCells(state: CombatState, row: number): Cell[] {
+  if (!Number.isInteger(row) || row < 0 || row >= state.rows) return []
+  return Array.from({ length: state.cols }, (_, col) => ({ row, col }))
+    .filter((cell) => live(state, cell) !== null)
+}
+
+export function partyCombatMove(
+  state: CombatState,
+  action: Extract<CombatAction, { type: 'party-shift' | 'party-guard' }>,
+): CombatState {
+  if (
+    state.outcome !== 'fighting' ||
+    !state.history ||
+    state.history.actions.some((a) => a.type === 'party-shift' || a.type === 'party-guard')
+  ) return state
+  const cells = action.type === 'party-shift' ? partyShiftCells(state, action.row) : []
+  if (action.type === 'party-shift' && cells.length < 2) return state
+  if (action.type === 'party-guard' && (state.guard >= MAX_GUARD || state.enemy.beatsLeft !== 1)) return state
+  const next = clone(state)
+  next.history!.actions.push({ ...action })
+  if (action.type === 'party-shift') {
+    cells.forEach((cell, i) => {
+      const to = cells[(i + 1) % cells.length]!
+      next.cards[index(next.cols, to)] = { ...state.cards[index(state.cols, cell)]! }
+    })
+    next.log.push({ type: 'party-shift', row: action.row })
+  } else {
+    next.guard = MAX_GUARD
+    next.log.push({ type: 'party-guard' })
+  }
+  // Companion techniques trade tempo for positioning or protection, never
+  // damage or a free turn. A scheduled enemy attack still happens.
+  endTurn(next, false)
+  return next
+}
+
 /**
  * Scout: two cells, the second chosen after seeing the first. A pair matches
  * and hits; a miss shows both and lets the enemy's telegraph advance.
@@ -629,6 +671,8 @@ export function describeEvents(events: CombatEvent[]): string {
     else if (e.type === 'guard') parts.push('Guard raised.')
     else if (e.type === 'stagger') parts.push('The enemy staggers.')
     else if (e.type === 'redeal') parts.push('A fresh board is dealt.')
+    else if (e.type === 'party-shift') parts.push(`Vesper shifts the live cards in row ${e.row + 1}.`)
+    else if (e.type === 'party-guard') parts.push('The Brass Knight raises Guard.')
     else if (e.type === 'seal')
       parts.push(
         `Column ${COLUMNS[e.col]} is sealed against weapons for one action.`,
@@ -735,7 +779,7 @@ export function restoreCombat(input: unknown): CombatState | null {
   ).length
   if (
     matchedPairs > s.turn! * PAIRS_PER_STRIKE ||
-    !hasEarnedSeededBoard(cards, s.seed!, rows, cols, s.turn!)
+    (s.history === undefined && !hasEarnedSeededBoard(cards, s.seed!, rows, cols, s.turn!))
   )
     return null
   const cooldowns: Partial<Record<WeaponId, number>> = {}
@@ -801,6 +845,9 @@ export function restoreCombat(input: unknown): CombatState | null {
           anchor: action.anchor,
           rotation: action.rotation as number,
         })
+      else if (action.type === 'party-shift' && int(action.row, 0, rows - 1))
+        actions.push({ type: 'party-shift', row: action.row as number })
+      else if (action.type === 'party-guard') actions.push({ type: 'party-guard' })
       else return null
     }
     history = {
@@ -821,7 +868,9 @@ export function restoreCombat(input: unknown): CombatState | null {
       const next =
         action.type === 'scout'
           ? scout(replay, action.a, action.b)
-          : strike(replay, action.weaponId, action.anchor, action.rotation)
+          : action.type === 'strike'
+            ? strike(replay, action.weaponId, action.anchor, action.rotation)
+            : partyCombatMove(replay, action)
       if (next.turn !== replay.turn + 1) return null
       replay = next
     }

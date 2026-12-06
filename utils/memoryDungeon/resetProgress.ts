@@ -37,7 +37,8 @@ export const MEMORY_PROGRESS_KEYS = [
 export const MEMORY_RESET_PHRASE = 'RESET'
 
 type ResetStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
-export type MemoryResetResult = 'reset' | 'not-confirmed' | 'unavailable' | 'rollback-failed'
+export type MemoryResetResult =
+  'reset' | 'not-confirmed' | 'unavailable' | 'rollback-failed'
 
 /** Snapshot first. If deletion fails, restore every captured value.
  * A successful reset requires a fresh page so no live Pinia instance

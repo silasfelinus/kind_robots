@@ -154,9 +154,24 @@ try {
           game.cameraY = game.cameraTargetY()
           window.__moonpoolDraws = {}
         }, location)
-        for (const name of names)
-          await page.waitForFunction((name) => window.__moonpoolDraws[name], name)
+        await page.waitForFunction(
+          () => window.__moonpoolDraws['moonpool-lock-wheel'],
+        )
+        console.log(`Moonpool ${width}x${height}: ${location} wheel drawn`)
       }
+      // The timed flight is primarily ground and gates, not masonry blocks.
+      // Stage the sealed lock's actual block roof for the texture assertion.
+      await page.evaluate(() => {
+        const game = window.__plumbers.filter((e) => !e.demo).at(-1).game
+        game.hero.x = 124 * 16 + 8
+        game.hero.y = 5 * 16
+        game.camera = game.cameraTarget()
+        game.cameraY = game.cameraTargetY()
+        window.__moonpoolDraws = {}
+      })
+      await page.waitForFunction(
+        () => window.__moonpoolDraws['moonpool-lock-masonry'],
+      )
       const bounds = await page.locator('#cabinet canvas').boundingBox()
       assert.ok(bounds && bounds.width > 0 && bounds.height > 0)
       assert.ok(bounds.x >= -1 && bounds.x + bounds.width <= width + 1)

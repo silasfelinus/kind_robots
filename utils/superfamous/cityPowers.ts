@@ -18,10 +18,21 @@ import {
   type SfOutcomePowerId,
 } from './outcomePowers'
 
-import { SF_BOARD_POWERS, sfBoardPower, sfBoardTargets, sfApplyBoardPower, type SfBoardPowerId } from './boardPowers'
+import {
+  SF_BOARD_POWERS,
+  sfBoardPower,
+  sfBoardTargets,
+  sfApplyBoardPower,
+  type SfBoardPowerId,
+} from './boardPowers'
 
 export type SfPowerId =
-  SfBoardPowerId | SfOutcomePowerId | 'invisibility' | 'reality' | 'mind-control' | 'salamander'
+  | SfBoardPowerId
+  | SfOutcomePowerId
+  | 'invisibility'
+  | 'reality'
+  | 'mind-control'
+  | 'salamander'
 export type SfPowerFace = 'hero' | 'villain'
 export interface SfPowerCommand {
   type: 'power'
@@ -109,7 +120,9 @@ function available(game: SfCityGame, seat: number, definition: Definition) {
     return false
   if (definition.phase === 'bid') return match.bids[seat] === null
   return (
-    (match.round < 8 || Boolean(sfOutcomePower(definition.id)) || Boolean(sfBoardPower(definition.id))) &&
+    (match.round < 8 ||
+      Boolean(sfOutcomePower(definition.id)) ||
+      Boolean(sfBoardPower(definition.id))) &&
     usage.passedRound !== match.round &&
     !match.rewards.some((reward) => reward.seat === seat) &&
     !match.lastCall.pending.some((visit) => visit.seat === seat) &&
@@ -150,9 +163,20 @@ export function sfCityPowerOptions(
     const boardPower = sfBoardPower(definition.id)
     if (boardPower) {
       const effect = boardPower[face]
-      const description = sfPowerLine(definition.identity)[definition.level - 1]![face]
+      const description = sfPowerLine(definition.identity)[
+        definition.level - 1
+      ]![face]
       for (const target of sfBoardTargets(game, seat, effect))
-        add(description + (target ? ' · ' + (effect.kind === 'training' ? sfActivity(target).stat : sfActivity(target).title) : ''), target)
+        add(
+          description +
+            (target
+              ? ' · ' +
+                (effect.kind === 'training'
+                  ? sfActivity(target).stat
+                  : sfActivity(target).title)
+              : ''),
+          target,
+        )
       continue
     }
     switch (definition.id) {
@@ -257,7 +281,8 @@ export function sfApplyCityPower(
   }
   const boardPower = sfBoardPower(command.power)
   if (boardPower) {
-    if (!sfApplyBoardPower(game, seat, boardPower[usage.face], command.target)) return false
+    if (!sfApplyBoardPower(game, seat, boardPower[usage.face], command.target))
+      return false
     usage.used[command.power] = game.match.round
     return true
   }

@@ -206,7 +206,7 @@ for (const card of SF_GADGET_DECK) {
     const lost = ['contest-loss', 'armor-loss', 'patrol-loss'].includes(trigger)
     game.showings = [{
       id: lane, seat: 0, tokens: 1, armor: 2, stat: 1, die: 1, total: 7,
-      ...(trigger === 'signature-win' ? { signature: 'battle-instinct' as never } : {}),
+      ...(trigger === 'signature-win' ? { signature: 'modular-suit' as const } : {}),
     }]
     game.outcomes = [{
       id: lane, capacity: 1, visited: true, contested: true,

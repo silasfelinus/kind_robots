@@ -1,5 +1,9 @@
 import { randomInt } from 'node:crypto'
-import { claimCollectionAward, collectionAward, type CollectionAwardId } from '../../utils/checkmateChaos/collectionAwards'
+import {
+  claimCollectionAward,
+  collectionAward,
+  type CollectionAwardId,
+} from '../../utils/checkmateChaos/collectionAwards'
 import { createError } from 'h3'
 import {
   COLLECTION_CARDS,
@@ -146,7 +150,11 @@ function decode(payload: string, revision: number): AccountCollection {
     }
   }
   const claimed = value.claimedAwards ?? []
-  if (!Array.isArray(claimed) || claimed.some((id) => !collectionAward(id)) || new Set(claimed).size !== claimed.length) {
+  if (
+    !Array.isArray(claimed) ||
+    claimed.some((id) => !collectionAward(id)) ||
+    new Set(claimed).size !== claimed.length
+  ) {
     throw new Error('Invalid stored award ledger')
   }
   return { ...value, claimedAwards: claimed }
@@ -178,7 +186,11 @@ export async function loadCollection(table: AccountSaveTable, userId: number) {
 }
 
 export function collectionView(account: AccountCollection) {
-  return { state: account.state, decks: account.decks, claimedAwards: account.claimedAwards }
+  return {
+    state: account.state,
+    decks: account.decks,
+    claimedAwards: account.claimedAwards,
+  }
 }
 
 export async function executeCollectionCommand(

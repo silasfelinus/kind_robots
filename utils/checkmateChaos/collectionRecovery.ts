@@ -43,7 +43,8 @@ function parsePending(raw: string): PendingCollectionMutation {
   if (command.kind === 'open') return { ...common, command: { kind: 'open' } }
   if (command.kind === 'claim-award') {
     const award = collectionAward(command.awardId)
-    if (award) return { ...common, command: { kind: 'claim-award', awardId: award.id } }
+    if (award)
+      return { ...common, command: { kind: 'claim-award', awardId: award.id } }
   }
   if (
     command.kind === 'sell' &&

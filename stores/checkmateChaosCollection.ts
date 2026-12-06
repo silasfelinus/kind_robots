@@ -150,7 +150,9 @@ export const useCheckmateChaosCollectionStore = defineStore(
             request.command.kind === 'open'
               ? 'Booster opened.'
               : request.command.kind === 'claim-award'
-                ? 'Award claimed: +' + (response.data.receipt.coins ?? 0) + ' coins.'
+                ? 'Award claimed: +' +
+                  (response.data.receipt.coins ?? 0) +
+                  ' coins.'
                 : 'Sold for ' + (response.data.receipt.coins ?? 0) + ' coins.'
           pending.value = null
         } else if (response.status === 400 || response.status === 409) {

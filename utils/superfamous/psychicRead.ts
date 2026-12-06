@@ -41,8 +41,18 @@ export const SF_PSYCHIC_READERS = [
 ] as const
 type Reader = (typeof SF_PSYCHIC_READERS)[number]
 export const SF_PSYCHIC_CAPSTONES = [
-  { identity: 'psychic-discipline', tier: 3, id: 'checkmate', title: 'Checkmate' },
-  { identity: 'psychic-birthright', tier: 3, id: 'fateweaver', title: 'Fateweaver' },
+  {
+    identity: 'psychic-discipline',
+    tier: 3,
+    id: 'checkmate',
+    title: 'Checkmate',
+  },
+  {
+    identity: 'psychic-birthright',
+    tier: 3,
+    id: 'fateweaver',
+    title: 'Fateweaver',
+  },
 ] as const
 export type SfPsychicCapstone = (typeof SF_PSYCHIC_CAPSTONES)[number]['id']
 
@@ -146,7 +156,13 @@ export function sfPsychicCapstoneOption(
   const face = match.bidFaces[seat] ?? 'hero'
   const cost = face === 'hero' ? 1 : 2
   return player.credits >= cost
-    ? { id: def.id, title: def.title, cost, shift: 2, lanes: capstoneLanes(face) }
+    ? {
+        id: def.id,
+        title: def.title,
+        cost,
+        shift: 2,
+        lanes: capstoneLanes(face),
+      }
     : null
 }
 
@@ -169,11 +185,11 @@ export function sfPsychicCapstoneValid(
     return false
   return power === 'checkmate'
     ? lane === undefined &&
-      target !== undefined &&
-      Number.isInteger(target) &&
-      target >= 0 &&
-      target < match.seats.length &&
-      target !== seat
+        target !== undefined &&
+        Number.isInteger(target) &&
+        target >= 0 &&
+        target < match.seats.length &&
+        target !== seat
     : target === undefined && lane !== undefined && option.lanes.includes(lane)
 }
 
@@ -365,40 +381,56 @@ export function sfPsychicView(
       ? state.snapshot!.flatMap((bids, seat) =>
           seat === request.seat
             ? []
-            : [{
-                seat,
-                tokens: bids.find((bid) => bid.id === request.lanes![0])?.tokens ?? 0,
-              }],
+            : [
+                {
+                  seat,
+                  tokens:
+                    bids.find((bid) => bid.id === request.lanes![0])?.tokens ??
+                    0,
+                },
+              ],
         )
       : []
   return {
     reading,
     option: viewer === null ? null : sfPsychicOption(match, state, viewer),
-    capstone: viewer === null ? null : sfPsychicCapstoneOption(match, state, viewer),
-    read:
-      canRead
-        ? {
-            target: request.target,
-            capstone: request.capstone ?? null,
-            rivals,
-            snapshot:
-              request.capstone === 'fateweaver'
-                ? [{ id: request.lanes![0]!, tokens: rivals.reduce((sum, rival) => sum + rival.tokens, 0) }]
-                : request.capstone === 'checkmate'
-                  ? request.lanes!.map((id) => ({
-                      id,
-                      tokens: state.snapshot![request.target]!.find((bid) => bid.id === id)?.tokens ?? 0,
-                    }))
-                  : state.snapshot![request.target]!.map((bid) => ({ ...bid })),
-            moves: sfPsychicMoves(match, request),
-          }
-        : null,
+    capstone:
+      viewer === null ? null : sfPsychicCapstoneOption(match, state, viewer),
+    read: canRead
+      ? {
+          target: request.target,
+          capstone: request.capstone ?? null,
+          rivals,
+          snapshot:
+            request.capstone === 'fateweaver'
+              ? [
+                  {
+                    id: request.lanes![0]!,
+                    tokens: rivals.reduce(
+                      (sum, rival) => sum + rival.tokens,
+                      0,
+                    ),
+                  },
+                ]
+              : request.capstone === 'checkmate'
+                ? request.lanes!.map((id) => ({
+                    id,
+                    tokens:
+                      state.snapshot![request.target]!.find(
+                        (bid) => bid.id === id,
+                      )?.tokens ?? 0,
+                  }))
+                : state.snapshot![request.target]!.map((bid) => ({ ...bid })),
+          moves: sfPsychicMoves(match, request),
+        }
+      : null,
     readBy:
       match.phase !== 'bid' && viewer !== null
         ? state.requests
-            .filter((entry) =>
-              entry.target === viewer ||
-              (entry.capstone === 'fateweaver' && entry.seat !== viewer),
+            .filter(
+              (entry) =>
+                entry.target === viewer ||
+                (entry.capstone === 'fateweaver' && entry.seat !== viewer),
             )
             .map((entry) => entry.seat)
         : [],

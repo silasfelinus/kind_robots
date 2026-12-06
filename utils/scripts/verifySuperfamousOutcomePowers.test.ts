@@ -114,7 +114,10 @@ for (const definition of SF_OUTCOME_POWERS) {
     }
     if (effect.trigger === 'rival-ordinary') {
       assert.equal(sfCityCommand(game, 0, command), false, 'no rival reward')
-      const rivalLane = lane(target === 'training' ? 'research' : 'training', false)
+      const rivalLane = lane(
+        target === 'training' ? 'research' : 'training',
+        false,
+      )
       rivalLane.grants.push({
         seat: 1,
         ordinary: true,

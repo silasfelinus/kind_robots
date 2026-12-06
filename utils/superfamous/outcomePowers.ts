@@ -1659,22 +1659,27 @@ export function sfOutcomeEligible(
       return targeted.some(
         (lane) =>
           hasOrdinary(lane) &&
-          outcomes.some((other) =>
-            other.id !== lane.id &&
-            other.grants.some((grant) => grant.seat !== seat && grant.ordinary),
+          outcomes.some(
+            (other) =>
+              other.id !== lane.id &&
+              other.grants.some(
+                (grant) => grant.seat !== seat && grant.ordinary,
+              ),
           ),
       )
     case 'recruited-role': {
       if (!face.role) return false
       const current = match.cast.roles[seat]?.[face.role]
       const previous = game.relationships.active[seat]?.[face.role]
-      return Boolean(current && current.npc !== previous?.npc && outcomes.length)
+      return Boolean(
+        current && current.npc !== previous?.npc && outcomes.length,
+      )
     }
     case 'reinforced-role':
       return Boolean(
         face.role &&
-          (match.cast.roles[seat]?.[face.role]?.points ?? 0) >= 3 &&
-          targeted.some(hasOrdinary),
+        (match.cast.roles[seat]?.[face.role]?.points ?? 0) >= 3 &&
+        targeted.some(hasOrdinary),
       )
     case 'repeat-ordinary': {
       const previous = game.news.find(

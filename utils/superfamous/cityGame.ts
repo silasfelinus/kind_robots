@@ -23,7 +23,11 @@ import {
 import type { SfDraftRole, SfRoleInvestment } from './draftCast'
 import { sfEncounterCard } from './draftContent'
 import { sfLastCallCard } from './lastCall'
-import { SF_ACTIVITY_BOARD, type SfDraftStat, type SfActivityId } from './locations'
+import {
+  SF_ACTIVITY_BOARD,
+  type SfDraftStat,
+  type SfActivityId,
+} from './locations'
 import { sfStartingAttributes } from './starter'
 import {
   sfChooseVillainReward,
@@ -269,20 +273,41 @@ export function sfCityCommand(
       return sfApplyCityPower(game, seat, cmd)
     case 'seal':
       if (cmd.readPower !== undefined) {
-        if (!sfPsychicCapstoneValid(
-          match, game.psychic, seat, cmd.readPower, cmd.readTarget, cmd.readLane, cmd.allocations,
-        )) return false
+        if (
+          !sfPsychicCapstoneValid(
+            match,
+            game.psychic,
+            seat,
+            cmd.readPower,
+            cmd.readTarget,
+            cmd.readLane,
+            cmd.allocations,
+          )
+        )
+          return false
       } else if (
         cmd.readLane !== undefined ||
         (cmd.readTarget !== undefined &&
           !sfPsychicRequestValid(
-            match, game.psychic, seat, cmd.readTarget, cmd.allocations,
+            match,
+            game.psychic,
+            seat,
+            cmd.readTarget,
+            cmd.allocations,
           ))
-      ) return false
+      )
+        return false
       if (sfSealDraftBid(match, seat, cmd.allocations, cmd.investment) !== null)
         return false
       if (cmd.readPower !== undefined)
-        sfRecordPsychicCapstone(match, game.psychic, seat, cmd.readPower, cmd.readTarget, cmd.readLane)
+        sfRecordPsychicCapstone(
+          match,
+          game.psychic,
+          seat,
+          cmd.readPower,
+          cmd.readTarget,
+          cmd.readLane,
+        )
       else if (cmd.readTarget !== undefined)
         sfRecordPsychicRequest(match, game.psychic, seat, cmd.readTarget)
       return true
@@ -464,7 +489,9 @@ export function sfCityCpuCommand(
       if (power.kind === 'unarmored') return allocation.armor === 0
       if (power.kind === 'split') return allocations.length >= 2
       if (power.kind === 'sidekick' || power.kind === 'nemesis')
-        return Boolean(view.cast[seat]?.roles.some((role) => role.role === power.kind))
+        return Boolean(
+          view.cast[seat]?.roles.some((role) => role.role === power.kind),
+        )
       if (power.kind === 'threat')
         return (view.threats[power.lane]?.count ?? 0) > 0
       if (power.kind === 'best')
@@ -493,7 +520,9 @@ export function sfCityCpuCommand(
     const capstone = view.psychic.capstone
     if (capstone && !preferredPower && player.credits >= capstone.cost + 1) {
       return {
-        type: 'seal', allocations: powered, investment,
+        type: 'seal',
+        allocations: powered,
+        investment,
         readPower: capstone.id,
         ...(capstone.id === 'checkmate'
           ? { readTarget: (seat + 1) % view.seats.length }

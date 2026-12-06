@@ -142,10 +142,12 @@
         <template v-if="cityView.psychic.read">
           <p>
             <template v-if="cityView.psychic.read.capstone === 'fateweaver'">
-              Fateweaver: original sealed tokens of all rivals at the chosen location.
+              Fateweaver: original sealed tokens of all rivals at the chosen
+              location.
             </template>
             <template v-else>
-              Original sealed tokens of {{ name(cityView.psychic.read.target) }}.
+              Original sealed tokens of
+              {{ name(cityView.psychic.read.target) }}.
             </template>
             Plot Armor and signature choices stay hidden.
           </p>
@@ -154,8 +156,14 @@
               >{{ sfActivity(lane.id).title }}: {{ lane.tokens }}</span
             >
           </div>
-          <div v-if="cityView.psychic.read.rivals.length" class="flex flex-wrap gap-2">
-            <span v-for="rival in cityView.psychic.read.rivals" :key="rival.seat">
+          <div
+            v-if="cityView.psychic.read.rivals.length"
+            class="flex flex-wrap gap-2"
+          >
+            <span
+              v-for="rival in cityView.psychic.read.rivals"
+              :key="rival.seat"
+            >
               {{ name(rival.seat) }}: {{ rival.tokens }}
             </span>
           </div>
@@ -254,19 +262,34 @@
               }}
               {{ power.title }}
             </button>
-            <label v-if="cityView.psychic.option || cityView.psychic.capstone" class="sf-t-xs">
+            <label
+              v-if="cityView.psychic.option || cityView.psychic.capstone"
+              class="sf-t-xs"
+            >
               Psychic ability
               <select v-model="readMode" class="select select-xs">
                 <option :value="null">No read</option>
                 <option v-if="cityView.psychic.option" value="ordinary">
-                  {{ cityView.psychic.option.title }} ({{ cityView.psychic.option.cost }} Credits)
+                  {{ cityView.psychic.option.title }} ({{
+                    cityView.psychic.option.cost
+                  }}
+                  Credits)
                 </option>
-                <option v-if="cityView.psychic.capstone" :value="cityView.psychic.capstone.id">
-                  {{ cityView.psychic.capstone.title }} ({{ cityView.psychic.capstone.cost }} Credits)
+                <option
+                  v-if="cityView.psychic.capstone"
+                  :value="cityView.psychic.capstone.id"
+                >
+                  {{ cityView.psychic.capstone.title }} ({{
+                    cityView.psychic.capstone.cost
+                  }}
+                  Credits)
                 </option>
               </select>
             </label>
-            <label v-if="readMode === 'ordinary' || readMode === 'checkmate'" class="sf-t-xs">
+            <label
+              v-if="readMode === 'ordinary' || readMode === 'checkmate'"
+              class="sf-t-xs"
+            >
               Rival
               <select v-model="readTarget" class="select select-xs">
                 <option :value="null">Choose rival</option>
@@ -285,7 +308,11 @@
               Location
               <select v-model="readLane" class="select select-xs">
                 <option :value="null">Choose location</option>
-                <option v-for="lane in cityView.psychic.capstone?.lanes ?? []" :key="lane" :value="lane">
+                <option
+                  v-for="lane in cityView.psychic.capstone?.lanes ?? []"
+                  :key="lane"
+                  :value="lane"
+                >
                   {{ sfActivity(lane).title }}
                 </option>
               </select>
@@ -802,7 +829,11 @@ function seekReward() {
 }
 function seal() {
   if (!city.value || active.value < 0) return
-  if ((readMode.value === 'ordinary' || readMode.value === 'checkmate') && readTarget.value === null || readMode.value === 'fateweaver' && readLane.value === null) {
+  if (
+    ((readMode.value === 'ordinary' || readMode.value === 'checkmate') &&
+      readTarget.value === null) ||
+    (readMode.value === 'fateweaver' && readLane.value === null)
+  ) {
     warning.value = 'Choose a target for the psychic ability.'
     return
   }

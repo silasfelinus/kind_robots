@@ -172,9 +172,9 @@ function measureRestingHand() {
   })
   const boxes = cards.map((card) => card.getBoundingClientRect())
   const overlapping = boxes.some((box, i) =>
-    boxes.slice(i + 1).some(
-      (next) => box.right > next.left + 1 && next.right > box.left + 1,
-    ),
+    boxes
+      .slice(i + 1)
+      .some((next) => box.right > next.left + 1 && next.right > box.left + 1),
   )
   const hiddenStats = cards.flatMap((card) =>
     [...card.querySelectorAll('.ccf-attack, .ccf-toughness')]

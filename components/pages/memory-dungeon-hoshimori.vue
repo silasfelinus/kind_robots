@@ -41,6 +41,7 @@
           </button>
         </div>
         <div class="md-bar-end">
+          <memory-dungeon-stage-settings />
           <button
             type="button"
             class="btn btn-sm btn-outline"

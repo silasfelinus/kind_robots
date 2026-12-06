@@ -223,4 +223,28 @@ assert.ok(displayPanel.includes('data-testid="memory-music-volume"'))
 assert.ok(displayPanel.includes('data-testid="memory-effects-volume"'))
 assert.ok(displayPanel.includes('data-testid="memory-audio-mute"'))
 
+const stageSettings = readFileSync(
+  'components/memory-dungeon/stage-settings.vue',
+  'utf8',
+)
+assert.ok(stageSettings.includes('<memory-dungeon-display-settings />'))
+assert.ok(stageSettings.includes('dialog?.showModal()'))
+assert.ok(stageSettings.includes('method="dialog"'))
+for (const stage of [
+  'sublevel',
+  'finale-collision',
+  'earth',
+  'sea',
+  'briar-collision',
+  'hoshimori',
+  'earth-collision',
+  'hoshimori-night',
+]) {
+  const component = readFileSync(
+    `components/pages/memory-dungeon-${stage}.vue`,
+    'utf8',
+  )
+  assert.ok(component.includes('<memory-dungeon-stage-settings />'), stage)
+}
+
 console.log('memory display settings and audio: ok')

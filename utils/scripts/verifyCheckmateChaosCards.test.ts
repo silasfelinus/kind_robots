@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict'
+import { createDraft, draftView, pickDraftCard, completeCpuDraft, draftedMatchConfig, canFinishDraft } from '../checkmateChaos/draft'
+import { initialPosition, toFen } from '../checkmateChaos/chess'
+import { createConstructedMatch } from '../checkmateChaos/constructedMatch'
 import {
   CARDS,
   COPY_LIMIT,
@@ -61,3 +64,36 @@ assert.equal(deckCost(['unknown']), null)
 assert.ok(!isLegalDeck(Array(DECK_SIZE).fill('pawn-parade')))
 assert.ok(!isLegalDeck(STARTER_DECKS[0].cards.slice(1)))
 console.log('Checkmate Chaos catalog fixtures passed')
+
+for (const seed of [0, 1, 12345, 0xffffffff]) {
+  const root = createDraft(seed)
+  assert.deepEqual(root, createDraft(seed))
+  assert.deepEqual(draftView(root, 1).options, draftView(root, -1).options)
+  assert.ok(canFinishDraft(root.seats[1]))
+  assert.throws(() => draftedMatchConfig(root, toFen(initialPosition('classic')), 7))
+  let state = root
+  for (let count = 0; count < DECK_SIZE; count++) {
+    const view = draftView(state, 1)
+    const pick = view.options.filter((card) => card.enabled).sort((a, b) => cardById(b.cardId)!.points - cardById(a.cardId)!.points)[0]!
+    const before = JSON.stringify(state)
+    assert.throws(() => pickDraftCard(state, 1, pick.instanceId, count + 1))
+    assert.throws(() => pickDraftCard(state, 1, 'forged', count))
+    const next = pickDraftCard(state, 1, pick.instanceId, count)
+    assert.equal(JSON.stringify(state), before)
+    assert.ok(canFinishDraft(next.seats[1]))
+    assert.throws(() => pickDraftCard(next, 1, pick.instanceId, count + 1))
+    assert.deepEqual(draftView(next, -1).options, draftView(root, -1).options)
+    state = next
+  }
+  assert.equal(draftView(state, -1).otherReady, true)
+  assert.equal(draftView(state, -1).picks.length, 0)
+  assert.ok(!('seats' in draftView(state, -1)))
+  const complete = completeCpuDraft(state, -1)
+  assert.deepEqual(complete, completeCpuDraft(state, -1))
+  const config = draftedMatchConfig(complete, toFen(initialPosition('classic')), 7)
+  assert.ok(isLegalDeck(config.decks[1]) && isLegalDeck(config.decks[-1]))
+  const match = createConstructedMatch(config)
+  assert.equal(match.zones[1].hand.length, 3)
+  assert.equal(match.zones[-1].hand.length, 3)
+}
+console.log('Seeded private drafts: feasible expensive picks, CPU, privacy, replay and match setup passed')

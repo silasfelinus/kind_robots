@@ -1,6 +1,7 @@
 import { computed, ref, shallowRef } from 'vue'
 import { defineStore } from 'pinia'
 import { useCheckmateChaosCollectionStore } from '~/stores/checkmateChaosCollection'
+import { createDraft, draftView, pickDraftCard, completeCpuDraft, draftedMatchConfig, type DraftState } from '~/utils/checkmateChaos/draft'
 import { savedDeckCards } from '~/utils/checkmateChaos/deckBuilder'
 import {
   CATALOG_VERSION,
@@ -61,6 +62,14 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
     const rotate = ref(true)
     const collection = useCheckmateChaosCollectionStore()
     const savedWhiteDeck = ref('')
+    const savedBlackDeck = ref('')
+    const useDraft = ref(false)
+    const draftSeed = ref(12345)
+    const draft = shallowRef<DraftState | null>(null)
+    const draftSeat = ref<Color>(1)
+    const draftHandoff = ref(false)
+    const draftProjection = computed(() => draft.value && !draftHandoff.value
+      ? draftView(draft.value, draftSeat.value) : null)
     const whiteDeck = ref(0)
     const blackDeck = ref(1)
     const selectedCard = ref<string | null>(null)
@@ -218,10 +227,22 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
       cancelCpu()
       clearSelection()
       match.value = null
+      draft.value = null
+      draftHandoff.value = false
+      draftSeat.value = 1
       handoff.value = false
     }
 
     function start() {
+      if (mode.value === 'constructed' && useDraft.value) {
+        if (!Number.isSafeInteger(draftSeed.value) || draftSeed.value < 0 || draftSeed.value > 0xffffffff) {
+          message.value = 'Choose a draft seed between 0 and 4294967295.'
+          return
+        }
+        reset()
+        draft.value = createDraft(draftSeed.value)
+        return
+      }
       const white = STARTER_DECKS[whiteDeck.value]
       const black = STARTER_DECKS[blackDeck.value]
       if (!white || !black) return
@@ -237,6 +258,14 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
           'Saved deck unavailable. Refresh or select a starter deck.'
         return
       }
+      const blackCustom = mode.value === 'constructed' && opponent.value === 'local' && savedBlackDeck.value
+        ? account && !collection.pending && !collection.busy
+          ? savedDeckCards(account.state, account.decks, savedBlackDeck.value) : null
+        : null
+      if (mode.value === 'constructed' && opponent.value === 'local' && savedBlackDeck.value && !blackCustom) {
+        message.value = 'Black saved deck unavailable. Refresh or select a starter.'
+        return
+      }
       reset()
       const config = {
         version: 1 as const,
@@ -250,8 +279,35 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
           ? createSharedMatch({ ...config, poolVersion: SHARED_POOL_VERSION })
           : createConstructedMatch({
               ...config,
-              decks: { 1: custom ?? white.cards, [-1]: black.cards },
+              decks: { 1: custom ?? white.cards, [-1]: blackCustom ?? black.cards },
             })
+    }
+
+    function pickDraft(instanceId: string) {
+      if (!draft.value || draftHandoff.value || !draftProjection.value) return
+      const color = draftSeat.value
+      try {
+        let next = pickDraftCard(draft.value, color, instanceId, draftProjection.value.picks.length)
+        if (draftView(next, color).ready) {
+          if (color === 1 && opponent.value === 'cpu') next = completeCpuDraft(next, -1)
+          if (draftView(next, 1).ready && draftView(next, -1).ready) {
+            match.value = createConstructedMatch(draftedMatchConfig(
+              next, toFen(initialPosition('classic')), Math.floor(Math.random() * 0x100000000),
+            ))
+            draft.value = null
+            draftHandoff.value = false
+            clearSelection()
+            handoff.value = opponent.value === 'local'
+            return
+          }
+          draftSeat.value = -1
+          draftHandoff.value = true
+        }
+        draft.value = next
+        message.value = ''
+      } catch {
+        message.value = 'That pick is unavailable. Choose another card.'
+      }
     }
 
     function openMode(next: 'constructed' | 'shared') {
@@ -376,6 +432,14 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
       rotate,
       whiteDeck,
       savedWhiteDeck,
+      savedBlackDeck,
+      useDraft,
+      draftSeed,
+      draft,
+      draftSeat,
+      draftHandoff,
+      draftProjection,
+      pickDraft,
       blackDeck,
       selectedCard,
       choiceIndex,

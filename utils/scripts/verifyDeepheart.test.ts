@@ -11,7 +11,10 @@ import {
 import { noteFreq, parseLoop, type ArcadeSound } from '../arcade/sound'
 import { parseDeepheartBackup } from '../deepheart/accountBackup'
 import { createSoloDelve } from '../deepheart/deckbuilding/soloDelve'
-import { competitiveRulesFor, DEEPHEART_COMPETITIVE_RULES } from '../deepheart/deckbuilding/competitiveDelve'
+import {
+  competitiveRulesFor,
+  DEEPHEART_COMPETITIVE_RULES,
+} from '../deepheart/deckbuilding/competitiveDelve'
 import { createMatch, applyHumanCommand } from '../multiplayer/match'
 import { DEFAULT_KIT_SETTINGS } from '../playbookKit/settings'
 import { readFileSync, readdirSync } from 'node:fs'
@@ -1496,17 +1499,20 @@ const archive = {
 assert.deepEqual(parseDeepheartBackup(JSON.stringify(archive)), archive)
 const archiveSolo = createSoloDelve(481, 'brannoc')
 for (const rules of [DEEPHEART_COMPETITIVE_RULES, competitiveRulesFor()]) {
-  const local = createMatch({
-    id: 'local-delve-481',
-    game: rules.game,
-    rulesVersion: rules.rulesVersion,
-    contentVersion: rules.contentVersion,
-    seed: 481,
-    seats: [
-      { id: 'human', kind: 'human', userId: 42 },
-      { id: 'cpu-1', kind: 'cpu' },
-    ],
-  }, rules)
+  const local = createMatch(
+    {
+      id: 'local-delve-481',
+      game: rules.game,
+      rulesVersion: rules.rulesVersion,
+      contentVersion: rules.contentVersion,
+      seed: 481,
+      seats: [
+        { id: 'human', kind: 'human', userId: 42 },
+        { id: 'cpu-1', kind: 'cpu' },
+      ],
+    },
+    rules,
+  )
   const command = rules.legalActions(local.state, 'human')[0]!
   const next = applyHumanCommand(local, rules, 42, {
     matchId: local.config.id,
@@ -1520,15 +1526,56 @@ for (const rules of [DEEPHEART_COMPETITIVE_RULES, competitiveRulesFor()]) {
   const source = JSON.stringify({ ...archive, modes })
   assert.deepEqual(parseDeepheartBackup(source, 42).modes, modes)
   assert.throws(() => parseDeepheartBackup(source, 43), /foreign/)
-  const tampered = { ...next.record, state: { ...next.record.state, finished: true } }
-  assert.deepEqual(parseDeepheartBackup(JSON.stringify({ ...archive, modes: { cpu: tampered } }), 42).modes?.cpu, next.record)
-  assert.throws(() => parseDeepheartBackup(JSON.stringify({ ...archive, modes: { cpu: { ...next.record, revision: 99 } } }), 42))
-  assert.throws(() => parseDeepheartBackup(JSON.stringify({ ...archive, modes: { cpu: { ...next.record, config: { ...next.record.config, id: 'online-match' } } } }), 42))
+  const tampered = {
+    ...next.record,
+    state: { ...next.record.state, finished: true },
+  }
+  assert.deepEqual(
+    parseDeepheartBackup(
+      JSON.stringify({ ...archive, modes: { cpu: tampered } }),
+      42,
+    ).modes?.cpu,
+    next.record,
+  )
+  assert.throws(() =>
+    parseDeepheartBackup(
+      JSON.stringify({
+        ...archive,
+        modes: { cpu: { ...next.record, revision: 99 } },
+      }),
+      42,
+    ),
+  )
+  assert.throws(() =>
+    parseDeepheartBackup(
+      JSON.stringify({
+        ...archive,
+        modes: {
+          cpu: {
+            ...next.record,
+            config: { ...next.record.config, id: 'online-match' },
+          },
+        },
+      }),
+      42,
+    ),
+  )
 }
-assert.deepEqual(parseDeepheartBackup(JSON.stringify({ ...archive, modes: { solo: null } })).modes, { solo: null })
+assert.deepEqual(
+  parseDeepheartBackup(JSON.stringify({ ...archive, modes: { solo: null } }))
+    .modes,
+  { solo: null },
+)
 assert.equal(parseDeepheartBackup(JSON.stringify(archive)).modes, undefined)
-assert.throws(() => parseDeepheartBackup(JSON.stringify({ ...archive, modes: { solo: { version: 99 } } })))
-assert.match(readFileSync('stores/deepheartStore.ts', 'utf8'), /parseDeepheartModes\(backup.modes, owner\)/)
+assert.throws(() =>
+  parseDeepheartBackup(
+    JSON.stringify({ ...archive, modes: { solo: { version: 99 } } }),
+  ),
+)
+assert.match(
+  readFileSync('stores/deepheartStore.ts', 'utf8'),
+  /parseDeepheartModes\(backup.modes, owner\)/,
+)
 
 const kitArchive = {
   ...archive,

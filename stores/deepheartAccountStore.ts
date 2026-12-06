@@ -103,7 +103,10 @@ export const useDeepheartAccountStore = defineStore('deepheartAccount', () => {
 
   function restore() {
     if (!signedIn.value || busy.value || !archive.value?.save) return
-    message.value = game.restoreAccount(archive.value.save, user.authenticatedUserId ?? undefined)
+    message.value = game.restoreAccount(
+      archive.value.save,
+      user.authenticatedUserId ?? undefined,
+    )
       ? 'Account saves restored. Choose a delve to continue.'
       : 'Return to the title with no active delve before restoring.'
   }

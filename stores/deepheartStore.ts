@@ -3,7 +3,10 @@ import { computed, ref } from 'vue'
 import { useAchievementStore } from './achievementStore'
 import { usePlaybookKitStore } from './playbookKitStore'
 import { useQuestStore } from './questStore'
-import { parseDeepheartModes, type DeepheartBackup } from '~/utils/deepheart/accountBackup'
+import {
+  parseDeepheartModes,
+  type DeepheartBackup,
+} from '~/utils/deepheart/accountBackup'
 import { achievementsProven } from '~/utils/deepheart/achievements'
 import { modeQuestProgress } from '~/utils/deepheart/modeQuestProgress'
 import { deepheartOnlineQuestCredit } from '~/utils/deepheart/onlineQuestOutcome'
@@ -616,9 +619,14 @@ export const useDeepheartStore = defineStore('deepheart', () => {
     const device = storage()
     let modes
     try {
-      modes = backup.modes === undefined ? undefined : parseDeepheartModes(backup.modes, owner)
+      modes =
+        backup.modes === undefined
+          ? undefined
+          : parseDeepheartModes(backup.modes, owner)
       if (modes && !device) return false
-    } catch { return false }
+    } catch {
+      return false
+    }
     if (backup.kit && !kit().restoreAccount('deepheart', backup.kit))
       return false
     chronicle.value = clone(backup.chronicle)
@@ -632,9 +640,14 @@ export const useDeepheartStore = defineStore('deepheart', () => {
       try {
         for (const mode of ['solo', 'cpu'] as const) {
           if (modes[mode] !== undefined)
-            device.setItem('deepheart-new-mode-v1-' + mode, JSON.stringify(modes[mode]))
+            device.setItem(
+              'deepheart-new-mode-v1-' + mode,
+              JSON.stringify(modes[mode]),
+            )
         }
-      } catch { return false }
+      } catch {
+        return false
+      }
     }
     persistChronicle()
     persistSaves()

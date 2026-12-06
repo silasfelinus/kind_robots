@@ -31,7 +31,9 @@ export default defineEventHandler(async (event) => {
       })
     let payload: string
     try {
-      payload = JSON.stringify(parseDeepheartBackup(JSON.stringify(input.save), user.id))
+      payload = JSON.stringify(
+        parseDeepheartBackup(JSON.stringify(input.save), user.id),
+      )
     } catch {
       throw createError({
         statusCode: 400,

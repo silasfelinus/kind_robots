@@ -35,12 +35,24 @@
           </p>
           <label class="flex items-center justify-between gap-2">
             White saved deck
-            <select v-model="preview.savedWhiteDeck" class="select select-bordered">
+            <select
+              v-model="preview.savedWhiteDeck"
+              class="select select-bordered"
+            >
               <option value="">Use starter</option>
-              <option v-for="id in Object.keys(collection.snapshot?.decks ?? {})" :key="id" :value="id">{{ id }}</option>
+              <option
+                v-for="id in Object.keys(collection.snapshot?.decks ?? {})"
+                :key="id"
+                :value="id"
+              >
+                {{ id }}
+              </option>
             </select>
           </label>
-          <label v-if="!preview.savedWhiteDeck" class="flex items-center justify-between gap-2">
+          <label
+            v-if="!preview.savedWhiteDeck"
+            class="flex items-center justify-between gap-2"
+          >
             White starter
             <select
               v-model.number="preview.whiteDeck"
@@ -78,7 +90,9 @@
         >
           Start match
         </button>
-        <p v-if="preview.message" role="alert" class="text-sm">{{ preview.message }}</p>
+        <p v-if="preview.message" role="alert" class="text-sm">
+          {{ preview.message }}
+        </p>
       </div>
     </div>
     <div
@@ -318,9 +332,16 @@ import { squareName } from '~/utils/chessweeper/chessEngine'
 const preview = useCheckmateChaosConstructedPreviewStore()
 const collection = useCheckmateChaosCollectionStore()
 onMounted(() => collection.load())
-watch(() => collection.snapshot, (snapshot) => {
-  if (preview.savedWhiteDeck && !Object.hasOwn(snapshot?.decks ?? {}, preview.savedWhiteDeck)) preview.savedWhiteDeck = ''
-})
+watch(
+  () => collection.snapshot,
+  (snapshot) => {
+    if (
+      preview.savedWhiteDeck &&
+      !Object.hasOwn(snapshot?.decks ?? {}, preview.savedWhiteDeck)
+    )
+      preview.savedWhiteDeck = ''
+  },
+)
 const missingArt = reactive(new Set<string>())
 watch(
   () => preview.cpuTurn,

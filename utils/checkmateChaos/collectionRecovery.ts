@@ -43,13 +43,27 @@ function parsePending(raw: string): PendingCollectionMutation {
     requestId: value.requestId as string,
     expectedRevision: value.expectedRevision as number,
   }
-  if (command.kind === 'save-deck' && deckIdValid(command.deckId) &&
-    Array.isArray(command.cards) && command.cards.every((id: unknown) => typeof id === 'string') &&
-    isLegalDeck(command.cards)) {
-    return { ...common, command: { kind: 'save-deck', deckId: command.deckId, cards: [...command.cards] } }
+  if (
+    command.kind === 'save-deck' &&
+    deckIdValid(command.deckId) &&
+    Array.isArray(command.cards) &&
+    command.cards.every((id: unknown) => typeof id === 'string') &&
+    isLegalDeck(command.cards)
+  ) {
+    return {
+      ...common,
+      command: {
+        kind: 'save-deck',
+        deckId: command.deckId,
+        cards: [...command.cards],
+      },
+    }
   }
   if (command.kind === 'remove-deck' && deckIdValid(command.deckId)) {
-    return { ...common, command: { kind: 'remove-deck', deckId: command.deckId } }
+    return {
+      ...common,
+      command: { kind: 'remove-deck', deckId: command.deckId },
+    }
   }
   if (command.kind === 'open') return { ...common, command: { kind: 'open' } }
   if (command.kind === 'claim-award') {

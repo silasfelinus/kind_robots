@@ -226,13 +226,15 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
       const black = STARTER_DECKS[blackDeck.value]
       if (!white || !black) return
       const account = collection.snapshot
-      const custom = mode.value === 'constructed' && savedWhiteDeck.value
-        ? account && !collection.pending && !collection.busy
-          ? savedDeckCards(account.state, account.decks, savedWhiteDeck.value)
+      const custom =
+        mode.value === 'constructed' && savedWhiteDeck.value
+          ? account && !collection.pending && !collection.busy
+            ? savedDeckCards(account.state, account.decks, savedWhiteDeck.value)
+            : null
           : null
-        : null
       if (mode.value === 'constructed' && savedWhiteDeck.value && !custom) {
-        message.value = 'Saved deck unavailable. Refresh or select a starter deck.'
+        message.value =
+          'Saved deck unavailable. Refresh or select a starter deck.'
         return
       }
       reset()

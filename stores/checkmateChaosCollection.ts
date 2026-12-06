@@ -15,7 +15,13 @@ import {
   type PendingCollectionMutation as Pending,
 } from '~/utils/checkmateChaos/collectionRecovery'
 
-import { addDeckCard, canAddDeckCard, deckIdValid, removeDeckCard, savedDeckCards } from '~/utils/checkmateChaos/deckBuilder'
+import {
+  addDeckCard,
+  canAddDeckCard,
+  deckIdValid,
+  removeDeckCard,
+  savedDeckCards,
+} from '~/utils/checkmateChaos/deckBuilder'
 import { ownsLegalDeck } from '~/utils/checkmateChaos/collection'
 import type { CollectionAwardId } from '~/utils/checkmateChaos/collectionAwards'
 
@@ -159,14 +165,21 @@ export const useCheckmateChaosCollectionStore = defineStore(
                 ? 'Award claimed: +' +
                   (response.data.receipt.coins ?? 0) +
                   ' coins.'
-                : request.command.kind === 'save-deck' ? 'Deck saved.'
-                  : request.command.kind === 'remove-deck' ? 'Deck removed.'
-                    : 'Sold for ' + (response.data.receipt.coins ?? 0) + ' coins.'
+                : request.command.kind === 'save-deck'
+                  ? 'Deck saved.'
+                  : request.command.kind === 'remove-deck'
+                    ? 'Deck removed.'
+                    : 'Sold for ' +
+                      (response.data.receipt.coins ?? 0) +
+                      ' coins.'
           if (request.command.kind === 'save-deck') {
             editingId.value = request.command.deckId
             draftId.value = request.command.deckId
             draftCards.value = [...request.command.cards]
-          } else if (request.command.kind === 'remove-deck' && editingId.value === request.command.deckId) {
+          } else if (
+            request.command.kind === 'remove-deck' &&
+            editingId.value === request.command.deckId
+          ) {
             resetDraft()
           }
           pending.value = null
@@ -218,7 +231,11 @@ export const useCheckmateChaosCollectionStore = defineStore(
 
     function editDeck(id: string) {
       if (!snapshot.value || busy.value || pending.value) return
-      const cards = savedDeckCards(snapshot.value.state, snapshot.value.decks, id)
+      const cards = savedDeckCards(
+        snapshot.value.state,
+        snapshot.value.decks,
+        id,
+      )
       if (!cards) return
       draftCards.value = cards
       draftId.value = id
@@ -226,8 +243,12 @@ export const useCheckmateChaosCollectionStore = defineStore(
     }
 
     function canAdd(id: string) {
-      return Boolean(snapshot.value && !busy.value && !pending.value &&
-        canAddDeckCard(snapshot.value.state, draftCards.value, id))
+      return Boolean(
+        snapshot.value &&
+        !busy.value &&
+        !pending.value &&
+        canAddDeckCard(snapshot.value.state, draftCards.value, id),
+      )
     }
 
     function addCard(id: string) {
@@ -242,15 +263,25 @@ export const useCheckmateChaosCollectionStore = defineStore(
 
     const canSaveDeck = computed(() => {
       const current = snapshot.value
-      return Boolean(current && !busy.value && !pending.value &&
-        deckIdValid(draftId.value) && ownsLegalDeck(current.state, draftCards.value) &&
+      return Boolean(
+        current &&
+        !busy.value &&
+        !pending.value &&
+        deckIdValid(draftId.value) &&
+        ownsLegalDeck(current.state, draftCards.value) &&
         (editingId.value === draftId.value ||
-          (!Object.hasOwn(current.decks, draftId.value) && Object.keys(current.decks).length < 24)))
+          (!Object.hasOwn(current.decks, draftId.value) &&
+            Object.keys(current.decks).length < 24)),
+      )
     })
 
     async function saveDraft() {
       if (!canSaveDeck.value) return
-      await submit({ kind: 'save-deck', deckId: draftId.value, cards: [...draftCards.value] })
+      await submit({
+        kind: 'save-deck',
+        deckId: draftId.value,
+        cards: [...draftCards.value],
+      })
     }
 
     async function deleteDeck(id: string) {
@@ -259,8 +290,17 @@ export const useCheckmateChaosCollectionStore = defineStore(
     }
 
     return {
-      draftCards, draftId, editingId, resetDraft, editDeck, canAdd, addCard,
-      removeCard, canSaveDeck, saveDraft, deleteDeck,
+      draftCards,
+      draftId,
+      editingId,
+      resetDraft,
+      editDeck,
+      canAdd,
+      addCard,
+      removeCard,
+      canSaveDeck,
+      saveDraft,
+      deleteDeck,
       snapshot,
       pending,
       busy,

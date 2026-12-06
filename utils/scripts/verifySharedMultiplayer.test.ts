@@ -17,6 +17,7 @@ import {
 } from '../gameOfCaptains/multiplayer/localExpedition'
 import { SPACE_COUCH_RULES } from '../gameOfCaptains/multiplayer/expeditionMatch'
 import { expeditionAchievements } from '../gameOfCaptains/multiplayer/expeditionAchievements'
+import { EXPEDITION_REVIEW_DECK, EXPEDITION_REVIEW_LIMIT, buildExpeditionReview } from '../gameOfCaptains/multiplayer/expeditionReview'
 
 interface State {
   order: string[]
@@ -273,3 +274,17 @@ for (const mode of ['cpu', 'hotseat'] as const) {
   }
 }
 assert.throws(() => restoreLocalExpedition('{}'))
+
+assert.equal(new Set(EXPEDITION_REVIEW_DECK.map((card) => card.id)).size, EXPEDITION_REVIEW_DECK.length)
+assert.equal(new Set(EXPEDITION_REVIEW_DECK.map((card) => card.deck)).size, 8)
+for (const card of EXPEDITION_REVIEW_DECK) {
+  for (const kind of ['card', 'art']) {
+    const review = buildExpeditionReview({ kind, cardId: card.id, note: 'Review this.' })
+    assert.ok(review?.description.includes(card.id))
+    assert.ok(review?.description.includes(card.rules))
+  }
+}
+assert.ok(buildExpeditionReview({ kind: 'general', cardId: null, note: 'General feedback.' }))
+assert.equal(buildExpeditionReview({ kind: 'card', cardId: 'unknown', note: 'Review.' }), null)
+assert.equal(buildExpeditionReview({ kind: 'art', cardId: EXPEDITION_REVIEW_DECK[0]!.id, note: ' ' }), null)
+assert.equal(buildExpeditionReview({ kind: 'general', cardId: null, note: 'a'.repeat(EXPEDITION_REVIEW_LIMIT + 1) }), null)

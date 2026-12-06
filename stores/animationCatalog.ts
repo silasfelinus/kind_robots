@@ -1412,6 +1412,18 @@ export const ANIMATION_EFFECTS = [
     generationSafe: true,
     preferredSurface: 'fullscreen',
   },
+  {
+    id: 'salmon-run-falls',
+    label: 'Salmon Run Falls',
+    reveal: 'Sockeye leap a golden-hour cascade while a bear waits at the lip',
+    icon: 'kind-icon:fish',
+    tooltip:
+      'Crimson spawning salmon fight the current, stage in the churn and leap each fall on real arcs; weak jumps bonk the lip and splash back, strong ones clear it, and a bear at the top snatches the odd jumper while spray paints a faint rainbow 🐟 hover to spook the fish, click a fall to send everyone up, open water to release more, the bear to make it swipe or the sky to make the whole run surge',
+    color: '#d1473a',
+    releasedAt: '2026-12-06T14:00:00Z',
+    generationSafe: true,
+    preferredSurface: 'fullscreen',
+  },
 ] as const satisfies readonly AnimationEffectDefinition[]
 
 export type AnimationEffectId = (typeof ANIMATION_EFFECTS)[number]['id']

@@ -6,6 +6,7 @@ import {
   mandarinStyleVariant,
   type MandarinStyleVariant,
 } from './mandarinIllustrationStyle'
+import { isMandarinV2CardDelivered } from './mandarinDeliveredArt'
 
 export const MANDARIN_ILLUSTRATION_RECIPE_VERSION = 'v2'
 export const MANDARIN_ART_DIRECTION_ID = 'modern-chinese-picturebook-v2'
@@ -34,6 +35,12 @@ export type MandarinIllustrationManifestEntry = {
   height: number
   imagePath: string
   imageUrl: string
+  /**
+   * mandarin-tutor/t-032: true only when the reviewed v2 render at `imageUrl` has been
+   * delivered to the media host (see mandarinDeliveredArt.ts). The client must not
+   * request `imageUrl` while this is false.
+   */
+  delivered: boolean
   prompt: string | null
   /**
    * The per-card framing/light/palette/handling/ground draw baked into `prompt`.
@@ -172,6 +179,7 @@ export async function getMandarinIllustrationManifest(): Promise<MandarinIllustr
         height: MANDARIN_ILLUSTRATION_SIZE,
         imagePath,
         imageUrl: imagePath.replace(/^public/, ''),
+        delivered: decision.strategy === 'illustrate' && isMandarinV2CardDelivered(token),
         prompt: decision.strategy === 'illustrate' ? buildMandarinIllustrationPrompt(card) : null,
         styleVariant: decision.strategy === 'illustrate' ? mandarinStyleVariant(token) : null,
       }

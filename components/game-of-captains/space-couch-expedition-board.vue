@@ -91,7 +91,10 @@
                 alt=""
               />
               <button
-                v-if="view.board.phase === 'encounter' && view.status === 'your-turn'"
+                v-if="
+                  view.board.phase === 'encounter' &&
+                  view.status === 'your-turn'
+                "
                 type="button"
                 class="expedition-seat-select"
                 :aria-label="'Send captain alone: ' + name(own.captain)"
@@ -109,7 +112,11 @@
                 alt=""
               />
               <button
-                v-if="own.crew[n - 1] && view.board.phase === 'encounter' && view.status === 'your-turn'"
+                v-if="
+                  own.crew[n - 1] &&
+                  view.board.phase === 'encounter' &&
+                  view.status === 'your-turn'
+                "
                 type="button"
                 class="expedition-seat-select"
                 :disabled="own.crew[n - 1]!.fatigue >= 2"

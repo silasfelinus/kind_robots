@@ -254,7 +254,8 @@ for (const mode of ['cpu', 'hotseat'] as const) {
     assert.equal(match.revision, 13 * count)
     assert.deepEqual(expeditionAchievements(match, match), [])
     assert.equal(
-      awards.filter((code) => code === 'game-of-captains-expedition-finish').length,
+      awards.filter((code) => code === 'game-of-captains-expedition-finish')
+        .length,
       mode === 'cpu' ? 1 : 0,
     )
     if (mode === 'hotseat') assert.deepEqual(awards, [])

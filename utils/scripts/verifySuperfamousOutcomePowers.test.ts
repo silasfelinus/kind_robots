@@ -17,7 +17,7 @@ import {
 import { sfHandCandidates, sfStarterDeal } from '../superfamous/starter'
 import type { SfActivityId, SfActivityOutcome } from '../superfamous/locations'
 
-assert.equal(SF_OUTCOME_POWERS.length, 44)
+assert.equal(SF_OUTCOME_POWERS.length, 63)
 assert.equal(
   new Set(SF_LIVE_POWERS.map((power) => power.identity + ':' + power.level))
     .size,
@@ -105,6 +105,44 @@ for (const definition of SF_OUTCOME_POWERS) {
           choice: effect.target === 'foil' ? 'foil' : 'hijack',
         },
       ]
+    if (effect.trigger === 'role-ordinary' && effect.role) {
+      assert.equal(sfCityCommand(game, 0, command), false, 'missing role')
+      match.cast.roles[0]![effect.role] = {
+        npc: match.cast.deck[0]!,
+        points: 0,
+      }
+    }
+    if (effect.trigger === 'split-bid') {
+      assert.equal(sfCityCommand(game, 0, command), false, 'only one bid')
+      match.bids[0]!.push({
+        id: target === 'training' ? 'patrol' : 'training',
+        tokens: 1,
+        armor: 0,
+      })
+    }
+    if (effect.trigger === 'unarmored') {
+      assert.equal(sfCityCommand(game, 0, command), false, 'Armor committed')
+      match.bids[0]![0]!.armor = 0
+    }
+    if (effect.trigger === 'gear-ordinary') {
+      assert.equal(sfCityCommand(game, 0, command), false, 'no gadget')
+      match.content.inventory[0]!.push('gadget-rescue-harness')
+    }
+    if (effect.trigger === 'repeat-ordinary') {
+      assert.equal(sfCityCommand(game, 0, command), false, 'no prior win')
+      match.round = 8
+      game.news.push({
+        round: 7,
+        destroyed: [],
+        results: [{
+          seat: 0,
+          lane: target,
+          result: 'won',
+          cleared: 0,
+          ordinary: true,
+        }],
+      })
+    }
     if (effect.cost) {
       const available = player[effect.cost]
       player[effect.cost] = 0

@@ -3,6 +3,7 @@ import type { SfCityGame } from './cityGame'
 import type { SfActivityId } from './locations'
 import type { SfPowerLevel } from './powers'
 import { sfDraftTokens } from './draftMatch'
+import type { SfDraftRole } from './draftCast'
 
 export type SfOutcomePowerId =
   | 'pilot-light'
@@ -49,6 +50,25 @@ export type SfOutcomePowerId =
   | 'blood-legacy'
   | 'leviathan'
   | 'grapevine'
+  | 'cape-takes-over'
+  | 'perfect-choreography'
+  | 'perfect-stranger'
+  | 'finish-line'
+  | 'knit-the-city'
+  | 'mirror-world'
+  | 'sacred-geometry'
+  | 'proof-by-contradiction'
+  | 'showstopper'
+  | 'hard-light'
+  | 'cloudform'
+  | 'tidecaller'
+  | 'xenotech'
+  | 'gate-of-return'
+  | 'many-me'
+  | 'featherweight'
+  | 'memory-palace'
+  | 'tidal-mind'
+  | 'emotional-current'
 type Trigger =
   | 'armor-loss'
   | 'loss'
@@ -63,6 +83,11 @@ type Trigger =
   | 'two-ordinary'
   | 'mixed-wins'
   | 'shared-villain'
+  | 'role-ordinary'
+  | 'split-bid'
+  | 'unarmored'
+  | 'gear-ordinary'
+  | 'repeat-ordinary'
 type Resource = 'armor' | 'credits' | 'renown' | 'contribution'
 interface Face {
   trigger: Trigger
@@ -71,6 +96,7 @@ interface Face {
   amount: number
   cost?: 'armor' | 'credits'
   price?: number
+  role?: SfDraftRole
 }
 interface OutcomeDefinition {
   id: SfOutcomePowerId
@@ -983,6 +1009,403 @@ export const SF_OUTCOME_POWERS: readonly OutcomeDefinition[] = [
       price: 1,
     },
   },
+  {
+    id: 'cape-takes-over',
+    identity: 'accident-birthright',
+    level: 3,
+    phase: 'reward',
+    limit: 'game',
+    hero: {
+      trigger: 'role-ordinary',
+      target: 'villain',
+      gain: 'contribution',
+      amount: 3,
+      cost: 'armor',
+      price: 1,
+      role: 'sidekick',
+    },
+    villain: {
+      trigger: 'role-ordinary',
+      target: 'networking',
+      gain: 'renown',
+      amount: 3,
+      cost: 'credits',
+      price: 1,
+      role: 'nemesis',
+    },
+  },
+  {
+    id: 'perfect-choreography',
+    identity: 'mutant-discipline',
+    level: 3,
+    phase: 'reward',
+    limit: 'game',
+    hero: {
+      trigger: 'split-bid',
+      target: 'any',
+      gain: 'armor',
+      amount: 3,
+    },
+    villain: {
+      trigger: 'mixed-wins',
+      target: 'any',
+      gain: 'renown',
+      amount: 3,
+      cost: 'armor',
+      price: 1,
+    },
+  },
+  {
+    id: 'perfect-stranger',
+    identity: 'mutant-social',
+    level: 3,
+    phase: 'reward',
+    limit: 'game',
+    hero: {
+      trigger: 'role-ordinary',
+      target: 'networking',
+      gain: 'renown',
+      amount: 3,
+      cost: 'credits',
+      price: 1,
+      role: 'sidekick',
+    },
+    villain: {
+      trigger: 'role-ordinary',
+      target: 'networking',
+      gain: 'renown',
+      amount: 3,
+      cost: 'credits',
+      price: 1,
+      role: 'nemesis',
+    },
+  },
+  {
+    id: 'finish-line',
+    identity: 'tech-discipline',
+    level: 3,
+    phase: 'reward',
+    limit: 'game',
+    hero: {
+      trigger: 'armor-loss',
+      target: 'training',
+      gain: 'armor',
+      amount: 3,
+    },
+    villain: {
+      trigger: 'loss',
+      target: 'patrol',
+      gain: 'credits',
+      amount: 3,
+    },
+  },
+  {
+    id: 'knit-the-city',
+    identity: 'magic-earth',
+    level: 2,
+    phase: 'reward',
+    limit: 'round',
+    hero: {
+      trigger: 'ordinary',
+      target: 'villain',
+      gain: 'contribution',
+      amount: 1,
+      cost: 'credits',
+      price: 1,
+    },
+    villain: {
+      trigger: 'unarmored',
+      target: 'training',
+      gain: 'renown',
+      amount: 1,
+      cost: 'credits',
+      price: 1,
+    },
+  },
+  {
+    id: 'mirror-world',
+    identity: 'magic-water',
+    level: 3,
+    phase: 'reward',
+    limit: 'game',
+    hero: {
+      trigger: 'role-ordinary',
+      target: 'unknown',
+      gain: 'armor',
+      amount: 3,
+      role: 'sidekick',
+    },
+    villain: {
+      trigger: 'role-ordinary',
+      target: 'unknown',
+      gain: 'renown',
+      amount: 3,
+      cost: 'credits',
+      price: 1,
+      role: 'nemesis',
+    },
+  },
+  {
+    id: 'sacred-geometry',
+    identity: 'magic-discipline',
+    level: 3,
+    phase: 'reward',
+    limit: 'game',
+    hero: {
+      trigger: 'unarmored',
+      target: 'villain',
+      gain: 'contribution',
+      amount: 3,
+    },
+    villain: {
+      trigger: 'unarmored',
+      target: 'patrol',
+      gain: 'renown',
+      amount: 3,
+      cost: 'credits',
+      price: 1,
+    },
+  },
+  {
+    id: 'proof-by-contradiction',
+    identity: 'magic-genius',
+    level: 3,
+    phase: 'reward',
+    limit: 'game',
+    hero: {
+      trigger: 'shared-villain',
+      target: 'any',
+      gain: 'contribution',
+      amount: 3,
+      cost: 'credits',
+      price: 1,
+    },
+    villain: {
+      trigger: 'split-bid',
+      target: 'research',
+      gain: 'renown',
+      amount: 3,
+      cost: 'credits',
+      price: 1,
+    },
+  },
+  {
+    id: 'showstopper',
+    identity: 'magic-social',
+    level: 1,
+    phase: 'reward',
+    limit: 'round',
+    hero: {
+      trigger: 'loss',
+      target: 'networking',
+      gain: 'armor',
+      amount: 1,
+    },
+    villain: {
+      trigger: 'loss',
+      target: 'networking',
+      gain: 'credits',
+      amount: 1,
+    },
+  },
+  {
+    id: 'hard-light',
+    identity: 'alien-fire',
+    level: 2,
+    phase: 'reward',
+    limit: 'round',
+    hero: {
+      trigger: 'ordinary',
+      target: 'villain',
+      gain: 'contribution',
+      amount: 2,
+      cost: 'armor',
+      price: 1,
+    },
+    villain: {
+      trigger: 'armor-win',
+      target: 'any',
+      gain: 'credits',
+      amount: 2,
+    },
+  },
+  {
+    id: 'cloudform',
+    identity: 'alien-air',
+    level: 1,
+    phase: 'reward',
+    limit: 'round',
+    hero: {
+      trigger: 'loss',
+      target: 'patrol',
+      gain: 'armor',
+      amount: 1,
+    },
+    villain: {
+      trigger: 'loss',
+      target: 'research',
+      gain: 'credits',
+      amount: 1,
+    },
+  },
+  {
+    id: 'tidecaller',
+    identity: 'alien-water',
+    level: 1,
+    phase: 'reward',
+    limit: 'round',
+    hero: {
+      trigger: 'cleared',
+      target: 'villain',
+      gain: 'credits',
+      amount: 1,
+    },
+    villain: {
+      trigger: 'contest-win',
+      target: 'research',
+      gain: 'credits',
+      amount: 1,
+    },
+  },
+  {
+    id: 'xenotech',
+    identity: 'alien-genius',
+    level: 1,
+    phase: 'reward',
+    limit: 'round',
+    hero: {
+      trigger: 'gear-ordinary',
+      target: 'training',
+      gain: 'credits',
+      amount: 2,
+    },
+    villain: {
+      trigger: 'gear-ordinary',
+      target: 'research',
+      gain: 'credits',
+      amount: 2,
+    },
+  },
+  {
+    id: 'gate-of-return',
+    identity: 'alien-birthright',
+    level: 2,
+    phase: 'reward',
+    limit: 'round',
+    hero: {
+      trigger: 'unused',
+      target: 'any',
+      gain: 'armor',
+      amount: 2,
+    },
+    villain: {
+      trigger: 'unused',
+      target: 'any',
+      gain: 'credits',
+      amount: 2,
+    },
+  },
+  {
+    id: 'many-me',
+    identity: 'alien-social',
+    level: 2,
+    phase: 'reward',
+    limit: 'round',
+    hero: {
+      trigger: 'split-bid',
+      target: 'villain',
+      gain: 'contribution',
+      amount: 1,
+    },
+    villain: {
+      trigger: 'split-bid',
+      target: 'networking',
+      gain: 'renown',
+      amount: 1,
+      cost: 'credits',
+      price: 1,
+    },
+  },
+  {
+    id: 'featherweight',
+    identity: 'psychic-air',
+    level: 1,
+    phase: 'reward',
+    limit: 'round',
+    hero: {
+      trigger: 'unused',
+      target: 'any',
+      gain: 'armor',
+      amount: 1,
+    },
+    villain: {
+      trigger: 'unused',
+      target: 'any',
+      gain: 'credits',
+      amount: 1,
+    },
+  },
+  {
+    id: 'memory-palace',
+    identity: 'psychic-earth',
+    level: 2,
+    phase: 'reward',
+    limit: 'round',
+    hero: {
+      trigger: 'repeat-ordinary',
+      target: 'patrol',
+      gain: 'armor',
+      amount: 2,
+    },
+    villain: {
+      trigger: 'repeat-ordinary',
+      target: 'research',
+      gain: 'credits',
+      amount: 2,
+    },
+  },
+  {
+    id: 'tidal-mind',
+    identity: 'psychic-water',
+    level: 1,
+    phase: 'reward',
+    limit: 'round',
+    hero: {
+      trigger: 'villain-choice',
+      target: 'foil',
+      gain: 'credits',
+      amount: 1,
+    },
+    villain: {
+      trigger: 'villain-choice',
+      target: 'hijack',
+      gain: 'credits',
+      amount: 1,
+    },
+  },
+  {
+    id: 'emotional-current',
+    identity: 'psychic-water',
+    level: 2,
+    phase: 'reward',
+    limit: 'round',
+    hero: {
+      trigger: 'armor-loss',
+      target: 'any',
+      gain: 'armor',
+      amount: 2,
+      cost: 'credits',
+      price: 1,
+    },
+    villain: {
+      trigger: 'loss',
+      target: 'any',
+      gain: 'credits',
+      amount: 2,
+      cost: 'armor',
+      price: 1,
+    },
+  },
 ]
 
 export function sfOutcomePower(id: string) {
@@ -1056,6 +1479,39 @@ export function sfOutcomeEligible(
       return outcomes.filter(hasOrdinary).length >= 2
     case 'mixed-wins':
       return won.length >= 2 && won.some((lane) => lane.id === 'patrol')
+    case 'role-ordinary':
+      return Boolean(
+        face.role && match.cast.roles[seat]?.[face.role] &&
+        targeted.some(hasOrdinary),
+      )
+    case 'split-bid':
+      return bids.length >= 2 && targeted.some(hasOrdinary)
+    case 'unarmored':
+      return targeted.some(
+        (lane) =>
+          hasOrdinary(lane) &&
+          bids.some((bid) => bid.id === lane.id && bid.armor === 0),
+      )
+    case 'gear-ordinary':
+      return (
+        (match.content.inventory[seat]?.length ?? 0) > 0 &&
+        targeted.some(hasOrdinary)
+      )
+    case 'repeat-ordinary': {
+      const previous = game.news.find(
+        (edition) => edition.round === match.round - 1,
+      )
+      return targeted.some(
+        (lane) =>
+          hasOrdinary(lane) &&
+          previous?.results.some(
+            (result) =>
+              result.seat === seat &&
+              result.lane === lane.id &&
+              result.ordinary,
+          ),
+      )
+    }
     case 'shared-villain': {
       const lane = outcomes.find((entry) => entry.id === 'villain')
       return Boolean(

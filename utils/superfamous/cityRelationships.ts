@@ -17,6 +17,10 @@ type Trigger =
   | 'two-wins'
   | 'unused'
   | 'uncontested'
+  | 'armor-win'
+  | 'two-ordinary'
+  | 'mixed-wins'
+  | 'three-wins'
 type Resource = 'armor' | 'credits' | 'renown'
 type Support = {
   title: string
@@ -259,6 +263,690 @@ export const SF_RELATIONSHIPS: readonly Profile[] = [
       lane: 'last-call',
     },
   },
+  {
+    "npc": "accident-air",
+    "sidekick": {
+      "title": "Formation flight",
+      "trigger": "uncontested",
+      "lane": "patrol",
+      "gain": "armor"
+    },
+    "love": {
+      "title": "A softer landing",
+      "trigger": "armor-loss",
+      "lane": "patrol",
+      "gain": "credits"
+    },
+    "nemesis": {
+      "title": "The falling sky",
+      "lane": "patrol"
+    }
+  },
+  {
+    "npc": "accident-earth",
+    "sidekick": {
+      "title": "Tunnel brace",
+      "trigger": "cleared",
+      "lane": "research",
+      "gain": "armor"
+    },
+    "love": {
+      "title": "Someone to lean on",
+      "trigger": "ordinary",
+      "lane": "last-call",
+      "gain": "renown"
+    },
+    "nemesis": {
+      "title": "The city subsides",
+      "lane": "research"
+    }
+  },
+  {
+    "npc": "accident-water",
+    "sidekick": {
+      "title": "Lifeguard's watch",
+      "trigger": "cleared",
+      "lane": "patrol",
+      "gain": "credits"
+    },
+    "love": {
+      "title": "Below the surface",
+      "trigger": "ordinary",
+      "lane": "unknown",
+      "gain": "armor"
+    },
+    "nemesis": {
+      "title": "The reservoir rises",
+      "lane": "patrol"
+    }
+  },
+  {
+    "npc": "accident-discipline",
+    "sidekick": {
+      "title": "A second to spare",
+      "trigger": "armor-win",
+      "lane": "training",
+      "gain": "armor"
+    },
+    "love": {
+      "title": "Time together",
+      "trigger": "unused",
+      "lane": "any",
+      "gain": "renown"
+    },
+    "nemesis": {
+      "title": "The missing minute",
+      "lane": "training"
+    }
+  },
+  {
+    "npc": "accident-genius",
+    "sidekick": {
+      "title": "Useful catastrophe",
+      "trigger": "loss",
+      "lane": "research",
+      "gain": "armor"
+    },
+    "love": {
+      "title": "Lab partners",
+      "trigger": "two-ordinary",
+      "lane": "any",
+      "gain": "credits"
+    },
+    "nemesis": {
+      "title": "The runaway reaction",
+      "lane": "research"
+    }
+  },
+  {
+    "npc": "accident-birthright",
+    "sidekick": {
+      "title": "Pass the mantle",
+      "trigger": "cleared",
+      "lane": "villain",
+      "gain": "credits"
+    },
+    "love": {
+      "title": "Out of the shadow",
+      "trigger": "ordinary",
+      "lane": "networking",
+      "gain": "renown"
+    },
+    "nemesis": {
+      "title": "The family name",
+      "lane": "villain"
+    }
+  },
+  {
+    "npc": "accident-social",
+    "sidekick": {
+      "title": "Harmonize",
+      "trigger": "two-ordinary",
+      "lane": "any",
+      "gain": "renown"
+    },
+    "love": {
+      "title": "Quiet duet",
+      "trigger": "ordinary",
+      "lane": "last-call",
+      "gain": "armor"
+    },
+    "nemesis": {
+      "title": "The broadcast takeover",
+      "lane": "networking"
+    }
+  },
+  {
+    "npc": "mutant-fire",
+    "sidekick": {
+      "title": "Ember guard",
+      "trigger": "armor-loss",
+      "lane": "villain",
+      "gain": "armor"
+    },
+    "love": {
+      "title": "Remember us",
+      "trigger": "loss",
+      "lane": "patrol",
+      "gain": "renown"
+    },
+    "nemesis": {
+      "title": "The ash eclipse",
+      "lane": "villain"
+    }
+  },
+  {
+    "npc": "mutant-air",
+    "sidekick": {
+      "title": "Eyes overhead",
+      "trigger": "uncontested",
+      "lane": "unknown",
+      "gain": "credits"
+    },
+    "love": {
+      "title": "A nest of our own",
+      "trigger": "ordinary",
+      "lane": "last-call",
+      "gain": "credits"
+    },
+    "nemesis": {
+      "title": "The migration",
+      "lane": "patrol"
+    }
+  },
+  {
+    "npc": "mutant-discipline",
+    "sidekick": {
+      "title": "Four-handed assist",
+      "trigger": "armor-win",
+      "lane": "patrol",
+      "gain": "armor"
+    },
+    "love": {
+      "title": "Shared tempo",
+      "trigger": "mixed-wins",
+      "lane": "any",
+      "gain": "credits"
+    },
+    "nemesis": {
+      "title": "The dance of blades",
+      "lane": "training"
+    }
+  },
+  {
+    "npc": "mutant-genius",
+    "sidekick": {
+      "title": "Contingency plan",
+      "trigger": "loss",
+      "lane": "unknown",
+      "gain": "credits"
+    },
+    "love": {
+      "title": "Let me surprise you",
+      "trigger": "two-wins",
+      "lane": "any",
+      "gain": "renown"
+    },
+    "nemesis": {
+      "title": "The prediction fails",
+      "lane": "research"
+    }
+  },
+  {
+    "npc": "mutant-birthright",
+    "sidekick": {
+      "title": "Shelter under wings",
+      "trigger": "cleared",
+      "lane": "any",
+      "gain": "armor"
+    },
+    "love": {
+      "title": "Unconditional refuge",
+      "trigger": "ordinary",
+      "lane": "unknown",
+      "gain": "renown"
+    },
+    "nemesis": {
+      "title": "The guardian's judgment",
+      "lane": "villain"
+    }
+  },
+  {
+    "npc": "mutant-social",
+    "sidekick": {
+      "title": "Earned trust",
+      "trigger": "ordinary",
+      "lane": "networking",
+      "gain": "credits"
+    },
+    "love": {
+      "title": "No influence needed",
+      "trigger": "loss",
+      "lane": "networking",
+      "gain": "armor"
+    },
+    "nemesis": {
+      "title": "The trust crisis",
+      "lane": "networking"
+    }
+  },
+  {
+    "npc": "tech-fire",
+    "sidekick": {
+      "title": "Cut an exit",
+      "trigger": "cleared",
+      "lane": "training",
+      "gain": "armor"
+    },
+    "love": {
+      "title": "Make a home",
+      "trigger": "ordinary",
+      "lane": "research",
+      "gain": "credits"
+    },
+    "nemesis": {
+      "title": "The foundry lockdown",
+      "lane": "research"
+    }
+  },
+  {
+    "npc": "tech-earth",
+    "sidekick": {
+      "title": "Second pilot",
+      "trigger": "armor-win",
+      "lane": "villain",
+      "gain": "credits"
+    },
+    "love": {
+      "title": "Building something lasting",
+      "trigger": "ordinary",
+      "lane": "training",
+      "gain": "armor"
+    },
+    "nemesis": {
+      "title": "The walking demolition",
+      "lane": "training"
+    }
+  },
+  {
+    "npc": "tech-water",
+    "sidekick": {
+      "title": "Buddy line",
+      "trigger": "armor-loss",
+      "lane": "unknown",
+      "gain": "armor"
+    },
+    "love": {
+      "title": "The safe harbor",
+      "trigger": "ordinary",
+      "lane": "patrol",
+      "gain": "credits"
+    },
+    "nemesis": {
+      "title": "The undertow",
+      "lane": "patrol"
+    }
+  },
+  {
+    "npc": "tech-discipline",
+    "sidekick": {
+      "title": "Coach's eye",
+      "trigger": "ordinary",
+      "lane": "training",
+      "gain": "credits"
+    },
+    "love": {
+      "title": "Recovery day",
+      "trigger": "unused",
+      "lane": "any",
+      "gain": "armor"
+    },
+    "nemesis": {
+      "title": "The final hurdle",
+      "lane": "training"
+    }
+  },
+  {
+    "npc": "tech-birthright",
+    "sidekick": {
+      "title": "Loaner suit",
+      "trigger": "ordinary",
+      "lane": "research",
+      "gain": "armor"
+    },
+    "love": {
+      "title": "Beyond the inheritance",
+      "trigger": "loss",
+      "lane": "networking",
+      "gain": "credits"
+    },
+    "nemesis": {
+      "title": "Hostile takeover",
+      "lane": "networking"
+    }
+  },
+  {
+    "npc": "tech-social",
+    "sidekick": {
+      "title": "Document the rescue",
+      "trigger": "cleared",
+      "lane": "patrol",
+      "gain": "renown"
+    },
+    "love": {
+      "title": "Off the record",
+      "trigger": "uncontested",
+      "lane": "last-call",
+      "gain": "armor"
+    },
+    "nemesis": {
+      "title": "The viral reckoning",
+      "lane": "networking"
+    }
+  },
+  {
+    "npc": "magic-fire",
+    "sidekick": {
+      "title": "Familiar's favor",
+      "trigger": "ordinary",
+      "lane": "unknown",
+      "gain": "armor"
+    },
+    "love": {
+      "title": "Shared hearth",
+      "trigger": "ordinary",
+      "lane": "last-call",
+      "gain": "credits"
+    },
+    "nemesis": {
+      "title": "The spirit collects",
+      "lane": "unknown"
+    }
+  },
+  {
+    "npc": "magic-air",
+    "sidekick": {
+      "title": "Weather chorus",
+      "trigger": "two-wins",
+      "lane": "any",
+      "gain": "credits"
+    },
+    "love": {
+      "title": "Shelter from the storm",
+      "trigger": "armor-loss",
+      "lane": "patrol",
+      "gain": "armor"
+    },
+    "nemesis": {
+      "title": "The storm's eye",
+      "lane": "patrol"
+    }
+  },
+  {
+    "npc": "magic-water",
+    "sidekick": {
+      "title": "Reflect the danger",
+      "trigger": "loss",
+      "lane": "unknown",
+      "gain": "armor"
+    },
+    "love": {
+      "title": "A future together",
+      "trigger": "two-ordinary",
+      "lane": "any",
+      "gain": "renown"
+    },
+    "nemesis": {
+      "title": "The mirror flood",
+      "lane": "unknown"
+    }
+  },
+  {
+    "npc": "magic-discipline",
+    "sidekick": {
+      "title": "Open the gate",
+      "trigger": "cleared",
+      "lane": "villain",
+      "gain": "armor"
+    },
+    "love": {
+      "title": "A pupil teaches",
+      "trigger": "armor-win",
+      "lane": "training",
+      "gain": "credits"
+    },
+    "nemesis": {
+      "title": "The order returns",
+      "lane": "training"
+    }
+  },
+  {
+    "npc": "magic-genius",
+    "sidekick": {
+      "title": "Check the proof",
+      "trigger": "loss",
+      "lane": "research",
+      "gain": "credits"
+    },
+    "love": {
+      "title": "Beautiful contradiction",
+      "trigger": "ordinary",
+      "lane": "unknown",
+      "gain": "credits"
+    },
+    "nemesis": {
+      "title": "The impossible theorem",
+      "lane": "research"
+    }
+  },
+  {
+    "npc": "magic-birthright",
+    "sidekick": {
+      "title": "Protective ward",
+      "trigger": "cleared",
+      "lane": "unknown",
+      "gain": "armor"
+    },
+    "love": {
+      "title": "A tradition of our own",
+      "trigger": "ordinary",
+      "lane": "last-call",
+      "gain": "renown"
+    },
+    "nemesis": {
+      "title": "The ancestral debt",
+      "lane": "unknown"
+    }
+  },
+  {
+    "npc": "alien-air",
+    "sidekick": {
+      "title": "Diplomatic cover",
+      "trigger": "uncontested",
+      "lane": "networking",
+      "gain": "armor"
+    },
+    "love": {
+      "title": "Solid ground together",
+      "trigger": "ordinary",
+      "lane": "training",
+      "gain": "credits"
+    },
+    "nemesis": {
+      "title": "Treaty suspended",
+      "lane": "networking"
+    }
+  },
+  {
+    "npc": "alien-earth",
+    "sidekick": {
+      "title": "Crystal buttress",
+      "trigger": "armor-win",
+      "lane": "villain",
+      "gain": "armor"
+    },
+    "love": {
+      "title": "Ancient patience",
+      "trigger": "unused",
+      "lane": "any",
+      "gain": "credits"
+    },
+    "nemesis": {
+      "title": "The museum awakens",
+      "lane": "unknown"
+    }
+  },
+  {
+    "npc": "alien-water",
+    "sidekick": {
+      "title": "Voices below",
+      "trigger": "ordinary",
+      "lane": "patrol",
+      "gain": "armor"
+    },
+    "love": {
+      "title": "A remembered tide",
+      "trigger": "cleared",
+      "lane": "unknown",
+      "gain": "renown"
+    },
+    "nemesis": {
+      "title": "The drowned city",
+      "lane": "unknown"
+    }
+  },
+  {
+    "npc": "alien-genius",
+    "sidekick": {
+      "title": "Share the tools",
+      "trigger": "ordinary",
+      "lane": "research",
+      "gain": "credits"
+    },
+    "love": {
+      "title": "Teach each other",
+      "trigger": "two-ordinary",
+      "lane": "any",
+      "gain": "armor"
+    },
+    "nemesis": {
+      "title": "The forbidden invention",
+      "lane": "research"
+    }
+  },
+  {
+    "npc": "alien-birthright",
+    "sidekick": {
+      "title": "Rally the exiles",
+      "trigger": "contest-win",
+      "lane": "networking",
+      "gain": "credits"
+    },
+    "love": {
+      "title": "A home without a throne",
+      "trigger": "ordinary",
+      "lane": "last-call",
+      "gain": "armor"
+    },
+    "nemesis": {
+      "title": "The disputed crown",
+      "lane": "networking"
+    }
+  },
+  {
+    "npc": "psychic-fire",
+    "sidekick": {
+      "title": "Mental firebreak",
+      "trigger": "armor-loss",
+      "lane": "any",
+      "gain": "armor"
+    },
+    "love": {
+      "title": "Rest without fear",
+      "trigger": "unused",
+      "lane": "any",
+      "gain": "credits"
+    },
+    "nemesis": {
+      "title": "The waking nightmare",
+      "lane": "villain"
+    }
+  },
+  {
+    "npc": "psychic-air",
+    "sidekick": {
+      "title": "Lift together",
+      "trigger": "uncontested",
+      "lane": "training",
+      "gain": "armor"
+    },
+    "love": {
+      "title": "No weight between us",
+      "trigger": "mixed-wins",
+      "lane": "any",
+      "gain": "armor"
+    },
+    "nemesis": {
+      "title": "Gravity reversed",
+      "lane": "patrol"
+    }
+  },
+  {
+    "npc": "psychic-earth",
+    "sidekick": {
+      "title": "Read the cornerstone",
+      "trigger": "cleared",
+      "lane": "research",
+      "gain": "renown"
+    },
+    "love": {
+      "title": "Stories held gently",
+      "trigger": "ordinary",
+      "lane": "unknown",
+      "gain": "armor"
+    },
+    "nemesis": {
+      "title": "The buried secret",
+      "lane": "research"
+    }
+  },
+  {
+    "npc": "psychic-water",
+    "sidekick": {
+      "title": "Steady the tide",
+      "trigger": "loss",
+      "lane": "networking",
+      "gain": "armor"
+    },
+    "love": {
+      "title": "An evening of calm",
+      "trigger": "ordinary",
+      "lane": "last-call",
+      "gain": "credits"
+    },
+    "nemesis": {
+      "title": "The emotional flood",
+      "lane": "last-call"
+    }
+  },
+  {
+    "npc": "psychic-birthright",
+    "sidekick": {
+      "title": "Warning ahead",
+      "trigger": "loss",
+      "lane": "villain",
+      "gain": "armor"
+    },
+    "love": {
+      "title": "Unwritten tomorrow",
+      "trigger": "three-wins",
+      "lane": "any",
+      "gain": "renown"
+    },
+    "nemesis": {
+      "title": "The prophecy comes due",
+      "lane": "unknown"
+    }
+  },
+  {
+    "npc": "psychic-social",
+    "sidekick": {
+      "title": "Keep the confidence",
+      "trigger": "ordinary",
+      "lane": "networking",
+      "gain": "armor"
+    },
+    "love": {
+      "title": "Without the headlines",
+      "trigger": "uncontested",
+      "lane": "last-call",
+      "gain": "renown"
+    },
+    "nemesis": {
+      "title": "The secret goes public",
+      "lane": "networking"
+    }
+  },
 ]
 export type SfRelationshipCommand =
   { type: 'relationship'; role: SfDraftRole } | { type: 'relationship-pass' }
@@ -311,6 +999,14 @@ function condition(effect: Support) {
       return 'leave an Action Token unspent'
     case 'uncontested':
       return 'win an uncontested bid at ' + lane
+    case 'armor-win':
+      return 'win a contested Armor-backed bid at ' + lane
+    case 'two-ordinary':
+      return 'earn ordinary rewards at two distinct locations'
+    case 'mixed-wins':
+      return 'win Night Patrol and another location'
+    case 'three-wins':
+      return 'win three distinct locations'
   }
 }
 export function sfRelationshipText(
@@ -384,6 +1080,14 @@ function eligible(match: SfDraftMatch, seat: number, effect: Support) {
       )
     case 'uncontested':
       return outcomes.some((lane) => !lane.contested && won(lane))
+    case 'armor-win':
+      return outcomes.some((lane) => lane.contested && won(lane) && bids.some((bid) => bid.id === lane.id && bid.armor > 0))
+    case 'two-ordinary':
+      return outcomes.filter((lane) => lane.grants.some((grant) => grant.seat === seat && grant.ordinary)).length >= 2
+    case 'mixed-wins':
+      return outcomes.filter(won).length >= 2 && outcomes.some((lane) => lane.id === 'patrol' && won(lane))
+    case 'three-wins':
+      return outcomes.filter(won).length >= 3
   }
 }
 export function sfRelationshipOptions(

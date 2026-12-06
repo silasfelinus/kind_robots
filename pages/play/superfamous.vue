@@ -93,4 +93,5 @@ onUnmounted(() => {
   artStore.clear()
   void gameSaves.autosave('superfamous')
 })
+useHead({ title: 'Superfamous' })
 </script>

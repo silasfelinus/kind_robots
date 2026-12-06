@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict'
+import { previewCardChoices } from '../checkmateChaos/previewChoices'
+import { legalVariantTurns } from '../checkmateChaos/legalTurns'
 import { CATALOG_VERSION, STARTER_DECKS } from '../checkmateChaos/cards'
 import { initialPosition, toFen } from '../checkmateChaos/chess'
 import { createPile, drawOne, refillHand } from '../checkmateChaos/cardZones'
@@ -148,3 +150,16 @@ const repeated = applyConstructedTurn(
 assert.deepEqual(repeated.result, { kind: 'draw', reason: 'fivefold' })
 assert.throws(() => applyConstructedTurn(repeated, first))
 console.log('Checkmate Chaos deterministic card-zone and match fixtures passed')
+
+// The local preview groups only actual complete turns for a selected instance.
+for (const instance of root.zones[1].hand) {
+  const choices = previewCardChoices(root.board, instance)
+  const expected = [...legalVariantTurns(root.board, [instance])].filter(
+    (turn) => turn.card?.instanceId === instance.instanceId,
+  )
+  assert.deepEqual(choices.flatMap((choice) => choice.turns), expected)
+  for (const choice of choices) {
+    assert.ok(choice.label)
+    assert.ok(choice.turns.every((turn) => JSON.stringify(turn.card) === JSON.stringify(choice.play)))
+  }
+}

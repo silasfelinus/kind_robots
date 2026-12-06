@@ -586,6 +586,53 @@ console.log(
   'Hedgehog Crossing: continuous Ring Road and Fair, checkpoint retries, Pantry and resume',
 )
 
+// Checkpoint retry preserves the actually collected parade, without minting
+// followers from earlier pickup rows that were missed.
+{
+  const game = hedgehogCrossing.create({
+    rng: mulberry32(4),
+    sound: { play: () => {} },
+    demo: false,
+    hiScore: 0,
+  }) as unknown as {
+    startLevel(n: number): void
+    big: {
+      row: number
+      checkpoint: number
+      time: number
+      lanes: unknown[]
+      followers: { origin?: number }[]
+      picked: Set<number>
+    }
+    lives: number
+    update(f: InputFrame): void
+  }
+  game.startLevel(5)
+  const big = game.big
+  big.lanes = []
+  const forward = emptyInput()
+  forward.held.up = true
+  for (let i = 0; i < 240 && big.checkpoint !== 24; i++) game.update(forward)
+  assert.equal(big.checkpoint, 24)
+  assert.deepEqual(
+    big.followers.map((h) => h.origin),
+    [35, 24],
+  )
+  const lives = game.lives
+  big.time = 1
+  game.update(emptyInput())
+  assert.equal(game.lives, lives - 1)
+  assert.equal(big.row, 24)
+  assert.deepEqual(
+    big.followers.map((h) => h.origin),
+    [35, 24],
+    'the checkpoint restores the two rescued hoglets',
+  )
+  assert.deepEqual([...big.picked], [35, 24])
+  for (let i = 0; i < 9; i++) game.update(forward)
+  assert.equal(big.followers.length, 2, 'no duplicate checkpoint pickup')
+}
+
 // Drive the full 36 rows via the game's input-only pilot, with all fixtures and traffic live.
 for (const level of [5, 10]) {
   let cleared = false
@@ -605,7 +652,9 @@ for (const level of [5, 10]) {
         done: boolean
         pilot(): InputFrame
         tick: number
+        followers: { origin?: number }[]
       }
+      golden: number[]
       update(f: InputFrame): void
       over: boolean
       lives: number
@@ -623,8 +672,11 @@ for (const level of [5, 10]) {
       checkpoint: big.checkpoint,
       lives: game.lives,
       done: big.done,
+      followers: big.followers.length,
+      golden: game.golden.includes(level / 5),
     })
     if (game.pantryOpen && big.done) {
+      assert.equal(game.golden.includes(level / 5), big.followers.length === 3)
       cleared = true
       break
     }

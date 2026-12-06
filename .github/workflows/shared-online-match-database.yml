@@ -3,6 +3,12 @@ on:
   pull_request:
     paths:
       - '.github/workflows/shared-online-match-database.yml'
+      - 'server/api/online-matches/**'
+      - 'server/utils/onlineMatchHttp.ts'
+      - 'server/utils/onlineMatchRequest.ts'
+      - 'server/utils/authGuard.ts'
+      - 'server/api/auth/**'
+      - 'utils/scripts/verifyOnlineMatchHttpDatabase.test.ts'
       - 'server/utils/sharedOnlineMatches.ts'
       - 'server/utils/onlineMatchService.ts'
       - 'server/utils/onlineMatchMemberRemoval.ts'
@@ -59,3 +65,5 @@ jobs:
         run: ./node_modules/.bin/prisma migrate status
       - name: Exercise real match persistence and account purge
         run: npx tsx utils/scripts/verifySharedOnlineMatchDatabase.test.ts
+      - name: Exercise authenticated HTTP match lifecycle
+        run: npx tsx utils/scripts/verifyOnlineMatchHttpDatabase.test.ts

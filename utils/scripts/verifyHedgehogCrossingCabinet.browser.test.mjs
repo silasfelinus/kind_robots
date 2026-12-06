@@ -44,6 +44,58 @@ try {
             path: path.join(shots, name + '-' + width + '.png'),
           })
       }
+      const state = () =>
+        page.evaluate(() => {
+          const game = window.__hedgehogs.filter((e) => !e.demo).at(-1).game
+          return {
+            mode: game.runMode,
+            cursor: game.modeMenu,
+            medalPage: game.medalPage,
+            board: game.scoreBoard,
+          }
+        })
+      const tap = async (key) => {
+        await page.keyboard.down(key)
+        await wait(70)
+        await page.keyboard.up(key)
+        await wait(90)
+      }
+      await page.waitForFunction(
+        () =>
+          window.__hedgehogs.filter((e) => !e.demo).at(-1).game.modeMenu === 0,
+      )
+      await snapshot('mode-selector')
+      await tap('ArrowDown')
+      assert.equal((await state()).cursor, 1)
+      await tap('Space')
+      assert.equal((await state()).mode, 'endless')
+      assert.equal((await state()).board, 'hedgehog-crossing')
+      await snapshot('endless')
+      for (const mode of ['daily', 'classic', 'coop']) {
+        await page.evaluate((mode) => {
+          const game = window.__hedgehogs.filter((e) => !e.demo).at(-1).game
+          if (mode === 'coop') game.seatCount = 4
+          game.startMode(mode)
+        }, mode)
+        assert.equal((await state()).mode, mode)
+        if (mode === 'daily')
+          assert.match((await state()).board, /^hedgehog-crossing-daily-/)
+        await snapshot(mode)
+      }
+      await page.evaluate(() => {
+        const game = window.__hedgehogs.filter((e) => !e.demo).at(-1).game
+        game.startMode('journey')
+        game.modeMenu = 5
+      })
+      await tap('Space')
+      assert.equal((await state()).medalPage, true)
+      await snapshot('medals')
+      await tap('ArrowDown')
+      await snapshot('medals-region-2')
+      await page.evaluate(() => {
+        const game = window.__hedgehogs.filter((e) => !e.demo).at(-1).game
+        game.startMode('journey')
+      })
       for (const level of [
         11, 13, 16, 18, 21, 23, 26, 28, 31, 32, 33, 34, 35, 36,
       ]) {

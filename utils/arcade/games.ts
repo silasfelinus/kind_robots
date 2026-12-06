@@ -9,7 +9,11 @@
 
 import type { ArcadeGameMeta, ArcadeGameModule } from './types'
 import { COCOA_MASTERY } from './cocoaCounter/modes'
-import { spectrumBoardKey, isBrickDailyBoard } from './leaderboard'
+import {
+  spectrumBoardKey,
+  isBrickDailyBoard,
+  isHedgeDailyBoard,
+} from './leaderboard'
 import { MASTERY_GOALS } from './pinball/rules/mastery'
 import { GARDEN_MASTERY } from './games/glitchGardenModes'
 import { HOP_MASTERY } from './games/pixelHopModes'
@@ -301,7 +305,7 @@ export const ARCADE_GAMES: ArcadeGameMeta[] = [
     title: 'Hedgehog Crossing',
     riffsOn: 'Frogger',
     blurb:
-      'Walk a family of hedgehogs home, one at a time: across a busy road of robot traffic, then over a creek of drifting logs and paddling turtles to the five burrows in the hedge. Turtles dive, a fox snoozes in a burrow from level two, and a ladybug visits for a bonus.',
+      'Lead a hedgehog family through six regions, rescue hoglets and unlock the Hidden Meadow. Brave a seeded Endless Hedgerow or Daily Crossing, play Classic, or share burrows in local co-op.',
     howTo: [
       'ARROWS  HOP',
       'A  HOP FORWARD',
@@ -311,11 +315,14 @@ export const ARCADE_GAMES: ArcadeGameMeta[] = [
       'DONT WAKE THE FOX',
       'B  BRISTLE DASH',
       'LEAD HOGLETS HOME',
+      'DAILY AND ENDLESS: RANKED',
+      'CO-OP: SHARE THE BURROWS',
     ],
     width: 280,
     height: 320,
     maxPlausibleScore: 2_000_000,
     titleArt: '/images/arcade/games/hedgehog-crossing-title.webp',
+    maxPlayers: 4,
     accent: '#86efac',
     shelf: 'growing',
     controls: 'Hop, dash',
@@ -1230,6 +1237,8 @@ export const HALL_PREVIEW_GAMES: ArcadeGameMeta[] = PREVIEW_GAMES.filter(
 export function findArcadeGame(slug: string): ArcadeGameMeta | undefined {
   if (isBrickDailyBoard(slug))
     return ARCADE_GAMES.find((g) => g.slug === 'brick-bloom')
+  if (isHedgeDailyBoard(slug))
+    return ARCADE_GAMES.find((g) => g.slug === 'hedgehog-crossing')
   const game =
     ARCADE_GAMES.find((g) => g.slug === slug) ??
     PREVIEW_GAMES.find((g) => g.slug === slug) ??
@@ -1248,6 +1257,7 @@ export function loadArcadeGame(slug: string): Promise<ArcadeGameModule> {
 
 export function isPlausibleScore(slug: string, score: unknown): boolean {
   if (isBrickDailyBoard(slug)) slug = 'brick-bloom'
+  if (isHedgeDailyBoard(slug)) slug = 'hedgehog-crossing'
   const game =
     ARCADE_GAMES.find((entry) => entry.slug === slug) ??
     LINKED_GAMES.find((entry) => entry.slug === slug) ??

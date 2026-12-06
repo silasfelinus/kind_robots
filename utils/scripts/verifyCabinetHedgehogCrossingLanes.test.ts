@@ -955,7 +955,9 @@ console.log('verifyCabinetHedgehogCrossingLanes: ok')
       if (golden) {
         assert.equal(big.done, true)
         assert.deepEqual(
-          big.followers.map((h) => h.origin).sort((a, b) => (a ?? 0) - (b ?? 0)),
+          big.followers
+            .map((h) => h.origin)
+            .sort((a, b) => (a ?? 0) - (b ?? 0)),
           [12, 24, 35],
         )
         earned.push(level / 5)

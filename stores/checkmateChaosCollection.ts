@@ -7,19 +7,20 @@ import {
   sellableCopies,
 } from '~/utils/checkmateChaos/collection'
 
-type Command =
-  { kind: 'open' } | { kind: 'sell'; cardId: string; count: number }
+import {
+  clearPendingMutation,
+  persistPendingMutation,
+  readPendingMutation,
+  type CollectionMutation as Command,
+  type PendingCollectionMutation as Pending,
+} from '~/utils/checkmateChaos/collectionRecovery'
+
 type Snapshot = {
   state: CollectionState
   decks: Record<string, string[]>
 }
 type Reply = Snapshot & {
   receipt: { requestId: string; cards?: string[]; coins?: number }
-}
-type Pending = {
-  requestId: string
-  expectedRevision: number
-  command: Command
 }
 
 export const useCheckmateChaosCollectionStore = defineStore(
@@ -33,6 +34,7 @@ export const useCheckmateChaosCollectionStore = defineStore(
     const message = ref('')
     const revealed = ref<string[]>([])
     let generation = 0
+    let activated = false
 
     watch(
       accountId,
@@ -43,6 +45,7 @@ export const useCheckmateChaosCollectionStore = defineStore(
         busy.value = false
         revealed.value = []
         message.value = ''
+        if (activated && import.meta.client) void load()
       },
       { flush: 'sync' },
     )
@@ -59,13 +62,28 @@ export const useCheckmateChaosCollectionStore = defineStore(
     }
 
     async function load() {
+      activated = true
       if (busy.value || pending.value) return
       if (typeof accountId.value !== 'number' || accountId.value === 10) {
         message.value = 'Sign in to collect cards.'
         return
       }
+      if (import.meta.client) {
+        try {
+          pending.value = readPendingMutation(
+            window.localStorage,
+            accountId.value,
+          )
+          if (pending.value) {
+            message.value = 'An interrupted transaction is ready to recover.'
+            return
+          }
+        } catch {
+          message.value =
+            'Transaction recovery storage unavailable; purchases disabled.'
+        }
+      }
       busy.value = true
-      message.value = ''
       const current = generation
       try {
         const response = await performFetch<Snapshot>(
@@ -87,6 +105,8 @@ export const useCheckmateChaosCollectionStore = defineStore(
       if (busy.value || !pending.value) return
       const current = generation
       const request = pending.value
+      const account = accountId.value
+      if (typeof account !== 'number' || account <= 0 || account === 10) return
       busy.value = true
       message.value = ''
       try {
@@ -94,6 +114,23 @@ export const useCheckmateChaosCollectionStore = defineStore(
           '/api/checkmate-chaos/collection',
           { method: 'POST', body: JSON.stringify(request) },
         )
+        const definitive =
+          (response.success &&
+            response.data?.state &&
+            response.data.receipt?.requestId === request.requestId) ||
+          response.status === 400 ||
+          response.status === 409
+        if (definitive && import.meta.client) {
+          try {
+            clearPendingMutation(
+              window.localStorage,
+              account,
+              request.requestId,
+            )
+          } catch {
+            // The same request remains safe to replay on the next visit.
+          }
+        }
         if (current !== generation) return
         if (
           response.success &&
@@ -126,10 +163,26 @@ export const useCheckmateChaosCollectionStore = defineStore(
     async function submit(command: Command) {
       if (busy.value || pending.value || !snapshot.value) return
       if (typeof accountId.value !== 'number' || accountId.value === 10) return
-      pending.value = {
+      if (!import.meta.client) return
+      const request: Pending = {
         requestId: crypto.randomUUID(),
         expectedRevision: snapshot.value.state.revision,
         command,
+      }
+      try {
+        pending.value = persistPendingMutation(
+          window.localStorage,
+          accountId.value,
+          request,
+        )
+      } catch {
+        message.value =
+          'Unable to save recovery information. No transaction sent.'
+        return
+      }
+      if (pending.value.requestId !== request.requestId) {
+        message.value = 'Recover the existing transaction first.'
+        return
       }
       await retry()
     }

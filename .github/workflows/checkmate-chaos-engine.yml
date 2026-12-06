@@ -13,6 +13,8 @@ on:
       - 'utils/scripts/verifyCheckmateChaosBoardEffects.test.ts'
       - 'utils/scripts/verifyCheckmateChaosVariantTurns.test.ts'
       - 'utils/scripts/verifyCheckmateChaosCollection.test.ts'
+      - 'utils/scripts/verifyCheckmateChaosCollectionRecovery.test.ts'
+      - 'stores/checkmateChaosCollection.ts'
       - 'utils/scripts/verifyCheckmateChaosAccountCollection.test.ts'
       - 'server/utils/checkmateChaosCollection.ts'
       - 'server/api/checkmate-chaos/collection.get.ts'
@@ -32,6 +34,8 @@ on:
       - 'utils/scripts/verifyCheckmateChaosBoardEffects.test.ts'
       - 'utils/scripts/verifyCheckmateChaosVariantTurns.test.ts'
       - 'utils/scripts/verifyCheckmateChaosCollection.test.ts'
+      - 'utils/scripts/verifyCheckmateChaosCollectionRecovery.test.ts'
+      - 'stores/checkmateChaosCollection.ts'
       - 'utils/scripts/verifyCheckmateChaosAccountCollection.test.ts'
       - 'server/utils/checkmateChaosCollection.ts'
       - 'server/api/checkmate-chaos/collection.get.ts'
@@ -79,6 +83,8 @@ jobs:
         run: npx tsx utils/scripts/verifyCheckmateChaosLegalTurns.test.ts
       - name: Constructed match and deterministic replay fixtures
         run: npx tsx utils/scripts/verifyCheckmateChaosConstructed.test.ts
+      - name: Durable collection recovery fixtures
+        run: npx tsx utils/scripts/verifyCheckmateChaosCollectionRecovery.test.ts
       - name: Every card executes for both colors
         run: npx tsx utils/scripts/verifyCheckmateChaosCatalogExecution.test.ts
       - name: Preserve Chessweeper engine behavior

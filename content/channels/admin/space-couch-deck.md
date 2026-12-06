@@ -1,0 +1,21 @@
+---
+contentType: tab
+channelKey: admin
+tabKey: space-couch-deck
+label: Space Couch Deck
+title: Space Couch · Expedition deck review
+summary: Review expedition cards and send feedback to Conductor.
+icon: kind-icon:cards
+route: /admin/game-of-captains
+sort: 178
+requiredRole: ADMIN
+tutorial:
+  title: Expedition deck review
+  body: >-
+    Filter the Space Couch expedition deck by deck, review state or missing
+    artwork, or search for a card by name. Mark each card reviewed and leave
+    feedback, which is filed to Conductor for the next art and copy pass.
+    Front end opens the game itself.
+---
+
+Admin review of the Space Couch expedition deck.

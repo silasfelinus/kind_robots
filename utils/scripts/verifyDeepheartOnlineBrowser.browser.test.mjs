@@ -1,0 +1,148 @@
+import assert from 'node:assert/strict'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { build } from 'esbuild'
+import { compileScript, compileStyle, parse } from '@vue/compiler-sfc'
+import postcss from 'postcss'
+import tailwindcss from '@tailwindcss/postcss'
+import { chromium } from 'playwright'
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
+const entry = [
+  "import { createApp, h } from 'vue'",
+  "import Board from '~/components/deepheart/deepheart-new-modes.vue'",
+  "import Recap from '~/components/deepheart/deepheart-online-recap.vue'",
+  "import { onlineMatchService } from '~/server/utils/onlineMatchService'",
+  "import { DEEPHEART_COMPETITIVE_RULES as rules } from '~/utils/deepheart/deckbuilding/competitiveDelve'",
+  "const rows = new Map()",
+  "const store = { async create(match) { rows.set(match.id, { revision: 0, match: structuredClone(match) }) }, async get(id) { return structuredClone(rows.get(id) ?? null) }, async compareAndSwap(id, revision, match) { if (rows.get(id)?.revision !== revision) return false; rows.set(id, { revision: revision + 1, match: structuredClone(match) }); return true }, async list() { return [...rows.values()].map(row => structuredClone(row)) } }",
+  "const service = onlineMatchService(store, () => rules)",
+  "window.__matchRequest = async (url, options) => { const parsed = new URL(url, location.origin); const id = parsed.searchParams.get('id'); if (parsed.pathname.endsWith('/friends')) return []; if (!options.body) return id ? service.get(id, 1, Number(parsed.searchParams.get('since') ?? 0)) : service.list(1); const body = JSON.parse(options.body); if (body.action === 'create') return service.create('browser-match', body.game, 1, body.opponents, 42); if (body.action === 'start') return service.start(body.id, 1); if (body.action === 'command') return service.command(body.id, 1, body); throw Error('Unexpected action: ' + body.action) }",
+  "const app = createApp({ render: () => h(Board, { mode: 'online' }) })",
+  "app.component('DeepheartOnlineRecap', Recap)",
+  "app.mount('#app')",
+].join('\n')
+
+const scopedStyles = []
+const bundle = await build({
+  stdin: { contents: entry, resolveDir: root, loader: 'ts' },
+  bundle: true,
+  write: false,
+  format: 'iife',
+  define: {
+    'import.meta.client': 'true',
+    'import.meta.server': 'false',
+    'process.env.NODE_ENV': '"production"',
+  },
+  plugins: [{
+    name: 'deepheart-online-browser',
+    setup(builder) {
+      builder.onLoad({ filter: /\.vue$/, namespace: 'file' }, ({ path: filename }) => {
+        const { descriptor, errors } = parse(readFileSync(filename, 'utf8'), { filename })
+        assert.deepEqual(errors, [])
+        const id = 'data-v-' + scopedStyles.length
+        const script = compileScript(descriptor, { id, inlineTemplate: true, genDefaultAs: '__sfc__' })
+        for (const style of descriptor.styles) {
+          const compiled = compileStyle({ source: style.content, filename, id, scoped: style.scoped })
+          assert.deepEqual(compiled.errors, [])
+          scopedStyles.push(compiled.code)
+        }
+        return { contents: script.content + '\n__sfc__.__scopeId = ' + JSON.stringify(id) + '\nexport default __sfc__', loader: 'ts', resolveDir: path.dirname(filename) }
+      })
+      builder.onResolve({ filter: /^~\/stores\/(deepheartStore|userStore|utils)$/ }, ({ path: name }) => ({ path: name, namespace: 'account-fixture' }))
+      builder.onLoad({ filter: /.*/, namespace: 'account-fixture' }, ({ path: name }) => ({
+        contents: name.endsWith('/userStore')
+          ? 'export function useUserStore() { return { authenticatedUserId: 1, async initialize() {} } }'
+          : name.endsWith('/deepheartStore')
+            ? 'export function useDeepheartStore() { return { readModeSave() { return null }, writeModeSave() {} } }'
+            : 'export async function performFetch(url, options) { try { return { success: true, data: await window.__matchRequest(url, options) } } catch (error) { return { success: false, message: error.message } } }',
+        loader: 'ts',
+        resolveDir: root,
+      }))
+      builder.onResolve({ filter: /^[@~]\// }, ({ path: name, kind, importer }) => builder.resolve('./' + name.slice(2), { resolveDir: root, kind, importer }))
+    },
+  }],
+  logLevel: 'error',
+})
+
+const css = await postcss([tailwindcss()]).process(
+  '@import "tailwindcss" source(none);\n' +
+  '@source "./components/deepheart/deepheart-new-modes.vue";\n' +
+  '@source "./components/deepheart/deepheart-online-recap.vue";\n' +
+  '@plugin "daisyui";\n',
+  { from: path.join(root, 'deepheart-browser.css') },
+)
+const html = '<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><style>' +
+  css.css + scopedStyles.join('\n') +
+  'html,body,#app{width:100%;height:100%;margin:0;overflow:hidden}.kr-scroll{overflow:auto}' +
+  '</style></head><body><div id="app"></div><script>' +
+  bundle.outputFiles[0].text.replaceAll('</script', '<\\/script') +
+  '</script></body></html>'
+
+// Render the real board and recap with the real shared engine and client.
+// The auth identity, persistence and image bytes are isolated fixtures, not
+// production credentials, database mutations or proof of delivered art quality.
+const fixture = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aI1sAAAAASUVORK5CYII=', 'base64')
+const out = process.env.DEEPHEART_SHOTS || 'test-results/deepheart-online'
+mkdirSync(out, { recursive: true })
+const browser = await chromium.launch({ args: ['--no-sandbox'] })
+const results = []
+try {
+  for (const [width, height] of [[390, 844], [768, 1024], [1440, 900], [1920, 1080]]) {
+    const context = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' })
+    const page = await context.newPage()
+    const errors = []
+    page.on('pageerror', error => errors.push(error.message))
+    await page.route('https://deepheart.test/**', route => {
+      const kind = route.request().resourceType()
+      return route.fulfill(kind === 'document' ? { contentType: 'text/html', body: html } : kind === 'image' ? { contentType: 'image/png', body: fixture } : { status: 404, body: '' })
+    })
+    async function inside(locator, label) {
+      await locator.waitFor({ state: 'visible' })
+      const box = await locator.boundingBox()
+      assert.ok(box && box.width > 0 && box.height > 0, label + ' has no geometry')
+      assert.ok(box.x >= -1 && box.y >= -1 && box.x + box.width <= width + 1 && box.y + box.height <= height + 1, label + ' clipped at ' + width + 'x' + height + ': ' + JSON.stringify(box))
+    }
+    try {
+      await page.goto('https://deepheart.test/')
+      const create = page.getByRole('button', { name: 'Create expedition' })
+      await inside(create, 'create expedition')
+      await create.click()
+      const start = page.getByRole('button', { name: 'Start match' })
+      await inside(start, 'start match')
+      await start.click()
+      const choices = page.getByTestId('dh-mode-choices').getByRole('button')
+      await inside(choices.first(), 'hero draft card')
+      await choices.first().click()
+      const catchup = page.getByTestId('dh-online-recap')
+      await inside(catchup, 'catch-up button')
+      await catchup.click()
+      const modal = page.getByRole('dialog', { name: 'Expedition recap' })
+      await inside(modal, 'recap dialog')
+      await modal.getByText('While you were away').waitFor()
+      await page.screenshot({ path: path.join(out, width + '-recap.png') })
+      await modal.getByRole('button', { name: 'Close' }).click()
+      await modal.waitFor({ state: 'hidden' })
+      await inside(page.getByRole('button', { name: 'Deck / tiers' }), 'deck inspection')
+      await page.getByRole('button', { name: 'Deck / tiers' }).click()
+      await inside(page.locator('.deck-gallery .game-card').first(), 'collection card')
+      await page.locator('.deck-gallery .game-card').first().click()
+      const tiers = page.getByRole('dialog', { name: 'Card evolutions' })
+      await inside(tiers, 'three-tier overlay')
+      assert.equal(await tiers.locator('.tier-card').count(), 3)
+      await page.screenshot({ path: path.join(out, width + '-tiers.png') })
+      await tiers.getByRole('button', { name: 'Close' }).click()
+      await tiers.waitFor({ state: 'hidden' })
+      assert.deepEqual(errors, [])
+      results.push({ width, height, passed: true })
+    } finally {
+      await page.screenshot({ path: path.join(out, width + '-last.png') })
+      await context.close()
+    }
+  }
+} finally {
+  writeFileSync(path.join(out, 'results.json'), JSON.stringify(results, null, 2))
+  await browser.close()
+}
+console.log('Deepheart real online board: viewport geometry, draft, catch-up and tier inspection passed at four sizes.')

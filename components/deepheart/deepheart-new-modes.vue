@@ -510,7 +510,9 @@ function recapName(seatId: string) {
 }
 watch(
   () => onlineMatch.value?.id,
-  () => { recapOpen.value = false },
+  () => {
+    recapOpen.value = false
+  },
 )
 const resignConfirm = ref(false)
 function confirmResign() {

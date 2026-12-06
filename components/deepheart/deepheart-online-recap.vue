@@ -1,18 +1,39 @@
 <template>
-  <dialog ref="dialog" class="modal" aria-label="Expedition recap" @close="emit('close')">
+  <dialog
+    ref="dialog"
+    class="modal"
+    aria-label="Expedition recap"
+    @close="emit('close')"
+  >
     <div class="modal-box max-h-[85dvh] kr-scroll">
       <header class="flex items-center justify-between gap-2">
         <h2 class="text-lg font-bold">While you were away</h2>
-        <button type="button" class="btn btn-sm" autofocus @click="dialog?.close()">
+        <button
+          type="button"
+          class="btn btn-sm"
+          autofocus
+          @click="dialog?.close()"
+        >
           Close
         </button>
       </header>
       <p v-if="omitted" class="text-sm">
         {{ omitted }} earlier actions are not shown.
       </p>
-      <div v-for="entry in entries" :key="entry.revision" class="flex items-center gap-3 py-2">
-        <img v-if="portrait(entry.seatId)" :src="portrait(entry.seatId)" alt="" class="h-16 w-12 rounded object-cover" />
-        <span>Move {{ entry.revision }} · {{ seatName(entry.seatId) }} acted</span>
+      <div
+        v-for="entry in entries"
+        :key="entry.revision"
+        class="flex items-center gap-3 py-2"
+      >
+        <img
+          v-if="portrait(entry.seatId)"
+          :src="portrait(entry.seatId)"
+          alt=""
+          class="h-16 w-12 rounded object-cover"
+        />
+        <span
+          >Move {{ entry.revision }} · {{ seatName(entry.seatId) }} acted</span
+        >
       </div>
       <p class="text-xs opacity-75">
         Only public turn information is shown; private cards stay hidden.

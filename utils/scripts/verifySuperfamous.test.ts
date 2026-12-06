@@ -70,7 +70,7 @@ assert.equal(SF_ATTRIBUTES.length, 6)
 assert.equal(SF_ROLES.length, 6)
 assert.equal(SF_NPC_DECK.length, 48)
 assert.equal(new Set(SF_NPC_DECK.map((npc) => npc.signature)).size, 48)
-assert.equal(Object.keys(SF_BIOGRAPHIES).length, 12)
+assert.equal(Object.keys(SF_BIOGRAPHIES).length, 27)
 for (const npc of SF_NPC_DECK) {
   assert.equal(sfBiography(npc.signature, 1, 'hero'), npc.backstory)
   assert.equal(sfBiography(npc.signature, 1, 'villain'), npc.backstory)

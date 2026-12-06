@@ -159,13 +159,16 @@ jobs:
       - run: npm ci
       - run: npx cap sync ios
       - name: Build for simulator
+        env:
+          DESTINATION: generic/platform=iOS Simulator
         run: |
           xcodebuild -project ios/App/App.xcodeproj -scheme App \
             -configuration Debug -sdk iphonesimulator \
-            -destination 'generic/platform=iOS Simulator' \
+            -destination "$DESTINATION" \
             -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
       - name: Simulator smoke test
-        run: bash scripts/ios-smoke.sh build/Build/Products/Debug-iphonesimulator/App.app ../../ios-smoke
+        working-directory: .
+        run: bash apps/slime-city/scripts/ios-smoke.sh apps/slime-city/build/Build/Products/Debug-iphonesimulator/App.app ios-smoke
       - name: Package simulator app
         if: always()
         run: |

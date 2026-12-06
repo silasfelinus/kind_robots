@@ -112,8 +112,22 @@
             {{ constructed.mode === 'shared' ? 'Shared' : 'Constructed' }}
           </button>
           <div class="flex flex-wrap justify-center gap-2">
-            <button v-if="story.story" type="button" class="btn btn-sm" @click="openStory('story', true)">Continue campaign</button>
-            <button v-if="story.puzzle" type="button" class="btn btn-sm" @click="openStory('puzzles', true)">Continue puzzle</button>
+            <button
+              v-if="story.story"
+              type="button"
+              class="btn btn-sm"
+              @click="openStory('story', true)"
+            >
+              Continue campaign
+            </button>
+            <button
+              v-if="story.puzzle"
+              type="button"
+              class="btn btn-sm"
+              @click="openStory('puzzles', true)"
+            >
+              Continue puzzle
+            </button>
           </div>
         </div>
       </div>
@@ -240,9 +254,9 @@ const user = useUserStore()
 const preview = useCheckmateChaosPreviewStore()
 const constructed = useCheckmateChaosConstructedPreviewStore()
 const story = useCheckmateChaosStoryStore()
-const view = ref<'home' | 'board' | 'collection' | 'constructed' | 'decks' | 'story'>(
-  'home',
-)
+const view = ref<
+  'home' | 'board' | 'collection' | 'constructed' | 'decks' | 'story'
+>('home')
 watch(
   () => user.isAdmin && view.value === 'board' && preview.cpuTurn,
   (active) => {

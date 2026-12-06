@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   media:
-    name: Authenticated artwork delivery and privacy
+    name: Public artwork delivery and privacy
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -42,6 +42,4 @@ jobs:
         run: curl --fail --silent --show-error --max-time 20 https://kindrobots.org/api/health/database > /dev/null
 
       - name: Verify every mapped normal Deepheart image
-        env:
-          KR_API_TOKEN: ${{ secrets.CYPRESS_BETA_ADMIN_TOKEN }}
         run: npx --no-install tsx utils/scripts/verifyDeepheart.test.ts --live-media

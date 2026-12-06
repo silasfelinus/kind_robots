@@ -65,7 +65,9 @@
             <span v-if="game.maxPlausibleScore > 0" class="arcade-mini-score">
               {{ topLine(game.slug) }}
             </span>
-            <span class="arcade-mini-score">{{ ratingLine(game.slug) }}</span>
+            <span v-if="!isHallPreview(game)" class="arcade-mini-score">
+              {{ ratingLine(game.slug) }}
+            </span>
             <span v-if="achievementLine(game.slug)" class="arcade-mini-score">
               {{ achievementLine(game.slug) }}
             </span>
@@ -73,6 +75,7 @@
           </span>
         </NuxtLink>
         <button
+          v-if="!isHallPreview(game)"
           type="button"
           class="btn btn-ghost btn-sm mt-2 text-amber-200"
           @click="
@@ -215,8 +218,11 @@ const games = computed(() =>
     reviewStore.summaries,
   ),
 )
+function isHallPreview(game: ArcadeGameMeta): boolean {
+  return HALL_PREVIEW_GAMES.some((preview) => preview.slug === game.slug)
+}
 const scoredGames = computed(() =>
-  games.value.filter((game) => !HALL_PREVIEW_GAMES.some((p) => p.slug === game.slug)),
+  games.value.filter((game) => !isHallPreview(game)),
 )
 const shareNote = ref('')
 

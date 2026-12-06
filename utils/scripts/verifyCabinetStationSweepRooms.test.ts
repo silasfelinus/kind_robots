@@ -829,8 +829,6 @@ scriptedClear(2, 22)
   )
 }
 
-console.log('verifyCabinetStationSweepRooms: ok')
-
 // Goo is active from station three, including unoccupied rooms and vent links.
 {
   const { game, inner, me } = make(39, 3)
@@ -857,3 +855,17 @@ console.log('verifyCabinetStationSweepRooms: ok')
   inner.startStation(4)
   assert.ok(inner.decks.every((deck) => deck.goo === 0))
 }
+
+{
+  const { inner } = make(40)
+  const lower = inner.decks[1]!
+  const vent = lower.doors.find((d) => d.kind === 'vent' && d.to === 0)!
+  const upper = inner.decks[vent.to]!
+  lower.goo = 40
+  const before = upper.goo
+  upper.sacs = []
+  inner.updateInfestation()
+  assert.equal(upper.goo, before + 1, 'goo crosses a vent to another deck')
+}
+
+console.log('verifyCabinetStationSweepRooms: ok')

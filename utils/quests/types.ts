@@ -48,6 +48,8 @@ export type QuestState = {
   evergreen: { counts: Record<string, number>; claimed: string[] }
   /** Lifetime stars claimed in this game. */
   stars: number
+  /** Optional durable identifiers for once-only evergreen awards. */
+  receipts?: string[]
 }
 
 export type QuestProgress = {

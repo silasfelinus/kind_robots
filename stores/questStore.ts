@@ -9,6 +9,7 @@ import {
   questBoard,
   readQuestState,
   recordQuestMetric,
+  recordEvergreenReceipt,
   rollQuestState,
 } from '~/utils/quests/engine'
 import { questBookBySlug, questStorageKey } from '~/utils/quests/registry'
@@ -69,6 +70,15 @@ export const useQuestStore = defineStore('quests', () => {
     if (after !== before) keep(game, after)
   }
 
+  function recordReceipt(game: string, receipt: string, metrics: readonly string[]) {
+    const book = questBookBySlug(game)
+    if (!book) return
+    const allowed = new Set(book.evergreen.map((quest) => quest.metric))
+    const before = current(game)
+    const after = recordEvergreenReceipt(before, receipt, metrics.filter((metric) => allowed.has(metric)), new Date())
+    if (after !== before) keep(game, after)
+  }
+
   function snapshot(game: string): QuestState {
     return current(game)
   }
@@ -99,6 +109,7 @@ export const useQuestStore = defineStore('quests', () => {
     states,
     load,
     record,
+    recordReceipt,
     board,
     claim,
     stars,

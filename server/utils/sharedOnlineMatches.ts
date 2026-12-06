@@ -7,7 +7,10 @@ import {
   type ResolveRules,
 } from './onlineMatchService'
 import { SPACE_COUCH_RULES } from '../../utils/gameOfCaptains/multiplayer/expeditionMatch'
-import { DEEPHEART_COMPETITIVE_RULES, DEEPHEART_EXPANDED_COMPETITIVE_RULES } from '../../utils/deepheart/deckbuilding/competitiveDelve'
+import {
+  DEEPHEART_COMPETITIVE_RULES,
+  DEEPHEART_EXPANDED_COMPETITIVE_RULES,
+} from '../../utils/deepheart/deckbuilding/competitiveDelve'
 
 type Row = { revision: number; payload: string }
 function decode(row: Row) {

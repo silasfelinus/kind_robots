@@ -38,7 +38,10 @@ export interface OnlineMatchStore {
   ): Promise<boolean>
   list(userId: number): Promise<StoredOnlineMatch[]>
 }
-export type ResolveRules = (game: string, config?: Pick<MatchConfig, 'rulesVersion' | 'contentVersion'>) => Rules | null
+export type ResolveRules = (
+  game: string,
+  config?: Pick<MatchConfig, 'rulesVersion' | 'contentVersion'>,
+) => Rules | null
 export class OnlineMatchError extends Error {
   constructor(
     readonly code:

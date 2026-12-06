@@ -7,7 +7,24 @@
 import { sortArcadeGamesByRating, type ArcadeRatingSummaryMap } from './reviews'
 import type { ArcadeGameMeta } from './types'
 
-const FEATURED_CABINET = 'superkate-spectrum'
+const FEATURED_CABINETS = [
+  'superkate-spectrum',
+  'save-the-plumber',
+  'rainbow-bullet-hell-space-princess',
+  'zuzu-ghost-trail',
+  'kind-pinball',
+  'zuzu-pinball',
+  'zuzu-showdown',
+]
+
+function featuredRank(game: ArcadeGameMeta): number {
+  const index = FEATURED_CABINETS.indexOf(game.slug)
+  return index < 0 ? FEATURED_CABINETS.length : index
+}
+
+export function isFeaturedCabinet(game: ArcadeGameMeta): boolean {
+  return featuredRank(game) < FEATURED_CABINETS.length
+}
 
 const SHELF_RANK = { showcase: 0, standard: 1, growing: 2 } as const
 
@@ -20,9 +37,7 @@ export function arrangeArcadeHall(
   summaries: ArcadeRatingSummaryMap,
 ): ArcadeGameMeta[] {
   return sortArcadeGamesByRating(games, summaries).sort(
-    (a, b) =>
-      Number(b.slug === FEATURED_CABINET) -
-        Number(a.slug === FEATURED_CABINET) || shelfRank(a) - shelfRank(b),
+    (a, b) => featuredRank(a) - featuredRank(b) || shelfRank(a) - shelfRank(b),
   )
 }
 

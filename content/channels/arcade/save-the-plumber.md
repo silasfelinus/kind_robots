@@ -2,6 +2,7 @@
 contentType: tab
 channelKey: arcade
 tabKey: save-the-plumber
+navigation: false
 label: Save the Plumber
 title: Save the Plumber
 subtitle: Work in progress · Eight-world adventure

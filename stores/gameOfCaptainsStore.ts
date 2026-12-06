@@ -24,6 +24,7 @@ import { usePlaybookKitStore } from '~/stores/playbookKitStore'
 import { kitStorageKey } from '~/utils/playbookKit/settings'
 import { legacyCouchSettings } from '~/utils/gameOfCaptains/legacyPreferences'
 import { useAchievementStore } from '~/stores/achievementStore'
+import { useQuestStore } from '~/stores/questStore'
 import {
   createBoundedVoyageBackup,
   createVoyageBackup,
@@ -137,6 +138,7 @@ import {
   type VoyageRun,
 } from '~/utils/gameOfCaptains/rules'
 
+const QUEST_GAME = 'game-of-captains'
 const SAVE_KEY = 'game-of-captains-voyage-v1'
 const ALIEN_GUIDE_KEY = 'game-of-captains-alien-scrapbook-v1'
 const ALIEN_GUIDE_OWNER_KEY = 'game-of-captains-alien-legacy-import-owner-v1'
@@ -150,6 +152,7 @@ type CouchPreferences = { largeText: boolean; reducedMotion: boolean }
 
 export const useGameOfCaptainsStore = defineStore('gameOfCaptains', () => {
   const userStore = useUserStore()
+  const quests = useQuestStore()
   const run = ref<VoyageRun | null>(null)
   const completedVoyages = ref<CompletedVoyage[]>([])
   const loaded = ref(false)
@@ -208,6 +211,7 @@ export const useGameOfCaptainsStore = defineStore('gameOfCaptains', () => {
       ? {
           voyage: pendingBackup.value.voyage !== null,
           finished: pendingBackup.value.completedVoyages.length,
+          quests: !!pendingBackup.value.quests,
         }
       : null,
   )
@@ -515,6 +519,7 @@ export const useGameOfCaptainsStore = defineStore('gameOfCaptains', () => {
       recorded: outcome.recorded,
     }
     alienSighting.value = null
+    quests.record(QUEST_GAME, 'alien-contact')
     persist()
   }
   function dismissAlienEncounter() {
@@ -815,6 +820,7 @@ export const useGameOfCaptainsStore = defineStore('gameOfCaptains', () => {
       playbookRunKey(run.value),
     )
     persist()
+    quests.record(QUEST_GAME, 'voyage-started')
     award('game-of-captains-launch')
   }
   function assign(crew: CrewId[]) {
@@ -906,7 +912,10 @@ export const useGameOfCaptainsStore = defineStore('gameOfCaptains', () => {
   }
   function launch() {
     if (!run.value) return
-    run.value = launchMission(run.value)
+    const before = run.value
+    run.value = launchMission(before)
+    if (before.phase === 'briefing' && run.value.phase === 'transit')
+      quests.record(QUEST_GAME, 'mission-launched')
     persist()
   }
   function advanceDay() {
@@ -916,7 +925,10 @@ export const useGameOfCaptainsStore = defineStore('gameOfCaptains', () => {
   }
   function decide(policy: PolicyId) {
     if (!run.value) return
-    run.value = decidePolicy(run.value, policy)
+    const before = run.value
+    run.value = decidePolicy(before, policy)
+    if (before.phase === 'decision' && run.value.phase === 'debrief')
+      quests.record(QUEST_GAME, 'ethical-order')
     persist()
   }
   function decideConsequence(choiceId: string) {
@@ -961,6 +973,7 @@ export const useGameOfCaptainsStore = defineStore('gameOfCaptains', () => {
   }
   function finish(strategy: FinaleStrategy) {
     if (!run.value) return
+    const before = run.value
     run.value = applyConsequenceEpilogue(
       cloneEndingCoda(
         episodeEndingCoda(
@@ -968,6 +981,8 @@ export const useGameOfCaptainsStore = defineStore('gameOfCaptains', () => {
         ),
       ),
     )
+    if (before.phase === 'finale' && run.value.phase === 'ending')
+      quests.record(QUEST_GAME, 'voyage-finished')
     persist()
   }
   function restart() {
@@ -1048,7 +1063,12 @@ export const useGameOfCaptainsStore = defineStore('gameOfCaptains', () => {
     accountBackupBusy.value = true
     try {
       const save = parseVoyageBackup(
-        createVoyageBackup(run.value, completedVoyages.value),
+        createVoyageBackup(
+          run.value,
+          completedVoyages.value,
+          new Date(),
+          quests.snapshot(QUEST_GAME),
+        ),
       )
       const response = await performFetch<{ revision: number }>(
         '/api/game-of-captains/voyage-save',
@@ -1119,7 +1139,11 @@ export const useGameOfCaptainsStore = defineStore('gameOfCaptains', () => {
     if (!loaded.value) load()
     let file: string
     try {
-      file = createBoundedVoyageBackup(run.value, completedVoyages.value)
+      file = createBoundedVoyageBackup(
+        run.value,
+        completedVoyages.value,
+        quests.snapshot(QUEST_GAME),
+      )
     } catch {
       backupMessage.value =
         'Voyage history exceeds the 8 MB portable-backup limit. Nothing was downloaded.'
@@ -1185,6 +1209,7 @@ export const useGameOfCaptainsStore = defineStore('gameOfCaptains', () => {
         : 'Browser storage could not save this backup. Your current voyage remains open.'
       return false
     }
+    if (imported.quests) quests.restore(QUEST_GAME, imported.quests)
     run.value = nextRun
     completedVoyages.value = nextHistory
     completedArchiveDirty = false

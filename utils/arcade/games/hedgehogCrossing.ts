@@ -75,6 +75,7 @@ import {
   HALF,
   HEDGEHOG_CURVES,
   HERON_FROM,
+  HERON_HOLD,
   HERON_REACH,
   HERON_STAB,
   HERON_SWEEP,
@@ -1124,6 +1125,11 @@ function countryPlatform(
 }
 // Deterministic sway and weave are used by both collision forecasts and the renderer.
 export const ropeOffset = (tick: number) => 18 * Math.sin(tick / 40)
+// The rope bridge spans the gorge almost bank to bank. Every rapids row runs one
+// way, so a shorter bridge left the far upstream burrow out of reach of any hop
+// or dash and made each River Gorge crossing unwinnable.
+export const ROPE_X = 22
+const ROPE_LEN = 15
 export const skatingRow = (row: number, tick: number) =>
   row + Math.sin(tick / 38 + row) * (row % 2 === 0 ? 1 : -1) * 0.9
 function rideDrift(lane: Lane | undefined, dt: number, from = 0): number {
@@ -1292,12 +1298,15 @@ export const LANE_BEHAVIOURS: Record<LaneKind, LaneBehaviour> = {
   rapids: { ...countryRide, draw: stormPlatform },
   rope: {
     ...countryRide,
-    spawn: () => [{ x: 55, len: 8, dive: -1 }],
+    spawn: () => [{ x: ROPE_X, len: ROPE_LEN, dive: -1 }],
     step: (l) => {
       l.clock = (l.clock ?? 0) + 1
-      for (const t of l.things) t.x = 55 + ropeOffset(l.clock)
+      for (const t of l.things) t.x = ROPE_X + ropeOffset(l.clock)
     },
-    project: (l, t, dt) => ({ ...t, x: 55 + ropeOffset((l.clock ?? 0) + dt) }),
+    project: (l, t, dt) => ({
+      ...t,
+      x: ROPE_X + ropeOffset((l.clock ?? 0) + dt),
+    }),
     draw: stormPlatform,
   },
   waterfall: { ...countryRide, draw: stormPlatform },
@@ -2407,7 +2416,12 @@ class HedgehogCrossing implements ArcadeGameInstance {
     const esc = escalation(this.spring ? route + 12 : route)
     // The board is data: Park Lane with this level's remixes, built lane by lane by its kind.
     this.lanes = journeyBoardLanes(route).map((base, index) => {
-      const flip = esc.flipParity !== null && index % 2 === esc.flipParity
+      // The remix flips every other lane, which on an alternating creek sends
+      // every row the same way. The Old Orchard's fast currents would then carry
+      // the hedgehog out of reach of the far upstream burrow, so the finale keeps
+      // its authored crossing.
+      const flip =
+        route < 31 && esc.flipParity !== null && index % 2 === esc.flipParity
       const spec: LaneSpec = flip
         ? { ...base, dir: base.dir > 0 ? -1 : 1 }
         : base
@@ -3431,12 +3445,87 @@ class HedgehogCrossing implements ArcadeGameInstance {
         (p) =>
           p.row === row && Math.abs(p.x - x) < (row === 0 ? BURROW_REACH : 12),
       )
+    // On a creek ride, a goal downstream comes to the hedgehog; one upstream
+    // has to be won hop by hop against the current.
+    const across = (row: number, x: number, goal: number) => {
+      const vx = isCreek(row) ? (this.laneAt(row)?.vx ?? 0) : 0
+      if (!vx) return Math.abs(x - goal) * 1.5
+      const ahead = (goal - x) * Math.sign(vx)
+      return ahead >= 0 ? ahead * 0.6 : -ahead * 4
+    }
     const remaining = (row: number, x: number) =>
       Math.min(
-        ...goals.map(
-          (p) => Math.abs(row - p.row) * 85 + Math.abs(x - p.x) * 1.5,
-        ),
+        ...goals.map((p) => Math.abs(row - p.row) * 85 + across(row, x, p.x)),
       )
+    // Forecast each median snake through its deterministic slither and flick
+    // timers. Once a flick would consult the RNG, widen by its speed both ways.
+    const snakeSpans = new Map<string, readonly [number, number]>()
+    const snakeSpan = (i: number, dt: number): readonly [number, number] => {
+      const key = i + ':' + dt
+      const cached = snakeSpans.get(key)
+      if (cached) return cached
+      const s = this.snakes[i]!
+      const min = SNAKE_LEN / 2 + 4
+      const max = W - SNAKE_LEN / 2 - 4
+      const { dir } = s
+      let { x, phase, timer } = s
+      let k = 0
+      for (; k < dt; k++) {
+        if (phase === 'flick') {
+          if (--timer > 0) continue
+          break
+        }
+        x += dir * this.snakeSpeed
+        if (x <= min || x >= max) {
+          x = Math.max(min, Math.min(max, x))
+          phase = 'flick'
+          timer = SNAKE_FLICK
+          continue
+        }
+        if (--timer <= 0) {
+          phase = 'flick'
+          timer = SNAKE_FLICK
+        }
+      }
+      const slack = (dt - k + 1) * this.snakeSpeed
+      const span = [x - slack, x + slack] as const
+      snakeSpans.set(key, span)
+      return span
+    }
+    const snakeMayBite = (i: number, x: number, dt: number) => {
+      const [lo, hi] = snakeSpan(i, dt)
+      const reach = SNAKE_LEN / 2 + HALF - 2
+      return x > lo - reach && x < hi + reach
+    }
+    // Room left before a creek ride carries the hedgehog off the board.
+    // While the rows above flow the same way, the useful edge is the last open
+    // burrow downstream, less the drift each remaining row adds on the way up.
+    const open = this.home.flatMap((done, i) => (done ? [] : [burrowX(i)]))
+    const topFlow = Math.sign(this.laneAt(1)?.vx ?? 0)
+    const edgeRoom = (row: number, x: number) => {
+      const vx = isCreek(row) ? (this.laneAt(row)?.vx ?? 0) : 0
+      if (!vx) return W
+      const board = vx > 0 ? W - x : x
+      if (!open.length || Math.sign(vx) !== topFlow) return board
+      const last = vx > 0 ? Math.max(...open) : Math.min(...open)
+      const burrow = (last - x) * Math.sign(vx) + BURROW_REACH + 24
+      return Math.min(board, burrow - (row - 1) * 0)
+    }
+    // Once the heron's shadow holds over a column its beak falls on a fixed
+    // clock; a sweeping shadow still leaves the whole hold to step away.
+    const heron = this.heron
+    const stabFrom = !heron
+      ? Infinity
+      : heron.phase === 'hold'
+        ? HERON_HOLD - heron.t
+        : heron.phase === 'stab'
+          ? -heron.t
+          : Infinity
+    const heronMayStab = (x: number, dt: number) =>
+      !!heron &&
+      dt >= stabFrom - 1 &&
+      dt <= stabFrom + HERON_STAB + 1 &&
+      Math.abs(heron.x - x) < HERON_REACH + 3
     const safe = (row: number, x: number, dt: number, air = false) => {
       if (x < 4 || x > W - 4 || row < 0 || row > START_ROW) return false
       const at = this.tick + dt
@@ -3456,9 +3545,15 @@ class HedgehogCrossing implements ArcadeGameInstance {
         if (apple.active && apple.row === row && Math.abs(apple.x - x) < 18)
           return false
       }
-      if (row === MEDIAN_ROW && this.snakes.some((s) => snakeBites(s, x)))
+      if (
+        row === MEDIAN_ROW &&
+        this.snakes.some((_, i) => snakeMayBite(i, x, dt))
+      )
         return false
-      if (isCreek(row) && this.heronNear(x)) return false
+      if (isCreek(row) && heronMayStab(x, dt)) return false
+      // Plan to leave a ride well before the current reaches the board edge.
+      if (strict && !air && dt > 6 && isCreek(row) && edgeRoom(row, x) < 24)
+        return false
       if (isRoad(row) || (!air && isCreek(row))) {
         const met = this.touches(x, row, at, 0, dt)
         if (met.some((t) => t.touch === 'hit' || t.touch === 'bite'))
@@ -3468,81 +3563,64 @@ class HedgehogCrossing implements ArcadeGameInstance {
       }
       return true
     }
-    type Move = 'up' | 'down' | 'left' | 'right' | 'wait'
+    type Move = 'up' | 'dash' | 'down' | 'left' | 'right' | 'wait'
     type Node = {
       row: number
       x: number
       dt: number
       first: Move
       cost: number
+      dashed: boolean
     }
-    const moves: readonly Move[] = ['up', 'left', 'right', 'down', 'wait']
-    let frontier: Node[] = [
-      { row: this.row, x: this.hx, dt: 0, first: 'wait', cost: 0 },
+    const moves: readonly Move[] = [
+      'up',
+      'dash',
+      'left',
+      'right',
+      'down',
+      'wait',
     ]
-    let best: Node | null = null
-    let bestValue = Infinity
-    const value = (n: Node) => remaining(n.row, n.x) + n.dt * 0.23 + n.cost
-    for (let depth = 0; depth < 6; depth++) {
-      const next: Node[] = []
-      const seen = new Set<string>()
-      for (const n of frontier)
-        for (const move of moves) {
-          let row = n.row,
-            x = n.x,
-            dt = n.dt
-          // Actual update advances platform motion before it reads input.
-          x += isCreek(row) ? rideDrift(this.laneAt(row), 1, dt) : 0
-          dt++
-          if (move === 'wait') {
-            if (!safe(row, x, dt)) continue
-            let ok = true
-            for (let i = 0; i < 3; i++) {
-              x += isCreek(row) ? rideDrift(this.laneAt(row), 1, dt) : 0
-              dt++
-              if (!safe(row, x, dt)) {
-                ok = false
-                break
-              }
-            }
-            if (!ok) continue
-          } else {
-            const delta: Delta = {
-              dx: move === 'left' ? -TILE : move === 'right' ? TILE : 0,
-              drow: move === 'up' ? -1 : move === 'down' ? 1 : 0,
-            }
-            if (row + delta.drow < 0 || row + delta.drow > START_ROW) continue
-            const land = landing(
-              x,
-              row,
-              delta,
-              isCreek(row) ? rideDrift(this.laneAt(row), HOP_TICKS, dt) : 0,
-            )
-            if (land.toRow === row && Math.abs(land.toX - x) < 1) continue
-            let ok = true
-            for (let i = 1; i <= HOP_TICKS; i++) {
-              const fraction = i / HOP_TICKS
-              const hx = x + (land.toX - x) * fraction
-              const hr = Math.round(row + (land.toRow - row) * fraction)
-              if (i < HOP_TICKS && hr === 0) continue
-              if (!safe(hr, hx, dt + i, i < HOP_TICKS)) {
-                ok = false
-                break
-              }
-            }
-            if (!ok) continue
-            const previousX = x
-            row = land.toRow
-            x = land.toX
-            dt += HOP_TICKS
-            if (this.laneAt(row)?.kind === 'ice')
-              x = Math.max(
-                10,
-                Math.min(W - 10, x + (x < previousX ? -TILE : TILE)),
-              )
-            if (!safe(row, x, dt)) continue
-            if (row !== 0 && !reached(row, x)) {
-              for (let i = 0; i < HOP_REPEAT; i++) {
+    // Bristle Dash is a public input too: two rows in one longer leap, which
+    // can reach a burrow the current would otherwise carry out of reach.
+    const dashReady = (row: number, dt: number) =>
+      canDash(row, this.dashReserve ? 0 : this.dashCool - dt)
+    const press = (move: Move | undefined) => {
+      if (move === 'dash') frame.pressed.b = true
+      else if (move && move !== 'wait') held[move] = true
+    }
+    const search = (): Move | undefined => {
+      let frontier: Node[] = [
+        {
+          row: this.row,
+          x: this.hx,
+          dt: 0,
+          first: 'wait',
+          cost: 0,
+          dashed: false,
+        },
+      ]
+      let best: Node | null = null
+      let bestValue = Infinity
+      const edgeRisk = (row: number, x: number) =>
+        Math.max(0, 70 - edgeRoom(row, x)) * 3
+      const value = (n: Node) =>
+        remaining(n.row, n.x) + n.dt * 0.23 + n.cost + edgeRisk(n.row, n.x)
+      let survivors: Node[] = []
+      for (let depth = 0; depth < 6; depth++) {
+        const next: Node[] = []
+        const seen = new Set<string>()
+        for (const n of frontier)
+          for (const move of moves) {
+            let row = n.row,
+              x = n.x,
+              dt = n.dt
+            // Actual update advances platform motion before it reads input.
+            x += isCreek(row) ? rideDrift(this.laneAt(row), 1, dt) : 0
+            dt++
+            if (move === 'wait') {
+              if (!safe(row, x, dt)) continue
+              let ok = true
+              for (let i = 0; i < 3 + depth * 3; i++) {
                 x += isCreek(row) ? rideDrift(this.laneAt(row), 1, dt) : 0
                 dt++
                 if (!safe(row, x, dt)) {
@@ -3551,35 +3629,106 @@ class HedgehogCrossing implements ArcadeGameInstance {
                 }
               }
               if (!ok) continue
+            } else {
+              const dash = move === 'dash'
+              if (dash && (n.dashed || !dashReady(row, dt))) continue
+              const delta: Delta = {
+                dx: move === 'left' ? -TILE : move === 'right' ? TILE : 0,
+                drow: dash
+                  ? -DASH_ROWS
+                  : move === 'up'
+                    ? -1
+                    : move === 'down'
+                      ? 1
+                      : 0,
+                dash,
+              }
+              if (row + delta.drow < 0 || row + delta.drow > START_ROW) continue
+              const ticks = dash ? DASH_TICKS : HOP_TICKS
+              const land = landing(
+                x,
+                row,
+                delta,
+                isCreek(row) ? rideDrift(this.laneAt(row), ticks, dt) : 0,
+              )
+              if (land.toRow === row && Math.abs(land.toX - x) < 1) continue
+              let ok = true
+              for (let i = 1; i <= ticks; i++) {
+                const fraction = i / ticks
+                const hx = x + (land.toX - x) * fraction
+                const hr = dash
+                  ? fraction < 0.34
+                    ? row
+                    : fraction > 0.66
+                      ? land.toRow
+                      : -1
+                  : Math.round(row + (land.toRow - row) * fraction)
+                if (hr === -1) continue
+                if (i < ticks && hr === 0) continue
+                if (!safe(hr, hx, dt + i, i < ticks)) {
+                  ok = false
+                  break
+                }
+              }
+              if (!ok) continue
+              const previousX = x
+              row = land.toRow
+              x = land.toX
+              dt += ticks
+              if (this.laneAt(row)?.kind === 'ice')
+                x = Math.max(
+                  10,
+                  Math.min(W - 10, x + (x < previousX ? -TILE : TILE)),
+                )
+              if (!safe(row, x, dt)) continue
+              if (row !== 0 && !reached(row, x)) {
+                for (let i = 0; i < HOP_REPEAT; i++) {
+                  x += isCreek(row) ? rideDrift(this.laneAt(row), 1, dt) : 0
+                  dt++
+                  if (!safe(row, x, dt)) {
+                    ok = false
+                    break
+                  }
+                }
+                if (!ok) continue
+              }
+            }
+            const first = depth === 0 ? move : n.first
+            if (reached(row, x)) return first
+            const candidate = {
+              row,
+              x,
+              dt,
+              first,
+              cost: n.cost + (move === 'wait' ? 0.6 : move === 'down' ? 1 : 0),
+              dashed: n.dashed || move === 'dash',
+            }
+            const key = row + ':' + Math.round(x / 4) + ':' + Math.round(dt / 4)
+            if (seen.has(key)) continue
+            seen.add(key)
+            next.push(candidate)
+            const score = value(candidate)
+            if (score < bestValue) {
+              best = candidate
+              bestValue = score
             }
           }
-          const first = depth === 0 ? move : n.first
-          if (reached(row, x)) {
-            if (first !== 'wait') held[first] = true
-            return frame
-          }
-          const candidate = {
-            row,
-            x,
-            dt,
-            first,
-            cost: n.cost + (move === 'wait' ? 0.6 : move === 'down' ? 1 : 0),
-          }
-          const key = row + ':' + Math.round(x / 4) + ':' + Math.round(dt / 4)
-          if (seen.has(key)) continue
-          seen.add(key)
-          next.push(candidate)
-          const score = value(candidate)
-          if (score < bestValue) {
-            best = candidate
-            bestValue = score
-          }
-        }
-      frontier = next.sort((a, b) => value(a) - value(b)).slice(0, 28)
-      if (!frontier.length) break
+        frontier = next.sort((a, b) => value(a) - value(b)).slice(0, 28)
+        if (!frontier.length) break
+        // Prefer the plan that stays alive longest over a cheap dead end.
+        survivors = frontier
+      }
+      return (survivors[0] ?? best)?.first
     }
-    const first = (frontier[0] ?? best)?.first
-    if (first && first !== 'wait') held[first] = true
+    // When no plan keeps the margin from the board edge, take the best plan
+    // that merely survives rather than ride on to a certain fall.
+    let strict = true
+    let plan = search()
+    if (plan === undefined) {
+      strict = false
+      plan = search()
+    }
+    press(plan)
     return frame
   }
 

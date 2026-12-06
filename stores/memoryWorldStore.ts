@@ -4,6 +4,8 @@ import {
   choosePartySkill,
   togglePartyRelic,
   partyAidPlan,
+  partyMovePlan,
+  partyWitness,
   type CompanionId,
   type PartyRelic,
   type PartySkill,
@@ -182,6 +184,7 @@ import {
 } from '~/utils/memoryDungeon/scenes'
 import {
   describeEvents,
+  partyCombatMove,
   index as cellIndex,
   scout,
   strike,
@@ -339,6 +342,30 @@ export const useMemoryWorldStore = defineStore('memoryWorld', () => {
       'Your companion reveals a clue. Remember it before your next action.'
     persist()
   }
+  function planPartyMove(row: number) {
+    const fight = state.value.combat?.state
+    if (
+      !fight ||
+      activeReality.value !== 'e01' ||
+      turnLocked.value ||
+      combatPick.value !== null ||
+      combatShown.value.length
+    )
+      return null
+    return partyMovePlan(state.value.party, partyEvidence.value, fight, row)
+  }
+  function usePartyMove(row: number) {
+    const plan = planPartyMove(row)
+    const combat = state.value.combat
+    if (!plan || !combat) return
+    const next = partyCombatMove(combat.state, plan.action)
+    if (next === combat.state) return
+    state.value.party.used.push(state.value.waveIndex)
+    resolveCombat(next)
+  }
+  const hasPartyWitness = computed(() =>
+    partyWitness(state.value.party, partyEvidence.value),
+  )
   const saveSlots = ref<MemorySaveSlots>(restoreMemorySaveSlots(null))
   const saveSlotMessage = ref('')
   const earnedAchievementIds = ref<string[]>([])
@@ -575,7 +602,10 @@ export const useMemoryWorldStore = defineStore('memoryWorld', () => {
     const room = HOUSE_ROOMS[house.current]
     if (!room?.choices.some((choice) => choice.id === id)) return false
     if (house.current === 'HD-32' && id === 'petition')
-      return houseWitnessEvidence(house, state.value.sceneChoices)
+      return (
+        houseWitnessEvidence(house, state.value.sceneChoices) ||
+        hasPartyWitness.value
+      )
     if (house.current === 'HD-36' && !house.ending) return false
     return true
   }
@@ -2376,6 +2406,11 @@ export const useMemoryWorldStore = defineStore('memoryWorld', () => {
       return
     }
 
+    const ledgerPetition =
+      house.current === 'HD-32' &&
+      id === 'petition' &&
+      !houseWitnessEvidence(house, state.value.sceneChoices) &&
+      hasPartyWitness.value
     house.decisions[house.current] = id
     if (choice.gain?.lanterns) state.value.lanterns += choice.gain.lanterns
     if (choice.gain?.wildflowers)
@@ -2400,7 +2435,9 @@ export const useMemoryWorldStore = defineStore('memoryWorld', () => {
       persist()
       return
     }
-    state.value.status = choice.outcome
+    state.value.status = ledgerPetition
+      ? 'Pip presents the unopened apology and the matching ledger. The Warden accepts this testimony and opens the door.'
+      : choice.outcome
     persist()
   }
 
@@ -2934,6 +2971,9 @@ export const useMemoryWorldStore = defineStore('memoryWorld', () => {
     learnPartySkill,
     planPartyAid,
     usePartyAid,
+    planPartyMove,
+    usePartyMove,
+    hasPartyWitness,
     combatShown,
     combatPick,
     combatNote,

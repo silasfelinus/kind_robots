@@ -21,16 +21,19 @@ const placements = [
 ]
 
 function fixture(placement: string, actor: Color): VariantState {
-  const mirrored = placement.split('/').reverse().join('/').replace(
-    /[a-z]/gi,
-    (piece) => piece === piece.toUpperCase()
-      ? piece.toLowerCase()
-      : piece.toUpperCase(),
+  const mirrored = placement
+    .split('/')
+    .reverse()
+    .join('/')
+    .replace(/[a-z]/gi, (piece) =>
+      piece === piece.toUpperCase() ? piece.toLowerCase() : piece.toUpperCase(),
+    )
+  return createVariantState(
+    parseFen(
+      (actor === 1 ? placement : mirrored) +
+        (actor === 1 ? ' w - - 0 1' : ' b - - 0 1'),
+    ),
   )
-  return createVariantState(parseFen(
-    (actor === 1 ? placement : mirrored) +
-      (actor === 1 ? ' w - - 0 1' : ' b - - 0 1'),
-  ))
 }
 const covered = new Set<string>()
 for (const actor of [1, -1] as const) {

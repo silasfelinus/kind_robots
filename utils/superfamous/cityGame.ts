@@ -439,7 +439,20 @@ export function sfCityCpuCommand(
             SF_ACTIVITY_BOARD.find((lane) => lane.id === power.lane)!.stat
           ]
         )
-      return power.cost === 0 || player.credits >= 3
+      if (power.cost > 0 && player.credits < 3) return false
+      if (power.kind === 'lean') return allocation.tokens === 1
+      if (power.kind === 'high-stakes') return allocation.tokens >= 2
+      if (power.kind === 'armor-boost') return allocation.armor > 0
+      if (power.kind === 'threat')
+        return (view.threats[power.lane]?.count ?? 0) > 0
+      if (power.kind === 'best')
+        return (
+          Math.max(...Object.values(player.stats)) - power.value >
+          player.stats[
+            SF_ACTIVITY_BOARD.find((lane) => lane.id === power.lane)!.stat
+          ]
+        )
+      return true
     })
     const powered = allocations.map((bid) =>
       preferredPower?.lane === bid.id

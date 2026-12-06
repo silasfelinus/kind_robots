@@ -1,3 +1,7 @@
+import { modeQuestProgress } from '../deepheart/modeQuestProgress'
+import { createSoloDelve } from '../deepheart/deckbuilding/soloDelve'
+import { DEEPHEART_COMPETITIVE_RULES as deepheartRules } from '../deepheart/deckbuilding/competitiveDelve'
+import { createMatch } from '../multiplayer/match'
 // Shared daily, weekly and evergreen quests: utils/quests.
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -395,9 +399,9 @@ assert.equal(
 )
 
 const deepheart = questBookBySlug('deepheart')!
-assert.equal(deepheart.daily.length, 4)
-assert.equal(deepheart.weekly.length, 4)
-assert.equal(deepheart.evergreen.length, 5)
+assert.equal(deepheart.daily.length, 6)
+assert.equal(deepheart.weekly.length, 6)
+assert.equal(deepheart.evergreen.length, 7)
 assert.match(sources.deepheart!, /quests\.snapshot\(QUEST_GAME\)/)
 assert.match(sources.deepheart!, /quests\.restore\(QUEST_GAME, backup.quests\)/)
 
@@ -409,5 +413,52 @@ assert.match(deepheartMenu, /dialog\.value\.showModal\(\)/)
 assert.match(deepheartMenu, /@close="opened = false"/)
 assert.match(deepheartMenu, /dialog\?\.close\(\)/)
 assert.doesNotMatch(deepheartMenu, /localStorage/)
+
+const soloStart = createSoloDelve(55, 'brannoc')
+const soloFight = { ...soloStart, defeated: 1 }
+const soloWin = { ...soloFight, phase: 'victory' as const, defeated: 2 }
+const noModeCredit = modeQuestProgress('solo', null, soloStart)
+assert.deepEqual(modeQuestProgress('solo', soloStart, soloStart), noModeCredit)
+assert.equal(modeQuestProgress('solo', soloStart, soloFight).soloFights, 1)
+assert.equal(modeQuestProgress('solo', soloFight, soloWin).soloVictories, 1)
+assert.deepEqual(modeQuestProgress('solo', soloWin, soloWin), noModeCredit)
+assert.deepEqual(modeQuestProgress('solo', soloFight, soloStart), noModeCredit)
+assert.deepEqual(
+  modeQuestProgress('solo', soloWin, createSoloDelve(56, 'brannoc')),
+  noModeCredit,
+)
+const cpuStart = createMatch(
+  {
+    id: 'quest-local',
+    game: deepheartRules.game,
+    rulesVersion: deepheartRules.rulesVersion,
+    contentVersion: deepheartRules.contentVersion,
+    seed: 55,
+    seats: [
+      { id: 'human', kind: 'human', userId: 1 },
+      { id: 'cpu-1', kind: 'cpu' },
+    ],
+  },
+  deepheartRules,
+)
+const cpuFinished = structuredClone(cpuStart)
+cpuFinished.revision = 1
+cpuFinished.state.finished = true
+cpuFinished.state.players[0]!.loot = 5
+assert.deepEqual(modeQuestProgress('cpu', cpuStart, cpuFinished), {
+  ...noModeCredit,
+  cpuFinished: 1,
+  cpuVictories: 1,
+})
+assert.deepEqual(
+  modeQuestProgress('cpu', cpuFinished, cpuFinished),
+  noModeCredit,
+)
+const cpuLoss = structuredClone(cpuFinished)
+cpuLoss.state.players[1]!.loot = 10
+assert.equal(modeQuestProgress('cpu', cpuStart, cpuLoss).cpuFinished, 1)
+assert.equal(modeQuestProgress('cpu', cpuStart, cpuLoss).cpuVictories, 0)
+assert.deepEqual(modeQuestProgress('cpu', null, cpuFinished), noModeCredit)
+assert.match(sources.deepheart!, /modeQuestProgress\(mode, previous, state\)/)
 
 console.log('Shared quests verified.')

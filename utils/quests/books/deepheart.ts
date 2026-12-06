@@ -5,6 +5,22 @@ export const DEEPHEART_QUESTS: QuestBook = {
   title: 'Deepheart',
   daily: [
     {
+      id: 'daily-solo-blade',
+      title: 'A Sharper Blade',
+      description: 'Defeat two enemies in Solo Delve.',
+      metric: 'solo-delve-fight',
+      target: 2,
+      stars: 1,
+    },
+    {
+      id: 'daily-cpu-table',
+      title: 'Rivals at the Gate',
+      description: 'Finish a Versus CPU match.',
+      metric: 'cpu-delve-finished',
+      target: 1,
+      stars: 1,
+    },
+    {
       id: 'daily-descent',
       title: 'Light the Lantern',
       description: 'Begin a Classic Solo delve.',
@@ -39,6 +55,22 @@ export const DEEPHEART_QUESTS: QuestBook = {
   ],
   weekly: [
     {
+      id: 'weekly-solo-blade',
+      title: 'Torchbearer',
+      description: 'Defeat twelve enemies in Solo Delve.',
+      metric: 'solo-delve-fight',
+      target: 12,
+      stars: 3,
+    },
+    {
+      id: 'weekly-cpu-table',
+      title: 'The Rival Table',
+      description: 'Finish three Versus CPU matches.',
+      metric: 'cpu-delve-finished',
+      target: 3,
+      stars: 3,
+    },
+    {
       id: 'weekly-descent',
       title: 'Regular at the Gate',
       description: 'Begin five Classic Solo delves.',
@@ -72,6 +104,22 @@ export const DEEPHEART_QUESTS: QuestBook = {
     },
   ],
   evergreen: [
+    {
+      id: 'ever-solo-heart',
+      title: 'Heart of the Mountain',
+      description: 'Win a Solo Delve run.',
+      metric: 'solo-delve-victory',
+      target: 1,
+      stars: 4,
+    },
+    {
+      id: 'ever-cpu-crown',
+      title: 'First Among Delvers',
+      description: 'Win three Versus CPU matches.',
+      metric: 'cpu-delve-victory',
+      target: 3,
+      stars: 5,
+    },
     {
       id: 'ever-descent',
       title: 'Into the Ossuary',

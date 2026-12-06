@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict'
 import {
   CAMPAIGN,
+  DRYDOCK_APPROACH_LENGTH,
+  DRYDOCK_APPROACH_START,
+  DRYDOCK_DECKS,
+  DRYDOCK_DECK_WIDTH,
   DRYDOCK_KEEL,
   DRYDOCK_ROLL,
   enclosedPipeRooms,
@@ -18,6 +22,7 @@ import {
 } from '../arcade/games/savePlumberPreview'
 import { readPlumberFile } from '../arcade/games/savePlumberSave'
 import { emptyInput, type ArcadeButton } from '../arcade/types'
+import { measureClearTime } from './reportSavePlumberClearTimes'
 
 const index = CAMPAIGN.findIndex((stage) => stage.code === '2-4')
 const def = CAMPAIGN[index]!
@@ -26,6 +31,8 @@ const roll = DRYDOCK_ROLL
 const stage = parseStage(def)
 assert.equal(def.name, 'Tidal Drydock')
 assert.equal(def.gurgleWaits, true)
+assert.equal(stage.cols, 441 + DRYDOCK_APPROACH_LENGTH)
+assert.equal(DRYDOCK_DECKS.length, 8)
 assert.deepEqual(stage.doors, [
   { ...keel.entry, to: 1 },
   { ...keel.exit, to: 0 },
@@ -208,6 +215,60 @@ assert.equal(campaign.gurgle, null)
 assert.ok(campaign.gurgleWaiting)
 
 console.log('Tidal Drydock: under-keel pipe, Gear, return and Gurgle wait OK')
+
+
+const approach = new PlumberRun(options, { customLevel: def })
+approach.mode = 'play'
+approach.hero.x = center(DRYDOCK_APPROACH_START - 1)
+approach.hero.y = 21 * TILE - HERO_TALL
+approach.hero.vx = approach.hero.vy = 0
+frame(approach)
+let approachTicks = 1
+function advanceDeck(col: number) {
+  const target = center(col)
+  let last = approach.hero.x
+  let still = 0
+  for (let i = 0; i < 3000 && approach.hero.x < target; i++) {
+    still = Math.abs(approach.hero.x - last) < 0.5 ? still + 1 : 0
+    last = approach.hero.x
+    if (still > 2 && approach.ground) {
+      frame(approach, ['right', 'a'], ['a'])
+      approachTicks++
+      for (let f = 0; f < 16; f++) {
+        frame(approach, ['right', 'a'])
+        approachTicks++
+      }
+      still = 0
+    } else {
+      frame(approach, ['right'])
+      approachTicks++
+    }
+    assert.equal(approach.mode, 'play')
+  }
+  assert.ok(approach.hero.x >= target, `reached deck column ${col}`)
+}
+for (const [index, deck] of DRYDOCK_DECKS.entries()) {
+  const start = DRYDOCK_APPROACH_START + index * DRYDOCK_DECK_WIDTH
+  if (deck.crawl) {
+    advanceDeck(start + 62)
+    for (let i = 0; i < 500 && approach.hero.x < center(start + 84); i++) {
+      frame(approach, ['right', 'down'])
+      approachTicks++
+    }
+    assert.ok(approach.hero.x >= center(start + 84), deck.name)
+  }
+  advanceDeck(start + DRYDOCK_DECK_WIDTH - 3)
+}
+assert.equal(approach.deaths, 0)
+assert.ok(approach.checkpoints.at(-1)?.reached, 'captain gangway checkpoint')
+console.log(
+  `Tidal Drydock actual-input deck approach: ${(approachTicks / 60).toFixed(1)}s`,
+)
+
+const time = measureClearTime(index)
+console.log(`Tidal Drydock expert pilot: ${time.seconds}s, ${time.deaths} deaths`)
+assert.ok(time.cleared, 'expanded castle clears from spawn')
+assert.ok(time.seconds >= 180, 'castle has a substantial expert route')
 
 const captain = new PlumberRun(options, { customLevel: def })
 const arena = CAPTAIN_ARENA

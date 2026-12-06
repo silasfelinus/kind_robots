@@ -1244,6 +1244,100 @@ function moonpoolGalleryRow(row: number): string {
   }).join('')
 }
 
+export const DRYDOCK_APPROACH_START = 400
+export const DRYDOCK_DECK_WIDTH = 240
+export const DRYDOCK_DECKS = [
+  {
+    name: 'Slipway stairs',
+    floors: [21, 19, 17, 19, 21],
+    deck: 'L',
+    crawl: false,
+    belt: '>',
+  },
+  {
+    name: 'Rivet workshop',
+    floors: [21, 20, 19, 20, 21],
+    deck: 'P',
+    crawl: true,
+    belt: '<',
+  },
+  {
+    name: 'Crane gantry',
+    floors: [21, 19, 18, 19, 21],
+    deck: 'L',
+    crawl: false,
+    belt: '<',
+  },
+  {
+    name: 'Ballast galleries',
+    floors: [21, 21, 19, 20, 21],
+    deck: 'P',
+    crawl: false,
+    belt: '>',
+  },
+  {
+    name: 'Chain locker',
+    floors: [21, 20, 21, 19, 21],
+    deck: 'P',
+    crawl: true,
+    belt: '<',
+  },
+  {
+    name: 'Stern scaffolding',
+    floors: [21, 19, 17, 19, 21],
+    deck: 'L',
+    crawl: false,
+    belt: '>',
+  },
+  {
+    name: 'Cargo inspection',
+    floors: [21, 20, 18, 20, 21],
+    deck: 'P',
+    crawl: false,
+    belt: '<',
+  },
+  {
+    name: 'Captain’s gangway',
+    floors: [21, 19, 18, 19, 21],
+    deck: 'L',
+    crawl: false,
+    belt: '>',
+  },
+] as const
+export const DRYDOCK_APPROACH_LENGTH =
+  DRYDOCK_DECKS.length * DRYDOCK_DECK_WIDTH
+
+export function drydockCol(col: number): number {
+  return col >= DRYDOCK_APPROACH_START ? col + DRYDOCK_APPROACH_LENGTH : col
+}
+
+function drydockApproachRow(row: number): string {
+  return Array.from({ length: DRYDOCK_APPROACH_LENGTH }, (_, index) => {
+    const sector = Math.floor(index / DRYDOCK_DECK_WIDTH)
+    const col = index % DRYDOCK_DECK_WIDTH
+    const deck = DRYDOCK_DECKS[sector]!
+    const floor = deck.floors[Math.floor(col / 48)]!
+    if (row >= floor) {
+      if (row === floor && col >= 106 && col < 124) return deck.belt
+      return '#'
+    }
+    if (row === floor - 1) {
+      if (col === 230 && (sector === 3 || sector === 7)) return 'K'
+      if (col > 8 && col < 232 && (col + sector * 3) % 13 === 0) return 'o'
+    }
+    if (deck.crawl && row === floor - 2 && col >= 65 && col < 81) return 'B'
+    for (const at of [25, 145]) {
+      const deckFloor = deck.floors[Math.floor(at / 48)]!
+      if (col === at && row === deckFloor - 4) return deck.deck
+      if (col >= at + 7 && col <= at + 16) {
+        if (row === deckFloor - 5) return '='
+        if (row === deckFloor - 6 && col % 2 === 0) return 'o'
+      }
+    }
+    return '.'
+  }).join('')
+}
+
 export const DRYDOCK_KEEL = {
   entry: { col: 139, row: 19 },
   exit: { col: 146, row: 22 },
@@ -1560,7 +1654,11 @@ export const WORLD_TWO: StageDef[] = [
         }
       }
       if (row === roll.exit.row) cells[roll.exit.col] = 'E'
-      return cells.join('')
+      return (
+        cells.slice(0, DRYDOCK_APPROACH_START).join('') +
+        drydockApproachRow(row) +
+        cells.slice(DRYDOCK_APPROACH_START).join('')
+      )
     }),
   },
 ]

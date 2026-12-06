@@ -54,6 +54,7 @@ import {
   TILE,
   CAMPAIGN,
   BULWARK,
+  drydockCol,
   WHARF_APPROACH_LENGTH,
   WHARF_CARGO_LENGTH,
   GEAR_COURSE_CODES,
@@ -642,11 +643,11 @@ export const HERO_TALL = TALL
 export const HERO_HALF = HALF
 
 export const CAPTAIN_ARENA = {
-  ramp: 417,
-  downRamp: 423,
-  floodFrom: 427,
-  floodTo: 438,
-  refill: 413,
+  ramp: drydockCol(417),
+  downRamp: drydockCol(423),
+  floodFrom: drydockCol(427),
+  floodTo: drydockCol(438),
+  refill: drydockCol(413),
   floorRow: 21,
   push: -0.65,
 } as const

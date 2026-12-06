@@ -56,6 +56,10 @@
         <p class="mt-1 text-xs font-bold">{{ entry.form.name }}</p>
         <p class="text-xs">{{ entry.power.name ?? 'Not written yet' }}</p>
         <p v-if="entry.effect" class="mt-1 text-[0.7rem]">{{ entry.effect }}</p>
+        <p v-if="entry.biography" class="mt-2 text-xs">{{ entry.biography }}</p>
+        <p v-else class="mt-2 text-xs opacity-70">
+          Biography not yet authored.
+        </p>
       </article>
     </div>
     <p class="mt-2 text-xs opacity-70">
@@ -86,6 +90,7 @@
 import { computed, ref } from 'vue'
 import { useSuperfamousStore } from '~/stores/superfamousStore'
 import { sfPowerLine } from '~/utils/superfamous/powers'
+import { sfBiography } from '~/utils/superfamous/biographies'
 import { SF_FORMS, sfFormArt, type SfSide } from '~/utils/superfamous/starter'
 
 const store = useSuperfamousStore()
@@ -102,6 +107,7 @@ const forms = computed(() => {
       art: sfFormArt(npc.value.signature, form.id, alignment.value),
       power,
       effect: faces[alignment.value] ?? '',
+      biography: sfBiography(npc.value.signature, form.id, alignment.value),
     }
   })
 })

@@ -3,6 +3,7 @@ import type { SfDraftMatch } from './draftMatch'
 import { SF_GADGET_DECK } from './draftContent'
 import { sfActivity, type SfActivityId } from './locations'
 import { sfNpc } from './deck'
+import { sfBiography } from './biographies'
 import { sfSignatureSlotView } from './signatureSlots'
 import { SF_DRAFT_ROLES, sfDraftRoleLabel } from './draftCast'
 
@@ -80,6 +81,7 @@ export function sfFinalDossier(game: SfCityGame) {
       renown: player.renown,
       alignment: player.alignment,
       form: player.form,
+      biography: sfBiography(identity, player.form, game.powers[seat]!.face),
       stats: { ...player.stats },
       powers: sfSignatureSlotView(match, seat, null).filter(
         (power) => power.unlocked,

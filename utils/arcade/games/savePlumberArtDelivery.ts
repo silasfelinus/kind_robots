@@ -121,12 +121,39 @@ export const KELPGLASS_DELIVERY_ART = {
   },
 } as const satisfies Record<string, PlumberKeeper>
 
+// Barnacle Bulwark 2-f painted cues and Bosun Brine stills (Conductor
+// BARNACLE-BULWARK ledger, reviewed 2026-12-06 PT; all four kept). Opt-in like
+// the other Gen-2 course keys so the default background delivery set is unchanged.
+export const BULWARK_DELIVERY_ART = {
+  bulwarkInterior: {
+    path: `${ROOT}/props/bulwark-interior.webp`,
+    job: 81556,
+    image: 286967,
+  },
+  bulwarkBarnacleHolds: {
+    path: `${ROOT}/props/bulwark-barnacle-holds.webp`,
+    job: 81557,
+    image: 286968,
+  },
+  bosunBrineIdle: {
+    path: `${ROOT}/bosses/bosun-brine-idle.webp`,
+    job: 81558,
+    image: 286969,
+  },
+  bosunBrineTell: {
+    path: `${ROOT}/bosses/bosun-brine-tell.webp`,
+    job: 81559,
+    image: 286970,
+  },
+} as const satisfies Record<string, PlumberKeeper>
+
 export const PLUMBER_DELIVERY_ART = {
   ...BLUEBELL_GEN2_ART,
   ...FOREMAN_DELIVERY_CANDIDATES,
   ...WHARVES_MARKET_ART,
   ...BONEYARD_DELIVERY_ART,
   ...KELPGLASS_DELIVERY_ART,
+  ...BULWARK_DELIVERY_ART,
 } as const
 
 export type BluebellKeeperKey = keyof typeof BLUEBELL_GEN2_ART

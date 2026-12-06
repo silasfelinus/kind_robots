@@ -4,6 +4,7 @@ import {
   BLUEBELL_GEN2_ART as DELIVERY_KEEPERS,
   BLUEBELL_KEEPER_KEYS,
   BONEYARD_DELIVERY_ART,
+  BULWARK_DELIVERY_ART,
   FOREMAN_DELIVERY_CANDIDATES,
   KELPGLASS_DELIVERY_ART,
   PLUMBER_DELIVERY_ART,
@@ -572,6 +573,48 @@ for (const pose of ['idle', 'tell'] as const) {
   )
   assert.equal(keyedSprite(path), null)
 }
+// Bulwark keepers land exactly on the runtime paths the fort loads, and stay
+// opt-in so the default background delivery set is unchanged.
+assert.deepEqual(BULWARK_DELIVERY_ART, {
+  bulwarkInterior: {
+    path: bluebellInteriorArt('2-f'),
+    job: 81556,
+    image: 286967,
+  },
+  bulwarkBarnacleHolds: {
+    path: PLUMBER_ART.prop('bulwark-barnacle-holds'),
+    job: 81557,
+    image: 286968,
+  },
+  bosunBrineIdle: {
+    path: PLUMBER_ART.boss('bosun-brine', 'idle'),
+    job: 81558,
+    image: 286969,
+  },
+  bosunBrineTell: {
+    path: PLUMBER_ART.boss('bosun-brine', 'tell'),
+    job: 81559,
+    image: 286970,
+  },
+})
+for (const key of Object.keys(BULWARK_DELIVERY_ART))
+  assert.ok(!(parsePlumberKeeperKeys(undefined) as string[]).includes(key))
+assert.deepEqual(
+  parsePlumberKeeperKeys(['bulwarkInterior', 'bosunBrineTell']),
+  ['bulwarkInterior', 'bosunBrineTell'],
+)
+assert.equal(
+  plumberKeeperShareRelative(BULWARK_DELIVERY_ART.bosunBrineIdle),
+  'arcade/save-the-plumber/bosses/bosun-brine-idle.webp',
+)
+for (const art of Object.values(BULWARK_DELIVERY_ART))
+  assert.equal(
+    Object.values(PLUMBER_DELIVERY_ART).filter(
+      (a) => (a.path as string) === art.path,
+    ).length,
+    1,
+    'each Bulwark slot has exactly one reviewed delivery keeper',
+  )
 assert.deepEqual(DRYDOCK_ART, {
   hull: '/images/arcade/save-the-plumber/tiles/drydock-hull-timbers.webp',
   roll: '/images/arcade/save-the-plumber/props/drydock-hull-roll-interior.webp',

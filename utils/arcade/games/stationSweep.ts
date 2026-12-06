@@ -1545,18 +1545,13 @@ class StationSweep implements ArcadeGameInstance {
     for (const deck of this.decks) {
       const neighbours = deck.room
         ? [deck.room.parent]
-        : deck.doors.map((door) =>
-            door.kind === 'vent' ? door.to : door.room,
-          )
+        : deck.doors.map((door) => (door.kind === 'vent' ? door.to : door.room))
       const liveSac = deck.sacs.some(
         (sac) => sac.hatches > 0 && (sac.ceiling || sac.hp > 0),
       )
       const source = liveSac || deck.bosses.some((b) => b.kind === 'nestMother')
       const incoming = neighbours.some((i) => (before[i] ?? 0) >= 30)
-      deck.goo = Math.min(
-        100,
-        deck.goo + (source ? 2 : 0) + (incoming ? 1 : 0),
-      )
+      deck.goo = Math.min(100, deck.goo + (source ? 2 : 0) + (incoming ? 1 : 0))
       if (deck.room && deck.goo >= 100 && !deck.gooNest) {
         deck.gooNest = true
         deck.sacs.push(this.sac(deck.width / 2, false))
@@ -3171,8 +3166,8 @@ class StationSweep implements ArcadeGameInstance {
       inPlay.reduce((sum, o) => sum + Math.max(0, o.health), 0) /
       Math.max(1, inPlay.length)
     const cleanPct = Math.round(
-      100 - this.decks.reduce((sum, deck) => sum + deck.goo, 0) /
-        this.decks.length,
+      100 -
+        this.decks.reduce((sum, deck) => sum + deck.goo, 0) / this.decks.length,
     )
     const bonus =
       3000 * this.level +

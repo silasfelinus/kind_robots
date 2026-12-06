@@ -1,4 +1,13 @@
 import { defineStore } from 'pinia'
+import {
+  availableParty,
+  choosePartySkill,
+  togglePartyRelic,
+  partyAidPlan,
+  type CompanionId,
+  type PartyRelic,
+  type PartySkill,
+} from '~/utils/memoryDungeon/party'
 import { grantMemoryRewardOnce } from '~/utils/memoryDungeon/encounterRewards'
 import {
   memoryCompletionDeeds,
@@ -264,6 +273,72 @@ export const useMemoryWorldStore = defineStore('memoryWorld', () => {
   const readyRealms = ref<number[]>([])
   let realmCheckEpoch = 0
   const state = ref<BriarSave>(newBriarSave())
+  const partyEvidence = computed(() => ({
+    sceneChoices: state.value.sceneChoices,
+    houseChoices: state.value.house?.decisions,
+    waveIndex: state.value.waveIndex,
+    exploring: state.value.wavePhase === 'exploring',
+  }))
+  const partyOffers = computed(() => availableParty(partyEvidence.value))
+  const canEditParty = computed(
+    () =>
+      activeReality.value === 'e01' &&
+      state.value.room !== 'memory' &&
+      !turnLocked.value &&
+      !loading.value,
+  )
+  function selectCompanion(id: CompanionId | null) {
+    if (
+      !canEditParty.value ||
+      (id !== null && !partyOffers.value.companions.some((c) => c.id === id))
+    )
+      return
+    state.value.party.active = id
+    persist()
+  }
+  function equipPartyRelic(id: PartyRelic) {
+    if (!canEditParty.value) return
+    const next = togglePartyRelic(state.value.party, partyEvidence.value, id)
+    if (next === state.value.party) return
+    state.value.party = next
+    persist()
+  }
+  function learnPartySkill(id: PartySkill) {
+    if (!canEditParty.value) return
+    const next = choosePartySkill(state.value.party, partyEvidence.value, id)
+    if (next === state.value.party) return
+    state.value.party = next
+    persist()
+  }
+  function planPartyAid(index: number) {
+    const fight = state.value.combat?.state
+    if (
+      !fight ||
+      activeReality.value !== 'e01' ||
+      turnLocked.value ||
+      combatPick.value !== null ||
+      combatShown.value.length
+    )
+      return null
+    return partyAidPlan(
+      state.value.party,
+      partyEvidence.value,
+      fight,
+      index,
+      state.value,
+    )
+  }
+  function usePartyAid(index: number) {
+    const plan = planPartyAid(index)
+    if (!plan) return
+    state.value.party.used.push(state.value.waveIndex)
+    state.value.lanterns -= plan.lanterns
+    state.value.wildflowers -= plan.wildflowers
+    combatShown.value = plan.cells
+    combatNote.value =
+      'Your companion reveals a clue. Remember it before your next action.'
+    persist()
+  }
   const saveSlots = ref<MemorySaveSlots>(restoreMemorySaveSlots(null))
   const saveSlotMessage = ref('')
   const earnedAchievementIds = ref<string[]>([])
@@ -2852,6 +2927,13 @@ export const useMemoryWorldStore = defineStore('memoryWorld', () => {
     retryExhaustedMinefield,
     requestMinefieldHint,
     closeMinefield,
+    partyOffers,
+    canEditParty,
+    selectCompanion,
+    equipPartyRelic,
+    learnPartySkill,
+    planPartyAid,
+    usePartyAid,
     combatShown,
     combatPick,
     combatNote,

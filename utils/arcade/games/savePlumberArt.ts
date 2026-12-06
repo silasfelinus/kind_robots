@@ -104,6 +104,11 @@ export const KELPGLASS_ART = {
   airBell: `${ROOT}/props/kelpglass-air-bell.webp`,
 } as const
 
+export const MOONPOOL_ART = {
+  masonry: `${ROOT}/tiles/moonpool-lock-masonry.webp`,
+  wheel: `${ROOT}/props/moonpool-lock-wheel.webp`,
+} as const
+
 export const BONEYARD_ART = {
   hull: `${ROOT}/tiles/boneyard-hull-planks.webp`,
   nest: `${ROOT}/tiles/boneyard-nest-wicker.webp`,

@@ -3,7 +3,8 @@ name: Slime City apps
 # slime-city/t-114..t-117: internal builds of the native Slime City apps.
 # Produces the bundled web client, an Android debug APK and unsigned release
 # AAB with an emulator smoke test, and an iOS/iPadOS simulator build with
-# simulator smoke tests. Nothing is signed, uploaded to a store or released;
+# simulator smoke tests, and a test-signed Windows MSIX that is installed,
+# launched and uninstalled. Nothing is store-signed, uploaded or released;
 # artifacts expire after 14 days.
 
 on:
@@ -158,3 +159,33 @@ jobs:
           retention-days: 14
           if-no-files-found: warn
           path: ios-smoke
+
+  windows:
+    name: Windows MSIX
+    needs: web
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: slime-city-web
+          path: web
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Build and test-sign the MSIX
+        shell: pwsh
+        run: apps/slime-city/windows/package.ps1 -Web web -Out windows-out
+      - name: Install, launch, resize, full screen, uninstall
+        shell: pwsh
+        run: apps/slime-city/windows/smoke.ps1 -Msix windows-out/SlimeCity-internal.msix -Cer windows-out/SlimeCity-internal-test.cer -Out windows-smoke
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: slime-city-windows
+          retention-days: 14
+          if-no-files-found: warn
+          path: |
+            windows-out
+            windows-smoke

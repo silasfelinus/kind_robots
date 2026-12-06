@@ -81,6 +81,8 @@ type Boss = {
   aid: number
 }
 type Deck = {
+  goo: number
+  gooNest: boolean
   width: number
   sacs: Array<{ x: number; hp: number; hatches: number; machine?: boolean }>
   critters: Critter[]
@@ -113,6 +115,7 @@ type Inner = {
   banner: { text: string } | null
   startStation(n: number): void
   demoInput(): InputFrame
+  updateInfestation(): void
 }
 
 function stubContext(): CanvasRenderingContext2D {
@@ -824,6 +827,45 @@ scriptedClear(2, 22)
   console.log(
     `  idle run: over at station ${game.level} after ${Math.round(t / 60)}s`,
   )
+}
+
+// Goo is active from station three, including unoccupied rooms and vent links.
+{
+  const { game, inner, me } = make(39, 3)
+  const corridor = inner.decks[0]!
+  const door = corridor.doors.find((d) => d.kind !== 'vent')!
+  const room = inner.decks[door.room]!
+  corridor.goo = 40
+  const before = room.goo
+  inner.updateInfestation()
+  assert.ok(room.goo > before, 'goo crosses an unoccupied doorway')
+  room.goo = 100
+  const sacs = room.sacs.length
+  inner.updateInfestation()
+  assert.equal(room.sacs.length, sacs + 1, 'saturated room grows a nest')
+  assert.equal(room.clean, false)
+  inner.updateInfestation()
+  assert.equal(room.sacs.length, sacs + 1, 'nest creation is bounded')
+  place(inner, 0, corridor.width / 2, false)
+  me.onGround = true
+  const dirty = corridor.goo
+  game.update(frame('down', 'a'))
+  assert.ok(corridor.goo < dirty, 'crouch sweeping mops the floor')
+  game.render(g2d)
+  inner.startStation(4)
+  assert.ok(inner.decks.every((deck) => deck.goo === 0))
+}
+
+{
+  const { inner } = make(40)
+  const lower = inner.decks[1]!
+  const vent = lower.doors.find((d) => d.kind === 'vent' && d.to === 0)!
+  const upper = inner.decks[vent.to]!
+  lower.goo = 40
+  const before = upper.goo
+  upper.sacs = []
+  inner.updateInfestation()
+  assert.equal(upper.goo, before + 1, 'goo crosses a vent to another deck')
 }
 
 console.log('verifyCabinetStationSweepRooms: ok')

@@ -75,14 +75,18 @@ function completeNight(
       const choice =
         progress.current === '4,4'
           ? site.choices.find((candidate) => candidate.id === councilChoice)!
-          : site.choices[progress.current === '4,3' ? bakeryAlternative : turns % 2]!
+          : site.choices[
+              progress.current === '4,3' ? bakeryAlternative : turns % 2
+            ]!
       progress = advanceHoshimoriNight(progress, {
         type: 'choose',
         id: choice.id,
       })
     }
     if (turns % 13 === 0) {
-      const restored = restoreHoshimoriNight(JSON.parse(JSON.stringify(progress)))
+      const restored = restoreHoshimoriNight(
+        JSON.parse(JSON.stringify(progress)),
+      )
       assert.deepEqual(restored, progress)
       progress = restored!
     }
@@ -213,18 +217,54 @@ for (const [councilChoice, expectedEnding] of [
 // outcomes and every local Furnace ending. No summary-only completion.
 const entries = new Set<FurnaceEntry>()
 for (const seed of [7, 19, 42, 73, 101, 211]) {
-  const night = completeNight(seed % 2 ? 'allow-departure' : 'require-consent', seed, seed % 2)
-  const entry: FurnaceEntry = night.choices['4,3'] === 'feed-without-claim' ? 'unnamed' : 'named'
+  const night = completeNight(
+    seed % 2 ? 'allow-departure' : 'require-consent',
+    seed,
+    seed % 2,
+  )
+  const entry: FurnaceEntry =
+    night.choices['4,3'] === 'feed-without-claim' ? 'unnamed' : 'named'
   entries.add(entry)
   const empty = D.newProgress(entry)
-  assert.equal(concludeHoshimoriNight(campaign, night, {...empty, completed:true, ending:'return-names'}), null)
+  assert.equal(
+    concludeHoshimoriNight(campaign, night, {
+      ...empty,
+      completed: true,
+      ending: 'return-names',
+    }),
+    null,
+  )
   for (const ending of FURNACE_ENDINGS) {
     const finished = completeFurnace(ending, entry)
     assert.ok(concludeHoshimoriNight(campaign, night, finished))
-    assert.equal(concludeHoshimoriNight(campaign, night, {...finished, entry:entry === 'named' ? 'unnamed' : 'named'}), null)
-    assert.equal(concludeHoshimoriNight(campaign, night, {...finished, evidence:finished.evidence+1}), null)
-    assert.equal(concludeHoshimoriNight(campaign, night, {...finished, order:finished.order.filter(([id])=>id !== 'FN-36')}), null)
-    assert.equal(concludeHoshimoriNight(campaign, night, {...finished, decisions:{...finished.decisions, 'FN-34':'forged'}}), null)
+    assert.equal(
+      concludeHoshimoriNight(campaign, night, {
+        ...finished,
+        entry: entry === 'named' ? 'unnamed' : 'named',
+      }),
+      null,
+    )
+    assert.equal(
+      concludeHoshimoriNight(campaign, night, {
+        ...finished,
+        evidence: finished.evidence + 1,
+      }),
+      null,
+    )
+    assert.equal(
+      concludeHoshimoriNight(campaign, night, {
+        ...finished,
+        order: finished.order.filter(([id]) => id !== 'FN-36'),
+      }),
+      null,
+    )
+    assert.equal(
+      concludeHoshimoriNight(campaign, night, {
+        ...finished,
+        decisions: { ...finished.decisions, 'FN-34': 'forged' },
+      }),
+      null,
+    )
   }
 }
 assert.equal(entries.size, 2)

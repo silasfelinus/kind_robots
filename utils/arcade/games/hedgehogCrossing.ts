@@ -4446,13 +4446,19 @@ class HedgehogCrossing implements ArcadeGameInstance {
       },
     )
     if (this.medalPage) {
-      const title = this.medalRegion === 6 ? 'OLD ORCHARD' : this.medalRegion === 7 ? 'HIDDEN MEADOW' : journeyCrossing(this.medalRegion * 5 + 1)?.region ?? 'REGION'
+      const title =
+        this.medalRegion === 6
+          ? 'OLD ORCHARD'
+          : this.medalRegion === 7
+            ? 'HIDDEN MEADOW'
+            : (journeyCrossing(this.medalRegion * 5 + 1)?.region ?? 'REGION')
       drawText(g, title, W / 2, 74, {
         align: 'center',
         color: RAMPS.cream[4],
       })
       for (let i = 0; i < (this.medalRegion === 6 ? 1 : 5); i++) {
-        const level = this.medalRegion === 7 ? 32 + i : this.medalRegion * 5 + i + 1
+        const level =
+          this.medalRegion === 7 ? 32 + i : this.medalRegion * 5 + i + 1
         const bits = this.medals[String(level)] ?? 0
         const y = 100 + i * 28
         drawText(g, 'CROSSING ' + (i + 1), 32, y, { color: RAMPS.cream[4] })

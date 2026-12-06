@@ -44,17 +44,26 @@ try {
             path: path.join(shots, name + '-' + width + '.png'),
           })
       }
-      const state = () => page.evaluate(() => {
-        const game = window.__hedgehogs.filter((e) => !e.demo).at(-1).game
-        return { mode: game.runMode, cursor: game.modeMenu, medalPage: game.medalPage, board: game.scoreBoard }
-      })
+      const state = () =>
+        page.evaluate(() => {
+          const game = window.__hedgehogs.filter((e) => !e.demo).at(-1).game
+          return {
+            mode: game.runMode,
+            cursor: game.modeMenu,
+            medalPage: game.medalPage,
+            board: game.scoreBoard,
+          }
+        })
       const tap = async (key) => {
         await page.keyboard.down(key)
         await wait(70)
         await page.keyboard.up(key)
         await wait(90)
       }
-      await page.waitForFunction(() => window.__hedgehogs.filter((e) => !e.demo).at(-1).game.modeMenu === 0)
+      await page.waitForFunction(
+        () =>
+          window.__hedgehogs.filter((e) => !e.demo).at(-1).game.modeMenu === 0,
+      )
       await snapshot('mode-selector')
       await tap('ArrowDown')
       assert.equal((await state()).cursor, 1)
@@ -69,7 +78,8 @@ try {
           game.startMode(mode)
         }, mode)
         assert.equal((await state()).mode, mode)
-        if (mode === 'daily') assert.match((await state()).board, /^hedgehog-crossing-daily-/)
+        if (mode === 'daily')
+          assert.match((await state()).board, /^hedgehog-crossing-daily-/)
         await snapshot(mode)
       }
       await page.evaluate(() => {

@@ -16,6 +16,7 @@ import {
   BONEYARD_ART,
   BLUEBELL_GEN2_ART,
   KELPGLASS_ART,
+  MOONPOOL_ART,
   bluebellInteriorArt,
   isBoneyardHullCell,
   isKelpWreckCell,
@@ -140,6 +141,12 @@ assert.equal(bluebellInteriorArt('1-f'), BLUEBELL_GEN2_ART.fortress.path)
 assert.equal(bluebellInteriorArt('1-4'), BLUEBELL_GEN2_ART.fortress.path)
 assert.equal(bluebellInteriorArt('1-1'), null)
 assert.equal(bluebellInteriorArt('2-h'), null)
+assert.deepEqual(MOONPOOL_ART, {
+  masonry: '/images/arcade/save-the-plumber/tiles/moonpool-lock-masonry.webp',
+  wheel: '/images/arcade/save-the-plumber/props/moonpool-lock-wheel.webp',
+})
+assert.equal(stagePlate(MOONPOOL_ART.masonry), null)
+assert.equal(keyedSprite(MOONPOOL_ART.wheel), null)
 assert.equal(BLUEBELL_GEN2_ART.sky.image, 251324)
 assert.equal(BLUEBELL_GEN2_ART.hush.image, 251373)
 for (const art of Object.values(BLUEBELL_GEN2_ART)) {

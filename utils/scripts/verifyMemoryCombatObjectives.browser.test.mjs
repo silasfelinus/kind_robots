@@ -242,10 +242,13 @@ try {
           /A1.*A2/,
         )
         await rotate.click()
+        assert.equal(await confirm.isDisabled(), true)
+        await cells.nth(1).click()
         assert.match(
           await page.getByTestId('memory-combat-preview').innerText(),
-          /A1.*B1/,
+          /B1.*A1/,
         )
+        assert.equal(await confirm.isEnabled(), true)
         assert.deepEqual(await snapshot(), before)
         await cells.nth(0).focus()
         await page.keyboard.press('ArrowRight')
